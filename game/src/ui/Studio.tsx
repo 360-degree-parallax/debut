@@ -5,6 +5,7 @@ import {missionName,missionHint,missionEvidence,fridayReview} from '../core/miss
 import {Button,Sheet} from './kit';
 import {offerCards} from '../core/post';
 import {confirmWeek,editCost,saveEdit} from '../core/week-plan';
+import {dailyFrom} from '../core/day-flow';
 import { WeekendResearch } from './pulse/WordReview';
 import {timetable} from '../core/week-grid';
 import {FirstGrid} from './FirstWeek08';
@@ -257,7 +258,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       <button onClick={()=>{put({...w,jobs:friday});askFriday(false)}}>오후에 추가</button><button onClick={()=>askFriday(false)}>취소</button></>:
       <button onClick={()=>askFriday(true)}>남은 목표 일정 보기　›</button>}</div>}
     </>}
-    {hasCalendar&&<WeekGrid run={run} onTools={showTools} initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
+    {hasCalendar&&<WeekGrid run={run} onTools={showTools} initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R,{daily:dailyFrom(x.day)}))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
     {showLegacy&&<>
     <section class="st-sec st-today" aria-label="오늘">
     {intro&&<small>{ST.intro[d]}</small>}

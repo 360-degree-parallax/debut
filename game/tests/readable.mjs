@@ -44,6 +44,7 @@ try {
         s.calendar={comebacks:[],day0Weekday:0};
         s.firstWeek08={personal:[]};
         s.mode='active';
+        if (mode==='tuesday') s.day=8;
         if (mode==='weekend') s.day=12;
         if (mode==='night') { s.phase='night'; s.minute=1260; }
         if (mode==='gate') { s.day=27; s.phase='night'; s.minute=1260; s.studio=null; }
@@ -102,7 +103,7 @@ try {
     await sweep('사무실');
     for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);}
     await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-office="skills"]').click();await sweep('능력 전부');
-    await start('day');
+    await start('tuesday'); // DEC-197: 월요일은 목표 화면이라 평일 HOME에서 봄
     await button('주간표');
     const back=p.locator('.hm-detail .pickback');
     await back.waitFor();

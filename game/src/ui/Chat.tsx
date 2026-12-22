@@ -259,7 +259,7 @@ function stepKey(e:KeyboardEvent){
 
 interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; ai?: number }
 
-function Room({ s, run, choose, room, back, openCard, goDay, embedded }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; embedded?:boolean }) {
+export function Room({ s, run, choose, room, back, openCard, goDay, embedded }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; embedded?:boolean }) {
   const [reactionKey,setReactionKey]=useState<string>();
   const [ticket,reviewTicket]=useState('');
   const [planError,showPlanError]=useState('');

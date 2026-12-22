@@ -1,0 +1,125 @@
+/* DEC-197 하루 화면. 가로 전용 · 어두운 톤 · FANLIGHT 토큰. 배경부터 버튼까지 한 장면, 하단 탭은 공통 셸. */
+/* flex-basis는 0px: 0%로 두면 Chrome이 컨테이너 높이를 0으로 읽어 낮은 화면 규칙이 늘 걸림 */
+.wrap.app.tab-today:has(.df)>header.hm-head.ux-head{display:none}
+.wrap.app.tab-today:has(.df) :is(main.tabbed,.pane-today,.wf2,.home-a){padding:0;margin:0;gap:0;border:0;border-radius:0;max-width:none;width:100%}
+.wrap.app .df{position:relative;flex:1 1 0px;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:1.2cqh;
+  padding:1.2cqh 1.6cqw;container-type:size;color:#fff;font-family:var(--font-ko);
+  background:linear-gradient(#0e0920f2,#0e0920b3 18%,transparent 34%),linear-gradient(90deg,#140b22d9,#140b2266 46%,transparent 70%),linear-gradient(transparent 45%,#140b22ee),var(--df-art,none) center 30%/cover,#17102a}
+.wrap.app .df-monday{background:linear-gradient(#140b22cc,#140b22f2),var(--df-art) center/cover,#17102a}
+.wrap.app .df button:where(:not(.df-talk>.chat *)){font-family:var(--font-ko);cursor:pointer;margin:0;box-shadow:none;color:#fff;min-width:0}
+.wrap.app .df button:focus-visible{outline:3px solid var(--fl-mint);outline-offset:2px}
+.wrap.app .df>.df-head{border:0;margin:0;padding:0;background:none}
+.wrap.app.tab-today:has(.df) .mtabs{background:#140b22;border-color:#ffffff22}
+.wrap.app.tab-today:has(.df) .mtabs button{background:none;color:#cbbbe8}
+.wrap.app.tab-today:has(.df) .mtabs button:is(.on,[aria-current],[aria-pressed=true],[aria-selected=true]){color:var(--fl-mint)}
+.df-head{display:flex;align-items:center;gap:2cqw;font-size:clamp(11px,1.5cqw,14px);text-shadow:0 1px 4px #000}
+.df-head>b{font-size:clamp(14px,2cqw,19px);margin-right:auto}
+.df-goals{display:flex;gap:2cqw}
+.df-goals p{margin:0;display:grid;grid-template-columns:repeat(4,auto);gap:0 .35em;align-items:baseline;justify-content:start}
+.df-goals p b{font-size:1.12em}
+.df-goals p s{text-decoration:none;opacity:.7}
+.df-goals p span{opacity:.75}
+.df-goals u{grid-column:1/-1;display:block;height:4px;border-radius:2px;background:#fff3;text-decoration:none;overflow:hidden}
+.df-goals u i{display:block;height:100%;background:#a66bff}
+.df-goals .is-pop u i{background:#ff8fd0}
+.df .is-skill b,.df b.is-skill,.df em{color:var(--fl-mint);font-style:normal}
+.df .is-pop b,.df b.is-pop{color:#ffb3e3}
+.df b.is-warn{color:#ffb4a8}
+.wrap.app .df .df-menu{flex:none;width:44px;min-height:44px;padding:0;background:none;border:0;font-size:18px}
+.df-title{display:flex;align-items:center;gap:1.4cqw}
+.df-title h1{margin:0 auto 0 0;font-size:clamp(14px,2.2cqw,21px)}
+.df-title p{margin:0;color:#ffb4a8;font-size:clamp(11px,1.4cqw,13px)}
+.wrap.app .df .df-title button{flex:none;min-height:44px;padding:0 1.4cqw;border-radius:12px;background:#fff1;border:1px solid #fff4;font-size:clamp(11px,1.4cqw,13px)}
+.df-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2cqw}
+.wrap.app .df .df-card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-height:0;padding:0;text-align:left;
+  border-radius:14px;border:2px solid #fff2;background:var(--df-card) 50% 0/cover,#17102a}
+.wrap.app .df .df-card[aria-pressed=true]{border-color:var(--fl-mint);box-shadow:0 0 0 2px var(--fl-mint)}
+.wrap.app .df .df-card:disabled{opacity:.5;cursor:not-allowed}
+.df-card em{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--fl-mint);color:var(--fl-plum)!important;display:grid;place-items:center;font-weight:700}
+.df-card>span{position:relative;display:flex;flex-direction:column;gap:2px;padding:18px 9px 7px;background:linear-gradient(transparent,#140b22f5 34%)}
+.df-card strong{font-size:clamp(13px,1.8cqw,17px)}
+.df-card small{font-size:clamp(10px,1.3cqw,12px);line-height:1.3;word-break:keep-all}
+.df-gain{display:flex;flex-wrap:wrap;gap:0 6px}
+.df-foot{display:flex;align-items:flex-end;gap:2cqw}
+.wrap.app .df .df-lights,.df-lights{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;padding:0;background:none;border:0;min-height:44px}
+.df-lights span{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left}
+.df-lights span::before{content:'';position:absolute;left:0;right:0;top:6px;height:2px;background:#fff3}
+.df-lights span:last-child::before{display:none}
+.df-lights span.is-done::before{background:var(--fl-mint)}
+.df-lights i{position:relative;width:13px;height:13px;border-radius:50%;background:#5b4a7e}
+.df-lights .is-done i{background:var(--fl-mint)}
+.df-lights .is-today i{background:#fff;box-shadow:0 0 0 3px var(--fl-mint),0 0 14px var(--fl-mint)}
+.df-lights small{font-size:clamp(10px,1.3cqw,12px);color:#cbbbe8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding-right:4px}
+.df-lights .is-today small{color:var(--fl-mint);font-weight:700}
+.df-side{flex:0 0 27cqw;display:flex;flex-direction:column;align-items:flex-end;gap:1cqh}
+.wrap.app .df .df-go{width:100%;min-height:max(44px,11cqh);border-radius:14px;border:1px solid var(--fl-mint);background:linear-gradient(120deg,#6a35c4,#9a5cf0);font-size:clamp(13px,1.8cqw,17px);font-weight:700}
+.wrap.app .df .df-go:disabled{background:#3b2d5a;border-color:#fff3;color:#bdb0d6;cursor:not-allowed}
+.df-go i{font-style:normal;margin-left:.6em}
+.df-faces{display:flex;align-items:center;justify-content:flex-end;gap:6px;max-width:100%}
+.df-faces small{font-size:clamp(10px,1.3cqw,12px);text-shadow:0 1px 4px #000;text-align:right}
+.wrap.app .df .df-faces button{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:2px;border-radius:50%;background:var(--c);border:0;display:grid;place-items:center}
+.wrap.app .df .df-faces button.is-read{opacity:.5}
+.df-faces button>i{position:absolute;right:0;top:0;width:11px;height:11px;border-radius:50%;background:#ff4d8d;border:2px solid #fff}
+.df-story{margin-top:auto;max-width:56cqw;text-shadow:0 1px 8px #000}
+.df-dow{display:block;font:700 clamp(40px,7cqw,76px)/1 var(--font-display)}
+.df-story p{margin:.8cqh 0 0;font-size:clamp(13px,1.9cqw,18px);font-weight:700;word-break:keep-all}
+.df-story .df-gains{display:flex;flex-wrap:wrap;gap:0 1.6cqw;font-size:clamp(11px,1.5cqw,14px)}
+.wrap.app .df.is-friday{background:#17102a}
+.df-cuts{flex:1;min-height:0;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8cqw}
+.df-cuts li{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:0;padding:8px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(#140b2299,transparent 30%,transparent 55%,#140b22f0),var(--df-card) center/cover;font-size:clamp(10px,1.3cqw,12px)}
+.df-cuts b{margin-bottom:auto;font-size:clamp(16px,2.6cqw,26px);line-height:1.1;color:var(--fl-mint)}
+.df-cuts span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.is-friday .df-story{margin-top:0;max-width:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 2cqw}
+.wrap.app .df.is-friday .df-dow{font-size:clamp(24px,4cqw,40px)}
+.is-friday .df-story p{margin:0}
+.wrap.app .df .df-toast{position:absolute;z-index:5;left:50%;top:1cqh;transform:translateX(-50%);width:min(56cqw,460px);min-height:54px;display:flex;align-items:center;gap:10px;padding:7px 14px;
+  text-align:left;border-radius:18px;border:2px solid var(--c);background:#1d1233f5;animation:df-drop .26s ease-out}
+.df-toast span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:clamp(12px,1.6cqw,15px);white-space:nowrap;overflow:hidden}
+.df-toast span b{color:var(--c);font-size:.85em}
+.df-toast time{font-size:11px;opacity:.7}
+@keyframes df-drop{from{transform:translate(-50%,-120%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wrap.app .df .df-toast{animation:none}}
+.wrap.app .df>.df-talk{display:flex;margin:0;padding:0;position:absolute;z-index:6;top:0;right:0;bottom:0;width:max(46cqw,290px);display:flex;flex-direction:column;background:#160c28f7;border-left:1px solid #fff3}
+.wrap.app .df-talk>.chat{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.df-talk .chat-log{flex:1;min-height:0;overflow:auto}
+.df-talk .chat-composer{flex:none;max-height:45%;overflow:auto}
+.wrap.app .df .df-later{flex:none;min-height:44px;margin:4px 8px 8px;border-radius:12px;background:#fff1;border:1px solid #fff4}
+.wrap.app .df .df-extra{display:inline-flex;gap:1.6cqw;align-items:center;min-height:44px;margin-top:.6cqh;padding:0 1.4cqw;border-radius:12px;background:#140b22aa;border:1px solid #fff4;font-size:clamp(11px,1.5cqw,14px)}
+.df-extra span{color:var(--fl-mint)}
+.df-extra-body{flex:1;min-height:0;overflow:auto;padding:10px}
+.df-todo{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.wrap.app .df .df-todo button{min-height:44px;padding:0 12px;border-radius:12px;background:#140b22cc;border:1px solid #ffb4a8;font-size:clamp(11px,1.4cqw,13px)}
+.wrap.app .df .df-toast .pfp{flex:none;width:36px;height:36px}
+.df-faces{flex-wrap:wrap}
+.df-faces small{flex-basis:100%;white-space:nowrap}
+.df-faces{flex-wrap:nowrap;position:relative;width:max-content;max-width:none;gap:4px}
+.df-faces small{position:absolute;right:0;bottom:100%;white-space:nowrap}
+.wrap.app .df>.df-talk{z-index:40}
+/* 연락 알림은 모든 날 같은 자리: 제목 · 수치 줄 위에 덮음 */
+.wrap.app .df .df-toast{top:2px;z-index:30;min-height:46px;padding-block:4px}
+@media (max-height:380px){.wrap.app .df-talk .chat-bar{padding-block:2px;min-height:44px}.df-talk .chat-composer{max-height:38%}.wrap.app .df .df-later{margin:2px 8px}}
+.wrap.app .df-extra-body .ra-line{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:8px 12px;border:1px solid #ffffff40;border-radius:10px;background:#ffffff14;color:#fff;font:inherit;text-align:left}
+/* 왼쪽 가운데 44px는 「제보」 단추 자리(feedback-rail.ts, 8~52px): 누르는 것과 글을 두지 않음 */
+.wrap.app .df{padding-left:max(1.6cqw,58px)}
+@container (max-width:600px){.df-card>span{padding:14px 6px 5px;gap:1px}.df-card strong{font-size:12px}.df-card>span>b{font-size:12px}}
+/* 목표 카드 글: 조건은 두 줄까지, 수치는 한 줄 */
+.df-card>span>small:not(.df-gain){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.df-gain{flex-wrap:nowrap;white-space:nowrap}
+.df-gain.has-stamina .is-popn{display:none}
+.wrap.app .df .df-head .df-manual{flex:none;min-height:44px;padding:0 1.2cqw;border-radius:12px;background:#fff1;border:1px solid #fff4;font-size:clamp(11px,1.4cqw,13px);white-space:nowrap}
+/* 금요일: 요일 줄 없이 글 옆에 연락 · 단추를 한 줄로 → 컷이 높아짐 */
+.wrap.app .df.is-friday .df-foot{justify-content:flex-end;align-items:flex-end}
+.wrap.app .df.is-friday .df-side{flex:1;flex-direction:row;justify-content:flex-end;align-items:center;gap:10px}
+.wrap.app .df.is-friday .df-go{width:min(27cqw,260px);flex:none}
+/* 연락 팝업 속 대화는 LINK 화면 색 그대로(밝은 면) */
+.wrap.app .df .df-talk>.chat{background:#f8f6ff;color:#36235d}
+/* 낮은 화면(568×320): 아래 「○요일로」가 잘리지 않게 */
+@container (max-height:270px){.df-story{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.wrap.app .df .df-dow{font-size:32px}.df-monday .df-title h1{font-size:12px;line-height:1.2}.df-monday .df-foot{align-items:center}.wrap.app .df.df-monday .df-go{white-space:nowrap;padding-inline:8px;font-size:12px}.df-monday .df-side{flex-basis:auto}.wrap.app .df.df-monday .df-card{background-position:50% 35%}.df-monday .df-card>span{padding:6px 6px 3px;gap:0}.df-monday .df-card>span>small{font-size:10px;line-height:1.2}.df-monday .df-lights{min-height:30px}.df-monday .df-go{min-height:44px}.df-story p{margin:0;flex:1;min-width:0}.df-story .df-gains{flex-basis:100%}.wrap.app .df .df-extra{margin-top:2px}}
+/* 음악방송 활동기(DEC-204): 순위 단추는 윗줄에. 일정 윗띠는 하루 · 방 화면 위에 겹쳐 내지 않음 */
+.wrap.app .df .df-head .sd-open{flex:none;min-height:44px;margin:0;padding:0 10px;font-size:12px;white-space:nowrap}
+.wrap.app.tab-today:has(.df,.wkr) .pane-today .wf-pad:has(>.act-head){display:none}
+/* 순위표(.sd)는 전체 화면: 아래 메뉴가 「확인」을 덮지 않게 */
+.wrap.app:has(.sd)>nav.mtabs{display:none}
+/* 컨테이너 자신(.df)은 @container로 못 바꿈 → 화면 높이로 */
+@media (max-height:380px){.wrap.app .df.is-friday{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;column-gap:8px}.wrap.app .df.is-friday>:is(.df-head,.df-cuts){grid-column:1/-1}.wrap.app .df.is-friday>.df-story{grid-column:1;grid-row:3;align-self:end}.wrap.app .df.is-friday>.df-foot{grid-column:2;grid-row:3;align-self:end}.wrap.app .df.is-friday .df-go{width:110px}.wrap.app .df.df-monday{gap:3px;padding-block:2px}.wrap.app .df.is-friday .df-faces small{display:none}}

@@ -39,7 +39,8 @@ try {
       s.day=7;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';
       ensureHand(s,R);prepareMissions(s,R);chooseMission(s,s.studio.mission.slate.ids[0],R);s.studio.mission.intro=null;
       s.calendar={comebacks:[],day0Weekday:0};s.firstWeek08={personal:[]};s.mode='active';
-      if(mode==='weekend')s.day=12;
+      // DEC-203: 2주차부터는 주말 방. 저장에 남은 옛 주말 장면(pendingScene)이 다시 나오는지 봄
+      if(mode==='weekend'){s.day=12;s.pendingScene={stage:'intro',kind:'weekend',id:'out-0',day:12,hint:'이번 주 신보가 들어왔다.',result:'음반점 · 기획 +0.2'}}
       if(mode==='night'||mode==='clean'||mode==='reply'||mode==='result'){s.phase='night';s.minute=1260;}
       ensureFeed(s,R).tasks=[];s.chat=null;s.incidents=[];s.hand=null;
       if(mode==='night'){
@@ -87,9 +88,6 @@ try {
 
   // ① 주말 장면
   await start('weekend');
-  await p.locator('.wke-card').first().click();
-  await p.locator('.wke-action').click();
-  await p.locator('.wke-action').click();
   await scene.waitFor();
   const before=await saved();
   assert.ok(before.pendingScene,'장면이 저장에 남음');
@@ -109,7 +107,7 @@ try {
   await p.goBack();
   await dialog.locator('button',{hasText:'HOME으로'}).click();
   await p.locator('[data-scene-held]').waitFor();
-  assert.equal(await p.locator('.wke-action:visible').count(),0,'장면을 건너뛸 길이 없음');
+  assert.equal(await p.locator('.wke-action:visible').count()+await p.locator('.wkr-go:visible').count(),0,'장면을 건너뛸 길이 없음');
   await p.locator('.mtabs button',{hasText:'TEAM'}).click();
   assert.equal(await p.locator('[data-scene-held]:visible').count(),0);
   await p.locator('.mtabs button',{hasText:'HOME'}).click();
@@ -125,8 +123,22 @@ try {
   assert.equal((await saved()).pendingScene.stage,'response');
   await p.locator('.vn-skip:visible').click();
   await p.locator('.we-go').click();
-  await p.locator('.wke-done').waitFor();
+  await p.locator('.wkr').waitFor();
   assert.equal((await saved()).pendingScene,undefined);
+
+  await reload();
+  await p.locator('.wkr-go',{hasText:'나가 보기'}).click();
+  await p.locator('.wkr-scene').waitFor();
+  await reload();
+  await p.locator('.wkr-scene').waitFor();
+  while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
+  // 앞에서 고른 이야기라 재회(답 없음): 「다녀오기」
+  await p.locator('.wkr-answer,.wkr-scene .wkr-go:not(.wkr-next)').first().click();
+  const grown=await saved();
+  await reload();
+  await p.locator('.wkr-gain').waitFor();
+  const again=await saved();
+  assert.deepEqual([again.manager,again.processed],[grown.manager,grown.processed],'주말 방도 효과는 한 번');
 
   // ② 결과 창
   await start('result');

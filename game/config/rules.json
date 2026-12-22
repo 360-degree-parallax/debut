@@ -3850,6 +3850,31 @@
       "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 산 뒤 잔고가 이 값 아래로 내려가면 못 삼"
     }
   },
+  "weekendRoom": {
+    "rotation": {"value": ["out-0", "out-1", "out-2", "route", "out-3", "", "out-0", "health", "out-1", "coach", "out-2", "negotiate", "out-3"], "status": "가안", "source": "DEC-203 2026-12-22: 가게를 차례로, 공부 소식은 가끔, 빈 주말 하나"}
+  },
+  "weekDaily": {
+    "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
+    "goalBlocks": {
+      "value": {
+        "default": [["practice"], ["joint"]],
+        "group-video": [["live"], ["live"]],
+        "field": [["escort", "photo", "live"], ["live"]],
+        "rest": [["dorm"], ["live"]],
+        "song": [["vocal"], ["joint", "live"]],
+        "practice": [["live"], ["live"]],
+        "camera": [["camera"], ["live"]],
+        "fan-talk": [["fanlive", "letter"], ["live"]],
+        "concept": [["practice"], ["joint"]]
+      },
+      "status": "가안",
+      "source": "DEC-197(2026-12-22 사용자) — 월요일에는 목표만 고르고 칸은 저절로 채움. 목표별 월·화 / 수·목 활동 후보(앞부터 되는 것), 금요일은 여유. 목표가 요구하는 업무가 없으면 첫 가능한 칸에 넣음. 짝은 구현 가안"
+    },
+    "toastDelayMs": { "value": 800, "status": "가안", "source": "DEC-197 알림 지시 — 하루 장면이 자리 잡고 약 0.8초 뒤 첫 알림" },
+    "toastMs": { "value": 3000, "status": "가안", "source": "DEC-197 알림 지시 — 한 건 약 3초" },
+    "toastGapMs": { "value": 500, "status": "가안", "source": "DEC-197 알림 지시 — 알림 사이 약 0.5초" },
+    "maxToasts": { "value": 3, "status": "가안", "source": "DEC-197 알림 지시 — 하루 최대 3건, 나머지는 LINK 배지만" }
+  },
   "weekBlocks": {
     "milestones": {
       "value": [ { "at": 6, "task": "field_shoot" }, { "at": 12, "task": "field_escort" } ],
