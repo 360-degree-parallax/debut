@@ -13,7 +13,8 @@ import { REL_LABEL, SKILL_LABEL } from './labels';
 import scenesJson from '../../data/tutorial-scenes.json';
 import tutorialJson from '../../data/tutorial.json';
 import { render } from '../text/josa';
-import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday } from './chat';
+import { CHAT, absNow, callOpen, ensureChat, firstLeft, isClosed, liveCall, ringing, sendFirst, sentFirstToday, stageDef, stageOfMember } from './chat';
+import { savedName } from './link-status';
 import type { ChatLine, ChatThread } from './chat-model';
 import { RULES, type Rules } from './config';
 import { addNote, clueReady } from './notes';
@@ -233,11 +234,15 @@ export interface TutView {
   result?: string;
   /** 고른 답이 실제로 바꾼 공개 관계 값(호감도 c · 신뢰도 r · 경계심 g)만 — 대본 로그 결과 줄용(DEC-150). 숨김 값 없음, 바뀐 게 없으면 없음 */
   rel?: TutRelDelta[];
+  /** 고를 때의 관계 단계 전후 · 저장해 둔 이름(연출 DEC-195) */
+  relStage?: TutRelStage[];
   /** 기록 한 줄(rec)이 이 장면에 보였나 — 끝나면 밤 화면의 「오늘 기록」 상자는 겹치지 않게 접음 */
   rec: boolean;
 }
 /** 멤버 한 명의 공개 관계 값 변화(0은 빠짐) */
 export interface TutRelDelta { who: string; c?: number; r?: number; g?: number }
+export interface TutRelStage { id: string; from: number; to: number; was: string; now: string }
+const parseRelStage = (s: string | undefined): TutRelStage[] => { try { return s ? (JSON.parse(s) as TutRelStage[]) : []; } catch { return []; } };
 /** 칸에 남긴 `T02:c1,r2;T03:g-1` 모양 글 → 변화 목록. 모양이 틀리면 건너뜀 */
 export function parseRel(s: string | undefined): TutRelDelta[] {
   const out: TutRelDelta[] = [];
@@ -368,8 +373,9 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
   const result = ch && picked ? tutFlags(st)[`r:${sc.id}.${ch.id}`] : undefined;
   const rel = ch && picked ? parseRel(tutFlags(st)[`rp:${sc.id}.${ch.id}`]) : [];
+  const relStage = rel.length ? parseRelStage(tutFlags(st)[`rs:${sc.id}.${ch!.id}`]) : [];
   return {
-    ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}), ...(rel.length ? { rel } : {}),
+    ...(sc.time ? { time: sc.time } : {}), ...(result ? { result } : {}), ...(rel.length ? { rel } : {}), ...(relStage.length ? { relStage } : {}),
     id: sc.id, slot: sc.slot, art: sc.art ?? 'tut/office', chapter: sc.chapter ?? '',
     lines: lines(st, R, spoken(sc.id,sc.lines), out),
     choice: ch ? { id: ch.id, picked, options: ch.options.filter((o) => o.id === picked || tutCond(st, R, o.when)).map((o) => ({ id: o.id, label: o.label, ...(o.sub ? { sub: o.sub } : {}), ...(picked ? {} : previewChoice(st, R, sc, o)), lines: lines(st, R, spoken(sc.id,o.lines), out) })) } : null,
@@ -506,11 +512,18 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   // 대본 효과표(DAY 2 15:10 · 18:12): 고른 답 하나의 관계 · 기술 경험을 한 번만(같은 키는 다시 안 줌 — 다시 읽기 · 불러오기에도)
   const meta = R ? optMeta(sc, opt, R) : null;
   if (R && meta && sc.choice.to) {
+    // 연출(DEC-195)용: 적용 전 단계와 저장해 둔 이름. 판정 함수는 게임과 같은 것(relStageOf · savedName)
+    const snap = (id: string) => { const n = stageOfMember(st, id, R); return { n, name: savedName(st, id, stageDef(n).saved, R) }; };
+    const was = snap(sc.choice.to);
     const res = payTalk(st, R, { key: `tut:${sc.id}:${opt.id}`, talkId: `tut:${sc.id}`, label: opt.label, meta, targets: [sc.choice.to] });
     if (res?.text) setFlag(st, `r:${sc.id}.${sc.choice.id}`, res.text);
     // 공개 관계 값 변화만 구조로 남김(대본 로그 결과 줄 · DEC-150). 기술 · 숨김 값은 안 남김
     const rp = (res?.parts ?? []).flatMap((x) => { const b = (['c', 'r', 'g'] as const).filter((k) => x[k]).map((k) => `${k}${x[k]}`); return b.length ? [`${x.member}:${b.join(',')}`] : []; }).join(';');
-    if (rp) setFlag(st, `rp:${sc.id}.${sc.choice.id}`, rp);
+    if (rp) {
+      setFlag(st, `rp:${sc.id}.${sc.choice.id}`, rp);
+      const now = snap(sc.choice.to);
+      setFlag(st, `rs:${sc.id}.${sc.choice.id}`, JSON.stringify([{ id: sc.choice.to, from: was.n, to: now.n, was: was.name, now: now.name }]));
+    }
   }
   return true;
 }

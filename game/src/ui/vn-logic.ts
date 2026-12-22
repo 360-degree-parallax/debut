@@ -5,7 +5,9 @@ import type { StandingCue } from '../core/tutscene';
 import colorsJson from '../../data/member-colors.json';
 
 /** 결과 줄 한 사람 몫(호감도 c · 신뢰도 r · 경계심 g — 공개 값만, 숨김 값 칸은 없음). name은 화면에 보일 이름 */
-export interface VnRel { name: string; c?: number; r?: number; g?: number }
+export interface VnRel { name: string; c?: number; r?: number; g?: number
+  /** 관계 변화 연출(DEC-195): 멤버 id · 적용 전후 단계 번호 · 저장해 둔 이름. 모두 화면에 이미 공개된 값 */
+  id?: string; from?: number; to?: number; was?: string; now?: string }
 /** 대본 한 줄. kind 없으면 who 빈 글 = 지문 · 있으면 대사(옛 대본 그대로). kind 'result' = 선택 결과 줄(글 없음, rel만) */
 export interface VnLine { storyCut?: string; /** 관계 장면 원화(art/bond/<컷>.webp) */ bondCut?: string; standingCue?: StandingCue; ceoCut?: ReturnType<typeof firstCeoCut>; page?: string; focus?: string; speakerphone?: boolean; who: string; name?: string; text: string; mood?: string; kind?: 'note' | 'inner' | 'result'; /** 머리 위 감정 아이콘(8종) */ emote?: string; /** 이 사람 쪽으로 카메라를 살짝 */ cam?: string; rel?: VnRel[] }
 
