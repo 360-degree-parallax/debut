@@ -795,11 +795,11 @@ export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'gro
  const key='intro:check:'+w.draft;
  if(action==='ask'&&!w.review){
   w.review='requested';
-  introLog(s,key,'group',[['manager',`${s.group.name} 첫 인사 · ${materialLabel(s)} 확인 부탁해.`],['T01','확인'],['T02','확인했습니다.'],['T20','확인했어요!']]);
-  introLog(s,key+':name','T03',[['T03','매니저님 저 이름이 틀렸어요'],['manager','어디? 남도하 맞는데?'],['T03','네 그 밑에요'],['manager','임재하?'],['T03','네'],['manager','그건 네가 맡았던 역할이잖아'],['T03','알아요'],['T03','근데 아까부터 다들 저거부터 읽어요']]);
+  introLog(s,key,'group',[['manager',`${s.group.name} 첫 인사 · ${materialLabel(s)} 확인 부탁해.`],['T01','제 건 이대로요'],['T02','네 저는 괜찮아요. 애들 것도 같이 볼게요'],['T20','헐 이걸로 해요 저 이거요!!']]);
+  introLog(s,key+':name','T03',[['T03','매니저님 저 이름이 하나 더 있는데요'],['manager','어디? 남도하 맞는데?'],['T03','네. 그 밑에도 저라서요'],['manager','임재하?'],['T03','네'],['manager','그건 네가 맡았던 역할이잖아'],['T03','알아요'],['T03','근데 아까부터 다들 밑에 것만 읽으셔서…']]);
  }else if((action==='group'||action==='name')&&w.review==='requested'){
   w.review=action==='group'?'team':'name';
-  introLog(s,key+':approved','T03',[['manager',action==='group'?'그럼 이번엔 이름만 쓰자.':'첫 줄을 네가 써 볼래?'],['T03',action==='group'?'확인했습니다.':introCopy(s)]]);
+  introLog(s,key+':approved','T03',[['manager',action==='group'?'그럼 이번엔 이름만 쓰자.':'첫 줄을 네가 써 볼래?'],['T03',action==='group'?'네. 그럼 남도하만 남는 거죠?':introCopy(s).split('\n')[0]!]]);
  }
 }
 function introLog(s:GameState,id:string,room:string,rows:[string,string][]){
