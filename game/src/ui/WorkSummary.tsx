@@ -1,3 +1,4 @@
+import {dailyAfter, readAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
 import {busyForExtras,hasDailyContact,quietMoment} from '../core/daily-rhythm';
 import { useMemo } from 'preact/hooks';
 import { DiceFX } from './RevealFX';
@@ -233,7 +234,9 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
   const candidate=!off&&!due.length&&!busyForExtras(s)?selectEvening(s,R):undefined;
   const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
   const story=tonight(s)??(!duplicate&&candidate);
-  const moment=!story&&!pending&&!waiting&&!tutorialLink&&!due.length&&!off?quietMoment(s):undefined;
+  const free=!story&&!tutorialLink&&!due.length&&!off;
+  const after=free?dailyAfter(s):undefined;
+  const moment=free&&!pending&&!waiting&&!after?quietMoment(s):undefined;
   const details=()=>setShowDetails(true);
   return <div class={'ws night ws-night-a'+(showDetails?' ra-expanded':'')} ref={top}>
     <header class="ra-header">
@@ -263,12 +266,20 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
         {(pending>0||due.length>0||waiting)?<button class="ra-line" onClick={waiting&&!due.length&&pending<=1?()=>room(waiting):details}><span>확인할 연락·업무</span><b>{pending>0?pending+'건':due.length>0?'검수 '+due.length+'건':who?.name??'답장'}　›</b></button>:
           <div class="ra-line"><span>확인할 연락·업무</span><b>없음</b></div>}
         {story?<button class="ra-line" onClick={details}><span>{story.title}</span><b>이야기　›</b></button>:
+          after?<button class="ra-line" data-after={after.kind} onClick={()=>{run(readAfter);details();}}><span>{afterTitle(after)}</span><b>잠깐 보기　›</b></button>:
           moment?<button class="ra-line" onClick={details}><span>{moment.title}</span><b>잠깐 보기　›</b></button>:
           <button class="ra-line ra-subtle" onClick={details}><span>상세 보기</span><b>›</b></button>}
         </>}
       </section>
     </div>)}
     <div class="ra-detail" hidden={!showDetails}>
+      {after&&s.afterBroadcast?.seen[after.id]===s.day&&<section class="se-card" data-after-detail={after.kind}>
+        <strong>{afterTitle(after)}</strong>
+        {after.lines.map((line,i)=><p key={i}>{line}</p>)}
+        {after.kind==='prerec'&&(after.choice==null?
+          afterChoices.map((choice,i)=><button class="ra-line" key={i} onClick={()=>run(x=>chooseAfter(x,i))}>{choice.text}</button>):
+          <><p>{afterChoices[after.choice]?.text}</p><p>{afterChoices[after.choice]?.result}</p></>)}
+      </section>}
       {moment&&<section class="se-card"><strong>{moment.title}</strong><p>{moment.text}</p></section>}
     <div class="aud-daily">
       <div><small>오늘 팔로워</small>

@@ -7,6 +7,16 @@ export function hasDailyContact(s:GameState){
    !!ch?.threads.some(t=>Math.floor(t.at/1440)===day&&
     (t.tpl.startsWith('scene:')||t.tpl.startsWith('fu:')||t.vars?.source?.startsWith('intro:')));
 }
+// New relationship scenes leave a quiet day after an optional backstage read.
+// Existing continuations and scheduled promises retain priority.
+export function restAfterBroadcast(s:GameState){
+ const seen=Object.entries(s.afterBroadcast?.seen??{}).filter(([id])=>!id.includes(':')).map(([,day])=>day);
+ if(!seen.length)return false;
+ const week=Math.floor(s.day/7);
+ const recent=(day:number)=>Math.floor(day/7)===week;
+ return seen.some(d=>s.day-d<=1)||seen.some(recent)&&
+   (!!s.duo?.some(e=>recent(e.day))||!!s.studio?.stories?.some(e=>recent(e.day)));
+}
 export function busyForExtras(s:GameState){
  const call=s.chat?.call;
  return !!s.pendingScene||!!(call&&(call.status==='ring'||call.status==='live'||call.status==='later'))||
