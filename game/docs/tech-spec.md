@@ -213,6 +213,8 @@ game/
 | 검사합 | 손으로 고친 흔적만 알림(`edited`). 막지 않음 |
 | 화면 층 | 글을 파일 · 클립보드로 옮기는 일은 화면이 함(엔진은 DOM 없음) |
 
+**25판(DEC-204)** · `activity.today`(오늘 보여 줄 무대와 진행 단계) · `activity.endings`(엔딩에 잡은 기록) · `lockerWeek` · `boardWeek` · `WeekRank`의 `parts` · `total` · `podium` · `fans` · `first`. 24판까지의 순위 기록은 본 것으로 옮긴다. 음악방송 날 규칙은 `src/core/stage-day.ts`(화면 · 브라우저 API 없음), 화면은 `pendingActivity`의 `show` · `rank`를 `ui/StageDay.tsx`가 그린다.
+
 ## 16. 시험 fixture · 값 상태
 - 시험용 값은 `fixtures/test-start.json`만(멤버 3명 · 관계 시작값 · 시험판 속도). 창업 판은 fixture의 멤버를 쓰지 않음(옛 시작은 개발자 도구 「빠른 시작」 · 테스트).
 - `npm run check` = 타입 검사 + Vitest + `tools/check-config.mjs`(status 없는 값 차단).

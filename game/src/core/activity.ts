@@ -23,7 +23,8 @@ import { fixedRival } from './rival';
 import { resolveTask, taskDef, type Approach, type TaskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 import { LIFE_TEXT } from './life';
-import { addSignal, feedOpen, airEnding } from './feed';
+import { addSignal, feedOpen } from './feed';
+import { finishShowDay, openShow, roundParts, winReward, type EndingPick, type ShowDay, type ShowKind } from './stage-day';
 import { recordAlbum, registerRelease } from './album-shelf';
 import { publishTeasers } from './feed';
 import { lockReleased } from './album-producing';
@@ -76,6 +77,13 @@ export interface WeekRank {
   cycle: number; week: number; day: number; rank: number; teams: number; top: string[];
   nominee: boolean; win: boolean; easy: boolean; words: RankWords; seen: boolean;
   /** 음원 점수(결산 글 · 시상식 계산용, 숨김) */ music: number;
+  /** DEC-204 발표 화면: 우리 항목 점수(음원 · 앨범 · 방송 · 투표, 가산 포함) · 총점 · 위 세 팀 총점 · 이번 주 보이는 팬 수 */
+  parts?: number[];
+  total?: number;
+  podium?: { name: string; pts: number; us: boolean }[];
+  fans?: number;
+  /** 첫 1위였는가 */
+  first?: boolean;
 }
 export interface CycleRecord {
   bestWeek?: number;
@@ -127,6 +135,11 @@ export interface ActivityState {
   year: { year: number; nominee: number; win: number; shows: number; top10: number; fans: number };
   awards: AwardResult[];
   nova: { name: string; label: string; members: string[]; debut: number };
+  /** DEC-204 음악방송 날: 오늘 보여 줄 무대 · 지난 엔딩 고름 · 이번 주 대기실 · 순위 카드 횟수 */
+  today?: ShowDay;
+  endings?: EndingPick[];
+  lockerWeek?: string;
+  boardWeek?: { week: string; n: number };
 }
 
 const A = (R: Rules) => R.activity;
@@ -475,6 +488,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   }
   const center = centerOf(st);
   const addPub = (id: string, v: number) => { a.pub[id] = clamp((a.pub[id] ?? 0) + v * ce.pub * (1 - (a.pub[id] ?? 0) / 120)); };
+  let share: ShowDay['share'];
   const addCore = (id: string, v: number) => { a.core[id] = clamp((a.core[id] ?? 0) + v * ce.core * (1 - (a.core[id] ?? 0) / 130)); };
   if (meta.pub) {
     if (meta.variety && members.length) {
@@ -483,7 +497,12 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
         addPub(id, meta.pub * g * (1 + (m ? m.temper.talk * FN.varietyTalk : 0)) * (appr.scale ?? 1));
         const vk = a.marks[id]; if (vk) vk.variety += 1;
       }
-    } else for (const m of st.members) addPub(m.id, meta.pub * g * (m.id === center?.id ? FN.centerBonus : 1));
+    } else for (const m of st.members) {
+      const before = a.pub[m.id] ?? 0;
+      addPub(m.id, meta.pub * g * (m.id === center?.id ? FN.centerBonus : 1));
+      // 센터라서 더 간 몫(DEC-204 엔딩에 잡힌 멤버에게 일부를 옮길 수 있는 양)
+      if (m.id === center?.id) share = { from: m.id, amount: ((a.pub[m.id] ?? 0) - before) * (1 - 1 / FN.centerBonus) };
+    }
   }
   let coreV = (meta.core ?? 0) * g;
   if (meta.fansign) coreV *= appr.id === 'face' ? 1.2 : 0.9;
@@ -494,11 +513,12 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   if (meta.stage) {
     const sched = a.sched[st.day];
     const it = [sched?.am, sched?.pm].find((x) => x?.task === def.id);
-    if(it?.show && ['act_live','act_prerec'].includes(def.id))airEnding(st,R,it.show,grade);
     a.stages.push({ day: st.day, pts: A(R).stage.pts[grade], grade, show: it?.show ?? null });
     if (!meta.showcase) { a.shows++; a.stats.shows++; a.year.shows++; }
     const ck = center ? a.marks[center.id] : undefined;
     if (grade === 'great' && ck) ck.stage++;
+    const kind: ShowKind | null = meta.showcase ? 'showcase' : def.id === 'act_prerec' ? 'prerec' : def.id === 'act_live' ? 'live' : null;
+    if (kind && (meta.showcase || it?.show)) openShow(st, a, R, { kind, show: it?.show ?? null, grade, line: fill(st, def.text[grade], members), share });
   }
 }
 
@@ -554,6 +574,16 @@ function runRanking(st: GameState, a: ActivityState, week: number, R: Rules): We
     cycle: a.cycle, week: week + 1, day: st.day, rank, teams: list.length, top: list.slice(0, 3).map((x) => x.name),
     nominee, win: rank === 1, easy, words: rankWords(parts, list), seen: false, music: parts.music,
   };
+  const ours = [parts.music, parts.album, parts.broadcast, parts.vote].map((v) => v * rookie);
+  const fans = fansOf(a, st, R);
+  res.parts = roundParts(ours);
+  res.total = res.parts.reduce((x, y) => x + y, 0);
+  res.podium = list.slice(0, 3).map(({ name, score, us }) => ({ name, us, pts: us ? res.total! : Math.round(score) }));
+  res.fans = fans.core + fans.light;
+  if (res.win) {
+    res.first = a.stats.wins === 0;
+    winReward(st, R, res.first, `${a.cycle}.${week}`);
+  }
   a.ranks.push(res);
   if (res.win) syncTrophies(st, R); // 27 트로피: 실제 1위만 보관(기록만, 다른 값 안 바뀜)
   a.stats.bestRank = a.stats.bestRank === null ? rank : Math.min(a.stats.bestRank, rank);
@@ -699,6 +729,7 @@ export function activityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE
 }
 
 function settleActivityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE): void {
+  finishShowDay(st, R); // DEC-204: 안 본 무대는 추천 엔딩으로 끝내고 날을 넘김(결산이 일정을 비우기 전에)
   rivalDebutNews(st, R); // 새 저장: NHF가 우리 데뷔 전에 먼저 데뷔(DEC-117)
   const a = ensureActivity(st, R, F);
   if (!a) return;
@@ -830,9 +861,10 @@ export function memberLayers(st: GameState, id: string): { pub: string; real: st
 }
 
 /** 아직 안 본 순위 카드(가장 최근 것) · 결산 · 시상식. 화면 모달이 차례로 보여 줌. */
-export function pendingActivity(st: GameState): { kind: 'rank'; rank: WeekRank } | { kind: 'settle'; rec: CycleRecord } | { kind: 'award'; list: AwardResult[] } | null {
+export function pendingActivity(st: GameState): { kind: 'show'; show: ShowDay } | { kind: 'rank'; rank: WeekRank } | { kind: 'settle'; rec: CycleRecord } | { kind: 'award'; list: AwardResult[] } | null {
   const a = st.activity;
   if (!a) return null;
+  if (a.today && a.today.day === st.day && a.today.step !== 'done') return { kind: 'show', show: a.today };
   const rank = [...a.ranks].reverse().find((r) => !r.seen);
   if (rank) return { kind: 'rank', rank };
   const rec = a.records.find((r) => !r.closed);

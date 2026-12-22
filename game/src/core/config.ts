@@ -219,6 +219,12 @@ type Grades = Record<'great' | 'success' | 'fail' | 'botch', number>;
 type Range = [number, number];
 /** 활동기(con-05-activity 가안). 뜻은 config/rules.json activity의 source. */
 export interface ActivityRules {
+  /** 음악방송 날(DEC-204, 가안). 엔진은 stage-day.ts. */
+  stageDay: {
+    pickMotivation: number; firstPickMotivation: number; pubShare: number;
+    win: { motivation: number; popularity: number; firstMotivation: number; firstPopularity: number };
+    boardPerWeek: number; lockerPerWeek: number; lowMotivation: number; relationJump: number; plentyStamina: number;
+  };
   cycle: { firstGapDays: number; cycleDaysByTier: Record<string, number>; minLeadDays: number };
   shift: {
     days: number; maxPerCycle: number; trustCost: { pull: number; push: number };

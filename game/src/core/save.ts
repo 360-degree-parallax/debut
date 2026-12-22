@@ -75,9 +75,15 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     }
     return {...s,version:21};
   },
+  // 24 → 25: 음악방송 날 화면 상태는 선택 칸 — 판 번호만 올림(DEC-204). 옛 순위 카드는 본 것으로
+  24: (s: GameState) => {
+    for (const r of s.activity?.ranks ?? []) r.seen = true;
+    return { ...s, version: 25 };
+  },
   // 23 → 24: 진행 중인 옛 주말 장면은 원래 형태로 마친다. 새 선택은 다음 활동부터.
   23: (s) => ({ ...s, version: 24 }),
-  24: (s) => ({ ...s, version: 25 }),
+  // 25 → 26: 하루 화면 상태 · 주말 방은 선택 칸 — 판 번호만 올림(DEC-197 · 203)
+  25: (s) => ({ ...s, version: 26 }),
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),
