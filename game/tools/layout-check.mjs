@@ -521,18 +521,15 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await job.count()) { await job.first().click(); await page.waitForTimeout(40); await rec(`${name}(일정 확인)`); }
     await studioBtn(`${name}(예약됨)`);
   };
-  // 새 저장: 첫 화면 이름 · 성별(사용자 2026-12-13) → 프롤로그(Codex DAY 1 대본, 회사 이름 고정): 도착 → SET 2 첫 선택 → 출근
-  await rec(await page.locator('.start-form').count() ? '첫 화면(이름 · 성별)' : '첫 화면(안 보임)');
+  // 새 저장: 첫 화면 사진 · 성별(사용자 2026-12-13) → 프롤로그(Codex DAY 1 대본, 회사 이름 고정): 도착 → SET 2 첫 선택 → 출근
+  await rec(await page.locator('.start-form').count() ? '첫 화면(사진 · 성별)' : '첫 화면(안 보임)');
   if (await page.locator('.start-form button.start-go:disabled').count() !== 1) errs.push('첫 화면: 비어 있을 때 시작 버튼이 안 잠김');
-  await page.locator('.start-form input').fill('한결');
+  await page.locator('.start-photo').evaluate(img=>img.decode());
   await page.locator('.start-form .pro-gender button', { hasText: '여성' }).click();
   await inView('첫 화면', '.start-form button.start-go');
   await page.locator('.start-form button.start-go').click();
 
   await throughIntro(page);
-  await page.getByPlaceholder('그룹 이름').waitFor();
-  await page.locator('#hire-name').fill('여름소년');
-  await page.locator('.start-go').click();
   await page.locator('.photo-home').waitFor();
   await rec('첫날 본편 HOME');
   await inView('본편 홈', '.ph-start');

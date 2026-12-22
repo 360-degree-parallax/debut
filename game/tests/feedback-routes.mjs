@@ -26,7 +26,7 @@ try {
     p.setDefaultTimeout(10000);
     const url = new URL('?dev&layoutProbe&freeze&seed=12345',server.resolvedUrls.local[0]);
     await p.goto(url.href, {timeout:60000});
-    await p.locator('#hire-name').waitFor({timeout:60000});
+    await p.locator('.start-photo').waitFor({timeout:60000});
     const button = label => p.locator('button:visible').filter({hasText:label}).first().click();
     const tab = name => p.locator('.mtabs button').filter({hasText:name}).click();
     async function check(id) {

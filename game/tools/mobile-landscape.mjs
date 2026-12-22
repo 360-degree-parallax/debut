@@ -18,7 +18,7 @@ try {
     page.on('pageerror', err=>errors.push(err.message));
     await page.goto(new URL('?dev&seed=12345',process.argv[2]).href);
     const game = page.frameLocator('iframe[title=DEBUT]');
-    const input = game.locator('#hire-name');
+    const input = game.locator('.start-photo');
     await input.waitFor();
     const check = async () => {
       await page.waitForFunction(()=> {
@@ -34,17 +34,13 @@ try {
       }));
     };
     await check();
-    await input.tap();
-    await page.keyboard.type('Test');
+    assert.ok(await input.evaluate(img=>img.naturalWidth>0));
     await game.locator('.pro-gender button').first().tap();
     await page.setViewportSize({width:height,height:width});
     await check();
-    assert.equal(await input.inputValue(),'Test');
+    assert.equal(await game.locator('.pro-gender button').first().getAttribute('aria-pressed'),'true');
     await game.locator('.start-go').tap();
-    await throughIntro(game);
-    await game.getByPlaceholder('그룹 이름').waitFor();
-    await input.fill('여름소년');
-    await game.locator('.start-go').tap();
+    await throughIntro(game,()=>page.setViewportSize({width,height}));
     await game.locator('.photo-home').waitFor();
     if (width === 390) {
       await page.setViewportSize({width:393,height:795});
@@ -161,7 +157,7 @@ try {
       Object.defineProperty(screen, 'height', {get:()=>852});
     }, standalone);
     await page.goto(new URL('?dev&seed=12345',process.argv[2]).href);
-    await page.frameLocator('iframe[title=DEBUT]').locator('#hire-name').waitFor();
+    await page.frameLocator('iframe[title=DEBUT]').locator('.start-photo').waitFor();
     const want = standalone ? 393 : 334;
     await page.waitForFunction(h=>{
       const app=document.querySelector('#app').getBoundingClientRect(), frame=document.querySelector('iframe').getBoundingClientRect();

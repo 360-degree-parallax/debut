@@ -161,3 +161,34 @@ it.each(['A','B'])('WEEK 08~10 본문·분기 저장·야간 LINK 한 번씩 %s'
   expect(tutPick(s,R,'night')).toBeNull();
  }
 });
+
+for(const greet of ['A','B'])for(const solo of ['1','2'])it('WEEK 03 촬영·개인 영상·LINK '+greet+solo,()=>{
+ let s=main();s.day=14;s.phase='morning';
+ for(const [id,opt] of [['d1.greet',greet],['d3.files',solo]] as const){
+   expect(tutPick(s,R,'morning')?.id).toBe(id);
+   expect(act.tut.choose(s,id,opt)).toBe(true);
+   s=enterMain(deserialize(serialize(s)));
+   const v=tutPick(s,R,'morning')!;
+   const path=v.choice!.options.find(o=>o.id===opt)!;
+   const text=[...v.lines,...path.lines,...v.after].map(l=>l.text).join(' ');
+   if(id==='d1.greet'){
+     expect(text.includes('이거 네 폰이잖아.')).toBe(greet==='B');
+     expect(text.includes('아깝게.')).toBe(greet==='A');
+     expect(text).toContain('원래대로 했어요.');
+   }else{
+     expect(text.includes('아까 매니저님이 눌러')).toBe(greet==='B');
+     expect(text.includes('세 번째 볼 때까지도')).toBe(solo==='1');
+     expect(text.includes('딱 육 초짜리')).toBe(solo==='2');
+     expect(text).toContain('그때 매니저님 보고 웃은 거 맞아요.');
+   }
+   expect(act.tut.done(s,id)).toBe(true);
+ }
+ s.phase='night';
+ const v=tutPick(s,R,'night')!;
+ expect(v.id).toBe('d3.night');
+ expect(v.lines.at(-1)?.text.split('\n')).toEqual(['남도하','안준희','진태건','표승재'].map(name=>'여름소년_'+name+'.mp4'));
+ expect(act.tut.done(s,v.id)).toBe(true);
+ const chat=ensureChat(deserialize(serialize(s))).threads.find(t=>t.id==='intro:w03:T01')!;
+ expect(chat.lines.at(-1)?.text).toBe('전 이게 더 좋은데요');
+ expect(chat.lines.some(l=>l.text==='어우, 잘한다.')).toBe(false);
+});
