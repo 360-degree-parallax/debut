@@ -1,63 +1,77 @@
-// DEC-139 계정 지갑: 출석(달력) · 지출 순서 · 기록 상한. 날짜는 화면이 넘기므로 시계 없이 시험.
+// DEC-139 계정 지갑: 출석(도장, DEC-187) · 지출 순서 · 기록 상한. 날짜는 화면이 넘기므로 시계 없이 시험.
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../src/core/config';
-import { attendState, buyPass, checkIn, chatTotal, claimPass, grant, hasUnlock, newWallet, parseWallet, passActive, passDaysLeft, passPrice, rewardOf, spendChat, spendStory, storyTotal, unlock } from '../src/core/wallet';
+import { attendState, buyPass, checkIn, chatTotal, claimPass, grant, hasUnlock, newWallet, parseWallet, passActive, passDaysLeft, passPrice, stampReward, spendChat, spendStory, storyTotal, unlock } from '../src/core/wallet';
 import { capDaily, declareAge, freeChatAllowed } from '../src/core/aichat';
 
 const W = RULES.wallet;
 
-describe('출석 체크(무상 대화권, DEC-145)', () => {
-  it('하루에 한 번만 받는다', () => {
-    const w = newWallet();
-    const a = checkIn(w, '2026-12-03', W);
-    expect(a).toEqual({ ok: true, reward: { chat: W.attendChat + W.streakChat[0]!, streak: W.streakChat[0] } });
-    expect(checkIn(w, '2026-12-03', W)).toEqual({ ok: false, why: 'already' });
-    expect(w.chatFree).toBe(W.attendChat + W.streakChat[0]!);
-    expect([w.story, w.chat]).toEqual([0, 0]); // 스토리 재화 · 유상 대화권은 안 줌
-    expect(attendState(w, '2026-12-03', W).todayDone).toBe(true);
+const day = (n: number) => `2026-12-${String(n).padStart(2, '0')}`;
+describe('출석 도장(활력만, DEC-187)', () => {
+  it('값: 1~6번째 활력 1, 7번째 합계 3', () => {
+    expect(W.stampVigor).toEqual([1, 1, 1, 1, 1, 1, 3]);
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 14, 15].map((n) => stampReward(n, W))).toEqual([1, 1, 1, 1, 1, 1, 3, 1, 3, 1]);
   });
-  it('빠진 날은 채워 주지 않는다', () => {
+  it('하루에 한 번만 받고 대화권 · 스토리 재화는 건드리지 않는다', () => {
     const w = newWallet();
-    checkIn(w, '2026-12-03', W);
-    checkIn(w, '2026-12-06', W);
-    const v = attendState(w, '2026-12-06', W);
-    expect(v.cells.filter((c) => c.checked).map((c) => c.day)).toEqual([3, 6]);
-    expect(v.cells[3]!.missed && v.cells[4]!.missed).toBe(true);
-    expect(w.chatFree).toBe(W.attendChat * 2 + W.streakChat[0]! * 2);
-    expect(checkIn(w, '2026-12-04', W)).toEqual({ ok: false, why: 'past' });
+    expect(checkIn(w, day(3), W)).toEqual({ ok: true, reward: { stamp: 1, vigor: 1 } });
+    expect(checkIn(w, day(3), W)).toEqual({ ok: false, why: 'already' });
+    expect([w.story, w.storyPaid, w.chat, w.chatFree]).toEqual([0, 0, 0, 0]);
+    expect(attendState(w, day(3), W).todayDone).toBe(true);
+    expect(w.attend).toEqual({ count: 1, last: day(3) });
   });
-  it('달이 바뀌면 그 달 체크가 비고 재화는 남는다', () => {
+  it('빠진 날이 있어도 도장은 이어진다(진행을 지우지 않음)', () => {
+    const w = newWallet();
+    const got = [day(1), day(2), day(9), day(20), day(21)].map((d) => { const r = checkIn(w, d, W); return r.ok ? r.reward.stamp : 0; });
+    expect(got).toEqual([1, 2, 3, 4, 5]);
+    expect(w.attend.count).toBe(5);
+    const v = attendState(w, day(25), W);
+    expect(v.stamps).toBe(5);
+    expect(v.todayDone).toBe(false);
+    expect(v.today).toBe(6);
+    expect(v.cells.map((c) => c.state)).toEqual(['done', 'done', 'done', 'done', 'done', 'today', 'next']);
+  });
+  it('월이 바뀌어도 도장은 이어진다', () => {
     const w = newWallet();
     checkIn(w, '2026-11-30', W);
-    expect(attendState(w, '2026-12-01', W).checkedCount).toBe(0);
     checkIn(w, '2026-12-01', W);
-    expect(w.attend.days).toEqual([1]);
-    expect(w.attend.month).toBe('2026-12');
-    expect(w.chatFree).toBe(W.attendChat * 2 + W.streakChat[0]! + W.streakChat[1]!);
+    expect(w.attend.count).toBe(2);
   });
-  it('마일스톤 날은 덤', () => {
-    expect(rewardOf(6, 31, W).chat).toBe(W.attendChat);
-    for (const d of W.milestoneDays) expect(rewardOf(d, 31, W).chat).toBe(W.attendChat + W.milestoneChat);
-    expect(rewardOf(31, 31, W).chat).toBe(W.attendChat); // 마지막 날 보너스는 없어짐
-    expect(W.milestoneDays).toEqual([7, 14, 21, 28]);
-  });
-  it('30일 개근 = 246장', () => {
+  it('7번째는 활력 3(1 + 3이 아님), 그다음 날은 처음으로', () => {
     const w = newWallet();
-    for (let d = 1; d <= 30; d++) checkIn(w, `2026-11-${String(d).padStart(2, '0')}`, W);
-    expect(w.chatFree).toBe(246);
-    expect(W.streakChat).toEqual([0, 1, 1, 2, 2]);
+    const vigor: number[] = [];
+    for (let n = 1; n <= 8; n++) { const r = checkIn(w, day(n), W); if (r.ok) vigor.push(r.reward.vigor); }
+    expect(vigor).toEqual([1, 1, 1, 1, 1, 1, 3, 1]);
+    expect(vigor.slice(0, 7).reduce((a, b) => a + b)).toBe(9);
+    const full = newWallet();
+    for (let n = 1; n <= 7; n++) checkIn(full, day(n), W);
+    const seventh = attendState(full, day(7), W);
+    expect(seventh.stamps).toBe(7); // 7번째를 받은 날 판에는 일곱 칸이 다 찍힘
+    expect(seventh.cells.every((c) => c.state === 'done')).toBe(true);
+    const next = attendState(full, day(8), W);
+    expect(next.stamps).toBe(0); // 다음 날은 새 판
+    expect(next.cells.map((c) => c.state)).toEqual(['today', 'next', 'next', 'next', 'next', 'next', 'next']);
+    expect(next.vigor).toBe(1);
   });
-  it('달력 모양: 날 수 · 첫 요일 · 연속 일수', () => {
+  it('시계가 거꾸로 가면 받을 수 없다', () => {
     const w = newWallet();
-    checkIn(w, '2026-12-01', W);
-    checkIn(w, '2026-12-02', W);
-    const v = attendState(w, '2026-12-03', W);
-    expect(v.daysInMonth).toBe(31);
-    expect(v.firstWeekday).toBe(2);
-    expect(v.streak).toBe(2);
-    expect(v.cells.find((c) => c.today)!.day).toBe(3);
-    expect(attendState(w, '2026-12-05', W).streak).toBe(0);
-    expect(attendState(newWallet(), '2027-02-10', W).daysInMonth).toBe(28);
+    checkIn(w, day(6), W);
+    expect(checkIn(w, day(4), W)).toEqual({ ok: false, why: 'past' });
+    expect(w.attend.count).toBe(1);
+  });
+  it('저장 글을 다시 읽어도 같고, 출석 칸이 없거나 깨져도 지갑은 남는다', () => {
+    const w = newWallet();
+    checkIn(w, day(1), W);
+    w.chat = 7;
+    expect(parseWallet(JSON.stringify(w)).attend).toEqual({ count: 1, last: day(1) });
+    const old = JSON.parse(JSON.stringify(w));
+    delete old.attend;
+    expect(parseWallet(JSON.stringify(old)).chat).toBe(7);
+    expect(parseWallet(JSON.stringify(old)).attend).toEqual({ count: 0, last: null });
+    old.attend = { month: '2026-12', days: [1, 2], last: day(2), streak: 2 };
+    expect(parseWallet(JSON.stringify(old)).attend).toEqual({ count: 0, last: null });
+    old.attend = { count: -3, last: 5 };
+    expect(parseWallet(JSON.stringify(old)).attend).toEqual({ count: 0, last: null });
   });
 });
 
@@ -202,23 +216,5 @@ describe('스토리 재화', () => {
 describe('상품 값', () => {
   it('대화권 묶음은 V5 표와 같다(총 장수)', () => {
     expect(W.chatPacks.map((p) => [p.price, p.amount + p.bonus])).toEqual([[3000, 40], [10000, 140], [30000, 440], [50000, 770]]);
-  });
-});
-
-describe('연속 출석 보너스(DEC-144)', () => {
-  it('5일까지 오르고 그 뒤는 5일 값', async () => {
-    const { newWallet, checkIn, streakBonus } = await import('../src/core/wallet');
-    const { RULES } = await import('../src/core/config');
-    const R = RULES.wallet;
-    const t = R.streakChat;
-    expect(streakBonus(0, R)).toBe(0);
-    expect(streakBonus(5, R)).toBe(t[4]);
-    expect(streakBonus(9, R)).toBe(t[4]);
-    const w = newWallet();
-    const got: number[] = [];
-    for (let d = 1; d <= 7; d++) { const r = checkIn(w, `2026-12-${String(d).padStart(2, '0')}`, R); if (r.ok) got.push(r.reward.streak ?? 0); }
-    expect(got).toEqual([t[0], t[1], t[2], t[3], t[4], t[4], t[4]]);
-    const r = checkIn(w, '2026-12-09', R); // 하루 빠짐 → 다시 1일째
-    expect(r.ok && r.reward.streak).toBe(t[0]);
   });
 });

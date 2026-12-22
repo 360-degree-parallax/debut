@@ -39,4 +39,6 @@
   .slots:has(.roster-slot-members) { grid-template-columns: minmax(0, 1fr); }
 }
 /* 공통 얼굴(MemberFace · Face)이 roster-profile portrait 그림을 쓸 때 */
-.dotface.portrait { image-rendering: pixelated; object-fit: cover; object-position: 50% 20%; }
+.dotface.portrait { image-rendering: auto; object-fit: cover; object-position: 50% 20%; }
+/* 관계 지도의 작은 얼굴은 원본(192px)을 줄여 그리므로 매끈하게 */
+.nb-face .nb-px .roster-pixel { image-rendering: auto; background-image: none; }

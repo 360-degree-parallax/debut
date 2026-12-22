@@ -1,3 +1,5 @@
+import {adaptWeekly,scriptScene} from './weekly-scripts';
+import {firstRehearsal} from './first-rehearsal';
 import {weekly,weeklyCopy,weeklyScenes,greetingDay} from './weekly-prologue';
 import speechEdits from '../../data/speech-edits.json';
 import {editScene,fridayStory,shortIntro,sideScene,extras} from './tutorial-b';
@@ -69,7 +71,7 @@ export const tutSeen = (st: GameState, id: string): boolean => !!tutFlags(st)[`s
 export function scenesOn(st: GameState): boolean {
   const f = fixedOfT(st);
   // 자유 편성은 조작 안내만 끈다. 도입부를 생략했던 기존 저장도 오늘부터 사건을 받는다.
-  if (weekly(st) && st.day<=48) return !!f;
+  if (weekly(st) && st.day<=63) return !!f;
   return !!f && !!f.script && !f.skipped && !st.opening?.skipTips;
 }
 
@@ -356,6 +358,7 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   if(weekly(st)||(st.day===0&&sc.id.startsWith('d1.')&&(!st.firstWeek08||shortIntro(st))))sc=weeklyCopy(sc);
+  if(weekly(st))sc=adaptWeekly(st,sc,tutScene('d2.practice')!);
   const out = { rec: false };
   const ch = sc.choice;
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
@@ -371,7 +374,7 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
     rec: out.rec,
   };
 }
-export const tutScene = (id: string): TutScene | undefined => TS.scenes.find((s) => s.id === id) ?? sideScene(id,TS.scenes);
+export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? scriptScene(id) ?? sideScene(id,TS.scenes);
 /** 소개 · 프롤로그처럼 화면이 직접 부르는 장면(이미 본 장면이면 null). */
 export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
   if(shortIntro(st)&&id==='d1.rehearsal')return null;
@@ -385,12 +388,18 @@ export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
 const dayOk = (st: GameState, sc: TutScene): boolean => (sc.dayMin !== undefined ? st.day >= sc.dayMin && (sc.dayMax === undefined || st.day <= sc.dayMax) : sc.day === st.day);
 /** 지금 보일 장면(없으면 null): 날 · 시간대가 맞고, 안 봤고, 조건이 맞고, 급한 사건 · 전화가 없을 때. 하루에 여러 장면이면 파일 순서대로 하나씩. */
 export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologue' | 'intro'>): TutView | null {
+  // Old saves can finish the first-night contact they already started.
+  if(weekly(st)&&st.day===0&&tutSeen(st,'d1.first-practice'))return null;
   if(weekly(st)&&st.day>0){
     if(st.mode!=='active'||!fixedOfT(st)||busy(st))return null;
     const sequence=weeklyScenes(st,slot);
     for(const id of sequence){
       if((id==='b.drama'||id==='d2.doha')&&tutFlags(st)['b.doha']!=='yes')continue;
       if(tutSeen(st,id))continue;
+      if(st.day===7&&id.startsWith('d1.')&&!tutSeen(st,'d1.first-practice'))continue;
+      if((id.startsWith('w08')||id.startsWith('w10'))&&!st.opening?.t4?.script&&!st.firstWeek08?.edition)continue;
+      if(id.startsWith('w10')&&!['T01','T02','T03','T20'].every(who=>st.members.some(m=>m.id===who)))continue;
+      if(id.endsWith('.link')&&!tutSeen(st,id.split('.')[0]!))continue;
       const sc=tutScene(id)!;
       if(id==='d3.front' ? !tutCond(st,R,'ans:front&!done') :
          id!=='d7.exit'&&id!=='d2.doha'&&!tutCond(st,R,sc.when))continue;
@@ -485,6 +494,8 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
     if (who) setFlag(st, 'd5.tired.who', who);
     if (opt.id === 'now' && R && who) sendFirst(st, who, 'hi', R);
   }
+  if (sceneId===firstRehearsal.id && st.firstWeek08 && (optId==='yes'||optId==='no'))
+    st.firstWeek08.practiceAnswer=optId;
   setFlag(st, key, opt.id);
   for (const [k, v] of Object.entries(opt.set ?? {})) setFlag(st, k, v);
   if(weekly(st)&&sc.id==='d2.junhee')setFlag(st,'junhee.ansday',String(st.day));
@@ -518,6 +529,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
       st.minute=R.dayStartMinute+R.hand.slotMinutes.am;
     }
   }
+  if (scriptScene(id)?.choice&&!tutFlags(st)['c:'+id+'.reply'])return false;
   if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
   setFlag(st, `s:${id}`, '1');
@@ -528,9 +540,19 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   for (const k of sc.book?.note ?? []) addNote(st, k);
   syncTodos(st, (e) => tutCond(st, RULES, e));
   const view = tutView(st, R, sc);
+  if(id.endsWith('.link')&&scriptScene(id)){
+    const room=id==='w02.link'?'group':id==='w08.link'?'T01':'T02';
+    introLog(st,'intro:'+id,room,view.lines.filter(l=>l.who==='manager'||l.who===room||room==='group'&&l.who).map(l=>[l.who,l.text]));
+  }
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
+  if(weekly(st)&&id==='d3.night'){
+    for(const room of ['ceo','T01']){
+      const rows=view.lines.filter(l=>l.page==='link'&&(l.who===room||room==='T01'&&l.who==='manager'));
+      introLog(st,'intro:w03:'+room,room,rows.map(l=>[l.who,l.text]));
+    }
+  }
   if(weekly(st)&&id==='d1.greet'&&st.firstWeek08)st.firstWeek08.video=true;
-  if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[]}, st.day*1440+543);
+  if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[],after:view.after.slice(0,week08.morning.after.length)}, st.day*1440+543);
   if(st.firstWeek08 && id==='d3.files')introLog(st,'intro:files','T01',[['T01',`영상 11개 · 내부 공유　${st.group.name}_표승재.mp4`]]);
   if(st.firstWeek08 && (id==='d3.shoot'||id==='d3.reshoot')){
     st.firstWeek08.video=tutCond(st,R,'f:d3.shoot=go&shootok')||tutFlags(st)['d3.reshoot']==='1';
@@ -785,6 +807,6 @@ export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'gro
 function introLog(s:GameState,id:string,room:string,rows:[string,string][]){
  const chat=ensureChat(s),at=absNow(s),group=room==='group';
  if(chat.threads.some(t=>t.id===id))return;
- chat.threads.push({id,tpl:id,room,kind:group?'group':'member',members:group?s.members.map(m=>m.id):[room],at,
+ chat.threads.push({id,tpl:id,room,kind:group?'group':room==='ceo'?'outsider':'member',members:group?s.members.map(m=>m.id):room==='ceo'?[]:[room],at,
    lines:rows.map(([from,text])=>({from,text,at})),turn:-1,status:'done',chosen:[],vars:{},read:true});
 }

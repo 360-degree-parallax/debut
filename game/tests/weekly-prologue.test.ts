@@ -59,6 +59,7 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
      s=enterMain(deserialize(serialize(s)));
      expect(tutPick(s,R,phase)?.choice?.picked).toBe(opt);
     }
+    if(v.id==='d1.greet')expect(v.lines.some(l=>l.text==='원래대로 했어요.')).toBe(true);
     if(v.id==='d7.exit')expect(v.after.some(l=>l.text.includes('지난달 것도'))).toBe(true);
     expect(act.tut.done(s,v.id),v.id).toBe(true);
    }
@@ -81,4 +82,113 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
  for(const id of ['d2.office','d2.junhee',a?'d3.time-a':'d3.front','d1.greet','d3.files','d3.night','d4.morning','d4.group','d5.office','d5.held','d6.visit','d6.pick','d7.report','d7.exit'])expect(log).toContain(id);
  expect(log.includes('b.drama')).toBe(a);
  s.day=49;expect(weeklyScenes(s,'morning')).toEqual([]);
+});
+
+it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 복원한다', answer=>{
+ let s=newStoryGame(12345);
+ act.tut.gender(s,'f');
+ act.tut.choose(s,'d1.pro-b','nerve');
+ expect(act.tut.finishPrologue(s)).toBe(true);
+ beginTutorialB(s,F);
+ const view=(id:string)=>tutView(s,R,tutScene(id)!);
+ expect(view('d1.call').lines.at(-1)?.text).toContain('성함');
+ expect(act.tut.nameManager(s,'한결')).toBeNull();
+ expect(view('d1.call-b').lines[0]?.text).toContain('한결');
+ act.t4.next(s);
+ act.tut.done(s,'d1.meet');
+ act.tut.choose(s,'d1.first-practice',answer);
+ s=enterMain(deserialize(serialize(s)));
+ expect(view('d1.first-practice').choice?.picked).toBe(answer);
+ expect(s.firstWeek08?.practiceAnswer).toBe(answer);
+ act.tut.done(s,'d1.first-practice');
+ expect(view('d1.night').lines[0]?.text).toContain('휴대폰');
+ act.tut.done(s,'d1.night');
+ s=enterMain(deserialize(serialize(s)));
+ expect(s.opening?.t4?.intro).toBe('name');
+ expect(view('d1.name').lines.at(-1)?.text).toContain('와이파이');
+ expect(act.t4.nameGroup(s,'여름소년')).toBeNull();
+ s=enterMain(deserialize(serialize(s)));
+ expect(view('d1.named').lines[0]?.text).toContain('여름소년');
+ expect(s.opening?.t4?.intro).toBe('name');
+ act.tut.done(s,'d1.named');
+ enterMain(s);
+ expect(s.firstWeek08?.free).toBe(true);
+ expect(s.manager.name).toBe('한결');
+});
+
+it.each(['yes','no'] as const)('두 번째 월요일 인수인계와 첫 연습 회수 %s',answer=>{
+ const s=main();
+ act.tut.choose(s,'d1.first-practice',answer);
+ act.tut.done(s,'d1.first-practice');
+ s.phase='night';
+ expect(tutPick(s,R,'night')).toBeNull();
+ s.day=7;s.phase='morning';
+ const log:string[]=[];
+ for(const id of ['d1.leave','d1.dm','d1.group','d2.morning','d2.office','w02.lesson','w02.lyrics','w02.monitor']){
+  const v=tutPick(s,R,'morning')!;
+  expect(v.id).toBe(id);
+  expect(v.chapter).toContain('WEEK 02');
+  log.push(...v.lines.map(l=>l.text));
+  if(v.choice)act.tut.choose(s,id,'heart');
+  expect(act.tut.done(s,id)).toBe(true);
+ }
+ expect(log).toContain(answer==='yes'?'열일곱 개를?':'저 어제 집에서 오른발로도 해 봤거든요.');
+ expect(log).toContain(answer==='yes'?'저는 세 개면 돼요.':'저 그 바로 뒤에 나오거든요.');
+ expect(log).toContain('잘 나온 데 적어 놓는 거요.');
+ expect(tutPick(s,R,'morning')).toBeNull();
+});
+
+it.each(['A','B'])('WEEK 08~10 본문·분기 저장·야간 LINK 한 번씩 %s',option=>{
+ let s=main();
+ for(const [day,key] of [[49,'w08'],[56,'w09'],[63,'w10']] as const){
+  s.day=day;s.phase='morning';
+  expect(needsChoice(s,R)).toBe('scene');
+  const v=tutPick(s,R,'morning')!;
+  expect(v.id).toBe(key);
+  expect(v.lines.length).toBeGreaterThan(40);
+  expect(act.tut.done(s,key)).toBe(false);
+  expect(act.tut.choose(s,key,option)).toBe(true);
+  s=enterMain(deserialize(serialize(s)));
+  expect(tutPick(s,R,'morning')?.choice?.picked).toBe(option);
+  expect(act.tut.done(s,key)).toBe(true);
+  expect(tutPick(s,R,'morning')).toBeNull();
+  s.phase='night';
+  expect(needsChoice(s,R)).toBe('scene');
+  expect(tutPick(s,R,'night')?.id).toBe(key+'.link');
+  expect(act.tut.done(s,key+'.link')).toBe(true);
+  expect(act.tut.done(s,key+'.link')).toBe(false);
+  expect(s.chat?.threads.filter(t=>t.id==='intro:'+key+'.link')).toHaveLength(1);
+  expect(tutPick(s,R,'night')).toBeNull();
+ }
+});
+
+for(const greet of ['A','B'])for(const solo of ['1','2'])it('WEEK 03 촬영·개인 영상·LINK '+greet+solo,()=>{
+ let s=main();s.day=14;s.phase='morning';
+ for(const [id,opt] of [['d1.greet',greet],['d3.files',solo]] as const){
+   expect(tutPick(s,R,'morning')?.id).toBe(id);
+   expect(act.tut.choose(s,id,opt)).toBe(true);
+   s=enterMain(deserialize(serialize(s)));
+   const v=tutPick(s,R,'morning')!;
+   const path=v.choice!.options.find(o=>o.id===opt)!;
+   const text=[...v.lines,...path.lines,...v.after].map(l=>l.text).join(' ');
+   if(id==='d1.greet'){
+     expect(text.includes('이거 네 폰이잖아.')).toBe(greet==='B');
+     expect(text.includes('아깝게.')).toBe(greet==='A');
+     expect(text).toContain('원래대로 했어요.');
+   }else{
+     expect(text.includes('아까 매니저님이 눌러')).toBe(greet==='B');
+     expect(text.includes('세 번째 볼 때까지도')).toBe(solo==='1');
+     expect(text.includes('딱 육 초짜리')).toBe(solo==='2');
+     expect(text).toContain('그때 매니저님 보고 웃은 거 맞아요.');
+   }
+   expect(act.tut.done(s,id)).toBe(true);
+ }
+ s.phase='night';
+ const v=tutPick(s,R,'night')!;
+ expect(v.id).toBe('d3.night');
+ expect(v.lines.at(-1)?.text.split('\n')).toEqual(['남도하','안준희','진태건','표승재'].map(name=>'여름소년_'+name+'.mp4'));
+ expect(act.tut.done(s,v.id)).toBe(true);
+ const chat=ensureChat(deserialize(serialize(s))).threads.find(t=>t.id==='intro:w03:T01')!;
+ expect(chat.lines.at(-1)?.text).toBe('전 이게 더 좋은데요');
+ expect(chat.lines.some(l=>l.text==='어우, 잘한다.')).toBe(false);
 });

@@ -87,6 +87,18 @@ def inventory(game, index):
             note=c['moment'] + (' · ' + hold[1] if hold else ' · 관계 장면에서 호출' if event else ' · 관계 원화 보유, 본편 호출 없음' if have else ' · 저장소에 파일 없음, 본편 호출 없음'),
             member=c['member'], size=(pack['width'], pack['height']))
     story = source('StoryArt.ts')
+    add('VN', 'w08', '첫 월급', 'art/story/w08.webp', note='WeeklyStill · 8주 월요일 입금 확인')
+    add('VN', 'w10', '단체 프로필 촬영', 'art/story/w10.webp', note='WeeklyStill · 10주 월요일 첫 팀 4인')
+    add('VN', 'w12', '퇴사 예정일', 'art/story/w12.webp', note='WeeklyStill · 12주 데뷔 평가 확인 후')
+    add('VN', 'w13', '대기실이 어디예요?', 'art/story/w13.webp', note='WeeklyStill · 데뷔 후 1주')
+    add('VN', 'w17', '구겨지면 안 돼서', 'art/story/w17.webp', note='WeeklyStill · 데뷔 후 5주')
+    add('VN', 'w34', '첫 소절만 들어 보세요', 'art/story/w34.webp', note='WeeklyStill · 데뷔 후 22주')
+    add('VN', 'w54', '다섯 번째 의자', 'art/story/w54.webp', note='WeeklyStill · 데뷔 후 42주')
+    add('VN', 'w68', '이건 버리지 마세요', 'art/story/w68.webp', note='WeeklyStill · 데뷔 후 56주')
+    add('VN', 'w88', '오늘 여기까지', 'art/story/w88.webp', note='WeeklyStill · 데뷔 후 76주')
+    add('VN', 'w96', '저희가 짜 봤는데요', 'art/story/w96.webp', note='WeeklyStill · 데뷔 후 84주')
+    add('VN', 'w104', '음악 끊어 주세요', 'art/story/w104.webp', note='WeeklyStill · 데뷔 후 92주')
+    add('VN', 'w108', '다음 주에도 나오세요?', 'art/story/w108.webp', note='WeeklyStill · 2주년 공연 확인 및 선택 후일담 종료 후')
     practice_cg = re.search(r"PRACTICE_GROUP_VN_ART=storyPath\('([^']+)'\)", story).group(1)
     add('VN', practice_cg, '첫 합동 연습 · 재촬영', 'art/story/'+practice_cg+'.webp',
         'TUT/d3.reshoot', note='DAY 3 재촬영 질문 · 첫 합동 연습 사진첩 · HOME 기본 사진')

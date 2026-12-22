@@ -82,7 +82,7 @@
 }
 
 /* Share one header line with the HOME back button. */
-.wrap.app .hm-detail:has(.wb-overview .mw)>.pickhead{margin-bottom:-44px;width:145px;position:relative;z-index:1}
+.wrap.app .hm-detail:has(.wb-overview .mw)>.pickhead{margin-bottom:-44px;width:145px;position:relative;z-index:21}
 .wrap.app .hm-detail .studio .wb.wb-overview:has(.mw) .wb-head{padding-left:140px;min-height:34px;justify-content:flex-end}
 .wrap.app .hm-detail .wb.wb-overview:has(.mw) .wb-head h2{display:none}
 .wrap.app .studio .wb.wb-overview .mw-table{grid-template-rows:26px;grid-auto-rows:minmax(27px,1fr);align-items:stretch}

@@ -82,3 +82,5 @@
   .hire-strap::after {display:none}
   .hire-pass {padding-top:26px}
 }
+.hire .start-photo {display:block;width:100%;aspect-ratio:2;object-fit:cover;border-radius:12px;margin:0 0 12px}
+@media(max-height:500px){.hire .start-photo{max-height:26dvh;object-position:center 36%}.hire:has(.start-photo) .hire-code{display:none}}

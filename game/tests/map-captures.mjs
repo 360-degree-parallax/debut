@@ -165,7 +165,7 @@ try {
   await attempt('store-costume', async () => { await button('코스튬 상점'); await shot('store-costume'); });
   await attempt('store-tickets', async () => { await button('LINK 대화권'); await shot('store-tickets'); });
   await attempt('store-topup', async () => { await button('3,000원'); await shot('store-topup'); await p.keyboard.press('Escape'); });
-  await attempt('store-attend', async () => { await button('출석 달력'); await shot('store-attend'); });
+  await attempt('store-attend', async () => { await button('출석 도장'); await shot('store-attend'); });
   await start('day');
   await attempt('team', async () => { await tab('TEAM'); await shot('team'); });
   await attempt('settings', async () => { await p.locator('.tm-gear').click(); await shot('settings'); });

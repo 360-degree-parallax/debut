@@ -1,3 +1,6 @@
+import {singlePurchase} from '../core/edition';
+import {StoryGate} from './StoryGate';
+import {trialComplete} from '../core/edition';
 import {WeekPost} from './MemberWeek';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
@@ -65,6 +68,7 @@ import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
 import { canSpeedUp } from '../core/wallet';
 import { WR, todayStr, attendBadge, useWallet } from './wallet-store';
 import { menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
+import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import { isBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
@@ -187,9 +191,12 @@ export function App() {
 }
 
 function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial: { state: GameState | null; note: string } }) {
+  const [owned,setOwned]=useState(false);
+  const gated=useRef(false);
   const loadedFresh = !initial.state;
   const [start] = useState(() => enterMain(initial.state ?? freshGame()));
   const st = useRef(start);
+  gated.current=!owned&&trialComplete(st.current);
   const fans = useFanNotice(start);
   const [notice, setNotice] = useState(initial.note);
   const [warning, setWarning] = useState('');
@@ -245,7 +252,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!gated.current && !FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s,beforeReply(s,gameMin));
     }
@@ -261,9 +268,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       };
     }
     const id = setInterval(() => {
-      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || revealRef.current || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
+      if (gated.current || paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || revealRef.current || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
-      const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
+      const rate = speed !== 1 ? speed : singlePurchase || canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) {
@@ -365,7 +372,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const open = s.incidents.filter((i) => i.status === 'open');
   const deadline=dueLink(s);
   const urgent = open.find((i) => i.blocking)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
-  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
+  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: !singlePurchase && rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = enterMain(g); seen.clear(); setReveal(null); redraw(); };
@@ -387,6 +394,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} oldFlow={() => { const g = newStoryGame(Date.now() % 1e9, 'select'); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} />
     </details>
   );
+  if(gated.current)return <><StoryGate s={s} load={resetTo} unlock={()=>setOwned(true)}/>{saveMessage}</>;
   if (s.opening?.stage === 'prologue' || (s.firstWeek08?.free && !s.naming?.group)) {
     return (
       <div class="wrap app solo-wrap">
@@ -439,6 +447,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const modalNow = pick?.modal ?? null;
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
   const performed = s.concert?.history.find(h=>h.viewed===false);
+  const still = tab==='today' && canRecap && !anyModal && !performed && !fee && !(reward===s && recorded) ? weeklyStill(s) : undefined;
+  const finishStill = () => { if(still) run(x=>finishWeeklyStill(x,still.key)); };
   const fixedModal = !pick ? null
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />
@@ -454,6 +464,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar resources={viewResources} s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
+      {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
+        modal="wide" bg={['w10','w12'].includes(still.key)?'scene/ceo-office.webp':still.key==='w108'?'scene/portrait/backstage.webp':'scene/practice-room.webp'}
+        lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
       {fee&&!anyModal&&canRecap&&<Modal onClose={dismissFee}>
         <Reveal key={fee.id} c={fee} s={s} onClose={dismissFee}/>
       </Modal>}

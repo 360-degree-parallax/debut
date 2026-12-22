@@ -109,8 +109,10 @@ it('블록에 넣은 제안은 평일 자동 진행에서 그날 실제로 쓰�
   do{
     r=runWeekdays(s,R,hooks);
     // 2주차 인수인계와 준희의 요청도 플레이어가 읽어야 자동 편성이 이어진다.
-    const v=tutPick(s,R,s.phase==='night'?'night':'morning');
-    if(v){
+    const read=new Set<string>();
+    for(let v;(v=tutPick(s,R,s.phase==='night'?'night':'morning'));){
+      expect(read.has(v.id),v.id).toBe(false);
+      read.add(v.id);
       if(v.choice&&!v.choice.picked)expect(act.tut.choose(s,v.id,v.choice.options[0]!.id)).toBe(true);
       expect(act.tut.done(s,v.id)).toBe(true);
     }

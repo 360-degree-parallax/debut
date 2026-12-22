@@ -26,7 +26,7 @@ try {
     p.setDefaultTimeout(10000);
     const url = new URL('?dev&layoutProbe&freeze&seed=12345',server.resolvedUrls.local[0]);
     await p.goto(url.href, {timeout:60000});
-    await p.locator('#hire-name').waitFor({timeout:60000});
+    await p.locator('.start-photo').waitFor({timeout:60000});
     const button = label => p.locator('button:visible').filter({hasText:label}).first().click();
     const tab = name => p.locator('.mtabs button').filter({hasText:name}).click();
     async function check(id) {
@@ -119,7 +119,7 @@ try {
     await check('store-topup');
     await p.keyboard.press('Escape');
     await check('store-tickets');
-    await button('출석 달력');
+    await button('출석 도장');
     await check('store-attend');
     await start('day');
     await tab('POST');
@@ -153,7 +153,12 @@ try {
     const sheet=p.locator('.feedback-sheet');
     await sheet.locator('.sr-pick').first().click();
     const library=p.locator('.sr-sheet');
-    assert.equal(await library.locator('.sr-items button').count(),234);
+    assert.equal(await library.locator('.sr-items button').count(),510);
+    await library.locator('input').fill('Z2-12');
+    await library.locator('.sr-items button').filter({hasText:'제가 먼저 해도 돼요?'}).click();
+    await library.locator('.sr-options button').nth(1).click();
+    assert.match(await library.locator('.sr-line').last().innerText(),/약도/);
+    await library.locator('header button').first().click();
     await library.locator('input').fill('L13');
     await library.locator('.sr-items button').filter({hasText:'스포일러'}).click();
     await library.locator('.sr-options button').nth(1).click();

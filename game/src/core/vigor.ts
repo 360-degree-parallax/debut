@@ -39,6 +39,19 @@ function nextGrant(at:number,r:VigorRules){
 type Pass=boolean|((at:number)=>boolean);
 const active=(p:Pass,t:number)=>typeof p==='function'?p(t):p;
 
+/** 하루 두 번 지급은 늘 자연수: 오전 = 올림(max/2), 오후 = 내림(max/2). 기본 3 → 2 + 1, 골드 6 → 3 + 3. 화면 글도 이 값을 씀. */
+export const grantSplit=(max:number)=>({morning:Math.ceil(max/2),evening:Math.floor(max/2)});
+/** t 시각에 들어오는 지급 양(오전 창이면 morning, 아니면 evening). */
+const grantAt=(t:number,max:number,r:VigorRules)=>{
+  const g=grantSplit(max);
+  return new Date(t).getHours()===r.morningHour?g.morning:g.evening;
+};
+/** 자동 지급은 상한보다 적을 때만, 상한까지만 채움. 상한을 넘은 잔액은 건드리지 않음. */
+const filled=(value:number,t:number,r:VigorRules,pass:Pass)=>{
+  const max=capOf(r,active(pass,t));
+  return value<max?Math.min(max,value+grantAt(t,max,r)):value;
+};
+
 export function vigorState(v:Vigor,now:number,r:VigorRules,pass:Pass=false):VigorState{
   const cap=capOf(r,active(pass,now));
   let value=v.value;
@@ -46,18 +59,22 @@ export function vigorState(v:Vigor,now:number,r:VigorRules,pass:Pass=false):Vigo
   // have expired while away, in which case the account keeps its earned balance.
   let t=nextGrant(v.at,r);
   for(let i=0;i<2&&t<=now;i++){
-    const max=capOf(r,active(pass,t));
-    if(value<max)value=Math.min(max,value+max/2);
+    value=filled(value,t,r,pass);
     t=nextGrant(t,r);
   }
   if(t<now-3*86400000)t=nextGrant(now-3*86400000,r);
   while(t<=now){
-    const max=capOf(r,active(pass,t));
-    if(value<max)value=Math.min(max,value+max/2);
+    value=filled(value,t,r,pass);
     t=nextGrant(t,r);
   }
   const nextInMs=value>=cap?null:t-now;
-  return {value,cap,nextInMs,fullInMs:nextInMs===null?0:value>=cap/2?nextInMs:nextGrant(t,r)-now};
+  // 가득 찰 때까지: 지금 값에서 다음 지급들을 차례로 더해 상한에 닿는 시각.
+  let fullInMs=0;
+  if(nextInMs!==null){
+    let sim=value,u=t;
+    for(let i=0;i<4&&sim<cap;i++){sim=filled(sim,u,r,pass);fullInMs=u-now;u=nextGrant(u,r)}
+  }
+  return {value,cap,nextInMs,fullInMs};
 }
 export function settle(v:Vigor,now:number,r:VigorRules,pass:Pass=false){
   const st=vigorState(v,now,r,pass);
@@ -71,4 +88,10 @@ export function spendWeek(v:Vigor,now:number,r:VigorRules,pass:Pass,day:number){
   if(v.value<r.weekCost)return false;
   v.value-=r.weekCost;
   return true;
+}
+/** 출석 같은 보상으로 활력을 더함. 먼저 자동 지급을 정리한 뒤 상한 없이 더함(상한을 넘겨도 됨). */
+export function addVigor(v:Vigor,now:number,n:number,r:VigorRules,pass:Pass=false){
+  settle(v,now,r,pass);
+  if(Number.isSafeInteger(n)&&n>0)v.value+=n;
+  return v.value;
 }
