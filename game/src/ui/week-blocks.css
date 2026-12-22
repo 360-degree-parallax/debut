@@ -15,7 +15,7 @@
 .tone-coral{color:var(--wkd-coral)}
 
 /* 머리 줄 */
-.wrap.app .wkd>.wkd-head{display:flex;align-items:center;gap:12px;flex:none;height:clamp(44px,13cqh,50px);margin:0;padding:0 10px 0 18px;position:static;border:0;background:none}
+.wrap.app .wkd>.wkd-head{display:flex;align-items:center;gap:12px;flex:none;height:clamp(44px,13cqh,50px);margin:0;padding:0 10px 0 18px;position:static;z-index:auto;border:0;background:none}
 .wrap.app .wkd-overview-title,.wrap.app .wkd>.wkd-head h2{font-size:clamp(17px,5cqh,21px);font-weight:800;white-space:nowrap;color:#fff}
 .wrap.app .wkd.wb-overview>.wkd-head h2{margin-left:34px}
 .wkd-note{font-size:12px;color:var(--wkd-sub);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
