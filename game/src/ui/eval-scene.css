@@ -173,7 +173,7 @@
 /* ④ 결과 */
 .mev-result .mev-bg::after { content: ""; position: absolute; inset: 0; }
 .is-pass .mev-bg { background-position: 50% 18%; }
-.is-pass .mev-bg::after { background: linear-gradient(90deg, #120c2400 30%, #120c24d0 74%), linear-gradient(#120c2400 50%, #120c24ee 92%); }
+.is-pass .mev-bg::after { background: linear-gradient(#120c2400 50%, #120c24ee 92%); }
 .is-close .mev-bg { background-position: 50% 30%; }
 .is-close .mev-bg::after { background: linear-gradient(#120c2411 45%, #120c24f0 90%); }
 .is-fail .mev-bg { background-position: 50% 26%; }
@@ -183,7 +183,10 @@
 .mev-stamp.is-fail { border-color: #ffb3b3; color: #ffb3b3; text-shadow: 0 0 24px #ffb3b388; box-shadow: 0 0 34px #ffb3b344, inset 0 0 22px #ffb3b322; }
 .mev-result:not(.is-fail) .mev-bg, .mev-result .mev-bg { animation: mev-shake .25s .3s both; }
 .mev-says { position: absolute; z-index: 6; display: grid; gap: 11px; }
-.is-pass .mev-says { right: 30px; top: 34px; width: 356px; }
+/* 통과: 셋을 얼굴 아래, 대표 말 바로 위에 나란히 */
+.is-pass .mev-says { left: 32px; right: 32px; bottom: 108px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.is-pass .mev-say { align-items: flex-start; gap: 10px; padding: 10px 14px 10px 10px; }
+.is-pass .mev-say .mev-ava { width: 40px; height: 40px; border-radius: 12px; }
 /* 아슬아슬 · 미달: 얼굴 아래, 대표 말 바로 위에 옆으로 길게 */
 .is-close .mev-says, .is-fail .mev-says { left: 32px; bottom: 154px; max-width: 610px; }
 .mev-say { display: flex; gap: 13px; align-items: center; padding: 12px 20px 12px 13px; border-radius: 20px; background: #1a1133f0; box-shadow: inset 0 0 0 1.5px #bafffc99, 0 12px 34px #000a; }
@@ -202,9 +205,8 @@
 .mev-ceo small { margin-left: 7px; font-size: 13.5px; font-weight: 700; color: #d9ceee; }
 .mev-ceo p { font-size: 25px; line-height: 1.45; font-weight: 700; }
 .mev-later { position: absolute; z-index: 7; left: 34px; bottom: 148px; padding: 6px 14px; border-radius: 12px; background: #170f2ef2; box-shadow: inset 0 0 0 1px #ffffff40; font-size: 14.5px; font-weight: 700; margin: 0; }
-.is-pass .mev-later { bottom: 100px; }
 .mev-result.is-close .mev-later { left: 16px; top: 14px; bottom: auto; }
-.mev-result.is-fail .mev-later { left: 220px; top: 12px; bottom: auto; }
+.mev-result.is-pass .mev-later, .mev-result.is-fail .mev-later { left: 220px; top: 12px; bottom: auto; }
 
 /* 작은 폰: 720×406 설계 */
 .mev-frame.is-small .mev-title { font-size: 25px; }
@@ -220,7 +222,10 @@
 .is-small.mev-frame .is-pass button.mev-btn { bottom: 24px; }
 .is-small .mev-stamp { left: 12px; top: 10px; padding: 3px 14px 5px; border-width: 4px; border-radius: 12px; font-size: 36px; }
 .is-small .is-close .mev-stamp { left: auto; right: 14px; top: 10px; }
-.is-small .is-pass .mev-says { right: 20px; top: 20px; width: 300px; gap: 8px; }
+.is-small .is-pass .mev-says { left: 22px; right: 22px; bottom: 96px; gap: 8px; }
+.is-small .is-pass .mev-say { gap: 8px; padding: 8px 10px 8px 8px; border-radius: 16px; }
+.is-small .is-pass .mev-say .mev-ava { width: 30px; height: 30px; border-radius: 9px; }
+.is-small .is-pass .mev-say p { font-size: 14px; }
 .is-small .is-close .mev-says, .is-small .is-fail .mev-says { left: 22px; max-width: 540px; }
 .is-small .mev-after { right: 22px; top: 20px; width: 270px; }
 .is-small .mev-ceo { left: 24px; width: 500px; }
