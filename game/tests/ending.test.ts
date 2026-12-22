@@ -1,3 +1,4 @@
+import { afterStage, chooseEnding } from '../src/core/stage-day';
 import {planOffer,sendReply} from '../src/core/post';
 import {saveEdit} from '../src/core/week-plan';
 import {expect,it} from 'vitest';
@@ -120,6 +121,10 @@ it('실제 활동기 무대 결과를 읽고 본방이 끝난 뒤에만 반응�
  const s=live();s.day=11;
  expect(s.endingRecords).toBeUndefined();
  resolveOrder(s,{uid:'live',task:'act_live',members:[],approach:'quick'},900,new Rng(4),R);
+ // DEC-204: 반응은 무대를 보고 엔딩에 누구를 잡을지 고른 뒤에 열림
+ expect(s.endingRecords).toBeUndefined();
+ afterStage(s,R);
+ expect(chooseEnding(s,R,'T20')).toBe(true);
  expect(s.endingRecords?.[0]?.shot).toBe('first');
  expect(s.activity!.stages).toHaveLength(1);
 });
