@@ -56,13 +56,14 @@ try{
   await tap('.one-song .sl-text');
   const finished=await save();
   assert.equal(finished.done,true);
-  await tap('[data-home-note]');
-  await p.locator('.nb-tabs').getByRole('tab',{name:'기록',exact:true}).tap();
+  await tap('.mtabs button:has-text("TEAM")');
+  await p.locator('.pane-me .nb-tabs').getByRole('tab',{name:'지나온 길'}).tap();
+  await tap('[data-team-records]');
   await p.locator('[data-song=open]').waitFor();
   await tap('.career-line summary');
   await p.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).first().waitFor();
   assert.equal(await p.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).count(),1);
-  await p.getByRole('tab',{name:'대본'}).tap();
+  await tap('.pane-me .t1-back');await tap('[data-team-scripts]');
   await tap('[data-song=open]');await tap('.one-song .vn-skip');await tap('[data-position=wing]');
   await p.locator('[data-song=wing]').waitFor();
   await tap('.one-song .vn-skip');await tap('.one-song .sl-text');

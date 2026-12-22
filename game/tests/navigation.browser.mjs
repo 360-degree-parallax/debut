@@ -117,9 +117,14 @@ async function verify(width,height){
     await visible('.savebox');
     await back();
     await visible('.tm .nb-tabs');
-    await tap('[data-home-note]');
-    await visible('.bk-title');
+    await tap('.t1-card');
+    await visible('.t1-big');
+    await tap('.t1-name');
+    await visible('.nb-detail');
     await back();
+    await visible('.t1-big');
+    await back();
+    await visible('.t1-cards');
     await visible('.tab-me');
     await page.waitForFunction(()=>!history.state?.debutLayer);
     assert.deepEqual(errors,[]);

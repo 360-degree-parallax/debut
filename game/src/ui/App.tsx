@@ -72,6 +72,8 @@ import { release } from './edition-store';
 import { WR, attendBadge, useWallet } from './wallet-store';
 import { LINK_ROOM_EVENT, menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
+import type { TeamWant } from './team-view';
+import { followBadge } from './badges';
 import { isBlocked, offerPurchase } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
@@ -102,7 +104,6 @@ const Post = lazyComp(() => import('./Post').then((m) => m.Post), 1);
 const NewsPane = lazyComp(() => import('./Feed').then((m) => m.NewsPane), 1);
 const MePane = lazyComp(() => import('./Me').then((m) => m.MePane), 1);
 const Storefront = lazyComp(() => import('./Office').then((m) => m.Storefront), 1);
-const Notebook = lazyComp(() => import('./Notebook').then((m) => m.Notebook), 1);
 const EvalScene = lazyComp(() => import('./EvalScene').then((m) => m.EvalScene));
 const MockEval = lazyComp(() => import('./MockEval').then((m) => m.MockEval));
 const Casting = lazyComp(() => import('./Opening').then((m) => m.Casting));
@@ -142,9 +143,9 @@ export { fmtMan } from './num';
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
 const seen = new Set<string>();
-// 아래 탭 다섯(홈 A · POST 통합 인계, 2026-12-13): HOME · LINK · PULSE · POST · TEAM. 수첩(note)은 탭 줄에 없고 홈 윗줄 「수첩」 단추로만 연다. 각 탭은 그 서비스의 첫 화면.
+// 아래 탭 다섯(홈 A · POST 통합 인계, 2026-12-13): HOME · LINK · PULSE · POST · TEAM. 옛 수첩은 TEAM 안으로 옮김(DEC-201). 각 탭은 그 서비스의 첫 화면.
 // 2026-12-16(UX 인계 02-shell): 여섯째 탭 STORE를 맨 끝에 붙임. 상단 스토어 입구는 없앰(하단 STORE 하나).
-type Tab = 'today' | 'chat' | 'pulse' | 'mail' | 'note' | 'me' | 'store';
+type Tab = 'today' | 'chat' | 'pulse' | 'mail' | 'me' | 'store';
 const TABS: [Tab, string][] = [['today', 'HOME'], ['chat', 'LINK'], ['pulse', 'PULSE'], ['mail', 'POST'], ['me', 'TEAM'], ['store', 'STORE']];
 /** 아래 탭 선 아이콘(시안 모양, 장식) */
 const TAB_PATH: Partial<Record<Tab, string>> = {
@@ -206,10 +207,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => { preloadIdle(); }, []); // 첫 화면 뒤 쉴 때 나머지 화면을 미리 받음(탭을 옮겨도 바로 열림)
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const noteOrigin = useRef<Tab>('today');
   const [requestedTab, setTab] = useState<Tab>('today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
-  const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean;work?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
+  const [teamWant, setTeamWant] = useState<TeamWant | null>(null); // 다른 화면에서 TEAM의 한 화면을 여는 요청(LINK 「프로필 보기」 등)
   const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | {gallery:true;n:number} | null>(null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
@@ -360,19 +360,14 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   }, [chatLocked]);
   const goRoomHome = (room: string) => { if (chatLocked) return; setChatWant({ room, n: (chatWant?.n ?? 0) + 1, home: true }); setTab('chat'); scrollTo(0, 0); };
 
-  useEffect(() => {
-    if (tab !== 'note') noteOrigin.current = tab;
-  }, [tab]);
-  const closeNote = () => setTab(noteOrigin.current);
-  const goNoteHome = () => {
-    setNoteWant({ id: '', n: (noteWant?.n ?? 0) + 1 });
-    setTab('note');
+  const openTeam = (to: TeamWant['to'], id?: string) => {
+    setTeamWant(w => ({ to, id, n: (w?.n ?? 0) + 1 }));
+    setTab('me');
     scrollTo(0, 0);
   };
-  /** 전체 메뉴: 주간표 · 수첩 · BUZZ · SCOOP · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
+  /** 전체 메뉴: 주간표 · BUZZ · SCOOP · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
   const goMenu = (id: MenuId) => {
     if (id === 'attend') { openStore('attend'); return; }
-    if (id === 'note') { goNoteHome(); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
     setTab(id === 'weekly' ? 'today' : 'pulse');
     requestShell(id);
@@ -386,7 +381,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const open = s.incidents.filter((i) => i.status === 'open');
   const deadline=dueLink(s);
   const urgent = open.find((i) => i.blocking)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
-  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
+  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
   const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = enterMain(g); seen.clear(); redraw(); };
@@ -484,7 +479,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : lifeAct ?? fieldModal;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
-      <StatusBar resources={viewResources} s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
+      <StatusBar resources={viewResources} s={s} storeOpen={tab === 'store'} go={goMenu} />
       {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?'scene/practice-room.webp':'scene/ceo-office.webp'}
         lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
@@ -510,19 +505,18 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       }}/>}
       <VigorBlocked s={s} />
       <main class="tabbed">
-        {!chatLocked && <Keep active={tab === 'chat'}><Chat active={tab==='chat'} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} /></Keep>}
+        {!chatLocked && <Keep active={tab === 'chat'}><Chat active={tab==='chat'} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => openTeam('profile', id)} /></Keep>}
         {(!pulseGate || tab === 'mail') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>}
         <Keep active={tab === 'today'} kind="today">
-        <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => { setNoteWant({id,n:(noteWant?.n??0)+1});setTab('note');scrollTo(0,0); }, goNote: (month=false) => {goNoteHome();if(month===true)setNoteWant({id:"",n:(noteWant?.n??0)+1,month});}, goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
+        <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('profile', id), goNote: (month=false) => openTeam(month===true?'goals':'work'), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane resourceFrom={resourceFrom} leaveResources={leaveResources} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} s={s} run={run} dev={DEV} goMember={(id) => { setNoteWant({ id, n: (noteWant?.n ?? 0) + 1 }); setTab('note'); scrollTo(0, 0); }} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane want={teamWant} resourceFrom={resourceFrom} leaveResources={leaveResources} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
           {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
-          <Keep active={tab === 'note'}><Notebook s={s} openWeek={()=>goMenu('weekly')} load={(g:GameState,manual=false)=>{playLogLoaded(g);resetTo(g,manual);setTab('today')}} run={run} want={noteWant} backHome={closeNote} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} /></Keep>
         </aside>
       </main>
       {dev}{saveMessage}
@@ -545,7 +539,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
        {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
-        setNoteWant({id:'',n:(noteWant?.n??0)+1,work:true});setTab('note');scrollTo(0,0);
+        openTeam('work');
       }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
            read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
         : performed ? <Modal wide><ShowRecap key={performed.day} s={s} run={run} r={performed}/></Modal> : pick ? (revealCard ? revealModal : fixedModal) : report

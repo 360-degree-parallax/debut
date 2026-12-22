@@ -7,15 +7,14 @@ import {
   STAGE_TEXT, afterCut, afterStage, answerLocker, chooseEnding, closeShow, endingCards, lastRank, lockerScript, rankShowName,
   sit, toStage, weekBoard, PARTS, type Board, type ShowDay,
 } from '../core/stage-day';
-import { SKILLS, CORE_SKILLS, type GameState, type Member, type SkillId } from '../core/model';
+import { SKILLS, CORE_SKILLS, type GameState, type SkillId } from '../core/model';
 import { roleOf } from '../core/team';
-import { points } from '../core/points';
 import { render } from '../text/josa';
 import { hasArt } from '../art';
 import { F, R } from '../game';
 import { portraitUrl } from './Face';
 import { memberColor, vnClock } from './vn-logic';
-import { skillDetail } from './practice-result';
+import { skillGains } from './team-view';
 import { VnStage } from './VnStage';
 import { SKILL_LABEL } from '../core/labels';
 import { calOf, weekday as weekdayOf } from '../core/calendar';
@@ -58,15 +57,6 @@ function Sticks({ fans }: { fans: number }) {
   );
 }
 
-/** 이번 달 늘어난 만큼(TEAM 화면과 같은 기준: 지난달 마지막 주 기록, 첫 달은 처음 값). */
-function monthGain(s: GameState, m: Member, k: SkillId): number {
-  const start = s.day - (s.day % R.idol.monthDays);
-  const mark = start > 0 ? s.growthMarks?.find((x) => x.day === start - 1) : undefined;
-  const base = s.opening?.baseline;
-  const before = mark?.members[m.id]?.[k]
-    ?? (!mark && base && base.day >= start && base.day < s.day ? (base.skills as Record<string, Record<SkillId, number>>)[m.id]?.[k] : undefined);
-  return before === undefined ? 0 : points(m.skills[k], R) - points(before, R);
-}
 /** 파트 띠 두세 줄: 곡 파트를 맡은 멤버 차례로. 파트가 없으면 가장 잘하는 실력 이름만. */
 function partRows(s: GameState) {
   const rank = { 메인: 3, 리드: 2, 서브: 1 } as Record<string, number>;
@@ -75,8 +65,9 @@ function partRows(s: GameState) {
     const parts = roleOf(s, m.id)?.parts ?? {};
     const axis = (['vocal', 'dance', 'rap'] as const).filter((a) => parts[a] && parts[a] !== '서브').sort((a, b) => rank[parts[b]!]! - rank[parts[a]!]!)[0];
     const k: SkillId = axis ?? [...CORE_SKILLS, 'stage' as SkillId].filter((x) => SKILLS.includes(x)).sort((a, b) => m.skills[b] - m.skills[a])[0]!;
-    const gain = monthGain(s, m, k);
-    const grade = skillDetail(m.skills[k]).grade;
+    // TEAM 화면과 같은 값(team-view skillGains)
+    const g = skillGains(s, m.id).find((x) => x.id === k)!;
+    const { gain, grade } = g;
     return {
       id: m.id, weight: axis ? rank[parts[axis]!]! : 0,
       title: axis ? fill(T.partSong, { 이름: m.name, 축: `${parts[axis]}${names[axis]}` }) : m.name,

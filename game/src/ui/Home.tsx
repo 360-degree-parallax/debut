@@ -40,6 +40,7 @@ import { paidMode } from './edition-store';
 
 import './home.css';
 import {headerLevel,weekTitle,exactWon} from './week-header';
+import {num} from './week-delta';
 import {linkOpen} from '../core/chat';
 
 function ChatChip() {
@@ -86,7 +87,7 @@ function DDayText({ r }: { r: ResView['dday'] }) {
   return <em class="hm-dd">{`${r.year}년차`}</em>;
 }
 
-/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · 수첩 · BUZZ · SCOOP · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
+/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · BUZZ · SCOOP · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
 function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
   const pending = alert && !!attendBadge(useWallet());
   return (
@@ -108,8 +109,8 @@ function RewardNotice({ s }: { s: GameState }) {
   );
 }
 
-export function HomeHeader({s,res,onNote,onRes,onMenu,inNote}: {
-  s:GameState; res:ResView; onNote:()=>void; onRes:()=>void; onMenu:()=>void; inNote:boolean;
+export function HomeHeader({s,res,onRes,onMenu}: {
+  s:GameState; res:ResView; onRes:()=>void; onMenu:()=>void;
 }) {
   const level=headerLevel(s,R);
   const wd = WD[weekday(s.day, calOf(s,F))];
@@ -118,9 +119,6 @@ export function HomeHeader({s,res,onNote,onRes,onMenu,inNote}: {
       <div class="hm-top">
         <span class="hm-day" data-game-day={s.day+1}><b>{weekTitle(s)}</b><span>{wd}요일</span></span>
         <MenuBtn onMenu={onMenu} alert={rewardAlertsOn(s)} />
-        <button type="button" class="hm-note" data-home-note aria-pressed={inNote} onClick={onNote}>
-          <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>
-        </button>
       </div>
       <div class={'hm-stats' + (paidMode() ? ' solo' : '')}>
         <button type="button" class="hm-res" data-home-res aria-label={HT.header.resTitle + " · " + "TEAM 그룹 현황"} title={"TEAM 그룹 현황"} onClick={onRes}>
@@ -141,7 +139,7 @@ function GoalLines({ s }: { s: GameState }) {
   if (goal.avg === null && !popLine && !door) return null;
   return (
     <Card class="hm-goal">
-      {goal.avg !== null && goal.target !== null && <p>본업 평균 <b>{points(goal.avg, R)}</b> / 기준 {points(goal.target, R)}</p>}
+      {goal.avg !== null && goal.target !== null && <p>본업 평균 <b>{num(points(goal.avg, R))}</b> / 기준 {num(points(goal.target, R))}</p>}
       {popLine && <p>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</p>}
       {door && <p>{RECOG_TEXT.bar.replace('{문}', door.name)} <span class="st-meter" aria-label={`${door.filled} / ${door.total}`}>{Array.from({ length: door.total }, (_, i) => <i key={i} class={i < door.filled ? 'filled' : ''} />)}</span></p>}
       {goal.pop !== null && <ForecastTag s={s} />}
@@ -152,7 +150,7 @@ function GoalLines({ s }: { s: GameState }) {
 export function TeamResources({s,res,back,company,members,manager}:{s:GameState;res:ResView;back:()=>void;company:()=>void;members:()=>void;manager:()=>void}){
   return <div class="team-resources">
     <section>
-      <div><b>{res.dday.kind==='goal'?res.dday.name:s.checkpoint.name}</b><DDayText r={res.dday}/></div>
+      <div><b>{res.dday.kind==='goal'?res.dday.name:res.dday.kind==='debut'?'데뷔 평가':s.checkpoint.name}</b><DDayText r={res.dday}/></div>
       <GoalLines s={s}/>
       <div>팬덤 <b><Num value={res.fans}/></b></div>
       <div class="res-people">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<progress aria-label={m.name+' 체력'} value={m.state.stamina} max={100}/></span>)}</div>
@@ -383,7 +381,7 @@ export function HomeScreen(p: HomeScreenProps) {
     body = <Detail title={HT.detail.brief} onBack={back}><div class="hm-brief-lines">{p.briefing.map((l, i) => <p key={i}>{l}</p>)}</div></Detail>;
   } else if (photo) {
     const weekly=()=>setView({t:'weekly'});
-    body=<PhotoHome s={s} slots={slots} weekly={weekly} note={()=>p.onNote()} run={run} month={()=>p.onNote(true)}
+    body=<PhotoHome s={s} slots={slots} weekly={weekly} run={run} month={()=>p.onNote(true)}
       urgent={p.cameraRequest?{label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
         hero.kind==='offer'||hero.kind==='incident'?{label:[hero.stamp,hero.title].filter(Boolean).join(' · '),open:openHero}:undefined}
       label={p.cta.label}
@@ -394,8 +392,7 @@ export function HomeScreen(p: HomeScreenProps) {
 
         <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           {p.room&&<div class="op-quick"><button onClick={()=>p.onNote(true)}>월간 목표　›</button>
-            {p.weekly&&<button onClick={()=>setView({t:'weekly'})}>주간표</button>}
-            <button onClick={()=>p.onNote()}>수첩</button></div>}
+            {p.weekly&&<button onClick={()=>setView({t:'weekly'})}>주간표</button>}</div>}
           <GroupLevel s={s}/>
           <RewardNotice s={s} />
           {p.top}
