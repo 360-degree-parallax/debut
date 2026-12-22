@@ -1,6 +1,7 @@
 import { portraitUrl } from './Face';
 import { useStillArt } from './Illust';
 import './asset-motion.css';
+import { takeArt } from './new-art';
 
 // 540×960 세로 원화 기준. 한 장에서 동시에 보이는 효과는 둘까지.
 export const roomEffects: Record<string,string[]> = {
@@ -36,7 +37,7 @@ export function RoomLight({src}:{src:string}) {
 export function Film({id,alt}:{id:string;alt:string}) {
   const still=useStillArt();
   return <div class="take-art">
-    <img class="ft-film" src={portraitUrl('first-takes/'+id+'.webp')} alt={alt}/>
+    <img class="ft-film" src={portraitUrl(takeArt(id))} alt={alt}/>
     {!still && <div class={'art-fx take-'+id} aria-hidden="true"/>}
   </div>;
 }

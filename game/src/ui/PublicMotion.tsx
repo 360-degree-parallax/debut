@@ -6,6 +6,7 @@ import { bodyMotionPath, bodyStillPath } from './bodyPath';
 import { portraitUrl } from './Face';
 import { useStillArt } from './Illust';
 import './asset-motion.css';
+import { bustArt } from './new-art';
 
 export function flashArticle(id:string) {
   return /^feed:news:(rival_debut|first_video|concept_reveal|teaser_open|mv_open|showcase_done):d\d+$/.test(id);
@@ -71,7 +72,7 @@ export function BuzzClip({clip}:{clip:Clip}){
     return <button type="button" key={take} disabled={still} class={'buzz-clip ep-shot ep-'+clip.shot+(play?' playing':'')}
       style={{backgroundImage:'url('+portraitUrl('scene/portrait/'+(film?'practice-room':'monthly-stage')+'.webp')+')'}}
       aria-label={(film?'태건 개인 영상':duo?'준희와 태건의 엔딩':'준희 엔딩')+(still?'':' 다시 재생')} onClick={()=>setTake(n=>n+1)}>
-      {clip.ids.map(id=><img key={id} alt="" src={portraitUrl('roster/pixel/member-bust/'+id+'/'+(id==='T02'?'smile':'grin')+'.webp')}/>)}
+      {clip.ids.map(id=><img key={id} alt="" src={portraitUrl(bustArt(id))}/>)}
       <svg viewBox="0 0 180 80" class="ep-v" aria-hidden="true" shape-rendering="crispEdges">
         <path fill="#232135" d="M43 42H70V46H180V80H64V70H42Z"/>
         <path fill="#fff2eb" d="M40 42H69V72H40Z"/>

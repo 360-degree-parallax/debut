@@ -50,6 +50,7 @@ import { useShellRequest } from '../shell-nav';
 import './pulse.css';
 import './pulse-light.css';
 import { WordReview } from './WordReview';
+import { bustArt } from '../new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const P = feedUi.pulse;
@@ -338,7 +339,7 @@ function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
   return <div class={'pu-debut-media '+(video?'pu-rehearsal':'pu-profiles')}
     style={video?{backgroundImage:'url('+portraitUrl('scene/portrait/practice-room.webp')+')'}:undefined}>
-    {firstProfiles.map(([id])=><img key={id} src={portraitUrl('roster/pixel/member-bust/'+id+'/neutral.webp')} alt=""/>)}
+    {firstProfiles.map(([id])=><img key={id} src={portraitUrl(bustArt(id))} alt=""/>)}
     <span>{p.photo}</span>
   </div>;
 }

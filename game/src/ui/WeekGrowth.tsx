@@ -11,6 +11,7 @@ import {jobName,type Half} from '../core/week-grid';
 import {artOf} from './StudioWeek';
 import {portraitUrl} from './Face';
 import {FaceCrop} from './DayParts';
+import { PRACTICE_BG } from './new-art';
 
 const span=(lo:number,hi:number)=>lo===hi?String(lo):lo+'~'+hi;
 const signed=(n:number)=>n>0?'+'+n:String(n);
@@ -31,7 +32,7 @@ export function SoloPractice({s,j,choose,day,half,board,children,openAll,goalCon
   {openAll&&<div class="quick-label"><b>개인 연습</b>{goalControl}<button onClick={openAll}>전체 분류　⌄</button></div>}
   <div class="wg-cards grow-deck">{def.approaches.filter(a=>!openAll||a.id!=='weak').map(a=>{
     const option={...j,approach:a.id},open=approachOpen(s,a,R),r=open&&practiceRange(s,option,m.id,R);
-    const src=artOf(option)??'studio/day.webp';
+    const src=artOf(option)??PRACTICE_BG;
     return <button class="wk-activity" key={a.id} disabled={!open} aria-pressed={j.approach===a.id} onClick={()=>choose(option)}>
      {src&&<img alt="" src={portraitUrl(src,.33)}/>}<b>{jobName(option)}</b>
      <strong>{!open?approachLock(s,a,R):r?'+'+span(r.min-r.now,r.max-r.now):'실력 ↑'}</strong>

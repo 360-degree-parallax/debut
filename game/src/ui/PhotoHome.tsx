@@ -19,6 +19,7 @@ import './photo-home.css';
 import './home-a.css';
 import {galleryItems,homePhoto,setHomePhoto,syncGallery} from './gallery-defs';
 import {PRACTICE_GROUP_VN_ART} from './StoryArt';
+import { PRACTICE_BG } from './new-art';
 
 const actors=['T01','T02','T20','T03'] as const;
 type Actor=typeof actors[number];
@@ -53,7 +54,7 @@ export function PhotoHome({s,slots,weekly,run,month,urgent,proceed,label,disable
   const clock=[Math.floor(s.minute/60),s.minute%60].map(v=>String(v).padStart(2,'0')).join(':');
   const day='월화수목금토일'[weekday(s.day,calOf(s,F))];
   // 배포 빌드의 CSS는 assets/ 안에 있으므로 문서 위치를 기준으로 경로를 확정한다.
-  const location=new URL(portraitUrl(room?'studio/day.webp':broken===photo.id?'art/story/w1-10.webp':photo.image),document.baseURI).href;
+  const location=new URL(portraitUrl(room?PRACTICE_BG:broken===photo.id?'art/story/w1-10.webp':photo.image),document.baseURI).href;
   function toggle(){
     setRoom(!room);
     try{localStorage.setItem(modeKey,room?'0':'1')}catch{/* 저장 제한 환경에서도 현재 화면 전환 */}

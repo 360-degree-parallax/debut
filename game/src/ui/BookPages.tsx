@@ -28,6 +28,7 @@ import {BodySprite} from './BodySprite';
 import {portraitUrl} from './Face';
 import {memberDetail} from './notebook-view';
 import {SKILL_GROUPS} from '../core/model';
+import { PRACTICE_BG } from './new-art';
 
 export const padDay=(d:number)=>'DAY '+String(d+1).padStart(2,'0');
 export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id:string)=>void}){
@@ -63,7 +64,7 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
         <span>{row.title}<small>{row.senderName}　·　{row.id.startsWith('rv:')?'PULSE':'POST'}</small></span>›</button>)}
     </article>
     <header><b>멤버 컨디션</b><small>체력</small></header>
-    <div class="bk-crew" style={{backgroundImage:'url('+portraitUrl('studio/day.webp')+')'}}>
+    <div class="bk-crew" style={{backgroundImage:'url('+portraitUrl(PRACTICE_BG)+')'}}>
       {s.members.map(m=><button key={m.id} onClick={()=>pick(m.id)} class={m.state.stamina<R.notebook.lowBar?'low':''}>
         <BodySprite id={m.id}/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
         <progress max={100} value={m.state.stamina} aria-label={m.name+' 체력'}/></button>)}

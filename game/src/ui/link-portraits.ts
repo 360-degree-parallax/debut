@@ -2,8 +2,8 @@
 const portraits = new Map([
   ['T01', { face: 'art/link-pfp/ma-seungjae-shot-by-other', x: 50, detail: 'T01-1' }], // 돌아보는 승재 · 필름 카메라
   ['T02', { face: 'art/link-live/T02', x: 50, detail: 'T02-0' }], // 연습 직후 태건 · 러닝 기록
-  ['T03', { face: 'first-takes/T03.sm', x: 76, detail: 'T03-1' }], // 거울을 보는 도하 · 수경
-  ['T20', { face: 'first-takes/T20.sm', x: 45, detail: 'T20-1' }], // 마이크를 든 준희 · 일기
+  ['T03', { face: 'art/link-live/T03', x: 50, detail: 'T03-1' }], // 거울을 보는 도하 · 수경
+  ['T20', { face: 'art/link-live/T20', x: 50, detail: 'T20-1' }], // 마이크를 든 준희 · 일기
 ]);
 
 export function linkSelfie(id:string) {
