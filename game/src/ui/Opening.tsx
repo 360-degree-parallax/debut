@@ -9,7 +9,7 @@ import { promoPoint } from '../core/signpost';
 import { vnClock } from './vn-logic';
 import type { ComponentChildren } from 'preact';
 import { NpcFace, npcHas } from './Npc';
-import { useState } from 'preact/hooks';
+import { useId, useState } from 'preact/hooks';
 import { needText } from '../core/manager';
 import { CAST_ROUTES, type CastRoute, type GameState, type WeekReport } from '../core/model';
 import {
@@ -17,7 +17,7 @@ import {
   type CastBlock,
 } from '../core/opening';
 import { act, R, F as calendarFixture, enterMain } from '../game';
-import { fixedIntroView, fixedOf, TUT } from '../core/fixed4';
+import { fixedIntroView, fixedOf } from '../core/fixed4';
 import { StartForm } from './StartForm';
 import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
@@ -464,20 +464,32 @@ export function Prologue4({ s, run }: { s: GameState; run: Run }) {
   return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginTutorialB(x,calendarFixture); })} endLabel="연습실로 가기" />;
 }
 
-function NameField({ placeholder, confirm, maxLen, onSubmit }: { placeholder: string; confirm: string; maxLen: number; onSubmit: (raw: string) => string | null }) {
+function NameField({ side, maxLen, onSubmit }: {
+  side: 'manager' | 'team'; maxLen: number; onSubmit: (raw: string) => string | null;
+}) {
   const [nm, setNm] = useState('');
   const [err, setErr] = useState<string | null>(null);
-  const submit = () => setErr(onSubmit(nm));
+  const id = useId();
+  const team = side === 'team';
+  const submit = () => { if (nm.trim()) setErr(onSubmit(nm)); };
   return (
-    <label class="pro-field t4-name">
-      <span class="nm-row">
-        <input value={nm} maxLength={maxLen + 4} placeholder={placeholder} aria-label={placeholder}
-          onInput={(e) => { setNm((e.target as HTMLInputElement).value); setErr(null); }}
+    <div class="pro-field t4-name name-pass" data-side={side}>
+      <span class="name-pass-strap" aria-hidden="true">{!team && <i>ILSHIN</i>}</span>
+      <span class="name-pass-clip" aria-hidden="true" />
+      <div class="name-pass-brand"><span>✦ 일신기획</span><b>{team ? 'STAFF　/　02' : 'STAFF'}</b></div>
+      {!team && <img class="name-pass-photo" src="art/manager-id.png" alt="매니저 증명사진" />}
+      <div class="nm-row">
+        <label for={id}>{team ? '담당 팀' : '매니저 이름'}</label>
+        <input id={id} value={nm} maxLength={maxLen + 4} placeholder={team ? '팀 이름을 입력하세요' : '이름 입력'}
+          aria-invalid={!!err} aria-describedby={err ? id + '-error' : undefined} autocomplete="off"
+          onInput={(e) => { setNm(e.currentTarget.value); setErr(null); }}
           onKeyDown={(e) => { if (submitOnEnter(e)) submit(); }} />
-        <button class="primary" disabled={!nm.trim()} onClick={submit}>{confirm}</button>
-      </span>
-      {err && <p class="err small" role="alert">{err}</p>}
-    </label>
+        <button type="button" class="primary" disabled={!nm.trim()} onClick={submit}>{team ? '팀 등록하기' : '이름 알려주기'}</button>
+        {!team && <span class="name-pass-meta" aria-hidden="true"><span>MANAGEMENT</span><span>NO. 001</span></span>}
+      </div>
+      <span class="name-pass-bars" aria-hidden="true" />
+      {err && <p id={id + '-error'} class="err small" role="alert">{err}</p>}
+    </div>
   );
 }
 
@@ -506,7 +518,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
   const named = managerNamed(s);
   const managerField = (after: () => void) => (
-    <NameField placeholder={TUT.managerName.placeholder} confirm={TUT.managerName.confirm} maxLen={R.naming.maxLen}
+    <NameField key="manager" side="manager" maxLen={R.naming.maxLen}
       onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.tut.nameManager(x, c.name); }); if (!e) after(); return e; }} />
   );
   let stage;
@@ -553,7 +565,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
     stage = (
       <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.name')} run={run} keep controls={false} hideEnd
         extra={(
-          <NameField placeholder={v.name!.placeholder} confirm={v.name!.confirm} maxLen={v.name!.maxLen}
+          <NameField key="team" side="team" maxLen={v.name!.maxLen}
             onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, c.name); }); return e; }} />
         )} />
     );
