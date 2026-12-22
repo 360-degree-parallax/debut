@@ -1,5 +1,8 @@
 /* 설정(DEC-202). 가로 화면 전용 · 어두운 면. 윗줄은 접고 아래 탭은 그대로. 기준 993×459. */
 .wrap.app.tab-me:has(.st-settings) > header { display: none; }
+.wrap.app.tab-me:has(.st-settings)>nav.mtabs{background:#0e0920;border-color:#ffffff1f}
+.wrap.app.tab-me:has(.st-settings)>nav.mtabs button{color:#c9bde0}
+.wrap.app.tab-me:has(.st-settings)>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint);background:transparent;box-shadow:none}
 .wrap.app.tab-me:has(.st-settings) > main.tabbed { padding: 0; margin: 0; background: #150e2a; }
 .wrap.app.tab-me:has(.st-settings) > main.tabbed > aside { padding: 0; margin: 0; max-width: none; }
 .wrap.app.tab-me main.tabbed .pane-me.tm:has(> .st-settings) { display: flex; flex-direction: column; height: 100%; min-height: 0; max-width: none; margin: 0; padding: 0; gap: 0; overflow: hidden; border: 0; border-radius: 0; background: #150e2a; color: #fff; }
