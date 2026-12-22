@@ -33,9 +33,9 @@ describe('둘이 연습(DEC-210)',()=>{
     const low=list.filter(o=>o.duoSync!.low);
     expect(low.length).toBe(2);
     const o=low[0]!,solo={...o,duoSync:undefined};
-    expect(gain(s,o)/gain(s,solo)).toBeCloseTo(1+R.duoPractice.lowBonus);
+    expect(gain(s,o)/gain(s,solo)).toBeCloseTo(R.duoPractice.growMult*(1+R.duoPractice.lowBonus));
     s.duoSync={[pairKey(o.members[0]!,o.duoSync!.with)]:{n:R.duoPractice.max-1,day:s.day-1}};
-    expect(gain(s,o)/gain(s,solo)).toBeCloseTo((1+R.duoPractice.lowBonus)*R.duoPractice.burstMult);
+    expect(gain(s,o)/gain(s,solo)).toBeCloseTo(R.duoPractice.growMult*(1+R.duoPractice.lowBonus)*R.duoPractice.burstMult);
     const st=(x:typeof o|typeof solo)=>resolveTask(s,x,s.minute,null as never,R,'success').event.deltas.find(d=>d.kind==='state'&&d.stat==='stamina')!;
     expect((st(o) as {by:number}).by).toBeCloseTo((st(solo) as {by:number}).by); // 지금 값으로는 개인 −16 · 합동 −16
   });

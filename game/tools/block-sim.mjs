@@ -4,7 +4,8 @@
 // 사건 답: 열린 선택지 중 무작위(year-sim과 같은 규칙), 기사 사건은 덮기(300만)를 빼고. PULSE 멤버 글 검수: 단서 · 사진 있으면 고쳐서, 아니면 승인. 옛 정책은 POLICY=first(늘 첫 선택지 · 검수 안 함).
 // 장면 · 회의 답: 월말 보고 닫기, 데뷔곡 · 역할 · 콘셉트 회의는 year-balance-sim 균형 전략, 연례 초대는 거절, 「할 얘기 있어요」는 첫 이유에 맞는 답 → 가장 싼 조건 → 못 걸면 보냄.
 // 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
-// 요일마다 고르는 방식(DEC-210, 월~금): 5 둘이 위주 · 6 넷이(합동) 위주 · 7 섞기(둘이 · 넷이) · 8 개인 연습(참고). 위주 = 네 날. 수요일은 모두 같이 자체 콘텐츠(인기를 같은 조건으로). 듀엣 영상이 열리면 5 · 7은 첫 날에 넣음.
+// 요일마다 고르는 방식(DEC-210, 월~금): 5 둘이 위주 · 6 넷이(합동) 위주 · 7 섞기(둘이 · 넷이) · 8 개인 연습(참고) · 9 셋 섞기(둘이 · 개인 · 넷이). 위주 = 네 날. 수요일은 모두 같이 자체 콘텐츠(인기를 같은 조건으로). 듀엣 영상이 열리면 5 · 7은 첫 날에 넣음.
+// BEST=1: 5~8의 개인 · 둘이 연습에서 날마다 예상 성장(익숙함 배율까지)이 가장 큰 종목을 고름(개인 · 둘이에 같은 식). 합동은 댄스뿐이라 고를 것이 없음.
 // 모든 방식: 월요일 멤버 상태 띠에 「낮음」이 있으면 금요일 숙소 휴식, 둘 이상이면 수 · 목 자유 시간. 그날이 막히면 그날 블록을 숙소 휴식으로 고쳐 다시 확정.
 // 게임 계산은 건드리지 않는다(정책만).
 // 쓰는 법: node tools/block-sim.mjs STYLE N OUTFILE [UNTIL=470] [OFFER_FROM]
@@ -47,7 +48,12 @@ const { conceptMeetingOpen, conceptMeetingView } = await load('/src/core/concept
 const { groupVoteOpen } = await load('/src/core/naming.ts');
 const { weekendInvite, answerWeekend } = await load('/src/core/weekend.ts');
 const { assignBlock, blockOptions, BLOCKS, WEEKDAYS } = await load('/src/core/week-blocks.ts');
-const DAILY_PLAN = { 5: ['duo','duo','letter','duo','duo'], 6: ['joint','joint','letter','joint','joint'], 7: ['duo','joint','letter','duo','joint'], 8: ['practice','practice','letter','practice','practice'] };
+const { growthAmount } = await load('/src/core/effects.ts');
+const { savePracticeFocus, FOCI, FOCUS_SKILL } = await load('/src/core/week-blocks.ts');
+const { duoSplits } = await load('/src/core/duo-practice.ts');
+const { pairKey } = await load('/src/core/model.ts');
+const BEST = process.env.BEST === '1';
+const DAILY_PLAN = { 5: ['duo','duo','letter','duo','duo'], 6: ['joint','joint','letter','joint','joint'], 7: ['duo','joint','letter','duo','joint'], 8: ['practice','practice','letter','practice','practice'], 9: ['duo','practice','letter','joint','duo'] };
 const {bondView}=await load('/src/core/bond-scenes.ts');
 const { currentField, chooseField } = await load('/src/core/personal-settlement.ts');
 const { currentResponse, respond: respondFandom, dismissResponse } = await load('/src/core/fandom-response.ts');
@@ -245,12 +251,42 @@ function run(seed) {
     const daily = DAILY_PLAN[style];
     if (daily) {
       const low = memberChips(s, R).filter((m) => m.low).length;
-      let video = style === 5 || style === 7;
+      let video = style === 5 || style === 7 || style === 9;
+      // BEST: 이번 주를 짜며 익숙함 · 호흡이 어떻게 바뀔지 따라감
+      const fam = Object.fromEntries(s.members.map((m) => [m.id, Object.fromEntries(FOCI.map((f) => [f, s.raising?.fam?.[m.id]?.['train_solo:' + FOCUS_SKILL[f]]?.n ?? 0]))]));
+      const gauge = Object.fromEntries(Object.entries(s.duoSync ?? {}).map(([k, e]) => [k, e.n]));
+      const mults = R.raising.familiarity.mults, mult = (n) => mults[Math.min(n, mults.length - 1)];
+      const score = (m, f) => growthAmount(s, m.id, FOCUS_SKILL[f], 1, R) * (mult(fam[m.id][f]) + mult(fam[m.id][f] + 1));
+      const best = (xs, v) => xs.reduce((a, x) => (v(x) > v(a) ? x : a));
+      const member = (id) => s.members.find((m) => m.id === id);
+      const bestSolo = () => Object.fromEntries(s.members.map((m) => [m.id, best(FOCI, (f) => score(m, f))]));
+      const bestDuo = () => {
+        const plans = duoSplits(s).map((pairs, split) => {
+          let total = 0;
+          const focus = pairs.map(([a, b]) => {
+            const burst = (gauge[pairKey(a, b)] ?? 0) === R.duoPractice.max - 1 ? R.duoPractice.burstMult : 1;
+            const value = (f) => burst * [a, b].reduce((n, id) => n + score(member(id), f) * (member(id).skills[FOCUS_SKILL[f]] < member(id === a ? b : a).skills[FOCUS_SKILL[f]] ? 1 + R.duoPractice.lowBonus : 1), 0);
+            const f = best(FOCI, value); total += value(f); return f;
+          });
+          return { split, focus, total };
+        });
+        return plans.length ? best(plans, (p) => p.total) : undefined;
+      };
+      const after = (id, plan) => {
+        const used = {};
+        if (id === 'practice') { const f = BEST ? bestSolo() : s.practiceFocus ?? {}; for (const m of s.members) used[m.id] = f[m.id]; }
+        if (id === 'duo' && plan) duoSplits(s)[plan.split].forEach(([a, b], i) => { used[a] = used[b] = plan.focus[i]; const k = pairKey(a, b); gauge[k] = ((gauge[k] ?? 0) + 1) % R.duoPractice.max; });
+        const rested = id === 'dorm' || id === 'free';
+        for (const m of s.members) for (const f of FOCI) fam[m.id][f] = used[m.id] === f ? Math.min(4, fam[m.id][f] + 2) : Math.max(0, fam[m.id][f] - (rested ? 2 : 1));
+      };
       for (let d = 0; d < 5; d++) {
         const rest = d === 4 && low >= 1 ? 'dorm' : (d === 2 || d === 3) && low >= 2 ? 'free' : undefined;
         let id = rest ?? daily[d];
         if (!rest && video && blockOptions(s, w, R, d, WEEKDAYS).some((o) => o.act.id === 'duovideo' && !o.error)) { id = 'duovideo'; video = false; }
-        let r = assignBlock(s, w, R, d, id, WEEKDAYS);
+        if (BEST && id === 'practice') savePracticeFocus(s, R, bestSolo());
+        const plan = BEST && id === 'duo' ? bestDuo() : undefined;
+        let r = assignBlock(s, w, R, d, id, WEEKDAYS, plan);
+        if (!r.error) after(id, plan);
         if (r.error) { out.blocks['err:' + id] = (out.blocks['err:' + id] ?? 0) + 1; id = 'practice'; r = assignBlock(s, w, R, d, id, WEEKDAYS); }
         if (!r.error) { w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1; }
       }

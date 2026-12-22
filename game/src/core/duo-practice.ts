@@ -63,7 +63,7 @@ export function shapeDuo(s:GameState,R:Rules,order:TaskOrder,ev:GameEvent,grade:
     if(good)ev.deltas.push({kind:'group',key:'popularity',by:base*(approachOf(t,order.approach)?.scale??1)*R.gradeScale[grade]*V.videoMult});
     return;
   }
-  const mult=(tag.low?1+V.lowBonus:1)*(burstToday(s,R,me,tag.with)?V.burstMult:1);
+  const mult=V.growMult*(tag.low?1+V.lowBonus:1)*(burstToday(s,R,me,tag.with)?V.burstMult:1);
   // 체력: 개인 연습과 합동 연습(네 명)의 중간
   const half=(k:'success'|'fail')=>{
     const solo=(taskDef(order.task)![k] as Record<string,number>)['m.stamina']!;

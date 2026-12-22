@@ -133,7 +133,7 @@ export interface Rules {
   /** 주간 운영(Studio, game/docs/plans/studio.md). 가안. */
   weekPlan: typeof rulesJson.weekPlan.value;
   /** DEC-210 둘이 연습 */
-  duoPractice: { lowBonus: number; burstMult: number; max: number; videoMult: number; teamTask: string };
+  duoPractice: { growMult: number; lowBonus: number; burstMult: number; max: number; videoMult: number; teamTask: string };
   /** 주간 일정 A+B(평일 3블록 · 개인 연습 종목, 09-handoff/weekly-ab.md). 가안. 엔진은 week-blocks.ts. */
   weekBlocks: { defaultFocus: Record<string,string>; defaults: string[]; extraTasks: string[];
     /** DEC-178 제안으로 여는 블록 카드(활동 id → 업무 id)와 제안 수명(다음 주 금요일, longShare만큼은 그다음 주 금요일). */
