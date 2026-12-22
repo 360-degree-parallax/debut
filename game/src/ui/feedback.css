@@ -4,18 +4,18 @@
 .feedback-rail button.feedback-trigger{
   display:grid;place-content:center;width:100%;height:100%;box-sizing:border-box;
   margin:0;padding:0;border:0;border-radius:50%;background:transparent;
-  color:var(--fl-plum,#36235d);font:700 11px/1 var(--font-ko,system-ui);
+  color:#fff3fd;font:700 10px/1 var(--font-ko,system-ui);
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   cursor:grab;text-shadow:none;
 }
 .feedback-rail .feedback-trigger span{
-  display:grid;place-items:center;width:36px;height:36px;box-sizing:border-box;
-  border-radius:50%;border:1px solid #ffffffcf;background:#f8f2ffed;
-  box-shadow:0 2px 8px #21103642;pointer-events:none;
+  display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;
+  border-radius:50%;border:1px solid #dbb6ff80;background:#150e2ab3;
+  pointer-events:none;
 }
 .feedback-rail .feedback-trigger:active{cursor:grabbing}
-.feedback-rail .feedback-trigger:is(:hover,:focus-visible) span{border-color:#875cbc}
-.feedback-rail .feedback-trigger:focus-visible{outline:2px solid #875cbc;outline-offset:-2px}
+.feedback-rail .feedback-trigger:is(:hover,:focus-visible) span{border-color:#dbb6ff;background:#150e2a}
+.feedback-rail .feedback-trigger:focus-visible{outline:2px solid #bafffc;outline-offset:-2px}
 .feedback-rail .feedback-trigger:disabled{visibility:hidden}
 dialog.ds-sheet.feedback-sheet{
   /* FANLIGHT stays light even over the dark visual-novel stage. */

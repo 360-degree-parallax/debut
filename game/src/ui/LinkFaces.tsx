@@ -1,0 +1,82 @@
+// LINK 첫 화면(DEC-198): 멤버 네 명 얼굴이 곧 대화 목록. 오른쪽 줄에 사진첩 · 단체방 · 업무 연락.
+import type { ComponentChildren } from 'preact';
+import type { GameState } from '../core/model';
+import { portraitUrl } from './Face';
+import { faceArt } from './LinkSide';
+import { linkLists, unreadLinkMessages, type RoomItem } from './link-rooms';
+import { Pfp } from './Pfp';
+import { memberColor } from './vn-logic';
+
+const stamp = (s: GameState, at: number) => {
+  if (at < 0) return '';
+  const d = Math.floor(at / 1440);
+  if (d < s.day - 1) return `DAY ${d + 1}`;
+  if (d === s.day - 1) return '어제';
+  return String(Math.floor(at % 1440 / 60)).padStart(2, '0') + ':' + String(at % 60).padStart(2, '0');
+};
+
+export interface Intro { room: RoomItem; open: () => void; received?: Pick<RoomItem, 'id' | 'name'>[] }
+
+export function LinkFaces({ s, open, album, intro, groupLock, notices }: {
+  s: GameState; open: (id: string) => void; album: () => void; intro?: Intro; groupLock?: ComponentChildren; notices?: ComponentChildren;
+}) {
+  const lists = linkLists(s);
+  const known = new Map<string, RoomItem>([...lists.friends, ...lists.chats, ...lists.fresh].map((r) => [r.id, r]));
+  const unread = unreadLinkMessages(s);
+  const count = (r: RoomItem) => unread.get(r.id) ?? r.unread;
+  const others = [...known.values()].filter((r) => !s.members.some((m) => m.id === r.id) && r.id !== intro?.room.id && (r.last >= 0 || lists.friends.includes(r)))
+    .sort((a, b) => Number(count(b) > 0) - Number(count(a) > 0) || b.last - a.last);
+  const badge = (n: number) => n > 0 && <i class="lkx-n" role="img" aria-label={`안 읽은 메시지 ${n}개`}>{n > 9 ? '9+' : n}</i>;
+  return (
+    <div class="lkx-home" data-lk-list="chats">
+      <ul class="lkx-faces">
+        {s.members.map((m) => {
+          const r = known.get(m.id);
+          const n = r ? count(r) : 0;
+          return (
+            <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
+              <button type="button" class={'chat-room lkx-facecard' + (n ? ' has-new' : '')} data-room={m.id} disabled={!r} onClick={() => open(m.id)}>
+                <img src={portraitUrl(faceArt(m.id))} alt="" decoding="async" />
+                <span class="lkx-facetext">
+                  <b>{m.name.slice(1)}{badge(n)}</b>
+                  {r && <span class="chat-prev">{r.preview}</span>}
+                  {r && <time>{stamp(s, r.last)}</time>}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="lkx-others">
+        <button type="button" class="lkx-pill" data-lk-album onClick={album}>사진첩</button>
+        {notices}
+        <h3>그 밖의 연락</h3>
+        <ul class="chat-rooms">
+          {intro && <li><button type="button" class="chat-room lkx-row" data-room={intro.room.id} onClick={intro.open}>
+            <Pfp link who={intro.room.id} kind={intro.room.kind} name={intro.room.name} />
+            <span class="chat-meta"><span class="chat-name">{intro.room.name}</span><span class="chat-prev">{intro.room.preview}</span></span>
+            {badge(intro.room.unread)}
+          </button></li>}
+          {intro?.received?.map((c) => <li key={c.id} data-received-contact={c.id}><div class="chat-room lkx-row">
+            <Pfp link who={c.id} kind="member" name={c.name} />
+            <span class="chat-meta"><span class="chat-name">{c.name}</span><span class="chat-prev">준희가 보냄</span></span>
+          </div></li>)}
+          {groupLock}
+          {others.map((r) => <li key={r.id}>
+            <button type="button" class={'chat-room lkx-row' + (count(r) ? ' has-new' : '')} data-room={r.id} onClick={() => open(r.id)}>
+              <Pfp link who={r.id} photo={r.photo} kind={r.kind} name={r.name} />
+              <span class="chat-meta"><span class="chat-name">{r.name}</span><span class="chat-prev">{r.preview || ' '}</span></span>
+              {badge(count(r))}
+            </button>
+          </li>)}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** 답을 마친 방에서: 안 읽은 연락이 남아 있으면 다음 사람(없으면 null). */
+export function nextUnread(s: GameState, room: string): RoomItem | null {
+  const lists = linkLists(s), unread = unreadLinkMessages(s);
+  return [...lists.chats, ...lists.fresh].find((r) => r.id !== room && r.id !== 'junk' && (unread.get(r.id) ?? r.unread) > 0) ?? null;
+}

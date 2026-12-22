@@ -50,11 +50,13 @@ const routes = [
   ['.sl-drawer', 'notebook', null],
   ['.we-sheet', 'weekend', 'activity'],
   ['.call-modal', 'call', null],
-  ['.pref-layout', 'settings', null],
+  ['.st-settings', 'settings', null],
   ['[data-monthly], .eval-cinema, .evs', 'evaluation', 'result'],
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
   ['.we-room', 'weekend', 'room'],
+  ['.wkr-scene', 'weekend', 'activity'],
+  ['.wkr', 'weekend', 'room'],
 ] as const;
 const shellPages: Record<string, string> = {
   'tab-today': 'home', 'tab-chat': 'link', 'tab-pulse': 'pulse', 'tab-mail': 'post',
@@ -114,8 +116,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
   if (native) return { page: 'overlay', scene: null };
   const page = shellPage ?? (containing('.solo [role="alert"]') ? 'save-recovery' : 'onboarding');
   if (page === 'link') {
-    const selected = containing('[data-lk-tab][aria-selected="true"]')?.dataset.lkTab;
-    return { page, scene: containing('.chat-in') ? 'room' : selected === 'gallery' ? 'gallery' : selected === 'friends' ? 'friends' : 'chats' };
+    return { page, scene: containing('.chat-in') && !containing('.gl') ? 'room' : containing('.gl') ? 'gallery' : 'chats' };
   }
   if (page === 'pulse') {
     const news = containing('.pane-news[data-news]')?.dataset;
@@ -127,7 +128,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     const shelf = containing('[data-store-shelf]')?.dataset.storeShelf;
     if (shelf === 'look') return { page, scene: 'costume' };
     if (shelf === 'packs') return { page, scene: 'tickets' };
-    if (shelf === 'pass' || shelf === 'full') return { page, scene: 'shop' };
+    if (shelf === 'pass') return { page, scene: 'shop' };
     const sub = containing('[data-store-page]')?.dataset.storePage;
     return { page, scene: sub && ['shop', 'attend', 'gacha', 'pass', 'costume', 'tickets', 'topup'].includes(sub) ? sub : null };
   }

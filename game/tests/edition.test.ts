@@ -1,7 +1,7 @@
 // 첫 출시 유료판(DEC-189 · 190): 무료 구간 경계 · 소유 · 배속 · 무료판(free) 동작 유지.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
-import { canChooseSpeed, FULL_EDITION, needsPurchase, owned, salePrice } from '../src/core/edition';
+import { canChooseSpeed, freeWeeks, FULL_EDITION, needsPurchase, owned, resumeWeek, salePrice } from '../src/core/edition';
 import { ensureHand } from '../src/core/hand';
 import { serialize, deserialize } from '../src/core/save';
 import { draft } from '../src/core/studio';
@@ -14,8 +14,8 @@ const free = { ...rel, mode: 'free' as const };
 const full = () => { const w = newWallet(); unlock(w, FULL_EDITION, '시험', '2026-12-22', R.wallet); return w; };
 
 /** 확정한 평일 일정이 있는 판(월요일 day). */
-function planned(day: number) {
-  const s = newStoryGame(3);
+function planned(day: number, seed = 3) {
+  const s = newStoryGame(seed);
   act.nameCompany(s, '일신기획');
   act.prologue(s, '한결', 'f', 'nerve');
   act.t4.done(s, true);
@@ -48,6 +48,13 @@ describe('유료판 규칙', () => {
     expect(rel.price).toBe(12800);
     expect(salePrice(rel)).toBe(9800);
     expect(salePrice({ ...rel, launchActive: false })).toBe(12800);
+  });
+  it('무료 4주 · 전체 108주(가안), 이어 할 주차는 저장에서', () => {
+    expect(freeWeeks(rel)).toBe(4);
+    expect(rel.totalWeeks).toBe(108);
+    expect(resumeWeek({ day: 27, phase: 'night' })).toBe(5);
+    expect(resumeWeek({ day: 28, phase: 'morning' })).toBe(5);
+    expect(resumeWeek({ day: 9, phase: 'morning' })).toBe(2);
   });
   it('day 27은 무료, day 28부터 구매 필요, 산 계정은 통과', () => {
     const w = newWallet();
@@ -94,7 +101,10 @@ describe('유료판 화면 저장', () => {
   });
   it('이미 경계를 넘은 저장: 그날 업무는 진행되고 다음 날에서 멈춤. 저장은 그대로', async () => {
     const { vigor } = await ui();
-    const s = planned(28);
+    const pending = planned(28);
+    expect(act.week.run(pending, (d) => vigor.tryStartDay(d)).stop).toBe('choice');
+    expect(vigor.isBlocked()).toBe(false);
+    const s = planned(28, 2); // Use an uninterrupted day so the run reaches the purchase check.
     act.week.run(s, (d) => vigor.tryStartDay(d));
     expect(s.day).toBe(28);
     expect(vigor.isBlocked()).toBe(true);

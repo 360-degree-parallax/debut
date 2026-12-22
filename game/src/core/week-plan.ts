@@ -27,7 +27,13 @@ export interface WeekPlan {
   orders?: Record<string,string[]>;
   gains?: Delta[];
   closed?: boolean;
+  /** DEC-197 「한 번 정하고 하루씩」: 확정 뒤 금요일 빈칸(여유 칸) 말고는 못 바꾸고, 하루마다 버튼을 눌러야 넘어감 */
+  daily?: boolean;
 }
+// _todo: codex 문구 — 확정한 주를 바꾸려 할 때 보이는 이유
+export const WEEK_LOCKED='이번 주 일정은 다음 월요일까지 바꿀 수 없어요.';
+/** 여유 칸 = 확정할 때 비어 있던 금요일 칸 */
+const isSpare=(p:WeekPlan,slot:string)=>slot.startsWith('4-')&&!p.original[slot]?.length;
 // 주말 이틀 = 매니저 개인 일정(A+B, DEC-173). 첫 주 안내가 끝난 뒤의 데뷔 준비 주간, 그리고 데뷔 뒤 공백기(PR #237).
 // 데뷔 뒤 활동기 주말은 음악방송 · 현장 일정이 있어 팀 일정 그대로.
 export function personalDay(s:GameState,day=s.day) {
@@ -77,13 +83,13 @@ const unchanged = (w:StudioState,v:StudioState,R:Rules) =>
   w.day===v.day && w.mission?.selected===v.mission?.selected && w.goal===v.goal && w.plan?.edits.length===v.plan?.edits.length &&
   JSON.stringify(slots(w,R))===JSON.stringify(slots(v,R));
 
-export function confirmWeek(s:GameState,w:StudioState,R:Rules) {
+export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boolean}={}) {
   if(missionPending(w) || (s.studio && missionPending(s.studio)) || (!w.week&&!s.firstWeek08?.free) || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
   const original=structuredClone(slots(w,R));
   if(!Object.keys(original).length)return false;
   const next=structuredClone(w);
   const weekdaysOnly=true;
-  next.plan={weekdaysOnly,original,edits:[],excluded:{},completed:[]};
+  next.plan={weekdaysOnly,original,edits:[],excluded:{},completed:[],...(opts.daily?{daily:true}:{})};
   const count=10;
   if(Object.keys(original).filter(k=>Number(k[0])<5).length===count)
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
@@ -128,7 +134,8 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   const text=[
     names.length?names.join(' · ')+' 의욕 −'+cfg.motivation:'',
     fee?'위약금 '+won(fee)+' · 거래처 실적 감소':''].filter(Boolean).join(' / ');
-  const error=fee && s.company.balance-fee<Math.max(0,R.support.minBalance+next.jobs.reduce((n,j)=>n+jobCost(s,j,R),0))?'위약금과 일정 비용이 부족해요.':'';
+  const locked=!!w.plan?.daily&&changes.some(c=>!isSpare(w.plan!,c.slot));
+  const error=locked?WEEK_LOCKED:fee && s.company.balance-fee<Math.max(0,R.support.minBalance+next.jobs.reduce((n,j)=>n+jobCost(s,j,R),0))?'위약금과 일정 비용이 부족해요.':'';
   return {changes,fee,clientLoss,cancelled,dropped,text,error};
 }
 

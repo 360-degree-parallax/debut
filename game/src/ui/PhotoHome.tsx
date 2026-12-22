@@ -37,8 +37,8 @@ function Icon({id}:{id:keyof typeof paths}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[id]}/></svg>
 }
 
-type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;note:()=>void;run:(f:(x:GameState)=>unknown)=>void;month:()=>void;urgent?:{label:string;open:()=>void};proceed:()=>void;label:string;disabled?:boolean;};
-export function PhotoHome({s,slots,weekly,note,run,month,urgent,proceed,label,disabled}:Props){
+type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;run:(f:(x:GameState)=>unknown)=>void;month:()=>void;urgent?:{label:string;open:()=>void};proceed:()=>void;label:string;disabled?:boolean;};
+export function PhotoHome({s,slots,weekly,run,month,urgent,proceed,label,disabled}:Props){
   const [room,setRoom]=useState(readRoom);
   useShellRequest(['showPhoto'],()=>setRoom(false));
   const [actor,pick]=useState<Actor|null>(null);
@@ -58,7 +58,8 @@ export function PhotoHome({s,slots,weekly,note,run,month,urgent,proceed,label,di
     setRoom(!room);
     try{localStorage.setItem(modeKey,room?'0':'1')}catch{/* 저장 제한 환경에서도 현재 화면 전환 */}
   }
-  return <div class={'photo-home'+(room?' is-room':'')} style={{'--ph-art':'url("'+location+'")','--ph-y':!room&&broken!==photo.id&&photo.image===PRACTICE_GROUP_VN_ART?'0%':undefined}}>
+  const phArt='url("'+location+'")'; // location = 문서 기준 절대 주소
+  return <div class={'photo-home'+(room?' is-room':'')} style={{'--ph-art':phArt,'--ph-y':!room&&broken!==photo.id&&photo.image===PRACTICE_GROUP_VN_ART?'0%':undefined}}>
     <div class="ph-top">
       <div class="ph-date"><b>{clock}</b> {day}요일 · 연습실　<small>{weekTitle(s)}</small></div>
       <div class="ph-glass ph-wallet">
@@ -93,7 +94,7 @@ export function PhotoHome({s,slots,weekly,note,run,month,urgent,proceed,label,di
       }}><img loading="lazy" alt="" src={portraitUrl(it.image)}/>{it.title}<small>{it.id===photo.id?'✓ HOME 사용 중':'HOME으로 지정'}</small></button>)}</div>
     </Sheet>}
     <div class="ph-dock">
-      <div class="ph-glass"><button onClick={month}>월간 목표</button><button data-home-weekly onClick={weekly}><Icon id="week"/>주간표</button><button onClick={note}><Icon id="note"/>수첩</button></div>
+      <div class="ph-glass"><button onClick={month}>월간 목표</button><button data-home-weekly onClick={weekly}><Icon id="week"/>주간표</button></div>
       <button class="ph-start mainbtn go" disabled={disabled} onClick={proceed}>{label}<Icon id="arrow"/></button>
     </div>
     {member&&actor&&<Sheet class="ph-sheet" label={member.name} onDismiss={()=>pick(null)}>

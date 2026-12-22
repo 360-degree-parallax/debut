@@ -22,7 +22,7 @@ export type ResumePoint =
   | { kind: 'reading'; scene: string; page: number }
   | { kind: 'oneSong'; page: number }
   | { kind: 'meeting'; step: string }
-  | { kind: 'pending'; what: 'rank' | 'settle' | 'award' }
+  | { kind: 'pending'; what: 'show' | 'rank' | 'settle' | 'award' }
   | { kind: 'day'; phase: string };
 
 /** 불러온 뒤 다시 열 곳. 위에서부터 첫 번째로 맞는 것(첫 주 책갈피 → 한 곡 책갈피 → 회의 → 안 본 결과 → 주간 → 그날 단계). */

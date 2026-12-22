@@ -1,5 +1,5 @@
 import { githubFeedback, reportEndpoint } from './feedback';
-import { FEEDBACK_CHANNEL, feedbackPosition, FEEDBACK_TAP, feedbackKeyboardBox } from './feedback-rail';
+import { FEEDBACK_CHANNEL, FEEDBACK_SPOT, feedbackPosition, readFeedbackSpot, FEEDBACK_TAP, feedbackKeyboardBox } from './feedback-rail';
 
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
 // 터치 기기의 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
@@ -64,7 +64,10 @@ export function mountLandscape(root: HTMLElement): boolean {
   stage.append(frame);
   root.append(stage);
   let point: {x:number; y:number} | undefined;
+  let spot: {x:number; y:number} | undefined;
+  try { spot = readFeedbackSpot(localStorage.getItem(FEEDBACK_SPOT)); } catch { /* 저장 공간을 못 쓰면 처음 자리 */ }
   let layout: {w:number; h:number; turn:boolean; safe:number[]};
+  const gameSize = () => layout.turn ? {long:layout.h, short:layout.w} : {long:layout.w, short:layout.h};
   function positionButton() {
     const {w,h,turn,safe} = layout;
     const pos = feedbackPosition(w,h,turn,safe,point);
@@ -95,7 +98,12 @@ export function mountLandscape(root: HTMLElement): boolean {
       positionButton();
     });
     report.addEventListener('lostpointercapture', e => {
-      if (drag?.id === e.pointerId) drag = undefined;
+      if (drag?.id !== e.pointerId) return;
+      drag = undefined;
+      if (!moved || !point) return;
+      const {long,short} = gameSize();
+      spot = {x:Math.min(1, point.x / long), y:Math.min(1, point.y / short)};
+      try { localStorage.setItem(FEEDBACK_SPOT, JSON.stringify(spot)); } catch { /* 이번 한 번만 옮겨진다 */ }
     });
     report.addEventListener('click', e => {
       if (moved && e.detail !== 0) return;
@@ -103,6 +111,9 @@ export function mountLandscape(root: HTMLElement): boolean {
     });
     window.addEventListener(FEEDBACK_CHANNEL.ready, () => { report.disabled = false; });
     window.addEventListener(FEEDBACK_CHANNEL.opened, () => { rail.hidden = true; report.disabled = true; });
+    // 게임 화면의 시트가 「제보」 자리를 덮는 동안에는 단추를 숨김
+    window.addEventListener(FEEDBACK_CHANNEL.cover, () => { rail.hidden = true; });
+    window.addEventListener(FEEDBACK_CHANNEL.uncover, () => { rail.hidden = false; });
     window.addEventListener(FEEDBACK_CHANNEL.closed, () => { rail.hidden = false; report.disabled = false; report.focus({ preventScroll: true }); });
   }
   // navigator.standalone은 iOS 홈 화면 웹 앱에서만 true다(안드로이드 웹 앱은 화면 크기에 시스템 막대가 섞여 쓰지 않는다).
@@ -130,6 +141,7 @@ export function mountLandscape(root: HTMLElement): boolean {
     frame.style.width = long / scale + 'px';
     if (feedback) {
       layout = {w,h,turn,safe:inset.map(v => Math.ceil(parseFloat(v) || 0))};
+      if (spot) point = {x:spot.x * gameSize().long, y:spot.y * gameSize().short};
       positionButton();
     }
     frame.style.height = short / scale + 'px';

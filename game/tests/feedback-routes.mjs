@@ -165,18 +165,8 @@ try {
       await check(origin+'-review');
     }
     await start('day');
-    await tab('STORE'); // 유료판(기본): 전체 이용 · 코스튬만
-    await check('store-shop');
-    const paidStore = p.locator('.office-store');
-    await paidStore.locator('.full-edition').waitFor();
-    const categories = paidStore.locator('.store-grid nav button');
-    assert.equal(await categories.count(), 2, '유료판 분류는 전체 이용과 코스튬만');
-    assert.equal(await paidStore.locator('.daily-entry, .sh-pass, .ticket-shop').count(), 0);
-    await categories.filter({hasText:'코스튬 상점'}).click();
-    await check('store-costume');
-    await categories.first().click();
-    await paidStore.locator('.full-edition').waitFor();
-    await check('store-shop');
+    // 유료판(기본, DEC-202)은 STORE 탭이 없음
+    assert.equal(await p.locator('.mtabs button').filter({hasText:'STORE'}).count(), 0);
     // 패스 · 대화권 · 출석 위치는 무료판(개발용 ?edition=free)에서 확인
     await p.goto(url.href+'&edition=free', {timeout:60000});
     await start('day');
@@ -205,9 +195,9 @@ try {
     await p.goto(url.href, {timeout:60000});
     await start('day');
     await tab('POST');
-    await p.locator('[data-case^="rv:"]').first().click();
-    await button('원문 검수');
-    await compare('post');
+    // DEC-200: 검수 요청은 POST에 없음(PULSE에만)
+    assert.equal(await p.locator('[data-case^="rv:"]').count(), 0);
+    await check('post-inbox');
     await start('day');
     await tab('PULSE');
     await button('멤버 글 검수');
@@ -219,16 +209,12 @@ try {
     await compare('home');
     await start('weekend');
     await check('weekend-room');
-    await p.locator('.wke-tabs button').filter({hasText:'조사'}).click();
-    await p.locator('.wke-card').filter({hasText:'준희의 부탁'}).click();
-    await button('조사 일정 담기');
-    await button('조사 시작하기');
+    await button('나가 보기');
     await check('weekend-activity');
-    await p.keyboard.press('Escape');
-    await check('weekend-room');
-    await button('검수 자료');
-    await check('weekend-evidence');
-    await p.keyboard.press('Escape');
+    while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
+    await p.locator('.wkr-answer').first().click();
+    while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
+    await button('방으로');
     await check('weekend-room');
     // Existing feedback sheet, real preview and branch selection. Never submit a report.
     await p.evaluate(()=>window.dispatchEvent(new Event('debut:feedback-open')));

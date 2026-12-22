@@ -4,6 +4,7 @@ import {recordMorning} from './weekly-record';
 import {answerCheckIn} from './studio';
 import { closeAudience } from "./audience";
 import { deliverFollowups } from './fandom-followup';
+import {recordAfterBroadcast} from './after-broadcast';
 import {attachDuo} from './duo';
 import {completeStudy} from './week-plan';
 import {firstWeekend} from './first-week08';
@@ -23,7 +24,7 @@ import { modeFor } from './calendar';
 import type { Fixture, Rules } from './config';
 import { applyEvent, type GameEvent } from './events';
 import { evaluateMonth, type IdolChange } from './idol';
-import { checkIncidents, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
+import { checkIncidents, dayStop, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
 import { expireMemories, pruneMemories } from './memory';
 import { recordTask } from './followup';
 import { buildMonthReport, chargeDaily } from './notebook';
@@ -153,7 +154,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
   const out: TaskResult[] = [];
   let left = minutes;
   while (st.phase === 'running' && st.running && left > 0) {
-    if (hasBlocking(st) || (st.studio?.started===st.day && st.studio.paused)) break;
+    if (hasBlocking(st) || dayStop(st) || (st.studio?.started===st.day && st.studio.paused)) break;
     const dl = nextDeadline(st);
     const endAbs = st.day * 1440 + st.running.endsAt;
     // 주간표에서 연락을 받으면 건너뛰기와 앱 복귀도 같은 시점에 멈춘다.
@@ -188,6 +189,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
         recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
         out.push(res);
         recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
+        recordAfterBroadcast(st,R,res.order);
         hooks.onTask?.(st, res, before, work);
       }
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));

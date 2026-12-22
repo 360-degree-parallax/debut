@@ -120,7 +120,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
           <button data-phone="decline" class="ph-pink" onClick={()=>run(x=>act.chat.decline(x))}><Icon id="off"/>안 받기</button></>}
        </>:done?<>
           <button data-phone="close" onClick={()=>close()}>닫기</button>
-          {work&&onNote&&<button class="ph-mint" onClick={()=>close(true)}><Icon id="book"/>수첩에서 확인</button>}
+          {work&&onNote&&<button class="ph-mint" onClick={()=>close(true)}><Icon id="book"/>TEAM에서 확인</button>}
        </>:selected?<>
          <button data-phone="send" class="ph-mint" onClick={()=>commit(selected.id)}><Icon id="mic"/>이렇게 말하기</button>
          <button onClick={()=>select(null)}>다시 생각하기</button>

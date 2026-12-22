@@ -144,6 +144,10 @@ export interface Rules {
     shortformPopularity: number;
     text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; /** 평일 확정을 막는 빈칸 안내({blocks} = 「월 · 화 빈칸 3칸」) */ gap: string; desc: Record<string,string> } };
   studio: StudioRules;
+  /** DEC-203 주말 = 매니저의 방(가안). 엔진은 weekend-room.ts. '' = 소식 없는 주말 */
+  weekendRoom: { rotation: string[] };
+  /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
+  weekDaily: { goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -215,6 +219,12 @@ type Grades = Record<'great' | 'success' | 'fail' | 'botch', number>;
 type Range = [number, number];
 /** 활동기(con-05-activity 가안). 뜻은 config/rules.json activity의 source. */
 export interface ActivityRules {
+  /** 음악방송 날(DEC-204, 가안). 엔진은 stage-day.ts. */
+  stageDay: {
+    pickMotivation: number; firstPickMotivation: number; pubShare: number;
+    win: { motivation: number; popularity: number; firstMotivation: number; firstPopularity: number };
+    boardPerWeek: number; lockerPerWeek: number; lowMotivation: number; relationJump: number; plentyStamina: number;
+  };
   cycle: { firstGapDays: number; cycleDaysByTier: Record<string, number>; minLeadDays: number };
   shift: {
     days: number; maxPerCycle: number; trustCost: { pull: number; push: number };
@@ -323,6 +333,8 @@ export interface OpeningRules {
   /** 새 저장(fixed4, DEC-116)의 데뷔조 인원 */
   debutTeamSizeFixed4: number;
   checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
+  /** DEC-205 월말 평가에서 먼저 나가기로 고른 멤버에게 오르는 값 */
+  evalFirst: { motivation: number };
   /** 데뷔 평가 연장. ease = 연장 한 번마다 데뷔 평가 기준을 낮추는 양(최대 easeMax, DEC-094). */
   extension: { days: number; trustPenalty: number; ease?: number; easeMax?: number };
   /** DEC-128 데뷔 평가 둘째 기준(인기). 새 저장만. */
@@ -420,6 +432,8 @@ export const RULES: Rules = {
   budget: Object.fromEntries(Object.entries(r.budget).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as BudgetRules,
   dorm: Object.fromEntries(Object.entries(r.dorm).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as DormRules,
   weekPlan: r.weekPlan.value,
+  weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
+  weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation) },
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,

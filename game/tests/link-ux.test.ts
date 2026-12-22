@@ -13,7 +13,8 @@ import { SAVE_VERSION } from '../src/core/model';
 import type { GameState } from '../src/core/model';
 import rooms_src from '../src/ui/link-rooms.ts?raw';
 import home_src from '../src/ui/LinkHome.tsx?raw';
-import prev_src from '../src/ui/LinkPreview.tsx?raw';
+import faces_src from '../src/ui/LinkFaces.tsx?raw';
+import side_src from '../src/ui/LinkSide.tsx?raw';
 
 type Kind = 'outsider' | 'junk' | 'member';
 const thread = (room: string, kind: Kind, read: boolean, text = '안녕하세요') => ({
@@ -82,7 +83,7 @@ describe('LINK 대화 배지 = 대화 + 새 연락(중복 없이)', () => {
     expect(linkLists(st).friends.some((r) => r.id === 'ceo')).toBe(true); // 읽으면 친구 · 대화 쪽으로 옮겨 감
   });
   it('목록을 그리는 쪽 소스는 읽음 처리를 부르지 않는다(첫 방 자동 읽음 없음)', () => {
-    for (const src of [rooms_src, home_src, prev_src]) expect(src).not.toMatch(/chat\.read|readRoom|\.read\s*=\s*true/);
+    for (const src of [rooms_src, home_src, faces_src, side_src]) expect(src).not.toMatch(/chat\.read|readRoom|\.read\s*=\s*true/);
   });
   it('미리보기는 안 읽은 말만 보여 줌 · 읽은 뒤에는 비어 있음', () => {
     const st = world();

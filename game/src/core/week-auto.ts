@@ -6,6 +6,7 @@ import {weekly} from './weekly-prologue';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {morningKinds} from './morning';
+import {dayStop} from './incidents';
 import {pendingLife} from './life-night';
 import {pendingActivity} from './activity';
 import {currentField} from './personal-settlement';
@@ -15,13 +16,14 @@ import {currentRepair} from './fandom-repair';
 import {missionPending} from './mission-flow';
 import {firstWeekend} from './first-week08';
 import {preflight} from './preflight';
-import {cameraSlot,dilemma,route,draft,launch,pendingCheckIn,studioDay} from './studio';
+import {cameraSlot,dilemma,route,draft,launch,pendingCheckIn,studioDay,rest} from './studio';
+import {openDay,keepOffers} from './day-flow';
 import {personalDay} from './week-plan';
 import {weekendInvite} from './weekend';
 import {firstContact} from './tutorial-b';
 import {tutPick} from './tutscene';
 
-export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'vigor'|'limit';
+export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'vigor'|'limit'|'day';
 export interface AutoHooks{
   start:(st:GameState)=>void;
   finish:(st:GameState)=>void;
@@ -51,7 +53,7 @@ export function needsChoice(st:GameState,R?:Rules){
     if(scene)return 'scene';
   }
   if(pendingLife(st)||pendingActivity(st)||currentField(st)||currentResponse(st)||currentPromise(st)||currentRepair(st))return 'scene';
-  if(st.incidents.some(i=>i.status==='open'&&i.blocking))return 'incident';
+  if(st.incidents.some(i=>i.status==='open'&&i.blocking)||dayStop(st))return 'incident';
   return '';
 }
 /** 이번 주가 자동 진행 대상인가: 평일 계획을 확정했고 · 평일이다. 첫 주도 같다(DEC-178 — 첫 주 안내가 없어져 첫 주도 확정하면 금요일까지 이어 감, 사용자 2026-12-17). */
@@ -75,6 +77,7 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
     }
     if(st.phase==='night'){
       if(needsChoice(st,R))return {stop:'choice',days};
+      if(st.studio?.plan?.daily&&st.studio.week===Math.floor(st.day/7))return {stop:'day',days}; // DEC-197: 마감(endDay) 직전에서 멈춤
       const before=st.day;
       if(!h.endDay(st)||st.day===before)return {stop:'vigor',days};
       days++;
@@ -88,9 +91,24 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
     const w=draft(st,R);
     if(missionPending(w))return {stop:'mission',days};
     if(cameraSlot(st,w,R)||dilemma(st,w,R)&&route(w)<0)return {stop:'choice',days}; // 단체 인사 촬영 여부 · 녹음 날 승재 답
+    // DEC-197: 확정 때 비워 둔 금요일(여유)은 쉬는 날로 지나간다
+    // 빈 금요일에 엔진이 넣는 기본 연습(routine)은 쓰지 않음. 직접 넣은 일 · 고정 일정(card)은 그대로
+    if(w.plan?.daily&&st.day%7===4&&!w.calendar[4]&&!w.afternoons?.[4]&&!w.jobs.some(j=>j.card)){w.jobs=[rest()];st.studio=w}
     if(!w.jobs.length)return {stop:'empty',days};
+    if(w.plan?.daily){openDay(st);keepOffers(st)}
     if(preflight(st,w,R).state==='blocked'||!launch(st,w,R,true))return {stop:'blocked',days};
     h.start(st);
   }
   return {stop:'limit',days};
+}
+
+/**
+ * DEC-197: 「○요일로」. 보고 있는 날(from)의 밤에서만 한 번 마감하고 다음 평일을 실행해 그날 밤에서 다시 멈춤.
+ * 버튼을 연달아 누르거나 새로고침 뒤 다시 눌러도 from이 지난 날이면 아무것도 하지 않음(정산 · 보상은 한 번).
+ */
+export function nextDay(st:GameState,R:Rules,h:AutoHooks,from:number):{stop:AutoStop;days:number}|null{
+  if(st.day!==from||st.phase!=='night'||needsChoice(st,R))return null;
+  if(!h.endDay(st)||st.day===from)return {stop:'vigor',days:0};
+  const r=runWeekdays(st,R,h);
+  return {stop:r.stop,days:r.days+1};
 }

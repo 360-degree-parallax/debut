@@ -12,7 +12,7 @@ import {bundle,dayJobs,jobName} from '../core/week-grid';
 import {assignmentAt} from '../core/personal-settlement';
 import {previewWeek,evalAverage} from '../core/week-preview';
 import {forecast} from '../core/week-forecast';
-import {todayGoal,memberChips} from '../core/today';
+import {todayGoal,memberChips,evalClock} from '../core/today';
 import {points} from '../core/points';
 import {incidentDef,nowAbs} from '../core/incidents';
 import {won} from '../core/ledger';
@@ -41,7 +41,8 @@ export interface WeekBlocksProps{
   run?:(f:(x:GameState)=>void)=>void;
   s:GameState;w:StudioState;put:(next:StudioState)=>void;
   saveFocus:(f:Record<string,Focus>)=>string;
-  /** 평일 확정 · 진행(확정 전이면 확정 후 진행). 막힌 이유는 blocked */
+  /** 첫 클릭은 확정만, 다음 클릭은 오늘 일정만 시작한다. */
+  sealed?:boolean;changeLock?:()=>void;
   confirm:()=>void;confirmLabel:string;blocked:string;
   /** 칸 단위 기존 편집기(방송 준비 · 제안 카드 · 고정 칸) */
   detail:()=>void;
@@ -71,7 +72,7 @@ export function WeekBlocks(p:WeekBlocksProps){
 
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
-  const next=views.findIndex(v=>open(v)&&v.empty>0);
+  const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
   const fillable=views.filter(v=>v.empty>0&&!!v.act&&!!actOf(v.act)?.build({s,R,day:BLOCKS[v.index]!.days[0],half:'am',focus,nth:0}));
   const fill=()=>{
     let n=w;
@@ -80,7 +81,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   };
   const preview=previewWeek(s,w,R,F);
   const goal=todayGoal(s,R);
-  const debutDef=R.opening.checkpoints.find(c=>c.debut);
+  const clock=evalClock(s,R,goal);
   const showSkill=goal.target!=null&&!goal.done;
   const skillNow=points(evalAverage(s,R),R),skillAfter=points(preview.after.average,R),skillTarget=goal.target!=null?points(goal.target,R):0;
   const popTarget=goal.popTarget,popNow=s.group.popularity,popAfter=preview.after.popularity;
@@ -90,11 +91,14 @@ export function WeekBlocks(p:WeekBlocksProps){
   const pct=(v:number,t:number)=>Math.max(0,Math.min(100,v/t*100))+'%';
   const money=forecast(s,w,R);
   const chips=memberChips(s,R);
-  const alert=error||p.blocked;
+  // DEC-197: 하루씩 확정한 이번 주는 읽기 전용. 확정 때 비워 둔 금요일만 넣을 수 있다.
+  const locked=!!w.plan?.daily&&w.week===Math.floor(s.day/7)&&s.day%7<5;
+  const spare=(b:number)=>locked&&(BLOCKS[b]!.days as readonly number[]).join()==='4'&&s.day%7<4&&blockView(s,w,R,b).empty>0;
+  const alert=locked?'':error||p.blocked;
 
   return <div class="wkd wb wb-overview" style={roomBg()}>
     <header class="wkd-head">
-      <h2>{w.week+1}주차 일정</h2>
+      <h2>{w.week+1}주차 일정{locked?' · 확정':''}</h2>
       {alert?<p class="wkd-note wb-error" role="alert">{alert}</p>:p.notice&&<p class="wkd-note wb-notice">{p.notice}</p>}
       <span class="wkd-space"/>
       {incidents.length>0&&<>
@@ -108,26 +112,27 @@ export function WeekBlocks(p:WeekBlocksProps){
         </dialog>
       </>}
       <span class="wkd-money fl-time">₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</span>
-      <details class="wkd-menu">
-        <summary aria-label="일정 메뉴">☰</summary>
+      {!locked&&<details class="wkd-menu">
+        <summary aria-label="일정 메뉴">{p.sealed?'🔒':'☰'}</summary>
         <div>
-          <button class="wb-ghost" onClick={e=>{closeMenu(e);editFocus(true)}}>개인 연습 설정</button>
+          {p.changeLock&&<button class="wb-ghost" onClick={e=>{closeMenu(e);p.changeLock?.()}}>{p.sealed?'편성 수정':'수정 마치기'}</button>}
+          {!p.sealed&&<><button class="wb-ghost" onClick={e=>{closeMenu(e);editFocus(true)}}>개인 연습 설정</button>
           {fillable.length>0&&<button class="wb-ghost wb-fill" onClick={e=>{closeMenu(e);fill()}}>빈칸 채우기</button>}
-          <button class="wb-link" onClick={e=>{closeMenu(e);p.detail()}}>칸별 편집</button>
+          <button class="wb-link" onClick={e=>{closeMenu(e);p.detail()}}>칸별 편집</button></>}
           <p class="wkd-spend">예정 지출 <b>{won(money.cost)}</b><br/>남는 돈 <b>{won(money.balance)}</b></p>
           {p.notice&&<p class="wkd-spend">주간 목표 · {p.notice}</p>}
         </div>
-      </details>
+      </details>}
     </header>
 
     <div class="wkd-goals" role="group" aria-label="이번 주 목표">
       {showSkill&&<div class="wkd-goal is-skill">
-        <p><b>실력</b><small>{goal.popLater||!debutDef||R.opening.checkpoints[s.opening?.step??0]?.debut!==true?'월말 평가':'데뷔 평가'} {Math.max(0,goal.left)}일 남음</small></p>
+        <p><b>실력</b><small>{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음</small></p>
         <button class="wkd-value" aria-label={'실력 '+num(skillNow)+' 기준 '+num(skillTarget)+', 이번 주 뒤 '+num(skillAfter)} onClick={()=>setHelp(!help)}><b>{num(skillNow)}</b> / {num(skillTarget)}</button>
         <div class="wkd-bar" aria-hidden="true"><i class="after" style={{width:pct(skillAfter,skillTarget)}}/><i style={{width:pct(skillNow,skillTarget)}}/></div>
       </div>}
       {popTarget!=null&&<div class="wkd-goal is-pop">
-        <p><b>인기</b><small>데뷔 평가 {Math.max(0,(goal.popLater&&debutDef?debutDef.day-s.day:goal.left))}일 남음{upcoming?' · '+offerName(upcoming.task)+' 제안까지 '+(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1):''}</small></p>
+        <p><b>인기</b><small>데뷔 평가 {clock.popLeft}일 남음{upcoming?' · '+offerName(upcoming.task)+' 제안까지 '+(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1):''}</small></p>
         <button class="wkd-value" aria-label={'인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1)} onClick={()=>setHelp(!help)}><b>{popNow.toFixed(1)}</b> / {popTarget}</button>
         <div class="wkd-bar" aria-hidden="true"><i class="after" style={{width:pct(popAfter,popTarget||1)}}/><i style={{width:pct(popNow,popTarget||1)}}/>
           {marks.map(m=><em key={m.at} style={{left:pct(m.at,popTarget)}}><span>{m.at}</span></em>)}</div>
@@ -151,18 +156,18 @@ export function WeekBlocks(p:WeekBlocksProps){
         const empty=!v.job&&!v.past&&!v.fixed;
         const who=s.members.filter(m=>jobs.some(j=>bundle(j).some(x=>participants(s,x).includes(m.id))));
         return <div key={b} class="wkd-slot">
-          <button class={'wkd-card wb-card week-art'+(empty?' is-empty':'')+(b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={v.past} 
-            aria-label={BLOCKS[b]!.label+' '+(title||'비어 있음')+(head?' '+head.label+' '+head.value:'')+(who.length?' · '+who.map(m=>m.name).join(' '):'')}
-            style={image?{'--wkd-art':art(image)}:undefined} onClick={()=>v.fixed?p.detail():openBlock(b)}>
+          <Card class={'wkd-card wb-card week-art'+(empty?' is-empty':'')+(!locked&&b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={p.sealed&&!locked||v.past}
+            aria-label={BLOCKS[b]!.label+' '+(title||(locked?'여유':'비어 있음'))+(head?' '+head.label+' '+head.value:'')+(who.length?' · '+who.map(m=>m.name).join(' '):'')}
+            style={image?{'--wkd-art':art(image)}:undefined} open={!locked||spare(b)?()=>v.fixed&&!locked?p.detail():openBlock(b):undefined}>
             <span class="wkd-top"><b class="wkd-day">{BLOCKS[b]!.label}{v.past?' · 완료':''}</b>
-              {!v.past&&!empty&&v.empty>0&&<small class="wb-gap">빈칸 {v.empty}칸</small>}</span>
-            {empty&&<span class="wkd-plus" aria-hidden="true">＋</span>}
+              {!locked&&!v.past&&!empty&&v.empty>0&&<small class="wb-gap">빈칸 {v.empty}칸</small>}</span>
+            {empty&&(!locked||spare(b))&&<span class="wkd-plus" aria-hidden="true">＋</span>}
             <span class="wkd-foot">
-              {empty?b===next&&<strong class="wkd-pickme">고르기</strong>:<strong>{title}</strong>}
+              {empty?locked?<strong>여유</strong>:b===next&&<strong class="wkd-pickme">고르기</strong>:<strong>{title}</strong>}
               {head&&!empty&&<small data-gain={placed===b||placed===-2?'yes':undefined}><span>{head.label} <b class={'tone-'+head.tone}>{head.value}</b></span></small>}
               {extras.map(x=><small key={x.name+x.title}>{x.name} · {x.title}</small>)}
             </span>
-          </button>
+          </Card>
           {mails.map(j=><button class="mw-post" key={j.card} disabled={!openPost} onClick={()=>openPost?.(j.card!)}>
             POST · {s.members.filter(m=>participants(s,j).includes(m.id)).map(m=>m.name.slice(1)).join(' · ')} {jobName(j)} ›
           </button>)}
@@ -186,11 +191,16 @@ export function WeekBlocks(p:WeekBlocksProps){
     <footer class="wkd-foot-row">
       <ul class="wkd-members wb-focus" aria-label="멤버 체력">{chips.map(c=><li key={c.id} style={{'--c':colorOf(c.id)}}>
         <img alt="" src={face(c.id)}/><span><b>{c.name.slice(1)}</b><small>체력 {c.bands.stamina}</small></span></li>)}</ul>
-      {next>=0&&!p.blocked
+      {locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(next>=0&&!p.blocked
         ?<button class="wb-cta wkd-go" data-state="pick" onClick={()=>openBlock(next)}>{BLOCKS[next]!.label}요일 고르기　→</button>
-        :<button class="wb-cta wkd-go" data-state="start" disabled={!!p.blocked||next>=0} title={p.blocked} onClick={p.confirm}>{w.plan?p.confirmLabel:'이번 주 시작하기'}</button>}
+        :<button class="wb-cta wkd-go" data-state="start" disabled={!!p.blocked||next>=0} title={p.blocked} onClick={p.confirm}>{p.confirmLabel}</button>)}
     </footer>
   </div>;
+}
+
+/** 고를 수 있으면 버튼, 확정표(읽기 전용)면 같은 모양의 그림 */
+function Card({open,disabled,children,...rest}:{open?:()=>void;disabled?:boolean;children:ComponentChildren;class:string;'aria-label':string;style?:Record<string,string>;'data-day'?:number;'data-block':number}){
+  return open?<button {...rest} disabled={disabled} onClick={open}>{children}</button>:<div {...rest} role="group">{children}</div>;
 }
 
 function FocusEditor({s,initial,back,save}:{s:GameState;initial:Record<string,Focus>;back:()=>void;save:(f:Record<string,Focus>)=>string}){

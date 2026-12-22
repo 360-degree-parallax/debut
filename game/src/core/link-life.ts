@@ -1,3 +1,4 @@
+import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import raw from '../../data/link-life.json';
 import { absNow, arrived, CHAT, chatOpen, ensureChat, invitedGroup, isClosed, linkOpen, roomTail } from './chat';
 import type { ChatThread } from './chat-model';
@@ -224,6 +225,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   const week = Math.floor(s.day / 7);
   if (p.pushDay===s.day || p.pushWeek?.week===week && p.pushWeek.count>=2) return;
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
+  if (s.day>=7&&(busyForExtras(s)||hasDailyContact(s))) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);
     const at = absNow(s);

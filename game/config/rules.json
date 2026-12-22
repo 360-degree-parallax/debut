@@ -661,6 +661,11 @@
       "status": "가안",
       "source": "2026-12-21 · 고정 4인의 실력 7축 시작값을 300점씩 낮춤. 개인 강약점과 멤버 간 차이 유지."
     },
+    "evalFirst": {
+      "value": { "motivation": 4 },
+      "status": "가안",
+      "source": "DEC-205 · 2026-12-22 — 첫째 · 둘째 월말 평가에서 먼저 나가기로 고른 멤버의 의욕(한 번만). 평가 점수 · 통과에는 영향 없음. 1년 시뮬 전후 비교는 작업 보고에 있음"
+    },
     "drill": {
       "value": {
         "days": 7,
@@ -1627,6 +1632,15 @@
   },
   "activity": {
     "_about": "활동기(DEC-085 · DEC-090): 공백 → 대표가 컴백 날짜 → 준비 6주 → 쇼케이스 → 활동 4주 → 결산 → 공백. 엔진은 src/core/activity.ts, 글 · 일정 업무 · 가상 방송 이름은 data/activity.json. 숨은 값(멤버별 대중 인지 · 코어팬 · 앨범 완성도)은 화면에 숫자로 나가지 않음. 모두 가안.",
+    "stageDay": {
+      "value": {
+        "pickMotivation": 2, "firstPickMotivation": 4, "pubShare": 0.5,
+        "win": { "motivation": 4, "popularity": 1, "firstMotivation": 8, "firstPopularity": 2 },
+        "boardPerWeek": 2, "lockerPerWeek": 1, "lowMotivation": 35, "relationJump": 8, "plentyStamina": 60
+      },
+      "status": "가안",
+      "source": "DEC-204(2026-12-22 사용자) 음악방송 날 화면. 엔딩에 잡힌 멤버 의욕(이번 활동 처음이면 더), 대중 인지는 센터 몫의 pubShare만 옮김(총량 그대로). 1위 보상은 없던 것을 새로 넣은 가안. boardPerWeek = 이번 주 순위 카드를 저절로 띄우는 횟수, lockerPerWeek = 대기실 횟수, lowMotivation · relationJump = 대기실 조건(낮은 의욕 · 이번 주 호감도 · 신뢰도 · 경계심이 이만큼 바뀜). plentyStamina = 「체력이 넉넉해요」 이유를 쓰는 체력. 값은 모두 가안"
+    },
     "cycle": {
       "value": {
         "firstGapDays": 135,
@@ -3177,6 +3191,7 @@
   "release": {
     "mode": { "value": "paid", "status": "확정", "source": "DEC-189 · 2026-12-22 첫 출시 = 한 번 사는 유료판. free로 바꾸면 활력 · 패스 · 출석이 있는 이전 동작" },
     "freeThroughDay": { "value": 27, "status": "확정", "source": "DEC-189 · 4주차 첫 월말 평가(opening.checkpoints[0].day, 내부 날짜) 결과를 본 날까지 무료. 다음 날로 넘어갈 때부터 구매 필요" },
+    "totalWeeks": { "value": 108, "status": "가안", "source": "DEC-202 · 2026-12-22 구매 화면에 보이는 전체 주 수(무료 주 수는 freeThroughDay에서 계산). 13~108주는 제작 예정이라 출시 분량에 맞춰 바꿈" },
     "price": { "value": 12800, "status": "확정", "source": "DEC-190 · 2026-12-22 정가(원)" },
     "launchPrice": { "value": 9800, "status": "확정", "source": "DEC-190 · 2026-12-22 출시 할인가(원)" },
     "launchActive": { "value": true, "status": "가안", "source": "DEC-190 · 할인 기간은 미정. 끝나면 false" }
@@ -3834,6 +3849,31 @@
       "status": "가안",
       "source": "후속 과제 엔진 인계 08-spec/systems/backlog-engine.md 묶음 C — 값은 모두 가안(기획 검토 대기) · 산 뒤 잔고가 이 값 아래로 내려가면 못 삼"
     }
+  },
+  "weekendRoom": {
+    "rotation": {"value": ["out-0", "out-1", "out-2", "route", "out-3", "", "out-0", "health", "out-1", "coach", "out-2", "negotiate", "out-3"], "status": "가안", "source": "DEC-203 2026-12-22: 가게를 차례로, 공부 소식은 가끔, 빈 주말 하나"}
+  },
+  "weekDaily": {
+    "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
+    "goalBlocks": {
+      "value": {
+        "default": [["practice"], ["joint"]],
+        "group-video": [["live"], ["live"]],
+        "field": [["escort", "photo", "live"], ["live"]],
+        "rest": [["dorm"], ["live"]],
+        "song": [["vocal"], ["joint", "live"]],
+        "practice": [["live"], ["live"]],
+        "camera": [["camera"], ["live"]],
+        "fan-talk": [["fanlive", "letter"], ["live"]],
+        "concept": [["practice"], ["joint"]]
+      },
+      "status": "가안",
+      "source": "DEC-197(2026-12-22 사용자) — 월요일에는 목표만 고르고 칸은 저절로 채움. 목표별 월·화 / 수·목 활동 후보(앞부터 되는 것), 금요일은 여유. 목표가 요구하는 업무가 없으면 첫 가능한 칸에 넣음. 짝은 구현 가안"
+    },
+    "toastDelayMs": { "value": 800, "status": "가안", "source": "DEC-197 알림 지시 — 하루 장면이 자리 잡고 약 0.8초 뒤 첫 알림" },
+    "toastMs": { "value": 3000, "status": "가안", "source": "DEC-197 알림 지시 — 한 건 약 3초" },
+    "toastGapMs": { "value": 500, "status": "가안", "source": "DEC-197 알림 지시 — 알림 사이 약 0.5초" },
+    "maxToasts": { "value": 3, "status": "가안", "source": "DEC-197 알림 지시 — 하루 최대 3건, 나머지는 LINK 배지만" }
   },
   "weekBlocks": {
     "milestones": {

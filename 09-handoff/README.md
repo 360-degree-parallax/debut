@@ -12,6 +12,7 @@ Codex ↔ Claude 인계 · 지시서 중 아직 열려 있는 것. 끝나면 지
 
 ## 그 밖의 인계
 
+- [weekend-stories-draft.md](weekend-stories-draft.md) — 주말 「매니저의 방」 이야기 8편 초안 · Codex 재집필 8편 · 선택 16갈래와 재회 16갈래(게임 연결, 배포 시 적용, 2026-12-22)
 - [asset-mailbox-claude-code.md](asset-mailbox-claude-code.md) — 에셋 우편함(이슈 #259 · #260) Claude Code 예약 답장 인계 (2026-12-18)
 - [bond-cg-request.md](bond-cg-request.md) — 관계 장면 원화 요청 · B09 1컷(편성표와 다른 그림, 2026-12-18)
 - [codex-incident-copy-review-handoff-2026-12-12.md](codex-incident-copy-review-handoff-2026-12-12.md) — 기존 사건 답장 검수 · Claude 인계

@@ -1,4 +1,4 @@
-import { ChipBtn,ChoiceComposer } from './LinkReply';
+import { ChipBtn } from './LinkReply';
 import type { Choice } from './link-drafts';
 import {storyPages} from './short-story';
 import { Pfp } from './Pfp';
@@ -44,7 +44,7 @@ export function tutCast(v: TutView, s: GameState): VnCast[] {
 const toVn = (l: TutLineView): VnLine => ({ standingCue: l.standingCue, page: l.page, focus: l.focus, who: l.who, speakerphone: l.speakerphone, name: l.name, text: l.text, mood: l.mood, ...(l.kind ? { kind: l.kind } : {}), ...(l.emote ? { emote: l.emote } : {}), ...(l.cam ? { cam: l.cam } : {}) });
 /** 고른 답이 대본에 남는 줄: 「나」 대사(고른 글) + 공개 관계 값이 바뀌었으면 결과 줄(글 없음 · rel만, DEC-150). 바뀐 값이 없으면 결과 줄 없음 */
 function pickLines(s: GameState, v: TutView, label: string): VnLine[] {
-  const rel: VnRel[] = (v.rel ?? []).map((d) => ({ name: given(s.members.find((m) => m.id === d.who)?.name ?? ''), ...(d.c ? { c: d.c } : {}), ...(d.r ? { r: d.r } : {}), ...(d.g ? { g: d.g } : {}) })).filter((d) => d.name);
+  const rel: VnRel[] = (v.rel ?? []).map((d) => ({ ...v.relStage?.find((x) => x.id === d.who), id: d.who, name: given(s.members.find((m) => m.id === d.who)?.name ?? ''), ...(d.c ? { c: d.c } : {}), ...(d.r ? { r: d.r } : {}), ...(d.g ? { g: d.g } : {}) })).filter((d) => d.name);
   return [{ who: 'manager', name: '', text: label }, ...(rel.length ? [{ who: '', text: '', kind: 'result' as const, rel }] : [])];
 }
 
@@ -193,7 +193,6 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
   const { shown, title, answer, incoming, last } = nightFrame(v, count);
   const advancing = useRef(-1);
   const [dots] = useState(typingOn);
-  const [draft,setDraft] = useState<Choice>();
   const sending = useRef(false);
   const auto = v.id === 'd1.dm';
   const delay = firstDmDelay(v, count, dots);
@@ -265,10 +264,9 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
                 run(x => act.tut.choose(x,v.id,o.id));
                 setCount(v.lines.length + 1);
               }};
-              return <ChipBtn key={c.key} c={c} on={draft?.key===c.key} pick={setDraft}/>;
+              return <ChipBtn key={c.key} c={c} pick={x=>x.run()}/>;
             })}
           </div>
-          <ChoiceComposer cur={draft} clear={()=>setDraft(undefined)} send={()=>{draft?.run();setDraft(undefined)}}/>
         </>}
         {last && (!choice || answer) && <div class="chat-opts">
           <button class="chat-opt" onClick={finish}>{v.end?.label}</button>

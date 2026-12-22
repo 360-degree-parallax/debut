@@ -40,8 +40,8 @@ try {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   p.setDefaultTimeout(10000);
-  // 패스 · 대화권 · 출석 화면까지 뜨려면 무료판(DEC-189의 free)
-  const url = new URL('?dev&layoutProbe&freeze&seed=12345&edition=free', server.resolvedUrls.local[0]);
+  // 기본은 지금 내는 유료판(아래 다섯 칸, DEC-202). STORE(패스 · 대화권 · 출석)는 무료판에만 있어 그 구간만 &edition=free
+  const url = new URL('?dev&layoutProbe&freeze&seed=12345', server.resolvedUrls.local[0]);
   const hideDev = () => p.addStyleTag({ content: '.devdock{display:none!important}' });
   const button = label => p.locator('button:visible').filter({ hasText: label }).first().click();
   const tab = name => p.locator('.mtabs button').filter({ hasText: name }).click();
@@ -150,28 +150,33 @@ try {
   await attempt('weekly-activity', async () => { await p.locator('.wb-card.week-art.is-empty').first().click(); await shot('weekly-activity'); await p.locator('.wb-back').click(); });
   await attempt('weekly-grid', async () => { await p.locator('.wkd-menu summary').click(); await p.locator('.wb-link').click(); await shot('weekly-grid'); });
 
-  // ── 탭 화면(LINK · PULSE · POST · TEAM · STORE · 수첩 · 메뉴) ──
+  // ── 탭 화면(LINK · PULSE · POST · TEAM · 설정 · 메뉴) ──
   await start('day');
   await attempt('link-chats', async () => { await tab('LINK'); await shot('link-chats'); });
   await attempt('link-room', async () => { await p.locator('.chat-room').first().click(); await shot('link-room'); await p.locator('.chat-back').click(); });
-  await attempt('link-friends', async () => { await button('친구'); await p.locator('.lk-friend').first().click(); await shot('link-friends'); });
-  await attempt('link-gallery', async () => { await button('사진첩'); await shot('link-gallery'); });
+  // link-friends(친구 탭)는 DEC-198에서 없어짐 — 화면 DB(01-database/screens.json)의 옛 항목은 그대로 둠
+  await attempt('link-gallery', async () => { await tab('LINK'); await p.locator('[data-lk-album]').click(); await shot('link-gallery'); await p.locator('.lkx-back').click(); });
   await attempt('pulse-feed', async () => { await tab('PULSE'); await shot('pulse-feed'); });
   await attempt('pulse-buzz', async () => { await button('BUZZ'); await shot('pulse-buzz'); });
   await attempt('pulse-scoop', async () => { await button('SCOOP'); await shot('pulse-scoop'); });
-  await attempt('store-shop', async () => { await tab('STORE'); await shot('store-shop'); });
+  await start('day');
+  await attempt('team', async () => { await tab('TEAM'); await shot('team'); });
+  await attempt('settings', async () => { await p.locator('.tm-gear').click(); await shot('settings'); });
+  // 홈 「수첩」은 TEAM으로 옮김(DEC-201). 'notebook' 화면 키는 장면 속 수첩만 남아 여기서는 다시 찍지 않음
+  await start('day');
+  await attempt('menu', async () => { await p.locator('button[aria-label^="전체 메뉴"]:visible').first().click(); await shot('menu'); });
+
+  // ── STORE(무료판) ──
+  url.searchParams.set('edition', 'free');
+  await start('day');
+  await tab('STORE');
+  await attempt('store-shop', async () => { await shot('store-shop'); });
   await attempt('store-pass', async () => { await button('실버 매'); await shot('store-pass'); await p.keyboard.press('Escape'); });
   await attempt('store-costume', async () => { await button('코스튬 상점'); await shot('store-costume'); });
   await attempt('store-tickets', async () => { await button('LINK 대화권'); await shot('store-tickets'); });
   await attempt('store-topup', async () => { await button('3,000원'); await shot('store-topup'); await p.keyboard.press('Escape'); });
   await attempt('store-attend', async () => { await button('출석 도장'); await shot('store-attend'); });
-  await start('day');
-  await attempt('team', async () => { await tab('TEAM'); await shot('team'); });
-  await attempt('settings', async () => { await p.locator('.tm-gear').click(); await shot('settings'); });
-  await start('day');
-  await attempt('notebook', async () => { await button('수첩'); await shot('notebook'); });
-  await start('day');
-  await attempt('menu', async () => { await p.locator('button[aria-label^="전체 메뉴"]:visible').first().click(); await shot('menu'); });
+  url.searchParams.delete('edition');
 
   // ── 글 검수(POST · PULSE · HOME) ──
   await start('day');
@@ -194,8 +199,8 @@ try {
   // ── 주말 ──
   await start('weekend');
   await attempt('weekend-room', () => shot('weekend-room'));
-  await attempt('weekend-activity', async () => { await p.locator('.wke-tabs button').filter({ hasText: '조사' }).click(); await p.locator('.wke-card').filter({ hasText: '준희의 부탁' }).click(); await button('조사 일정 담기'); await button('조사 시작하기'); await shot('weekend-activity'); await p.keyboard.press('Escape'); });
-  await attempt('weekend-evidence', async () => { await button('검수 자료'); await shot('weekend-evidence'); });
+  await attempt('weekend-activity', async () => { await button('나가 보기'); await shot('weekend-activity'); });
+  await attempt('weekend-evidence', async () => { await start('weekend'); await tab('HOME'); await button('수첩'); await button('검수 자료'); await shot('weekend-evidence'); });
 
   // ── 전화 · 평가 ──
   await start('call');

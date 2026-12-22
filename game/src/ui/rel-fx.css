@@ -1,0 +1,94 @@
+/* 관계 변화 연출 「이어지는 두 불빛」(DEC-195). 993×459 확정 그림 기준, 높이(dvh)에 맞춰 줄어듦. */
+.vn.sl.vn-cinema .vn-relfx{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none;color:var(--fl-pearl);font-family:var(--font-ko);word-break:keep-all}
+.vn.sl.vn-cinema .vn-relfx.big{pointer-events:auto;cursor:pointer;animation:rf-fade .25s ease-out both}
+.vn.sl.vn-cinema:has(.vn-relfx.big) .sl-bar{z-index:4}
+.vn.sl.vn-cinema:has(.vn-relfx.big) :is(.sl-col,.sl-controls,.vn-chwrap,.vn-banner){visibility:hidden}
+/* 연출이 보이는 동안 결과 줄은 겹치지 않게 감춤(읽어 주기에는 남음) */
+.vn.sl.vn-cinema:has(.vn-relfx) .sl-reading .sl-result{opacity:0}
+/* 단계 연출: 인물은 오른쪽(그림에 필터를 씌우지 않고 덮개만) */
+.vn.sl.vn-cinema:has(.vn-relfx.big) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig){translate:24% 0}
+
+/* 작은 변화: 글 뒤에서 아래까지 조금 더 어둡게. 눈 · 입 아래에서 시작하고, 대사 · 버튼보다 뒤(그림 위 검은 층)라 글은 어두워지지 않음 */
+.vn.sl.vn-cinema:has(.vn-relfx.small) .sl-stage .sl-veil::after{content:'';position:absolute;inset:0;animation:rf-fade .25s ease-out,rf-out .3s ease-in 1s forwards;
+  background:linear-gradient(transparent 52%,#0d091999 57%,#0d0919d9 64%,#0d0919e6)}
+/* 작은 변화: 글이 입에 닿지 않게 인물만 잠깐 올림(배경 · 그림 색은 그대로) */
+.vn.sl.vn-cinema:has(.vn-relfx.small):not(.vn-has-ch) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig){translate:0 -9%}
+@media (orientation:landscape) and (max-height:340px){
+  .vn.sl.vn-cinema:has(.vn-relfx.small):not(.vn-has-ch) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig){translate:0 -14%}
+  .vn.sl.vn-cinema .vn-relfx .rf-msg{gap:1px}
+}
+.rf-shade,.rf-edge,.rf-svg{position:absolute;inset:0;width:100%;height:100%}
+.rf-svg{overflow:visible}
+.big .rf-shade{background:linear-gradient(90deg,#0d0919f7 0,#0d0919eb 42%,#0d091999 60%,transparent 86%)}
+.big.down .rf-shade{background:linear-gradient(90deg,#0d0919fa 0,#0d0919f2 46%,#0d0919b8)}
+.up .rf-edge{box-shadow:inset 0 0 90px 10px #7fdcff99,inset 0 0 22px #bafffccc}
+.down .rf-edge{box-shadow:inset 0 0 120px 34px #12060ff2,inset 0 0 40px #c8386c66}
+.rf-glow{filter:blur(7px)}
+
+.rf-msg{position:absolute;left:0;right:0;bottom:max(32%,calc(var(--vn-ctl) + var(--vn-read,0px) + 5px));display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.5dvh,7px);text-align:center}
+.vn.sl.vn-cinema .vn-relfx :is(h3,h1){color:var(--fl-pearl)}
+.vn.sl.vn-cinema .vn-relfx.down :is(h3,h1){color:#ffd3e0}
+/* 한 줄 답(작은 변화): 제목이 턱에 걸치지 않게 조금 작게 · 촘촘히 · 아래로. 화자 이름과는 10px 이상 */
+.vn.sl.vn-cinema .vn-relfx.small .rf-msg:not(.aside){gap:2px}
+.vn.sl.vn-cinema .vn-relfx.small .rf-msg:not(.aside) h3{font-size:clamp(15px,5.3dvh,24px)}
+@media (min-height:380px){
+  .vn.sl.vn-cinema .vn-relfx.small .rf-msg:not(.aside){bottom:max(calc(32% - 4px),calc(var(--vn-ctl) + var(--vn-read,0px) + 5px))}
+}
+.rf-msg.aside{left:max(3vw,env(safe-area-inset-left));right:auto;bottom:auto;top:max(17dvh,52px);align-items:flex-start;text-align:left;
+  box-sizing:border-box;max-width:max(30vw,190px);padding:8px 12px;border-radius:14px;background:#0d0919cc}
+.rf-msg.aside .rf-row{flex-wrap:wrap;justify-content:flex-start;gap:4px 12px}
+.vn.sl.vn-cinema .vn-relfx .rf-msg.aside h3{font-size:clamp(15px,4.6dvh,22px)}
+.rf-msg.aside .rf-five{gap:5px}
+.rf-msg.aside .rf-five i{width:clamp(20px,2.8vw,28px)}
+.vn-relfx h3{margin:0;font-weight:800;font-size:clamp(17px,5.9dvh,27px);line-height:1.3;letter-spacing:-.03em}
+.up h3,.up h1{text-shadow:0 0 22px #5aa8ff,0 0 6px #0d0919}
+.down h3,.down h1{text-shadow:0 0 6px #0d0919}
+.rf-row{display:flex;align-items:center;justify-content:center;gap:16px}
+.rf-v{display:inline-flex;align-items:baseline;gap:6px;font-size:clamp(12px,3.3dvh,15px);font-weight:700;text-shadow:0 1px 4px #0d0919,0 0 8px #0d0919;white-space:nowrap}
+.rf-v b{font:700 clamp(15px,4.4dvh,20px) var(--font-time,var(--font-ko)),var(--font-ko)}
+.rf-v.good b{color:var(--fl-mint)}
+.rf-v.bad b{color:#ff9dbb}
+.rf-five{display:flex;gap:7px}
+.rf-five i{box-sizing:border-box;width:clamp(22px,3.5vw,34px);height:7px;border-radius:7px;background:#ffffff33}
+.up .rf-five i.on{background:linear-gradient(90deg,var(--fl-mint),#8cc8ff);box-shadow:0 0 12px #5aa8ff}
+.down .rf-five i.on{background:#a9a3bd}
+.rf-five i.lost{background:transparent;border:1.5px dashed #ff9dbb}
+.rf-five i.new{animation:rf-light .5s ease-out .9s both}
+
+.rf-tx{position:absolute;left:max(5.8vw,env(safe-area-inset-left));top:max(16dvh,48px);max-width:58vw}
+.rf-tx p{margin:0 0 clamp(2px,2dvh,10px);font-size:clamp(12px,3.3dvh,15px);color:#d9cdec;font-weight:500}
+.rf-tx s{display:block;font-size:clamp(14px,4.6dvh,21px);color:#a99dc2}
+.rf-tx h1{margin:0;font-size:clamp(30px,13dvh,60px);line-height:1.2;font-weight:800;letter-spacing:-.04em;animation:rf-rise .5s ease-out .35s both}
+.rf-tx h1.long{font-size:clamp(24px,9dvh,44px)}
+.rf-bt{position:absolute;left:max(5.8vw,env(safe-area-inset-left));bottom:max(8.7dvh,14px);text-shadow:0 1px 4px #0d0919}
+.rf-bt .rf-row{justify-content:flex-start;margin-bottom:clamp(6px,2.6dvh,12px);gap:18px}
+.rf-stage{font-size:clamp(13px,4dvh,18px);font-weight:700;white-space:nowrap}
+.rf-stage em{font-style:normal;color:#a99dc2;font-weight:500;margin-right:9px}
+.rf-bt .rf-five i{width:clamp(32px,5.2vw,52px)}
+
+.rf-msg{animation:rf-rise .25s ease-out both}
+.small{animation:rf-out .3s ease-in 1s both}
+.rf-in-l{animation:rf-from-l .45s cubic-bezier(.2,.7,.3,1) both}
+.rf-in-r{animation:rf-from-r .45s cubic-bezier(.2,.7,.3,1) both}
+.rf-out-l{animation:rf-from-r .6s cubic-bezier(.2,.7,.3,1) both}
+.rf-out-r{animation:rf-from-l .6s cubic-bezier(.2,.7,.3,1) both}
+.rf-bits{transform-box:fill-box;transform-origin:center;animation:rf-burst .7s ease-out .35s both}
+.rf-draw{stroke-dasharray:1;animation:rf-draw .9s ease-in-out .1s both}
+.big .rf-glow{animation:rf-fade .6s ease-out .7s both}
+.rf-pop{transform-box:fill-box;transform-origin:center;animation:rf-pop .4s ease-out both}
+.rf-pop.rf-late{animation-delay:.85s}
+@keyframes rf-fade{from{opacity:0}}
+@keyframes rf-out{to{opacity:0}}
+@keyframes rf-rise{from{opacity:0;translate:0 10px}}
+@keyframes rf-from-l{from{opacity:0;translate:-90px 0}}
+@keyframes rf-from-r{from{opacity:0;translate:90px 0}}
+@keyframes rf-burst{from{opacity:0;scale:.35}}
+@keyframes rf-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rf-pop{from{opacity:0;scale:.3}}
+@keyframes rf-light{from{background:#ffffff33;box-shadow:none}}
+/* 움직임 줄이기: 움직임 · 조각 없이 결과 모습만 같은 시간 */
+@media (prefers-reduced-motion:reduce){
+  .vn.sl.vn-cinema .vn-relfx,.vn.sl.vn-cinema .vn-relfx *{animation:none!important}
+  .vn-relfx .rf-bits{display:none}
+  .vn.sl.vn-cinema .sl-stage .sl-veil::after{animation:none!important}
+}

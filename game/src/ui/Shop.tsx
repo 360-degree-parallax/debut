@@ -5,10 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Attendance, SHOP_UI } from './Attendance';
 import { attendancePreview, buyPass, canSpeedUp, claimPass, dailyDue, grant, passActive, passDaysLeft, passOffer, storyTotal, type Tier } from '../core/wallet';
 import { WR, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
-import { VR, openBlocked, touch } from './vigor-store';
-import { ownsFull, paidMode, release } from './edition-store';
-import { salePrice } from '../core/edition';
-import EDITION from '../../data/edition-ui.json';
+import { VR, touch } from './vigor-store';
 import { grantSplit } from '../core/vigor';
 
 const T = SHOP_UI.shop;
@@ -28,12 +25,11 @@ function ProductConfirm({title,close,children,scene}:{scene:'pass'|'topup';title
   </dialog>;
 }
 
-type Shelf = 'pass'|'packs'|'look'|'full';
+type Shelf = 'pass'|'packs'|'look';
 let lastShelf: Shelf = 'pass';
 
 export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;tickets?:boolean;attend?:()=>void}) {
-  const paid = paidMode(); // 유료판(DEC-189): 패스 · 대화권 · 출석 없이 「전체 이용」과 코스튬만
-  const [shelf,setShelf] = useState<Shelf>(paid ? (!tickets&&lastShelf==='look'?'look':'full') : tickets ? 'packs' : lastShelf==='full' ? 'pass' : lastShelf);
+  const [shelf,setShelf] = useState<Shelf>(tickets ? 'packs' : lastShelf);
   const w = useWallet();
   const date = useWalletDate();
   const [localCalendar,setLocalCalendar] = useState(false);
@@ -95,7 +91,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
       </ProductConfirm>}
     </div>;
   };
-  return <div class={'sh-page sh-shop store146'+(paid?' store-paid':'')} data-store-shelf={shelf}>
+  return <div class="sh-page sh-shop store146" data-store-shelf={shelf}>
     <header>
       <button class="sh-back" onClick={back} aria-label="닫기">‹</button>
       <strong data-store-title tabIndex={-1} autoFocus={!!attend}>STORE</strong>
@@ -103,29 +99,14 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
     </header>
     <div class="store-grid">
       <nav aria-label="스토어 분류">
-        {(paid ? [['full',EDITION.store.shelf],['look','코스튬 상점']] as const : [['pass','매니저 패스'],['packs','LINK 대화권'],['look','코스튬 상점']] as const).map(([key,label])=>
+        {([['pass','매니저 패스'],['packs','LINK 대화권'],['look','코스튬 상점']] as const).map(([key,label])=>
           <div key={key} class="sh-sec"><button aria-pressed={shelf===key} onClick={()=>choose(key)}>{label}</button></div>)}
-        {!paid&&<div class="sh-sec daily-entry">
+        <div class="sh-sec daily-entry">
           <button class="scene" onClick={attend ?? (()=>setLocalCalendar(true))}>출석 도장
             <small>{view.todayDone?'✓ 완료':'오늘 활력 +'+vigor}</small></button>
-        </div>}
+        </div>
       </nav>
       <div class="catalog" key={shelf}>
-      {shelf==='full' && <div role="region" class="full-edition" aria-label={EDITION.store.shelf}>
-        <div class="full-benefits">
-          <h3>{EDITION.store.title}</h3>
-          {!ownsFull() && <>
-            <p>{EDITION.store.note}</p>
-            <ul>{EDITION.included.map(x=><li key={x}>{x}</li>)}</ul>
-          </>}
-        </div>
-        <div class="full-offer">
-          {ownsFull() ? <p role="status">{EDITION.store.owned}</p> : <>
-            <p class="full-price">{salePrice(release())!==release().price&&<s>{won(release().price)}</s>}<b>{won(salePrice(release()))}</b></p>
-            <button class="collect" data-open-purchase onClick={openBlocked}>{EDITION.store.open}</button>
-          </>}
-        </div>
-      </div>}
       {shelf==='pass' && <div role="region" class="sh-pass" aria-label="매니저 패스">
         {pass('silver')}{pass('gold')}
         {canSpeedUp(w,date,WR) && <div class="rates">진행 속도

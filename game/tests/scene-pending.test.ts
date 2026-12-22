@@ -2,13 +2,14 @@
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {deserialize,serialize} from '../src/core/save';
-import {activities,doActivity,pendingWeekendScene,selectActivity,weekendInfo} from '../src/core/weekend';
+import {activities,doActivity,pendingWeekendScene,selectActivity,weekendInfo,finishWeekendStory} from '../src/core/weekend';
 import {closeFee,closeResult,closeScene,holdFees,holdResult} from '../src/core/pending';
 import {endDayItems} from '../src/core/end-day';
 import {roleMissing} from '../src/core/team';
 import {ensureFeed} from '../src/core/feed';
 import type {GameState} from '../src/core/model';
 import data from '../data/feed.json';
+import app from '../src/ui/App.tsx?raw';
 
 function weekend():GameState{
   const s=newStoryGame(3);
@@ -76,5 +77,20 @@ describe('역할 회의', () => {
     expect(roleMissing(d,axes)).toEqual(['센터','랩 메인']);
     d.center='a';d.parts.rap!.a='메인';
     expect(roleMissing(d,axes)).toEqual([]);
+  });
+});
+
+describe('첫 주말(DAY 6 · 7) 장면', () => {
+  it('그날 안에만 닫을 수 있어서, 화면은 첫 주말 화면보다 먼저 보여 준다', () => {
+    const s=weekend();s.day=5;
+    const a=activities(s).find(x=>x.tab===0)!;
+    selectActivity(s,s.day,'am',a.id);
+    expect(doActivity(s,R,s.day,'am',a.id)).toBe(true);
+    expect(pendingWeekendScene(s)?.a.id).toBe(a.id);
+    const late=deserialize(serialize(s));late.day=7;
+    expect(finishWeekendStory(late,a.id,late.day)).toBe(false); // 날이 넘어가면 「주말 일정으로」가 안 먹음
+    expect(finishWeekendStory(s,a.id,s.day)).toBe(true);
+    expect(s.pendingScene).toBeUndefined();
+    expect(app.indexOf('if (s.pendingScene)')).toBeLessThan(app.indexOf('if(firstWeekend(s)){'));
   });
 });

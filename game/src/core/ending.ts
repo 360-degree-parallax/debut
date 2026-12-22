@@ -2,7 +2,7 @@ import type {GameState,TaskOrder,Grade} from './model';
 
 export type Prep = {kind:'duo'|'solo'; day:number; show:string; cycle:number};
 export type Air = Omit<Prep,'kind'> & {label:string};
-export type EndingRecord = Omit<Prep,'kind'> & {kind:Prep['kind']|'keep'} & {prepared:number; ok:boolean; published?:string; filmBuzz?:string; aired?:'duo'|'single'; shot?:'first'|'single'|'duo'; buzz?:string};
+export type EndingRecord = Omit<Prep,'kind'> & {kind:Prep['kind']|'keep'} & {prepared:number; ok:boolean; published?:string; filmBuzz?:string; aired?:'duo'|'single'; /** DEC-204 준희가 아닌 멤버가 잡힌 방송(준비 기록은 방송에 안 쓰임) */ who?:string; shot?:'first'|'single'|'duo'; buzz?:string};
 export const prepName={duo:'준희·태건 엔딩 리허설',solo:'태건 개인 영상 촬영'};
 export const sameAir=(a:Omit<Air,'label'>,b:Omit<Air,'label'>)=>a.day===b.day && a.cycle===b.cycle && a.show===b.show;
 export function broadcasts(s:GameState):Air[]{

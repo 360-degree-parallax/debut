@@ -6,9 +6,10 @@ import { assignmentAt } from '../core/personal-settlement';
 // 엔진(core/activity.ts)이 만든 글과 공개 값(팀 팬 수 · 순위 · 돈)만 그린다. 앨범 완성도 · 멤버별 인지 · 코어팬 숫자는 쓰지 않음.
 import {
   ACT_DATA, activityView, markSeen, memberLayers, pendingActivity,
-  type AwardResult, type CycleRecord, type WeekRank,
+  type AwardResult, type CycleRecord,
 } from '../core/activity';
 import { Money, Num, Rank } from './num';
+import { RankShow, ShowOverlay, WeekBoardButton } from './StageDay';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
 import './activity.css';
@@ -24,11 +25,12 @@ export function ActivityHead({ s }: { s: GameState }) {
   return (
     <div class="act-head">
       <p class="act-line"><span class={`act-phase p-${v.phase}`}>{PHASE_NAME[v.phase]}</span>{v.line}</p>
+      {v.phase === 'live' && <WeekBoardButton s={s} />}
       <PersonalSchedule s={s} days={currentDays(s)}/>
       {sched && <p class="act-sched">{sched}</p>}
       {!sched && !assignmentAt(s,s.day) && v.phase === 'live' && v.rest && <p class="act-sched quiet">{ACT_DATA.lines.restDay}</p>}
       {v.producer && <p class="act-prod">{v.producer}</p>}
-      <p class="act-fans">팬 <b><Num value={v.fans.core + v.fans.light} unit="명" /></b> <span>(코어 <Num value={v.fans.core} /> · 라이트 <Num value={v.fans.light} />)</span></p>
+      <p class="act-fans">팬 <b><Num value={v.fans.core + v.fans.light} unit="명" /></b></p>
     </div>
   );
 }
@@ -50,36 +52,15 @@ export function MemberLayers({ s, id }: { s: GameState; id: string }) {
 export function ActivityOverlay({ s, run }: { s: GameState; run: Run }) {
   const p = pendingActivity(s);
   if (!p) return null;
+  // 음악방송 날(DEC-204): 무대 · 순위 발표는 가로 전체 화면
+  if (p.kind === 'show') return <ShowOverlay s={s} run={run} />;
+  if (p.kind === 'rank') return <RankShow key={`${p.rank.cycle}.${p.rank.week}`} s={s} r={p.rank} close={() => run((x) => markSeen(x, 'rank'))} />;
   return (
-    <div class={`modal ${p.kind === 'rank' ? '' : 'wide'}`} role="dialog" aria-modal="true">
+    <div class="modal wide act-dark" role="dialog" aria-modal="true">
       <div class="modal-card act-card">
-        {p.kind === 'rank' && <RankCard s={s} r={p.rank} close={() => run((x) => markSeen(x, 'rank'))} />}
         {p.kind === 'settle' && <Settle s={s} rec={p.rec} close={() => run((x) => markSeen(x, 'settle'))} />}
         {p.kind === 'award' && <Awards group={s.group.name} list={p.list} close={() => run((x) => markSeen(x, 'award'))} />}
       </div>
-    </div>
-  );
-}
-
-const PART_NAME = { music: '음원', album: '앨범', broadcast: '방송', vote: '투표' } as const;
-
-function RankCard({ s, r, close }: { s: GameState; r: WeekRank; close: () => void }) {
-  const W = ACT_DATA.rankWord;
-  const head = r.win ? <Rank n={1} /> : r.nominee ? <><Rank n={r.rank} /> · <Rank n={1} /> 후보</> : <Rank n={r.rank} />;
-  return (
-    <div class="act-rank">
-      <p class="act-kicker">활동 {r.week}주째 · 이번 주 음방 순위</p>
-      <h2 class={`act-big ${r.win ? 'win' : r.nominee ? 'nom' : ''}`}>{s.group.name || '우리 팀'} {head}<small> / <Num value={r.teams} unit="팀" /></small></h2>
-      <ol class="act-top">
-        {r.top.map((t, i) => <li key={i} class={t === s.group.name ? 'us' : ''}><span class="num">{i + 1}</span>{t}</li>)}
-      </ol>
-      <dl class="act-words">
-        {(Object.keys(PART_NAME) as (keyof typeof PART_NAME)[]).map((k) => (
-          <div key={k}><dt>{PART_NAME[k]}</dt><dd class={`w-${r.words[k]}`}>{W[r.words[k]]}</dd></div>
-        ))}
-      </dl>
-      {r.easy && <p class="act-note">신인에게 문이 넓은 「차트 나우」에서 후보에 올랐다.</p>}
-      <button class="primary wide act-ok" onClick={close}>확인</button>
     </div>
   );
 }

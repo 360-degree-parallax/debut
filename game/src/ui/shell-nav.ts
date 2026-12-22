@@ -13,9 +13,9 @@ export const LINK_ROOM_EVENT = 'debut:link-room';
 export const requestLinkRoom = (room: string) =>
   window.dispatchEvent(new CustomEvent<string>(LINK_ROOM_EVENT, { detail: room }));
 
-export type MenuId = ShellTarget | 'note' | 'attend';
+export type MenuId = ShellTarget | 'attend';
 
-type Destination = ShellTarget | "home" | "menu" | "resources" | "showPhoto";
+type Destination = ShellTarget | "home" | "menu" | "resources" | "showPhoto" | "settings";
 let pending: { t: Destination } | null = null;
 const subs = new Set<() => void>();
 
@@ -54,7 +54,6 @@ export function menuItems(s: GameState): MenuItem[] {
   const social = !feedOpen(s, R);
   return [
     { id: 'weekly', label: '주간표', locked: false },
-    { id: 'note', label: '수첩', locked: false },
     { id: 'buzz', label: 'BUZZ', locked: !!gate || social, lockNote: gate ?? 'social' },
     { id: 'scoop', label: 'SCOOP', locked: !!gate, lockNote: gate ?? undefined },
     ...(paidMode() ? [] : [{ id: 'attend' as const, label: '출석', locked: false }]),

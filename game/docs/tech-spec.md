@@ -213,6 +213,8 @@ game/
 | 검사합 | 손으로 고친 흔적만 알림(`edited`). 막지 않음 |
 | 화면 층 | 글을 파일 · 클립보드로 옮기는 일은 화면이 함(엔진은 DOM 없음) |
 
+**25판(DEC-204)** · `activity.today`(오늘 보여 줄 무대와 진행 단계) · `activity.endings`(엔딩에 잡은 기록) · `lockerWeek` · `boardWeek` · `WeekRank`의 `parts` · `total` · `podium` · `fans` · `first`. 24판까지의 순위 기록은 본 것으로 옮긴다. 음악방송 날 규칙은 `src/core/stage-day.ts`(화면 · 브라우저 API 없음), 화면은 `pendingActivity`의 `show` · `rank`를 `ui/StageDay.tsx`가 그린다.
+
 ## 16. 시험 fixture · 값 상태
 - 시험용 값은 `fixtures/test-start.json`만(멤버 3명 · 관계 시작값 · 시험판 속도). 창업 판은 fixture의 멤버를 쓰지 않음(옛 시작은 개발자 도구 「빠른 시작」 · 테스트).
 - `npm run check` = 타입 검사 + Vitest + `tools/check-config.mjs`(status 없는 값 차단).
@@ -801,3 +803,34 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 | 다음 컴백 | `bSideCandidates` → `ConceptMeetingView.selfSongs`. `Team.tsx` 컨셉 회의와 `AlbumBoard.tsx`에 한 줄씩. 타이틀 결정 방식은 그대로 |
 - 공백기 LINK와 블록 주간표는 §58(PR #237)이 연다. 이 기능은 그 위에 얹힌다.
 - 넣지 않은 것: 공백기 주말(매니저 개인 일정 날, §58)의 「작업실 들르기」 · 「레퍼런스 찾기」. 다음 작업으로 미룸.
+
+## 하루씩 진행 (DEC-197, 2026-12-22)
+
+| 항목 | 내용 |
+|---|---|
+| 잠금 | `confirmWeek(.., {daily})` → `plan.daily`. 2주차(`day>=7`)부터. `editCost`가 `WEEK_LOCKED`를 냄(비워 둔 금요일만 예외) |
+| 멈춤 | `runWeekdays`가 밤에 `'day'`로 멈춤. `act.week.next(보고 있던 날)`로 한 번만 넘어감. 비운 금요일은 휴식 |
+| 상태 | `GameState.dayFlow`(그 주 시작값 · 그날 시작값 · 요일별 컷 · 본 알림). `SAVE_VERSION` 25 |
+| 코드 | `core/day-flow.ts` · `ui/DayFlow.tsx` · `ui/DayScene.tsx` · `ui/day-flow.css` |
+| 값 | `rules.json` `weekDaily`(칸 채우기 표 · 알림 시간 · 하루 알림 수, 모두 가안) |
+| 남김 | 하루에 반드시 보는 장면을 0~1개로 고르는 우선순위 규칙은 아직 없음 |
+
+## 주말 = 매니저의 방 (DEC-203, 2026-12-22)
+
+| 항목 | 내용 |
+|---|---|
+| 방인 날 | `roomDay`: 2주차부터 토 · 일, 첫 주 제외. 데뷔 뒤 활동기는 토 · 일 고정 일정(`activity.ts fixedOn`)이 없을 때만. 있으면 `busyNight`(일요일 밤 한 화면) |
+| 무엇이 오나 | 금요일에 수락한 약속 → 그 사람. 아니면 `rules.weekendRoom.rotation`(가안, `''` = 소식 없음) 차례. 주마다 한 번 정해 저장 |
+| 상태 | `GameState.weekendRoom`(차례 · 만남 수 · 물건 · 이번 주) + `weekendStories`(#351의 첫 답 · 재회). `SAVE_VERSION` 25(DEC-197 · 203 함께. 배포 때 main 값 + 1) |
+| 정산 | 성장은 `outingXp` · `meetingXp` · `studyXp` 그대로, 주말에 한 번. 「월요일로」는 남은 날을 평소 마감으로 넘기고 답할 일이 있으면 멈춤 |
+| 원고 | `data/weekend-scenes.json` `stories[id]`(#351: `title` · `item` · `intro` · `paths` 둘의 `answer` · `response` · `again`). 긴 글은 한 줄씩 「다음」. 재회 뒤에는 장면 없음. 다시 읽기는 방의 주말 보관함 |
+| 코드 | `core/weekend-room.ts` · `ui/WeekendRoom.tsx` · `ui/weekend-room.css` |
+
+## 60. 월말 평가 화면 (DEC-205, 2026-12-22)
+
+- 범위: 첫째 · 둘째 월말 평가만(`EvalScene.debut === false`이고 `month`가 있는 기록). 데뷔 평가 · 모의 평가 · 연장과 `month` 없는 기록은 `EvalScene.tsx`의 예전 화면.
+- 저장: `EvalScene.month`(`MonthEval`, 선택 칸, `SAVE_VERSION` 27). 평가를 판정하는 밤에 `month-eval.ts monthEvalRecord`가 적음: 멤버별 `from` · `now`(본업 셋), 왼쪽 팀 평균, 지난 통과 여부, 고른 멤버, 오른 의욕, 진행 단계(`compare` → `order` → `grow`(`at`) → `result`). `from`은 첫 평가면 `opening.baseline.skills`(TEAM의 늘어난 만큼과 같은 값), 둘째면 지난 평가의 `now`.
+- 진행: `act.evalStart` · `evalFirst` · `evalNext(at)` · `evalSkip` · `closeEval`. 같은 입력이 두 번 와도 한 번만. 의욕은 `evalFirst`에서만 오름(rules `opening.evalFirst`, 가안).
+- 팀 점수 줄: 끝난 멤버의 본업 평균 합 ÷ 인원, 마지막은 판정에 쓴 `avg` 그대로. 월말 미달은 반올림해도 기준보다 낮게 적음.
+- 화면: `src/ui/MonthEval.tsx`, 글 자리 `data/morning.json` `eval.turn`(멤버 × 평가 두 번, 빈 칸) · `eval.month`.
+- 시험: `tests/month-eval.test.ts`.

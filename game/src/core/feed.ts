@@ -1,3 +1,4 @@
+import {pickFanLife,rememberFanLife} from './fan-life';
 import {greetingDay} from './weekly-prologue';
 import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from './pulseStories';
 import { ensureBook } from "./todo";
@@ -21,7 +22,7 @@ import feedJson from '../../data/feed.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { addMemory } from './memory';
-import { incidentDef } from './incidents';
+import { dueOf, incidentDef } from './incidents';
 import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, FeedSrc, FeedState, FeedTask, GameState, Member, Message, PostKind, PostSubjects } from './model';
 import { featureOpen } from './opening';
 import { hashStr } from './rng';
@@ -769,9 +770,24 @@ export function openingSocial(st: GameState, R: Rules) {
 function fanPosts(st: GameState, R: Rules, n: number) {
   const fs = ensureFeed(st, R);
   const active = fs.fans.filter((a) => a.stage === 'core' || a.stage === 'steady').sort((a, b) => (a.stage === b.stage ? a.id.localeCompare(b.id) : a.stage === 'core' ? -1 : 1));
-  for (let i = 0; i < Math.min(n, active.length); i++) {
-    const a = active[(i + st.day) % active.length]!;
+  const slots=Array.from({length:Math.min(n,active.length)},(_,i)=>active[(i+st.day)%active.length]!);
+  for (let i = 0; i < slots.length; i++) {
+    const a=slots[i]!;
     if (fs.posts.some((p) => p.author === a.id && Math.floor(p.at / 1440) === st.day)) continue;
+    const at=st.day*1440+1290+i*7;
+    const life=pickFanLife(st,at);
+    if(life){
+      // If the same author already owns a later slot, move the displaced
+      // ordinary writer there. A story should only consume one slot.
+      const future=slots.findIndex((writer,j)=>j>i&&writer.id===life.author);
+      if(future>=0)slots[future]=a;
+      addPost(st,R,{at,kind:'fan',author:life.author,byline:life.byline,text:life.text,
+        photo:null,likes:likesFor(st,R,'fan',1),lines:life.lines,replyAt:life.replyAt,signal:null});
+      rememberFanLife(st,at,life.key);
+      const writer=fs.fans.find(f=>f.id===life.author);
+      if(writer)writer.lastDay=st.day;
+      continue;
+    }
     const def = fanDef(a.id)!;
     const who = st.members.length ? hpick(st.members, `${a.id}|${st.day}`).id : null;
     const v = vars(st, who);
@@ -1096,7 +1112,7 @@ export function mailMeta(st: GameState, m: Message): MailMeta {
     record: !!fu,
     src: f ? { kind: 'task', id: f.sourceEventId, label: taskDef(f.task)?.name ?? '', day: f.day } : null,
     answer: inc ? (inc.status === 'open' ? 'need' : inc.status === 'done' ? 'done' : 'expired') : null,
-    deadline: inc && inc.status === 'open' ? inc.deadline : null,
+    deadline: inc && inc.status === 'open' ? dueOf(st, inc) : null,
   };
 }
 
@@ -1263,15 +1279,26 @@ export function archivedPersonal(s:GameState,R:Rules,id:string){
   return pulseView({...s,feed:{...fs,posts:[old]}},R)[0];
 }
 
-import {broadcasts,footage,sameAir,type Air} from './ending';
+import {footage,sameAir,type Air} from './ending';
+import STAGE_TEXT from '../../data/stage-day.json';
 
 // 방송에 나온 사람만 공개 글에 연결한다. 매니저 수첩이나 준비 일정을 참조하지 않는다.
-export function airEnding(s:GameState,R:Rules,show:string,grade:string){
- const air=broadcasts(s).find(b=>b.day===s.day&&b.show===show);
- if(!air || !feedOpen(s,R))return;
+/** who = 엔딩에 잡힌 사람(DEC-204): 멤버 id · 'duo' · 생략하면 예전처럼 준비가 되어 있으면 두 사람, 아니면 준희. 만든 BUZZ id를 돌려줌. */
+export function airEnding(s:GameState,R:Rules,show:string,grade:string,who='duo'){
+ const air=airToday(s,show); if(!air || !feedOpen(s,R))return;
  const plan=s.endingRecords?.find(x=>sameAir(x,air));
  if(plan?.aired)return;
- const duo=!!(plan?.kind==='duo'&&plan.ok&&plan.prepared<s.day&&s.members.some(m=>m.id==='T02')&&
+ if(who!=='duo'&&who!=='T20'){
+   if(plan)plan.who=who;
+   // 다른 멤버의 팬 글은 아직 없음(data/stage-day.json reactions, _todo codex) — 지어내지 않음
+   const copy=(STAGE_TEXT.reactions as unknown as Record<string,{title:string;lines:string[]}|null>)[who];
+   if(!copy)return;
+   const b=addBuzz(s,R,'밈',air.label+' · '+copy.title,null);
+   b.excerpt=[...copy.lines];
+   return b.id;
+ }
+ if(!s.members.some(m=>m.id==='T20'))return;
+ const duo=!!(who==='duo'&&plan?.kind==='duo'&&plan.ok&&plan.prepared<s.day&&s.members.some(m=>m.id==='T02')&&
    (grade==='great'||grade==='success'));
  const record:import("./ending").EndingRecord=plan??{...air,kind:'keep' as const,prepared:s.day,ok:true};
  if(!plan)(s.endingRecords??=[]).push(record);
@@ -1285,6 +1312,14 @@ export function airEnding(s:GameState,R:Rules,show:string,grade:string){
    first?['오른쪽에서 손 들어오잖아. 준희가 그거 보고 웃은 거 같은데 나만 보여?','준희는 마이크 두 손으로 들고 있음']:
    ['마이크 한 손으로 옮기더니 직접 브이 하더라. 손가락 펴기도 전에 카메라 빠질까 봐 내가 다 급했음','캡처했는데 손만 흔들림 ㅋㅋ'];
  record.buzz=b.id;
+ return b.id;
+}
+/** 오늘 그 방송의 일정(준비 기능 broadcasts는 준희가 있는 팀만 돌려줘서 따로 읽음). */
+function airToday(s:GameState,show:string):Air|undefined{
+ const a=s.activity, day=a?.sched?.[s.day];
+ if(!a||a.phase!=='live')return;
+ const item=[day?.am,day?.pm].find(x=>x?.show===show&&['act_live','act_prerec'].includes(x.task));
+ return item&&{day:s.day,cycle:a.cycle,show,label:item.label};
 }
 
 export const endingPhoto='태건 · 엔딩 연습 영상';

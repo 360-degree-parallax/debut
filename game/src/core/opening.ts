@@ -18,6 +18,7 @@ import {
   type CastRoute, type Candidate, type EvalScene, type FixedState, type GameState, type ManagerGender, type Member, type OpeningFlow, type OpeningState, type SelectCand,
   type SkillId, type SpeechId, type TemperId, type WeekGrowth, type WeekReport,
 } from './model';
+import { monthEvalRecord } from './month-eval';
 import { ceoStyleOf, ceoTrustChange } from './notebook';
 import { Rng, hashStr } from './rng';
 import { POTENTIAL_SIZES, ROSTER, castMember, joinMember, newGame, removeMember } from './setup';
@@ -612,7 +613,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
     cp.done = true;
     cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${points(avg, R)} / 기준 ${points(def.target, R)}`;
     if (isFixed4(st)) {
-      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
+      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null, month: monthEvalRecord(st) }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
       if (!pass) startDrill(st, R); // 월말 미달: 특별 훈련 주간(DEC-119)
     }
     else lines.push(`${cp.name}: ${cp.result}`);
@@ -673,7 +674,9 @@ function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>): void {
   const o = st.opening!;
   const list = (o.evals ??= []);
   if (list.some((x) => x.step === e.step && x.day === e.day)) return;
-  list.push({ ...e, avg: Math.round(e.avg * 10) / 10, seen: false });
+  const avg = Math.round(e.avg * 10) / 10;
+  // 월말 화면(DEC-205)은 평균과 기준을 나란히 보이므로, 미달인데 반올림으로 기준과 같아 보이지 않게 함(데뷔 평가는 그대로)
+  list.push({ ...e, avg: e.month && !e.pass ? Math.min(avg, Math.round((e.target - 0.1) * 10) / 10) : avg, seen: false });
 }
 
 /** 아직 안 본 평가 장면(가장 오래된 것). 새 저장만 — 옛 저장 · 기록 없음 = null. */
