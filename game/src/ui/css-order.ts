@@ -2,6 +2,8 @@
 // 화면을 늦게 받게(lazy) 나눠도 덮는 순서가 바뀌지 않게, 모든 CSS를 여기서 예전 순서대로 먼저 부른다.
 // 새 CSS 파일을 만들면 여기에도 넣는다(빠지면 tests/css-order.test.ts가 알려 줌).
 import './fanlight-tokens.css';
+import './scene-pause.css';
+import './end-day.css';
 import './pulse/album.css';
 import './homebits.css';
 import './duo.css';
@@ -30,7 +32,6 @@ import './eval-scene.css';
 import './mock-eval.css';
 import './opening.css';
 import './start-form.css';
-import './story-gate.css';
 import './company.css';
 import './monthreport.css';
 import './meeting-scene.css';
@@ -106,3 +107,5 @@ import './feedback.css';
 import './bx-channels.css';
 import './member-week.css';
 import './series.css';
+import './speed-picker.css';
+import './purchase.css';

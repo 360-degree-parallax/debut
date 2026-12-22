@@ -1,4 +1,3 @@
-import {singlePurchase} from '../core/edition';
 import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { unlockDay } from '../core/opening';
@@ -32,7 +31,7 @@ function MenuLauncher({ s, reward, close, go }: { s: GameState; reward: boolean;
   return <Sheet class="hm-sheet hm-launcher" label="전체 메뉴" onDismiss={close}>
     <header class="hm-sheet-head"><b>전체 메뉴</b><button type="button" class="hm-x" aria-label="닫기" onClick={close}>×</button></header>
     <div class="hm-launcher-body" data-full-menu>
-      {MENU_SECTIONS.filter(section=>!singlePurchase||section.title!=='보상').map(({ title, ids }) => <section key={title} class="hm-launcher-group" aria-label={title}>
+      {MENU_SECTIONS.filter(({ ids }) => ids.some(id => items.has(id))).map(({ title, ids }) => <section key={title} class="hm-launcher-group" aria-label={title}>
         <h2>{title}</h2>
         <ul class="hm-menu-list">
           {ids.map(id => {
@@ -61,7 +60,7 @@ export function StatusBar({ resources,s, onNote, inNote, storeOpen, go }: Props)
   useShellRequest(['menu','resources'], id => id === 'menu' ? setMenu(true) : resources());
   const res = resView(s, R);
   const wallet = useWallet();
-  const reward = !singlePurchase && rewardAlertsOn(s) && !!attendBadge(wallet);
+  const reward = rewardAlertsOn(s) && !!attendBadge(wallet);
   useEffect(() => {
     if (storeOpen) {  setMenu(false); }
   }, [storeOpen]);

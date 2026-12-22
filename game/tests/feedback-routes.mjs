@@ -130,6 +130,21 @@ try {
       await check(origin+'-review');
     }
     await start('day');
+    await tab('STORE'); // 유료판(기본): 전체 이용 · 코스튬만
+    await check('store-shop');
+    const paidStore = p.locator('.office-store');
+    await paidStore.locator('.full-edition').waitFor();
+    const categories = paidStore.locator('.store-grid nav button');
+    assert.equal(await categories.count(), 2, '유료판 분류는 전체 이용과 코스튬만');
+    assert.equal(await paidStore.locator('.daily-entry, .sh-pass, .ticket-shop').count(), 0);
+    await categories.filter({hasText:'코스튬 상점'}).click();
+    await check('store-costume');
+    await categories.first().click();
+    await paidStore.locator('.full-edition').waitFor();
+    await check('store-shop');
+    // 패스 · 대화권 · 출석 위치는 무료판(개발용 ?edition=free)에서 확인
+    await p.goto(url.href+'&edition=free', {timeout:60000});
+    await start('day');
     await tab('PULSE');
     await check('pulse-feed');
     await button('BUZZ');
@@ -138,9 +153,9 @@ try {
     await check('pulse-scoop');
     await tab('STORE');
     await check('store-shop');
-    assert.equal(await p.locator('.office-store .daily-entry, .office-store .sh-buy').count(),0);
-    await button('진행 속도');
-    await p.locator('.rates button').filter({hasText:'2배'}).click();
+    await button('실버 매');
+    await check('store-pass');
+    await p.keyboard.press('Escape');
     await check('store-shop');
     await button('코스튬 상점');
     await check('store-costume');
@@ -150,9 +165,9 @@ try {
     await check('store-topup');
     await p.keyboard.press('Escape');
     await check('store-tickets');
-    await button('진행 속도');
-    await p.locator('.rates button').filter({hasText:'1배'}).click();
-    await check('store-shop');
+    await button('출석 도장');
+    await check('store-attend');
+    await p.goto(url.href, {timeout:60000});
     await start('day');
     await tab('POST');
     await p.locator('[data-case^="rv:"]').first().click();
@@ -163,9 +178,9 @@ try {
     await button('멤버 글 검수');
     await compare('pulse');
     await start('night');
-    await button('게시물 검수');
+    await button('하루 마치기'); // 남은 일이 있으면 「하루를 마칠까요?」 한 장
     await check('overlay');
-    await p.locator('.wf-line').first().click();
+    await p.locator('.end-day [data-end=review] button').first().click();
     await compare('home');
     await start('weekend');
     await check('weekend-room');

@@ -3174,6 +3174,13 @@
       "source": "DEC-138 ② — 매니저 세부 기술 시작 경험(동선 · 조율 · 마음 · 지도 각 4, 나머지 0)"
     }
   },
+  "release": {
+    "mode": { "value": "paid", "status": "확정", "source": "DEC-189 · 2026-12-22 첫 출시 = 한 번 사는 유료판. free로 바꾸면 활력 · 패스 · 출석이 있는 이전 동작" },
+    "freeThroughDay": { "value": 27, "status": "확정", "source": "DEC-189 · 4주차 첫 월말 평가(opening.checkpoints[0].day, 내부 날짜) 결과를 본 날까지 무료. 다음 날로 넘어갈 때부터 구매 필요" },
+    "price": { "value": 12800, "status": "확정", "source": "DEC-190 · 2026-12-22 정가(원)" },
+    "launchPrice": { "value": 9800, "status": "확정", "source": "DEC-190 · 2026-12-22 출시 할인가(원)" },
+    "launchActive": { "value": true, "status": "가안", "source": "DEC-190 · 할인 기간은 미정. 끝나면 false" }
+  },
   "wallet": {
     "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금 · 출석 도장). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
     "stampVigor": { "value": [1, 1, 1, 1, 1, 1, 3], "status": "확정", "source": "DEC-187 · 2026-12-22 출석 = 누적 7칸 도장, 1~6번째 활력 1 · 7번째 활력 3(합계), 7번 뒤 처음으로. 빠진 날은 진행을 지우지 않음" },

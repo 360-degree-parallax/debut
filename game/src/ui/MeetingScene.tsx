@@ -1,7 +1,8 @@
 // 회의 · 결재 장면 틀(U8): 탭 화면 위 시트 대신 전체 화면 장면 — 배경 그림 + 말하는 사람 한 명(상반신) + 이름표 + 대사 한 칸, 아래에 그 회의의 기존 선택 카드.
 // 회의 로직 · 글은 각 화면 그대로(여기서는 틀만). 배경 · 말하는 사람 배치 = data/meeting-scene.json. 숨김 값은 받지도 않음.
 import { DebutReveal } from './PublicMotion';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
+import { useScenePause } from './ScenePause';
 import { hasArt } from '../art';
 import cfgJson from '../../data/meeting-scene.json';
 import { portraitUrl } from './Face';
@@ -35,12 +36,15 @@ export function MeetingScene(p: MeetingSceneProps) {
   const who = p.speaker === undefined ? k?.speaker : p.speaker;
   const bust = who ? vnBust(who, k?.mood ?? CFG.bust.mood) : null;
   const bg = k?.bg && hasArt(k.bg) ? k.bg : null;
-  useEffect(() => { // 장면이 떠 있는 동안 아래 탭 바를 숨기고 상태줄만 둠
+  const root = useRef<HTMLDivElement>(null);
+  const hold = useScenePause(root, { title: p.label });
+  useEffect(() => { // 장면이 떠 있는 동안 아래 탭 바를 숨기고 상태줄만 둠(HOME으로 물러나면 다시 보임)
+    if (hold.paused) return;
     document.documentElement.classList.add('in-meeting');
     return () => document.documentElement.classList.remove('in-meeting');
-  }, []);
+  }, [hold.paused]);
   return (
-    <div class={`modal wide meeting-scene ms-${p.kind}`} role="dialog" aria-modal="true" aria-label={p.label} data-kind={p.kind}>
+    <div ref={root} class={`${hold.paused ? 'ms-held' : 'modal wide'} meeting-scene ms-${p.kind}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} data-kind={p.kind}>
       <div class="ms-stage">
         {bg && <img class="ms-bg" src={portraitUrl(bg)} alt="" aria-hidden="true" />}
         <div class="ms-veil" aria-hidden="true" />
@@ -54,6 +58,8 @@ export function MeetingScene(p: MeetingSceneProps) {
         )}
       </div>
       <div class={`modal-card ms-card ${p.cardClass ?? ''}`} {...(p.attrs ?? {})}>{p.children}</div>
+      {hold.panel}
+      {hold.dialog}
     </div>
   );
 }

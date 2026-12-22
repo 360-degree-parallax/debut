@@ -1,4 +1,3 @@
-import {singlePurchase} from '../core/edition';
 import { boostedCap as walletPassActive } from '../core/wallet';
 import { useWallet, getWallet, todayStr } from './wallet-store';
 // 실시간 재화 저장(DEC-147): localStorage `debut-vigor`. 지갑(`debut-wallet`) · 게임 저장(`debut-save`)과 따로.
@@ -7,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { RULES } from '../core/config';
 import { addVigor, parseVigor, settle, spendWeek, vigorState, type Vigor, type VigorState } from '../core/vigor';
 import vigorUi from '../../data/vigor-ui.json';
+import { paidMode, purchaseNeeded, release } from './edition-store';
 
 const KEY = 'debut-vigor';
 export const VR = RULES.vigor;
@@ -69,14 +69,23 @@ export function grantVigor(n: number): { before: number; after: number } {
 }
 
 export function tryStartDay(nextDay:number,preview=false):boolean{
+  // 유료판(DEC-189)은 활력을 쓰지도 막지도 않음. 무료 구간 뒤 다음 날만 구매 화면으로.
+  if(paidMode()){
+    if(!purchaseNeeded(nextDay))return true;
+    openBlocked();return false;
+  }
   if(devFlag('vigorblock')){blocked=true;emit();return false}
-  if(singlePurchase||unlimited())return true;
+  if(unlimited())return true;
   const spend=(v:Vigor)=>spendWeek(v,Date.now(),VR,passAt,nextDay);
   if(preview?spend({...getVigor()}):commit(spend))return true;
   blocked=true;emit();return false;
 }
 
 export const isBlocked = (): boolean => blocked;
+/** 막힘 창(활력) · 구매 화면(유료판)을 연다. */
+export const openBlocked = (): void => { blocked = true; emit(); };
+/** 첫 월말 평가와 정산을 닫은 직후: 다음 날이 막힐 계정에 구매 화면을 먼저 보여 줌(나중에 = 그날은 그대로 진행). */
+export const offerPurchase = (): void => { if (paidMode() && purchaseNeeded(release().freeThroughDay + 1)) openBlocked(); };
 export const closeBlocked = (): void => { blocked = false; emit(); };
 
 /** 값이 바뀔 때 + 30초마다(차오르는 시간 표시) 다시 그림. */

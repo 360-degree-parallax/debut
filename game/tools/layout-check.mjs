@@ -2,7 +2,7 @@
 import {throughIntro} from './intro-check.mjs';
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
-// 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · 상점(배속 · 대화권) · 나이 확인(DEC-146) · AI 자유 대화(DEC-148: 나이 확인 자리 · 17세 잠금 · 입력줄 · 보낸 뒤 AI 꼬리표 · 안전 거름 · 대화권 없음 · 방 안 상점) ·
+// 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · 출석 체크(달력 · 광고 자리 · 출석 뒤) · 상점(매니저 패스, DEC-139 · DEC-145) · 나이 확인(DEC-146) · AI 자유 대화(DEC-148: 나이 확인 자리 · 17세 잠금 · 입력줄 · 보낸 뒤 AI 꼬리표 · 안전 거름 · 대화권 없음 · 방 안 상점) ·
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 브리핑 피드(전체 · 메일 · 기사 · PULSE) · 올리기 시트 · 팬 계정 · 사진첩 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
@@ -19,12 +19,12 @@ function loadPlaywright() {
 }
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
-// 공통 화면 계약(codex-ui-wireframes §공통 화면 계약): 320×568 · 375×667 · 390×844 · 430×932 · 768 · 1363
-const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [844, 390], [1363, 800]];
-const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
-// CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 일곱 결과를 모두 남긴 뒤 실패한다.
+// 가로 전용(DEC-193): 세로 크기는 검사하지 않음. 568×320 폰은 게임 안쪽이 720×406으로 잡혀(mobile-landscape) 그 값으로 봄
+const ALL_SIZES = [[720, 406], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
+const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=844
+// CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 여섯 결과를 모두 남긴 뒤 실패한다.
 // 실제 터치 기기는 항상 가로 뷰포트를 사용한다. 회전·터치 검사는 한 번만 실행한다.
-// 아래 고정 폭 회귀 검사는 좁은 데스크톱 창까지 포함해 기존 6개 크기와 PC·가로폰 기준 844×390을 검사한다.
+// 아래 고정 크기 회귀 검사는 가로폰 네 크기와 태블릿·PC를 검사한다.
 if (!process.env.LAYOUT_SIZE) {
   const result = await new Promise((resolve, reject) => {
     const mobile = spawn(process.execPath, ['tools/mobile-landscape.mjs', URL_], { stdio: 'inherit' });
@@ -276,7 +276,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     };
   }
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(URL_ + '?dev&layoutProbe&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
+  await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('debut-theme', 'light'); /* 옛 값은 무시되는지 같이 확인 */ });
   await page.reload();
   await page.waitForTimeout(200);
@@ -533,7 +533,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.photo-home').waitFor();
   await rec('첫날 본편 HOME');
   await inView('본편 홈', '.ph-start');
-  if(await page.locator('.mtabs button:disabled, .tutorial-lock, .coach-skip, .fw.tut').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
+  if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
   await page.locator('.ph-switch').click();
   await page.locator('.ph-cast').waitFor();
   await rec('첫날 연습실');
@@ -1202,9 +1202,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.me-area').first().click();
   await rec(await page.locator('.me-skill').count() === 3 ? '나 현황(분야 펼침 · 기술 3)' : '나 현황(펼침 안 맞음)');
   await tap44('나 현황');
-  // 단일 구매판 상점: 한 번씩 열어 크기 · 눌림 칸 44px 검사
+  // DEC-139 출석 체크 · 상점(사무실 → 입구 두 줄): 한 번씩 열어 크기 · 눌림 칸 44px 검사
   const shopTap = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.sh-page button, .me-entry, .office-store .rates button')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.sh-page button, .me-entry, .office-store .daily-entry button')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1247,38 +1247,49 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
   await shopTap('나 현황 입구');
-  // UX 인계 02-shell: STORE는 하단 여섯째 탭(.pane-store), 윗줄 스토어 입구는 없음
+  // UX 인계 02-shell: STORE는 하단 여섯째 탭(.pane-store), 출석은 STORE 안 「출석」 줄에서. 윗줄 스토어 입구는 없음
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
   if (await page.locator('[data-home-shop]').count()) errs.push('윗줄 스토어 입구가 남음(하단 STORE와 중복)');
   if (await page.locator('.mtabs button').count() !== 6) errs.push('하단 탭이 6개가 아님');
   await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
-  // DEC-189/190: 단일 구매판은 출석·패스 없이 세 가지 배속을 제공한다.
-  const store = page.locator('.office-store');
-  const shelves = store.locator('.store-grid nav button');
-  if ((await shelves.allTextContents()).join('|') !== '진행 속도|LINK 대화권|코스튬 상점')
-    errs.push('STORE: 단일 구매판 분류 불일치');
-  await shelves.filter({hasText:'진행 속도'}).click();
-  const rates = store.locator('.rates button');
-  if (await store.locator('.daily-entry, .sh-buy').count() || await rates.count() !== 3)
-    errs.push('STORE: 출석·패스 노출 또는 배속 누락');
-  for (const n of [2,3,1]) {
-    const rate = rates.filter({hasText:n+'배'});
-    await rate.click();
-    if (await rate.getAttribute('aria-pressed') !== 'true' || await store.locator('.rates button[aria-pressed="true"]').count() !== 1)
-      errs.push('STORE: '+n+'배 선택 실패');
+  await page.locator('.office-store .daily-entry button').click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.sh-day').count() === 7 ? '출석 체크(도장 일곱 칸)' : '출석 체크(도장 칸 수 안 맞음)');
+  if (await page.locator('.sh-att .sh-dm .bub .txt').count() !== 1) errs.push('출석 체크: 오늘의 멤버 말풍선이 안 보임(DEC-152 ⑥)');
+  await shopTap('출석 체크');
+  if (await page.locator('.sh-go:not([disabled])').count()) {
+    await page.locator('.sh-go').click();
+    await page.waitForTimeout(60);
+    // DEC-145 광고 자리(패스 없음): 안내 → 광고 보기(시험에선 기다림 0) → 출석 받기
+    await rec(await page.locator('.sh-ad').count() ? '출석 체크(광고 자리)' : '출석 체크(광고 자리 안 뜸)');
+    await shopTap('출석 광고 자리');
+    await page.locator('.sh-ad .sh-ad-btn.primary').click();
+    await page.waitForTimeout(60);
+    await rec(await page.locator('.sh-ad .sh-ad-btn.primary').count() ? '출석 체크(광고 뒤 · 받기)' : '출석 체크(광고 뒤 받기 버튼 안 보임)');
+    await shopTap('출석 광고 뒤');
+    await page.locator('.sh-ad .sh-ad-btn.primary').click();
+    await page.waitForTimeout(60);
   }
-  await rec('상점(기본 배속)');
+  await rec(await page.locator('.sh-day.on').count() >= 1 && await page.locator('.sh-got').count() ? '출석 체크(출석 뒤 · 활력 영수증)' : '출석 체크(출석 뒤 표시 안 맞음)');
+  if (await page.locator('.sh-att .sh-dm').count() !== 1) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
+  if(await page.locator(".op-ok").count()){await page.locator(".op-ok").click();await page.locator(".op-ok").waitFor({state:"detached"});}
+  await shopTap('출석 체크 뒤');
+  await page.locator('.sh-back').click(); // 「SHOP으로」
+  await page.waitForTimeout(60);
+  // DEC-187: 출석은 대화권을 주지 않음 → AI 대화 시험용 대화권은 상점 시험 지급(?dev)으로 먼저 넣음
+  await page.locator('.store-grid nav button', { hasText: 'LINK 대화권' }).click();
+  await page.locator('.ticket-shop .pack').first().click();
+  await page.locator('.product-confirm .collect').click();
+  await page.locator('.store-grid nav button', { hasText: '매니저 패스' }).click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.sh-sec').count() === 4 && await page.locator('.sh-pass').count() === 1 ? '상점(매니저 패스 · 대화권 · 해금)' : '상점(묶음 수 안 맞음)');
   await shopTap('상점');
-  await shelves.filter({hasText:'LINK 대화권'}).click();
-  const pack = store.locator('.ticket-shop .pack').first();
-  await pack.click();
-  await page.locator('.product-confirm .collect').click(); // 뒤의 AI 대화 검사용 시험 지급
-  await pack.click();
-  await page.locator('.product-confirm[open] .sh-pend').waitFor();
-  await rec('상점(대화권 결제 준비 중)');
-  await shopTap('대화권 확인');
+  await page.locator('.sh-buy').first().click();
+  await page.locator('.sh-sec').last().scrollIntoViewIfNeeded();
+  await rec(await page.locator('.sh-pend').count() ? '상점(아래로 · 결제 준비 중)' : '상점(결제 준비 중 안 보임)');
+  await shopTap('상점 아래');
   await page.keyboard.press('Escape'); // 상품 확인창만 닫힘(STORE는 그대로)
   await page.waitForTimeout(60);
   if (await page.locator('.product-confirm[open]').count()) errs.push('상품 확인창: Esc로 안 닫힘');
@@ -1301,13 +1312,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await shopTap('나이 확인 뒤');
   await page.locator('.sh-back').click();
   await page.waitForTimeout(40);
-  // 하단 STORE 재진입 · 활력 칩 미노출 · 윗줄 눌림 칸 44px
+  // DEC-148 ③ 윗줄: 대화권 칩 → 상점 · 재화 칩 창의 「상점 가기」 · 눌림 칸 44px
   await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 같은 상단바 · 하단 STORE 탭을 유지한다.
   await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 3 ? '하단 STORE → 상점' : '하단 STORE → 상점(안 열림)');
+  await rec(await page.locator('.sh-sec').count() === 4 ? '하단 STORE → 상점' : '하단 STORE → 상점(안 열림)');
   await page.locator('.sh-back').click();
-  if (await page.locator('.sb-vg').count()) errs.push('단일 구매판에 활력 칩이 남음');
+  await page.locator('.sb-vg').click();
+  await page.locator('.vg-card .ghost').first().click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 재화 칩 창 → 상점' : '윗줄 재화 칩 창 → 상점(안 열림)');
+  await page.locator('.sh-back').click();
   const sbSmall = await page.evaluate(() => [...document.querySelectorAll('.sbar button')].filter((e) => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5).length);
   if (sbSmall) errs.push(`윗줄: 눌림 칸 44px 미만 ${sbSmall}개`);
   // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 상점 → 원래 탭)
@@ -1317,17 +1332,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await openRes(page);
     await page.locator('.pane-me .sb-ct').click();
     await page.waitForTimeout(60);
-    await rec(await page.locator('.sh-sec').count() === 3 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
+    await rec(await page.locator('.sh-sec').count() === 4 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
     await page.locator('.sh-back').click();
     if (await page.locator('dialog:visible [data-res-sheet]').count()) errs.push('상점 복귀 뒤 재화 시트가 남음');
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   }
   // 첫 접속 출석 창은 없앰(사용자 확정 2026-12-16): 예전 ?attendpop 주소로 열어도 창이 뜨지 않아야 함
-  await page.goto(URL_ + '?dev&layoutProbe&attendpop&today=2026-12-30');
+  await page.goto(URL_ + '?dev&edition=free&layoutProbe&attendpop&today=2026-12-30');
   await page.waitForTimeout(300);
   await rec(await page.locator('.modal .sh-cal').count() === 0 ? '앱 열 때 출석 창 없음' : '앱 열 때 출석 창(없어야 함)');
   if (await page.locator('.modal .sh-cal').count()) errs.push('출석 창이 첫 접속에 자동으로 뜸');
-  await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+  await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
   await page.waitForTimeout(100);
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
@@ -1451,7 +1466,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     // DEC-152 ② 하루 끝 결과 카드 맨 아래 「내일 예고」 한 줄(사람 이름 · 자리글 → 글자가 있어야 함)
     if (await page.locator('.night .night-tail .pv-line').count() !== 1 || !((await page.locator('.night .pv-line').first().textContent()) ?? '').trim()) errs.push('오늘 밤 요약: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
     // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345&vigorblock');
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345&vigorblock');
     await page.waitForTimeout(250);
     for (let i = 0; i < 8; i++) { // 다시 열자 걸려 온 전화는 안 받고(전화가 늦게 울릴 수 있어 잠깐 기다림)
       if (await page.locator('[data-phone=decline]').count()) { await page.locator('[data-phone=decline]').first().click(); await page.waitForTimeout(120); continue; }
@@ -1474,7 +1489,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.vg-card .ghost').last().click();
       await page.waitForTimeout(60);
     } else errs.push('기력 막힘 창: 밤 화면으로 다시 열리지 않음');
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
@@ -1528,7 +1543,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const rowsS = page.locator('.tm-roles .tm-row');
       await rowsS.nth(0).locator('.tm-chip').first().click();
       await rowsS.nth(1).locator('.tm-chip').nth(1).click();
-      for (let i = 2; i < 5; i++) for (let k = 0; k < 2; k++) await rowsS.nth(i).locator('.tm-chip').nth(i - 2).click();
+      for (let i = 2; i < 5; i++) await rowsS.nth(i).locator('.tm-seg').nth(i - 2).locator('button').nth(2).click(); // 셋째 = 메인
       await page.locator('.tm-roles .tm-ok').click();
       await page.waitForTimeout(80);
     } else errs.push('편곡 뒤 역할 회의가 안 열림');
@@ -1563,7 +1578,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const rowsR = page.locator('.tm-roles .tm-row');
     await rowsR.nth(0).locator('.tm-chip').first().click();
     await rowsR.nth(1).locator('.tm-chip').nth(1).click();
-    for (let i = 2; i < 5; i++) for (let k = 0; k < 2; k++) await rowsR.nth(i).locator('.tm-chip').nth(i - 2).click();
+    for (let i = 2; i < 5; i++) await rowsR.nth(i).locator('.tm-seg').nth(i - 2).locator('button').nth(2).click(); // 셋째 = 메인
     await rec('역할 회의(고름)');
     await page.locator('.tm-roles .tm-ok').click();
     await page.waitForTimeout(60);
@@ -2129,11 +2144,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const rtDone = () => page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('debut-rt') ?? '{}').lastDate != null; } catch { return false; } }, null, { timeout: 4000, polling: 50 }).then(() => true, () => false);
   let before = {};
   for (let attempt = 0; attempt < 3; attempt++) {
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
     await dev(page, '빠른 시작(시험 멤버)');
     await dev(page, '7일 넘기기'); await closeUrgent(); await closeLife();
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
     await page.waitForTimeout(250);
     await openLink(page, '.chat-room'); await closeUrgent(); await closeLife();
     // 방마다 「안 읽음 · 마지막 말」을 적어 둠 — 7일 넘긴 뒤엔 멤버 방이 이미 다 안 읽음일 수 있어 마지막 말이 바뀐 방으로 찾음
@@ -2173,6 +2188,30 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const again = Object.keys(after).filter((r) => r !== fresh[0] && after[r] !== mid[r] && after[r].startsWith('true|'));
     if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 다른 방이 새로 바뀌었으면 두 번째
   }
+  // DEC-189 유료판(기본): HOME · STORE · 설정 배속 · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
+  await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+  await page.waitForTimeout(250);
+  await closeUrgent(); await closeLife();
+  await page.locator('.mtabs button', { hasText: 'HOME' }).click();
+  await homeBack(page);
+  await rec('유료판 HOME');
+  if (await page.locator('.sb-vg:visible, [data-home-reward]:visible, .ph-wallet [aria-label=대화권]:visible, [aria-label="출석 보상"]:visible').count()) errs.push('유료판 HOME: 활력 · 대화권 · 출석 입구가 남음');
+  await page.locator('.mtabs button', { hasText: 'STORE' }).click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.sh-sec').count() === 2 && await page.locator('.full-edition').count() === 1 ? '유료판 STORE' : '유료판 STORE(구성 안 맞음)');
+  await page.locator('[data-open-purchase]').click();
+  await page.locator('[data-purchase]').waitFor();
+  await rec('유료판 구매 화면');
+  const buySmall = () => page.evaluate(() => [...document.querySelectorAll('[data-purchase] button')].filter((e) => e.getBoundingClientRect().height < 43.5).length);
+  if (await buySmall()) errs.push('구매 화면: 누르는 칸 44px 미만');
+  await page.locator('[data-buy]').click();
+  await rec(await page.locator('[data-buy-trial]').count() === 1 ? '유료판 구매 화면(결제 미연결)' : '유료판 구매 화면(시험판 단추 안 보임)');
+  if (await buySmall()) errs.push('구매 화면(결제 미연결): 누르는 칸 44px 미만');
+  await page.locator('[data-buy-later]').click();
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
+  await teamSettings();
+  await rec(await page.locator('.speed-pick button').count() === 3 ? '유료판 설정(진행 속도)' : '유료판 설정(진행 속도 안 보임)');
+  if (await page.evaluate(() => [...document.querySelectorAll('.speed-pick button')].some((e) => e.getBoundingClientRect().height < 43.5))) errs.push('진행 속도: 누르는 칸 44px 미만');
   if (process.env.LAYOUT_PROFILE) console.error('SLEEP', JSON.stringify(Object.entries(sleepBy).map(([ms, n]) => [+ms, n, +ms * n]).sort((a, b) => b[2] - a[2])));
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();

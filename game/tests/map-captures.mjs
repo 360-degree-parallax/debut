@@ -40,7 +40,8 @@ try {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   p.setDefaultTimeout(10000);
-  const url = new URL('?dev&layoutProbe&freeze&seed=12345', server.resolvedUrls.local[0]);
+  // 패스 · 대화권 · 출석 화면까지 뜨려면 무료판(DEC-189의 free)
+  const url = new URL('?dev&layoutProbe&freeze&seed=12345&edition=free', server.resolvedUrls.local[0]);
   const hideDev = () => p.addStyleTag({ content: '.devdock{display:none!important}' });
   const button = label => p.locator('button:visible').filter({ hasText: label }).first().click();
   const tab = name => p.locator('.mtabs button').filter({ hasText: name }).click();
@@ -131,10 +132,9 @@ try {
   };
 
   // ── 시작 · 복구 · 대본 ──
-  await attempt('onboarding', async () => { await fresh(); await p.locator('#hire-name').waitFor(); await hideDev(); await shot('onboarding'); });
+  await attempt('onboarding', async () => { await fresh(); await p.locator('.start-photo').waitFor(); await hideDev(); await shot('onboarding'); });
   await attempt('visual-novel', async () => {
-    await fresh(); await p.locator('#hire-name').waitFor(); await hideDev();
-    await p.fill('#hire-name', '한서');
+    await fresh(); await p.locator('.start-photo').waitFor(); await hideDev();
     await p.locator('.pro-gender button').filter({ hasText: '여성' }).click();
     await p.locator('.start-go').click();
     await p.locator('.vn-next').first().waitFor();
@@ -187,9 +187,9 @@ try {
   await button('멤버 글 검수');
   await compare('pulse');
   await start('night');
-  await button('게시물 검수');
+  await button('하루 마치기');
   await attempt('overlay', () => shot('overlay'));
-  await p.locator('.wf-line').first().click();
+  await p.locator('.end-day [data-end=review] button').first().click();
   await compare('home');
 
   // ── 주말 ──

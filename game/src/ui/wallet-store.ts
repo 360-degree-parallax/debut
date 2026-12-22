@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { RULES } from '../core/config';
 import { attendancePreview, dailyDue, newWallet, parseWallet, type Wallet } from '../core/wallet';
 import type { Badge } from './badges';
+import { paidMode } from './edition-store';
 
 const KEY = 'debut-wallet';
 export const WR = RULES.wallet;
@@ -58,10 +59,11 @@ export function useWallet(): Wallet {
 
 /** 오늘 출석 도장으로 받을 활력(DEC-187). 이미 받았으면 0. */
 export function pendingVigor(w: Wallet, date = todayStr()): number {
+  if (paidMode()) return 0; // 유료판은 출석이 없음(DEC-189)
   return attendancePreview(w, date, WR).vigor;
 }
 /** STORE 탭 · 메뉴 점: 오늘 받을 것이 있으면(정보 점, 숫자 없음). 출석 도장 + 패스 일일 대화권(스토어에서 받음). */
-export const attendBadge = (w: Wallet): Badge => (pendingVigor(w) > 0 || dailyDue(w, todayStr(), WR) > 0 ? { kind: 'dot' } : null);
+export const attendBadge = (w: Wallet): Badge => (!paidMode() && (pendingVigor(w) > 0 || dailyDue(w, todayStr(), WR) > 0) ? { kind: 'dot' } : null);
 
 /** 출석 광고 자리의 기다림 초. 자동 시험(webdriver) · 개발 모드(?dev)에서는 0 — 화면 검사가 빠르게. 실제 광고 SDK는 아직 없음. */
 export function adWaitSeconds(): number {

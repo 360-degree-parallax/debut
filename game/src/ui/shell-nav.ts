@@ -1,5 +1,6 @@
 // 전체 메뉴 · 바로가기 요청(UX 인계 02-shell §2). 서비스 안쪽 상태(주간표 · PULSE 채널)를 바깥에서 열 때 쓰는 신호.
 // 요청은 받을 화면이 아직 없으면 잠깐 쥐고 있다가(마운트 때 꺼냄) 곧 버린다 — 나중에 엉뚱하게 열리지 않게.
+import { paidMode } from './edition-store';
 import { useEffect, useRef } from 'preact/hooks';
 import { pulseLock } from '../core/first-week08';
 import { feedOpen } from '../core/feed';
@@ -52,6 +53,6 @@ export function menuItems(s: GameState): MenuItem[] {
     { id: 'note', label: '수첩', locked: false },
     { id: 'buzz', label: 'BUZZ', locked: !!gate || social, lockNote: gate ?? 'social' },
     { id: 'scoop', label: 'SCOOP', locked: !!gate, lockNote: gate ?? undefined },
-    { id: 'attend', label: '출석', locked: false },
+    ...(paidMode() ? [] : [{ id: 'attend' as const, label: '출석', locked: false }]),
   ];
 }

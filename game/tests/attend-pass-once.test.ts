@@ -4,6 +4,9 @@ import { RULES } from '../src/core/config';
 import { attendancePreview, buyPass, checkIn, claimPass, dailyDue, newWallet } from '../src/core/wallet';
 import { attendBadge, pendingVigor } from '../src/ui/wallet-store';
 
+// 출석 · 활력은 무료판(DEC-189의 free)의 동작: 개발용 ?edition=free 로 확인
+vi.stubGlobal('location', { search: '?edition=free', hash: '', hostname: 'localhost' });
+
 const W = RULES.wallet;
 const DAY = '2026-12-16';
 
@@ -44,7 +47,7 @@ describe('출석 도장 · 패스 일일분 따로 지급', () => {
     });
   }
   it('메뉴 점: 도장이나 패스 일일분 중 받을 것이 하나라도 있으면', () => {
-    vi.stubGlobal('location', { search: '' });
+    vi.stubGlobal('location', { search: '?edition=free', hash: '', hostname: 'localhost' });
     const w = newWallet();
     expect(attendBadge(w)).toEqual({ kind: 'dot' });
     checkIn(w, new Date().toLocaleDateString('sv'), W);

@@ -55,6 +55,7 @@ import { playAlert } from './channel-alerts';
 import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
 import { aiLog, noteNotice } from '../core/aichat';
 import { Attendance } from './Attendance';
+import { paidMode } from './edition-store';
 import { rtReplied } from './rt-store';
 import { Shop } from './Shop';
 import { AgeGate } from './AgeGate';
@@ -338,7 +339,7 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [typeKey]);
-  const aiOn = isMember(s, room) && !closed && !personal;
+  const aiOn = !paidMode() && isMember(s, room) && !closed && !personal; // 유료판 첫 출시는 AI 자유 대화를 뺌(DEC-182 · 189)
   useEffect(() => { if (aiOn) run((x) => { noteNotice(x, room); }); }, [room, aiOn]); // AI 고지 줄(첫 방 진입 때 한 번)
   useEffect(() => {
     if (aiHide <= 0) return;

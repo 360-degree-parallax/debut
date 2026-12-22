@@ -5,10 +5,11 @@ import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {firstWeekend} from '../core/first-week08';
 import {finishPersonalDay} from '../core/week-plan';
-import {people,weekendInvite,answerWeekend,inviteConflict,activities,meeting,weekendInfo,selectActivity,doActivity,reward,weekendScene,IDLE_ID,type Activity} from '../core/weekend';
+import {people,weekendInvite,answerWeekend,inviteConflict,activities,meeting,weekendInfo,selectActivity,doActivity,reward,pendingWeekendScene,IDLE_ID,type Activity} from '../core/weekend';
 import {VnStage} from './VnStage';
 import {Sheet} from './kit';
 import {vnClock} from './vn-logic';
+import {closeScene} from '../core/pending';
 import {availableSources} from '../core/wordReview';
 import {jobName,timetable} from '../core/week-grid';
 
@@ -54,8 +55,6 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
   const offset=Math.floor(Math.max(0,options.findIndex(a=>a.id===focus?.id))/4)*4;
   const ready=chosen&&chosen.id===focus?.id;
   useLayoutEffect(()=>{change(chosen?.tab??0);view(chosen?.id);set(null)},[day,half,chosen?.id]);
-  // 활동을 마치면 비주얼노벨 장면으로 보여 준다(2026-12-18 무트). 조사(문장 고르기)와 비워 두기는 장면 없이.
-  const [scene,showScene]=useState<{a:Activity;day:number;result:string}|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
   const body=useRef<HTMLDivElement>(null);
   useLayoutEffect(()=>{
@@ -90,7 +89,6 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       if(!fixed&&w.selected!==chosen!.id)selectActivity(x,day,half,chosen!.id);
       if(doActivity(x,R,day,half,chosen!.id,line)){
         set(null);
-        if(line===undefined&&chosen!.tab!==3)showScene({a:chosen!,day,result:weekendInfo(x).result??chosen!.name});
       }
       else warn(line===undefined?'일정을 다시 확인해 주세요.':'기억해 둘 문장을 다시 골라 보세요.');
     });
@@ -114,12 +112,6 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
           <em>LINK</em><b>단체 대화방 · 점심 투표</b><span>선택 사항 ›</span>
         </button>
       : null;
-  if(scene){
-    const v=weekendScene(scene.a,scene.day);
-    return <VnStage state={s} label={v.title} modal="wide" bg={scene.a.tab===2?'weekend/meeting-'+scene.a.image+'.webp':'weekend/room.webp'} chapter={v.title} clock={vnClock(s)}
-      cast={[]} lines={v.lines} attrs={{'data-weekend-scene':scene.a.id}}
-      choices={<div class="we-scene-end"><p>{scene.result}</p><button class="we-go" onClick={()=>showScene(null)}>주말 일정으로<span>→</span></button></div>}/>;
-  }
   return <div class="we-room we-room-dock wb">
     <div class="wke-head">
       <strong>주말 일정</strong><em>{weekday} · {w.pm?'18:00':w.am?'14:00':'10:32'}</em>
@@ -197,6 +189,17 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       </div>
     </dialog>
   </div>
+}
+
+/** 주말 활동을 마친 뒤의 비주얼노벨 장면(2026-12-18 무트). 저장(pendingScene)에 남아 「주말 일정으로」를 누를 때까지 다시 나온다. */
+export function WeekendScene({s,run}:{s:GameState;run:(f:(x:GameState)=>void)=>void}){
+  const v=pendingWeekendScene(s);
+  // 원고를 찾지 못하면 멈춰 있지 않게 비운다
+  useLayoutEffect(()=>{if(!v&&s.pendingScene)run(closeScene)},[!v]);
+  if(!v)return null;
+  return <VnStage state={s} label={v.title} modal="wide" bg={v.a.tab===2?'weekend/meeting-'+v.a.image+'.webp':'weekend/room.webp'} chapter={v.title} clock={vnClock(s)}
+    cast={[]} lines={v.lines} attrs={{'data-weekend-scene':v.a.id}}
+    choices={<div class="we-scene-end"><p>{v.result}</p><button class="we-go" onClick={()=>run(closeScene)}>주말 일정으로<span>→</span></button></div>}/>;
 }
 
 export function WeekendInvite({s,run,initialOpen=false,onAnswered}:{s:GameState;run:(f:(x:GameState)=>void)=>void;initialOpen?:boolean;onAnswered?:(yes:boolean)=>void}){

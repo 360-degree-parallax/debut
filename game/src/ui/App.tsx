@@ -1,5 +1,3 @@
-import {singlePurchase} from '../core/edition';
-import {StoryGate} from './StoryGate';
 import {trialComplete} from '../core/edition';
 import {WeekPost} from './MemberWeek';
 import {retainSeries} from '../core/series';
@@ -12,7 +10,7 @@ import {YearRecap} from './CareerHistory';
 import { GraduationCard } from './GroupLevel';
 import { concert } from '../core/group-level';
 import { ringing, liveCall } from '../core/chat';
-import { useBack, useNavigation } from './navigation';
+import { useNavigation } from './navigation';
 import {hasPracticeScript, readableMinutes} from './practice-reading';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {currentRepair} from '../core/fandom-repair';
@@ -63,13 +61,17 @@ import { openReport } from '../core/notebook';
 import { DayHand, useHandMode, type HomeLinks } from './DayHand';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
+import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
+import { closeFee, closeResult, holdFees, holdResult } from '../core/pending';
+import { WeekendScene } from './PersonalWeekend';
 import { VigorBlocked, gateDay } from './VigorGate';
 import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
-import { canSpeedUp } from '../core/wallet';
-import { WR, todayStr, attendBadge, useWallet } from './wallet-store';
+import { canChooseSpeed } from '../core/edition';
+import { release } from './edition-store';
+import { WR, attendBadge, useWallet } from './wallet-store';
 import { menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
-import { isBlocked } from './vigor-store';
+import { isBlocked, offerPurchase } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { mailMeta } from '../core/feed';
@@ -191,12 +193,9 @@ export function App() {
 }
 
 function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial: { state: GameState | null; note: string } }) {
-  const [owned,setOwned]=useState(false);
-  const gated=useRef(false);
   const loadedFresh = !initial.state;
   const [start] = useState(() => enterMain(initial.state ?? freshGame()));
   const st = useRef(start);
-  gated.current=!owned&&trialComplete(st.current);
   const fans = useFanNotice(start);
   const [notice, setNotice] = useState(initial.note);
   const [warning, setWarning] = useState('');
@@ -212,11 +211,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const [noteWant, setNoteWant] = useState<{ id: string; n: number; month?:boolean;work?:boolean } | null>(null); // LINK 프로필 카드 「프로필 보기」가 열 수첩 멤버
   const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | {gallery:true;n:number} | null>(null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
-  const [reveal, setReveal] = useState<{ id: string; urgent: boolean } | null>(null); // 방금 고른 사건의 결과 카드
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
-  const revealRef = useRef<typeof reveal>(null);
   const askShown = useRef(false); // 아침 창에 지난주 요청 결과 한 줄을 보여 줬나(DEC-122)
-  revealRef.current = reveal;
   // 저장: 누른 일은 바로, 시계가 흐를 때(0.25초마다)는 모아서 1.5초에 한 번 — 저장 글이 커서(수백 KB) 매번 쓰면 느림. 창을 닫거나 숨길 때도 씀.
   const dirty = useRef(false);
   const save = () => {
@@ -245,14 +241,14 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const choose: Choose = (inc, opt) => run((x) => {
     const r = act.choose(x, inc.uid, opt);
     const c = r ? x.results[x.results.length - 1] : undefined;
-    if (c) { seen.add(c.id); setReveal({ id: c.id, urgent: inc.blocking }); }
+    if (c) { seen.add(c.id); holdResult(x, c.id, inc.blocking); }
   });
 
   // 실제 시계: 시험판은 게임 1시간 = 실제 3초(DEC-073). 창을 닫았다 열면 지난 만큼 따라잡음.
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!gated.current && !FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && !hasPracticeScript(s) && !s.pendingResult && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s,beforeReply(s,gameMin));
     }
@@ -268,9 +264,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       };
     }
     const id = setInterval(() => {
-      if (gated.current || paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || revealRef.current || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
+      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || st.current.pendingResult || sceneHeld() || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
-      const rate = speed !== 1 ? speed : singlePurchase || canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
+      const rate = speed !== 1 ? speed : canChooseSpeed(wallet, release(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) {
@@ -303,22 +299,27 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const s = st.current;
   const recorded=!!s.gallery?.[RECORD_PHOTO];
   const previous=useRef({s,recorded,last:s.results.at(-1)});
-  const [fees,setFees]=useState<ResultCard[]>([]);
   const latest=s.results.at(-1);
   const [reward,setReward]=useState<GameState|null>(null);
   useEffect(()=>{
     const prior=previous.current;
-    if(prior.s!==s) { setReward(null);setFees([]); }
+    if(prior.s!==s) setReward(null);
     else {
       if(recorded&&!prior.recorded) setReward(s);
       if(!REDUCED && latest && latest!==prior.last) {
         const start=prior.last?s.results.lastIndexOf(prior.last)+1:0;
         const added=s.results.slice(start).filter(c=>c.work?.task==='ext_fee'&&c.roll);
-        if(added.length) setFees(queue=>queue.concat(added));
+        if(added.length) run(x=>holdFees(x,added.map(c=>c.id)));
       }
     }
     previous.current={s,recorded,last:latest};
   },[s,recorded,latest]);
+  const reveal = s.pendingResult; // 사건에 답한 결과 카드: 확인할 때까지 저장에 남음
+  useEffect(()=>{const gone=(id:string)=>!s.results.some(c=>c.id===id);
+    if(reveal&&gone(reveal.id))run(closeResult);
+    s.pendingFees?.filter(gone).forEach(id=>run(x=>closeFee(x,id)));
+  });
+  useEffect(()=>{const home=()=>{setTab('today');scrollTo(0,0)};addEventListener(HOME_EVENT,home);return ()=>removeEventListener(HOME_EVENT,home)},[]);
   useSfxWatch(s); // 상태가 바뀔 때 나는 소리(sfx-watch.ts)
   const chatLocked = !linkOpen(s, R);
   const mailLock = postLock(s);
@@ -364,6 +365,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     requestShell(id);
     scrollTo(0, 0);
   };
+  // 첫 월말 평가와 정산을 모두 닫으면 구매 화면을 한 번 보여 줌(DEC-189, #329). 다음 날 시작은 tryStartDay가 막음.
+  const trialOver = trialComplete(s), wasOver = useRef(trialOver);
+  useEffect(() => { if (trialOver && !wasOver.current) offerPurchase(); wasOver.current = trialOver; }, [trialOver]);
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
@@ -372,10 +376,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const open = s.incidents.filter((i) => i.status === 'open');
   const deadline=dueLink(s);
   const urgent = open.find((i) => i.blocking)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
-  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: !singlePurchase && rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
+  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), note: null, me: null, store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
-  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = enterMain(g); seen.clear(); setReveal(null); redraw(); };
+  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = enterMain(g); seen.clear(); redraw(); };
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
   const saveMessage = (warning || notice) && (
     <section role="alert" style={{ position: 'fixed', top: 'max(8px, env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(94vw, 400px)', boxSizing: 'border-box', background: '#242429', color: 'white', padding: '10px 14px', borderRadius: '12px', fontSize: '14px' }}>
@@ -394,7 +398,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} oldFlow={() => { const g = newStoryGame(Date.now() % 1e9, 'select'); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} />
     </details>
   );
-  if(gated.current)return <><StoryGate s={s} load={resetTo} unlock={()=>setOwned(true)}/>{saveMessage}</>;
   if (s.opening?.stage === 'prologue' || (s.firstWeek08?.free && !s.naming?.group)) {
     return (
       <div class="wrap app solo-wrap">
@@ -432,13 +435,13 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
   const graduation = canRecap && !year ? concert(s,R) : undefined;
-  const fee=fees.find(c=>s.results.includes(c));
-  const dismissFee=()=>setFees(queue=>queue.filter(c=>c!==fee));
+  const fee=s.results.find(c=>s.pendingFees?.includes(c.id));
+  const dismissFee=()=>{if(fee)run(x=>closeFee(x,fee.id))};
   const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
-    <Modal urgent={reveal.urgent} onClose={() => setReveal(null)}>
-      <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
+    <Modal urgent={reveal.urgent} onClose={() => run(closeResult)}>
+      <Reveal c={revealCard} s={s} onClose={() => run(closeResult)} />
     </Modal>
   );
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
@@ -535,8 +538,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         : companyOffer(s)
         ? <CompanyScene s={s} run={run} />
         : revealCard
-        ? <Modal urgent={reveal!.urgent} onClose={() => setReveal(null)}>
-            <Reveal c={revealCard} s={s} onClose={() => setReveal(null)} />
+        ? <Modal urgent={reveal!.urgent} onClose={() => run(closeResult)}>
+            <Reveal c={revealCard} s={s} onClose={() => run(closeResult)} />
           </Modal>
         : urgent
         ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
@@ -550,10 +553,13 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 
 function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
   useEffect(() => { playIfQuiet('open', 150); }, []); // 창이 뜰 때(다른 소리가 이미 났으면 양보)
-  useBack('overlay',onClose,10);
+  const root = useRef<HTMLDivElement>(null);
+  // 닫기가 없는 창(보고서 · 결산)에서 뒤로 가기: 페이지를 벗어나지 않고 「잠시 멈춤」. 안에 장면이 있으면 장면 쪽이 먼저 받음
+  const hold = useScenePause(root, { home: false, close: onClose, depth: 10 });
   return (
-    <div class={`modal ${urgent ? 'urgent' : ''} ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
+    <div ref={root} class={`modal ${urgent ? 'urgent' : ''} ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
       <div class="modal-card">{children}</div>
+      {hold.dialog}
     </div>
   );
 }
@@ -642,6 +648,8 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
   const extraCards = today.filter(c=>!c.work || s.phase!=='night');
   const showResults = (s.phase !== 'morning' && s.phase !== 'queue') || today.length > 0;
+  // 확인 전 주말 장면이 있으면 그것부터(효과는 이미 반영됨)
+  if (s.pendingScene) return <section class="today pane pane-today is-scene"><WeekendScene s={s} run={run} /></section>;
   // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
   // 창업 첫날(DEC-081): 셀렉을 마친 날은 인사만 하고 마침
   if (inOpening(s) && s.opening.stage === 'play' && !featureOpen(s, 'queue', R) && (s.phase === 'morning' || s.phase === 'queue')) {

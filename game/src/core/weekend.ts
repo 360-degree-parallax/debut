@@ -105,6 +105,8 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   // 첫 주 주말(DAY 6 · 7)은 승인된 튜토리얼 원고가 오전 · 오후 장면에 묶여 있어 두 칸을 그대로 둔다.
   const single=half==='am'&&!firstWeekend(s);
   s.firstWeek08!.weekend={...w,[half]:a.name,...(single?{pm:a.name}:{}),selected:undefined,result:a.name+' · '+result};
+  // 장면은 효과를 반영한 그 자리에서 함께 적어 둔다(확인 전 새로고침해도 다시 보임, 효과는 다시 반영하지 않음). 조사 · 비워 두기는 장면 없음
+  if(a.tab<3)s.pendingScene={kind:'weekend',id:a.id,day,hint:a.hint,result:s.firstWeek08!.weekend!.result!};
   if(day===ticketDay(s))deliverTicket(s);
   return true;
 }
@@ -181,6 +183,13 @@ const SCENES=(scenesJson as {scenes:Record<string,WeekendLine[]>}).scenes;
  * 주말 활동을 마친 뒤 보여 줄 장면. data/weekend-scenes.json에 원고가 있으면 그것을, 없으면 지금 있는 글
  * (장소 설명 hint · 약속 상대의 첫마디 line)만 쓴다. 새 문장을 지어내지 않는다. 결과 줄(result)은 doActivity가 만든 것.
  */
+export function pendingWeekendScene(s:GameState){
+  const p=s.pendingScene;
+  const found=p&&[...places,...studies.slice(0,training.length).map((a,i)=>({id:a.skill,tab:1,skill:a.skill,name:training[i]!,hint:a.label})),...people].find(a=>a.id===p.id);
+  if(!p||!found)return;
+  const a:Activity={...found,hint:p.hint};
+  return {a,result:p.result,...weekendScene(a,p.day)};
+}
 export function weekendScene(a:Activity,day:number){
   const title=(day%7===5?'토요일':'일요일')+' · '+a.name+(a.tab===2&&a.hint?' · '+a.hint:'');
   const written=SCENES[a.id];

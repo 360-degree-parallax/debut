@@ -26,6 +26,7 @@ import type { DormRules, FanRules } from './dorm-state';
 import type { WalletRules } from './wallet';
 import type { AiChatRules } from './aichat';
 import type { VigorRules } from './vigor';
+import type { ReleaseRules } from './edition';
 import type { ReturnLoopRules } from './realtime-dm';
 import type { ConcertRules } from './concert';
 import type { CostumeRules } from './costumes';
@@ -113,6 +114,8 @@ export interface Rules {
   aiChat: AiChatRules;
   /** PR #33 첫 팀 화법 V5.1 호칭 · 말높이(가안 · 확정 섞임). 엔진은 text/link-voice.ts. */
   linkVoice: LinkVoiceRules;
+  /** DEC-189 · 190 첫 출시 판(유료판 · 무료판)과 값. 엔진은 edition.ts. */
+  release: ReleaseRules;
   /** DEC-147 실시간 재화(가안). 엔진은 vigor.ts. */
   groupLevel: typeof rulesJson.groupLevel.value;
   duo: typeof rulesJson.duo.value;
@@ -401,6 +404,7 @@ export const RULES: Rules = {
   aiChat: Object.fromEntries(Object.entries(r.aiChat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AiChatRules,
   scriptLog: Object.fromEntries(Object.entries(r.scriptLog).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['scriptLog'],
   returnLoop: Object.fromEntries(Object.entries(r.returnLoop).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ReturnLoopRules,
+  release: Object.fromEntries(Object.entries(r.release).map(([k, x]) => [k, v(x)])) as unknown as ReleaseRules,
   vigor: Object.fromEntries(Object.entries(r.vigor).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as VigorRules,
   link: Object.fromEntries(Object.entries(r.link).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,

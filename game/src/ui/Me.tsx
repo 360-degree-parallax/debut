@@ -18,6 +18,8 @@ import { DormPanel } from './Dorm';
 import { PlayLogBox } from './PlayLogBox';
 import { SaveBox } from './SaveBox';
 import { ThemeSwitch } from './ThemeSwitch';
+import { SpeedPicker } from './SpeedPicker';
+import { paidMode } from './edition-store';
 import { SHOP_UI } from './Attendance';
 import { AgeGate } from './AgeGate';
 import { freeChatAllowed } from '../core/aichat';
@@ -96,8 +98,8 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goMembe
           </nav>
           <div class="pref-panel" key={section}>
             <h2>{groups[section]}</h2>
-            {section!==2?<ThemeSwitch audio={section===0}/>:<>
-              <AgeEntry open={()=>verify(true)}/>
+            {section!==2?<>{paidMode()&&section===0&&<SpeedPicker/>}<ThemeSwitch audio={section===0}/></>:<>
+              {!paidMode()&&<AgeEntry open={()=>verify(true)}/>}
               <details class="transfer"><summary>데이터 이전</summary><SaveBox s={s} load={load} dev={dev}/></details>
           {/iPhone|iPod/.test(navigator.userAgent) && <details class="savebox">
             <summary>아이폰 홈 화면에서 플레이하기</summary>

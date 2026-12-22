@@ -399,3 +399,9 @@ export function conceptReview(st: GameState, comeback: number | null | undefined
   if (p.wanted) parts.push(V.wanted);
   return { name: p.album?.visual??c.name, title: titleDef(p.title)?.name ?? '', text: parts.join(' ') };
 }
+
+/** 역할 회의에서 아직 비어 있어 확정을 막는 것(비면 확정 가능). axes = 화면의 파트 이름. */
+export function roleMissing(draft:{leader:string|null;center:string|null;parts:Record<string,Record<string,string>>},axes:{key:string;label:string}[]):string[]{
+  return [...(draft.leader?[]:['리더']),...(draft.center?[]:['센터']),
+    ...axes.filter(ax=>!Object.values(draft.parts[ax.key]??{}).includes('메인')).map(ax=>ax.label+' 메인')];
+}

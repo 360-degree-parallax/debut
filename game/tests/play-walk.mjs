@@ -51,7 +51,7 @@ try {
   p.on('pageerror', e => log.errors.push({ at: Math.round((Date.now() - t0) / 1000), message: e.message }));
   const url = new URL(`?dev&layoutProbe&freeze&seed=${SEED}`, server.resolvedUrls.local[0]);
   await p.goto(url.href, { timeout: 90000 });
-  await p.locator('#hire-name').waitFor({ timeout: 60000 });
+  await p.locator('.start-photo').waitFor({ timeout: 60000 });
 
   // ---- 읽기 도우미 ----
   const readKey = () => p.evaluate(async () => {
@@ -140,11 +140,10 @@ try {
   const state = { reviewHold: false, qd: false, phrased: false, week: 0 };
 
   // ---- 시작 양식 ----
-  await p.fill('#hire-name', '한서');
   await p.locator('.pro-gender button').filter({ hasText: '여성' }).click();
   {
     const k = await readKey(); await observe(k, await readView());
-    note('이름 입력(한서) · 여성 선택'); await p.locator('.start-go').click(); note('사원증 확인 →');
+    note('여성 선택'); await p.locator('.start-go').click(); note('사원증 확인 →');
   }
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
@@ -189,7 +188,8 @@ try {
       }
     }
     // 7. 오늘 마감 시트 · 정산 시트의 버튼들
-    if (await click(visible('.end-anyway'), '그대로 하루 마치기 ›')) return true;
+    if (await click(visible('.end-go:not([disabled])'), '하루를 마칠까요? 「하루 마치기」')) return true;
+    if (await click(visible('.end-day [data-end=review] button'), '하루를 마칠까요? 「검수」')) return true;
     if (await click(visible('.wf-next'), 'wf-next 「' + (await label(visible('.wf-next'))) + '」')) return true;
     const offer = L('button:visible').filter({ hasText: /^(약속 잡기|약속으로 바꾸기)$/ });
     if (k.page === 'overlay' && await click(offer, '주말 약속 제안 「약속 잡기」')) return true;

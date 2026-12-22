@@ -1,0 +1,5 @@
+/* 설정 첫 화면의 진행 속도 줄. 옆 설정 줄(.pref-line)과 같은 흐름. */
+.speed-pick { display: flex; align-items: center; gap: 6px; min-height: 52px; }
+.speed-pick span { flex: 1; }
+.wrap.app .pane-me .nb-body.pref-layout .pref-panel .speed-pick button { min-width: 52px; min-height: 44px; margin: 0; border-radius: 10px; border: 1px solid var(--fl-violet); background: #fff; color: var(--fl-violet); font-weight: 700; }
+.wrap.app .pane-me .nb-body.pref-layout .pref-panel .speed-pick button[aria-pressed=true] { background: var(--fl-violet); color: #fff; }
