@@ -1,5 +1,7 @@
 # 04-scenario 문서 지도
 
+[첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 1~12주 배포 기준, 13~108주 제작 예정 144건
+
 [시나리오 집필 바이블 · 4일차 B안 〈남도하 목격담〉](scenario-writing-bible.md) — 새 장면을 쓸 때 1~2화 원고와 준익 DB를 함께 참고한다.
 
 [DAY 7 검토 원고 · 다음 주에도 나오세요?](day7-draft.md) · [준희의 연습실 정기권](day7-ticket.svg)
