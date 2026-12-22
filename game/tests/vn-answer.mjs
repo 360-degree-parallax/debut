@@ -86,5 +86,16 @@ try {
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/many-'+width+'.png'});
     await p.close();
   }
+  // ⑤ 고르기 전에는 무엇이 오르내리는지 보이지 않음(화살표 · 값 이름 · 화면 읽기 글)
+  {
+    const p=await open(844,390,'?scene=d2.doha');
+    await toChoices(p);
+    assert.equal(await p.locator('.vn-chwrap .choice').count(),3);
+    const seen=await p.locator('.vn-chwrap').evaluate(w=>[w.innerText,...[...w.querySelectorAll('*')].flatMap(e=>['aria-label','aria-description','title'].map(a=>e.getAttribute(a)??''))].join(' '));
+    assert.doesNotMatch(seen,/[↑↓]|상승|하락|호감도|신뢰도|경계심|감지|관찰/,'고르기 전 효과 표시: '+seen);
+    assert.match(seen,/지금이라도 사실대로 말한다/,'답 설명은 그대로');
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/nofx-d2.png'});
+    await p.close();
+  }
   console.log('VN 답 검사 통과');
 } finally { await browser?.close(); await server.close(); }

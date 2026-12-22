@@ -134,7 +134,6 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
                   <span class="c-label">{o.label}</span>
                   {o.sub && <span class="c-sub fw-sub">{o.sub}</span>}
                 </span>
-                {!!o.gains?.length && <span class="sl-tags">{o.gains.map(g => <span key={g.label} class={g.direction} aria-label={g.label + (g.direction === 'up' ? ' 상승' : ' 하락')}>{g.label} {g.direction === 'up' ? '↑' : '↓'}</span>)}</span>}
               </button>
             </li>
           ))}

@@ -121,8 +121,6 @@
 .sl .vn-choices .choices .choice {min-height:48px;background:#262429;color:#faf8f6;gap:8px;border:1px solid #46434a;border-radius:9px;padding:10px 12px}
 .sl .vn-choices .choices .choice .c-label {font-size:15px;font-weight:580;color:#faf8f6}
 .sl .vn-choices .choices:has(li + li) .choice .c-label:before {color:var(--t-day-orange);content:counter(slch,decimal-leading-zero) '　'}
-.sl-tags {display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:42%}
-.sl-tags span {color:#ff807c;font-size:13px;font-weight:650;line-height:1.35;white-space:nowrap}
 .sl .vn-choices .choices .choice:hover {border-color:var(--t-day-orange)}
 .sl-drawer {position:absolute;inset:0;overflow:auto;padding:6%;background:#1c1b1e;z-index:6;color:#f6f3ef}
 .sl-drawer h2 {margin:6px 0 20px;display:flex;align-items:center;justify-content:space-between}
@@ -154,18 +152,10 @@
 .sl .vn-next {top:calc(var(--read-y) - 17px);bottom:auto;left:auto;right:0;width:44px;height:44px}
 .sl .sl-reading.is-long {padding-right:8px}
 .sl .sl-reading.is-long + .vn-next {top:calc(var(--read-y) - 58px)}
-.sl .vn-choices .fw-go:has(.sl-tags) {padding:8px 10px;gap:6px;align-items:center}
 .sl .vn-choices .fw-go .fw-sub {font:500 12px/1.4 var(--font-body);color:#b7b2b5;margin-top:3px}
-.sl .vn-choices .fw-go .sl-tags {flex:none;flex-direction:column;align-items:flex-end}
-.sl-tags .down {color:#77b6ff}
 .sl .vn-choices .opt .fx,.sl .vn-choices .st-reward {display:inline-block;color:#dedcde;font-size:12px}
 .sl .vn-chwrap {scrollbar-width:thin;scrollbar-color:#777 #242327}
 
-.sl .vn-choices .choices:has(.sl-tags) {gap:5px}
-.sl .vn-choices .choices .fw-go:has(.sl-tags) {padding:6px 10px;line-height:1.25}
-.sl .vn-choices .fw-go .sl-tags {gap:1px}
-.sl .vn-chwrap:has(.sl-tags) {top:calc(var(--foot) - 1%);bottom:var(--bottom)}
-.sl-base:has(.sl-tags) .sl-reading {max-height:calc(var(--foot) - var(--read-y) + 29px)}
 .nb-todo .done {opacity:.7}
 .nb-todo .nb-carried {display:inline-block;margin-left:8px;color:#bcb6b8;font-size:12px}
 .nb-todo-empty {margin:6px 2px}
@@ -316,7 +306,14 @@
   .vn-cinema .vn-actions{position:absolute;top:100%;right:0;display:grid;border-radius:16px;padding:8px;background:var(--fl-pearl);box-shadow:0 4px 16px #0004}
   .vn-cinema .sl-bar .vn-actions button{border-radius:10px;min-width:148px;color:var(--fl-plum);filter:none}
   .vn-cinema .sl-bar .vn-actions button:hover{background:var(--fl-lilac)}
-  .vn.sl.vn-cinema .vn-banner{position:absolute;left:clamp(150px,21vw,300px);right:max(calc(var(--vn-side) + 150px),21vw);top:var(--vn-top);max-height:24%;overflow:auto;margin:0;z-index:5}
+  /* 사건 · 이력 알림: 시계 아래 작은 한 줄(제목은 시계 옆에 이미 있음). 대사 · 답 · 위쪽 버튼을 가리지 않음 */
+  .vn.sl.vn-cinema .vn-banner{position:absolute;left:var(--vn-left);right:auto;top:calc(var(--vn-top) + 36px);max-width:min(64vw,calc(100% - var(--vn-left) - var(--vn-side) - 150px));max-height:2.9em;overflow:auto;margin:0;padding:1px 8px;z-index:5;display:flex;flex-wrap:wrap;column-gap:.6em;border:0;border-radius:7px;background:#120c20d9;color:var(--fl-pearl);font:500 clamp(11px,2.6dvh,13px)/1.45 var(--font-ko)}
+  .vn-cinema:has(.sl-subtitle) .vn-banner{top:calc(var(--vn-top) + 46px)}
+  .vn.sl.vn-cinema .vn-banner :is(p,div,h2,span){margin:0;color:inherit;font:inherit}
+  .vn.sl.vn-cinema .vn-banner .stop{margin:0;padding:0;background:none;color:#ffc2d1;font-weight:700}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema) .sl-base .sl-col .sl-reading{top:calc(var(--vn-top) + 58px)}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 68px + var(--vn-read,0px))}
+  .vn.sl.vn-cinema .vn-banner .inc-head>b{display:none}
 
   /* 대사 · 서술: 같은 자리, 가운데 */
   .vn.sl.vn-cinema .sl-col{display:block;position:absolute;inset:0;clip-path:none}
@@ -410,10 +407,9 @@
   .vn.sl.vn-cinema .vn-choices :is(.choices .choice .c-label,.song-opt b){font:inherit;color:inherit}
   .vn.sl.vn-cinema .vn-choices .choices .choice .c-label::before{content:none}
   .vn.sl.vn-cinema .vn-choices .choice .c-body{display:flex;flex-direction:column;gap:2px;flex:none;width:100%}
-  .vn.sl.vn-cinema .sl-base .vn-choices :is(.choice,.opt,.life-acts button,.song-opt,.wm-routes button) :is(.c-sub,.fx,small,.small,.muted,.pct,.st-reward,.fw-skill,.sl-tags span,.song-row,.song-row i,.lock){
+  .vn.sl.vn-cinema .sl-base .vn-choices :is(.choice,.opt,.life-acts button,.song-opt,.wm-routes button) :is(.c-sub,.fx,small,.small,.muted,.pct,.st-reward,.fw-skill,.song-row,.song-row i,.lock){
     font:400 clamp(12px,3dvh,15px)/1.35 var(--font-ko);color:#c4b7dc;margin:0;text-align:left
   }
-  .vn.sl.vn-cinema .vn-choices .choice .sl-tags{display:flex;flex-direction:row;flex-wrap:wrap;gap:0 .75em;max-width:none;justify-content:flex-start}
   .vn.sl.vn-cinema .vn-choices .opts .opt .pct{flex:none}
   .vn.sl.vn-cinema .vn-choices .song-row i{margin-right:.5em}
   /* 응원봉 막대 */
@@ -475,13 +471,13 @@
   .vn.sl.vn-cinema.vn-solo:not(.eval-cinema) .sl-base .vn-chwrap .vn-choices button{
     position:absolute;right:var(--vn-side);bottom:var(--vn-ctl);z-index:1;pointer-events:auto;box-sizing:border-box;
     display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;
-    width:max-content;max-width:30vw;min-width:var(--vn-go);min-height:var(--vn-go);margin:0;padding:6px 14px 6px 22px;
+    width:max-content;max-width:34vw;min-width:var(--vn-go);min-height:var(--vn-go);margin:0;padding:6px 14px 6px 22px;
     border:1.5px solid var(--fl-mint);border-radius:999px;color:var(--fl-mint);
     background:color-mix(in srgb,var(--vn-night) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--fl-mint) 40%,transparent);
     font:700 clamp(13px,3.6dvh,18px)/1.3 var(--font-ko);text-align:center;word-break:keep-all
   }
-  .vn.sl.vn-cinema.vn-solo:not(.eval-cinema) .vn-choices button .c-body{width:auto;text-align:center}
-  .vn.sl.vn-cinema.vn-solo:not(.eval-cinema) .vn-choices button .c-label{color:inherit;font:inherit}
+  .vn.sl.vn-cinema.vn-solo:not(.eval-cinema) .vn-choices button .c-body{width:auto;min-width:0;flex:0 1 auto;text-align:center;white-space:normal}
+  .vn.sl.vn-cinema.vn-solo:not(.eval-cinema) .vn-choices button .c-label{color:inherit;font:inherit;white-space:normal}
   .vn.sl.vn-cinema.vn-solo:not(.eval-cinema) .vn-choices button::before{content:none}
   .vn.sl.vn-cinema.vn-solo:not(.eval-cinema) .vn-choices button::after{
     content:'';flex:none;order:2;width:.5em;height:.5em;margin:0 4px 0 2px;border:solid currentColor;border-width:2px 2px 0 0;rotate:45deg

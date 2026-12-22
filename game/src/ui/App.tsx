@@ -27,7 +27,6 @@ import {Weekend08} from './FirstWeek08';
 import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './RunA2';
 import { pendingWork } from './work-summary';
-import { choiceInfo, liveEffects } from './scene-choice';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
@@ -630,14 +629,13 @@ function Options({ s, inc, choose, compact, scene }: { s: GameState; inc: Incide
         const open = optionOpen(s, o, R);
         const p = o.check ? chance(s, { ...o.check, members: inc.members }, R) : null;
         if(scene){
-          const hint=press?.lines.find(line=>line.id===o.id)?.text??optionHint(s,o,inc.members,R);
-          const summary=press&&({cover:(press.money?money(press.cost):'인맥 소모')+' · 재확산 시 피해 ↑',reveal:'팬 이탈 위험 · 신뢰 ↑',wait:'대응 없이 여론을 지켜본다'} as Record<string,string>)[o.id];
-          const raw=o.check?o.success:o.effects, eff=liveEffects(s,raw,inc.members); // 이미 끝에 닿은 값은 ↑ · ↓에서 뺌
-          const capped=Object.keys(eff??{}).length<Object.keys(raw??{}).length;
-          const reward=rewardHint(o.check?{check:o.check,success:eff,fail:liveEffects(s,o.fail,inc.members)}:{effects:eff});
-          const info=open?choiceInfo(eff,reward,o.check?(SKILL_NAME[o.check.skill]??o.check.skill):'',p)||(capped?'변화 없음':''):needText(o.need);
-          return <button key={o.id} class="opt" disabled={!open} title={hint} aria-description={hint} onClick={()=>choose(inc,o.id)}>
-            <span>{press?o.label.split(' — ')[0]:o.label}</span><small>{(open&&summary)||info||hint}</small>
+          // VN에서는 고르기 전에 무엇이 오르내리는지 보이지 않음(사용자 확정 2026-12-22). 비용 · 못 고르는 이유 · 설명만 보임
+          const spend=(o.check?o.success:o.effects)?.['co.balance']??0;
+          const note=!open?needText(o.need)
+            :!press?(spend<0?'비용 '+money(-spend):'')
+            :o.id==='cover'?(press.money?'비용 '+money(press.cost):'인맥 소모'):o.id==='wait'?'대응 없이 여론을 지켜본다':'';
+          return <button key={o.id} class="opt" disabled={!open} onClick={()=>choose(inc,o.id)}>
+            <span>{press?o.label.split(' — ')[0]:o.label}</span>{note&&<small>{note}</small>}
           </button>;
         }
         return (
