@@ -21,6 +21,30 @@ def dimensions(path):
     raise ValueError(path)
 
 
+# Use the display slot, never infer the expected ratio from the file dimensions.
+def expected_ratio(channel, file):
+    if channel in ('LINK', 'PULSE'):
+        return (1, 1)
+    if channel == 'LINK 원화':
+        return (2, 1) if file.startswith('art/link-cast/h-') else (1, 1)
+    if channel != 'VN':
+        return None
+    if file.startswith('art/story/'):
+        slot = file[len('art/story/'):]
+        if slot in ('dorm-am.webp', 'dorm-pm.webp', 'dorm-night.webp'):
+            return (9, 16)
+        if slot.startswith(('week2/', 'dorm/', 'paid-', 'settle-', 'pair-', 'prop-', 'weekly-')) or slot in (
+            'monthly-pass.webp', 'ceo-report.webp', 'ceo-week.webp', 'ceo-pay.webp',
+            'w1-02.webp', 'w1-08.webp', 'w1-10.webp', 'w1-16.webp', 'w1-36.webp',
+        ):
+            return (1, 1)
+    return (2, 1)
+
+
+def needs_resize(target, w, h):
+    return bool(w and h and target and w * target[1] != h * target[0])
+
+
 def inventory(game, index):
     base = Path(__file__).parent
     root = game / 'public'
@@ -39,10 +63,11 @@ def inventory(game, index):
         elif file and not size:
             state = '파일 누락'
         w, h = size or (0, 0)
-        target = 2 if channel == 'VN' else 1 if channel in ('LINK', 'PULSE') else None
+        target = expected_ratio(channel, file)
         rows.append(dict(channel=channel, key=key, name=name, file=file, event=event,
                          state=state, note=note, member=member, local=local, w=w, h=h,
-                         improve=bool(w and target and w != h * target)))
+                         ratio=("%d:%d" % target) if target else "",
+                         improve=needs_resize(target, w, h)))
 
     # The archive contains completed art, including scenes not yet approved for play.
     pack = json.loads((base / 'cg-bond-inventory.json').read_text(encoding='utf8'))

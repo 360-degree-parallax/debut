@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Codex · [#324](https://github.com/360-degree-parallax/debut/pull/324) 병합 기준 CG맵 359행 중 규격 오탐 63건 해소. [잔여 제작 계획](04-scenario/cg-production-plan.md)에 PULSE 7장과 본편 후보를 분리했다. 실제 원화·연결 변경이 없어 제작 합계와 M1~M5 판정 유지. 다음 검수는 T33-1과 T50-1의 장면 대조.
 2026-12-22 · [#331](https://github.com/360-degree-parallax/debut/pull/331) 병합 기준 · WEEK 03 〈한 명이 없는데요〉 확정본, 촬영×개인 영상 네 경로 저장 복귀, 밤 LINK와 팀명 파일 목록. 첫 화면 사진 → 통화 중 이름 → 첫 연습 → 팀명 검사 갱신. M1~M2 판정 유지. 다음 검수는 4회 확정 뒤 선택 대화와 월말 정산 복귀.
 
 2026-12-22 · Codex [#329](https://github.com/360-degree-parallax/debut/pull/329) 병합 · M1~M2 · 가로 화면 첫 출근과 이름 입력 복귀, 회차별 저장과 첫 월말 구매 안내 확인. 실스토어 구매·복원 및 4→5주 실결제 통과 전으로 플레이 판정 유지. [검수 범위](05-validation/weekly-prologue.md) · 판매처 미연결 시 5주차 진입 불가.
