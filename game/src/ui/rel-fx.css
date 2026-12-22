@@ -28,6 +28,12 @@
 .rf-msg{position:absolute;left:0;right:0;bottom:max(32%,calc(var(--vn-ctl) + var(--vn-read,0px) + 5px));display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.5dvh,7px);text-align:center}
 .vn.sl.vn-cinema .vn-relfx :is(h3,h1){color:var(--fl-pearl)}
 .vn.sl.vn-cinema .vn-relfx.down :is(h3,h1){color:#ffd3e0}
+/* 한 줄 답(작은 변화): 제목이 턱에 걸치지 않게 조금 작게 · 촘촘히 · 아래로. 화자 이름과는 10px 이상 */
+.vn.sl.vn-cinema .vn-relfx.small .rf-msg:not(.aside){gap:2px}
+.vn.sl.vn-cinema .vn-relfx.small .rf-msg:not(.aside) h3{font-size:clamp(15px,5.3dvh,24px)}
+@media (min-height:380px){
+  .vn.sl.vn-cinema .vn-relfx.small .rf-msg:not(.aside){bottom:max(calc(32% - 4px),calc(var(--vn-ctl) + var(--vn-read,0px) + 5px))}
+}
 .rf-msg.aside{left:max(3vw,env(safe-area-inset-left));right:auto;bottom:auto;top:max(17dvh,52px);align-items:flex-start;text-align:left;
   box-sizing:border-box;max-width:max(30vw,190px);padding:8px 12px;border-radius:14px;background:#0d0919cc}
 .rf-msg.aside .rf-row{flex-wrap:wrap;justify-content:flex-start;gap:4px 12px}

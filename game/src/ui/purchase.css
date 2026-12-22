@@ -1,30 +1,86 @@
-/* 유료판 구매 화면(DEC-189). FANLIGHT 토큰 · 화면 전체. 폰도 가로 화면만 씀. */
-dialog.buy { position: fixed; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; border: 0; padding: 0; background: var(--fl-pearl); color: var(--fl-plum); font-family: var(--font-ko); overflow: auto; }
-dialog.buy::backdrop { background: var(--fl-plum); }
-.buy-card { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto; column-gap: 24px; }
-.buy-art { grid-column: 1 / -1; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 22%; contain: size; }
-.buy-body { align-self: center; padding: 8px 0 12px max(20px, env(safe-area-inset-left)); }
-.buy h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.3; color: var(--fl-plum); }
+/* 유료판 구매 화면 · 산 직후(DEC-189 · 202). 가로 화면 전용 · 어두운 면. 기준 993×459. */
+dialog.buy { position: fixed; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; border: 0; padding: 0; overflow: hidden; background: #150e2a; color: #fff; font-family: var(--font-ko); word-break: keep-all; }
+dialog.buy::backdrop { background: #150e2a; }
+.buy p, .buy h2, .buy ul { margin: 0; padding: 0; }
+.buy ul { list-style: none; }
+.buy button:focus-visible, .buy a:focus-visible { outline: 2px solid var(--fl-mint); outline-offset: 2px; box-shadow: none; }
+.buy h2 { white-space: pre-line; font-size: clamp(19px, 6vh, 30px); font-weight: 800; line-height: 1.24; letter-spacing: -.04em; color: #fff; }
 .buy h2:focus { outline: none; box-shadow: none; }
-.buy h3 { margin: 10px 0 4px; font-size: 13px; color: var(--fl-plum-2); }
-.buy ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 12px; font-size: 14px; }
-.buy li::before { content: '✓ '; color: var(--fl-violet); font-weight: 700; }
-.buy p { margin: 0; }
-.buy-result { font-size: 14px; color: var(--fl-plum-2); }
-.buy-next { font-size: 14px; font-weight: 700; color: var(--fl-violet); }
-.buy-actions { display: grid; gap: 6px; align-content: center; padding: 10px max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 0; }
-.buy-price { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-time); }
-.buy-price s { font-size: 14px; color: var(--fl-plum-2); }
-.buy-price b { font-size: 24px; color: var(--fl-plum); }
-.buy-pending { font-size: 13px; font-weight: 700; }
-.wrap.app .buy .buy-actions button, .buy .buy-actions button { min-height: 44px; border-radius: 12px; font: 700 15px var(--font-ko); }
-.wrap.app .buy .buy-actions .buy-main, .buy .buy-actions .buy-main { background: var(--fl-violet); border: 1px solid var(--fl-violet); color: #fff; }
-.wrap.app .buy .buy-actions .buy-later, .buy .buy-actions .buy-later { background: #fff; border: 1px solid var(--fl-violet); color: var(--fl-violet); }
-.buy-note { font-size: 12px; color: var(--fl-plum-2); text-align: center; }
-@media (orientation: landscape) and (max-height: 430px) {
-  .buy h2 { font-size: 19px; }
-  .buy-body { padding-block: 6px; }
-  .buy h3 { margin-top: 6px; }
-  .buy ul { font-size: 13px; }
-  .buy-actions { gap: 4px; padding-top: 4px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+.buy-offer, .buy-done { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(244px, 34vw, 400px); }
+
+/* 왼쪽 예고 */
+.buy-reel { position: relative; min-width: 0; overflow: hidden; }
+.buy-scene { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; }
+.buy-scene.on { opacity: 1; }
+.buy-scene > img { width: 100%; height: 100%; object-fit: cover; }
+/* 네 명이 다 나와야 하는 장면: 칸 너비에 맞춰 위에 두고(자르지 않음) 아래는 어두운 면으로 이어 감 */
+.buy-scene.whole > img { height: auto; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.buy-reel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent 84%, #150e2a), linear-gradient(transparent 46%, #150e2ae8 82%, #150e2a); }
+.buy-caption { position: absolute; z-index: 1; left: max(3.4vw, env(safe-area-inset-left)); right: 12px; bottom: calc(clamp(48px, 13vh, 62px) + 20px + env(safe-area-inset-bottom)); text-shadow: 0 2px 16px #120c24; }
+.buy-caption b { display: block; font-size: clamp(21px, 7vh, 33px); font-weight: 800; letter-spacing: -.04em; line-height: 1.2; }
+.buy-caption span { display: block; margin-top: 4px; font-size: clamp(12.5px, 3.5vh, 16px); font-weight: 700; color: #e9dffa; }
+.buy-thumbs { position: absolute; z-index: 1; left: max(3.4vw, env(safe-area-inset-left)); right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 92px)); gap: clamp(6px, 1vw, 10px); }
+.wrap.app .buy .buy-thumbs button, .buy .buy-thumbs button { position: relative; height: clamp(48px, 13vh, 62px); min-height: 44px; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 11px; background: #2a1d4d; box-shadow: 0 0 0 1px #ffffff44; color: #fff; }
+.buy-thumbs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .6; }
+.buy-thumbs span { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 1px 3px; font: 800 11.5px var(--font-ko); letter-spacing: -.04em; white-space: nowrap; background: linear-gradient(transparent, #120c24f0 70%); }
+.wrap.app .buy .buy-thumbs button[aria-pressed=true], .buy .buy-thumbs button[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--fl-mint), 0 0 18px #bafffc77; }
+.buy-thumbs button[aria-pressed=true] img { opacity: 1; }
+
+/* 오른쪽 */
+.buy-side { display: flex; flex-direction: column; justify-content: safe center; gap: clamp(3px, 1.5vh, 9px); min-width: 0; min-height: 0; overflow-y: auto; padding: 8px max(3.2vw, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 6px; }
+.buy-side > * { flex: none; }
+.buy-result { font-size: clamp(11px, 3vh, 13px); font-weight: 700; color: var(--fl-mint); line-height: 1.35; }
+.buy-bar { position: relative; height: 9px; border-radius: 6px; background: #ffffff1f; }
+.buy-bar::before { content: ''; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(90deg, var(--fl-violet), var(--fl-mint)); box-shadow: 0 0 14px #bafffc66; }
+.buy-bar i { position: absolute; left: 0; top: 0; bottom: 0; min-width: 9px; border-radius: 6px; background: #fff; }
+.buy-done .buy-bar i { display: none; }
+.buy-weeks { display: flex; justify-content: space-between; gap: 8px; font-size: clamp(11.5px, 3vh, 13.5px); font-weight: 800; color: #d6c9ec; }
+.buy-weeks span:last-child { color: var(--fl-mint); }
+.buy-gets { display: grid; gap: clamp(1px, 1.2vh, 7px); }
+.buy-gets li { display: flex; gap: 8px; align-items: center; font-size: clamp(12px, 3.4vh, 15px); font-weight: 700; letter-spacing: -.02em; line-height: 1.35; }
+.buy-gets li::before { content: ''; flex: none; width: 5px; height: 10px; margin: -3px 4px 0 3px; border: solid var(--fl-mint); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.buy-price { display: flex; align-items: baseline; gap: 10px; font-weight: 800; }
+.buy-price s { font-size: clamp(12px, 3.4vh, 16px); color: #b9abd2; }
+.buy-price b { font-family: var(--font-display); font-size: clamp(25px, 7.6vh, 34px); line-height: 1; letter-spacing: -.02em; }
+.buy-price small { margin-left: 2px; color: inherit; font: 800 .56em var(--font-ko); }
+.buy-pending { font-size: clamp(11.5px, 3vh, 13px); font-weight: 700; line-height: 1.35; color: #ffd9a0; }
+.wrap.app .buy .buy-side .buy-main, .buy .buy-side .buy-main { width: 100%; height: auto; min-height: clamp(44px, 11.4vh, 52px); margin: 0; padding: 4px 10px; border: 0; border-radius: 26px; background: linear-gradient(135deg, #6a38c4, #8a4ee0); box-shadow: inset 0 0 0 1.5px var(--fl-mint), 0 0 24px #9358ea66; color: #fff; font: 800 clamp(14.5px, 4vh, 18px)/1.25 var(--font-ko); letter-spacing: -.02em; }
+.wrap.app .buy .buy-side .buy-main:disabled, .buy .buy-side .buy-main:disabled { opacity: .65; }
+.buy-links { display: flex; justify-content: center; gap: 6px; }
+.wrap.app .buy .buy-side .buy-later, .buy .buy-side .buy-later { min-width: 68px; min-height: 44px; margin: -2px 0; padding: 0 10px; border: 0; background: none; box-shadow: none; color: #d9ceee; font: 700 clamp(13px, 3.4vh, 14.5px) var(--font-ko); }
+.buy-note, .buy-legal { font-size: 11.5px; line-height: 1.35; color: #b9abd2; text-align: center; }
+a.buy-legal { min-height: 44px; display: grid; place-items: center; text-decoration: underline; }
+
+/* 산 직후 */
+.buy-done { background: radial-gradient(circle at 84% 40%, #35206a, #150e2a 60%); }
+.buy-tiles { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: clamp(7px, 2.6vh, 12px); min-width: 0; min-height: 0; }
+.buy .buy-tiles { padding: max(14px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom)) max(2.4vw, env(safe-area-inset-left)); }
+.buy-tiles li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0; overflow: hidden; padding: 0 8px 7px 11px; border-radius: 14px; box-shadow: 0 0 0 1px #ffffff2e; animation: buy-light .25s ease-out both; animation-delay: calc(var(--i) * .12s); }
+.buy-tiles li:nth-child(1) { grid-column: 1 / 17; grid-row: 1 / 3; }
+.buy-tiles li:nth-child(2) { grid-column: 17 / 31; grid-row: 1; }
+.buy-tiles li:nth-child(3) { grid-column: 17 / 31; grid-row: 2; }
+.buy-tiles li:nth-child(4) { grid-column: 1 / 11; grid-row: 3 / 5; }
+.buy-tiles li:nth-child(5) { grid-column: 11 / 21; grid-row: 3 / 5; }
+.buy-tiles li:nth-child(6) { grid-column: 21 / 31; grid-row: 3 / 5; }
+.buy-tiles img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.buy-tiles li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 34%, #120c24ee); }
+.buy-tiles b, .buy-tiles span { position: relative; z-index: 1; letter-spacing: -.04em; line-height: 1.28; }
+.buy-tiles b { font-size: clamp(12.5px, 3.6vh, 16.5px); font-weight: 800; }
+.buy-tiles span { font-size: clamp(11px, 2.9vh, 13px); font-weight: 700; color: #d9ccf0; }
+@keyframes buy-light {
+  from { filter: brightness(.3) saturate(.5); box-shadow: 0 0 0 1px #ffffff2e; }
+  to { filter: none; box-shadow: 0 0 0 2px var(--fl-mint), 0 0 18px #bafffc55; }
+}
+.buy-done.lit .buy-tiles li { animation: none; box-shadow: 0 0 0 2px var(--fl-mint), 0 0 18px #bafffc55; }
+.buy-finish { gap: clamp(8px, 3vh, 16px); }
+.buy-done:not(.lit) .buy-finish > * { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .buy-scene { transition: none; }
+  .buy-tiles li { animation: none; box-shadow: 0 0 0 2px var(--fl-mint); }
+}
+/* 아주 낮은 화면(568×320): 스크롤 없이 두 버튼까지. 결제 미연결 안내가 뜨면 평가 · 아래 한 줄은 접음 */
+@media (max-height: 340px) {
+  .buy-offer .buy-side { gap: 2px; padding-block: 4px; }
+  .buy-pending { font-size: 11px; line-height: 1.25; }
+  .buy-side:has(.buy-pending) :is(.buy-note, .buy-result) { display: none; }
 }

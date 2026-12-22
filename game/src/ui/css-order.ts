@@ -110,6 +110,7 @@ import './bx-channels.css';
 import './series.css';
 import './speed-picker.css';
 import './purchase.css';
+import './settings.css';
 import './bx-six.css';
 import './bx-utilities.css';
 import './team-one.css';

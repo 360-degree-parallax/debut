@@ -120,12 +120,12 @@ async function verify(width,height){
     await visible('.po-list');
     await tab('TEAM');
     await tap('.tm-gear');
-    await visible('.pref-layout');
-    await game.locator('.pref-layout nav button').nth(2).tap(); // 나이 확인 · 데이터 · 초기화 분류
+    await visible('.st-settings');
+    await game.locator('.st-tabs button',{hasText:'저장과 구매'}).tap(); // 나이 확인 · 데이터 · 처음부터 다시
     await tap('.me-entry');
     await visible('.sh-age-go');
     await back();
-    await visible('.pref-layout');
+    await visible('.st-settings');
     await back();
     await visible('.tm .nb-tabs');
     await game.locator('.tm .nb-tabs button',{hasText:'멤버'}).tap(); // HOME의 자원 칸으로 들어왔던 TEAM을 멤버 첫 화면으로

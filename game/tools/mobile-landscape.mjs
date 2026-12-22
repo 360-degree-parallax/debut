@@ -153,7 +153,7 @@ try {
     await game.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().tap();
     await game.locator('.devdock > summary').tap();
     await game.locator('.mtabs button').first().waitFor();
-    for (const tab of ['HOME','LINK','PULSE','POST','TEAM','STORE']) {
+    for (const tab of ['HOME','LINK','PULSE','POST','TEAM']) { // 유료판은 STORE가 없음(DEC-202)
       await game.locator('.mtabs button',{hasText:tab}).tap();
       await game.locator('main.tabbed .pane:visible').first().waitFor();
       assert.ok(await game.locator('main.tabbed').evaluate(el=>innerWidth>innerHeight && Math.abs(el.getBoundingClientRect().width-innerWidth)<1));

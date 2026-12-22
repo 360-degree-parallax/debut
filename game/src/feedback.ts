@@ -50,7 +50,7 @@ const routes = [
   ['.sl-drawer', 'notebook', null],
   ['.we-sheet', 'weekend', 'activity'],
   ['.call-modal', 'call', null],
-  ['.pref-layout', 'settings', null],
+  ['.st-settings', 'settings', null],
   ['[data-monthly], .eval-cinema, .evs', 'evaluation', 'result'],
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
@@ -129,7 +129,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     const shelf = containing('[data-store-shelf]')?.dataset.storeShelf;
     if (shelf === 'look') return { page, scene: 'costume' };
     if (shelf === 'packs') return { page, scene: 'tickets' };
-    if (shelf === 'pass' || shelf === 'full') return { page, scene: 'shop' };
+    if (shelf === 'pass') return { page, scene: 'shop' };
     const sub = containing('[data-store-page]')?.dataset.storePage;
     return { page, scene: sub && ['shop', 'attend', 'gacha', 'pass', 'costume', 'tickets', 'topup'].includes(sub) ? sub : null };
   }
