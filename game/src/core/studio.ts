@@ -1,3 +1,5 @@
+import {isFirstDuoDay} from './first-duo';
+import {duoActOf} from './duo-practice';
 import { WORK_TASK, openWork, workCardLock } from './member-work';
 import { collectPractice } from './gallery';
 import {weekRanges} from './week-growth';
@@ -319,7 +321,9 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     free.push(WORK_TASK);
   }
   const report=(x:Job)=>x.task==='co_report'&&x.approach==='plain'&&!x.card&&(w.week>0||s.firstWeek08?.free)&&studioDay(s)<5;
+  const firstDuo=isFirstDuoDay(s,R); // DEC-214: 첫 주에는 이 하루만 둘이 연습(네 명 각자 묶음)을 받음
   for(const j of jobs){
+    if(firstDuo&&duoActOf(j)==='duo'&&bundle(j).every(x=>x.task==='train_solo'&&x.duoSync&&!x.card))continue;
     if(!j.alongside?.length&&!j.watch)continue;
     const parts=bundle(j), ids=parts.flatMap(x=>x.members);
     // POST 현장 동행 중 같은 시간에 나머지 멤버만 연습. 일반 주문의 인원 규칙은 유지한다.
@@ -354,7 +358,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
       const h=s.hand?.cards.find(x=>x.uid===j.card);
       if(!h||taken.has(j.card)||h.task!==j.task||h.expires<s.day||h.members.join()!==j.members.join())return '이미 넣었거나 기한이 지난 제안이에요.';
       taken.add(j.card);
-    }else if(!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!j.ending&&!free.includes(j.task)&&!basics.some(x=>x.task===j.task&&x.approach===j.approach)&&!promoJob(s,j,R)&&!((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&R.weekBlocks.extraTasks.includes(j.task))&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
+    }else if(!(firstDuo&&duoActOf(j)==='duo')&&!(s.firstWeek08&&s.day===0&&joint&&i===1&&j.task===joint.job.task&&(shortIntro(s)||j.approach===joint.job.approach))&&!j.ending&&!free.includes(j.task)&&!basics.some(x=>x.task===j.task&&x.approach===j.approach)&&!promoJob(s,j,R)&&!((w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&R.weekBlocks.extraTasks.includes(j.task))&&!(j.task===FAN_TASK&&!fanJobBlock(s,j,R))&&!(i===0&&dilemma(s,w,R)&&(c===0&&j.members.join()==='T01'||c===2&&j.members.join()==='T03,T20')))return '지금은 잡을 수 없는 일정이에요.';
     if(dilemma(s,w,R)&&i===0&&((c===0&&j.members.join()!=='T01')||(c===2&&j.members.join()!=='T03,T20')))return '참여 인원이 달라졌어요.';
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';

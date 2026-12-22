@@ -4,6 +4,7 @@ import {useState} from 'preact/hooks';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {points} from '../core/points';
+import {SKILL_LABEL} from '../core/labels';
 import {art,colorOf} from './WeekBlocks';
 import {Face,UI,given,say} from './week-lights';
 import {signed} from './week-delta';
@@ -24,7 +25,7 @@ export function DuoFull({s,pair,label,done}:{s:GameState;pair:string[];label:str
   const rows=pair.map(id=>{
     const before=s.dayFlow!.before.members[id]?.skills,m=s.members.find(x=>x.id===id);
     const top=before&&m?(['vocal','dance','rap','allure'] as const).map(k=>({k,by:points(m.skills[k],R)-points(before[k]??m.skills[k],R)})).sort((x,y)=>y.by-x.by)[0]:undefined;
-    return {id,label:top?({vocal:'보컬',dance:'댄스',rap:'랩',allure:'매력'})[top.k]:'',by:top?.by??0};
+    return {id,label:top?SKILL_LABEL[top.k]:'',by:top?.by??0};
   });
   const video=!s.duoSync?.[key]?.video;
   return <div class={'duo-full'+(still?' is-still':'')} role="dialog" aria-modal="true" aria-label={say(UI.full.title,{A:given(s,a),B:given(s,b)})} onClick={()=>setStill(true)}>

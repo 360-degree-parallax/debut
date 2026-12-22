@@ -22,7 +22,7 @@ import {DUO_PRACTICE_TEXT,duoActOf,duoJob,duoLock,recommendDuo,videoJob,videoPai
 
 export type Focus='vocal'|'dance'|'rap'|'charm';
 export const FOCI:Focus[]=['vocal','dance','rap','charm'];
-export const FOCUS_LABEL:Record<Focus,string>={vocal:'보컬',dance:'댄스',rap:'랩',charm:'매력'};
+export const FOCUS_LABEL:Record<Focus,string>={vocal:SKILL_LABEL.vocal,dance:SKILL_LABEL.dance,rap:SKILL_LABEL.rap,charm:SKILL_LABEL.allure};
 /** 매력 연습은 매혹(allure) 축을 키운다. 개인 연습 · 외부 레슨의 방식 id */
 export const FOCUS_SKILL:Record<Focus,SkillId>={vocal:'vocal',dance:'dance',rap:'rap',charm:'allure'};
 const soloApproach=(f:Focus)=>f;

@@ -6,7 +6,7 @@ import {activityArt} from '../core/activity-art';
 import {MissionPicker,MissionVN} from './WeeklyMission';
 import {useLayoutEffect} from 'preact/hooks';
 import {dilemma,route,weeklyProgress,firstJoint} from '../core/studio';
-import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
+import {missionName,missionHint,needsSlate,prepareMissions,recommendMission,chooseMission} from '../core/mission-flow';
 import {DuoHome} from './Duo';
 import {nextAction} from "./week-goal";
 import {shortIntro} from '../core/tutorial-b';
@@ -57,7 +57,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const init=needsSlate(s,w);
-  useLayoutEffect(()=>{if(init)run(x=>prepareMissions(x,R))},[init,s.day]);
+  useLayoutEffect(()=>{if(init)run(x=>{prepareMissions(x,R);const w=x.studio,pick=w&&recommendMission(x,w,R);if(pick&&!w.mission?.selected)chooseMission(x,pick,R)})},[init,s.day]);
   const m=w.mission;
   if(init)return null;
   if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;

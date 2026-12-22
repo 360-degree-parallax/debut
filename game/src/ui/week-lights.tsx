@@ -56,3 +56,6 @@ export function Lines({s,groups}:{s:GameState;groups:string[][]}){
     {groups.flat().map(id=><i key={id} class="wl-dot" style={{'--x':x(id),'--c':colorOf(id)}} aria-hidden="true"/>)}
   </>;
 }
+
+/** 승인 시안의 선 화살표(뒤로) */
+export const Back=()=><svg class="wl-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>;

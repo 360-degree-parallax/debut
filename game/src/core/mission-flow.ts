@@ -128,6 +128,14 @@ export function prepareMissions(s:GameState,R:Rules){
   w.goal=4;
   s.studio=w;
 }
+/** DEC-210 주초에 골라 두는 추천 목표(일정 화면 한 줄에서 바꿈). 쉴 때면 회복, 아니면 rules weekDaily.goalPick에서 앞서는 것. 둘 다 없으면 이번 주 후보의 첫째. */
+export function recommendMission(s:GameState,w:StudioState,R:Rules):string|undefined{
+  const m=w.mission;
+  if(!m)return;
+  const open=m.slate.ids.filter(id=>!m.blocked.includes(id));
+  const tired=s.members.some(x=>x.state.stamina<R.studio.lowStamina);
+  return (tired&&open.includes('rest')?'rest':undefined)??R.weekDaily.goalPick.find(id=>open.includes(id))??open[0];
+}
 export function chooseMission(s:GameState,id:string,R:Rules){
   const w=s.studio,m=w?.mission,def=missionById(id);
   if(!w||!m||!def||!available(s,R)||s.day!==w.week*7||w.plan||w.receipts.length||w.started!==undefined||

@@ -11,7 +11,7 @@ import {rankBand} from '../core/week-growth';
 import {previewWeek} from '../core/week-preview';
 import {art,colorOf,face,roomBg} from './WeekBlocks';
 import {DayLights,type Pick} from './DayLights';
-import {UI} from './week-lights';
+import {Back,UI,say} from './week-lights';
 import {burstToday,duoSplits} from '../core/duo-practice';
 import {dayStart} from '../core/week-recommend';
 import {headline,memberRow,popGain,fandomGain,opinionGain,skillGain,staminaGain,signed,type Delta,type Headline} from './week-delta';
@@ -66,7 +66,7 @@ export function WeekPick({s,w,b,back,assign}:{s:GameState;w:StudioState;b:number
   const duoHot=options.some(o=>o.act.id==='duo'&&!o.error)&&duoSplits(s).flat().some(([x,y])=>burstToday(dayStart(s,w,R,F,b).at,R,x,y));
   return <div class={'wkd wkd-pick wb wb-pick'+(tab<3?' is-lights':'')} style={roomBg()}>
     <header class="wkd-head">
-      <button class="wb-back" aria-label="주간 일정" onClick={back}>‹</button><h2>{label}요일</h2><span class="wkd-space"/>
+      <button class="wb-back" aria-label="주간 일정" onClick={back}><Back/></button><h2>{label}요일</h2><span class="wkd-space"/>
       <div class="wkd-tabs wb-tabs" role="tablist">{UI.tabs.map((c,i)=><button key={c} role="tab" aria-selected={tab===i} disabled={i>2&&!options.some(o=>o.act.cat===i-1)}
         onClick={()=>open(i)}>{c}{i===1&&duoHot&&<mark>{UI.boostShort}</mark>}</button>)}</div>
     </header>
@@ -99,7 +99,7 @@ export function WeekPick({s,w,b,back,assign}:{s:GameState;w:StudioState;b:number
         </>}
         {!d&&<span class="wkd-space"/>}
         {error&&<p class="wb-error" role="alert">{error}</p>}
-        <button class="wb-cta" disabled={!pick||!!pick.error} onClick={()=>pick&&setError(assign(pick.act.id))}>{label}에 넣기</button>
+        <button class="wb-cta" disabled={!pick||!!pick.error} onClick={()=>pick&&setError(assign(pick.act.id))}>{say(UI.put,{날:label})}</button>
       </div>
     </div>}
   </div>;

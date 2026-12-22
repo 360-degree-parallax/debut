@@ -46,6 +46,7 @@
   "teamwork": "팀워크가 올라요",
   "recommend": "추천으로 채우기",
   "mission": "이번 주 목표",
+    "fixed": {"record": "녹화 시간 변경", "joint": "합동 연습"},
   "full": {
    "head": "{날}요일 둘이 연습",
    "title": "{A:와/과} {B:의} 호흡이 맞았어요",

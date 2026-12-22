@@ -35,7 +35,7 @@ const { openEval, closeWeekReport } = await load('/src/core/opening.ts');
 const { openIncidents, incidentDef, optionOpen } = await load('/src/core/incidents.ts');
 const { declineCall } = await load('/src/core/chat.ts');
 const { finishPersonalDay, personalDay, saveEdit, confirmWeek } = await load('/src/core/week-plan.ts');
-const { prepareMissions, chooseMission, finishIntro } = await load('/src/core/mission-flow.ts');
+const { prepareMissions, chooseMission, finishIntro, recommendMission } = await load('/src/core/mission-flow.ts');
 const { draft, available, chooseRoute, dilemma, route, answerCheckIn, pendingCheckIn } = await load('/src/core/studio.ts');
 const { openStory, answerStory } = await load('/src/core/studio-events.ts');
 const { dueReviews } = await load('/src/core/wordReview.ts');
@@ -61,6 +61,9 @@ const { pairKey } = await load('/src/core/model.ts');
 const BEST = process.env.BEST === '1';
 const { recommendWeek, dayStart } = await load('/src/core/week-recommend.ts');
 const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content' };
+// PMULT · DMULT: 연습 성장 배율 · 보충 연습 배율을 바꿔 잼
+if (process.env.PMULT) R.growth.practice.mult = Number(process.env.PMULT);
+if (process.env.DMULT) R.growth.practice.drillMult = Number(process.env.DMULT);
 const DAILY_PLAN = { 5: ['duo','duo','letter','duo','duo'], 6: ['joint','joint','letter','joint','joint'], 7: ['duo','joint','letter','duo','joint'], 8: ['practice','practice','letter','practice','practice'], 9: ['duo','practice','letter','joint','duo'] };
 const {bondView}=await load('/src/core/bond-scenes.ts');
 const { currentField, chooseField } = await load('/src/core/personal-settlement.ts');
@@ -253,7 +256,8 @@ function run(seed) {
   const planWeek = () => {
     prepareMissions(s, R);
     const m = s.studio?.mission;
-    if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
+    if (m && SCREEN[style]) { const id = !m.selected && recommendMission(s, s.studio, R); if (id) chooseMission(s, id, R); finishIntro(s.studio); }
+    else if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
     const base = draft(s, R);
     let w = base;
     const daily = DAILY_PLAN[style];

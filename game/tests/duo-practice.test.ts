@@ -4,7 +4,9 @@ import {pairKey} from '../src/core/model';
 import {resolveTask} from '../src/core/tasks';
 import {burstToday,duoDone,duoJob,duoOrder,duoSplits,recommendDuo,syncOf,videoJob} from '../src/core/duo-practice';
 import {actFor,assignBlock,blocksFilled,blockView,blockOptions,practiceFocus,WEEKDAYS} from '../src/core/week-blocks';
-import {draft} from '../src/core/studio';
+import {draft,issue,launch} from '../src/core/studio';
+import {advance} from '../src/core/day';
+import {firstDuoOpen,firstDuoPlaced,putFirstDuo} from '../src/core/first-duo';
 import {ensureHand} from '../src/core/hand';
 import {bundle} from '../src/core/week-grid';
 import {previewWeek} from '../src/core/week-preview';
@@ -79,5 +81,29 @@ describe('DEC-210 추천',()=>{
     const day=recommendDay(s,w,R,TEST_FIXTURE,0).pick!;
     expect(Object.values(day.focus).every(f=>f!=='charm')).toBe(true);
     expect(JSON.stringify(s)).toBe(before);
+  });
+});
+
+describe('첫 주 수요일 둘이 연습(DEC-214)',()=>{
+  const wed=()=>{const s=game(R.duoPractice.firstWeekDay);s.firstWeek08={personal:[],day3:'plan'} as never;return s};
+  it('그 하루만 열리고, 오전은 두고 오후에 넣으며, 하루를 돌리면 호흡이 1칸',()=>{
+    const s=wed();
+    expect(firstDuoOpen(s,R)).toBe(true);
+    expect(firstDuoOpen({...s,day:1},R)).toBe(false);
+    expect(firstDuoOpen({...s,day:3},R)).toBe(false);
+    const r=putFirstDuo(s,R);
+    expect(r.error).toBe('');
+    expect(r.next.jobs.map(j=>j.half)).toEqual(['am','pm']);
+    s.studio=r.next;
+    expect(firstDuoPlaced(s)).toBe(true);
+    expect(launch(s,draft(s,R),R)).toBe(true);
+    act.start(s);
+    for(let i=0;i<40&&s.phase==='running';i++)advance(s,60,R);
+    expect(Object.values(s.duoSync??{}).map(x=>x.n)).toEqual([1,1]);
+  });
+  it('다른 첫 주 날에는 묶음을 받지 않음',()=>{
+    const s=wed(),r=putFirstDuo(s,R);
+    s.day=3;
+    expect(issue(s,{...r.next,day:3},R)).not.toBe('');
   });
 });

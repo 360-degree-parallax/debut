@@ -25,7 +25,9 @@ function share(d:Delta,ids:string[]){
   const sum=ids.reduce((n,id)=>{const a=d.after.members.find(m=>m.id===id),b=d.before.members.find(m=>m.id===id);return n+(a&&b?avg(a)-avg(b):0)},0);
   return points(sum/Math.max(1,d.after.members.length),R);
 }
-export function DayLights({s,w,b,mode,assign}:{s:GameState;w:StudioState;b:number;mode:0|1|2;assign:Pick}){
+/** apply: 주간 블록 대신 다른 방식으로 넣는 날(첫 주 수요일)의 미리보기 편집본 */
+export type Apply=(duo?:DuoPlan)=>ReturnType<typeof assignBlock>;
+export function DayLights({s,w,b,mode,assign,apply}:{s:GameState;w:StudioState;b:number;mode:0|1|2;assign:Pick;apply?:Apply}){
   const label=BLOCKS[b]!.label;
   const start=useMemo(()=>dayStart(s,w,R,F,b),[s,w,b,s.day,s.minute]);
   // 이미 고른 날을 다시 열면 고른 짝 · 종목에서 시작
@@ -45,7 +47,7 @@ export function DayLights({s,w,b,mode,assign}:{s:GameState;w:StudioState;b:numbe
   const [first,setFirst]=useState('');
   const [error,setError]=useState('');
   const id=mode===1?'duo':act;
-  const run=(x:string)=>assignBlock(s,w,R,b,x,undefined,mode===1?plan:undefined,mode===0?focus:start.focus);
+  const run=(x:string)=>apply?apply(mode===1?plan:undefined):assignBlock(s,w,R,b,x,undefined,mode===1?plan:undefined,mode===0?focus:start.focus);
   const r=useMemo(()=>run(id),[s,w,b,id,plan,focus,mode]);
   const d=useMemo(()=>r.error?null:previewWeek(s,r.next,R,F).blocks[b]??null,[r]);
   const pairs=mode===1&&plan?duoSplits(s)[plan.split]??[]:[];
@@ -94,7 +96,7 @@ export function DayLights({s,w,b,mode,assign}:{s:GameState;w:StudioState;b:numbe
           onClick={()=>{setFocus({...focus,[m.id]:f});setError('')}}>{FOCUS_LABEL[f]}</button>)}</span>:<small>{gainOf(m.id)}</small>}
       </section>)}
       {mode===2&&<section class="wl-panel wl-team">{variants}
-        {!r.error&&<p><b>{UI.team}</b><em class={teamwork?'is-team':''}>{teamwork?UI.teamwork:effectOf(s,R,job).gain}</em></p>}</section>}
+        {!r.error&&<p><span class="wl-four">{s.members.map(m=><Face key={m.id} id={m.id}/>)}</span><b>{UI.team}</b><em class={teamwork?'is-team':''}>{teamwork?UI.teamwork:effectOf(s,R,job).gain}</em></p>}</section>}
       <div class="wl-go">
         <p>{d&&<><span>{UI.skill} <b class="tone-mint">{signed(skill)}</b></span>{stamina!==0&&<span>{UI.stamina} <b class={stamina<0?'tone-coral':'tone-mint'}>{signed(stamina)}</b></span>}</>}</p>
         <button class="wb-cta" disabled={!!r.error} onClick={()=>setError(assign(id,mode===1?plan:undefined,mode===0?focus:start.focus))}>{say(UI.put,{날:label})}</button>
