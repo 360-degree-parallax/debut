@@ -18,6 +18,7 @@ import {WeekendRoomEvidence} from './WeekendRoomEvidence';
 import {portraitUrl} from './Face';
 import {gateDay} from './VigorGate';
 import './weekend.css';
+import { faceArt } from './new-art';
 
 const tabs=['외출','자기계발','약속','조사'];
 const positions=['left top','right top','left bottom','right bottom'];
@@ -34,7 +35,7 @@ function CardArt({a,s}:{a:Activity;s:GameState}){
   const member=availableSources(s).find(c=>c.id===a.source)?.member;
   const kind=member?'멤버':a.source==='video'?'영상':a.source==='song'?'음원':'공지';
   return <span class="wke-file" data-kind={kind}>
-    {member?<img alt="" src={portraitUrl('roster/pixel/member-bust/'+member+'/neutral.webp')}/>:<i/>}
+    {member?<img alt="" src={portraitUrl(faceArt(member))}/>:<i/>}
     <em>{kind}</em>
   </span>;
 }

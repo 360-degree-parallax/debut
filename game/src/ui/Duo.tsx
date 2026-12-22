@@ -6,6 +6,7 @@ import {SKILL_LABEL} from '../core/labels';
 import {gradeOfScore} from '../core/grade';
 import {portraitUrl} from './Face';
 import './duo.css';
+import { ROOM_ART } from './new-art';
 
 const names:Record<string,string>={T01:'승재',T02:'태건',T03:'도하',T20:'준희',나:'나'};
 const speaker:Record<string,string>={승:'T01',태:'T02',도:'T03',준:'T20',나:'나'};
@@ -33,7 +34,7 @@ export function DuoHome({s,jobs,compact}:{s:GameState;jobs:Job[];compact?:boolea
     <summary><small>{scene.pair.map(id=>names[id]).join(' · ')}</small><strong>{scene.title}</strong></summary>
     <Lines scene={scene}/>
   </details>;
-  const art=portraitUrl('studio/'+place(scene)+'.webp');
+  const art=portraitUrl(ROOM_ART[place(scene)]!);
   return <details class="duo duo-home" key={scene.id}>
     <summary>
       <span class="duo-stage" style={{backgroundImage:'url('+art+')'}}>

@@ -22,6 +22,7 @@ import {levelsOf,markLevels,riseSince,seenLevels} from './manager-unlock';
 import {TEAM,fill} from './team-view';
 import {paidMode} from './edition-store';
 import EDITION from '../../data/edition-ui.json';
+import { faceArt } from './new-art';
 
 const STOP:Record<string,string>={
   weekend:'금요일까지 마쳤어요. 주말 일정을 확인해 주세요.',
@@ -49,7 +50,7 @@ const fmt1=(n:number)=>n.toLocaleString('ko-KR',{maximumFractionDigits:1});
 const signed=(n:number)=>(n>0?'+':n<0?'−':'')+fmt1(Math.abs(n));
 
 function Face({id}:{id:string}){
-  const path='roster/pixel/member-bust/'+id+'/neutral.webp';
+  const path=faceArt(id);
   return <span class="wk-face">{hasArt(path)?<img alt="" src={portraitUrl(path)}/>:<MemberFace id={id} size={24}/>}</span>;
 }
 

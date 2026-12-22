@@ -25,6 +25,7 @@ import { paidMode } from './edition-store';
 import { TEAM, fill, type TeamNav } from './team-view';
 import './office.css';
 import './team-office.css';
+import { ROOM_ART } from './new-art';
 
 type Run = (f: (s: GameState) => void) => void;
 const T = TEAM.office;
@@ -183,7 +184,7 @@ export function CompanyLedger({ s, run }: { s: GameState; run: Run }) {
 }
 
 // ── 시설 ────────────────────────────────────────
-const FACILITY_ART: Record<FacilityId, string> = { practice: 'art/story/w1-11.webp', booth: 'studio/record.webp' };
+const FACILITY_ART: Record<FacilityId, string> = { practice: 'art/story/w1-11.webp', booth: ROOM_ART.record! };
 export function Facility({ s, run }: { s: GameState; run: Run }) {
   const items = rules.companyGrowth.facilities.value;
   const ids = Object.keys(items) as FacilityId[];

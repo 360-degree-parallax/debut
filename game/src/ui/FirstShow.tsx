@@ -4,12 +4,13 @@ import { prefersReduced } from './fx-core';
 import { firstShowRenderer } from './first-show-render';
 import { playJingle } from './jingle';
 import type { JingleName } from './jingle-map';
+import { takeArt } from './new-art';
 
 const story = (id: string) => 'art/story/' + id + '.webp';
 const photos = {
   debut: [
     ...['home', 'w1-01', 'w1-10', 'w1-16', 'w1-09', 'w1-11', 'debut'].map(story),
-    ...['T01', 'T02', 'T03', 'T20'].map((id) => 'first-takes/' + id + '.webp'),
+    ...['T01', 'T02', 'T03', 'T20'].map(takeArt),
   ],
   win: [story('monthly-great'), story('debut')],
 };

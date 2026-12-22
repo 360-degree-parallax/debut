@@ -15,6 +15,7 @@ import {WeekGrid} from './WeekGrid';
 import {act,R} from '../game';
 import {editIntro} from '../core/tutscene';
 import {timeOpen,officialLeft} from '../core/feed';
+import { bustArt } from './new-art';
 
 type Props={initialIndex?:number;initialHalf?:'am'|'pm';finishEdit?:()=>void;s:GameState;w:StudioState;joint:Job;put:(w:StudioState)=>void;start:()=>void};
 export function FirstGrid(p:Props){
@@ -98,7 +99,7 @@ export function Pulse08({s,run}:SceneProps){
       <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 3h12v14l-6-4-6 4Z"/></svg>일단 보관</button>}
   </div>
   <div class="pi-cast">{s.members.map(m=>{
-    const path='roster/pixel/member-bust/'+m.id+'/neutral.webp';
+    const path=bustArt(m.id);
     const pending=reviewing&&m.id==='T03';
     return <div key={m.id} class={pending?'pi-pending':''}>
       <div class="pi-photo">

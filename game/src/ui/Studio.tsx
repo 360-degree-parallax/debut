@@ -51,6 +51,7 @@ const name=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name??'';
 const clock=(m:number)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const ids=['T01','T02','T03','T20'];
 import map from '../../data/studio-map.json';
+import { ROOM_ART } from './new-art';
 
 export function StudioScene({s,w,j,onPick,selected,speaker,cue,playback=false}:{playback?:boolean;speaker?:string;cue?:string;s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
   const [tab,setTab]=useState('');
@@ -91,7 +92,7 @@ export function StudioScene({s,w,j,onPick,selected,speaker,cue,playback=false}:{
     <div class="st-rooms">{rooms.map(r=>rooms.length===1?<b key={r.id}>{r.name}</b>:
       <button key={r.id} type="button" aria-pressed={current.id===r.id} onClick={()=>setTab(r.id)}>{r.name} · {people.filter(p=>p.room===r.id).length}</button>)}
       <time>{clock(s.minute)}</time></div>
-    <div class="st-scene" style={{backgroundImage:'url('+portraitUrl('studio/'+current.id+'.webp')+')'}}>
+    <div class="st-scene" style={{backgroundImage:'url('+portraitUrl(ROOM_ART[current.id]!)+')'}}>
       {visible.map(({m,i,mode,away,task,move},slot)=>{
         const motion=studioMotion(mode,task);
         const talking=speaker===m.id || (!speaker && motion==='talk' && j?.members[0]===m.id);
