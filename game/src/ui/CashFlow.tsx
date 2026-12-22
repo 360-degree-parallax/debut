@@ -5,7 +5,7 @@ import {R} from '../game';
 const won=(n:number)=>n.toLocaleString('ko-KR')+'원';
 export function CashFlow({s}:{s:GameState}){
  const f=cashFlow(s,R);
- return <section style={{fontSize:13,overflowWrap:'anywhere',marginBlock:12}}>
+ return <section class="ws-cashflow" style={{fontSize:13,overflowWrap:'anywhere',marginBlock:12}}>
   <strong>이번 주 자금</strong>
   {([['현재 잔고',s.company.balance],['남은 고정비',f.fixed],['시작 전 일정 비용',f.booked],['지출 후 예상 잔고',f.remaining]] as const).map(([label,value])=>
    <div key={label} style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:6,paddingBlock:5}}>
