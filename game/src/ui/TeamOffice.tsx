@@ -82,7 +82,7 @@ export function Office({ s, nav }: { s: GameState; nav: TeamNav }) {
     {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked', debuted ? undefined : shake)}
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
     <div class="to-foot">
-      <span class="to-res" data-office-money><b>{won(s.company.balance)}</b>{!paidMode() && <VigorChip />}</span>
+      <span class="to-res" data-office-money><b>{won(s.company.balance)}</b>{!paidMode() && <span class="to-vg">{T.vigor}<VigorChip /></span>}</span>
       <button class="to-work" data-office="work" onClick={() => nav.go('work')}>{T.work}</button>
     </div>
   </div>;
