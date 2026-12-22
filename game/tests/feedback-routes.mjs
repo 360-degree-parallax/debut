@@ -221,7 +221,9 @@ try {
     await check('weekend-room');
     await button('나가 보기');
     await check('weekend-activity');
-    await button('다녀오기');
+    while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
+    await p.locator('.wkr-answer').first().click();
+    while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
     await button('방으로');
     await check('weekend-room');
     // Existing feedback sheet, real preview and branch selection. Never submit a report.

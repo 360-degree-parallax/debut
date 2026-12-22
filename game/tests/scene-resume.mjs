@@ -40,7 +40,7 @@ try {
       ensureHand(s,R);prepareMissions(s,R);chooseMission(s,s.studio.mission.slate.ids[0],R);s.studio.mission.intro=null;
       s.calendar={comebacks:[],day0Weekday:0};s.firstWeek08={personal:[]};s.mode='active';
       // DEC-203: 2주차부터는 주말 방. 저장에 남은 옛 주말 장면(pendingScene)이 다시 나오는지 봄
-      if(mode==='weekend'){s.day=12;s.pendingScene={kind:'weekend',id:'out-0',day:12,hint:'이번 주 신보가 들어왔다.',result:'음반점 · 기획 +0.2'}}
+      if(mode==='weekend'){s.day=12;s.pendingScene={stage:'intro',kind:'weekend',id:'out-0',day:12,hint:'이번 주 신보가 들어왔다.',result:'음반점 · 기획 +0.2'}}
       if(mode==='night'||mode==='clean'||mode==='reply'||mode==='result'){s.phase='night';s.minute=1260;}
       ensureFeed(s,R).tasks=[];s.chat=null;s.incidents=[];s.hand=null;
       if(mode==='night'){
@@ -131,7 +131,9 @@ try {
   await p.locator('.wkr-scene').waitFor();
   await reload();
   await p.locator('.wkr-scene').waitFor();
-  await p.locator('.wkr-scene .wkr-go',{hasText:'다녀오기'}).click();
+  while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
+  // 앞에서 고른 이야기라 재회(답 없음): 「다녀오기」
+  await p.locator('.wkr-answer,.wkr-scene .wkr-go:not(.wkr-next)').first().click();
   const grown=await saved();
   await reload();
   await p.locator('.wkr-gain').waitFor();

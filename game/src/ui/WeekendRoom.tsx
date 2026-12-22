@@ -51,7 +51,8 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   if(a&&now.stage==='scene'){
     const person=a.tab===2,done=!!now.gain;
     const lines=done&&v.reaction.length?v.reaction:v.intro.length?v.intro:[{who:person?a.id:'',name:person?a.name:undefined,text:v.news}];
-    const at=Math.min(page,lines.length-1),last=at===lines.length-1;
+    // 반응 글이 없는 장면(재회)은 다 읽은 자리에서 그대로 성장을 보임
+    const at=done&&!v.reaction.length?lines.length-1:Math.min(page,lines.length-1),last=at===lines.length-1;
     const photo=person?undefined:a.tab===0?{'--wkr-art':url('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!,backgroundSize:'200% 200%'}
       :{'--wkr-art':url('activity-cards/'+STUDY_ART[a.id]+'.webp'),backgroundSize:'cover'};
     return <section class={'wkr wkr-scene '+(person?'is-person':'is-place')} data-pick={a.id}
