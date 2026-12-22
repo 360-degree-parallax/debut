@@ -1,6 +1,8 @@
 # DEBUT 프로젝트 관리
 
-2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md) · [WEEK 08~12](04-scenario/DEBUT-P08-P12.md). 병합된 #325의 월급과 연습실 예문을 8주차에 반영하고 9주차 진태건의 프로필 원고를 재집필했다. 10~12주차 2고 유지. 제작판 87/99, 충족 27/33 유지. 다음은 9주차 리딩.
+2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [WEEK 09 대본 확정](04-scenario/DEBUT-P08-P12.md) · [WEEK 10 촬영 기획](04-scenario/DEBUT-108-Weeks.md#p10-plan). 제작판 87/99, 충족 27/33 유지. 다음은 촬영 선택과 가족 공유 후속 리딩.
+
+2026-12-22 · Codex · `codex/pulse-five-1222` 병합 기준 PULSE 개인 피드 T16·J23 손, S14 홍채 보정 및 S01·T25 교체. 448×448 5장 확인. 기존 키와 노출 조건 유지로 제작 합계·플레이 판정 유지. 배포 후 파일 대조.
 
 2026-12-22 · Codex [#325](https://github.com/360-degree-parallax/debut/pull/325) 진행 · [WEEK 08 독백 예문과 검수 기준](00-bible/03-scenario.md#manager-work-fan) 두 장면을 추가하고 매니저 화법에서 연결했다. 문서 변경으로 제작판 87/99, 충족 27/33 유지.
 

@@ -1,6 +1,8 @@
 # DEBUT 본편 마일스톤
 
-2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md) · [WEEK 08~12](04-scenario/DEBUT-P08-P12.md). M1~M2 플레이 판정 유지. 대본 단계. 다음은 #326의 w08 도입 중복 방지, 정기권 응답, 9주차 단체 사진 요청과 10주차 후속 연결 확인.
+2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [WEEK 09 대본 확정](04-scenario/DEBUT-P08-P12.md) · [WEEK 10 촬영 기획](04-scenario/DEBUT-108-Weeks.md#p10-plan). M1~M2 플레이 판정 유지. 연결 시 w10 중복·사진 미수령·공유 보류 분기를 확인한다.
+
+2026-12-22 · Codex · `codex/pulse-five-1222` 병합 기준 PULSE 개인 피드 T16·J23 손, S14 홍채 보정 및 S01·T25 교체. 448×448 5장 확인. 기존 키와 노출 조건 유지로 제작 합계·플레이 판정 유지. 배포 후 파일 대조.
 
 2026-12-22 · Codex [#325](https://github.com/360-degree-parallax/debut/pull/325) 진행 · [WEEK 08 독백 예문과 검수 기준](00-bible/03-scenario.md#manager-work-fan) 추가. M1~M2 플레이 판정 유지. 다음 리딩에서 근무 이력과 관람 경험, 정기권 선택별 연결을 확인한다.
 

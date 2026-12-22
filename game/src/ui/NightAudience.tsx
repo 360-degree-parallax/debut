@@ -1,3 +1,4 @@
+import { memberColor } from './vn-logic';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {RULES} from '../core/config';
@@ -6,7 +7,6 @@ import './night-audience.css';
 
 const num=(v:number)=>v.toLocaleString('ko-KR',{maximumFractionDigits:1});
 const signed=(n:number)=>(n>0?'+':'')+num(n);
-const colors:Record<string,string>={T01:'#83afff',T02:'#ff908d',T03:'#ffda65',T20:'#c5a6ff'};
 
 export function NightAudience({s}:{s:GameState}){
  const {row,tags,top,incoming,topics,posts}=audience(s,RULES);
@@ -36,7 +36,7 @@ export function NightAudience({s}:{s:GameState}){
    {s.members.map(m=>{
      const n=share(row,m.id)!,old=share(prev,m.id);
      return <div class="aud-person" key={m.id}><strong>{m.name}</strong>
-       <div class="aud-track"><i style={{width:n+'%',background:colors[m.id]??'currentColor'}}/></div>
+       <div class="aud-track"><i style={{width:n+'%',background:memberColor(m.id)?.bg}}/></div>
        <b>{n}%</b><span>{old==null?'—':signed(n-old)+'%p'}</span></div>
    })}</>:<small>오늘 공개된 팬 글과 댓글, 게시판 제목에 멤버 이름이 아직 없어요.</small>}
    <div class="aud-head"><h3>PULSE 반응</h3><small>게시물 {posts}건 · 게시판 {topics}건</small></div>

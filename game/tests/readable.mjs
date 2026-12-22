@@ -1,0 +1,104 @@
+// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
+// 실행(game/에서): node tests/readable.mjs
+import {createRequire} from 'node:module';
+import {execSync} from 'node:child_process';
+import {createServer} from 'vite';
+
+const require=createRequire(import.meta.url);
+const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
+const server=await createServer({server:{host:'127.0.0.1',port:5196}});
+await server.listen();
+let browser;
+const bad=[];
+try {
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+  for (const [width,height] of [[667,375],[844,390],[1024,480],[1366,768]]) {
+    const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+    p.on('pageerror',e=>bad.push(width+' 오류: '+e.message));
+    p.setDefaultTimeout(10000);
+    const url=new URL('?dev&layoutProbe&freeze&seed=12345',server.resolvedUrls.local[0]);
+    await p.goto(url.href,{timeout:60000});
+    await p.locator('#hire-name').waitFor({timeout:60000});
+    const button=label=>p.locator('button:visible').filter({hasText:label}).first().click();
+    async function start(mode) {
+      await p.evaluate(async mode => {
+        localStorage.clear();
+        const {act,newStoryGame,R} = await import('/src/game.ts');
+        const {serialize} = await import('/src/core/save.ts');
+        const {ensureHand} = await import('/src/core/hand.ts');
+        const {prepareMissions,chooseMission} = await import('/src/core/mission-flow.ts');
+        const {ensureFeed} = await import('/src/core/feed.ts');
+        const {default:data} = await import('/data/feed.json');
+        const s = newStoryGame(3);
+        act.nameCompany(s,'일신기획');
+        act.prologue(s,'매니저','f','nerve');
+        act.t4.done(s,true);
+        act.t4.nameGroup(s,'OVERTIME');
+        act.t4.done(s,false);
+        s.day=7; s.hand=null; s.minute=R.dayStartMinute; s.phase='morning';
+        ensureHand(s,R);
+        prepareMissions(s,R);
+        chooseMission(s,s.studio.mission.slate.ids[0],R);
+        s.studio.mission.intro=null;
+        s.calendar={comebacks:[],day0Weekday:0};
+        s.firstWeek08={personal:[]};
+        s.mode='active';
+        if (mode==='weekend') s.day=12;
+        if (mode==='night') { s.phase='night'; s.minute=1260; }
+        const uid='draft:d7:T03';
+        ensureFeed(s,R).tasks=[{uid,member:'T03',item:data.drafts.findIndex(d=>d.topic==='word:2'),
+          day:7,kind:'draft',status:'open',chosen:null}];
+        s.inbox.push({id:'feed:'+uid,day:7,minute:480,channel:'mail',from:'T03',to:'manager',text:'PULSE에서 검수',read:false});
+        localStorage.setItem('debut-save',serialize(s));
+      },mode);
+      await p.goto(url.href,{timeout:60000});
+      await p.addStyleTag({content:'.devdock{display:none!important}'});
+      await p.locator('.mtabs').waitFor();
+    }
+    // 단색 바탕 위 글자만 잰다. 그림 · 그라데이션 위 글자와 비활성 버튼은 건너뜀.
+    const faint=()=>p.evaluate(()=>{
+      const rgb=c=>(c.match(/[\d.]+/g)??[]).map(Number);
+      const lum=c=>{const [r,g,b]=c.slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
+      const out=new Set();
+      const walk=document.createTreeWalker(document.querySelector('.pane-note'),NodeFilter.SHOW_TEXT);
+      while(walk.nextNode()){
+        const text=walk.currentNode.data.trim(), el=walk.currentNode.parentElement;
+        if(!text||!el.checkVisibility({opacityProperty:true,visibilityProperty:true})||el.closest(':disabled,option,select'))continue;
+        const layers=[];let base=null;
+        for(let n=el;n;n=n.parentElement){
+          const st=getComputedStyle(n);
+          if(st.backgroundImage!=='none')break;
+          const c=rgb(st.backgroundColor);
+          if((c[3]??1)===1){base=c;break;}
+          if(c[3]>0)layers.push(c);
+        }
+        if(!base)continue;
+        for(const c of layers.reverse())base=[0,1,2].map(k=>c[k]*c[3]+base[k]*(1-c[3]));
+        const fg=rgb(getComputedStyle(el).color), a=lum(fg), b=lum(base);
+        const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+        if(ratio<3)out.add(ratio.toFixed(2)+' '+el.tagName+'.'+el.className+' 「'+text.slice(0,18)+'」');
+      }
+      return [...out];
+    });
+    await start('day');
+    await button('수첩');
+    for(const name of ['업무','멤버','관계','기록','대본']){
+      await p.locator('.pane-note .nb-tabs button').filter({hasText:name}).first().click();
+      await p.evaluate(()=>document.querySelectorAll('.pane-note details').forEach(d=>{d.open=true;}));
+      await p.waitForTimeout(80);
+      for(const f of await faint())bad.push([width,'수첩',name,f].join(' '));
+    }
+    await start('day');
+    await button('주간표');
+    const back=p.locator('.hm-detail .pickback');
+    await back.waitFor();
+    const blocked=await back.evaluate(b=>{
+      const r=b.getBoundingClientRect();
+      return [.2,.5,.8].flatMap(x=>[.2,.5,.8].map(y=>[x,y])).filter(([x,y])=>!b.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y))).length;
+    });
+    if(blocked)bad.push(width+' 주간 일정 뒤로 버튼: 9점 중 '+blocked+'점이 가림');
+    await p.close();
+    console.log(width+'x'+height+' 확인');
+  }
+} finally { await browser?.close(); await server.close(); }
+if(bad.length){console.error(bad.join('\n'));process.exitCode=1;}
