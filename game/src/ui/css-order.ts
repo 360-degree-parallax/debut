@@ -22,6 +22,7 @@ import './pulse/buzz-note.css';
 import './pulse/word-review.css';
 import './pulse/review-cards.css';
 import './pulse/choice-cards.css';
+import './pulse/week-reaction.css';
 import './npc.css';
 import './wf2.css';
 import './people.css';

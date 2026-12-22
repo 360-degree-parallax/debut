@@ -46,5 +46,5 @@
   "post": { "back": "뒤로" },
   "profile": { "photos": "사진", "texts": "글", "count": "사진 {n}장 · 모은 사진 {m}장", "album": "사진첩 열기", "bonus": "검수로 받은 사진" },
   "savedTabs": ["모두", "사진", "문장", "관심 팬"],
-  "week": { "title": "이번 주 팬 반응", "followers": "팔로워", "fresh": "새로 글을 쓴 팬", "cheer": "응원", "blame": "비판", "voices": "팬들이 남긴 말", "next": "다음" }
+  "week": { "title": "이번 주 팬 반응", "followers": "팔로워", "fresh": "새로 글을 쓴 팬", "cheer": "응원", "blame": "비판", "voices": "이번 주 대표 글", "next": "다음" }
 }

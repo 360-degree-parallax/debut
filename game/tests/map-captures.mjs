@@ -157,8 +157,6 @@ try {
   await attempt('link-friends', async () => { await button('친구'); await p.locator('.lk-friend').first().click(); await shot('link-friends'); });
   await attempt('link-gallery', async () => { await button('사진첩'); await shot('link-gallery'); });
   await attempt('pulse-feed', async () => { await tab('PULSE'); await shot('pulse-feed'); });
-  await attempt('pulse-buzz', async () => { await button('BUZZ'); await shot('pulse-buzz'); });
-  await attempt('pulse-scoop', async () => { await button('SCOOP'); await shot('pulse-scoop'); });
   await start('day');
   await attempt('team', async () => { await tab('TEAM'); await shot('team'); });
   await attempt('settings', async () => { await p.locator('.tm-gear').click(); await shot('settings'); });

@@ -64,7 +64,7 @@ try {
     if (width === 390) {
       const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
       await tab('PULSE');
-      await game.locator('.pl-summary').first().waitFor();
+      await game.locator('.pu-stream .pu-row').first().waitFor();
       // 상태줄 · 본문 · 아래 탭 바탕은 화면 양 끝까지, 탭 단추는 노치 안전 여백 안에 둔다.
       assert.ok(await game.locator('nav.mtabs').evaluate(nav=>{
         const left=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--game-left'));
@@ -74,8 +74,16 @@ try {
         return left>0 && right>0 && edge('nav.mtabs') && edge('header.sbar') && edge('main.tabbed') &&
           buttons[0].left>=left-1 && buttons.at(-1).right<=innerWidth-right+1;
       }),'full-bleed tab bar inside safe area');
-      await game.locator('button.t-buzz').tap();
-      await game.locator('.bz-post').first().waitFor();
+      // DEC-199: PULSE는 한 줄기. 익명 글 · 기사 줄을 눌러 겹친 화면이 열리고 닫히는지 확인.
+      await game.locator('.pu-row[data-buzz] .pu-rowbody').first().tap();
+      await game.locator('.bz-detail').waitFor();
+      await game.locator('.bz-detail header button').last().tap();
+      await game.locator('.bz-detail').waitFor({state:'detached'});
+      if (await game.locator('.pu-row[data-scoop]').count()) {
+        await game.locator('.pu-row[data-scoop] .pu-rowbody').first().tap();
+        await game.locator('.pu-layer .pu-back').first().tap();
+        await game.locator('.pu-layer').waitFor({state:'detached'});
+      }
       const toggle=game.locator('.read-toggle');
       const checkExpand=async list=>{
         await toggle.tap();
@@ -83,17 +91,6 @@ try {
         await toggle.tap();
         assert.ok(await game.locator(list).first().isVisible());
       };
-      const second=game.locator('.bz-post').nth(1);
-      await second.tap();
-      await checkExpand('.bz-post');
-      assert.equal(await game.locator('#bz-title').textContent(),await second.locator('strong').textContent());
-      await game.locator('button.t-scoop').tap();
-      const lead=game.locator('.sc-detail');
-      await lead.waitFor();
-      assert.equal(await lead.locator('.sc-lineup picture').count(),4);
-      assert.ok(await lead.evaluate(el=>el.closest('.read-body').getBoundingClientRect().bottom<=document.querySelector('.mtabs').getBoundingClientRect().top+1));
-      await game.locator('.sc-story').first().tap();
-      await checkExpand('.sc-story');
       await tab('POST');
       await game.locator('.mail-body .po-scroll').waitFor();
       await checkExpand('.po-row');

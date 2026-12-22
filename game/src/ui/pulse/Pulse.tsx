@@ -145,7 +145,7 @@ export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: R
         </div>
       </div>
       {top && (
-        <div class="pu-layer">
+        <div class={top.t === 'review' ? 'pu-layer full' : 'pu-layer'}>
           {top.t==='buzz' && <BuzzDetail key={top.id} id={top.id} s={s} run={run} close={pop}/>}
           {top.t === 'article' && <ArticleScreen key={top.id} id={top.id} s={s} run={run} choose={choose} back={pop} />}
           {stack.map((layer,i)=>layer.t==='post'&&<div class="gp-layer" key={'post'+i} hidden={layer!==top}>
@@ -316,11 +316,11 @@ function SavedScreen({ s, run, nav, back, openArticle, openBuzz }: { s: GameStat
       <div class="fp-summary"><b>관심 등록 {favorites.length}명</b><span>상대에게 알려지지 않아요.</span></div>
       {changes.slice(0, 6).map(({ account: f, day, text }, i) => <button key={'c' + i} class="pu-fanrow fp-note" onClick={() => nav.openFan(f.id)}>
         <Avatar p={{ kind: 'fan', authorId: f.id, nick: f.nick }} size={36} /><span class="pu-fantx"><span class="pu-sub">DAY {day + 1} · @{f.handle}</span>{text}</span></button>)}
-      <ul class="feed-list pu-list inline">{(all ? accounts : favorites).map((f) => <li key={f.id} class="fp-row">
+      <ul class="feed-list pu-list inline">{(all || !favorites.length ? accounts : favorites).map((f) => <li key={f.id} class="fp-row">
         <button class="pu-fanrow" onClick={() => nav.openFan(f.id)}><Avatar p={{ kind: 'fan', authorId: f.id, nick: f.nick }} size={40} />
           <span class="pu-fantx"><span class="pu-l1"><b>{f.nick}</b><span class="pu-role">{f.type}</span></span><span class="pu-sub">@{f.handle} · {f.status}</span></span></button>
       </li>)}</ul>
-      <button class="pu-fanrow" onClick={() => showAll(!all)}>{all ? '관심 팬만 보기' : '팬 계정 찾기'}　›</button>
+      {favorites.length > 0 && <button class="pu-fanrow" onClick={() => showAll(!all)}>{all ? '관심 팬만 보기' : '팬 계정 찾기'}　›</button>}
       <ul class="feed-list pu-list inline"><PostList list={feedView(s, R, 'fav', 40)} empty={P.empty.fav} nav={nav} /></ul>
     </>}
   </Screen>;

@@ -84,13 +84,13 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     return { page: 'store', scene: product };
   }
   if (native?.matches('.wr-sheet')) {
-    if (app && newestVisible(app, '.we-room') && !newestVisible(app, '.wr[data-review], .proof-desk')) {
+    if (app && newestVisible(app, '.we-room') && !newestVisible(app, '.wr[data-review]')) {
       return { page: 'weekend', scene: 'evidence' };
     }
     const from = shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse';
     return { page: from, scene: containing('.wr-token') ? 'compare' : 'review' };
   }
-  const review = containing('.wr[data-review], .proof-desk');
+  const review = containing('.wr[data-review]');
   if (review) {
     const page = shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse';
     return { page, scene: review.dataset.comparing === 'true' ? 'compare' : 'review' };

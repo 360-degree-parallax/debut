@@ -97,7 +97,7 @@ async function verify(width,height){
     await back();
     await visible('.lk-tabs');
     await tab('PULSE');
-    await tap('[data-pulse-hub]');
+    await tap('[data-pulse-saved]');
     await visible('.pu-layer');
     await store();
     await visible(shelf);

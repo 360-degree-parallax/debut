@@ -182,12 +182,11 @@ export function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run })
     <div class="ftask urgent">
       <div class="post-head"><b>{t.why} 대응 — {t.member}</b></div>
       <p class="ptext">{t.text}</p>
-      <h3 class="pu-ask">{resp ? '알려야 할까' : '어떻게 할까'}</h3>
       {!resp ? (
         <div class="ftask-opts pu-choices row">
           {(['ignore', 'notice', 'legal'] as TrollChoice[]).map((c) => (
             <button key={c} class="pu-choice" data-troll={c} disabled={c === 'legal' && s.company.balance < cost} onClick={() => setResp(c)}>
-              {TROLL_LABEL[c]}{c === 'legal' ? <> · <Money v={cost} /></> : ''}
+              {TROLL_LABEL[c]}{c === 'legal' ? <> <Money v={cost} /></> : ''}
             </button>
           ))}
         </div>

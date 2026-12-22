@@ -40,7 +40,7 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
   };
   return <div class={'rr' + (o.ok ? '' : ' rr-miss')} role="dialog" aria-modal="true" aria-label={page === 0 ? R.comments : o.ok ? R.fixed : R.miss}>
     {page === 0 ? <div class="rr-comments" onClick={next}>
-      <header><b>{R.comments}</b><span class="rr-heart">♥ {Math.round((o.likes * step) / Math.max(1, total)).toLocaleString('ko-KR')}</span></header>
+      <div class="rr-head"><b>{R.comments}</b><span class="rr-heart">♥ {Math.round((o.likes * step) / Math.max(1, total)).toLocaleString('ko-KR')}</span></div>
       {o.trend && <p class="rr-trend">#{o.trend.word}　{o.trend.from ? render(UI.trendRise, { n: String(o.trend.from), m: String(o.trend.to) }) : render(UI.trendNewRank, { m: String(o.trend.to) })}</p>}
       <ul>{o.lines.slice(0, step).map((l, i) => <li key={i} style={{ '--tilt': `${(i % 2 ? 1 : -1) * (1 + (i % 3))}deg` }}>{l}</li>)}</ul>
     </div> : <div class="rr-values" onClick={next}>

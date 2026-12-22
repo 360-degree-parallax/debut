@@ -29,7 +29,7 @@ try {
     }
     assert.equal(await page.locator('[data-home-shop]').count(), 0, width + ' 윗줄 스토어 중복');
     for (const [label, selector] of Object.entries({
-      HOME: null, LINK: '.lk-tabs', PULSE: '.pu-subtabs', POST: '.po-filters',
+      HOME: null, LINK: '.lk-tabs', PULSE: null, POST: '.po-filters',
       TEAM: '.tm .nb-tabs', STORE: '.store146 nav .sh-sec', 수첩: '.pane-note .nb-tabs',
     })) {
       const key = width + ' ' + label;

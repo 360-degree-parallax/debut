@@ -233,33 +233,16 @@ try {
     }
     // 13. 검수
     if (await click(L('button:visible').filter({ hasText: /^반려하기$/ }), '반려하기 확인')) return true;
-    if (k.scene === 'compare' && await L('.wr-hold').count()) {
-      // 글자 검수(원문 유지형)에서 구절을 잘못 눌러 단서 대조가 열렸다 → 닫고 원문 유지로 돌아간다
-      state.keptOnce = false;
-      if (await click(L('button:visible').filter({ hasText: /^×$/ }), '단서 창 닫기 ×')) return true;
-    }
-    if (k.scene === 'compare') {
-      const q = L('.pd-quote:not([disabled]):visible');
-      if (!(await q.count())) state.qd = false;
-      if (await q.count() && !state.qd) { state.qd = true; if (await click(q, '기억할 한 줄 고르기', { nth: 2 })) return true; }
-      const ms = L('.pd-main:visible:not([disabled])');
-      for (let m = 0; m < await ms.count(); m++) {
-        const t = ((await ms.nth(m).textContent()) || '').trim();
-        const k2 = 'cmp|' + t; state[k2] = (state[k2] || 0) + 1;
-        if (state[k2] > 2) { state.rej = true; if (await click(L('button:visible').filter({ hasText: /^게시 반려$/ }), '게시 반려')) { state[k2] = 0; return true; } continue; }
-        if (await click(ms, 'pd-main 「' + t + '」', { nth: m })) return true;
-      }
-    }
     if (k.scene === 'review') {
-      const keep = L('button:visible').filter({ hasText: '원문 유지' });
-      const cta = visible('.wr-cta');
-      if (await cta.count() && await cta.first().isEnabled()) { if (await click(cta, '검수 확정 「' + (await label(cta)) + '」')) { state.keptOnce = false; return true; } }
-      if (await keep.count() && !state.keptOnce) { state.keptOnce = true; if (await click(keep, '원문 유지')) return true; }
-      state.keptOnce = false;
-      if (await L('button[data-word]').count()) {
-        if (await p.getByText('선택한 구절').count() === 0) { if (await click(L('button[data-word]'), '구절 하나 짚기')) return true; }
-        if (await click(p.locator('.pd-row:visible', { hasText: '준희의 부탁' }), '근거 「준희의 부탁」 열기')) return true;
-        if (await click(L('.pd-row:visible'), '근거 열기')) return true;
+      // 카드 검수(DEC-199): 고친 글이 보이면 올리기, 아니면 메모를 고르고 구절을 눌러 짝을 찾는다.
+      const cta = visible('[data-confirm]');
+      if (await cta.count()) { if (await click(cta, '검수 확정 「' + (await label(cta)) + '」')) return true; }
+      const cards = L('.rc-card[data-source]:visible'), phrases = L('[data-phrase]:visible');
+      const pairs = (await cards.count()) * (await phrases.count());
+      if (pairs) {
+        const n = (state.pair = (state.pair ?? -1) + 1) % pairs, per = await phrases.count();
+        await cards.nth(Math.floor(n / per)).click();
+        if (await click(phrases, '메모를 구절에 놓기', { nth: n % per, max: 99 })) return true;
       }
     }
     // 14. 연습 중 응답 대기

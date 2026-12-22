@@ -152,16 +152,17 @@ try {
     }
     async function compare(origin) {
       await check(origin+'-review');
-      await button('낮잠 자는 사진을');
-      await button('준희의 부탁');
-      await check(origin+'-compare');
+      // 메모를 고르고 구절을 눌러 맞는 짝을 찾는다(DEC-199 카드 검수).
+      const cards=p.locator('.rc-card[data-source]'), phrases=p.locator('[data-phrase]');
+      for(let c=0;c<await cards.count()&&!await p.locator('.rc-fixed').count();c++)
+        for(let i=0;i<await phrases.count()&&!await p.locator('.rc-fixed').count();i++){ await cards.nth(c).click(); await phrases.nth(i).click(); }
+      await p.locator('.rc-fixed').waitFor();
       // 아래 버튼 줄이 탭 바에 가리면 안 된다(2026-12-21 HOME에서 가렸던 일).
-      const covered=await p.locator('.pd-foot button').evaluateAll(list=>list.filter(b=>{
+      const covered=await p.locator('.rc-foot button').evaluateAll(list=>list.filter(b=>{
         const r=b.getBoundingClientRect();
         return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
       }).map(b=>b.textContent));
       if(covered.length)throw new Error(origin+' 검수 버튼이 가림: '+covered.join(', '));
-      await button('수첩 목록');
       await check(origin+'-review');
     }
     await start('day');
@@ -172,10 +173,6 @@ try {
     await start('day');
     await tab('PULSE');
     await check('pulse-feed');
-    await button('BUZZ');
-    await check('pulse-buzz');
-    await button('SCOOP');
-    await check('pulse-scoop');
     await tab('STORE');
     await check('store-shop');
     await button('실버 매');
@@ -200,7 +197,7 @@ try {
     await compare('post');
     await start('day');
     await tab('PULSE');
-    await button('멤버 글 검수');
+    await p.locator('.pu-strip.review').click();
     await compare('pulse');
     await start('night');
     await button('하루 마치기'); // 남은 일이 있으면 「하루를 마칠까요?」 한 장

@@ -1,13 +1,13 @@
 /* DEC-199 카드 검수 · 결과 화면. 가로 전용, 어두운 톤. */
-.wrap.app .wr.rc { display:grid; grid-template-rows:auto minmax(0,1fr) auto auto auto; gap:6px; padding:0 14px 6px; background:#111014; color:#f4f2f8; touch-action:manipulation; }
+.wrap.app .wr.wr.rc { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto auto auto; gap:6px; padding:0 14px 6px; background:#111014; color:#f4f2f8; touch-action:manipulation; }
 .wrap.app .wr.rc .rc-top { display:flex; align-items:center; gap:10px; min-height:46px; border-bottom:1px solid #322f3b; }
 .wrap.app .wr.rc .rc-top b { font-size:15px; }
 .wrap.app .wr.rc .rc-top small { margin-left:auto; color:#aaa6b6; }
 .wrap.app .wr.rc .rc-hold { min-width:56px; }
 .wrap.app .wr.rc .rc-post { display:flex; gap:14px; min-height:0; overflow:auto; scrollbar-width:none; }
-.rc-photo { flex:none; width:clamp(92px,22%,170px); align-self:flex-start; }
-.rc-photo img, .rc-private { display:block; width:100%; aspect-ratio:4/5; max-height:100%; object-fit:cover; border-radius:12px; }
-.rc-private { display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; font-size:12px; color:#aaa6b6; background:repeating-linear-gradient(135deg,#232029 0 8px,#2b2734 8px 16px); }
+.rc-photo { flex:none; width:clamp(92px,22%,170px); align-self:stretch; min-height:0; max-height:220px; }
+.rc-photo img, .rc-private { display:block; width:100%; height:100%; object-fit:cover; border-radius:12px; }
+.rc-photo .rc-private { display:flex; align-items:center; justify-content:center; text-align:center; padding:8px; font-size:12px; color:#aaa6b6; background:repeating-linear-gradient(135deg,#232029 0 8px,#2b2734 8px 16px); }
 .rc-photo.flip { animation:rc-flip .5s ease-out; }
 @keyframes rc-flip { from { transform:rotateY(90deg); } to { transform:none; } }
 .rc-text { flex:1; min-width:0; }
@@ -32,7 +32,7 @@
 
 .rr { position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; background:#171422; color:#f4f2f8; padding:12px 24px calc(10px + env(safe-area-inset-bottom)); word-break:keep-all; }
 .rr.rr-miss { background:#0c0c0f; }
-.rr header { display:flex; justify-content:space-between; font-size:16px; }
+.rr .rr-head { display:flex; justify-content:space-between; font-size:16px; }
 .rr-heart { color:#ff86ac; font-weight:700; }
 .rr-comments { flex:1; min-height:0; overflow:hidden; cursor:pointer; }
 .rr-trend { color:#99dfc8; margin:6px 0 0; }
@@ -43,7 +43,7 @@
 .rr-art { width:38%; height:100%; object-fit:cover; object-position:top; border-radius:14px; }
 .rr-miss .rr-art { filter:grayscale(.7) brightness(.6); }
 .rr-side { flex:1; min-width:0; overflow:auto; scrollbar-width:none; }
-.rr-side h2 { margin:4px 0 10px; font-size:20px; }
+.rr .rr-side h2 { margin:4px 0 10px; font-size:20px; color:#f4f2f8; }
 .rr-side ul { list-style:none; margin:0; padding:0; }
 .rr-side li { display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px solid #322f3b; animation:rr-in .25s ease-out; }
 .rr-side li span { flex:1; }
@@ -54,5 +54,9 @@
 .rr-photo { display:flex; gap:10px; align-items:center; margin:8px 0 0; }
 .rr-photo img { width:64px; height:80px; object-fit:cover; border-radius:8px; border:2px solid #99dfc8; }
 .rr .rr-next { flex:none; min-height:44px; border:0; background:none; color:#aaa6b6; font-size:13px; }
-@media (max-height:360px) { .rc-memo { font-size:12px; } .wrap.app .wr.rc .rc-card { min-height:66px; padding:6px 8px; } .wrap.app .wr.rc .rc-say { display:none; } .rr-side h2 { font-size:17px; margin-bottom:4px; } }
+@media (max-height:420px) { .wrap.app .wr.rc .rc-top { min-height:44px; } .wrap.app .wr.rc .rc-lines button { font-size:15px; } .rc-author { margin:2px 0; } .rc-memo { font-size:12px; } .wrap.app .wr.rc .rc-card { min-height:66px; padding:6px 8px; } .wrap.app .wr.rc .rc-say { display:none; } .rr-side h2 { font-size:17px; margin-bottom:4px; } }
 @media (prefers-reduced-motion:reduce) { .rr *, .rc * { animation:none !important; transition:none !important; } }
+@media (max-height:420px) {
+  .wrap.app .wr.rc .rc-lines { display:flex; flex-wrap:wrap; gap:2px; }
+  .wrap.app .wr.rc .rc-lines p { display:contents; }
+}
