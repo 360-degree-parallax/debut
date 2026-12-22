@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Codex · `codex/pulse-five-1222` 병합 기준 PULSE 개인 피드 T16·J23 손, S14 홍채 보정 및 S01·T25 교체. 448×448 5장 확인. 기존 키와 노출 조건 유지로 제작 합계·플레이 판정 유지. 배포 후 파일 대조.
+
 2026-12-22 · Codex [#325](https://github.com/360-degree-parallax/debut/pull/325) 진행 · [WEEK 08 독백 예문과 검수 기준](00-bible/03-scenario.md#manager-work-fan) 추가. M1~M2 플레이 판정 유지. 다음 리딩에서 근무 이력과 관람 경험, 정기권 선택별 연결을 확인한다.
 
 2026-12-22 · Codex · [#326](https://github.com/360-degree-parallax/debut/pull/326) 병합 기준 PULSE T33-1·T50-1 교체, 첫 팀 8·10·12주 단편 VN 3장과 CG맵 연결. 기존 아트 항목 내 작업으로 제작 합계·플레이 판정 유지. 다음 검수는 평가 양쪽 결과 이후 노출과 정식 대본 교체.
