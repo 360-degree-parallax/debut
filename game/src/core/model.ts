@@ -736,10 +736,13 @@ export interface FeedTask {
   status: 'open' | 'done';
   chosen: string | null;
   auto?: boolean; // 답이 없어 시한(day의 밤)에 멤버가 원문으로 올린 것
+  misses?: number; // 검수에서 메모를 잘못 놓은 횟수(연속 기록 판정)
 }
 export interface FeedState {
   openingCovered?: boolean; // 첫 주 공개분은 목록 삭제·만료 후에도 복원하지 않는다.
   scraps?: string[]; storyFaves?:string[]; storyLog?:Record<string,string>;
+  savedNews?: string[]; // 저장한 기사(메일 id)
+  streak?: number; bonusPhotos?: string[]; // 검수 연속 성공 · 그 보상 사진(data/pulse-bonus.json)
   personal?: import("./personal-pulse").PersonalState;
   photoShelf?: import("./pulsePhotos").Shelf; // 과거 저장은 첫 발행 때 생성
   seq: number;

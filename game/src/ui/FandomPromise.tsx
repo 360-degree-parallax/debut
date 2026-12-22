@@ -3,6 +3,7 @@ import { currentPromise, decidePromise } from '../core/fandom-promise';
 import type { GameState } from '../core/model';
 import { Pfp } from './Pfp';
 import './monthreport.css';
+import './pulse/choice-cards.css';
 
 export function PromiseLines({lines,id,name}:{lines:{who:string;text:string}[];id:string;name:string}) {
   const face=lines.findIndex(l=>l.who==='member');
@@ -27,10 +28,10 @@ export function FandomPromise({scene,run}:Props) {
       <p>{moving?'내일 다시 만나기로 했어요':result==='keep'?'약속을 지켰어요 · 신뢰도 ↑ · 호감도 ↑':'약속을 취소했어요 · 신뢰도 ↓ · 경계심 ↑'}</p>
       {result==='cancel' && <small>내일 홈에서 먼저 말을 걸 수 있어요.</small>}
       <button class="primary wide" onClick={()=>run(s=>act.promiseDone(s,key))}>일정 계속하기</button>
-    </div> : <div class="rv-intervene">
+    </div> : <div class="rv-intervene pu-cards">
       <button onClick={()=>run(s=>decidePromise(s,key,'keep'))}>{story.do}</button>
-      {!shifted && <button onClick={()=>run(s=>decidePromise(s,key,'move'))}>양해를 구하고 내일로 미룬다 <small>한 번만 · 관계 변화 없음</small></button>}
-      <button onClick={()=>run(s=>decidePromise(s,key,'cancel'))}>미안하다고 말하고 취소한다 <small>신뢰도 ↓ · 경계심 ↑</small></button>
+      {!shifted && <button onClick={()=>run(s=>decidePromise(s,key,'move'))}>양해를 구하고 내일로 미룬다 <small>한 번만</small></button>}
+      <button onClick={()=>run(s=>decidePromise(s,key,'cancel'))}>미안하다고 말하고 취소한다 </button>
     </div>}
   </section>;
 }

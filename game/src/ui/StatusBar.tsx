@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
-import { unlockDay } from '../core/opening';
 import { R } from '../game';
 import { GiftIcon } from './GiftIcon';
 import { HomeHeader } from './Home';
 import { Sheet } from './kit';
 import { resView } from './home-view';
 import { useShellRequest, menuItems, rewardAlertsOn, type MenuId } from './shell-nav';
-import { TutorialLock } from './TutorialLock';
 import { attendBadge, useWallet } from './wallet-store';
 import './statusbar.css';
 
@@ -20,7 +18,7 @@ interface Props {
 
 const MENU_SECTIONS = [
   { title: '오늘 운영', ids: ['weekly'] },
-  { title: '뉴스', ids: ['buzz', 'scoop'] },
+  { title: '뉴스', ids: ['pulse'] },
   { title: '보상', ids: ['attend'] },
 ] as const satisfies readonly { title: string; ids: readonly MenuId[] }[];
 
@@ -40,7 +38,7 @@ function MenuLauncher({ s, reward, close, go }: { s: GameState; reward: boolean;
                 {id === 'attend' && <GiftIcon />}
                 <span class="hm-menu-name">{m.label}</span>
                 {id === 'attend' && reward && <i class="bd" role="img" aria-label="오늘 받을 보상" />}
-                {m.locked && (m.lockNote === 'day2' ? <small class="tutorial-lock">DAY 2</small> : m.lockNote === 'practice' ? <small class="tutorial-lock">연습 후</small> : <TutorialLock day={unlockDay(s, 'social', R)} />)}
+                {m.locked && <small class="tutorial-lock">{m.lockNote === 'day2' ? 'DAY 2' : '연습 후'}</small>}
                 {!m.locked && <span aria-hidden="true">›</span>}
               </button>
             </li>;

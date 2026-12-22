@@ -13,12 +13,12 @@ export function FandomRepair({scene,run}:Props) {
     <small>DAY {scene.day+1} · {p.name} · 못다 한 얘기</small>
     <h2>{p.story.title}</h2>
     <PromiseLines lines={lines} name={p.name} id={p.id}/>
-    {stage==='open'? <div class="rv-intervene">
+    {stage==='open'? <div class="rv-intervene pu-cards">
       <button onClick={()=>run(s=>chooseRepair(s,key,'apologize'))}>{story.sorry}</button>
       <button onClick={()=>run(s=>chooseRepair(s,key,'skip'))}>{story.skip}<small>사과하지 않고 대화를 마친다</small></button>
     </div> : stage==='asked'? <>
       {eased && <small>경계심 ↓</small>}
-      <div class="rv-intervene">
+      <div class="rv-intervene pu-cards">
         <button onClick={()=>run(s=>chooseRepair(s,key,'act'))}>{story.action}</button>
         <button onClick={()=>run(s=>chooseRepair(s,key,'stop'))}>{story.stop}<small>여기까지 이야기한다</small></button>
       </div>

@@ -1,0 +1,7 @@
+/* DEC-199 팬덤 논쟁 · 약속 · 수습의 선택 = 악플 · 급한 기사와 같은 카드 틀. */
+.wrap.app .rv-intervene.pu-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+.wrap.app .rv-intervene.pu-cards button { min-height:64px; padding:10px 12px; text-align:left; border:1px solid #47414f; border-radius:12px; background:#232029; color:#f4f2f8; line-height:1.4; transform:rotate(-1deg); }
+.wrap.app .rv-intervene.pu-cards button:nth-child(even) { transform:rotate(1deg); }
+.wrap.app .rv-intervene.pu-cards button:focus-visible { outline:2px solid #c2a6ff; transform:none; }
+.wrap.app .rv-intervene.pu-cards button small { display:block; color:#aaa6b6; }
+.wrap.app .rv-intervene.pu-cards button:disabled { opacity:.45; }

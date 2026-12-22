@@ -41,17 +41,17 @@
 .wrap.app>nav.mtabs button:disabled {color:#74658a}
 .wrap.app .hm-head :focus-visible,.wrap.app>nav.mtabs button:focus-visible {outline:2px solid var(--fl-violet);outline-offset:-3px}
 .wrap.app:not(.solo-wrap)>main.tabbed {background:var(--t-bg)}
-.wrap.app main.tabbed :is(.pane-me.tm,.pane-note,.pane-chat.chat,.pane-news.post,.pane-news.pu) {
+.wrap.app main.tabbed :is(.pane-me.tm,.pane-note,.pane-chat.chat,.pane-news.post) {
   font-family:var(--font-ko);color-scheme:light;color:var(--fl-plum);background:var(--t-bg);border-color:var(--fl-line)
 }
-.wrap.app main.tabbed :is(.pane-me.tm>.office-brand,.pane-note>.bk-title,.chat-top,.pu .pu-bar,.po-top,.act-head){
+.wrap.app main.tabbed :is(.pane-me.tm>.office-brand,.pane-note>.bk-title,.chat-top,.po-top,.act-head){
   background:var(--clear-head);color:var(--fl-plum);border-color:var(--fl-line)
 }
-.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.pu .pu-subtabs,.pu .gp-tabs,.op-seg){
+.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.op-seg){
   background:white;border-color:var(--fl-line);color:var(--fl-plum-2)
 }
-.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.pu-subtabs,.gp-tabs) button {color:var(--fl-plum-2);border-color:transparent}
-.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.pu-subtabs,.gp-tabs) button:is(.on,[aria-selected=true],[aria-pressed=true]){
+.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters) button {color:var(--fl-plum-2);border-color:transparent}
+.wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters) button:is(.on,[aria-selected=true],[aria-pressed=true]){
   color:var(--fl-violet);border-color:currentColor;font-weight:700
 }
 .wrap.app .pane-note :is(.nb-body,.nb-index),.wrap.app .pane-me .nb-body {color:var(--fl-plum);background:var(--t-bg)}
@@ -72,14 +72,6 @@
 }
 .wrap.app .pane-news.post .po-top {margin-inline:-5.556%;padding-inline:5.556%}
 .wrap.app .pane-news.post .po-filters button.on {color:var(--po-accent)}
-.wrap.app main.tabbed .newspane.pu {
-  --pu-bg:#faf9ff;--pu-sub:var(--fl-plum-2);--pu-line:var(--fl-line);--pu-ac:var(--fl-violet);--pu-tx:var(--fl-plum)
-}
-.wrap.app .newspane.pu :is(.pu-body,.pulse,.pu-scrollbox,.pu-list,.pu-layer,.ps-wrap,.pu-screen,.ps-foot) {
-  background:var(--pu-bg);color:var(--pu-tx);border-color:var(--pu-line)
-}
-.wrap.app .newspane.pu .pu-notice {background:#f0ebff;color:var(--pu-ac);border-color:var(--pu-line)}
-.wrap.app .newspane.pu [data-pulse-write] span {color:white}
 
 /* 세부 화면에 직접 지정돼 있던 다크 팔레트와 보조 글자 대비 */
 .wrap.app main.tabbed .chat-top .lk-tabs {background:transparent}
@@ -114,14 +106,6 @@
 .wrap.app .gl-progress progress::-webkit-progress-bar {background:#e5dff0}
 .wrap.app .gl-progress progress::-webkit-progress-value {background:var(--fl-violet)}
 .wrap.app .gl-progress progress::-moz-progress-bar {background:var(--fl-violet)}
-.wrap.app .newspane.pu .bz-board {--mint:#116858;--weak:var(--fl-plum-2);--rule:var(--fl-line);color:var(--fl-plum)}
-.wrap.app .newspane.pu .sc-story {border-color:var(--fl-line);color:var(--fl-plum)}
-.wrap.app .newspane.pu :is(.sc-meta,.sc-status,.sc-copy small) {color:var(--fl-plum-2)}
-.wrap.app .newspane.pu .sc-meta b {color:#8a5210}
-.wrap.app .newspane.pu .sc-desk button.opt {background:white;color:var(--fl-plum);border-color:var(--fl-line)}
-.wrap.app .newspane.pu .sc-desk .opt :is(.pct,.lock) {color:var(--fl-plum-2)}
-.wrap.app .newspane.pu .pu-subtabs .t-buzz.on {color:#116858}
-.wrap.app .newspane.pu .pu-subtabs .t-scoop.on {color:#8a5210}
 
 /* 첫 주와 이후의 HOME. 작은 높이에서도 장소와 오늘 할 일을 먼저 볼 수 있게 한다. */
 .wrap.app .home-a .hm-scroll {background:linear-gradient(135deg,#fff8ff,#f2edff 60%,#eefbff)}

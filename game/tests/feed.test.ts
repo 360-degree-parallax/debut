@@ -136,8 +136,8 @@ describe('② 멤버 글 검수', () => {
     expect(st.inbox.some((m) => m.channel === 'news' && m.text.includes('회사 관리'))).toBe(true);
   });
 
-  it('그대로 두면 위험한 글은 가끔 사고(여론 −), 고치면 가드 조금', () => {
-    let risky = 0, fixedGuard = 0;
+  it('그대로 두면 위험한 글은 가끔 사고(여론 −), 고치면 경계심은 그대로 · 신뢰도가 오름', () => {
+    let risky = 0, fixedTrust = 0;
     for (let seed = 1; seed <= 12; seed++) {
       const st = newTestGame(seed);
       for (let i = 0; i < 6; i++) {
@@ -148,14 +148,16 @@ describe('② 멤버 글 검수', () => {
           act.feed.review(a, t.uid, 'ok');
           if (a.feed!.posts.at(-1)!.signal === 'draft_risky') { risky++; expect(a.group.opinion).toBeLessThan(op); }
           const g = mgr(st, t.member).guard;
+          const trust = st.members.reduce((n, m) => n + mgr(st, m.id).rapport, 0);
           act.feed.review(st, t.uid, 'fix');
-          if (mgr(st, t.member).guard > g) fixedGuard++;
+          expect(mgr(st, t.member).guard).toBeLessThanOrEqual(g);
+          if (st.members.reduce((n, m) => n + mgr(st, m.id).rapport, 0) > trust) fixedTrust++;
         }
         day(st);
       }
     }
     expect(risky).toBeGreaterThan(0);
-    expect(fixedGuard).toBeGreaterThan(0);
+    expect(fixedTrust).toBeGreaterThan(0);
   });
 
   it('답하지 않으면 다음 밤 멤버가 그냥 올림', () => {

@@ -30,16 +30,12 @@
  .wrap.app .tm .office-brand:not(.pref-head){font-style:normal}
  .wrap.app .tm .office-brand.pref-head{justify-content:flex-end}
  .wrap.app .tm .office-brand.pref-head small{display:none}
- .wrap.app .pane-news.pu .pu-bar{justify-content:flex-end}
- .wrap.app .pane-news.pu .pu-bar .pu-bar-r{margin-left:auto}
- .wrap.app .pane-news.pu .pu-subtabs button.on:after{display:none}
- .wrap.app :is(.pane-news.pu,.post.mail-reader,.pane-note.notebook,.pane-me.tm){
+ .wrap.app :is(.post.mail-reader,.pane-note.notebook,.pane-me.tm){
    --pearl-reader:radial-gradient(ellipse at 100% 95%,#dff8f4,transparent 67%),linear-gradient(130deg,#f1eaff,#f9f7ff 68%);
    --channel:var(--fl-violet);--wash:#eee7fd;color:var(--fl-plum);background:#fffdff;
  }
- .wrap.app .pane-news.pu{--channel:#ab305a;--wash:#fbeaf2}
  .wrap.app .post.mail-reader{--channel:#4055ba;--wash:#e9ecff}
- .wrap.app main.tabbed :is(.pu-bar,.po-top,.tm .office-brand,.notebook .bk-title){
+ .wrap.app main.tabbed :is(.po-top,.tm .office-brand,.notebook .bk-title){
    background:#fff!important;border:0;border-bottom:1px solid var(--fl-line);box-shadow:none;color:var(--fl-plum)
  }
  .wrap.app main.tabbed .pane-news.post .po-top :is(h1,h1 small,.read-toggle,.po-ico){
@@ -65,14 +61,6 @@
  .wrap.app .post.mail-reader .po-btn{border-radius:16px;font-weight:700}
  .wrap.app .post.mail-reader .po-btn.main:enabled{background:var(--channel);color:white}
  .wrap.app .post.mail-reader .po-btn:disabled{background:var(--fl-disabled-bg);color:var(--fl-plum-2);opacity:1}
- .wrap.app .pane-news.pu .pu-subtabs button{min-width:max(44px,var(--pl-row))}
- .wrap.app main.tabbed .pane-news.pu .pu-subtabs{margin-left:0;left:0;background:none}
- .wrap.app .pane-news.pu .pu-bar-r button.pu-ib:last-child{border-radius:16px;background:var(--channel);color:white}
- .wrap.app .pane-news.pu .pu-body{background:#fffdff}
- .wrap.app .pane-news.pu .pl-detail{background:var(--pearl-reader)}
- .wrap.app .pane-news.pu .pl-detail>p.pu-empty{display:grid;place-content:center;text-align:center;min-height:100%;margin:0;color:var(--fl-plum-2);line-height:1.6}
- .wrap.app .pane-news.pu .pu-notice{background:var(--wash);color:var(--channel);border:0;border-radius:14px}
- .wrap.app .pane-news.pu .pu-list [aria-current=true]{background:var(--wash);border-radius:14px;box-shadow:none}
  .wrap.app main.tabbed :is(.pu-subtabs,.po-filters,.pane-note .nb-tabs,.tm .nb-tabs) button:is(.on,[aria-selected=true]){
    background:none;color:var(--channel);border-color:transparent;box-shadow:inset 0 -3px var(--channel);border-radius:0;font-weight:800
  }
