@@ -562,7 +562,8 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
   const f: FanProfile | null = fanProfile(s, R, id);
   if (!f) return <Screen title="계정 기록" back={back}><p class="pu-empty">{P.empty.feed}</p></Screen>;
   const today = s.day;
-  const when = (day: number) => day >= today ? '오늘' : `${today - day}일 전`;
+  const H = UI.fanPage;
+  const when = (day: number) => day >= today ? H.today : H.ago.replace('{n}', String(today - day));
   const changes = (s.feed?.notes ?? []).filter(n => n.fan === id).slice(-2).reverse();
   const cover=fanArt(f.id,'cover');
   const posts=pulseView(s,R,200).filter(p=>!p.scheduled&&(view==='답글'?p.lines.some(l=>lineAuthor(s,l)?.id===id):
@@ -581,11 +582,11 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
           </button>
         </div>
         <div class="pd-history">
-          <h3>이 팬의 변화</h3>
+          <h3>{H.history}</h3>
           <ol>
-            <li><small>지금</small>{f.status}</li>
+            <li><small>{H.now}</small>{f.status}</li>
             {changes.map((n, i) => <li key={i}><small>{when(n.day)}</small>{n.text}</li>)}
-            {f.first && <li><small>보관 중인 가장 오래된 글 · {when(f.first.day)}</small>{f.first.text}</li>}
+            {f.first && <li><small>{H.oldest} · {when(f.first.day)}</small>{f.first.text}</li>}
           </ol>
         </div>
         <div class="pd-recent">
