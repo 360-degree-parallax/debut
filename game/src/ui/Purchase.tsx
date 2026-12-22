@@ -1,6 +1,7 @@
 // 유료판 구매 화면(DEC-189 · 190 · 202). 판매처(window.debutStoryStore, #329)가 연결되면 그쪽에서 가격 · 구매 · 복원을 받고,
 // 없으면 사기를 눌러도 결제 · 카드 정보 입력이 없고 시험판 이어 하기만 있음.
 // 왼쪽은 이후 이야기 예고(다섯 장면), 오른쪽은 가격과 버튼. 사거나 복원한 직후에는 「모두 열렸어요」를 한 번 보여 줌.
+import { num } from './week-delta';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import T from '../../data/edition-ui.json';
 import { freeWeeks, resolveStory, resumeWeek, salePrice, type StoryStore } from '../core/edition';
@@ -26,7 +27,7 @@ const still = () => stillArtOn(typeof matchMedia === 'function' && matchMedia('(
 function resultLine(s: GameState): string {
   const e = s.opening?.evals?.find((x) => x.step === 0 && !x.debut && x.seen);
   if (!e) return '';
-  return (e.pass ? T.resultPass : T.resultFail).replace('{avg}', String(points(e.avg, R))).replace('{target}', String(points(e.target, R)));
+  return (e.pass ? T.resultPass : T.resultFail).replace('{avg}', num(points(e.avg, R))).replace('{target}', num(points(e.target, R)));
 }
 
 /** 예고 다섯 장면. 저절로 넘어가고, 작은 그림을 누르면 거기서 멈춤. 화면이 숨으면 쉼. */
@@ -47,7 +48,7 @@ function Reel() {
   return (
     <div class="buy-reel" data-scene={T.scenes[at]!.id} data-auto={auto ? 'on' : 'off'}>
       {T.scenes.map((c, i) => (
-        <div key={c.id} class={'buy-scene' + (i === at ? ' on' : '')} aria-hidden={i !== at}>
+        <div key={c.id} class={'buy-scene' + (i === at ? ' on' : '') + ('whole' in c && c.whole ? ' whole' : '')} aria-hidden={i !== at}>
           <img src={portraitUrl(c.art, 0.66)} style={{ objectPosition: c.pos }} alt="" />
           <div class="buy-caption"><b>{c.title}</b><span>{c.sub}</span></div>
         </div>

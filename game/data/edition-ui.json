@@ -36,7 +36,8 @@
       "title": "드디어 데뷔해요",
       "sub": "계약서에 이름을 쓰고, 네 명이 한 팀이 돼요",
       "art": "art/story/debut.webp",
-      "pos": "30% 26%"
+      "pos": "30% 26%",
+      "whole": true
     },
     {
       "id": "album",
@@ -68,7 +69,8 @@
       "title": "2주년 무대에 서요",
       "sub": "네 명과 함께 달려온 2년의 무대",
       "art": "activity-cards/A09.webp",
-      "pos": "50% 24%"
+      "pos": "50% 24%",
+      "whole": true
     }
   ],
   "unlocked": {
