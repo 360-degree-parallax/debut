@@ -1,5 +1,7 @@
 # DEBUT · CHARACTER 인물과 관계
 
+[첫 팀 대화 바이블](06-voices.md) · 상대별 말높이, 인물별 반응과 채널 예시
+
 [제작 기준](README.md) · [DB](../01-database/README.md) · [분야별 원문](../02-reference/README.md#02-character)
 
 [여섯 인물 집필·검수 기준](#cast-review) · [인물 식별](#인물-식별)

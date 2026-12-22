@@ -1,5 +1,7 @@
 # DEBUT 제작 기준
 
+[첫 팀 대화 바이블](06-voices.md) · 상대별 말높이, 인물별 반응과 채널 예시
+
 [첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 1~12주 배포 기준, 13~108주 제작 예정 144건
 
 [GAME](01-game.md) · [CHARACTER](02-character.md) · [SCENARIO](03-scenario.md) · [UX/BX](04-ux-bx.md) · [ART](05-art.md)
