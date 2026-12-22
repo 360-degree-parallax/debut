@@ -49,7 +49,7 @@ import { LinkCard, LinkWork } from './LinkCard';
 import { LinkPreview } from './LinkPreview';
 import { useWide } from './link-wide';
 import { currentChoice, getDraft, sendDraft, setDraft, type Choice } from './link-drafts';
-import { linkLists, searchLinkRooms, unreadMine, type RoomItem } from './link-rooms';
+import { linkLists, searchLinkRooms, unreadLinkMessages, unreadMine, type RoomItem } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
@@ -188,7 +188,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const list = (
     <LinkList s={s} run={run} tab={tab} openRoom={enter} previewRoom={openPreview} openCard={setCard} picked={picked} intro={introRow}
       showFriends={linkTabs.button('friends').onClick} showAll={()=>setFilter('all')}
-      workspace={workspace} filter={filter} lists={visibleLists} query={workspace&&searchOpen?query:undefined} needsReply={needsReply}
+      workspace={workspace} filter={filter} lists={visibleLists} query={workspace&&searchOpen?query:undefined} needsReply={needsReply} unreadMessages={workspace?unreadLinkMessages(s):undefined}
       groupLock={!intro && groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
   );
   const detail = tab === 'chats'||tab==='fresh'

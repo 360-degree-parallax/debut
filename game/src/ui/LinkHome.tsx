@@ -91,7 +91,7 @@ function FriendRow({ r, open, picked }: { r: RoomItem; open: () => void; picked?
 }
 
 /** 대화 줄: 프사 · 이름(굵게) · 마지막 말 한 줄 · 안 읽음 빨간 원 */
-function ChatRow({ r, open, picked, workspace }: { r: RoomItem; open: () => void; picked?: boolean; workspace?:boolean }) {
+function ChatRow({ r, open, picked, workspace, unreadMessages=0 }: { r: RoomItem; open: () => void; picked?: boolean; workspace?:boolean; unreadMessages?:number }) {
   const clock=r.last<0?'':String(Math.floor(r.last%1440/60)).padStart(2,'0')+':'+String(r.last%60).padStart(2,'0');
   return (
     <li>
@@ -104,7 +104,7 @@ function ChatRow({ r, open, picked, workspace }: { r: RoomItem; open: () => void
         </span>
         {workspace?<span class="lk-row-status">
           {clock&&<time class="lk-row-time" dateTime={clock}>{clock}</time>}
-          {r.unread>0&&<span class="lk-row-unread" role="img" aria-label={`안 읽은 연락 ${r.unread}건`}>{r.unread}</span>}
+          {unreadMessages>0&&<span class="lk-row-unread" role="img" aria-label={`안 읽은 메시지 ${unreadMessages}개`}>{unreadMessages}</span>}
         </span>:<Count n={redN(r)} />}
       </button>
     </li>
@@ -124,13 +124,13 @@ function FreshGroup({ rows, count, picked, preview }: { rows: RoomItem[]; count:
   );
 }
 
-export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, openCard, showFriends, showAll, picked, groupLock, intro, workspace, lists, query, filter='all', needsReply=r=>r.badge?.kind==='action' }: { unreadOnly?:boolean;s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkSection; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; showFriends: () => void; showAll: () => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]}; workspace?:boolean;lists?:LinkLists;query?:string;filter?:LinkFilter;needsReply?:(r:RoomItem)=>boolean }) {
+export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, openCard, showFriends, showAll, picked, groupLock, intro, workspace, lists, query, filter='all', needsReply=r=>r.badge?.kind==='action', unreadMessages }: { unreadOnly?:boolean;s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkSection; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; showFriends: () => void; showAll: () => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]}; workspace?:boolean;lists?:LinkLists;query?:string;filter?:LinkFilter;needsReply?:(r:RoomItem)=>boolean;unreadMessages?:ReadonlyMap<string,number> }) {
   const L = lists??linkLists(s);
   const noMatch=!!query?.trim();
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
   if (tab === 'fresh') return <ul class="chat-rooms lk-list lk-fresh-list" data-lk-list="fresh" data-lk-fresh aria-label="새 연락">
     {L.fresh.length===0&&<li class="lk-welcome"><strong>{noMatch?'검색 결과가 없어요':'새 연락이 없어요'}</strong></li>}
-    {L.fresh.map(r=><ChatRow key={r.id} r={r} open={()=>previewRoom(r.id)} picked={picked===r.id} workspace/>)}
+    {L.fresh.map(r=><ChatRow key={r.id} r={r} open={()=>previewRoom(r.id)} picked={picked===r.id} workspace unreadMessages={unreadMessages?.get(r.id)}/>)}
   </ul>;
   if (tab === 'friends') {
     return (
@@ -168,7 +168,7 @@ export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, 
         {!noMatch&&filtered?<button type="button" onClick={showAll}>전체 대화 보기</button>:
           canContact&&<button type="button" onClick={showFriends}>친구 보기</button>}
       </li>}
-      {chats.filter(r=>r.id!==intro?.room.id).map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} workspace={workspace} />)}
+      {chats.filter(r=>r.id!==intro?.room.id).map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} workspace={workspace} unreadMessages={unreadMessages?.get(r.id)} />)}
     </ul>
   );
 }

@@ -113,7 +113,7 @@
 .wrap.app main.tabbed .pane-chat.chat :is(.chat-back,.chat-title,.link-tickets){
  background:transparent;border:0;color:var(--lk-ink);box-shadow:none
 }
-.wrap.app main.tabbed:has(.lk-workspace){padding:0}
+.wrap.app.tab-chat main.tabbed:has(.lk-workspace){padding:0}
 .wrap.app main.tabbed .pane-chat.chat.lk-workspace{padding:0;gap:0;color-scheme:light}
 .lk-choice-detail.is-concealed,.wrap.app .lk-workspace .chat-left.lk-a2-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap.app .pane-chat.lk-workspace .lk-listpane{background:var(--lk-paper);border-right:1px solid var(--lk-edge);padding:0;overflow:hidden}

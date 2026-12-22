@@ -107,6 +107,23 @@ export function searchLinkRooms(s:GameState,lists:LinkLists,query:string):LinkLi
   };
 }
 
+/** A-2 행에 표시하는 미열람 수신 메시지 수. 엔진의 미열람 묶음 및 배지는 그대로 둔다. */
+export function unreadLinkMessages(s:GameState):ReadonlyMap<string,number> {
+  const counts=new Map<string,number>();
+  if(!linkOpen(s,R))return counts;
+  const add=(id:string,n:number)=>{if(n)counts.set(id,(counts.get(id)??0)+n)};
+  for(const t of s.chat?.threads??[]){
+    if(t.read||t.kind==='call'||!arrived(s,t))continue;
+    const incoming=t.lines.filter(l=>l.from!=='manager'&&l.from!=='system'&&l.kind!=='note'&&l.kind!=='result'&&arrived(s,l));
+    add(t.room,incoming.length);
+  }
+  for(const m of s.inbox){
+    if(m.read||(m.channel!=='dm'&&m.channel!=='group')||!arrived(s,{at:m.day*1440+m.minute}))continue;
+    add(m.channel==='group'?'group':m.from,1);
+  }
+  return counts;
+}
+
 /** 하단 「메시지」 탭 숫자 = 대화 탭 숫자 + 새 연락 탭 숫자(+ 울리는 전화). 둘 다 0이면 예전 규칙(점 · 없음). */
 export function linkTabBadge(s: GameState): Badge {
   if(!linkOpen(s,R)) return null;
