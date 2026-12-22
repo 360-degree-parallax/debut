@@ -19,7 +19,7 @@ try {
     await page.goto(new URL('?dev&seed=12345',process.argv[2]).href);
     const game = page.frameLocator('iframe[title=DEBUT]');
     const input = game.locator('.start-photo');
-    await input.waitFor();
+    await input.evaluate(img=>img.decode());
     const check = async () => {
       await page.waitForFunction(()=> {
         const el = document.querySelector('iframe');
@@ -28,17 +28,19 @@ try {
         return Math.abs(r.width-innerWidth)<2 && Math.abs(r.height-innerHeight)<2;
       });
       assert.ok(await input.evaluate(el=>{
-        const title=document.querySelector('.hire-mark').getBoundingClientRect();
-        return innerWidth>innerHeight && title.right < el.getBoundingClientRect().left &&
-          document.querySelector('.start-go').getBoundingClientRect().bottom <= innerHeight+1;
+        const art=el.getBoundingClientRect();
+        const go=document.querySelector('.start-go').getBoundingClientRect();
+        return innerWidth>innerHeight && Math.abs(art.width-innerWidth)<2 &&
+          Math.abs(art.height-innerHeight)<2 && Math.abs(go.left+go.right-innerWidth)<2 &&
+          go.height>=44 && go.top>innerHeight/2 && go.bottom<=innerHeight+1;
       }));
     };
     await check();
     assert.ok(await input.evaluate(img=>img.naturalWidth>0));
-    await game.locator('.pro-gender button').first().tap();
     await page.setViewportSize({width:height,height:width});
     await check();
-    assert.equal(await game.locator('.pro-gender button').first().getAttribute('aria-pressed'),'true');
+    assert.equal(await game.locator('.pro-gender, .hire-pass').count(),0);
+    assert.ok(await game.locator('.start-go').isEnabled());
     await game.locator('.start-go').tap();
     await throughIntro(game,()=>page.setViewportSize({width,height}));
     await game.locator('.photo-home').waitFor();

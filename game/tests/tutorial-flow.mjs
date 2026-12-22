@@ -23,7 +23,7 @@ try {
   };
   await game.locator('.start-photo').waitFor();
   assert.equal(await game.locator('#hire-name').count(),0);
-  await game.getByText('여성',{exact:true}).tap();
+  assert.equal(await game.locator('.pro-gender').count(),0);
   await tap('.start-go');
   await scene('d1.pro-a');
   const first = await line();

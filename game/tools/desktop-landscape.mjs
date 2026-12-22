@@ -13,20 +13,22 @@ try {
   await page.goto(new URL('?seed=12345',process.argv[2]).href);
   const game=page.frameLocator('iframe[title=DEBUT]');
   await game.locator('.start-photo').evaluate(img=>img.decode());
-  await game.locator('.pro-gender button').first().click();
   async function fit(width,height){
     await page.setViewportSize({width,height});
     await page.waitForFunction(()=>{
       const f=document.querySelector('iframe'), r=f.getBoundingClientRect();
       const scale=Math.min(1,innerWidth/932,innerHeight/430);
-      return Math.abs(r.width-932*scale)<1 && Math.abs(r.height-430*scale)<1 &&
+      const stage=getComputedStyle(f.parentElement);
+      return parseFloat(stage.borderTopLeftRadius)>0 && stage.overflow==='hidden' &&
+        Math.abs(r.width-932*scale)<1 && Math.abs(r.height-430*scale)<1 &&
         Math.abs(r.left+r.right-innerWidth)<1 && Math.abs(r.top+r.bottom-innerHeight)<1 &&
         getComputedStyle(document.querySelector('#app')).backgroundColor==='rgb(219, 182, 255)' &&
         Math.abs(r.width/f.contentWindow.innerWidth-r.height/f.contentWindow.innerHeight)<0.01;
     });
   }
   await fit(1363,800);
-  assert.equal(await game.locator('.pro-gender button').first().getAttribute('aria-pressed'),'true');
+  assert.equal(await game.locator('.pro-gender, .hire-pass').count(),0);
+  assert.ok(await game.locator('.start-go').isEnabled());
   await game.locator('.start-go').click();
   await throughIntro(game,()=>fit(1897,850));
   await game.locator('.ph-switch').click();

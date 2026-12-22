@@ -135,7 +135,6 @@ try {
   await attempt('onboarding', async () => { await fresh(); await p.locator('.start-photo').waitFor(); await hideDev(); await shot('onboarding'); });
   await attempt('visual-novel', async () => {
     await fresh(); await p.locator('.start-photo').waitFor(); await hideDev();
-    await p.locator('.pro-gender button').filter({ hasText: '여성' }).click();
     await p.locator('.start-go').click();
     await p.locator('.vn-next').first().waitFor();
     await shot('visual-novel');

@@ -1,6 +1,6 @@
 import {SlotDesk} from './SlotDesk';
 import { useState } from 'preact/hooks';
-import type { GameState, ManagerGender } from '../core/model';
+import type { GameState } from '../core/model';
 import { act, R } from '../game';
 import { checkStartName, submitOnEnter } from './start-form';
 import T from '../../data/start-ui.json';
@@ -9,13 +9,20 @@ import './start-form.css';
 type Run = (f: (s: GameState) => unknown) => void;
 export function StartForm({ run, group=false }: { run: Run; group?:boolean }) {
   const [raw, setRaw] = useState('');
-  const [gender, setGender] = useState<ManagerGender | null>(null);
   const [error, setError] = useState<string | null>(null);
   const field = checkStartName(raw, R);
   const problem = field.error || error;
+  if (!group) return (
+    <section class="start-form title-art" aria-label="데뷔만 시키고 퇴사하겠습니다">
+      <img class="start-photo" src="art/story/w1-01.webp" alt="연습실에 모인 네 멤버" draggable={false} />
+      <button type="button" class="start-go" onClick={() => run(s => act.tut.gender(s, 'f'))}>
+        <span>게임 시작</span>
+      </button>
+      <SlotDesk/>
+    </section>
+  );
   const go = () => {
-    if(group){if(field.name)run(s=>setError(act.nameGroup(s,field.name)));return}
-    if(gender)run(s=>act.tut.gender(s, gender));
+    if (field.name) run(s => setError(act.nameGroup(s,field.name)));
   };
   return (
     <section class="start-form hire" aria-label={T.office + " " + T.title}>
@@ -32,26 +39,18 @@ export function StartForm({ run, group=false }: { run: Run; group?:boolean }) {
         <div class="hire-strap" aria-hidden="true" />
         <div class="hire-inner">
           <div class="hire-brand"><strong>{T.office}</strong><span>STAFF</span></div>
-          <h1 id="hire-title">{group?'그룹 이름 정하기':T.title}</h1>
-           {!group && <img class="start-photo" src="art/story/w1-01.webp" alt="연습실에 모인 네 멤버" />}
-          {group && <><label for="hire-name">그룹명<span>{field.length} / {R.naming.maxLen}</span></label>
+          <h1 id="hire-title">그룹 이름 정하기</h1>
+          <label for="hire-name">그룹명<span>{field.length} / {R.naming.maxLen}</span></label>
           <input id="hire-name" value={raw} placeholder="그룹 이름" autocomplete="off"
             aria-describedby="hire-feedback" aria-invalid={!!problem}
             onInput={e => { setRaw(e.currentTarget.value); setError(null); }}
             onKeyDown={e => { if (submitOnEnter(e)) go(); }} />
           <div id="hire-feedback" role="status" class={problem ? 'invalid' : ''}>
             {problem}
-          </div></>}
-          {!group&&<div role="group" aria-label={T.gender}>
-            <div>{T.gender}</div>
-            <div class="pro-gender">
-              {([['f','여성'],['m','남성']] as const).map(([k,l]) =>
-                <button key={k} aria-pressed={gender === k} onClick={() => setGender(k)}>{l}</button>)}
-            </div>
-          </div>}
+          </div>
           <div class="hire-code" aria-hidden="true"><i />ILSHIN　/　001</div>
         </div>
-        <button class="start-go" disabled={group ? !field.name : !gender} onClick={go}>{group?'시작하기':'게임 시작'}<span aria-hidden="true">→</span></button>
+        <button class="start-go" disabled={!field.name} onClick={go}>시작하기<span aria-hidden="true">→</span></button>
       </div>
     </section>
   );
