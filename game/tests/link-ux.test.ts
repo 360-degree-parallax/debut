@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ensureChat } from '../src/core/chat';
 import { act, newTestGame } from '../src/game';
-import { linkLists, linkTabBadge, previewLines } from '../src/ui/link-rooms';
+import { linkLists, linkTabBadge, previewLines, unreadLinkMessages } from '../src/ui/link-rooms';
 import { chatTabCount } from '../src/ui/LinkHome';
 import { clearDrafts, currentChoice, getDraft, isCommitEnter, sendDraft, setDraft, type Choice } from '../src/ui/link-drafts';
 import { GALLERY, galleryDef, galleryItems, photoId, syncGallery } from '../src/ui/gallery-defs';
@@ -34,6 +34,38 @@ function world(): GameState {
 }
 
 describe('LINK 대화 배지 = 대화 + 새 연락(중복 없이)', () => {
+  it('A-2 목록은 방/스레드가 아닌 도착한 미열람 수신 메시지 수를 표시한다',()=>{
+    const st=world(), member=st.members[0]!.id, ch=ensureChat(st);
+    st.phase='morning';
+    const at=st.day*1440+st.minute;
+    const first=ch.threads.find(t=>t.room===member)!;
+    first.lines.push(
+      {at,from:member,text:'두 번째 받은 말'},
+      {at,from:'manager',text:'내가 한 말'},
+      {at,from:'system',text:'시스템 메시지'},
+      {at,from:member,text:'알림',kind:'note'},
+      {at,from:member,text:'결과',kind:'result'},
+      {at:at+1,from:member,text:'아직 미래인 줄'},
+    );
+    ch.threads.push(
+      {...thread(member,'member',true),id:'already-read'},
+      {...thread(member,'member',false),id:'phone-record',kind:'call'},
+      {...thread(member,'member',false),id:'future-thread',at:at+1},
+    );
+    const inbox={day:st.day,minute:st.minute,from:member,to:'manager',text:'받은편지함 연락',read:false};
+    st.inbox=[
+      {...inbox,id:'direct',channel:'dm'},
+      {...inbox,id:'group',channel:'group'},
+      {...inbox,id:'read',channel:'dm',read:true},
+      {...inbox,id:'future',channel:'dm',minute:st.minute+1},
+    ];
+    const before=JSON.stringify(st);
+    const count=unreadLinkMessages(st);
+    expect(count.get(member)).toBe(3);
+    expect(count.get('group')).toBe(1);
+    expect(count.get('producer')).toBe(1);
+    expect(JSON.stringify(st)).toBe(before);
+  });
   it('미확인 2방 + 새 연락 3방 = 5 · 미리보기는 그대로 5 · 한 방을 실제로 열면 4', () => {
     const st = world();
     const L = linkLists(st);
