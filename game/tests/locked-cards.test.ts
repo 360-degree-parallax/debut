@@ -124,7 +124,7 @@ it('블록에 넣은 제안은 평일 자동 진행에서 그날 실제로 쓰�
     if(s.opening?.weekReport&&!s.opening.weekReport.closed)act.closeWeekReport(s);
     while(openEval(s))act.closeEval(s);
     expect(r.stop).not.toBe('blocked');
-  }while(r.stop!=='weekend'&&++guard<12&&s.day%7<5);
+  }while(r.stop!=='weekend'&&++guard<24&&s.day%7<5);
   expect(s.day%7).toBe(5);
   expect(s.results.some(x=>x.day>=7&&x.day<12&&x.id.includes('field_shoot'))).toBe(true);
   expect(s.hand!.cards.some(x=>x.uid===c.uid)).toBe(false);

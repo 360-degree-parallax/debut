@@ -106,20 +106,20 @@ export function goOut(s:GameState,R:Rules){
   else v.now.stage='scene';
   return true;
 }
-/** 답을 고름: 성장은 주말에 한 번만. 값은 지금 규칙 그대로(outingXp · meetingXp · studyXp) */
+/** 답을 고름: 성장은 주말에 한 번만. 한 번뿐이라 양은 방 전용 값(rules weekendRoom.xp, DEC-207) */
 export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
   const room=s.weekendRoom,v=roomView(s);
   if(!room||!v?.a||v.now.gain||(!direct&&v.now.stage!=='scene')||!roomDay(s,R))return false;
   if(!direct&&(v.answers.length?!v.answers[answer]:answer!==-1))return false;
   const a=v.a,id='weekend:'+s.day+':am';
   const study=a.tab===1?studies.find(x=>x.skill===a.skill):undefined;
-  const by=study?study.xp:a.tab===0?R.weekPlan.outingXp:R.weekPlan.meetingXp;
+  const by=R.weekendRoom.xp[study?'study':a.tab===0?'outing':'meeting'];
   if(personalDay(s)){
     // 주간 기록(이번 주에 한 개인 일정)에도 남김. 학습 경험은 completeStudy 한 곳에서
     const w=draft(s,R),slot=s.day%7+'-am';
     (w.personal??={})[slot]=storeLabel(a);s.studio=w;
     s.firstWeek08!.weekend={day:s.day,am:a.name,pm:a.name,result:a.name};
-    if(study)completeStudy(s,R,'am');
+    if(study)completeStudy(s,R,'am',by);
   }
   if(!study||!personalDay(s))
     applyEvent(s,{id,kind:'weekend',day:s.day,minute:s.minute,deltas:[{kind:'xp',skill:a.skill!,by}],contacts:[],memories:[],log:a.name},R);
