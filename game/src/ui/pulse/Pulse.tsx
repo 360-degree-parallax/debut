@@ -5,7 +5,9 @@ import '../social-reader.css';
 import {footage} from '../../core/ending';
 import {endingPhoto} from '../../core/feed';
 import {BuzzClip} from '../PublicMotion';
-import {fanArt,OfficialPhoto,scraps} from './Stories';
+import {anonArt,fanArt,OfficialPhoto,scraps} from './Stories';
+import { scoopArt } from '../StoryArt';
+import { cssUrl } from '../Face';
 import {fanRecord,lineAuthor,toggleScrap} from '../../core/pulseStories';
 import {pulseView} from '../../core/feed';
 import {PersonalPulse,personalPhotos,personalPath} from "./PersonalPulse";
@@ -57,6 +59,7 @@ import './pulse-dark.css';
 import { WordReview } from './WordReview';
 
 type Run = (f: (s: GameState) => unknown) => void;
+const FIRST_ART = ['T01', 'T02', 'T03', 'T20'];
 type Choose = (inc: GameState['incidents'][number], opt: string) => void;
 const P = feedUi.pulse;
 type Screen = {t:'buzz';id:string} | { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'troll'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'profile'; member?: string } | { t: 'saved' } | { t: 'trend'; word: string };
@@ -108,31 +111,35 @@ export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: R
   const badge = open ? s.feed?.badge ?? 0 : 0;
 
   return (
-    <section class="pane pane-news newspane pu pl" data-news="pulse">
+    <section class="pane pane-news newspane pu pl" data-news="pulse" style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
       <header class="pu-bar">
         <b class="pu-logo">PULSE</b>
         <span class="pu-bar-r">
-          <button class="pu-saved" data-pulse-saved disabled={!open} onClick={() => setStack([{ t: 'saved' }])}>{UI.saved}{badge > 0 && <i class="pu-ibdot" aria-hidden="true" />}</button>
-          <button class="pu-writebtn" data-pulse-write disabled={!(left > 0 || (open && (scheduledOfficial(s) || footage(s).length)))} onClick={() => setStack([{ t: 'write' }])}>{UI.write}</button>
+          <button class="pu-saved" data-pulse-saved disabled={!open} onClick={() => setStack([{ t: 'saved' }])}><span class="pu-pill">{UI.saved}</span>{badge > 0 && <i class="pu-ibdot" aria-hidden="true" />}</button>
+          <button class="pu-writebtn" data-pulse-write disabled={!(left > 0 || (open && (scheduledOfficial(s) || footage(s).length)))} onClick={() => setStack([{ t: 'write' }])}><span class="pu-pill">{UI.write}</span></button>
         </span>
       </header>
       <div class="pu-body">
-        {urgent && <button class="pu-strip hot" data-urgent={urgent.message.id} onClick={() => openArticle(urgent.message.id)}>
-          <span>{render(UI.urgent.title, { time: untilText(s, urgent.incident!.deadline) })}</span><small>{urgent.title}</small><b>{UI.urgent.open} ›</b>
-        </button>}
-        {drafts[0] && <ReviewStrip s={s} uid={drafts[0].uid} more={drafts.length - 1} open={() => push({ t: 'review', uid: drafts[0]!.uid })} />}
-        {trolls[0] && <button class="pu-strip" data-task={trolls[0].uid} onClick={() => push({ t: 'troll', uid: trolls[0]!.uid })}>
-          <span>{render(P.notice.response, { n: String(trolls.length) })}</span><b>{UI.urgent.open} ›</b>
-        </button>}
         <div class="pu-cols">
           <div class="pu-scrollbox pu-stream">
+            {urgent ? <button class="pu-strip hot" data-urgent={urgent.message.id} onClick={() => openArticle(urgent.message.id)}>
+              <span class="pu-sq" aria-hidden="true">S</span>
+              <span class="pu-strip-tx"><b>{urgent.title}</b><small>{render(UI.urgent.title, { time: untilText(s, urgent.incident!.deadline) })}</small></span>
+              <em>{UI.urgent.open}</em>
+            </button>
+              : drafts[0] ? <ReviewStrip s={s} uid={drafts[0].uid} more={drafts.length - 1} open={() => push({ t: 'review', uid: drafts[0]!.uid })} />
+              : trolls[0] && <button class="pu-strip" data-task={trolls[0].uid} onClick={() => push({ t: 'troll', uid: trolls[0]!.uid })}>
+                <span class="pu-sq" aria-hidden="true">?</span>
+                <span class="pu-strip-tx"><b>{render(P.notice.response, { n: String(trolls.length) })}</b></span>
+                <em>{UI.urgent.open}</em>
+              </button>}
             {!open && pulseReadable(s, R) && <Pulse08 s={s} run={run} />}
             {!readable && <p class="pu-empty pu-locked">{P.locked} <TutorialLock day={unlockDay(s, 'social', R)} /></p>}
             {open && !intro && <SeriesDoor s={s} run={run} channel="F" />}
             {open && intro && <Pulse08 s={s} run={run} />}
             {open && !intro && scheduledOfficial(s) && <button class="pu-strip quiet" onClick={() => push({ t: 'write' })}>{render(P.notice.scheduled, { 시각: clock(scheduledOfficial(s)!.minute) })}</button>}
             <ul class="feed-list pu-list">
-              {stream.map((item) => <li key={item.kind + item.id} class="pu-item"><StreamRow item={item} s={s} open={() => openItem(item)} profile={toProfile} /></li>)}
+              {stream.map((item) => <li key={item.kind + item.id} class="pu-item"><StreamRow item={item} s={s} run={run} open={() => openItem(item)} profile={toProfile} /></li>)}
               {!stream.length && readable && !intro && <li class="pu-empty">{P.empty.feed}</li>}
             </ul>
           </div>
@@ -175,7 +182,7 @@ export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: R
             </div>)}
           {top.t === 'trend' && <Screen title={'#' + top.word} back={pop}>
             <ul class="feed-list pu-list">{(trends.find((t) => t.word === top.word)?.items ?? []).map((item) =>
-              <li key={item.kind + item.id} class="pu-item"><StreamRow item={item} s={s} open={() => openItem(item)} profile={toProfile} /></li>)}
+              <li key={item.kind + item.id} class="pu-item"><StreamRow item={item} s={s} run={run} open={() => openItem(item)} profile={toProfile} /></li>)}
               {!trends.find((t) => t.word === top.word)?.items.length && <li class="pu-empty">{P.empty.feed}</li>}</ul>
           </Screen>}
         </div>
@@ -200,36 +207,42 @@ function ReviewStrip({ s, uid, more, open }: { s: GameState; uid: string; more: 
   const d = reviewPlan(s, uid);
   if (!d) return null;
   return <button class="pu-strip review" data-task={uid} onClick={open}>
-    <Pfp who={d.memberId} name={d.member} size={28} />
-    <span>{render(UI.review.row, { name: d.member })}</span>
-    <small>{d.deadlineDay === s.day ? UI.review.today : render(UI.review.until, { n: String(d.deadlineDay + 1) })}{more > 0 && '　' + render(UI.review.rowMore, { n: String(more) })}</small>
-    <b>{UI.review.open} ›</b>
+    <Pfp who={d.memberId} name={d.member} size={42} />
+    <span class="pu-strip-tx"><b>{render(UI.review.row, { name: d.member })}</b>
+      <small>{d.deadlineDay === s.day ? UI.review.today : render(UI.review.until, { n: String(d.deadlineDay + 1) })}{more > 0 && '　' + render(UI.review.rowMore, { n: String(more) })}</small></span>
+    <em>{UI.review.open}</em>
   </button>;
 }
 
-/** 한 줄기의 한 칸: 프사 · 이름 · 시각 · 글 · 반응 · 오른쪽 작은 사진. */
-function StreamRow({ item, s, open, profile }: { item: StreamItem; s: GameState; open: () => void; profile: (p: PostView) => void }) {
+const Mark = ({ on, toggle }: { on: boolean; toggle: () => void }) =>
+  <button class="pu-mark" aria-pressed={on} aria-label={on ? '저장 취소' : '글 저장'} onClick={toggle}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z" /></svg>
+  </button>;
+
+/** 한 줄기의 한 칸: 얼굴 · 이름 · 시각 · 글 · 반응 · 오른쪽 큰 사진. */
+function StreamRow({ item, s, run, open, profile }: { item: StreamItem; s: GameState; run: Run; open: () => void; profile: (p: PostView) => void }) {
   const now = s.day * 1440 + s.minute;
   if (item.kind === 'news') {
-    const a = item.article;
-    return <article class="pu-row news" data-scoop={a.message.id}>
-      <span class="pu-av-n" aria-hidden="true">N</span>
+    const a = item.article, id = a.message.id;
+    return <article class="pu-row news" data-scoop={id}>
+      <span class="pu-sq" aria-hidden="true">S</span>
       <button class="pu-rowbody" onClick={open}>
-        <span class="pu-l1"><b>{a.byline ?? 'SCOOP'}</b><small>{agoOf(now, item.at)}</small>{a.pending && <em class="due">대응 필요</em>}{!a.message.read && <i class="unread" role="img" aria-label="안 읽음" />}</span>
+        <span class="pu-l1"><b>{a.byline ?? 'SCOOP'}</b><small>{a.category} · {agoOf(now, item.at)}</small>{a.pending && <em class="due">대응 필요</em>}{!a.message.read && <i class="unread" role="img" aria-label="안 읽음" />}</span>
         <span class="pu-rowtext">{a.title}</span>
-        <span class="pu-rowstats">{a.category}</span>
       </button>
+      <div class="pu-rowstats"><Mark on={s.feed?.savedNews?.includes(id) ?? false} toggle={() => run((x) => toggleSavedNews(x, id))} /></div>
+      <img class="pu-thumb" src={portraitUrl(scoopArt(id) ?? 'scene/portrait/' + a.scene + '.webp')} alt="" />
     </article>;
   }
   if (item.kind === 'buzz') {
     const b = item.buzz;
     return <article class="pu-row anon" data-buzz={b.id}>
-      <span class="pu-av-n anon" aria-hidden="true">?</span>
+      <img class="pu-av" src={anonArt(b.id)} alt="" />
       <button class="pu-rowbody" onClick={open}>
         <span class="pu-l1"><b>{UI.anonName}</b><small>{b.when}</small>{b.unread && <i class="unread" role="img" aria-label="안 읽음" />}</span>
         <span class="pu-rowtext">{b.title}</span>
-        <span class="pu-rowstats"><ReactIcon kind="comment" />{b.replies.length}<ReactIcon kind="like" /><Num value={b.up} /></span>
       </button>
+      <div class="pu-rowstats"><span><ReactIcon kind="comment" />{b.replies.length}</span><span class="h"><ReactIcon kind="like" /><Num value={b.up} /></span></div>
     </article>;
   }
   const p = item.post;
@@ -237,12 +250,13 @@ function StreamRow({ item, s, open, profile }: { item: StreamItem; s: GameState;
   const path = p.reviewPhoto === 'selfie' ? personalPath('J14', 2) : p.personalId && personalPhotos[p.personalId] ? personalPath(p.personalId, 0) : cut?.preview;
   const linked = !p.byline || !!fanRecord(p.authorId ?? '');
   return <article class={'pu-row k-' + p.kind} data-post={p.id}>
-    <button class="pu-avbox" disabled={!linked} aria-label={p.author + ' ' + P.post.profile} onClick={() => profile(p)}><Avatar p={p} size={38} /></button>
+    <button class="pu-avbox" disabled={!linked} aria-label={p.author + ' ' + P.post.profile} onClick={() => profile(p)}><Avatar p={p} size={44} /></button>
     <button class="pu-rowbody" onClick={open}>
-      <span class="pu-l1"><b>{p.author}</b>{p.kind === 'official' && <Verified />}<small>{p.when}</small></span>
+      <span class="pu-l1"><b>{p.author}</b>{p.kind === 'official' && <Verified />}<small>{p.handle ? '@' + p.handle + ' · ' : ''}{p.when}</small></span>
       <span class="pu-rowtext">{p.text || p.attachment || p.photo}</span>
-      <span class="pu-rowstats"><ReactIcon kind="comment" /><Num value={p.comments} /><ReactIcon kind="like" /><Num value={p.likes} />{p.quote && <small>↻ {p.quote.author} 인용</small>}</span>
     </button>
+    <div class="pu-rowstats"><span><ReactIcon kind="comment" /><Num value={p.comments} /></span><span class="h"><ReactIcon kind="like" /><Num value={p.likes} /></span>
+      <Mark on={s.feed?.scraps?.includes(p.id) ?? false} toggle={() => run((x) => toggleScrap(x, p.id))} />{p.quote && <span>↻ {p.quote.author} 인용</span>}</div>
     {path ? <img class="pu-thumb" src={portraitUrl(path)} alt="" /> :
       p.photo && p.material && p.material !== 'intro08' ? <span class="pu-thumb"><OfficialPhoto material={p.material} ids={photoIds(p, s.members)} label={p.photo} /></span> : null}
   </article>;
@@ -337,34 +351,42 @@ function ProfileScreen({ s, nav, back, member, album }: { s: GameState; nav: Nav
   const bonus = (s.feed?.bonusPhotos ?? []).filter((path) => !who || path.includes('/' + who));
   const collected = (s.feed?.photoShelf?.history.filter((id) => !who || cutById(id)?.member === who).length ?? 0) + bonus.length;
   const localNav: Nav = { ...nav, toProfile: (p) => { if (p.kind === 'fan') nav.toProfile(p); else setWho(p.kind === 'member' ? p.authorId ?? undefined : undefined); } };
-  return <Screen title={m?.name ?? name} back={back}>
-    <div class="pu-prof">
-      {m ? <Pfp who={m.id} name={m.name} size={56} /> : <span class="gp-logo" aria-hidden="true">{Array.from(name)[0]}</span>}
-      <div><b>{m?.name ?? name}</b><span class="pu-sub">{m ? name : <><Num value={profile.followers} /> 팔로워 · 게시물 <Num value={profile.count} /></>}</span></div>
-      <div class="gp-tabs" role="group" aria-label="보기">{(['photos', 'texts'] as const).map((k) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{UI.profile[k]}</button>)}</div>
-    </div>
-    <div class="gp-members" role="group" aria-label="멤버">
-      <button aria-pressed={!who} onClick={() => setWho(undefined)}><span class="gp-logo" aria-hidden="true">{Array.from(name)[0]}</span><span>{name}</span></button>
-      {s.members.map((x) => <button key={x.id} aria-pressed={who === x.id} onClick={() => setWho(x.id)}><Pfp who={x.id} name={x.name} size={40} /><span>{x.name}</span></button>)}
-    </div>
-    {tab === 'photos' ? <>
-      <div class="pu-photos-head"><span class="pu-sub">{render(UI.profile.count, { n: String(media.length), m: String(collected) })}</span><button data-pulse-album onClick={album}>{UI.profile.album} ›</button></div>
-      <div class="gp-media">
-        {bonus.map((path) => <img key={path} src={portraitUrl(path)} alt={UI.profile.bonus} loading="lazy" />)}
-        {media.map((p) => {
-          const cut = cutById(p.cutId);
-          const id = p.personalId;
-          if (!cut && id && personalPhotos[id]) return <button key={p.id} onClick={() => nav.openPost(p.id)} aria-label={p.author + ' · ' + personalPhotos[id]![0]}>
-            <img src={portraitUrl(personalPath(id, 0))} alt={personalPhotos[id]![0]} loading="lazy" /></button>;
-          return <button key={p.id} onClick={() => nav.openPost(p.id)} aria-label={p.author + ' · ' + (cut?.title ?? p.photo)}>
-            {cut ? <img src={portraitUrl(cut.preview)} alt={cut.alt} /> : <PostMedia p={p} nav={nav} />}</button>;
-        })}
+  const tiles = [
+    ...bonus.map((path) => <img key={path} src={portraitUrl(path)} alt={UI.profile.bonus} loading="lazy" />),
+    ...media.map((p) => {
+      const cut = cutById(p.cutId);
+      const id = p.personalId;
+      if (!cut && id && personalPhotos[id]) return <button key={p.id} onClick={() => nav.openPost(p.id)} aria-label={p.author + ' · ' + personalPhotos[id]![0]}>
+        <img src={portraitUrl(personalPath(id, 0))} alt={personalPhotos[id]![0]} loading="lazy" /></button>;
+      return <button key={p.id} onClick={() => nav.openPost(p.id)} aria-label={p.author + ' · ' + (cut?.title ?? p.photo)}>
+        {cut ? <img src={portraitUrl(cut.preview)} alt={cut.alt} /> : <PostMedia p={p} nav={nav} />}</button>;
+    }),
+  ];
+  // 올라온 사진이 한 장도 없으면 게임에 있는 멤버 기본 그림을 보여 줌(장수에는 넣지 않음)
+  const basics = (m ? [m.id] : s.members.map((x) => x.id)).flatMap((id) => FIRST_ART.includes(id)
+    ? (m ? ['art/link-live/' + id + '.webp', 'art/story/' + id + '-0.webp', 'art/story/' + id + '-1.webp', 'art/story/header-' + id + '.webp', 'art/story/bday-' + id + '.webp'] : ['art/link-live/' + id + '.webp', 'art/story/' + id + '-0.webp'])
+    : ['roster/pixel/portrait/' + id + '.webp']);
+  return <Screen title={m?.name ?? name} head="PULSE" back={back}>
+    <div class={'pu-wall pu-prof' + (tab === 'texts' ? ' texts' : '')}>
+      <div class="pu-who">
+        {m ? <Pfp who={m.id} name={m.name} size={104} /> : <span class="gp-logo" aria-hidden="true">{Array.from(name)[0]}</span>}
+        <h2>{m?.name ?? name}</h2>
+        <div class="gp-tabs" role="group" aria-label="보기">{(['photos', 'texts'] as const).map((k) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{UI.profile[k]}</button>)}</div>
+        <p class="pu-count">{render(UI.profile.count, { n: String(media.length), m: String(collected) })!.replace(' · ', '\n')}</p>
+        {!m && <p class="pu-count"><Num value={profile.followers} /> 팔로워 · 게시물 <Num value={profile.count} /></p>}
+        <button class="pu-albumbtn" data-pulse-album onClick={album}>{UI.profile.album} ›</button>
+        <div class="gp-members" role="group" aria-label="멤버">
+          <button aria-pressed={!who} onClick={() => setWho(undefined)}><span class="gp-logo" aria-hidden="true">{Array.from(name)[0]}</span><span>{name}</span></button>
+          {s.members.map((x) => <button key={x.id} aria-pressed={who === x.id} onClick={() => setWho(x.id)}><Pfp who={x.id} name={x.name} size={32} /><span>{x.name}</span></button>)}
+        </div>
       </div>
-      {!media.length && !bonus.length && <p class="pu-empty">공개한 사진과 영상이 여기에 모여요.</p>}
-    </> : <>
-      {!who && s.day >= 7 && <WeekAudience s={s} open={nav.openPost} />}
-      <ul class="feed-list pu-list inline"><PostList list={profile.list} empty={m ? m.name + ' 님이 아직 글을 올리지 않았어요.' : P.empty.group} nav={localNav} /></ul>
-    </>}
+      {tab === 'photos' ? <div class="pu-grid gp-media">
+        {tiles.length ? tiles : basics.map((path) => <img key={path} src={portraitUrl(path)} alt={(m?.name ?? name) + ' 사진'} loading="lazy" />)}
+      </div> : <div class="pu-texts">
+        {!who && s.day >= 7 && <WeekAudience s={s} open={nav.openPost} />}
+        <ul class="feed-list pu-list inline"><PostList list={profile.list} empty={m ? m.name + ' 님이 아직 글을 올리지 않았어요.' : P.empty.group} nav={localNav} /></ul>
+      </div>}
+    </div>
   </Screen>;
 }
 
@@ -458,10 +480,12 @@ function QuoteBox({ q, open }: { q: NonNullable<PostView['quote']>; open: () => 
   );
 }
 
-function Screen({ title, back, children, foot }: { title: string; back?: () => void; children: ComponentChildren; foot?: ComponentChildren }) {
+const Chevron = () => <svg class="pu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
+
+function Screen({ title, head, back, children, foot }: { title: string; head?: string; back?: () => void; children: ComponentChildren; foot?: ComponentChildren }) {
   return (
     <section class="pu-screen" role={back?'dialog':'region'} aria-label={title}>
-      <header class="pu-top">{back&&<button class="pu-back" aria-label="뒤로" onClick={back}>‹</button>}<b>{title}</b></header>
+      <header class="pu-top">{back&&<button class="pu-back" aria-label="뒤로" onClick={back}><Chevron /></button>}<b>{head ?? title}</b></header>
       <div class="pu-scroll" data-noswipe={back?true:undefined}>{children}</div>
       {foot && <footer class="pu-foot">{foot}</footer>}
     </section>

@@ -10,7 +10,7 @@ import { F, R } from '../../game';
 import { weekendResearch } from '../../core/weekend-research';
 import { render } from '../../text/josa';
 import { Pfp } from '../Pfp';
-import { portraitUrl } from '../Face';
+import { cssUrl, portraitUrl } from '../Face';
 import { personalPath } from './PersonalPulse';
 import { showOutcome } from './review-result';
 import type { ReviewOutcome } from './ReviewResult';
@@ -124,7 +124,10 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
         const now = trendsView(x, R).map(t => t.word);
         const rose = now.map((word, i) => ({ word, from: ranks.indexOf(word) < 0 ? null : ranks.indexOf(word) + 1, to: i + 1 })).find(t => t.from === null || t.to < t.from);
         const bonus = x.feed!.bonusPhotos ?? [];
+        const shown = cut ? (choice === 'fix' ? approvedRevision(cut.id)?.preview ?? cut.preview : cut.preview)
+          : secret && choice === 'fix' ? personalPath('J14', 2) : null;
         const outcome: ReviewOutcome = {
+          text: (choice === 'fix' ? plan.publish.fix : null) ?? plan.original, image: shown,
           member: plan.member, memberId: plan.memberId, fixed: choice === 'fix',
           asked: asked ? x.members.find(m => m.id === asked)?.name ?? null : null,
           ok: !values.some(v => v.label === '여론' && v.to < v.from),
@@ -145,42 +148,41 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
   }
 
   const revised = proof && cut ? approvedRevision(cut.id)?.preview : undefined;
-  return <div class={'wr rc' + (proof ? ' rc-done' : '')} data-review={uid}>
+  const deadline = plan.deadlineDay === s.day ? P.today : render(P.until, { n: String(plan.deadlineDay + 1) })!;
+  // 고친 줄만 빛나게(원문에 없던 줄)
+  const before = new Set(plan.original.split('\n').map((x) => x.trim()));
+  return <div class={'wr rc' + (proof ? ' rc-done' : '')} data-review={uid} style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
     <div class="rc-top">
-      <button class="rc-back" onClick={back}>‹ {origin}</button>
-      <b>{P.title}</b>
-      <small>{plan.deadlineDay === s.day ? P.today : render(P.until, { n: String(plan.deadlineDay + 1) })}</small>
-      <button class="rc-hold" onClick={hold}>{P.hold}</button>
+      <button class="rc-back" onClick={back}><svg class="pu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><b>{origin}</b></button>
+      <button class="rc-hold" onClick={hold}><span>{P.hold}</span></button>
     </div>
-    <div class="rc-post">
-      {(cut || secret) && <div class={'rc-photo' + (proof && secret ? ' flip' : '')}>
-        {cut ? <img src={portraitUrl(revised ?? cut.preview)} alt={cut.alt} />
-          : proof ? <img src={portraitUrl(personalPath('J14', 2))} alt={P.publicPhoto} />
-            : <span class="rc-private">{P.privatePhoto}</span>}
-      </div>}
-      <div class="rc-text">
-        <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{plan.member}</b></div>
-        {notice && <p role="status">{notice}</p>}
-        {proof ? <div class="rc-fixed"><small>{P.fixed}</small><p>{plan.publish.fix}</p></div>
-          : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{line.map((p) =>
-            <button key={p.index} data-phrase={p.index} data-end={p.end} data-word={p.index} class={over === p.index ? 'over' : ''}
-              onClick={() => { if (picked) drop(picked, p.index, p.end); }}>{p.text}</button>)}</p>)}</div>}
-      </div>
+    {(cut || secret) && <figure class={'rc-photo' + (proof && secret ? ' flip' : '') + (!proof && secret && !cut ? ' blur' : '')}>
+      {cut ? <img src={portraitUrl(revised ?? cut.preview)} alt={cut.alt} />
+        : proof ? <img src={portraitUrl(personalPath('J14', 2))} alt={P.publicPhoto} />
+          : <><img src={portraitUrl(personalPath('J28', 0))} alt="" /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
+    </figure>}
+    <div class={'rc-text' + (cut || secret ? '' : ' wide')}>
+      <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{plan.member}</b><small>{deadline}</small></div>
+      {notice && <p role="status">{notice}</p>}
+      {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{plan.publish.fix!.split('\n').map((l, i) => <p key={i}><span class={before.has(l.trim()) ? '' : 'new'}>{l}</span></p>)}</div>
+        : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{line.map((p, i) => <>{i > 0 && ' '}
+          <button key={p.index} data-phrase={p.index} data-end={p.end} data-word={p.index} class={over === p.index ? 'over' : ''}
+            onClick={() => { if (picked) drop(picked, p.index, p.end); }}>{p.text}</button></>)}</p>)}</div>}
     </div>
-    <p class="rc-say" role="status">{say || (proof ? '' : picked ? P.picked : P.hint)}</p>
+    <p class={'rc-say' + (say || picked ? '' : ' rc-sr')} role="status">{say || (proof ? '' : picked ? P.picked : P.hint)}</p>
     {!proof && <div class="rc-cards">{cards.map((c, i) => {
       const moving = drag?.id === c.id;
-      return <button key={c.id} class={'rc-card' + (moving ? ' moving' : '')} data-source={c.id} aria-pressed={picked === c.id}
-        style={moving ? { transform: `translate(${drag!.x}px, ${drag!.y}px) rotate(-2deg)` } : { '--tilt': `${(i - 1) * 1.6}deg` }}
+      return <button key={c.id} class={'rc-card n' + i + (moving ? ' moving' : '')} data-source={c.id} aria-pressed={picked === c.id}
+        style={moving ? { transform: `translate(${drag!.x}px, ${drag!.y}px) rotate(-3deg)` } : undefined}
         onPointerDown={(e) => down(e, c.id)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { press.current = undefined; setDrag(undefined); setOver(undefined); }}
         onClick={() => { if (!press.current) pick(picked === c.id ? undefined : c.id); }}>
-        <span class="rc-from">{c.member && <Pfp who={c.member} name={c.from} size={24} />}<b>{c.from}</b></span>
+        <span class="rc-from">{c.from}</span>
         <span class="rc-memo">{c.memo}</span>
       </button>;
     })}</div>}
     <div class="rc-foot">
       <button class="rc-block" onClick={() => finish('block')}>{P.block}</button>
-      <small>{secret ? P.latePrivate : P.late}</small>
+      <small class="rc-sr">{secret ? P.latePrivate : P.late}</small>
       {proof ? <button class="rc-cta" data-confirm onClick={() => finish('fix')}>{P.post}</button>
         : !secret && <button class="rc-ok" onClick={() => finish('ok')}>{P.asIs}</button>}
     </div>
