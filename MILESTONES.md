@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md)과 [WEEK 08~12 대본 1고](04-scenario/DEBUT-P08-P12.md). M1~M2 관련 집필만 진행. 플레이 판정 유지. 다음 검수는 정기권 응답별 월요일 진입, 평가 전 연락 미발생, 데뷔 연장 후 첫 방송 분기 중복 방지.
+2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md)과 [WEEK 08~12 2고](04-scenario/DEBUT-P08-P12.md). M1~M2 플레이 판정 유지. 대본만 개고. 연장 시 토요일 촬영 약속과 재평가 후 첫 방송 연결 검수는 구현 후 진행.
 
 2026-12-22 · Codex · [#322](https://github.com/360-degree-parallax/debut/pull/322) 병합 기준 관계 22장·스토리 81장 교체. 홍채 5컷 보정과 완성본 4장 포함. 103개 경로·규격·Git 해시 대조 완료. 기존 이미지 교체로 제작 합계·M1~M5 플레이 판정 유지. 다음 검수는 배포판 첫 합동 연습 및 관계 장면 노출.
 
