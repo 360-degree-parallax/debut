@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현해 main에 합쳐 배포. 실기기 검수 전이라 단계 판정 유지.
+2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현(최신 main 병합 · 검사 완료, 배포 대기). 배포와 실기기 검수 전이라 단계 판정 유지.
 2026-12-22 · Claude · 음악방송 날 화면(DEC-204) 구현 · 검수 반영 · main 배포. 자동 검사와 1년 시뮬, 993×459 · 568×320 캡처 확인. 실기기와 신규 플레이어 확인 전이라 단계 판정 유지.
 2026-12-22 · Claude · `store-one` · STORE 정리 · 구매 화면 · 설정 두 탭([DEC-202](06-decisions/decision-log.md)) 로컬 구현. 검수 · 배포 · 실기기 확인 전이라 단계 판정 유지.
 
