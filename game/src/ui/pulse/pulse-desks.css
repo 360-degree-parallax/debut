@@ -142,3 +142,5 @@
   & .pu-screen .pu-back { text-shadow:0 0 8px #000, 0 0 3px #000; }
   & .pu-screen .pu-top>b { text-shadow:0 0 8px #000; }
 }
+
+.wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer .pd-fan button span * { color:inherit; opacity:1; }
