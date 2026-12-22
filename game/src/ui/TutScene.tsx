@@ -132,9 +132,8 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
                   {v.id === 'd6.pick' && o.id === 'history' && tutFlags(s)['d4.consent'] === '1' &&
                     <span class="c-sub"><SignalIcon name="share-scope" />행사 담당자 검토용</span>}
                   <span class="c-label">{o.label}</span>
-                  {o.sub && !o.gains?.length && <span class="c-sub fw-sub">{o.sub}</span>}
+                  {o.sub && <span class="c-sub fw-sub">{o.sub}</span>}
                 </span>
-                {!!o.gains?.length && <span class="sl-tags">{o.gains.map(g => <span key={g.label} class={g.direction} aria-label={g.label + (g.direction === 'up' ? ' 상승' : ' 하락')}>{g.label} {g.direction === 'up' ? '↑' : '↓'}</span>)}</span>}
               </button>
             </li>
           ))}

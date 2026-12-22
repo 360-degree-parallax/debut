@@ -14,7 +14,6 @@
     clip-path: inset(0 0 var(--bottom));
     --gap-to-card: 8px;
   }
-  .tut[data-scene^="d1."] .sl-base:has(.sl-tags) .sl-col { --gap-to-card: 16px; }
   .tut[data-scene^="d1."] .sl-col::after {
     content: "";
     flex: 0 0 calc(100% - var(--foot) + var(--gap-to-card));
