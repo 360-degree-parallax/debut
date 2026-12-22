@@ -1,3 +1,4 @@
+import third from '../../data/week03-additions.json';
 import type {TutLine,TutScene} from './tutscene';
 import type {GameState} from './model';
 import one from '../../data/day1-practice.json';
@@ -64,7 +65,31 @@ export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
  if(id==='d2.junhee')return {...sc,lines:[...read(additions.ac),...sc.lines]};
  if(id==='d3.time-a')return {...sc,after:[...sc.after??[],...read(additions.early)]};
  if(id==='d3.front')return {...sc,lines:sc.lines.map(l=>l.text==='내가 알아서 할게.'?{...l,text:'제가 알아서 할게요.'}:l)};
- if(id==='d1.greet')return {...sc,lines:[...practice(one.afternoon.slice(1,5)),...sc.lines]};
+ if(id==='d1.greet'&&sc.choice){
+   const lines=[...sc.lines];
+   lines.splice(6,0,...read(third.before));
+   const options=sc.choice.options.map(o=>o.id==='A'?{...o,lines:[...o.lines??[],...read(third.stand)]}:o);
+   return {...sc,chapter:'WEEK 03 · 한 명이 없는데요',
+     lines:[...practice(one.afternoon.slice(1,5)),...read(third.practice),...lines],
+     choice:{...sc.choice,options},after:[...sc.after??[],
+       ...read(third.film).map(l=>({...l,when:'f:d1.greet=B'})),
+       ...read(third.live).map(l=>({...l,when:'f:d1.greet=A'}))]};
+ }
+ if(id==='d3.files'&&sc.choice){
+   const lines=[...sc.lines];
+   lines.splice(16,0,...read(third.missing));
+   lines.splice(11,0,...read(third.song));
+   lines.splice(6,0,...read(third.ice));
+   const options=sc.choice.options.map(o=>({...o,lines:o.id==='1'
+     ?[...read(third.best),...o.lines??[],...read(third.cut)]
+     :[...o.lines??[],...read(third.zoom)]}));
+   return {...sc,art:'tut/practice',lines,choice:{...sc.choice,options},after:read(third.four)};
+ }
+ if(id==='d3.night'){
+   const messages=read(third.night).map(l=>l.who&&l.text!=='어우, 잘한다.'?{...l,page:'link'}:l);
+   return {...sc,chapter:'WEEK 03 · 퇴근',lines:[...messages,...sc.lines,
+     {who:'',kind:'note',text:third.files.join('\n')}]};
+ }
  if(id==='w02.link')return {...sc,chapter:'WEEK 02 · LINK · '+s.group.name};
  if(id==='w08'){
    const ticket=s.chat?.threads.find(t=>t.id==='intro:d7.ticket');
