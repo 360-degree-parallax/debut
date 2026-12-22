@@ -1,4 +1,4 @@
-import {trialComplete} from '../core/edition';
+import {finalChapter,finishChapter} from './FinalChapter';
 import {WeekPost} from './MemberWeek';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
@@ -365,9 +365,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     requestShell(id);
     scrollTo(0, 0);
   };
-  // 첫 월말 평가와 정산을 모두 닫으면 구매 화면을 한 번 보여 줌(DEC-189, #329). 다음 날 시작은 tryStartDay가 막음.
-  const trialOver = trialComplete(s), wasOver = useRef(trialOver);
-  useEffect(() => { if (trialOver && !wasOver.current) offerPurchase(); wasOver.current = trialOver; }, [trialOver]);
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);
@@ -437,7 +434,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const graduation = canRecap && !year ? concert(s,R) : undefined;
   const fee=s.results.find(c=>s.pendingFees?.includes(c.id));
   const dismissFee=()=>{if(fee)run(x=>closeFee(x,fee.id))};
-  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
     <Modal urgent={reveal.urgent} onClose={() => run(closeResult)}>
@@ -450,7 +447,14 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const modalNow = pick?.modal ?? null;
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
   const performed = s.concert?.history.find(h=>h.viewed===false);
-  const still = tab==='today' && canRecap && !anyModal && !performed && !fee && !(reward===s && recorded) ? weeklyStill(s) : undefined;
+  const ready = canRecap && !anyModal && !performed && !fee && !(reward===s && recorded);
+  const chapter = ready ? finalChapter(s) : undefined;
+  const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
+  const finish = (index?:number) => {
+    if(!chapter)return;
+    run(x=>finishChapter(x,chapter.key,index));
+    if(chapter.key==='preview')offerPurchase();
+  };
   const finishStill = () => { if(still) run(x=>finishWeeklyStill(x,still.key)); };
   const fixedModal = !pick ? null
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
@@ -467,6 +471,15 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar resources={viewResources} s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
+      {chapter && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
+        modal="wide" bg={chapter.key==='shoot'?'scene/practice-room.webp':'scene/ceo-office.webp'}
+        lines={chapter.lines} initialStep={chapter.step} initialSeen={chapter.step}
+        onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(step);dirty.current=true}}
+        choices={chapter.options&&<ol class="choices fw-acts" aria-label="고르기">
+          {chapter.options.map((o,i)=><li key={i}><button class="choice k-go fw-go" onClick={()=>finish(i)}>
+            <span class="c-label">{o.label}</span></button></li>)}
+        </ol>}
+        onFinish={chapter.options?undefined:()=>finish()} />}
       {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
         modal="wide" bg={['w10','w12'].includes(still.key)?'scene/ceo-office.webp':still.key==='w108'?'scene/portrait/backstage.webp':'scene/practice-room.webp'}
         lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}

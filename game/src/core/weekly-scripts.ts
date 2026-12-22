@@ -1,3 +1,4 @@
+import final from '../../data/first-team-final.json';
 import third from '../../data/week03-additions.json';
 import type {TutLine,TutScene} from './tutscene';
 import type {GameState} from './model';
@@ -8,7 +9,7 @@ import script from '../../data/weekly-scripts.json';
 import {timedLines} from './day1-practice';
 
 const roles:Record<string,string>={나:'manager',대표:'ceo',표승재:'T01',진태건:'T02',남도하:'T03',안준희:'T20'};
-function read(rows:string[]):TutLine[]{
+export function read(rows:string[]):TutLine[]{
  return rows.map(row=>{
   const match=/^(나|대표|실장|사진가|친구|직원|표승재|진태건|남도하|안준희):([\s\S]*)$/.exec(row);
   if(!match)return {who:'',text:row};
@@ -37,6 +38,7 @@ for(const key of ['w08','w09','w10'] as const){
 }
 export const scriptScene=(id:string):TutScene|undefined=>extra[id];
 export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
+ if(s.day===21)return fourth(s,sc);
  const answer=s.firstWeek08?.practiceAnswer;
  const id=sc.id;
  if(s.day===7&&['d1.leave','d1.dm','d1.group'].includes(id)){
@@ -105,4 +107,33 @@ export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
    choice:{...sc.choice,options:sc.choice.options.map(o=>o.id==='A'?{...o,label:'나는 전에 같이 일하던 사람이 가끔 연락해. 자기네 사람 더 뽑는다고.'}:o)}};
  }
  return sc;
+}
+
+
+extra['w04.open']={...scene('w04.open','제일 먼저 연락한 사람',read(final.link),'tut/office'),slot:'night'};
+
+const promises=['d4.junhee','d4.junhee-a','d4.junhee-a2','d4.junhee-b','d4.junhee-c','d4.junhee-d','d4.junhee-e'];
+function fourth(s:GameState,sc:TutScene):TutScene{
+ const id=sc.id;
+ const replace=(rows:string[])=>({...sc,lines:read(rows),after:[]});
+ const branch=(rows:string[],answers:string[][],after:string[])=>({
+   ...sc,lines:read(rows),after:read(after),
+   choice:sc.choice&&{...sc.choice,options:sc.choice.options.map((o,i)=>({...o,
+     label:id==='d2.doha'&&i===2?'근데 너 진짜 첫날부터 그게 궁금했어?':o.label,lines:read(answers[i]!)}))}
+ });
+ const promise=promises.indexOf(id);
+ if(promise>=0)return replace(final.thanks[promise]!);
+ switch(id){
+   case 'd4.morning':return replace(final.morning);
+   case 'b.drama':return replace(final.flash);
+   case 'd2.doha':return branch(final.drama,final.answers,final.last);
+   case 'd4.first-T01':return s.opening?.t4?.flags?.['s:d3.files']||s.chat?.threads.some(t=>t.id==='intro:files')
+     ?branch([...final.sj,...final.clip],final.clips,final.common)
+     :{...replace([...final.sj,...final.missing,...final.common]),choice:undefined};
+   case 'd4.first-T02':return {...sc,lines:read(final.tae).map((l,i)=>i===3||i===4?{...l,when:i===3?'ansA':'!ansA'}:l),after:[]};
+   case 'd4.first-T03':return replace(final.doha);
+   case 'd4.first-T20':return replace(final.jun);
+   case 'd4.group':return replace(final.group);
+   default:return sc;
+ }
 }

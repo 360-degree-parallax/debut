@@ -86,7 +86,7 @@ export function weeklyStill(s: GameState) {
   const morning = s.mode === 'active' && (s.phase === 'morning' || s.phase === 'queue');
   const key = morning && s.day === 49 ? 'w08'
     : morning && s.day === 63 && firstTeam(s.members.map(m => m.id)) ? 'w10'
-    : !o.t4.flags?.['main:w12'] && (s.day === 83 || s.day === 84) && o.evals?.some(e => e.debut && e.day === 83 && e.seen) ? 'w12'
+    : !o.t4.flags?.['resume:seen'] && !o.t4.flags?.['main:w12'] && (s.day === 83 || s.day === 84) && o.evals?.some(e => e.debut && e.day === 83 && e.seen) ? 'w12'
     : debutCut(s);
   if (!key || o.t4.flags?.['main:'+key]) return;
   const {title,text,reveal} = scenes[key];

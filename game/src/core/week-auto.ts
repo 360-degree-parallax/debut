@@ -39,6 +39,10 @@ export function snap(st:GameState):Snap{
 export function needsChoice(st:GameState,R?:Rules){
   if(R&&weekendInvite(st,R))return 'invite'; // 금요일 아침 주말 약속 제안: 답하기 전에는 금요일을 시작하지 않는다
   if(morningKinds(st,true).length)return 'morning';
+  // 금요일 퇴근 직전, 역 앞 대화를 읽고 나서 주말로 넘긴다.
+  if(st.day===74&&st.phase==='night'&&weekly(st)&&st.opening?.flow==='fixed4'&&
+    st.opening.t4&&!st.opening.t4.flags?.['main:w11']&&st.members.length===4&&
+    ['T01','T02','T03','T20'].every(id=>st.members.some(m=>m.id===id)))return 'scene';
   // 자유 편성 첫날도 퇴근 장면 → 준희 선톡 → 단톡 순서를 유지한다. 선택 대기이지 하루 마감이 아니다.
   if(R&&st.day===0&&st.phase==='night'&&st.firstWeek08?.free&&
      (firstContact(st)||tutPick(st,R,'night')?.id==='d1.leave'))return 'scene';
