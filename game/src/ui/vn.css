@@ -501,7 +501,7 @@
     inset:calc(var(--vn-top) + 48px) auto calc(var(--vn-ctl) + var(--vn-read,0px) + 8px) var(--vn-left);width:min(44vw,420px)
   }
   .vn-cinema.vn-form .vn-choices{margin-top:auto}
-  .vn-cinema .sl-base:has(.pro-field:not(.name-pass)) .vn-choices{background:var(--fl-plum);border-radius:16px;padding:12px}
+  .vn-cinema .sl-base:has(.pro-field) .vn-choices{background:var(--fl-plum);border-radius:16px;padding:12px}
   .vn-cinema.t4-intro[data-step="name"] .sl-stage::after{content:none}
 }
 /* 낮은 가로폰: 위 정보와 줄 간격만 줄임(누르는 영역 44px는 유지) */
@@ -535,104 +535,6 @@
   width:100%; height:100%; object-fit:cover; object-position:50% 40%;
 }
 .vn.sl.vn-cinema:has(>.vn-return) .sl-stage[data-wide-story] .sl-insert .sl-bust {object-fit:contain;object-position:center}
-/* 첫날 이름 입력의 앞뒤 사원증. 왼쪽 장면 여백과 하단 대사창 사이에 놓는다. */
-@media (orientation:landscape) {
-  .vn.sl.vn-cinema.t4-intro .sl-base .vn-chwrap:has(.name-pass){
-    inset:0 auto calc(var(--vn-ctl) + var(--vn-read, 0px) + 8px) max(4.3vw,env(safe-area-inset-left));
-    width:min(352px,39vw);overflow:visible;pointer-events:none;justify-content:flex-end
-  }
-  .vn.sl.vn-cinema.t4-intro.vn-nolines .sl-base .vn-chwrap:has(.name-pass){bottom:calc(var(--vn-ctl) + 40px)}
-  .vn.sl.vn-cinema.t4-intro .sl-base .vn-choices:has(.name-pass){
-    position:static;background:none;border:0;padding:0;margin:0;overflow:visible;pointer-events:auto
-  }
-  .vn.sl.vn-cinema .name-pass{
-    --pass-portrait:clamp(70px,9.9vw,92px);
-    --pass-inset:clamp(12px,1.65vw,16px);
-    display:block;position:relative;isolation:isolate;box-sizing:border-box;
-    min-height:202px;margin:0;padding:0;border:2px solid #eee8ff;border-radius:16px;
-    background:linear-gradient(125deg,#fffefa 31%,#eeeaff 80%,#d2cafa);color:#30254c;
-    font:14px/1.3 var(--font-ko);box-shadow:0 12px 25px #160d344a,0 3px 6px #1a103d55;
-    pointer-events:auto
-  }
-  .vn.sl.vn-cinema .name-pass[data-side="team"]{
-    min-height:200px;border:1px solid white;border-radius:17px;background:linear-gradient(120deg,#fffcff,#f0edff)
-  }
-  .name-pass-brand{
-    height:41px;display:flex;align-items:center;justify-content:space-between;
-    border-radius:13px 13px 0 0;padding-inline:var(--pass-inset);font-weight:750;
-    background:linear-gradient(110deg,#392669,#6f52ac);color:white
-  }
-  .name-pass-brand b,.name-pass-meta{font:800 11px/1 var(--font-display);letter-spacing:.13em}
-  .name-pass[data-side="team"] .name-pass-brand{height:43px;padding-inline:20px;border-radius:16px 16px 0 0}
-  .name-pass-strap{
-    position:absolute;z-index:-1;bottom:100%;left:50%;transform:translateX(-50%);
-    width:34px;height:100dvh;pointer-events:none;
-    background:linear-gradient(90deg,#514083 4%,#9680ce 7%,#6149a4 13%,#856ac3 78%,#a18fd0 92%,#503c81 96%);
-    box-shadow:3px 1px 6px #20113b55
-  }
-  .name-pass-strap i{
-    position:absolute;bottom:55px;left:50%;transform:translate(-50%,50%);
-    writing-mode:vertical-rl;color:#f0e7ff;font:800 9px var(--font-display);letter-spacing:2px
-  }
-  .name-pass-clip{
-    position:absolute;top:12px;left:50%;transform:translateX(-50%);width:46px;height:9px;
-    border-radius:9px;background:#211636;box-shadow:0 1px 1px #ac97e9
-  }
-  .name-pass-clip::after{
-    content:"";position:absolute;width:24px;height:28px;bottom:3px;left:11px;
-    background:linear-gradient(110deg,#9896af,#fff,#c6c4d4 61%,#858299);border-radius:3px;box-shadow:0 1px 3px #191133
-  }
-  .name-pass[data-side="team"] .name-pass-clip{
-    top:-13px;width:44px;height:24px;border:1px solid #676580;border-radius:5px;
-    background:linear-gradient(#fafaff,#88889c 47%,#eeeefa 55%,#aaaabc)
-  }
-  .name-pass[data-side="team"] .name-pass-clip::after{content:none}
-  .name-pass-photo{
-    position:absolute;left:var(--pass-inset);top:53px;display:block;width:var(--pass-portrait);height:114px;
-    object-fit:cover;object-position:50% 6%;border:1px solid #c5b6dc;border-radius:4px;background:#dfd0f5
-  }
-  .name-pass-bars{
-    position:absolute;bottom:12px;left:var(--pass-inset);width:var(--pass-portrait);height:12px;
-    background:repeating-linear-gradient(90deg,#382c56 0 1px,transparent 1px 3px,#382c56 3px 6px,transparent 6px 8px,#382c56 8px 10px,transparent 10px 11px,#382c56 11px 12px,transparent 12px 16px)
-  }
-  .name-pass[data-side="team"] .name-pass-bars{left:20px;bottom:29px;width:105px;height:20px}
-  .vn.sl.vn-cinema .name-pass .nm-row{
-    display:grid;gap:0;padding:14px var(--pass-inset) 7px;
-    padding-left:calc(var(--pass-portrait) + 2 * var(--pass-inset) + 2px)
-  }
-  .vn.sl.vn-cinema .name-pass[data-side="team"] .nm-row{padding:17px 20px}
-  .name-pass .nm-row label{color:#554275;font-size:12px;font-weight:700;line-height:17px;text-align:left}
-  .name-pass[data-side="team"] .nm-row label{color:#30254c;font-size:14px}
-  .vn.sl.vn-cinema .name-pass .nm-row input{
-    appearance:none;box-sizing:border-box;width:calc(100% - 8px);min-width:0;height:44px;margin:0 0 9px;
-    border:0;border-bottom:2px solid #9c87c3;border-radius:0;padding:0 0 2px;
-    background:transparent;color:#241947;font:700 19px/1.25 var(--font-ko);box-shadow:none
-  }
-  .vn.sl.vn-cinema .name-pass[data-side="team"] .nm-row input{
-    width:78%;border-bottom-width:1px;margin-bottom:14px
-  }
-  .vn.sl.vn-cinema .name-pass .nm-row input::placeholder{color:#6f5c88;font:500 16px var(--font-ko)}
-  .vn.sl.vn-cinema .name-pass .nm-row .primary{
-    min-height:44px;padding:0 12px;border:0;border-radius:9px;
-    color:white;background:#6747a7;font:750 14px/1.25 var(--font-ko);white-space:nowrap;
-    appearance:none;-webkit-tap-highlight-color:transparent
-  }
-  .vn.sl.vn-cinema .name-pass[data-side="manager"] .nm-row .primary::after{content:"›";margin-left:8px}
-  .vn.sl.vn-cinema .name-pass[data-side="team"] .nm-row .primary{justify-self:end;border-radius:12px;background:#52378d}
-  .vn.sl.vn-cinema .name-pass .nm-row .primary:disabled{color:#594672;background:#ded7ed;opacity:1}
-  .vn.sl.vn-cinema .name-pass .nm-row input:focus-visible{
-    outline:none;border-bottom-color:#573496;box-shadow:inset 0 -2px #573496
-  }
-  .vn.sl.vn-cinema .name-pass .nm-row .primary:focus-visible{
-    outline:none;box-shadow:inset 0 0 0 2px #fff
-  }
-  .name-pass-meta{display:flex;justify-content:space-between;margin-top:10px;color:#635284;font-size:9px}
-  .vn.sl.vn-cinema .name-pass .err{
-    position:absolute;top:100%;left:0;margin:2px 0 0;padding:1px 6px;border-radius:4px;
-    background:#47173f;color:white;font:600 11px/1.4 var(--font-ko);white-space:nowrap
-  }
-}
-
 /* 상반신 그림이 없는 NPC(트레이너 · 선배): 얼굴 그림을 사진 한 장으로 세움 */
 .vn.sl .sl-stage .sl-fig.sl-npc-photo { height: 62%; width: auto; aspect-ratio: 1; top: 10%; bottom: auto; }
 .vn.sl .sl-fig.sl-npc-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; box-shadow: 0 8px 24px #0008; }

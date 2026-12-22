@@ -42,13 +42,18 @@ it('토요일에 온 것은 저장에 고정되고, 답은 한 번만 반영된�
   expect(act.weekendRoom.answer(s,1)).toBe(true);
   expect(s.weekendStories!['out-0']).toEqual({day:75,choice:1});
   expect(s.weekendRoom!.items[0]!.line).toBe(STORIES['out-0']!.item);
-  expect(s.weekendRoom!.now!.gain).toEqual({skill:'plan',by:R.weekPlan.outingXp});
+  expect(s.weekendRoom!.now!.gain).toEqual({skill:'plan',by:R.weekendRoom.xp.outing});
   expect(xp()).not.toBe(before);
   const once=JSON.stringify(s);
   expect(act.weekendRoom.answer(s,-1)).toBe(false);
   expect(JSON.stringify(s)).toBe(once);
   expect(s.weekendRoom!.items.map(x=>x.id)).toEqual(['out-0']);
   expect(act.weekendRoom.night(s)).toBe(true);
+});
+
+it('방의 성장은 한 번에 두 배(DEC-207). 첫 주말 값은 그대로', ()=>{
+  expect(R.weekendRoom.xp).toEqual({outing:.4,meeting:.6,study:1});
+  expect([R.weekPlan.outingXp,R.weekPlan.meetingXp,R.weekPlan.studyXp]).toEqual([.2,.3,.5]);
 });
 
 it('월요일로를 누르면 월요일 아침까지 한 번만 넘어간다. 장면을 안 봐도 된다',()=>{

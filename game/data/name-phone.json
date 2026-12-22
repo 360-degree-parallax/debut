@@ -1,0 +1,6 @@
+{
+  "_about": "이름 짓기 · 팀 이름 짓기 「태건의 휴대폰」(DEC-212). 멤버 말은 여기 두지 않고 tutorial-scenes.json의 원래 장면에서 읽는다.",
+  "manager": { "head": "새 연락처", "_todo": "codex", "placeholder": "이름 입력", "label": "매니저 이름", "confirm": "이름 알려주기" },
+  "team": { "head": "새 대화방", "_todo": "codex", "placeholder": "팀 이름을 입력하세요", "label": "담당 팀", "confirm": "팀 등록하기" },
+  "honorific": "매니저님"
+}
