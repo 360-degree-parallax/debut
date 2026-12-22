@@ -11,6 +11,7 @@ import { taskDef } from '../core/tasks';
 import type { Promotion } from '../core/first-takes';
 import { memberDetail } from './notebook-view';
 import { skillDetail } from './practice-result';
+import { TEAM } from './team-view';
 
 import { MemberFace, portraitUrl } from './Face';
 import { FaceCrop } from './DayParts';
@@ -100,9 +101,9 @@ function Records({s,m}:{s:GameState;m:Member}){
   </>;
 }
 
-type Props={s:GameState;m:Member;pick:(id:string)=>void;back:(skill?:SkillId)=>void;note:(id:string)=>void;home:()=>void};
-export function MemberTakes({s,m,pick,back,note,home}:Props) {
-  const [page,select]=useState<Page>('실력');
+type Props={s:GameState;m:Member;pick:(id:string)=>void;back:(skill?:SkillId)=>void;note:(id:string)=>void;home:()=>void;initial?:Page};
+export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
+  const [page,select]=useState<Page>(initial);
   const [growth,toggle]=useState(false);
   const [skill,setSkill]=useState<SkillId|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
@@ -126,8 +127,7 @@ export function MemberTakes({s,m,pick,back,note,home}:Props) {
   const focus=compare&&top.gain>0?top:best[0]!;
   const up=focus.grade!==focus.old.grade&&focus.gain>0;
   useEffect(()=>{if(skill)dialog.current?.showModal()},[skill]);
-  return <section class="mgr pane pane-me me nb tm ft">
-    <div class="ft-line"><button onClick={()=>back()}>‹　비교</button><b>멤버 상세</b><button onClick={()=>note(m.id)}>수첩　›</button></div>
+  return <div class="ft t1-takes">
     <nav class="nb-tabs" aria-label="멤버 선택">{s.members.map(x=><button key={x.id} class={x.id===m.id?'on':''} aria-pressed={x.id===m.id} onClick={()=>pick(x.id)}>{x.name}</button>)}</nav>
     <div class="nb-body" key={m.id+page+showGrowth}>
       <div class="ft-tabs">{pages.map(t=><button key={t} aria-pressed={t===page} onClick={()=>select(t)}>{t}</button>)}</div>
@@ -156,7 +156,7 @@ export function MemberTakes({s,m,pick,back,note,home}:Props) {
         {page==='강점'&&near.next&&<button class="tm-paper ft-paper ft-near" onClick={()=>setSkill(near.id)}>
           <small>다음 등급이 가장 가까워요</small><span class="ft-line"><b>{SKILL_LABEL[near.id]}　{near.grade} → {near.next}</b><em>{near.gap}점 남음</em></span><Bar value={100*near.progress}/></button>}
         {showGrowth&&<p class="tm-muted">가장 큰 변화량을 기준으로 표시해요.</p>}
-        <button class="ft-row" onClick={()=>note(m.id)}>{m.name} 수첩 열기　›</button>
+        <button class="ft-row" onClick={()=>note(m.id)}>{m.name} {TEAM.common.profile}　›</button>
       </>}
     </div>
     <dialog ref={dialog} class="ft-dialog" onClose={()=>setSkill(null)}>
@@ -169,7 +169,7 @@ export function MemberTakes({s,m,pick,back,note,home}:Props) {
         <button class="ft-row" onClick={()=>{dialog.current?.close();back(chosen.id)}}>{SKILL_LABEL[chosen.id]} 비교　›</button>
       </>}
     </dialog>
-  </section>;
+  </div>;
 }
 
 // 기존 첫 승급 화면을 그대로 재생한다. 읽기로 능력치나 확인 상태를 변경하지 않는다.

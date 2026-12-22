@@ -37,9 +37,9 @@ export function LeafCard({ leaf }: { leaf: BookLeaf }) {
   return <article class="nb-leaf" data-leaf={leaf.key} style={{ '--ink': leaf.color } as never}><small>{leaf.title}</small>{leaf.content}</article>;
 }
 
-/** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). 홈에서 연 수첩은 오늘 일정 장이 맨 앞 */
-export function TaskTab({ s, scene, pick, open, month, work, run, openWeek }: { month?:boolean;work?:boolean;run?:(f:(x:GameState)=>unknown)=>void;openWeek?:()=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
-  const [page,select]=useState(work?3:month?1:0);
+/** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). TEAM 「나와 회사」의 오늘 업무(0) · 약속(3)도 같은 장(DEC-201) */
+export function TaskTab({ s, scene, pick, open, only, run, openWeek }: { only?:0|3;run?:(f:(x:GameState)=>unknown)=>void;openWeek?:()=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
+  const page=only??0;
   const w=question(s);
   const call=w&&<section class="op-book"><article>
     <small>DAY {Math.floor(w.at/1440)+1}　/　남도하 · 전화</small><h3>{workLine(s,w)}</h3>
@@ -55,8 +55,6 @@ export function TaskTab({ s, scene, pick, open, month, work, run, openWeek }: { 
   const today = !lead.some((l) => l.key === 'schedule');
   return (
     <div class="nb-task">
-      {!scene&&<div class="op-seg" role="group" aria-label="업무 분류">{['오늘의 업무','월간 목표','프로젝트','약속'].map((name,i)=>
-        <button key={name} aria-pressed={page===i} onClick={()=>select(i)}>{name}</button>)}</div>}
       {!scene&&(page===3||page===0&&w?.rehearsed==null)&&call}
       {page!==0&&!scene?<Operations s={s} page={page} openWeek={openWeek}/>:<>
       {!scene&&<Dash s={s} pick={pick} open={open}/>}
@@ -159,7 +157,7 @@ export function NoteList({ s, id }: { s: GameState; id: string }) {
 import {todayGoal} from '../core/today';
 import {available} from '../core/studio';
 import {missionName,missionHint} from '../core/mission-flow';
-function Operations({s,page,openWeek}:{s:GameState;page:number;openWeek?:()=>void}){
+export function Operations({s,page,openWeek}:{s:GameState;page:number;openWeek?:()=>void}){
   const {month,goal,report,reportMonth,projects,promises,rows}=deskView(s,R);
   const g=todayGoal(s,R);
   return <section class="op-book" aria-label={['','월간 목표','프로젝트','약속'][page]}>

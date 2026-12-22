@@ -13,15 +13,13 @@ import './statusbar.css';
 
 interface Props {
   s: GameState; resources:()=>void;
-  onNote: () => void;
-  inNote: boolean;
   storeOpen: boolean;
   /** 전체 메뉴 줄을 눌렀을 때(잠긴 줄은 부르지 않음). 목적지 이동은 App이 한다. */
   go: (id: MenuId) => void;
 }
 
 const MENU_SECTIONS = [
-  { title: '오늘 운영', ids: ['weekly', 'note'] },
+  { title: '오늘 운영', ids: ['weekly'] },
   { title: '뉴스', ids: ['buzz', 'scoop'] },
   { title: '보상', ids: ['attend'] },
 ] as const satisfies readonly { title: string; ids: readonly MenuId[] }[];
@@ -54,7 +52,7 @@ function MenuLauncher({ s, reward, close, go }: { s: GameState; reward: boolean;
 }
 
 // 본문과 독립적으로 유지해 탭과 일정 단계가 바뀌어도 같은 위치에서 연다.
-export function StatusBar({ resources,s, onNote, inNote, storeOpen, go }: Props) {
+export function StatusBar({ resources,s, storeOpen, go }: Props) {
 
   const [menu, setMenu] = useState(false);
   useShellRequest(['menu','resources'], id => id === 'menu' ? setMenu(true) : resources());
@@ -65,7 +63,7 @@ export function StatusBar({ resources,s, onNote, inNote, storeOpen, go }: Props)
     if (storeOpen) {  setMenu(false); }
   }, [storeOpen]);
   return <>
-    <HomeHeader s={s} res={res} onNote={onNote} inNote={inNote} onRes={() => resources()} onMenu={() => setMenu(true)} />
+    <HomeHeader s={s} res={res} onRes={() => resources()} onMenu={() => setMenu(true)} />
     {menu && !storeOpen && <MenuLauncher s={s} reward={reward} close={() => setMenu(false)} go={go} />}
   </>;
 }
