@@ -106,3 +106,8 @@
 .wrap.app .df .df-talk>.chat{background:#f8f6ff;color:#36235d}
 /* 낮은 화면(568×320): 아래 「○요일로」가 잘리지 않게 */
 @container (max-height:270px){.df-story{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.df-dow{font-size:22px}.df-story p{margin:0;flex:1;min-width:0}.df-story .df-gains{flex-basis:100%}.wrap.app .df .df-extra{margin-top:2px}}
+/* 음악방송 활동기(DEC-204): 순위 단추는 윗줄에. 일정 윗띠는 하루 · 방 화면 위에 겹쳐 내지 않음 */
+.wrap.app .df .df-head .sd-open{flex:none;min-height:44px;margin:0;padding:0 10px;font-size:12px;white-space:nowrap}
+.wrap.app.tab-today:has(.df,.wkr) .pane-today .wf-pad:has(>.act-head){display:none}
+/* 순위표(.sd)는 전체 화면: 아래 메뉴가 「확인」을 덮지 않게 */
+.wrap.app:has(.sd)>nav.mtabs{display:none}
