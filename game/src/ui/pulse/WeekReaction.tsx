@@ -4,6 +4,11 @@ import {weeklyAudience} from '../../core/weekly-audience';
 import {R} from '../../game';
 import type {GameState} from '../../core/model';
 import UI from '../../../data/pulse-ui.json';
+import {cutById} from '../../core/pulsePhotos';
+import {render} from '../../text/josa';
+import {cssUrl,portraitUrl} from '../Face';
+import {commentFans,memberArt} from './Desks';
+import {fanArt} from './Stories';
 import './week-reaction.css';
 
 export const weekReactionReady=(s:GameState)=>{const w=weeklyAudience(s,R);return w.row.readable&&w.count>0;};
@@ -11,13 +16,29 @@ export const weekReactionReady=(s:GameState)=>{const w=weeklyAudience(s,R);retur
 export function WeekReaction({s,next}:{s:GameState;next:()=>void}){
   const {row,delta,fresh,tags,top}=weeklyAudience(s,R);
   const W=UI.week;
-  const cells:[string,string][]=[];
-  if(row.followers!=null)cells.push([W.followers,row.followers.toLocaleString('ko-KR')+(delta===null?'':' ('+(delta>0?'+':'')+delta.toLocaleString('ko-KR')+')')]);
-  cells.push([W.fresh,String(fresh)],[W.cheer,String(tags[0]??0)],[W.blame,String(tags[2]??0)]);
-  return <div class="wrx" role="dialog" aria-modal="true" aria-label={W.title}>
-    <h2>{W.title}</h2>
-    <dl>{cells.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    {top&&<figure><figcaption>{W.voices} · {top.author}</figcaption><blockquote>{top.text}</blockquote><small>♥ {top.likes.toLocaleString('ko-KR')}</small></figure>}
-    <button type="button" data-week-reaction-next onClick={next}>{W.next} ›</button>
+  const cheer=tags[0]??0, blame=tags[2]??0;
+  const author=s.members.find(m=>m.id===top?.authorId)??s.members[0];
+  const art=(top&&cutById(top.cutId)?.preview)||(author?memberArt(author.id):undefined);
+  // 변한 게 없으면 지금 값만 보여 줌
+  const moved=delta!==null&&delta!==0;
+  const followers=row.followers==null?null:moved?(delta!>0?'+':'')+delta!.toLocaleString('ko-KR'):row.followers.toLocaleString('ko-KR');
+  const fans=commentFans(s);
+  const lines=fans.length?(top?.lines??[]).slice(0,2):[];
+  return <div class="wrx" role="dialog" aria-modal="true" aria-label={W.title} style={{'--pu-art':cssUrl('scene/portrait/practice-room.webp')}}>
+    <figure class="wrx-top">
+      {art&&<img src={portraitUrl(art)} alt=""/>}
+      {top&&<><span class="wrx-tag">{W.best}</span><figcaption><b>{top.author}</b><blockquote>{top.text}</blockquote><small>♥ {top.likes.toLocaleString('ko-KR')}</small></figcaption></>}
+    </figure>
+    <div class="wrx-side">
+      <h2>{W.title}</h2>
+      <dl>
+        {followers!==null&&<div><dt>{W.followers}</dt><dd>{followers}</dd></div>}
+        <div class="pink"><dt>{W.fresh}</dt><dd>{render(W.people,{n:String(fresh)})}</dd></div>
+      </dl>
+      <div class="wrx-bar"><span>{W.cheer} {cheer}</span><span>{W.blame} {blame}</span><i style={{flex:cheer||1}}/><i style={{flex:blame}}/></div>
+      {lines.length>0&&<div class="wrx-fans"><h3>{W.fans}</h3><ul>{lines.map((l,i)=>{const fan=fans[i%fans.length]!;const icon=fanArt(fan.id,'icon');
+        return <li key={i}>{icon&&<img src={icon} alt=""/>}<b>{fan.nick}</b><span>{l}</span></li>;})}</ul></div>}
+      <button type="button" data-week-reaction-next onClick={next}>{W.next}</button>
+    </div>
   </div>;
 }

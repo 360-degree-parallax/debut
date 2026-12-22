@@ -42,10 +42,10 @@
     "close": "PULSE로"
   },
   "urgent": { "title": "{time} 안에 답해야 해요", "open": "대응하기", "ask": "우리는 어떻게 할까" },
-  "troll": { "ask": "어떻게 할까", "tell": "알려야 할까", "back": "다시 고르기", "yes": "알린다", "no": "알리지 않는다" },
+  "troll": { "ask": "어떻게 할까", "askPost": "이 글을 어떻게 할까", "askTell": "{name}에게 알릴까", "unknown": "{name:은/는} 아직 이 글을 몰라요", "account": "이름 없는 계정", "spread": "퍼지는 중", "desc": { "ignore": "그냥 지나간다", "notice": "공식 계정에 글을 올린다", "yes": "먼저 말해 준다", "no": "나중에 알게 될 수도 있다" }, "tell": "알려야 할까", "back": "다시 고르기", "yes": "알린다", "no": "알리지 않는다" },
   "article": { "save": "기사 저장", "saved": "저장됨" },
   "post": { "back": "뒤로" },
   "profile": { "photos": "사진", "texts": "글", "count": "사진 {n}장 · 모은 사진 {m}장", "album": "사진첩 열기", "bonus": "검수로 받은 사진" },
   "savedTabs": ["모두", "사진", "문장", "관심 팬"],
-  "week": { "title": "이번 주 팬 반응", "followers": "팔로워", "fresh": "새로 글을 쓴 팬", "cheer": "응원", "blame": "비판", "voices": "이번 주 대표 글", "next": "다음" }
+  "week": { "title": "이번 주 팬 반응", "followers": "팔로워", "fresh": "새로 글을 쓴 팬", "cheer": "응원", "blame": "비판", "voices": "이번 주 대표 글", "best": "이번 주 가장 사랑받은 글", "fans": "팬들이 남긴 말", "people": "{n}명", "next": "다음" }
 }

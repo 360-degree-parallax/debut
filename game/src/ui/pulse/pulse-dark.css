@@ -301,14 +301,3 @@
   & .wr-cta {background:#c2a6ff;color:white}
   & .wr-cta:disabled {background:#27242e;color:#77727f}
 }
-
-/* 공식 글 올리기 화면(DEC-199) */
-  .wrap.app main.tabbed .newspane.pu.pl .postsheet .pl-tone .ps-opts { flex-direction:column; grid-template-columns:1fr; }
-  .wrap.app main.tabbed .newspane.pu.pl .postsheet .pl-tone .ps-opt { min-height:44px; text-align:left; white-space:normal; line-height:1.35; padding:.35em .7em; }
-.wrap.app main.tabbed .newspane.pu.pl .postsheet .ps-body > .pu-live { order:-1; border-right:1px solid #322f3b; }
-.wrap.app main.tabbed .newspane.pu.pl .postsheet .ps-body > .pl-options { border-right:0; }
-.wrap.app main.tabbed .newspane.pu.pl .postsheet .pl-options { overflow:auto; }
-.wrap.app main.tabbed .newspane.pu.pl .postsheet .pl-options > .ps-group { flex:none; overflow:visible; }
-.wrap.app main.tabbed .newspane.pu.pl .postsheet .ps-body .ps-grid { display:flex; overflow-x:auto; scrollbar-width:none; }
-.wrap.app main.tabbed .newspane.pu.pl .postsheet .ps-body .ps-grid .ps-opt { flex:0 0 92px; }
-.wrap.app main.tabbed .newspane.pu.pl .postsheet .ps-grid .pu-snapshot { height:44px; }

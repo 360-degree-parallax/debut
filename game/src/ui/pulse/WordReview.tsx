@@ -2,7 +2,7 @@ import UI from '../../../data/pulse-ui.json';
 import { useBack } from '../navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
-import { approvedRevision, privateDraft, reviewPlan, trendsView, type DraftChoice } from '../../core/feed';
+import { approvedRevision, privateDraft, reviewPlan, trendsView, type DraftChoice  } from '../../core/feed';
 import { holdReview, reviewNotice, availableSources, recorded, recordSource, revision, reviewLines, reviewPhrases, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
 import { dropCard, reviewCards } from '../../core/review-cards';
 import { cutById } from '../../core/pulsePhotos';
@@ -11,6 +11,7 @@ import { weekendResearch } from '../../core/weekend-research';
 import { render } from '../../text/josa';
 import { Pfp } from '../Pfp';
 import { cssUrl, portraitUrl } from '../Face';
+import { commentFans } from './Desks';
 import { personalPath } from './PersonalPulse';
 import { showOutcome } from './review-result';
 import type { ReviewOutcome } from './ReviewResult';
@@ -70,11 +71,20 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
   const [drag, setDrag] = useState<{ id: string; x: number; y: number }>();
   const [say, setSay] = useState('');
   const done = useRef(false);
-  const press = useRef<{ x: number; y: number; moved: boolean } | undefined>(undefined);
+  const press = useRef<{ x: number; y: number; below: number; top: number; moved: boolean } | undefined>(undefined);
   const cut = cutById(plan.cutId);
   const cards = reviewCards(s, uid);
   const lines = phrasesOf(s, uid, plan.original, plan.publish.fix);
 
+  // 어절 번호 → 그 문장 번호(. ? ! 로 끝나는 어절에서 나눔)
+  const sentenceOf: number[] = [];
+  reviewWords(plan.original).reduce((n, word, i) => { sentenceOf[i] = n; return /[.?!…]$/.test(word) ? n + 1 : n; }, 0);
+  /** 한 줄 안의 구절을 문장별로 묶음 */
+  const bySentence = <T extends { index: number }>(line: T[]) => line.reduce<T[][]>((out, p) => {
+    const last = out[out.length - 1];
+    if (last && sentenceOf[last[0]!.index] === sentenceOf[p.index]) last.push(p); else out.push([p]);
+    return out;
+  }, []);
   function drop(card: string, start: number, end: number) {
     if (proof || done.current) return;
     run(x => {
@@ -85,7 +95,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
   }
   const phraseAt = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-phrase]');
   const down = (e: PointerEvent, id: string) => {
-    press.current = { x: e.clientX, y: e.clientY, moved: false };
+    press.current = { x: e.clientX, y: e.clientY, top: (e.currentTarget as HTMLElement).getBoundingClientRect().top, below: e.clientY - (e.currentTarget as HTMLElement).getBoundingClientRect().top + 16, moved: false };
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* 지원하지 않으면 누르기로 */ }
     setDrag({ id, x: 0, y: 0 });
   };
@@ -94,8 +104,12 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
     if (!p || !drag) return;
     const x = e.clientX - p.x, y = e.clientY - p.y;
     if (Math.hypot(x, y) > 6) p.moved = true;
-    setDrag({ id: drag.id, x, y });
     const hit = phraseAt(e.clientX, e.clientY);
+    // 카드는 손가락 아래로, 고칠 문장 위에 올라가면 그 문장 밑으로 내려 덮지 않음
+    const n = hit && sentenceOf[Number(hit.dataset.phrase)];
+    const floor = hit ? Math.max(...[...hit.closest('.rc-lines')!.querySelectorAll<HTMLElement>('[data-phrase]')]
+      .filter((el) => sentenceOf[Number(el.dataset.phrase)] === n).map((el) => el.getBoundingClientRect().bottom)) : -Infinity;
+    setDrag({ id: drag.id, x, y: p.moved ? Math.max(y + p.below, floor + 14 - p.top) : y });
     setOver(p.moved && hit ? Number(hit.dataset.phrase) : undefined);
   };
   const up = (e: PointerEvent) => {
@@ -129,9 +143,10 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
         const outcome: ReviewOutcome = {
           text: (choice === 'fix' ? plan.publish.fix : null) ?? plan.original, image: shown,
           member: plan.member, memberId: plan.memberId, fixed: choice === 'fix',
-          asked: asked ? x.members.find(m => m.id === asked)?.name ?? null : null,
+          asked: asked ? x.members.find(m => m.id === asked)?.name ?? null : null, askedId: asked ?? null,
           ok: !values.some(v => v.label === '여론' && v.to < v.from),
           likes: post?.likes ?? 0, lines: post?.lines ?? [], values,
+          fans: commentFans(x),
           streak: x.feed!.streak ?? 0, need: R.feed.review.streakPhotos,
           photo: bonus.length > had ? bonus[bonus.length - 1]! : null, trend: rose ?? null,
         };
@@ -165,9 +180,10 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
       <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{plan.member}</b><small>{deadline}</small></div>
       {notice && <p role="status">{notice}</p>}
       {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{sentences(plan.publish.fix!).map((l, i) => <p key={i}><span class={before.has(l) ? '' : 'new'}>{l}</span></p>)}</div>
-        : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{line.map((p, i) => <>{i > 0 && ' '}
-          <button key={p.index} data-phrase={p.index} data-end={p.end} data-word={p.index} class={over === p.index ? 'over' : ''}
-            onClick={() => { if (picked) drop(picked, p.index, p.end); }}>{p.text}</button></>)}</p>)}</div>}
+        : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{bySentence(line).map((part, n) => <>{n > 0 && ' '}
+          <span key={part[0]!.index} class={over !== undefined && sentenceOf[over] === sentenceOf[part[0]!.index] ? 'sent over' : 'sent'}>{part.map((p, i) => <>{i > 0 && ' '}
+            <button key={p.index} data-phrase={p.index} data-end={p.end} data-word={p.index}
+              onClick={() => { if (picked) drop(picked, p.index, p.end); }}>{p.text}</button></>)}</span></>)}</p>)}</div>}
     </div>
     <p class={'rc-say' + (say || picked ? '' : ' rc-sr')} role="status">{say || (proof ? '' : picked ? P.picked : P.hint)}</p>
     {!proof && <div class="rc-cards">{cards.map((c, i) => {

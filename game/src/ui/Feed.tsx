@@ -256,7 +256,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
       <section class="postsheet pu-screen" role="dialog" aria-modal="true" aria-label={PW.title}>
         <header class="ps-head pu-top">
           <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
-          <b>{PW.title}</b>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
+          <b>PULSE</b><small class="pu-subtitle">{PW.title}</small>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
         </header>
         <div class={sc?"ps-body pl-reserved":"ps-body"}>
           {sc && (

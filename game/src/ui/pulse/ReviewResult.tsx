@@ -4,14 +4,14 @@ import UI from '../../../data/pulse-ui.json';
 import { render } from '../../text/josa';
 import { cssUrl, portraitUrl } from '../Face';
 import { Pfp } from '../Pfp';
-import { anonArt } from './Stories';
+import { fanArt } from './Stories';
 import { useBack } from '../navigation';
 import { reviewOutcome, showOutcome, watchOutcome } from './review-result';
 import './review-cards.css';
 
 export interface ReviewOutcome {
-  text: string; image: string | null;
-  member: string; memberId: string; asked: string | null; ok: boolean; fixed: boolean;
+  text: string; image: string | null; fans: { id: string; nick: string }[];
+  member: string; memberId: string; asked: string | null; askedId: string | null; ok: boolean; fixed: boolean;
   likes: number; lines: string[]; values: { label: string; from: number; to: number }[];
   streak: number; need: number; photo: string | null; trend: { word: string; from: number | null; to: number } | null;
 }
@@ -61,11 +61,13 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
       <span class="rr-heart">♥ {hearts.toLocaleString('ko-KR')}</span>
       {o.trend && <p class="rr-trend">#{o.trend.word}　{o.trend.from ? render(UI.trendRise, { n: String(o.trend.from), m: String(o.trend.to) }) : render(UI.trendNewRank, { m: String(o.trend.to) })}</p>}
       <ul style={{ '--n': o.lines.length }}>{o.lines.slice(0, step).map((l, i) => {
-        const cut = l.indexOf('　'), who = cut > 0 ? l.slice(0, cut) : '';
-        return <li key={i} style={{ '--i': i }}><b>{who ? <i aria-hidden="true">{Array.from(who)[0]}</i> : <img src={anonArt(l)} alt="" />}{who || UI.anonName}</b><span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
+        const cut = l.indexOf('　'), fan = cut > 0 ? undefined : o.fans[i % Math.max(1, o.fans.length)];
+        const who = cut > 0 ? l.slice(0, cut) : fan?.nick ?? '';
+        const icon = fan ? fanArt(fan.id, 'icon') : undefined;
+        return <li key={i} style={{ '--i': i }}><b>{icon ? <img src={icon} alt="" /> : <i aria-hidden="true">{Array.from(who || UI.anonName)[0]}</i>}{who || UI.anonName}</b><span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
       })}</ul>
     </div> : <div class="rr-values" onClick={next}>
-      <img class="rr-art" src={portraitUrl(`art/link-live/${o.memberId}.webp`)} alt={o.member} />
+      <img class="rr-art" src={portraitUrl(`art/link-live/${o.askedId ?? o.memberId}.webp`)} alt={o.askedId ? o.asked! : o.member} />
       <div class="rr-side">
         <h2>{!o.ok ? R.miss : o.fixed ? (o.asked ? render(R.kept, { name: o.asked }) : R.fixed) : R.clean}</h2>
         <ul>{shown.map((v) => {
