@@ -1,3 +1,4 @@
+import {singlePurchase} from '../core/edition';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {calOf, weekday} from '../core/calendar';
@@ -67,9 +68,9 @@ export function PhotoHome({s,slots,weekly,note,run,month,urgent,proceed,label,di
       </div>
       <button class="ph-switch" onClick={toggle}>{room?'사진 보기':'연습실 보기'}</button>
       <button class="ph-glass ph-change" onClick={()=>{run(x=>syncGallery(x));setChoosing(true)}}>사진 변경</button>
-      <button class="ph-glass ph-icon" aria-label="출석 보상" onClick={()=>requestMePage('attend')}>
+      {!singlePurchase&&<button class="ph-glass ph-icon" aria-label="출석 보상" onClick={()=>requestMePage('attend')}>
         <GiftIcon/>{rewardAlertsOn(s)&&attendBadge(wallet)&&<i/>}
-      </button>
+      </button>}
       <button class="ph-glass ph-icon" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}><Icon id="menu"/></button>
     </div>
     {!room&&<img hidden src={location} alt="" onError={()=>markBroken(photo.id)}/>}

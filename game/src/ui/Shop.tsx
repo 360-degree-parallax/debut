@@ -1,3 +1,4 @@
+import {singlePurchase} from '../core/edition';
 import { Wardrobe } from './Wardrobe';
 import type { ComponentChildren } from 'preact';
 import { useBack } from './navigation';
@@ -99,17 +100,17 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
     </header>
     <div class="store-grid">
       <nav aria-label="스토어 분류">
-        {([['pass','매니저 패스'],['packs','LINK 대화권'],['look','코스튬 상점']] as const).map(([key,label])=>
+        {([['pass',singlePurchase?'진행 속도':'매니저 패스'],['packs','LINK 대화권'],['look','코스튬 상점']] as const).map(([key,label])=>
           <div key={key} class="sh-sec"><button aria-pressed={shelf===key} onClick={()=>choose(key)}>{label}</button></div>)}
-        <div class="sh-sec daily-entry">
+        {!singlePurchase&&<div class="sh-sec daily-entry">
           <button class="scene" onClick={attend ?? (()=>setLocalCalendar(true))}>출석 도장
             <small>{view.todayDone?'✓ 완료':'오늘 활력 +'+vigor}</small></button>
-        </div>
+        </div>}
       </nav>
       <div class="catalog" key={shelf}>
-      {shelf==='pass' && <div role="region" class="sh-pass" aria-label="매니저 패스">
-        {pass('silver')}{pass('gold')}
-        {canSpeedUp(w,date,WR) && <div class="rates">진행 속도
+      {shelf==='pass' && <div role="region" class="sh-pass" aria-label={singlePurchase?"진행 속도":"매니저 패스"}>
+        {!singlePurchase&&pass('silver')}{!singlePurchase&&pass('gold')}
+        {(singlePurchase||canSpeedUp(w,date,WR)) && <div class="rates">진행 속도
           {([1,2,3] as const).map(n => <button key={n} aria-pressed={n===(w.speed??1)} onClick={() => commit(x => { x.speed=n; })}>{n}배</button>)}
         </div>}
       </div>}

@@ -30,6 +30,7 @@ import './eval-scene.css';
 import './mock-eval.css';
 import './opening.css';
 import './start-form.css';
+import './story-gate.css';
 import './company.css';
 import './monthreport.css';
 import './meeting-scene.css';

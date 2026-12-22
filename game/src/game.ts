@@ -347,7 +347,7 @@ export const act = logged({
       nameCompany(st, '일신기획', R);
       tutSetMarker(st);
       tutIntroMark(st, ['d1.pro-a', 'd1.pro-b']);
-      return prologueDo(st, managerNamed(st) ? st.manager.name : '', gender, answer); // 첫 화면에서 지은 이름은 그대로(사용자 2026-12-13)
+      return prologueDo(st, managerNamed(st) ? st.manager.name : '', gender, answer);
     },
     named: (st: GameState) => tutMarkNamed(st),
   },
@@ -591,7 +591,7 @@ export function enterMain(st: GameState): GameState {
     return st;
   }
   if (st.day===0 && fixed.script && !fixed.skipped &&
-      (fixed.intro==='door'||fixed.intro==='greet')) return st;
+      (fixed.intro==='door'||fixed.intro==='greet'||(fixed.intro==='name'&&tutFlags(st)['s:d1.first-practice']))) return st;
   o.skipTips=true;
   fixed.coachOff=true;
   fixed.intro='done';

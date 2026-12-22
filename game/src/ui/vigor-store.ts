@@ -1,3 +1,4 @@
+import {singlePurchase} from '../core/edition';
 import { boostedCap as walletPassActive } from '../core/wallet';
 import { useWallet, getWallet, todayStr } from './wallet-store';
 // 실시간 재화 저장(DEC-147): localStorage `debut-vigor`. 지갑(`debut-wallet`) · 게임 저장(`debut-save`)과 따로.
@@ -69,7 +70,7 @@ export function grantVigor(n: number): { before: number; after: number } {
 
 export function tryStartDay(nextDay:number,preview=false):boolean{
   if(devFlag('vigorblock')){blocked=true;emit();return false}
-  if(unlimited())return true;
+  if(singlePurchase||unlimited())return true;
   const spend=(v:Vigor)=>spendWeek(v,Date.now(),VR,passAt,nextDay);
   if(preview?spend({...getVigor()}):commit(spend))return true;
   blocked=true;emit();return false;
