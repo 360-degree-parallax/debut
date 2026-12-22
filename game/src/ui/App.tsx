@@ -458,7 +458,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar resources={viewResources} s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
       {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
-        modal="wide" bg={still.key==='w08'?'scene/practice-room.webp':'scene/ceo-office.webp'}
+        modal="wide" bg={['w10','w12'].includes(still.key)?'scene/ceo-office.webp':still.key==='w108'?'scene/portrait/backstage.webp':'scene/practice-room.webp'}
         lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
       {fee&&!anyModal&&canRecap&&<Modal onClose={dismissFee}>
         <Reveal key={fee.id} c={fee} s={s} onClose={dismissFee}/>

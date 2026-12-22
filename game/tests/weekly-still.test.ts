@@ -29,3 +29,40 @@ describe('weekly stills',()=>{
     expect(weeklyStill(state(85))).toBeUndefined();
   });
 });
+
+describe('debut calendar CG',()=>{
+  const debut=111;
+  function team(day:number){
+    const s=state(day);
+    s.company={...s.company,debutDay:debut};
+    s.mode='offseason';
+    return s;
+  }
+  for(const week of [13,17,34,54,68,88,96,104]){
+    it('W'+week+' follows actual debut and survives reload',()=>{
+      const day=debut+(week-13)*7+1;
+      const s=team(day);
+      const key='w'+week;
+      expect(weeklyStill(s)?.lines.at(-1)?.storyCut).toBe(key);
+      finishWeeklyStill(s,key);
+      s.day++;
+      expect(weeklyStill(JSON.parse(JSON.stringify(s)))).toBeUndefined();
+      expect(weeklyStill(team(day+6))).toBeUndefined();
+    });
+  }
+  it('waits for the concert and any chosen encore',()=>{
+    const s=team(debut+672);
+    expect(weeklyStill(s)).toBeUndefined();
+    s.groupLevel={turns:280,bonus:0,pending:0,closed:s.day,graduation:{day:s.day,level:1,name:'A',venue:'small'}};
+    expect(weeklyStill(s)?.key).toBe('w108');
+    s.encoreOpen=true;
+    expect(weeklyStill(s)).toBeUndefined();
+    s.encoreOpen=false;
+    s.oneSong={done:false} as NonNullable<GameState['oneSong']>;
+    expect(weeklyStill(s)).toBeUndefined();
+    s.oneSong.done=true;
+    expect(weeklyStill(s)?.key).toBe('w108');
+    finishWeeklyStill(s,'w108');
+    expect(weeklyStill(s)).toBeUndefined();
+  });
+});
