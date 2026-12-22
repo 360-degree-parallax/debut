@@ -67,6 +67,9 @@ export function eligibleStories(s:GameState){
           const peer='A2-'+String(row*4+j).padStart(2,'0');
           if(unlocked(s,peer)>=cycleDay)return false;
         }
+        if(n===28)return live&&!!s.activity?.shows&&
+          (s.afterBroadcast?.dohaRadioDay??-1)>=(s.activity?.comeback??0)&&
+          (s.afterBroadcast?.dohaRadioDay??Infinity)<=s.day;
         if(n===26)return !!s.activity?.ranks.some(rank=>rank.win)&&live;
         if(n===24)return live&&!!album.at(-1)?.tracks?.some(t=>t.kind==='b');
         if(n===32)return recent&&!!latest?.albumPlan;
@@ -79,6 +82,7 @@ export function eligibleStories(s:GameState){
         if(row===6)return live&&!!s.activity?.shows;
         return recent&&!!album.length;
       case 'F':
+        if(n===5)return show&&(s.afterBroadcast?.aired.prerec??Infinity)<=s.day*1440+s.minute;
         if(i>0)return true;
         return [show,show,show,true,concert,signing][row];
       case 'H':

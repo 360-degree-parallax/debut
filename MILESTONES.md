@@ -1,5 +1,17 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Codex · codex/weekend-voice · 매니저의 방 주말 8편 · 금요일 LINK에서 수락한 토요일 만남과 외출을 통해 진입. 고른 답만 재회와 보관함에서 복원. 첫 주와 이전 저장의 진행 중 장면 유지. 배포 전 단계 합계 유지.
+
+2026-12-22 · Codex · codex/weekend-voice 진행 중 · 2주차부터 읽는 외출 4편과 약속 4편의 검토 원고. DAY 6·7 유지. 매니저의 방 연결 및 실기기 검수 전, 마일스톤 판정 유지.
+
+
+2026-12-22 · Claude · `claude/optimistic-rubin-ahrn7n` · 관계 변화 연출 「이어지는 두 불빛」(DEC-195). Chromium 993×459 · 667×375 · 568×320 캡처와 연출 검사(tests/rel-fx.mjs) 추가. 실기기 확인 전으로 M1~M5 판정과 합계 유지.
+2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.
+
+2026-12-22 · Claude · 음악방송 날 화면 [DEC-204](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.
+
+2026-12-22 · Codex · codex/after-broadcast 진행 중 · 성장·방송·팬 반응 연결. 기계 검증은 game/tests/after-density.test.ts의 12·108주 입력 모형과 개별 단위 검사로 분리한다. 실제 24개월 플레이 판정은 보류하며 M1~5 체크와 합계는 유지한다.
+
 2026-12-22 · Claude → Codex · 주말 이야기 8편 [초안 인계](09-handoff/weekend-stories-draft.md). 다음 검수는 말투 확정과 갈래 통독. 게임 반영 전이라 단계 판정 유지.
 
 2026-12-22 · Codex · codex/daily-rhythm 진행 중 · 2차 플레이 리듬 · 일정 잠금과 수동 진행, 선택형 LINK 중복 방지, 조용한 평일의 활동별 한 장면 13개. 밤 정산에서 선택해서 읽고 마감할 수 있다. 기존 사건 지도 산출물 합계 변화 없음.
