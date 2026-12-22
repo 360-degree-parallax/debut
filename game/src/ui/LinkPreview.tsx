@@ -27,7 +27,7 @@ export function LinkPreview({ s, id, onOpen, onDelete, onClose, embedded }: { s:
       </div>
       <div class="lk-prev-acts">
         {junk && <button data-lk-act="delete" onClick={onDelete}>{UI.previewDelete}</button>}
-        <button class="primary" data-lk-act="open" onClick={onOpen}>{UI.previewOpen}</button>
+        {!junk && <button class="primary" data-lk-act="open" onClick={onOpen}>{UI.previewOpen}</button>}
       </div>
     </section>
   );

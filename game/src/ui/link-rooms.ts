@@ -1,3 +1,4 @@
+import { linkLifeRooms, linkLifeSection } from '../core/link-life';
 import {followInfo} from '../core/link-follow';
 import {linkOpen} from '../core/chat';
 // LINK 첫 화면(친구 · 대화 · 새 연락)이 읽는 목록 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만.
@@ -22,7 +23,7 @@ export const lineText = (l: ChatLine) => (l.kind === 'photo' ? `사진 · ${l.te
 /** 모든 방(멤버는 연락이 없어도 한 칸). 순서는 멤버 → 단톡 → 바깥 → 잡연락, 같은 묶음 안에서는 최근 순. */
 export function rooms(s: GameState): RoomItem[] {
   const locked=!linkOpen(s,R);
-  const threads = locked ? [] : (s.chat?.threads ?? []).filter((t) => arrived(s, t));
+  const threads = locked ? [] : (s.chat?.threads ?? []).filter((t) => arrived(s, t) && linkLifeSection(t)!=='archived');
   const map = new Map<string, RoomItem>();
   const touch = (id: string, kind: RoomItem['kind'], at: number, text: string, unread: boolean) => {
     const r = map.get(id) ?? { id, name: roomName(s, id), last: -1, preview: '', unread: 0, status: null, photo: '', stage: 0, changed: false, badge: null, closed: false, kind };
@@ -33,7 +34,7 @@ export function rooms(s: GameState): RoomItem[] {
   for (const m of s.members) touch(m.id, 'member', -1, '', false);
   for (const t of threads) {
     const l = t.lines.filter((x) => x.kind !== 'result' && (x.at <= absNow(s) || arrived(s, x))).at(-1) ?? t.lines[0]!;
-    const kind = t.room === 'group' ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
+    const kind = (t.room === 'group'||t.room==='oldgroup') ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
     if (kind === 'member' && !isMember(s, t.room)) continue;
     touch(t.room, kind, l.at, lineText(l), !t.read);
   }
@@ -71,9 +72,16 @@ export function linkLists(s: GameState): LinkLists {
   for(const r of all)if(r.last>=0)r.follow=followInfo(s,r.id,r.last,r.badge?.kind==='action',r.unread);
   const priority=(a:RoomItem,b:RoomItem)=>Number(b.badge?.kind==='action')-Number(a.badge?.kind==='action')||
     (a.follow?.due??Infinity)-(b.follow?.due??Infinity)||b.last-a.last;
-  const fresh = all.filter(isFresh).sort(priority);
-  const friends = all.filter((r) => (r.kind === 'member' || (r.kind === 'outsider' && r.last >= 0)) && !isFresh(r));
-  const chats = all.filter((r) => r.last >= 0 && r.kind !== 'junk' && !isFresh(r)).sort(priority);
+  const inviteRooms = new Set(s.chat?.threads.filter(t => !t.read && arrived(s, t) && linkLifeSection(t) === 'invite').map(t => t.room));
+  const freshRoom = (r: RoomItem) => isFresh(r) || inviteRooms.has(r.id);
+  const fresh = all.filter(freshRoom).sort(priority);
+  const friends = all.filter((r) => (r.kind === 'member' || (r.kind === 'outsider' && r.last >= 0)) && !freshRoom(r));
+  if (linkOpen(s,R)) for (const id of linkLifeRooms(s, R)) {
+    if (id==='group'||id==='junk'||id.startsWith('invite:')||friends.some(r=>r.id===id)||fresh.some(r=>r.id===id)) continue;
+    const known = all.find(r=>r.id===id);
+    friends.push(known ?? { id, name:roomName(s,id), kind:'outsider', last:-1, unread:0, status:null, photo:'', stage:0, changed:false, badge:null, closed:false, preview:'' });
+  }
+  const chats = all.filter((r) => r.last >= 0 && r.kind !== 'junk' && !freshRoom(r)).sort(priority);
   const n = (xs: RoomItem[]) => xs.filter((r) => r.badge).length;
   return { friends, chats, fresh, counts: { chats: n(chats), fresh: n(fresh) } };
 }
@@ -148,7 +156,7 @@ export function unreadMine(bubbles: { key: string; at: number; from: string; kin
 export function previewLines(s: GameState, room: string): { key: string; text: string; from: string }[] {
   const out: { key: string; at: number; text: string; from: string }[] = [];
   for (const t of s.chat?.threads ?? []) {
-    if (t.room !== room || !arrived(s, t) || t.read) continue;
+    if (t.room !== room || !arrived(s, t) || t.read || linkLifeSection(t)==='archived') continue;
     t.lines.forEach((l, i) => { if (l.kind !== 'result' && l.from !== 'manager' && (l.at <= absNow(s) || arrived(s, l))) out.push({ key: `${t.id}#${i}`, at: l.at, text: lineText(l), from: l.meta && room === 'junk' ? l.meta : roomName(s, room) }); });
   }
   return out.sort((a, b) => a.at - b.at);

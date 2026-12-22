@@ -34,7 +34,7 @@ DAY 4에 여러 사람이 동시에 대답하면 도하가 “승재 형”이�
 
 ## 재검수 방법
 
-1. [화법 §07](first-team-character-bible.md#voice)과 [이벤트 바이블](event-production-bible.md)에서 청자를 정한다. 화자 이름을 가린 채 다음 답이 누구에게 돌아갔는지 확인한다. 누나·누님·맨님 같은 호칭 허용과 말 놓기는 따로 확인한다.
+1. [화법 §07](first-team-character-bible.md#voice)과 [이벤트 바이블](event-production-bible.md)에서 청자를 정한다. 화자 이름을 가린 채 다음 답이 누구에게 돌아갔는지 확인한다. 누나·누님 같은 호칭 허용과 말 놓기는 따로 확인한다.
 2. 픽스 원본은 유지한다. [플레이용 교정표](../game/data/speech-edits.json)는 장면·화자·원문이 일치한 줄에만 쓴다. 연습 로그는 원문 길이로 시각을 계산한다. 장면을 옮겼다면 원래 시점과 옮긴 시점, 다시 읽기까지 비교한다.
 3. 게임 폴더에서 `npm run check`를 실행한다. [배역 검사](../game/tests/speech-audit.test.ts)는 네 명 배치 24가지와 DAY 4 전후를 저장 복원한 다음 7,296번 대조한다. 같은 두 사람의 대면·단톡 일치와 첫날 합의는 [화법](../game/tests/link-voice.test.ts)과 [튜토리얼](../game/tests/tutorial-b.test.ts)에서 확인한다.
 
