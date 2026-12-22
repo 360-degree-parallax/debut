@@ -12,7 +12,7 @@ import logUi from '../../data/script-log-ui.json';
 const STILL_LABEL = (aliasJson as unknown as { ui: { stillArt: string } }).ui.stillArt; // 「(자리글)」 → Codex
 const RESULT_LABEL = logUi.resultSetting; // 「(자리글)」 → Codex
 
-export function ThemeSwitch({audio=true}:{audio?:boolean}) {
+export function ThemeSwitch({audio=true,showState=false}:{audio?:boolean;showState?:boolean}) {
   const [typing, setTyping] = useState(() => readTyping());
   const [still, setStill] = useState(() => readStillArt());
   const [resultLine, setResultLine] = useState(() => readResultLines());
@@ -28,9 +28,11 @@ export function ThemeSwitch({audio=true}:{audio?:boolean}) {
       {adjust&&<>
         <input aria-label={label+' 크기'} type="range" min="0" max="100" step="5" value={percent} disabled={!on}
           onInput={e=>adjust(Number(e.currentTarget.value)/100)} onChange={()=>{if(label==='효과음')play('receive')}}/>
-        <output>{percent}</output>
+        <output>{percent}{showState ? '%' : ''}</output>
       </>}
-      <button role="switch" aria-label={label} aria-checked={on} onClick={()=>change(!on)}/>
+      <button type="button" role="switch" aria-label={label} aria-checked={on} onClick={()=>change(!on)}>
+        {showState && <span aria-hidden="true">{on ? '켜짐' : '꺼짐'}</span>}
+      </button>
     </div>;
   }
   return audio?<>

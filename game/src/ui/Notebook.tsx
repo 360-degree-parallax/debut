@@ -145,8 +145,8 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
           </div>
         </header>
       </>}
-      {utility ? <div class="nb-body" key={utility}>
-        {utility==='save' && load ? <SaveBox s={s} load={load}/> : <ThemeSwitch/>}
+      {utility ? <div class={utility === 'settings' ? 'nb-body nb-settings' : 'nb-body'} key={utility}>
+        {utility==='save' && load ? <SaveBox s={s} load={load}/> : <ThemeSwitch showState/>}
       </div> : active ? <div class="nb-body" key={active}>
         <h2>{s.members.find(m=>m.id===active)?.name}의 기록</h2>
         <SharedScenes s={s} pair={active}/>

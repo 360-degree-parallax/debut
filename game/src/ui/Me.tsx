@@ -81,7 +81,7 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goMembe
     back={skill=>{if(skill)setMode(SKILL_LABEL[skill]);pick(current.id);open(null)}}/>;
   return <section class="mgr pane pane-me me nb tm">
     {age ? <AgeGate back={()=>verify(false)}/> : <>
-      <div class={settings?"office-brand pref-head":"office-brand"}>{settings?'설정':'TEAM'}<small>{s.company.name}</small>
+      <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?'설정':'TEAM'}><small>{s.company.name}</small>
         {!settings&&available(s,R)&&!personalDay(s)&&!firstWeekend(s)&&<button class="team-week" onClick={openWeek}>주간표</button>}
         <button class="tm-gear" aria-label={settings?'설정 닫기':'설정'} onClick={()=>{chooseSection(0);show(!settings)}}>
           <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true">

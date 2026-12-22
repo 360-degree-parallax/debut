@@ -297,11 +297,12 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
   return (
     <section class={'pane pane-news post'+(wide?' mail-reader':'')+(expanded?' reading-full':'')} data-post="list">
       <header class="po-top">
-        <h1>{PT.top.title}{wide&&<small>업무 메일</small>}</h1>
+        <h1>{PT.top.title}</h1>
+        {wide&&search}
         {wide&&<button class="read-toggle" disabled={!current&&!expanded} aria-pressed={expanded} onClick={()=>{if(!expanded)read();expand(!expanded)}}>{expanded?'목록 보기':'본문 확대'}</button>}
-        <button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if(wide)toList(); if (searching) setQ(''); }}>
+        {!wide&&<button type="button" class="po-ico" aria-label={PT.top.searchLabel} aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQ(''); }}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></svg>
-        </button>
+        </button>}
       </header>
       <div class="mail-pair">
       <div class="mail-index">
@@ -311,7 +312,6 @@ export function Post({ s, run, item,request,clear }: { request?:{id:string}|null
           <button key={f} type="button" {...filters.button(f)} class={filter === f ? 'on' : ''}>{PT.filters[f]}<small>{groups[f].length}</small></button>
         ))}
       </nav>
-      {wide&&searching&&search}
       {filter!=='done'&&s.day>=7&&<div class="po-week" role="group" aria-label="회신 분류">
         {(Object.keys(labels) as Focus[]).map(k=><button type="button" key={k} aria-pressed={focus===k}
           onClick={()=>{toList();setFocus(focus===k?null:k)}}>{labels[k]} {groups[k].length}</button>)}
