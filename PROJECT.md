@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-22 · Claude · 공식 BX를 전날 승인한 어두운 톤으로 교체(DEC-209). 00-bible/04-ux-bx.md §04, 토큰 파일, 안내 문서 갱신. 화면 코드 변경 없음, 제작 완료 수 유지.
+
 2026-12-22 · Claude · `post-one` · POST 「메일 + 큰 그림」([DEC-200](06-decisions/decision-log.md)) 로컬 구현. 배포 · 실기기 확인 전이라 단계 판정 유지.
 
 2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현 · 배포(2026-12-22). 첫째 · 둘째 월말 평가만 새 화면이며 카드 한마디는 빈 자리. 제작 수와 분모는 유지한다.
@@ -177,7 +179,7 @@
 
 | 산출물 | ① | ② | ③ | 확인 | 근거·관련 경로 |
 |---|---|---|---|---:|---|
-| 12 UX·BX 기준 | ✓ 화면 위계 | ✓ FANLIGHT 색상·표현 | ✓ 저장·결과 화면 기준 | 3/3 | [04-ux-bx.md](00-bible/04-ux-bx.md) |
+| 12 UX·BX 기준 | ✓ 화면 위계 | ✓ FANLIGHT 어두운 톤(DEC-209) | ✓ 저장·결과 화면 기준 | 3/3 | [04-ux-bx.md](00-bible/04-ux-bx.md) |
 | 13 화면 지도 | ✓ 47개 분류 등록 | ✓ 39장 실화면 연결 | ✓ 대표 7개와 미연결 1개 구분 | 3/3 | [screens.md](01-database/screens.md) · [user-flow.md](game/docs/plans/user-flow.md) |
 | 14 전체 메뉴 | ✓ 세 묶음 배치 | ✓ 잠긴 항목 표시 | ✓ 닫기·이동 연결 | 3/3 | [StatusBar.tsx](game/src/ui/StatusBar.tsx) · [#274](https://github.com/360-degree-parallax/debut/pull/274) |
 | 15 평가 화면 | ✓ 월말·데뷔 전체 장면 | ✓ 판정 근거 펼치기 | ✓ 연장 안내 분기 | 3/3 | [EvalScene.tsx](game/src/ui/EvalScene.tsx) · [#276](https://github.com/360-degree-parallax/debut/pull/276) |
@@ -242,7 +244,7 @@
 | <a id="area-4"></a>캐릭터·시나리오 | [인물 기준](00-bible/02-character.md), [집필 기준](00-bible/03-scenario.md), [관계 대본](game/data/bond-scenes.json) 존재 | 네 명 각각 약속 이행·불이행 후 첫 대사를 나란히 검토. 당사자가 보지 못한 정보, 반복 대사, 미회수 분기를 표시 | [배정안 C1·C3](BACKLOG.md) |
 | <a id="area-5"></a>LINK·PULSE·POST | 첫 연락, 답장 대기, 제안 기한 개선 병합 | 제안 수락 → 참여 → 검수 보류 → 게시 → 팬 반응을 한 건으로 추적. 취소한 일정의 후일담과 중복 게시가 없어야 함 | [배정안 C1·D2](BACKLOG.md) |
 | <a id="area-6"></a>UX·정보 구조 | [화면 지도](game/docs/plans/user-flow.md)와 [화면 DB](01-database/screens.md) 연결 | 첫 주·본편 동일 과업의 탭 수, 되돌아간 위치, 저장 복귀 지점 비교. 마감 전 보류 원고를 다시 찾을 수 있어야 함 | [배정안 C5·D1](BACKLOG.md) |
-| <a id="area-7"></a>BX·UI·모션 | [FANLIGHT / CLEAR](00-bible/04-ux-bx.md) 기준과 HOME·메뉴·평가 개편 확인 | HOME·주간표·VN·결산 4장면 비교 시트. 버튼 위계, 긴 이름과 대사, 연출 중 중복 입력과 건너뛰기 확인 | [배정안 C5](BACKLOG.md) |
+| <a id="area-7"></a>BX·UI·모션 | [FANLIGHT 어두운 톤](00-bible/04-ux-bx.md) 기준과 HOME·메뉴·평가 개편 확인 | HOME·주간표·VN·결산 4장면 비교 시트. 버튼 위계, 긴 이름과 대사, 연출 중 중복 입력과 건너뛰기 확인 | [배정안 C5](BACKLOG.md) |
 | <a id="area-8"></a>원화·도트·배경 | [ART](00-bible/05-art.md)와 [업무 배경 매핑](game/data/scene-map.json) 존재. B09 대본은 대기실 컷을 호출하며 B15는 원화 연동 보류 | 장면 ID별 승인본·실제 표시·저장 복귀·LINK 해금 대조표. B09는 이전 인계와 현행 지시가 달라 화면 확인 후 재제작 여부 결정 | [배정안 C3](BACKLOG.md) |
 | <a id="area-9"></a>사운드 | [개발 안내](game/README.md)에 상황별 BGM 전환과 음원 관리 방식 기재 | 홈 → 통화 → VN → 홈에서 곡 겹침·복귀 음량 확인. 사용 음원별 출처 및 출시 사용 범위 기록 | [배정안 C4·C5](BACKLOG.md) |
 | <a id="area-10"></a>엔진·세이브 | [검사·빌드 명령](game/package.json)과 제보 통합 검사 기록 존재 | v16 → v17 초기 저장 비교 완료. 장기 저장으로 확대. 진행일, 잔액, 선택, 해금과 보상 횟수가 같아야 함 | [배정안 A6](BACKLOG.md) |

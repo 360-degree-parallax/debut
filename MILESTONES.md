@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Claude · 공식 BX를 어두운 톤으로 교체([DEC-209](06-decisions/decision-log.md)). 문서와 토큰 추가만이라 플레이 판정 영향 없음.
+
 2026-12-22 · Claude · `post-one` · POST 「메일 + 큰 그림」([DEC-200](06-decisions/decision-log.md)) 로컬 구현. 배포 · 실기기 확인 전이라 단계 판정 유지.
 
 2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현 · 배포(2026-12-22). 실기기 검수 전이라 단계 판정 유지.
