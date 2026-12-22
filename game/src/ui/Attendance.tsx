@@ -1,3 +1,4 @@
+import {singlePurchase} from '../core/edition';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import uiJson from '../../data/shop-ui.json';
 import { attendancePreview, passActive } from '../core/wallet';
@@ -47,6 +48,7 @@ function AdPrompt({ cancel, claim }: { cancel: () => void; claim: () => void }) 
 
 type Props = { back: () => void; backLabel?: string };
 export function Attendance(props: Props) {
+  if(singlePurchase)return <button onClick={props.back}>닫기</button>;
   const date = useWalletDate();
   return <Stamps {...props} date={date} key={date}/>;
 }

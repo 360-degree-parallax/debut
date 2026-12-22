@@ -59,6 +59,7 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
      s=enterMain(deserialize(serialize(s)));
      expect(tutPick(s,R,phase)?.choice?.picked).toBe(opt);
     }
+    if(v.id==='d1.greet')expect(v.lines.some(l=>l.text==='원래대로 했어요.')).toBe(true);
     if(v.id==='d7.exit')expect(v.after.some(l=>l.text.includes('지난달 것도'))).toBe(true);
     expect(act.tut.done(s,v.id),v.id).toBe(true);
    }
@@ -113,4 +114,50 @@ it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 �
  enterMain(s);
  expect(s.firstWeek08?.free).toBe(true);
  expect(s.manager.name).toBe('한결');
+});
+
+it.each(['yes','no'] as const)('두 번째 월요일 인수인계와 첫 연습 회수 %s',answer=>{
+ const s=main();
+ act.tut.choose(s,'d1.first-practice',answer);
+ act.tut.done(s,'d1.first-practice');
+ s.phase='night';
+ expect(tutPick(s,R,'night')).toBeNull();
+ s.day=7;s.phase='morning';
+ const log:string[]=[];
+ for(const id of ['d1.leave','d1.dm','d1.group','d2.morning','d2.office','w02.lesson','w02.lyrics','w02.monitor']){
+  const v=tutPick(s,R,'morning')!;
+  expect(v.id).toBe(id);
+  expect(v.chapter).toContain('WEEK 02');
+  log.push(...v.lines.map(l=>l.text));
+  if(v.choice)act.tut.choose(s,id,'heart');
+  expect(act.tut.done(s,id)).toBe(true);
+ }
+ expect(log).toContain(answer==='yes'?'열일곱 개를?':'저 어제 집에서 오른발로도 해 봤거든요.');
+ expect(log).toContain(answer==='yes'?'저는 세 개면 돼요.':'저 그 바로 뒤에 나오거든요.');
+ expect(log).toContain('잘 나온 데 적어 놓는 거요.');
+ expect(tutPick(s,R,'morning')).toBeNull();
+});
+
+it.each(['A','B'])('WEEK 08~10 본문·분기 저장·야간 LINK 한 번씩 %s',option=>{
+ let s=main();
+ for(const [day,key] of [[49,'w08'],[56,'w09'],[63,'w10']] as const){
+  s.day=day;s.phase='morning';
+  expect(needsChoice(s,R)).toBe('scene');
+  const v=tutPick(s,R,'morning')!;
+  expect(v.id).toBe(key);
+  expect(v.lines.length).toBeGreaterThan(40);
+  expect(act.tut.done(s,key)).toBe(false);
+  expect(act.tut.choose(s,key,option)).toBe(true);
+  s=enterMain(deserialize(serialize(s)));
+  expect(tutPick(s,R,'morning')?.choice?.picked).toBe(option);
+  expect(act.tut.done(s,key)).toBe(true);
+  expect(tutPick(s,R,'morning')).toBeNull();
+  s.phase='night';
+  expect(needsChoice(s,R)).toBe('scene');
+  expect(tutPick(s,R,'night')?.id).toBe(key+'.link');
+  expect(act.tut.done(s,key+'.link')).toBe(true);
+  expect(act.tut.done(s,key+'.link')).toBe(false);
+  expect(s.chat?.threads.filter(t=>t.id==='intro:'+key+'.link')).toHaveLength(1);
+  expect(tutPick(s,R,'night')).toBeNull();
+ }
 });

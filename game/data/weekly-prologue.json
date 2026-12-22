@@ -1,8 +1,14 @@
 {
   "morning": {
     "7": [
+      "d1.leave",
+      "d1.dm",
+      "d1.group",
       "d2.morning",
-      "d2.office"
+      "d2.office",
+      "w02.lesson",
+      "w02.lyrics",
+      "w02.monitor"
     ],
     "8": [
       "d3.time-a",
@@ -37,6 +43,15 @@
       "d7.rental",
       "d7.rental-pre",
       "d7.exit"
+    ],
+    "49": [
+      "w08"
+    ],
+    "56": [
+      "w09"
+    ],
+    "63": [
+      "w10"
     ]
   },
   "night": {
@@ -44,7 +59,9 @@
       "d2.junhee"
     ],
     "8": [
-      "d3.front"
+      "d3.front",
+      "w02.office",
+      "w02.link"
     ],
     "14": [
       "d3.night"
@@ -71,6 +88,15 @@
       "d5.react-good",
       "d5.fan",
       "d5.internal"
+    ],
+    "49": [
+      "w08.link"
+    ],
+    "56": [
+      "w09.link"
+    ],
+    "63": [
+      "w10.link"
     ]
   },
   "refusal": [

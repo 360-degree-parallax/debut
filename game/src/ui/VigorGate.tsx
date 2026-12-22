@@ -1,3 +1,4 @@
+import {singlePurchase} from '../core/edition';
 import { turnPage } from './chapter';
 // 실시간 재화(DEC-147) 화면: 상태줄 칩 + 하루를 못 시작할 때 뜨는 모달.
 import { useEffect, useState, useLayoutEffect, useRef } from 'preact/hooks';
@@ -21,6 +22,7 @@ export function timeText(ms: number): string {
 
 /** 상태줄 칩: 값/최대 + 다음 지급까지. 눌러서 자세히. 상태줄 높이(44px)를 다 채움. */
 export function VigorChip() {
+  if(singlePurchase)return null;
   const st = useVigor();
   useEffect(() => { touch(); }, []);
   const [open, setOpen] = useState(false);
