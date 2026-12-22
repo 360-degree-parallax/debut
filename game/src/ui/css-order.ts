@@ -38,6 +38,7 @@ import './mock-eval.css';
 import './opening.css';
 import './start-form.css';
 import './name-phone.css';
+import './first-week-lights.css';
 import './company.css';
 import './monthreport.css';
 import './meeting-scene.css';

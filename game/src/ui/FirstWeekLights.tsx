@@ -1,0 +1,83 @@
+// 첫 주 배우기 「한 명씩 불이 켜져요」(DEC-214, 확정 그림 MA1 · MA2). 판단은 core/first-week-lights.ts.
+import { useEffect, useRef } from 'preact/hooks';
+import type { GameState } from '../core/model';
+import { claimLights, LIGHTS, lightsView, markDayShown, markLitSeen, syncLights } from '../core/first-week-lights';
+import { R } from '../game';
+import { render } from '../text/josa';
+import memberColors from '../../data/member-colors.json';
+import { bustArt, PRACTICE_BG } from './new-art';
+import './first-week-lights.css';
+
+const colors = memberColors.colors as Record<string, string>;
+const T = LIGHTS.text;
+/** 서 있는 순서 = 요일 순서 */
+const ORDER = LIGHTS.days.map((d) => d.member);
+const LIT_MS = 1600;
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const text = (t: string, v: Record<string, string>) => render(t, v) ?? t;
+
+export function FirstWeekLights({ s, run, onGo }: {
+  s: GameState;
+  run: (f: (x: GameState) => void) => void;
+  /** 버튼을 누른 뒤 실제 화면으로: schedule · start · write · close */
+  onGo: (go: string) => void;
+}) {
+  useEffect(() => { run((x) => { syncLights(x, R); }); });
+  const v = lightsView(s, R);
+  const ref = useRef<HTMLDialogElement>(null);
+  const open = !!v;
+  useEffect(() => { const d = ref.current; if (open && d && !d.open) { d.showModal?.(); d.focus(); } }, [open, v?.kind]);
+  const litNow = v?.kind === 'lit';
+  useEffect(() => {
+    if (!litNow) return;
+    const t = setTimeout(() => run(markLitSeen), still() ? 600 : LIT_MS);
+    return () => clearTimeout(t);
+  }, [litNow]);
+  if (!v) return null;
+  const nameOf = (id: string) => s.members.find((m) => m.id === id)?.name.slice(1) ?? '';
+  const swallow = { onClick: (e: Event) => e.stopPropagation(), onKeyDown: (e: Event) => e.stopPropagation(), onCancel: (e: Event) => e.preventDefault() };
+
+  if (v.kind === 'final') {
+    return (
+      <dialog ref={ref} class="fw1 fw1-final" tabIndex={-1} aria-label={T.label} {...swallow}>
+        <img class="fw1-photo" src={LIGHTS.photo} alt="" />
+        {LIGHTS.photoOrder.map((id, i) => !v.lit.includes(id) && <i key={id} class="fw1-shade" style={{ '--i': i }} aria-hidden="true" />)}
+        <div class="fw1-title"><p>{T.kicker}</p><h2>{text(T.title, { 그룹: s.group.name })}</h2></div>
+        <span class="fw1-fans">{text(T.fans, { n: String(v.fans) })}</span>
+        <button class="fw1-go" onClick={() => run((x) => { claimLights(x, R); })}>{T.keep}</button>
+      </dialog>
+    );
+  }
+
+  const cur = v.kind === 'day' ? v.current : undefined;
+  const at = cur ? ORDER.indexOf(cur.member) : -1;
+  const fresh = v.kind === 'lit' ? v.fresh : [];
+  const state = (id: string, i: number) => fresh.includes(id) ? 'fresh' : v.lit.includes(id) ? 'on' : i === at ? 'now' : 'off';
+  const F = LIGHTS.friday;
+  const go = () => {
+    const to = cur?.go ?? F.go;
+    run(markDayShown);
+    onGo(to);
+  };
+  return (
+    <dialog ref={ref} class="fw1" tabIndex={-1} data-kind={v.kind} aria-label={T.label} style={{ backgroundImage: `linear-gradient(#0d0819d9,#0d0819e6), url(${PRACTICE_BG})` }} {...swallow}
+      onClick={(e: Event) => { e.stopPropagation(); if (v.kind === 'lit') run(markLitSeen); }}>
+      {ORDER.map((id, i) => (
+        <div key={id} class="fw1-man" data-state={state(id, i)} style={{ '--i': i, '--c': colors[id] }}>
+          <i class="fw1-cone" aria-hidden="true" />
+          <img src={bustArt(id)} alt={nameOf(id)} />
+        </div>
+      ))}
+      <div class="fw1-floor" aria-hidden="true" />
+      {LIGHTS.days.map((d, i) => (
+        <p key={d.id} class="fw1-label" data-state={state(d.member, i)} style={{ '--i': i }}>
+          <b>{v.lit.includes(d.member) && <span class="fw1-ck" aria-label="완료">✓</span>}{d.weekday}</b><small>{d.task}</small>
+        </p>
+      ))}
+      {cur && <div class="fw1-say" style={{ '--i': at, '--c': colors[cur.member] }} data-side={at === ORDER.length - 1 ? 'left' : 'right'}><b>{nameOf(cur.member)}</b><p>{cur.line}</p></div>}
+      {v.kind === 'day' && <button class="fw1-go" onClick={go}>{cur?.button ?? F.button}</button>}
+      {v.kind === 'day' && cur && <span class="fw1-goal">{F.goal}</span>}
+      {v.kind === 'lit' && <p class="fw1-news" role="status">{text(T.lit, { 이름: fresh.map(nameOf).join(' · ') })}</p>}
+    </dialog>
+  );
+}

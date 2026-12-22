@@ -579,6 +579,11 @@
     }
   },
   "opening": {
+    "lights": {
+      "value": { "fans": 120 },
+      "status": "가안",
+      "source": "DEC-214 첫 주 배우기: 금요일 단체 사진의 팬 보상(팔로워). 다 못 켰으면 켜진 수만큼"
+    },
     "unlocks": {
       "value": {
         "queue": 1,

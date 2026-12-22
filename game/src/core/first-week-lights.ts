@@ -1,0 +1,92 @@
+// 첫 주 배우기 「한 명씩 불이 켜져요」(DEC-214). 화면 · 브라우저 API 없음. 난수를 쓰지 않는다.
+// 불은 「해냈다」는 상태를 읽어 켜고, 켜진 사람 · 본 날 · 보상만 저장(st.lights, 선택 칸).
+import data from '../../data/first-week-lights.json';
+import { sendWeekLink, LINK_THREAD } from './fixed4';
+import { acquire } from './gallery';
+import { absNow } from './chat';
+import type { Rules } from './config';
+import type { GameState } from './model';
+
+export const LIGHTS = data;
+export type LightDay = (typeof data.days)[number];
+
+export interface LightsState {
+  /** 켜진 멤버 */
+  lit: string[];
+  /** 켜지는 움직임을 이미 본 멤버 */
+  seen: string[];
+  /** 하루 시작 화면을 본 날(0 = 월요일) */
+  shown: number[];
+  /** 금요일 사진을 받음(보상 한 번) */
+  claimed?: boolean;
+}
+
+export type LightsView =
+  | { kind: 'day'; day: number; lit: string[]; current?: LightDay }
+  | { kind: 'lit'; day: number; lit: string[]; fresh: string[] }
+  | { kind: 'final'; day: number; lit: string[]; fans: number };
+
+const WEEK = 7;
+/** 새 판의 첫 주(자유 편성으로 넘어온 뒤). 옛 흐름 · 데뷔 뒤에는 없음 */
+const onPath = (s: GameState): boolean => s.opening?.flow === 'fixed4' && s.opening.stage === 'play' && !!s.firstWeek08?.free;
+const state = (s: GameState): LightsState => (s.lights ??= { lit: [], seen: [], shown: [] });
+
+function done(s: GameState, how: string): boolean {
+  if (how === 'plan') return !!s.studio?.plan && s.studio.week === 0;
+  if (how === 'link') return !!s.chat?.threads.find((t) => t.id === LINK_THREAD)?.chosen.length;
+  // 둘이 연습(DEC-210)은 마친 기록이 s.duoSync에 남음
+  if (how === 'duo') return Object.keys((s as { duoSync?: object }).duoSync ?? {}).length > 0;
+  if (how === 'post') { const d = s.feed?.officialDay; return d != null && d >= 0 && d < WEEK; }
+  return false;
+}
+
+/** 지금 상태를 반영: 해낸 사람에게 불을 켜고, 화요일 밤에는 승재 첫 연락(links.d2)을 한 번 보냄. 바뀌었나를 돌려줌. */
+export function syncLights(s: GameState, R: Rules): boolean {
+  if (!onPath(s) || s.day >= WEEK || !(s.lights || s.day <= data.friday.day)) return false;
+  let changed = sendWeekLink(s, R);
+  const L = state(s);
+  for (const d of data.days) {
+    if (s.day < d.day || L.lit.includes(d.member) || !done(s, d.done)) continue;
+    L.lit.push(d.member);
+    changed = true;
+  }
+  return changed;
+}
+
+/** 보상 팬 수 = 켜진 수만큼(가안) */
+export const lightFans = (s: GameState, R: Rules): number => Math.round((R.opening.lights.fans * (s.lights?.lit.length ?? 0)) / data.days.length);
+
+/** 지금 띄울 화면. 읽기만 한다. */
+export function lightsView(s: GameState, R: Rules): LightsView | null {
+  const L = s.lights;
+  if (!onPath(s) || L?.claimed || s.phase === 'running') return null;
+  const lit = L?.lit ?? [];
+  const fresh = lit.filter((id) => !L!.seen.includes(id));
+  if (fresh.length) return { kind: 'lit', day: s.day, lit, fresh };
+  const planning = s.phase === 'morning' || s.phase === 'queue';
+  const F = data.friday.day;
+  // 금요일 밤(놓쳤으면 그 뒤 처음 열 때). 한 명도 못 켰으면 띄우지 않음
+  if (lit.length && ((s.day === F && s.phase === 'night') || s.day > F)) return { kind: 'final', day: s.day, lit, fans: lightFans(s, R) };
+  if (planning && s.day <= F && !L?.shown.includes(s.day)) return { kind: 'day', day: s.day, lit, current: data.days.find((d) => d.day === s.day) };
+  return null;
+}
+
+export function markDayShown(s: GameState): void {
+  const L = state(s);
+  if (!L.shown.includes(s.day)) L.shown.push(s.day);
+}
+export function markLitSeen(s: GameState): void {
+  const L = state(s);
+  L.seen = [...L.lit];
+}
+
+/** 「사진첩에 넣기」: 팬 보상과 사진을 한 번만. */
+export function claimLights(s: GameState, R: Rules): number {
+  const L = state(s);
+  if (L.claimed || !L.lit.length) return 0;
+  const fans = lightFans(s, R);
+  L.claimed = true;
+  s.group.fandom += fans / R.feed.followers.perFandom;
+  acquire(s, data.galleryId, absNow(s));
+  return fans;
+}

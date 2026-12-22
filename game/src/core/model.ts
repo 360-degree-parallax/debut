@@ -363,6 +363,8 @@ export interface GameState {
   chat?: ChatState | null;
   /** LINK 사진첩: 장면 id → 최초 획득 게임 시점(절대 분) · 하트. 그림 정의는 ui/gallery-defs.ts, 목록은 얻은 것만(이 칸에서 도출 가능한 건 따로 저장 안 함). */
   gallery?: Record<string, { at: number; heart: boolean; home?: boolean }>;
+  /** 첫 주 배우기(first-week-lights.ts, DEC-214): 켜진 사람 · 본 날 · 보상. 선택 칸 */
+  lights?: import('./first-week-lights').LightsState;
   /** AI 자유 대화(aichat.ts, DEC-148): 멤버별 대화 줄 · 오늘 오른 호감도. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로) */
   aiChat?: import('./aichat').AiChatState | null;
   /** 매니저를 사적으로 부르는 말(호칭)과 반말 허용을 멤버마다 따로 기억(PR #33). 없으면 기본(매니저님 · 해요체). 호감도에 영향 없음 */
