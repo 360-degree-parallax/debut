@@ -58,7 +58,8 @@ export function PhotoHome({s,slots,weekly,run,month,urgent,proceed,label,disable
     setRoom(!room);
     try{localStorage.setItem(modeKey,room?'0':'1')}catch{/* 저장 제한 환경에서도 현재 화면 전환 */}
   }
-  return <div class={'photo-home'+(room?' is-room':'')} style={{'--ph-art':'url("'+location+'")','--ph-y':!room&&broken!==photo.id&&photo.image===PRACTICE_GROUP_VN_ART?'0%':undefined}}>
+  const phArt='url("'+location+'")'; // location = 문서 기준 절대 주소
+  return <div class={'photo-home'+(room?' is-room':'')} style={{'--ph-art':phArt,'--ph-y':!room&&broken!==photo.id&&photo.image===PRACTICE_GROUP_VN_ART?'0%':undefined}}>
     <div class="ph-top">
       <div class="ph-date"><b>{clock}</b> {day}요일 · 연습실　<small>{weekTitle(s)}</small></div>
       <div class="ph-glass ph-wallet">
