@@ -1,0 +1,4648 @@
+{
+  "title": "DEBUT · 첫 팀 108주 콘텐츠 제작 바이블",
+  "version": "2026-12-22",
+  "base": "5977bbef92e155e86d51b9731dec4624e90132c6",
+  "scope": "일신기획 첫 팀 · 제작 예정안 · 게임 실행 데이터와 별도",
+  "rule": [
+    "1~12주는 배포 기준이다. 연장 평가 때는 실제 데뷔일까지 다음 회차를 보류한다.",
+    "13주차는 실제 데뷔 첫 주다. 데뷔 후 336일과 672일의 기념일은 각각 60주차와 108주차 끝에 포함한다.",
+    "제작 예정 144건은 13~108주 작업 단위다. 이미 전달된 원고와 조건부 콘텐츠 510건을 더해 세지 않는다.",
+    "각 주차는 편성 후보이며 사건이 우선한다. 원본의 선행 조건, 공개 동의, 읽음과 선택 이력을 보존한다. 조건이 다르면 해당 주의 대체안을 따른다.",
+    "재활용은 같은 내용을 다시 읽히지 않고, 원래 선택에 따라 달라진 행동이나 문서를 보여 준다. 미열람·미발생 경로에서 과거 행동을 확정하지 않는다.",
+    "SCOOP는 공개된 사실만 다룬다. PULSE는 공개 동의가 필요하며 의료·급여·이직·미공개 사진은 LINK와 POST 안에서만 다룬다.",
+    "108주차는 2주년 공연과 기존 후일담을 마친 뒤 매니저의 선택으로 닫는다. 재계약과 BLOOM은 별도다."
+  ],
+  "totals": {
+    "weeks": 108,
+    "planned": 144,
+    "byChannel": {
+      "VN": 24,
+      "LINK": 45,
+      "SCOOP": 18,
+      "PULSE": 25,
+      "POST": 32
+    },
+    "byType": {
+      "기존 VN 확장": 9,
+      "초반 원고 재활용": 36,
+      "신규 후속": 24,
+      "기존 사건 각색": 29,
+      "신규 연계": 31,
+      "신규 VN": 15
+    }
+  },
+  "weeks": [
+    {
+      "week": 1,
+      "code": "W001",
+      "phase": "P01",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "저희 친한데요?",
+      "summary": [
+        "첫 출근 날, 네 사람이 내게 연습실 맨 앞자리를 내준다.",
+        "삼각대를 세우려면 내가 비켜야 한다. 이번에는 안준희가 화면 밖으로 밀려난다.",
+        "찍어 줄지 지켜볼지 고르면 그날의 연습 일지가 포스트에 남는다."
+      ],
+      "channels": [
+        "VN",
+        "POST"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:tripod",
+        "story:junhee",
+        "story:practice-end"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        13,
+        34,
+        57,
+        68,
+        103
+      ]
+    },
+    {
+      "week": 2,
+      "code": "W002",
+      "phase": "P02",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "저만 일찍 오면 안 돼요?",
+      "summary": [
+        "진태건이 넘긴 폴더에 대관표부터 영수증까지 들어 있다.",
+        "안준희가 남들보다 먼저 연습실에 들어와도 되는지 묻는다.",
+        "내 답에 따라 다음 날 문을 여는 사람이 달라진다. 단톡에 출근 시간이 뜬다."
+      ],
+      "channels": [
+        "VN",
+        "LINK",
+        "POST"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:handover",
+        "story:lyrics",
+        "story:office",
+        "intro:w02.link"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        21,
+        58,
+        62,
+        105
+      ]
+    },
+    {
+      "week": 3,
+      "code": "W003",
+      "phase": "P03",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "한 명이 없는데요",
+      "summary": [
+        "대표가 네 명이 함께 나온 영상을 보내 달라고 한다.",
+        "표승재가 보낸 파일을 하나씩 열자 카메라를 든 사람이 보이지 않는다.",
+        "누가 찍을지 정하고, 저녁에 표승재와 파일명 앞에 팀 이름을 붙인다."
+      ],
+      "channels": [
+        "VN",
+        "LINK",
+        "POST"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:footage",
+        "story:retake",
+        "story:review",
+        "intro:w03:T01"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        16,
+        30,
+        49,
+        87
+      ]
+    },
+    {
+      "week": 4,
+      "code": "W004",
+      "phase": "P04",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "형이라고 불러도 돼요?",
+      "summary": [
+        "남도하가 다른 멤버를 소개해 보자며 표승재를 뭐라고 불러야 할지 묻는다.",
+        "표승재에게만 보내려던 소개가 회사 메일로 온다. 뒤이어 당사자에게 전화가 걸려 온다.",
+        "한 달만 다닌다던 말이 떠오른다. 나는 표승재가 눈을 감은 사진까지 저장한다."
+      ],
+      "channels": [
+        "VN",
+        "LINK",
+        "POST"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:profiles",
+        "story:doha",
+        "story:friend",
+        "intro:month.photos"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        18,
+        28,
+        35,
+        54,
+        91
+      ]
+    },
+    {
+      "week": 5,
+      "code": "W005",
+      "phase": "P05",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "태건아 너 벌써 팬 생겼다",
+      "summary": [
+        "진태건이 어머니는 회사 이름을 검색하다 현수막 가게에 전화했다.",
+        "첫 공식 사진을 올릴지, 연습실 단톡에만 남길지 결정한다.",
+        "공개하면 댓글과 기사가 따라온다. 보류하면 진태건이 어머니 소식을 전한다."
+      ],
+      "channels": [
+        "VN",
+        "LINK",
+        "PULSE",
+        "SCOOP"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "intro:photo",
+        "intro08",
+        "story:debut-photo"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        15,
+        22
+      ]
+    },
+    {
+      "week": 6,
+      "code": "W006",
+      "phase": "P06",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "매니저님도 오세요?",
+      "summary": [
+        "지역 행사에 신인 팀을 소개하겠다는 선배가 연습실을 찾는다.",
+        "팀 영상과 개인 이력 중 무엇부터 보여 줄지 멤버들과 상의한다.",
+        "보내기로 한 자료만 넘긴다. 점심 투표에 내 자리도 생긴다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "intro:clip",
+        "d6.pick"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        50,
+        56
+      ]
+    },
+    {
+      "week": 7,
+      "code": "W007",
+      "phase": "P07",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "다음 주에도 나오세요?",
+      "summary": [
+        "대표와 주간 보고서를 보다가 대관료를 못 내 돌아선 토요일을 떠올린다.",
+        "연습실 연락처를 내 번호로 바꿀지 결정한다.",
+        "월요일 수습까지 맡은 내게 안준희가 정기권을 보낸다."
+      ],
+      "channels": [
+        "VN",
+        "POST",
+        "LINK"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:report",
+        "intro:d7.ticket"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        60,
+        99,
+        108
+      ]
+    },
+    {
+      "week": 8,
+      "code": "W008",
+      "phase": "P08",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "월급날이 언제라고요?",
+      "summary": [
+        "대관료 입금을 기다리는데 내 통장에도 돈이 들어온다.",
+        "이직 지원서를 쓰는 사이 안준희가 연습을 보러 오라고 두 번 문을 두드린다.",
+        "표승재가 직접 짠 안무 영상을 돌려 보는 동안 면접 요청이 도착한다."
+      ],
+      "channels": [
+        "VN",
+        "POST",
+        "LINK"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:salary",
+        "story:practice",
+        "story:invite",
+        "intro:w08.link"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        24,
+        59,
+        70,
+        72
+      ]
+    },
+    {
+      "week": 9,
+      "code": "W009",
+      "phase": "P09",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "저희도 한 명 빠져요?",
+      "summary": [
+        "진태건과 짐을 나르다 함께 데뷔를 준비했던 친구의 취업 소식을 듣는다.",
+        "진태건은 그만둔 사람들이 어떻게 사는지 링크로 묻는다.",
+        "구두 대여가 세 켤레인 이유를 설명하자 네 명 다 나온 사진을 부탁한다."
+      ],
+      "channels": [
+        "LINK",
+        "POST"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:drive",
+        "story:shoes",
+        "intro:w09.question"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        40,
+        83
+      ]
+    },
+    {
+      "week": 10,
+      "code": "W010",
+      "phase": "P10",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "일단 네 명 다 찍어 주세요",
+      "summary": [
+        "대표가 견적서에서 개인 사진 네 장을 지운다.",
+        "사진가가 두 번째 의상을 포기하면 개인 컷을 찍을 수 있다고 한다.",
+        "원본 687장 중 보정할 사진을 고른다. 진태건이 어머니의 답장을 보내 온다."
+      ],
+      "channels": [
+        "VN",
+        "POST",
+        "LINK"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "story:estimate",
+        "story:monitor",
+        "story:select",
+        "intro:w10.link"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        36,
+        66
+      ]
+    },
+    {
+      "week": 11,
+      "code": "W011",
+      "phase": "P11",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "떨어지면 뭐 해요?",
+      "summary": [
+        "동생과 노래자랑에 나가려던 안준희가 평가에 떨어지면 뭘 하는지 묻는다.",
+        "다음 평가를 준비한다는 내 대답에 차 안에서 각자의 다음 계획이 오간다.",
+        "기차를 타러 내린 안준희가 창문을 두드린다. 이번에는 내 계획을 묻는다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "intro:station",
+        "train"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": [
+        94,
+        100,
+        107
+      ]
+    },
+    {
+      "week": 12,
+      "code": "W012",
+      "phase": "P12",
+      "arc": "첫 출근과 데뷔 평가",
+      "title": "데뷔만 시키고 퇴사하겠습니다",
+      "summary": [
+        "평가 결과를 확인하고 이력서의 퇴사 예정일을 누른다.",
+        "통과하면 프로필 사진을 들고 명단을 확인한다. 연장되면 연습실에 다시 전화한다.",
+        "달력의 다음 칸에 먼저 들어간 건 내 퇴사일이 아니라 네 사람의 일정이다."
+      ],
+      "channels": [
+        "VN"
+      ],
+      "status": "배포 기준",
+      "sources": [
+        "seat",
+        "time",
+        "shoot"
+      ],
+      "condition": "현재 저장의 선택과 열람 기록을 유지한다.",
+      "callback": null,
+      "items": [],
+      "returns": []
+    },
+    {
+      "week": 13,
+      "code": "W013",
+      "phase": "D01",
+      "arc": "첫 무대와 첫 정산",
+      "title": "대기실이 어디예요?",
+      "summary": [
+        "첫 방송 복도에서 네 사람이 분장 가방을 무릎에 올린다.",
+        "거울 하나를 돌려 쓰다 내 출입증 사진에 비친 앞머리까지 확인한다.",
+        "첫 무대 뒤 단톡에 대기실을 찾는 길이 사진 한 장으로 올라온다."
+      ],
+      "channels": [
+        "VN",
+        "LINK",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w13",
+        "TASK/act_prerec",
+        "INC/hair_shop",
+        "W001"
+      ],
+      "condition": "거울 하나를 돌리다 내 출입증 사진으로 머리를 확인한다. 방송 전이면 쇼케이스 복도로 옮긴다.",
+      "callback": {
+        "week": 1,
+        "note": "첫 연습 때 삼각대를 세우느라 밀려난 자리와 데뷔 첫날의 의자 네 개를 겹쳐 본다.",
+        "sourceKeys": [
+          "story:tripod",
+          "story:junhee",
+          "story:practice-end"
+        ]
+      },
+      "items": [
+        {
+          "id": "W013-VN",
+          "week": 13,
+          "channel": "VN",
+          "title": "대기실이 어디예요?",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "첫 방송 복도에서 네 사람이 분장 가방을 무릎에 올린다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W013-LINK",
+          "week": 13,
+          "channel": "LINK",
+          "title": "대기실이 어디예요?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "첫 연습 때 삼각대를 세우느라 밀려난 자리와 데뷔 첫날의 의자 네 개를 겹쳐 본다.",
+          "sourceWeek": 1
+        },
+        {
+          "id": "W013-SCOOP",
+          "week": 13,
+          "channel": "SCOOP",
+          "title": "첫 무대 공개 후 신인 소개 기사",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "첫 무대 공개 후 신인 소개 기사",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 14,
+      "code": "W014",
+      "phase": "D02",
+      "arc": "첫 무대와 첫 정산",
+      "title": "저 보러 오신 것 같은데",
+      "summary": [
+        "사전 녹화에 온 한 사람의 손짓을 넷이 각자 자기한테 한 줄 안다.",
+        "넷이 같은 방향으로 손을 흔드는 장면이 짧은 영상으로 올라온다.",
+        "댓글에 손을 흔든 사람이 나타나자 네 명이 차례로 자기 이름을 찾는다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/F05",
+        "SERIES/F06"
+      ],
+      "condition": "실제 출석 인원은 유지. 현장이 없으면 공개 인사 영상의 손 흔드는 이모티콘 하나로 바꾼다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W014-PULSE",
+          "week": 14,
+          "channel": "PULSE",
+          "title": "저 보러 오신 것 같은데",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "넷이 같은 방향으로 손을 흔드는 장면이 짧은 영상으로 올라온다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 15,
+      "code": "W015",
+      "phase": "D03",
+      "arc": "첫 무대와 첫 정산",
+      "title": "댓글 하나",
+      "summary": [
+        "첫 직캠의 구체적인 칭찬을 멤버들이 읽어 준다.",
+        "그 댓글을 남긴 건 내 개인 계정이다.",
+        "어디가 좋았는지 묻는 안준희에게 내가 썼다고 밝힐지 고른다."
+      ],
+      "channels": [
+        "PULSE",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/good_review",
+        "W005"
+      ],
+      "condition": "내가 개인 계정으로 적은 댓글임을 밝힐지 선택. 공개본이 없으면 사내 영상 메모를 읽는다.",
+      "callback": {
+        "week": 5,
+        "note": "첫 게시물에 달린 댓글을 캡처한 기억을 이번에는 댓글을 쓴 사람의 시점으로 바꾼다.",
+        "sourceKeys": [
+          "intro:photo",
+          "intro08",
+          "story:debut-photo"
+        ]
+      },
+      "items": [
+        {
+          "id": "W015-PULSE",
+          "week": 15,
+          "channel": "PULSE",
+          "title": "댓글 하나",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "첫 게시물에 달린 댓글을 캡처한 기억을 이번에는 댓글을 쓴 사람의 시점으로 바꾼다.",
+          "sourceWeek": 5,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W015-LINK",
+          "week": 15,
+          "channel": "LINK",
+          "title": "개인 계정으로 쓴 댓글의 주인",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "개인 계정으로 쓴 댓글의 주인",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 16,
+      "code": "W016",
+      "phase": "D04",
+      "arc": "첫 무대와 첫 정산",
+      "title": "새로고침 안 했는데요",
+      "summary": [
+        "반응을 확인하던 표승재가 휴대폰을 엎어 놓는다.",
+        "몇 번이나 봤냐고 묻는 대신 어디가 제일 좋았냐고 물어본다.",
+        "표승재가 화면을 켜자 내가 칭찬한 부분보다 두 박자 앞에서 영상이 멈춘다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/act_fan_obsess",
+        "TASK/pr_monitor",
+        "W003"
+      ],
+      "condition": "수치 대신 몇 초가 좋았는지 물으면 본인이 찍어 둔 구간을 보여 준다. 미공개면 재생 위치로 시작.",
+      "callback": {
+        "week": 3,
+        "note": "표승재가 보낸 재생 시간 대신 이번에는 내가 먼저 구간을 묻는다.",
+        "sourceKeys": [
+          "story:footage",
+          "story:retake",
+          "story:review",
+          "intro:w03:T01"
+        ]
+      },
+      "items": [
+        {
+          "id": "W016-LINK",
+          "week": 16,
+          "channel": "LINK",
+          "title": "새로고침 안 했는데요",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "표승재가 보낸 재생 시간 대신 이번에는 내가 먼저 구간을 묻는다.",
+          "sourceWeek": 3
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 17,
+      "code": "W017",
+      "phase": "D05",
+      "arc": "첫 무대와 첫 정산",
+      "title": "구겨지면 안 돼서",
+      "summary": [
+        "팬레터 묶음에서 진태건이 자기 편지에 맞는 파일을 찾는다.",
+        "봉투 끝이 조금이라도 삐져나오면 한 치수 큰 파일로 바꾼다.",
+        "편지 내용은 가리고 책상 위에 가지런히 놓인 파일만 보여 준다."
+      ],
+      "channels": [
+        "VN",
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w17",
+        "INC/fan_letter"
+      ],
+      "condition": "봉투째 넣을지 복사할지 고민하다 큰 파일을 산다. 편지가 없으면 첫 출입증을 넣는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W017-VN",
+          "week": 17,
+          "channel": "VN",
+          "title": "구겨지면 안 돼서",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "팬레터 묶음에서 진태건이 자기 편지에 맞는 파일을 찾는다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W017-PULSE",
+          "week": 17,
+          "channel": "PULSE",
+          "title": "구겨지면 안 돼서",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "공개 허락을 받은 파일 표지만 찍어 편지가 구겨지지 않았다고 알린다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 18,
+      "code": "W018",
+      "phase": "D06",
+      "arc": "첫 무대와 첫 정산",
+      "title": "재하야, 여기 봐",
+      "summary": [
+        "방송국에서 남도하만 배역 이름으로 불린다.",
+        "남도하가 반사적으로 돌아보는 바람에 팀 인사가 한 박자 늦어진다.",
+        "돌아오는 차에서 남도하는 다음에 자기를 소개할 순서를 다시 써 보낸다."
+      ],
+      "channels": [
+        "SCOOP",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/F07",
+        "SERIES/F08",
+        "W004"
+      ],
+      "condition": "팀 인사 타이밍을 놓친 남도하가 귀가 차에서 다시 해 본다. 직캠이 없으면 현장 목격만 남긴다.",
+      "callback": {
+        "week": 4,
+        "note": "남도하의 자기소개 메일에서 본인이 택한 호칭을 다시 확인한다.",
+        "sourceKeys": [
+          "story:profiles",
+          "story:doha",
+          "story:friend",
+          "intro:month.photos"
+        ]
+      },
+      "items": [
+        {
+          "id": "W018-SCOOP",
+          "week": 18,
+          "channel": "SCOOP",
+          "title": "재하야, 여기 봐",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "남도하의 자기소개 메일에서 본인이 택한 호칭을 다시 확인한다.",
+          "sourceWeek": 4,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        },
+        {
+          "id": "W018-LINK",
+          "week": 18,
+          "channel": "LINK",
+          "title": "귀갓길에 다시 쓴 인사말",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "귀갓길에 다시 쓴 인사말",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 19,
+      "code": "W019",
+      "phase": "D07",
+      "arc": "첫 무대와 첫 정산",
+      "title": "안준… 누구요?",
+      "summary": [
+        "진행자가 안준희 이름을 틀리고 안준희가 더 크게 웃는다.",
+        "대기실에 돌아온 안준희가 진행표에 자기 이름을 한 글자씩 크게 적는다.",
+        "다음 녹화 전에 누가 정정을 부탁할지 안준희에게 먼저 묻는다."
+      ],
+      "channels": [
+        "POST",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [],
+      "condition": "대기실에서 큐시트에 직접 세 글자를 쓴다. 정정 요청을 누가 할지 선택. 방송이 없으면 행사 리딩.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W019-POST",
+          "week": 19,
+          "channel": "POST",
+          "title": "안준… 누구요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "대기실에 돌아온 안준희가 진행표에 자기 이름을 한 글자씩 크게 적는다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W019-SCOOP",
+          "week": 19,
+          "channel": "SCOOP",
+          "title": "정정이 반영된 방송 표기 확인",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "정정이 반영된 방송 표기 확인",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 20,
+      "code": "W020",
+      "phase": "D08",
+      "arc": "첫 무대와 첫 정산",
+      "title": "다섯 개가 왔어요",
+      "summary": [
+        "간식 네 개와 매니저 몫 하나가 온다.",
+        "다섯 번째 포장을 뒤집어 보니 내 이름이 적혀 있다.",
+        "단체 인증 사진을 찍다가 내가 든 봉지까지 나오게 팔을 더 뻗는다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [],
+      "condition": "다섯 번째 포장에 내 이름이 있어 버리지 못한다. 반입 불가나 팬 선물 미발생 시 멤버들이 주문한 도시락.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W020-PULSE",
+          "week": 20,
+          "channel": "PULSE",
+          "title": "다섯 개가 왔어요",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "다섯 번째 포장을 뒤집어 보니 내 이름이 적혀 있다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 21,
+      "code": "W021",
+      "phase": "D09",
+      "arc": "첫 무대와 첫 정산",
+      "title": "문 하나 차이",
+      "summary": [
+        "옆 팀 대기실에는 의자마다 이름이 붙어 있다.",
+        "우리 대기실로 돌아온 진태건이 종이테이프를 찾는다.",
+        "가방 네 개에 이름을 붙이고 다음에 앉을 자리를 사진으로 보내 준다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/field_escort",
+        "W002"
+      ],
+      "condition": "진태건이 돌아와 종이테이프로 우리 가방 네 개에 이름을 쓴다. 외근이 없으면 대관실 비교.",
+      "callback": {
+        "week": 2,
+        "note": "진태건이 남겼던 인수인계 폴더의 물품 목록에 네 사람의 가방을 추가한다.",
+        "sourceKeys": [
+          "story:handover",
+          "story:lyrics",
+          "story:office",
+          "intro:w02.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W021-LINK",
+          "week": 21,
+          "channel": "LINK",
+          "title": "문 하나 차이",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "진태건이 남겼던 인수인계 폴더의 물품 목록에 네 사람의 가방을 추가한다.",
+          "sourceWeek": 2
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 22,
+      "code": "W022",
+      "phase": "D10",
+      "arc": "첫 무대와 첫 정산",
+      "title": "그 사진이요?",
+      "summary": [
+        "공식 후보에서 빼려던 단체 사진에 반응이 몰린다.",
+        "사진 끝에 잘린 손을 보고 안준희가 그날 누가 옆에 있었는지 알아본다.",
+        "당사자에게 다시 물어보고 허락받은 범위까지만 사진을 올린다."
+      ],
+      "channels": [
+        "PULSE",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "POST/check",
+        "SERIES/F03",
+        "SERIES/F04",
+        "W005"
+      ],
+      "condition": "잘린 가장자리에 누가 있었는지 확인하고 동의를 받는다. 미게시라면 내부 투표 결과까지만.",
+      "callback": {
+        "week": 5,
+        "note": "거울 사진의 잘린 손을 먼저 알아본 사람이 새 사진의 가장자리를 살핀다.",
+        "sourceKeys": [
+          "intro:photo",
+          "intro08",
+          "story:debut-photo"
+        ]
+      },
+      "items": [
+        {
+          "id": "W022-PULSE",
+          "week": 22,
+          "channel": "PULSE",
+          "title": "그 사진이요?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "준희가 손을 숨긴 사진을 떠올리게 하는 단체 컷에 팬들이 반응한다.",
+          "sourceWeek": 5,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W022-LINK",
+          "week": 22,
+          "channel": "LINK",
+          "title": "사진 가장자리 공개 동의",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "사진 가장자리 공개 동의",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 23,
+      "code": "W023",
+      "phase": "D11",
+      "arc": "첫 무대와 첫 정산",
+      "title": "뭐 먹고 싶으세요?",
+      "summary": [
+        "마감 회식에서 습관처럼 네 사람의 주문을 먼저 받는다.",
+        "주문서를 닫으려는데 안준희가 내 메뉴가 비었다고 한다.",
+        "내가 고른 한 가지를 안준희가 단톡 공지에 올려 둔다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/care_dinner"
+      ],
+      "condition": "안준희가 내 메뉴부터 묻는다. 회식 미편성 시 포장 주문. 고른 메뉴는 마지막 뒤풀이에서 다시 묻는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W023-LINK",
+          "week": 23,
+          "channel": "LINK",
+          "title": "뭐 먹고 싶으세요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "주문서를 닫으려는데 안준희가 내 메뉴가 비었다고 한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 24,
+      "code": "W024",
+      "phase": "D12",
+      "arc": "첫 무대와 첫 정산",
+      "title": "계산기 세 번",
+      "summary": [
+        "정산 문의와 실제 지급 내역을 맞춰 본다.",
+        "진태건이 같은 금액을 세 번 계산하고도 화면을 내 쪽으로 돌린다.",
+        "실제로 들어온 돈과 아직 나갈 비용을 나눠 적고 다음 달 확인일을 잡는다."
+      ],
+      "channels": [
+        "VN",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "MILE/deposit",
+        "INC/settle_q",
+        "CHAT/arcs/arc_money",
+        "W008"
+      ],
+      "condition": "같은 숫자를 세 번 두드린 이유를 묻는다. 첫 양수 지급 전이면 예상 비용만 확인하고 입금 축하는 보류.",
+      "callback": {
+        "week": 8,
+        "note": "첫 월급 때 계산기를 닫은 매니저가 이번에는 진태건과 끝까지 계산한다.",
+        "sourceKeys": [
+          "story:salary",
+          "story:practice",
+          "story:invite",
+          "intro:w08.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W024-VN",
+          "week": 24,
+          "channel": "VN",
+          "title": "계산기 세 번",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "정산 문의와 실제 지급 내역을 맞춰 본다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W024-POST",
+          "week": 24,
+          "channel": "POST",
+          "title": "계산기 세 번",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "첫 월급 때 계산기를 닫은 매니저가 이번에는 진태건과 끝까지 계산한다.",
+          "sourceWeek": 8
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 25,
+      "code": "W025",
+      "phase": "D13",
+      "arc": "비어 있는 월요일",
+      "title": "월요일이 잘렸어요",
+      "summary": [
+        "표승재가 비어 있는 월요일을 일정표 오류로 여긴다.",
+        "표승재가 보낸 캡처에는 다음 주 첫 칸만 하얗게 비어 있다.",
+        "쉬는 날이라고 답한 뒤 내 달력의 같은 자리를 확대해 본다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/A29"
+      ],
+      "condition": "통화 뒤 내 달력의 작은 글씨를 확대한다. 활동 중이면 다음 휴무 초안에서 빈칸을 발견.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W025-LINK",
+          "week": 25,
+          "channel": "LINK",
+          "title": "월요일이 잘렸어요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "표승재가 보낸 캡처에는 다음 주 첫 칸만 하얗게 비어 있다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 26,
+      "code": "W026",
+      "phase": "D14",
+      "arc": "비어 있는 월요일",
+      "title": "오늘 쉬는 날 맞죠?",
+      "summary": [
+        "숙소 비밀번호가 바뀐 줄 모르고 찾아간 매니저가 진태건에게 전화한다.",
+        "네 사람이 늦잠을 자는 동안 나는 반품 차량과 대관 시간을 맞춘다.",
+        "진태건이 다음 휴무에는 자기가 받을 연락을 골라 보낸다."
+      ],
+      "channels": [
+        "LINK",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/H01",
+        "TASK/sched_coord"
+      ],
+      "condition": "쉬는 네 명과 반품·차량·대관을 돌리는 내 하루를 교차한다. 방문이 없으면 주소 확인 전화만.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W026-LINK",
+          "week": 26,
+          "channel": "LINK",
+          "title": "오늘 쉬는 날 맞죠?",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "네 사람이 늦잠을 자는 동안 나는 반품 차량과 대관 시간을 맞춘다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W026-POST",
+          "week": 26,
+          "channel": "POST",
+          "title": "휴무일 담당표",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "휴무일 담당표",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 27,
+      "code": "W027",
+      "phase": "D15",
+      "arc": "비어 있는 월요일",
+      "title": "한 분만 모실게요",
+      "summary": [
+        "남도하의 이전 배역을 앞세운 제안서에 팀명이 없다.",
+        "연락을 준 쪽은 재하를 연기한 배우 한 사람만 찾는다.",
+        "남도하에게 혼자 출연할지와 팀 이름을 소개해도 될지를 따로 묻는다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "JOB/acting/cast",
+        "CHAT/outsiders/writer_offer"
+      ],
+      "condition": "단독 출연과 팀 언급 허용을 따로 묻는다. 실제 후보가 다르면 남도하의 과거 소개서 교정으로 대체.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W027-POST",
+          "week": 27,
+          "channel": "POST",
+          "title": "한 분만 모실게요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "연락을 준 쪽은 재하를 연기한 배우 한 사람만 찾는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 28,
+      "code": "W028",
+      "phase": "D16",
+      "arc": "비어 있는 월요일",
+      "title": "자막 한 줄",
+      "summary": [
+        "남도하가 원하는 소개 순서를 직접 정한다.",
+        "제작진의 자막 초안과 남도하가 적어 준 문장을 나란히 본다.",
+        "방송에 나간 문구만 기사에서 확인하고 나머지는 다음 소개서에 남긴다."
+      ],
+      "channels": [
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "JOB/acting/fan",
+        "JOB/acting/reply",
+        "W004"
+      ],
+      "condition": "수락 시 공개 자막, 거절 시 수정 요청 메일, 미제안 시 다음 프로필 첫 줄을 확인한다.",
+      "callback": {
+        "week": 4,
+        "note": "소개 메일 첫 줄을 자막 초안과 대조한다.",
+        "sourceKeys": [
+          "story:profiles",
+          "story:doha",
+          "story:friend",
+          "intro:month.photos"
+        ]
+      },
+      "items": [
+        {
+          "id": "W028-SCOOP",
+          "week": 28,
+          "channel": "SCOOP",
+          "title": "자막 한 줄",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "실제로 송출된 팀명과 배역 순서를 인용한 기사만 남긴다.",
+          "sourceWeek": 4,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 29,
+      "code": "W029",
+      "phase": "D17",
+      "arc": "비어 있는 월요일",
+      "title": "거기서 왜 멈춰요?",
+      "summary": [
+        "트레이너의 동작 피드백을 표승재가 끝까지 납득하지 못한다.",
+        "잘했다고 표시한 곳과 트레이너가 멈춘 곳의 재생 시간이 같다.",
+        "표승재가 뒷줄까지 보이는 영상을 한 번만 더 찍어 달라고 한다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "CHAT/outsiders/trainer_tired",
+        "TASK/act_prep_dance"
+      ],
+      "condition": "본인이 가장 잘했다고 여긴 구간과 교사가 멈춘 구간을 나란히 재생한다. 메일이 없으면 현장 지도.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W029-LINK",
+          "week": 29,
+          "channel": "LINK",
+          "title": "거기서 왜 멈춰요?",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "잘했다고 표시한 곳과 트레이너가 멈춘 곳의 재생 시간이 같다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 30,
+      "code": "W030",
+      "phase": "D18",
+      "arc": "비어 있는 월요일",
+      "title": "뒤에서 한 번 볼래요?",
+      "summary": [
+        "표승재가 다른 셋의 동선을 찍다가 자기 자리를 비운다.",
+        "안준희가 휴대폰을 받아 들고 표승재를 원래 자리로 밀어 넣는다.",
+        "두 영상을 비교해 기준을 정하고 공개 허락을 받은 구간만 연습 일지에 올린다."
+      ],
+      "channels": [
+        "VN",
+        "LINK",
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/act_card_dance_extra",
+        "W003"
+      ],
+      "condition": "안준희가 카메라를 넘겨받고 같은 동작을 다시 찍는다. 두 버전 중 연습 기준을 정한다.",
+      "callback": {
+        "week": 3,
+        "note": "촬영자가 빠진 원본과 안준희가 다시 찍은 영상을 비교한다.",
+        "sourceKeys": [
+          "story:footage",
+          "story:retake",
+          "story:review",
+          "intro:w03:T01"
+        ]
+      },
+      "items": [
+        {
+          "id": "W030-VN",
+          "week": 30,
+          "channel": "VN",
+          "title": "뒤에서 한 번 볼래요?",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "표승재가 다른 셋의 동선을 찍다가 자기 자리를 비운다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W030-LINK",
+          "week": 30,
+          "channel": "LINK",
+          "title": "뒤에서 한 번 볼래요?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "촬영자가 빠진 원본과 안준희가 다시 찍은 영상을 비교한다.",
+          "sourceWeek": 3
+        },
+        {
+          "id": "W030-PULSE",
+          "week": 30,
+          "channel": "PULSE",
+          "title": "승재까지 들어간 연습 영상",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "표승재까지 들어간 연습 영상",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 31,
+      "code": "W031",
+      "phase": "D19",
+      "arc": "비어 있는 월요일",
+      "title": "밥은 먹었고요",
+      "summary": [
+        "진태건이 식사 질문에만 대답하고 몸 상태는 넘긴다.",
+        "괜찮다는 답장 아래 도시락 사진이 늦게 도착한다.",
+        "포장을 뜯은 시간을 보니 점심으로 보낸 게 벌써 저녁이다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/sick",
+        "INC/skip_meal"
+      ],
+      "condition": "실제 아픔 연락은 해당 발신자에게 유지. 진태건은 빈 도시락이나 늦은 식사로 피로를 드러낸다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W031-LINK",
+          "week": 31,
+          "channel": "LINK",
+          "title": "밥은 먹었고요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "괜찮다는 답장 아래 도시락 사진이 늦게 도착한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 32,
+      "code": "W032",
+      "phase": "D20",
+      "arc": "비어 있는 월요일",
+      "title": "누가 예약했어?",
+      "summary": [
+        "진태건이 자기 회복 시간에 남의 보충 연습을 넣으려 한다.",
+        "예약자 이름은 진태건이인데 실제로 쓸 사람은 다른 멤버다.",
+        "예약 업무를 나누고 진태건이 자기 시간을 직접 다시 표시한다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/care_clinic",
+        "WEEK/rest"
+      ],
+      "condition": "불편을 말하면 진료 동행을 제안하고 건강하면 예약 업무만 나눈다. 임의로 부상 처리하지 않는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W032-POST",
+          "week": 32,
+          "channel": "POST",
+          "title": "누가 예약했어?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "예약자 이름은 진태건이인데 실제로 쓸 사람은 다른 멤버다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 33,
+      "code": "W033",
+      "phase": "D21",
+      "arc": "비어 있는 월요일",
+      "title": "검색어 자동 완성",
+      "summary": [
+        "비교 글을 보던 안준희가 이름 세 글자를 검색창에서 지운다.",
+        "댓글을 함께 볼지 내가 먼저 정리해 줄지 묻는다.",
+        "안준희가 내게 보내 온 건 검색 결과 대신 짧은 음성 파일이다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/name_search",
+        "INC/compare_post"
+      ],
+      "condition": "모니터링을 맡길지 함께 볼지 고른다. 비교 글이 없으면 동명이인 검색 결과만 이어진다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W033-PULSE",
+          "week": 33,
+          "channel": "PULSE",
+          "title": "검색어 자동 완성",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "댓글을 함께 볼지 내가 먼저 정리해 줄지 묻는다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 34,
+      "code": "W034",
+      "phase": "D22",
+      "arc": "비어 있는 월요일",
+      "title": "첫 소절만 들어 보세요",
+      "summary": [
+        "안준희가 검색 대신 녹음 파일을 내민다.",
+        "몇 초짜리냐고 묻지 않고 같은 소절을 한 번 더 듣는다.",
+        "안준희가 두 번째로 숨을 들이쉬는 곳을 짚어 달라고 한다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w34",
+        "PROMISE/chairs",
+        "PROMISE/chorus",
+        "W001"
+      ],
+      "condition": "기존 약속이 있으면 그 약속의 기준을 따른다. 없으면 몇 초인지 세지 않고 첫 소절을 두 번 듣는다.",
+      "callback": {
+        "week": 1,
+        "note": "왼발을 봤다고 대답한 경우에만 안준희가 그날의 대답을 기억한다.",
+        "sourceKeys": [
+          "story:tripod",
+          "story:junhee",
+          "story:practice-end"
+        ]
+      },
+      "items": [
+        {
+          "id": "W034-VN",
+          "week": 34,
+          "channel": "VN",
+          "title": "첫 소절만 들어 보세요",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "안준희가 검색 대신 녹음 파일을 내민다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W034-LINK",
+          "week": 34,
+          "channel": "LINK",
+          "title": "첫 소절만 들어 보세요",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "왼발을 봤다고 대답한 경우에만 안준희가 그날의 대답을 기억한다.",
+          "sourceWeek": 1
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 35,
+      "code": "W035",
+      "phase": "D23",
+      "arc": "비어 있는 월요일",
+      "title": "한 명만 쓰라고요?",
+      "summary": [
+        "대표가 다음 소개서 첫 장에 올릴 사람을 묻는다.",
+        "첫 장에 한 사람만 들어간다는 말을 듣고 소개 순서를 바꿔 본다.",
+        "한 사람의 장점이 다음 사람의 이름으로 이어지게 네 줄을 붙인다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/co_report",
+        "INC/ceo_push_one",
+        "W004"
+      ],
+      "condition": "한 사람의 강점으로 나머지 셋을 소개하는 순서를 짠다. 지시가 없으면 한 장짜리 양식이 제약.",
+      "callback": {
+        "week": 4,
+        "note": "서로를 소개했던 초안에서 각자 한 문장씩 고른다.",
+        "sourceKeys": [
+          "story:profiles",
+          "story:doha",
+          "story:friend",
+          "intro:month.photos"
+        ]
+      },
+      "items": [
+        {
+          "id": "W035-POST",
+          "week": 35,
+          "channel": "POST",
+          "title": "한 명만 쓰라고요?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "서로를 소개했던 초안에서 각자 한 문장씩 고른다.",
+          "sourceWeek": 4
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 36,
+      "code": "W036",
+      "phase": "D24",
+      "arc": "비어 있는 월요일",
+      "title": "저희 넷으로 한번 보세요",
+      "summary": [
+        "대표 앞에서 네 사람을 연결한 영상을 재생한다.",
+        "개인 사진을 못 찍었다면 단체 사진에서 네 사람을 차례로 보여 준다.",
+        "대표의 답에 따라 공개 예고를 내거나 사내 시연 날짜부터 잡는다."
+      ],
+      "channels": [
+        "POST",
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/co_ceo",
+        "W010"
+      ],
+      "condition": "10주차 사진 또는 현재 동의된 자료를 쓴다. 승인되면 제작 회의, 보류면 비용 없는 시연을 잡는다.",
+      "callback": {
+        "week": 10,
+        "note": "개인 컷 유무에 따라 촬영 원본이나 단체 사진을 쓴다.",
+        "sourceKeys": [
+          "story:estimate",
+          "story:monitor",
+          "story:select",
+          "intro:w10.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W036-POST",
+          "week": 36,
+          "channel": "POST",
+          "title": "저희 넷으로 한번 보세요",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "개인 컷 유무에 따라 촬영 원본이나 단체 사진을 쓴다.",
+          "sourceWeek": 10
+        },
+        {
+          "id": "W036-PULSE",
+          "week": 36,
+          "channel": "PULSE",
+          "title": "공개 허락을 받은 팀 예고편",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "공개 허락을 받은 팀 예고편",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 37,
+      "code": "W037",
+      "phase": "D25",
+      "arc": "다시 무대에 서는 법",
+      "title": "두 번째 앨범의 첫 장",
+      "summary": [
+        "대표가 안전한 콘셉트를 밀자 멤버들이 사진을 꺼낸다.",
+        "회의실에 두 후보를 펴 놓고 각자 가장 오래 본 사진에 표시한다.",
+        "네 사람의 표시가 겹친 한 컷을 다음 기획서 맨 앞에 둔다."
+      ],
+      "channels": [
+        "VN",
+        "POST",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SHOW/meeting",
+        "SERIES/A04"
+      ],
+      "condition": "차기작 후보 두 장에 각자 포스트잇을 붙인다. 이미 발매했다면 당시 기획안과 다음 후보를 비교.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W037-VN",
+          "week": 37,
+          "channel": "VN",
+          "title": "두 번째 앨범의 첫 장",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "대표가 안전한 콘셉트를 밀자 멤버들이 사진을 꺼낸다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W037-POST",
+          "week": 37,
+          "channel": "POST",
+          "title": "두 번째 앨범의 첫 장",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "회의실에 두 후보를 펴 놓고 각자 가장 오래 본 사진에 표시한다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W037-SCOOP",
+          "week": 37,
+          "channel": "SCOOP",
+          "title": "앨범 방향을 공개한 뒤 첫 보도",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "앨범 방향을 공개한 뒤 첫 보도",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 38,
+      "code": "W038",
+      "phase": "D26",
+      "arc": "다시 무대에 서는 법",
+      "title": "한 소절만 바꿔 보죠",
+      "summary": [
+        "회의에서 말로 설명하기 힘든 차이를 데모로 들려준다.",
+        "같은 멜로디에 끝음만 바꾼 두 파일이 단톡에 올라온다.",
+        "제목을 가리고 들은 뒤 각자가 처음 따라 부른 쪽을 확인한다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/act_card_song",
+        "TASK/prod_session"
+      ],
+      "condition": "자작곡 경로는 작업실 버전, 일반곡은 가이드 두 개, 제작 전은 휴대폰 허밍. 실제 선정은 제작 화면에 둔다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W038-LINK",
+          "week": 38,
+          "channel": "LINK",
+          "title": "한 소절만 바꿔 보죠",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "같은 멜로디에 끝음만 바꾼 두 파일이 단톡에 올라온다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 39,
+      "code": "W039",
+      "phase": "D27",
+      "arc": "다시 무대에 서는 법",
+      "title": "몇 초씩이에요?",
+      "summary": [
+        "파트 표에서 한 사람의 분량만 눈에 띈다.",
+        "노래하는 시간 옆에 무대에서 얼굴이 보이는 시간도 적어 본다.",
+        "두 칸의 순서가 다른 멤버에게 어떤 부분을 바꾸고 싶은지 묻는다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/part_dispute",
+        "TASK/act_card_part"
+      ],
+      "condition": "길이와 무대에서 보이는 시간을 따로 적게 한다. 미배정이면 연습용 커버로 실험한다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W039-POST",
+          "week": 39,
+          "channel": "POST",
+          "title": "몇 초씩이에요?",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "노래하는 시간 옆에 무대에서 얼굴이 보이는 시간도 적어 본다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 40,
+      "code": "W040",
+      "phase": "D28",
+      "arc": "다시 무대에 서는 법",
+      "title": "노래가 끝나고도",
+      "summary": [
+        "녹음을 마친 안준희가 진태건과 연습하다 자기 파트가 어떻게 들렸는지 묻는다.",
+        "두 사람은 상대가 부른 부분 중 기억나는 한 소절씩을 골라 보낸다.",
+        "안준희가 가장 짧은 자기 파트를 다시 녹음해 진태건에게 돌려준다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "준04",
+        "TASK/act_prep_record",
+        "W009"
+      ],
+      "condition": "짧아도 기억나는 소절을 서로 짚는다. 조합·체력이 맞지 않으면 각자 보낸 음성 메모로 비교.",
+      "callback": {
+        "week": 9,
+        "note": "한 명이 빠질까 걱정했던 진태건이 이번에는 안준희의 짧은 파트를 먼저 알아듣는다.",
+        "sourceKeys": [
+          "story:drive",
+          "story:shoes",
+          "intro:w09.question"
+        ]
+      },
+      "items": [
+        {
+          "id": "W040-LINK",
+          "week": 40,
+          "channel": "LINK",
+          "title": "노래가 끝나고도",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "한 명이 빠질까 걱정했던 진태건이 이번에는 안준희의 짧은 파트를 먼저 알아듣는다.",
+          "sourceWeek": 9
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 41,
+      "code": "W041",
+      "phase": "D29",
+      "arc": "다시 무대에 서는 법",
+      "title": "같은 금요일",
+      "summary": [
+        "라이벌 발매 소식과 우리 공개 후보일을 겹쳐 본다.",
+        "같은 날 공개하면 첫 화면에 어느 팀이 남을지 대표가 묻는다.",
+        "발매일을 옮길 때 드는 비용과 그대로 둘 때의 홍보안을 함께 올린다."
+      ],
+      "channels": [
+        "SCOOP",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "CHAT/outsiders/senior_rumor",
+        "SHOW/shift"
+      ],
+      "condition": "실제로 겹치면 변경 비용을 묻고, 아니면 대표가 가정한 대진표에서 위험을 계산한다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W041-SCOOP",
+          "week": 41,
+          "channel": "SCOOP",
+          "title": "같은 금요일",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "같은 날 공개하면 첫 화면에 어느 팀이 남을지 대표가 묻는다.",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        },
+        {
+          "id": "W041-POST",
+          "week": 41,
+          "channel": "POST",
+          "title": "발매일 변경 비용표",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "발매일 변경 비용표",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 42,
+      "code": "W042",
+      "phase": "D30",
+      "arc": "다시 무대에 서는 법",
+      "title": "그날 우리 걸 누가 봐요?",
+      "summary": [
+        "같은 시간에 쏟아진 티저 사이에서 안준희가 우리 썸네일을 한 번에 찾는다.",
+        "안준희가 고른 이유는 화면 가장자리에서 넷이 동시에 뒤를 보는 동작이다.",
+        "관련 구간을 첫 컷으로 바꿔 게시 전 화면에서 다시 찾아본다."
+      ],
+      "channels": [
+        "PULSE",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/act_card_teaser",
+        "POST/check"
+      ],
+      "condition": "그 이유로 홍보 첫 컷을 고친다. 공개 전이면 내부 미리보기만 교체.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W042-PULSE",
+          "week": 42,
+          "channel": "PULSE",
+          "title": "그날 우리 걸 누가 봐요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "안준희가 고른 이유는 화면 가장자리에서 넷이 동시에 뒤를 보는 동작이다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W042-SCOOP",
+          "week": 42,
+          "channel": "SCOOP",
+          "title": "같은 날 나온 티저 비교 기사",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "같은 날 나온 티저 비교 기사",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 43,
+      "code": "W043",
+      "phase": "D31",
+      "arc": "다시 무대에 서는 법",
+      "title": "일정 좀 알 수 있을까요?",
+      "summary": [
+        "타사 실무자가 먼저 가능한 시간을 묻는다.",
+        "내가 먼저 연락하려고 적어 둔 번호와 방금 온 번호가 같다.",
+        "멤버와 시간을 확인한 뒤 가능한 구간만 회신한다."
+      ],
+      "channels": [
+        "LINK",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "CHAT/outsiders/senior_tip",
+        "TASK/ext_meeting"
+      ],
+      "condition": "내가 섭외하려던 쪽의 명함을 찾는다. 인지도가 낮으면 출연 문의 대신 합동 리허설 시간 문의.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W043-LINK",
+          "week": 43,
+          "channel": "LINK",
+          "title": "일정 좀 알 수 있을까요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "내가 먼저 연락하려고 적어 둔 번호와 방금 온 번호가 같다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W043-SCOOP",
+          "week": 43,
+          "channel": "SCOOP",
+          "title": "공개 행사 출연진 발표 확인",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "공개 행사 출연진 발표 확인",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 44,
+      "code": "W044",
+      "phase": "D32",
+      "arc": "다시 무대에 서는 법",
+      "title": "전화한 사람 맞으세요?",
+      "summary": [
+        "처음 제시한 조건을 되묻자 상대가 다른 멤버 이름을 댄다.",
+        "통화에서 들은 이름과 메일에 적힌 이름이 서로 다르다.",
+        "출연 대상과 단가가 적힌 수정본을 받기 전까지 일정표를 비워 둔다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/ext_fee",
+        "WEEK/meeting"
+      ],
+      "condition": "초청 대상과 단가를 서면 확인한다. 미계약이면 보류 메일만 남기고 출연료는 발생시키지 않는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W044-POST",
+          "week": 44,
+          "channel": "POST",
+          "title": "전화한 사람 맞으세요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "통화에서 들은 이름과 메일에 적힌 이름이 서로 다르다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 45,
+      "code": "W045",
+      "phase": "D33",
+      "arc": "다시 무대에 서는 법",
+      "title": "한 명만 사진이 없어요",
+      "summary": [
+        "개인 팬이 최근 노출 차이를 표로 정리한다.",
+        "표에 비어 있는 날과 회사가 공개를 보류한 사진을 대조한다.",
+        "공개 기록만으로 생긴 오해와 실제로 빠진 촬영을 나눠서 확인한다."
+      ],
+      "channels": [
+        "PULSE",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/compare_post",
+        "TASK/pr_statement"
+      ],
+      "condition": "실제 공개 건수와 촬영 보류 사유를 분리한다. 항의가 없으면 게시 전 내부 검수로 발견.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W045-PULSE",
+          "week": 45,
+          "channel": "PULSE",
+          "title": "한 명만 사진이 없어요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "표에 비어 있는 날과 회사가 공개를 보류한 사진을 대조한다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W045-SCOOP",
+          "week": 45,
+          "channel": "SCOOP",
+          "title": "공개 자료로 확인한 노출 차이",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "공개 자료로 확인한 노출 차이",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 46,
+      "code": "W046",
+      "phase": "D34",
+      "arc": "다시 무대에 서는 법",
+      "title": "누구 이름으로 답할까요?",
+      "summary": [
+        "멤버 개인 해명과 회사 답변 사이에서 당사자가 원하는 선을 확인한다.",
+        "당사자가 직접 말하고 싶은 내용과 회사가 답할 내용을 구분한다.",
+        "합의한 범위까지만 전달하고 다음 촬영 순서를 돌려준다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "PROMISE/company",
+        "REPLY/T01/team",
+        "REPLY/T02/team",
+        "REPLY/T03/team",
+        "REPLY/T20/team"
+      ],
+      "condition": "기존 대응과 일치하는 후속 하나만 연결. 미게시라면 다음 촬영 순서를 바꾼다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W046-LINK",
+          "week": 46,
+          "channel": "LINK",
+          "title": "누구 이름으로 답할까요?",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "당사자가 직접 말하고 싶은 내용과 회사가 답할 내용을 구분한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 47,
+      "code": "W047",
+      "phase": "D35",
+      "arc": "다시 무대에 서는 법",
+      "title": "미리 쓰는 축하 문구",
+      "summary": [
+        "담당자가 축하용 문안을 먼저 달라고 한다.",
+        "기록을 적을 자리만 비운 채 축하 문안을 저장한다.",
+        "결과가 나오면 누구에게 먼저 알려 줄지 연락 순서를 적어 둔다."
+      ],
+      "channels": [
+        "POST",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "MILE/fans",
+        "MILE/rookie"
+      ],
+      "condition": "아직 달성하지 않은 기록은 빈칸으로 남긴다. 이미 달성했으면 그날 정확히 누가 먼저 알았는지 묻는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W047-POST",
+          "week": 47,
+          "channel": "POST",
+          "title": "미리 쓰는 축하 문구",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "기록을 적을 자리만 비운 채 축하 문안을 저장한다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W047-SCOOP",
+          "week": 47,
+          "channel": "SCOOP",
+          "title": "실제 기록 달성 뒤 결과 기사",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "실제 기록 달성 뒤 결과 기사",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 48,
+      "code": "W048",
+      "phase": "D36",
+      "arc": "다시 무대에 서는 법",
+      "title": "오늘 제일 좋았던 데",
+      "summary": [
+        "무대 뒤에서 네 사람과 함께 이번 활동의 성적표를 연다.",
+        "기록을 세운 날에는 준비한 문구를 읽는다. 아쉬운 날에는 영상을 다시 튼다.",
+        "넷이 다음 무대에도 남기고 싶은 동작을 하나씩 고른다."
+      ],
+      "channels": [
+        "VN",
+        "SCOOP",
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/after_stage",
+        "SHOW/rescue"
+      ],
+      "condition": "달성하면 축하 문구를 읽고, 미달이면 다음에도 할 동작 하나를 고른다. 공연 부진은 해당 공연에서만.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W048-VN",
+          "week": 48,
+          "channel": "VN",
+          "title": "오늘 제일 좋았던 데",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "무대 뒤에서 네 사람과 함께 이번 활동의 성적표를 연다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W048-SCOOP",
+          "week": 48,
+          "channel": "SCOOP",
+          "title": "오늘 제일 좋았던 데",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "기록을 세운 날에는 준비한 문구를 읽는다. 아쉬운 날에는 영상을 다시 튼다.",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        },
+        {
+          "id": "W048-PULSE",
+          "week": 48,
+          "channel": "PULSE",
+          "title": "넷이 함께 고른 무대 한 컷",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "넷이 함께 고른 무대 한 컷",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 49,
+      "code": "W049",
+      "phase": "D37",
+      "arc": "우리의 첫해",
+      "title": "날짜 없는 파일",
+      "summary": [
+        "첫 연습 영상과 첫 인사 영상을 구분하다가 촬영자가 빠진 이유를 발견한다.",
+        "화면 밖에서 들리는 목소리와 세 번째 파일의 이름을 대조한다.",
+        "누가 찍었는지 확인한 뒤 그 사람에게 원본을 먼저 보낸다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "PRACTICE/day1-practice/film",
+        "TUT/d1.greet",
+        "W003"
+      ],
+      "condition": "3주차 선택에 맞춰 화면 밖 목소리의 주인을 찾는다. 파일이 없으면 당시 파일명으로 기억을 맞춘다.",
+      "callback": {
+        "week": 3,
+        "note": "촬영 선택에 맞는 원본과 파일명을 대조한다.",
+        "sourceKeys": [
+          "story:footage",
+          "story:retake",
+          "story:review",
+          "intro:w03:T01"
+        ]
+      },
+      "items": [
+        {
+          "id": "W049-LINK",
+          "week": 49,
+          "channel": "LINK",
+          "title": "날짜 없는 파일",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "촬영 선택에 맞는 원본과 파일명을 대조한다.",
+          "sourceWeek": 3
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 50,
+      "code": "W050",
+      "phase": "D38",
+      "arc": "우리의 첫해",
+      "title": "원본 보내도 돼요?",
+      "summary": [
+        "옛 영상의 공개 범위를 네 명에게 다시 묻는다.",
+        "한 명이라도 망설이는 부분에는 공개 보류 표시를 붙인다.",
+        "허락받지 못한 장면은 같은 구도로 다시 찍을 수 있게 촬영표에 옮긴다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "승09",
+        "PROMISE/file",
+        "W006"
+      ],
+      "condition": "허락한 구간만 기념 영상 후보로 표시. 거절 시 같은 구도로 새로 찍되 거절 이유는 묻지 않는다.",
+      "callback": {
+        "week": 6,
+        "note": "행사용으로 보냈던 자료라도 공개 허락은 새로 받는다.",
+        "sourceKeys": [
+          "intro:clip",
+          "d6.pick"
+        ]
+      },
+      "items": [
+        {
+          "id": "W050-POST",
+          "week": 50,
+          "channel": "POST",
+          "title": "원본 보내도 돼요?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "행사용으로 보냈던 자료라도 공개 허락은 새로 받는다.",
+          "sourceWeek": 6
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 51,
+      "code": "W051",
+      "phase": "D39",
+      "arc": "우리의 첫해",
+      "title": "오늘 처음 오셨어요?",
+      "summary": [
+        "팬이 멤버별로 기억하는 첫인상을 들려준다.",
+        "한 팬이 멤버들을 처음 알아본 순서대로 이름을 적는다.",
+        "정작 네 사람은 그날 팬이 들고 있던 물건부터 기억한다."
+      ],
+      "channels": [
+        "PULSE",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/fan_meeting",
+        "SERIES/F01"
+      ],
+      "condition": "팬미팅에서 첫 만남을 묻는다. 팬사인회 원문은 해당 기록이 있을 때만 인용하고 미개최면 사전 질문지.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W051-PULSE",
+          "week": 51,
+          "channel": "PULSE",
+          "title": "오늘 처음 오셨어요?",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "한 팬이 멤버들을 처음 알아본 순서대로 이름을 적는다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W051-SCOOP",
+          "week": 51,
+          "channel": "SCOOP",
+          "title": "공개 팬 행사 현장 스케치",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "공개 팬 행사 현장 스케치",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 52,
+      "code": "W052",
+      "phase": "D40",
+      "arc": "우리의 첫해",
+      "title": "그날 하고 온 거예요",
+      "summary": [
+        "다시 온 팬이 간직한 물건으로 기억을 바로잡는다.",
+        "그 물건을 보자 처음 만났다고 생각한 날짜가 하루 앞으로 당겨진다.",
+        "팬에게 사진 공개 여부를 따로 묻고 답이 올 때까지 단톡에만 남긴다."
+      ],
+      "channels": [
+        "PULSE",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/F02",
+        "WEEK/fan-talk"
+      ],
+      "condition": "재방문 기록이 없으면 멤버의 출입증을 꺼낸다. 팬에게 받은 사진의 공개 여부는 따로 묻는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W052-PULSE",
+          "week": 52,
+          "channel": "PULSE",
+          "title": "그날 하고 온 거예요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "그 물건을 보자 처음 만났다고 생각한 날짜가 하루 앞으로 당겨진다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W052-LINK",
+          "week": 52,
+          "channel": "LINK",
+          "title": "사진을 써도 될까요?",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "사진을 써도 될까요?",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 53,
+      "code": "W053",
+      "phase": "D41",
+      "arc": "우리의 첫해",
+      "title": "매니저님 빼고요",
+      "summary": [
+        "넷이 단톡에서 갑자기 대화를 멈춘다.",
+        "누구 생일인지 달력을 뒤지다가 내가 잘못 초대된 방을 발견한다.",
+        "아무것도 못 본 척 조용히 나가자 곧 사진을 찍자는 연락이 온다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [],
+      "condition": "누구 생일인지 달력을 뒤지던 내가 잘못 초대된 빈 대화방에서 조용히 나간다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W053-LINK",
+          "week": 53,
+          "channel": "LINK",
+          "title": "매니저님 빼고요",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "누구 생일인지 달력을 뒤지다가 내가 잘못 초대된 방을 발견한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 54,
+      "code": "W054",
+      "phase": "D42",
+      "arc": "우리의 첫해",
+      "title": "다섯 번째 의자",
+      "summary": [
+        "단체 사진을 찍자던 네 명이 의자를 한 개 더 빌린다.",
+        "삼각대를 세우고 일어나 보니 남은 자리는 내 자리다.",
+        "타이머를 누르고 뛰어 들어간 사진을 다섯 사람이 함께 고른다."
+      ],
+      "channels": [
+        "VN",
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w54",
+        "PROMISE/photo",
+        "W004"
+      ],
+      "condition": "실제 사진 약속은 원래 상대와 이행한다. 약속이 없다면 삼각대 옆 빈 의자만 보여 준다.",
+      "callback": {
+        "week": 4,
+        "note": "예전에는 찍는 사람이 빠졌던 사진에 매니저를 넣는다.",
+        "sourceKeys": [
+          "story:profiles",
+          "story:doha",
+          "story:friend",
+          "intro:month.photos"
+        ]
+      },
+      "items": [
+        {
+          "id": "W054-VN",
+          "week": 54,
+          "channel": "VN",
+          "title": "다섯 번째 의자",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "단체 사진을 찍자던 네 명이 의자를 한 개 더 빌린다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W054-PULSE",
+          "week": 54,
+          "channel": "PULSE",
+          "title": "다섯 번째 의자",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "예전에는 찍는 사람이 빠졌던 사진에 매니저를 넣는다.",
+          "sourceWeek": 4,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 55,
+      "code": "W055",
+      "phase": "D43",
+      "arc": "우리의 첫해",
+      "title": "줄여야 할 한 줄",
+      "summary": [
+        "대표가 기념행사 견적을 돌려보낸다.",
+        "대관 시간과 추가 촬영 중 어느 쪽을 먼저 줄일지 비용을 비교한다.",
+        "꼭 필요한 시간에만 밑줄을 쳐서 견적을 다시 보낸다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/co_report",
+        "COMPANY/invest"
+      ],
+      "condition": "잔고가 빠듯하면 대관 시간을 줄이고 여유가 있으면 추가 촬영의 효용을 따진다. 투자 승인과 분리.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W055-POST",
+          "week": 55,
+          "channel": "POST",
+          "title": "줄여야 할 한 줄",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "대관 시간과 추가 촬영 중 어느 쪽을 먼저 줄일지 비용을 비교한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 56,
+      "code": "W056",
+      "phase": "D44",
+      "arc": "우리의 첫해",
+      "title": "빌린 시간 안에",
+      "summary": [
+        "녹화와 생방송 중 줄인 비용으로 가능한 방식을 고른다.",
+        "예전에 행사 담당자에게만 보인 자료는 공개 허락부터 다시 받는다.",
+        "허락받은 영상만 이어 붙이고 시간이 모자라면 사내 상영으로 바꾼다."
+      ],
+      "channels": [
+        "POST",
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/field_shoot",
+        "TASK/pr_fan",
+        "W006"
+      ],
+      "condition": "방송이 어려우면 사내 상영본으로 만든다. 6주차 때 공개하지 않은 자료는 다시 동의를 받는다.",
+      "callback": {
+        "week": 6,
+        "note": "행사 관계자에게만 보낸 자료는 공개 목록에서 빼 둔다.",
+        "sourceKeys": [
+          "intro:clip",
+          "d6.pick"
+        ]
+      },
+      "items": [
+        {
+          "id": "W056-POST",
+          "week": 56,
+          "channel": "POST",
+          "title": "빌린 시간 안에",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "행사 관계자에게만 보낸 자료는 공개 목록에서 빼 둔다.",
+          "sourceWeek": 6
+        },
+        {
+          "id": "W056-PULSE",
+          "week": 56,
+          "channel": "PULSE",
+          "title": "기념 영상 공개본",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "기념 영상 공개본",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 57,
+      "code": "W057",
+      "phase": "D45",
+      "arc": "우리의 첫해",
+      "title": "처음엔 좀 무서웠어요",
+      "summary": [
+        "표승재와 진태건이 서로의 첫 연습 태도를 기억한다.",
+        "한 사람은 카메라를 들었고 한 사람은 대관 전화를 도맡았다.",
+        "서로 짐작한 이유를 먼저 보낸 뒤 당사자의 답을 열어 본다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TUT/d1.meet",
+        "PRACTICE/day2-practice/watch",
+        "W001"
+      ],
+      "condition": "카메라를 잡던 이유와 예약을 도맡은 이유를 각자 추측한 뒤 본인 답을 듣는다. 기록이 없으면 현재 인터뷰.",
+      "callback": {
+        "week": 1,
+        "note": "첫 연습의 삼각대와 휴대폰 주인을 두 사람의 기억으로 다시 확인한다.",
+        "sourceKeys": [
+          "story:tripod",
+          "story:junhee",
+          "story:practice-end"
+        ]
+      },
+      "items": [
+        {
+          "id": "W057-LINK",
+          "week": 57,
+          "channel": "LINK",
+          "title": "처음엔 좀 무서웠어요",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "첫 연습의 삼각대와 휴대폰 주인을 두 사람의 기억으로 다시 확인한다.",
+          "sourceWeek": 1
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 58,
+      "code": "W058",
+      "phase": "D46",
+      "arc": "우리의 첫해",
+      "title": "그때 왜 연락했어요?",
+      "summary": [
+        "남도하와 안준희에게 처음 팀에 남고 싶어진 순간을 묻는다.",
+        "남도하는 첫 배역 이야기를, 안준희는 내 첫 답장을 떠올린다.",
+        "기록과 기억이 다른 부분은 그날의 대화창을 열어 함께 고친다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TUT/d2.doha",
+        "TUT/d1.dm",
+        "W002"
+      ],
+      "condition": "배역을 몰라봤던 반응과 첫 연락 답장을 실제 선택에 맞춘다. 미열람이면 지금 대답을 받는다.",
+      "callback": {
+        "week": 2,
+        "note": "안준희가 받은 첫 답장이 저장돼 있을 때만 그 말을 인용한다.",
+        "sourceKeys": [
+          "story:handover",
+          "story:lyrics",
+          "story:office",
+          "intro:w02.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W058-LINK",
+          "week": 58,
+          "channel": "LINK",
+          "title": "그때 왜 연락했어요?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "안준희가 받은 첫 답장이 저장돼 있을 때만 그 말을 인용한다.",
+          "sourceWeek": 2
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 59,
+      "code": "W059",
+      "phase": "D47",
+      "arc": "우리의 첫해",
+      "title": "입사일을 세어 봤다",
+      "summary": [
+        "대표의 경력증명서 이야기를 듣고 최초 이력서를 찾는다.",
+        "구직 앱에 써 둔 지원 동기와 첫 월급 명세를 번갈아 본다.",
+        "입사일과 데뷔일을 따로 적자 내 첫해가 조금 더 길어진다."
+      ],
+      "channels": [
+        "VN",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/C01",
+        "W008"
+      ],
+      "condition": "8주차 구직 앱에서 지원 동기 한 줄을 다시 읽는다. 입사일과 데뷔일은 따로 표시.",
+      "callback": {
+        "week": 8,
+        "note": "저장했던 공고와 입사일을 대조한다.",
+        "sourceKeys": [
+          "story:salary",
+          "story:practice",
+          "story:invite",
+          "intro:w08.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W059-VN",
+          "week": 59,
+          "channel": "VN",
+          "title": "입사일을 세어 봤다",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "대표의 경력증명서 이야기를 듣고 최초 이력서를 찾는다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W059-POST",
+          "week": 59,
+          "channel": "POST",
+          "title": "입사일을 세어 봤다",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "저장했던 공고와 입사일을 대조한다.",
+          "sourceWeek": 8
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 60,
+      "code": "W060",
+      "phase": "D48",
+      "arc": "우리의 첫해",
+      "title": "정기권 검사합니다",
+      "summary": [
+        "기념일에 팬들이 공개 기록의 빈칸을 메운다.",
+        "안준희가 내밀었던 일주일짜리 정기권은 진작에 기한이 지났다.",
+        "기념 사진 속 빈자리에 누가 앉았는지 확인한 뒤 우리끼리만 아는 답을 남긴다."
+      ],
+      "channels": [
+        "VN",
+        "PULSE",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/F13",
+        "SERIES/F14",
+        "FIRST/day7",
+        "W007"
+      ],
+      "condition": "안준희가 일주일권의 유효기간을 지적한다. 팬의 표 사진과 내 정기권을 구분하고 미수령이면 의자만 내준다.",
+      "callback": {
+        "week": 7,
+        "note": "정기권을 받은 경로에서만 유효기간을 확인한다.",
+        "sourceKeys": [
+          "story:report",
+          "intro:d7.ticket"
+        ]
+      },
+      "items": [
+        {
+          "id": "W060-VN",
+          "week": 60,
+          "channel": "VN",
+          "title": "정기권 검사합니다",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "기념일에 팬들이 공개 기록의 빈칸을 메운다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W060-PULSE",
+          "week": 60,
+          "channel": "PULSE",
+          "title": "정기권 검사합니다",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "정기권을 받은 경로에서만 유효기간을 확인한다.",
+          "sourceWeek": 7,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W060-SCOOP",
+          "week": 60,
+          "channel": "SCOOP",
+          "title": "데뷔 1주년 활동 기록",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "데뷔 1주년 활동 기록",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 61,
+      "code": "W061",
+      "phase": "D49",
+      "arc": "내 일을 설명하는 법",
+      "title": "첫 후임",
+      "summary": [
+        "대표가 일정 공유를 배울 사람을 데려온다.",
+        "첫날에 꼭 알려 줘야 할 일을 고르다가 내가 물어볼 곳도 없었던 항목을 찾는다.",
+        "지원 기간에 맞춰 그 사람이 혼자 해 볼 일 하나를 정한다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "CAREER/promotion"
+      ],
+      "condition": "승진 여부에 따라 후임 또는 하루 지원 인력. 가르칠 일을 고르다 나도 인수인계 없이 배운 항목을 찾는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W061-POST",
+          "week": 61,
+          "channel": "POST",
+          "title": "첫 후임",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "첫날에 꼭 알려 줘야 할 일을 고르다가 내가 물어볼 곳도 없었던 항목을 찾는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 62,
+      "code": "W062",
+      "phase": "D50",
+      "arc": "내 일을 설명하는 법",
+      "title": "나만 아는 말",
+      "summary": [
+        "2주차에 받은 문서를 그대로 건넸더니 첫 줄부터 질문이 온다.",
+        "진태건이 쓰던 ‘늘 가던 곳’이 처음 오는 사람에게는 아무 뜻도 없다.",
+        "도로명 주소와 출입구 사진을 넣고 처음 보는 사람에게 길을 묻는다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TUT/d2.office",
+        "TASK/co_report",
+        "W002"
+      ],
+      "condition": "‘늘 가던 곳’을 주소로 고친다. 지원자가 떠났다면 대표가 길을 묻는 전화로 전환.",
+      "callback": {
+        "week": 2,
+        "note": "인수인계 원문에서 새 사람이 못 알아듣는 한 줄을 고친다.",
+        "sourceKeys": [
+          "story:handover",
+          "story:lyrics",
+          "story:office",
+          "intro:w02.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W062-POST",
+          "week": 62,
+          "channel": "POST",
+          "title": "나만 아는 말",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "인수인계 원문에서 새 사람이 못 알아듣는 한 줄을 고친다.",
+          "sourceWeek": 2
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 63,
+      "code": "W063",
+      "phase": "D51",
+      "arc": "내 일을 설명하는 법",
+      "title": "연락처를 바꿨는데",
+      "summary": [
+        "공용 연락처를 안내하고도 개인 전화로 픽업 확인이 온다.",
+        "전화를 직접 받을지 새 담당자에게 연결할지 잠깐 고민한다.",
+        "내가 대신 처리한 일은 인계표에서 아직 끝내지 않은 일로 남긴다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/sched_coord"
+      ],
+      "condition": "첫 전화는 받아 주거나 새 담당에 연결한다. 직접 처리한 일만 인계표에 미완료로 남긴다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W063-LINK",
+          "week": 63,
+          "channel": "LINK",
+          "title": "연락처를 바꿨는데",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "전화를 직접 받을지 새 담당자에게 연결할지 잠깐 고민한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 64,
+      "code": "W064",
+      "phase": "D52",
+      "arc": "내 일을 설명하는 법",
+      "title": "오늘은 전화가 없네",
+      "summary": [
+        "조용한 단톡을 보고 하루 내내 휴대폰을 확인한다.",
+        "퇴근할 때까지 조용하던 대화창에 마침내 알림이 하나 뜬다.",
+        "저녁으로 뭐가 먹고 싶으냐는 질문에 이번에는 내 메뉴부터 보낸다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/group_silence"
+      ],
+      "condition": "업무 연락이 정리된 뒤 저녁 메뉴 질문만 내게 온다. 연락이 많던 경로는 공지 한 건으로 묶는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W064-LINK",
+          "week": 64,
+          "channel": "LINK",
+          "title": "오늘은 전화가 없네",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "퇴근할 때까지 조용하던 대화창에 마침내 알림이 하나 뜬다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 65,
+      "code": "W065",
+      "phase": "D53",
+      "arc": "내 일을 설명하는 법",
+      "title": "같이 비는 날",
+      "summary": [
+        "남도하가 두 대본을 놓고 단체 일정부터 확인한다.",
+        "네 사람의 달력을 겹쳐 보니 모두 비는 시간이 딱 한 군데다.",
+        "남도하가 그 시간을 먼저 잡아 두고 자기 촬영 가능일을 회신한다."
+      ],
+      "channels": [
+        "POST",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SOLO/conflict",
+        "SERIES/G09"
+      ],
+      "condition": "실제 개인 섭외가 없으면 각자 원하는 레슨을 적어 본다. 네 달력에서 겹치는 시간을 찾는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W065-POST",
+          "week": 65,
+          "channel": "POST",
+          "title": "같이 비는 날",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "네 사람의 달력을 겹쳐 보니 모두 비는 시간이 딱 한 군데다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W065-LINK",
+          "week": 65,
+          "channel": "LINK",
+          "title": "넷이 함께 비워 둔 시간",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "넷이 함께 비워 둔 시간",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 66,
+      "code": "W066",
+      "phase": "D54",
+      "arc": "내 일을 설명하는 법",
+      "title": "사진 찍을 날짜",
+      "summary": [
+        "촬영을 끝낸 남도하가 단체 사진 날짜를 먼저 묻는다.",
+        "모두 모이기 어렵다면 같은 시각에 각자 한 장씩 찍기로 한다.",
+        "한 장에 모인 얼굴이나 네 장에 흩어진 얼굴을 그날의 기록으로 남긴다."
+      ],
+      "channels": [
+        "PULSE",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/sched_coord",
+        "SERIES/G12",
+        "W010"
+      ],
+      "condition": "성사되면 사진을 남기고 불발이면 각자 같은 시각에 찍은 네 장을 합친다. 촬영이 없으면 연습 종료 후.",
+      "callback": {
+        "week": 10,
+        "note": "구두 네 켤레까지 나온 사진과 새 사진의 구도를 맞춘다.",
+        "sourceKeys": [
+          "story:estimate",
+          "story:monitor",
+          "story:select",
+          "intro:w10.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W066-PULSE",
+          "week": 66,
+          "channel": "PULSE",
+          "title": "사진 찍을 날짜",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "함께 찍지 못한 날에는 동의를 받은 네 장을 같은 시간 순서로 올린다.",
+          "sourceWeek": 10,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W066-SCOOP",
+          "week": 66,
+          "channel": "SCOOP",
+          "title": "공식 단체 사진 공개 소식",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "공식 단체 사진 공개 소식",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 67,
+      "code": "W067",
+      "phase": "D55",
+      "arc": "내 일을 설명하는 법",
+      "title": "보증금까지 하면",
+      "summary": [
+        "숙소와 연습실 중 먼저 바꿀 곳을 두고 비용을 펼쳐 놓는다.",
+        "진태건이 보증금 옆에 매일 왕복하는 시간까지 적는다.",
+        "이사할 여유가 없으면 지금 쓰는 방에서 딱 한 곳만 고친다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/H02",
+        "INC/budget_cut"
+      ],
+      "condition": "진태건이 이동 시간까지 더한다. 돈이 모자라면 이전 대신 고칠 곳 한 군데를 고른다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W067-POST",
+          "week": 67,
+          "channel": "POST",
+          "title": "보증금까지 하면",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "진태건이 보증금 옆에 매일 왕복하는 시간까지 적는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 68,
+      "code": "W068",
+      "phase": "D56",
+      "arc": "내 일을 설명하는 법",
+      "title": "이건 버리지 마세요",
+      "summary": [
+        "짐을 분류하다 접이식 의자가 폐기 목록에 들어간다.",
+        "안준희가 쪼그려 앉아 의자 밑에 붙은 번호표를 떼어 낸다.",
+        "번호표를 찍은 사진이 첫 연습 때 내가 앉았던 자리와 함께 도착한다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w68",
+        "SERIES/H01",
+        "TASK/train_joint",
+        "W001"
+      ],
+      "condition": "안준희가 의자 밑의 번호를 떼어 챙긴다. 이사하지 않으면 대청소로 처리.",
+      "callback": {
+        "week": 1,
+        "note": "첫 연습의 접이식 의자 번호를 단톡 사진으로 남긴다.",
+        "sourceKeys": [
+          "story:tripod",
+          "story:junhee",
+          "story:practice-end"
+        ]
+      },
+      "items": [
+        {
+          "id": "W068-VN",
+          "week": 68,
+          "channel": "VN",
+          "title": "이건 버리지 마세요",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "짐을 분류하다 접이식 의자가 폐기 목록에 들어간다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W068-LINK",
+          "week": 68,
+          "channel": "LINK",
+          "title": "이건 버리지 마세요",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "첫 연습의 접이식 의자 번호를 단톡 사진으로 남긴다.",
+          "sourceWeek": 1
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 69,
+      "code": "W069",
+      "phase": "D57",
+      "arc": "내 일을 설명하는 법",
+      "title": "앞줄을 비워 둔 이유",
+      "summary": [
+        "표승재가 뒤로 물러서서 후배들이 첫 박자를 찾도록 기다린다.",
+        "표승재가 먼저 박자를 세지 않자 다른 사람이 처음부터 동작을 설명한다.",
+        "준비가 끝날 때까지 기다리는 몇 초를 영상 앞에 남겨 둔다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G01"
+      ],
+      "condition": "회의도 맡아 보겠냐고 묻는다. 후배가 없으면 팀원이 먼저 설명할 때까지 기다리는 연습 장면.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W069-PULSE",
+          "week": 69,
+          "channel": "PULSE",
+          "title": "앞줄을 비워 둔 이유",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "표승재가 먼저 박자를 세지 않자 다른 사람이 처음부터 동작을 설명한다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 70,
+      "code": "W070",
+      "phase": "D58",
+      "arc": "내 일을 설명하는 법",
+      "title": "회의록에 남길 이름",
+      "summary": [
+        "표승재가 회의에서 동작을 만든 사람들의 이름을 직접 확인한다.",
+        "동작을 만든 사람과 영상으로 정리한 사람의 이름을 따로 쓴다.",
+        "표승재가 빠뜨린 사람이 없는지 내게 마지막 초안을 보낸다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G02",
+        "PROMISE/credit",
+        "W008"
+      ],
+      "condition": "안무와 편집 기여를 따로 기록한다. 확정 전에는 초안만 돌리고 내게 빠진 사람을 묻는다.",
+      "callback": {
+        "week": 8,
+        "note": "표승재가 보낸 안무 영상을 만든 사람과 찍은 사람을 구분한다.",
+        "sourceKeys": [
+          "story:salary",
+          "story:practice",
+          "story:invite",
+          "intro:w08.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W070-PULSE",
+          "week": 70,
+          "channel": "PULSE",
+          "title": "회의록에 남길 이름",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "참여자가 확인한 안무와 편집 기여만 공식 크레디트로 올린다.",
+          "sourceWeek": 8,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 71,
+      "code": "W071",
+      "phase": "D59",
+      "arc": "내 일을 설명하는 법",
+      "title": "혹시 옮길 생각 있으세요?",
+      "summary": [
+        "타사 실무자가 다음 앨범 일정을 묻다가 내 계약 종료일을 물어본다.",
+        "연락처를 열어 보니 예전에 우리 팀 스케줄을 먼저 묻던 번호다.",
+        "바로 대답하거나 근무 조건을 메일로 받아 보기로 한다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [],
+      "condition": "43주차 연락처가 있으면 같은 사람, 없으면 공개 채용 담당자. 즉답과 조건표 요청을 구분한다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W071-LINK",
+          "week": 71,
+          "channel": "LINK",
+          "title": "혹시 옮길 생각 있으세요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "연락처를 열어 보니 예전에 우리 팀 스케줄을 먼저 묻던 번호다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 72,
+      "code": "W072",
+      "phase": "D60",
+      "arc": "내 일을 설명하는 법",
+      "title": "희망 연봉",
+      "summary": [
+        "조건표에 연봉을 쓰다 현재 맡은 일의 범위를 다시 적는다.",
+        "금액 옆에 야간 연락과 휴일 대관을 누가 맡는지 적는다.",
+        "옮기지 않더라도 다음 면담에서 묻고 싶은 조건이 세 가지 남는다."
+      ],
+      "channels": [
+        "VN",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "CAREER/pay",
+        "SERIES/C01",
+        "W008"
+      ],
+      "condition": "거절했으면 개인 메모에 원하는 근무 조건을 적는다. 실제 연봉 협상과 이직 제안을 분리한다.",
+      "callback": {
+        "week": 8,
+        "note": "첫 월급 명세에 적히지 않았던 업무를 조건표에 넣는다.",
+        "sourceKeys": [
+          "story:salary",
+          "story:practice",
+          "story:invite",
+          "intro:w08.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W072-VN",
+          "week": 72,
+          "channel": "VN",
+          "title": "희망 연봉",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "조건표에 연봉을 쓰다 현재 맡은 일의 범위를 다시 적는다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W072-POST",
+          "week": 72,
+          "channel": "POST",
+          "title": "희망 연봉",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "첫 월급 명세에 적히지 않았던 업무를 조건표에 넣는다.",
+          "sourceWeek": 8
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 73,
+      "code": "W073",
+      "phase": "D61",
+      "arc": "누가 일정을 정하는가",
+      "title": "하나만 더 하자고요?",
+      "summary": [
+        "대표가 귀가 직전에 일정을 더 받을 수 있냐고 묻는다.",
+        "표에서 비어 보이는 구간에 이동과 분장 시간을 적는다.",
+        "종이에 남은 여백과 실제로 쓸 수 있는 시간이 얼마나 다른지 확인한다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/ceo_extra_gig",
+        "INC/ceo_prerec_streak"
+      ],
+      "condition": "실제 요청이 없으면 다음 달 희망표를 놓고 묻는다. 이동과 분장 시간까지 적어 빈칸을 지운다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W073-POST",
+          "week": 73,
+          "channel": "POST",
+          "title": "하나만 더 하자고요?",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "표에서 비어 보이는 구간에 이동과 분장 시간을 적는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 74,
+      "code": "W074",
+      "phase": "D62",
+      "arc": "누가 일정을 정하는가",
+      "title": "차에서는 좀 잘 수 있잖아",
+      "summary": [
+        "무대를 우선하라는 말에 차에서 보낸 시간을 합쳐 본다.",
+        "예전 대화에서 똑같은 말을 쓴 사람이 나였다는 걸 발견한다.",
+        "일정을 줄이는 안과 담당을 나누는 안을 만들어 네 사람에게 보낸다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/ceo_award_push",
+        "TASK/sched_coord"
+      ],
+      "condition": "내가 예전에 쓴 같은 문장을 찾는다. 추가 일정을 줄이거나 담당을 나누는 두 안을 낸다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W074-LINK",
+          "week": 74,
+          "channel": "LINK",
+          "title": "차에서는 좀 잘 수 있잖아",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "예전 대화에서 똑같은 말을 쓴 사람이 나였다는 걸 발견한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 75,
+      "code": "W075",
+      "phase": "D63",
+      "arc": "누가 일정을 정하는가",
+      "title": "빈자리가 났대요",
+      "summary": [
+        "갑자기 생긴 기회에 진태건이 먼저 가능하다고 답한다.",
+        "빈자리가 생겼다는 소식과 진태건이 보낸 답장이 거의 동시에 온다.",
+        "확답을 보내기 전에 출발 시간부터 귀가편까지 다시 확인한다."
+      ],
+      "channels": [
+        "SCOOP",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/act_schedule_cancel",
+        "INC/variety_offer"
+      ],
+      "condition": "진태건의 실제 상태를 확인한다. 방송 제안이 없으면 공개 연습 추가 촬영 요청으로 바꾼다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W075-SCOOP",
+          "week": 75,
+          "channel": "SCOOP",
+          "title": "빈자리가 났대요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "빈자리가 생겼다는 소식과 진태건이 보낸 답장이 거의 동시에 온다.",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        },
+        {
+          "id": "W075-POST",
+          "week": 75,
+          "channel": "POST",
+          "title": "귀가편까지 넣은 출연 조건표",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "귀가편까지 넣은 출연 조건표",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 76,
+      "code": "W076",
+      "phase": "D64",
+      "arc": "누가 일정을 정하는가",
+      "title": "끝나는 시간부터",
+      "summary": [
+        "진태건에게 가능한 종료 시각을 먼저 묻는다.",
+        "진태건이 끝까지 남을 수 있는 시각을 말할 때까지 기다린다.",
+        "무리라면 대체 인원을 구한다. 가능하면 약속한 시간이 되자마자 차를 뺀다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WEEK/rest",
+        "TASK/sched_rest"
+      ],
+      "condition": "기존 선택지에서 가능한 단축·대체·취소를 반영한다. 무리가 없으면 정상 수행 뒤 귀가 시간을 지킨다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W076-VN",
+          "week": 76,
+          "channel": "VN",
+          "title": "끝나는 시간부터",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "진태건에게 가능한 종료 시각을 먼저 묻는다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W076-LINK",
+          "week": 76,
+          "channel": "LINK",
+          "title": "끝나는 시간부터",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "진태건이 끝까지 남을 수 있는 시각을 말할 때까지 기다린다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 77,
+      "code": "W077",
+      "phase": "D65",
+      "arc": "누가 일정을 정하는가",
+      "title": "그날 약속 있었는데",
+      "summary": [
+        "추가 일정과 겹친 실제 약속이 있는지 수첩을 확인한다.",
+        "이미 약속한 사람과 놓치게 될 기회를 같은 화면에서 확인한다.",
+        "먼저 한 약속을 바꿔야 한다면 상대에게 제일 먼저 연락한다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WEEKEND/invite",
+        "PROMISE/chairs"
+      ],
+      "condition": "어겼으면 상대에게 먼저 전화하고 지켰으면 놓친 제안을 정리한다. 둘 다 없으면 내가 미룬 개인 약속.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W077-POST",
+          "week": 77,
+          "channel": "POST",
+          "title": "그날 약속 있었는데",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "이미 약속한 사람과 놓치게 될 기회를 같은 화면에서 확인한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 78,
+      "code": "W078",
+      "phase": "D66",
+      "arc": "누가 일정을 정하는가",
+      "title": "다시 잡은 날짜",
+      "summary": [
+        "밀린 약속에 대한 상대의 대답을 듣거나 제안 거절 다음 날을 보낸다.",
+        "새 날짜를 잡자는 내 말에 상대가 바로 답하지 않는다.",
+        "다시 만나기로 해도, 이번에는 어렵다고 해도 달력에 실제 답을 남긴다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "REPAIR/chairs",
+        "HISTORY/chairs",
+        "SERIES/C03"
+      ],
+      "condition": "거절과 재약속을 모두 허용한다. 아무것도 어기지 않았다면 예정대로 만난 자리에서 안도한다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W078-LINK",
+          "week": 78,
+          "channel": "LINK",
+          "title": "다시 잡은 날짜",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "새 날짜를 잡자는 내 말에 상대가 바로 답하지 않는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 79,
+      "code": "W079",
+      "phase": "D67",
+      "arc": "누가 일정을 정하는가",
+      "title": "저는 반대예요",
+      "summary": [
+        "일정의 근거를 묻던 멤버가 모두 앞에서 반대한다.",
+        "가장 영향을 많이 받은 사람이 내가 넣은 일정을 하나씩 되짚는다.",
+        "다음 주에도 같은 식으로 짤지 묻자 직접 해 보겠다는 답이 온다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/guard_check",
+        "TASK/rel_mediate"
+      ],
+      "condition": "직전 결정의 영향이 큰 사람이 말한다. 이견이 없었다면 다음 주에 같은 방식을 쓸지 묻는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W079-LINK",
+          "week": 79,
+          "channel": "LINK",
+          "title": "저는 반대예요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "가장 영향을 많이 받은 사람이 내가 넣은 일정을 하나씩 되짚는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 80,
+      "code": "W080",
+      "phase": "D68",
+      "arc": "누가 일정을 정하는가",
+      "title": "그럼 네가 한번 짜 봐",
+      "summary": [
+        "반대했던 사람이 이동 시간까지 넣은 대안을 가져온다.",
+        "그가 가져온 표에 내가 놓친 이동 시간이 들어 있다.",
+        "두 안에서 하루씩 골라 다음 주 편성에 반영하고 바꿀 수 없는 건 표시한다."
+      ],
+      "channels": [
+        "VN",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WEEK/mediate",
+        "TASK/sched_coord"
+      ],
+      "condition": "내 안의 장점도 하나 남겨 합친다. 변경이 막힌 일정은 다음 편성에 쓸 메모로 남긴다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W080-VN",
+          "week": 80,
+          "channel": "VN",
+          "title": "그럼 네가 한번 짜 봐",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "반대했던 사람이 이동 시간까지 넣은 대안을 가져온다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W080-POST",
+          "week": 80,
+          "channel": "POST",
+          "title": "그럼 네가 한번 짜 봐",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "그가 가져온 표에 내가 놓친 이동 시간이 들어 있다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 81,
+      "code": "W081",
+      "phase": "D69",
+      "arc": "누가 일정을 정하는가",
+      "title": "아까부터 왜 그래요?",
+      "summary": [
+        "평소엔 네 사람 밥을 확인하던 내가 엉뚱한 날의 주문서를 보낸다.",
+        "내 밥은 먹었냐는 질문에 날카롭게 답하고서야 날짜를 확인한다.",
+        "주문서를 다시 보낸 뒤 한 사람에게만 사과를 쓰다 지운다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "INC/skip_meal"
+      ],
+      "condition": "멤버가 내 식사를 물었을 때 짜증을 냈다가 바로 말을 거둔다. 멤버 결식 사건은 따로 보존.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W081-LINK",
+          "week": 81,
+          "channel": "LINK",
+          "title": "아까부터 왜 그래요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "내 밥은 먹었냐는 질문에 날카롭게 답하고서야 날짜를 확인한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 82,
+      "code": "W082",
+      "phase": "D70",
+      "arc": "누가 일정을 정하는가",
+      "title": "제가 뭐 잘못했어요?",
+      "summary": [
+        "퇴근길에 한 사람이 남아 낮에 자기 때문에 화가 났는지 묻는다.",
+        "내가 지친 이유를 말하거나 내일 다시 이야기하자고 약속한다.",
+        "그날 남아 있던 사람이 며칠 뒤 내게 먼저 연락한다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [],
+      "condition": "사과하고 이유를 말할지 내일 다시 이야기할지 선택. 대화를 마치면 그 사람이 다음 연락의 주체가 된다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W082-LINK",
+          "week": 82,
+          "channel": "LINK",
+          "title": "제가 뭐 잘못했어요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "내가 지친 이유를 말하거나 내일 다시 이야기하자고 약속한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 83,
+      "code": "W083",
+      "phase": "D71",
+      "arc": "누가 일정을 정하는가",
+      "title": "답장 기한이 오늘까지",
+      "summary": [
+        "이직 제안 메일이나 내가 저장한 구직 조건을 다시 연다.",
+        "조건표에 적은 야간 연락과 휴무 항목을 다시 읽는다.",
+        "면담을 청하거나 제안을 닫는다. 남기로 했다면 대표에게 물을 내용을 적는다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "W009"
+      ],
+      "condition": "면담 요청·거절·보류 중 남아 있는 선택만 제시. 이미 거절했다면 현재 회사에 요구할 조건을 정한다.",
+      "callback": {
+        "week": 9,
+        "note": "예전 면접 메일과 새 조건표를 대조하되 같은 회사라고 단정하지 않는다.",
+        "sourceKeys": [
+          "story:drive",
+          "story:shoes",
+          "intro:w09.question"
+        ]
+      },
+      "items": [
+        {
+          "id": "W083-POST",
+          "week": 83,
+          "channel": "POST",
+          "title": "답장 기한이 오늘까지",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "예전 면접 메일과 새 조건표를 대조하되 같은 회사라고 단정하지 않는다.",
+          "sourceWeek": 9
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 84,
+      "code": "W084",
+      "phase": "D72",
+      "arc": "누가 일정을 정하는가",
+      "title": "저한테는 얘기해 주셔도 돼요",
+      "summary": [
+        "한 사람이 먼저 내 거취를 묻는다.",
+        "퇴근길에 남았던 사람이 대답을 재촉하지 않고 기다린다.",
+        "이직을 고민한다면 그 사실을, 남는다면 오래 일하려면 필요한 것을 말한다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [],
+      "condition": "직접 알리거나 고민 중이라고 답한다. 거절한 경로는 오래 일하려면 바뀌어야 할 것을 묻는다. 상대별로 답을 나눈다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W084-VN",
+          "week": 84,
+          "channel": "VN",
+          "title": "저한테는 얘기해 주셔도 돼요",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "한 사람이 먼저 내 거취를 묻는다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W084-LINK",
+          "week": 84,
+          "channel": "LINK",
+          "title": "저한테는 얘기해 주셔도 돼요",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "퇴근길에 남았던 사람이 대답을 재촉하지 않고 기다린다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 85,
+      "code": "W085",
+      "phase": "D73",
+      "arc": "네 사람이 짠 공연",
+      "title": "내일 하루만",
+      "summary": [
+        "다음 하루의 연락 순서와 긴급 연락 기준을 직접 정한다.",
+        "하루를 비우기 어렵다면 회의 한 시간만이라도 내 전화를 내려놓는다.",
+        "누가 먼저 연락을 받고 어디까지 혼자 결정할지 공용 문서에 남긴다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/care_leave",
+        "TASK/sched_coord"
+      ],
+      "condition": "휴가를 쓸 수 있으면 전일, 아니면 회의 한 시간만 자리를 비운다. 담당자와 네 명이 기준을 확인한다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W085-POST",
+          "week": 85,
+          "channel": "POST",
+          "title": "내일 하루만",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "하루를 비우기 어렵다면 회의 한 시간만이라도 내 전화를 내려놓는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 86,
+      "code": "W086",
+      "phase": "D74",
+      "arc": "네 사람이 짠 공연",
+      "title": "부재중 전화 0통",
+      "summary": [
+        "돌아오니 문제를 처리한 기록이 시간순으로 남아 있다.",
+        "제일 위에는 표승재가 적은 동선 변경이 있다. 그 밑엔 다른 셋의 답이 달렸다.",
+        "실제로 전화가 왔다면 그 한 통만은 왜 꼭 필요했는지 함께 살핀다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [],
+      "condition": "긴급 연락이 실제로 왔다면 그 한 통이 왜 필요했는지 짚는다. 첫 줄은 표승재가 남긴 동선 변경.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W086-LINK",
+          "week": 86,
+          "channel": "LINK",
+          "title": "부재중 전화 0통",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "제일 위에는 표승재가 적은 동선 변경이 있다. 그 밑엔 다른 셋의 답이 달렸다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 87,
+      "code": "W087",
+      "phase": "D75",
+      "arc": "네 사람이 짠 공연",
+      "title": "한 발만 뒤로",
+      "summary": [
+        "표승재가 엇갈린 첫 박자를 바로잡으려다 카메라를 다른 사람에게 맡긴다.",
+        "이번에는 표승재가 빠지지 않고 다른 사람의 설명을 기다린다.",
+        "예전 영상과 같은 자리에서 찍은 새 연습본의 첫 박자를 맞춰 본다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TASK/act_prep_dance",
+        "SERIES/G01",
+        "W003"
+      ],
+      "condition": "69주차의 기다리기를 동료에게 적용한다. 이미 원문을 봤다면 재생하지 않고 새 동선만 연습한다.",
+      "callback": {
+        "week": 3,
+        "note": "표승재가 빠졌던 촬영을 다른 사람이 맡게 한다.",
+        "sourceKeys": [
+          "story:footage",
+          "story:retake",
+          "story:review",
+          "intro:w03:T01"
+        ]
+      },
+      "items": [
+        {
+          "id": "W087-PULSE",
+          "week": 87,
+          "channel": "PULSE",
+          "title": "한 발만 뒤로",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "촬영자를 바꾼 연습 영상 중 공개 가능한 첫 박자만 공유한다.",
+          "sourceWeek": 3,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 88,
+      "code": "W088",
+      "phase": "D76",
+      "arc": "네 사람이 짠 공연",
+      "title": "오늘 여기까지",
+      "summary": [
+        "표승재가 지친 팀을 먼저 돌려보낸다.",
+        "한 번 더 보려던 영상을 표승재가 닫고 나머지 셋을 내보낸다.",
+        "다음 날 아침에 확인할 구간만 적힌 메시지가 온다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w88",
+        "SERIES/G03"
+      ],
+      "condition": "추가 연습이 없어도 해결된 구간을 다음 날 영상으로 확인한다. 컨디션이 좋으면 목표 테이크 달성으로 종료.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W088-VN",
+          "week": 88,
+          "channel": "VN",
+          "title": "오늘 여기까지",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "표승재가 지친 팀을 먼저 돌려보낸다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W088-LINK",
+          "week": 88,
+          "channel": "LINK",
+          "title": "오늘 여기까지",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "한 번 더 보려던 영상을 표승재가 닫고 나머지 셋을 내보낸다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 89,
+      "code": "W089",
+      "phase": "D77",
+      "arc": "네 사람이 짠 공연",
+      "title": "마지막 거는 못 가요",
+      "summary": [
+        "진태건이 연속 외근 중 마지막 일정만 어렵다고 먼저 말한다.",
+        "진태건이 갈 수 있는 곳과 돌아와야 하는 시각을 직접 짚는다.",
+        "마지막 일정의 담당자를 따로 구하고 진태건에게는 귀가 시간을 확인한다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G07"
+      ],
+      "condition": "가능한 구간은 직접 설명하게 둔다. 외근이 없다면 다음 주 요청서에 귀가 한계를 써 온다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W089-LINK",
+          "week": 89,
+          "channel": "LINK",
+          "title": "마지막 거는 못 가요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "진태건이 갈 수 있는 곳과 돌아와야 하는 시각을 직접 짚는다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 90,
+      "code": "W090",
+      "phase": "D78",
+      "arc": "네 사람이 짠 공연",
+      "title": "제 것도 넣었어요",
+      "summary": [
+        "진태건이 다른 사람 일정을 조정하면서 자기 순서를 지키고 왔다.",
+        "수정된 표에서 진태건이 이름을 찾아보니 이번에는 자기 칸도 남아 있다.",
+        "내가 채우려고 했던 빈 시간을 진태건이 원하는 연습이나 휴식에 쓴다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G05",
+        "TASK/sched_coord"
+      ],
+      "condition": "리더가 다르면 실제 리더에게 직접 수정안을 보낸다. 빈 시간은 본인의 연습이나 휴식으로 남긴다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W090-POST",
+          "week": 90,
+          "channel": "POST",
+          "title": "제 것도 넣었어요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "수정된 표에서 진태건이 이름을 찾아보니 이번에는 자기 칸도 남아 있다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 91,
+      "code": "W091",
+      "phase": "D79",
+      "arc": "네 사람이 짠 공연",
+      "title": "그 질문은 해 주세요",
+      "summary": [
+        "남도하가 삭제된 드라마 질문 하나를 다시 고른다.",
+        "이번에는 그 질문을 받았을 때 들려주고 싶은 노래가 있다고 한다.",
+        "남도하가 팀 곡이 시작될 곳을 직접 표시해 보낸다."
+      ],
+      "channels": [
+        "LINK",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G10",
+        "W004"
+      ],
+      "condition": "답변 끝에 팀 곡을 들려줄 구간을 직접 제안한다. 재섭외가 없으면 인터뷰 연습으로 전환.",
+      "callback": {
+        "week": 4,
+        "note": "남도하의 첫 소개문에서 빠졌던 작품명을 본인 의사로 다시 넣는다.",
+        "sourceKeys": [
+          "story:profiles",
+          "story:doha",
+          "story:friend",
+          "intro:month.photos"
+        ]
+      },
+      "items": [
+        {
+          "id": "W091-LINK",
+          "week": 91,
+          "channel": "LINK",
+          "title": "그 질문은 해 주세요",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "남도하의 첫 소개문에서 빠졌던 작품명을 본인 의사로 다시 넣는다.",
+          "sourceWeek": 4
+        },
+        {
+          "id": "W091-SCOOP",
+          "week": 91,
+          "channel": "SCOOP",
+          "title": "방송 후 배역과 팀명이 함께 실린 인터뷰",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "방송 후 배역과 팀명이 함께 실린 인터뷰",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 92,
+      "code": "W092",
+      "phase": "D80",
+      "arc": "네 사람이 짠 공연",
+      "title": "팀 이름부터요",
+      "summary": [
+        "남도하가 개인 현장에서 배역을 알아본 사람에게 먼저 팀을 소개한다.",
+        "처음으로 배역 이름에 돌아봤던 때와 달리 남도하가 인사를 끝까지 한다.",
+        "방송이 나갔다면 실제로 소개한 팀 이름과 곡명이 기사에 남는다."
+      ],
+      "channels": [
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "JOB/acting/release",
+        "SERIES/F07"
+      ],
+      "condition": "방송이 있으면 실제 송출 범위까지만 확인한다. 없으면 길에서 만난 시청자에게 곡명을 알려 준다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W092-SCOOP",
+          "week": 92,
+          "channel": "SCOOP",
+          "title": "팀 이름부터요",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "처음으로 배역 이름에 돌아봤던 때와 달리 남도하가 인사를 끝까지 한다.",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 93,
+      "code": "W093",
+      "phase": "D81",
+      "arc": "네 사람이 짠 공연",
+      "title": "그 얘기 빼고요",
+      "summary": [
+        "안준희가 예능에서 반복되는 소재를 빼 달라고 한다.",
+        "질문지에서 익숙한 농담에 선을 긋고 여백에 첫 소절을 적는다.",
+        "제작진에게 수정본을 보내기 전에 안준희가 직접 읽어 본다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G15"
+      ],
+      "condition": "대신 준비한 첫 소절을 들려준다. 사전 미팅이 없으면 자체 콘텐츠 질문지에 직접 줄을 긋는다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W093-PULSE",
+          "week": 93,
+          "channel": "PULSE",
+          "title": "그 얘기 빼고요",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "질문지에서 익숙한 농담에 선을 긋고 여백에 첫 소절을 적는다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 94,
+      "code": "W094",
+      "phase": "D82",
+      "arc": "네 사람이 짠 공연",
+      "title": "두 번째 트랙",
+      "summary": [
+        "안준희가 두 녹음본을 틀고 더 나은 쪽과 이유를 먼저 말한다.",
+        "두 트랙 중 하나를 고른 안준희가 숨을 들이쉬는 곳을 짚는다.",
+        "처음 내게 들려줬던 날과 달리 이번에는 자기 선택을 설명하고 내 의견을 묻는다."
+      ],
+      "channels": [
+        "VN",
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G13",
+        "SERIES/G14",
+        "W011"
+      ],
+      "condition": "34주차에 골랐던 기준을 떠올린다. 녹음 전이면 휴대폰 연습본 두 개로 대체한다.",
+      "callback": {
+        "week": 11,
+        "note": "안준희가 동생의 숨소리를 듣고 첫 음을 잡던 기억을 자기 노래에 적용한다.",
+        "sourceKeys": [
+          "intro:station",
+          "train"
+        ]
+      },
+      "items": [
+        {
+          "id": "W094-VN",
+          "week": 94,
+          "channel": "VN",
+          "title": "두 번째 트랙",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "안준희가 두 녹음본을 틀고 더 나은 쪽과 이유를 먼저 말한다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W094-PULSE",
+          "week": 94,
+          "channel": "PULSE",
+          "title": "두 번째 트랙",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "미공개 트랙 대신 허락받은 한 소절로 준희의 선택을 들려준다.",
+          "sourceWeek": 11,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 95,
+      "code": "W095",
+      "phase": "D83",
+      "arc": "네 사람이 짠 공연",
+      "title": "회의 시간이 언제예요?",
+      "summary": [
+        "넷이 공연장 도면과 예상 시간을 달라더니 회의에서 나만 빼 둔다.",
+        "단톡에 올라온 도면에는 관객이 들어와 가장 먼저 보는 곳이 표시돼 있다.",
+        "회의 시간만 알려 주고 나는 네 사람이 먼저 부를 때까지 기다린다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SHOW/plan"
+      ],
+      "condition": "확정 전에는 가상 평면도 두 장만 준다. 관객이 입장할 때 보이는 것부터 표시하게 한다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W095-LINK",
+          "week": 95,
+          "channel": "LINK",
+          "title": "회의 시간이 언제예요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "단톡에 올라온 도면에는 관객이 들어와 가장 먼저 보는 곳이 표시돼 있다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 96,
+      "code": "W096",
+      "phase": "D84",
+      "arc": "네 사람이 짠 공연",
+      "title": "저희가 짜 봤는데요",
+      "summary": [
+        "표승재는 동선, 진태건은 휴식, 남도하는 소개, 안준희는 첫 소절을 맡아 공연안을 가져온다.",
+        "서로 다른 네 장을 한 장에 겹치자 동선과 휴식 시간이 겹친다.",
+        "안전과 비용 중 무엇부터 볼지 정해 수정할 부분만 표시해 돌려준다."
+      ],
+      "channels": [
+        "VN",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w96"
+      ],
+      "condition": "나는 안전과 비용 중 먼저 검토할 항목을 고른다. 네 사람에게 수정본을 돌려준다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W096-VN",
+          "week": 96,
+          "channel": "VN",
+          "title": "저희가 짜 봤는데요",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "표승재는 동선, 진태건은 휴식, 남도하는 소개, 안준희는 첫 소절을 맡아 공연안을 가져온다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W096-POST",
+          "week": 96,
+          "channel": "POST",
+          "title": "저희가 짜 봤는데요",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "서로 다른 네 장을 한 장에 겹치자 동선과 휴식 시간이 겹친다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 97,
+      "code": "W097",
+      "phase": "D85",
+      "arc": "다음 주에도 나오세요?",
+      "title": "맨 뒤에서도 보여요?",
+      "summary": [
+        "공연장 두 후보에서 마지막 줄 시야를 비교한다.",
+        "가까운 좌석에선 표정이 보이지만 뒤에서는 화면을 봐야 동작이 보인다.",
+        "공개 가능한 무대만 보여 주고 관객이 놓치기 쉬운 순간을 따로 표시한다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SHOW/plan",
+        "END/show"
+      ],
+      "condition": "소극장에서는 표정, 대형에서는 화면 동선을 점검한다. 졸업 공연 실제 판정 전엔 후보로만 표기.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W097-PULSE",
+          "week": 97,
+          "channel": "PULSE",
+          "title": "맨 뒤에서도 보여요?",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "가까운 좌석에선 표정이 보이지만 뒤에서는 화면을 봐야 동작이 보인다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 98,
+      "code": "W098",
+      "phase": "D86",
+      "arc": "다음 주에도 나오세요?",
+      "title": "팔 수 없는 자리",
+      "summary": [
+        "통로와 장비 때문에 판매할 수 없는 좌석에 선을 긋는다.",
+        "좌석을 빼고 다시 계산하니 장식과 시야 보완을 모두 맡기기는 어렵다.",
+        "통로를 남겨 둔 상태에서 조정한 견적을 대표에게 보낸다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SHOW/rescue",
+        "TASK/co_report"
+      ],
+      "condition": "여유가 없으면 장식을 줄이고 여유가 있으면 시야를 보완한다. 판매 데이터가 없으면 견적만 쓴다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W098-POST",
+          "week": 98,
+          "channel": "POST",
+          "title": "팔 수 없는 자리",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "좌석을 빼고 다시 계산하니 장식과 시야 보완을 모두 맡기기는 어렵다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 99,
+      "code": "W099",
+      "phase": "D87",
+      "arc": "다음 주에도 나오세요?",
+      "title": "그때 그 연습실",
+      "summary": [
+        "미납으로 돌아섰던 곳을 다시 지나간다.",
+        "예전에 내가 확인하던 입금 내역을 이번에는 대표가 먼저 챙긴다.",
+        "다시 빌리지 않는 날이라면 같은 유리문 앞에서 찍은 사진만 주고받는다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TUT/d7.exit",
+        "FIRST/day7",
+        "W007"
+      ],
+      "condition": "재대관이 없으면 유리문 밖에서 사진만 찍는다. 7주차을 못 본 저장은 당시 사정을 한 문장으로 전한다.",
+      "callback": {
+        "week": 7,
+        "note": "대관료 미납 때와 달리 대표가 확인증을 먼저 보낸다.",
+        "sourceKeys": [
+          "story:report",
+          "intro:d7.ticket"
+        ]
+      },
+      "items": [
+        {
+          "id": "W099-LINK",
+          "week": 99,
+          "channel": "LINK",
+          "title": "그때 그 연습실",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "대관료 미납 때와 달리 대표가 확인증을 먼저 보낸다.",
+          "sourceWeek": 7
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 100,
+      "code": "W100",
+      "phase": "D88",
+      "arc": "다음 주에도 나오세요?",
+      "title": "초대할 사람",
+      "summary": [
+        "멤버별 부탁을 받다가 대표가 명단에 자기 이름까지 적은 이유를 듣는다.",
+        "가족에게는 누구 이름으로 연락하면 되는지 한 명씩 물어본다.",
+        "대표가 적어 둔 자기 이름까지 읽고 나서야 내 이름을 쓸 자리를 찾는다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/G16",
+        "SERIES/C08",
+        "W011"
+      ],
+      "condition": "가족 초대 여부를 확인하고 각자 원하는 연락 방식을 받는다. 좌석과 기존 공연 대본의 표 요청은 따로 둔다.",
+      "callback": {
+        "week": 11,
+        "note": "동생과 노래자랑을 준비했던 안준희에게 가족 초대 의사를 다시 묻는다.",
+        "sourceKeys": [
+          "intro:station",
+          "train"
+        ]
+      },
+      "items": [
+        {
+          "id": "W100-VN",
+          "week": 100,
+          "channel": "VN",
+          "title": "초대할 사람",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "멤버별 부탁을 받다가 대표가 명단에 자기 이름까지 적은 이유를 듣는다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W100-LINK",
+          "week": 100,
+          "channel": "LINK",
+          "title": "초대할 사람",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "동생과 노래자랑을 준비했던 안준희에게 가족 초대 의사를 다시 묻는다.",
+          "sourceWeek": 11
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 101,
+      "code": "W101",
+      "phase": "D89",
+      "arc": "다음 주에도 나오세요?",
+      "title": "저도 드릴 말씀이 있어요",
+      "summary": [
+        "대표에게 향후 역할과 근무 조건을 꺼낸다.",
+        "이직 제안에 보낸 답에 맞춰 휴가와 업무 분담, 인계 일정 중 필요한 것을 꺼낸다.",
+        "대표와 바꿀 수 있는 조건을 확인하고 마지막 대답은 공연 뒤로 미룬다."
+      ],
+      "channels": [
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "CAREER/promotion",
+        "CAREER/pay"
+      ],
+      "condition": "83주차의 결정을 반영해 잔류 조건·휴가·인계·직무 조정을 상담한다. 확답은 공연 뒤로 둔다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W101-POST",
+          "week": 101,
+          "channel": "POST",
+          "title": "저도 드릴 말씀이 있어요",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "이직 제안에 보낸 답에 맞춰 휴가와 업무 분담, 인계 일정 중 필요한 것을 꺼낸다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 102,
+      "code": "W102",
+      "phase": "D90",
+      "arc": "다음 주에도 나오세요?",
+      "title": "첫 곡을 놓치지 않게",
+      "summary": [
+        "팬들이 종이 배포를 교대로 맡는다.",
+        "입장 전에 돌아가며 자리를 지키면 종이를 나눠 준 사람도 첫 곡을 볼 수 있다.",
+        "허락받은 영상만 남기고 마지막 교대 시각을 공지한다."
+      ],
+      "channels": [
+        "PULSE"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/F15",
+        "POST/check"
+      ],
+      "condition": "공개 모집이 없다면 직원 교대표로 전환한다. 미동의 자료는 빼고 첫 곡 전에 모두 앉을 시간을 확보.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W102-PULSE",
+          "week": 102,
+          "channel": "PULSE",
+          "title": "첫 곡을 놓치지 않게",
+          "type": "기존 사건 각색",
+          "status": "제작 예정",
+          "brief": "입장 전에 돌아가며 자리를 지키면 종이를 나눠 준 사람도 첫 곡을 볼 수 있다.",
+          "sourceWeek": null,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 103,
+      "code": "W103",
+      "phase": "D91",
+      "arc": "다음 주에도 나오세요?",
+      "title": "그때 나 어땠어?",
+      "summary": [
+        "57~58주차의 인터뷰를 틀고 이번에는 네 사람이 내 첫인상을 말한다.",
+        "그날 내가 잘못 기억한 행동을 네 사람이 번갈아 고쳐 준다.",
+        "첫 영상을 찍은 사람이 누구였는지 확인하고 마지막 상영본을 닫는다."
+      ],
+      "channels": [
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TUT/d1.meet",
+        "SERIES/F13",
+        "W001"
+      ],
+      "condition": "당시 실제 선택 하나씩 대조한다. 영상이 없으면 인터뷰 메모를 읽고 틀린 기억을 고친다.",
+      "callback": {
+        "week": 1,
+        "note": "실제 첫 연습 선택과 네 명의 기억이 어긋난 부분만 다시 본다.",
+        "sourceKeys": [
+          "story:tripod",
+          "story:junhee",
+          "story:practice-end"
+        ]
+      },
+      "items": [
+        {
+          "id": "W103-LINK",
+          "week": 103,
+          "channel": "LINK",
+          "title": "그때 나 어땠어?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "실제 첫 연습 선택과 네 명의 기억이 어긋난 부분만 다시 본다.",
+          "sourceWeek": 1
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 104,
+      "code": "W104",
+      "phase": "D92",
+      "arc": "다음 주에도 나오세요?",
+      "title": "음악 끊어 주세요",
+      "summary": [
+        "첫 박자가 어긋났을 때 네 사람이 먼저 리허설을 멈춘다.",
+        "표승재가 고친 동선과 진태건이 정한 휴식 시간을 그대로 두고 다시 맞춘다.",
+        "내가 정지 버튼에 손을 대기 전에 네 사람이 먼저 음악을 끊어 달라고 한다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w104",
+        "INC/stage_mishap",
+        "INC/live_mistake_dance"
+      ],
+      "condition": "87주차의 동선과 89주차의 휴식 기준을 적용한다. 사고 기록이 없으면 의도한 중단 연습으로 진행.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W104-VN",
+          "week": 104,
+          "channel": "VN",
+          "title": "음악 끊어 주세요",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "첫 박자가 어긋났을 때 네 사람이 먼저 리허설을 멈춘다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W104-LINK",
+          "week": 104,
+          "channel": "LINK",
+          "title": "음악 끊어 주세요",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "표승재가 고친 동선과 진태건이 정한 휴식 시간을 그대로 두고 다시 맞춘다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 105,
+      "code": "W105",
+      "phase": "D93",
+      "arc": "다음 주에도 나오세요?",
+      "title": "인수인계 최종본",
+      "summary": [
+        "첫 문서와 지금 문서를 겹쳐 보고 주소, 비상 연락, 공개 동의 항목을 확인한다.",
+        "맨 끝에 안준희가 적어 놓은 ‘매니저님 식사’가 남아 있다.",
+        "그 한 줄을 지울지 결정하고 다음 사람이 열 수 있는 곳에 저장한다."
+      ],
+      "channels": [
+        "VN",
+        "POST"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "TUT/d2.office",
+        "TASK/co_report",
+        "W002"
+      ],
+      "condition": "후임이 없어도 공용 문서로 저장한다. 안준희가 적은 ‘매니저님 식사’ 한 줄을 지울지 고른다.",
+      "callback": {
+        "week": 2,
+        "note": "진태건의 원래 문서와 새 담당자용 문서를 비교한다.",
+        "sourceKeys": [
+          "story:handover",
+          "story:lyrics",
+          "story:office",
+          "intro:w02.link"
+        ]
+      },
+      "items": [
+        {
+          "id": "W105-VN",
+          "week": 105,
+          "channel": "VN",
+          "title": "인수인계 최종본",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "첫 문서와 지금 문서를 겹쳐 보고 주소, 비상 연락, 공개 동의 항목을 확인한다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W105-POST",
+          "week": 105,
+          "channel": "POST",
+          "title": "인수인계 최종본",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "진태건의 원래 문서와 새 담당자용 문서를 비교한다.",
+          "sourceWeek": 2
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 106,
+      "code": "W106",
+      "phase": "D94",
+      "arc": "다음 주에도 나오세요?",
+      "title": "빈 월요일",
+      "summary": [
+        "네 사람의 다음 주 일정을 먼저 채우고 내 칸만 비워 둔다.",
+        "예전에 빈 월요일이 오류인 줄 알았던 표승재가 일정표를 확인한다.",
+        "이번에는 묻지 않고 그대로 저장했다는 답만 돌아온다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "SERIES/A29"
+      ],
+      "condition": "25주차에 빈칸을 물었던 표승재가 이번에는 저장만 누른다. 25주차 미열람이면 내 달력만 보여 준다.",
+      "callback": null,
+      "items": [
+        {
+          "id": "W106-VN",
+          "week": 106,
+          "channel": "VN",
+          "title": "빈 월요일",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "네 사람의 다음 주 일정을 먼저 채우고 내 칸만 비워 둔다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W106-LINK",
+          "week": 106,
+          "channel": "LINK",
+          "title": "빈 월요일",
+          "type": "신규 연계",
+          "status": "제작 예정",
+          "brief": "예전에 빈 월요일이 오류인 줄 알았던 표승재가 일정표를 확인한다.",
+          "sourceWeek": null
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 107,
+      "code": "W107",
+      "phase": "D95",
+      "arc": "다음 주에도 나오세요?",
+      "title": "읽지 않은 메시지 네 개",
+      "summary": [
+        "표승재는 최종 동선, 진태건은 내 귀가편, 남도하는 소개 멘트, 안준희는 좌석 번호를 보낸다.",
+        "가장 먼저 열어 볼 대화방을 고른 뒤 나머지 셋의 메시지도 읽는다.",
+        "네 사람이 보낸 정보를 합치니 내가 공연을 보러 갈 길이 완성된다."
+      ],
+      "channels": [
+        "VN",
+        "LINK"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "W011"
+      ],
+      "condition": "네 연락을 한 회차에 묶는다. 첫 답장 상대만 선택하고 나머지도 읽는다. 공연 전 기존 전화와 중복 금지.",
+      "callback": {
+        "week": 11,
+        "note": "역에서 매니저의 앞날을 물은 안준희가 이번에는 매니저의 자리를 알려 준다.",
+        "sourceKeys": [
+          "intro:station",
+          "train"
+        ]
+      },
+      "items": [
+        {
+          "id": "W107-VN",
+          "week": 107,
+          "channel": "VN",
+          "title": "읽지 않은 메시지 네 개",
+          "type": "신규 VN",
+          "status": "제작 예정",
+          "brief": "표승재는 최종 동선, 진태건은 내 귀가편, 남도하는 소개 멘트, 안준희는 좌석 번호를 보낸다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W107-LINK",
+          "week": 107,
+          "channel": "LINK",
+          "title": "읽지 않은 메시지 네 개",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "역에서 매니저의 앞날을 물은 안준희가 이번에는 매니저의 자리를 알려 준다.",
+          "sourceWeek": 11
+        }
+      ],
+      "returns": []
+    },
+    {
+      "week": 108,
+      "code": "W108",
+      "phase": "D96",
+      "arc": "다음 주에도 나오세요?",
+      "title": "다음 주에도 나오세요?",
+      "summary": [
+        "2주년 공연을 마친 뒤, 마지막 한 곡을 들을 자리를 고른다.",
+        "첫 연습을 어떻게 기억하는지, 공연을 어디서 봤는지에 따라 마지막 한 곡의 풍경이 달라진다.",
+        "안준희가 다음 주에도 나오느냐고 묻는다. 이제 내 월요일을 내가 정한다."
+      ],
+      "channels": [
+        "VN",
+        "PULSE",
+        "SCOOP"
+      ],
+      "status": "제작 예정",
+      "sources": [
+        "WeeklyStill/w108",
+        "END/show",
+        "END/one-song",
+        "SERIES/F16",
+        "SERIES/Z01",
+        "SERIES/Z02",
+        "SERIES/Z03",
+        "SERIES/Z04",
+        "SERIES/Z05",
+        "SERIES/Z06",
+        "SERIES/Z07",
+        "SERIES/Z08",
+        "W007"
+      ],
+      "condition": "마지막 질문에 매니저의 진로를 고른다. 공연장·첫날·관람 위치별 기록을 따르고 졸업과 재계약을 분리한다.",
+      "callback": {
+        "week": 7,
+        "note": "정기권의 질문을 되돌려 주되 이번 대답은 매니저가 고른다.",
+        "sourceKeys": [
+          "story:report",
+          "intro:d7.ticket"
+        ]
+      },
+      "items": [
+        {
+          "id": "W108-VN",
+          "week": 108,
+          "channel": "VN",
+          "title": "다음 주에도 나오세요?",
+          "type": "기존 VN 확장",
+          "status": "제작 예정",
+          "brief": "2주년 공연을 마친 뒤, 마지막 한 곡을 들을 자리를 고른다.",
+          "sourceWeek": null
+        },
+        {
+          "id": "W108-PULSE",
+          "week": 108,
+          "channel": "PULSE",
+          "title": "다음 주에도 나오세요?",
+          "type": "초반 원고 재활용",
+          "status": "제작 예정",
+          "brief": "첫 정기권을 떠올리게 하는 기념 공연 감사 글을 올린다. 매니저의 거취는 공개하지 않는다.",
+          "sourceWeek": 7,
+          "publishRule": "공개 허락이 있는 자료만 사용. 보류 시 비공개 초안이나 내부 검토로 끝낸다."
+        },
+        {
+          "id": "W108-SCOOP",
+          "week": 108,
+          "channel": "SCOOP",
+          "title": "2주년 공연 종료 기사",
+          "type": "신규 후속",
+          "status": "제작 예정",
+          "brief": "2주년 공연 종료 기사",
+          "sourceWeek": null,
+          "publishRule": "공개 확인 후에만 기사 노출. 미확정·미동의 자료는 내부 기록에만 남긴다."
+        }
+      ],
+      "returns": []
+    }
+  ]
+}

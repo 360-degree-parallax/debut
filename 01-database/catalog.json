@@ -31,6 +31,12 @@
   },
   {
     "domain": "03-scenario",
+    "name": "첫 팀 108주 콘텐츠 제작 예정표",
+    "path": "04-scenario/first-team-108.json",
+    "kind": "source"
+  },
+  {
+    "domain": "03-scenario",
     "name": "대표·세부 유형",
     "path": "04-scenario/event-types.json",
     "kind": "source"
