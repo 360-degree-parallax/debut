@@ -86,9 +86,9 @@ describe('한 사람 = 한 얼굴(멤버 id로만)', () => {
   });
 
   it('그림 목록(virtual:art): public 실제 파일과 같음', () => {
-    expect(hasArt('scene/ceo-office.webp')).toBe(true);
+    expect(hasArt('scene/portrait/ceo-office.webp')).toBe(true);
     expect(hasArt('roster/pixel/npc/ceo.webp')).toBe(true);
-    expect(hasArt('scene/practice-room.webp')).toBe(true);
+    expect(hasArt('scene/portrait/practice-room.webp')).toBe(true);
     expect(hasArt('scene/no-such-scene.png')).toBe(false);
   });
 

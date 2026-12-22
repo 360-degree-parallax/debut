@@ -16,6 +16,7 @@ import { play } from './sfx';
 import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
 import './eval-scene.css';
+import { OFFICE_BG } from './new-art';
 
 const LINES = (openingJson as unknown as { lines: Record<'debutFail' | 'debutShort', string> }).lines;
 type Run = (f: (s: GameState) => unknown) => void;
@@ -37,7 +38,7 @@ function Evaluation({ s, e, run }: { s: GameState; e: EvalEvent; run: Run }) {
   const shot = evaluationCut(s.members.map(m => m.id), e.debut, v.pass, v.ceoLine.kind === 'pass');
   const reaction = ST.exam[(e.step + (v.pass ? 0 : 1)) % ST.exam.length];
   const speaker = s.members.find(m => m.id === reaction?.id);
-  const scene = 'scene/ceo-office.webp';
+  const scene = OFFICE_BG;
   const later = !e.debut && s.company.debutDay == null ? stageNeed(s, R) : null;
   const how = (later && !later.pass) || (e.debut && e.stage && !e.stage.pass) ? PRESSURE_TEXT.evalStage.how ?? '' : '';
   const numbers = v.rows.map((r, i) => ({ ...r, value: i < 2 ? points(Number(r.value), R) : r.value }));
