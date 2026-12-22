@@ -1,4 +1,5 @@
 import {deliverStory} from '../core/story-channels';
+import { ReportTab } from './ReportTab';
 import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
 import {WeekPost} from './WeekBlocks';
@@ -550,6 +551,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
             </button>
           );
         })}
+        <ReportTab />
       </nav>
       <FxStage s={s} />
       {fans.banner}
