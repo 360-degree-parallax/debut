@@ -82,7 +82,7 @@ function teamMorning(st: GameState) {
 }
 
 import { savePracticeFocus, type Focus } from './core/week-blocks';
-import { runWeekdays, snap } from './core/week-auto';
+import { runWeekdays, nextDay, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
@@ -371,6 +371,18 @@ export const act = logged({
       const firstDayPause = from === 0 && !!st.firstWeek08?.free && !!w?.plan &&
         (st.phase === 'running' || st.phase === 'night') && (r.stop === 'choice' || r.stop === 'event');
       if (w && (r.days > 0 || (prev && !prev.seen) || firstDayPause)) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
+      return r;
+    },
+    /** DEC-197: 보고 있는 날을 마감하고 다음 날 밤까지. 지난 날이면 아무것도 안 함(화면 연결 전) */
+    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true) => {
+      const log = st.studio?.runLog, before = log?.before ?? snap(st), start = log?.from ?? from;
+      const r = nextDay(st, R, {
+        start: (x) => act.start(x),
+        finish: (x) => { act.finishAll(x); },
+        endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+      }, from);
+      const w = st.studio;
+      if (r && w && w.week === Math.floor(st.day / 7)) w.runLog = { from: start, to: st.day, stop: r.stop, before };
       return r;
     },
     /** 주간 결과 카드를 봄. 그 기간 업무 결과도 본 것으로 둬서 하루 단위 결과 카드가 다시 뜨지 않게 함 */

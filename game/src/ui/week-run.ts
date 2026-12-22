@@ -31,7 +31,7 @@ const sameWeek=(s:GameState,log:RunLog)=>Math.floor(log.from/7)===Math.floor(s.d
 /** HOME에 주간 결과 카드를 띄울 기록: 이번 주 평일이 끝났거나(주말) 더 진행할 수 없어 멈췄고, 아직 안 봄. */
 export function weekCard(s:GameState):RunLog|undefined{
   const log=s.studio?.runLog;
-  if(!log||log.seen||PAUSE.has(log.stop))return;
+  if(!log||log.seen||log.stop==='day'||PAUSE.has(log.stop))return;
   return log;
 }
 
