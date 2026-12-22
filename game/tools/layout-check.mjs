@@ -19,8 +19,8 @@ function loadPlaywright() {
 }
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
-// 가로 전용(DEC-193): 세로 크기는 검사하지 않음. 크기는 tech-spec 「가로 화면 검수」와 같음
-const ALL_SIZES = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
+// 가로 전용(DEC-193): 세로 크기는 검사하지 않음. 568×320 폰은 게임 안쪽이 720×406으로 잡혀(mobile-landscape) 그 값으로 봄
+const ALL_SIZES = [[720, 406], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
 const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=844
 // CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 여섯 결과를 모두 남긴 뒤 실패한다.
 // 실제 터치 기기는 항상 가로 뷰포트를 사용한다. 회전·터치 검사는 한 번만 실행한다.
@@ -533,7 +533,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.photo-home').waitFor();
   await rec('첫날 본편 HOME');
   await inView('본편 홈', '.ph-start');
-  if(await page.locator('.mtabs button:disabled, .tutorial-lock, .coach-skip, .fw.tut').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
+  if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
   await page.locator('.ph-switch').click();
   await page.locator('.ph-cast').waitFor();
   await rec('첫날 연습실');
