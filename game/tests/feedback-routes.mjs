@@ -153,7 +153,12 @@ try {
     const sheet=p.locator('.feedback-sheet');
     await sheet.locator('.sr-pick').first().click();
     const library=p.locator('.sr-sheet');
-    assert.equal(await library.locator('.sr-items button').count(),234);
+    assert.equal(await library.locator('.sr-items button').count(),510);
+    await library.locator('input').fill('Z2-12');
+    await library.locator('.sr-items button').filter({hasText:'제가 먼저 해도 돼요?'}).click();
+    await library.locator('.sr-options button').nth(1).click();
+    assert.match(await library.locator('.sr-line').last().innerText(),/약도/);
+    await library.locator('header button').first().click();
     await library.locator('input').fill('L13');
     await library.locator('.sr-items button').filter({hasText:'스포일러'}).click();
     await library.locator('.sr-options button').nth(1).click();

@@ -1,3 +1,5 @@
+import {nextStory,followPosts} from './conditional';
+import extra from '../../data/conditional-276.json';
 import type { GameState } from './model';
 import episodes from '../../data/series-154.json';
 import pulse from '../../data/series-80.json';
@@ -17,8 +19,16 @@ export const groups:Record<string,string> = {
 };
 const team = ['T01','T02','T03','T20'];
 const people:Record<string,string> = {T01:'표승재',T02:'진태건',T03:'남도하',T20:'안준희'};
-export const allScripts:Episode[] = [...scripts,...posts.map((p):Episode=>({
-  id:p.id, title:people[p.member]+' · '+(p.review.length?'POST':'PULSE')+' '+p.id.slice(-2),
+function asLine(row:string[]):Line {
+  if(row.length!==2||!row[1]?.trim())throw new Error('Invalid conditional dialogue');
+  return [row[0]!,row[1]];
+}
+export const followScripts:Episode[]=extra.episodes.map(e=>({
+  ...e,lines:e.lines.map(asLine),end:e.end.map(asLine),
+  options:e.options.map(o=>({...o,lines:o.lines.map(asLine)})),
+}));
+export const allScripts:Episode[] = [...scripts,...followScripts,...[...posts,...followPosts].map((p):Episode=>({
+  id:p.id, title:people[p.member]+' · '+(p.review.length?'POST':'PULSE')+' '+('title' in p?p.title:p.id.slice(-2)),
   gate:p.gate, options:[], end:[],
   lines:[...p.review.map((text,i):Line=>[i?'대조 자료':'검토 전',text]),
     [people[p.member]!,p.text] as Line,...(p.attachment?[['첨부',p.attachment] as Line]:[]),
@@ -132,7 +142,7 @@ export function libraryFor(s:GameState){
   const match=conditions(s);
   const lastHome=Math.max(-Infinity,...Object.entries(s.series??{}).filter(([id])=>id.startsWith('H')).map(([,r])=>r.unlocked??r.day));
   let homeAvailable=s.day-lastHome>=5;
-  return scripts.filter(e=>{
+  const prior=scripts.filter(e=>{
     if(e.id[0]!=='Z'&&s.series?.[e.id])return true;
     if(!match(e))return false;
     if(e.id[0]!=='H')return true;
@@ -140,6 +150,8 @@ export function libraryFor(s:GameState){
     homeAvailable=false;
     return true;
   });
+  const next=nextStory(s,homeAvailable);
+  return prior.concat(followScripts.filter(e=>s.series?.[e.id]||e.id===next?.id));
 }
 // Snapshot optional unlocked scenes when active play advances, including short windows.
 export function retainSeries(s:GameState){

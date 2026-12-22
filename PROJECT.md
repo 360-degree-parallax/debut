@@ -1,6 +1,10 @@
 # DEBUT 프로젝트 관리
 
-2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md)과 [WEEK 08~12 2고](04-scenario/DEBUT-P08-P12.md). 문체 기준작·인물별 화법·준익 관계와 사건 대조. 개인사 임의 설정 정리, 대화 5편과 분기 6쌍 검수. 87/99, 충족 27/33 유지. 다음은 원고 리딩.
+2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md) · [WEEK 08~12](04-scenario/DEBUT-P08-P12.md). 병합된 #325의 월급과 연습실 예문을 8주차에 반영하고 9주차 진태건의 프로필 원고를 재집필했다. 10~12주차 2고 유지. 제작판 87/99, 충족 27/33 유지. 다음은 9주차 리딩.
+
+2026-12-22 · Codex [#325](https://github.com/360-degree-parallax/debut/pull/325) 진행 · [WEEK 08 독백 예문과 검수 기준](00-bible/03-scenario.md#manager-work-fan) 두 장면을 추가하고 매니저 화법에서 연결했다. 문서 변경으로 제작판 87/99, 충족 27/33 유지.
+
+2026-12-22 · Codex · [#326](https://github.com/360-degree-parallax/debut/pull/326) 병합 기준 PULSE T33-1·T50-1 교체, 첫 팀 8·10·12주 단편 VN 3장과 CG맵 연결. 기존 아트 항목 내 작업으로 제작 합계·플레이 판정 유지. 다음 검수는 평가 양쪽 결과 이후 노출과 정식 대본 교체.
 
 2026-12-22 · Codex · [#322](https://github.com/360-degree-parallax/debut/pull/322) 병합 기준 관계 22장·스토리 81장 교체. 홍채 5컷 보정과 완성본 4장 포함. 103개 경로·규격·Git 해시 대조 완료. 기존 이미지 교체로 제작 합계·M1~M5 플레이 판정 유지. 다음 검수는 배포판 첫 합동 연습 및 관계 장면 노출.
 
@@ -31,7 +35,7 @@
 
 ## 제작 진행판
 
-#305 · 첫 팀 원고 80건과 대본 154편을 연결했다. [234건 검수표](05-validation/series-234.md)에서 제보 동선과 재현 조건을 확인한다. [재편성 실측](05-validation/series-234.md)에서 전후 각 48판을 비교했다. [276건 시안](07-ideation/series-276-preview.md)은 검토 중이다. 첫 이용자 관찰 판정은 유지한다.
+#305 · 첫 팀 원고 80건과 대본 154편을 연결했다. [234건 검수표](05-validation/series-234.md)에서 제보 동선과 재현 조건을 확인한다. [재편성 실측](05-validation/series-234.md)에서 전후 각 48판을 비교했다. [#308 조건부 276건](05-validation/conditional-276.md)은 게임 연결 후 24판을 검증했다. 검수 모수 510건, 기존 제작판 87/99·27/33 유지. 첫 이용자 관찰 판정은 유지한다.
 
 [24건 직접 점검과 증빙](05-validation/production-1221/README.md) · [#287](https://github.com/360-degree-parallax/debut/pull/287) · 기존 71건에 14건을 추가했고, [#289](https://github.com/360-degree-parallax/debut/pull/289) 병합 기준으로 주간표 2건을 더 확인했다. 10건은 외부 환경이나 증빙이 더 필요하다. 각 기준은 동일 비중이며 세 칸을 모두 확인하면 산출물 한 건으로 센다.
 
@@ -131,6 +135,7 @@
 갱신할 때는 산출물 번호와 열 번호를 함께 사용한다. 예를 들어 32③은 출시 빌드 DEV 진입 시험이다. 근거를 연결하고 행·분야·전체 합계를 갱신한다. 아래 13개 분야와 운영 점검표는 같은 작업을 다른 관점으로 보여 주므로 합산하지 않는다.
 
 **2026-12-21 · Codex [#298](https://github.com/360-degree-parallax/debut/pull/298)** · [서술 실측](05-validation/narration-1221.md)에 따라 첫 팀 나레이션의 성명을 통일했다. 기존 원고 표기 보강으로 제작 수량 유지. 다음은 작은 화면에서 지문과 원화 전환 확인이다.
+**2026-12-21 · Codex [#295](https://github.com/360-degree-parallax/debut/pull/295)** · [관계 25편 검수](05-validation/bond-review-1221.md) 후 초안 21편 교정. 기존 산출물 보강으로 집계 유지. 다음은 멤버별 거리감 재시도와 회복 화면 확인이다.
 
 ## 1. 관리 범위
 
