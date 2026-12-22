@@ -109,3 +109,5 @@ import './member-week.css';
 import './series.css';
 import './speed-picker.css';
 import './purchase.css';
+import './bx-six.css';
+import './bx-utilities.css';

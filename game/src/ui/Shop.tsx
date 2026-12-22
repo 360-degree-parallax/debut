@@ -112,13 +112,19 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
       </nav>
       <div class="catalog" key={shelf}>
       {shelf==='full' && <div role="region" class="full-edition" aria-label={EDITION.store.shelf}>
-        <h3>{EDITION.store.title}</h3>
-        {ownsFull() ? <p role="status">{EDITION.store.owned}</p> : <>
-          <p>{EDITION.store.note}</p>
-          <ul>{EDITION.included.map(x=><li key={x}>{x}</li>)}</ul>
-          <p class="full-price">{salePrice(release())!==release().price&&<s>{won(release().price)}</s>}<b>{won(salePrice(release()))}</b></p>
-          <button class="collect" data-open-purchase onClick={openBlocked}>{EDITION.store.open}</button>
-        </>}
+        <div class="full-benefits">
+          <h3>{EDITION.store.title}</h3>
+          {!ownsFull() && <>
+            <p>{EDITION.store.note}</p>
+            <ul>{EDITION.included.map(x=><li key={x}>{x}</li>)}</ul>
+          </>}
+        </div>
+        <div class="full-offer">
+          {ownsFull() ? <p role="status">{EDITION.store.owned}</p> : <>
+            <p class="full-price">{salePrice(release())!==release().price&&<s>{won(release().price)}</s>}<b>{won(salePrice(release()))}</b></p>
+            <button class="collect" data-open-purchase onClick={openBlocked}>{EDITION.store.open}</button>
+          </>}
+        </div>
       </div>}
       {shelf==='pass' && <div role="region" class="sh-pass" aria-label="매니저 패스">
         {pass('silver')}{pass('gold')}

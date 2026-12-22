@@ -1689,26 +1689,27 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // PULSE 통합(2026-12-13): 서비스명 영역(로고 · 프로필 · 사진첩 · +) · 위 한 줄 PULSE · BUZZ · SCOOP · 피드 · 글 상세 · 팬 계정 · 멤버 글 검수 · 공식 글 · 기사
   const pulseTab = async (label) => { await page.locator('.mtabs button', { hasText: 'PULSE' }).click(); await page.waitForTimeout(60); await closePulseLayer(); await (typeof label === 'number' ? page.locator('.pu-subtabs button').nth(label) : page.locator('.pu-subtabs button', { hasText: label }).first()).click(); await page.waitForTimeout(80); };
   const closePulseLayer = async () => { for (let i = 0; i < 4 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back, .pu-layer .pshelf > header button').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
-  if ((await page.locator('.pu-subtabs button').count()) !== 3) errs.push('PULSE 탭: 위 한 줄이 PULSE · BUZZ · SCOOP 셋이 아님');
-  // 공통 바 아래 서비스 로고, 세 채널, 네 동작이 헤더에 들어간다. 좁은 데스크톱 창은 두 줄.
+  if ((await page.locator('.pu-subtabs button').count()) !== 3) errs.push('PULSE 탭: 피드 · BUZZ · SCOOP 세 탭이 필요함');
+  // 서비스 로고 없이 세 채널과 네 동작이 헤더에 들어간다. 좁은 데스크톱 창은 두 줄.
   const headerOK = await page.locator('.pu-bar').evaluate(bar => {
     const rect = bar.getBoundingClientRect();
     const bounds = document.querySelector('.sbar').getBoundingClientRect();
-    const controls = [...bar.querySelectorAll('.pu-logo,button')];
+    const controls = [...bar.querySelectorAll('button')];
+    if (bar.querySelector('.pu-logo') || bar.querySelectorAll('.pu-subtabs button').length !== 3 ||
+        bar.querySelectorAll('.pu-bar-r button').length !== 4) return false;
     const compact=matchMedia('(max-height:560px), (max-width:900px)').matches;
     const stacked=matchMedia('(max-width:420px) and (min-height:561px)').matches;
     const tabs=bar.querySelector('.pu-subtabs').getBoundingClientRect();
     const actions=bar.querySelector('.pu-bar-r').getBoundingClientRect();
     if (stacked ? tabs.top < actions.bottom-1 : tabs.right > actions.left+1) return false;
     return Math.abs(rect.height-(stacked?92:compact?48:52))<=1 && rect.top>=bounds.bottom-1 &&
-      controls.length===8 && controls.every(el=>{
+      controls.length===7 && controls.every(el=>{
         const r=el.getBoundingClientRect();
-        if (el.matches('.pu-logo') && !r.width) return matchMedia('(max-width:620px)').matches;
         return r.top>=rect.top && r.bottom<=rect.bottom && r.left>=rect.left && r.right<=rect.right &&
-          (el.tagName!=='BUTTON' || Math.min(r.width,r.height)>=44);
+          Math.min(r.width,r.height)>=44;
       });
   });
-  if (!headerOK) errs.push('PULSE 탭: 서비스명·채널 영역 또는 로고·버튼 배치 오류');
+  if (!headerOK) errs.push('PULSE 탭: 로고 제거 또는 채널 탭·동작 버튼 배치 오류');
   await pulseTab(0);
   await rec(await page.locator('.pulse .feed-list').count() ? 'PULSE 탭(피드)' : 'PULSE(안 열림)');
   await page.locator('[data-pulse-hub]').click(); await page.waitForTimeout(60);
