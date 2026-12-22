@@ -15,7 +15,8 @@ import {WeekendShelf} from './WeekendShelf';
 import './weekend-room.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
-const url=(p:string)=>'url("'+portraitUrl(p)+'")';
+// CSS 변수 안의 url()은 빌드에서 CSS 파일(assets/) 기준으로 풀림 → 문서 기준 절대 주소로 넘김
+const url=(p:string)=>'url("'+new URL(portraitUrl(p),document.baseURI).href+'")';
 const PLACE=['left top','right top','left bottom','right bottom'];
 const STUDY_ART:Record<string,string>={route:'A10',health:'A02',coach:'A06',negotiate:'A05'};
 /** 물건 자리 8곳(가게 4 · 사람 4). 방 그림 위 비율 */

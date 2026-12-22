@@ -43,7 +43,8 @@ const EN=['MON','TUE','WED','THU','FRI'],KO='월화수목금토일';
 const num=(n:number)=>Math.round(n).toLocaleString('ko-KR');
 const pop=(n:number)=>(Math.round(n*10)/10).toLocaleString('ko-KR');
 const plus=(n:number,f=num)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n));
-const url=(p:string)=>portraitUrl(p);
+// CSS 변수 안의 url()은 빌드에서 CSS 파일(assets/) 기준으로 풀림 → 문서 기준 절대 주소로 넘김
+const url=(p:string)=>new URL(portraitUrl(p),document.baseURI).href;
 const clock=(at:number)=>[Math.floor(at%1440/60),at%60].map(n=>String(n).padStart(2,'0')).join(':');
 
 function Head({s,children,extra}:{s:GameState;children?:ComponentChildren;extra?:ComponentChildren}){
