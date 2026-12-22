@@ -40,6 +40,7 @@ import {
   OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday, closeEval,
 } from './core/opening';
+import { monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart } from './core/month-eval';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
 import { forcedApproach } from './core/tasks';
@@ -583,6 +584,11 @@ export const act = logged({
   },
   /** 평가 장면 카드 닫기(새 저장만, DEC-117) */
   closeEval: (st: GameState) => closeEval(st),
+  /** DEC-205 월말 평가 화면 진행(month-eval.ts) */
+  evalStart: (st: GameState) => monthEvalStart(st),
+  evalFirst: (st: GameState, id: string) => monthEvalFirst(st, id, R),
+  evalNext: (st: GameState, at: number) => monthEvalNext(st, at),
+  evalSkip: (st: GameState) => monthEvalSkip(st),
   /** DEC-131 모의 평가 닫기: 본 날을 적고 모자란 쪽 추천 카드 1장 */
   closeMock: (st: GameState) => closeMock(st, R),
   // ── SNS(DEC-087): 공식 글 · 멤버 글 검수 · 악플 대응 · 팬 계정 즐겨찾기 ──

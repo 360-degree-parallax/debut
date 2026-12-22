@@ -23,7 +23,12 @@ export const ROW_KINDS: readonly MorningKind[] = ['evaluation', 'mock', 'report'
 export const MORNING = morningJson as unknown as {
   askLine: string; askLineAllOk: string; askLineAllMiss: string;
   rows: Record<'evaluation' | 'report' | 'ledger' | 'offer' | 'meeting', string>; // mock(DEC-131 모의 평가) 줄 글은 data/signpost.json
-  eval: Record<'pass' | 'fail' | 'target' | 'avg' | 'extendHead' | 'extendDays' | 'ok' | 'drillHead' | 'drillDays', string> & { ceo: Record<CeoLineKind, string> };
+  eval: Record<'pass' | 'fail' | 'target' | 'avg' | 'extendHead' | 'extendDays' | 'ok' | 'drillHead' | 'drillDays', string> & {
+    ceo: Record<CeoLineKind, string>;
+    /** DEC-205 월말 평가 화면: 카드 한마디 자리(멤버 → [첫, 둘째], 빈 칸 = 아직 없음) · 이름표 */
+    turn: Record<string, string[] | string>;
+    month: Record<'title' | 'titleAgain' | 'day1' | 'last' | 'today' | 'start' | 'who' | 'since' | 'sinceAgain' | 'vocal' | 'dance' | 'rap' | 'team' | 'line' | 'short' | 'motivation' | 'skip' | 'next' | 'top', string>;
+  };
   drill: Record<'label' | 'lock', string>;
 };
 /** 평가 대표 한마디 종류(DEC-119): 통과 · 아슬아슬(통과든 미달이든 기준과 평균이 closeMargin 안) · 미달 */

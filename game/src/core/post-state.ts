@@ -6,6 +6,24 @@ export function ensurePost(s: GameState): PostState {
   return (s.post ??= { cases: {} });
 }
 
+/** 잡아 둔 날이 아직 지나지 않은 제안 카드 uid → 날(DEC-200). */
+export function reservedDays(s: GameState): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const r of Object.values(s.post?.cases ?? {})) if (r.status === 'booked' && r.slot && r.slot.day >= s.day) out.set(r.uid, r.slot.day);
+  return out;
+}
+
+/** 새 주 일정표에 미리 넣을 칸(요일 → 일). 손패에 카드가 남아 있는 것만. */
+export function bookedCalendar(s: GameState, week: number) {
+  const out: Record<number, { task: string; approach: string; members: string[]; card: string; half: 'am' }> = {};
+  for (const r of Object.values(s.post?.cases ?? {})) {
+    if (r.status !== 'booked' || !r.slot || Math.floor(r.slot.day / 7) !== week) continue;
+    const card = s.hand?.cards.find((c) => c.uid === r.uid);
+    if (card) out[r.slot.day % 7] = { task: card.task, approach: r.slot.approach, members: [...card.members], card: card.uid, half: 'am' };
+  }
+  return out;
+}
+
 /** 카드가 처음 보이면 기록을 만든다(이미 있으면 그대로). 새로 만들었으면 true. */
 export function noteCard(s: GameState, c: HandCard, title: string): boolean {
   const st = ensurePost(s);

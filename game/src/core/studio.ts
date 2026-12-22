@@ -25,7 +25,7 @@ import { FAN_IDS, FAN_TASK, fanBlock, fanCost, type FanId } from './dorm';
 import { debtStage } from './pressure-state';
 import { RECOG_TEXT, clientLevel, tierAtLeast, type GateId } from './recognition-state';
 import { promoDone, promoReserve, signpostOn } from './signpost-state';
-import { markBooked } from './post-state';
+import { markBooked ,bookedCalendar,reservedDays} from './post-state';
 
 export const ST = text;
 import { prepBlock,recordPrep } from './ending';
@@ -79,7 +79,9 @@ const fanJobBlock=(s:GameState,j:Job,R:Rules)=>j.task===FAN_TASK?fanBlock(s,j.ap
 const doorTask=(task:string)=>HAND_DATA.chance.some(c=>c.task===task&&!!c.tier);
 export function proposals(s:GameState,R:Rules){
   const stage2=debtStage(s)===2;
-  return (s.hand?.cards??[]).filter(c=>c.expires>=s.day).map(c=>({
+  const reserved=reservedDays(s),week=Math.floor(s.day/7);
+  // 다음 주에 잡아 둔 제안은 이번 주 목록에 다시 나오지 않음(DEC-200)
+  return (s.hand?.cards??[]).filter(c=>c.expires>=s.day&&!(Math.floor((reserved.get(c.uid)??-1)/7)>week)).map(c=>({
     title:cardTitle(c),reason:c.reason,days:c.expires-s.day,
     paid:stage2&&R.pressure.paidTasks.includes(c.task),                       // DEC-128: 대표가 잡아 온 돈 되는 일
     urgent:c.kind==='urgent'||(stage2&&R.pressure.paidTasks.includes(c.task)), // 급함 표시(DEC-128 돈 되는 일 · 급한 일)
@@ -154,14 +156,14 @@ export const routine = ():Job=>({task:'practice_group',approach:'routine',member
 export const rest = ():Job=>({task:'rest_dorm',approach:'dorm',members:[]});
 export const solo = (id:string):Job=>({task:'train_solo',approach:'vocal',members:[id]});
 /** 새 주의 처음 일정표: 첫 주에는 튜토리얼 홍보 일을 DAY 5 칸에 예약해 둠(DEC-131 ⑤ → A1). 플레이어가 바꿀 수 있음. */
-function initialCalendar(s:GameState,R:Rules,week:number):Record<number,Job>{
+export function initialCalendar(s:GameState,R:Rules,week:number):Record<number,Job>{
   const r=week===0&&!s.firstWeek08?.free?promoReserve(s,R):null;
   return r?{[r.day]:{task:r.task,approach:r.approach,members:[]}}:{};
 }
 export function draft(s:GameState,R:Rules,goal=0):StudioState{
   const prev=s.studio, week=weekNo(s), d=studioDay(s);
   const w:StudioState=prev?.week===week?structuredClone(prev):{week,goal,stories:structuredClone(prev?.stories),priorSlate:prev?.mission?.slate.ids??prev?.priorSlate,
-    seenRequests:[...new Set([...(prev?.seenRequests??[]),...(prev?.week&&prev.checkIn?.answer?[prev.goal]:[])])],history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:initialCalendar(s,R,week),jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
+    seenRequests:[...new Set([...(prev?.seenRequests??[]),...(prev?.week&&prev.checkIn?.answer?[prev.goal]:[])])],history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:{...bookedCalendar(s,week),...initialCalendar(s,R,week)},jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
   if(prev?.week===week-1)w.priorJobs=structuredClone(prev.actual);
   if(personalDay(s))return {...w,day:s.day,jobs:[]};
   if(w.day===s.day)return w;

@@ -111,6 +111,9 @@ export function mountLandscape(root: HTMLElement): boolean {
     });
     window.addEventListener(FEEDBACK_CHANNEL.ready, () => { report.disabled = false; });
     window.addEventListener(FEEDBACK_CHANNEL.opened, () => { rail.hidden = true; report.disabled = true; });
+    // 게임 화면의 시트가 「제보」 자리를 덮는 동안에는 단추를 숨김
+    window.addEventListener(FEEDBACK_CHANNEL.cover, () => { rail.hidden = true; });
+    window.addEventListener(FEEDBACK_CHANNEL.uncover, () => { rail.hidden = false; });
     window.addEventListener(FEEDBACK_CHANNEL.closed, () => { rail.hidden = false; report.disabled = false; report.focus({ preventScroll: true }); });
   }
   // navigator.standalone은 iOS 홈 화면 웹 앱에서만 true다(안드로이드 웹 앱은 화면 크기에 시스템 막대가 섞여 쓰지 않는다).

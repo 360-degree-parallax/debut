@@ -2,6 +2,7 @@
 export const FEEDBACK_CHANNEL = {
   open: 'debut:feedback-open', ready: 'debut:feedback-ready',
   opened: 'debut:feedback-opened', closed: 'debut:feedback-closed',
+  cover: 'debut:feedback-cover', uncover: 'debut:feedback-uncover',
 };
 export const FEEDBACK_TAP = 44;
 
