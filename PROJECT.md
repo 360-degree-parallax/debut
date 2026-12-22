@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-22 · Claude · `claude/optimistic-rubin-ahrn7n` · 비주얼노벨 관계 변화 연출 「이어지는 두 불빛」(DEC-195) 추가, 선택 화면의 부제와 화자 이름 간격 조정. 연출 추가로 제작 수와 분모 유지.
+
 2026-12-22 · Claude · `claude/optimistic-rubin-ahrn7n` · 비주얼노벨 화면을 C안 「응원봉」으로 교체(DEC-194). 대사창 면 제거, 오른쪽으로 비켜 서는 인물과 세로 답, 누르면 250ms 불 켜짐, 답 하나는 진행 버튼. 화면 교체로 제작 수와 분모 유지.
 
 2026-12-22 · Codex · codex/phone-story 진행 중 · 전화 개편. 일반 7종에 첫 팀 화자별 원고, 승재 스피커폰과 심야 통화 중간 선택, 부재중 안전 연락 재통화, 다툼 상대와 다음 날 LINK 연결. game/src/core/phone-script.ts 및 tests/phone-story.test.ts. 기존 사건 내 분기라 완료 건수·분모 유지.

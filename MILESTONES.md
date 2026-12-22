@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Claude · `claude/optimistic-rubin-ahrn7n` · 관계 변화 연출 「이어지는 두 불빛」(DEC-195). Chromium 993×459 · 667×375 · 568×320 캡처와 연출 검사(tests/rel-fx.mjs) 추가. 실기기 확인 전으로 M1~M5 판정과 합계 유지.
+
 2026-12-22 · Claude · `claude/optimistic-rubin-ahrn7n` · 비주얼노벨 C안 「응원봉」(DEC-194). Chromium 993×459 · 667×375 캡처로 대사 · 선택 · 진행 · 이름 입력 · CG · 주말 · 평가 화면을 확인하고 답 검사(tests/vn-answer.mjs) 추가. 실기기 확인 전으로 M1~M5 판정과 합계 유지.
 
 2026-12-22 · Codex · codex/phone-story 진행 중 · 승재 21:47 LINK 33행 → 11행. 통화 중 선택과 저장 복귀, 부재중, 다음 날 회수 검사. 전화·채팅·초반 진행 231개 통과. 실기기에서 대화 속도와 재통화 발견 여부 확인 전으로 기존 판정 유지.

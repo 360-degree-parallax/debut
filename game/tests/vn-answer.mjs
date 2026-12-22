@@ -86,6 +86,19 @@ try {
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/many-'+width+'.png'});
     await p.close();
   }
+  // ⑥ 부제(요일 제목)가 있는 선택 화면: 부제와 화자 이름 사이가 떨어지고 답 4개가 넘치지 않음
+  for(const [width,height] of [[993,459],[667,375],[568,320]]){
+    const p=await open(width,height,'?many=4&week','reduce');
+    const sub=await box(p,'.sl-subtitle'), name=await box(p,'.sl-reading .sl-name'), read=await box(p,'.sl-reading'), wrap=await box(p,'.vn-chwrap');
+    const over=await p.locator('.vn-chwrap').evaluate(w=>w.scrollHeight-w.clientHeight);
+    console.log(`부제 ${width}×${height}: 부제~이름 ${Math.round(name.y-sub.y-sub.height)}px, 답 4개 넘침 ${over}px`);
+    assert.ok(name.y-(sub.y+sub.height)>=6,width+' 부제와 이름이 빽빽함');
+    assert.ok(apart(read,wrap),width+' 대사와 답이 겹침');
+    assert.ok(apart(wrap,await box(p,'.sl-controls')),width+' 답 영역이 조작과 겹침');
+    assert.ok(over<=1,width+' 답 4개가 넘침 '+over);
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/choice4-'+width+'.png'});
+    await p.close();
+  }
   // ⑤ 고르기 전에는 무엇이 오르내리는지 보이지 않음(화살표 · 값 이름 · 화면 읽기 글)
   {
     const p=await open(844,390,'?scene=d2.doha');

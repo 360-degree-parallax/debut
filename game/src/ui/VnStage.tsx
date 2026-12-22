@@ -25,6 +25,8 @@ import { MemberFace, portraitUrl } from './Face';
 import { npcBodyPath } from './Npc';
 import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
+import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
+import { RelFx } from './RelFx';
 import { play } from './sfx';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
@@ -169,6 +171,31 @@ export function VnStage(p: VnStageProps) {
     else root.current?.querySelector<HTMLButtonElement>('.sl-close')?.focus();
   }, [tab]);
 
+  // 관계 변화 연출(DEC-195): 이번에 고른 답이 덧붙인 결과 줄에서 한 번. 처음부터 있던 줄(새로고침 · 다시 보기)과 이미 본 줄은 다시 안 함
+  const born = useRef(steps.length);
+  const shown = useRef(new Set<number>());
+  const relAt = useRef(0);
+  const [relFx, setRelFx] = useState<(RelFxPlan & { at: number }) | null>(null);
+  useLayoutEffect(() => {
+    let next: typeof relFx = null;
+    if (showResult && idx >= born.current && !shown.current.has(idx)) {
+      const plan = relFxPlan(steps[idx]?.flatMap((l) => (l.kind === 'result' ? l.rel ?? [] : [])));
+      if (plan) { shown.current.add(idx); next = { ...plan, at: idx }; }
+    }
+    relAt.current = performance.now();
+    setRelFx(next);
+  }, [idx]);
+  useEffect(() => {
+    if (!relFx) return;
+    // 소리는 기존 relUp · relDown 하나. 값 변화 감시(sfx-watch)보다 먼저 내서 겹치지 않게 함
+    const sound = setTimeout(() => play(relFx.dir === 'up' ? 'relUp' : 'relDown'), 0);
+    const end = setTimeout(() => setRelFx(null), relFx.big ? REL_FX_MS.big : REL_FX_MS.small);
+    return () => { clearTimeout(sound); clearTimeout(end); };
+  }, [relFx]);
+  const relNow = relFx && relFx.at === idx && !artOnly && tab === null && !hold.paused ? relFx : null;
+  const relBig = !!relNow?.big;
+  const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };
+
   const fired = useRef(false); // 끝 누르기 한 번만
   const go = () => {
     if (idx < last) setIdx(idx + 1);
@@ -176,6 +203,7 @@ export function VnStage(p: VnStageProps) {
   };
   // 손으로 넘길 때만 소리(자동 넘김은 조용히): 다음 줄 = tap, 장면 끝 = page
   const advance = () => {
+    if (relBig) { endRel(); return; }
     if (idx < last) play('tap');
     else if (atEnd && p.onFinish && !fired.current) play('page');
     go();
@@ -187,7 +215,7 @@ export function VnStage(p: VnStageProps) {
     if (steps.length > before && before > 0 && idx >= before - 1) setIdx(before);
   }, [steps.length]);
   useLayoutEffect(() => { // 자동: 글자 수 × 60ms + 0.8초 뒤 다음 줄. 마지막 줄(선택지)에서는 멈춤
-    if (!auto || idx >= last || tab !== null) return;
+    if (!auto || idx >= last || tab !== null || relBig) return;
     const stop = () => setAuto(false);
     const pause = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', pause);
@@ -203,7 +231,7 @@ export function VnStage(p: VnStageProps) {
       document.removeEventListener('visibilitychange', pause);
       window.removeEventListener('pagehide', stop);
     };
-  }, [auto, idx, last, tab]);
+  }, [auto, idx, last, tab, relBig]);
 
   const skip = () => {
     setAuto(false);
@@ -264,6 +292,7 @@ export function VnStage(p: VnStageProps) {
       return;
     }
     if (menu && e.key === 'Escape') { e.stopPropagation(); setMenu(false); return; }
+    if (relBig && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) endRel(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); if (!e.repeat && !hasChoices && !menu && tab === null) advance(); }
     else if (e.key === 'Escape' && tab !== null) { e.stopPropagation(); open(null); }
     else if (e.key === 'Escape' && p.onClose) { e.stopPropagation(); p.onClose(); }
@@ -432,6 +461,7 @@ export function VnStage(p: VnStageProps) {
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}><Icon d={ICON.skip}/>건너뛰기</button></>}
         </div>
       </div>
+      {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}
       {tab !== null && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
         <h2>{BOOK_UI.title}<button class="sl-close" onClick={() => open(null)}>{BOOK_UI.close}</button></h2>
