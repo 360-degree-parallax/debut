@@ -1,3 +1,4 @@
+import {duoDone,duoOrder} from './duo-practice';
 // 주간 일정 예상(DEC-196). 「평소대로 했을 때」: 이번 주에 넣은 모든 칸을 성공 결과로 순서대로 이어 계산한다
 // (앞 칸의 성장 · 체력이 뒤 칸에 반영, 밤 회복은 실제 규칙). 저장 상태는 복사본만 바꾸고 난수를 쓰지 않는다.
 // 성장 한계(potential.ceiling)와 성공 확률은 돌려주는 값에 넣지 않는다. 화면 · 브라우저 API를 쓰지 않는다.
@@ -72,18 +73,19 @@ export function previewWeek(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'da
     if(day===first&&todayDone)continue;
     const b=BLOCKS.findIndex(x=>(x.days as readonly number[]).includes(day));
     const before=blocks[b]?.before??snapOf(st,R);
-    const used=new Set<string>();
+    const used=new Set<string>(),dayStart=structuredClone(st);
     timetable(dayJobs(week,day),R).forEach(({job,start},i)=>{
       const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
       bundle(job).forEach((x,k)=>{
         const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],
-          ...(x.watch?{watch:true}:{}),...(x.shortform?{shortform:true}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
+          ...(x.watch?{watch:true}:{}),...(x.shortform?{shortform:true}:{}),...(x.duoSync?{duoSync:duoOrder(dayStart,x)}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
         if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
         const res=resolveOrder(st,order,st.minute,noRng,R,'success');
         shapeTaskResult(st,res,R);
         if(order.watch)for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
         recoveryGrowth(st,res,R);
         applyUncapped(st,res.event,R);
+        duoDone(st,R,order); // 복사본에만 반영
         recordTaskDone(st,res,R);
       });
     });

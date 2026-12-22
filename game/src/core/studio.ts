@@ -28,6 +28,7 @@ import { promoDone, promoReserve, signpostOn } from './signpost-state';
 import { markBooked ,bookedCalendar,reservedDays} from './post-state';
 
 export const ST = text;
+import {duoOrder} from './duo-practice';
 import { prepBlock,recordPrep } from './ending';
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
@@ -449,6 +450,8 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
     if(j.alongside)order.alongside=structuredClone(j.alongside);
     if(j.watch)order.watch=true;
     if(j.shortform)order.shortform=true;
+    if(j.duoSync)order.duoSync=duoOrder(s,j);
+    if(order.alongside)order.alongside=order.alongside.map(x=>x.duoSync?{...x,duoSync:duoOrder(s,x)}:x);
     if(j.half==='pm')starts[order.uid]=(pm?R.dayStartMinute:s.minute)+start;
     const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}

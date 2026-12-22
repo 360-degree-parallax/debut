@@ -4,6 +4,7 @@
 // 사건 답: 열린 선택지 중 무작위(year-sim과 같은 규칙), 기사 사건은 덮기(300만)를 빼고. PULSE 멤버 글 검수: 단서 · 사진 있으면 고쳐서, 아니면 승인. 옛 정책은 POLICY=first(늘 첫 선택지 · 검수 안 함).
 // 장면 · 회의 답: 월말 보고 닫기, 데뷔곡 · 역할 · 콘셉트 회의는 year-balance-sim 균형 전략, 연례 초대는 거절, 「할 얘기 있어요」는 첫 이유에 맞는 답 → 가장 싼 조건 → 못 걸면 보냄.
 // 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
+// 요일마다 고르는 방식(DEC-210, 월~금): 5 둘이 위주 · 6 넷이(합동) 위주 · 7 섞기(둘이 · 넷이) · 8 개인 연습(참고). 위주 = 네 날. 수요일은 모두 같이 자체 콘텐츠(인기를 같은 조건으로). 듀엣 영상이 열리면 5 · 7은 첫 날에 넣음.
 // 모든 방식: 월요일 멤버 상태 띠에 「낮음」이 있으면 금요일 숙소 휴식, 둘 이상이면 수 · 목 자유 시간. 그날이 막히면 그날 블록을 숙소 휴식으로 고쳐 다시 확정.
 // 게임 계산은 건드리지 않는다(정책만).
 // 쓰는 법: node tools/block-sim.mjs STYLE N OUTFILE [UNTIL=470] [OFFER_FROM]
@@ -45,7 +46,8 @@ const { roleMeetingOpen, PART_AXES } = await load('/src/core/team.ts');
 const { conceptMeetingOpen, conceptMeetingView } = await load('/src/core/concept.ts');
 const { groupVoteOpen } = await load('/src/core/naming.ts');
 const { weekendInvite, answerWeekend } = await load('/src/core/weekend.ts');
-const { assignBlock, blockOptions, BLOCKS } = await load('/src/core/week-blocks.ts');
+const { assignBlock, blockOptions, BLOCKS, WEEKDAYS } = await load('/src/core/week-blocks.ts');
+const DAILY_PLAN = { 5: ['duo','duo','letter','duo','duo'], 6: ['joint','joint','letter','joint','joint'], 7: ['duo','joint','letter','duo','joint'], 8: ['practice','practice','letter','practice','practice'] };
 const {bondView}=await load('/src/core/bond-scenes.ts');
 const { currentField, chooseField } = await load('/src/core/personal-settlement.ts');
 const { currentResponse, respond: respondFandom, dismissResponse } = await load('/src/core/fandom-response.ts');
@@ -240,7 +242,20 @@ function run(seed) {
     if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
     const base = draft(s, R);
     let w = base;
-    for (let b = 0; b < BLOCKS.length; b++) {
+    const daily = DAILY_PLAN[style];
+    if (daily) {
+      const low = memberChips(s, R).filter((m) => m.low).length;
+      let video = style === 5 || style === 7;
+      for (let d = 0; d < 5; d++) {
+        const rest = d === 4 && low >= 1 ? 'dorm' : (d === 2 || d === 3) && low >= 2 ? 'free' : undefined;
+        let id = rest ?? daily[d];
+        if (!rest && video && blockOptions(s, w, R, d, WEEKDAYS).some((o) => o.act.id === 'duovideo' && !o.error)) { id = 'duovideo'; video = false; }
+        let r = assignBlock(s, w, R, d, id, WEEKDAYS);
+        if (r.error) { out.blocks['err:' + id] = (out.blocks['err:' + id] ?? 0) + 1; id = 'practice'; r = assignBlock(s, w, R, d, id, WEEKDAYS); }
+        if (!r.error) { w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1; }
+      }
+    }
+    for (let b = 0; !daily && b < BLOCKS.length; b++) {
       const opts = blockOptions(s, w, R, b);
       const ok = (id) => opts.some((o) => o.act.id === id && !o.error);
       const content = ['fanlive', 'camera', 'letter'][Math.floor(s.day / 7) % 3];
@@ -322,8 +337,8 @@ function run(seed) {
           // 그날이 막히면(돈 · 체력 등) 그날 블록을 숙소 휴식으로 바꿔 다시 확정 — 화면에서 플레이어가 고치는 것과 같은 길.
           const why = issue(s, draft(s, R), R) || r.stop;
           out.blockedWhy = out.blockedWhy ?? {}; out.blockedWhy[String(why).slice(0, 30)] = (out.blockedWhy[String(why).slice(0, 30)] ?? 0) + 1;
-          const b = [0, 0, 1, 1, 2][s.day % 7];
-          const x = assignBlock(s, draft(s, R), R, b, 'dorm');
+          const b = DAILY_PLAN[style] ? s.day % 7 : [0, 0, 1, 1, 2][s.day % 7];
+          const x = assignBlock(s, draft(s, R), R, b, 'dorm', DAILY_PLAN[style] ? WEEKDAYS : BLOCKS);
           if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task));
           continue;
         }
@@ -333,6 +348,7 @@ function run(seed) {
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
   out.end = snap(s);
+  out.duo = { full: Object.values(s.duoSync ?? {}).filter((e) => e.opened).length, video: Object.values(s.duoSync ?? {}).filter((e) => e.video).length };
   tally(); out.inc = {};
   for (const [id, status] of seen.values()) { const c = (out.inc[id] ??= { done: 0, expired: 0, open: 0 }); c[status]++; }
   const a = s.activity;
@@ -354,6 +370,11 @@ console.log('done', rows.length, 'errors', rows.filter((r) => r.error).length, J
   const man = (v) => (v == null ? '-' : Math.round(v / 1e4) + '만');
   console.log(`첫 월말 통과 ${m1.filter((e) => e.pass).length}/${rows.length} · 27일차 잔고 ${man(med(rows.map((r) => r.snaps.find((x) => x.day === 27)?.money)))} · 첫 달 화보 · 동행 ${(rows.reduce((a, r) => a + r.fieldM1, 0) / rows.length).toFixed(1)}회`);
   console.log(`데뷔 평가 첫 시도 ${d1.filter((e) => e.pass).length}/${d1.length} (인기 중앙 ${med(d1.map((e) => e.stage?.value))}) · 데뷔 ${deb.length}판, 데뷔일 중앙 ${med(deb.map((r) => r.debutFlag))}`);
+  // DEC-210 비교: 첫 월말 평균 · 첫 달 끝 실력 · 호흡
+  const avg = (x) => x.length ? (x.reduce((a, b) => a + b, 0) / x.length).toFixed(1) : '-';
+  const core = (snapx) => snapx ? snapx.mem.reduce((a, m) => a + m.sk.vocal + m.sk.dance + m.sk.rap, 0) / (snapx.mem.length * 3) : null;
+  const allure = (snapx) => snapx ? snapx.mem.reduce((a, m) => a + m.sk.allure, 0) / snapx.mem.length : null;
+  console.log(`첫 월말 평균 ${avg(m1.map((e) => e.avg))}(기준 ${avg(m1.map((e) => e.target))}) · ${UNTIL}일 끝 보컬·댄스·랩 평균 ${avg(rows.map((r) => core(r.end)))} · 매력 ${avg(rows.map((r) => allure(r.end)))} · 인기 ${avg(rows.map((r) => r.end.pop))} · 체력 ${avg(rows.map((r) => r.end.mem.reduce((a, m) => a + m.st.stamina, 0) / r.end.mem.length))} · 호흡 가득 찬 짝 ${avg(rows.map((r) => r.duo.full))} · 영상 ${avg(rows.map((r) => r.duo.video))}`);
   if (UNTIL > 200 && deb.length) console.log(`상 받음 ${deb.filter((r) => (r.year.awards ?? []).some((a) => a.prize)).length}/${deb.length} · 1위 ${deb.filter((r) => r.year.firstWinDay != null).length}/${deb.length} · 데뷔 뒤 잔고 0 밑 ${deb.filter((r) => r.year.negDays > 0).length}/${deb.length} · 끝 잔고 중앙 ${man(med(deb.map((r) => r.year.end)))} · 최저 잔고 중앙 ${man(med(deb.map((r) => r.year.minBal)))} · 0 밑 날 중앙 ${med(deb.map((r) => r.year.negDays))}`);
 }
 } finally { await server?.close(); }

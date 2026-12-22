@@ -17,6 +17,7 @@ import MW_TEXT from '../../data/member-work.json';
 import {bundle,dayJobs} from './week-grid';
 import {issue,jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
 import {preDebutKey} from './effects';
+import {DUO_PRACTICE_TEXT,duoActOf,duoJob,duoLock,recommendDuo,videoJob,videoPairs,type DuoPlan} from './duo-practice';
 
 export type Focus='vocal'|'dance'|'rap'|'charm';
 export const FOCI:Focus[]=['vocal','dance','rap','charm'];
@@ -61,7 +62,7 @@ export function savePracticeFocus(s:GameState,R:Rules,next:Record<string,Focus>)
 
 // ── 활동 목록 ────────────────────────────────────────────
 export const BLOCK_CATS=['개인 연습','단체 훈련','콘텐츠','외부 활동','휴식'] as const;
-type Ctx={s:GameState;R:Rules;day:number;half:'am'|'pm';focus:Record<string,Focus>;nth:number};
+type Ctx={s:GameState;R:Rules;day:number;half:'am'|'pm';focus:Record<string,Focus>;nth:number;duo?:DuoPlan};
 export interface BlockAct{
   id:string;cat:number;name:string;art:string;
   /** 이 칸에 들어갈 일. null이면 이 활동은 지금 고를 수 없음(lock이 이유) */
@@ -69,6 +70,8 @@ export interface BlockAct{
   lock?:(s:GameState,R:Rules,day:number)=>string;
   /** 블록 목록에 보이는가(DEC-178: 열릴 시기에만 보임). 없으면 늘 보임 */
   show?:(s:GameState,R:Rules)=>boolean;
+  /** 하루(블록) 전체가 비어 있어야 고를 수 있음(고정 칸이 있으면 잠김) */
+  whole?:string;
 }
 /** 방송국 동행 그림은 가는 멤버에 맞춘다(그림 속 인물). 도하는 라디오 장면(태건과 함께). */
 const ESCORT_ART:Record<string,string>={T01:'C13',T02:'A10',T03:'A13',T20:'A11'};
@@ -80,7 +83,7 @@ export function actArt(act:BlockAct,s:GameState,R:Rules,jobs:Job[]=[]):string{
   return code?'activity-cards/'+code+'.webp':act.art;
 }
 /** 함께 하는 일 한 줄(숏폼 표시 유지) */
-const side=({task,approach,members,shortform}:Job)=>({task,approach,members,...(shortform?{shortform}:{})});
+const side=({task,approach,members,shortform,duoSync}:Job)=>({task,approach,members,...(shortform?{shortform}:{}),...(duoSync?{duoSync}:{})});
 const each=(s:GameState,f:(id:string)=>Job):Job|null=>{
   const [main,...rest]=s.members.map(m=>f(m.id));
   return main?{...main,...(rest.length?{alongside:rest.map(side)}:{})}:null;
@@ -125,6 +128,11 @@ export const ACTS:BlockAct[]=[
   {id:'choreo',cat:1,name:'안무 합 맞추기',art:'activity-cards/T08.webp',build:({s})=>four(s,'train_team4','order')},
   {id:'live',cat:1,name:'라이브 연습',art:'activity-cards/T06.webp',build:()=>routine()},
   {id:'rehearsal',cat:1,name:'무대 리허설',art:'activity-cards/T09.webp',lock:(s,R,day)=>proposals(project(s,day,R),R).some(x=>x.job.task==='song_rehearsal')?'':R.weekBlocks.text.song,build:({s})=>four(s,'song_rehearsal','order')},
+  // DEC-210 둘이 연습 · 듀엣 영상(duo-practice.ts). 그림은 화면 작업 전까지 빌려 씀.
+  {id:'duo',cat:1,name:DUO_PRACTICE_TEXT.name,art:'activity-cards/T07.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,lock:s=>duoLock(s),
+    build:({s,R,focus,duo})=>{const plan=duo??recommendDuo(s,R,focus);return plan&&duoJob(s,plan)}},
+  {id:'duovideo',cat:2,name:DUO_PRACTICE_TEXT.videoName,art:'activity-cards/C01.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,show:s=>videoPairs(s).length>0,
+    lock:s=>videoPairs(s).length?'':DUO_PRACTICE_TEXT.lock.video,build:({s})=>videoJob(s)},
   {id:'letter',cat:2,name:'자체 콘텐츠',art:'activity-cards/C01.webp',build:({s})=>each(s,id=>({task:'pr_fan',approach:'letter',members:[id]}))},
   {id:'camera',cat:2,name:'숏폼 촬영',art:'activity-cards/C02.webp',build:({s})=>each(s,id=>({task:'train_variety',approach:'camera',members:[id],shortform:true as const}))},
   // DEC-178: 제안으로 여는 카드(화보 · 방송국 동행 · 광고 촬영)는 build가 null — 들어온 제안을 assignBlock이 블록 첫 칸에 넣는다.
@@ -156,6 +164,7 @@ export function actFor(s:GameState,R:Rules,j?:Job):string{
   }
   const focus=practiceFocus(s,R);
   const jobs=bundle(j);
+  if(duoActOf(j))return duoActOf(j);
   if(j.task==='lesson_ext')return 'lesson';
   if(jobs.every(x=>x.task==='train_solo')){
     if(jobs.every(x=>x.approach==='weak'))return 'mock';
@@ -227,7 +236,7 @@ export function blockView(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts
  * 블록에 활동을 넣는다(저장 전 편집본). 블록 안의 남은 날 오전 · 오후를 같은 활동으로 채우고, 고정 칸(약속 · 방송 · 사건)은 건너뛴다.
  * 비용 · 마감 · 잔고 검사는 기존 arrange(주간표 편집)와 같다. 바뀐 칸이 없으면 그대로 돌려준다.
  */
-export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string,parts:Parts=BLOCKS):{next:StudioState;error:string;skipped:string[]}{
+export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string,parts:Parts=BLOCKS,duo?:DuoPlan):{next:StudioState;error:string;skipped:string[]}{
   const act=actOf(id);
   if(!act)return {next:w,error:'알 수 없는 활동이에요.',skipped:[]};
   const cells=blockCells(s,w,R,b,parts).filter(c=>!c.past);
@@ -235,10 +244,11 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
   const lockText=id==='studio'
     ? workCardLock(s,cells[0]!.day,BLOCKS.flatMap((part,i)=>part.days.some(day=>
         day>=s.day%7 && dayJobs(w,day).some(job=>job.task===WORK_TASK))?[i]:[]))
-    : act.lock?.(s,R,cells[0]!.day)??'';
+    : (act.whole&&cells.some(c=>c.fixed)?act.whole:act.lock?.(s,R,cells[0]!.day)??'');
   if(lockText)return {next:w,error:lockText,skipped:[]};
   const focus=practiceFocus(s,R);
   if(R.weekBlocks.offers.acts[id])return assignOffer(s,w,R,cells,R.weekBlocks.offers.acts[id]!,focus);
+  duo??=id==='duo'?recommendDuo(s,R,focus)??undefined:undefined;
   let next=w;const skipped:string[]=[];let nth=parts===WEEKDAYS?b%2:0,changed=0;
   const days=[...new Set(cells.map(c=>c.day))];
   for(const day of days){
@@ -249,7 +259,7 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
         const card=cell.job;
         if(day===s.day%7&&w.week>0&&card?.card&&card.task==='field_escort'&&s.post?.cases[card.card]?.status==='booked'
           &&!w.pinned?.includes(day+'-'+half)&&!card.alongside?.length){
-          const team=act.build({s,R,day,half,focus,nth});
+          const team=act.build({s,R,day,half,focus,nth,duo});
           if(team&&['train_team4','train_solo'].includes(team.task)){
             const alongside=bundle(team).map(j=>({...side(j),members:j.members.filter(id=>!card.members.includes(id))})).filter(j=>j.members.length);
             const candidate={...next,jobs:next.jobs.map(j=>j.card===card.card?{...j,alongside}:j)};
@@ -258,7 +268,7 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
         }
         skipped.push(cell.label+' 고정');continue
       }
-      const job=act.build({s,R,day,half,focus,nth});
+      const job=act.build({s,R,day,half,focus,nth,duo});
       if(!job)return {next:w,error:act.lock?.(s,R,day)||R.weekBlocks.text.closed,skipped};
       const r=arrange(s,next,R,[cell.key],'all',job,false);
       if(r.error){

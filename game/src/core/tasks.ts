@@ -6,6 +6,7 @@ import activityJson from '../../data/activity.json';
 import { RULES, type Rules } from './config';
 import { buildEvent, growthAmount, mergeEffects, preDebutKey, type Effects } from './effects';
 export { growthAmount };
+import { shapeDuo } from './duo-practice';
 import type { GameEvent } from './events';
 import { chance, rollCheck, type CheckSpec } from './judge';
 import { meetsNeed, needText, skillLevel } from './manager';
@@ -163,6 +164,7 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   // 매니저 경험: 대성공 2 · 그 밖 1 (+ 접근 방식 보너스). 대실패에서도 배운다(가안)
   if (!def.nocheck) Object.assign(ev, { roll, actors: order.members }); // 아이돌 성장 유형: 활동 판정 기록
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? XP_GREAT : XP_BASE) + (appr.xp ?? 0) });
+  shapeDuo(st, R, order, ev, roll.grade); // DEC-210 둘이 연습 · 듀엣 영상
   let note: string | undefined;
   if (!force && def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
     const ev3 = buildEvent(st, base, def.risk.effects, { members: order.members, scale: 1 }, R);
