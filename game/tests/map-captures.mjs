@@ -199,8 +199,8 @@ try {
   // ── 주말 ──
   await start('weekend');
   await attempt('weekend-room', () => shot('weekend-room'));
-  await attempt('weekend-activity', async () => { await p.locator('.wke-tabs button').filter({ hasText: '조사' }).click(); await p.locator('.wke-card').filter({ hasText: '준희의 부탁' }).click(); await button('조사 일정 담기'); await button('조사 시작하기'); await shot('weekend-activity'); await p.keyboard.press('Escape'); });
-  await attempt('weekend-evidence', async () => { await button('검수 자료'); await shot('weekend-evidence'); });
+  await attempt('weekend-activity', async () => { await button('나가 보기'); await shot('weekend-activity'); });
+  await attempt('weekend-evidence', async () => { await start('weekend'); await tab('HOME'); await button('수첩'); await button('검수 자료'); await shot('weekend-evidence'); });
 
   // ── 전화 · 평가 ──
   await start('call');

@@ -57,7 +57,7 @@ try {
     await p.reload({timeout:60000});
     await p.addStyleTag({content:'.devdock{display:none!important}'});
     const click = label => p.locator('button:visible').filter({hasText:label}).first().click({timeout:12000});
-    await click('주간 일정 편성하기');
+    await click('직접 바꾸기'); // DEC-197: 월요일은 목표 네 장에서 시작
     const block = p.locator('.wb-card[data-block="1"]');
     await block.click({timeout:10000});
     await click(/^콘텐츠$/);

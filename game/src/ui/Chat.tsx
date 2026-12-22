@@ -184,7 +184,7 @@ function stepKey(e:KeyboardEvent){
 
 interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; ai?: number }
 
-function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, closeAlbum }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom: (id: string) => void; openAlbum: () => void; album: boolean; closeAlbum: () => void }) {
+export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, closeAlbum, embedded }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; openAlbum?: () => void; album?: boolean; closeAlbum?: () => void; embedded?: boolean }) {
   // 방금 누른 답의 반응 · 게이지 움직임(화면에서만). 반응 자체는 말풍선(line.fx)에 남음.
   const [live, setLive] = useState<{ line: ChatLine } | null>(null);
   const [cheer, setCheer] = useState(false);
@@ -406,7 +406,7 @@ function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum
   if (sub) {
     const close = () => setSub(null);
     return (
-      <section class="phone pane pane-chat chat lkx">
+      <section class={embedded ? 'chat lkx lkx-embed' : 'phone pane pane-chat chat lkx'}>
         <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets back={close} dev={false} />}</div>
       </section>
     );
@@ -415,13 +415,13 @@ function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
-    <section style={{ '--lk-room-bg': `url(${portraitUrl('scene/portrait/practice-room.webp')})` } as Record<string, string>} class={'phone pane pane-chat chat chat-in lkx lkx-room' + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
-      <RoomSide s={s} id={room} live={liveNow} openCard={openCard} />
+    <section style={{ '--lk-room-bg': `url(${portraitUrl('scene/portrait/practice-room.webp')})` } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
+      {!embedded && <RoomSide s={s} id={room} live={liveNow} openCard={openCard} />}
       <div class="chat-bar lkx-bar">
-        <button type="button" class="chat-back lkx-back" onClick={back} aria-label="방 목록으로">‹ <b>LINK</b></button>
+        <button type="button" class="chat-back lkx-back" onClick={back} aria-label={embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
-            {photos > 0 && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}>사진 {photos}</button>}
+            {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}>사진 {photos}</button>}
             {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
             {room === 'junk' && <button type="button" class="lkx-pill" data-lk-act="delete" onClick={() => { run((x) => act.chat.dismissJunk(x)); back(); }}>지우기</button>}
           </>}
@@ -512,7 +512,7 @@ function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum
           </div>
         </div>
       )}
-      {next && !seq.more && !typing && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
+      {next && openRoom && !seq.more && !typing && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
         <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
       </button>}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}

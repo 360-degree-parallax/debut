@@ -179,8 +179,9 @@ export function answerWeekend(s:GameState,R:Rules,day:number,yes:boolean,replace
 
 // ── 주말 진행 장면(비주얼노벨, 2026-12-18) ─────────────────────────
 export interface WeekendLine{who:string;name?:string;text:string}
-type WeekendScript={title:string;item:string;intro:string[];paths:{answer:string;response:string[];again:string[]}[]};
-const scripts:Record<string,WeekendScript>=scenesJson.stories;
+export type WeekendScript={title:string;item:string;intro:string[];paths:{answer:string;response:string[];again:string[]}[]};
+export const STORIES:Record<string,WeekendScript>=scenesJson.stories;
+const scripts=STORIES;
 export function weekendStage(s:GameState,id:string){
   if(s.day<7||s.day%7<5||!scripts[id])return;
   const seen=s.weekendStories?.[id];
@@ -196,8 +197,8 @@ export function weekendTitle(s:GameState,id:string){
   const stage=weekendStage(s,id);
   return stage?(stage==='again'?'다시 · ':'')+scripts[id]!.title:undefined;
 }
-function wording(s:GameState,text:string){return text.replace(/\{그룹\}(이라고)?/g,(_,suffix)=>s.group.name+(suffix?josa(s.group.name,'이라고/라고'):''))}
-function scriptedLines(s:GameState,lines:string[]):WeekendLine[]{
+export function wording(s:GameState,text:string){return text.replace(/\{그룹\}(이라고)?/g,(_,suffix)=>s.group.name+(suffix?josa(s.group.name,'이라고/라고'):''))}
+export function scriptedLines(s:GameState,lines:string[]):WeekendLine[]{
   return lines.map(raw=>{
     const match=/^\*\*(.+?)\*\*　(.+)$/.exec(raw);
     if(!match)return {who:'',text:wording(s,raw)};
