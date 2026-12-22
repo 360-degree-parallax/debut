@@ -16,7 +16,7 @@ import './company.css';
 type Run = (f: (s: GameState) => unknown) => void;
 
 /** 고른 결과 한 줄을 업무폰 알림으로 남김(장면은 바로 닫힘). */
-function note(x: GameState, key: string, text: string) {
+export function companyNote(x: GameState, key: string, text: string) {
   const id = `co:${x.day}:${key}`;
   if (!x.inbox.some((m) => m.id === id)) x.inbox.push({ id, day: x.day, minute: x.minute, channel: 'system', from: 'system', to: 'manager', text, read: false });
 }
@@ -38,7 +38,7 @@ function FinanceButtons({ run, opts, onDone }: { run: Run; opts: FinanceOption[]
   return (
     <>
       {opts.map((o) => (
-        <button key={o.id} class="co-choice" onClick={() => { run((x) => { if (takeFinance(x, R, o.id)) note(x, o.id, `투자금 ${won(o.amount)}이 들어왔다.`); }); onDone?.(); }}>
+        <button key={o.id} class="co-choice" onClick={() => { run((x) => { if (takeFinance(x, R, o.id)) companyNote(x, o.id, `투자금 ${won(o.amount)}이 들어왔다.`); }); onDone?.(); }}>
           <b>{o.label}</b>
           <span class="small">{o.text}</span>
         </button>
@@ -62,10 +62,10 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
           <h2>대표가 부동산 앱 화면을 내민다</h2>
           <p class="small">새 사무실로 가면 한 달 고정비가 <Money v={fixedNow} />에서 <Money v={fixedNext} />로 는다. 대신 더 큰 일정이 들어온다.</p>
           <div class="co-choices">
-            <button class="co-choice go" onClick={() => run((x) => { const t = answerTier(x, R, true); if (t) note(x, 'tier', t); })}>
+            <button class="co-choice go" onClick={() => run((x) => { const t = answerTier(x, R, true); if (t) companyNote(x, 'tier', t); })}>
               <b>간다</b><span class="small">{o.to} 회사로 올라선다</span>
             </button>
-            <button class="co-choice" onClick={() => run((x) => { const t = answerTier(x, R, false); if (t) note(x, 'tier', t); })}>
+            <button class="co-choice" onClick={() => run((x) => { const t = answerTier(x, R, false); if (t) companyNote(x, 'tier', t); })}>
               <b>아직 이르다고 말한다</b><span class="small">지금 자리에서 조금 더 버틴다</span>
             </button>
           </div>
@@ -85,7 +85,7 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
             {cutOptions(R).map((c) => {
               const before = (day[c.cat] ?? 0) * R.idol.monthDays;
               return (
-                <button key={c.id} class="co-choice" onClick={() => run((x) => { if (chooseCut(x, R, c.id)) note(x, 'cut', `${c.label}. 한 달 ${c.cat} 값이 ${won(before * c.scale)}로 줄었다.`); })}>
+                <button key={c.id} class="co-choice" onClick={() => run((x) => { if (chooseCut(x, R, c.id)) companyNote(x, 'cut', `${c.label}. 한 달 ${c.cat} 값이 ${won(before * c.scale)}로 줄었다.`); })}>
                   <b>{c.label}</b>
                   <span class="small">한 달 {c.cat} <Money v={before} /> → <Money v={before * c.scale} /></span>
                 </button>
@@ -106,7 +106,7 @@ export function CompanyScene({ s, run }: { s: GameState; run: Run }) {
         <p class="small">잔고 <Money v={s.company.balance} /> · 한 달 고정비 <Money v={fixedNow} /></p>
         <div class="co-choices">
           <FinanceButtons run={run} opts={fin.filter((x) => x.id === 'invest')} />
-          <button class="co-choice" onClick={() => run((x) => { declineOffer(x); note(x, 'invest-no', '투자는 거절했다. 우리 힘으로 버틴다.'); })}>
+          <button class="co-choice" onClick={() => run((x) => { declineOffer(x); companyNote(x, 'invest-no', '투자는 거절했다. 우리 힘으로 버틴다.'); })}>
             <b>거절한다</b><span class="small">남의 돈 없이 버틴다</span>
           </button>
         </div>

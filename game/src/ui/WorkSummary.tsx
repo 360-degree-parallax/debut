@@ -136,7 +136,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
         {old.chemi!=null&&person.chemi!=null&&<Meter label="호감도" from={old.chemi} to={person.chemi}/>}
         {c.relationNotes.length===0&&<p class="ws-observe"><small>오늘의 면담 기록</small>{c.text}</p>}
         {c.relationNotes.map(t=><p>{t}</p>)}
-        <button class="ws-link" onClick={e=>{e.currentTarget.closest('dialog')?.close();member(person.id);}}>{person.name}의 수첩　›</button>
+        <button class="ws-link" onClick={e=>{e.currentTarget.closest('dialog')?.close();member(person.id);}}>{person.name}의 프로필　›</button>
       </>}
       {meeting&&<><strong class={'ws-big '+tone(money)}>{won(money,true)}</strong>
         <div class="ws-row">미팅 전<b>{won(before.balance)}</b></div><div class="ws-row">미팅 후<b>{won(after.balance)}</b></div></>}

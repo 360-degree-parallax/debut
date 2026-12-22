@@ -1,7 +1,7 @@
 import {useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {ensureCareer,canNegotiate,raiseSalary,promote,promotionCheck,trustBand,influenceBand,tenureMonths} from '../core/manager-career';
-import {buyBlock,buyFacility,upkeepPerMonth,facilityCount,officeStage,companySummary,type FacilityId} from '../core/company-growth';
+import {companySummary} from '../core/company-growth';
 import {ensureOps} from '../core/company';
 import {won} from '../core/ledger';
 import rules from '../../config/rules.json';
@@ -30,39 +30,10 @@ export function CareerDesk({s,run,reviewOnly=false}:DeskProps&{reviewOnly?:boole
   </section>
 }
 
-const facilities=rules.companyGrowth.facilities.value;
-const names={practice:'전용 연습실',booth:'녹음 부스'};
-const effect={practice:'연습 성장 +10%',booth:'공연용 녹음 시간 −20%'};
-function Building({stage}:{stage:number}){
-  return <svg class="od-city" viewBox="0 0 160 74" aria-hidden="true" shape-rendering="crispEdges">
-    <path fill="#DBB6FF" d="M0 70V43H9V29H28V41H39V35H63V47H119V24H143V40H160V70Z"/>
-    <path fill="#FFF3FD" d="M8 13h14v-3h8v3h8v3H8zm112 6h16v-4h9v4h9v2h-34z"/>
-    {Array.from({length:stage>=3?3:1},(_,i)=>{
-      const x=[56,14,102][i]!,y=50-stage*9+i*6;
-      return <g transform={'translate('+x+' '+y+')'}><rect width="44" height={70-y} fill="#36235D"/>
-        <rect x="34" width="10" height={70-y} fill="#7142CA"/>
-        <path d="M3 0v-4h28v4" fill="#36235D"/>
-        {Array.from({length:stage+1},(_,j)=>[0,1,2,3].map(k=><rect x={3+8*k} y={4+j*9} width="6" height="5" fill={(j+k)%3?'#BAFFFC':'#DBB6FF'}/>))}
-        <rect x="13" y={61-y} width="10" height="9" fill="white"/></g>
-    })}<rect y="70" width="160" height="4" fill="#36235D"/></svg>
-}
-export function CompanyDesk({s,run}:DeskProps){
-  const [pick,set]=useState<FacilityId|null>(null);
-  const stage=Number(officeStage(s).slice(1))-1;
-  const book=companySummary(s),monthly=upkeepPerMonth(s);
+/** 회사 장부에 딸린 것: 외부 투자 유치 · 누적 영업이익 · 컴백별 제작비(시설 사기는 TeamOffice 「시설」) */
+export function CompanyExtra({s,run}:DeskProps){
+  const book=companySummary(s);
   return <section class="od">
-    <div class="od-office"><Building stage={stage}/><div><small>OFFICE / 0{stage+1}</small>
-      <h3>{['상가 사무실','독립 사무실','전용 사옥','대형 사옥','사옥 단지'][stage]}</h3>
-      <p>월 유지비 {won(monthly)}</p></div></div>
-    <div class="od-grid">{(Object.keys(names) as FacilityId[]).map(id=>{
-      const item=facilities[id],block=buyBlock(s,id);
-      return <article key={id}><strong>{names[id]} · {facilityCount(s,id)}</strong>
-        <span>{effect[id]}</span><span>{item.price?won(item.price)+' · ':''}월 {won(item.upkeep)}</span>
-        <button disabled={!!block} aria-pressed={pick===id} onClick={()=>set(id)}>{block==='full'?'보유 한도':block?'잔고 부족':'구매 검토'}</button></article>
-    })}</div>
-    {pick&&<article><b>{names[pick]} · 적용 후 잔고 {won(s.company.balance-facilities[pick].price)}</b>
-      월 유지비 합계 {won(monthly+facilities[pick].upkeep)}
-      <div class="od-row"><button onClick={()=>set(null)}>취소</button><button class="od-go" onClick={()=>run(x=>{if(buyFacility(x,pick))set(null)})}>구매하기</button></div></article>}
     {s.career?.rank==='chief'&&!s.ops?.invested&&!s.ops?.offer&&<button onClick={()=>run(x=>{
       const ops=ensureOps(x);
       if(x.career?.rank==='chief'&&!ops.invested&&!ops.offer)ops.offer={kind:'invest'};

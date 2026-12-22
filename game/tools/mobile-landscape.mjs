@@ -98,7 +98,11 @@ try {
       await game.locator('.mail-body .po-scroll').waitFor();
       await checkExpand('.po-row');
       await tab('TEAM');
-      await game.locator(".tm-cast button").nth(2).tap();
+      await game.locator(".t1-card").nth(2).tap();
+      assert.match(await game.locator(".t1-name").textContent(),/^남도하/);
+      await game.locator(".t1-back").tap();
+      await game.locator("[data-team-compare]").tap();
+      await game.locator(".tm-roster .tm-member").nth(2).tap();
       assert.equal(await game.locator(".compare-detail .compare-head b").textContent(),"남도하");
       await game.locator(".compare-modes button",{hasText:"댄스"}).tap();
       assert.equal(await game.locator(".compare-chart>div").count(),4);
@@ -107,22 +111,29 @@ try {
       await game.locator(".team-apply").tap();
       await game.locator(".compare-growth [role=status]",{hasText:"편성 완료"}).waitFor();
       assert.equal(await game.locator('.tm-roster .tm-member').count(),4);
-      assert.ok(await game.locator('.tm .nb-body').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
-      const office=name=>game.locator('.tm .nb-tabs button',{hasText:name}).tap();
+      assert.ok(await game.locator('.tm .t1-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await game.locator('.tm .nb-tabs button',{hasText:'나와 회사'}).tap();
+      const spot=id=>game.locator(`.tm [data-office="${id}"]`).tap();
+      const back=()=>game.locator('.tm .t1-back').tap();
       const fits=async selector=>assert.ok(await game.locator(selector).evaluate(el=>
-        el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1),selector);
-      await office('회사');
-      await fits('.company-all .funds-overview');
-      await fits('.company-all>section:last-child');
-      await game.locator('.company-all .office-menu button').first().tap();
-      await game.locator('.fund-back').tap();
-      await fits('.funds-overview');
-      await office('매니저');
-      for(const area of await game.locator('.me-area').all()){
-        await area.tap();
-        assert.equal(await game.locator('.me-skill').count(),3);
-        await fits('.skill-info');
-      }
+        el.scrollWidth<=el.clientWidth+1),selector);
+      assert.equal(await game.locator('.tm .to-spot').count(),5);
+      await fits('.tm .to-scene');
+      await spot('money');
+      await fits('.tm .to-wallet');
+      await back();
+      await spot('growth');
+      await fits('.tm .to-cond');
+      await spot('ledger');
+      await fits('.tm .to-ledger');
+      await back();
+      await back();
+      await spot('desk');
+      await fits('.tm .to-panel');
+      await spot('skills');
+      assert.equal(await game.locator('.to-area').count(),5);
+      for(const area of await game.locator('.to-area').all()) assert.equal(await area.locator('.to-skill').count(),3);
+      await fits('.tm .to-skills');
       await tab('HOME');
       await page.evaluate(()=>document.querySelector('#app').style.padding='');
       await page.setViewportSize({width:height,height:width});

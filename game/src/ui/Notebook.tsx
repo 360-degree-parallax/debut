@@ -1,8 +1,4 @@
-import {SeriesDoor} from './Series';
-import { MonthRecap, YearRecap, CareerTimeline } from './CareerHistory';
-import {availableSong} from '../core/one-song';
-import {OneSong} from './OneSong';
-import { useBack } from './navigation';
+import { YearRecap } from './CareerHistory';
 import {DuoBook} from './Duo';
 import {MemberList,Sources,SharedScenes,padDay} from './BookPages';
 import {FaceCrop} from './DayParts';
@@ -34,13 +30,11 @@ import { BOOK_TABS, BOOK_UI, type BookTab } from '../core/book';
 import { LeafCard, NoteList, ScriptTab, TaskTab, leadFirst, type SceneBook } from './NotebookBook';
 import {dueToday,knownSources} from '../core/book-pages';
 import {scraps} from './pulse/Stories';
-import { SaveBox } from './SaveBox';
-import { ThemeSwitch } from './ThemeSwitch';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type NbTab = BookTab;
-type RelGroup = 'mgr' | 'pair' | 'co';
+export type RelGroup = 'mgr' | 'pair' | 'co';
 const TABS: [NbTab, string][] = BOOK_TABS.map((t) => [t, BOOK_UI.tabs[t]]);
 const dayText = (d: number) => `DAY ${d + 1}`;
 const STATE_TEXT: Record<RecState, string> = { open: '미해결', done: '해결', none: '' };
@@ -111,48 +105,15 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 }
 
 const noop: Run = () => {};
-/** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
-export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, openPost, backHome }: { openWeek?:()=>void;load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number; month?:boolean;work?:boolean } | null; scene?: SceneBook; start?: NbTab }) {
+/** 장면 속 수첩(DEC-153 N2): 지금 장면의 장이 각 탭 맨 앞이고 읽기만 한다. 홈에서 여는 수첩은 TEAM으로 옮김(DEC-201) — 아래 조각(멤버 상세 · 관계 목록 · 기록)은 TEAM도 같이 씀. */
+export function Notebook({ s, scene, start }: { s: GameState; scene: SceneBook; start?: NbTab }) {
   const [pickedTab, setTab] = useState<NbTab>(start ?? ('task'));
-  const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
-  const [person, selectPerson] = useState('');
-  const [utility, openUtility] = useState<'save' | 'settings' | null>(null);
-  const active = s.members.some(m => m.id === person) ? person : '';
-  useEffect(() => {
-    if (scene) return;
-    openUtility(null);
-    selectPerson('');
-    setTab(want?.month||want?.work?'task':want?.id ? 'member' : 'task');
-    setPick(want?.id || null);
-  }, [want?.n]);
+  const [pick, setPick] = useState<string | null>(null);
   const relLocked = !featureOpen(s, 'social', R);
   const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
-  const ro = !!scene;
-  useBack('note', scene ? undefined : utility ? () => openUtility(null) : active ? () => selectPerson('') : tab==='member' && pick ? ()=>setPick(null) : backHome);
   return (
-    <section class={`notebook nb ${scene ? 'nb-in' : 'pane pane-note'}`}>
-      {!scene && <>
-        <header class="bk-title">
-          {backHome && <button onClick={backHome} aria-label="수첩 닫기">‹</button>}
-          <b>수첩</b>
-          <select class="person-pick" aria-label="인물별 기록" value={active} onChange={e=>{selectPerson(e.currentTarget.value);openUtility(null);setPick(null);setTab('rec')}}>
-            <option value="">전체 멤버</option>
-            {s.members.map(m=><option value={m.id} key={m.id}>{m.name}</option>)}
-          </select>
-          <div class="nb-tools">
-            {load && <button aria-pressed={utility==='save'} onClick={()=>openUtility(utility==='save'?null:'save')}>저장 관리</button>}
-            <button aria-pressed={utility==='settings'} onClick={()=>openUtility(utility==='settings'?null:'settings')}>설정</button>
-          </div>
-        </header>
-      </>}
-      {utility ? <div class={utility === 'settings' ? 'nb-body nb-settings' : 'nb-body'} key={utility}>
-        {utility==='save' && load ? <SaveBox s={s} load={load}/> : <ThemeSwitch showState/>}
-      </div> : active ? <div class="nb-body" key={active}>
-        <h2>{s.members.find(m=>m.id===active)?.name}의 기록</h2>
-        <SharedScenes s={s} pair={active}/>
-        <NoteList s={s} id={active}/>
-        <MemberHistory s={s} id={active}/>
-      </div> : <div class="nb-index">
+    <section class="notebook nb nb-in">
+      <div class="nb-index">
       <nav class="nb-tabs" role="tablist" aria-label={BOOK_UI.aria}>
         {TABS.map(([t, label]) => (
           <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
@@ -161,15 +122,13 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
         ))}
       </nav>
       <div class="nb-body" key={tab==='member'?tab+pick:tab}>
-        {!scene&&run&&(tab==="script"||tab==="rec"||tab==="task"&&!s.oneSong?.done)&&(s.oneSong?.done||availableSong(s,R))&&<OneSong s={s} run={run}/>}
-        {tab === 'task' && <TaskTab key={want?.n} month={want?.month} work={want?.work} run={ro?undefined:run} openWeek={openWeek} s={s} scene={scene} open={openPost} pick={id=>{setPick(id);setTab('member')}}/>}
-        {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
+        {tab === 'task' && <TaskTab s={s} scene={scene} pick={id=>{setPick(id);setTab('member')}}/>}
+        {tab === 'member' && <MembersTab s={s} run={noop} ro pick={pick} setPick={setPick} lead={leadFirst(scene.people, scene.active)} />}
         {tab === 'rel' && <RelTab s={s} />}
-        {tab === 'rec' && <RecordsTab s={s} openWeek={ro?undefined:openWeek} run={ro?undefined:run} open={scene?undefined:openPost} archive={<>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}</>}/>}
-        {!scene&&run&&tab==='script'&&<SeriesDoor s={s} run={run}/>}
+        {tab === 'rec' && <RecordsTab s={s} archive={s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}/>}
         {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
-      </div>}
+      </div>
     </section>
   );
 }
@@ -224,7 +183,7 @@ export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id:
   );
 }
 
-function MemberHistory({ s, id }: { s: GameState; id: string }) {
+export function MemberHistory({ s, id }: { s: GameState; id: string }) {
   const d = memberDetail(s, id, R, SKILL_GROUPS);
   if (!d) return null;
   return <>
@@ -263,10 +222,6 @@ function RelTab({ s }: { s: GameState }) {
   const opened = sel !== null;
   useEffect(() => { if (opened) sheetRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [group, sel]);
   if (!featureOpen(s, 'social', R)) return <p class="muted">{nbText('rel', 'locked')}</p>;
-  const GROUPS: [RelGroup, string][] = [['mgr', '매니저'], ['pair', '멤버 조합'], ['co', '회사']];
-  const members = s.members;
-  const cells = pairCells(s, R);
-  const cellOf = (a: string, b: string) => cells.find((c) => c.key === (a < b ? `${a}|${b}` : `${b}|${a}`));
   const detail: RelDetail | null = !sel ? null
     : group === 'pair' ? (() => { const [a, b] = sel.split('|'); return a && b ? pairDetail(s, a, b, R) : null; })()
     : group === 'mgr' ? managerDetail(s, sel, R)
@@ -274,7 +229,42 @@ function RelTab({ s }: { s: GameState }) {
   const pickGroup = (g: RelGroup) => { setGroup(g); setSel(null); };
   const openEdge = (e: MapEdge) => { setGroup(e.group); setSel(e.sel); };
   const map = relMapView(s, R);
-  const list = (
+  const list = <RelList s={s} group={group} sel={sel} pickGroup={pickGroup} setSel={setSel} />;
+  return (
+    <>
+      <RelMap map={map} focus={focus} setFocus={setFocus} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} />
+      {!co && <DuoBook s={s} focus={focus}/> }
+      {co && (
+        <section class="nb-copanel" aria-label={RELMAP_TEXT.companyHead}>
+          <h3>{RELMAP_TEXT.companyHead}</h3>
+          <ul class="nb-pairs nb-show">
+            {companyRows(s, R).map((r) => (
+              <li key={r.id}>
+                <button class={`nb-row ${group === 'co' && sel === r.id ? 'on' : ''}`} aria-pressed={group === 'co' && sel === r.id} onClick={() => { setGroup('co'); setSel(r.id); }}>
+                  <span class="nb-rname">{r.name} → 회사</span>
+                  <span class="nb-rlabel">{r.label ?? '—'}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div ref={sheetRef}>{detail && <RelBox s={s} pair={group==='pair'?sel:null} d={detail} onClose={() => setSel(null)} />}</div>
+      <details class="nb-maplist">
+        <summary>{RELMAP_TEXT.listOpen}</summary>
+        {list}
+      </details>
+    </>
+  );
+}
+
+/** 관계를 목록으로 보기(매니저 · 멤버 조합 · 회사). 장면 속 수첩과 TEAM 「관계」의 목록이 같이 씀 */
+export function RelList({ s, group, sel, pickGroup, setSel }: { s: GameState; group: RelGroup; sel: string | null; pickGroup: (g: RelGroup) => void; setSel: (k: string) => void }) {
+  const GROUPS: [RelGroup, string][] = [['mgr', '매니저'], ['pair', '멤버 조합'], ['co', '회사']];
+  const members = s.members;
+  const cells = pairCells(s, R);
+  const cellOf = (a: string, b: string) => cells.find((c) => c.key === (a < b ? `${a}|${b}` : `${b}|${a}`));
+  return (
     <>
       <div class="nb-seg" role="tablist" aria-label="관계 묶음">
         {GROUPS.map(([g, label]) => <button key={g} role="tab" aria-selected={group === g} class={group === g ? 'on' : ''} onClick={() => pickGroup(g)}>{label}</button>)}
@@ -345,32 +335,6 @@ function RelTab({ s }: { s: GameState }) {
           ))}
         </ul>
       )}
-    </>
-  );
-  return (
-    <>
-      <RelMap map={map} focus={focus} setFocus={setFocus} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} />
-      {!co && <DuoBook s={s} focus={focus}/> }
-      {co && (
-        <section class="nb-copanel" aria-label={RELMAP_TEXT.companyHead}>
-          <h3>{RELMAP_TEXT.companyHead}</h3>
-          <ul class="nb-pairs nb-show">
-            {companyRows(s, R).map((r) => (
-              <li key={r.id}>
-                <button class={`nb-row ${group === 'co' && sel === r.id ? 'on' : ''}`} aria-pressed={group === 'co' && sel === r.id} onClick={() => { setGroup('co'); setSel(r.id); }}>
-                  <span class="nb-rname">{r.name} → 회사</span>
-                  <span class="nb-rlabel">{r.label ?? '—'}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <div ref={sheetRef}>{detail && <RelBox s={s} pair={group==='pair'?sel:null} d={detail} onClose={() => setSel(null)} />}</div>
-      <details class="nb-maplist">
-        <summary>{RELMAP_TEXT.listOpen}</summary>
-        {list}
-      </details>
     </>
   );
 }
@@ -447,7 +411,7 @@ function RelMap({ map, focus, setFocus, co, setCo, onEdge, s }: {
 }
 
 
-function RelBox({ d, onClose,s,pair }: { s:GameState;pair:string|null; d: RelDetail; onClose: () => void }) {
+export function RelBox({ d, onClose,s,pair }: { s:GameState;pair:string|null; d: RelDetail; onClose: () => void }) {
   return (
     <div class="nb-relbox" role="region" aria-label={`${d.title} 자세히`}>
       <div class="nb-relhead"><b>{d.title}</b><button class="ghost nb-x" onClick={onClose}>닫기</button></div>
@@ -491,7 +455,7 @@ function RecChips({ r, all, toggle }: { r: RecordRow; all: boolean; toggle: () =
   );
 }
 type RecFilter = 'all' | 'open' | 'done' | 'keywords' | 'scraps' | 'archive';
-function RecordsTab({ s,run,openWeek,archive,open }: { archive:import("preact").ComponentChildren;open?:(id:string)=>void; s: GameState;run?:Run;openWeek?:()=>void }) {
+export function RecordsTab({ s,run,openWeek,archive,open }: { archive:import("preact").ComponentChildren;open?:(id:string)=>void; s: GameState;run?:Run;openWeek?:()=>void }) {
   const [f, setF] = useState<RecFilter>('open');
   const [openAll, setOpenAll] = useState<Set<string>>(new Set()); // 칩을 모두 펼친 기록(U6)
   const toggle = (k: string) => setOpenAll((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n; });

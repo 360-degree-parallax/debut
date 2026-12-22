@@ -8,7 +8,7 @@ vi.stubGlobal('location', { search: '?edition=free', hash: '', hostname: 'localh
 
 describe('전체 메뉴 · 잠금(UX 인계 02-shell)', () => {
   it('메뉴는 주간표 · 수첩 · BUZZ · SCOOP · 출석 다섯, 이 순서', () => {
-    expect(menuItems(newTestGame()).map((m) => m.id)).toEqual(['weekly', 'note', 'buzz', 'scoop', 'attend']);
+    expect(menuItems(newTestGame()).map((m) => m.id)).toEqual(['weekly', 'buzz', 'scoop', 'attend']);
   });
   it('BUZZ는 소셜이 닫혀 있으면 잠김', () => {
     const s = newTestGame();
