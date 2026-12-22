@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현(최신 main 병합 · 검사 완료, 배포 대기). 배포와 실기기 검수 전이라 단계 판정 유지.
+2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현 · 배포(2026-12-22). 실기기 검수 전이라 단계 판정 유지.
 
 2026-12-22 · Claude · `link-one` · LINK 「멤버의 방」([DEC-198](06-decisions/decision-log.md)) 로컬 구현. 검수 · 배포 · 실기기 확인 전이라 단계 판정은 그대로입니다.
 
