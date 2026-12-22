@@ -26,7 +26,8 @@ import {Room} from './Chat';
 import {DayScene} from './DayScene';
 import {Studio} from './Studio';
 import {WordReview} from './pulse/WordReview';
-import {StudioEvent} from './WorkSummary';
+import {StudioEvent,AfterMoment} from './WorkSummary';
+import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
 import {selectEvening,tonight} from '../core/studio-events';
 import {dueReviews} from '../core/wordReview';
@@ -126,7 +127,7 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
   const [week,setWeek]=useState(false);
   const [talk,setTalk]=useState('');
   const [review,setReview]=useState('');
-  const [extra,setExtra]=useState<''|'story'|'moment'>('');
+  const [extra,setExtra]=useState<''|'story'|'after'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   useShellRequest(['weekly'],()=>setWeek(true));
   const w=draft(s,R),day=s.day%7,friday=day===4;
@@ -167,7 +168,8 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
   const candidate=!dueReviews(s).length&&!busyForExtras(s)?selectEvening(s,R):undefined;
   const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
   const story=tonight(s)??(!duplicate&&candidate);
-  const moment=!story&&!blocked?quietMoment(s):undefined;
+  const after=!story&&!blocked&&!dueReviews(s).length?dailyAfter(s):undefined; // 방송 뒤 장면(#350)
+  const moment=!story&&!blocked&&!after?quietMoment(s):undefined;
   const next=()=>{
     if(approvals.length){setReview(approvals[0]!.id);return} // 오늘 마감 게시물을 검수하기 전에는 날을 넘기지 않음
     const from=s.day;
@@ -193,6 +195,7 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
         {tired.map(m=><b key={m.id} class="is-warn">{m.name.slice(1)} 체력 {m.stamina}</b>)}
       </>}
       extra={story?{title:story.title!,cta:'이야기',open:()=>{setToast(undefined);setExtra('story')}}
+        :after?{title:afterTitle(after),cta:'잠깐 보기',open:()=>{setToast(undefined);run(readAfter);setExtra('after')}}
         :moment?{title:moment.title!,cta:'잠깐 보기',open:()=>{setToast(undefined);setExtra('moment')}}:undefined}/>
     {(approvals.length>0||blocked&&todo&&todo.length>0)&&<ul class="df-todo">
       {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}
@@ -213,7 +216,7 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
       <button class="df-later" onClick={()=>setTalk('')}>닫고 나중에 답하기</button>
     </aside>}
     {extra&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
-      <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong><p>{moment.text}</p></section>}</div>
+      <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:extra==='after'?after&&<AfterMoment after={after} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong><p>{moment.text}</p></section>}</div>
       <button class="df-later" onClick={()=>setExtra('')}>닫기</button>
     </aside>}
   </section>;

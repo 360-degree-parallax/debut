@@ -103,3 +103,4 @@
 .wrap.app .df-week{background:#17102a;color:#fff}
 .wrap.app .df-week>.df-back{color:#fff;background:#fff1;border:1px solid #fff4;border-radius:12px;padding:0 14px;margin:4px}
 @media (max-height:380px){.wrap.app .df-talk .chat-bar{padding-block:2px;min-height:44px}.df-talk .chat-composer{max-height:38%}.wrap.app .df .df-later{margin:2px 8px}}
+.wrap.app .df-extra-body .ra-line{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:8px 12px;border:1px solid #ffffff40;border-radius:10px;background:#ffffff14;color:#fff;font:inherit;text-align:left}

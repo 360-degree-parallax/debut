@@ -159,6 +159,16 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
   </section>;
 }
 
+/** 방송 뒤 장면(#350). 밤 요약과 하루 화면이 같이 씀 */
+export function AfterMoment({after,run}:{after:NonNullable<ReturnType<typeof dailyAfter>>;run:Run}){
+  return <section class="se-card" data-after-detail={after.kind}>
+    <strong>{afterTitle(after)}</strong>
+    {after.lines.map((line,i)=><p key={i}>{line}</p>)}
+    {after.kind==='prerec'&&(after.choice==null?
+      afterChoices.map((choice,i)=><button class="ra-line" key={i} onClick={()=>run(x=>chooseAfter(x,i))}>{choice.text}</button>):
+      <><p>{afterChoices[after.choice]?.text}</p><p>{afterChoices[after.choice]?.result}</p></>)}
+  </section>;
+}
 export function StudioEvent({s,run}:{s:GameState;run:Run}){
   const current=tonight(s);
   const e=current??selectEvening(s,R);
@@ -273,13 +283,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
       </section>
     </div>)}
     <div class="ra-detail" hidden={!showDetails}>
-      {after&&s.afterBroadcast?.seen[after.id]===s.day&&<section class="se-card" data-after-detail={after.kind}>
-        <strong>{afterTitle(after)}</strong>
-        {after.lines.map((line,i)=><p key={i}>{line}</p>)}
-        {after.kind==='prerec'&&(after.choice==null?
-          afterChoices.map((choice,i)=><button class="ra-line" key={i} onClick={()=>run(x=>chooseAfter(x,i))}>{choice.text}</button>):
-          <><p>{afterChoices[after.choice]?.text}</p><p>{afterChoices[after.choice]?.result}</p></>)}
-      </section>}
+      {after&&s.afterBroadcast?.seen[after.id]===s.day&&<AfterMoment after={after} run={run}/>}
       {moment&&<section class="se-card"><strong>{moment.title}</strong><p>{moment.text}</p></section>}
     <div class="aud-daily">
       <div><small>오늘 팔로워</small>
