@@ -72,6 +72,14 @@ try {
     assert.ok(launcher.x>=bounds.x && launcher.y>=bounds.y &&
       launcher.x+launcher.width<=bounds.x+bounds.width && launcher.y+launcher.height<=bounds.y+bounds.height);
   }
+  await desktop.locator('iframe').evaluate(frame => {
+    if (getComputedStyle(frame.parentElement).borderTopLeftRadius === '0px') throw new Error('PC 게임창 모서리 누락');
+  });
+  const title = desktop.frameLocator('iframe');
+  assert.equal(await title.locator('.pro-gender').count(),0);
+  await title.locator('.start-go').click();
+  await title.locator('[data-scene="d1.pro-a"]').waitFor();
+  await desktop.waitForFunction(() => localStorage.getItem('debut-save')?.includes('"d1.gender":"f"'));
   await desktop.close();
   await phone.close();
   for (const [width, height] of [[1024,480],[844,390]]) {

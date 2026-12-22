@@ -56,7 +56,11 @@ export function mountLandscape(root: HTMLElement): boolean {
   rail.append(report);
   const stage = document.createElement('div');
   stage.style.cssText = 'position:absolute;inset:0;margin:auto';
-  if (!touch) root.style.background = 'var(--fl-lilac, #DBB6FF)';
+  if (!touch) {
+    root.style.background = 'var(--fl-lilac, #DBB6FF)';
+    stage.style.borderRadius = 'min(22px, 4vw, 5vh)';
+    stage.style.overflow = 'hidden';
+  }
   stage.append(frame);
   root.append(stage);
   let point: {x:number; y:number} | undefined;

@@ -11,7 +11,7 @@ import type { ComponentChildren } from 'preact';
 import { NpcFace, npcHas } from './Npc';
 import { useState } from 'preact/hooks';
 import { needText } from '../core/manager';
-import { CAST_ROUTES, type CastRoute, type GameState, type ManagerGender, type WeekReport } from '../core/model';
+import { CAST_ROUTES, type CastRoute, type GameState, type WeekReport } from '../core/model';
 import {
   OPENING_TEXT, SELECT_QUESTIONS, askCandidate, candidateView, featureOpen, teamSize, minutesLeft, routeBlock, selectViews, teamIntroView, weekReportText,
   type CastBlock,
@@ -47,12 +47,11 @@ export function Prologue({ run }: { run: Run }) {
   const P = OPENING_TEXT.prologue;
   const [step, setStep] = useState(1); // (톡 장면은 뺌, 사용자 2026-12-12) 1 사무실 · 이름 → 2 회사 이름(DEC-091) → 3 질문
   const [name, setName] = useState('');
-  const [gender, setGender] = useState<ManagerGender | null>(null);
   const [co, setCo] = useState('');
   const [coErr, setCoErr] = useState<string | null>(null);
   const C = NAMING_TEXT.company;
   const coOk = () => { const c = cleanName(co, R); if (!c.ok) { setCoErr(c.error); return; } setCo(c.name); setCoErr(null); setStep(3); };
-  const nameOk = !!name.trim() && !!gender;
+  const nameOk = !!name.trim();
   const stage = (key: string, art: string, chapter: string, lines: VnLine[], choices: ComponentChildren) => (
     <VnStage key={key} class="prologue" attrs={{ 'data-step': key }} controls={false} label={lines.map((l) => l.text).join(' ')}
       bg={hasArt(PRO_BG) ? PRO_BG : null} art={art} chapter={chapter} cast={CEO} lines={lines} choices={choices} />
@@ -66,14 +65,6 @@ export function Prologue({ run }: { run: Run }) {
             onInput={(e) => setName((e.target as HTMLInputElement).value)}
             onKeyDown={(e) => { if (submitOnEnter(e) && nameOk) setStep(2); }} />
         </label>
-        <div class="pro-field" role="group" aria-label="성별">
-          <span class="pro-cap">성별</span>
-          <div class="pro-gender">
-            {([['f', '여성'], ['m', '남성']] as const).map(([g, l]) => (
-              <button key={g} class={`big ${gender === g ? 'on' : ''}`} aria-pressed={gender === g} onClick={() => setGender(g)}>{l}</button>
-            ))}
-          </div>
-        </div>
         <button class="primary big" disabled={!nameOk} onClick={() => setStep(2)}>서류를 낸다</button>
       </>
     ));
@@ -100,7 +91,7 @@ export function Prologue({ run }: { run: Run }) {
   return stage('3', 'prologue/question', '대표', [ceoLine(C.after.replace('{회사}', co)), ceoLine(P.question)], (
     <div class="opts">
       {P.answers.map((a) => (
-        <button key={a.id} class="opt big" onClick={() => run((x) => { act.nameCompany(x, co); act.prologue(x, name, gender!, a.id); })}>{a.label}</button>
+        <button key={a.id} class="opt big" onClick={() => run((x) => { act.nameCompany(x, co); act.prologue(x, name, 'f', a.id); })}>{a.label}</button>
       ))}
     </div>
   ));

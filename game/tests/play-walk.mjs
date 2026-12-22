@@ -140,10 +140,9 @@ try {
   const state = { reviewHold: false, qd: false, phrased: false, week: 0 };
 
   // ---- 시작 양식 ----
-  await p.locator('.pro-gender button').filter({ hasText: '여성' }).click();
   {
     const k = await readKey(); await observe(k, await readView());
-    note('여성 선택'); await p.locator('.start-go').click(); note('사원증 확인 →');
+    await p.locator('.start-go').click(); note('게임 시작 →');
   }
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
