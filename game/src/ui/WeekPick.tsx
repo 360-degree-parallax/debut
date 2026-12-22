@@ -4,37 +4,49 @@ import {useMemo,useState} from 'preact/hooks';
 import {R,F} from '../game';
 import type {GameState} from '../core/model';
 import type {StudioState,Job} from '../core/studio';
-import {BLOCKS,BLOCK_CATS,FOCUS_LABEL,actArt,assignBlock,blockOptions,blockView,type Focus} from '../core/week-blocks';
+import {BLOCKS,actArt,assignBlock,blockOptions,blockView} from '../core/week-blocks';
 import {bundle} from '../core/week-grid';
 import {taskDef} from '../core/tasks';
 import {rankBand} from '../core/week-growth';
 import {previewWeek} from '../core/week-preview';
 import {art,colorOf,face,roomBg} from './WeekBlocks';
+import {DayLights,type Pick} from './DayLights';
+import {UI} from './week-lights';
+import {burstToday,duoSplits} from '../core/duo-practice';
+import {dayStart} from '../core/week-recommend';
 import {headline,memberRow,popGain,fandomGain,opinionGain,skillGain,staminaGain,signed,type Delta,type Headline} from './week-delta';
 
 /** 실패하면 여론이 내려갈 수 있는 일인가(업무 정의의 실패 효과) */
 const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.opinion'] as number|undefined)??0)<0);
 
-export function WeekPick({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:StudioState;b:number;focus:Record<string,Focus>;back:()=>void;assign:(id:string)=>string;openFocus:()=>void}){
+/** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 쉬기(활동 카드) */
+const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
+export function WeekPick({s,w,b,back,assign}:{s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick}){
   const label=BLOCKS[b]!.label;
   const options=blockOptions(s,w,R,b);
   const prev=blockView(s,w,R,b).act;
-  const current=options.some(o=>o.act.id===prev&&!o.error)?prev:'';
-  const [cat,setCat]=useState(()=>options.find(o=>o.act.id===current)?.act.cat??0);
-  const [chosen,choose]=useState(()=>current||options.find(o=>o.act.cat===cat&&!o.error)?.act.id||'practice');
+  // 반만 찬 날(미리 잡힌 오전)은 아직 안 고른 날로 봄 → 둘이부터
+  const current=!blockView(s,w,R,b).empty&&options.some(o=>o.act.id===prev&&!o.error)?prev:'';
+  const [tab,setTab]=useState(()=>{
+    const at=options.find(o=>o.act.id===current);
+    return at?tabOf(at.act.cat,at.act.id):options.some(o=>o.act.id==='duo'&&!o.error)?1:0;
+  });
+  const cat=Math.max(0,tab-1);
+  const [chosen,choose]=useState(()=>current||options.find(o=>o.act.cat===cat&&!o.error)?.act.id||'dorm');
   const [error,setError]=useState('');
   const [help,setHelp]=useState(false);
   const rows=options.filter(o=>o.act.cat===cat);
   // 카드마다: 그 활동을 넣은 편집본으로 이 블록까지 이어 계산(앞 블록 결과 반영)
   const deltas=useMemo(()=>{
     const out:Record<string,Delta|null>={};
+    if(tab<3)return out;
     for(const o of options.filter(o=>o.act.cat===cat)){
       if(o.error){out[o.act.id]=null;continue}
       const r=assignBlock(s,w,R,b,o.act.id);
       out[o.act.id]=previewWeek(s,r.next,R,F).blocks[b]??null;
     }
     return out;
-  },[s,w,b,cat,s.day,s.minute]);
+  },[s,w,b,cat,tab,s.day,s.minute]);
   const pick=rows.find(o=>o.act.id===chosen)??rows[0];
   const d=pick?deltas[pick.act.id]??null:null;
   const heads=rows.map(o=>{const x=deltas[o.act.id];return x?headline(x,o.act.cat):null});
@@ -50,12 +62,15 @@ export function WeekPick({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:Stud
     add('체력',staminaGain(d),'mint');
   }
   const money=pick?.cost.split(' · ').find(x=>x&&!x.startsWith('체력'));
-  return <div class="wkd wkd-pick wb wb-pick" style={roomBg()}>
+  const open=(i:number)=>{setTab(i);setError('');if(i>2){const f=options.find(o=>o.act.cat===i-1&&!o.error)??options.find(o=>o.act.cat===i-1);if(f)choose(f.act.id)}};
+  const duoHot=options.some(o=>o.act.id==='duo'&&!o.error)&&duoSplits(s).flat().some(([x,y])=>burstToday(dayStart(s,w,R,F,b).at,R,x,y));
+  return <div class={'wkd wkd-pick wb wb-pick'+(tab<3?' is-lights':'')} style={roomBg()}>
     <header class="wkd-head">
-      <button class="wb-back" aria-label="주간 일정" onClick={back}>‹</button><h2>{label}</h2><span class="wkd-space"/>
-      <div class="wkd-tabs wb-tabs" role="tablist">{BLOCK_CATS.map((c,i)=><button role="tab" aria-selected={cat===i} disabled={!options.some(o=>o.act.cat===i)}
-        onClick={()=>{setCat(i);setError('');const f=options.find(o=>o.act.cat===i&&!o.error)??options.find(o=>o.act.cat===i);if(f)choose(f.act.id)}}>{c}</button>)}</div>
+      <button class="wb-back" aria-label="주간 일정" onClick={back}>‹</button><h2>{label}요일</h2><span class="wkd-space"/>
+      <div class="wkd-tabs wb-tabs" role="tablist">{UI.tabs.map((c,i)=><button key={c} role="tab" aria-selected={tab===i} disabled={i>2&&!options.some(o=>o.act.cat===i-1)}
+        onClick={()=>open(i)}>{c}{i===1&&duoHot&&<mark>{UI.boostShort}</mark>}</button>)}</div>
     </header>
+    {tab<3?<DayLights key={tab} s={s} w={w} b={b} mode={tab as 0|1|2} assign={assign}/>:
     <div class="wkd-body">
       <div class={'wkd-grid wb-list-rows'+(rows.length>4?' is-scroll':'')}>{rows.map((o,i)=>{const h=heads[i];return <button key={o.act.id}
         class={'wkd-opt wb-row'+(o.error?' is-locked':'')} aria-pressed={pick?.act.id===o.act.id} style={{'--wb-art':art(actArt(o.act,s,R))}}
@@ -72,8 +87,6 @@ export function WeekPick({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:Stud
             {money&&<p><span>비용</span><b class="tone-coral">{money}</b></p>}
             {risky(pick?.job??null)&&<p class="wkd-risk">실패하면 여론 하락</p>}</div>
           {help&&<p class="wkd-help" role="status">평소대로(성공) 했을 때 이 칸에서 바뀌는 값이에요. 앞 요일 일정이 반영돼요. 대성공 · 실패면 달라져요.</p>}
-          {pick&&pick.act.cat===0&&pick.act.id!=='mock'&&<button class="wb-members wkd-focus" onClick={openFocus}>
-            {s.members.map(m=>FOCUS_LABEL[focus[m.id]!]).join(' · ')}<b>연습 설정 ›</b></button>}
           <ul class="wkd-rows">{d&&s.members.map(m=>{const r=memberRow(d,m.id);
             const from=r&&rankBand(r.from,R).grade,to=r&&rankBand(r.to,R).grade;
             const stamina=Math.round((d.after.members.find(x=>x.id===m.id)?.stamina??0)-(d.before.members.find(x=>x.id===m.id)?.stamina??0));
@@ -88,6 +101,6 @@ export function WeekPick({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:Stud
         {error&&<p class="wb-error" role="alert">{error}</p>}
         <button class="wb-cta" disabled={!pick||!!pick.error} onClick={()=>pick&&setError(assign(pick.act.id))}>{label}에 넣기</button>
       </div>
-    </div>
+    </div>}
   </div>;
 }

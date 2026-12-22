@@ -5,6 +5,8 @@
 // 장면 · 회의 답: 월말 보고 닫기, 데뷔곡 · 역할 · 콘셉트 회의는 year-balance-sim 균형 전략, 연례 초대는 거절, 「할 얘기 있어요」는 첫 이유에 맞는 답 → 가장 싼 조건 → 못 걸면 보냄.
 // 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
 // 요일마다 고르는 방식(DEC-210, 월~금): 5 둘이 위주 · 6 넷이(합동) 위주 · 7 섞기(둘이 · 넷이) · 8 개인 연습(참고) · 9 셋 섞기(둘이 · 개인 · 넷이). 위주 = 네 날. 수요일은 모두 같이 자체 콘텐츠(인기를 같은 조건으로). 듀엣 영상이 열리면 5 · 7은 첫 날에 넣음.
+// 화면(DEC-210)을 따라 하는 세 사람(추천 계산 core/week-recommend): 10 추천대로(「추천으로 채우기」) · 11 대충 고르기(고르기 화면에 처음 놓인 둘이 연습을 그대로 넣기) · 12 콘텐츠 이틀 섞기(둘이 · 콘텐츠 · 넷이 · 콘텐츠 · 둘이, 체력이 낮으면 휴식).
+// DUMP=파일: 둘째 주 월요일 아침 저장을 남김(화면 캡처용).
 // BEST=1: 5~8의 개인 · 둘이 연습에서 날마다 예상 성장(익숙함 배율까지)이 가장 큰 종목을 고름(개인 · 둘이에 같은 식). 합동은 댄스뿐이라 고를 것이 없음.
 // 모든 방식: 월요일 멤버 상태 띠에 「낮음」이 있으면 금요일 숙소 휴식, 둘 이상이면 수 · 목 자유 시간. 그날이 막히면 그날 블록을 숙소 휴식으로 고쳐 다시 확정.
 // 게임 계산은 건드리지 않는다(정책만).
@@ -57,6 +59,8 @@ const { savePracticeFocus, FOCI, FOCUS_SKILL } = await load('/src/core/week-bloc
 const { duoSplits } = await load('/src/core/duo-practice.ts');
 const { pairKey } = await load('/src/core/model.ts');
 const BEST = process.env.BEST === '1';
+const { recommendWeek, dayStart } = await load('/src/core/week-recommend.ts');
+const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content' };
 const DAILY_PLAN = { 5: ['duo','duo','letter','duo','duo'], 6: ['joint','joint','letter','joint','joint'], 7: ['duo','joint','letter','duo','joint'], 8: ['practice','practice','letter','practice','practice'], 9: ['duo','practice','letter','joint','duo'] };
 const {bondView}=await load('/src/core/bond-scenes.ts');
 const { currentField, chooseField } = await load('/src/core/personal-settlement.ts');
@@ -253,6 +257,22 @@ function run(seed) {
     const base = draft(s, R);
     let w = base;
     const daily = DAILY_PLAN[style];
+    const screen = SCREEN[style];
+    if (screen === 'rec') {
+      const r = recommendWeek(s, w, R, F);
+      w = r.next;
+      if (r.error) out.blocks['err:rec'] = (out.blocks['err:rec'] ?? 0) + 1;
+    } else if (screen) for (let d = 0; d < 5; d++) {
+      const at = dayStart(s, w, R, F, d);
+      const low = at.at.members.some((m) => m.state.stamina < R.studio.lowStamina);
+      const ids = screen === 'lazy' ? ['duo', 'practice', 'dorm'] : [low ? 'dorm' : ['duo', 'letter', 'joint', 'letter', 'duo'][d], 'practice', 'dorm'];
+      for (const id of ids) {
+        const r = assignBlock(s, w, R, d, id, undefined, at.duo, at.focus);
+        if (r.error) continue;
+        w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1;
+        break;
+      }
+    }
     if (daily) {
       const low = memberChips(s, R).filter((m) => m.low).length;
       let video = style === 5 || style === 7 || style === 9;
@@ -295,17 +315,18 @@ function run(seed) {
         if (!r.error) { w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1; }
       }
     }
-    for (let b = 0; !daily && b < BLOCKS.length; b++) {
+    for (let b = 0; !daily && !screen && b < BLOCKS.length; b++) {
+      const g = [0, 0, 1, 1, 2][b];
       const opts = blockOptions(s, w, R, b);
       const ok = (id) => opts.some((o) => o.act.id === id && !o.error);
       const content = ['fanlive', 'camera', 'letter'][Math.floor(s.day / 7) % 3];
       const want = style === 2 ? ['photo', 'escort'].find(ok)
-        : style === 3 ? (['photo', 'escort'].find(ok) ?? (b === 1 && ok(content) ? content : undefined))
-        : style === 4 ? (b === 1 && ok(content) ? content : undefined) : undefined;
+        : style === 3 ? (['photo', 'escort'].find(ok) ?? (g === 1 && ok(content) ? content : undefined))
+        : style === 4 ? (g === 1 && ok(content) ? content : undefined) : undefined;
       // 쉬는 블록: 월요일 멤버 상태 띠에 「낮음」이 하나라도 있으면 금요일은 숙소 휴식, 둘 이상이면 수·목도 자유 시간(화면에서 보이는 것만 보고 고름).
       const low = memberChips(s, R).filter((m) => m.low).length;
-      const rest = b === 2 && low >= 1 ? 'dorm' : b === 1 && low >= 2 ? 'free' : undefined;
-      const id = (want && !(b === 2 && low >= 1) ? want : undefined) ?? rest ?? want ?? R.weekBlocks.defaults[b];
+      const rest = g === 2 && low >= 1 ? 'dorm' : g === 1 && low >= 2 ? 'free' : undefined;
+      const id = (want && !(g === 2 && low >= 1) ? want : undefined) ?? rest ?? want ?? R.weekBlocks.defaults[g];
       const r = assignBlock(s, w, R, b, id);
       if (!r.error) { w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1; }
       else out.blocks['err:' + id] = (out.blocks['err:' + id] ?? 0) + 1;
@@ -371,6 +392,7 @@ function run(seed) {
         night(s); act.endDay(s);
         continue;
       }
+      if (process.env.DUMP && s.day === 7 && s.phase === 'morning' && seed === 100) fs.writeFileSync(process.env.DUMP, serialize(s));
       if (s.phase === 'morning' && (!s.studio?.plan || s.studio.week !== Math.floor(s.day / 7))) planWeek();
       const from = s.day;
       let guard = 0, r, fixes = 0;
@@ -389,8 +411,8 @@ function run(seed) {
           // 그날이 막히면(돈 · 체력 등) 그날 블록을 숙소 휴식으로 바꿔 다시 확정 — 화면에서 플레이어가 고치는 것과 같은 길.
           const why = issue(s, draft(s, R), R) || r.stop;
           out.blockedWhy = out.blockedWhy ?? {}; out.blockedWhy[String(why).slice(0, 30)] = (out.blockedWhy[String(why).slice(0, 30)] ?? 0) + 1;
-          const b = DAILY_PLAN[style] ? s.day % 7 : [0, 0, 1, 1, 2][s.day % 7];
-          const x = assignBlock(s, draft(s, R), R, b, 'dorm', DAILY_PLAN[style] ? WEEKDAYS : BLOCKS);
+          const b = s.day % 7;
+          const x = assignBlock(s, draft(s, R), R, b, 'dorm', BLOCKS);
           if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task));
           continue;
         }

@@ -7,16 +7,15 @@ import {act,R,F} from '../game';
 import type {GameState,Message} from '../core/model';
 import {incidentDef,openIncidents} from '../core/incidents';
 import {draft,type StudioState} from '../core/studio';
-import {dayContacts,dayName,fillGoal,gainsSince,shootDay,lights,markToast,nextToast,previewGoal,tiredMembers} from '../core/day-flow';
-import {chooseMission,displayMission,missionById,missionEvidence,missionName} from '../core/mission-flow';
+import {dayContacts,dayName,gainsSince,shootDay,lights,markToast,nextToast,tiredMembers} from '../core/day-flow';
+import {missionEvidence,missionName} from '../core/mission-flow';
 import {dayJobs} from '../core/week-grid';
-import {saveEdit} from '../core/week-plan';
 import {needsChoice} from '../core/week-auto';
 import {evalAverage} from '../core/week-preview';
 import {weekReview} from '../core/week-review';
 import {rememberShoot} from '../core/week-choice';
 import {roomName} from '../core/chat';
-import {goalArt,weekArt} from '../core/week-art';
+import {weekArt} from '../core/week-art';
 import {todayGoal} from '../core/today';
 import {points} from '../core/points';
 import {hasArt} from '../art';
@@ -35,7 +34,7 @@ import {dueReviews} from '../core/wordReview';
 import {requestShell,useShellRequest} from './shell-nav';
 import {gateDay} from './VigorGate';
 import {tryStartDay} from './vigor-store';
-import {runWeek} from './week-run';
+import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
 import {colorOf} from './WeekBlocks';
 import './day-flow.css';
 
@@ -75,45 +74,9 @@ function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
 }
 
 // ── 월요일 ──────────────────────────────────────────────
-export function MondayGoals({s,run}:{s:GameState;run:Run}){
-  const [manual,setManual]=useState(false);
-  const [edited,setEdited]=useState(false);
-  const [error,setError]=useState('');
-  useShellRequest(['weekly'],()=>{setManual(true);setEdited(true)});
-  const w=draft(s,R),m=w.mission;
-  if(manual)return <WeekView s={s} run={run} back={()=>setManual(false)}/>;
-  const list=(m?.slate.ids??[]).flatMap(id=>{const def=missionById(id);return def?[displayMission(def,m)]:[]});
-  const chosen=m?.selected;
-  const previews=Object.fromEntries(list.filter(x=>!m!.blocked.includes(x.id)).map(x=>[x.id,previewGoal(s,R,F,x.id)]));
-  const picked=chosen?previews[chosen]:undefined;
-  const plan=edited?w:fillGoal(s,w,R,chosen);
-  const need=!chosen&&Object.keys(previews).length>0;
-  const start=()=>{
-    let stop='';
-    if(!edited)run(x=>{const now=draft(x,R);stop=saveEdit(x,now,fillGoal(x,now,R,now.mission?.selected),R);setError(stop)});
-    if(!stop)runWeek(run,setError);
-  };
-  const art=goalArt(list,hasArt);
-  return <section class="df df-monday" style={{'--df-art':cssUrl('scene/portrait/practice-room.webp')}}>
-    <Head s={s} extra={<button class="df-manual" onClick={()=>{setManual(true);setEdited(true)}}>직접 바꾸기</button>}><Goals s={s} after={picked&&{skill:points(picked.skill,R),popularity:picked.popularity}}/></Head>
-    <div class="df-title"><h1>이번 주는 어떤 한 주로 할까?</h1>
-      {error&&<p role="alert">{error}</p>}{w.left?.map(t=><p key={t} role="status">{t}</p>)}</div>
-    <div class="df-cards">{list.map((x,i)=>{
-      const blocked=m!.blocked.includes(x.id),p=previews[x.id];
-      const skill=p?points(p.skill,R)-points(p.skillFrom,R):0;
-      return <button key={x.id} class="df-card" data-mission={x.id} disabled={blocked} aria-pressed={chosen===x.id}
-        style={{'--df-card':cssUrl(art[i]||'scene/portrait/practice-room.webp')}}
-        onClick={()=>{setEdited(false);run(state=>chooseMission(state,x.id,R))}}>
-        {chosen===x.id&&<em aria-hidden="true">✓</em>}
-        <span><strong>{x.name}</strong><small>{x.condition}</small>
-          {blocked?<small>이번 주에 가능한 일정이 없어요</small>:p&&<small class={'df-gain'+(p.stamina>=10&&p.popularity===p.popularityFrom?' has-stamina':'')}>
-            {p.stamina>=10&&<b class="is-pop">체력 +{Math.round(p.stamina)}</b>}
-            <b class="is-skill">실력 {plus(skill)||'0'}</b><b class="is-pop is-popn">인기 {plus(p.popularity-p.popularityFrom,pop)||'0'}</b></small>}
-        </span></button>;
-    })}</div>
-    <footer class="df-foot"><Lights s={s} w={plan}/>
-      <div class="df-side"><button class="df-go" disabled={need} onClick={start}>이대로 한 주 시작 <i aria-hidden="true">→</i></button></div></footer>
-  </section>;
+/** DEC-210: 월요일은 네 장 고르기 대신 하루씩 고르는 일주일 화면(주간표)에서 시작한다. */
+export function MondayWeek({s,run}:{s:GameState;run:Run}){
+  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><div class="hm-detail-body"><Studio s={s} run={run} onPick={()=>{}}/></div></div></div>;
 }
 
 // ── 하루 ────────────────────────────────────────────────
@@ -150,6 +113,9 @@ export function DayScreen({s,run,todo,mailItem}:{s:GameState;run:Run;todo?:{key:
     return ()=>clearTimeout(t);
   },[s.day,toast,talk,week,extra,answer,blocked,s.chat?.threads.length]);
   if(week)return <WeekView s={s} run={run} back={()=>setWeek(false)}/>;
+  // DEC-210: 호흡이 가득 찬 날은 그날 결과 위에 한 번
+  const full=duoFullToday(s)[0];
+  if(full)return <DuoFull s={s} pair={full} label={KO[day]!} done={()=>run(x=>{x.dayFlow?.shown.push(duoFullMark(x.day))})}/>;
   if(review)return <WordReview s={s} run={run} uid={review} origin="HOME" back={()=>setReview('')}/>;
 
   const contacts=dayContacts(s);

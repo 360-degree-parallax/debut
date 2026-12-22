@@ -1,0 +1,105 @@
+// DEC-210 요일 고르기의 「혼자 · 둘이 · 넷이」(승인 그림 VB2). 처음 놓이는 짝 · 종목은 추천 계산(core/week-recommend).
+// 숫자는 「평소대로 했을 때」의 변화. 성장 한계 · 성공 확률 · 콤비는 내지 않는다.
+import {useMemo,useState} from 'preact/hooks';
+import {R,F} from '../game';
+import type {GameState} from '../core/model';
+import type {StudioState} from '../core/studio';
+import {ACTS,BLOCKS,FOCI,FOCUS_LABEL,assignBlock,blockView,effectOf,type Focus} from '../core/week-blocks';
+import {burstToday,duoActOf,duoSplits,pairFocus,syncOf,type DuoPlan} from '../core/duo-practice';
+import {bundle} from '../core/week-grid';
+import {dayStart} from '../core/week-recommend';
+import {previewWeek} from '../core/week-preview';
+import {approachOf,taskDef} from '../core/tasks';
+import {rankBand} from '../core/week-growth';
+import {points} from '../core/points';
+import {CORE_SKILLS} from '../core/model';
+import {Face,Lines,Stage,UI,given,say,type Tag} from './week-lights';
+import {memberRow,skillGain,staminaGain,signed,type Delta} from './week-delta';
+
+export type Pick=(id:string,duo?:DuoPlan,focus?:Record<string,Focus>)=>string;
+const TEAM=['joint','choreo','live','rehearsal'],SOLO=['practice','lesson','specialty','mock'];
+
+/** 짝이 평가 평균을 올리는 몫 */
+function share(d:Delta,ids:string[]){
+  const avg=(m:Delta['after']['members'][number])=>CORE_SKILLS.reduce((a,k)=>a+m.skills[k],0)/CORE_SKILLS.length;
+  const sum=ids.reduce((n,id)=>{const a=d.after.members.find(m=>m.id===id),b=d.before.members.find(m=>m.id===id);return n+(a&&b?avg(a)-avg(b):0)},0);
+  return points(sum/Math.max(1,d.after.members.length),R);
+}
+export function DayLights({s,w,b,mode,assign}:{s:GameState;w:StudioState;b:number;mode:0|1|2;assign:Pick}){
+  const label=BLOCKS[b]!.label;
+  const start=useMemo(()=>dayStart(s,w,R,F,b),[s,w,b,s.day,s.minute]);
+  // 이미 고른 날을 다시 열면 고른 짝 · 종목에서 시작
+  const saved=useMemo(()=>{
+    const job=blockView(s,w,R,b).job,jobs=job?bundle(job):[];
+    const focus=Object.fromEntries(jobs.flatMap(j=>j.task==='train_solo'&&j.approach!=='weak'?[[j.members[0]!,j.approach as Focus]]:[]));
+    let duo:DuoPlan|undefined;
+    if(job&&duoActOf(job)==='duo')duoSplits(s).forEach((pairs,split)=>{
+      if(pairs.every(([a,c])=>jobs.some(j=>j.members[0]===a&&j.duoSync?.with===c)))duo={split,focus:pairs.map(([a])=>focus[a]??'vocal') as [Focus,Focus]};
+    });
+    const view=blockView(s,w,R,b);
+    return {act:view.empty?'':view.act,focus,duo};
+  },[b]);
+  const [act,setAct]=useState(()=>{const list=mode===2?TEAM:SOLO;return list.includes(saved.act)?saved.act:list[0]!});
+  const [plan,setPlan]=useState<DuoPlan|undefined>(()=>saved.duo??start.duo);
+  const [focus,setFocus]=useState<Record<string,Focus>>(()=>({...start.focus,...saved.focus}));
+  const [first,setFirst]=useState('');
+  const [error,setError]=useState('');
+  const id=mode===1?'duo':act;
+  const run=(x:string)=>assignBlock(s,w,R,b,x,undefined,mode===1?plan:undefined,mode===0?focus:start.focus);
+  const r=useMemo(()=>run(id),[s,w,b,id,plan,focus,mode]);
+  const d=useMemo(()=>r.error?null:previewWeek(s,r.next,R,F).blocks[b]??null,[r]);
+  const pairs=mode===1&&plan?duoSplits(s)[plan.split]??[]:[];
+  const boosted=(a:string,c:string)=>burstToday(start.at,R,a,c);
+  const byFocus=mode===0&&(act==='practice'||act==='lesson');
+  const gainOf=(m:string)=>{
+    const row=d&&memberRow(d,m);
+    if(!row)return '';
+    const from=rankBand(row.from,R).grade,to=rankBand(row.to,R).grade;
+    return row.label+' '+signed(row.by)+(from!==to?' · '+say(UI.grade,{결과:to}):'');
+  };
+  const tags=Object.fromEntries(s.members.map(m=>[m.id,{sub:gainOf(m.id),tone:'on',picked:first===m.id} as Tag]));
+  const face=mode===1&&plan?(x:string)=>{
+    if(!first){setFirst(x);return}
+    if(first===x){setFirst('');return}
+    const split=duoSplits(s).findIndex(ps=>ps.some(p=>p.includes(first)&&p.includes(x)));
+    setFirst('');setError('');
+    if(split<0||!plan||split===plan.split)return;
+    // 새 짝에는 그 짝의 추천 종목
+    setPlan({split,focus:duoSplits(s)[split]!.map(([a,c])=>pairFocus(start.at,R,a,c)) as [Focus,Focus]});
+  }:undefined;
+  const list=(mode===2?TEAM:SOLO).flatMap(x=>{const a=ACTS.find(a=>a.id===x)!;return !a.show||a.show(s,R)?[a]:[]});
+  // 팀워크가 오르는 일인지(크기는 숨김 값이라 내지 않음), 아니면 그 활동이 키우는 것
+  const job=mode===2&&!r.error?ACTS.find(a=>a.id===act)!.build({s,R,day:BLOCKS[b]!.days[0],half:'am',focus:start.focus,nth:b}):null;
+  const teamwork=!!job&&bundle(job).some(x=>{const t=taskDef(x.task);return Object.entries({...t?.success,...(t&&approachOf(t,x.approach)?.always)}).some(([k,v])=>/combi$/.test(k)&&Number(v)>0)});
+  const groups=mode===1?pairs.map(p=>[...p]):mode===2?[s.members.map(m=>m.id)]:[];
+  const skill=d?skillGain(d):0,stamina=d?staminaGain(d):0;
+  const variants=mode!==1&&<div class="wl-variants" role="radiogroup" aria-label={UI.tabs[mode]}>{list.map(a=>
+    <button key={a.id} role="radio" aria-checked={act===a.id} onClick={()=>{setAct(a.id);setError('')}}>{a.name}</button>)}</div>;
+  return <div class={'wl-pick is-mode'+mode}>
+    <Stage s={s} tags={tags} onFace={face}>{groups.length>0&&!r.error&&<Lines s={s} groups={groups}/>}</Stage>
+    {mode===0&&variants}
+    <div class="wl-bottom">
+      {mode===1&&pairs.map(([a,c],i)=>{const n=syncOf(start.at,R,a,c),hot=boosted(a,c),max=R.duoPractice.max;
+        return <section key={a+c} class={'wl-panel wl-pair'+(hot?' is-hot':'')} aria-label={given(s,a)+' · '+given(s,c)}>
+          <span class="wl-two"><Face id={a}/><Face id={c}/></span>
+          <p><b>{given(s,a)} · {given(s,c)}</b>{d&&<em>{signed(share(d,[a,c]))}</em>}</p>
+          <span class="wl-gauge" role="img" aria-label={say(UI.sync,{n,max})}>{Array.from({length:max},(_,k)=><i key={k} class={k<n?'is-full':k===n?'is-next':''}/>)}
+            {hot&&<strong><span class="wl-long">{UI.boost}</span><span class="wl-short">{UI.boostShort}</span></strong>}</span>
+          <span class="wl-chips" role="radiogroup" aria-label={given(s,a)+' · '+given(s,c)}>{FOCI.map(f=><button key={f} role="radio" aria-checked={plan!.focus[i]===f}
+            onClick={()=>{const next=[...plan!.focus] as [Focus,Focus];next[i]=f;setPlan({split:plan!.split,focus:next});setError('')}}>{FOCUS_LABEL[f]}</button>)}</span>
+        </section>})}
+      {mode===0&&s.members.map(m=><section key={m.id} class="wl-panel wl-one" aria-label={m.name}>
+        <p><Face id={m.id}/><b>{m.name.slice(1)}</b></p>
+        {byFocus?<span class="wl-chips" role="radiogroup" aria-label={m.name}>{FOCI.map(f=><button key={f} role="radio" aria-checked={focus[m.id]===f}
+          onClick={()=>{setFocus({...focus,[m.id]:f});setError('')}}>{FOCUS_LABEL[f]}</button>)}</span>:<small>{gainOf(m.id)}</small>}
+      </section>)}
+      {mode===2&&<section class="wl-panel wl-team">{variants}
+        {!r.error&&<p><b>{UI.team}</b><em class={teamwork?'is-team':''}>{teamwork?UI.teamwork:effectOf(s,R,job).gain}</em></p>}</section>}
+      <div class="wl-go">
+        <p>{d&&<><span>{UI.skill} <b class="tone-mint">{signed(skill)}</b></span>{stamina!==0&&<span>{UI.stamina} <b class={stamina<0?'tone-coral':'tone-mint'}>{signed(stamina)}</b></span>}</>}</p>
+        <button class="wb-cta" disabled={!!r.error} onClick={()=>setError(assign(id,mode===1?plan:undefined,mode===0?focus:start.focus))}>{say(UI.put,{날:label})}</button>
+      </div>
+    </div>
+    {(r.error||error)?<p class="wl-hint wb-error" role="alert">{error||r.error}</p>:mode===1&&<p class="wl-hint">{first?say(UI.hintPick,{이름:given(s,first)}):UI.hint}</p>}
+  </div>;
+}
