@@ -13,3 +13,4 @@
 .mu .mu-copy li {display:flex;flex-direction:column;padding:8px 14px;border-radius:14px;border:1.5px solid #bafffc80;background:#2a1b56;word-break:keep-all}
 .mu .mu-copy li small {font-size:12px;color:#cabddf}
 .wrap.app .mu .mu-go {flex:none;min-height:48px;border-radius:26px;border:1.5px solid #bafffc;background:linear-gradient(100deg,#6c39c9,#8f57e8);color:#fff;font:800 15px var(--font-ko)}
+.wrap.app section.mu {margin:0;max-width:none;width:auto;height:auto;border:0;border-radius:0}

@@ -17,6 +17,8 @@ import { MemberTakes } from './MemberTakes';
 import { MemberPage } from './Notebook';
 import { Operations } from './NotebookBook';
 import { SharedScenes } from './BookPages';
+import { evalClock } from '../core/today';
+import { num } from './week-delta';
 import { TeamResources } from './Home';
 import { resView } from './home-view';
 import { StudioMeter } from './Studio';
@@ -41,20 +43,23 @@ function Meter({ now, before, max, color }: { now: number; before: number; max: 
 /** 위 목표 줄: 누르면 이번 달 목표 */
 function GoalStrip({ s, nav }: { s: GameState; nav: TeamNav }) {
   const b = goalBars(s);
+  const clock = evalClock(s, R, b.goal);
   const debuted = isDebuted(s);
   const rank = tierNow(s, R);
+  const left = (debut: boolean, n: number) => b.goal.done ? M.evalDone : fill(M.evalLeft, { name: debut ? M.debutEval : M.monthly, n });
+  const marks = b.pop ? R.weekBlocks.milestones.filter((x) => x.at < b.pop!.max) : [];
   return (
     <div class="t1-goalrow">
       <button class="t1-goal" data-team-goal aria-label={M.goalAria} onClick={() => nav.go('goals')}>
-        {debuted ? <span class="t1-dd"><small>{M.active}</small>{s.group.name}</span>
-          : <span class="t1-dd"><small>{b.goal.done ? b.goal.name : M.untilDebut}</small><em>{b.goal.done ? M.evalDone : b.goal.left > 0 ? 'D-' + b.goal.left : M.today}</em></span>}
         {debuted ? <>
+          <span class="t1-dd"><small>{M.active}</small>{s.group.name}</span>
           <span class="t1-stat">{M.pop}<b>{Math.round(s.group.popularity)}</b></span>
           <span class="t1-stat">{M.fandom}<b>{Math.round(s.group.fandom)}</b></span>
           <span class="t1-stat">{M.recog}<b>{fill(M.recogStep, { n: rank + 1, max: R.recognition.gates.length })}</b></span>
         </> : <>
-          {b.core && <span class="t1-gl"><span><b>{M.core}</b><small>{b.core.now} / {b.core.max}</small></span><Meter {...b.core} /></span>}
-          {b.pop && <span class="t1-gl"><span><b>{M.pop}</b><small>{b.pop.now} / {b.pop.max}</small></span><Meter {...b.pop} /></span>}
+          {b.core && <span class="t1-gl" data-goal="core"><span><b>{M.core}</b><small>{left(clock.skillDebut, clock.skillLeft)}</small><em>{num(b.core.now)} / {num(b.core.max)}</em></span><Meter {...b.core} /></span>}
+          {b.pop && <span class="t1-gl" data-goal="pop"><span><b>{M.pop}</b><small>{left(true, clock.popLeft)}</small><em>{b.pop.now.toFixed(1)} / {b.pop.max}</em></span>
+            <span class="t1-marked"><Meter {...b.pop} />{marks.map((x) => <i key={x.at} style={{ left: 100 * x.at / b.pop!.max + '%' }}>{x.at}</i>)}</span></span>}
           {!b.core && !b.pop && <span class="t1-stat">{b.goal.name}</span>}
         </>}
       </button>
@@ -164,9 +169,12 @@ export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string
 
 /** 프로필(옛 수첩 멤버 쪽): 관찰 노트 · 실력 · 관계 · 프로필 · 선물 · 활동 이력 · 함께 본 장면 */
 export function TeamProfile({ s, id, run, nav, goRoom }: { s: GameState; id: string; run: Run; nav: TeamNav; goRoom?: (id: string) => void }) {
-  return <div class="t1-scroll nb-body t1-old" data-scroll="profile">
-    <MemberPage s={s} id={id} run={run} back={() => nav.back()} goRoom={goRoom} />
-    <SharedScenes s={s} pair={id} />
+  return <div class="t1-profile" style={tone(id)}>
+    <div class="t1-profileart" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')' }} />
+    <div class="t1-scroll nb-body t1-old" data-scroll="profile">
+      <MemberPage s={s} id={id} run={run} back={() => nav.back()} goRoom={goRoom} />
+      <SharedScenes s={s} pair={id} />
+    </div>
   </div>;
 }
 

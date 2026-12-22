@@ -40,6 +40,7 @@ import { paidMode } from './edition-store';
 
 import './home.css';
 import {headerLevel,weekTitle,exactWon} from './week-header';
+import {num} from './week-delta';
 import {linkOpen} from '../core/chat';
 
 function ChatChip() {
@@ -138,7 +139,7 @@ function GoalLines({ s }: { s: GameState }) {
   if (goal.avg === null && !popLine && !door) return null;
   return (
     <Card class="hm-goal">
-      {goal.avg !== null && goal.target !== null && <p>본업 평균 <b>{points(goal.avg, R)}</b> / 기준 {points(goal.target, R)}</p>}
+      {goal.avg !== null && goal.target !== null && <p>본업 평균 <b>{num(points(goal.avg, R))}</b> / 기준 {num(points(goal.target, R))}</p>}
       {popLine && <p>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</p>}
       {door && <p>{RECOG_TEXT.bar.replace('{문}', door.name)} <span class="st-meter" aria-label={`${door.filled} / ${door.total}`}>{Array.from({ length: door.total }, (_, i) => <i key={i} class={i < door.filled ? 'filled' : ''} />)}</span></p>}
       {goal.pop !== null && <ForecastTag s={s} />}
@@ -149,7 +150,7 @@ function GoalLines({ s }: { s: GameState }) {
 export function TeamResources({s,res,back,company,members,manager}:{s:GameState;res:ResView;back:()=>void;company:()=>void;members:()=>void;manager:()=>void}){
   return <div class="team-resources">
     <section>
-      <div><b>{res.dday.kind==='goal'?res.dday.name:s.checkpoint.name}</b><DDayText r={res.dday}/></div>
+      <div><b>{res.dday.kind==='goal'?res.dday.name:res.dday.kind==='debut'?'데뷔 평가':s.checkpoint.name}</b><DDayText r={res.dday}/></div>
       <GoalLines s={s}/>
       <div>팬덤 <b><Num value={res.fans}/></b></div>
       <div class="res-people">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<progress aria-label={m.name+' 체력'} value={m.state.stamina} max={100}/></span>)}</div>

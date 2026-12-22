@@ -8,11 +8,11 @@
 .wrap.app main.tabbed .pane-me.t1 .to-spot.to-short {border-color:#ff8f8f}
 .to-spot.to-short em {color:#ffb3b3}
 .wrap.app main.tabbed .pane-me.t1 .to-spot.to-locked {border-color:#ffffff40;color:#b9abd2}
-.wrap.app main.tabbed .pane-me.t1 .to-desk.to-spot, .wrap.app main.tabbed .pane-me.t1 .to-spot.to-desk {left:2%;top:30%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.to-growth {left:23%;top:6%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.to-facility {left:47%;top:24%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.to-money {right:5%;top:52%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.to-dorm {right:1.5%;top:6%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk, .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk {left:2%;top:30%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-growth {left:23%;top:6%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-facility {left:47%;top:24%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-money {right:5%;top:52%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-dorm {right:1.5%;top:6%}
 .to-me {position:absolute;z-index:2;left:12px;bottom:8px;display:flex;align-items:center;gap:10px;max-width:50%}
 .to-me img {width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 14%;box-shadow:0 0 0 2px #bafffc}
 .to-me span {display:flex;flex-direction:column}
@@ -29,7 +29,7 @@
 .to-pass em {font-style:normal;color:#bafffc}
 .wrap.app main.tabbed .pane-me.t1 .to-panel {flex:1;min-width:0;min-height:0;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {display:grid;grid-template-columns:1.1fr 1fr;gap:0 22px;align-content:start}
-.pane-me.t1 :is(.to-panel,.to-skills,.to-buy,.to-money) h3 {margin:0 0 8px;font-size:13px;color:#bafffc}
+.pane-me.t1 :is(.to-panel,.to-skills,.to-buy,.to-wallet) h3 {margin:0 0 8px;font-size:13px;color:#bafffc}
 .pane-me.t1 .to-lv {display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:10px;min-height:28px;font-size:13.5px;font-weight:700}
 .to-lv em {font-style:normal;font-size:12px;color:var(--sub);text-align:right}
 .to-pip {display:flex;gap:4px}
@@ -91,30 +91,30 @@
 .wrap.app main.tabbed .pane-me.t1 .to-go:disabled {background:#ffffff14;border-color:#ffffff30;color:#b9abd2;opacity:1}
 .pane-me.t1 .to-neg {color:#ffb3b3 !important}
 
-.wrap.app main.tabbed .pane-me.t1 .to-money {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
-.to-money>section {padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-width:0}
+.wrap.app main.tabbed .pane-me.t1 .to-wallet {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.to-wallet>section {padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-width:0}
 .to-total>strong {display:block;font-size:30px;margin-bottom:8px}
 .to-row {display:grid;grid-template-columns:84px 1fr auto;gap:8px;align-items:center;min-height:28px;font-size:12.5px;font-weight:700}
 .to-row b {text-align:right;font-size:13px}
 .to-row.to-minus .to-bar>i {background:#ff8f8f}
 .to-row.to-minus b {color:#ffb3b3}
-.to-money p {margin:6px 0;font-size:12.5px}
-.to-money small {font-size:11px;color:var(--sub)}
+.to-wallet p {margin:6px 0;font-size:12.5px}
+.to-wallet small {font-size:11px;color:var(--sub)}
 .to-settle {display:flex;justify-content:space-between;min-height:26px;font-size:13px}
-.to-money h3:not(:first-child) {margin-top:12px}
+.to-wallet h3:not(:first-child) {margin-top:12px}
 .wrap.app main.tabbed .pane-me.t1 .to-weeks summary {min-height:44px;display:flex;align-items:center;font-weight:700;font-size:13px;cursor:pointer}
 
 @media (orientation:landscape) and (max-height:380px) {
   .wrap.app main.tabbed .pane-me.t1 .to-spot {padding:3px 9px}
   .to-spot b {font-size:12.5px}
   .to-spot small {font-size:10.5px}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-desk {top:34%}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-growth {left:21%;top:3%}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-facility {left:45%;top:35%}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-money {right:2%;top:40%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk {top:34%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-growth {left:21%;top:3%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-facility {left:45%;top:35%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-money {right:2%;top:40%}
   .wrap.app main.tabbed .pane-me.t1 .to-work {right:auto;left:34%;bottom:4px}
   .to-me {bottom:4px}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-dorm {top:3%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-dorm {top:3%}
   .to-me img {width:36px;height:36px}
   .to-me b {font-size:13px}
   .to-towers img {width:28px;height:28px}
@@ -132,4 +132,42 @@
   .to-pass span {padding:5px 8px;gap:0}
   .to-pass b {font-size:14px}
   .to-pass small {font-size:10.5px}
+}
+
+/* ── 검수 반영 ── */
+.wrap.app main.tabbed .pane-me.t1 .to-spot {overflow:visible}
+.to-spot::after {content:'';position:absolute;left:50%;bottom:-18px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#bafffc;box-shadow:0 0 14px 4px #bafffc99;pointer-events:none}
+.to-spot.to-locked::after {background:#cabddf;box-shadow:0 0 10px 2px #cabddf66}
+.to-foot {position:absolute;z-index:2;right:10px;bottom:8px;display:flex;align-items:center;gap:8px}
+.wrap.app main.tabbed .pane-me.t1 .to-foot .to-work {position:static}
+.to-res {display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:22px;background:#170f2ee6;font-size:12.5px;color:#f6f1ff}
+.wrap.app main.tabbed .pane-me.t1 .to-res button {min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#bafffc}
+/* 건물: 창문 칸, 지금 건물만 불 켜짐 */
+.to-towers li {background:#1f1442;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;overflow:visible;padding:8px 4px 0}
+.to-towers li.on {background:linear-gradient(#2b1c55,#7142ca)}
+.to-towers li.on span,.to-towers li span {background:none;align-self:center}
+.to-towers u {flex:1;min-height:0;width:100%;overflow:hidden;display:grid;grid-template-columns:repeat(var(--cols),10px);grid-auto-rows:10px;justify-content:center;align-content:start;gap:5px;text-decoration:none}
+.to-towers s {border:1.5px solid #ffffff45;border-radius:2px;text-decoration:none}
+.to-towers li.on s {border-color:#bafffc;background:#bafffc;box-shadow:0 0 6px #bafffc}
+.to-towers li.on s:nth-child(3n+1) {border-color:#e3c8ff;background:#e3c8ff}
+/* 시설 카드 · 사원증은 살짝 기울임 */
+.to-cards {align-items:center;padding:4px 6px}
+.wrap.app main.tabbed .pane-me.t1 .to-card {height:92%;transform:rotate(-3deg)}
+.wrap.app main.tabbed .pane-me.t1 .to-card+.to-card {transform:rotate(3deg);height:84%}
+.wrap.app main.tabbed .pane-me.t1 .to-desk>.to-pass {height:calc(100% - 12px);align-self:center;margin:0 4px;transform:rotate(-3deg);outline:0}
+.wrap.app main.tabbed .pane-me.t1 .to-pass :is(img,span) {border:0;outline:0;box-shadow:none;border-radius:0;margin:0}
+.wrap.app main.tabbed .pane-me.t1 .to-pass::before,.wrap.app main.tabbed .pane-me.t1 .to-pass::after {display:none}
+.wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {padding-bottom:10px}
+/* 능력이 오른 순간: 설명 글 밝게 */
+.wrap.app .mu .mu-copy p,.wrap.app .mu .mu-copy li small {color:#e6dcf6;opacity:1}
+.wrap.app .mu .mu-copy h2,.wrap.app .mu .mu-copy li b {color:#fff}
+@media (orientation:landscape) and (max-height:380px) {
+  .to-spot::after {bottom:-12px;width:8px;height:8px;margin-left:-4px}
+  .wrap.app main.tabbed .pane-me.t1 .to-foot {right:6px;bottom:2px;gap:4px}
+  .wrap.app main.tabbed .pane-me.t1 .to-foot .to-work {padding:0 10px;font-size:11.5px}
+  .to-res {padding:0 8px;font-size:11px;gap:4px}
+  .to-towers u {grid-template-columns:repeat(var(--cols),7px);grid-auto-rows:7px;gap:3px}
+  .wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {padding:6px 8px}
+  .pane-me.t1 .to-lv {min-height:21px}
+  .wrap.app main.tabbed .pane-me.t1 .to-link {margin:0}
 }

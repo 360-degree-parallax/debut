@@ -148,8 +148,11 @@ async function fixedBars(page) {
     const hb = bar ? bar.getBoundingClientRect() : null;
     const probs = [];
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
-    if (!bar || !hb.height) probs.push('공통 상단바 없음');
-    if (bar) {
+    // TEAM(DEC-201)은 주간 일정처럼 위 줄 없이 전체를 씀 → 그 화면에선 위 줄이 보이면 안 됨
+    const full = !!document.querySelector('.wrap.app.tab-me .pane-me.t1');
+    if (full) { if (bar && hb.height) probs.push('TEAM에 위 상태 줄이 보임'); }
+    else if (!bar || !hb.height) probs.push('공통 상단바 없음');
+    if (bar && !full) {
       if (hb.height !== (matchMedia('(orientation:landscape) and (min-width:600px) and (max-height:540px)').matches ? 44 : 88)) probs.push('상단바 높이 변경 '+hb.height);
       for (const key of ['menu','res']) {
         const box = bar.querySelector('[data-home-'+key+']')?.getBoundingClientRect();
@@ -920,9 +923,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const rect = await tabs.first().boundingBox();
       const compact = w>=600 && w>h && h<=540;
       const compactLink = compact && t==='LINK';
-      // TEAM의 44px 탭은 52px 브랜드 줄 하단 46px에 배치한다.
+      // TEAM의 44px 알약 탭은 화면 맨 위 48px 머리 줄에 겹쳐 놓는다(위 상태 줄 없음).
       const inlineTeam = t==='TEAM' && w>h;
-      const tabY = inlineTeam ? (compact?50:94) : compactLink ? 44 : compact ? 96 : 140;
+      const tabY = inlineTeam ? 1 : compactLink ? 44 : compact ? 96 : 140;
       if (!rect || Math.abs(rect.height-(compactLink?46:44))>0.5 || ((t!=='PULSE' && !(w>=1024 && t==='LINK')) && Math.abs(rect.y-tabY)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();

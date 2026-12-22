@@ -2,8 +2,19 @@
   "_about": "TEAM 하나로(DEC-201) 화면 글. 버튼 · 제목 · 빈 화면 안내만. 게임 대사는 여기에 두지 않음.",
   "_todo": "codex",
   "title": "TEAM",
-  "tabs": { "members": "멤버", "rel": "관계", "road": "지나온 길", "company": "나와 회사" },
-  "common": { "back": "뒤로", "settings": "설정", "closeSettings": "설정 닫기", "close": "닫기", "profile": "프로필" },
+  "tabs": {
+    "members": "멤버",
+    "rel": "관계",
+    "road": "지나온 길",
+    "company": "나와 회사"
+  },
+  "common": {
+    "back": "뒤로",
+    "settings": "설정",
+    "closeSettings": "설정 닫기",
+    "close": "닫기",
+    "profile": "프로필"
+  },
   "members": {
     "untilDebut": "데뷔까지",
     "today": "D-DAY",
@@ -31,7 +42,10 @@
     "takes": "성장 기록",
     "openProfile": "{name} 프로필 열기",
     "openMember": "{name} 크게 보기",
-    "members": "멤버 고르기"
+    "members": "멤버 고르기",
+    "evalLeft": "{name} {n}일 남음",
+    "monthly": "월말 평가",
+    "debutEval": "데뷔 평가"
   },
   "skill": {
     "toNext": "다음 등급까지 {n}점",
@@ -80,7 +94,11 @@
     "recordsTitle": "기록",
     "worksTitle": "작업물 · 프로젝트"
   },
-  "company": { "tasks": "오늘 업무", "promises": "약속", "_todo": "주간 일정 · POST 새 화면이 들어오면 「오늘 업무」 · 「약속」을 옮기고 지움" },
+  "company": {
+    "tasks": "오늘 업무",
+    "promises": "약속",
+    "_todo": "주간 일정 · POST 새 화면이 들어오면 「오늘 업무」 · 「약속」을 옮기고 지움"
+  },
   "office": {
     "work": "오늘 업무 · 약속",
     "desk": "내 책상",

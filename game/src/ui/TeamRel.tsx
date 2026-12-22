@@ -16,6 +16,7 @@ import { companyDetail, companyRows, managerDetail, memberRel, nbText, pairDetai
 import { memberColor } from './vn-logic';
 import { portraitUrl } from './Face';
 import { padDay } from './BookPages';
+import { seenWeek } from './chapter';
 import relmap from '../../data/relmap.json';
 import { TEAM, bigArt, cardArt, fill, pairArt, roadCards, type TeamNav } from './team-view';
 
@@ -27,11 +28,11 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 const rankOf = (e: MapEdge) => (e.stage ? (relmap.stages[e.kind] as Record<string, { rank: number }>)[e.stage]?.rank ?? -1 : -1);
 
 type Pt = { x: number; y: number };
-const CENTER: Pt = { x: 50, y: 41 };
+const CENTER: Pt = { x: 50, y: 49 };
 /** 네 명: 왼쪽 위부터 시계 방향(시안). 그 밖의 인원은 둘레에 고르게. */
 function spots(n: number): Pt[] {
-  if (n === 4) return [{ x: 17, y: 17 }, { x: 83, y: 17 }, { x: 83, y: 75 }, { x: 17, y: 75 }];
-  if (n === 3) return [{ x: 17, y: 20 }, { x: 83, y: 20 }, { x: 50, y: 78 }];
+  if (n === 4) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 84, y: 76 }, { x: 16, y: 76 }];
+  if (n === 3) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 50, y: 78 }];
   return Array.from({ length: n }, (_, i) => {
     const a = ((-90 + (360 * i) / n) * Math.PI) / 180;
     return { x: 50 + 36 * Math.cos(a), y: 48 + 34 * Math.sin(a) };
@@ -42,13 +43,15 @@ function shape(e: MapEdge, ids: string[], p: Pt[]): { d: string; chip: Pt } {
   const at = e.members.map((id) => ids.indexOf(id)).sort((a, b) => a - b);
   if (e.kind === 'mgr') {
     const q = p[at[0]!]!;
-    const t = q.x === CENTER.x ? 0.48 : q.y < CENTER.y ? 0.52 : 0.63;
+    const t = q.x === CENTER.x ? 0.45 : q.y < CENTER.y ? 0.5 : 0.55;
     return { d: `M${CENTER.x} ${CENTER.y}L${q.x} ${q.y}`, chip: { x: CENTER.x + (q.x - CENTER.x) * t, y: CENTER.y + (q.y - CENTER.y) * t } };
   }
   const a = p[at[0]!]!, b = p[at[1]!]!;
   if (ids.length === 4 && at[1]! - at[0]! === 2) {
-    const c = { x: at[0] === 0 ? 33 : 67, y: 72 };
-    return { d: `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`, chip: { x: a.x * 0.25 + c.x * 0.5 + b.x * 0.25, y: a.y * 0.25 + c.y * 0.5 + b.y * 0.25 } };
+    const c = { x: at[0] === 0 ? 36 : 64, y: 86 };
+    // 이름 칩은 위쪽 끝에서 3할 자리: 매니저 선 칩 두 줄 사이라 겹치지 않음
+    const u = 0.34;
+    return { d: `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`, chip: { x: a.x * (1 - u) ** 2 + c.x * 2 * u * (1 - u) + b.x * u * u, y: a.y * (1 - u) ** 2 + c.y * 2 * u * (1 - u) + b.y * u * u } };
   }
   return { d: `M${a.x} ${a.y}L${b.x} ${b.y}`, chip: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
 }
@@ -63,8 +66,15 @@ export function TeamRelMap({ s, nav, openCompany }: { s: GameState; nav: TeamNav
   const openEdge = (e: MapEdge) => e.kind === 'mgr' ? nav.go('mgr', e.members[0]) : nav.go('pair', pairKey(e.members[0]!, e.members[1]!));
   const dim = (e: MapEdge) => !!focus && !e.members.includes(focus);
   const lines = map.edges.map((e) => ({ e, ...shape(e, ids, p) }));
-  const changed = map.edges.filter((e) => e.arrow).sort((a, b) => (a.kind === b.kind ? rankOf(b) - rankOf(a) : a.kind === 'pair' ? -1 : 1)).slice(0, 2);
-  const nearest = [...map.edges].filter((e) => e.kind === 'pair' && e.stage).sort((a, b) => rankOf(b) - rankOf(a))[0];
+  const byRank = (a: MapEdge, b: MapEdge) => rankOf(b) - rankOf(a);
+  const changed = map.edges.filter((e) => e.arrow).sort((a, b) => (a.kind === b.kind ? byRank(a, b) : a.kind === 'pair' ? -1 : 1)).slice(0, 2);
+  const nearest = map.edges.filter((e) => e.kind === 'pair' && e.stage).sort(byRank).slice(0, 2);
+  const colorOf = (id: string) => map.nodes.find((n) => n.id === id)!.color;
+  /** 선의 양 끝(자리 · 색): 매니저 선은 흰빛에서 멤버 색으로 */
+  const ends = (e: MapEdge) => {
+    const at = e.members.map((id) => ({ p: p[ids.indexOf(id)]!, c: colorOf(id) }));
+    return e.kind === 'mgr' ? [{ p: CENTER, c: '#fff4ff' }, at[0]!] : at;
+  };
   const title = (e: MapEdge) => e.kind === 'mgr' ? fill(T.toMe, { name: nameOf(s, e.members[0]!) }) : fill(T.pairOpen, { 이름A: nameOf(s, e.members[0]!), 이름B: nameOf(s, e.members[1]!) });
   const card = (e: MapEdge, note: string) => {
     const art = e.kind === 'pair' ? pairArt(e.members[0]!, e.members[1]!) : bigArt(e.members[0]!);
@@ -76,8 +86,11 @@ export function TeamRelMap({ s, nav, openCompany }: { s: GameState; nav: TeamNav
     <div class="t1-rel">
       <section class="t1-sky nb-map" aria-label={RELMAP_TEXT.mapLabel}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {lines.map(({ e, d }) => <path key={e.id} class={'t1-edge' + (dim(e) ? ' dim' : '')} d={d} fill="none" stroke={e.style.color}
-            stroke-width={e.stage ? e.style.width + 1 : e.style.width} stroke-dasharray={e.style.dash || undefined} stroke-linecap="round" vector-effect="non-scaling-stroke" />)}
+          <defs>{lines.map(({ e }, i) => { const [from, to] = ends(e); return <linearGradient key={e.id} id={'t1g' + i} gradientUnits="userSpaceOnUse" x1={from!.p.x} y1={from!.p.y} x2={to!.p.x} y2={to!.p.y}>
+            <stop offset="0.12" stop-color={from!.c} /><stop offset="0.88" stop-color={to!.c} /></linearGradient>; })}</defs>
+          {/* 가까울수록 굵고 밝게. 비즈니스 · 무관심 · 미정도 가는 실선 */}
+          {lines.map(({ e, d }, i) => { const r = Math.max(-1, rankOf(e)) + 1; return <path key={e.id} class={'t1-edge' + (dim(e) ? ' dim' : '')} d={d} fill="none" stroke={'url(#t1g' + i + ')'}
+            style={{ strokeWidth: [1.5, 2.5, 4.5, 6.5, 8.5][r] + 'px', opacity: dim(e) ? undefined : [0.45, 0.7, 0.85, 0.95, 1][r] }} stroke-linecap="round" vector-effect="non-scaling-stroke" />; })}
           {lines.map(({ e, d }) => <path key={'h' + e.id} class="t1-hit" data-edge={e.id} d={d} fill="none" vector-effect="non-scaling-stroke" onClick={() => openEdge(e)} />)}
         </svg>
         {lines.filter(({ e }) => e.stage).map(({ e, chip }) => (
@@ -108,9 +121,9 @@ export function TeamRelMap({ s, nav, openCompany }: { s: GameState; nav: TeamNav
             <button class="t1-row" onClick={() => nav.go('big', node.id, 'members')}>{fill(TEAM.members.openMember, { name: node.name })}<span aria-hidden="true">›</span></button>
             <DuoBook s={s} focus={node.id} />
           </div> : <>
-            <h3>{changed.length ? T.week : nearest ? T.near : T.week}</h3>
+            <h3>{changed.length ? T.week : T.near}</h3>
             {changed.length ? changed.map((e) => card(e, e.arrow === 'up' ? T.closer : T.farther))
-              : nearest ? card(nearest, nearest.stage!) : <p class="t1-muted">{T.none}</p>}
+              : nearest.length ? nearest.map((e) => card(e, e.stage!)) : <p class="t1-muted">{T.none}</p>}
           </>}
         </div>
         <div class="t1-relfoot">
@@ -163,7 +176,7 @@ export function TeamPair({ s, id, openWeek }: { s: GameState; id: string; openWe
       {!shared.length && !d.causes.length && !(s.duo?.length) && <p class="t1-muted">{T.noTogether}</p>}
       <div class="t1-shared">{shared.map((x) => <button key={x.id} class="t1-photo" data-shared={x.id}
         style={{ backgroundImage: 'url(' + portraitUrl(pictures.get(x.id) ?? 'studio/day.webp') + ')' }} onClick={() => select(x.id)}>
-        <span><small>{padDay(x.day)}</small>{x.title.replace(/^(DAY|WEEK) \d+( · )?/, '')}</span></button>)}</div>
+        <span><small>{seenWeek(x.day)}</small>{x.title.replace(/^(DAY|WEEK) \d+( · )?/, '')}</span></button>)}</div>
       <DuoBook s={s} focus={null} pair={[a, b]} />
       {d.causes.length > 0 && <Causes d={d} head={nbText('rel', 'causes') || '있었던 일'} />}
     </div>

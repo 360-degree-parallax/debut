@@ -120,7 +120,7 @@ try {
       assert.equal(await game.locator('.tm .to-spot').count(),5);
       await fits('.tm .to-scene');
       await spot('money');
-      await fits('.tm .to-money');
+      await fits('.tm .to-wallet');
       await back();
       await spot('growth');
       await fits('.tm .to-cond');

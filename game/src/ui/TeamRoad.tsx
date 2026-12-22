@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
 import { SKILL_LABEL } from '../core/labels';
-import { todayGoal } from '../core/today';
+import { todayGoal, evalClock } from '../core/today';
 import { isDebuted } from '../core/notebook';
 import { tutScene, tutView } from '../core/tutscene';
 import { recognitionText } from './team-road-text';
@@ -32,6 +32,7 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
   const box = useRef<HTMLDivElement>(null);
   const cards = useMemo(() => roadCards(s), [s.book?.seen.length, s.day]);
   const g = todayGoal(s, R);
+  const clock = evalClock(s, R, g);
   const debuted = isDebuted(s);
   const next = !debuted || !g.done;
   // 처음엔 최근 주(맨 끝). 돌아올 때는 TEAM이 읽던 자리를 되돌림
@@ -53,11 +54,11 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
           {cards.map((c, i) => (
             <button key={c.id} class="t1-shot t1-photo" data-road={c.id} style={slot(i)} onClick={() => nav.go('scene', c.id)}>
               <img src={portraitUrl(c.image)} alt="" loading="lazy" />
-              <span><small>{fill(T.week, { n: c.week })}</small>{c.title}</span>
+              <span><small>{fill(T.week, { n: c.week })}{c.place && ' · ' + c.place}</small>{c.title}</span>
             </button>
           ))}
           {next && <div class="t1-shot t1-next" data-road-next style={slot(cards.length)}>
-            <span><small>{T.next}</small>{!debuted && g.name.includes('데뷔') ? T.nextDebut : g.name}<b>{g.left > 0 ? fill(T.days, { n: g.left }) : TEAM.members.today}</b></span>
+            <span><small>{T.next}</small>{!debuted && g.name.includes('데뷔') ? T.nextDebut : g.name}<b>{clock.skillLeft > 0 ? fill(T.days, { n: clock.skillLeft }) : TEAM.members.today}</b></span>
           </div>}
         </div>
       </div>
@@ -68,7 +69,8 @@ function wave(n: number): string {
   const step = 100 / Math.max(1, n);
   let d = `M0 70`;
   for (let i = 0; i < Math.max(1, n); i++) {
-    const x = i * step, y = i % 2 ? 72 : 30;
+    // 카드가 없는 쪽을 지나가야 선이 보임(짝수 칸 카드는 위, 홀수 칸은 아래)
+    const x = i * step, y = i % 2 ? 20 : 80;
     d += `C${x + step * 0.2} ${y} ${x + step * 0.8} ${y} ${x + step} 50`;
   }
   return d;

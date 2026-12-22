@@ -9,9 +9,9 @@ import { gradeOfScore } from '../core/grade';
 import { seenByDay } from '../core/replay';
 import { tutScene, tutView } from '../core/tutscene';
 import { dialogueCut } from './StoryArt';
-import { vnPlace } from './vn-art';
 import { hasArt } from '../art';
 import { render } from '../text/josa';
+import { sceneName, scenePlace } from './chapter';
 import { skillDetail } from './practice-result';
 
 export const TEAM = ui;
@@ -77,27 +77,41 @@ export function goalBars(s: GameState) {
 }
 
 // ── 지나온 길 ────────────────────────────────────
-export interface RoadCard { id: string; day: number; week: number; title: string; image: string }
-const BG: Record<string, string> = { 'tut/office': 'scene/ceo-office.webp', 'tut/practice': 'scene/practice-room.webp' };
-/** 장면의 그림: 그 장면의 원화 → 장소 배경 → 연습실 */
-function sceneImage(id: string, lines: { text: string }[], art: string, slot: string): string {
+export interface RoadCard { id: string; day: number; week: number; title: string; place: string; image: string }
+/** 말하는 멤버에 맞춘 그림(원화 네 명만). 해금형 그림 · 아직 못 본 장면 원화는 쓰지 않음 */
+const SOLO: Record<string, string[]> = {
+  T01: ['art/link-live/T01.webp', 'art/story/T01-0.webp'], T02: ['art/link-live/T02.webp', 'art/story/T02-0.webp', 'art/story/T02-1.webp'],
+  T03: ['art/link-live/T03.webp', 'art/story/T03-0.webp', 'art/story/T03-1.webp'], T20: ['art/link-live/T20.webp', 'art/story/T20-0.webp', 'art/story/T20-1.webp'],
+};
+const GROUP = ['w1-01', 'w1-11', 'w1-10', 'w1-02', 'w1-16'].map((k) => 'art/story/' + k + '.webp');
+/** 장면의 그림: 그 장면의 원화 → 말하는 멤버(한 명 · 두 명 · 여럿). 앞 카드와 같은 그림은 피함 */
+function sceneImage(id: string, lines: { who: string; text: string }[], n: number, prev: string): string {
   for (const l of lines) {
     const cut = dialogueCut(id, l.text);
-    if (cut) return 'art/story/' + cut + '.webp';
+    const at = cut ? 'art/story/' + cut + '.webp' : '';
+    if (at && at !== prev) return at;
   }
-  const place = (slot === 'night' && vnPlace(art + '-night')) || vnPlace(art) || BG[art];
-  return place && hasArt(place) ? place : 'studio/day.webp';
+  const who = DRAWN.filter((x) => lines.some((l) => l.who === x));
+  const pool = who.length === 1 ? SOLO[who[0]!]! : who.length === 2 ? [pairArt(who[0]!, who[1]!)!] : GROUP;
+  for (const list of [pool, GROUP]) for (let i = 0; i < list.length; i++) {
+    const at = list[(n + i) % list.length]!;
+    if (at !== prev) return at;
+  }
+  return GROUP[0]!;
 }
 /** 본 장면만, 오래된 것부터. 못 본 장면은 제목 · 그림을 만들지 않는다. */
 export function roadCards(s: GameState): RoadCard[] {
-  return seenByDay(s).flatMap((d) => d.ids.flatMap((id) => {
+  const out: RoadCard[] = [];
+  for (const d of seenByDay(s)) for (const id of d.ids) {
     const sc = tutScene(id);
-    if (!sc) return [];
+    if (!sc) continue;
     const v = tutView(s, R, sc);
-    const week = Math.floor(d.day / 7) + 1;
-    const title = (v.chapter ?? '').replace(/^(DAY|WEEK) \d+( · )?/, '') || v.chapter || fill(TEAM.road.week, { n: week });
-    return [{ id, day: d.day, week, title, image: sceneImage(v.id, [...v.lines, ...v.after], v.art, v.slot) }];
-  }));
+    const answers = v.choice?.options.find((o) => o.id === v.choice?.picked)?.lines ?? [];
+    const title = sceneName(id), place = scenePlace(id);
+    out.push({ id, day: d.day, week: Math.floor(d.day / 7) + 1, title, place: place === title ? '' : place,
+      image: sceneImage(v.id, [...v.lines, ...answers, ...v.after], out.length, out.at(-1)?.image ?? '') });
+  }
+  return out;
 }
 /** 그 주에 실제로 기록된 등급 상승 */
 export function weekRises(s: GameState, week: number) {

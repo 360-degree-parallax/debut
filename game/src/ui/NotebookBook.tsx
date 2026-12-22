@@ -2,9 +2,10 @@ import {planOf,question,questionId,workLine,workAction} from '../core/call-work'
 import {deskView} from '../core/operations';
 import {PersonalSchedule,currentDays} from './PersonalSchedule';
 import {WeeklyAgenda} from './WeeklyAgenda';
-import {episode,weekLabel} from '../core/weekly-prologue';
 import {Dash,ScriptIndex} from './BookPages';
-import {dayTitle} from './chapter';
+import {sceneName} from './chapter';
+import {points} from '../core/points';
+import {num} from './week-delta';
 import { availableSources, recorded } from '../core/wordReview';
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
@@ -97,14 +98,14 @@ export function TodoLedger({ s }: { s: GameState }) {
 /** 대본 탭: 지금 장면의 줄(누르면 그 줄로) + 지난 장면 다시 읽기(DEC-153 N6, 날짜별 · 값 변화 없음) */
 export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   const [replay, setReplay] = useState<string | null>(null);
-  const days: {day:number;ids:string[]}[]=[];
+  // 회차 번호가 아니라 실제로 본 날의 주차로 묶음(지나온 길과 같음)
+  const weeks: {week:number;ids:string[]}[]=[];
   for(const row of seenByDay(s))for(const id of row.ids){
-    const day=episode(id);
-    let group=days.find(d=>d.day===day);
-    if(!group){group={day,ids:[]};days.push(group);}
+    const week=Math.floor(row.day/7)+1;
+    let group=weeks.find(d=>d.week===week);
+    if(!group){group={week,ids:[]};weeks.push(group);}
     group.ids.push(id);
   }
-  days.sort((a,b)=>a.day-b.day);
   const sc = replay ? tutScene(replay) : undefined;
   const U = BOOK_UI.replay;
   return (
@@ -119,12 +120,12 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
       </>}
       {!scene&&<ScriptIndex s={s} select={setReplay}/>}
       <h3 class="nb-sh">{U.head}</h3>
-      {days.length ? [...days].reverse().map((d) => (
-        <section key={d.day} class="nb-seen" data-day={d.day}>
-          <h4><em>{weekLabel(d.day)}</em>　{dayTitle(d.day)}</h4>
+      {weeks.length ? [...weeks].reverse().map((d) => (
+        <section key={d.week} class="nb-seen" data-week={d.week}>
+          <h4><em>{d.week}주차</em></h4>
           <ul>
             {d.ids.map((id) => (
-              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{tutScene(id)?.chapter?.replace(/^DAY \d+ · /,'') || id}</button></li>
+              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{sceneName(id)}</button></li>
             ))}
           </ul>
         </section>
@@ -154,18 +155,23 @@ export function NoteList({ s, id }: { s: GameState; id: string }) {
   );
 }
 
-import {todayGoal} from '../core/today';
+import {todayGoal,evalClock} from '../core/today';
 import {available} from '../core/studio';
 import {missionName,missionHint} from '../core/mission-flow';
 export function Operations({s,page,openWeek}:{s:GameState;page:number;openWeek?:()=>void}){
   const {month,goal,report,reportMonth,projects,promises,rows}=deskView(s,R);
   const g=todayGoal(s,R);
+  const clock=evalClock(s,R,g);
   return <section class="op-book" aria-label={['','월간 목표','프로젝트','약속'][page]}>
     {page===1&&<>
       <article><small>MONTH {String(month).padStart(2,'0')}　/　DAY {s.day+1}</small>
-        <h3>{goal?.label??g.name}</h3><p>{goal?.detail??(g.done?'완료':'D−'+g.left)}</p>
-        {g.avg!=null&&g.target!=null&&g.target>0&&<label>본업 평균　{g.avg} / {g.target}
-          <progress value={g.avg} max={g.target}/></label>}
+        {g.avg!=null&&g.target!=null&&g.target>0&&!g.done?<>
+          <h3>{clock.skillDebut?'데뷔 평가':g.name}　{clock.skillLeft}일 남음</h3>
+          <p>본업 평균　{num(points(g.avg,R))} / {num(points(g.target,R))}　·　{g.avg>=g.target?'기준 충족':'준비 중'}</p>
+          <progress aria-label="본업 평균" value={g.avg} max={g.target}/>
+          {g.popTarget!=null&&g.pop!=null&&<><h3>데뷔 평가　{clock.popLeft}일 남음</h3>
+            <p>인기　{g.pop.toFixed(1)} / {g.popTarget}　·　{g.pop>=g.popTarget?'기준 충족':'준비 중'}</p></>}
+        </>:<><h3>{goal?.label??g.name}</h3><p>{goal?.detail??(g.done?'완료':'D−'+g.left)}</p></>}
         {s.studio?.mission?.selected&&<p>이번 주　{missionName(s.studio)}<br/>{missionHint(s.studio)}</p>}
         {openWeek&&available(s,R)&&s.day%7<5&&<button onClick={openWeek}>주간표 열기　›</button>}
       </article>

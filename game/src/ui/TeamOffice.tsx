@@ -20,6 +20,8 @@ import { won } from '../core/ledger';
 import rules from '../../config/rules.json';
 import { portraitUrl } from './Face';
 import { openAnswers, levelsOf } from './manager-unlock';
+import { VigorChip } from './VigorGate';
+import { paidMode } from './edition-store';
 import { TEAM, fill, type TeamNav } from './team-view';
 import './office.css';
 import './team-office.css';
@@ -68,16 +70,21 @@ export function Office({ s, nav }: { s: GameState; nav: TeamNav }) {
   const unbought = (Object.keys(items) as FacilityId[]).find((id) => !facilityCount(s, id));
   const money = cashFlow(s, R).remaining;
   const debuted = isDebuted(s);
-  const spot = (id: string, title: string, sub: preact.ComponentChildren, cls = '') =>
-    <button class={'to-spot to-' + id + ' ' + cls} data-office={id} onClick={() => nav.go(id)}><b>{title}</b><small>{sub}</small></button>;
+  const spot = (id: string, title: string, sub: preact.ComponentChildren, cls = '', open?: (el: HTMLElement) => void) =>
+    <button class={'to-spot sp-' + id + ' ' + cls} data-office={id} onClick={(e) => open ? open(e.currentTarget) : nav.go(id)}><b>{title}</b><small>{sub}</small></button>;
+  // 데뷔 전 숙소는 들어가지 않고 표지만 짧게 흔들림
+  const shake = (el: HTMLElement) => el.animate?.([0, -6, 6, -4, 4, 0].map((x) => ({ translate: x + 'px 0' })), { duration: 320 });
   return <div class="to-scene" style={{ backgroundImage: 'url(' + portraitUrl('scene/portrait/ilshin-office' + (s.phase === 'night' ? '-night' : '') + '.webp') + ')' }} data-night={s.phase === 'night' ? '' : undefined}>
     {spot('desk', T.desk, near.next === null ? T.deskMax : <>{fill(T.deskNext, { 실력: near.name, n: near.level + 1 })} <em>{left(near)}</em></>)}
     {spot('growth', T.growth, up.to ? <>{fill(T.growthNext, { name: up.to })} <em>{up.rows.filter((r) => r.done).length} / {up.rows.length}</em></> : T.growthTop)}
     {spot('facility', T.facility, unbought ? <>{T[unbought]} <em>{won(items[unbought].price)}</em></> : (Object.keys(items) as FacilityId[]).map((id) => T[`${id}Fx`]).join(' · '))}
     {spot('money', T.money, <>{money < 0 ? T.moneyShort : T.moneyLeft} <em>{balanceWords(money)}</em></>, money < 0 ? 'to-short' : '')}
-    {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked')}
+    {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked', debuted ? undefined : shake)}
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
-    <button class="to-work" data-office="work" onClick={() => nav.go('work')}>{T.work}</button>
+    <div class="to-foot">
+      <span class="to-res" data-office-money><b>{won(s.company.balance)}</b>{!paidMode() && <VigorChip />}</span>
+      <button class="to-work" data-office="work" onClick={() => nav.go('work')}>{T.work}</button>
+    </div>
   </div>;
 }
 
@@ -149,8 +156,9 @@ export function Growth({ s, run, nav }: { s: GameState; run: Run; nav: TeamNav }
   const times = up.to ? Math.round((income[up.to]! / income[s.company.tier]!) * 10) / 10 : 0;
   return <div class="to-growth">
     <ol class="to-towers" aria-label={T.growth}>
-      {tiers.map((t, i) => <li key={t} class={i === at ? 'on' : i === at + 1 ? 'next' : ''} aria-current={i === at ? 'step' : undefined} style={{ '--h': 36 + i * 14 + '%' }}>
-        {i === at && <img alt="" src={managerArt()} />}<span><b>{t}</b></span></li>)}
+      {tiers.map((t, i) => <li key={t} class={i === at ? 'on' : i === at + 1 ? 'next' : ''} aria-current={i === at ? 'step' : undefined} style={{ '--h': 36 + i * 14 + '%', '--cols': i ? 3 : 2 }}>
+        {i === at && <img alt="" src={managerArt()} />}<span><b>{t}</b></span>
+        <u aria-hidden="true">{Array.from({ length: i ? 48 : 8 }, (_, w) => <s key={w} />)}</u></li>)}
     </ol>
     <div class="to-panel to-cond t1-scroll" data-scroll="growth">
       <h3>{!up.to ? T.condTop : missing ? fill(T.cond, { name: up.to, n: missing }) : fill(T.condReady, { name: up.to })}</h3>
@@ -175,7 +183,7 @@ export function CompanyLedger({ s, run }: { s: GameState; run: Run }) {
 }
 
 // ── 시설 ────────────────────────────────────────
-const FACILITY_ART: Record<FacilityId, string> = { practice: 'scene/practice-room.webp', booth: 'studio/record.webp' };
+const FACILITY_ART: Record<FacilityId, string> = { practice: 'art/story/w1-11.webp', booth: 'studio/record.webp' };
 export function Facility({ s, run }: { s: GameState; run: Run }) {
   const items = rules.companyGrowth.facilities.value;
   const ids = Object.keys(items) as FacilityId[];
@@ -213,7 +221,7 @@ export function MoneyScreen({ s }: { s: GameState }) {
   const peak = Math.max(1, ...months.map((m) => Math.abs(m.net)));
   const base = Math.max(1, s.company.balance, f.fixed, f.booked);
   const report = s.reports?.filter((r) => r.closed && r.sheets?.length).at(-1);
-  return <div class="to-money t1-scroll" data-scroll="money">
+  return <div class="to-wallet t1-scroll" data-scroll="money">
     <section class="to-total">
       <h3>{T.expected}</h3>
       <strong class={f.remaining < 0 ? 'to-neg' : ''}>{balanceWords(f.remaining)}</strong>
