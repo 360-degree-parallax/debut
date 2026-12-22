@@ -14,7 +14,7 @@
 }
 .vn.sl.vn-cinema.eval-cinema .sl-insert .sl-bust { object-fit: contain; object-position: center; }
 .vn.sl.vn-cinema.eval-cinema .sl-stage[data-cut] .sl-veil {
-  background: linear-gradient(#161126b8, transparent 27%, transparent 72%, #1611264d);
+  background: linear-gradient(#161126b8, transparent 27%, transparent 52%, #0d0919e0 74%, #0d0919f2);
 }
 
 .vn.sl.vn-cinema.eval-cinema .sl-base .vn-chwrap {
@@ -22,19 +22,18 @@
   z-index: 3; overflow: visible; padding: 0;
 }
 .vn.sl.vn-cinema.eval-cinema .sl-base .sl-col .sl-reading {
-  inset: auto var(--eval-gutter) var(--eval-rail); height: auto; max-height: min(28dvh, 160px);
-  margin: 0; padding: 8px 12px 9px; border: 1px solid #fffffff2; border-radius: 14px;
-  background: var(--eval-surface); color: var(--eval-ink); white-space: normal;
+  position: absolute; inset: auto var(--eval-gutter) var(--eval-rail); height: auto; max-height: min(28dvh, 160px);
+  margin: 0; padding: 0; overflow: auto; text-align: center; white-space: normal;
 }
-.vn.sl.vn-cinema.eval-cinema .sl-col .sl-text { font-size: clamp(14px, 1.8vw, 20px); line-height: 1.42; text-shadow: none; }
-.vn.sl.vn-cinema.eval-cinema .sl-reading .sl-name { height: auto; margin-bottom: 3px; }
+.vn.sl.vn-cinema.eval-cinema .sl-col .sl-text { font-size: clamp(15px, 2.2vw, 22px); line-height: 1.42; }
+.vn.sl.vn-cinema.eval-cinema .sl-reading .sl-name { margin-bottom: 2px; }
 .vn.sl.vn-cinema.eval-cinema .sl-past,
 .vn.sl.vn-cinema.eval-cinema[data-eval-phase="result"] .sl-reading { display: none; }
 
 /* VN 보조 조작을 하단 확인·대사 데이터에서 분리한다. */
 .vn.sl.vn-cinema.eval-cinema .sl-base .sl-controls {
   inset: max(48px, calc(env(safe-area-inset-top) + 44px)) var(--eval-gutter) auto auto;
-  z-index: 3; display: flex; gap: 4px;
+  z-index: 3; display: flex; gap: 4px; margin: 0; width: auto; height: auto;
 }
 .vn.sl.vn-cinema.eval-cinema .sl-controls button {
   min-height: 44px; min-width: 44px; padding: 0 7px; color: #fff;

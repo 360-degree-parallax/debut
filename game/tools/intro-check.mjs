@@ -24,11 +24,17 @@ export async function throughIntro(game, rotate) {
   const meet = scene('d1.meet');
   await meet.locator('.choice.k-go').first().waitFor();
   if (await meet.evaluate(() => matchMedia('(min-width:768px), (orientation:landscape)').matches)) {
-    const overlap = await meet.locator('.sl-fig.front').evaluate(fig => {
-      const panel = fig.closest('.sl-base').querySelector('.sl-reading');
-      return (fig.getBoundingClientRect().bottom - panel.getBoundingClientRect().top) / innerHeight;
+    // DEC-194: 대사창 면이 없으므로 인물은 화면 아래 끝까지 이어지고(잘린 선 없음), 글은 얼굴 아래(화면 60% 밑)에 놓이며 진행 버튼과 겹치지 않는다.
+    const bad = await meet.locator('.sl-fig.front').evaluate(fig => {
+      const base = fig.closest('.sl-base');
+      const read = base.querySelector('.sl-reading').getBoundingClientRect(), f = fig.getBoundingClientRect();
+      const go = base.querySelector('.vn-chwrap button').getBoundingClientRect();
+      if (f.bottom < innerHeight - 1) return '인물 아래가 끊김 ' + f.bottom / innerHeight;
+      if (read.top < innerHeight * .6) return '글이 얼굴 높이로 올라옴 ' + read.top / innerHeight;
+      if (!(read.right <= go.left + 1 || read.bottom <= go.top + 1 || go.bottom <= read.top + 1)) return '글과 진행 버튼이 겹침';
+      return '';
     });
-    if (overlap < .025 || overlap > .035) throw Error('첫 만남 인물과 대화창 경계 어긋남 ' + overlap);
+    if (bad) throw Error('첫 만남 ' + bad);
   }
   await click('d1.meet','.choice.k-go');
 
