@@ -144,3 +144,6 @@
 }
 
 .wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer .pd-fan button span * { color:inherit; opacity:1; }
+.wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer .pu-screen .pu-back { color:#fff; filter:drop-shadow(0 0 4px #000) drop-shadow(0 0 2px #000); }
+.wrap.app .wrx blockquote, .wrx blockquote { font-family:var(--font-ko); border:0; padding:0; }
+.wrap.app .wrx h2, .wrx h2 { letter-spacing:0; word-spacing:0; }
