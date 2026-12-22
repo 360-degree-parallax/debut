@@ -1,3 +1,4 @@
+import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import type {GameState} from './model';
 import type {ChatState,ChatThread,ChatLine} from './chat-model';
 import type {Tpl} from './chat';
@@ -106,7 +107,7 @@ function sourceFor(s:GameState,ch:ChatState,row:Scene){
    (!row[3]||partOf(job,cast[row[3]])));
 }
 export function sceneCandidate(s:GameState,ch:ChatState,privateOnly=false){
- if(!campaign(s)||s.day<7||ch.used['scene:day']===s.day||ch.threads.some(t=>t.tpl.startsWith(prefix)&&t.status==='wait'))return;
+ if(!campaign(s)||s.day<7||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.tpl.startsWith(prefix)&&t.status==='wait'))return;
  const rows=stories.filter(row=>(!privateOnly||row[3])&&!used(ch,prefix+row[0]));
  // Alternate quiet group-only moments with questions.
  const quiet=ch.used['scene:last-question']===ch.used['scene:day']&&used(ch,'scene:day');
@@ -263,7 +264,7 @@ export function introFor(s:GameState){
 }
 export function introGroup(s:GameState,ch:ChatState,at:number){
  const intro=introFor(s);
- if(!intro||used(ch,intro[0]))return;
+ if(!intro||used(ch,intro[0])||busyForExtras(s)||hasDailyContact(s))return;
  const [id,lines]=intro;
  ch.used[id]=s.day;
  return thread(ch,'group',id,lines.split('|').map(x=>({at,from:role(x[0]!),text:x.slice(1)})),{source:'intro:'+id});
@@ -319,7 +320,7 @@ const privateScenes:Personal[]=[
  ['아까 누구 웃기고 싶었어?','…한 분 계세요','그분이 어제 집 가면서 웃으셨대요 제 얘기였으면 좋겠다']],
 ];
 export function personalFor(s:GameState,ch:ChatState){
- if(!campaign(s)||s.day<7||ch.used['scene:day']===s.day||ch.threads.some(t=>t.status==='wait'&&t.tpl.startsWith(prefix)))return;
+ if(!campaign(s)||s.day<7||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.status==='wait'&&t.tpl.startsWith(prefix)))return;
  for(const job of workToday(s).reverse()){
    if(used(ch,'source:'+job.id)||s.followups?.list.some(f=>f.sourceEventId===job.id&&(f.dm||f.tier==='must'||f.tier==='option')))continue;
    for(const row of privateScenes){
