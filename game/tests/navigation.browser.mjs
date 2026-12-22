@@ -105,17 +105,9 @@ async function verify(width,height){
     await back();
     await gone('.pu-layer');
     await tab('POST');
-    // 가로 화면의 POST(DEC-193): 검색 칸은 늘 보이고, 뒤로 가기 층은 「본문 확대」.
-    await el('.po-search input').fill('없는메일검색');
-    await visible('.po-empty');
-    await el('.po-search input').fill('');
-    await tap('.po-row');
-    await visible('.mail-body');
-    await tap('.read-toggle');
-    await visible('.reading-full');
-    await back();
-    await gone('.reading-full');
+    // POST(DEC-200): 목록 · 큰 그림 · 주고받은 메일이 한 화면
     await visible('.po-list');
+    if (await game.locator('.po-row').count()) { await game.locator('.po-row').first().tap(); await visible('.mx-thread'); }
     await tab('TEAM');
     await tap('.tm-gear');
     await visible('.st-settings');

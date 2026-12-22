@@ -1,5 +1,11 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Claude · 공식 BX를 어두운 톤으로 교체([DEC-209](06-decisions/decision-log.md)). 문서와 토큰 추가만이라 플레이 판정 영향 없음.
+
+2026-12-22 · Claude · `post-one` · POST 「메일 + 큰 그림」([DEC-200](06-decisions/decision-log.md)) 로컬 구현. 배포 · 실기기 확인 전이라 단계 판정 유지.
+
+2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현 · 배포(2026-12-22). 실기기 검수 전이라 단계 판정 유지.
+
 2026-12-22 · Claude · `pulse-one` · PULSE 한 줄기 · 카드 검수([DEC-199](06-decisions/decision-log.md)) 로컬 구현. 검수 · 배포 · 실기기 확인 전이라 단계 판정 유지.
 
 2026-12-22 · Claude · `link-one` · LINK 「멤버의 방」([DEC-198](06-decisions/decision-log.md)) 로컬 구현. 검수 · 배포 · 실기기 확인 전이라 단계 판정은 그대로입니다.
@@ -25,6 +31,8 @@
 2026-12-22 · Claude → Codex · 주말 이야기 8편 [초안 인계](09-handoff/weekend-stories-draft.md). 다음 검수는 말투 확정과 갈래 통독. 게임 반영 전이라 단계 판정 유지.
 
 2026-12-22 · Codex · codex/daily-rhythm 진행 중 · 2차 플레이 리듬 · 일정 잠금과 수동 진행, 선택형 LINK 중복 방지, 조용한 평일의 활동별 한 장면 13개. 밤 정산에서 선택해서 읽고 마감할 수 있다. 기존 사건 지도 산출물 합계 변화 없음.
+
+2026-12-22 · Claude · `road-group` · DEC-208 지나온 길 회차 묶음. 자동 검사와 993×459 · 568×320 캡처. 실기기 확인과 새 화면 말 검수는 남음.
 
 2026-12-22 · Claude · `team-one` · DEC-201 「나와 회사」 2차. 993×459 · 568×320 캡처와 가로폰 · PC 화면 검사. 실기기 확인 · 새 글 검수 · 체급별 사무실 그림은 남음.
 

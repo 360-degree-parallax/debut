@@ -1,4 +1,5 @@
 import { canReactLink, canStartLinkLife, isLifeThread, linkLifeReaction, linkLifeSection, reactLink, startLinkLife, type LinkLifeReaction } from '../core/link-life';
+import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
 import { galleryItems } from './gallery-defs';
 import { extraPhoto } from './link-extra';
 import {SeriesDoor} from './Series';
@@ -402,6 +403,11 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const canLife = !typing && canStartLinkLife(s, R, room);
   const sendable = isMember(s, room) && !closed && chatOpen(s, R);
   const sheetOn = firstOpen && (canSend || canLife);
+  useEffect(() => {
+    if (!sheetOn) return;
+    signalFeedbackHost(FEEDBACK_CHANNEL.cover);
+    return () => signalFeedbackHost(FEEDBACK_CHANNEL.uncover);
+  }, [sheetOn]);
   useBack('chat', sub ? ()=>setSub(null) : sheetOn ? ()=>setFirstOpen(false) : back);
   if (sub) {
     const close = () => setSub(null);

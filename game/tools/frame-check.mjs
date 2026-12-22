@@ -29,7 +29,7 @@ try {
     }
     assert.equal(await page.locator('[data-home-shop]').count(), 0, width + ' 윗줄 스토어 중복');
     for (const [label, selector] of Object.entries({
-      HOME: null, LINK: null, PULSE: null, POST: '.po-filters',
+      HOME: null, LINK: null, PULSE: null, POST: null,
       TEAM: '.pane-me .nb-tabs', STORE: '.store146 nav .sh-sec',
     })) {
       const key = width + ' ' + label;
@@ -41,7 +41,7 @@ try {
       const main = await page.locator('main.tabbed').boundingBox();
       const nav = await page.locator('.mtabs').boundingBox();
       assert.equal(main.width, width, key);
-      assert.equal(main.y, label === 'LINK' || label === 'TEAM' ? 0 : compact ? 44 : 88, key); // LINK · TEAM은 위 줄 없이 전체
+      assert.equal(main.y, ['LINK', 'TEAM', 'POST'].includes(label) ? 0 : compact ? 44 : 88, key); // LINK · TEAM · POST는 위 줄 없이 전체
       assert.ok(nav.y + nav.height <= height && nav.width === width, key);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
         document.documentElement.scrollHeight <= innerHeight), key);

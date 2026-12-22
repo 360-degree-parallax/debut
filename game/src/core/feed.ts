@@ -24,7 +24,7 @@ import SOURCES from '../../data/review-sources.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { addMemory } from './memory';
-import { incidentDef } from './incidents';
+import { dueOf, incidentDef } from './incidents';
 import type { BuzzPost, BuzzTag, FanAccount, FanStage, FeedPost, FeedSignal, FeedSrc, FeedState, FeedTask, GameState, Member, Message, PostKind, PostSubjects } from './model';
 import { featureOpen } from './opening';
 import { hashStr } from './rng';
@@ -1132,7 +1132,7 @@ export function mailMeta(st: GameState, m: Message): MailMeta {
     record: !!fu,
     src: f ? { kind: 'task', id: f.sourceEventId, label: taskDef(f.task)?.name ?? '', day: f.day } : null,
     answer: inc ? (inc.status === 'open' ? 'need' : inc.status === 'done' ? 'done' : 'expired') : null,
-    deadline: inc && inc.status === 'open' ? inc.deadline : null,
+    deadline: inc && inc.status === 'open' ? dueOf(st, inc) : null,
   };
 }
 

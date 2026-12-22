@@ -92,8 +92,7 @@ try {
         assert.ok(await game.locator(list).first().isVisible());
       };
       await tab('POST');
-      await game.locator('.mail-body .po-scroll').waitFor();
-      await checkExpand('.po-row');
+      await game.locator('.post.mx .po-list').waitFor();
       await tab('TEAM');
       await game.locator(".t1-card").nth(2).tap();
       assert.match(await game.locator(".t1-name").textContent(),/^남도하/);

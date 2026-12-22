@@ -180,7 +180,7 @@ try {
     }
     // 6. 평가
     if (k.page === 'evaluation') {
-      for (const sel of ['.evs-primary', '.evs button.primary']) {
+      for (const sel of ['.evs-primary', '.evs button.primary', '.mev-card']) {
         const l = visible(sel); if (await l.count()) { if (await click(l, '평가 「' + await label(l) + '」')) return true; }
       }
     }

@@ -35,7 +35,7 @@ import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
 import { pressHint } from '../core/press';
-import { incidentDef, optionOpen } from '../core/incidents';
+import { dayHeld, dayStop, dueOf, incidentDef, optionOpen } from '../core/incidents';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
 import { bgmSituation, situationOf } from './bgm';
@@ -49,7 +49,7 @@ import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { act, enterMain, newStoryGame, newTestGame, R } from '../game';
 import {beforeReply,dueLink} from '../core/link-follow';
-import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError } from '../core/opening';
+import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError, openEval } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import { castVisible } from '../core/fixed-offer';
 import { SIGNPOST_TEXT } from '../core/signpost-state';
@@ -61,6 +61,7 @@ import { ResultBody } from './ResultCard';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode, type HomeLinks } from './DayHand';
+import { canResume, runWeek } from './week-run';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
@@ -205,6 +206,16 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const muted = useRef(false);
   useState(() => startPlayLog(st.current, DEV, loadedFresh)); // 시험 플레이 기록(한 번)
   useState(() => { if (loadedFresh) preloadNow(); }); // 새 판은 첫 화면이 프롤로그라 바로 받음(빈칸 줄이기)
+  // DEC-197: 「일이 있는 날」에 답하면(사건 창 · LINK 어디서든) 멈춘 그날의 남은 시간을 이어 감. 날짜는 안 넘어감
+  const resumed = useRef('');
+  useEffect(() => {
+    const x = st.current;
+    if (!dayHeld(x) || x.phase === 'night' || !canResume(x)) return;
+    const key = x.day + ':' + x.minute + ':' + x.incidents.filter((i) => i.status !== 'open').length;
+    if (resumed.current === key) return; // 같은 상태에서는 한 번만
+    resumed.current = key;
+    runWeek(run);
+  });
   useEffect(() => { preloadIdle(); }, []); // 첫 화면 뒤 쉴 때 나머지 화면을 미리 받음(탭을 옮겨도 바로 열림)
   const [, setN] = useState(0);
   const [speed, setSpeed] = useState(1);
@@ -385,7 +396,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const cpLeft = s.checkpoint.day - s.day;
   const open = s.incidents.filter((i) => i.status === 'open');
   const deadline=dueLink(s);
-  const urgent = open.find((i) => i.blocking)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
+  const urgent = open.find((i) => i.blocking)??dayStop(s)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
   const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
@@ -455,7 +466,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     </Modal>
   );
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
-  const askLine = pick?.modal ? morningAskLine(s) : null;
+  // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
+  const askLine = pick?.modal && !(pick.modal === 'evaluation' && openEval(s)?.month) ? morningAskLine(s) : null;
   if (askLine) askShown.current = true;
   const modalNow = pick?.modal ?? null;
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
@@ -663,6 +675,8 @@ function Options({ s, inc, choose, compact, scene }: { s: GameState; inc: Incide
 
 // ── 오늘 ───────────────────────────────────────────
 function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameState; run: Run; choose: Choose; goChat: () => void; goFw: (t: FwTarget) => void; goRoom: (room: string | null) => void; todo: { key: string; text: string; on: () => void }[]; home: HomeLinks }) {
+  // 확인 전 주말 장면이 있으면 그것부터(효과는 이미 반영됨). 첫 주말(DAY 6 · 7)도 그날 바로 — 다음 날까지 남으면 닫을 수 없음
+  if (s.pendingScene) return <section class="today pane pane-today is-scene"><WeekendScene s={s} run={run} /></section>;
   if(firstWeekend(s)){
     const weekend=s.firstWeek08?.weekend;
     const slot=weekend?.day===s.day&&weekend.pm?'night':'morning';
@@ -674,8 +688,6 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
   const today = s.results.filter((c) => c.day === s.day).slice().reverse();
   const extraCards = today.filter(c=>!c.work || s.phase!=='night');
   const showResults = (s.phase !== 'morning' && s.phase !== 'queue') || today.length > 0;
-  // 확인 전 주말 장면이 있으면 그것부터(효과는 이미 반영됨)
-  if (s.pendingScene) return <section class="today pane pane-today is-scene"><WeekendScene s={s} run={run} /></section>;
   // 하루 업무 카드(DEC-078) · 장면 화면(DEC-080): 업무 큐가 열린 뒤 활동기 하루는 글 + 선택지 장면
   // 창업 첫날(DEC-081): 셀렉을 마친 날은 인사만 하고 마침
   if (inOpening(s) && s.opening.stage === 'play' && !featureOpen(s, 'queue', R) && (s.phase === 'morning' || s.phase === 'queue')) {
@@ -729,14 +741,17 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
 function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; choose: Choose; modal?: boolean }) {
   const def = incidentDef(inc.id)!;
   const msg = s.inbox.find((m) => m.incident === inc.uid);
-  const dl = inc.deadline - s.day * 1440;
+  const dl = dueOf(s, inc) - s.day * 1440;
+  // DEC-197 「일이 있는 날」: 하루 진행이 이 일에서 멈춤. 고르면 남은 시간을 이어 감
+  const stopped = dayStop(s)?.uid === inc.uid;
+  const today = dayHeld(s) && !inc.blocking; // 그날 끝까지 기다리는 일
   useEffect(() => { if (modal && !(inc.blocking && playJingle('suspense'))) play('notify'); }, [modal, inc.uid]); // 급한 연락(시계가 멈추는 사건)은 징글, 그 밖은 알림 소리
   const hhmm = (m: number) => vnClock({ day: 0, minute: m }).split(' · ')[1];
   const head = (
     <>
       {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}
       <div class="inc-head"><b>{def.title}</b>{inc.members.length > 0 && <span class="muted"> — {inc.members.map((id) => nameOf(s, id)).join(' · ')}</span>}
-        <span class="muted small"> · {dl >= 1440 ? '내일' : <Clock min={dl} />}까지</span></div>
+        <span class="muted small"> · {today ? '오늘 안' : <>{dl >= 1440 ? '내일' : <Clock min={dl} />}까지</>}</span></div>
     </>
   );
   if (modal) { // 사건 창: 비주얼 노벨 화면 — 첫 관련 멤버가 말하고(글은 스테이지가 ≤40자씩 끊음), 끝에서 선택지
@@ -750,12 +765,12 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
         class="inc-vn"
         bg={def.side==='현장'?'scene/portrait/backstage.webp':def.side==='회사'||def.side==='기사'?'scene/ceo-office.webp':'scene/practice-room.webp'}
         art={`incident/${inc.id}`}
-        chapter={def.title}
+        chapter={stopped ? '일이 있는 날 · ' + def.title : def.title}
         clock={vnClock(s)}
         cast={inc.members.slice(0, 4).map((id) => ({ id, kind: 'member' as const }))}
         lines={lines}
-        due={(dl >= 1440 ? '내일' : hhmm(dl)) + '까지'}
-        banner={<p>{inc.blocking && '급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다. '}{[def.title, ...inc.members.map((id) => nameOf(s, id))].join(' · ')}</p>}
+        due={today ? '오늘 안' : (dl >= 1440 ? '내일' : hhmm(dl)) + '까지'}
+        banner={<p>{inc.blocking && '급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다. '}{stopped && '일이 있는 날 · '}{[def.title, ...inc.members.map((id) => nameOf(s, id))].join(' · ')}</p>}
         choices={<Options scene s={s} inc={inc} choose={choose} />}
       />
     );

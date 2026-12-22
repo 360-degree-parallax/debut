@@ -192,9 +192,9 @@ try {
     await p.goto(url.href, {timeout:60000});
     await start('day');
     await tab('POST');
-    await p.locator('[data-case^="rv:"]').first().click();
-    await button('원문 검수');
-    await compare('post');
+    // DEC-200: 검수 요청은 POST에 없음(PULSE에만)
+    assert.equal(await p.locator('[data-case^="rv:"]').count(), 0);
+    await check('post-inbox');
     await start('day');
     await tab('PULSE');
     await p.locator('.pu-strip.review').click();
