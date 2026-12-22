@@ -18,8 +18,9 @@ const URL_ = process.argv[2] ?? 'http://localhost:5471/';
 const LAST_DAY = Number(process.argv[3] ?? 14);
 const OUT = process.argv[4] ?? 'playtime-days.json';
 
-const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+// layoutProbe는 비터치 문서에서만 외부 iframe을 생략한다. 가로폰 크기로 게임 본문을 계측한다.
+const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
 const page = await ctx.newPage();
 const errs = [];
 page.on('pageerror', (e) => errs.push(String(e)));

@@ -19,7 +19,7 @@ try {
     await page.goto(new URL('?dev&seed=12345',process.argv[2]).href);
     const game = page.frameLocator('iframe[title=DEBUT]');
     const input = game.locator('.start-photo');
-    await input.waitFor();
+    await input.evaluate(img=>img.decode());
     const check = async () => {
       await page.waitForFunction(()=> {
         const el = document.querySelector('iframe');
