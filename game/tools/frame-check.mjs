@@ -13,7 +13,7 @@ try {
   for (const [width, height] of [[667,375], [844,390], [1024,768], [1363,800]]) {
     const page = await browser.newPage({ viewport: { width, height } });
     page.setDefaultTimeout(5000);
-    await page.goto(url.href);
+    await page.goto(url.href + (url.search ? '&' : '?') + 'edition=free'); // STORE까지 보려고 무료판(DEC-202)
     const dock = page.locator('.devdock > summary');
     await dock.click();
     await page.getByRole('button', {name:'빠른 시작(시험 멤버)'}).first().click();

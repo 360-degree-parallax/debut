@@ -68,13 +68,13 @@ import { WeekendScene } from './PersonalWeekend';
 import { VigorBlocked, gateDay } from './VigorGate';
 import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
 import { canChooseSpeed } from '../core/edition';
-import { release } from './edition-store';
+import { ownsFull, paidMode, release } from './edition-store';
 import { WR, attendBadge, useWallet } from './wallet-store';
 import { LINK_ROOM_EVENT, menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
 import { followBadge } from './badges';
-import { isBlocked, offerPurchase } from './vigor-store';
+import { isBlocked, offerPurchase, openBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { mailMeta } from '../core/feed';
@@ -144,7 +144,7 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
 /** 이미 보여 준 결과 카드(새로 생긴 카드만 주사위 연출). */
 const seen = new Set<string>();
 // 아래 탭 다섯(홈 A · POST 통합 인계, 2026-12-13): HOME · LINK · PULSE · POST · TEAM. 옛 수첩은 TEAM 안으로 옮김(DEC-201). 각 탭은 그 서비스의 첫 화면.
-// 2026-12-16(UX 인계 02-shell): 여섯째 탭 STORE를 맨 끝에 붙임. 상단 스토어 입구는 없앰(하단 STORE 하나).
+// 2026-12-16(UX 인계 02-shell): 여섯째 탭 STORE를 맨 끝에 붙임. 상단 스토어 입구는 없앰(하단 STORE 하나). 유료판은 STORE를 뺀 다섯 칸(DEC-202).
 type Tab = 'today' | 'chat' | 'pulse' | 'mail' | 'me' | 'store';
 const TABS: [Tab, string][] = [['today', 'HOME'], ['chat', 'LINK'], ['pulse', 'PULSE'], ['mail', 'POST'], ['me', 'TEAM'], ['store', 'STORE']];
 /** 아래 탭 선 아이콘(시안 모양, 장식) */
@@ -292,9 +292,13 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     scrollTo(0, 0);
   };
   const closeStore = () => { setStorePage(null); setTab(storeOrigin.current); scrollTo(0, 0); };
+  // 유료판(DEC-202)은 STORE가 없음: 상점을 찾는 길은 안 샀으면 구매 화면, 샀으면 설정 「저장과 구매」로
   useMeRequest(() => {
     const next = takeMeRequest();
-    if (next) openStore(next);
+    if (!next) return;
+    if (!paidMode()) openStore(next);
+    else if (!ownsFull()) openBlocked();
+    else { setTab('me'); requestShell('settings'); }
   });
   const walletNow = useWallet(); // 수령 직후 STORE 점 · HOME 안내가 바로 바뀜
   useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
@@ -524,7 +528,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
       {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&tab!=='mail'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
-        {TABS.map(([t, label]) => {
+        {TABS.filter(([t]) => t !== 'store' || !paidMode()).map(([t, label]) => {
           const locked = tabLocked(t);
           const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));

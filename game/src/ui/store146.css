@@ -94,11 +94,3 @@
 .store146 .ticket-detail::backdrop{background:#21163685}
 .store146 .ticket-detail button{display:block;width:100%;margin-top:8px;background:#eee9ff;color:#422275}
 .store146 .ticket-detail .collect{background:#6842b3;color:white}
-/* 유료판(DEC-189): 분류가 둘뿐이라 늘어나지 않게 위에 모음 */
-.store146.store-paid nav { grid-template-rows: auto; grid-auto-rows: 52px; align-content: start; }
-.store146 .full-edition { background: white; border: 1px solid #e6ddf4; border-radius: 12px; padding: 14px; display: grid; gap: 8px; }
-.store146 .full-edition :is(h3, p, ul) { margin: 0; }
-.store146 .full-edition ul { padding-left: 18px; }
-.store146 .full-price { display: flex; align-items: baseline; gap: 10px; }
-.store146 .full-price b { font-size: 20px; }
-.wrap.app .store146 .full-edition .collect { min-height: 44px; }

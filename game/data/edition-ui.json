@@ -1,14 +1,19 @@
 {
   "status": "가안",
-  "_about": "DEC-189 · 190 유료판 구매 화면 · STORE · 설정의 글(초안). {n} {avg} {target}은 화면이 채움. 결제는 아직 연결되지 않음.",
+  "_about": "DEC-189 · 190 · 202 유료판 구매 화면 · 산 직후 · 설정의 글(초안). {n} {y} {avg} {target}은 화면이 채움. legal은 환불 · 미성년자 안내 자리로, 문구가 정해지기 전에는 비워 둠(비면 그리지 않음). 결제는 아직 연결되지 않음.",
   "_todo": "codex",
-  "head": "다음 달도 함께 가요",
+  "head": "네 명과 함께할\n2년이 열려요",
   "alt": "연습실의 멤버들",
   "resultPass": "첫 월말 평가 통과 · 팀 평균 {avg} / 기준 {target}",
   "resultFail": "첫 월말 평가를 마쳤어요 · 팀 평균 {avg} / 기준 {target}",
-  "next": "다음 이야기 「태건아 너 벌써 팬 생겼다」",
-  "includedHead": "한 번 구매하면",
-  "included": ["끝까지 이야기", "배속 1 · 2 · 3배", "추가 결제 없이 진행", "지금 저장 그대로 이어짐"],
+  "soFar": "지금까지 {n}주",
+  "ahead": "앞으로 {n}주",
+  "included": [
+    "추가 결제와 광고 없음",
+    "지금 저장 그대로 이어짐",
+    "멤버마다 새 이야기와 사진"
+  ],
+  "won": "원",
   "buy": "{n}에 이어 하기",
   "later": "나중에",
   "laterNote": "지금까지 본 이야기는 계속 볼 수 있어요.",
@@ -20,14 +25,135 @@
   "restoreNone": "복원할 구매 기록을 찾지 못했어요.",
   "buyNone": "구매가 완료되지 않았어요.",
   "storeError": "구매 내역을 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+  "legal": {
+    "text": "",
+    "url": ""
+  },
+  "scenes": [
+    {
+      "id": "debut",
+      "tab": "데뷔",
+      "title": "드디어 데뷔해요",
+      "sub": "계약서에 이름을 쓰고, 네 명이 한 팀이 돼요",
+      "art": "art/story/debut.webp",
+      "pos": "30% 26%",
+      "whole": true
+    },
+    {
+      "id": "album",
+      "tab": "앨범",
+      "title": "앨범을 만들어요",
+      "sub": "타이틀곡과 센터를 내가 골라요",
+      "art": "activity-cards/A06.webp",
+      "pos": "50% 24%"
+    },
+    {
+      "id": "broadcast",
+      "tab": "음악방송",
+      "title": "1위에 도전해요",
+      "sub": "첫 방송을 지나 1위 후보까지",
+      "art": "activity-cards/A11.webp",
+      "pos": "50% 22%"
+    },
+    {
+      "id": "fansign",
+      "tab": "팬사인회",
+      "title": "팬들을 직접 만나요",
+      "sub": "처음 이름을 불러 주는 팬이 생겨요",
+      "art": "activity-cards/A12.webp",
+      "pos": "50% 24%"
+    },
+    {
+      "id": "anniversary",
+      "tab": "2주년",
+      "title": "2주년 무대에 서요",
+      "sub": "네 명과 함께 달려온 2년의 무대",
+      "art": "activity-cards/A09.webp",
+      "pos": "50% 24%",
+      "whole": true
+    }
+  ],
+  "unlocked": {
+    "head": "모두 열렸어요",
+    "start": "{n}주",
+    "end": "2주년 공연",
+    "resume": "{n}주차 이어 하기",
+    "tiles": [
+      {
+        "title": "데뷔부터 2주년 공연까지",
+        "sub": "새 이야기 {n}주",
+        "art": "activity-cards/A09.webp",
+        "pos": "50% 24%"
+      },
+      {
+        "title": "앨범 만들기",
+        "sub": "곡과 센터 고르기",
+        "art": "activity-cards/A06.webp",
+        "pos": "50% 20%"
+      },
+      {
+        "title": "음악방송",
+        "sub": "1위 도전",
+        "art": "activity-cards/A11.webp",
+        "pos": "50% 18%"
+      },
+      {
+        "title": "팬사인회",
+        "sub": "팬과 직접 만나기",
+        "art": "activity-cards/A12.webp",
+        "pos": "60% 20%"
+      },
+      {
+        "title": "멤버 이야기",
+        "sub": "생일과 둘만의 대화",
+        "art": "art/story/bday-T03.webp",
+        "pos": "50% 18%"
+      },
+      {
+        "title": "더 큰 활동",
+        "sub": "광고, 예능, 해외",
+        "art": "activity-cards/C14.webp",
+        "pos": "40% 20%"
+      }
+    ]
+  },
   "store": {
     "shelf": "전체 이용",
-    "title": "DEBUT! 전체 이용",
-    "note": "첫 월말 평가 뒤의 이야기를 열어요.",
     "open": "구매 화면 보기",
     "owned": "이용 중이에요. 추가 결제 없이 끝까지 진행해요."
   },
   "speed": "진행 속도",
   "speedUnit": "{n}배",
-  "stop": "무료로 볼 수 있는 이야기는 여기까지예요."
+  "stop": "무료로 볼 수 있는 이야기는 여기까지예요.",
+  "settings": {
+    "title": "설정",
+    "look": "보기와 소리",
+    "data": "저장과 구매",
+    "preview": {
+      "member": "T03",
+      "art": "art/link-live/T03.webp",
+      "line": "어디가 그렇게 좋아요?",
+      "rel": "호감도 +2",
+      "hint": "바꾸면 여기서 바로 보여요"
+    },
+    "saveArt": "art/story/w10.webp",
+    "saved": "자동 저장됨",
+    "when": "{n}주차 {날}요일",
+    "move": "다른 기기로 옮기기",
+    "buySection": "구매",
+    "iphone": {
+      "head": "아이폰 홈 화면에서 플레이하기",
+      "lines": [
+        "기존 기록은 브라우저에서 ‘파일로 받기’로 먼저 저장해 주세요.",
+        "Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기를 켜고 추가하세요.",
+        "홈 화면의 표승재 아이콘으로 실행한 뒤 이곳에서 ‘파일 불러오기’를 선택하세요."
+      ]
+    },
+    "log": "테스트 기록",
+    "restart": "처음부터 다시",
+    "restartNote": "지금까지의 진행 기록이 삭제돼요. 보관하려면 먼저 파일을 받아 주세요.",
+    "restartAsk": "초기화",
+    "restartYes": "지우고 새로 시작",
+    "restartNo": "그만두기"
+  }
 }

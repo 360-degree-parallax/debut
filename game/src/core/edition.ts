@@ -11,6 +11,8 @@ export interface ReleaseRules {
   price: number;
   launchPrice: number;
   launchActive: boolean;
+  /** 구매 화면에 보이는 전체 주 수(DEC-202, 가안). */
+  totalWeeks: number;
 }
 
 /** 지갑 unlocks에 남는 정식판 표시. */
@@ -23,6 +25,11 @@ export const needsPurchase = (nextDay: number, w: Wallet, r: ReleaseRules) =>
 export const canChooseSpeed = (w: Wallet, r: ReleaseRules, wallet: WalletRules) =>
   r.mode === 'paid' || canSpeedUp(w, '', wallet);
 export const salePrice = (r: ReleaseRules) => (r.launchActive ? r.launchPrice : r.price);
+
+/** 무료로 볼 수 있는 주 수. */
+export const freeWeeks = (r: ReleaseRules) => Math.floor((r.freeThroughDay + 1) / 7);
+/** 다음에 이어 할 주차(1부터). 밤이면 다음 날 기준. */
+export const resumeWeek = (s: Pick<GameState, 'day' | 'phase'>) => Math.floor((s.day + (s.phase === 'night' ? 1 : 0)) / 7) + 1;
 
 /** 첫 월말 평가와 정산을 모두 닫았는가 = 무료 체험이 끝난 때(#329). 이때 구매 화면을 한 번 보여 줌. */
 export function trialComplete(s:GameState):boolean{

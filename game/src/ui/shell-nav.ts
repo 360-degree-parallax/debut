@@ -15,7 +15,7 @@ export const requestLinkRoom = (room: string) =>
 
 export type MenuId = ShellTarget | 'attend';
 
-type Destination = ShellTarget | "home" | "menu" | "resources" | "showPhoto";
+type Destination = ShellTarget | "home" | "menu" | "resources" | "showPhoto" | "settings";
 let pending: { t: Destination } | null = null;
 const subs = new Set<() => void>();
 
