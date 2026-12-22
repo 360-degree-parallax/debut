@@ -17,6 +17,7 @@ import { firstTeam, storyPath } from './StoryArt';
 import { play } from './sfx';
 import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
+import { PRACTICE_BG } from './new-art';
 
 const T = MORNING.eval.month;
 const fmt = (n: number) => points(n, R).toLocaleString('ko-KR');
@@ -90,8 +91,8 @@ export function MonthEval({ s, e, run }: Props) {
 }
 
 function Compare({ e, team, again, go }: { e: Props['e']; team: boolean; again: boolean; go: () => void }) {
-  const left = team ? storyPath(again ? (e.month.prev!.pass ? 'monthly-close-pass' : 'monthly-retry') : 'w1-01') : 'scene/practice-room.webp';
-  const right = team ? storyPath('w104') : 'scene/practice-room.webp';
+  const left = team ? storyPath(again ? (e.month.prev!.pass ? 'monthly-close-pass' : 'monthly-retry') : 'w1-01') : PRACTICE_BG;
+  const right = team ? storyPath('w104') : PRACTICE_BG;
   return (
     <div class="mev-screen mev-compare" onClick={go}>
       <div class="mev-old" style={{ backgroundImage: url(left) }} />
@@ -230,7 +231,7 @@ function Result({ s, e, v, team, close }: { s: GameState; e: Props['e']; v: Retu
   const m = e.month;
   // 배치는 판정(통과 · 미달)이 먼저, 통과 가운데 아슬아슬만 따로. 대표 말은 ceoLine 그대로.
   const kind: 'pass' | 'close' | 'fail' = !e.pass ? 'fail' : v.ceoLine.kind === 'close' ? 'close' : 'pass';
-  const bg = team ? storyPath(kind === 'pass' ? 'monthly-great' : kind === 'close' ? 'monthly-close-pass' : 'monthly-retry') : 'scene/practice-room.webp';
+  const bg = team ? storyPath(kind === 'pass' ? 'monthly-great' : kind === 'close' ? 'monthly-close-pass' : 'monthly-retry') : PRACTICE_BG;
   const [later, showLater] = useState(false);
   const need = s.company.debutDay == null ? stageNeed(s, R) : null;
   const done = useRef(false);
