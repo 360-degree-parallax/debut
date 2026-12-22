@@ -1,4 +1,4 @@
-// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정 · 출석 · 활력 창(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
+// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정 · 배속 · 대화권(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
 // 실행(game/에서): node tests/readable.mjs
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
@@ -99,13 +99,12 @@ try {
     if(blocked)bad.push(width+' 주간 일정 뒤로 버튼: 9점 중 '+blocked+'점이 가림');
     await start('day');
     await p.locator('.mtabs button').filter({hasText:'STORE'}).first().click();
-    await button('출석 도장');
-    await p.locator('.stamps .sh-day').first().waitFor();
-    for(const f of await faint('.op-att'))bad.push([width,'출석',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/att-'+width+'.png'});
-    await p.locator('.sb-vg').first().click();
-    for(const f of await faint('.vg-shell'))bad.push([width,'활력 창',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/vg-'+width+'.png'});
+    for (const [label,selector] of [['진행 속도','.rates'],['LINK 대화권','.ticket-shop']]) {
+      await button(label);
+      await p.locator(selector).waitFor();
+      for(const f of await faint('.office-store'))bad.push([width,label,f].join(' '));
+      if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/'+selector.slice(1)+'-'+width+'.png'});
+    }
     await p.close();
     console.log(width+'x'+height+' 확인');
   }

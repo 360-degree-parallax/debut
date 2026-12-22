@@ -2,7 +2,7 @@
 import {throughIntro} from './intro-check.mjs';
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // 수첩 [멤버][관계][기록] · 나 [현황][회사][설정] 안쪽 탭(W05 · W06): 탭마다 한 번씩 + 터치 칸 44px 검사 · 폭 320~1363.
-// 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · 출석 체크(달력 · 광고 자리 · 출석 뒤) · 상점(매니저 패스, DEC-139 · DEC-145) · 나이 확인(DEC-146) · AI 자유 대화(DEC-148: 나이 확인 자리 · 17세 잠금 · 입력줄 · 보낸 뒤 AI 꼬리표 · 안전 거름 · 대화권 없음 · 방 안 상점) ·
+// 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · 상점(배속 · 대화권) · 나이 확인(DEC-146) · AI 자유 대화(DEC-148: 나이 확인 자리 · 17세 잠금 · 입력줄 · 보낸 뒤 AI 꼬리표 · 안전 거름 · 대화권 없음 · 방 안 상점) ·
 //       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 브리핑 피드(전체 · 메일 · 기사 · PULSE) · 올리기 시트 · 팬 계정 · 사진첩 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
@@ -1202,9 +1202,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.me-area').first().click();
   await rec(await page.locator('.me-skill').count() === 3 ? '나 현황(분야 펼침 · 기술 3)' : '나 현황(펼침 안 맞음)');
   await tap44('나 현황');
-  // DEC-139 출석 체크 · 상점(사무실 → 입구 두 줄): 한 번씩 열어 크기 · 눌림 칸 44px 검사
+  // 단일 구매판 상점: 한 번씩 열어 크기 · 눌림 칸 44px 검사
   const shopTap = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.sh-page button, .me-entry, .office-store .daily-entry button')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.sh-page button, .me-entry, .office-store .rates button')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1247,49 +1247,38 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
   await shopTap('나 현황 입구');
-  // UX 인계 02-shell: STORE는 하단 여섯째 탭(.pane-store), 출석은 STORE 안 「출석」 줄에서. 윗줄 스토어 입구는 없음
+  // UX 인계 02-shell: STORE는 하단 여섯째 탭(.pane-store), 윗줄 스토어 입구는 없음
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
   if (await page.locator('[data-home-shop]').count()) errs.push('윗줄 스토어 입구가 남음(하단 STORE와 중복)');
   if (await page.locator('.mtabs button').count() !== 6) errs.push('하단 탭이 6개가 아님');
   await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
-  await page.locator('.office-store .daily-entry button').click();
-  await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-day').count() === 7 ? '출석 체크(도장 일곱 칸)' : '출석 체크(도장 칸 수 안 맞음)');
-  if (await page.locator('.sh-att .sh-dm .bub .txt').count() !== 1) errs.push('출석 체크: 오늘의 멤버 말풍선이 안 보임(DEC-152 ⑥)');
-  await shopTap('출석 체크');
-  if (await page.locator('.sh-go:not([disabled])').count()) {
-    await page.locator('.sh-go').click();
-    await page.waitForTimeout(60);
-    // DEC-145 광고 자리(패스 없음): 안내 → 광고 보기(시험에선 기다림 0) → 출석 받기
-    await rec(await page.locator('.sh-ad').count() ? '출석 체크(광고 자리)' : '출석 체크(광고 자리 안 뜸)');
-    await shopTap('출석 광고 자리');
-    await page.locator('.sh-ad .sh-ad-btn.primary').click();
-    await page.waitForTimeout(60);
-    await rec(await page.locator('.sh-ad .sh-ad-btn.primary').count() ? '출석 체크(광고 뒤 · 받기)' : '출석 체크(광고 뒤 받기 버튼 안 보임)');
-    await shopTap('출석 광고 뒤');
-    await page.locator('.sh-ad .sh-ad-btn.primary').click();
-    await page.waitForTimeout(60);
+  // DEC-189/190: 단일 구매판은 출석·패스 없이 세 가지 배속을 제공한다.
+  const store = page.locator('.office-store');
+  const shelves = store.locator('.store-grid nav button');
+  if ((await shelves.allTextContents()).join('|') !== '진행 속도|LINK 대화권|코스튬 상점')
+    errs.push('STORE: 단일 구매판 분류 불일치');
+  await shelves.filter({hasText:'진행 속도'}).click();
+  const rates = store.locator('.rates button');
+  if (await store.locator('.daily-entry, .sh-buy').count() || await rates.count() !== 3)
+    errs.push('STORE: 출석·패스 노출 또는 배속 누락');
+  for (const n of [2,3,1]) {
+    const rate = rates.filter({hasText:n+'배'});
+    await rate.click();
+    if (await rate.getAttribute('aria-pressed') !== 'true' || await store.locator('.rates button[aria-pressed="true"]').count() !== 1)
+      errs.push('STORE: '+n+'배 선택 실패');
   }
-  await rec(await page.locator('.sh-day.on').count() >= 1 && await page.locator('.sh-got').count() ? '출석 체크(출석 뒤 · 활력 영수증)' : '출석 체크(출석 뒤 표시 안 맞음)');
-  if (await page.locator('.sh-att .sh-dm').count() !== 1) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
-  if(await page.locator(".op-ok").count()){await page.locator(".op-ok").click();await page.locator(".op-ok").waitFor({state:"detached"});}
-  await shopTap('출석 체크 뒤');
-  await page.locator('.sh-back').click(); // 「SHOP으로」
-  await page.waitForTimeout(60);
-  // DEC-187: 출석은 대화권을 주지 않음 → AI 대화 시험용 대화권은 상점 시험 지급(?dev)으로 먼저 넣음
-  await page.locator('.store-grid nav button', { hasText: 'LINK 대화권' }).click();
-  await page.locator('.ticket-shop .pack').first().click();
-  await page.locator('.product-confirm .collect').click();
-  await page.locator('.store-grid nav button', { hasText: '매니저 패스' }).click();
-  await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 4 && await page.locator('.sh-pass').count() === 1 ? '상점(매니저 패스 · 대화권 · 해금)' : '상점(묶음 수 안 맞음)');
+  await rec('상점(기본 배속)');
   await shopTap('상점');
-  await page.locator('.sh-buy').first().click();
-  await page.locator('.sh-sec').last().scrollIntoViewIfNeeded();
-  await rec(await page.locator('.sh-pend').count() ? '상점(아래로 · 결제 준비 중)' : '상점(결제 준비 중 안 보임)');
-  await shopTap('상점 아래');
+  await shelves.filter({hasText:'LINK 대화권'}).click();
+  const pack = store.locator('.ticket-shop .pack').first();
+  await pack.click();
+  await page.locator('.product-confirm .collect').click(); // 뒤의 AI 대화 검사용 시험 지급
+  await pack.click();
+  await page.locator('.product-confirm[open] .sh-pend').waitFor();
+  await rec('상점(대화권 결제 준비 중)');
+  await shopTap('대화권 확인');
   await page.keyboard.press('Escape'); // 상품 확인창만 닫힘(STORE는 그대로)
   await page.waitForTimeout(60);
   if (await page.locator('.product-confirm[open]').count()) errs.push('상품 확인창: Esc로 안 닫힘');
@@ -1312,17 +1301,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await shopTap('나이 확인 뒤');
   await page.locator('.sh-back').click();
   await page.waitForTimeout(40);
-  // DEC-148 ③ 윗줄: 대화권 칩 → 상점 · 재화 칩 창의 「상점 가기」 · 눌림 칸 44px
+  // 하단 STORE 재진입 · 활력 칩 미노출 · 윗줄 눌림 칸 44px
   await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 같은 상단바 · 하단 STORE 탭을 유지한다.
   await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 4 ? '하단 STORE → 상점' : '하단 STORE → 상점(안 열림)');
+  await rec(await page.locator('.sh-sec').count() === 3 ? '하단 STORE → 상점' : '하단 STORE → 상점(안 열림)');
   await page.locator('.sh-back').click();
-  await page.locator('.sb-vg').click();
-  await page.locator('.vg-card .ghost').first().click();
-  await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 4 ? '윗줄 재화 칩 창 → 상점' : '윗줄 재화 칩 창 → 상점(안 열림)');
-  await page.locator('.sh-back').click();
+  if (await page.locator('.sb-vg').count()) errs.push('단일 구매판에 활력 칩이 남음');
   const sbSmall = await page.evaluate(() => [...document.querySelectorAll('.sbar button')].filter((e) => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5).length);
   if (sbSmall) errs.push(`윗줄: 눌림 칸 44px 미만 ${sbSmall}개`);
   // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 상점 → 원래 탭)
@@ -1332,7 +1317,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await openRes(page);
     await page.locator('.pane-me .sb-ct').click();
     await page.waitForTimeout(60);
-    await rec(await page.locator('.sh-sec').count() === 4 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
+    await rec(await page.locator('.sh-sec').count() === 3 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
     await page.locator('.sh-back').click();
     if (await page.locator('dialog:visible [data-res-sheet]').count()) errs.push('상점 복귀 뒤 재화 시트가 남음');
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();

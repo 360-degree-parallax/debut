@@ -138,9 +138,9 @@ try {
     await check('pulse-scoop');
     await tab('STORE');
     await check('store-shop');
-    await button('실버 매');
-    await check('store-pass');
-    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.office-store .daily-entry, .office-store .sh-buy').count(),0);
+    await button('진행 속도');
+    await p.locator('.rates button').filter({hasText:'2배'}).click();
     await check('store-shop');
     await button('코스튬 상점');
     await check('store-costume');
@@ -150,8 +150,9 @@ try {
     await check('store-topup');
     await p.keyboard.press('Escape');
     await check('store-tickets');
-    await button('출석 도장');
-    await check('store-attend');
+    await button('진행 속도');
+    await p.locator('.rates button').filter({hasText:'1배'}).click();
+    await check('store-shop');
     await start('day');
     await tab('POST');
     await p.locator('[data-case^="rv:"]').first().click();
