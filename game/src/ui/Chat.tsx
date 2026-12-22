@@ -177,12 +177,14 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const picked = tab === 'friends' ? card : roomOk ? room : preview;
   const split = wide && tab !== 'gallery';
   const rail=workspace&&tab==='chats';
-  const lists=linkLists(s);
+  const inbox=linkLists(s);
+  // 회사 대표는 플레이 시작부터 알고 있는 연락처이므로 미열람 경고도 대화함에서 연다.
+  const ceo=workspace&&inbox.fresh.find(r=>r.id==='ceo');
+  const lists=ceo?{...inbox,chats:[ceo,...inbox.chats],fresh:inbox.fresh.filter(r=>r!==ceo)}:inbox;
   const visibleLists=workspace&&searchOpen?searchLinkRooms(s,lists,query):lists;
   const hasFriends=tab!=='gallery'&&lists.friends.length>0;
   const taegunWaiting=taegunOptions(s,R).length>0;
   const needsReply=(r:RoomItem)=>r.badge?.kind==='action'||(r.id==='T02'&&taegunWaiting);
-  const currentRoom=roomOk?[...lists.chats,...lists.fresh].find(r=>r.id===room):undefined;
   const list = (
     <LinkList s={s} run={run} tab={tab} openRoom={enter} previewRoom={openPreview} openCard={setCard} picked={picked} intro={introRow}
       showFriends={linkTabs.button('friends').onClick} showAll={()=>setFilter('all')}
@@ -190,8 +192,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
       groupLock={!intro && groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
   );
   const detail = tab === 'chats'||tab==='fresh'
-    ? introEl ?? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={leave} goDay={goDay} openCard={() => setCard(room)} embedded={workspace}
-        replyStatus={workspace&&currentRoom&&needsReply(currentRoom)?['답장 필요',currentRoom.follow?.until||(room==='T02'&&taegunWaiting?'다음 주 촬영 전까지':'')].filter(Boolean).join(' · '):undefined} />
+    ? introEl ?? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={leave} goDay={goDay} openCard={() => setCard(room)} embedded={workspace} />
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{tab==='fresh'?'새 연락을 고르면 미리 볼 수 있어요.':(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
     : cardOf(true) ?? <div class="lk-welcome lk-pick" data-lk-pick>
       <strong>{hasFriends?'목록에서 친구를 골라 주세요':'첫 연락을 기다리고 있어요'}</strong>
@@ -224,7 +225,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
         {rail&&<LinkFilters rows={visibleLists.chats} filter={filter} change={setFilter} needsReply={needsReply}/>}
         {introSidebar&&<h3 class="lk-intro-heading">대화 중 <small>첫날 밤</small></h3>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
-      {open && !intro && hasFriends && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 <b>{left}번</b></p>}
+      {open && !intro && hasFriends && <p class={`chat-left muted small${workspace?' lk-a2-sr-only':''}`}>먼저 보내기 · 오늘 남은 <b>{left}번</b></p>}
       {later && (
         <p class="chat-later">
           {roomName(s, later.member)} · 다음 일정 시작 전까지
@@ -249,7 +250,7 @@ function stepKey(e:KeyboardEvent){
 
 interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; msg?: Message; folded?: boolean; ai?: number }
 
-function Room({ s, run, choose, room, back, openCard, goDay, embedded, replyStatus }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; embedded?:boolean; replyStatus?:string }) {
+function Room({ s, run, choose, room, back, openCard, goDay, embedded }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; embedded?:boolean }) {
   const [ticket,reviewTicket]=useState('');
   const [planError,showPlanError]=useState('');
   const plan=room==='T01'?vocalRequest(s,R):undefined;
@@ -456,7 +457,6 @@ function Room({ s, run, choose, room, back, openCard, goDay, embedded, replyStat
         {isMember(s, room)
           ? <button class="chat-title chat-title-btn" data-lk-open-card={room} onClick={openCard} aria-label={`${name} 프로필 카드`}><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</button>
           : <span class="chat-title"><b>{name}</b>{workContact&&<small class="lk-room-kind">업무</small>}</span>}
-        {replyStatus&&<small class="lk-room-reply">{replyStatus}</small>}
       </div>
       <div class="chat-log" ref={logRef} tabIndex={seq.more||manualReply?0:undefined} onKeyDown={stepKey} data-step={seq.more||manualReply?'manual':undefined} onClick={e=>{
         if((e.target as Element).closest('button,dialog'))return;
@@ -515,17 +515,17 @@ function Room({ s, run, choose, room, back, openCard, goDay, embedded, replyStat
               <span class="muted small">{incidentDef(inc.id)?.title}</span>
               {incidentDef(inc.id)!.options.map((o) => {
                 const c = choices.find((x) => x.key === `i:${inc.uid}:${o.id}`) ?? { key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => {} };
-                return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} disabled={!optionOpen(s, o, R)} extra={<><Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}</>} />;
+                return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} disabled={!optionOpen(s, o, R)} concealDetail={embedded&&draftKey!==c.key} extra={<><Fx text={optionHint(s, o, inc.members, R)} />{rewardHint(o)&&<small class="st-reward">{rewardHint(o)}</small>}</>} />;
               })}
             </div>
           ))}
           {waiting && opts.map((o) => {
             const c = choices.find((x) => x.key === `r:${o.id}`) ?? { key: `r:${o.id}`, label: o.label, run: () => {} };
-            return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} line={!!o.line} extra={<><Fx text={replyHint(s, waiting, o.id, R)} /><SkillTag text={replySkill(s, waiting, o.id, R)} /></>} />;
+            return <ChipBtn key={o.id} c={c} on={draftKey === c.key} pick={pick} line={!!o.line} concealDetail={embedded&&draftKey!==c.key} extra={<><Fx text={replyHint(s, waiting, o.id, R)} /><SkillTag text={replySkill(s, waiting, o.id, R)} /></>} />;
           })}
         </div>
       )}
-      {choices.length > 0 && <ChoiceComposer cur={cur} clear={clear} send={sendNow} />}
+      {choices.length>0&&(!embedded||cur)&&<ChoiceComposer cur={cur} clear={clear} send={sendNow} />}
       {sheetOn && first && (
         <div class="chat-sheet-wrap" onClick={() => setFirstOpen(false)}>
           <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="먼저 보내기" onClick={(e) => e.stopPropagation()}>
