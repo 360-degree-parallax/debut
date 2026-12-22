@@ -1,4 +1,4 @@
-import { reportEndpoint } from './feedback';
+import { githubFeedback, reportEndpoint } from './feedback';
 import { FEEDBACK_CHANNEL, feedbackPosition, FEEDBACK_TAP, feedbackKeyboardBox } from './feedback-rail';
 
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
@@ -39,7 +39,7 @@ export function mountLandscape(root: HTMLElement): boolean {
   frame.src = url.href;
   frame.style.cssText = 'display:block;border:0;position:absolute;transform-origin:0 0';
   root.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#0a0a0a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-  const feedback = !!reportEndpoint() && (import.meta.env.MODE === 'release' || !params.has('pulseDemo'));
+  const feedback = (githubFeedback() || !!reportEndpoint()) && (import.meta.env.MODE === 'release' || !params.has('pulseDemo'));
   const rail = document.createElement('div');
   rail.setAttribute('role', 'group');
   rail.className = 'feedback-rail';

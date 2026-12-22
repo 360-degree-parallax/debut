@@ -210,3 +210,19 @@ export async function sendReport(endpoint: URL, report: Report, fetcher: typeof 
     throw new ReportSendError('offline');
   } finally { clearTimeout(id); }
 }
+
+// Pages에서만 전용 저장소를 사용한다. 로컬 수신기와 별도 배포의 설정은 유지한다.
+export const githubFeedback = () => location.hostname === '360-degree-parallax.github.io'
+  || import.meta.env.VITE_FEEDBACK_GITHUB === '1';
+
+export function issueDraft(ctx:ReportContext,category:ReportCategory,message:string,model:string|null){
+  const url=new URL('https://github.com/360-degree-parallax/debut-feedback/issues/new');
+  const page=REPORT_PAGES[ctx.page]??ctx.page;
+  const size=(v:Size)=>v.width+'×'+v.height;
+  url.searchParams.set('title','['+REPORT_CATEGORIES[category]+'] '+page+(ctx.scene?' · '+ctx.scene:''));
+  const info=['## 화면 정보','',page,ctx.scene, size(ctx.gameViewport)+' 게임',size(ctx.viewport)+' 브라우저',
+    size(ctx.screen)+' 기기 화면','DPR '+ctx.dpr,ctx.build].filter(Boolean).join('\n');
+  // 개인 기종과 자유 입력은 URL, 방문 기록에 남기지 않는다.
+  url.searchParams.set('body',info+'\n\n## 제보 내용\n\n');
+  return {url:url.href,copy:message+(model?'\n\n기종 · '+model:'')};
+}

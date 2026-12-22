@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { feedbackKeyboardBox, feedbackPosition } from '../src/feedback-rail';
-import { editedDevice, readReportDevice, reportEndpoint, sendReport, type Report } from '../src/feedback';
+import { issueDraft, editedDevice, readReportDevice, reportEndpoint, sendReport, type Report } from '../src/feedback';
 
 const sample: Report = {
   reportId:'95d8f157-5cfa-4af0-942d-c0eb2a312855', message:'글자가 잘려요.', category:'layout', page:'link', scene:'d1.dm',
@@ -67,4 +67,16 @@ describe('floating feedback button', () => {
     expect(feedbackKeyboardBox({width:800,height:390},{top:0,height:844},.8,true))
       .toEqual({width:1000,height:487.5,left:0,top:0});
   });
+});
+
+it('비공개 이슈 링크에는 화면 정보만 넣고 본문과 기종은 복사한다',()=>{
+ const d=issueDraft(sample,'layout',sample.message,sample.device.model);
+ const url=new URL(d.url);
+ expect(url.origin+url.pathname).toBe('https://github.com/360-degree-parallax/debut-feedback/issues/new');
+ expect(url.searchParams.get('title')).toContain('d1.dm');
+ expect(url.searchParams.get('body')).toContain('844×390');
+ expect(decodeURIComponent(d.url)).not.toContain(sample.message);
+ expect(d.url).not.toContain('iPhone');
+ expect(d.copy).toContain(sample.message);
+ expect(d.copy).toContain('iPhone');
 });

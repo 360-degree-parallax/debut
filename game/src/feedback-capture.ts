@@ -1,7 +1,7 @@
 import { toCanvas } from 'html-to-image';
 
 const prefix = 'data:image/webp;base64,';
-export async function captureGame(): Promise<string> {
+export async function captureGame(png=false): Promise<string> {
   const root = document.getElementById('app');
   if (!root || document.querySelector('input[type=password], [data-no-capture]')) return '';
   const width = window.innerWidth, height = window.innerHeight;
@@ -12,6 +12,7 @@ export async function captureGame(): Promise<string> {
       '.feedback-sheet,.feedback-rail,input,textarea,iframe,video,[contenteditable],[data-private]'
     )),
   });
+  if(png)return canvas.toDataURL('image/png');
   for (const quality of [.82, .62, .42]) {
     const url = canvas.toDataURL('image/webp', quality);
     if (url.startsWith(prefix) && url.length <= prefix.length + 262144) return url;
