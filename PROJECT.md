@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md)과 [WEEK 08~12 대본 1고](04-scenario/DEBUT-P08-P12.md). 유지 7·각색 46·신규 55주. 5회 대본과 양자택일 5쌍, 평가 분기 원고 확인. 기존 33개 항목 재집계 87/99, 충족 27/33 유지. 다음은 대본 확정 후 주간 호출 연결.
+2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [108주 기획](04-scenario/DEBUT-108-Weeks.md)과 [WEEK 08~12 2고](04-scenario/DEBUT-P08-P12.md). 문체 기준작·인물별 화법·준익 관계와 사건 대조. 개인사 임의 설정 정리, 대화 5편과 분기 6쌍 검수. 87/99, 충족 27/33 유지. 다음은 원고 리딩.
 
 2026-12-22 · Codex · [#322](https://github.com/360-degree-parallax/debut/pull/322) 병합 기준 관계 22장·스토리 81장 교체. 홍채 5컷 보정과 완성본 4장 포함. 103개 경로·규격·Git 해시 대조 완료. 기존 이미지 교체로 제작 합계·M1~M5 플레이 판정 유지. 다음 검수는 배포판 첫 합동 연습 및 관계 장면 노출.
 
