@@ -6,13 +6,13 @@ import {DuoResult} from './Duo';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
 import {personalDay} from '../core/week-plan';
-import {PersonalWeekend,WeekendInvite} from './PersonalWeekend';
+import {PersonalWeekend} from './PersonalWeekend';
 import {DayScreen} from './DayFlow';
 import {dailyWeek} from '../core/day-flow';
 import {RunA2} from './RunA2';
 import { WorkResult, NightSummary } from './WorkSummary';
-import { WeekResult, stopText } from './WeekResult';
-import { runWeek, weekCard, paused, canResume } from './week-run';
+import { WeekResult } from './WeekResult';
+import { weekCard } from './week-run';
 import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
@@ -25,7 +25,7 @@ import { pendingCheckIn, available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
 import { runSceneOf } from './Npc';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { CAT_NAME, HAND_DATA, PRACTICE_TASK, SUPPORT_TEXT, leaveConflict, taskCost, SLOT_NAME, SLOTS, cardLeft, cardOf, cardTitle, catOf, defaultApproach, handActive, originOf, previewOrder, programsFor, rerollLimit, rerollsLeft, slotOrder, slotPlans, type ProgramView, type SlotPlan } from '../core/hand';
 import { GRADE_NAME } from '../core/judge';
@@ -43,8 +43,8 @@ import { cleanName } from '../core/naming';
 import { MORNING as MORNING_TEXT } from '../core/morning';
 import { approachLock, approachOpen, taskDef } from '../core/tasks';
 import { act, guideToday, R } from '../game';
-import { autoReason, needsChoice } from '../core/week-auto';
-import { tryStartDay } from './vigor-store';
+
+
 import {beforeReply} from '../core/link-follow';
 import { waitingCount as chatWaiting } from '../core/chat';
 import { followPending } from '../core/followup';
@@ -428,19 +428,8 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     setSheetDay(undefined);
     play('tap');
     gateDay(s,run,x=>{if(x.phase==='night'&&(!weekly||!weekReview(x).approvals.length)){rememberShoot(x);act.endDay(x);
-      // 주간 일정을 확정한 평일이면 다음 날부터 이어서 자동 진행(week-auto). 새 주 첫날은 autoReason이 막아 활력을 두 번 쓰지 않는다.
-      if((x.phase as string)==='morning'&&!autoReason(x,R)&&!needsChoice(x,R)){tryStartDay(x.day);act.week.run(x,d=>tryStartDay(d))}}});
+    }});
   };
-  // 평일 자동 진행이 연락 · 장면 · 사건으로 잠깐 멈췄다면, 답하고 나서 버튼 없이 남은 평일을 이어 감(2026-12-17 무트).
-  // 같은 상태에서 다시 멈추면(진행 0일) 한 번만 시도하고 상태가 바뀔 때까지 기다림.
-  const resume = canResume(s);
-  const tried = useRef('');
-  const resumeKey = [s.day, s.phase, s.minute, s.results.length, s.incidents.length, s.studio?.runLog?.stop].join('|');
-  useEffect(() => {
-    if (!resume || tried.current === resumeKey) return;
-    tried.current = resumeKey;
-    runWeek(run);
-  }, [resume, resumeKey]);
   // 오늘 처음 열면 손패를 받음(옛 저장 · 안내 건너뛰기 직후)
   const need = handActive(s, R) && (s.phase === 'morning' || s.phase === 'queue') && s.hand?.day !== s.day;
   useEffect(() => { if (need) run((x) => act.hand.ensure(x)); }, [need, s.day]);
@@ -633,7 +622,6 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   // ── 화면 ──
   const receipt = pendingWork(s);
   const weekLog = weekCard(s);
-  const pausedLog = paused(s);
   const practice = completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/));
   let body;
   const mid=s.day===1&&s.firstWeek08?.day2;
@@ -688,16 +676,9 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   } else if (weekLog) {
     // 평일 자동 진행 결과(2026-12-17 ①+③): 평일이 끝나면 주간 결과 카드 한 장. 팝업 · 업무별 결과 · 오늘의 정산 · 하루 마치기를 대신함
     body = <WeekResult s={s} log={weekLog} close={() => run((x) => act.week.seen(x))} />;
-  } else if (pausedLog && (s.phase === 'night' || dailyWeek(s) && s.phase === 'morning')) {
-    // 진행 중 밤에 멈춤: 하루 결과 · 하루 마치기 대신 멈춘 이유와 답할 일만. 답하면 위 효과가 이어 감
-    body = <div class="wf-pad wk-pause"><p class="wk-pause-line"><b>평일 진행 중 · DAY {s.day + 1}</b>{stopText(pausedLog.stop)}</p>
-      {s.phase === 'morning' && <WeekendInvite s={s} run={run}/>}
-      <TodoRows rows={todo} />
-      {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
-      {after}</div>;
   } else if (s.phase === 'night' && dailyWeek(s)) {
     // DEC-197: 확정한 주는 하루 한 장면. 「○요일로」를 눌러야 날짜가 넘어감
-    body = <DayScreen s={s} run={run}/>;
+    body = <DayScreen s={s} run={run} todo={todo}/>;
   } else if (homeView && available(s,R) && personalDay(s)) {
     body=<PersonalWeekend s={s} run={run} openRoom={home.goRoom}/>;
   } else if (homeView && available(s,R)) {

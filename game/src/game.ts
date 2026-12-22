@@ -82,7 +82,7 @@ function teamMorning(st: GameState) {
 }
 
 import { savePracticeFocus, type Focus } from './core/week-blocks';
-import { jobLabel, gainsSince } from './core/day-flow';
+import { jobLabel, gainsSince, dailyWeek, openDay, keepOffers } from './core/day-flow';
 import { dayJobs } from './core/week-grid';
 import { runWeekdays, nextDay, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
@@ -417,7 +417,7 @@ export const act = logged({
   pass: (st: GameState, id: string) => passCandidate(st, id, R),
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
-  start: (st: GameState) => { startRun(st); chatPulse(st, R); },
+  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } startRun(st); chatPulse(st, R); },
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {

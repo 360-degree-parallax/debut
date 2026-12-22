@@ -41,7 +41,8 @@ export interface WeekBlocksProps{
   run?:(f:(x:GameState)=>void)=>void;
   s:GameState;w:StudioState;put:(next:StudioState)=>void;
   saveFocus:(f:Record<string,Focus>)=>string;
-  /** 평일 확정 · 진행(확정 전이면 확정 후 진행). 막힌 이유는 blocked */
+  /** 첫 클릭은 확정만, 다음 클릭은 오늘 일정만 시작한다. */
+  sealed?:boolean;changeLock?:()=>void;
   confirm:()=>void;confirmLabel:string;blocked:string;
   /** 칸 단위 기존 편집기(방송 준비 · 제안 카드 · 고정 칸) */
   detail:()=>void;
@@ -71,7 +72,7 @@ export function WeekBlocks(p:WeekBlocksProps){
 
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
-  const next=views.findIndex(v=>open(v)&&v.empty>0);
+  const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
   const fillable=views.filter(v=>v.empty>0&&!!v.act&&!!actOf(v.act)?.build({s,R,day:BLOCKS[v.index]!.days[0],half:'am',focus,nth:0}));
   const fill=()=>{
     let n=w;
@@ -112,11 +113,12 @@ export function WeekBlocks(p:WeekBlocksProps){
       </>}
       <span class="wkd-money fl-time">₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</span>
       {!locked&&<details class="wkd-menu">
-        <summary aria-label="일정 메뉴">☰</summary>
+        <summary aria-label="일정 메뉴">{p.sealed?'🔒':'☰'}</summary>
         <div>
-          <button class="wb-ghost" onClick={e=>{closeMenu(e);editFocus(true)}}>개인 연습 설정</button>
+          {p.changeLock&&<button class="wb-ghost" onClick={e=>{closeMenu(e);p.changeLock?.()}}>{p.sealed?'편성 수정':'수정 마치기'}</button>}
+          {!p.sealed&&<><button class="wb-ghost" onClick={e=>{closeMenu(e);editFocus(true)}}>개인 연습 설정</button>
           {fillable.length>0&&<button class="wb-ghost wb-fill" onClick={e=>{closeMenu(e);fill()}}>빈칸 채우기</button>}
-          <button class="wb-link" onClick={e=>{closeMenu(e);p.detail()}}>칸별 편집</button>
+          <button class="wb-link" onClick={e=>{closeMenu(e);p.detail()}}>칸별 편집</button></>}
           <p class="wkd-spend">예정 지출 <b>{won(money.cost)}</b><br/>남는 돈 <b>{won(money.balance)}</b></p>
           {p.notice&&<p class="wkd-spend">주간 목표 · {p.notice}</p>}
         </div>
@@ -154,7 +156,7 @@ export function WeekBlocks(p:WeekBlocksProps){
         const empty=!v.job&&!v.past&&!v.fixed;
         const who=s.members.filter(m=>jobs.some(j=>bundle(j).some(x=>participants(s,x).includes(m.id))));
         return <div key={b} class="wkd-slot">
-          <Card class={'wkd-card wb-card week-art'+(empty?' is-empty':'')+(!locked&&b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={v.past} 
+          <Card class={'wkd-card wb-card week-art'+(empty?' is-empty':'')+(!locked&&b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={p.sealed&&!locked||v.past}
             aria-label={BLOCKS[b]!.label+' '+(title||(locked?'여유':'비어 있음'))+(head?' '+head.label+' '+head.value:'')+(who.length?' · '+who.map(m=>m.name).join(' '):'')}
             style={image?{'--wkd-art':art(image)}:undefined} open={!locked||spare(b)?()=>v.fixed&&!locked?p.detail():openBlock(b):undefined}>
             <span class="wkd-top"><b class="wkd-day">{BLOCKS[b]!.label}{v.past?' · 완료':''}</b>
@@ -189,9 +191,9 @@ export function WeekBlocks(p:WeekBlocksProps){
     <footer class="wkd-foot-row">
       <ul class="wkd-members wb-focus" aria-label="멤버 체력">{chips.map(c=><li key={c.id} style={{'--c':colorOf(c.id)}}>
         <img alt="" src={face(c.id)}/><span><b>{c.name.slice(1)}</b><small>체력 {c.bands.stamina}</small></span></li>)}</ul>
-      {!locked&&(next>=0&&!p.blocked
+      {locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(next>=0&&!p.blocked
         ?<button class="wb-cta wkd-go" data-state="pick" onClick={()=>openBlock(next)}>{BLOCKS[next]!.label}요일 고르기　→</button>
-        :<button class="wb-cta wkd-go" data-state="start" disabled={!!p.blocked||next>=0} title={p.blocked} onClick={p.confirm}>{w.plan?p.confirmLabel:'이번 주 시작하기'}</button>)}
+        :<button class="wb-cta wkd-go" data-state="start" disabled={!!p.blocked||next>=0} title={p.blocked} onClick={p.confirm}>{p.confirmLabel}</button>)}
     </footer>
   </div>;
 }
