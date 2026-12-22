@@ -23,7 +23,9 @@ import {portraitUrl} from './Face';
 import {Pfp} from './Pfp';
 import {lineupArt} from './StoryArt';
 import {Room} from './Chat';
+import {DayScene} from './DayScene';
 import {Studio} from './Studio';
+import {WordReview} from './pulse/WordReview';
 import {StudioEvent} from './WorkSummary';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
 import {selectEvening,tonight} from '../core/studio-events';
@@ -123,6 +125,7 @@ function dayArt(s:GameState,w:StudioState){
 export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;text:string;on:()=>void}[]}){
   const [week,setWeek]=useState(false);
   const [talk,setTalk]=useState('');
+  const [review,setReview]=useState('');
   const [extra,setExtra]=useState<''|'story'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   useShellRequest(['weekly'],()=>setWeek(true));
@@ -131,7 +134,7 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
   const blocked=!!needsChoice(s,R);
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
-  useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('')},[s.day]);
+  useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('')},[s.day]);
   // 알림은 장면이 자리 잡은 뒤 한 건씩. 대화 · 선택 · 전화 중에는 멈춤.
   useEffect(()=>{
     if(talk||week||extra||blocked)return;
@@ -143,6 +146,7 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
     return ()=>clearTimeout(t);
   },[s.day,toast,talk,week,extra,blocked,s.chat?.threads.length]);
   if(week)return <WeekView s={s} run={run} back={()=>setWeek(false)}/>;
+  if(review)return <WordReview s={s} run={run} uid={review} origin="HOME" back={()=>setReview('')}/>;
 
   const contacts=dayContacts(s);
   const pending=nextToast(s,R);
@@ -158,14 +162,14 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
   const weekGains=flow&&gainsSince(s,R,flow.start);
   const cuts=friday?[...(s.dayFlow?.week===w.week?s.dayFlow.cuts:[]).filter(c=>c.day<s.day),
     {day:s.day,title:label||'여유',skill:gains?.skill??0,popularity:gains?.popularity??0}]:[];
-  const approvals=weekReview(s).approvals.length;
+  const approvals=weekReview(s).approvals;
   // 퇴근 전 생활 장면(#349 · 2026-12-22): 고를 것이 있는 이야기가 먼저, 없으면 짧은 관찰. 옛 밤 화면과 같은 조건.
   const candidate=!dueReviews(s).length&&!busyForExtras(s)?selectEvening(s,R):undefined;
   const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
   const story=tonight(s)??(!duplicate&&candidate);
   const moment=!story&&!blocked?quietMoment(s):undefined;
   const next=()=>{
-    if(approvals){setWeek(true);return}
+    if(approvals.length){setReview(approvals[0]!.id);return} // 오늘 마감 게시물을 검수하기 전에는 날을 넘기지 않음
     const from=s.day;
     setToast(undefined);setTalk('');
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);act.week.next(x,from,d=>tryStartDay(d))});
@@ -179,21 +183,20 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
       return <li key={d} style={{'--df-card':'url("'+url(bg)+'")'}}><b>{KO[d]}</b><span>{cut?.title??jobLabel(s,R,job?[job]:[])}</span>
         {cut&&<em>실력 {plus(points(cut.skill,R))||'0'}</em>}</li>;
     })}</ol>}
-    <div class="df-story">
-      <strong class="df-dow">{EN[day]}</strong>
-      <p>{friday?(missionEvidence(w)?missionName(w)+'　'+missionEvidence(w):'이번 주 평일을 마쳤어요.'):line}</p>
-      <p class="df-gains">{friday?<>
+    <DayScene head={EN[day]!} text={friday?(missionEvidence(w)?missionName(w)+'　'+missionEvidence(w):'이번 주 평일을 마쳤어요.'):line}
+      gains={friday?<>
         {weekGains&&<><b class="is-skill">이번 주 실력 {plus(gain(evalAverage(s,R)-weekGains.skill,evalAverage(s,R)))||'0'}</b>
           <b class="is-pop">인기 {plus(weekGains.popularity,pop)||'0'}</b></>}
       </>:<>
         {!!skillToday&&<b class="is-skill">실력 {plus(skillToday)}</b>}
         {!!gains?.popularity&&<b class="is-pop">인기 {plus(gains.popularity,pop)}</b>}
         {tired.map(m=><b key={m.id} class="is-warn">{m.name.slice(1)} 체력 {m.stamina}</b>)}
-      </>}</p>
-      {story?<button class="df-extra" onClick={()=>{setToast(undefined);setExtra('story')}}>{story.title}<span>이야기　›</span></button>
-        :moment&&<button class="df-extra" onClick={()=>{setToast(undefined);setExtra('moment')}}>{moment.title}<span>잠깐 보기　›</span></button>}
-    </div>
-    {blocked&&todo&&todo.length>0&&<ul class="df-todo">{todo.map(t=><li key={t.key}><button onClick={t.on}>{t.text}　›</button></li>)}</ul>}
+      </>}
+      extra={story?{title:story.title!,cta:'이야기',open:()=>{setToast(undefined);setExtra('story')}}
+        :moment?{title:moment.title!,cta:'잠깐 보기',open:()=>{setToast(undefined);setExtra('moment')}}:undefined}/>
+    {(approvals.length>0||blocked&&todo&&todo.length>0)&&<ul class="df-todo">
+      {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}
+      {blocked&&todo?.map(t=><li key={t.key}><button onClick={t.on}>{t.text}　›</button></li>)}</ul>}
     <footer class="df-foot"><Lights s={s} w={w} open={()=>setWeek(true)}/>
       <div class="df-side">
         {faces.length>0&&<div class="df-faces"><small>{yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':''}</small>

@@ -8,6 +8,9 @@ import {confirmWeek,saveEdit,WEEK_LOCKED} from '../src/core/week-plan';
 import {needsChoice} from '../src/core/week-auto';
 import {replaceJob} from '../src/core/week-grid';
 import {serialize,deserialize} from '../src/core/save';
+import {focusPrompt,resolveFocus} from '../src/core/week-choice';
+import {answerWeekend} from '../src/core/weekend';
+import {tutPick} from '../src/core/tutscene';
 
 function setup(){
   const s=newStoryGame(3);
@@ -64,4 +67,17 @@ it('하루 마감 직전에서 멈추고 다음 날 버튼은 한 번만 넘긴�
   const after=serialize(back);
   expect(act.week.next(back,70)).toBeNull(); // 연타
   expect(serialize(back)).toBe(after);
+});
+
+it('비워 둔 금요일은 기본 연습이 아니라 휴식으로 지나간다',()=>{
+  const s=confirmed(true);
+  s.day=74;s.hand=null;ensureHand(s,R); // 월~목을 지난 금요일 아침
+  if(needsChoice(s,R)==='invite')answerWeekend(s,R,s.day,false);
+  for(let k=0;k<9;k++){const x=tutPick(s,R,'morning');if(!x)break;act.tut.done(s,x.id)}
+  if(needsChoice(s,R)==='morning')act.chat.decline(s);
+  expect(needsChoice(s,R)).toBe('');
+  act.week.run(s);
+  if(s.phase==='running'){const f=focusPrompt(s,R);if(!resolveFocus(s,R,f?.current??f?.options[0]?.id))delete s.studio!.checkIn;act.week.run(s)}
+  expect([s.day,s.phase]).toEqual([74,'night']);
+  expect(s.studio!.actual?.[4]?.map(j=>j.task)).toEqual(['rest_dorm']);
 });

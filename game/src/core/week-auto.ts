@@ -91,7 +91,8 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
     if(missionPending(w))return {stop:'mission',days};
     if(cameraSlot(st,w,R)||dilemma(st,w,R)&&route(w)<0)return {stop:'choice',days}; // 단체 인사 촬영 여부 · 녹음 날 승재 답
     // DEC-197: 확정 때 비워 둔 금요일(여유)은 쉬는 날로 지나간다
-    if(!w.jobs.length&&w.plan?.daily&&st.day%7===4){w.jobs=[rest()];st.studio=w}
+    // 빈 금요일에 엔진이 넣는 기본 연습(routine)은 쓰지 않음. 직접 넣은 일 · 고정 일정(card)은 그대로
+    if(w.plan?.daily&&st.day%7===4&&!w.calendar[4]&&!w.afternoons?.[4]&&!w.jobs.some(j=>j.card)){w.jobs=[rest()];st.studio=w}
     if(!w.jobs.length)return {stop:'empty',days};
     if(w.plan?.daily){openDay(st);keepOffers(st)}
     if(preflight(st,w,R).state==='blocked'||!launch(st,w,R,true))return {stop:'blocked',days};
