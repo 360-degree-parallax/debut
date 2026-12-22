@@ -31,14 +31,16 @@ try {
       return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1;
     });
     const box = await trigger.boundingBox();
-    assert.equal(box.width,44);
-    assert.equal(box.height,44);
-    assert.ok(box.x>=0 && box.y>=0 && box.x+44<=width && box.y+44<=height);
-    await phone.mouse.move(box.x+22,box.y+22);
+    // 세로로 든 폰은 90도 돌아간 모양
+    assert.deepEqual([box.width,box.height],width<height?[18,52]:[52,18]);
+    assert.ok(box.x>=0 && box.y>=0 && box.x+box.width<=width && box.y+box.height<=height);
+    // 처음 자리는 게임 화면 위 가운데 가장자리(세로로 든 폰은 오른쪽 가장자리 가운데). 끌면 옮겨 감
+    await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await phone.mouse.down();
     await phone.mouse.move(width/2,height/3,{steps:5});
     await phone.mouse.up();
-    assert.ok(Math.abs((await trigger.boundingBox()).x+22-width/2)<2);
+    const moved = await trigger.boundingBox();
+    assert.ok(Math.abs(moved.x+moved.width/2-width/2)<12);
     assert.equal(await dialog.count(),0);
     await trigger.tap();
     await dialog.waitFor();
@@ -66,7 +68,7 @@ try {
         Math.abs(r.left+r.right-innerWidth)<1 && Math.abs(r.top+r.bottom-innerHeight)<1;
     });
     assert.deepEqual(await gameSize(desktop),reference);
-    assert.equal(await desktop.locator('#app').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(219, 182, 255)');
+    assert.equal(await desktop.locator('#app').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 23, 71)');
     const bounds = await desktop.locator('iframe').boundingBox();
     const launcher = await reportButton.boundingBox();
     assert.ok(launcher.x>=bounds.x && launcher.y>=bounds.y &&

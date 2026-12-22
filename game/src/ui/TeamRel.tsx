@@ -19,6 +19,7 @@ import { padDay } from './BookPages';
 import { seenWeek } from './chapter';
 import relmap from '../../data/relmap.json';
 import { TEAM, bigArt, cardArt, fill, pairArt, roadCards, type TeamNav } from './team-view';
+import { PRACTICE_BG } from './new-art';
 
 const T = TEAM.rel;
 const tone = (id: string) => ({ '--c': memberColor(id)?.bg ?? '#b794ff' }) as never;
@@ -175,7 +176,7 @@ export function TeamPair({ s, id, openWeek }: { s: GameState; id: string; openWe
       <h3>{T.together}</h3>
       {!shared.length && !d.causes.length && !(s.duo?.length) && <p class="t1-muted">{T.noTogether}</p>}
       <div class="t1-shared">{shared.map((x) => <button key={x.id} class="t1-photo" data-shared={x.id}
-        style={{ backgroundImage: 'url(' + portraitUrl(pictures.get(x.id) ?? 'studio/day.webp') + ')' }} onClick={() => select(x.id)}>
+        style={{ backgroundImage: 'url(' + portraitUrl(pictures.get(x.id) ?? PRACTICE_BG) + ')' }} onClick={() => select(x.id)}>
         <span><small>{seenWeek(x.day)}</small>{x.title.replace(/^(DAY|WEEK) \d+( · )?/, '')}</span></button>)}</div>
       <DuoBook s={s} focus={null} pair={[a, b]} />
       {d.causes.length > 0 && <Causes d={d} head={nbText('rel', 'causes') || '있었던 일'} />}

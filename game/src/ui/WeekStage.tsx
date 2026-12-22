@@ -9,6 +9,7 @@ import {forecast} from '../core/week-forecast';
 import {bodyMotionPath,bodyStillPath} from './bodyPath';
 import {portraitUrl} from './Face';
 import {hasArt} from '../art';
+import { ROOM_ART } from './new-art';
 
 export function WeekStage({s,w,filled,count,focus,onFocus}:{
  s:GameState;w:StudioState;filled:number;count:number;focus:string;onFocus:(id:string)=>void;
@@ -22,7 +23,7 @@ export function WeekStage({s,w,filled,count,focus,onFocus}:{
  const selected=list.filter(r=>r.ids.includes(focus));
  const unit=(n:number)=>n.toLocaleString('ko-KR')+'원';
  return <>
-  <section class="wk-stage" aria-label="연습실 멤버별 체력과 배정" style={{backgroundImage:'url('+portraitUrl('studio/'+(s.minute>=960?'night':'day')+'.webp')+')'}}>
+  <section class="wk-stage" aria-label="연습실 멤버별 체력과 배정" style={{backgroundImage:'url('+portraitUrl(ROOM_ART[s.minute>=960?'night':'day']!)+')'}}>
     <div class="wk-title"><span>{w.week?careerCalendar(s,R).label:'1주차'}</span>
      <b>{w.week?missionName(w):s.naming?.group?s.group.name:'첫 합동 연습'}</b>
      <strong>{filled} / {count}칸</strong>

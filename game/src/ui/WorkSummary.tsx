@@ -43,6 +43,7 @@ import { displayChange } from '../core/points';
 import { skillDetail } from './practice-result';
 import { WeeklyReview } from './Review';
 import './report-a.css';
+import { faceArt } from './new-art';
 
 type Run = (fn: (s: GameState) => void) => void;
 const fmt = (n: number, sign = false) => (sign && n > 0 ? '+' : '') + n.toLocaleString('ko-KR',{maximumFractionDigits:1});
@@ -97,7 +98,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
   const flip=(d:number)=>setCut(n=>(n+d+cuts.length)%cuts.length);
   const hero=shoot ? gallery ? code : 'C07' : fan ? 'C08' : meeting ? 'S06' : talk ? 'H01' : 'H04';
   const person=after.people[0], old=before.people[0];
-  const portrait='roster/pixel/member-bust/'+person?.id+'/'+(failed(c)?'tired':'neutral')+'.webp';
+  const portrait=faceArt(person?.id ?? '');
   const posts=fan ? pulseView(s,R).filter(p=>!p.scheduled && p.src?.id===c.id) : [];
   const common=(field:'stamina'|'mental',label:string)=>{
     const diffs=after.people.map((m,i)=>m[field]-before.people[i]![field]);

@@ -35,6 +35,7 @@ import { HomeScreen, type HomeScreenProps } from './Home';
 import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
 import { Studio } from './Studio';
 import { TutScene } from './TutScene';
+import { PRACTICE_BG } from './new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 export interface HomeCommon {
@@ -79,7 +80,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const art=displayed.map(slot=>{
     const j=agenda.find(row=>row.half===slot.slot)?.job;
     if(j?.task==='train_team4'||j?.task==='practice_group')return storyPath(slot.slot==='am'?'w1-10':'w1-16');
-    return (j&&activityArt(j.task,j.approach,hasArt))||'scene/practice-room.webp';
+    return (j&&activityArt(j.task,j.approach,hasArt))||PRACTICE_BG;
   });
   const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
   const news = homeNews(s, R, hero, c.todo, 3);

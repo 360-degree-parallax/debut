@@ -12,7 +12,13 @@ type Run = (f: (s: GameState) => unknown) => void;
 export const M = PT.mail;
 export const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
 /** 보낸 이 동그라미 색(목록과 메일이 같음). */
-export const hue = (name: string) => String([...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 0));
+// 보라 · 라일락 · 파랑 · 분홍 안에서(DEC-209 어두운 톤). 정해진 담당끼리는 겹치지 않고, 그 밖의 이름은 글자로 고름
+const TONES = ['#7142CA', '#3F63C9', '#B04A86', '#8E66D9', '#2F7FB8', '#C85C9E', '#5650B8', '#9A45B5', '#4C74D9', '#A8559C', '#6C58C4', '#3A6FA8'];
+const KNOWN = [...Object.values(PT.sender.area), PT.sender.system, PT.sender.default, PT.sender.outside];
+export const tone = (name: string) => {
+  const at = KNOWN.indexOf(name);
+  return TONES[(at >= 0 ? at : [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 0)) % TONES.length]!;
+};
 export const daysLeft = (s: GameState, last: number) => last <= s.day ? M.lastDay : fill(M.daysLeft, { n: String(last - s.day) });
 
 export function Gain({ d }: { d: Pick<ReplyDraft, 'money' | 'popularity'> }) {
@@ -64,7 +70,7 @@ export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: 
   const people = d.everyone ? PT.detail.everyone : d.who.join(' · ');
   const meta = !people && d.reason.includes(minutesText(d.minutes)) ? '' : [minutesText(d.minutes), people].filter(Boolean).join(' · ');
   const head = <header class="mx-head">
-    <i class="mx-av" aria-hidden="true" style={{ '--h': hue(name) }}>{name.slice(0, 1)}</i>
+    <i class="mx-av" aria-hidden="true" style={{ '--c': tone(name) }}>{name.slice(0, 1)}</i>
     <span><h2>{d.title}</h2><small>{fill(M.to, { 이름: name })}</small></span>
     {open && !done && <time>{daysLeft(s, d.expires)}</time>}
   </header>;

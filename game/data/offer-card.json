@@ -3,16 +3,16 @@
   "_note": "(자리글)이 붙은 글은 Codex가 고칠 자리. 회사 통장 문구(지출 · 수입 · 비용 없음 · 순수입 · 예상 · 정산 미정)는 pixel-card-claude.md 표를 그대로 옮김. items에 업무 id → {expense, income} 항목 이름(예: 대관비 · 출연료)을 넣으면 「지출 · 대관비 −3만원」처럼 나옴(지금은 비어 있음).",
   "backdrop": {
     "byTask": {
-      "co_report": "studio/office.webp", "co_ceo": "scene/ceo-office.webp", "ext_meeting": "studio/office.webp", "ext_fee": "studio/office.webp",
-      "pr_monitor": "studio/office.webp", "pr_statement": "studio/office.webp", "pr_fan": "studio/office.webp",
-      "sched_coord": "studio/office.webp", "care_talk": "studio/office.webp", "rel_mediate": "studio/office.webp",
-      "sched_rest": "studio/dorm.webp", "care_clinic": "studio/dorm.webp", "care_leave": "studio/dorm.webp", "care_dinner": "scene/dorm-lounge.webp",
-      "rel_meal": "scene/dorm-lounge.webp", "lesson_ext": "studio/record.webp", "song_rehearsal": "studio/day.webp",
-      "field_escort": "studio/tv.webp", "field_shoot": "studio/tv.webp", "ad_small": "studio/tv.webp", "ad_big": "studio/tv.webp",
-      "variety_solo": "studio/tv.webp", "fan_meeting": "studio/tv.webp", "concert_door": "studio/tv.webp", "overseas_offer": "studio/tv.webp"
+      "co_report": "scene/portrait/ilshin-office.webp", "co_ceo": "scene/portrait/ceo-office.webp", "ext_meeting": "scene/portrait/ilshin-office.webp", "ext_fee": "scene/portrait/ilshin-office.webp",
+      "pr_monitor": "scene/portrait/ilshin-office.webp", "pr_statement": "scene/portrait/ilshin-office.webp", "pr_fan": "scene/portrait/ilshin-office.webp",
+      "sched_coord": "scene/portrait/ilshin-office.webp", "care_talk": "scene/portrait/ilshin-office.webp", "rel_mediate": "scene/portrait/ilshin-office.webp",
+      "sched_rest": "art/story/dorm-pm.webp", "care_clinic": "art/story/dorm-pm.webp", "care_leave": "art/story/dorm-pm.webp", "care_dinner": "art/story/dorm-pm.webp",
+      "rel_meal": "art/story/dorm-pm.webp", "lesson_ext": "scene/portrait/recording-booth.webp", "song_rehearsal": "scene/portrait/practice-room.webp",
+      "field_escort": "scene/portrait/backstage.webp", "field_shoot": "scene/portrait/backstage.webp", "ad_small": "scene/portrait/backstage.webp", "ad_big": "scene/portrait/backstage.webp",
+      "variety_solo": "scene/portrait/backstage.webp", "fan_meeting": "scene/portrait/backstage.webp", "concert_door": "scene/portrait/backstage.webp", "overseas_offer": "scene/portrait/backstage.webp"
     },
-    "byArea": { "실력": "studio/day.webp", "컨디션": "studio/dorm.webp", "관계": "scene/dorm-lounge.webp", "현장": "studio/tv.webp", "대외": "studio/office.webp", "여론": "studio/office.webp", "회사": "studio/office.webp", "일정": "studio/office.webp" },
-    "default": "studio/day.webp"
+    "byArea": { "실력": "scene/portrait/practice-room.webp", "컨디션": "art/story/dorm-pm.webp", "관계": "art/story/dorm-pm.webp", "현장": "scene/portrait/backstage.webp", "대외": "scene/portrait/ilshin-office.webp", "여론": "scene/portrait/ilshin-office.webp", "회사": "scene/portrait/ilshin-office.webp", "일정": "scene/portrait/ilshin-office.webp" },
+    "default": "scene/portrait/practice-room.webp"
   },
   "items": {},
   "money": {

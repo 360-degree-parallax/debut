@@ -1,7 +1,8 @@
 // LINK 연락처는 표시명이 아닌 저장된 방/화자 ID로 구분한다.
+import { CEO_FACE } from './new-art';
 // 주말의 실명 인맥과 직함만 같은 업무 연락처는 다른 사람이다.
 const contacts = new Map<string,string>([
-  ['ceo','roster/pixel/npc-bust/ceo/neutral.webp'],
+  ['ceo',CEO_FACE],
   ['applicant','art/link-pfp/contacts/applicant.webp'],
   ['crew','art/link-pfp/contacts/crew.webp'],
   ['family:T01','art/link-pfp/contacts/family-T01.webp'],

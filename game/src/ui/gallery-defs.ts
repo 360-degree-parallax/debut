@@ -11,6 +11,7 @@ import type { GameState } from '../core/model';
 import { castArt } from './link-cast';
 import { photos } from './link-frames';
 import { general, hobbies } from './StoryArt';
+import { takeArt } from './new-art';
 
 export interface GalleryDef {
   id: string; image: string; who: string; title: string; source: string; group: boolean;
@@ -33,7 +34,7 @@ const TPL_LIVE: Record<string, 'cat' | 'bus' | 'tea'> = { lf_cat: 'cat', lf_wind
 
 export const GALLERY: GalleryDef[] = [
   {id:GROUP_SHOT,image:PRACTICE_GROUP_VN_ART,who:'단체',title:'첫 합동 연습',source:'스토리',group:true},
-  {id:RECORD_PHOTO,image:'first-takes/T01.webp',who:'T01',title:'첫 녹음',source:'스토리',group:false},
+  {id:RECORD_PHOTO,image:takeArt('T01'),who:'T01',title:'첫 녹음',source:'스토리',group:false},
   ...(Object.entries(TPL_LIVE).flatMap(([tpl, key]) => M.map((m) => ({ id: `live:${key}:${m}`, image: live(key), who: m, title: photos[key][0], source: SRC.photo, group: false, tpl })))),
   ...M.map((m) => ({ id: `live:${m}`, image: live(m), who: m, title: photos[m][0], source: SRC.photo, group: false })),
   ...[...general.entries()].flatMap(([tpl, title]) => M.map((m) => ({ id: `story:${tpl}:${m}`, image: story(tpl), who: m, title, source: SRC.photo, group: false }))),

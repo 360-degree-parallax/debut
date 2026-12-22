@@ -98,7 +98,7 @@ export function MondayGoals({s,run}:{s:GameState;run:Run}){
   return <section class="df df-monday" style={{'--df-art':cssUrl('scene/portrait/practice-room.webp')}}>
     <Head s={s} extra={<button class="df-manual" onClick={()=>{setManual(true);setEdited(true)}}>직접 바꾸기</button>}><Goals s={s} after={picked&&{skill:points(picked.skill,R),popularity:picked.popularity}}/></Head>
     <div class="df-title"><h1>이번 주는 어떤 한 주로 할까?</h1>
-      {error&&<p role="alert">{error}</p>}</div>
+      {error&&<p role="alert">{error}</p>}{w.left?.map(t=><p key={t} role="status">{t}</p>)}</div>
     <div class="df-cards">{list.map((x,i)=>{
       const blocked=m!.blocked.includes(x.id),p=previews[x.id];
       const skill=p?points(p.skill,R)-points(p.skillFrom,R):0;
@@ -208,6 +208,7 @@ export function DayScreen({s,run,todo,mailItem}:{s:GameState;run:Run;todo?:{key:
       extra={story?{title:story.title!,cta:'이야기',open:()=>{setToast(undefined);setExtra('story')}}
         :after?{title:afterTitle(after),cta:'잠깐 보기',open:()=>{setToast(undefined);run(readAfter);setExtra('after')}}
         :moment?{title:moment.title!,cta:'잠깐 보기',open:()=>{setToast(undefined);setExtra('moment')}}:undefined}/>
+    {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
     {(approvals.length>0||waiting.length>0||blocked&&todo&&todo.length>0)&&<ul class="df-todo">
       {waiting.map(i=><li key={i.uid}><button onClick={()=>{setToast(undefined);setAnswer(i.uid)}}>답할 일 · {incidentDef(i.id)?.title}　›</button></li>)}
       {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}

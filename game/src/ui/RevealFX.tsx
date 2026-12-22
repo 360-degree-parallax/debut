@@ -14,6 +14,7 @@ import { ResultBody, ResultTop } from './ResultCard';
 import { useBack } from './navigation';
 import { reviewBadge, type Review } from './reveal-flow';
 import './reveal-fx.css';
+import { OFFICE_BG, takeArt } from './new-art';
 
 function Stage({children,kind,label,close}:{children:ComponentChildren;kind:string;label:string;close:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null);
@@ -74,7 +75,7 @@ export function IdolReveal({s,rows,finish}:{s:GameState;rows:Review[];finish:()=
             <i style={{left:(i*39+9)%98+'%',top:(i*17+4)%94+'%',fontSize:[.6,1.4,.5,.7,.92][i%5]+'em',animationDelay:-(i%9)*.35+'s'}}>✦</i>)}</div>
           <div class="card"><div class="reverse"><Medal star={badge.top} side="dbx-back"/></div>
             <div class="cardFace"><div class="portrait">
-              {cast[id]?<img src={portraitUrl('first-takes/'+id+'.webp')} alt={name}/>:<MemberFace id={id} size={132}/>}
+              {cast[id]?<img src={portraitUrl(takeArt(id))} alt={name}/>:<MemberFace id={id} size={132}/>}
               <div class="inset"/><div class="cat"><span>DEBUT</span><span>{index+1} / {rows.length}</span></div>
               <div class="ribbon"/><div class="sig">{en}<small>{name}</small></div>
             </div></div>
@@ -105,7 +106,7 @@ export function PhotoReward({s,run,leave}:{s:GameState;run:(f:(x:GameState)=>voi
   const name=s.members.find(m=>m.id==='T01')?.name??'표승재';
   return <Stage kind={'dbx-photo'+(zoom?' zoom':'')} label="첫 녹음" close={()=>zoom?setZoom(false):leave(false)}>
     <button class="fullPic" onClick={()=>setZoom(!zoom)} aria-label={zoom?'원본 닫기':'원본 감상'}>
-      <img src={portraitUrl('first-takes/T01.webp')} alt="첫 녹음"/></button>
+      <img src={portraitUrl(takeArt('T01'))} alt="첫 녹음"/></button>
     <div class="photoCorners"><i/><i/><i/><i/></div><div class="lightLeak"/>
     <div class="photoTop"><span>▧　새 사진을 얻었어요</span><small>STORY　/　01</small></div>
     <div class="picBottom"><div><span>{name}<i/>DAY {day}</span><h1>첫 녹음</h1></div>
@@ -136,7 +137,7 @@ export function DiceFX({roll,ms,onDone,card,s}:{roll:Roll;ms:number;onDone:()=>v
   const good=roll.grade==='success'||roll.grade==='great';
   const label=roll.skill?(SKILL_NAME[roll.skill]??roll.skill)+' 판정':'판정';
   return <div class={'dbx-die '+(card?'major':'inline')+(landed?(good?' won':' lost'):' rolling')}
-      style={{'--c':landed?color:'#c9c6ff','--z':z,'--ms':ms+'ms',backgroundImage:card?'linear-gradient(90deg,#131125ce,#151429fa 78%),url('+portraitUrl('scene/ceo-office.webp')+')':undefined}}>
+      style={{'--c':landed?color:'#c9c6ff','--z':z,'--ms':ms+'ms',backgroundImage:card?'linear-gradient(90deg,#131125ce,#151429fa 78%),url('+portraitUrl(OFFICE_BG)+')':undefined}}>
     {!landed&&<button class="dbx-jump" aria-label="판정 결과 바로 보기" onClick={()=>card?land(true):onDone()}/>}
     <div class="scene" aria-hidden="true"><div class="ring"/>
       <div class="cube">{['rotateY(0deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(90deg)','rotateY(180deg)'].map((r,j)=>

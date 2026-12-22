@@ -24,7 +24,7 @@
 .post.mx .po-tag[data-state=booked]{color:#bafffc}
 .post.mx .po-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#bafffc;align-self:flex-start}
 .post.mx .po-row .pfp{flex:none;width:36px;height:36px}
-.post.mx .mx-av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:hsl(var(--h,285) 45% 48%);color:#fff;font:800 14px var(--font-ko);font-style:normal}
+.post.mx .mx-av{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--c,#7142ca);color:#fff;font:800 14px var(--font-ko);font-style:normal}
 .post.mx .po-empty{padding:12px;font-size:13px;color:#cdbfe6}
 .wrap.app .post.mx .mx-thread{position:relative;z-index:2;grid-column:3;grid-row:2;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:0}
 .post.mx .mx-card{flex:none;margin:0;padding:0;border:1px solid #ffffff2e;border-radius:16px;background:#221440f2;color:#f6f1ff;overflow:hidden}
@@ -33,7 +33,7 @@
 .wrap.app .post.mx .mx-head h2{margin:0;font-size:15px;line-height:1.35;color:#fff}
 .post.mx .mx-head small{font-size:11px;color:#cdbfe6}
 .post.mx .mx-head time{flex:none;font-size:12px;font-weight:700;color:#ffc4f0}
-.post.mx .mx-card.is-past{opacity:.6}
+.wrap.app .post.mx .mx-card.is-past{background:#1b1235f2}
 .post.mx .is-past .mx-head{border:0}
 .post.mx .mx-body{padding:8px 12px;font-size:13px;line-height:1.55}
 .post.mx .mx-body p{margin:0 0 4px}

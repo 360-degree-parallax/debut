@@ -12,6 +12,7 @@ import {VnStage,type VnLine} from './VnStage';
 import {portraitUrl} from './Face';
 import scenes from '../../data/week2-intros.json';
 import './weekly-mission.css';
+import { faceArt } from './new-art';
 
 type Props={s:GameState;run:(fn:(s:GameState)=>unknown)=>void;state:MissionWeek};
 const scene=(id:string)=>scenes[id as keyof typeof scenes];
@@ -25,7 +26,7 @@ export function MissionPicker({s,state,run}:Props){
     {list.map((m,n)=>{
       const blocked=state.blocked.includes(m.id);
       const who=scene(m.id)?.who;
-      const art=who?'roster/pixel/member-bust/'+who+'/neutral.webp':m.task&&(activityArt(m.task,m.approach,hasArt)??backdropOf(m.task,hasArt));
+      const art=who?faceArt(who):m.task&&(activityArt(m.task,m.approach,hasArt)??backdropOf(m.task,hasArt));
       return <button key={m.id} disabled={blocked} class="wm-opt" aria-pressed={pick===m.id} data-mission={m.id} onClick={()=>set(m.id)}>
         {art?<img src={portraitUrl(art)} alt=""/>:<span class="wm-num">0{n+1}</span>}
         <span><strong>{m.name}</strong><small>{m.condition}</small>

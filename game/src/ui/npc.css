@@ -20,3 +20,5 @@
 .scene-npc.face { display: block; width: 48px; height: 48px; }
 .scene-npc.face .dotface { width: 48px; height: 48px; }
 @media (min-height: 1000px) { .run-scene { height: 200px; } .scene-npc.face { width: 96px; height: 96px; } .scene-npc.face .dotface { width: 96px; height: 96px; } }
+/* 트레이너 · 선배는 큰 그림을 줄여 씀 */
+.npc-face.npc-photo { image-rendering: auto; object-fit: cover; }

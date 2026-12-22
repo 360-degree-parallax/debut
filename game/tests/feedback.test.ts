@@ -51,14 +51,14 @@ describe('feedback device and private transport', () => {
 
 
 describe('floating feedback button', () => {
-  it('keeps the full 44px target inside the safe edges after rotation', () => {
-    expect(feedbackPosition(844,390,false,[0,34,0,0])).toMatchObject({left:8,top:173});
-    expect(feedbackPosition(844,390,false,[0,0,0,34])).toMatchObject({left:42});
-    expect(feedbackPosition(390,844,true,[47,0,34,0])).toMatchObject({top:55});
+  it('sits at the top center and stays inside the safe edges after rotation', () => {
+    expect(feedbackPosition(844,390,false,[0,34,0,0])).toMatchObject({left:396,top:0});
+    expect(feedbackPosition(844,390,false,[0,0,0,34],{x:0,y:100})).toMatchObject({left:34,top:100});
+    expect(feedbackPosition(390,844,true,[47,0,34,0])).toMatchObject({left:390,top:396});
     expect(feedbackPosition(390,844,true,[47,0,34,0],{x:-20,y:500}))
-      .toMatchObject({left:52,top:55});
+      .toMatchObject({left:18,top:47});
     expect(feedbackPosition(568,320,false,[0,20,10,0],{x:700,y:500}))
-      .toMatchObject({left:496,top:258});
+      .toMatchObject({left:496,top:292});
   });
   it('remembers a dragged spot and ignores broken values', () => {
     expect(readFeedbackSpot('{"x":0.5,"y":0.2}')).toEqual({x:.5,y:.2});

@@ -9,13 +9,14 @@ import { hasArt } from '../art';
 import { VnStage } from './VnStage';
 import { npcBodyHas } from './Npc';
 import './mock-eval.css';
+import { OFFICE_BG } from './new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
 export function MockEval({ s, run }: { s: GameState; run: Run }) {
   const v = mockView(s, R);
   if (!v) return null;
-  const scene = 'scene/ceo-office.webp';
+  const scene = OFFICE_BG;
   return (
     <VnStage state={s}
       label={v.who}

@@ -24,6 +24,7 @@ import { growthReport } from '../core/week-growth';
 import { OPENING_TEXT } from '../core/opening';
 import './report-a.css';
 import './monthreport.css';
+import { CEO_FACE } from './new-art';
 
 function Meter({ label, value, max, cash = false }: { label: string; value: number; max: number; cash?: boolean }) {
   return <div class="rv-meter"><span>{label}</span>
@@ -99,9 +100,8 @@ export function CashReview({ book }: Pick<MonthReport,'book'>) {
 }
 
 export function Signature({ stamp, memo }: { stamp:ReportStamp; memo:string }) {
-  const face = {ok:'smile', hold:'pensive', no:'stern'}[stamp];
   return <div class="rv-sign mr-memo" role="status">
-    <img width="64" height="64" alt="대표" src={portraitUrl('roster/pixel/npc-bust/ceo/'+face+'.webp')}/>
+    <img width="64" height="64" alt="대표" src={portraitUrl(CEO_FACE)}/>
     <span>{memo}</span>
   </div>;
 }

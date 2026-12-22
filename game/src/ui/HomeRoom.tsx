@@ -14,6 +14,7 @@ import {bodyMotionPath,bodyStillPath} from './bodyPath';
 import {Sheet} from './kit';
 import type {SchedSlot} from './home-view';
 import './home-room.css';
+import { ROOM_ART } from './new-art';
 
 type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;open:(x:SchedSlot)=>void;
   duo?:ComponentChildren;art:string[];urgent?:ComponentChildren;preview:boolean;paused:boolean};
@@ -54,7 +55,7 @@ function StudioTalk({s,paused}:{s:GameState;paused:boolean}){
  };
  const hour=Math.floor(s.minute/60);
  const clock=[hour,s.minute%60].map(n=>String(n).padStart(2,'0')).join(':');
- return <section class="h6-room" style={{backgroundImage:'url('+portraitUrl('studio/'+(hour>=16?'night':'day')+'.webp')+')'}}>
+ return <section class="h6-room" style={{backgroundImage:'url('+portraitUrl(ROOM_ART[hour>=16?'night':'day']!)+')'}}>
    <small class={pos<2?'right':''}><span>연습실　</span>{clock}</small>
    <button class="h6-talk" onClick={next} aria-label={s.members.find(m=>m.id===id)?.name+' · '+speech+' · 다음 대화'}
      style={{'--x':x+'cqw'}}>{speech}</button>

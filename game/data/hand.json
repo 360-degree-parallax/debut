@@ -76,7 +76,7 @@
     { "task": "ext_meeting", "approach": "small", "reason": ["지역 행사 담당자가 미팅을 청했다.", "대학 축제 섭외 담당자 번호를 받았다."] },
     { "task": "ext_fee", "when": ["debuted"], "approach": "accept", "reason": ["출연 제안이 왔다. 출연료 칸이 아직 비어 있다."] },
     { "task": "pr_fan", "approach": "live", "pick": "comm", "reason": ["팬 카페에 {이름} 라이브를 기다리는 글이 늘었다."] },
-    { "task": "ad_small", "when": ["debuted"], "tier": "mid", "approach": "fit", "reason": ["제품 촬영 문의이 왔다."] },
+    { "task": "ad_small", "when": ["debuted"], "tier": "mid", "approach": "fit", "reason": ["제품 촬영 문의가 왔다."] },
     { "task": "fan_meeting", "when": ["debuted"], "tier": "mid", "approach": "small", "reason": ["주말에 대관이 하나 비었다. 객석부터 잡아 달란다."] },
     { "task": "variety_solo", "when": ["debuted"], "tier": "high", "approach": "talk", "reason": ["단독 예능 섭외가 왔다."] },
     { "task": "ad_big", "when": ["debuted"], "tier": "high", "approach": "fit", "reason": ["브랜드 캠페인이 왔다."] },

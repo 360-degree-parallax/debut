@@ -13,8 +13,7 @@ images = [
     'scene/portrait/ilshin-stairs.webp',
     'scene/portrait/ilshin-stairs.sm.webp',
     'scene/portrait/ceo-office.webp',
-    'scene/ceo-office.webp',
-    'roster/pixel/npc-bust/ceo/neutral.webp',
+    'roster/pixel/npc/ceo.webp',
     *[f'roster/pixel/member-bust/{member}/neutral.webp'
       for member in ('T01', 'T02', 'T03', 'T20')],
 ]
