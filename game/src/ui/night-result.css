@@ -40,6 +40,7 @@ body>.vn.result-rel .rf-msg{bottom:14%}
 /* 「하루 마치기」와 아래 메뉴 사이 간격 */
 .wrap.app.tab-today .ws.night.ws-night-a:has(>.ra-grid){padding-bottom:9px;box-sizing:border-box}
 .wrap.app.tab-today .ws.night.ws-night-a>.ra-actions{margin-top:5px}
+.wrap.app .ws.night.ws-night-a .ra-member>strong{white-space:nowrap}
 
 /* 월말 결재 보고서(DEC-137): 흰 종이에 흰 글씨가 되던 것 → 어두운 톤. 배치는 그대로, 색만 */
 .wrap.app .modal-card:has(.mbook.mr){
