@@ -138,6 +138,10 @@ export interface Rules {
     offers: { acts: Record<string,string>; longShare: number };
     /** DEC-178 블록 목록에 보이기 시작하는 날(내부 day). */
     fromDay: { fanlive: number; offer: number; open: number };
+    /** DEC-196 데뷔 전 인기 눈금: at에 처음 닿으면 task 제안 한 번 */
+    milestones: { at: number; task: string }[];
+    /** DEC-196 주간 블록 숏폼 촬영 성공: 멤버 한 명 · 한 칸당 데뷔 전 인기 */
+    shortformPopularity: number;
     text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; /** 평일 확정을 막는 빈칸 안내({blocks} = 「월 · 화 빈칸 3칸」) */ gap: string; desc: Record<string,string> } };
   studio: StudioRules;
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */

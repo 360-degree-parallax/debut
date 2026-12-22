@@ -88,6 +88,8 @@ export interface MemberArcState {
 }
 
 export interface ChatState {
+  sceneRng?:number;
+  sceneNext?:{room:string;day:number;text:string;source:string}[];
   callbacks?: ChatCall[];
   phoneFollow?: {day:number;id:string;room:string;manager?:string;text:string}[];
   day: number; // 오늘 몫을 정한 날

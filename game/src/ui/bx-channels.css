@@ -23,30 +23,6 @@
 .wrap.app .home-a .photo-home .ph-dock button.ph-start.mainbtn.go:disabled{
  background:var(--fl-disabled-bg);color:var(--fl-disabled-ink)
 }
-.wrap.app .studio .wb .week-tickets button.week-art.is-empty{
- background:linear-gradient(150deg,var(--fl-pearl),color-mix(in srgb,var(--fl-lilac) 22%,white));
- color:var(--fl-plum);border:1px dashed #ad8bd0;box-shadow:none
-}
-.wrap.app .studio .wb .week-art.is-empty b{
- color:var(--fl-plum);background:color-mix(in srgb,var(--fl-lilac) 42%,white)
-}
-.wrap.app .studio .wb .week-art.is-empty strong{font-size:clamp(13px,1.64cqw,18px);text-shadow:none}
-.wrap.app .studio .wb .week-art.is-empty:hover{
- border-color:var(--fl-violet);background:color-mix(in srgb,var(--fl-lilac) 32%,white)
-}
-.wrap.app .studio .wb .week-art:not(.is-empty):not(:disabled){
- box-shadow:inset 0 0 0 1px #ffffff52,0 5px 14px #36235d29
-}
-.wrap.app .studio .wb .week-art:disabled{
- box-shadow:none
-}
-.wrap.app .studio .wb .week-art:disabled:not([style]){
- background-color:var(--fl-disabled-bg);color:var(--fl-disabled-ink)
-}
-.wrap.app .studio .wb .week-art:disabled:not([style]) b{
- background:var(--fl-disabled-bg);color:var(--fl-disabled-ink)
-}
-.wrap.app .studio .wb .week-art:disabled:not([style]) strong{text-shadow:none}
 .wrap.app .studio .week-a-overview .wa-grid.wk-grid .wg-row button.wa-slot.empty:not(.fixed){
  background:color-mix(in srgb,var(--fl-lilac) 14%,var(--fl-pearl));
  color:var(--fl-plum);border:1px dashed #bda3d9

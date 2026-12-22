@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 21; // 21: LINK 생활 대화 · 공유와 반응. // 20: 확인 전 결과 창 · 주말 장면(pendingResult · pendingFees · pendingScene, 저장 호환은 배포 전까지 풀어 둠). 19: 실력 표시 기록 10,000점 환산. // 18: 공백기 주간 화면(GameState.week) 삭제 — 공백기도 하루 모드 주간표로 돈다(PR #237, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 22; // 22: 인기 눈금 제안 기록(HandState.milestones · HandCard.milestone, DEC-196) · 숏폼 촬영 표시(TaskOrder.shortform). // 21: LINK 생활 대화 · 공유와 반응. // 20: 확인 전 결과 창 · 주말 장면(pendingResult · pendingFees · pendingScene, 저장 호환은 배포 전까지 풀어 둠). 19: 실력 표시 기록 10,000점 환산. // 18: 공백기 주간 화면(GameState.week) 삭제 — 공백기도 하루 모드 주간표로 돈다(PR #237, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -104,7 +104,9 @@ export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
   ending?: import('./ending').Prep;
-  alongside?: Pick<TaskOrder,'task'|'approach'|'members'>[];
+  alongside?: Pick<TaskOrder,'task'|'approach'|'members'|'shortform'>[];
+  /** DEC-196 주간 블록 「숏폼 촬영」으로 넣은 일. 성공하면 데뷔 전 인기가 조금 오름(rules weekBlocks.shortformPopularity). 다른 편집 길의 카메라 연습에는 없음 */
+  shortform?: true;
   watch?: boolean;
   concurrent?: boolean; // 파생 결과. 시간과 자동 활동은 대표 주문에서 한 번만 처리
   uid: string; // 큐 안에서 유일
@@ -463,6 +465,8 @@ export interface HandCard {
   reason: string; // 왜 지금인지 한 줄(숫자 없음)
   need: string | null; // 급한 일이면 data/hand.json urgent id
   day: number; // 들어온 날
+  /** DEC-196 인기 눈금을 처음 넘겨 들어온 제안: 꽉 참 · 다시 뽑기에서 밀지 않음 */
+  milestone?: true;
   expires: number; // 이 날까지 쓸 수 있음
   /** 결과 후속 대응 카드면 그 결과 기록 id(followup.ts, 선택 칸) */
   follow?: string;
@@ -484,6 +488,8 @@ export interface HandState {
   day: number; // 마지막으로 카드를 받은 날
   seq: number;
   cards: HandCard[];
+  /** DEC-196 이미 제안을 받은 인기 눈금(rules weekBlocks.milestones의 at). 못 넣고 지나가도 다시 주지 않음 */
+  milestones?: number[];
   rerolls: number; // 오늘 쓴 다시 뽑기
   slots: Record<SlotId, SlotPick | null>;
   played: Partial<Record<SlotId, HandCard>>; // 오늘 칸에 걸어 손패에서 뺀 카드(사건이 칸을 쓰면 되돌림)

@@ -296,7 +296,7 @@ function splitPractice(s:GameState,w:StudioState,job:Job,index:number,R:Rules){
     !['train_team4','train_solo'].includes(old.task)||w.pinned?.includes((s.day%7)+'-'+weekTimes(w.jobs,R)[index]!.half))return;
   const parts=bundle(old);
   if(!parts.some(j=>j.members.includes(id))||parts.some(j=>j.task!==old.task))return;
-  const alongside=parts.map(({task,approach,members})=>({task,approach,members:members.filter(m=>m!==id)})).filter(j=>j.members.length);
+  const alongside=parts.map(({task,approach,members,shortform})=>({task,approach,members:members.filter(m=>m!==id),...(shortform?{shortform}:{})})).filter(j=>j.members.length);
   if(!alongside.length)return;
   const jobs=w.jobs.map((j,i)=>i===index?{...job,half:old.half,alongside}:j);
   const next={...w,jobs};

@@ -62,7 +62,7 @@ try {
     await block.click({timeout:10000});
     await click(/^콘텐츠$/);
     await click('작업실');
-    await click('배정하기');
+    await click('에 넣기');
     await block.waitFor();
     assert.match(await block.innerText(),/작업실/);
     assert.deepEqual(errors,[]);

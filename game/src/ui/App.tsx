@@ -1,7 +1,7 @@
 import {deliverStory} from '../core/story-channels';
 import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
-import {WeekPost} from './MemberWeek';
+import {WeekPost} from './WeekBlocks';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
 import {ShowRecap} from './ShowDesk';
