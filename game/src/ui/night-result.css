@@ -63,3 +63,15 @@ body>.vn.result-rel .rf-msg{bottom:14%}
 .wrap.app .modal-card .mbook.mr button.primary{background:var(--fl-action);color:#fff;border:1.5px solid var(--fl-mint)}
 .wrap.app .modal-card .mbook.mr button:disabled{opacity:.45}
 .wrap.app .modal-card .mbook.mr :is(.chip,.badge,.gmark+.chip){background:#7142CA59;color:#fff;border-color:transparent}
+/* 정산 위에 뜨는 「하루를 마칠까요?」 창도 어두운 톤(위 토큰이 흰 글씨라 흰 창이면 안 읽힘) */
+.wrap.app .ws-night-a dialog.ds-sheet.end-day{background:#1B1235;color:#fff}
+.wrap.app .ws-night-a dialog.ds-sheet.end-day h2{color:#fff}
+.wrap.app .ws-night-a dialog.ds-sheet.end-day li small{color:#D5C9EA}
+.wrap.app .ws-night-a dialog.ds-sheet.end-day button{background:#ffffff14;border-color:#ffffff59;color:#fff}
+.wrap.app .ws-night-a dialog.ds-sheet.end-day footer button.end-go{background:var(--fl-action);border-color:var(--fl-mint)}
+.wrap.app .ws-night-a dialog.ds-sheet.end-day footer button.end-go:disabled{background:#ffffff0f;border-color:#ffffff2e;color:#c9bde0}
+.wrap.app .ws-night-a dialog.ws-sheet .ws-cashflow{background:#241747!important;color:#fff;border-color:#ffffff2e;border-radius:12px;padding:10px 12px}
+.wrap.app .ws-night-a dialog.ws-sheet .ws-cashflow :is(strong,b,span,small,p,div){color:inherit}
+.wrap.app .ws-night-a dialog.ws-sheet .ws-cashflow :is(small,summary){color:#D5C9EA}
+.wrap.app .ws-night-a dialog.ws-sheet .ws-accent{color:#DBB6FF!important}
+.wrap.app .ws-night-a dialog.ws-sheet .ws-cashflow :is(h3,h4,summary){color:#D5C9EA!important;opacity:1}
