@@ -1,9 +1,9 @@
+import { SAVE_VERSION } from '../src/core/model';
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
 import { deserialize, serialize } from '../src/core/save';
 import type { GameState } from '../src/core/model';
-import { SAVE_VERSION } from '../src/core/model';
 import {
   canNegotiate, ensureCareer, influenceBand, monthEndReview, negotiate, promote, promotionCheck, raiseSalary, refreshInfluence,
   tenureMonths, trustBand,

@@ -1,10 +1,10 @@
+import { SAVE_VERSION } from '../src/core/model';
 import {it,expect} from 'vitest';
 import {act,newStoryGame,R,F} from '../src/game';
 import {selectActivity,doActivity,answerWeekendStory,finishWeekendStory,weekendShelf,pendingWeekendScene,weekendStage,weekendInvite,answerWeekend} from '../src/core/weekend';
 import {draft} from '../src/core/studio';
 import {serialize,deserialize} from '../src/core/save';
 import type {GameState} from '../src/core/model';
-import { SAVE_VERSION } from '../src/core/model';
 import data from '../data/weekend-scenes.json';
 
 function setup(day=12){

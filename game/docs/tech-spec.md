@@ -213,6 +213,8 @@ game/
 | 검사합 | 손으로 고친 흔적만 알림(`edited`). 막지 않음 |
 | 화면 층 | 글을 파일 · 클립보드로 옮기는 일은 화면이 함(엔진은 DOM 없음) |
 
+**25판(DEC-204)** · `activity.today`(오늘 보여 줄 무대와 진행 단계) · `activity.endings`(엔딩에 잡은 기록) · `lockerWeek` · `boardWeek` · `WeekRank`의 `parts` · `total` · `podium` · `fans` · `first`. 24판까지의 순위 기록은 본 것으로 옮긴다. 음악방송 날 규칙은 `src/core/stage-day.ts`(화면 · 브라우저 API 없음), 화면은 `pendingActivity`의 `show` · `rank`를 `ui/StageDay.tsx`가 그린다.
+
 ## 16. 시험 fixture · 값 상태
 - 시험용 값은 `fixtures/test-start.json`만(멤버 3명 · 관계 시작값 · 시험판 속도). 창업 판은 fixture의 멤버를 쓰지 않음(옛 시작은 개발자 도구 「빠른 시작」 · 테스트).
 - `npm run check` = 타입 검사 + Vitest + `tools/check-config.mjs`(status 없는 값 차단).
@@ -805,7 +807,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 ## 60. 월말 평가 화면 (DEC-205, 2026-12-22)
 
 - 범위: 첫째 · 둘째 월말 평가만(`EvalScene.debut === false`이고 `month`가 있는 기록). 데뷔 평가 · 모의 평가 · 연장과 `month` 없는 기록은 `EvalScene.tsx`의 예전 화면.
-- 저장: `EvalScene.month`(`MonthEval`, 선택 칸, `SAVE_VERSION` 25). 평가를 판정하는 밤에 `month-eval.ts monthEvalRecord`가 적음: 멤버별 `from` · `now`(본업 셋), 왼쪽 팀 평균, 지난 통과 여부, 고른 멤버, 오른 의욕, 진행 단계(`compare` → `order` → `grow`(`at`) → `result`). `from`은 첫 평가면 `opening.baseline.skills`(TEAM의 늘어난 만큼과 같은 값), 둘째면 지난 평가의 `now`.
+- 저장: `EvalScene.month`(`MonthEval`, 선택 칸, `SAVE_VERSION` 26). 평가를 판정하는 밤에 `month-eval.ts monthEvalRecord`가 적음: 멤버별 `from` · `now`(본업 셋), 왼쪽 팀 평균, 지난 통과 여부, 고른 멤버, 오른 의욕, 진행 단계(`compare` → `order` → `grow`(`at`) → `result`). `from`은 첫 평가면 `opening.baseline.skills`(TEAM의 늘어난 만큼과 같은 값), 둘째면 지난 평가의 `now`.
 - 진행: `act.evalStart` · `evalFirst` · `evalNext(at)` · `evalSkip` · `closeEval`. 같은 입력이 두 번 와도 한 번만. 의욕은 `evalFirst`에서만 오름(rules `opening.evalFirst`, 가안).
 - 팀 점수 줄: 끝난 멤버의 본업 평균 합 ÷ 인원, 마지막은 판정에 쓴 `avg` 그대로. 월말 미달은 반올림해도 기준보다 낮게 적음.
 - 화면: `src/ui/MonthEval.tsx`, 글 자리 `data/morning.json` `eval.turn`(멤버 × 평가 두 번, 빈 칸) · `eval.month`.
