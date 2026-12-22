@@ -13,7 +13,7 @@ import { question, questionId, planOf, workAction, workLine } from '../core/call
 import { LinkMailPrompt } from './LinkShare';
 import { Pfp } from './Pfp';
 import { portraitUrl } from './Face';
-import { M, OfferThread, daysLeft, fill, hue } from './post-thread';
+import { M, OfferThread, daysLeft, fill, tone } from './post-thread';
 import './post.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -88,7 +88,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
           const due = r.bucket === 'need' && r.deadline !== null ? daysLeft(s, Math.floor(r.deadline / 1440)) : (PT.state as Record<string, string>)[r.state];
           return <li key={r.id}>
             <button type="button" class="po-row" aria-current={current?.id === r.id} data-state={r.state} data-unread={r.unread ? 'yes' : undefined} data-case={r.id} onClick={() => open(r)}>
-              {r.face ? <Pfp who={r.face} size={36} /> : <i class="mx-av" aria-hidden="true" style={{ '--h': hue(r.senderName) }}>{r.senderName.slice(0, 1)}</i>}
+              {r.face ? <Pfp who={r.face} size={36} /> : <i class="mx-av" aria-hidden="true" style={{ '--c': tone(r.senderName) }}>{r.senderName.slice(0, 1)}</i>}
               <span class="po-main"><span class="po-sub">{r.senderName}</span><b>{r.title}</b><span class="po-tag" data-state={r.state}>{due}</span></span>
               {r.unread && <i class="po-dot" role="img" aria-label={PT.row.unread} />}
             </button>
