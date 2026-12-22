@@ -75,6 +75,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     }
     return {...s,version:21};
   },
+  // 23 → 24: 진행 중인 옛 주말 장면은 원래 형태로 마친다. 새 선택은 다음 활동부터.
+  23: (s) => ({ ...s, version: 24 }),
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),

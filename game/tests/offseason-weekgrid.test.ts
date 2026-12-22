@@ -75,14 +75,14 @@ it('공백기 날에도 밤 회복과 하루 사건 검사가 돈다(옛 화면�
   expect(s.members.some((m) => m.state.stamina > 40)).toBe(true);
 });
 
-it('옛 저장(17판)의 공백기 주간 칸은 버리고 22판으로 이어진다', () => {
-  expect(SAVE_VERSION).toBe(23);
+it('옛 저장(17판)의 공백기 주간 칸은 버리고 24판으로 이어진다', () => {
+  expect(SAVE_VERSION).toBe(24);
   const s = debuted();
   const old = JSON.parse(serialize(s));
   old.version = 17;
   old.week = { phase: 'plan', days: [s.day], slots: [], routine: [], incidents: [] };
   const back = deserialize(JSON.stringify(old));
-  expect(back.version).toBe(23);
+  expect(back.version).toBe(24);
   expect('week' in back).toBe(false);
   expect(back.day).toBe(s.day);
 });

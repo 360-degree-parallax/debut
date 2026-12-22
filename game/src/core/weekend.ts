@@ -1,3 +1,4 @@
+import {josa} from '../text/josa';
 import {ticketDay} from './weekly-prologue';
 import {deliverTicket} from './day7';
 import {lunchThread} from './day6';
@@ -106,7 +107,7 @@ export function doActivity(s:GameState,R:Rules,day:number,half:Half,id:string,li
   const single=half==='am'&&!firstWeekend(s);
   s.firstWeek08!.weekend={...w,[half]:a.name,...(single?{pm:a.name}:{}),selected:undefined,result:a.name+' · '+result};
   // 장면은 효과를 반영한 그 자리에서 함께 적어 둔다(확인 전 새로고침해도 다시 보임, 효과는 다시 반영하지 않음). 조사 · 비워 두기는 장면 없음
-  if(a.tab<3)s.pendingScene={kind:'weekend',id:a.id,day,hint:a.hint,result:s.firstWeek08!.weekend!.result!};
+  if(a.tab<3)s.pendingScene={stage:weekendStage(s,id),kind:'weekend',id:a.id,day,hint:a.hint,result:s.firstWeek08!.weekend!.result!};
   if(day===ticketDay(s))deliverTicket(s);
   return true;
 }
@@ -178,16 +179,80 @@ export function answerWeekend(s:GameState,R:Rules,day:number,yes:boolean,replace
 
 // ── 주말 진행 장면(비주얼노벨, 2026-12-18) ─────────────────────────
 export interface WeekendLine{who:string;name?:string;text:string}
+type WeekendScript={title:string;item:string;intro:string[];paths:{answer:string;response:string[];again:string[]}[]};
+const scripts:Record<string,WeekendScript>=scenesJson.stories;
+export function weekendStage(s:GameState,id:string){
+  if(s.day<7||s.day%7<5||!scripts[id])return;
+  const seen=s.weekendStories?.[id];
+  if(seen?.again!==undefined)return;
+  if(!seen&&(id==='out-0'||id==='meet-0')&&s.company.debutDay!=null)return;
+  const required:Record<string,string[]>={
+    'meet-0':['T03','T20'],'meet-1':['T01','T03'],'meet-2':['T20'],'meet-3':['T01','T20'],
+  };
+  if(required[id]?.some(who=>!s.members.some(m=>m.id===who)))return;
+  return seen?'again' as const:'intro' as const;
+}
+export function weekendTitle(s:GameState,id:string){
+  const stage=weekendStage(s,id);
+  return stage?(stage==='again'?'다시 · ':'')+scripts[id]!.title:undefined;
+}
+function wording(s:GameState,text:string){return text.replace(/\{그룹\}(이라고)?/g,(_,suffix)=>s.group.name+(suffix?josa(s.group.name,'이라고/라고'):''))}
+function scriptedLines(s:GameState,lines:string[]):WeekendLine[]{
+  return lines.map(raw=>{
+    const match=/^\*\*(.+?)\*\*　(.+)$/.exec(raw);
+    if(!match)return {who:'',text:wording(s,raw)};
+    const name=match[1]!,text=wording(s,match[2]!);
+    return name==='나'?{who:'manager',text}:{who:'weekend-'+name,name,text};
+  });
+}
+export function answerWeekendStory(s:GameState,id:string,day:number,choice:number){
+  const p=s.pendingScene;
+  if(!p||p.id!==id||p.day!==day||s.day!==day||p.stage!=='intro'||!scripts[id]||
+    (choice!==0&&choice!==1)||s.weekendStories?.[id])return false;
+  (s.weekendStories??={})[id]={day,choice};
+  p.stage='response';
+  return true;
+}
+export function finishWeekendStory(s:GameState,id:string,day:number){
+  const p=s.pendingScene;
+  if(!p||p.day!==day||p.id!==id||day!==s.day||p.stage==='intro')return false;
+  const record=s.weekendStories?.[id];
+  if(record&&p.stage==='again')record.again=day;
+  delete s.pendingScene;
+  return true;
+}
+// Both weekend days share a shelf. Unlock at Sunday settlement, even if Sunday was left empty.
+export function weekendShelf(s:GameState){
+  return Object.entries(s.weekendStories??{}).flatMap(([id,record])=>{
+    const showDay=record.day+(6-record.day%7);
+    if(s.day<showDay||(s.day===showDay&&s.phase!=='night'))return [];
+    const script=scripts[id],path=script?.paths[record.choice];
+    if(!script||!path)return [];
+    const text=[...script.intro,'**나**　'+path.answer,...path.response];
+    return [{id,day:record.day,title:script.title,item:script.item,lines:scriptedLines(s,text),
+      again:record.again===undefined?[]:scriptedLines(s,path.again)}];
+  }).sort((a,b)=>b.day-a.day);
+}
 const SCENES=(scenesJson as {scenes:Record<string,WeekendLine[]>}).scenes;
 /**
  * 주말 활동을 마친 뒤 보여 줄 장면. data/weekend-scenes.json에 원고가 있으면 그것을, 없으면 지금 있는 글
  * (장소 설명 hint · 약속 상대의 첫마디 line)만 쓴다. 새 문장을 지어내지 않는다. 결과 줄(result)은 doActivity가 만든 것.
  */
-export function pendingWeekendScene(s:GameState){
+export function pendingWeekendScene(s:GameState):{
+  a:Activity;result:string;title:string;lines:WeekendLine[];written:boolean;answers?:string[]
+}|undefined{
   const p=s.pendingScene;
   const found=p&&[...places,...studies.slice(0,training.length).map((a,i)=>({id:a.skill,tab:1,skill:a.skill,name:training[i]!,hint:a.label})),...people].find(a=>a.id===p.id);
   if(!p||!found)return;
   const a:Activity={...found,hint:p.hint};
+  const script=scripts[p.id],selected=s.weekendStories?.[p.id];
+  if(p.stage&&script){
+    const title=a.name+' · '+script.title;
+    if(p.stage==='intro'&&!selected)return {a,result:p.result,title,lines:scriptedLines(s,script.intro),
+      answers:script.paths.map(path=>wording(s,path.answer)),written:true};
+    const path=selected&&script.paths[selected.choice];
+    if(path)return {a,result:p.result,title,lines:scriptedLines(s,p.stage==='again'?path.again:['**나**　'+path.answer,...path.response]),written:true};
+  }
   return {a,result:p.result,...weekendScene(a,p.day)};
 }
 export function weekendScene(a:Activity,day:number){

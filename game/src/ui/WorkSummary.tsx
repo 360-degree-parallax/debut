@@ -1,3 +1,4 @@
+import {WeekendShelf} from './WeekendShelf';
 import {dailyAfter, readAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
 import {busyForExtras,hasDailyContact,quietMoment} from '../core/daily-rhythm';
 import { useMemo } from 'preact/hooks';
@@ -243,6 +244,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
       <h2>{showDetails?'업무 기록':showWeekly?'주간 평가':'오늘의 정산'}</h2>
       <small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small>
       {!showDetails&&!showWeekly&&<button class="ra-tab" onClick={()=>setSheet('trend')}>최근 7일　↗</button>}
+      {sunday&&!showDetails&&<WeekendShelf s={s} night/>}
       {sunday&&!showDetails&&<button class="ra-tab" onClick={()=>setShowWeekly(!showWeekly)}>{showWeekly?'오늘의 정산':'주간 평가'}　›</button>}
     </header>
     {!showDetails&&(showWeekly?<WeeklyReview s={s}/>:<div class="ra-grid">
