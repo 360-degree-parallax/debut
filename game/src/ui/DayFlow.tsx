@@ -6,7 +6,7 @@ import type {ComponentChildren} from 'preact';
 import {act,R,F} from '../game';
 import type {GameState} from '../core/model';
 import {draft,type StudioState} from '../core/studio';
-import {dayContacts,fillGoal,gainsSince,jobLabel,lights,markToast,nextToast,previewGoal,tiredMembers} from '../core/day-flow';
+import {dayContacts,dayName,fillGoal,gainsSince,shootDay,lights,markToast,nextToast,previewGoal,tiredMembers} from '../core/day-flow';
 import {chooseMission,displayMission,missionById,missionEvidence,missionName} from '../core/mission-flow';
 import {dayJobs} from '../core/week-grid';
 import {saveEdit} from '../core/week-plan';
@@ -15,14 +15,12 @@ import {evalAverage} from '../core/week-preview';
 import {weekReview} from '../core/week-review';
 import {rememberShoot} from '../core/week-choice';
 import {roomName} from '../core/chat';
-import {activityArt} from '../core/activity-art';
-import {backdropOf} from '../core/offer-card';
+import {goalArt,weekArt} from '../core/week-art';
 import {todayGoal} from '../core/today';
 import {points} from '../core/points';
 import {hasArt} from '../art';
 import {portraitUrl} from './Face';
 import {Pfp} from './Pfp';
-import {lineupArt} from './StoryArt';
 import {Room} from './Chat';
 import {DayScene} from './DayScene';
 import {Studio} from './Studio';
@@ -38,7 +36,6 @@ import {gateDay} from './VigorGate';
 import {tryStartDay} from './vigor-store';
 import {runWeek} from './week-run';
 import {colorOf} from './WeekBlocks';
-import scenes from '../../data/week2-intros.json';
 import './day-flow.css';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
@@ -49,10 +46,11 @@ const plus=(n:number,f=num)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n));
 const url=(p:string)=>portraitUrl(p);
 const clock=(at:number)=>[Math.floor(at%1440/60),at%60].map(n=>String(n).padStart(2,'0')).join(':');
 
-function Head({s,children}:{s:GameState;children?:ComponentChildren}){
+function Head({s,children,extra}:{s:GameState;children?:ComponentChildren;extra?:ComponentChildren}){
   return <header class="df-head"><b>{Math.floor(s.day/7)+1}주차</b><div class="df-goals">{children}</div>
     {/* DEC-204: 활동기에는 「이번 주 순위」가 하루 화면 윗줄에서도 눌림 */}
     {s.activity?.phase==='live'&&<WeekBoardButton s={s}/>}
+    {extra}
     <span class="df-money fl-time">₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</span>
     <button class="df-menu" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}>☰</button></header>;
 }
@@ -77,7 +75,6 @@ function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
 }
 
 // ── 월요일 ──────────────────────────────────────────────
-const sceneWho=(id:string)=>(scenes as Record<string,{who?:string}>)[id]?.who;
 export function MondayGoals({s,run}:{s:GameState;run:Run}){
   const [manual,setManual]=useState(false);
   const [edited,setEdited]=useState(false);
@@ -96,25 +93,22 @@ export function MondayGoals({s,run}:{s:GameState;run:Run}){
     if(!edited)run(x=>{const now=draft(x,R);stop=saveEdit(x,now,fillGoal(x,now,R,now.mission?.selected),R);setError(stop)});
     if(!stop)runWeek(run,setError);
   };
+  const art=goalArt(list,hasArt);
   return <section class="df df-monday" style={{'--df-art':'url("'+url('scene/portrait/practice-room.webp')+'")'}}>
-    <Head s={s}><Goals s={s} after={picked&&{skill:points(picked.skill,R),popularity:picked.popularity}}/></Head>
+    <Head s={s} extra={<button class="df-manual" onClick={()=>{setManual(true);setEdited(true)}}>직접 바꾸기</button>}><Goals s={s} after={picked&&{skill:points(picked.skill,R),popularity:picked.popularity}}/></Head>
     <div class="df-title"><h1>이번 주는 어떤 한 주로 할까?</h1>
-      {error&&<p role="alert">{error}</p>}
-      <button onClick={()=>{setManual(true);setEdited(true)}}>직접 바꾸기</button></div>
+      {error&&<p role="alert">{error}</p>}</div>
     <div class="df-cards">{list.map((x,i)=>{
       const blocked=m!.blocked.includes(x.id),p=previews[x.id];
-      const who=sceneWho(x.id)??s.members[i%s.members.length]?.id;
-      const bg=x.task?activityArt(x.task,x.approach,hasArt)??backdropOf(x.task,hasArt):'scene/portrait/practice-room.webp';
       const skill=p?points(p.skill,R)-points(p.skillFrom,R):0;
       return <button key={x.id} class="df-card" data-mission={x.id} disabled={blocked} aria-pressed={chosen===x.id}
-        style={{'--df-card':'url("'+url(bg||'scene/portrait/practice-room.webp')+'")'}}
+        style={{'--df-card':'url("'+url(art[i]||'scene/portrait/practice-room.webp')+'")'}}
         onClick={()=>{setEdited(false);run(state=>chooseMission(state,x.id,R))}}>
-        {who&&<img alt="" src={url('roster/pixel/member-bust/'+who+'/neutral.webp')}/>}
         {chosen===x.id&&<em aria-hidden="true">✓</em>}
         <span><strong>{x.name}</strong><small>{x.condition}</small>
-          {blocked?<small>이번 주에 가능한 일정이 없어요</small>:p&&<small class="df-gain">
+          {blocked?<small>이번 주에 가능한 일정이 없어요</small>:p&&<small class={'df-gain'+(p.stamina>=10&&p.popularity===p.popularityFrom?' has-stamina':'')}>
             {p.stamina>=10&&<b class="is-pop">체력 +{Math.round(p.stamina)}</b>}
-            <b class="is-skill">실력 {plus(skill)||'0'}</b><b class="is-pop">인기 {plus(p.popularity-p.popularityFrom,pop)||'0'}</b></small>}
+            <b class="is-skill">실력 {plus(skill)||'0'}</b><b class="is-pop is-popn">인기 {plus(p.popularity-p.popularityFrom,pop)||'0'}</b></small>}
         </span></button>;
     })}</div>
     <footer class="df-foot"><Lights s={s} w={plan}/>
@@ -124,9 +118,12 @@ export function MondayGoals({s,run}:{s:GameState;run:Run}){
 
 // ── 하루 ────────────────────────────────────────────────
 const firstSentence=(t='')=>{const f=t.trim().split(/(?<=[.!?])\s/)[0]??'';return f.length>60?f.slice(0,58)+'…':f};
-function dayArt(s:GameState,w:StudioState){
-  const job=dayJobs(w,s.day%7)[0];
-  return (job&&activityArt(job.task,job.approach,hasArt))||(lineupArt(s.members.map(m=>m.id),'w1-10')??'scene/portrait/practice-room.webp');
+/** 평일 다섯 날의 그림(data/week-art.json). 하루 화면과 금요일 컷이 같은 것을 씀 */
+function artOfWeek(s:GameState,w:StudioState){
+  const monday=w.week*7;
+  return weekArt(Array.from({length:5},(_,d)=>{const job=(w.actual?.[d]??dayJobs(w,d))[0];
+    return job&&{task:job.task,approach:job.approach,shoot:shootDay(s,w,monday+d)}}),hasArt)
+    .map(p=>p||'scene/portrait/practice-room.webp');
 }
 export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;text:string;on:()=>void}[]}){
   const [week,setWeek]=useState(false);
@@ -159,7 +156,7 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
   const faces=contacts.filter(c=>c.old||c.read||!pending||c.ids.some(id=>flow?.shown.includes(id))).slice(-6);
   const yesterday=faces.filter(c=>c.old&&!c.read).length,due=faces.filter(c=>c.due&&!c.read).length,unread=faces.filter(c=>!c.read).length;
   const cards=s.results.filter(c=>c.day===s.day&&(c.work||c.slot));
-  const label=jobLabel(s,R,dayJobs(w,day));
+  const label=dayName(s,R,w,s.day),art=artOfWeek(s,w);
   const line=firstSentence(cards.find(c=>c.text)?.text)||label+' 일정을 마쳤어요.'; // _todo: codex 문구(업무 결과 글이 없는 날)
   const gains=flow&&gainsSince(s,R,flow.before);
   const tired=tiredMembers(s,R);
@@ -182,12 +179,11 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);act.week.next(x,from,d=>tryStartDay(d))});
   };
   return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')} data-day={day}
-    style={friday?undefined:{'--df-art':'url("'+url(dayArt(s,w))+'")'}}>
+    style={friday?undefined:{'--df-art':'url("'+url(art[day]!)+'")'}}>
     <Head s={s}><Goals s={s}/></Head>
     {friday&&<ol class="df-cuts">{Array.from({length:5},(_,d)=>{
-      const cut=cuts.find(c=>c.day%7===d),job=(w.actual?.[d]??dayJobs(w,d))[0];
-      const bg=(job&&activityArt(job.task,job.approach,hasArt))||'scene/portrait/practice-room.webp';
-      return <li key={d} style={{'--df-card':'url("'+url(bg)+'")'}}><b>{KO[d]}</b><span>{cut?.title??jobLabel(s,R,job?[job]:[])}</span>
+      const cut=cuts.find(c=>c.day%7===d),name=dayName(s,R,w,w.week*7+d);
+      return <li key={d} style={{'--df-card':'url("'+url(art[d]!)+'")'}}><b>{KO[d]}</b><span>{name||cut?.title||'여유'}</span>
         {cut&&<em>실력 {plus(points(cut.skill,R))||'0'}</em>}</li>;
     })}</ol>}
     <DayScene head={EN[day]!} text={friday?(missionEvidence(w)?missionName(w)+'　'+missionEvidence(w):'이번 주 평일을 마쳤어요.'):line}
@@ -205,7 +201,8 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
     {(approvals.length>0||blocked&&todo&&todo.length>0)&&<ul class="df-todo">
       {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}
       {blocked&&todo?.map(t=><li key={t.key}><button onClick={t.on}>{t.text}　›</button></li>)}</ul>}
-    <footer class="df-foot"><Lights s={s} w={w} open={()=>setWeek(true)}/>
+    {/* 금요일은 컷이 요일 줄을 대신함 */}
+    <footer class="df-foot">{!friday&&<Lights s={s} w={w} open={()=>setWeek(true)}/>}
       <div class="df-side">
         {faces.length>0&&<div class="df-faces"><small>{yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':''}</small>
           {faces.map(c=><button key={c.room} class={c.read?'is-read':''} style={{'--c':colorOf(c.room)}}

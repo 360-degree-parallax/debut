@@ -75,7 +75,7 @@ async function calendar(page,tag){
  if(!await page.locator('.week-a-overview:visible').count()){
   if(!await page.locator('.wkd.wb-overview:visible').count()){
    // DEC-197: 월요일 목표 화면에서는 「직접 바꾸기」가 주간표
-   await page.locator('[data-home-weekly]:visible,.df-monday .df-title button:visible').first().click();
+   await page.locator('[data-home-weekly]:visible,.df-monday .df-manual:visible').first().click();
    await page.locator('.wkd.wb-overview:visible').waitFor();
    await checkWeek(page,tag);
   }
@@ -110,7 +110,7 @@ async function apart(locator,label){
 }
 async function checkWeek(page,tag){
  const root=page.locator('.wkd.wb-overview:visible');
- assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),6);
+ assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),5);
  assert.match(await root.locator('.wkd-head h2').innerText(),/^\d+주차 일정$/);
  assert.ok(await root.locator('.wkd-money').isVisible(),tag+' money');
  assert.ok(await root.locator('.wkd-goal').count()>=1,tag+' goal');
@@ -150,7 +150,7 @@ async function checkSlots(page){
  const grid=page.locator('.week-a-overview:visible');
  assert.equal(await grid.locator('.wa-slot').count(),10);
  assert.ok(await grid.evaluate(el=>el.classList.contains('wac')));
- assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),6);
+ assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),5);
  if(await grid.getAttribute('data-first')){
    assert.equal(await page.locator('.hm-day b').innerText(),'데뷔 준비 1주차');
    assert.ok(await grid.locator('[data-day="0"][data-half="am"]').isEnabled());

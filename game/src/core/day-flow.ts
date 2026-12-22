@@ -9,7 +9,7 @@ import {previewWeek,evalAverage} from './week-preview';
 import {assignBlock,actFor,actOf} from './week-blocks';
 import {dayJobs,replaceJob,jobName} from './week-grid';
 import {saveEdit} from './week-plan';
-import {missionById,chooseMission,finishIntro} from './mission-flow';
+import {missionById,chooseMission,finishIntro,currentMission} from './mission-flow';
 import {proposals} from './studio';
 import {programsFor} from './hand';
 import {arrived} from './chat';
@@ -67,12 +67,24 @@ export function jobLabel(s:GameState,R:Rules,jobs:Job[]):string{
   const names=[...new Set(jobs.map(j=>actOf(actFor(s,R,j))?.name??jobName(j)))];
   return names[0]??'';
 }
+/** 합동 영상 주: 촬영이 들어간(들어갈) 날인가. 규칙은 studio.recordStudio — 수요일 단체 연습 때 넷이 함께 찍고 영수증에 남음. */
+const SHOOT_NOTES=['넷이 끝까지 나온 영상','네 명 합동 촬영 완료'];
+export function shootDay(s:GameState,w:StudioState,date:number):boolean{
+  if(currentMission(w)?.id!=='group-video')return false;
+  const done=w.receipts.filter(r=>Math.floor(r.day/7)===w.week&&SHOOT_NOTES.includes(r.note));
+  if(done.length)return done.some(r=>r.day===date);
+  return date>=s.day&&date%7===2&&s.members.length===4&&dayJobs(w,2).some(j=>j.task==='practice_group');
+}
+/** 불빛 줄 · 하루 화면 · 금요일 컷이 함께 쓰는 그날 이름 */
+export function dayName(s:GameState,R:Rules,w:StudioState,date:number):string{
+  const d=date%7,jobs=date<s.day?w.actual?.[d]??dayJobs(w,d):dayJobs(w,d);
+  return shootDay(s,w,date)?currentMission(w)!.name:jobLabel(s,R,jobs);
+}
 export function lights(s:GameState,R:Rules,w:StudioState){
   const monday=w.week*7;
   return Array.from('월화수목금',(label,d)=>{
     const date=monday+d;
-    const jobs=date<s.day?w.actual?.[d]??dayJobs(w,d):dayJobs(w,d);
-    return {label,name:jobLabel(s,R,jobs)||'여유',state:date<s.day?'done':date===s.day?'today':'next'} as const;
+    return {label,name:dayName(s,R,w,date)||'여유',state:date<s.day?'done':date===s.day?'today':'next'} as const;
   });
 }
 

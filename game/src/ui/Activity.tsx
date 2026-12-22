@@ -30,7 +30,7 @@ export function ActivityHead({ s }: { s: GameState }) {
       {sched && <p class="act-sched">{sched}</p>}
       {!sched && !assignmentAt(s,s.day) && v.phase === 'live' && v.rest && <p class="act-sched quiet">{ACT_DATA.lines.restDay}</p>}
       {v.producer && <p class="act-prod">{v.producer}</p>}
-      <p class="act-fans">팬 <b><Num value={v.fans.core + v.fans.light} unit="명" /></b> <span>(코어 <Num value={v.fans.core} /> · 라이트 <Num value={v.fans.light} />)</span></p>
+      <p class="act-fans">팬 <b><Num value={v.fans.core + v.fans.light} unit="명" /></b></p>
     </div>
   );
 }

@@ -44,7 +44,8 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
     if(now.busy){run(x=>{act.weekendRoom.closeBusy(x);act.endDay(x)});return}
     gateDay(s,run,x=>{act.weekendRoom.leave(x,d=>tryStartDay(d))});
   };
-  const sunday=night||s.day%7===6;
+  // 이야기 없는 주말은 「주말 동안 푹 쉬었다」와 맞게 일요일 밤
+  const sunday=night||s.day%7===6||!a;
   const head=<header class="wkr-head"><b>{sunday?'일요일 밤':'토요일 아침'}</b>
     <button class="wkr-menu" aria-label="메뉴" onClick={()=>requestShell('menu')}>☰</button></header>;
 
@@ -56,12 +57,15 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
     const photo=person?undefined:a.tab===0?{'--wkr-art':url('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!,backgroundSize:'200% 200%'}
       :{'--wkr-art':url('activity-cards/'+STUDY_ART[a.id]+'.webp'),backgroundSize:'cover'};
     return <section class={'wkr wkr-scene '+(person?'is-person':'is-place')} data-pick={a.id}
-      style={{'--wkr-bg':person?url('weekend/meeting-'+a.image+'.webp'):bg}}>
+      style={{'--wkr-bg':bg}}>
+      {/* 상대 그림은 왼쪽 55% 안에, 글은 오른쪽 40% 안에 — 얼굴을 덮지 않음 */}
+      {person&&<img class="wkr-portrait" alt="" src={portraitUrl('weekend/meeting-'+a.image+'.webp')}/>}
       {head}
       <div class="wkr-stage">
         {!person&&<div class="wkr-photo" role="img" aria-label={a.name} style={photo}/>}
-        <div class="wkr-talk" ref={talk}>
+        <div class="wkr-talk">
           <h2>{a.name}{person&&<small>{a.role}</small>}</h2>
+          <div class="wkr-body" ref={talk}>
           {lines.slice(Math.max(0,at-1),at+1).map((l,i,two)=><p key={at+'-'+i} class={'wkr-line'+(l.who?' is-said':'')+(i<two.length-1?' is-past':'')}>
             {l.who&&<small>{l.who==='manager'?'나':l.name??a.name}</small>}{l.text}</p>)}
           {!last?<button class="wkr-go wkr-next" onClick={()=>{play('tap');setPage(at+1)}}>다음　›</button>
@@ -70,6 +74,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
             <button class="wkr-go" onClick={()=>run(x=>{act.weekendRoom.night(x)})}>방으로</button>
           </>:v.answers.length?v.answers.map((x,i)=><button key={i} class="wkr-answer" onClick={()=>{play('tap');run(st=>{act.weekendRoom.answer(st,i)})}}>{x}</button>)
             :<button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.answer(x,-1)})}}>다녀오기</button>}
+          </div>
         </div>
       </div>
     </section>;
