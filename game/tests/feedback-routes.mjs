@@ -11,11 +11,42 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', {
   paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'],
 }));
+// Exercise the launcher locally without using a production intake.
+process.env.VITE_FEEDBACK_ENDPOINT = "https://example.invalid/report";
 const server = await createServer({ server: { host: '127.0.0.1', port: 5188 } });
 await server.listen();
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  // Touch keeps the outer shell even in layoutProbe. Test actual frame and button bounds.
+  const phone = await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
+  await phone.goto(new URL('?dev&freeze&seed=42',server.resolvedUrls.local[0]).href,{timeout:60000});
+  const trigger = phone.locator('.feedback-trigger');
+  const dialog = phone.frameLocator('iframe').locator('.feedback-sheet[open]');
+  await trigger.waitFor();
+  for (const [width,height] of [[390,844],[844,390]]) {
+    await phone.setViewportSize({width,height});
+    await phone.waitForFunction(() => {
+      const r = document.querySelector('iframe').getBoundingClientRect();
+      return Math.abs(r.width-innerWidth)<1 && Math.abs(r.height-innerHeight)<1;
+    });
+    const box = await trigger.boundingBox();
+    assert.equal(box.width,44);
+    assert.equal(box.height,44);
+    assert.ok(box.x>=0 && box.y>=0 && box.x+44<=width && box.y+44<=height);
+    await phone.mouse.move(box.x+22,box.y+22);
+    await phone.mouse.down();
+    await phone.mouse.move(width/2,height/3,{steps:5});
+    await phone.mouse.up();
+    assert.ok(Math.abs((await trigger.boundingBox()).x+22-width/2)<2);
+    assert.equal(await dialog.count(),0);
+    await trigger.tap();
+    await dialog.waitFor();
+    assert.ok(!await trigger.isVisible());
+    await dialog.locator('.feedback-close').click();
+    await trigger.waitFor();
+  }
+  await phone.close();
   for (const [width, height] of [[1024,480],[844,390]]) {
     const p = await browser.newPage({ viewport: {width,height}, reducedMotion:'reduce' });
     const errors = [];

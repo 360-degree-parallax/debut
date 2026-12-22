@@ -1,5 +1,5 @@
 import { reportEndpoint } from './feedback';
-import { FEEDBACK_CHANNEL, feedbackRailGeometry, feedbackKeyboardBox } from './feedback-rail';
+import { FEEDBACK_CHANNEL, feedbackPosition, FEEDBACK_TAP, feedbackKeyboardBox } from './feedback-rail';
 
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
 // 터치 기기의 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
@@ -30,10 +30,9 @@ export function mountLandscape(root: HTMLElement): boolean {
   frame.src = url.href;
   frame.style.cssText = 'display:block;border:0;position:absolute;transform-origin:0 0';
   root.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#0a0a0a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-  // A build that is not connected to an intake remains a full-width game. Do
-  // not reserve space for a control that cannot fulfill its job.
   const feedback = !!reportEndpoint() && (import.meta.env.MODE === 'release' || !params.has('pulseDemo'));
-  const rail = document.createElement('aside');
+  const rail = document.createElement('div');
+  rail.setAttribute('role', 'group');
   rail.className = 'feedback-rail';
   rail.setAttribute('aria-label', '게임 도구');
   const report = document.createElement('button');
@@ -47,12 +46,47 @@ export function mountLandscape(root: HTMLElement): boolean {
   report.append(label);
   rail.append(report);
   root.append(frame);
+  let point: {x:number; y:number} | undefined;
+  let layout: {w:number; h:number; turn:boolean; safe:number[]};
+  function positionButton() {
+    const {w,h,turn,safe} = layout;
+    const pos = feedbackPosition(w,h,turn,safe,point);
+    if (point) point = {x:pos.x, y:pos.y};
+    rail.style.left = pos.left + 'px';
+    rail.style.top = pos.top + 'px';
+    rail.style.transform = turn ? 'rotate(90deg)' : 'none';
+    return pos;
+  }
   if (feedback) {
     root.append(rail);
-    report.addEventListener('click', () => frame.contentWindow?.dispatchEvent(new Event(FEEDBACK_CHANNEL.open)));
+    rail.style.width = rail.style.height = FEEDBACK_TAP + 'px';
+    let drag: {id:number; x:number; y:number; startX:number; startY:number} | undefined;
+    let moved = false;
+    report.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0 || report.disabled) return;
+      moved = false;
+      const {x,y} = positionButton();
+      drag = {id:e.pointerId, x,y, startX:e.clientX, startY:e.clientY};
+      report.setPointerCapture(e.pointerId);
+    });
+    report.addEventListener('pointermove', e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      if (!moved && Math.hypot(dx,dy) < 6) return;
+      moved = true;
+      point = {x:drag.x + (layout.turn ? dy : dx), y:drag.y + (layout.turn ? -dx : dy)};
+      positionButton();
+    });
+    report.addEventListener('lostpointercapture', e => {
+      if (drag?.id === e.pointerId) drag = undefined;
+    });
+    report.addEventListener('click', e => {
+      if (moved && e.detail !== 0) return;
+      frame.contentWindow?.dispatchEvent(new Event(FEEDBACK_CHANNEL.open));
+    });
     window.addEventListener(FEEDBACK_CHANNEL.ready, () => { report.disabled = false; });
-    window.addEventListener(FEEDBACK_CHANNEL.opened, () => { report.disabled = true; });
-    window.addEventListener(FEEDBACK_CHANNEL.closed, () => { report.disabled = false; report.focus({ preventScroll: true }); });
+    window.addEventListener(FEEDBACK_CHANNEL.opened, () => { rail.hidden = true; report.disabled = true; });
+    window.addEventListener(FEEDBACK_CHANNEL.closed, () => { rail.hidden = false; report.disabled = false; report.focus({ preventScroll: true }); });
   }
   // navigator.standalone은 iOS 홈 화면 웹 앱에서만 true다(안드로이드 웹 앱은 화면 크기에 시스템 막대가 섞여 쓰지 않는다).
   const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -76,15 +110,10 @@ export function mountLandscape(root: HTMLElement): boolean {
       : Math.max(short / 540, base);
     const edges = ['top','right','bottom','left'];
     const inset = [css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft];
-    const gameEndInset = Math.ceil(parseFloat(inset[(1 + Number(turn)) % 4]!) || 0);
-    const lane = feedback ? feedbackRailGeometry(w, h, turn, gameEndInset) : undefined;
-    frame.style.width = (lane?.playWidth ?? long) / scale + 'px';
-    if (lane) {
-      rail.style.left = lane.left + 'px';
-      rail.style.top = lane.top + 'px';
-      rail.style.width = lane.railWidth + 'px';
-      rail.style.height = short + 'px';
-      rail.style.transform = turn ? 'rotate(90deg)' : 'none';
+    frame.style.width = long / scale + 'px';
+    if (feedback) {
+      layout = {w,h,turn,safe:inset.map(v => Math.ceil(parseFloat(v) || 0))};
+      positionButton();
     }
     frame.style.height = short / scale + 'px';
     frame.style.left = (turn ? w : 0) + 'px';
@@ -95,9 +124,9 @@ export function mountLandscape(root: HTMLElement): boolean {
     const doc = frame.contentDocument?.documentElement;
     if (doc) {
       edges.forEach((edge,i)=>doc.style.setProperty('--game-'+edge,
-        (lane && i === 1 ? 0 : Math.ceil(parseFloat(inset[(i+Number(turn))%4]!)/scale))+'px'));
+        (Math.ceil(parseFloat(inset[(i+Number(turn))%4]!)/scale))+'px'));
       doc.dataset.fitted = 'true';
-      if (feedback) doc.style.setProperty('--feedback-tap-size', Math.ceil(44 / scale)+'px');
+      if (feedback) doc.style.setProperty('--feedback-tap-size', Math.ceil(FEEDBACK_TAP / scale)+'px');
     }
     // 키보드가 입력란을 덮으면 화면 크기를 바꾸지 않고 입력란까지 이동한다.
     const view = window.visualViewport;
@@ -107,7 +136,7 @@ export function mountLandscape(root: HTMLElement): boolean {
     // closing animation, even when focus moves from the textarea to Submit.
     const reportOpen = !!frame.contentDocument?.querySelector('.feedback-sheet[open]');
     const visual = view && view.scale === 1 && reportOpen
-      ? feedbackKeyboardBox({ width: lane?.playWidth ?? long, height: short }, { top: view.offsetTop, height: view.height }, scale, turn)
+      ? feedbackKeyboardBox({ width: long, height: short }, { top: view.offsetTop, height: view.height }, scale, turn)
       : undefined;
     if (doc) {
       for (const key of ['width', 'height', 'left', 'top'] as const) {

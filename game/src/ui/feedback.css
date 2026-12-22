@@ -1,21 +1,22 @@
-/* A physical browser-layout rail, adjacent to (never above) the separate game iframe. */
-.feedback-rail{
-  box-sizing:border-box;display:block;position:absolute;transform-origin:0 0;
-  background:#f5eff8;box-shadow:inset 1px 0 #e4d8ec;
-}
+/* 게임 폭을 줄이지 않는 독립적인 터치 영역. */
+.feedback-rail{position:absolute;transform-origin:0 0;z-index:2}
+.feedback-rail[hidden]{display:none}
 .feedback-rail button.feedback-trigger{
-  position:absolute;inset-inline-start:0;top:clamp(0px,20%,min(116px,calc(100% - 44px)));
-  display:grid;place-content:center;width:44px;height:44px;min-width:44px;min-height:44px;
-  box-sizing:border-box;margin:0;padding:0;border:0;border-radius:8px;
-  background:transparent;color:var(--fl-plum,#36235d);
-  font:700 11px/1.1 var(--font-ko,system-ui);cursor:pointer;text-shadow:none;
+  display:grid;place-content:center;width:100%;height:100%;box-sizing:border-box;
+  margin:0;padding:0;border:0;border-radius:50%;background:transparent;
+  color:var(--fl-plum,#36235d);font:700 11px/1 var(--font-ko,system-ui);
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  cursor:grab;text-shadow:none;
 }
 .feedback-rail .feedback-trigger span{
-  padding:5px 5px;border:1px solid #ded3e7;border-radius:7px;color:inherit;background:#fcf8ff;
+  display:grid;place-items:center;width:36px;height:36px;box-sizing:border-box;
+  border-radius:50%;border:1px solid #ffffffcf;background:#f8f2ffed;
+  box-shadow:0 2px 8px #21103642;pointer-events:none;
 }
+.feedback-rail .feedback-trigger:active{cursor:grabbing}
 .feedback-rail .feedback-trigger:is(:hover,:focus-visible) span{border-color:#875cbc}
-.feedback-rail .feedback-trigger:focus-visible{outline:2px solid #875cbc;outline-offset:-4px}
-.feedback-rail .feedback-trigger:disabled{opacity:.4;cursor:default}
+.feedback-rail .feedback-trigger:focus-visible{outline:2px solid #875cbc;outline-offset:-2px}
+.feedback-rail .feedback-trigger:disabled{visibility:hidden}
 dialog.ds-sheet.feedback-sheet{
   /* FANLIGHT stays light even over the dark visual-novel stage. */
   --report-surface:var(--fl-pearl,#fff3fd);--report-ink:var(--fl-plum,#36235d);
