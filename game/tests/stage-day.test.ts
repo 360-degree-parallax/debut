@@ -11,6 +11,7 @@ import {
   recommended, roundParts, sit, toStage, weekBoard,
 } from '../src/core/stage-day';
 import type { GameState } from '../src/core/model';
+import { applyEvent } from '../src/core/events';
 
 const HIDDEN = /대중 인지|코어팬|포텐|기질|화법|라포|가드|크랙|콤비|배틀|로열|케미|성향|실리|명분|완성도/;
 const S = R.activity.stageDay;
@@ -110,6 +111,31 @@ describe('무대 판정은 한 번', () => {
     expect(chooseEnding(s, R, 'T01')).toBe(false);
     afterCut(s, R);
     expect(pendingShow(s)).toBeNull();
+  });
+  it('대기실 자리 순서는 그림 속 왼쪽부터 태건 · 승재 · 도하 · 준희', () => {
+    expect(STAGE_TEXT.seats.map((x) => x[0])).toEqual(['T02', 'T01', 'T03', 'T20']);
+    const at = STAGE_TEXT.seats.map((x) => Number(x[1]));
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+  it('앞선 이유가 없으면 그 멤버가 이번 달 가장 많이 는 실력, 그것도 없을 때만 예비 문장', () => {
+    const s = live();
+    stage(s, 11); sit(s, null); afterStage(s, R);
+    for (const m of s.members) { m.state.stamina = 10; s.activity!.core[m.id] = 0; }
+    (s.activity!.endings ??= []).push(...s.members.map((m) => ({ day: 9, cycle: 1, show: 'music_cube', id: m.id })));
+    const plain = endingCards(s, R).filter((c) => STAGE_TEXT.reasons.plain.includes(c.reason));
+    expect(plain.length).toBeGreaterThan(0);
+    const grown = endingCards(s, R, () => '보컬').filter((c) => c.reason === '이번 달 보컬이\n제일 많이 늘었어요');
+    expect(grown.map((c) => c.id)).toEqual(plain.map((c) => c.id));
+    expect(endingCards(s, R, () => null).filter((c) => STAGE_TEXT.reasons.plain.includes(c.reason))).toHaveLength(plain.length);
+  });
+  it('무대로 인기가 바뀌면 컷이 비교할 「전」 값이 남음', () => {
+    const s = live();
+    const before = s.group.popularity;
+    s.day = 11;
+    s.activity!.sched[11] = { pm: { task: 'act_live', show: 'music_lounge', label: '음방', time: '18:00', approach: 'quick', members: [] } };
+    const res = resolveOrder(s, { uid: 'pop', task: 'act_live', members: [], approach: 'quick' }, 900, new Rng(4), R, 'great');
+    applyEvent(s, res.event, R);
+    expect(pendingShow(s)!.popularity).toBe(before);
   });
   it('카드 이유는 네 명이 서로 다르고 오르는 값 · 숨김 값이 없음', () => {
     const s = live();
@@ -234,6 +260,15 @@ describe('이번 주 순위 카드 · 순위 발표', () => {
     const us = b.teams.find((t) => t.us)!;
     expect(us.parts!.reduce((x, y) => x + y, 0)).toBe(us.score);
     expect(JSON.stringify(b)).not.toMatch(HIDDEN);
+  });
+  it('카드의 방송 점수 합 = 우리 막대의 「방송」(같은 셈)', () => {
+    for (const grade of [4, 5, 7, 9]) {
+      const s = live(grade);
+      for (const day of [8, 9, 11]) { stage(s, day, 'act_live', grade + day); sit(s, null); afterStage(s, R, true); afterCut(s, R); closeShow(s); }
+      const b = weekBoard(s, R)!;
+      expect(b.shows.filter((x) => x.done)).toHaveLength(3);
+      expect(b.shows.reduce((x, y) => x + y.score, 0)).toBe(b.teams.find((t) => t.us)!.parts![2]);
+    }
   });
   it('정수 항목의 합은 총점', () => {
     for (const parts of [[0.4, 0.4, 0.4, 0.4], [10.6, 3.2, 1.2, 0], [1000.5, 1.5, 2.5, 3.5]])

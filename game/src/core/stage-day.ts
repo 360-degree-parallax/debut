@@ -9,6 +9,7 @@ import { sameAir } from './ending';
 import { applyEvent, type Delta } from './events';
 import { airEnding } from './feed';
 import { CORE_SKILLS, type GameState, type Grade, type Member } from './model';
+import { render } from '../text/josa';
 
 export const STAGE_TEXT = text;
 export type ShowKind = 'live' | 'prerec' | 'showcase';
@@ -118,7 +119,7 @@ type Reason = 'practiced' | 'skill' | 'fans' | 'fresh' | 'stamina';
 const WEIGHT: Record<Reason, number> = { practiced: 6, skill: 5, fans: 4, fresh: 3, stamina: 2 };
 
 /** A2 카드: 네 명(+ 두 사람). 이유는 실제 상태에서, 서로 겹치지 않게. 무엇이 오르는지는 담지 않음. */
-export function endingCards(st: GameState, R: Rules): EndingCard[] {
+export function endingCards(st: GameState, R: Rules, grew?: (id: string) => string | null): EndingCard[] {
   const a = st.activity, t = pendingShow(st);
   if (!a || !t) return [];
   const S = A(R).stageDay;
@@ -145,7 +146,12 @@ export function endingCards(st: GameState, R: Rules): EndingCard[] {
   walk(0, new Set(), [], 0);
   const R_ = text.reasons;
   let spare = 0;
-  const cards: EndingCard[] = st.members.map((m, i) => ({ id: m.id, members: [m.id], name: m.name, reason: best[i] ? R_[best[i]!] : R_.plain[spare++ % R_.plain.length]! }));
+  // 앞선 이유가 없으면 그 멤버의 실제 사실(이번 달 제일 많이 는 실력), 그것도 없을 때만 예비 문장
+  const fallback = (id: string) => {
+    const skill = grew?.(id);
+    return (skill ? render(R_.grew, { 실력: skill }) : null) ?? R_.plain[spare++ % R_.plain.length]!;
+  };
+  const cards: EndingCard[] = st.members.map((m, i) => ({ id: m.id, members: [m.id], name: m.name, reason: best[i] ? R_[best[i]!] : fallback(m.id) }));
   if (duoReady(st, t)) cards.push({ id: 'duo', members: ['T20', 'T02'], name: text.ui.duoName, reason: R_.duo });
   return cards;
 }
@@ -241,9 +247,8 @@ export function winReward(st: GameState, R: Rules, first: boolean, key: string):
 }
 
 export const PARTS = ['music', 'album', 'broadcast', 'vote'] as const;
-/** 네 항목을 정수로(합 = 반올림한 총점). */
-export function roundParts(parts: readonly number[]): number[] {
-  const total = Math.round(parts.reduce((x, y) => x + y, 0));
+/** 네 항목을 정수로(합 = 반올림한 총점). total을 주면 그 합에 맞춤. */
+export function roundParts(parts: readonly number[], total = Math.round(parts.reduce((x, y) => x + y, 0))): number[] {
   const out = parts.map(Math.floor);
   const order = parts.map((v, i) => [v - out[i]!, i] as const).sort((x, y) => y[0] - x[0]);
   for (let k = 0, left = total - out.reduce((x, y) => x + y, 0); k < left; k++) out[order[k % order.length]![1]]!++;
@@ -271,11 +276,14 @@ export function weekBoard(st: GameState, R: Rules): Board | null {
     const stage = a.stages.find((s) => s.day === day && s.show === item.show);
     return [{
       day, show: item.show, name: SHOWS.find((x) => x.id === item.show)?.name ?? item.label,
-      done: !!stage, score: stage ? Math.round(stage.pts * unit) : 0,
+      done: !!stage, score: stage ? stage.pts * unit : 0,
       pick: a.endings?.find((e) => e.day === day && e.cycle === a.cycle)?.id ?? null,
     }];
   });
   const ours = roundParts(PARTS.map((k) => parts[k] * rookie));
+  // 카드의 방송 점수 합 = 순위 막대의 「방송」(같은 셈, 반올림만 한 번)
+  const scores = roundParts(shows.map((x) => x.score), ours[PARTS.indexOf('broadcast')]!);
+  shows.forEach((x, i) => { x.score = scores[i]!; });
   const rows: Team[] = list.map((t) => ({ name: t.name, us: t.us, score: t.us ? ours.reduce((x, y) => x + y, 0) : Math.round(t.score), ...(t.us ? { parts: ours } : {}) }));
   const at = list.findIndex((t) => t.us);
   const keep = new Set([0, at, at === 0 ? 1 : at === 1 ? 2 : at - 1, at === 0 ? 2 : 0]);

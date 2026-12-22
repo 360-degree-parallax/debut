@@ -105,7 +105,11 @@ function Stage({ s, t, label, next, quick, encore }: { s: GameState; t?: ShowDay
 }
 
 function Pick({ s, run }: { s: GameState; run: Run }) {
-  const cards = endingCards(s, R);
+  const grew = (id: string) => {
+    const top = [...skillGains(s, id)].sort((a, b) => b.gain - a.gain)[0];
+    return top && top.gain > 0 ? skillName(top.id) : null;
+  };
+  const cards = endingCards(s, R, grew);
   return (
     <Screen kind="pick" label={T.pickTitle}>
       <Bg path="activity-cards/A09.webp" pos="50% 30%" shade="linear-gradient(#120c24cc,#120c24cc)" />
@@ -178,16 +182,22 @@ function note(s: GameState, t: ShowDay, id: string): string {
   return (t.locker && lockerScript(t.locker.reason, id)?.note) || T.beforeStage;
 }
 
+/** 그림 속 자리 순서대로. 자리가 없는 멤버는 고른 간격. */
+function seated(s: GameState) {
+  const at = (id: string, i: number) => (STAGE_TEXT.seats.find((x) => x[0] === id)?.[1] as number | undefined) ?? ((i + 0.5) / s.members.length) * 100;
+  return s.members.map((m, i) => ({ m, x: at(m.id, i) })).sort((a, b) => a.x - b.x);
+}
+
 function Seat({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   return (
     <Screen kind="seat" label={T.seatTitle}>
       <Bg path="art/story/w13.webp" pos="50% 26%" shade="linear-gradient(#120c24b8,#120c2411 26%,#120c2400 50%,#120c24d9)" />
       <Strip t={t} at={1} />
       <div class="sd-seats">
-        {s.members.map((m) => {
+        {seated(s).map(({ m, x: at }) => {
           const open = t.locker!.members.includes(m.id);
           return (
-            <button key={m.id} disabled={!open} style={{ '--c': color(m.id) } as never} onClick={() => run((x) => sit(x, m.id))}>
+            <button key={m.id} data-member={m.id} disabled={!open} style={{ '--c': color(m.id), '--x': at } as never} onClick={() => run((x) => sit(x, m.id))}>
               <b>{m.name}</b>{open && <small>{note(s, t, m.id)}</small>}
             </button>
           );

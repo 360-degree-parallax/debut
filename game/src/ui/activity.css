@@ -47,7 +47,7 @@
 
 /* 음악방송 날(DEC-204): 가로 전체 화면. 값은 시안(993×459 · 720×406), FANLIGHT 어두운 톤 */
 .sd { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #150e2a; color: #fff; font-family: 'Noto Sans KR Variable', 'Noto Sans KR', 'Pretendard Variable', sans-serif; word-break: keep-all; }
-.sd :is(h2, p, ol, ul) { margin: 0; padding: 0; list-style: none; }
+.sd :where(h2, p, ol, ul) { margin: 0; padding: 0; list-style: none; }
 .sd :is(h2, b) { color: inherit; }
 .sd button { font: inherit; color: #fff; cursor: pointer; }
 .sd-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 20%; pointer-events: none; }
@@ -57,7 +57,7 @@
 .sd .sd-skip { position: relative; z-index: 6; min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid #ffffff55; background: #170f2ecc; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .sd-foot { position: absolute; z-index: 6; right: 30px; bottom: 28px; display: flex; gap: 10px; align-items: center; }
 .sd .sd-corner { position: absolute; right: 22px; top: 14px; }
-.sd-say { background: #170f2ee0; border-radius: 17px 17px 17px 5px; padding: 11px 16px; font-size: 15px; font-weight: 700; line-height: 1.42; box-shadow: inset 0 0 0 1px #ffffff2b, 0 8px 24px #0009; }
+.sd-say { background: #170f2ee0; border-radius: 17px 17px 17px 5px; padding: 9px 14px; font-size: 15px; font-weight: 700; line-height: 1.42; box-shadow: inset 0 0 0 1px #ffffff2b, 0 8px 24px #0009; }
 .sd-say b { display: block; font-size: 13px; color: #bafffc; margin-bottom: 2px; }
 
 .sd-chat { position: absolute; z-index: 6; right: 26px; top: 24px; width: 236px; }
@@ -95,14 +95,16 @@
 
 .sd-over { position: absolute; left: 0; top: 0; width: 68%; height: 100%; object-fit: cover; object-position: 50% 22%; -webkit-mask-image: linear-gradient(90deg, #000 68%, transparent); mask-image: linear-gradient(90deg, #000 68%, transparent); }
 .sd-half { position: absolute; top: 0; bottom: 0; background-size: cover; }
-.sd-half.l { left: 0; width: 40%; background-position: 50% 22%; }
-.sd-half.r { left: 40%; width: 36%; background-position: 55% 28%; box-shadow: -3px 0 0 #bafffc; }
-.sd-cut-shade { background: linear-gradient(90deg, #150e2a00 48%, #150e2ae8 80%), linear-gradient(#150e2a00 60%, #150e2ab8); }
+.sd-half.l { left: 0; width: 33%; background-position: 50% 22%; }
+.sd-half.r { left: 33%; width: 29%; background-position: 55% 28%; box-shadow: -3px 0 0 #bafffc; }
+.sd-cut-shade { background: linear-gradient(90deg, #150e2a00 50%, #150e2ae8 68%), linear-gradient(#150e2a00 60%, #150e2ab8); }
 .sd-title { position: absolute; z-index: 5; left: 32px; bottom: 28px; font-size: 36px; font-weight: 800; text-shadow: 0 2px 16px #120c24; }
 .sd-title small { display: block; font-size: 15px; letter-spacing: 0; color: #bafffc; margin-bottom: 4px; }
 .sd-title.big { font-size: 56px; letter-spacing: -2px; line-height: 1.15; }
 .sd-side { position: absolute; z-index: 6; right: 30px; top: 24px; bottom: 28px; width: min(340px, 44%); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; align-items: stretch; }
 .sd-side .sd-go { align-self: flex-end; }
+/* 엔딩 컷: 글은 그림의 얼굴(왼쪽 62%) 밖에 */
+.sd-cut .sd-side { width: min(340px, calc(38% - 30px)); }
 .sd-says { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 9px; }
 .sd-says .sd-say { flex: none; animation: sd-up .35s ease both; }
 .sd-says .sd-say:nth-child(2) { animation-delay: .5s; margin-left: 20px; }
@@ -121,8 +123,9 @@
 .sd-strip li:is(.done, .on) + li:is(.done, .on)::before { background: #bafffc; box-shadow: 0 0 10px #bafffc; }
 .sd-strip li.on { color: #fff; }
 .sd-strip em { font: 700 14px 'DM Mono', monospace; color: #bafffc; }
-.sd-seats { position: absolute; z-index: 6; left: 3%; right: 3%; bottom: 66px; display: flex; justify-content: space-around; gap: 10px; }
-.sd .sd-seats button { min-height: 52px; min-width: 112px; max-width: 24%; border: 0; border-radius: 15px; background: #170f2ee6; padding: 9px 14px 10px; text-align: left; font-size: 16px; font-weight: 800; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 80%, transparent), 0 6px 22px #000a; }
+.sd-seat { container-type: size; }
+.sd-seats { position: absolute; z-index: 6; left: 0; right: 0; bottom: 66px; height: 0; }
+.sd .sd-seats button { position: absolute; bottom: 0; left: calc(50cqw + (var(--x) - 50) * max(1cqw, 2cqh)); transform: translateX(-50%); min-height: 52px; min-width: 112px; max-width: 16.5cqw; border: 0; border-radius: 15px; background: #170f2ee6; padding: 9px 14px 10px; text-align: left; font-size: 16px; font-weight: 800; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 80%, transparent), 0 6px 22px #000a; }
 .sd .sd-seats button:disabled { opacity: .55; cursor: default; }
 .sd-seats small { display: block; margin-top: 2px; font-size: 13px; color: #e6dcf6; font-weight: 700; }
 .sd-ask { position: absolute; z-index: 5; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 22px; font-weight: 800; text-shadow: 0 2px 16px #120c24; }
@@ -144,7 +147,7 @@
 .sd-tickets li::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#120c2400 30%, #120c24ee 82%); }
 .sd-tickets span { position: absolute; z-index: 2; left: 14px; right: 8px; bottom: 12px; font-size: 16px; font-weight: 800; }
 .sd-tickets small { display: block; font-size: 13px; color: #d9ceee; }
-.sd-tickets em { position: absolute; z-index: 3; right: 12px; top: 10px; font: 700 20px 'Space Grotesk Variable', sans-serif; font-style: normal; color: #bafffc; text-shadow: 0 0 14px #120c24, 0 0 8px #120c24; }
+.sd-tickets em { position: absolute; z-index: 3; right: 8px; top: 8px; background: #170f2ee0; border-radius: 9px; padding: 1px 8px 2px; font: 700 20px 'Space Grotesk Variable', sans-serif; font-style: normal; color: #bafffc; text-shadow: 0 0 14px #120c24, 0 0 8px #120c24; }
 .sd-race { position: absolute; left: 32px; right: 290px; bottom: 22px; }
 .sd-race li { display: grid; grid-template-columns: 104px 1fr 58px; gap: 14px; align-items: center; height: 35px; font-size: 15px; font-weight: 800; }
 .sd-race li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -202,6 +205,8 @@
   .sd-title { font-size: 30px; left: 22px; }
   .sd-title.big { font-size: 44px; }
   .sd-side { right: 20px; top: 18px; bottom: 18px; }
+  .sd-cut .sd-side { width: calc(38% - 16px); right: 12px; }
+  .sd-cut .sd-says .sd-say:nth-child(n + 2) { display: none; }
   .sd-lose .sd-side { top: 30px; }
   .sd-rows li { grid-template-columns: 40px 1fr 40px 80px; gap: 8px; }
   .sd-tickets { left: 20px; right: 20px; gap: 9px; }
