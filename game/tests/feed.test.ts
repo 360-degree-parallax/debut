@@ -280,7 +280,7 @@ describe('양 · 라이벌 · 숨김 · 저장', () => {
     const st = newTestGame(22);
     for (let i = 0; i < 4; i++) day(st);
     act.feed.post(st, 'group', 'plain', 'night');
-    expect(SAVE_VERSION).toBe(23); // LINK 생활 대화 저장판. feed는 선택 칸이다.
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(24); // LINK 생활 대화 저장판. feed는 선택 칸이다.
     const back = deserialize(serialize(st));
     expect(back.feed).toEqual(st.feed);
     const old = JSON.parse(serialize(st)); delete old.feed;

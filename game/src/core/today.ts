@@ -61,6 +61,13 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
   return { name: cp.name, left: cp.day - st.day, done: cp.done, avg, target, pop: sn ? sn.value : null, popTarget: sn ? sn.target : null, popLater: !!sn && !def?.debut };
 }
 
+/** 화면 윗줄의 「월말 평가 n일」 · 「데뷔 평가 n일」(주간 일정 · TEAM 공통). 실력 줄은 지금 목표 평가, 인기 줄은 데뷔 평가. */
+export function evalClock(st: GameState, R: Rules, g: GoalView = todayGoal(st, R)) {
+  const debutDef = R.opening.checkpoints.find((c) => c.debut);
+  const skillDebut = !g.popLater && !!debutDef && R.opening.checkpoints[st.opening?.step ?? 0]?.debut === true;
+  return { skillDebut, skillLeft: Math.max(0, g.left), popLeft: Math.max(0, g.popLater && debutDef ? debutDef.day - st.day : g.left) };
+}
+
 export type StateKey = 'stamina' | 'mental' | 'motivation';
 export const STATE_KEYS: StateKey[] = ['stamina', 'mental', 'motivation'];
 export interface MemberChip { id: string; name: string; bands: Record<StateKey, Band3>; low: boolean }

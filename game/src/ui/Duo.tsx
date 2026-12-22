@@ -76,8 +76,8 @@ function Result({entry}:{entry:DuoEntry}){
     <details><summary>{scene.title}　·　대화 보기</summary><Lines scene={scene}/></details>
   </div>;
 }
-export function DuoBook({s,focus}:{s:GameState;focus:string|null}){
-  const items=s.duo?.filter(e=>!focus||sceneById(e.id).pair.includes(focus)).reverse();
+export function DuoBook({s,focus,pair}:{s:GameState;focus:string|null;pair?:string[]}){
+  const items=s.duo?.filter(e=>(!focus||sceneById(e.id).pair.includes(focus))&&(!pair||pair.every(id=>sceneById(e.id).pair.includes(id as 'T01')))).reverse();
   if(!items?.length)return null;
   return <section class="duo-book">
     {items.filter(e=>e.discovered).map(e=>{

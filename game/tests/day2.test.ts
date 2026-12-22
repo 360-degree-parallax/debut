@@ -2,7 +2,7 @@
 // 오전 합동 연습 고정(order · success) · 15:10 도하 · 18:12 준희 대면(D안) · 21:47 승재 LINK + 전화 · 효과 8줄 · 18개 조합 · 중복 지급 없음.
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
-import { ensureChat, liveCall, ringing } from '../src/core/chat';
+import { ensureChat, liveCall, ringing, stageDef, stageOfMember } from '../src/core/chat';
 import { fixedOf, LINK_THREAD, LEGACY_LINK, syncFixed } from '../src/core/fixed4';
 import type { GameState } from '../src/core/model';
 import { deserialize, serialize } from '../src/core/save';
@@ -373,6 +373,20 @@ describe('대본 로그 결과 줄 재료(DEC-150): 고른 답이 바꾼 공개 
     expect(v.rel).toEqual([{ who: 'T03', c: 1, g: -1 }]);
     expect(Object.keys(v.rel![0]!).sort()).toEqual(['c', 'g', 'who']);
     expect(tutView(deserialize(serialize(st)), R, sc).rel).toEqual(v.rel); // 저장 · 불러오기에도 그대로
+  });
+  it('연출 재료(DEC-195): 고를 때의 단계 전후는 게임의 판정 그대로이고, 저장해도 남음', () => {
+    const sc = tutScene('d2.doha')!;
+    const run = (v: number) => {
+      const st = toDay2Night(2); drain(st, 'night', {}, 'd2.doha');
+      Object.assign(st.rel.mgr.T03!, { chemi: v, rapport: v, guard: 100 - v, stage: undefined });
+      const from = stageOfMember(st, 'T03', R);
+      act.tut.choose(st, 'd2.doha', 'why');
+      const view = tutView(deserialize(serialize(st)), R, sc);
+      expect(view.relStage).toEqual([expect.objectContaining({ id: 'T03', from, to: stageOfMember(st, 'T03', R) })]);
+      return view.relStage![0]!;
+    };
+    expect(run(R.chat.relStage.cuts[0]! - 0.1)).toMatchObject({ from: 0, to: 1, was: stageDef(0).saved, now: stageDef(1).saved });
+    expect(run(10)).toMatchObject({ from: 0, to: 0 });
   });
 });
 

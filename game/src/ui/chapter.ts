@@ -1,10 +1,18 @@
-import {weekLabel} from '../core/weekly-prologue';
+import {episode,weekLabel} from '../core/weekly-prologue';
+import {tutScene} from '../core/tutscene';
 import ui from '../../data/script-log-ui.json';
 
 const titles: Readonly<Record<string, string>> = ui.dayTitles;
 export function dayTitle(day: number) {
   return titles[String(day).padStart(2, '0')];
 }
+
+/** 본 날(0부터)의 주차 이름 */
+export const seenWeek=(day:number)=>Math.floor(day/7)+1+'주차';
+/** 장면의 곳 · 때 이름(제목 앞의 DAY · WEEK 번호는 뺌) */
+export const scenePlace=(id:string)=>(tutScene(id)?.chapter??'').replace(/^(DAY|WEEK) \d+( · )?/,'');
+/** 장면 목록 · 지나온 길이 같이 쓰는 제목: 회차 제목, 없으면 곳 이름 */
+export const sceneName=(id:string)=>dayTitle(episode(id))??(scenePlace(id)||id);
 
 /** 내부 날짜는 0부터 시작한다. 이어하기나 장면 바꾸기에서는 호출하지 않는다. */
 export function nextChapter(day: number) {

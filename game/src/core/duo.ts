@@ -1,3 +1,4 @@
+import {restAfterBroadcast} from './daily-rhythm';
 import {duoDays,unlocked} from './career-scenes';
 import content from '../../data/duo.json';
 import {weekday} from './calendar';
@@ -49,7 +50,9 @@ function chooseDuo(s:GameState,contexts:string[][],R:Rules){
     const cap=week===1||week===3?1:R.duo.trainingWeekly;
     if(count>=cap||week===1&&(s.day===7||s.day===R.studio.recordingDay))return;
   }
+  const rest=restAfterBroadcast(s);
   const choices=scenes.flatMap(scene=>{
+    if(rest&&!scene.after)return [];
     if(!unlocked(s,duoDays[scene.id]))return [];
     if(scene.id==='태05'&&!canContinue(s,R))return [];
     // 나머지 팀원이 나오지 않는 두 사람 원고만 결원 때도 사용한다.
