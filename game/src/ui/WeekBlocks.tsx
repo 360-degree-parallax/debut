@@ -11,6 +11,8 @@ import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {points} from '../core/points';
 import './week-blocks.css';
+import {incidentDef,nowAbs} from '../core/incidents';
+import {MemberWeek} from './MemberWeek';
 
 // base './'라 변수 속 url()이 CSS 파일 기준으로 풀리지 않도록 문서 기준 절대 주소로 바꾼다.
 const abs=(u:string)=>typeof document==='undefined'?u:new URL(u,document.baseURI).href;
@@ -20,6 +22,7 @@ const bg=(p:string,pos?:string)=>({'--wb-art':art(p),...(pos?{'--wb-pos':pos,'--
 const face=(id:string)=>portraitUrl('roster/pixel/portrait/'+id+'.webp');
 
 export interface WeekBlocksProps{
+  run?:(f:(x:GameState)=>void)=>void;
   s:GameState;w:StudioState;put:(next:StudioState)=>void;
   saveFocus:(f:Record<string,Focus>)=>string;
   /** 평일 확정 · 진행(확정 전이면 확정 후 진행). 막힌 이유는 blocked */
@@ -32,6 +35,8 @@ export interface WeekBlocksProps{
 
 export function WeekBlocks(p:WeekBlocksProps){
   const {s,w,put}=p;
+  const [placed,setPlaced]=useState(-1);
+  const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
   const [block,openBlock]=useState(-1);
   const [weekendDay,openWeekend]=useState<number|null>(null);
   const [focusEdit,editFocus]=useState(false);
@@ -40,7 +45,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const focus=practiceFocus(s,R);
   if(focusEdit)return <FocusEditor s={s} initial={focus} back={()=>editFocus(false)} save={f=>{const e=p.saveFocus(f);if(!e)editFocus(false);return e}}/>;
   if(block>=0)return <BlockPicker s={s} w={w} b={block} focus={focus} back={()=>openBlock(-1)} openFocus={()=>editFocus(true)}
-    assign={id=>{const r=assignBlock(s,w,R,block,id);if(r.error)return r.error;put(r.next);openBlock(-1);return ''}}/>;
+    assign={id=>{const r=assignBlock(s,w,R,block,id);if(r.error)return r.error;setPlaced(block);put(r.next);openBlock(-1);return ''}}/>;
   const we=p.weekend,slot=we?.slots.find(x=>x.day===weekendDay);
   if(we&&slot)return <WeekendPicker slot={slot} options={we.options(slot.day)} plan={id=>we.plan(slot.day,id)} back={()=>openWeekend(null)}/>;
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
@@ -51,27 +56,27 @@ export function WeekBlocks(p:WeekBlocksProps){
   const fill=()=>{
     let next=w;
     for(const v of fillable){const r=assignBlock(s,next,R,v.index,v.act);if(r.error){setError(v.label+' · '+r.error);return}next=r.next}
-    setError('');put(next);
+    setError('');setPlaced(-2);put(next);
   };
   return <div class="wb wb-overview">
     <header class="wb-head">
       <h2><span aria-hidden="true">▦</span> 주간 일정 <small class="fl-time">WEEK {String(w.week+1).padStart(2,'0')}</small></h2>
       <button class="wb-ghost" onClick={()=>editFocus(true)}>개인 연습 설정</button>
+      {incidents.length>0&&<>
+        <button class="wb-event" onClick={e=>(e.currentTarget.nextElementSibling as HTMLDialogElement).showModal()}>⚡ 돌발 {incidents.length}</button>
+        <dialog class="wb-events" aria-label="진행 중인 돌발 이벤트">
+          <form method="dialog"><b>진행 중인 돌발 이벤트</b><button autoFocus>닫기</button></form>
+          {incidents.map(i=><article key={i.uid}>
+            <strong>{incidentDef(i.id)?.title??'돌발 이벤트'}</strong>
+            <p>{s.members.filter(m=>i.members.includes(m.id)).map(m=>m.name).join(' · ')||'팀 전체'}　·　{Math.ceil(i.deadline-nowAbs(s))}분 남음</p>
+          </article>)}
+        </dialog>
+      </>}
       {p.notice&&<p class="wb-notice">{p.notice}</p>}
     </header>
-    <div class={'wb-cards'+(we?' wb-cards-week':'')}>{views.map(v=>{
-      const a=actOf(v.act);
-      const e=effectOf(s,R,v.job??null);
-      const part=!v.past&&!v.fixed&&v.empty>0&&!!v.job;
-      return <button class={'wb-card'+(v.past?' past':'')+(v.fixed?' fixed':'')+(part?' wb-partial':'')} key={v.index} data-block={v.index} disabled={v.past||v.fixed}
-        style={{'--wb-art':art(a?.art??'studio/day.webp')}} aria-label={v.label+' '+(a?.name??'빈칸')+(part?' · 빈칸 '+v.empty+'칸':'')} onClick={()=>{setError('');openBlock(v.index)}}>
-        <span class="wb-day">{v.label}</span>{!v.past&&!v.fixed&&<span class="wb-edit" aria-hidden="true">✎</span>}
-        {(v.past||v.fixed)&&<span class="wb-lock">{v.past?'완료':'고정'}</span>}
-        <span class="wb-foot"><small>{a?BLOCK_CATS[a.cat]:''}{v.mixed?' · 일부 다른 일정':''}</small>
-          <strong>{a?.name??(v.job?'기존 일정':'일정 추가')}</strong>
-          {part?<em class="wb-gap">빈칸 {v.empty}칸 · 눌러서 채우기</em>:(e.gain||e.cost)&&<em><b>{e.gain}</b> {e.cost}</em>}</span>
-      </button>;
-    })}
+    <MemberWeek placed={placed} s={s} w={w} pick={i=>{if(!views[i]?.fixed&&!views[i]?.past)openBlock(i);else p.detail()}}/>
+    <div class="mw-tools">
+      {gap&&<b class="week-progress">평일 편성　{10-views.reduce((n,v)=>n+v.empty,0)} / 10칸</b>}
       {we&&<section class="wb-weekend-col" aria-label="주말">
         <small class="wb-col-head">☾ 주말 · 나의 시간</small>
         {we.closed?<p class="wb-closed">{we.closed}</p>:we.slots.map(x=><button key={x.day} class={'wb-card wb-wcard'+(x.item?'':' wb-empty')} disabled={x.done}
@@ -97,15 +102,16 @@ export function WeekBlocks(p:WeekBlocksProps){
 }
 
 function BlockPicker({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:StudioState;b:number;focus:Record<string,Focus>;back:()=>void;assign:(id:string)=>string;openFocus:()=>void}){
-  const options=blockOptions(s,w,R,b);
-  const current=blockView(s,w,R,b).act;
+  const options=blockOptions(s,w,R,b).filter(o=>!R.weekBlocks.offers.acts[o.act.id]);
+  const prev=blockView(s,w,R,b).act;
+  const current=options.some(o=>o.act.id===prev)?prev:'';
   const [cat,setCat]=useState(actOf(current)?.cat??0);
   const [chosen,choose]=useState(current||options.find(o=>o.act.cat===cat&&!o.error)?.act.id||'practice');
   const [error,setError]=useState('');
   const pick=options.find(o=>o.act.id===chosen)??options[0]!;
   const rows=options.filter(o=>o.act.cat===cat);
   return <div class="wb wb-pick">
-    <section class="wb-art" style={{'--wb-art':art(pick.act.art)}}>
+    <section class="wb-art" key={pick.act.id} style={{'--wb-art':art(pick.act.art)}}>
       <header><button class="wb-back" aria-label="주간 일정" onClick={back}>←</button><b>주간 일정</b><span class="fl-time">{w.week+1}주차　{BLOCKS[b]!.label}</span></header>
       <div class="wb-desc"><small>✧ 그룹 일정 / {BLOCK_CATS[pick.act.cat]}</small><h2>{pick.act.name}</h2>
         <p>{R.weekBlocks.text.desc[pick.act.id]??''}</p>
@@ -137,7 +143,7 @@ function FocusEditor({s,initial,back,save}:{s:GameState;initial:Record<string,Fo
     <div class="wb-cols">{s.members.map(m=><section key={m.id} class="wb-col">
       <div class="wb-face" style={{'--wb-art':art('roster/pixel/portrait/'+m.id+'.webp')}}><b>{m.name}</b><small>{FOCUS_LABEL[draft[m.id]!]} 연습</small></div>
       {FOCI.map(f=>{const v=points(m.skills[FOCUS_SKILL[f]],R);return <button key={f} role="radio" aria-checked={draft[m.id]===f} onClick={()=>set({...draft,[m.id]:f})}>
-        <i aria-hidden="true">{draft[m.id]===f?'✓':''}</i><b>{FOCUS_LABEL[f]}</b><span class="wb-bar"><span style={{width:Math.min(100,v/10)+'%'}}/></span><span class="fl-time">{v}</span></button>})}
+        <i aria-hidden="true">{draft[m.id]===f?'✓':''}</i><b>{FOCUS_LABEL[f]}</b><span class="wb-bar"><span style={{width:Math.min(100,v/100)+'%'}}/></span><span class="fl-time">{v}</span></button>})}
     </section>)}</div>
     {error&&<p class="wb-error" role="alert">{error}</p>}
   </div>;

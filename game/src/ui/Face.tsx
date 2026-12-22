@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import './roster-pixel.css';
 import { artFor } from './art-size';
+import { memberColor } from './vn-logic';
 import { faceSpec, type FaceMood, type FaceSpec, type FaceView } from '../core/face';
 
 /** 그림 경로: 주소 · 절대 경로는 그대로, 나머지는 사이트 기준(vite base, public/ 아래). 좁은 화면에서는 작은 판(`.sm.webp`)이 있으면 그것(art-size.ts). frac = 그림이 화면 너비에서 차지하는 최대 비율(모르면 1). */
@@ -18,7 +19,7 @@ export function DotFace({ face, size = 36 }: { face: FaceView; size?: number }) 
 }
 
 /** 얼굴 하나: 그림이 있으면 그림(오류면 도트로), 없으면 도트. */
-export function Face({ face, size = 36 }: { face: FaceSpec; size?: number }) {
+export function Face({ face, size = 36, tone }: { face: FaceSpec; size?: number; /** 얼굴 뒤 바탕색(멤버 색) */ tone?: string }) {
   const [broken, setBroken] = useState<string | null>(null);
   // 표정 그림이 바뀔 때 깜빡임 없게: 새 그림을 미리 받은 뒤에 바꿈(그동안 앞 그림 유지, 칸 크기는 그대로).
   const want = face.portrait;
@@ -34,7 +35,7 @@ export function Face({ face, size = 36 }: { face: FaceSpec; size?: number }) {
   }, [want, shown]);
   const src = shown && want ? shown : want;
   if (src && broken !== src) {
-    return <img class="dotface portrait" src={portraitUrl(src)} width={size} height={size} alt="" aria-hidden="true" loading="lazy" onError={() => setBroken(src)} />;
+    return <img class="dotface portrait" src={portraitUrl(src)} width={size} height={size} style={tone ? { '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${tone} 62%, white), ${tone})` } as never : undefined} alt="" aria-hidden="true" loading="lazy" onError={() => setBroken(src)} />;
   }
   return <DotFace face={face} size={size} />;
 }
@@ -47,5 +48,5 @@ export function PreloadArt({ src }: { src: string | null }) {
 
 /** 멤버 id로 얼굴. 화면은 되도록 이것을 씀. */
 export function MemberFace({ id, size = 36, mood }: { id: string; size?: number; mood?: FaceMood | string }) {
-  return <Face face={faceSpec(id, mood)} size={size} />;
+  return <Face face={faceSpec(id, mood)} size={size} tone={memberColor(id)?.bg} />;
 }

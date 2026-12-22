@@ -1,0 +1,186 @@
+.wrap.app .studio .wb.wb-overview:has(.mw){
+ display:flex;flex-direction:column;gap:5px;overflow:auto;background:#f7f7fb;padding:5px 1.4%;color:#252039
+}
+.wb .mw{flex:1 0 auto;display:flex;flex-direction:column;font-size:clamp(12px,1.45cqw,16px);gap:4px}
+.wb .mw p{margin:4px 0;line-height:1.4}
+.wb .mw-grid{display:grid;grid-template-columns:32% minmax(0,1fr);gap:12px;flex:1}
+.wb .mw-feature{color:white;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:space-between;border-radius:14px;padding:12px;text-shadow:0 1px 4px #120926;font-weight:650}
+.wb .mw-feature>b{background:#221833bb;width:fit-content;padding:4px 9px;border-radius:7px}
+.wb .mw h3{font-size:1.35em;margin:3px 0}
+.wb .mw-table{display:grid;gap:4px;align-content:stretch;overflow-x:auto;grid-template-rows:30px;grid-auto-rows:minmax(32px,1fr)}
+.wb .mw-table b{display:flex;align-items:center;gap:5px;padding-right:5px}
+.wb .mw-table img{width:clamp(23px,3.2cqw,38px);aspect-ratio:1;object-fit:cover;background:#ebe7ff;border-radius:50%}
+.wb .mw button,.wb .mw-tools button.wb-card{font:inherit;font-weight:690;border:0;border-radius:8px;background:#ecebf2;color:#524966;padding:4px;line-height:1.18;min-height:30px}
+.wb .mw .mw-day{background:white;color:#4a376c}
+.wb .mw .mw-vocal{background:#d3f5ec;color:#075d53}
+.wb .mw .mw-job,.wb .mw-tools button.mw-edit{color:#5426bb;background:#eae3ff}
+.wb .mw .mw-post,.wb .mw button[aria-pressed=true],.wb .mw-actions button:last-child{background:#164acf;color:white}
+.wb .mw .mw-booked{background:#ffe3aa;color:#694301}
+.wb .mw button:disabled{opacity:.6}
+.wb .mw button:hover:enabled{box-shadow:inset 0 0 0 2px #6943dc}
+.wb .mw-nav,.wb .mw-actions,.wb .mw-tools,.wb .mw-tools .wb-weekend-col{display:flex;align-items:stretch;gap:5px;flex:none}
+.wb .mw-nav{overflow-x:auto;white-space:nowrap}
+.wb .mw-nav button,.wb .mw-actions button{padding:6px 12px}
+.wb .mw-letter,.wb .mw-adjust{background:white;border-radius:12px;padding:10px;border:1px solid #d5dff9;line-height:1.35}
+.wb .mw-letter b,.wb .mw-adjust>b{color:#164acf}
+.wb .mw-adjust select,.wb .mw-time{width:100%;color:inherit;font:inherit;padding:7px;background:#f5f5fa;border-radius:8px;margin:3px 0}
+.wb .mw-adjust select{background:#fff2db;border:1px solid #ca8533}
+.wb .mw-time.new{background:#e6eeff;color:#164acf}
+.wb .mw-actions{margin-top:6px;justify-content:flex-end}
+.wb .mw-tools{font-size:clamp(12px,1.4cqw,16px)}
+.wb .mw-tools .wb-weekend-col{flex:1 1 36%;flex-direction:row;min-width:0}
+.wb .mw-tools button.wb-card{flex:1 1 20%;height:auto;max-width:none;aspect-ratio:auto;align-items:center;justify-content:center;flex-direction:row;gap:3px;box-shadow:none;text-shadow:none}
+.wb .mw-tools .wb-card:after,.wb .mw-tools .wb-col-head,.wb .mw-tools .wb-edit,.wb .mw-tools .wb-foot small,.wb .mw-tools .wb-foot em{display:none}
+.wb .mw-tools .wb-card :is(.wb-day,.wb-foot,.wb-foot strong){font:inherit;padding:0;margin:0;color:inherit;background:none;align-self:auto}
+.wb .mw-tools .wb-closed{margin:0;font-size:12px}
+@container (max-width:760px){
+ .wb .mw-grid{grid-template-columns:28% minmax(0,1fr);gap:6px}
+ .wb .mw-feature,.wb .mw-letter{padding:6px}
+ .wb .mw-table{gap:2px;grid-auto-rows:minmax(27px,1fr)}
+ .wb .mw-table b{gap:2px;padding:0}
+ .wb .mw-tools .wb-wcard .wb-foot{display:none}
+}
+.wrap.app .studio .wb.wb-overview:has(.mw-letter) :is(.wb-error,.wb-weekend-note,.wb-notice){display:none}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-head{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-head h2{flex:none;font-size:16px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-notice{margin:0;padding:3px 6px;font-size:12px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-ghost{min-height:30px;font-size:13px;padding:3px 10px}
+.wrap.app .studio .wb.wb-overview .mw-tools .wb-card{min-height:32px;height:auto;border:0;background:#ebe6fb;flex-direction:row;align-items:center;padding:3px}
+.wrap.app .studio .wb.wb-overview .mw-tools .wb-weekend-col .wb-card{background:#e9eaf1}
+.wrap.app .studio .wb.wb-overview .mw-tools .wb-closed{font-size:11px;line-height:1.2;padding:2px;border:none}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-focus{display:none}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-bottom{justify-content:flex-end;margin:0;min-height:34px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-bottom button{min-height:33px;height:auto;padding-block:4px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .wb-error{margin:0}
+.wb .mw .mw-feature{font-size:clamp(12px,1.33cqw,15px)}
+.wrap.app .studio .wb.wb-overview .mw{min-height:0;flex:1 1 0;overflow:auto}
+.wrap.app .studio .wb.wb-overview .mw-grid{min-height:0;flex:1 0 auto}
+.wrap.app .studio .wb.wb-overview .mw-table{grid-auto-rows:minmax(25px,1fr);grid-template-rows:26px;gap:3px}
+.wrap.app .studio .wb.wb-overview .mw-table img{width:clamp(22px,2.8cqw,34px)}
+.wrap.app .studio .wb.wb-overview .mw-table button{min-height:25px;padding:2px;font-size:13px}
+.wrap.app .studio .wb.wb-overview .mw-nav{min-height:30px}
+.wrap.app .studio .wb.wb-overview .mw-feature{padding:7px 11px}
+.wrap.app .studio .wb.wb-overview .mw-feature h3{font-size:16px}
+.wrap.app .studio .wb.wb-overview .mw-feature p{margin:1px 0}
+.wrap.app .studio .wb.wb-overview .mw>p{margin:0;font-size:12px}
+.wrap.app .studio .wb.wb-overview .wb-bottom{flex-shrink:0}
+.wrap.app .studio .wb.wb-overview:has(.mw-letter) .wb-bottom :is(.wb-fill){display:none}
+.wrap.app .studio .wb.wb-overview:has(.mw-letter) .wb-bottom .wb-link{position:relative}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table{grid-auto-rows:minmax(26px,1fr)}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table b{line-height:1.1}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table img{width:25px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table small{font-size:10px}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-grid{grid-template-columns:31% minmax(0,1fr)}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-table button.mw-post{line-height:1.05}
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-letter,.wrap.app .studio .wb.wb-overview:has(.mw) .mw-adjust{overflow:auto}
+@media (max-height:450px){
+ .wrap.app .studio .wb.wb-overview:has(.mw){gap:2px}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .wb-head h2{display:none}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-grid{gap:5px}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-feature{padding:6px;font-size:11px}
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-table button{font-size:12px}
+}
+
+/* Share one header line with the HOME back button. */
+.wrap.app .hm-detail:has(.wb-overview .mw)>.pickhead{margin-bottom:-44px;width:145px;position:relative;z-index:21}
+.wrap.app .hm-detail .studio .wb.wb-overview:has(.mw) .wb-head{padding-left:140px;min-height:34px;justify-content:flex-end}
+.wrap.app .hm-detail .wb.wb-overview:has(.mw) .wb-head h2{display:none}
+.wrap.app .studio .wb.wb-overview .mw-table{grid-template-rows:26px;grid-auto-rows:minmax(27px,1fr);align-items:stretch}
+.wrap.app .studio .wb.wb-overview .mw-table b{font-size:13px}
+.wrap.app .studio .wb.wb-overview .mw-grid:has(.mw-table){flex:1 1 0;min-height:145px}
+.wrap.app .studio .wb.wb-overview .mw-feature{overflow:auto}
+.wrap.app .wb.wb-overview .mw-table button[aria-pressed=true]{outline:2px solid #6734dd;outline-offset:-2px}
+@media (max-height:450px){
+ .wrap.app .studio .wb.wb-overview .mw-grid:has(.mw-table){min-height:137px}
+ .wrap.app .studio .wb.wb-overview .mw-table{grid-template-rows:23px;grid-auto-rows:minmax(25px,1fr)}
+ .wrap.app .studio .wb.wb-overview .mw-table img{max-width:22px}
+ .wrap.app .studio .wb.wb-overview .mw>p{font-size:11px}
+ .wrap.app .studio .wb.wb-overview:has(.mw){padding-block:1px}
+}
+.wrap.app .studio .wb.wb-overview .mw-feature h3{color:white;text-shadow:0 1px 5px #140c25}
+.wrap.app .studio .wb.wb-overview .mw-table button.mw-post[aria-pressed=true]{outline-color:white}
+.wrap.app .studio .wb.wb-overview .mw-table button:focus-visible{outline:2px solid #2d1168}
+.wrap.app .studio .wb.wb-overview .mw-grid:has(.mw-letter){flex:1 1 0;min-height:140px}
+.wrap.app .studio .wb.wb-overview .mw-letter,.wrap.app .studio .wb.wb-overview .mw-adjust{padding:6px 10px;font-size:clamp(12px,1.3cqw,15px)}
+.wrap.app .studio .wb.wb-overview .mw-adjust :is(.mw-time,select){padding:4px 7px;margin:2px 0}
+.wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{position:sticky;bottom:0;background:white;padding-top:3px}
+
+/* POST 일정 조정 */
+.wrap.app .studio .wb.wb-overview:has(.mw) .mw-adjust{
+ display:flex;flex-direction:column;gap:5px;overflow:hidden;padding:8px;min-width:0
+}
+.mw-adjust .mw-review{flex:1;min-height:0;overflow:auto;display:grid;gap:5px 10px;align-content:start}
+.mw-adjust .mw-review:has(.mw-move){grid-template-columns:34% minmax(0,1fr)}
+.mw-review>:is(p,small){grid-column:1/-1;margin:0}
+.mw-move{background:#fff5e1;border:1px solid #f4d194;border-radius:10px;padding:8px 10px;color:#532f0c;display:grid;gap:4px;align-content:start}
+.mw-move>b{color:#9b450a;font-size:.92em}
+.mw-move>strong{font-size:1.12em}
+.mw-move>span{font-weight:600}
+.mw-move label{position:relative;display:block;cursor:pointer;background:white;color:#7b4008;border:1px solid #ebc88e;border-radius:7px;text-align:center;font-weight:700;padding:6px}
+.mw-move label:focus-within{outline:2px solid #164acf}
+.mw-move label select{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.mw-after{min-width:0;padding-top:4px}
+.mw-after>b{display:block;font-size:1.08em;margin:0 0 6px}
+.wrap.app .studio .wb.wb-overview .mw-after .mw-time{
+ display:grid;align-items:center;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto;
+ gap:7px;border-radius:8px;padding:10px;margin:4px 0;font-size:1.03em
+}
+.mw-time time{font-variant-numeric:tabular-nums;font-weight:700}
+.mw-time small{padding:3px 7px;background:#e4e4ed;border-radius:6px;font-weight:700}
+.mw-time.new small{background:#164acf;color:white}
+.wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{position:static;margin:0;border-top:1px solid #e8eaf3;padding-top:5px}
+.wb .mw-adjust .mw-actions button{padding:8px 15px;font-size:14px}
+.wb .mw-adjust .mw-actions button:first-child:not(:last-child){margin-right:auto}
+@media(max-height:450px){
+ .mw-adjust .mw-review:has(.mw-move){gap:3px 6px}
+ .mw-move{padding:4px 6px;gap:2px;grid-template-columns:1fr auto}
+ .mw-move>b,.mw-move>div,.mw-move label{grid-column:1/-1}
+ .mw-move label{padding:4px}
+ .wrap.app .studio .wb.wb-overview .mw-after .mw-time{padding:5px 6px;gap:4px}
+ .wb .mw-adjust .mw-actions button{padding:5px 12px;font-size:13px}
+}
+@media(max-height:450px){
+ .wrap.app .studio .wb.wb-overview:has(.mw) .mw-adjust{padding:4px 6px;gap:2px}
+ .mw-adjust .mw-after{padding-top:0}
+ .mw-adjust .mw-after>b{margin-bottom:2px}
+ .wrap.app .studio .wb.wb-overview .mw-after .mw-time{padding:3px 5px;margin:2px 0}
+ .wrap.app .studio .wb.wb-overview .mw-adjust .mw-actions{padding-top:3px}
+}
+
+/* POST ticket and week feedback */
+.wb .mw .mw-letter{
+ background:repeating-linear-gradient(125deg,transparent 0 8px,#ffffff09 8px 9px),linear-gradient(120deg,#123994,#2357da);
+ color:white;border:0;border-radius:14px
+}
+.wb .mw .mw-letter :is(b,h3,p,small,strong){color:white}
+.wb .mw .mw-letter b{display:block;border-bottom:1px dashed #ffffff85;padding-bottom:4px}
+.wb .mw .mw-letter small{display:block;background:#ffffffed;color:#143993;border-radius:6px;padding:4px 6px}
+.wb .wb-head button.wb-event{background:#ffebc2;color:#743904;border:1px solid #efbd65;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.wb dialog.wb-events{width:min(420px,80vw);max-height:78dvh;overflow:auto;margin:auto;border:none;border-radius:18px;background:white;color:#201b3b;padding:18px}
+.wb-events::backdrop{background:#120d375c}
+.wb-events form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wb-events article{padding-top:12px;border-top:1px solid #e1e2ed;margin-top:12px}
+.wb-events p{margin:5px 0}
+.wb-events button{background:#eae5ff;color:#4823a9;padding:9px 18px;border-radius:10px}
+@keyframes debut-week-art{from{opacity:.68;transform:translateX(-5px)}to{opacity:1;transform:none}}
+@keyframes debut-week-score{0%{transform:translateY(5px);opacity:.55}50%{transform:translateY(-3px)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .wb.wb-pick .wb-art,.wb .mw-feature,.wb .mw-letter{animation:debut-week-art .22s ease-out}
+ .wb .mw-table [data-gain=yes]>span{display:inline-block;animation:debut-week-score .55s ease-out}
+}
+
+.wrap.app .studio .wb.wb-overview .week-tickets{display:flex;flex-flow:row nowrap;gap:8px;flex:1 0 auto;min-height:135px}
+.week-tickets .week-pass{display:flex;flex-direction:column;min-width:0;flex:1;background:white;border-radius:14px;overflow:hidden;border:1px solid #dfdef0}
+.wb .mw.week-tickets button.week-art{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;flex:1;min-height:74px;background:#473795 center/cover;color:white;padding:8px;text-align:left}
+.week-art b{background:#1a143cbb;border-radius:6px;padding:4px 8px}
+.week-art strong{font-size:clamp(13px,1.8cqw,20px);text-shadow:0 1px 4px #140d39}
+.week-cast{display:flex;align-items:center;flex-wrap:wrap;padding:4px 5px;gap:2px;font-size:12px;color:#5030ab;font-weight:750}
+.week-cast img{width:clamp(20px,3cqw,36px);border-radius:50%;background:#efebff}
+.week-cast>span{margin-left:auto}
+.week-pass small{padding:3px 6px}
+@media(prefers-reduced-motion:no-preference){
+ .week-tickets .week-art{animation:debut-week-art .22s ease-out}
+ .week-cast [data-gain=yes]>span{display:inline-block;animation:debut-week-score .55s ease-out}
+}
+.wb .mw-tools .week-progress{align-self:center;white-space:nowrap;padding:0 8px;color:#433298}
+.wb .week-pass .week-art::after{content:none}

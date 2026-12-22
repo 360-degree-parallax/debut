@@ -1,8 +1,9 @@
+import {greetingDay} from './weekly-prologue';
 import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from './pulseStories';
 import { ensureBook } from "./todo";
 import {releasePersonal,reviewPersonal,type Publish} from './personal-pulse';
 import {friday,notifyFriday} from './day5';
-import {shortIntro} from './tutorial-b';
+import {fridayStory} from './tutorial-b';
 import {ensureChat} from './chat';
 import {RULES} from './config';
 import {pulseLock,firstWeekend,introReady,introCopy,materialLabel} from './first-week08';
@@ -437,7 +438,7 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   fs.officialDay = st.day;
   const pool = kind === 'official_tired' ? D.comments.tired! : kind === 'official_honest' ? D.comments.honest! : D.comments.good!;
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
-  if(photo==='intro08' && st.day===4 && shortIntro(st))
+  if(photo==='intro08' && st.day===greetingDay(st) && fridayStory(st))
     lines.splice(0,2,...friday.comments);
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
@@ -531,8 +532,8 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
     releasePersonal(st,R,until,send);
     releaseStories(st,until,send);
   }
-  if(st.day>=4 && st.day<=5 && shortIntro(st) && st.firstWeek08?.decision==='posted'){
-    const first=fs.posts.find(p=>p.kind==='official' && Math.floor(p.at/1440)===4);
+  if(st.day>=greetingDay(st) && st.day<=greetingDay(st)+1 && fridayStory(st) && st.firstWeek08?.decision==='posted'){
+    const first=fs.posts.find(p=>p.kind==='official' && p.material==='intro08' && Math.floor(p.at/1440)===greetingDay(st));
     if(first && !first.rx?.pending){
       const shownLines=visibleLines(first,until,R);
       if(friday.comments.every((text,i)=>shownLines[i]?.text===text))
@@ -867,7 +868,20 @@ export function feedNight(st: GameState, R: Rules): string[] {
       const eligibleDrafts = owner && owner !== m.id
         ? pool.filter(i => !D.drafts[i]!.member || D.drafts[i]!.member === m.id)
         : pool;
-      const item = cut ? 0 : eligibleDrafts[roll % eligibleDrafts.length]!;
+      // 이전 추첨이 겹칠 때만 다시 고른다. 사진 글의 item 0은 원고 번호가 아니다.
+      let item = cut ? 0 : eligibleDrafts[roll % eligibleDrafts.length]!;
+      if (!cut) {
+        const recent = new Set(fs.tasks.flatMap(t =>
+          t.kind === 'draft' && !t.cutId && t.member === m.id && day + 1 - t.day <= 7
+            ? [D.drafts[t.item]?.text] : []));
+        if (recent.has(D.drafts[item]?.text)) {
+          const fresh = eligibleDrafts.filter(i => {
+            const d = D.drafts[i]!;
+            return (!d.member || d.member === m.id) && !recent.has(d.text);
+          });
+          if (fresh.length) item = fresh[roll % fresh.length]!;
+        }
+      }
       const uid = `draft:d${day}:${m.id}`;
       fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',

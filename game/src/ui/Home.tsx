@@ -1,3 +1,4 @@
+import {singlePurchase} from '../core/edition';
 import { GroupLevel } from './GroupLevel';
 import {PhotoHome} from './PhotoHome';
 import {HomeRoom} from './HomeRoom';
@@ -31,7 +32,7 @@ import { DDay, Money, Num } from './num';
 import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
 import { chatTotal } from '../core/wallet';
-import { attendBadge, pendingReward, useWallet } from './wallet-store';
+import { attendBadge, pendingVigor, useWallet } from './wallet-store';
 import { GiftIcon } from './GiftIcon';
 import { requestMePage } from './me-nav';
 import { rewardAlertsOn, useShellRequest } from './shell-nav';
@@ -84,7 +85,7 @@ function DDayText({ r }: { r: ResView['dday'] }) {
 
 /** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · 수첩 · BUZZ · SCOOP · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
 function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
-  const pending = alert && !!attendBadge(useWallet());
+  const pending = !singlePurchase && alert && !!attendBadge(useWallet());
   return (
     <button type="button" class="hm-menu" data-home-menu aria-haspopup="dialog" aria-label={pending ? '전체 메뉴 · 오늘 받을 보상' : '전체 메뉴'} onClick={onMenu}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -93,13 +94,13 @@ function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
   );
 }
 
-/** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 달력. 다 받았거나 튜토리얼 중이면 안 보임. */
+/** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 도장판. 다 받았거나 튜토리얼 중이면 안 보임. */
 function RewardNotice({ s }: { s: GameState }) {
-  const n = pendingReward(useWallet());
-  if (!n || !rewardAlertsOn(s)) return null;
+  const n = pendingVigor(useWallet());
+  if (singlePurchase || !n || !rewardAlertsOn(s)) return null;
   return (
     <button type="button" class="hm-reward fl-surface" data-home-reward onClick={() => requestMePage('attend')}>
-      <GiftIcon /><span>오늘 받을 보상</span><b>+{n}장</b><span aria-hidden="true">›</span>
+      <GiftIcon /><span>오늘 받을 보상</span><b>활력 +{n}</b><span aria-hidden="true">›</span>
     </button>
   );
 }
@@ -157,7 +158,7 @@ export function TeamResources({s,res,back,company,members,manager}:{s:GameState;
       <div><b>재화와 능력치</b><button onClick={back}>‹ 돌아가기</button></div>
       <div class="res-links">
         <button onClick={company}>회사 자금 ›<b>{exactWon(res.balance)}</b></button>
-        <div>행동력 <VigorChip/></div>
+        {!singlePurchase&&<div>행동력 <VigorChip/></div>}
         <button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권':'LINK 잠김'} ›<ChatChip/></button>
         <button onClick={manager}>매니저 역량 ›</button>
       </div>

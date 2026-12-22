@@ -11,13 +11,13 @@
 | [home](../game/docs/plans/user-flow.md#view-home) | HOME | — | home / — | home / — | 일치 | App → Today |
 | [home-review](../game/docs/plans/user-flow.md#view-home-review) | 글 검수 | home | home / review | home / review | 일치 | Today → WordReview |
 | [home-compare](../game/docs/plans/user-flow.md#view-home-compare) | 단서 대조 | home-review | home / compare | home / compare | 일치 | WordReview → 단서 대조 |
-| [weekly-planner](../game/docs/plans/user-flow.md#view-weekly-planner) | 주간표 | home | weekly-planner / — | — | 대표 연결 | Today → Week / WeekBlocks |
+| [weekly-planner](../game/docs/plans/user-flow.md#view-weekly-planner) | 주간표 | home | weekly-planner / — | — | 대표 연결 | Today → WeekBlocks |
 | [weekly-blocks](../game/docs/plans/user-flow.md#view-weekly-blocks) | 블록 편성 | weekly-planner | weekly-planner / blocks | weekly-planner / blocks | 일치 | WeekBlocks |
 | [weekly-activity](../game/docs/plans/user-flow.md#view-weekly-activity) | 활동 고르기 | weekly-planner | weekly-planner / activity | weekly-planner / activity | 일치 | WeekBlocks → 활동 선택 |
 | [weekly-grid](../game/docs/plans/user-flow.md#view-weekly-grid) | 칸별 편집 | weekly-planner | weekly-planner / grid | weekly-planner / grid | 일치 | WeekBlocks → 주간 일정 상세 |
-| [weekend](../game/docs/plans/user-flow.md#view-weekend) | 매니저의 방 | home | weekend / — | — | 대표 연결 | Today → PersonalWeekend |
-| [weekend-room](../game/docs/plans/user-flow.md#view-weekend-room) | 방 메인 | weekend | weekend / room | weekend / room | 일치 | PersonalWeekend |
-| [weekend-activity](../game/docs/plans/user-flow.md#view-weekend-activity) | 개인 일정 선택 | weekend | weekend / activity | weekend / activity | 일치 | PersonalWeekend → 활동 |
+| [weekend](../game/docs/plans/user-flow.md#view-weekend) | 주말 일정 | home | weekend / — | — | 대표 연결 | Today → PersonalWeekend |
+| [weekend-room](../game/docs/plans/user-flow.md#view-weekend-room) | 주말 일정 메인 | weekend | weekend / room | weekend / room | 일치 | PersonalWeekend |
+| [weekend-activity](../game/docs/plans/user-flow.md#view-weekend-activity) | 주말 일정 상세 | weekend | weekend / activity | weekend / activity | 일치 | PersonalWeekend → 활동 |
 | [weekend-evidence](../game/docs/plans/user-flow.md#view-weekend-evidence) | 검수 자료 | weekend | weekend / evidence | weekend / evidence | 일치 | PersonalWeekend → 검수 자료 |
 | [evaluation](../game/docs/plans/user-flow.md#view-evaluation) | 평가 | home | evaluation / — | — | 대표 연결 | App → EvalScene |
 | [evaluation-monthly](../game/docs/plans/user-flow.md#view-evaluation-monthly) | 월말 평가 | evaluation | evaluation / monthly | evaluation / monthly | 일치 | EvalScene → 월말 |
@@ -56,7 +56,7 @@
 
 ## 판정 방법
 
-이미지 기준은 8be1c67이다. 관측 키는 최초 검사와 수정 후 재검사를 합친 결과다. 기존 불일치 9건은 `game/`에서 Playwright와 Chromium을 준비하고 `node tests/feedback-routes.mjs`로 확인한다. [검사 원본](../game/tests/feedback-routes.mjs)은 1024×480과 844×390에서 이동·복귀까지 검증한다.
+이미지 기준은 5e01b1b이다. 다시 찍기: `cd game && node tests/map-captures.mjs [id,id]`. 관측 키는 최초 검사와 수정 후 재검사를 합친 결과다. 기존 불일치 9건은 `game/`에서 Playwright와 Chromium을 준비하고 `node tests/feedback-routes.mjs`로 확인한다. [검사 원본](../game/tests/feedback-routes.mjs)은 1024×480과 844×390에서 이동·복귀까지 검증한다.
 
 1024×480 Chromium 개발판에서 격리된 테스트 저장으로 화면을 열었다. 각 캡처 직전 reportPage()의 반환값을 읽고 관리자 locatePage()의 상세 우선·상위 대체 규칙으로 대조했다. 비주얼노벨의 d1.pro-a는 visual-novel에 귀속된다. 제보 전송과 실제 결제는 실행하지 않았다.
 

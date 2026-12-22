@@ -90,6 +90,8 @@ export const skipTarget = (steps: readonly unknown[]): number => Math.max(0, ste
 export const camZoom = (on: boolean, max: number): number => (on ? Math.max(1, Math.min(1.2, max)) : 1);
 
 export function sceneHeader(clock = '', chapter = ''): string[] {
+  const week=/^WEEK (\d+)/.exec(chapter);
+  if(week)return [week[0], chapter.split(' · ').slice(1).join(' · '), /\d{1,2}:\d{2}/.exec(clock)?.[0]??''].filter(Boolean);
   const day = /DAY\s*(\d+)/i.exec(clock + ' ' + chapter)?.[1];
   const time = /\d{1,2}:\d{2}/.exec(clock + ' ' + chapter)?.[0];
   const place = (chapter || clock).replace(/DAY\s*\d+/ig, '').replace(/\d{1,2}:\d{2}/g, '').replace(/^[\s·|]+|[\s·|]+$/g, '');

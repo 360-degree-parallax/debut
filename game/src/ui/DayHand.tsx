@@ -15,7 +15,7 @@ import {answerRetake,tutScene} from '../core/tutscene';
 import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
-import { displayChange } from '../core/points';
+import { displayChange, points } from '../core/points';
 import { StudioCall, StudioScene, StudioLog } from './Studio';
 import { HandHome, StudioHome } from './HomeStudio';
 import { slotsFromPlans } from './home-view';
@@ -147,8 +147,8 @@ function MemberPeek({ s, id, onBack }: { s: GameState; id: string; onBack: () =>
       </div>
       <ul class="peek-skills">
         {memberSkills(s, id, R).map((k) => (
-          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em><Num value={k.v} /></em></span>
-            <small class={k.gain > 0 ? 'up' : k.gain < 0 ? 'down' : ''}>{k.gain ? `${gainDays(R)}일 ${k.gain > 0 ? '+' : ''}${k.gain}` : ''}</small></li>
+          <li key={k.skill}><span>{k.label}</span><span class="bar"><span class="track"><span class="fill" style={{ width: `${Math.min(100, k.v)}%` }} /></span><em><Num value={points(k.v,R)} /></em></span>
+            <small class={k.gain > 0 ? 'up' : k.gain < 0 ? 'down' : ''}>{k.gain ? `${gainDays(R)}일 ${k.gain > 0 ? '+' : ''}${points(k.gain,R)}` : ''}</small></li>
         ))}
       </ul>
       <Choices list={[{ key: 'back', kind: 'back', label: '돌아가기', on: onBack }]} />
@@ -693,7 +693,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
       {after}</div>;
   } else if (homeView && available(s,R) && personalDay(s)) {
-    body=<PersonalWeekend s={s} run={run}/>;
+    body=<PersonalWeekend s={s} run={run} openRoom={home.goRoom}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{

@@ -1,3 +1,4 @@
+import {singlePurchase} from '../core/edition';
 import { Wardrobe } from './Wardrobe';
 import type { ComponentChildren } from 'preact';
 import { useBack } from './navigation';
@@ -6,6 +7,7 @@ import { Attendance, SHOP_UI } from './Attendance';
 import { attendancePreview, buyPass, canSpeedUp, claimPass, dailyDue, grant, passActive, passDaysLeft, passOffer, storyTotal, type Tier } from '../core/wallet';
 import { WR, commit, todayStr, useWallet, useWalletDate } from './wallet-store';
 import { VR, touch } from './vigor-store';
+import { grantSplit } from '../core/vigor';
 
 const T = SHOP_UI.shop;
 const won = (n:number) => n.toLocaleString('ko-KR')+'원';
@@ -37,7 +39,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
 
   useBack('store',localCalendar ? ()=>setLocalCalendar(false) : undefined,2);
   if (localCalendar) return <Attendance back={() => setLocalCalendar(false)} backLabel="SHOP"/>;
-  const {view,total} = attendancePreview(w,date,WR);
+  const {view,vigor} = attendancePreview(w,date,WR);
   const active = passActive(w,date);
   const daily = dailyDue(w,date,WR);
   const toggle = (id:string) => { setPanel(panel===id?'':id); setNotice(''); };
@@ -54,11 +56,12 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
     const owned = active && (w.pass.tier??'silver')===tier;
     return <div key={tier} class="pass-group">
       <button class={'sh-buy '+tier} aria-expanded={panel===tier} onClick={() => toggle(tier)}>
+        <span class="bx-stock" aria-hidden="true"><small>DEBUT!　MANAGER PASS</small>{gold?'GOLD':'SILVER'}</span>
         <span class="days">{WR.passDays}<small>DAYS</small></span>
         <span class="benefits">
           <b>{gold?'골드':'실버'} 매니저 패스 <strong>최대 {maximum}장</strong></b>
           <span>즉시 {buy}장 ＋ 매일 {perDay}장</span>
-          <span>출석 광고 면제{gold&&<>　·　활력 {VR.cap} → {VR.passCap}　·　2배속 / 3배속</>}</span>
+          <span>출석 광고 면제{gold&&<>　·　활력 {VR.cap} → {VR.passCap}</>}</span>
         <b class="cost">{!gold && price!==WR.passPrice && <s>{won(WR.passPrice)}</s>}{won(price)} ›
           {owned && <small>이용 중 · {passDaysLeft(w,date)}일 남음</small>}</b>
         </span>
@@ -78,8 +81,8 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
       {panel===tier && <ProductConfirm scene="pass" title={(gold?'골드':'실버')+' 매니저 패스'} close={()=>setPanel('')}>
         <p>{WR.passDays}일 · {won(price)}</p>
         <p>구매 즉시 무상 대화권 {buy}장을 받아요. 구매일부터 {WR.passDays}일 동안 매일 {perDay}장씩 모두 받으면 총 {maximum}장이에요.</p>
-        <p>출석할 때 일일분도 함께 받아요. 스토어에서 먼저 받았다면 출석 보상만 지급돼요.</p>
-        {gold && <p>패스 이용 중 배속을 선택할 수 있어요. 오전 {VR.morningHour}시와 오후 {VR.eveningHour-12}시에 활력 {VR.passCap/2}씩 받아요.</p>}
+        <p>일일 대화권은 스토어에서 직접 받아요. 출석 도장은 패스가 있으면 광고 없이 바로 찍어요.</p>
+        {gold && <p>골드는 하루 활력 상한이 {VR.passCap}까지예요. 오전 {VR.morningHour}시에 활력 {grantSplit(VR.passCap).morning}, 오후 {VR.eveningHour-12}시에 {grantSplit(VR.passCap).evening}를 받아요.</p>}
         {pending}
         {dev && (!active || owned) && <button class="collect" onClick={() => {
           touch();
@@ -97,17 +100,17 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
     </header>
     <div class="store-grid">
       <nav aria-label="스토어 분류">
-        {([['pass','매니저 패스'],['packs','LINK 대화권'],['look','코스튬 상점']] as const).map(([key,label])=>
+        {([['pass',singlePurchase?'진행 속도':'매니저 패스'],['packs','LINK 대화권'],['look','코스튬 상점']] as const).map(([key,label])=>
           <div key={key} class="sh-sec"><button aria-pressed={shelf===key} onClick={()=>choose(key)}>{label}</button></div>)}
-        <div class="sh-sec daily-entry">
-          <button class="scene" onClick={attend ?? (()=>setLocalCalendar(true))}>출석 달력
-            <small>{view.todayDone?'✓ 완료':'오늘 +'+total+'장'}</small></button>
-        </div>
+        {!singlePurchase&&<div class="sh-sec daily-entry">
+          <button class="scene" onClick={attend ?? (()=>setLocalCalendar(true))}>출석 도장
+            <small>{view.todayDone?'✓ 완료':'오늘 활력 +'+vigor}</small></button>
+        </div>}
       </nav>
       <div class="catalog" key={shelf}>
-      {shelf==='pass' && <div role="region" class="sh-pass" aria-label="매니저 패스">
-        {pass('silver')}{pass('gold')}
-        {canSpeedUp(w,date,WR) && <div class="rates">진행 속도
+      {shelf==='pass' && <div role="region" class="sh-pass" aria-label={singlePurchase?"진행 속도":"매니저 패스"}>
+        {!singlePurchase&&pass('silver')}{!singlePurchase&&pass('gold')}
+        {(singlePurchase||canSpeedUp(w,date,WR)) && <div class="rates">진행 속도
           {([1,2,3] as const).map(n => <button key={n} aria-pressed={n===(w.speed??1)} onClick={() => commit(x => { x.speed=n; })}>{n}배</button>)}
         </div>}
       </div>}

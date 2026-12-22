@@ -5,6 +5,9 @@
   min-height:0; min-width:0; text-align:left; word-break:keep-all; overflow-wrap:anywhere;
 }
 .wrap.app .wr { flex:1; width:100%; height:100%; padding:0 5%; }
+/* HOME · 오늘의 정산에서 여는 검수: 하루 화면(.scene)이 탭 바 뒤까지 길어져 아래 버튼이 가렸다. 화면 전체를 쓰고 탭 · 윗줄은 숨긴다. */
+.wrap.app.tab-today .wr { position:fixed; inset:0; z-index:120; height:auto; padding-bottom:env(safe-area-inset-bottom); }
+.wrap.app.tab-today:has(.wr) :is(.mtabs,.sbar) { visibility:hidden; }
 .wrap.app .wr button, dialog.wr-sheet button {
   min-width:44px; min-height:44px; font:inherit; font-weight:630; background:none; color:inherit;
   border:0; padding:0; border-radius:0; letter-spacing:inherit; box-shadow:none; cursor:pointer;

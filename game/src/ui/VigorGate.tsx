@@ -1,8 +1,10 @@
+import {singlePurchase} from '../core/edition';
 import { turnPage } from './chapter';
 // 실시간 재화(DEC-147) 화면: 상태줄 칩 + 하루를 못 시작할 때 뜨는 모달.
 import { useEffect, useState, useLayoutEffect, useRef } from 'preact/hooks';
 
 import type { GameState } from '../core/model';
+import { grantSplit } from '../core/vigor';
 import { VT, VR, closeBlocked, isBlocked, touch, tryStartDay, useVigor } from './vigor-store';
 import shopUi from '../../data/shop-ui.json';
 import { requestMePage } from './me-nav';
@@ -20,11 +22,12 @@ export function timeText(ms: number): string {
 
 /** 상태줄 칩: 값/최대 + 다음 지급까지. 눌러서 자세히. 상태줄 높이(44px)를 다 채움. */
 export function VigorChip() {
+  if(singlePurchase)return null;
   const st = useVigor();
   useEffect(() => { touch(); }, []);
   const [open, setOpen] = useState(false);
   const label = VT.chip.label.replace('{n}', String(st.value)).replace('{max}', String(st.cap));
-  const next = st.nextInMs === null ? VT.chip.full : VT.chip.next.replace('{time}', timeText(st.nextInMs));
+  const next = st.nextInMs === null ? (st.value > st.cap ? VT.chip.over.replace('{max}', String(st.cap)) : VT.chip.full) : VT.chip.next.replace('{time}', timeText(st.nextInMs));
   return (
     <>
       <button class="sb-vg" aria-label={`${label} · ${next}`} title={next} onClick={() => setOpen(true)}>
@@ -45,6 +48,7 @@ export function VigorBlocked({ s }: { s: GameState }) {
 function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClose: () => void }) {
   const st = useVigor();
 
+  const basic = grantSplit(VR.cap), gold = grantSplit(VR.passCap);
   const wait = st.nextInMs === null ? '' : VT.modal.wait.replace('{time}', timeText(st.nextInMs));
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
@@ -67,7 +71,8 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
           <p>활력은 기본 {VR.cap}개, 골드 패스는 {VR.passCap}개까지 충전돼요. 진행 중인 주는 활력이 없어도 이어갈 수 있어요.</p>
           <p>멤버 체력은 연습과 활동에 쓰여요.</p>
           <p>첫 주는 무료예요. 이후 새 주를 시작할 때만 활력 {VR.weekCost}개를 써요.</p>
-          <p class="muted small">매일 오전 {VR.morningHour}시와 오후 {VR.eveningHour-12}시에 기본 {VR.cap/2}, 골드는 {VR.passCap/2}씩 자동으로 채워져요.</p>
+          <p class="muted small">매일 오전 {VR.morningHour}시에 기본 {basic.morning} · 골드 {gold.morning}, 오후 {VR.eveningHour-12}시에 기본 {basic.evening} · 골드 {gold.evening}씩 자동으로 채워져요.</p>
+          <p class="muted small">출석 도장으로 받은 활력은 충전 상한을 넘어도 그대로 남아요. 상한 이상일 때는 자동으로 채워지지 않아요.</p>
           <button class="ghost" onClick={() => { onClose(); requestMePage('shop'); }}>{shopUi.bar.shopLink}</button>
           <button class="ghost" onClick={onClose}>{VT.modal.close}</button>
         </div>
@@ -85,6 +90,6 @@ export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, 
     f(x);
     if(x.day===day+1)tryStartDay(x.day);
   });
-  if (s.opening?.flow === 'fixed4') turnPage(day,advance);
+  if (s.opening?.flow === 'fixed4') turnPage(day,advance,!!s.firstWeek08?.free);
   else advance();
 }

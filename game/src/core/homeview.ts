@@ -73,7 +73,7 @@ export function growRange(taskId: string, approachId: string, R: Rules): [number
       for (const [k, raw] of Object.entries(eff ?? {})) {
         if (!GROW_KEY.test(k)) continue;
         const axis = k.includes('@') ? k.split('@')[1]! : appr.grow && appr.grow !== 'weakest' ? appr.grow : '';
-        total += G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top;
+        total += R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top;
       }
     };
     add(good ? def.success : def.fail, f);

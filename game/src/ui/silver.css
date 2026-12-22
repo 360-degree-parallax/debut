@@ -106,7 +106,7 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 
 /* 도트 · 픽셀 그림: 늘 각지게. 크기는 휴대폰 게임 기준으로 크게, 원본 배율은 되도록 정수.
  * 얼굴 원본 96px → 96 · 48(1/2) · 64 · 192(2배) / 전신 원본 64px → 64 · 128(2배) · 좁으면 32 */
-.dotface, .dotface.portrait, .roster-pixel { image-rendering: pixelated; }
+.dotface, .roster-pixel { image-rendering: pixelated; }
 .roster-pixel-frame .dotface { width: 100%; height: 100%; }
 /* 오늘 얼굴 줄: 줄 폭을 같은 폭 열로 꽉 채움(한 장 최대 160) */
 @media (max-width: 339px) { .faces { gap: 3px; } }

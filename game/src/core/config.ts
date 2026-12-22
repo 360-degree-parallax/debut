@@ -235,7 +235,7 @@ export interface ActivityRules {
 }
 
 export interface NotebookRules {
-  skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 1,000점 기준)
+  skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 10,000점 기준)
   lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;
@@ -296,6 +296,7 @@ export interface OpeningRules {
   fixed4Script: { roomOkPercent: number; plannerKnowsPercent: number };
   /** 첫 주 대본 미룬 분기(Codex DAY 3 · 5 · 6): 합동 카드 표식이 보이는 날 범위 · 공식 글 반응으로 칠 최소 댓글 수 */
   fixed4Tut2: { joinMarkFrom: number; joinMarkTo: number; reactMinComments: number };
+  fixed4GrowthStart?: Record<string, Record<string, number>>;
   fixed4Start: Record<string, Record<string, number>>; // 새 저장 고정 4인 시작 실력(내부 단위)
   fixed4Schedule: { novaDebutDay: number; offerDay: number; offerTask: string; offerApproach: string; offerLifeDays: number };
   /** DEC-119(새 저장만): 월말 평가 미달 특별 훈련 주간(일 수 · 잠기는 칸 · 업무 · 방식 · 표시 시각) + 평가 대표 한마디 아슬아슬 폭 */

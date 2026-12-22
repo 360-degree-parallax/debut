@@ -1,3 +1,5 @@
+import {greetingDay} from '../../core/weekly-prologue';
+import {SeriesDoor} from '../Series';
 import { useWide } from '../link-wide';
 import '../social-reader.css';
 import {footage} from '../../core/ending';
@@ -80,7 +82,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   const u = feedUnread(s);
   const tasks = open ? tasksView(s) : [];
   const intro = !!s.firstWeek08 && s.firstWeek08.decision !== 'posted' &&
-    (s.day===4 || (s.day>=7 && !!s.firstWeek08.draft));
+    (s.day===greetingDay(s) || (s.day>greetingDay(s)&&s.day>=7 && !!s.firstWeek08.draft));
   const notice = open ? feedNotice(s, R) : null;
   const scoopN = unreadMail(s, ['news']);
   const count: Record<Top, number> = { pulse: open ? tasks.length + u.posts : 0, buzz: open ? u.buzz : 0, scoop: scoopN };
@@ -206,7 +208,8 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
                 </div>
                 {scope==='all' && notice && notice.kind !== 'review' && !(intro && notice.kind==='write') && <Notice n={notice} open={() => openNotice(notice)} />}
                 <div class="pu-scrollbox" ref={listRef} onScroll={(e) => { positions.current[scope] = scrolls.current.pulse = (e.currentTarget as HTMLElement).scrollTop; }}>
-                  {scope==="fav"&&<button class="pu-fanrow" onClick={()=>push({t:"fans"})}>관심 팬 관리　›</button>}
+                  {open&&!intro&&<SeriesDoor s={s} run={run} channel="F"/>}
+        {scope==="fav"&&<button class="pu-fanrow" onClick={()=>push({t:"fans"})}>관심 팬 관리　›</button>}
                   {intro && <Pulse08 s={s} run={run}/>}
 
                   <ul class="feed-list pu-list">

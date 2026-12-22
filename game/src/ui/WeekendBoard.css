@@ -1,0 +1,72 @@
+.wrap.app .we-room.we-room-dock.wb {
+  container-type:size; background:linear-gradient(120deg,#fffaf6,#eeebff);
+  color:var(--fl-plum); padding:0 2%;gap:0;--w-muted:#625879;--w-ac:#6437ba;
+}
+.wke-head,.wke-tabs,.wke-bottom,.wke-date,.wke-contacts,.wke-done {display:flex;align-items:center;gap:1.5cqw}
+.wke-head,.wke-tabs,.wke-bottom {flex:none;min-height:44px;font-size:clamp(13px,1.7cqw,19px)}
+.wke-head {border-bottom:1px solid #ded8f2}
+.wke-head strong {font-size:1.25em}
+.wke-head>em,.wke-message em {background:#ffe4ce;color:#843e15;border-radius:8px;padding:4px 8px;margin-right:auto}
+.wrap.app .wb .wke-head>button,.wrap.app .wb .wke-tabs button,.wrap.app .wb .we-evidence-entry>button {padding:0 1.2cqw;text-align:center;font-weight:700;border-radius:12px}
+.wrap.app .wb .we-evidence-entry {padding:0;margin:0;border:none;background:none;width:auto;display:block;flex:none}
+.wb .we-evidence-entry>b {display:none}
+.wrap.app .wb .we-evidence-entry>button {color:#593ead;background:#fff;display:flex;gap:6px;align-items:center}
+.wb .we-evidence-entry>button strong {font-size:inherit}
+.wrap.app .wb .wke-tabs button[aria-pressed=true] {background:#6540d7;color:white;border-radius:24px;min-height:36px;padding-inline:2cqw}
+.wrap.app .wb .wke-tabs .wke-idle {margin-left:auto;color:var(--w-muted);font-size:13px}
+.wrap.app .wb .wke-tabs button:disabled {opacity:.38}
+.wke-cards,.wke-contacts,.wke-date,.wke-done {flex:1;min-height:106px;margin:6px 3px}
+.wke-cards {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6cqw;grid-template-rows:100%}
+.wke-cards>p {grid-column:1/-1;align-self:center;text-align:center}
+.wrap.app .wb .wke-card {
+  display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0;background:white;border-radius:14px;
+  overflow:hidden;box-shadow:0 3px 12px #35246c0d;font-size:clamp(14px,2cqw,23px);position:relative
+}
+.wrap.app .wb .wke-card[aria-pressed=true] {outline:3px solid #7650eb}
+.wke-card[aria-pressed=true]::after {content:'✓';position:absolute;top:6px;right:7px;background:#6643d9;color:white;border-radius:50%;padding:1px 5px;font-size:14px}
+.wb .wke-card>img,.wb .wke-card .we-shot,.wke-file {display:block;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:0}
+.wb .wke-card>span:nth-child(2) {display:flex;justify-content:space-between;padding:4px 6% 0;color:#625979;font-size:clamp(12px,1.55cqw,17px)}
+.wb .wke-card b {text-align:right;color:#6840c3;font-size:inherit}
+.wke-card strong {padding:2px 6% 6px}
+.wke-bottom {padding:4px 0 6px}
+.wb .wke-bottom b {flex:none;color:#5534ad}
+.wrap.app .wb button.wke-action {margin-left:auto;color:white;border-radius:12px;background:linear-gradient(105deg,#804ce9,#5134ca);text-align:center;min-width:23cqw;padding:0 14px;font-weight:750}
+.wke-contacts,.wke-done,.wke-message {background:#ffffffca;border-radius:16px;padding:1.6cqw}
+.wke-contacts>div {flex:1;display:grid;text-align:center;justify-items:center;font-weight:700}
+.wke-contacts>div:first-child {flex:2;text-align:left;justify-items:start}
+.wb .wke-contacts .we-face {width:min(12cqw,34cqh);height:min(12cqw,34cqh);margin-bottom:4px}
+.wke-date {align-items:stretch;min-height:198px;margin-block:2cqh}
+.wke-cg {flex:1.4;background:center 35%/cover;box-shadow:inset 0 -90px 64px -34px #13091ce0;display:flex;flex-direction:column;justify-content:end;padding:2cqw;color:white;text-shadow:0 1px 4px #170e24;border-radius:18px}
+.wke-cg strong {font-size:clamp(18px,2.8cqw,34px)}
+.wke-message {flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.wke-message em {background:#e0f6e8;color:#216441}
+.wke-message b {flex:none;color:#5937c8}
+.wke-message p {color:#302552;background:#f1ecff;font-size:clamp(14px,1.85cqw,20px);padding:1cqw;border-radius:2px 14px 14px}
+.wke-message button {width:100%}
+.wke-file {position:relative;overflow:hidden;background:linear-gradient(135deg,#d2c1ff,#ede8ff)}
+.wke-file em {position:absolute;top:6px;left:6px;border-radius:6px;background:#fff;color:#42365d;padding:2px 6px}
+.wke-file i {position:absolute;top:24%;left:26%;width:48%;height:98%;border:6px solid white;transform:rotate(-9deg);background:linear-gradient(#8059de 12%,transparent 12%),repeating-linear-gradient(white 0 10%,#dcd8ea 10% 13%);box-shadow:3px 4px #22103c33}
+.wke-file[data-kind="영상"] {background:#c5e6fa}
+.wke-file[data-kind="영상"] i {background:center/cover url('/activity-cards/A04.webp');border:5px dashed #2b2545;width:64%;height:66%;left:18%;transform:rotate(6deg)}
+.wke-file[data-kind="영상"] i::after {content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:white;text-shadow:0 1px 4px black}
+.wke-file[data-kind="음원"] {background:#ffe6b5}
+.wke-file[data-kind="음원"]::before {content:'';position:absolute;right:12%;top:18%;height:74%;aspect-ratio:1;border-radius:50%;background:radial-gradient(white 5%,#ed9145 6% 25%,transparent 26%),repeating-radial-gradient(#44354c 0 2px,#241c33 2px 4px)}
+.wke-file[data-kind="음원"] i {background:center/cover url('/activity-cards/A01.webp');height:70%;width:auto;aspect-ratio:1;left:18%;border-width:3px}
+.wke-file[data-kind="멤버"] {background:#ffd8e4}
+.wke-file img {width:100%;height:100%;object-fit:contain;object-position:bottom}
+.wrap.app .wb .wke-head>.we-lunch {width:auto;max-width:34%;gap:5px;margin:0;padding:2px 6px;min-height:40px}
+.wb .wke-head .we-lunch b {font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb .wke-head .we-lunch small {overflow:hidden;text-overflow:ellipsis}
+.wb .wke-head .we-lunch span {display:none}
+.wb .wke-head>b {flex:none;font-size:13px}
+.wb .wke-card .we-shot {aspect-ratio:auto;margin:0}
+.wb .wke-bottom small {margin:0}
+@container (max-height:265px) {
+  .wb .wke-head,.wb .wke-tabs {min-height:36px}
+  .wrap.app .wb .wke-head>button,.wrap.app .wb .wke-tabs button,.wrap.app .wb .we-evidence-entry>button {min-height:36px}
+  .wb .wke-cards,.wb .wke-contacts {min-height:85px;margin-block:3px}
+  .wb .wke-bottom {padding:2px 0}
+  .wb .wke-message p,.wb .wke-message small {margin:0}
+  .wb .wke-date {min-height:166px}
+  .wb .wke-message {padding:6px 12px}
+}

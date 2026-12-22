@@ -1,3 +1,4 @@
+import {weekLabel} from '../core/weekly-prologue';
 import ui from '../../data/script-log-ui.json';
 
 const titles: Readonly<Record<string, string>> = ui.dayTitles;
@@ -16,9 +17,10 @@ export function nextChapter(day: number) {
 let active = false;
 
 /** 하루 마치기 승인 뒤, 이전 화면이 완전히 가려진 시점에만 다음 날을 연다. */
-export function turnPage(day: number, advance: () => void) {
+export function turnPage(day: number, advance: () => void, weekly=false) {
   if (active) return;
-  const chapter = nextChapter(day);
+  const week=Math.floor(day/7)+2;
+  const chapter = weekly ? (day%7===6&&week<=7?{label:weekLabel(week),title:dayTitle(week)!}:undefined) : nextChapter(day);
   if (!chapter || typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) {
     advance();
     return;

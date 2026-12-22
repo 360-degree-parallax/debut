@@ -10,15 +10,15 @@
   },
   "studioEvents": { "value": { "firstWeek": 3, "visitTarget": 6, "lateVisitTarget": 7, "weekly": 3, "choices": 2, "cooldownDays": 1, "followDays": 21, "repeatToneWeight": 0.25 }, "status": "가안", "source": "04-scenario/event-production-bible.md · 야간 사건 빈도와 후속 유효 기간, 직전 분위기 반복 가중치" },
   "duo": {
-    "value": { "startDay": 7, "trainingWeekly": 2, "minStamina": 35, "practice": 1, "apply": 2, "study": 21, "short": 14, "attention": 7 },
+    "value": { "startDay": 7, "trainingWeekly": 2, "minStamina": 35, "practice": 10, "apply": 20, "study": 21, "short": 14, "attention": 7 },
     "status": "가안",
     "source": "첫 팀 자발적 행동 40편 2판 · 첫 주 이후 하루 한 장면, 표시 점수 · 방향별 관찰 기간(일)"
   },
   "managerAge": { "value": 28, "status": "확정", "source": "사용자 확정 2026-12-14 · 극중 매니저 나이. 이용자 나이와 별개" },
-  "practiceTags": { "value": { "steady": 4, "rapid": 22 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
+  "practiceTags": { "value": { "steady": 40, "rapid": 220 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
   "vigor": {
-    "cap": { "value": 8, "status": "확정", "source": "2026-12-15 주간 진행 · 기본 하루 한도" },
-    "passCap": { "value": 16, "status": "확정", "source": "2026-12-15 주간 진행 · 골드 하루 한도" },
+    "cap": { "value": 3, "status": "확정", "source": "DEC-187 · 2026-12-22" },
+    "passCap": { "value": 6, "status": "확정", "source": "DEC-187 · 2026-12-22" },
     "morningHour": { "value": 6, "status": "가안", "source": "DEC-166 · 기기 시간 오전 지급" },
     "eveningHour": { "value": 18, "status": "가안", "source": "DEC-166 · 기기 시간 오후 지급" },
     "weekCost": { "value": 1, "status": "가안", "source": "주간 진행 · 새 주 시작 시 한 번" },
@@ -39,11 +39,11 @@
     "fastBonusChemi": { "value": 1, "status": "확정", "source": "DEC-152 · 빠른 답이면 그 멤버 호감도(공개 값) +1, 늦어도 손해 없음(사용자 2026-12-13)" }
   },
   "weekPlan": {
-    "value": { "watchPoints": 4, "cancelWon": [100000,80000,60000,40000], "clientLoss": [5,4,3,2], "motivation": 1, "growth": 0.05, "threshold": 0.8, "rapport": 1, "guard": -2, "routeXp": 1, "studyXp": 0.5, "outingXp": 0.2, "meetingXp": 0.3 },
+    "value": { "watchPoints": 40, "cancelWon": [100000,80000,60000,40000], "clientLoss": [5,4,3,2], "motivation": 1, "growth": 0.05, "threshold": 0.8, "rapport": 1, "guard": -2, "routeXp": 1, "studyXp": 0.5, "outingXp": 0.2, "meetingXp": 0.3 },
     "status": "가안",
     "source": "#148 A+C 참관 시 개인 연습 표시 성장 +4(참관 기력 비용은 2026-12-17 매니저 기력 폐지로 삭제). guard −1 → −2(DEC-170, 사용자 2026-12-15, balance-plan R4: 1년 경계 −5~−14). guard = DEC-159 가안: 한 주 원안 80% 이상 지키면 멤버 모두 경계심 −1(믿을 만한 매니저). 주말 혼합형 UX 사용자 승인 2026-12-14 · 외출 경험 0.2, 약속 경험 0.3, 주말 휴식 활동은 2026-12-17 폐지. studyXp = 데뷔 준비 주간 주말 학습 반나절 경험(사용자 2026-12-14 밸런스: 1 → 0.5, 조금 느리게). 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md · 검증값. 기존 동선·협상 0~3단계에 D~A 적용. 거래처는 기존 거래 실적 단위. S 미적용 · 카드·급한 일로 바뀐 칸은 지킴(DEC-171 ④)"
   },
-  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 10, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "requestWeeks": [2, 5, 8, 11], "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
+  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 100, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "requestWeeks": [2, 5, 8, 11], "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
     "decay": {
@@ -224,7 +224,7 @@
         "top": { "from": 90, "factor": 0.7 },
         "prepWeekday": 1.3,
         "firstCareerYear": 0.9,
-        "recoveryPoints": 1
+        "recoveryPoints": 10
       },
       "status": "가안",
       "source": "2026-12-15 · recoveryPoints는 데뷔 후 팀 본업이 3주 연속 그대로일 때 휴식·면담에 참여한 멤버별 약한 본업 한 축에 주는 표시 점수(가안, balance-plan §2.8). 2026-12-15 · firstCareerYear는 데뷔일부터 1년간 보컬·댄스·랩 성장 배율. 24개월 성장과 정산·수상 회귀 검사로 0.9 선정(가안, balance-plan §2.7). prepWeekday = 데뷔 준비 주간(첫 주 뒤 · 데뷔 전, 주말은 매니저 개인 일정이라 멤버 연습 없음)에 연습 성장에 곱하는 평일 보전 배율(사용자 2026-12-14 5차: 평일 성장 올려 보전 1.3 — 시드 60 × 360일 섞기 방식, 주말 휴무 넣고 평가 1 · 2 · 3차 52 · 60 · 35 → 59 · 60 · 55/60, 데뷔 83일 그대로, 1년 안 첫 1위 38 → 49/60, 시상 63 → 65%). 사용자 2026-12-14 밸런스 결정 4차 — fieldFactor.allure 1 → 2.2(현장 · 대외 · 활동 일에서 매혹이 더 크게: 섞기 방식 시드 60 × 360일 SSS 1판 이상 1 → 7판, 연습 위주는 23판 그대로, top은 0.7 그대로). 사용자 2026-12-14 밸런스 결정 — 의욕 계수 at0 0.6 → 0.5 · at100 1.4 → 1.5(의욕이 성장 폭을 더 가름), 매혹은 활동 성장 경로 fieldFactor 1(연습만 innateFactor 0.3), top = 실력이 from(내부) 이상이면 성장에 factor 곱함(SSS가 멀어지게). firstWeek = 첫 주(내부 날 0~6, DAY 1~7)에만 연습 성장에 곱하는 배율(사용자 2026-12-14: 첫 주 성장만 줄이기 — 시작 실력을 낮춰 포텐까지 거리가 커지면 첫 주 등급이 한꺼번에 오르는 것을 막음, 가안). basePerSlot 9 → 11(2026-12-14: 시작 실력을 낮춰 현장 위주 방식이 데뷔 못 하던 것을 되살림, 시드 60 × 방식 3 시뮬 — 현장 위주 데뷔 12 → 60/60 · 섞기 평가 통과 58 · 60 · 56/60). member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안 · DEC-126 (2026-12-12) 시뮬 조정: basePerSlot 4 → 9, 균형 첫 월말 평가 통과 ~40%·데뷔 195일 → 111일로 앞당기려고(평가 목표 41/48/52은 그대로)"
@@ -349,9 +349,9 @@
   },
   "notebook": {
     "skillGrade": {
-      "value": { "F": 0, "E": 100, "D": 200, "C": 350, "B": 500, "A": 650, "S": 800, "SS": 900, "SSS": 1000 },
+      "value": { "F": 0, "E": 1000, "D": 2000, "C": 3500, "B": 5000, "A": 6500, "S": 8000, "SS": 9000, "SSS": 10000 },
       "status": "가안",
-      "source": "사용자 확정 2026-12-14, PR #31 Codex 인계 — 실력 7축 등급(와이어프레임 v2 ⑥, DEC-108의 S·A·B·C·D를 9단으로 넓힘). 값 = 1,000점 표시 점수(내부 실력 × studio.pointScale)의 아래 경계: F 0 · E 100 · D 200 · C 350 · B 500 · A 650 · S 800 · SS 900 · SSS 1000(= 내부 100, 만점). 표시 점수(반올림)와 같은 값으로 가르므로 650으로 보이면 늘 A"
+      "source": "2026-12-21 · 실력 7축은 내부값 × 100으로 표시. 내부 능력치, 성장 계수, 각 등급의 내부 기준은 유지."
     },
     "lowBar": {
       "value": 35,
@@ -641,7 +641,7 @@
       "status": "가안",
       "source": "DEC-117 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. novaDebutDay: 라이벌 NHF가 먼저 데뷔하는 날(내부 day 48 = DAY 49, 우리 데뷔 평가 day 83보다 앞). 명단 = data/first-cast.json rivalPlan nova. offerDay: DAY 6(내부 day 5) 선배 방문과 함께 손패에 한 장 보장하는 첫 외부 섭외 제안(캐스팅 세 길은 4명이 꽉 찬 팀이라 안 씀, DEC-116). offerTask · offerApproach: 보장 카드의 업무 · 방식(작은 행사 미팅, 기존 chance 카드 ext_meeting). offerLifeDays: 카드 시한 일수(둘째 주에 받을 수 있게 8일 = day 5~12)"
     },
-    "fixed4Start": {
+    "fixed4GrowthStart": {
       "value": {
         "T01": { "vocal": 22, "dance": 21, "rap": 9, "stage": 26, "variety": 17, "comm": 19, "allure": 25 },
         "T02": { "vocal": 33, "dance": 44, "rap": 7, "stage": 22, "variety": 15, "comm": 26, "allure": 18 },
@@ -649,7 +649,17 @@
         "T20": { "vocal": 9, "dance": 16, "rap": 41, "stage": 15, "variety": 20, "comm": 23, "allure": 14 }
       },
       "status": "가안",
-      "source": "사용자 확정 2026-12-14(PR #31 Codex 인계) — 새 저장 고정 4인(T01 · T02 · T03 · T20)의 시작 실력 28개, 내부 단위(표시 점수 = × studio.pointScale 10). 띠(표시 점수): 약점 30~80 · 모자람 80~150 · 보통 150~230 · 강점 250~350 · 대표 강점 400~450. 멤버마다 상대 프로필로 다시 배분(일괄 차감 아님): 진태건 댄스 · 남도하 매혹 · 안준희 래핑이 대표 강점(준희는 포텐 씨앗 랩 2 → 4로 올려 천장이 값을 막지 않게 함, 2026-12-14 사용자 「한 명은 래핑 특기」), 래핑은 나머지 둘이 약함. 포텐 천장을 넘으면 천장으로 깎음. 이전엔 천장 − 25~45 무작위(평균 약 320점)"
+      "source": "2026-12-21 · 시작 실력 조정 전 성장량을 계산하는 기준. 저장된 실제 시작값과의 차이만 반영."
+    },
+    "fixed4Start": {
+      "value": {
+        "T01": { "vocal": 19, "dance": 18, "rap": 6, "stage": 23, "variety": 14, "comm": 16, "allure": 22 },
+        "T02": { "vocal": 30, "dance": 41, "rap": 4, "stage": 19, "variety": 12, "comm": 23, "allure": 15 },
+        "T03": { "vocal": 9, "dance": 24, "rap": 3, "stage": 22, "variety": 17, "comm": 12, "allure": 40 },
+        "T20": { "vocal": 6, "dance": 13, "rap": 38, "stage": 12, "variety": 17, "comm": 20, "allure": 11 }
+      },
+      "status": "가안",
+      "source": "2026-12-21 · 고정 4인의 실력 7축 시작값을 300점씩 낮춤. 개인 강약점과 멤버 간 차이 유지."
     },
     "drill": {
       "value": {
@@ -3165,11 +3175,8 @@
     }
   },
   "wallet": {
-    "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금 · 출석). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
-    "attendChat": { "value": 5, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 출석 하루 기본 무상 대화권(30일 완주 합 246, bm-management-chat §6)" },
-    "milestoneDays": { "value": [7, 14, 21, 28], "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 이 날은 기본 보상에 마일스톤 대화권을 더함" },
-    "milestoneChat": { "value": 10, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 7 · 14 · 21 · 28일 보너스 대화권(예전 스토리 재화 +30 · 마지막 날 +50 · 28일 대화권 5를 대체)" },
-    "streakChat": { "value": [0, 1, 1, 2, 2], "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 연속 1~5일째 보너스 대화권, 6일째부터 5일 값 유지(DEC-144 모양 그대로, 스토리 재화에서 대화권으로)" },
+    "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금 · 출석 도장). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
+    "stampVigor": { "value": [1, 1, 1, 1, 1, 1, 3], "status": "확정", "source": "DEC-187 · 2026-12-22 출석 = 누적 7칸 도장, 1~6번째 활력 1 · 7번째 활력 3(합계), 7번 뒤 처음으로. 빠진 날은 진행을 지우지 않음" },
     "adStubSeconds": { "value": 3, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 출석 광고 자리(실제 광고 SDK 없음)의 가짜 기다림 초. 개발 · 시험(webdriver · ?dev)에서는 0" },
     "passDays": { "value": 30, "status": "가안", "source": "DEC-145 · 매니저 패스 이용 기간(일)" },
     "goldPass": { "value": { "price": 14800, "buy": 150, "daily": 20 }, "status": "확정", "source": "사용자 스토어 시안 2026-12-15 · 골드 30일, 당일부터 일일 수령" },

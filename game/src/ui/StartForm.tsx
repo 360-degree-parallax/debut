@@ -14,14 +14,8 @@ export function StartForm({ run, group=false }: { run: Run; group?:boolean }) {
   const field = checkStartName(raw, R);
   const problem = field.error || error;
   const go = () => {
-    if (!field.name) return;
-    if(group){run(s=>setError(act.nameGroup(s,field.name)));return}
-    if (!gender) return;
-    run((s) => {
-      const failure = act.tut.nameManager(s, field.name);
-      if (failure) setError(failure);
-      else act.tut.gender(s, gender);
-    });
+    if(group){if(field.name)run(s=>setError(act.nameGroup(s,field.name)));return}
+    if(gender)run(s=>act.tut.gender(s, gender));
   };
   return (
     <section class="start-form hire" aria-label={T.office + " " + T.title}>
@@ -39,14 +33,15 @@ export function StartForm({ run, group=false }: { run: Run; group?:boolean }) {
         <div class="hire-inner">
           <div class="hire-brand"><strong>{T.office}</strong><span>STAFF</span></div>
           <h1 id="hire-title">{group?'그룹 이름 정하기':T.title}</h1>
-          <label for="hire-name">{group?'그룹명':T.nameCap}<span>{field.length} / {R.naming.maxLen}</span></label>
-          <input id="hire-name" value={raw} placeholder={group?'그룹 이름':T.placeholder} autocomplete="off"
+           {!group && <img class="start-photo" src="art/story/w1-01.webp" alt="연습실에 모인 네 멤버" />}
+          {group && <><label for="hire-name">그룹명<span>{field.length} / {R.naming.maxLen}</span></label>
+          <input id="hire-name" value={raw} placeholder="그룹 이름" autocomplete="off"
             aria-describedby="hire-feedback" aria-invalid={!!problem}
             onInput={e => { setRaw(e.currentTarget.value); setError(null); }}
             onKeyDown={e => { if (submitOnEnter(e)) go(); }} />
           <div id="hire-feedback" role="status" class={problem ? 'invalid' : ''}>
-            {problem || (field.name && !group && !gender ? T.select : '')}
-          </div>
+            {problem}
+          </div></>}
           {!group&&<div role="group" aria-label={T.gender}>
             <div>{T.gender}</div>
             <div class="pro-gender">
@@ -56,7 +51,7 @@ export function StartForm({ run, group=false }: { run: Run; group?:boolean }) {
           </div>}
           <div class="hire-code" aria-hidden="true"><i />ILSHIN　/　001</div>
         </div>
-        <button class="start-go" disabled={!field.name || (!group&&!gender)} onClick={go}>{group?'시작하기':T.confirm}<span aria-hidden="true">→</span></button>
+        <button class="start-go" disabled={group ? !field.name : !gender} onClick={go}>{group?'시작하기':'게임 시작'}<span aria-hidden="true">→</span></button>
       </div>
     </section>
   );

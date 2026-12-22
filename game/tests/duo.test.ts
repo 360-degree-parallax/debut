@@ -41,7 +41,7 @@ it('프리뷰 없이 실행해도 같은 날 한 번, 저장을 다시 읽어도
  }
  const entry=s.duo!.at(-1)!;
  expect(entry.discovered).toBe('동경');
- expect(entry.gains.map(x=>x.bonus)).toEqual([2,1]);
+ expect(entry.gains.map(x=>x.bonus)).toEqual([20,10]);
  for(const x of entry.gains)expect(points(s.members.find(m=>m.id===x.member)!.skills[x.skill],R)).toBe(x.before+x.regular+x.bonus);
  expect(s.results.find(x=>x.id===entry.event)).toBeTruthy();
  const restored=deserialize(serialize(s));
@@ -60,9 +60,9 @@ it('상한에서 잘린 실제 성장량과 최초 등급 승급을 함께 기�
  event.deltas.push({kind:'skill',skill:'vocal',member:m.id,by:.4});
  attachDuo(s,'b',event,R);expect(s.duo).toHaveLength(1);
  attachDuo(s,'a',event,R);applyEvent(s,event,R);
- expect(s.duo!.at(-1)!.gains[0]).toMatchObject({regular:4,bonus:1});
+ expect(s.duo!.at(-1)!.gains[0]).toMatchObject({regular:40,bonus:10});
  expect(m.skills.vocal).toBe(10);
- expect(s.firstTakes?.T20?.promotions.some(p=>p.skill==='vocal'&&p.after===100)).toBe(true);
+ expect(s.firstTakes?.T20?.promotions.some(p=>p.skill==='vocal'&&p.after===1000)).toBe(true);
  expect(s.duo!.at(-1)!.discovered).toBeUndefined();
 });
 it('40편 원고, 12방향, 22편 성장과 선행 장면의 도달 가능성',()=>{

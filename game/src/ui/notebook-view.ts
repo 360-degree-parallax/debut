@@ -60,7 +60,7 @@ export function memberCards(s: GameState, R: Rules): MemberCardView[] {
     const state = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], word: WORD[band3(m.state[k], R.bandEdges)] }));
     const bars = (Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => ({ label: STATE_LABEL[k], pct: Math.max(0, Math.min(100, m.state[k])) }));
     const topSkills = [...SKILLS].sort((a, b) => m.skills[b] - m.skills[a] || SKILLS.indexOf(a) - SKILLS.indexOf(b)).slice(0, 2)
-      .map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]*10)/10 }));
+      .map((key) => ({ key, label: SKILL_LABEL[key], value: m.skills[key] }));
     const pf = profileOf(m.id);
     const profileLine = [pf?.origin ? ORIGIN_LINE[pf.origin] : '', pf?.specialty ? `특기 ${pf.specialty}` : ''].filter(Boolean).join(' · ');
     return { id: m.id, name: m.name, position: m.position ?? null, badges, state, bars, topSkills, concept: pf ? [...pf.concept] : [], profileLine };
@@ -103,7 +103,7 @@ export function memberDetail(s: GameState, id: string, R: Rules, groups: { name:
     : null;
   return {
     card,
-    groups: groups.map((x) => ({ name: x.name, skills: x.skills.map((key) => ({ key, label: SKILL_LABEL[key], value: Math.round(m.skills[key]*10)/10 })) })),
+    groups: groups.map((x) => ({ name: x.name, skills: x.skills.map((key) => ({ key, label: SKILL_LABEL[key], value: m.skills[key] })) })),
     observation: observationLine(s, id, R),
     history, recent, growth,
   };

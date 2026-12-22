@@ -1,3 +1,4 @@
+import {greetingDay} from './weekly-prologue';
 import type {GameState} from './model';
 import {RULES, type Fixture} from './config';
 import {weekday} from './calendar';
@@ -53,7 +54,7 @@ export function materialLabel(s:GameState){
 export function introReady(s:GameState){
  const w=s.firstWeek08;
  return !!w?.draft && (w.review==='team'||w.review==='name') && w.decision!=='posted' &&
-   (w.draft==='profile'||!!w.video) && s.day>=4 && !firstWeekend(s);
+   (w.draft==='profile'||!!w.video) && s.day>=greetingDay(s) && !firstWeekend(s);
 }
 
 /** 새 첫 주는 둘째 날 오전 합동과 준희 대화 뒤 자료 선택부터. 이전 판은 오전 분할이 없다. */

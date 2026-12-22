@@ -125,7 +125,10 @@ export interface TaskResult {
 }
 
 export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng: Rng, R: Rules): TaskResult {
-  const source = taskDef(order.task);
+  const original = taskDef(order.task);
+  const source = original&&order.concurrent&&order.task==='train_team4'&&order.members.length===3
+    ? {...original,name:'합동 연습(세 명)',text:{...original.text,success:'세 명이 후렴을 끝까지 맞췄다.',great:'세 명이 후렴을 끝까지 맞췄다.'}}
+    : original;
   const c = st.studio?.checkIn;
   const special = c?.special && c.day === st.day && c.answer === "yes" && c.uid === order.uid && c.job.task === order.task;
   const guaranteed = firstRehearsal(st, order.task);

@@ -53,10 +53,6 @@
 .h6 .h6-crew button{min-height:48px;gap:6px 4px;grid-template-columns:auto auto;padding:0 6px}
 .h6 .h6-crew b{font:700 15px var(--font-num,monospace)}
 .h6 .h6-crew i{grid-column:1/-1;width:100%;border-radius:4px;overflow:hidden}
-.h6 .h6-crew button:nth-child(1) u{background:#83afff}
-.h6 .h6-crew button:nth-child(2) u{background:#ff908d}
-.h6 .h6-crew button:nth-child(3) u{background:#ffda65}
-.h6 .h6-crew button:nth-child(4) u{background:#c5a6ff}
 .h6 .h6-label{display:flex;align-items:center;justify-content:space-between;font-size:12px}
 .h6 .h6-label strong{font-size:17px}
 .wrap.app .h6 .h6-label button,.wrap.app .h6 .h6-goal{position:static;min-height:44px;background:none;color:inherit;border:0;padding:0;font-size:13px;height:auto}

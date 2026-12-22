@@ -1,3 +1,4 @@
+import {ReviewLibrary,reviewEvent} from './Series';
 import { captureGame } from '../feedback-capture';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
@@ -12,6 +13,7 @@ const sizeLabel = (v: ReportContext['viewport']) => `${v.width} × ${v.height}`;
 const failure = {
   busy: '제보가 한꺼번에 들어오고 있어요. 잠시 뒤 다시 보내 주세요.',
   offline: '연결이 끊겼어요. 작성한 내용은 그대로 있으니 연결을 확인하고 다시 보내 주세요.',
+  attachment: '화면을 첨부한 제보가 접수되지 않았어요. 글만 보내려면 화면 첨부를 해제하고 다시 보내 주세요.',
   invalid: '내용을 받지 못했어요. 글자 수나 기종을 확인하고 다시 보내 주세요.',
   unconfirmed: '접수됐는지 확인하지 못했어요. 작성한 내용은 그대로 있으니 다시 시도해 주세요.',
 };
@@ -28,6 +30,14 @@ export function Feedback() {
   const [error, setError] = useState('');
   const reportRef = useRef<Report | undefined>(undefined);
   const inFlight = useRef(false);
+  const [browsing,browse] = useState(false);
+  const [target,setTarget] = useState('');
+  const [copied,copy] = useState(false);
+  const assign=(label:string)=>{
+    setTarget(label);setCategory('writing');browse(false);setError('');copy(false);
+  };
+  const message=(target?target+'\n':'')+text.trim();
+  const limit=REPORT_MAX-(target?target.length+1:0);
   const endpoint = reportEndpoint();
 
   const [preview, setPreview] = useState<string | null>(null);
@@ -38,7 +48,7 @@ export function Feedback() {
     setPreview(null);
     setAttach(false);
   };
-  const show = () => {
+  const show = (label?:string) => {
     if (open || inFlight.current) return;
     clearCapture();
     const ticket = generation.current;
@@ -58,6 +68,9 @@ export function Feedback() {
       if (!inFlight.current) { setModel(''); reportRef.current = undefined; }
       void readReportDevice().then(setDevice);
     }
+    if(label)assign(label);
+    else if(!text.trim()||result==='sent')setTarget('');
+    copy(false);
     signalFeedbackHost(FEEDBACK_CHANNEL.opened);
     setOpen(true);
   };
@@ -65,23 +78,28 @@ export function Feedback() {
   showRef.current = show;
   useLayoutEffect(() => {
     const showFromRail = () => showRef.current();
+    const fromSeries=(e:Event)=>{
+      const label=(e as CustomEvent<unknown>).detail;
+      if(typeof label==='string'&&label.startsWith('[콘텐츠 검수 · ')&&label.length<180)showRef.current(label);
+    };
+    window.addEventListener(reviewEvent,fromSeries);
     window.addEventListener(FEEDBACK_CHANNEL.open, showFromRail);
     signalFeedbackHost(FEEDBACK_CHANNEL.ready);
-    return () => window.removeEventListener(FEEDBACK_CHANNEL.open, showFromRail);
+    return () => {window.removeEventListener(reviewEvent,fromSeries);window.removeEventListener(FEEDBACK_CHANNEL.open, showFromRail);};
   }, []);
   const submit = async (event: Event) => {
     event.preventDefault();
-    if (!endpoint || !context || !text.trim() || inFlight.current || result === 'sent') return;
+    if (!endpoint || !context || message.length>REPORT_MAX || !text.trim() || inFlight.current || result === 'sent') return;
     inFlight.current = true;
     setResult('sending');
     setError('');
     const details = editedDevice(model, device);
     const old = reportRef.current;
-    const type = category || 'other';
+    const type = target ? 'writing' : category || 'other';
     // When an answer was lost after the write, the same report can be safely retried.
     const screenshot = attach && preview ? preview.slice(preview.indexOf(',') + 1) : undefined;
-    const retry = old?.screenshot === screenshot && old?.message === text.trim() && old.category === type && old.device.model === details.model && old.device.source === details.source;
-    const report: Report = retry ? old : { ...context, screenshot, reportId: crypto.randomUUID(), message: text.trim(), category: type, device: details };
+    const retry = old?.screenshot === screenshot && old?.message === message && old.category === type && old.device.model === details.model && old.device.source === details.source;
+    const report: Report = retry ? old : { ...context, screenshot, reportId: crypto.randomUUID(), message, category: type, device: details };
     reportRef.current = report;
     try {
       await sendReport(endpoint, report);
@@ -98,7 +116,7 @@ export function Feedback() {
   const close = () => {
     clearCapture();
     if (reportRef.current?.screenshot) reportRef.current = undefined;
-    setOpen(false);
+    browse(false);setOpen(false);
     requestAnimationFrame(() => signalFeedbackHost(FEEDBACK_CHANNEL.closed));
   };
   return <>
@@ -113,16 +131,20 @@ export function Feedback() {
             <section class="feedback-entry">
               <label class="feedback-category"><span>분류 (선택)</span>
                 <select value={category} onChange={e => setCategory(e.currentTarget.value as ReportCategory | '')}
-                  disabled={result === 'sending'}>
+                  disabled={!!target || result === 'sending'}>
                   <option value="">분류 선택</option>
                   {Object.entries(REPORT_CATEGORIES).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
                 </select>
               </label>
+              <div class="sr-tag">
+                <button type="button" class="sr-pick" disabled={result==='sending'} onClick={()=>browse(true)}>{target||'콘텐츠 검수 · 원고 찾기'}</button>
+                {target&&<button type="button" class="sr-pick" disabled={result==='sending'} onClick={()=>{setTarget('');copy(false)}}>해제</button>}
+              </div>
               <label class="feedback-text">
               <span>어디를 어떻게 개선하면 좋을까요?</span>
-              <textarea value={text} maxLength={REPORT_MAX} rows={3} placeholder="예: 주간표에서 맨 아래 버튼이 가려져요."
-                disabled={result === 'sending'} onInput={e => setText(e.currentTarget.value)} required/>
-              <small>{text.length} / {REPORT_MAX}</small>
+              <textarea value={text} maxLength={limit} rows={3} placeholder="예: 주간표에서 맨 아래 버튼이 가려져요."
+                disabled={result === 'sending'} onInput={e => {setText(e.currentTarget.value);copy(false)}} required/>
+              <small>{text.length} / {limit}{text.length>limit?' · 내용을 줄여 주세요':''}</small>
               </label>
             </section>
             <div class="feedback-meta">
@@ -140,17 +162,22 @@ export function Feedback() {
               {preview ? <label class="feedback-shot">
                 <img src={preview} alt="제보 직전 게임 화면"/>
                 <span><input type="checkbox" checked={attach} disabled={result === 'sending'}
-                  onChange={e => setAttach(e.currentTarget.checked)}/> 화면 첨부</span>
+                  onChange={e => { setAttach(e.currentTarget.checked); if (error === failure.attachment) setError(''); }}/> 화면 첨부</span>
                 <small>이름이나 대화가 보일 수 있어요.</small>
               </label> : <small role="status">{preview === null ? '화면 준비 중 · 글만 보내도 돼요.' : '캡처하지 못했어요. 글만 보낼 수 있어요.'}</small>}
             </div>
           </div>
           <footer class="feedback-actions">
             {error ? <p role="alert">{error}</p> : <p>{endpoint ? '게임 운영팀의 비공개 제보함으로 보내요. 개인정보는 적지 말아 주세요.' : '아직 제보함이 연결되지 않아 보낼 수 없어요.'}</p>}
-            <button type="submit" disabled={!endpoint || !text.trim() || result === 'sending'}>{result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
+            {target&&<button type="button" disabled={!text.trim()||result==='sending'} onClick={async()=>{
+              try{await navigator.clipboard.writeText(message);copy(true)}
+              catch{setError('복사하지 못했어요. 내용을 선택해 복사해 주세요.')}
+            }}>{copied?'복사됨':'요청 복사'}</button>}
+            <button type="submit" disabled={!endpoint || text.length>limit || !text.trim() || result === 'sending'}>{result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
           </footer>
         </>}
       </form>
     </Sheet>}
+    {browsing&&<ReviewLibrary close={()=>browse(false)} pick={assign}/>}
   </>;
 }

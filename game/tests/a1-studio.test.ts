@@ -210,7 +210,7 @@ describe('DEC-133 4인 넘는 판은 열지 않음', () => {
 describe('#14 정리: rules.studio · 목표 중심 멤버는 데이터에서', () => {
   it('config/rules.json studio는 Rules에 실리고 leadByGoal이 있음', () => {
     expect(R.studio.leadByGoal).toEqual(['T20', 'T03', '', 'T01']);
-    expect(R.studio.pointScale).toBe(10);
+    expect(R.studio.pointScale).toBe(100);
   });
   it('studio · opportunity · incidents · points · studio-scenes가 rules.json을 직접 불러오지 않음', () => {
     for (const f of ['studio', 'opportunity', 'incidents', 'points', 'studio-scenes']) {

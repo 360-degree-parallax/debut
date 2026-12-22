@@ -35,6 +35,8 @@ def edges(text):
 
 tut=read('tutorial-scenes')['scenes']
 tids={x['id'] for x in tut}
+weekly=read('weekly-prologue')
+slots={k:(int(d),slot) for slot in ('morning','night') for d,ids in weekly[slot].items() for k in ids}
 for x in tut:
     k=x['id']
     a=x.get('dayMin',x.get('day'))
@@ -42,8 +44,19 @@ for x in tut:
     cond=x.get('when','')
     paths=options(x.get('choice',{}).get('options',[]))
     flags=list(dict.fromkeys(z['when'] for z in x.get('after',[]) if 'when' in z))
-    add('첫 주','TUT/'+k,x.get('chapter') or k,data('tutorial-scenes'),core('tutscene'),
-        x['slot']+' · '+(cond or '해당 순서 도달'),span(a,b),paths=paths,refs=['TUT/'+v for v in edges(cond) if v in tids],
+    chapter=x.get('chapter') or k
+    slot=x['slot']
+    group='이전 도입'
+    if k in slots or k.startswith('d1.'):
+        a,slot=slots.get(k,(0,slot))
+        b=a
+        group='주간 프롤로그'
+        chapter=re.sub(r'^DAY [0-9]+',f'WEEK {a//7+1:02}',chapter)
+        if k=='d7.exit':cond='대관 답변 후 · 미납으로 연습실 입장 거절 회상'
+        if k=='d2.doha':cond='도하와 드라마 이야기 선택'
+        if k=='d3.front':cond='ans:front&!done'
+    add(group,'TUT/'+k,chapter,data('tutorial-scenes'),core('tutscene'),
+        slot+' · '+(cond or '해당 순서 도달'),span(a,b),paths=paths,refs=['TUT/'+v for v in edges(cond) if v in tids],
         day=[a,b],flags=flags,action=x.get('end'),choice=x.get('choice',{}).get('id'))
 
 for x in read('firstweek')['scenes']:
@@ -250,10 +263,11 @@ for k,lines in read('pulse-stories')['threads'].items():
     add('PULSE 대화','PULSE/'+k,lines[0][1],data('pulse-stories'),core('pulseStories'),f'스레드 {k} · {len(lines)}개 발화',unit='양식')
 for k,v in read('first-takes').items():
     system('TAKE/'+k,v[0],'src/ui/MemberTakes.tsx','첫 기록·성장 화면용 멤버별 원고',group='성장 기록',src=data('first-takes'),cast=[k])
-for n,title,gate in [(5,'금요일 댓글 확인','축약 도입 · 공식 글 게시와 댓글 노출 확인'),(6,'토요일 점심 투표','첫 주말 오전 일정 전'),(7,'일요일 저녁 답장','첫 주말 오후 일정 후')]:
+for n,title,gate in [(5,'금요일 댓글 확인','WEEK 05 · 첫 인사 게시와 댓글 두 개 확인'),(6,'토요일 점심 투표','WEEK 06 · 토요일 개인 일정 전'),(7,'일요일 저녁 답장','WEEK 07 · 일요일 개인 일정 후')]:
     f='day'+str(n)
-    system('FIRST/'+f,title,f,gate,options(read(f).get('options',read(f).get('answers',[]))),span(n-1,5 if n==5 else n-1),group='첫 주 연락',src=data(f))
-    rows[-1]['day']=[n-1,5 if n==5 else n-1]
+    start,end={5:(32,33),6:(40,40),7:(48,48)}[n]
+    system('FIRST/'+f,title,f,gate,options(read(f).get('options',read(f).get('answers',[]))),span(start,end),group='첫 주 연락',src=data(f))
+    rows[-1]['day']=[start,end]
 schedule=rules['opening']['fixed4Schedule']['value']
 nova=schedule['novaDebutDay']
 system('RIVAL/nova','라이벌 선데뷔','rival','고정 팀 진행 · 우리 데뷔일과 독립',period=day(nova),group='라이벌',src=data('first-cast'))
@@ -305,6 +319,30 @@ for m in NAMES:
         cast=[m],paths=[y['label'] for y in c['start']['choices']],refs=['LINK/'+c['from']],cut='B17-'+m,draft='초안')
     add('관계 장면','BOND/B18-'+m,NAMES[m]+' · '+c['topic']+' · 회복',data('bond-scenes'),core('bond-scenes'),
         f"B17에서 수습 행동을 고른 뒤 원화 간격 지나 같은 업무",cast=[m],refs=['BOND/B17-'+m],cut='B18-'+m,draft='초안')
+# First-team series: source IDs are scoped to keep old LINK and PULSE keys independent.
+series_names={'표승재':'T01','진태건':'T02','남도하':'T03','안준희':'T20'}
+series_groups={'A':'앨범 비하인드','L':'LINK 개인','H':'공백기 생활','F':'팬덤','E':'재평가','R':'관계 장면','G':'성장 기록','C':'회사 운영','Z':'공연 후일담'}
+for story in read('series-154'):
+    sid=story['id']
+    part=sid[0]
+    cast=[v for k,v in series_names.items() if k in dump(story)]
+    refs=['END/one-song'] if part=='Z' else ['SERIES/L13'] if sid=='L18' else ['SERIES/L02'] if sid=='E05' else ['SERIES/F%02d'%(int(sid[1:])-1)] if part=='F' and int(sid[1:])%2==0 else []
+    add(series_groups[part],'SERIES/'+sid,story['title'],data('series-154'),core('series'),story['gate'],cast=cast,paths=options(story['options']),refs=refs)
+for item in read('series-80'):
+    sid=item['id']
+    add('POST' if item['review'] else 'PULSE 대화','SERIES/'+sid,sid+' · '+item['text'].splitlines()[0],data('series-80'),core('personal-pulse'),item['gate'],'데뷔 후',[item['member']],refs=['SERIES/'+item['parent']] if item['parent'] else [])
+conditional=read('conditional-276')
+for story in conditional['episodes']+conditional['posts']:
+    sid=story['id']
+    part=sid[0]
+    if part=='P':
+        group='POST' if story['review'] else 'PULSE 대화'
+        cast=[story['member']]
+    else:
+        group='공연 준비' if part=='Z' else series_groups[part]
+        cast=[v for k,v in series_names.items() if k in dump(story)]
+    refs=['SERIES/'+story['ref']] if story.get('ref') else []
+    add(group,'SERIES/'+sid,story['title'],data('conditional-276'),core('conditional'),story['gate'],'데뷔 후',cast=cast,paths=options(story.get('options',[])),refs=refs,offset=story['after'])
 index={r['id']:r for r in rows}
 assert len(index)==len(rows)
 index['END/one-song']['refs']=['END/show']
@@ -349,10 +387,11 @@ for r in rows:
         if pos!=None:r['line']=pos+1
     r['refs']=list(dict.fromkeys(r['refs']))
     if r.get('offset')!=None:assert r['offset']>=0
-    if r['group']=='첫 주':r['route']='도입·첫 주'
+    if r['group'] in ['주간 프롤로그','이전 도입']:r['route']='도입·첫 주'
     elif r['group'] in ['개인 활동','섭외 조합','팬덤','팬덤 후속','약속','관계 회복','관계 변화']:r['route']='개인 활동·후속'
     elif r['group'] in ['단톡','외부 연락','연속 대화','통화','개인톡','멤버 상태','LINK 연속','LINK 개인']:r['route']='LINK·전화'
-    elif r['group'] in ['야간','조합극','개인 연습','주간 미션','성장 기록','관계 장면']:r['route']='육성·일상'
+    elif r['group'] in ['공연 후일담','공연 준비']:r['route']='결산·수상·졸업'
+    elif r['group'] in ['공백기 생활','재평가','야간','조합극','개인 연습','주간 미션','성장 기록','관계 장면']:r['route']='육성·일상'
     elif r['group'] in ['돌발·요청','회사 운영'] or k in ['LIFE/exit','LIFE/press']:r['route']='회사·돌발 대응'
     elif r['group'] in ['PULSE 반응','PULSE 대화','POST']:r['route']='PULSE·POST'
     elif r['group'] in ['첫 주 연락','연습 진행','기존 선발 흐름']:r['route']='도입·첫 주'

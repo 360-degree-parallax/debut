@@ -57,7 +57,7 @@ try {
     p.setDefaultTimeout(10000);
     const url = new URL('?dev&layoutProbe&freeze&seed=12345',server.resolvedUrls.local[0]);
     await p.goto(url.href, {timeout:60000});
-    await p.locator('#hire-name').waitFor({timeout:60000});
+    await p.locator('.start-photo').waitFor({timeout:60000});
     const button = label => p.locator('button:visible').filter({hasText:label}).first().click();
     const tab = name => p.locator('.mtabs button').filter({hasText:name}).click();
     async function check(id) {
@@ -120,6 +120,12 @@ try {
       await button('낮잠 자는 사진을');
       await button('준희의 부탁');
       await check(origin+'-compare');
+      // 아래 버튼 줄이 탭 바에 가리면 안 된다(2026-12-21 HOME에서 가렸던 일).
+      const covered=await p.locator('.pd-foot button').evaluateAll(list=>list.filter(b=>{
+        const r=b.getBoundingClientRect();
+        return !b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      }).map(b=>b.textContent));
+      if(covered.length)throw new Error(origin+' 검수 버튼이 가림: '+covered.join(', '));
       await button('수첩 목록');
       await check(origin+'-review');
     }
@@ -144,7 +150,7 @@ try {
     await check('store-topup');
     await p.keyboard.press('Escape');
     await check('store-tickets');
-    await button('출석 달력');
+    await button('출석 도장');
     await check('store-attend');
     await start('day');
     await tab('POST');
@@ -162,10 +168,39 @@ try {
     await compare('home');
     await start('weekend');
     await check('weekend-room');
+    await p.locator('.wke-tabs button').filter({hasText:'조사'}).click();
+    await p.locator('.wke-card').filter({hasText:'준희의 부탁'}).click();
+    await button('조사 일정 담기');
+    await button('조사 시작하기');
+    await check('weekend-activity');
+    await p.keyboard.press('Escape');
+    await check('weekend-room');
     await button('검수 자료');
     await check('weekend-evidence');
     await p.keyboard.press('Escape');
     await check('weekend-room');
+    // Existing feedback sheet, real preview and branch selection. Never submit a report.
+    await p.evaluate(()=>window.dispatchEvent(new Event('debut:feedback-open')));
+    const sheet=p.locator('.feedback-sheet');
+    await sheet.locator('.sr-pick').first().click();
+    const library=p.locator('.sr-sheet');
+    assert.equal(await library.locator('.sr-items button').count(),510);
+    await library.locator('input').fill('Z2-12');
+    await library.locator('.sr-items button').filter({hasText:'제가 먼저 해도 돼요?'}).click();
+    await library.locator('.sr-options button').nth(1).click();
+    assert.match(await library.locator('.sr-line').last().innerText(),/약도/);
+    await library.locator('header button').first().click();
+    await library.locator('input').fill('L13');
+    await library.locator('.sr-items button').filter({hasText:'스포일러'}).click();
+    await library.locator('.sr-options button').nth(1).click();
+    await library.locator('.sr-line').last().click();
+    await library.locator('.sr-target').click();
+    await library.waitFor({state:'hidden'});
+    assert.equal(await sheet.locator('select').inputValue(),'writing');
+    assert.match(await sheet.locator('.sr-tag').innerText(),/L13.*선택 2.*행/);
+    await sheet.locator('textarea').fill('검수 미리보기');
+    await sheet.locator('.feedback-close').click();
+    await sheet.waitFor({state:'hidden'});
     assert.deepEqual(errors,[]);
     if (dir) writeFileSync(join(dir,'index.json'),JSON.stringify({
       revision:process.env.GITHUB_SHA ?? null,width,height,screens:[...shots.values()]

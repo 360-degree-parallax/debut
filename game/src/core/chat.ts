@@ -1,3 +1,4 @@
+import {lunchDay} from './weekly-prologue';
 import {startLunch} from './day6';
 import {firstContact} from './tutorial-b';
 import {RULES} from './config';
@@ -235,7 +236,10 @@ function variant(v: Variants, style: Style, seed: string): string {
 export function voice(st: GameState, who: string | null, v: Variants, vars: Record<string, string>, seed: string, R: Rules): string[] {
   const m = who ? member(st, who) : undefined;
   const style = m ? styleOf(st, m, R) : 'd';
-  const raw = variant(v, style, seed);
+  // 첫 팀 전용 말투가 빠진 경우에도 격식체를 무작위로 섞지 않는다.
+  const fallback = m && isFirstTeam(m.id, R) && typeof v !== 'string' && !v[style]
+    ? v.d ?? v.e ?? v.p : undefined;
+  const raw = fallback ?? variant(v, style, seed);
   const all = { 그룹: st.group.name, 회사: st.company.name, ...vars };
   const text = render(raw, all) ?? raw.replace(/\{[^}]*\}/g, '');
   let parts = text.split('|').map((x) => x.trim()).filter(Boolean);
@@ -1222,7 +1226,7 @@ export function chatPulse(st: GameState, R: Rules): void {
   if (!chatOpen(st, R)) return;
   if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;
   drawChat(st, 'morning', R);
-  if (st.day === 5) startLunch(st);
+  if (st.day === lunchDay(st)) startLunch(st);
   lkDraw(st, R, 'morning'); // LINK 관계 사건: 이어지는 장면 · 새 사건 한 통(link-events.ts)
   if (st.phase === 'night') { lkDraw(st, R, 'night'); drawChat(st, 'night', R); } // 밤 전화는 일반 전화보다 먼저(하루 1통)
   settleOverdue(st, R);

@@ -1,3 +1,4 @@
+import {SeriesDoor} from './Series';
 import { MonthRecap, YearRecap, CareerTimeline } from './CareerHistory';
 import {availableSong} from '../core/one-song';
 import {OneSong} from './OneSong';
@@ -112,7 +113,7 @@ function TypeBadges({ c }: { c: MemberCardView }) {
 const noop: Run = () => {};
 /** 수첩 하나(DEC-153 N2): 홈 수첩 탭과 장면 속 ☰ 수첩이 같은 것. scene이 있으면(장면 속) 그 장면의 장이 각 탭 맨 앞이고 읽기만 한다. */
 export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, openPost, backHome }: { openWeek?:()=>void;load?:(state:GameState)=>void; openPost?:(id:string)=>void;backHome?:()=>void; s: GameState; run?: Run; goRoom?: (id: string) => void; want?: { id: string; n: number; month?:boolean;work?:boolean } | null; scene?: SceneBook; start?: NbTab }) {
-  const [pickedTab, setTab] = useState<NbTab>(start ?? (scene ? 'task' : 'rec'));
+  const [pickedTab, setTab] = useState<NbTab>(start ?? ('task'));
   const [pick, setPick] = useState<string | null>(null); // 멤버 탭에서 펼친 멤버(밖에서 지목받을 수 있음: LINK 프로필 카드 → 프로필 보기)
   const [person, selectPerson] = useState('');
   const [utility, openUtility] = useState<'save' | 'settings' | null>(null);
@@ -121,7 +122,7 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
     if (scene) return;
     openUtility(null);
     selectPerson('');
-    setTab(want?.month||want?.work?'task':want?.id ? 'member' : 'rec');
+    setTab(want?.month||want?.work?'task':want?.id ? 'member' : 'task');
     setPick(want?.id || null);
   }, [want?.n]);
   const relLocked = !featureOpen(s, 'social', R);
@@ -165,6 +166,7 @@ export function Notebook({ s, openWeek, load, run, goRoom, want, scene, start, o
         {tab === 'member' && <MembersTab s={s} run={run ?? noop} ro={ro} goRoom={goRoom} pick={pick} setPick={setPick} lead={scene ? leadFirst(scene.people, scene.active) : []} />}
         {tab === 'rel' && <RelTab s={s} />}
         {tab === 'rec' && <RecordsTab s={s} openWeek={ro?undefined:openWeek} run={ro?undefined:run} open={scene?undefined:openPost} archive={<>{!scene&&<CareerTimeline s={s}/>}{s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}{s.reports?.filter(r=>r.closed).slice().reverse().map(rep=><details key={rep.day} class="career-log"><summary>{rep.month}달째 대표 보고</summary><MonthRecap rep={rep} archive/></details>)}</>}/>}
+        {!scene&&run&&tab==='script'&&<SeriesDoor s={s} run={run}/>}
         {tab === 'script' && <ScriptTab s={s} scene={scene} />}
       </div>
       </div>}
@@ -381,7 +383,7 @@ function MapFace({ n, on, dim, onPick }: { n: MapNode; on: boolean; dim: boolean
   return (
     <div class={`nb-node ${on ? 'on' : ''} ${dim ? 'dim' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%`, '--mc': n.color }}>
       <button class="nb-face" aria-pressed={on} aria-label={`${n.name} ${RELMAP_TEXT.linesOf!.replace('{name}', n.name)}`} onClick={onPick}>
-        <span class="roster-pixel-frame nb-px"><RosterPixel id={n.id} kind="portrait" fallback={<MemberFace id={n.id} size={44} />} /></span>
+        <span class="roster-pixel-frame nb-px" style={{ '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${n.color} 62%, white), ${n.color})` } as never}><RosterPixel id={n.id} kind="portrait" fallback={<MemberFace id={n.id} size={44} />} /></span>
         <span class="nb-fname">{n.name}</span>
       </button>
       {n.nums.length > 0 && (

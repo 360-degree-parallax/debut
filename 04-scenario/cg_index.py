@@ -62,6 +62,18 @@ def inventory(game, index):
             note=c['moment'] + (' · ' + hold[1] if hold else ' · 관계 장면에서 호출' if event else ' · 관계 원화 보유, 본편 호출 없음' if have else ' · 저장소에 파일 없음, 본편 호출 없음'),
             member=c['member'], size=(pack['width'], pack['height']))
     story = source('StoryArt.ts')
+    add('VN', 'w08', '첫 월급', 'art/story/w08.webp', note='WeeklyStill · 8주 월요일 입금 확인')
+    add('VN', 'w10', '단체 프로필 촬영', 'art/story/w10.webp', note='WeeklyStill · 10주 월요일 첫 팀 4인')
+    add('VN', 'w12', '퇴사 예정일', 'art/story/w12.webp', note='WeeklyStill · 12주 데뷔 평가 확인 후')
+    add('VN', 'w13', '대기실이 어디예요?', 'art/story/w13.webp', note='WeeklyStill · 데뷔 후 1주')
+    add('VN', 'w17', '구겨지면 안 돼서', 'art/story/w17.webp', note='WeeklyStill · 데뷔 후 5주')
+    add('VN', 'w34', '첫 소절만 들어 보세요', 'art/story/w34.webp', note='WeeklyStill · 데뷔 후 22주')
+    add('VN', 'w54', '다섯 번째 의자', 'art/story/w54.webp', note='WeeklyStill · 데뷔 후 42주')
+    add('VN', 'w68', '이건 버리지 마세요', 'art/story/w68.webp', note='WeeklyStill · 데뷔 후 56주')
+    add('VN', 'w88', '오늘 여기까지', 'art/story/w88.webp', note='WeeklyStill · 데뷔 후 76주')
+    add('VN', 'w96', '저희가 짜 봤는데요', 'art/story/w96.webp', note='WeeklyStill · 데뷔 후 84주')
+    add('VN', 'w104', '음악 끊어 주세요', 'art/story/w104.webp', note='WeeklyStill · 데뷔 후 92주')
+    add('VN', 'w108', '다음 주에도 나오세요?', 'art/story/w108.webp', note='WeeklyStill · 2주년 공연 확인 및 선택 후일담 종료 후')
     practice_cg = re.search(r"PRACTICE_GROUP_VN_ART=storyPath\('([^']+)'\)", story).group(1)
     add('VN', practice_cg, '첫 합동 연습 · 재촬영', 'art/story/'+practice_cg+'.webp',
         'TUT/d3.reshoot', note='DAY 3 재촬영 질문 · 첫 합동 연습 사진첩 · HOME 기본 사진')
@@ -69,7 +81,7 @@ def inventory(game, index):
         add('VN', key, index['TUT/'+scene]['title'], 'art/story/'+key+'.webp',
             'TUT/'+scene, note='대사 기준 · '+line)
     for key, name in zip(re.findall(r"'(\d\d-[a-z]+)'", source('vn-logic.ts').split('function firstCeoCut')[1].split('return undefined')[0]),
-                         ['전화', '일신기획 문', '카페', '테이프'], strict=True):
+                         ['전화', '카페', '테이프'], strict=True):
         add('VN', key, '대표 · '+name, 'scene/ceo/ceo-'+key+'.webp',
             'TUT/d1.pro-'+('a' if key[:2] < '03' else 'b'), note='firstCeoCut · 줄 순서 기준')
     for mission, key in dict.fromkeys(re.findall(r"\['([^|]+)\|[^']+', '([^']+)'\]", source('WeekTwoArt.ts'))):
@@ -109,6 +121,8 @@ def inventory(game, index):
             add('LINK', k, title, 'art/'+file+'.webp', event, note='사진 도착 후 LINK 사진첩 동기화', member=who)
         if k in live:
             photo('link-live/'+live[k], {'cat':'숙소 앞 고양이','tea':'복숭아 아이스티','bus':'비 오는 밤 버스'}[live[k]])
+        elif k == 'lf_capture':
+            add('LINK', k, '팬 반응 캡처', 'art/link-extra/lf_capture.webp', event, note='LINK 대화에 도착하면 사진첩에 저장')
         elif k in general:
             photo('story/'+k, general[k])
         elif k == 'sl_great_photo':
@@ -119,20 +133,18 @@ def inventory(game, index):
                 for n, title in enumerate([a,b]):
                     photo('story/'+m+'-'+str(n), title, m)
         else:
-            add('LINK', k, '팬 반응 캡처' if k=='lf_capture' else t.get('meta',k),
+            add('LINK', k, t.get('meta',k),
                 event=event, state='신규 제작', note='사진 형식만 있고 첨부 경로 없음')
     for m, obj in chat['profiles']['habitText']['photoMeta'].items():
         if read('config/rules.json')['linkStory']['habit']['value'][m]['fmt'].get('photo',0):
-            reuse = m == 'T20'
-            add('LINK', 'habit:'+m, obj['text'], 'art/link-pfp/fired-floor.webp' if reuse else '',
-                state='재사용 검토' if reuse else '신규 제작', member=m,
-                note='연락 습관 · '+('기존 인장 후보, 채팅에는 미연결' if reuse else '사진 설명만 존재'))
+            add('LINK', 'habit:'+m, obj['text'], 'art/link-extra/habit-'+m+'.webp', member=m,
+                note='LINK 대화에 도착하면 사진첩에 저장')
         add('LINK', 'party:'+m, '깜짝 생일 파티', 'art/story/bday-'+m+'.webp',
             'INC/birthday', note='파티 선택 후 본인 단체방 답장 · 사진첩 저장', member=m)
     for path, defs in read('data/alumni.json')['link'].items():
         for i, t in enumerate(defs):
             if t.get('fmt') == 'photo':
-                add('LINK', f'alumni:{path}:{i}', t['meta'], state='신규 제작', note='퇴소 후 연락 · 사진 설명만 존재')
+                add('LINK', f'alumni:{path}:{i}', t['meta'], f'art/link-extra/alumni-{path}-{i}.webp', note='LINK 대화에 도착하면 사진첩에 저장')
     for key, name in re.findall(r"frame\('([A-Z]\d+-\d+)','([^']+)'\)", source('Chat.tsx')):
         add('LINK', key, name, 'art/link-personal/'+key+'.webp', note='개인 대화 표시 · 사진첩 별도 등록 없음')
     add('LINK','S41-1','정면을 본 승재','art/pulse/personal/portrait-1.webp',note='개인 대화 · PULSE와 공유 · 사진첩 별도 등록 없음')

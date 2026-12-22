@@ -62,7 +62,7 @@ export function AiChatBar({ s, run, room, aiOn, idle, plus, open, onSent }: { s:
   else if (gate === 'locked') field = <input class="chat-ai-input" type="text" disabled placeholder={AI_UI.age.locked} aria-label={AI_UI.age.locked} />;
   else if (gate === 'tickets') {
     field = <input class="chat-ai-input" type="text" disabled placeholder={AI_UI.empty.need} aria-label={AI_UI.empty.need} />;
-    note = <button type="button" class="chat-ai-chip" onClick={() => open('attend')}>{AI_UI.empty.attend}</button>;
+    note = <button type="button" class="chat-ai-chip" onClick={() => open('shop')}>{AI_UI.empty.shop}</button>;
   } else field = <input class="chat-ai-input" type="text" value={text} disabled={!idle} placeholder={idle ? U.placeholder : U.typing} aria-label={U.placeholder} autocomplete="off" onKeyDown={(e) => { if (e.key === 'Enter' && !isCommitEnter(e)) e.preventDefault(); }} onInput={(e) => { setText((e.target as HTMLInputElement).value); setWarn(null); }} />;
   const ok = gate === 'ok';
   return (

@@ -29,9 +29,9 @@ export function diff(before: Snapshot, after: Snapshot, R: Rules): Change[] {
     const b = before.get(label);
     if (!b) continue;
     const by = b.skill ? gain(b.v,a.v, R) / points(1, R) : Math.round((a.v - b.v) * 10) / 10;
-    if (Math.abs(by) < 0.1) continue;
+    if (Math.abs(by) < (b.skill ? 1 / points(1,R) : 0.1)) continue;
     const c: Change = a.unit ? { label, by, unit: a.unit } : { label, by };
-    if (b.skill) c.from = Math.round(b.v * 10) / 10; // 실력은 이전 값도(보이는 값)
+    if (b.skill) c.from = points(b.v,R) / points(1,R); // 실력은 이전 값도(보이는 값)
     out.push(c);
   }
   return out;

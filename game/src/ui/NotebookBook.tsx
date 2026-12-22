@@ -2,7 +2,8 @@ import {planOf,question,questionId,workLine,workAction} from '../core/call-work'
 import {deskView} from '../core/operations';
 import {PersonalSchedule,currentDays} from './PersonalSchedule';
 import {WeeklyAgenda} from './WeeklyAgenda';
-import {Dash,ScriptIndex,padDay} from './BookPages';
+import {episode,weekLabel} from '../core/weekly-prologue';
+import {Dash,ScriptIndex} from './BookPages';
 import {dayTitle} from './chapter';
 import { availableSources, recorded } from '../core/wordReview';
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
@@ -98,7 +99,14 @@ export function TodoLedger({ s }: { s: GameState }) {
 /** 대본 탭: 지금 장면의 줄(누르면 그 줄로) + 지난 장면 다시 읽기(DEC-153 N6, 날짜별 · 값 변화 없음) */
 export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   const [replay, setReplay] = useState<string | null>(null);
-  const days = seenByDay(s);
+  const days: {day:number;ids:string[]}[]=[];
+  for(const row of seenByDay(s))for(const id of row.ids){
+    const day=episode(id);
+    let group=days.find(d=>d.day===day);
+    if(!group){group={day,ids:[]};days.push(group);}
+    group.ids.push(id);
+  }
+  days.sort((a,b)=>a.day-b.day);
   const sc = replay ? tutScene(replay) : undefined;
   const U = BOOK_UI.replay;
   return (
@@ -115,10 +123,10 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
       <h3 class="nb-sh">{U.head}</h3>
       {days.length ? [...days].reverse().map((d) => (
         <section key={d.day} class="nb-seen" data-day={d.day}>
-          <h4><em>{padDay(d.day)}</em>　{dayTitle(d.day+1)}</h4>
+          <h4><em>{weekLabel(d.day)}</em>　{dayTitle(d.day)}</h4>
           <ul>
             {d.ids.map((id) => (
-              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{tutScene(id)?.chapter || id}</button></li>
+              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{tutScene(id)?.chapter?.replace(/^DAY \d+ · /,'') || id}</button></li>
             ))}
           </ul>
         </section>
