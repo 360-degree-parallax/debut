@@ -129,9 +129,9 @@ export const ACTS:BlockAct[]=[
   {id:'live',cat:1,name:'라이브 연습',art:'activity-cards/T06.webp',build:()=>routine()},
   {id:'rehearsal',cat:1,name:'무대 리허설',art:'activity-cards/T09.webp',lock:(s,R,day)=>proposals(project(s,day,R),R).some(x=>x.job.task==='song_rehearsal')?'':R.weekBlocks.text.song,build:({s})=>four(s,'song_rehearsal','order')},
   // DEC-210 둘이 연습 · 듀엣 영상(duo-practice.ts). 그림은 화면 작업 전까지 빌려 씀.
-  {id:'duo',cat:1,name:DUO_PRACTICE_TEXT.name,art:'activity-cards/T07.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,lock:s=>duoLock(s),
+  {id:'duo',cat:1,name:'둘이 연습',art:'activity-cards/T07.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,lock:s=>duoLock(s),
     build:({s,R,focus,duo})=>{const plan=duo??recommendDuo(s,R,focus);return plan&&duoJob(s,plan)}},
-  {id:'duovideo',cat:2,name:DUO_PRACTICE_TEXT.videoName,art:'activity-cards/C01.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,show:s=>videoPairs(s).length>0,
+  {id:'duovideo',cat:2,name:'둘의 듀엣 영상',art:'activity-cards/C01.webp',whole:DUO_PRACTICE_TEXT.lock.fixed,show:s=>videoPairs(s).length>0,
     lock:s=>videoPairs(s).length?'':DUO_PRACTICE_TEXT.lock.video,build:({s})=>videoJob(s)},
   {id:'letter',cat:2,name:'자체 콘텐츠',art:'activity-cards/C01.webp',build:({s})=>each(s,id=>({task:'pr_fan',approach:'letter',members:[id]}))},
   {id:'camera',cat:2,name:'숏폼 촬영',art:'activity-cards/C02.webp',build:({s})=>each(s,id=>({task:'train_variety',approach:'camera',members:[id],shortform:true as const}))},
