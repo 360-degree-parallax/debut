@@ -99,3 +99,22 @@ dialog.ds-sheet.feedback-sheet{
 .feedback-shot{display:grid;grid-template-columns:40% 1fr;gap:3px 8px;align-items:center;cursor:pointer;font-size:13px}
 .feedback-shot img{width:100%;grid-row:span 2;border-radius:5px}
 .feedback-shot input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:var(--report-ink)}
+
+.feedback-head-tools{display:flex;align-items:center;gap:8px}
+.feedback-sheet .feedback-batch-button,.feedback-sheet .feedback-batch-row button{
+  min-height:44px;border:1px solid var(--report-line);border-radius:8px;
+  color:var(--report-ink);background:#fff;padding:0 9px;font:inherit;white-space:nowrap
+}
+.feedback-sheet .feedback-batch{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px}
+.feedback-sheet .feedback-batch-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px;
+  padding:4px 0;border-bottom:1px solid var(--report-line)
+}
+.feedback-batch-row label{display:flex;align-items:center;gap:9px;min-height:44px;min-width:0;cursor:pointer}
+.feedback-batch-row label span{display:grid;min-width:0}
+.feedback-batch-row label small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--report-muted)}
+.feedback-batch-row label input{accent-color:var(--report-ink)}
+.feedback-batch details{margin:7px 0}
+.feedback-batch summary{cursor:pointer}
+.feedback-batch textarea{width:100%;min-height:84px;margin-top:7px;color:var(--report-ink);background:white}
+.feedback-actions a{flex:none;font-size:12px;color:var(--report-ink)}

@@ -49,7 +49,7 @@ import { LinkCard, LinkWork } from './LinkCard';
 import { LinkPreview } from './LinkPreview';
 import { useWide } from './link-wide';
 import { currentChoice, getDraft, sendDraft, setDraft, type Choice } from './link-drafts';
-import { unreadMine } from './link-rooms';
+import { linkLists, unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
@@ -148,14 +148,19 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const picked = tab === 'friends' ? card : roomOk ? room : preview;
   const split = wide && tab !== 'gallery';
   const rail=split&&tab==='chats'&&!intro;
+  const hasFriends=tab==='friends'&&linkLists(s).friends.length>0;
   const list = (
     <LinkList unreadOnly={rail&&unreadOnly} s={s} run={run} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={picked} intro={introRow}
+      showFriends={linkTabs.button('friends').onClick} showAll={()=>filterUnread(false)}
       groupLock={!intro && groupLocked && tab === 'chats' ? <li><button class="chat-room" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
   );
   const detail = tab === 'chats'
     ? introEl ?? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={() => setRoom(null)} goDay={goDay} openCard={() => setCard(room)} />
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
-    : cardOf(true) ?? <p class="muted small lk-pick" data-lk-pick>{(CHAT.profiles.ui as unknown as Record<string, string>).pickFriend}</p>;
+    : cardOf(true) ?? <div class="lk-welcome lk-pick" data-lk-pick>
+      <strong>{hasFriends?'목록에서 친구를 골라 주세요':'첫 연락을 기다리고 있어요'}</strong>
+      <p>{hasFriends?'이름을 누르면 프로필과 대화하기 버튼을 볼 수 있어요.':'연락이 오면 친구의 프로필을 볼 수 있어요.'}</p>
+    </div>;
   return (
     <section class={`phone pane pane-chat chat${split ? ' lk-wide' : tab==='gallery' ? ' lk-album' : ''}${introSidebar?' lk-first-contact':''}`}>
       <div class="chat-top">

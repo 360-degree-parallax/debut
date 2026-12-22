@@ -12,6 +12,7 @@ import {chatTotal} from '../core/wallet';
 import {requestMePage} from './me-nav';
 import {R} from '../game';
 import { CHAT,linkOpen } from '../core/chat';
+import { firstChoices } from '../core/hint';
 import { linkLists, type RoomItem } from './link-rooms';
 import { Pfp, StageIcon } from './Pfp';
 import './link.css';
@@ -102,20 +103,23 @@ function FreshGroup({ rows, count, picked, preview }: { rows: RoomItem[]; count:
   );
 }
 
-export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, openCard, picked, groupLock, intro }: { unreadOnly?:boolean;s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]} }) {
+export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, openCard, showFriends, showAll, picked, groupLock, intro }: { unreadOnly?:boolean;s: GameState; run: (f: (s: GameState) => unknown) => void; tab: LinkTab; openRoom: (id: string) => void; previewRoom: (id: string) => void; openCard: (id: string) => void; showFriends: () => void; showAll: () => void; picked?: string | null; groupLock?: ComponentChildren; intro?: {room:RoomItem; open:()=>void; picked:boolean; received?:Pick<RoomItem,'id'|'name'>[]} }) {
   const L = linkLists(s);
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
   if (tab === 'friends') {
     return (
       <ul class="chat-rooms lk-list" data-lk-list="friends">
-        {L.friends.length === 0 && <li class="muted small chat-empty">{UI.empty as string}</li>}
+        {L.friends.length === 0 && <li class="lk-welcome">
+          <strong>등록된 친구가 없어요</strong>
+        </li>}
         {L.friends.map((r) => <FriendRow key={r.id} r={r} picked={picked === r.id} open={() => openCard(r.id)} />)}
       </ul>
     );
   }
   const chats=L.chats.filter(r=>!unreadOnly||redN(r)>0);
   const fresh=L.fresh.filter(r=>!unreadOnly||redN(r)>0);
-  const empty=!chats.length&&!fresh.length&&(unreadOnly||!groupLock)&&!intro;
+  const empty=!chats.length&&!fresh.length&&!intro;
+  const canContact=empty&&!unreadOnly&&linkOpen(s,R)&&L.friends.some(r=>firstChoices(s,r.id,R)?.kinds.some(k=>!k.disabled));
   return (
     <ul class="chat-rooms lk-list" data-lk-list="chats">
       {intro&&<ChatRow r={intro.room} picked={intro.picked} open={intro.open}/>}
@@ -130,7 +134,12 @@ export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, 
       </li>)}
       {!unreadOnly&&groupLock}
       {fresh.length > 0 && <FreshGroup rows={fresh} count={L.counts.fresh} picked={picked ?? null} preview={previewRoom} />}
-      {empty && <li class="muted small chat-empty">{unreadOnly?'안 읽은 대화가 없어요.':UI.empty as string}</li>}
+      {empty && <li class="lk-welcome">
+        <strong>{unreadOnly?'안 읽은 대화가 없어요':'아직 대화가 없어요'}</strong>
+        <p>{unreadOnly?'전체 대화에서 지난 메시지를 볼 수 있어요.':canContact?'친구를 선택하면 먼저 연락할 수 있어요.':'첫 연락을 받으면 여기에 대화가 표시돼요.'}</p>
+        {unreadOnly?<button type="button" onClick={showAll}>전체 대화 보기</button>:
+          canContact&&<button type="button" onClick={showFriends}>친구 보기</button>}
+      </li>}
       {chats.filter(r=>r.id!==intro?.room.id).map((r) => <ChatRow key={r.id} r={r} picked={picked === r.id} open={() => openRoom(r.id)} />)}
     </ul>
   );
