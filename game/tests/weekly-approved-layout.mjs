@@ -254,7 +254,13 @@ try{
    assert.ok(rowBounds.every(b=>b.row<=b.panel+2),'all four member rows fit '+JSON.stringify(rowBounds));
    await seed(page,'calendar');await calendar(page,tag);
    await page.locator('.week-a-overview .st-go:enabled').click();
-   await fit(page,'.pf42',tag+'-preflight');
+   // DEC-197: 2주차부터는 주를 확정하면 확인 창(.pf42) 없이 「오늘 일정 시작」으로 그날을 바로 진행
+   const again=page.locator('.wkd.wb-overview:visible .wb-cta,button:visible:has-text("오늘 일정 시작")').last();
+   const started=page.locator('.run.a2,.df.df-day');
+   await again.or(started).first().waitFor();
+   if(!await started.count())await again.click();
+   await started.first().waitFor();
+   assert.equal(await page.locator('.pf42').count(),0,tag+' no preflight in daily week');
    await seed(page,'run');
    await fit(page,'.run.a2',tag+'-run');
    assert.equal(await page.locator('.run.a2 .a2-next,.run.a2 .a2-confirm').count(),0);
