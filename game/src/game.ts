@@ -50,7 +50,7 @@ import type { ReportPick, SlotId, SlotPick } from './core/model';
 import { render } from './text/josa';
 import { openingSocial, answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
-  answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
+  returnCall, answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
 import { noteCardOpen } from './core/link-status';
 import { memberMessages, resultText } from './text/lines';
@@ -473,6 +473,7 @@ export const act = logged({
     dismissJunk: (st: GameState) => dismissJunk(st),
     view: (st: GameState, member: string) => noteCardOpen(st, member), // 프로필 카드를 열어 봄(상태 보고 묻기 조건, link-status.ts)
     first: (st: GameState, member: string, kind: string) => sendFirst(st, member, kind, R),
+    callback: (st: GameState,id:string) => returnCall(st,id,R),
     answer: (st: GameState) => answerCall(st, R),
     later: (st: GameState) => { const r = laterCall(st); syncFixed(st, R); return r; },
     decline: (st: GameState) => { const r = declineCall(st, R); syncFixed(st, R); return r; },

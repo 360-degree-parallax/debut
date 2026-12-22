@@ -19,11 +19,12 @@ import { CORE_SKILLS, type GameState, type Member, type SpeechId } from './model
 import { featureOpen } from './opening';
 import { band3, relScore, stage } from './relations';
 import { Rng, hashStr } from './rng';
+import {phoneScript,callPartner,callNext,phoneReady} from './phone-script';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
 import { followDraw, followTpl } from './followup';
 import { afterLinkReply, tutTpl, LEGACY_LINK, TUT } from './fixed4';
-import { isTutCall, isTutLink, tutCallAnswer, tutCallClose, tutCallDef, tutCallEnd, tutFirst } from './tutscene';
+import { redialOptions, redialPick, isTutCall, isTutLink, tutCallAnswer, tutCallClose, tutCallDef, tutCallEnd, tutFirst } from './tutscene';
 import { sjTpl } from './seungjae';
 import { rtTpl } from './realtime-dm';
 import { mwAfterReply, mwTpl } from './member-work';
@@ -353,6 +354,14 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   }
   for (const id of Object.keys(ch.strain)) ch.strain[id] = Math.max(0, ch.strain[id]! - X.bond.nightRelief);
   ch.day = st.day;
+  for(const f of ch.phoneFollow??[]){
+    if(f.day!==st.day||!member(st,f.room)||ch.closed[f.room]!==undefined)continue;
+    const at=absNow(st);
+    ch.threads.push({id:f.id+':next',kind:'member',tpl:'phone-follow',room:f.room,members:[f.room],at,
+      lines:[...(f.manager?[{at,from:'manager',text:f.manager}]:[]),{at:at+1,from:f.room,text:f.text}],
+      turn:-1,status:'read',read:false,chosen:[],vars:{}});
+  }
+  if(ch.phoneFollow)ch.phoneFollow=ch.phoneFollow.filter(f=>f.day>st.day);
   // PR #237: 공백기에는 멤버 선연락이 더 자주(하루 몫 + offseasonQuotaBonus)
   const bonus = st.mode === 'offseason' && st.company.debutDay != null ? X.offseasonQuotaBonus : 0;
   ch.quota = rng.int(X.quota[0], X.quota[1]) + bonus;
@@ -1007,18 +1016,19 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
 // ── 통화(하루 최대 1통, 밤 또는 긴급) ───────────────
 function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot' | 'night'): ChatThread[] | null {
   const K = C(R).call;
-  if (!callOpen(st, R) || ch.callDay === st.day || hasBlocking(st)) return null;
+  if (!callOpen(st, R) || ch.callDay === st.day || hasBlocking(st) || (ch.call && ['live','later','ring'].includes(ch.call.status))) return null;
   const urgentOnly = when === 'slot';
-  const opts: { def: CallDef; m: Member; w: number; urgent: boolean }[] = [];
+  const opts: { other?:string; def: CallDef; m: Member; w: number; urgent: boolean }[] = [];
   for (const m of st.members) {
     if (ch.closed[m.id] !== undefined) continue;
     const urgent = m.state.mental <= K.urgentMental;
     if (urgentOnly && !urgent) continue;
     for (const def of CHAT.calls) {
       if (def.id === 'studio_frame' || def.id === CHAT.first.mgrCall || !!def.urgent !== urgent) continue;
-      if (!memberCond(st, m, def.when, R, {})) continue;
+      const vars=memberCond(st,m,def.when,R,{});
+      if(!vars||!phoneReady(st,m.id,def.id)||ch.callbacks?.some(x=>x.member===m.id))continue;
       const low = m.state.mental <= K.mentalLow;
-      opts.push({ def, m, urgent, w: propensity(st, m, R) * (low || urgent ? 2 : 1) });
+      opts.push({ def, m, urgent, other:vars._other, w: propensity(st, m, R) * (low || urgent ? 2 : 1) });
     }
   }
   const studio=st.studio;
@@ -1033,11 +1043,11 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     return [];
   }
   if (!opts.length || (!opts.some((o) => o.urgent) && rng.next() >= K.p)) return null;
-  const o = pickW(rng, opts.filter((x) => !urgentOnly || x.urgent), (x) => x.w);
+  const o = pickW(rng, opts.some(x=>x.urgent)?opts.filter(x=>x.urgent):opts, (x) => x.w);
   if (!o) return null;
   ch.callDay = st.day;
   const at = when === 'night' ? st.day * 1440 + Math.max(st.minute, K.nightFrom) + rng.int(0, 90) : absNow(st) + rng.int(5, 30);
-  ch.call = { id: `call${st.day}:${o.m.id}`, member: o.m.id, script: o.def.id, at, status: 'ring', urgent: o.urgent, thread: null };
+  ch.call = { id: `call${st.day}:${o.m.id}`, member: o.m.id, script: o.def.id, other:o.other, at, status: 'ring', urgent: o.urgent, thread: null };
   return [];
 }
 
@@ -1048,6 +1058,21 @@ export const ringing = (st: GameState): ChatCall | null => {
 export const liveCall = (st: GameState): ChatCall | null => (!pendingInvite(st) && st.chat?.call?.status === 'live' ? st.chat.call : null);
 
 /** 받기: 도트 얼굴 + 4~8줄이 대화에 들어가고 선택이 남음. later면 '나중에 걸기'를 다시 거는 것. */
+export function activeScript(c:ChatCall){
+  const base=CHAT.calls.find(d=>d.id===c.script);
+  return base&&phoneScript(c,base);
+}
+export function returnCall(st:GameState,id:string,R:Rules){
+  const ch=st.chat, pending=ch?.callbacks?.find(x=>x.id===id);
+  if(!ch||!pending||pendingInvite(st)||!member(st,pending.member)||ch.call?.receipt||
+    (ch.call&&['ring','later','live'].includes(ch.call.status)))return false;
+  const prev=ch.call;
+  ch.call={...pending,at:absNow(st),status:'later'};
+  if(!answerCall(st,R)){ch.call=prev;return false}
+  ch.callbacks=ch.callbacks!.filter(x=>x.id!==id);
+  ch.callDay=st.day;
+  return true;
+}
 export function answerCall(st: GameState, R: Rules): boolean {
   if (pendingInvite(st)) return false;
   const ch = st.chat;
@@ -1055,11 +1080,12 @@ export function answerCall(st: GameState, R: Rules): boolean {
   if (!ch || !c || (c.status !== 'ring' && c.status !== 'later')) return false;
   if (c.script.startsWith('lk:')) return lkAnswer(st, R); // LINK 관계 전화(link-events.ts)
   if (isTutCall(c.script)) return tutCallAnswer(st); // 첫 주 대본 전화(DAY 2 21:47 표승재)
-  const def = CHAT.calls.find((d) => d.id === c.script)!;
+  const def = activeScript(c)!;
   const m = member(st, c.member);
   if (!m) return false;
   const at = Math.max(absNow(st), c.at);
-  const vars = { 이름: m.name };
+  if(c.script==='call_after_fight'&&!c.other)c.other=pairPartner(st,c.member,'crack',R)??undefined;
+  const vars = { 이름: m.name, 상대:callPartner(st,c) };
   const t: ChatThread = { id: `${c.id}:talk`, kind: 'call', room: c.member, tpl: def.id, members: [c.member], at, lines: [{ at, from: 'system', text: CHAT.notes.callIn!, kind: 'note' }], turn: 0, status: 'wait', read: true, chosen: [], vars };
   def.lines.forEach((v, i) => voice(st, c.member, v, vars, `${c.id}:${i}`, R).forEach((x) => t.lines.push({ at: at + 1 + i, from: c.member, text: x })));
   ch.threads.push(t);
@@ -1075,8 +1101,11 @@ export const callDefOf = (script: string): { id: string; face: string; choices: 
 export function callOptions(st: GameState, R?: Rules): { id: string; label: string }[] {
   const c = liveCall(st);
   if (c?.script.startsWith('lk:')) return R ? lkCallOptions(st, R) : (lkCallDef(c.script)?.choices ?? []);
-  if (c && isTutCall(c.script)) return [{ id: 'end', label: CHAT.notes.callEnd! }];
-  const def = c && CHAT.calls.find((d) => d.id === c.script);
+  if (c && isTutCall(c.script)) {
+    const redial=redialOptions(st);
+    return redial.length?redial:[{id:'end',label:CHAT.notes.callEnd!}];
+  }
+  const def = c && activeScript(c);
   return def ? def.choices.map((r, i) => ({ id: r.id ?? `r${i}`, label: r.label })) : [];
 }
 
@@ -1085,19 +1114,24 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   const c = liveCall(st);
   if (!ch || !c) return false;
   if (c.script.startsWith('lk:')) return lkChoose(st, optId, R);
-  if (isTutCall(c.script)) return optId === 'end' && tutCallEnd(st);
-  const def = CHAT.calls.find((d) => d.id === c.script)!;
+  if (isTutCall(c.script)) return redialOptions(st).length?redialPick(st,optId):optId==='end'&&tutCallEnd(st);
+  const def = activeScript(c)!;
   const idx = def.choices.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
   const r = def.choices[idx];
   const t = ch.threads.find((x) => x.id === c.thread);
   if (!r || !t) return false;
+  // Only the words actually heard belong in the call log.
+  if(optId==='listen')t.lines.splice((c.cursor??0)+2);
   const at = (t.lines.at(-1)?.at ?? absNow(st)) + 1;
   t.lines.push({ at, from: 'manager', text: r.label });
   if (r.say) voice(st, c.member, r.say, t.vars, `${c.id}:end`, R).forEach((x, i) => t.lines.push({ at: at + 1 + i, from: c.member, text: x }));
   t.lines.push({ at: at + 5, from: 'system', text: CHAT.notes.callEnd!, kind: 'note' });
   t.chosen.push(optId);
   t.turn = -1; t.status = 'done';
-  applyChatEffects(st, `chat:${c.id}:${optId}`, [c.member], choiceEffects(r.eff, C(R).effectScale), R);
+  applyChatEffects(st, `chat:${c.id}:${optId}`, [c.member], choiceEffects(r.eff, C(R).effectScale), R,c.other);
+  const next=callNext(c,idx);
+  if(next&&next[1]) (ch.phoneFollow??=[]).push({day:st.day+1,id:c.id,room:c.member,manager:next[0]??undefined,
+    text:next[1].replaceAll('{상대}',callPartner(st,c))});
   addResult(t, at + 6, payTalk(st, R, { key: `chat:${c.id}:${optId}`, talkId: c.id, label: r.label, meta: rewardOf({ key: `call:${def.id}:${optId}`, label: r.label, kind: 'call', topic: def.id, tone: r.tone, eff: r.eff, inline: r.skill || r.rel || r.try ? { skill: r.skill, rel: r.rel, try: r.try } : undefined }, R), targets: [c.member] }));
   if (r.tone === 'hurt') bump(st, c.member, C(R).bond.hurtStrain, R);
   else bump(st, c.member, -C(R).bond.warmRelief, R);
@@ -1137,7 +1171,11 @@ function missCall(st: GameState, R: Rules): void {
   // 하루 안(앞뒤 1440분)에 이 방에서 같은 말을 이미 했으면 건너뜀 — 부재중이 이어질 때 같은 한마디가 연달아 보이던 것
   const near = new Set<string>();
   for (const th of ch.threads) if (th.room === c.member) for (const l of th.lines) if (l.from === c.member && Math.abs(l.at - at) < 1440) near.add(l.text);
-  if (!c.script.startsWith('lk:')) voice(st, c.member, CHAT.missedFollow[ex], t.vars, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid && !near.has(x)).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
+  const def=activeScript(c);
+  if(def&&(c.urgent||c.script==='call_fan_worry')){
+    (ch.callbacks??=[]).push({...c});
+  }
+  if (!c.script.startsWith('lk:')) voice(st, c.member, def?.missed??CHAT.missedFollow[ex], {...t.vars,상대:callPartner(st,c)}, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid && !near.has(x)).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
   ch.threads.push(t);
   if (c.script.startsWith('lk:')) lkMissed(st, R, c, t); // 부재중 한 줄은 그 장면의 글(link-events.ts)
   if (ex === 'half') { ch.sulk[c.member] = true; bump(st, c.member, C(R).bond.ignoreStrain, R); }

@@ -38,6 +38,7 @@ export interface ChatThread {
 }
 
 export interface ChatCall {
+  other?:string;
   cursor?:number;
   receipt?:boolean;
   seconds?:number;
@@ -83,6 +84,8 @@ export interface MemberArcState {
 }
 
 export interface ChatState {
+  callbacks?: ChatCall[];
+  phoneFollow?: {day:number;id:string;room:string;manager?:string;text:string}[];
   day: number; // 오늘 몫을 정한 날
   quota: number;
   count: number; // 오늘 들어온 선연락(몫 안)
