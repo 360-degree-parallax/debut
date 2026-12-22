@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.
+
 2026-12-22 · Claude · 음악방송 날 화면 [DEC-204](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.
 
 2026-12-22 · Claude → Codex · 주말 이야기 8편 [초안 인계](09-handoff/weekend-stories-draft.md). 다음 검수는 말투 확정과 갈래 통독. 게임 반영 전이라 단계 판정 유지.
