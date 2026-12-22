@@ -178,3 +178,6 @@
 .wrap.app .wrx .wrx-side h3, .wrx .wrx-side h3 { margin:0 0 calc(var(--k) * 8); }
 .wrap.app .wrx .wrx-side dt, .wrx .wrx-side dt { margin-bottom:calc(var(--k) * 6); }
 .wrap.app .wrx .wrx-side li, .wrx .wrx-side li { min-height:calc(var(--k) * 68); }
+.wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer section.postsheet .ps-foot .ps-acts button.primary:not(:disabled) { background:var(--fl-action) !important; color:#fff; }
+.wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer section.postsheet .ps-head button.pu-back { border:0; background:none; box-shadow:none; }
+.wrap.app .wrx.wrx .wrx-side>button[data-week-reaction-next], .wrx.wrx .wrx-side>button[data-week-reaction-next] { margin:0; }
