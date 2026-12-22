@@ -321,6 +321,21 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
 const isHard = (i: Incident) => /^i\d+\.\d+h:/.test(i.uid);
 
 export const openIncidents = (st: GameState) => st.incidents.filter((i) => i.status === 'open');
+
+/**
+ * DEC-197 「하루씩」으로 확정한 주. 급하지 않은 사건은 분 단위 기한이 하루 진행 중에 지나도 처리하지 않고
+ * 그날이 끝날 때(endDay)까지 열어 둔다(하루를 한 번에 진행해 답할 기회 없이 만료되던 문제). 사건 값은 그대로.
+ */
+export const dayHeld = (st: GameState) => !!st.studio?.plan?.daily && st.studio.week === Math.floor(st.day / 7);
+const waitsDay = (st: GameState, i: Incident) => !i.blocking && dayHeld(st);
+/** 화면에 보여 줄 기한(분, 절대). 그날 끝까지 기다리는 사건은 그날 23:59 */
+export const dueOf = (st: GameState, i: Incident) => waitsDay(st, i) ? absMin(st.day, 1439) : i.deadline;
+/** 평일 하루 진행을 멈추는 사건(SPEC-flow §3 「일이 있는 날」): 오늘 첫 사건이 아직 열려 있을 때. 한 날에 하나뿐 */
+export function dayStop(st: GameState): Incident | undefined {
+  if (st.day % 7 >= 5 || !dayHeld(st)) return;
+  const first = st.incidents.find((i) => i.day === st.day);
+  return first?.status === 'open' && !first.blocking ? first : undefined;
+}
 export const hasBlocking = (st: GameState) => st.incidents.some((i) => i.status === 'open' && i.blocking);
 
 export function optionOpen(st: GameState, o: IncidentOption, R: Rules): boolean {
@@ -373,7 +388,7 @@ export function chooseIncident(st: GameState, uid: string, optId: string, rng: R
 export function expireIncidents(st: GameState, rng: Rng, R: Rules, force = false): IncidentResult[] {
   const out: IncidentResult[] = [];
   for (const inc of openIncidents(st)) {
-    if (!force && inc.deadline > nowAbs(st)) continue;
+    if (!force && (inc.deadline > nowAbs(st) || waitsDay(st, inc))) continue;
     const def = incidentDef(inc.id)!;
     let optId: string;
     if ('fixed' in def.default) optId = def.default.fixed;
@@ -388,7 +403,7 @@ export function expireIncidents(st: GameState, rng: Rng, R: Rules, force = false
 }
 
 export function nextDeadline(st: GameState): number | null {
-  const ds = openIncidents(st).map((i) => i.deadline);
+  const ds = openIncidents(st).filter((i) => !waitsDay(st, i)).map((i) => i.deadline);
   return ds.length ? Math.min(...ds) : null;
 }
 

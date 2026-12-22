@@ -6,6 +6,7 @@ import {weekly} from './weekly-prologue';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {morningKinds} from './morning';
+import {dayStop} from './incidents';
 import {pendingLife} from './life-night';
 import {pendingActivity} from './activity';
 import {currentField} from './personal-settlement';
@@ -52,7 +53,7 @@ export function needsChoice(st:GameState,R?:Rules){
     if(scene)return 'scene';
   }
   if(pendingLife(st)||pendingActivity(st)||currentField(st)||currentResponse(st)||currentPromise(st)||currentRepair(st))return 'scene';
-  if(st.incidents.some(i=>i.status==='open'&&i.blocking))return 'incident';
+  if(st.incidents.some(i=>i.status==='open'&&i.blocking)||dayStop(st))return 'incident';
   return '';
 }
 /** 이번 주가 자동 진행 대상인가: 평일 계획을 확정했고 · 평일이다. 첫 주도 같다(DEC-178 — 첫 주 안내가 없어져 첫 주도 확정하면 금요일까지 이어 감, 사용자 2026-12-17). */
