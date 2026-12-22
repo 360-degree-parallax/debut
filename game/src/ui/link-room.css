@@ -55,8 +55,8 @@
 /* 방 · 사진첩 머리 */
 .wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-bar{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:0;margin:0;padding:6px 10px;border:0;background:none;pointer-events:none}
 .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room .lkx-bar{background:linear-gradient(#150d28cc,transparent)}
-/* 위 단추 아래로 지나가는 말풍선은 흐려짐 */
-.wrap.app.tab-chat .lkx.lkx-room .lkx-main .chat-log{-webkit-mask-image:linear-gradient(transparent 6px,#000 58px);mask-image:linear-gradient(transparent 6px,#000 58px)}
+/* 연습실 그림이 어둡게 비침(글자 대비를 위해 위에 진한 겹) */
+.wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room{background:linear-gradient(#120c24b8,#120c24e0 60%,#120c24f5),var(--lk-room-bg,none) center/cover #150d28}
 .lkx-bar>*{pointer-events:auto}
 .lkx-tools{display:flex;gap:8px;margin-left:auto}
 .wrap.app.tab-chat .lkx .lkx-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;width:auto;padding:0 8px;border:0;background:none;color:#f6f1ff;font-size:24px;text-shadow:0 1px 10px #000;box-shadow:none}
@@ -84,8 +84,10 @@
 .lkx-gauges li.down :is(b,em){color:#ff8f9c}.lkx-gauges li.down i{box-shadow:0 0 12px #ff8f9c}
 .lkx-info h2 em.up{color:#bafffc}.lkx-info h2 em.down{color:#ff8f9c}
 
-.lkx-main{min-width:0;min-height:0;display:flex;flex-direction:column;padding:0 10px 6px 4px;background:linear-gradient(180deg,#1a1030,#150d28)}
-.wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-main .chat-log{flex:1 1 0;min-height:0;margin:0;padding:52px 2px 4px;gap:3px;background:none;color:#f6f1ff}
+.lkx-main{min-width:0;min-height:0;display:flex;flex-direction:column;padding:0 10px 6px 4px;background:none}
+/* 위 단추가 있으면 대화 칸은 단추 줄 아래에서 시작 */
+.lkx-room:has(.lkx-tools>*) .lkx-main{padding-top:56px}
+.wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-main .chat-log{flex:1 1 0;min-height:0;margin:0;padding:4px 2px;gap:3px;background:none;color:#f6f1ff}
 .lkx-main .chat-log>:first-child{margin-top:auto}
 .wrap.app.tab-chat .lkx .bub .txt{padding:5px 11px;font-size:13.5px;line-height:1.45;border:0;border-radius:13px;box-shadow:none}
 .wrap.app.tab-chat .lkx .bub.them .txt{background:#2c2152;color:#f6f1ff}
@@ -139,7 +141,7 @@
 
 /* 사진첩 */
 .wrap.app.tab-chat .lkx .gl{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;padding:0 10px 8px}
-.wrap.app.tab-chat .lkx .gl.gl-room{padding:54px 2px 2px}
+.wrap.app.tab-chat .lkx .gl.gl-room{padding:0 2px 2px}
 .lkx .gl-filters{flex:none;display:flex;justify-content:flex-end;gap:6px}
 .wrap.app.tab-chat .lkx .gl-chip{min-height:44px;min-width:44px;padding:0 13px;border-radius:22px;border:1px solid #ffffff3d;background:transparent;color:#f6f1ff;font-size:13px;font-weight:700;box-shadow:none}
 .wrap.app.tab-chat .lkx .gl-chip[aria-pressed=true]{background:#6a38c4;border-color:#bafffc}
@@ -178,7 +180,7 @@
   .lkx-info{padding:20px 8px 5px 10px}
   .wrap.app.tab-chat .lkx .lkx-name{font-size:19px}
   .wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-bar{padding:2px 6px}
-  .wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-main .chat-log{padding-top:46px}
+  .lkx-room:has(.lkx-tools>*) .lkx-main{padding-top:48px}
   .wrap.app.tab-chat .lkx .bub .txt{font-size:12.5px;padding:4px 9px}
   .lkx-facetext{padding:26px 7px 6px}.lkx-facetext b{font-size:15px}.lkx-facetext .chat-prev{font-size:11px}
   .lkx-home{grid-template-columns:minmax(0,1fr) 150px}
@@ -188,3 +190,17 @@
   .lkx-mark.live .lkx-delta{animation:none}
   .lkx-gauges i{transition:none}
 }
+
+/* 첫 화면: 제목이 머리 그림과 겹치지 않게 위쪽을 어둡게 */
+.lkx-faces{position:relative}
+.lkx-faces::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;z-index:1;pointer-events:none;background:linear-gradient(#0d0919f2,#0d0919a6 45%,transparent)}
+/* 반응 ☺: 평소엔 숨기고, 말풍선을 누르거나 올리거나 글쇠 초점이 왔을 때만 */
+.wrap.app.tab-chat .lkx .brow .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:0;pointer-events:none}
+.wrap.app.tab-chat .lkx .brow:focus-within .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:1;pointer-events:auto}
+@media (hover:hover){.wrap.app.tab-chat .lkx .brow:hover .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:1;pointer-events:auto}}
+.wrap.app.tab-chat .lkx .bub:focus-visible{outline:2px solid #bafffc;outline-offset:2px}
+.wrap.app.tab-chat .lkx .chat-sheet .lkx-life{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:8px}
+.lkx-life small{font-weight:500;font-size:11px;opacity:.7}
+.wrap.app.tab-chat .lkx .chat-sheet{max-height:100%;overflow-y:auto}
+.wrap.app.tab-chat .lkx .chat-sheet .chat-first{flex:none;max-height:none;overflow:visible}
+.wrap.app.tab-chat .lkx .chat-sheet .lkx-life{flex:none;flex-direction:row;height:auto}

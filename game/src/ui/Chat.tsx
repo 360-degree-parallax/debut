@@ -3,6 +3,7 @@ import { galleryItems } from './gallery-defs';
 import { extraPhoto } from './link-extra';
 import {SeriesDoor} from './Series';
 import { ChipBtn } from './LinkReply';
+import { portraitUrl } from './Face';
 import { withReplyFx } from '../core/link-fx';
 import { readResultLines } from './result-pref';
 import { LinkAlbum } from './LinkGallery';
@@ -73,6 +74,11 @@ const dayLabel = (s: GameState, at: number) => {
 const lifeReactions: readonly { id: LinkLifeReaction; glyph: string; text: string }[] = [
   { id: 'heart', glyph: '♥', text: '하트' }, { id: 'laugh', glyph: '☺', text: '웃음' }, { id: 'surprise', glyph: '!', text: '놀람' },
 ];
+/** 「입력 중…」 뒤에 감출 줄 수: 상대의 첫 말풍선부터 끝까지. 상대 말이 없으면(결과 줄 · 알림뿐) 0 — 바로 반응만 보임. */
+export function heldLines(lines: ChatLine[], from: number): number {
+  const i = lines.findIndex((l, n) => n >= from && l.from !== 'manager' && l.from !== 'system');
+  return i < 0 ? 0 : lines.length - i;
+}
 const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id);
 /** '오늘' 장면 링크에 쓰는 답할 연락 수(사건 + 톡). */
 export { waitingCount as chatWaiting } from '../core/chat';
@@ -361,7 +367,7 @@ function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum
     const before = t.lines.length;
     mark((x) => { act.chat.reply(x, t.id, opt); rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
     const after = s.chat?.threads.find((x) => x.id === t.id);
-    const added = after ? after.lines.slice(before).filter((l) => l.from !== 'manager').length : 0;
+    const added = after ? heldLines(after.lines, before) : 0;
     if (added && t.tpl!==LINK_THREAD) setTyping({ id: t.id, hide: added });
     const mine = after ? after.lines.findIndex((l, i) => i >= before && l.from === 'manager' && l.kind !== 'note') : -1;
     setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
@@ -385,13 +391,17 @@ function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum
     let id: string | null = null;
     mark((x) => { id = act.chat.first(x, room, kind)?.id ?? null; });
     const t = id ? s.chat?.threads.find((x) => x.id === id) : undefined;
-    const added = t ? t.lines.filter((l) => l.from !== 'manager' && l.kind !== 'note').length : 0;
+    const added = t ? heldLines(t.lines, 0) : 0;
     if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added });
   };
   // 첫 주 대본 전화(DAY 2 승재)가 끝나 그 방이 열려 있는 밤: 뒤로 가기 없이 스케줄로(거기에 「하루 마치기」)
   const tc = s.chat?.call;
   const dayGo = !!goDay && s.phase === 'night' && !!tc && tc.status === 'done' && isTutCall(tc.script) && tc.member === room && !requiredWaiting && incs.length === 0 && !typing;
-  const sheetOn = firstOpen && !!first && opts.length === 0 && incs.length === 0;
+  // 「먼저 연락하기」 하나: 먼저 보내기(하루 횟수)와 일상 대화 시작(횟수 없음)을 눌러 연 시트에서 고름
+  const canSend = !!first && opts.length === 0 && incs.length === 0;
+  const canLife = !typing && canStartLinkLife(s, R, room);
+  const sendable = isMember(s, room) && !closed && chatOpen(s, R);
+  const sheetOn = firstOpen && (canSend || canLife);
   useBack('chat', sub ? ()=>setSub(null) : sheetOn ? ()=>setFirstOpen(false) : back);
   if (sub) {
     const close = () => setSub(null);
@@ -405,15 +415,14 @@ function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
-    <section class={'phone pane pane-chat chat chat-in lkx lkx-room' + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
+    <section style={{ '--lk-room-bg': `url(${portraitUrl('scene/portrait/practice-room.webp')})` } as Record<string, string>} class={'phone pane pane-chat chat chat-in lkx lkx-room' + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
       <RoomSide s={s} id={room} live={liveNow} openCard={openCard} />
       <div class="chat-bar lkx-bar">
         <button type="button" class="chat-back lkx-back" onClick={back} aria-label="방 목록으로">‹ <b>LINK</b></button>
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
             {photos > 0 && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}>사진 {photos}</button>}
-            {canStartLinkLife(s, R, room) && <button type="button" class="lkx-pill lk-life-start" data-link-life-start onClick={() => run(x=>startLinkLife(x,R,room))}>먼저 말 걸기</button>}
-            {isMember(s, room) && !closed && chatOpen(s, R) && <button type="button" class="lkx-pill" data-lk-first disabled={!first || !!opts.length || !!incs.length} onClick={() => setFirstOpen(true)}>먼저 연락하기 <b>{firstLeft(s, R)}번</b></button>}
+            {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
             {room === 'junk' && <button type="button" class="lkx-pill" data-lk-act="delete" onClick={() => { run((x) => act.chat.dismissJunk(x)); back(); }}>지우기</button>}
           </>}
         </span>
@@ -485,20 +494,21 @@ function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum
           })}
         </Answers>
       )}
-      {sheetOn && first && (
+      {sheetOn && (
         <div class="chat-sheet-wrap" onClick={() => setFirstOpen(false)}>
-          <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="먼저 보내기" onClick={(e) => e.stopPropagation()}>
+          <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="먼저 연락하기" onClick={(e) => e.stopPropagation()}>
             <div class="chat-sheet-head">
-              <b class="chat-first-head">먼저 보내기 · 오늘 남은 {first.left}번</b>
+              <b class="chat-first-head">{canSend && first ? `먼저 보내기 · 오늘 남은 ${first.left}번` : '먼저 연락하기'}</b>
               <button class="chat-sheet-x" aria-label="닫기" onClick={() => setFirstOpen(false)}>✕</button>
             </div>
-            <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
+            {canSend && first && <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
               {first.kinds.map((k) => (
                 <button key={k.id} class="chat-opt" data-first={k.id} disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
                   {k.label}
                 </button>
               ))}
-            </div>
+            </div>}
+            {canLife && <button type="button" class="chat-opt lkx-life" data-link-life-start onClick={() => { run((x) => startLinkLife(x, R, room)); setFirstOpen(false); }}>먼저 말 걸기<small>횟수를 쓰지 않아요</small></button>}
           </div>
         </div>
       )}
@@ -579,7 +589,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
     <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
       {!mine && <span class={`bav ${head && face ? '' : 'gap'}`} aria-hidden="true">{head && face && (<ChatAvatar s={s} id={b.from} size={40}/>)}</span>}
-      <div class={`bub ${mine ? 'me' : 'them'}`}>
+      <div class={`bub ${mine ? 'me' : 'them'}`} tabIndex={onReaction ? 0 : undefined}>
         {!mine && head && <span class="chat-who">{who}</span>}
         {share && <small class="lk-life-content-type">{share.kind==='photo'?'공유한 사진':share.kind==='news'?'공유한 POST':'공유한 게시물'}</small>}
         {sharedPhoto && <LinkPhoto id={{src:sharedPhoto.image,alt:sharedPhoto.title}} who={who} />}

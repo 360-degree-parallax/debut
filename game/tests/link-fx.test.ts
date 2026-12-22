@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ensureChat, replyChat, sendFirst, stageOfMember, threadOptions } from '../src/core/chat';
 import { goodBit, withReplyFx } from '../src/core/link-fx';
+import { heldLines } from '../src/ui/Chat';
 import { RULES as R } from '../src/core/config';
 import { deserialize, serialize } from '../src/core/save';
 import { act, newTestGame } from '../src/game';
@@ -46,5 +47,13 @@ describe('LINK 답장 효과', () => {
   it('경계심은 내려가야 좋은 쪽', () => {
     expect(goodBit({ id: 'a', k: 'g', d: -1 })).toBe(true);
     expect(goodBit({ id: 'a', k: 'c', d: -1 })).toBe(false);
+  });
+});
+
+describe('「입력 중…」은 상대 말이 있을 때만', () => {
+  const l = (from: string) => ({ at: 0, from, text: '' });
+  it('결과 줄 · 알림뿐이면 0, 상대 말풍선이 있으면 그 줄부터 끝까지', () => {
+    expect(heldLines([l('manager'), l('system')], 0)).toBe(0);
+    expect(heldLines([l('manager'), l('T02'), l('T02'), l('system')], 0)).toBe(3);
   });
 });
