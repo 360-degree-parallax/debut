@@ -1,4 +1,6 @@
 import {deliverStory} from '../core/story-channels';
+import './night-result.css';
+import { ResultRel } from './ResultRel';
 import { ReportTab } from './ReportTab';
 import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
@@ -944,6 +946,7 @@ function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () =>
   return <div class="rcard reveal g-none">
     <div class="rc-head"><b>{c.title}</b>{c.approach&&<span class="chip">{c.approach}</span>}</div>
     <CardBody c={c} s={s}/>
+    <ResultRel c={c} s={s}/>
     <button class="primary wide" onClick={onClose}>확인</button>
   </div>;
 }

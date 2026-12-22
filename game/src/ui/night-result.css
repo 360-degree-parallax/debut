@@ -1,0 +1,39 @@
+/* 「오늘의 정산」과 사건 결과 창을 공식 BX 어두운 톤으로(00-bible/04-ux-bx §04, DEC-209). 배치는 그대로, 색만. */
+.wrap.app:has(.ws-night-a),.wrap.app .modal-card:has(>.rcard.reveal){
+  --t-bg:#120C24;--t-surface:#1B1235;--t-surface-2:#241747;--t-text:#fff;--t-muted:#D5C9EA;--t-line:#ffffff2e;--t-line-strong:#ffffff4d;
+  --fl-plum:#fff;--fl-plum-2:#D5C9EA;--fl-line:#ffffff2e;--t-accent:var(--fl-mint);--card:#1B1235;--p-surface:#1B1235;
+}
+.wrap.app:has(.ws-night-a)>:is(header.sbar,main.tabbed,nav.mtabs),.wrap.app:has(.ws-night-a) .pane-today{background:#120C24!important;color:#fff;border-color:#ffffff1f}
+.wrap.app:has(.ws-night-a)>header.sbar :is(b,span,button,small,i,strong){color:#fff!important;background:transparent!important}
+.wrap.app:has(.ws-night-a)>nav.mtabs button{color:#c9bde0!important;background:transparent!important;box-shadow:none}
+.wrap.app:has(.ws-night-a)>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint)!important}
+.wrap.app .ws.night.ws-night-a{--ra-ink:#fff;--ra-dim:#D5C9EA;--ra-line:#ffffff2e;--ra-ac:var(--fl-mint);--ra-paper:#1B1235D9;--ra-wash:#ffffff12;background:#120C24;color:#fff}
+.wrap.app .ws.night.ws-night-a :is(.ra-header,.ra-actions,.ra-detail){background:transparent!important}
+.wrap.app .ws.night.ws-night-a .ra-money>*{background:#ffffff12!important}
+.wrap.app .ws.night.ws-night-a .ra-track>i{background:#A26BFF!important}
+.wrap.app .ws.night.ws-night-a :is(.ra-grid,.ra-detail) :is(b,span,small,strong,button,p,h3){color:inherit}
+.wrap.app .ws.night.ws-night-a :is(.ra-grid,.ra-detail) :is(small,.ra-member>span:not(.dotface)){color:#D5C9EA}
+.wrap.app .ws.night.ws-night-a :is(.ra-down,.ws-down){color:var(--fl-coral)!important}
+.wrap.app .ws.night.ws-night-a :is(.ra-up,.ws-up),.wrap.app .ws.night.ws-night-a .ra-member>strong{color:var(--fl-mint)!important}
+.wrap.app .ws.night.ws-night-a>.ra-actions button{color:#D5C9EA!important}
+.wrap.app .ws.night.ws-night-a>.ra-actions .ws-go.mainbtn.go{background:var(--fl-action)!important;color:#fff!important;border:1.5px solid var(--fl-mint);border-radius:14px;min-height:44px}
+.wrap.app .ws-night-a dialog.ws-sheet{background:#1B1235;color:#fff}
+.wrap.app .ws-night-a dialog.ws-sheet>.ws>.ws-row:first-child{background:#1B1235}
+.wrap.app .ws-night-a dialog.ws-sheet .pr-card{background:#241747;color:#fff}
+
+.wrap.app .modal-card:has(>.rcard.reveal){background:#1B1235;color:#fff;box-shadow:0 0 0 1px #ffffff2e,0 18px 48px #0008}
+.wrap.app .modal-card>.rcard.reveal{background:#1B1235;color:#fff}
+.wrap.app .modal-card>.rcard.reveal :is(b,p,figcaption,summary,small,span){color:inherit}
+.wrap.app .modal-card>.rcard.reveal :is(figcaption,small,.muted){color:#D5C9EA}
+.wrap.app .modal-card>.rcard.reveal .chip{background:#ffffff14;border-color:#ffffff2e;color:#DBB6FF}
+.wrap.app .modal-card>.rcard.reveal .rs-pic{background:#241747}
+.wrap.app .modal-card>.rcard.reveal .rs-chip{background:#120C24E0;border-color:#ffffff2e;color:#fff}
+.wrap.app .modal-card>.rcard.reveal .rs-chip.up b,.wrap.app .modal-card>.rcard.reveal .rs-others .rs-chip.up b{color:var(--fl-mint)}
+.wrap.app .modal-card>.rcard.reveal .rs-chip.down b{color:var(--fl-coral)}
+.wrap.app .modal-card>.rcard.reveal .rs-others .rs-chip{background:transparent;border-color:transparent}
+.wrap.app .modal-card>.rcard.reveal>button.primary.wide{background:var(--fl-action);color:#fff;border:1.5px solid var(--fl-mint);border-radius:14px}
+
+/* 결과 창의 관계 연출(DEC-195): VN 연출 층만 창 위에 띄움 */
+body>.vn.sl.vn-cinema.result-rel{position:fixed!important;inset:0!important;z-index:1000;display:block;background:none!important;pointer-events:none;min-height:0;height:auto;width:auto;padding:0;margin:0}
+body>.vn.result-rel .vn-relfx.small{background:linear-gradient(transparent 45%,#0d0919e6 62%);animation:rf-fade .25s ease-out both}
+body>.vn.result-rel .rf-msg{bottom:14%}

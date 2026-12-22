@@ -151,6 +151,8 @@ export interface ResultCard {
   roll: Roll | null;
   changes: Change[];
   relationNotes: string[];
+  /** 사건에 답해 바뀐 공개 관계 값(결과 창의 관계 연출, DEC-195) */
+  rel?: { id: string; c: number; r: number; g: number; from: number; to: number; was: string; now: string }[];
   /** 하루 칸(오전 · 오후)에 건 업무의 결과면 그 칸(DEC-100 밤 요약) */
   slot?: SlotId;
   /** 강한 연출(첫 방송 · 평가일 · 데뷔 무대 · 급한 일, today.ts runStrong) — 주사위를 길게 */
