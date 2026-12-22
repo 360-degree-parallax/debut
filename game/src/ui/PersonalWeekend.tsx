@@ -5,10 +5,11 @@ import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {firstWeekend} from '../core/first-week08';
 import {finishPersonalDay} from '../core/week-plan';
-import {people,weekendInvite,answerWeekend,inviteConflict,activities,meeting,weekendInfo,selectActivity,doActivity,reward,pendingWeekendScene,IDLE_ID,type Activity} from '../core/weekend';
+import {people,weekendInvite,answerWeekend,inviteConflict,activities,meeting,weekendInfo,selectActivity,doActivity,reward,pendingWeekendScene,answerWeekendStory,finishWeekendStory,weekendTitle,IDLE_ID,type Activity} from '../core/weekend';
 import {VnStage} from './VnStage';
 import {Sheet} from './kit';
 import {vnClock} from './vn-logic';
+import {WeekendShelf} from './WeekendShelf';
 import {closeScene} from '../core/pending';
 import {availableSources} from '../core/wordReview';
 import {jobName,timetable} from '../core/week-grid';
@@ -118,6 +119,7 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       {quickLink}
       {later&&<b>14:00 {later.name} 약속</b>}
       <button onClick={()=>set('week')}>주간표</button>
+      {one&&<WeekendShelf s={s}/>}
       <WeekendRoomEvidence s={s} run={run}/>
     </div>
     {error&&!page&&<div role="alert">{error}</div>}
@@ -125,7 +127,7 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       <strong>{w.result}</strong><button class="wke-action" data-we-start onClick={start}>{one?'오늘의 정산':day===5?'일요일로':'월요일 출근'} →</button>
     </div>:fixed?<div class="wke-date">
       <div class="wke-cg" style={{backgroundImage:art('meeting-'+fixed.image)}}>
-        {fixed.name}　·　{fixed.role}<strong>{fixed.hint}</strong>
+        {fixed.name}　·　{fixed.role}<strong>{weekendTitle(s,fixed.id)??fixed.hint}</strong>
       </div>
       <div class="wke-message">
         <em>✓　{weekday} {half==='pm'?'14:00':'11:00'} 약속 확정</em>
@@ -150,8 +152,8 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
       </div>:<div class="wke-cards">
         {options.slice(offset,offset+4).map(a=><button key={a.id} class="wke-card" aria-pressed={focus?.id===a.id} onClick={()=>{view(a.id);warn('')}}>
           <CardArt a={a} s={s}/>
-          <span>{a.tab===0?a.name:a.tab===3?a.hint:'자기계발'}{a.skill&&<b>{reward(a,R)}</b>}</span>
-          <strong>{a.tab===0?placeTitles[a.image!]??a.name:a.name}</strong>
+          <span>{a.tab===0?a.name:a.tab===3?a.hint:'자기계발'}{a.skill&&!weekendTitle(s,a.id)&&<b>{reward(a,R)}</b>}</span>
+          <strong>{a.tab===0?weekendTitle(s,a.id)??placeTitles[a.image!]??a.name:a.name}</strong>
         </button>)}
         {!options.length&&<p>모든 자료를 기록했어요. 수첩에서 확인할 수 있어요.</p>}
       </div>}
@@ -197,9 +199,12 @@ export function WeekendScene({s,run}:{s:GameState;run:(f:(x:GameState)=>void)=>v
   // 원고를 찾지 못하면 멈춰 있지 않게 비운다
   useLayoutEffect(()=>{if(!v&&s.pendingScene)run(closeScene)},[!v]);
   if(!v)return null;
-  return <VnStage state={s} label={v.title} modal="wide" bg={v.a.tab===2?'weekend/meeting-'+v.a.image+'.webp':'weekend/room.webp'} chapter={v.title} clock={vnClock(s)}
+  const id=v.a.id,day=s.day,stage=s.pendingScene?.stage;
+  return <VnStage key={day+id+(stage??'legacy')} state={s} label={v.title} modal="wide" bg={v.a.tab===2?'weekend/meeting-'+v.a.image+'.webp':'weekend/room.webp'} chapter={v.title} clock={vnClock(s)}
     cast={[]} lines={v.lines} attrs={{'data-weekend-scene':v.a.id}}
-    choices={<div class="we-scene-end"><p>{v.result}</p><button class="we-go" onClick={()=>run(closeScene)}>주말 일정으로<span>→</span></button></div>}/>;
+    choices={v.answers?<div class="choices weekend-answers">{v.answers.map((label,index)=>
+      <button class="choice" key={index} onClick={()=>run(x=>{answerWeekendStory(x,id,day,index)})}>{label}</button>)}</div>:
+      <div class="we-scene-end"><p>{v.result}</p><button class="we-go" onClick={()=>run(x=>{finishWeekendStory(x,id,day)})}>주말 일정으로<span>→</span></button></div>}/>;
 }
 
 export function WeekendInvite({s,run,initialOpen=false,onAnswered}:{s:GameState;run:(f:(x:GameState)=>void)=>void;initialOpen?:boolean;onAnswered?:(yes:boolean)=>void}){

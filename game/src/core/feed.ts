@@ -1,3 +1,4 @@
+import {pickFanLife,rememberFanLife} from './fan-life';
 import {greetingDay} from './weekly-prologue';
 import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from './pulseStories';
 import { ensureBook } from "./todo";
@@ -769,9 +770,24 @@ export function openingSocial(st: GameState, R: Rules) {
 function fanPosts(st: GameState, R: Rules, n: number) {
   const fs = ensureFeed(st, R);
   const active = fs.fans.filter((a) => a.stage === 'core' || a.stage === 'steady').sort((a, b) => (a.stage === b.stage ? a.id.localeCompare(b.id) : a.stage === 'core' ? -1 : 1));
-  for (let i = 0; i < Math.min(n, active.length); i++) {
-    const a = active[(i + st.day) % active.length]!;
+  const slots=Array.from({length:Math.min(n,active.length)},(_,i)=>active[(i+st.day)%active.length]!);
+  for (let i = 0; i < slots.length; i++) {
+    const a=slots[i]!;
     if (fs.posts.some((p) => p.author === a.id && Math.floor(p.at / 1440) === st.day)) continue;
+    const at=st.day*1440+1290+i*7;
+    const life=pickFanLife(st,at);
+    if(life){
+      // If the same author already owns a later slot, move the displaced
+      // ordinary writer there. A story should only consume one slot.
+      const future=slots.findIndex((writer,j)=>j>i&&writer.id===life.author);
+      if(future>=0)slots[future]=a;
+      addPost(st,R,{at,kind:'fan',author:life.author,byline:life.byline,text:life.text,
+        photo:null,likes:likesFor(st,R,'fan',1),lines:life.lines,replyAt:life.replyAt,signal:null});
+      rememberFanLife(st,at,life.key);
+      const writer=fs.fans.find(f=>f.id===life.author);
+      if(writer)writer.lastDay=st.day;
+      continue;
+    }
     const def = fanDef(a.id)!;
     const who = st.members.length ? hpick(st.members, `${a.id}|${st.day}`).id : null;
     const v = vars(st, who);
