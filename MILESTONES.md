@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-22 · Codex [#325](https://github.com/360-degree-parallax/debut/pull/325) 진행 · [WEEK 08 독백 예문과 검수 기준](00-bible/03-scenario.md#manager-work-fan) 추가. M1~M2 플레이 판정 유지. 다음 리딩에서 근무 이력과 관람 경험, 정기권 선택별 연결을 확인한다.
+
 2026-12-22 · Codex · [#322](https://github.com/360-degree-parallax/debut/pull/322) 병합 기준 관계 22장·스토리 81장 교체. 홍채 5컷 보정과 완성본 4장 포함. 103개 경로·규격·Git 해시 대조 완료. 기존 이미지 교체로 제작 합계·M1~M5 플레이 판정 유지. 다음 검수는 배포판 첫 합동 연습 및 관계 장면 노출.
 
 2026-12-22 · Codex `codex/link-extra-7` 병합 기준 · LINK 사진 7컷 대화 및 사진첩 연결, 캡처 3종 한글 조판 확인. 기존 제작·마일스톤 합계 유지. 다음 검수는 모바일 실기기 확대 표시.
