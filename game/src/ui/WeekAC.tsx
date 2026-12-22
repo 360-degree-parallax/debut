@@ -34,10 +34,10 @@ export function slotArt(job?:Job){
 }
 const training=(id:string,approach:string,watch:boolean)=>({task:'train_solo',approach,members:[id],watch});
 
-export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,blocked,onTools}:{
+export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,blocked,missingSlots,onTools}:{
  s:GameState;w:StudioState;put:(next:StudioState)=>void;report:()=>void;
  edit:(d:number,h:Half,i:number,j?:Job)=>void;locked:(d:number)=>boolean;
- goalControl?:ComponentChildren;start:()=>void;startLabel?:string;blocked:string;onTools?:(opened:boolean)=>void;
+ goalControl?:ComponentChildren;start:()=>void;startLabel?:string;blocked:string;missingSlots?:number;onTools?:(opened:boolean)=>void;
 }){
  const [ending,prep]=useState(false);
  const [mode,setMode]=useState<'calendar'|'edit'|'repeat'|'tools'>('calendar');
@@ -161,7 +161,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,
  if(!ending&&!confirm&&mode==='calendar')return <WeekOverview s={s} w={w} viewRef={viewRef} assignedCount={assignedCount}
    fixedCount={fixedCount} weekForecast={weekForecast} who={who} select={select} goalControl={goalControl}
    tools={()=>setMode('tools')} slot={(day,half)=>calendarSlot(cells.find(c=>c.day===day&&c.half===half)!)}
-   blocked={blocked} report={report} start={start} startLabel={startLabel} disabled={!!blocked||locked(s.day%7)}/>;
+   blocked={blocked} missingSlots={missingSlots} report={report} start={start} startLabel={startLabel} disabled={!!blocked||locked(s.day%7)}/>;
  if(!ending&&!confirm&&mode==='tools')return <div class="wg wac ac-tools-page" ref={viewRef}>
   <div class="ac-row wa-subhead"><button onClick={backToCalendar}>‹　주간 일정</button><b>편성 도구</b></div>
   {goalControl}{w.mission?.selected&&<section><b>{missionName(w)}</b><p>{missionHint(w)}</p><p>{missionEvidence(w)}</p></section>}
@@ -235,10 +235,10 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,
 
 // HOME 첫 화면. 주차별 편성 규칙은 호출부에 두고 화면 구조는 공유한다.
 export function WeekOverview({s,w,viewRef,assignedCount,fixedCount,weekForecast,who,select,goalControl,
- tools,slot,blocked,report,start,disabled,first,hint,startLabel='오늘 일정 시작',reportDisabled}:{
+ tools,slot,blocked,missingSlots,report,start,disabled,first,hint,startLabel='오늘 일정 시작',reportDisabled}:{
  s:GameState;w:StudioState;viewRef:import('preact').Ref<HTMLDivElement>;assignedCount:number;fixedCount:number;
  weekForecast:ReturnType<typeof forecast>;who?:string;select:(id:string)=>void;goalControl?:ComponentChildren;
- tools:()=>void;slot:(day:number,half:Half)=>ComponentChildren;blocked:string;report:()=>void;start:()=>void;
+ tools:()=>void;slot:(day:number,half:Half)=>ComponentChildren;blocked:string;missingSlots?:number;report:()=>void;start:()=>void;
  disabled:boolean;first?:boolean;hint?:string;startLabel?:string;reportDisabled?:boolean;
 }){
  return <div class="wg wac week-a-overview" ref={viewRef} data-first={first||undefined}>
@@ -257,7 +257,9 @@ export function WeekOverview({s,w,viewRef,assignedCount,fixedCount,weekForecast,
   </div>
   <div class="wa-footer">
    <div class="wa-summary"><span>예정 지출 <b>{money(weekForecast.cost)}</b></span>{fixedCount>0&&<span>고정 {fixedCount}칸</span>}{weekForecast.warnings.length>0&&<button class="wa-quiet wa-warn" onClick={()=>tools()}>주의 {weekForecast.warnings.length}건　›</button>}</div>
-   <div class="wa-actions">{blocked&&<small role="status">{blocked}</small>}
+   <div class="wa-actions">{blocked&&(missingSlots?<small class="bx-week-remaining" role="status" title={blocked}>
+     <b>남은 {missingSlots}칸</b> · +로 일정을 추가하세요<span class="bx-week-detail">{blocked}</span>
+    </small>:<small role="status">{blocked}</small>)}
     <button disabled={reportDisabled} onClick={report}>예상 성적표</button><button class="wa-primary st-go" disabled={disabled} onClick={start}>{startLabel}　›</button></div>
   </div>
  </div>;
