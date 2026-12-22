@@ -19,6 +19,8 @@ import { dueTeasers, markPublished } from './teaser-plan';
 import { planFor } from './team';
 import threadData from '../../data/buzz-threads.json';
 import feedJson from '../../data/feed.json';
+import BONUS from '../../data/pulse-bonus.json';
+import SOURCES from '../../data/review-sources.json';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
 import { addMemory } from './memory';
@@ -55,7 +57,7 @@ export interface FeedRules {
   buzz: { base: number; perFandom: number; perPopularity: number; tag: Record<BuzzTag, number>; criticPerOpinion: number };
   official: { good: { fandom: number; popularity: number }; tiredBright: { opinion: number }; tiredUpdate: { opinion: number } };
   review: {
-    draftEveryDays: number; okRapport: number; okChemi: number; fixGuard: number; blockGuard: number; blockGuardPerRecent: number;
+    draftEveryDays: number; okRapport: number; okChemi: number; fixRapport: number; fixPopularity: number; okPopularity: number; streakPhotos: number; blockGuard: number; blockGuardPerRecent: number;
     blockMotivation: number; censorBlocks: number; censorWindow: number; censorOpinion: number; riskyOpinion: number; riskyMental: number; autoOpinionMult?: number;
   };
   troll: {
@@ -567,6 +569,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
     if (auto) {
       t.status = 'done';
       t.chosen = 'expired';
+      fs.streak = 0;
       (ensureBook(st).reviews ??= []).push({day:st.day,member:t.member,topic:d.topic!,action:'expired'});
       delete t.heldReview;
       markRead(st, uid);
@@ -586,6 +589,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const v = vars(st, m);
   const id = `feed:${uid}`;
   if (choice === 'block') {
+    fs.streak = 0;
     const recent = fs.blocks.filter((day) => st.day - day < V.censorWindow).length;
     fs.blocks.push(st.day);
     trim(fs.blocks, 20);
@@ -609,7 +613,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const risky = !fix && (cut ? !!script?.evidence : d.risky);
   const kind = fix ? 'draft_fix' : risky ? 'draft_risky' : 'draft_ok';
   const text = cut ? (replacement ? replacement.caption : fix ? cut.fixed ?? cut.caption : script?.text??cut.caption) : (fix ? d.fixed : d.text);
-  const pool = fix ? D.comments.fixed! : risky ? D.comments.risky! : D.comments.member!;
+  const pool = risky ? D.comments.risky! : D.comments.member!;
   // 쓴 사람 = 멤버(글의 작성자), 사진 속 = 짝이 있는 컷이면 둘. 지목된 사람은 없음.
   const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
   addSignal(st, R, kind, [m], text, {}, undefined, { subjects });
@@ -623,13 +627,30 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
     addPost(st,R,{at:published.at+follow.delay,kind:'member',author:m,photo:null,text:follow.text,
       likes:likesFor(st,R,'member',1),lines:[],signal:kind,sigId:published.sigId});
   }
+  // 고쳐 올림: 그 부탁을 한 멤버의 신뢰(직원 부탁이면 글쓴이). 문제없는 글을 직접 올리면 인기까지.
+  const asked = sourceMember(script?.evidence ?? (d as { evidence?: string }).evidence);
+  const trusted = asked && st.members.some((x) => x.id === asked) ? asked : m;
   const deltas: Delta[] = fix
-    ? [{ kind: 'mgr', member: m, axis: 'guard', by: V.fixGuard }]
-    : [{ kind: 'mgr', member: m, axis: 'rapport', by: auto ? 0 : V.okRapport }, { kind: 'mgr', member: m, axis: 'chemi', by: auto ? 0 : V.okChemi }];
+    ? [{ kind: 'mgr', member: trusted, axis: 'rapport', by: V.fixRapport }, { kind: 'group', key: 'popularity', by: V.fixPopularity }]
+    : [{ kind: 'mgr', member: m, axis: 'rapport', by: auto ? 0 : V.okRapport }, { kind: 'mgr', member: m, axis: 'chemi', by: auto ? 0 : V.okChemi },
+      { kind: 'group', key: 'popularity', by: auto || risky ? 0 : V.okPopularity }];
   if (risky) deltas.push({ kind: 'group', key: 'opinion', by: auto ? V.riskyOpinion * (V.autoOpinionMult ?? 1) : V.riskyOpinion }, { kind: 'state', member: m, stat: 'mental', by: V.riskyMental });
   apply(st, R, id, 'feed_draft', deltas.filter((x) => x.by !== 0));
+  // 연속 성공: 직접 고쳤거나 문제없는 글을 직접 올림. 두 번 넘게 틀린 글은 세지도 끊지도 않음.
+  if (auto || risky) fs.streak = 0;
+  else if ((t.misses ?? 0) <= 2) {
+    fs.streak = (fs.streak ?? 0) + 1;
+    if (fs.streak >= V.streakPhotos) {
+      // 새 사진은 이번에 부탁을 지킨 멤버 것. 부탁한 멤버가 없는 글이면 글쓴이.
+      const next = (BONUS.members as Record<string, string[]>)[fix ? trusted : m]?.find((p) => !fs.bonusPhotos?.includes(p));
+      if (next) (fs.bonusPhotos ??= []).push(next);
+      fs.streak = 0;
+    }
+  }
   return null;
 }
+
+const sourceMember = (id?: string) => (SOURCES as { id: string; member?: string }[]).find((x) => x.id === id)?.member;
 
 // ── ③ 악플 · 루머 대응 ─────────────────────────────────
 export function answerTroll(st: GameState, R: Rules, uid: string, resp: TrollChoice, tell: boolean): string | null {

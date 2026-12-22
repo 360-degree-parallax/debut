@@ -1,22 +1,27 @@
-import { ProofDesk } from "./ProofDesk";
-import feedData from "../../../data/feed.json";
+import UI from '../../../data/pulse-ui.json';
+import { shortName } from './short-name';
 import { useBack } from '../navigation';
-import { useLayoutEffect, useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
-import { approvedRevision, reviewPlan, type DraftChoice } from '../../core/feed';
-import { holdReview, reviewNotice, availableSources, matches, recorded, recordSource, revision, reviewLines, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
+import { approvedRevision, privateDraft, reviewPlan, trendsView, type DraftChoice  } from '../../core/feed';
+import { holdReview, reviewNotice, availableSources, recorded, recordSource, revision, reviewLines, reviewPhrases, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
+import { dropCard, reviewCards } from '../../core/review-cards';
 import { cutById } from '../../core/pulsePhotos';
 import { F, R } from '../../game';
 import { weekendResearch } from '../../core/weekend-research';
+import { render } from '../../text/josa';
 import { Pfp } from '../Pfp';
+import { cssUrl, portraitUrl } from '../Face';
+import { commentFans } from './Desks';
+import { personalPath } from './PersonalPulse';
+import { showOutcome } from './review-result';
+import type { ReviewOutcome } from './ReviewResult';
 import './word-review.css';
+import './review-cards.css';
 
 type Run = (f: (x: GameState) => unknown) => void;
-type Selection = { proof?: Proof; choice?: DraftChoice };
 type Props = { pulseEditor?: boolean; s: GameState; run: Run; uid: string; back: () => void; origin?: string };
-
-// 미확정 선택만 같은 플레이 세션에서 복원한다. 획득한 단서는 수첩에 저장한다.
-const pending = new WeakMap<GameState, Map<string, Selection>>();
+const P = UI.review;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function WordReview(props: Props) {
@@ -24,118 +29,184 @@ export function WordReview(props: Props) {
   const version = revision(props.s, props.uid);
   const previous = useRef({uid:props.uid, version});
   const changed = previous.current.uid === props.uid && previous.current.version !== version;
-  useLayoutEffect(() => { previous.current = {uid:props.uid, version}; }, [props.uid,version]);
-  if (!version) return <button onClick={props.back}>{reviewNotice(props.s,props.uid)}　돌아가기</button>;
-  const task = props.s.feed?.tasks.find(t => t.uid === props.uid);
-  if (task && !task.cutId && feedData.drafts[task.item]?.topic?.startsWith("word:"))
-    return <ProofDesk key={props.uid + version} {...props} version={version} />;
-  return <Editor key={props.uid + version} {...props} version={version} changedDraft={changed} />;
+  useEffect(() => { previous.current = {uid:props.uid, version}; }, [props.uid,version]);
+  if (!version) return <div class="wr rc"><button onClick={props.back}>{reviewNotice(props.s,props.uid)}　돌아가기</button></div>;
+  return <CardDesk key={props.uid + version} {...props} version={version} changedDraft={changed} />;
 }
 
-function Editor({ pulseEditor, s, run, uid, back, version, origin = 'PULSE', changedDraft }: Props & { version: string; changedDraft: boolean }) {
-  // PULSE와 POST에서 여는 검수는 FANLIGHT 라이트와 같은 배치를 쓴다. HOME · 오늘의 정산은 기존 어두운 화면.
-  const light = pulseEditor || origin === 'POST';
-  const plan = reviewPlan(s, uid)!;
-  const key = uid + version;
-  const held = s.feed?.tasks.find(t => t.uid === uid)?.heldReview;
-  const saved = held?.version === version ? held : undefined;
-  const [notice] = useState(() => changedDraft ? '원고가 바뀌었어요. 새 원문을 확인해 주세요.' : reviewNotice(s,uid));
-  const [selection, setSelection] = useState<Selection>(() => notice ? {} : pending.get(s)?.get(key) ?? saved ?? {});
-  const [marked, mark] = useState(saved?.index);
-  const body = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (body.current && saved) body.current.scrollTop = saved.scroll;
-  }, []);
-  function hold() {
-    if (done.current) return;
-    run(x => {
-      if (!holdReview(x,uid,{version,index:marked,scroll:body.current?.scrollTop ?? 0,proof,choice})) {
-        setError('원고가 바뀌었어요. 다시 확인해 주세요.');
-        return;
-      }
-      done.current = true;
-      pending.get(s)?.delete(key);
-      back();
+/** 어절을 두세 개씩 묶은 구절. 평범한 글도 같은 길이로 묶어 고칠 곳을 암시하지 않음. */
+function phrasesOf(s: GameState, uid: string, original: string, fixed: string | null) {
+  const task = s.feed!.tasks.find(t => t.uid === uid)!;
+  const words = reviewWords(original);
+  return reviewLines(s, uid, original, fixed).map(({ start, end }) => {
+    const known = task.cutId ? [] : reviewPhrases(task.item, start, end);
+    if (known.length > 1) return known.map((p, i) => ({ ...p, end: known[i + 1]?.index ?? end }));
+    return Array.from({ length: Math.ceil((end - start) / 3) }, (_, i) => {
+      const from = start + i * 3, to = Math.min(end, from + 3);
+      return { index: from, end: to, text: words.slice(from, to).join(' ') };
     });
+  });
+}
+
+/** 비교할 값: 화면에 공개하는 값만(신뢰도 · 호감도 · 멘탈 · 인기 · 여론). */
+function snapshot(s: GameState, ids: string[]) {
+  const out: { label: string; value: number }[] = [];
+  for (const id of ids) {
+    const m = s.members.find(x => x.id === id), rel = s.rel.mgr[id];
+    if (!m || !rel) continue;
+    out.push({ label: m.name + ' 신뢰도', value: rel.rapport }, { label: m.name + ' 호감도', value: rel.chemi }, { label: m.name + ' 멘탈', value: m.state.mental });
   }
-  const [word, setWord] = useState<number | null>(null);
-  const [error, setError] = useState('');
+  out.push({ label: '인기', value: s.group.popularity }, { label: '여론', value: s.group.opinion });
+  return out;
+}
+
+function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }: Props & { version: string; changedDraft: boolean }) {
+  const plan = reviewPlan(s, uid)!;
+  const task = s.feed!.tasks.find(t => t.uid === uid)!;
+  const secret = privateDraft(task);
+  const held = task.heldReview?.version === version ? task.heldReview : undefined;
+  const [notice] = useState(() => changedDraft ? '원고가 바뀌었어요. 새 원문을 확인해 주세요.' : reviewNotice(s, uid));
+  const [proof, setProof] = useState<Proof | undefined>(held?.proof);
+  const [picked, pick] = useState<string>();
+  const [over, setOver] = useState<number>();
+  const [drag, setDrag] = useState<{ id: string; x: number; y: number }>();
+  const [say, setSay] = useState('');
   const done = useRef(false);
+  const press = useRef<{ x: number; y: number; below: number; top: number; moved: boolean } | undefined>(undefined);
   const cut = cutById(plan.cutId);
-  const words = reviewWords(plan.original);
-  const { choice, proof } = selection;
-  const source = proof && matches(s, uid, proof) ? availableSources(s).find(c => c.id === proof.source) : undefined;
-  const update = (v: Selection) => {
-    if (!pending.has(s)) pending.set(s, new Map());
-    pending.get(s)!.set(key, v);
-    setSelection(v);
-    setError('');
+  const cards = reviewCards(s, uid);
+  const lines = phrasesOf(s, uid, plan.original, plan.publish.fix);
+
+  // 어절 번호 → 그 문장 번호(. ? ! 로 끝나는 어절에서 나눔)
+  const sentenceOf: number[] = [];
+  reviewWords(plan.original).reduce((n, word, i) => { sentenceOf[i] = n; return /[.?!…]$/.test(word) ? n + 1 : n; }, 0);
+  /** 한 줄 안의 구절을 문장별로 묶음 */
+  const bySentence = <T extends { index: number }>(line: T[]) => line.reduce<T[][]>((out, p) => {
+    const last = out[out.length - 1];
+    if (last && sentenceOf[last[0]!.index] === sentenceOf[p.index]) last.push(p); else out.push([p]);
+    return out;
+  }, []);
+  function drop(card: string, start: number, end: number) {
+    if (proof || done.current) return;
+    run(x => {
+      const next = dropCard(x, uid, card, start, end);
+      if (next) { setProof(next); setSay(''); } else setSay(P.wrong);
+    });
+    pick(undefined);
+  }
+  const phraseAt = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-phrase]');
+  const down = (e: PointerEvent, id: string) => {
+    press.current = { x: e.clientX, y: e.clientY, top: (e.currentTarget as HTMLElement).getBoundingClientRect().top, below: e.clientY - (e.currentTarget as HTMLElement).getBoundingClientRect().top + 16, moved: false };
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* 지원하지 않으면 누르기로 */ }
+    setDrag({ id, x: 0, y: 0 });
   };
-  function confirm() {
-    if (!choice || done.current) return;
+  const move = (e: PointerEvent) => {
+    const p = press.current;
+    if (!p || !drag) return;
+    const x = e.clientX - p.x, y = e.clientY - p.y;
+    if (Math.hypot(x, y) > 6) p.moved = true;
+    const hit = phraseAt(e.clientX, e.clientY);
+    // 카드는 손가락 아래로, 고칠 문장 위에 올라가면 그 문장 밑으로 내려 덮지 않음
+    const n = hit && sentenceOf[Number(hit.dataset.phrase)];
+    const floor = hit ? Math.max(...[...hit.closest('.rc-lines')!.querySelectorAll<HTMLElement>('[data-phrase]')]
+      .filter((el) => sentenceOf[Number(el.dataset.phrase)] === n).map((el) => el.getBoundingClientRect().bottom)) : -Infinity;
+    setDrag({ id: drag.id, x, y: p.moved ? Math.max(y + p.below, floor + 14 - p.top) : y });
+    setOver(p.moved && hit ? Number(hit.dataset.phrase) : undefined);
+  };
+  const up = (e: PointerEvent) => {
+    const p = press.current, card = drag?.id;
+    press.current = undefined; setDrag(undefined); setOver(undefined);
+    if (!p?.moved || !card) return;
+    const hit = phraseAt(e.clientX, e.clientY);
+    if (hit) drop(card, Number(hit.dataset.phrase), Number(hit.dataset.end));
+  };
+
+  function finish(choice: DraftChoice) {
+    if (done.current) return;
     done.current = true;
     run(x => {
-      const result = submitReview(x, R, uid, version, choice, proof);
-      if (result) { done.current = false; setError(result); return; }
-      pending.get(s)?.delete(key);
+      const who = [plan.memberId];
+      const asked = proof && availableSources(x).find(c => c.id === proof.source)?.member;
+      if (choice === 'fix' && asked && asked !== plan.memberId) who.push(asked);
+      const before = snapshot(x, who), had = x.feed!.bonusPhotos?.length ?? 0, ranks = trendsView(x, R).map(t => t.word);
+      const posts = x.feed!.posts.length;
+      const error = submitReview(x, R, uid, version, choice, choice === 'fix' ? proof : undefined, secret && choice === 'fix' ? 'selfie' : undefined);
+      if (error) { done.current = false; setSay(error); return; }
+      if (choice !== 'block') {
+        const post = x.feed!.posts.length > posts ? x.feed!.posts[posts] : x.feed!.posts[x.feed!.posts.length - 1];
+        const after = snapshot(x, who);
+        const values = before.map((v, i) => ({ label: v.label, from: v.value, to: after[i]!.value })).filter(v => v.from !== v.to);
+        const now = trendsView(x, R).map(t => t.word);
+        const rose = now.map((word, i) => ({ word, from: ranks.indexOf(word) < 0 ? null : ranks.indexOf(word) + 1, to: i + 1 })).find(t => t.from === null || t.to < t.from);
+        const bonus = x.feed!.bonusPhotos ?? [];
+        const shown = cut ? (choice === 'fix' ? approvedRevision(cut.id)?.preview ?? cut.preview : cut.preview)
+          : secret && choice === 'fix' ? personalPath('J14', 2) : null;
+        const outcome: ReviewOutcome = {
+          text: (choice === 'fix' ? plan.publish.fix : null) ?? plan.original, image: shown,
+          member: plan.member, memberId: plan.memberId, fixed: choice === 'fix',
+          asked: asked ? x.members.find(m => m.id === asked)?.name ?? null : null, askedId: asked ?? null,
+          ok: !values.some(v => v.label === '여론' && v.to < v.from),
+          likes: post?.likes ?? 0, lines: post?.lines ?? [], values,
+          fans: commentFans(x),
+          streak: x.feed!.streak ?? 0, need: R.feed.review.streakPhotos,
+          photo: bonus.length > had ? bonus[bonus.length - 1]! : null, trend: rose ?? null,
+        };
+        showOutcome(outcome);
+      }
       back();
     });
   }
-  const labels = { ok: '원문 게시하기', fix: '수정안 게시하기', block: '게시하지 않고 종료' };
-  const changed = choice === 'fix' && source;
-  const lastSelection = useRef(selection);
-  useLayoutEffect(() => {
-    if (light && selection.choice && lastSelection.current !== selection) {
-      body.current?.closest('.wr')?.querySelector('.wr-preview')?.scrollIntoView({block:'nearest'});
-    }
-    lastSelection.current = selection;
-  }, [selection, light]);
-  // PULSE · POST에서는 미리보기를 처리 버튼 위에 둬서 가로 한 화면에서 원문 · 미리보기 · 버튼을 함께 본다.
-  const preview = choice && <div class="wr-preview pu-publish" aria-live="polite">{choice === 'block' ? '이 글은 공개하지 않고 검토를 끝내요.' :
-    <><small>공개 미리보기　/　{changed ? '수정안' : '원문'}</small>「{plan.publish[choice]}」</>}</div>;
-  return <div class={light ? 'wr wr-light' : 'wr'} data-review={uid}>
-    <div class="wr-top"><button onClick={back}>‹　{origin}</button>{light && <b>멤버 글 검수</b>}<button onClick={() => setWord(-1)}>{light ? '수첩' : '☰　업무수첩'}</button></div>
-    <div class="wr-body" ref={body}>
+  function hold() {
+    run(x => {
+      if (!holdReview(x, uid, { version, scroll: 0, proof, choice: proof ? 'fix' : undefined })) { setSay('원고가 바뀌었어요. 다시 확인해 주세요.'); return; }
+      back();
+    });
+  }
+
+  const revised = proof && cut ? approvedRevision(cut.id)?.preview : undefined;
+  const deadline = plan.deadlineDay === s.day ? P.today : render(P.until, { n: String(plan.deadlineDay + 1) })!;
+  // 고친 줄만 빛나게(원문에 없던 줄)
+  const before = new Set(sentences(plan.original));
+  return <div class={'wr rc' + (proof ? ' rc-done' : '')} data-review={uid} style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
+    <div class="rc-top">
+      <button class="rc-back" onClick={back}><svg class="pu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><b>{origin}</b></button>
+      <button class="rc-hold" onClick={hold}><span>{P.hold}</span></button>
+    </div>
+    {(cut || secret) && <figure class={'rc-photo' + (proof && secret ? ' flip' : '') + (!proof && secret && !cut ? ' blur' : '')}>
+      {cut ? <img src={portraitUrl(revised ?? cut.preview)} alt={cut.alt} />
+        : proof ? <img src={portraitUrl(personalPath('J14', 2))} alt={P.publicPhoto} />
+          : <><img src={portraitUrl(personalPath('J28', 0))} alt="" /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
+    </figure>}
+    <div class={'rc-text' + (cut || secret ? '' : ' wide')}>
+      <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{shortName(plan.member)}</b><small>{deadline}</small></div>
       {notice && <p role="status">{notice}</p>}
-      <div class="wr-author"><Pfp who={plan.memberId} name={plan.member} size={light ? 36 : 44} /><div><b>{plan.member}</b><small>{saved ? '검수 보류 중' : '개인 PULSE · 공개 전'}</small></div>
-        <span>{plan.deadlineDay === s.day ? '오늘' : 'DAY ' + (plan.deadlineDay + 1)} 밤까지</span></div>
-      {cut && <button aria-label="사진 대조" aria-pressed={marked===-2} onClick={()=>{mark(-2);setWord(-2)}}>
-        <img class="wr-photo" src={changed?approvedRevision(cut.id)?.preview??cut.preview:cut.preview} alt={cut.alt} />
-      </button>}
-      <div class="wr-text">{reviewLines(s, uid, plan.original, changed ? plan.publish.fix : null).map(({start,end,replacement},n) =>
-        <div key={start} class="wr-verse">
-          <small aria-hidden="true">{pad(n+1)}</small>
-          <div class={replacement ? 'wr-replaced' : ''}>
-            {words.slice(start,end).map((w, j) => {
-              const i = start+j;
-              return <button key={i} aria-haspopup="dialog" data-word={i}
-                aria-pressed={(marked ?? proof?.index) === i} onClick={() => {mark(i);setWord(i)}}>{w}</button>;
-            })}
-            {replacement && <div class="wr-edit">↳　{replacement}</div>}
-          </div>
-        </div>)}</div>
-      {source ? <div class="wr-page"><div class="wr-row"><strong>✓ 대조 완료</strong><small>{source.from}</small></div><b>{source.title}</b>{source.memo}</div>
-        : <p class="wr-hint">{light ? (cut ? '사진이나 단어를 눌러 수첩과 대조해 보세요.' : '단어를 눌러 수첩과 대조해 보세요.') : '확인할 단어를 누르면 수첩 기록과 대조할 수 있어요.'}</p>}
-      {!light && preview}
-      {error && <p role="alert">{error}</p>}
+      {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{sentences(plan.publish.fix!).map((l, i) => <p key={i}><span class={before.has(l) ? '' : 'new'}>{l}</span></p>)}</div>
+        : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{bySentence(line).map((part, n) => <>{n > 0 && ' '}
+          <span key={part[0]!.index} class={over !== undefined && sentenceOf[over] === sentenceOf[part[0]!.index] ? 'sent over' : 'sent'}>{part.map((p, i) => <>{i > 0 && ' '}
+            <button key={p.index} data-phrase={p.index} data-end={p.end} data-word={p.index}
+              onClick={() => { if (picked) drop(picked, p.index, p.end); }}>{p.text}</button></>)}</span></>)}</p>)}</div>}
     </div>
-    <div class="wr-actions">
-      {light && preview}
-      <div class="wr-choices">{(['ok','fix','block'] as const).map((c,i) =>
-        <button key={c} aria-pressed={choice === c} disabled={c === 'fix' && !source} onClick={() => update({proof, choice:c})}>
-          {['원문 유지', source ? '수정안' : '수정 잠김', '게시 안 함'][i]}</button>)}</div>
-      <small>{light ? '보류해도 기한이 지나면 원문이 올라가요.' : '기한까지 미결정 시 원문 자동 공개'}</small>
-      <div class="wr-submit"><button class="wr-hold" onClick={hold}>보류</button>
-      <button class="wr-cta" data-confirm disabled={!choice} onClick={confirm}>{choice ? labels[choice] : '처리 방법 선택'}</button></div>
+    <p class={'rc-say' + (say || picked ? '' : ' rc-sr')} role="status">{say || (proof ? '' : picked ? P.picked : P.hint)}</p>
+    {!proof && <div class="rc-cards">{cards.map((c, i) => {
+      const moving = drag?.id === c.id;
+      return <button key={c.id} class={'rc-card n' + i + (moving ? ' moving' : '')} data-source={c.id} aria-pressed={picked === c.id}
+        style={moving ? { transform: `translate(${drag!.x}px, ${drag!.y}px) rotate(-3deg)` } : undefined}
+        onPointerDown={(e) => down(e, c.id)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { press.current = undefined; setDrag(undefined); setOver(undefined); }}
+        onClick={() => { if (!press.current) pick(picked === c.id ? undefined : c.id); }}>
+        <span class="rc-from">{c.from}</span>
+        <span class="rc-memo">{c.memo}</span>
+      </button>;
+    })}</div>}
+    <div class="rc-foot">
+      <button class="rc-block" onClick={() => finish('block')}>{P.block}</button>
+      <small class="rc-sr">{secret ? P.latePrivate : P.late}</small>
+      {proof ? <button class="rc-cta" data-confirm onClick={() => finish('fix')}>{P.post}</button>
+        : !secret && <button class="rc-ok" onClick={() => finish('ok')}>{P.asIs}</button>}
     </div>
-    {word !== null && <Evidence s={s} run={run} token={word===-2?'첨부 사진':words[word]} close={() => setWord(null)} compare={source => {
-      const test = {index:word,source};
-      if (!matches(s, uid, test)) return false;
-      update({proof:test, choice:'fix'});
-      return true;
-    }} />}
   </div>;
 }
+
+const sentences = (t: string) => t.split(/\n|(?<=[.?!…])\s+/).map((x) => x.trim()).filter(Boolean);
 
 export function WeekendResearch({s, run}: {s:GameState; run:Run}) {
   const [open, setOpen] = useState(false);

@@ -12,6 +12,12 @@ export function fanArt(id:string,part:'icon'|'cover') {
   if(!n||n>20)return;
   return art['../../../../04-scenario/pulse-art/'+String(n).padStart(2,'0')+'-'+part+'.svg'];
 }
+/** 익명 글의 얼굴 자리: 게임의 팬 계정 그림 가운데 글마다 같은 것. */
+export function anonArt(key:string) {
+  const icons=Object.keys(art).filter(k=>k.endsWith('-icon.svg')).sort();
+  let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))%9973;
+  return art[icons[h%icons.length]!];
+}
 export function scraps(s:GameState) {
   const posts=pulseView(s,R,200);
   return (s.feed?.scraps??[]).flatMap(id=>{

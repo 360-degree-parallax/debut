@@ -1,0 +1,9 @@
+{
+  "_about": "DEC-199: 검수를 연속으로 성공하면 받는 사진. 유료 소장컷(data/pulse-photos.json)과 겹치지 않는 기존 그림만. 가안.",
+  "members": {
+    "T01": ["art/link-live/T01.webp", "art/story/T01-0.webp", "art/story/T01-1.webp"],
+    "T02": ["art/link-live/T02.webp", "art/story/T02-0.webp", "art/story/T02-1.webp"],
+    "T03": ["art/link-live/T03.webp", "art/story/T03-0.webp", "art/story/T03-1.webp"],
+    "T20": ["art/link-live/T20.webp", "art/story/T20-0.webp", "art/story/T20-1.webp"]
+  }
+}

@@ -87,7 +87,7 @@ function DDayText({ r }: { r: ResView['dday'] }) {
   return <em class="hm-dd">{`${r.year}년차`}</em>;
 }
 
-/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · BUZZ · SCOOP · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
+/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · PULSE · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
 function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
   const pending = alert && !!attendBadge(useWallet());
   return (

@@ -95,7 +95,7 @@ async function verify(width,height){
     await back();
     await visible('.lkx-faces');
     await tab('PULSE');
-    await tap('[data-pulse-hub]');
+    await tap('[data-pulse-saved]');
     await visible('.pu-layer');
     await store();
     await visible(shelf);

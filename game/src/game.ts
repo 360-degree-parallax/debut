@@ -1,4 +1,5 @@
 import { finishPersonalDay } from './core/week-plan';
+import { withRelDelta } from './core/rel-delta';
 import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy } from './core/weekend-room';
 import {deliverStory} from './core/story-channels';
 import {normalizeWeeklyFanMail} from './core/hand';
@@ -610,9 +611,12 @@ export const act = logged({
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);
     const rng = new Rng(st.rng);
-    const r = chooseIncident(st, uid, opt, rng, R);
-    st.rng = rng.state;
-    if (r) onIncident(st, r, before);
+    const r = withRelDelta(st, R, () => {
+      const out = chooseIncident(st, uid, opt, rng, R);
+      st.rng = rng.state;
+      if (out) onIncident(st, out, before);
+      return out;
+    });
     syncFixed(st, R); // 급한 사건을 정리한 뒤에야 튜토리얼 LINK(DEC-114)
     return r;
   },
