@@ -545,6 +545,12 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
     introLog(st,'intro:'+id,room,view.lines.filter(l=>l.who==='manager'||l.who===room||room==='group'&&l.who).map(l=>[l.who,l.text]));
   }
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
+  if(weekly(st)&&id==='d3.night'){
+    for(const room of ['ceo','T01']){
+      const rows=view.lines.filter(l=>l.page==='link'&&(l.who===room||room==='T01'&&l.who==='manager'));
+      introLog(st,'intro:w03:'+room,room,rows.map(l=>[l.who,l.text]));
+    }
+  }
   if(weekly(st)&&id==='d1.greet'&&st.firstWeek08)st.firstWeek08.video=true;
   if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[],after:view.after.slice(0,week08.morning.after.length)}, st.day*1440+543);
   if(st.firstWeek08 && id==='d3.files')introLog(st,'intro:files','T01',[['T01',`영상 11개 · 내부 공유　${st.group.name}_표승재.mp4`]]);
@@ -801,6 +807,6 @@ export function editIntro(s:GameState, action:'profile'|'team'|'ask'|'name'|'gro
 function introLog(s:GameState,id:string,room:string,rows:[string,string][]){
  const chat=ensureChat(s),at=absNow(s),group=room==='group';
  if(chat.threads.some(t=>t.id===id))return;
- chat.threads.push({id,tpl:id,room,kind:group?'group':'member',members:group?s.members.map(m=>m.id):[room],at,
+ chat.threads.push({id,tpl:id,room,kind:group?'group':room==='ceo'?'outsider':'member',members:group?s.members.map(m=>m.id):room==='ceo'?[]:[room],at,
    lines:rows.map(([from,text])=>({from,text,at})),turn:-1,status:'done',chosen:[],vars:{},read:true});
 }

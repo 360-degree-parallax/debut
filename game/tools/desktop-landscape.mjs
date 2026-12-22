@@ -12,7 +12,7 @@ try {
   page.on('pageerror',err=>errors.push(err.message));
   await page.goto(new URL('?seed=12345',process.argv[2]).href);
   const game=page.frameLocator('iframe[title=DEBUT]');
-  await game.locator('#hire-name').fill('한결');
+  await game.locator('.start-photo').evaluate(img=>img.decode());
   await game.locator('.pro-gender button').first().click();
   async function fit(width,height){
     await page.setViewportSize({width,height});
@@ -24,11 +24,9 @@ try {
     });
   }
   await fit(1363,800);
-  assert.equal(await game.locator('#hire-name').inputValue(),'한결');
+  assert.equal(await game.locator('.pro-gender button').first().getAttribute('aria-pressed'),'true');
   await game.locator('.start-go').click();
-    await throughIntro(game);
-  await game.getByPlaceholder('그룹 이름').fill('여름소년');
-  await game.locator('.start-go').click();
+  await throughIntro(game,()=>fit(1897,850));
   await game.locator('.ph-switch').click();
   for(const [w,h] of [[1897,850],[1920,1080],[1363,800],[2560,1080],[768,1024],[844,390]]){
     await fit(w,h);
