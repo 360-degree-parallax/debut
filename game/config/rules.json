@@ -3838,6 +3838,16 @@
     }
   },
   "weekBlocks": {
+    "milestones": {
+      "value": [ { "at": 6, "task": "field_shoot" }, { "at": 12, "task": "field_escort" } ],
+      "status": "가안",
+      "source": "DEC-196(2026-12-22 사용자, A안) — 데뷔 전 인기가 6 · 12에 처음 닿으면 화보 촬영 · 방송국 동행 제안이 각각 한 번 확실히 들어옴. 데뷔 평가 기준 18(opening.debutStage)의 중간 목표. 눈금 값은 가안"
+    },
+    "shortformPopularity": {
+      "value": 0.2,
+      "status": "가안",
+      "source": "DEC-196(2026-12-22) — 주간 블록 「숏폼 촬영」 성공 시 멤버 한 명 · 한 칸당 데뷔 전 인기. 2일 · 네 명이면 약 +3.2로 자체 콘텐츠보다 작음. 다른 길의 카메라 · 무대 장악 연습에는 적용 안 함(측정: 08-spec/systems/balance-plan.md §2)"
+    },
     "_about": "주간 일정 A+B(09-handoff/weekly-ab.md · DEC-173). 평일 3블록(월·화 / 수·목 / 금)이 그 날짜의 오전 · 오후 칸을 같은 활동으로 채운다(src/core/week-blocks.ts). 성장 · 비용 · 체력 값은 기존 업무 정의(tasks.json · hand.json)를 그대로 쓰고 여기에는 새 수치를 두지 않는다.",
     "defaultFocus": {
       "value": { "T01": "dance", "T02": "vocal", "T03": "charm", "T20": "rap" },

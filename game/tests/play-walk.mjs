@@ -207,11 +207,11 @@ try {
     if (k.page === 'weekend' && await click(visible('.wke-action'), '주말 「' + (await label(visible('.wke-action'))) + '」')) return true;
     // 11. 주간표
     if (k.page === 'weekly-planner') {
-      if (k.scene === 'activity') { if (await click(visible('.wb-list .wb-cta'), '활동 배정하기 →')) return true; }
+      if (k.scene === 'activity') { if (await click(visible('.wkd-side .wb-cta'), '활동 배정하기 →')) return true; }
       else {
         const cta = L('footer .wb-cta');
         if (await cta.count() && !(await cta.first().isDisabled())) { if (await click(cta, '이번 주 일정 확정 ✓')) return true; }
-        if (await click(L('.wb-card:has-text("일정 추가")'), '빈 칸 열기(＋ 일정 추가)')) return true;
+        if (await click(L('.wb-card.week-art.is-empty'), '빈 칸 열기(＋ 일정 추가)')) return true;
       }
     }
     // 12. LINK 대화

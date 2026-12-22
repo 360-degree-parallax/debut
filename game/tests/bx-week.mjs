@@ -58,7 +58,7 @@ try {
       assert.ok(await p.locator('.wb-cta').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight+1));
     };
     await open();
-    await p.locator('.week-tickets').waitFor();
+    await p.locator('.wb-overview').waitFor();
 
     await p.locator('.wb-event').click();
     assert.match(await p.locator('.wb-events').innerText(),/표승재.*70분/);
@@ -87,6 +87,7 @@ try {
     await p.locator('[data-gain=yes] span').first().waitFor();
     await p.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await p.locator('[data-gain=yes] span').first().evaluate(e=>getComputedStyle(e).animationName),'none');
+    await p.locator('.wkd-menu summary').click();
     await click('칸별 편집');
     await p.locator('.wa-grid').waitFor();
     assert.deepEqual(errors,[]);

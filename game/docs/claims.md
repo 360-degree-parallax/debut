@@ -4,6 +4,7 @@ Claude · Codex가 지금 고치는 파일을 적는다. 끝나면 줄을 지운
 
 | 누가 | 기능 | 파일 | 시작 |
 |---|---|---|---|
+| Claude | DEC-196 주간 일정(로컬 커밋, 미푸시) | `src/ui/WeekBlocks.tsx` · `WeekPick.tsx` · `week-delta.ts` · `week-blocks.css` · `src/core/week-preview.ts` · `week-blocks.ts` · `week-growth.ts` · `hand.ts` · `tasks.ts` · `config/rules.json` | 2026-12-22 |
 | — | 이 표에 남아 있던 두 점유 항목은 병합 완료 | 열린 PR의 점유는 각 PR의 「맡은 범위」 참고 | — |
 
 완료 근거: [#230](https://github.com/360-degree-parallax/debut/pull/230) · [#242](https://github.com/360-degree-parallax/debut/pull/242). 이 정리는 다른 열린 PR의 점유를 해제하지 않는다.

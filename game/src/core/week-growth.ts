@@ -38,8 +38,8 @@ export function practiceRange(s:GameState,j:Job,id:string,R:Rules,requested?:Ski
   return {gain,drain:Math.round(drain)};
  });
  const lo=Math.min(...results.map(v=>v.gain)),hi=Math.max(...results.map(v=>v.gain));
- const cap=Math.max(raw,m.potential.ceiling[axis]);
- return {axis,now,min:points(Math.min(cap,raw+lo),R),max:points(Math.min(cap,raw+hi),R),
+ // 예상은 성장 한계에서 끊지 않는다(끊긴 값이 곧 한계를 드러냄).
+ return {axis,now,min:points(Math.min(100,raw+lo),R),max:points(Math.min(100,raw+hi),R),
   lowDrain:Math.min(...results.map(v=>v.drain)),highDrain:Math.max(...results.map(v=>v.drain))};
 }
 
@@ -59,8 +59,8 @@ export function growthReport(s:GameState,w:StudioState,R:Rules,final=false){
      slots.add(day+'-'+index);
     }
    }
-   const cap=Math.max(now,points(m.potential.ceiling[axis],R));
-   return {axis,start:start===undefined?null:points(start,R),now,min:Math.min(cap,now+lo),max:Math.min(cap,now+hi)};
+   const top=points(100,R);
+   return {axis,start:start===undefined?null:points(start,R),now,min:Math.min(top,now+lo),max:Math.min(top,now+hi)};
   });
   const done=w.receipts.filter(r=>r.day%7<5&&participants(s,{task:r.task,approach:r.approach??'',members:r.members}).includes(m.id));
   return {id:m.id,name:m.name,estimated,slots:[...slots],done:done.length};
