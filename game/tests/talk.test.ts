@@ -1,8 +1,9 @@
 // DEC-138 톡 보상 · 관계 세 값 공개: 시작값 · 선택지 전수 기술 · 총 2점 교체 · 하루 경험 한도 · 관계 100이어도 경험 · 올바른 멤버만 · 중복 지급 없음 · 대표 신임 불변 · 수첩 공개 화면.
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
-import { CHAT, absNow, ensureChat, replyChat, sendFirst, threadOptions } from '../src/core/chat';
+import { CHAT, absNow, ensureChat, replyChat, replyReward, sendFirst, threadOptions } from '../src/core/chat';
 import type { ChatThread } from '../src/core/chat-model';
+import { isLifeThread } from '../src/core/link-life';
 import { callSkill, replyHint, replySkill } from '../src/core/hint';
 import { SKILL_NAME } from '../src/core/manager';
 import type { GameState } from '../src/core/model';
@@ -83,7 +84,8 @@ describe('모든 선택지에 기술이 붙음(전수)', () => {
           const o = threadOptions(st, t)[0];
           if (!o) break;
           const m = replyKeyOf(st, t, o.id);
-          if (m) expect(keys.has(m) || m.endsWith(':line'), m).toBe(true);
+          if (isLifeThread(t)) expect(replyReward(st,t,o.id,R)).toBeNull();
+          else if (m) expect(keys.has(m) || m.endsWith(':line'), m).toBe(true);
           if (!replyChat(st, t.id, o.id, R)) break;
         }
       }

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { voice, groupSpeech, CHAT } from '../src/core/chat';
+import { deserialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
 import chatJson from '../data/chat.json';
 import eventsJson from '../data/link-events.json';
@@ -61,11 +62,23 @@ describe('매니저 호칭 · 멤버별', () => {
     expect(pick('T01', { form: 'third' })).toBe('우리 매니저님');
     for (const r of [0, 0.3, 0.99]) expect(pick('T01', {}, r)).not.toMatch(/누나|누님|맨님/);
   });
-  it('도하: LINK에서는 맨님, 대면에서는 누나, 둘이 섞이지 않음', () => {
-    expect(Object.keys(opts('T03')).sort()).toEqual(['매니저님', '맨님']);
+  it('도하: LINK에서는 매니저님, 대면에서는 허용된 누나 호칭도 쓴다', () => {
+    expect(opts('T03')).toEqual({ 매니저님: 100 });
     expect(Object.keys(opts('T03', { channel: 'face' })).sort()).toEqual(['누나', '매니저님', '서연 누나']);
     expect(pick('T03', { channel: 'face' }, 0.5)).toBe('누나');
-    expect(pick('T03', {}, 0.5)).toBe('맨님');
+    expect(pick('T03', {}, 0.5)).toBe('매니저님');
+    expect(pick('T03', { need: false })).toBe('');
+  });
+  it('이전 대사의 호칭을 한 번만 바꾸며 플레이어 문장은 그대로 둔다', () => {
+    const st = start();
+    expect(voice(st,'T03','매니저님, 맨님 여기 봐요.',{},'address',R)).toEqual(['매니저님 여기 봐요.']);
+    expect(voice(st,'T03','여기 봐요.',{},'address',R)).toEqual(['여기 봐요.']);
+    st.inbox.push(
+      { id:'older',day:0,minute:480,channel:'dm',from:'T03',to:'manager',text:'저희 맨님 어디 가셨어요?',read:true },
+      { id:'mine',day:0,minute:480,channel:'dm',from:'manager',to:'group',text:'맨님이라고 썼어.',read:true },
+    );
+    const loaded = deserialize(JSON.stringify({...st,version:20}));
+    expect(loaded.inbox.map(m=>m.text)).toEqual(['매니저님 어디 가셨어요?','맨님이라고 썼어.']);
   });
   it('준희: 누님은 부탁 · 기쁨 · 감사 말맛에서만, 사과 · 진지한 장면에선 빠짐', () => {
     expect(opts('T20')).toEqual({ 매니저님: 12, '서연 누나': 6, 누나: 82 }); // 누님 빠진 85를 다시 맞춤
@@ -73,11 +86,11 @@ describe('매니저 호칭 · 멤버별', () => {
     for (const tone of ['apology', 'serious'] as const) expect(opts('T20', { tone })['누님']).toBeUndefined();
   });
   it('초기 비중표 그대로(조건이 다 맞을 때)', () => {
-    expect(opts('T03', { channel: 'face', tone: 'plain' }).누나).toBe(Math.round((45 / 60) * 100)); // 맨님(LINK 전용)이 빠지면 합 60
+    expect(opts('T03', { channel: 'face', tone: 'plain' }).누나).toBe(75);
     const all = (id: string) => Object.fromEntries(R.linkVoice.addressWeights[id]!.map((o) => [o.text, o.w]));
     expect(all('T02')).toEqual({ 매니저님: 20, '{이름} 누나': 55, 누나: 25 });
     expect(all('T01')).toEqual({ 매니저님: 70, '우리 매니저님': 30 });
-    expect(all('T03')).toEqual({ 매니저님: 10, '{이름} 누나': 5, 누나: 45, 맨님: 40 });
+    expect(all('T03')).toEqual({ 매니저님: 17, '{이름} 누나': 8, 누나: 75 });
     expect(all('T20')).toEqual({ 매니저님: 10, '{이름} 누나': 5, 누나: 70, 누님: 15 });
   });
   it('단톡 · 공식 업무 · 회사 밖만 허용 · 철회 · 여성이 아닌 매니저 · 호칭 불필요 턴', () => {
@@ -93,9 +106,9 @@ describe('매니저 호칭 · 멤버별', () => {
   it('이름을 정하지 않았으면 이름이 들어가는 말이 안 나옴', () => {
     for (const id of R.linkVoice.firstTeam) for (const r of [0, 0.2, 0.5, 0.8, 0.99]) expect(pick(id, { managerName: null }, r)).not.toMatch(/undefined|\{|^ /);
   });
-  it('제삼자 지칭: 태건 우리 매니저 · 도하 저희 맨님 · 준희 우리 누나(호칭 허용이 있을 때만), 아니면 매니저님', () => {
+  it('제삼자 지칭: 도하는 매니저님, 태건과 준희는 허용된 표현을 쓴다', () => {
     expect(pick('T02', { form: 'third' })).toBe('우리 매니저');
-    expect(pick('T03', { form: 'third' })).toBe('저희 맨님');
+    expect(pick('T03', { form: 'third' })).toBe('매니저님');
     expect(pick('T20', { form: 'third' })).toBe('우리 누나');
     expect(pick('T20', { form: 'third', permit: 'none' })).toBe('매니저님');
     expect(pick('T20', { form: 'third', channel: 'official' })).toBe('매니저님');
@@ -243,8 +256,8 @@ describe('AI 대화 지시문', () => {
     expect(new Set(R.linkVoice.firstTeam.map((id) => g(id))).size).toBe(4);
     expect(g('T03')).toContain('ㅎㅎ를 쓰지 않는다');
     const allowed = (t: string) => t.split('\n').find((l) => l.startsWith('매니저를 직접 부를 때'))!;
-    expect(allowed(g('T03'))).toContain('맨님');
-    expect(allowed(g('T03', { channel: 'face' }))).not.toContain('맨님');
+    expect(allowed(g('T03'))).toBe('매니저를 직접 부를 때 허용된 말: 매니저님. 호칭이 필요 없는 말은 생략한다.');
+    expect(g('T03')).not.toContain('맨님');
     expect(g('T01')).toContain('매니저님을 유지');
     expect(g('T20', { permit: 'none' })).toContain('허용된 말: 매니저님');
     expect(allowed(g('T20', { permit: 'none' }))).not.toContain('누나');

@@ -1,3 +1,4 @@
+import { LinkShare } from '../LinkShare';
 import {greetingDay} from '../../core/weekly-prologue';
 import {SeriesDoor} from '../Series';
 import { useWide } from '../link-wide';
@@ -196,7 +197,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
               </div>
             </div>
             {reader&&<div key={article?.message.id} class="read-body" onClick={()=>{if(article&&!article.message.read)openArticle(article.message.id)}}>
-              {article&&<ScoopDetail a={article}>{article.incident&&item(article.message)}</ScoopDetail>}
+              {article&&<ScoopDetail a={article}>{article.incident?item(article.message):<LinkShare s={s} run={run} share={{kind:'news',id:article.message.id}} title={article.title} />}</ScoopDetail>}
             </div>}
             </div>
           ) : (
@@ -230,7 +231,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
         <div class="pu-layer">
           {top.t==='buzz' && <BuzzDetail key={top.id} id={top.id} s={s} run={run} close={pop}/>}
           {top.t === 'article' && <Screen key={top.id} title="SCOOP" back={pop}>
-            {article ? <ScoopDetail a={article}>{article.incident && item(article.message)}</ScoopDetail> : P.scoop.empty}
+            {article ? <ScoopDetail a={article}>{article.incident?item(article.message):<LinkShare s={s} run={run} share={{kind:'news',id:article.message.id}} title={article.title} />}</ScoopDetail> : P.scoop.empty}
           </Screen>}
           {stack.map((layer,i)=>layer.t==='post'&&<div class="gp-layer" key={'post'+i} hidden={layer!==top}>
             <PostScreen s={s} run={run} id={layer.id} nav={nav} back={pop}/>
@@ -577,6 +578,7 @@ function PostScreen({ s, run, id, nav, back }: { s: GameState; run:Run; id: stri
       {!p ? <p class="pu-empty">{P.empty.feed}</p> : (
         <>
           <PostRow p={p} nav={nav} detail />
+          <LinkShare s={s} run={run} share={{kind:'post',id}} title={p.text} />
           {p.quote?.fan&&<button class="ot-reply" onClick={()=>nav.openFan(p.quote!.fan!)}>{p.quote.author} 프로필 보기 ›</button>}
           <div class="pu-counts">
             <span class="pr"><ReactIcon kind="like" /><b><Num value={p.likes} /></b></span>

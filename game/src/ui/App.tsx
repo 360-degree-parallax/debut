@@ -71,7 +71,7 @@ import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
 import { canChooseSpeed } from '../core/edition';
 import { release } from './edition-store';
 import { WR, attendBadge, useWallet } from './wallet-store';
-import { menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
+import { LINK_ROOM_EVENT, menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import { isBlocked, offerPurchase } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
@@ -348,6 +348,17 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     if (t.focus) setTimeout(() => document.querySelector(t.focus === 'casting' ? '.casting' : '.pane-today .choices:not(.fw-acts)')?.scrollIntoView({ block: 'start' }), 60);
   };
   /** 홈 소식 · 사건에서 연 LINK 방: 뒤로 가면 홈으로. */
+  useEffect(() => {
+    const openLink = (e: Event) => {
+      const room = (e as CustomEvent<unknown>).detail;
+      if (chatLocked || typeof room !== 'string' || !room) return;
+      setChatWant(current => ({ room, n: (current?.n ?? 0) + 1 }));
+      setTab('chat');
+      scrollTo(0, 0);
+    };
+    window.addEventListener(LINK_ROOM_EVENT, openLink);
+    return () => window.removeEventListener(LINK_ROOM_EVENT, openLink);
+  }, [chatLocked]);
   const goRoomHome = (room: string) => { if (chatLocked) return; setChatWant({ room, n: (chatWant?.n ?? 0) + 1, home: true }); setTab('chat'); scrollTo(0, 0); };
 
   useEffect(() => {

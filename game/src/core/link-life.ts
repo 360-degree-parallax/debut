@@ -1,0 +1,243 @@
+import raw from '../../data/link-life.json';
+import { absNow, arrived, CHAT, chatOpen, ensureChat, invitedGroup, isClosed, linkOpen, roomTail } from './chat';
+import type { ChatThread } from './chat-model';
+import type { Rules } from './config';
+import { GROUP_SHOT } from './gallery';
+import { hasBlocking } from './incidents';
+import type { GameState } from './model';
+import { render } from '../text/josa';
+
+export type LinkLifeReaction = 'heart' | 'laugh' | 'surprise';
+export type LinkLifeShare = { kind: 'photo' | 'post' | 'news'; id: string };
+type Scene = { id: string; room: string; source: string; title: string; lines: string[];
+  trigger?: 'slot' | 'morning' | 'night'; afterDay?: number;
+  choices: { text: string; reply: string[]; follow?: { text: string; reply: string[] } }[] };
+type Choice = { id: string; label: string; line: boolean };
+const stories: readonly Scene[] = raw.stories;
+const oldGroup = 'oldgroup';
+const invitation = 'j_trainee_group';
+const knownRooms = new Set(['crew', 'senior', 'trainer', 'writer', 'planner', 'producer']);
+
+interface Progress {
+  used: string[];
+  pushDay?: number;
+  pushWeek?: { week: number; count: number };
+  sources?: string[];
+  invitation?: 'pending' | 'accepted' | 'declined';
+}
+const progress = (s: GameState): Progress => (ensureChat(s).life ??= { used: [] });
+const enabled = (s: GameState, R: Rules) => chatOpen(s,R) && linkOpen(s,R) && arrived(s,{at:absNow(s)});
+const isInvite = (t: ChatThread) => t.tpl === invitation;
+export const isLifeThread = (t: ChatThread) => t.kind==='life' || isInvite(t);
+const fill = (s: GameState, text: string, room: string) => render(text, {
+  그룹: s.group.name, 회사: s.company.name,
+  이름: s.members.find(m=>m.id===room)?.name ?? '',
+}) ?? text;
+
+export function linkLifeSection(t: ChatThread): 'invite' | 'junk' | 'chat' | 'archived' {
+  if (isInvite(t) && t.status==='ignored') return 'archived';
+  if (isInvite(t) && t.status!=='done') return 'invite';
+  if (!isInvite(t) && (t.kind === 'junk' || t.room === 'junk')) return 'junk';
+  return 'chat';
+}
+
+export function linkLifeRooms(s: GameState, R: Rules): string[] {
+  if (!enabled(s,R)) return [];
+  const contacts = new Set((s.chat?.threads ?? []).filter(t=>knownRooms.has(t.room) && !t.life && arrived(s,t)).map(t=>t.room));
+  if (s.chat?.life?.invitation === 'accepted') contacts.add(oldGroup);
+  return [...contacts];
+}
+
+export function linkLifeShareRooms(s: GameState, R: Rules): string[] {
+  if (!enabled(s,R)) return [];
+  return [...s.members.filter(m=>!isClosed(s,m.id)).map(m=>m.id),
+    ...(invitedGroup(s) || s.chat?.threads.some(t=>t.room==='group' && arrived(s,t)) ? ['group'] : []),
+    ...linkLifeRooms(s,R)];
+}
+
+function add(s: GameState, room: string, scene?: Scene, share?: LinkLifeShare): ChatThread {
+  const ch = ensureChat(s), at = Math.max(absNow(s),roomTail(s,room));
+  const t: ChatThread = {
+    id: `life:${ch.seq++}`, tpl: `life:${scene?.id ?? 'share'}`, life: scene?.id,
+    room, kind: 'life', members: [], at, lines: [], read: false,
+    turn: scene?.choices.length ? 0 : -1, status: scene?.choices.length ? 'wait' : 'done', chosen: [], vars: {},
+  };
+  if (share) t.lines.push({ at, from: 'manager', text: shareTitle(s,share)!, share });
+  else t.lines.push(...(scene?.lines ?? []).map(text=>({ at, from: room, text: fill(s,text,room) })));
+  t.read = !!share || !t.lines.length;
+  ch.threads.push(t);
+  if (scene) progress(s).used.push(scene.id);
+  return t;
+}
+
+function eligible(s: GameState, scene: Scene) {
+  return s.day >= (scene.afterDay ?? 0) && !s.chat?.life?.used.includes(scene.id);
+}
+const waits = (s: GameState, room: string) =>
+  s.chat?.threads.some(t=>t.room===room && t.status==='wait' && arrived(s,t)) ?? false;
+const starter = (s: GameState, room: string) =>
+  stories.find(d=>d.room===room && !d.lines.length && d.choices.length && eligible(s,d) &&
+    (d.source==='daily' || (d.source=== 'j_gym' || d.source==='j_luck') &&
+      (s.chat?.life?.sources?.includes(d.source) || s.chat?.threads.some(t=>t.tpl===d.source && arrived(s,t)))));
+
+export function rememberLifeSources(s: GameState): void {
+  const found = s.chat?.threads.filter(t=>(t.tpl==='j_gym' || t.tpl==='j_luck') && arrived(s,t)) ?? [];
+  if (!found.length) return;
+  const p = progress(s);
+  p.sources = [...new Set([...(p.sources ?? []), ...found.map(t=>t.tpl)])];
+}
+
+export function canStartLinkLife(s: GameState, R: Rules, room: string): boolean {
+  return linkLifeShareRooms(s,R).includes(room) && !waits(s,room) && !!starter(s,room);
+}
+export function startLinkLife(s: GameState, R: Rules, room: string): boolean {
+  const scene = starter(s,room);
+  if (!scene || !canStartLinkLife(s,R,room)) return false;
+  add(s,room,scene);
+  return true;
+}
+
+const mailScene = (s: GameState, room: string) =>
+  stories.find(d=>d.room===room && d.source==='mail' && !d.lines.length && d.choices.length && eligible(s,d));
+export function linkLifeMailRooms(s: GameState, R: Rules): string[] {
+  return linkLifeShareRooms(s,R).filter(room=>!waits(s,room) && !!mailScene(s,room));
+}
+export function startLinkLifeMail(s: GameState, R: Rules, room: string): boolean {
+  const scene = mailScene(s,room);
+  if (!scene || !linkLifeMailRooms(s,R).includes(room)) return false;
+  add(s,room,scene);
+  return true;
+}
+
+function shareTitle(s: GameState, share: LinkLifeShare): string | undefined {
+  const now = absNow(s);
+  if (share.kind==='photo' && share.id===GROUP_SHOT && (s.gallery?.[share.id]?.at ?? Infinity)<=now) return '첫 합동 연습 사진';
+  if (share.kind==='post') return s.feed?.posts.find(p=>p.id===share.id && p.at<=now && !p.rx?.pending)?.text;
+  if (share.kind==='news') {
+    const id = share.id.replace(/^msg:/,'');
+    return s.inbox.find(m=>m.id===id && m.channel==='news' && !m.incident && m.day*1440+m.minute<=now)?.text.split('\n')[0];
+  }
+}
+export function canShareLink(s: GameState, share: LinkLifeShare): boolean {
+  return shareTitle(s,share) !== undefined;
+}
+export function shareLink(s: GameState, R: Rules, room: string, share: LinkLifeShare): boolean {
+  if (!linkLifeShareRooms(s,R).includes(room) || !canShareLink(s,share)) return false;
+  const already = s.chat?.threads.some(t=>t.room===room && Math.floor(t.at/1440)===s.day &&
+    t.lines.some(l=>l.share?.kind===share.kind && l.share.id===share.id));
+  if (already) return false;
+  const scene = !waits(s,room) ? stories.find(d=>d.room===room && d.source===share.kind && eligible(s,d)) : undefined;
+  add(s,room,scene,share);
+  return true;
+}
+
+export function linkLifeReaction(s: GameState, threadId: string, lineIndex: number): LinkLifeReaction | undefined {
+  return s.chat?.threads.find(t=>t.id===threadId)?.lines[lineIndex]?.reaction;
+}
+export function canReactLink(s: GameState, threadId: string, lineIndex: number): boolean {
+  const t = s.chat?.threads.find(x=>x.id===threadId);
+  const line = t?.lines[lineIndex];
+  return !!t && !!line && arrived(s,t) && linkLifeSection(t)==='chat' && t.kind!=='call' &&
+    !['manager','system'].includes(line.from) && (!line.kind || line.kind==='photo' || line.kind==='voice');
+}
+export function reactLink(s: GameState, threadId: string, lineIndex: number, reaction: LinkLifeReaction): boolean {
+  if (!['heart','laugh','surprise'].includes(reaction) || !canReactLink(s,threadId,lineIndex)) return false;
+  const line = s.chat!.threads.find(t=>t.id===threadId)!.lines[lineIndex]!;
+  if (line.reaction === reaction) delete line.reaction;
+  else line.reaction = reaction;
+  return true;
+}
+
+function selected(t: ChatThread, scene?: Scene) {
+  return scene?.choices[Number(t.chosen[0]?.slice(1))];
+}
+export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
+  if (isInvite(t)) return [{id:'join',label:'참여하기',line:false},{id:'decline',label:'참여하지 않기',line:true}];
+  const scene = stories.find(d=>d.id===t.life);
+  if (t.turn===1) {
+    const follow = selected(t,scene)?.follow;
+    return follow ? [{id:'follow',label:fill(s,follow.text,t.room),line:false},{id:'close',label:'여기까지',line:true}] : [];
+  }
+  return [...(scene?.choices ?? []).map((c,i)=>({id:`r${i}`,label:fill(s,c.text,t.room),line:false})),
+    {id:'close',label:'여기까지',line:true}];
+}
+export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean {
+  const at = Math.max(absNow(s),roomTail(s,t.room));
+  t.read = true;
+  t.chosen.push(choice.id);
+  if (isInvite(t)) {
+    progress(s).invitation = choice.id==='join' ? 'accepted' : 'declined';
+    t.status = choice.id==='join' ? 'done' : 'ignored';
+    t.turn = -1;
+    if (choice.id==='join') {
+      const scene = stories.find(d=>d.room===oldGroup && d.source===invitation && eligible(s,d));
+      if (scene) add(s,oldGroup,scene);
+    }
+    return true;
+  }
+  const c = selected(t,stories.find(d=>d.id===t.life));
+  if (choice.id!=='close') t.lines.push({at,from:'manager',text:choice.label});
+  const reply = t.turn===0 ? c?.reply : choice.id==='follow' ? c?.follow?.reply : undefined;
+  if (reply) t.lines.push(...reply.map(text=>({at,from:t.room,text:fill(s,text,t.room)})));
+  t.turn = t.turn===0 && c?.follow ? 1 : -1;
+  t.status = t.turn===1 ? 'wait' : 'done';
+  return true;
+}
+
+export function placeLifeInvite(s: GameState, t: ChatThread): void {
+  const p = progress(s);
+  if (p.invitation) {
+    const existing = s.chat?.threads.find(x=>x.room===oldGroup && isInvite(x));
+    if (existing!==t && p.invitation==='pending' && existing && t.at<existing.at) {
+      existing.at=t.at;
+      existing.lines=t.lines.map(l=>({...l,from:oldGroup}));
+    }
+    return;
+  }
+  const day = Math.floor(t.at/1440);
+  t.kind = 'life';
+  t.room = oldGroup;
+  t.lines.forEach(l=>{l.from=oldGroup;});
+  t.status = 'wait';
+  t.turn = 0;
+  p.invitation = 'pending';
+  recordPush(p,day);
+  ensureChat(s).threads.push(t);
+}
+
+function recordPush(p: Progress, day: number): void {
+  const week = Math.floor(day/7);
+  p.pushDay = day;
+  p.pushWeek = {week,count:p.pushWeek?.week===week ? p.pushWeek.count+1 : 1};
+}
+
+export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'night', members: readonly string[] = []): void {
+  if (!enabled(s,R)) return;
+  const ch = ensureChat(s);
+  const p = progress(s);
+  rememberLifeSources(s);
+  const legacy = ch.threads.filter(t=>isInvite(t) && t.room==='junk');
+  if (legacy.length) {
+    ch.threads = ch.threads.filter(t=>!legacy.includes(t));
+    for (const t of legacy) placeLifeInvite(s,t);
+  }
+  const week = Math.floor(s.day / 7);
+  if (p.pushDay===s.day || p.pushWeek?.week===week && p.pushWeek.count>=2) return;
+  if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
+  if (!p.invitation && trigger==='night') {
+    const item = CHAT.junk.find(j=>j.id===invitation);
+    const at = absNow(s);
+    if (item) placeLifeInvite(s,{id:`life:${ch.seq++}`,tpl:invitation,kind:'life',room:oldGroup,at,
+      members:[],lines:[{at,from:oldGroup,text:item.text}],turn:0,status:'wait',read:false,chosen:[],vars:{}});
+    return;
+  }
+  if (!p.invitation) return;
+  if (p.invitation==='pending' && !ch.threads.some(t=>isInvite(t) && arrived(s,t))) return;
+  const contacts = linkLifeRooms(s,R);
+  const scene = stories.find(d=>d.source==='daily' && d.lines.length && eligible(s,d) && !waits(s,d.room) &&
+    (d.trigger ?? (s.members.some(m=>m.id===d.room) ? 'slot' : 'morning'))===trigger &&
+    (contacts.includes(d.room) || (members.includes(d.room) && !isClosed(s,d.room))));
+  if (!scene) return;
+  add(s,scene.room,scene);
+  recordPush(p,s.day);
+}
