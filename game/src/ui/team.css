@@ -7,12 +7,16 @@
 .tm-row { display: flex; flex-direction: column; gap: 4px; }
 .tm-label { font-size: var(--fs-xs); color: var(--p-text-2); font-weight: var(--fw-medium); }
 .tm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.tm-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--p-line); border-radius: 10px; background: var(--p-btn); color: var(--p-text); font-size: var(--fs-sm); }
-.tm-chip small { font-size: var(--fs-2xs); color: var(--p-muted); }
-.tm-chip.on, .tm-chip.r-main { border-color: var(--p-accent); background: var(--p-accent-soft); }
-.tm-chip.r-lead { border-color: var(--p-line-strong); background: var(--p-surface-2); }
-.tm-chip.r-main small, .tm-chip.on small { color: var(--p-accent); }
-.tm-help { margin-top: 2px; }
+.tm-card :is(.tm-chip, .tm-seg button) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 4px 10px; border: 1px solid var(--fl-line); border-radius: 10px; background: #fff; color: var(--fl-plum); font-size: max(12px, var(--fs-sm)); }
+.tm-chip small { font-size: 12px; color: var(--fl-plum-2); }
+.tm-card :is(.tm-chip.on, .tm-seg button[aria-checked=true]) { border-color: var(--fl-violet); background: var(--fl-violet); color: #fff; font-weight: 700; }
+.tm-card .tm-chip.on small { color: #fff; }
+.tm-segs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 6px; }
+.tm-seg { display: flex; align-items: center; gap: 2px; }
+.tm-seg b { flex: 1; min-width: 40px; font-size: 13px; overflow-wrap: anywhere; }
+.tm-card .tm-seg button { padding: 4px 6px; border-radius: 8px; }
+.tm-moved, .tm-help { margin-top: 2px; font-size: 12px; color: var(--p-text-2); }
+.tm-card .tm-missing { font-size: 13px; font-weight: 700; color: var(--p-text); text-align: center; }
 .tm-ok { min-height: 44px; }
 .tm-redo summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--p-text-2); }
 .tm-redo[open] { display: flex; flex-direction: column; gap: 6px; }

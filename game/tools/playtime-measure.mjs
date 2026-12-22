@@ -187,6 +187,8 @@ for (let it = 0; it < 4000; it++) {
     }
     if (!acted && (await has('.chat-back'))) { await tap(page.locator('.chat-back'), '방 나가기'); acted = 'chatback'; }
     if (!acted && (await has('.mtabs button')) && !(await page.locator('.mtabs button.on', { hasText: '스케줄' }).count()) && !(await has('.mainbtn.go, .studio, .wf-night'))) { await tap(page.locator('.mtabs button', { hasText: '스케줄' }), '스케줄 탭'); acted = 'home'; }
+    if (!acted && (await has('.end-day .end-go:not([disabled])'))) { await tap(page.locator('.end-day .end-go'), '하루 마치기(확인)'); acted = 'endsheet'; }
+    if (!acted && (await has('.end-day [data-end=review] button'))) { await tap(page.locator('.end-day [data-end=review] button'), '검수하러 가기'); acted = 'endreview'; }
     if (!acted && (await has('.wf-night .mainbtn.go'))) { await tap(page.locator('.wf-night .mainbtn.go'), '하루 마치기'); acted = 'night'; }
     if (!acted && (await has('.mainbtn.go'))) { await tap(page.locator('.mainbtn.go'), '주 버튼'); acted = 'mainbtn'; }
     if (!acted && (await has('button:has-text("하루 마치기")'))) { await tap(page.locator('button:has-text("하루 마치기")'), '하루 마치기'); acted = 'endday'; }

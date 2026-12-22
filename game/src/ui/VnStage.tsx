@@ -37,6 +37,8 @@ import '@fontsource/dm-mono/latin-500.css';
 import './vn.css';
 
 export type { VnLine, VnRel } from './vn-logic';
+import { useScenePause } from './ScenePause';
+
 export interface VnCast { id: string; kind: 'member' | 'npc' }
 export interface VnStageProps {
   state?: GameState;
@@ -117,6 +119,11 @@ export function VnStage(p: VnStageProps) {
   const [artOnly, setArtOnly] = useState(false);
   const [menu, setMenu] = useState(false);
   const startY = useRef(0);
+  const hold = useScenePause(root, {title: p.chapter, close: p.onClose, inner: () => {
+    if (artOnly) showArt(false); else if (tab !== null) open(null); else if (menu) setMenu(false); else return false;
+    return true;
+  }});
+  useEffect(() => { if (hold.paused) { setAuto(false); } }, [hold.paused]);
   const [idx, setIdx] = useState(() => bound(p.initialStep));
   const [auto, setAuto] = useState(false); // 자동 넘김은 기본 꺼짐(DEC-150)
 
@@ -194,6 +201,7 @@ export function VnStage(p: VnStageProps) {
     advance();
   };
   const key = (e: KeyboardEvent) => {
+    if (hold.paused) return;
     if (artOnly) {
       if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); showArt(false); }
       return;
@@ -301,7 +309,7 @@ export function VnStage(p: VnStageProps) {
   const chapterDay = header[0]?.match(/^WEEK (\d+)$/)?.[1];
   const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
   return (
-    <div ref={root} class={`${modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} role="dialog" aria-modal="true" aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
+    <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? 'vn-has-ch' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
@@ -366,6 +374,8 @@ export function VnStage(p: VnStageProps) {
         }} />}
       </div>}
       {p.children}
+      {hold.panel}
+      {hold.dialog}
     </div>
   );
 }

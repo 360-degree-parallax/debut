@@ -41,7 +41,7 @@ export function WeekStrip({s,open}:{s:GameState;open:()=>void}){
     <b>{count?'마감 '+count:'주간 일정'} ›</b>
   </button>;
 }
-export function WeekSheet({s,close,review,finish}:{s:GameState;close:()=>void;review:(id:string)=>void;finish?:()=>void}){
+export function WeekSheet({s,close,review}:{s:GameState;close:()=>void;review:(id:string)=>void}){
   const ref=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
     const el=ref.current!;el.showModal();return ()=>el.close();
@@ -59,10 +59,9 @@ export function WeekSheet({s,close,review,finish}:{s:GameState;close:()=>void;re
       {!count&&<p>오늘까지 처리할 일이 없어요.</p>}
       {approvals.map(a=><button class="wf-line" key={a.id} onClick={()=>review(a.id)}>
         <small>PULSE</small><b>{a.title}</b><span>{a.held?'보류 중':'검수'} ›</span></button>)}
-      {finish&&approvals.length>0&&<p>오늘 마감인 게시물 {approvals.length}건을 하나씩 확인해 주세요. 보류한 글은 이 목록에 남아요.</p>}
       {incidents.map(a=><div class="wf-line" key={a.id}><small>답변</small><b>{a.title}</b></div>)}
       {cards.map(c=><div class="wf-line" key={c.id}><small>{c.urgent?'긴급':'카드'}</small><b>{c.title}</b><span>{c.held?'보류 · ':''}오늘까지</span></div>)}
-      {cards.length>0&&<p>{finish?'하루를 마치면 미사용 카드가 만료돼요.':'오늘 쓸 카드는 일정 시작 전에 주간표에 넣어 주세요.'}</p>}
+      {cards.length>0&&<p>오늘 쓸 카드는 일정 시작 전에 주간표에 넣어 주세요.</p>}
       <WeeklyRecord s={s}/>
       <h2>이번 주 일정</h2>
       <div class="wf-cols"><b></b><small>오전</small><small>오후</small></div>
@@ -75,7 +74,6 @@ export function WeekSheet({s,close,review,finish}:{s:GameState;close:()=>void;re
           <b>{label}</b>{items.map((item,index)=><span key={index}>{item}</span>)}</div>;
       })}
     </div>
-    <footer>{finish&&<button class="wf-back" onClick={close}>돌아가기</button>}
-      <button class="wf-next" onClick={finish&&approvals.length?()=>review(approvals[0]!.id):finish??close}>{finish?(approvals.length?'게시물 검수하기':day===6?'다음 주로':'하루 마치기'):'닫기'}　→</button></footer>
+    <footer><button class="wf-next" onClick={close}>닫기　→</button></footer>
   </dialog>;
 }

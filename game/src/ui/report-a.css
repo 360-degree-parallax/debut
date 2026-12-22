@@ -215,24 +215,6 @@
  }
 }
 
-.wrap.app .ws-night-a dialog.ws-sheet:has(.night-check){
-  margin:auto;width:min(81vw,760px);max-height:94dvh;padding:clamp(10px,3dvh,26px);
-  border-radius:18px;background:#faf9ff;color:#30214c;border:1px solid white
-}
-.ws-sheet:has(.night-check)::backdrop{background:#15102d99;backdrop-filter:blur(5px)}
-.wrap.app .ws-sheet:has(.night-check) .ws{gap:2dvh;padding:0}
-.wrap.app .ws-sheet:has(.night-check) .ws-row{font-size:clamp(16px,4.5dvh,24px)}
-.night-check{display:grid;grid-template-columns:repeat(auto-fit,minmax(40%,1fr));gap:1.5vw}
-.night-check section{display:flex;flex-direction:column;gap:1.6dvh;background:#ede9fb;padding:1em;border-radius:14px;font-size:clamp(12px,3.2dvh,17px)}
-.night-check section+section{background:#e4f3fa}
-.night-check section b{font-size:1.06em;color:#603bb7}
-.night-check section+section b{color:#235e82}
-.wrap.app .night-check section p{color:#45395a;margin:0 0 auto;line-height:1.4}
-.wrap.app .night-check section .ws-link{background:#5f3ab5;color:white;display:block;text-align:center;min-height:44px;padding:.5em;border-radius:9px;font-size:1em;font-weight:700}
-.wrap.app .night-check section+section .ws-link{background:#28577e}
-.night-check .ws-accent span,.night-check .ws-accent:empty{display:none}
-.wrap.app .ws .end-anyway{align-self:center;min-height:44px;background:none;color:#514568;font-size:clamp(12px,3.2dvh,16px)}
-
 .wrap.app :is(.ws-night-a,.rv-week-a,.wbook-a) button:is(.ra-line,.ra-tab) {
   min-block-size:44px;
   min-inline-size:44px;

@@ -14,6 +14,8 @@ import {practiceLog} from '../core/day1-practice';
 import {CashFlow} from './CashFlow';
 import {personalDay} from '../core/week-plan';
 import { tryStartDay } from './vigor-store';
+import {EndDaySheet} from './EndDaySheet';
+import {endDayItems} from '../core/end-day';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hasArt } from '../art';
@@ -178,7 +180,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
   s:GameState;member:(id:string)=>void;room:(id:string|null)=>void;finish:()=>void;
   pending:number;children:ComponentChildren;records:ComponentChildren;tutorialLink?:ComponentChildren;
 }) {
-  const [sheet,setSheet]=useState<'cash'|'records'|'confirm'|'practice'|'trend'>();
+  const [sheet,setSheet]=useState<'cash'|'records'|'end'|'practice'|'trend'>();
   const close=()=>setSheet(undefined);
   const followersToday=followerChange(s,R);
   const cards=completed(s), cash=cashToday(s), waiting=waitingRoom(s);
@@ -194,23 +196,26 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
   const dayLog='오전 '+personal(s.day,'am')+'　·　오후 '+personal(s.day,'pm');
   const top=useRef<HTMLDivElement>(null);
   useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0);},[]);
-  const [review,openReview] = useState<string>();
+  const [reviewing,setReviewing] = useState<string>();
   const [showGrades,setGrades]=useState(false);
   const sunday=s.day%7===6&&s.studio?.week===Math.floor(s.day/7);
   const [showWeekly,setShowWeekly]=useState(sunday);
   const [showDetails,setShowDetails]=useState(false);
   const friday=s.day%7===4&&s.studio?.week===Math.floor(s.day/7);
-  const nextPage=()=>{if(friday)setGrades(true);else finish()};
   useEffect(()=>{top.current?.closest('.pane-today')?.scrollTo(0,0)},[showGrades,showDetails,showWeekly]);
+  const due = dueReviews(s);
+  // 남은 일이 없으면 한 번에 마침. 있으면 「하루를 마칠까요?」 한 장(새 날을 열 수 있는지 먼저 확인)
+  const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
+  const end=()=>{if(!remaining.length)finish();else if(tryStartDay(s.day+1,true))setSheet('end')};
+  const [review,openReview] = [reviewing,setReviewing];
+  const endSheet=sheet==='end'&&<EndDaySheet items={remaining} close={close} reply={room} review={openReview} finish={finish}/>;
+  if(review) return <WordReview s={s} run={run} uid={review} origin="오늘의 정산" back={()=>openReview(undefined)}/>;
   if(showGrades&&friday&&s.studio)return <div class="ws night" ref={top}>
     <GrowthSheet s={s} w={s.studio} final/>
     <div class="ws-actions"><button onClick={()=>setGrades(false)}>오늘의 정산</button>
-     <button class="ws-go mainbtn go" onClick={finish}>하루 마치기　›</button></div>
+     <button class="ws-go mainbtn go" onClick={end}>하루 마치기　›</button></div>
+    {endSheet}
   </div>;
-  const due = dueReviews(s);
-  const individual=!!s.firstWeek08&&s.day>=7&&due.length>0;
-
-  if (review) return <WordReview s={s} run={run} uid={review} origin="오늘의 정산" back={()=>openReview(undefined)}/>;
   const reviewLinks = due.map(t=><button class="ws-link" key={t.uid} onClick={()=>{close();openReview(t.uid)}}>
     <small class="ws-accent"><span>오늘 마감 · PULSE</span>{t.heldReview?' · 보류 중':''}</small>
     {s.members.find(m=>m.id===t.member)?.name} 게시물 검수　›
@@ -307,8 +312,9 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
     <div class="ws-actions ra-actions">
       <span class="ra-finish-note">내일　{personalDay(s,s.day+1)?personal(s.day+1,'am'):night.goal.text}</span>
       <button onClick={()=>showDetails?setShowDetails(false):setSheet('records')}>{showDetails?'정산으로 돌아가기':'업무 기록'}</button>
-      <button class="ws-go mainbtn go" onClick={()=>{if(individual)finish();else if(!pending && !due.length)nextPage();else if(tryStartDay(s.day+1,true))setSheet('confirm');}}>{individual?"게시물 검수하기":friday?"주간 성적표":"하루 마치기"}　›</button></div>
-    {sheet&&sheet!=='practice'&&<Sheet title={sheet==='trend'?'최근 7일':sheet==='cash'?'회사 통장':sheet==='records'?(off?'오늘의 개인 일정':'오늘의 업무 기록'):'하루를 마치기 전에'} close={close}>
+      <button class="ws-go mainbtn go" onClick={()=>{if(friday)setGrades(true);else end()}}>{friday?"주간 성적표":"하루 마치기"}　›</button></div>
+    {endSheet}
+    {sheet&&sheet!=='practice'&&sheet!=='end'&&<Sheet title={sheet==='trend'?'최근 7일':sheet==='cash'?'회사 통장':off?'오늘의 개인 일정':'오늘의 업무 기록'} close={close}>
       {sheet==='trend'?<NightAudience s={s}/>:sheet==='cash'?<>
         <CashFlow s={s}/>
         <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
@@ -316,21 +322,10 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
         <Row label="오늘 통장 변동" value={cash.total} unit="원"/>
         <div class="ws-row">현재 잔액<b>{won(s.company.balance)}</b></div>
         <small>하루를 마친 뒤 나가는 고정비는 아직 포함되지 않았어요.</small>
-      </>:sheet==='records'?<>
+      </>:<>
         <DuoResult s={s}/>
         {last&&<p>{last.relationNotes[0]??last.title}</p>}
         {off?<p>{dayLog}</p>:cards.length?records:<p>오늘은 진행한 업무가 없어요.</p>}
-      </>:<>
-        <div class="night-check">
-          {due.length>0&&<section><b>PULSE · 검수 {due.length}건</b>
-            <p>그대로 마치면 원문으로 공개돼요.</p>{reviewLinks}</section>}
-          {waiting?<section><b>LINK · 답장 대기</b>
-            {who?.name && <p>답하지 않으면 멤버가 직접 결정해요.</p>}
-            <button class="ws-link" onClick={()=>{close();room(waiting)}}>{who?.name ? `${who.name}에게 답장하기` : 'LINK에서 답장하기'}　›</button>
-          </section>:pending>0&&<section><b>미처리 사건</b><p>아직 처리하지 않은 사건이 있어요.</p>
-            <button class="ws-link" onClick={close}>돌아가기　›</button></section>}
-        </div>
-        <button class="end-anyway" onClick={()=>{close();nextPage();}}>그대로 하루 마치기　›</button>
       </>}
     </Sheet>}
   </div>;
