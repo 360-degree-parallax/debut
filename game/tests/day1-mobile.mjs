@@ -15,7 +15,6 @@ const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
 try {
   const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await page.goto(process.argv[2]);
-  await page.fill('#hire-name','시연');
   await page.getByText('여성',{exact:true}).click();
   await page.click('.start-go');
   await page.waitForSelector('.sl-reading');

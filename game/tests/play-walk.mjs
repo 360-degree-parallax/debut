@@ -51,7 +51,7 @@ try {
   p.on('pageerror', e => log.errors.push({ at: Math.round((Date.now() - t0) / 1000), message: e.message }));
   const url = new URL(`?dev&layoutProbe&freeze&seed=${SEED}`, server.resolvedUrls.local[0]);
   await p.goto(url.href, { timeout: 90000 });
-  await p.locator('#hire-name').waitFor({ timeout: 60000 });
+  await p.locator('.start-photo').waitFor({ timeout: 60000 });
 
   // ---- 읽기 도우미 ----
   const readKey = () => p.evaluate(async () => {
@@ -140,11 +140,10 @@ try {
   const state = { reviewHold: false, qd: false, phrased: false, week: 0 };
 
   // ---- 시작 양식 ----
-  await p.fill('#hire-name', '한서');
   await p.locator('.pro-gender button').filter({ hasText: '여성' }).click();
   {
     const k = await readKey(); await observe(k, await readView());
-    note('이름 입력(한서) · 여성 선택'); await p.locator('.start-go').click(); note('사원증 확인 →');
+    note('여성 선택'); await p.locator('.start-go').click(); note('사원증 확인 →');
   }
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----

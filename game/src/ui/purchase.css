@@ -1,4 +1,4 @@
-/* 유료판 구매 화면(DEC-189). FANLIGHT 토큰 · 화면 전체. 가로가 넓으면 그림 | 내용 2칸, 세로면 위에서 아래. */
+/* 유료판 구매 화면(DEC-189). FANLIGHT 토큰 · 화면 전체. 폰도 가로 화면만 씀. */
 dialog.buy { position: fixed; inset: 0; width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; border: 0; padding: 0; background: var(--fl-pearl); color: var(--fl-plum); font-family: var(--font-ko); overflow: auto; }
 dialog.buy::backdrop { background: var(--fl-plum); }
 .buy-card { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(110px, 1fr) auto; column-gap: 24px; }
@@ -21,12 +21,6 @@ dialog.buy::backdrop { background: var(--fl-plum); }
 .wrap.app .buy .buy-actions .buy-main, .buy .buy-actions .buy-main { background: var(--fl-violet); border: 1px solid var(--fl-violet); color: #fff; }
 .wrap.app .buy .buy-actions .buy-later, .buy .buy-actions .buy-later { background: #fff; border: 1px solid var(--fl-violet); color: var(--fl-violet); }
 .buy-note { font-size: 12px; color: var(--fl-plum-2); text-align: center; }
-@media (orientation: portrait) {
-  .buy-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; align-content: center; }
-  .buy-art { height: auto; aspect-ratio: 2 / 1; contain: none; }
-  .buy-body, .buy-actions { padding-inline: max(20px, env(safe-area-inset-left)); }
-  .buy-body { align-self: start; padding-top: 20px; }
-}
 @media (orientation: landscape) and (max-height: 430px) {
   .buy h2 { font-size: 19px; }
   .buy-body { padding-block: 6px; }

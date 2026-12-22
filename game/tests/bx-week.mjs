@@ -18,7 +18,7 @@ try {
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(new URL('?dev&layoutProbe&freeze&seed=3',server.resolvedUrls.local[0]).href,{timeout:60000});
     p.setDefaultTimeout(15000);
-    await p.locator('#hire-name').waitFor({timeout:60000});
+    await p.locator('.start-photo').waitFor({timeout:60000});
     await p.evaluate(async()=>{
       const {act,newStoryGame,R}=await import('/src/game.ts');
       const {serialize}=await import('/src/core/save.ts');

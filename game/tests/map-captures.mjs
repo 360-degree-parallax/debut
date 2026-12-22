@@ -132,10 +132,9 @@ try {
   };
 
   // ── 시작 · 복구 · 대본 ──
-  await attempt('onboarding', async () => { await fresh(); await p.locator('#hire-name').waitFor(); await hideDev(); await shot('onboarding'); });
+  await attempt('onboarding', async () => { await fresh(); await p.locator('.start-photo').waitFor(); await hideDev(); await shot('onboarding'); });
   await attempt('visual-novel', async () => {
-    await fresh(); await p.locator('#hire-name').waitFor(); await hideDev();
-    await p.fill('#hire-name', '한서');
+    await fresh(); await p.locator('.start-photo').waitFor(); await hideDev();
     await p.locator('.pro-gender button').filter({ hasText: '여성' }).click();
     await p.locator('.start-go').click();
     await p.locator('.vn-next').first().waitFor();
