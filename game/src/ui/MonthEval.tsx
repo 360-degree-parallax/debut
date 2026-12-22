@@ -246,11 +246,12 @@ function Result({ s, e, v, team, close }: { s: GameState; e: Props['e']; v: Retu
     .map((x) => ({ ...x, sum: EVAL_CORE.reduce((a, k) => a + x.now[k] - x.from[k], 0) }))
     .sort((a, b) => b.sum - a.sum)[0]!;
   const up = kind === 'fail' && grown.sum > 0 ? best(grown) : null;
+  const says = talk.map((x) => <Say key={x.id} id={x.id} name={names(s, x.id).full} text={x.line} />);
   return (
     <div class={`mev-screen mev-result is-${kind}`} onClick={() => showLater(true)}>
       <div class={`mev-bg${team ? '' : ' is-room'}`} style={{ backgroundImage: url(bg) }} />
       <div class={`mev-stamp${e.pass ? '' : ' is-fail'}`} role="status">{v.stamp}</div>
-      <div class="mev-says">{talk.map((x) => <Say key={x.id} id={x.id} name={names(s, x.id).full} text={x.line} />)}</div>
+      {kind !== 'fail' ? <div class="mev-says">{says}</div> : null}
       {kind === 'fail' ? (
         <div class="mev-after">
           {up ? (
@@ -260,6 +261,8 @@ function Result({ s, e, v, team, close }: { s: GameState; e: Props['e']; v: Retu
             </>
           ) : null}
           {v.drill ? <p class="mev-drill"><small>{v.drill.head}</small>{v.drill.text}</p> : null}
+          {/* 미달의 한마디는 얼굴을 덮지 않게 오른쪽 칸 아래 */}
+          <div class="mev-says">{says}</div>
         </div>
       ) : null}
       <div class="mev-ceo"><b>{FW.roles.ceo}<small>{e.name}</small></b><p>{v.ceoLine.text}</p></div>
