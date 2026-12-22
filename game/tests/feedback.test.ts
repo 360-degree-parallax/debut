@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { feedbackKeyboardBox, feedbackRailGeometry } from '../src/feedback-rail';
+import { feedbackKeyboardBox, feedbackPosition } from '../src/feedback-rail';
 import { editedDevice, readReportDevice, reportEndpoint, sendReport, type Report } from '../src/feedback';
 
 const sample: Report = {
@@ -50,11 +50,14 @@ describe('feedback device and private transport', () => {
 });
 
 
-describe('reserved feedback rail', () => {
-  it('reserves the touch width outside the game, carrying cutout padding only once', () => {
-    expect(feedbackRailGeometry(844,390,false,0)).toEqual({railWidth:44,playWidth:800,left:800,top:0});
-    expect(feedbackRailGeometry(568,320,false,20)).toEqual({railWidth:64,playWidth:504,left:504,top:0});
-    expect(feedbackRailGeometry(390,844,true,34)).toEqual({railWidth:78,playWidth:766,left:390,top:766});
+describe('floating feedback button', () => {
+  it('keeps the full 44px target inside the safe edges after rotation', () => {
+    expect(feedbackPosition(844,390,false,[0,34,0,0])).toMatchObject({left:758});
+    expect(feedbackPosition(390,844,true,[47,0,34,0])).toMatchObject({top:758});
+    expect(feedbackPosition(390,844,true,[47,0,34,0],{x:-20,y:500}))
+      .toMatchObject({left:52,top:55});
+    expect(feedbackPosition(568,320,false,[0,20,10,0],{x:700,y:500}))
+      .toMatchObject({left:496,top:258});
   });
   it('uses matching physical and game axes for the keyboard, without putting chrome over the game', () => {
     expect(feedbackKeyboardBox({width:524,height:320},{top:16,height:176},.8,false))
