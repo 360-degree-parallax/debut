@@ -1,3 +1,4 @@
+import {activeScript} from './chat';
 // 선택지 효과 한 줄(DEC-099 D안 「한 줄 문장」). 화면 · 브라우저 API를 쓰지 않는다. 난수 없음(같은 상태 → 같은 문장).
 // 효과 사전(effects)의 키 · 부호 · 크기 띠(rules hint.bands)로 data/hints.json 조각을 골라 문장 하나로 잇는다.
 //   앞 문장 = 멤버 · 쌍 · 대표 · 팬 쪽 짐작(「~것 같다」, 조각 maxClauses개까지), 뒤 문장 = 나 · 돈(사실 꼴).
@@ -170,7 +171,7 @@ const lineIndex = (t: ChatThread) => hashStr(t.id + t.turn) % CHAT.lineDefault.l
 export function callReplyHint(st: GameState, optId: string, R: Rules): string {
   const c = liveCall(st);
   if (c?.script.startsWith('lk:')) return effectHint(st, choiceEffects(lkCallEff(st, optId, R), R.chat.effectScale), R, { members: [c.member] }); // LINK 관계 전화(link-events.ts)
-  const def = c && CHAT.calls.find((d) => d.id === c.script);
+  const def = c && activeScript(c);
   const r = def?.choices.find((x, i) => (x.id ?? `r${i}`) === optId);
   return c && r ? effectHint(st, choiceEffects(r.eff, R.chat.effectScale), R, { members: [c.member] }) : '';
 }
@@ -256,7 +257,7 @@ export function callSkill(st: GameState, optId: string, R: Rules): string {
   if (!c) return '';
   const th = st.chat?.threads.find((x) => x.id === c.thread);
   if (c.script.startsWith('lk:')) return th ? skillHint(st, R, lkReward(st, th, optId, R), th.id) : '';
-  const def = CHAT.calls.find((d) => d.id === c.script);
+  const def = activeScript(c);
   const r = def?.choices.find((x, i) => (x.id ?? `r${i}`) === optId);
   if (!def || !r) return '';
   return skillHint(st, R, rewardOf({ key: `call:${def.id}:${optId}`, label: r.label, kind: 'call', topic: def.id, tone: r.tone, eff: r.eff, inline: r.skill || r.rel || r.try ? { skill: r.skill, rel: r.rel, try: r.try } : undefined }, R), c.id);
