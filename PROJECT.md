@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-22 · Codex · codex/weekend-voice · 주말 8편 실제 게임 연결. 첫 주 유지, 외출·약속 각 4편, 선택·재회 각 16갈래, 일요일 밤 보관함 및 저장 22→23. 기존 원고의 게임 연결로 사건 지도 합계 변화 없음.
+
 2026-12-22 · Codex · codex/weekend-voice 진행 중 · 매니저의 방 주말 이야기 8편 재집필. 09-handoff/weekend-stories-draft.md에 선택 16갈래와 재회 16갈래 수록. 사용자 검토 전이라 게임 데이터·제작 완료 수 변화 없음.
 
 2026-12-22 · Claude → Codex · 주말 「매니저의 방」 이야기 8편을 [초안으로 인계](09-handoff/weekend-stories-draft.md). 승인 전이고 게임 데이터에는 넣지 않았다. 제작 수와 분모는 유지한다.

@@ -1,0 +1,17 @@
+.wrap.app dialog.weekend-shelf{width:min(650px,92vw);max-height:86dvh;padding:0 18px 18px;overflow:auto;background:#faf8ff;color:#312750;text-align:left}
+.weekend-shelf header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#faf8ff;z-index:1;padding:12px 0}
+.weekend-shelf details{background:white;border:1px solid #ddd6ee;border-radius:14px;margin:8px 0;line-height:1.65}
+.weekend-shelf summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:1fr auto}
+.weekend-shelf summary small{color:#6b5b89;grid-column:1}
+.weekend-shelf summary strong{grid-column:1}
+.weekend-shelf summary:after{content:'＋';grid-column:2;grid-row:1/3;align-self:center}
+.weekend-shelf details[open] summary:after{content:'−'}
+.weekend-shelf details>div{padding:0 16px 8px;font-size:15px;word-break:keep-all}
+.weekend-shelf .souvenir{background:#fff2da;padding:10px 14px;border-radius:10px;margin-top:0}
+.weekend-shelf b,.weekend-shelf h3{color:#6b41ac}
+.wrap.app .weekend-answers .choice{white-space:normal;line-height:1.4;word-break:keep-all}
+.wrap.app dialog.weekend-shelf header button{background:#50338a;color:#fff;border:0;border-radius:10px;padding:0 16px;min-height:44px}
+.wrap.app dialog.weekend-shelf summary{grid-template-columns:minmax(0,1fr) auto;text-align:left;justify-content:stretch;align-items:center;column-gap:12px}
+.wrap.app dialog.weekend-shelf summary small{grid-row:1;text-align:left}
+.wrap.app dialog.weekend-shelf summary strong{grid-row:2}
+.wrap.app dialog.weekend-shelf details p{margin:0 0 10px}
