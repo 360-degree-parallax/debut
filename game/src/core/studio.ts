@@ -446,6 +446,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
     const order=trial.queue.at(-1)!;
     if(j.alongside)order.alongside=structuredClone(j.alongside);
     if(j.watch)order.watch=true;
+    if(j.shortform)order.shortform=true;
     if(j.half==='pm')starts[order.uid]=(pm?R.dayStartMinute:s.minute)+start;
     const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
     if(!used.has(slot)){order.slot=slot;used.add(slot)}

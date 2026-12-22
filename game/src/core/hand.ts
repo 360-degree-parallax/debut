@@ -282,7 +282,7 @@ function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
   // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일 · 블록에 넣은 제안은 밀지 않음
   const keep = plannedCards(st);
   while (h.cards.length > R.hand.draw.max) {
-    const drop = h.cards.find((x) => x.kind === 'grow' && x !== card && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && x !== card && !x.song && !keep.has(x.uid));
+    const drop = h.cards.find((x) => x.kind === 'grow' && x !== card && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && x !== card && !x.song && !x.milestone && !keep.has(x.uid));
     if (!drop) break;
     h.cards.splice(h.cards.indexOf(drop), 1);
   }
@@ -305,7 +305,7 @@ export function addSongCard(st: GameState, R: Rules, o: { task: string; approach
   h.cards.push(card);
   const keep = plannedCards(st);
   while (h.cards.length > R.hand.draw.max) {
-    const drop = h.cards.find((x) => x.kind === 'grow' && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !keep.has(x.uid));
+    const drop = h.cards.find((x) => x.kind === 'grow' && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !x.milestone && !keep.has(x.uid));
     if (!drop) break;
     h.cards.splice(h.cards.indexOf(drop), 1);
   }
@@ -402,9 +402,35 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
   const guarded = st.opening?.flow === 'fixed4' && R.opening.fixed4.cardDays.includes(st.day);
   drawCards(st, Math.max(0, (first ? R.hand.draw.firstDay : R.hand.draw.perDay) - fu), R, guarded ? { noTask: JOINT_TASK } : {});
   pressureCards(st, h, R); // DEC-128 돈 압박 둘째 단계: 돈 되는 일 카드
+  milestoneCards(st, h, R); // DEC-196 인기 눈금을 처음 넘기면 제안 한 번
   activityMorning(st, R, first); // 활동기 고정 일정이 칸을 잠금 · 준비 카드(DEC-085)
   drillMorning(st, R); // 월말 미달 특별 훈련 주간: 오전 칸 잠금(DEC-119)
   return note;
+}
+
+/**
+ * DEC-196 인기 중간 목표: 데뷔 전 인기가 눈금(rules weekBlocks.milestones)에 처음 닿으면 그 일 제안이 한 번 확실히 들어온다.
+ * 같은 일 · 같은 사람 제안이 이미 있으면 그 장이 눈금 몫(시한만 더 긴 쪽). 다른 난수는 쓰지 않는다(글은 첫 줄 고정).
+ */
+function milestoneCards(st: GameState, h: HandState, R: Rules): void {
+  if (st.opening?.stage !== 'play' || st.company.debutDay != null || !st.members.length) return;
+  for (const x of R.weekBlocks.milestones) {
+    if (st.group.popularity < x.at || h.milestones?.includes(x.at)) continue;
+    const t = taskDef(x.task), tpl = HAND_DATA.chance.find((c) => c.task === x.task);
+    if (!t || !tpl || t.arity === 2) continue;
+    (h.milestones ??= []).push(x.at);
+    const pick = tpl.pick;
+    const members = t.arity === 1 ? [(pick ? st.members.reduce((a, b) => (b.skills[pick] > a.skills[pick] ? b : a)) : st.members[0]!).id] : [];
+    const uid = `h${st.day}.${h.seq++}`;
+    const expires = blockOfferExpires(st.day, uid, st.day + Math.max(1, R.hand.expireDays.chance) - 1, R);
+    const have = h.cards.find((c) => c.kind === 'chance' && c.task === x.task && !c.follow && !c.song && keyOf(c.task, c.members) === keyOf(x.task, members));
+    if (have) { have.milestone = true; have.expires = Math.max(have.expires, expires); continue; }
+    const title = fill(st, HAND_DATA.titles?.chance?.[x.task] ?? '', members);
+    h.cards.push({
+      uid, kind: 'chance', task: x.task, approach: tpl.approach ?? null, members, reason: fill(st, tpl.reason[0] ?? '', members),
+      need: null, day: st.day, expires, milestone: true, ...(title ? { title } : {}),
+    });
+  }
 }
 
 /**
@@ -435,7 +461,7 @@ function pressureCards(st: GameState, h: HandState, R: Rules): void {
     h.cards.push(card);
     need--;
     while (h.cards.length > R.hand.draw.max + P.paidCards) { // 돈 되는 일 카드는 밀지 않음
-      const drop = h.cards.find((x) => x.kind === 'grow' && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !paid(x) && !keep.has(x.uid));
+      const drop = h.cards.find((x) => x.kind === 'grow' && !x.song && !keep.has(x.uid)) ?? h.cards.find((x) => x.kind === 'chance' && !x.song && !x.milestone && !paid(x) && !keep.has(x.uid));
       if (!drop) break;
       h.cards.splice(h.cards.indexOf(drop), 1);
     }
@@ -487,10 +513,10 @@ export function reroll(st: GameState, R: Rules): boolean {
   const h = handOf(st);
   if (!planning(st) || rerollsLeft(st, R) <= 0) return false;
   const keep = plannedCards(st); // DEC-178: 주간 블록에 넣은 제안은 남김
-  const gone = h.cards.filter((c) => c.kind !== 'urgent' && !c.song && !keep.has(c.uid));
+  const gone = h.cards.filter((c) => c.kind !== 'urgent' && !c.song && !c.milestone && !keep.has(c.uid));
   if (!gone.length) return false;
   const exclude = new Set(gone.map((c) => keyOf(c.task, c.members)));
-  h.cards = h.cards.filter((c) => c.kind === 'urgent' || c.song || keep.has(c.uid));
+  h.cards = h.cards.filter((c) => c.kind === 'urgent' || c.song || c.milestone || keep.has(c.uid));
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && !h.cards.some((c) => c.uid === p.card)) h.slots[s] = null; }
   h.rerolls++;
   drawCards(st, gone.length, R, { allowUrgent: false, exclude });

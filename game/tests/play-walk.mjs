@@ -156,6 +156,15 @@ try {
     if (await click(visible('.chapter-turn button'), '회차 제목 건너뛰기')) return true;
     // 2. 주말 장면 끝
     if (await click(visible('.we-go'), '주말 일정으로 →')) return true;
+    // 2b. 장면 속 이름 칸(DEC-194): 매니저 이름표 · 팀 등록
+    const card = p.locator('.vn input:visible'), tell = visible('.vn button.primary');
+    if (await card.count() && await tell.count()) {
+      const t = await label(tell), team = t.startsWith('팀 등록');
+      if (team || t.startsWith('이름 알려주기')) {
+        await card.first().fill(team ? '새벽넷' : '새벽'); note(team ? '그룹 이름 입력(새벽넷)' : '매니저 이름 입력(새벽)');
+        if (await click(tell, '「' + t + '」')) return true;
+      }
+    }
     // 3. 대사 넘기기
     if (await click(visible('.vn-next'), '다음 ›', { max: 400, wait: 40 })) return true;
     // 4. 선택지(대본 선택 · 긴급 연락 선택)
@@ -207,11 +216,11 @@ try {
     if (k.page === 'weekend' && await click(visible('.wke-action'), '주말 「' + (await label(visible('.wke-action'))) + '」')) return true;
     // 11. 주간표
     if (k.page === 'weekly-planner') {
-      if (k.scene === 'activity') { if (await click(visible('.wb-list .wb-cta'), '활동 배정하기 →')) return true; }
+      if (k.scene === 'activity') { if (await click(visible('.wkd-side .wb-cta'), '활동 배정하기 →')) return true; }
       else {
         const cta = L('footer .wb-cta');
         if (await cta.count() && !(await cta.first().isDisabled())) { if (await click(cta, '이번 주 일정 확정 ✓')) return true; }
-        if (await click(L('.wb-card:has-text("일정 추가")'), '빈 칸 열기(＋ 일정 추가)')) return true;
+        if (await click(L('.wb-card.week-art.is-empty'), '빈 칸 열기(＋ 일정 추가)')) return true;
       }
     }
     // 12. LINK 대화

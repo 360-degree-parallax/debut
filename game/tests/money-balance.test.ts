@@ -24,11 +24,11 @@ describe('회사 돈 균형(시드 30 × 방식 셋, 470일)', () => {
     expect(med(fb)).toBeLessThanOrEqual(7.5);
     expect(fb.filter((x) => x <= 12).length / m.debuted).toBeGreaterThanOrEqual(0.8);
   });
-  it('섞기: 잔고가 바닥나지 않고(투자 0) 쉽게 부자도 아님(470일 잔고 중앙 300만~4,000만)', () => {
+  it('섞기: 잔고가 바닥나지 않고(투자 0) 쉽게 부자도 아님(470일 잔고 중앙 300만~4,300만 · DEC-196: 4,000만 → 4,300만, 인기 6 · 12 제안을 넣어 4,149만(제안 없이도 60판 4,007만), 2026-12-22 사용자)', () => {
     const rs = runs.get('mixed')!;
     expect(rs.filter((r) => r.money.invest).length).toBe(0);
     expect(med(rs.map((r) => r.endBalance))).toBeGreaterThanOrEqual(300 * MAN);
-    expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(4000 * MAN);
+    expect(med(rs.map((r) => r.endBalance))).toBeLessThanOrEqual(4300 * MAN);
   });
   it('현장 위주도 쉽게 부자는 아님(470일 잔고 중앙 8,000만 이하, DEC-126: 5,000만 → 6,000만 — 성장 ↑로 데뷔가 빨라짐 · DEC-129 ③: 6,000만 → 8,000만 — 큰 광고 · 콘서트 · 해외는 인지도 문 뒤 큰돈)', () => {
     expect(med(runs.get('field')!.map((r) => r.endBalance))).toBeLessThanOrEqual(8000 * MAN);

@@ -124,7 +124,8 @@ export interface TaskResult {
   combo?: { id: string; labelKey: string };
 }
 
-export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng: Rng, R: Rules): TaskResult {
+/** force = 주간 일정 예상(week-preview.ts): 판정 없이 이 결과로. 난수를 쓰지 않는다. */
+export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng: Rng, R: Rules, force?: Grade): TaskResult {
   const original = taskDef(order.task);
   const source = original&&order.concurrent&&order.task==='train_team4'&&order.members.length===3
     ? {...original,name:'합동 연습(세 명)',text:{...original.text,success:'세 명이 후렴을 끝까지 맞췄다.',great:'세 명이 후렴을 끝까지 맞췄다.'}}
@@ -136,9 +137,9 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   const appr = def && approachOf(def, order.approach);
   if (!def || !appr) throw new Error(`없는 업무: ${order.task}/${order.approach}`);
   // 뒤 사건의 난수 순서는 유지하되 이 판정만 성공으로 고정.
-  if (guaranteed && !special && !source?.nocheck) rng.int(1, 100);
+  if (!force && guaranteed && !special && !source?.nocheck) rng.int(1, 100);
   // 고정 메뉴는 판정 없이 성공(난수를 쓰지 않음 — 결과 카드에 주사위도 없음)
-  const roll: Roll = def.nocheck ? { target: 100, roll: 0, grade: 'success', skill: null } : rollCheck(st, checkSpec(def, appr, order.members), rng, R);
+  const roll: Roll = def.nocheck || force ? { target: 100, roll: 0, grade: force ?? 'success', skill: null } : rollCheck(st, checkSpec(def, appr, order.members), rng, R);
   const good = roll.grade === 'great' || roll.grade === 'success';
   const scale = R.gradeScale[roll.grade] * (appr.scale ?? 1);
   const id = `d${st.day}:${order.task}.${order.approach}:${order.members.join('+')}:${order.uid}`;
@@ -157,11 +158,13 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   ev.deltas.push(...ev2.deltas);
   ev.contacts.push(...ev2.contacts);
   ev.memories.push(...ev2.memories);
+  // DEC-196 숏폼 촬영(주간 블록) 성공: 데뷔 전 인기 조금. 한 명 · 한 칸당(pre. = 데뷔 뒤엔 없음)
+  if (order.shortform && good) ev.deltas.push(...buildEvent(st, base, { 'pre.group.popularity': R.weekBlocks.shortformPopularity }, { members: order.members, scale: order.members.length }, R).deltas);
   // 매니저 경험: 대성공 2 · 그 밖 1 (+ 접근 방식 보너스). 대실패에서도 배운다(가안)
   if (!def.nocheck) Object.assign(ev, { roll, actors: order.members }); // 아이돌 성장 유형: 활동 판정 기록
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? XP_GREAT : XP_BASE) + (appr.xp ?? 0) });
   let note: string | undefined;
-  if (def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
+  if (!force && def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
     const ev3 = buildEvent(st, base, def.risk.effects, { members: order.members, scale: 1 }, R);
     ev.deltas.push(...ev3.deltas);
     note = def.risk.note;
