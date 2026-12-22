@@ -78,6 +78,7 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),
+  24: (s) => ({ ...s, version: 25 }),
   23: (s) => ({ ...s, version: 24 }),
   // 19 → 20: 확인 전 결과 창 · 주말 장면은 선택 칸 — 판 번호만 올림
   19: (s) => ({ ...s, version: 20 }),

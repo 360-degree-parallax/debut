@@ -819,7 +819,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 |---|---|
 | 방인 날 | `roomDay`: 2주차부터 토 · 일, 첫 주 제외. 데뷔 뒤 활동기는 토 · 일 고정 일정(`activity.ts fixedOn`)이 없을 때만. 있으면 `busyNight`(일요일 밤 한 화면) |
 | 무엇이 오나 | 금요일에 수락한 약속 → 그 사람. 아니면 `rules.weekendRoom.rotation`(가안, `''` = 소식 없음) 차례. 주마다 한 번 정해 저장 |
-| 상태 | `GameState.weekendRoom`(차례 · 만남 수 · 물건 · 이번 주). `SAVE_VERSION` 24 |
+| 상태 | `GameState.weekendRoom`(차례 · 만남 수 · 물건 · 이번 주). `SAVE_VERSION` 25 |
 | 정산 | 성장은 `outingXp` · `meetingXp` · `studyXp` 그대로, 주말에 한 번. 「월요일로」는 남은 날을 평소 마감으로 넘기고 답할 일이 있으면 멈춤 |
 | 원고 | `data/weekend-scenes.json` `scenes[id]`: `when`(`always` · `preDebut`) · `intro` · `answers` 둘(`text` · `reaction`) · `again`(`common` 또는 `byAnswer`, 음반점은 `beforeAlbum` · `afterAlbum`) · `keepsake`(`name` · `line`) · `{그룹}`. 세 번째부터 장면 없음 |
 | 코드 | `core/weekend-room.ts` · `ui/WeekendRoom.tsx` · `ui/weekend-room.css` |

@@ -89,7 +89,7 @@ describe('열림 · 옛 저장', () => {
     expect(st.dorm).toBeUndefined();
     const back = deserialize(serialize(st));
     expect(back.version).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(24);
+    expect(SAVE_VERSION).toBe(25);
     expect(back.dorm).toBeUndefined();
     expect(dormView(back, R).now.upkeep).toBeNull();
   });
