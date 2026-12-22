@@ -1,4 +1,4 @@
-// 구매 흐름(DEC-189 · #329): 정산을 닫으면 한 번 안내 → 나중에 → 하루 마칠 때 다시 → 시험판 → 다음 날 → 새로고침 뒤에도 소유.
+// 구매 흐름(DEC-189 · #329): 정산과 사진·예고를 마치면 한 번 안내 → 나중에 → 하루 마칠 때 다시 → 시험판 → 다음 날 → 새로고침 뒤에도 소유.
 // 판매처가 연결된 경우(window.debutStoryStore): 가격 표시 · 구매 전 확인 · 복원.
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
@@ -42,10 +42,23 @@ try{
   // 정산 노트북을 끝까지 넘겨 닫음
   async function closeReport(p){
     await p.locator('.mbook').waitFor();
-    for(let i=0;i<20&&!await p.locator('[data-purchase]').count();i++){
+    for(let i=0;i<20&&await p.locator('.mbook').count();i++){
       const card=p.locator('.mr-card-btn[aria-pressed=false]:enabled');
       await (await card.count()?card.first():p.locator('.mr-act button:enabled')).click();
       await p.waitForTimeout(120);
+    }
+    for(const [label,last] of [
+      ['WEEK 04 · 한 달','표승재가 눈을 감은 사진도 저장했다.'],
+      ['다음 이야기 · 태건아 너 벌써 팬 생겼다','자기 얼굴은 절대 나오지 않게 해 달라고.']
+    ]){
+      const scene=p.getByRole('dialog',{name:label,exact:true});
+      await scene.waitFor();
+      assert.equal(await p.locator('[data-purchase]').count(),0);
+      await scene.locator('.vn-skip').click();
+      await scene.locator('[data-vn-end]').waitFor();
+      assert.ok((await scene.locator('.sl-text').innerText()).includes(last));
+      assert.equal(await p.locator('[data-purchase]').count(),0);
+      await scene.locator('[data-vn-end]').click();
     }
   }
   {

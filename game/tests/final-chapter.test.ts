@@ -67,3 +67,8 @@ it('11주차를 건너뛴 통과 저장은 기차 회상을 하지 않는다',()
  expect(finalChapter(s)?.key).toBe('seat');
  expect(finalChapter(s)?.lines.some(l=>l.text.includes('기차'))).toBe(false);
 });
+
+it('12주차 이전의 모의 평가로는 대관 전화를 열지 않는다',()=>{
+ const s=game(20);s.opening!.evals=[evaluation(20,false)];
+ expect(finalChapter(s)).toBeUndefined();
+});
