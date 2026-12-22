@@ -552,6 +552,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if(await page.locator('.wb-overview .wb-card[data-block]:enabled').count()!==3) errs.push('첫 주 평일 블록 3장 편성 불가');
   if(await page.locator('.wb-overview .wb-wcard').count()!==2) errs.push('주간 일정 화면에 주말 토 · 일 카드가 없음');
   if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
+  await page.locator('.wb-overview .wkd-menu summary').click();
   await page.locator('.wb-overview .wb-link').click();
   await page.locator('.wa-grid').waitFor();
   await rec('첫 주 자유 편성');

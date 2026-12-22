@@ -115,7 +115,15 @@ try {
   await p.locator('.mtabs button',{hasText:'HOME'}).click();
   await p.locator('[data-scene-held] button').click();
   await p.locator('[data-weekend-scene] .sl-controls').waitFor();
-  for(let i=0;i<20&&!(await p.locator('.we-go:visible').count());i++)await p.locator('.vn-next:visible').click();
+  await p.locator('.vn-skip:visible').click();
+  await p.locator('.weekend-answers .choice').first().waitFor();
+  assert.equal(await p.locator('.weekend-answers .choice').count(),2);
+  await p.locator('.weekend-answers .choice').first().click();
+  await p.locator('.weekend-answers').waitFor({state:'detached'});
+  await reload();
+  await scene.waitFor();
+  assert.equal((await saved()).pendingScene.stage,'response');
+  await p.locator('.vn-skip:visible').click();
   await p.locator('.we-go').click();
   await p.locator('.wke-done').waitFor();
   assert.equal((await saved()).pendingScene,undefined);

@@ -1,3 +1,6 @@
+import {WeekendShelf} from './WeekendShelf';
+import {dailyAfter, readAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
+import {busyForExtras,hasDailyContact,quietMoment} from '../core/daily-rhythm';
 import { useMemo } from 'preact/hooks';
 import { DiceFX } from './RevealFX';
 import { GrowthSheet } from './WeekGrowth';
@@ -229,13 +232,19 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
     const key=changed.find(x=>x.gain>0)??changed.at(-1);
     return {member:m,key,stat:key&&skillDetail(m.skills[key.axis])};
   });
-  const story=!off&&!due.length&&(tonight(s)??selectEvening(s,R));
+  const candidate=!off&&!due.length&&!busyForExtras(s)?selectEvening(s,R):undefined;
+  const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
+  const story=tonight(s)??(!duplicate&&candidate);
+  const free=!story&&!tutorialLink&&!due.length&&!off;
+  const after=free?dailyAfter(s):undefined;
+  const moment=free&&!pending&&!waiting&&!after?quietMoment(s):undefined;
   const details=()=>setShowDetails(true);
   return <div class={'ws night ws-night-a'+(showDetails?' ra-expanded':'')} ref={top}>
     <header class="ra-header">
       <h2>{showDetails?'업무 기록':showWeekly?'주간 평가':'오늘의 정산'}</h2>
       <small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small>
       {!showDetails&&!showWeekly&&<button class="ra-tab" onClick={()=>setSheet('trend')}>최근 7일　↗</button>}
+      {sunday&&!showDetails&&<WeekendShelf s={s} night/>}
       {sunday&&!showDetails&&<button class="ra-tab" onClick={()=>setShowWeekly(!showWeekly)}>{showWeekly?'오늘의 정산':'주간 평가'}　›</button>}
     </header>
     {!showDetails&&(showWeekly?<WeeklyReview s={s}/>:<div class="ra-grid">
@@ -258,12 +267,22 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
         {tutorialLink?<div class="ra-tutorial-link">{tutorialLink}</div>:<>
         {(pending>0||due.length>0||waiting)?<button class="ra-line" onClick={waiting&&!due.length&&pending<=1?()=>room(waiting):details}><span>확인할 연락·업무</span><b>{pending>0?pending+'건':due.length>0?'검수 '+due.length+'건':who?.name??'답장'}　›</b></button>:
           <div class="ra-line"><span>확인할 연락·업무</span><b>없음</b></div>}
-        {story?<button class="ra-line" onClick={details}><span>퇴근 전 이야기 · 상세</span><b>읽기　›</b></button>:
+        {story?<button class="ra-line" onClick={details}><span>{story.title}</span><b>이야기　›</b></button>:
+          after?<button class="ra-line" data-after={after.kind} onClick={()=>{run(readAfter);details();}}><span>{afterTitle(after)}</span><b>잠깐 보기　›</b></button>:
+          moment?<button class="ra-line" onClick={details}><span>{moment.title}</span><b>잠깐 보기　›</b></button>:
           <button class="ra-line ra-subtle" onClick={details}><span>상세 보기</span><b>›</b></button>}
         </>}
       </section>
     </div>)}
     <div class="ra-detail" hidden={!showDetails}>
+      {after&&s.afterBroadcast?.seen[after.id]===s.day&&<section class="se-card" data-after-detail={after.kind}>
+        <strong>{afterTitle(after)}</strong>
+        {after.lines.map((line,i)=><p key={i}>{line}</p>)}
+        {after.kind==='prerec'&&(after.choice==null?
+          afterChoices.map((choice,i)=><button class="ra-line" key={i} onClick={()=>run(x=>chooseAfter(x,i))}>{choice.text}</button>):
+          <><p>{afterChoices[after.choice]?.text}</p><p>{afterChoices[after.choice]?.result}</p></>)}
+      </section>}
+      {moment&&<section class="se-card"><strong>{moment.title}</strong><p>{moment.text}</p></section>}
     <div class="aud-daily">
       <div><small>오늘 팔로워</small>
         <b class={tone(followersToday??0)}>{followersToday==null?'—':fmt(followersToday,true)+'명'}</b>
@@ -286,7 +305,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
     {off&&<p>{dayLog}</p>}
     {reviewLinks}
     {waiting&&<button class="ws-link" onClick={()=>room(waiting)}><small class="ws-accent">답장 대기　·　{who?.name??'LINK'}</small>{preview??'답장을 기다리는 연락 보기'}　›</button>}
-    {!off&&!due.length&&<StudioEvent s={s} run={run}/>}
+    {story&&<StudioEvent s={s} run={run}/>}
     <NightAudience s={s}/>
     <button class="ws-row" onClick={()=>setSheet('records')}><strong>{off?'개인 일정':'일정 '+cards.length+'건 완료'}</strong><span>관계 기록 {notes.length}건　›</span></button>
     {s.day===1&&s.firstWeek08?.day2==='afternoon'&&<>

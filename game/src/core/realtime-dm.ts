@@ -1,3 +1,4 @@
+import {campaign,introFor,introGroup,returnAsides,personalFor,offerPersonal} from './link-scenes';
 // 실시간 선톡(DEC-152 ①): 내가 자리를 비운 실제 시간에 멤버 한 명이 LINK를 보냄. 화면 · 브라우저 API를 쓰지 않는다.
 // 시각(ms)과 로컬 날짜(YYYY-MM-DD)는 화면이 넘김(vigor.ts와 같은 방식). 기록은 게임 저장과 따로 localStorage `debut-rt`(ui/rt-store.ts).
 // 난수는 쓰지 않는다 — 도착 시각 · 멤버 · 글 고르기는 모두 「나간 시각」 해시(같은 기록 = 같은 결과).
@@ -93,6 +94,12 @@ export function dmChoices(st: GameState, who: string, R: Rules): number[] {
 
 /** 이 기록으로 오는 멤버(내 멤버 중, 지금 시기에 맞는 글이 있는 사람). 나간 시각 해시로 돌려 고름. */
 export function dmMember(st: GameState, leftAt: number, R: Rules = RULES): string | null {
+  if(campaign(st)){
+    const prior=st.chat?.threads.find(t=>t.rt&&t.vars.returnAt===String(leftAt));
+    if(prior)return prior.room;
+    const options=returnAsides(st);
+    return options[hashStr('rt:who:'+leftAt)%options.length]?.who??(st.chat?personalFor(st,st.chat)?.who:null)??null;
+  }
   const ids = st.members.map((m) => m.id).filter((id) => dmChoices(st, id, R).length > 0);
   return ids.length ? ids[hashStr(`rt:who:${leftAt}`) % ids.length]! : null;
 }
@@ -110,6 +117,29 @@ export function deliverDm(st: GameState, plan: { leftAt: number; dueAt: number }
   if (!who || !m) return null;
   const ch = ensureChat(st);
   if (ch.closed[who] !== undefined) return null;
+  if(campaign(st)){
+    if(ch.threads.some(t=>t.vars.returnAt===String(plan.leftAt)||(t.room===who&&t.status==='wait')))return null;
+    const at=absNow(st);
+    const option=returnAsides(st).find(o=>o.who===who);
+    if(!option){
+      const t=offerPersonal(st,ch,at);
+      if(!t)return null;
+      t.vars.returnAt=String(plan.leftAt);
+      t.rt={arrivedMs:plan.dueAt,bonus:false};
+      return t;
+    }
+    const key='return:'+option.source;
+    if(ch.used[key]!==undefined||!introFor(st))return null;
+    introGroup(st,ch,at);
+    if(!ch.threads.some(t=>t.room==='group'&&t.vars.source===option.source))return null;
+    ch.used[key]=st.day;
+    const tpl='rt:'+who+':'+option.index;
+    const t:ChatThread={id:'c'+st.day+'.'+(ch.seq++)+':'+tpl,kind:'member',room:who,tpl,members:[who],at,
+      lines:option.text.split('|').map(text=>({at,from:who,text})),turn:0,status:'wait',read:false,chosen:[],
+      vars:{source:option.source,returnAt:String(plan.leftAt),answers:JSON.stringify(option.replies)},rt:{arrivedMs:plan.dueAt,bonus:false}};
+    ch.threads.push(t);
+    return t;
+  }
   const pool = D.dm.pools[who]!;
   const choices = dmChoices(st, who, R);
   const idx = choices[hashStr(`rt:pick:${plan.leftAt}`) % choices.length]!;
@@ -124,6 +154,7 @@ export function deliverDm(st: GameState, plan: { leftAt: number; dueAt: number }
 
 /** 선톡의 답 틀(chat.ts tplOf가 부름): 데이터 풀의 답을 그대로. */
 export function rtTpl(t: ChatThread): Tpl | undefined {
+  if(t.vars.answers)return {id:t.tpl,trig:'life',topic:'rt',open:'',turns:[{replies:JSON.parse(t.vars.answers)}]};
   const [, who, idx] = t.tpl.split(':');
   const item = who ? D.dm.pools[who]?.[Number(idx)] : undefined;
   if (!item) return undefined;

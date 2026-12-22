@@ -60,7 +60,7 @@ export function savePracticeFocus(s:GameState,R:Rules,next:Record<string,Focus>)
 }
 
 // ── 활동 목록 ────────────────────────────────────────────
-export const BLOCK_CATS=['연습','단체 훈련','콘텐츠','외부 활동','휴식'] as const;
+export const BLOCK_CATS=['개인 연습','단체 훈련','콘텐츠','외부 활동','휴식'] as const;
 type Ctx={s:GameState;R:Rules;day:number;half:'am'|'pm';focus:Record<string,Focus>;nth:number};
 export interface BlockAct{
   id:string;cat:number;name:string;art:string;
@@ -70,9 +70,20 @@ export interface BlockAct{
   /** 블록 목록에 보이는가(DEC-178: 열릴 시기에만 보임). 없으면 늘 보임 */
   show?:(s:GameState,R:Rules)=>boolean;
 }
+/** 방송국 동행 그림은 가는 멤버에 맞춘다(그림 속 인물). 도하는 라디오 장면(태건과 함께). */
+const ESCORT_ART:Record<string,string>={T01:'C13',T02:'A10',T03:'A13',T20:'A11'};
+export function actArt(act:BlockAct,s:GameState,R:Rules,jobs:Job[]=[]):string{
+  if(act.id!=='escort')return act.art;
+  const task=R.weekBlocks.offers.acts.escort;
+  const job=jobs.flatMap(bundle).find(x=>x.task===task)??proposals(s,R).filter(o=>o.job.task===task).sort((a,b)=>a.days-b.days)[0]?.job;
+  const code=ESCORT_ART[job?.members[0]??''];
+  return code?'activity-cards/'+code+'.webp':act.art;
+}
+/** 함께 하는 일 한 줄(숏폼 표시 유지) */
+const side=({task,approach,members,shortform}:Job)=>({task,approach,members,...(shortform?{shortform}:{})});
 const each=(s:GameState,f:(id:string)=>Job):Job|null=>{
   const [main,...rest]=s.members.map(m=>f(m.id));
-  return main?{...main,...(rest.length?{alongside:rest.map(({task,approach,members})=>({task,approach,members}))}:{})}:null;
+  return main?{...main,...(rest.length?{alongside:rest.map(side)}:{})}:null;
 };
 const all=(task:string,approach:string):Job=>({task,approach,members:[]});
 const four=(s:GameState,task:string,approach:string):Job=>({task,approach,members:s.members.map(m=>m.id)});
@@ -115,7 +126,7 @@ export const ACTS:BlockAct[]=[
   {id:'live',cat:1,name:'라이브 연습',art:'activity-cards/T06.webp',build:()=>routine()},
   {id:'rehearsal',cat:1,name:'무대 리허설',art:'activity-cards/T09.webp',lock:(s,R,day)=>proposals(project(s,day,R),R).some(x=>x.job.task==='song_rehearsal')?'':R.weekBlocks.text.song,build:({s})=>four(s,'song_rehearsal','order')},
   {id:'letter',cat:2,name:'자체 콘텐츠',art:'activity-cards/C01.webp',build:({s})=>each(s,id=>({task:'pr_fan',approach:'letter',members:[id]}))},
-  {id:'camera',cat:2,name:'숏폼 촬영',art:'activity-cards/C02.webp',build:({s})=>each(s,id=>({task:'train_variety',approach:'camera',members:[id]}))},
+  {id:'camera',cat:2,name:'숏폼 촬영',art:'activity-cards/C02.webp',build:({s})=>each(s,id=>({task:'train_variety',approach:'camera',members:[id],shortform:true as const}))},
   // DEC-178: 제안으로 여는 카드(화보 · 방송국 동행 · 광고 촬영)는 build가 null — 들어온 제안을 assignBlock이 블록 첫 칸에 넣는다.
   {id:'photo',cat:2,name:'화보 촬영',art:'activity-cards/C03.webp',show:fromDay('offer'),lock:offerLock('photo'),build:()=>null},
   // PR #238 공백기 멤버 프로듀싱: 작업 중인 곡이 있는 공백기에만 보임. 곡 주인(+ 짝)은 작업실, 나머지는 정해 둔 연습(집중 레슨 모양). 한 주 두 번까지.
@@ -124,10 +135,10 @@ export const ACTS:BlockAct[]=[
   {id:'fanlive',cat:2,name:'라이브 방송',art:'activity-cards/C04.webp',show:fromDay('fanlive'),
     build:({s})=>each(s,id=>({task:'pr_fan',approach:'live',members:[id]}))},
   // 버스킹은 연결할 업무가 없어 목록에서 뺀다(DEC-178). 그림 · id는 남겨 둔다.
-  {id:'busking',cat:3,name:'버스킹',art:'activity-cards/E01.webp',show:()=>false,lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
-  {id:'escort',cat:3,name:'방송국 동행',art:'activity-cards/E02.webp',show:fromDay('offer'),lock:offerLock('escort'),build:()=>null},
-  {id:'adshoot',cat:3,name:'광고 촬영',art:'activity-cards/E03.webp',show:(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid'),lock:offerLock('adshoot'),build:()=>null},
-  {id:'open',cat:3,name:'공개 연습',art:'activity-cards/E04.webp',show:fromDay('open'),
+  {id:'busking',cat:3,name:'버스킹',art:'activity-cards/A09.webp',show:()=>false,lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
+  {id:'escort',cat:3,name:'방송국 동행',art:'activity-cards/A10.webp',show:fromDay('offer'),lock:offerLock('escort'),build:()=>null},
+  {id:'adshoot',cat:3,name:'광고 촬영',art:'activity-cards/C10.webp',show:(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid'),lock:offerLock('adshoot'),build:()=>null},
+  {id:'open',cat:3,name:'공개 연습',art:'activity-cards/C11.webp',show:fromDay('open'),
     lock:(s,R)=>s.day>=R.weekBlocks.fromDay.open?'':R.weekBlocks.text.closed,build:({s})=>four(s,'train_open','open')},
   {id:'dorm',cat:4,name:'숙소 휴식',art:'activity-cards/H04.webp',build:()=>rest()},
   {id:'free',cat:4,name:'자유 시간',art:'activity-cards/H05.webp',build:({s})=>each(s,id=>({task:'sched_rest',approach:'half',members:[id]}))},
@@ -240,7 +251,7 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
           &&!w.pinned?.includes(day+'-'+half)&&!card.alongside?.length){
           const team=act.build({s,R,day,half,focus,nth});
           if(team&&['train_team4','train_solo'].includes(team.task)){
-            const alongside=bundle(team).map(({task,approach,members})=>({task,approach,members:members.filter(id=>!card.members.includes(id))})).filter(j=>j.members.length);
+            const alongside=bundle(team).map(j=>({...side(j),members:j.members.filter(id=>!card.members.includes(id))})).filter(j=>j.members.length);
             const candidate={...next,jobs:next.jobs.map(j=>j.card===card.card?{...j,alongside}:j)};
             if(alongside.length&&!issue(s,candidate,R)){next=candidate;changed++;continue}
           }

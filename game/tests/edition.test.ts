@@ -14,8 +14,8 @@ const free = { ...rel, mode: 'free' as const };
 const full = () => { const w = newWallet(); unlock(w, FULL_EDITION, '시험', '2026-12-22', R.wallet); return w; };
 
 /** 확정한 평일 일정이 있는 판(월요일 day). */
-function planned(day: number) {
-  const s = newStoryGame(3);
+function planned(day: number, seed = 3) {
+  const s = newStoryGame(seed);
   act.nameCompany(s, '일신기획');
   act.prologue(s, '한결', 'f', 'nerve');
   act.t4.done(s, true);
@@ -101,7 +101,10 @@ describe('유료판 화면 저장', () => {
   });
   it('이미 경계를 넘은 저장: 그날 업무는 진행되고 다음 날에서 멈춤. 저장은 그대로', async () => {
     const { vigor } = await ui();
-    const s = planned(28);
+    const pending = planned(28);
+    expect(act.week.run(pending, (d) => vigor.tryStartDay(d)).stop).toBe('choice');
+    expect(vigor.isBlocked()).toBe(false);
+    const s = planned(28, 2); // Use an uninterrupted day so the run reaches the purchase check.
     act.week.run(s, (d) => vigor.tryStartDay(d));
     expect(s.day).toBe(28);
     expect(vigor.isBlocked()).toBe(true);

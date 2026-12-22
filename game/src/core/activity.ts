@@ -420,20 +420,20 @@ export function stageChance(st: GameState, R: Rules, meta: ActMeta = {}): number
 }
 
 /** 업무 하나 판정(day.ts가 부름). 무대 업무는 멤버 판정, 그 밖은 평소 판정 + 활동 기록. */
-export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rng: Rng, R: Rules): TaskResult {
+export function resolveOrder(st: GameState, order: TaskOrder, minute: number, rng: Rng, R: Rules, force?: Grade): TaskResult {
   const meta = actMeta(order.task);
-  if (!meta) return resolveTask(st, order, minute, rng, R);
+  if (!meta) return resolveTask(st, order, minute, rng, R, force);
   const a = st.activity ?? null;
   if (!meta.stage) {
-    const res = resolveTask(st, order, minute, rng, R);
+    const res = resolveTask(st, order, minute, rng, R, force);
     if (a) noteAct(st, a, res.def, res.approach, order.members, res.roll.grade, R);
     return res;
   }
   const def = taskDef(order.task)!;
   const appr = def.approaches.find((x) => x.id === order.approach) ?? def.approaches[0]!;
   const target = stageChance(st, R, meta);
-  const r = rng.int(1, 100);
-  const roll: Roll = { target, roll: r, grade: gradeOf(target, r, R), skill: null };
+  const r = force ? 0 : rng.int(1, 100);
+  const roll: Roll = { target, roll: r, grade: force ?? gradeOf(target, r, R), skill: null };
   const good = roll.grade === 'great' || roll.grade === 'success';
   const id = `d${st.day}:${order.task}.${appr.id}:${order.members.join('+')}:${order.uid}`;
   const base = { id, day: st.day, minute, kind: order.task };

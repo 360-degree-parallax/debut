@@ -18,7 +18,7 @@ import {Preflight,skipNormal} from './Preflight';
 import {timetable} from '../core/week-grid';
 import {autoReason,needsChoice} from '../core/week-auto';
 import {WeekendInvite,WeekendInviteSheet} from './PersonalWeekend';
-import {runWeek} from './week-run';
+
 // 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
 // 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
 import type { ComponentChildren } from 'preact';
@@ -134,13 +134,13 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     return err;
   };
   const weeklyAction=room&&(s.firstWeek08?.free||s.day>=7)?nextAction(w):null;
-  // 주간 일정 A+B: 평일을 확정한 주는 하루씩 시작하지 않고 남은 평일을 이어 간다. 연락 · 장면으로 멈춘 뒤에는 답하면 DayHand가 스스로 이어 감(이 버튼은 주 시작용).
   const wait=!autoReason(s,R)&&s.phase==='morning'?needsChoice(s,R):'';
-  const auto=!autoReason(s,R)&&s.phase==='morning'?(wait?{label:wait==='invite'?'주말 약속 제안에 답해 주세요':'먼저 답할 일이 있어요',onClick:wait==='invite'?()=>openInvite(true):()=>{}}:{label:'이번 주 평일 진행하기',onClick:()=>runWeek(run)}):null;
+  const today=wait==='invite'?{label:'주말 약속 제안에 답해 주세요',onClick:()=>openInvite(true)}
+    :!wait&&!autoReason(s,R)&&s.phase==='morning'&&jobs.length?{label:'오늘 일정 시작',onClick:start}:null;
   const props: HomeScreenProps = {
     s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:!room&&camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,
-    cta: auto??(weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start }),
+    cta: today??(weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start }),
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index} initialDay={editor?.day}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
@@ -152,7 +152,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       {side&&<button class="bk-row" onClick={()=>readBonus(side.id)}>번외 · {side.chapter}　›</button>}</>, briefing: c.briefing, guide: c.guide,
   };
   return <><HomeScreen {...props} />
-    {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)} onAnswered={()=>runWeek(run)}/>}
+    {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}
     {camera==='plan'&&bonus==='d3.files'&&<TutScene s={s} v={cameraBonus(s,R)} modal run={run} keep onEnd={()=>readBonus(null)} />}
     {side&&side.id===bonus&&<TutScene s={s} v={side} modal run={run} replay={()=>readBonus(null)}/>}
     {cameraKey&&cameraKey===key&&cameraSlot(s,w,R)&&<Sheet class="pf42" label="단체 인사" onDismiss={()=>askCamera('')}>

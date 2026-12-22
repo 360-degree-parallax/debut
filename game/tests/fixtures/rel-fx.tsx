@@ -33,7 +33,7 @@ function App() {
   const one: VnRel = { id: who, name, c: num('c'), r: num('r'), g: num('g'), from: num('from') ?? 1, to: num('to') ?? 1, was: query.get('was') ?? '', now: query.get('now') ?? '' };
   const rel = query.has('two') ? [one, { id: 'T02', name: '태건', r: -1, from: 0, to: 0 }] : [one];
   const lines: VnLine[] = [{ who, name, text: '매니저님은 이 곡 어디가 좋았어요?' },
-    ...(chosen ? [{ who: 'manager', name: '', text: '후렴 들어가기 전에 숨 쉬는 데요.' }, { who: '', text: '', kind: 'result' as const, rel },
+    ...(chosen ? [{ who: 'manager', name: '', text: query.has('long') ? '후렴 들어가기 전에 숨 쉬는 데요. 거기서 넷이 같이 멈췄다가 들어가는 게 좋아서 몇 번이고 다시 들었어요. 처음 듣는 사람도 거기서는 같이 숨을 참게 될 것 같아요.' : '후렴 들어가기 전에 숨 쉬는 데요.' }, { who: '', text: '', kind: 'result' as const, rel },
       { who, name, text: '어디가 그렇게 좋아요?' }, { who, name, text: '……' }] : [])];
   return <VnStage state={s} label="관계 변화" clock="DAY 2 · 15:10" art="tut/office" cast={[{ id: who, kind: 'member' }]} lines={lines} onFinish={() => {}}
     choices={chosen ? undefined : <ol class="choices fw-acts">{['후렴 들어가기 전에 숨 쉬는 데요.', '잘 모르겠어요.'].map(o => <li key={o}><button class="choice k-go fw-go" onClick={() => choose(true)}><span class="c-body"><span class="c-label">{o}</span></span></button></li>)}</ol>} />;

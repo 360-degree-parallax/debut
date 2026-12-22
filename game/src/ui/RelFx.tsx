@@ -1,5 +1,6 @@
 // 관계 변화 연출 「이어지는 두 불빛」(DEC-195). 매니저 불빛(민트)과 멤버 불빛(멤버 색)이 가까워지거나 멀어짐.
 // 작은 변화는 누르기를 막지 않고, 단계 변화만 화면 전체를 덮음(누르면 끝, 닫기 버튼 없음).
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { CHAT, stageDef } from '../core/chat';
 import { render } from '../text/josa';
 import fx from '../../data/rel-fx-ui.json';
@@ -59,12 +60,19 @@ export function RelFx({ plan: p, onTap }: { plan: RelFxPlan; onTap: () => void }
     <i key={i} class={i < lit ? (i === lit - 1 && p.big && p.dir === 'up' ? 'on new' : 'on') : i === lost ? 'lost' : ''} />)}</span>;
   const values = p.bits.map(b => <span key={b.label} class={'rf-v ' + (b.good ? 'good' : 'bad')}>{b.label}<b>{b.text}</b></span>);
   const title = p.dir === 'up' ? fx.up : fx.down;
-  return <div class={`vn-relfx ${p.big ? 'big' : 'small'} ${p.dir}`} aria-hidden="true" data-vn-stop={p.big ? '' : undefined}
+  // 고른 답이 두 줄 이상이면 가운데 자리가 얼굴까지 올라가므로 왼쪽 위에 둠
+  const root = useRef<HTMLDivElement>(null);
+  const [aside, setAside] = useState(false);
+  useLayoutEffect(() => {
+    const t = root.current?.parentElement?.querySelector<HTMLElement>('.sl-reading .sl-text');
+    if (t) setAside(t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
+  }, []);
+  return <div ref={root} class={`vn-relfx ${p.big ? 'big' : 'small'} ${p.dir}`} aria-hidden="true" data-vn-stop={p.big ? '' : undefined}
     onClick={p.big ? e => { e.stopPropagation(); onTap(); } : undefined}>
     {p.big && <div class="rf-shade" />}
     <div class="rf-edge" />
     <Lights p={p} mc={mc} />
-    {!p.big ? <div class="rf-msg"><h3>{title}</h3><div class="rf-row">{values}{meter}</div></div> : <>
+    {!p.big ? <div class={aside ? 'rf-msg aside' : 'rf-msg'}><h3>{title}</h3><div class="rf-row">{values}{meter}</div></div> : <>
       <div class="rf-tx">
         <p>{render(fx.saved, { 이름: p.name })}</p>
         {p.was && p.was !== p.now && <s>{p.was}</s>}

@@ -94,7 +94,7 @@ export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:stri
   const j=typeof choice==="string"?compose(job,who,choice,pair):choice;
   if(typeof j==='string'){skipped.push(label+' '+j);continue}
   const from=describe(s,job),to=describe(s,j??undefined);
-  if(from===to&&job?.card===j?.card&&job?.approach===j?.approach){skipped.push(label+' 동일');continue}
+  if(from===to&&job?.card===j?.card&&job?.approach===j?.approach&&!!job?.shortform===!!j?.shortform){skipped.push(label+' 동일');continue}
   const i=timetable(dayJobs(next,day),R).find(r=>r.half===half)?.index??-1;
   next=replaceJob(next,day,half,i,j,R);
   edits.push(label+'　'+from+' → '+to);

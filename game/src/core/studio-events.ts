@@ -1,3 +1,4 @@
+import {restAfterBroadcast} from './daily-rhythm';
 import {nightDays,unlocked} from './career-scenes';
 import {personalDay} from './week-plan';
 import {drillOn} from './opening';
@@ -187,7 +188,11 @@ function visit(s:GameState,R:Rules):Entry|undefined{
 
 export function selectEvening(s:GameState,R:Rules){
   if(personalDay(s)||dueReviews(s).length)return;
-  return selectStory(s,R)??visit(s,R);
+  const rest=restAfterBroadcast(s);
+  const story=selectStory(s,R);
+  if(story&&(!rest||story.parent||!catalog.some(d=>d.id===story.id&&d.approach==='dorm')))return story;
+  const next=visit(s,R);
+  return !rest||next?.parent?next:undefined;
 }
 export function openEvening(s:GameState,R:Rules){
   const e=selectEvening(s,R);

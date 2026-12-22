@@ -66,6 +66,18 @@ try {
     assert.ok(gap>=0,width+' 연출 글이 화자 이름과 겹침 '+gap);
     await p.close();
   }
+  // ①-3 고른 답이 두 줄 이상이면 왼쪽 위(얼굴 · 대사와 안 겹침)
+  for(const [width,height] of [[993,459],[568,320]]){
+    const p=await open('?long&r=2&from=1&to=1',{width,height,reducedMotion:'reduce'}); await pick(p);
+    await p.locator('.rf-msg.aside').waitFor();
+    await inside(p,'.rf-msg, .rf-msg h3, .rf-msg .rf-five',width,height);
+    const b=await p.locator('.rf-msg').boundingBox(), read=await p.locator('.sl-reading').boundingBox();
+    assert.ok(b.x+b.width<=width*.4,width+' 연출 글이 얼굴 쪽으로 넘어감 '+JSON.stringify(b));
+    assert.ok(b.y+b.height<=read.y,width+' 연출 글이 대사와 겹침');
+    const hit=await p.evaluate(m=>[...document.querySelectorAll('button')].filter(e=>e.checkVisibility()).filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.x<m.x+m.width&&r.right>m.x&&r.y<m.y+m.height&&r.bottom>m.y}).map(e=>e.textContent||e.ariaLabel),b);
+    assert.deepEqual(hit,[],width+' 연출 글이 단추를 가림');
+    await p.close();
+  }
   // ② 작은 내림 · 경계심만 내림 · 섞임(큰 쪽 / 같음) · 두 명
   {
     let p=await open('?g=2&from=1&to=1'); await pick(p);
