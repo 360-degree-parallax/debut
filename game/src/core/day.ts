@@ -120,7 +120,7 @@ function expireDue(st: GameState, R: Rules, hooks: Hooks, force = false) {
 
 // 네 번의 연속 일요일부터 지금까지 팀 전체 본업이 그대로일 때만 회복 효과를 붙인다.
 // 보정도 기존 업무 사건에 함께 기록한다. 반영 후 현재 실력이 달라져 같은 주에 다시 받을 수 없다.
-function recoveryGrowth(st: GameState, res: TaskResult, R: Rules) {
+export function recoveryGrowth(st: GameState, res: TaskResult, R: Rules) {
   const bonus = R.growth.recoveryPoints ?? 0;
   if (bonus <= 0 || st.company.debutDay == null || !st.growthMarks) return;
   if (!['rest_dorm', 'rest_out', 'rest_one', 'sched_rest', 'care_talk'].includes(res.def.id)) return;
@@ -208,20 +208,8 @@ export function skillAverage(st: GameState): number {
   return all.reduce((a, b) => a + b, 0) / Math.max(1, all.length);
 }
 
-/** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
-import showRules from '../../config/rules.json';
-import {finishShow} from './shows';
-export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
-  if (st.phase === 'running') return;
-  if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
-  if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
-  deliverStory(st,R);
-  expireDue(st, R, hooks, true);
-  finishShow(st,R);
-  activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
-  teamNight(st, R); // 서브 「분량」 서운함 톡(DEC-095)
-  lifeNight(st, R); // 탈퇴 신호 · 기사 대응 흐름 · 명절 운동대회 · 복면 예능(DEC-093)
-  memberWorkNight(st, R, F); // PR #238 공백기 멤버 프로듀싱: 씨앗 만료 · 발매 · 음원 수입 · 새 씨앗
+/** 밤 회복(endDay와 주간 일정 예상 week-preview.ts가 같은 규칙을 씀). */
+export function nightRecovery(st: GameState, R: Rules, F: Pick<Fixture,'dailyRecovery'>): void {
   // 회복: 체력은 하루 단위로 크게, 멘탈 · 의욕은 기준값 쪽으로 천천히(§8-1 속도 차이). 100에 붙지 않게
   // PR #237: 공백기도 하루 모드로 돌므로 밤 회복은 늘 같음
   for (const m of st.members) {
@@ -237,6 +225,23 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
     m.state.stamina = clamp(m.state.stamina + dr.stamina);
     m.state.mental = clamp(m.state.mental + dr.mental);
   }
+}
+
+/** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
+import showRules from '../../config/rules.json';
+import {finishShow} from './shows';
+export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
+  if (st.phase === 'running') return;
+  if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
+  if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
+  deliverStory(st,R);
+  expireDue(st, R, hooks, true);
+  finishShow(st,R);
+  activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
+  teamNight(st, R); // 서브 「분량」 서운함 톡(DEC-095)
+  lifeNight(st, R); // 탈퇴 신호 · 기사 대응 흐름 · 명절 운동대회 · 복면 예능(DEC-093)
+  memberWorkNight(st, R, F); // PR #238 공백기 멤버 프로듀싱: 씨앗 만료 · 발매 · 음원 수입 · 새 씨앗
+  nightRecovery(st, R, F);
   // 녹음 스튜디오에 하루 쓴 시간만큼 남은 녹음 시간을 줄임
   const rec=st.concert?.plan;
   const studio=rec?.recording?Math.min(showRules.showOperations.value.dailyMinutes,rec.recording):0;

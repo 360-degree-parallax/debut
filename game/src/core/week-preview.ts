@@ -1,0 +1,93 @@
+// 주간 일정 예상(DEC-196). 「평소대로 했을 때」: 이번 주에 넣은 모든 칸을 성공 결과로 순서대로 이어 계산한다
+// (앞 칸의 성장 · 체력이 뒤 칸에 반영, 밤 회복은 실제 규칙). 저장 상태는 복사본만 바꾸고 난수를 쓰지 않는다.
+// 성장 한계(potential.ceiling)와 성공 확률은 돌려주는 값에 넣지 않는다. 화면 · 브라우저 API를 쓰지 않는다.
+import type {Rules,Fixture} from './config';
+import type {GameState,SkillId,TaskOrder} from './model';
+import {SKILLS} from './model';
+import type {Rng} from './rng';
+import {resolveOrder} from './activity';
+import {nightRecovery,recoveryGrowth} from './day';
+import {shapeTaskResult,recordTaskDone,familiarNight} from './raising';
+import {applyEvent} from './events';
+import {topCoreAverage,teamSize} from './opening';
+import {dayJobs,bundle,timetable} from './week-grid';
+import {BLOCKS} from './week-blocks';
+import type {StudioState} from './studio';
+
+export interface PreviewMember{id:string;skills:Record<SkillId,number>;stamina:number}
+export interface PreviewSnap{
+  /** 평가가 실제로 쓰는 본업 평균(원래 단위) */
+  average:number;
+  popularity:number;fandom:number;opinion:number;
+  members:PreviewMember[];
+}
+export interface WeekPreview{
+  now:PreviewSnap;
+  /** 이번 주를 다 마친 뒤 */
+  after:PreviewSnap;
+  /** BLOCKS 순서. 남은 날이 없으면 null */
+  blocks:({before:PreviewSnap;after:PreviewSnap}|null)[];
+}
+
+/** 지금 목표인 평가가 쓰는 평균: 데뷔 평가는 데뷔조 인원 상위, 월말은 전원(opening.ts · today.ts와 같음). */
+export function evalAverage(s:GameState,R:Rules):number{
+  const o=s.opening,def=o?R.opening.checkpoints[Math.min(o.step,R.opening.checkpoints.length-1)]:undefined;
+  return topCoreAverage(s,o&&def?.debut?teamSize(s,R):s.members.length);
+}
+
+export function snapOf(s:GameState,R:Rules):PreviewSnap{
+  return {average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,
+    members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina}))};
+}
+
+// 예상은 판정을 하지 않으므로 난수가 필요 없다. 실수로 쓰면 바로 알 수 있게 막는다.
+const noRng={int:()=>{throw new Error('week-preview: rng')},next:()=>{throw new Error('week-preview: rng')}} as unknown as Rng;
+
+// 예상에서는 성장 한계에서 끊지 않는다. 끊긴 값이 보이면 한계가 그대로 드러남.
+// 성장량 자체는 실제 규칙 그대로이고, 저장에 반영되는 값은 applyEvent가 한계를 지킨다.
+function applyUncapped(st:GameState,ev:Parameters<typeof applyEvent>[1],R:Rules){
+  const rows=new Map<string,{id:string;skill:SkillId;to:number}>();
+  for(const d of ev.deltas)if(d.kind==='skill'&&d.by>0){
+    const m=st.members.find(x=>x.id===d.member);
+    if(!m)continue;
+    const key=d.member+':'+d.skill,row=rows.get(key)??{id:d.member,skill:d.skill,to:m.skills[d.skill]};
+    row.to+=d.by;rows.set(key,row);
+  }
+  applyEvent(st,ev,R);
+  for(const row of rows.values())st.members.find(x=>x.id===row.id)!.skills[row.skill]=Math.min(100,row.to);
+}
+
+export function previewWeek(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>):WeekPreview{
+  const st=structuredClone(s),week=structuredClone(w);
+  st.studio=week;
+  const now=snapOf(st,R);
+  const blocks:WeekPreview['blocks']=BLOCKS.map(()=>null);
+  const today=s.day%7,weekStart=s.day-today;
+  // 다른 주의 편집본(다음 주 미리 짜기)은 월요일부터
+  const first=week.week*7===weekStart?today:0;
+  // 오늘 일이 이미 돌았으면(밤) 오늘은 건너뜀
+  const todayDone=first===today&&s.phase==='night';
+  for(let day=first;day<5;day++){
+    if(day>first){nightRecovery(st,R,F);familiarNight(st,R);st.day++;}
+    if(day===first&&todayDone)continue;
+    const b=BLOCKS.findIndex(x=>(x.days as readonly number[]).includes(day));
+    const before=blocks[b]?.before??snapOf(st,R);
+    const used=new Set<string>();
+    timetable(dayJobs(week,day),R).forEach(({job,start},i)=>{
+      const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+      bundle(job).forEach((x,k)=>{
+        const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],
+          ...(x.watch?{watch:true}:{}),...(x.shortform?{shortform:true}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
+        if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
+        const res=resolveOrder(st,order,st.minute,noRng,R,'success');
+        shapeTaskResult(st,res,R);
+        if(order.watch)for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
+        recoveryGrowth(st,res,R);
+        applyUncapped(st,res.event,R);
+        recordTaskDone(st,res,R);
+      });
+    });
+    blocks[b]={before,after:snapOf(st,R)};
+  }
+  return {now,after:snapOf(st,R),blocks};
+}
