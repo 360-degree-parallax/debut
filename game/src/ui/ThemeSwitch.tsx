@@ -12,7 +12,7 @@ import logUi from '../../data/script-log-ui.json';
 const STILL_LABEL = (aliasJson as unknown as { ui: { stillArt: string } }).ui.stillArt; // 「(자리글)」 → Codex
 const RESULT_LABEL = logUi.resultSetting; // 「(자리글)」 → Codex
 
-export function ThemeSwitch({audio=true,showState=false}:{audio?:boolean;showState?:boolean}) {
+export function ThemeSwitch({audio=true,showState=false,credits=true,onChange}:{audio?:boolean;showState?:boolean;credits?:boolean;onChange?:()=>void}) {
   const [typing, setTyping] = useState(() => readTyping());
   const [still, setStill] = useState(() => readStillArt());
   const [resultLine, setResultLine] = useState(() => readResultLines());
@@ -27,10 +27,10 @@ export function ThemeSwitch({audio=true,showState=false}:{audio?:boolean;showSta
       <span>{label}</span>
       {adjust&&<>
         <input aria-label={label+' 크기'} type="range" min="0" max="100" step="5" value={percent} disabled={!on}
-          onInput={e=>adjust(Number(e.currentTarget.value)/100)} onChange={()=>{if(label==='효과음')play('receive')}}/>
+          onInput={e=>{adjust(Number(e.currentTarget.value)/100);onChange?.()}} onChange={()=>{if(label==='효과음')play('receive')}}/>
         <output>{percent}{showState ? '%' : ''}</output>
       </>}
-      <button type="button" role="switch" aria-label={label} aria-checked={on} onClick={()=>change(!on)}>
+      <button type="button" role="switch" aria-label={label} aria-checked={on} onClick={()=>{change(!on);onChange?.()}}>
         {showState && <span aria-hidden="true">{on ? '켜짐' : '꺼짐'}</span>}
       </button>
     </div>;
@@ -39,6 +39,16 @@ export function ThemeSwitch({audio=true,showState=false}:{audio?:boolean;showSta
     {control('효과음',sfx,v=>{setSfx(v);setSfxState(v);if(v)play('tap')},vol,v=>{setVol(v);setSfxVol(v)})}
     {control('배경음',bgm,v=>{setBgm(v);setBgmState(v)},bvol,v=>{setBvol(v);setBgmVol(v)})}
     {control('진동',vib,v=>{setHaptic(v);setVib(v);if(v)haptic('tok')})}
+    {credits&&<MusicCredits/>}
+  </>:<>
+    {control('대화 타이핑 효과',typing,v=>{saveTyping(v);setTyping(v)})}
+    {control(STILL_LABEL,still,v=>{saveStillArt(v);setStill(v)})}
+    {control(RESULT_LABEL,resultLine,v=>{saveResultLines(v);setResultLine(v)})}
+  </>;
+}
+
+export function MusicCredits() {
+  return (
     <details class="music-credits" style={{display:'block',height:'auto',padding:'10px 0',lineHeight:1.6}}>
       <summary style={{cursor:'pointer'}}>음악 제작진과 라이선스</summary>
       <p>DEBUT 오리지널 음악</p>
@@ -51,9 +61,5 @@ export function ThemeSwitch({audio=true,showState=false}:{audio?:boolean;showSta
         <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">MIT License</a>
       </p>
     </details>
-  </>:<>
-    {control('대화 타이핑 효과',typing,v=>{saveTyping(v);setTyping(v)})}
-    {control(STILL_LABEL,still,v=>{saveStillArt(v);setStill(v)})}
-    {control(RESULT_LABEL,resultLine,v=>{saveResultLines(v);setResultLine(v)})}
-  </>;
+  );
 }

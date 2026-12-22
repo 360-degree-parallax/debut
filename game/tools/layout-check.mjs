@@ -178,7 +178,7 @@ async function dev(page, label) {
 async function openTeam(page, tab = '멤버') {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(40);
-  if (!(await page.locator('.pane-me .nb-tabs').count())) await page.locator('.pane-me .tm-gear').click();
+  if (!(await page.locator('.pane-me .nb-tabs').count())) await page.locator('.pane-me :is(.tm-gear, .st-back)').click();
   await page.locator('.pane-me .nb-tabs button', { hasText: tab }).click();
   await page.waitForTimeout(60);
 }
@@ -1377,10 +1377,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click(); // 닫기
   await page.waitForTimeout(60);
   if (await page.locator('.pane-store').isVisible()) errs.push('SHOP: 닫기를 눌러도 판이 남음');
-  // DEC-146 나이 확인(TEAM → 설정 첫 줄): 안 밝힘 → 17세(불가) → 18세(가능)
+  // DEC-146 나이 확인(TEAM → 설정 「저장과 구매」): 안 밝힘 → 17세(불가) → 18세(가능)
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
-  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
+  await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
   await page.locator('.me-entry').first().click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-age-input').count() ? '나이 확인' : '나이 확인(입력 칸 없음)');
@@ -1576,8 +1576,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
-  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
-  await page.locator('.transfer > summary').click();
+  await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
   await page.locator('.sv-paste button').click();
@@ -1708,7 +1707,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
   await page.waitForTimeout(60);
-  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
+  await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
   await page.locator('.diagnostics > summary').click();
   const logBox = page.locator('.logbox');
   if (!(await logBox.count())) errs.push('플레이 기록 칸 없음');
@@ -2268,7 +2267,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const again = Object.keys(after).filter((r) => r !== fresh[0] && after[r] !== mid[r] && after[r].startsWith('true|'));
     if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 다른 방이 새로 바뀌었으면 두 번째
   }
-  // DEC-189 유료판(기본): HOME · STORE · 설정 배속 · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
+  // DEC-189 · 202 유료판(기본): HOME · 설정(저장과 구매 · 배속) · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
   await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
   await page.waitForTimeout(250);
   await closeUrgent(); await closeLife();
@@ -2276,9 +2275,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await homeBack(page);
   await rec('유료판 HOME');
   if (await page.locator('.sb-vg:visible, [data-home-reward]:visible, .ph-wallet [aria-label=대화권]:visible, [aria-label="출석 보상"]:visible').count()) errs.push('유료판 HOME: 활력 · 대화권 · 출석 입구가 남음');
-  await page.locator('.mtabs button', { hasText: 'STORE' }).click();
-  await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 2 && await page.locator('.full-edition').count() === 1 ? '유료판 STORE' : '유료판 STORE(구성 안 맞음)');
+  if (await page.locator('.mtabs button', { hasText: 'STORE' }).count()) errs.push('유료판: STORE 탭이 남음');
+  if (await page.locator('.mtabs button').count() !== 5) errs.push('유료판: 아래 탭이 다섯 칸이 아님');
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
+  await teamSettings();
+  await page.locator('.st-tabs button', { hasText: '저장과 구매' }).click();
+  await rec('유료판 설정(저장과 구매)');
+  await tap44('유료판 설정(저장과 구매)');
   await page.locator('[data-open-purchase]').click();
   await page.locator('[data-purchase]').waitFor();
   await rec('유료판 구매 화면');
@@ -2288,9 +2291,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('[data-buy-trial]').count() === 1 ? '유료판 구매 화면(결제 미연결)' : '유료판 구매 화면(시험판 단추 안 보임)');
   if (await buySmall()) errs.push('구매 화면(결제 미연결): 누르는 칸 44px 미만');
   await page.locator('[data-buy-later]').click();
-  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
-  await teamSettings();
+  await page.locator('.st-tabs button', { hasText: '보기와 소리' }).click();
   await rec(await page.locator('.speed-pick button').count() === 3 ? '유료판 설정(진행 속도)' : '유료판 설정(진행 속도 안 보임)');
+  await tap44('유료판 설정(보기와 소리)');
   if (await page.evaluate(() => [...document.querySelectorAll('.speed-pick button')].some((e) => e.getBoundingClientRect().height < 43.5))) errs.push('진행 속도: 누르는 칸 44px 미만');
   if (process.env.LAYOUT_PROFILE) console.error('SLEEP', JSON.stringify(Object.entries(sleepBy).map(([ms, n]) => [+ms, n, +ms * n]).sort((a, b) => b[2] - a[2])));
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });

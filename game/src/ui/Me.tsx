@@ -4,15 +4,9 @@ import { useTabs } from './kit';
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
-import { PlayLogBox } from './PlayLogBox';
-import { SaveBox } from './SaveBox';
-import { ThemeSwitch } from './ThemeSwitch';
-import { SpeedPicker } from './SpeedPicker';
-import { paidMode } from './edition-store';
-import { SHOP_UI } from './Attendance';
 import { AgeGate } from './AgeGate';
-import { freeChatAllowed } from '../core/aichat';
-import { useWallet } from './wallet-store';
+import { Settings, type SettingsTab } from './Settings';
+import { useShellRequest } from './shell-nav';
 import { available } from '../core/studio';
 import { firstWeekend } from '../core/first-week08';
 import { personalDay } from '../core/week-plan';
@@ -53,10 +47,10 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
   const [work,setWork]=useState<WorkTab>('tasks');
   const [settings,show]=useState(false);
-  const [section,chooseSection]=useState(0);
-  const groups=['소리와 진동','화면과 연출','기타'];
+  const [section,chooseSection]=useState<SettingsTab>('look');
   const [age,verify]=useState(false);
   const [focus,choose]=useState<string|null>(null);
+  useShellRequest(['settings'],()=>{verify(false);chooseSection('data');show(true)});
   const view=stack[stack.length-1]!;
   const frame=useRef<HTMLDivElement>(null);
   // 읽던 자리: 화면을 옮길 때 적어 두고 돌아오면 되돌림
@@ -129,6 +123,10 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
       default: return <Office s={s} nav={nav}/>;
     }
   };
+  // 설정(DEC-202)은 Settings.tsx가 화면을 모두 씀
+  if(settings&&!age)return <section class="mgr pane pane-me me nb tm">
+    <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)} verify={()=>verify(true)}/>
+  </section>;
   return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':'url('+portraitUrl('studio/night.webp')+')'}}>
     {age ? <AgeGate back={()=>verify(false)}/> : <>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
@@ -136,59 +134,14 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
         {!settings&&<b class="t1-title">{TEAM.title}</b>}
         <small>{s.group.name||s.company.name}</small>
         {!settings&&planning&&view.k==='root'&&view.page==='members'&&<button class="team-week" onClick={openWeek}>주간표</button>}
-        <button class="tm-gear" aria-label={settings?TEAM.common.closeSettings:TEAM.common.settings} onClick={()=>{chooseSection(0);show(!settings)}}>
+        <button class="tm-gear" aria-label={settings?TEAM.common.closeSettings:TEAM.common.settings} onClick={()=>{chooseSection('look');show(!settings)}}>
           <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true">
             {settings?<path d="M15 4L7 12L15 20"/>:<><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></>}
           </svg>
         </button>
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label={TEAM.title}>{PAGES.map(p=><button key={p} {...tabs.button(p)} class={(view.page===p?'on':'')+(p==='company'?' t1-apart':'')}>{TEAM.tabs[p]}{p==='road'&&<BadgeMark b={followBadge(s)}/>}</button>)}</nav>}
-      {settings ? <div class="nb-body pref-layout">
-          <nav aria-label="설정 분류">
-            {groups.map((name,i)=><button key={name} aria-pressed={i===section} onClick={()=>chooseSection(i)}>{name}<span aria-hidden="true">›</span></button>)}
-            <small>✓　자동 저장</small>
-          </nav>
-          <div class="pref-panel" key={section}>
-            <h2>{groups[section]}</h2>
-            {section!==2?<>{paidMode()&&section===0&&<SpeedPicker/>}<ThemeSwitch audio={section===0}/></>:<>
-              {!paidMode()&&<AgeEntry open={()=>verify(true)}/>}
-              <details class="transfer"><summary>데이터 이전</summary><SaveBox s={s} load={load} dev={dev}/></details>
-          {/iPhone|iPod/.test(navigator.userAgent) && <details class="savebox">
-            <summary>아이폰 홈 화면에서 플레이하기</summary>
-            <p>기존 기록은 브라우저에서 ‘파일로 받기’로 먼저 저장해 주세요.</p>
-            <p>Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기를 켜고 추가하세요.</p>
-            <p>홈 화면의 표승재 아이콘으로 실행한 뒤 이곳에서 ‘파일 불러오기’를 선택하세요.</p>
-          </details>}
-              {dev&&<details class="diagnostics"><summary>테스트 기록</summary><PlayLogBox s={s} dev={dev}/></details>}
-              <details class="restart"><summary>처음부터 다시</summary><ResetBox reset={reset}/></details>
-            </>}
-          </div>
-        </div> : <div {...tabs.panel()} ref={frame} class="t1-frame" key={keyOf(view)}>{page()}</div>}
+      {!settings&&<div {...tabs.panel()} ref={frame} class="t1-frame" key={keyOf(view)}>{page()}</div>}
     </>}
   </section>;
-}
-function ResetBox({ reset }: { reset: () => void }) {
-  const [ask, setAsk] = useState(false);
-  return (
-    <section class="savebox resetbox">
-
-      <p class="small muted">지금까지의 진행 기록이 삭제돼요. 보관하려면 먼저 데이터 이전에서 파일을 받아 주세요.</p>
-      {ask
-        ? <div class="row">
-            <button class="danger" onClick={() => { setAsk(false); reset(); }}>지우고 새로 시작</button>
-            <button class="ghost" onClick={() => setAsk(false)}>그만두기</button>
-          </div>
-        : <div class="row"><button class="ghost" onClick={() => setAsk(true)}>초기화</button></div>}
-    </section>
-  );
-}
-
-function AgeEntry({ open }: { open: () => void }) {
-  const w = useWallet();
-  const T = SHOP_UI.me;
-  return (
-    <button class="me-entry" onClick={open}>
-      <span><b>{T.ageRow}</b><span class="sub">{w.age === null ? T.ageSubNone : freeChatAllowed(w, R.aiChat) ? T.ageSubOk : T.ageSubNo}</span></span>
-    </button>
-  );
 }
