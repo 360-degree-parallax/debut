@@ -118,11 +118,12 @@ try {
     const deadline=Date.now()+6000;
     while(Date.now()<deadline){
       const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
-      if((saved.state??saved).studio?.plan)return;
+      const state=saved.state??saved;
+      if(state.studio?.plan&&(state.day>0||state.studio.started===0))return;
       await new Promise(resolve=>setTimeout(resolve,100));
     }
-    throw Error('첫 주 편성이 저장되지 않았어요.');
+    throw Error('첫 주 편성 확정 뒤 첫날 일정이 시작되지 않았어요.');
   });
   assert.deepEqual(errors,[]);
-  console.log('두 이름 등록, 초안 복귀, 첫 주 편성 확정 완료');
+  console.log('두 이름 등록, 초안 복귀, 첫 주 편성 확정과 첫날 일정 시작 완료');
 } finally { await browser.close(); }
