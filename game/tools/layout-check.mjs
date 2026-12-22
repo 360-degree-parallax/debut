@@ -349,7 +349,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await adv(); // 비주얼 노벨: 줄을 끝까지 넘겨야 입력 칸 · 버튼이 뜸
     await rec(`프롤로그 입력${tag}`);
     await page.locator('.pro-field input').fill('한결');
-    await page.locator('.pro-field button', { hasText: '여성' }).click();
+    if (await page.locator('.prologue .pro-gender').count()) errs.push('프롤로그: 성별 선택이 남음');
     await page.locator('.prologue button.primary').click();
     await adv();
     await rec(await page.locator('.pro-pick').count() ? `회사 이름 짓기${tag}` : `회사 이름(안 열림)${tag}`); // DEC-091
