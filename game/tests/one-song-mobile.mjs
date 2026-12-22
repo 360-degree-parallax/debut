@@ -20,17 +20,19 @@ try{
 const browser=await playwright().chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 const server=await preview({preview:{host:'127.0.0.1',port:5499}});
 try{
- for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1363,800]]){
+ for(const [width,height] of [[568,320],[667,375],[844,390],[932,430],[1024,768],[1363,800]]){
   const p=await browser.newPage({viewport:{width,height},hasTouch:true});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(12000);
   await p.addInitScript(s=>{if(!localStorage.getItem('debut-save'))localStorage.setItem('debut-save',JSON.stringify(s))},seed);
   await p.goto(server.resolvedUrls.local[0]+'?dev');
-  const tap=s=>p.locator(s).first().tap();
+  // 터치 기기는 게임이 안쪽 화면(iframe)에서 돎(가로 전용 DEC-193). 새로고침 뒤에도 같은 선택자로 잡음.
+  const g=p.frameLocator('iframe[title=DEBUT]');
+  const tap=s=>g.locator(s).first().tap();
 
   const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).oneSong);
-  const line=()=>p.locator('.one-song .sl-text').innerText();
+  const line=()=>g.locator('.one-song .sl-text').innerText();
   const resume=async()=>{
     const text=await line();
     await p.reload();
@@ -40,14 +42,15 @@ try{
   await tap('.one-song .sl-text');
   await resume();
   await tap('.one-song .vn-skip');
-  await p.locator('[data-position=seat]').waitFor();
+  await g.locator('[data-position=seat]').waitFor();
   await p.waitForTimeout(450); // 선택지 진입 애니메이션 종료 후 실제 터치 위치 검사
-  const safe=await p.locator('[data-position]').evaluateAll(bs=>bs.length===2&&bs.every(b=>{
+  const safe=await g.locator('[data-position]').evaluateAll(bs=>bs.length===2&&bs.every(b=>{
     const r=b.getBoundingClientRect();
     return r.height>=44&&r.x>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b;
   }));
   assert(safe,'선택 영역 '+width);
   await tap('[data-position=seat]');
+  await g.locator('[data-song=seat]').first().waitFor(); // 고른 자리의 장면으로 바뀐 뒤에 다음 터치
   await tap('.one-song .sl-text');
   await resume();
   assert.equal((await save()).seat,'seat');
@@ -57,15 +60,16 @@ try{
   const finished=await save();
   assert.equal(finished.done,true);
   await tap('.mtabs button:has-text("TEAM")');
-  await p.locator('.pane-me .nb-tabs').getByRole('tab',{name:'지나온 길'}).tap();
+  await g.locator('.pane-me .nb-tabs').getByRole('tab',{name:'지나온 길'}).tap();
   await tap('[data-team-records]');
-  await p.locator('[data-song=open]').waitFor();
+  await g.locator('[data-song=open]').waitFor();
+  await g.locator('[data-scroll=records] button',{hasText:'우리의 2년'}).first().tap();
   await tap('.career-line summary');
-  await p.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).first().waitFor();
-  assert.equal(await p.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).count(),1);
+  await g.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).first().waitFor();
+  assert.equal(await g.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).count(),1);
   await tap('.pane-me .t1-back');await tap('[data-team-scripts]');
   await tap('[data-song=open]');await tap('.one-song .vn-skip');await tap('[data-position=wing]');
-  await p.locator('[data-song=wing]').waitFor();
+  await g.locator('[data-song=wing]').waitFor();
   await tap('.one-song .vn-skip');await tap('.one-song .sl-text');
   assert.deepEqual(await save(),finished);
   assert.deepEqual(errors,[]);
