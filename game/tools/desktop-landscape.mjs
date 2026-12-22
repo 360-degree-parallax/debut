@@ -18,8 +18,10 @@ try {
     await page.setViewportSize({width,height});
     await page.waitForFunction(()=>{
       const f=document.querySelector('iframe'), r=f.getBoundingClientRect();
-      return Math.abs(r.width-innerWidth)<3 && Math.abs(r.height-innerHeight)<3 &&
-        Math.abs(r.x)<1 && Math.abs(r.y)<1 &&
+      const scale=Math.min(1,innerWidth/932,innerHeight/430);
+      return Math.abs(r.width-932*scale)<1 && Math.abs(r.height-430*scale)<1 &&
+        Math.abs(r.left+r.right-innerWidth)<1 && Math.abs(r.top+r.bottom-innerHeight)<1 &&
+        getComputedStyle(document.querySelector('#app')).backgroundColor==='rgb(219, 182, 255)' &&
         Math.abs(r.width/f.contentWindow.innerWidth-r.height/f.contentWindow.innerHeight)<0.01;
     });
   }
