@@ -50,6 +50,8 @@ it.each([0,1])('역 앞 → 연장 → 토요일 → 재평가 통과 %i',i=>{
  finishChapter(s,'train',i);
  expect(finalChapter(s)?.lines.some(l=>l.text.includes('매니저님은요'))).toBe(true);
  finishChapter(s,'train.reply');
+ enterMain(s);enterMain(s);
+ expect(s.chat?.threads.filter(t=>t.id==='intro:station')).toHaveLength(1);
  s.day=83;s.opening!.evals=[evaluation(83,false)];
  expect(finalChapter(s)?.lines[0]?.text).toContain('기차');
  finishChapter(s,'time',i);finishChapter(s,'time.reply');

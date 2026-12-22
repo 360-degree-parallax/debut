@@ -29,7 +29,7 @@ export function finalChapter(s:GameState){
       :chapter(key,title,start,key,cut);
   }
   if(!flags['main:w11']&&((s.day===74&&s.phase==='night')||s.day===75))
-    return branch('train','WEEK 11 · 떨어지면 뭐 해요?',script.car,script.station);
+    return branch('train','WEEK 11 · 떨어지면 뭐 해요?',script.car,[...script.station.slice(0,11),...script.station.slice(24)]);
   const e=o.evals?.filter(x=>x.debut).at(-1);
   if(!e?.seen||e.day<83||s.day<e.day)return;
   if(!flags['main:w12']&&s.day<=e.day+1){
