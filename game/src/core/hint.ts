@@ -1,3 +1,4 @@
+import {contact} from './link-scenes';
 import {activeScript} from './chat';
 // 선택지 효과 한 줄(DEC-099 D안 「한 줄 문장」). 화면 · 브라우저 API를 쓰지 않는다. 난수 없음(같은 상태 → 같은 문장).
 // 효과 사전(effects)의 키 · 부호 · 크기 띠(rules hint.bands)로 data/hints.json 조각을 골라 문장 하나로 잇는다.
@@ -202,7 +203,7 @@ export function firstChoices(st: GameState, room: string, R: Rules): { left: num
   const callReady = firstCallReady(st, R);
   return {
     left,
-    kinds: [...CHAT.first.kinds].sort((a, b) => Number(b.id === 'status_ask') - Number(a.id === 'status_ask')) // 상태 보고 묻기는 열렸을 때 맨 위(link-status §C)
+    kinds: CHAT.first.kinds.filter(k=>contact(st,room,k.id)).sort((a, b) => Number(b.id === 'status_ask') - Number(a.id === 'status_ask')) // 상태 보고 묻기는 열렸을 때 맨 위(link-status §C)
       .filter((k) => k.id === 'status_ask' ? statusAskReady(st, room, R) && !sentFirstToday(st, room, k.id) : k.id === 'call' || !sentFirstToday(st, room, k.id) && !firstReplyRepeats(st, room, k.id, R)).map((k) => ({ id: k.id, label: k.label, hint: firstHint(st, room, k.id, R), skill: firstSkill(st, room, k.id, R), disabled: k.id === 'call' && !callReady })),
   };
 }

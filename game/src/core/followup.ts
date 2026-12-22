@@ -1,3 +1,4 @@
+import {answerWords,campaign,resultWords} from './link-scenes';
 // 결과를 후속 사건으로(DEC-100 P0-3, codex-first-week-experience §5). 화면 · 브라우저 API를 쓰지 않는다.
 // 업무 판정이 끝나면(day.ts advance — 결과가 정해진 뒤, 화면 해금과 상관없이) 결과 기록 하나를 남긴다.
 //   기록 id = 그 업무 사건 id(GameEvent.id = ResultCard.id). 보이는 변화는 ResultCard에서, 공개 쪽 반응은 FeedSignal에서 읽고 따로 두지 않는다.
@@ -155,7 +156,7 @@ function dmCands(st: GameState, ch: ChatState, R: Rules, tiers: FollowTier[]): F
   if (!fs) return [];
   const order: Record<FollowTier, number> = { must: 0, option: 1, obs: 2, log: 3 };
   return fs.list
-    .filter((f) => tiers.includes(f.tier) && !f.dm && f.target && f.publicOutcomeTag && f.day <= st.day && st.day <= f.expiry
+    .filter((f) => tiers.includes(f.tier) && !f.dm && !f.resolved && ch.used['source:'+f.sourceEventId]===undefined && f.target && f.publicOutcomeTag && f.day <= st.day && st.day <= f.expiry
       && st.members.some((m) => m.id === f.target) && ch.closed[f.target] === undefined && FOLLOW_TEXT.dm[f.publicOutcomeTag])
     .sort((a, b) => order[a.tier] - order[b.tier] || a.day - b.day || a.minute - b.minute);
 }
@@ -199,7 +200,8 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
   const fit = FR(R).fit[kind]?.[f.causes[0] ?? 'luck'] ?? '';
   const v = { ...vars(st, f), _fu: f.sourceEventId, _eff: JSON.stringify(replyEffects(kind, fit, R)) };
   const open = T.byTask?.[f.task]?.open ?? T.open;
-  const lines = voice(st, f.target, open, v, id, R).map((text, i) => ({ at: at + i, from: f.target!, text }));
+  const own=campaign(st)&&!T.byTask?.[f.task]?resultWords(f.target!,kind,f.task):undefined;
+  const lines = (own?own.split('|'):voice(st, f.target, open, v, id, R)).map((text, i) => ({ at: at + i, from: f.target!, text }));
   const other = f.members.find((x) => x !== f.target);
   const t: ChatThread = {
     id, kind: 'member', room: f.target!, tpl: `fu:${kind}`, members: [f.target!], at, lines, turn: 0, status: 'wait', read: false, chosen: [],
@@ -207,6 +209,8 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
   };
   ch.threads.push(t);
   ch.used[t.tpl] = st.day;
+  if(own)t.vars.ownVoice='1';
+  t.vars.source=f.sourceEventId;
   f.dm = id;
   return t;
 }
@@ -232,7 +236,7 @@ export function followTpl(t: ChatThread): Tpl | undefined {
   return {
     id: t.tpl, trig: 'slot', topic: 'followup', open: T.open,
     turns: [{
-      replies: Object.entries(T.replies).map(([rid, x]) => ({ id: rid, label: x.label, say: x.say, eff: eff[rid] ?? {}, tone: rid === 'line' ? 'line' as const : 'warm' as const })),
+      replies: Object.entries(T.replies).map(([rid, x]) => ({ id: rid, label: x.label, say: answerWords(t,kind,rid)??x.say, eff: eff[rid] ?? {}, tone: rid === 'line' ? 'line' as const : 'warm' as const })),
     }],
   };
 }
