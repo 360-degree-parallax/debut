@@ -16,3 +16,11 @@ it('데뷔 기준과 이번 주 행동을 구분한다',()=>{
  expect(nextAction({...w,calendar:{1:w.jobs[0]!}})).toContain('시작');
  expect(nextAction({...w,started:7})).toContain('이어');
 });
+
+it('첫날은 편성 확정 전 초안이 있어도 HOME에서 시작하지 않는다',()=>{
+ const s=setup(0),w=draft(s,R);
+ const job=w.jobs[0]!;
+ expect(nextAction({...w,calendar:{1:job}})).toBe('주간 일정 편성하기');
+ expect(nextAction({...w,afternoons:{2:job}})).toBe('주간 일정 편성하기');
+ expect(nextAction({...w,started:0})).toBe('이번 주 이어하기');
+});

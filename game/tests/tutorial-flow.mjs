@@ -8,7 +8,7 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(7000);
-  await page.goto(process.argv[2] ?? 'http://127.0.0.1:4173/');
+  await page.goto(process.argv[2] ?? 'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:60000});
   const game=page.frameLocator("iframe");
   const tap = selector => game.locator(selector).first().tap();
   const line = () => game.locator('.sl-text').innerText();
@@ -16,7 +16,7 @@ try {
   const resume = async id => {
     await scene(id);
     const before = await line();
-    await page.reload();
+    await page.reload({waitUntil:'domcontentloaded',timeout:60000});
     await scene(id);
     assert.equal(await line(), before, id);
     console.log('이어 읽기', id, before.slice(0,16));
@@ -84,6 +84,45 @@ try {
   assert.ok((await line()).includes('온새미'));
   await end();
   await game.locator('[data-scene="d1.named"]').waitFor({state:'hidden'});
+  const homeStart=game.locator('.ph-start');
+  await homeStart.waitFor();
+  assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
+  await homeStart.tap();
+  const overview=game.locator('.wb-overview');
+  const confirmWeek=overview.locator('.wb-cta');
+  await confirmWeek.waitFor();
+  assert.ok(await confirmWeek.isDisabled());
+  await tap('.wb-overview .wb-link');
+  const cellConfirm=game.locator('.week-a-overview .wa-primary');
+  await cellConfirm.waitFor();
+  assert.ok(await cellConfirm.isDisabled());
+  assert.match(await game.locator('.week-a-overview [role="status"]').innerText(),/빈칸/);
+  await game.getByRole('button',{name:'예상 성적표'}).tap();
+  assert.equal(await game.getByRole('button',{name:/이대로 확정/}).count(),0);
+  await game.getByRole('button',{name:'편성으로',exact:true}).tap();
+  await tap('.wb-back-blocks');
+  await tap('.wb-fill');
+  assert.ok(await confirmWeek.isDisabled());
+  await tap('[data-home-detail] .pickback');
+  assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
+  await homeStart.tap();
+  for(const block of [1,2]){
+    await tap('.week-art[data-block="'+block+'"]');
+    await tap('.wb-pick .wb-cta:enabled');
+  }
+  assert.ok(await confirmWeek.isEnabled());
+  await tap('.wb-overview .wb-link');
+  assert.ok(await cellConfirm.isEnabled());
+  await cellConfirm.tap();
+  await game.locator('body').evaluate(async body=>{
+    const deadline=Date.now()+6000;
+    while(Date.now()<deadline){
+      const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
+      if((saved.state??saved).studio?.plan)return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    throw Error('첫 주 편성이 저장되지 않았어요.');
+  });
   assert.deepEqual(errors,[]);
-  console.log('두 이름 등록과 합동 연습 완료');
+  console.log('두 이름 등록, 초안 복귀, 첫 주 편성 확정 완료');
 } finally { await browser.close(); }

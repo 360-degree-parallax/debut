@@ -24,6 +24,7 @@ import {weekendModel} from './WeekendPlanFor';
 import {runWeek} from './week-run';
 import {WeekendInviteSheet} from './PersonalWeekend';
 import {needsChoice} from '../core/week-auto';
+import {blockGaps} from '../core/week-blocks';
 
 import {hasArt} from '../art';
 import {portraitUrl} from './Face';
@@ -92,8 +93,12 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     </footer>
   </div>;
   // 공백기 기본 프로그램에 개인 연습이 없어도 제작 중인 곡은 작업실 블록으로 편성한다.
+  const firstDayPlan=s.day===0&&!!s.firstWeek08?.free;
   const direct=!guide&&!pm&&today<5&&s.members.length>0&&
-    (workCardShown(s)||programsFor(s,R).some(p=>p.task==='train_solo'));
+    (firstDayPlan||workCardShown(s)||programsFor(s,R).some(p=>p.task==='train_solo'));
+  const startWeek=()=>{if(needsChoice(s,R)==='invite'){openInvite(true);return}if(run)runWeek(run)};
+  const cellBlocked=blocked||(firstDayPlan?blockGaps(s,w,R).reason:'');
+  const weekLabel=w.plan?'이번 주 평일 진행하기':'이번 주 일정 확정';
   function edit(day:number,half:Half,index:number,j?:Job){
     saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;
     filter(guided&&day===today?category(guide):j?category(j):0);
@@ -103,11 +108,14 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
   if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free)&&run&&!cellMode)return <><WeekBlocks run={run} s={s} w={w} put={put} blocked={blocked}
     saveFocus={f=>{let e='';run(x=>{e=act.week.focus(x,f)});return e}}
-    confirm={()=>{if(needsChoice(s,R)==='invite'){openInvite(true);return}runWeek(run)}} confirmLabel={w.plan?'이번 주 평일 진행하기':'이번 주 일정 확정'}
+    confirm={startWeek} confirmLabel={weekLabel}
     detail={()=>setCellMode(true)} weekend={weekendModel(s,run)}
     notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/>
     {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)} onAnswered={()=>runWeek(run)}/>}</>;
-  if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put} start={start} blocked={blocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!!confirmPlan&&!score);showReport(true)}}/></>;
+  if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put}
+    start={firstDayPlan?startWeek:start} startLabel={firstDayPlan?weekLabel:undefined}
+    blocked={cellBlocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&!score);showReport(true)}}/>
+    {invite&&run&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)} onAnswered={()=>runWeek(run)}/>}</>;
   if(!pick&&chooseSlot)return <div class="wg wg-edit wk-editor" ref={ref}>
     <header><button onClick={()=>openSlots(null)}>‹　주간 일정</button><b>{'월화수목금'[chooseSlot.day]}요일 {labels[chooseSlot.half]}</b></header>
     {days[chooseSlot.day]!.filter(row=>row.half===chooseSlot.half).map(row=><button onClick={()=>edit(chooseSlot.day,chooseSlot.half,row.index,row.job)}>{describe(s,row.job)}　›</button>)}
@@ -136,7 +144,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
       who={focus} select={id=>{focusOn(id);openTools(true)}} tools={()=>openTools(true)}
       blocked={pm&&!w.jobs.length?'':blocked} disabled={!!blocked||locked(today)}
       start={start} startLabel={pm?'오후 일정 시작':fixedAM?'오전 연습 시작':'오늘 일정 시작'}
-      reportDisabled={!filled} report={()=>{setAsk(!!confirmPlan&&(w.week>0||!!s.firstWeek08?.free)&&!score);showReport(true)}}
+      reportDisabled={!filled} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&(w.week>0||!!s.firstWeek08?.free)&&!score);showReport(true)}}
       slot={(day,half)=>{
          const items=days[day]!.filter(r=>r.half===half),row=items[0],j=row?.job,ids=[...new Set(items.flatMap(r=>participants(s,r.job)))];
          const pinned=!!w.pinned?.includes(day+'-'+half);

@@ -34,10 +34,10 @@ export function slotArt(job?:Job){
 }
 const training=(id:string,approach:string,watch:boolean)=>({task:'train_solo',approach,members:[id],watch});
 
-export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onTools}:{
+export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,blocked,onTools}:{
  s:GameState;w:StudioState;put:(next:StudioState)=>void;report:()=>void;
  edit:(d:number,h:Half,i:number,j?:Job)=>void;locked:(d:number)=>boolean;
- goalControl?:ComponentChildren;start:()=>void;blocked:string;onTools?:(opened:boolean)=>void;
+ goalControl?:ComponentChildren;start:()=>void;startLabel?:string;blocked:string;onTools?:(opened:boolean)=>void;
 }){
  const [ending,prep]=useState(false);
  const [mode,setMode]=useState<'calendar'|'edit'|'repeat'|'tools'>('calendar');
@@ -161,7 +161,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,blocked,onT
  if(!ending&&!confirm&&mode==='calendar')return <WeekOverview s={s} w={w} viewRef={viewRef} assignedCount={assignedCount}
    fixedCount={fixedCount} weekForecast={weekForecast} who={who} select={select} goalControl={goalControl}
    tools={()=>setMode('tools')} slot={(day,half)=>calendarSlot(cells.find(c=>c.day===day&&c.half===half)!)}
-   blocked={blocked} report={report} start={start} disabled={!!blocked||locked(s.day%7)}/>;
+   blocked={blocked} report={report} start={start} startLabel={startLabel} disabled={!!blocked||locked(s.day%7)}/>;
  if(!ending&&!confirm&&mode==='tools')return <div class="wg wac ac-tools-page" ref={viewRef}>
   <div class="ac-row wa-subhead"><button onClick={backToCalendar}>‹　주간 일정</button><b>편성 도구</b></div>
   {goalControl}{w.mission?.selected&&<section><b>{missionName(w)}</b><p>{missionHint(w)}</p><p>{missionEvidence(w)}</p></section>}
