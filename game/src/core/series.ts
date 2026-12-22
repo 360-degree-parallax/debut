@@ -59,6 +59,10 @@ const pairDays=[-1,34,379,0,84,412,-1,151,481,-1,210,525,-1,264,579,-1,313,623];
 
 function conditions(s:GameState){
   const day=s.day, debut=s.company.debutDay, age=debut==null?-1:day-debut;
+  // Public broadcasts only. A completed live stage is not a prerecording.
+  const now=day*1440+s.minute, history=s.afterBroadcast;
+  const prerec=(history?.aired.prerec??Infinity)<=now;
+  const onAir=(history?.aired.live??Infinity)<=now;
   const act=s.activity, records=act?.records??[], recent=records.at(-1);
   const live=act?.phase==='live', gap=age>=0&&act?.phase==='gap';
   const fans=(live?act?.fansigns??0:0)+records.reduce((v,r)=>v+r.fansigns,0);
@@ -102,7 +106,10 @@ function conditions(s:GameState){
         if(n<=4)return [false,concept?.theme==='첫사랑',previous?.center==='T01'&&album?.center==='T20',concept?.theme==='편지',concept?.theme==='우정'][n];
         if(n<=8)return (record||!!album)&&(n===5?concept?.sound==='댄스 팝':n===6?concept?.sound==='팝록':true);
         if(n<=16)return (shoot||!!album)&&(n!==9||albums.length>=2);
-        if(n<=20)return shows>0;
+        if(n===17)return shows>0&&prerec;
+        if(n===18)return shows>0&&(onAir||prerec);
+        if(n===19)return prerec&&(history?.aired.prerec??-1)>=day*1440;
+        if(n===20)return (onAir&&(history?.aired.live??-1)>=day*1440)||(prerec&&(history?.aired.prerec??-1)>=day*1440);
         if(n<=24)return fans>0;
         if(n<=28)return !!recent && [false,albums.length>=2&&shows>0,true,recent.opinion==='up',recent.opinion==='down'][n-24];
         return gap&&!!recent;
@@ -123,12 +130,13 @@ function conditions(s:GameState){
         if(n%2===0&&(!done('F'+String(n-1).padStart(2,'0'))||elapsed('F'+String(n-1).padStart(2,'0'))<1))return false;
         if(n<=2)return fans>=n;
         if(n<=4)return stage;
-        if(n<=6||n===10)return shows>0;
+        if(n<=6)return shows>0&&prerec;
+        if(n===10)return shows>0&&onAir;
         if(n<=9)return age>=21;
         if(n<=12)return age>=120;
         if(n<=14)return age>=336;
         return n===15?age>=644:!!s.oneSong?.done;
-      case 'G':return age>=336+((n-1)%4)*84+Math.floor((n-1)/4)*21 &&
+      case 'G':return (n!==6||!!history?.repeated)&&age>=336+((n-1)%4)*84+Math.floor((n-1)/4)*21 &&
         (n===2?albums.length>1:n===13?record||!!album:true);
       case 'C':return [false,true,s.company.balance<0,age>=42,age>=21,
         s.memberWorks?.works.some(w=>w.stage==='done')||s.albumShelf?.some(a=>a.kind==='member'),age>=56,
