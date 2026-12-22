@@ -32,6 +32,7 @@
 .lkx-facetext{position:relative;width:100%;display:flex;flex-direction:column;gap:2px;padding:44px 10px 10px;background:linear-gradient(transparent,#150d28e6 45%,#150d28)}
 .lkx-facetext b{display:flex;align-items:center;gap:7px;font-size:18px;color:var(--mc)}
 .lkx-facetext .chat-prev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;font-size:13px;line-height:1.4;font-weight:600;color:#f6f1ff;word-break:keep-all}
+.wrap.app.tab-chat .lkx .lkx-facecard .chat-prev{color:#f6f1ff;opacity:1}
 .lkx-facetext time{font:500 11px var(--font-num,monospace);color:#cdbfe6}
 .lkx-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#ff4f78;color:#fff;font:700 11px var(--font-num,monospace);font-style:normal}
 .lkx-others{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;background:#1c1236;display:flex;flex-direction:column;align-items:stretch;gap:6px}
@@ -40,6 +41,7 @@
 .wrap.app.tab-chat .lkx .lkx-row{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;height:auto;padding:4px 2px;border:0;border-bottom:1px solid #ffffff1f;border-radius:0;background:transparent;color:#f6f1ff;text-align:left;box-shadow:none}
 .lkx-row .chat-meta{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .lkx-row .chat-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.app.tab-chat .lkx .lkx-row .chat-prev{color:#cdbfe6;opacity:1}
 .lkx-row .chat-prev{font-size:11px;color:#a99cc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lkx-row .pfp{--pfp:36px!important;width:36px;height:36px}
 .wrap.app.tab-chat .lkx .lkx-pill{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffffff3d;background:#150d28b3;color:#f6f1ff;font-size:13px;font-weight:700;box-shadow:none}
@@ -53,6 +55,8 @@
 /* 방 · 사진첩 머리 */
 .wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-bar{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:0;margin:0;padding:6px 10px;border:0;background:none;pointer-events:none}
 .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room .lkx-bar{background:linear-gradient(#150d28cc,transparent)}
+/* 위 단추 아래로 지나가는 말풍선은 흐려짐 */
+.wrap.app.tab-chat .lkx.lkx-room .lkx-main .chat-log{-webkit-mask-image:linear-gradient(transparent 6px,#000 58px);mask-image:linear-gradient(transparent 6px,#000 58px)}
 .lkx-bar>*{pointer-events:auto}
 .lkx-tools{display:flex;gap:8px;margin-left:auto}
 .wrap.app.tab-chat .lkx .lkx-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;width:auto;padding:0 8px;border:0;background:none;color:#f6f1ff;font-size:24px;text-shadow:0 1px 10px #000;box-shadow:none}
@@ -126,7 +130,7 @@
 
 /* 단계가 오를 때 */
 .lkx-up{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;gap:24px;width:100%;border:0;padding:0;overflow:hidden;background:#0d0919e6;color:#f6f1ff;animation:lkx-fade .25s ease-out}
-.lkx-up img{height:100%;max-width:50%;object-fit:cover;object-position:50% 20%;animation:lkx-near .9s ease-out both}
+.lkx-up img{height:100%;max-width:50%;object-fit:cover;object-position:50% 20%;animation:lkx-near .9s ease-out both;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14% 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14% 80%,transparent)}
 .lkx-up-text{align-self:center;display:flex;flex-direction:column;gap:8px;text-align:left}
 .lkx-up-text strong{font-size:22px;color:var(--mc)}
 .lkx-up-text s{text-decoration:none;color:#a99cc4;font-size:18px}
@@ -157,6 +161,7 @@
 .lkx .gl-tile>i{position:absolute;right:7px;top:5px;font-style:normal;color:#ff6f95;font-size:17px}
 .lkx .gl-empty{margin:auto;color:#a99cc4;font-size:13px}
 .wrap.app.tab-chat .gl-view footer{position:absolute;left:0;right:0;top:auto;bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.wrap.app.tab-chat .gl-view footer{bottom:0;padding:28px 8px 8px;background:linear-gradient(transparent,#000000d9 55%);color:#fff;text-shadow:0 1px 3px #000}
 .wrap.app.tab-chat .gl-view footer button{min-height:44px;min-width:44px;width:auto;white-space:nowrap;padding:0 14px}
 .wrap.app.tab-chat .gl-view footer .gl-heart{position:static;translate:none;transform:none;border-radius:22px}
 
