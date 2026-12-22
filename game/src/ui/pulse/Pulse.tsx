@@ -164,7 +164,6 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   return (
     <section class={`pane pane-news newspane pu pl t-${tab}${reader?' reading-wide':''}${reader&&expanded?' reading-full':''}`} data-news="pulse" data-pulse-tab={tab}>
       <header class="pu-bar">
-        <span class="pu-logo"><HeartIcon /><b>{P.title}</b></span>
         {reader?<span class="pu-bar-r"><button class="read-toggle" aria-pressed={expanded} onClick={()=>{
           if(!expanded&&article)openArticle(article.message.id);
           expand(!expanded);

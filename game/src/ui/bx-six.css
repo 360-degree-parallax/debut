@@ -65,7 +65,7 @@
  .wrap.app .post.mail-reader .po-btn{border-radius:16px;font-weight:700}
  .wrap.app .post.mail-reader .po-btn.main:enabled{background:var(--channel);color:white}
  .wrap.app .post.mail-reader .po-btn:disabled{background:var(--fl-disabled-bg);color:var(--fl-plum-2);opacity:1}
- .wrap.app .pane-news.pu .pu-bar .pu-logo{display:none}
+ .wrap.app .pane-news.pu .pu-subtabs button{min-width:max(44px,var(--pl-row))}
  .wrap.app main.tabbed .pane-news.pu .pu-subtabs{margin-left:0;left:0;background:none}
  .wrap.app .pane-news.pu .pu-bar-r button.pu-ib:last-child{border-radius:16px;background:var(--channel);color:white}
  .wrap.app .pane-news.pu .pu-body{background:#fffdff}
