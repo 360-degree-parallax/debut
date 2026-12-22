@@ -439,3 +439,11 @@
   & .week-a-overview .wa-head :is(button,.wa-castmenu summary) {min-height:44px}
  }
 }
+/* 낮은 가로폰: 「블록 편성으로」를 뒤로 줄에 올리고 머리 칸 · 간격을 줄여 칸 열 개가 아래 버튼 줄 위에 남게 함 */
+@media(min-width:600px) and (max-height:400px){
+ .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb-back-blocks){position:relative}
+ .wrap.app .studio:has(>.week-a-overview):has(>.wb-back-blocks){grid-template-rows:minmax(0,1fr)}
+ .wrap.app .studio:has(>.week-a-overview)>.wb-back-blocks{position:absolute;top:0;right:16px;height:44px;margin:0;z-index:12}
+ .wrap.app .studio .week-a-overview .wa-grid.wk-grid{grid-template-rows:18px repeat(2,minmax(44px,1fr));gap:3px 9px}
+ .wrap.app .studio .week-a-overview .wa-grid.wk-grid .wg-row{gap:3px}
+}

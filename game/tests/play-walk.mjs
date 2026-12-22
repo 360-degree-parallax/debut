@@ -156,6 +156,15 @@ try {
     if (await click(visible('.chapter-turn button'), '회차 제목 건너뛰기')) return true;
     // 2. 주말 장면 끝
     if (await click(visible('.we-go'), '주말 일정으로 →')) return true;
+    // 2b. 장면 속 이름 칸(DEC-194): 매니저 이름표 · 팀 등록
+    const card = p.locator('.vn input:visible'), tell = visible('.vn button.primary');
+    if (await card.count() && await tell.count()) {
+      const t = await label(tell), team = t.startsWith('팀 등록');
+      if (team || t.startsWith('이름 알려주기')) {
+        await card.first().fill(team ? '새벽넷' : '새벽'); note(team ? '그룹 이름 입력(새벽넷)' : '매니저 이름 입력(새벽)');
+        if (await click(tell, '「' + t + '」')) return true;
+      }
+    }
     // 3. 대사 넘기기
     if (await click(visible('.vn-next'), '다음 ›', { max: 400, wait: 40 })) return true;
     // 4. 선택지(대본 선택 · 긴급 연락 선택)

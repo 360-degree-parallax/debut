@@ -200,7 +200,7 @@
   .wkd-opt>em{font-size:16px}
   .wkd-grid{gap:8px}
   .wkd-side{gap:3px}
-  .wrap.app .wkd .wkd-side>.wb-cta{height:40px;min-height:40px}
+  .wrap.app .wkd .wkd-side>.wb-cta{height:44px;min-height:44px}
 }
 
 /* ── 화면 틀: 주간 일정은 앱 머리 줄 없이 전체를 씀(머리 줄은 화면 안에). 고르기에서는 아래 메뉴도 숨김 ── */

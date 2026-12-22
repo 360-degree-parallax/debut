@@ -219,3 +219,13 @@
   min-block-size:44px;
   min-inline-size:44px;
 }
+/* 낮은 가로폰(높이 400 이하): 오른쪽 판의 기록 줄을 두 칸으로 놓아 스크롤 없이 담음 */
+@media(min-width:600px) and (orientation:landscape) and (max-height:400px){
+ .wrap.app.tab-today .ws.night.ws-night-a:has(>.ra-grid)>.ra-grid>.ra-day-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:space-around;column-gap:10px}
+ .wrap.app.tab-today .ws.night.ws-night-a:has(>.ra-grid)>.ra-grid>.ra-day-panel>:not(.ra-line){grid-column:1/-1}
+}
+/* 큰 가로 화면: 펼친 기록은 화면 안에서 스크롤하고 아래 버튼 줄을 밀어내지 않음 */
+@media(min-width:600px) and (orientation:landscape){
+ .wrap.app.tab-today .ws.night.ws-night-a.ra-expanded{min-height:0}
+ .wrap.app.tab-today .ws.night.ws-night-a.ra-expanded>.ra-detail:not([hidden]){min-height:0;flex:1 1 0;overflow:auto;overscroll-behavior:contain}
+}
