@@ -144,6 +144,8 @@ export interface Rules {
     shortformPopularity: number;
     text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; /** 평일 확정을 막는 빈칸 안내({blocks} = 「월 · 화 빈칸 3칸」) */ gap: string; desc: Record<string,string> } };
   studio: StudioRules;
+  /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
+  weekDaily: { goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -420,6 +422,7 @@ export const RULES: Rules = {
   budget: Object.fromEntries(Object.entries(r.budget).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as BudgetRules,
   dorm: Object.fromEntries(Object.entries(r.dorm).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as DormRules,
   weekPlan: r.weekPlan.value,
+  weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,

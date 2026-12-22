@@ -5,12 +5,13 @@ import {act,R} from '../game';
 import {draft,pendingCheckIn} from '../core/studio';
 import {confirmWeek} from '../core/week-plan';
 import {autoReason,needsChoice,type RunLog} from '../core/week-auto';
+import {dailyFrom} from '../core/day-flow';
 import {tryStartDay} from './vigor-store';
 
 export function runWeek(run:(f:(x:GameState)=>void)=>void,onError?:(e:string)=>void){
   run(x=>{
     if(!x.studio?.plan||x.studio.week!==Math.floor(x.day/7)){
-      if(!confirmWeek(x,draft(x,R),R)){onError?.('주간 일정을 다시 확인해 주세요.');return}
+      if(!confirmWeek(x,draft(x,R),R,{daily:dailyFrom(x.day)})){onError?.('주간 일정을 다시 확인해 주세요.');return}
     }
     act.week.run(x,d=>tryStartDay(d));
   });

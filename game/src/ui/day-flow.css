@@ -1,0 +1,83 @@
+/* DEC-197 하루 화면. 가로 전용 · 어두운 톤 · FANLIGHT 토큰. 배경부터 버튼까지 한 장면, 하단 탭은 공통 셸. */
+.wrap.app.tab-today:has(.df)>header.hm-head.ux-head{display:none}
+.wrap.app.tab-today:has(.df) :is(main.tabbed,.pane-today,.wf2,.home-a){padding:0;margin:0;gap:0;border:0;border-radius:0;max-width:none;width:100%}
+.wrap.app .df{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:1.2cqh;
+  padding:1.2cqh 1.6cqw;container-type:size;color:#fff;font-family:var(--font-ko);
+  background:linear-gradient(90deg,#140b22d9,#140b2266 46%,transparent 70%),linear-gradient(transparent 45%,#140b22ee),var(--df-art,none) center 30%/cover,#17102a}
+.wrap.app .df-monday{background:linear-gradient(#140b22cc,#140b22f2),var(--df-art) center/cover,#17102a}
+.wrap.app .df button{font-family:var(--font-ko);cursor:pointer;margin:0;box-shadow:none;color:#fff;min-width:0}
+.wrap.app .df button:focus-visible{outline:3px solid var(--fl-mint);outline-offset:2px}
+.df-head{display:flex;align-items:center;gap:2cqw;font-size:clamp(11px,1.5cqw,14px);text-shadow:0 1px 4px #000}
+.df-head>b{font-size:clamp(14px,2cqw,19px);margin-right:auto}
+.df-goals{display:flex;gap:2cqw}
+.df-goals p{margin:0;display:grid;grid-template-columns:repeat(4,auto);gap:0 .35em;align-items:baseline;justify-content:start}
+.df-goals p b{font-size:1.12em}
+.df-goals p s{text-decoration:none;opacity:.7}
+.df-goals p span{opacity:.75}
+.df-goals u{grid-column:1/-1;display:block;height:4px;border-radius:2px;background:#fff3;text-decoration:none;overflow:hidden}
+.df-goals u i{display:block;height:100%;background:#a66bff}
+.df-goals .is-pop u i{background:#ff8fd0}
+.df .is-skill b,.df b.is-skill,.df em{color:var(--fl-mint);font-style:normal}
+.df .is-pop b,.df b.is-pop{color:#ffb3e3}
+.df b.is-warn{color:#ffb4a8}
+.wrap.app .df .df-menu{flex:none;width:44px;min-height:44px;padding:0;background:none;border:0;font-size:18px}
+.df-title{display:flex;align-items:center;gap:1.4cqw}
+.df-title h1{margin:0 auto 0 0;font-size:clamp(14px,2.2cqw,21px)}
+.df-title p{margin:0;color:#ffb4a8;font-size:clamp(11px,1.4cqw,13px)}
+.wrap.app .df .df-title button{flex:none;min-height:44px;padding:0 1.4cqw;border-radius:12px;background:#fff1;border:1px solid #fff4;font-size:clamp(11px,1.4cqw,13px)}
+.df-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2cqw}
+.wrap.app .df .df-card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-height:0;padding:0;text-align:left;
+  border-radius:14px;border:2px solid #fff2;background:linear-gradient(#140b2240,#140b22b3),var(--df-card) center/cover}
+.wrap.app .df .df-card[aria-pressed=true]{border-color:var(--fl-mint);box-shadow:0 0 0 2px var(--fl-mint)}
+.wrap.app .df .df-card:disabled{opacity:.5;cursor:not-allowed}
+.df-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.df-card em{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--fl-mint);color:var(--fl-plum)!important;display:grid;place-items:center;font-weight:700}
+.df-card>span{position:relative;display:flex;flex-direction:column;gap:2px;padding:18px 9px 7px;background:linear-gradient(transparent,#140b22f5 34%)}
+.df-card strong{font-size:clamp(13px,1.8cqw,17px)}
+.df-card small{font-size:clamp(10px,1.3cqw,12px);line-height:1.3;word-break:keep-all}
+.df-gain{display:flex;flex-wrap:wrap;gap:0 6px}
+.df-foot{display:flex;align-items:flex-end;gap:2cqw}
+.wrap.app .df .df-lights,.df-lights{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;padding:0;background:none;border:0;min-height:44px}
+.df-lights span{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left}
+.df-lights span::before{content:'';position:absolute;left:0;right:0;top:6px;height:2px;background:#fff3}
+.df-lights span:last-child::before{display:none}
+.df-lights span.is-done::before{background:var(--fl-mint)}
+.df-lights i{position:relative;width:13px;height:13px;border-radius:50%;background:#5b4a7e}
+.df-lights .is-done i{background:var(--fl-mint)}
+.df-lights .is-today i{background:#fff;box-shadow:0 0 0 3px var(--fl-mint),0 0 14px var(--fl-mint)}
+.df-lights small{font-size:clamp(10px,1.3cqw,12px);color:#cbbbe8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding-right:4px}
+.df-lights .is-today small{color:var(--fl-mint);font-weight:700}
+.df-side{flex:0 0 27cqw;display:flex;flex-direction:column;align-items:flex-end;gap:1cqh}
+.wrap.app .df .df-go{width:100%;min-height:max(44px,11cqh);border-radius:14px;border:1px solid var(--fl-mint);background:linear-gradient(120deg,#6a35c4,#9a5cf0);font-size:clamp(13px,1.8cqw,17px);font-weight:700}
+.wrap.app .df .df-go:disabled{background:#3b2d5a;border-color:#fff3;color:#bdb0d6;cursor:not-allowed}
+.df-go i{font-style:normal;margin-left:.6em}
+.df-faces{display:flex;align-items:center;justify-content:flex-end;gap:6px;max-width:100%}
+.df-faces small{font-size:clamp(10px,1.3cqw,12px);text-shadow:0 1px 4px #000;text-align:right}
+.wrap.app .df .df-faces button{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:2px;border-radius:50%;background:var(--c);border:0;display:grid;place-items:center}
+.wrap.app .df .df-faces button.is-read{opacity:.5}
+.df-faces button>i{position:absolute;right:0;top:0;width:11px;height:11px;border-radius:50%;background:#ff4d8d;border:2px solid #fff}
+.df-story{margin-top:auto;max-width:56cqw;text-shadow:0 1px 8px #000}
+.df-dow{display:block;font:700 clamp(30px,6.4cqw,62px)/1 var(--font-display)}
+.df-story p{margin:.8cqh 0 0;font-size:clamp(13px,1.9cqw,18px);font-weight:700;word-break:keep-all}
+.df-story .df-gains{display:flex;flex-wrap:wrap;gap:0 1.6cqw;font-size:clamp(11px,1.5cqw,14px)}
+.wrap.app .df.is-friday{background:#17102a}
+.df-cuts{flex:1;min-height:0;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8cqw}
+.df-cuts li{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:0;padding:8px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(transparent 30%,#140b22f0),var(--df-card) center/cover;font-size:clamp(10px,1.3cqw,12px)}
+.df-cuts b{font-size:clamp(16px,2.6cqw,26px)}
+.df-cuts span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is-friday .df-story{margin-top:0;max-width:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 2cqw}
+.is-friday .df-dow{font-size:clamp(22px,3.6cqw,36px)}
+.is-friday .df-story p{margin:0}
+.wrap.app .df .df-toast{position:absolute;z-index:5;left:50%;top:1cqh;transform:translateX(-50%);width:min(56cqw,460px);min-height:54px;display:flex;align-items:center;gap:10px;padding:7px 14px;
+  text-align:left;border-radius:18px;border:2px solid var(--c);background:#1d1233f5;animation:df-drop .26s ease-out}
+.df-toast span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:clamp(12px,1.6cqw,15px);white-space:nowrap;overflow:hidden}
+.df-toast span b{color:var(--c);font-size:.85em}
+.df-toast time{font-size:11px;opacity:.7}
+@keyframes df-drop{from{transform:translate(-50%,-120%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wrap.app .df .df-toast{animation:none}}
+.df-talk{position:absolute;z-index:6;top:0;right:0;bottom:0;width:max(46cqw,290px);display:flex;flex-direction:column;background:#160c28f7;border-left:1px solid #fff3}
+.df-talk>.chat{flex:1;min-height:0}
+.wrap.app .df .df-later{flex:none;min-height:44px;margin:4px 8px 8px;border-radius:12px;background:#fff1;border:1px solid #fff4}
+.wrap.app .df-week{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.wrap.app .df-week>.df-back{align-self:flex-start;min-height:44px;margin:0;flex:none}

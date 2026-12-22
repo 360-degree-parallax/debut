@@ -19,6 +19,8 @@ import {timetable} from '../core/week-grid';
 import {autoReason,needsChoice} from '../core/week-auto';
 import {WeekendInvite,WeekendInviteSheet} from './PersonalWeekend';
 import {runWeek} from './week-run';
+import {MondayGoals} from './DayFlow';
+import {dailyFrom} from '../core/day-flow';
 // 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
 // 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
 import type { ComponentChildren } from 'preact';
@@ -58,6 +60,8 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const m=w.mission;
   if(init)return null;
   if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
+  // DEC-197: 2주차부터 월요일은 목표 네 장 → 「이대로 한 주 시작」
+  if(dailyFrom(s.day)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayGoals s={s} run={run}/>;
   if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={run}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;

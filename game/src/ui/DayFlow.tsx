@@ -1,0 +1,200 @@
+// DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일 정리(JA5) · 연락 알림(K1~K4).
+// 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
+import {useEffect,useLayoutEffect,useState} from 'preact/hooks';
+import type {ComponentChildren} from 'preact';
+import {act,R,F} from '../game';
+import type {GameState} from '../core/model';
+import {draft,type StudioState} from '../core/studio';
+import {dayContacts,fillGoal,gainsSince,jobLabel,lights,markToast,nextToast,previewGoal,tiredMembers} from '../core/day-flow';
+import {chooseMission,displayMission,missionById,missionEvidence,missionName} from '../core/mission-flow';
+import {dayJobs} from '../core/week-grid';
+import {saveEdit} from '../core/week-plan';
+import {needsChoice} from '../core/week-auto';
+import {evalAverage} from '../core/week-preview';
+import {weekReview} from '../core/week-review';
+import {rememberShoot} from '../core/week-choice';
+import {roomName} from '../core/chat';
+import {activityArt} from '../core/activity-art';
+import {backdropOf} from '../core/offer-card';
+import {todayGoal} from '../core/today';
+import {points} from '../core/points';
+import {hasArt} from '../art';
+import {portraitUrl} from './Face';
+import {Pfp} from './Pfp';
+import {lineupArt} from './StoryArt';
+import {Room} from './Chat';
+import {Studio} from './Studio';
+import {requestShell,useShellRequest} from './shell-nav';
+import {gateDay} from './VigorGate';
+import {tryStartDay} from './vigor-store';
+import {runWeek} from './week-run';
+import {colorOf} from './WeekBlocks';
+import scenes from '../../data/week2-intros.json';
+import './day-flow.css';
+
+type Run=(f:(x:GameState)=>unknown)=>void;
+const EN=['MON','TUE','WED','THU','FRI'],KO='월화수목금토일';
+const num=(n:number)=>Math.round(n).toLocaleString('ko-KR');
+const pop=(n:number)=>(Math.round(n*10)/10).toLocaleString('ko-KR');
+const plus=(n:number,f=num)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n));
+const url=(p:string)=>portraitUrl(p);
+const clock=(at:number)=>[Math.floor(at%1440/60),at%60].map(n=>String(n).padStart(2,'0')).join(':');
+
+function Head({s,children}:{s:GameState;children?:ComponentChildren}){
+  return <header class="df-head"><b>{Math.floor(s.day/7)+1}주차</b><div class="df-goals">{children}</div>
+    <span class="df-money fl-time">₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</span>
+    <button class="df-menu" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}>☰</button></header>;
+}
+function Goals({s,after}:{s:GameState;after?:{skill:number;popularity:number}}){
+  const g=todayGoal(s,R),skill=points(evalAverage(s,R),R),target=g.target!=null?points(g.target,R):0,popNow=s.group.popularity;
+  const bar=(v:number,t:number)=>t?<u><i style={{width:Math.max(0,Math.min(100,v/t*100))+'%'}}/></u>:null;
+  return <>
+    <p class="is-skill">실력 {after?<><span>{num(skill)} →</span> <b>{num(after.skill)}</b></>:<><b>{num(skill)}</b>{target?<s> / {num(target)}</s>:null}</>}{bar(after?.skill??skill,target)}</p>
+    <p class="is-pop">인기 {after?<><span>{pop(popNow)} →</span> <b>{pop(after.popularity)}</b></>:<><b>{pop(popNow)}</b>{g.popTarget?<s> / {g.popTarget}</s>:null}</>}{bar(after?.popularity??popNow,g.popTarget??0)}</p>
+  </>;
+}
+function Lights({s,w,open}:{s:GameState;w:StudioState;open?:()=>void}){
+  const rows=lights(s,R,w);
+  const body=rows.map(x=><span key={x.label} class={'is-'+x.state}><i aria-hidden="true"/><small>{x.label}　{x.name}</small></span>);
+  return open?<button class="df-lights" aria-label={'이번 주 일정 보기　'+rows.map(x=>x.label+' '+x.name).join(', ')} onClick={open}>{body}</button>
+    :<div class="df-lights">{body}</div>;
+}
+/** 확정표(읽기 전용) · 직접 바꾸기: DEC-196 활동 화면을 그대로 연다. 잠긴 주는 그 화면이 읽기 전용이 된다. */
+function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
+  return <div class="df-week"><button class="df-back" onClick={back}>‹　돌아가기</button><Studio s={s} run={run} onPick={()=>{}}/></div>;
+}
+
+// ── 월요일 ──────────────────────────────────────────────
+const sceneWho=(id:string)=>(scenes as Record<string,{who?:string}>)[id]?.who;
+export function MondayGoals({s,run}:{s:GameState;run:Run}){
+  const [manual,setManual]=useState(false);
+  const [edited,setEdited]=useState(false);
+  const [error,setError]=useState('');
+  useShellRequest(['weekly'],()=>{setManual(true);setEdited(true)});
+  const w=draft(s,R),m=w.mission;
+  if(manual)return <WeekView s={s} run={run} back={()=>setManual(false)}/>;
+  const list=(m?.slate.ids??[]).flatMap(id=>{const def=missionById(id);return def?[displayMission(def,m)]:[]});
+  const chosen=m?.selected;
+  const previews=Object.fromEntries(list.filter(x=>!m!.blocked.includes(x.id)).map(x=>[x.id,previewGoal(s,R,F,x.id)]));
+  const picked=chosen?previews[chosen]:undefined;
+  const plan=edited?w:fillGoal(s,w,R,chosen);
+  const need=!chosen&&Object.keys(previews).length>0;
+  const start=()=>{
+    let stop='';
+    if(!edited)run(x=>{const now=draft(x,R);stop=saveEdit(x,now,fillGoal(x,now,R,now.mission?.selected),R);setError(stop)});
+    if(!stop)runWeek(run,setError);
+  };
+  return <section class="df df-monday" style={{'--df-art':'url("'+url('scene/portrait/practice-room.webp')+'")'}}>
+    <Head s={s}><Goals s={s} after={picked&&{skill:points(picked.skill,R),popularity:picked.popularity}}/></Head>
+    <div class="df-title"><h1>이번 주는 어떤 한 주로 할까?</h1>
+      {error&&<p role="alert">{error}</p>}
+      <button onClick={()=>{setManual(true);setEdited(true)}}>직접 바꾸기</button></div>
+    <div class="df-cards">{list.map((x,i)=>{
+      const blocked=m!.blocked.includes(x.id),p=previews[x.id];
+      const who=sceneWho(x.id)??s.members[i%s.members.length]?.id;
+      const bg=x.task?activityArt(x.task,x.approach,hasArt)??backdropOf(x.task,hasArt):'scene/portrait/practice-room.webp';
+      const skill=p?points(p.skill,R)-points(p.skillFrom,R):0;
+      return <button key={x.id} class="df-card" data-mission={x.id} disabled={blocked} aria-pressed={chosen===x.id}
+        style={{'--df-card':'url("'+url(bg||'scene/portrait/practice-room.webp')+'")'}}
+        onClick={()=>{setEdited(false);run(state=>chooseMission(state,x.id,R))}}>
+        {who&&<img alt="" src={url('roster/pixel/member-bust/'+who+'/neutral.webp')}/>}
+        {chosen===x.id&&<em aria-hidden="true">✓</em>}
+        <span><strong>{x.name}</strong><small>{x.condition}</small>
+          {blocked?<small>이번 주에 가능한 일정이 없어요</small>:p&&<small class="df-gain">
+            {p.stamina>=10&&<b class="is-pop">체력 +{Math.round(p.stamina)}</b>}
+            <b class="is-skill">실력 {plus(skill)||'0'}</b><b class="is-pop">인기 {plus(p.popularity-p.popularityFrom,pop)||'0'}</b></small>}
+        </span></button>;
+    })}</div>
+    <footer class="df-foot"><Lights s={s} w={plan}/>
+      <div class="df-side"><button class="df-go" disabled={need} onClick={start}>이대로 한 주 시작 <i aria-hidden="true">→</i></button></div></footer>
+  </section>;
+}
+
+// ── 하루 ────────────────────────────────────────────────
+const firstSentence=(t='')=>{const f=t.trim().split(/(?<=[.!?])\s/)[0]??'';return f.length>60?f.slice(0,58)+'…':f};
+function dayArt(s:GameState,w:StudioState){
+  const job=dayJobs(w,s.day%7)[0];
+  return (job&&activityArt(job.task,job.approach,hasArt))||(lineupArt(s.members.map(m=>m.id),'w1-10')??'scene/portrait/practice-room.webp');
+}
+export function DayScreen({s,run}:{s:GameState;run:Run}){
+  const [week,setWeek]=useState(false);
+  const [talk,setTalk]=useState('');
+  const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
+  useShellRequest(['weekly'],()=>setWeek(true));
+  const w=draft(s,R),day=s.day%7,friday=day===4;
+  const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
+  const blocked=!!needsChoice(s,R);
+  // 오늘 업무 결과는 이 화면에서 본 것으로 둠
+  useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
+  useEffect(()=>{setTalk('');setToast(undefined);setWeek(false)},[s.day]);
+  // 알림은 장면이 자리 잡은 뒤 한 건씩. 대화 · 선택 · 전화 중에는 멈춤.
+  useEffect(()=>{
+    if(talk||week||blocked)return;
+    if(toast){const t=setTimeout(()=>setToast(undefined),R.weekDaily.toastMs);return ()=>clearTimeout(t)}
+    const next=nextToast(s,R);
+    if(!next)return;
+    const wait=s.dayFlow!.shown.length?R.weekDaily.toastGapMs:R.weekDaily.toastDelayMs;
+    const t=setTimeout(()=>{setToast(next);run(x=>markToast(x,next.ids))},wait);
+    return ()=>clearTimeout(t);
+  },[s.day,toast,talk,week,blocked,s.chat?.threads.length]);
+  if(week)return <WeekView s={s} run={run} back={()=>setWeek(false)}/>;
+
+  const contacts=dayContacts(s);
+  const pending=nextToast(s,R);
+  const faces=contacts.filter(c=>c.old||c.read||!pending||c.ids.some(id=>flow?.shown.includes(id))).slice(-6);
+  const yesterday=faces.filter(c=>c.old&&!c.read).length,due=faces.filter(c=>c.due&&!c.read).length,unread=faces.filter(c=>!c.read).length;
+  const cards=s.results.filter(c=>c.day===s.day&&(c.work||c.slot));
+  const label=jobLabel(s,R,dayJobs(w,day));
+  const line=firstSentence(cards.find(c=>c.text)?.text)||label+' 일정을 마쳤어요.'; // _todo: codex 문구(업무 결과 글이 없는 날)
+  const gains=flow&&gainsSince(s,R,flow.before);
+  const tired=tiredMembers(s,R);
+  const gain=(from:number,to:number)=>points(to,R)-points(from,R);
+  const skillToday=gains?gain(evalAverage(s,R)-gains.skill,evalAverage(s,R)):0;
+  const weekGains=flow&&gainsSince(s,R,flow.start);
+  const cuts=friday?[...(s.dayFlow?.week===w.week?s.dayFlow.cuts:[]).filter(c=>c.day<s.day),
+    {day:s.day,title:label||'여유',skill:gains?.skill??0,popularity:gains?.popularity??0}]:[];
+  const approvals=weekReview(s).approvals.length;
+  const next=()=>{
+    if(approvals){setWeek(true);return}
+    const from=s.day;
+    setToast(undefined);setTalk('');
+    gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);act.week.next(x,from,d=>tryStartDay(d))});
+  };
+  return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')} data-day={day}
+    style={friday?undefined:{'--df-art':'url("'+url(dayArt(s,w))+'")'}}>
+    <Head s={s}><Goals s={s}/></Head>
+    {friday&&<ol class="df-cuts">{Array.from({length:5},(_,d)=>{
+      const cut=cuts.find(c=>c.day%7===d),job=(w.actual?.[d]??dayJobs(w,d))[0];
+      const bg=(job&&activityArt(job.task,job.approach,hasArt))||'scene/portrait/practice-room.webp';
+      return <li key={d} style={{'--df-card':'url("'+url(bg)+'")'}}><b>{KO[d]}</b><span>{cut?.title??jobLabel(s,R,job?[job]:[])}</span>
+        {cut&&<em>실력 {plus(points(cut.skill,R))||'0'}</em>}</li>;
+    })}</ol>}
+    <div class="df-story">
+      <strong class="df-dow">{EN[day]}</strong>
+      <p>{friday?(missionEvidence(w)?missionName(w)+'　'+missionEvidence(w):'이번 주 평일을 마쳤어요.'):line}</p>
+      <p class="df-gains">{friday?<>
+        {weekGains&&<><b class="is-skill">이번 주 실력 {plus(gain(evalAverage(s,R)-weekGains.skill,evalAverage(s,R)))||'0'}</b>
+          <b class="is-pop">인기 {plus(weekGains.popularity,pop)||'0'}</b></>}
+      </>:<>
+        {!!skillToday&&<b class="is-skill">실력 {plus(skillToday)}</b>}
+        {!!gains?.popularity&&<b class="is-pop">인기 {plus(gains.popularity,pop)}</b>}
+        {tired.map(m=><b key={m.id} class="is-warn">{m.name.slice(1)} 체력 {m.stamina}</b>)}
+      </>}</p>
+    </div>
+    <footer class="df-foot"><Lights s={s} w={w} open={()=>setWeek(true)}/>
+      <div class="df-side">
+        {faces.length>0&&<div class="df-faces"><small>{yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':''}</small>
+          {faces.map(c=><button key={c.room} class={c.read?'is-read':''} style={{'--c':colorOf(c.room)}}
+            aria-label={roomName(s,c.room)+(c.read?' 읽은 연락':' 새 연락')} onClick={()=>{setToast(undefined);setTalk(c.room)}}>
+            <Pfp link who={c.room} size={36}/>{!c.read&&<i aria-hidden="true"/>}</button>)}
+        </div>}
+        <button class="df-go" disabled={blocked} onClick={next}>{friday?'주말로':KO[day+1]+'요일로'} <i aria-hidden="true">→</i></button>
+      </div></footer>
+    <div role="status">{toast&&!talk&&<button class="df-toast" style={{'--c':colorOf(toast.room)}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
+      <Pfp link who={toast.room} size={36}/><span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
+    {talk&&<aside class="df-talk" aria-label={roomName(s,talk)+' 대화'}>
+      <Room key={talk} s={s} run={run} choose={(inc,opt)=>run(x=>act.choose(x,inc.uid,opt))} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>
+      <button class="df-later" onClick={()=>setTalk('')}>닫고 나중에 답하기</button>
+    </aside>}
+  </section>;
+}

@@ -50,8 +50,9 @@ it('예전 방식 확정은 지금처럼 고칠 수 있다',()=>{
 
 it('하루 마감 직전에서 멈추고 다음 날 버튼은 한 번만 넘긴다',()=>{
   const s=confirmed(true);
-  const first=act.week.run(s);
-  // 답할 일이 있으면 그 전에 멈춤. 이 판은 월요일 밤까지 가야 함
+  let first=act.week.run(s);
+  // 답할 일(월요일 밤 전화)이 있으면 그 전에 멈춤. 거절하고 이어 가면 월요일 밤에서 다시 멈춤
+  if(needsChoice(s,R)){act.chat.decline(s);first=act.week.run(s)}
   expect(needsChoice(s,R)).toBe('');
   expect([first.stop,s.day,s.phase]).toEqual(['day',70,'night']);
   expect(act.week.run(s).stop).toBe('day'); // 다시 불러도 넘어가지 않음
