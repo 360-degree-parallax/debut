@@ -1,3 +1,4 @@
+import {taskDef} from './tasks';
 import {arcSource,campaign,contact,firstWordsFor,introNote,introGroup,resumeScenes,offerPersonal,offerScene,sceneTpl,settleScene} from './link-scenes';
 import {lunchDay} from './weekly-prologue';
 import {startLunch} from './day6';
@@ -1022,7 +1023,17 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   ch.firstLog[to] = log.filter((d) => d > st.day - 14);
   const scale = C(R).effectScale * Math.pow(C(R).first.fade, streak);
   const t: ChatThread = { id, kind: kind === 'call' ? 'call' : 'first', room: to, tpl: `first-${kind}`, members: [to], at, lines: [], turn: -1, status: 'done', read: true, chosen: [kind], vars };
-  if (kind !== 'call') t.lines.push({ at, from: 'manager', text: campaign(st)&&kind==='plan'?'이번 주 일정 봤어? 네 거부터 한번 봐 줘.':campaign(st)&&kind==='hi'?m.name.slice(1)+(source.startsWith('plan:')?'야, 이번 주 일정 괜찮아?':'야, 지금은 좀 어때?'):fill(st,k.text,vars) });
+  if (kind !== 'call') {
+    let text=fill(st,k.text,vars);
+    if(campaign(st)){
+      const task=source.startsWith('plan:')?source.split(':')[3]:/^d\d+:([a-z0-9_]+)\./i.exec(source)?.[1];
+      const title=task && taskDef(task)?.name;
+      if(kind==='plan')text=title?`이번 주 일정표에 ${title} 넣어 뒀어. 시간 괜찮아?`:'이번 주 일정 봤어? 네 시간부터 확인해 줘.';
+      if(kind==='hi')text=m.name.slice(1)+'야, '+(title?`${title} 때문에 연락했어. 컨디션 어때?`:'지금은 좀 어때?');
+      if(kind==='yesterday'&&title)text=`어제 ${title} 끝나고 어땠어?`;
+    }
+    t.lines.push({at,from:'manager',text});
+  }
   if (ch.closed[to] !== undefined) {
     t.lines.push({ at: at + 1, from: 'system', text: CHAT.notes.unread!, kind: 'note' });
     ch.threads.push(t);

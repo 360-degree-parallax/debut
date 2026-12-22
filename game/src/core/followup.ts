@@ -200,7 +200,7 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
   const fit = FR(R).fit[kind]?.[f.causes[0] ?? 'luck'] ?? '';
   const v = { ...vars(st, f), _fu: f.sourceEventId, _eff: JSON.stringify(replyEffects(kind, fit, R)) };
   const open = T.byTask?.[f.task]?.open ?? T.open;
-  const own=campaign(st)&&!T.byTask?.[f.task]?resultWords(f.target!,kind):undefined;
+  const own=campaign(st)&&!T.byTask?.[f.task]?resultWords(f.target!,kind,f.task):undefined;
   const lines = (own?own.split('|'):voice(st, f.target, open, v, id, R)).map((text, i) => ({ at: at + i, from: f.target!, text }));
   const other = f.members.find((x) => x !== f.target);
   const t: ChatThread = {

@@ -106,3 +106,17 @@ it('does not consume activity rolls for scheduling messages',()=>{
  drawChat(s,'morning',R);
  expect(s.rng).toBe(rng);
 });
+
+it('names the video in both rooms even if the player opens the private chat first',()=>{
+ const s=story(),ch=ensureChat(s);
+ s.processed.push(event('practice_group'));
+ const [group,aside]=offerScene(s,ch,0);
+ expect(group?.lines[0]?.text).toContain('연습 영상');
+ expect(group?.lines.map(l=>l.text).join(' ')).toMatch(/회사.*기침.*음 이탈/);
+ expect(aside?.lines[0]?.text).toMatch(/연습 영상.*음 이탈/);
+});
+it('avoids unidentified takes in the opening of each scheduled room',()=>{
+ for(const row of stories)for(const opener of [row[2].slice(1),row[4]??'']){
+   expect(opener.split('|')[0],row[0]).not.toMatch(/첫 번째 거|두 번째 거|^저예요|^어제 거|^오늘 거/);
+ }
+});
