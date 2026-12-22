@@ -20,7 +20,9 @@ import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl } from './Face';
 import { memberColor } from './vn-logic';
-import { TEAM, cardArt, fill, roadCards, weekRises, type TeamNav } from './team-view';
+import { TEAM, cardArt, fill, weekRises, type TeamNav } from './team-view';
+import { roadGroups, type RoadGroup } from './team-road-groups';
+import { scenePlace } from './chapter';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const T = TEAM.road;
@@ -30,7 +32,7 @@ const TILT = [-2.5, 2, 1.5, -2, 2.5, -1.5];
 
 export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
   const box = useRef<HTMLDivElement>(null);
-  const cards = useMemo(() => roadCards(s), [s.book?.seen.length, s.day]);
+  const cards = useMemo(() => roadGroups(s), [s.book?.seen.length, s.day]);
   const g = todayGoal(s, R);
   const clock = evalClock(s, R, g);
   const debuted = isDebuted(s);
@@ -51,12 +53,14 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d={wave(cards.length + (next ? 1 : 0))} fill="none" vector-effect="non-scaling-stroke" />
           </svg>
-          {cards.map((c, i) => (
-            <button key={c.id} class="t1-shot t1-photo" data-road={c.id} style={slot(i)} onClick={() => nav.go('scene', c.id)}>
-              <img src={portraitUrl(c.image)} alt="" loading="lazy" />
-              <span><small>{fill(T.week, { n: c.week })}{c.place && ' · ' + c.place}</small>{c.title}</span>
-            </button>
-          ))}
+          {cards.map((g, i) => {
+            const n = g.scenes.length, one = g.scenes[0]!;
+            const extra = n > 1 ? fill(T.count, { n }) : one.place;
+            return <button key={g.key} class={'t1-shot t1-photo' + (n > 1 ? ' t1-stack' : '')} data-road={one.id} data-scenes={n} style={slot(i)} onClick={() => nav.go('scene', one.id)}>
+              <img src={portraitUrl(g.image)} alt="" loading="lazy" />
+              <span><small>{weekText(g)}{extra && ' · ' + extra}</small>{g.title}</span>
+            </button>;
+          })}
           {next && <div class="t1-shot t1-next" data-road-next style={slot(cards.length)}>
             <span><small>{T.next}</small>{!debuted && g.name.includes('데뷔') ? T.nextDebut : g.name}<b>{clock.skillLeft > 0 ? fill(T.days, { n: clock.skillLeft }) : TEAM.members.today}</b></span>
           </div>}
@@ -65,6 +69,8 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
     </div>
   );
 }
+const weekText = (g: RoadGroup) => (g.from === g.to ? fill(T.week, { n: g.from }) : fill(T.weeks, { from: g.from, to: g.to }));
+
 function wave(n: number): string {
   const step = 100 / Math.max(1, n);
   let d = `M0 70`;
@@ -76,27 +82,45 @@ function wave(n: number): string {
   return d;
 }
 
+/** 장면 크게. 여러 장면인 회차는 카드가 펼쳐져 아래에 늘어서고, 이전 · 다음으로 차례로 봄 */
 export function TeamSceneBig({ s, id }: { s: GameState; id: string }) {
   const [replay, set] = useState(false);
-  const card = roadCards(s).find((c) => c.id === id);
-  const sc = tutScene(id);
-  if (!card || !sc) return null;
+  const [at, move] = useState(id);
+  const group = useMemo(() => roadGroups(s).find((g) => g.scenes.some((c) => c.id === id)), [s.book?.seen.length, s.day, id]);
+  const strip = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { strip.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [at]);
+  const i = group?.scenes.findIndex((c) => c.id === at) ?? -1;
+  const card = group?.scenes[i];
+  const sc = tutScene(at);
+  if (!group || !card || !sc) return null;
+  const many = group.scenes.length > 1;
   const rises = weekRises(s, card.week);
+  const sub = card.place && card.place !== group.title ? card.place : '';
   return (
-    <div class="t1-scene">
-      <div class="t1-sceneart" style={{ backgroundImage: 'url(' + portraitUrl(card.image) + ')' }} />
+    <div class={'t1-scene' + (many ? ' t1-episode' : '')}>
+      <div class="t1-sceneart" style={{ backgroundImage: 'url(' + portraitUrl(card.image) + ')' }}>
+        {many && <div class="t1-strip" ref={strip} role="group" aria-label={fill(T.count, { n: group.scenes.length })}>
+          {group.scenes.map((c, k) => <button key={c.id} data-strip={c.id} aria-pressed={c.id === at} aria-label={`${k + 1} · ${scenePlace(c.id) || c.title}`} style={{ '--k': Math.min(k, 8) } as never} onClick={() => move(c.id)}>
+            <img src={portraitUrl(c.image)} alt="" loading="lazy" /><b aria-hidden="true">{k + 1}</b></button>)}
+        </div>}
+      </div>
       <div class="t1-sceneside">
         <small>{fill(T.week, { n: card.week })}</small>
-        <h2>{card.title}</h2>
+        <h2>{group.title}</h2>
+        {many && <div class="t1-step">
+          <button data-scene-prev aria-label={T.prev} disabled={i === 0} onClick={() => move(group.scenes[i - 1]!.id)}>‹</button>
+          <span><b>{sub}</b><small>{i + 1} / {group.scenes.length}</small></span>
+          <button data-scene-next aria-label={T.next} disabled={i === group.scenes.length - 1} onClick={() => move(group.scenes[i + 1]!.id)}>›</button>
+        </div>}
         {rises.length > 0 && <>
           <h3>{T.grown}</h3>
-          <ul>{rises.map((r, i) => <li key={i}>
+          <ul>{rises.map((r, k) => <li key={k}>
             <span class="t1-orb tiny" style={{ '--c': memberColor(r.member)?.bg } as never}><img src={portraitUrl(cardArt(r.member))} alt="" /></span>
             <span>{r.name}</span><span class="t1-muted">{SKILL_LABEL[r.skill]}</span><b>{r.from} → {r.to}</b></li>)}</ul>
         </>}
         <button class="t1-cta" data-team-replay onClick={() => set(true)}>{T.replay}</button>
       </div>
-      {replay && <TutScene s={s} v={tutView(s, R, sc)} run={() => {}} replay={() => set(false)} modal />}
+      {replay && <TutScene key={at} s={s} v={tutView(s, R, sc)} run={() => {}} replay={() => set(false)} modal />}
     </div>
   );
 }
