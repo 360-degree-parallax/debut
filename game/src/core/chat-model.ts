@@ -1,5 +1,6 @@
 // LINK 채팅 상태 타입(con-05-chat.md · DEC-084 · 086 · 088). 엔진은 chat.ts, 글은 data/chat.json.
 // 저장 6판에 GameState.chat으로 붙음(옛 판은 null → 처음 쓸 때 만듦).
+import type { LinkLifeReaction, LinkLifeShare } from './link-life';
 
 /** 말풍선 한 줄. at = 절대 게임 분(day*1440+minute). from = 멤버 id | 'manager' | 바깥 인물 방 id | 'system'. */
 export interface ChatLine {
@@ -11,9 +12,11 @@ export interface ChatLine {
   meta?: string;
   /** 얼굴 표정(채팅 일러스트): 그 줄 말투에서만(숨은 값 아님). 없으면 기본 표정 */
   mood?: string;
+  reaction?: LinkLifeReaction;
+  share?: LinkLifeShare;
 }
 
-export type ThreadKind = 'member' | 'group' | 'outsider' | 'junk' | 'first' | 'call' | 'arc';
+export type ThreadKind = 'member' | 'group' | 'outsider' | 'junk' | 'first' | 'call' | 'arc' | 'life';
 /** wait = 답 기다림 · done = 끝남 · ignored = 답 없이 지나감(읽씹) · read = 읽기만 하는 연락 */
 export type ThreadStatus = 'wait' | 'done' | 'ignored' | 'read';
 
@@ -35,6 +38,7 @@ export interface ChatThread {
   arc?: { id: string; part: number };
   /** 실시간 선톡(realtime-dm.ts): 실제로 도착한 시각(ms) · 빠른 답 덤을 따졌나. 보통 대화에는 없음 */
   rt?: { arrivedMs: number; bonus: boolean };
+  life?: string;
 }
 
 export interface ChatCall {
@@ -117,4 +121,11 @@ export interface ChatState {
   maDay?: number; // 멤버 사연을 마지막으로 움직인 날
   viewed?: Record<string, number>; // 멤버 → 프로필 카드를 연 날(상태가 바뀌면 지움). 「상태 보고 묻기」 조건
   stagePush?: Record<string, number>; // 멤버 → 관계 단계 오름 선톡을 보낸 가장 높은 단계
+  life?: {
+    used: string[];
+    pushDay?: number;
+    pushWeek?: { week: number; count: number };
+    sources?: string[];
+    invitation?: 'pending' | 'accepted' | 'declined';
+  };
 }
