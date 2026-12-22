@@ -9,10 +9,10 @@ export function scoopArticle(s: GameState, message: Message) {
   const byline = message.text.match(/^\[([^\]]+)\]\s*/);
   const key = /^feed:news:([^:]+):/.exec(message.id)?.[1];
   const lineup = message.id === 'opening:lineup' ? s.members.map(m=>m.id) : undefined;
-  const body = lineup
+  const body = message.id==='story:debut-photo' ? message.text.split('\n')[1] : lineup
     ? s.members.map(m=>m.name).join(' · ') + '  /  ' + s.company.name
     : key ? copy.feed[key as keyof typeof copy.feed] : undefined;
-  const text = message.text.slice(byline?.[0].length ?? 0);
+  const text = message.id==='story:debut-photo'?message.text.split('\n')[0]!:message.text.slice(byline?.[0].length ?? 0);
   const title = entry?.[1] && (name || !entry[1].includes('{이름}'))
     ? entry[1].replace('{이름}',()=>name ?? '').replace('{그룹}',()=>group)
     : text.replace(/^(기사 알림|모니터링):\s*/, '');

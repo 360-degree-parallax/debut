@@ -24,7 +24,7 @@ import {weekendModel} from './WeekendPlanFor';
 import {runWeek} from './week-run';
 import {WeekendInviteSheet} from './PersonalWeekend';
 import {needsChoice} from '../core/week-auto';
-import {blockGaps} from '../core/week-blocks';
+import {blockGaps,WEEKDAYS} from '../core/week-blocks';
 
 import {hasArt} from '../art';
 import {portraitUrl} from './Face';
@@ -97,7 +97,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const direct=!guide&&!pm&&today<5&&s.members.length>0&&
     (firstDayPlan||workCardShown(s)||programsFor(s,R).some(p=>p.task==='train_solo'));
   const startWeek=()=>{if(needsChoice(s,R)==='invite'){openInvite(true);return}if(run)runWeek(run)};
-  const cellBlocked=blocked||(firstDayPlan?blockGaps(s,w,R).reason:'');
+  const cellBlocked=blocked||(firstDayPlan?blockGaps(s,w,R,WEEKDAYS).reason:'');
   const weekLabel=w.plan?'이번 주 평일 진행하기':'이번 주 일정 확정';
   function edit(day:number,half:Half,index:number,j?:Job){
     saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;

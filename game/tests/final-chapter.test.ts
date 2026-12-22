@@ -30,6 +30,7 @@ it('정산이 닫혀야 두 사진과 예고가 한 번만 나오고 5주차 저
  const copy=deserialize(serialize(s));
  expect(finalChapter(copy)?.step).toBe(13);
  finishChapter(copy,'month');
+ expect(copy.chat?.threads.find(t=>t.id==='intro:month.photos')?.lines.some(l=>l.text.includes('댓글 달리나요'))).toBe(true);
  expect(finalChapter(copy)?.key).toBe('preview');
  finishChapter(copy,'preview');
  expect(finalChapter(copy)).toBeUndefined();
@@ -43,13 +44,15 @@ it('4주차는 승재의 개인 영상 기록이 있을 때만 선택하고 세 
  expect(view('d4.first-T01').choice?.options).toHaveLength(2);
  expect(view('d2.doha').choice?.options).toHaveLength(3);
  expect(view('d2.doha').after.length).toBeGreaterThan(20);
- expect(view('d4.group').lines.length).toBeGreaterThan(50);
+ expect(view('d4.group').lines[0]?.text).toContain('전화가 왔다');
 });
 it.each([0,1])('역 앞 → 연장 → 토요일 → 재평가 통과 %i',i=>{
  const s=game(74);s.phase='night';
  finishChapter(s,'train',i);
  expect(finalChapter(s)?.lines.some(l=>l.text.includes('매니저님은요'))).toBe(true);
  finishChapter(s,'train.reply');
+ enterMain(s);enterMain(s);
+ expect(s.chat?.threads.filter(t=>t.id==='intro:station')).toHaveLength(1);
  s.day=83;s.opening!.evals=[evaluation(83,false)];
  expect(finalChapter(s)?.lines[0]?.text).toContain('기차');
  finishChapter(s,'time',i);finishChapter(s,'time.reply');

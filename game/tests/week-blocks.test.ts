@@ -9,7 +9,7 @@ import {serialize,deserialize} from '../src/core/save';
 import {saveEdit,confirmWeek} from '../src/core/week-plan';
 import {board} from '../src/core/week-ac';
 import {bundle} from '../src/core/week-grid';
-import {BLOCKS,ACTS,assignBlock,blockOptions,blockView,blocksFilled,blockGaps,practiceFocus,savePracticeFocus,actFor,effectOf,FOCUS_SKILL} from '../src/core/week-blocks';
+import {WEEKDAYS,BLOCKS,ACTS,assignBlock,blockOptions,blockView,blocksFilled,blockGaps,practiceFocus,savePracticeFocus,actFor,effectOf,FOCUS_SKILL} from '../src/core/week-blocks';
 import {runWeekdays,autoReason} from '../src/core/week-auto';
 import {taskDef} from '../src/core/tasks';
 import {openIncidents,incidentDef,optionOpen} from '../src/core/incidents';
@@ -236,4 +236,20 @@ it('주간 일정 화면에서 첫 주 주말 오전을 정하면 매니저의 �
   expect(s.firstWeek08!.personal[0]).toBe('');
   // 지난 주의 주말 · 평일 날은 못 고른다
   expect(planWeekend(s,R,2,out.id)).not.toBe('');
+});
+
+it('월~금 카드는 같은 일정이어도 하루씩 독립 편성한다',()=>{
+ const s=freeFirstWeek();
+ let w=draft(s,R);
+ expect(WEEKDAYS.map(p=>p.label).join('')).toBe('월화수목금');
+ for(const [day,id] of ['practice','dorm','practice','practice','dorm'].entries()){
+   const before=board(s,w,R).filter(c=>c.day!==day);
+   const r=assignBlock(s,w,R,day,id,WEEKDAYS);
+   expect(r.error).toBe('');
+   w=r.next;
+   expect(board(s,w,R).filter(c=>c.day!==day)).toEqual(before);
+   expect(blockView(s,w,R,day,WEEKDAYS).act).toBe(id);
+ }
+ expect(blockGaps(s,w,R,WEEKDAYS).gaps).toEqual([]);
+ expect(blocksFilled(s,w,R)).toBe(true);
 });

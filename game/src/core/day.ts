@@ -1,3 +1,4 @@
+import {deliverStory} from './story-channels';
 import {sideUid} from './week-grid';
 import {recordMorning} from './weekly-record';
 import {answerCheckIn} from './studio';
@@ -214,6 +215,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   if (st.phase === 'running') return;
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
   if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
+  deliverStory(st,R);
   expireDue(st, R, hooks, true);
   finishShow(st,R);
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
@@ -281,6 +283,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
   if (!firstWeekend(st) && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // PR #237: 공백기도 같은 하루 사건
   recordMorning(st,R);
+  deliverStory(st,R);
 }
 
 /**
