@@ -10,8 +10,9 @@ import second from '../data/day2-practice.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 74장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(74);
+it('신규 원화 77장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(77);
+  for(const key of ['w08','w10','w12']) exists('art/story/'+key+'.webp');
   let n=0;
   for(const id of ids){
     exists(linkHeader(id,'plain-mic'));

@@ -62,6 +62,9 @@ def inventory(game, index):
             note=c['moment'] + (' · ' + hold[1] if hold else ' · 관계 장면에서 호출' if event else ' · 관계 원화 보유, 본편 호출 없음' if have else ' · 저장소에 파일 없음, 본편 호출 없음'),
             member=c['member'], size=(pack['width'], pack['height']))
     story = source('StoryArt.ts')
+    add('VN', 'w08', '첫 월급', 'art/story/w08.webp', note='WeeklyStill · 8주 월요일 입금 확인')
+    add('VN', 'w10', '단체 프로필 촬영', 'art/story/w10.webp', note='WeeklyStill · 10주 월요일 첫 팀 4인')
+    add('VN', 'w12', '퇴사 예정일', 'art/story/w12.webp', note='WeeklyStill · 12주 데뷔 평가 확인 후')
     practice_cg = re.search(r"PRACTICE_GROUP_VN_ART=storyPath\('([^']+)'\)", story).group(1)
     add('VN', practice_cg, '첫 합동 연습 · 재촬영', 'art/story/'+practice_cg+'.webp',
         'TUT/d3.reshoot', note='DAY 3 재촬영 질문 · 첫 합동 연습 사진첩 · HOME 기본 사진')
