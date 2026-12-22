@@ -521,11 +521,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await job.count()) { await job.first().click(); await page.waitForTimeout(40); await rec(`${name}(일정 확인)`); }
     await studioBtn(`${name}(예약됨)`);
   };
-  // 새 저장: 첫 화면 사진 · 성별(사용자 2026-12-13) → 프롤로그(Codex DAY 1 대본, 회사 이름 고정): 도착 → SET 2 첫 선택 → 출근
-  await rec(await page.locator('.start-form').count() ? '첫 화면(사진 · 성별)' : '첫 화면(안 보임)');
-  if (await page.locator('.start-form button.start-go:disabled').count() !== 1) errs.push('첫 화면: 비어 있을 때 시작 버튼이 안 잠김');
+  // 새 게임은 성별 선택 없이 단체 일러스트에서 바로 첫 장면으로 진입한다.
   await page.locator('.start-photo').evaluate(img=>img.decode());
-  await page.locator('.start-form .pro-gender button', { hasText: '여성' }).click();
+  await rec('첫 화면(단체 일러스트)');
+  if (await page.locator('.start-form .pro-gender, .start-form .hire-pass').count())
+    errs.push('첫 화면: 기존 등록 양식이 남음');
+  if (!(await page.locator('.start-form button.start-go').isEnabled()))
+    errs.push('첫 화면: 게임 시작이 비활성화됨');
   await inView('첫 화면', '.start-form button.start-go');
   await page.locator('.start-form button.start-go').click();
 
