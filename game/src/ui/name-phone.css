@@ -7,8 +7,11 @@ dialog.np[open] {
   font:500 15px/1.45 var(--font-ko); outline:none; color-scheme:dark;
 }
 dialog.np::backdrop { background:var(--fl-night); }
-dialog.np::before { content:''; position:absolute; inset:0; background:linear-gradient(transparent 58%,#120c24f0 94%),linear-gradient(#120c2466,#120c24a6); }
+dialog.np::before { content:''; position:absolute; inset:0; background:linear-gradient(#120c2466,#120c24a6); }
 dialog.np > * { position:relative; min-width:0; }
+/* 인물 아래쪽을 가라앉히는 층: 인물 위, 휴대폰 · 말 아래 */
+dialog.np::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; background:linear-gradient(transparent 58%,#120c24f0 94%); }
+dialog.np > .np-phone, dialog.np > .np-side { z-index:1; }
 .np > .np-cut { position:absolute; left:-5%; bottom:-2%; height:min(99%,66vw); aspect-ratio:1; object-fit:contain; object-position:50% 100%; pointer-events:none; }
 .np-phone {
   grid-column:2; align-self:center; box-sizing:border-box; height:100%; max-height:580px; min-height:0; overflow:hidden;
@@ -49,18 +52,19 @@ dialog.np .np-field input::placeholder { color:var(--fl-ink-night-2); opacity:.7
 .np-say { margin:auto 0; text-shadow:0 2px 10px var(--fl-night); max-width:420px; }
 .np-say b { display:block; margin-bottom:4px; font-size:clamp(13px,1.5vw,18px); filter:brightness(1.35); }
 .np-say p { margin:0; font-size:clamp(15px,1.95vw,24px); font-weight:600; line-height:1.45; word-break:keep-all; }
-dialog.np .np-go {
+dialog.np.np button.np-go {
   box-sizing:border-box; flex:none; width:100%; max-width:420px; height:clamp(48px,12.6dvh,64px); margin:0; padding:0 14px;
   border:0; border-radius:15px; background:var(--fl-action); color:#fff; box-shadow:0 0 0 2px var(--fl-mint),0 0 24px #bafffc40;
   font:700 clamp(15px,1.85vw,20px) var(--font-ko); white-space:nowrap;
 }
-dialog.np .np-go:disabled { opacity:1; background:#2b2148; color:#a99cc4; box-shadow:inset 0 0 0 1px var(--fl-glass-edge); cursor:not-allowed; }
-dialog.np .np-go:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+dialog.np.np button.np-go:disabled { opacity:1; background:#2b2148; color:#a99cc4; box-shadow:inset 0 0 0 1px var(--fl-glass-edge); cursor:not-allowed; }
+dialog.np.np button.np-go:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 
 /* 좁은 가로폰: 휴대폰을 조금 넓히고 글자 수를 칸 밖 오른쪽 아래로 옮겨 12글자가 다 보이게 */
 @media (max-width:900px) {
   dialog.np[open] { grid-template-columns:1fr 240px 1fr; gap:14px; }
   .np-phone { padding-inline:10px; }
+  .np > .np-cut { left:-11%; height:min(93%,62vw); }
   .np-field { position:relative; padding:0 8px; }
   .np-count { position:absolute; right:2px; top:calc(100% + 3px); font-size:11px; }
   .np-error { padding-right:40px; }
@@ -76,7 +80,7 @@ dialog.np[data-kb][open] { bottom:auto; display:flex; justify-content:center; al
 .np[data-kb] .np-row { margin-top:6px; }
 .np[data-kb] .np-field { height:46px; }
 .np[data-kb] .np-count { position:static; }
-dialog.np[data-kb] .np-go { width:auto; height:46px; padding:0 16px; font-size:15px; }
+dialog.np.np[data-kb] button.np-go { width:auto; height:46px; padding:0 16px; font-size:15px; }
 .np[data-kb] .np-preview { margin:0; font-size:15px; }
 .np[data-kb] .np-error { min-height:16px; margin:0; padding:0; }
 @media (prefers-reduced-motion:reduce) { .np-preview { transition:none; } .np[data-done] .np-list li { animation:none; } }
