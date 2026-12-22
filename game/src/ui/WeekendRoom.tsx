@@ -20,7 +20,7 @@ const PLACE=['left top','right top','left bottom','right bottom'];
 const STUDY_ART:Record<string,string>={route:'A10',health:'A02',coach:'A06',negotiate:'A05'};
 /** 물건 자리 8곳(가게 4 · 사람 4). 방 그림 위 비율 */
 const SPOTS:Record<string,[number,number]>={'out-0':[7,20],'out-1':[20,14],'out-2':[33,21],'out-3':[46,13],
-  'meet-0':[8,46],'meet-1':[21,50],'meet-2':[34,45],'meet-3':[47,51]};
+  'meet-0':[11,46],'meet-1':[21,50],'meet-2':[34,45],'meet-3':[47,51]};
 /** 가게는 places.webp 한 칸, 사람은 만남 그림을 작은 사진으로(임시 — 물건 그림이 생기면 바꿈) */
 const itemArt=(id:string)=>id.startsWith('out-')
   ?{'--wkr-art':url('weekend/places.webp'),backgroundPosition:PLACE[Number(id.slice(4))]!,backgroundSize:'200% 200%'}

@@ -5,7 +5,7 @@
   padding:1.2cqh 1.6cqw;container-type:size;color:#fff;font-family:var(--font-ko);
   background:linear-gradient(90deg,#140b22d9,#140b2266 46%,transparent 70%),linear-gradient(transparent 45%,#140b22ee),var(--df-art,none) center 30%/cover,#17102a}
 .wrap.app .df-monday{background:linear-gradient(#140b22cc,#140b22f2),var(--df-art) center/cover,#17102a}
-.wrap.app .df button{font-family:var(--font-ko);cursor:pointer;margin:0;box-shadow:none;color:#fff;min-width:0}
+.wrap.app .df button:where(:not(.df-talk>.chat *)){font-family:var(--font-ko);cursor:pointer;margin:0;box-shadow:none;color:#fff;min-width:0}
 .wrap.app .df button:focus-visible{outline:3px solid var(--fl-mint);outline-offset:2px}
 .wrap.app .df>.df-head{border:0;margin:0;padding:0;background:none}
 .wrap.app.tab-today:has(.df) .mtabs{background:#140b22;border-color:#ffffff22}
@@ -99,3 +99,10 @@
 .wrap.app .df .df-toast{top:max(46px,10cqh);z-index:30}
 @media (max-height:380px){.wrap.app .df-talk .chat-bar{padding-block:2px;min-height:44px}.df-talk .chat-composer{max-height:38%}.wrap.app .df .df-later{margin:2px 8px}}
 .wrap.app .df-extra-body .ra-line{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:8px 12px;border:1px solid #ffffff40;border-radius:10px;background:#ffffff14;color:#fff;font:inherit;text-align:left}
+/* 왼쪽 가운데 44px는 「제보」 단추 자리(feedback-rail.ts, 8~52px): 누르는 것과 글을 두지 않음 */
+.wrap.app .df{padding-left:max(1.6cqw,58px)}
+@container (max-width:600px){.df-card>span{padding:8px 6px 6px}.df-card>span>b{font-size:12px}}
+/* 연락 팝업 속 대화는 LINK 화면 색 그대로(밝은 면) */
+.wrap.app .df .df-talk>.chat{background:#f8f6ff;color:#36235d}
+/* 낮은 화면(568×320): 아래 「○요일로」가 잘리지 않게 */
+@container (max-height:270px){.df-story{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.df-dow{font-size:22px}.df-story p{margin:0;flex:1;min-width:0}.df-story .df-gains{flex-basis:100%}.wrap.app .df .df-extra{margin-top:2px}}
