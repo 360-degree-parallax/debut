@@ -82,7 +82,7 @@
   },
   "road": {
     "week": "{n}주차",
-    "weeks": "{from}~{to}주차",
+    "weeks": "{n}~{max}주차",
     "count": "장면 {n}",
     "prev": "이전 장면",
     "next": "다음 장면",

@@ -69,7 +69,7 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
     </div>
   );
 }
-const weekText = (g: RoadGroup) => (g.from === g.to ? fill(T.week, { n: g.from }) : fill(T.weeks, { from: g.from, to: g.to }));
+const weekText = (g: RoadGroup) => (g.from === g.to ? fill(T.week, { n: g.from }) : fill(T.weeks, { n: g.from, max: g.to }));
 
 function wave(n: number): string {
   const step = 100 / Math.max(1, n);
