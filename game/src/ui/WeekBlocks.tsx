@@ -7,7 +7,7 @@ import {R,F} from '../game';
 import type {GameState} from '../core/model';
 import type {StudioState} from '../core/studio';
 import {participants} from '../core/studio';
-import {BLOCKS,FOCI,FOCUS_LABEL,FOCUS_SKILL,actOf,blockOptions,blockView,defaultFocus,practiceFocus,assignBlock,type Focus} from '../core/week-blocks';
+import {actArt,BLOCKS,FOCI,FOCUS_LABEL,FOCUS_SKILL,actOf,blockOptions,blockView,defaultFocus,practiceFocus,assignBlock,type Focus} from '../core/week-blocks';
 import {bundle,dayJobs,jobName} from '../core/week-grid';
 import {assignmentAt} from '../core/personal-settlement';
 import {previewWeek,evalAverage} from '../core/week-preview';
@@ -141,7 +141,7 @@ export function WeekBlocks(p:WeekBlocksProps){
         const days=BLOCKS[b]!.days as readonly number[];
         const jobs=days.flatMap(day=>{const date=w.week*7+day;return date<s.day?w.actual?.[day]??[]:dayJobs(w,day)});
         const act=actOf(v.act);
-        const image=act?.art??(v.job&&artOf(v.job));
+        const image=act?actArt(act,s,R,jobs):v.job&&artOf(v.job);
         const names=[...new Set(jobs.map(j=>actOf(v.act)?.name??jobName(j)))];
         const title=v.past?(names[0]??'종료'):v.mixed?'여러 일정':act?.name??(v.job?jobName(v.job):v.fixed?'고정 일정':'');
         const delta=preview.blocks[b];
@@ -154,11 +154,11 @@ export function WeekBlocks(p:WeekBlocksProps){
           <button class={'wkd-card wb-card week-art'+(empty?' is-empty':'')+(b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={v.past} 
             aria-label={BLOCKS[b]!.label+' '+(title||'비어 있음')+(head?' '+head.label+' '+head.value:'')+(who.length?' · '+who.map(m=>m.name).join(' '):'')}
             style={image?{'--wkd-art':art(image)}:undefined} onClick={()=>v.fixed?p.detail():openBlock(b)}>
-            <b class="wkd-day">{BLOCKS[b]!.label}{v.past?' · 완료':''}</b>
+            <span class="wkd-top"><b class="wkd-day">{BLOCKS[b]!.label}{v.past?' · 완료':''}</b>
+              {!v.past&&!empty&&v.empty>0&&<small class="wb-gap">빈칸 {v.empty}칸</small>}</span>
             {empty&&<span class="wkd-plus" aria-hidden="true">＋</span>}
             <span class="wkd-foot">
               {empty?b===next&&<strong class="wkd-pickme">고르기</strong>:<strong>{title}</strong>}
-              {!v.past&&!empty&&v.empty>0&&<small class="wb-gap">빈칸 {v.empty}칸</small>}
               {head&&!empty&&<small data-gain={placed===b||placed===-2?'yes':undefined}><span>{head.label} <b class={'tone-'+head.tone}>{head.value}</b></span></small>}
               {extras.map(x=><small key={x.name+x.title}>{x.name} · {x.title}</small>)}
             </span>
@@ -171,7 +171,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       {we&&(we.closed?<p class="wb-closed wkd-closed">{we.closed}</p>:we.slots.map(x=><div key={x.day} class="wkd-slot">
         <button class={'wkd-card wb-card wb-wcard'+(x.item?'':' is-empty')} disabled={x.done} style={x.item?bg(x.item.art,x.item.pos):undefined}
           aria-label={x.label+' '+(x.item?.name??'비워 두기')} onClick={()=>{setError('');openWeekend(x.day)}}>
-          <b class="wkd-day">{x.label.slice(0,1)}{x.done?' · 완료':''}</b>
+          <span class="wkd-top"><b class="wkd-day">{x.label.slice(0,1)}{x.done?' · 완료':''}</b></span>
           {!x.item&&<span class="wkd-plus" aria-hidden="true">＋</span>}
           <span class="wkd-foot">
             {x.item&&<strong>{x.item.name}</strong>}

@@ -70,6 +70,15 @@ export interface BlockAct{
   /** 블록 목록에 보이는가(DEC-178: 열릴 시기에만 보임). 없으면 늘 보임 */
   show?:(s:GameState,R:Rules)=>boolean;
 }
+/** 방송국 동행 그림은 가는 멤버에 맞춘다(그림 속 인물). 도하는 라디오 장면(태건과 함께). */
+const ESCORT_ART:Record<string,string>={T01:'C13',T02:'A10',T03:'A13',T20:'A11'};
+export function actArt(act:BlockAct,s:GameState,R:Rules,jobs:Job[]=[]):string{
+  if(act.id!=='escort')return act.art;
+  const task=R.weekBlocks.offers.acts.escort;
+  const job=jobs.flatMap(bundle).find(x=>x.task===task)??proposals(s,R).filter(o=>o.job.task===task).sort((a,b)=>a.days-b.days)[0]?.job;
+  const code=ESCORT_ART[job?.members[0]??''];
+  return code?'activity-cards/'+code+'.webp':act.art;
+}
 /** 함께 하는 일 한 줄(숏폼 표시 유지) */
 const side=({task,approach,members,shortform}:Job)=>({task,approach,members,...(shortform?{shortform}:{})});
 const each=(s:GameState,f:(id:string)=>Job):Job|null=>{
@@ -126,10 +135,10 @@ export const ACTS:BlockAct[]=[
   {id:'fanlive',cat:2,name:'라이브 방송',art:'activity-cards/C04.webp',show:fromDay('fanlive'),
     build:({s})=>each(s,id=>({task:'pr_fan',approach:'live',members:[id]}))},
   // 버스킹은 연결할 업무가 없어 목록에서 뺀다(DEC-178). 그림 · id는 남겨 둔다.
-  {id:'busking',cat:3,name:'버스킹',art:'activity-cards/E01.webp',show:()=>false,lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
-  {id:'escort',cat:3,name:'방송국 동행',art:'activity-cards/E02.webp',show:fromDay('offer'),lock:offerLock('escort'),build:()=>null},
-  {id:'adshoot',cat:3,name:'광고 촬영',art:'activity-cards/E03.webp',show:(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid'),lock:offerLock('adshoot'),build:()=>null},
-  {id:'open',cat:3,name:'공개 연습',art:'activity-cards/E04.webp',show:fromDay('open'),
+  {id:'busking',cat:3,name:'버스킹',art:'activity-cards/A09.webp',show:()=>false,lock:(_s,R)=>R.weekBlocks.text.external,build:()=>null},
+  {id:'escort',cat:3,name:'방송국 동행',art:'activity-cards/A10.webp',show:fromDay('offer'),lock:offerLock('escort'),build:()=>null},
+  {id:'adshoot',cat:3,name:'광고 촬영',art:'activity-cards/C10.webp',show:(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid'),lock:offerLock('adshoot'),build:()=>null},
+  {id:'open',cat:3,name:'공개 연습',art:'activity-cards/C11.webp',show:fromDay('open'),
     lock:(s,R)=>s.day>=R.weekBlocks.fromDay.open?'':R.weekBlocks.text.closed,build:({s})=>four(s,'train_open','open')},
   {id:'dorm',cat:4,name:'숙소 휴식',art:'activity-cards/H04.webp',build:()=>rest()},
   {id:'free',cat:4,name:'자유 시간',art:'activity-cards/H05.webp',build:({s})=>each(s,id=>({task:'sched_rest',approach:'half',members:[id]}))},

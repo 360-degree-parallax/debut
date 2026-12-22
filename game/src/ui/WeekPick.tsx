@@ -4,7 +4,7 @@ import {useMemo,useState} from 'preact/hooks';
 import {R,F} from '../game';
 import type {GameState} from '../core/model';
 import type {StudioState,Job} from '../core/studio';
-import {BLOCKS,BLOCK_CATS,FOCUS_LABEL,assignBlock,blockOptions,blockView,type Focus} from '../core/week-blocks';
+import {BLOCKS,BLOCK_CATS,FOCUS_LABEL,actArt,assignBlock,blockOptions,blockView,type Focus} from '../core/week-blocks';
 import {bundle} from '../core/week-grid';
 import {taskDef} from '../core/tasks';
 import {rankBand} from '../core/week-growth';
@@ -58,10 +58,10 @@ export function WeekPick({s,w,b,focus,back,assign,openFocus}:{s:GameState;w:Stud
     </header>
     <div class="wkd-body">
       <div class={'wkd-grid wb-list-rows'+(rows.length>4?' is-scroll':'')}>{rows.map((o,i)=>{const h=heads[i];return <button key={o.act.id}
-        class={'wkd-opt wb-row'+(o.error?' is-locked':'')} aria-pressed={pick?.act.id===o.act.id} style={{'--wb-art':art(o.act.art)}}
+        class={'wkd-opt wb-row'+(o.error?' is-locked':'')} aria-pressed={pick?.act.id===o.act.id} style={{'--wb-art':art(actArt(o.act,s,R))}}
         onClick={()=>{setError('');choose(o.act.id)}}>
-        <b>{o.act.name}</b>
-        {o.error?<small>{o.error.split('. 들어온')[0]}</small>:h&&<em class={'tone-'+h.tone}><span>{h.label}</span>{h.value}</em>}
+        {o.error?<span class="wkd-lockinfo"><b>{o.act.name}</b><small>{o.error.split('. 들어온')[0]}</small></span>
+          :<><b>{o.act.name}</b>{h&&<em class={'tone-'+h.tone}><span>{h.label}</span>{h.value}</em>}</>}
         {pick?.act.id===o.act.id&&<i aria-hidden="true">✓</i>}
         {best===o.act.id&&<mark>가장 많이 올라요</mark>}
       </button>})}</div>
