@@ -16,6 +16,7 @@ import { TEAM } from './team-view';
 import { MemberFace, portraitUrl } from './Face';
 import { FaceCrop } from './DayParts';
 import './first-takes.css';
+import { bustArt, takeArt, ROOM_ART } from './new-art';
 
 const floors=R.notebook.skillGrade;
 const grade=(v:number)=>gradeOfScore(v,floors);
@@ -31,9 +32,8 @@ type Page=typeof pages[number];
 function Bar({value}:{value:number}){
   return <span class="tm-rail" aria-hidden="true"><i style={{width:Math.min(100,Math.max(0,value))+'%'}}/></span>;
 }
-function Portrait({m,smile=false}:{m:Member;smile?:boolean}) {
-  const mood=smile?(m.id==='T20'?'grin':'smile'):'neutral';
-  const path='roster/pixel/member-bust/'+m.id+'/'+mood+'.webp';
+function Portrait({m}:{m:Member}) {
+  const path=bustArt(m.id);
   return story(m.id)?<img class="ft-bust" alt="" src={portraitUrl(path)}/>:<MemberFace id={m.id} size={100}/>;
 }
 
@@ -57,8 +57,8 @@ export function TakeReplay({m,p,first,photo=false}:{m:Member;p:Promotion;first:b
       <strong class="ft-title">{copy[0]}</strong><p>{copy[1]}</p>
       <b class="ft-speaker">{m.name}</b><p>“{copy[2]}”</p>
     </>:<>
-      <div class="ft-hero" style={{backgroundImage:'url('+portraitUrl('studio/night.webp')+')'}}>
-        <small>{day(p.day)}</small><strong>{m.name}</strong><b>{SKILL_LABEL[p.skill]} 등급 상승</b><Portrait m={m} smile={done}/>
+      <div class="ft-hero" style={{backgroundImage:'url('+portraitUrl(ROOM_ART.night!)+')'}}>
+        <small>{day(p.day)}</small><strong>{m.name}</strong><b>{SKILL_LABEL[p.skill]} 등급 상승</b><Portrait m={m}/>
       </div>
       <div class="tm-paper ft-paper">
         <em>RANK UP</em>
@@ -91,7 +91,7 @@ function Records({s,m}:{s:GameState;m:Member}){
   return <>
     <div class="ft-line"><FaceCrop id={m.id} size={44} round/><b>{m.name}의 기록</b><small>{rows.length}개</small></div>
     {first&&copy&&<button class="ft-album" onClick={()=>pick(first)}>
-      <img class="ft-film" src={portraitUrl('first-takes/'+m.id+'.webp')} alt=""/>
+      <img class="ft-film" src={portraitUrl(takeArt(m.id))} alt=""/>
       <span class="ft-line"><b>{copy[0]}</b><small>{day(first.day)}　›</small></span>
     </button>}
     {!rows.length&&<p class="tm-muted">새로 완료한 연습과 첫 등급 상승이 여기에 남아요.</p>}
@@ -133,7 +133,7 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
       <div class="ft-tabs">{pages.map(t=><button key={t} aria-pressed={t===page} onClick={()=>select(t)}>{t}</button>)}</div>
       {page==='기록'?<Records s={s} m={m}/>:<>
         {showGrowth?<div class="ft-line"><FaceCrop id={m.id} round size={44}/><b>{m.name}</b><small>{s.group.name}</small></div>:
-          <div class="ft-hero" style={{backgroundImage:'url('+portraitUrl(page==='강점'?'studio/night.webp':'studio/day.webp')+')'}}>
+          <div class="ft-hero" style={{backgroundImage:'url('+portraitUrl(ROOM_ART[page==='강점'?'night':'day']!)+')'}}>
             <small>{page==='강점'?profile?.concept[0]??s.group.name:s.group.name}</small><strong>{m.name}</strong>
             {page==='강점'?<><small>특기</small><b>{profile?.specialty??'기록 전'}</b><Portrait m={m}/></>:
               <><small>{up?'등급 상승':compare&&focus.gain>0?'가장 많이 오른 실력':'가장 높은 실력'}</small>

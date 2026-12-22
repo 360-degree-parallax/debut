@@ -18,7 +18,7 @@ import { render } from '../text/josa';
 import homeText from '../../data/home-a.json';
 import { badgeOf, type Badge } from './badges';
 import { rooms } from './link-rooms';
-import { PRACTICE_BG } from './new-art';
+import { PRACTICE_BG, ROOM_ART } from './new-art';
 
 export const HT = homeText;
 const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
@@ -117,7 +117,7 @@ export interface HeroView {
 const PRACTICE_ART = PRACTICE_BG;
 const STAGE_ART = 'scene/home-stage.webp';
 /** 현장 · 대외 제안(무대 배경)은 홈 A 그림(무대)을 먼저 씀. 그림이 없으면 그대로. */
-const stageArt = (bd: string, has: (p: string) => boolean): string => (bd === 'studio/tv.webp' && has(STAGE_ART) ? STAGE_ART : bd);
+const stageArt = (bd: string, has: (p: string) => boolean): string => (bd === ROOM_ART.tv && has(STAGE_ART) ? STAGE_ART : bd);
 const deadlineText = (s: GameState, at: number): string => {
   const left = at - abs(s);
   if (left <= 0) return '';

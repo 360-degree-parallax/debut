@@ -123,9 +123,9 @@ describe('효과 줄', () => {
 
 describe('배경 고르기', () => {
   it('업무 → 영역 → 기본, 없는 그림은 건너뛴다', () => {
-    expect(backdropOf('field_shoot', () => true)).toBe('studio/tv.webp');
+    expect(backdropOf('field_shoot', () => true)).toBe('scene/portrait/backstage.webp');
     expect(backdropOf('co_ceo', () => true)).toBe('scene/portrait/ceo-office.webp');
-    expect(backdropOf('field_shoot', (p) => p === 'studio/day.webp')).toBe('studio/day.webp');
-    expect(backdropOf('nope', () => true)).toBe('studio/day.webp');
+    expect(backdropOf('field_shoot', (p) => p === 'scene/portrait/practice-room.webp')).toBe('scene/portrait/practice-room.webp');
+    expect(backdropOf('nope', () => true)).toBe('scene/portrait/practice-room.webp');
   });
 });

@@ -5,6 +5,7 @@ import type { AlbumPhoto } from './album-posts';
 import { Snapshot } from './PostMedia';
 import { portraitUrl } from '../Face';
 import './album.css';
+import { bustArt } from '../new-art';
 
 export function Album({
   cuts,
@@ -127,7 +128,7 @@ export function Album({
 function PhotoImage({photo}:{photo:AlbumPhoto}) {
   return <span class="pframe">
     {photo.image ? <img loading="lazy" src={portraitUrl(photo.image)} alt={photo.label} style={{objectFit:"contain"}}/> : photo.portrait
-      ? <img class="pbust" src={portraitUrl('roster/pixel/member-bust/'+photo.portrait+'/neutral.webp')} alt={photo.label}/>
+      ? <img class="pbust" src={portraitUrl(bustArt(photo.portrait))} alt={photo.label}/>
       : <Snapshot ids={photo.ids} label={photo.label}/>}
   </span>;
 }

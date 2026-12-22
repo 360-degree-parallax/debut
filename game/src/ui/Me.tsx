@@ -23,6 +23,7 @@ import './notebook.css';
 import './team-board.css';
 import './office.css';
 import './team-one.css';
+import { ROOM_ART } from './new-art';
 
 type Run = (f:(s:GameState)=>void)=>void;
 const PAGES: TeamPage[] = ['members', 'rel', 'road', 'company'];
@@ -127,7 +128,7 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
   if(settings&&!age)return <section class="mgr pane pane-me me nb tm">
     <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)} verify={()=>verify(true)}/>
   </section>;
-  return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl('studio/night.webp')}}>
+  return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
     {age ? <AgeGate back={()=>verify(false)}/> : <>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
         {!settings&&deep&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}

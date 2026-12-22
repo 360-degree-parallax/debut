@@ -20,6 +20,7 @@ import {money} from './num';
 import {FaceCrop} from './DayParts';
 import {WeekRepeatView} from './WeekGrowth';
 import './week-ac.css';
+import { ROOM_ART } from './new-art';
 
 const cards={
  vocal:['보컬 연습','T01'],dance:['댄스 연습','T02'],rap:['랩 연습','T03'],
@@ -27,7 +28,7 @@ const cards={
  group:['그룹 연습','T11'],rest:['함께 휴식','H04']
 } as const;
 const background=(path:string)=>'url("'+new URL(portraitUrl(path,.33),document.baseURI).href+'")';
-const picture=(j:Job)=>artOf(j)??['studio/day.webp','studio/tv.webp','studio/dorm.webp','studio/office.webp'][category(j)]!;
+const picture=(j:Job)=>artOf(j)??[ROOM_ART.day!,ROOM_ART.tv!,ROOM_ART.dorm!,ROOM_ART.office!][category(j)]!;
 // 첫 주와 본편의 배정 칸은 같은 활동 그림과 대체 배경을 쓴다.
 export function slotArt(job?:Job){
  return job?{'--week-art':background(picture(job))}:undefined;

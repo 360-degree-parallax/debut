@@ -12,6 +12,7 @@ import {useBack} from './navigation';
 import {useStillArt} from './Illust';
 import './shop.css';
 import './store-front.css';
+import { bustArt } from './new-art';
 
 export const SHOP_UI = uiJson;
 const T = SHOP_UI.attend;
@@ -79,7 +80,7 @@ function Stamps({ back, backLabel = '닫기', date }: Props & {date:string}) {
       <b data-store-title tabIndex={-1}>{T.title}</b>
     </header>
     <div class="greeting">
-      <img alt="" src={portraitUrl('roster/pixel/member-bust/'+who+'/'+(v.todayDone?(who==='T03'?'wink':who==='T20'?'grin':'smile'):'neutral')+'.webp')}/>
+      <img alt="" src={portraitUrl(bustArt(who))}/>
       <div class="hello" aria-live="polite"><b>{memberName(who)}</b>
         {!v.todayDone && line(attendLine(who))}
         {v.todayDone && line(attendThanks(who))}
