@@ -148,9 +148,9 @@ async function fixedBars(page) {
     const hb = bar ? bar.getBoundingClientRect() : null;
     const probs = [];
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
-    // TEAM(DEC-201)은 주간 일정처럼 위 줄 없이 전체를 씀 → 그 화면에선 위 줄이 보이면 안 됨
-    const full = !!document.querySelector('.wrap.app.tab-me .pane-me.t1');
-    if (full) { if (bar && hb.height) probs.push('TEAM에 위 상태 줄이 보임'); }
+    // TEAM(DEC-201) · LINK(DEC-198)는 위 줄 없이 전체를 씀 → 그 화면에선 위 줄이 보이면 안 됨
+    const full = !!document.querySelector('.wrap.app.tab-me .pane-me.t1, .wrap.app.tab-chat');
+    if (full) { if (bar && hb.height) probs.push('전체 화면(TEAM · LINK)에 위 상태 줄이 보임'); }
     else if (!bar || !hb.height) probs.push('공통 상단바 없음');
     if (bar && !full) {
       if (hb.height !== (matchMedia('(orientation:landscape) and (min-width:600px) and (max-height:540px)').matches ? 44 : 88)) probs.push('상단바 높이 변경 '+hb.height);
@@ -210,15 +210,10 @@ async function homeBack(page) {
   if(await page.locator('.ph-goal').isVisible()) await page.locator('.ph-goal').click();
 }
 
-// LINK 첫 화면은 위 탭 셋(친구 · 대화 · 사진첩). 새 연락은 대화 탭 맨 위 묶음. 방 줄(.chat-room)은 대화 · 친구 탭에 있어, 찾는 칸이 보일 때까지 탭을 옮긴다.
-async function openLink(page, sel = '.chat-room') {
+// LINK 첫 화면(DEC-198): 멤버 얼굴 · 오른쪽 줄의 그 밖의 연락. 누르면 바로 방.
+async function openLink(page) {
   await page.locator('.mtabs button', { hasText: 'LINK' }).click();
   await chatBack(page); // 앞 장면에서 열어 둔 방은 닫고 목록으로
-  for (const t of ['chats', 'friends']) {
-    if (await page.locator(sel).count()) return;
-    const b = page.locator(`[data-lk-tab=${t}]`);
-    if (await b.count()) { await b.click(); await page.waitForTimeout(40); }
-  }
 }
 
 const rows = [];
@@ -248,29 +243,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     document.head.append(st);
   }));
   const page = await ctx.newPage();
-  // 답장 칩은 초안만 바꾸고 「보내기」로 한 번 보냄. 아래 오래된 흐름 검사는 칩을 누르면 바로 답하는 걸 가정하므로, 칩 클릭 직후 보내기까지 눌러 줌(칩 → 초안 → 보내기 자체는 LINK 검사에서 따로 봄).
-  {
-    const LP = Object.getPrototypeOf(page.locator('body'));
-    if (!LP.__chipSend) {
-      const click = LP.click; LP.__chipSend = true;
-      LP.click = async function (...a) {
-        const r = await click.apply(this, a);
-        const sel = String(this).replace(/:not\(\.chat-first\)/g, '');
-        if (/chat-opts/.test(sel) && /chat-opt/.test(sel) && !/chat-first|call-|\.vn /.test(sel) && !a[0]?.trial) {
-          const send = this.page().locator('[data-lk-send]:not([disabled])');
-          await this.page().waitForTimeout(30);
-          if (await send.count()) await send.first().evaluate((el) => el.click()); // DEV 단추가 보내기 칸을 가릴 수 있어 직접 누름
-        }
-        // 새 연락 줄은 읽음 없는 미리보기부터 열림 — 오래된 흐름 검사는 방을 열려는 것이므로 「대화 열기」까지 눌러 줌(미리보기 자체는 LINK 검사에서 따로 봄)
-        if (/chat-room/.test(sel) && !this.page().__keepPreview && !a[0]?.trial) {
-          const open = this.page().locator('[data-lk-act=open]');
-          await open.first().waitFor({ state: 'attached', timeout: 400 }).catch(() => {});
-          if (await open.count()) await open.first().evaluate((el) => el.click());
-        }
-        return r;
-      };
-    }
-  }
   lastPage = page;
   const errs = [];
   // 시간 재기: LAYOUT_PROFILE=1 이면 화면마다 걸린 초 · 그중 고정 대기(waitForTimeout) 초를 stderr에 적음
@@ -913,7 +885,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
-    const selector = { LINK:'.lk-tabs', PULSE:'.pu-subtabs', POST:'.po-filters', TEAM:'.tm .nb-tabs' }[t];
+    const selector = { PULSE:'.pu-subtabs', POST:'.po-filters', TEAM:'.tm .nb-tabs' }[t];
     if (selector) {
       const tabs = page.locator(selector + ':visible [role=tab]:enabled');
       const n = await tabs.count();
@@ -922,11 +894,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (start < 0) { errs.push(t + ' 활성 탭 없음'); continue; }
       const rect = await tabs.first().boundingBox();
       const compact = w>=600 && w>h && h<=540;
-      const compactLink = compact && t==='LINK';
       // TEAM의 44px 알약 탭은 화면 맨 위 48px 머리 줄에 겹쳐 놓는다(위 상태 줄 없음).
       const inlineTeam = t==='TEAM' && w>h;
-      const tabY = inlineTeam ? 1 : compactLink ? 44 : compact ? 96 : 140;
-      if (!rect || Math.abs(rect.height-(compactLink?46:44))>0.5 || ((t!=='PULSE' && !(w>=1024 && t==='LINK')) && Math.abs(rect.y-tabY)>0.5))
+      const tabY = inlineTeam ? 1 : compact ? 96 : 140;
+      if (!rect || Math.abs(rect.height-44)>0.5 || (t!=='PULSE' && Math.abs(rect.y-tabY)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();
       for (const [key,i] of [['ArrowRight',(start+1)%n],['ArrowLeft',start],['End',n-1],['Home',0]]) {
@@ -1001,107 +972,43 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.mtabs button', { hasText: 'HOME' }).click();
     }
   }
-  // LINK 첫 화면(친구 · 대화 · 사진첩 위 탭) · 전면 프로필 · 새 연락 묶음(미리보기는 읽음 처리 없음) · 사진첩 · 방 안(머리 이름 → 프로필)
+  // LINK(DEC-198): 첫 화면(얼굴 · 그 밖의 연락) · 사진첩 · 방 · 이름 → 프로필. 고르기 전 효과 표시 · 옛 「보내기」 칸 없음
   {
-    await page.locator('.mtabs button', { hasText: 'LINK' }).click();
-    await chatBack(page);
-    await page.locator('[data-lk-tab=friends]').click();
+    await openLink(page);
     await page.waitForTimeout(80);
-    await rec(await page.locator('.lk-friend .pfp').count() >= 3 && await page.locator('.lk-tabs button').count() === 3 ? 'LINK 친구 탭' : 'LINK 친구 탭(줄 · 탭 부족)');
-    const bad = await page.evaluate(() => [...document.querySelectorAll('.lk-friend')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.dataset.friend)); // 상태 말풍선이 줄 밖으로 넘치면 안 됨
-    if (bad.length) errs.push(`LINK 친구 탭: 줄이 가로로 넘침 — ${bad.join(',')}`);
-    if (await page.locator('.lk-friend[data-friend]').count()) {
-      const who = await page.locator('.lk-friend[data-friend]').first().getAttribute('data-friend');
-      await page.locator(`.lk-friend[data-friend="${who}"]`).click();
-      await page.waitForTimeout(120);
-      await rec(await page.locator('.lkc [data-rel]').count() === 3 && await page.locator('.lkc-acts button').count() === 2 ? '프로필(전면 이미지)' : '프로필(값 · 버튼 부족)');
-      const full = await page.evaluate(() => { const c = document.querySelector('.lkc-sheet'), i = document.querySelector('.lkc-bg'); if (!c || !i) return false; const a = c.getBoundingClientRect(), b = i.getBoundingClientRect(); return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1; });
-      if (!full) errs.push('프로필: 사진이 상세 영역 전체를 채우지 않음');
-      for (const o of await page.evaluate(() => [...document.querySelectorAll('.lkc-acts button, .lkc-x, .lkc-plus')].map((e) => [e.className, Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)]))) if (o[1] + 0.5 < TAP) errs.push(`프로필: ${o[0]} ${Math.round(o[1])}px`);
-      await page.locator('.lkc-more').waitFor(); await page.waitForTimeout(60);
-      await rec('프로필 ＋(펼침)');
-      const txt = await page.locator('.lkc').innerText();
-      if (/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성|성공 확률|undefined|NaN/.test(txt)) errs.push('프로필: 숨김 값 이름 · 깨진 값이 보임');
-      if (await page.locator('.lkc-x').count()) { await page.locator('.lkc-x').click(); await page.waitForTimeout(60); }
-    } else errs.push('LINK 친구 탭: 멤버 줄이 없음');
-    // 업무 연락처(바깥 인물)도 같은 전면 프로필. 방이 아니라 프로필이 먼저 열려야 함
-    const work = page.locator('.lk-friend[data-friend]').filter({ hasNot: page.locator('.stage-icon') });
-    if (await work.count()) {
-      await work.first().click(); await page.waitForTimeout(100);
-      await rec(await page.locator('.lkc-work').count() ? '업무 연락처(프로필)' : '업무 연락처(프로필 안 열림)');
-      if (!(await page.locator('.lkc-work').count())) errs.push('업무 연락처: 프로필이 안 열림');
-      else { if (await page.locator('.lkc-x').count()) await page.locator('.lkc-x').click(); await page.waitForTimeout(60); }
-    }
-    await page.locator('[data-lk-tab=chats]').click();
-    await page.waitForTimeout(80);
-    await rec('LINK 대화 탭');
-    // 새 연락 묶음: 줄을 눌러도 읽음 처리 없이 미리보기만 열림 → 「대화 열기」로 방에 들어감 → 배지가 하나 줄어듦
-    // 숫자 표시는 9+에서 멈추므로 실제 개수와 보이는 글자를 함께 비교한다.
-    const tabN = async () => page.locator('.mtabs button', { hasText: 'LINK' }).locator('.bn')
-      .evaluateAll(nodes => nodes.map(n => [n.getAttribute('aria-label'), n.textContent].join('/')).join(',') || '0');
-    if (await page.locator('[data-lk-fresh] .chat-room').count()) {
-      const before = await tabN();
-      const head = page.locator('[data-lk-fresh-toggle]');
-      await head.click(); await page.waitForTimeout(40);
-      const folded = await page.locator('[data-lk-fresh] .chat-room').count() === 0;
-      await head.click(); await page.waitForTimeout(40);
-      if (!folded || await page.locator('[data-lk-fresh] .chat-room').count() === 0) errs.push('새 연락 묶음: 접기 · 펼치기가 안 됨');
-      await rec('LINK 새 연락 묶음');
-      page.__keepPreview = true;
-      const row = page.locator('[data-lk-fresh] .chat-room').first();
-      const room = await row.getAttribute('data-room');
-      await row.click(); await page.waitForTimeout(100);
-      if (await page.locator('.chat-log').count()) errs.push('새 연락: 줄을 누르자 방이 열려 읽음 처리됨(미리보기여야 함)');
-      if (!(await page.locator('[data-lk-preview]').count())) errs.push('새 연락: 미리보기가 안 열림');
-      else {
-        await rec('LINK 새 연락 미리보기');
-        for (const o of await page.evaluate(() => [...document.querySelectorAll('.lk-prev-acts button, .lk-prev-back')].map((e) => [e.className, Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)]))) if (o[1] + 0.5 < TAP) errs.push(`새 연락 미리보기: ${o[0]} ${Math.round(o[1])}px`);
-        if (await tabN() !== before) errs.push(`새 연락 미리보기가 배지를 바꿈(${before} → ${await tabN()})`);
-        if (await page.locator('.lk-prev-back').count()) { await page.locator('.lk-prev-back').click(); await page.waitForTimeout(60); }
-        else await page.locator('[data-lk-fresh] .chat-room').first().click(); // 두 열: 목록으로 돌아갈 단추가 없음
-        await page.locator(`[data-lk-fresh] .chat-room[data-room="${room}"]`).first().click().catch(() => {}); await page.waitForTimeout(80);
-        await page.locator('[data-lk-act=open]').click(); await page.waitForTimeout(150);
-        page.__keepPreview = false;
-        if (!(await page.locator('.chat-log').count())) errs.push('새 연락: 「대화 열기」가 방으로 안 감');
-        await chatBack(page);
-        if (await page.locator('[data-lk-tab=chats]').count()) await page.locator('[data-lk-tab=chats]').click();
-      }
-    }
-    // 사진첩 탭: 얻은 장면만 · 필터 · 중앙 카드
-    await page.locator('[data-lk-tab=gallery]').click();
-    await page.waitForTimeout(120);
-    await rec('LINK 사진첩 탭');
-    if (await page.locator('[data-gl-card]').count()) {
-      const geo = await page.evaluate(() => { const s = document.querySelector('[data-gl-stage]').getBoundingClientRect(), c = document.querySelector('.gl-card.mid').getBoundingClientRect(); return { sw: s.width, sh: s.height, cw: c.width, ch: c.height }; });
-      if (geo.cw > geo.sw * 0.77 || geo.ch > geo.sh * 0.93) errs.push(`사진첩: 중앙 카드가 너무 큼 ${Math.round(geo.cw)}×${Math.round(geo.ch)} / ${Math.round(geo.sw)}×${Math.round(geo.sh)}`);
-      for (const o of await page.evaluate(() => [...document.querySelectorAll('.gl-chip, .gl-heart, .gl-arrow')].map((e) => [e.className, Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)]))) if (o[1] + 0.5 < TAP) errs.push(`사진첩: ${o[0]} ${Math.round(o[1])}px`);
-      await page.locator('[data-gl-heart]').click(); await page.waitForTimeout(60);
-      if (await page.locator('[data-gl-heart][aria-pressed=true]').count() !== 1) errs.push('사진첩: 하트가 안 켜짐');
-      await page.locator('[data-gl-filter=heart]').click(); await page.waitForTimeout(60);
-      if (!(await page.locator('[data-gl-card]').count())) errs.push('사진첩: 하트 필터에 하트한 장면이 없음');
-      await page.locator('[data-gl-heart]').click(); await page.waitForTimeout(60); // 마지막 하트 해제 → 빈 목록
-      if (!(await page.locator('[data-gl-empty]').count())) errs.push('사진첩: 마지막 하트를 풀어도 빈 안내가 없음');
-      await page.locator('[data-gl-filter=all]').click(); await page.waitForTimeout(60);
-      await page.locator('.gl-card.mid .gl-open').click(); await page.waitForTimeout(100);
+    await rec(await page.locator('.lkx-facecard').count() ? 'LINK 첫 화면' : 'LINK 첫 화면(얼굴 없음)');
+    const link44 = async (name, sel) => {
+      for (const o of await page.evaluate((q) => [...document.querySelectorAll(q)].map((e) => [e.className, Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)]), sel)) if (o[1] + 0.5 < TAP) errs.push(`${name}: ${o[0]} ${Math.round(o[1])}px`);
+    };
+    await link44('LINK 첫 화면', '.lkx-facecard, .lkx-others button');
+    await page.locator('[data-lk-album]').click(); await page.waitForTimeout(100);
+    await rec('LINK 사진첩');
+    await link44('LINK 사진첩', '.gl-chip, .gl-tile');
+    if (await page.locator('.gl-tile').count()) {
+      await page.locator('.gl-tile').first().click(); await page.waitForTimeout(100);
       await rec('LINK 사진첩 확대');
-      if (!(await page.locator('dialog.gl-view[open]').count())) errs.push('사진첩: 중앙 카드를 눌러도 확대가 안 열림');
+      if (!(await page.locator('dialog.gl-view[open]').count())) errs.push('사진첩: 눌러도 확대가 안 열림');
       else { await page.keyboard.press('Escape'); await page.waitForTimeout(60); if (await page.locator('dialog.gl-view[open]').count()) errs.push('사진첩: Esc로 확대가 안 닫힘'); }
     } else if (!(await page.locator('[data-gl-empty]').count())) errs.push('사진첩: 얻은 장면이 없을 때 빈 안내가 없음');
-    await page.locator('[data-lk-tab=chats]').click();
-    await page.waitForTimeout(60);
-    const plain = page.locator('.chat-room:not([disabled]):not([data-lk-fresh] .chat-room)');
-    if (await plain.count()) {
-      await plain.first().click();
-      await page.waitForTimeout(120);
-      await rec('LINK 방 안(머리 · 읽음 1)');
-      if (await page.locator('[data-lk-open-card]').count()) {
-        await page.locator('[data-lk-open-card]').click();
-        await page.waitForTimeout(100);
-        if (!(await page.locator('.lkc').count())) errs.push('방 머리 이름을 눌러도 프로필이 안 열림');
-        else { await page.locator('.lkc-acts [data-lk-act=talk]').click(); await page.waitForTimeout(80); if (!(await page.locator('.chat-log').count())) errs.push('프로필 「1:1 대화」가 방으로 안 감'); }
+    await page.locator('.lkx-back').click(); await page.waitForTimeout(60);
+    const face = page.locator('.lkx-facecard:not([disabled])');
+    if (await face.count()) {
+      await face.first().click(); await page.waitForTimeout(120);
+      await rec('LINK 방');
+      await link44('LINK 방', '.lkx-bar button, .lkx-name, .lkx-answer-row button, .lkx-next');
+      if (await page.locator('[data-lk-send], .chat-opts .fx, .chat-skill, .chat-opts .st-reward').count()) errs.push('LINK 방: 고르기 전 효과 · 옛 보내기 칸이 보임');
+      const txt = await page.locator('.lkx-room').innerText();
+      if (/케미|라포|가드|기질|화법|포텐|콤비|크랙|충성|성공 확률|undefined|NaN/.test(txt)) errs.push('LINK 방: 숨김 값 이름 · 깨진 값이 보임');
+      await page.locator('.lkx-name[data-lk-open-card]').click(); await page.waitForTimeout(100);
+      if (!(await page.locator('.lkc').count())) errs.push('방 이름을 눌러도 프로필이 안 열림');
+      else {
+        await rec('프로필(전면 이미지)');
+        await link44('프로필', '.lkc-acts button, .lkc-x');
+        await page.locator('.lkc-acts [data-lk-act=talk]').click(); await page.waitForTimeout(80);
+        if (!(await page.locator('.chat-log').count())) errs.push('프로필 「1:1 대화」가 방으로 안 감');
       }
       await chatBack(page);
-    }
+    } else errs.push('LINK: 누를 수 있는 멤버가 없음');
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
@@ -1969,11 +1876,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await clockPause(page); // 방 안 ＋ 확인까지 시계를 멈춤(시간이 흘러 답할 톡 · 사건이 새로 생기지 않게)
   await openLink(page, '.chat-room[data-room^="T"]');
   // 멤버 1:1 방만 고름(＋ 먼저 보내기는 단톡 · 대표 · 졸업 방에 없음). 목록 맨 위 방은 시간 · 안 읽음에 따라 바뀜(새 연락 묶음은 미리보기라 제외)
-  await page.locator('.chat-room[data-room^="T"]').first().click();
-  await page.waitForTimeout(120);
+  // 더 답이 오지 않는 방(먼저 연락하기 · 답장이 없음)은 건너뜀
+  const tRooms = await page.locator('.chat-room[data-room^="T"]:not([disabled])').count();
+  for (let i = 0; i < tRooms; i++) {
+    await page.locator('.chat-room[data-room^="T"]:not([disabled])').nth(i).click();
+    await page.waitForTimeout(120);
+    if (await page.locator('[data-lk-first]:enabled, .chat-opts:not(.chat-first) .chat-opt').count() || i === tRooms - 1) break;
+    await chatBack(page);
+  }
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
   // 먼저 보내기는 멤버 방 안 선택지(DEC-099): 답할 톡 · 사건이 있으면 먼저 답하고(입력 중 연출을 기다림) → 종류 선택지(효과 한 줄) → 하나 보냄
-  for (let i = 0; i < 8 && !(await page.locator('.chat-plus').count()); i++) {
+  for (let i = 0; i < 8 && !(await page.locator('[data-lk-first]:enabled').count()); i++) {
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (!(await o.count())) { await page.waitForTimeout(400); continue; }
     await closeUrgent(); await closeLife(); // 사건 · 생활 창이 떠 있으면 먼저 닫음
@@ -1984,7 +1897,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // 방 안 사건에 답하면 결과 카드(창)가 곧바로 뜸 — ＋는 그 창 뒤에서도 이미 그려져 있어 위 반복이 끝난 뒤에도 창이 덮고 있을 수 있음(눌러도 가려져 시간 초과). 창을 닫고 ＋가 눌릴 때까지 기다림
   // CI가 느리면 답장 연출 · 결과 창이 늦게 끝나 ＋가 8초 안에 안 보일 때가 있음(같은 커밋에서 통과 · 실패가 갈림) — 보일 때까지 창을 닫고 남은 답을 더 고름
   // ＋는 결과 카드(주사위 → 「확인」) 뒤에서도 visible로 잡히므로 창이 떠 있는 동안도 계속 닫음
-  for (let t = 0; t < 6 && (!(await page.locator('.chat-plus').first().isVisible()) || (await page.locator('.modal').count())); t++) {
+  for (let t = 0; t < 6 && (!(await page.locator('[data-lk-first]:enabled').first().isVisible()) || (await page.locator('.modal').count())); t++) {
     const rc = page.locator('.modal .rcard button.primary');
     if (await page.locator('.modal .rcard').count()) { await rc.first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
     await closeUrgent(); await closeLife();
@@ -1992,15 +1905,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (await o.count()) { await o.first().click(); await chatIdle(page); } else await page.waitForTimeout(500);
   }
-  await page.locator('.chat-plus').first().waitFor({ state: 'visible', timeout: 15000 });
+  await page.locator('[data-lk-first]:enabled').first().waitFor({ state: 'visible', timeout: 15000 });
   await clockResume(page);
   // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
-  await page.locator('.chat-plus').first().click(); await page.waitForTimeout(80);
+  await page.locator('[data-lk-first]:enabled').first().click(); await page.waitForTimeout(80);
   await rec(await page.locator('.chat-sheet .chat-first').count() ? '채팅 방(＋ 시트 열림)' : '채팅 방(＋ 시트 안 열림)');
-  const sendFx = await page.locator('.chat-first .chat-opt .fx').count();
-  await rec(sendFx ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
-  if (!sendFx) errs.push('채팅 방 안 먼저 보내기 선택지(효과 한 줄)가 안 보임');
+  const sends = await page.locator('.chat-first .chat-opt').count();
+  await rec(sends ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
+  if (!sends) errs.push('채팅 방 안 먼저 보내기 선택지가 안 보임');
+  if (await page.locator('.chat-first .chat-opt .fx').count()) errs.push('먼저 보내기 선택지에 효과가 보임(DEC-198)');
   await closeUrgent(); await closeLife();
   if (await page.locator('.chat-first .chat-opt:not([disabled])').count()) {
     await page.locator('.chat-first .chat-opt:not([disabled])').first().click();
@@ -2047,9 +1961,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.waitForTimeout(100);
         for (let k = 0; k < 3; k++) {
           await closeUrgent(); await closeLife();
-          if (await page.locator('.chat-plus').count()) { await page.locator('.chat-plus').first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(60); }
-          const o = page.locator('.chat-first .chat-opt:not([disabled]), .chat-opts:not(.chat-first) .chat-opt:not([disabled])').first();
-          if (!(await o.count())) break;
+          if (await page.locator('[data-lk-first]:enabled').count()) { await page.locator('[data-lk-first]:enabled').first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(60); }
+          // 시트가 열리면 그 안(먼저 보내기 · 먼저 말 걸기)에서, 아니면 아래 선택지에서 고름
+          const o = page.locator(await page.locator('.chat-sheet').count() ? '.chat-sheet .chat-opt:not([disabled])' : '.chat-opts .chat-opt:not([disabled])').first();
+          if (!(await o.count())) { if (await page.locator('.chat-sheet-x').count()) await page.locator('.chat-sheet-x').click(); break; }
           await o.click({ timeout: 5000 }).catch(() => {});
           await chatIdle(page);
         }
@@ -2071,6 +1986,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         });
         if (hit) errs.push(`채팅 여러 번: ${hit === 'bubble' ? '말풍선끼리' : '말풍선 칸이 선택지와'} 겹침 (${day + 1}일째 · 방 ${r + 1})`);
         await closeUrgent(); await closeLife();
+        for (let t = 0; t < 4 && (await page.locator('.modal').count()); t++) { await closeResult(); await closeUrgent(); await closeLife(); }
         await page.locator('.chat-back').click();
         if (!(await page.locator('.chat-room').first().isVisible())) errs.push(`채팅 여러 번: 방에서 뒤로 가도 방 목록이 안 보임 (${day + 1}일째 · 방 ${r + 1})`);
       }
@@ -2080,7 +1996,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (lastTxt.dup.length) errs.push(`채팅 여러 번: 같은 글이 연달아 나옴 「${lastTxt.dup[0]}」 외 ${lastTxt.dup.length - 1}건`);
     await openLink(page);
   }
-  if (!(await page.locator('.chat-left').count())) errs.push('방 목록 위 「먼저 보내기 · 오늘 남은」 줄이 없음');
+  // 「먼저 보내기」 남은 수는 방 머리의 「먼저 연락하기 n번」(DEC-198)
   await dev(page, '전화 걸려 오게(채팅 시험)');
   await page.waitForTimeout(350);
   await rec(await page.locator('.call-modal').count() ? '전화 창' : '전화 창(안 열림)');
@@ -2210,18 +2126,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // DEC-152 ① 실시간 선톡: 튜토리얼 뒤(7일 넘김)에 「나간 사이 도착 시각이 지난」 기록을 넣고 돌아오면 안 읽음 LINK 한 통
   // 「빠른 시작」은 판 씨앗이 매번 달라(App.tsx quick = Date.now() 기준) 어떤 판에서는 뽑힌 멤버의 방이 닫혀 있어 엔진이 선톡을 건네지 않음(deliverDm null, 기록은 그대로 남음).
   // 그 판은 이 검사로 볼 수 없으니, 건넴 신호(lastDate)가 없으면 새 판으로 최대 3번 다시 함. 3번 다 안 건네면 진짜 문제로 보고 아래에서 오류로 셈.
-  const snap = async () => { // 방 목록은 탭(대화 · 새 연락 · 친구)마다 달라 한 탭만 보면 방이 빠질 수 있음 → 세 탭을 다 돌며 모음
-    const all = {};
-    for (const t of ['chats', 'friends']) {
-      const b = page.locator(`[data-lk-tab=${t}]`);
-      if (await b.count()) { await b.click(); await settle(page); }
-      Object.assign(all, await page.locator('.chat-room').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.getAttribute('data-room'), `${e.classList.contains('has-new')}|${e.querySelector('.chat-prev')?.textContent ?? ''}|${e.textContent}`]))));
-    }
-    return all;
-  };
   // 돌아옴 처리가 끝났다는 신호 = 앱이 기록의 lastDate를 채움(건넸을 때만 채움). 고정 150ms 대신 이 조건을 기다림
   const rtDone = () => page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('debut-rt') ?? '{}').lastDate != null; } catch { return false; } }, null, { timeout: 4000, polling: 50 }).then(() => true, () => false);
-  let before = {};
   for (let attempt = 0; attempt < 3; attempt++) {
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
@@ -2230,8 +2136,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
     await page.waitForTimeout(250);
     await openLink(page, '.chat-room'); await closeUrgent(); await closeLife();
-    // 방마다 「안 읽음 · 마지막 말」을 적어 둠 — 7일 넘긴 뒤엔 멤버 방이 이미 다 안 읽음일 수 있어 마지막 말이 바뀐 방으로 찾음
-    before = await snap();
     await page.evaluate(() => {
       const n = Date.now();
       localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 8 * 3600000, dueAt: n - 3 * 3600000 }, lastDate: null }));
@@ -2242,10 +2146,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (got) break;
   }
   await openLink(page, '.chat-room.has-new');
-  // 선톡이 온 방 = 넣기 전엔 안 읽음이 아니던 방(글은 초안이라 낱말로 찾지 않음)
-  const mid = await snap();
-  const fresh = Object.keys(mid).filter((r) => mid[r].startsWith('true|') && mid[r] !== before[r]);
-  if (fresh.length === 1) await openLink(page, `.chat-room.has-new[data-room="${fresh[0]}"]`); // 세 탭을 돌고 난 뒤라 그 방이 있는 탭으로 돌아감
+  // 선톡이 온 방은 저장에서 찾음(선톡 대화에 rt 표시). 목록 글자 비교로는 안 잡히는 판이 있음:
+  // 안 읽음이 이미 9+이고 같은 분(08:00)의 다른 줄이 미리보기를 차지하면 줄이 하나도 안 바뀌어 보임.
+  const fresh = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('debut-save') ?? '{}'), g = s.state ?? s;
+    return [...new Set((g.chat?.threads ?? []).filter((t) => t.rt && t.status === 'wait').map((t) => t.room))];
+  });
   const dmRoom = page.locator(fresh.length ? fresh.map((r) => `.chat-room.has-new[data-room="${r}"]`).join(', ') : '.chat-room.has-new[data-room="__none__"]');
   await rec(await dmRoom.count() === 1 ? '실시간 선톡(LINK 대화 목록 · 안 읽음)' : '실시간 선톡(LINK에 안 보임)');
   if (await dmRoom.count() !== 1) errs.push(`실시간 선톡: 안 읽음 대화 ${await dmRoom.count()}개(1개여야 함, DEC-152 ①)`);
@@ -2255,6 +2161,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('.chat-opts .chat-opt').count() >= 2 ? '실시간 선톡(방 안 · 답 고르기)' : '실시간 선톡(방 안 답 안 보임)');
     // 하루 1통: 같은 날 다시 돌아와도(새 기록) 더 안 옴
     await chatBack(page);
+    // 두 번째가 왔는지는 저장의 선톡 수로 봄
+    const rtCount = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('debut-save') ?? '{}'), g = s.state ?? s; return (g.chat?.threads ?? []).filter((t) => t.rt).length; });
+    const sent = await rtCount();
     await page.evaluate(() => {
       const n = Date.now();
       localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 9 * 3600000, dueAt: n - 4 * 3600000 }, lastDate: JSON.parse(localStorage.getItem('debut-rt')).lastDate }));
@@ -2263,9 +2172,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(150);
     await openLink(page, '.chat-room');
     await page.waitForTimeout(80);
-    const after = await snap();
-    const again = Object.keys(after).filter((r) => r !== fresh[0] && after[r] !== mid[r] && after[r].startsWith('true|'));
-    if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 다른 방이 새로 바뀌었으면 두 번째
+    if (await rtCount() > sent) errs.push('실시간 선톡: 하루에 두 통이 옴');
   }
   // DEC-189 · 202 유료판(기본): HOME · 설정(저장과 구매 · 배속) · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
   await page.goto(URL_ + '?dev&layoutProbe&seed=12345');

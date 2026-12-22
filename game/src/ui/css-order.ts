@@ -119,3 +119,4 @@ import './manager-unlock.css';
 import './day-flow.css';
 import './weekend-room.css';
 import './home-dark.css';
+import './link-room.css';

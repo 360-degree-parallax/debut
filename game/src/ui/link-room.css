@@ -1,0 +1,217 @@
+/* LINK 「멤버의 방」(DEC-198): 모두 어두운 톤, 노란색 없음. 옛 LINK 스타일 위에 덮음. */
+.wrap.app.tab-chat>.sbar,.wrap.app.tab-chat>.sbar.hm-head.ux-head{display:none}
+.wrap.app.tab-chat{
+  --lk-bg:#150d28;--lk-panel:#1c1236;--lk-them:#2c2152;--lk-line:#ffffff1f;--lk-ink:#f6f1ff;--lk-ink2:#cdbfe6;--lk-mint:#bafffc;--lk-coral:#ff8f9c;
+  background:#150d28;
+}
+.wrap.app.tab-chat>nav.mtabs{background:#0e0920;border-color:#ffffff1f}
+.wrap.app.tab-chat>nav.mtabs button{color:#c9bde0}
+.wrap.app.tab-chat>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint);background:transparent;box-shadow:none}
+.wrap.app.tab-chat main.tabbed{padding:0;margin:0;max-width:none;background:#150d28}
+.wrap.app.tab-chat main.tabbed .pane-chat.chat{
+  --t-bg:#150d28;--t-surface:#1c1236;--t-surface-2:#2c2152;--t-surface-3:#3a2c68;--t-text:#f6f1ff;--t-text-2:#cdbfe6;--t-muted:#a99cc4;
+  --t-line:#ffffff1f;--t-line-strong:#ffffff3d;--t-accent:#9b6cf0;--t-accent-ink:#fff;--t-accent-soft:#3d2a76;
+  --lk-paper:#150d28;--lk-ink:#f6f1ff;
+  display:flex;flex-direction:column;position:relative;box-sizing:border-box;width:100%;max-width:none;height:100%;margin:0;padding:0;overflow:hidden;
+  background:#150d28;color:#f6f1ff;border:0;border-radius:0;box-shadow:none;
+}
+.wrap.app.tab-chat .lkc{--t-bg:#150d28;--t-surface:#1c1236;--t-surface-2:#2c2152;--t-surface-3:#3a2c68;--t-text:#f6f1ff;--t-text-2:#cdbfe6;--t-muted:#a99cc4;--t-line:#ffffff1f;--t-accent:#9b6cf0;--t-accent-ink:#fff}
+
+.wrap.app:is(.tab-chat,.tab-today) .lkx h2,.wrap.app:is(.tab-chat,.tab-today) .lkx h3{color:#f6f1ff}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-title{position:absolute;left:18px;top:8px;margin:0;z-index:2;font-size:20px;text-shadow:0 1px 10px #000;pointer-events:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx button{font:inherit}
+
+/* 첫 화면 */
+.lkx-home{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,23%,230px)}
+.lkx-faces{min-height:0;margin:0;padding:0;list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.lkx-faces li{min-width:0;min-height:0;display:flex}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard{position:relative;flex:1;min-width:0;min-height:0;height:auto;overflow:hidden;display:flex;align-items:flex-end;padding:0;border:2px solid transparent;border-radius:0;background:#1c1236;color:#f6f1ff;text-align:left;box-shadow:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard.has-new{border-color:var(--mc)}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard:disabled{opacity:.4}
+.lkx-facecard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.lkx-facetext{position:relative;width:100%;display:flex;flex-direction:column;gap:2px;padding:44px 10px 10px;background:linear-gradient(transparent,#150d28e6 45%,#150d28)}
+.lkx-facetext b{display:flex;align-items:center;gap:7px;font-size:18px;color:var(--mc)}
+.lkx-facetext .chat-prev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;font-size:13px;line-height:1.4;font-weight:600;color:#f6f1ff;word-break:keep-all}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard .chat-prev{color:#f6f1ff;opacity:1}
+.lkx-facetext time{font:500 11px var(--font-num,monospace);color:#cdbfe6}
+.lkx-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#ff4f78;color:#fff;font:700 11px var(--font-num,monospace);font-style:normal}
+.lkx-others{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;background:#1c1236;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.lkx-others h3{margin:4px 2px 0;font-size:12px;color:#a99cc4}
+.wrap.app.tab-chat .lkx-others ul{margin:0;padding:0;list-style:none;flex:none;overflow:visible}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-row{display:flex;align-items:center;gap:9px;width:100%;min-height:52px;height:auto;padding:4px 2px;border:0;border-bottom:1px solid #ffffff1f;border-radius:0;background:transparent;color:#f6f1ff;text-align:left;box-shadow:none}
+.lkx-row .chat-meta{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.lkx-row .chat-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-row .chat-prev{color:#cdbfe6;opacity:1}
+.lkx-row .chat-prev{font-size:11px;color:#a99cc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lkx-row .pfp{--pfp:36px!important;width:36px;height:36px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-pill{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #ffffff3d;background:#150d28b3;color:#f6f1ff;font-size:13px;font-weight:700;box-shadow:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-pill:disabled{opacity:.45}
+.lkx-pill b{margin-left:5px;color:#bafffc}
+.lkx-others>.lkx-pill{align-self:flex-end}
+.lkx-notices{display:flex;flex-direction:column;gap:6px}
+.lkx-notices:empty{display:none}
+.lkx-notices .chat-later{margin:0;font-size:12px;display:flex;flex-direction:column;gap:4px}
+
+/* 방 · 사진첩 머리 */
+.wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-bar{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:0;margin:0;padding:6px 10px;border:0;background:none;pointer-events:none}
+.wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room .lkx-bar{background:linear-gradient(#150d28cc,transparent)}
+/* 연습실 그림이 어둡게 비침(글자 대비를 위해 위에 진한 겹) */
+.wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room{background:linear-gradient(#120c24b8,#120c24e0 60%,#120c24f5),var(--lk-room-bg,none) center/cover #150d28}
+.lkx-bar>*{pointer-events:auto}
+.lkx-tools{display:flex;gap:8px;margin-left:auto}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;width:auto;padding:0 8px;border:0;background:none;color:#f6f1ff;font-size:24px;text-shadow:0 1px 10px #000;box-shadow:none}
+.lkx-back b{font-size:19px}
+.lkx-head{flex:none;display:flex;align-items:center;gap:6px;padding:2px 10px}
+.lkx-head small{color:#cdbfe6;font-size:13px}
+
+/* 방 */
+.wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room{display:grid;grid-template-columns:clamp(200px,38%,400px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.lkx-side{position:relative;min-width:0;min-height:0;overflow:hidden}
+.lkx-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.lkx-side.work .lkx-face{inset:auto;left:50%;top:44%;translate:-50% -50%;width:min(60%,180px);height:auto;aspect-ratio:1;border-radius:50%;-webkit-mask-image:none;mask-image:none}
+.lkx-info{position:absolute;left:0;right:0;bottom:0;padding:34px 10px 8px 14px;background:linear-gradient(transparent,#150d28d9 45%,#150d28)}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-info h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin:0 0 4px;font-size:24px;text-shadow:0 1px 10px #000}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-name{border:0;background:none;box-shadow:none;padding:0;min-height:44px;min-width:44px;text-align:left;color:#f6f1ff;font-size:24px;font-weight:800}
+.lkx-info h2 small{font-size:13px;font-weight:500;color:#cdbfe6}
+.lkx-info h2 em{font-style:normal;font-size:13px;font-weight:700;animation:lkx-blink 2.4s both}
+.lkx-gauges{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lkx-gauges li{position:relative;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 3px;font-size:11px;white-space:nowrap;color:#cdbfe6}
+.lkx-gauges b{font:700 14px var(--font-num,monospace);color:#f6f1ff}
+.lkx-gauges u{grid-column:1/3;height:6px;border-radius:3px;background:#ffffff24;overflow:hidden;text-decoration:none}
+.lkx-gauges i{display:block;height:100%;border-radius:3px;background:#ff8f9c;transition:width .7s ease-out}
+.lkx-gauges em{position:absolute;left:50%;bottom:100%;translate:-50% 0;font-style:normal;font-size:15px;animation:lkx-rise 1.8s ease-out both}
+.lkx-gauges li.up :is(b,em){color:#bafffc}.lkx-gauges li.up i{background:#bafffc;box-shadow:0 0 12px #bafffc}
+.lkx-gauges li.down :is(b,em){color:#ff8f9c}.lkx-gauges li.down i{box-shadow:0 0 12px #ff8f9c}
+.lkx-info h2 em.up{color:#bafffc}.lkx-info h2 em.down{color:#ff8f9c}
+
+.lkx-main{min-width:0;min-height:0;display:flex;flex-direction:column;padding:0 10px 6px 4px;background:none}
+/* 위 단추가 있으면 대화 칸은 단추 줄 아래에서 시작 */
+.lkx-room:has(.lkx-tools>*) .lkx-main{padding-top:56px}
+.wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-main .chat-log{flex:1 1 0;min-height:0;margin:0;padding:4px 2px;gap:3px;background:none;color:#f6f1ff}
+.lkx-main .chat-log>:first-child{margin-top:auto}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .bub .txt{padding:5px 11px;font-size:13.5px;line-height:1.45;border:0;border-radius:13px;box-shadow:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .bub.them .txt{background:#2c2152;color:#f6f1ff}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .bub.me .txt{background:linear-gradient(135deg,#6a38c4,#8f55e8);color:#fff}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .brow.head{margin-top:3px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .bav,.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-who{display:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx[data-lk-room=group] :is(.bav,.chat-who){display:revert}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-date{margin:4px 0 0;font-size:11px;color:#a99cc4}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-note,.wrap.app:is(.tab-chat,.tab-today) .lkx .muted{color:#a99cc4}
+
+/* 옛 말풍선 · 시트 바탕 지움 */
+.wrap.app.tab-chat main.tabbed .pane-chat.chat :is(.bub,.bub.me,.bub.them){background:none;border:0;box-shadow:none;padding:0}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet{background:#1c1236;color:#f6f1ff}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .chat-first-head{color:#f6f1ff}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .chat-opt{background:#3a2a72;color:#f6f1ff;border:1px solid #a98ce8;min-height:44px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet-x{color:#f6f1ff;background:none;border:0;min-width:44px;min-height:44px}
+
+/* 답장: 한 줄, 안 들어가면 위아래로 */
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{flex:none;display:flex;flex-direction:column;gap:4px;max-height:none;overflow:visible;margin:0;padding:4px 0 0;background:none;border:0}
+.lkx-answers>small{font-size:11px;color:#a99cc4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lkx-answer-row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row .lk-chip{flex:0 0 auto;width:auto;max-width:100%;min-height:44px;height:auto;margin:0;padding:5px 16px;border-radius:22px;border:1px solid #a98ce8;background:#3a2a72;color:#f6f1ff;font-size:13.5px;font-weight:700;text-align:left;white-space:normal;word-break:keep-all}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row .lk-chip:active{box-shadow:0 0 0 2px #bafffc;scale:.97}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row .lk-chip:disabled{opacity:.45}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row.stack{flex-direction:column;align-items:stretch}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row.stack .lk-chip{width:100%}
+/* 낮은 화면에서 답장이 셋 이상이면 두 칸씩: 위아래로 다 쌓으면 화면 밖으로 밀림 */
+@media (max-height:340px){.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row.stack:has(>:nth-child(3)){display:grid;grid-template-columns:1fr 1fr}}
+
+.lkx-next{flex:none;align-self:flex-end;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0 14px 0 6px;border-radius:22px;border:1.5px solid #bafffc;background:#1c1236;color:#f6f1ff;font-weight:700;font-size:13px}
+
+/* 반응 */
+.lkx-mark{align-self:flex-end;display:flex;align-items:center;gap:6px;margin:-2px 2px 0 0;font-size:11px;color:#a99cc4;flex:none}
+.lkx-react{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 2px;border-radius:12px;background:#2c2152}
+.lkx-react i{font-style:normal;font-size:13px;color:#ff5f86}.lkx-mark.down .lkx-react i{color:#ff8f9c}
+.lkx-delta{display:inline-flex;gap:6px;white-space:nowrap}
+.lkx-delta b{font-size:11px;color:#bafffc}.lkx-delta b.down{color:#ff8f9c}
+.lkx-mark.live{animation:lkx-pop .45s .25s cubic-bezier(.3,1.8,.5,1) both}
+.lkx-mark.live .lkx-delta{animation:lkx-unfold 2.6s .5s both;overflow:hidden}
+.lkx-mark:not(.live):not(.seen) .lkx-delta{display:none}
+.lkx-room.moving .brow.me:last-of-type{animation:lkx-fly .35s ease-out}
+
+/* 단계가 오를 때 */
+.lkx-up{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;gap:24px;width:100%;border:0;padding:0;overflow:hidden;background:#0d0919e6;color:#f6f1ff;animation:lkx-fade .25s ease-out}
+.lkx-up img{height:100%;max-width:50%;object-fit:cover;object-position:50% 20%;animation:lkx-near .9s ease-out both;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14% 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14% 80%,transparent)}
+.lkx-up-text{align-self:center;display:flex;flex-direction:column;gap:8px;text-align:left}
+.lkx-up-text strong{font-size:22px;color:var(--mc)}
+.lkx-up-text s{text-decoration:none;color:#a99cc4;font-size:18px}
+.lkx-up-text b{font-size:28px;color:#bafffc;text-shadow:0 0 18px #bafffc99}
+.lkx-up-text small{font-size:15px;font-weight:700}
+
+/* 사진첩 */
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;padding:0 10px 8px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl.gl-room{padding:0 2px 2px}
+.lkx .gl-filters{flex:none;display:flex;justify-content:flex-end;gap:6px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl-chip{min-height:44px;min-width:44px;padding:0 13px;border-radius:22px;border:1px solid #ffffff3d;background:transparent;color:#f6f1ff;font-size:13px;font-weight:700;box-shadow:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl-chip[aria-pressed=true]{background:#6a38c4;border-color:#bafffc}
+.lkx .gl-weeknav{flex:none;display:flex;align-items:center;gap:8px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl-weeknav button{width:44px;height:30px;border:0;background:none;color:#f6f1ff;font-size:22px;box-shadow:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl-weeknav button:disabled{opacity:.3}
+.lkx .gl-weeknav b{font-size:13px}
+.lkx .gl-week{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lkx .gl-week .gl-day{min-height:0;display:flex;flex-direction:column;gap:4px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl-week h3{margin:0;font-size:15px}
+.lkx .gl-week h3 small{font-weight:500;color:#cdbfe6;font-size:11px}
+.lkx .gl-col{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.lkx .gl-col .gl-tile{flex:1 0 76px}
+.lkx .gl-none{flex:1;display:grid;place-items:center;margin:0;border:1px solid #ffffff1f;border-radius:10px;font-size:11px;color:#8a7ea1;text-align:center;word-break:keep-all}
+.lkx .gl-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(110px,48%);gap:8px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .gl-tile{position:relative;min-height:44px;overflow:hidden;padding:0;border:0;border-radius:10px;background:#1c1236;color:#fff;box-shadow:none}
+.lkx .gl-tile .gl-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lkx .gl-tile>span:not(.gl-fail){position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;text-align:left;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,#000b)}
+.lkx .gl-tile>i{position:absolute;right:7px;top:5px;font-style:normal;color:#ff6f95;font-size:17px}
+.lkx .gl-empty{margin:auto;color:#a99cc4;font-size:13px}
+.wrap.app.tab-chat .gl-view footer{position:absolute;left:0;right:0;top:auto;bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.wrap.app.tab-chat .gl-view footer{bottom:0;padding:28px 8px 8px;background:linear-gradient(transparent,#000000d9 55%);color:#fff;text-shadow:0 1px 3px #000}
+.wrap.app.tab-chat .gl-view footer button{min-height:44px;min-width:44px;width:auto;white-space:nowrap;padding:0 14px}
+.wrap.app.tab-chat .gl-view footer .gl-heart{position:static;translate:none;transform:none;border-radius:22px}
+
+@keyframes lkx-pop{from{opacity:0;scale:.3}}
+@keyframes lkx-unfold{0%{max-width:0;opacity:0}12%,82%{max-width:340px;opacity:1}100%{max-width:0;opacity:0}}
+@keyframes lkx-rise{0%{opacity:0;transform:translateY(10px)}20%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes lkx-blink{0%{opacity:0}15%,80%{opacity:1}100%{opacity:0}}
+@keyframes lkx-fly{from{translate:0 56px}}
+@keyframes lkx-fade{from{opacity:0}}
+@keyframes lkx-near{from{scale:.86;opacity:0}}
+@media (orientation:landscape) and (max-height:340px){
+  .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room{grid-template-columns:clamp(176px,34%,280px) minmax(0,1fr)}
+  .lkx-gauges{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+  .lkx-info{padding:20px 8px 5px 10px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-name{font-size:19px}
+  .wrap.app.tab-chat main.tabbed .pane-chat.chat .lkx-bar{padding:2px 6px}
+  .lkx-room:has(.lkx-tools>*) .lkx-main{padding-top:48px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .bub .txt{font-size:12.5px;padding:4px 9px}
+  .lkx-facetext{padding:26px 7px 6px}.lkx-facetext b{font-size:15px}.lkx-facetext .chat-prev{font-size:11px}
+  .lkx-home{grid-template-columns:minmax(0,1fr) 150px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lkx-mark.live,.lkx-room.moving .brow.me:last-of-type,.lkx-gauges em,.lkx-up img,.lkx-up,.lkx-info h2 em{animation:none}
+  .lkx-mark.live .lkx-delta{animation:none}
+  .lkx-gauges i{transition:none}
+}
+
+/* 첫 화면: 제목이 머리 그림과 겹치지 않게 위쪽을 어둡게 */
+.lkx-faces{position:relative}
+.lkx-faces::before{content:"";position:absolute;left:0;right:0;top:0;height:72px;z-index:1;pointer-events:none;background:linear-gradient(#0d0919f2,#0d0919a6 45%,transparent)}
+/* 반응 ☺: 평소엔 숨기고, 말풍선을 누르거나 올리거나 글쇠 초점이 왔을 때만 */
+.wrap.app:is(.tab-chat,.tab-today) .lkx .brow .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:0;pointer-events:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .brow:focus-within .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:1;pointer-events:auto}
+@media (hover:hover){.wrap.app:is(.tab-chat,.tab-today) .lkx .brow:hover .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:1;pointer-events:auto}}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .bub:focus-visible{outline:2px solid #bafffc;outline-offset:2px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .lkx-life{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:8px}
+.lkx-life small{font-weight:500;font-size:11px;opacity:.7}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet{max-height:100%;overflow-y:auto}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .chat-first{flex:none;max-height:none;overflow:visible}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .lkx-life{flex:none;flex-direction:row;height:auto}
+
+/* 하루 화면 연락 팝업 속 대화(DayFlow): 같은 방, 얼굴 칸 없이 */
+.wrap.app .df-talk>.chat.lkx{
+  --t-bg:#150d28;--t-surface:#1c1236;--t-surface-2:#2c2152;--t-surface-3:#3a2c68;--t-text:#f6f1ff;--t-text-2:#cdbfe6;--t-muted:#a99cc4;
+  --t-line:#ffffff1f;--t-line-strong:#ffffff3d;--t-accent:#9b6cf0;--t-accent-ink:#fff;--t-accent-soft:#3d2a76;--lk-paper:#150d28;--lk-ink:#f6f1ff;
+  --lk-mint:#bafffc;--lk-coral:#ff8f9c;position:relative;margin:0;padding:0;border:0;border-radius:0}
+.wrap.app .df-talk>.chat.lkx .lkx-bar{position:static;display:flex;flex:none;align-items:center;justify-content:space-between;gap:6px;margin:0;padding:4px 8px;min-height:0;background:none;border:0}
+.wrap.app .df-talk>.chat.lkx .lkx-main{flex:1;min-height:0;padding:0 8px 4px}
+.wrap.app .df-talk>.chat.lkx .chat-log{padding:4px 2px}
+.wrap.app .df-talk>.chat.lkx .lkx-main .chat-log{flex:1 1 0;min-height:0;margin:0;padding:4px 2px;gap:3px;background:none;color:#f6f1ff}
+.wrap.app .df-talk>.chat.lkx :is(.bub,.bub.me,.bub.them){background:none;border:0;box-shadow:none;padding:0}
