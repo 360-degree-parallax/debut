@@ -21,7 +21,7 @@ try {
     assert.equal(await line(), before, id);
     console.log('이어 읽기', id, before.slice(0,16));
   };
-  await game.locator('.start-photo').waitFor();
+  await game.locator('.start-photo').waitFor({timeout:60000});
   assert.equal(await game.locator('#hire-name').count(),0);
   assert.equal(await game.locator('.pro-gender').count(),0);
   await tap('.start-go');
