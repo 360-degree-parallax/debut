@@ -72,6 +72,8 @@ try {
   await resume('d1.first-practice');
   await tap('.vn-skip');
   await tap('.fw-acts .choice');
+  // DEC-194: 고른 답은 응원봉 불이 켜진 뒤 적용됨 — 선택지가 사라진 다음에 넘김
+  await game.locator('.fw-acts .choice').first().waitFor({state:'hidden'});
   await game.locator('.vn-prev:enabled').waitFor();
   await end();
   await scene('d1.night');
