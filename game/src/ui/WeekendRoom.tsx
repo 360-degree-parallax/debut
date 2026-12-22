@@ -5,7 +5,7 @@ import type {GameState} from '../core/model';
 import {roomView,type RoomItem} from '../core/weekend-room';
 import {SKILL_NAME} from '../core/manager';
 import {dayContacts} from '../core/day-flow';
-import {portraitUrl} from './Face';
+import {cssUrl,portraitUrl} from './Face';
 import {hasArt} from '../art';
 import {gateDay} from './VigorGate';
 import {tryStartDay} from './vigor-store';
@@ -15,8 +15,6 @@ import {WeekendShelf} from './WeekendShelf';
 import './weekend-room.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
-// CSS 변수 안의 url()은 빌드에서 CSS 파일(assets/) 기준으로 풀림 → 문서 기준 절대 주소로 넘김
-const url=(p:string)=>'url("'+new URL(portraitUrl(p),document.baseURI).href+'")';
 const PLACE=['left top','right top','left bottom','right bottom'];
 const STUDY_ART:Record<string,string>={route:'A10',health:'A02',coach:'A06',negotiate:'A05'};
 /** 물건 자리 8곳(가게 4 · 사람 4). 방 그림 위 비율 */
@@ -24,8 +22,8 @@ const SPOTS:Record<string,[number,number]>={'out-0':[7,20],'out-1':[20,14],'out-
   'meet-0':[11,46],'meet-1':[21,50],'meet-2':[34,45],'meet-3':[47,51]};
 /** 가게는 places.webp 한 칸, 사람은 만남 그림을 작은 사진으로(임시 — 물건 그림이 생기면 바꿈) */
 const itemArt=(id:string)=>id.startsWith('out-')
-  ?{'--wkr-art':url('weekend/places.webp'),backgroundPosition:PLACE[Number(id.slice(4))]!,backgroundSize:'200% 200%'}
-  :{'--wkr-art':url('weekend/meeting-'+id.slice(5)+'.webp'),backgroundPosition:'center 25%',backgroundSize:'cover'};
+  ?{'--wkr-art':cssUrl('weekend/places.webp'),backgroundPosition:PLACE[Number(id.slice(4))]!,backgroundSize:'200% 200%'}
+  :{'--wkr-art':cssUrl('weekend/meeting-'+id.slice(5)+'.webp'),backgroundPosition:'center 25%',backgroundSize:'cover'};
 
 export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(room:string)=>void}){
   const v=roomView(s);
@@ -40,7 +38,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   if(!v)return null;
   const {now,a}=v,items=s.weekendRoom!.items,night=now.stage==='night';
   const nightArt=night&&hasArt('weekend/room-night.webp');
-  const bg=url(nightArt?'weekend/room-night.webp':'weekend/room.webp');
+  const bg=cssUrl(nightArt?'weekend/room-night.webp':'weekend/room.webp');
   const leave=()=>{play('tap');
     if(now.busy){run(x=>{act.weekendRoom.closeBusy(x);act.endDay(x)});return}
     gateDay(s,run,x=>{act.weekendRoom.leave(x,d=>tryStartDay(d))});
@@ -55,8 +53,8 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
     const lines=done&&v.reaction.length?v.reaction:v.intro.length?v.intro:[{who:person?a.id:'',name:person?a.name:undefined,text:v.news}];
     // 반응 글이 없는 장면(재회)은 다 읽은 자리에서 그대로 성장을 보임
     const at=done&&!v.reaction.length?lines.length-1:Math.min(page,lines.length-1),last=at===lines.length-1;
-    const photo=person?undefined:a.tab===0?{'--wkr-art':url('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!,backgroundSize:'200% 200%'}
-      :{'--wkr-art':url('activity-cards/'+STUDY_ART[a.id]+'.webp'),backgroundSize:'cover'};
+    const photo=person?undefined:a.tab===0?{'--wkr-art':cssUrl('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!,backgroundSize:'200% 200%'}
+      :{'--wkr-art':cssUrl('activity-cards/'+STUDY_ART[a.id]+'.webp'),backgroundSize:'cover'};
     return <section class={'wkr wkr-scene '+(person?'is-person':'is-place')} data-pick={a.id}
       style={{'--wkr-bg':bg}}>
       {/* 상대 그림은 왼쪽 55% 안에, 글은 오른쪽 40% 안에 — 얼굴을 덮지 않음 */}

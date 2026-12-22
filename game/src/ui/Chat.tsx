@@ -3,7 +3,7 @@ import { galleryItems } from './gallery-defs';
 import { extraPhoto } from './link-extra';
 import {SeriesDoor} from './Series';
 import { ChipBtn } from './LinkReply';
-import { portraitUrl } from './Face';
+import { portraitUrl, cssUrl } from './Face';
 import { withReplyFx } from '../core/link-fx';
 import { readResultLines } from './result-pref';
 import { LinkAlbum } from './LinkGallery';
@@ -415,7 +415,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
-    <section style={{ '--lk-room-bg': `url(${portraitUrl('scene/portrait/practice-room.webp')})` } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
+    <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp') } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
       {!embedded && <RoomSide s={s} id={room} live={liveNow} openCard={openCard} />}
       <div class="chat-bar lkx-bar">
         <button type="button" class="chat-back lkx-back" onClick={back} aria-label={embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
