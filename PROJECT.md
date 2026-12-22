@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-22 · Codex codex/link-contacts-1222 · LINK 업무·가족·친구·특수 인장 20종 연결. 기존 산출물 갱신으로 제작 87/99, 충족 27/33 유지.
+
 2026-12-22 · Codex · [#324](https://github.com/360-degree-parallax/debut/pull/324) 병합 기준 CG맵 359행 중 규격 오탐 63건 해소. [잔여 제작 계획](04-scenario/cg-production-plan.md)에 PULSE 7장과 본편 후보를 분리했다. 실제 원화·연결 변경이 없어 제작 합계와 M1~M5 판정 유지. 다음 검수는 T33-1과 T50-1의 장면 대조.
 2026-12-22 · [#331](https://github.com/360-degree-parallax/debut/pull/331) 병합 기준 · WEEK 03 〈한 명이 없는데요〉 확정본, 촬영×개인 영상 네 경로 저장 복귀, 밤 LINK와 팀명 파일 목록. 첫 화면 사진 → 통화 중 이름 → 첫 연습 → 팀명 검사 갱신. 대본 제작 87/99, 충족 27/33 유지. 기존 3회 증보와 검사 보완으로 분모 변화 없음.
 

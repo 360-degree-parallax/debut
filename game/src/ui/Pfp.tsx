@@ -1,3 +1,4 @@
+import { linkContact } from './link-contacts';
 import { linkSelfie, linkFocus } from './link-portraits';
 import { useState } from 'preact/hooks';
 import { photoSample, stageDef } from '../core/chat';
@@ -17,15 +18,12 @@ export const PhotoGlyph = () => (
   <svg class="pfp-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="2.2" /><path d="M2.5 19.5 9 11l4 5 3-3.5 5.5 7z" /></svg>
 );
 
-/** 멤버 밖 사람 얼굴(LINK 인장, 사용자 2026-12-13) */
-export const NPC_FACE: Record<string, string> = { ceo: 'roster/pixel/npc-bust/ceo/neutral.webp' };
-
 /** 둥근 칸. who = 멤버 id면 멤버 색 · 사진 / 아니면 중립 색 + 바깥 · 단톡 모양. ring = 프로필 바뀜 고리(멤버 색). */
 export function Pfp({ link, who, photo, kind = 'member', ring, size = 44, label, name }: { link?: boolean; who: string; photo?: string; kind?: 'member' | 'group' | 'outsider' | 'junk'; ring?: boolean; size?: number; label?: string; name?: string }) {
   const c = kind === 'member' ? memberColor(who) : null;
   const selfie = link && kind === 'member' ? linkSelfie(who) : undefined;
   const src = selfie ?? (kind === 'member' ? pfpPath(photo ?? '') : null);
-  const face = kind === 'member' && (selfie || !src) ? portraitOf(who) : who === 'ceo' ? NPC_FACE.ceo : null;
+  const face = linkContact(who) ?? (kind === 'member' && (selfie || !src) ? portraitOf(who) : null);
   const sample = kind === 'member' && !src && !face && photo ? photoSample(photo) : null; // 얼굴도 없으면 예시 픽셀 장면
   const [failed, setFailed] = useState<string[]>([]);
   const fail = (path:string) => setFailed(prev => [...prev,path]);
