@@ -22,8 +22,8 @@ const scenes = {
 
 export function weeklyStill(s: GameState) {
   const o = s.opening;
-  if (!s.firstWeek08?.free || o?.flow !== 'fixed4' || !o.t4 || s.mode !== 'active') return;
-  const morning = s.phase === 'morning' || s.phase === 'queue';
+  if (!s.firstWeek08?.free || o?.flow !== 'fixed4' || !o.t4) return;
+  const morning = s.mode === 'active' && (s.phase === 'morning' || s.phase === 'queue');
   const key = morning && s.day === 49 ? 'w08'
     : morning && s.day === 63 && firstTeam(s.members.map(m => m.id)) ? 'w10'
     : (s.day === 83 || s.day === 84) && o.evals?.some(e => e.debut && e.day === 83 && e.seen) ? 'w12'
