@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-22 · Codex · codex/after-broadcast 진행 중 · 기준 86bdaaa0 대비 game/data JSON 128개(+2). after-broadcast.json 인지도 4단계 × 장소 3종과 방송 5종, fan-life.json 기존 팬 20명 × 첫 글·후속 글 2종. 1회차 노출 수와 구분한다. 아래 집계 재실행 결과 관계 15, LINK 28편·97비트, 튜토리얼 65장면, 사건 50개, WebP 757개. series-154의 A18·A19·A20·F05·F06·F10·G06은 대상과 행동을 구체화한 기존 원고다. 다음 확인은 실제 출연과 공개 시점이다.
+
 2026-12-21 · main bda73e8e · [제작판](PROJECT.md) · [검수](QA.md) · [후속 작업](BACKLOG.md)
 
 game/data 직속 JSON 122개 중 아래 원고 묶음을 집계했다. 한 플레이에서 만나는 양과 최종 승인량은 별도로 잰다. 분기와 중복 때문에 채널 합계를 전체 에피소드 수로 사용하지 않는다.

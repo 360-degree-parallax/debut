@@ -27,8 +27,8 @@ function App() {
   Object.assign(window, { picked, game: s });
   const run = (f: (x: typeof s) => unknown) => { f(s); set(n => n + 1); };
   if (!many) return <TutScene s={s} v={tutView(s, R, tutScene(scene)!)} run={run} keep controls={false} endLabel="연습실로 가기" />;
-  return <VnStage state={s} label="답 다섯" clock="DAY 9 · 12:00" art="tut/office" cast={[{ id: 'T03', kind: 'member' }]}
+  return <VnStage state={s} label="답 다섯" clock="DAY 9 · 12:00" chapter={query.has('week') ? 'WEEK 1 · 연습실' : undefined} art="tut/office" cast={[{ id: 'T03', kind: 'member' }]}
     lines={[{ who: 'T03', name: '남도하', text: '오늘 남는 시간엔 뭘 할까요? 저는 뭐든 좋은데 매니저님 생각이 먼저 듣고 싶어요.' }]}
-    choices={<ol class="choices fw-acts">{OPTS.map((o, i) => <li key={i}><button class="choice k-go fw-go" onClick={() => setPicked(x => [...x, i])}><span class="c-body"><span class="c-label">{o}</span></span></button></li>)}</ol>} />;
+    choices={<ol class="choices fw-acts">{OPTS.slice(0, Number(query.get('many')) || OPTS.length).map((o, i) => <li key={i}><button class="choice k-go fw-go" onClick={() => setPicked(x => [...x, i])}><span class="c-body"><span class="c-label">{o}</span></span></button></li>)}</ol>} />;
 }
 render(<App />, document.getElementById('app')!);

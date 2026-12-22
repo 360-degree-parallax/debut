@@ -68,6 +68,21 @@ it('keeps the tutorial and old saves untouched',()=>{
  expect(weekendShelf(saved)).toEqual([]);
  expect(finishWeekendStory(saved,'out-1',12)).toBe(true);
 });
+it('preserves the pending weekend reply and broadcast history from a version 23 save',()=>{
+ const old=setup();
+ visit(old,'out-1');
+ expect(answerWeekendStory(old,'out-1',12,1)).toBe(true);
+ old.afterBroadcast={
+   aired:{radio:9},seen:{'radio:9':9},visits:{shop:8},radioDay:9,
+   moment:{day:9,kind:'radio',id:'radio:9',lines:['방송국에서 연락 왔어요.']},
+ };
+ const saved=deserialize(JSON.stringify({...old,version:23}));
+ expect(saved.version).toBe(24);
+ expect(saved.pendingScene).toEqual(old.pendingScene);
+ expect(saved.afterBroadcast).toEqual(old.afterBroadcast);
+ expect(pendingWeekendScene(saved)?.lines).toEqual(pendingWeekendScene(old)?.lines);
+ expect(finishWeekendStory(saved,'out-1',12)).toBe(true);
+});
 it('all four invitations reach the corresponding Saturday story',()=>{
  const ids=[];
  for(const day of [11,18,25,32]){
