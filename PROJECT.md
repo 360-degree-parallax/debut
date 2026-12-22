@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-22 · Codex [#325](https://github.com/360-degree-parallax/debut/pull/325) 진행 · [WEEK 08 독백 예문과 검수 기준](00-bible/03-scenario.md#manager-work-fan) 두 장면을 추가하고 매니저 화법에서 연결했다. 문서 변경으로 제작판 87/99, 충족 27/33 유지.
+
 2026-12-22 · Codex · [#326](https://github.com/360-degree-parallax/debut/pull/326) 병합 기준 PULSE T33-1·T50-1 교체, 첫 팀 8·10·12주 단편 VN 3장과 CG맵 연결. 기존 아트 항목 내 작업으로 제작 합계·플레이 판정 유지. 다음 검수는 평가 양쪽 결과 이후 노출과 정식 대본 교체.
 
 2026-12-22 · Codex · [#322](https://github.com/360-degree-parallax/debut/pull/322) 병합 기준 관계 22장·스토리 81장 교체. 홍채 5컷 보정과 완성본 4장 포함. 103개 경로·규격·Git 해시 대조 완료. 기존 이미지 교체로 제작 합계·M1~M5 플레이 판정 유지. 다음 검수는 배포판 첫 합동 연습 및 관계 장면 노출.
