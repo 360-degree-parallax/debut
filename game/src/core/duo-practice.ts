@@ -42,7 +42,7 @@ const skillOf=(s:GameState,id:string,f:Focus)=>s.members.find(m=>m.id===id)!.ski
 /** 그날 시작 때의 실력으로 끌어 주기 대상을 정함(주문을 만들 때 한 번). */
 export function duoOrder(s:GameState,j:{approach:string;members:string[];duoSync?:DuoTag}):DuoTag|undefined{
   const t=j.duoSync;
-  if(!t)return;
+  if(!t||!s.members.some(m=>m.id===t.with))return;
   const me=j.members[0]!,f=j.approach as Focus;
   const low=!t.video&&!!growOf(f)&&skillOf(s,me,f)<skillOf(s,t.with,f);
   return {with:t.with,...(t.video?{video:true as const}:{}),...(low?{low:true as const}:{})};

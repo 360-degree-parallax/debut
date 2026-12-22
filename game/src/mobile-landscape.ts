@@ -1,5 +1,5 @@
 import { githubFeedback, reportEndpoint } from './feedback';
-import { FEEDBACK_CHANNEL, FEEDBACK_SPOT, feedbackPosition, readFeedbackSpot, FEEDBACK_TAP, feedbackKeyboardBox } from './feedback-rail';
+import { FEEDBACK_CHANNEL, FEEDBACK_SPOT, feedbackPosition, readFeedbackSpot, FEEDBACK_TAP, feedbackKeyboardBox, FEEDBACK_TAB } from './feedback-rail';
 
 // 같은 게임 문서를 유지해야 회전 도중 대사·입력·저장 타이머가 다시 시작되지 않는다.
 // 터치 기기의 내부 뷰포트는 항상 가로이므로 CSS 미디어 쿼리, innerWidth, 터치 좌표가 일치한다.
@@ -79,7 +79,8 @@ export function mountLandscape(root: HTMLElement): boolean {
   }
   if (feedback) {
     stage.append(rail);
-    rail.style.width = rail.style.height = FEEDBACK_TAP + 'px';
+    rail.style.width = FEEDBACK_TAB.w + 'px';
+    rail.style.height = FEEDBACK_TAB.h + 'px';
     let drag: {id:number; x:number; y:number; startX:number; startY:number} | undefined;
     let moved = false;
     report.addEventListener('pointerdown', e => {
@@ -115,6 +116,14 @@ export function mountLandscape(root: HTMLElement): boolean {
     window.addEventListener(FEEDBACK_CHANNEL.cover, () => { rail.hidden = true; });
     window.addEventListener(FEEDBACK_CHANNEL.uncover, () => { rail.hidden = false; });
     window.addEventListener(FEEDBACK_CHANNEL.closed, () => { rail.hidden = false; report.disabled = false; report.focus({ preventScroll: true }); });
+    // 아래 탭의 「제보」 칸이 눌릴 수 있게 보이면 손잡이는 숨김. 시트 · 장면이 탭을 덮으면 다시 나옴.
+    // 화면 전환 · 전환 효과가 제각각이라 주기적으로 확인한다.
+    setInterval(() => {
+      const doc = frame.contentDocument, tab = doc?.querySelector('.mt-report');
+      const r = tab?.getBoundingClientRect();
+      const top = r?.width ? doc!.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+      rail.style.visibility = top && top === tab ? 'hidden' : '';
+    }, 300);
   }
   // navigator.standalone은 iOS 홈 화면 웹 앱에서만 true다(안드로이드 웹 앱은 화면 크기에 시스템 막대가 섞여 쓰지 않는다).
   const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;

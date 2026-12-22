@@ -1,4 +1,5 @@
 {
+  "memberLeft": {"_todo": "codex", "cleared": "팀에서 빠진 사람이 있어 {업무} 일정을 비웠어요."},
   "dropPractice": {"_todo": "codex", "title": "오늘 연습을 뺄까요?", "body": "{업무:이/가} 길어서 오늘 {일정:은/는} 빼야 해요.", "ok": "빼고 넣기", "cancel": "취소", "hint": "오늘 연습을 빼면 넣을 수 있어요."},
   "introDays": [
     "첫 합동",

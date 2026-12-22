@@ -29,6 +29,7 @@ import { markBooked ,bookedCalendar,reservedDays} from './post-state';
 
 export const ST = text;
 import {duoOrder} from './duo-practice';
+import {pruneLeft} from './leave-jobs';
 import { prepBlock,recordPrep } from './ending';
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
@@ -37,6 +38,8 @@ type CheckIn={cameraPlan?:boolean;cameraRow?:number;formation?:boolean;practiceV
 export type StudioState = {
   duo?:{id:string;day:number;uid:string};
   priorJobs?:Record<number,Job[]>; pinned?:string[];
+  /** 빠진 멤버 때문에 이번 주에 비운 칸의 이유(화면 한 줄) */
+  left?:string[];
   personal?:Record<string,string>;
   plan?: import('./week-plan').WeekPlan;
   /** 평일 자동 진행 기록(마지막 한 번). 결과 창을 닫으면 seen */
@@ -167,6 +170,9 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
     seenRequests:[...new Set([...(prev?.seenRequests??[]),...(prev?.week&&prev.checkIn?.answer?[prev.goal]:[])])],history:[...new Set([...(prev?.history??[]),...(prev?.moments??[]).map(x=>x.index)])],sharedAt:prev?.sharedAt,photoCalled:prev?.photoCalled,requests:structuredClone(prev?.requests??[]),day:-1,calendar:{...bookedCalendar(s,week),...initialCalendar(s,R,week)},jobs:[],routes:[],duties:{},receipts:[],archive:prev?[summary(prev,true),...prev.archive].slice(0,R.studio.archiveWeeks):[]};
   if(prev?.week===week-1)w.priorJobs=structuredClone(prev.actual);
   if(personalDay(s))return {...w,day:s.day,jobs:[]};
+  // 그 사이 팀에서 빠진 멤버를 남은 칸에서 뺌(leave-jobs.ts)
+  const cleared=pruneLeft(s,w,d,w.day===s.day);
+  if(cleared.length)w.left=[...new Set([...(w.left??[]),...cleared.map(j=>render(ST.memberLeft.cleared,{업무:jobName(j)})??'')])];
   if(w.day===s.day)return w;
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
