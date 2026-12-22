@@ -19,7 +19,7 @@ import {goalArt,weekArt} from '../core/week-art';
 import {todayGoal} from '../core/today';
 import {points} from '../core/points';
 import {hasArt} from '../art';
-import {portraitUrl} from './Face';
+import {cssUrl,portraitUrl} from './Face';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
 import {DayScene} from './DayScene';
@@ -43,7 +43,6 @@ const EN=['MON','TUE','WED','THU','FRI'],KO='월화수목금토일';
 const num=(n:number)=>Math.round(n).toLocaleString('ko-KR');
 const pop=(n:number)=>(Math.round(n*10)/10).toLocaleString('ko-KR');
 const plus=(n:number,f=num)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n));
-const url=(p:string)=>portraitUrl(p);
 const clock=(at:number)=>[Math.floor(at%1440/60),at%60].map(n=>String(n).padStart(2,'0')).join(':');
 
 function Head({s,children,extra}:{s:GameState;children?:ComponentChildren;extra?:ComponentChildren}){
@@ -94,7 +93,7 @@ export function MondayGoals({s,run}:{s:GameState;run:Run}){
     if(!stop)runWeek(run,setError);
   };
   const art=goalArt(list,hasArt);
-  return <section class="df df-monday" style={{'--df-art':'url("'+url('scene/portrait/practice-room.webp')+'")'}}>
+  return <section class="df df-monday" style={{'--df-art':cssUrl('scene/portrait/practice-room.webp')}}>
     <Head s={s} extra={<button class="df-manual" onClick={()=>{setManual(true);setEdited(true)}}>직접 바꾸기</button>}><Goals s={s} after={picked&&{skill:points(picked.skill,R),popularity:picked.popularity}}/></Head>
     <div class="df-title"><h1>이번 주는 어떤 한 주로 할까?</h1>
       {error&&<p role="alert">{error}</p>}</div>
@@ -102,7 +101,7 @@ export function MondayGoals({s,run}:{s:GameState;run:Run}){
       const blocked=m!.blocked.includes(x.id),p=previews[x.id];
       const skill=p?points(p.skill,R)-points(p.skillFrom,R):0;
       return <button key={x.id} class="df-card" data-mission={x.id} disabled={blocked} aria-pressed={chosen===x.id}
-        style={{'--df-card':'url("'+url(art[i]||'scene/portrait/practice-room.webp')+'")'}}
+        style={{'--df-card':cssUrl(art[i]||'scene/portrait/practice-room.webp')}}
         onClick={()=>{setEdited(false);run(state=>chooseMission(state,x.id,R))}}>
         {chosen===x.id&&<em aria-hidden="true">✓</em>}
         <span><strong>{x.name}</strong><small>{x.condition}</small>
@@ -179,11 +178,11 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);act.week.next(x,from,d=>tryStartDay(d))});
   };
   return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')} data-day={day}
-    style={friday?undefined:{'--df-art':'url("'+url(art[day]!)+'")'}}>
+    style={friday?undefined:{'--df-art':cssUrl(art[day]!)}}>
     <Head s={s}><Goals s={s}/></Head>
     {friday&&<ol class="df-cuts">{Array.from({length:5},(_,d)=>{
       const cut=cuts.find(c=>c.day%7===d),name=dayName(s,R,w,w.week*7+d);
-      return <li key={d} style={{'--df-card':'url("'+url(art[d]!)+'")'}}><b>{KO[d]}</b><span>{name||cut?.title||'여유'}</span>
+      return <li key={d} style={{'--df-card':cssUrl(art[d]!)}}><b>{KO[d]}</b><span>{name||cut?.title||'여유'}</span>
         {cut&&<em>실력 {plus(points(cut.skill,R))||'0'}</em>}</li>;
     })}</ol>}
     <DayScene head={EN[day]!} text={friday?(missionEvidence(w)?missionName(w)+'　'+missionEvidence(w):'이번 주 평일을 마쳤어요.'):line}
