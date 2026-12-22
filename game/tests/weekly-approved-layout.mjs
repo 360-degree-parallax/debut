@@ -74,7 +74,8 @@ async function calendar(page,tag){
  // DEC-196: HOME 「주간표」 → 일주일 보기(.wb-overview). 칸별 편집(.week-a-overview)은 ☰ 메뉴 안에서 연다.
  if(!await page.locator('.week-a-overview:visible').count()){
   if(!await page.locator('.wkd.wb-overview:visible').count()){
-   await page.locator('[data-home-weekly]:visible').first().click();
+   // DEC-197: 월요일 목표 화면에서는 「직접 바꾸기」가 주간표
+   await page.locator('[data-home-weekly]:visible,.df-monday .df-title button:visible').first().click();
    await page.locator('.wkd.wb-overview:visible').waitFor();
    await checkWeek(page,tag);
   }
@@ -116,11 +117,13 @@ async function checkWeek(page,tag){
  const weekdays=root.locator('.wkd-card[data-block]');
  assert.equal(await weekdays.count(),3,tag+' three weekday blocks');
  assert.deepEqual(await weekdays.evaluateAll(els=>els.map(e=>e.getAttribute('data-day'))),['0','2','4'],tag+' 월·화 / 수·목 / 금 order');
- assert.equal(await root.locator('.wb-wcard').count(),2,tag+' 토 · 일');
+ // DEC-203: 토 · 일 칸은 첫 주만
+ const wk=await root.locator('.wkd-head h2').innerText();
+ assert.equal(await root.locator('.wb-wcard').count(),/^1주차/.test(wk)?2:0,tag+' 토 · 일');
  const members=root.locator('.wkd-members li');
  assert.equal(await members.count(),4,tag+' four members');
  await reachable(weekdays,tag+' weekday card');
- await reachable(root.locator('.wb-wcard:enabled'),tag+' weekend card');
+ if(await root.locator('.wb-wcard:enabled').count())await reachable(root.locator('.wb-wcard:enabled'),tag+' weekend card');
  await reachable(root.locator('.wkd-go'),tag+' week CTA');
  await reachable(root.locator('.wkd-menu summary'),tag+' menu',40);
  await apart(root.locator('.wkd-card'),tag+' cards');

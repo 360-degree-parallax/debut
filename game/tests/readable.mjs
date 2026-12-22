@@ -44,6 +44,7 @@ try {
         s.calendar={comebacks:[],day0Weekday:0};
         s.firstWeek08={personal:[]};
         s.mode='active';
+        if (mode==='tuesday') s.day=8;
         if (mode==='weekend') s.day=12;
         if (mode==='night') { s.phase='night'; s.minute=1260; }
         if (mode==='gate') { s.day=27; s.phase='night'; s.minute=1260; s.studio=null; }
@@ -83,6 +84,7 @@ try {
       return [...out];
     },root);
     await start('day');
+    await p.locator('.df-menu:visible').click(); // DEC-197: 월요일 화면은 ☰ 메뉴로 수첩
     await button('수첩');
     for(const name of ['업무','멤버','관계','기록','대본']){
       await p.locator('.pane-note .nb-tabs button').filter({hasText:name}).first().click();
@@ -90,7 +92,7 @@ try {
       await p.waitForTimeout(80);
       for(const f of await faint())bad.push([width,'수첩',name,f].join(' '));
     }
-    await start('day');
+    await start('tuesday'); // DEC-197: 월요일은 목표 화면이라 평일 HOME에서 봄
     await button('주간표');
     const back=p.locator('.hm-detail .pickback');
     await back.waitFor();

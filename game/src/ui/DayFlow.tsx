@@ -25,6 +25,7 @@ import {lineupArt} from './StoryArt';
 import {Room} from './Chat';
 import {DayScene} from './DayScene';
 import {Studio} from './Studio';
+import {PickHead} from './DayParts';
 import {WordReview} from './pulse/WordReview';
 import {StudioEvent,AfterMoment} from './WorkSummary';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
@@ -68,7 +69,8 @@ function Lights({s,w,open}:{s:GameState;w:StudioState;open?:()=>void}){
 }
 /** 확정표(읽기 전용) · 직접 바꾸기: DEC-196 활동 화면을 그대로 연다. 잠긴 주는 그 화면이 읽기 전용이 된다. */
 function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
-  return <div class="df-week"><button class="df-back" onClick={back}>‹　돌아가기</button><Studio s={s} run={run} onPick={()=>{}}/></div>;
+  // HOME의 주간표와 같은 틀(뒤로 = ‹)
+  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><PickHead title="주간표" back="돌아가기" onBack={back}/><div class="hm-detail-body"><Studio s={s} run={run} onPick={()=>{}}/></div></div></div>;
 }
 
 // ── 월요일 ──────────────────────────────────────────────

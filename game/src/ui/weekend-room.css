@@ -47,3 +47,7 @@
 .wrap.app .wkr .wkr-photo{flex:0 0 42cqw;width:42cqw;height:31.5cqw;max-height:calc(100% - 8px);aspect-ratio:auto}
 .wrap.app .wkr.is-night:not(.has-night-art){background:linear-gradient(#0d0620a8,#0d0620c8),var(--wkr-bg) center/cover,#17102a}
 .wrap.app .wkr-card{gap:4px}
+/* 수첩(밝은 바탕)의 자료 찾기 */
+.wrap.app .pane-note .we-evidence-entry>b{display:block;color:#2d1b69}
+.wrap.app .pane-note .we-evidence-entry>button{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:6px;padding:0 14px;background:#fff;border:1px solid #d8caec;border-radius:10px;color:#3f2a86}
+.wrap.app .pane-note .we-evidence-entry>button :is(strong,span){color:#3f2a86}
