@@ -4,6 +4,7 @@ Claude · Codex가 지금 고치는 파일을 적는다. 끝나면 줄을 지운
 
 | 누가 | 기능 | 파일 | 시작 |
 |---|---|---|---|
+| Claude | 주 중간 멤버 이탈 뒤 칸 정리(막힘 수정) | `src/core/leave-jobs.ts`(새) · `studio.ts`(draft 몇 줄) · `data/studio.json` · `ui/DayFlow.tsx`(두 줄) · `day-flow.css`(한 줄) | 2026-12-22 |
 | — | 이 표에 남아 있던 두 점유 항목은 병합 완료 | 열린 PR의 점유는 각 PR의 「맡은 범위」 참고 | — |
 
 완료 근거: [#230](https://github.com/360-degree-parallax/debut/pull/230) · [#242](https://github.com/360-degree-parallax/debut/pull/242). 이 정리는 다른 열린 PR의 점유를 해제하지 않는다.
