@@ -11,6 +11,7 @@ import {gateDay} from './VigorGate';
 import {tryStartDay} from './vigor-store';
 import {requestShell} from './shell-nav';
 import {play} from './sfx';
+import {WeekendShelf} from './WeekendShelf';
 import './weekend-room.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
@@ -28,6 +29,9 @@ const itemArt=(id:string)=>id.startsWith('out-')
 export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(room:string)=>void}){
   const v=roomView(s);
   const [shown,setShown]=useState<RoomItem>();
+  // 긴 원고는 한 줄씩. 장면이 바뀌면 처음부터
+  const [page,setPage]=useState(0);
+  useLayoutEffect(()=>{setPage(0)},[s.day,v?.now.stage,!!v?.now.gain]);
   useLayoutEffect(()=>{if(!v)run(x=>{act.weekendRoom.open(x)})},[s.day,!v]);
   if(!v)return null;
   const {now,a}=v,items=s.weekendRoom!.items,night=now.stage==='night';
@@ -43,7 +47,8 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
 
   if(a&&now.stage==='scene'){
     const person=a.tab===2,done=!!now.gain;
-    const lines=done?(v.answers[now.answer!]?.reaction??[]):v.intro.length?v.intro:[{who:person?a.id:'',name:person?a.name:undefined,text:v.news}];
+    const lines=done&&v.reaction.length?v.reaction:v.intro.length?v.intro:[{who:person?a.id:'',name:person?a.name:undefined,text:v.news}];
+    const at=Math.min(page,lines.length-1),last=at===lines.length-1;
     const photo=person?undefined:a.tab===0?{'--wkr-art':url('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!,backgroundSize:'200% 200%'}
       :{'--wkr-art':url('activity-cards/'+STUDY_ART[a.id]+'.webp'),backgroundSize:'cover'};
     return <section class={'wkr wkr-scene '+(person?'is-person':'is-place')} data-pick={a.id}
@@ -53,12 +58,13 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
         {!person&&<div class="wkr-photo" role="img" aria-label={a.name} style={photo}/>}
         <div class="wkr-talk">
           <h2>{a.name}{person&&<small>{a.role}</small>}</h2>
-          {lines.map((l,i)=><p key={i} class={l.who?'is-said':''}>{l.who&&<small>{l.who==='manager'?'나':l.name??a.name}</small>}{l.text}</p>)}
-          {done?<>
+          {lines.slice(Math.max(0,at-1),at+1).map((l,i,two)=><p key={at+'-'+i} class={'wkr-line'+(l.who?' is-said':'')+(i<two.length-1?' is-past':'')}>
+            {l.who&&<small>{l.who==='manager'?'나':l.name??a.name}</small>}{l.text}</p>)}
+          {!last?<button class="wkr-go wkr-next" onClick={()=>{play('tap');setPage(at+1)}}>다음　›</button>
+          :done?<>
             <p class="wkr-gain" role="status">{SKILL_NAME[now.gain!.skill]} <b>+{now.gain!.by}</b></p>
             <button class="wkr-go" onClick={()=>run(x=>{act.weekendRoom.night(x)})}>방으로</button>
-          </>:v.answers.length?v.answers.map((x,i)=><button key={i} class="wkr-answer" onClick={()=>{play('tap');run(st=>{act.weekendRoom.answer(st,i)})}}>{x.text}</button>)
-            // _todo: codex 원고 — 답 두 개가 들어오기 전 자리
+          </>:v.answers.length?v.answers.map((x,i)=><button key={i} class="wkr-answer" onClick={()=>{play('tap');run(st=>{act.weekendRoom.answer(st,i)})}}>{x}</button>)
             :<button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.answer(x,-1)})}}>다녀오기</button>}
         </div>
       </div>
@@ -72,6 +78,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
         <span style={itemArt(x.id)}/></button></li>)}</ul>
     {shown&&<div class="wkr-note" role="status"><b>{shown.title}</b><p>{shown.line}</p><button aria-label="닫기" onClick={()=>setShown(undefined)}>×</button></div>}
     <div class="wkr-card">
+      <WeekendShelf s={s}/>
       {night?<>
         {contacts.length>0&&<ul class="wkr-contacts">{contacts.map(c=><li key={c.room}><button onClick={()=>openRoom?.(c.room)}>
           {c.room==='group'?'단톡':s.members.find(m=>m.id===c.room)?.name??'새 연락'}　새 LINK　›</button></li>)}</ul>}

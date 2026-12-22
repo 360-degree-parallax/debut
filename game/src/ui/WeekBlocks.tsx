@@ -12,7 +12,7 @@ import {bundle,dayJobs,jobName} from '../core/week-grid';
 import {assignmentAt} from '../core/personal-settlement';
 import {previewWeek,evalAverage} from '../core/week-preview';
 import {forecast} from '../core/week-forecast';
-import {todayGoal,memberChips} from '../core/today';
+import {todayGoal,memberChips,evalClock} from '../core/today';
 import {points} from '../core/points';
 import {incidentDef,nowAbs} from '../core/incidents';
 import {won} from '../core/ledger';
@@ -81,7 +81,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   };
   const preview=previewWeek(s,w,R,F);
   const goal=todayGoal(s,R);
-  const debutDef=R.opening.checkpoints.find(c=>c.debut);
+  const clock=evalClock(s,R,goal);
   const showSkill=goal.target!=null&&!goal.done;
   const skillNow=points(evalAverage(s,R),R),skillAfter=points(preview.after.average,R),skillTarget=goal.target!=null?points(goal.target,R):0;
   const popTarget=goal.popTarget,popNow=s.group.popularity,popAfter=preview.after.popularity;
@@ -127,12 +127,12 @@ export function WeekBlocks(p:WeekBlocksProps){
 
     <div class="wkd-goals" role="group" aria-label="이번 주 목표">
       {showSkill&&<div class="wkd-goal is-skill">
-        <p><b>실력</b><small>{goal.popLater||!debutDef||R.opening.checkpoints[s.opening?.step??0]?.debut!==true?'월말 평가':'데뷔 평가'} {Math.max(0,goal.left)}일 남음</small></p>
+        <p><b>실력</b><small>{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음</small></p>
         <button class="wkd-value" aria-label={'실력 '+num(skillNow)+' 기준 '+num(skillTarget)+', 이번 주 뒤 '+num(skillAfter)} onClick={()=>setHelp(!help)}><b>{num(skillNow)}</b> / {num(skillTarget)}</button>
         <div class="wkd-bar" aria-hidden="true"><i class="after" style={{width:pct(skillAfter,skillTarget)}}/><i style={{width:pct(skillNow,skillTarget)}}/></div>
       </div>}
       {popTarget!=null&&<div class="wkd-goal is-pop">
-        <p><b>인기</b><small>데뷔 평가 {Math.max(0,(goal.popLater&&debutDef?debutDef.day-s.day:goal.left))}일 남음{upcoming?' · '+offerName(upcoming.task)+' 제안까지 '+(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1):''}</small></p>
+        <p><b>인기</b><small>데뷔 평가 {clock.popLeft}일 남음{upcoming?' · '+offerName(upcoming.task)+' 제안까지 '+(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1):''}</small></p>
         <button class="wkd-value" aria-label={'인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1)} onClick={()=>setHelp(!help)}><b>{popNow.toFixed(1)}</b> / {popTarget}</button>
         <div class="wkd-bar" aria-hidden="true"><i class="after" style={{width:pct(popAfter,popTarget||1)}}/><i style={{width:pct(popNow,popTarget||1)}}/>
           {marks.map(m=><em key={m.at} style={{left:pct(m.at,popTarget)}}><span>{m.at}</span></em>)}</div>

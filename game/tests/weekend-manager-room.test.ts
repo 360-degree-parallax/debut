@@ -4,7 +4,7 @@ import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
 import {draft} from '../src/core/studio';
 import {serialize,deserialize} from '../src/core/save';
-import {answerWeekend,people,SCRIPTS} from '../src/core/weekend';
+import {answerWeekend,people,STORIES,weekendShelf} from '../src/core/weekend';
 import {roomView,roomDay,busyWeekend,busyNight} from '../src/core/weekend-room';
 import {tutPick} from '../src/core/tutscene';
 
@@ -37,7 +37,11 @@ it('토요일에 온 것은 저장에 고정되고, 답은 한 번만 반영된�
   expect(act.weekendRoom.go(s)).toBe(true);
   const xp=()=>JSON.stringify(s.manager);
   const before=xp();
-  expect(act.weekendRoom.answer(s,-1)).toBe(true);
+  expect(roomView(s)!.answers).toHaveLength(2);
+  expect(act.weekendRoom.answer(s,-1)).toBe(false);
+  expect(act.weekendRoom.answer(s,1)).toBe(true);
+  expect(s.weekendStories!['out-0']).toEqual({day:75,choice:1});
+  expect(s.weekendRoom!.items[0]!.line).toBe(STORIES['out-0']!.item);
   expect(s.weekendRoom!.now!.gain).toEqual({skill:'plan',by:R.weekPlan.outingXp});
   expect(xp()).not.toBe(before);
   const once=JSON.stringify(s);
@@ -76,23 +80,39 @@ it('금요일에 수락한 약속의 상대가 그 주말에 온다. 거절하�
   }
 });
 
-it('차례가 빈 칸이면 소식 없는 주말, 세 번째부터는 장면 없이 방만',()=>{
+it('차례가 빈 칸이면 소식 없는 주말. 두 번째는 고른 답의 재회, 세 번째부터는 장면 없이 방만', () => {
   const s=at(75);
   s.weekendRoom={turn:R.weekendRoom.rotation.indexOf(''),visits:{},items:[]};
   act.weekendRoom.open(s);
   expect([roomView(s)!.a,act.weekendRoom.go(s)]).toEqual([undefined,false]);
   const t=at(75);
-  t.weekendRoom={turn:0,visits:{'out-0':2},items:[]};
+  t.weekendStories={'out-0':{day:12,choice:1}};
+  t.weekendRoom={turn:0,visits:{'out-0':1},items:[]};
   act.weekendRoom.open(t);
   expect(act.weekendRoom.go(t)).toBe(true);
-  expect([t.weekendRoom!.now!.stage,t.weekendRoom!.items.length]).toEqual(['night',0]);
-  expect(t.weekendRoom!.visits['out-0']).toBe(3);
+  expect(roomView(t)!.answers).toEqual([]);
+  expect(roomView(t)!.intro.length).toBe(STORIES['out-0']!.paths[1]!.again.length);
+  expect(act.weekendRoom.answer(t,-1)).toBe(true);
+  expect(t.weekendStories!['out-0']!.again).toBe(75);
+  const u=at(75);
+  u.weekendStories={'out-0':{day:12,choice:1,again:19}};
+  u.weekendRoom={turn:0,visits:{'out-0':2},items:[]};
+  act.weekendRoom.open(u);
+  expect(act.weekendRoom.go(u)).toBe(true);
+  expect([u.weekendRoom!.now!.stage,u.weekendRoom!.items.length]).toEqual(['night',0]);
 });
 
-it('첫 주 토요일은 방이 아니다. 원고는 아직 없다',()=>{
+it('첫 주 토요일은 방이 아니다. 데뷔 뒤에는 데뷔 전 원고를 새로 꺼내지 않는다. 다녀온 이야기는 일요일 보관함에', () => {
   expect(roomDay(at(5),R)).toBe(false);
   expect(roomDay(at(75),R)).toBe(true);
-  expect(SCRIPTS).toEqual({});
+  const s=at(75);s.company.debutDay=10;
+  act.weekendRoom.open(s);
+  expect(s.weekendRoom!.now!.pick).toBe('out-1');
+  act.weekendRoom.go(s);act.weekendRoom.answer(s,0);
+  expect(weekendShelf(s)).toEqual([]);
+  s.day=76;
+  s.phase='night';
+  expect(weekendShelf(s).map(x=>x.id)).toEqual(['out-1']);
 });
 
 it('활동기에 토 · 일 고정 일정이 있으면 방 대신 그 일이 먼저, 일요일 밤 한 화면만',()=>{

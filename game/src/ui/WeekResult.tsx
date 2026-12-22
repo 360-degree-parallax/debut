@@ -17,6 +17,9 @@ import {MemberFace, portraitUrl} from './Face';
 import {failed, kindOf} from './work-summary';
 import {weekRange} from './week-run';
 import './week-result.css';
+import {ManagerUnlock} from './ManagerUnlock';
+import {levelsOf,markLevels,riseSince,seenLevels} from './manager-unlock';
+import {TEAM,fill} from './team-view';
 import {paidMode} from './edition-store';
 import EDITION from '../../data/edition-ui.json';
 
@@ -52,6 +55,10 @@ function Face({id}:{id:string}){
 
 export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}){
   const [open,setOpen]=useState(false);
+  // 매니저 능력이 올랐으면(DEC-201): 열리는 답이 있으면 확인 뒤 한 장, 없으면 결과 줄 한 줄만
+  const [rise]=useState(()=>riseSince(seenLevels(s),levelsOf(s)));
+  const [unlock,showUnlock]=useState(false);
+  const done=()=>{markLevels(s);close();};
   const {cards,first,last}=weekRange(s,log);
   const works=cards.filter(c=>kindOf(c));
   const best=works.reduce<ResultCard|undefined>((b,c)=>!b||rank(c)>rank(b)?c:b,undefined);
@@ -81,6 +88,7 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
         <div><dt>팬덤</dt><dd>{signed(Math.round((fanTo-fanFrom)*10)/10)}<small>{fmt1(fanFrom)} → {fmt1(fanTo)}</small></dd></div>
         <div><dt>업무</dt><dd>{cards.length}건</dd></div>
       </dl>
+      {rise.raised.length>0&&!rise.answers.length&&<p class="wk-stop wk-manager">{fill(TEAM.office.levelLine,{name:rise.raised.map(x=>x.name+' '+fill(TEAM.office.level,{n:x.level})).join(' · ')})}</p>}
       <div class="wk-members">
         <button class="wk-more" aria-expanded={open} onClick={()=>setOpen(!open)}>
           <span>멤버 변화</span><b>{open?'접기':'자세히'}<i aria-hidden="true">{open?'⌃':'⌄'}</i></b></button>
@@ -92,6 +100,7 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
             <b class={c.roll&&!failed(c)?'wk-good':''}>{c.roll?GRADE_NAME[c.roll.grade]:'완료'}</b></li>)}</ol></>}
       </div>
     </div>
-    <div class="ws-actions"><button class="ws-go" onClick={close}>{label}<i aria-hidden="true">›</i></button></div>
+    {unlock&&<ManagerUnlock rise={rise} done={done}/>}
+    <div class="ws-actions"><button class="ws-go" onClick={()=>rise.answers.length?showUnlock(true):done()}>{label}<i aria-hidden="true">›</i></button></div>
   </section>;
 }

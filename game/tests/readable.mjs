@@ -44,7 +44,6 @@ try {
         s.calendar={comebacks:[],day0Weekday:0};
         s.firstWeek08={personal:[]};
         s.mode='active';
-        if (mode==='tuesday') s.day=8;
         if (mode==='weekend') s.day=12;
         if (mode==='night') { s.phase='night'; s.minute=1260; }
         if (mode==='gate') { s.day=27; s.phase='night'; s.minute=1260; s.studio=null; }
@@ -59,7 +58,7 @@ try {
       await p.locator('.mtabs').waitFor();
     }
     // 단색 바탕 위 글자만 잰다. 그림 · 그라데이션 위 글자와 비활성 버튼은 건너뜀.
-    const faint=(root='.pane-note')=>p.evaluate(root=>{
+    const faint=(root='.pane-me')=>p.evaluate(root=>{
       const rgb=c=>(c.match(/[\d.]+/g)??[]).map(Number);
       const lum=c=>{const [r,g,b]=c.slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
       const out=new Set();
@@ -83,16 +82,27 @@ try {
       }
       return [...out];
     },root);
+    // 옛 수첩 다섯 갈래(업무 · 멤버 · 관계 · 기록 · 대본)는 TEAM 안(DEC-201): 화면마다 글자 대비를 잼
     await start('day');
-    await p.locator('.df-menu:visible').click(); // DEC-197: 월요일 화면은 ☰ 메뉴로 수첩
-    await button('수첩');
-    for(const name of ['업무','멤버','관계','기록','대본']){
-      await p.locator('.pane-note .nb-tabs button').filter({hasText:name}).first().click();
-      await p.evaluate(()=>document.querySelectorAll('.pane-note details').forEach(d=>{d.open=true;}));
+    const sweep=async name=>{
+      await p.evaluate(()=>document.querySelectorAll('.pane-me details').forEach(d=>{d.open=true;}));
       await p.waitForTimeout(80);
-      for(const f of await faint())bad.push([width,'수첩',name,f].join(' '));
-    }
-    await start('tuesday'); // DEC-197: 월요일은 목표 화면이라 평일 HOME에서 봄
+      for(const f of await faint('.pane-me'))bad.push([width,'TEAM',name,f].join(' '));
+    };
+    const teamTab=async name=>{await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();await p.locator('.pane-me .nb-tabs button').filter({hasText:name}).first().click();};
+    await teamTab('멤버');await sweep('멤버');
+    await p.locator('.t1-card').first().click();await sweep('멤버 크게');
+    await p.locator('.t1-name').click();await sweep('프로필');
+    await teamTab('관계');await sweep('관계');
+    await p.locator('[data-team-rellist]').click();await sweep('관계 목록');
+    await teamTab('지나온 길');await sweep('지나온 길');
+    await p.locator('[data-team-records]').click();await sweep('기록');
+    await teamTab('지나온 길');await p.locator('[data-team-scripts]').click();await sweep('장면 목록');
+    await teamTab('나와 회사');
+    await sweep('사무실');
+    for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);}
+    await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-office="skills"]').click();await sweep('능력 전부');
+    await start('day');
     await button('주간표');
     const back=p.locator('.hm-detail .pickback');
     await back.waitFor();

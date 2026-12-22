@@ -168,8 +168,7 @@ try {
   await start('day');
   await attempt('team', async () => { await tab('TEAM'); await shot('team'); });
   await attempt('settings', async () => { await p.locator('.tm-gear').click(); await shot('settings'); });
-  await start('day');
-  await attempt('notebook', async () => { await button('수첩'); await shot('notebook'); });
+  // 홈 「수첩」은 TEAM으로 옮김(DEC-201). 'notebook' 화면 키는 장면 속 수첩만 남아 여기서는 다시 찍지 않음
   await start('day');
   await attempt('menu', async () => { await p.locator('button[aria-label^="전체 메뉴"]:visible').first().click(); await shot('menu'); });
 

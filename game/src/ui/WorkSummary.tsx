@@ -1,3 +1,4 @@
+import {WeekendShelf} from './WeekendShelf';
 import {dailyAfter, readAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
 import {busyForExtras,hasDailyContact,quietMoment} from '../core/daily-rhythm';
 import { useMemo } from 'preact/hooks';
@@ -135,7 +136,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
         {old.chemi!=null&&person.chemi!=null&&<Meter label="호감도" from={old.chemi} to={person.chemi}/>}
         {c.relationNotes.length===0&&<p class="ws-observe"><small>오늘의 면담 기록</small>{c.text}</p>}
         {c.relationNotes.map(t=><p>{t}</p>)}
-        <button class="ws-link" onClick={e=>{e.currentTarget.closest('dialog')?.close();member(person.id);}}>{person.name}의 수첩　›</button>
+        <button class="ws-link" onClick={e=>{e.currentTarget.closest('dialog')?.close();member(person.id);}}>{person.name}의 프로필　›</button>
       </>}
       {meeting&&<><strong class={'ws-big '+tone(money)}>{won(money,true)}</strong>
         <div class="ws-row">미팅 전<b>{won(before.balance)}</b></div><div class="ws-row">미팅 후<b>{won(after.balance)}</b></div></>}
@@ -253,6 +254,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
       <h2>{showDetails?'업무 기록':showWeekly?'주간 평가':'오늘의 정산'}</h2>
       <small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small>
       {!showDetails&&!showWeekly&&<button class="ra-tab" onClick={()=>setSheet('trend')}>최근 7일　↗</button>}
+      {sunday&&!showDetails&&<WeekendShelf s={s} night/>}
       {sunday&&!showDetails&&<button class="ra-tab" onClick={()=>setShowWeekly(!showWeekly)}>{showWeekly?'오늘의 정산':'주간 평가'}　›</button>}
     </header>
     {!showDetails&&(showWeekly?<WeeklyReview s={s}/>:<div class="ra-grid">

@@ -11,7 +11,7 @@ import {fixedOn} from './activity';
 import {ticketDay} from './weekly-prologue';
 import {deliverTicket} from './day7';
 import {needsChoice} from './week-auto';
-import {meeting,storeLabel,weekendOptions,SCRIPTS,type Activity,type WeekendLine,type WeekendScript} from './weekend';
+import {meeting,storeLabel,weekendOptions,weekendStage,scriptedLines,wording,STORIES,type Activity,type WeekendLine} from './weekend';
 
 export interface RoomItem{id:string;week:number;title:string;line:string}
 export interface RoomNow{
@@ -19,6 +19,8 @@ export interface RoomNow{
   /** 이번 주에 온 것(활동 id). '' = 소식 없음 */
   pick:string;
   stage:'news'|'scene'|'night';
+  /** 이번에 보이는 원고(weekendStage). 없으면 장면 글 없이 */
+  story?:'intro'|'again';
   /** 고른 답(원고가 없으면 -1) */
   answer?:number;
   gain?:{skill:string;by:number};
@@ -49,7 +51,6 @@ export function busyNight(s:GameState,R:Rules){
     &&!(s.weekendRoom?.now?.week===weekOf(s)&&s.weekendRoom.now.closed);
 }
 
-const named=(s:GameState,t:string)=>t.replaceAll('{그룹}',s.group.name||'우리 팀');
 export const activityOf=(s:GameState,id:string):Activity|undefined=>id?weekendOptions(s).find(a=>a.id===id&&a.tab<3):undefined;
 
 /** 이번 주 방을 준비(한 번만 정함). 금요일에 수락한 약속이 있으면 그 사람, 없으면 차례대로 */
@@ -63,45 +64,45 @@ export function openRoom(s:GameState,R:Rules):RoomNow{
     const list=R.weekendRoom.rotation;
     for(let i=0;i<list.length;i++){
       const id=list[room.turn++%list.length]!;
-      if(id&&SCRIPTS[id]?.when==='preDebut'&&!room.visits[id]&&s.company.debutDay!=null)continue;
+      // 데뷔 전에만 처음 오는 원고 · 지금 없는 멤버가 나오는 원고는 건너뜀
+      if(STORIES[id]&&!s.weekendStories?.[id]&&!weekendStage(s,id))continue;
       pick=id;break;
     }
   }
-  return room.now={week,pick,stage:'news'};
+  return room.now={week,pick,stage:'news',story:pick?weekendStage(s,pick):undefined};
 }
 
 export interface RoomView{
   now:RoomNow;a?:Activity;
-  /** 이번이 몇 번째 만남인지(1부터). 3부터는 장면 없이 방만 */
-  nth:number;
   news:string;
+  /** 장면 글 없이 방만(다시 만난 뒤 · 원고 조건이 안 맞음) */
+  direct:boolean;
   intro:WeekendLine[];
-  answers:{text:string;reaction:WeekendLine[]}[];
-  script?:WeekendScript;
+  answers:string[];
+  reaction:WeekendLine[];
 }
 export function roomView(s:GameState):RoomView|undefined{
   const room=s.weekendRoom,now=room?.now;
   if(!room||!now||now.week!==weekOf(s))return;
-  const a=activityOf(s,now.pick),script=a&&SCRIPTS[a.id];
-  const nth=a?(room.visits[a.id]??0)+(now.gain?0:1):0;
-  const fill=(lines:WeekendLine[])=>lines.map(l=>({...l,text:named(s,l.text)}));
-  let intro:WeekendLine[]=[],answers:RoomView['answers']=[];
-  if(a&&nth===1&&script){
-    intro=fill(script.intro);
-    answers=script.answers.map(x=>({text:named(s,x.text),reaction:fill(x.reaction)}));
-  }else if(a&&nth===2&&script?.again){
-    const again=script.again,part='common' in again||'byAnswer' in again?again:s.career||s.activity?.cycle?again.afterAlbum:again.beforeAlbum;
-    intro=fill('common' in part?part.common:part.byAnswer[0]);
-  }
+  const a=activityOf(s,now.pick),script=a&&STORIES[a.id];
+  const seen=a&&s.weekendStories?.[a.id],path=script&&seen?script.paths[seen.choice]:undefined;
+  const visits=a?(room.visits[a.id]??0)-(now.gain?1:0):0;
+  const direct=!!a&&!now.story&&(script?true:visits>=2);
+  let intro:WeekendLine[]=[],answers:string[]=[],reaction:WeekendLine[]=[];
+  if(script&&now.story==='intro'){
+    intro=scriptedLines(s,script.intro);
+    answers=script.paths.map(x=>wording(s,x.answer));
+    if(now.gain&&path)reaction=scriptedLines(s,['**나**　'+path.answer,...path.response]);
+  }else if(path&&now.story==='again')intro=scriptedLines(s,path.again);
   const news=a?(a.tab===2?a.line??a.hint:a.hint):'';
-  return {now,a,nth,news,intro,answers,script};
+  return {now,a,news,direct,intro,answers,reaction};
 }
 
-/** 토요일 「나가 보기」. 세 번째 만남부터는 장면 없이 바로 방으로 */
+/** 토요일 「나가 보기」. 장면 글이 더 없는 만남은 바로 방으로 */
 export function goOut(s:GameState,R:Rules){
   const v=roomView(s);
   if(!v?.a||v.now.stage!=='news')return false;
-  if(v.nth>=3){if(!answerRoom(s,R,-1,true))return false;v.now.stage='night'}
+  if(v.direct){if(!answerRoom(s,R,-1,true))return false;v.now.stage='night'}
   else v.now.stage='scene';
   return true;
 }
@@ -109,7 +110,7 @@ export function goOut(s:GameState,R:Rules){
 export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
   const room=s.weekendRoom,v=roomView(s);
   if(!room||!v?.a||v.now.gain||(!direct&&v.now.stage!=='scene')||!roomDay(s,R))return false;
-  if(v.answers.length?!v.answers[answer]:answer!==-1&&!direct)return false;
+  if(!direct&&(v.answers.length?!v.answers[answer]:answer!==-1))return false;
   const a=v.a,id='weekend:'+s.day+':am';
   const study=a.tab===1?studies.find(x=>x.skill===a.skill):undefined;
   const by=study?study.xp:a.tab===0?R.weekPlan.outingXp:R.weekPlan.meetingXp;
@@ -123,13 +124,13 @@ export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
   if(!study||!personalDay(s))
     applyEvent(s,{id,kind:'weekend',day:s.day,minute:s.minute,deltas:[{kind:'xp',skill:a.skill!,by}],contacts:[],memories:[],log:a.name},R);
   v.now.answer=answer;v.now.gain={skill:a.skill!,by};
-  const first=!room.visits[a.id];
   room.visits[a.id]=(room.visits[a.id]??0)+1;
-  if(first&&a.tab!==1){
-    const k=v.script?.keepsake;
-    // _todo: codex 문구 — 원고가 없으면 지금 있는 장소 설명 · 상대 첫마디를 씀
-    room.items.push({id:a.id,week:v.now.week,title:k?named(s,k.name):a.name,line:k?named(s,k.line):v.news});
-  }
+  // 첫 답 · 재회는 주말 보관함(#351)과 같은 기록을 씀
+  if(v.now.story==='intro'&&answer>=0)(s.weekendStories??={})[a.id]={day:s.day,choice:answer as 0|1};
+  if(v.now.story==='again'&&s.weekendStories?.[a.id])s.weekendStories[a.id]!.again=s.day;
+  const story=STORIES[a.id];
+  if(v.now.story==='intro'&&story&&!room.items.some(x=>x.id===a.id))
+    room.items.push({id:a.id,week:v.now.week,title:story.title,line:story.item});
   return true;
 }
 /** 성장 연출을 본 뒤 방(일요일 밤)으로 */

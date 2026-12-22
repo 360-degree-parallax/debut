@@ -1,8 +1,6 @@
 /* DEC-203 주말 = 매니저의 방. 가로 전용 · 어두운 톤 · FANLIGHT 토큰. */
 .wrap.app.tab-today:has(.wkr)>header.hm-head.ux-head{display:none}
 .wrap.app.tab-today:has(.wkr) :is(main.tabbed,.pane-today,.wf2,.home-a,.today){padding:0;margin:0;gap:0;border:0;border-radius:0;max-width:none;width:100%}
-.wrap.app.tab-today:has(.wkr) .mtabs{background:#140b22;border-color:#ffffff22}
-.wrap.app.tab-today:has(.wkr) .mtabs button{background:none;color:#cbbbe8}
 .wrap.app .wkr{position:relative;flex:1;min-height:0;overflow:hidden;container-type:size;color:#fff;font-family:var(--font-ko);
   background:linear-gradient(transparent 55%,#140b22cc),var(--wkr-bg) center/cover,#17102a}
 .wrap.app .wkr.is-night:not(.has-night-art){background:linear-gradient(#0d0620b8,#0d0620d9),var(--wkr-bg) center/cover,#17102a}
@@ -47,7 +45,9 @@
 .wrap.app .wkr .wkr-photo{flex:0 0 42cqw;width:42cqw;height:31.5cqw;max-height:calc(100% - 8px);aspect-ratio:auto}
 .wrap.app .wkr.is-night:not(.has-night-art){background:linear-gradient(#0d0620a8,#0d0620c8),var(--wkr-bg) center/cover,#17102a}
 .wrap.app .wkr-card{gap:4px}
-/* 수첩(밝은 바탕)의 자료 찾기 */
-.wrap.app .pane-note .we-evidence-entry>b{display:block;color:#2d1b69}
-.wrap.app .pane-note .we-evidence-entry>button{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:6px;padding:0 14px;background:#fff;border:1px solid #d8caec;border-radius:10px;color:#3f2a86}
-.wrap.app .pane-note .we-evidence-entry>button :is(strong,span){color:#3f2a86}
+/* 오늘 업무(TEAM 「나와 회사」)의 자료 찾기 */
+.wrap.app :is(.pane-note,.pane-me) .we-evidence-entry>b{display:block}
+.wrap.app :is(.pane-note,.pane-me) .we-evidence-entry>button{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:6px;padding:0 14px;background:#fff;border:1px solid #d8caec;border-radius:10px;color:#3f2a86}
+.wrap.app :is(.pane-note,.pane-me) .we-evidence-entry>button :is(strong,span){color:#3f2a86}
+.wrap.app .wkr .weekend-box{align-self:flex-start;min-height:44px;padding:0 14px;border-radius:12px;background:#fff1;border:1px solid #fff4;font-size:clamp(12px,1.5cqw,14px)}
+.wkr-line.is-past{opacity:.55}
