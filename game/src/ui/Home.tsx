@@ -31,7 +31,7 @@ import { DDay, Money, Num } from './num';
 import { PostBody } from './post-body';
 import { ForecastTag } from './Signpost';
 import { chatTotal } from '../core/wallet';
-import { attendBadge, pendingReward, useWallet } from './wallet-store';
+import { attendBadge, pendingVigor, useWallet } from './wallet-store';
 import { GiftIcon } from './GiftIcon';
 import { requestMePage } from './me-nav';
 import { rewardAlertsOn, useShellRequest } from './shell-nav';
@@ -93,13 +93,13 @@ function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
   );
 }
 
-/** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 달력. 다 받았거나 튜토리얼 중이면 안 보임. */
+/** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 도장판. 다 받았거나 튜토리얼 중이면 안 보임. */
 function RewardNotice({ s }: { s: GameState }) {
-  const n = pendingReward(useWallet());
+  const n = pendingVigor(useWallet());
   if (!n || !rewardAlertsOn(s)) return null;
   return (
     <button type="button" class="hm-reward fl-surface" data-home-reward onClick={() => requestMePage('attend')}>
-      <GiftIcon /><span>오늘 받을 보상</span><b>+{n}장</b><span aria-hidden="true">›</span>
+      <GiftIcon /><span>오늘 받을 보상</span><b>활력 +{n}</b><span aria-hidden="true">›</span>
     </button>
   );
 }

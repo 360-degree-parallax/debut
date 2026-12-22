@@ -4,7 +4,7 @@ import { useWallet, getWallet, todayStr } from './wallet-store';
 // 엔진(core/vigor.ts)은 시계를 안 읽으므로 지금 시각 · 오늘 날짜는 여기서 만들어 넘긴다.
 import { useEffect, useState } from 'preact/hooks';
 import { RULES } from '../core/config';
-import { parseVigor, settle, spendWeek, vigorState, type Vigor, type VigorState } from '../core/vigor';
+import { addVigor, parseVigor, settle, spendWeek, vigorState, type Vigor, type VigorState } from '../core/vigor';
 import vigorUi from '../../data/vigor-ui.json';
 
 const KEY = 'debut-vigor';
@@ -57,6 +57,15 @@ function passAt(at:number){
 }
 export const stateNow = (): VigorState => vigorState(getVigor(), Date.now(), VR, passAt);
 export const touch = (): void => { commit(v=>settle(v,Date.now(),VR,passAt)); };
+
+/** 출석 같은 보상으로 활력을 더함(상한을 넘겨도 됨). 더하기 전 · 후 잔액을 돌려줌. 부르는 쪽은 지갑 도장이 확정된 뒤 한 번만 부름. */
+export function grantVigor(n: number): { before: number; after: number } {
+  return commit((v) => {
+    const now = Date.now();
+    const before = settle(v, now, VR, passAt).value;
+    return { before, after: addVigor(v, now, n, VR, passAt) };
+  });
+}
 
 export function tryStartDay(nextDay:number,preview=false):boolean{
   if(devFlag('vigorblock')){blocked=true;emit();return false}

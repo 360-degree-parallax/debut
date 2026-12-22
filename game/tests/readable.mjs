@@ -1,4 +1,4 @@
-// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
+// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정 · 출석 · 활력 창(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
 // 실행(game/에서): node tests/readable.mjs
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
@@ -56,11 +56,11 @@ try {
       await p.locator('.mtabs').waitFor();
     }
     // 단색 바탕 위 글자만 잰다. 그림 · 그라데이션 위 글자와 비활성 버튼은 건너뜀.
-    const faint=()=>p.evaluate(()=>{
+    const faint=(root='.pane-note')=>p.evaluate(root=>{
       const rgb=c=>(c.match(/[\d.]+/g)??[]).map(Number);
       const lum=c=>{const [r,g,b]=c.slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;};
       const out=new Set();
-      const walk=document.createTreeWalker(document.querySelector('.pane-note'),NodeFilter.SHOW_TEXT);
+      const walk=document.createTreeWalker(document.querySelector(root),NodeFilter.SHOW_TEXT);
       while(walk.nextNode()){
         const text=walk.currentNode.data.trim(), el=walk.currentNode.parentElement;
         if(!text||!el.checkVisibility({opacityProperty:true,visibilityProperty:true})||el.closest(':disabled,option,select'))continue;
@@ -79,7 +79,7 @@ try {
         if(ratio<3)out.add(ratio.toFixed(2)+' '+el.tagName+'.'+el.className+' 「'+text.slice(0,18)+'」');
       }
       return [...out];
-    });
+    },root);
     await start('day');
     await button('수첩');
     for(const name of ['업무','멤버','관계','기록','대본']){
@@ -97,6 +97,15 @@ try {
       return [.2,.5,.8].flatMap(x=>[.2,.5,.8].map(y=>[x,y])).filter(([x,y])=>!b.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y))).length;
     });
     if(blocked)bad.push(width+' 주간 일정 뒤로 버튼: 9점 중 '+blocked+'점이 가림');
+    await start('day');
+    await p.locator('.mtabs button').filter({hasText:'STORE'}).first().click();
+    await button('출석 도장');
+    await p.locator('.stamps .sh-day').first().waitFor();
+    for(const f of await faint('.op-att'))bad.push([width,'출석',f].join(' '));
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/att-'+width+'.png'});
+    await p.locator('.sb-vg').first().click();
+    for(const f of await faint('.vg-shell'))bad.push([width,'활력 창',f].join(' '));
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/vg-'+width+'.png'});
     await p.close();
     console.log(width+'x'+height+' 확인');
   }

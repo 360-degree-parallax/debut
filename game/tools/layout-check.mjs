@@ -1259,7 +1259,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await page.locator('.office-store .daily-entry button').click();
   await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-day:not(.blank)').count() >= 28 ? '출석 체크(달력)' : '출석 체크(달력 칸 수 안 맞음)');
+  await rec(await page.locator('.sh-day').count() === 7 ? '출석 체크(도장 일곱 칸)' : '출석 체크(도장 칸 수 안 맞음)');
   if (await page.locator('.sh-att .sh-dm .bub .txt').count() !== 1) errs.push('출석 체크: 오늘의 멤버 말풍선이 안 보임(DEC-152 ⑥)');
   await shopTap('출석 체크');
   if (await page.locator('.sh-go:not([disabled])').count()) {
@@ -1275,11 +1275,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.sh-ad .sh-ad-btn.primary').click();
     await page.waitForTimeout(60);
   }
-  await rec(await page.locator('.sh-day.on').count() >= 1 && await page.locator('.sh-got').count() ? '출석 체크(출석 뒤)' : '출석 체크(출석 뒤 표시 안 맞음)');
+  await rec(await page.locator('.sh-day.on').count() >= 1 && await page.locator('.sh-got').count() ? '출석 체크(출석 뒤 · 활력 영수증)' : '출석 체크(출석 뒤 표시 안 맞음)');
   if (await page.locator('.sh-att .sh-dm').count() !== 1) errs.push('출석 체크: 받은 뒤 멤버 한마디가 안 보임(DEC-152 ⑥)');
   if(await page.locator(".op-ok").count()){await page.locator(".op-ok").click();await page.locator(".op-ok").waitFor({state:"detached"});}
   await shopTap('출석 체크 뒤');
   await page.locator('.sh-back').click(); // 「SHOP으로」
+  await page.waitForTimeout(60);
+  // DEC-187: 출석은 대화권을 주지 않음 → AI 대화 시험용 대화권은 상점 시험 지급(?dev)으로 먼저 넣음
+  await page.locator('.store-grid nav button', { hasText: 'LINK 대화권' }).click();
+  await page.locator('.ticket-shop .pack').first().click();
+  await page.locator('.product-confirm .collect').click();
+  await page.locator('.store-grid nav button', { hasText: '매니저 패스' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-sec').count() === 4 && await page.locator('.sh-pass').count() === 1 ? '상점(매니저 패스 · 대화권 · 해금)' : '상점(묶음 수 안 맞음)');
   await shopTap('상점');
@@ -1927,7 +1933,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec('채팅 방(보낸 뒤)');
   }
   if (await page.locator('.chat-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(40); }
-  // DEC-148 AI 자유 대화: 18세 · 출석 대화권 → 보내기(가짜 답 + AI 꼬리표) → 대화권이 떨어지면 출석 · 상점 입구
+  // DEC-148 AI 자유 대화: 18세 · 시험 지급 대화권 → 보내기(가짜 답 + AI 꼬리표) → 대화권이 떨어지면 상점 입구
   if (await openIdleRoom()) {
     await rec(await page.locator('.chat-ai-input:not(:disabled)').count() ? 'AI 대화(입력줄)' : 'AI 대화(입력줄 안 보임 · 나이 18 · 대화권 있어야 함)');
     await shopTap('AI 대화 입력줄');
@@ -1940,7 +1946,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.chat-ai-input').fill('자살');
     await page.locator('.chat-ai-btn.primary').click();
     await rec(await page.locator('.chat-ai-warn').count() ? 'AI 대화(안전 거름)' : 'AI 대화(안전 거름 글 안 보임)');
-    for (let i = 0; i < 14 && (await page.locator('.chat-ai-btn.primary').count()); i++) {
+    for (let i = 0; i < 60 && (await page.locator('.chat-ai-btn.primary').count()); i++) {
       await page.locator('.chat-ai-input').fill(`말 ${i}`);
       await page.locator('.chat-ai-btn.primary').click();
       await page.waitForTimeout(80);
@@ -1949,7 +1955,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await shopTap('AI 대화 대화권 없음');
     await page.locator('.chat-ai-chip').click();
     await page.waitForTimeout(60);
-    await rec(await page.locator('.sh-back').count() ? 'AI 대화(방 안 출석)' : 'AI 대화(방 안 출석 안 열림)');
+    await rec(await page.locator('.sh-back').count() ? 'AI 대화(방 안 상점)' : 'AI 대화(방 안 상점 안 열림)');
     await page.locator('.sh-back').click();
   } else errs.push('AI 대화: 입력줄이 뜬 멤버 방이 없음(보내기)');
   await page.locator('.chat-back').click();

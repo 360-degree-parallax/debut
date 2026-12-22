@@ -119,7 +119,7 @@ try {
     await check('store-topup');
     await p.keyboard.press('Escape');
     await check('store-tickets');
-    await button('출석 달력');
+    await button('출석 도장');
     await check('store-attend');
     await start('day');
     await tab('POST');
