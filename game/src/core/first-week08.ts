@@ -46,7 +46,9 @@ export function introRole(w:FirstWeek08,member:string){
 }
 export function introCopy(s:GameState){
  const w=s.firstWeek08!;
- return w.review==='name' ? `${s.group.name} 남도하입니다.` : `안녕하세요, ${s.group.name}입니다!`;
+ const greeting=w.review==='name' ? `${s.group.name} 남도하입니다.` : `안녕하세요, ${s.group.name}입니다!`;
+ if(!w.free||s.day!==greetingDay(s)||!w.draft)return greeting;
+ return greeting+'\n'+(w.draft==='team'?'처음으로 넷이 같이 맞춰 본 연습 영상을 올려요.':'한 명씩 인사드릴게요. 오늘은 네 사람의 프로필을 가져왔어요.');
 }
 export function materialLabel(s:GameState){
  return s.firstWeek08?.draft==='team'?'단체 연습 영상':'프로필 4장';

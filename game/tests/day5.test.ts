@@ -112,7 +112,8 @@ it.each(['group','name'] as const)('도하가 지적한 배역명은 검수 뒤 
 import {deliverStory} from '../src/core/story-channels';
 import {scoopList} from '../src/core/scoop';
 import {needsChoice} from '../src/core/week-auto';
-it.each(['keep','morning','evening'] as const)('본편 자유 편성 · 5주차 금요일 복원 %s',mode=>{
+it.each(['keep','morning','evening','video'] as const)('본편 자유 편성 · 5주차 금요일 복원 %s',variant=>{
+ const mode=variant==='video'?'morning':variant;
  const start=newStoryGame(12345);
  act.tut.nameManager(start,'한결');act.tut.gender(start,'m');
  act.tut.choose(start,'d1.pro-b','nerve');act.tut.finishPrologue(start);
@@ -127,7 +128,8 @@ it.each(['keep','morning','evening'] as const)('본편 자유 편성 · 5주차 
  expect(needsChoice(s,R)).toBeTruthy();
  act.tut.done(s,v.id);
  expect(tutPick(s,R,'morning')).toBeNull();
- editIntro(s,'profile');editIntro(s,'ask');editIntro(s,'group');
+ if(variant==='video')s.firstWeek08!.video=true;
+ editIntro(s,variant==='video'?'team':'profile');editIntro(s,'ask');editIntro(s,'group');
  if(mode==='keep'){
   editIntro(s,'keep');s.phase='night';
   deliverStory(s,R);
@@ -148,6 +150,12 @@ it.each(['keep','morning','evening'] as const)('본편 자유 편성 · 5주차 
  }
  s.minute=post.at%1440;feedRelease(s,R);deliverStory(s,R);deliverStory(s,R);
  expect(scoopList(s).filter(a=>a.message.id==='story:debut-photo')).toHaveLength(1);
+ const article=scoopList(s).find(a=>a.message.id==='story:debut-photo')!;
+ const material=variant==='video'?'연습 영상':'프로필';
+ expect(post.text).toBe(introCopy(s));
+ expect(post.text).toContain(material);
+ expect(article.title).toContain(material);
+ expect(article.body).toContain(material);
  s.day=33;s.minute=1000;feedRelease(s,R);
  const resumed=enterMain(deserialize(serialize(s)));
  feedRelease(resumed,R);

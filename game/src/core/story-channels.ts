@@ -46,8 +46,11 @@ export function deliverStory(s:GameState,R:Rules){
     });
     if(!night)return;
     const published=s.feed?.posts.some(p=>p.material==='intro08'&&p.kind==='official'&&p.at<=absNow(s)&&Math.floor(p.at/1440)===32);
-    if(published)once('debut-photo',()=>mail(s,'debut-photo',s.group.name+' 첫 단체 사진 공개',
-      ['일신기획이 공식 계정에 '+s.members.map(m=>m.name).join('·')+'의 연습실 사진을 공개했다.'],true));
+    if(published)once('debut-photo',()=>{
+      const material=s.firstWeek08?.draft==='team'?'단체 연습 영상':'프로필 사진';
+      mail(s,'debut-photo',s.group.name+' 첫 '+material+' 공개',
+        ['일신기획이 공식 계정에서 '+s.group.name+' 멤버 '+s.members.map(m=>m.name).join('·')+'의 '+material+'을 공개했다.'],true);
+    });
     for(const id of ['d5.posted','d5.held','d5.react-good','d5.fan','d5.internal']){
       if(tutSeen(s,id)||!tutCond(s,R,tutScene(id)!.when))continue;
       if(id==='d5.fan'&&(!published||tutSeen(s,'d5.internal')))continue;
@@ -61,35 +64,35 @@ export function deliverStory(s:GameState,R:Rules){
   }
   if(s.day===40&&!tutSeen(s,'d6.visit'))once('clip',()=>link(s,'clip','T01',weeklyCopy(tutScene('d6.visit')!).lines.slice(11,22).filter(l=>tutCond(s,R,l.when))));
   if(s.day===48&&!tutSeen(s,'d7.report')){
-    mail(s,'report','주간 보고 · 연습실 대관과 다음 주 일정',record(view('d7.report').lines));
+    mail(s,'report','주간 보고 · 다음 주 담당자 확인',record(view('d7.report').lines));
     tutDone(s,R,'d7.report');
   }
   const {w08,w09,w10}=script;
   if(s.day===49&&(t.script||s.firstWeek08?.edition)&&!tutSeen(s,'w08'))once('salary',()=>{
-    mail(s,'salary','대관료 정산 · 급여 입금',w08.lines.slice(1,3).concat(w08.lines.slice(4,13)).concat(w08.lines.slice(22,28),w08.lines.slice(30,33)));
+    mail(s,'salary','입금 확인 요청 · 지난달 및 이번 달 대관료, 급여',w08.lines.slice(1,3).concat(w08.lines.slice(4,13)).concat(w08.lines.slice(22,28),w08.lines.slice(30,33)));
   });
   if(s.day===56&&s.members.some(m=>m.id==='T02')&&!tutSeen(s,'w09'))once('question',()=>{
     const v=view('w09');
-    mail(s,'interview','면접 일정 · 가능한 날짜 세 개',[w08.link.at(-1)!,...w09.lines.slice(0,4)]);
-    mail(s,'drive','외근 기록 · 태건이와 옮긴 상자',w09.lines.slice(4,34));
+    mail(s,'interview','면접 일정 회신 요청 · 화·수·목 중 택일',[w08.link.at(-1)!,...w09.lines.slice(0,4)]);
+    mail(s,'drive','외근 기록 · 상자 세 개 인계',w09.lines.slice(4,34));
     if(tutFlags(s)['c:w09.reply'])tutDone(s,R,'w09');
-    else link(s,'w09.question','T02',[{who:'T02',text:'매니저님, 아까 저랑 같이 상자 옮긴 애 있잖아요.'},...v.lines.slice(34)]);
+    else link(s,'w09.question','T02',[{who:'T02',text:'매니저님 혹시 아까 저랑 상자 나르던 친구 기억나세요?'},...v.lines.slice(34)]);
   });
   if(s.day===63&&(t.script||s.firstWeek08?.edition)&&!tutSeen(s,'w10')&&['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id)))once('estimate',()=>{
-    mail(s,'estimate','프로필 촬영 · 개인 사진 견적',w10.lines.slice(44,54));
-    mail(s,'shop','촬영 준비 · 숍에서',w10.lines.slice(0,44));
+    mail(s,'estimate','견적 검토 요청 · 개인 촬영 4인분',w10.lines.slice(44,54));
+    mail(s,'shop','촬영 준비 · 헤어 및 의상 확인',w10.lines.slice(0,44));
   });
   if(!night)return;
   const key=s.day===49?'w08':s.day===56?'w09':s.day===63?'w10':undefined;
   if(!key||tutSeen(s,key+'.link')||!(tutSeen(s,key)||key==='w09'&&tutFlags(s)['sent:question']))return;
   if(key==='w08'){
-    mail(s,'practice','연습 참관 · 준희 자리',w08.after.slice(2,25).concat(w08.after.slice(38)));
-    mail(s,'invite','면접 요청', ['안녕하세요. 지원하신 포지션의 면접 일정을 조율하고자 합니다. 가능하신 날짜를 회신해 주세요.']);
+    mail(s,'practice','연습 참관 메모 · 안준희 위치 확인',w08.after.slice(2,25).concat(w08.after.slice(38)));
+    mail(s,'invite','면접 요청', ['안녕하세요. 보내 주신 이력서를 보고 연락드립니다. 화·수·목 오전 10시 중 면접 가능한 날을 알려 주세요. 어려우시면 편하신 시간대를 함께 적어 주시면 됩니다.']);
   }
-  if(key==='w09')mail(s,'shoes','스튜디오 견적 수정 · 구두 세 켤레',w09.after);
+  if(key==='w09')mail(s,'shoes','견적 수정 요청 · 구두는 세 켤레만 부탁드립니다',w09.after);
   if(key==='w10'){
-    mail(s,'monitor','촬영 기록 · 모니터 앞에서',w10.lines.slice(66,115));
-    mail(s,'select','원본 687장 · 보정할 사진 다섯 장',w10.after.slice(0,15).concat(w10.after.slice(36)));
+    mail(s,'monitor','현장 메모 · 모니터 확인 및 촬영 순서',w10.lines.slice(66,115));
+    mail(s,'select','원본 687장 전달 · 보정할 다섯 장의 파일 번호를 알려 주세요',w10.after.slice(0,15).concat(w10.after.slice(36)));
   }
   link(s,key+'.link',key==='w08'?'T01':'T02',read(key==='w08'?w08.link.slice(0,-1):script[key].link));
   (t.flags??={})['s:'+key+'.link']='1';

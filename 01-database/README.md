@@ -1,5 +1,7 @@
 # DEBUT 데이터 찾기
 
+[첫 팀 108주 제작 예정 바이블](../04-scenario/first-team-108.md) · [주차별 제작 DB](../04-scenario/first-team-108.json) · 1~12주 배포 기준, 13~108주 제작 예정 144건
+
 [바이블](../00-bible/README.md) · [자료 목록 JSON](catalog.json) · [화면 키](screens.md) · [화면 JSON](screens.json) · [실화면 지도](../game/docs/plans/user-flow.md) · [승인 원문과 사례](../02-reference/README.md)
 
 원본은 아래 경로에서 관리한다. catalog.json의 path는 저장소 루트 기준이다. 분류는 주 담당 분야를 뜻한다. 예컨대 인장 원본은 CHARACTER의 프로필에서 찾고 화면 배치는 ART에서 확인한다.
