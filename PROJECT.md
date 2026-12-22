@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-22 · Claude · `store-one` · STORE 정리 · 구매 화면 · 설정 두 탭([DEC-202](06-decisions/decision-log.md)) 로컬 구현. 검수 · 배포 · 실기기 확인 전이라 단계 판정 유지.
+
 2026-12-22 · Codex · codex/weekend-voice · 주말 8편 실제 게임 연결. 첫 주 유지, 외출·약속 각 4편, 선택·재회 각 16갈래, 일요일 밤 보관함 및 저장 23→24. 기존 원고의 게임 연결로 사건 지도 합계 변화 없음.
 
 2026-12-22 · Codex · codex/weekend-voice 진행 중 · 매니저의 방 주말 이야기 8편 재집필. 09-handoff/weekend-stories-draft.md에 선택 16갈래와 재회 16갈래 수록. 사용자 검토 전이라 게임 데이터·제작 완료 수 변화 없음.
