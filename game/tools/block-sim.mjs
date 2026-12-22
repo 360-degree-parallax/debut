@@ -20,6 +20,10 @@ if (!OUT) { const {createServer} = await import('vite'); server = await createSe
 const load = async (p) => OUT ? require_(OUT + p.replace(/\.ts$/, '.js')) : server.ssrLoadModule(p);
 try {
 const { act, newStoryGame, R } = await load('/src/game.ts');
+// ROOM=1: 주말을 실제 화면처럼 「매니저의 방」 한 번으로. ROOMXP=old면 DEC-207 전 값
+const ROOM = !!process.env.ROOM;
+const { roomDay, roomView } = await load('/src/core/weekend-room.ts');
+if (process.env.ROOMXP === 'old') R.weekendRoom.xp = { outing: R.weekPlan.outingXp, meeting: R.weekPlan.meetingXp, study: R.weekPlan.studyXp };
 const { scheduleFocus, focusPrompt, resolveFocus, rememberShoot } = await load('/src/core/week-choice.ts');
 const { ensureHand } = await load('/src/core/hand.ts');
 const { serialize, deserialize } = await load('/src/core/save.ts');
@@ -273,6 +277,18 @@ function run(seed) {
       yearTick();
       housekeeping();
       ensureHand(s, R);
+      if (ROOM && roomDay(s, R)) {
+        out.weekendDays++;
+        const day = s.day;
+        act.weekendRoom.open(s);
+        if (s.weekendRoom.now.stage === 'news') act.weekendRoom.go(s);
+        const v = roomView(s);
+        if (v?.a && !v.now.gain && v.now.stage === 'scene' && act.weekendRoom.answer(s, v.answers.length ? 0 : -1)) out.roomGains = (out.roomGains ?? 0) + 1;
+        else if (v?.now.gain && v.now.week === Math.floor(day / 7) && v.now.stage === 'night') { /* 바로 다녀온 소식 */ }
+        hooks.finish(s); night(s); act.endDay(s);
+        if (s.day === day) throw Error('room ' + day + ' ' + s.phase);
+        continue;
+      }
       if (personalDay(s)) {
         out.weekendDays++;
         const day = s.day;
@@ -333,6 +349,8 @@ function run(seed) {
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
   out.end = snap(s);
+  out.managerXp = Math.round(Object.values(s.manager.xp ?? {}).reduce((a, b) => a + b, 0) * 10) / 10;
+  out.managerSkills = Object.values(s.manager.skills ?? {}).reduce((a, b) => a + b, 0);
   tally(); out.inc = {};
   for (const [id, status] of seen.values()) { const c = (out.inc[id] ??= { done: 0, expired: 0, open: 0 }); c[status]++; }
   const a = s.activity;

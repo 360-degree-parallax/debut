@@ -5,15 +5,19 @@
       "d1.dm",
       "d1.group",
       "d2.morning",
-      "d2.office",
-      "w02.lesson",
-      "w02.lyrics",
-      "w02.monitor"
+      "d2.office"
     ],
     "8": [
       "d3.time-a",
       "d3.time-b",
-      "d3.none"
+      "d3.none",
+      "w02.lesson"
+    ],
+    "9": [
+      "w02.lyrics"
+    ],
+    "10": [
+      "w02.monitor"
     ],
     "14": [
       "d1.greet",
@@ -59,7 +63,9 @@
       "d2.junhee"
     ],
     "8": [
-      "d3.front",
+      "d3.front"
+    ],
+    "10": [
       "w02.office",
       "w02.link"
     ],
