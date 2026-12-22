@@ -1,8 +1,10 @@
 # DEBUT 본편 마일스톤
 
-2026-12-22 · Codex · codex/after-broadcast 진행 중 · 성장·방송·팬 반응 연결. 기계 검증은 game/tests/after-density.test.ts의 12·108주 입력 모형과 개별 단위 검사로 분리한다. 실제 24개월 플레이 판정은 보류하며 M1~5 체크와 합계는 유지한다.
+2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.
 
 2026-12-22 · Claude · 음악방송 날 화면 [DEC-204](06-decisions/decision-log.md) 기획 확정, 개발 시작. 화면이 아직 게임에 없어 단계 판정 유지.
+
+2026-12-22 · Codex · codex/after-broadcast 진행 중 · 성장·방송·팬 반응 연결. 기계 검증은 game/tests/after-density.test.ts의 12·108주 입력 모형과 개별 단위 검사로 분리한다. 실제 24개월 플레이 판정은 보류하며 M1~5 체크와 합계는 유지한다.
 
 2026-12-22 · Claude → Codex · 주말 이야기 8편 [초안 인계](09-handoff/weekend-stories-draft.md). 다음 검수는 말투 확정과 갈래 통독. 게임 반영 전이라 단계 판정 유지.
 
