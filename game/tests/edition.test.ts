@@ -1,7 +1,7 @@
 // 첫 출시 유료판(DEC-189 · 190): 무료 구간 경계 · 소유 · 배속 · 무료판(free) 동작 유지.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
-import { canChooseSpeed, FULL_EDITION, needsPurchase, owned, salePrice } from '../src/core/edition';
+import { canChooseSpeed, freeWeeks, FULL_EDITION, needsPurchase, owned, resumeWeek, salePrice } from '../src/core/edition';
 import { ensureHand } from '../src/core/hand';
 import { serialize, deserialize } from '../src/core/save';
 import { draft } from '../src/core/studio';
@@ -48,6 +48,13 @@ describe('유료판 규칙', () => {
     expect(rel.price).toBe(12800);
     expect(salePrice(rel)).toBe(9800);
     expect(salePrice({ ...rel, launchActive: false })).toBe(12800);
+  });
+  it('무료 4주 · 전체 108주(가안), 이어 할 주차는 저장에서', () => {
+    expect(freeWeeks(rel)).toBe(4);
+    expect(rel.totalWeeks).toBe(108);
+    expect(resumeWeek({ day: 27, phase: 'night' })).toBe(5);
+    expect(resumeWeek({ day: 28, phase: 'morning' })).toBe(5);
+    expect(resumeWeek({ day: 9, phase: 'morning' })).toBe(2);
   });
   it('day 27은 무료, day 28부터 구매 필요, 산 계정은 통과', () => {
     const w = newWallet();

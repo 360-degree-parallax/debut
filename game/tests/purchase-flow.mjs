@@ -12,17 +12,20 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
   const url=new URL('?dev&layoutProbe&freeze&seed=12345&editiongate',server.resolvedUrls.local[0]).href;
-  async function open(store){
-    const p=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});
+  async function open(store,motion='reduce',pass){
+    const p=await browser.newPage({viewport:{width:844,height:390},reducedMotion:motion});
     p.setDefaultTimeout(10000);
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
-    if(store)await p.addInitScript(()=>{
-      let owned=false;
-      window.debutStoryStore={status:async()=>({owned,price:'₩9,800'}),purchase:async()=>{},restore:async()=>{owned=true}};
-    });
+    // store: true = 복원하면 소유 · 'fail' = 구매 실패 · 'none' = 복원해도 없음 · 'owned' = 처음부터 소유
+    if(store)await p.addInitScript((kind)=>{
+      let owned=kind==='owned';
+      const fail=async()=>{throw new Error('x')};
+      window.debutStoryStore={status:async()=>({owned,price:'₩9,800'}),
+        purchase:kind==='fail'?fail:async()=>{},restore:async()=>{if(kind===true)owned=true}};
+    },store);
     await p.goto(url,{timeout:60000});
     await p.locator('.start-photo').waitFor({timeout:60000});
-    await p.evaluate(async()=>{
+    await p.evaluate(async(pass)=>{
       localStorage.clear();
       const {act,newStoryGame,enterMain,R}=await import('/src/game.ts');
       const {serialize}=await import('/src/core/save.ts');
@@ -32,8 +35,10 @@ try{
       enterMain(s);
       s.day=27;s.phase='night';s.minute=1260;s.studio=null;
       if(buildMonthReport(s,R,[])?.month!==1)throw new Error('첫 달 정산 없음');
+      // 첫 월말 평가의 공개 결과(통과 / 미통과) 문장 확인용
+      if(pass!==undefined)s.opening.evals=[{step:0,day:27,debut:false,seen:true,pass,avg:pass?40:20,target:30}];
       localStorage.setItem('debut-save',serialize(s));
-    });
+    },pass);
     await p.goto(url,{timeout:60000});
     await p.addStyleTag({content:'.devdock{display:none!important}'});
     return {p,errors};
@@ -77,6 +82,13 @@ try{
     await p.evaluate(async()=>{const {tryStartDay}=await import('/src/ui/vigor-store.ts');if(tryStartDay(28))throw new Error('사지 않았는데 28일이 열림')});
     await p.locator('[data-buy]').click();
     await p.locator('[data-buy-trial]').click();
+    // 산 직후: 여섯 칸 → 「모두 열렸어요」 → 다음 주차 이어 하기
+    await p.locator('[data-buy-resume]').waitFor();
+    assert.equal(await p.locator('.buy-tiles li').count(),6);
+    assert.match(await p.locator('[data-buy-resume]').innerText(),/^5주차 이어 하기$/);
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/flow-unlocked.png'});
+    await p.locator('[data-buy-resume]').click();
+    assert.equal(await p.locator('[data-purchase]').count(),0);
     await p.reload();
     assert.equal(await p.evaluate(async()=>(await import('/src/ui/vigor-store.ts')).tryStartDay(28)),true);
     console.log('막힘 → 시험판 → 새로고침 뒤 소유 OK');
@@ -93,8 +105,64 @@ try{
     await p.locator('.buy-pending').waitFor();
     assert.equal(await p.locator('[data-purchase]').count(),1,'확인되지 않은 구매로 열리면 안 됨');
     await p.locator('[data-buy-restore]').click();
+    await p.locator('[data-buy-resume]').click();
     await p.locator('[data-purchase]').waitFor({state:'detached'});
     assert.deepEqual(errors,[]);
-    console.log('판매처 연결 · 미확인 구매 거절 · 복원 OK');
+    console.log('판매처 연결 · 미확인 구매 거절 · 복원 → 열림 화면 OK');
+    await p.close();
+  }
+  // 판매처 실패 · 복원할 기록 없음: 화면에 남고 안내만
+  {
+    const {p,errors}=await open('fail');
+    await closeReport(p);
+    await p.locator('[data-buy]:enabled').waitFor();
+    await p.locator('[data-buy]').click();
+    await p.locator('.buy-pending').waitFor();
+    assert.match(await p.locator('.buy-pending').innerText(),/확인하지 못했어요/);
+    await p.locator('[data-buy-restore]:enabled').click();
+    assert.equal(await p.locator('[data-purchase]').count(),1);
+    assert.equal(await p.locator('[data-unlocked]').count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('판매처 실패 OK');
+    await p.close();
+  }
+  {
+    const {p}=await open('none');
+    await closeReport(p);
+    await p.locator('[data-buy-restore]:enabled').click();
+    await p.getByText('복원할 구매 기록을 찾지 못했어요.').waitFor();
+    console.log('복원 없음 OK');
+    await p.close();
+  }
+  // 이미 산 상태(상태 확인만으로 확인): 열림 화면 없이 바로 닫힘
+  {
+    const {p,errors}=await open('owned');
+    await closeReport(p);
+    await p.waitForTimeout(600);
+    assert.equal(await p.locator('[data-purchase]').count(),0);
+    assert.equal(await p.locator('[data-unlocked]').count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('이미 산 상태 → 바로 닫힘 OK');
+    await p.close();
+  }
+  // 예고: 저절로 넘어감 → 작은 그림을 누르면 멈춤. 움직임 줄이기에서는 넘어가지 않음. 평가 통과 · 미통과 문장
+  for(const [motion,pass] of [['no-preference',true],['reduce',false]]){
+    const {p,errors}=await open(false,motion,pass);
+    await closeReport(p);
+    await p.locator('.buy-reel').waitFor();
+    const scene=()=>p.locator('.buy-reel').getAttribute('data-scene');
+    assert.equal(await scene(),'debut');
+    assert.match(await p.locator('.buy-result').innerText(),pass?/통과/:/마쳤어요/);
+    await p.waitForTimeout(3100);
+    if(motion==='reduce'){assert.equal(await scene(),'debut');assert.equal(await p.locator('.buy-reel').getAttribute('data-auto'),'off')}
+    else{
+      assert.equal(await scene(),'album');
+      await p.locator('[data-thumb=anniversary]').click();
+      await p.waitForTimeout(3100);
+      assert.equal(await scene(),'anniversary','누른 뒤에는 멈춰야 함');
+    }
+    assert.deepEqual(errors,[]);
+    console.log('예고',motion,'· 평가',pass?'통과':'미통과','OK');
+    await p.close();
   }
 }finally{await browser?.close();await server.close()}
