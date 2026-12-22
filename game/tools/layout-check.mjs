@@ -1876,8 +1876,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await clockPause(page); // 방 안 ＋ 확인까지 시계를 멈춤(시간이 흘러 답할 톡 · 사건이 새로 생기지 않게)
   await openLink(page, '.chat-room[data-room^="T"]');
   // 멤버 1:1 방만 고름(＋ 먼저 보내기는 단톡 · 대표 · 졸업 방에 없음). 목록 맨 위 방은 시간 · 안 읽음에 따라 바뀜(새 연락 묶음은 미리보기라 제외)
-  await page.locator('.chat-room[data-room^="T"]').first().click();
-  await page.waitForTimeout(120);
+  // 더 답이 오지 않는 방(먼저 연락하기 · 답장이 없음)은 건너뜀
+  const tRooms = await page.locator('.chat-room[data-room^="T"]:not([disabled])').count();
+  for (let i = 0; i < tRooms; i++) {
+    await page.locator('.chat-room[data-room^="T"]:not([disabled])').nth(i).click();
+    await page.waitForTimeout(120);
+    if (await page.locator('[data-lk-first]:enabled, .chat-opts:not(.chat-first) .chat-opt').count() || i === tRooms - 1) break;
+    await chatBack(page);
+  }
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
   // 먼저 보내기는 멤버 방 안 선택지(DEC-099): 답할 톡 · 사건이 있으면 먼저 답하고(입력 중 연출을 기다림) → 종류 선택지(효과 한 줄) → 하나 보냄
   for (let i = 0; i < 8 && !(await page.locator('[data-lk-first]:enabled').count()); i++) {
@@ -1979,6 +1985,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         });
         if (hit) errs.push(`채팅 여러 번: ${hit === 'bubble' ? '말풍선끼리' : '말풍선 칸이 선택지와'} 겹침 (${day + 1}일째 · 방 ${r + 1})`);
         await closeUrgent(); await closeLife();
+        for (let t = 0; t < 4 && (await page.locator('.modal').count()); t++) { await closeResult(); await closeUrgent(); await closeLife(); }
         await page.locator('.chat-back').click();
         if (!(await page.locator('.chat-room').first().isVisible())) errs.push(`채팅 여러 번: 방에서 뒤로 가도 방 목록이 안 보임 (${day + 1}일째 · 방 ${r + 1})`);
       }

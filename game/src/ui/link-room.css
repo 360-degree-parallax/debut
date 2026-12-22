@@ -108,6 +108,8 @@
 .wrap.app.tab-chat .lkx .lkx-answer-row .lk-chip:disabled{opacity:.45}
 .wrap.app.tab-chat .lkx .lkx-answer-row.stack{flex-direction:column;align-items:stretch}
 .wrap.app.tab-chat .lkx .lkx-answer-row.stack .lk-chip{width:100%}
+/* 낮은 화면에서 답장이 셋 이상이면 두 칸씩: 위아래로 다 쌓으면 화면 밖으로 밀림 */
+@media (max-height:340px){.wrap.app.tab-chat .lkx .lkx-answer-row.stack:has(>:nth-child(3)){display:grid;grid-template-columns:1fr 1fr}}
 
 .lkx-next{flex:none;align-self:flex-end;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0 14px 0 6px;border-radius:22px;border:1.5px solid #bafffc;background:#1c1236;color:#f6f1ff;font-weight:700;font-size:13px}
 
