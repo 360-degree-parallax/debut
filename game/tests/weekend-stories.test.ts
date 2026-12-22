@@ -1,3 +1,4 @@
+import { SAVE_VERSION } from '../src/core/model';
 import {it,expect} from 'vitest';
 import {act,newStoryGame,R,F} from '../src/game';
 import {selectActivity,doActivity,answerWeekendStory,finishWeekendStory,weekendShelf,pendingWeekendScene,weekendStage,weekendInvite,answerWeekend} from '../src/core/weekend';
@@ -77,7 +78,7 @@ it('preserves the pending weekend reply and broadcast history from a version 23 
    moment:{day:9,kind:'radio',id:'radio:9',lines:['방송국에서 연락 왔어요.']},
  };
  const saved=deserialize(JSON.stringify({...old,version:23}));
- expect(saved.version).toBe(24);
+ expect(saved.version).toBe(SAVE_VERSION);
  expect(saved.pendingScene).toEqual(old.pendingScene);
  expect(saved.afterBroadcast).toEqual(old.afterBroadcast);
  expect(pendingWeekendScene(saved)?.lines).toEqual(pendingWeekendScene(old)?.lines);

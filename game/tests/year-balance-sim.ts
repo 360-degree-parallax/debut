@@ -10,6 +10,7 @@ import { dormFee, dormLevel, dormMax, fanCost, fanGateOpen, openFanEvent, upgrad
 import { answerTier, chooseCut, cutOptions, ensureOps, financeOptions, fixedPerMonth, takeFinance } from '../src/core/company';
 import { closeMock, forecastBucket, mockOpen } from '../src/core/signpost';
 import { pendingActivity, markSeen } from '../src/core/activity';
+import { finishShowDay } from '../src/core/stage-day';
 import { fandomNameDue } from '../src/core/fixed4';
 import { placeFixed, programsFor, SLOTS } from '../src/core/hand';
 import { isLocked } from '../src/core/activity';
@@ -486,7 +487,7 @@ function housekeeping(ctx: Ctx): void {
     const bv = bondView(st); // 관계 장면 B01~B18: 첫 답으로 넘김(수치 영향 없음)
     if (bv) { if (!bv.done) act.life.bondPick(st, bv.choices[0]!.id); act.life.bondClose(st); did = true; }
     const pa = pendingActivity(st);
-    if (pa) { markSeen(st, pa.kind); did = true; }
+    if (pa) { if (pa.kind === 'show') finishShowDay(st, R); else markSeen(st, pa.kind); did = true; }
     const bestParts = () => {
       const draft: Record<string, Record<string, string>> = {};
       for (const ax of PART_AXES) {

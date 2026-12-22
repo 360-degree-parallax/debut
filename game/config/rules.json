@@ -1627,6 +1627,15 @@
   },
   "activity": {
     "_about": "활동기(DEC-085 · DEC-090): 공백 → 대표가 컴백 날짜 → 준비 6주 → 쇼케이스 → 활동 4주 → 결산 → 공백. 엔진은 src/core/activity.ts, 글 · 일정 업무 · 가상 방송 이름은 data/activity.json. 숨은 값(멤버별 대중 인지 · 코어팬 · 앨범 완성도)은 화면에 숫자로 나가지 않음. 모두 가안.",
+    "stageDay": {
+      "value": {
+        "pickMotivation": 2, "firstPickMotivation": 4, "pubShare": 0.5,
+        "win": { "motivation": 4, "popularity": 1, "firstMotivation": 8, "firstPopularity": 2 },
+        "boardPerWeek": 2, "lockerPerWeek": 1, "lowMotivation": 35, "relationJump": 8, "plentyStamina": 60
+      },
+      "status": "가안",
+      "source": "DEC-204(2026-12-22 사용자) 음악방송 날 화면. 엔딩에 잡힌 멤버 의욕(이번 활동 처음이면 더), 대중 인지는 센터 몫의 pubShare만 옮김(총량 그대로). 1위 보상은 없던 것을 새로 넣은 가안. boardPerWeek = 이번 주 순위 카드를 저절로 띄우는 횟수, lockerPerWeek = 대기실 횟수, lowMotivation · relationJump = 대기실 조건(낮은 의욕 · 이번 주 호감도 · 신뢰도 · 경계심이 이만큼 바뀜). plentyStamina = 「체력이 넉넉해요」 이유를 쓰는 체력. 값은 모두 가안"
+    },
     "cycle": {
       "value": {
         "firstGapDays": 135,

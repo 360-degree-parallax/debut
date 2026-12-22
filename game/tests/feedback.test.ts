@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { feedbackKeyboardBox, feedbackPosition } from '../src/feedback-rail';
+import { feedbackKeyboardBox, feedbackPosition, readFeedbackSpot } from '../src/feedback-rail';
 import { issueDraft, editedDevice, readReportDevice, reportEndpoint, sendReport, type Report } from '../src/feedback';
 
 const sample: Report = {
@@ -52,12 +52,17 @@ describe('feedback device and private transport', () => {
 
 describe('floating feedback button', () => {
   it('keeps the full 44px target inside the safe edges after rotation', () => {
-    expect(feedbackPosition(844,390,false,[0,34,0,0])).toMatchObject({left:758});
-    expect(feedbackPosition(390,844,true,[47,0,34,0])).toMatchObject({top:758});
+    expect(feedbackPosition(844,390,false,[0,34,0,0])).toMatchObject({left:8,top:173});
+    expect(feedbackPosition(844,390,false,[0,0,0,34])).toMatchObject({left:42});
+    expect(feedbackPosition(390,844,true,[47,0,34,0])).toMatchObject({top:55});
     expect(feedbackPosition(390,844,true,[47,0,34,0],{x:-20,y:500}))
       .toMatchObject({left:52,top:55});
     expect(feedbackPosition(568,320,false,[0,20,10,0],{x:700,y:500}))
       .toMatchObject({left:496,top:258});
+  });
+  it('remembers a dragged spot and ignores broken values', () => {
+    expect(readFeedbackSpot('{"x":0.5,"y":0.2}')).toEqual({x:.5,y:.2});
+    for (const bad of [null,'','{','{"x":2,"y":0}','{"x":"1","y":0}','[]']) expect(readFeedbackSpot(bad)).toBeUndefined();
   });
   it('uses matching physical and game axes for the keyboard, without putting chrome over the game', () => {
     expect(feedbackKeyboardBox({width:524,height:320},{top:16,height:176},.8,false))
