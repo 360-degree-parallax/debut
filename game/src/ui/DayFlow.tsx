@@ -26,6 +26,7 @@ import {DayScene} from './DayScene';
 import {Studio} from './Studio';
 import {PickHead} from './DayParts';
 import {WordReview} from './pulse/WordReview';
+import {WeekReaction,weekReactionReady} from './pulse/WeekReaction';
 import {StudioEvent,AfterMoment} from './WorkSummary';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
@@ -129,6 +130,7 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
   const [week,setWeek]=useState(false);
   const [talk,setTalk]=useState('');
   const [review,setReview]=useState('');
+  const [reaction,setReaction]=useState(false);
   const [extra,setExtra]=useState<''|'story'|'after'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   useShellRequest(['weekly'],()=>setWeek(true));
@@ -174,12 +176,16 @@ export function DayScreen({s,run,todo}:{s:GameState;run:Run;todo?:{key:string;te
   const moment=!story&&!blocked&&!after?quietMoment(s):undefined;
   const next=()=>{
     if(approvals.length){setReview(approvals[0]!.id);return} // 오늘 마감 게시물을 검수하기 전에는 날을 넘기지 않음
+    // DEC-199: 금요일 「주말로」 앞에 읽을 팬 반응이 있으면 한 장
+    if(friday&&!reaction&&weekReactionReady(s)){setToast(undefined);setTalk('');setReaction(true);return}
+    setReaction(false);
     const from=s.day;
     setToast(undefined);setTalk('');
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);act.week.next(x,from,d=>tryStartDay(d))});
   };
   return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')} data-day={day}
     style={friday?undefined:{'--df-art':'url("'+url(art[day]!)+'")'}}>
+    {reaction&&<WeekReaction s={s} next={next}/>}
     <Head s={s}><Goals s={s}/></Head>
     {friday&&<ol class="df-cuts">{Array.from({length:5},(_,d)=>{
       const cut=cuts.find(c=>c.day%7===d),name=dayName(s,R,w,w.week*7+d);

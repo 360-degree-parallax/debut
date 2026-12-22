@@ -14,7 +14,7 @@ export function WeekReaction({s,next}:{s:GameState;next:()=>void}){
   const cells:[string,string][]=[];
   if(row.followers!=null)cells.push([W.followers,row.followers.toLocaleString('ko-KR')+(delta===null?'':' ('+(delta>0?'+':'')+delta.toLocaleString('ko-KR')+')')]);
   cells.push([W.fresh,String(fresh)],[W.cheer,String(tags[0]??0)],[W.blame,String(tags[2]??0)]);
-  return <div class="wkr" role="dialog" aria-modal="true" aria-label={W.title}>
+  return <div class="wrx" role="dialog" aria-modal="true" aria-label={W.title}>
     <h2>{W.title}</h2>
     <dl>{cells.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     {top&&<figure><figcaption>{W.voices} · {top.author}</figcaption><blockquote>{top.text}</blockquote><small>♥ {top.likes.toLocaleString('ko-KR')}</small></figure>}
