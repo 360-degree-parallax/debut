@@ -187,9 +187,9 @@ try {
   await button('멤버 글 검수');
   await compare('pulse');
   await start('night');
-  await button('게시물 검수');
+  await button('하루 마치기');
   await attempt('overlay', () => shot('overlay'));
-  await p.locator('.wf-line').first().click();
+  await p.locator('.end-day [data-end=review] button').first().click();
   await compare('home');
 
   // ── 주말 ──

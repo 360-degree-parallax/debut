@@ -62,6 +62,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     }
     return { ...s, version: 17, week, facilities, career };
   },
+  // 19 → 20: 확인 전 결과 창 · 주말 장면은 선택 칸 — 판 번호만 올림
+  19: (s) => ({ ...s, version: 20 }),
   // 저장된 표시 점수만 변환한다. 실력 원값 · 잠재력 · 실제 보상은 그대로 둔다.
   18: (s:GameState) => {
     for(const book of Object.values(s.firstTakes??{})){

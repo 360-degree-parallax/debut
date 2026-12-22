@@ -13,7 +13,8 @@ import { BUDGET_TEXT } from '../core/budget-state';
 import { conceptMeetingView, roleMeetingView } from '../core/concept';
 import type { GameState } from '../core/model';
 import type { PartRank } from '../core/profile';
-import { PART_AXES, partsOf, type PartAxis, type RoleDraft } from '../core/team';
+import { PART_AXES, partsOf, roleMissing, type PartAxis, type RoleDraft } from '../core/team';
+import { render } from '../text/josa';
 import { act, R } from '../game';
 import './people.css';
 import './team.css';
@@ -24,16 +25,19 @@ import { MeetingScene } from './MeetingScene';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Parts = Record<PartAxis, Record<string, PartRank>>;
-const NEXT: Record<PartRank, PartRank> = { 서브: '리드', 리드: '메인', 메인: '서브' };
+const RANKS: PartRank[] = ['서브', '리드', '메인'];
 
-/** 파트 표: 축마다 멤버 칩을 누르면 서브 → 리드 → 메인. 메인은 한 명(새로 메인이 되면 먼저 메인은 서브로). */
+/** 파트 표: 축마다 멤버별로 서브 · 리드 · 메인을 바로 고름. 메인은 한 명(새로 메인이 되면 먼저 메인은 서브로, 바뀐 것을 한 줄로 알림). */
 function PartRows({ s, parts, set }: { s: GameState; parts: Parts; set: (p: Parts) => void }) {
   const axes = roleMeetingView(s).axes;
-  const tap = (ax: PartAxis, id: string) => {
+  const [moved, setMoved] = useState<{ axis: string; name: string } | null>(null);
+  const pick = (ax: PartAxis, id: string, rank: PartRank) => {
     const row = { ...parts[ax] };
-    const nx = NEXT[row[id] ?? '서브'];
-    if (nx === '메인') for (const k of Object.keys(row)) if (row[k] === '메인') row[k] = '서브';
-    row[id] = nx;
+    let old: string | undefined;
+    if (rank === '메인') for (const k of Object.keys(row)) if (k !== id && row[k] === '메인') { row[k] = '서브'; old = k; }
+    row[id] = rank;
+    const name = s.members.find((m) => m.id === old)?.name;
+    setMoved(name ? { axis: ax, name } : null);
     set({ ...parts, [ax]: row });
   };
   return (
@@ -41,16 +45,20 @@ function PartRows({ s, parts, set }: { s: GameState; parts: Parts; set: (p: Part
       {axes.map((ax) => (
         <div key={ax.key} class="tm-row" role="group" aria-label={`${ax.label} 파트`}>
           <span class="tm-label">{ax.label}</span>
-          <div class="tm-chips">
+          <div class="tm-segs">
             {s.members.map((m) => {
               const r = parts[ax.key][m.id] ?? '서브';
               return (
-                <button key={m.id} class={`tm-chip r-${r === '메인' ? 'main' : r === '리드' ? 'lead' : 'sub'}`} aria-pressed={r !== '서브'} onClick={() => tap(ax.key, m.id)}>
-                  {m.name}<small>{r}</small>
-                </button>
+                <div key={m.id} class="tm-seg" role="radiogroup" aria-label={`${m.name} ${ax.label} 파트`}>
+                  <b>{m.name}</b>
+                  {RANKS.map((rank) => (
+                    <button key={rank} type="button" role="radio" aria-checked={r === rank} onClick={() => pick(ax.key, m.id, rank)}>{rank}</button>
+                  ))}
+                </div>
               );
             })}
           </div>
+          {moved?.axis === ax.key && <p class="tm-moved" role="status">{render('{이름:은/는}', { 이름: moved.name })} 서브로 바뀌었어요.</p>}
         </div>
       ))}
     </div>
@@ -86,7 +94,8 @@ export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
   const [center, setCenter] = useState<string | null>(null);
   const [parts, setParts] = useState<Parts>(() => emptyParts(s));
   const [err, setErr] = useState<string | null>(null);
-  const ready = !!leader && !!center && PART_AXES.every((ax) => Object.values(parts[ax]).includes('메인'));
+  const missing = roleMissing({ leader, center, parts }, v.axes);
+  const ready = !missing.length;
   const submit = () => {
     const d: RoleDraft = { leader, center, parts };
     run((x) => { const e = act.team.roles(x, d); setErr(e); });
@@ -101,9 +110,10 @@ export function RoleMeeting({ s, run }: { s: GameState; run: Run }) {
         <ul class="tm-hints">{v.hints.map((h, i) => <li key={i}>{h}</li>)}</ul>
         <PickRow s={s} label="리더" value={leader} set={(id) => { setLeader(id); setErr(null); }} />
         <PickRow s={s} label="센터" value={center} set={(id) => { setCenter(id); setErr(null); }} />
-        <p class="muted small tm-help">파트: 이름을 누를 때마다 서브 → 리드 → 메인. 메인은 한 명.</p>
+        <p class="tm-help">파트마다 메인은 한 명. 새로 정하면 원래 메인은 서브가 돼요.</p>
         <PartRows s={s} parts={parts} set={(p) => { setParts(p); setErr(null); }} />
         {err && <p class="err small" role="alert">{err}</p>}
+        {!ready && <p class="tm-missing" role="status">아직 정할 것: {missing.join(' · ')}</p>}
         <button class="primary wide tm-ok" disabled={!ready} onClick={submit}>이대로 정하기</button>
       </>
     </MeetingScene>

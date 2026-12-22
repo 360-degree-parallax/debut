@@ -1546,7 +1546,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const rowsS = page.locator('.tm-roles .tm-row');
       await rowsS.nth(0).locator('.tm-chip').first().click();
       await rowsS.nth(1).locator('.tm-chip').nth(1).click();
-      for (let i = 2; i < 5; i++) for (let k = 0; k < 2; k++) await rowsS.nth(i).locator('.tm-chip').nth(i - 2).click();
+      for (let i = 2; i < 5; i++) await rowsS.nth(i).locator('.tm-seg').nth(i - 2).locator('button').nth(2).click(); // 셋째 = 메인
       await page.locator('.tm-roles .tm-ok').click();
       await page.waitForTimeout(80);
     } else errs.push('편곡 뒤 역할 회의가 안 열림');
@@ -1581,7 +1581,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const rowsR = page.locator('.tm-roles .tm-row');
     await rowsR.nth(0).locator('.tm-chip').first().click();
     await rowsR.nth(1).locator('.tm-chip').nth(1).click();
-    for (let i = 2; i < 5; i++) for (let k = 0; k < 2; k++) await rowsR.nth(i).locator('.tm-chip').nth(i - 2).click();
+    for (let i = 2; i < 5; i++) await rowsR.nth(i).locator('.tm-seg').nth(i - 2).locator('button').nth(2).click(); // 셋째 = 메인
     await rec('역할 회의(고름)');
     await page.locator('.tm-roles .tm-ok').click();
     await page.waitForTimeout(60);
