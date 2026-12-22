@@ -1,15 +1,18 @@
-// 유료판 구매 화면(DEC-189 · 190). 실제 결제는 아직 없음: 사기를 눌러도 결제 · 카드 정보 입력이 없고, 시험판 이어 하기만 있음.
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+// 유료판 구매 화면(DEC-189 · 190). 판매처(window.debutStoryStore, #329)가 연결되면 그쪽에서 가격 · 구매 · 복원을 받고,
+// 없으면 사기를 눌러도 결제 · 카드 정보 입력이 없고 시험판 이어 하기만 있음.
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import T from '../../data/edition-ui.json';
-import { salePrice } from '../core/edition';
+import { resolveStory, salePrice, type StoryStore } from '../core/edition';
 import type { GameState } from '../core/model';
 import { points } from '../core/points';
 import { R } from '../game';
 import { portraitUrl } from './Face';
-import { grantTrial, release } from './edition-store';
+import { grantBought, grantTrial, release } from './edition-store';
 import { useBack } from './navigation';
 import { PRACTICE_GROUP_VN_ART } from './StoryArt';
 import './purchase.css';
+
+declare global { interface Window { debutStoryStore?: StoryStore } }
 
 const won = (n: number) => n.toLocaleString('ko-KR') + '원';
 
@@ -24,6 +27,22 @@ export function Purchase({ s, onClose }: { s: GameState; onClose: () => void }) 
   const [asked, setAsked] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const r = release(), price = salePrice(r), line = resultLine(s);
+  const store = window.debutStoryStore;
+  const [offer, setOffer] = useState('');
+  const [busy, setBusy] = useState(!!store);
+  const [message, setMessage] = useState('');
+  const check = async (action: 'status' | 'purchase' | 'restore') => {
+    if (!store) return;
+    setBusy(true);
+    try {
+      const got = await resolveStory(store, action);
+      if (got.owned === true) { grantBought(); onClose(); return; }
+      setOffer(got.price ?? '');
+      setMessage(action === 'status' ? '' : action === 'restore' ? T.restoreNone : T.buyNone);
+    } catch { setMessage(T.storeError); } finally { setBusy(false); }
+  };
+  useEffect(() => { void check('status'); }, []);
+  const label = offer || won(price);
   useBack('overlay', onClose, 20);
   useLayoutEffect(() => {
     const el = ref.current!;
@@ -38,16 +57,21 @@ export function Purchase({ s, onClose }: { s: GameState; onClose: () => void }) 
         <div class="buy-body">
           <h2 tabIndex={-1}>{T.head}</h2>
           {line && <p class="buy-result">{line}</p>}
+          <p class="buy-next">{T.next}</p>
           <h3>{T.includedHead}</h3>
           <ul>{T.included.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
         <div class="buy-actions">
-          <p class="buy-price">{price !== r.price && <s>{won(r.price)}</s>}<b>{won(price)}</b></p>
+          <p class="buy-price">{!offer && price !== r.price && <s>{won(r.price)}</s>}<b>{label}</b></p>
           {asked && <p class="buy-pending" role="status">{T.pending}</p>}
-          {asked
+          {message && <p class="buy-pending" role="status">{message}</p>}
+          {store
+            ? <button class="buy-main" data-buy disabled={busy} onClick={() => check(offer ? 'purchase' : 'status')}>{busy ? T.checking : offer ? T.buy.replace('{n}', label) : T.retry}</button>
+            : asked
             ? <button class="buy-main" data-buy-trial onClick={() => { grantTrial(); onClose(); }}>{T.trial}</button>
             : <button class="buy-main" data-buy onClick={() => setAsked(true)}>{T.buy.replace('{n}', won(price))}</button>}
           <button class="buy-later" data-buy-later onClick={onClose}>{T.later}</button>
+          {store && <button class="buy-later" data-buy-restore disabled={busy} onClick={() => check('restore')}>{T.restore}</button>}
           <p class="buy-note">{T.laterNote}</p>
         </div>
       </div>

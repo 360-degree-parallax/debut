@@ -1,5 +1,6 @@
 // 첫 출시 판(DEC-189 · 190): 한 번 사는 유료판. 무료 구간은 첫 월말 평가 결과를 본 날까지, 산 뒤에는 추가 결제 없음.
 // 화면 · 시계 · 브라우저 API 없음. 소유는 계정 단위(지갑 unlocks)라 새 판을 시작해도 남는다.
+import type { GameState } from './model';
 import { canSpeedUp, hasUnlock, type Wallet, type WalletRules } from './wallet';
 
 export interface ReleaseRules {
@@ -22,3 +23,25 @@ export const needsPurchase = (nextDay: number, w: Wallet, r: ReleaseRules) =>
 export const canChooseSpeed = (w: Wallet, r: ReleaseRules, wallet: WalletRules) =>
   r.mode === 'paid' || canSpeedUp(w, '', wallet);
 export const salePrice = (r: ReleaseRules) => (r.launchActive ? r.launchPrice : r.price);
+
+/** 첫 월말 평가와 정산을 모두 닫았는가 = 무료 체험이 끝난 때(#329). 이때 구매 화면을 한 번 보여 줌. */
+export function trialComplete(s:GameState):boolean{
+  if(s.opening?.flow!=='fixed4'||!s.firstWeek08?.free)return false;
+  const first=s.reports?.find(r=>r.month===1);
+  if(first&&!first.closed)return false;
+  if(s.opening.evals?.some(e=>e.day===27&&!e.seen))return false;
+  // Older saves keep only the last few reports.
+  return first?.closed===true||s.day>=28;
+}
+
+/** 실제 판매처 연결 계약(#329). 앱 · 웹이 게임을 열기 전에 window.debutStoryStore로 줌. */
+export interface StoryStore {
+  // The native store verifies the account entitlement and provides its localized offer.
+  status:()=>Promise<{owned:boolean;price?:string}>;
+  purchase:()=>Promise<void>;
+  restore:()=>Promise<void>;
+}
+export async function resolveStory(store:StoryStore,action:'status'|'purchase'|'restore'){
+  if(action!=='status')await store[action]();
+  return store.status();
+}

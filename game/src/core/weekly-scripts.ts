@@ -1,0 +1,83 @@
+import type {TutLine,TutScene} from './tutscene';
+import type {GameState} from './model';
+import one from '../../data/day1-practice.json';
+import two from '../../data/day2-practice.json';
+import additions from '../../data/week02-additions.json';
+import script from '../../data/weekly-scripts.json';
+import {timedLines} from './day1-practice';
+
+const roles:Record<string,string>={나:'manager',대표:'ceo',표승재:'T01',진태건:'T02',남도하:'T03',안준희:'T20'};
+function read(rows:string[]):TutLine[]{
+ return rows.map(row=>{
+  const match=/^(나|대표|실장|사진가|친구|직원|표승재|진태건|남도하|안준희):([\s\S]*)$/.exec(row);
+  if(!match)return {who:'',text:row};
+  const [,name='',text='']=match;
+  return roles[name]?{who:roles[name]!,text}:{who:'guest',name,text};
+ });
+}
+const practice=(blocks:typeof two.start)=>timedLines(0,'나',blocks,420).map(({who,text})=>({who:roles[who??'']??'',text}));
+function scene(id:string,title:string,lines:TutLine[],art='tut/practice'):TutScene{
+ return {id,chapter:'WEEK '+id.slice(1,3)+' · '+title,slot:id.endsWith('.link')?'night':'morning',lines,art};
+}
+const extra:Record<string,TutScene>={
+ 'w02.lesson':scene('w02.lesson','거울을 가리면',[]),
+ 'w02.lyrics':scene('w02.lyrics','나름대로 최선을 다했어',[
+   ...practice(one.morning.slice(0,3)),...read(additions.lyrics),...practice(one.morning.slice(3))]),
+ 'w02.monitor':scene('w02.monitor','저는 세 개면 돼요',practice(one.noon)),
+ 'w02.office':scene('w02.office','당사 담당자',read(additions.office),'tut/office'),
+ 'w02.link':scene('w02.link','LINK · {그룹}',read(additions.group),'tut/office')
+};
+for(const key of ['w08','w09','w10'] as const){
+ const chapter=script[key];
+ extra[key]={...scene(key,chapter.title,read(chapter.lines),key==='w08'?'tut/practice':'tut/office'),
+  choice:{id:'reply',options:chapter.options.map((o,i)=>({id:i?'B':'A',label:o.label,lines:read(o.lines)}))},
+  after:read(chapter.after)};
+ extra[key+'.link']=scene(key+'.link','LINK · '+(key==='w08'?'표승재':'진태건'),read(chapter.link),'tut/office');
+}
+export const scriptScene=(id:string):TutScene|undefined=>extra[id];
+export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
+ const answer=s.firstWeek08?.practiceAnswer;
+ const id=sc.id;
+ if(s.day===7&&['d1.leave','d1.dm','d1.group'].includes(id)){
+   const lines=[...sc.lines];
+   if(id==='d1.leave'){
+     lines[0]={who:'',text:lines[0]!.text};
+     lines.splice(1,0,{who:'',text:'지난주 금요일.'});
+   }
+   if(id==='d1.dm')lines.unshift({who:'',text:'그날 밤.'});
+   return {...sc,chapter:'WEEK 02 · 인수인계',lines};
+ }
+ if(id==='d2.office')return {...sc,lines:sc.lines.slice(0,-2).map(l=>({...l,text:l.text==='아'?'아.':l.text.replace('그건 그렇네...','그건 그렇네…….').replace('지난 금요일는','지난 금요일에는') }))};
+ if(id==='w02.lesson'){
+   const trainer=lesson.lines.slice(21,54).map((l,i)=>({...l,
+     ...(i===12?{name:'세 사람'}:{}),when:undefined,text:l.text.replace('태건이 없으면','태건이가 없으면')
+       .replace('어제 연습','지난 금요일 연습').replace('어제와','지난주와').replace('어제도','지난주에도')}));
+   const start=practice(two.start).map(l=>({...l,text:l.text.replace('어제와','지난주와').replace('이틀째 출근해서','입사한 지 일주일 만에')}));
+   return {...sc,lines:[...start,...practice(answer==='yes'?two.film:answer==='no'?two.watch:[]),
+     ...trainer.slice(0,28),{who:'',text:'쉬는 시간.'},...practice(two.break).map(l=>({...l,text:l.text.replace('저거 어제','저거 금요일에')})),...trainer.slice(28)]};
+ }
+ if(id==='w02.monitor'){
+   const reply=practice(answer==='yes'?one.filmReturn:answer==='no'?one.watchReturn:[]);
+   if(answer==='yes')reply.splice(reply.findIndex(l=>l.text==='열일곱 개.'),0,{who:'',text:'지난주에 찍어 뒀던 것까지 따로 모아 둔 폴더가 있었다.'});
+   return {...sc,lines:[...sc.lines,...reply,...practice(one.afternoon.slice(0,1)),...read(additions.monitor),...practice(one.afternoon.slice(5,6))]};
+ }
+ if(id==='d2.junhee')return {...sc,lines:[...read(additions.ac),...sc.lines]};
+ if(id==='d3.time-a')return {...sc,after:[...sc.after??[],...read(additions.early)]};
+ if(id==='d3.front')return {...sc,lines:sc.lines.map(l=>l.text==='내가 알아서 할게.'?{...l,text:'제가 알아서 할게요.'}:l)};
+ if(id==='d1.greet')return {...sc,lines:[...practice(one.afternoon.slice(1,5)),...sc.lines]};
+ if(id==='w02.link')return {...sc,chapter:'WEEK 02 · LINK · '+s.group.name};
+ if(id==='w08'){
+   const ticket=s.chat?.threads.find(t=>t.id==='intro:d7.ticket');
+   const choice=ticket?.chosen[0];
+   const lines=[...sc.lines];
+   const at=lines.findIndex(l=>l.text==='지금?');
+   const photo=ticket?.lines.find(l=>l.kind==='photo');
+   lines.splice(at,0,...(photo?[{who:'',text:photo.text}]:[]),...read(script.ticket[choice==='seat'||choice==='check'?choice:'none']));
+   return {...sc,lines};
+ }
+ if(id==='w09'&&sc.choice&&s.chat?.threads.some(t=>t.lines.some(l=>l.from==='T02'&&/그만둔 (사람들은|연습생들은)/.test(l.text)))){
+   return {...sc,lines:[...sc.lines.slice(0,-1),{who:'T02',text:'저번에 그만둔 애들 다 뭐 하고 사냐고 여쭤봤잖아요. 쟤한테는 제가 못 물어보겠더라고요.'}],
+   choice:{...sc.choice,options:sc.choice.options.map(o=>o.id==='A'?{...o,label:'나는 전에 같이 일하던 사람이 가끔 연락해. 자기네 사람 더 뽑는다고.'}:o)}};
+ }
+ return sc;
+}

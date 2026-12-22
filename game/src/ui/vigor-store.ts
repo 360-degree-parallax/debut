@@ -84,8 +84,8 @@ export function tryStartDay(nextDay:number,preview=false):boolean{
 export const isBlocked = (): boolean => blocked;
 /** 막힘 창(활력) · 구매 화면(유료판)을 연다. */
 export const openBlocked = (): void => { blocked = true; emit(); };
-/** 첫 월말 평가 결과를 닫은 직후: 다음 날이 막힐 계정에 구매 화면을 먼저 보여 줌(나중에 = 그날은 그대로 진행). */
-export const offerAfterEval = (): void => { if (paidMode() && purchaseNeeded(release().freeThroughDay + 1)) openBlocked(); };
+/** 첫 월말 평가와 정산을 닫은 직후: 다음 날이 막힐 계정에 구매 화면을 먼저 보여 줌(나중에 = 그날은 그대로 진행). */
+export const offerPurchase = (): void => { if (paidMode() && purchaseNeeded(release().freeThroughDay + 1)) openBlocked(); };
 export const closeBlocked = (): void => { blocked = false; emit(); };
 
 /** 값이 바뀔 때 + 30초마다(차오르는 시간 표시) 다시 그림. */

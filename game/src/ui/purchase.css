@@ -11,6 +11,7 @@ dialog.buy::backdrop { background: var(--fl-plum); }
 .buy li::before { content: '✓ '; color: var(--fl-violet); font-weight: 700; }
 .buy p { margin: 0; }
 .buy-result { font-size: 14px; color: var(--fl-plum-2); }
+.buy-next { font-size: 14px; font-weight: 700; color: var(--fl-violet); }
 .buy-actions { display: grid; gap: 6px; align-content: center; padding: 10px max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 0; }
 .buy-price { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-time); }
 .buy-price s { font-size: 14px; color: var(--fl-plum-2); }

@@ -27,3 +27,7 @@ export const purchaseNeeded = (nextDay: number): boolean => !skipGate() && needs
 export function grantTrial(): void {
   commit((w) => unlock(w, FULL_EDITION, '시험판 · 결제 없이 이어 하기', todayStr(), WR));
 }
+/** 판매처가 구매 · 복원을 확인해 준 뒤에만 부름. 기기에 남겨 인터넷이 끊겨도 이어 할 수 있게 함. */
+export function grantBought(): void {
+  commit((w) => unlock(w, FULL_EDITION, '본편 구매 확인', todayStr(), WR));
+}

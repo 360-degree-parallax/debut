@@ -1,3 +1,4 @@
+import {trialComplete} from '../core/edition';
 import {WeekPost} from './MemberWeek';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
@@ -67,7 +68,7 @@ import { release } from './edition-store';
 import { WR, attendBadge, useWallet } from './wallet-store';
 import { menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
-import { isBlocked } from './vigor-store';
+import { isBlocked, offerPurchase } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { mailMeta } from '../core/feed';
@@ -359,6 +360,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     requestShell(id);
     scrollTo(0, 0);
   };
+  // 첫 월말 평가와 정산을 모두 닫으면 구매 화면을 한 번 보여 줌(DEC-189, #329). 다음 날 시작은 tryStartDay가 막음.
+  const trialOver = trialComplete(s), wasOver = useRef(trialOver);
+  useEffect(() => { if (trialOver && !wasOver.current) offerPurchase(); wasOver.current = trialOver; }, [trialOver]);
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
   const sit = situationOf(s, !chatLocked, want);

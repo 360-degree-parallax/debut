@@ -9,6 +9,7 @@ export const lunchDay=(s:GameState)=>weekly(s)?40:5;
 export const ticketDay=(s:GameState)=>weekly(s)?48:6;
 export const weekLabel=(week:number)=>'WEEK '+String(week).padStart(2,'0');
 export function episode(id:string){
+  if(/^w\d{2}/.test(id))return Number(id.slice(1,3));
   if(id==='d1.greet')return 3;
   if(/^d3\.(time-a|time-b|front|none)$/.test(id))return 2;
   if(id==='d2.doha'||id==='b.drama')return 4;

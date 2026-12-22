@@ -81,6 +81,8 @@ const scenes = {
 export function weeklyStill(s: GameState) {
   const o = s.opening;
   if (!s.firstWeek08?.free || o?.flow !== 'fixed4' || !o.t4) return;
+  // Saves with a script play the full chapter and its LINK follow-up.
+  if((o.t4.script||s.firstWeek08.edition) && (s.day===49||s.day===63))return;
   const morning = s.mode === 'active' && (s.phase === 'morning' || s.phase === 'queue');
   const key = morning && s.day === 49 ? 'w08'
     : morning && s.day === 63 && firstTeam(s.members.map(m => m.id)) ? 'w10'
