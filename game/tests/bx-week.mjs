@@ -67,13 +67,9 @@ try {
     assert.equal(await p.locator('.mw-post,.mw-adjust').count(),0);
     await p.getByRole('button',{name:/^POST/}).last().click();
     await p.locator('.po-row').filter({hasText:'표승재'}).first().click();
-    await click('수락');
-    await p.locator('.po-moves button').filter({hasText:'개인 연습'}).first().click();
-    await click('옮기고 수락하기');
-    await click('다시 보기');
-    await click('옮기고 수락하기');
-    await click('확정하기');
-    await p.locator('.po-sheet[data-sent=yes]').waitFor();
+    await p.locator('[data-mx-slot]').first().click();
+    await p.locator('[data-mx-draft]').first().click();
+    await p.locator('[data-mx-confirm]').waitFor();
     await open();
     await check();
     await p.locator('.mw-post').click();

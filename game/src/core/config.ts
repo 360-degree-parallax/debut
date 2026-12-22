@@ -333,6 +333,8 @@ export interface OpeningRules {
   /** 새 저장(fixed4, DEC-116)의 데뷔조 인원 */
   debutTeamSizeFixed4: number;
   checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
+  /** DEC-205 월말 평가에서 먼저 나가기로 고른 멤버에게 오르는 값 */
+  evalFirst: { motivation: number };
   /** 데뷔 평가 연장. ease = 연장 한 번마다 데뷔 평가 기준을 낮추는 양(최대 easeMax, DEC-094). */
   extension: { days: number; trustPenalty: number; ease?: number; easeMax?: number };
   /** DEC-128 데뷔 평가 둘째 기준(인기). 새 저장만. */

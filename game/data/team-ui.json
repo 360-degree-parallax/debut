@@ -82,6 +82,9 @@
   },
   "road": {
     "week": "{n}주차",
+    "weeks": "{n}~{max}주차",
+    "count": "장면 {n}",
+    "prev": "이전 장면",
     "next": "다음 장면",
     "nextDebut": "데뷔까지",
     "days": "{n}일",
@@ -92,7 +95,8 @@
     "scripts": "장면 목록",
     "works": "작업물",
     "recordsTitle": "기록",
-    "worksTitle": "작업물 · 프로젝트"
+    "worksTitle": "작업물 · 프로젝트",
+    "_todo": "codex: weeks · count · prev(회차 묶음 화면 말, DEC-208)"
   },
   "company": {
     "tasks": "오늘 업무",

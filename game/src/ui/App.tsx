@@ -48,7 +48,7 @@ import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
 import { act, enterMain, newStoryGame, newTestGame, R } from '../game';
 import {beforeReply,dueLink} from '../core/link-follow';
-import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError } from '../core/opening';
+import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError, openEval } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import { castVisible } from '../core/fixed-offer';
 import { SIGNPOST_TEXT } from '../core/signpost-state';
@@ -455,7 +455,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     </Modal>
   );
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
-  const askLine = pick?.modal ? morningAskLine(s) : null;
+  // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
+  const askLine = pick?.modal && !(pick.modal === 'evaluation' && openEval(s)?.month) ? morningAskLine(s) : null;
   if (askLine) askShown.current = true;
   const modalNow = pick?.modal ?? null;
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }

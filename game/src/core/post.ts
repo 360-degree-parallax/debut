@@ -119,8 +119,8 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
   const groups = new Map<string, Message[]>();
   const msgs = s.inbox.filter((m) => m.channel === 'mail' || m.channel === 'system').slice(-80);
   for (const m of msgs) {
-    const rv = reviewMail(s, m);
-    const id = m.incident ? `inc:${m.incident}` : rv ? `rv:${rv.uid}` : `msg:${m.id}`;
+    if (reviewMail(s, m)) continue; // DEC-200: 검수 요청은 PULSE에서만
+    const id = m.incident ? `inc:${m.incident}` : `msg:${m.id}`;
     groups.set(id, [...(groups.get(id) ?? []), m]);
   }
   const rows: PostRow[] = [];
@@ -129,15 +129,13 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
     const first = ms[0]!;
     const meta = mailMeta(s, last);
     const inc = last.incident ? s.incidents.find((i) => i.uid === last.incident) : undefined;
-    const rv = reviewMail(s, last);
     const def = inc ? incidentDef(inc.id) : undefined;
     const kind: PostKind = inc ? 'incident' : 'note';
     const personal=last.id.startsWith('personal:')?s.feed?.personal?.private[last.id.slice(9)]:undefined;
-    const state: PostRowState = personal?(personal.answer!==undefined?'done':personal.day===s.day?'need':'expired'):meta.answer === 'need' ? 'need' : meta.answer === 'done' ? 'done' : meta.answer === 'expired' ? 'expired' : rv ? (rv.open ? 'need' : 'done') : 'info';
-    const deadline = personal&&state==='need'?endOfDay(personal.day):state === 'need' ? (meta.deadline ?? (rv ? endOfDay(rv.deadlineDay) : null)) : null;
+    const state: PostRowState = personal?(personal.answer!==undefined?'done':personal.day===s.day?'need':'expired'):meta.answer === 'need' ? 'need' : meta.answer === 'done' ? 'done' : meta.answer === 'expired' ? 'expired' : 'info';
+    const deadline = personal&&state==='need'?endOfDay(personal.day):state === 'need' ? (meta.deadline ?? null) : null;
     const isMember = s.members.some((m) => m.id === last.from);
-    const held = rv?.open && s.feed?.tasks.some(t => t.uid === rv.uid && t.heldReview);
-    const title = last.id.startsWith('story:')?first.text.split('\n')[0]!:personal?PT.row.review+' · '+clip(last.text,18):def?.title ?? (rv ? (held ? '보류 중 · ' : '') + PT.row.review : clip(first.text));
+    const title = last.id.startsWith('story:')?first.text.split('\n')[0]!:personal?PT.row.review+' · '+clip(last.text,18):def?.title ?? clip(first.text);
     const at = last.day * 1440 + last.minute;
     const summary = last.id.startsWith('story:')?clip(last.text.split('\n')[1]??'',24):state === 'need' ? (deadline !== null ? untilText(s, Math.floor(deadline / 1440), dn) : PT.state.need) : state === 'expired' ? PT.state.expired : state === 'done' ? PT.state.done : clip(last.text, 24);
     rows.push({

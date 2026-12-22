@@ -1,4 +1,5 @@
 import { evaluationCut } from './StoryArt';
+import { MonthEval } from './MonthEval';
 import ST from '../../data/studio.json';
 import { points } from '../core/points';
 import { vnClock } from './vn-logic';
@@ -24,7 +25,10 @@ type Phase = 'intro' | 'result' | 'extension';
 
 export function EvalScene({ s, run }: { s: GameState; run: Run }) {
   const e = openEval(s);
-  return e ? <Evaluation key={`${e.day}:${e.step}:${e.debut}`} s={s} e={e} run={run}/> : null;
+  if (!e) return null;
+  // 첫째 · 둘째 월말 평가만 새 화면(DEC-205). 데뷔 평가 · 화면 값이 없는 기록은 아래 화면 그대로.
+  if (!e.debut && e.month?.members.length) return <MonthEval key={`${e.day}:${e.step}`} s={s} e={{ ...e, month: e.month }} run={run}/>;
+  return <Evaluation key={`${e.day}:${e.step}:${e.debut}`} s={s} e={e} run={run}/>;
 }
 
 function Evaluation({ s, e, run }: { s: GameState; e: EvalEvent; run: Run }) {
