@@ -114,10 +114,9 @@ const engage = async () => {
     await tap(page.locator('.mtabs button', { hasText: '메시지' }), '메시지 탭');
     if (await has('.chat-back')) await tap(page.locator('.chat-back'), '방 나가기');
     let room = null;
-    for (const t of ['chats', 'fresh', 'friends']) {
+    { // LINK 첫 화면 하나(DEC-198)에 모든 방이 있음
       const cand = page.locator('.chat-room.has-new[data-room]').filter({ visible: true });
-      if (await cand.count()) { for (let i = 0; i < await cand.count(); i++) { const id = await cand.nth(i).getAttribute('data-room'); if (!visited.has(id)) { room = id; break; } } if (room) break; }
-      const tb = page.locator(`[data-lk-tab=${t}]`); if (await tb.count()) { await tap(tb, 'LINK 탭 ' + t); await page.waitForTimeout(40); }
+      for (let i = 0; i < await cand.count(); i++) { const id = await cand.nth(i).getAttribute('data-room'); if (!visited.has(id)) { room = id; break; } }
     }
     if (!room) break;
     visited.add(room); D().linkRooms++;

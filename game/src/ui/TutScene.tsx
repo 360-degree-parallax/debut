@@ -1,4 +1,4 @@
-import { ChipBtn,ChoiceComposer } from './LinkReply';
+import { ChipBtn } from './LinkReply';
 import type { Choice } from './link-drafts';
 import {storyPages} from './short-story';
 import { Pfp } from './Pfp';
@@ -193,7 +193,6 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
   const { shown, title, answer, incoming, last } = nightFrame(v, count);
   const advancing = useRef(-1);
   const [dots] = useState(typingOn);
-  const [draft,setDraft] = useState<Choice>();
   const sending = useRef(false);
   const auto = v.id === 'd1.dm';
   const delay = firstDmDelay(v, count, dots);
@@ -265,10 +264,9 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
                 run(x => act.tut.choose(x,v.id,o.id));
                 setCount(v.lines.length + 1);
               }};
-              return <ChipBtn key={c.key} c={c} on={draft?.key===c.key} pick={setDraft}/>;
+              return <ChipBtn key={c.key} c={c} pick={x=>x.run()}/>;
             })}
           </div>
-          <ChoiceComposer cur={draft} clear={()=>setDraft(undefined)} send={()=>{draft?.run();setDraft(undefined)}}/>
         </>}
         {last && (!choice || answer) && <div class="chat-opts">
           <button class="chat-opt" onClick={finish}>{v.end?.label}</button>

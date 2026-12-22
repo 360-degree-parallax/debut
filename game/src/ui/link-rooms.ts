@@ -33,10 +33,10 @@ export function rooms(s: GameState): RoomItem[] {
   };
   for (const m of s.members) touch(m.id, 'member', -1, '', false);
   for (const t of threads) {
-    const l = t.lines.filter((x) => x.kind !== 'result' && (x.at <= absNow(s) || arrived(s, x))).at(-1) ?? t.lines[0]!;
+    const l = t.lines.filter((x) => x.kind !== 'result' && (x.at <= absNow(s) || arrived(s, x))).at(-1) ?? t.lines[0]; // 「먼저 말 걸기」 방은 고르기 전까지 줄이 없음
     const kind = (t.room === 'group'||t.room==='oldgroup') ? 'group' : t.room === 'junk' ? 'junk' : isMember(s, t.room) ? 'member' : 'outsider';
     if (kind === 'member' && !isMember(s, t.room)) continue;
-    touch(t.room, kind, l.at, lineText(l), !t.read);
+    touch(t.room, kind, l?.at ?? t.at, l ? lineText(l) : '', !t.read);
   }
   for (const m of locked ? [] : s.inbox) {
     if (m.channel !== 'dm' && m.channel !== 'group') continue;

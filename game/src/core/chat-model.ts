@@ -14,6 +14,15 @@ export interface ChatLine {
   mood?: string;
   reaction?: LinkLifeReaction;
   share?: LinkLifeShare;
+  /** 내 답으로 바뀐 공개 값(DEC-198). 말풍선에 남는 반응 표시용. */
+  fx?: LineFx;
+}
+
+/** c 호감도 · r 신뢰도 · g 경계심 · s 체력 · m 의욕 · n 정신. 화면에 이미 공개한 값만. */
+export interface LineFx {
+  bits: { id: string; k: 'c' | 'r' | 'g' | 's' | 'm' | 'n'; d: number }[];
+  /** 관계 단계가 올랐을 때만. 그 멤버가 처음 이 단계에 올랐을 때(cheer)만 크게 보여 줌. */
+  up?: { id: string; from: number; to: number };
 }
 
 export type ThreadKind = 'member' | 'group' | 'outsider' | 'junk' | 'first' | 'call' | 'arc' | 'life';
@@ -116,6 +125,8 @@ export interface ChatState {
   arcRest: number; // 이 날부터 새 사연
   call: ChatCall | null;
   profiles: Record<string, ChatProfile>;
+  /** 크게 축하한 가장 높은 관계 단계(멤버 → 번호). 단계당 한 번. */
+  cheered?: Record<string, number>;
   heard: { day: number; from: string; about: string; text: string }[];
   seq: number;
   /** 멤버 상태 사연(link-status.ts): 사연 id → 진행. 저장에 없으면 처음 쓸 때 만듦(저장 판 번호는 그대로) */

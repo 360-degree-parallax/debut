@@ -154,8 +154,8 @@ try {
   await start('day');
   await attempt('link-chats', async () => { await tab('LINK'); await shot('link-chats'); });
   await attempt('link-room', async () => { await p.locator('.chat-room').first().click(); await shot('link-room'); await p.locator('.chat-back').click(); });
-  await attempt('link-friends', async () => { await button('친구'); await p.locator('.lk-friend').first().click(); await shot('link-friends'); });
-  await attempt('link-gallery', async () => { await button('사진첩'); await shot('link-gallery'); });
+  // link-friends(친구 탭)는 DEC-198에서 없어짐 — 화면 DB(01-database/screens.json)의 옛 항목은 그대로 둠
+  await attempt('link-gallery', async () => { await tab('LINK'); await p.locator('[data-lk-album]').click(); await shot('link-gallery'); await p.locator('.lkx-back').click(); });
   await attempt('pulse-feed', async () => { await tab('PULSE'); await shot('pulse-feed'); });
   await attempt('pulse-buzz', async () => { await button('BUZZ'); await shot('pulse-buzz'); });
   await attempt('pulse-scoop', async () => { await button('SCOOP'); await shot('pulse-scoop'); });

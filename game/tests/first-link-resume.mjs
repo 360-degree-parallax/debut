@@ -65,8 +65,7 @@ try {
       const reply=(await lastChoice.innerText()).trim();
       const box=await lastChoice.boundingBox();
       assert.ok(box && box.y>=0 && box.y+box.height<=height+1 && box.x>=0 && box.x+box.width<=width+1);
-      await lastChoice.click();
-      await click(/보내기/);
+      await lastChoice.click(); // 누르면 바로 보냄(DEC-198)
       await p.reload();
       const group=p.getByRole('button',{name:/단체 톡 열기/});
       await group.waitFor({timeout:30000});
