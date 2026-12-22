@@ -1,6 +1,6 @@
 import {deliverStory} from '../core/story-channels';
 import './night-result.css';
-import { ResultRel } from './ResultRel';
+import { RelFirst } from './ResultRel';
 import { ReportTab } from './ReportTab';
 import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
@@ -943,12 +943,11 @@ const CardBody = ResultBody;
 /** 사건 선택 결과: 주사위(길게) → 등급 → 결과 카드. */
 function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () => void }) {
   if(c.roll) return <DiceFX card={c} s={s} roll={c.roll} ms={c.work?.task==='ext_fee'&&!c.strong?DICE_SHORT_MS:DICE_MS} onDone={onClose}/>;
-  return <div class="rcard reveal g-none">
+  return <RelFirst key={c.id} c={c} s={s}><div class="rcard reveal g-none">
     <div class="rc-head"><b>{c.title}</b>{c.approach&&<span class="chip">{c.approach}</span>}</div>
     <CardBody c={c} s={s}/>
-    <ResultRel c={c} s={s}/>
     <button class="primary wide" onClick={onClose}>확인</button>
-  </div>;
+  </div></RelFirst>;
 }
 
 // ── 나: 저장 파일 내보내기 · 불러오기(데이터 손실 대비, con-05-uxui §0-4) ──

@@ -33,7 +33,33 @@
 .wrap.app .modal-card>.rcard.reveal .rs-others .rs-chip{background:transparent;border-color:transparent}
 .wrap.app .modal-card>.rcard.reveal>button.primary.wide{background:var(--fl-action);color:#fff;border:1.5px solid var(--fl-mint);border-radius:14px}
 
-/* 결과 창의 관계 연출(DEC-195): VN 연출 층만 창 위에 띄움 */
-body>.vn.sl.vn-cinema.result-rel{position:fixed!important;inset:0!important;z-index:1000;display:block;background:none!important;pointer-events:none;min-height:0;height:auto;width:auto;padding:0;margin:0}
-body>.vn.result-rel .vn-relfx.small{background:linear-gradient(transparent 45%,#0d0919e6 62%);animation:rf-fade .25s ease-out both}
+/* 결과 창 앞의 관계 연출(DEC-195): 어두운 바탕에서 VN 연출 층만. 끝나면 결과 창 */
+body>.vn.sl.vn-cinema.result-rel{position:fixed!important;inset:0!important;z-index:1000;display:block;background:var(--fl-night)!important;cursor:pointer;min-height:0;height:auto;width:auto;padding:0;margin:0}
 body>.vn.result-rel .rf-msg{bottom:14%}
+
+/* 「하루 마치기」와 아래 메뉴 사이 간격 */
+.wrap.app.tab-today .ws.night.ws-night-a:has(>.ra-grid){padding-bottom:9px;box-sizing:border-box}
+.wrap.app.tab-today .ws.night.ws-night-a>.ra-actions{margin-top:5px}
+
+/* 월말 결재 보고서(DEC-137): 흰 종이에 흰 글씨가 되던 것 → 어두운 톤. 배치는 그대로, 색만 */
+.wrap.app .modal-card:has(.mbook.mr){
+  --t-bg:#120C24;--t-surface:#1B1235;--t-surface-2:#241747;--t-text:#fff;--t-text-2:#D5C9EA;--t-muted:#D5C9EA;--t-line:#ffffff2e;--t-line-strong:#ffffff59;
+  --t-accent:#9A5CF0;--t-accent-ink:#fff;--t-accent-soft:#7142CA59;--t-danger:var(--fl-coral);--t-urgent:var(--fl-coral);--card:#1B1235;--fl-plum:#fff;--fl-plum-2:#D5C9EA;--fl-line:#ffffff2e;
+  background:#1B1235;color:#fff;
+}
+.wrap.app .modal-card .mbook.mr{background:#1B1235;color:#fff}
+.wrap.app .modal-card .mbook.mr .mr-desk{background:#120C24}
+.wrap.app .modal-card .mbook.mr :is(.mr-sheet,.mr-card,.mb-sum>div){background:#241747;color:#fff}
+.wrap.app .modal-card .mbook.mr .mr-card.on{background:#3a2570}
+.wrap.app .modal-card .mbook.mr :is(h2,h3,h4,p,li,b,summary,td,th,.mr-card-text,.mr-kind,.mr-title,.mr-headline){color:#fff}
+.wrap.app .modal-card .mbook.mr :is(.muted,.mr-meta,.mr-role,.mr-fact,.mr-hint,.mr-attach-head,.mr-empty,.mr-items li.slot,small){color:#D5C9EA}
+.wrap.app .modal-card .mbook.mr .pos{color:var(--fl-mint)}
+.wrap.app .modal-card .mbook.mr :is(.neg,.mr-att-sum.neg){color:var(--fl-coral)}
+.wrap.app .modal-card .mbook.mr .mr-stamp{background:#241747;color:#fff;border-color:#fff}
+.wrap.app .modal-card .mbook.mr .mr-stamp.st-ok{background:#fff;color:#241747}
+.wrap.app .modal-card .mbook.mr .mr-stamp.st-no{color:var(--fl-coral);border-color:var(--fl-coral)}
+.wrap.app .modal-card .mbook.mr button:not(.primary):not(.mr-card-btn){background:#ffffff14;color:#fff;border-color:#ffffff59}
+.wrap.app .modal-card .mbook.mr .mr-ways button.on{background:#fff;color:#241747}
+.wrap.app .modal-card .mbook.mr button.primary{background:var(--fl-action);color:#fff;border:1.5px solid var(--fl-mint)}
+.wrap.app .modal-card .mbook.mr button:disabled{opacity:.45}
+.wrap.app .modal-card .mbook.mr :is(.chip,.badge,.gmark+.chip){background:#7142CA59;color:#fff;border-color:transparent}

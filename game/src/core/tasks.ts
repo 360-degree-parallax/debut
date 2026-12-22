@@ -271,7 +271,7 @@ export function previewEffects(st: GameState, def: TaskDef, appr: Approach, R: R
     const vals = sums.map((m) => m.get(id) ?? 0);
     const r1 = (x: number) => (Math.abs(x) >= 1000 ? Math.round(x) : Math.round(x * 10) / 10);
     return { key, who, lo: r1(Math.min(...vals)), hi: r1(Math.max(...vals)), exact: key !== 'mental' && key !== 'motivation' };
-  }).filter((e) => e.lo !== 0 || e.hi !== 0);
+  }).filter((e) => e.key !== 'trust' && (e.lo !== 0 || e.hi !== 0)); // 대표 신임은 숨김 값
   return { effects, grows: [...grows], bond };
 }
 
