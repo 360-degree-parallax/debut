@@ -7,6 +7,7 @@ import type { ChatLine } from '../core/chat-model';
 import type { GameState } from '../core/model';
 import { RULES as R } from '../core/config';
 import { badgeOf, chatTabBadge, roomBadge, type Badge } from './badges';
+import {aiLog} from '../core/aichat';
 
 export interface RoomItem {
   follow?:ReturnType<typeof followInfo>;
@@ -75,6 +76,35 @@ export function linkLists(s: GameState): LinkLists {
   const chats = all.filter((r) => r.last >= 0 && r.kind !== 'junk' && !isFresh(r)).sort(priority);
   const n = (xs: RoomItem[]) => xs.filter((r) => r.badge).length;
   return { friends, chats, fresh, counts: { chats: n(chats), fresh: n(fresh) } };
+}
+
+/** 검색은 방 이름과 이미 받은 대화만 읽고 수신 여부를 바꾸지 않는다. */
+export function searchLinkRooms(s:GameState,lists:LinkLists,query:string):LinkLists {
+  const q=query.trim().normalize('NFC').toLocaleLowerCase();
+  if(!q)return lists;
+  const matches=(text:string)=>text.normalize('NFC').toLocaleLowerCase().includes(q);
+  const visible=new Set([...lists.chats,...lists.friends].map(r=>r.id));
+  const found=new Set<string>();
+  for(const t of s.chat?.threads??[]){
+    if(!visible.has(t.room)||!arrived(s,t)||(t.kind==='call'&&t.status==='done')||
+      (t.status==='ignored'&&Math.floor(t.at/1440)<s.day))continue;
+    if(t.lines.some(l=>arrived(s,l)&&matches(lineText(l))))found.add(t.room);
+  }
+  for(const m of s.inbox){
+    if(m.channel!=='dm'&&m.channel!=='group')continue;
+    const id=m.channel==='group'?'group':m.from;
+    if(visible.has(id)&&arrived(s,{at:m.day*1440+m.minute})&&matches(m.text))found.add(id);
+  }
+  for(const r of lists.friends){
+    if(r.kind==='member'&&aiLog(s,r.id).some(l=>l.kind!=='notice'&&arrived(s,l)&&matches(l.text)))found.add(r.id);
+  }
+  const include=(r:RoomItem)=>matches(r.name)||found.has(r.id);
+  return {
+    friends:lists.friends.filter(include),
+    chats:lists.chats.filter(include),
+    fresh:lists.fresh.filter(r=>matches(r.name)||previewLines(s,r.id).some(l=>matches(l.text))),
+    counts:lists.counts
+  };
 }
 
 /** 하단 「메시지」 탭 숫자 = 대화 탭 숫자 + 새 연락 탭 숫자(+ 울리는 전화). 둘 다 0이면 예전 규칙(점 · 없음). */

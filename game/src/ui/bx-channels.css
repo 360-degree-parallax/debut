@@ -85,73 +85,89 @@
 .wrap.app .notebook.nb .bk-row:before{content:'○';color:#7655bf}
 .wrap.app .notebook.nb .bk-title{background:white;color:#282039}
 
-/* LINK · keep yellow as a channel marker on the shared FANLIGHT surface */
-.wrap.app .pane-chat.chat{
- --lk-paper:#fffcff;--lk-tint:#f4effc;--lk-edge:#e6def2;--lk-ink:#36235d;
- background:var(--lk-paper);color:var(--lk-ink);--accent:var(--fl-violet)
+/* LINK · Pearl Lavender. Keep the tutorial and the photo viewer independent. */
+.wrap.app .pane-chat.chat {
+ --lk-paper:#fffdff;--lk-edge:#eae4f3;--lk-ink:var(--fl-plum);--accent:var(--fl-violet);--bx-accent:var(--fl-violet);
+ --lk-pearl:radial-gradient(ellipse at 100% 95%,#daf7f3,transparent 65%),linear-gradient(130deg,#f1eaff,#f6f4ff 65%,#edf9fc);
+ background:var(--lk-paper);color:var(--lk-ink)
 }
 .wrap.app main.tabbed .pane-chat.chat :is(.chat-top,.chat-bar){
  background:var(--lk-paper);color:var(--lk-ink);border:0;border-bottom:1px solid var(--lk-edge);box-shadow:none;
  box-sizing:border-box;min-height:46px;padding-inline:12px;gap:8px
 }
 .wrap.app main.tabbed .pane-chat.chat .chat-top{height:46px;flex:none;justify-content:flex-end}
-.wrap.app .pane-chat.chat .chat-top h2{
- display:flex;align-items:center;gap:8px;margin:0 auto 0 0;white-space:nowrap;flex:none;
- color:var(--lk-ink);font:italic 900 21px/1 Arial,sans-serif;letter-spacing:-.6px
-}
-.wrap.app .pane-chat.chat .chat-top h2:before{
- content:'•••';display:grid;place-items:center;background:var(--bx-accent);width:29px;height:25px;
- clip-path:polygon(0 0,100% 0,100% 85%,46% 85%,25% 100%,25% 85%,0 85%);border-radius:9px;
- font:900 12px/1 Arial;letter-spacing:1px;padding:0 0 4px 1px;box-sizing:border-box
-}
+.wrap.app .pane-chat.chat .chat-top h2{display:none}
 .wrap.app main.tabbed .pane-chat.chat .chat-top+.lk-tabs{
  position:relative;align-self:stretch;box-sizing:border-box;display:flex;align-items:stretch;flex:none;
- width:auto;max-width:355px;height:46px;min-height:46px;margin:-46px 205px 0 112px;
+ width:auto;max-width:355px;height:46px;min-height:46px;margin:-46px 205px 0 8px;
  background:transparent;border:0;box-shadow:none;gap:4px;padding:0;overflow:visible
 }
-.wrap.app main.tabbed .pane-chat.chat .lk-tabs button{
- position:relative;display:flex;align-items:center;justify-content:center;gap:5px;flex:1 1 0;min-width:0;
- height:46px;min-height:46px;padding:0 4px;border:0;border-radius:0;background:none;
+.wrap.app main.tabbed .pane-chat.chat :is(.lk-tabs button,.lk-fresh-tab,.lk-search-toggle){
+ position:relative;display:flex;align-items:center;justify-content:center;gap:3px;flex:1 1 0;min-width:0;
+ height:46px;min-height:46px;padding:0 3px;margin:0;border:0;border-radius:0;background:none;
  font-size:14px;font-weight:600;color:var(--fl-plum-2);white-space:nowrap;box-shadow:none
 }
-.wrap.app main.tabbed .pane-chat.chat .lk-tabs button.on{
+.wrap.app main.tabbed .pane-chat.chat :is(.lk-tabs button.on,.lk-fresh-tab[aria-pressed=true]){
  color:var(--fl-violet);font-weight:800;background:none;box-shadow:inset 0 -3px var(--fl-violet)
-}
-@media (orientation:landscape) and (min-height:541px){
- .wrap.app main.tabbed .pane-chat.chat :is(.chat-top+.lk-tabs,.lk-tabs button){
-  height:44px;min-height:44px
- }
 }
 .wrap.app main.tabbed .pane-chat.chat :is(.chat-back,.chat-title,.link-tickets){
  background:transparent;border:0;color:var(--lk-ink);box-shadow:none
 }
-.wrap.app .pane-chat.chat .lk-listpane{background:var(--lk-tint);border-right:1px solid var(--lk-edge);padding:0 8px}
-.wrap.app .pane-chat.chat .lk-listpane.bx-inbox{padding:clamp(10px,2vw,22px);overflow:auto}
-.wrap.app .pane-chat.chat .bx-filters{display:grid;gap:4px}
-.wrap.app .pane-chat.chat .bx-filters h3{margin:0 8px 8px;font-size:17px;color:var(--lk-ink)}
-.wrap.app .pane-chat.chat .bx-filters button{
- display:flex;align-items:center;gap:11px;min-height:44px;padding:8px 14px;border:1px solid transparent;
- border-radius:12px;box-shadow:none;background:transparent;color:var(--fl-plum-2);text-align:left;font:inherit;font-weight:650
+.wrap.app .pane-chat.lk-workspace .lk-listpane{background:var(--lk-paper);border-right:1px solid var(--lk-edge);padding:0;overflow:hidden}
+.wrap.app .lk-workspace .lk-rail-head{display:flex;flex:none;align-items:center;border-bottom:1px solid var(--lk-edge);padding-inline:6px}
+.wrap.app main.tabbed .lk-workspace .lk-rail-head{position:relative;padding-right:50px}
+.wrap.app main.tabbed .lk-workspace .lk-rail-head .lk-tabs{display:flex;position:static;flex:2 1 0;min-width:0;border:none;background:transparent;padding:0;margin:0}
+.wrap.app main.tabbed .lk-workspace .lk-rail-head [data-lk-tab=gallery]{position:absolute;right:6px;top:0;width:44px}
+.lk-gallery-icon{display:block;width:18px;height:15px;border:2px solid currentColor;border-radius:4px;background:radial-gradient(circle at 72% 28%,currentColor 1.4px,transparent 1.7px),linear-gradient(135deg,transparent 45%,currentColor 47% 58%,transparent 60%) left bottom/60% 70% no-repeat,linear-gradient(45deg,transparent 43%,currentColor 46% 58%,transparent 61%) right bottom/65% 70% no-repeat}
+.lk-search-toggle span{width:14px;height:14px;border:2px solid currentColor;border-radius:50%;position:relative}
+.lk-search-toggle span:after{content:'';position:absolute;top:11px;left:8px;width:7px;height:2px;transform:rotate(45deg);background:currentColor}
+.wrap.app main.tabbed .lk-workspace[data-lk-section=fresh] .lk-tabs button.on{box-shadow:none;color:var(--fl-plum-2);font-weight:600}
+.wrap.app .lk-workspace .lk-room-kind{font-size:12px;color:var(--fl-plum-2)}
+.wrap.app .lk-workspace .lk-room-reply{margin-left:auto;padding:5px 10px;border-radius:18px;color:#6233ad;background:#eee4ff;font-size:12px}
+.wrap.app main.tabbed .lk-workspace .lk-rail-head .lk-search-toggle{order:3;flex:0 0 44px}
+.wrap.app main.tabbed .lk-workspace .lk-rail-head .lk-fresh-tab{flex-grow:1.3}
+.wrap.app .lk-workspace .lk-search{display:flex;flex:none;min-width:0;align-items:center;margin:0;height:46px}
+.wrap.app .lk-workspace .lk-search input{flex:1;min-width:0;background:#f5f2fc;color:var(--lk-ink);border:1px solid var(--lk-edge);border-radius:14px;padding:6px 12px;height:38px;font-size:14px}
+.wrap.app .lk-workspace .lk-search button{color:var(--fl-violet);background:none;border:none;min-width:44px}
+.wrap.app .lk-workspace .lk-filters{flex:none;display:flex;align-items:center;gap:2px;min-height:40px;padding:0 6px}
+.wrap.app .lk-workspace .lk-filters button{
+ display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;padding:0 clamp(4px,.8vw,10px);white-space:nowrap;
+ height:36px;min-height:36px;background:transparent;color:var(--fl-plum-2);border:0;box-shadow:none;border-radius:9px;font-size:12px;font-weight:600
 }
-.wrap.app .pane-chat.chat .bx-filters button:before{content:'';width:16px;height:12px;border:1.6px solid;border-radius:5px}
-.wrap.app .pane-chat.chat .bx-filters button:first-of-type:before{
- content:'•••';font:800 7px/12px Arial;text-align:center;letter-spacing:1px;border-radius:5px 5px 5px 0
-}
-.wrap.app .pane-chat.chat .bx-filters button:last-child:before{border-radius:3px;background:linear-gradient(32deg,transparent 47%,currentColor 48% 55%,transparent 56%) left top/51% 70% no-repeat,linear-gradient(-32deg,transparent 47%,currentColor 48% 55%,transparent 56%) right top/51% 70% no-repeat}
-.wrap.app .pane-chat.chat .bx-filters button[aria-pressed=true]{background:white;border-color:var(--fl-line);color:var(--fl-plum);box-shadow:0 3px 9px #4023770c}
-.wrap.app .pane-chat.chat .bx-filters button[aria-pressed=true]:before{background-color:#ffdf78}
-.wrap.app .pane-chat.chat .chat-left b{color:var(--fl-violet)}
-.wrap.app .pane-chat.chat .bx-inbox .chat-left{margin:10px 0 0;padding:8px;font-size:12px;color:var(--fl-plum-2)}
-.wrap.app .pane-chat.chat .bx-inbox+.lk-detail{background:var(--lk-paper);overflow:auto;display:block}
-.wrap.app .pane-chat.chat .bx-inbox+.lk-detail:has(.lk-welcome){
- background:radial-gradient(ellipse at 50% 115%,#f1e9ff,transparent 70%),var(--lk-paper)
-}
-.wrap.app .pane-chat.chat .bx-inbox+.lk-detail .lk-list{padding:0 3%;margin:0;width:100%;height:auto;min-height:100%;box-sizing:border-box;list-style:none}
+.wrap.app .lk-workspace .lk-filters button[aria-pressed=true]{color:#6436bc;background:linear-gradient(#eee8fc,#eee8fc) center/100% 28px no-repeat}
+.wrap.app .lk-workspace .lk-split .lk-listpane>.lk-list{overflow-y:auto;flex:1 1 0;min-height:0;padding:2px 8px;margin:0;scrollbar-width:thin}
+.wrap.app .lk-workspace .chat-left{margin:0;padding:3px 12px;font-size:11px;color:var(--fl-plum-2)}
+.wrap.app .lk-workspace .chat-left b{color:var(--fl-violet)}
 .wrap.app .pane-chat.chat :is(.lk-chat,.lk-friend){
- width:100%;box-sizing:border-box;min-width:0;min-height:56px;gap:10px;padding:8px 10px;
- background:none;color:var(--lk-ink);box-shadow:none;border:0;border-bottom:1px solid var(--lk-edge);border-radius:0
+ width:100%;box-sizing:border-box;min-width:0;min-height:60px;gap:10px;padding:8px 9px;
+ background:none;color:var(--lk-ink);box-shadow:none;border:0;border-radius:14px
 }
-.wrap.app .pane-chat.chat :is(.lk-chat,.lk-friend):is(:hover,[aria-current=true]){background:#e9dfff;border-radius:10px}
+.wrap.app .pane-chat.chat :is(.lk-chat,.lk-friend):is(:hover,[aria-current=true]){
+ background:linear-gradient(110deg,#ede5ff,#f3efff);box-shadow:inset 0 0 0 1px #e5d9ff
+}
+.wrap.app .lk-workspace :is(.lk-chat,.lk-friend)[aria-current=true] .pfp{outline:2px solid #ad8de5;outline-offset:2px}
+.wrap.app .lk-workspace .lk-row-status{display:grid;justify-items:end;gap:4px;margin-left:auto;flex:none}
+.wrap.app .lk-workspace .lk-row-time{color:var(--fl-plum-2);font:11px Arial,sans-serif}
+.wrap.app .lk-workspace :is(.lk-row-reply,.lk-row-unread){background:#7443c8;color:white;font-size:11px;font-weight:700;border-radius:12px;padding:2px 7px}
+.wrap.app .lk-workspace .lk-detail{background:var(--lk-pearl);position:relative}
+.wrap.app .lk-workspace .lk-detail>.lk-room{padding:0;background:none;border:none;border-radius:0;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.wrap.app .lk-workspace .lk-detail .chat-log{background:transparent}
+.wrap.app main.tabbed .lk-workspace .lk-detail .chat-bar{background:#ffffffa6;border-color:white;padding-inline:10px}
+.wrap.app .lk-workspace .lk-workspace-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:none}
+.wrap.app .lk-workspace .lk-workspace-tools:empty{display:none}
+.wrap.app .lk-workspace .lk-detail .chat-log .brow .bub{border:none;border-radius:18px 18px 18px 5px;box-shadow:0 3px 9px #5640920a}
+.wrap.app .lk-workspace .lk-detail .chat-log .brow .bub.me{background:#e2d6ff;border-radius:18px 18px 5px}
+.wrap.app .lk-workspace .lk-detail .lk-chips button.lk-chip:not([aria-pressed=true]){
+ background:#ffffffeb;color:#6035a4;border:1px solid white;box-shadow:0 3px 10px #3d267015;border-radius:22px
+}
+@media (orientation:landscape) and (min-height:541px){
+ .wrap.app main.tabbed .pane-chat.chat :is(.chat-top+.lk-tabs,.lk-tabs button,.lk-fresh-tab,.lk-search-toggle){height:44px;min-height:44px}
+ .wrap.app .lk-workspace .lk-rail-head{margin-top:52px}
+}
+@media (max-width:760px){
+ .wrap.app .lk-workspace .lk-filters button{padding-inline:4px;font-size:11px}
+ .wrap.app main.tabbed .lk-workspace .lk-rail-head :is(.lk-tabs button,.lk-fresh-tab){font-size:12px}
+}
 .wrap.app .pane-chat.chat .chat-meta{min-width:0}
 .wrap.app .pane-chat.chat .chat-prev{color:var(--fl-plum-2);font-size:13px}
 .wrap.app .pane-chat.chat .lk-welcome{
@@ -159,11 +175,6 @@
  gap:6px;padding:16px 8px;box-sizing:border-box;color:var(--lk-ink);font-size:16px;line-height:1.4
 }
 .wrap.app .pane-chat.chat .lk-list:has(.lk-welcome){display:flex;flex-direction:column}
-.wrap.app .pane-chat.chat .lk-welcome:before{
- content:'•••';display:grid;place-items:center;margin:0 0 4px;width:56px;height:47px;
- font:900 19px/1 Arial;letter-spacing:3px;color:var(--fl-plum);background:linear-gradient(140deg,#ffe58a,#ffc632);
- clip-path:polygon(0 0,100% 0,100% 84%,50% 84%,27% 100%,27% 84%,0 84%);border-radius:17px;padding:0 0 7px 3px;box-sizing:border-box
-}
 .wrap.app .pane-chat.chat .lk-welcome p{font-size:13px;color:var(--fl-plum-2);margin:0}
 .wrap.app .pane-chat.chat .lk-welcome button{
  background:var(--fl-violet);color:white;border:0;box-shadow:none;border-radius:12px;font-weight:700;font-size:14px;
