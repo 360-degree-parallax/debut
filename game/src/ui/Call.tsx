@@ -48,10 +48,13 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
  const lines=thread?.lines.filter(l=>l.kind!=='note'&&l.kind!=='result')??[];
  const index=Math.min(c.cursor??0,Math.max(0,lines.length-1));
  const current=lines[index],last=index>=lines.length-1;
- const pause=onPause(c)&&!last;
+
  const doha=c.script===scriptId;
  const work=doha?question(s):undefined;
  const options=callOptions(s,R);
+ const redial=scripted&&options.some(o=>o.id==='ride');
+ const interject=options.find(o=>o.id==='listen');
+ const pause=(onPause(c)||!!interject)&&!last;
  const answerAt=lines.map(l=>l.from).lastIndexOf('manager');
  const reply=done?lines.slice(answerAt+1).map(l=>l.text).join(' '):'';
  const stamp=(thread?.at??c.at)%1440;
@@ -83,6 +86,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
    run(x=>{
      const live=liveCall(x);
      if(live?.id!==c.id||!act.chat.callChoose(x,id))return;
+     if(scripted&&redial)return;
      if(scripted)onEnd?.(live.member);
      else {live.receipt=true;live.seconds=sec;}
    });
@@ -108,7 +112,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
       <div class="ph-sub">{ring?(scripted?'멤버 전화':'다음 일정 시작 전까지 다시 걸 수 있어요.'):
        done?(work?'수첩에 기록 · '+workLine(s,work):thread?.lines.find(l=>l.kind==='result')?.text):
        selected?(selected.id===earlyAnswer.id?'':<><Fx text={callReplyHint(s,selected.id,R)}/>{skill}</>):
-       pause?'잠깐 말이 끊겼다.':!last?'계속 듣기　'+(index+1)+' / '+lines.length:scripted?'':'답변을 고르면 할 말을 확인할 수 있어요.'}</div>
+       redial?'스피커 너머로 누가 작게 웃는다.':pause?'잠깐 말이 끊겼다.':!last?'계속 듣기　'+(index+1)+' / '+lines.length:scripted?'':'답변을 고르면 할 말을 확인할 수 있어요.'}</div>
       <div class="ph-actions" data-many={!ring&&!selected&&last&&options.length>2?'yes':'no'}>
        {ring?<>
          <button data-phone="answer" class="ph-mint" onClick={()=>run(x=>act.chat.answer(x))}><Icon id="phone"/>받기</button>
@@ -120,8 +124,9 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
        </>:selected?<>
          <button data-phone="send" class="ph-mint" onClick={()=>commit(selected.id)}><Icon id="mic"/>이렇게 말하기</button>
          <button onClick={()=>select(null)}>다시 생각하기</button>
-       </>:!last?<>
-         {pause&&<button onClick={()=>select(earlyAnswer)}><Icon id="mic"/>고글 챙겨 준다고 말하기</button>}
+       </>:redial?options.map(o=><button key={o.id} data-phone="choice" onClick={()=>select(o)}><Icon id="mic"/>{o.label}</button>):!last?<>
+         {interject&&<button onClick={()=>select(interject)}><Icon id="mic"/>{interject.label}</button>}
+         {onPause(c)&&<button onClick={()=>select(earlyAnswer)}><Icon id="mic"/>고글 챙겨 준다고 말하기</button>}
          <button data-phone="next" class="ph-mint" onClick={advance}><Icon id="ear"/>{pause?'조금 더 듣기':'계속 듣기'}</button>
        </>:scripted?<button class="ph-pink" data-phone="end" onClick={()=>commit('end')}><Icon id="off"/>통화 종료</button>:
        options.map(o=><button key={o.id} data-phone="choice" onClick={()=>select(o)}><Icon id="mic"/>{doha?(o.id==='1'?'작가에게 순서 묻기':'도하가 직접 소개하기'):o.label}</button>)}

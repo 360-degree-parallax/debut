@@ -1,4 +1,5 @@
 import {deliverStory} from '../core/story-channels';
+import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
 import {WeekPost} from './WeekBlocks';
 import {retainSeries} from '../core/series';
@@ -451,6 +452,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const performed = s.concert?.history.find(h=>h.viewed===false);
   const ready = canRecap && !anyModal && !performed && !fee && !(reward===s && recorded);
   const chapter = ready ? finalChapter(s) : undefined;
+  const chapterPages = chapter && storyPages('final.'+chapter.key,chapter.lines,[],[],[],true);
   const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
   const finish = (index?:number) => {
     if(!chapter)return;
@@ -473,10 +475,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar resources={viewResources} s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
-      {chapter && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
+      {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?'scene/practice-room.webp':'scene/ceo-office.webp'}
-        lines={chapter.lines} initialStep={chapter.step} initialSeen={chapter.step}
-        onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(step);dirty.current=true}}
+        lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
+        onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(chapterPages.save(step));dirty.current=true}}
         choices={chapter.options&&<ol class="choices fw-acts" aria-label="고르기">
           {chapter.options.map((o,i)=><li key={i}><button class="choice k-go fw-go" onClick={()=>finish(i)}>
             <span class="c-label">{o.label}</span></button></li>)}

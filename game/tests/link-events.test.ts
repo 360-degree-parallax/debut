@@ -240,7 +240,7 @@ describe('끝까지', () => {
     for (const [e, b] of [['c', 'c2'], ['d', 'd1'], ['ep01', 'b4']] as const) {
       expect(st.link!.ev[e]!.picks[b], `${e}.${b}`).toBe('missed');
       const def = LINK.events.find((x) => x.id === e)!.beats.find((x) => x.id === b)!;
-      const th = lkThreads(st).find((t) => t.id.includes(`lk${e}`) && t.id.endsWith(':missed'))!;
+      const th = lkThreads(st).find((t) => t.tpl===`lk:${e}:${b}` && t.id.endsWith(':missed'))!;
       expect(th, e).toBeTruthy();
       expect(th.lines[0]!.text).toBe(CHAT.notes.missed);
       expect(th.lines.slice(1).map((l) => l.text)).toEqual(def.missed!.map((l) => l[1]));
