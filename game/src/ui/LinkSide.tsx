@@ -6,12 +6,15 @@ import { REL_LABEL } from '../core/labels';
 import { goodBit } from '../core/link-fx';
 import type { GameState } from '../core/model';
 import { R } from '../game';
+import { hasArt } from '../art';
+import { portraitOf } from '../core/face';
 import { portraitUrl } from './Face';
 import { linkContact } from './link-contacts';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
 
-export const faceArt = (id: string) => 'art/link-live/' + id + '.webp';
+/** 방 얼굴 그림. 전용 원화가 없는 멤버는 초상으로. */
+export const faceArt = (id: string) => { const p = 'art/link-live/' + id + '.webp'; return hasArt(p) ? p : portraitOf(id) ?? p; };
 const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈' } as const;
 const GAUGE = ['c', 'r', 'g', 's'] as const;
 
