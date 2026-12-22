@@ -754,5 +754,7 @@ export interface PostCase {
   replies: PostReply[];
   /** 수락하며 옮긴 기존 일정(이름 · 옮긴 날) */
   moved?: { task: string; name: string; day: number } | null;
+  /** DEC-200: 수락하며 잡은 날(절대 날 번호)과 방식. 그 주 일정표를 만들 때 칸에 들어감 */
+  slot?: { day: number; approach: string } | null;
 }
 export interface PostState { cases: Record<string, PostCase> }

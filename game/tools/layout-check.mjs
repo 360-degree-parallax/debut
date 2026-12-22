@@ -148,9 +148,9 @@ async function fixedBars(page) {
     const hb = bar ? bar.getBoundingClientRect() : null;
     const probs = [];
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
-    // TEAM(DEC-201) · LINK(DEC-198)는 위 줄 없이 전체를 씀 → 그 화면에선 위 줄이 보이면 안 됨
-    const full = !!document.querySelector('.wrap.app.tab-me .pane-me.t1, .wrap.app.tab-chat');
-    if (full) { if (bar && hb.height) probs.push('전체 화면(TEAM · LINK)에 위 상태 줄이 보임'); }
+    // TEAM(DEC-201) · LINK(DEC-198) · POST(DEC-200)는 위 줄 없이 전체를 씀 → 그 화면에선 위 줄이 보이면 안 됨
+    const full = !!document.querySelector('.wrap.app.tab-me .pane-me.t1, .wrap.app.tab-chat, .wrap.app.tab-mail');
+    if (full) { if (bar && hb.height) probs.push('전체 화면(TEAM · LINK · POST)에 위 상태 줄이 보임'); }
     else if (!bar || !hb.height) probs.push('공통 상단바 없음');
     if (bar && !full) {
       if (hb.height !== (matchMedia('(orientation:landscape) and (min-width:600px) and (max-height:540px)').matches ? 44 : 88)) probs.push('상단바 높이 변경 '+hb.height);
@@ -654,39 +654,22 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       const caseId = await postOffer.first().getAttribute('data-case');
       await postOffer.first().click();
       await page.waitForTimeout(60);
-      if (!(await page.locator('.po-title').count())) errs.push('POST 제안 상세: 제목이 안 보임');
-      if (!(await page.locator('.po-net dd, .po-note-line').count())) errs.push('POST 제안 상세: 정산 줄이 없음');
-      await rec('POST 제안 상세');
-      await page.locator('.po-back').click();
-      await page.waitForTimeout(40);
-      if ((await page.locator(`.po-row[data-case="${caseId}"]`).count()) !== 1) errs.push('POST 메일함: 같은 제안이 한 줄이 아님');
-      await page.locator(`.po-row[data-case="${caseId}"]`).click();
-      await page.waitForTimeout(60);
-      const acc = page.locator('.po-foot .po-btn.main');
-      if (await acc.count() && !(await acc.isDisabled())) {
-        await acc.click();
-        await page.waitForTimeout(80);
-        if (await page.locator('.po-moves').count()) {
-          await rec('POST 일정 조정');
-          await page.locator('.po-foot .po-btn.main').click(); // 첫 후보로 옮기고 수락
-          await page.waitForTimeout(80);
-        }
-        if (!(await page.locator('.po-sheet').count())) errs.push('POST 확정: 확정서(.po-sheet)가 안 열림');
+      await rec('POST 제안(DEC-200)');
+      const day = page.locator('[data-mx-slot]');
+      if (await day.count()) {
+        await day.first().click();
+        await page.waitForTimeout(60);
+        await rec('POST 답장 초안');
+        const draftButton = page.locator('[data-mx-draft]');
+        if (!(await draftButton.count())) errs.push('POST: 날을 골라도 답장 초안이 없음');
         else {
-          await rec('POST 확정서(확인)');
-          await page.locator('.po-foot .po-btn.main').click();
-          await page.waitForTimeout(100);
-          if (!(await page.locator('.po-stamp[data-on="yes"]').count())) errs.push('POST 확정서: 확정했는데 도장이 안 찍힘');
-          await rec('POST 확정서(도장)');
-          await page.locator('.po-foot .po-btn.main').click(); // 메일함으로
-          await page.waitForTimeout(60);
+          await draftButton.first().click();
+          await page.locator('[data-mx-confirm]').waitFor({ timeout: 5000 }).catch(() => errs.push('POST: 답장을 보내도 확정 메일이 안 옴'));
+          await rec('POST 확정');
           if (!(await page.locator(`.po-row[data-case="${caseId}"][data-state="booked"]`).count())) errs.push('POST: 확정한 제안이 「확정」 한 줄로 안 남음');
-          await rec('POST 메일함(확정 뒤)');
+          if ((await page.locator(`.po-row[data-case="${caseId}"]`).count()) !== 1) errs.push('POST: 같은 제안이 한 줄이 아님');
         }
-      } else {
-        await rec('POST 제안 상세(수락 막힘)');
-        await page.locator('.po-back').click();
-      }
+      } else await rec('POST 제안(잡을 날 없음)');
     }
       await page.locator('.mtabs button', { hasText: 'HOME' }).click();
       await page.waitForTimeout(80);
@@ -885,7 +868,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.mtabs button', { hasText: t }).click();
     await page.waitForTimeout(80);
     await rec(`탭 ${t}`);
-    const selector = { PULSE:'.pu-subtabs', POST:'.po-filters', TEAM:'.tm .nb-tabs' }[t];
+    const selector = { PULSE:'.pu-subtabs', TEAM:'.tm .nb-tabs' }[t];
     if (selector) {
       const tabs = page.locator(selector + ':visible [role=tab]:enabled');
       const n = await tabs.count();
@@ -1300,11 +1283,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click();
   await page.waitForTimeout(40);
   // DEC-148 ③ 윗줄: 대화권 칩 → 상점 · 재화 칩 창의 「상점 가기」 · 눌림 칸 44px
-  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 같은 상단바 · 하단 STORE 탭을 유지한다.
+  await page.locator('.mtabs button', { hasText: 'POST' }).click(); // POST에서도 하단 STORE 탭은 유지(윗줄은 DEC-200에서 없앰).
   await page.locator('.mtabs button', { hasText: 'STORE' }).click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-sec').count() === 4 ? '하단 STORE → 상점' : '하단 STORE → 상점(안 열림)');
   await page.locator('.sh-back').click();
+  await page.locator('.mtabs button', { hasText: 'HOME' }).click(); // POST는 LINK처럼 윗줄이 없음(DEC-200)
   await page.locator('.sb-vg').click();
   await page.locator('.vg-card .ghost').first().click();
   await page.waitForTimeout(60);
@@ -1637,23 +1621,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'POST' }).click();
   await page.waitForTimeout(80);
   if (!(await page.locator('.post[data-post="list"]').count())) errs.push('POST 탭: 메일함(.post)이 안 열림');
-  if ((await page.locator('.post .po-filters button').count()) !== 3) errs.push('POST 탭: 필터가 전체 · 회신 필요 · 처리 완료 셋이 아님');
   if (await page.locator('.newspane').count()) errs.push('POST 탭: PULSE 화면(.newspane)이 같이 떠 있음');
+  if (await page.locator('.po-row[data-case^="rv:"]').count()) errs.push('POST 탭: 검수 요청은 PULSE에만 있어야 함');
   await rec(await page.locator('.po-row').count() ? 'POST 메일함' : 'POST 메일함(메일 없음)');
-  for (const f of ['회신 필요', '처리 완료', '전체']) {
-    await page.locator('.po-filters button', { hasText: f }).click();
-    await page.waitForTimeout(40);
-    if (f !== '전체') await rec(`POST 메일함(${f})`);
-  }
-  if(await page.locator('.po-ico').isVisible()) await page.locator('.po-ico').click();
-  await page.waitForTimeout(40);
-  await page.locator('.po-search input').fill('없는낱말없는낱말');
-  await page.waitForTimeout(40);
-  if (await page.locator('.po-row').count()) errs.push('POST 검색: 없는 낱말인데 메일이 남음');
-  await rec('POST 검색(결과 없음)');
-  if(await page.locator('.po-ico').isVisible()) await page.locator('.po-ico').click();
-  else await page.locator('.po-search input').fill('');
-  await page.waitForTimeout(40);
   let postOffer = page.locator('.po-row[data-state="need"][data-case^="h"]');
   for (let i = 0; i < 4 && !(await postOffer.count()); i++) { // 제안 메일이 있는 날까지 하루씩
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
@@ -1663,8 +1633,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   if (await postOffer.count()) {
     await postOffer.first().click(); await page.waitForTimeout(60);
-    await rec('POST 제안 상세(일정 고르기 전 단계는 홈 A 앞 검사에서)');
-    await page.locator('.po-back').click(); await page.waitForTimeout(40);
+    await rec('POST 제안(아침이 아닌 때)');
   } else await rec('POST 제안(없음)');
   await page.locator('.mtabs button', { hasText: 'PULSE' }).click();
   await page.waitForTimeout(60);
@@ -1717,39 +1686,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.ftask-deadline').count()) {
     await rec('검수 카드(시한 줄)');
     if (!(await page.locator('.pu-notice.k-review').count())) errs.push('PULSE 피드: 검수할 글이 있는데 위 안내 줄이 검수 안내가 아님');
-    await page.locator('.mtabs button', { hasText: 'POST' }).click();
-    await page.waitForTimeout(60);
-    const mail = page.locator('.po-row[data-state="need"][data-case^="rv:"]').first();
-    let uid;
-    if (await mail.count()) {
-      uid = (await mail.getAttribute('data-case')).slice(3);
-      await mail.click();
-      if(await page.locator('.mail-reader').isVisible()){
-        await rec('POST 검수 미리보기');
-        await page.locator('.mail-draft .po-btn').click();
-      }
-      const review = page.locator('.wr[data-review]:visible');
-      await review.waitFor();
-      if (await review.getAttribute('data-review') !== uid) errs.push('POST: 다른 검수 원고가 열림');
-      await rec('POST 검수 원고');
-      // POST 검수도 PULSE와 같은 라이트 BX · 배치(2026-12-17). 고르면 PULSE 쪽 「고르기 전」 검사가 깨지므로 고르기 전 상태만 본다.
-      const pfit = await page.evaluate(() => {
-        const wr = document.querySelector('.wr[data-review]');
-        const L = wr.getBoundingClientRect();
-        const inside = (sel) => { const e = wr.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return b.top >= Math.max(L.top, 0) - 1 && b.bottom <= Math.min(L.bottom, innerHeight) + 1 && b.left >= L.left - 1 && b.right <= L.right + 1; };
-        const body = wr.querySelector('.wr-body');
-        return { light: wr.classList.contains('wr-light'), bg: getComputedStyle(wr).backgroundColor, photo: !!wr.querySelector('.wr-photo'),
-          text: inside('.wr-text'), choices: inside('.wr-choices'), hold: inside('.wr-hold'), cta: inside('[data-confirm]'), scroll: body.scrollHeight - body.clientHeight };
-      });
-      if (!pfit.light || pfit.bg !== 'rgb(255, 255, 255)') errs.push('POST 검수: 라이트 면이 아님 ' + JSON.stringify(pfit));
-      if (!pfit.choices || !pfit.hold || !pfit.cta) errs.push('POST 검수: 처리 버튼이 화면 밖 ' + JSON.stringify(pfit));
-      if (w > h && w >= 800 && !pfit.photo && (!pfit.text || pfit.scroll > 1)) errs.push('POST 검수: 가로 한 화면에 원문이 안 들어감 ' + JSON.stringify(pfit));
-      await review.locator('.wr-top button').first().click();
-    } else errs.push('검수 요청 메일이 없음');
     await pulseTab(0);
     // 멤버 글 검수 전체 화면: 원문 · 단서 · 세 선택 · 공개될 문구 · 하단 최종 확인. 고르기만으로는 안 올라감 → 최종 확인 한 번
     if(await page.locator('.pl-tasks:not([open])').count()) await page.locator('.pl-tasks summary').click();
-    await page.locator(uid ? `[data-task="${uid}"] .primary` : '.ftask .primary').first().click();
+    await page.locator('.ftask .primary').first().click();
     await page.waitForTimeout(80);
     if (!(await page.locator('.pu-layer [data-confirm]').count())) errs.push('멤버 글 검수: 하단 최종 확인 버튼이 없음');
     else {
@@ -1757,7 +1697,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (!(await page.locator('.pu-layer [data-confirm]').isDisabled())) errs.push('멤버 글 검수: 고르기 전인데 최종 확인이 눌림');
       const posts0 = await page.locator('.pu-post').count();
       const review = page.locator('.pu-layer .wr');
-      if (uid && await review.getAttribute('data-review') !== uid) errs.push('PULSE: POST와 다른 원고가 열림');
       const choices = review.locator('.wr-choices button');
       if (!(await choices.nth(1).isDisabled())) errs.push('근거 없이 수정 가능');
       const word = review.locator('[data-word]').first();
@@ -1797,7 +1736,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.pu-layer [data-confirm]').click();
       await page.waitForTimeout(100);
       if (await page.locator('.pu-layer').count()) errs.push('멤버 글 검수: 최종 확인 뒤에도 화면이 안 닫힘');
-      if (uid && await page.locator(`[data-task="${uid}"]`).count()) errs.push('멤버 글 검수: 처리한 카드가 피드에 남음');
     }
   } else await rec('검수 카드(없음)');
   // 공식 글 화면: 윗줄 + → 사진 · 말투 · 시각 → 같은 화면 미리보기 → 하단 고정 예약

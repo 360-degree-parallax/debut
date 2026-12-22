@@ -1,5 +1,6 @@
 import {planDuo} from './duo';
 import {firstWeekend,postLock} from './first-week08';
+import {reservedDays} from './post-state';
 // 하루 업무 카드(DEC-078, 08-spec/systems/con-05-task-cards.md → DEC-101 개편). 화면 · 브라우저 API를 쓰지 않는다.
 // 하루 = 오전 · 오후 두 칸. 칸마다 손패 카드 하나 또는 「직접 일정 잡기」의 기본 프로그램(시기마다 3~5개, 늘 고를 수 있음. rules hand.programs).
 // 안에서는 카드 · 프로그램 하나 = 그 칸 시간만큼 업무 하나를 큐에 거는 것(enqueue · advance · 판정 · 결과 카드는 그대로).
@@ -234,7 +235,7 @@ function pickWeighted(rng: Rng, xs: Cand[]): Cand | undefined {
 export const blockOfferTask = (R: Rules, task: string) => Object.values(R.weekBlocks.offers.acts).includes(task);
 /** 이번 주 계획(StudioState)의 칸에 이미 넣은 제안 카드 uid. 꽉 참 · 다시 뽑기에서 밀지 않는다. */
 export function plannedCards(st: GameState): Set<string> {
-  const w = st.studio, out = new Set<string>();
+  const w = st.studio, out = new Set<string>(reservedDays(st).keys()); // DEC-200 잡아 둔 날이 남은 제안도
   if (!w) return out;
   for (const j of [...(w.jobs ?? []), ...Object.values(w.calendar ?? {}), ...Object.values(w.afternoons ?? {})]) if (j?.card) out.add(j.card);
   return out;
