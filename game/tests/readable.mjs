@@ -20,7 +20,8 @@ try {
     await p.goto(url.href,{timeout:60000});
     await p.locator('#hire-name').waitFor({timeout:60000});
     const button=label=>p.locator('button:visible').filter({hasText:label}).first().click();
-    async function start(mode) {
+    async function start(mode, query='&edition=free') {
+      const at=url.href+query;
       await p.evaluate(async mode => {
         localStorage.clear();
         const {act,newStoryGame,R} = await import('/src/game.ts');
@@ -45,13 +46,14 @@ try {
         s.mode='active';
         if (mode==='weekend') s.day=12;
         if (mode==='night') { s.phase='night'; s.minute=1260; }
+        if (mode==='gate') { s.day=27; s.phase='night'; s.minute=1260; s.studio=null; }
         const uid='draft:d7:T03';
         ensureFeed(s,R).tasks=[{uid,member:'T03',item:data.drafts.findIndex(d=>d.topic==='word:2'),
           day:7,kind:'draft',status:'open',chosen:null}];
         s.inbox.push({id:'feed:'+uid,day:7,minute:480,channel:'mail',from:'T03',to:'manager',text:'PULSE에서 검수',read:false});
         localStorage.setItem('debut-save',serialize(s));
       },mode);
-      await p.goto(url.href,{timeout:60000});
+      await p.goto(at,{timeout:60000});
       await p.addStyleTag({content:'.devdock{display:none!important}'});
       await p.locator('.mtabs').waitFor();
     }
@@ -106,6 +108,23 @@ try {
     await p.locator('.sb-vg').first().click();
     for(const f of await faint('.vg-shell'))bad.push([width,'활력 창',f].join(' '));
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/vg-'+width+'.png'});
+    // 유료판(DEC-189, 기본): 설정의 진행 속도 · STORE · 구매 화면. ?editiongate = 검사 브라우저도 사람처럼 막음
+    await start('gate','&editiongate');
+    await p.locator('.mtabs button').filter({hasText:'STORE'}).first().click();
+    await p.locator('.full-edition').waitFor();
+    for(const f of await faint('.full-edition'))bad.push([width,'유료 STORE',f].join(' '));
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/store-'+width+'.png'});
+    await p.locator('[data-open-purchase]').click();
+    await p.locator('[data-purchase]').waitFor();
+    for(const f of await faint('[data-purchase]'))bad.push([width,'구매 화면',f].join(' '));
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/buy-'+width+'.png'});
+    await p.locator('[data-buy]').click();
+    for(const f of await faint('[data-purchase]'))bad.push([width,'구매 화면(결제 미연결)',f].join(' '));
+    await p.locator('[data-buy-later]').click();
+    await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();
+    await p.locator('.tm-gear').click();
+    await p.locator('.speed-pick').waitFor();
+    for(const f of await faint('.pref-panel'))bad.push([width,'설정',f].join(' '));
     await p.close();
     console.log(width+'x'+height+' 확인');
   }

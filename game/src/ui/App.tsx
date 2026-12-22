@@ -62,8 +62,9 @@ import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { VigorBlocked, gateDay } from './VigorGate';
 import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
-import { canSpeedUp } from '../core/wallet';
-import { WR, todayStr, attendBadge, useWallet } from './wallet-store';
+import { canChooseSpeed } from '../core/edition';
+import { release } from './edition-store';
+import { WR, attendBadge, useWallet } from './wallet-store';
 import { menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import { isBlocked } from './vigor-store';
@@ -264,7 +265,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     const id = setInterval(() => {
       if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || revealRef.current || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
-      const rate = speed !== 1 ? speed : canSpeedUp(wallet, todayStr(), WR) ? wallet.speed ?? 1 : 1;
+      const rate = speed !== 1 ? speed : canChooseSpeed(wallet, release(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
       const whole = Math.floor(acc);
       if (whole > 0) {

@@ -11,6 +11,7 @@ import {attendBadge,useWallet} from './wallet-store';
 import {requestMePage} from './me-nav';
 import {GiftIcon} from './GiftIcon';
 import {VigorChip} from './VigorGate';
+import {paidMode} from './edition-store';
 import {Sheet} from './kit';
 import {solo} from './home-room';
 import type {SchedSlot} from './home-view';
@@ -63,13 +64,13 @@ export function PhotoHome({s,slots,weekly,note,run,month,urgent,proceed,label,di
       <div class="ph-glass ph-wallet">
         <button aria-label="회사 자금과 자원" onClick={()=>requestShell('resources')}><Icon id="wallet"/>₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</button>
         <VigorChip/>
-        <button aria-label="대화권" onClick={()=>requestMePage('tickets')}><Icon id="ticket"/>{chatTotal(wallet)}장</button>
+        {!paidMode()&&<button aria-label="대화권" onClick={()=>requestMePage('tickets')}><Icon id="ticket"/>{chatTotal(wallet)}장</button>}
       </div>
       <button class="ph-switch" onClick={toggle}>{room?'사진 보기':'연습실 보기'}</button>
       <button class="ph-glass ph-change" onClick={()=>{run(x=>syncGallery(x));setChoosing(true)}}>사진 변경</button>
-      <button class="ph-glass ph-icon" aria-label="출석 보상" onClick={()=>requestMePage('attend')}>
+      {!paidMode()&&<button class="ph-glass ph-icon" aria-label="출석 보상" onClick={()=>requestMePage('attend')}>
         <GiftIcon/>{rewardAlertsOn(s)&&attendBadge(wallet)&&<i/>}
-      </button>
+      </button>}
       <button class="ph-glass ph-icon" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}><Icon id="menu"/></button>
     </div>
     {!room&&<img hidden src={location} alt="" onError={()=>markBroken(photo.id)}/>}

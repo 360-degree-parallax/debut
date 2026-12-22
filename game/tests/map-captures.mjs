@@ -40,7 +40,8 @@ try {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   p.setDefaultTimeout(10000);
-  const url = new URL('?dev&layoutProbe&freeze&seed=12345', server.resolvedUrls.local[0]);
+  // 패스 · 대화권 · 출석 화면까지 뜨려면 무료판(DEC-189의 free)
+  const url = new URL('?dev&layoutProbe&freeze&seed=12345&edition=free', server.resolvedUrls.local[0]);
   const hideDev = () => p.addStyleTag({ content: '.devdock{display:none!important}' });
   const button = label => p.locator('button:visible').filter({ hasText: label }).first().click();
   const tab = name => p.locator('.mtabs button').filter({ hasText: name }).click();

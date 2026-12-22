@@ -276,7 +276,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     };
   }
   page.on('pageerror', (e) => errs.push(String(e)));
-  await page.goto(URL_ + '?dev&layoutProbe&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
+  await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 고정 시드(App.tsx 개발 모드 ?seed) — 판이 매번 같아야 검사가 안 흔들림
   await page.evaluate(() => { localStorage.clear(); localStorage.setItem('debut-theme', 'light'); /* 옛 값은 무시되는지 같이 확인 */ });
   await page.reload();
   await page.waitForTimeout(200);
@@ -1341,11 +1341,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   }
   // 첫 접속 출석 창은 없앰(사용자 확정 2026-12-16): 예전 ?attendpop 주소로 열어도 창이 뜨지 않아야 함
-  await page.goto(URL_ + '?dev&layoutProbe&attendpop&today=2026-12-30');
+  await page.goto(URL_ + '?dev&edition=free&layoutProbe&attendpop&today=2026-12-30');
   await page.waitForTimeout(300);
   await rec(await page.locator('.modal .sh-cal').count() === 0 ? '앱 열 때 출석 창 없음' : '앱 열 때 출석 창(없어야 함)');
   if (await page.locator('.modal .sh-cal').count()) errs.push('출석 창이 첫 접속에 자동으로 뜸');
-  await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+  await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
   await page.waitForTimeout(100);
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
@@ -1469,7 +1469,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     // DEC-152 ② 하루 끝 결과 카드 맨 아래 「내일 예고」 한 줄(사람 이름 · 자리글 → 글자가 있어야 함)
     if (await page.locator('.night .night-tail .pv-line').count() !== 1 || !((await page.locator('.night .pv-line').first().textContent()) ?? '').trim()) errs.push('오늘 밤 요약: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
     // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345&vigorblock');
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345&vigorblock');
     await page.waitForTimeout(250);
     for (let i = 0; i < 8; i++) { // 다시 열자 걸려 온 전화는 안 받고(전화가 늦게 울릴 수 있어 잠깐 기다림)
       if (await page.locator('[data-phone=decline]').count()) { await page.locator('[data-phone=decline]').first().click(); await page.waitForTimeout(120); continue; }
@@ -1492,7 +1492,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.locator('.vg-card .ghost').last().click();
       await page.waitForTimeout(60);
     } else errs.push('기력 막힘 창: 밤 화면으로 다시 열리지 않음');
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
   } else await rec('오늘 하루 시작(안 보임)');
@@ -2147,11 +2147,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const rtDone = () => page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('debut-rt') ?? '{}').lastDate != null; } catch { return false; } }, null, { timeout: 4000, polling: 50 }).then(() => true, () => false);
   let before = {};
   for (let attempt = 0; attempt < 3; attempt++) {
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
     await dev(page, '빠른 시작(시험 멤버)');
     await dev(page, '7일 넘기기'); await closeUrgent(); await closeLife();
-    await page.goto(URL_ + '?dev&layoutProbe&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
     await page.waitForTimeout(250);
     await openLink(page, '.chat-room'); await closeUrgent(); await closeLife();
     // 방마다 「안 읽음 · 마지막 말」을 적어 둠 — 7일 넘긴 뒤엔 멤버 방이 이미 다 안 읽음일 수 있어 마지막 말이 바뀐 방으로 찾음
@@ -2191,6 +2191,30 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const again = Object.keys(after).filter((r) => r !== fresh[0] && after[r] !== mid[r] && after[r].startsWith('true|'));
     if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 다른 방이 새로 바뀌었으면 두 번째
   }
+  // DEC-189 유료판(기본): HOME · STORE · 설정 배속 · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
+  await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
+  await page.waitForTimeout(250);
+  await closeUrgent(); await closeLife();
+  await page.locator('.mtabs button', { hasText: 'HOME' }).click();
+  await homeBack(page);
+  await rec('유료판 HOME');
+  if (await page.locator('.sb-vg:visible, [data-home-reward]:visible, .ph-wallet [aria-label=대화권]:visible, [aria-label="출석 보상"]:visible').count()) errs.push('유료판 HOME: 활력 · 대화권 · 출석 입구가 남음');
+  await page.locator('.mtabs button', { hasText: 'STORE' }).click();
+  await page.waitForTimeout(60);
+  await rec(await page.locator('.sh-sec').count() === 2 && await page.locator('.full-edition').count() === 1 ? '유료판 STORE' : '유료판 STORE(구성 안 맞음)');
+  await page.locator('[data-open-purchase]').click();
+  await page.locator('[data-purchase]').waitFor();
+  await rec('유료판 구매 화면');
+  const buySmall = () => page.evaluate(() => [...document.querySelectorAll('[data-purchase] button')].filter((e) => e.getBoundingClientRect().height < 43.5).length);
+  if (await buySmall()) errs.push('구매 화면: 누르는 칸 44px 미만');
+  await page.locator('[data-buy]').click();
+  await rec(await page.locator('[data-buy-trial]').count() === 1 ? '유료판 구매 화면(결제 미연결)' : '유료판 구매 화면(시험판 단추 안 보임)');
+  if (await buySmall()) errs.push('구매 화면(결제 미연결): 누르는 칸 44px 미만');
+  await page.locator('[data-buy-later]').click();
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
+  await teamSettings();
+  await rec(await page.locator('.speed-pick button').count() === 3 ? '유료판 설정(진행 속도)' : '유료판 설정(진행 속도 안 보임)');
+  if (await page.evaluate(() => [...document.querySelectorAll('.speed-pick button')].some((e) => e.getBoundingClientRect().height < 43.5))) errs.push('진행 속도: 누르는 칸 44px 미만');
   if (process.env.LAYOUT_PROFILE) console.error('SLEEP', JSON.stringify(Object.entries(sleepBy).map(([ms, n]) => [+ms, n, +ms * n]).sort((a, b) => b[2] - a[2])));
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });
   await ctx.close();

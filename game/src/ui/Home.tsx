@@ -36,12 +36,16 @@ import { GiftIcon } from './GiftIcon';
 import { requestMePage } from './me-nav';
 import { rewardAlertsOn, useShellRequest } from './shell-nav';
 import { VigorChip } from './VigorGate';
+import { paidMode } from './edition-store';
 
 import './home.css';
 import {headerLevel,weekTitle,exactWon} from './week-header';
 import {linkOpen} from '../core/chat';
 
 function ChatChip() {
+  return paidMode() ? null : <Tickets />; // 유료판은 대화권이 없음(DEC-189 · 182)
+}
+function Tickets() {
   const wallet = useWallet();
   const count = chatTotal(wallet).toLocaleString('ko-KR');
   const detail = '유상 '+wallet.chat+'장 · 무상 '+wallet.chatFree+'장';
@@ -118,7 +122,7 @@ export function HomeHeader({s,res,onNote,onRes,onMenu,inNote}: {
           <Ico d={ICON.note}/>{HT.header.notebook}<BadgeMark b={followBadge(s)}/>
         </button>
       </div>
-      <div class="hm-stats">
+      <div class={'hm-stats' + (paidMode() ? ' solo' : '')}>
         <button type="button" class="hm-res" data-home-res aria-label={HT.header.resTitle + " · " + "TEAM 그룹 현황"} title={"TEAM 그룹 현황"} onClick={onRes}>
           {level==null?<DDayText r={res.dday}/>:<strong aria-label={'그룹 레벨 '+level}>Lv. {level}</strong>}
           <span title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
@@ -157,8 +161,8 @@ export function TeamResources({s,res,back,company,members,manager}:{s:GameState;
       <div><b>재화와 능력치</b><button onClick={back}>‹ 돌아가기</button></div>
       <div class="res-links">
         <button onClick={company}>회사 자금 ›<b>{exactWon(res.balance)}</b></button>
-        <div>행동력 <VigorChip/></div>
-        <button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권':'LINK 잠김'} ›<ChatChip/></button>
+        {!paidMode()&&<><div>행동력 <VigorChip/></div>
+        <button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권':'LINK 잠김'} ›<ChatChip/></button></>}
         <button onClick={manager}>매니저 역량 ›</button>
       </div>
       <button onClick={members}>멤버 실력　›</button>

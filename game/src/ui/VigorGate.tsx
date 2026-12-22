@@ -7,6 +7,8 @@ import { grantSplit } from '../core/vigor';
 import { VT, VR, closeBlocked, isBlocked, touch, tryStartDay, useVigor } from './vigor-store';
 import shopUi from '../../data/shop-ui.json';
 import { requestMePage } from './me-nav';
+import { paidMode } from './edition-store';
+import { Purchase } from './Purchase';
 import { TomorrowPreview } from './TomorrowPreview';
 import './vigor.css';
 
@@ -21,6 +23,9 @@ export function timeText(ms: number): string {
 
 /** 상태줄 칩: 값/최대 + 다음 지급까지. 눌러서 자세히. 상태줄 높이(44px)를 다 채움. */
 export function VigorChip() {
+  return paidMode() ? null : <Chip />; // 유료판(DEC-189)은 활력이 없음
+}
+function Chip() {
   const st = useVigor();
   useEffect(() => { touch(); }, []);
   const [open, setOpen] = useState(false);
@@ -40,7 +45,8 @@ export function VigorChip() {
 /** 하루를 못 시작해 막혔을 때(vigor-store의 신호) 화면 위에 뜨는 모달. */
 export function VigorBlocked({ s }: { s: GameState }) {
   useVigor(); // 신호가 바뀌면 다시 그림
-  return isBlocked() ? <VigorModal s={s} onClose={closeBlocked} /> : null;
+  if (!isBlocked()) return null;
+  return paidMode() ? <Purchase s={s} onClose={closeBlocked} /> : <VigorModal s={s} onClose={closeBlocked} />;
 }
 
 function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClose: () => void }) {

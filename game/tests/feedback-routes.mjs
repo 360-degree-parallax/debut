@@ -99,6 +99,12 @@ try {
       await check(origin+'-review');
     }
     await start('day');
+    await tab('STORE'); // 유료판(기본): 전체 이용 · 코스튬만
+    await check('store-shop');
+    if (await p.locator('.office-store .daily-entry').count()) throw new Error('유료판 STORE에 출석이 남음');
+    // 패스 · 대화권 · 출석 위치는 무료판(개발용 ?edition=free)에서 확인
+    await p.goto(url.href+'&edition=free', {timeout:60000});
+    await start('day');
     await tab('PULSE');
     await check('pulse-feed');
     await button('BUZZ');
@@ -121,6 +127,7 @@ try {
     await check('store-tickets');
     await button('출석 도장');
     await check('store-attend');
+    await p.goto(url.href, {timeout:60000});
     await start('day');
     await tab('POST');
     await p.locator('[data-case^="rv:"]').first().click();

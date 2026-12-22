@@ -13,6 +13,7 @@ import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
 import { VnStage } from './VnStage';
 import { play } from './sfx';
+import { offerAfterEval } from './vigor-store';
 import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
 import './eval-scene.css';
@@ -60,6 +61,7 @@ function Evaluation({ s, e, run }: { s: GameState; e: EvalEvent; run: Run }) {
       const next = openEval(x);
       if (next?.day === e.day && next.step === e.step && next.debut === e.debut) act.closeEval(x);
     });
+    if (!e.debut && e.step === 0) offerAfterEval(); // DEC-189: 첫 월말 평가 결과를 본 직후 구매 화면
   }
 
   const extensionLine = ext && phase === 'extension' ? {

@@ -17,6 +17,8 @@ import {MemberFace, portraitUrl} from './Face';
 import {failed, kindOf} from './work-summary';
 import {weekRange} from './week-run';
 import './week-result.css';
+import {paidMode} from './edition-store';
+import EDITION from '../../data/edition-ui.json';
 
 const STOP:Record<string,string>={
   weekend:'금요일까지 마쳤어요. 주말 일정을 확인해 주세요.',
@@ -25,7 +27,7 @@ const STOP:Record<string,string>={
   empty:'빈 날이 있어 멈췄어요.',vigor:'활력이 부족해 다음 날로 넘어가지 못했어요.',limit:'잠깐 쉬었다가 이어서 진행해요.',
   unconfirmed:'평일 일정을 먼저 확정해 주세요.',tutorial:'첫 주 안내 중이에요.',
 };
-export function stopText(stop:string){return STOP[stop]??''}
+export function stopText(stop:string){return stop==='vigor'&&paidMode()?EDITION.stop:STOP[stop]??''}
 /** 멈춘 이유별 버튼 한 개(카드를 닫고 홈에서 그 일을 함). 연락 · 사건으로 잠깐 멈춘 것은 카드 없이 스스로 이어 가므로 여기 없음 */
 const NEXT:Record<string,string>={
   weekend:'주말 일정 정하기',mission:'이번 주 목표 고르기',blocked:'주간 일정 확인하기',empty:'주간 일정 확인하기',unconfirmed:'주간 일정 확인하기',

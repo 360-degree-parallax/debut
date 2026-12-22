@@ -31,7 +31,7 @@ function MenuLauncher({ s, reward, close, go }: { s: GameState; reward: boolean;
   return <Sheet class="hm-sheet hm-launcher" label="전체 메뉴" onDismiss={close}>
     <header class="hm-sheet-head"><b>전체 메뉴</b><button type="button" class="hm-x" aria-label="닫기" onClick={close}>×</button></header>
     <div class="hm-launcher-body" data-full-menu>
-      {MENU_SECTIONS.map(({ title, ids }) => <section key={title} class="hm-launcher-group" aria-label={title}>
+      {MENU_SECTIONS.filter(({ ids }) => ids.some(id => items.has(id))).map(({ title, ids }) => <section key={title} class="hm-launcher-group" aria-label={title}>
         <h2>{title}</h2>
         <ul class="hm-menu-list">
           {ids.map(id => {

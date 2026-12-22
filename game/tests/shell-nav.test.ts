@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { newStoryGame, newTestGame, R } from '../src/game';
 import { feedOpen } from '../src/core/feed';
 import { menuItems, rewardAlertsOn } from '../src/ui/shell-nav';
+
+// 출석 · 활력은 무료판(DEC-189의 free)의 동작: 개발용 ?edition=free 로 확인
+vi.stubGlobal('location', { search: '?edition=free', hash: '', hostname: 'localhost' });
 
 describe('전체 메뉴 · 잠금(UX 인계 02-shell)', () => {
   it('메뉴는 주간표 · 수첩 · BUZZ · SCOOP · 출석 다섯, 이 순서', () => {

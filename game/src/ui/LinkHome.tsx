@@ -1,3 +1,4 @@
+import { paidMode } from './edition-store';
 import { LinkGalleryTab } from './LinkGallery';
 import { type useTabs } from './kit';
 // LINK 첫 화면(위 탭 셋: 친구 · 대화 · 사진첩). 새 연락은 대화 탭 맨 위의 접는 묶음. 배치만 메신저 연애 게임식 — 그림 · 아이콘 · 색 · 글씨는 우리 것.
@@ -27,6 +28,9 @@ function Count({ n }: { n: number }) {
 
 /** 대화권 남은 장수(#105). LINK 제목 줄 오른쪽에 둬 탭 위치(위에서 140px)를 지킴. */
 export function LinkTickets({ s }: { s: GameState }) {
+  return paidMode() ? null : <TicketCount s={s} />; // 유료판은 대화권이 없음
+}
+function TicketCount({ s }: { s: GameState }) {
   const tickets=chatTotal(useWallet());
   return <button class="link-tickets" disabled={!linkOpen(s,R)} onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권 '+tickets.toLocaleString('ko-KR')+'장　›':'LINK 잠김'}</button>;
 }
