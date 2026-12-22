@@ -5,6 +5,7 @@ import type { GameState } from '../core/model';
 import { cleanName } from '../core/naming';
 import { given } from '../core/talk';
 import { R } from '../game';
+import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
 import memberColors from '../../data/member-colors.json';
 import T from '../../data/name-phone.json';
 import { bustArt, faceArt, PRACTICE_BG } from './new-art';
@@ -54,6 +55,13 @@ export function NamePhone({ s, side, line, onSubmit }: {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const kb = useKeyboard();
+  // 글자를 치는 동안에는 바깥 화면의 「제보」 손잡이가 휴대폰 제목에 닿지 않게 숨김
+  const typing = !!kb;
+  useEffect(() => {
+    if (!typing) return;
+    signalFeedbackHost(FEEDBACK_CHANNEL.cover);
+    return () => signalFeedbackHost(FEEDBACK_CHANNEL.uncover);
+  }, [typing]);
   const ref = useRef<HTMLDialogElement>(null);
   const timer = useRef(0);
   useLayoutEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); d.focus(); return () => { d.close(); }; }, []);
