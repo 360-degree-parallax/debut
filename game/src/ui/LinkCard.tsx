@@ -12,7 +12,8 @@ import { linkSelfie, linkFocus } from './link-portraits';
 import { profileView, knownOf } from '../core/bonds';
 import { rooms } from './link-rooms';
 import { memberRel } from './notebook-view';
-import { NPC_FACE, pfpPath, StageIcon } from './Pfp';
+import { linkContact } from './link-contacts';
+import { pfpPath, StageIcon } from './Pfp';
 
 import { memberColor } from './vn-logic';
 import './link.css';
@@ -101,7 +102,7 @@ export function LinkWork({ s, id, onClose, onTalk, pane }: { s: GameState; id: s
   useBack('chat', pane ? undefined : onClose, 3);
   const r = rooms(s).find((x) => x.id === id);
   if (!r) return null;
-  const face = id === 'ceo' ? NPC_FACE.ceo : null;
+  const face = linkContact(id);
   const day = r.last >= 0 ? `DAY ${Math.floor(r.last / 1440) + 1}` : '';
   return (
     <div class={`lkc lkc-work${pane ? ' lkc-pane' : ''}`} role={pane ? 'region' : 'dialog'} aria-modal={pane ? undefined : 'true'} aria-label={`${r.name} 프로필`} data-lk-card={id} data-lk-work>
