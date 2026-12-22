@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ensureChat, replyChat, sendFirst, stageOfMember, threadOptions } from '../src/core/chat';
 import { goodBit, withReplyFx } from '../src/core/link-fx';
 import { heldLines } from '../src/ui/Chat';
+import { linkTabBadge } from '../src/ui/link-rooms';
 import { RULES as R } from '../src/core/config';
 import { deserialize, serialize } from '../src/core/save';
 import { act, newTestGame } from '../src/game';
@@ -55,5 +56,13 @@ describe('「입력 중…」은 상대 말이 있을 때만', () => {
   it('결과 줄 · 알림뿐이면 0, 상대 말풍선이 있으면 그 줄부터 끝까지', () => {
     expect(heldLines([l('manager'), l('system')], 0)).toBe(0);
     expect(heldLines([l('manager'), l('T02'), l('T02'), l('system')], 0)).toBe(3);
+  });
+});
+
+describe('「먼저 말 걸기」로 연 빈 방', () => {
+  it('고르기 전(줄 없음)에도 LINK 목록 · 배지가 깨지지 않음', () => {
+    const { st, id } = open();
+    ensureChat(st).threads.push({ id: 'life:t', tpl: 'life:name', room: id, kind: 'life', members: [], at: 1, lines: [], read: true, turn: 0, status: 'wait', chosen: [], vars: {} } as never);
+    expect(() => linkTabBadge(st)).not.toThrow();
   });
 });

@@ -1962,8 +1962,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         for (let k = 0; k < 3; k++) {
           await closeUrgent(); await closeLife();
           if (await page.locator('[data-lk-first]:enabled').count()) { await page.locator('[data-lk-first]:enabled').first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(60); }
-          const o = page.locator('.chat-first .chat-opt:not([disabled]), .chat-opts:not(.chat-first) .chat-opt:not([disabled])').first();
-          if (!(await o.count())) break;
+          // 시트가 열리면 그 안(먼저 보내기 · 먼저 말 걸기)에서, 아니면 아래 선택지에서 고름
+          const o = page.locator(await page.locator('.chat-sheet').count() ? '.chat-sheet .chat-opt:not([disabled])' : '.chat-opts .chat-opt:not([disabled])').first();
+          if (!(await o.count())) { if (await page.locator('.chat-sheet-x').count()) await page.locator('.chat-sheet-x').click(); break; }
           await o.click({ timeout: 5000 }).catch(() => {});
           await chatIdle(page);
         }
@@ -2160,6 +2161,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('.chat-opts .chat-opt').count() >= 2 ? '실시간 선톡(방 안 · 답 고르기)' : '실시간 선톡(방 안 답 안 보임)');
     // 하루 1통: 같은 날 다시 돌아와도(새 기록) 더 안 옴
     await chatBack(page);
+    // 두 번째가 왔는지는 저장의 선톡 수로 봄
+    const rtCount = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('debut-save') ?? '{}'), g = s.state ?? s; return (g.chat?.threads ?? []).filter((t) => t.rt).length; });
+    const sent = await rtCount();
     await page.evaluate(() => {
       const n = Date.now();
       localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 9 * 3600000, dueAt: n - 4 * 3600000 }, lastDate: JSON.parse(localStorage.getItem('debut-rt')).lastDate }));
@@ -2168,9 +2172,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(150);
     await openLink(page, '.chat-room');
     await page.waitForTimeout(80);
-    const after = await snap();
-    const again = Object.keys(after).filter((r) => r !== fresh[0] && after[r] !== mid[r] && after[r].startsWith('true|'));
-    if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 다른 방이 새로 바뀌었으면 두 번째
+    if (await rtCount() > sent) errs.push('실시간 선톡: 하루에 두 통이 옴');
   }
   // DEC-189 · 202 유료판(기본): HOME · 설정(저장과 구매 · 배속) · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
   await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
