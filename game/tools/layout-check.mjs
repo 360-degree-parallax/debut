@@ -19,12 +19,12 @@ function loadPlaywright() {
 }
 const { chromium } = loadPlaywright();
 const URL_ = process.argv[2] ?? 'http://localhost:4173/';
-// 공통 화면 계약(codex-ui-wireframes §공통 화면 계약): 320×568 · 375×667 · 390×844 · 430×932 · 768 · 1363
-const ALL_SIZES = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [844, 390], [1363, 800]];
-const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=390
-// CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 일곱 결과를 모두 남긴 뒤 실패한다.
+// 가로 전용(DEC-193): 세로 크기는 검사하지 않음. 크기는 tech-spec 「가로 화면 검수」와 같음
+const ALL_SIZES = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
+const SIZES = process.env.LAYOUT_SIZE ? ALL_SIZES.filter(([sw]) => String(sw) === process.env.LAYOUT_SIZE) : ALL_SIZES; // 디버그용: LAYOUT_SIZE=844
+// CI에서는 독립된 폭 세 개씩 검사한다. 한 폭이 실패해도 여섯 결과를 모두 남긴 뒤 실패한다.
 // 실제 터치 기기는 항상 가로 뷰포트를 사용한다. 회전·터치 검사는 한 번만 실행한다.
-// 아래 고정 폭 회귀 검사는 좁은 데스크톱 창까지 포함해 기존 6개 크기와 PC·가로폰 기준 844×390을 검사한다.
+// 아래 고정 크기 회귀 검사는 가로폰 네 크기와 태블릿·PC를 검사한다.
 if (!process.env.LAYOUT_SIZE) {
   const result = await new Promise((resolve, reject) => {
     const mobile = spawn(process.execPath, ['tools/mobile-landscape.mjs', URL_], { stdio: 'inherit' });
