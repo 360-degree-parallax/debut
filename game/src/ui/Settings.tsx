@@ -91,7 +91,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
   const [buy, setBuy] = useState<'open' | 'restore' | null>(null);
   const w = useWallet();
   const full = owned(w), paid = paidMode();
-  const when = S.when.replace('{n}', String(Math.floor(s.day / 7) + 1)).replace('{d}', WD[weekday(s.day, calOf(s, F))]!);
+  const when = S.when.replace('{n}', String(Math.floor(s.day / 7) + 1)).replace('{날}', WD[weekday(s.day, calOf(s, F))]!);
   return (
     <div class="st-settings">
       <div class="st-head">

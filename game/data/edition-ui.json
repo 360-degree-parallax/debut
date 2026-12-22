@@ -136,7 +136,7 @@
     },
     "saveArt": "art/story/w10.webp",
     "saved": "자동 저장됨",
-    "when": "{n}주차 {d}요일",
+    "when": "{n}주차 {날}요일",
     "move": "다른 기기로 옮기기",
     "buySection": "구매",
     "iphone": {
