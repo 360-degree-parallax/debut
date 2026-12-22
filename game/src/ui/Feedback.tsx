@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
 import {
   DEVICE_MAX, REPORT_CATEGORIES, REPORT_MAX, REPORT_PAGES, editedDevice, readReportContext, readReportDevice,
-  ReportSendError, reportEndpoint, sendReport,
+  ReportSendError, reportEndpoint, sendReport, githubFeedback, issueDraft,
   type Report, type ReportCategory, type ReportContext, type ReportDevice,
 } from '../feedback';
 import { Sheet } from './kit';
@@ -38,7 +38,9 @@ export function Feedback() {
   };
   const message=(target?target+'\n':'')+text.trim();
   const limit=REPORT_MAX-(target?target.length+1:0);
-  const endpoint = reportEndpoint();
+  const github=githubFeedback();
+  const endpoint = github?null:reportEndpoint();
+  const draft=github&&context?issueDraft(context,target?'writing':category||'other',message,editedDevice(model,device).model):null;
 
   const [preview, setPreview] = useState<string | null>(null);
   const [attach, setAttach] = useState(false);
@@ -59,7 +61,7 @@ export function Feedback() {
       setPreview(image);
     };
     const timer = window.setTimeout(() => finish(''), 5000);
-    void captureGame().then(finish, () => finish('')).finally(() => clearTimeout(timer));
+    void captureGame(github).then(finish, () => finish('')).finally(() => clearTimeout(timer));
     if (!text.trim() || result === 'sent') {
 
       setResult(null);
@@ -89,6 +91,17 @@ export function Feedback() {
   }, []);
   const submit = async (event: Event) => {
     event.preventDefault();
+    if(draft){
+      if(!text.trim()||message.length>REPORT_MAX)return;
+      setError('');
+      try{
+        const pending=navigator.clipboard.writeText(draft.copy);
+        window.open(draft.url,'_blank','noopener,noreferrer');
+        await pending;
+        copy(true);
+      }catch{setError('자동 복사가 안 돼요. 내용을 직접 복사한 뒤 GitHub 열기를 눌러 주세요.')}
+      return;
+    }
     if (!endpoint || !context || message.length>REPORT_MAX || !text.trim() || inFlight.current || result === 'sent') return;
     inFlight.current = true;
     setResult('sending');
@@ -158,22 +171,23 @@ export function Feedback() {
               </dl>
               <label class="feedback-model"><span>기종 (선택)</span><input type="text" value={model} maxLength={DEVICE_MAX}
                 placeholder={device.model ?? '자동 확인 안 됨 · 직접 입력'} disabled={result === 'sending'}
-                onInput={e => setModel(e.currentTarget.value)}/></label>
+                onInput={e => {setModel(e.currentTarget.value);copy(false)}}/></label>
               {preview ? <label class="feedback-shot">
                 <img src={preview} alt="제보 직전 게임 화면"/>
-                <span><input type="checkbox" checked={attach} disabled={result === 'sending'}
-                  onChange={e => { setAttach(e.currentTarget.checked); if (error === failure.attachment) setError(''); }}/> 화면 첨부</span>
+                 {github?<a href={preview} download="DEBUT-screen.png">화면 저장 후 이슈에 첨부</a>:<span><input type="checkbox" checked={attach} disabled={result === 'sending'}
+                  onChange={e => { setAttach(e.currentTarget.checked); if (error === failure.attachment) setError(''); }}/> 화면 첨부</span>}
                 <small>이름이나 대화가 보일 수 있어요.</small>
               </label> : <small role="status">{preview === null ? '화면 준비 중 · 글만 보내도 돼요.' : '캡처하지 못했어요. 글만 보낼 수 있어요.'}</small>}
             </div>
           </div>
           <footer class="feedback-actions">
-            {error ? <p role="alert">{error}</p> : <p>{endpoint ? '게임 운영팀의 비공개 제보함으로 보내요. 개인정보는 적지 말아 주세요.' : '아직 제보함이 연결되지 않아 보낼 수 없어요.'}</p>}
-            {target&&<button type="button" disabled={!text.trim()||result==='sending'} onClick={async()=>{
+            {error ? <p role="alert">{error}</p> : draft?<p>{copied?'복사 완료 · GitHub 본문에 붙여넣고 제출하세요.':'비공개 · 초대 계정만 가능해요. 내용을 복사하고 GitHub에서 붙여넣어 제출하세요.'}</p>:<p>{endpoint ? '게임 운영팀의 비공개 제보함으로 보내요. 개인정보는 적지 말아 주세요.' : '아직 제보함이 연결되지 않아 보낼 수 없어요.'}</p>}
+            {draft&&error&&<a href={draft.url} target="_blank" rel="noopener noreferrer">GitHub 열기</a>}
+            {!github&&target&&<button type="button" disabled={!text.trim()||result==='sending'} onClick={async()=>{
               try{await navigator.clipboard.writeText(message);copy(true)}
               catch{setError('복사하지 못했어요. 내용을 선택해 복사해 주세요.')}
             }}>{copied?'복사됨':'요청 복사'}</button>}
-            <button type="submit" disabled={!endpoint || text.length>limit || !text.trim() || result === 'sending'}>{result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
+            <button type="submit" disabled={(!endpoint&&!draft) || text.length>limit || !text.trim() || result === 'sending'}>{draft?'복사 후 GitHub 열기':result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
           </footer>
         </>}
       </form>
