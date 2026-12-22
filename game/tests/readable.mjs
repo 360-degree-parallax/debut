@@ -132,7 +132,9 @@ try {
       if (await selected.count() !== 1 || await selected.getAttribute('data-speed') !== String(n))
         bad.push(width+' 설정: '+n+'배 선택 오류');
     }
-    for(const f of await faint('.pref-panel'))bad.push([width,'설정',f].join(' '));
+    for(const f of await faint('.st-settings'))bad.push([width,'설정',f].join(' '));
+    await p.getByRole('tab',{name:'저장과 구매'}).click();
+    for(const f of await faint('.st-settings'))bad.push([width,'설정 저장과 구매',f].join(' '));
     await p.close();
     console.log(width+'x'+height+' 확인');
   }

@@ -1106,7 +1106,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   const nbTab = async (label) => { await page.locator('.nb-tabs').filter({ hasText: '업무' }).first().locator('button', { hasText: label }).click(); await page.waitForTimeout(60); };
   // TEAM(DEC-155 이후): 안쪽 탭 그룹 · 멤버 · 매니저 · 회사, 설정은 톱니(.tm-gear)로 열고 닫음
-  const teamTab = async (label) => { if (!(await page.locator('.pane-me .nb-tabs').count())) await page.locator('.pane-me .tm-gear').click(); await page.locator('.pane-me .nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
+  const teamTab = async (label) => { if (!(await page.locator('.pane-me .nb-tabs').count())) await page.locator('.pane-me :is(.tm-gear, .st-back)').click(); await page.locator('.pane-me .nb-tabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
   const teamSettings = async () => { if (await page.locator('.pane-me .nb-tabs').count()) await page.locator('.pane-me .tm-gear').click(); await page.waitForTimeout(60); };
   await openNote(page);
   await page.waitForTimeout(60);
@@ -1304,10 +1304,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.sh-back').click(); // 닫기
   await page.waitForTimeout(60);
   if (await page.locator('.pane-store').isVisible()) errs.push('SHOP: 닫기를 눌러도 판이 남음');
-  // DEC-146 나이 확인(TEAM → 설정 첫 줄): 안 밝힘 → 17세(불가) → 18세(가능)
+  // DEC-146 나이 확인(TEAM → 설정 「저장과 구매」): 안 밝힘 → 17세(불가) → 18세(가능)
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
-  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
+  await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
   await page.locator('.me-entry').first().click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.sh-age-input').count() ? '나이 확인' : '나이 확인(입력 칸 없음)');
@@ -1504,8 +1504,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
-  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
-  await page.locator('.transfer > summary').click();
+  await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
   await page.locator('.sv-paste button').click();
@@ -1637,7 +1636,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
   await page.waitForTimeout(60);
-  await page.locator('.pref-layout nav button',{hasText:'기타'}).click();
+  await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
   await page.locator('.diagnostics > summary').click();
   const logBox = page.locator('.logbox');
   if (!(await logBox.count())) errs.push('플레이 기록 칸 없음');
@@ -2219,6 +2218,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await teamSettings();
   await rec(await page.locator('.speed-pick button').count() === 3 ? '유료판 설정(진행 속도)' : '유료판 설정(진행 속도 안 보임)');
+  await tap44('유료판 설정(보기와 소리)');
   if (await page.evaluate(() => [...document.querySelectorAll('.speed-pick button')].some((e) => e.getBoundingClientRect().height < 43.5))) errs.push('진행 속도: 누르는 칸 44px 미만');
   if (process.env.LAYOUT_PROFILE) console.error('SLEEP', JSON.stringify(Object.entries(sleepBy).map(([ms, n]) => [+ms, n, +ms * n]).sort((a, b) => b[2] - a[2])));
   if (errs.length) rows.push({ theme, size: `${w}×${h}`, name: '오류', w: false, h: false, inner: errs });

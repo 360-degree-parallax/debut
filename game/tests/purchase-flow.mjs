@@ -165,4 +165,39 @@ try{
     console.log('예고',motion,'· 평가',pass?'통과':'미통과','OK');
     await p.close();
   }
+  // 설정(DEC-202): 두 탭의 기능이 모두 있고, 「전체 이용」에서 구매 화면 · 복원이 열림
+  {
+    const {p,errors}=await open(true);
+    await closeReport(p);
+    await p.locator('[data-buy-later]').click();
+    await p.locator('.mtabs button',{hasText:'TEAM'}).click();
+    await p.locator('.tm-gear').click();
+    for(const q of ['[data-speed="1"]','[data-speed="2"]','[data-speed="3"]','[data-preview]'])assert.equal(await p.locator('.st-settings '+q).count(),1,q);
+    for(const name of ['효과음','배경음','진동','대화 타이핑 효과','정지 일러스트','대화 선택 후 관계 변화 표시'])
+      assert.equal(await p.getByRole('switch',{name,exact:true}).count(),1,name);
+    await p.getByRole('switch',{name:'대화 타이핑 효과'}).click();
+    assert.equal(await p.locator('[data-preview]').getAttribute('data-typing'),'off');
+    await p.getByRole('switch',{name:'대화 선택 후 관계 변화 표시'}).click();
+    assert.equal(await p.locator('.st-rel').count(),0);
+    await p.getByRole('tab',{name:'저장과 구매'}).click();
+    for(const name of ['파일로 받기','글 복사'])assert.equal(await p.getByRole('button',{name}).count(),1,name);
+    assert.equal(await p.locator('.st-settings input[type=file]').count(),1);
+    assert.match(await p.locator('.st-save figcaption').innerText(),/[0-9]+주차 [월화수목금토일]요일/);
+    for(const name of ['글로 불러오기','음악 제작진과 라이선스','처음부터 다시'])assert.equal(await p.locator('.st-settings summary',{hasText:name}).count(),1,name);
+    await p.locator('.st-settings summary',{hasText:'처음부터 다시'}).click();
+    await p.getByRole('button',{name:'초기화',exact:true}).click();
+    await p.getByRole('button',{name:'그만두기'}).click();
+    await p.locator('.st-settings [data-open-purchase]').click();
+    await p.locator('[data-purchase]').waitFor();
+    await p.locator('[data-buy-later]').click();
+    await p.locator('.st-settings [data-restore]').click();
+    await p.locator('[data-buy-resume]').click();
+    assert.equal(await p.locator('[data-full=owned]').count(),1);
+    assert.equal(await p.locator('.st-settings [data-open-purchase]').count(),0);
+    await p.locator('.st-back').click();
+    await p.locator('.pane-me .nb-tabs').waitFor();
+    assert.deepEqual(errors,[]);
+    console.log('설정 두 탭 · 기능 목록 · 구매 화면 · 복원 OK');
+    await p.close();
+  }
 }finally{await browser?.close();await server.close()}

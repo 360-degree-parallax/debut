@@ -110,11 +110,12 @@ async function verify(width,height){
     await visible('.po-list');
     await tab('TEAM');
     await tap('.tm-gear');
+    await tap('.st-tabs button:nth-child(2)');
     await visible('.savebox');
     await tap('.me-entry');
     await visible('.sh-age-go');
     await back();
-    await visible('.savebox');
+    await visible('.savebox'); // 나이 확인에 다녀와도 「저장과 구매」 그대로
     await back();
     await visible('.tm .nb-tabs');
     await tap('[data-home-note]');

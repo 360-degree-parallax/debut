@@ -50,7 +50,7 @@ const routes = [
   ['.sl-drawer', 'notebook', null],
   ['.we-sheet', 'weekend', 'activity'],
   ['.call-modal', 'call', null],
-  ['.pref-layout', 'settings', null],
+  ['.st-settings', 'settings', null],
   ['[data-monthly], .eval-cinema, .evs', 'evaluation', 'result'],
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
