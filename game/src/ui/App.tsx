@@ -65,6 +65,7 @@ import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
 import { canSpeedUp } from '../core/wallet';
 import { WR, todayStr, attendBadge, useWallet } from './wallet-store';
 import { menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
+import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import { isBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
@@ -439,6 +440,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const modalNow = pick?.modal ?? null;
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
   const performed = s.concert?.history.find(h=>h.viewed===false);
+  const still = tab==='today' && canRecap && !anyModal && !performed && !fee && !(reward===s && recorded) ? weeklyStill(s) : undefined;
+  const finishStill = () => { if(still) run(x=>finishWeeklyStill(x,still.key)); };
   const fixedModal = !pick ? null
     : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />
@@ -454,6 +457,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar resources={viewResources} s={s} inNote={tab === 'note'} onNote={tab === 'note' ? closeNote : goNoteHome} storeOpen={tab === 'store'} go={goMenu} />
+      {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
+        modal="wide" bg={still.key==='w08'?'scene/practice-room.webp':'scene/ceo-office.webp'}
+        lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
       {fee&&!anyModal&&canRecap&&<Modal onClose={dismissFee}>
         <Reveal key={fee.id} c={fee} s={s} onClose={dismissFee}/>
       </Modal>}
