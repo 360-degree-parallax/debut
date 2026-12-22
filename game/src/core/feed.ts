@@ -440,6 +440,8 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const lines = hpick(pool, `${st.day}|${photo}|${tone}`).map((l) => fill(l, v));
   if(photo==='intro08' && st.day===greetingDay(st) && fridayStory(st))
     lines.splice(0,2,...friday.comments);
+  if(photo==='intro08' && st.day===32 && st.firstWeek08?.free && kind==='official_good')
+    lines[2]='준희 손 어디 갔지? 도하 뒤에 숨긴 거야? ㅋㅋ';
   const T = R.feed;
   const mult = T.times[time].mult * T.tone[tone].mult * (tiredOne ? T.tired.mult : 1);
   const at = st.day * 1440 + (immediate?st.minute:Math.max(st.minute, T.times[time].minute));

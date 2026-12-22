@@ -109,6 +109,8 @@ it.each(['group','name'] as const)('도하가 지적한 배역명은 검수 뒤 
  expect(introCopy(s)).toBe(answer==='group'?`안녕하세요, ${s.group.name}입니다!`:`${s.group.name} 남도하입니다.`);
 });
 
+import {deliverStory} from '../src/core/story-channels';
+import {scoopList} from '../src/core/scoop';
 import {needsChoice} from '../src/core/week-auto';
 it.each(['keep','morning','evening'] as const)('본편 자유 편성 · 5주차 금요일 복원 %s',mode=>{
  const start=newStoryGame(12345);
@@ -120,14 +122,18 @@ it.each(['keep','morning','evening'] as const)('본편 자유 편성 · 5주차 
  const s=enterMain(deserialize(serialize(start)));
  expect(s.opening?.skipTips).toBe(true);
  const v=tutPick(s,R,'morning')!;
- expect(v.lines.at(-1)?.text).toBe('거기 전화하셨어요.');
+ expect(v.lines.length).toBeLessThan(12);
+ expect(s.chat?.threads.find(t=>t.id==='intro:photo.time')?.lines.at(-1)?.text).toBe('거기 전화하셨어요.');
  expect(needsChoice(s,R)).toBeTruthy();
  act.tut.done(s,v.id);
  expect(tutPick(s,R,'morning')).toBeNull();
  editIntro(s,'profile');editIntro(s,'ask');editIntro(s,'group');
  if(mode==='keep'){
   editIntro(s,'keep');s.phase='night';
-  expect(tutPick(s,R,'night')?.lines.at(-1)?.text).toContain('사장님');
+  deliverStory(s,R);
+  expect(tutPick(s,R,'night')).toBeNull();
+  expect(s.chat?.threads.find(t=>t.id==='intro:d5.held.time')?.lines.at(-1)?.text).toContain('사장님');
+  expect(scoopList(s).some(a=>a.message.id==='story:debut-photo')).toBe(false);
   expect(fridayThread(s)).toBeUndefined();
   return;
  }
@@ -135,6 +141,13 @@ it.each(['keep','morning','evening'] as const)('본편 자유 편성 · 5주차 
  const post=s.feed!.posts.find(p=>p.kind==='official')!;
  expect(post.lines.slice(0,2)).toEqual(friday.comments);
  expect(fridayThread(s)).toBeUndefined();
+ s.phase='night';
+ if(mode==='evening'){
+   deliverStory(s,R);
+   expect(scoopList(s).some(a=>a.message.id==='story:debut-photo')).toBe(false);
+ }
+ s.minute=post.at%1440;feedRelease(s,R);deliverStory(s,R);deliverStory(s,R);
+ expect(scoopList(s).filter(a=>a.message.id==='story:debut-photo')).toHaveLength(1);
  s.day=33;s.minute=1000;feedRelease(s,R);
  const resumed=enterMain(deserialize(serialize(s)));
  feedRelease(resumed,R);

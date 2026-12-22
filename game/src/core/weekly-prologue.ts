@@ -18,12 +18,15 @@ export function episode(id:string){
 }
 const morning:Record<number,string[]>=plan.morning;
 const night:Record<number,string[]>=plan.night;
+// Only scenes that require the player on screen can stop the calendar.
+const deliveries=new Set(['d5.posted','d5.held','d5.react-good','d5.fan','d5.internal','d7.report','w09','w08.link','w09.link','w10.link']);
+export const channelScene=(id:string)=>deliveries.has(id);
 export function weeklyScenes(s:GameState,slot:string){
   if(slot==='report')return [];
-  if(slot==='night')return s.phase==='night'?night[s.day]??[]:[];
+  if(slot==='night')return s.phase==='night'?(night[s.day]??[]).filter(id=>!channelScene(id)):[];
   if(s.phase!=='morning'&&s.phase!=='queue')return [];
   if(s.day===32&&s.firstWeek08?.decision==='posted')return [];
-  return morning[s.day]??[];
+  return (morning[s.day]??[]).filter(id=>!channelScene(id));
 }
 
 const changes:Record<string,string>=plan.changes;

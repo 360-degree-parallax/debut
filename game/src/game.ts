@@ -1,3 +1,4 @@
+import {deliverStory} from './core/story-channels';
 import {normalizeWeeklyFanMail} from './core/hand';
 import {editAlbum} from './core/album-board';
 import {availableSong,bookmark,newReading} from './core/one-song';
@@ -582,6 +583,7 @@ export const act = logged({
 /** 일반 플레이 진입점. 이미 진행한 날과 배정된 멤버, 결산 기록은 다시 만들지 않는다. */
 export function enterMain(st: GameState): GameState {
   normalizeWeeklyFanMail(st,R);
+  deliverStory(st,R);
   const o=st.opening, fixed=o?.t4;
   if (!fixed || !o || o.flow!=='fixed4' || st.day>=7) return st;
   // 면접·전화·첫 만남 도중 재접속하면 마지막 대사에서 이어 간다.

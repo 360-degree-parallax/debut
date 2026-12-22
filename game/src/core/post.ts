@@ -137,9 +137,9 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
     const deadline = personal&&state==='need'?endOfDay(personal.day):state === 'need' ? (meta.deadline ?? (rv ? endOfDay(rv.deadlineDay) : null)) : null;
     const isMember = s.members.some((m) => m.id === last.from);
     const held = rv?.open && s.feed?.tasks.some(t => t.uid === rv.uid && t.heldReview);
-    const title = personal?PT.row.review+' · '+clip(last.text,18):def?.title ?? (rv ? (held ? '보류 중 · ' : '') + PT.row.review : clip(first.text));
+    const title = last.id.startsWith('story:')?first.text.split('\n')[0]!:personal?PT.row.review+' · '+clip(last.text,18):def?.title ?? (rv ? (held ? '보류 중 · ' : '') + PT.row.review : clip(first.text));
     const at = last.day * 1440 + last.minute;
-    const summary = state === 'need' ? (deadline !== null ? untilText(s, Math.floor(deadline / 1440), dn) : PT.state.need) : state === 'expired' ? PT.state.expired : state === 'done' ? PT.state.done : clip(last.text, 24);
+    const summary = last.id.startsWith('story:')?clip(last.text.split('\n')[1]??'',24):state === 'need' ? (deadline !== null ? untilText(s, Math.floor(deadline / 1440), dn) : PT.state.need) : state === 'expired' ? PT.state.expired : state === 'done' ? PT.state.done : clip(last.text, 24);
     rows.push({
       id, kind, title, senderKind: isMember ? 'member' : 'system', senderName: nameOf(s, last.from) || PT.sender.system, face: isMember ? last.from : null,
       state, bucket: state === 'need' ? 'need' : 'done', at, deadline, unread: ms.some((m) => !m.read), summary, msgs: ms.map((m) => m.id),

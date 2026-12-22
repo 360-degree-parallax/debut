@@ -18,6 +18,7 @@ import {SaturdayPoll} from './SaturdayPoll';
 import {advanceFriday,friday,fridayThread} from '../core/day5';
 import {WeekendInvite} from './PersonalWeekend';
 import {firstContact} from '../core/tutorial-b';
+import {taegunOptions,answerTaegun} from '../core/story-channels';
 import {tutPick} from '../core/tutscene';
 import {FirstNight} from './TutScene';
 import {vocalRequest,acceptVocal} from '../core/weekly-link';
@@ -360,6 +361,9 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
   // 답장 칩: 누르면 초안만 바뀜. 보내기는 따로(한 번만). 효과는 기존 선택 id에만 연결.
   const choices: Choice[] = [];
   if (!seq.more && !inTicket) {
+    if(room==='T02'&&!personal&&!typing&&!waiting&&!plan&&!incs.length){
+      for(const o of taegunOptions(s,R))choices.push({key:'w09:'+o.id,label:o.label,run:()=>{play('send');run(x=>answerTaegun(x,R,o.id));}});
+    }
     if (personal && !typing && !waiting && !plan && !incs.length) personalOptions[personal]?.forEach(([line], i) => choices.push({ key: `p:${i}`, label: line, run: () => { play('send'); run(x => personalReply(x, personal, i)); } }));
     for (const inc of incs) for (const o of incidentDef(inc.id)!.options) choices.push({ key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => { play('send'); choose(inc, o.id); } });
     if (waiting) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
@@ -436,8 +440,8 @@ function Room({ s, run, choose, room, back, openCard, goDay }: { s: GameState; r
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
-      {!seq.more&&personal&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<div class="chat-opts lk-chips">
-        <small>오늘 안에 답장</small>
+      {!seq.more&&(personal||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<div class="chat-opts lk-chips">
+        <small>{personal?'오늘 안에 답장':'태건의 질문 · 다음 주 촬영 전까지 답장'}</small>
         {choices.map(c=><ChipBtn key={c.key} c={c} on={draftKey===c.key} pick={pick}/>)}
       </div>}
       {!seq.more&&plan&&!typing&&<div class="chat-opts">

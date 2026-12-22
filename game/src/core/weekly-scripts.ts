@@ -93,14 +93,18 @@ export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
      {who:'',kind:'note',text:third.files.join('\n')}]};
  }
  if(id==='w02.link')return {...sc,chapter:'WEEK 02 · LINK · '+s.group.name};
+ if(id==='d5.office')return {...sc,lines:[...sc.lines.slice(0,9),...sc.lines.slice(26,28)]};
+ if(id==='d6.visit')return {...sc,lines:[...sc.lines.slice(0,11),...sc.lines.slice(22)]};
+ if(id==='w10')return {...sc,lines:[...sc.lines.slice(54,66),...sc.lines.slice(115)],after:sc.after?.slice(15,36)};
  if(id==='w08'){
    const ticket=s.chat?.threads.find(t=>t.id==='intro:d7.ticket');
    const choice=ticket?.chosen[0];
-   const lines=[...sc.lines];
+   const lines=[sc.lines[0]!,sc.lines[3]!,...sc.lines.slice(13,22),...sc.lines.slice(28,30),...sc.lines.slice(33)];
    const at=lines.findIndex(l=>l.text==='지금?');
    const photo=ticket?.lines.find(l=>l.kind==='photo');
    lines.splice(at,0,...(photo?[{who:'',text:photo.text}]:[]),...read(script.ticket[choice==='seat'||choice==='check'?choice:'none']));
-   return {...sc,lines};
+   const after=sc.after!;
+   return {...sc,lines,after:[...after.slice(0,2),...after.slice(25,38)]};
  }
  if(id==='w09'&&sc.choice&&s.chat?.threads.some(t=>t.lines.some(l=>l.from==='T02'&&/그만둔 (사람들은|연습생들은)/.test(l.text)))){
    return {...sc,lines:[...sc.lines.slice(0,-1),{who:'T02',text:'저번에 그만둔 애들 다 뭐 하고 사냐고 여쭤봤잖아요. 쟤한테는 제가 못 물어보겠더라고요.'}],

@@ -1,3 +1,4 @@
+import {tutorialChannels} from './story-inbox';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
 import {firstRehearsal} from './first-rehearsal';
 import {weekly,weeklyCopy,weeklyScenes,greetingDay} from './weekly-prologue';
@@ -353,6 +354,9 @@ function spoken(scene: string, rows: TutLine[] | undefined) {
   });
 }
 export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
+  return tutorialChannels(st,fullView(st,R,sc));
+}
+function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   const friday = sc.id==='d5.office'||sc.id==='d5.held';
   if(friday ? fridayStory(st) : shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
@@ -399,7 +403,7 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
       if(st.day===7&&id.startsWith('d1.')&&!tutSeen(st,'d1.first-practice'))continue;
       if((id.startsWith('w08')||id.startsWith('w10'))&&!st.opening?.t4?.script&&!st.firstWeek08?.edition)continue;
       if(id.startsWith('w10')&&!['T01','T02','T03','T20'].every(who=>st.members.some(m=>m.id===who)))continue;
-      if(id.endsWith('.link')&&!tutSeen(st,id.split('.')[0]!))continue;
+      if(id.endsWith('.link')&&!tutSeen(st,id==='w02.link'?'w02.office':id.split('.')[0]!))continue;
       const sc=tutScene(id)!;
       if(id==='d3.front' ? !tutCond(st,R,'ans:front&!done') :
          id!=='d7.exit'&&id!=='d2.doha'&&!tutCond(st,R,sc.when))continue;
@@ -539,18 +543,12 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   for (const k of sc.book?.todo ?? []) addTodo(st, k);
   for (const k of sc.book?.note ?? []) addNote(st, k);
   syncTodos(st, (e) => tutCond(st, RULES, e));
-  const view = tutView(st, R, sc);
-  if(id.endsWith('.link')&&scriptScene(id)){
-    const room=id==='w02.link'?'group':id==='w08.link'?'T01':'T02';
-    introLog(st,'intro:'+id,room,view.lines.filter(l=>l.who==='manager'||l.who===room||room==='group'&&l.who).map(l=>[l.who,l.text]));
+  const view = tutorialChannels(st,fullView(st,R,sc),true);
+  if(id.endsWith('.link')&&id!=='w02.link'&&scriptScene(id)){
+    const room=id==='w08.link'?'T01':'T02';
+    introLog(st,'intro:'+id,room,view.lines.filter(l=>l.who==='manager'||l.who===room).map(l=>[l.who,l.text]));
   }
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
-  if(weekly(st)&&id==='d3.night'){
-    for(const room of ['ceo','T01']){
-      const rows=view.lines.filter(l=>l.page==='link'&&(l.who===room||room==='T01'&&l.who==='manager'));
-      introLog(st,'intro:w03:'+room,room,rows.map(l=>[l.who,l.text]));
-    }
-  }
   if(weekly(st)&&id==='d1.greet'&&st.firstWeek08)st.firstWeek08.video=true;
   if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[],after:view.after.slice(0,week08.morning.after.length)}, st.day*1440+543);
   if(st.firstWeek08 && id==='d3.files')introLog(st,'intro:files','T01',[['T01',`영상 11개 · 내부 공유　${st.group.name}_표승재.mp4`]]);

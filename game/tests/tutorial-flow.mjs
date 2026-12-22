@@ -4,11 +4,11 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  const page = await browser.newPage({ viewport: {width:390,height:844}, isMobile:true, hasTouch:true });
+  const page = await browser.newPage({ viewport: {width:844,height:390}, isMobile:true, hasTouch:true });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(7000);
-  await page.goto(process.argv[2] ?? 'http://127.0.0.1:4173/');
+  await page.goto(process.argv[2] ?? 'http://127.0.0.1:4173/',{waitUntil:'domcontentloaded',timeout:60000});
   const game=page.frameLocator("iframe");
   const tap = selector => game.locator(selector).first().tap();
   const line = () => game.locator('.sl-text').innerText();
@@ -16,12 +16,12 @@ try {
   const resume = async id => {
     await scene(id);
     const before = await line();
-    await page.reload();
+    await page.reload({waitUntil:'domcontentloaded',timeout:60000});
     await scene(id);
     assert.equal(await line(), before, id);
     console.log('이어 읽기', id, before.slice(0,16));
   };
-  await game.locator('.start-photo').waitFor();
+  await game.locator('.start-photo').waitFor({timeout:60000});
   assert.equal(await game.locator('#hire-name').count(),0);
   assert.equal(await game.locator('.pro-gender').count(),0);
   await tap('.start-go');
@@ -84,6 +84,53 @@ try {
   assert.ok((await line()).includes('온새미'));
   await end();
   await game.locator('[data-scene="d1.named"]').waitFor({state:'hidden'});
+  const homeStart=game.locator('.ph-start');
+  await homeStart.waitFor();
+  assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
+  await homeStart.tap();
+  const overview=game.locator('.wb-overview');
+  const confirmWeek=overview.locator('.wb-cta');
+  await confirmWeek.waitFor();
+  assert.ok(await confirmWeek.isDisabled());
+  await tap('.wb-overview .wb-link');
+  const cellConfirm=game.locator('.week-a-overview .wa-primary');
+  await cellConfirm.waitFor();
+  assert.ok(await cellConfirm.isDisabled());
+  assert.match(await game.locator('.week-a-overview [role="status"]').innerText(),/빈칸/);
+  await game.getByRole('button',{name:'예상 성적표'}).tap();
+  assert.equal(await game.getByRole('button',{name:/이대로 확정/}).count(),0);
+  await game.getByRole('button',{name:'편성으로',exact:true}).tap();
+  await tap('.wb-back-blocks');
+  await tap('.wb-fill');
+  assert.ok(await confirmWeek.isDisabled());
+  await tap('[data-home-detail] .pickback');
+  assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
+  await homeStart.tap();
+  assert.deepEqual(await game.locator('.week-art b').allTextContents(),Array.from('월화수목금'));
+  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),5);
+  for(const block of [1,2,3,4]){
+    const before=await game.locator('.week-art strong').allTextContents();
+    await tap('.week-art[data-day="'+block+'"]');
+    await tap('.wb-pick .wb-cta:enabled');
+    await confirmWeek.waitFor();
+    const after=await game.locator('.week-art strong').allTextContents();
+    assert.equal(after.length,5);
+    assert.deepEqual(after.filter((_,i)=>i!==block),before.filter((_,i)=>i!==block));
+  }
+  assert.ok(await confirmWeek.isEnabled());
+  await tap('.wb-overview .wb-link');
+  assert.ok(await cellConfirm.isEnabled());
+  await cellConfirm.tap();
+  await game.locator('body').evaluate(async body=>{
+    const deadline=Date.now()+6000;
+    while(Date.now()<deadline){
+      const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
+      const state=saved.state??saved;
+      if(state.studio?.plan&&(state.day>0||state.studio.started===0))return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    throw Error('첫 주 편성 확정 뒤 첫날 일정이 시작되지 않았어요.');
+  });
   assert.deepEqual(errors,[]);
-  console.log('두 이름 등록과 합동 연습 완료');
+  console.log('두 이름 등록, 초안 복귀, 첫 주 편성 확정과 첫날 일정 시작 완료');
 } finally { await browser.close(); }

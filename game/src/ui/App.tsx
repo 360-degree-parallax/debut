@@ -1,3 +1,4 @@
+import {deliverStory} from '../core/story-channels';
 import {finalChapter,finishChapter} from './FinalChapter';
 import {WeekPost} from './MemberWeek';
 import {retainSeries} from '../core/series';
@@ -223,6 +224,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   };
   const redraw = (now = true) => {
     retainSeries(st.current);
+    deliverStory(st.current,R);
     fans.observe(st.current);
     st.current.lastReal = Date.now();
     if (now) save(); else dirty.current = true;

@@ -191,32 +191,35 @@ export function effectOf(s:GameState,R:Rules,j:Job|null){
 
 // ── 블록 배정 ────────────────────────────────────────────
 /** 블록의 칸 키(week-ac board 키: 오전 = 요일, 오후 = 요일 + 5)와 남은 날. 지난 날 · 고정 칸은 그대로 둔다. */
-export function blockCells(s:GameState,w:StudioState,R:Rules,b:number){
-  const days=(BLOCKS[b]?.days??[]) as readonly number[];
+// Keep bulk presets and the studio's weekly session accounting separate from the five editable cards.
+export const WEEKDAYS=Array.from('월화수목금',(label,day)=>({label,days:[day] as const}));
+type Parts=readonly {label:string;days:readonly number[]}[];
+export function blockCells(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS){
+  const days=(parts[b]?.days??[]) as readonly number[];
   return board(s,w,R).filter(c=>days.includes(c.day));
 }
 /** empty = 남은 날 중 고정이 아닌데 일이 비어 있는 칸 수. 활동 이름이 보여도 empty가 있으면 확정이 막힌다(blockGaps). */
 export interface BlockView{index:number;label:string;act:string;job?:Job;fixed:boolean;past:boolean;mixed:boolean;empty:number}
-export function blockView(s:GameState,w:StudioState,R:Rules,b:number):BlockView{
-  const cells=blockCells(s,w,R,b);
+export function blockView(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS):BlockView{
+  const cells=blockCells(s,w,R,b,parts);
   const open=cells.filter(c=>!c.past);
   const empty=open.filter(c=>!c.job&&!c.fixed).length;
   const acts=[...new Set(open.map(c=>actFor(s,R,c.job)))];
   // DEC-178: 제안 한 칸 + 나머지 각자 연습 블록은 그 제안 활동 하나로 보인다.
   const offer=open.find(c=>c.job?.card&&blockOfferTask(R,c.job.task));
-  if(offer)return {index:b,label:BLOCKS[b]!.label,act:actFor(s,R,offer.job),job:offer.job,fixed:false,past:false,mixed:false,empty};
+  if(offer)return {index:b,label:parts[b]!.label,act:actFor(s,R,offer.job),job:offer.job,fixed:false,past:false,mixed:false,empty};
   const first=open.find(c=>c.job)??cells.find(c=>c.job);
-  return {index:b,label:BLOCKS[b]!.label,act:acts.length===1?acts[0]!:acts.find(Boolean)??'',job:first?.job,
+  return {index:b,label:parts[b]!.label,act:acts.length===1?acts[0]!:acts.find(Boolean)??'',job:first?.job,
     fixed:open.length>0&&open.every(c=>c.fixed),past:!open.length,mixed:acts.filter(Boolean).length>1,empty};
 }
 /**
  * 블록에 활동을 넣는다(저장 전 편집본). 블록 안의 남은 날 오전 · 오후를 같은 활동으로 채우고, 고정 칸(약속 · 방송 · 사건)은 건너뛴다.
  * 비용 · 마감 · 잔고 검사는 기존 arrange(주간표 편집)와 같다. 바뀐 칸이 없으면 그대로 돌려준다.
  */
-export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string):{next:StudioState;error:string;skipped:string[]}{
+export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string,parts:Parts=BLOCKS):{next:StudioState;error:string;skipped:string[]}{
   const act=actOf(id);
   if(!act)return {next:w,error:'알 수 없는 활동이에요.',skipped:[]};
-  const cells=blockCells(s,w,R,b).filter(c=>!c.past);
+  const cells=blockCells(s,w,R,b,parts).filter(c=>!c.past);
   if(!cells.length)return {next:w,error:R.weekBlocks.text.past,skipped:[]};
   const lockText=id==='studio'
     ? workCardLock(s,cells[0]!.day,BLOCKS.flatMap((part,i)=>part.days.some(day=>
@@ -225,7 +228,7 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
   if(lockText)return {next:w,error:lockText,skipped:[]};
   const focus=practiceFocus(s,R);
   if(R.weekBlocks.offers.acts[id])return assignOffer(s,w,R,cells,R.weekBlocks.offers.acts[id]!,focus);
-  let next=w;const skipped:string[]=[];let nth=0,changed=0;
+  let next=w;const skipped:string[]=[];let nth=parts===WEEKDAYS?b%2:0,changed=0;
   const days=[...new Set(cells.map(c=>c.day))];
   for(const day of days){
     for(const half of ['am','pm'] as const){
@@ -294,14 +297,14 @@ function assignOffer(s:GameState,w:StudioState,R:Rules,cells:ReturnType<typeof b
   return {next:w,error:last||R.weekBlocks.text.offer,skipped};
 }
 /** 활동별로 지금 이 블록에 넣을 수 있는지와 실제 효과(편성만 해 보고 저장 · 시간 · 보상은 없음). */
-export function blockOptions(s:GameState,w:StudioState,R:Rules,b:number){
+export function blockOptions(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS){
   const focus=practiceFocus(s,R);
-  const cells=blockCells(s,w,R,b).filter(c=>!c.past);
-  const day=cells[0]?.day??BLOCKS[b]!.days[0];
+  const cells=blockCells(s,w,R,b,parts).filter(c=>!c.past);
+  const day=cells[0]?.day??parts[b]!.days[0]!;
   return ACTS.filter(a=>!a.show||a.show(s,R)).map(a=>{
-    const r=assignBlock(s,w,R,b,a.id);
+    const r=assignBlock(s,w,R,b,a.id,parts);
     const task=R.weekBlocks.offers.acts[a.id];
-    const job=a.build({s,R,day,half:'am',focus,nth:0})??(task?proposals(s,R).find(o=>o.job.task===task)?.job??null:null);
+    const job=a.build({s,R,day,half:'am',focus,nth:parts===WEEKDAYS?b%2:0})??(task?proposals(s,R).find(o=>o.job.task===task)?.job??null:null);
     const days=new Set(cells.filter(c=>!c.fixed).map(c=>c.day)).size;
     const e=effectOf(s,R,job);
     return {act:a,error:r.error,job,...e,days};
@@ -318,8 +321,8 @@ export function blocksFilled(s:GameState,w:StudioState,R:Rules){
  * 평일 확정을 막는 빈칸(2026-12-18 무트: 「평일 일정 확정 안되는 이유?」). 첫 주처럼 월요일 오전만 미리 차 있으면
  * 월 · 화 카드에 활동 이름이 보여도 나머지 칸이 비어 확정이 꺼진다. 막힌 블록과 이유 한 줄을 돌려준다. 다 찼으면 빈 문자열.
  */
-export function blockGaps(s:GameState,w:StudioState,R:Rules){
-  const gaps=BLOCKS.map((_,b)=>blockView(s,w,R,b)).filter(v=>v.empty>0);
+export function blockGaps(s:GameState,w:StudioState,R:Rules,parts:Parts=BLOCKS){
+  const gaps=parts.map((_,b)=>blockView(s,w,R,b,parts)).filter(v=>v.empty>0);
   const reason=gaps.length?R.weekBlocks.text.gap.replace('{blocks}',gaps.map(v=>v.label+' '+v.empty+'칸').join(', ')):'';
   return {gaps,reason};
 }
