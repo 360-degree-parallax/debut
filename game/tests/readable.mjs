@@ -124,6 +124,14 @@ try {
     await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();
     await p.locator('.tm-gear').click();
     await p.locator('.speed-pick').waitFor();
+    // 유료판은 패스 구매 없이 설정에서 배속을 바꿀 수 있다.
+    const speed = p.locator('.speed-pick');
+    for (const n of [2,3,1]) {
+      await speed.locator(`button[data-speed="${n}"]`).click();
+      const selected = speed.locator('button[aria-pressed="true"]');
+      if (await selected.count() !== 1 || await selected.getAttribute('data-speed') !== String(n))
+        bad.push(width+' 설정: '+n+'배 선택 오류');
+    }
     for(const f of await faint('.pref-panel'))bad.push([width,'설정',f].join(' '));
     await p.close();
     console.log(width+'x'+height+' 확인');

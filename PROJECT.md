@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-22 · [#333](https://github.com/360-degree-parallax/debut/pull/333) · 30210610의 STORE 출석 대기 오류는 82ce3930의 유료·무료판 분리 검사를 유지하고 유료판 코스튬 왕복, 분류 2개, 설정 배속 변경을 추가 검증한다. 실제 결제와 실기기 검수는 별도이며 제작 수와 M1~M5 판정 유지.
+
 2026-12-22 · Codex codex/link-contacts-1222 · LINK 업무·가족·친구·특수 인장 20종 연결. 기존 산출물 갱신으로 제작 87/99, 충족 27/33 유지.
 
 2026-12-22 · Codex · [#324](https://github.com/360-degree-parallax/debut/pull/324) 병합 기준 CG맵 359행 중 규격 오탐 63건 해소. [잔여 제작 계획](04-scenario/cg-production-plan.md)에 PULSE 7장과 본편 후보를 분리했다. 실제 원화·연결 변경이 없어 제작 합계와 M1~M5 판정 유지. 다음 검수는 T33-1과 T50-1의 장면 대조.
