@@ -15,6 +15,15 @@ export function fillScreenHeight(view: { w: number; h: number }, screenSize: { w
   return Math.abs(view.w - w) <= 1 && gap > 0 && gap <= 100 ? h : null;
 }
 
+// PC도 큰 가로폰과 같은 게임 좌표계를 쓴다. 작은 창에서만 균일하게 축소한다.
+const largePhone = { w: 932, h: 430 };
+function landscapeScale(long: number, short: number) {
+  const base = Math.min(long / 1024, short / 480);
+  return short <= 540
+    ? Math.min(1, long / 720, short / 360, Math.max(.85, base))
+    : Math.max(short / 540, base);
+}
+
 export function mountLandscape(root: HTMLElement): boolean {
   if (window !== window.top) return false;
   const touch = matchMedia('(pointer: coarse)').matches ||
@@ -45,7 +54,11 @@ export function mountLandscape(root: HTMLElement): boolean {
   label.textContent = '제보';
   report.append(label);
   rail.append(report);
-  root.append(frame);
+  const stage = document.createElement('div');
+  stage.style.cssText = 'position:absolute;inset:0;margin:auto';
+  if (!touch) root.style.background = 'var(--fl-lilac, #DBB6FF)';
+  stage.append(frame);
+  root.append(stage);
   let point: {x:number; y:number} | undefined;
   let layout: {w:number; h:number; turn:boolean; safe:number[]};
   function positionButton() {
@@ -58,7 +71,7 @@ export function mountLandscape(root: HTMLElement): boolean {
     return pos;
   }
   if (feedback) {
-    root.append(rail);
+    stage.append(rail);
     rail.style.width = rail.style.height = FEEDBACK_TAP + 'px';
     let drag: {id:number; x:number; y:number; startX:number; startY:number} | undefined;
     let moved = false;
@@ -98,16 +111,16 @@ export function mountLandscape(root: HTMLElement): boolean {
       if (fill) root.style.height = fill + 'px';
     }
     const css = getComputedStyle(root);
-    const w = root.clientWidth, h = root.clientHeight;
-    if (!w || !h) return;
+    const width = root.clientWidth, height = root.clientHeight;
+    if (!width || !height) return;
+    const fitRatio = touch ? 1 : Math.min(1, width / largePhone.w, height / largePhone.h);
+    const w = touch ? width : largePhone.w * fitRatio;
+    const h = touch ? height : largePhone.h * fitRatio;
+    stage.style.width = w + 'px';
+    stage.style.height = h + 'px';
     const turn = touch && h > w;
     const long = turn ? h : w, short = turn ? w : h;
-    // 모든 탭이 한 배율을 쓴다. 짧은 폰에서는 최소 터치 크기를,
-    // 넓은 화면에서는 가로형 메뉴가 유지되는 높이(540px)를 지킨다.
-    const base = Math.min(long / 1024, short / 480);
-    const scale = touch && short <= 540
-      ? Math.min(1, long / 720, short / 360, Math.max(.85, base))
-      : Math.max(short / 540, base);
+    const scale = touch ? landscapeScale(long, short) : landscapeScale(largePhone.w, largePhone.h) * fitRatio;
     const edges = ['top','right','bottom','left'];
     const inset = [css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft];
     frame.style.width = long / scale + 'px';
@@ -129,7 +142,8 @@ export function mountLandscape(root: HTMLElement): boolean {
       if (feedback) doc.style.setProperty('--feedback-tap-size', Math.ceil(FEEDBACK_TAP / scale)+'px');
     }
     // 키보드가 입력란을 덮으면 화면 크기를 바꾸지 않고 입력란까지 이동한다.
-    const view = window.visualViewport;
+    // PC 창 크기 변경은 위에서 이미 반영했다. 가상 키보드 보정은 터치 기기에만 적용한다.
+    const view = touch ? window.visualViewport : null;
     const active = frame.contentDocument?.activeElement;
     const inputActive = active?.matches('input, textarea, [contenteditable=true]');
     // Keep the dock in the visual viewport through pointer-down and the keyboard's

@@ -46,6 +46,33 @@ try {
     await dialog.locator('.feedback-close').click();
     await trigger.waitFor();
   }
+  // 큰 폰의 내부 뷰포트까지 PC와 일치해야 CSS 분기와 입력 위치가 같다.
+  await phone.setViewportSize({width:932,height:430});
+  await phone.waitForFunction(()=>Math.abs(document.querySelector('iframe').getBoundingClientRect().width-932)<1);
+  const gameSize = page => page.locator('iframe[title=DEBUT]').evaluate(el =>
+    [el.contentWindow.innerWidth, el.contentWindow.innerHeight]);
+  const reference = await gameSize(phone);
+  const desktop = await browser.newPage({viewport:{width:1440,height:900}});
+  await desktop.goto(new URL('?dev&freeze&seed=42',server.resolvedUrls.local[0]).href);
+  await desktop.frameLocator('iframe').locator('.start-photo').waitFor();
+  const reportButton = desktop.locator('.feedback-trigger');
+  await reportButton.waitFor();
+  for (const [width,height] of [[1440,900],[800,600],[1280,360],[932,430]]) {
+    await desktop.setViewportSize({width,height});
+    await desktop.waitForFunction(()=>{
+      const r = document.querySelector('iframe').getBoundingClientRect();
+      const scale = Math.min(1,innerWidth/932,innerHeight/430);
+      return Math.abs(r.width-932*scale)<1 && Math.abs(r.height-430*scale)<1 &&
+        Math.abs(r.left+r.right-innerWidth)<1 && Math.abs(r.top+r.bottom-innerHeight)<1;
+    });
+    assert.deepEqual(await gameSize(desktop),reference);
+    assert.equal(await desktop.locator('#app').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(219, 182, 255)');
+    const bounds = await desktop.locator('iframe').boundingBox();
+    const launcher = await reportButton.boundingBox();
+    assert.ok(launcher.x>=bounds.x && launcher.y>=bounds.y &&
+      launcher.x+launcher.width<=bounds.x+bounds.width && launcher.y+launcher.height<=bounds.y+bounds.height);
+  }
+  await desktop.close();
   await phone.close();
   for (const [width, height] of [[1024,480],[844,390]]) {
     const p = await browser.newPage({ viewport: {width,height}, reducedMotion:'reduce' });
