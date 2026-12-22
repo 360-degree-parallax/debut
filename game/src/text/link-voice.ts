@@ -43,6 +43,10 @@ export interface AddressCtx {
   need: boolean;
 }
 export const MGR = '매니저님';
+export function normalizeManagerAddress(text: string): string {
+  if (!text.includes('맨님')) return text;
+  return text.replace(/(?:저희\s+)?맨님/g, MGR).replace(/매니저님(?:[\s,]+매니저님)+/g, MGR);
+}
 
 export const isFirstTeam = (id: string, R: Rules): boolean => R.linkVoice.firstTeam.includes(id);
 

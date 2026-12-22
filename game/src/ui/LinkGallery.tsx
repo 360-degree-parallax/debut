@@ -1,3 +1,4 @@
+import { LinkShare } from './LinkShare';
 // LINK 사진첩 탭: 얻은 장면만. 중앙 카드 + 양옆 다음 카드 일부, 좌우 스와이프 · 방향키 · 화살표, 중앙을 누르면 원본 비율 전체 화면.
 // 필터(전체 · 인물별 · 그룹 · 하트) · 하트 · 이미지 실패 대체. 글은 data/chat.json profiles.ui(자리글 → Codex).
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -67,6 +68,7 @@ export function LinkGalleryTab({ s, run }: { s: GameState; run: Run }) {
     <div class="gl" data-lk-list="gallery">
       <div class="gl-filters" role="group" aria-label="사진첩 필터">
         {cur && <button class="gl-chip" disabled={failed.has(cur.id)} aria-pressed={homePhoto(s).id===cur.id} onClick={()=>{run(x=>setHomePhoto(x,cur.id));requestShell('showPhoto');try{localStorage.setItem('debut.home.room','0')}catch{/* 저장 제한 환경 */}}}>{homePhoto(s).id===cur.id?'✓ HOME 사용 중':'HOME으로 지정'}</button>}
+        {cur && !failed.has(cur.id) && <LinkShare key={cur.id} s={s} run={run} share={{kind:'photo',id:cur.id}} title={cur.title} />}
         <button class="gl-chip" data-gl-filter="all" aria-pressed={filter.kind==='all'} onClick={()=>pick({kind:'all'})}>{UI.galleryAll}</button>
         <select class="gl-chip" aria-label="인물 필터" value={groupValue} onChange={e=>{
           const who=e.currentTarget.value;

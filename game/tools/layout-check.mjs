@@ -72,7 +72,12 @@ if (SHOTS) (await import('node:fs')).mkdirSync(SHOTS, { recursive: true });
 const clockPause = (page) => page.evaluate(() => window.__debutClock?.pause());
 const clockResume = (page) => page.evaluate(() => window.__debutClock?.resume());
 /** 화면이 그려질 때까지: 두 프레임 + 한 틱(Preact 다시 그리기 · 이벤트 뒤처리가 끝남). */
-const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
+const settle = async (page) => {
+  const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
+  await frames();
+  // VN 답은 불이 켜지고 250ms 뒤 적용됨(DEC-194) → 불이 꺼질 때까지 기다린 뒤 다시 한 번 그려지길 기다림
+  if (await page.locator('.vn [data-lit]').count()) { await page.waitForFunction(() => !document.querySelector('.vn [data-lit]')); await frames(); }
+};
 /** 브라우저 안에서 sel 단추를 없어질 때까지 누름(왕복 없이 빠름). 눌림 가능 검사는 안 하므로 화면 안 · 크기 검사는 호출한 쪽이 따로 함. */
 const pressUntilGone = (page, sel, max) => page.evaluate(async ([sel, max]) => {
   const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); // 한 프레임이면 줄 넘김 다시 그리기가 끝남

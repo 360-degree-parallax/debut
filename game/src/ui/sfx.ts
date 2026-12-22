@@ -492,6 +492,7 @@ if (typeof document !== 'undefined') {
     try {
       const t = e.target as Element | null;
       if (!t || typeof t.closest !== 'function') return;
+      if (t.closest('[data-sfx-skip]')) return; // 비주얼노벨 답: 불이 켜진 뒤 다시 누르는 몫(소리는 처음 누를 때 남)
       const before = played;
       const sw = !!t.closest(TOGGLE_SEL);
       setTimeout(() => {

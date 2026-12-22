@@ -10,8 +10,6 @@ import type { GameState, Incident } from '../core/model';
 import { pressHint } from '../core/press';
 import { act, R } from '../game';
 import './life.css';
-import { leakHint } from '../core/hint';
-import { Fx } from './Fx';
 import { VnStage } from './VnStage';
 import { bondView } from '../core/bond-scenes';
 import type { VnLine } from './vn-logic';
@@ -161,7 +159,7 @@ function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
           <div class="life-acts">
             {v.choices.map((c, i) => (
               <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>
-                {c.label}{sc.kind === 'maskedLeak' && <Fx text={leakHint(s, c.id, sc.s.leak?.member ?? null, R)} />}
+                {c.label}
               </button>
             ))}
           </div>

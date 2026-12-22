@@ -1,4 +1,5 @@
 import { paidMode } from './edition-store';
+import { linkLifeSection } from '../core/link-life';
 import { LinkGalleryTab } from './LinkGallery';
 import { type useTabs } from './kit';
 // LINK 첫 화면(위 탭 셋: 친구 · 대화 · 사진첩). 새 연락은 대화 탭 맨 위의 접는 묶음. 배치만 메신저 연애 게임식 — 그림 · 아이콘 · 색 · 글씨는 우리 것.
@@ -11,7 +12,7 @@ import {useWallet} from './wallet-store';
 import {chatTotal} from '../core/wallet';
 import {requestMePage} from './me-nav';
 import {R} from '../game';
-import { CHAT,linkOpen } from '../core/chat';
+import { CHAT,arrived,linkOpen } from '../core/chat';
 import { firstChoices } from '../core/hint';
 import { linkLists, type LinkLists, type RoomItem } from './link-rooms';
 import { Pfp, StageIcon } from './Pfp';
@@ -128,10 +129,21 @@ export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, 
   const L = lists??linkLists(s);
   const noMatch=!!query?.trim();
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
-  if (tab === 'fresh') return <ul class="chat-rooms lk-list lk-fresh-list" data-lk-list="fresh" data-lk-fresh aria-label="새 연락">
-    {L.fresh.length===0&&<li class="lk-welcome"><strong>{noMatch?'검색 결과가 없어요':'새 연락이 없어요'}</strong></li>}
-    {L.fresh.map(r=><ChatRow key={r.id} r={r} open={()=>previewRoom(r.id)} picked={picked===r.id} workspace unreadMessages={unreadMessages?.get(r.id)}/>)}
-  </ul>;
+  if (tab === 'fresh') {
+    const invites = new Set(s.chat?.threads.filter(t => !t.read && arrived(s, t) && linkLifeSection(t) === 'invite').map(t => t.room));
+    const sections = [
+      { id: 'invite', title: '받은 초대', rows: L.fresh.filter(r => invites.has(r.id)) },
+      { id: 'contact', title: '새 연락', rows: L.fresh.filter(r => r.id !== 'junk' && !invites.has(r.id)) },
+      { id: 'junk', title: '잡연락', rows: L.fresh.filter(r => r.id === 'junk') },
+    ];
+    return <ul class="chat-rooms lk-list lk-fresh-list" data-lk-list="fresh" data-lk-fresh aria-label="새 연락">
+      {L.fresh.length === 0 && <li class="lk-welcome"><strong>{noMatch ? '검색 결과가 없어요' : '새 연락이 없어요'}</strong></li>}
+      {sections.flatMap(({ id, title, rows }) => rows.length ? [
+        <li key={'section:'+id} class="lk-life-list-heading" data-life-section={id}>{title}</li>,
+        ...rows.map(r => <ChatRow key={r.id} r={r} open={() => previewRoom(r.id)} picked={picked === r.id} workspace unreadMessages={unreadMessages?.get(r.id)} />),
+      ] : [])}
+    </ul>;
+  }
   if (tab === 'friends') {
     return (
       <ul class="chat-rooms lk-list" data-lk-list="friends">

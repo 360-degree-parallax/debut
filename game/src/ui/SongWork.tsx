@@ -14,7 +14,7 @@ import './song.css';
 type Run = (f: (s: GameState) => unknown) => void;
 
 /** 곡 카드 한 장(눌러 고르기 — 확정은 아래 버튼). */
-function Opt({ on, head, rows, onClick, disabled }: { on: boolean; head: string; rows: { k?: string; v: string }[]; onClick: () => void; disabled?: boolean }) {
+function Opt({ on, head, rows, onClick, disabled }: { on?: boolean; head: string; rows: { k?: string; v: string }[]; onClick: () => void; disabled?: boolean }) {
   return (
     <button class={`song-opt ${on ? 'on' : ''}`} aria-pressed={on} disabled={disabled} onClick={onClick}>
       <b>{head}</b>
@@ -172,8 +172,8 @@ function Take({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
       choices={(
         <div class="song-pick">
           <div class="song-opts">
-            <Opt on={false} head={K.keepHead} onClick={() => run((x) => setErr(act.song.take(x, 'keep')))} rows={[{ v: K.centerNote }]} />
-            <Opt on={false} head={K.retakeHead} disabled={!can} onClick={() => run((x) => setErr(act.song.take(x, 'retake')))} rows={[{ v: can ? K.retakeNote : K.noRetake }]} />
+            <Opt head={K.keepHead} onClick={() => run((x) => setErr(act.song.take(x, 'keep')))} rows={[{ v: K.centerNote }]} />
+            <Opt head={K.retakeHead} disabled={!can} onClick={() => run((x) => setErr(act.song.take(x, 'retake')))} rows={[{ v: can ? K.retakeNote : K.noRetake }]} />
           </div>
           {err && <p class="err small" role="alert">{err}</p>}
         </div>
