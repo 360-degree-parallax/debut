@@ -2,17 +2,15 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { availableSources, recorded, recordSource, type Source } from '../core/wordReview';
 import { weekendResearch } from '../core/weekend-research';
-import { F } from '../game';
 
 type Run = (f: (x: GameState) => unknown) => void;
 const pad = (n:number) => String(n).padStart(2,'0');
 
 export function WeekendRoomEvidence({s, run}: {s:GameState; run:Run}) {
   const [open, setOpen] = useState(false);
-  const progress = weekendResearch(s, F);
-  if (!progress) return null;
+  const progress = weekendResearch(s)!;
   return <section class="st-sec st-box we-evidence-entry">
-    <b>주말 매니저 일정</b>
+    <b>검수 자료 찾기</b>
     <button aria-label={`검수 자료 찾기 ${progress.found} / ${progress.total}`} onClick={()=>setOpen(true)}>
       <strong>검수 자료</strong><span>{progress.found}/{progress.total}</span>
     </button>
@@ -33,7 +31,7 @@ function WeekendEvidence({s,run,close}:{s:GameState;run:Run;close:()=>void}) {
   const [indexOpen,showIndex]=useState(true);
   const [error,warn]=useState('');
   const all=availableSources(s);
-  const progress=weekendResearch(s,F);
+  const progress=weekendResearch(s)!;
   const rows=all.filter(c=>(archive||recorded(s,c.id))&&(!filter||(c.member?2:1)===filter));
   useLayoutEffect(()=>{
     const d=ref.current!;

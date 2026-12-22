@@ -1,3 +1,4 @@
+import {WeekendRoomEvidence} from './WeekendRoomEvidence';
 import {planOf,question,questionId,workLine,workAction} from '../core/call-work';
 import {deskView} from '../core/operations';
 import {PersonalSchedule,currentDays} from './PersonalSchedule';
@@ -73,6 +74,8 @@ export function TaskTab({ s, scene, pick, open, month, work, run, openWeek }: { 
         <summary>PULSE 검토 기록　{records.length}</summary>
         {records.map(c => <div key={c.id}><small>{c.title} · {c.from}</small>{c.memo}</div>)}
       </details>}
+      {/* DEC-203: 자료 찾기는 수첩에서 평일에도 */}
+      {!scene&&run&&s.day>=7&&<WeekendRoomEvidence s={s} run={run}/>}
       </>}
     </div>
   );

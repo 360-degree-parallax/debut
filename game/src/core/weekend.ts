@@ -178,7 +178,17 @@ export function answerWeekend(s:GameState,R:Rules,day:number,yes:boolean,replace
 
 // ── 주말 진행 장면(비주얼노벨, 2026-12-18) ─────────────────────────
 export interface WeekendLine{who:string;name?:string;text:string}
-const SCENES=(scenesJson as {scenes:Record<string,WeekendLine[]>}).scenes;
+/** 주말 원고 한 편(data/weekend-scenes.json scenes[활동 id]). 모든 글의 {그룹}은 그룹 이름 */
+export interface WeekendScript{
+  when?:'always'|'preDebut'; // preDebut = 데뷔 전에만 처음 옴
+  intro:WeekendLine[];
+  answers:[{text:string;reaction:WeekendLine[]},{text:string;reaction:WeekendLine[]}];
+  /** 두 번째 만남 글. 처음 고른 답별 또는 공통. 음반점은 앨범 발매 전 · 후로도 갈림 */
+  again?:WeekendAgain|{beforeAlbum:WeekendAgain;afterAlbum:WeekendAgain};
+  keepsake?:{name:string;line:string};
+}
+export type WeekendAgain={common:WeekendLine[]}|{byAnswer:[WeekendLine[],WeekendLine[]]};
+export const SCRIPTS=(scenesJson as unknown as {scenes:Record<string,WeekendScript>}).scenes;
 /**
  * 주말 활동을 마친 뒤 보여 줄 장면. data/weekend-scenes.json에 원고가 있으면 그것을, 없으면 지금 있는 글
  * (장소 설명 hint · 약속 상대의 첫마디 line)만 쓴다. 새 문장을 지어내지 않는다. 결과 줄(result)은 doActivity가 만든 것.
@@ -192,7 +202,7 @@ export function pendingWeekendScene(s:GameState){
 }
 export function weekendScene(a:Activity,day:number){
   const title=(day%7===5?'토요일':'일요일')+' · '+a.name+(a.tab===2&&a.hint?' · '+a.hint:'');
-  const written=SCENES[a.id];
+  const written=SCRIPTS[a.id]?.intro;
   if(written?.length)return {title,lines:written,written:true};
   const lines:WeekendLine[]=a.tab===0?[{who:'',text:a.hint}]:a.tab===2&&a.line?[{who:a.id,name:a.name,text:a.line}]:[];
   return {title,lines,written:false};

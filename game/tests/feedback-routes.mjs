@@ -219,16 +219,10 @@ try {
     await compare('home');
     await start('weekend');
     await check('weekend-room');
-    await p.locator('.wke-tabs button').filter({hasText:'조사'}).click();
-    await p.locator('.wke-card').filter({hasText:'준희의 부탁'}).click();
-    await button('조사 일정 담기');
-    await button('조사 시작하기');
+    await button('나가 보기');
     await check('weekend-activity');
-    await p.keyboard.press('Escape');
-    await check('weekend-room');
-    await button('검수 자료');
-    await check('weekend-evidence');
-    await p.keyboard.press('Escape');
+    await button('다녀오기');
+    await button('방으로');
     await check('weekend-room');
     // Existing feedback sheet, real preview and branch selection. Never submit a report.
     await p.evaluate(()=>window.dispatchEvent(new Event('debut:feedback-open')));

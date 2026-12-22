@@ -112,3 +112,4 @@ import './purchase.css';
 import './bx-six.css';
 import './bx-utilities.css';
 import './day-flow.css';
+import './weekend-room.css';

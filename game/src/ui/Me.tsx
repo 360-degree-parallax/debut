@@ -33,7 +33,7 @@ import { todayGoal } from '../core/today';
 import { isDebuted } from '../core/notebook';
 import { tierNow, RECOG_TEXT } from '../core/recognition-state';
 import { firstWeekend } from '../core/first-week08';
-import { studies, personalDay } from '../core/week-plan';
+import { personalDay } from '../core/week-plan';
 import { fixedPerMonth } from '../core/company';
 import { FaceCrop } from './DayParts';
 
@@ -209,8 +209,6 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
     const {x,y}=vertex(i,(ring??a.level)*17);
     return x+','+y;
   }).join(' ');
-  const canStudy=(firstWeekend(s)||personalDay(s))&&s.phase==='morning';
-  const study=studies[index]!;
   return <div class="team-board office-board manager-all">
     <section class="office-menu">
       <b>매니저 역량</b>
@@ -248,8 +246,6 @@ function Manager({s,goHome,run}:{s:GameState;run:Run;goHome:()=>void}) {
       <small>{k.unlock&&<>{k.unlock.task} · {k.unlock.approach} ({k.unlock.need})</>}</small>
       <b class="xp-left">{k.next===null?'최고 단계':'다음 단계까지 '+Math.max(0,k.next-k.xp)+' XP'}</b>
     </div>)}
-    {s.firstWeek08&&!isDebuted(s)&&<div class="tm-line tm-heading"><b>주말 학습</b>{canStudy?<button onClick={goHome}>개인 일정 열기　›</button>:<small>주말 개인 일정에서 선택</small>}</div>}
-    {s.firstWeek08&&!isDebuted(s)&&<p class="tm-muted">{study.label}　·　한 칸 완료 시 +{study.xp} XP</p>}
     </>}
     </section>
   </div>;

@@ -55,6 +55,7 @@ const routes = [
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
   ['.we-room', 'weekend', 'room'],
+  ['.wkr', 'weekend', 'room'],
 ] as const;
 const shellPages: Record<string, string> = {
   'tab-today': 'home', 'tab-chat': 'link', 'tab-pulse': 'pulse', 'tab-mail': 'post',
