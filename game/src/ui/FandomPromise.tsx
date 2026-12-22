@@ -1,8 +1,10 @@
+import { cssUrl } from './Face';
 import { act } from '../game';
 import { currentPromise, decidePromise } from '../core/fandom-promise';
 import type { GameState } from '../core/model';
 import { Pfp } from './Pfp';
 import './monthreport.css';
+import { shortName } from './pulse/short-name';
 import './pulse/choice-cards.css';
 
 export function PromiseLines({lines,id,name}:{lines:{who:string;text:string}[];id:string;name:string}) {
@@ -20,11 +22,11 @@ type Props={scene:NonNullable<ReturnType<typeof currentPromise>>;run:(f:(s:GameS
 export function FandomPromise({scene,run}:Props) {
   const {story,key,id,name,result,shifted,moving}=scene;
   const lines=moving?story.later:result==='keep'?story.kept:result==='cancel'?story.cancel:shifted?story.again:scene.opening;
-  return <section class="rv-field" aria-label="멤버와의 약속">
-    <small>LINK　/　DAY {scene.day+1} · {shifted?'다시 잡은 약속':'오늘의 약속'}</small>
-    <h2>{story.title}</h2>
-    <PromiseLines lines={lines} id={id} name={name}/>
-    {result || moving ? <div role="status">
+  return <section class="rv-field pu-scene" style={{'--pu-art':cssUrl('scene/portrait/practice-room.webp')}} aria-label="멤버와의 약속">
+    <small class="pc-top"><b>LINK</b>DAY {scene.day+1} · {shifted?'다시 잡은 약속':'오늘의 약속'}</small>
+    <div class="pc-left"><h2>{story.title}</h2>
+    <PromiseLines lines={lines} id={id} name={shortName(name)}/></div>
+    {result || moving ? <div class="pc-done" role="status">
       <p>{moving?'내일 다시 만나기로 했어요':result==='keep'?'약속을 지켰어요 · 신뢰도 ↑ · 호감도 ↑':'약속을 취소했어요 · 신뢰도 ↓ · 경계심 ↑'}</p>
       {result==='cancel' && <small>내일 홈에서 먼저 말을 걸 수 있어요.</small>}
       <button class="primary wide" onClick={()=>run(s=>act.promiseDone(s,key))}>일정 계속하기</button>

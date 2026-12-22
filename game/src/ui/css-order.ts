@@ -25,6 +25,7 @@ import './pulse/choice-cards.css';
 import './pulse/week-reaction.css';
 import './pulse/pulse-art.css';
 import './pulse/pulse-desks.css';
+import './pulse/pulse-pages.css';
 import './npc.css';
 import './wf2.css';
 import './people.css';

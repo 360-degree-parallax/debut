@@ -18,6 +18,7 @@ import { showOutcome } from './review-result';
 import type { ReviewOutcome } from './ReviewResult';
 import './word-review.css';
 import './review-cards.css';
+import { trendFeed } from '../../core/pulse-stream';
 
 type Run = (f: (x: GameState) => unknown) => void;
 type Props = { pulseEditor?: boolean; s: GameState; run: Run; uid: string; back: () => void; origin?: string };
@@ -141,7 +142,12 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
         const bonus = x.feed!.bonusPhotos ?? [];
         const shown = cut ? (choice === 'fix' ? approvedRevision(cut.id)?.preview ?? cut.preview : cut.preview)
           : secret && choice === 'fix' ? personalPath('J14', 2) : null;
+        // 고치지 않고 올라간 문장(결과가 나빴을 때 산호색으로)
+        const mended = new Set(plan.publish.fix ? sentences(plan.publish.fix) : []);
+        const flagged = choice === 'fix' || !plan.publish.fix ? [] : sentences(plan.original).filter(l => !mended.has(l));
+        const trends = trendFeed(x, R).map(t => ({ word: t.word, posts: t.posts, news: t.news, ids: x.members.filter(m => t.members.includes(m.name)).map(m => m.id) }));
         const outcome: ReviewOutcome = {
+          flagged, trends, members: x.members.map(m => ({ name: m.name })),
           text: (choice === 'fix' ? plan.publish.fix : null) ?? plan.original, image: shown,
           member: plan.member, memberId: plan.memberId, fixed: choice === 'fix',
           asked: asked ? x.members.find(m => m.id === asked)?.name ?? null : null, askedId: asked ?? null,

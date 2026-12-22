@@ -1,43 +1,51 @@
+import { cssUrl } from './Face';
 import { act } from '../game';
 import { actions, currentResponse, respond } from '../core/fandom-response';
 import type { GameState } from '../core/model';
 import copy from '../../data/fandom-response.json';
 import { Pfp } from './Pfp';
 import './monthreport.css';
+import UI from '../../data/pulse-ui.json';
+import { commentFans } from './pulse/Desks';
+import { fanArt } from './pulse/Stories';
+import { shortName } from './pulse/short-name';
 import './pulse/choice-cards.css';
 
-type Props = { scene: NonNullable<ReturnType<typeof currentResponse>>; run:(f:(s:GameState)=>unknown)=>void };
-export function FandomResponse({scene,run}:Props) {
+type Props = { scene: NonNullable<ReturnType<typeof currentResponse>>; s:GameState; run:(f:(s:GameState)=>unknown)=>void };
+export function FandomResponse({scene,s,run}:Props) {
   const {choice,key,name,id} = scene;
-  return <section class="rv-field" aria-label="팬덤 갈등 대응">
-    <small>PULSE　/　어제의 분량 논쟁</small>
-    <h2>{scene.headline}</h2>
-    {choice && <p class="rv-advice">{copy.actions[choice].result}</p>}
-    <div class="rv-field-member">
-      <Pfp who={id} size={48}/>
-      <div><b>{name}</b><p>{choice ? scene.reply[0] : scene.ask}</p></div>
+  const fans = commentFans(s);
+  return <section class="rv-field pu-scene" style={{'--pu-art':cssUrl('scene/portrait/practice-room.webp')}} aria-label="팬덤 갈등 대응">
+    <small class="pc-top"><b>PULSE</b>어제의 분량 논쟁</small>
+    <div class="pc-left">
+      <h2>{scene.headline}</h2>
+      {choice && <p class="rv-advice">{copy.actions[choice].result}</p>}
+      {!choice && scene.lines.map((text,i)=>{const fan=fans[(i+2)%Math.max(1,fans.length)], icon=fan&&fanArt(fan.id,'icon');
+        return <div class="pc-say" key={i}>{icon?<img src={icon} alt=""/>:<i aria-hidden="true">?</i>}<div><b>{fan?.nick??UI.anonName}</b><p>{text}</p></div></div>;})}
+      <div class="rv-field-member">
+        <Pfp who={id} size={48}/>
+        <div><b>{shortName(name)}</b><p>{choice ? scene.reply[0] : scene.ask}</p></div>
+      </div>
+      {scene.memory && <>
+        <p>{scene.memory.beat}</p>
+        <div class="rv-field-member"><div><b>{shortName(name)}</b><p>{scene.memory.now}</p></div></div>
+      </>}
+      {choice && <>
+        <p>{scene.beat}</p>
+        <div class="rv-field-member"><div><b>{shortName(name)}</b><p>{scene.reply[1]}</p></div></div>
+      </>}
     </div>
-    {scene.memory && <>
-      <p>{scene.memory.beat}</p>
-      <div class="rv-field-member"><div><b>{name}</b><p>{scene.memory.now}</p></div></div>
-    </>}
-    {choice && <>
-      <p>{scene.beat}</p>
-      <div class="rv-field-member"><div><b>{name}</b><p>{scene.reply[1]}</p></div></div>
-    </>}
-    {choice ? <div role="status">
+    {choice ? <div class="pc-done" role="status">
       <button class="primary wide" onClick={()=>run(s=>act.responseDone(s,key))}>일정 계속하기</button>
-    </div> : <>
+    </div> : <div class="rv-intervene pu-cards" role="group" aria-label="매니저 대응 선택">
+      {actions.map(a=><button key={a} disabled={!scene.open && (a==='notice'||a==='team')}
+        onClick={()=>run(s=>respond(s,key,a))}>
+        {copy.actions[a].label}<small>{UI.response.desc[a]}</small>
+      </button>)}
       <details class="rv-story"><summary>공식 계정에 올릴 글 미리 보기</summary>
         <b>회사 입장</b><p>{scene.notice}</p>
         <b>단체 사진</b><p>{copy.team.text}</p>
       </details>
-      <div class="rv-intervene pu-cards" role="group" aria-label="매니저 대응 선택">
-        {actions.map(a=><button key={a} disabled={!scene.open && (a==='notice'||a==='team')}
-          onClick={()=>run(s=>respond(s,key,a))}>
-          {copy.actions[a].label}
-        </button>)}
-      </div>
-    </>}
+    </div>}
   </section>;
 }
