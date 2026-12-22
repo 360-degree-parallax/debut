@@ -12,7 +12,7 @@ export async function throughIntro(game, rotate) {
   await scene('d1.pro-b').locator('.fw-acts .choice').first().waitFor({state:'hidden'});
   await end('d1.pro-b');
   await click('d1.door','.vn-skip');
-  await click('d1.door','.choice.k-go');
+  await click('d1.door','.vn-end');
   await click('d1.call','.vn-skip');
   const manager=scene('d1.call').locator('.t4-name input');
   await manager.fill('한결');
@@ -38,13 +38,14 @@ export async function throughIntro(game, rotate) {
   }
   await click('d1.meet','.choice.k-go');
 
+  await click('d1.name','.vn-skip');
+  await scene('d1.name').locator('.t4-name input').fill('여름소년');
+  await click('d1.name','.t4-name button');
+  await end('d1.named');
+
   await click('d1.first-practice','.vn-skip');
   await click('d1.first-practice','.fw-acts .choice');
   await scene('d1.first-practice').locator('.fw-acts .choice').first().waitFor({state:'hidden'});
   await end('d1.first-practice');
   await end('d1.night');
-  await click('d1.name','.vn-skip');
-  await scene('d1.name').locator('.t4-name input').fill('여름소년');
-  await click('d1.name','.t4-name button');
-  await end('d1.named');
 }

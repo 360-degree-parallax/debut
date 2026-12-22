@@ -9,7 +9,7 @@ import { promoPoint } from '../core/signpost';
 import { vnClock } from './vn-logic';
 import type { ComponentChildren } from 'preact';
 import { NpcFace, npcHas } from './Npc';
-import { useId, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { needText } from '../core/manager';
 import { CAST_ROUTES, type CastRoute, type GameState, type WeekReport } from '../core/model';
 import {
@@ -19,6 +19,7 @@ import {
 import { act, R, F as calendarFixture, enterMain } from '../game';
 import { fixedIntroView, fixedOf } from '../core/fixed4';
 import { StartForm } from './StartForm';
+import { NamePhone } from './NamePhone';
 import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
@@ -453,45 +454,18 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
 
 // ── Codex 대본 프롤로그 · 소개(DAY 1) ───────────────────
 const rawView = (s: GameState, id: string): TutView => tutView(s, R, tutScene(id)!);
-const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapter: 'DAY 1', lines: [], choice: null, after: [], end: null, rec: false };
+/** 원래 장면에서 그 사람이 마지막으로 한 말(이름 화면의 묻는 말). */
+const askLine = (s: GameState, id: string, who: string): string => rawView(s, id).lines.filter(l => l.who === who).at(-1)?.text ?? '';
 
 /** 본편 시작 전 등록. 기존 그룹명은 다시 묻지 않는다. */
 export function Prologue4({ s, run }: { s: GameState; run: Run }) {
-  if (s.opening?.stage==='play') return <StartForm run={run} group/>;
+  if (s.opening?.stage==='play') return <NamePhone s={s} side="team" line={askLine(s, 'd1.name', 'T20')}
+    onSubmit={(name) => { let e: string | null = null; run((x) => { e = act.nameGroup(x, name); }); return e; }} />;
   const ready = !!tutFlags(s)[PRO_GENDER];
   const second = fixedOf(s)?.reading?.scene === 'd1.pro-b' || !!tutFlags(s)[PRO_ANSWER];
   if (!ready) return <StartForm run={run} />;
   if (!second) return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => run(x => { fixedOf(x)!.reading = { scene: 'd1.pro-b', page: 0, furthest: 0 }; })} />;
   return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginTutorialB(x,calendarFixture); })} endLabel="연습실로 가기" />;
-}
-
-function NameField({ side, maxLen, onSubmit }: {
-  side: 'manager' | 'team'; maxLen: number; onSubmit: (raw: string) => string | null;
-}) {
-  const [nm, setNm] = useState('');
-  const [err, setErr] = useState<string | null>(null);
-  const id = useId();
-  const team = side === 'team';
-  const submit = () => { if (nm.trim()) setErr(onSubmit(nm)); };
-  return (
-    <div class="pro-field t4-name name-pass" data-side={side}>
-      <span class="name-pass-strap" aria-hidden="true">{!team && <i>ILSHIN</i>}</span>
-      <span class="name-pass-clip" aria-hidden="true" />
-      <div class="name-pass-brand"><span>✦ 일신기획</span><b>{team ? 'STAFF　/　02' : 'STAFF'}</b></div>
-      {!team && <img class="name-pass-photo" src="art/manager-id.png" alt="매니저 증명사진" />}
-      <div class="nm-row">
-        <label for={id}>{team ? '담당 팀' : '매니저 이름'}</label>
-        <input id={id} value={nm} maxLength={maxLen + 4} placeholder={team ? '팀 이름을 입력하세요' : '이름 입력'}
-          aria-invalid={!!err} aria-describedby={err ? id + '-error' : undefined} autocomplete="off"
-          onInput={(e) => { setNm(e.currentTarget.value); setErr(null); }}
-          onKeyDown={(e) => { if (submitOnEnter(e)) submit(); }} />
-        <button type="button" class="primary" disabled={!nm.trim()} onClick={submit}>{team ? '팀 등록하기' : '이름 알려주기'}</button>
-        {!team && <span class="name-pass-meta" aria-hidden="true"><span>MANAGEMENT</span><span>NO. 001</span></span>}
-      </div>
-      <span class="name-pass-bars" aria-hidden="true" />
-      {err && <p id={id + '-error'} class="err small" role="alert">{err}</p>}
-    </div>
-  );
 }
 
 function TeamCards({ v, meet }: { v: NonNullable<ReturnType<typeof fixedIntroView>>; meet: (id: string) => void }) {
@@ -505,46 +479,34 @@ function TeamCards({ v, meet }: { v: NonNullable<ReturnType<typeof fixedIntroVie
   );
 }
 
-/** 새 저장 DAY 1 소개(Codex 대본): 문 앞 → 연습실 전화(매니저 이름) → 첫 만남 → 그룹 이름 → 단체 인사와 촬영 선택 → 이름 카드. 「안내 건너뛰기」는 이름 칸 두 개만 남김. */
+/** 새 저장 DAY 1 소개(Codex 대본): 문 앞 → 연습실 전화(내 이름) → 첫 만남 → 팀 이름 → 첫 연습 → 연습 영상 → 첫 일정(DEC-212). */
 function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
   const v = fixedIntroView(s)!;
   const f = fixedOf(s)!;
-  const [skipName, setSkipName] = useState(false);
   const scene = f.reading?.scene;
-  const sub = skipName ? 'skipname' : scene === 'd1.call' ? 'call' : scene === 'd1.call-b' ? 'callb' : 'door';
+  const sub = scene === 'd1.call' ? 'call' : scene === 'd1.call-b' ? 'callb' : 'door';
   const enterCall = (scene: 'd1.call' | 'd1.call-b') => run(x => {
     fixedOf(x)!.reading = { scene, page: 0, furthest: 0 };
   });
   const [prof, setProf] = useState<string | null>(null);
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
   const named = managerNamed(s);
-  const managerField = (after: () => void) => (
-    <NameField key="manager" side="manager" maxLen={R.naming.maxLen}
-      onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.tut.nameManager(x, c.name); }); if (!e) after(); return e; }} />
-  );
+  const toMain = () => run(x => { if (fixedOf(x)?.intro === 'done') enterMain(x); });
   let stage;
   if (v.step === 'door') {
     if (sub === 'door') {
-      stage = (
-        <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.door')} run={run} keep hideEnd
-          extra={(
-            <ol class="choices">
-              <li><button class="choice k-go" onClick={() => enterCall('d1.call')}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
-              <li><button class="choice k-back" onClick={() => (named ? run(x => {act.t4.done(x,true); enterMain(x)}) : setSkipName(true))}><span class="c-no" aria-hidden="true">2</span><span class="c-body"><span class="c-label">{v.skip}</span></span></button></li>
-            </ol>
-          )} />
-      );
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.door')} run={run} keep onEnd={() => enterCall('d1.call')} />;
     } else if (sub === 'call') {
-      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call')} run={run} keep controls={named} hideEnd={!named} onEnd={() => enterCall('d1.call-b')} extra={named ? null : managerField(() => enterCall('d1.call-b'))} />;
-    } else if (sub === 'callb') {
-      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call-b')} run={run} keep onEnd={() => run((x) => act.t4.next(x))} />;
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call')} run={run} keep controls={named} hideEnd={!named} onEnd={() => enterCall('d1.call-b')}
+        extra={named ? null : <NamePhone key="manager" s={s} side="manager" line={askLine(s, 'd1.call', 'T02')}
+          onSubmit={(name) => { let e: string | null = null; run((x) => { e = act.tut.nameManager(x, name); }); if (!e) enterCall('d1.call-b'); return e; }} />} />;
     } else {
-      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={BLANK} run={run} keep controls={false} hideEnd extra={managerField(() => run(x => {act.t4.done(x,true); enterMain(x)}))} />;
+      stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.call-b')} run={run} keep onEnd={() => run((x) => act.t4.next(x))} />;
     }
   } else if (v.step === 'greet' && shortIntro(s) && f.flags?.['s:d1.meet']) {
     const id=f.flags['s:d1.first-practice']?'d1.night':'d1.first-practice';
     stage=<TutScene key={id} cls="first-day t4-intro" step={v.step} s={s}
-      v={rawView(s,id)} run={run} controls={false} />;
+      v={rawView(s,id)} run={run} controls={false} endLabel={id==='d1.night'?'첫 일정 잡기':undefined} onEnd={toMain} />;
   } else if (v.step === 'greet') {
     stage = (
       <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.meet')} run={run} keep hideEnd
@@ -555,7 +517,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
               <li><button class="choice k-go" onClick={() => run(x => {
                 if(shortIntro(x)&&!x.naming?.group) act.tut.done(x,'d1.meet');
                 else {act.t4.done(x,false); enterMain(x)}
-              })}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{shortIntro(s)?'첫 연습 보기':v.open}</span></span></button></li>
+              })}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{shortIntro(s)?'다음':v.open}</span></span></button></li>
             </ol>
           </>
         )}>
@@ -564,29 +526,13 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
     );
   } else if (v.step === 'name') {
     stage = (
-      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.name')} run={run} keep controls={false} hideEnd
-        extra={(
-          <NameField key="team" side="team" maxLen={v.name!.maxLen}
-            onSubmit={(raw) => { const c = cleanName(raw, R); if (!c.ok) return c.error; let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, c.name); }); return e; }} />
-        )} />
+      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.name')} run={run} keep controls={false} hideEnd
+        extra={<NamePhone key="team" s={s} side="team" line={askLine(s, 'd1.name', 'T20')}
+          onSubmit={(name) => { let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, name); }); return e; }} />} />
     );
-  } else if (!f.skipped && !f.flags?.['s:d1.named']) {
-    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel={shortIntro(s)?'첫 일정 잡기':'첫 단체 인사'} onEnd={() => run(x=>{if(fixedOf(x)?.intro==='done')enterMain(x)})} />;
   } else {
-    stage = (
-      <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.greet')} run={run} keep hideEnd
-        extra={(
-          <>
-            <div class="rcard g-none t4-name-card" role="status" style={{ background: "var(--t-surface)", borderRadius: 12 }}>
-              <div class="rc-head"><b>{v.name!.title}</b></div>
-              <div class="rc-body"><p><b>{s.group.name}</b></p><p>{v.name!.text}</p></div>
-            </div>
-            <ol class="choices">
-              <li><button class="choice k-go" onClick={() => run((x) => act.t4.done(x, false))}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
-            </ol>
-          </>
-        )} />
-    );
+    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel={shortIntro(s)?'첫 연습 보기':'첫 단체 인사'}
+      onEnd={() => run(x => { if (!shortIntro(x) && fixedOf(x)?.intro === 'name') act.t4.done(x, false); if (fixedOf(x)?.intro === 'done') enterMain(x); })} />;
   }
   return stage;
 }

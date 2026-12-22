@@ -637,7 +637,7 @@ export function enterMain(st: GameState): GameState {
     return st;
   }
   if (st.day===0 && fixed.script && !fixed.skipped &&
-      (fixed.intro==='door'||fixed.intro==='greet'||(fixed.intro==='name'&&tutFlags(st)['s:d1.first-practice']))) return st;
+      (fixed.intro==='door'||fixed.intro==='greet'||(fixed.intro==='name'&&(tutFlags(st)['s:d1.meet']||tutFlags(st)['s:d1.first-practice'])))) return st;
   o.skipTips=true;
   fixed.coachOff=true;
   fixed.intro='done';
