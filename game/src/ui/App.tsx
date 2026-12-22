@@ -720,6 +720,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
   const msg = s.inbox.find((m) => m.incident === inc.uid);
   const dl = inc.deadline - s.day * 1440;
   useEffect(() => { if (modal && !(inc.blocking && playJingle('suspense'))) play('notify'); }, [modal, inc.uid]); // 급한 연락(시계가 멈추는 사건)은 징글, 그 밖은 알림 소리
+  const hhmm = (m: number) => vnClock({ day: 0, minute: m }).split(' · ')[1];
   const head = (
     <>
       {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}
@@ -742,7 +743,8 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
         clock={vnClock(s)}
         cast={inc.members.slice(0, 4).map((id) => ({ id, kind: 'member' as const }))}
         lines={lines}
-        banner={head}
+        due={(dl >= 1440 ? '내일' : hhmm(dl)) + '까지'}
+        banner={<p>{inc.blocking && '급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다. '}{[def.title, ...inc.members.map((id) => nameOf(s, id))].join(' · ')}</p>}
         choices={<Options scene s={s} inc={inc} choose={choose} />}
       />
     );

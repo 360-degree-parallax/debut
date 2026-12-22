@@ -56,6 +56,8 @@ export interface VnStageProps {
   chapter?: string;
   /** 무대 위 시계 글(게임 시각 · DAY). 없으면 chapter를 보임 */
   clock?: string;
+  /** 답 기한. 시계 옆에 붙여 보임(급한 사건) */
+  due?: string;
   /** 대본 기둥 위쪽의 작은 안내 줄(급한 연락 알림 등) */
   banner?: ComponentChildren;
   /** false면 ⏵ · ▶▶ 버튼을 모두 숨김(이름 입력처럼 넘기면 안 되는 곳) */
@@ -390,7 +392,7 @@ export function VnStage(p: VnStageProps) {
           <div class="sl-veil"/>
         </div>
         <div class="sl-bar">
-          <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}</span>)}</div>
+          <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}{p.due && i === header.length - 1 && <em class="vn-due"> · {p.due}</em>}</span>)}</div>
           {dayTitle && <small class="sl-subtitle">{dayTitle}</small>}
           {book ? <button class="vn-book" aria-label="수첩" onClick={() => open('task')}><Icon d={ICON.book}/><span>수첩</span></button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
           <button class="vn-view" aria-label="그림만 보기" onClick={() => showArt(true)}>

@@ -310,9 +310,14 @@
   .vn.sl.vn-cinema .vn-banner{position:absolute;left:var(--vn-left);right:auto;top:calc(var(--vn-top) + 36px);max-width:min(64vw,calc(100% - var(--vn-left) - var(--vn-side) - 150px));max-height:2.9em;overflow:auto;margin:0;padding:1px 8px;z-index:5;display:flex;flex-wrap:wrap;column-gap:.6em;border:0;border-radius:7px;background:#120c20d9;color:var(--fl-pearl);font:500 clamp(11px,2.6dvh,13px)/1.45 var(--font-ko)}
   .vn-cinema:has(.sl-subtitle) .vn-banner{top:calc(var(--vn-top) + 46px)}
   .vn.sl.vn-cinema .vn-banner :is(p,div,h2,span){margin:0;color:inherit;font:inherit}
-  .vn.sl.vn-cinema .vn-banner .stop{margin:0;padding:0;background:none;color:#ffc2d1;font-weight:700}
-  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema) .sl-base .sl-col .sl-reading{top:calc(var(--vn-top) + 58px)}
-  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 68px + var(--vn-read,0px))}
+  /* 급한 사건: 보이는 알림 줄 없이 기한만 시계 옆에. 문장은 화면 읽기용 */
+  .vn.sl.vn-cinema.inc-vn .vn-banner{left:0;top:0;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .vn-cinema .sl-clock{display:flex;align-items:baseline;flex:1 1 0;white-space:nowrap;overflow:hidden}
+  .vn-cinema .sl-clock span{flex:none}
+  .vn-cinema .sl-clock span:not(:first-child):not(:last-child){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .vn-cinema .sl-clock .vn-due{font-style:normal;color:#ffc4f0}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn) .sl-base .sl-col .sl-reading{top:calc(var(--vn-top) + 58px)}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 68px + var(--vn-read,0px))}
   .vn.sl.vn-cinema .vn-banner .inc-head>b{display:none}
 
   /* 대사 · 서술: 같은 자리, 가운데 */
