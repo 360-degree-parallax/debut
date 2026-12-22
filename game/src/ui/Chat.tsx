@@ -118,7 +118,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const workspace=wide&&!intro;
   const showRoom=(id:string)=>{
     setRoom(id);setCard(null);setTab('chats');
-    setFilter('all');setQuery('');
+    setFromHome(false);setFilter('all');setQuery('');
   };
   const cardOf = (pane?: boolean) => card
     ? isMember(s, card)
@@ -128,10 +128,11 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const cardEl = cardOf();
   const selectSection=(v:LinkSection)=>{
     setTab(v);setCard(null);setPreview(null);
-    if(workspace)setRoom(null);
+    if(workspace){setRoom(null);setFromHome(false)}
     if(v==='gallery'){showSearch(false);setQuery('')}
   };
   const linkTabs=useTabs<LinkTab>(['friends','chats','gallery'],tab==='fresh'?'chats':tab,selectSection);
+  const searchId=linkTabs.button('chats').id+'-search';
   useEffect(()=>{if(!workspace&&tab==='fresh')setTab('chats')},[workspace,tab]);
   const closeSearch=()=>{
     showSearch(false);setQuery('');searchToggle.current?.focus();
@@ -164,9 +165,9 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   if (roomOk&&!wide) return <><Room key={room} s={s} run={run} choose={choose} room={room!} back={leave} goDay={goDay} openCard={() => setCard(room)} />{cardEl}</>;
   const left = firstLeft(s, R);
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
-  const openPreview = (id: string) => { setPreview(id); setRoom(null); if (intro) closeIntro(intro.id); };
+  const openPreview = (id: string) => { setPreview(id);setRoom(null);setFromHome(false);if(intro)closeIntro(intro.id); };
   const enter = (id: string) => {
-    setPreview(null);setRoom(id);
+    setPreview(null);setRoom(id);setFromHome(false);
     if(tab==='fresh'&&id!=='junk'){setTab('chats');setFilter('all')}
     if(intro)closeIntro(intro.id);
   }; // 「대화 열기」: 여기서 처음 방이 마운트되어 읽음 처리가 돌아감
@@ -190,7 +191,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   );
   const detail = tab === 'chats'||tab==='fresh'
     ? introEl ?? (roomOk ? <Room key={room} s={s} run={run} choose={choose} room={room!} back={leave} goDay={goDay} openCard={() => setCard(room)} embedded={workspace}
-        replyStatus={workspace&&currentRoom&&needsReply(currentRoom)?['답장 필요',currentRoom.follow?.until].filter(Boolean).join(' · '):undefined} />
+        replyStatus={workspace&&currentRoom&&needsReply(currentRoom)?['답장 필요',currentRoom.follow?.until||(room==='T02'&&taegunWaiting?'다음 주 촬영 전까지':'')].filter(Boolean).join(' · '):undefined} />
       : previewEl ?? <p class="muted small lk-pick" data-lk-pick>{tab==='fresh'?'새 연락을 고르면 미리 볼 수 있어요.':(CHAT.profiles.ui as unknown as Record<string, string>).pickRoom}</p>)
     : cardOf(true) ?? <div class="lk-welcome lk-pick" data-lk-pick>
       <strong>{hasFriends?'목록에서 친구를 골라 주세요':'첫 연락을 기다리고 있어요'}</strong>
@@ -212,10 +213,10 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
             새 연락 <span class="lk-fresh-count">{lists.fresh.length}</span>
           </button>
           {tab!=='gallery'&&<button class="lk-search-toggle" type="button" ref={searchToggle}
-            aria-label="LINK 검색" aria-expanded={searchOpen} onClick={()=>searchOpen?closeSearch():showSearch(true)}><span aria-hidden="true"/></button>}
+            aria-label="LINK 검색" aria-expanded={searchOpen} aria-controls={searchOpen?searchId:undefined} onClick={()=>searchOpen?closeSearch():showSearch(true)}><span aria-hidden="true"/></button>}
         </div>}
-        {workspace&&searchOpen&&tab!=='gallery'&&<form class="lk-search" role="search" onSubmit={e=>e.preventDefault()} onKeyDown={e=>{
-          if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeSearch()}
+        {workspace&&searchOpen&&tab!=='gallery'&&<form id={searchId} class="lk-search" role="search" onSubmit={e=>e.preventDefault()} onKeyDown={e=>{
+          if(e.key==='Escape'&&!e.isComposing){e.preventDefault();e.stopPropagation();closeSearch()}
         }}>
           <input ref={searchInput} type="search" aria-label="이름과 대화 검색" placeholder="이름·대화 검색" value={query} onInput={e=>setQuery(e.currentTarget.value)} />
           <button type="button" class="lk-search-close" onClick={closeSearch} aria-label="검색 닫기">×</button>
@@ -304,6 +305,7 @@ function Room({ s, run, choose, room, back, openCard, goDay, embedded, replyStat
   const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid));
   const name = roomName(s, room);
   const prof = isMember(s, room) ? profileOf(s, room) : undefined;
+  const workContact=embedded&&!['group','junk','family','friend','alumni'].includes(room.split(':')[0]??'');
   const closed = isMember(s, room) && isClosed(s, room);
   const unread = unreadMine(out, closed ? (s.chat?.closed[room] ?? 0) * 1440 : undefined); // 내 말풍선 옆 「1」: 상대가 아직 답하지 않음(닫힌 LINK로 보낸 말은 계속 남음)
   // 방을 열어 둔 동안 도착한 것은 읽음(사건 연락은 답해야 읽음)
@@ -453,7 +455,7 @@ function Room({ s, run, choose, room, back, openCard, goDay, embedded, replyStat
         <span class="chat-hav" aria-hidden="true">{<ChatAvatar s={s} id={room} size={36}/>}</span>
         {isMember(s, room)
           ? <button class="chat-title chat-title-btn" data-lk-open-card={room} onClick={openCard} aria-label={`${name} 프로필 카드`}><b>{name}</b>{prof?.status ? <span class="chat-status">{prof.status}</span> : null}</button>
-          : <span class="chat-title"><b>{name}</b>{embedded&&room!=='group'&&room!=='junk'&&<small class="lk-room-kind">업무</small>}</span>}
+          : <span class="chat-title"><b>{name}</b>{workContact&&<small class="lk-room-kind">업무</small>}</span>}
         {replyStatus&&<small class="lk-room-reply">{replyStatus}</small>}
       </div>
       <div class="chat-log" ref={logRef} tabIndex={seq.more||manualReply?0:undefined} onKeyDown={stepKey} data-step={seq.more||manualReply?'manual':undefined} onClick={e=>{

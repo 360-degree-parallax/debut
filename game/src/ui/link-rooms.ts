@@ -83,7 +83,7 @@ export function searchLinkRooms(s:GameState,lists:LinkLists,query:string):LinkLi
   const q=query.trim().normalize('NFC').toLocaleLowerCase();
   if(!q)return lists;
   const matches=(text:string)=>text.normalize('NFC').toLocaleLowerCase().includes(q);
-  const visible=new Set([...lists.chats,...lists.friends].map(r=>r.id));
+  const visible=new Set(linkOpen(s,R)?[...lists.chats,...lists.friends].map(r=>r.id):[]);
   const found=new Set<string>();
   for(const t of s.chat?.threads??[]){
     if(!visible.has(t.room)||!arrived(s,t)||(t.kind==='call'&&t.status==='done')||
@@ -96,7 +96,7 @@ export function searchLinkRooms(s:GameState,lists:LinkLists,query:string):LinkLi
     if(visible.has(id)&&arrived(s,{at:m.day*1440+m.minute})&&matches(m.text))found.add(id);
   }
   for(const r of lists.friends){
-    if(r.kind==='member'&&aiLog(s,r.id).some(l=>l.kind!=='notice'&&arrived(s,l)&&matches(l.text)))found.add(r.id);
+    if(visible.has(r.id)&&r.kind==='member'&&aiLog(s,r.id).some(l=>l.kind!=='notice'&&arrived(s,l)&&matches(l.text)))found.add(r.id);
   }
   const include=(r:RoomItem)=>matches(r.name)||found.has(r.id);
   return {

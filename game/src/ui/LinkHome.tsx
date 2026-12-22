@@ -103,9 +103,9 @@ function ChatRow({ r, open, picked, workspace, reply }: { r: RoomItem; open: () 
           <span class="chat-prev">{r.preview || ' '}</span>
         </span>
         {workspace?<span class="lk-row-status">
-          {clock&&<time class="lk-row-time">{clock}</time>}
+          {clock&&<time class="lk-row-time" dateTime={clock}>{clock}</time>}
           {reply?<span class="lk-row-reply" aria-label="답장 필요">답장</span>:
-            r.unread>0?<i class="lk-row-unread" aria-label={`안 읽은 연락 ${r.unread}건`}/>:null}
+            r.unread>0?<i class="lk-row-unread" role="img" aria-label={`안 읽은 연락 ${r.unread}건`}/>:null}
         </span>:<Count n={redN(r)} />}
       </button>
     </li>
@@ -129,7 +129,7 @@ export function LinkList({ unreadOnly=false,s, run, tab, openRoom, previewRoom, 
   const L = lists??linkLists(s);
   const noMatch=!!query?.trim();
   if (tab === 'gallery') return <LinkGalleryTab s={s} run={run} />;
-  if (tab === 'fresh') return <ul class="chat-rooms lk-list lk-fresh-list" data-lk-list="fresh" data-lk-fresh>
+  if (tab === 'fresh') return <ul class="chat-rooms lk-list lk-fresh-list" data-lk-list="fresh" data-lk-fresh aria-label="새 연락">
     {L.fresh.length===0&&<li class="lk-welcome"><strong>{noMatch?'검색 결과가 없어요':'새 연락이 없어요'}</strong></li>}
     {L.fresh.map(r=><ChatRow key={r.id} r={r} open={()=>previewRoom(r.id)} picked={picked===r.id} workspace reply={needsReply(r)}/>)}
   </ul>;
