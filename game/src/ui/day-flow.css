@@ -101,7 +101,8 @@
 @media (max-height:380px){.wrap.app .df-talk .chat-bar{padding-block:2px;min-height:44px}.df-talk .chat-composer{max-height:38%}.wrap.app .df .df-later{margin:2px 8px}}
 .wrap.app .df-extra-body .ra-line{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:8px 12px;border:1px solid #ffffff40;border-radius:10px;background:#ffffff14;color:#fff;font:inherit;text-align:left}
 /* 왼쪽 가운데 44px는 「제보」 단추 자리(feedback-rail.ts, 8~52px): 누르는 것과 글을 두지 않음 */
-.wrap.app .df{padding-left:max(1.6cqw,58px)}
+/* 왼쪽 「제보」 단추: 바깥 화면 44px + 여백 8px이 게임 좌표에서는 --feedback-tap-size(작은 화면일수록 큼)의 약 1.2배 */
+.wrap.app .df{padding-left:max(1.6cqw,calc(var(--feedback-tap-size,44px) * 1.2 + 6px))}
 @container (max-width:600px){.df-card>span{padding:14px 6px 5px;gap:1px}.df-card strong{font-size:12px}.df-card>span>b{font-size:12px}}
 /* 목표 카드 글: 조건은 두 줄까지, 수치는 한 줄 */
 .df-card>span>small:not(.df-gain){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

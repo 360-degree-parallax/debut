@@ -51,13 +51,15 @@ const { currentField, chooseField } = await load('/src/core/personal-settlement.
 const { currentResponse, respond: respondFandom, dismissResponse } = await load('/src/core/fandom-response.ts');
 const { currentPromise, decidePromise, dismissPromise } = await load('/src/core/fandom-promise.ts');
 const { currentRepair, chooseRepair, dismissRepair } = await load('/src/core/fandom-repair.ts');
-const {runWeekdays,needsChoice} = await load('/src/core/week-auto.ts');
+const {runWeekdays,nextDay,needsChoice} = await load('/src/core/week-auto.ts');
 const { pendingActivity, markSeen } = await load('/src/core/activity.ts');
 const { placeFixed, SLOTS } = await load('/src/core/hand.ts');
 const { RULES, TEST_FIXTURE: F } = await load('/src/core/config.ts');
 const { board } = await load('/src/core/week-ac.ts');
 const { bundle } = await load('/src/core/week-grid.ts');
 const { openTasks, reviewPlan, reviewDraft, privateDraft } = await load('/src/core/feed.ts');
+// DAILY=1이면 화면의 「하루씩」 길(DEC-197): 확정 뒤 하루 마감 직전에서 멈추고 nextDay로 넘김. 사건은 화면에서 답할 수 있는 때에만 답함.
+const DAILY = process.env.DAILY === '1';
 const style = Number(styleArg), N = Number(nArg), UNTIL = Number(untilArg || 470);
 const POLICY = process.env.POLICY ?? 'player'; // player(기본: 기사는 안 덮음 · 검수함) · random(year-sim처럼 덮기도 무작위 · 검수함) · first(2026-12-18 첫 판 정책: 늘 첫 선택지 · 검수 안 함)
 if (offerArg !== undefined) R.weekBlocks.fromDay.offer = Number(offerArg);
@@ -155,8 +157,14 @@ function run(seed) {
       out.life = (out.life ?? 0) + 1;
     }
   };
+  // 사건 집계: uid → 마지막 상태(done = 고름 · expired = 기본값 처리)
+  const seen = new Map();
+  const tally = () => { for (const i of s.incidents) seen.set(i.uid, [i.id, i.status, i.day % 7]); };
   const night = (x) => {
-    respond();
+    // 그날 도착해 하루 화면 전에 이미 읽씹 처리된 톡
+    for (const t of x.chat?.threads ?? []) if (t.status === 'ignored' && Math.floor(t.at / 1440) === x.day) out.sameDayIgnored = (out.sameDayIgnored ?? 0) + 1;
+    out.endMinute = Math.max(out.endMinute ?? 0, x.minute);
+    tally(); respond(); tally();
     if (!personalDay(x) && !dueReviews(x).length && x.studio?.mission) { const e = openStory(x, R); if (e?.options) answerStory(x, e.id, e.source, (seed + x.day) % 2); }
     rememberShoot(x);
     if (x.day % 28 === 27 || x.day === 83) out.snaps.push(snap(x));
@@ -253,7 +261,7 @@ function run(seed) {
       out.jobs[j.task] = (out.jobs[j.task] ?? 0) + 1;
       if (s.day < 28 && ['field_shoot', 'field_escort'].includes(j.task)) out.fieldM1++;
     }
-    if (!confirmWeek(s, s.studio, R)) throw Error('confirm ' + s.day);
+    if (!confirmWeek(s, s.studio, R, {daily: DAILY})) throw Error('confirm ' + s.day);
     out.weeks++;
   };
   try {
@@ -299,8 +307,10 @@ function run(seed) {
       if (s.phase === 'morning' && (!s.studio?.plan || s.studio.week !== Math.floor(s.day / 7))) planWeek();
       const from = s.day;
       let guard = 0, r, fixes = 0;
+      // (DAILY) 하루마다 한 바퀴
       do {
-        r = runWeekdays(s, R, hooks);
+        r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, hooks, s.day)) || runWeekdays(s, R, hooks);
+        tally();
         out.stops[r.stop] = (out.stops[r.stop] ?? 0) + 1;
         housekeeping();
         if (pendingCheckIn(s)) answerCheckIn(s, R, false);
@@ -317,12 +327,14 @@ function run(seed) {
           if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task));
           continue;
         }
-      } while (r.stop !== 'weekend' && ++guard < 15 && s.day % 7 < 5);
+      } while (r.stop !== 'weekend' && ++guard < (DAILY ? 30 : 15) && s.day % 7 < 5);
       if (s.day === from && available(s, R)) throw Error(['stuck', s.day, r.stop, s.phase, needsChoice(s,R), pendingLife(s)?.kind, pendingActivity(s)?.kind, ...morningKinds(s,true)].filter(Boolean).join(' '));
     }
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
   out.end = snap(s);
+  tally(); out.inc = {};
+  for (const [id, status] of seen.values()) { const c = (out.inc[id] ??= { done: 0, expired: 0, open: 0 }); c[status]++; }
   const a = s.activity;
   if (a) { Y.cycles = a.records.map((r) => ({ cycle: r.cycle, bestRank: r.bestRank, nominee: r.nominee, win: r.win, revenue: r.revenue })); Y.awards = a.awards.map((x) => ({ day: x.day, award: x.award, prize: x.prize })); }
   Y.end = s.company.balance; Y.tier = s.company.tier; out.lastDay = s.day; out.mode = s.mode; out.debutFlag = s.company?.debutDay ?? null;

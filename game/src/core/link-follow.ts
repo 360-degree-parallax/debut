@@ -1,10 +1,11 @@
+import {dayHeld,dueOf} from './incidents';
 import type {GameState} from './model';
 import {weekday} from './calendar';
 import {arrived} from './chat';
 
 const isLink=(channel:string)=>channel==='dm'||channel==='group';
 export function dueLink(s:GameState){
- if(s.day<7)return;
+ if(s.day<7||s.day%7<5&&dayHeld(s))return; // 하루씩 진행: 「일이 있는 날」 하나만 창으로, 나머지는 하루 화면에서
  const ids=new Set(s.inbox.filter(m=>m.incident&&isLink(m.channel)).map(m=>m.incident));
  return s.incidents.filter(i=>ids.has(i.uid)&&i.status==='open'&&!i.blocking).sort((a,b)=>a.deadline-b.deadline)[0];
 }
@@ -16,7 +17,8 @@ export function beforeReply(s:GameState,minutes:number){
 export function followInfo(s:GameState,room:string,last:number,action:boolean,unread:number){
  const messages=s.inbox.filter(m=>m.incident&&(room==='group'?m.channel==='group':m.channel==='dm'&&m.from===room));
  const events=s.incidents.filter(i=>messages.some(m=>m.incident===i.uid));
- const due=events.filter(i=>i.status==='open').sort((a,b)=>a.deadline-b.deadline)[0]?.deadline;
+ const open=events.filter(i=>i.status==='open').sort((a,b)=>a.deadline-b.deadline)[0];
+  const due=open&&dueOf(s,open);
  const thread=s.chat?.threads.filter(t=>t.room===room&&arrived(s,t)).at(-1);
  const finished=thread?.status==='done'||events.some(i=>i.status==='done');
  const day=(at:number)=>'월화수목금토일'[s.calendar?weekday(Math.floor(at/1440),s.calendar):Math.floor(at/1440)%7];
