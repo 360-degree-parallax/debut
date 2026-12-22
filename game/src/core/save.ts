@@ -3,6 +3,7 @@ import { SAVE_VERSION, type GameState } from './model';
 import roster from '../../data/roster-seeds.json';
 import { RULES } from './config';
 import { hashStr } from './rng';
+import { normalizeManagerAddress } from '../text/link-voice';
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
   // 3 → 4: 창업 시작 흐름 칸을 붙임. 옛 판은 시험 멤버로 시작한 판 = 이미 데뷔한 팀(debutDay 0)으로 이어 씀
@@ -61,6 +62,18 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
       career = rest;
     }
     return { ...s, version: 17, week, facilities, career };
+  },
+  // 20 → 21: 생활 대화 기록은 선택 칸이며 기존 초대는 다음 LINK 처리에서 옮긴다.
+  20: (s: GameState) => {
+    const storedLines = [
+      ...(s.chat?.threads ?? []).flatMap(t=>t.lines),
+      ...(s.inbox ?? []).filter(m=>m.channel==='dm' || m.channel==='group'),
+      ...Object.values(s.aiChat?.log ?? {}).flat(),
+    ];
+    for (const l of storedLines) {
+      if (l.from!=='manager' && typeof l.text==='string') l.text = normalizeManagerAddress(l.text);
+    }
+    return {...s,version:21};
   },
   // 19 → 20: 확인 전 결과 창 · 주말 장면은 선택 칸 — 판 번호만 올림
   19: (s) => ({ ...s, version: 20 }),

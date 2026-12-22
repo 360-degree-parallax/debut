@@ -1,3 +1,4 @@
+import {isLifeThread} from '../core/link-life';
 import {pulseLock} from '../core/first-week08';
 import {arrived,linkOpen} from '../core/chat';
 // 알림 배지 분류(한 곳). 종류는 둘뿐:
@@ -38,7 +39,7 @@ export function chatTabBadge(s: GameState): Badge {
 }
 /** 방 한 줄: 그 방에 답할 톡이 있으면 숫자, 안 읽기만 하면 점. */
 export function roomBadge(s: GameState, room: string, unread: number): Badge {
-  const waits = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s,t) && t.status === 'wait' && t.kind !== 'call' && t.kind !== 'group').length;
+  const waits = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s,t) && t.status === 'wait' && t.kind !== 'call' && t.kind !== 'group' && !isLifeThread(t)).length;
   const inc = new Set(s.inbox.filter((m) => m.incident && (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room)).map((m) => m.incident));
   const incOpen = s.incidents.filter((i) => i.status === 'open' && inc.has(i.uid)).length;
   return badgeOf(waits + incOpen, unread);

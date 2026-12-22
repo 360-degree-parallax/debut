@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest';
+import copy from '../data/link-life.json';
+import { absNow, dismissJunk, ensureChat, replyChat, settleOverdue, threadOptions, waitingCount } from '../src/core/chat';
+import type { ChatThread } from '../src/core/chat-model';
+import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
+import { ensureFeed } from '../src/core/feed';
+import { GROUP_SHOT } from '../src/core/gallery';
+import {
+  canShareLink, linkLifeMailRooms, linkLifeReaction, linkLifeRooms, linkLifeSection, pulseLinkLife,
+  reactLink, shareLink, startLinkLife, startLinkLifeMail,
+} from '../src/core/link-life';
+import type { GameState } from '../src/core/model';
+import { deserialize, serialize } from '../src/core/save';
+import { newGame } from '../src/core/setup';
+
+function state() {
+  const s = newGame(521,['T01','T02','T03','T20'],R,F);
+  s.day = 36;
+  s.minute = 940;
+  return s;
+}
+function incoming(s: GameState, tpl: string, room = 'junk'): ChatThread {
+  const at = absNow(s);
+  const t: ChatThread = {id:tpl,room,tpl,at,kind:room==='junk'?'junk':'outsider',members:[],turn:-1,status:'read',read:false,
+    lines:[{at,from:room,text:tpl}],chosen:[],vars:{}};
+  ensureChat(s).threads.push(t);
+  return t;
+}
+function publicPost(s: GameState) {
+  ensureFeed(s,R).posts.push({id:'test-public',at:absNow(s),kind:'official',author:'official',photo:null,text:'공개 글',
+    likes:1,comments:0,lines:[],signal:null});
+}
+function publicNews(s: GameState) {
+  s.inbox.push({id:'story:test-public',day:s.day,minute:s.minute,channel:'news',from:'system',to:'manager',text:'공개 기사',read:false});
+}
+const clock = (s: GameState) => [s.day,s.minute,s.phase,s.rng];
+const originals = ['T01','T02','T03','T20'];
+
+describe('LINK 생활 대화',()=>{
+  const cases = copy.stories.flatMap(d=>d.choices.map((_,index)=>({story:d,index})));
+  it.each(cases)('$story.id의 선택 $index 및 후속 대화가 저장에서 이어진다',({story:d,index})=>{
+    const s = state();
+    const ch = ensureChat(s);
+    ch.life = { used: [], invitation: 'accepted' };
+    if (!originals.includes(d.room) && d.room!=='oldgroup') incoming(s,'existing-contact',d.room);
+    const before = clock(s);
+    if (d.source==='j_trainee_group') {
+      delete ch.life.invitation;
+      const t = incoming(s,'j_trainee_group');
+      pulseLinkLife(s,R,'morning');
+      expect(replyChat(s,t.id,'join',R)).toBe(true);
+    } else if (d.source==='photo') {
+      s.gallery = {[GROUP_SHOT]:{at:absNow(s),heart:false}};
+      expect(shareLink(s,R,d.room,{kind:'photo',id:GROUP_SHOT})).toBe(true);
+    } else if (d.source==='post') {
+      publicPost(s);
+      expect(shareLink(s,R,d.room,{kind:'post',id:'test-public'})).toBe(true);
+    } else if (d.source==='news') {
+      publicNews(s);
+      expect(shareLink(s,R,d.room,{kind:'news',id:'story:test-public'})).toBe(true);
+    } else if (d.source==='mail') {
+      expect(linkLifeMailRooms(s,R)).toContain(d.room);
+      expect(startLinkLifeMail(s,R,d.room)).toBe(true);
+    } else if (d.lines.length) {
+      pulseLinkLife(s,R,originals.includes(d.room)?'slot':'morning',[d.room]);
+    } else {
+      if (d.source.startsWith('j_')) incoming(s,d.source);
+      expect(startLinkLife(s,R,d.room)).toBe(true);
+    }
+    const t = ch.threads.find(candidate=>candidate.life===d.id)!;
+    expect(t).toBeDefined();
+    expect(waitingCount(s)).toBe(0);
+    expect(settleOverdue(s,R,true)).toBe(0);
+    expect(threadOptions(s,t).map(x=>x.id)).toContain(`r${index}`);
+    let reloaded = deserialize(serialize(s));
+    let saved = reloaded.chat!.threads.find(x=>x.id===t.id)!;
+    expect(replyChat(reloaded,saved.id,`r${index}`,R)).toBe(true);
+    expect(replyChat(reloaded,saved.id,`r${index}`,R)).toBe(false);
+    const selected = d.choices[index]!;
+    if ('follow' in selected && selected.follow) {
+      reloaded = deserialize(serialize(reloaded));
+      saved = reloaded.chat!.threads.find(x=>x.id===t.id)!;
+      expect(replyChat(reloaded,saved.id,'follow',R)).toBe(true);
+      expect(replyChat(reloaded,saved.id,'follow',R)).toBe(false);
+    }
+    expect(saved.status).toBe('done');
+    expect(saved.lines.some(l=>l.from==='manager')).toBe(true);
+    expect(reloaded.rel).toEqual(s.rel);
+    expect(reloaded.manager.xp).toEqual(s.manager.xp);
+    expect(clock(reloaded)).toEqual(before);
+  });
+
+  it('이전 저장의 초대를 보존하고 광고·스팸만 지운 뒤 거절을 기억한다',()=>{
+    const s = state();
+    const t = incoming(s,'j_trainee_group');
+    incoming(s,'j_gym');
+    incoming(s,'j_luck');
+    expect(dismissJunk(s)).toBe(2);
+    const loaded = deserialize(JSON.stringify({...s,version:20}));
+    pulseLinkLife(loaded,R,'night');
+    const invites = loaded.chat!.threads.filter(x=>x.tpl===t.tpl);
+    expect(invites).toHaveLength(1);
+    expect(linkLifeSection(invites[0]!)).toBe('invite');
+    expect(replyChat(loaded,t.id,'decline',R)).toBe(true);
+    pulseLinkLife(loaded,R,'night');
+    expect(linkLifeSection(invites[0]!)).toBe('archived');
+    expect(linkLifeRooms(loaded,R)).not.toContain('oldgroup');
+    expect(startLinkLife(loaded,R,'T02')).toBe(true);
+    expect(loaded.chat!.threads.at(-1)?.life).toBe('gym');
+  });
+
+  it('초대 포함 주 2회만 자동 노출하며 무응답과 반응은 진행에 영향을 주지 않는다',()=>{
+    const s = state(), ch = ensureChat(s);
+    s.incidents.push({id:'test',uid:'test',members:[],day:s.day,minute:s.minute,deadline:absNow(s)+30,blocking:true,status:'open',chosen:null});
+    pulseLinkLife(s,R,'night');
+    expect(ch.threads).toHaveLength(0);
+    s.incidents[0]!.status = 'done';
+    pulseLinkLife(s,R,'night');
+    pulseLinkLife(s,R,'slot',['T03']);
+    expect(ch.threads).toHaveLength(1);
+    s.day++;
+    pulseLinkLife(s,R,'slot',['T03']);
+    const t = ch.threads.at(-1)!;
+    expect(t.life).toBe('blue');
+    s.day++;
+    const before = clock(s);
+    pulseLinkLife(s,R,'slot',['T01']);
+    expect(ch.threads).toHaveLength(2);
+    expect(settleOverdue(s,R,true)).toBe(0);
+    expect(reactLink(s,t.id,0,'heart')).toBe(true);
+    const loaded = deserialize(serialize(s));
+    expect(linkLifeReaction(loaded,t.id,0)).toBe('heart');
+    expect(reactLink(loaded,t.id,0,'heart')).toBe(true);
+    expect(linkLifeReaction(loaded,t.id,0)).toBeUndefined();
+    expect(replyChat(loaded,t.id,'close',R)).toBe(true);
+    expect(clock(loaded)).toEqual(before);
+  });
+
+  it('메일·비공개 사진·예약 글을 공유하지 않고 같은 공개 글을 두 번 보내지 않는다',()=>{
+    const s = state();
+    publicPost(s);
+    publicNews(s);
+    s.gallery = {'bond:private':{at:absNow(s),heart:false}};
+    s.inbox.push({id:'story:private',day:s.day,minute:s.minute,channel:'mail',from:'system',to:'manager',text:'내부 메일',read:false});
+    expect(canShareLink(s,{kind:'news',id:'story:private'})).toBe(false);
+    expect(canShareLink(s,{kind:'photo',id:'bond:private'})).toBe(false);
+    const post = s.feed!.posts.at(-1)!;
+    post.at++;
+    expect(canShareLink(s,{kind:'post',id:post.id})).toBe(false);
+    post.at--;
+    const share = {kind:'post',id:post.id} as const;
+    expect(shareLink(s,R,'unknown',share)).toBe(false);
+    expect(shareLink(s,R,'T01',share)).toBe(true);
+    expect(shareLink(s,R,'T01',share)).toBe(false);
+    expect(s.chat!.threads.at(-1)?.lines[0]?.share).toEqual(share);
+  });
+});

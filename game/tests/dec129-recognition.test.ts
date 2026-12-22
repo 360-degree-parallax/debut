@@ -188,7 +188,7 @@ describe('5. 홈 「다음 문」 막대', () => {
 
 describe('6. 저장', () => {
   it('저장 번호는 6 그대로 · 칸이 없는 옛 저장은 지금 인기에서 단계를 읽음', () => {
-    expect(SAVE_VERSION).toBe(20);
+    expect(SAVE_VERSION).toBe(21);
     const st = newSave();
     st.group.popularity = at('high') + 3;
     delete (st as { recog?: unknown }).recog;

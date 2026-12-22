@@ -7,6 +7,7 @@ import type { Rules } from './config';
 import type { GameState } from './model';
 import { hashStr } from './rng';
 import { chatTotal, spendChat, type Wallet } from './wallet';
+import { normalizeManagerAddress } from '../text/link-voice';
 
 export interface AiChatRules { minAgeFreeChat: number; relationDailyCap: number; relationGain: number; maxChars: number; logMax: number; typingMs: number }
 
@@ -79,7 +80,7 @@ export function sendAi(st: GameState, w: Wallet, member: string, raw: string, da
   const a = ensureAi(st);
   if (a.day !== st.day) { a.day = st.day; a.gained = {}; }
   const at = absNow(st);
-  const replies = mockReply(member, text, hashStr(`${st.day}:${a.seq}`));
+  const replies = mockReply(member, text, hashStr(`${st.day}:${a.seq}`)).map(normalizeManagerAddress);
   const log = (a.log[member] ??= []);
   log.push({ id: ++a.seq, at, from: 'manager', text });
   for (const t of replies) log.push({ id: ++a.seq, at, from: member, text: t, ai: true });

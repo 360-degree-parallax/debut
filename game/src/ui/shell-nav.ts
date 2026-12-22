@@ -9,6 +9,10 @@ import type { GameState } from '../core/model';
 import { R } from '../game';
 
 export type ShellTarget = 'weekly' | 'buzz' | 'scoop';
+export const LINK_ROOM_EVENT = 'debut:link-room';
+export const requestLinkRoom = (room: string) =>
+  window.dispatchEvent(new CustomEvent<string>(LINK_ROOM_EVENT, { detail: room }));
+
 export type MenuId = ShellTarget | 'note' | 'attend';
 
 type Destination = ShellTarget | "home" | "menu" | "resources" | "showPhoto";
