@@ -4,6 +4,7 @@ import UI from '../../../data/pulse-ui.json';
 import { render } from '../../text/josa';
 import { cssUrl, portraitUrl } from '../Face';
 import { Pfp } from '../Pfp';
+import { anonArt } from './Stories';
 import { useBack } from '../navigation';
 import { reviewOutcome, showOutcome, watchOutcome } from './review-result';
 import './review-cards.css';
@@ -54,14 +55,14 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
       <b class="rr-sr">{R.comments}</b>
       {o.image && <img class="rr-photo0" src={portraitUrl(o.image)} alt="" />}
       <div class={'rr-text' + (o.image ? '' : ' wide')}>
-        <div class="rr-author"><Pfp who={o.memberId} name={o.member} size={36} /><b>{o.member}</b></div>
-        {o.text.split('\n').map((l, i) => <p key={i}>{l}</p>)}
+        <div class="rr-author"><Pfp who={o.memberId} name={o.member} size={36} /><b>{o.member}</b><small>{R.justPosted}</small></div>
+        {o.text.split(/\n|(?<=[.?!…])\s+/).map((l, i) => <p key={i}>{l}</p>)}
       </div>
       <span class="rr-heart">♥ {hearts.toLocaleString('ko-KR')}</span>
       {o.trend && <p class="rr-trend">#{o.trend.word}　{o.trend.from ? render(UI.trendRise, { n: String(o.trend.from), m: String(o.trend.to) }) : render(UI.trendNewRank, { m: String(o.trend.to) })}</p>}
       <ul style={{ '--n': o.lines.length }}>{o.lines.slice(0, step).map((l, i) => {
         const cut = l.indexOf('　'), who = cut > 0 ? l.slice(0, cut) : '';
-        return <li key={i} style={{ '--i': i }}>{who && <b><i aria-hidden="true">{Array.from(who)[0]}</i>{who}</b>}<span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
+        return <li key={i} style={{ '--i': i }}><b>{who ? <i aria-hidden="true">{Array.from(who)[0]}</i> : <img src={anonArt(l)} alt="" />}{who || UI.anonName}</b><span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
       })}</ul>
     </div> : <div class="rr-values" onClick={next}>
       <img class="rr-art" src={portraitUrl(`art/link-live/${o.memberId}.webp`)} alt={o.member} />
@@ -75,7 +76,7 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
             {pop ? <b>{delta}</b> : <><s>{num(v.from)}</s><b>{num(v.to)}</b></>}
           </li>;
         })}</ul>
-        {o.ok && step >= total && <div class="rr-streak"><p>{R.streak}</p><div>{Array.from({ length: o.need }, (_, i) => <i key={i} class={o.photo || i < o.streak ? 'on' : ''}>♥</i>)}</div></div>}
+        {o.ok && step >= total && <div class="rr-streak"><p>{R.streak}</p><div>{Array.from({ length: o.need }, (_, i) => <i key={i} class={o.photo || o.streak === 0 || i < o.streak ? 'on' : ''}>♥</i>)}</div></div>}
       </div>
       {o.photo && step >= total && <figure class="rr-gift"><img src={portraitUrl(o.photo)} alt={`${o.member} ${R.photo}`} /><figcaption>{R.photo}</figcaption></figure>}
     </div>}

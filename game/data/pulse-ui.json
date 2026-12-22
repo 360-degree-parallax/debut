@@ -31,6 +31,7 @@
   },
   "result": {
     "next": "화면을 누르면 넘어가요",
+    "justPosted": "방금 올라감",
     "comments": "팬들이 이어 쓰는 중",
     "kept": "{name}의 부탁을 지켰어요",
     "fixed": "고쳐서 올렸어요",

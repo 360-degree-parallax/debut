@@ -148,9 +148,9 @@ async function fixedBars(page) {
     const hb = bar ? bar.getBoundingClientRect() : null;
     const probs = [];
     if (hb && Math.abs(hb.top) > 1) probs.push(`위 줄이 ${Math.round(hb.top)}px 밀림`);
-    // TEAM(DEC-201) · LINK(DEC-198) · POST(DEC-200)는 위 줄 없이 전체를 씀 → 그 화면에선 위 줄이 보이면 안 됨
-    const full = !!document.querySelector('.wrap.app.tab-me .pane-me.t1, .wrap.app.tab-chat, .wrap.app.tab-mail');
-    if (full) { if (bar && hb.height) probs.push('전체 화면(TEAM · LINK · POST)에 위 상태 줄이 보임'); }
+    // TEAM(DEC-201) · LINK(DEC-198) · POST(DEC-200) · PULSE(DEC-199)는 위 줄 없이 전체를 씀 → 그 화면에선 위 줄이 보이면 안 됨
+    const full = !!document.querySelector('.wrap.app.tab-me .pane-me.t1, .wrap.app.tab-chat, .wrap.app.tab-mail, .wrap.app.tab-pulse');
+    if (full) { if (bar && hb.height) probs.push('전체 화면(TEAM · LINK · POST · PULSE)에 위 상태 줄이 보임'); }
     else if (!bar || !hb.height) probs.push('공통 상단바 없음');
     if (bar && !full) {
       if (hb.height !== (matchMedia('(orientation:landscape) and (min-width:600px) and (max-height:540px)').matches ? 44 : 88)) probs.push('상단바 높이 변경 '+hb.height);
@@ -1657,22 +1657,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.pu-row[data-buzz] .pu-rowbody').first().click(); await page.waitForTimeout(60);
     await rec('PULSE 익명 글'); await closePulseLayer();
   }
-  // 카드 검수: POST와 PULSE가 같은 원고를 열고, 맞는 메모를 놓기 전에는 「올리기」가 없음
+  // 카드 검수(검수 요청은 PULSE에만, DEC-200): 맞는 메모를 놓기 전에는 「올리기」가 없음
   for (let i = 0; i < 3 && !(await page.locator('.pu-strip.review').count()); i++) {
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); await pulseHome();
   }
   if (await page.locator('.pu-strip.review').count()) {
     const uid = await page.locator('.pu-strip.review').getAttribute('data-task');
-    await page.locator('.mtabs button', { hasText: 'POST' }).click(); await page.waitForTimeout(60);
-    const mail = page.locator(`.po-row[data-case="rv:${uid}"]`);
-    if (await mail.count()) {
-      await mail.click();
-      if (await page.locator('.mail-reader').isVisible()) { await rec('POST 검수 미리보기'); await page.locator('.mail-draft .po-btn').click(); }
-      const review = page.locator('.wr[data-review]:visible'); await review.waitFor();
-      if (await review.getAttribute('data-review') !== uid) errs.push('POST: 다른 검수 원고가 열림');
-      await rec('POST 검수');
-      await review.locator('.rc-back').click();
-    } else errs.push('검수 요청 메일이 없음');
     await pulseHome();
     await page.locator('.pu-strip.review').click(); await page.waitForTimeout(80);
     await rec('카드 검수(놓기 전)');

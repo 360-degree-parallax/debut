@@ -381,7 +381,9 @@ function ProfileScreen({ s, nav, back, member, album }: { s: GameState; nav: Nav
         </div>
       </div>
       {tab === 'photos' ? <div class="pu-grid gp-media">
-        {tiles.length ? tiles : basics.map((path) => <img key={path} src={portraitUrl(path)} alt={(m?.name ?? name) + ' 사진'} loading="lazy" />)}
+        {tiles}
+        {/* 사진 벽이 비지 않게 일곱 칸까지는 게임에 있는 멤버 기본 그림(장수에는 넣지 않음) */}
+        {basics.filter((path) => !bonus.includes(path)).slice(0, Math.max(0, 7 - tiles.length)).map((path) => <img key={path} src={portraitUrl(path)} alt={(m?.name ?? name) + ' 사진'} loading="lazy" />)}
       </div> : <div class="pu-texts">
         {!who && s.day >= 7 && <WeekAudience s={s} open={nav.openPost} />}
         <ul class="feed-list pu-list inline"><PostList list={profile.list} empty={m ? m.name + ' 님이 아직 글을 올리지 않았어요.' : P.empty.group} nav={localNav} /></ul>

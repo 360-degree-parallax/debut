@@ -150,7 +150,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
   const revised = proof && cut ? approvedRevision(cut.id)?.preview : undefined;
   const deadline = plan.deadlineDay === s.day ? P.today : render(P.until, { n: String(plan.deadlineDay + 1) })!;
   // 고친 줄만 빛나게(원문에 없던 줄)
-  const before = new Set(plan.original.split('\n').map((x) => x.trim()));
+  const before = new Set(sentences(plan.original));
   return <div class={'wr rc' + (proof ? ' rc-done' : '')} data-review={uid} style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
     <div class="rc-top">
       <button class="rc-back" onClick={back}><svg class="pu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><b>{origin}</b></button>
@@ -164,7 +164,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
     <div class={'rc-text' + (cut || secret ? '' : ' wide')}>
       <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{plan.member}</b><small>{deadline}</small></div>
       {notice && <p role="status">{notice}</p>}
-      {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{plan.publish.fix!.split('\n').map((l, i) => <p key={i}><span class={before.has(l.trim()) ? '' : 'new'}>{l}</span></p>)}</div>
+      {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{sentences(plan.publish.fix!).map((l, i) => <p key={i}><span class={before.has(l) ? '' : 'new'}>{l}</span></p>)}</div>
         : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{line.map((p, i) => <>{i > 0 && ' '}
           <button key={p.index} data-phrase={p.index} data-end={p.end} data-word={p.index} class={over === p.index ? 'over' : ''}
             onClick={() => { if (picked) drop(picked, p.index, p.end); }}>{p.text}</button></>)}</p>)}</div>}
@@ -188,6 +188,8 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
     </div>
   </div>;
 }
+
+const sentences = (t: string) => t.split(/\n|(?<=[.?!…])\s+/).map((x) => x.trim()).filter(Boolean);
 
 export function WeekendResearch({s, run}: {s:GameState; run:Run}) {
   const [open, setOpen] = useState(false);
