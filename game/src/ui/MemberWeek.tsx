@@ -37,10 +37,11 @@ export function MemberWeek({s,w,pick,placed}:{s:GameState;w:StudioState;placed:n
     const axis=focus&&ranges.every(r=>r.axis===focus.axis)?SKILL_LABEL[focus.axis]:'개인별';
     const gain=focus?axis+' +'+low+(high===low?'':'~'+high):'';
     const v=blockView(s,w,R,index,WEEKDAYS);
+    const empty=!jobs.length&&!extra&&!past&&!v.fixed;
     // data-block은 기존 작업실 묶음의 첫날만 가리킨다. 편집 대상은 개별 data-day다.
     const block=BLOCKS.findIndex(part=>part.days[0]===day);
     return <section key={day} class="week-pass">
-      <button class="wb-card week-art" data-day={day} data-block={block>=0?block:undefined} disabled={past||v.fixed} onClick={()=>pick(index)}
+      <button class={'wb-card week-art'+(empty?' is-empty':'')} data-day={day} data-block={block>=0?block:undefined} disabled={past||v.fixed} onClick={()=>pick(index)}
         style={image?{backgroundImage:'linear-gradient(#15103140,#140f32d9),url("'+portraitUrl(image)+'")'}:undefined}>
         <b>{label}{past?' · 완료':''}</b>
         <strong>{[...new Set(groups.map(title))].join(' · ')||(past?'종료':v.fixed?'고정 일정':'＋ 일정 추가')}</strong>

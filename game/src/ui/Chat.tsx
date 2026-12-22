@@ -148,7 +148,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const picked = tab === 'friends' ? card : roomOk ? room : preview;
   const split = wide && tab !== 'gallery';
   const rail=split&&tab==='chats'&&!intro;
-  const hasFriends=tab==='friends'&&linkLists(s).friends.length>0;
+  const hasFriends=tab!=='gallery'&&linkLists(s).friends.length>0;
   const list = (
     <LinkList unreadOnly={rail&&unreadOnly} s={s} run={run} tab={tab} openRoom={(id) => enter(id)} previewRoom={openPreview} openCard={setCard} picked={picked} intro={introRow}
       showFriends={linkTabs.button('friends').onClick} showAll={()=>filterUnread(false)}
@@ -172,13 +172,13 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
       <div class={`ds-list-panel${split ? ' lk-split' : ''}`} {...linkTabs.panel()}>
         <div class={'lk-listpane'+(rail?' bx-inbox':'')}>
         {rail&&<div class="bx-filters">
-          <h3>대화</h3>
+          <h3>대화함</h3>
           <button aria-pressed={!unreadOnly} onClick={()=>filterUnread(false)}>전체 대화</button>
           <button aria-pressed={unreadOnly} onClick={()=>filterUnread(true)}>안 읽은 대화</button>
         </div>}
         {introSidebar&&<h3 class="lk-intro-heading">대화 중 <small>첫날 밤</small></h3>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
-      {open && !intro && tab!=='gallery' && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 {left}번</p>}
+      {open && !intro && hasFriends && <p class="chat-left muted small">먼저 보내기 · 오늘 남은 <b>{left}번</b></p>}
       {later && (
         <p class="chat-later">
           {roomName(s, later.member)} · 다음 일정 시작 전까지

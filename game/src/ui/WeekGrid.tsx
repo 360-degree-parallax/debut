@@ -97,7 +97,9 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const direct=!guide&&!pm&&today<5&&s.members.length>0&&
     (firstDayPlan||workCardShown(s)||programsFor(s,R).some(p=>p.task==='train_solo'));
   const startWeek=()=>{if(needsChoice(s,R)==='invite'){openInvite(true);return}if(run)runWeek(run)};
-  const cellBlocked=blocked||(firstDayPlan?blockGaps(s,w,R,WEEKDAYS).reason:'');
+  const firstDayGaps=firstDayPlan?blockGaps(s,w,R,WEEKDAYS):null;
+  const cellBlocked=blocked||(firstDayGaps?.reason??'');
+  const missingSlots=!blocked?firstDayGaps?.gaps.reduce((n,gap)=>n+gap.empty,0):undefined;
   const weekLabel=w.plan?'이번 주 평일 진행하기':'이번 주 일정 확정';
   function edit(day:number,half:Half,index:number,j?:Job){
     saved.current=ref.current?.closest('.hm-detail-body')?.scrollTop??0;
@@ -114,7 +116,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)} onAnswered={()=>runWeek(run)}/>}</>;
   if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put}
     start={firstDayPlan?startWeek:start} startLabel={firstDayPlan?weekLabel:undefined}
-    blocked={cellBlocked} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&!score);showReport(true)}}/>
+    blocked={cellBlocked} missingSlots={missingSlots} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&!score);showReport(true)}}/>
     {invite&&run&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)} onAnswered={()=>runWeek(run)}/>}</>;
   if(!pick&&chooseSlot)return <div class="wg wg-edit wk-editor" ref={ref}>
     <header><button onClick={()=>openSlots(null)}>‹　주간 일정</button><b>{'월화수목금'[chooseSlot.day]}요일 {labels[chooseSlot.half]}</b></header>

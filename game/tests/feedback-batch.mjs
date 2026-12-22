@@ -34,6 +34,9 @@ try {
   await page.reload({ timeout: 60000 });
   await open();
   await dialog.getByRole('button', { name: '보관함 2' }).click();
+  await dialog.getByRole('heading', { name: '제보 보관함' }).waitFor();
+  assert.equal(await dialog.getByText('2건 선택', { exact: true }).count(), 1);
+  assert.equal(await dialog.getByRole('link', { name: 'GitHub 작성창 직접 열기' }).count(), 0);
   for (const [width, height] of [[932, 430], [720, 406]]) {
     await page.setViewportSize({ width, height });
     const box = await dialog.getByRole('button', { name: '복사 후 GitHub 열기' }).boundingBox();
@@ -44,7 +47,7 @@ try {
   await dialog.getByRole('checkbox').first().uncheck();
   const downloads = [
     ['PNG 1', 'DEBUT-01.png'],
-    ['합본 PNG 저장', 'DEBUT-제보-합본.png'],
+    ['합본 PNG', 'DEBUT-제보-합본.png'],
   ];
   for (const [label, filename] of downloads) {
     const next = page.waitForEvent('download');
@@ -61,6 +64,15 @@ try {
   assert.equal(new URL(output.url).pathname, '/360-degree-parallax/debut-feedback/issues/new');
   assert.deepEqual([...new URL(output.url).searchParams.keys()], ['title']);
   assert.equal(await dialog.getByRole('checkbox').count(), 2);
+  await frame.evaluate(() => {
+    navigator.clipboard.writeText = async () => { throw new Error('Clipboard denied'); };
+  });
+  await dialog.getByRole('button', { name: '복사 후 GitHub 열기' }).click();
+  const manual = dialog.getByRole('textbox', { name: '선택한 제보의 GitHub 본문' });
+  assert.equal(await manual.inputValue(), output.copy);
+  assert.equal(await manual.evaluate(body => body === document.activeElement &&
+    body.selectionStart === 0 && body.selectionEnd === body.value.length), true);
+  assert.equal(await dialog.getByRole('link', { name: 'GitHub 작성창 직접 열기' }).count(), 1);
   await dialog.getByRole('button', { name: '삭제' }).last().click();
   await dialog.locator('.feedback-batch-row').nth(1).waitFor({ state: 'detached' });
   assert.equal(await dialog.getByRole('checkbox').count(), 1);

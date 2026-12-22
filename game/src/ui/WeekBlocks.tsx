@@ -53,6 +53,8 @@ export function WeekBlocks(p:WeekBlocksProps){
   const gap=filled?null:blockGaps(s,w,R,WEEKDAYS);
   // 빈칸 채우기: 카드에 보이는 활동을 그 블록에 다시 배정한다(같은 칸은 그대로, 빈칸만 채워짐). 화면에 보이는 활동이 없는 블록은 카드를 눌러 고른다.
   const fillable=gap?.gaps.filter(v=>!!v.act&&!!actOf(v.act)?.build({s,R,day:WEEKDAYS[v.index]!.days[0],half:'am',focus,nth:0}))??[];
+  const missing=views.reduce((n,v)=>n+v.empty,0);
+  const summarize=!!gap&&s.day===0&&!!s.firstWeek08?.free&&!error&&!p.blocked;
   const fill=()=>{
     let next=w;
     for(const v of fillable){const r=assignBlock(s,next,R,v.index,v.act,WEEKDAYS);if(r.error){setError(v.label+' · '+r.error);return}next=r.next}
@@ -76,7 +78,7 @@ export function WeekBlocks(p:WeekBlocksProps){
     </header>
     <MemberWeek placed={placed} s={s} w={w} pick={i=>{if(!views[i]?.fixed&&!views[i]?.past)openBlock(i);else p.detail()}}/>
     <div class="mw-tools">
-      {gap&&<b class="week-progress">평일 편성　{10-views.reduce((n,v)=>n+v.empty,0)} / 10칸</b>}
+      {gap&&<b class="week-progress">평일 편성　{10-missing} / 10칸</b>}
       {we&&<section class="wb-weekend-col" aria-label="주말">
         <small class="wb-col-head">☾ 주말 · 나의 시간</small>
         {we.closed?<p class="wb-closed">{we.closed}</p>:we.slots.map(x=><button key={x.day} class={'wb-card wb-wcard'+(x.item?'':' wb-empty')} disabled={x.done}
@@ -97,7 +99,10 @@ export function WeekBlocks(p:WeekBlocksProps){
       {fillable.length>0&&<button class="wb-ghost wb-fill" onClick={fill}>빈칸 채우기</button>}
       <button class="wb-cta" disabled={!filled||!!p.blocked} title={gap?.reason||p.blocked} onClick={p.confirm}>{p.confirmLabel}　✓</button>
     </footer>
-    {(error||p.blocked||gap?.reason)&&<p class="wb-error" role="alert">{error||p.blocked||gap?.reason}</p>}
+    {summarize?<p class="bx-week-remaining" role="status" title={gap.reason}>
+      <b>남은 {missing}칸</b> · {fillable.length?'일정을 추가하거나 빈칸 채우기를 눌러 주세요':'일정을 추가해 주세요'}
+      <span class="bx-week-detail">{gap.reason}</span>
+    </p>:(error||p.blocked||gap?.reason)&&<p class="wb-error" role="alert">{error||p.blocked||gap?.reason}</p>}
   </div>;
 }
 

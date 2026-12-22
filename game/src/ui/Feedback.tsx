@@ -50,6 +50,14 @@ export function Feedback() {
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchBusy, setBatchBusy] = useState(false);
   const [batchStatus, setBatchStatus] = useState('');
+  const [exportState, setExportState] = useState<'copied' | 'manual' | null>(null);
+  const manualBody = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    if (exportState !== 'manual') return;
+    const body = manualBody.current;
+    body?.focus();
+    body?.select();
+  }, [exportState]);
   const localBusy = useRef(false);
   const chosen = drafts.filter(item => selected.includes(item.reportId));
   const batch = batchIssue(chosen);
@@ -75,6 +83,7 @@ export function Feedback() {
     clearCapture();
     setBatchOpen(false);
     setBatchStatus('');
+    setExportState(null);
     if (github) void refreshBatch();
     const ticket = generation.current;
     setContext(readReportContext());
@@ -173,13 +182,16 @@ export function Feedback() {
     requestAnimationFrame(() => signalFeedbackHost(FEEDBACK_CHANNEL.closed));
   };
   return <>
-    {open && context && <Sheet label="화면 제보" onDismiss={close} class="feedback-sheet">
+    {open && context && <Sheet label={batchOpen ? "제보 보관함" : "화면 제보"} onDismiss={close} class={batchOpen ? "feedback-sheet feedback-vault" : "feedback-sheet"}>
       <form class="feedback-inner" onSubmit={submit} aria-busy={result === 'sending'}>
         <header class="feedback-head">
-          <div><h2>화면 제보</h2><p>{REPORT_PAGES[context.page] ?? '현재 화면'}{context.scene && <code> · {context.scene}</code>}</p></div>
+          {batchOpen
+            ? <div><h2>제보 보관함</h2><p>{drafts.length}건 중 <b>{chosen.length}건 선택</b> · 이 기기에 저장</p></div>
+            : <div><h2>화면 제보</h2><p>{REPORT_PAGES[context.page] ?? '현재 화면'}{context.scene && <code> · {context.scene}</code>}</p></div>}
           <div class="feedback-head-tools">
           {github && <button type="button" class="feedback-batch-button" disabled={batchBusy} onClick={() => {
             setBatchStatus('');
+            setExportState(null);
             if (batchOpen) setBatchOpen(false);
             else void refreshBatch(true);
           }}>{batchOpen ? '제보 작성' : '보관함 ' + drafts.length}</button>}
@@ -187,19 +199,24 @@ export function Feedback() {
         </header>
         {batchOpen ? <>
           <div class="feedback-batch">
+            {exportState === 'manual' && <div class="feedback-manual">
+              <label for="feedback-manual-body">직접 복사할 본문</label>
+              <textarea id="feedback-manual-body" ref={manualBody} value={batch.copy} readOnly aria-label="선택한 제보의 GitHub 본문"/>
+            </div>}
             {drafts.length === 0 && <p>담은 제보가 아직 없어요.</p>}
             {drafts.map(item => {
               const number = chosen.findIndex(entry => entry.reportId === item.reportId) + 1;
-              return <div class="feedback-batch-row" key={item.reportId}>
+              return <div class={number ? 'feedback-batch-row is-selected' : 'feedback-batch-row'} key={item.reportId}>
                 <label><input type="checkbox" checked={number > 0} disabled={batchBusy} onChange={e => {
                   const checked = e.currentTarget.checked;
                   setSelected(ids => checked ? [...ids, item.reportId] : ids.filter(id => id !== item.reportId));
                   setBatchStatus('');
+                  setExportState(null);
                 }}/>
                 <span><b>{number ? number + '. ' : ''}{REPORT_PAGES[item.page] ?? item.page}</b><small>{item.message}</small></span></label>
-                {number > 0 && item.image && <button type="button" disabled={batchBusy}
+                {number > 0 && item.image && <button class="feedback-image-button" type="button" disabled={batchBusy}
                   onClick={() => saveFeedbackPng(item.image!, feedbackImageName(number))}>PNG {number}</button>}
-                <button type="button" disabled={batchBusy} onClick={async () => {
+                <button class="feedback-delete" type="button" disabled={batchBusy} onClick={async () => {
                   if (localBusy.current) return;
                   localBusy.current = true;
                   setBatchBusy(true);
@@ -208,36 +225,43 @@ export function Feedback() {
                     await removeFeedbackDraft(item.reportId);
                     setDrafts(items => items.filter(entry => entry.reportId !== item.reportId));
                     setSelected(ids => ids.filter(id => id !== item.reportId));
+                    setExportState(null);
                   } catch { setBatchStatus('삭제하지 못했어요. 보관한 내용은 그대로예요.'); }
                   finally { localBusy.current = false; setBatchBusy(false); }
                 }}>삭제</button>
               </div>;
             })}
-            {chosen.length > 0 && <details>
-              <summary>복사할 본문 보기</summary>
-              <textarea value={batch.copy} readOnly aria-label="선택한 제보의 GitHub 본문"/>
-            </details>}
           </div>
-          <footer class="feedback-actions">
-            <p role="status">{batchStatus || '초대 계정만 열 수 있어요. GitHub에서 본문을 붙여넣고 PNG를 첨부한 뒤 Create issue를 눌러 주세요.'}</p>
-            {chosen.some(item => item.image) && <button type="button" disabled={batchBusy} onClick={async () => {
+          <footer class="feedback-actions feedback-vault-footer">
+            <div class="feedback-export-copy">
+              {batchStatus && <p class="feedback-export-status" role="status">{batchStatus}</p>}
+              <p>GitHub에서 본문을 붙여넣고 PNG를 첨부한 뒤 <b>Create issue</b>를 눌러야 제출돼요.</p>
+              {exportState && chosen.length > 0 && <a href={batch.url} target="_blank" rel="noopener noreferrer">GitHub 작성창 직접 열기</a>}
+            </div>
+            <div class="feedback-export-buttons">
+            {chosen.some(item => item.image) && <button class="feedback-image-button" type="button" disabled={batchBusy} onClick={async () => {
               if (localBusy.current) return;
               localBusy.current = true;
               setBatchBusy(true);
               try { saveFeedbackPng(await batchPng(chosen), 'DEBUT-제보-합본.png'); }
               catch { setBatchStatus('합본 PNG를 만들지 못했어요. 각 행에서 PNG를 따로 저장해 주세요.'); }
               finally { localBusy.current = false; setBatchBusy(false); }
-            }}>합본 PNG 저장</button>}
+            }}>합본 PNG</button>}
             <button type="button" disabled={!chosen.length || batchBusy} onClick={async () => {
               setBatchStatus('');
               try {
                 const pending = navigator.clipboard.writeText(batch.copy);
                 window.open(batch.url, '_blank', 'noopener,noreferrer');
                 await pending;
-                setBatchStatus('복사했어요. GitHub에 붙여넣고 PNG를 첨부한 뒤 Create issue를 눌러 주세요.');
-              } catch { setBatchStatus('자동 복사에 실패했어요. 복사할 본문을 열어 직접 복사해 주세요.'); }
+                setExportState('copied');
+                setBatchStatus('선택한 제보를 복사했어요.');
+              } catch {
+                if (exportState === 'manual') { manualBody.current?.focus(); manualBody.current?.select(); }
+                setExportState('manual');
+                setBatchStatus('자동 복사에 실패했어요. 선택한 본문을 직접 복사해 주세요.');
+              }
             }}>복사 후 GitHub 열기</button>
-            {chosen.length > 0 && <a href={batch.url} target="_blank" rel="noopener noreferrer">GitHub 열기</a>}
+            </div>
           </footer>
         </> : result === 'sent' ? <div class="feedback-ok" role="status">제보를 접수했어요. 고마워요!</div> : <>
           <div class="feedback-fields">
