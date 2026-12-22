@@ -3,7 +3,7 @@ import {useContext} from 'preact/hooks';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {participants,type Job,type StudioState} from '../core/studio';
-import {BLOCKS,WEEKDAYS,blockOf,actOf,actFor,blockView} from '../core/week-blocks';
+import {BLOCKS,WEEKDAYS,actOf,actFor,blockView} from '../core/week-blocks';
 import {dayJobs,bundle,jobName} from '../core/week-grid';
 import {practiceRange} from '../core/week-growth';
 import {SKILL_LABEL} from '../core/labels';
@@ -38,9 +38,9 @@ export function MemberWeek({s,w,pick,placed}:{s:GameState;w:StudioState;placed:n
     const gain=focus?axis+' +'+low+(high===low?'':'~'+high):'';
     const v=blockView(s,w,R,index,WEEKDAYS);
     // data-block은 기존 작업실 묶음의 첫날만 가리킨다. 편집 대상은 개별 data-day다.
-    const block=blockOf(day);
+    const block=BLOCKS.findIndex(part=>part.days[0]===day);
     return <section key={day} class="week-pass">
-      <button class="wb-card week-art" data-day={day} data-block={BLOCKS[block]?.days[0]===day?block:undefined} disabled={past||v.fixed} onClick={()=>pick(index)}
+      <button class="wb-card week-art" data-day={day} data-block={block>=0?block:undefined} disabled={past||v.fixed} onClick={()=>pick(index)}
         style={image?{backgroundImage:'linear-gradient(#15103140,#140f32d9),url("'+portraitUrl(image)+'")'}:undefined}>
         <b>{label}{past?' · 완료':''}</b>
         <strong>{[...new Set(groups.map(title))].join(' · ')||(past?'종료':v.fixed?'고정 일정':'＋ 일정 추가')}</strong>
