@@ -2125,10 +2125,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // DEC-152 ① 실시간 선톡: 튜토리얼 뒤(7일 넘김)에 「나간 사이 도착 시각이 지난」 기록을 넣고 돌아오면 안 읽음 LINK 한 통
   // 「빠른 시작」은 판 씨앗이 매번 달라(App.tsx quick = Date.now() 기준) 어떤 판에서는 뽑힌 멤버의 방이 닫혀 있어 엔진이 선톡을 건네지 않음(deliverDm null, 기록은 그대로 남음).
   // 그 판은 이 검사로 볼 수 없으니, 건넴 신호(lastDate)가 없으면 새 판으로 최대 3번 다시 함. 3번 다 안 건네면 진짜 문제로 보고 아래에서 오류로 셈.
-  const snap = () => page.locator('.chat-room').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.getAttribute('data-room'), `${e.classList.contains('has-new')}|${e.querySelector('.chat-prev')?.textContent ?? ''}|${e.textContent}`])));
   // 돌아옴 처리가 끝났다는 신호 = 앱이 기록의 lastDate를 채움(건넸을 때만 채움). 고정 150ms 대신 이 조건을 기다림
   const rtDone = () => page.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('debut-rt') ?? '{}').lastDate != null; } catch { return false; } }, null, { timeout: 4000, polling: 50 }).then(() => true, () => false);
-  let before = {};
   for (let attempt = 0; attempt < 3; attempt++) {
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.waitForTimeout(200);
@@ -2137,8 +2135,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 기록(도착 전)은 돌아오면 버려짐 — 그다음에 가짜 기록을 넣음
     await page.waitForTimeout(250);
     await openLink(page, '.chat-room'); await closeUrgent(); await closeLife();
-    // 방마다 「안 읽음 · 마지막 말」을 적어 둠 — 7일 넘긴 뒤엔 멤버 방이 이미 다 안 읽음일 수 있어 마지막 말이 바뀐 방으로 찾음
-    before = await snap();
     await page.evaluate(() => {
       const n = Date.now();
       localStorage.setItem('debut-rt', JSON.stringify({ version: 1, plan: { leftAt: n - 8 * 3600000, dueAt: n - 3 * 3600000 }, lastDate: null }));
@@ -2149,10 +2145,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (got) break;
   }
   await openLink(page, '.chat-room.has-new');
-  // 선톡이 온 방 = 넣기 전엔 안 읽음이 아니던 방(글은 초안이라 낱말로 찾지 않음)
-  const mid = await snap();
-  const fresh = Object.keys(mid).filter((r) => mid[r].startsWith('true|') && mid[r] !== before[r]);
-  if (fresh.length === 1) await openLink(page, `.chat-room.has-new[data-room="${fresh[0]}"]`); // 세 탭을 돌고 난 뒤라 그 방이 있는 탭으로 돌아감
+  // 선톡이 온 방은 저장에서 찾음(선톡 대화에 rt 표시). 목록 글자 비교로는 안 잡히는 판이 있음:
+  // 안 읽음이 이미 9+이고 같은 분(08:00)의 다른 줄이 미리보기를 차지하면 줄이 하나도 안 바뀌어 보임.
+  const fresh = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('debut-save') ?? '{}'), g = s.state ?? s;
+    return [...new Set((g.chat?.threads ?? []).filter((t) => t.rt && t.status === 'wait').map((t) => t.room))];
+  });
   const dmRoom = page.locator(fresh.length ? fresh.map((r) => `.chat-room.has-new[data-room="${r}"]`).join(', ') : '.chat-room.has-new[data-room="__none__"]');
   await rec(await dmRoom.count() === 1 ? '실시간 선톡(LINK 대화 목록 · 안 읽음)' : '실시간 선톡(LINK에 안 보임)');
   if (await dmRoom.count() !== 1) errs.push(`실시간 선톡: 안 읽음 대화 ${await dmRoom.count()}개(1개여야 함, DEC-152 ①)`);
