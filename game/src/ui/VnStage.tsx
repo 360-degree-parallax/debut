@@ -119,7 +119,10 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
       {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}
     </div>;
   }
-  if (p.cast && (hasArt(body) || p.cast.kind === 'member')) {
+  if (p.cast?.kind === 'npc') {
+    return hasArt(body) ? <div class={`${cls} sl-npc-photo`} style={pos}><img src={portraitUrl(body)} alt=""/>{p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}</div> : null;
+  }
+  if (p.cast) {
     return <div class={cls} style={pos}><div class="sl-sprite"><BodySprite still={body} scale={1} fallback={p.cast.kind === 'member' ? <MemberFace id={p.cast.id} size={64} /> : null} /></div>{p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}</div>;
   }
   return null;

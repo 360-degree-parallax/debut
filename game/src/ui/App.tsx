@@ -131,6 +131,7 @@ import { play, playIfQuiet } from './sfx';
 import { playJingle } from './jingle';
 import { useSfxWatch } from './sfx-watch';
 import { FxStage } from './fx-stage';
+import { OFFICE_BG, PRACTICE_BG } from './new-art';
 
 
 // 개발자 도구: 주소 끝 ?dev 또는 #dev (Claude 아티팩트에서는 #dev만 전달됨). 출시 빌드(--mode release)에서는 통째로 빠짐
@@ -498,7 +499,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <StatusBar resources={viewResources} s={s} storeOpen={tab === 'store'} go={goMenu} />
       {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
-        modal="wide" bg={chapter.key==='shoot'?'scene/practice-room.webp':'scene/ceo-office.webp'}
+        modal="wide" bg={chapter.key==='shoot'?PRACTICE_BG:OFFICE_BG}
         lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
         onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(chapterPages.save(step));dirty.current=true}}
         choices={chapter.options&&<ol class="choices fw-acts" aria-label="고르기">
@@ -507,7 +508,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         </ol>}
         onFinish={chapter.options?undefined:()=>finish()} />}
       {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
-        modal="wide" bg={['w10','w12'].includes(still.key)?'scene/ceo-office.webp':still.key==='w108'?'scene/portrait/backstage.webp':'scene/practice-room.webp'}
+        modal="wide" bg={['w10','w12'].includes(still.key)?OFFICE_BG:still.key==='w108'?'scene/portrait/backstage.webp':PRACTICE_BG}
         lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
       {fee&&!anyModal&&canRecap&&<Modal onClose={dismissFee}>
         <Reveal key={fee.id} c={fee} s={s} onClose={dismissFee}/>
@@ -763,7 +764,7 @@ function IncidentCard({ s, inc, choose, modal }: { s: GameState; inc: Incident; 
         label={def.title}
         modal="urgent"
         class="inc-vn"
-        bg={def.side==='현장'?'scene/portrait/backstage.webp':def.side==='회사'||def.side==='기사'?'scene/ceo-office.webp':'scene/practice-room.webp'}
+        bg={def.side==='현장'?'scene/portrait/backstage.webp':def.side==='회사'||def.side==='기사'?OFFICE_BG:PRACTICE_BG}
         art={`incident/${inc.id}`}
         chapter={stopped ? '일이 있는 날 · ' + def.title : def.title}
         clock={vnClock(s)}

@@ -22,7 +22,7 @@ try {
       return parseFloat(stage.borderTopLeftRadius)>0 && stage.overflow==='hidden' &&
         Math.abs(r.width-932*scale)<1 && Math.abs(r.height-430*scale)<1 &&
         Math.abs(r.left+r.right-innerWidth)<1 && Math.abs(r.top+r.bottom-innerHeight)<1 &&
-        getComputedStyle(document.querySelector('#app')).backgroundColor==='rgb(219, 182, 255)' &&
+        getComputedStyle(document.querySelector('#app')).backgroundColor==='rgb(36, 23, 71)' &&
         Math.abs(r.width/f.contentWindow.innerWidth-r.height/f.contentWindow.innerHeight)<0.01;
     });
   }

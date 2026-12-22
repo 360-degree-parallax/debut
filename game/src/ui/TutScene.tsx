@@ -27,9 +27,10 @@ import { playAlert } from './channel-alerts';
 import { VnStage, type VnCast, type VnLine, type VnRel } from './VnStage';
 import { firstCeoCut, vnClock } from './vn-logic';
 import './firstweek.css';
+import { OFFICE_BG, PRACTICE_BG } from './new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
-const BG: Record<string, string> = { 'tut/office': 'scene/ceo-office.webp', 'tut/practice': 'scene/practice-room.webp' };
+const BG: Record<string, string> = { 'tut/office': OFFICE_BG, 'tut/practice': PRACTICE_BG };
 /** 밤 장면은 같은 장소의 밤 그림이 있으면 그쪽(vn-art.json `<키>-night`). */
 /** 배경을 먼저 혼자 보여 줄 장면(간판 · 현관). 누가 말하기 전엔 인물을 미리 세우지 않음 — Codex 배경 PR #11 권고. */
 const BG_FIRST = new Set(['d1.pro-a', 'd7.exit']);

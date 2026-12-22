@@ -68,7 +68,7 @@ try {
         Math.abs(r.left+r.right-innerWidth)<1 && Math.abs(r.top+r.bottom-innerHeight)<1;
     });
     assert.deepEqual(await gameSize(desktop),reference);
-    assert.equal(await desktop.locator('#app').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(219, 182, 255)');
+    assert.equal(await desktop.locator('#app').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(36, 23, 71)');
     const bounds = await desktop.locator('iframe').boundingBox();
     const launcher = await reportButton.boundingBox();
     assert.ok(launcher.x>=bounds.x && launcher.y>=bounds.y &&

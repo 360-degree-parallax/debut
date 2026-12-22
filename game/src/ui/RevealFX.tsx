@@ -14,6 +14,7 @@ import { ResultBody, ResultTop } from './ResultCard';
 import { useBack } from './navigation';
 import { reviewBadge, type Review } from './reveal-flow';
 import './reveal-fx.css';
+import { OFFICE_BG } from './new-art';
 
 function Stage({children,kind,label,close}:{children:ComponentChildren;kind:string;label:string;close:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null);
@@ -136,7 +137,7 @@ export function DiceFX({roll,ms,onDone,card,s}:{roll:Roll;ms:number;onDone:()=>v
   const good=roll.grade==='success'||roll.grade==='great';
   const label=roll.skill?(SKILL_NAME[roll.skill]??roll.skill)+' 판정':'판정';
   return <div class={'dbx-die '+(card?'major':'inline')+(landed?(good?' won':' lost'):' rolling')}
-      style={{'--c':landed?color:'#c9c6ff','--z':z,'--ms':ms+'ms',backgroundImage:card?'linear-gradient(90deg,#131125ce,#151429fa 78%),url('+portraitUrl('scene/ceo-office.webp')+')':undefined}}>
+      style={{'--c':landed?color:'#c9c6ff','--z':z,'--ms':ms+'ms',backgroundImage:card?'linear-gradient(90deg,#131125ce,#151429fa 78%),url('+portraitUrl(OFFICE_BG)+')':undefined}}>
     {!landed&&<button class="dbx-jump" aria-label="판정 결과 바로 보기" onClick={()=>card?land(true):onDone()}/>}
     <div class="scene" aria-hidden="true"><div class="ring"/>
       <div class="cube">{['rotateY(0deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)','rotateY(90deg)','rotateY(180deg)'].map((r,j)=>

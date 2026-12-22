@@ -33,13 +33,14 @@ import './opening.css';
 import './report-a.css';
 import './company.css';
 import { Dur, Money, Num } from './num';
+import { OFFICE_BG } from './new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
 // ── 프롤로그 ───────────────────────────────────────
 // 비주얼 노벨 장면(VnStage). 줄은 모두 data(opening.json prologue.office · naming.json company)에서 오고, 입력 칸 · 버튼은 마지막 줄 뒤 선택지 칸에 뜸.
 // 엔진 호출(act.nameCompany · act.prologue)과 검사(cleanName)는 예전 카드 때와 같다.
-const PRO_BG = 'scene/ceo-office.webp';
+const PRO_BG = OFFICE_BG;
 const CEO: VnCast[] = [{ id: 'ceo', kind: 'npc' }];
 const ceoLine = (text: string): VnLine => ({ who: 'ceo', name: '대표', text });
 
@@ -369,7 +370,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
     run((x) => { const e = act.t4.nameGroup(x, c.name); if (e) setNmErr(e); });
   };
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
-  const T4_BG = 'scene/ceo-office.webp';
+  const T4_BG = OFFICE_BG;
   const castIds: VnCast[] = v.step === 'door' ? [{ id: 'ceo', kind: 'npc' }] : s.members.map((m) => ({ id: m.id, kind: 'member' as const }));
   // 해설 → (대표 줄) → 첫 인사에서는 멤버가 한 줄씩 말함(카드에 있던 인사 글을 그대로 대사로)
   const lines = [{ who: '', name: '', text: v.narration }, ...v.lines.map((l) => ({ who: l.who, name: l.role, text: l.text })), ...v.members.map((m) => ({ who: m.id, name: m.name, text: m.greet }))];

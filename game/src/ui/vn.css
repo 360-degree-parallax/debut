@@ -632,3 +632,7 @@
     background:#47173f;color:white;font:600 11px/1.4 var(--font-ko);white-space:nowrap
   }
 }
+
+/* 상반신 그림이 없는 NPC(트레이너 · 선배): 얼굴 그림을 사진 한 장으로 세움 */
+.vn.sl .sl-stage .sl-fig.sl-npc-photo { height: 62%; width: auto; aspect-ratio: 1; top: 10%; bottom: auto; }
+.vn.sl .sl-fig.sl-npc-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; box-shadow: 0 8px 24px #0008; }

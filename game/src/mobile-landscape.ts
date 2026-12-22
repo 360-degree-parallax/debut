@@ -57,7 +57,7 @@ export function mountLandscape(root: HTMLElement): boolean {
   const stage = document.createElement('div');
   stage.style.cssText = 'position:absolute;inset:0;margin:auto';
   if (!touch) {
-    root.style.background = 'var(--fl-lilac, #DBB6FF)';
+    root.style.background = 'var(--fl-frame, #241747)';
     stage.style.borderRadius = 'min(22px, 4vw, 5vh)';
     stage.style.overflow = 'hidden';
   }
