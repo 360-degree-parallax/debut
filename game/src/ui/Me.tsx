@@ -12,7 +12,7 @@ import { firstWeekend } from '../core/first-week08';
 import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
-import { portraitUrl } from './Face';
+import { portraitUrl,cssUrl} from './Face';
 import { MemberCards, MemberBig, TeamTakes, TeamProfile, TeamCompare, TeamGoals, TeamRes } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
@@ -127,7 +127,7 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
   if(settings&&!age)return <section class="mgr pane pane-me me nb tm">
     <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)} verify={()=>verify(true)}/>
   </section>;
-  return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':'url('+portraitUrl('studio/night.webp')+')'}}>
+  return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl('studio/night.webp')}}>
     {age ? <AgeGate back={()=>verify(false)}/> : <>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
         {!settings&&deep&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}
