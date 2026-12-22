@@ -7,6 +7,7 @@
 :root {
   /* 어두운 톤 — 공식 */
   --fl-night: #120C24;       /* 바탕 */
+  --fl-frame: #241747;       /* PC에서 게임 바깥 여백(가안, DEC-211) */
   --fl-night-nav: #0D0819F2; /* 하단 메뉴 */
   --fl-glass: #1B1235D9;     /* 판 */
   --fl-glass-edge: #FFFFFF2E;/* 판의 1px 선 */

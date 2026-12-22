@@ -83,6 +83,7 @@ TEAM은 주간 일정처럼 위 상태 줄 없이 화면 끝까지 어둡게 쓰
 | 인기 · 팬 · 기한 | `--fl-pink` | `#FFC4F0` |
 | 줄어드는 값 | `--fl-coral` | `#FFB3B3` |
 | 이름 · 작은 제목 강조 | `--fl-lilac` | `#DBB6FF` |
+| PC에서 게임 바깥 여백 | `--fl-frame` | `#241747` (가안, DEC-211) |
 | 지금 값 막대 | `--fl-bar` | `#A26BFF` (예상 증가분은 민트로 이어 그림) |
 | 본문 | `--fl-ink-night` | `#FFFFFF` |
 | 보조 글자 | `--fl-ink-night-2` | `#D5C9EA` |
