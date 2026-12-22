@@ -27,7 +27,6 @@ const fill = (tpl: string, v: Record<string, string | number>): string => {
   return render(tpl, x) ?? tpl;
 };
 const art = (p: string) => ({ backgroundImage: `url(${portraitUrl(p)})` });
-const first = (...list: string[]) => list.find(hasArt) ?? list[list.length - 1]!;
 const color = (id: string) => memberColor(id)?.bg ?? '#9458ec';
 const member = (s: GameState, id: string) => s.members.find((m) => m.id === id);
 const showName = (id: string | null) => SHOWS.find((x) => x.id === id)?.name ?? T.showcase;
@@ -135,8 +134,8 @@ function Pick({ s, run }: { s: GameState; run: Run }) {
 
 /** 엔딩 큰 그림. 새 그림(E01 · E03)이 생기면 자동으로 씀. */
 function endingArt(id: string | undefined): { path: string; over?: string; pos: string } {
-  if (id === 'duo') return { path: first('art/story/pair-02-20.webp', 'activity-cards/A11.webp'), pos: '50% 30%' };
-  if (id === 'T20') return { path: 'activity-cards/A11.webp', pos: '50% 22%' };
+  // 두 사람: 큰 컷은 두 사람의 있는 그림을 나란히(Cut). 작은 카드에는 준희 그림. V 컷은 결과 카드 · BUZZ에 그대로
+  if (id === 'T20' || id === 'duo') return { path: 'activity-cards/A11.webp', pos: '50% 22%' };
   if (id === 'T02') return { path: 'activity-cards/A10.webp', pos: '55% 28%' };
   if (id === 'T01' || id === 'T03') {
     const own = `activity-cards/E${id.slice(1)}.webp`;
@@ -156,7 +155,9 @@ function Cut({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   const mot = t.pick && t.pick.motivation > 0 ? { name, by: t.pick.motivation } : null;
   return (
     <Screen kind="cut" label={head}>
-      <Bg path={pic.path} pos={pic.pos} />
+      {id === 'duo'
+        ? <><i class="sd-half l" style={art('activity-cards/A11.webp')} /><i class="sd-half r" style={art('activity-cards/A10.webp')} /></>
+        : <Bg path={pic.path} pos={pic.pos} />}
       {pic.over && <img class="sd-over" src={portraitUrl(pic.over)} alt="" />}
       <i class="sd-bg sd-cut-shade" />
       <h2 class="sd-title"><small>{head}</small>{name}</h2>

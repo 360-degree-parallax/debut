@@ -94,6 +94,9 @@
 .sd-cams.n5 .sd-cam-text small { font-size: 12.5px; }
 
 .sd-over { position: absolute; left: 0; top: 0; width: 68%; height: 100%; object-fit: cover; object-position: 50% 22%; -webkit-mask-image: linear-gradient(90deg, #000 68%, transparent); mask-image: linear-gradient(90deg, #000 68%, transparent); }
+.sd-half { position: absolute; top: 0; bottom: 0; background-size: cover; }
+.sd-half.l { left: 0; width: 40%; background-position: 50% 22%; }
+.sd-half.r { left: 40%; width: 36%; background-position: 55% 28%; box-shadow: -3px 0 0 #bafffc; }
 .sd-cut-shade { background: linear-gradient(90deg, #150e2a00 48%, #150e2ae8 80%), linear-gradient(#150e2a00 60%, #150e2ab8); }
 .sd-title { position: absolute; z-index: 5; left: 32px; bottom: 28px; font-size: 36px; font-weight: 800; text-shadow: 0 2px 16px #120c24; }
 .sd-title small { display: block; font-size: 15px; color: #bafffc; margin-bottom: 4px; }
