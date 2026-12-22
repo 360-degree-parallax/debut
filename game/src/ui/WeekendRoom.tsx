@@ -1,5 +1,5 @@
 // 주말 = 매니저의 방(DEC-203). 토요일 소식 → 짧은 장면 · 답 하나 → 성장 → 일요일 밤 방 → 「월요일로」.
-import {useLayoutEffect,useState} from 'preact/hooks';
+import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import {act} from '../game';
 import type {GameState} from '../core/model';
 import {roomView,type RoomItem} from '../core/weekend-room';
@@ -31,6 +31,9 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const [shown,setShown]=useState<RoomItem>();
   // 긴 원고는 한 줄씩. 장면이 바뀌면 처음부터
   const [page,setPage]=useState(0);
+  // 낮은 화면: 새 줄 · 성장 · 버튼이 보이게 아래로
+  const talk=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{const e=talk.current;if(e)e.scrollTop=e.scrollHeight},[page,v?.now.stage,!!v?.now.gain]);
   useLayoutEffect(()=>{setPage(0)},[s.day,v?.now.stage,!!v?.now.gain]);
   useLayoutEffect(()=>{if(!v)run(x=>{act.weekendRoom.open(x)})},[s.day,!v]);
   if(!v)return null;
@@ -56,7 +59,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
       {head}
       <div class="wkr-stage">
         {!person&&<div class="wkr-photo" role="img" aria-label={a.name} style={photo}/>}
-        <div class="wkr-talk">
+        <div class="wkr-talk" ref={talk}>
           <h2>{a.name}{person&&<small>{a.role}</small>}</h2>
           {lines.slice(Math.max(0,at-1),at+1).map((l,i,two)=><p key={at+'-'+i} class={'wkr-line'+(l.who?' is-said':'')+(i<two.length-1?' is-past':'')}>
             {l.who&&<small>{l.who==='manager'?'나':l.name??a.name}</small>}{l.text}</p>)}
