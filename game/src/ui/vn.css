@@ -520,11 +520,14 @@
   .name-pass[data-side="team"] .name-pass-brand{height:43px;padding-inline:20px;border-radius:16px 16px 0 0}
   .name-pass-strap{
     position:absolute;z-index:-1;bottom:100%;left:50%;transform:translateX(-50%);
-    width:34px;height:110px;display:grid;place-items:center;
+    width:34px;height:100dvh;pointer-events:none;
     background:linear-gradient(90deg,#514083 4%,#9680ce 7%,#6149a4 13%,#856ac3 78%,#a18fd0 92%,#503c81 96%);
     box-shadow:3px 1px 6px #20113b55
   }
-  .name-pass-strap i{writing-mode:vertical-rl;color:#f0e7ff;font:800 9px var(--font-display);letter-spacing:2px}
+  .name-pass-strap i{
+    position:absolute;bottom:55px;left:50%;transform:translate(-50%,50%);
+    writing-mode:vertical-rl;color:#f0e7ff;font:800 9px var(--font-display);letter-spacing:2px
+  }
   .name-pass-clip{
     position:absolute;top:12px;left:50%;transform:translateX(-50%);width:46px;height:9px;
     border-radius:9px;background:#211636;box-shadow:0 1px 1px #ac97e9
@@ -555,23 +558,27 @@
   .name-pass .nm-row label{color:#554275;font-size:12px;font-weight:700;line-height:17px;text-align:left}
   .name-pass[data-side="team"] .nm-row label{color:#30254c;font-size:14px}
   .vn.sl.vn-cinema .name-pass .nm-row input{
-    appearance:none;box-sizing:border-box;width:100%;min-width:0;height:44px;margin:0 0 9px;
+    appearance:none;box-sizing:border-box;width:calc(100% - 8px);min-width:0;height:44px;margin:0 0 9px;
     border:0;border-bottom:2px solid #9c87c3;border-radius:0;padding:0 0 2px;
     background:transparent;color:#241947;font:700 19px/1.25 var(--font-ko);box-shadow:none
   }
   .vn.sl.vn-cinema .name-pass[data-side="team"] .nm-row input{
-    border-bottom-width:1px;margin-bottom:14px
+    width:78%;border-bottom-width:1px;margin-bottom:14px
   }
   .vn.sl.vn-cinema .name-pass .nm-row input::placeholder{color:#6f5c88;font:500 16px var(--font-ko)}
   .vn.sl.vn-cinema .name-pass .nm-row .primary{
     min-height:44px;padding:0 12px;border:0;border-radius:9px;
-    color:white;background:#6747a7;font:750 14px/1.25 var(--font-ko);white-space:nowrap
+    color:white;background:#6747a7;font:750 14px/1.25 var(--font-ko);white-space:nowrap;
+    appearance:none;-webkit-tap-highlight-color:transparent
   }
   .vn.sl.vn-cinema .name-pass[data-side="manager"] .nm-row .primary::after{content:"›";margin-left:8px}
   .vn.sl.vn-cinema .name-pass[data-side="team"] .nm-row .primary{justify-self:end;border-radius:12px;background:#52378d}
   .vn.sl.vn-cinema .name-pass .nm-row .primary:disabled{color:#594672;background:#ded7ed;opacity:1}
-  .vn.sl.vn-cinema .name-pass .nm-row :is(input,.primary):focus-visible{
-    outline:2px solid #7142ca;outline-offset:2px
+  .vn.sl.vn-cinema .name-pass .nm-row input:focus-visible{
+    outline:none;border-bottom-color:#573496;box-shadow:inset 0 -2px #573496
+  }
+  .vn.sl.vn-cinema .name-pass .nm-row .primary:focus-visible{
+    outline:none;box-shadow:inset 0 0 0 2px #fff
   }
   .name-pass-meta{display:flex;justify-content:space-between;margin-top:10px;color:#635284;font-size:9px}
   .vn.sl.vn-cinema .name-pass .err{
