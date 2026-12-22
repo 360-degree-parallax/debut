@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { act, enterMain, F, newStoryGame, R } from '../src/game';
 import { beginTutorialB } from '../src/core/tutorial-b';
-import { claimLights, LIGHTS, lightsView, markDayShown, markLitSeen, syncLights } from '../src/core/first-week-lights';
+import { claimLights, LIGHTS, lightsView, markDayShown, markLitSeen, syncLights, dismissLightsCoach, lightsCoach } from '../src/core/first-week-lights';
 import { followers } from '../src/core/feed';
 import { draft } from '../src/core/studio';
 import { assignBlock } from '../src/core/week-blocks';
@@ -98,4 +98,19 @@ it('안내를 끈 판(지금의 모든 새 판)에도 보이고, 옛 흐름과 2
   s.day = 7;
   expect(syncLights(s, R)).toBe(false);
   expect(lightsView(s, R)).toBeNull();
+});
+
+it('밝히기: 월 · 화 · 목만, 해내면 없고, 한 번 닫으면 그날은 다시 안 뜸', () => {
+  const s = monday();
+  expect(lightsCoach(s)).toMatchObject({ day: 0, target: '.wkd-go' });
+  dismissLightsCoach(s);
+  expect(lightsCoach(s)).toBeNull();
+  to(s, 1, 'night');
+  expect(lightsCoach(s)?.target).toBe('.lkx-answer-row');
+  answer(s);
+  expect(lightsCoach(s)).toBeNull();
+  to(s, 2, 'morning');
+  expect(lightsCoach(s)).toBeNull();
+  to(s, 3, 'morning');
+  expect(lightsCoach(s)?.target).toBe('[data-pulse-write]');
 });

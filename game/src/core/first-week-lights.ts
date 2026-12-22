@@ -19,6 +19,8 @@ export interface LightsState {
   shown: number[];
   /** 금요일 사진을 받음(보상 한 번) */
   claimed?: boolean;
+  /** 눌러야 할 곳 밝히기를 닫은 날 */
+  coached?: number[];
 }
 
 export type LightsView =
@@ -89,4 +91,17 @@ export function claimLights(s: GameState, R: Rules): number {
   s.group.fandom += fans / R.feed.followers.perFandom;
   acquire(s, data.galleryId, absNow(s));
   return fans;
+}
+
+/** 눌러야 할 곳만 밝히기(월 일정 · 화 LINK · 목 PULSE). 강제가 아니라서 아무 데나 누르면 그날은 다시 안 뜸. */
+export function lightsCoach(s: GameState): { day: number; target: string; guide: string; text: string } | null {
+  if (!onPath(s) || s.lights?.claimed || s.lights?.coached?.includes(s.day)) return null;
+  const d = data.days.find((x) => x.day === s.day);
+  if (!d || !('coach' in d) || !d.coach || done(s, d.done)) return null;
+  const { target, guide, text } = d.coach;
+  return { day: d.day, target, guide, text };
+}
+export function dismissLightsCoach(s: GameState): void {
+  const L = state(s);
+  if (!(L.coached ??= []).includes(s.day)) L.coached.push(s.day);
 }

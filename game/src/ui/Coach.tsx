@@ -2,21 +2,23 @@
 // 막는 방법: 밝은 칸(대상 요소 자리) 둘레를 네 장의 투명 판이 덮어 눌림을 먹고, 어둡게 칠하는 것은 따로 둔 칸(box-shadow). 밝은 칸 안은 아무것도 안 덮어서 눌림이 진짜 요소로 간다.
 // 대상 요소는 선택자로 찾는다(화면 코드를 안 건드림). 못 찾거나 창(.modal) · 대화 장면(.vn-stage)이 열려 있으면 아무것도 안 그려 갇히지 않는다.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { COACH, coachParts, coachStep, coachText, type CoachCand, type CoachStage } from '../core/coach';
+import { COACH, coachParts, coachStep, coachText, type CoachCand, type CoachGuide, type CoachKey } from '../core/coach';
+import { dismissLightsCoach, lightsCoach } from '../core/first-week-lights';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
 import { NpcFace } from './Npc';
 import './coach.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-interface Pos { cand: CoachCand; stage: CoachStage; x: number; y: number; w: number; h: number; vw: number; vh: number }
+type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string };
+interface Pos { cand: Cand; stage: string; x: number; y: number; w: number; h: number; vw: number; vh: number }
 
 const PAD = 6;
 const visible = (el: Element | null): el is HTMLElement => !!el && (el as HTMLElement).getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 
 /** 지금 화면에서 맞는 첫 후보와 그 요소 자리. */
-function measure(stage: CoachStage, cands: CoachCand[]): { pos: Pos; el: HTMLElement } | null {
-  if (document.querySelector('.modal, .vn-stage')) return null;
+function measure(stage: string, cands: Cand[]): { pos: Pos; el: HTMLElement } | null {
+  if (document.querySelector('.modal, .vn-stage, dialog.fw1')) return null;
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
   for (const cand of cands) {
     if (!(cand.requires ?? []).every((q) => visible(document.querySelector(q)))) continue;
@@ -34,7 +36,18 @@ function measure(stage: CoachStage, cands: CoachCand[]): { pos: Pos; el: HTMLEle
 const keyOf = (p: Pos | null) => (p ? `${p.cand.id}|${p.x}|${p.y}|${p.w}|${p.h}|${p.vw}|${p.vh}` : '');
 
 export function Coach({ s, run }: { s: GameState; run: Run }) {
-  const step = coachStep(s, R);
+  return <CoachMark step={coachStep(s, R)} onClose={() => run((z) => act.coachOff(z))} />;
+}
+
+/** 첫 주 배우기의 밝히기(DEC-214): 막지 않고, 아무 데나 누르면 닫힘(누른 것은 그대로 눌림). */
+export function LightsCoach({ s, run }: { s: GameState; run: Run }) {
+  const c = lightsCoach(s);
+  const step = c && { id: `lights-${c.day}`, cands: [{ id: 'lights', target: c.target, text: c.text, guide: c.guide as CoachGuide }] };
+  return <CoachMark step={step} soft onClose={() => run(dismissLightsCoach)} />;
+}
+
+/** soft가 아니면 text는 data/tutorial.json의 키, soft면 글 그대로. */
+function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] } | null; soft?: boolean; onClose: () => void }) {
   const stepRef = useRef(step);
   stepRef.current = step;
   const [pos, setPos] = useState<Pos | null>(null);
@@ -74,9 +87,22 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
     return () => { cancelAnimationFrame(raf); clearTimeout(timer); mo?.disconnect(); for (const e of evs) window.removeEventListener(e, wake, true); };
   }, [on]);
 
+  // 막지 않는 밝히기: 말풍선이 보이는 동안 아무 데나 누르면(또는 Esc) 닫음. 누름이 끝난 뒤 닫아 누른 것이 그대로 동작
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const shown = !!pos;
+  useEffect(() => {
+    if (!soft || !shown) return;
+    const done = () => setTimeout(() => closeRef.current(), 0);
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') done(); };
+    addEventListener('click', done, true);
+    addEventListener('keydown', key, true);
+    return () => { removeEventListener('click', done, true); removeEventListener('keydown', key, true); };
+  }, [soft, shown]);
+
   // Tab은 대상 ↔ 건너뛰기 사이만 돎(개발자 서랍은 그대로 쓸 수 있음)
   useEffect(() => {
-    if (!on) return;
+    if (!on || soft) return;
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;
       const t = elRef.current, sk = skipRef.current;
@@ -106,22 +132,19 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
   const left = Math.max(12, Math.min(vw - 12 - bw, hx + hw / 2 - bw / 2));
   const tail = Math.max(18, Math.min(bw - 18, hx + hw / 2 - left));
   const bstyle = { left: `${left}px`, width: `${bw}px`, maxHeight: `${room}px`, '--tail': `${tail}px`, ...(down ? { top: `${hy + hh + gap}px` } : { bottom: `${vh - hy + gap}px` }) } as Record<string, string>;
-  const text = cand.text === 'confirm' && elRef.current?.closest('.wf-cards[data-auto-pick="yes"]')
-    ? COACH.autoConfirm : coachText(cand.text);
+  const text = soft ? cand.text : cand.text === 'confirm' && elRef.current?.closest('.wf-cards[data-auto-pick="yes"]')
+    ? COACH.autoConfirm : coachText(cand.text as CoachKey);
   const block = (k: string, t: number, l: number, ww: number, hhh: number) => (
     <div key={k} class="coach-block" style={{ top: `${t}px`, left: `${l}px`, width: `${Math.max(0, ww)}px`, height: `${Math.max(0, hhh)}px` }} />
   );
   return (
-    <div class="coach" data-stage={step.id} data-cand={cand.id} data-target={cand.target}>
-      {block('t', 0, 0, vw, y)}
-      {block('b', y + h, 0, vw, vh - (y + h))}
-      {block('l', y, 0, x, h)}
-      {block('r', y, x + w, vw - (x + w), h)}
+    <div class={soft ? 'coach soft' : 'coach'} data-stage={step.id} data-cand={cand.id} data-target={cand.target}>
+      {!soft && [block('t', 0, 0, vw, y), block('b', y + h, 0, vw, vh - (y + h)), block('l', y, 0, x, h), block('r', y, x + w, vw - (x + w), h)]}
       <div class="coach-hole" style={{ top: `${hy}px`, left: `${hx}px`, width: `${hw}px`, height: `${hh}px` }} />
       <div ref={bubbleRef} class={`coach-bubble ${down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
         <span class="coach-face" aria-hidden="true"><NpcFace who={cand.guide} size={48} /></span>
         <p class="coach-text">{coachParts(text).map((p, i) => (p.em ? <b key={i} class="coach-em">{p.t}</b> : p.t))}</p>
-        <button ref={skipRef} type="button" class="coach-skip" onClick={() => run((z) => act.coachOff(z))}>{COACH.skip}</button>
+        {!soft && <button ref={skipRef} type="button" class="coach-skip" onClick={onClose}>{COACH.skip}</button>}
       </div>
     </div>
   );

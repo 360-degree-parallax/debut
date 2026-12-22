@@ -23,7 +23,8 @@ dialog.fw1::backdrop { background:#0d0819; }
 @keyframes fw1-pop { from { scale:0; } 70% { scale:1.3; } to { scale:1; } }
 .fw1-say { --x:calc(15.2% + var(--i) * 23.1%); top:20%; left:calc(var(--x) + 12.8%); z-index:4; box-sizing:border-box; width:max-content; max-width:clamp(150px,21vw,240px); padding:10px 16px 12px; border-radius:18px; background:#1b1235f2; box-shadow:0 0 0 1.5px var(--fl-mint),0 12px 30px #0009; }
 .fw1-say[data-side="right"] { left:min(calc(var(--x) + 12.6%), 99% - clamp(150px,21vw,240px)); }
-.fw1-say[data-side="left"] { top:46%; left:auto; right:calc(100% - var(--x) + 11%); }
+/* 맨 오른쪽(목): 앞 사람과의 사이 위쪽. 머리카락까지만 닿고 얼굴 · 요일 글은 안 가림 */
+.fw1-say[data-side="top"] { top:max(2%, env(safe-area-inset-top)); left:73%; translate:-50% 0; max-width:clamp(270px,31vw,310px); padding:8px 14px 10px; }
 .fw1-say b { display:block; font-size:clamp(12px,1.4vw,15px); color:var(--c); filter:brightness(1.35); }
 .fw1-say p { margin:2px 0 0; font-size:clamp(13px,1.65vw,17px); line-height:1.45; word-break:keep-all; }
 dialog.fw1 button.fw1-go { box-sizing:border-box; z-index:5; left:50%; bottom:max(2.6%,env(safe-area-inset-bottom)); translate:-50% 0; width:clamp(220px,30.2vw,380px); height:clamp(44px,13dvh,62px); margin:0; padding:0 14px; border:0; border-radius:16px; background:var(--fl-action); color:#fff; box-shadow:0 0 0 1.5px var(--fl-mint),0 0 26px #bafffc40; font:800 clamp(15px,1.8vw,19px) var(--font-ko); white-space:nowrap; }
@@ -34,9 +35,12 @@ dialog.fw1 button.fw1-go:focus-visible { outline:2px solid #fff; outline-offset:
 @media (max-width:720px) { .fw1-goal { display:none; } }
 
 /* 금요일 단체 사진(MA2) */
-.fw1-final > .fw1-photo { inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 16%; }
+/* 사진과 그림자를 같은 틀에 두어(cover, 위에서 16%) 화면 비율이 달라도 그림자가 사람을 따라감 */
+.fw1-frame { --w:max(100vw, 200dvh); width:var(--w); height:calc(var(--w) / 2); left:calc((100vw - var(--w)) * .5); top:calc((100dvh - var(--w) / 2) * .16); z-index:0; }
+.fw1-frame > * { position:absolute; }
+.fw1-photo { inset:0; width:100%; height:100%; }
 .fw1-final::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 56%,#120c24d9 84%,#120c24); pointer-events:none; }
-.fw1-shade { top:0; bottom:0; left:calc(10% + var(--i) * 20%); width:21%; z-index:1; background:#0d0819d9; -webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent); pointer-events:none; }
+.fw1-shade { z-index:1; background:radial-gradient(closest-side, #0d0819dd 76%, transparent); pointer-events:none; }
 .fw1-title { left:max(3.2%,env(safe-area-inset-left)); bottom:4.5%; z-index:2; }
 .fw1-title p { margin:0; font-size:clamp(12px,1.55vw,16px); font-weight:700; color:var(--fl-mint); }
 .fw1-title h2 { margin:0; color:#fff; font-size:clamp(21px,3.3vw,36px); font-weight:900; letter-spacing:-1.3px; line-height:1.3; white-space:nowrap; }

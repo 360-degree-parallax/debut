@@ -40,8 +40,14 @@ export function FirstWeekLights({ s, run, onGo }: {
   if (v.kind === 'final') {
     return (
       <dialog ref={ref} class="fw1 fw1-final" tabIndex={-1} aria-label={T.label} {...swallow}>
-        <img class="fw1-photo" src={LIGHTS.photo} alt="" />
-        {LIGHTS.photoOrder.map((id, i) => !v.lit.includes(id) && <i key={id} class="fw1-shade" style={{ '--i': i }} aria-hidden="true" />)}
+        <div class="fw1-frame">
+          <img class="fw1-photo" src={LIGHTS.photo} alt="" />
+          {LIGHTS.photoOrder.map((id) => {
+            if (v.lit.includes(id)) return null;
+            const [x, y, rx, ry] = LIGHTS.photoSpots[id as keyof typeof LIGHTS.photoSpots] as [number, number, number, number];
+            return <i key={id} class="fw1-shade" data-who={id} style={{ left: `${x - rx}%`, top: `${y - ry}%`, width: `${rx * 2}%`, height: `${ry * 2}%` }} aria-hidden="true" />;
+          })}
+        </div>
         <div class="fw1-title"><p>{T.kicker}</p><h2>{text(T.title, { 그룹: s.group.name })}</h2></div>
         <span class="fw1-fans">{text(T.fans, { n: String(v.fans) })}</span>
         <button class="fw1-go" onClick={() => run((x) => { claimLights(x, R); })}>{T.keep}</button>
@@ -74,7 +80,7 @@ export function FirstWeekLights({ s, run, onGo }: {
           <b>{v.lit.includes(d.member) && <span class="fw1-ck" aria-label="완료">✓</span>}{d.weekday}</b><small>{d.task}</small>
         </p>
       ))}
-      {cur && <div class="fw1-say" style={{ '--i': at, '--c': colors[cur.member] }} data-side={at === ORDER.length - 1 ? 'left' : 'right'}><b>{nameOf(cur.member)}</b><p>{cur.line}</p></div>}
+      {cur && <div class="fw1-say" style={{ '--i': at, '--c': colors[cur.member] }} data-side={at === ORDER.length - 1 ? 'top' : 'right'}><b>{nameOf(cur.member)}</b><p>{cur.line}</p></div>}
       {v.kind === 'day' && <button class="fw1-go" onClick={go}>{cur?.button ?? F.button}</button>}
       {v.kind === 'day' && cur && <span class="fw1-goal">{F.goal}</span>}
       {v.kind === 'lit' && <p class="fw1-news" role="status">{text(T.lit, { 이름: fresh.map(nameOf).join(' · ') })}</p>}
