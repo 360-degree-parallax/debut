@@ -1,3 +1,4 @@
+import { linkContact } from './link-contacts';
 import {useLayoutEffect,useRef,useState,useEffect} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {callOptions,liveCall,ringing,roomName,type ChatCall} from '../core/chat';
@@ -91,13 +92,13 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
    run(x=>{if(x.chat?.call?.id===c.id)delete x.chat.call.receipt});
    if(note)onNote?.();
  }
- const pic=['T01','T02','T03','T20'].includes(c.member)&&!failed;
+ const pic=linkContact(c.member) ?? (['T01','T02','T03','T20'].includes(c.member)?'art/link-live/'+c.member+'.webp':undefined);
  const skill=selected&&selected.id!==earlyAnswer.id?callSkill(s,selected.id,R):'';
  return <dialog class="call-modal ph-phone" ref={box} aria-label={name+' 전화'} onCancel={e=>{e.preventDefault();if(done)close();else select(null)}}>
    <div class="ph-screen" data-moving={!still&&!done&&!pause&&!selected?'yes':'no'}>
     <header><Icon id="phone"/> DEBUT　/　CALL <time>{pad(Math.floor(stamp/60))}:{pad(stamp%60)}</time><span aria-hidden="true">▂▄▆█</span></header>
     <aside><div class="ph-disc">
-     {pic?<img alt="" src={portraitUrl('art/link-live/'+c.member+'.webp')} onError={()=>fail(true)}/>:<MemberFace id={c.member} size={86}/>}
+     {pic&&!failed?<img alt="" src={portraitUrl(pic)} onError={()=>fail(true)}/>:<MemberFace id={c.member} size={86}/>}
     </div><strong>{name}</strong><small>{ring?'MOBILE':duration(sec)}</small></aside>
     <div class="ph-scroll">
      <div class="ph-content">

@@ -206,7 +206,7 @@ def inventory(game, index):
         found = found or [k for k, v in code.items() if folder in v and word(stem).search(v)]
         found = found or [k for k, v in code.items() if folder in v and head != stem and word(head + '-').search(v)]
         return sorted(Path(k).stem for k in found)
-    for folder, channel in [('art/pulse','PULSE'),('art/link-personal','LINK'),('art/link-live','LINK'),('art/bond','VN'),
+    for folder, channel in [('art/link-pfp/contacts','LINK'),('art/pulse','PULSE'),('art/link-personal','LINK'),('art/link-live','LINK'),('art/bond','VN'),
                             ('art/link-cast','LINK 원화'),('art/story','VN'),('scene','VN 배경'),('studio','육성 화면'),('weekend','육성 화면')]:
         for p in sorted((root/folder).rglob('*.webp')):
             f = p.relative_to(root).as_posix()
