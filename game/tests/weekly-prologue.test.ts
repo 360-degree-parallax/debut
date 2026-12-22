@@ -112,6 +112,16 @@ it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 �
  expect(view('d1.call-b').lines[0]?.text).toContain('한결');
  act.t4.next(s);
  act.tut.done(s,'d1.meet');
+ s=enterMain(deserialize(serialize(s)));
+ expect(s.opening?.t4?.intro).toBe('name');
+ expect(view('d1.name').lines.at(-1)?.text).toContain('와이파이');
+ expect(act.t4.nameGroup(s,'여름소년')).toBeNull();
+ s=enterMain(deserialize(serialize(s)));
+ expect(view('d1.named').lines[0]?.text).toContain('여름소년');
+ expect(s.opening?.t4?.intro).toBe('name');
+ act.tut.done(s,'d1.named');
+ s=enterMain(deserialize(serialize(s)));
+ expect(s.opening?.t4?.intro).toBe('greet');
  act.tut.choose(s,'d1.first-practice',answer);
  s=enterMain(deserialize(serialize(s)));
  expect(view('d1.first-practice').choice?.picked).toBe(answer);
@@ -122,14 +132,7 @@ it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 �
  expect(s.inbox.find(m=>m.id==='story:junhee')?.text).toContain(answer==='yes'?'한 번만 더요':'음악이 다시 시작됐다');
  expect(view('d1.night').lines[0]?.text).toContain('휴대폰');
  act.tut.done(s,'d1.night');
- s=enterMain(deserialize(serialize(s)));
- expect(s.opening?.t4?.intro).toBe('name');
- expect(view('d1.name').lines.at(-1)?.text).toContain('와이파이');
- expect(act.t4.nameGroup(s,'여름소년')).toBeNull();
- s=enterMain(deserialize(serialize(s)));
- expect(view('d1.named').lines[0]?.text).toContain('여름소년');
- expect(s.opening?.t4?.intro).toBe('name');
- act.tut.done(s,'d1.named');
+ expect(s.opening?.t4?.intro).toBe('done');
  enterMain(s);
  expect(s.firstWeek08?.free).toBe(true);
  expect(s.manager.name).toBe('한결');
@@ -143,18 +146,26 @@ it.each(['yes','no'] as const)('두 번째 월요일 인수인계와 첫 연습 
  expect(tutPick(s,R,'night')).toBeNull();
  s.day=7;s.phase='morning';
  const log:string[]=[];
- for(const id of ['d1.leave','d1.dm','d1.group','d2.morning','d2.office','w02.lesson','w02.lyrics','w02.monitor']){
-  const v=tutPick(s,R,'morning')!;
-  expect(v.id).toBe(id);
-  expect(v.chapter).toContain('WEEK 02');
-  log.push(...v.lines.map(l=>l.text));
-  if(v.choice)act.tut.choose(s,id,'heart');
-  expect(act.tut.done(s,id)).toBe(true);
+ // 월요일은 출근 이야기만, 연습 셋은 화 · 수 · 목(DEC-206)
+ for(const [day,ids] of [[7,['d1.leave','d1.dm','d1.group','d2.morning','d2.office']],[8,['w02.lesson']],[9,['w02.lyrics']],[10,['w02.monitor']]] as const){
+  s.day=day;s.phase='morning';
+  for(const id of ids){
+   let v=tutPick(s,R,'morning')!;
+   // 화요일 아침은 전날 밤 답에 이어지는 장면이 먼저 나온다
+   while(v.id.startsWith('d3.')){if(v.choice)act.tut.choose(s,v.id,v.choice.options[0]!.id);expect(act.tut.done(s,v.id)).toBe(true);v=tutPick(s,R,'morning')!;}
+   expect(v.id).toBe(id);
+   expect(v.chapter).toContain('WEEK 02');
+   log.push(...v.lines.map(l=>l.text));
+   if(v.choice)act.tut.choose(s,id,'heart');
+   expect(act.tut.done(s,id)).toBe(true);
+  }
+  expect(tutPick(s,R,'morning')).toBeNull();
  }
  expect(log).toContain(answer==='yes'?'열일곱 개를?':'저 어제 집에서 오른발로도 해 봤거든요.');
  expect(log).toContain(answer==='yes'?'저는 세 개면 돼요.':'저 그 바로 뒤에 나오거든요.');
  expect(log).toContain('잘 나온 데 적어 놓는 거요.');
- expect(tutPick(s,R,'morning')).toBeNull();
+ s.phase='night';
+ expect(tutPick(s,R,'night')?.id).toBe('w02.office');
 });
 
 it('자동 진행으로 월요일을 넘겨도 촬영 전에 태건에게 답할 수 있다',()=>{

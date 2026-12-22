@@ -48,7 +48,6 @@ export function editScene(sc:TutScene,scenes:TutScene[],practiceV2=false,day2=fa
       ]};
       return {...sc,lines:sc.lines.map(l=>({...l,text:l.text.replace('내 옆에 앉아 진태건이 잘 보이네 마네 하던','벽에 바짝 붙어 제 발이 나오네 마네 하던')}))};
     case 'b.drama': return {...sc,lines:[{...sc.lines[0]!,text:'사실 남도하는 프로필을 받기 전부터 알고 있었다.'},...sc.lines.slice(1)]};
-    case 'd1.name': return {...sc,lines:[{...sc.lines[0]!,text:'자, 다들 연습 끝났지? 그럼 우리 오늘 하나만 정하고 가자.'},...sc.lines.slice(1)]};
     case 'd3.files':return {...sc,lines:sc.lines.filter(l=>l.when!=='f:d1.greet=B')};
     case 'd1.greet': {
       const playback=scenes.find(x=>x.id==='d3.files')!.lines

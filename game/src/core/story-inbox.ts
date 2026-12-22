@@ -56,15 +56,15 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
     notes('handover','인수인계 · 태건의 폴더','첨부 — 대관 내역, 영수증, 대표님한테 말씀드리기.txt 외. 작성자 진태건.',l.slice(0,61));
     return {...v,lines:[cue('인수인계 폴더 작성자가… 진태건?'),...l.slice(61)]};
   }
-  if(s.day===7&&id==='w02.lyrics'){
+  if(s.day===9&&id==='w02.lyrics'){
     notes('lyrics','연습 일지 · 가사','남도하 파트 다시 듣기. 이번엔 가사 안 보고.',l.slice(0,-11));
     return {...v,lines:l.slice(-11)};
   }
-  if(s.day===8&&id==='w02.office'){
+  if(s.day===10&&id==='w02.office'){
     notes('office','사무실 · 당사 담당자','내일 일정표 수정. 담당자 연락처가 아직 진태건 번호인 곳 확인할 것.',l.slice(0,-2));
     return {...v,lines:l.slice(-2)};
   }
-  if(s.day===8&&id==='w02.link'){
+  if(s.day===10&&id==='w02.link'){
     chat(id,'group',l.slice(0,-3));
     return {...v,lines:[cue('내일 아홉 시. 열쇠는 나한테 있고…'),...l.slice(-3)]};
   }

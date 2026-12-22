@@ -537,8 +537,13 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   if(shortIntro(st)){
     if(id==='d1.greet'&&(st.day!==2||!tutFlags(st)['c:d1.greet.greet']))return false;
     if(id==='d1.named'&&!st.naming?.group)return false;
-    if(id==='d1.night'&&st.day===0&&!st.naming?.group)fixedOfT(st)!.intro='name';
-    if(id==='d1.named')fixedOfT(st)!.intro='done';
+    // DEC-212 순서: 첫 만남 → 팀 이름 → 첫 연습 → 연습 영상 → 첫 일정. 영상까지 먼저 본 판은 이름을 지으면 소개 끝.
+    if(st.day===0){
+      const f=fixedOfT(st)!;
+      if((id==='d1.meet'||id==='d1.night')&&!st.naming?.group)f.intro='name';
+      else if(id==='d1.night'&&f.intro==='greet')f.intro='done';
+    }
+    if(id==='d1.named')fixedOfT(st)!.intro=tutSeen(st,'d1.night')?'done':'greet';
     if(id==='d3.files'&&st.firstWeek08?.day3)st.firstWeek08.day3='plan';
     if(id==='d2.practice'&&st.firstWeek08?.day2){
       if(st.day!==1||st.firstWeek08.day2!=='junhee')return false;

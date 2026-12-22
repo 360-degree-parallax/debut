@@ -59,7 +59,7 @@ try {
   await end();
   await scene('d1.door');
   await tap('.vn-skip');
-  await tap('.t4-intro .choice');
+  await tap('.vn-end');
   await resume('d1.call');
   await tap('.vn-skip');
   await game.locator('.t4-name input').fill('시연');
@@ -69,6 +69,13 @@ try {
   await scene('d1.meet');
   await tap('.vn-skip');
   await tap('.t4-intro .choice');
+  await resume('d1.name');
+  await tap('.vn-skip');
+  await game.locator('.t4-name input').fill('온새미');
+  await tap('.t4-name button');
+  await resume('d1.named');
+  assert.ok((await line()).includes('온새미'));
+  await end();
   await resume('d1.first-practice');
   await tap('.vn-skip');
   await tap('.fw-acts .choice');
@@ -78,14 +85,7 @@ try {
   await end();
   await scene('d1.night');
   await end();
-  await resume('d1.name');
-  await tap('.vn-skip');
-  await game.locator('.t4-name input').fill('온새미');
-  await tap('.t4-name button');
-  await resume('d1.named');
-  assert.ok((await line()).includes('온새미'));
-  await end();
-  await game.locator('[data-scene="d1.named"]').waitFor({state:'hidden'});
+  await game.locator('[data-scene="d1.night"]').waitFor({state:'hidden'});
   const homeStart=game.locator('.ph-start');
   await homeStart.waitFor();
   assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');

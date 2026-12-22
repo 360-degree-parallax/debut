@@ -46,14 +46,15 @@ export const studySkills = ['route','health','coach','negotiate','observe'] as c
 export const studies = studySkills.map(skill => ({skill, label: SKILL_NAME[skill]+' 학습', xp: RULES.weekPlan.studyXp ?? XP_BASE}));
 
 // 슬롯마다 완료 이벤트 한 번만 적용. 편집하거나 TEAM을 보는 동안에는 경험치 변화가 없다.
-export function completeStudy(s: GameState, R: Rules, half: Half) {
+export function completeStudy(s: GameState, R: Rules, half: Half, by?: number) {
   const first = firstWeekend(s);
   if (!first && (!personalDay(s) || s.studio?.day !== s.day)) return false;
   const index = (weekday(s.day,s.calendar!) === 5 ? 0 : 2) + Number(half === 'pm');
   const label = first ? s.firstWeek08!.personal[index] : s.studio?.personal?.[key(s.day%7,half)];
   const item = studies.find(x=>x.label===label);
   if (!item) return false;
-  return award(s,R,'study:'+s.day+':'+half,[{kind:'xp',skill:item.skill,by:item.xp}],item.label+' · 경험 +'+item.xp);
+  const xp=by??item.xp;
+  return award(s,R,'study:'+s.day+':'+half,[{kind:'xp',skill:item.skill,by:xp}],item.label+' · 경험 +'+xp);
 }
 
 const choices=[['빵집','조조 영화'],['친구와 네 컷','음반점'],['빨래방','산책'],['라디오','동네 상영회']];
