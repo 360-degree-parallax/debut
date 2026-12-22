@@ -383,7 +383,7 @@ function MapFace({ n, on, dim, onPick }: { n: MapNode; on: boolean; dim: boolean
   return (
     <div class={`nb-node ${on ? 'on' : ''} ${dim ? 'dim' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%`, '--mc': n.color }}>
       <button class="nb-face" aria-pressed={on} aria-label={`${n.name} ${RELMAP_TEXT.linesOf!.replace('{name}', n.name)}`} onClick={onPick}>
-        <span class="roster-pixel-frame nb-px"><RosterPixel id={n.id} kind="portrait" fallback={<MemberFace id={n.id} size={44} />} /></span>
+        <span class="roster-pixel-frame nb-px" style={{ '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${n.color} 62%, white), ${n.color})` } as never}><RosterPixel id={n.id} kind="portrait" fallback={<MemberFace id={n.id} size={44} />} /></span>
         <span class="nb-fname">{n.name}</span>
       </button>
       {n.nums.length > 0 && (

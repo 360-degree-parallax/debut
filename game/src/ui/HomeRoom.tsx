@@ -1,3 +1,4 @@
+import { memberColor } from './vn-logic';
 import {useState,useEffect,useRef} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import type {GameState} from '../core/model';
@@ -88,7 +89,7 @@ export function HomeRoom({s,slots,weekly,open,art,urgent,duo,preview,paused}:Pro
      const m=s.members.find(m=>m.id===id)!;
      return <button key={id} onClick={()=>show(id)} class={a.ids.includes(id)?'in':''} aria-label={m.name+' 체력 '+Math.round(m.state.stamina)}>
        <span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
-       <i><u style={{width:m.state.stamina+'%'}}/></i></button>
+       <i><u style={{width:m.state.stamina+'%',background:memberColor(id)?.bg}}/></i></button>
    })}</div>
    <div class="h6-label"><span>현재 체력</span><span>이름을 눌러 일정 확인　›</span></div>
    {week&&target&&<section class="h7-week">
