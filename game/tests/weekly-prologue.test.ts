@@ -82,3 +82,35 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
  expect(log.includes('b.drama')).toBe(a);
  s.day=49;expect(weeklyScenes(s,'morning')).toEqual([]);
 });
+
+it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 복원한다', answer=>{
+ let s=newStoryGame(12345);
+ act.tut.gender(s,'f');
+ act.tut.choose(s,'d1.pro-b','nerve');
+ expect(act.tut.finishPrologue(s)).toBe(true);
+ beginTutorialB(s,F);
+ const view=(id:string)=>tutView(s,R,tutScene(id)!);
+ expect(view('d1.call').lines.at(-1)?.text).toContain('성함');
+ expect(act.tut.nameManager(s,'한결')).toBeNull();
+ expect(view('d1.call-b').lines[0]?.text).toContain('한결');
+ act.t4.next(s);
+ act.tut.done(s,'d1.meet');
+ act.tut.choose(s,'d1.first-practice',answer);
+ s=enterMain(deserialize(serialize(s)));
+ expect(view('d1.first-practice').choice?.picked).toBe(answer);
+ expect(s.firstWeek08?.practiceAnswer).toBe(answer);
+ act.tut.done(s,'d1.first-practice');
+ expect(view('d1.night').lines[0]?.text).toContain('휴대폰');
+ act.tut.done(s,'d1.night');
+ s=enterMain(deserialize(serialize(s)));
+ expect(s.opening?.t4?.intro).toBe('name');
+ expect(view('d1.name').lines.at(-1)?.text).toContain('와이파이');
+ expect(act.t4.nameGroup(s,'여름소년')).toBeNull();
+ s=enterMain(deserialize(serialize(s)));
+ expect(view('d1.named').lines[0]?.text).toContain('여름소년');
+ expect(s.opening?.t4?.intro).toBe('name');
+ act.tut.done(s,'d1.named');
+ enterMain(s);
+ expect(s.firstWeek08?.free).toBe(true);
+ expect(s.manager.name).toBe('한결');
+});

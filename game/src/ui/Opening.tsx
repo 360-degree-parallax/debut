@@ -466,9 +466,9 @@ const BLANK: TutView = { id: 'd1.blank', slot: 'intro', art: 'tut/office', chapt
 /** 본편 시작 전 등록. 기존 그룹명은 다시 묻지 않는다. */
 export function Prologue4({ s, run }: { s: GameState; run: Run }) {
   if (s.opening?.stage==='play') return <StartForm run={run} group/>;
-  const ready = managerNamed(s) && !!tutFlags(s)[PRO_GENDER];
+  const ready = !!tutFlags(s)[PRO_GENDER];
   const second = fixedOf(s)?.reading?.scene === 'd1.pro-b' || !!tutFlags(s)[PRO_ANSWER];
-  if (!ready) return <StartForm run={run} />; // 게임 들어오면 바로 이름 · 성별(사용자 2026-12-13)
+  if (!ready) return <StartForm run={run} />;
   if (!second) return <TutScene s={s} v={rawView(s, 'd1.pro-a')} run={run} keep controls={false} onEnd={() => run(x => { fixedOf(x)!.reading = { scene: 'd1.pro-b', page: 0, furthest: 0 }; })} />;
   return <TutScene s={s} v={rawView(s, 'd1.pro-b')} run={run} keep controls={false} onEnd={() => run((x) => { if(act.tut.finishPrologue(x)) beginTutorialB(x,calendarFixture); })} endLabel="연습실로 가기" />;
 }
@@ -537,6 +537,10 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
     } else {
       stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={BLANK} run={run} keep controls={false} hideEnd extra={managerField(() => run(x => {act.t4.done(x,true); enterMain(x)}))} />;
     }
+  } else if (v.step === 'greet' && shortIntro(s) && f.flags?.['s:d1.meet']) {
+    const id=f.flags['s:d1.first-practice']?'d1.night':'d1.first-practice';
+    stage=<TutScene key={id} cls="first-day t4-intro" step={v.step} s={s}
+      v={rawView(s,id)} run={run} controls={false} />;
   } else if (v.step === 'greet') {
     stage = (
       <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.meet')} run={run} keep hideEnd
@@ -544,7 +548,10 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
           <>
             <TeamCards v={v} meet={meet} />
             <ol class="choices">
-              <li><button class="choice k-go" onClick={() => run(x => {act.t4.done(x,false); enterMain(x)})}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
+              <li><button class="choice k-go" onClick={() => run(x => {
+                if(shortIntro(x)&&!x.naming?.group) act.tut.done(x,'d1.meet');
+                else {act.t4.done(x,false); enterMain(x)}
+              })}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{shortIntro(s)?'첫 연습 보기':v.open}</span></span></button></li>
             </ol>
           </>
         )}>
@@ -560,7 +567,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
         )} />
     );
   } else if (!f.skipped && !f.flags?.['s:d1.named']) {
-    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel={shortIntro(s)?'책상 인수인계':'첫 단체 인사'} />;
+    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel={shortIntro(s)?'첫 일정 잡기':'첫 단체 인사'} onEnd={() => run(x=>{if(fixedOf(x)?.intro==='done')enterMain(x)})} />;
   } else {
     stage = (
       <TutScene cls="first-day t4-intro" step={v.step} s={s} v={f.skipped ? BLANK : rawView(s, 'd1.greet')} run={run} keep hideEnd

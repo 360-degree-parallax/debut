@@ -1,3 +1,4 @@
+import {firstRehearsal} from './first-rehearsal';
 import {weekly,weeklyCopy,weeklyScenes,greetingDay} from './weekly-prologue';
 import speechEdits from '../../data/speech-edits.json';
 import {editScene,fridayStory,shortIntro,sideScene,extras} from './tutorial-b';
@@ -371,7 +372,7 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
     rec: out.rec,
   };
 }
-export const tutScene = (id: string): TutScene | undefined => TS.scenes.find((s) => s.id === id) ?? sideScene(id,TS.scenes);
+export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? sideScene(id,TS.scenes);
 /** 소개 · 프롤로그처럼 화면이 직접 부르는 장면(이미 본 장면이면 null). */
 export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
   if(shortIntro(st)&&id==='d1.rehearsal')return null;
@@ -485,6 +486,8 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
     if (who) setFlag(st, 'd5.tired.who', who);
     if (opt.id === 'now' && R && who) sendFirst(st, who, 'hi', R);
   }
+  if (sceneId===firstRehearsal.id && st.firstWeek08 && (optId==='yes'||optId==='no'))
+    st.firstWeek08.practiceAnswer=optId;
   setFlag(st, key, opt.id);
   for (const [k, v] of Object.entries(opt.set ?? {})) setFlag(st, k, v);
   if(weekly(st)&&sc.id==='d2.junhee')setFlag(st,'junhee.ansday',String(st.day));
