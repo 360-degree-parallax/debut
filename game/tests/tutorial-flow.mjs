@@ -135,6 +135,23 @@ try {
   await tap('.wb-overview .wb-link');
   assert.ok(await cellConfirm.isEnabled());
   await cellConfirm.tap();
+  await confirmWeek.waitFor();
+  assert.match(await confirmWeek.innerText(),/오늘 일정 시작/);
+  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),0);
+  await tap('.wkd-menu summary');
+  await game.getByRole('button',{name:'편성 수정',exact:true}).tap();
+  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),3);
+  await tap('.wkd-menu summary');
+  await game.getByRole('button',{name:'수정 마치기',exact:true}).tap();
+  const morning=await game.locator('body').evaluate(body=>{
+    const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
+    const x=saved.state??saved;
+    return [x.day,x.phase,!!x.studio?.plan,x.studio?.started===0];
+  });
+  assert.deepEqual(morning,[0,'morning',true,false]);
+  await confirmWeek.tap();
+  const go=game.locator('.pf-start:visible');
+  if(await go.count())await go.tap();
   await game.locator('body').evaluate(async body=>{
     const deadline=Date.now()+6000;
     while(Date.now()<deadline){

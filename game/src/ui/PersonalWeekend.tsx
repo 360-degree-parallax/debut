@@ -220,8 +220,7 @@ export function WeekendInvite({s,run,initialOpen=false,onAnswered}:{s:GameState;
 }
 
 /**
- * 금요일 아침 주말 약속 제안을 HOME · 주간표 버튼에서 바로 답하는 창(2026-12-18 플레이 검수: 「주말 약속 제안에 답해 주세요」 · 「이번 주 평일 진행하기」가
- * 눌러도 반응이 없고 LINK 맨 위 카드에서만 답할 수 있었음). 같은 WeekendInvite를 펼친 채로 띄우고, 답하면 닫고 onAnswered(평일 이어 가기)를 부른다.
+ * 금요일 약속에 답하면 창만 닫는다. 오늘 일정 시작은 별도로 누른다.
  */
 export function WeekendInviteSheet({s,run,onClose,onAnswered}:{s:GameState;run:(f:(x:GameState)=>void)=>void;onClose:()=>void;onAnswered?:()=>void}){
   if(!weekendInvite(s,R))return null;
