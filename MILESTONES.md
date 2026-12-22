@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [WEEK 09 대본 확정](04-scenario/DEBUT-P08-P12.md) · [WEEK 10 촬영 기획](04-scenario/DEBUT-108-Weeks.md#p10-plan). M1~M2 플레이 판정 유지. 연결 시 w10 중복·사진 미수령·공유 보류 분기를 확인한다.
+2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [WEEK 09·10 대본 확정](04-scenario/DEBUT-P08-P12.md) · [WEEK 11 기획](04-scenario/DEBUT-108-Weeks.md#p11-plan). M1~M2 플레이 판정 유지. 가족 공유, 평가 전날 연락 미발생, P12 귀가 회상 검수 예정.
 
 2026-12-22 · Codex · `codex/pulse-five-1222` 병합 기준 PULSE 개인 피드 T16·J23 손, S14 홍채 보정 및 S01·T25 교체. 448×448 5장 확인. 기존 키와 노출 조건 유지로 제작 합계·플레이 판정 유지. 배포 후 파일 대조.
 

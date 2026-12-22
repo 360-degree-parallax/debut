@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [WEEK 09 대본 확정](04-scenario/DEBUT-P08-P12.md) · [WEEK 10 촬영 기획](04-scenario/DEBUT-108-Weeks.md#p10-plan). 제작판 87/99, 충족 27/33 유지. 다음은 촬영 선택과 가족 공유 후속 리딩.
+2026-12-22 · Codex [#323](https://github.com/360-degree-parallax/debut/pull/323) 진행 · [WEEK 09·10 대본 확정](04-scenario/DEBUT-P08-P12.md) · [WEEK 11 기획](04-scenario/DEBUT-108-Weeks.md#p11-plan). 제작판 87/99, 충족 27/33 유지. 다음은 안준희의 귀향과 첫 소절 리딩.
 
 2026-12-22 · Codex · `codex/pulse-five-1222` 병합 기준 PULSE 개인 피드 T16·J23 손, S14 홍채 보정 및 S01·T25 교체. 448×448 5장 확인. 기존 키와 노출 조건 유지로 제작 합계·플레이 판정 유지. 배포 후 파일 대조.
 
