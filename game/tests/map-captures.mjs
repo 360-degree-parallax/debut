@@ -154,8 +154,8 @@ try {
   await start('day');
   await attempt('link-chats', async () => { await tab('LINK'); await shot('link-chats'); });
   await attempt('link-room', async () => { await p.locator('.chat-room').first().click(); await shot('link-room'); await p.locator('.chat-back').click(); });
-  await attempt('link-friends', async () => { await button('친구'); await p.locator('.lk-friend').first().click(); await shot('link-friends'); });
-  await attempt('link-gallery', async () => { await button('사진첩'); await shot('link-gallery'); });
+  await attempt('link-friends', async () => { await p.locator('.lkx-facecard:not([disabled])').first().click(); await p.locator('[data-lk-open-card]').click(); await shot('link-friends'); await p.locator('.lkc-x').click(); await p.locator('.chat-back').click(); });
+  await attempt('link-gallery', async () => { await p.locator('[data-lk-album]').click(); await shot('link-gallery'); await p.locator('.lkx-back').click(); });
   await attempt('pulse-feed', async () => { await tab('PULSE'); await shot('pulse-feed'); });
   await attempt('pulse-buzz', async () => { await button('BUZZ'); await shot('pulse-buzz'); });
   await attempt('pulse-scoop', async () => { await button('SCOOP'); await shot('pulse-scoop'); });
