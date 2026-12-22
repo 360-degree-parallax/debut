@@ -280,6 +280,18 @@ describe('21:47 승재 LINK · 전화', () => {
       expect(lines(st, LINK_THREAD).filter((x) => x === last)).toHaveLength(1);
     }
   });
+  it('스피커폰에서 친구를 초대하면 통화 기록과 뒤의 톡이 함께 바뀐다',()=>{
+    const st=toDay2Night(2);drain(st,'night');
+    act.chat.reply(st,LINK_THREAD,'redial');
+    const c=liveCall(st)!;
+    c.cursor=3;
+    expect(act.chat.callChoose(st,'cover')).toBe(true);
+    expect(act.chat.callChoose(st,'cover')).toBe(false);
+    expect(lines(st,c.thread!)).not.toContain('“차는 집 앞으로 보낼게.”');
+    expect(act.chat.callChoose(st,'end')).toBe(true);
+    expect(lines(st,LINK_THREAD)).toContain('한 명은 진짜 올 것 같아요');
+    expect(lines(st,LINK_THREAD)).not.toContain('차까지는 안 하셔도 됐는데');
+  });
   it('③ 승재가 걸어 옴: 받기만 가능, 받으면 통화 · 끝나면 독백', () => {
     const st = toDay2Night(2); drain(st, 'night');
     act.chat.reply(st, LINK_THREAD, 'favor');

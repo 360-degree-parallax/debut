@@ -226,6 +226,10 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
         {introSidebar&&<h3 class="lk-intro-heading">대화 중 <small>첫날 밤</small></h3>}
       {tab==='chats'&&open&&<WeekendInvite s={s} run={run}/>}
       {open && !intro && hasFriends && <p class={`chat-left muted small${workspace?' lk-a2-sr-only':''}`}>먼저 보내기 · 오늘 남은 <b>{left}번</b></p>}
+      {s.chat?.callbacks?.map(c=><p key={c.id} class="chat-later">
+        {roomName(s,c.member)} · {c.urgent?'연습실 긴급 연락':'숙소 앞 안전 확인'}
+        <button disabled={!!later} onClick={()=>run(x=>act.chat.callback(x,c.id))}>지금 다시 걸기</button>
+      </p>)}
       {later && (
         <p class="chat-later">
           {roomName(s, later.member)} · 다음 일정 시작 전까지

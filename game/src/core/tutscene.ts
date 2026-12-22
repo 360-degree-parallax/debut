@@ -746,9 +746,33 @@ function appendPost(st: GameState, c: { member: string; script: string; thread?:
   if (!r || !t) return;
   const call = ensureChat(st).threads.find((x) => x.id === c.thread); // 통화 줄보다 뒤에 오게(방 화면은 시각 순으로 합쳐 보임)
   let a = Math.max(absNow(st), t.lines.at(-1)?.at ?? 0, call?.lines.at(-1)?.at ?? 0) + 1;
+  if(call?.chosen.includes('cover')){
+    for(const text of ['매니저님','내일 몇 시냐고 자꾸 물어보는데','한 명은 진짜 올 것 같아요'])t.lines.push({at:a++,from:c.member,text});
+    return;
+  }
   r.post?.forEach((l) => t.lines.push(tLine(l, c.member, a++)));
 }
 /** 통화 종료(「통화 종료」 한 가지). 끝난 통화 뒤의 줄(대화 · 독백)이 LINK 방에 붙는다. */
+// Only new redial scripts pause here. Older saves retain their original lines.
+export function redialOptions(st:GameState){
+  const c=st.chat?.call;
+  if(c?.status!=='live'||c.script!=='tut:call:d2:redial'||c.cursor!==3)return [];
+  const t=st.chat?.threads.find(x=>x.id===c.thread);
+  if(!t||t.chosen.length||t.lines[5]?.text!=='“차는 집 앞으로 보낼게.”')return [];
+  return [{id:'ride',label:'차는 집 앞으로 보낼게.'},{id:'cover',label:'옆에 친구들도 같이 갈래?'}];
+}
+export function redialPick(st:GameState,id:string){
+  const option=redialOptions(st).find(o=>o.id===id);
+  if(!option)return false;
+  const c=st.chat!.call!,t=st.chat!.threads.find(x=>x.id===c.thread)!;
+  if(id==='cover'){
+    t.lines[5]!.text='“'+option.label+'”';
+    t.lines[6]!.text='“아뇨. 얘들은… 야, 너는 왜 가.”';
+  }
+  t.chosen.push(id);
+  c.cursor=4;
+  return true;
+}
 export function tutCallEnd(st: GameState): boolean {
   const ch = ensureChat(st);
   const c = ch.call;
