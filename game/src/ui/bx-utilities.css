@@ -1,0 +1,121 @@
+@media (orientation:landscape) {
+  .wrap.app .store146[data-store-shelf="full"] .catalog {
+    display:block;
+    background:linear-gradient(125deg,#faf8ff,#f2f8f6);
+  }
+
+  .wrap.app .store146 .full-edition {
+    grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+    align-items:stretch;
+    gap:clamp(10px,2vw,24px);
+    padding:clamp(10px,2vh,20px);
+    background:#fff;
+    color:#302345;
+  }
+
+  .full-benefits {
+    display:grid;
+    align-content:center;
+    gap:5px;
+    line-height:1.35;
+  }
+
+  .wrap.app .store146 .full-benefits h3 {
+    color:#302345;
+    font-size:clamp(17px,2.35vw,27px);
+    font-weight:800;
+    line-height:1.15;
+  }
+
+  .wrap.app .store146 .full-benefits ul {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px 10px;
+    padding:0;
+    list-style:none;
+    font-size:clamp(11px,1.65vw,15px);
+  }
+
+  .full-benefits li::before {
+    content:'✓';
+    color:#537761;
+    margin-inline-end:5px;
+  }
+
+  .full-offer {
+    display:grid;
+    align-content:center;
+    gap:8px;
+    padding:clamp(8px,2vh,18px);
+    background:#f3eefc;
+    border-radius:10px;
+  }
+
+  .wrap.app .store146 .full-offer .collect {
+    margin:0;
+    width:100%;
+    background:#623dac;
+    color:#fff;
+  }
+
+  .wrap.app .notebook .nb-settings {
+    box-sizing:border-box;
+    width:min(100%,780px);
+    margin-inline:auto;
+    padding:8px clamp(8px,2.5vw,28px);
+    color:#362649;
+  }
+
+  .nb-settings .pref-line {
+    display:grid;
+    grid-template-columns:minmax(64px,1fr) minmax(80px,3fr) 4ch minmax(68px,auto);
+    align-items:center;
+    gap:clamp(5px,1.5vw,16px);
+    padding:3px 10px;
+    min-height:50px;
+    background:#fff;
+    border:1px solid #e9e0f4;
+    border-radius:8px;
+    margin-block-end:4px;
+  }
+
+  .nb-settings input[type="range"] {
+    width:100%;
+    min-width:0;
+    min-height:44px;
+    margin:0;
+    accent-color:#643fb0;
+  }
+
+  .nb-settings output {
+    text-align:end;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .wrap.app .notebook .nb-settings button[role="switch"] {
+    grid-column:4;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:44px;
+    padding:0 8px;
+    border:1px solid #dcd2ec;
+    border-radius:8px;
+    background:#f2edf8;
+    color:#4f4160;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .wrap.app .notebook .nb-settings button[role="switch"][aria-checked="true"] {
+    background:#edf7f1;
+    border-color:#cde4d5;
+    color:#284934;
+  }
+
+  .nb-settings .music-credits summary {
+    min-height:44px;
+    align-content:center;
+  }
+}

@@ -1,6 +1,6 @@
 import { ChipBtn,ChoiceComposer } from './LinkReply';
 import type { Choice } from './link-drafts';
-import {tutorialPages} from './tutorial-brief';
+import {storyPages} from './short-story';
 import { Pfp } from './Pfp';
 import { firstDmDelay, nightFrame, nightCount } from './first-night';
 import { typingOn } from './typing';
@@ -77,8 +77,10 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   useLayoutEffect(() => { const c = cue ?? memberSituation(lead); return c ? enterIntroMusic(c) : undefined; }, [cue, lead]);
   const picked = v.choice?.picked ? v.choice.options.find((o) => o.id === v.choice!.picked) ?? null : null;
   const waiting = !replay && !!v.choice && !picked;
-  const pages=tutorialPages(v.lines.map((l, i): VnLine => ({ ...toVn(l), storyCut: dialogueCut(v.id,l.text), ceoCut: firstCeoCut(v.id, i) })), !replay&&s.day<7&&(shortIntro(s)||v.id.startsWith("d1.pro-")));
-  const lines: VnLine[] = [...pages.lines, ...(picked ? pickLines(s, v, picked.label) : []), ...(picked ? picked.lines.map(toVn) : []), ...(waiting ? [] : v.after.map(toVn))];
+  const short = !replay && (!!s.firstWeek08?.free || shortIntro(s) || v.id.startsWith('d1.pro-') || (s.day===0 && v.id.startsWith('d1.')));
+  const pages=storyPages(v.id,v.lines.map((l,i):VnLine=>({...toVn(l),storyCut:dialogueCut(v.id,l.text),ceoCut:firstCeoCut(v.id,i)})),
+    picked?pickLines(s,v,picked.label):[], picked?picked.lines.map(toVn):[], waiting?[]:v.after.map(toVn),short);
+  const lines=pages.lines;
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
   const tapEnd = !!replay || (!waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0);

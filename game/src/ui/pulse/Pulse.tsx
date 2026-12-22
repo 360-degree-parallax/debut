@@ -55,7 +55,7 @@ const P = feedUi.pulse;
 type Top = 'pulse' | 'buzz' | 'scoop';
 type Screen = {t:'buzz';id:string} | { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'hub' } | { t: 'group'; member?: string } | { t: 'fans' };
 const TOPS: Top[] = ['pulse', 'buzz', 'scoop'];
-const TOP_LABEL: Record<Top, string> = { pulse: 'PULSE', buzz: 'BUZZ', scoop: 'SCOOP' };
+const TOP_LABEL: Record<Top, string> = { pulse: '피드', buzz: 'BUZZ', scoop: 'SCOOP' };
 
 const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 
@@ -164,12 +164,11 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
   return (
     <section class={`pane pane-news newspane pu pl t-${tab}${reader?' reading-wide':''}${reader&&expanded?' reading-full':''}`} data-news="pulse" data-pulse-tab={tab}>
       <header class="pu-bar">
-        <span class="pu-logo"><HeartIcon /><b>{P.title}</b></span>
         {reader?<span class="pu-bar-r"><button class="read-toggle" aria-pressed={expanded} onClick={()=>{
           if(!expanded&&article)openArticle(article.message.id);
           expand(!expanded);
         }}>{expanded?'목록 보기':'본문 확대'}</button></span>:<span class="pu-bar-r">
-          <button class="pl-fans" disabled={!open} onClick={()=>setStack([{t:'fans'}])}>☆ 관심 팬</button>
+          <button class="pl-fans" disabled={!open} onClick={()=>setStack([{t:'fans'}])}>관심 팬</button>
           <button class="pu-ib" data-pulse-hub aria-label={P.bar.hub} disabled={!open} onClick={() => setStack([{ t: 'hub' }])}><PersonIcon />{badge > 0 && <i class="pu-ibdot" aria-hidden="true" />}</button>
           <button class="pu-ib" data-pulse-album aria-label={P.bar.album} disabled={!open} onClick={() => setStack([{ t: 'album' }])}><AlbumIcon /></button>
           <button class="pu-ib" data-pulse-write aria-label={P.bar.write} disabled={!(left > 0 || (open && (scheduledOfficial(s)||footage(s).length)))} onClick={() => setStack([{ t: 'write' }])}><span aria-hidden="true">＋ 공식 글</span></button>
@@ -222,7 +221,7 @@ export function PulseApp({ s, run, focus, open, item }: { s: GameState; run: Run
               </div>
               <div class="pl-detail">
                 {selectedDraft?<ul class="review-reader"><TaskRow t={selectedDraft} s={s} run={run} focused={false} open={()=>push({t:'review',uid:selectedDraft.uid})}/></ul>:current ? <PostScreen key={current.id} s={s} run={run} id={current.id} nav={nav} /> :
-                  <p class="pu-empty">{scope==='fav'?'관심 팬의 글이 여기에 표시돼요.':P.empty.feed}</p>}
+                  <p class="pu-empty">{scope==='saved'?'스크랩한 글을 선택하면 여기서 다시 읽을 수 있어요.':scope==='fav'?'관심 팬의 글을 선택하면 여기서 볼 수 있어요.':'목록에서 글을 선택하면 내용과 반응을 볼 수 있어요.'}</p>}
               </div>
             </div>
           )}
