@@ -184,9 +184,8 @@
 .mev-result:not(.is-fail) .mev-bg, .mev-result .mev-bg { animation: mev-shake .25s .3s both; }
 .mev-says { position: absolute; z-index: 6; display: grid; gap: 11px; }
 .is-pass .mev-says { right: 30px; top: 34px; width: 356px; }
-/* 아슬아슬: 얼굴 아래, 대표 말 바로 위에 옆으로 길게 */
-.is-close .mev-says { left: 32px; bottom: 146px; max-width: 620px; }
-.is-fail .mev-says { position: static; margin-top: 14px; }
+/* 아슬아슬 · 미달: 얼굴 아래, 대표 말 바로 위에 옆으로 길게 */
+.is-close .mev-says, .is-fail .mev-says { left: 32px; bottom: 154px; max-width: 610px; }
 .mev-say { display: flex; gap: 13px; align-items: center; padding: 12px 20px 12px 13px; border-radius: 20px; background: #1a1133f0; box-shadow: inset 0 0 0 1.5px #bafffc99, 0 12px 34px #000a; }
 .mev-ava { flex: none; display: block; width: 50px; height: 50px; border-radius: 15px; overflow: hidden; background-size: cover; background-color: var(--c); }
 .mev-say b { display: block; font-size: 15px; }
@@ -204,7 +203,8 @@
 .mev-ceo p { font-size: 25px; line-height: 1.45; font-weight: 700; }
 .mev-later { position: absolute; z-index: 7; left: 34px; bottom: 148px; padding: 6px 14px; border-radius: 12px; background: #170f2ef2; box-shadow: inset 0 0 0 1px #ffffff40; font-size: 14.5px; font-weight: 700; margin: 0; }
 .is-pass .mev-later { bottom: 100px; }
-.is-close .mev-later { left: 16px; top: 14px; bottom: auto; }
+.mev-result.is-close .mev-later { left: 16px; top: 14px; bottom: auto; }
+.mev-result.is-fail .mev-later { left: 220px; top: 12px; bottom: auto; }
 
 /* 작은 폰: 720×406 설계 */
 .mev-frame.is-small .mev-title { font-size: 25px; }
@@ -221,8 +221,7 @@
 .is-small .mev-stamp { left: 12px; top: 10px; padding: 3px 14px 5px; border-width: 4px; border-radius: 12px; font-size: 36px; }
 .is-small .is-close .mev-stamp { left: auto; right: 14px; top: 10px; }
 .is-small .is-pass .mev-says { right: 20px; top: 20px; width: 300px; gap: 8px; }
-.is-small .is-close .mev-says { left: 22px; }
-.is-small .is-fail .mev-says { margin-top: 8px; }
+.is-small .is-close .mev-says, .is-small .is-fail .mev-says { left: 22px; max-width: 540px; }
 .is-small .mev-after { right: 22px; top: 20px; width: 270px; }
 .is-small .mev-ceo { left: 24px; width: 500px; }
 .is-small .is-pass .mev-ceo { width: 440px; }

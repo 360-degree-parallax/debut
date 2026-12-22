@@ -12,7 +12,7 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
   const url=new URL('?dev&layoutProbe&freeze&seed=12345&editiongate',server.resolvedUrls.local[0]).href;
-  async function open(store){
+  async function open(store,withEval=false){
     const p=await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});
     p.setDefaultTimeout(10000);
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -22,7 +22,7 @@ try{
     });
     await p.goto(url,{timeout:60000});
     await p.locator('.start-photo').waitFor({timeout:60000});
-    await p.evaluate(async()=>{
+    await p.evaluate(async(withEval)=>{
       localStorage.clear();
       const {act,newStoryGame,enterMain,R}=await import('/src/game.ts');
       const {serialize}=await import('/src/core/save.ts');
@@ -32,8 +32,16 @@ try{
       enterMain(s);
       s.day=27;s.phase='night';s.minute=1260;s.studio=null;
       if(buildMonthReport(s,R,[])?.month!==1)throw new Error('첫 달 정산 없음');
+      if(withEval){ // DEC-205: 첫 월말 평가를 실제 판정 길로 만든 뒤 구매 화면까지 이어지는지
+        const {openingNight,openEval}=await import('/src/core/opening.ts');
+        const {TEST_FIXTURE}=await import('/src/core/config.ts');
+        const cp=R.opening.checkpoints[0];
+        s.opening.stage='play';s.opening.step=0;s.checkpoint={day:cp.day,name:cp.name,done:false,result:null};
+        openingNight(s,R,TEST_FIXTURE);
+        if(!openEval(s)?.month)throw new Error('첫 월말 평가 화면 기록 없음');
+      }
       localStorage.setItem('debut-save',serialize(s));
-    });
+    },withEval);
     await p.goto(url,{timeout:60000});
     await p.addStyleTag({content:'.devdock{display:none!important}'});
     return {p,errors};
@@ -96,5 +104,31 @@ try{
     await p.locator('[data-purchase]').waitFor({state:'detached'});
     assert.deepEqual(errors,[]);
     console.log('판매처 연결 · 미확인 구매 거절 · 복원 OK');
+  }
+  { // 첫 월말 평가(새 화면) → 다음 달로 → 정산 → 구매
+    const {p,errors}=await open(false,true);
+    await p.locator('.mev-root, .mbook').first().waitFor();
+    const playEval=async()=>{
+      await p.waitForTimeout(400); // 화면 바뀐 직후 300ms는 입력을 받지 않음
+      await p.locator('.mev-day.is-now').click();
+      await p.waitForTimeout(400);
+      await p.locator('.mev-card').first().click();
+      await p.waitForTimeout(400);
+      await p.locator('.mev-frame button.is-skip').click();
+      await p.waitForTimeout(400);
+      assert.equal(await p.locator('[data-purchase]').count(),0,'평가를 닫기 전에는 구매 화면이 없어야 함');
+      if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/flow-eval.png'});
+      await p.getByRole('button',{name:'다음 달로'}).click();
+      await p.locator('.mev-root').waitFor({state:'detached'});
+    };
+    const evalFirst=await p.locator('.mev-root').count()>0;
+    if(evalFirst)await playEval();
+    await closeReport(p);
+    if(!evalFirst){await p.locator('.mev-root').waitFor();await playEval();}
+    await p.locator('[data-purchase]').waitFor();
+    assert.equal(await day(p),27);
+    assert.deepEqual(errors,[]);
+    console.log('첫 월말 평가('+(evalFirst?'정산 앞':'정산 뒤')+') → 구매 화면 OK');
+    await p.close();
   }
 }finally{await browser?.close();await server.close()}
