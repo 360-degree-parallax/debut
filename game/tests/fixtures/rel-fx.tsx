@@ -29,12 +29,13 @@ function App() {
   Object.assign(window, { game: s });
   const run = (f: (x: typeof s) => unknown) => { f(s); if (query.has('tut')) sessionStorage.setItem('rel-fx', serialize(s)); set(n => n + 1); };
   if (query.has('tut')) return <TutScene s={s} v={tutView(s, R, tutScene('d2.doha')!)} run={run} keep />;
-  const one: VnRel = { id: 'T03', name: '도하', c: num('c'), r: num('r'), g: num('g'), from: num('from') ?? 1, to: num('to') ?? 1, was: query.get('was') ?? '', now: query.get('now') ?? '' };
+  const who = query.get('who') ?? 'T03', name = ({ T01: '승재', T02: '태건', T03: '도하', T20: '준희' } as Record<string, string>)[who]!;
+  const one: VnRel = { id: who, name, c: num('c'), r: num('r'), g: num('g'), from: num('from') ?? 1, to: num('to') ?? 1, was: query.get('was') ?? '', now: query.get('now') ?? '' };
   const rel = query.has('two') ? [one, { id: 'T02', name: '태건', r: -1, from: 0, to: 0 }] : [one];
-  const lines: VnLine[] = [{ who: 'T03', name: '남도하', text: '매니저님은 이 곡 어디가 좋았어요?' },
+  const lines: VnLine[] = [{ who, name, text: '매니저님은 이 곡 어디가 좋았어요?' },
     ...(chosen ? [{ who: 'manager', name: '', text: '후렴 들어가기 전에 숨 쉬는 데요.' }, { who: '', text: '', kind: 'result' as const, rel },
-      { who: 'T03', name: '남도하', text: '어디가 그렇게 좋아요?' }, { who: 'T03', name: '남도하', text: '……' }] : [])];
-  return <VnStage state={s} label="관계 변화" clock="DAY 2 · 15:10" art="tut/office" cast={[{ id: 'T03', kind: 'member' }]} lines={lines} onFinish={() => {}}
+      { who, name, text: '어디가 그렇게 좋아요?' }, { who, name, text: '……' }] : [])];
+  return <VnStage state={s} label="관계 변화" clock="DAY 2 · 15:10" art="tut/office" cast={[{ id: who, kind: 'member' }]} lines={lines} onFinish={() => {}}
     choices={chosen ? undefined : <ol class="choices fw-acts">{['후렴 들어가기 전에 숨 쉬는 데요.', '잘 모르겠어요.'].map(o => <li key={o}><button class="choice k-go fw-go" onClick={() => choose(true)}><span class="c-body"><span class="c-label">{o}</span></span></button></li>)}</ol>} />;
 }
 render(<App />, document.getElementById('app')!);

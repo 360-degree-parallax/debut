@@ -460,8 +460,8 @@ export function VnStage(p: VnStageProps) {
           {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}><Icon d={auto ? ICON.pause : ICON.auto}/>{L.auto}</button>
             <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}><Icon d={ICON.skip}/>건너뛰기</button></>}
         </div>
+        {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
-      {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}
       {tab !== null && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
         <h2>{BOOK_UI.title}<button class="sl-close" onClick={() => open(null)}>{BOOK_UI.close}</button></h2>

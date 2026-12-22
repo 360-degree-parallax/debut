@@ -58,6 +58,14 @@ try {
     assert.equal(await q.locator('.sl-result').count(),1);
     await q.close();
   }
+  // ①-2 작은 변화의 글은 화면 안이고 대사 이름과 겹치지 않음
+  for(const [width,height] of [[993,459],[667,375],[568,320]]){
+    const p=await open('?r=2&from=1&to=1',{width,height,reducedMotion:'reduce'}); await pick(p);
+    await inside(p,'.rf-msg h3, .rf-msg .rf-row',width,height);
+    const gap=await p.evaluate(()=>document.querySelector('.sl-reading .sl-name').getBoundingClientRect().top-document.querySelector('.rf-msg').getBoundingClientRect().bottom);
+    assert.ok(gap>=0,width+' 연출 글이 화자 이름과 겹침 '+gap);
+    await p.close();
+  }
   // ② 작은 내림 · 경계심만 내림 · 섞임(큰 쪽 / 같음) · 두 명
   {
     let p=await open('?g=2&from=1&to=1'); await pick(p);

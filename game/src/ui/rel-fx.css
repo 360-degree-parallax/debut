@@ -8,6 +8,15 @@
 /* 단계 연출: 인물은 오른쪽(그림에 필터를 씌우지 않고 덮개만) */
 .vn.sl.vn-cinema:has(.vn-relfx.big) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig){translate:24% 0}
 
+/* 작은 변화: 글 뒤에서 아래까지 조금 더 어둡게. 눈 · 입 아래에서 시작하고, 대사 · 버튼보다 뒤(그림 위 검은 층)라 글은 어두워지지 않음 */
+.vn.sl.vn-cinema:has(.vn-relfx.small) .sl-stage .sl-veil::after{content:'';position:absolute;inset:0;animation:rf-fade .25s ease-out,rf-out .3s ease-in 1s forwards;
+  background:linear-gradient(transparent 52%,#0d091999 57%,#0d0919d9 64%,#0d0919e6)}
+/* 작은 변화: 글이 입에 닿지 않게 인물만 잠깐 올림(배경 · 그림 색은 그대로) */
+.vn.sl.vn-cinema:has(.vn-relfx.small):not(.vn-has-ch) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig){translate:0 -9%}
+@media (orientation:landscape) and (max-height:340px){
+  .vn.sl.vn-cinema:has(.vn-relfx.small):not(.vn-has-ch) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig){translate:0 -14%}
+  .vn.sl.vn-cinema .vn-relfx .rf-msg{gap:1px}
+}
 .rf-shade,.rf-edge,.rf-svg{position:absolute;inset:0;width:100%;height:100%}
 .rf-svg{overflow:visible}
 .big .rf-shade{background:linear-gradient(90deg,#0d0919f7 0,#0d0919eb 42%,#0d091999 60%,transparent 86%)}
@@ -16,7 +25,7 @@
 .down .rf-edge{box-shadow:inset 0 0 120px 34px #12060ff2,inset 0 0 40px #c8386c66}
 .rf-glow{filter:blur(7px)}
 
-.rf-msg{position:absolute;left:0;right:0;bottom:max(32%,calc(var(--vn-ctl) + var(--vn-read,0px) + 10px));display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.5dvh,7px);text-align:center}
+.rf-msg{position:absolute;left:0;right:0;bottom:max(32%,calc(var(--vn-ctl) + var(--vn-read,0px) + 5px));display:flex;flex-direction:column;align-items:center;gap:clamp(3px,1.5dvh,7px);text-align:center}
 .vn.sl.vn-cinema .vn-relfx :is(h3,h1){color:var(--fl-pearl)}
 .vn.sl.vn-cinema .vn-relfx.down :is(h3,h1){color:#ffd3e0}
 .vn-relfx h3{margin:0;font-weight:800;font-size:clamp(17px,5.9dvh,27px);line-height:1.3;letter-spacing:-.03em}
@@ -69,4 +78,5 @@
 @media (prefers-reduced-motion:reduce){
   .vn.sl.vn-cinema .vn-relfx,.vn.sl.vn-cinema .vn-relfx *{animation:none!important}
   .vn-relfx .rf-bits{display:none}
+  .vn.sl.vn-cinema .sl-stage .sl-veil::after{animation:none!important}
 }
