@@ -1102,12 +1102,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .to-pass, .to-link, .to-study button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
   // TEAM 「나와 회사」 안쪽 탭, 설정은 톱니(.tm-gear)로 열고 닫음
-  const teamTab = async (label) => { await openTeam(page, '나와 회사'); await page.locator('.pane-me .t1-subtabs button', { hasText: label }).click(); await page.waitForTimeout(60); };
+  const office = async (id) => { await openTeam(page, '나와 회사'); if (id) await press(`[data-office="${id}"]`); };
   const teamSettings = async () => { if (await page.locator('.pane-me .nb-tabs').count()) await page.locator('.pane-me .tm-gear').click(); await page.waitForTimeout(60); };
   const teamBack = async () => { await page.locator('.pane-me .t1-back').click(); await page.waitForTimeout(60); };
   const hidden = /라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/;
@@ -1242,16 +1242,43 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await seen('.t1-works', 'TEAM 작업물');
 
   // 나와 회사: 오늘 업무 · 약속(옛 수첩 업무)
-  await teamTab('오늘 업무');
+  await office();
+  await rec(await page.locator('.to-spot').count() === 5 ? 'TEAM 사무실(물건 5)' : 'TEAM 사무실(물건 수 안 맞음)');
+  const spotHit = await page.evaluate(() => {
+    const r = [...document.querySelectorAll('.to-spot, .to-me, .to-work')].map((e) => e.getBoundingClientRect());
+    return r.some((a, i) => r.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1));
+  });
+  if (spotHit) errs.push('TEAM 사무실: 표지가 서로 겹침');
+  if (hidden.test(await page.locator('.to-scene').innerText())) errs.push('TEAM 사무실: 숨김 값');
+  await tap44('TEAM 사무실');
+  await office('work');
   await rec(await page.locator('.nb-task .nb-leaf').count() >= 1 ? 'TEAM 오늘 업무(오늘 장)' : 'TEAM 오늘 업무(장 없음)');
   await tap44('TEAM 오늘 업무');
-  await teamTab('약속');
+  await press('.t1-subtabs button:has-text("약속")');
   await rec('TEAM 약속');
-  await teamTab('매니저');
-  await rec(await page.locator('.me-area').count() === 5 ? '나 현황(분야 5)' : '나 현황(분야 수 안 맞음)');
-  await page.locator('.me-area').first().click();
-  await rec(await page.locator('.me-skill').count() === 3 ? '나 현황(분야 펼침 · 기술 3)' : '나 현황(펼침 안 맞음)');
-  await tap44('나 현황');
+  await office('desk');
+  await rec(await page.locator('.to-lv').count() === 5 ? 'TEAM 내 책상(분야 5)' : 'TEAM 내 책상(줄 수 안 맞음)');
+  await tap44('TEAM 내 책상');
+  await press('[data-office="skills"]');
+  await rec(await page.locator('.to-area').count() === 5 && await page.locator('.to-skill').count() === 15 ? 'TEAM 능력 전부(분야 5 · 기술 15)' : 'TEAM 능력 전부(수 안 맞음)');
+  await tap44('TEAM 능력 전부');
+  await teamBack();
+  await press('[data-office="career"]');
+  await seen('.to-career .od', 'TEAM 사원증 · 커리어');
+  await office('growth');
+  await rec(await page.locator('.to-towers li').count() === 5 ? 'TEAM 회사 성장(건물 5)' : 'TEAM 회사 성장(건물 수 안 맞음)');
+  if (hidden.test(await page.locator('.to-growth').innerText())) errs.push('TEAM 회사 성장: 숨김 값');
+  await tap44('TEAM 회사 성장');
+  await press('[data-office="ledger"]');
+  await seen('.to-ledger .co-panel', 'TEAM 월별 장부');
+  await office('facility');
+  await rec(await page.locator('.to-card').count() === 2 ? 'TEAM 시설(카드 2)' : 'TEAM 시설(카드 수 안 맞음)');
+  await tap44('TEAM 시설');
+  await office('money');
+  await seen('.to-total', 'TEAM 돈');
+  await tap44('TEAM 돈');
+  await office('dorm');
+  await rec('TEAM 숙소');
   // DEC-139 출석 체크 · 상점(사무실 → 입구 두 줄): 한 번씩 열어 크기 · 눌림 칸 44px 검사
   const shopTap = async (name) => {
     const small = await page.evaluate(() => [...document.querySelectorAll('.sh-page button, .me-entry, .office-store .daily-entry button')]
@@ -1396,8 +1423,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(100);
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
   await page.waitForTimeout(60);
-  await teamTab('회사');
-  await page.locator('.office-menu button',{hasText:'숙소'}).click();
+  await office('dorm');
   await rec('나 회사');
   // DEC-129 ④ 숙소 · 팬 이벤트(나 → 회사): 개발자 도구로 데뷔 · 돈을 채운 뒤 품의 → 결과 줄, 팬 이벤트(소규모 바로 · 팬미팅 품의)
   await dev(page, '숙소 · 팬 이벤트 시험');

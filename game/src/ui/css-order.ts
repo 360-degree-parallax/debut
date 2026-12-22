@@ -111,3 +111,5 @@ import './purchase.css';
 import './bx-six.css';
 import './bx-utilities.css';
 import './team-one.css';
+import './team-office.css';
+import './manager-unlock.css';

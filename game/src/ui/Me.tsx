@@ -22,7 +22,8 @@ import { portraitUrl } from './Face';
 import { MemberCards, MemberBig, TeamTakes, TeamProfile, TeamCompare, TeamGoals, TeamRes } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
-import { TeamCompany, type CompanyTab } from './TeamCompany';
+import { TeamWork, type WorkTab } from './TeamWork';
+import { Office, Desk, Skills, Career, Growth, CompanyLedger, Facility, MoneyScreen, Dorm } from './TeamOffice';
 import { TEAM, type TeamNav, type TeamPage, type TeamView, type TeamWant } from './team-view';
 import './notebook.css';
 import './team-board.css';
@@ -33,15 +34,15 @@ type Run = (f:(s:GameState)=>void)=>void;
 const PAGES: TeamPage[] = ['members', 'rel', 'road', 'company'];
 const root = (page: TeamPage): TeamView => ({ page, k: 'root' });
 /** 밖에서 온 요청 → 화면 더미(맨 아래는 늘 그 갈래의 첫 화면) */
-function stackFor(w: TeamWant): { stack: TeamView[]; company: CompanyTab } {
-  const at = (page: TeamPage, k?: string, id?: string) => ({ stack: k ? [root(page), { page, k, id }] : [root(page)], company: (w.to === 'work' ? 'tasks' : 'manager') as CompanyTab });
+function stackFor(w: TeamWant): TeamView[] {
+  const at = (page: TeamPage, k?: string, id?: string) => k ? [root(page), { page, k, id }] : [root(page)];
   switch (w.to) {
     case 'member': return at('members', w.id ? 'big' : undefined, w.id);
     case 'profile': return at('members', w.id ? 'profile' : undefined, w.id);
     case 'rel': return at('rel');
     case 'road': return at('road');
     case 'records': return at('road', 'records');
-    case 'work': return at('company');
+    case 'work': return at('company', 'work');
     case 'goals': return at('members', 'goals');
     case 'company': return at('company');
     default: return at('members');
@@ -50,7 +51,7 @@ function stackFor(w: TeamWant): { stack: TeamView[]; company: CompanyTab } {
 
 export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{resourceFrom?:object|null;leaveResources?:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
-  const [company,setCompany]=useState<CompanyTab>('manager');
+  const [work,setWork]=useState<WorkTab>('tasks');
   const [settings,show]=useState(false);
   const [section,chooseSection]=useState(0);
   const groups=['소리와 진동','화면과 연출','기타'];
@@ -91,8 +92,7 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
   },[resourceFrom]);
   useLayoutEffect(()=>{
     if(!want)return;
-    const next=stackFor(want);
-    show(false);verify(false);setCompany(next.company);setStack(next.stack);
+    show(false);verify(false);setStack(stackFor(want));
   },[want?.n]);
   const deep=stack.length>1||view.k!=='root';
   useBack('me', age ? ()=>verify(false) : settings ? ()=>show(false) : deep ? back : goHome);
@@ -106,7 +106,7 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
       case 'members:profile': return <TeamProfile key={id} s={s} id={id} run={run} nav={nav} goRoom={goRoom}/>;
       case 'members:compare': return <TeamCompare s={s} run={run} nav={nav} focus={focus} choose={choose}/>;
       case 'members:goals': return <TeamGoals s={s} nav={nav} openWeek={openWeek}/>;
-      case 'members:resources': return <TeamRes s={s} back={back} company={()=>{setCompany('company');change('company')}} members={()=>change('members')} manager={()=>{setCompany('manager');change('company')}}/>;
+      case 'members:resources': return <TeamRes s={s} back={back} company={()=>change('company')} members={()=>change('members')} manager={()=>go('desk',undefined,'company')}/>;
       case 'rel:root': return <TeamRelMap s={s} nav={nav} openCompany={()=>go('co')}/>;
       case 'rel:pair': return <TeamPair key={id} s={s} id={id} openWeek={openWeek}/>;
       case 'rel:mgr': return <TeamMgr s={s} id={id} nav={nav}/>;
@@ -117,7 +117,16 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
       case 'road:records': return <TeamRecords s={s} run={run} openWeek={openWeek} openPost={openPost}/>;
       case 'road:scripts': return <TeamScripts s={s} run={run}/>;
       case 'road:works': return <TeamWorks s={s} run={run}/>;
-      default: return <TeamCompany s={s} run={run} nav={nav} tab={company} select={setCompany} goHome={goHome} openWeek={openWeek} openPost={openPost}/>;
+      case 'company:desk': return <Desk s={s} run={run} nav={nav} goHome={goHome}/>;
+      case 'company:skills': return <Skills s={s} goHome={goHome}/>;
+      case 'company:career': return <Career s={s} run={run}/>;
+      case 'company:growth': return <Growth s={s} run={run} nav={nav}/>;
+      case 'company:ledger': return <CompanyLedger s={s} run={run}/>;
+      case 'company:facility': return <Facility s={s} run={run}/>;
+      case 'company:money': return <MoneyScreen s={s}/>;
+      case 'company:dorm': return <Dorm s={s} run={run}/>;
+      case 'company:work': return <TeamWork s={s} run={run} nav={nav} tab={work} select={setWork} openWeek={openWeek} openPost={openPost}/>;
+      default: return <Office s={s} nav={nav}/>;
     }
   };
   return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':'url('+portraitUrl('studio/night.webp')+')'}}>

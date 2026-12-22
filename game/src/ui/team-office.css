@@ -1,0 +1,135 @@
+/* TEAM 「나와 회사」(DEC-201): 사무실 · 내 책상 · 회사 성장 · 시설 · 돈. 어두운 톤 */
+.wrap.app main.tabbed .pane-me.t1 .to-scene {position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;background-size:cover;background-position:50% 62%}
+.to-scene::after {content:'';position:absolute;inset:0;background:linear-gradient(#120c2444,#120c2400 30%,#120c2400 60%,#120c24c0);pointer-events:none}
+.wrap.app main.tabbed .pane-me.t1 .to-spot {position:absolute;z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:auto;max-width:31%;min-height:44px;margin:0;padding:6px 12px;border:1.5px solid #bafffc99;border-radius:14px;background:#170f2ee6;box-shadow:0 6px 20px #000a;color:#f6f1ff;text-align:left;font-family:var(--font-ko)}
+.to-spot b {font-size:14px}
+.to-spot small {font-size:11.5px;color:#d9ceee;line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.to-spot em {font-style:normal;color:#bafffc;white-space:nowrap}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.to-short {border-color:#ff8f8f}
+.to-spot.to-short em {color:#ffb3b3}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.to-locked {border-color:#ffffff40;color:#b9abd2}
+.wrap.app main.tabbed .pane-me.t1 .to-desk.to-spot, .wrap.app main.tabbed .pane-me.t1 .to-spot.to-desk {left:2%;top:30%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.to-growth {left:23%;top:6%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.to-facility {left:47%;top:24%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.to-money {right:5%;top:52%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.to-dorm {right:1.5%;top:6%}
+.to-me {position:absolute;z-index:2;left:12px;bottom:8px;display:flex;align-items:center;gap:10px;max-width:50%}
+.to-me img {width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 14%;box-shadow:0 0 0 2px #bafffc}
+.to-me span {display:flex;flex-direction:column}
+.to-me b {font-size:16px;color:#f6f1ff}
+.to-me small {font-size:12px;color:#e6dcf6}
+.wrap.app main.tabbed .pane-me.t1 .to-work {position:absolute;z-index:2;right:10px;bottom:8px;min-height:44px;width:auto;margin:0;padding:0 16px;border-radius:22px;border:1px solid #ffffff40;background:#170f2ee6;color:#f6f1ff;font:700 12.5px var(--font-ko)}
+
+.to-desk, .to-growth, .to-facility {flex:1;min-height:0;display:flex;gap:14px}
+.wrap.app main.tabbed .pane-me.t1 .to-pass {flex:none;width:min(210px,26%);min-height:0;height:100%;max-height:330px;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1.5px solid #dbb6ff80;border-radius:18px;background:linear-gradient(160deg,#4a3182,#231747);color:#f6f1ff;text-align:left;box-shadow:none}
+.to-pass img {width:100%;flex:1;min-height:0;object-fit:cover;object-position:50% 14%}
+.to-pass span {display:flex;flex-direction:column;gap:2px;padding:8px 12px;flex:none}
+.to-pass b {font-size:17px}
+.to-pass small {font-size:11.5px;color:#e0d4f5;word-break:keep-all}
+.to-pass em {font-style:normal;color:#bafffc}
+.wrap.app main.tabbed .pane-me.t1 .to-panel {flex:1;min-width:0;min-height:0;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {display:grid;grid-template-columns:1.1fr 1fr;gap:0 22px;align-content:start}
+.pane-me.t1 :is(.to-panel,.to-skills,.to-buy,.to-money) h3 {margin:0 0 8px;font-size:13px;color:#bafffc}
+.pane-me.t1 .to-lv {display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:10px;min-height:28px;font-size:13.5px;font-weight:700}
+.to-lv em {font-style:normal;font-size:12px;color:var(--sub);text-align:right}
+.to-pip {display:flex;gap:4px}
+.to-pip i {flex:1;height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden}
+.to-pip i.f {background:#a784f0}
+.to-pip i b {display:block;height:100%;background:#bafffc}
+.wrap.app main.tabbed .pane-me.t1 :is(.to-link,.to-study button,.to-cond>button,.to-offer button) {min-height:44px;width:auto;margin:4px 0 0;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);box-shadow:none;font:700 12.5px var(--font-ko)}
+.to-study {display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px}
+.to-study b {font-size:13px}
+.to-study small {font-size:11.5px;color:var(--sub)}
+.to-open {margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.to-open li, .to-soon {display:flex;flex-direction:column;padding:7px 12px;border-radius:12px;border:1.5px solid #bafffc66;background:#2a1b56;word-break:keep-all}
+.to-soon {border-color:#dbb6ff66;background:#231747}
+.to-open b, .to-soon b {font-size:13.5px}
+.to-open small, .to-soon small {font-size:11.5px;color:#cabddf}
+.to-muted {font-size:12px;color:var(--sub)}
+.wrap.app main.tabbed .pane-me.t1 .to-skills {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;align-content:start}
+.to-skills section {padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.to-skills h3 {display:flex;justify-content:space-between}
+.to-skills .to-skill>small {display:block;margin-bottom:8px;font-size:11px;color:var(--sub);word-break:keep-all}
+
+.to-towers {flex:1.1;min-width:0;margin:0;padding:0;list-style:none;display:flex;align-items:flex-end;gap:6px}
+.to-towers li {flex:1;min-width:0;height:var(--h);position:relative;border-radius:8px 8px 0 0;border:1px solid #ffffff24;background:repeating-linear-gradient(#0000 0 10px,#ffffff12 10px 20px),#1f1442;display:flex;justify-content:center;padding-top:8px;font-size:13px;color:#a99ac6}
+.to-towers li span {align-self:flex-start;background:#1f1442;padding:0 4px;border-radius:4px}
+.to-towers li.on {border:2px solid #bafffc;background:repeating-linear-gradient(#0000 0 10px,#bafffc55 10px 20px),linear-gradient(#2b1c55,#7142ca);box-shadow:0 0 16px #7142ca;color:#fff}
+.to-towers li.on span {background:#2b1c55}
+.to-towers li.next {border:1.5px dashed #bafffc88;color:#fff}
+.to-towers img {position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 14%;box-shadow:0 0 0 2px #bafffc,0 0 18px #bafffc}
+.to-cond h3 {font-size:17px !important;color:var(--ink) !important}
+.to-c {display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;min-height:32px;font-size:13px;font-weight:700;word-break:keep-all}
+.to-c i {width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff4d}
+.to-c.y i {background:#bafffc;box-shadow:0 0 10px #bafffc}
+.to-c em {font-style:normal;font-size:12px;color:var(--sub);text-align:right}
+.to-c.y em {color:#bafffc}
+.to-bar {display:block;height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden}
+.to-bar>i {display:block;height:100%;background:#a784f0}
+.to-cond p {margin:8px 0;font-size:12.5px}
+.to-offer {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.to-offer b {width:100%;font-size:13px;color:#bafffc}
+.wrap.app main.tabbed .pane-me.t1 .to-offer button.to-go {background:linear-gradient(100deg,#6c39c9,#8f57e8);border-color:#bafffc;color:#fff}
+
+.to-cards {flex:1;min-width:0;display:flex;gap:10px;align-items:stretch}
+.wrap.app main.tabbed .pane-me.t1 .to-card {flex:1;min-width:0;min-height:0;margin:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:12px;border-radius:18px;border:1.5px solid #ffffff30;background-size:cover;background-position:center;color:#fff;text-align:left;box-shadow:none;font-family:var(--font-ko)}
+.wrap.app main.tabbed .pane-me.t1 .to-card[aria-pressed=true] {border:2px solid #bafffc;box-shadow:0 0 24px #bafffc55}
+.to-card[data-state=money] {filter:saturate(.45)}
+.to-card b {font-size:17px}
+.to-card small {font-size:12px;color:#bafffc;word-break:keep-all}
+.wrap.app main.tabbed .pane-me.t1 .to-buy {flex:1;min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.to-buy>* {flex:none}
+.to-buy h3 {font-size:20px !important;color:var(--ink) !important;margin:0 !important}
+.to-buy dl {margin:0}
+.to-buy dl>div {display:flex;justify-content:space-between;align-items:center;min-height:26px;font-size:13.5px;font-weight:700}
+.to-buy dd {margin:0}
+.to-buy .to-minus {color:#ffb3b3}
+.to-buy .to-rest {border-top:1px solid var(--line);font-size:17px}
+.to-buy p {margin:0;font-size:12.5px}
+.to-buy small {font-size:11.5px;color:var(--sub)}
+.wrap.app main.tabbed .pane-me.t1 .to-go {min-height:46px;margin:2px 0;border-radius:24px;border:1.5px solid #bafffc;background:linear-gradient(100deg,#6c39c9,#8f57e8);color:#fff;font:800 14px var(--font-ko);box-shadow:none}
+.wrap.app main.tabbed .pane-me.t1 .to-go:disabled {background:#ffffff14;border-color:#ffffff30;color:#b9abd2;opacity:1}
+.pane-me.t1 .to-neg {color:#ffb3b3 !important}
+
+.wrap.app main.tabbed .pane-me.t1 .to-money {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.to-money>section {padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-width:0}
+.to-total>strong {display:block;font-size:30px;margin-bottom:8px}
+.to-row {display:grid;grid-template-columns:84px 1fr auto;gap:8px;align-items:center;min-height:28px;font-size:12.5px;font-weight:700}
+.to-row b {text-align:right;font-size:13px}
+.to-row.to-minus .to-bar>i {background:#ff8f8f}
+.to-row.to-minus b {color:#ffb3b3}
+.to-money p {margin:6px 0;font-size:12.5px}
+.to-money small {font-size:11px;color:var(--sub)}
+.to-settle {display:flex;justify-content:space-between;min-height:26px;font-size:13px}
+.to-money h3:not(:first-child) {margin-top:12px}
+.wrap.app main.tabbed .pane-me.t1 .to-weeks summary {min-height:44px;display:flex;align-items:center;font-weight:700;font-size:13px;cursor:pointer}
+
+@media (orientation:landscape) and (max-height:380px) {
+  .wrap.app main.tabbed .pane-me.t1 .to-spot {padding:3px 9px}
+  .to-spot b {font-size:12.5px}
+  .to-spot small {font-size:10.5px}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-desk {top:34%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-growth {left:21%;top:3%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-facility {left:45%;top:35%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-money {right:2%;top:40%}
+  .wrap.app main.tabbed .pane-me.t1 .to-work {right:auto;left:34%;bottom:4px}
+  .to-me {bottom:4px}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.to-dorm {top:3%}
+  .to-me img {width:36px;height:36px}
+  .to-me b {font-size:13px}
+  .to-towers img {width:28px;height:28px}
+  .to-card b {font-size:14px}
+  .to-total>strong {font-size:24px}
+}
+.wrap.app main.tabbed .pane-me.t1 .to-ledger .mb-sum>div {background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.wrap.app main.tabbed .pane-me.t1 .to-ledger :is(.mb-sum b,.co-panel,.co-panel h2,.co-table,.co-table td,.co-table th) {color:var(--ink)}
+.wrap.app main.tabbed .pane-me.t1 .to-ledger .co-panel {background:var(--card);border-color:var(--line)}
+.wrap.app main.tabbed .pane-me.t1 .to-career .od>header {background:none;color:var(--ink)}
+@media (orientation:landscape) and (max-height:380px) {
+  .wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {grid-template-columns:1.25fr 1fr;gap:0 10px;padding:8px 10px}
+  .pane-me.t1 .to-lv {grid-template-columns:34px minmax(70px,1fr) 32px;gap:6px;min-height:24px;font-size:12.5px}
+  .wrap.app main.tabbed .pane-me.t1 .to-pass {width:22%}
+  .to-pass span {padding:5px 8px;gap:0}
+  .to-pass b {font-size:14px}
+  .to-pass small {font-size:10.5px}
+}

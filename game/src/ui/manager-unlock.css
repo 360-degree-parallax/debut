@@ -1,0 +1,15 @@
+/* 매니저 능력이 오른 순간(DEC-201, 시안 NC2) */
+.wrap.app .mu {position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:5vw;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));box-sizing:border-box;background:#140e28f7;color:#f6f1ff;font-family:var(--font-ko)}
+.mu .mu-card {flex:none;width:min(216px,28vw);height:min(300px,80vh);box-sizing:border-box;display:flex;flex-direction:column;padding:14px 16px;border-radius:20px;border:2px solid #bafffc;box-shadow:0 0 40px #bafffc66;background:linear-gradient(165deg,#4a5f9e,#1c1238 72%);transform:rotate(-3deg);overflow:hidden}
+.mu .mu-card b {font-size:20px}
+.mu .mu-card strong {font-size:min(84px,20vh);line-height:1.1}
+.mu .mu-card strong small {font-size:14px;margin-left:4px}
+.mu .mu-card span {margin-top:auto;font-size:12px;color:#bafffc}
+.mu .mu-card em {font-style:normal;font-weight:800;font-size:15px;word-break:keep-all}
+.mu .mu-copy {flex:0 1 460px;min-width:0;max-height:100%;display:flex;flex-direction:column;gap:8px}
+.mu .mu-copy h2 {margin:0;font-size:22px;color:#f6f1ff}
+.mu .mu-copy p {margin:0;font-size:13px;color:#d9ceee}
+.mu .mu-copy ul {margin:0;padding:0;list-style:none;overflow-y:auto;min-height:0;display:grid;gap:8px}
+.mu .mu-copy li {display:flex;flex-direction:column;padding:8px 14px;border-radius:14px;border:1.5px solid #bafffc80;background:#2a1b56;word-break:keep-all}
+.mu .mu-copy li small {font-size:12px;color:#cabddf}
+.wrap.app .mu .mu-go {flex:none;min-height:48px;border-radius:26px;border:1.5px solid #bafffc;background:linear-gradient(100deg,#6c39c9,#8f57e8);color:#fff;font:800 15px var(--font-ko)}

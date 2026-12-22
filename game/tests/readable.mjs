@@ -99,7 +99,9 @@ try {
     await p.locator('[data-team-records]').click();await sweep('기록');
     await teamTab('지나온 길');await p.locator('[data-team-scripts]').click();await sweep('장면 목록');
     await teamTab('나와 회사');
-    for(const name of ['오늘 업무','약속','매니저','회사']){await p.locator('.t1-subtabs button').filter({hasText:name}).click();await sweep(name);}
+    await sweep('사무실');
+    for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);}
+    await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-office="skills"]').click();await sweep('능력 전부');
     await start('day');
     await button('주간표');
     const back=p.locator('.hm-detail .pickback');
