@@ -74,6 +74,8 @@ try {
     const b=await p.locator('.rf-msg').boundingBox(), read=await p.locator('.sl-reading').boundingBox();
     assert.ok(b.x+b.width<=width*.4,width+' 연출 글이 얼굴 쪽으로 넘어감 '+JSON.stringify(b));
     assert.ok(b.y+b.height<=read.y,width+' 연출 글이 대사와 겹침');
+    const hit=await p.evaluate(m=>[...document.querySelectorAll('button')].filter(e=>e.checkVisibility()).filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.x<m.x+m.width&&r.right>m.x&&r.y<m.y+m.height&&r.bottom>m.y}).map(e=>e.textContent||e.ariaLabel),b);
+    assert.deepEqual(hit,[],width+' 연출 글이 단추를 가림');
     await p.close();
   }
   // ② 작은 내림 · 경계심만 내림 · 섞임(큰 쪽 / 같음) · 두 명
