@@ -215,12 +215,12 @@
 .wrap.app .hm-detail:has(>.hm-detail-body>.studio>.wb-overview)>.pickhead .pickback{width:44px;min-width:44px;height:44px;min-height:44px;background:none;border:0;box-shadow:none;color:#fff;font-size:28px;margin:0}
 .wrap.app .hm-detail:has(>.hm-detail-body>.studio>:is(.wkd-pick,.wkd-sub))>.pickhead{display:none}
 .wrap.app.tab-today:has(.wkd-pick)>nav.mtabs{display:none}
-.wrap.app:is(.tab-today:has(.wkd),.tab-me:has(.pane-me.t1))>nav.mtabs{background:#0e0920;border-color:#ffffff1f}
-.wrap.app:is(.tab-today:has(.wkd),.tab-me:has(.pane-me.t1))>nav.mtabs button{color:#c9bde0}
-.wrap.app:is(.tab-today:has(.wkd),.tab-me:has(.pane-me.t1))>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint);background:transparent;box-shadow:none;border-radius:0;position:relative}
-.wrap.app:is(.tab-today:has(.wkd),.tab-me:has(.pane-me.t1))>nav.mtabs button:is(.on,[aria-current=page])::after{content:'';position:absolute;top:0;left:50%;width:54px;height:3px;margin-left:-27px;border-radius:0 0 3px 3px;background:var(--fl-mint);box-shadow:0 0 12px var(--fl-mint)}
-.wrap.app:is(.tab-today:has(.wkd),.tab-me:has(.pane-me.t1))>nav.mtabs button:focus-visible{outline:2px solid var(--fl-mint);outline-offset:-4px}
-.wrap.app:is(.tab-today:has(.wkd),.tab-me:has(.pane-me.t1))>nav.mtabs button:disabled{color:#6d6388}
+.wrap.app:is(.tab-today:has(.wkd),.tab-today:has(.home-a):not(:has(.hm-detail)),.tab-today:has(:is(.df,.wkr)),.tab-me:has(.pane-me.t1))>nav.mtabs{background:#0e0920;border-color:#ffffff1f}
+.wrap.app:is(.tab-today:has(.wkd),.tab-today:has(.home-a):not(:has(.hm-detail)),.tab-today:has(:is(.df,.wkr)),.tab-me:has(.pane-me.t1))>nav.mtabs button{color:#c9bde0}
+.wrap.app:is(.tab-today:has(.wkd),.tab-today:has(.home-a):not(:has(.hm-detail)),.tab-today:has(:is(.df,.wkr)),.tab-me:has(.pane-me.t1))>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint);background:transparent;box-shadow:none;border-radius:0;position:relative}
+.wrap.app:is(.tab-today:has(.wkd),.tab-today:has(.home-a):not(:has(.hm-detail)),.tab-today:has(:is(.df,.wkr)),.tab-me:has(.pane-me.t1))>nav.mtabs button:is(.on,[aria-current=page])::after{content:'';position:absolute;top:0;left:50%;width:54px;height:3px;margin-left:-27px;border-radius:0 0 3px 3px;background:var(--fl-mint);box-shadow:0 0 12px var(--fl-mint)}
+.wrap.app:is(.tab-today:has(.wkd),.tab-today:has(.home-a):not(:has(.hm-detail)),.tab-today:has(:is(.df,.wkr)),.tab-me:has(.pane-me.t1))>nav.mtabs button:focus-visible{outline:2px solid var(--fl-mint);outline-offset:-4px}
+.wrap.app:is(.tab-today:has(.wkd),.tab-today:has(.home-a):not(:has(.hm-detail)),.tab-today:has(:is(.df,.wkr)),.tab-me:has(.pane-me.t1))>nav.mtabs button:disabled{color:#6d6388}
 
 /* 칸별 편집은 같은 주의 블록 화면으로 돌아가는 기존 버튼을 보존한다. */
 .wb-back-blocks{margin:4px 0}

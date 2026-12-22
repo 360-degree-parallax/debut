@@ -1,81 +1,82 @@
 // npm run build + vite preview 후 node tests/link-landscape.mjs http://localhost:4173
+// LINK 「멤버의 방」(DEC-198): 첫 화면 · 방 · 답장 줄 · 사진첩을 가로 여섯 크기에서 확인.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
+const SIZES=[[568,320],[667,375],[844,390],[932,430],[1024,768],[1363,800]];
 try {
   const page=await browser.newPage({viewport:{width:844,height:390}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(8000);
-  await page.goto(new URL('?dev&seed=12345',process.argv[2]||'http://localhost:4173/').href);
-  const click=sel=>page.locator(sel).click();
+  const url=new URL('?dev&layoutProbe&edition=free&seed=12345',process.argv[2]||'http://localhost:4173/').href;
+  await page.goto(url);
+  const click=sel=>page.locator(sel).first().click();
   await click('.devdock > summary');
   await page.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().click();
   await page.evaluate(()=>{
     const s=JSON.parse(localStorage.getItem('debut-save'));
-    const ids=['live:T01','live:T02','live:T03','live:T20','party:T01','live:cat:T03'];
-    s.gallery=Object.fromEntries(ids.map((id,i)=>[id,{at:i*1440,heart:false}]));
-    s.day=16;
+    s.gallery=Object.fromEntries(['live:T01','live:T02','live:T03','live:T20','party:T01','live:cat:T03'].map((id,i)=>[id,{at:(14+i)*1440,heart:false}]));
+    s.day=19;
     localStorage.setItem('debut-save',JSON.stringify(s));
   });
   await page.reload();
   await page.locator('.mtabs button',{hasText:'LINK'}).click();
-  await click('[data-lk-tab=gallery]');
-  const mid=page.locator('.gl-card.mid');
-  const current=()=>mid.getAttribute('data-gl-card');
-  const raw=page.locator('dialog.gl-view[open] img');
-  const checkRaw=async()=>{
+  const inside=async(sel)=>{
+    const {width,height}=page.viewportSize();
+    for(const el of await page.locator(sel).all()){
+      const b=await el.boundingBox();
+      if(!b)continue;
+      assert.ok(b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,sel+' '+width+'x'+height+' '+JSON.stringify(b));
+    }
+  };
+  const tall=async(sel)=>{
+    for(const el of await page.locator(sel).all()){
+      const b=await el.boundingBox();
+      if(b)assert.ok(b.height>=43.5&&b.width>=43.5,sel+' '+JSON.stringify(b));
+    }
+  };
+  for(const [width,height] of SIZES){
+    await page.setViewportSize({width,height});
+    await inside('.lkx-facecard');await inside('[data-lk-album]');await tall('[data-lk-album], .lkx-row');
+    assert.equal(await page.locator('.lkx-facecard').count(),await page.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).members.length));
+    // 방: 머리 단추 · 게이지가 화면 안, 옛 「보내기」 칸 없음, 고르기 전 효과 표시 없음
+    await click('.lkx-facecard:not([disabled])');
+    await inside('.lkx-bar button');await inside('.lkx-gauges li');await tall('.lkx-bar button, .lkx-name, .lkx-answer-row .lk-chip');
+    assert.equal(await page.locator('[data-lk-send], .lk-compose, .chat-opts .fx, .chat-skill').count(),0);
+    // 답장 줄: 긴 글(게임에서 가장 긴 33자)도 잘리지 않고 안 들어가면 위아래로
+    await page.evaluate(()=>{
+      if(!document.querySelector('.lkx-answer-row')){
+        const main=document.querySelector('.lkx-main');
+        main.insertAdjacentHTML('beforeend','<div class="chat-opts lk-chips lkx-answers" data-probe><div class="lkx-answer-row"><button class="chat-opt lk-chip">가</button><button class="chat-opt lk-chip">나</button></div></div>');
+      }
+      document.querySelectorAll('.lkx-answer-row .lk-chip').forEach(b=>{b.textContent='가나다라마바사 아자차카타파하 가나다라마바사 아자차카타파하 가'});
+    });
+    await inside('.lkx-answer-row .lk-chip');
+    assert.ok(await page.locator('.lkx-answer-row .lk-chip').evaluateAll(xs=>xs.every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1)));
+    await page.evaluate(()=>document.querySelector('[data-probe]')?.remove());
+    await click('.lkx-back');
+    // 사진첩: 다섯 요일 칸, 크게 보기는 원본 비율, 하트 · 멤버 거르기
+    await click('[data-lk-album]');
+    assert.equal(await page.locator('.gl-day').count(),5);
+    await inside('.gl-day');await inside('.gl-filters button');await tall('.gl-filters button');
+    await click('.gl-tile');
+    const raw=page.locator('dialog.gl-view[open] img');
     await raw.evaluate(img=>img.decode());
     assert.equal(await raw.evaluate(img=>getComputedStyle(img).objectFit),'contain');
-    const {width,height}=page.viewportSize();
-    assert.deepEqual(await raw.boundingBox(),{x:0,y:0,width,height});
-  };
-  for(const [width,height] of [[844,390],[640,320],[667,375],[932,430],[1363,800]]){
-    await page.setViewportSize({width,height});
-    await mid.locator('img').evaluate(img=>img.decode());
-    const stage=await page.locator('.gl-stage').boundingBox();
-    const card=await mid.boundingBox();
-    assert.ok(card.width>200&&card.height>140&&card.height>=stage.height*.89,JSON.stringify(card));
-    assert.ok(card.y>=stage.y&&card.y+card.height<=stage.y+stage.height);
-    assert.equal(await page.locator('.gl-card').count(),3);
-    await click('.gl-card.mid .gl-open');
-    await checkRaw();
-    if(width===1363){await page.setViewportSize({width:844,height:390});await checkRaw()}
-    await click('.gl-view footer button:last-child');
-    await checkRaw();
+    await inside('.gl-view footer button');
+    await page.keyboard.press('ArrowRight');
+    await click('[data-gl-heart]');
     await click('.gl-view header button');
-    await page.waitForTimeout(300);
-    assert.equal(await current(),'live:T02');
-    await click('.gl-arrow.prev');
-    await page.waitForTimeout(300);
-    assert.equal(await current(),'live:T01');
-    console.log(width,height,card.width,card.height);
+    await click('[data-gl-filter=heart]');
+    assert.equal(await page.locator('.gl-tile').count(),1);
+    await click('.gl-tile');await click('[data-gl-heart]');
+    await page.locator('[data-gl-empty]').waitFor();
+    await click('[data-gl-filter=heart]');
+    await click('[data-gl-filter=all]');
+    await click('.lkx-back');
+    console.log('통과',width,height);
   }
-  const box=await mid.boundingBox();
-  await page.mouse.move(box.x+box.width*.75,box.y+box.height/2);
-  await page.mouse.down();
-  await page.mouse.move(box.x+box.width*.3,box.y+box.height/2,{steps:6});
-  await page.mouse.up();
-  await page.waitForTimeout(300);
-  assert.equal(await current(),'live:T02');
-  assert.equal(await raw.count(),0);
-  await click('.gl-arrow.prev');
-  await page.waitForTimeout(300);
-  await click('[data-gl-heart]');
-  await click('[data-gl-filter=heart]');
-  assert.equal(await page.locator('.gl-card').count(),1);
-  await click('[data-gl-heart]');
-  await page.locator('[data-gl-empty]').waitFor();
-  await click('[data-gl-filter=all]');
-  await page.locator('select.gl-chip').selectOption('group');
-  assert.equal(await current(),'party:T01');
-  await page.locator('select.gl-chip').selectOption('T03');
-  assert.equal(await current(),'live:T03');
-  await click('.gl-card.mid .gl-open');
-  await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Escape');
-  assert.equal(await current(),'live:cat:T03');
-  assert.equal(await page.locator('select.gl-chip').inputValue(),'T03');
   assert.deepEqual(errors,[]);
 } finally {await browser.close()}

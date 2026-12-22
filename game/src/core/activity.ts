@@ -401,6 +401,16 @@ export function todaySchedule(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE
   return {};
 }
 
+/** 그날 고정 일정(방송 · 팬사인회 · 준비 고정)이 있는지. 주말 방(DEC-203)이 「그 일이 먼저」를 판단함 */
+export function fixedOn(st: GameState, R: Rules, day: number, F: Fixture = TEST_FIXTURE): boolean {
+  const a = st.activity;
+  if (!a || a.comeback === null) return false;
+  if (a.phase === 'prep') return !!prepFixed({ ...st, day }, a, R);
+  if (a.phase !== 'live') return false;
+  buildLiveSchedule(st, a, R, F);
+  return !!(a.sched[day]?.am || a.sched[day]?.pm);
+}
+
 /** 아침(손패를 받은 뒤, hand.ts ensureHand): 고정 일정으로 칸을 잠그고, 준비 기간이면 준비 카드를 더함. */
 export function activityMorning(st: GameState, R: Rules, first = false): void {
   publishTeasers(st, R);

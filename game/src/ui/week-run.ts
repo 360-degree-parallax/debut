@@ -5,12 +5,13 @@ import {act,R} from '../game';
 import {draft,pendingCheckIn} from '../core/studio';
 import {confirmWeek} from '../core/week-plan';
 import {autoReason,needsChoice,type RunLog} from '../core/week-auto';
+import {dailyFrom} from '../core/day-flow';
 import {tryStartDay} from './vigor-store';
 
 export function runWeek(run:(f:(x:GameState)=>void)=>void,onError?:(e:string)=>void){
   run(x=>{
     if(!x.studio?.plan||x.studio.week!==Math.floor(x.day/7)){
-      if(!confirmWeek(x,draft(x,R),R)){onError?.('주간 일정을 다시 확인해 주세요.');return}
+      if(!confirmWeek(x,draft(x,R),R,{daily:dailyFrom(x.day)})){onError?.('주간 일정을 다시 확인해 주세요.');return}
     }
     act.week.run(x,d=>tryStartDay(d));
   });
@@ -31,7 +32,7 @@ const sameWeek=(s:GameState,log:RunLog)=>Math.floor(log.from/7)===Math.floor(s.d
 /** HOME에 주간 결과 카드를 띄울 기록: 이번 주 평일이 끝났거나(주말) 더 진행할 수 없어 멈췄고, 아직 안 봄. */
 export function weekCard(s:GameState):RunLog|undefined{
   const log=s.studio?.runLog;
-  if(!log||log.seen||PAUSE.has(log.stop))return;
+  if(!log||log.seen||log.stop==='day'||PAUSE.has(log.stop))return;
   return log;
 }
 

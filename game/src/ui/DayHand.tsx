@@ -5,8 +5,10 @@ import { WordReview } from './pulse/WordReview';
 import {DuoResult} from './Duo';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
-import {personalDay} from '../core/week-plan';
-import {PersonalWeekend} from './PersonalWeekend';
+import {WeekendRoom} from './WeekendRoom';
+import {roomDay,busyNight} from '../core/weekend-room';
+import {DayScreen} from './DayFlow';
+import {dailyWeek} from '../core/day-flow';
 import {RunA2} from './RunA2';
 import { WorkResult, NightSummary } from './WorkSummary';
 import { WeekResult } from './WeekResult';
@@ -674,8 +676,12 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   } else if (weekLog) {
     // 평일 자동 진행 결과(2026-12-17 ①+③): 평일이 끝나면 주간 결과 카드 한 장. 팝업 · 업무별 결과 · 오늘의 정산 · 하루 마치기를 대신함
     body = <WeekResult s={s} log={weekLog} close={() => run((x) => act.week.seen(x))} />;
-  } else if (homeView && available(s,R) && personalDay(s)) {
-    body=<PersonalWeekend s={s} run={run} openRoom={home.goRoom}/>;
+  } else if (homeView && available(s,R) && (s.phase==='morning'||s.phase==='night') && roomDay(s,R) || busyNight(s,R)) {
+    // DEC-203: 주말은 매니저의 방. 토 · 일에 고정 일정이 있으면 일요일 밤 한 화면만
+    body = <WeekendRoom s={s} run={run} openRoom={home.goRoom}/>;
+  } else if (s.phase === 'night' && dailyWeek(s)) {
+    // DEC-197: 확정한 주는 하루 한 장면. 「○요일로」를 눌러야 날짜가 넘어감
+    body = <DayScreen s={s} run={run} todo={todo}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{

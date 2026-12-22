@@ -68,7 +68,7 @@ try {
     else if (top) title = (top.getAttribute('aria-label') || '').slice(0, 40) || txt(top.querySelector('h1,h2,h3,header b,header strong,b,strong'));
     if (!title) title = txt([...document.querySelectorAll('h1,h2')].find(vis));
     const layer = top ? (top.tagName.toLowerCase() + '.' + String(top.className).split(/\s+/).filter(Boolean).slice(0, 2).join('.')) : '';
-    const main = txt([...document.querySelectorAll('.ph-start,.wke-action,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
+    const main = txt([...document.querySelectorAll('.ph-start,.wke-action,.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
     const m = document.body.innerText.match(/데뷔 준비 (\d+)주차\s*([월화수목금토일])요일/);
     const d = document.body.innerText.match(/DAY (\d+)/);
     return { title, layer, main, week: m ? Number(m[1]) : null, dow: m ? m[2] : null, dayNo: d ? Number(d[1]) : null };
@@ -213,6 +213,7 @@ try {
       }
     }
     // 10. 주말 방
+    if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 방 「' + (await label(visible('.wkr-go'))) + '」')) return true;
     if (k.page === 'weekend' && await click(visible('.wke-action'), '주말 「' + (await label(visible('.wke-action'))) + '」')) return true;
     // 11. 주간표
     if (k.page === 'weekly-planner') {

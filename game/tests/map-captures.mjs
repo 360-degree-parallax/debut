@@ -154,8 +154,8 @@ try {
   await start('day');
   await attempt('link-chats', async () => { await tab('LINK'); await shot('link-chats'); });
   await attempt('link-room', async () => { await p.locator('.chat-room').first().click(); await shot('link-room'); await p.locator('.chat-back').click(); });
-  await attempt('link-friends', async () => { await button('친구'); await p.locator('.lk-friend').first().click(); await shot('link-friends'); });
-  await attempt('link-gallery', async () => { await button('사진첩'); await shot('link-gallery'); });
+  // link-friends(친구 탭)는 DEC-198에서 없어짐 — 화면 DB(01-database/screens.json)의 옛 항목은 그대로 둠
+  await attempt('link-gallery', async () => { await tab('LINK'); await p.locator('[data-lk-album]').click(); await shot('link-gallery'); await p.locator('.lkx-back').click(); });
   await attempt('pulse-feed', async () => { await tab('PULSE'); await shot('pulse-feed'); });
   await start('day');
   await attempt('team', async () => { await tab('TEAM'); await shot('team'); });
@@ -197,8 +197,8 @@ try {
   // ── 주말 ──
   await start('weekend');
   await attempt('weekend-room', () => shot('weekend-room'));
-  await attempt('weekend-activity', async () => { await p.locator('.wke-tabs button').filter({ hasText: '조사' }).click(); await p.locator('.wke-card').filter({ hasText: '준희의 부탁' }).click(); await button('조사 일정 담기'); await button('조사 시작하기'); await shot('weekend-activity'); await p.keyboard.press('Escape'); });
-  await attempt('weekend-evidence', async () => { await button('검수 자료'); await shot('weekend-evidence'); });
+  await attempt('weekend-activity', async () => { await button('나가 보기'); await shot('weekend-activity'); });
+  await attempt('weekend-evidence', async () => { await start('weekend'); await tab('HOME'); await button('수첩'); await button('검수 자료'); await shot('weekend-evidence'); });
 
   // ── 전화 · 평가 ──
   await start('call');

@@ -1,3 +1,5 @@
+import { finishPersonalDay } from './core/week-plan';
+import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy } from './core/weekend-room';
 import {deliverStory} from './core/story-channels';
 import {normalizeWeeklyFanMail} from './core/hand';
 import {editAlbum} from './core/album-board';
@@ -82,7 +84,9 @@ function teamMorning(st: GameState) {
 }
 
 import { savePracticeFocus, type Focus } from './core/week-blocks';
-import { runWeekdays, snap } from './core/week-auto';
+import { jobLabel, gainsSince, dailyWeek, openDay, keepOffers } from './core/day-flow';
+import { dayJobs } from './core/week-grid';
+import { runWeekdays, nextDay, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
@@ -354,6 +358,16 @@ export const act = logged({
   },
   closeWeekReport: (st: GameState) => closeWeekReport(st),
   // 주간 일정 A+B(09-handoff/weekly-ab.md): 개인 연습 종목 저장 · 확정한 평일 이어 가기. 하루 명령은 아래 start · finishAll · endDay 그대로.
+  weekendRoom: {
+    open: (st: GameState) => { openRoom(st, R); },
+    go: (st: GameState) => goOut(st, R),
+    answer: (st: GameState, i: number) => answerRoom(st, R, i),
+    night: (st: GameState) => toNight(st),
+    leave: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => leaveRoom(st, R,
+      (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+      (x) => finishPersonalDay(x, R, x.day)),
+    closeBusy: (st: GameState) => closeBusy(st, R),
+  },
   week: {
     focus: (st: GameState, f: Record<string, Focus>) => savePracticeFocus(st, R, f),
     run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => {
@@ -370,7 +384,26 @@ export const act = logged({
       // 첫날 업무·비용 이전의 스냅샷도 주간 결과 카드에 그대로 남는다.
       const firstDayPause = from === 0 && !!st.firstWeek08?.free && !!w?.plan &&
         (st.phase === 'running' || st.phase === 'night') && (r.stop === 'choice' || r.stop === 'event');
-      if (w && (r.days > 0 || (prev && !prev.seen) || firstDayPause)) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
+      if (w && (r.days > 0 || (prev && !prev.seen) || firstDayPause || !!w.plan?.daily)) w.runLog = { from: prev?.from ?? from, to: st.day, stop: r.stop, before: prev?.before ?? before };
+      return r;
+    },
+    /** DEC-197: 보고 있는 날을 마감하고 다음 날 밤까지. 지난 날이면 아무것도 안 함 */
+    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true) => {
+      const log = st.studio?.runLog, before = log?.before ?? snap(st), start = log?.from ?? from;
+      const flow = st.dayFlow, done = st.day === from && flow?.day === from ? {
+        day: from, title: jobLabel(st, R, st.studio ? dayJobs(st.studio, from % 7) : []),
+        skill: gainsSince(st, R, flow.before).skill, popularity: st.group.popularity - flow.before.popularity,
+      } : undefined;
+      const r = nextDay(st, R, {
+        start: (x) => act.start(x),
+        finish: (x) => { act.finishAll(x); },
+        endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+      }, from);
+      if (done && st.day !== from && st.dayFlow) st.dayFlow.cuts = [...st.dayFlow.cuts.filter((c) => c.day !== from && Math.floor(c.day / 7) === Math.floor(from / 7)), done];
+      const w = st.studio;
+      if (r && w && w.week === Math.floor(st.day / 7)) w.runLog = { from: start, to: st.day, stop: r.stop, before };
+      // 금요일 정리 화면이 주간 결과 카드를 대신함
+      if (r && w?.plan?.daily && w.runLog && r.stop === 'weekend') act.week.seen(st);
       return r;
     },
     /** 주간 결과 카드를 봄. 그 기간 업무 결과도 본 것으로 둬서 하루 단위 결과 카드가 다시 뜨지 않게 함 */
@@ -396,7 +429,7 @@ export const act = logged({
   pass: (st: GameState, id: string) => passCandidate(st, id, R),
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
-  start: (st: GameState) => { startRun(st); chatPulse(st, R); },
+  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } startRun(st); chatPulse(st, R); },
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {

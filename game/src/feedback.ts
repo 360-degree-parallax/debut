@@ -55,6 +55,8 @@ const routes = [
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
   ['.we-room', 'weekend', 'room'],
+  ['.wkr-scene', 'weekend', 'activity'],
+  ['.wkr', 'weekend', 'room'],
 ] as const;
 const shellPages: Record<string, string> = {
   'tab-today': 'home', 'tab-chat': 'link', 'tab-pulse': 'pulse', 'tab-mail': 'post',
@@ -114,8 +116,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
   if (native) return { page: 'overlay', scene: null };
   const page = shellPage ?? (containing('.solo [role="alert"]') ? 'save-recovery' : 'onboarding');
   if (page === 'link') {
-    const selected = containing('[data-lk-tab][aria-selected="true"]')?.dataset.lkTab;
-    return { page, scene: containing('.chat-in') ? 'room' : selected === 'gallery' ? 'gallery' : selected === 'friends' ? 'friends' : 'chats' };
+    return { page, scene: containing('.chat-in') && !containing('.gl') ? 'room' : containing('.gl') ? 'gallery' : 'chats' };
   }
   if (page === 'pulse') {
     const news = containing('.pane-news[data-news]')?.dataset;
