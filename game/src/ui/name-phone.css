@@ -23,18 +23,20 @@ dialog.np > .np-phone, dialog.np > .np-side { z-index:1; }
 .np-row { display:flex; gap:8px; width:100%; margin-top:0; }
 .np[data-side="team"] .np-row { margin-top:clamp(6px,3.6dvh,22px); }
 .np-field {
-  flex:1; min-width:0; display:flex; align-items:center; gap:6px; box-sizing:border-box; height:clamp(44px,13dvh,60px); margin:0; padding:0 clamp(8px,1.4vw,18px);
+  flex:1; min-width:0; display:flex; align-items:center; gap:6px; box-sizing:border-box; height:clamp(44px,13dvh,60px); position:relative; margin:0; padding:0 8px;
   border-radius:15px; background:#1b1235f2; box-shadow:inset 0 0 0 2px var(--fl-mint),0 0 24px #bafffc40;
 }
 .np[data-done] .np-field { box-shadow:inset 0 0 0 1px var(--fl-glass-edge); }
 dialog.np .np-field input {
   flex:1; min-width:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:0; outline:0; box-shadow:none; appearance:none;
-  background:transparent; color:var(--fl-ink-night); font-family:var(--font-ko); font-size:clamp(16px,2.2vw,23px) !important; font-weight:700; line-height:1.3; text-overflow:clip;
+  background:transparent; color:var(--fl-ink-night); font-family:var(--font-ko); font-size:clamp(16px,2vw,23px) !important; font-weight:700; line-height:1.3; text-overflow:clip;
 }
 dialog.np .np-field input::placeholder { color:var(--fl-ink-night-2); opacity:.7; font-size:16px; font-weight:500; }
 .np-field:focus-within { box-shadow:inset 0 0 0 2px var(--fl-mint),0 0 24px #bafffc73; }
-.np-count { flex:none; font:500 12px var(--font-time); color:var(--fl-ink-night-2); white-space:nowrap; }
-.np-error { margin:2px 0 0; min-height:18px; font-size:12px; line-height:1.5; text-align:center; color:var(--fl-coral); }
+/* 글자 수는 칸 밖 오른쪽 아래: 칸 안을 다 써서 12글자가 보이게 */
+.np-count { position:absolute; right:2px; top:calc(100% + 3px); flex:none; font:500 11px var(--font-time); color:var(--fl-ink-night-2); white-space:nowrap; }
+.np-error { padding-right:40px; margin:2px 0 0; min-height:18px; font-size:12px; line-height:1.5; text-align:center; color:var(--fl-coral); }
+.np[data-side="team"] .np-error { margin-top:4px; }
 .np-preview { margin:clamp(0px,2dvh,14px) 0 0; max-width:100%; font-size:clamp(15px,2.2vw,23px); font-weight:800; line-height:1.35; text-align:center; word-break:keep-all; overflow-wrap:anywhere; transition:transform .3s,color .3s; }
 .np[data-done] .np-preview { transform:scale(1.08); color:var(--fl-mint); }
 .np-list { list-style:none; width:100%; margin:clamp(2px,1.4dvh,12px) 0 0; padding:0; min-height:0; }
@@ -60,15 +62,11 @@ dialog.np.np button.np-go {
 dialog.np.np button.np-go:disabled { opacity:1; background:#2b2148; color:#a99cc4; box-shadow:inset 0 0 0 1px var(--fl-glass-edge); cursor:not-allowed; }
 dialog.np.np button.np-go:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 
-/* 좁은 가로폰: 휴대폰을 조금 넓히고 글자 수를 칸 밖 오른쪽 아래로 옮겨 12글자가 다 보이게 */
+/* 좁은 가로폰: 휴대폰을 조금 넓혀 12글자가 다 보이게 */
 @media (max-width:900px) {
   dialog.np[open] { grid-template-columns:1fr 240px 1fr; gap:14px; }
   .np-phone { padding-inline:10px; }
   .np > .np-cut { left:-11%; height:min(93%,62vw); }
-  .np-field { position:relative; padding:0 8px; }
-  .np-count { position:absolute; right:2px; top:calc(100% + 3px); font-size:11px; }
-  .np-error { padding-right:40px; }
-  .np[data-side="team"] .np-error { margin-top:4px; }
   dialog.np .np-field input { font-size:16px !important; }
 }
 
