@@ -40,7 +40,7 @@ dialog.buy::backdrop { background: #150e2a; }
 .buy-price { display: flex; align-items: baseline; gap: 10px; font-weight: 800; }
 .buy-price s { font-size: clamp(12px, 3.4vh, 16px); color: #b9abd2; }
 .buy-price b { font-family: var(--font-display); font-size: clamp(25px, 7.6vh, 34px); line-height: 1; letter-spacing: -.02em; }
-.buy-price small { margin-left: 2px; font: 800 .56em var(--font-ko); }
+.buy-price small { margin-left: 2px; color: inherit; font: 800 .56em var(--font-ko); }
 .buy-pending { font-size: clamp(11.5px, 3vh, 13px); font-weight: 700; line-height: 1.35; color: #ffd9a0; }
 .wrap.app .buy .buy-side .buy-main, .buy .buy-side .buy-main { width: 100%; height: auto; min-height: clamp(44px, 11.4vh, 52px); margin: 0; padding: 4px 10px; border: 0; border-radius: 26px; background: linear-gradient(135deg, #6a38c4, #8a4ee0); box-shadow: inset 0 0 0 1.5px var(--fl-mint), 0 0 24px #9358ea66; color: #fff; font: 800 clamp(14.5px, 4vh, 18px)/1.25 var(--font-ko); letter-spacing: -.02em; }
 .wrap.app .buy .buy-side .buy-main:disabled, .buy .buy-side .buy-main:disabled { opacity: .65; }

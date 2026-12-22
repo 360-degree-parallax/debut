@@ -2195,7 +2195,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const again = Object.keys(after).filter((r) => r !== fresh[0] && after[r] !== mid[r] && after[r].startsWith('true|'));
     if (again.length) errs.push('실시간 선톡: 하루에 두 통이 옴'); // 다른 방이 새로 바뀌었으면 두 번째
   }
-  // DEC-189 유료판(기본): HOME · STORE · 설정 배속 · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
+  // DEC-189 · 202 유료판(기본): HOME · 설정(저장과 구매 · 배속) · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
   await page.goto(URL_ + '?dev&layoutProbe&seed=12345');
   await page.waitForTimeout(250);
   await closeUrgent(); await closeLife();
@@ -2203,9 +2203,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await homeBack(page);
   await rec('유료판 HOME');
   if (await page.locator('.sb-vg:visible, [data-home-reward]:visible, .ph-wallet [aria-label=대화권]:visible, [aria-label="출석 보상"]:visible').count()) errs.push('유료판 HOME: 활력 · 대화권 · 출석 입구가 남음');
-  await page.locator('.mtabs button', { hasText: 'STORE' }).click();
-  await page.waitForTimeout(60);
-  await rec(await page.locator('.sh-sec').count() === 2 && await page.locator('.full-edition').count() === 1 ? '유료판 STORE' : '유료판 STORE(구성 안 맞음)');
+  if (await page.locator('.mtabs button', { hasText: 'STORE' }).count()) errs.push('유료판: STORE 탭이 남음');
+  if (await page.locator('.mtabs button').count() !== 5) errs.push('유료판: 아래 탭이 다섯 칸이 아님');
+  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
+  await teamSettings();
+  await page.locator('.st-tabs button', { hasText: '저장과 구매' }).click();
+  await rec('유료판 설정(저장과 구매)');
+  await tap44('유료판 설정(저장과 구매)');
   await page.locator('[data-open-purchase]').click();
   await page.locator('[data-purchase]').waitFor();
   await rec('유료판 구매 화면');
@@ -2215,8 +2219,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('[data-buy-trial]').count() === 1 ? '유료판 구매 화면(결제 미연결)' : '유료판 구매 화면(시험판 단추 안 보임)');
   if (await buySmall()) errs.push('구매 화면(결제 미연결): 누르는 칸 44px 미만');
   await page.locator('[data-buy-later]').click();
-  await page.locator('.mtabs button', { hasText: 'TEAM' }).click();
-  await teamSettings();
+  await page.locator('.st-tabs button', { hasText: '보기와 소리' }).click();
   await rec(await page.locator('.speed-pick button').count() === 3 ? '유료판 설정(진행 속도)' : '유료판 설정(진행 속도 안 보임)');
   await tap44('유료판 설정(보기와 소리)');
   if (await page.evaluate(() => [...document.querySelectorAll('.speed-pick button')].some((e) => e.getBoundingClientRect().height < 43.5))) errs.push('진행 속도: 누르는 칸 44px 미만');

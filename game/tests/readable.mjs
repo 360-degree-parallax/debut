@@ -108,19 +108,9 @@ try {
     await p.locator('.sb-vg').first().click();
     for(const f of await faint('.vg-shell'))bad.push([width,'활력 창',f].join(' '));
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/vg-'+width+'.png'});
-    // 유료판(DEC-189, 기본): 설정의 진행 속도 · STORE · 구매 화면. ?editiongate = 검사 브라우저도 사람처럼 막음
+    // 유료판(DEC-189 · 202, 기본): STORE 없이 설정의 진행 속도 · 저장과 구매 · 구매 화면. ?editiongate = 검사 브라우저도 사람처럼 막음
     await start('gate','&editiongate');
-    await p.locator('.mtabs button').filter({hasText:'STORE'}).first().click();
-    await p.locator('.full-edition').waitFor();
-    for(const f of await faint('.full-edition'))bad.push([width,'유료 STORE',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/store-'+width+'.png'});
-    await p.locator('[data-open-purchase]').click();
-    await p.locator('[data-purchase]').waitFor();
-    for(const f of await faint('[data-purchase]'))bad.push([width,'구매 화면',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/buy-'+width+'.png'});
-    await p.locator('[data-buy]').click();
-    for(const f of await faint('[data-purchase]'))bad.push([width,'구매 화면(결제 미연결)',f].join(' '));
-    await p.locator('[data-buy-later]').click();
+    if(await p.locator('.mtabs button').filter({hasText:'STORE'}).count())bad.push(width+' 유료판에 STORE 탭이 남음');
     await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();
     await p.locator('.tm-gear').click();
     await p.locator('.speed-pick').waitFor();
@@ -135,6 +125,13 @@ try {
     for(const f of await faint('.st-settings'))bad.push([width,'설정',f].join(' '));
     await p.getByRole('tab',{name:'저장과 구매'}).click();
     for(const f of await faint('.st-settings'))bad.push([width,'설정 저장과 구매',f].join(' '));
+    await p.locator('[data-open-purchase]').click();
+    await p.locator('[data-purchase]').waitFor();
+    for(const f of await faint('[data-purchase]'))bad.push([width,'구매 화면',f].join(' '));
+    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/buy-'+width+'.png'});
+    await p.locator('[data-buy]').click();
+    for(const f of await faint('[data-purchase]'))bad.push([width,'구매 화면(결제 미연결)',f].join(' '));
+    await p.locator('[data-buy-later]').click();
     await p.close();
     console.log(width+'x'+height+' 확인');
   }

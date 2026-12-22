@@ -46,7 +46,7 @@ try {
     console.log('PC',w+'×'+h,'OK');
   }
   await fit(1920,1080);
-  for(const tab of ['LINK','PULSE','POST','TEAM','STORE','HOME']){
+  for(const tab of ['LINK','PULSE','POST','TEAM','HOME']){ // 유료판은 STORE가 없음(DEC-202)
     await game.locator('.mtabs button',{hasText:tab}).click();
     await game.locator('.mtabs button[aria-current=page]',{hasText:tab}).waitFor();
   }

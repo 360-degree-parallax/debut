@@ -8,7 +8,7 @@ try {
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(6000);
-  await page.goto((process.argv[2] || 'http://localhost:4173')+'/?dev&seed=12345');
+  await page.goto((process.argv[2] || 'http://localhost:4173')+'/?dev&edition=free&seed=12345');
   const click=selector=>page.locator(selector).click();
   await click('.devdock > summary');
   await page.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().click();

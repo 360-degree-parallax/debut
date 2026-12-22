@@ -200,4 +200,25 @@ try{
     console.log('설정 두 탭 · 기능 목록 · 구매 화면 · 복원 OK');
     await p.close();
   }
+  // 아래 메뉴(DEC-202): 유료판은 STORE 없이 다섯 칸, 상점을 찾는 요청은 구매 화면 / 설정으로. 무료판은 STORE 그대로
+  {
+    const {p,errors}=await open(false);
+    await closeReport(p);
+    await p.locator('[data-buy-later]').click();
+    const tabs=async()=>(await p.locator('.mtabs button').allInnerTexts()).map(t=>t.split('\n')[0].trim());
+    assert.deepEqual(await tabs(),['HOME','LINK','PULSE','POST','TEAM']);
+    const ask=()=>p.evaluate(async()=>(await import('/src/ui/me-nav.ts')).requestMePage('shop'));
+    await ask();
+    await p.locator('[data-buy]').click();
+    await p.locator('[data-buy-trial]').click();
+    await p.locator('[data-buy-resume]').click();
+    await ask();
+    await p.locator('[data-full=owned]').waitFor();
+    assert.equal(await p.locator('.pane-store').count(),0);
+    await p.goto(url+'&edition=free');
+    assert.deepEqual(await tabs(),['HOME','LINK','PULSE','POST','TEAM','STORE']);
+    assert.deepEqual(errors,[]);
+    console.log('아래 메뉴: 유료판 다섯 칸 · 상점 요청 → 구매 화면 / 설정 · 무료판 STORE OK');
+    await p.close();
+  }
 }finally{await browser?.close();await server.close()}

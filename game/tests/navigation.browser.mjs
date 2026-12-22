@@ -30,7 +30,7 @@ async function verify(width,height){
     return css.outlineStyle==='none' && css.boxShadow==='none';
   }), '대화권 터치 잔상');
   try {
-    await page.goto(url+'?dev&seed=12345');
+    await page.goto(url+'?dev&edition=free&seed=12345');
     await tap('.devdock > summary');
     await page.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().click();
     await tap('.devdock > summary');

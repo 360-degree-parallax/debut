@@ -17,6 +17,7 @@ import { CompanyBook, CompanyPanel } from './Company';
 import { DormPanel } from './Dorm';
 import { AgeGate } from './AgeGate';
 import { Settings, type SettingsTab } from './Settings';
+import { useShellRequest } from './shell-nav';
 import { areaViews, goalViews, memberDetail, moneyView } from './notebook-view';
 import './notebook.css';
 
@@ -58,6 +59,7 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goMembe
   const [age,verify]=useState(false);
   const [mode,setMode]=useState('컨디션');
   const [detail,open]=useState<string|null>(null);
+  useShellRequest(['settings'],()=>{open(null);verify(false);chooseSection('data');show(true)});
   const [focus,pick]=useState<string|null>(null);
   const body=useRef<HTMLDivElement>(null);
   const position=useRef(0);
