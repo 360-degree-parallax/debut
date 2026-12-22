@@ -107,9 +107,10 @@ try {
   assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
   await homeStart.tap();
   assert.deepEqual(await game.locator('.week-art b').allTextContents(),Array.from('월화수목금'));
+  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),5);
   for(const block of [1,2,3,4]){
     const before=await game.locator('.week-art strong').allTextContents();
-    await tap('.week-art[data-block="'+block+'"]');
+    await tap('.week-art[data-day="'+block+'"]');
     await tap('.wb-pick .wb-cta:enabled');
     await confirmWeek.waitFor();
     const after=await game.locator('.week-art strong').allTextContents();
