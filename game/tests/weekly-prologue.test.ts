@@ -93,6 +93,9 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
  expect(s.chat?.threads.filter(t=>t.id==='intro:d5.held')).toHaveLength(1);
  expect(postRows(s,R).some(r=>r.msgs.includes('story:report'))).toBe(true);
  expect(scoopList(s).some(a=>a.message.id==='story:debut-photo')).toBe(false);
+ expect(s.inbox.find(m=>m.id==='story:doha')?.text).toContain('여름소년 남도하');
+ expect(s.chat?.threads.filter(t=>t.id==='intro:w04.group')).toHaveLength(1);
+ expect(s.chat?.threads.some(t=>t.id==='intro:w02.link')).toBe(true);
  expect(log.includes('b.drama')).toBe(a);
  s.day=49;expect(weeklyScenes(s,'morning')).toEqual([]);
 });
@@ -113,7 +116,10 @@ it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 �
  s=enterMain(deserialize(serialize(s)));
  expect(view('d1.first-practice').choice?.picked).toBe(answer);
  expect(s.firstWeek08?.practiceAnswer).toBe(answer);
+ expect(view('d1.first-practice').lines.length).toBeLessThan(32);
  act.tut.done(s,'d1.first-practice');
+ expect(s.inbox.find(m=>m.id==='story:tripod')?.text).toContain('삼각대');
+ expect(s.inbox.find(m=>m.id==='story:junhee')?.text).toContain(answer==='yes'?'한 번만 더요':'음악이 다시 시작됐다');
  expect(view('d1.night').lines[0]?.text).toContain('휴대폰');
  act.tut.done(s,'d1.night');
  s=enterMain(deserialize(serialize(s)));
@@ -220,6 +226,8 @@ for(const greet of ['A','B'])for(const solo of ['1','2'])it('WEEK 03 촬영·개
  expect(v.id).toBe('d3.night');
  expect(v.lines.at(-1)?.text.split('\n')).toEqual(['남도하','안준희','진태건','표승재'].map(name=>'여름소년_'+name+'.mp4'));
  expect(act.tut.done(s,v.id)).toBe(true);
+ expect(s.inbox.find(m=>m.id==='story:retake')?.text).toContain('어느 부분 필요하세요');
+ expect(s.inbox.find(m=>m.id==='story:review')?.text).toContain('어우, 잘한다.');
  const chat=ensureChat(deserialize(serialize(s))).threads.find(t=>t.id==='intro:w03:T01')!;
  expect(chat.lines.at(-1)?.text).toBe('전 이게 더 좋은데요');
  expect(chat.lines.some(l=>l.text==='어우, 잘한다.')).toBe(false);

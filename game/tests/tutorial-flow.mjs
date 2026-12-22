@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  const page = await browser.newPage({ viewport: {width:390,height:844}, isMobile:true, hasTouch:true });
+  const page = await browser.newPage({ viewport: {width:844,height:390}, isMobile:true, hasTouch:true });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(7000);
@@ -106,9 +106,15 @@ try {
   await tap('[data-home-detail] .pickback');
   assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
   await homeStart.tap();
-  for(const block of [1,2]){
+  assert.deepEqual(await game.locator('.week-art b').allTextContents(),Array.from('월화수목금'));
+  for(const block of [1,2,3,4]){
+    const before=await game.locator('.week-art strong').allTextContents();
     await tap('.week-art[data-block="'+block+'"]');
     await tap('.wb-pick .wb-cta:enabled');
+    await confirmWeek.waitFor();
+    const after=await game.locator('.week-art strong').allTextContents();
+    assert.equal(after.length,5);
+    assert.deepEqual(after.filter((_,i)=>i!==block),before.filter((_,i)=>i!==block));
   }
   assert.ok(await confirmWeek.isEnabled());
   await tap('.wb-overview .wb-link');

@@ -3,7 +3,7 @@ import {useContext} from 'preact/hooks';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {participants,type Job,type StudioState} from '../core/studio';
-import {BLOCKS,actOf,actFor,blockView} from '../core/week-blocks';
+import {WEEKDAYS,actOf,actFor,blockView} from '../core/week-blocks';
 import {dayJobs,bundle,jobName} from '../core/week-grid';
 import {practiceRange} from '../core/week-growth';
 import {SKILL_LABEL} from '../core/labels';
@@ -13,20 +13,12 @@ import {artOf} from './StudioWeek';
 import './member-week.css';
 
 export const WeekPost=createContext<((id:string)=>void)|undefined>(undefined);
-const days='월화수목금';
-
 export function MemberWeek({s,w,pick,placed}:{s:GameState;w:StudioState;placed:number;pick:(b:number)=>void}){
   const open=useContext(WeekPost);
-  const blocks=BLOCKS.flatMap((b,index)=>{
-    const dates=b.days.map(day=>{
-      const date=w.week*7+day,past=date<s.day;
-      const jobs=past?w.actual?.[day]??[]:dayJobs(w,day);
-      const extra=assignmentAt(s,date);
-      return {day,past,jobs,extra,index,label:days[day]!};
-    });
-    const [a,z]=dates;
-    return a&&z&&!a.extra&&!z.extra&&!a.jobs.some(j=>j.card)&&a.past===z.past&&JSON.stringify(a.jobs)===JSON.stringify(z.jobs)
-      ?[{...a,label:b.label}]:dates;
+  const blocks=WEEKDAYS.map(({label},day)=>{
+    const date=w.week*7+day,past=date<s.day;
+    const jobs=past?w.actual?.[day]??[]:dayJobs(w,day);
+    return {day,past,jobs,extra:assignmentAt(s,date),index:day,label};
   });
   return <div class="mw week-tickets">{blocks.map(({index,day,past,jobs,extra,label})=>{
     const mails=jobs.filter(j=>j.card&&s.post?.cases[j.card]?.status==='booked');
@@ -44,9 +36,9 @@ export function MemberWeek({s,w,pick,placed}:{s:GameState;w:StudioState;placed:n
     const focus=ranges[0];
     const axis=focus&&ranges.every(r=>r.axis===focus.axis)?SKILL_LABEL[focus.axis]:'개인별';
     const gain=focus?axis+' +'+low+(high===low?'':'~'+high):'';
-    const v=blockView(s,w,R,index);
+    const v=blockView(s,w,R,index,WEEKDAYS);
     return <section key={day} class="week-pass">
-      <button class="wb-card week-art" data-day={day} data-block={day===BLOCKS[index]!.days[0]?index:undefined} disabled={past||v.fixed} onClick={()=>pick(index)}
+      <button class="wb-card week-art" data-day={day} data-block={index} disabled={past||v.fixed} onClick={()=>pick(index)}
         style={image?{backgroundImage:'linear-gradient(#15103140,#140f32d9),url("'+portraitUrl(image)+'")'}:undefined}>
         <b>{label}{past?' · 완료':''}</b>
         <strong>{[...new Set(groups.map(title))].join(' · ')||(past?'종료':v.fixed?'고정 일정':'＋ 일정 추가')}</strong>
