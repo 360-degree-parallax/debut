@@ -43,7 +43,7 @@ const PW = feedUi.pulse.write;
 export type NewsMode = 'pulse' | 'mail';
 /** 홈 A 하단 탭: PULSE = PULSE · BUZZ 칩, 메일 = 메일 · 기사 칩. mode가 없으면 예전처럼 전체 칩 다섯. */
 const MODE_CHIPS: Record<NewsMode, [Chip, string][]> = { pulse: [['pulse', 'PULSE'], ['buzz', 'BUZZ'], ['news', 'SCOOP']], mail: [['mail', '메일']] };
-export function NewsPane({ s, run, item, mode, goPulse, focus: focusProp }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren; mode?: NewsMode; goPulse?: () => void; /** 검수 메일(POST) → PULSE: 이 검수 카드를 강조 · 스크롤(n이 바뀔 때마다 다시) */ focus?: { uid: string; n: number } | null }) {
+export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren; choose?: (inc: GameState['incidents'][number], opt: string) => void; mode?: NewsMode; goPulse?: () => void; /** 검수 메일(POST) → PULSE: 이 검수 카드를 강조 · 스크롤(n이 바뀔 때마다 다시) */ focus?: { uid: string; n: number } | null }) {
   const chips = mode ? MODE_CHIPS[mode] : CHIPS;
   const [chip, setChip] = useState<Chip>(chips[0]![0]);
   const [sheet, setSheet] = useState(false);
@@ -108,7 +108,7 @@ export function NewsPane({ s, run, item, mode, goPulse, focus: focusProp }: { s:
   shown.sort((a, b) => rank(a) - rank(b) || b.at - a.at);
 
   const left = officialLeft(s, R);
-  if (mode === 'pulse') return <PulseApp s={s} run={run} focus={focusProp ?? (focus ? { uid: focus, n: 0 } : null)} open={open} item={item} />; // PULSE 승인안(2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글
+  if (mode === 'pulse') return <PulseApp s={s} run={run} focus={focusProp ?? (focus ? { uid: focus, n: 0 } : null)} open={open} choose={choose!} />; // PULSE 승인안(2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글
   const body = fans ? <Fans s={s} run={run} back={() => setFans(false)} />
     : album ? <Album cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={album === true ? undefined : album} close={() => setAlbum(null)} />
     : cur === 'buzz' ? <BuzzBoard s={s} run={run} />
@@ -183,19 +183,19 @@ export function TaskCard({ s, t, run }: { s: GameState; t: TaskView; run: Run })
       <div class="post-head"><b>{t.why} 대응 — {t.member}</b></div>
       <p class="ptext">{t.text}</p>
       {!resp ? (
-        <div class="ftask-opts">
+        <div class="ftask-opts pu-choices row">
           {(['ignore', 'notice', 'legal'] as TrollChoice[]).map((c) => (
-            <button key={c} disabled={c === 'legal' && s.company.balance < cost} onClick={() => setResp(c)}>
-              {TROLL_LABEL[c]}{c === 'legal' ? <> · <Money v={cost} /></> : ''}
+            <button key={c} class="pu-choice" data-troll={c} disabled={c === 'legal' && s.company.balance < cost} onClick={() => setResp(c)}>
+              {TROLL_LABEL[c]}{c === 'legal' ? <> <Money v={cost} /></> : ''}
             </button>
           ))}
         </div>
       ) : (
         <>
           <p class="small">「{TROLL_LABEL[resp]}」 — {t.member}에게 알릴까?</p>
-          <div class="ftask-opts">
-            <button onClick={() => run((x) => act.feed.troll(x, t.uid, resp, true))}>알린다</button>
-            <button onClick={() => run((x) => act.feed.troll(x, t.uid, resp, false))}>알리지 않는다</button>
+          <div class="ftask-opts pu-choices row">
+            <button class="pu-choice" onClick={() => run((x) => act.feed.troll(x, t.uid, resp, true))}>알린다</button>
+            <button class="pu-choice" onClick={() => run((x) => act.feed.troll(x, t.uid, resp, false))}>알리지 않는다</button>
             <button class="ghost" onClick={() => setResp(null)}>다시 고르기</button>
           </div>
         </>
@@ -220,7 +220,8 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
   const [film,showFilm]=useState(false);
   const [photo, setPhoto] = useState<string>('group');
   const [tone, setTone] = useState<ToneId>('plain');
-  const [time, setTime] = useState<TimeId | null>(null);
+  // 고를 수 있는 첫 시간을 미리 골라 둠
+  const [time, setTime] = useState<TimeId | null>(() => (Object.keys(R.feed.times) as TimeId[]).find((k) => timeOpen(s, R, k)) ?? null);
   const sent = useRef(false); // 두 번 눌림 막기(올린 뒤 화면이 닫히기 전 같은 틱의 연타)
   const ms = moments(s);
   const T = R.feed;
@@ -256,7 +257,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
       <section class="postsheet pu-screen" role="dialog" aria-modal="true" aria-label={PW.title}>
         <header class="ps-head pu-top">
           <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
-          <b>{PW.title}</b>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
+          <b>PULSE</b><small class="pu-subtitle">{PW.title}</small>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
         </header>
         <div class={sc?"ps-body pl-reserved":"ps-body"}>
           {sc && (
@@ -282,8 +283,8 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
             </div>
             <div class="ps-group pl-tone">
               <h3><em>02</em> {PW.tone}</h3>
-              <div class="ps-opts seg3">
-                {tones.map(k=><button key={k} class={'ps-opt'+(tone===k?' on':'')} aria-pressed={tone===k} disabled={!left} onClick={()=>setTone(k)}>{T.tone[k].label}</button>)}
+              <div class="ps-opts">
+                {tones.map(k=><button key={k} class={'ps-opt'+(tone===k?' on':'')} aria-pressed={tone===k} disabled={!left} onClick={()=>setTone(k)}>{mo ? officialPreview(s, R, mo.key, k) : T.tone[k].label}</button>)}
               </div>
             </div>
           </div>

@@ -17,7 +17,7 @@ export function snapshot(st: GameState, R: Rules): Snapshot {
   s.set('팬덤', { v: st.group.fandom });
   s.set('여론', { v: st.group.opinion });
   s.set('잔고', { v: st.company.balance, unit: '원' });
-  s.set('신임', { v: st.company.trust });
+  // 대표 신임 숫자는 숨김 값 → 결과 변화에 넣지 않음
   for (const id of Object.keys(st.manager.xp)) s.set(`${SKILL_NAME[id] ?? id} 경험`, { v: st.manager.xp[id] ?? 0 });
   for (const id of Object.keys(st.manager.xp)) s.set(`${SKILL_NAME[id] ?? id} 단계`, { v: skillLevel(st, id, R) });
   return s;
