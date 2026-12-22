@@ -20,6 +20,9 @@ export const SCENE_ART: Record<string, string> = {
   'day7-report': OFFICE_BG,
   'day2-schedule': PRACTICE_BG,
   'day3-approach': PRACTICE_BG,
+  'day4-link': OFFICE_BG,
+  'day5-social': OFFICE_BG,
+  'day6-casting': OFFICE_BG,
 };
 export const sceneArtOf = (scene: string): string | null => { const p = SCENE_ART[scene]; return p && hasArt(p) ? p : null; };
 
