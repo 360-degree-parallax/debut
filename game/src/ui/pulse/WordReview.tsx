@@ -1,4 +1,5 @@
 import UI from '../../../data/pulse-ui.json';
+import { shortName } from './short-name';
 import { useBack } from '../navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
@@ -177,7 +178,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
           : <><img src={portraitUrl(personalPath('J28', 0))} alt="" /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
     </figure>}
     <div class={'rc-text' + (cut || secret ? '' : ' wide')}>
-      <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{plan.member}</b><small>{deadline}</small></div>
+      <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{shortName(plan.member)}</b><small>{deadline}</small></div>
       {notice && <p role="status">{notice}</p>}
       {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{sentences(plan.publish.fix!).map((l, i) => <p key={i}><span class={before.has(l) ? '' : 'new'}>{l}</span></p>)}</div>
         : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{bySentence(line).map((part, n) => <>{n > 0 && ' '}

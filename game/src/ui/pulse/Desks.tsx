@@ -1,4 +1,5 @@
 // DEC-199 승인 시안의 안쪽 화면: 트렌드 묶음(PT5) · 악플 대응(PU2 · PU3) · 저장한 글 카드(PU6). 글과 값은 게임 데이터 그대로.
+import { shortName } from './short-name';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { act, R } from '../../game';
@@ -66,7 +67,7 @@ export function TrollDesk({ s, t, run }: { s: GameState; t: TaskView; run: Run }
   const T = UI.troll;
   const m = s.members.find((x) => x.name === t.member);
   const cost = R.feed.troll.legalCost;
-  const say = (x: string) => render(x, { name: t.member })!;
+  const say = (x: string) => render(x, { name: shortName(t.member) })!;
   return <div class="pd-troll ftask">
     {m && <img class="pd-art" src={portraitUrl(memberArt(m.id))} alt={m.name} />}
     {!resp ? <div class="pd-rumor">

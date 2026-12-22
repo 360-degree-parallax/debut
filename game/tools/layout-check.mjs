@@ -1688,7 +1688,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await pulseHome();
   await page.locator('[data-pulse-write]').click(); await page.waitForTimeout(60);
   await rec(await page.locator('.postsheet').count() ? '공식 글(고르기 전)' : '공식 글(안 열림)');
-  if (!(await page.locator('.ps-foot .primary').isDisabled())) errs.push('공식 글: 고르기 전인데 예약이 눌림');
+  if (await page.locator('.ps-foot .seg3 .ps-opt:not([disabled])').count() && !(await page.locator('.ps-foot .seg3 .ps-opt[aria-pressed="true"]').count())) errs.push('공식 글: 첫 시간이 미리 골라지지 않음');
   await page.locator('.ps-group').nth(0).locator('.ps-opt').nth(1).click();
   await page.locator('.ps-group').nth(1).locator('.ps-opt').first().click();
   await page.locator('.ps-group').nth(2).locator('.ps-opt:not([disabled])').last().click();

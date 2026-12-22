@@ -8,7 +8,8 @@ import { deserialize, serialize } from '../src/core/save';
 import data from '../data/feed.json';
 import bonus from '../data/pulse-bonus.json';
 import photos from '../data/pulse-photos.json';
-import { newTestGame } from '../src/game';
+import { F, newTestGame } from '../src/game';
+import { newGame } from '../src/core/setup';
 import type { GameState } from '../src/core/model';
 
 const item = data.drafts.findIndex((d) => d.topic === 'word:0');
@@ -57,6 +58,16 @@ describe('카드 검수', () => {
     st.feed!.streak = 2;
     reviewDraft(st, R, 'draft:a', 'ok', true);
     expect(st.feed!.streak).toBe(0);
+  });
+  it('부탁한 멤버가 있는 글을 고쳐 세 번째 성공이면 그 멤버 사진을 준다', () => {
+    const at = data.drafts.findIndex((d) => d.topic === 'word:2'); // 안준희가 부탁한 일
+    const st = newGame(8, ['T01', 'T02', 'T03', 'T20'], R, F); // 첫 팀(안준희가 있는 팀)
+    st.day = 10;
+    ensureFeed(st, R).tasks = [{ uid: 'draft:x', kind: 'draft', member: 'T03', day: st.day, item: at, status: 'open', chosen: null }];
+    st.feed!.streak = 2;
+    const proof = dropCard(st, 'draft:x', 'sleep', 0, reviewWords(data.drafts[at]!.text).length)!;
+    expect(submitReview(st, R, 'draft:x', revision(st, 'draft:x')!, 'fix', proof, 'selfie')).toBeNull();
+    expect(bonus.members.T20).toContain(st.feed!.bonusPhotos![0]);
   });
   it('보상 사진은 사진첩의 소장 컷과 겹치지 않는다', () => {
     const sold = JSON.stringify(photos);

@@ -1,4 +1,5 @@
 import { LinkShare } from '../LinkShare';
+import { shortIn, shortName } from './short-name';
 import {greetingDay} from '../../core/weekly-prologue';
 import {SeriesDoor} from '../Series';
 import '../social-reader.css';
@@ -152,7 +153,7 @@ export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: R
           {open && <aside class="pu-trends" aria-label={UI.trends}>
             <h3>{UI.trends}</h3>
             <ol>{trends.map((t, i) => <li key={t.word}><button onClick={() => push({ t: 'trend', word: t.word })}>
-              <em>{i + 1}</em><span><b>{t.word}</b><small>{trendCount(t)}</small></span><Faces s={s} names={t.members} />
+              <em>{i + 1}</em><span><b>{shortIn(t.word, s.members)}</b><small>{trendCount(t)}</small></span><Faces s={s} names={t.members} />
             </button></li>)}</ol>
           </aside>}
         </div>
@@ -186,8 +187,8 @@ export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: R
             <div key={'saved'+i} class="gp-layer" hidden={layer !== top}>
               <SavedScreen s={s} run={run} nav={nav} back={pop} openArticle={openArticle} openBuzz={openBuzz}/>
             </div>)}
-          {top.t === 'trend' && <Screen title={'#' + top.word} head="PULSE" back={pop}>
-            <TrendDesk title={top.word} art={s.members.find((m) => top.word.includes(m.name.slice(1)))?.id && memberArt(s.members.find((m) => top.word.includes(m.name.slice(1)))!.id)}
+          {top.t === 'trend' && <Screen title={'#' + shortIn(top.word, s.members)} head="PULSE" back={pop}>
+            <TrendDesk title={shortIn(top.word, s.members)} art={s.members.find((m) => top.word.includes(m.name.slice(1)))?.id && memberArt(s.members.find((m) => top.word.includes(m.name.slice(1)))!.id)}
               cards={(trends.find((t) => t.word === top.word)?.items ?? []).map((item) => ({ key: item.kind + item.id, ...cardOf(item), open: () => openItem(item) }))} />
           </Screen>}
         </div>
@@ -213,7 +214,7 @@ function ReviewStrip({ s, uid, more, open }: { s: GameState; uid: string; more: 
   if (!d) return null;
   return <button class="pu-strip review" data-task={uid} onClick={open}>
     <Pfp who={d.memberId} name={d.member} size={42} />
-    <span class="pu-strip-tx"><b>{render(UI.review.row, { name: d.member })}</b>
+    <span class="pu-strip-tx"><b>{render(UI.review.row, { name: shortName(d.member) })}</b>
       <small>{d.deadlineDay === s.day ? UI.review.today : render(UI.review.until, { n: String(d.deadlineDay + 1) })}{more > 0 && '　' + render(UI.review.rowMore, { n: String(more) })}</small></span>
     <em>{UI.review.open}</em>
   </button>;
@@ -229,7 +230,7 @@ function cardOf(item: StreamItem) {
   if (item.kind === 'news') return { face: <CardFace who={{ kind: 'news' }} />, name: item.article.byline ?? 'SCOOP', text: item.article.title, cls: 'news', image: undefined };
   if (item.kind === 'buzz') return { face: <CardFace who={{ kind: 'anon', key: item.buzz.id }} />, name: UI.anonName, text: item.buzz.title, image: undefined };
   const p = item.post;
-  return { face: <CardFace who={{ kind: 'post', post: p }} />, name: p.author, text: p.text || p.attachment || p.photo || '', image: postImage(p) };
+  return { face: <CardFace who={{ kind: 'post', post: p }} />, name: p.kind === 'member' ? shortName(p.author) : p.author, text: p.text || p.attachment || p.photo || '', image: postImage(p) };
 }
 
 /** 글에 붙은 그림 한 장(없으면 undefined). */
@@ -269,7 +270,7 @@ function StreamRow({ item, s, run, open, profile }: { item: StreamItem; s: GameS
   return <article class={'pu-row k-' + p.kind} data-post={p.id}>
     <button class="pu-avbox" disabled={!linked} aria-label={p.author + ' ' + P.post.profile} onClick={() => profile(p)}><Avatar p={p} size={44} /></button>
     <button class="pu-rowbody" onClick={open}>
-      <span class="pu-l1"><b>{p.author}</b>{p.kind === 'official' && <Verified />}<small>{p.handle ? '@' + p.handle + ' · ' : ''}{p.when}</small></span>
+      <span class="pu-l1"><b>{p.kind === 'member' ? shortName(p.author) : p.author}</b>{p.kind === 'official' && <Verified />}<small>{p.handle ? '@' + p.handle + ' · ' : ''}{p.when}</small></span>
       <span class="pu-rowtext">{p.text || p.attachment || p.photo}</span>
     </button>
     <div class="pu-rowstats"><span><ReactIcon kind="comment" /><Num value={p.comments} /></span><span class="h"><ReactIcon kind="like" /><Num value={p.likes} /></span>
@@ -337,12 +338,15 @@ function SavedScreen({ s, run, nav, back, openArticle, openBuzz }: { s: GameStat
     ...(tab === 0 || tab === 2 ? lines.map(({ note, expired }) => <Card key={note.id + note.line} face={<CardFace who={{ kind: 'anon', key: note.id }} />}
       name={sourceName[note.source] + (expired ? ' · 원문 열람 기간 지남' : '')} text={'“' + note.quote + '”'} disabled={expired} open={() => openBuzz(note.id)} />) : []),
   ];
+  // 사진 카드는 한 칸, 글 카드는 반 칸
+  const tall = tab === 2 ? 0 : posts.filter((p) => postImage(p)).length;
+  const columns = tall + Math.ceil((cards.length - tall) / 2);
   return <Screen title={UI.saved} head="PULSE" sub={UI.saved} back={back}>
     <div class="gp-tabs pd-tabs" role="group" aria-label={UI.saved}>{UI.savedTabs.map((k, i) => <button key={k} aria-pressed={tab === i} onClick={() => {
       setTab(i);
       if (i === 3 && badge) run((x) => act.feed.seen(x));
     }}><span>{k}{i === 3 && badge > 0 && <b class="cn">{badge}</b>}</span></button>)}</div>
-    {tab < 3 && (cards.length ? <div class="pd-wall">{cards}</div>
+    {tab < 3 && (cards.length ? <div class={'pd-wall' + (columns > 4 ? ' more' : '')}>{cards}</div>
       : <div class="pd-none">{s.members[0] && <img src={portraitUrl(memberArt(s.members[0].id))} alt="" />}<p>{tab === 2 ? '담아 둔 문장이 없어요.' : tab === 1 ? '저장한 사진이 없어요.' : '게시물에서 저장한 글이 여기에 모여요.'}</p></div>)}
     {tab === 3 && <>
       <div class="fp-summary"><b>관심 등록 {favorites.length}명</b><span>상대에게 알려지지 않아요.</span></div>
@@ -474,7 +478,7 @@ function PostRow({ p, nav, detail }: { p: PostView; nav: Nav; detail?: boolean }
       <button disabled={!!p.byline&&!fanRecord(p.authorId??"")} class="pu-avbox" aria-label={`${p.author} ${PT.profile}`} onClick={() => nav.toProfile(p)}><Avatar p={p} size={39} /></button>
       <div class="pu-main">
         <button disabled={!!p.byline&&!fanRecord(p.authorId??"")} class="pu-who2" onClick={() => nav.toProfile(p)}>
-          <span class="pu-l1"><b>{p.author}</b>{p.kind === 'official' ? <Verified/> : p.kind === 'member' && <span class="pu-role">{p.role}</span>}</span>
+          <span class="pu-l1"><b>{p.kind === 'member' ? shortName(p.author) : p.author}</b>{p.kind === 'official' ? <Verified/> : p.kind === 'member' && <span class="pu-role">{p.role}</span>}</span>
           <span class="pu-sub">{p.handle ? `@${p.handle} · ` : p.kind === 'member' && p.authorId ? `@${p.author.replace(/\s+/g, "")} · ` : ''}{p.when}</span>
         </button>
         {detail?<p class="pu-text">{p.text}</p>:<button class="pu-text ot-body" onClick={()=>nav.openPost(p.id)}>{p.text}</button>}

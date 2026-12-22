@@ -641,7 +641,8 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   else if ((t.misses ?? 0) <= 2) {
     fs.streak = (fs.streak ?? 0) + 1;
     if (fs.streak >= V.streakPhotos) {
-      const next = (BONUS.members as Record<string, string[]>)[m]?.find((p) => !fs.bonusPhotos?.includes(p));
+      // 새 사진은 이번에 부탁을 지킨 멤버 것. 부탁한 멤버가 없는 글이면 글쓴이.
+      const next = (BONUS.members as Record<string, string[]>)[fix ? trusted : m]?.find((p) => !fs.bonusPhotos?.includes(p));
       if (next) (fs.bonusPhotos ??= []).push(next);
       fs.streak = 0;
     }
