@@ -19,7 +19,7 @@
 .wrap.app .wr.rc .rc-author b { font-size:max(14px, calc(var(--k) * 16)); font-weight:800; color:#fff; }
 .wrap.app .wr.rc .rc-author small { font-size:max(12px, calc(var(--k) * 13)); font-weight:600; color:var(--fl-ink-night-2); }
 .wrap.app .wr.rc .rc-lines p, .wrap.app .wr.rc .rc-fixed p { margin:0; font-size:max(17px, calc(var(--k) * 25)); line-height:1.62; font-weight:700; letter-spacing:-.03em; color:#fff; }
-.wrap.app .wr.rc .rc-lines button { display:inline; min-width:0 !important; min-height:44px; height:auto; padding:0; border:0; border-radius:8px; background:none; color:#fff; font:inherit; letter-spacing:inherit; line-height:inherit; text-align:left; vertical-align:baseline; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.wrap.app .wr.rc .rc-lines button { display:inline; min-width:44px !important; min-height:44px; height:auto; padding:0; border:0; border-radius:8px; background:none; color:#fff; font:inherit; letter-spacing:inherit; line-height:inherit; text-align:center; vertical-align:baseline; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .wrap.app .wr.rc .rc-lines .sent { border-radius:8px; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .wrap.app .wr.rc .rc-lines .sent.over { background:#ffd58a26; outline:2px dashed #bafffc; outline-offset:2px; box-shadow:0 0 22px #bafffc; }
 .wrap.app .wr.rc .rc-lines .sent.over button { color:#ffe7bd; }
