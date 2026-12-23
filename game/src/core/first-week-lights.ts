@@ -1,9 +1,14 @@
 // 첫 주 배우기 「한 명씩 불이 켜져요」(DEC-214). 화면 · 브라우저 API 없음. 난수를 쓰지 않는다.
 // 불은 「해냈다」는 상태를 읽어 켜고, 켜진 사람 · 본 날 · 보상만 저장(st.lights, 선택 칸).
 import data from '../../data/first-week-lights.json';
-import { sendWeekLink, LINK_THREAD } from './fixed4';
+import { sendWeekLink, weekLinkDue, LINK_THREAD } from './fixed4';
+import { duoActOf } from './duo-practice';
+import { dayJobs } from './week-grid';
+import { draft } from './studio';
+import { dailyWeek } from './day-flow';
+import { hasBlocking } from './incidents';
 import { acquire } from './gallery';
-import { absNow } from './chat';
+import { absNow, liveCall, ringing } from './chat';
 import type { Rules } from './config';
 import type { GameState } from './model';
 
@@ -36,11 +41,24 @@ const state = (s: GameState): LightsState => (s.lights ??= { lit: [], seen: [], 
 function done(s: GameState, how: string): boolean {
   if (how === 'plan') return !!s.studio?.plan && s.studio.week === 0;
   if (how === 'link') return !!s.chat?.threads.find((t) => t.id === LINK_THREAD)?.chosen.length;
-  // 둘이 연습(DEC-210)은 마친 기록이 s.duoSync에 남음
-  if (how === 'duo') return Object.keys((s as { duoSync?: object }).duoSync ?? {}).length > 0;
+  // 둘이 연습(DEC-210)은 마친 날이 s.duoSync에 남음. 수요일부터 한 것만(월요일 편성에서 지나가듯 한 것은 그날 배움이 아님)
+  if (how === 'duo') return Object.values(s.duoSync ?? {}).some((e) => e.day >= 2 && e.day < WEEK);
   if (how === 'post') { const d = s.feed?.officialDay; return d != null && d >= 0 && d < WEEK; }
   return false;
 }
+
+/** syncLights가 바꿀 것이 있나(화면이 매번 저장하지 않게). */
+export function lightsDirty(s: GameState): boolean {
+  if (!onPath(s) || s.day >= WEEK || !(s.lights || s.day <= data.friday.day)) return false;
+  return !s.lights || weekLinkDue(s) || data.days.some((d) => s.day >= d.day && !s.lights!.lit.includes(d.member) && done(s, d.done));
+}
+
+/** 「○요일로」가 다음 날 아침에서 멈춰야 하나: 첫 주에 아직 안 본 하루 시작 화면이 있는 날 */
+export const lightsMorning = (s: GameState): boolean =>
+  onPath(s) && !s.lights?.claimed && s.day < data.friday.day && !s.lights?.shown.includes(s.day + 1);
+
+/** 오늘 일정에 이미 둘이 연습이 있나 */
+export const duoPlanned = (s: GameState, R: Rules): boolean => dailyWeek(s) && dayJobs(draft(s, R), s.day % WEEK).some((j) => duoActOf(j) === 'duo');
 
 /** 지금 상태를 반영: 해낸 사람에게 불을 켜고, 화요일 밤에는 승재 첫 연락(links.d2)을 한 번 보냄. 바뀌었나를 돌려줌. */
 export function syncLights(s: GameState, R: Rules): boolean {
@@ -61,7 +79,7 @@ export const lightFans = (s: GameState, R: Rules): number => Math.round((R.openi
 /** 지금 띄울 화면. 읽기만 한다. */
 export function lightsView(s: GameState, R: Rules): LightsView | null {
   const L = s.lights;
-  if (!onPath(s) || L?.claimed || s.phase === 'running') return null;
+  if (!onPath(s) || L?.claimed || s.phase === 'running' || ringing(s) || liveCall(s)) return null;
   const lit = L?.lit ?? [];
   const fresh = lit.filter((id) => !L!.seen.includes(id));
   if (fresh.length) return { kind: 'lit', day: s.day, lit, fresh };
@@ -94,12 +112,13 @@ export function claimLights(s: GameState, R: Rules): number {
 }
 
 /** 눌러야 할 곳만 밝히기(월 일정 · 화 LINK · 목 PULSE). 강제가 아니라서 아무 데나 누르면 그날은 다시 안 뜸. */
-export function lightsCoach(s: GameState): { day: number; target: string; guide: string; text: string } | null {
+export function lightsCoach(s: GameState): { day: number; target: string; guide: string; text: string; over?: string; requires?: string[] } | null {
   if (!onPath(s) || s.lights?.claimed || s.lights?.coached?.includes(s.day)) return null;
   const d = data.days.find((x) => x.day === s.day);
   if (!d || !('coach' in d) || !d.coach || done(s, d.done)) return null;
-  const { target, guide, text } = d.coach;
-  return { day: d.day, target, guide, text };
+  // LINK: 승재 첫 연락을 기다리는 때만(그 전의 다른 답 칸 · 급한 일은 밝히지 않음)
+  if (d.done === 'link' && (hasBlocking(s) || s.chat?.threads.find((t) => t.id === LINK_THREAD)?.status !== 'wait')) return null;
+  return { day: d.day, ...(d.coach as { target: string; guide: string; text: string; over?: string; requires?: string[] }) };
 }
 export function dismissLightsCoach(s: GameState): void {
   const L = state(s);

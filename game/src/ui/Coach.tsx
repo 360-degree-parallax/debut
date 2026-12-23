@@ -10,7 +10,7 @@ import { NpcFace } from './Npc';
 import './coach.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string };
+type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string; /** 말풍선을 이 요소 바로 위(그 왼쪽 끝)에 둠 */ over?: string };
 interface Pos { cand: Cand; stage: string; x: number; y: number; w: number; h: number; vw: number; vh: number }
 
 const PAD = 6;
@@ -42,7 +42,7 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
 /** 첫 주 배우기의 밝히기(DEC-214): 막지 않고, 아무 데나 누르면 닫힘(누른 것은 그대로 눌림). */
 export function LightsCoach({ s, run }: { s: GameState; run: Run }) {
   const c = lightsCoach(s);
-  const step = c && { id: `lights-${c.day}`, cands: [{ id: 'lights', target: c.target, text: c.text, guide: c.guide as CoachGuide }] };
+  const step = c && { id: `lights-${c.day}`, cands: [{ id: 'lights', target: c.target, text: c.text, over: c.over, requires: c.requires, guide: c.guide as CoachGuide }] };
   return <CoachMark step={step} soft onClose={() => run(dismissLightsCoach)} />;
 }
 
@@ -131,7 +131,9 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
   const bw = Math.min(vw - 24, 420);
   const left = Math.max(12, Math.min(vw - 12 - bw, hx + hw / 2 - bw / 2));
   const tail = Math.max(18, Math.min(bw - 18, hx + hw / 2 - left));
-  const bstyle = { left: `${left}px`, width: `${bw}px`, maxHeight: `${room}px`, '--tail': `${tail}px`, ...(down ? { top: `${hy + hh + gap}px` } : { bottom: `${vh - hy + gap}px` }) } as Record<string, string>;
+  // over: 대화 글을 가리지 않게 다른 요소(사진 아래 이름) 위에 둠
+  const over = cand.over ? document.querySelector(cand.over)?.getBoundingClientRect() : undefined;
+  const bstyle = over ? { left: `${Math.max(8, over.left)}px`, width: `${Math.max(200, x - Math.max(8, over.left) - gap - 8)}px`, bottom: `${vh - over.top + 6}px` } as Record<string, string> : { left: `${left}px`, width: `${bw}px`, maxHeight: `${room}px`, '--tail': `${tail}px`, ...(down ? { top: `${hy + hh + gap}px` } : { bottom: `${vh - hy + gap}px` }) } as Record<string, string>;
   const text = soft ? cand.text : cand.text === 'confirm' && elRef.current?.closest('.wf-cards[data-auto-pick="yes"]')
     ? COACH.autoConfirm : coachText(cand.text as CoachKey);
   const block = (k: string, t: number, l: number, ww: number, hhh: number) => (
@@ -141,7 +143,7 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
     <div class={soft ? 'coach soft' : 'coach'} data-stage={step.id} data-cand={cand.id} data-target={cand.target}>
       {!soft && [block('t', 0, 0, vw, y), block('b', y + h, 0, vw, vh - (y + h)), block('l', y, 0, x, h), block('r', y, x + w, vw - (x + w), h)]}
       <div class="coach-hole" style={{ top: `${hy}px`, left: `${hx}px`, width: `${hw}px`, height: `${hh}px` }} />
-      <div ref={bubbleRef} class={`coach-bubble ${down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
+      <div ref={bubbleRef} class={`coach-bubble ${over ? 'over' : down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
         <span class="coach-face" aria-hidden="true"><NpcFace who={cand.guide} size={48} /></span>
         <p class="coach-text">{coachParts(text).map((p, i) => (p.em ? <b key={i} class="coach-em">{p.t}</b> : p.t))}</p>
         {!soft && <button ref={skipRef} type="button" class="coach-skip" onClick={onClose}>{COACH.skip}</button>}

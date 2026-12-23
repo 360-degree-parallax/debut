@@ -94,6 +94,7 @@ import { pulseTabBadge, type Badge } from './badges';
 import { linkTabBadge } from './link-rooms';
 import { TutorialLock } from './TutorialLock';
 import { Coach, LightsCoach } from './Coach';
+import { FirstWeekLights } from './FirstWeekLights';
 import { groupVoteOpen } from '../core/naming';
 import { pendingLife } from '../core/life-night';
 import { songMeetingOpen } from '../core/song';
@@ -570,6 +571,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {dev}{saveMessage}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
       <LightsCoach s={s} run={run} />
+      <FirstWeekLights s={s} run={run} goWeek={() => goMenu('weekly')} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} />
       {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&tab!=='mail'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.filter(([t]) => t !== 'store' || !paidMode()).map(([t, label]) => {

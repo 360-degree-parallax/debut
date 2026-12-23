@@ -4,6 +4,7 @@
 .coach.soft .coach-bubble { pointer-events: none; padding-bottom: 12px; background: #1b1235; border: 1.5px solid var(--fl-mint); }
 .coach.soft .coach-bubble::before { background: #1b1235; border-color: var(--fl-mint); }
 .coach.soft .coach-bubble p.coach-text { color: #fff !important; }
+.coach.soft .coach-bubble.over::before { display: none; }
 .coach.soft .coach-em { color: var(--fl-mint); }
 .coach.soft .coach-hole::after { border-color: var(--fl-mint); }
 .coach-block { position: fixed; pointer-events: auto; touch-action: none; background: transparent; }

@@ -48,3 +48,15 @@ dialog.fw1 button.fw1-go:focus-visible { outline:2px solid #fff; outline-offset:
 dialog.fw1.fw1-final button.fw1-go { left:auto; right:max(2.7%,env(safe-area-inset-right)); bottom:5.5%; translate:none; width:clamp(160px,28vw,340px); }
 @media (max-width:720px) { .fw1-fans { right:max(3%,env(safe-area-inset-right)); bottom:calc(5.5% + clamp(44px,13dvh,62px) + 8px); } }
 @media (prefers-reduced-motion:reduce) { .fw1 * { animation:none !important; } }
+
+/* 하루 화면 안내 자리(guide)의 첫 LINK 열기 · 나중에: 어두운 장면 위에서 읽히게 한 줄로 */
+.df.df-day .df-todo .t4-link { margin:0; padding:0; border:0; }
+.df.df-day .df-todo .t4-prev { margin:0 0 6px; color:#fff; text-shadow:0 1px 8px #000c; }
+.df.df-day .df-todo .t4-acts { display:flex; gap:8px; margin:0; padding:0; list-style:none; }
+.df.df-day .df-todo .t4-acts .choice { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-height:44px; margin:0; padding:0 18px; border:1px solid var(--fl-mint); border-radius:12px; background:#1b1235f2; color:#fff; }
+.df.df-day .df-todo .t4-acts .choice .c-label { color:#fff; white-space:nowrap; }
+
+/* 수요일 「둘이」 고르기(FirstDuo): 화면 전체를 덮음 */
+.fw1-duo.fw1-duo.home-a { position:fixed !important; inset:0 !important; height:100dvh !important; max-width:none !important; margin:0 !important; z-index:40; overflow:auto; background:#0e0920; }
+.fw1-duo.home-a .hm-detail, .fw1-duo.home-a .hm-detail-body { margin:0; padding:0; border:0; background:transparent; height:100%; min-height:0; }
+.fw1-duo .wkd { height:100%; box-sizing:border-box; }

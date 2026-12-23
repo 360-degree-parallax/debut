@@ -48,4 +48,8 @@ export async function throughIntro(game, rotate) {
   await scene('d1.first-practice').locator('.fw-acts .choice').first().waitFor({state:'hidden'});
   await end('d1.first-practice');
   await end('d1.night');
+  // DEC-214 첫 주 배우기: 월요일 화면의 버튼 → 주간 일정 → HOME 탭으로 돌아옴
+  await game.locator('.fw1-go').click({timeout:8000});
+  await game.locator('.wkd-go').first().waitFor();
+  await game.locator('.mtabs button',{hasText:'HOME'}).click();
 }
