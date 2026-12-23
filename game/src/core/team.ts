@@ -78,7 +78,12 @@ export interface ConceptMeeting {
   board?: import('./album-board').Board;
   comeback: number;
   day: number;
-  step: 'center' | 'budget' | 'concept' | 'title' | 'done'; // budget = DEC-129 ② 제작 예산(새 저장만, budgetOn)
+  step: 'center' | 'budget' | 'concept' | 'title' | 'done'; // budget = DEC-129 ② 제작 예산(새 저장만, budgetOn). DEC-218: 콘셉트를 고른 뒤
+  /** DEC-218: 콘셉트를 정하기 전의 대표 신임(숨김) — 예산 결재를 예전 순서(예산 → 콘셉트)와 같게 판정 */
+  trustBefore?: number;
+  /** DEC-218: 「크게」가 여는 카드를 골랐음(결재돼야 확정) · 결재가 안 나 그 카드는 닫힘 */
+  extraWanted?: boolean;
+  extraNo?: boolean;
   cards: string[]; // 콘셉트 id(보통 3장)
   ceoPick: string; // 대표가 미는 카드(대표가 말로 밝힘)
   wants: Record<string, string>; // 멤버 id → 하고 싶은 카드(단톡에 말함)

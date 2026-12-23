@@ -21,13 +21,14 @@ const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.
 
 /** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 쉬기(활동 카드) */
 const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
-export function WeekPick({s,w,b,back,assign,want}:{s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
+export function WeekPick({s,w,b,back,assign,start,want}:{s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
   const label=BLOCKS[b]!.label;
   const options=blockOptions(s,w,R,b);
   const prev=blockView(s,w,R,b).act;
   // 반만 찬 날(미리 잡힌 오전)은 아직 안 고른 날로 봄 → 둘이부터
   const current=want&&options.some(o=>o.act.id===want&&!o.error)?want:!blockView(s,w,R,b).empty&&options.some(o=>o.act.id===prev&&!o.error)?prev:'';
   const [tab,setTab]=useState(()=>{
+    if(start!==undefined&&(start<3||options.some(o=>o.act.cat===start-1)))return start;
     const at=options.find(o=>o.act.id===current);
     return at?tabOf(at.act.cat,at.act.id):options.some(o=>o.act.id==='duo'&&!o.error)?1:0;
   });

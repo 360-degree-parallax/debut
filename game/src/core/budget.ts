@@ -1,5 +1,5 @@
 // DEC-129 ② 컴백 제작 예산(기본 · 보통 · 크게) + 대표 결재(품의). 화면 · 브라우저 API를 쓰지 않는다.
-// 흐름: 콘셉트 회의 ① 센터 → ②' 제작 예산 → ② 콘셉트 → ③ 타이틀. 기본은 결재 없이(지금의 자동 제작비 그대로), 보통 · 크게는 대표가 결재 · 보류 · 반려.
+// 흐름(DEC-218): 콘셉트 회의 ① 센터 → ② 콘셉트 → ②' 제작 예산 → ③ 타이틀. 기본은 결재 없이(지금의 자동 제작비 그대로), 보통 · 크게는 대표가 결재 · 보류 · 반려.
 // 판정은 눈에 보이는 것(잔고 · 제작비 · 신임 · 고정비 몇 달치)과 숨은 대표 성향으로. 성향은 반려 · 보류 말투로만 드러남. 신임은 숫자로 안 보임.
 // 반려 → 한 단계 낮춰 바로 다시 판정(크게 → 보통 → 기본). 보류 → 그 단계는 잠기고 낮은 단계를 다시 고름. 값은 rules.json budget(가안).
 import type { ActivityState, CycleRecord } from './activity';
@@ -45,7 +45,7 @@ export function recentSupport(st: GameState, R: Rules): { report: boolean; ceo: 
 export interface Verdict { verdict: BudgetVerdict; why: 'money' | 'months' | 'trust'; score: number }
 
 /** 공용 결재 입력: cost = 이번에 나가는 돈, bias = 이 안에 대한 대표 취향 점수(성향 · 규모 취향을 부르는 쪽이 더해 줌), extraFixed = 이 일로 매달 늘어나는 고정비. */
-export interface ApproveInput { cost: number; bias: number; extraFixed?: number }
+export interface ApproveInput { cost: number; bias: number; extraFixed?: number; /** 판정에 쓸 신임(없으면 지금 값) */ trust?: number }
 
 /**
  * 공용 대표 결재(품의) 판정(숨김 점수 포함, 화면으로 내보내지 않음). 제작 예산 · 숙소 · 팬 이벤트가 같이 씀(DEC-129 ② ④).
@@ -58,7 +58,7 @@ export function ceoApprove(st: GameState, inp: ApproveInput, R: Rules): Verdict 
   const left = st.company.balance - inp.cost;
   const fixed = Math.max(1, fixedPerMonth(st.company.tier, R, ensureOps(st).cuts) + dormUpkeep(st, R) + (inp.extraFixed ?? 0));
   const monthsT = clamp((left / fixed - A.monthsMid) / A.monthsSpan, -1, 1);
-  const trustT = clamp((st.company.trust - A.trustMid) / A.trustSpan, -1, 1);
+  const trustT = clamp(((inp.trust ?? st.company.trust) - A.trustMid) / A.trustSpan, -1, 1);
   const sup = recentSupport(st, R);
   const score = W.months * monthsT + W.trust * trustT + inp.bias
     + (sup.report ? B.support.report : 0) + (sup.ceo ? B.support.ceo : 0);
@@ -71,7 +71,7 @@ export function ceoApprove(st: GameState, inp: ApproveInput, R: Rules): Verdict 
 export function budgetVerdict(st: GameState, level: BudgetLevel, R: Rules): Verdict {
   if (!needsApproval(level)) return { verdict: 'approve', why: 'money', score: 1 };
   const W = R.budget.style[ceoStyleOf(st) as BudgetStyle] ?? R.budget.style['실리'];
-  return ceoApprove(st, { cost: productionCostAt(st, level, R), bias: level === 'normal' ? W.normal : W.big }, R);
+  return ceoApprove(st, { cost: productionCostAt(st, level, R), bias: level === 'normal' ? W.normal : W.big, trust: st.team?.meeting?.trustBefore }, R);
 }
 
 const ceoLine = (st: GameState, verdict: BudgetVerdict, why: Verdict['why'], level: BudgetLevel): string => {
@@ -87,7 +87,7 @@ export function settleBasic(st: GameState): void {
   if (!mt || mt.step !== 'budget') return;
   mt.budget = { asked: 'basic', level: 'basic', verdict: null, day: st.day };
   delete mt.budgetHeld;
-  mt.step = 'concept';
+  mt.step = mt.chosen ? 'title' : 'concept';
 }
 
 /** 단계 하나를 올림(기본은 바로). 결재 → 그 단계 · 반려 → 낮춰 바로 다시 판정 · 보류 → 그 단계 잠그고 다시 고르기. 막히면 글을 돌려줌. */
@@ -100,7 +100,7 @@ export function submitBudget(st: GameState, level: BudgetLevel, R: Rules): strin
     mt.lines.push(BUDGET_TEXT.basic);
     mt.budget = { asked: 'basic', level: 'basic', verdict: null, day: st.day };
     delete mt.budgetHeld;
-    mt.step = 'concept';
+    mt.step = mt.chosen ? 'title' : 'concept';
     return null;
   }
   let cur = level as BudgetLevel;
@@ -123,7 +123,7 @@ export function submitBudget(st: GameState, level: BudgetLevel, R: Rules): strin
   mt.budget = { asked: level, level: cur, verdict: cur === 'basic' ? first.verdict : 'approve', day: st.day };
   delete mt.budgetHeld;
   if (levelRule(cur, R).extraCard && mt.extra && !mt.cards.includes(mt.extra)) mt.cards.push(mt.extra); // 크게: 카드 한 장 더
-  mt.step = 'concept';
+  mt.step = mt.chosen ? 'title' : 'concept';
   return null;
 }
 

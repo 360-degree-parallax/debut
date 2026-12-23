@@ -1,9 +1,8 @@
-import {takeWeekPick,WEEK_PICK_EVENT} from './shell-nav';
 // 주간 일정 두 화면(DEC-196, 2026-12-22 사용자 확정): 일주일 보기 · 활동 고르기. 개인 연습 설정 · 주말 고르기.
 // 규칙은 core/week-blocks.ts(블록 → 실제 날짜 칸), 예상은 core/week-preview.ts(성공 가정, 저장 안 바꿈). 화면은 고른 것을 보여 주고 저장만 부른다.
 import {createContext} from 'preact';
 import type {ComponentChildren} from 'preact';
-import {useEffect,useContext,useState} from 'preact/hooks';
+import {useContext,useState,useEffect} from 'preact/hooks';
 import {R,F} from '../game';
 import type {GameState} from '../core/model';
 import {pairKey} from '../core/model';
@@ -31,6 +30,7 @@ import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {artOf} from './StudioWeek';
 import {WeekPick} from './WeekPick';
+import {WEEK_PICK_EVENT,takeWeekPick} from './shell-nav';
 import {headline,num} from './week-delta';
 import './week-blocks.css';
 import './week-duo.css';
@@ -74,8 +74,10 @@ export function WeekBlocks(p:WeekBlocksProps){
   const [placed,setPlaced]=useState(-1);
   const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
   const [block,openBlock]=useState(-1);
-  // 다른 화면(팀 기록 · 회의실)이 「이 날, 이 활동」을 골라 둔 채로 열 때
-  const [want,setWant]=useState<string>();
+  const [error,setError]=useState('');
+  const [help,setHelp]=useState(false);
+  // 다른 화면이 고를 칸을 미리 정해 열 때(DEC-219 열흘 전 = 탭, DEC-225 팀 기록 = 날과 활동)
+  const [start,setStart]=useState<number>(),[want,setWant]=useState<string>();
   useEffect(()=>{
     const take=()=>{
       const k=takeWeekPick();
@@ -83,16 +85,17 @@ export function WeekBlocks(p:WeekBlocksProps){
       const open=BLOCKS.map((_,b)=>({b,v:blockView(s,w,R,b)})).filter(x=>!x.v.past&&!x.v.fixed);
       const to=typeof k==='object'?open.find(x=>x.b===k.day):open.find(x=>x.v.empty>0)??open[0];
       if(!to)return;
-      setWant(typeof k==='object'?k.act:k==='pop'?'letter':'joint');openBlock(to.b);
+      if(typeof k==='object')setWant(k.act);else setStart(k==='pop'?4:2);
+      openBlock(to.b);
     };
-    window.addEventListener(WEEK_PICK_EVENT,take);take();
-    return ()=>window.removeEventListener(WEEK_PICK_EVENT,take);
+    addEventListener(WEEK_PICK_EVENT,take);
+    take();
+    return ()=>removeEventListener(WEEK_PICK_EVENT,take);
   },[s,w]);
-  const [error,setError]=useState('');
-  const [help,setHelp]=useState(false);
   useBack('today',block>=0?()=>openBlock(-1):undefined,3);
-  if(block>=0)return <WeekPick s={s} w={w} b={block} want={want} back={()=>{setWant(undefined);openBlock(-1)}}
-    assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setWant(undefined);setPlaced(block);put(r.next);openBlock(-1);return ''}}/>;
+  const closeBlock=()=>{setStart(undefined);setWant(undefined);openBlock(-1)};
+  if(block>=0)return <WeekPick s={s} w={w} b={block} start={start} want={want} back={closeBlock}
+    assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);closeBlock();return ''}}/>;
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);

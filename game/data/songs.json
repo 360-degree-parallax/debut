@@ -4,6 +4,9 @@
   "songs": [
     {
       "id": "station",
+      "art": "activity-cards/S09.webp",
+      "artRevised": "activity-cards/S03.webp",
+      "audio": null,
       "title": "정류장",
       "line": "짧은 두 마디를 네 사람이 차례로 건네고, 마지막에는 넷이 함께 부르는 곡.",
       "good": "첫 청취에 후렴이 남아요. 첫 소절을 누구한테 줄지가 인상을 바꿉니다.",
@@ -41,6 +44,9 @@
     },
     {
       "id": "glass",
+      "art": "activity-cards/C13.webp",
+      "artRevised": "activity-cards/A06.webp",
+      "audio": null,
       "title": "유리 바닥",
       "line": "마지막 후렴의 반주가 한 박 빠지고 전조하면서 한 사람의 목소리가 드러나는 곡.",
       "good": "마지막 한 소절이 강해요. 거기서 라이브 분위기가 갈릴 겁니다.",
@@ -93,7 +99,7 @@
       "lineHead": "후렴",
       "goodHead": "귀에 남는 부분",
       "burdenHead": "신경 쓸 부분",
-      "pick": "이 곡으로 결정"
+      "pick": "이 곡으로 데뷔"
     },
     "arrange": {
       "head": "편곡 고르기",

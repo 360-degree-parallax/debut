@@ -18,6 +18,7 @@ import { skillGains } from './team-view';
 import { VnStage } from './VnStage';
 import { SKILL_LABEL } from '../core/labels';
 import { calOf, weekday as weekdayOf } from '../core/calendar';
+import { Article, Showcase } from './road/Showcase';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const T = STAGE_TEXT.ui;
@@ -358,6 +359,9 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
 /** 오늘 무대 화면(A · B · C1). ActivityOverlay가 부름. */
 export function ShowOverlay({ s, run }: { s: GameState; run: Run }) {
   const t = s.activity!.today!;
+  // DEC-219 쇼케이스는 전용 화면, 데뷔 쇼케이스 뒤에는 첫 기사 사진
+  if (t.step === 'article') return <Article s={s} t={t} run={run} ok={T.leave} />;
+  if (t.kind === 'showcase' && (t.step === 'live' || t.step === 'cut')) return <Showcase s={s} t={t} run={run} label={T.showcase} ok={T.leave} />;
   if (t.step === 'seat') return <Seat s={s} t={t} run={run} />;
   if (t.step === 'locker') return <Locker s={s} t={t} run={run} />;
   if (t.step === 'backstage') return <Backstage s={s} t={t} run={run} />;

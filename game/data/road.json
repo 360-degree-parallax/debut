@@ -1,0 +1,68 @@
+{
+  "_about": "DEC-219 「데뷔까지」 화면 글 · 그림. 새 글은 초안(_todo: codex).",
+  "_todo": "codex — text 전부와 backstage.before · showcase.says",
+  "art": {
+    "mockBg": "scene/portrait/practice-room.webp",
+    "takeBg": "scene/portrait/recording-booth.webp",
+    "takePic": "activity-cards/S03.webp",
+    "backstage": "art/story/w13.webp",
+    "big": { "T01": "art/story/week2/song-2.webp", "T02": "art/story/week2/rest-1.webp", "T03": "activity-cards/C05.webp", "T20": "activity-cards/S07.webp" },
+    "showcasePos": { "great": "50% 20%", "success": "fit", "fail": "50% 16%", "botch": "50% 30%" },
+    "showcase": { "great": "art/story/monthly-great.webp", "success": "activity-cards/A09.webp", "fail": "art/story/w104.webp", "botch": "art/story/delay.webp" },
+    "article": {
+      "good": ["art/story/w104.webp", "art/story/monthly-great.webp", "activity-cards/S10.webp"],
+      "low": ["art/story/w104.webp", "art/story/w13.webp", "art/story/monthly-close-pass.webp"]
+    }
+  },
+  "slots": { "plainVocal": "보컬", "vocal": "후렴", "dance": "춤", "ending": "엔딩", "extra": "+화음" },
+  "mock": {
+    "title": "열흘 뒤 데뷔 평가",
+    "weak": "{축:이/가} 아직 안 맞아요",
+    "fit": "본업은 이대로면 돼요",
+    "seatsEmpty": "객석은 아직 비어 있어요",
+    "seatsFull": "객석은 채워졌어요",
+    "seatHint": "밖에 나가 얼굴을 알리면 채워져요",
+    "go": "이번 주에 {일정} 보기"
+  },
+  "take": { "sang": "{이름:이/가} 첫 소절을 불렀어요", "full": "노래가 끝까지 채워졌어요" },
+  "backstage": {
+    "tag": "무대 5분 전",
+    "ask": "누구 옆에 앉을까요?",
+    "before": {
+      "T02": "태건 옆에 앉았다.",
+      "T03": "도하 옆에 앉았다."
+    },
+    "other": "{이름} 옆에 앉았다.",
+    "up": "{이름} 의욕 +{n}",
+    "go": "무대로"
+  },
+  "eval": {
+    "skill": "실력",
+    "pop": "인기",
+    "skip": "결과만 보기",
+    "next": "다음",
+    "empty": "객석이 아직 비어 있어요",
+    "todo": "그동안 맞출 것",
+    "weak": "{축:을/를} 맞춰야 해요",
+    "seats": "객석을 채워야 해요",
+    "moved": "통과 기준 {n} → {m}"
+  },
+  "showcase": {
+    "first": "첫 무대",
+    "again": "컴백 쇼케이스",
+    "says": {
+      "great": ["방금 후렴 누구야", "네 명 다 이름 알려 줘", "벌써 따라 부르는 중"],
+      "success": ["첫 무대 잘 봤어요", "다음 무대도 갈게요", "노래 좋다"],
+      "fail": ["긴장한 게 보였어", "다음엔 더 잘할 거야", "조금 아쉽다"],
+      "botch": ["괜찮은 거야?", "멈췄을 때 마음 졸였어", "기다릴게"]
+    }
+  },
+  "article": {
+    "tag": "데뷔 쇼케이스",
+    "title": "첫 기사에 실릴 사진이에요",
+    "desc": "고른 사진이 PULSE에 올라가고 팬들이 답글을 달아요",
+    "pick": "이 사진으로",
+    "photo": "사진 {n}",
+    "posted": "PULSE에 올라갔어요"
+  }
+}
