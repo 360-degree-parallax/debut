@@ -3,7 +3,7 @@ import {newGame} from '../src/core/setup';
 import {RULES as R,TEST_FIXTURE as F} from '../src/core/config';
 import {ensureChat} from '../src/core/chat';
 import {startContact,contactOptions,contactView,answerContact,dueContact} from '../src/core/contact-flow';
-import {monthRooms,publicFollow} from '../src/core/contact-month';
+import {monthRooms,publicFollow,snapshot} from '../src/core/contact-month';
 import type {GameState} from '../src/core/model';
 
 function state(day=58){
@@ -50,6 +50,22 @@ describe('9~12주차 확정 연락',()=>{
       });
     }
   }
+  it('초안 첫 문구 대신 실제 두 번째 답장과 영상 열람을 사용한다',()=>{
+    const s=state();
+    const t=startContact(s,'card',32*1440)!;
+    t.read=true;
+    t.lines.push({from:'T01',text:'걔가 진짜 저희 회사에 오디션 보고 싶다고 해서요',at:t.at});
+    expect(snapshot(s)).toMatchObject({clip:'',apply:'1'});
+    t.status='done';
+    expect(snapshot(s).clip).toBe('1');
+    const letter={...t,room:'T02',life:'free-letter',chosen:['r1','close']};
+    s.chat!.threads.push(letter);
+    expect(snapshot(s).draft).toBe('');
+    for(const [i,value] of ['a','b','c'].entries()){
+      letter.chosen=['r'+i,'follow'];
+      expect(snapshot(s).draft).toBe(value);
+    }
+  });
   it('평가 카드 확인, 발표 및 연장 분리',()=>{
     const s=state(77);
     play(s,'draft',2,0);

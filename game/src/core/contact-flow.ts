@@ -134,6 +134,7 @@ export function answerContact(s:GameState,t:ChatThread,id:string,at:number){
     t.turn=-1;t.status='done';
     ch.threads.push(next);
     advance(next,at);
+    if(monthRooms[sid]&&next.turn===-1)mark(s,sid+':done');
   }else {
     advance(t,at);
     if(monthRooms[sid]&&t.turn===-1){

@@ -399,7 +399,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const added = after ? heldLines(after.lines, before) : 0;
     if(isContact(t)&&previous!==s.chat?.seq){
       const next=s.chat?.threads.at(-1);
-      if(next?.life===t.life&&next&&next.room!==room)openRoom?.(next.room);
+      if(next?.life===t.life&&next&&arrived(s,next)&&next.room!==room)openRoom?.(next.room);
     }
     if (added && t.tpl!==LINK_THREAD) setTyping({ id: t.id, hide: added });
     const mine = after ? after.lines.findIndex((l, i) => i >= before && l.from === 'manager' && l.kind !== 'note') : -1;

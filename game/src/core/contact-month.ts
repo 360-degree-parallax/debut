@@ -7,7 +7,7 @@ import type {ChatThread} from './chat-model';
 const rows=new Map<number,string>();
 for(const row of (first+'\n'+last).split('\n')){
   const sep=row.indexOf(':');
-  rows.set(Number(row.slice(0,sep)),row.slice(sep+1));
+  rows.set(Number(row.slice(0,sep)),row.slice(sep+1).replace(/^_ \*(.+)\*$/,'_ $1'));
 }
 const read=(a:number,b=a)=>{
   const lines:string[]=[];
@@ -65,14 +65,16 @@ export function snapshot(s:GameState):Vars{
   const f=s.opening?.t4?.flags??{};
   const history=(room:string)=>s.chat!.threads.filter(t=>t.room===room&&t.read&&t.at<=s.day*1440+s.minute&&t.at<56*1440)
     .flatMap(t=>t.lines.map(l=>l.text)).join('\n');
-  const sj=history('T01'),tk=history('T02');
+  const sj=history('T01');
+  const letter=s.chat!.threads.find(t=>t.life==='free-letter'&&t.chosen.includes('follow'));
+  const card=s.chat!.threads.find(t=>t.life==='side:card'&&t.read);
   return {
-    clip:/체육관|둘이 춤추/.test(sj)?'1':'',
-    apply:/친구.{0,24}(지원|오디션)|우리 회사.{0,12}지원/.test(sj)?'1':'',
+    clip:card?.status==='done'||/체육관 영상 보기/.test(sj)?'1':'',
+    apply:card?.lines.some(l=>l.text.includes('저희 회사에 오디션'))?'1':'',
     camera:/카메라 예선|같은 날 오디션/.test(sj)?'1':'',
-    draft:/잘 지내셨|안부라도/.test(tk)?'a':/날짜.{0,10}(나오|정해)/.test(tk)?'b':/긴 글|메일로 보내/.test(tk)?'c':'',
+    draft:letter?.chosen[0]==='r0'?'a':letter?.chosen[0]==='r1'?'b':letter?.chosen[0]==='r2'?'c':'',
     photo:f['s:w10.link']??'',shoes:f['s:w09']??'',
-    paid:s.chat!.threads.some(t=>t.life==='side:school'&&t.status==='done'&&t.read&&t.lines.some(l=>/입금됐|입금됐어요|공연비 받았/.test(l.text)))?'1':'',
+    paid:s.chat!.threads.some(t=>t.room==='T20'&&t.read&&t.lines.some(l=>/공연비.{0,12}(입금됐|받았|들어왔)|학교.{0,10}입금됐/.test(l.text)))?'1':'',
     backup:['chief','ceo','T02'].find(k=>has(s,'backup:'+k))??'',
     public:profile(s)?'1':'',dance:published(s,/안무|댄스|춤 영상/)?'1':'',
     prev:['0','1','2'].find(i=>has(s,'draft:answer:'+i))??'0'
