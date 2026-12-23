@@ -853,7 +853,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화) · 관계 장면(B01~B18)이 저절로 뜨면 쉼 · 확인으로 닫음
   const closeLife = async () => {
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 30; i++) { // DEC-221: 운동대회 생중계 · 가면 녹화는 눌러 넘기는 단계가 여럿
       await adv(); // 비주얼 노벨: 마지막 줄 뒤에야 선택지가 뜸
       if (!(await page.locator('.modal :is(.life-exit, .life-annual, .life-bond)').count())) break;
       const opt = page.locator('.modal :is(.life-exit, .life-bond) .opt:not([disabled])');
@@ -2023,6 +2023,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.sd-draw').count()) { await page.locator('.sd-draw').click(); await page.locator('.sd-draw').click(); await rec('순위 발표 결과'); }
   if (await page.locator('.sd-win, .sd-lose').count()) await page.locator('.sd-win .sd-skip, .sd-lose .sd-go').click();
   await dev(page, '활동 끝까지(결산)'); await closeLife();
+  // DEC-221: 월말을 지나며 회사 제안(살림 · 투자 · 이사)이 뜨면 모든 창보다 앞 → 고르고 도장이 끝나 닫히길 기다림
+  if (await page.locator('.modal .co-scene').count()) {
+    await page.locator('.modal .co-choice').first().click();
+    await page.locator('.modal .co-scene').waitFor({ state: 'detached', timeout: 5000 });
+    await closeLife();
+  }
   await rec(await page.locator('.axs.act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
   // 탈퇴 조건(life.exit)이 느슨해 위 날짜 건너뛰기에서 멤버가 나가면 남은 멤버가 2명 미만 → 시험 단추가 잠김(밸런스 결과, 화면 문제 아님)
