@@ -10,6 +10,9 @@
 .wrap.app .modal-card .mbook.rp :is(.rp-memo, .rp-ceolines, .rp-q, .rp-title, .rp-promo) :is(p, li, span), .wrap.app .modal-card .mbook.rp :is(.rp-title, .rp-promo, .rp-q) { color: #fff; }
 .wrap.app .modal-card .mbook.rp .rp-memo p.rp-carry { color: var(--fl-coral); }
 .rp-screen { position: absolute; inset: 0; container-type: size; overflow: hidden; }
+/* 바깥의 section 모양(테두리 · 여백 · 바탕)을 걷음 */
+.wrap.app .modal-card .mbook.rp section.rp-screen { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.wrap.app .modal-card .mbook.rp section.rp-screen.rp-news { padding: 10px; }
 .rp-stage { --u: min(100cqw / 993, 100cqh / 459); position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 993); height: calc(var(--u) * 459); transform: translate(-50%, -50%); }
 .rp-stage > * { position: absolute; box-sizing: border-box; }
 .rp-desk, .rp-office { position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; }
