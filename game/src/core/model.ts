@@ -303,6 +303,8 @@ export interface GameState {
   group: { name: string; popularity: number; fandom: number; opinion: number };
   encoreOpen?: boolean;
   oneSong?: import('./one-song').Bookmark;
+  /** DEC-222 마무리 화면에서 어디까지 봤는지(선택 칸). */
+  finale?: import('./finale').FinaleState;
   weeklyRecord?: import("./weekly-record").WeeklyRecord;
   company: {
     name: string; balance: number; trust: number; tier: string; ceoStyle: string; // 잔고(DEC-058) · 신임(이름 가안, C1)
