@@ -23,6 +23,9 @@ const fill = (s: string, v: Record<string, string>) => s.replace(/\{([^}]+)\}/g,
   .replace(/([가-힣])와\(과\)/g, (_, c: string) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와'));
 const full = (p: string) => (hasArt(p) ? p : null);
 
+/** 좋아한 반응 그림. 생일 그림의 케이크가 선물로 보이지 않게, 웃는 그림이 따로 있는 멤버는 그걸 씀(전용 그림이 오면 바꿈). */
+const GLAD: Record<string, string> = { T02: 'activity-cards/C09.webp', T03: 'activity-cards/C01.webp', T20: 'activity-cards/T03.webp' };
+
 type Done = { r: GiftResult; tag: string; rapport: number; mental: number };
 
 export function GiftScreen({ s, id, run, close }: { s: GameState; id: string; run: (f: (x: GameState) => unknown) => void; close: () => void }) {
@@ -58,7 +61,7 @@ export function GiftScreen({ s, id, run, close }: { s: GameState; id: string; ru
 
 /** 반응: 좋아함 = 상자를 든 그림, 보통 = 앉아서 보는 그림, 싫어함 = 표정. */
 function Reaction({ d, id, name, close }: { d: Done; id: string; name: string; close: () => void }) {
-  const pic = d.r.r > 0 ? full(`art/story/bday-${id}.webp`) : d.r.r === 0 ? full(`art/story/settle-${id}.webp`) : null;
+  const pic = d.r.r > 0 ? full(GLAD[id] ?? `art/story/bday-${id}.webp`) : d.r.r === 0 ? full(`art/story/settle-${id}.webp`) : null;
   const bust = pic ? null : vnBust(id, d.r.r < 0 ? 'sad' : undefined)?.src ?? standArt(id);
   const q = d.r.text.match(/「([^」]+)」/);
   const title = q ? q[1]! : d.r.text;

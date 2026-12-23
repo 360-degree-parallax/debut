@@ -94,3 +94,9 @@
 .wrap.app .store146 .sh-buy b small, .wrap.app .store146 .sh-buy .benefits b small { background: #ffffff1f !important; }
 .wrap.app:has(:is(.store146, .sh-att)) > header.hm-head.ux-head { background: #140b22 !important; color: #f2ecff; border-color: #ffffff1f; }
 .wrap.app:has(:is(.store146, .sh-att)) > header.hm-head :is(button, button *, .hm-day *, span, b) { color: #f2ecff !important; }
+/* 「이번 주 더 보기」 안의 옛 보라 글 */
+.wrap.app .studio .wx.wx :is(.st-row > b, .st-week > small, .st-sec > small, .st-sec > b, .st-sec > p) { color: #d5c9ea !important; }
+.wrap.app .store146 .sh-buy strong { background: #120c24b0 !important; }
+.wrap.app .store146 nav .scene { gap: 8px; }
+.wrap.app .store146 nav .scene small { margin-left: 6px; }
+.wrap.app:has(:is(.store146, .sh-att)) > header.hm-head :is(.sb-vg, .sb-vg *, .sb-gem, .sb-gem *, svg, em, i) { color: #f2ecff !important; opacity: 1; }
