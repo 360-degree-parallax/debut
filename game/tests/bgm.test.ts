@@ -26,17 +26,17 @@ describe('bgm', () => {
     s.phase = 'night';
     expect(situationOf(s, false)).toBe('night');
   });
-  it('후보 곡은 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀 · 30곡(멤버 테마 4곡 포함) 모두 어느 상황엔 나옴', () => {
+  it('후보 곡은 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀 · 22곡(멤버 테마 4곡 포함) 모두 어느 상황엔 나옴', () => {
     const all = new Set(Object.values(cfg.map).flat());
-    expect(all.size).toBe(30);
+    expect(all.size).toBe(22);
     for (const n of all) expect(Object.keys(cfg.loops)).toContain(n);
-    const night = cfg.map.night;
-    expect(night.length).toBeGreaterThan(1);
+    const field = cfg.map.field;
+    expect(field.length).toBeGreaterThan(1);
     const have = new Set(all);
-    expect(trackFor('night', have, cfg.map, cfg.fallback, 0)).toBe('night');
-    expect(night.map((_, d) => trackFor('night', have, cfg.map, cfg.fallback, d))).toEqual(night);
-    expect(trackFor('night', have, cfg.map, cfg.fallback, night.length)).toBe('night');
-    expect(trackFor('night', new Set(['night', night[2]!]), cfg.map, cfg.fallback, 1)).toBe(night[2]);
+    expect(trackFor('field', have, cfg.map, cfg.fallback, 0)).toBe('field');
+    expect(field.map((_, d) => trackFor('field', have, cfg.map, cfg.fallback, d))).toEqual(field);
+    expect(trackFor('field', have, cfg.map, cfg.fallback, field.length)).toBe('field');
+    expect(trackFor('field', new Set(['field', field[2]!]), cfg.map, cfg.fallback, 1)).toBe(field[2]);
     expect(trackFor('home', have, cfg.map, cfg.fallback, -3)).toBe('home');
   });
   it('곡이 하나도 없으면 null(조용히)', () => {

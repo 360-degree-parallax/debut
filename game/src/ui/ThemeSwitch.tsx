@@ -52,6 +52,13 @@ export function MusicCredits() {
     <details class="music-credits" style={{display:'block',height:'auto',padding:'10px 0',lineHeight:1.6}}>
       <summary style={{cursor:'pointer'}}>음악 제작진과 라이선스</summary>
       <p>DEBUT 오리지널 음악</p>
+      <p>Salamander Grand Piano V3 · Alexander Holm<br/>
+        타이틀 곡의 <a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html" target="_blank" rel="noopener noreferrer">피아노 샘플</a>. 음높이와 음색을 조정해 믹싱했습니다.{' '}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>
+      </p>
+      <p>Upright Piano KW · Spanish Classical Guitar (FreePats) · VSCO 2 Community Edition (Versilian Studios)<br/>
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>
+      </p>
       <p>Salamander Grand Piano V2 · Alexander Holm<br/>
         <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener noreferrer">피아노 샘플</a>을 리샘플링하고 게임 음악에 믹싱했습니다.{' '}
         <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>

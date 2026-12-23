@@ -136,6 +136,7 @@ def piano(notes,total,R,rel=.28,vt=.73,relnoise=False):
     return buf
 def onset(x):
     k=int(np.argmax(np.abs(x).max(1)>.05*np.abs(x).max()));return max(0,k-40)
+KW_CENT={30:-36,33:-18,36:-24,39:-8,42:-12}   # 녹음이 원래 낮은 저음(측정, 센트)
 def upright(notes,total,R):
     """건반마다 녹음 하나만 써서 세기에 따라 음색이 갑자기 바뀌지 않게 하고(세기는 크기와 밝기로), 건반마다 크기를 고르고, 다시 칠 때 앞 울림을 천천히 줄임"""
     buf=np.zeros((int((total+7)*SR),2),'float32');lev={};prep={}
@@ -154,7 +155,7 @@ def upright(notes,total,R):
         for z,w in((pick(R,n,40 if n<68 else 110),1),):   # 고음은 울림이 긴 쪽 녹음
             k=int(z.get('pitch_keycenter',60));assert abs(n-k)<=4,(n,z['f'])
             x,L=smp(z);want=-11.5-max(0,n-72)*.18   # 건반 사이 크기 고르기
-            y=shift(x,n-k,(e-t+fade*4)*SR).copy()*10**((want-L)/20)
+            y=shift(x,n-k-KW_CENT.get(k,0)/100,(e-t+fade*4)*SR).copy()*10**((want-L)/20)
             c=int((e-t)*SR)
             if c<len(y):y[c:]*=np.exp(-np.arange(len(y)-c)/SR/fade*2.2)[:,None]
             f0=440*2**((n-69)/12);y=sosfilt(butter(2,max(1300,1.9*f0)*(.7+.45*v/127),'low',fs=SR,output='sos'),y,axis=0)  # 펠트처럼 타건을 둥글게
