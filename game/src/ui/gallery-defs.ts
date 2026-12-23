@@ -13,9 +13,14 @@ import { castArt } from './link-cast';
 import { photos } from './link-frames';
 import { general, hobbies } from './StoryArt';
 import { takeArt } from './new-art';
+import BDAY from '../../data/birthday.json';
+import { BIRTHDAY_CAST, photoIdOf } from '../core/birthday';
+import { vnBust } from './vn-art';
 
 export interface GalleryDef {
   id: string; image: string; who: string; title: string; source: string; group: boolean;
+  /** 투명 상반신 뒤에 까는 배경 */
+  bg?: string;
 }
 const M = ['T01', 'T02', 'T03', 'T20'] as const;
 const live = (key: string) => 'art/link-live/' + key + '.webp';
@@ -48,6 +53,16 @@ export const GALLERY: GalleryDef[] = [
   // DEC-225 팀 기록 「완성한 포스터」(꾸미기 전용, 그림은 data/poster.json)
   ...STAGES.flatMap(x=>Object.entries(x.art).map(([who,image])=>({id:posterId(who,x.id),image,who,title:'완성한 포스터',source:'팀 기록',group:false}))),
 ];
+/** 생일 하루 묶음(DEC-232): 00:00 · 14:00 · 저녁. 해마다 따로 남음(10년 치). */
+const BDAY_DEFS: GalleryDef[] = BIRTHDAY_CAST.flatMap((who) => Array.from({ length: 10 }, (_, year) => {
+  const def = (at: 'eve' | 'noon' | 'evening', time: string, image: string, bg?: string): GalleryDef => ({
+    id: photoIdOf(who, year, at), image, who, source: '생일', group: false, ...(bg ? { bg } : {}),
+    title: (year ? BDAY.ui.galleryLater.replace('{n}', String(year + 1)) : BDAY.ui.gallery).replace('{시각}', time),
+  });
+  const bust = vnBust(who)?.src ?? story('bday-' + who);
+  return [def('eve', '00:00', bust, story('dorm-night')), def('noon', '14:00', bust, 'scene/portrait/practice-room.webp'), def('evening', '20:00', story('bday-' + who))];
+}).flat());
+GALLERY.push(...BDAY_DEFS);
 const BY_ID = new Map(GALLERY.map((d) => [d.id, d]));
 export const galleryDef = (id: string): GalleryDef | undefined => BY_ID.get(id);
 

@@ -1,3 +1,4 @@
+import { holdForBirthday } from './birthday-gate';
 import { turnPage } from './chapter';
 // 실시간 재화(DEC-147) 화면: 상태줄 칩 + 하루를 못 시작할 때 뜨는 모달.
 import { useEffect, useState, useLayoutEffect, useRef } from 'preact/hooks';
@@ -89,6 +90,7 @@ function VigorModal({ info, s, onClose }: { info?: boolean; s?: GameState; onClo
 export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, f: (x: GameState) => void): void {
   const day=s.day;
   if (!tryStartDay(day+1,true)) return;
+  if (holdForBirthday(s, run, () => gateDay(s, run, f))) return; // DEC-232: 자정 톡 · 저녁 케이크가 먼저(회차 제목 암전보다 앞)
   const advance=()=>run(x=>{
     if(x.day!==day || !tryStartDay(day+1,true))return;
     f(x);
