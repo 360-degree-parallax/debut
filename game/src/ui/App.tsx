@@ -115,7 +115,7 @@ const NewsPane = lazyComp(() => import('./Feed').then((m) => m.NewsPane), 1);
 const MePane = lazyComp(() => import('./Me').then((m) => m.MePane), 1);
 const Storefront = lazyComp(() => import('./Office').then((m) => m.Storefront), 1);
 const EvalScene = lazyComp(() => import('./EvalScene').then((m) => m.EvalScene));
-const MockEval = lazyComp(() => import('./MockEval').then((m) => m.MockEval));
+const MockEval = lazyComp(() => import('./road/Mock').then((m) => m.Mock));
 const Casting = lazyComp(() => import('./Opening').then((m) => m.Casting));
 const FirstDayTeam = lazyComp(() => import('./Opening').then((m) => m.FirstDayTeam));
 const FixedIntro = lazyComp(() => import('./Opening').then((m) => m.FixedIntro));

@@ -74,6 +74,10 @@ export interface SongState {
 }
 
 export interface SongDef {
+  /** DEC-218 화면 그림 · 미리 듣기 파일(public/audio/** · 없으면 null) */
+  art?: string;
+  artRevised?: string;
+  audio?: string | null;
   id: string; title: string; line: string; good: string; caution: string; strength: string;
   originalNote: string; reviseNote: string; reviseNeedsExtra: boolean;
   check: { axis: SkillId; who: 'ending' | 'all' };

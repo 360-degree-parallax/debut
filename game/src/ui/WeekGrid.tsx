@@ -19,7 +19,6 @@ import {firstWeekend} from '../core/first-week08';
 import {useState,useRef,useLayoutEffect,useEffect} from 'preact/hooks';
 import {act,R} from '../game';
 import {WeekBlocks} from './WeekBlocks';
-import {weekendModel} from './WeekendPlanFor';
 
 import {WeekendInviteSheet} from './PersonalWeekend';
 import {runWeek} from './week-run';
@@ -128,7 +127,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     saveFocus={f=>{let e='';run(x=>{e=act.week.focus(x,f)});return e}}
     confirm={startWeek} confirmLabel={weekLabel} sealed={sealed}
     changeLock={w.plan?()=>unlock(sealed?w.week:undefined):undefined}
-    detail={()=>setCellMode(true)} more={more?{label:moreTitle!,open:()=>openTools(true)}:undefined} weekend={s.day<7?weekendModel(s,run):undefined}
+    detail={()=>setCellMode(true)} more={more?{label:moreTitle!,open:()=>openTools(true)}:undefined}
     notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/>
     {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}</>;
   if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put}

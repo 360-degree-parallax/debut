@@ -394,6 +394,8 @@ describe('DEC-117: 그룹 이름(DAY 1) · 팬덤 이름(DAY 5) · 네 명 합�
     expect(R.opening.fixed4.fandomNameDay).toBe(4);
     for (let d = 0; d < 4; d++) { clearUrgent(st); act.start(st); act.finishAll(st); clearUrgent(st); nextDay(st); }
     expect(st.day).toBe(4);
+    expect(fandomNameDue(st, R)).toBe(false); // DEC-218: 데뷔 전에는 안 나옴
+    st.company.debutDay = st.day;
     expect(fandomNameDue(st, R)).toBe(true);
     // 안 짓고 하루를 끝냄 — 막지 않음
     clearUrgent(st); act.start(st); act.finishAll(st); clearUrgent(st);

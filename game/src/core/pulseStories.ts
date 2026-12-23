@@ -4,6 +4,9 @@ import type {Publish} from './personal-pulse';
 
 // 명부와 실제 활동을 분리한다. 기존 여덟 계정은 이전 회차의 관심 등록을 이어받는다.
 const records = [...book.fans,
+  {id:'bible:springbreak',nick:'봄방학',handle:'spring_days_03',bio:'드라마 몰아보기'},
+  {id:'bible:summer',nick:'여름이었다',handle:'summer_lane',bio:'러너드 / 요즘 야구 / 가끔 드라마 / 남도하 뭐 뜨면 제발 아무나 좀 알려주세요'},
+  {id:'bible:print',nick:'오후네시',handle:'four_pm_print',bio:'성인 / 잡덕 / 거래계 겸용 / 현수막·배너·등신대 문의 DM / 연예기획사 아닙니다'},
   {id:'bible:classmate',nick:'안준희동창',handle:'jh_classmate',bio:'본인 허락 맡았습니다'},
   {id:'bible:morningcall',nick:'모닝콜',handle:'call_me_tg',bio:'태건이 영상 모아두는 곳'},
 ].map((f,i)=>({...f,number:i+1}));
@@ -46,7 +49,13 @@ export function toggleScrap(s:GameState,id:string){
   const list=fs.scraps??=[];
   if(list.includes(id)){fs.scraps=list.filter(k=>k!==id);return}
   const p=fs.posts.find(x=>x.id===id)??fs.personal?.archive?.[id];
-  if(p&&!p.rx?.pending&&p.at<=s.day*1440+s.minute)list.unshift(id);
+  if(p&&!p.rx?.pending&&p.at<=s.day*1440+s.minute){
+    list.unshift(id);
+    if(id===fs.storyLog?.['free-post:banner']&&!p.lines.some(l=>l.startsWith('오후네시　[프로필]'))){
+      p.lines.push('오후네시　[프로필] '+byId.get('bible:print')!.bio);
+      p.replyAt?.push(s.day*1440+s.minute);
+    }
+  }
 }
 export const clips=[
   {key:'clip:mirror',label:'단체 비하인드 · 거울에 비친 승재'},

@@ -225,7 +225,7 @@ try{
    assert.ok(await options.count()>=2);
    await options.last().click();
    await page.locator('.df-call').waitFor({state:'detached'});
-   await seed(page,'weekReport');await fit(page,'.wbook-a',tag+'-week-report');
+   await seed(page,'weekReport');await fit(page,'.wbook',tag+'-week-report');
    await seed(page,'first');await calendar(page,tag);await fit(page,'.week-a-overview',tag+'-first-calendar');
    await checkSlots(page);
    assert.deepEqual(errors,[]);

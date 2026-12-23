@@ -123,7 +123,7 @@ export function lightsCoach(s: GameState): { day: number; target: string; guide:
   if (!d || !('coach' in d) || !d.coach || done(s, d.done)) return null;
   // LINK: 승재 첫 연락을 기다리는 때만(그 전의 다른 답 칸 · 급한 일은 밝히지 않음)
   if (d.done === 'link' && (hasBlocking(s) || s.chat?.threads.find((t) => t.id === LINK_THREAD)?.status !== 'wait')) return null;
-  return { day: d.day, ...(d.coach as { target: string; guide: string; text: string; over?: string; requires?: string[] }) };
+  return { day: d.day, ...(d.coach as { target: string; guide: string; text: string; over?: string; requires?: string[] }), guide: d.member }; // 그날 불이 켜지는 멤버 얼굴
 }
 export function dismissLightsCoach(s: GameState): void {
   const L = state(s);

@@ -1,0 +1,7 @@
+/* 결재 도장 하나(DEC-217 · 218 · 219): 「대표에게 보고」 · 회의실 · 데뷔 평가가 같이 씀. 시안 1px = --u(보고) 또는 --k(회의실) */
+.fl-stamp { --su: var(--u, var(--k, 1px)); display: grid; place-items: center; width: calc(var(--su) * 140); height: calc(var(--su) * 140); border-radius: 50%; transform: rotate(-13deg); color: var(--fl-mint); font-size: max(30px, calc(var(--su) * 45)); font-weight: 900; letter-spacing: .04em; white-space: nowrap; background: #120c24cc; animation: fl-stamp .32s cubic-bezier(.2, .9, .3, 1.2) both;
+  box-shadow: inset 0 0 0 calc(var(--su) * 5) currentColor, inset 0 0 0 calc(var(--su) * 11) #120c24, inset 0 0 0 calc(var(--su) * 13) currentColor, 0 0 60px color-mix(in srgb, currentColor 56%, transparent); }
+.fl-stamp.st-hold { color: var(--fl-pink); }
+.fl-stamp.st-no { color: var(--fl-coral); }
+@keyframes fl-stamp { from { transform: rotate(-13deg) scale(1.9); opacity: 0; } to { transform: rotate(-13deg) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fl-stamp { animation: none; } }

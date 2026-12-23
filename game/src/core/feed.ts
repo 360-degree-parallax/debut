@@ -1,3 +1,5 @@
+import {secondMonth} from './contact-flow';
+import {publicStories} from './contact-posts';
 import {nextFreePost,logKey} from './free-contacts';
 import {pickFanLife,rememberFanLife} from './fan-life';
 import {greetingDay} from './weekly-prologue';
@@ -57,6 +59,8 @@ export interface FeedRules {
   curve: { hours: number; power: number };
   buzz: { base: number; perFandom: number; perPopularity: number; tag: Record<BuzzTag, number>; criticPerOpinion: number };
   official: { good: { fandom: number; popularity: number }; tiredBright: { opinion: number }; tiredUpdate: { opinion: number } };
+  /** DEC-219 첫 기사 사진: 공식 글 좋은 반응(official.good)을 한 번. mult = 좋아요 배율 */
+  article: { mult: number };
   review: {
     draftEveryDays: number; okRapport: number; okChemi: number; fixRapport: number; fixPopularity: number; okPopularity: number; streakPhotos: number; blockGuard: number; blockGuardPerRecent: number;
     blockMotivation: number; censorBlocks: number; censorWindow: number; censorOpinion: number; riskyOpinion: number; riskyMental: number; autoOpinionMult?: number;
@@ -344,6 +348,18 @@ export function feedTeaser(st: GameState, R: Rules, text: string, lines: string[
   if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null).excerpt = [text, ...lines];
 }
 
+/** DEC-218: 팬덤 이름을 정한 뒤 팬 계정의 반응 글(숫자 변화 없음). */
+export function feedFandom(st: GameState, R: Rules, posts: string[]): void {
+  if (!feedOpen(st, R)) return;
+  const fs = ensureFeed(st, R);
+  const pool = fs.fans.filter((f) => f.stage === 'core' || f.stage === 'steady');
+  const v = vars(st, null);
+  posts.forEach((t, i) => {
+    const a = (pool.length ? pool : fs.fans)[(hashStr(`${seedKey(st)}|fandom`) + i) % (pool.length || fs.fans.length)];
+    if (a) addPost(st, R, { at: abs(st), kind: 'fan', author: a.id, photo: null, text: fill(t, v), likes: likesFor(st, R, 'fan', 1), lines: [], signal: null });
+  });
+}
+
 /** 데뷔곡 공개 날 PULSE(DEC-125 ⑤, song.ts): 공식 글 하나 + 팬 글들. 글(틀)은 부르는 쪽이 정함, 칸 채우기만 여기서. 올린 글 수를 돌려줌(피드가 닫혔으면 0). */
 export function feedSongRelease(
   st: GameState, R: Rules, vars0: Record<string, string>, mult: { official: number; fan: number },
@@ -463,6 +479,22 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   }
   feedRelease(st, R); // 지금 올리는 글이면 바로, 예약이면 시각이 지난 뒤
   return null;
+}
+
+/**
+ * DEC-219 첫 기사 사진: 고른 사진을 지금 공식 글로 올림. 하루 한 번인 공식 글 몫(officialDay)은 쓰지 않음.
+ * 반응 · 보상은 공식 글 좋은 반응과 같고, 어느 사진을 골라도 같다.
+ */
+export function postArticle(st: GameState, R: Rules, art: string, tone: ToneId = 'bright'): string {
+  const v = vars(st, null);
+  const lines = hpick(D.comments.good!, `${st.day}|article|${art}`).map((l) => fill(l, v));
+  const post = addPost(st, R, {
+    at: abs(st), material: `article:${art}`, kind: 'official', author: 'official', photo: D.photos.group,
+    text: fill(hpick(D.official[tone], `${seedKey(st)}|article`), v), likes: 0, lines, signal: 'official_good', sigId: sigIdOf('official_good', st.day, []),
+    rx: { pending: true, kind: 'official_good', who: [], mult: R.feed.article.mult, subjects: { photo: st.members.map((m) => m.id), pointed: [], author: null, scope: 'group' } },
+  });
+  feedRelease(st, R);
+  return post.id;
 }
 
 /**
@@ -861,13 +893,15 @@ export function feedNight(st: GameState, R: Rules): string[] {
   const todayPosts = fs.posts.filter((p) => Math.floor(p.at / 1440) === day).length;
   const want = Math.max(P.fan[0], Math.min(P.fan[1], P.fan[0] + Math.floor(st.group.fandom / 15) + (heat(st, R) >= 1.2 ? 1 : 0)));
   let count = Math.max(P.min - todayPosts, Math.min(want, P.max - todayPosts));
-  const story = nextFreePost(st);
+  const featured=secondMonth(st)&&st.firstWeek08?.decision==='posted'
+    ? publicStories.find(x=>day>=x.day&&day<=x.end&&!fs.storyLog?.[logKey(x.key)]) : undefined;
+  const story = nextFreePost(st)??featured;
   if (story && count>0 && todayPosts<P.max) {
     const a=publicName(st,story.author);
-    if (a && !fs.posts.some(p=>Math.floor(p.at/1440)===day && identity(st,p)===a.id)) {
+    if (a && (featured || !fs.posts.some(p=>Math.floor(p.at/1440)===day && identity(st,p)===a.id))) {
       const at=abs(st);
       const post=addPost(st,R,{at,kind:'fan',author:a.id,byline:{name:a.nick,handle:a.handle},
-        photo:null,text:story.text,lines:[...story.lines],replyAt:story.lines.map(()=>at),
+        photo:null,text:story.text,lines:[...story.lines],replyAt:story.lines.map((_,i)=>at+(story.key==='banner'&&i>=18?38:0)),
         likes:likesFor(st,R,'fan',1),signal:null});
       (fs.storyLog??={})[logKey(story.key)]=post.id;
       count--;

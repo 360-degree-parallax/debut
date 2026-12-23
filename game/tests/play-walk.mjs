@@ -178,14 +178,21 @@ try {
       const ok = md.first().locator('button.primary:visible');
       if (await ok.count()) { const t = await label(ok); if (await click(ok, '모달 「' + t + '」')) { if (/노트북 닫기/.test(t)) state.reportClosed = true; return true; } }
     }
-    // 6. 평가
+    // 6. 평가 · DEC-219 무대 5분 전 · 쇼케이스 · 첫 기사
+    for (const sel of ['.meet-road-back [data-go], .meet-road-back [data-sit], .meet-road-eval [data-skip], .meet-road-show [data-go], .meet-road-article [data-pick], .meet-road-article [data-go]', '.meet-road-mock .primary']) {
+      const l = visible(sel); if (await l.count()) { if (await click(l, '데뷔까지 「' + await label(l) + '」')) return true; }
+    }
     if (k.page === 'evaluation') {
       for (const sel of ['.evs-primary', '.evs button.primary', '.mev-card']) {
         const l = visible(sel); if (await l.count()) { if (await click(l, '평가 「' + await label(l) + '」')) return true; }
       }
     }
     // 6b. 월말 결재 보고서: 항목 3개 고르기 → 결재 올리기 → 닫기
-    if (await visible('.mr-sheet, .mr-pick, .mr-act').count()) {
+    if (await visible('.mr-sheet, .mr-pick, .mr-act, .rp-settle, .rp-talk').count()) {
+      // 정산서: 물음이 있는 멤버를 눌러 답하고 닫기
+      if (await click(visible('.rp-answers button'), '정산 물음에 답하기')) return true;
+      if (await visible('.rp-talk').count() && await click(visible('.rp-talk .rp-x'), '정산 물음 닫기')) return true;
+      if (await click(visible('.rp-col.pending'), '정산 물음이 있는 멤버')) return true;
       const cards = L('.mr-card-btn:not([disabled])[aria-pressed="false"]');
       const pressed = await L('.mr-card-btn[aria-pressed="true"]').count();
       if (pressed < 3 && await click(cards, '보고 항목 고르기', { max: 6 })) return true;

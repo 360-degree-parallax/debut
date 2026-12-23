@@ -12,10 +12,6 @@
 .nb-chg-more { justify-self: start; min-height: var(--tap); padding: 0 var(--sp-3); border: 0; background: transparent; color: var(--t-accent); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
 
 /* U15 월말 보고서: 접은 첨부의 한 줄 요약 */
-.mr-att-sum { margin-left: auto; font-size: var(--fs-sm); font-weight: var(--fw-regular, 400); color: var(--t-text-2); white-space: nowrap; }
-.mr-att-sum.neg { color: var(--t-urgent); }
-.mr-att > summary:has(.mr-att-sum)::after { margin-left: var(--sp-2); }
-.mr-att > summary > .badge, .mr-att > summary > .bn { margin-left: var(--sp-2); }
 
 /* U4 LINK 프사: 멤버 색 고리는 늘 유지, 그림 오기 전엔 어둡게 한 예시 그림 위에 이름 첫 글자 */
 .pfp.mring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid var(--mc); pointer-events: none; box-sizing: border-box; }
@@ -66,5 +62,5 @@
   .sh-att .attreward.sh-got .amount { animation: deb-rise 180ms 100ms ease-out }
   .sh-att:has(.attreward.sh-got) .atthead .wallet strong { animation: deb-rise 200ms 230ms ease-out }
 
-  .po-sheet .po-stamp[data-on="yes"], .mr-box .mr-stamp { animation: deb-soft 180ms ease-out }
+  .po-sheet .po-stamp[data-on="yes"] { animation: deb-soft 180ms ease-out }
 }

@@ -66,8 +66,6 @@
 /* 7일째 대표 첫 주 보고(월말 노트북 모양) */
 .wbook .mb-body { min-height: 0; }
 .wbook .mb-body p { margin: 4px 0; }
-.wbook .wb-states { margin: 0; }
-.wbook .wb-states li { padding: 4px 0; }
 
 /* 첫날 팀 소개 카드(DEC-100 P0-1) — 오늘 장면 안 */
 .team-intro { margin: var(--sp-2) 0 var(--sp-3); }
@@ -87,7 +85,6 @@
 .ti-nudge { margin: var(--sp-2) 0 0; font-size: var(--fs-sm); color: var(--t-muted); }
 .ti-nudge.on { color: var(--t-accent); font-weight: var(--fw-medium); }
 /* 첫 주 보고: 셀렉 때 → 보고 날 공개 실력(움직임 없음 — 0이면 「변화 없음」 글만) · 다음 목표 */
-.wbook .wb-growth li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .wb-items { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--fs-sm); font-family: var(--font-num), inherit; }
 .wb-item em { font-style: normal; font-weight: var(--fw-bold); }
 .wb-item.up em { color: var(--t-good); }
@@ -134,3 +131,4 @@
   .sel-detail { overflow-y: auto; }
   .sel-detail > * { flex-shrink: 0; }
 }
+.wbook .mb-foot { position: sticky; bottom: 0; margin: 8px -4px -8px; padding: 6px 4px 8px; background: #1b1235; }
