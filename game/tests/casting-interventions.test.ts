@@ -61,6 +61,7 @@ it('미선택 마감은 방관 선택이 아니며 다른 계약과 없는 선�
   expect(interveneCasting(s,2,false,'cold')).toBe(false);
   expect(interveneCasting(s,1,false,'peer')).toBe(false);
   closeNotebook(s,R);
+  s.day=2*R.idol.monthDays+3-1; // DEC-220: 섭외가 POST로 옮겨 보고를 덮은 뒤에도 참여일 전날까지 고를 수 있고, 참여일부터는 안 됨
   expect(interveneCasting(s,2,false,'peer')).toBe(false);
   expect(castingEncounter(s,2)?.chosen).toBeUndefined();
 });

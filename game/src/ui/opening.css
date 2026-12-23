@@ -131,4 +131,9 @@
   .sel-detail { overflow-y: auto; }
   .sel-detail > * { flex-shrink: 0; }
 }
-.wbook .mb-foot { position: sticky; bottom: 0; margin: 8px -4px -8px; padding: 6px 4px 8px; background: #1b1235; }
+/* 창은 화면 높이 안에 두고 글만 내려 보게: 머리 · 「닫기」는 늘 보임 */
+.wrap.app .modal-card:has(> .wbook) { display: flex; flex-direction: column; overflow: hidden; }
+.wrap.app .modal-card > .wbook { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; overflow: hidden; }
+.wbook .mb-head, .wbook .mb-foot { flex: none; }
+.wrap.app .modal-card > .wbook > .mb-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.wbook .mb-foot { margin-top: 8px; }

@@ -10,18 +10,20 @@ import { hasArt } from '../art';
 import { REPORT_UI as U, repeatPicks, reportView, type TopicView } from '../core/month-report';
 import { handOrder, shortLine, topicArt } from '../core/report-board';
 import { depositStories, reviewScenes, teamKeys } from '../core/review';
-import { firstPaid, offersFor } from '../core/personal-settlement';
+import { firstPaid } from '../core/personal-settlement';
 import { IdolReveal } from './RevealFX';
 import { reviewQueue } from './reveal-flow';
 import { play } from './sfx';
+import { depositArt } from './StoryArt';
+import { portraitUrl } from './Face';
 import { Desk, RUI, RT, Screen, at, fs, img, u } from './report-bits';
 import { ReportSettle } from './ReportSettle';
 import { ReportAttach } from './ReportAttach';
 import { ReportCareer } from './ReportCareer';
-import { ReportNews, ReportOffer } from './ReportNews';
+import { ReportNews } from './ReportNews';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Step = 'pick' | 'ask' | 'stamp' | 'settle' | 'news' | 'offer' | 'career';
+type Step = 'pick' | 'ask' | 'stamp' | 'settle' | 'news' | 'career';
 
 /** 도장 뒤에 차례로 지나는 화면. 그달에 있는 것만. */
 function after(s: GameState, rep: MonthReport): Step[] {
@@ -31,7 +33,6 @@ function after(s: GameState, rep: MonthReport): Step[] {
   const news = rows.length && (depositStories(s, rep).length || reviewScenes(s, rep.month).some((x) => x.key !== 'paid' && !teamKeys.has(x.key))
     || rows.some((r) => (r.done && r.paid > 0 && firstPaid(s, rep, r.member)) || s.processed.includes(`review:longWait:${rep.month}:${r.member}`)));
   if (news) out.push('news');
-  if (rows.length && offersFor(s, rep.month).length) out.push('offer');
   if (s.career?.review?.month === rep.month) out.push('career');
   return out;
 }
@@ -46,6 +47,10 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
   const rows = reviewQueue(rep);
   const close = () => run((x) => act.closeNotebook(x));
   useEffect(() => { play('page'); }, []);
+  // 정산 화면 · 새 사원증 그림은 앞 화면(도장)이 떠 있는 동안 미리 받음: 늦게 와서 기둥이 빈 칸으로 보이지 않게
+  const early = [...rows.flatMap((r) => [depositArt(r.member, 'paid'), depositArt(r.member, 'settle')]),
+    s.career?.review?.month === rep.month ? RUI.card : undefined].filter((p): p is string => !!p).join('|');
+  useEffect(() => { for (const p of early ? early.split('|') : []) { const im = new Image(); im.src = new URL(portraitUrl(p), document.baseURI).href; } }, [early]);
 
   const route = after(s, rep);
   const at0 = route.indexOf(step);
@@ -66,8 +71,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
         hand={(kind) => { run((x) => { const r = act.submitReport(x, handOrder(picks, kind)); if (r.ok) play('moment'); return r; }); setStep('stamp'); }} />}
       {step === 'stamp' && <Stamp s={s} rep={rep} chip={chip}>{foot()}</Stamp>}
       {step === 'settle' && <ReportSettle s={s} rep={rep} run={run} chip={chip} foot={foot} />}
-      {step === 'news' && <ReportNews s={s} rep={rep}>{foot('rp-bar')}</ReportNews>}
-      {step === 'offer' && <ReportOffer s={s} rep={rep} run={run}>{foot('rp-bar')}</ReportOffer>}
+      {step === 'news' && <ReportNews s={s} rep={rep} next={next} label={nextLabel} />}
       {step === 'career' && <ReportCareer s={s} run={run} next={next} label={nextLabel} />}
       {attach && <ReportAttach s={s} rep={rep} close={() => setAttach(false)} />}
     </div>

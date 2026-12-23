@@ -68,6 +68,16 @@ export function issueOffers(s:GameState,month:number) {
   s.processed.push('personal:issued:'+month);
 }
 
+/** DEC-220 섭외 메일: 정산을 마친 가장 최근 달의 제안. 마지막 참여일 전날까지 받을 수 있다(안 고르면 그냥 지나감). */
+export function castingMail(st:GameState) {
+  const rep=st.reports?.at(-1);
+  if(!rep?.sheets?.length || rep.sheets.some(r=>!r.done) || (rep.topics && !rep.submit)) return;
+  const offers=offersFor(st,rep.month);
+  if(!offers.length) return;
+  const until=rep.month*rules.idol.monthDays.value+Math.max(...dates)-2;
+  return {rep,offers,until,open:st.day<=until};
+}
+
 /** 월말에 받은 다음 달 제안. 계약서에서 제공한 참여일만 대체일로 쓸 수 있다. */
 export function projectAvailability(st:GameState, month:number, member:string, date:number, extra=false) {
   const day = month * RULES.idol.monthDays + date - 1;
@@ -80,10 +90,10 @@ export function projectAvailability(st:GameState, month:number, member:string, d
 }
 
 export function bookProject(st:GameState, month:number, member:string, day=dates[0]!,extra=false,exclusive=false) {
-  const rep = st.reports?.find(r=>!r.closed);
+  const mail=castingMail(st);
   const job=offersFor(st,month)[extra?1:0];
-  if (!rep || month!==rep.month || !rep.sheets?.length || rep.sheets.some(r=>!r.done) ||
-      (rep.topics && !rep.submit) || !job || !st.members.some(m=>m.id===member)) return false;
+  if (!mail?.open || month!==mail.rep.month || !job || !st.members.some(m=>m.id===member)) return false;
+  if(month*rules.idol.monthDays.value+day-1<=st.day) return false; // 지난 날(오늘 포함)로는 못 잡음
   if(exclusive && (job.id!=='advert' || !brandOffer(st,month,member))) return false;
   if(projectAvailability(st,month,member,day,extra).hard) return false;
   if(!confirmCasting(st,month,job.id,member,day,RULES,extra)) return false;

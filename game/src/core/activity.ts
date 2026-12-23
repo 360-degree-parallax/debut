@@ -104,6 +104,8 @@ export interface AwardResult {
   prizes?: string[];
   /** 멤버 반응 글(못 받았을 때 · 받았을 때 한 줄) */
   lines?: string[];
+  /** DEC-220: 그해 1위 후보에 한 번이라도 올랐나(못 올랐으면 시상식 화면을 짧게). 옛 저장은 없음 */
+  nominee?: boolean;
 }
 export interface ActivityState {
   seed: number;
@@ -511,7 +513,7 @@ function noteAct(st: GameState, a: ActivityState, def: TaskDef, appr: Approach, 
   if (appr.id === 'greet') coreV += 0.25;
   if (appr.id === 'avoid') coreV -= 0.1;
   if (coreV) for (const m of st.members) addCore(m.id, coreV * (1 + m.skills.comm * FN.commCore));
-  if (meta.fansign) { a.fansigns++; for (const m of st.members) { const k = a.marks[m.id]; if (k) k.fansign++; } }
+  if (meta.fansign) { st.processed.push('fansign:ran:' + st.day); a.fansigns++; for (const m of st.members) { const k = a.marks[m.id]; if (k) k.fansign++; } }
   if (meta.stage) {
     const sched = a.sched[st.day];
     const it = [sched?.am, sched?.pm].find((x) => x?.task === def.id);
@@ -701,7 +703,7 @@ function judgeAwards(st: GameState, a: ActivityState, R: Rules): AwardResult[] {
     const who = st.members.length ? st.members[rng.int(0, st.members.length - 1)]!.id : undefined;
     const X = LIFE_TEXT.awards;
     const lines = who ? [fill(st, prizes.length ? X.win : X.lose[rng.int(0, X.lose.length - 1)]!, [who])] : [];
-    const r: AwardResult = { year: y.year, day: st.day, award: aw.name, prize, prizes, lines, seen: false };
+    const r: AwardResult = { year: y.year, day: st.day, award: aw.name, prize, prizes, lines, seen: false, nominee: y.nominee > 0 };
     out.push(r);
     a.awards.push(r);
     if (prizes.length) syncTrophies(st, R); // 27 트로피: 실제 수상만 보관(기록만)

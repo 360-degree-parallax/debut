@@ -1,7 +1,7 @@
 import { queueFandom, publishFandom } from './project-fandom';
 import rules from '../../config/rules.json';
 import copy from '../../data/project-release.json';
-import { ensureActivity } from './activity';
+import { ensureActivity, fansOf } from './activity';
 import { RULES } from './config';
 import { feedProject } from './feed';
 import { newsLine } from './life';
@@ -30,11 +30,15 @@ export function publishDue(s: GameState) {
     s.processed.push(done);
     const { gain, likes } = release[tier];
     const a = ensureActivity(s, RULES);
+    const total = () => { if (!a) return 0; const f = fansOf(a, s, RULES); return f.core + f.light; };
+    const before = total();
     if (a) {
       const weight = market.publicWeight[job];
       a.pub[member] = clamp((a.pub[member] ?? 0) + gain * weight);
       a.core[member] = clamp((a.core[member] ?? 0) + gain * (1 - weight));
     }
+    // DEC-220 공개된 날 화면: 보이는 팬 수의 실제 차이만 남김(인지 · 코어 값은 숨김)
+    s.processed.push(`releaseShow:${total() - before}:${key}`);
     if (tier === 'hit' && a) queueFandom(s, job, member);
     const row = copy[job][tier];
     const fill = (t: string) => t.replaceAll('{이름}', () => m.name);
