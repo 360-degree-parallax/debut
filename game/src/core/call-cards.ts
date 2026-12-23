@@ -8,35 +8,38 @@ import { skillLevel, SKILL_NAME } from './manager';
 import type { GameState, SkillId } from './model';
 
 export type CardCat = 'solo' | 'pair' | 'team' | 'content' | 'outside' | 'rest';
+/** 폰 화면에 채울 그림: 경로 · 얼굴 위치(0~1) · 그림 크기. */
+export type ArtCrop = [string, number, number, number];
 type Words = { label: string; reply: Record<string, string>; byScript?: Record<string, Record<string, string>> };
-export interface CardTable { ui: Record<'today' | 'yesterday' | 'level' | 'locked' | 'more' | 'longer' | 'hang' | 'later' | 'decline' | 'answer', string>; art: Record<string, [string, string]>; activity: Record<string, Words>; ability: Record<string, Words> }
+export interface CardTable { ui: Record<'today' | 'yesterday' | 'level' | 'locked' | 'more' | 'longer' | 'hang' | 'later' | 'decline' | 'answer' | 'lateNote', string>; art: Record<string, [ArtCrop, ArtCrop]>; activity: Record<string, Words>; ability: Record<string, Words> }
 export const CARD_TEXT = table as unknown as CardTable;
 export const PLACEHOLDER = '(자리글)';
 const real = (t: string | undefined): t is string => !!t && !t.includes(PLACEHOLDER);
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{([^}]+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 export type CallCard =
-  | { id: string; kind: 'activity'; label: string; tag: string; task: string; approach?: string; members: string[]; today: boolean; title: string; reply: Reply; key: string }
+  | { id: string; kind: 'activity'; label: string; tag: string; task: string; approach?: string; members: string[]; duo?: { with: string; video?: true }; today: boolean; title: string; reply: Reply; key: string }
   | { id: string; kind: 'ability'; label: string; tag: string; skill: string; reply: Reply }
   | { id: string; kind: 'locked'; tag: string; skill: string; need: number; have: number };
 
-const REST = ['sched_rest', 'care_leave', 'care_clinic', 'care_dinner'];
-const OUTSIDE = ['field_escort', 'field_shoot', 'ad_small', 'ad_big', 'variety_solo', 'fan_meeting', 'concert_door', 'overseas_offer', 'train_open'];
-/** 멤버가 없는 매니저 · 회사 일: 활동 카드가 되지 않음. */
-const DESK = ['sched_coord', 'co_report', 'co_ceo', 'ext_meeting', 'ext_fee', 'pr_monitor', 'pr_statement', 'care_talk'];
+// 카드 글의 뜻과 맞는 일만 카드가 됨. 병원 · 회식 · 휴가 · 여행 · 협상 · 사무 · 레슨 · 라이브 방송 등은 내지 않음.
+const REST = ['sched_rest', 'rest_dorm', 'rest_one'];
+const OUTSIDE = ['field_escort', 'field_shoot', 'ad_small', 'variety_solo', 'fan_meeting', 'concert_door', 'train_open'];
+const PRACTICE = ['train_solo', 'train_joint', 'train_team4', 'train_drill', 'train_variety', 'practice_group', 'song_rehearsal'];
 const WHOLE = ['practice_group', 'train_team4'];
 
 /** 업무 → 여섯 갈래(혼자 · 둘이 · 넷이 · 콘텐츠 · 밖에서 · 쉬기). 카드가 되지 않는 일은 null. */
 export function cardCat(task: string, approach: string | undefined, members: number): CardCat | null {
-  if (DESK.includes(task)) return null;
-  if (task.startsWith('rest') || REST.includes(task)) return 'rest';
-  if (task === 'pr_fan' || task === 'train_variety' && approach === 'camera') return 'content';
+  if (REST.includes(task)) return 'rest';
+  if (task === 'pr_fan') return approach === 'live' ? null : 'content';
+  if (task === 'train_variety' && approach === 'camera') return 'content';
   if (OUTSIDE.includes(task)) return 'outside';
+  if (!PRACTICE.includes(task)) return null;
   if (WHOLE.includes(task) || members >= 3) return 'team';
   return members === 2 ? 'pair' : 'solo';
 }
 
-interface Done { cat: CardCat; task: string; approach?: string; title: string; members: string[]; direct: boolean; order: number }
+interface Done { cat: CardCat; task: string; approach?: string; title: string; members: string[]; duo?: { with: string; video?: true }; direct: boolean; order: number }
 function doneOn(st: GameState, member: string, day: number): Done[] {
   const out: Done[] = [];
   (st.studio?.receipts ?? []).forEach((r, order) => {
@@ -44,8 +47,10 @@ function doneOn(st: GameState, member: string, day: number): Done[] {
     const direct = r.members.includes(member) || r.task === 'practice_group';
     const side = direct ? undefined : r.parallel?.[member];
     if (!direct && !side) return;
-    const cat = direct ? cardCat(r.task, r.approach ?? undefined, r.members.length) : side === 'rest' || side === 'phone' ? 'rest' : 'solo';
-    if (cat) out.push({ cat, task: direct ? r.task : side === 'rest' || side === 'phone' ? 'rest_dorm' : 'train_solo', approach: direct ? r.approach ?? undefined : side, title: r.title, members: r.members, direct, order });
+    // 둘이 연습은 한 사람씩 영수증이 남으므로 짝 표시를 보고 둘이 한 것으로 셈
+    const duo = direct ? r.duo : undefined;
+    const cat = direct ? cardCat(r.task, r.approach ?? undefined, duo ? Math.max(2, r.members.length) : r.members.length) : side === 'rest' || side === 'phone' ? 'rest' : 'solo';
+    if (cat) out.push({ cat, task: direct ? r.task : side === 'rest' || side === 'phone' ? 'rest_dorm' : 'train_solo', approach: direct ? r.approach ?? undefined : side, title: r.title, members: r.members, duo, direct, order });
   });
   // 직접 한 것 먼저, 그 안에서 가장 늦은 것
   return out.sort((a, b) => Number(b.direct) - Number(a.direct) || b.order - a.order);
@@ -70,20 +75,24 @@ function activityCard(st: GameState, c: ChatCall, R: Rules): CallCard | null {
     // 활동 이름 · 그림은 화면이 블록 이름으로 고침(week-blocks를 여기서 부르면 순환 참조)
     const today_ = day === today;
     return { id: `act:${d.cat}`, kind: 'activity', label: words.label, tag: fill(today_ ? CARD_TEXT.ui.today : CARD_TEXT.ui.yesterday, { 업무: d.title }),
-      task: d.task, approach: d.approach, members: d.members.length ? d.members : [c.member], today: today_, title: d.title, key,
+      task: d.task, approach: d.approach, members: d.members.length ? d.members : [c.member], duo: d.duo, today: today_, title: d.title, key,
       reply: { id: `act:${d.cat}`, label: words.label, say, tone: 'warm', rel: R.callCards.activity.rel, eff: R.callCards.activity.eff } };
   }
   return null;
 }
 
+/** 나이 순(위가 형). 준희의 중재 대답은 상대를 「형」이라 부르므로 형일 때만 맞음. */
+const AGE = ['T02', 'T01', 'T03', 'T20'];
+const senior = (other: string | undefined, me: string) => !!other && AGE.indexOf(other) >= 0 && AGE.indexOf(other) < AGE.indexOf(me);
 function abilityWords(skill: string, c: ChatCall): { label: string; say: string } | null {
+  if (skill === 'mediate' && c.member === 'T20' && !senior(c.other, c.member)) return null;
   const w = CARD_TEXT.ability[skill];
   const say = w?.byScript?.[c.script]?.[c.member] ?? w?.reply[c.member];
   return w && real(w.label) && real(say) ? { label: w.label, say } : null;
 }
 /** 잠긴 카드로 약속해도 되는가: 그 능력 카드의 글이 이 멤버에게 실제로 있는가(어느 전화에서든). */
 function promised(skill: string, c: ChatCall, R: Rules): boolean {
-  return Object.entries(R.callCards.skillByScript).some(([script, id]) => id === skill && !!abilityWords(skill, { ...c, script }));
+  return Object.entries(R.callCards.skillByScript).some(([script, id]) => id === skill && !!abilityWords(skill, { ...c, script, other: AGE[0] }));
 }
 
 /** 지금 손에 더해지는 카드(기본 답 두 장 뒤). 활동 → 능력 → 잠긴 순. */

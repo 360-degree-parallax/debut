@@ -34,20 +34,56 @@ describe('전화 카드(DEC-216)', () => {
     expect(cardCat('rest_dorm', undefined, 1)).toBe('rest');
     expect(cardCat('co_report', undefined, 1)).toBeNull();
   });
-  it('자리글인 카드는 게임에 나오지 않음', () => {
-    const s = live('call_after_fight');
-    receipt(s, 'train_solo', ['T03']);
-    s.manager.xp.mediate = L2;
-    s.manager.xp.coach = L2;
-    expect(callCards(s, liveCall(s)!, R).filter((x) => x.kind !== 'locked' && x.label.includes(PLACEHOLDER))).toEqual([]);
-    expect(kinds(s).filter((x) => x.startsWith('act:'))).toEqual([]);
-    expect(kinds(s)).not.toContain('skill:mediate');
+  it('어느 멤버 · 전화 · 일에서도 자리글은 화면에 나오지 않음', () => {
+    const jobs: [string, number, string?][] = [['train_solo', 1, 'vocal'], ['train_joint', 2], ['train_team4', 4], ['pr_fan', 1, 'letter'], ['fan_meeting', 4], ['rest_dorm', 1]];
+    for (const member of ['T01', 'T02', 'T03', 'T20']) for (const script of Object.keys(R.callCards.skillByScript)) for (const [task, n, approach] of jobs) {
+      const s = live(script, member);
+      liveCall(s)!.other = member === 'T02' ? 'T01' : 'T02';
+      for (const id of ['mind', 'mediate', 'coach'] as const) s.manager.xp[id] = L2;
+      receipt(s, task, [member, 'T01', 'T02', 'T03', 'T20'].filter((x, i, a) => a.indexOf(x) === i).slice(0, n), approach);
+      const cards = callCards(s, liveCall(s)!, R);
+      expect(JSON.stringify(cards), `${member} ${script} ${task}`).not.toContain(PLACEHOLDER);
+      expect(cards.map((x) => x.kind), `${member} ${script} ${task}`).toEqual(['activity', 'ability']);
+    }
+  });
+  it('중재 대답의 {상대}는 부르는 말로 바뀜', () => {
+    for (const [member, other, word] of [['T02', 'T20', '준희'], ['T03', 'T01', '승재 형']] as const) {
+      const s = incomingCall('call_after_fight', member);
+      s.chat!.call!.other = other;
+      s.manager.xp.mediate = L2;
+      answerCall(s, R);
+      expect(chooseCall(s, 'skill:mediate', R)).toBe(true);
+      const said = s.chat!.threads.at(-1)!.lines.filter((l) => l.from === member).map((l) => l.text).join(' ');
+      expect(said).toContain(word);
+      expect(said).not.toContain('{');
+    }
+  });
+  it('준희의 중재 카드는 상대가 형일 때만', () => {
+    for (const [other, has] of [['T03', true], ['T99', false], [undefined, false]] as const) {
+      const s = incomingCall('call_after_fight', 'T20');
+      s.manager.xp.mediate = L2;
+      liveCall(s);
+      s.chat!.call!.status = 'live';
+      s.chat!.call!.other = other;
+      expect(kinds(s).includes('skill:mediate'), String(other)).toBe(has);
+    }
+  });
+  it('글의 뜻과 맞지 않는 일은 활동 카드가 되지 않음', () => {
+    for (const [task, approach] of [['care_clinic', 'together'], ['care_leave', 'short'], ['care_dinner', 'team'], ['rest_out', 'out'], ['lesson_ext', 'vocal'], ['pr_fan', 'live'],
+      ['prod_session', 'lead'], ['rel_meal', 'corp'], ['rel_mediate', 'apart'], ['ad_big', 'fit'], ['overseas_offer', 'talk'], ['ext_meeting', 'tv']] as const)
+      expect(cardCat(task, approach, 1), task).toBeNull();
+  });
+  it('둘이 연습은 한 사람씩 남아도 「둘이」 카드', () => {
+    const s = live('call_night_talk');
+    receipt(s, 'train_solo', ['T03'], 'dance');
+    s.studio!.receipts.at(-1)!.duo = { with: 'T01' };
+    expect(kinds(s)).toContain('act:pair');
   });
   it('마음 단계에 따라 능력 카드와 잠긴 카드', () => {
     const s = live('call_night_talk');
     expect(kinds(s)).toEqual(['locked:mind']);
     s.manager.xp.mind = L2;
-    expect(kinds(s)).toEqual(['skill:mind']);
+    expect(kinds(s)).toEqual(['skill:mind', 'locked:mediate']);
     expect(chooseCall(s, 'locked:mind', R)).toBe(false);
   });
   it('급한 전화와 글이 없는 능력에는 카드가 없음', () => {
