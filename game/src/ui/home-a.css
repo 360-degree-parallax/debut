@@ -1,5 +1,5 @@
 /* HOME A — 일정은 읽기 전용. 조작부는 안전 영역 안에 둔다. */
-.wrap.app .home-a .photo-home:not(.is-room){
+.wrap.app .home-a .photo-home{
  background:linear-gradient(#130f2a99,transparent 25%,transparent 50%,#17112cdb),var(--ph-art) 50% 41%/cover
 }
 .wrap.app .home-a .photo-home{
@@ -10,7 +10,6 @@
  & .ph-top .ph-glass{min-height:44px;color:#392956;border:0;border-radius:10px}
  & .ph-top button:is(button){padding-inline:1cqw;min-height:44px;min-width:44px}
  & .ph-top .ph-icon{width:40px}
- & .ph-top .ph-switch{background:#231939a6;color:white;border-radius:10px}
  & .ph-dock .ph-glass{color:white;background:none;border:none;box-shadow:none;backdrop-filter:none;min-width:250px}
  & .ph-dock .ph-glass button{font-size:clamp(12px,1.5cqw,16px);text-shadow:0 1px 4px #1a1237}
  & .ph-dock button.ph-start.mainbtn.go{font-size:clamp(13px,1.65cqw,16px);min-height:44px;border:none;min-width:18%}
@@ -24,9 +23,6 @@
  & .ph-stamina span:nth-child(3) i{background:#ffdf7c}
  & .ph-stamina span:last-child i{background:#bc98ff}
  & .photo-brief button{grid-area:1/2/3/3;max-width:40cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#201736be;color:white;padding:0 12px;min-height:44px;border:0;border-radius:10px;font-size:inherit}
- &.is-room{background:linear-gradient(#20183680,transparent 35%,transparent 52%,#1e173bd9),var(--ph-art) center/cover}
- &.is-room .ph-cast{bottom:max(32%,115px);height:min(43%,calc(100% - 174px))}
- &.is-room .ph-cast button{transform:none}
 }
 @container(max-width:780px){
  .wrap.app .home-a .photo-home .ph-date small{display:none}

@@ -8,7 +8,7 @@
 .wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail))>header.hm-head.ux-head{background:#140b22;color:#f2ecff;border-color:#ffffff1f}
 .wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) header.hm-head :is(button,button *,.hm-day *){color:#f2ecff}
 .wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll :is(h2,b,.hm-n-text,.hm-sechead button,.hm-brief,p,small,span:not(.hm-stamp,.guide-tag)){color:inherit}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll :is(.hm-goal,.gl-progress,.hm-slot,.fandom-todo,.act-head,.wkstrip){background:#1b1330;border-color:#ffffff1f;color:#f2ecff}
+.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll :is(.hm-goal,.gl-progress,.hm-slot,.act-head,.wkstrip){background:#1b1330;border-color:#ffffff1f;color:#f2ecff}
 .wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll .hm-hero, .wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll .hm-hero :is(b,small,span){color:#fff}
 /* 컴백 준비 · 활동기의 윗띠(단계 · 고정 일정 · 프로듀서 · 팬)는 .home-a 밖에 있음 */
 .wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .pane-today .act-head{background:#1b1330;border-color:#ffffff1f}

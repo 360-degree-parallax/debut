@@ -24,7 +24,6 @@ import {tutScene,tutView} from '../core/tutscene';
 import {TutScene} from './TutScene';
 import {dayTitle,seenWeek} from './chapter';
 import {FaceCrop} from './DayParts';
-import {BodySprite} from './BodySprite';
 import {portraitUrl} from './Face';
 import {memberDetail} from './notebook-view';
 import {SKILL_GROUPS} from '../core/model';
@@ -66,7 +65,7 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
     <header><b>멤버 컨디션</b><small>체력</small></header>
     <div class="bk-crew" style={{backgroundImage:'url('+portraitUrl(PRACTICE_BG)+')'}}>
       {s.members.map(m=><button key={m.id} onClick={()=>pick(m.id)} class={m.state.stamina<R.notebook.lowBar?'low':''}>
-        <BodySprite id={m.id}/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
+        <FaceCrop id={m.id} size={48} round/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
         <progress max={100} value={m.state.stamina} aria-label={m.name+' 체력'}/></button>)}
     </div>
     <div class="bk-goal"><header><b>이번 주 목표</b><span>{w?.week?missionName(w):goal.name}</span></header>

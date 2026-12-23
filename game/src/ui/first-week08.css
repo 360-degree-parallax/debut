@@ -34,7 +34,6 @@ dialog.fw8-night .chat.chat-in{height:100%;min-height:0;flex-direction:column}
 .tutorial-focus .above{bottom:calc(100% + 10px)}
 .tutorial-focus .below{top:calc(100% + 10px)}
 .pane-today:has(.first-contact) .wf-night .ws-go.mainbtn{display:none}
-@media(max-height:650px){.a2-choices:has(.formation-answer) button{padding-block:7px}.a2-choices .formation-answer small{margin-top:2px}}
 .practice-recap{overflow-y:auto;max-height:55dvh;overscroll-behavior:contain}
 .practice-recap p{line-height:1.6;margin:0 0 16px;overflow-wrap:anywhere}
 .practice-recap b{display:block;font-size:13px;margin-bottom:3px;color:#ffab82}

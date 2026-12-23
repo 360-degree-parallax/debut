@@ -7,8 +7,6 @@ import type { Promotion } from '../core/first-takes';
 import { gradeMeter,previewPractice } from "./live-practice";
 import { useMemo,useState } from 'preact/hooks';
 import { hasArt } from '../art';
-import { BodySprite } from './BodySprite';
-import { bodyMotionPath, bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import { practiceMeter, practiceRows } from './practice-result';
 import { FaceCrop } from './DayParts';
@@ -24,15 +22,13 @@ function Stat({ stat }: { stat: Row['top'] }) {
 export function PracticeMember({ row, member, promotion, first=false }: { row: Row; member?:Member; promotion?:Promotion; first?:boolean }) {
   const [expanded,expand]=useState(false);
   const [selected, select] = useState<Row["top"] | null>(row.top);
-  const path = bodyStillPath(row.id);
   return <details class="pr-member" onToggle={e=>expand(e.currentTarget.open)}>
     <summary>
-      <span class="pr-face">{hasArt(path) ? <img alt="" src={portraitUrl(path)} /> : <MemberFace id={row.id} size={44} />}</span>
+      <span class="pr-face"><MemberFace id={row.id} size={44} /></span>
       <strong>{row.name}</strong><Stat stat={row.top} />
       {promotion&&<em class="ft-badge">등급 상승</em>}
     </summary>
     <GainLine row={row}/>
-    {expanded && hasArt(bodyMotionPath(row.id,'signature')) && <BodySprite id={row.id} signature scale={2} className="pr-motion" />}
     {expanded&&promotion&&member&&<TakeReplay m={member} p={promotion} first={first}/>}
     <div class="pr-list">
       <div class="pr-grid pr-heading"><span>능력치</span><span>등급</span><span>현재</span><span>변화</span><span>성장 폭</span></div>

@@ -49,8 +49,6 @@
   .ds-sheet.hm-sheet[open] { animation: deb-sheet 200ms cubic-bezier(.2,.8,.2,1) }
   .ds-sheet.hm-sheet[open]::backdrop { animation: deb-soft 140ms ease-out }
   .ds-toast:not(:empty) { animation: deb-rise 140ms ease-out }
-  .st-scene button[data-selected=true]::before { animation: deb-rise 180ms ease-out }
-  .a2-log > [data-row]:last-child > b[data-person] { animation: deb-soft 180ms ease-out }
 
   .studio .wg-tabs button, .studio .wg-people button, .po-filters button {
     transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;

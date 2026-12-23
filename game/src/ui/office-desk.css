@@ -33,6 +33,7 @@ button.od-load {position:absolute;top:100%;left:50%;transform:translateX(-50%);w
 .od-live {text-align:center;position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 15%,#7142ca,#211039);color:white;padding:12px 0;margin-bottom:10px}
 .od .od-live small,.od .od-live h2 {color:white;margin:0}
 .od-live>div:first-of-type {display:flex;gap:8px;justify-content:center;align-items:flex-end;background:repeating-conic-gradient(from 164deg at 50% -190%,#ffffff1a 0 6deg,transparent 7deg 16deg);border-bottom:4px solid var(--fl-lilac)}
+.od-live .od-bust{height:104px;width:auto;max-width:22%;object-fit:contain;object-position:bottom}
 .od-live .od-seats {background:none;transform:perspective(160px) rotateX(28deg) scaleX(2);padding:0}
 .od-live .od-seats b {display:none}
 .od-live .od-seats i.lit {height:8px;width:2px;margin-inline:2px;box-shadow:0 0 6px var(--fl-mint);animation:od-wave .85s ease-in-out infinite alternate}
