@@ -203,7 +203,8 @@ async function closePlace(page) {
   if (await click('[data-inc-place] .inc-close')) return true;
   if (await click('[data-inc-place] :is(.opt, .chat-opt, .pu-choice):not([disabled])', true)) { await click('[data-inc-place] .pu-confirm'); return true; }
   // 답한 뒤: 현장 장면은 화면을 눌러 넘기고, 기사는 뒤로
-  if (await click('.pu-screen:has([data-inc-place]) .pu-back')) return true;
+  // 급한 기사는 PULSE로 옮겨 가므로, 나온 뒤 HOME으로 돌아가야 하루 화면을 볼 수 있음
+  if (await click('.pu-screen:has([data-inc-place]) .pu-back')) { await click('.mtabs button:has-text("HOME"):not([disabled])'); return true; }
   for (let i = 0; i < 8 && await click('[data-inc-place] .vn-next'); i++);
   return true;
 }

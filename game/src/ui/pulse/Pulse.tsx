@@ -1,4 +1,4 @@
-import { IncidentDone } from '../incident-done';
+import { AnswerMark, cardOf as doneCardOf, justAnswered, replyOf, valueRows } from '../incident-done';
 import { LinkShare } from '../LinkShare';
 import { shortIn, shortName } from './short-name';
 import {greetingDay} from '../../core/weekly-prologue';
@@ -293,7 +293,9 @@ function ArticleScreen({ s, run, id, choose, back, open, held }: { s: GameState;
   const saved = s.feed?.savedNews?.includes(id) ?? false;
   if (!a) return <Screen title="기사" head="PULSE" back={back}><p class="pu-empty">{P.scoop.empty}</p></Screen>;
   const inc = a.incident;
-  const urgent = inc?.status === 'open' || !!(inc && held);
+  // 여기서 답했으면 카드가 남은 화면을 벗어날 때까지 유지
+  const [wasOpen] = useState(() => inc?.status === 'open');
+  const urgent = inc?.status === 'open' || !!(inc && (held || wasOpen));
   // 같은 트렌드에서 이어지는 글. 묶음이 없으면 다른 최근 기사
   const trend = urgent ? [] : (trendFeed(s, R).find((t) => t.items.some((i) => i.kind === 'news' && i.id === id))?.items ?? []).filter((i) => !(i.kind === 'news' && i.id === id));
   const related = urgent ? [] : (trend.length ? trend : streamItems(s, R, true).filter((i) => i.kind === 'news' && i.id !== id)).slice(0, 3);
@@ -318,12 +320,43 @@ function ArticleScreen({ s, run, id, choose, back, open, held }: { s: GameState;
     </div>}
   </Screen>;
 }
+/** 답한 뒤(DEC-213): 고른 카드는 모양 그대로 남고 나머지는 아래로 물러남. 바뀐 값은 옆에 크게. */
+function Kept({ s, inc, options }: { s: GameState; inc: GameState['incidents'][number]; options: { id: string; face: ComponentChildren }[] }) {
+  const [live] = useState(() => justAnswered.has(inc.uid));
+  // 카드가 자리를 잡은 뒤에 두 불빛(연출이 카드 움직임을 덮지 않게)
+  const [settled, setSettled] = useState(!live);
+  useEffect(() => { if (!settled) { const t = setTimeout(() => setSettled(true), 800); return () => clearTimeout(t); } }, []);
+  const c = doneCardOf(s, inc), reply = replyOf(s, inc);
+  const at = Math.max(0, options.findIndex((o) => o.id === inc.chosen)), mid = (options.length - 1) / 2;
+  const rows = c ? valueRows(s, c) : [];
+  const who = inc.members.length > 1 ? 'group' : inc.members[0] ?? 'group';
+  return <div class={'pu-kept' + (live ? ' live' : '')} data-inc-done={inc.status}>
+    <div class="pu-kept-row">
+      <div class="pu-card" style={{ '--from': at - mid } as Record<string, number>}>{options[at]!.face}</div>
+      {rows.length > 0 && <ul class="pu-values">{rows.map((r) => <li key={r.who}>
+        {r.id && <Pfp link who={r.id} size={28} />}{r.who && <b>{r.who}</b>}
+        {r.items.map((x) => <span key={x.text} class={x.good === undefined ? '' : x.good ? 'up' : 'down'}>{x.text}</span>)}
+      </li>)}</ul>}
+    </div>
+    {inc.status === 'expired' && <p class="pu-kept-note">시한 지나 멤버가 정함</p>}
+    {reply && <p class="pu-kept-note"><b>{s.members.find((m) => m.id === reply.from)?.name}</b> {reply.text}</p>}
+    {live && options.length > 1 && <div class="pu-gone" aria-hidden="true">{options.map((o, i) => <div key={o.id} class="pu-card" style={{ visibility: i === at ? 'hidden' : undefined, '--tilt': `${(i - mid) * 4}deg` } as Record<string, string | undefined>}>{o.face}</div>)}</div>}
+    {settled && inc.status === 'done' && <AnswerMark s={s} inc={inc} room={who} mark={false} />}
+  </div>;
+}
 export function IncidentCards({ s, inc, choose }: { s: GameState; inc: GameState['incidents'][number]; choose: Choose }) {
   const [pick, set] = useState<string>();
   const def = incidentDef(inc.id);
   if (!def) return null;
   const press = pressHint(s, inc.id, R);
-  if (inc.status !== 'open') return <IncidentDone s={s} inc={inc} />;
+  const face = (o: (typeof def.options)[number], fixed?: string) => {
+    const [title, ...more] = o.label.split(' — ');
+    const note = fixed !== undefined ? fixed : press && o.id === 'cover' ? (press.money ? '비용 ' + money(press.cost) : '인맥 소모') : ((o.check ? o.success : o.effects)?.['co.balance'] ?? 0) < 0 ? '비용 ' + money(-(o.check ? o.success : o.effects)!['co.balance']!) : '';
+    return <><b>{title}</b>{more.length > 0 && <span>{more.join(' — ')}</span>}{note && <small>{note}</small>}</>;
+  };
+  // 남은 카드의 비용은 실제로 쓴 값으로(답한 뒤에는 다음 대응의 값이 달라짐)
+  const spent = doneCardOf(s, inc)?.changes.find((x) => x.unit === '원' && x.by < 0)?.by;
+  if (inc.status !== 'open') return <Kept s={s} inc={inc} options={def.options.map((o) => ({ id: o.id, face: face(o, o.id === inc.chosen ? (spent ? '비용 ' + money(-spent) : o.id === 'cover' ? '인맥 소모' : '') : undefined) }))} />;
   return <div class="pu-choices" role="group" aria-label={UI.urgent.ask}>
     <h3>{UI.urgent.ask}</h3>
     {def.options.map((o, i) => {
