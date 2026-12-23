@@ -30,6 +30,7 @@ export function OfficialPhoto({ids,label,material}:{ids:string[];label:string;ma
   if(material==='group'&&ids.length===4&&['T01','T02','T03','T20'].every(id=>ids.includes(id))) {
     return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath('S47',0))} alt={label}/>;
   }
+  if(material.startsWith('article:'))return <img class="pu-snapshot ot-photo" src={portraitUrl(material.slice(8))} alt={label}/>;
   const photo=stills[material];
   if(photo&&ids.length===1&&material==='m:'+ids[0]&&!label.includes(' — ')){
     return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath(photo,0))} alt={label}/>;

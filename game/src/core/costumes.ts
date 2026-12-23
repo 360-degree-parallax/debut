@@ -24,7 +24,7 @@ export interface CostumeState {
 }
 export interface CostumeRules { setMin: number; logCap: number; foldKeep: number }
 
-/** costume-guard와 같은 조건: 승인되고 원화 대조까지 끝난 상품만. */
+/** costume-guard와 같은 조건: 승인되고 상반신 대조까지 끝난 상품만. */
 export const isEligible = (p: CostumeProduct): boolean => p.approved === true && p.artMatched === true;
 export const eligibleProducts = (products: readonly CostumeProduct[]): CostumeProduct[] => products.filter(isEligible);
 export const productOf = (products: readonly CostumeProduct[], id: string): CostumeProduct | undefined => eligibleProducts(products).find((p) => p.id === id);

@@ -1,6 +1,7 @@
 // 월말 「대표에게 보고」(DEC-217): 책상 위 사진 세 장 → 대표의 질문 → 도장 → (정산서) → (정산 뒤 이야기 · 개인 활동) → (새 사원증).
 // 월말 밤에 열리고, 닫아야 다음 날로 간다. 숨김 값(대표 성향 이름 · 신임 · 관계 숫자 · 점수)은 보여 주지 않는다.
 // 꼭지 · 도장 규칙은 core/month-report.ts 그대로. 여기서는 「건넨 사진이 첫 번째(제목)」가 되게 순서만 정한다.
+import { Stamp as Seal } from './Stamp';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './monthreport.css';
 import type { GameState, MonthReport, ReportPick, ReportWay, TopicKind } from '../core/model';
@@ -200,7 +201,7 @@ function Stamp({ s, rep, chip, children }: { s: GameState; rep: MonthReport; chi
           <span class="rp-cap"><b>{l.name}</b><span>{i ? shortLine(l.text, toneOf(rep, l.kind), l.way === 'spin') : l.text}</span></span></article>;
       })}
       {!sub && <ol class="rp-ceolines" style={at(58, 96, 470)}>{rep.ceo.lines.map((l) => <li key={l.key} style={{ fontSize: fs(19) }}><b>{l.title}</b> {l.text}</li>)}</ol>}
-      {sub && <p class={`rp-stamp mr-stamp st-${sub.stamp}`} style={{ ...at(180, 92, 140, 140), fontSize: u(45) }} role="img" aria-label={sub.stampLabel}>{sub.stampLabel}</p>}
+      {sub && <Seal kind={sub.stamp} class="mr-stamp" style={{ ...at(180, 92, 140, 140), fontSize: u(45) }} label={sub.stampLabel}>{sub.stampLabel}</Seal>}
       <div class="rp-ceo" style={{ ...at(586, 56, 403, 403), backgroundImage: img(ceoSrc(sub?.stamp)) }} role="img" aria-label="대표" />
       <div class="rp-memo mr-memo" style={{ left: u(560), bottom: 0, width: u(433), paddingLeft: u(40), paddingBottom: u(44) }} role="status">
         {view?.carryHead && <p class="rp-carry" style={{ fontSize: fs(17) }}>{view.carryHead}</p>}

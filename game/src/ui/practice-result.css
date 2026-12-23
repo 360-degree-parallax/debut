@@ -70,7 +70,6 @@
 @keyframes pr-promote { from { background:var(--skill) } to { background:var(--final) } }
 @keyframes pr-gain { from { transform:scaleX(0) } to { transform:scaleX(1) } }
 @keyframes pr-highlight { 70% { box-shadow:0 0 6px 2px white } }
-.pr-motion { display:block; width:128px; margin:0 auto; }
 
 .brief-gains {padding:8px 12px; background:var(--t-surface-2,#222226); color:var(--t-text,#f6f4f1); border-radius:8px}
 .brief-gains small {display:block; margin-bottom:5px; font-size:12px}
@@ -90,28 +89,6 @@
 .live-row strong,.live-row[data-up=true]>b{color:#69dbb9;text-align:right}
 .live-row .brief-track b{animation:none}
 @media(prefers-reduced-motion:no-preference){.live-row .brief-track b{transition:width .24s linear}}
-@media(max-height:700px){.a2.pending .live-training small{display:none}.a2.pending .live-row{font-size:11px;line-height:1.35}.a2.pending.brief .st-scene{height:12dvh}}
 @media(max-width:350px){.live-row{gap:3px;font-size:11px}}
 
 /* 연습 진행 A-03: 실제 예상치·등급은 그대로 쓰고, 네 멤버의 변화만 한 행에 둔다. */
-.wrap.app .a2-live .a2-gains{padding:0;min-width:0;flex:none}
-.wrap.app .a2-live .compact-gains {
-  display:grid; grid-template-columns:repeat(var(--gain-cols,4),minmax(0,1fr));
-  gap:3px 9px; padding:6px 9px; color:var(--fl-plum); background:white; border:var(--fl-surface-edge); border-radius:9px; min-width:0
-}
-.wrap.app .a2-live .compact-gains>small {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin:0;font-size:11px;line-height:1.15;color:var(--fl-plum)}
-.wrap.app .a2-live .compact-gains>small span{font-size:10px;color:var(--fl-plum-2)}
-.wrap.app .a2-live .compact-gain {
-  display:flex;gap:4px;align-items:center;min-width:0;white-space:nowrap;
-  color:var(--fl-plum);font-size:10px;line-height:1.3;font-variant-numeric:tabular-nums
-}
-.wrap.app .a2-live .compact-gain .fcrop{background:var(--fl-pearl)}
-.wrap.app .a2-live .compact-gain .gain-name{font-weight:700;font-size:10px}
-.wrap.app .a2-live .compact-gain .gain-skill{color:var(--fl-plum-2);font-size:9px;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.wrap.app .a2-live .compact-gain .brief-track{flex:1 0 16px; min-width:16px;background:var(--fl-line);height:5px}
-.wrap.app .a2-live .compact-gain .brief-track i{background:#b4abc5}
-.wrap.app .a2-live .compact-gain .brief-track b{background:#2bb89b}
-.wrap.app .a2-live .compact-gain strong{color:#146958;font-size:10px;text-align:right;font-weight:700}
-@media(max-width:599px){
-  .wrap.app .a2-live .compact-gains{grid-template-columns:repeat(min(var(--gain-cols,4),2),minmax(0,1fr));gap:4px 8px}
-}

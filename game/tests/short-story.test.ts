@@ -33,12 +33,16 @@ it.each(['yes','no'] as const)('keeps original save positions and choices (%s)',
    expect(storyPages(id,lines,choice,reply,v.after,false).lines).toEqual(full);
    expect(pages.lines.length).toBeLessThanOrEqual(full.length);
    if(option)expect(pages.lines).toContain(choice[0]);
-   if(['w02.lesson','w02.monitor','d4.morning'].includes(id)){
-     expect(pages.lines.length).toBeLessThanOrEqual(17);
-     if(answer==='yes')expect(pages.lines.length).toBe(id==='w02.lesson'?12:id==='w02.monitor'?13:9);
-   }
+   // 원문 중 한 상황을 통째로 생략하고 남은 화자와 문장, 순서를 그대로 보존한다.
+   if(id==='w02.lesson')expect(pages.lines).toEqual([...lines.slice(27,-36),...lines.slice(-5)]);
+   if(id==='w02.monitor')expect(pages.lines).toEqual(lines.slice(0,-14));
+   if(id==='d4.morning')expect(pages.lines).toEqual([...lines.slice(49,79),...lines.slice(94,100)]);
+   if(id==='d1.greet')expect(pages.lines.slice(0,47)).toEqual(lines.slice(13,60));
+   if(id==='d2.junhee')expect(pages.lines.slice(0,13)).toEqual(lines.slice(22));
+   if(id==='d2.doha')expect(pages.lines.slice(lines.length+choice.length,lines.length+choice.length+reply.length)).toEqual(reply);
    pages.lines.forEach((line,i)=>{
      expect(line.text).toBeDefined();
+     expect(line).toBe(full[pages.save(i)!]);
      expect(pages.resume(pages.save(i))).toBe(i);
    });
  }
@@ -54,4 +58,24 @@ it('keeps the question and both answers at the station',()=>{
    expect(pages.lines[0]?.text).toContain(opt.label);
    expect(pages.lines.at(-1)).toEqual(raw.at(-1));
  }
+});
+
+it('첫 출근은 원문 한 줄씩 읽고 별도 상황만 건너뛴다',()=>{
+ const s=main();
+ s.day=0;
+ const show=(id:string)=>{
+   const v=tutView(s,R,tutScene(id)!);
+   const pages=storyPages(id,v.lines,[],[],[],true);
+   pages.lines.forEach((line,i)=>expect(line).toBe(v.lines[pages.save(i)!]));
+   return pages.lines.map(l=>l.text);
+ };
+ expect(show('d1.pro-a')[0]).toBe('주소를 잘못 찾아온 줄 알고 계단을 두 번이나 오르내렸다.');
+ expect(show('d1.meet')).toContain('아, 매니저님. 저희한테는 말씀 편하게 하셔도 돼요.');
+ expect(show('d1.meet')).not.toContain('몇 살 같냐?');
+ expect(show('d1.named').at(-1)).toContain('삼십만 원짜리 이면지');
+ const practice=tutView(s,R,tutScene('d1.first-practice')!);
+ expect(practice.lines.at(-1)?.text).toBe('어땠어요?');
+ expect(practice.choice?.options.map(o=>o.lines.at(-1)?.text)).toEqual([
+   '나는 이미 찍고 있었다.','아까 프로필 사진에서 봤던 그 표정이 잠깐 나왔다.'
+ ]);
 });

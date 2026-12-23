@@ -13,7 +13,7 @@ import { render } from '../text/josa';
 
 export const STAGE_TEXT = text;
 export type ShowKind = 'live' | 'prerec' | 'showcase';
-export type ShowStep = 'seat' | 'locker' | 'backstage' | 'live' | 'pick' | 'cut' | 'board' | 'done';
+export type ShowStep = 'seat' | 'locker' | 'backstage' | 'live' | 'pick' | 'cut' | 'board' | 'done' | 'article';
 export type LockerReason = 'duo' | 'first' | 'tired' | 'relation';
 export interface LockerScript { note: string; line: string; answers: { id: string; label: string; after: string }[] }
 export interface ShowDay {
@@ -21,6 +21,7 @@ export interface ShowDay {
   /** 그 무대의 결과 글(업무 글) */ line: string;
   step: ShowStep;
   /** 무대 전 인기(오른 만큼 보여 줌) */ popularity: number;
+  /** 무대 전 팬덤(DEC-219 쇼케이스) */ fandom?: number;
   locker?: { reason: LockerReason; members: string[]; sat?: string; answer?: string };
   /** 센터 몫으로 더 간 대중 인지(숨김). 잡힌 멤버에게 일부를 옮김 */ share?: { from: string; amount: number };
   pick?: { id: string; auto: boolean; motivation: number; buzz?: string };
@@ -44,7 +45,7 @@ export function pendingShow(st: GameState): ShowDay | null {
 /** 무대 판정 직후(activity.ts noteAct): 보여 줄 무대를 적어 둠. */
 export function openShow(st: GameState, a: ActivityState, R: Rules, row: { kind: ShowKind; show: string | null; grade: Grade; line: string; share?: ShowDay['share'] }): void {
   if (a.today?.day === st.day) return;
-  const day: ShowDay = { day: st.day, cycle: a.cycle, ...row, step: 'live', popularity: st.group.popularity };
+  const day: ShowDay = { day: st.day, cycle: a.cycle, ...row, step: 'live', popularity: st.group.popularity, fandom: st.group.fandom };
   if (row.kind !== 'showcase' && a.lockerWeek !== weekKey(st, a)) {
     const locker = lockerReason(st, a, R, day);
     if (locker) { day.locker = locker; day.step = 'seat'; a.lockerWeek = weekKey(st, a); }

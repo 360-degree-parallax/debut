@@ -2,11 +2,10 @@ import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import type { Clip } from '../core/buzzNotes';
 export { publicClip } from '../core/buzzNotes';
-import { bodyMotionPath, bodyStillPath } from './bodyPath';
 import { portraitUrl } from './Face';
 import { useStillArt } from './Illust';
 import './asset-motion.css';
-import { bustArt } from './new-art';
+import { bustArt, standArt } from './new-art';
 
 export function flashArticle(id:string) {
   return /^feed:news:(rival_debut|first_video|concept_reveal|teaser_open|mv_open|showcase_done):d\d+$/.test(id);
@@ -48,7 +47,7 @@ export function DebutReveal({ids}:{ids:string[]}){
   const still=useStillArt();
   if(still || !ids.length)return null;
   return <div class="debut-reveal" aria-hidden="true" style={{backgroundImage:'url('+portraitUrl('scene/portrait/monthly-stage.webp')+')'}}>
-    {ids.map((id,i)=><img key={id} src={portraitUrl(bodyStillPath(id))}
+    {ids.map((id,i)=><img key={id} src={portraitUrl(standArt(id))}
       style={{animationDelay:(i*.13)+'s',width:94/ids.length+'%'}} alt=""/>)}
   </div>;
 }
@@ -86,7 +85,7 @@ export function BuzzClip({clip}:{clip:Clip}){
     onClick={()=>setTake(n=>n+1)} aria-label={(clip.kind==='stage'?'현장 직캠':'공개 연속 사진')+(still?'':' 다시 재생')}
     style={clip.kind==='stage'?{backgroundImage:'url('+portraitUrl('scene/portrait/monthly-stage.webp')+')'}:undefined}>
     {clip.kind==='stage' ? clip.ids.map(id=><img key={id} alt="" onError={()=>fail(true)}
-      src={portraitUrl(play && ['T01','T02','T03','T20'].includes(id)?bodyMotionPath(id,'practice'):bodyStillPath(id))}
+      src={portraitUrl(standArt(id))}
       style={{width:90/clip.ids.length+'%'}}/>) :
       clip.frames.map((frame,i)=><img key={frame} src={portraitUrl(frame)} alt="" onError={()=>fail(true)}
         style={{animation:play && i?'buzzFrame .65s steps(1) '+i*.65+'s':undefined,opacity:i?0:1}}/>)}

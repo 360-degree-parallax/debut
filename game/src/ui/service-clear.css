@@ -55,11 +55,11 @@
   color:var(--fl-violet);border-color:currentColor;font-weight:700
 }
 .wrap.app .pane-note :is(.nb-body,.nb-index),.wrap.app .pane-me .nb-body {color:var(--fl-plum);background:var(--t-bg)}
-.wrap.app .op-quick button,.wrap.app .op-seg button {border-color:var(--fl-line)}
-.wrap.app .op-quick button:first-child,.wrap.app .op-seg button[aria-pressed=true] {background:var(--clear-choice);color:var(--fl-violet)}
+.wrap.app .op-seg button {border-color:var(--fl-line)}
+.wrap.app .op-seg button[aria-pressed=true] {background:var(--clear-choice);color:var(--fl-violet)}
 .wrap.app .home-a .mainbar {background:white;border-color:var(--fl-line);box-shadow:none}
 .wrap.app .home-a .mainbar button.mainbtn.go:not(:disabled) {background:var(--fl-violet);color:white;border-color:transparent}
-.wrap.app .home-a .hm-hero:not(.hm-proposal),.wrap.app .tm-room,.wrap.app .h6-room {--t-text:white;--t-text-2:#fff;--t-muted:#eee6ff;color:white}
+.wrap.app .home-a .hm-hero:not(.hm-proposal),.wrap.app .tm-room {--t-text:white;--t-text-2:#fff;--t-muted:#eee6ff;color:white}
 .wrap.app .home-a .hm-stamp {color:white}
 .wrap.app .pane-chat.chat .lk-listpane {background:white;border-color:var(--fl-line)}
 .wrap.app .pane-chat.chat .lk-detail {background:linear-gradient(125deg,#faf7ff,#effbff)}
@@ -109,11 +109,6 @@
 
 /* 첫 주와 이후의 HOME. 작은 높이에서도 장소와 오늘 할 일을 먼저 볼 수 있게 한다. */
 .wrap.app .home-a .hm-scroll {background:linear-gradient(135deg,#fff8ff,#f2edff 60%,#eefbff)}
-.wrap.app .h6 .h6-crew {background:white;margin:0;border-radius:12px;color:var(--fl-plum)}
-.wrap.app .h6 .h6-crew button,.wrap.app .h6 .h6-crew button b,
-.wrap.app .h6 :is(.h6-label,.h6-label button,.h6-bars span,.h6-next em,.h6-goal span) {color:var(--fl-plum-2)}
-.wrap.app .h6 .h6-crew i,.wrap.app .h6 .h6-bars i {background:var(--fl-line)}
-.wrap.app .h6 :is(.h6-next button,.h6-goal,.h6-stats,.h7-week) {background:white;color:var(--fl-plum);border-color:var(--fl-line)}
 .wrap.app .hm-scroll .hm-hero.hm-proposal {color:var(--fl-plum);background:white;border-color:var(--fl-line)}
 .wrap.app .hm-scroll .hm-hero.hm-proposal:before {background:none}
 .wrap.app .hm-detail>header,.wrap.app .hm-sheet-head {background:var(--clear-head);color:var(--fl-plum)}
@@ -128,28 +123,22 @@
   .wrap.app .home-a .mainbar {padding:6px 14px}
   .wrap.app.tab-today .act-head {display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:6px 10px;margin:0}
   .wrap.app.tab-today .act-head p {margin:0}
-  .wrap.app .hm-scroll.h6:has(.op-quick) {display:grid;grid-template-columns:116px minmax(0,1fr);gap:8px;align-content:start}
-  .wrap.app .hm-scroll.h6:has(.op-quick)>* {grid-column:1/-1;min-width:0}
-  .wrap.app .hm-scroll.h6:has(.op-quick) .op-quick {grid-column:1;grid-row:1;flex-direction:column;align-items:stretch}
-  .wrap.app .hm-scroll.h6:has(.op-quick) .h6-room {grid-column:2;grid-row:1;height:clamp(142px,33dvh,300px)}
-  .wrap.app .hm-scroll.h6:has(.op-quick) .h6-crew {grid-row:2}
-  .wrap.app .hm-scroll.h6:has(.op-quick) .h6-agenda {grid-row:4}
 }
 
 /* 첫 주 편성·수정·활동기 공통 */
-.wrap.app .studio :is(.wk-board,.wk-editor),.wrap.app .a2 {
+.wrap.app .studio :is(.wk-board,.wk-editor) {
   --orange:var(--fl-violet);--line:var(--fl-line);background:#faf9ff;color:var(--fl-plum)
 }
 .wrap.app .studio .wk-board {background:var(--clear-head);padding:8px;border-radius:14px}
-.wrap.app .studio .wk-title {color:white;background:#36235dd9}
-.wrap.app .studio .wk-title span {background:var(--fl-violet)}
 .wrap.app .studio .wk-grid .wg-row>b {background:white;color:var(--fl-plum)}
 .wrap.app .studio .wk-grid .wg-row.current>b {background:var(--fl-violet);color:white}
 .wrap.app .studio .wk-grid .wg-row button,
 .wrap.app .studio .wk-grid .wg-row button:not([data-kind]),
 .wrap.app .studio .wk-editor :is(.wg-tabs,.wg-people,.wg-cards) button,
-.wrap.app .studio .wk-actions button,.wrap.app .studio .wg .wg-cost,
-.wrap.app .studio .wk-editor .grow-old,.wrap.app .studio .wg-plan,.wrap.app .studio .wk-budget>button {
+.wrap.app .studio .wk-actions button,
+.wrap.app .studio .wg .wg-cost,
+.wrap.app .studio .wk-editor .grow-old,
+.wrap.app .studio .wg-plan {
   background:white;color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:10px
 }
 .wrap.app .studio .wk-grid .wg-row button:not([data-kind]) {border:1px dashed #ac99cc;color:var(--fl-violet)}
@@ -171,9 +160,7 @@
     grid-template-columns:minmax(0,34fr) minmax(0,66fr);align-items:start;gap:8px
   }
   .wrap.app .studio .wk-board:not(.quick-week):not(.op-live)>* {grid-column:1/-1}
-  .wrap.app .studio .wk-board:not(.quick-week):not(.op-live)>.wk-stage {grid-column:1;grid-row:1;min-height:174px}
   .wrap.app .studio .wk-board:not(.quick-week):not(.op-live)>.wk-grid {grid-column:2;grid-row:1;grid-template-rows:auto repeat(2,minmax(67px,auto))}
-  .wrap.app .studio .wk-stage .wk-title {flex-wrap:wrap}
   .wrap.app .studio .wg-edit .wg-cards:not(.grow-deck) {grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
 }
 
@@ -215,26 +202,14 @@
 .wrap.app .sl-drawer .nb-leaf :is(small,time),.wrap.app .sl-drawer .nb-tabs button.on {color:var(--fl-violet)}
 .wrap.app .sl-drawer .nb-tabs button {color:var(--fl-plum-2)}
 .wrap.app .sl-drawer .nb-leaf {border:var(--fl-surface-edge)}
-.wrap.app .pf42 :is(p,label,small,.pf-cast,header button),.wrap.app .pf42 .pf-totals>div,
-.wrap.app .a2 :is(header small,time,.break,.note,footer button,.a2-choices small) {color:var(--fl-plum-2)}
+.wrap.app .pf42 :is(p,label,small,.pf-cast,header button),.wrap.app .pf42 .pf-totals>div {color:var(--fl-plum-2)}
 .wrap.app .pf42 :is(.pf-totals b,h2),.wrap.app .ws :is(.ws-caption,.ws-down,.ws-night small) {color:var(--fl-plum)}
-.wrap.app .pf42 .pf-warn,.wrap.app .pf42 footer button,.wrap.app .ws .ws-actions button,
-.wrap.app .a2 .a2-jump,.wrap.app .a2 .a2-log .receipt,.wrap.app .a2 .a2-choices button,
-.wrap.app .we-room .we-next,.wrap.app .we-invite button,.wrap.app .fw8-row button,.wrap.app .fw8-card button {
+.wrap.app .pf42 .pf-warn,.wrap.app .pf42 footer button,.wrap.app .ws .ws-actions button,.wrap.app .we-room .we-next,.wrap.app .we-invite button,.wrap.app .fw8-row button,.wrap.app .fw8-card button {
   background:white;color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:10px
 }
-.wrap.app .pf42 footer .pf-start,.wrap.app .we-room .we-go,.wrap.app .ws button.ws-go,
-.wrap.app .ws .ws-actions .mainbtn.go,.wrap.app .a2 .a2-choices .a2-confirm,
-.wrap.app .a2 footer.reading .a2-next,.wrap.app .wg .wg-confirm,.wrap.app .chat-opts .chat-opt.plan-accept:enabled {
+.wrap.app .pf42 footer .pf-start,.wrap.app .we-room .we-go,.wrap.app .ws button.ws-go,.wrap.app .ws .ws-actions .mainbtn.go,.wrap.app .wg .wg-confirm,.wrap.app .chat-opts .chat-opt.plan-accept:enabled {
   background:var(--fl-violet);color:white;border-color:transparent
 }
-.wrap.app .a2 header {background:var(--clear-head);color:var(--fl-plum)}
-.wrap.app .a2 footer {background:white;color:var(--fl-plum)}
-.wrap.app .a2 .a2-log b {color:var(--fl-violet)}
-.wrap.app .a2 .a2-log [data-person="진태건"] {color:#9e3557}
-.wrap.app .a2 .a2-log [data-person="표승재"] {color:#285eab}
-.wrap.app .a2 .a2-log [data-person="남도하"] {color:#116858}
-.wrap.app .a2 .st-rooms,.wrap.app .a2 .st-rooms button {color:white}
 .wrap.app .ws {--paper:white;--edge:var(--fl-line);--green:#146958;--orange:var(--fl-violet)}
 .wrap.app .ws :is(.ws-actions,.ws-paper) {color:var(--fl-plum)}
 .wrap.app .we-invite,.wrap.app .we-room .we-line {color:var(--fl-plum)}

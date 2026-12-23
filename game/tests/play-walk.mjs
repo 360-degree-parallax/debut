@@ -184,7 +184,10 @@ try {
       const ok = md.first().locator('button.primary:visible');
       if (await ok.count()) { const t = await label(ok); if (await click(ok, '모달 「' + t + '」')) { if (/노트북 닫기/.test(t)) state.reportClosed = true; return true; } }
     }
-    // 6. 평가
+    // 6. 평가 · DEC-219 무대 5분 전 · 쇼케이스 · 첫 기사
+    for (const sel of ['.meet-road-back [data-go], .meet-road-back [data-sit], .meet-road-eval [data-skip], .meet-road-show [data-go], .meet-road-article [data-pick], .meet-road-article [data-go]', '.meet-road-mock .primary']) {
+      const l = visible(sel); if (await l.count()) { if (await click(l, '데뷔까지 「' + await label(l) + '」')) return true; }
+    }
     if (k.page === 'evaluation') {
       for (const sel of ['.evs-primary', '.evs button.primary', '.mev-card']) {
         const l = visible(sel); if (await l.count()) { if (await click(l, '평가 「' + await label(l) + '」')) return true; }
@@ -278,7 +281,7 @@ try {
       }
     }
     // 14. 연습 중 응답 대기
-    if (await click(visible('.a2-choices button:not([disabled])'), '응답 선택 「' + (await label(visible('.a2-choices button'))) + '」')) return true;
+    if (await click(visible('.df-call button:not([disabled])'), '응답 선택 「' + (await label(visible('.df-call button'))) + '」')) return true;
     // 14b. 「오늘의 일정 확인」 창
     if (await click(visible('.pf-start:not([disabled])'), '오늘의 일정 확인 「오늘 일정 시작」')) return true;
     // 14c. 하루 마무리 화면의 큰 버튼(「화요일로 →」)

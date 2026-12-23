@@ -1,3 +1,4 @@
+import {storyPages} from "../src/ui/short-story";
 import {it,expect} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
 import {buildMonthReport} from '../src/core/notebook';
@@ -26,6 +27,11 @@ it('정산이 닫혀야 두 사진과 예고가 한 번만 나오고 5주차 저
  expect(finalChapter(s)).toBeUndefined();
  s.opening!.evals[0]!.seen=true;
  expect(finalChapter(s)?.lines.at(-1)?.text).toContain('눈을 감은 사진도 저장했다');
+ const source=finalChapter(s)!.lines;
+ const photoPages=storyPages('final.month',source,[],[],[],true);
+ expect(photoPages.lines).toEqual([...source.slice(0,33),...source.slice(47)]);
+ expect(photoPages.lines.map(l=>l.text)).toContain('표승재는 눈을 감았다.');
+ expect(photoPages.lines.at(-1)?.text).toBe('표승재가 눈을 감은 사진도 저장했다.');
  (s.opening!.t4!.flags??={})['page:month']='13';
  const copy=deserialize(serialize(s));
  expect(finalChapter(copy)?.step).toBe(13);

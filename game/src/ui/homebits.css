@@ -45,20 +45,10 @@
 .sb-line .sb-nm { display: inline; overflow: visible; }
 
 /* 진행 중 건너뛰기 · 활동 움직임 */
-.run-skip { display: flex; justify-content: flex-end; padding: 6px 0 0; }
-.wrap.app .run-skip button { min-height: 44px; min-width: 88px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: var(--fs-sm); cursor: pointer; border: 1px solid var(--t-line-strong); background: var(--t-surface); color: var(--t-text); }
-.run[data-motion] .hero-m { transform-origin: 50% 100%; }
-.run[data-motion="bounce"] .hero-m { animation: mo-bounce .7s ease-in-out infinite; }
-.run[data-motion="breathe"] .hero-m { animation: mo-breathe 3.4s ease-in-out infinite; }
-.run[data-motion="sway"] .hero-m { animation: mo-sway 1.6s ease-in-out infinite; }
-.run[data-motion="talk"] .hero-m { animation: mo-talk 1.1s ease-in-out infinite; }
-.run[data-motion] .hero-who li:nth-child(2n) .hero-m { animation-delay: -.35s; }
-.run[data-motion] .hero-who li:nth-child(3n) .hero-m { animation-delay: -.6s; }
 @keyframes mo-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes mo-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
 @keyframes mo-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
 @keyframes mo-talk { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .run[data-motion] .hero-m { animation: none; } }
 @media (max-height: 700px) {
   /* 낮은 화면: 한 줄로(이름 숨김, 막대 + 숫자만 — 이름은 읽어 주기 글에 있음). 칸이 접힌 아래로 밀리지 않게 */
   .sband { margin-bottom: 6px; padding: 4px 8px; gap: 8px; }
@@ -89,4 +79,3 @@
 .tb-body .guide { margin: 0; }
 .wf2 .wf-home > .wf-pad.wf-brief { flex: none; padding-bottom: 0; }
 .wrap.app .home-title.home-solo { margin: 6px 0 12px; }
-.run[data-motion] [data-body-motion] .hero-m { animation:none; }

@@ -2,7 +2,6 @@
 // 얼굴: public/roster/pixel/npc/<who>.webp(96×96, 화면에선 48 · 96 정수배, pixelated). 매니저(나)는 얼굴 없음.
 import { hasArt } from '../art';
 import { portraitUrl } from './Face';
-import sceneMap from '../../data/scene-map.json';
 import './npc.css';
 import { NPC_PHOTO, OFFICE_BG, PRACTICE_BG } from './new-art';
 
@@ -29,10 +28,3 @@ export const sceneArtOf = (scene: string): string | null => { const p = SCENE_AR
 /** 장면 무대에 서는 NPC 그림: 상반신 그림이 없는 사람은 얼굴 그림을 사진처럼 세움 */
 export const npcBodyPath = (who: string): string => npcPath(who);
 export const npcBodyHas = (who: string): boolean => who !== 'manager' && hasArt(npcBodyPath(who));
-
-/** 진행 중 업무 → 장면 그림 경로(data/scene-map.json: 값은 그림 경로, 업무 id 먼저, 없으면 영역). 그림이 목록에 없으면 null. */
-export function runSceneOf(task: string, area: string): string | null {
-  const m = sceneMap as { byTask: Record<string, string>; byArea: Record<string, string> };
-  const name = m.byTask[task] ?? m.byArea[area];
-  return name && hasArt(name) ? name : null;
-}

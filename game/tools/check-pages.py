@@ -1,7 +1,9 @@
 """Check the packaged or published game and decode opening images."""
 import json
+import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
 from urllib.request import urlopen
@@ -48,6 +50,25 @@ def check_app(root, html):
     print('Checked standalone landscape launch, icons and service worker')
 
 
+def check_scripts(root, html):
+    """게임이 부르는 스크립트 · 스타일이 모두 있는지 따라가며 확인(하나라도 없으면 게임이 아예 안 열림)."""
+    def read(path):
+        with urlopen(urljoin(root.rstrip('/') + '/', path), timeout=15) as response:
+            return path, response.read().decode('utf-8', 'ignore')
+
+    seen = set(re.findall(r'\./(assets/[\w.-]+\.(?:js|css))', html.decode()))
+    todo = set(seen)
+    with ThreadPoolExecutor(8) as pool:
+        while todo:
+            found = set()
+            for path, text in pool.map(read, sorted(todo)):
+                if path.endswith('.js'):
+                    found |= {'assets/' + name for name in re.findall(r'["\'`](?:\./|assets/)([\w.-]+-[\w-]{8}\.(?:js|css))["\'`]', text)}
+            todo = found - seen
+            seen |= todo
+    print(f'Checked {len(seen)} scripts and styles')
+
+
 def check(root):
     for path in ['', *images]:
         url = urljoin(root.rstrip('/') + '/', path or ('./' if root.startswith('http') else 'index.html'))
@@ -60,6 +81,7 @@ def check(root):
             if b'id="app"' not in data or b'./assets/index-' not in data:
                 raise ValueError(f'{url}: missing game entry')
             check_app(root, data)
+            check_scripts(root, data)
             continue
         with Image.open(BytesIO(data), formats=['WEBP']) as image:
             image.load()

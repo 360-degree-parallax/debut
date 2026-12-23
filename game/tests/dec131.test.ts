@@ -303,7 +303,9 @@ describe('④ 큰 예산 저금 막대 · 회의 잠금', () => {
     st.opening!.flow = 'fixed4';
     openConceptMeeting(st, R, st.activity!.comeback!);
     expect(pickCenter(st, centerId(st)!, null, R)).toBeNull();
+    expect(decideConcept(st, 'ceo', null, R)).toBeNull();
     expect(conceptMeetingOpen(st)!.step).toBe('budget');
+    delete conceptMeetingOpen(st)!.trustBefore;
     return st;
   }
   it('목표 = 크게 제작비 + 고정비 1달(신생 약 1400만 · 돈만)', () => {
@@ -356,7 +358,6 @@ describe('④ 큰 예산 저금 막대 · 회의 잠금', () => {
   it('진짜 회의 끝(타이틀 정하기)에서 대표 말이 나가고, 보통 · 기본 결재로는 막대가 안 사라짐', () => {
     const st = budgetGame();
     expect(act.team.budget(st, 'basic')).toBeNull();
-    expect(decideConcept(st, 'ceo', null, R)).toBeNull();
     expect(ceoThreads(st, 'saving-told')).toHaveLength(0);
     expect(pickTitle(st, 'mass', R)).toBeNull();
     expect(ceoThreads(st, 'saving-told')).toHaveLength(1);

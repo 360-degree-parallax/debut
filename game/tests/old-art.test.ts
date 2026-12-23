@@ -20,3 +20,21 @@ describe('옛 그림 경로', () => {
     expect(hit).toEqual([]);
   });
 });
+
+// DEC-224: 도트(SD) 전신 그림은 화면에서 뺐고 파일도 지움. 다시 부르거나 다시 넣으면 실패.
+const BODY: RegExp[] = [
+  /pixel\/fullbody|['"]fullbody['"]/,
+  /wardrobe\/training\.png/,
+  /studio\/moves\.webp/,
+  /\bBodySprite\b|\bbody(Still|Motion|Idle)Path\b/,
+];
+describe('도트 전신 그림', () => {
+  it('src · data에서 쓰는 코드가 없음', () => {
+    const hit = Object.entries(files).flatMap(([file, text]) => BODY.filter((re) => re.test(text)).map((re) => file + ' ' + re.source));
+    expect(hit).toEqual([]);
+  });
+  it('그림 파일이 없음', () => {
+    const left = import.meta.glob('../public/{roster/pixel/fullbody,roster/pixel/npc-fullbody,roster/pixel/wardrobe,studio/moves}*{,/**/*}');
+    expect(Object.keys(left)).toEqual([]);
+  });
+});

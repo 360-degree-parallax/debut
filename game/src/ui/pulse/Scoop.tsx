@@ -1,4 +1,3 @@
-import { BodySprite } from '../BodySprite';
 import { scoopArt } from '../StoryArt';
 import { PressFlash } from '../PublicMotion';
 import { useRef } from 'preact/hooks';
@@ -6,7 +5,7 @@ import type { ComponentChildren } from 'preact';
 import type { Article } from '../../core/scoop';
 import { portraitUrl } from '../Face';
 import { RosterPixel } from '../RosterPixel';
-
+import { standArt } from '../new-art';
 function stamp(day:number, minute:number) {
   const pad = (n:number) => String(n).padStart(2,'0');
   return 'DAY '+pad(day+1)+' · '+pad(Math.floor(minute / 60)%24)+':'+pad(minute%60);
@@ -15,7 +14,7 @@ function stamp(day:number, minute:number) {
 function Cover({a,detail}:{a:Article;detail?:boolean}) {
   return <span class="sc-cover" aria-hidden="true"
     style={{backgroundImage:'url('+portraitUrl(scoopArt(a.message.id) ?? 'scene/portrait/'+a.scene+'.webp')+')'}}>
-    {a.lineup && <span class="sc-lineup">{a.lineup.map(id=><BodySprite key={id} id={id}/>)}</span>}
+    {a.lineup && <span class="sc-lineup">{a.lineup.map(id=><img key={id} alt="" src={portraitUrl(standArt(id))}/>)}</span>}
     {a.member && <RosterPixel id={a.member} kind="portrait" fallback={null}/>}
     {detail && <PressFlash key={a.message.id} id={a.message.id}/>}
   </span>;

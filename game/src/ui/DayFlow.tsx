@@ -6,10 +6,20 @@ import type {ComponentChildren} from 'preact';
 import {act,R,F} from '../game';
 import type {GameState,Message} from '../core/model';
 import {incidentDef,openIncidents} from '../core/incidents';
-import {draft,type StudioState} from '../core/studio';
+import {draft,pendingCheckIn,specialOption,answerCheckIn,participants,ST,type StudioState} from '../core/studio';
 import {dayContacts,dayName,gainsSince,shootDay,lights,markToast,nextToast,tiredMembers,dailyWeek} from '../core/day-flow';
 import {missionEvidence,missionName} from '../core/mission-flow';
-import {dayJobs} from '../core/week-grid';
+import {dayJobs,jobName,endOfDay as gridEnd} from '../core/week-grid';
+import {dayStop} from '../core/incidents';
+import {runView} from '../core/today';
+import {durationText} from '../core/offer-card';
+import {taskDef,taskMinutes} from '../core/tasks';
+import {practiceQuestion} from '../core/day1-practice';
+import {cameraChoices} from '../core/day3-practice';
+import {vnBust} from './vn-art';
+import {standArt,ROOM_ART} from './new-art';
+import script from '../../data/run-a2.json';
+import RUN from '../../data/day-running.json';
 import {needsChoice} from '../core/week-auto';
 import {evalAverage} from '../core/week-preview';
 import {weekReview} from '../core/week-review';
@@ -75,13 +85,13 @@ function Lights({s,w,open}:{s:GameState;w:StudioState;open?:()=>void}){
 /** 확정표(읽기 전용) · 직접 바꾸기: DEC-196 활동 화면을 그대로 연다. 잠긴 주는 그 화면이 읽기 전용이 된다. */
 function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
   // HOME의 주간표와 같은 틀(뒤로 = ‹)
-  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><PickHead title="주간표" back="돌아가기" onBack={back}/><div class="hm-detail-body"><Studio s={s} run={run} onPick={()=>{}}/></div></div></div>;
+  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><PickHead title="주간표" back="돌아가기" onBack={back}/><div class="hm-detail-body"><Studio s={s} run={run}/></div></div></div>;
 }
 
 // ── 월요일 ──────────────────────────────────────────────
 /** DEC-210: 월요일은 네 장 고르기 대신 하루씩 고르는 일주일 화면(주간표)에서 시작한다. */
 export function MondayWeek({s,run}:{s:GameState;run:Run}){
-  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><div class="hm-detail-body"><Studio s={s} run={run} onPick={()=>{}}/></div></div></div>;
+  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><div class="hm-detail-body"><Studio s={s} run={run}/></div></div></div>;
 }
 
 // ── 하루 ────────────────────────────────────────────────
@@ -91,7 +101,7 @@ function artOfWeek(s:GameState,w:StudioState){
   const monday=w.week*7;
   return weekArt(Array.from({length:5},(_,d)=>{const job=(w.actual?.[d]??dayJobs(w,d))[0];
     return job&&{task:job.task,approach:job.approach,shoot:shootDay(s,w,monday+d)}}),hasArt)
-    .map(p=>p||'scene/portrait/practice-room.webp');
+    .map(p=>p||'scene/portrait/practice-room.webp').concat('weekend/room.webp','weekend/room.webp'); // 토 · 일은 매니저의 방(DEC-203)
 }
 export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameState;run:Run;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
   /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void}){
@@ -217,5 +227,74 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
     </aside>}
     {more}
     {ending&&<EndDaySheet items={remaining} close={()=>setEnding(false)} reply={room=>{setEnding(false);room?setTalk(room):goRoom?.('')}} review={uid=>{setEnding(false);setReview(uid)}} finish={()=>next(true)}/>}
+  </section>;
+}
+
+// ── 하루가 도는 중 ──────────────────────────────────────
+/** DEC-224: 연습 진행 화면 대신 하루 화면. 결과 글이 없으면 「오늘 일정 진행 중」과 남은 시간만.
+ *  답할 일(진행 중 확인 질문 · 급한 연락)이 있으면 여기서 답함. */
+export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameState;run:Run;onPick:(id:string)=>void;
+  mailItem:(m:Message)=>ComponentChildren;goRoom:(room:string)=>void;skip?:{label:string;on:()=>void};after?:ComponentChildren}){
+  const [answer,setAnswer]=useState('');
+  const w=draft(s,R),day=s.day%7,r=s.running!,v=runView(s,R);
+  const studio=s.studio?.started===s.day?s.studio:undefined;
+  const pending=!!pendingCheckIn(s);
+  const blocking=openIncidents(s).find(i=>i.blocking)??dayStop(s);
+  const message=blocking&&s.inbox.find(m=>m.incident===blocking.uid);
+  const answering=answer?s.inbox.find(m=>m.id===answer&&!!blocking&&m.incident===blocking.uid):undefined;
+  const c=studio?.checkIn?.day===s.day?studio.checkIn:undefined;
+  // 답한 뒤의 한마디(data/run-a2.json)는 결과 글 자리에 보임
+  const quartet=!!c&&w.goal===0&&['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
+  const reaction=c?.answer?(c.formation?(c.cameraRow===undefined&&!c.practiceV2?(c.answer==='yes'?script.formation.moved:script.formation.adjusted):undefined)
+    :quartet&&!c.special?(c.answer==='yes'?script.accepted:script.declined):script.responses[w.goal]?.[c.special?2:c.answer==='yes'?1:0]):undefined;
+  const who=reaction?ST.interrupts[w.goal]?.who:undefined;
+  const finished=s.results.filter(x=>x.day===s.day&&(x.work||x.slot)&&x.text).at(-1)?.text;
+  const line=reaction?(who?who+'　':'')+reaction:firstSentence(finished)||RUN.now;
+  // 상반신을 세우는 자리라 사람이 없는 방 그림을 씀
+  const art=ROOM_ART[s.minute>=960?'night':'day']!;
+  const ids=participants(s,r.order),names=s.members.filter(m=>ids.includes(m.id)).map(m=>m.name).join(' · ')||'매니저';
+  return <section class={'df df-running'+(pending?' is-asking':'')} data-day={day} style={{'--df-art':cssUrl(art)}}>
+    <Head s={s}><Goals s={s}/></Head>
+    {pending?<CheckInCard s={s} run={run}/>:<ul class="df-busts">{s.members.map(m=><li key={m.id}>
+      <button aria-label={m.name+' 상태 보기'} onClick={()=>onPick(m.id)}><img alt="" src={portraitUrl(vnBust(m.id)?.src??standArt(m.id))}/><span>{m.name}</span></button></li>)}</ul>}
+    <DayScene head={EN[day]!} text={line} gains={<>
+      <b class="is-skill">{jobName(r.order)}</b><span>{names}</span>
+      <b role="status">{s.minute<r.startedAt?clock(r.startedAt)+' 시작':durationText(Math.max(0,r.endsAt-s.minute))+' 남음'}</b>
+    </>}/>
+    {v&&<div class="df-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(v.progress*100)} aria-valuemin={0} aria-valuemax={100}><i style={{width:v.progress*100+'%'}}/></div>}
+    {after&&<div class="df-after">{after}</div>}
+    <footer class="df-foot">{studio&&<Lights s={s} w={w}/>}
+      <div class="df-side">
+        {blocking&&<button class="df-go" onClick={()=>message?setAnswer(message.id):goRoom('')}>{RUN.answer} <i aria-hidden="true">→</i></button>}
+        {studio?.paused&&!pending&&<button class="df-go" onClick={()=>run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false})}>{RUN.resume}</button>}
+        {skip&&!pending&&!blocking&&<button class="df-go df-skip" onClick={skip.on}>{skip.label}</button>}
+      </div></footer>
+    {answering&&<aside class="df-talk" aria-label="답할 일">
+      <div class="df-extra-body"><section class="se-card">{mailItem(answering)}</section></div>
+      <button class="df-later" onClick={()=>setAnswer('')}>닫기</button>
+    </aside>}
+  </section>;
+}
+/** 진행 중에 오는 확인 질문. 조건 · 종료 시각 · 보상 문구는 옛 진행 화면과 같음. */
+function CheckInCard({s,run}:{s:GameState;run:Run}){
+  const c=pendingCheckIn(s)!,w=s.studio!;
+  const t=c.formation?{...ST.interrupts[w.goal]!,...(c.practiceV2?practiceQuestion:script.formation)}:ST.interrupts[w.goal]??ST.interrupts[0]!;
+  const camera=c.cameraRow!==undefined;
+  const answers=camera?cameraChoices():t;
+  const opt=specialOption(s,R),end=gridEnd(s,R),extra=c.formation?0:taskMinutes(c.job);
+  const choices:(boolean|'special')[]=camera?[false,true]:c.formation?[true,false]:[true,false,'special'];
+  return <section class="st-call df-call" aria-live="polite">
+    <b>{c.formation?t.who:'일정 변경 · '+t.who}　{clock(s.minute)}</b><p>{t.line}</p>
+    <div>{choices.map(a=>{
+      const special=a==='special',yes=a===true;
+      const text=special?t.special:yes?answers.yes:answers.no;
+      const note=camera?'':c.practiceV2?(yes?practiceQuestion.film:practiceQuestion.watch)
+        :special?(opt.open?'가능':'잠김')+' · '+opt.name+' '+opt.current+'/'+opt.required+' · '+(opt.ready?'✓':'○')+' '+t.condition+(opt.enough?'':' · 체력 부족')+' · '+taskMinutes(c.job)+'분 추가 · '+clock(end+extra)+' 종료'
+        :yes&&!c.formation?taskDef(c.job.task)?.name+' · '+durationText(extra)+' 추가 · '+clock(end+extra)+' 종료'
+        :'기존 일정 유지 · '+clock(end)+' 종료';
+      const reward=c.formation?'':special?t.benefit+(opt.cost?' −'+opt.cost:''):yes?t.preview:'';
+      return <button type="button" key={String(a)} disabled={special&&!opt.open} onClick={()=>run(x=>{if(pendingCheckIn(x)===c)answerCheckIn(x,R,a)})}>
+        <span>{text}</span>{reward&&<em>{reward}</em>}{note&&<small>{note}</small>}</button>;
+    })}</div>
   </section>;
 }

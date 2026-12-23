@@ -4,8 +4,8 @@
 /* 오늘 칸은 장면이 좌우 끝까지 닿게: 칸 폭을 main 안쪽 여백만큼 넓히고 안쪽 여백으로 되돌림 */
 .wrap.app.tab-today .pane-today.is-scene { margin: 0 -10px; padding: 0 10px; }
 .wrap.app .scene.wf2 { padding: 0; display: flex; flex-direction: column; min-height: 100%; }
-.wf2 > .wf-home, .wf2 > .wf-cards, .wf2 > .wf-sub, .wf2 > .wf-night, .wf2 > .wf-run { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.wf2 .wf-home > .wf-pad, .wf2 .wf-cards > .wf-pad, .wf2 .wf-night > .wf-pad.wf-after, .wf2 .wf-run > .wf-pad.wf-after { flex: 1; }
+.wf2 > .wf-home, .wf2 > .wf-cards, .wf2 > .wf-sub, .wf2 > .wf-night { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wf2 .wf-home > .wf-pad, .wf2 .wf-cards > .wf-pad { flex: 1; }
 .wf2 .wf-pad { min-width: 0; }
 .wf2 .wf-sub > .wf-pad { padding-top: 8px; }
 
@@ -17,19 +17,6 @@
 .fbadge { position: absolute; right: 2px; bottom: 2px; font-style: normal; font-size: var(--fs-2xs); line-height: 16px; padding: 0 5px; border-radius: 6px; background: var(--t-bg); color: var(--t-text); opacity: .92; }
 
 /* 장면 히어로 */
-.hero { --floor: calc(20 * max(100cqw / 320, 100cqh / 180) - 8px); position: relative; height: clamp(150px, 28dvh, 236px); margin: 0 -10px; overflow: hidden; container-type: size; background: var(--t-surface-2) center bottom / cover no-repeat; image-rendering: pixelated; flex: none; }
-.hero.tall { height: clamp(190px, 34dvh, 300px); }
-.hero.noart { background-image: none; }
-.hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(to bottom, transparent, var(--t-bg)); pointer-events: none; z-index: 1; }
-.hero.tall::after { height: 100px; }
-.hero-chip { position: absolute; left: 14px; top: 12px; z-index: 4; max-width: calc(100% - 28px); padding: 4px 10px; border-radius: 999px; font-size: var(--fs-xs); line-height: var(--lh-tight); color: var(--t-text); background: color-mix(in srgb, var(--t-bg) 72%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hero-who { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; --step: min(90px, calc((100cqw - 140px) / max(var(--n) - 1, 1))); }
-.hero-who li { position: absolute; bottom: var(--floor); left: calc(50% + (var(--i) - (var(--n) - 1) / 2) * var(--step)); transform: translateX(-50%); z-index: calc(var(--i) + 2); }
-.wrap.app .hero-m { display: block; width: 128px; height: 128px; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; line-height: 0; }
-.wrap.app span.hero-m { cursor: default; }
-.hero-sprite { display: block; width: 128px; height: 128px; image-rendering: pixelated; }
-.hero-face { display: block; padding: 24px 16px 0; }
-.wrap.app .hero-face .dotface { width: 96px; height: 96px; image-rendering: pixelated; }
 
 /* ① 홈 */
 .wrap.app .home-title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); letter-spacing: var(--ls-title); color: var(--t-text); }
@@ -100,13 +87,6 @@
 .wf-cards .choices { margin-bottom: 8px; }
 
 /* ③ 진행 · 결과 */
-.wf2 .run { margin: 0; flex: 1; display: flex; flex-direction: column; }
-.wf2 .scene-progress { height: 4px; margin: 0; }
-.run-info { padding-top: 8px; }
-.wf2 .run-what { margin: 0 0 4px; font-size: var(--fs-md); }
-.wf2 .run-line { margin-bottom: 8px; }
-.wf2 .timeline { margin: 8px 0 0; }
-.rzone { margin-top: 12px; padding-top: 18px; border-top: 1px solid var(--t-line); }
 .rblocks { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 .stamp { display: flex; flex-direction: column; gap: 2px; padding: 12px 22px; border: 2px solid var(--t-line-strong); border-radius: 14px; text-align: center; background: var(--t-surface); }
 .rblock.g-great .stamp { border-color: transparent; background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; }
@@ -128,16 +108,6 @@
 .wf2 .more-results { margin: 8px 0; }
 .wf2 .more-results summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: var(--fs-sm); color: var(--t-text-2); }
 
-@media (prefers-reduced-motion: reduce) { .scene-progress span { transition: none; } }
-
 /* 전신 서 있는 모습(BodySprite 2배 = 128px, 정수배만) — 상세 · 멤버 상태 화면 */
-.body-stand { display: block; flex: none; width: 128px; height: 128px; image-rendering: pixelated; line-height: 0; }
-.body-stand img { display: block; width: 128px; height: 128px; image-rendering: pixelated; }
-.peek-stand { margin: 0 auto var(--sp-2); padding: var(--sp-2) 0 0; background: var(--t-surface-2); width: 100%; height: auto; display: flex; justify-content: center; }
 .sel-pics, .nb-pics { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); min-width: 0; max-width: 100%; }
-/* 팬덤 이름 짓기 한 줄(DEC-117): 누르면 같은 자리에서 입력 칸이 열림 */
-.wrap.app .contact.fandom-form { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; min-height: 0; }
-.fandom-form .nm-row { flex-wrap: wrap; align-items: center; }
-.fandom-form .nm-row input { flex: 1 1 140px; min-height: 44px; }
 /* 아주 낮은 화면(320×568 등): 장면 그림을 줄여 오전 · 오후 칸이 첫 화면에 들어오게 */
-@media (max-height: 620px) { .hero { height: clamp(108px, 20dvh, 236px); } }

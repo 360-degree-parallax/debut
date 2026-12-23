@@ -7,9 +7,9 @@ import {reserveShow,rescueShow,showDates,recordMinutes} from '../core/shows';
 import {eligibleProducts,ownsCostume} from '../core/costumes';
 import products from '../../data/costume-products.json';
 import {won} from '../core/ledger';
-import {BodySprite} from './BodySprite';
 import type {GameState} from '../core/model';
-
+import {portraitUrl} from './Face';
+import {standArt} from './new-art';
 const halls=['새벽홀','온빛홀','한강 아레나','V 돔','월드투어'];
 const gates:Record<string,string>={debut:'데뷔',fandom:'팬덤 성장',gate:'인지도 상승',nominee:'1위 후보',win:'첫 1위',company:'회사 성장',success:'아레나 공연 성공',overseas:'해외 활동',delay:'이전 공연 후 재정비'};
 const prices={cheap:'할인가',normal:'일반가',high:'프리미엄'};
@@ -46,7 +46,7 @@ export function ShowRecap({s,run,r}:DeskProps&{r:ConcertResult}){
   return <section class="od od-show">
     {act?<><div class="od-live" key={page}><small>{halls[r.tier-1]}　/　{page===0?'OPENING':page===acts.length-1&&r.encore?'ENCORE':'LIVE'}</small>
       <h2>{song(s,act.song)}</h2>
-      <div>{s.members.filter(m=>act.members.includes(m.id)).map(m=><BodySprite id={m.id} scale={1.5} fallback={<span>{m.name}</span>}/>)}</div>
+      <div>{s.members.filter(m=>act.members.includes(m.id)).map(m=><img class="od-bust" key={m.id} src={portraitUrl(standArt(m.id))} alt={m.name}/>)}</div>
       <Seats ratio={r.sell}/></div>
       <button class="od-go" onClick={()=>set(page+1)}>{page===acts.length-1?'결산 보기':'다음 무대'}</button>
       <button onClick={()=>set(acts.length)}>전체 결산</button></>:<>

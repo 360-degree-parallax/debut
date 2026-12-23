@@ -9,3 +9,6 @@ html[data-fitted]:not(.in-meeting) .wrap.app:not(.solo-wrap):not(.tab-today:has(
   border-right:var(--game-right, 0px) solid transparent;
   background-clip:border-box;
 }
+/* 안전 여백(노치 자리)에 밝은 바탕이 비치지 않게 게임 바깥은 늘 BX 바탕색(DEC-209 · 211) */
+html[data-fitted],html[data-fitted] body,html[data-fitted] .wrap.app:not(.solo-wrap),
+html[data-fitted]:not(.in-meeting) .wrap.app:not(.solo-wrap) > main.tabbed:has(.wkd:not(.we-room)) {background-color:#120C24}

@@ -122,3 +122,28 @@
 /* 컨테이너 자신(.df)은 @container로 못 바꿈 → 화면 높이로 */
 @media (max-height:380px){.wrap.app .df.is-friday{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;column-gap:8px}.wrap.app .df.is-friday>:is(.df-head,.df-cuts){grid-column:1/-1}.wrap.app .df.is-friday>.df-story{grid-column:1;grid-row:3;align-self:end}.wrap.app .df.is-friday>.df-foot{grid-column:2;grid-row:3;align-self:end}.wrap.app .df.is-friday .df-go{width:110px}.wrap.app .df.df-monday{gap:3px;padding-block:2px}.wrap.app .df.is-friday .df-faces small{display:none}}
 .df-left{margin:0;justify-self:start;padding:4px 10px;border-radius:10px;background:#140b22cc;color:#ffb4a8;font-size:clamp(11px,1.4cqw,13px)}
+/* DEC-224: 하루가 도는 중 — 멤버 상반신 · 진행 막대 · 확인 질문 카드 */
+.df-busts{position:absolute;right:1.6cqw;top:12cqh;bottom:calc(max(44px,11cqh) + 6cqh);width:60cqw;margin:0;padding:0;list-style:none;display:flex;justify-content:flex-end;gap:.6cqw}
+.df-busts li{flex:1;min-width:0;min-height:0;display:flex}
+.wrap.app .df .df-busts button{flex:1;height:100%;min-height:44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0;background:none;border:0}
+.df-busts img{width:100%;flex:1;min-height:0;object-fit:contain;object-position:bottom}
+.df-busts span{font-size:clamp(11px,1.4cqw,13px);font-weight:700;text-shadow:0 1px 4px #000}
+.df-running .df-story{margin-top:auto;max-width:36cqw}
+.df-running.is-asking .df-story{display:none}
+.df-running .df-progress{margin-top:0}
+.df-progress{height:5px;flex:none;position:relative;border-radius:3px;background:#fff3;overflow:hidden}
+.df-progress i{display:block;height:100%;background:var(--fl-mint)}
+.df-after{flex:none;max-height:22cqh;overflow:auto}
+.df-after:empty{display:none}
+.df-running .df-foot{min-height:44px}
+.df-running .df-side{margin-left:auto}
+.df-call{margin-top:auto;min-height:0;overflow:auto;align-self:stretch;display:flex;flex-direction:column;gap:1cqh;padding:1.6cqh 1.4cqw;border-radius:16px;
+  background:var(--fl-glass);border:1px solid var(--fl-glass-edge);color:var(--fl-ink-night)}
+.df-call>b{color:var(--fl-mint);font-size:clamp(11px,1.5cqw,14px)}
+.df-call p{margin:0;font-weight:700;font-size:clamp(13px,1.8cqw,17px);word-break:keep-all}
+.df-call>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1cqw;margin-top:auto}
+.wrap.app .df .df-call button{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;padding:6px 10px;text-align:left;border-radius:12px;background:#ffffff14;border:1px solid var(--fl-glass-edge);word-break:keep-all}
+.wrap.app .df .df-call button:disabled{opacity:.55;cursor:not-allowed}
+.df-call button span{font-weight:700;font-size:clamp(12px,1.5cqw,14px)}
+.df-call button em{font-size:clamp(11px,1.3cqw,12px)}
+.df-call button small{font-size:clamp(10px,1.2cqw,12px);color:var(--fl-ink-night-2)}
