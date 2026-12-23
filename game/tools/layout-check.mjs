@@ -343,7 +343,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!(await b.count())) { errs.push(`${name}: 주 버튼이 없음`); return; }
     const bb = await b.boundingBox();
     if (!bb || bb.y < 0 || bb.y + bb.height > h + 1) errs.push(`${name}: 주 버튼이 화면 밖`);
-    for (const sel of ['.hero-m', '.tile']) { // 시간 칸 · 멤버 얼굴도 화면 안에서 눌리는지
+    for (const sel of ['.df-busts button', '.tile']) { // 시간 칸 · 멤버 얼굴도 화면 안에서 눌리는지
       const e = page.locator(sel).first();
       if (await e.count()) { const eb = await e.boundingBox(); if (!eb || eb.y + eb.height > h + 1) errs.push(`${name}: ${sel}가 화면 밖`); }
     }
@@ -468,23 +468,21 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const bb = await b.boundingBox();
     if (!bb || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: 오늘 일정 시작 버튼이 화면 밖`);
   };
-  // 연락(.st-call): 하루 도중 뜨는 일정 변경 전화. 기록하고 「기존 일정 유지」(둘째 버튼)로 답함
+  // 연락(.df-call): 하루 도중 뜨는 일정 변경 전화. 기록하고 「기존 일정 유지」(둘째 버튼)로 답함
   const studioCall = async (name) => {
-    if (!(await page.locator('.st-call').count())) return false;
+    if (!(await page.locator('.df-call').count())) return false;
     await rec(`${name} 연락(일정 변경)`);
-    const bs = page.locator('.st-call button:not([disabled])');
+    const bs = page.locator('.df-call button:not([disabled])');
     await (await bs.count() > 1 ? bs.nth(1) : bs.first()).click();
-    const confirmReply = page.locator(".a2-choices .a2-confirm");
-    if (await confirmReply.count()) await confirmReply.click();
     await page.waitForTimeout(80);
     return true;
   };
   // 하루 진행: 급한 사건 · 연락에 답하며 즉시 진행
   const studioRun = async (name) => {
-    for (let i = 0; i < 6 && ((await page.locator('.run').count()) || (await page.locator('.st-call').count())); i++) {
+    for (let i = 0; i < 6 && ((await page.locator('.df-running').count()) || (await page.locator('.df-call').count())); i++) {
       await closeUrgent0();
       if (await studioCall(name)) continue;
-      if (await page.locator('.run').count()) await dev(page, '즉시 진행');
+      if (await page.locator('.df-running').count()) await dev(page, '즉시 진행');
     }
     await studioCall(name);
   };
@@ -541,16 +539,15 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('첫날 본편 HOME');
   await inView('본편 홈', '.ph-start');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
-  await page.locator('.ph-switch').click();
-  await page.locator('.ph-cast').waitFor();
-  await rec('첫날 연습실');
-  if(await page.locator('.ph-cast button').count()!==4) errs.push('연습실 멤버 수');
   await openWeekly();
   // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
   await page.locator('.wb-overview').waitFor();
   await rec('첫 주 블록 편성');
   if(await page.locator('.wb-overview .wb-card[data-block]').count()!==5 || !(await page.locator('.wb-overview .wb-card[data-block]:enabled').count())) errs.push('첫 주 평일 요일 카드 다섯 장 편성 불가');
-  if(await page.locator('.wb-overview .wb-wcard').count()!==2) errs.push('주간 일정 화면에 주말 토 · 일 카드가 없음');
+  const weekdays = await page.locator('.wb-overview .wb-card[data-block]').evaluateAll(cards =>
+    cards.map(card => [card.getAttribute('data-day'),card.querySelector('.wkd-day')?.textContent?.trim()]));
+  if(weekdays.some(([day,label],i)=>day!==String(i)||label!=='월화수목금'[i]) ||
+     await page.locator('.wb-overview .wb-wcard').count()!==0) errs.push('첫 주 주간표는 월요일부터 금요일까지만 순서대로 보여야 함');
   if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
   await page.locator('.wb-overview .wkd-menu summary').click();
   await page.locator('.wb-overview .wb-link').click();
@@ -598,10 +595,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(80);
     const evaluation = page.getByRole('dialog', { name: '데뷔 평가', exact: true });
     await evaluation.waitFor({ state: 'visible' });
-    await rec('압박 인기 부족 평가(대표 한마디)');
-    if ((await evaluation.getAttribute('data-eval-phase')) !== 'intro' || (await evaluation.locator('.evs-stamp').count())) errs.push('압박: 대표 첫 대사 전에 평가 결과가 공개됨');
-    await inView('압박 평가 결과 열기', '.eval-cinema .evs-intro button');
-    await evaluation.getByRole('button', { name: '결과 보기', exact: true }).click();
+    // DEC-219: 무대 5분 전 → 노래 줄 평가 → 결과. 연장 안내는 결과 화면에 함께
+    await rec('압박 무대 5분 전');
+    if ((await evaluation.getAttribute('data-eval-phase')) !== 'backstage' || (await evaluation.locator('.evs-stamp').count())) errs.push('압박: 무대 5분 전보다 평가 결과가 먼저 공개됨');
+    await evaluation.locator('[data-sit]').first().click();
+    await rec('압박 무대 5분 전 · 옆에 앉음');
+    await evaluation.locator('[data-go]').click();
+    if (await evaluation.locator('[data-skip]').count()) {
+      await rec('압박 데뷔 평가 노래');
+      await evaluation.locator('[data-skip]').click({ timeout: 2000 }).catch(() => {});
+    }
     await evaluation.locator('.evs-stamp').waitFor({ state: 'visible' });
     if ((await evaluation.getAttribute('data-eval-phase')) !== 'result' || (await evaluation.locator('.evs-stamp').innerText()).trim() !== '미달') errs.push('압박: 평가 미달 도장이 안 열림');
     await rec('압박 인기 부족 평가 도장');
@@ -615,24 +618,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await evaluation.getByRole('button', { name: '근거 닫기', exact: true }).click();
     await evaluation.locator('.evs-rows').waitFor({ state: 'hidden' });
 
-    if (await evaluation.getByRole('button', { name: '확인', exact: true }).count()) errs.push('압박: 연장 안내 전에 평가 확인 버튼이 노출됨');
-    await inView('압박 연장 안내 열기', '.eval-cinema .evs-primary');
-    await evaluation.getByRole('button', { name: '연장 안내', exact: true }).click();
-    await page.locator('.eval-cinema[data-eval-phase="extension"]').waitFor({ state: 'visible' });
-    // 장면 속성은 VN의 마지막 대사와 CG가 적용되기 전에 바뀔 수 있다.
-    const extensionArt = '.eval-cinema[data-eval-phase="extension"] [data-cut="extend"] .sl-insert img';
-    try {
-      await page.locator(extensionArt).waitFor({ state: 'visible', timeout: 5000 });
-      await page.waitForFunction(css => {
-        const img = document.querySelector(css);
-        if (!img?.complete || !img.naturalHeight || img.naturalWidth !== img.naturalHeight * 2) return false;
-        return img.decode().then(() => true, () => false);
-      }, extensionArt, { polling: 50, timeout: 5000 });
-    } catch {
-      errs.push('압박: 연장 안내 그림이 없거나 2:1 원본을 읽지 못함');
-    }
-    await rec('압박 인기 부족 평가 연장 안내');
-    await inView('압박 연장 안내 확인', '.eval-cinema .evs-primary');
+    await inView('압박 평가 확인', '.meet-road-result .evs-primary');
     await evaluation.getByRole('button', { name: '확인', exact: true }).click();
     await evaluation.waitFor({ state: 'hidden' });
   }
@@ -661,7 +647,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.mock-rows').count()) {
       if ((await page.locator('.mock-rows > div').count()) !== 2) errs.push('예보: 모의 평가 줄이 둘이 아님');
       if (/[0-9]/.test(await page.locator('.mock-rows').innerText())) errs.push('예보: 모의 평가 줄에 숫자');
-      await page.locator('.mock .primary').click().catch(() => {});
+      await page.locator('.meet-road-mock .primary').click().catch(() => {});
       await page.waitForTimeout(60);
     }
   }
@@ -1384,14 +1370,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     else if (bb.height + 0.5 < 56) errs.push(`${name}: 주 버튼 높이 ${Math.round(bb.height)}px(<56)`);
   };
   if (await page.locator('.wf-home').count()) {
-    await rec(await page.locator('.hero').count() ? '오늘 홈(장면 · 두 타일)' : '오늘 홈(장면 안 보임)');
+    await rec('오늘 홈(두 타일)');
     await mainBtn('오늘 홈');
-    if (await page.locator('.hero-m').count()) {
-      await page.locator('.hero-m').first().click();
-      await page.waitForTimeout(60);
-      await rec(await page.locator('.peek').count() ? '오늘 멤버 상세' : '오늘 멤버 상세(안 열림)');
-      if (await page.locator('.peek .choice').count()) await page.locator('.peek .choice').first().click();
-    } else await rec('오늘 멤버(장면에 없음)');
   } else await rec('오늘 홈(안 보임)');
   // ② 카드 목록: 빈 칸 타일 → 카드(은박 고름) → 주 버튼 · 직접 일정 잡기(DEC-101) · 대상 고르기
   if (await page.locator('.tile:not(.locked)').count()) {
@@ -1450,10 +1430,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.mainbtn.go').count()) {
     await page.locator('.mainbtn.go').first().click();
     await page.waitForTimeout(80);
-    await rec(await page.locator('.run').count() ? '오늘 진행 중' : '오늘 진행 중(안 보임)');
-    for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) {
+    await rec(await page.locator('.df-running').count() ? '오늘 진행 중' : '오늘 진행 중(안 보임)');
+    for (let i = 0; i < 4 && (await page.locator('.df-running').count()); i++) {
       await closeUrgent();
-      if (await page.locator('.run').count()) await dev(page, '즉시 진행');
+      if (await page.locator('.df-running').count()) await dev(page, '즉시 진행');
     }
     await closeUrgent(); await closeLife();
     await rec(await page.locator('.df-day').count() ? '오늘 밤 하루 화면' : '오늘 밤 하루 화면(안 보임)');
@@ -1518,34 +1498,52 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.waitForTimeout(60);
   // 데뷔곡 제작(song.ts, 셋째 달): 데모 회의(대화 · 후보) → 편곡 확인(대화 · 원안/수정) → 기존 역할 회의 → 곡 파트(첫 소절 · 엔딩 · 화음) → 녹음 · 테이크(대화 · 그대로/한 번 더) → 정리(리허설 안내) → 첫 결산(관찰 · 가져갈 것 하나) → 콘셉트 회의 추천 표시
   await dev(page, '데뷔곡 제작 시험');
-  await rec(await page.locator('[data-step="demo"]').count() ? '데뷔곡 데모 회의(대화)' : '데뷔곡 데모(안 열림)');
-  if (await page.locator('.song-opt').count()) {
+  // DEC-218: 대화 → 사선 화면, 노래 줄
+  const talkThrough = async (step) => { for (let i = 0; i < 12 && !(await page.locator(`[data-step="${step}"]`).count()); i++) { await page.locator('.song-vn .vn-next').first().click(); await page.waitForTimeout(80); } };
+  const fillLineup = async () => {
+    const slots = await page.locator('.ln-slot:not(.fixed)').evaluateAll((l) => l.map((x) => x.dataset.slot));
+    for (const [i, k] of slots.entries()) {
+      await page.locator(`.ln-slot[data-slot="${k}"]`).click();
+      const n = await page.locator('.ln-face').count();
+      await page.locator('.ln-face').nth((k === 'ending' ? 1 : i) % n).click();
+    }
+    await page.locator('[data-chip="leader"]').click();
+    await page.locator('.ln-slot[data-slot="vocal"]').click();
+    await page.locator('[data-chip="center"]').click();
+  };
+  await rec(await page.locator('[data-step="demo-talk"]').count() ? '데뷔곡 데모 회의(대화)' : '데뷔곡 데모(안 열림)');
+  if (await page.locator('[data-step="demo-talk"]').count()) {
+    await talkThrough('demo');
     await rec('데뷔곡 데모 회의(후보)');
-    await page.locator('.song-opt', { hasText: '유리 바닥' }).click();
+    await page.locator('.split-side[data-side="glass"]').click({ position: { x: 20, y: 120 } });
+    await page.waitForTimeout(450);
     await rec('데뷔곡 데모 회의(고름)');
     await page.locator('.song-ok').click();
+    if (await page.locator('[data-ask]').count()) await page.locator('[data-confirm]').click();
     await page.waitForTimeout(80);
-    await rec(await page.locator('[data-step="arrange"]').count() ? '데뷔곡 편곡 확인(대화)' : '데뷔곡 편곡(안 열림)');
+    await rec(await page.locator('[data-step="arrange-talk"]').count() ? '데뷔곡 편곡 확인(대화)' : '데뷔곡 편곡(안 열림)');
+    await talkThrough('arrange');
     await rec('데뷔곡 편곡 확인(원안 · 수정)');
-    await page.locator('.song-opt').nth(1).click();
+    await page.locator('.split-side').nth(1).click({ position: { x: 100, y: 120 } });
+    await page.waitForTimeout(450);
     await rec('데뷔곡 편곡 확인(수정 고름)');
     await page.locator('.song-ok').click();
+    if (await page.locator('[data-ask]').count()) await page.locator('[data-confirm]').click();
     await page.waitForTimeout(80);
-    if (await page.locator('.modal .tm-roles').count()) { // 이어서 기존 역할 회의
+    if (await page.locator('.meet-role').count()) { // 이어서 역할 회의(노래 줄에 첫 소절 · 엔딩 · 화음까지)
       await rec('데뷔곡 → 역할 회의');
-      const rowsS = page.locator('.tm-roles .tm-row');
-      await rowsS.nth(0).locator('.tm-chip').first().click();
-      await rowsS.nth(1).locator('.tm-chip').nth(1).click();
-      for (let i = 2; i < 5; i++) await rowsS.nth(i).locator('.tm-seg').nth(i - 2).locator('button').nth(2).click(); // 셋째 = 메인
-      await page.locator('.tm-roles .tm-ok').click();
+      if (!(await page.locator('.ln-slot[data-slot="extra"]').count())) errs.push('수정안(화음)인데 화음 자리가 없음');
+      await fillLineup();
+      await rec('데뷔곡 → 역할 회의(채움)');
+      await page.locator('.ln-ok').click();
       await page.waitForTimeout(80);
     } else errs.push('편곡 뒤 역할 회의가 안 열림');
-    await rec(await page.locator('.song-card[data-step="parts"]').count() ? '데뷔곡 곡 파트' : '데뷔곡 곡 파트(안 열림)');
-    if (await page.locator('.song-card[data-step="parts"]').count()) {
-      if (!(await page.locator('.song-card .tm-row').count() === 3)) errs.push('수정안(화음)인데 함께 부르는 사람 줄이 없음');
-      await page.locator('.song-card .tm-ok').click();
-      await page.waitForTimeout(80);
-      await rec(await page.locator('[data-step="take"]').count() ? '데뷔곡 녹음 · 테이크(대화)' : '데뷔곡 녹음(안 열림)');
+    if (await page.locator('.meet-song-parts').count()) { await rec('데뷔곡 곡 파트'); await page.locator('.ln-ok').click(); await page.waitForTimeout(80); }
+    if (await page.locator('[data-step="take-talk"]').count()) {
+      await rec('데뷔곡 녹음 · 테이크(대화)');
+      await talkThrough('take');
+    }
+    if (await page.locator('[data-step="take"]').count()) {
       if (await page.locator('[data-step="take"] .song-opt').count() === 2) {
         await rec('데뷔곡 녹음 · 테이크(그대로 · 한 번 더)');
         await page.locator('[data-step="take"] .song-opt').first().click();
@@ -1566,56 +1564,75 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // 데뷔 역할 회의 · 콘셉트 회의(DEC-095): 리더 · 센터 · 파트 → 이번 곡 센터(파트 다시 나누기) → 단톡 · 카드 → 타이틀곡 → 결과
   await dev(page, '역할 회의 시험');
-  await rec(await page.locator('.modal .tm-roles').count() ? '역할 회의' : '역할 회의(안 열림)');
-  if (await page.locator('.modal .tm-roles').count()) {
-    const rowsR = page.locator('.tm-roles .tm-row');
-    await rowsR.nth(0).locator('.tm-chip').first().click();
-    await rowsR.nth(1).locator('.tm-chip').nth(1).click();
-    for (let i = 2; i < 5; i++) await rowsR.nth(i).locator('.tm-seg').nth(i - 2).locator('button').nth(2).click(); // 셋째 = 메인
-    await rec('역할 회의(고름)');
-    await page.locator('.tm-roles .tm-ok').click();
+  await rec(await page.locator('.meet-role').count() ? '역할 회의' : '역할 회의(안 열림)');
+  if (await page.locator('.meet-role').count()) {
+    await fillLineup();
+    await page.locator('[data-backing]').count() && await page.locator('[data-backing]').click();
+    await rec('역할 회의(고름 · 받쳐 주는 멤버)');
+    await page.locator('.ln-ok').click();
     await page.waitForTimeout(60);
   }
   await dev(page, '예보: 잔고 줄이기(크게 잠금)'); // DEC-131: 제작 예산 단계에서 크게가 잠기는 화면
   await dev(page, '콘셉트 회의 시험');
-  await rec(await page.locator('.modal .tm-concept').count() ? '콘셉트 회의(센터)' : '콘셉트 회의(안 열림)');
-  if (await page.locator('.modal .tm-concept').count()) {
-    await page.locator('.tm-concept .tm-row').first().locator('.tm-chip').nth(2).click();
-    await page.locator('.tm-redo summary').click();
+  await rec(await page.locator('.meet-concept-center').count() ? '콘셉트 회의(센터)' : '콘셉트 회의(안 열림)');
+  if (await page.locator('.meet-concept-center').count()) {
+    await page.locator('.ln-face').last().click();
+    await page.locator('[data-chip="center"]').click();
+    await page.locator('[data-chip="redo"]').click();
     await rec('콘셉트 회의(파트 다시 나누기)');
-    await page.locator('.tm-concept .tm-ok').click();
-    await page.waitForTimeout(60);
-    // DEC-129 ② 제작 예산 + DEC-131 크게 잠금: 잔고가 모자라면(앞에서 개발자 도구로 줄임) 크게가 잠기고 이유 한 줄 → 보통으로 결재 흐름을 봄
-    if (!(await page.locator('.tm-budget').count())) errs.push('제작 예산 단계가 안 보임');
-    else {
-      const locked = page.locator('.tm-lvl.locked');
-      const isLocked = (await locked.count()) > 0;
-      await rec(isLocked ? '콘셉트 회의(제작 예산 · 크게 잠김)' : '제작 예산(고르기)');
-      if (isLocked) {
-        if (!(await locked.first().locator('[data-lock]').count())) errs.push('콘셉트 회의: 잠긴 크게에 이유 한 줄이 없음');
-        if (!(await locked.first().isDisabled())) errs.push('콘셉트 회의: 잠긴 크게가 눌림');
-      }
-      if ((await page.locator('.tm-lvl').count()) !== 3) errs.push('제작 예산: 단계 버튼이 셋이 아님');
-      await page.locator('.tm-lvl').nth(isLocked ? 1 : 2).click();
-      await rec(isLocked ? '제작 예산(보통 고름 · 결재 필요)' : '제작 예산(크게 고름 · 결재 필요)');
-      await page.locator('.tm-budget ~ .tm-ok').click();
+    await page.locator('.ln-ok').click();
+    await page.waitForTimeout(80);
+    await rec(await page.locator('[data-step="concept"]').count() ? '콘셉트 회의(카드)' : '콘셉트 회의(카드 안 보임)');
+    await page.locator('.cc-thumb').nth(1).click();
+    await rec('콘셉트 회의(다른 카드)');
+    await page.locator('[data-menu]').click();
+    await page.locator('[data-records]').click();
+    await rec('콘셉트 회의(기록)');
+    await page.locator('[data-sheet] [data-close]').click();
+    await page.locator('[data-menu]').click();
+    await page.locator('[data-edit]').click();
+    await rec('콘셉트 회의(수정)');
+    await page.locator('[data-cancel]').click();
+    await page.locator('[data-go]').click();
+    await page.waitForTimeout(80);
+    if (await page.locator('[data-step="conflict"]').count()) {
+      await rec('콘셉트 회의(뜻이 갈림)');
+      await page.locator('[data-how="ceo"]').click();
+      await page.waitForTimeout(80);
+      await rec('콘셉트 회의(대표 답)');
+      await page.locator('[data-next]').click();
       await page.waitForTimeout(60);
-      if (await page.locator('.tm-budget').count()) { // 보류 · 낮춘 결과가 같은 단계에 남음
+    }
+    // DEC-129 ② 제작 예산(콘셉트 뒤) + DEC-131 크게 잠금
+    if (!(await page.locator('[data-step="budget"]').count())) errs.push('제작 예산 단계가 안 보임');
+    else {
+      const big = page.locator('.bd-card[data-level="big"]');
+      const isLocked = await big.isDisabled();
+      await rec(isLocked ? '콘셉트 회의(제작 예산 · 크게 잠김)' : '제작 예산(고르기)');
+      if (isLocked && !(await big.locator('[data-lock]').count())) errs.push('콘셉트 회의: 잠긴 크게에 이유 한 줄이 없음');
+      if ((await page.locator('.bd-card').count()) !== 3) errs.push('제작 예산: 단계 버튼이 셋이 아님');
+      await page.locator(`.bd-card[data-level="${isLocked ? 'normal' : 'big'}"]`).click();
+      await rec(isLocked ? '제작 예산(보통 고름 · 결재 필요)' : '제작 예산(크게 고름 · 결재 필요)');
+      await page.locator('[data-step="budget"] [data-go]').click();
+      await page.waitForTimeout(400);
+      if (await page.locator('[data-step="stamp"]').count()) { await rec('제작 예산(도장)'); await page.locator('[data-next]').click(); await page.waitForTimeout(60); }
+      if (await page.locator('[data-step="budget"]').count()) {
         await rec('제작 예산(보류)');
-        await page.locator('.tm-lvl').nth(0).click();
-        await page.locator('.tm-budget ~ .tm-ok').click();
+        await page.locator('.bd-card[data-level="basic"]').click();
+        await page.locator('[data-step="budget"] [data-go]').click();
         await page.waitForTimeout(60);
       }
     }
-    await rec(await page.locator('.tm-cards').count() ? '콘셉트 회의(단톡 · 카드)' : '콘셉트 회의(카드 안 보임)');
-    if (await page.locator('.tm-tag.rec').count() !== 1) errs.push('콘셉트 회의: 첫 결산에서 가져온 추천 표시가 카드 하나에 안 보임');
-    await page.locator('.tm-acts button', { hasText: '대표에 맡기기' }).click();
+    await rec(await page.locator('[data-step="title"]').count() ? '타이틀곡 고르기' : '타이틀곡(안 보임)');
+    if (await page.locator('[data-title]').count()) await page.locator('[data-title]').click();
     await page.waitForTimeout(60);
-    await rec(await page.locator('.tm-title').count() ? '타이틀곡 고르기' : '타이틀곡(안 보임)');
-    if (await page.locator('.tm-title').count()) await page.locator('.tm-title').first().click();
-    await page.waitForTimeout(60);
-    await rec(await page.locator('.tm-concept .tm-lines').count() ? '콘셉트 회의(결과)' : '콘셉트 회의(결과 안 보임)');
-    if (await page.locator('.tm-concept .tm-ok').count()) await page.locator('.tm-concept .tm-ok').click();
+    await rec(await page.locator('[data-step="done"]').count() ? '콘셉트 회의(결과)' : '콘셉트 회의(결과 안 보임)');
+    if (await page.locator('[data-parts]').count()) {
+      await page.locator('[data-parts]').click();
+      await rec('콘셉트 회의(곡별 파트)');
+      await page.locator('[data-sheet] [data-close]').click();
+    }
+    if (await page.locator('[data-close-meeting]').count()) await page.locator('[data-close-meeting]').click();
     await page.waitForTimeout(60);
   }
   await dev(page, '예보: 막대 채우기'); // 잔고 되돌림(뒤 화면에 영향 없게)
@@ -1934,7 +1951,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   await page.locator('.mainbtn.go').first().click({ timeout: 5000 });
   for (let i = 0; i < 5 && !(await page.locator('.modal.urgent, [data-inc-place], .mtabs button:disabled').count()); i++) {
-    if (process.env.LC_DEBUG && !(await page.locator('.run').count())) await page.screenshot({ path: `${process.env.LC_DEBUG}/urgent-${i}.png` });
+    if (process.env.LC_DEBUG && !(await page.locator('.df-running').count())) await page.screenshot({ path: `${process.env.LC_DEBUG}/urgent-${i}.png` });
     await dev(page, '즉시 진행');
   }
   await adv();

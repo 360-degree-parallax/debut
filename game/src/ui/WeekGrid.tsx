@@ -7,7 +7,6 @@ import {forecast} from '../core/week-forecast';
 import {money} from './num';
 import {missionName,missionHint,missionEvidence} from '../core/mission-flow';
 import {useBack} from './navigation';
-import {WeekStage} from './WeekStage';
 import {repeatPlan,repeatable,vacant,type Cell} from '../core/week-repeat';
 import {jobCost} from '../core/studio';
 import { PersonalSchedule } from './PersonalSchedule';
@@ -20,7 +19,6 @@ import {firstWeekend} from '../core/first-week08';
 import {useState,useRef,useLayoutEffect,useEffect} from 'preact/hooks';
 import {act,R} from '../game';
 import {WeekBlocks} from './WeekBlocks';
-import {weekendModel} from './WeekendPlanFor';
 
 import {WeekendInviteSheet} from './PersonalWeekend';
 import {runWeek} from './week-run';
@@ -43,7 +41,7 @@ import {Thumb,LossBox,artOf} from './StudioWeek';
 const halves=['am','pm'] as const;
 const labels={am:'오전',pm:'오후'};
 type Pick={day:number;half:Half;index:number};
-export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit,onTools,run}:{run?:(f:(x:GameState)=>void)=>void;goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string;onTools?:(opened:boolean)=>void}){
+export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,blocked,initialIndex,initialDay,finishEdit,more,moreTitle,onMember,onLeaveMore,run}:{more?:import('preact').ComponentChildren;moreTitle?:string;onMember?:(id:string)=>void;onLeaveMore?:()=>void;run?:(f:(x:GameState)=>void)=>void;goalControl?:import('preact').ComponentChildren;initialDay?:number;initialIndex?:number;finishEdit?:()=>void;s:GameState;w:StudioState;put:(w:StudioState)=>void;confirmPlan?:()=>void;initialHalf?:Half;start:()=>void;blocked:string}){
   const today=studioDay(s);
   const [ending,prep]=useState(false);
   const days=Array.from({length:5},(_,i)=>timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R));
@@ -73,15 +71,14 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     const j=days[entry]?.find(row=>row.half===initialHalf)?.job;
     return j?category(j):0;
   });
-  const toolsVisible=tools&&!pick&&!report&&!ending&&!chooseSlot;
-  useEffect(()=>{onTools?.(toolsVisible);return ()=>{if(toolsVisible)onTools?.(false)}},[toolsVisible,onTools]);
   const ref=useRef<HTMLDivElement>(null);
   const saved=useRef(0);
   useLayoutEffect(()=>{
     const body=ref.current?.closest('.hm-detail-body');
     if(body)body.scrollTop=pick||report?0:saved.current;
   },[!!pick,chosen?.task,confirm,report,tools,chooseSlot]);
-  useBack('today',repeatMode?()=>{setRepeatMode(false);repeat([])}:report?()=>showReport(false):confirm?()=>{setConfirm(false)}:pick?close:tools?()=>openTools(false):chooseSlot?()=>openSlots(null):undefined,2);
+  const leaveMore=()=>{openTools(false);onLeaveMore?.()};
+  useBack('today',repeatMode?()=>{setRepeatMode(false);repeat([])}:report?()=>showReport(false):confirm?()=>{setConfirm(false)}:pick?close:tools?leaveMore:chooseSlot?()=>openSlots(null):undefined,2);
   function close(){sub(null);repeat([]);setRepeatMode(false);finishEdit?.();setPick(null);select(null);setConfirm(false)}
   const count=10;
   const filled=(pm?1:0)+days.slice(0,count/2).reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
@@ -116,30 +113,30 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     setPick({day,half,index});
   }
   if(ending)return <EndingPlan s={s} w={w} put={put} back={()=>prep(false)}/>;
+  // DEC-224: 옛 「편성 도구」에만 있던 것. 블록 · 칸 어느 화면에서 열어도 같은 한 장
+  if(!pick&&tools)return <div class="wg wx" ref={ref}>
+    <header><button onClick={leaveMore}>‹　주간 일정</button><b>{moreTitle}</b></header>
+    {goalControl}
+    {more}
+    {targets(s).length>0&&<button class="wx-btn" onClick={()=>prep(true)}>엔딩 준비　›</button>}
+    {(w.week>0||!!s.firstWeek08?.free)&&today<5&&<PlanTools s={s} w={w} put={put} locked={locked}/>}
+    {score&&<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.filter(e=>Number(e.slot[0])<5).map(e=>e.slot)).size}칸</small></div>}
+    <PersonalSchedule s={s} days={days.map((_,i)=>w.week*7+i)}/>
+  </div>;
   if(!pick&&(direct||sealed&&!pm&&today<5)&&(w.week>0||!!s.firstWeek08?.free)&&run&&(!cellMode||sealed))return <><WeekBlocks run={run} s={s} w={w} put={put} blocked={blocked}
     saveFocus={f=>{let e='';run(x=>{e=act.week.focus(x,f)});return e}}
     confirm={startWeek} confirmLabel={weekLabel} sealed={sealed}
     changeLock={w.plan?()=>unlock(sealed?w.week:undefined):undefined}
-    detail={()=>setCellMode(true)} weekend={s.day<7?weekendModel(s,run):undefined}
+    detail={()=>setCellMode(true)} more={more?{label:moreTitle!,open:()=>openTools(true)}:undefined}
     notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/>
     {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}</>;
   if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put}
     start={startWeek} startLabel={weekLabel}
-    blocked={cellBlocked} missingSlots={missingSlots} locked={locked} goalControl={goalControl} edit={edit} onTools={onTools} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&!score);showReport(true)}}/>
+    blocked={cellBlocked} missingSlots={missingSlots} locked={locked} goalControl={goalControl} edit={edit} moreTitle={moreTitle} more={()=>openTools(true)} onMember={onMember} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&!score);showReport(true)}}/>
     {invite&&run&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}</>;
   if(!pick&&chooseSlot)return <div class="wg wg-edit wk-editor" ref={ref}>
     <header><button onClick={()=>openSlots(null)}>‹　주간 일정</button><b>{'월화수목금'[chooseSlot.day]}요일 {labels[chooseSlot.half]}</b></header>
     {days[chooseSlot.day]!.filter(row=>row.half===chooseSlot.half).map(row=><button onClick={()=>edit(chooseSlot.day,chooseSlot.half,row.index,row.job)}>{describe(s,row.job)}　›</button>)}
-  </div>;
-  if(!pick&&tools)return <div class="wg wac ac-tools-page" ref={ref}>
-    <header><button onClick={()=>openTools(false)}>‹　주간 일정</button><b>편성 도구</b></header>
-    {goalControl}
-    {w.mission?.selected&&<section><b>{missionName(w)}</b><p>{missionHint(w)}</p><p>{missionEvidence(w)}</p></section>}
-    <WeekStage s={s} w={w} filled={filled} count={count} focus={focus} onFocus={focusOn}/>
-    {targets(s).length>0&&<button onClick={()=>prep(true)}>엔딩 준비　›</button>}
-    {(w.week>0||!!s.firstWeek08?.free)&&today<5&&<PlanTools s={s} w={w} put={put} locked={locked}/>}
-    {score&&<div class="wg-plan"><span>원안 이행　<b>{score.done} / {score.total}</b></span><small>변경 {new Set(w.plan!.edits.filter(e=>Number(e.slot[0])<5).map(e=>e.slot)).size}칸</small></div>}
-    <PersonalSchedule s={s} days={days.map((_,i)=>w.week*7+i)}/>
   </div>;
   if(!pick){
     const prev=forecast(s,w,R);
@@ -152,7 +149,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
       (fixed(day,h)||w.pinned?.includes(day+'-'+h))).length,0);
     return <WeekOverview s={s} w={w} viewRef={ref} first={!!guide&&s.day===0&&!w.jobs.length} hint={hint}
       assignedCount={filled} fixedCount={fixedCount} weekForecast={prev} goalControl={goalControl}
-      who={focus} select={id=>{focusOn(id);openTools(true)}} tools={()=>openTools(true)}
+      who={focus} select={id=>{focusOn(id);onMember?.(id);openTools(true)}} tools={()=>openTools(true)} toolsLabel={moreTitle}
       blocked={pm&&!w.jobs.length?'':blocked} disabled={!!blocked||locked(today)}
       start={start} startLabel={pm?'오후 일정 시작':fixedAM?'오전 연습 시작':'오늘 일정 시작'}
       reportDisabled={!filled} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&(w.week>0||!!s.firstWeek08?.free)&&!score);showReport(true)}}

@@ -171,23 +171,21 @@ try {
 
   // ⑤ 역할 회의
   await start('role');
-  const meet=p.locator('.tm-roles');
+  const meet=p.locator('.meet-role');
   await meet.waitFor();
-  const missing=meet.locator('.tm-missing');
+  const missing=meet.locator('.ln-miss');
   assert.match(await missing.textContent(),/^아직 정할 것: 리더 · 센터 · /);
-  const rows=meet.locator('.tm-row');
-  await rows.nth(0).locator('.tm-chip').first().click();
+  const face=n=>meet.locator('.ln-face').nth(n).click();
+  const slot=k=>meet.locator(`.ln-slot[data-slot="${k}"]`);
+  await face(0); await meet.locator('[data-chip="leader"]').click();
   assert.match(await missing.textContent(),/^아직 정할 것: 센터 · /);
-  await rows.nth(1).locator('.tm-chip').nth(1).click();
-  const axes=await rows.count()-2;
-  for(let i=0;i<axes;i++)await rows.nth(2+i).getByRole('radio',{name:'메인'}).first().click();
+  await face(1); await meet.locator('[data-chip="center"]').click();
+  for(const [i,k] of ['rap','vocal','dance'].entries()){ await slot(k).click(); await face(i); }
   assert.equal(await missing.count(),0);
-  assert.equal(await meet.locator('.tm-ok').isEnabled(),true);
-  await rows.nth(2).getByRole('radio',{name:'메인'}).nth(1).click();
-  assert.match(await rows.nth(2).locator('.tm-moved').textContent(),/서브로 바뀌었어요/);
-  assert.equal(await rows.nth(2).locator('[aria-checked=true]',{hasText:'메인'}).count(),1,'메인은 한 명');
-  await sane('.tm-roles','역할 회의');
-  await meet.locator('.tm-ok').scrollIntoViewIfNeeded();
+  assert.equal(await meet.locator('.ln-ok').isEnabled(),true);
+  await slot('rap').click(); await face(3);
+  assert.equal(await slot('rap').getAttribute('data-who'),await meet.locator('.ln-face').nth(3).getAttribute('data-face'),'메인은 한 명');
+  await sane('.meet-role','역할 회의');
   await shots('role');
 
   assert.deepEqual(errors,[]);

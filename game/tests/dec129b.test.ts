@@ -40,7 +40,7 @@ function draft(st: GameState): RoleDraft {
   }
   return { leader: st.members[0]!.id, center: st.members[1]!.id, parts };
 }
-/** 새 저장 규칙(fixed4)으로 컴백 회의를 연 판. step = 센터 다음(budget)까지. */
+/** 새 저장 규칙(fixed4)으로 컴백 회의를 연 판. step = 콘셉트를 고른 다음(budget, DEC-218)까지. */
 function budgetGame(seed = 7, style: CeoStyle = '실리'): GameState {
   const st = debuted(seed);
   act.team.roles(st, draft(st));
@@ -49,7 +49,9 @@ function budgetGame(seed = 7, style: CeoStyle = '실리'): GameState {
   st.company.ceoStyle = style;
   const mt = openConceptMeeting(st, R, st.activity!.comeback!)!;
   expect(pickCenter(st, centerId(st)!, null, R)).toBeNull();
+  expect(decideConcept(st, 'ceo', null, R)).toBeNull();
   expect(mt.step).toBe('budget');
+  delete mt.trustBefore; // 이 시험들은 신임을 직접 바꿔 판정을 봄(실제로는 콘셉트 전 신임, dec218.test.ts)
   return st;
 }
 const withBudget = (f: (b: Rules['budget']) => void): Rules => { const RR = structuredClone(R) as Rules; f(RR.budget); return RR; };
@@ -88,13 +90,13 @@ describe('제작비', () => {
 });
 
 describe('회의 단계', () => {
-  it('새 저장: 센터 다음에 제작 예산 단계, 크게 예산이 열 카드는 아직 카드에 없음', () => {
+  it('새 저장: 콘셉트 다음에 제작 예산 단계, 크게 예산이 열던 카드는 처음부터 보임', () => {
     const st = budgetGame(8);
     const mt = meeting(st);
     expect(mt.budgetOn).toBe(true);
     expect(mt.extra).toBeTruthy();
-    expect(mt.cards).not.toContain(mt.extra);
-    expect(mt.cards).toHaveLength(R.team.concept.cards);
+    expect(mt.cards).toContain(mt.extra);
+    expect(mt.cards).toHaveLength(R.team.concept.cards + 1);
   });
   it('옛 저장(fixed4 아님) · 옛 회의: 제작 예산 단계 없음 → 센터 다음이 콘셉트(늘 기본)', () => {
     const st = debuted(9);
@@ -109,18 +111,17 @@ describe('회의 단계', () => {
     expect(plan.budget).toBeUndefined();
     expect(conceptEffect(st, plan.comeback, R)).toEqual(conceptEffect({ ...st, team: { ...st.team!, plans: [{ ...plan, budget: undefined }] } } as GameState, plan.comeback, R));
   });
-  it('예산을 안 정하고 콘셉트로 넘어오면 기본(막힘 없음)', () => {
+  it('예산을 안 정하고 타이틀로 넘어오면 기본(막힘 없음)', () => {
     const st = budgetGame(10);
-    expect(decideConcept(st, 'ceo', null, R)).toBeNull();
+    expect(pickTitle(st, 'mass', R)).toBeNull();
     expect(meeting(st).budget).toMatchObject({ level: 'basic' });
-    expect(meeting(st).step).toBe('title');
+    expect(meeting(st).step).toBe('done');
   });
   it('기본은 결재 없이 바로, 카드 늘지 않음', () => {
     const st = budgetGame(11);
     expect(submitBudget(st, 'basic', R)).toBeNull();
-    expect(meeting(st).step).toBe('concept');
+    expect(meeting(st).step).toBe('title');
     expect(meeting(st).budget).toMatchObject({ asked: 'basic', level: 'basic' });
-    expect(meeting(st).cards).toHaveLength(R.team.concept.cards);
   });
 });
 
@@ -131,11 +132,9 @@ describe('대표 결재', () => {
       money(st, 80_000_000, 90);
       expect(submitBudget(st, lvl, R)).toBeNull();
       const mt = meeting(st);
-      expect(mt.step).toBe('concept');
+      expect(mt.step).toBe('title');
       expect(mt.budget).toMatchObject({ asked: lvl, level: lvl, verdict: 'approve' });
-      expect(mt.cards).toHaveLength(R.team.concept.cards + (lvl === 'big' ? 1 : 0));
-      expect(conceptMeetingView(st)!.cards.filter((c) => c.extra)).toHaveLength(lvl === 'big' ? 1 : 0);
-      expect(decideConcept(st, 'ceo', null, R)).toBeNull();
+      expect(conceptMeetingView(st)!.cards.filter((c) => c.extra)).toHaveLength(1);
       expect(pickTitle(st, 'mass', R)).toBeNull();
       const plan = st.team!.plans.at(-1)!;
       expect(plan.budget?.level).toBe(lvl);
@@ -158,10 +157,9 @@ describe('대표 결재', () => {
     money(st, productionCostAt(st, 'basic', R) + 100_000, 50);
     expect(submitBudget(st, 'big', R)).toBeNull();
     const mt = meeting(st);
-    expect(mt.step).toBe('concept');
+    expect(mt.step).toBe('title');
     expect(mt.budget).toMatchObject({ asked: 'big', level: 'basic' });
-    expect(mt.cards).toHaveLength(R.team.concept.cards);
-    expect(mt.lines.filter((l) => l.startsWith('대표:'))).toHaveLength(2); // 크게 반려 + 보통 반려
+    expect(mt.lines.filter((l) => l.startsWith('대표:'))).toHaveLength(3); // 콘셉트 결정 + // 크게 반려 + 보통 반려
   });
   it('크게는 반려돼도 보통은 결재될 수 있음(한 단계 낮춰 바로 다시 판정)', () => {
     const st = budgetGame(14, '인정');
@@ -279,7 +277,6 @@ describe('저장', () => {
     const st = budgetGame(21, '명분');
     money(st, 80_000_000, 90);
     submitBudget(st, 'big', R);
-    decideConcept(st, 'ceo', null, R);
     pickTitle(st, 'mass', R);
     const back = deserialize(serialize(st));
     expect(back.version).toBe(SAVE_VERSION);

@@ -19,11 +19,7 @@
 .oc-card[data-urgent=yes] .oc-ribbon { background: var(--t-urgent); color: var(--t-urgent-ink); }
 .oc-body { display: grid; gap: 6px; padding: 8px; min-width: 0; }
 .oc-stage { position: relative; aspect-ratio: 16 / 9; background-size: 100% 100%; background-position: center; image-rendering: pixelated; display: flex; align-items: flex-end; justify-content: center; border: 1px solid var(--t-line-strong); container-type: inline-size; overflow: hidden; }
-.oc-sprite { display: block; width: 64px; flex: none; margin-bottom: -3px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
-.oc-sprite picture, .oc-sprite img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-.oc-stage[data-n="3"] .oc-sprite, .oc-stage[data-n="4"] .oc-sprite { margin-inline: -8px; }
-@container (max-width: 199px) { .oc-stage[data-n="3"] .oc-sprite, .oc-stage[data-n="4"] .oc-sprite { width: 32px; margin-inline: 0; } }
-@container (max-width: 229px) { .oc-stage[data-n="4"] .oc-sprite { width: 32px; margin-inline: 0; } }
+.oc-face { display: block; flex: none; margin: 0 -2px 8px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .45)); }
 .oc-place { position: absolute; left: 3px; top: 3px; padding: 0 4px; font-size: 10px; background: rgba(10, 10, 10, .78); color: var(--t-text); opacity: 1; }
 .oc-title { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 700; word-break: keep-all; }
 .oc-card[data-urgent=yes] .oc-title { color: var(--t-urgent); }

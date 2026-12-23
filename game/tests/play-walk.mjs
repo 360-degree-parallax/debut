@@ -178,7 +178,10 @@ try {
       const ok = md.first().locator('button.primary:visible');
       if (await ok.count()) { const t = await label(ok); if (await click(ok, '모달 「' + t + '」')) { if (/노트북 닫기/.test(t)) state.reportClosed = true; return true; } }
     }
-    // 6. 평가
+    // 6. 평가 · DEC-219 무대 5분 전 · 쇼케이스 · 첫 기사
+    for (const sel of ['.meet-road-back [data-go], .meet-road-back [data-sit], .meet-road-eval [data-skip], .meet-road-show [data-go], .meet-road-article [data-pick], .meet-road-article [data-go]', '.meet-road-mock .primary']) {
+      const l = visible(sel); if (await l.count()) { if (await click(l, '데뷔까지 「' + await label(l) + '」')) return true; }
+    }
     if (k.page === 'evaluation') {
       for (const sel of ['.evs-primary', '.evs button.primary', '.mev-card']) {
         const l = visible(sel); if (await l.count()) { if (await click(l, '평가 「' + await label(l) + '」')) return true; }
@@ -250,7 +253,7 @@ try {
       }
     }
     // 14. 연습 중 응답 대기
-    if (await click(visible('.a2-choices button:not([disabled])'), '응답 선택 「' + (await label(visible('.a2-choices button'))) + '」')) return true;
+    if (await click(visible('.df-call button:not([disabled])'), '응답 선택 「' + (await label(visible('.df-call button'))) + '」')) return true;
     // 15. 시트의 큰 버튼 · HOME의 큰 버튼
     if (await click(visible('.ws-go'), '시트 큰 버튼 「' + (await label(visible('.ws-go'))) + '」')) return true;
     if (await click(visible('.ph-start'), 'HOME 큰 버튼 「' + (await label(visible('.ph-start'))) + '」', { max: 8 })) return true;

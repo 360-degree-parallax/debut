@@ -1,9 +1,9 @@
 .pane-chat { --bx-accent: #ffca35; }
 .pane-news.post { --bx-accent: #1649ce; }
-.wrap.app .home-a .photo-home:not(.is-room){
+.wrap.app .home-a .photo-home{
  background:linear-gradient(#160d28a8,transparent 29%,transparent 48%,#160d28ed),var(--ph-art) center var(--ph-y,41%)/cover;
 }
-.wrap.app .home-a .photo-home .ph-top :is(.ph-glass,.ph-switch){
+.wrap.app .home-a .photo-home .ph-top .ph-glass{
  background:color-mix(in srgb,var(--fl-plum) 79%,transparent);color:white;
  border:1px solid #ffffff52;box-shadow:0 3px 12px #21143732;backdrop-filter:blur(8px)
 }
