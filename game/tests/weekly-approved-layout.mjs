@@ -119,13 +119,11 @@ async function checkWeek(page,tag){
  const weekdays=root.locator('.wkd-card[data-block]');
  assert.equal(await weekdays.count(),5,tag+' five weekdays');
  assert.deepEqual(await weekdays.evaluateAll(els=>els.map(e=>e.getAttribute('data-day'))),['0','1','2','3','4'],tag+' 월~금 order');
- // DEC-203: 토 · 일 칸은 첫 주만
- const wk=await root.locator('.wkd-head h2').innerText();
- assert.equal(await root.locator('.wb-wcard').count(),/^1주차/.test(wk)?2:0,tag+' 토 · 일');
+ // DEC-203: 주간 일정에는 토 · 일 칸이 없음(첫 주 고르기도 #357에서 없앰)
+ assert.equal(await root.locator('.wb-wcard').count(),0,tag+' 토 · 일');
  const members=root.locator('.wl-stage .wl-tag');
  assert.equal(await members.count(),4,tag+' four members');
  await reachable(weekdays,tag+' weekday card');
- if(await root.locator('.wb-wcard:enabled').count())await reachable(root.locator('.wb-wcard:enabled'),tag+' weekend card');
  await reachable(root.locator('.wkd-go'),tag+' week CTA');
  await reachable(root.locator('.wkd-menu summary'),tag+' menu',40);
  await apart(root.locator('.wkd-card'),tag+' cards');
