@@ -313,7 +313,7 @@ function ArticleScreen({ s, run, id, choose, back, open }: { s: GameState; run: 
     </div>}
   </Screen>;
 }
-function IncidentCards({ s, inc, choose }: { s: GameState; inc: GameState['incidents'][number]; choose: Choose }) {
+export function IncidentCards({ s, inc, choose }: { s: GameState; inc: GameState['incidents'][number]; choose: Choose }) {
   const [pick, set] = useState<string>();
   const def = incidentDef(inc.id);
   if (!def) return null;
