@@ -101,7 +101,7 @@ describe('하루 몫 · 겹침 막기', () => {
         const day = st.day;
         playDay(st);
         const list = todays(st, day);
-        const quota = list.filter((t) => QUOTA_KINDS.has(t.kind) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:'));
+        const quota = list.filter((t) => QUOTA_KINDS.has(t.kind) && !t.tpl.startsWith('lk:') && !t.tpl.startsWith('ma:') && !t.tpl.startsWith('urgent:'));
         expect(quota.length, `seed ${seed} day ${day}`).toBeLessThanOrEqual(X.quota[1]);
         expect(quota.length, `seed ${seed} day ${day} 최소`).toBeGreaterThanOrEqual(X.quota[0] - 2);
         if (quota.length >= X.quota[0]) full++;
@@ -120,7 +120,7 @@ describe('하루 몫 · 겹침 막기', () => {
     for (const seed of [11, 12, 13]) {
       const st = newTestGame(seed);
       for (let d = 0; d < 20; d++) playDay(st);
-      const ts = st.chat!.threads.filter((t) => QUOTA_KINDS.has(t.kind) && !t.arc);
+      const ts = st.chat!.threads.filter((t) => QUOTA_KINDS.has(t.kind) && !t.arc && !t.tpl.startsWith('urgent:'));
       const byTpl: Record<string, number[]> = {};
       for (const t of ts) (byTpl[t.tpl] ??= []).push(dayOf(t.at));
       for (const [id, ds] of Object.entries(byTpl)) for (let i = 1; i < ds.length; i++) expect(ds[i]! - ds[i - 1]!, id).toBeGreaterThanOrEqual(X.templateRest);

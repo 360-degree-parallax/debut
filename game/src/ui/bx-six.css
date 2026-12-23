@@ -49,7 +49,7 @@
  .wrap.app .pane-news.post .po-row{
    background:none;border:0;color:var(--fl-plum);border-radius:14px;padding-inline:12px
  }
- .wrap.app .pane-news.post .po-row:is(:hover,[aria-current=true]){
+ .wrap.app .pane-news.post .po-row[aria-current=true]{
    background:linear-gradient(110deg,#ede5ff,#eef2ff);box-shadow:inset 0 0 0 1px #e4dcfa
  }
  .wrap.app .pane-news.post .po-row .po-tag{color:var(--channel);font-weight:700}

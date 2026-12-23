@@ -30,8 +30,8 @@ function Icon({id}:{id:keyof typeof paths}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[id]}/></svg>
 }
 
-type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;run:(f:(x:GameState)=>unknown)=>void;month:()=>void;urgent?:{label:string;open:()=>void};proceed:()=>void;label:string;disabled?:boolean;};
-export function PhotoHome({s,slots,weekly,run,month,urgent,proceed,label,disabled}:Props){
+type Props={s:GameState;slots:SchedSlot[];weekly:()=>void;run:(f:(x:GameState)=>unknown)=>void;month:()=>void;chips:{key:string;kind?:string;label:string;open:()=>void}[];proceed:()=>void;label:string;disabled?:boolean;};
+export function PhotoHome({s,slots,weekly,run,month,chips,proceed,label,disabled}:Props){
   const wallet=useWallet();
   const [choosing,setChoosing]=useState(false);
   const [broken,markBroken]=useState('');
@@ -59,9 +59,9 @@ export function PhotoHome({s,slots,weekly,run,month,urgent,proceed,label,disable
     </div>
     <img hidden src={location} alt="" onError={()=>markBroken(photo.id)}/>
     <div class="photo-brief">
+      {chips.length>0&&<div class="ph-chips">{chips.map(c=><button key={c.key} data-chip={c.kind} onClick={c.open}>{c.label}　›</button>)}</div>}
       <div class="ph-task"><b>{current?.title||'오늘의 업무'}</b>　{current?.who}　{current?.focus}</div>
       <div class="ph-stamina">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<i style={{width:Math.max(0,Math.min(100,m.state.stamina))+'%'}}/></span>)}</div>
-      {urgent&&<button onClick={urgent.open}>{urgent.label}　›</button>}
     </div>
     {choosing&&<Sheet class="ph-album" label="HOME 사진 변경" onDismiss={()=>setChoosing(false)}>
       <header><b>LINK 사진첩　·　HOME 사진 변경</b><button onClick={()=>setChoosing(false)}>닫기</button></header>

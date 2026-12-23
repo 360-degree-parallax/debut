@@ -174,7 +174,6 @@
 .wrap.app .pane-chat.chat .brow .bub .txt{color:var(--lk-ink);line-height:1.5}
 .wrap.app .pane-chat.chat .chat-opts{background:var(--lk-paper)}
 .wrap.app .pane-chat.chat button.chat-opt{color:var(--lk-ink);background:white;border:1px solid #d7c7f2;border-radius:12px}
-.wrap.app .pane-chat.chat button.chat-opt:hover:enabled{background:#eee6fc}
 .wrap.app .pane-chat.chat button.chat-opt[aria-pressed=true]{color:white;background:var(--fl-violet)}
 @media (orientation:landscape) and (min-width:600px){
  .wrap.app .pane-chat.lk-wide .lk-split:not(.lk-first-contact .lk-split){grid-template-columns:38% minmax(0,1fr)}
