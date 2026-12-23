@@ -161,12 +161,11 @@ try {
   assert.equal(await sheet.locator('[data-end=review]').count(),1);
   assert.equal(await sheet.locator('.end-go').isDisabled(),true,'검수는 넘길 수 없음');
   await shots('endday');
-  if(process.env.SHOT_ENDDAY) await p.screenshot({path:process.env.SHOT_ENDDAY});
-  // 안내 글은 실제 바탕(어두운 창, DEC-209)에서 4.5:1 이상
-  const ratio=await sheet.locator('li small').first().evaluate(e=>{const rgb=c=>c.match(/[\d.]+/g).map(Number);const lum=c=>{const l=rgb(c).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*l[0]+.7152*l[1]+.0722*l[2]};
-    let b=e;while(b&&(rgb(getComputedStyle(b).backgroundColor)[3]??1)<.9)b=b.parentElement;
-    const a=lum(getComputedStyle(e).color),z=lum(b?getComputedStyle(b).backgroundColor:'rgb(255,255,255)');return (Math.max(a,z)+.05)/(Math.min(a,z)+.05)});
-  assert.ok(ratio>=4.5,'안내 글 대비 '+ratio);
+  // 안내 글 · 제목은 실제 시트 바탕에서 4.5:1 이상(어두운 면, DEC-209)
+  for (const q of ['li small','h2','li b'])
+    assert.ok(await sheet.locator(q).first().evaluate(e=>{const lum=c=>{const l=c.match(/[\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((+v+.055)/1.055)**2.4});return .2126*l[0]+.7152*l[1]+.0722*l[2]};
+      const bg=getComputedStyle(e.closest('dialog')).backgroundColor,a=lum(getComputedStyle(e).color),b=lum(bg);
+      return !/, 0\)$/.test(bg)&&(Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;}),'안내 글 대비 '+q);
   await sane('.end-day','하루 끝 확인');
   await p.goBack(); // 시트에서 뒤로 = 닫기
   await sheet.waitFor({state:'detached'});

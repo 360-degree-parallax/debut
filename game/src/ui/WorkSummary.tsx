@@ -250,7 +250,7 @@ export function NightSummary({s,run,member,room,finish,pending,children,records,
   const after=free?dailyAfter(s):undefined;
   const moment=free&&!pending&&!waiting&&!after?quietMoment(s):undefined;
   const details=()=>setShowDetails(true);
-  return <div class={'ws night ws-night-a'+(showDetails?' ra-expanded':'')} ref={top}>
+  return <div class={'ws night ws-night-a'+(showWeekly?'':' ws-night-dark')+(showDetails?' ra-expanded':'')} ref={top}>
     <header class="ra-header">
       <h2>{showDetails?'업무 기록':showWeekly?'주간 평가':'오늘의 정산'}</h2>
       <small>DAY {String(s.day+1).padStart(2,'0')}　{off?'매니저 휴무':clock(s.minute)}</small>
