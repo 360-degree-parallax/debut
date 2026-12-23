@@ -30,7 +30,7 @@ export function currentResponse(s: GameState) {
   return { key, id, job, name:member.name, choice, memory, ask:memory?.opening ?? topic.ask[id], notice:topic.notice,
     headline:reactions[job].split.buzz.replaceAll('{이름}',()=>member.name),
     beat:choice ? copy.beats[id][choice] : null,
-    reply:choice ? copy.replies[id][choice] : [], open:feedOpen(s,RULES) };
+    reply:choice ? copy.replies[id][choice] : [], lines:reactions[job].split.lines.map(l=>l.replaceAll('{이름}',()=>member.name)), open:feedOpen(s,RULES) };
 }
 
 export function respond(s: GameState, key: string, action: Action) {

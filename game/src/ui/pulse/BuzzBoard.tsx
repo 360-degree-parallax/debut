@@ -40,7 +40,7 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
   }
   const sources:BuzzNote['source'][]=clip?['text',clip.kind]:['text'];
   return <section class="bz-detail bz-reading" aria-labelledby="bz-title" data-noswipe>
-    <header><b>BUZZ</b>{editing?'기록할 문장 선택':'게시글'}<button onClick={editing?()=>edit(false):close} aria-label="닫기">×</button></header>
+    <header><button onClick={editing?()=>edit(false):close} aria-label="닫기"><svg class="pu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><b>PULSE</b>{editing?'기록할 문장 선택':'게시글'}</header>
     <div class="bz-body" ref={body}>
       <div class={clip?'bz-grid has-media':'bz-grid'}>
         <div>
@@ -59,9 +59,11 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
         {editing && clip && <div class="bz-sources">{sources.map(k=>
           <button key={k} aria-pressed={source===k} onClick={()=>choose(k)}>{sourceName[k]}</button>)}</div>}
       </div>
-      <h3>댓글 <em>{post.replies.length}</em></h3>
-      {post.replies.map((text,i)=><div class="bz-reply" key={i}><b>익명 {i+1}</b><p>{text}</p></div>)}
-      {!post.replies.length && <p class="bz-none">아직 댓글이 없어요.</p>}
+      <div class="bz-side">
+        <h3>댓글 <em>{post.replies.length}</em></h3>
+        {post.replies.map((text,i)=><div class="bz-reply" key={i}><b>익명 {i+1}</b><p>{text}</p></div>)}
+        {!post.replies.length && <p class="bz-none">아직 댓글이 없어요.</p>}
+      </div>
     </div>
     <div class="bz-actions">
       {editing?<><button onClick={()=>edit(false)}>취소</button>

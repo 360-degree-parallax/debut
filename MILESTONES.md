@@ -16,7 +16,7 @@
 
 2026-12-22 · Claude · 월말 평가 화면 [DEC-205](06-decisions/decision-log.md) 구현 · 배포(2026-12-22). 실기기 검수 전이라 단계 판정 유지.
 
-2026-12-22 · Claude · `pulse-one` · PULSE 한 줄기 · 카드 검수([DEC-199](06-decisions/decision-log.md)) 로컬 구현. 검수 · 배포 · 실기기 확인 전이라 단계 판정 유지.
+2026-12-23 · Claude · `pulse-one` · PULSE 한 줄기 · 카드 검수 · 결과 화면([DEC-199](06-decisions/decision-log.md)) 시안 대조를 마치고 배포. 팬덤 약속 · 수습은 LINK 방에서 끝냄([DEC-213](06-decisions/decision-log.md)의 일부). 실기기 확인 전이라 단계 판정 · 제작 수 유지. 남은 것: 인기 보상 값 조정, 검수 원고 추가(Codex, 지금 12편).
 
 2026-12-22 · Claude · `link-one` · LINK 「멤버의 방」([DEC-198](06-decisions/decision-log.md)) 로컬 구현. 검수 · 배포 · 실기기 확인 전이라 단계 판정은 그대로입니다.
 
