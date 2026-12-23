@@ -12,7 +12,7 @@
 .rp-screen { position: absolute; inset: 0; container-type: size; overflow: hidden; }
 /* 바깥의 section 모양(테두리 · 여백 · 바탕)을 걷음 */
 .wrap.app .modal-card .mbook.rp section.rp-screen { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
-.wrap.app .modal-card .mbook.rp section.rp-screen.rp-news { padding: 10px; }
+.wrap.app .modal-card .mbook.rp section.rp-screen.rp-offer { padding: 10px; }
 .rp-stage { --u: min(100cqw / 993, 100cqh / 459); position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 993); height: calc(var(--u) * 459); transform: translate(-50%, -50%); }
 .rp-stage > * { position: absolute; box-sizing: border-box; }
 .rp-desk, .rp-office { position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; }
@@ -125,7 +125,7 @@
 
 /* 어두운 판: 첨부 · 정산 줄 · 정산 뒤 이야기 · 개인 활동 */
 .rp-layer { position: absolute; inset: 0; z-index: 20; display: flex; justify-content: center; padding: 10px; background: #0d0819d9; }
-.rp-news { display: flex; justify-content: center; padding: 10px; background: var(--fl-night); }
+.rp-offer { display: flex; justify-content: center; padding: 10px; background: var(--fl-night); }
 .rp-panel {
   --t-bg: #120c24; --t-surface: #241747; --t-surface-2: #1b1235; --t-text: #fff; --t-text-2: #d5c9ea; --t-muted: #b9abd8; --t-line: #ffffff22; --t-line-strong: #ffffff44;
   --card: #241747; --bg: #1b1235; --line: #ffffff22; --muted: #b9abd8; --p-text: #fff; --p-text-2: #d5c9ea; --p-surface: #241747; --p-warn-bg: #7142ca59;
@@ -148,8 +148,32 @@
 .wrap.app .modal-card .mbook.rp .rp-scroll button:not(.rp-btn):is([aria-pressed=true], .primary) { background: #7142ca; border-color: var(--fl-mint); }
 .wrap.app .modal-card .mbook.rp .rp-scroll button:not(.rp-btn):disabled { opacity: .5; }
 .wrap.app .modal-card .mbook.rp .rp-scroll :is(details, summary, article, section, .rv-panel, .rv-story, .mb-sum > div) { color: #fff; }
-.rp-news .rp-act { flex: none; display: flex; justify-content: flex-end; }
-.wrap.app .modal-card .mbook.rp .rp-news .rp-act button.rp-btn { width: 220px; }
+.rp-offer .rp-act { flex: none; display: flex; justify-content: flex-end; }
+.wrap.app .modal-card .mbook.rp .rp-offer .rp-act button.rp-btn { width: 220px; }
+
+/* ── 정산 후 이야기: 정산 화면의 멤버 그림 위에 한 장씩 ── */
+.rp-news { background: #120c24; }
+.rp-news-bg { position: absolute; inset: 0; display: grid; gap: 2px; animation: rp-turn .25s ease-out; }
+.rp-news-bg i { background-repeat: no-repeat; background-position: center, 50% 10%; background-size: 100% 100%, auto 104%; }
+.rp-news-bg.solo { left: 44%; }
+.rp-news-bg.solo i { background-size: 100% 100%, cover; background-position: center, 50% 18%; }
+.rp-news::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #120c24e8 0, #120c24d0 46%, #120c2466 68%, #120c2400 92%); pointer-events: none; }
+.rp-news .rp-stage { z-index: 2; }
+.rp-news-head { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.rp-news-head > b { color: var(--fl-mint); font-weight: 800; }
+.rp-news-head > span { color: #d5c9ea; font-weight: 700; }
+.rp-news-head .rp-dots { gap: 6px; }
+.rp-news-head .rp-dots i { width: 8px; height: 8px; }
+.rp-news-again { position: absolute; z-index: 9; right: 10px; top: 8px; }
+.wrap.app .modal-card .mbook.rp .rp-news-again .ms-again { margin: 0; width: auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: #1b1235e6; box-shadow: 0 0 0 1.2px #ffffff40; color: #e9e0ff; font-size: var(--rp-min); font-weight: 700; }
+.wrap.app .modal-card .mbook.rp .rp-news article.rp-story { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #fff; animation: rp-turn .25s ease-out; }
+.rp-story-who { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #d5c9ea; font-weight: 700; }
+.rp-story-who span { color: var(--fl-mint); }
+.wrap.app .modal-card .mbook.rp .rp-story h2 { margin: 4px 0 8px; color: #fff; font-weight: 800; line-height: 1.3; letter-spacing: -.04em; }
+.rp-story-text { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; line-height: 1.6; padding-bottom: 24px; -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent); mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+.wrap.app .modal-card .mbook.rp .rp-story-text p { max-width: none; margin: 0 0 .55em; color: #f4ecff; }
+.rp-inset { background-size: cover; image-rendering: pixelated; }
+@keyframes rp-turn { from { opacity: 0; } }
 .rp-talk .rp-answers { flex: none; display: flex; gap: 8px; }
 .wrap.app .modal-card .mbook.rp .rp-answers button { flex: 1; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 14px; background: var(--fl-action); box-shadow: 0 0 0 1.5px var(--fl-mint); color: #fff; font-size: var(--rp-min); font-weight: 800; text-align: center; }
 .rp-chat { display: grid; gap: 8px; }

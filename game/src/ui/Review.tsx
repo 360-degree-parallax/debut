@@ -1,18 +1,14 @@
-import { firstDepositScene } from './milestones';
-import { DepositStage } from './Milestones';
 import { WeeklyTakes } from './MemberTakes';
 import { careerCalendar } from '../core/calendar';
 import { Still } from './StoryStill';
-import { firstTeam, storyPath, depositArt } from './StoryArt';
-import pairs from '../../data/settlement-scenes.json';
+import { firstTeam, storyPath } from './StoryArt';
 import {missionName,missionEvidence} from '../core/mission-flow';
 import { activeBrand, brandOffer } from '../core/project-brand';
 import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
-import { projectAvailability, firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
-import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
+import { projectAvailability, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
 import type { GameState, MonthReport } from '../core/model';
-import { cashSummary, reviewScenes } from '../core/review';
+import { cashSummary } from '../core/review';
 import { weeklyProgress } from '../core/studio';
 import { planScore } from '../core/week-plan';
 import { fixedPerMonth } from '../core/company';
@@ -90,51 +86,6 @@ export function CashReview({ book }: Pick<MonthReport,'book'>) {
     <Meter label="수입" value={income} max={max} cash/>
     <Meter label="지출" value={expense} max={max} cash/>
     <div class="rv-head"><span>월초 → 마감</span><span>{book.start.toLocaleString()} → {book.end.toLocaleString()}원</span></div>
-  </section>;
-}
-
-export function SettlementNotes({s,rep}: {s:GameState;rep:MonthReport}) {
-  if (!rep.sheets?.length) return null;
-  const done = rep.sheets.filter(r=>r.done).length;
-  return <section class="rv-panel" aria-label="멤버 정산">
-    <Meter label="정산 완료" value={done} max={rep.sheets.length}/>
-    {reviewScenes(s, rep.month).filter(x=>x.key!=='paid' && !teamKeys.has(x.key)).map(({key,lines})=>
-      <article class="rv-story" key={key}><b>{lines[0]}</b>
-        {lines.slice(1).map(line=><p key={line}>{line}</p>)}
-      </article>)}
-  </section>;
-}
-
-export function FirstDeposits({s,rep}: {s:GameState;rep:MonthReport}) {
-  if (!rep.sheets?.length) return null;
-  const stories = rep.sheets.flatMap(row=>{
-    const name = s.members.find(m=>m.id===row.member)?.name;
-    if (!name) return [];
-    const paid = row.done && row.paid>0 && firstPaid(s,rep,row.member);
-    const waiting = s.processed.includes(`review:longWait:${rep.month}:${row.member}`);
-    return paid || waiting ? [{name, row, paid, lines:paid ? personalLines(row.member) : longWaitLines}] : [];
-  });
-  const team = depositStories(s,rep);
-  const scene = firstDepositScene(s,rep);
-  if (!stories.length && !team.length) return null;
-  return <section class="rv-panel" aria-label="정산 후 이야기">
-    <b>정산 후 이야기</b>
-    {scene && <DepositStage key={rep.month} scene={scene} rep={rep} group={s.group.name}/>}
-    {stories.some(x=>x.paid) && <Still src={storyPath('ceo-pay')}/>}
-    {stories.map(({name,row,paid,lines})=><details key={row.member} class="rv-story" open={stories.length===1}>
-      <summary><b>{name} · {lines[0]}</b>
-        {row.paid>0 && <small>첫 입금　{row.paid.toLocaleString('ko-KR')}원</small>}
-      </summary>
-      {paid && <Still src={depositArt(row.member,'paid')}/>}
-      {lines.slice(1).map((line,i)=><p key={i}>{line}</p>)}
-      {paid && <Still src={depositArt(row.member,'settle')}/>}
-    </details>)}
-    {team.map(({names,lines})=><article key={lines[0]} class="rv-story rv-team">
-      <small>{names}</small><h3>{lines[0]}</h3>
-      {Object.entries(pairs.together).map(([key,story])=>story===lines && key.split('+').length===2
-        ? <Still key={key} src={storyPath('pair-'+key.replaceAll('T','').replace('+','-'))}/> : null)}
-      {lines.slice(1).map((line,i)=><p key={i}>{line}</p>)}
-    </article>)}
   </section>;
 }
 
