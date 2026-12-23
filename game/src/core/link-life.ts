@@ -1,3 +1,4 @@
+import {firstMonth,freeScenes,logKey} from './free-contacts';
 import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import raw from '../../data/link-life.json';
 import { absNow, arrived, CHAT, chatOpen, ensureChat, invitedGroup, isClosed, linkOpen, roomTail } from './chat';
@@ -14,7 +15,7 @@ type Scene = { id: string; room: string; source: string; title: string; lines: s
   trigger?: 'slot' | 'morning' | 'night'; afterDay?: number;
   choices: { text: string; reply: string[]; follow?: { text: string; reply: string[] } }[] };
 type Choice = { id: string; label: string; line: boolean };
-const stories: readonly Scene[] = raw.stories;
+const stories: readonly Scene[] = [...raw.stories,...freeScenes];
 const oldGroup = 'oldgroup';
 const invitation = 'j_trainee_group';
 const knownRooms = new Set(['crew', 'senior', 'trainer', 'writer', 'planner', 'producer']);
@@ -127,7 +128,10 @@ export function shareLink(s: GameState, R: Rules, room: string, share: LinkLifeS
   const already = s.chat?.threads.some(t=>t.room===room && Math.floor(t.at/1440)===s.day &&
     t.lines.some(l=>l.share?.kind===share.kind && l.share.id===share.id));
   if (already) return false;
-  const scene = !waits(s,room) ? stories.find(d=>d.room===room && d.source===share.kind && eligible(s,d)) : undefined;
+  const match = share.kind==='post' && firstMonth(s) ? freeScenes.find(d=>d.post && d.room===room &&
+    s.day>=d.day && s.day<=d.end && s.feed?.storyLog?.[logKey(d.post)]===share.id && eligible(s,d)) : undefined;
+  if (match && waits(s,room)) return false;
+  const scene = !waits(s,room) ? match ?? stories.find(d=>d.room===room && d.source===share.kind && eligible(s,d)) : undefined;
   add(s,room,scene,share);
   return true;
 }
@@ -235,6 +239,15 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   }
   if (!p.invitation) return;
   if (p.invitation==='pending' && !ch.threads.some(t=>isInvite(t) && arrived(s,t))) return;
+  if (firstMonth(s)) {
+    const featured=freeScenes.find(d=>!d.post && s.day>=d.day && s.day<=d.end && eligible(s,d));
+    if (featured && !busyForExtras(s) && !hasDailyContact(s) && !waits(s,featured.room) && !isClosed(s,featured.room)) {
+      add(s,featured.room,featured);
+      recordPush(p,s.day);
+    }
+    // 첫 달은 초대와 편성된 개인 연락만 먼저 보낸다. 직접 시작하는 대화는 유지한다.
+    return;
+  }
   const contacts = linkLifeRooms(s,R);
   const scene = stories.find(d=>d.source==='daily' && d.lines.length && eligible(s,d) && !waits(s,d.room) &&
     (d.trigger ?? (s.members.some(m=>m.id===d.room) ? 'slot' : 'morning'))===trigger &&
