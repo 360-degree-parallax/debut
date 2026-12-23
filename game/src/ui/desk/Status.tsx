@@ -17,10 +17,10 @@ export function Waiting() {
   useEffect(() => { const t = setTimeout(() => set(true), text.wait.ms); return () => clearTimeout(t); }, []);
   if (!show) return null;
   return <div class="dk-status dk-wait"><Stage kind="dk ax-dk-wait" label={text.wait.text}>
-    {FOUR.map((id, i) => <i key={id} class="dk-wait-col" style={{ ...at(i * 248.25, 0, 248, 459), '--c': COLOR[i]!, animationDelay: i * 0.35 + 's' }}>
+    {FOUR.map((id, i) => <i key={id} class="dk-wait-col dk-bleed-y" style={{ ...at(i * 248.25, 0, 248, 459), '--c': COLOR[i]!, animationDelay: i * 0.35 + 's' }}>
       <b style={{ ...art(vnBust(id)?.src ?? standArt(id), '50% 100%') }} />
     </i>)}
-    <i class="dk-wait-shade" style={at(0, 300, 993, 159)} />
+    <i class="dk-wait-shade dk-bleed-b" style={at(0, 300, 993, 159)} />
     <Txt x={0} y={360} w={993} size={28} center>{text.wait.text}</Txt>
     {FOUR.map((id, i) => <i key={id} class="dk-wait-dot" style={{ ...at(436 + i * 32, 414, 18, 18), '--c': COLOR[i]!, animationDelay: i * 0.35 + 's' }} />)}
   </Stage></div>;
@@ -29,7 +29,7 @@ export function Waiting() {
 /** 그림 위에 제목 · 한 줄 · 단추(끊김 · 오류 · 저장 손상 같은 모양). */
 export function Halt({ title, sub, kind, children, label }: { title: string; sub: string; kind: string; children: ComponentChildren; label?: string }) {
   return <div class={'dk-status dk-halt-' + kind} role="alert"><Stage kind={'dk ax-dk-halt'} label={label ?? title}>
-    <i class="ax-bg dk-halt-art" style={{ ...art(text.offline.art, '50% 30%') }} />
+    <i class="ax-bg dk-halt-art dk-bleed" style={{ ...art(text.offline.art, '50% 30%') }} />
     <Txt x={42} y={302} size={38}>{title}</Txt>
     <Txt x={44} y={358} w={640} size={18} soft>{sub}</Txt>
     {children}

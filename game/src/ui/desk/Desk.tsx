@@ -53,7 +53,7 @@ export function Desk({ s, run, scene, start = 'task', dev = false, close }: { s:
     {members && lead.length > 0 && <button type="button" class="dk-memo" style={at(8, 8, 200, 44)} onClick={() => setMemo(!memo)}>{T.sceneMemo}</button>}
     {members && memo && <div class="dk-panel nb dk-sheet" style={at(8, 58, 420, 390)}>{lead.map((l) => <LeafCard key={l.key} leaf={l} />)}</div>}
     {tab === 'member' && who && <>
-      <i class="dk-who-art" style={{ ...at(0, 20, 320, 439), ...art(hasArt(`art/story/settle-${who}.webp`) ? `art/story/settle-${who}.webp` : standArt(who), '50% 30%') }} />
+      <i class="dk-who-art dk-bleed-l" style={{ ...at(0, 20, 320, 439), ...art(hasArt(`art/story/settle-${who}.webp`) ? `art/story/settle-${who}.webp` : standArt(who), '50% 30%') }} />
       <div class="dk-panel nb dk-wide" style={at(340, 8, 526, 443)}>
         <MemberPage s={s} id={who} run={doRun} ro={!!scene || !run} back={() => setWho(null)} />
       </div>
@@ -100,7 +100,7 @@ function Photos({ s, open }: { s: GameState; open: (id: string) => void }) {
 function Members({ s, pick }: { s: GameState; pick: (id: string) => void }) {
   const n = Math.max(1, s.members.length), w = 876 / Math.max(4, n);
   if (!s.members.length) return <Txt x={40} y={200} size={20}>아직 연습생이 없다.</Txt>;
-  return <div class="dk-members" style={at(0, 0, 876, 459)}>
+  return <div class="dk-members dk-bleed-y" style={at(0, 0, 876, 459)}>
     {s.members.map((m) => {
       const settle = `art/story/settle-${m.id}.webp`;
       const rel = memberRel(s, m.id);
