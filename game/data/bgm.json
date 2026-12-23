@@ -1,6 +1,6 @@
 {
   "status": "가안",
-  "source": "DEC-232 · 2026-12-23 피아노 6곡(title · home · rest · night · call · report) 새로 만듦 + 2026-12-13 오리지널 6곡 + 2026-12-14 추가 6곡 + 멤버 테마 4곡(member-* 상황, 멤버 개인 장면에서만) · 상황마다 앞 곡이 기본, 날마다 후보를 돌려 씀 · 나머지 곡은 2차에서 바꿀 예정",
+  "source": "DEC-232 · 2026-12-23 배경음 16곡 모두 새로 만듦(1차 6곡 tracks.py · 2차 10곡 tracks2.py) · 상황마다 한 곡 · member-* 는 멤버 개인 장면에서만",
   "volume": 0.25,
   "fadeMs": 700,
   "fallback": [
@@ -15,20 +15,16 @@
       "home"
     ],
     "practice": [
-      "practice",
-      "rival-stage"
+      "practice"
     ],
     "rest": [
       "rest"
     ],
     "field": [
-      "field",
-      "busking",
-      "cafe-jazz"
+      "field"
     ],
     "meeting": [
-      "meeting",
-      "strategy"
+      "meeting"
     ],
     "report": [
       "report"
@@ -40,15 +36,13 @@
       "call"
     ],
     "tense": [
-      "tense",
-      "empty-hall"
+      "tense"
     ],
     "evaluation": [
       "evaluation"
     ],
     "stage": [
-      "stage",
-      "encore"
+      "stage"
     ],
     "member-T01": ["theme-seungjae"],
     "member-T02": ["theme-taegeon"],
@@ -58,26 +52,20 @@
   "memberThemes": { "T01": "member-T01", "T02": "member-T02", "T03": "member-T03", "T20": "member-T20" },
   "loops": {
     "call": { "ogg": { "samples": 4209365, "rate": 44100 } },
-    "evaluation": { "ogg": { "samples": 4141565, "rate": 44100 } },
-    "field": { "ogg": { "samples": 4495858, "rate": 44100 } },
+    "evaluation": { "ogg": { "samples": 4801341, "rate": 44100 } },
+    "field": { "ogg": { "samples": 4080373, "rate": 44100 } },
     "home": { "ogg": { "samples": 4451312, "rate": 44100 } },
-    "meeting": { "ogg": { "samples": 4164197, "rate": 44100 } },
+    "meeting": { "ogg": { "samples": 4243588, "rate": 44100 } },
     "night": { "ogg": { "samples": 5064936, "rate": 44100 } },
-    "practice": { "ogg": { "samples": 4097032, "rate": 44100 } },
+    "practice": { "ogg": { "samples": 4543352, "rate": 44100 } },
     "report": { "ogg": { "samples": 3939698, "rate": 44100 } },
     "rest": { "ogg": { "samples": 3876676, "rate": 44100 } },
-    "stage": { "ogg": { "samples": 3848727, "rate": 44100 } },
-    "tense": { "ogg": { "samples": 4495858, "rate": 44100 } },
+    "stage": { "ogg": { "samples": 5126265, "rate": 44100 } },
+    "tense": { "ogg": { "samples": 5186324, "rate": 44100 } },
     "title": { "ogg": { "samples": 5560374, "rate": 44100 } },
-    "empty-hall": { "ogg": { "samples": 4233600, "rate": 44100 } },
-    "rival-stage": { "ogg": { "samples": 4704000, "rate": 44100 } },
-    "cafe-jazz": { "ogg": { "samples": 3528000, "rate": 44100 } },
-    "strategy": { "ogg": { "samples": 4618473, "rate": 44100 } },
-    "encore": { "ogg": { "samples": 5292000, "rate": 44100 } },
-    "busking": { "ogg": { "samples": 4536000, "rate": 44100 } },
-    "theme-seungjae": { "ogg": { "samples": 3848727, "rate": 44100 } },
-    "theme-taegeon": { "ogg": { "samples": 3528000, "rate": 44100 } },
-    "theme-doha": { "ogg": { "samples": 4032000, "rate": 44100 } },
-    "theme-junhee": { "ogg": { "samples": 4032000, "rate": 44100 } }
+    "theme-seungjae": { "ogg": { "samples": 4086994, "rate": 44100 } },
+    "theme-taegeon": { "ogg": { "samples": 4409387, "rate": 44100 } },
+    "theme-doha": { "ogg": { "samples": 4801341, "rate": 44100 } },
+    "theme-junhee": { "ogg": { "samples": 3658265, "rate": 44100 } }
   }
 }

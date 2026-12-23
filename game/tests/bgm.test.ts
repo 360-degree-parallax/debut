@@ -26,18 +26,21 @@ describe('bgm', () => {
     s.phase = 'night';
     expect(situationOf(s, false)).toBe('night');
   });
-  it('후보 곡은 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀 · 22곡(멤버 테마 4곡 포함) 모두 어느 상황엔 나옴', () => {
+  it('16곡(멤버 테마 4곡 포함) 모두 어느 상황엔 나오고 반복 정보가 있음', () => {
     const all = new Set(Object.values(cfg.map).flat());
-    expect(all.size).toBe(22);
-    for (const n of all) expect(Object.keys(cfg.loops)).toContain(n);
-    const field = cfg.map.field;
-    expect(field.length).toBeGreaterThan(1);
-    const have = new Set(all);
-    expect(trackFor('field', have, cfg.map, cfg.fallback, 0)).toBe('field');
-    expect(field.map((_, d) => trackFor('field', have, cfg.map, cfg.fallback, d))).toEqual(field);
-    expect(trackFor('field', have, cfg.map, cfg.fallback, field.length)).toBe('field');
-    expect(trackFor('field', new Set(['field', field[2]!]), cfg.map, cfg.fallback, 1)).toBe(field[2]);
-    expect(trackFor('home', have, cfg.map, cfg.fallback, -3)).toBe('home');
+    expect(all.size).toBe(16);
+    expect(new Set(Object.keys(cfg.loops))).toEqual(all);
+  });
+  it('후보 곡이 여럿이면 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀', () => {
+    // 지금 설정은 상황마다 한 곡이라 후보가 여럿인 예시 목록으로 확인
+    const field = ['field', 'field-b', 'field-c'];
+    const map = { ...cfg.map, field };
+    const have = new Set([...Object.values(cfg.map).flat(), ...field]);
+    expect(trackFor('field', have, map, cfg.fallback, 0)).toBe('field');
+    expect(field.map((_, d) => trackFor('field', have, map, cfg.fallback, d))).toEqual(field);
+    expect(trackFor('field', have, map, cfg.fallback, field.length)).toBe('field');
+    expect(trackFor('field', new Set(['field', 'field-c']), map, cfg.fallback, 1)).toBe('field-c');
+    expect(trackFor('home', have, map, cfg.fallback, -3)).toBe('home');
   });
   it('곡이 하나도 없으면 null(조용히)', () => {
     expect(trackFor('home', new Set())).toBeNull();
