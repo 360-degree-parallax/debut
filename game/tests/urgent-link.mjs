@@ -19,7 +19,7 @@ try {
   await make.locator('iframe, .start-photo').first().waitFor({timeout:90000});
   const saves=await make.evaluate(async()=>{
     const {act,newStoryGame,enterMain,R}=await import('/src/game.ts');
-    const {serialize}=await import('/src/core/save.ts');
+    const {serialize,deserialize}=await import('/src/core/save.ts');
     const {draft,launch,pendingCheckIn,answerCheckIn}=await import('/src/core/studio.ts');
     const {assignBlock}=await import('/src/core/week-blocks.ts');
     const {confirmWeek,saveEdit}=await import('/src/core/week-plan.ts');
@@ -46,7 +46,7 @@ try {
     let plan=draft(s,R);
     for(const [b,a] of [[0,'live'],[1,'practice'],[2,'practice']])plan=assignBlock(s,plan,R,b,a).next;
     saveEdit(s,draft(s,R),plan,R);confirmWeek(s,s.studio,R);
-    const settle=()=>{
+    const settle=(s)=>{
       if(s.chat?.call)declineCall(s,R);
       for(const id of ['d1.leave','d1.dm','d1.group']){if(id==='d1.dm')act.tut.choose(s,id,'heart');act.tut.done(s,id);}
       for(let k=0;k<10;k++){const v=tutPick(s,R,s.phase==='night'?'night':'morning');if(!v)break;if(v.choice&&!v.choice.picked)act.tut.choose(s,v.id,v.choice.options[0].id);if(!act.tut.done(s,v.id))break;}
@@ -54,7 +54,7 @@ try {
       if(s.chat?.call)declineCall(s,R);
     };
     for(let i=0;i<300&&s.day<7;i++){
-      settle();
+      settle(s);
       if(s.phase==='night'){act.endDay(s);continue;}
       if(s.day%7>=5){act.endDay(s);continue;} // 첫 주말
       if(s.day%7>=4&&s.phase==='morning'){if(launch(s,draft(s,R),R))act.start(s);}
@@ -62,20 +62,56 @@ try {
       if(s.phase!=='night')act.week.seen?.(s);
     }
     if(s.day<7)throw Error('2주차에 못 감: '+s.day);
-    settle();act.hand.ensure(s);
+    settle(s);act.hand.ensure(s);
     s.incidents.forEach(i=>i.status='done');
     let w=draft(s,R);
     for(const [b,a] of [[0,'practice'],[1,'practice']])w=assignBlock(s,w,R,b,a).next;
     saveEdit(s,draft(s,R),w,R);
     if(!confirmWeek(s,s.studio??draft(s,R),R,{daily:true}))throw Error('2주차 확정 실패');
-    const stops=[];for(let i=0;i<40&&s.phase!=='night';i++){settle();if(s.phase==='morning'&&launch(s,draft(s,R),R,true))act.start(s);if(s.phase==='running')act.finishAll(s);for(const inc of s.incidents.filter(x=>x.status==='open'))for(const o of incidentDef(inc.id).options)if(act.choose(s,inc.uid,o.id))break;const c=pendingCheckIn(s);if(c)answerCheckIn(s,R,false);if(s.phase==='running')act.finishAll(s);stops.push(s.phase);}
+    const stops=[];for(let i=0;i<40&&s.phase!=='night';i++){settle(s);if(s.phase==='morning'&&launch(s,draft(s,R),R,true))act.start(s);if(s.phase==='running')act.finishAll(s);for(const inc of s.incidents.filter(x=>x.status==='open'))for(const o of incidentDef(inc.id).options)if(act.choose(s,inc.uid,o.id))break;const c=pendingCheckIn(s);if(c)answerCheckIn(s,R,false);if(s.phase==='running')act.finishAll(s);stops.push(s.phase);}
     if(s.phase!=='night')throw Error('2주차 밤에 못 감 '+s.phase+' '+s.day+' '+stops.slice(-3)+' '+(await import('/src/core/week-auto.ts')).needsChoice(s,R)+' '+JSON.stringify(s.studio?.plan?.daily));
-    settle();
+    settle(s);
     s.incidents.forEach(i=>i.status='done');
     s.hand.cards=s.hand.cards.filter(c=>c.kind!=='urgent');
     card(s,'mental',['T02']);chatPulse(s,R);
     out.week2=serialize(s);
     // POST 제안 칩: 2주차의 기회 카드
+    // 금요일 밤: 오늘까지인 급한 톡은 「퇴근」 전에 칩 · 마칠까요 목록에 그대로 있음
+    const f=deserialize(serialize(s));
+    for(let i=0;i<200&&!(f.day%7===4&&f.phase==='night');i++){
+      if(f.phase==='night'){act.endDay(f);continue;}
+      settle(f);
+      if(f.phase==='morning'&&launch(f,draft(f,R),R,true))act.start(f);
+      if(f.phase==='running')act.finishAll(f);
+      for(const inc of f.incidents.filter(x=>x.status==='open'))for(const o of incidentDef(inc.id).options)if(act.choose(f,inc.uid,o.id))break;
+      if(pendingCheckIn(f))answerCheckIn(f,R,false);
+      if(f.phase==='running')act.finishAll(f);
+    }
+    if(f.day%7!==4||f.phase!=='night')throw Error('금요일 밤에 못 감 '+f.day+' '+f.phase);
+    settle(f);
+    f.incidents.forEach(i=>i.status='done');
+    f.hand.cards=f.hand.cards.filter(c=>c.kind!=='urgent');
+    for(const t of f.chat.threads)if(t.status==='wait'){t.status='done';t.turn=-1}
+    card(f,'guard',['T03']);f.hand.cards.at(-1).expires=f.day;chatPulse(f,R);
+    out.friday=serialize(f);
+    // 회사 일정이 있는 날(DEC-228, tests/home-day.mjs와 같은 만들기): 급한 톡 둘 + 제안
+    const {ensureHand}=await import('/src/core/hand.ts');
+    for(let d=76;d<146;d++){
+      const c=newStoryGame(31);
+      act.nameCompany(c,'일신기획');act.prologue(c,'매니저','f','nerve');act.t4.done(c,true);act.t4.nameGroup(c,'OVERTIME');act.t4.done(c,false);
+      c.day=d;c.hand=null;c.minute=R.dayStartMinute;c.phase='morning';
+      c.calendar={comebacks:[118],day0Weekday:0};c.company.debutDay=0;c.checkpoint.done=true;c.firstWeek08={personal:[]};
+      ensureHand(c,R);
+      if(c.hand.slots.am||c.hand.slots.pm?.task!=='act_prep_record')continue;
+      c.hand.cards=c.hand.cards.filter(x=>x.kind!=='urgent');
+      for(const [need,who] of [['stamina','T01'],['mental','T02']])card(c,need,[who]);
+      c.hand.cards.push({uid:'t-post',kind:'chance',task:'field_shoot',approach:'breaks',members:[],need:null,reason:'화보 촬영 스튜디오가 하루 비었다.',day:c.day,expires:c.day+2});
+      chatPulse(c,R);out.company=serialize(c);
+      // 가장 붐비는 윗줄: 지친 멤버(살필 일)까지
+      for(const m of c.members)m.state.stamina=12;
+      out.busy=serialize(c);break;
+    }
+    if(!out.company)throw Error('회사 일정 있는 날 없음');
     s.hand.cards.push({uid:'t-post',kind:'chance',task:'field_shoot',approach:'breaks',members:[],need:null,reason:'화보 촬영 스튜디오가 하루 비었다.',day:s.day,expires:s.day+2});
     out.post=serialize(s);
     return out;
@@ -206,6 +242,86 @@ try {
     await g.getByText('화보 촬영 스튜디오가 하루 비었다.').first().waitFor({timeout:15000});
     assert.equal(await g.locator('.po-row[aria-current=true]').getAttribute('data-case'),'t-post','기한이 가장 가까운 메일');
     await t.shot('8-post-offer');
+    await t.close();
+  }
+  // ⑦ 금요일: 「퇴근」 전에 급한 톡이 보임
+  {
+    const t=await open(saves.friday),{g}=t;
+    await g.locator('.df-day').waitFor({timeout:30000});
+    await dismissReport(g);
+    assert.match(await g.locator('[data-chip=talk]').innerText(),/답할 일 · .+에게 온 톡/);
+    await t.shot('12-friday-chip');
+    await g.locator('.df-go').click();
+    await g.getByText(/LINK 답장 대기/).first().waitFor({timeout:15000});
+    assert.equal(await g.locator('[data-bye], .fb').count(),0,'퇴근길 전에 먼저 물음');
+    await t.close();
+  }
+  // ⑧ 회사 일정이 있는 날: 아침 · 진행 · 밤의 윗줄. 720 · 844에서 한 줄, 다른 글과 겹치지 않음
+  {
+    const t=await open(saves.company),{g}=t;
+    const row=async(label,box)=>{
+      for(const width of [720,844]){
+        await t.p.setViewportSize({width,height:width===720?406:390});await t.p.waitForTimeout(500);
+        const r=await g.locator(box).first().evaluate(e=>{
+          const bs=[...e.querySelectorAll(':scope button')].filter(x=>x.offsetWidth).map(x=>x.getBoundingClientRect());
+          const root=e.closest('.arc,.df'),hit=[];
+          for(const o of root.querySelectorAll('button,b,time,p,h1,h2,span')){
+            if(e.contains(o)||o.contains(e)||!o.checkVisibility()||![...o.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
+            const q=o.getBoundingClientRect();
+            if(bs.some(b=>Math.min(b.right,q.right)-Math.max(b.left,q.left)>2&&Math.min(b.bottom,q.bottom)-Math.max(b.top,q.top)>2))hit.push(o.textContent.trim().slice(0,20));
+          }
+          return {tops:new Set(bs.map(b=>Math.round(b.top))).size,left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),max:innerWidth,hit,
+            small:bs.some(b=>b.height<43)};
+        });
+        assert.equal(r.tops,1,label+' '+width+' 한 줄');
+        assert.ok(r.left>=0&&r.right<=r.max,label+' '+width+' 넘침 '+JSON.stringify(r));
+        assert.deepEqual(r.hit,[],label+' '+width+' 겹침');
+        assert.equal(r.small,false,label+' 44px');
+        if(SHOTS)await t.p.screenshot({path:SHOTS+'/'+label+'-'+width+'.png'});
+      }
+    };
+    await g.locator('[data-arc=home]').waitFor({timeout:30000});
+    assert.equal(await g.locator('[data-chip=talk]').count(),2);
+    assert.equal(await g.locator('[data-chip=post]').count(),1);
+    assert.match(await g.locator('[data-chip=post]').innerText(),/^제안 \d+건/);
+    await row('9-company-morning','.arc-news');
+    // 「알림」 창에 칩과 같은 톡이 다시 나오지 않음
+    await g.locator('[data-chip=all]').click();
+    const sheet=await g.locator('.arc-sheet').innerText();
+    assert.ok(!/삼십 분만 늦게/.test(sheet),'알림 창에 같은 톡이 또 있음');
+    await g.locator('.arc-sheet .hm-x').click();
+    await g.locator('[data-arc-start]').click();
+    await g.locator('[data-arc=run]').waitFor({timeout:30000});
+    await row('10-company-run','.arc-news');
+    for(let i=0;i<400&&!(await g.locator('[data-arc=night]').isVisible().catch(()=>false));i++){
+      for(const sel of ['.arc-call button:not([disabled])','.arc-talk .choice:not([disabled])','.arc-talk>.arc-chip','.arc-acts .arc-go','.modal button:not([disabled])','dialog[open] button:not([disabled])']){
+        const b=g.locator(sel).first();if(await b.isVisible().catch(()=>false)){await b.click({timeout:2000}).catch(()=>{});break;}
+      }
+      await t.p.waitForTimeout(250);
+    }
+    await g.locator('[data-arc=night]').waitFor({timeout:5000});
+    // 그날 얻은 사진 창이 뜨면 닫고 봄
+    const photo=g.locator('dialog.dbx-stage');
+    if(await photo.waitFor({timeout:5000}).then(()=>true,()=>false)){await photo.getByRole('button',{name:/닫기|×/}).first().click();await photo.waitFor({state:'detached',timeout:10000})}
+    await row('11-company-night','.df-todo');
+    await g.locator('[data-chip=talk]').first().click();
+    await g.locator('.df-talk .lkx-answer-row button').first().waitFor({timeout:30000});
+    await t.close();
+  }
+  // ⑨ 가장 붐비는 아침 윗줄(톡 둘 · 제안 · 살필 일 · 알림)
+  {
+    const t=await open(saves.busy),{g}=t;
+    await g.locator('[data-arc=home]').waitFor({timeout:30000});
+    assert.equal(await g.locator('[data-chip=risk]').count(),1,'살필 일 칩');
+    for(const width of [720,844]){
+      await t.p.setViewportSize({width,height:width===720?406:390});await t.p.waitForTimeout(500);
+      const r=await g.locator('.arc-news').first().evaluate(e=>{const bs=[...e.querySelectorAll('button')].map(x=>x.getBoundingClientRect());
+        const other=[...e.closest('.arc').querySelectorAll('.arc-dday,.arc-menu')].map(x=>x.getBoundingClientRect());
+        return {tops:new Set(bs.map(b=>Math.round(b.top))).size,min:Math.min(...bs.map(b=>Math.min(b.width,b.height))),
+          hit:bs.some(b=>other.some(q=>Math.min(b.right,q.right)-Math.max(b.left,q.left)>2&&Math.min(b.bottom,q.bottom)-Math.max(b.top,q.top)>2))};});
+      assert.equal(r.tops,1);assert.ok(r.min>=43,width+' 누르는 칸 '+r.min);assert.equal(r.hit,false,width+' 겹침');
+      if(SHOTS)await t.p.screenshot({path:SHOTS+'/13-company-busy-'+width+'.png'});
+    }
     await t.close();
   }
   console.log('urgent-link 통과');

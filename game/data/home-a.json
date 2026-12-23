@@ -68,6 +68,7 @@
     "chipTalk": "답할 일 · {이름}에게 온 톡",
     "chipPost": "제안 · {제목}",
     "chipPostMany": "제안 {n}건",
+    "chipTalkShort": "{이름}에게 온 톡",
     "today": "오늘",
     "ceo": "대표",
     "half": { "am": "오전", "pm": "오후" },

@@ -58,6 +58,11 @@
 .arc-menu i{display:block;width:calc(27 * var(--u));height:max(2px,calc(3 * var(--u)));border-radius:2px;background:#fff}
 .wrap.app .arc-news{position:absolute;left:25%;right:8%;top:2%;display:flex;justify-content:flex-end;gap:calc(8 * var(--u))}
 .wrap.app .arc button.arc-note{display:flex;align-items:center;gap:5px;flex:0 1 auto;height:44px;max-width:44%;padding:0 12px;border-radius:14px;border:0;background:#1b1235c4;box-shadow:0 0 0 1px #ffffff38;color:#fff;font-size:var(--min);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px}
+.wrap.app .arc button.arc-note:is([data-chip=talk],[data-chip=post]){flex:none;max-width:none;box-shadow:0 0 0 1px var(--fl-coral)}
+/* 급한 칩이 있으면 「살필 일」은 얼굴 둘만(얼굴이 없을 때는 글 그대로) */
+.wrap.app .arc .arc-news:has([data-chip=talk],[data-chip=post]) .k-risk .fcrop~span{display:none}
+.wrap.app .arc .arc-news:has([data-chip=talk],[data-chip=post]) .k-risk .fcrop:nth-of-type(n+3){display:none}
+.wrap.app .arc .arc-news:has([data-chip=talk],[data-chip=post]) button.arc-note{min-width:44px}
 .wrap.app .arc button.arc-note.k-risk{display:flex;gap:2px;flex:none;max-width:none;box-shadow:0 0 0 1px var(--fl-coral)}
 .wrap.app .arc button.arc-note.k-risk span{margin-left:5px}
 .wrap.app .arc button.arc-note.k-all{flex:none;max-width:none}
@@ -177,6 +182,8 @@
 .wrap.app .df.arc-night>.df-foot .arc-go{position:static}
 .wrap.app .df.arc-night .df-faces small{font-size:var(--min)}
 .wrap.app .df.arc-night>:is(.df-todo,.df-left){position:absolute;z-index:11;left:25%;top:2%;max-width:44%;max-height:26%;overflow:auto;margin:0}
+/* 답할 일 칩은 윗줄 단추 아래에 한 줄로(DEC-227) */
+.wrap.app .df.arc-night>.df-todo{left:2.5%;right:2.2%;max-width:none;justify-content:flex-end;top:calc(2% + 52px);overflow:hidden}
 
 /* 알림 창 */
 .arc-sheet .home-a{padding:0;background:none;min-height:0}
@@ -186,3 +193,5 @@
 @media (prefers-reduced-motion:reduce){
   .wrap.app .arc *{animation:none!important;transition:none!important}
 }
+/* 회사 일정이 있던 밤의 칩 글도 다른 해 화면과 같은 크기 */
+.wrap.app .df.arc-night>.df-todo button{font-size:var(--min);background:var(--fl-night)}
