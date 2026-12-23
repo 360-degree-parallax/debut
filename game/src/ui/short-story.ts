@@ -3,22 +3,19 @@ import {tutorialPages} from './tutorial-brief';
 
 // 대사·화자·컷은 원문에서 가져온다. 대본 길이가 달라진 분기는 임의로 자르지 않는다.
 // key = 장면 / 구간 / 해당 분기를 해석한 뒤의 원문 줄 수. 번호는 0부터.
+function omit(count:number,...cuts:[number,number][]){
+ return Array.from({length:count},(_,i)=>i).filter(i=>!cuts.some(([first,end])=>first<=i&&i<end));
+}
 const edits:Record<string,number[]>={
- 'd1.pro-a/main/24':[0,3,6,10,12,13,16,17,19,20,23],
- 'd1.pro-b/main/25':[0,3,4,5,7,15,16,17,19,24],
- 'd1.pro-b/reply/20':[0,8,10,11,15,16,17,18],
- 'd1.pro-b/reply/13':[0,1,2,3,4,6,10,11,12],
- 'd1.door/main/23':[0,1,3,15,18,19,20,21,22],
- 'd1.call/main/52':[0,1,3,4,15,23,28,29,33,34,39,41,43,46,47,51],
- 'd1.meet/main/40':[2,4,5,7,9,17,18,20,21,24],
- 'd1.name/main/29':[0,2,5,6,7,10,11,18,20,25,26,28],
- 'd1.named/main/24':[0,1,2,3,4,14,15,17,20,21,22,23],
- 'd1.first-practice/main/28':[0,1,5,9,11,12,14,22,23,25,27],
- 'd1.first-practice/reply/22':[0,2,5,8,9,12,15,17,18,20],
- 'd1.first-practice/reply/19':[0,2,4,5,6,8,9],
- 'd1.first-practice/end/12':[0,3,4,7,8,11],
- 'd1.night/main/19':[0,1,10,12,15,17,18],
- 'd1.night/main/20':[0,2,11,13,16,18,19],
+ // 첫 주는 문답 안에서 줄을 고르지 않고 독립된 상황만 생략한다.
+ 'd1.pro-a/main/24':omit(24,[4,6],[19,24]), // 회사 실존 의심, 간판 뒤집기
+ 'd1.pro-b/main/25':omit(25,[8,10]), // 소파 정리
+ 'd1.pro-b/reply/20':omit(20,[13,20]), // 통장 잔고
+ 'd1.door/main/23':omit(23,[4,15]), // 문밖에서 인사 연습 엿듣기
+ 'd1.call/main/52':omit(52,[5,14],[26,28]), // 외모 감상과 악수 뒤 독백
+ 'd1.meet/main/40':omit(40,[28,40]), // 나이 맞히기
+ 'd1.name/main/29':omit(29,[8,11],[12,17],[21,25]), // 에어컨, 지난 작명소
+ 'd1.named/main/24':omit(24,[5,14]), // 이름을 들었는지 확인하는 퀴즈
  'd1.leave/main/47':[1,3,12,13,16,20,22,25,26,27,37,39,45,46],
  'd2.morning/main/33':[0,1,3,8,9,11,14,15,18,20,21,25,30,31],
  'd2.office/main/39':[0,4,8,16,17,18,19,30,32,33,36,38],
@@ -70,6 +67,9 @@ const bridges:Record<string,Record<number,string>>={
  'final.month':{13:'단톡에 단체 사진이 두 장 올라왔다. 잠깐, 두 번째 게 낫나?'},
 };
 
+// d1.leave와 d1.greet는 각각 2주와 3주에 재생된다.
+const firstWeek=new Set(['d1.pro-a','d1.pro-b','d1.door','d1.call','d1.call-b','d1.meet','d1.name','d1.named','d1.first-practice','d1.night']);
+
 // Store the original page number even when the live scene elides a passage.
 // Replays, logs and channel delivery keep the complete resolved text.
 export function storyPages(id:string,main:VnLine[],choice:VnLine[],reply:VnLine[],end:VnLine[],short:boolean){
@@ -87,7 +87,7 @@ export function storyPages(id:string,main:VnLine[],choice:VnLine[],reply:VnLine[
  }
  // Keep the answer boundary stable when picking a choice on the last page.
  const head=indices.filter(i=>i<main.length).length;
- const grouped=tutorialPages(source.slice(0,head),short);
+ const grouped=tutorialPages(source.slice(0,head),short && !firstWeek.has(id));
  const pages=[...grouped.lines,...source.slice(head)];
  const starts=pages.map((_,i)=>indices[grouped.save(i)]!);
  return {lines:pages,save:(i:number)=>starts[i]??offset+i-pages.length,

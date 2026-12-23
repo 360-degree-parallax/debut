@@ -55,3 +55,23 @@ it('keeps the question and both answers at the station',()=>{
    expect(pages.lines.at(-1)).toEqual(raw.at(-1));
  }
 });
+
+it('첫 출근은 원문 한 줄씩 읽고 별도 상황만 건너뛴다',()=>{
+ const s=main();
+ s.day=0;
+ const show=(id:string)=>{
+   const v=tutView(s,R,tutScene(id)!);
+   const pages=storyPages(id,v.lines,[],[],[],true);
+   pages.lines.forEach((line,i)=>expect(line).toBe(v.lines[pages.save(i)!]));
+   return pages.lines.map(l=>l.text);
+ };
+ expect(show('d1.pro-a')[0]).toBe('주소를 잘못 찾아온 줄 알고 계단을 두 번이나 오르내렸다.');
+ expect(show('d1.meet')).toContain('아, 매니저님. 저희한테는 말씀 편하게 하셔도 돼요.');
+ expect(show('d1.meet')).not.toContain('몇 살 같냐?');
+ expect(show('d1.named').at(-1)).toContain('삼십만 원짜리 이면지');
+ const practice=tutView(s,R,tutScene('d1.first-practice')!);
+ expect(practice.lines.at(-1)?.text).toBe('어땠어요?');
+ expect(practice.choice?.options.map(o=>o.lines.at(-1)?.text)).toEqual([
+   '나는 이미 찍고 있었다.','아까 프로필 사진에서 봤던 그 표정이 잠깐 나왔다.'
+ ]);
+});

@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-23 · Codex · codex/week01-scene-edit 병합 기준 · 1주차 첫 출근과 합동 연습 37줄을 #342 직전 원문으로 복원. 대사 사이 발췌를 걷고 독립된 상황만 생략. 기존 산출물 수정으로 제작 수와 분모 유지.
+
 2026-12-23 · Claude · `first-week-lights` · 첫 주 배우기 「한 명씩 불이 켜져요」([DEC-214](06-decisions/decision-log.md)) 다섯 날 구현, 전화 답 카드([DEC-216](06-decisions/decision-log.md))와 합침. 저장 30판. 2026-12-23 배포됨, 제작 수와 분모는 유지한다.
 
 2026-12-23 · Claude · `phone-cards` · 전화 「내가 해 온 일이 카드가 돼요」([DEC-216](06-decisions/decision-log.md)) 구현. 카드 글은 초안(가안)이고, 2026-12-23 배포됨. 제작 수와 분모는 유지.
