@@ -1,4 +1,7 @@
-// 효과음(순수 브라우저 모듈, 엔진 밖): 파일 없이 Web Audio로 그 자리에서 합성한다. 화면 연출 전용 — 게임 상태 · 규칙과 무관.
+// 효과음(순수 브라우저 모듈, 엔진 밖). 화면 연출 전용 — 게임 상태 · 규칙과 무관.
+// 2026-12-23: 실제 악기(업라이트 · 마림바 · 나무 · 종이)로 만든 묶음 파일 하나(audio/sfx/s-sfx, 자리표 data/sfx.json)를 잘라 재생한다. 제작은 07-ideation/bgm-renewal/sfx.py.
+//   첫 손길에 내려받고, 아직 못 받았거나 실패했거나 묶음에 없는 이름(applause · cheer)은 아래 합성 레시피가 대신 낸다.
+// ── 아래는 대신 나는 합성 소리 설명 ──
 // 느낌: 업무폰 OS + 은박 수집 카드. 부드럽고 짧게(대부분 300ms 미만), 날카롭지 않게.
 // 공통 재료: ① 종(bell) = 비정수배음 1 · 2.76 · 5.4 의 사인 합(금속 은빛) + 약한 디튠 + 빠른 어택(3ms) 지수 감쇠, 높은 배음일수록 빨리 사라짐
 //   ② 노이즈 = 미리 만든 1초 백색 소음을 로우패스/밴드패스로 깎음 ③ 짧은 스테레오 리버브(감쇠 노이즈 임펄스 1.0초, 한 번만 생성) 약하게 섞음
@@ -31,6 +34,7 @@
 //   쓰지 않음: heartbeat(평가 전 긴장용) · shine · shutter · pop · tick · error · applause · cheer · success · great는 결과 장면 전용
 // 제한: 같은 소리는 80ms에 한 번, 동시에 6개까지. 설정은 localStorage(debut-sfx, debut-sfx-vol). 어떤 호출도 던지지 않는다.
 
+import sheet from '../../data/sfx.json';
 import { playbackSession } from './audio-files';
 import { guardAudio } from './audio-wake';
 import { LOCKED_QUIET_SEL, TOGGLE_SEL, TYPING_SEL, sfxForClick, toggleSfx } from './sfx-map';
@@ -148,9 +152,48 @@ function ensure(): AudioContext | null {
       const nd = noiseBuf.getChannelData(0);
       for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     }
+    loadBank(ctx);
     if (ctx.state !== 'running') void ctx.resume().catch(() => {}); // suspended뿐 아니라 iOS 'interrupted'(전화 · 다른 앱 소리 뒤)도 다시 깨움
     return ctx;
   } catch { dead = true; return null; }
+}
+
+// ── 악기로 만든 소리(묶음 파일) ──
+/** 이름 → [시작 초, 길이 초]. 없는 이름은 합성으로. */
+export const sampleAt = (name: SfxName): readonly [number, number] | undefined => (sheet.at as unknown as Record<string, [number, number] | undefined>)[name];
+/** 묶음을 낼 크기: 합성 길(masterGain)과 같은 비율. 파일은 게임보다 4배 크게 만들어 둠. */
+export const sampleGain = (vol: number): number => masterGain(vol) * 1.984;
+let bank: AudioBuffer | null = null;
+let bankTry = 0; // 받는 중이거나 실패가 쌓이면 다시 받지 않음
+let bankBusy = false;
+function loadBank(c: AudioContext): void {
+  if (bank || bankBusy || bankTry >= 3 || typeof fetch === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+  bankBusy = true; bankTry++;
+  void (async () => {
+    let ogg = false;
+    try { ogg = new Audio().canPlayType('audio/ogg; codecs=opus') !== ''; } catch { /* mp3로 */ }
+    for (const ext of ogg ? ['ogg', 'mp3'] : ['mp3']) {
+      try {
+        const r = await fetch(`${import.meta.env.BASE_URL}audio/sfx/s-sfx.${ext}?v=${sheet.v}`); // 자리표와 파일이 어긋나지 않게 판 번호를 붙임
+        if (!r.ok) continue;
+        bank = await c.decodeAudioData(await r.arrayBuffer());
+        break;
+      } catch { /* 다음 형식 */ }
+    }
+    bankBusy = false;
+  })();
+}
+/** 묶음에서 하나 재생. 못 내면 false. */
+function playSample(c: AudioContext, name: SfxName): boolean {
+  const at = sampleAt(name);
+  if (!bank || !at) return false;
+  const src = c.createBufferSource(); src.buffer = bank;
+  const g = c.createGain(); g.gain.value = sampleGain(sfxVol());
+  src.connect(g); g.connect(c.destination);
+  src.onended = () => { src.disconnect(); g.disconnect(); };
+  src.start(c.currentTime + 0.005, Math.max(0, at[0]), at[1]);
+  return true;
 }
 
 /** 돌아온 뒤 컨텍스트가 고장 나 있으면(audio-wake.ts) 놓아 준다. 바로 이어지는 ensure()가 탭 안에서 새로 만든다. */
@@ -476,7 +519,7 @@ export function play(name: SfxName): void {
     if (!gate.pass(name, performance.now(), r[0])) return;
     const c = ensure();
     if (!c || !dry || !wet || c.state === 'closed') return;
-    r[1](c, trimmed(c, { dry, wet }, name), c.currentTime + 0.01);
+    if (!playSample(c, name)) r[1](c, trimmed(c, { dry, wet }, name), c.currentTime + 0.01);
     played++; lastPlayAt = performance.now();
   } catch { /* 소리는 없어도 게임은 그대로 */ }
 }
