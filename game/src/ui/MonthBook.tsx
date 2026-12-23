@@ -170,7 +170,7 @@ function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthRe
       {picks.map((p, i) => {
         const t = topics.find((v) => v.kind === p.kind)!, a = artOf(s, rep, p.kind), tone = toneOf(rep, p.kind);
         const text = p.way === 'spin' ? t.spinText : t.text;
-        return <button key={p.kind} class={`rp-btn rp-ans mr-card-btn${lit === p.kind ? ' on' : ''}${tone === 'bad' && p.way !== 'spin' ? ' bad' : ''}`} aria-pressed="false"
+        return <button key={p.kind} class={`rp-btn rp-ans mr-card-btn${lit === p.kind ? ' on' : ''}${tone === 'bad' && p.way !== 'spin' ? ' bad' : ''}`} aria-pressed="false" disabled={!!lit}
           style={at(40, 182 + i * 88, 508, 76)} onClick={() => give(p.kind)}>
           <i style={{ backgroundImage: img(a.src), backgroundPosition: a.pos }} />
           <span class="rp-cap"><b>{t.name}</b><span>{shortLine(text, tone, p.way === 'spin')}</span></span></button>;
