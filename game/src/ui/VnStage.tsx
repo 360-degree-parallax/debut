@@ -30,7 +30,7 @@ import { RelFx } from './RelFx';
 import { play } from './sfx';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
-import { guessMood } from './illust';
+import { lineBust, lineMood } from './vn-expression';
 import { SpeakerSign } from './SpeakerSign';
 import { stripSpeaker, type VnLine } from './vn-logic';
 import '@fontsource-variable/noto-sans-kr';
@@ -102,7 +102,7 @@ const Icon = (p: { d: string }) => <svg class="vn-ico" viewBox="0 0 24 24" aria-
 
 /** 무대에 선 사람 한 명: 픽셀 얼굴 클로즈업(256 도트), 없으면 전신 도트. 일러스트 큰 그림은 쓰지 않음 */
 function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
-  const b = vnBust(p.who, p.mood);
+  const b = lineBust(p.who, p.mood);
   const body = p.cast ? (p.cast.kind === 'member' ? bodyStillPath(p.cast.id) : npcBodyPath(p.cast.id)) : '';
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
@@ -334,7 +334,7 @@ export function VnStage(p: VnStageProps) {
   const lastPerson = [...flat].reverse().find(l => l.focus || hasFig(l.who));
   const front = lastPerson?.focus || lastPerson?.who || (cast.length === 1 ? cast[0]!.id : '');
   const lastFace = [...flat].reverse().find(l => l.who === front);
-  const mood = (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood ?? guessMood(lastFace?.text ?? '');
+  const mood = lineMood(front, lastFace?.text ?? '', (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood);
   const quotes = useMemo(() => steps.map((st) => readingBlocks(buildRows([st], 0, { showResult, me: 'manager', meName: L.me }))[0] ?? { name: '', text: '', note: false, results: [] as string[] }), [steps, showResult]);
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
