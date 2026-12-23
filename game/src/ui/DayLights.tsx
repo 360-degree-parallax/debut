@@ -27,7 +27,7 @@ function share(d:Delta,ids:string[]){
 }
 /** apply: 주간 블록 대신 다른 방식으로 넣는 날(첫 주 수요일)의 미리보기 편집본 */
 export type Apply=(duo?:DuoPlan)=>ReturnType<typeof assignBlock>;
-export function DayLights({s,w,b,mode,assign,apply}:{s:GameState;w:StudioState;b:number;mode:0|1|2;assign:Pick;apply?:Apply}){
+export function DayLights({s,w,b,mode,assign,apply,first:firstPlan}:{s:GameState;w:StudioState;b:number;mode:0|1|2;assign:Pick;apply?:Apply;/** 처음 골라 둘 짝(없으면 추천) */first?:DuoPlan}){
   const label=BLOCKS[b]!.label;
   const start=useMemo(()=>dayStart(s,w,R,F,b),[s,w,b,s.day,s.minute]);
   // 이미 고른 날을 다시 열면 고른 짝 · 종목에서 시작
@@ -42,7 +42,7 @@ export function DayLights({s,w,b,mode,assign,apply}:{s:GameState;w:StudioState;b
     return {act:view.empty?'':view.act,focus,duo};
   },[b]);
   const [act,setAct]=useState(()=>{const list=mode===2?TEAM:SOLO;return list.includes(saved.act)?saved.act:list[0]!});
-  const [plan,setPlan]=useState<DuoPlan|undefined>(()=>saved.duo??start.duo);
+  const [plan,setPlan]=useState<DuoPlan|undefined>(()=>saved.duo??firstPlan??start.duo);
   const [focus,setFocus]=useState<Record<string,Focus>>(()=>({...start.focus,...saved.focus}));
   const [first,setFirst]=useState('');
   const [error,setError]=useState('');

@@ -25,7 +25,7 @@ export interface LightsState {
   /** 금요일 사진을 받음(보상 한 번) */
   claimed?: boolean;
   /** 눌러야 할 곳 밝히기를 닫은 날 */
-  coached?: number[];
+  coached?: number[]; /** 수요일 고르기에서 둘이 연습을 넣음 */ duoPut?: boolean;
 }
 
 export type LightsView =
@@ -42,7 +42,7 @@ function done(s: GameState, how: string): boolean {
   if (how === 'plan') return !!s.studio?.plan && s.studio.week === 0;
   if (how === 'link') return !!s.chat?.threads.find((t) => t.id === LINK_THREAD)?.chosen.length;
   // 둘이 연습(DEC-210)은 마친 날이 s.duoSync에 남음. 수요일부터 한 것만(월요일 편성에서 지나가듯 한 것은 그날 배움이 아님)
-  if (how === 'duo') return Object.values(s.duoSync ?? {}).some((e) => e.day >= 2 && e.day < WEEK);
+  if (how === 'duo') return !!s.lights?.duoPut || Object.values(s.duoSync ?? {}).some((e) => e.day >= 2 && e.day < WEEK);
   if (how === 'post') { const d = s.feed?.officialDay; return d != null && d >= 0 && d < WEEK; }
   return false;
 }
@@ -79,7 +79,7 @@ export const lightFans = (s: GameState, R: Rules): number => Math.round((R.openi
 /** 지금 띄울 화면. 읽기만 한다. */
 export function lightsView(s: GameState, R: Rules): LightsView | null {
   const L = s.lights;
-  if (!onPath(s) || L?.claimed || s.phase === 'running' || ringing(s) || liveCall(s)) return null;
+  if (!onPath(s) || L?.claimed || s.phase === 'running' || ringing(s) || liveCall(s) || s.chat?.call?.receipt) return null;
   const lit = L?.lit ?? [];
   const fresh = lit.filter((id) => !L!.seen.includes(id));
   if (fresh.length) return { kind: 'lit', day: s.day, lit, fresh };
@@ -87,10 +87,15 @@ export function lightsView(s: GameState, R: Rules): LightsView | null {
   const F = data.friday.day;
   // 금요일 밤(놓쳤으면 그 뒤 처음 열 때). 한 명도 못 켰으면 띄우지 않음
   if (lit.length && ((s.day === F && s.phase === 'night') || s.day > F)) return { kind: 'final', day: s.day, lit, fans: lightFans(s, R) };
-  if (planning && s.day <= F && !L?.shown.includes(s.day)) return { kind: 'day', day: s.day, lit, current: data.days.find((d) => d.day === s.day) };
+  // 급한 일이 먼저: 답한 뒤에 아침 화면(버튼이 실제로 갈 수 있게)
+  if (planning && s.day <= F && !hasBlocking(s) && !L?.shown.includes(s.day)) return { kind: 'day', day: s.day, lit, current: data.days.find((d) => d.day === s.day) };
   return null;
 }
 
+/** 수요일 고르기에서 넣으면(짝은 누구든) 준희 불이 켜짐 */
+export function markDuoPut(s: GameState): void {
+  state(s).duoPut = true;
+}
 export function markDayShown(s: GameState): void {
   const L = state(s);
   if (!L.shown.includes(s.day)) L.shown.push(s.day);

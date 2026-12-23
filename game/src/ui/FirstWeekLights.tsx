@@ -1,7 +1,7 @@
 // 첫 주 배우기 「한 명씩 불이 켜져요」(DEC-214, 확정 그림 MA1 · MA2). 판단은 core/first-week-lights.ts.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
-import { claimLights, duoPlanned, LIGHTS, lightsDirty, lightsView, markDayShown, markLitSeen, syncLights } from '../core/first-week-lights';
+import { claimLights, duoPlanned, LIGHTS, lightsDirty, lightsView, markDayShown, markDuoPut, markLitSeen, syncLights } from '../core/first-week-lights';
 import { firstDuoOpen } from '../core/first-duo';
 import { FirstDuo } from './FirstDuo';
 import { runWeek } from './week-run';
@@ -31,14 +31,13 @@ export function FirstWeekLights({ s, run, goWeek, goPulse }: {
   useEffect(() => { if (dirty) run((x) => { syncLights(x, R); }); });
   const onGo = (go: string) => {
     if (go === 'schedule' && s.day === 0) goWeek();
-    else if (go === 'schedule' && !duoPlanned(s, R) && firstDuoOpen(s, R)) setDuo(true);
     else if (go === 'write') goPulse();
     else runWeek(run);
   };
   const v = lightsView(s, R);
   const ref = useRef<HTMLDialogElement>(null);
   const open = !!v;
-  useEffect(() => { const d = ref.current; if (open && d && !d.open) { d.showModal?.(); d.focus(); } }, [open, v?.kind]);
+  useEffect(() => { const d = ref.current; if (open && d && !d.open) { d.showModal?.(); d.focus(); } }, [open, v?.kind, duo]);
   const litNow = v?.kind === 'lit';
   useEffect(() => {
     if (!litNow) return;
@@ -48,7 +47,7 @@ export function FirstWeekLights({ s, run, goWeek, goPulse }: {
   if (duo && firstDuoOpen(s, R)) {
     return (
       <div class="fw1-duo home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><div class="hm-detail-body">
-        <FirstDuo s={s} run={run} close={() => setDuo(false)} done={() => { setDuo(false); runWeek(run); }} />
+        <FirstDuo s={s} run={run} close={() => setDuo(false)} done={() => { setDuo(false); run((x) => { markDayShown(x); markDuoPut(x); syncLights(x, R); }); runWeek(run); }} />
       </div></div></div>
     );
   }
@@ -81,6 +80,8 @@ export function FirstWeekLights({ s, run, goWeek, goPulse }: {
   const F = LIGHTS.friday; // 금요일 아침: 넷이 선 화면 → 오늘 일정 시작, 밤에 단체 사진
   const go = () => {
     const to = cur?.go ?? 'start';
+    // 둘이 고르기는 뒤로 가면 이 아침 화면으로 돌아옴: 넣은 뒤에야 본 것으로
+    if (cur?.done === 'duo' && !duoPlanned(s, R) && firstDuoOpen(s, R)) { setDuo(true); return; }
     run(markDayShown);
     onGo(to);
   };
