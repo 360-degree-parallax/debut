@@ -73,12 +73,12 @@ async function verify(width,height){
     await gone('.office-store');
     await visible('.tab-today');
     await tap('[data-home-res]');
-    await tap('[data-view=resources] .sb-vg');
+    await tap('.tr-money .sb-vg');
     await visible('.vg-card');
     await back();
     await gone('.vg-card');
-    await visible('[data-view=resources]');
-    await tap('[data-view=resources] .sb-ct');
+    await visible('.tr-money');
+    await tap('.tr-money .sb-ct');
     await visible(shelf);
     assert.equal(await game.locator('.office-store:visible').count(),1); // STORE는 창이 아니라 화면 하나
     assert.equal(await game.locator('dialog[open]').count(),0);
