@@ -202,7 +202,7 @@
 .wrap.app .tutorial-focus {box-shadow:0 0 0 3px var(--fl-violet),0 0 0 200vmax #21143d91}
 .wrap.app .tutorial-focus button {background:var(--fl-pearl);color:var(--fl-plum);border:var(--fl-surface-edge)}
 .wrap.app .sl-drawer,.wrap.app dialog.pf42,.wrap.app .fw8-dialog,.wrap.app .fw8-grid,
-.wrap.app .fw8-card,.wrap.app .ws-sheet,.wrap.app .we-room,.wrap.app dialog.we-sheet {
+.wrap.app .fw8-card,.wrap.app .ws-sheet{
   --ink:var(--fl-violet);--w-ac:var(--fl-violet);--w-rule:var(--fl-line);--w-muted:var(--fl-plum-2);
   --line:var(--fl-line);--t-text:var(--fl-plum);--t-text-2:var(--fl-plum-2);--t-muted:var(--fl-plum-2);
   --t-bg:#faf9ff;--t-surface:white;--t-surface-2:#f3ecff;--t-line:var(--fl-line);
@@ -219,11 +219,10 @@
 .wrap.app .a2 :is(header small,time,.break,.note,footer button,.a2-choices small) {color:var(--fl-plum-2)}
 .wrap.app .pf42 :is(.pf-totals b,h2),.wrap.app .ws :is(.ws-caption,.ws-down,.ws-night small) {color:var(--fl-plum)}
 .wrap.app .pf42 .pf-warn,.wrap.app .pf42 footer button,.wrap.app .ws .ws-actions button,
-.wrap.app .a2 .a2-jump,.wrap.app .a2 .a2-log .receipt,.wrap.app .a2 .a2-choices button,
-.wrap.app .we-room .we-next,.wrap.app .we-invite button,.wrap.app .fw8-row button,.wrap.app .fw8-card button {
+.wrap.app .a2 .a2-jump,.wrap.app .a2 .a2-log .receipt,.wrap.app .a2 .a2-choices button,.wrap.app .we-invite button,.wrap.app .fw8-row button,.wrap.app .fw8-card button {
   background:white;color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:10px
 }
-.wrap.app .pf42 footer .pf-start,.wrap.app .we-room .we-go,.wrap.app .ws button.ws-go,
+.wrap.app .pf42 footer .pf-start,.wrap.app .ws button.ws-go,
 .wrap.app .ws .ws-actions .mainbtn.go,.wrap.app .a2 .a2-choices .a2-confirm,
 .wrap.app .a2 footer.reading .a2-next,.wrap.app .wg .wg-confirm,.wrap.app .chat-opts .chat-opt.plan-accept:enabled {
   background:var(--fl-violet);color:white;border-color:transparent
@@ -237,8 +236,7 @@
 .wrap.app .a2 .st-rooms,.wrap.app .a2 .st-rooms button {color:white}
 .wrap.app .ws {--paper:white;--edge:var(--fl-line);--green:#146958;--orange:var(--fl-violet)}
 .wrap.app .ws :is(.ws-actions,.ws-paper) {color:var(--fl-plum)}
-.wrap.app .we-invite,.wrap.app .we-room .we-line {color:var(--fl-plum)}
-.wrap.app .we-room .recover {color:#116858}
+.wrap.app .we-invite{color:var(--fl-plum)}
 .wrap.app .fw8-row.today>b,.wrap.app .fw8-card em {color:var(--fl-violet)}
 .wrap.app .fw8-row button:enabled,.wrap.app .fw8-card button[aria-pressed=true] {background:#efe5ff;border-color:var(--fl-violet)}
 .wrap.app .studio .week-status button :is(span,b),.wrap.app .studio .quick-label :is(button,small),.wrap.app .studio .quick-week .ux-plan>summary span {color:var(--fl-plum-2)}
@@ -251,5 +249,3 @@
 .wrap.app .sl-drawer .nb-leaf :is(.sl-person,.sl-stats span),
 .wrap.app .ws.night :is(.ws-row,.aud-daily,.brief-gains) small {color:var(--fl-plum-2)}
 .wrap.app .sl-drawer .nb-leaf :is(.sl-person b,.sl-stats strong) {color:var(--fl-plum)}
-.wrap.app .we-room .we-lunch {background:white;color:var(--fl-plum);border:var(--fl-surface-edge)}
-.wrap.app .we-room .we-lunch :is(b,small,span) {color:var(--fl-plum-2)}

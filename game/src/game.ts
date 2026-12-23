@@ -1,6 +1,6 @@
 import { finishPersonalDay } from './core/week-plan';
 import { withRelDelta } from './core/rel-delta';
-import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy } from './core/weekend-room';
+import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy, settleRoom } from './core/weekend-room';
 import {deliverStory} from './core/story-channels';
 import {normalizeWeeklyFanMail} from './core/hand';
 import {editAlbum} from './core/album-board';
@@ -371,6 +371,7 @@ export const act = logged({
       (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
       (x) => finishPersonalDay(x, R, x.day)),
     closeBusy: (st: GameState) => closeBusy(st, R),
+    settle: (st: GameState) => settleRoom(st, R),
   },
   week: {
     focus: (st: GameState, f: Record<string, Focus>) => savePracticeFocus(st, R, f),

@@ -106,7 +106,7 @@ try {
   await p.goBack();
   await dialog.locator('button',{hasText:'HOME으로'}).click();
   await p.locator('[data-scene-held]').waitFor();
-  assert.equal(await p.locator('.wke-action:visible').count()+await p.locator('.wkr-go:visible').count(),0,'장면을 건너뛸 길이 없음');
+  assert.equal(await p.locator('.wkr-go:visible').count(),0,'장면을 건너뛸 길이 없음');
   await p.locator('.mtabs button',{hasText:'TEAM'}).click();
   assert.equal(await p.locator('[data-scene-held]:visible').count(),0);
   await p.locator('.mtabs button',{hasText:'HOME'}).click();

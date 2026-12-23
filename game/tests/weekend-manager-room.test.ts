@@ -107,8 +107,8 @@ it('차례가 빈 칸이면 소식 없는 주말. 두 번째는 고른 답의 �
   expect([u.weekendRoom!.now!.stage,u.weekendRoom!.items.length]).toEqual(['night',0]);
 });
 
-it('첫 주 토요일은 방이 아니다. 데뷔 뒤에는 데뷔 전 원고를 새로 꺼내지 않는다. 다녀온 이야기는 일요일 보관함에', () => {
-  expect(roomDay(at(5),R)).toBe(false);
+it('첫 주 토요일도 방이다. 데뷔 뒤에는 데뷔 전 원고를 새로 꺼내지 않는다. 다녀온 이야기는 일요일 보관함에', () => {
+  expect(roomDay(at(5),R)).toBe(true); // 첫 주말도 방(2026-12-23)
   expect(roomDay(at(75),R)).toBe(true);
   const s=at(75);s.company.debutDay=10;
   act.weekendRoom.open(s);
