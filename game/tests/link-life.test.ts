@@ -1,3 +1,5 @@
+import {contacts} from '../src/core/contact-book';
+import {startContact,contactView,dueContact,receiptDue} from '../src/core/contact-flow';
 import { describe, expect, it } from 'vitest';
 import copy from '../data/link-life.json';
 import { absNow, dismissJunk, ensureChat, replyChat, settleOverdue, threadOptions, waitingCount } from '../src/core/chat';
@@ -192,5 +194,82 @@ describe('무료 첫 달의 생활 연락',()=>{
     pulseLinkLife(s,R,'morning');
     expect(s.chat?.threads.some(t=>t.life?.startsWith('free-'))).toBe(false);
     expect(nextFreePost(s)).toBeUndefined();
+  });
+});
+
+describe('5~8주차 서브 연락',()=>{
+  function second(day:number){
+    const s=state();
+    s.day=day;
+    s.phase='night';
+    s.company.debutDay=null;
+    s.firstWeek08={personal:[],free:true,decision:'posted'};
+    ensureChat(s).life={used:[],invitation:'accepted'};
+    return s;
+  }
+  it.each(Object.entries(contacts).flatMap(([id,d])=>{
+    let paths:number[][]=[[]];
+    for(const p of d.parts)if(p.answers)paths=paths.flatMap(path=>p.answers!.map((_,i)=>[...path,i]));
+    return paths.map(path=>({id,path}));
+  }))('$id · $path 선택과 재개, 방 전환',({id,path})=>{
+    let s=state();
+    ensureChat(s).life={used:[]};
+    startContact(s,id,absNow(s));
+    let index=0;
+    for(let count=0;count<20;count++){
+      s=deserialize(serialize(s));
+      const t=s.chat!.threads.at(-1)!;
+      expect(t.life).toBe('side:'+id);
+      expect(t.lines.every(l=>l.from&&l.text)).toBe(true);
+      if(t.status==='done'){
+        expect(index).toBe(path.length);
+        if(id==='rent')expect(s.inbox.filter(m=>m.id.startsWith('story:contacts-'))).toHaveLength(2);
+        if(id==='pay')expect(s.chat!.life!.used.some(k=>k.startsWith('side:dinner:'))).toBe(path[1]===2);
+        if(id==='job')expect(s.chat!.life!.used).toContain('side:'+['sent','later','declined'][path[1]!]);
+        return;
+      }
+      const opts=threadOptions(s,t);
+      const pick=opts[opts.length>1?path[index++]!:0]!;
+      const page=contactView(s,t,pick.id);
+      if(page)expect(page.lines.every(l=>l.who!==undefined&&l.text)).toBe(true);
+      expect(replyChat(s,t.id,pick.id,R)).toBe(true);
+      expect(replyChat(s,t.id,pick.id,R)).toBe(false);
+    }
+    throw Error('대화가 끝나지 않음');
+  });
+  it.each([[30,'mom'],[32,'card'],[35,'school'],[45,'job'],[46,'rent']] as const)('%i일 연락은 한 번만 발생한다',(day,id)=>{
+    const s=second(day);
+    pulseLinkLife(s,R,'morning');
+    pulseLinkLife(s,R,'night');
+    expect(s.chat?.threads.filter(t=>t.life==='side:'+id)).toHaveLength(1);
+    expect(receiptDue(s)).toBe(false);
+  });
+  it('공개 보류 시 두 글 모두 발행하지 않는다',()=>{
+    for(const day of [32,39]){
+      const s=second(day);
+      s.firstWeek08!.decision='keep';
+      feedNight(s,R);
+      expect(s.feed?.storyLog?.[logKey(day===32?'banner':'actor')]).toBeUndefined();
+    }
+  });
+  it('도하 원문을 본인에게 공유한 경우에만 후속을 한 번 연다',()=>{
+    const s=second(39);
+    feedNight(s,R);
+    const id=s.feed!.storyLog![logKey('actor')]!;
+    expect(id).toBeTruthy();
+    const share={kind:'post' as const,id};
+    shareLink(s,R,'T01',share);
+    expect(s.chat?.life?.used).not.toContain('side:actor');
+    expect(shareLink(s,R,'T03',share)).toBe(true);
+    expect(shareLink(s,R,'T03',share)).toBe(false);
+    expect(s.chat?.threads.at(-1)?.life).toBe('side:actor');
+  });
+  it('급여 장면 전에는 급여 연락을 보내지 않는다',()=>{
+    const s=second(49);
+    expect(dueContact(s,'night')).toBeUndefined();
+  });
+  it('축가 횟수는 행사 문의에서 처음 공개된다',()=>{
+    expect(JSON.stringify(contacts.school)).not.toContain('축가');
+    expect(JSON.stringify(contacts.wedding)).toContain('두번이요');
   });
 });

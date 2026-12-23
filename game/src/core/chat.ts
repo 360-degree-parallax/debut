@@ -1,3 +1,4 @@
+import {contactNames} from './contact-flow';
 import {taskDef} from './tasks';
 import {arcSource,campaign,contact,firstWordsFor,introNote,introGroup,resumeScenes,offerPersonal,offerScene,sceneTpl,settleScene} from './link-scenes';
 import {lunchDay} from './weekly-prologue';
@@ -493,6 +494,7 @@ export const roomName = (st: GameState, room: string): string => {
   if (st.members.some((m) => m.id === room)) return nameOf(st, room);
   const [k, id] = room.split(':') as [string, string | undefined];
   if (k === 'alumni') return st.alumni?.people.find((p) => p.id === id)?.name ?? '떠난 멤버'; // DEC-098
+  if(Object.hasOwn(contactNames,k))return contactNames[k]!;
   const n = k === 'oldgroup' ? '옛 연습생 단톡' : CHAT.rooms[k] ?? k;
   return id ? render(n, { 이름: nameOf(st, id) || '멤버' }) ?? n : n;
 };
