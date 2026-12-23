@@ -1,3 +1,5 @@
+import { openConcertDesk } from './big/concert-nav';
+import stageText from '../../data/big-stage.json';
 // POST(메일) 탭 「메일 + 큰 그림」(DEC-200): 왼쪽 메일 목록 · 가운데 큰 그림 · 오른쪽 주고받은 메일.
 // 값은 모두 core/post.ts · core/post-book.ts(실제 상태), 글은 data/post-ui.json. 숨김 값 · 성공 확률은 쓰지 않는다.
 // 검수 요청은 여기 없음(PULSE). 돈 · 인기는 「잘되면」 받을 값이고, 실제로는 일정을 마친 뒤 들어온다.
@@ -156,6 +158,7 @@ function MailDetail({ s, row, item, run }: { run: Run; s: GameState; row: PostRo
     <div class="po-mail">
       <p class="po-due" data-state={row.state}><b>{(PT.state as Record<string, string>)[row.state]}</b>{row.summary && row.state === 'need' ? <span> · {row.summary}</span> : null}</p>
       {msgs.map((m) => <div key={m.id} class="po-msg">{m.id.startsWith('story:')?<StoryMail text={m.text}/>:item(m)}{m.id.startsWith('personal:')&&<PersonalReview s={s} id={m.id.slice(9)} run={run}/>}</div>)}
+      {msgs.some(m=>m.id.startsWith('concert:offer:')) && <button class="po-btn main" data-concert-door onClick={openConcertDesk}>{stageText.concert.open}</button>}
       {msgs.some(m=>m.channel==='mail'&&m.id.startsWith('story:')) && <LinkMailPrompt key={row.id} s={s} run={run} />}
     </div>
   );

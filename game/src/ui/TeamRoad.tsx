@@ -10,7 +10,7 @@ import { recognitionText } from './team-road-text';
 import { availableSong } from '../core/one-song';
 import { OneSong } from './OneSong';
 import { SeriesDoor } from './Series';
-import { ShowDesk } from './ShowDesk';
+import { ConcertDoor } from './big/ConcertDoor';
 import { Collection } from './ReleaseDesk';
 import { TutScene } from './TutScene';
 import { RecordsTab } from './Notebook';
@@ -159,7 +159,7 @@ export function TeamWorks({ s, run }: { s: GameState; run: Run }) {
   return <div class="t1-scroll nb-body t1-old t1-works" data-scroll="works">
     <h2>{T.worksTitle}</h2>
     <Operations s={s} page={2} />
-    <ShowDesk s={s} run={run} />
+    <ConcertDoor s={s} />
     <Collection s={s} run={run} />
     {s.naming?.fandomName && <p>{TEAM.goals.fandomName}　{s.naming.fandomName}</p>}
     <p class="t1-muted">{recognitionText(s)}</p>

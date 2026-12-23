@@ -302,3 +302,22 @@ export function devAnnual(st: GameState, kind: 'sports' | 'masked', R: Rules): v
     life.masked.push({ id: `mkdev${st.day}`, offerDay: st.day, status: 'offer', members: [], recordDay: null, airDay: null, results: [], leak: null, factor: 1, seen: [] });
   }
 }
+/** 개발자 도구(화면 시험): 정해진 끝의 운동대회 결과 하나(효과는 더하지 않음). */
+export function devSportsEnd(st: GameState, end: '금' | '은' | '동' | '꼴찌' | '다침'): void {
+  const wins = { 금: 3, 은: 2, 동: 1, 꼴찌: 0, 다침: 1 }[end];
+  const medal = wins === 3 ? 'gold' : wins === 2 ? 'silver' : wins === 1 ? 'bronze' : 'last';
+  const members = st.members.slice(1, 3).map((m) => m.id);
+  const life = ensureLife(st);
+  life.sports = life.sports.filter((e) => !e.key.startsWith('dev'));
+  life.sports.push({ key: `dev.end.${st.day}`, name: S().names[0]!, day: st.day, status: 'done', members, rounds: [0, 1, 2].map((i) => i < wins), medal, hurt: end === '다침' ? members.slice(0, 1) : [], seen: false });
+}
+/** 개발자 도구(화면 시험): 녹화 · 정체가 샘 · 공개 회차 장면을 바로 띄움. */
+export function devMaskedStage(st: GameState, kind: '녹화' | '샘' | '공개', R: Rules): void {
+  const life = ensureLife(st);
+  life.masked = life.masked.filter((x) => !x.id.startsWith('mkdev'));
+  const [a, b] = st.members.map((m) => m.id);
+  const s: MaskedShow = { id: `mkdev${st.day}`, offerDay: st.day, status: 'recorded', members: [a!, b!], recordDay: st.day, airDay: st.day + L(R).masked.airLag, results: [{ member: a!, reached: 4, king: true }, { member: b!, reached: 1, king: false }], leak: null, factor: 1, seen: [] };
+  if (kind === '샘') { s.leak = { member: a!, day: st.day, choice: null }; s.seen = ['record']; }
+  if (kind === '공개') { s.status = 'aired'; s.seen = ['record']; }
+  life.masked.push(s);
+}
