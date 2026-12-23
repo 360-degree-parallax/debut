@@ -106,6 +106,8 @@
 /* 새 판이 되는 순간 */
 .rk.rk .rk-born { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; }
 .rk-born .rk-cv { pointer-events: none; }
+/* 묶음은 자리를 갖지 않음: 오른쪽 멤버의 비율 글이 판 전체를 기준으로 놓이게 */
+.rk-born .rk-cv > .rk-one { display: contents; }
 .rk-born .rk-face { position: absolute; }
 .rk-born .rk-share { position: absolute; font-size: max(17px, calc(var(--k) * 21)); font-weight: 800; white-space: nowrap; z-index: 9; }
 .rk-born .rk-share b { color: var(--fl-mint, #bafffc); font-family: var(--font-display, sans-serif); }

@@ -193,7 +193,7 @@ function Born({ s, e, jacket, done }: { s: GameState; e: AlbumEntry; jacket: Art
       <Disc x={496} y={192} r={170} shares={shares} seed={albumKey(e)} jacket={jacket} cls="rk-borndisc" />
       {shares.map(([id, v], i) => {
         const [, x, y, right] = ARMS[slots[i]!]!;
-        return <span key={id}><Face id={id} x={x} y={y} size={96} />
+        return <span class="rk-one" key={id}><Face id={id} x={x} y={y} size={96} />
           <span class={'rk-share' + (right ? ' right' : '')} style={right ? { right: px(993 - x + 8), top: px(y + 34) } : at(x + 104, y + 34)}>{who(s, id)} <b>{Math.round(v)}%</b></span></span>;
       })}
       <span class="rk-borntitle" style={at(96, 366, 800)}>{title}</span>
