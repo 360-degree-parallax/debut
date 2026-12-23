@@ -77,7 +77,9 @@ try {
     await open();
     await check();
     await p.locator('.week-art[data-block="1"]').click();
-    await p.locator('.wb-row').first().click();
+    // DEC-210: 「혼자 · 둘이 · 넷이」는 불빛 화면이고 활동 카드(.wb-row)는 콘텐츠 · 밖에서 · 쉬기 탭
+    await p.getByRole('tab',{name:'콘텐츠'}).click();
+    await p.locator('.wb-row:not(.is-locked)').first().click();
     assert.equal(await p.locator('.wb-art').evaluate(e=>getComputedStyle(e).animationName),'debut-week-art');
     await p.locator('.wb-pick .wb-cta').click();
     await p.locator('[data-gain=yes] span').first().waitFor();

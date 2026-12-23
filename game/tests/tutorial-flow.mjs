@@ -107,7 +107,8 @@ try {
   await tap('.wb-back-blocks');
   await tap('.wkd-menu summary');
   await tap('.wb-fill');
-  assert.equal(await confirmWeek.getAttribute('data-state'),'pick');
+  // DEC-210: 「추천으로 채우기」는 월~금 다섯 날을 모두 채워 시작 버튼이 됨
+  await game.locator('.wb-overview .wb-cta[data-state=start]').waitFor();
   await tap('[data-home-detail] .pickback');
   assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
   await homeStart.tap();
@@ -140,7 +141,8 @@ try {
   assert.equal(await game.locator('.week-art[data-day]:enabled').count(),0);
   await tap('.wkd-menu summary');
   await game.getByRole('button',{name:'편성 수정',exact:true}).tap();
-  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),3);
+  // DEC-210: 블록 3개 → 요일 5개
+  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),5);
   await tap('.wkd-menu summary');
   await game.getByRole('button',{name:'수정 마치기',exact:true}).tap();
   const morning=await game.locator('body').evaluate(body=>{
