@@ -7,41 +7,65 @@ import {fieldChoices,type FieldChoice} from '../core/project-field';
 import {SCENES} from '../core/activity-scenes';
 import {SKILL_LABEL} from '../core/labels';
 import type {GameState} from '../core/model';
-import {Pfp} from './Pfp';
-import {Stage,Txt,Btn,at,fs,art,memberCard} from './act/kit';
+import {Stage,Txt,Btn,at,fs,u,memberCard,Shot} from './act/kit';
+
+/** 상황 글을 두세 줄씩 나눔. 「말한 이　말」은 말한 이를 쪽마다 붙임. */
+export function fieldPages(lines:readonly string[],max=48){
+  const pages:{who?:string;text:string}[]=[];
+  for(const line of lines){
+    const cut=line.indexOf('　'), who=cut<0?undefined:line.slice(0,cut), body=cut<0?line:line.slice(cut+1);
+    // 문장으로 자르고, 긴 문장은 띄어쓰기에서 한 번 더
+    const bits=(body.match(/[^.?!…]+(?:[.?!…]+["”’」]*|$)/g)??[body]).flatMap(x=>x.trim().length<=max?[x.trim()]:x.trim().split(' '));
+    let text='';
+    for(const bit of bits){
+      if(!bit)continue;
+      if(text&&text.length+bit.length+1>max){pages.push({who,text});text=bit;}
+      else text=text?text+' '+bit:bit;
+    }
+    if(text)pages.push({who,text});
+  }
+  return pages;
+}
 
 export function ProjectField({scene,run}:{scene:NonNullable<ReturnType<typeof currentField>>;run:(f:(s:GameState)=>unknown)=>void}){
   const {job,script,choice,lines,skill,canTake,canGrow}=scene;
   const [picked,setPicked]=useState<FieldChoice>();
   const [flash,setFlash]=useState(false);
+  const [page,setPage]=useState(0);
   const F=SCENES.field, look=(F as unknown as Record<string,{short:string[];go:string}>)[job.id]??F.advert;
   const image=memberCard(job.member);
-  const shown=choice??picked;
   const hints={
     take:canTake?'체력 소모 · 완성도 집중':'체력이 부족해요',
     learn:canGrow?SKILL_LABEL[skill]+' 연습':'완성도 보완 · 실력 상한 도달',
     trust:'멤버에게 결정 맡기기 · 신뢰도'
   };
+  // 마지막 쪽은 멤버의 말. 거기까지 읽으면 고를 말과 셔터가 나온다.
+  const pages=[...fieldPages(script.lines),{who:job.name,text:lines.ask??''}];
+  const now=Math.min(page,pages.length-1), ready=now===pages.length-1;
+  const panel=(more:boolean)=><span class="ax-page" style={{left:u(28),bottom:u(30),width:u(348),...fs(20)}}>
+    {pages[now]!.who&&<b>{pages[now]!.who}</b>}{pages[now]!.text}{more&&<em aria-label="다음">{now+1} / {pages.length} ▼</em>}</span>;
   const shoot=()=>{if(!picked)return;setFlash(true);run(x=>chooseField(x,job.day,picked));};
-  return <Stage kind="field" label="개인 활동 현장" bg={image} shade="linear-gradient(90deg,#120c24e6,#120c2499 34%,transparent 48%,transparent 62%,#120c24d8),linear-gradient(transparent 60%,#120c24e0)"
+  return <Stage kind="field" label="개인 활동 현장" bg={image} shade="linear-gradient(90deg,#120c24f5,#120c24e0 30%,transparent 46%,transparent 66%,#120c24d0),linear-gradient(transparent 64%,#120c24c0)"
     over={<>{flash&&<i class="ax-flash" aria-hidden="true" onAnimationEnd={()=>setFlash(false)}/>}</>}>
     <i class="ax-grid" style={at(0,0,993,459)}/>
     <Txt x={32} y={14} size={16} soft>DAY {job.day+1}　/　{job.title}</Txt>
-    <Txt x={32} y={42} w={360} size={30}>{script.title}</Txt>
-    {!choice&&<div class="ax-scroll ax-t soft" tabIndex={0} style={{...at(32,128,340,190),...fs(15)}}>
-      {script.lines.map((line,i)=>{const cut=line.indexOf('　');return <p key={i}>{cut<0?line:<><b>{line.slice(0,cut)}</b>{line.slice(cut)}</>}</p>;})}
-    </div>}
-    {choice&&<div class="ax-photo" role="img" aria-label={job.name} style={{...at(60,126,250,180),...art(image,'50% 20%')}}/>}
-    <div style={{...at(32,shown?334:352,56,56)}}><Pfp who={job.member} size={48}/></div>
-    <p class={'ax-bubble ax-scroll'+(choice?' on':'')} role="status" style={{...at(96,shown?328:338,shown&&!choice?290:420),maxHeight:'calc(var(--u) * 118)',...fs(16)}}>
-      <b>{job.name}</b>{lines[choice??'ask']}</p>
-    {!choice&&<div role="group" aria-label="현장 대응" class="ax-choices" style={at(0,0)}>
-      {fieldChoices.map((id,i)=><Btn key={id} x={770} y={40+i*84} w={196} h={76} on={picked===id} disabled={id==='take'&&!canTake} onClick={()=>setPicked(id)}>
-        {look.short[i]!.replace('{이름}',job.name)}<small>{hints[id]}</small></Btn>)}
-    </div>}
-    {shown&&<p class="ax-bubble ax-scroll" style={{...at(choice?330:404,choice?150:204,choice?420:340),maxHeight:'calc(var(--u) * '+(choice?164:122)+')',...fs(16)}}>
-      {choice?'내 선택　':''}{script.choices[shown]}{choice&&<small>{hints[choice]} · 활동 결과는 오늘 일과가 끝나면 LINK로 도착해요.</small>}</p>}
-    {!choice&&<button type="button" class="ax-shutter" disabled={!picked} style={{...at(818,318,96,96),...fs(17)}} onClick={shoot}>{look.go}</button>}
-    {choice&&<Btn x={756} y={388} w={210} onClick={()=>run(x=>act.fieldDone(x,job.day))}>{F.next}</Btn>}
+    <Txt x={32} y={42} w={345} size={30}>{script.title}</Txt>
+    {!choice&&!ready&&<button type="button" class="ax-tap" style={at(0,0,993,459)} onClick={()=>setPage(now+1)}>{panel(true)}</button>}
+    {!choice&&ready&&<>
+      {panel(false)}
+      {picked&&<p class="ax-bubble ax-scroll" style={{...at(28,122,348),maxHeight:'calc(var(--u) * 190)',...fs(18)}}>{script.choices[picked]}</p>}
+      <div role="group" aria-label="현장 대응" class="ax-choices" style={at(0,0)}>
+        {fieldChoices.map((id,i)=><Btn key={id} x={764} y={36+i*84} w={204} h={76} on={picked===id} disabled={id==='take'&&!canTake} onClick={()=>setPicked(id)}>
+          {look.short[i]!.replace('{이름}',job.name)}<small>{hints[id]}</small></Btn>)}
+      </div>
+      <button type="button" class="ax-shutter" aria-label={look.go} disabled={!picked} style={at(820,300,94,94)} onClick={shoot}/>
+      <span class={'ax-shutter-name'+(picked?'':' off')} aria-hidden="true" style={{...at(787,412,160),...fs(19)}}>{look.go}</span>
+    </>}
+    {choice&&<>
+      <Shot cls="ax-photo" job={job.id} member={job.member} choice={choice} label={job.name} style={at(40,96,250,164)}/>
+      <p class="ax-bubble on ax-scroll" role="status" style={{left:u(28),bottom:u(26),width:u(348),maxHeight:u(166),...fs(18)}}>
+        <b>{job.name}</b>{lines[choice]}<small>{hints[choice]} · 활동 결과는 오늘 일과가 끝나면 LINK로 도착해요.</small></p>
+      <Btn x={756} y={388} w={210} onClick={()=>run(x=>act.fieldDone(x,job.day))}>{F.next}</Btn>
+    </>}
   </Stage>;
 }

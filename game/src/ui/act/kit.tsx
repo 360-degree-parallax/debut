@@ -39,3 +39,21 @@ export const Num = ({ x, y, label, value, tone, size = 27 }: { x: number; y: num
   <p class="ax-num" style={at(x, y)}><span style={fs(16)}>{label}</span><b class={tone} style={fs(size)}>{value}</b></p>;
 export const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocaleString('ko-KR');
 export const won = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + (Math.abs(n) >= 10000 ? Math.round(Math.abs(n) / 10000).toLocaleString('ko-KR') + '만' : Math.abs(n).toLocaleString('ko-KR'));
+
+// 직종별 촬영 장소. 「그때 찍은 사진」= 촬영 배경 + 멤버 상반신(활동 카드와 다른 그림).
+const SHOOT_BG: Record<string, string> = {
+  advert: 'scene/portrait/backstage.webp', acting: 'scene/portrait/ilshin-stairs.webp', editing: 'scene/portrait/ilshin-office-night.webp',
+  lyrics: 'scene/portrait/dorm-rooftop.webp', music: 'scene/portrait/recording-booth.webp',
+};
+/** 고른 말에 따라 잡는 거리만 다름(다시 = 가깝게, 짚기 = 조금 옆에서, 맡기기 = 한 걸음 뒤에서). */
+const FRAME: Record<string, { height: string; left: string }> = { take: { height: '126%', left: '50%' }, learn: { height: '112%', left: '38%' }, trust: { height: '96%', left: '60%' } };
+export function Shot({ job, member, choice, label, cls, style, children }: {
+  job: string; member: string; choice?: string; label: string; cls: string; style: Record<string, string>; children?: ComponentChildren;
+}) {
+  return <div class={cls} role="img" aria-label={label} style={style}>
+    <i class="ax-shot-bg" style={art(SHOOT_BG[job] ?? SHOOT_BG.advert!, '50% 50%')}>
+      <img alt="" src={src(vnBust(member)?.src ?? standArt(member))} style={FRAME[choice ?? 'take'] ?? FRAME.take} />
+    </i>
+    {children}
+  </div>;
+}

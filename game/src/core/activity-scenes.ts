@@ -1,6 +1,7 @@
 // DEC-220 활동기 화면: 팬사인회 쪽지 · 공개된 날. 화면이 띄울 것과 고른 것의 저장만 맡는다(판정 · 난수는 그대로).
 import data from '../../data/activity-scenes.json';
 import releaseCopy from '../../data/project-release.json';
+import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
 import { applyEvent } from './events';
 import type { GameState, Member, SkillId } from './model';
@@ -79,7 +80,9 @@ export function releaseScene(s: GameState) {
     const m = s.members.find((x) => x.id === member);
     if (!m) continue;
     const lines = releaseCopy[job][tier].lines.map((t) => t.replaceAll('{이름}', () => m.name));
-    return { key, job, tier, member, name: m.name, fans, lines, shot: Number(due) };
+    const shotKey = `personal:field:${Number(due) - rules.notebook.personalSettlement.value.casting.release.delay[job]}:`;
+    const choice = s.processed.find((x) => x.startsWith(shotKey))?.slice(shotKey.length);
+    return { key, job, tier, member, name: m.name, fans, lines, choice };
   }
 }
 export function seeRelease(s: GameState, key: string): void {

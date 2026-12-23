@@ -2,7 +2,7 @@
 import { releaseScene, seeRelease, SCENES } from '../../core/activity-scenes';
 import { requestShell } from '../shell-nav';
 import type { GameState } from '../../core/model';
-import { Stage, Txt, Btn, Num, at, fs, art, signed, memberCard } from './kit';
+import { Stage, Txt, Btn, Num, at, fs, art, signed, memberCard, Shot } from './kit';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const SIZE = { hit: [300, 30, 470, 300], solid: [330, 66, 400, 256], quiet: [396, 104, 250, 214] } as const;
@@ -19,7 +19,7 @@ export function Release({ s, run }: { s: GameState; run: Run }) {
     <Txt x={38} y={178} w={240} size={18} soft>{r.name}</Txt>
     <div class="ax-screen-frame" role="img" aria-label={r.name} style={{ ...at(x, y, w, h, r.tier === 'quiet' ? 2 : -1.5), ...art(image, '50% 26%') }} />
     {r.lines.slice(0, 2).map((line, i) => <p key={i} class="ax-bubble" style={{ ...at(i ? 770 : 736, i ? 190 : 80, i ? 206 : 224), ...fs(15.5) }}>{line}</p>)}
-    <div class="ax-polaroid" style={{ ...at(48, 262, 156, 108, -4), ...art(image, '50% 16%'), ...fs(15) }}>{R.shot}</div>
+    <Shot cls="ax-polaroid" job={r.job} member={r.member} choice={r.choice} label={R.shot} style={{ ...at(48, 262, 156, 108, -4), ...fs(15) }}><span>{R.shot}</span></Shot>
     <Num x={300} y={366} label={R.fans} value={signed(r.fans)} tone="mint" size={42} />
     <Btn x={560} y={380} w={150} on={false} onClick={see}>{R.close}</Btn>
     <Btn x={728} y={380} w={232} onClick={() => { see(); requestShell('pulse'); }}>{R.go}</Btn>

@@ -5,17 +5,25 @@ import type { GameState } from '../../core/model';
 import { colorOf } from '../WeekBlocks';
 import { vnBust } from '../vn-art';
 import { standArt } from '../new-art';
-import { Stage, Txt, Btn, at, fs, src } from './kit';
+import { Stage, Txt, Btn, at, fs } from './kit';
+import { cssUrl } from '../Face';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const F = SCENES.fansign;
-const face = (id: string) => src(vnBust(id)?.src ?? standArt(id));
+// 시안(VA1x) 그대로: 993×459 좌표의 자리 · 각도 · 그림 · 그림 안 위치. 표에 없는 멤버는 상반신.
+const CARD_AT = [[424, 96, -5], [562, 82, -2], [700, 66, 1], [838, 86, 5]] as const;
+const CARD_ART: Record<string, [string, string]> = {
+  T01: ['activity-cards/A12.webp', '56% 24%'], T02: ['art/link-live/T02.webp', '50% 24%'],
+  T03: ['activity-cards/S11.webp', '56% 24%'], T20: ['art/link-live/T20.webp', '50% 24%'],
+};
+const HEART = 'M12 21S3 14.600 3 8.600C3 5.500 5.300 3.500 7.900 3.500c1.700 0 3.200.9 4.100 2.300.9-1.400 2.400-2.300 4.100-2.300C18.700 3.500 21 5.500 21 8.600 21 14.600 12 21 12 21z';
 
 export function FanSign({ s, run }: { s: GameState; run: Run }) {
   const scene = fansignScene(s);
   const [picked, setPicked] = useState(false); // 대면 / 영상통화를 골랐나(쪽지를 이미 준 뒤면 건너뜀)
   const [last, setLast] = useState<{ n: number; member: string; line: string }>();
-  const [drag, setDrag] = useState<{ x: number; y: number; from: [number, number] }>();
+  const [drag, setDrag] = useState<{ x: number; y: number; from: [number, number]; grab: string }>();
+  const [over, setOver] = useState<string>(); // 쪽지를 끌고 있는 카드
   if (!scene) return null;
   const bg = { bg: 'art/story/w96.webp', shade: 'linear-gradient(#120c24c0,#120c24ee)', pos: '50% 50%' };
   if (!picked && !scene.given) {
@@ -35,27 +43,33 @@ export function FanSign({ s, run }: { s: GameState; run: Run }) {
     if (shown || scene.given >= 3) return;
     run((x) => { const r = giveNote(x, id); if (r) setLast({ n: scene.given, member: id, line: r.line }); });
   };
-  const n = s.members.length, w = Math.min(132, 540 / Math.max(1, n) - 8);
+  const cardAt = (e: PointerEvent) => (e.currentTarget as Element).ownerDocument.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-give]')?.dataset.give;
   return <Stage kind="sign" label={F.title} {...bg}>
     {!done && <button type="button" class={'ax-note' + (drag ? ' dragging' : '')} data-note={note.index}
-      style={{ ...at(58, 56, 300, 232), ...fs(21), ...(drag ? { translate: `${drag.x}px ${drag.y}px`, pointerEvents: 'none' } : {}) }}
-      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ x: 0, y: 0, from: [e.clientX, e.clientY] }); }}
-      onPointerMove={(e) => drag && setDrag({ ...drag, x: e.clientX - drag.from[0], y: e.clientY - drag.from[1] })}
+      style={{ ...at(58, 56, 300, 232), ...fs(21), ...(drag ? { translate: `${drag.x}px ${drag.y}px`, transformOrigin: drag.grab, pointerEvents: 'none' } : {}) }}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ x: 0, y: 0, from: [e.clientX, e.clientY], grab: `${e.offsetX}px ${e.offsetY}px` }); }}
+      onPointerMove={(e) => { if (!drag) return; setDrag({ ...drag, x: e.clientX - drag.from[0], y: e.clientY - drag.from[1] }); setOver(cardAt(e)); }}
       onPointerUp={(e) => {
         if (!drag) return;
-        const el = e.currentTarget.ownerDocument.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-give]');
+        const id = cardAt(e);
         setDrag(undefined);
-        if (el) give(el.dataset.give!);
+        setOver(undefined);
+        if (id) give(id);
       }}
-      onPointerCancel={() => setDrag(undefined)}>{note.text}</button>}
+      onPointerCancel={() => { setDrag(undefined); setOver(undefined); }}>{note.text}</button>}
+    {!done && !drag && <svg class="ax-heart" viewBox="0 0 24 24" style={{ position: 'absolute', ...at(300, 244, 34, 34) }} aria-hidden="true"><path d={HEART} /></svg>}
     {!done && <Txt x={62} y={310} w={340} size={26}>{F.ask}</Txt>}
     {!done && <Txt x={62} y={354} size={17} soft>{F.left.replace('{n}', String(Math.max(0, 2 - index)))}</Txt>}
-    {s.members.map((m, i) => <button key={m.id} type="button" class={'ax-member' + (shown?.member === m.id ? ' on' : '')} data-give={m.id}
-      disabled={!!shown || done} style={{ ...at(420 + i * (w + 8), 74, w, 250, (i - (n - 1) / 2) * 2.4), '--c': colorOf(m.id) }} onClick={() => give(m.id)}>
-      <img alt="" src={face(m.id)} /><span style={fs(21)}>{m.name}</span>
-    </button>)}
-    {shown && <p class="ax-bubble on" role="status" style={{ ...at(420, 340, 340), ...fs(17) }}><b>{s.members.find((m) => m.id === shown.member)?.name}</b>{shown.line}</p>}
-    {shown && !done && scene.given < 3 && <Btn x={780} y={382} w={180} onClick={() => setLast(undefined)}>{F.next}</Btn>}
-    {(done || (shown && scene.given >= 3)) && <Btn x={780} y={382} w={180} onClick={() => run((x) => closeFansign(x))}>{F.done}</Btn>}
+    {s.members.map((m, i) => {
+      const [x, y, r] = CARD_AT[i % CARD_AT.length]!, card = CARD_ART[m.id];
+      return <button key={m.id} type="button" class={'ax-member' + (shown?.member === m.id ? ' on' : over === m.id ? ' over' : '')} data-give={m.id}
+        disabled={!!shown || done} style={{ ...at(x, y, 132, 250, r), '--c': colorOf(m.id) }} onClick={() => give(m.id)}>
+        <i style={{ backgroundImage: cssUrl(card?.[0] ?? vnBust(m.id)?.src ?? standArt(m.id)), backgroundPosition: card?.[1] ?? '50% 0' }} />
+        <span style={fs(22)}>{m.name}</span>
+      </button>;
+    })}
+    {shown && <p class="ax-bubble on" role="status" style={{ ...at(420, 368, 340), ...fs(17) }}><b>{s.members.find((m) => m.id === shown.member)?.name}</b>{shown.line}</p>}
+    {shown && !done && scene.given < 3 && <Btn x={784} y={386} w={180} onClick={() => setLast(undefined)}>{F.next}</Btn>}
+    {(done || (shown && scene.given >= 3)) && <Btn x={784} y={386} w={180} onClick={() => run((x) => closeFansign(x))}>{F.done}</Btn>}
   </Stage>;
 }
