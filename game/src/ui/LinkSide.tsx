@@ -20,7 +20,7 @@ const GAUGE = ['c', 'r', 'g', 's'] as const;
 /** 움직임이 끝나기 전(답 쓰는 중)에는 답하기 전 값을 보여 줌. */
 export interface Live { fx: LineFx; waiting: boolean }
 
-export function RoomSide({ s, id, live, openCard }: { s: GameState; id: string; live?: Live; openCard: () => void }) {
+export function RoomSide({ s, id, live, openCard }: { s: GameState; id: string; live?: Live; openCard?: () => void }) {
   const m = s.members.find((x) => x.id === id), rel = s.rel.mgr[id];
   const name = roomName(s, id);
   const art = m ? faceArt(id) : linkContact(id);
@@ -34,7 +34,7 @@ export function RoomSide({ s, id, live, openCard }: { s: GameState; id: string; 
       {art && <img class="lkx-face" src={portraitUrl(art)} alt="" decoding="async" />}
       <div class="lkx-info">
         <h2>
-          {m ? <button type="button" class="lkx-name" data-lk-open-card={id} onClick={openCard} aria-label={`${name} 프로필 카드`}>{name}</button> : <span class="lkx-name">{name}</span>}
+          {m && openCard ? <button type="button" class="lkx-name" data-lk-open-card={id} onClick={openCard} aria-label={`${name} 프로필 카드`}>{name}</button> : <span class="lkx-name">{name}</span>}
           {m && <small>{stageDef(stage).name}</small>}
           {side.map((b) => <em key={b.k} class={goodBit(b) ? 'up' : 'down'} role="status">{LABEL[b.k]} {b.d > 0 ? '▲' : '▼'}</em>)}
         </h2>

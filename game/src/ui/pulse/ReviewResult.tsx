@@ -1,5 +1,5 @@
 // DEC-199 올린 뒤: ① 팬 댓글 카드가 한 장씩 ② 오르고 내린 값이 하나씩. 누르면 건너뜀. 고르기 전에는 어디에도 안 보임.
-import { shortName } from './short-name';
+import { shortIn, shortName } from './short-name';
 import { useEffect, useState } from 'preact/hooks';
 import UI from '../../../data/pulse-ui.json';
 import { render } from '../../text/josa';
@@ -7,11 +7,13 @@ import { cssUrl, portraitUrl } from '../Face';
 import { Pfp } from '../Pfp';
 import { fanArt } from './Stories';
 import { useBack } from '../navigation';
+import { marked } from './phrase-marks';
 import { reviewOutcome, showOutcome, watchOutcome } from './review-result';
 import './review-cards.css';
 
 export interface ReviewOutcome {
   text: string; image: string | null; fans: { id: string; nick: string }[];
+  flagged: string[]; trends: { word: string; posts: number; news: number; ids: string[] }[]; members: { name: string }[];
   member: string; memberId: string; asked: string | null; askedId: string | null; ok: boolean; fixed: boolean;
   likes: number; lines: string[]; values: { label: string; from: number; to: number }[];
   streak: number; need: number; photo: string | null; trend: { word: string; from: number | null; to: number } | null;
@@ -57,23 +59,42 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
   };
   const hearts = Math.round((o.likes * step) / Math.max(1, total));
   const shown = o.values.slice(0, step);
+  const drops = o.values.filter((v) => v.to < v.from);
+  const comments = o.lines.slice(0, step).map((l, i) => {
+    const cut = l.indexOf('　'), fan = cut > 0 ? undefined : o.fans[i % Math.max(1, o.fans.length)];
+    const who = cut > 0 ? l.slice(0, cut) : fan?.nick ?? '';
+    const icon = fan ? fanArt(fan.id, 'icon') : undefined;
+    return <li key={i} style={{ '--i': i }}><b>{icon ? <img src={icon} alt="" /> : <i aria-hidden="true">{Array.from(who || UI.anonName)[0]}</i>}{who || UI.anonName}</b><span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
+  });
   return <div class={'rr' + (o.ok ? '' : ' rr-miss') + (page === 0 ? ' rr-post' : '')} role="dialog" aria-modal="true" aria-label={page === 0 ? R.comments : o.ok ? R.fixed : R.miss}
     style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
-    {page === 0 ? <div class="rr-comments" onClick={next}>
+    {page === 0 ? <div class={'rr-comments' + (o.ok ? ' rr-after' : '')} onClick={next}>
       <b class="rr-sr">{R.comments}</b>
-      {o.image && <img class="rr-photo0" src={portraitUrl(o.image)} alt="" />}
-      <div class={'rr-text' + (o.image ? '' : ' wide')}>
-        <div class="rr-author"><Pfp who={o.memberId} name={o.member} size={36} /><b>{shortName(o.member)}</b><small>{R.justPosted}</small></div>
-        {o.text.split(/\n|(?<=[.?!…])\s+/).map((l, i) => <p key={i}>{l}</p>)}
-      </div>
-      <span class="rr-heart">♥ {hearts.toLocaleString('ko-KR')}</span>
-      {o.trend && <p class="rr-trend">#{o.trend.word}　{o.trend.from ? render(UI.trendRise, { n: String(o.trend.from), m: String(o.trend.to) }) : render(UI.trendNewRank, { m: String(o.trend.to) })}</p>}
-      <ul style={{ '--n': o.lines.length }}>{o.lines.slice(0, step).map((l, i) => {
-        const cut = l.indexOf('　'), fan = cut > 0 ? undefined : o.fans[i % Math.max(1, o.fans.length)];
-        const who = cut > 0 ? l.slice(0, cut) : fan?.nick ?? '';
-        const icon = fan ? fanArt(fan.id, 'icon') : undefined;
-        return <li key={i} style={{ '--i': i }}><b>{icon ? <img src={icon} alt="" /> : <i aria-hidden="true">{Array.from(who || UI.anonName)[0]}</i>}{who || UI.anonName}</b><span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
-      })}</ul>
+      {o.ok ? <>
+        <figure class="rr-pin">
+          <img src={portraitUrl(o.image ?? `art/link-live/${o.memberId}.webp`)} alt="" />
+          <span class="rr-heart">♥ {hearts.toLocaleString('ko-KR')}</span>
+          <figcaption><b>{shortName(o.member)}</b><span>{o.text}</span></figcaption>
+        </figure>
+        <div class="rr-follow"><h3 aria-hidden="true">{R.comments}</h3><ul>{comments}</ul></div>
+        {o.trends.length > 0 && <div class="rr-trends"><h3>{UI.trends}</h3><ol>{o.trends.map((t, i) => {
+          const up = o.trend?.word === t.word;
+          const count = [t.posts && render(UI.trendPosts, { n: String(t.posts) }), t.news && render(UI.trendNews, { n: String(t.news) })].filter(Boolean).join(' · ');
+          return <li key={t.word} class={up ? 'up' : ''}>
+            <em>{i + 1}</em>
+            <span><b>{shortIn(t.word, o.members)}</b><small class={up ? 'rr-trend' : ''}>{!up ? count : o.trend!.from === null ? render(UI.trendNewRank, { m: String(o.trend!.to) }) : o.trend!.to < o.trend!.from ? render(UI.trendRise, { n: String(o.trend!.from), m: String(o.trend!.to) }) : count}</small></span>
+            <span class="rr-faces">{t.ids.slice(0, 4).map((id) => <Pfp key={id} who={id} name="" size={26} />)}</span>
+          </li>;
+        })}</ol></div>}
+      </> : <>
+        <img class="rr-photo0" src={portraitUrl(o.image ?? `art/link-live/${o.memberId}.webp`)} alt="" />
+        <div class="rr-text">
+          <div class="rr-author"><Pfp who={o.memberId} name={o.member} size={36} /><b>{shortName(o.member)}</b><small>{R.justPosted}</small></div>
+          <p>{marked(o.text, o.flagged).map((x, i) => x.bad ? <span key={i} class="rr-bad">{x.text}</span> : x.text)}</p>
+        </div>
+        {drops.length > 0 && <p class="rr-drop"><Pfp who={o.memberId} name={o.member} size={30} /><span>{drops.map((v) => label(v.label) + ' ' + num(v.to - v.from)).join(' · ')}</span></p>}
+        <ul style={{ '--n': o.lines.length }}>{comments}</ul>
+      </>}
     </div> : <div class="rr-values" onClick={next}>
       <img class="rr-art" src={portraitUrl(`art/link-live/${o.askedId ?? o.memberId}.webp`)} alt={o.askedId ? o.asked! : o.member} />
       <div class="rr-side">
