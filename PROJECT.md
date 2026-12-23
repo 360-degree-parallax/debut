@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-23 · Claude · `bgm-renewal` · BGM 개편 [기획안](07-ideation/bgm-renewal/README.md)과 비교곡 5종. 채택 전 검토안이며 게임 음원 · 설정 변경 없음. 제작 수와 분모는 유지.
+2026-12-23 · Claude · `bgm-renewal` · BGM 개편 [기획안](07-ideation/bgm-renewal/README.md)과 비교곡. 업라이트 끊김(렌더 오류) 수정판과 타이틀 시안 추가, 외주 없이 제작(사용자). 채택 전 검토안이며 게임 음원 · 설정 변경 없음. 제작 수와 분모는 유지.
 
 2026-12-23 · Claude · 기본 화면 (DEC-223) · 수첩 · 저장 · 선물 · 그룹 레벨 · 잠시 멈춤 · 기다릴 때 · 끊김/오류/저장 손상을 어두운 시안대로 바꾸고 남은 흰 화면을 어둡게. ☰에 「수첩」 입구. 저장 32판(선택 칸 groupLevel.celebrated). 새 글은 초안(game/data/desk.json).
 
