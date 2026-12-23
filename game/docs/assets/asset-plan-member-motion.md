@@ -1,10 +1,12 @@
 # 첫 팀 전신 도트
 
+**2026-12-23 · DEC-224** · 도트(SD) 전신 그림은 화면에서 뺐고 파일(`roster/pixel/fullbody` · `npc-fullbody` · `wardrobe/training.png` · `studio/moves.webp`, 100개)도 지웠다. 화면은 상반신(VN)과 얼굴만 쓴다. 아래 전신 · 미니 동작 · 도트 착장 규격은 지난 기록이며 새로 만들지 않는다.
+
 승재·태건·도하·준희의 64px 투명 WebP를 사용한다. 대기, 안무, 휴식, 업무, 대화는 반복한다. 시그니처는 한 번 재생하고 대기로 돌아간다. 모션 줄이기 설정은 정지화를 사용한다. 대표는 변경하지 않는다.
 
 ## 스튜디오 개인 행동
 
-[재생과 좌표](../../src/ui/StudioActions.tsx) · [방과 참여자 판정](../../src/ui/Studio.tsx) · [공통 검수](asset-plan-pixel-bible.md#그림에-넣는-모션)
+재생과 좌표(지움 — git 기록) · [방과 참여자 판정](../../src/ui/Studio.tsx) · [공통 검수](asset-plan-pixel-bible.md#그림에-넣는-모션)
 
 | 인물 | 습관 | 개인 시간 | 피로 | 터치 |
 |---|---|---|---|---|
@@ -36,7 +38,7 @@
 
 ## 첫 팀 일정별 전신 모션
 
-2026-12-15 채택. 댄스 외 활동에 같은 전신 동작이 반복되고 배경과 맞지 않는 문제를 수정했다. [일정 판정](../../src/ui/studioPerformance.ts) · [방과 참여자](../../src/ui/Studio.tsx) · [소품](../../src/ui/StudioProps.tsx) · [24종 시트](../../public/roster/pixel/fullbody/studio/) · [회귀 검사](../../tests/studio-performance.test.ts)
+2026-12-15 채택. 댄스 외 활동에 같은 전신 동작이 반복되고 배경과 맞지 않는 문제를 수정했다. 일정 판정(지움 — git 기록) · [방과 참여자](../../src/ui/Studio.tsx) · 소품(지움 — git 기록) · [24종 시트](../../public/roster/pixel/fullbody/studio/) · 회귀 검사(지움 — git 기록)
 
 | 상황 | 표시 |
 |---|---|

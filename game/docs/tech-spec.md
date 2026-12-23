@@ -434,6 +434,7 @@ Codex `05-validation/codex-first-week-dialogue-tutorial-handoff-2026-12-12.md` (
 - 픽셀 아이콘 12종(`public/icons/*.svg`, 16×16, CSS mask라 `currentColor`): `<i class="pxi" data-i="이름" aria-hidden>` — 탭 24px(오늘 `tab-today` · 채팅 `tab-link` · 소식 `tab-news` · 수첩 `tab-notebook` · 나 `tab-me`) · 상태줄 16px(`stat-dday` · `stat-money` · `stat-energy`) · 소식 칸 16px(`news-mail` · `news-article` · `news-pulse` · `news-buzz`). 글자 라벨은 그대로.
 
 ## 33. 그림 목록 · 표정 · NPC · 장면 배경 — `tools/art-plugin.mjs` · `src/art.ts` · `src/ui/Npc.tsx` (asset-plan 묶음 2 · 5)
+> 2026-12-23 · DEC-224: 도트 전신(`fullbody` · `npc-fullbody`)과 진행 장면(`RunScene` · `Hero` · `SceneArt`의 전신 세우기)은 없앴다. 아래의 전신 · 진행 장면 설명은 지난 기록이다.
 Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으로 적지 않는다.
 - **그림 목록**: Vite 플러그인(`tools/art-plugin.mjs`)이 가상 모듈 `virtual:art`를 만든다 = `public/roster/pixel/**` · `public/scene/*`의 png · webp 경로(public 기준) 정렬 목록. 빌드 · dev · vitest 모두 `vite.config.ts`의 같은 플러그인(dev는 파일을 넣고 빼면 바로 새로고침). 새 파일을 넣고 다시 빌드만 하면 반영. 코드는 `src/art.ts`의 `hasArt(경로)`만 부름(목록에 있는 것만 요청 → 404 · 콘솔 오류 없음). 타입은 `src/virtual-art.d.ts`.
 - **표정**: `faceSpec(id, mood)`(`core/face.ts`)가 `Txx.png` → `Txx-smile.png` · `Txx-down.png`를 목록에서 찾고, 없으면 무표정 그림. 도트 얼굴(`withMood`)은 그대로.
@@ -460,6 +461,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 - 화면: 수첩 멤버 카드 = 이름 줄 아래 은색 칩 2개 + 한 줄 「출신 · 특기 …」(`ORIGIN_LINE`로 사람이 읽는 말: 오디션 출신 · 이적생 …) · 수첩 상세 얼굴 줄 아래 칩 · 프로필 카드 머리 칩. 스타일은 `notebook.css`(`.concept-chip`).
 
 ## 35. 와이어프레임 v2 — 오늘 · 카드 · 결과 (DEC-108, 2026-12-12)
+> 2026-12-23 · DEC-224: 도트 전신(`fullbody` · `npc-fullbody`)과 진행 장면(`RunScene` · `Hero` · `SceneArt`의 전신 세우기)은 없앴다. 아래의 전신 · 진행 장면 설명은 지난 기록이다.
 사양: `docs/plans/wireframe-v2-2026-12-12.md` ①②③ + 상태줄. 엔진(`src/core`)은 바꾸지 않음(화면 글 표만 `data/hand.json` `home`, 타입 `HandData.home`). 숨김 값 · 숫자(관계 · 기질 …)는 화면에 안 나옴.
 - **파일**: `ui/DayHand.tsx`(화면 상태 · 조립) · `ui/DayParts.tsx`(`Hero` · `FaceCrop` · `FacePh` · `Chips` · `PickHead` · `MainBar`) · `ui/wf2.css` · `ui/StatusBar.tsx` + `ui/statusbar.css`. 오늘 칸 가장자리 여백은 `.pane-today.is-scene`가 −10px 여백으로 장면을 끝까지 닿게 함(`silver.css`는 안 건드림 — `.wrap.app …` 선택자로 이김).
 - **화면 상태**(`DayHand`, 엔진 결과와 무관): 하위 화면(방식 · 멤버 · 직접 일정 잡기, `Choices` 목록 그대로) → 카드 목록(②, 타일을 누르면 `target`) → 홈(①). 이전처럼 첫 빈 칸을 자동으로 열지 않음 — 홈에서 타일을 눌러야 카드 목록. 카드 하나를 고른 뒤(`pickUid`, 처음엔 첫 카드) 주 버튼 「○○에 넣기」로 넣음(예전엔 누르면 바로 넣음). 숫자 1~9 키 = 카드 고르기.

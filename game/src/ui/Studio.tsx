@@ -1,6 +1,5 @@
 import { careerCalendar } from '../core/calendar';
 import {DormStoryBody} from './DormStoryArt';
-import { StudioAction, useDormPair, useStudioActions, actions, type Actor } from './StudioActions';
 import {missionName,missionHint,missionEvidence,fridayReview} from '../core/mission-flow';
 import {Button,Sheet} from './kit';
 import {offerCards} from '../core/post';
@@ -18,7 +17,7 @@ import {pending,reunionText} from '../core/studio-scenes';
 import {fixedPerMonth} from '../core/company';
 import {productionCostAt,recentSupport} from '../core/budget';
 import {songDef} from '../core/song';
-import {useState,useCallback} from 'preact/hooks';
+import {useState} from 'preact/hooks';
 import {act,R} from '../game';
 import type {GameState} from '../core/model';
 import {approachLock,approachOpen,forcedApproach,taskDef,taskMinutes} from '../core/tasks';
@@ -32,13 +31,10 @@ import {taskFamiliarity} from '../core/raising';
 import {memberChips} from '../core/today';
 import {ceoPaid,doorNotices,fanOffers,offerList,weekHint,examLead,specialOption,pendingCheckIn,answerCheckIn,activity,firstJoint,solo,routine,rest,minutesByMember,capacity,chooseRoute,dilemma,draft,elapsed,independent,issue,jobCost,dropToFit,dropText,FIT_ERROR,launch,participants,proposals,route,ST,studioDay,summary,type Job,type Mode,type StudioState} from '../core/studio';
 import {money} from './num';
-import {portraitUrl} from './Face';
-import {performance as scheduleMove,performanceNames} from './studioPerformance';
-import {StudioPerformance} from './StudioProps';
-import {SKILLS} from '../core/model';
-import {studioMotion} from './bodyPath';
-import {useStillArt} from './Illust';
-import {BodySprite} from './BodySprite';
+import {FaceCrop} from './DayParts';
+import {forecast} from '../core/week-forecast';
+import {jobName,dayJobs} from '../core/week-grid';
+import EXTRA from '../../data/week-extra.json';
 import {OfferCards} from './OfferCards';
 import {effectLines,settleView} from '../core/offer-card';
 import {CELL,DETAIL,Faces,LossBox,NowRow,Thumb,fillText,whoText} from './StudioWeek';
@@ -50,87 +46,7 @@ const action={dance:'안무',vocal:'보컬',rest:'휴식',phone:'연락'};
 const name=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name??'';
 const clock=(m:number)=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const ids=['T01','T02','T03','T20'];
-import map from '../../data/studio-map.json';
-import { ROOM_ART } from './new-art';
 
-export function StudioScene({s,w,j,onPick,selected,speaker,cue,playback=false}:{playback?:boolean;speaker?:string;cue?:string;s:GameState;w:StudioState;j?:Job;onPick:(id:string)=>void;selected?:string}){
-  const [tab,setTab]=useState('');
-  const calm=useStillArt();
-  const chips=memberChips(s,R);
-  const practice=s.minute>=map.nightAt?'night':'day';
-  const attending=j?participants(s,j):[];
-  // 개인 보컬은 부스에서 발성한 뒤 후반에 한 테이크를 녹음한다.
-  const take=!!s.running && s.running.order===j && s.minute-s.running.startedAt>=s.running.endsAt-s.minute;
-  const base=playback?practice:map.rooms.find(r=>j&&(r.tasks.includes(j.task)||r.tasks.includes(j.task+':'+j.approach)))?.id??practice;
-  const people=s.members.map((m,i)=>{
-    const mode=j?activity(s,w,j,m.id,R):w.duties[m.id]??modes[i%3]!;
-    const away=w.jobs.some(o=>o.task==='care_leave'&&o.members.includes(m.id));
-    const out=j&&dilemma(s,w,R)&&[0,2].includes(route(w))&&m.id==='T01';
-    const local=attending.length&&!attending.includes(m.id)&&['tv','dorm','record','office'].includes(base);
-    const room=away?'dorm':out?'tv':local?practice:base;
-    const task=j && !away && !out && attending.includes(m.id)?j.task:undefined;
-    let approach=j?.approach??'';
-    if(task==='train_solo' && approach==='weak'){
-      const gap=(k:typeof SKILLS[number])=>m.potential.ceiling[k]-m.skills[k];
-      approach=SKILLS.reduce((a,k)=>gap(k)>gap(a)?k:a,SKILLS[0]!);
-    }
-    const move=ids.includes(m.id) && j && (task || away)
-      ? scheduleMove(away?'care_leave':j.task,approach,!away && playback,take && room==='record')
-      : undefined;
-    const dance=task==='train_drill'||task==='song_rehearsal'||(task==='train_solo'&&approach==='dance')||(task==='lesson_ext'&&approach==='stage');
-    return {m,i,mode:dance?'dance' as const:mode,room,away,task,move};
-  });
-  const rooms=map.rooms.filter(r=>people.some(p=>p.room===r.id));
-  const current=rooms.find(r=>r.id===tab)??rooms.find(r=>r.id===base)??rooms[0];
-  const available=people.filter(p=>p.room===current?.id && !p.move && !p.away && p.m.id in actions && !attending.includes(p.m.id)).map(p=>p.m.id as Actor);
-  const resting=people.filter(p=>p.room==='dorm' && p.mode==='rest' && !p.away && p.m.id in actions).map(p=>p.m.id as Actor);
-  const pair=useDormPair(resting,current?.id!=='dorm'||calm||!!speaker||!!cue,s.day);
-  const {active,greet}=useStudioActions(available,people.filter(p=>chips[p.i]?.low).map(p=>p.m.id),current?.id??"",calm||!!speaker||!!cue||!!pair);
-  if(!current)return null;
-  const visible=people.filter(p=>p.room===current.id);
-  return <div class="st-map">
-    <div class="st-rooms">{rooms.map(r=>rooms.length===1?<b key={r.id}>{r.name}</b>:
-      <button key={r.id} type="button" aria-pressed={current.id===r.id} onClick={()=>setTab(r.id)}>{r.name} · {people.filter(p=>p.room===r.id).length}</button>)}
-      <time>{clock(s.minute)}</time></div>
-    <div class="st-scene" style={{backgroundImage:'url('+portraitUrl(ROOM_ART[current.id]!)+')'}}>
-      {visible.map(({m,i,mode,away,task,move},slot)=>{
-        const motion=studioMotion(mode,task);
-        const talking=speaker===m.id || (!speaker && motion==='talk' && j?.members[0]===m.id);
-        const art=talking?'talk':motion==='talk'?'idle':motion;
-        const partner=pair?.(m.id);
-        const showCue=cue===m.id && !away;
-        const visual=move ?? (!task && ids.includes(m.id) && art==='vocal'?'vocal':undefined);
-        const left=visible.length===4?map.positions[slot]!:(slot+.5)*100/visible.length;
-        return <button key={m.id} type="button" data-action={move??mode} data-away={!!attending.length&&!attending.includes(m.id)&&!away} data-selected={selected===m.id} onClick={()=>{greet(m.id);onPick(m.id)}}
-          style={{left:left+'%',width:100/visible.length+'%'}}>
-          {partner ? <StudioAction key={partner.move} {...partner}/>
-            : active?.id===m.id && !task && !away ? <StudioAction key={active.move} id={active.id} move={active.move}/>
-            : visual && !showCue ? <StudioPerformance key={visual} id={m.id} move={visual} still={calm}/>
-            : <BodySprite id={m.id} className="st-body" motion={art} signature={showCue}/>}
-          <span>{m.name}<small>{away?map.away:move?performanceNames[move]:motion==='talk'?'대화':motion==='rest'?action.rest:action[mode]}{chips[i]?.low?' · '+map.alert:''}</small></span>
-        </button>})}
-    </div>
-    <small class="st-caption">{j?taskDef(j.task)?.name:map.idle}{people.filter(p=>p.room!==current.id).map(p=>'　'+p.m.name+' · '+map.rooms.find(r=>r.id===p.room)?.name)}</small>
-  </div>;
-}
-export function StudioCall({s,run,onPick}:{s:GameState;run:Run;onPick:(id:string)=>void}){
-  const c=pendingCheckIn(s);
-  if(!c)return null;
-  const t=ST.interrupts[s.studio!.goal]!;
-  const opt=specialOption(s,R);
-  const end=s.running!.endsAt+elapsed(s.queue);
-  return <div class="studio"><StudioScene s={s} w={s.studio!} j={s.running!.order} onPick={onPick}/>
-  <section class="studio st-box st-call" aria-live="polite">
-    <b>일정 변경 · {t.who}　{clock(s.minute)}</b><p>{t.line}</p>
-    <button onClick={()=>run(x=>answerCheckIn(x,R,true))}>{t.yes}<span class="st-reward">{t.preview}</span><small>{taskDef(c.job.task)?.name} · {taskMinutes(c.job)}분 추가 · {clock(end+taskMinutes(c.job))} 종료</small></button>
-    <button onClick={()=>run(x=>answerCheckIn(x,R,false))}>{t.no}<small>기존 일정 유지 · {clock(end)} 종료</small></button>
-    <button disabled={!opt.open} onClick={()=>run(x=>answerCheckIn(x,R,'special'))}>
-      {t.special}<span class="st-reward">{t.benefit}{opt.cost?' −'+opt.cost:''}</span>
-      <small>{opt.open?'가능':'잠김'} · {opt.name} {opt.current}/{opt.required} · {opt.ready?'✓':'○'} {t.condition}
-      {!opt.enough&&' · 체력 부족'} · {taskMinutes(c.job)}분 추가 · {clock(end+taskMinutes(c.job))} 종료</small>
-    </button>
-  </section></div>
-}
 function Growth({s,w}:{s:GameState;w:StudioState}){
   if(!w.baseline||!w.receipts.length)return null;
   const labels={vocal:'보컬',dance:'안무',rap:'랩'};
@@ -179,10 +95,9 @@ export function StudioMeter({s}:{s:GameState}){
   const w=draft(s,R),jobs=w.jobs,cost=jobs.reduce((v,j)=>v+jobCost(s,j,R),0);
   return <p class="tb-meter" data-studio-meter><b>오늘 · {capacity(s,R)-(timetable(jobs,R).at(-1)?.end??0)}분 남음</b><span>{cost>0?'예약 비용 '+money(cost):''}</span></p>
 }
-export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:requestStart,finishEdit}:{initialDay?:number;initialIndex?:number;review?:()=>void;finishEdit?:()=>void;initialHalf?:"am"|"pm";s:GameState;run:Run;onPick:(id:string)=>void}){
+export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:requestStart,finishEdit}:{initialDay?:number;initialIndex?:number;review?:()=>void;finishEdit?:()=>void;initialHalf?:"am"|"pm";s:GameState;run:Run;onPick?:(id:string)=>void}){
   const w=draft(s,R),d=studioDay(s),jobs=w.jobs,notice=issue(s,w,R);
   const [showPractice, setShowPractice] = useState(false);
-  const [legacyOpen,setLegacyOpen]=useState(false);
   const practice = s.day === 0 && jobs[0]?.task === 'train_team4' ? tutGet(s,R,'d1.rehearsal') : null;
   const startDay = () => run(x => {
     if (launch(x,w,R,true)) {
@@ -224,7 +139,6 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   });
   const reviewFriday=fridayReview(s,w,R),friday=reviewFriday?.jobs;
   const [adding,askFriday]=useState(false);
-  const showTools=useCallback((opened:boolean)=>{setLegacyOpen(opened);if(!opened){setEdit(null);setDrop(-1);setAskDrop(false);askFriday(false)}},[]);
   const removal={...w,jobs:jobs.filter((_,i)=>i!==drop)};
   const removeCost=drop>=0?editCost(s,w,removal,R):null;
   const use=(j:Job)=>{setError('');setEdit(j);setAdd(true)};
@@ -246,24 +160,31 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       start={requestStart??startDay} blocked={notice}/>{error&&<p role="alert">{error}</p>}</div>;
   if(joint&&s.firstWeek08)return <div class="studio"><FirstGrid initialIndex={initialIndex} initialHalf={initialHalf} finishEdit={finishEdit} s={s} w={w} joint={joint.job} put={put} start={()=>practice?setShowPractice(true):(requestStart??startDay)()}/></div>;
   const hasCalendar=!joint&&!need&&!(d===3&&route(w)===0);
-  const showLegacy=!hasCalendar||legacyOpen;
-  return <div class="studio">
-    {showLegacy&&<>
-    {w.mission?.selected&&(w.plan||w.receipts.length>0||d!==0)&&<details class="wm-proof">
-      <summary>{missionName(w)}　·　{missionHint(w)}</summary>
-      <p>{missionEvidence(w)}</p>
-    </details>}
+  const outlook=forecast(s,w,R);
+  const focused=s.members.find(m=>m.id===person);
+  const booked=focused?Array.from({length:5},(_,day)=>timetable(day<s.day%7?w.actual?.[day]??[]:dayJobs(w,day),R)
+    .filter(r=>participants(s,r.job).includes(focused.id)).map(r=>'월화수목금'[day]+' '+(r.half==='am'?'오전':'오후')+' '+jobName(r.job))).flat():[];
+  // DEC-224: 「편성 도구」 화면에만 있던 것. 새 주간 일정의 「이번 주 더 보기」 안 카드로 둠
+  const board=<>
+    {w.mission?.selected&&<section class="st-box wx-mission"><b>{missionName(w)}</b><small>{missionHint(w)}</small><small>{missionEvidence(w)}</small></section>}
+    {w.week>0&&<section class="st-box wx-outlook"><b>{outlook.objective}　·　예정 지출 {money(outlook.cost)}</b>
+      <small>일정 비용 차감 후 {money(outlook.balance)} · 변동 수입 제외</small>{outlook.warnings.map(v=><small class="wx-warn">{v.text}</small>)}</section>}
+    <section class="st-box wx-members">
+      <div class="wx-cast">{s.members.map(m=>{const stamina=Math.min(100,Math.max(0,Math.floor(m.state.stamina)));
+        return <button key={m.id} type="button" aria-pressed={person===m.id} aria-label={m.name+' 체력 '+stamina+' · 배정 확인'} onClick={()=>setPerson(person===m.id?'':m.id)}>
+          <FaceCrop id={m.id} round size={32}/><span>{m.name} <b>{stamina}</b></span><i><i class={stamina<R.notebook.lowBar?'low':''} style={{width:stamina+'%'}}/></i></button>})}</div>
+      {focused&&<div class="wx-person" aria-live="polite"><b>{focused.name} · 개별 시간</b><small>{booked.join(' / ')||'배정된 일정이 없어요.'}</small>
+        {!intro&&<small>{ST.habits.find(x=>x.id===person)?.text}</small>}
+        <div class="st-row"><button aria-pressed={!w.duties[person]} onClick={()=>{delete w.duties[person];put(w)}}>멤버에게 맡기기</button>{modes.slice(0,3).map(m=><button aria-pressed={w.duties[person]===m} onClick={()=>put({...w,duties:{...w.duties,[person]:m}})}>{action[m]}</button>)}{onPick&&<button onClick={()=>onPick(person)}>상태 보기</button>}</div>
+        <small>다른 멤버 일정 중 하루 최대 두 시간까지 실력이나 체력이 올라요. 휴가와 단체 일정이 우선이에요.</small></div>}
+    </section>
     {reviewFriday?.reason&&<small>오후 추가 불가 · {reviewFriday.reason}</small>}
     {friday&&<div class="st-box"><b>오늘 오후 · {w.goal===0?'합동 영상 재촬영':taskDef(friday.at(-1)!.task)?.name}</b>
       {adding?<><small>오후 빈칸 → {taskDef(friday.at(-1)!.task)?.name} · {taskMinutes(friday.at(-1)!)}분 · 비용 {money(jobCost(s,friday.at(-1)!,R))}</small>
       <button onClick={()=>{put({...w,jobs:friday});askFriday(false)}}>오후에 추가</button><button onClick={()=>askFriday(false)}>취소</button></>:
       <button onClick={()=>askFriday(true)}>남은 목표 일정 보기　›</button>}</div>}
-    </>}
-    {hasCalendar&&<WeekGrid run={run} onTools={showTools} initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R,{daily:dailyFrom(x.day)}))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>}
-    {showLegacy&&<>
     <section class="st-sec st-today" aria-label="오늘">
     {intro&&<small>{ST.intro[d]}</small>}
-    <StudioScene s={s} w={w} j={first} selected={person} onPick={id=>setPerson(person===id?'':id)}/>
     {exam&&<div class="st-box"><b>{s.checkpoint.name} D−{s.checkpoint.day-s.day} · {name(s,exam.id)}</b>{exam.before}</div>}
     {w.calendar[d]?.task==='train_solo'&&!programs.some(p=>p.task==='train_solo'&&p.ok)&&<small>예약한 개인 연습은 지금 잡을 수 없어 다른 일정을 추천했어요.</small>}
     {intro&&d===2&&s.opening?.t4?.flags?.['junhee.how']==='avail'&&!jobs.some(j=>j.task==='train_solo'&&j.members.includes('T20'))&&<div class="st-box"><b>준희 · 연습실</b>일찍 들어간 준희가 아직 혼자 연습 중이다.
@@ -275,7 +196,6 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
         const reason=issue(s,next,R);
         return <button disabled={planned||!!reason} title={reason} onClick={()=>put(next)}>{j.task==='care_talk'?'면담':request.mode==='dance'?'안무 연습':'보컬 연습'} · {planned?'예약됨':taskMinutes(j)+'분'}</button>
       })}</div><small>오늘 일정에 추가할 수 있어요. 시간이 모자라면 아래 일정을 먼저 빼 주세요.</small></div>}
-    {person&&<div class="st-box"><b>{name(s,person)} · 개별 시간</b>{!intro&&<small>{ST.habits.find(x=>x.id===person)?.text}</small>}<button aria-pressed={!w.duties[person]} onClick={()=>{delete w.duties[person];put(w)}}>멤버에게 맡기기</button><div class="st-row">{modes.slice(0,3).map(m=><button aria-pressed={w.duties[person]===m} onClick={()=>put({...w,duties:{...w.duties,[person]:m}})}>{action[m]}</button>)}<button onClick={()=>onPick(person)}>상태 보기</button></div><small>다른 멤버 일정 중 하루 최대 두 시간까지 실력이나 체력이 올라요. 휴가와 단체 일정이 우선이에요.</small></div>}
     {joint&&<div class="st-box">
       <b>트레이너 · {joint.title}</b>
       {fixedMorning(s,R)?.lines.filter(l=>l.who!=='narr').map(l=><span>{l.text}</span>)}
@@ -339,7 +259,10 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
       <p>최근 {R.budget.support.reportDays}일 · 보고서 {support.report?'작성함':'없음'} · 대표 면담 {support.ceo?'진행함':'없음'}</p>
     </details>
     </section>}
-    </>}
-    {!showLegacy&&error&&<div class="st-save-error" role="alert"><span>{error}</span><button onClick={()=>setError('')}>닫기</button></div>}
+  </>;
+  return <div class="studio">
+    {hasCalendar?<WeekGrid run={run} more={board} moreTitle={EXTRA.title} onMember={setPerson} onLeaveMore={()=>{setEdit(null);setDrop(-1);setAskDrop(false);askFriday(false)}} initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R,{daily:dailyFrom(x.day)}))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>
+      :<div class="wx">{board}</div>}
+    {hasCalendar&&error&&<div class="st-save-error" role="alert"><span>{error}</span><button onClick={()=>setError('')}>닫기</button></div>}
   </div>
 }

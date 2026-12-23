@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-23 · Claude · `sd-cleanup` · 도트 전신 그림 폐지([DEC-224](06-decisions/decision-log.md)). 연습 진행 화면 · 「편성 도구」 · HOME 「연습실 보기」를 없애고 화면을 상반신 · 얼굴로 바꾼 뒤 그림 100개를 지움. 로컬 커밋, 배포 전. 실기기 확인 전으로 단계 판정 유지.
+
 2026-12-23 · Claude · `first-week-lights` · 첫 주 배우기 「한 명씩 불이 켜져요」([DEC-214](06-decisions/decision-log.md)) 다섯 날 구현, 전화 답 카드([DEC-216](06-decisions/decision-log.md))와 합침. 저장 30판. 2026-12-23 배포됨, 제작 수와 분모는 유지한다.
 
 2026-12-23 · Claude · `phone-cards` · 전화 「내가 해 온 일이 카드가 돼요」([DEC-216](06-decisions/decision-log.md)) 구현. 카드 글은 초안(가안)이고, 2026-12-23 배포됨. 제작 수와 분모는 유지.

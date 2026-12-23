@@ -23,8 +23,7 @@ import { NamePhone } from './NamePhone';
 import { managerNamed, PRO_ANSWER, PRO_GENDER, tutFlags, tutScene, tutView, type TutView } from '../core/tutscene';
 import { TutScene } from './TutScene';
 import { NAMING_TEXT, cleanName } from '../core/naming';
-import { Face, MemberFace } from './Face';
-import { BodySprite } from './BodySprite';
+import { Face, MemberFace, portraitUrl } from './Face';
 import { hasArt } from '../art';
 import { FW } from '../core/firstweek';
 import { VnStage, type VnCast, type VnLine } from './VnStage';
@@ -34,7 +33,7 @@ import './opening.css';
 import './report-a.css';
 import './company.css';
 import { Dur, Money, Num } from './num';
-import { OFFICE_BG } from './new-art';
+import { OFFICE_BG, standArt } from './new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -263,7 +262,7 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
         <div class="sel-detail">
           <button class="link sel-back" onClick={() => setOpen(null)}>← 여덟 명 다시 보기</button>
           <div class="sel-who">
-            <div class="sel-pics"><span class="roster-pixel-frame roster-pixel-detail"><RosterPixel id={v.id} kind="portrait" fallback={<Face face={v.face} size={64} />} /></span><BodySprite id={v.id} scale={2} className="body-stand" /></div>
+            <div class="sel-pics"><span class="roster-pixel-frame roster-pixel-detail"><RosterPixel id={v.id} kind="portrait" fallback={<Face face={v.face} size={64} />} /></span></div>
             <div>
               <b class="sel-name">{v.name}{v.picked && <span class="sel-mark"> · 데뷔조</span>}</b>
               <div class="sel-chips">{v.words.map((w) => <span key={w} class="chip">{w}</span>)}</div>
@@ -397,7 +396,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
                 {v.members.map((m) => (
                   <li key={m.id}>
                     <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
-                      <span class="roster-pixel-frame roster-pixel-list ti-body-px"><BodySprite id={m.id} scale={2} fallback={<RosterPixel id={m.id} kind="portrait" fallback={<Face face={m.face} size={44} />} />} /></span>
+                      <span class="roster-pixel-frame roster-pixel-list ti-body-px"><img src={portraitUrl(standArt(m.id))} alt="" /></span>
                       <span class="ti-body">
                         <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
                         <span class="ti-greet">{m.greet}</span>

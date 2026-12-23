@@ -17,7 +17,6 @@ import { GraduationCard } from './GroupLevel';
 import { concert } from '../core/group-level';
 import { ringing, liveCall } from '../core/chat';
 import { useNavigation } from './navigation';
-import {hasPracticeScript, readableMinutes} from './practice-reading';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {currentRepair} from '../core/fandom-repair';
 import {FandomRepair} from './FandomRepair';
@@ -30,7 +29,7 @@ import {currentField} from '../core/personal-settlement';
 import {ProjectField} from './ProjectField';
 import {Weekend08} from './FirstWeek08';
 import {firstWeekend} from '../core/first-week08';
-import {ReturnBar} from './RunA2';
+import {ReturnBar} from './ReturnBar';
 import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
@@ -268,7 +267,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s,beforeReply(s,gameMin));
     }
@@ -291,9 +290,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       const whole = Math.floor(acc);
       if (whole > 0) {
         acc -= whole;
-        if (!practiceVisible.current && hasPracticeScript(st.current)) return;
-        const step = readableMinutes(st.current, whole);
-        if (step > 0) { act.tick(st.current,beforeReply(st.current,step)); redraw(st.current.phase !== 'running'); }
+        act.tick(st.current,beforeReply(st.current,whole)); redraw(st.current.phase !== 'running');
       } // 일이 끝나면 바로 저장
     }, 250);
     return () => clearInterval(id);
@@ -368,8 +365,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   tabRef.current = tab;
   storeFront.current = tab === 'store';
   useNavigation(tab);
-  const practiceVisible = useRef(false);
-  practiceVisible.current = tab === 'today';
   /** 첫 7일 대화 버튼: 조건은 누를 때 다시 확인된 목적지(core/firstweek.fwResolve). 이동만 함. */
   const goFw = (t: FwTarget) => {
     if ((t.tab === 'chat' && chatLocked) || (t.tab === 'news' && pulseGate)) return;

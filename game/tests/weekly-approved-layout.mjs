@@ -212,21 +212,19 @@ try{
    await page.locator('.week-a-overview .st-go:enabled').click();
    // DEC-197: 2주차부터는 주를 확정하면 확인 창(.pf42) 없이 「오늘 일정 시작」으로 그날을 바로 진행
    const again=page.locator('.wkd.wb-overview:visible .wb-cta,button:visible:has-text("오늘 일정 시작")').last();
-   const started=page.locator('.run.a2,.df.df-day');
+   const started=page.locator('.df.df-running,.df.df-day');
    await again.or(started).first().waitFor();
    if(!await started.count())await again.click();
    await started.first().waitFor();
    assert.equal(await page.locator('.pf42').count(),0,tag+' no preflight in daily week');
    await seed(page,'run');
-   await fit(page,'.run.a2',tag+'-run');
-   assert.equal(await page.locator('.run.a2 .a2-next,.run.a2 .a2-confirm').count(),0);
+   await fit(page,'.df.df-running',tag+'-run');
    assert.equal(await page.getByText('이번 업무 건너뛰기',{exact:false}).count(),0);
-   await seed(page,'pending');await page.locator('.a2-choices button:enabled').first().waitFor();await fit(page,'.run.a2',tag+'-pending');
-   const options=page.locator('.a2-choices button:enabled');
+   await seed(page,'pending');await page.locator('.df-call button:enabled').first().waitFor();await fit(page,'.df.df-running',tag+'-pending');
+   const options=page.locator('.df-call button:enabled');
    assert.ok(await options.count()>=2);
    await options.last().click();
-   await page.locator('.a2-choices').waitFor({state:'detached'});
-   assert.equal(await page.locator('.a2-confirm').count(),0);
+   await page.locator('.df-call').waitFor({state:'detached'});
    await seed(page,'weekReport');await fit(page,'.wbook-a',tag+'-week-report');
    await seed(page,'first');await calendar(page,tag);await fit(page,'.week-a-overview',tag+'-first-calendar');
    await checkSlots(page);

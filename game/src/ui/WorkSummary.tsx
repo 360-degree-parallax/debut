@@ -35,7 +35,6 @@ import type { GameState, ResultCard } from '../core/model';
 import { NightAudience } from './NightAudience';
 import { nightView } from '../core/today';
 import { workKinds } from '../core/work-receipt';
-import { bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import { ResultBody } from './ResultCard';
 import { followerChange, cashToday, completed, failed, kindOf, workLines } from './work-summary';
@@ -53,8 +52,7 @@ const won = (n: number, sign = false) => fmt(n, sign) + '원';
 const clock = (m: number) => [Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
 const tone = (n: number) => n < 0 ? 'ws-down' : n > 0 ? 'ws-up' : '';
 function Face({id}:{id:string}) {
-  const path = bodyStillPath(id);
-  return <span class="ws-face">{hasArt(path) ? <img alt="" src={portraitUrl(path)}/> : <MemberFace id={id} size={40}/>}</span>;
+  return <span class="ws-face"><MemberFace id={id} size={40}/></span>;
 }
 function Sheet({title, close, children}:{title:string;close:()=>void;children:ComponentChildren}) {
   const ref = useRef<HTMLDialogElement>(null);

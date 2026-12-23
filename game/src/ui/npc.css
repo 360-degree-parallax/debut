@@ -13,12 +13,9 @@
 @media (min-height: 1000px) { .scene-art { height: 200px; } .scene-npc { width: 128px; height: 128px; } }
 @media (prefers-reduced-motion: reduce) { .scene-npc { transition: none; } }
 /* 진행 중 칸 장면(RunScene): 전신은 모두 또렷, 얼굴 대체는 48px. 장면이 있으면 아래 목록은 이름 · 상태만(그림은 장면에 있음). */
-.run-scene { height: clamp(96px, 18dvh, 150px); }
-.run-scene .scene-npc { opacity: 1; filter: none; }
 /* 연습실 바닥의 페이드는 배경에만 남기고, 맨 앞 인물도 그 위에 둔다. */
-.run-scene.practice-room::after { z-index: 0; }
 .scene-npc.face { display: block; width: 48px; height: 48px; }
 .scene-npc.face .dotface { width: 48px; height: 48px; }
-@media (min-height: 1000px) { .run-scene { height: 200px; } .scene-npc.face { width: 96px; height: 96px; } .scene-npc.face .dotface { width: 96px; height: 96px; } }
+@media (min-height: 1000px) { .scene-npc.face { width: 96px; height: 96px; } .scene-npc.face .dotface { width: 96px; height: 96px; } }
 /* 트레이너 · 선배는 큰 그림을 줄여 씀 */
 .npc-face.npc-photo { image-rendering: auto; object-fit: cover; }

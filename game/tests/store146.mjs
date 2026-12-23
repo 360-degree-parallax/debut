@@ -32,7 +32,7 @@ try {
   await game.locator('.pane-store').waitFor();
   const shot=async name=>{
     if(process.env.STORE_SHOTS) await page.screenshot({path:process.env.STORE_SHOTS+'/'+page.viewportSize().width+name+'.png'});
-    const overflow=await game.locator('.store146,.store146 nav,.catalog,.look-card,.look-info,.store146 button,.product-confirm[open]').evaluateAll(ns=>ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.className));
+    const overflow=await game.locator('.store146,.store146 nav,.catalog,.look-card,.store146 button,.product-confirm[open]').evaluateAll(ns=>ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.className));
     assert.deepEqual(overflow,[]);
   };
   for(const [width,height] of [[844,390],[568,320],[667,375],[932,430],[1024,768],[1363,800]]){
@@ -48,29 +48,17 @@ try {
     await tabs.nth(1).click();
     await shot('packs');
     await tabs.nth(2).click();
-    for(let i=0;i<4;i++){
-      await game.locator('.look-room > .look-tabs button').nth(i).click();
-      await game.locator('.look-info button').nth(i%3).click();
-      await game.locator('.look-motion img').evaluate(img=>img.decode());
-      await game.locator('.look-zoom .look-art').evaluate(el=>{const img=new Image();img.src=getComputedStyle(el).backgroundImage.split('"')[1];return img.decode()});
-      await shot('look'+i);
-      await click('.look-zoom');
-      await game.locator('.look-large[open]').waitFor();
-      await page.keyboard.press('Escape');
-      await game.locator('.look-large[open]').waitFor({state:'detached'});
-      assert.equal(await game.locator('.look-info button[aria-pressed=true]').innerText(),['기본','연습','포즈'][i%3]);
-    }
+    // DEC-224: 임시 의상 화면 — 네 멤버 상반신과 입은 옷만
+    assert.equal(await game.locator('.look-room .look-card').count(),4);
+    for(const img of await game.locator('.look-card img').all()) await img.evaluate(el=>el.decode());
+    await shot('look');
     console.log('PASS',width);
   }
-  // 출석 달력에 다녀와도 보던 멤버 · 동작이 그대로(상세와 복귀)
-  await game.locator('.look-room > .look-tabs button').nth(2).click();
-  await game.locator('.look-info button').nth(1).click();
+  // 출석 달력에 다녀와도 보던 진열대가 그대로
   await click('.store146 .scene');
   await game.locator('.sh-att').waitFor();
   await click('.office-store .sh-back');
   await game.locator('.look-room').waitFor();
-  assert.equal(await game.locator('.look-room > .look-tabs button[aria-pressed=true]').innerText(),await game.locator('.look-room > .look-tabs button').nth(2).innerText());
-  assert.equal(await game.locator('.look-info button[aria-pressed=true]').innerText(),'연습');
   await click('.office-store .sh-back');
   await game.locator('.pane-store').waitFor({state:'hidden'});
   assert.deepEqual(await clock(),timeBefore); // STORE에 다녀와도 게임 시각은 그대로

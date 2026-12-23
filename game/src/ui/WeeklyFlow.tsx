@@ -13,13 +13,6 @@ const days=['월','화','수','목','금','토','일'];
 const pad=(n:number)=>String(n).padStart(2,'0');
 type Run=(fn:(x:GameState)=>unknown)=>void;
 
-export function CurrentWork({s}:{s:GameState}){
-  if(!s.running)return null;
-  const job=s.running.order;
-  const ids=participants(s,job);
-  const names=s.members.filter(m=>ids.includes(m.id)).map(m=>m.name);
-  return <div class="wf-live">{days[s.day%7]}요일 {pad(Math.floor(s.minute/60))}:{pad(s.minute%60)}　{jobName(job)} · {names.join(' · ')||'매니저'}</div>;
-}
 export function FocusChoice({s,run}:{s:GameState;run:Run}){
   const prompt=focusPrompt(s,R);
   const discard=!!prompt&&prompt.options.length<2;
