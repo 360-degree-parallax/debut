@@ -27,7 +27,7 @@ import { FAN_IDS, FAN_TASK, fanBlock, fanCost, type FanId } from './dorm';
 import { debtStage } from './pressure-state';
 import { RECOG_TEXT, clientLevel, tierAtLeast, type GateId } from './recognition-state';
 import { promoDone, promoReserve, signpostOn } from './signpost-state';
-import { markBooked ,bookedCalendar,reservedDays} from './post-state';
+import { markBooked ,bookedCalendar,reservedDays,linkBooked} from './post-state';
 
 export const ST = text;
 import {duoOrder} from './duo-practice';
@@ -85,9 +85,9 @@ const fanJobBlock=(s:GameState,j:Job,R:Rules)=>j.task===FAN_TASK?fanBlock(s,j.ap
 const doorTask=(task:string)=>HAND_DATA.chance.some(c=>c.task===task&&!!c.tier);
 export function proposals(s:GameState,R:Rules){
   const stage2=debtStage(s)===2;
-  const reserved=reservedDays(s),week=Math.floor(s.day/7);
+  const reserved=reservedDays(s),week=Math.floor(s.day/7),linked=linkBooked(s);
   // 다음 주에 잡아 둔 제안은 이번 주 목록에 다시 나오지 않음(DEC-200)
-  return (s.hand?.cards??[]).filter(c=>c.expires>=s.day&&!(Math.floor((reserved.get(c.uid)??-1)/7)>week)).map(c=>({
+  return (s.hand?.cards??[]).filter(c=>c.expires>=s.day&&!linked.has(c.uid)&&!(Math.floor((reserved.get(c.uid)??-1)/7)>week)).map(c=>({
     title:cardTitle(c),reason:c.reason,days:c.expires-s.day,
     paid:stage2&&R.pressure.paidTasks.includes(c.task),                       // DEC-128: 대표가 잡아 온 돈 되는 일
     urgent:c.kind==='urgent'||(stage2&&R.pressure.paidTasks.includes(c.task)), // 급함 표시(DEC-128 돈 되는 일 · 급한 일)

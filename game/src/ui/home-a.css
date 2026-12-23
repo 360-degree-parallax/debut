@@ -16,13 +16,15 @@
  & .photo-brief{grid-row:3;align-self:end;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-shadow:0 1px 4px #160d29;font-size:clamp(12px,1.52cqw,17px);gap:4px}
  & .ph-task{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  & .ph-task b{font-size:1.42em}
- & .ph-stamina{display:flex;gap:1.6cqw;grid-row:2}
+ & .ph-stamina{display:flex;gap:1.6cqw;grid-column:1/-1}
  & .ph-stamina span{white-space:nowrap;border-bottom:3px solid #ffffff45}
  & .ph-stamina i{display:block;background:#88bafa;height:3px;margin-bottom:-3px}
  & .ph-stamina span:nth-child(2) i{background:#ff8498}
  & .ph-stamina span:nth-child(3) i{background:#ffdf7c}
  & .ph-stamina span:last-child i{background:#bc98ff}
- & .photo-brief button{grid-area:1/2/3/3;max-width:40cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#201736be;color:white;padding:0 12px;min-height:44px;border:0;border-radius:10px;font-size:inherit}
+ & .ph-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+ & .photo-brief button{max-width:40cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#201736be;color:white;padding:0 12px;min-height:44px;border:0;border-radius:10px;font-size:inherit}
+ & .ph-chips button[data-chip=talk]{border:1px solid var(--fl-coral)}
 }
 @container(max-width:780px){
  .wrap.app .home-a .photo-home .ph-date small{display:none}

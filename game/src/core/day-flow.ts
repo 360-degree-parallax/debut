@@ -13,6 +13,7 @@ import {missionById,chooseMission,finishIntro,currentMission} from './mission-fl
 import {proposals} from './studio';
 import {programsFor} from './hand';
 import {arrived} from './chat';
+import {isUrgentLink} from './urgent-link';
 import type {ChatThread} from './chat-model';
 
 /** 하루 화면 저장 상태(새로고침해도 그 자리). */
@@ -139,7 +140,7 @@ const real=(t:ChatThread)=>t.kind!=='call'&&t.kind!=='junk'&&t.room!=='junk'&&
 export function dayContacts(s:GameState){
   const rows=(s.chat?.threads??[]).filter(t=>{
     const age=s.day-Math.floor(t.at/1440);
-    return real(t)&&arrived(s,t)&&(age===0||age===1&&!t.read);
+    return real(t)&&!(isUrgentLink(t)&&t.status==='wait')&&arrived(s,t)&&(age===0||age===1&&!t.read);
   }).sort((a,b)=>a.at-b.at);
   const byRoom=new Map<string,{id:string;room:string;at:number;read:boolean;old:boolean;due:boolean;text:string;ids:string[]}>();
   for(const t of rows){

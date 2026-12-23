@@ -32,6 +32,7 @@ import {hasArt} from '../art';
 import {cssUrl,portraitUrl} from './Face';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
+import {useHomeChips} from './home-chips';
 import {DayScene} from './DayScene';
 import {Studio} from './Studio';
 import {PickHead} from './DayParts';
@@ -114,6 +115,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   const [extra,setExtra]=useState<''|'story'|'after'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   useShellRequest(['weekly'],()=>setWeek(true));
+  const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)});
   const w=draft(s,R),day=s.day%7,friday=day===4;
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const blocked=!!needsChoice(s,R);
@@ -196,7 +198,8 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
         :after?{title:afterTitle(after),cta:'잠깐 보기',open:()=>{setToast(undefined);run(readAfter);setExtra('after')}}
         :moment?{title:moment.title!,cta:'잠깐 보기',open:()=>{setToast(undefined);setExtra('moment')}}:undefined}/>
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
-    {(approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide)&&<ul class="df-todo">
+    {(chips.length>0||approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide)&&<ul class="df-todo">
+      {chips.map(c=><li key={c.key}><button data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}
       {waiting.map(i=><li key={i.uid}><button onClick={()=>{setToast(undefined);setAnswer(i.uid)}}>답할 일 · {incidentDef(i.id)?.title}　›</button></li>)}
       {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}
       {guide&&<li>{guide}</li>}

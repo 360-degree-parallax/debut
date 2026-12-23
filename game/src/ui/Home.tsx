@@ -16,9 +16,6 @@ import { todayGoal } from '../core/today';
 import { WordReview } from './pulse/WordReview';
 import { pulseView, reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
-import { effectLines, settleView } from '../core/offer-card';
-import { taskMinutes } from '../core/tasks';
-import { durationText } from '../core/offer-card';
 import { F, R } from '../game';
 import { BadgeMark } from './BadgeMark';
 import { followBadge } from './badges';
@@ -41,6 +38,7 @@ import './home.css';
 import {headerLevel,weekTitle,exactWon} from './week-header';
 import {num} from './week-delta';
 import {linkOpen} from '../core/chat';
+import { useHomeChips } from './home-chips';
 
 function ChatChip() {
   return paidMode() ? null : <Tickets />; // 유료판은 대화권이 없음(DEC-189 · 182)
@@ -70,9 +68,9 @@ const ICON = {
 };
 
 // ── 바텀시트(공통) ───────────────────────────────────────
-export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ComponentChildren }) {
+export function Sheet({ label, onClose, children, night }: { label: string; onClose: () => void; children: ComponentChildren; night?: boolean }) {
   return (
-    <ModalSheet class="hm-sheet" label={label} onDismiss={onClose}>
+    <ModalSheet class={'hm-sheet'+(night?' hm-night':'')} label={label} onDismiss={onClose}>
       <header class="hm-sheet-head"><b>{label}</b><button type="button" class="hm-x" aria-label={HT.res.close} onClick={onClose}>×</button></header>
       <div class="hm-sheet-body">{children}</div>
     </ModalSheet>
@@ -174,8 +172,9 @@ export function HeroCard({ hero, onOpen }: { hero: HeroView; onOpen: () => void 
   if(hero.kind==='offer')return <button type="button" class="hm-hero k-offer hm-proposal" data-hero="offer" onClick={onOpen}>
     <span class="hm-proposal-meta"><span>{hero.stamp}</span><small>{hero.kicker}</small></span>
     <b>{hero.title}</b>
+    {hero.info&&<span class="hm-proposal-info">{hero.info}</span>}
     {hero.net&&<span class="hm-proposal-value">{hero.net}</span>}
-    <i aria-label={HT.hero.enter}><Ico d={ICON.arrow}/></i>
+    <i aria-label={HT.detail.put}><Ico d={ICON.arrow}/></i>
   </button>;
   const live = hero.kind === 'incident';
   return (
@@ -248,25 +247,7 @@ function Detail({ title, onBack, children }: { title: string; onBack: () => void
   );
 }
 
-/** 제안 상세: 제목 · 기한 · 정산 · 효과. 「일정에 넣기」는 확인 시트를 거친다(상세를 여는 것만으로는 아무것도 바뀌지 않음). */
-function OfferDetail({ s, hero, problem, onBack, onPut }: { s: GameState; hero: HeroView; problem: string; onBack: () => void; onPut: () => void }) {
-  const job = hero.job!;
-  const view = settleView(s, job, R);
-  const fx = effectLines(s, job, R);
-  return (
-    <Detail title={HT.detail.offer} onBack={onBack}>
-      <div class="hm-offer-art" style={hero.art ? { backgroundImage: `url("${portraitUrl(hero.art)}")` } : undefined}><span class="hm-stamp">{hero.stamp}</span></div>
-      <h3 class="hm-offer-title">{hero.title}</h3>
-      <p class="hm-offer-meta">{[hero.kicker, durationText(taskMinutes(job))].filter(Boolean).join(' · ')}</p>
-      <ul class="hm-lines" aria-label={view.line.label}>{view.detail.map((l) => <li key={l.text} data-tone={l.tone}>{l.text}</li>)}</ul>
-      <ul class="hm-lines">{fx.all.map((l) => <li key={l.text} data-tone={l.tone}>{l.text}</li>)}{fx.xp && <li>{fx.xp}</li>}</ul>
-      {problem && <Notice tone="warning">{problem}</Notice>}
-      <MainBar label={HT.detail.put} disabled={!!problem} onClick={onPut} />
-    </Detail>
-  );
-}
-
-export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: 'offer' } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
+export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
@@ -302,6 +283,7 @@ export interface HomeScreenProps {
 
 export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
+  const chips = useHomeChips(s, p.goRoom);
   const photo = !!p.room && !!p.weekly;
 
 
@@ -337,7 +319,7 @@ export function HomeScreen(p: HomeScreenProps) {
     else if (n.kind === 'pulse' && n.post) setView({ t: 'pulse', id: n.post });
   };
   const openHero = () => {
-    if (hero.kind === 'offer') setView({ t: 'offer' });
+    if (hero.kind === 'offer') { setErr(''); setSheet('put'); } // 상세 화면 없이 바로 확인 시트(DEC-227)
     else if (hero.kind === 'incident') {
       if (hero.room) p.goRoom(hero.room);
       else if (hero.msg) setView({ t: 'mail', id: hero.msg });
@@ -355,8 +337,8 @@ export function HomeScreen(p: HomeScreenProps) {
     <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
     {p.weekly&&<button class="btn-primary" onClick={()=>{setSheet(null);setView({t:'weekly'})}}>주간 일정 보기　›</button>}
   </Sheet>:sheet === 'put' ? (
-      <Sheet label={dropAsk?.title ?? HT.confirm.title} onClose={() => setSheet(null)}>
-        <p class="hm-confirm" data-confirm-put>{err || (dropAsk ? dropAsk.body : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
+      <Sheet night label={dropAsk?.title ?? HT.confirm.title} onClose={() => setSheet(null)}>
+        <p class="hm-confirm" data-confirm-put>{err || p.problem(hero) || (dropAsk ? dropAsk.body : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
         <div class="hm-confirm-acts">
           <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{dropAsk?.cancel ?? HT.confirm.cancel}</button>
           <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? HT.confirm.ok}</button>
@@ -367,8 +349,6 @@ export function HomeScreen(p: HomeScreenProps) {
   let body: ComponentChildren;
   if (view?.t === 'weekly') {
     body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else back()}}>{p.weekly?.(view.half)}</Detail>;
-  } else if (view?.t === 'offer' && hero.job) {
-    body = <OfferDetail s={s} hero={hero} problem={p.problem(hero)} onBack={back} onPut={() => setSheet('put')} />;
   } else if (view?.t === 'mail') {
     const m = s.inbox.find((x) => x.id === view.id);
     const review = m && reviewMail(s,m);
@@ -381,9 +361,9 @@ export function HomeScreen(p: HomeScreenProps) {
     body = <Detail title={HT.detail.brief} onBack={back}><div class="hm-brief-lines">{p.briefing.map((l, i) => <p key={i}>{l}</p>)}</div></Detail>;
   } else if (photo) {
     const weekly=()=>setView({t:'weekly'});
-    body=<PhotoHome s={s} slots={slots} weekly={weekly} run={run} month={()=>p.onNote(true)}
-      urgent={p.cameraRequest?{label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
-        hero.kind==='offer'||hero.kind==='incident'?{label:[hero.stamp,hero.title].filter(Boolean).join(' · '),open:openHero}:undefined}
+    const main=p.cameraRequest?{key:'camera',label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
+      hero.kind==='offer'||hero.kind==='incident'?{key:hero.key,kind:hero.kind==='offer'?'card':'incident',label:(hero.kind==='offer'?[hero.title,hero.info,hero.stamp.split(' · ').at(-1)]:[hero.stamp,hero.title]).filter(Boolean).join(' · '),open:openHero}:undefined;
+    body=<PhotoHome s={s} slots={slots} weekly={weekly} run={run} month={()=>p.onNote(true)} chips={main?[...chips,main]:chips}
       label={p.cta.label}
       disabled={p.cta.disabled} proceed={p.cta.toWeekly?weekly:p.cta.onClick??weekly}/>;
   } else {
@@ -393,6 +373,7 @@ export function HomeScreen(p: HomeScreenProps) {
         <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           <GroupLevel s={s}/>
           <RewardNotice s={s} />
+          {chips.length>0&&<ul class="hm-chips">{chips.map(c=><li key={c.key}><button type="button" data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}</ul>}
           {p.top}
           {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
           {headline}

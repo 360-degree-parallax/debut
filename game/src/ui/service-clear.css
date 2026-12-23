@@ -90,7 +90,7 @@
 }
 .wrap.app .pane-note :is(.bk-title button,.nb-seg button,.bk-paper header,.bk-paper header button,.bk-week header button) {color:var(--fl-plum)}
 .wrap.app .pane-note :is(.bk-title,.bk-paper,.bk-week,.bk-people,.bk-dash,.nb-rec) small,
-.wrap.app .gl-progress :is(span,small),.wrap.app .hm-proposal-value {color:var(--fl-plum-2)}
+.wrap.app .gl-progress :is(span,small) {color:var(--fl-plum-2)}
 .wrap.app .pane-note .bk-crew :is(button,b,small) {color:white}
 .wrap.app .pane-note :is(.nb-seg button.on,.nb-seen em,.bk-paper em,.bk-week em,.bk-dash em,.bk-people em,.bk-shared em,.nb-rec em) {color:var(--fl-violet)}
 /* 밝은 종이 위에 어두운 테마의 흰 글자가 남던 곳 */
@@ -109,7 +109,8 @@
 
 /* 첫 주와 이후의 HOME. 작은 높이에서도 장소와 오늘 할 일을 먼저 볼 수 있게 한다. */
 .wrap.app .home-a .hm-scroll {background:linear-gradient(135deg,#fff8ff,#f2edff 60%,#eefbff)}
-.wrap.app .hm-scroll .hm-hero.hm-proposal {color:var(--fl-plum);background:white;border-color:var(--fl-line)}
+.wrap.app .hm-scroll .hm-hero.hm-proposal {color:var(--fl-ink-night);background:var(--fl-night);border-color:var(--fl-glass-edge)}
+.wrap.app .hm-scroll .hm-hero.hm-proposal :is(.hm-proposal-info,.hm-proposal-value) {color:var(--fl-ink-night-2)}
 .wrap.app .hm-scroll .hm-hero.hm-proposal:before {background:none}
 .wrap.app .hm-detail>header,.wrap.app .hm-sheet-head {background:var(--clear-head);color:var(--fl-plum)}
 @media(min-width:600px) and (orientation:landscape) {
@@ -228,3 +229,9 @@
 .wrap.app .sl-drawer .nb-leaf :is(.sl-person b,.sl-stats strong) {color:var(--fl-plum)}
 .wrap.app .we-room .we-lunch {background:white;color:var(--fl-plum);border:var(--fl-surface-edge)}
 .wrap.app .we-room .we-lunch :is(b,small,span) {color:var(--fl-plum-2)}
+
+/* DEC-227: 카드를 누르면 바로 뜨는 「일정에 넣기」 확인 시트는 어두운 공식 BX */
+.ds-sheet.hm-sheet.hm-night[open]{background:var(--fl-night);color:var(--fl-ink-night);border-color:var(--fl-glass-edge)}
+.wrap.app .hm-night .hm-sheet-head,.wrap.app .hm-night header.hm-sheet-head{background:transparent;color:var(--fl-ink-night)}
+.wrap.app .hm-night :is(.hm-sheet-head b,.hm-x,.hm-confirm){color:var(--fl-ink-night)}
+.wrap.app .hm-night .hm-confirm-acts .btn-secondary{background:var(--fl-glass);color:var(--fl-ink-night);border-color:var(--fl-glass-edge)}

@@ -58,13 +58,20 @@
   },
   "detail": {
     "back": "뒤로",
-    "offer": "들어온 제안",
     "mail": "메일",
     "pulse": "PULSE",
     "brief": "오늘 아침 소식",
-    "put": "일정에 넣기",
-    "putDone": "일정에 넣었어요",
-    "noRoom": "이 제안은 지금 넣을 수 없어요."
+    "put": "일정에 넣기"
+  },
+  "urgent": {
+    "_todo": "codex: 문구 검수. 초안은 Claude(DEC-227)",
+    "chipTalk": "답할 일 · {이름}에게 온 톡",
+    "chipPost": "제안 · {제목}",
+    "today": "오늘",
+    "ceo": "대표",
+    "half": { "am": "오전", "pm": "오후" },
+    "done": "{날} {칸}에 {time} 넣었어요",
+    "noDay": "기한 안에 일정을 넣을 수 있는 평일이 없어요."
   },
   "confirm": {
     "title": "일정에 넣을까요?",
