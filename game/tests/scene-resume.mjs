@@ -52,7 +52,6 @@ try {
       }
       if(mode==='result'){
         s.results.push({id:'test:result',day:7,minute:600,title:'시험 결과',approach:'확인',text:'결과 글',roll:null,changes:[{label:'체력',by:18}],relationNotes:[]});
-        s.pendingResult={id:'test:result',urgent:false};
       }
       if(mode==='role'){const {openRoleMeeting}=await import('/src/core/team.ts');openRoleMeeting(s);s.phase='morning';}
       localStorage.clear();
@@ -140,19 +139,8 @@ try {
   const again=await saved();
   assert.deepEqual([again.manager,again.processed],[grown.manager,grown.processed],'주말 방도 효과는 한 번');
 
-  // ② 결과 창
-  await start('result');
-  const card=p.locator('.rcard.reveal');
-  await card.waitFor();
-  await reload();
-  await card.waitFor();
-  await card.locator('button',{hasText:'확인'}).click();
-  await card.waitFor({state:'detached'});
-  await reload();
-  assert.equal(await card.count(),0);
-
   // ④ 하루 끝: 남은 일이 있으면 두 번, 없으면 한 번
-  const end=p.locator('.ws-actions .mainbtn',{hasText:'하루 마치기'});
+  const end=p.locator('.df-go');
   const sheet=p.locator('.end-day');
   await start('night');
   await end.click(); // 한 번
@@ -161,8 +149,11 @@ try {
   assert.equal(await sheet.locator('[data-end=review]').count(),1);
   assert.equal(await sheet.locator('.end-go').isDisabled(),true,'검수는 넘길 수 없음');
   await shots('endday');
-  // 안내 글은 흰 바탕에서 4.5:1 이상
-  assert.ok(await sheet.locator('li small').first().evaluate(e=>{const l=getComputedStyle(e).color.match(/\d+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return 1.05/(.2126*l[0]+.7152*l[1]+.0722*l[2]+.05)})>=4.5,'안내 글 대비');
+  // 안내 글 · 제목은 실제 시트 바탕에서 4.5:1 이상(어두운 면, DEC-209)
+  for (const q of ['li small','h2','li b'])
+    assert.ok(await sheet.locator(q).first().evaluate(e=>{const lum=c=>{const l=c.match(/[\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((+v+.055)/1.055)**2.4});return .2126*l[0]+.7152*l[1]+.0722*l[2]};
+      const bg=getComputedStyle(e.closest('dialog')).backgroundColor,a=lum(getComputedStyle(e).color),b=lum(bg);
+      return !/, 0\)$/.test(bg)&&(Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;}),'안내 글 대비 '+q);
   await sane('.end-day','하루 끝 확인');
   await p.goBack(); // 시트에서 뒤로 = 닫기
   await sheet.waitFor({state:'detached'});

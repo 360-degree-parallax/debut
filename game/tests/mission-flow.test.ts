@@ -92,7 +92,7 @@ it('3주차 직접 편성, 주별 추첨 고정, 실제 종료 및 다음 주 �
  expect(next.studio!.archive[0]).toContain('안무 집중');
 });
 it('금요일에는 빈 오후만 재촬영에 쓰고, 기존 오전 약속과 오후 예약을 유지한다',()=>{
- const s=start();expect(launch(s,s.studio!,R,true)).toBe(false);
+ const s=start();
  chooseMission(s,'group-video',R);expect(launch(s,s.studio!,R,true)).toBe(false);
  finishIntro(s.studio!);
  const fri=setup(11);fri.studio=s.studio;const w=draft(fri,R);
@@ -126,9 +126,9 @@ it('추첨은 게임 난수와 잔고를 바꾸지 않고 주말을 평일 실�
  expect(s.rng).toBe(rng);
  expect(s.company.balance).toBe(balance);
 });
-it('목표 선택·도입·변경 중에는 주간표 확정 불가, 자유 편성은 허용',()=>{
+it('도입·변경 중에는 주간표 확정 불가, 고르지 않으면 그대로 확정(DEC-210)',()=>{
  const s=start();
- expect(confirmWeek(s,draft(s,R),R)).toBe(false);
+ expect(confirmWeek(structuredClone(s),draft(structuredClone(s),R),R)).toBe(true);
  chooseMission(s,'rest',R);
  expect(confirmWeek(s,draft(s,R),R)).toBe(false);
  finishIntro(s.studio!);

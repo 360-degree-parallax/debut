@@ -45,9 +45,9 @@ export function MeetingScene(p: MeetingSceneProps) {
   }, [hold.paused]);
   return (
     <div ref={root} class={`${hold.paused ? 'ms-held' : 'modal wide'} meeting-scene ms-${p.kind}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} data-kind={p.kind}>
+      {bg && <img class="ms-bg" src={portraitUrl(bg)} alt="" aria-hidden="true" />}
+      <div class="ms-veil" aria-hidden="true" />
       <div class="ms-stage">
-        {bg && <img class="ms-bg" src={portraitUrl(bg)} alt="" aria-hidden="true" />}
-        <div class="ms-veil" aria-hidden="true" />
         {bust && <img class={`ms-bust ${bust.pixel ? 'is-px' : ''}`} src={portraitUrl(bust.src)} alt="" aria-hidden="true" />}
         {p.lineup && <DebutReveal ids={p.lineup}/>}
         {(p.name || p.line) && (

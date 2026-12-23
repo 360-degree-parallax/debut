@@ -96,8 +96,8 @@ export function fillGoal(s:GameState,w:StudioState,R:Rules,mission?:string):Stud
   for(let b=0;b<2;b++){
     for(const id of table[b]??[]){
       // 'vocal' = 넷 모두 보컬 연습(데뷔곡 준비)
-      const view=id==='vocal'?{...s,practiceFocus:Object.fromEntries(s.members.map(m=>[m.id,'vocal' as const]))}:s;
-      const r=assignBlock(view,next,R,b,id==='vocal'?'practice':id);
+      const vocal=id==='vocal'?Object.fromEntries(s.members.map(m=>[m.id,'vocal' as const])):undefined;
+      const r=assignBlock(s,next,R,b,vocal?'practice':id,undefined,undefined,vocal);
       if(!r.error){next=r.next;break}
     }
   }

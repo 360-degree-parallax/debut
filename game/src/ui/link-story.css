@@ -1,0 +1,22 @@
+/* 창 안의 LINK 방: 모양은 link-room.css 그대로, 여기서는 창을 화면에 꽉 채우고 고르는 말 둘레만. */
+.modal.wide:has(.lk-story) { padding:0; }
+.modal.wide:has(.lk-story) .modal-card.modal-card { width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:0; border-radius:0; outline:0; overflow:hidden; background:#150d28; box-shadow:none; }
+.modal .wrap.app.lk-story { display:flex; flex-direction:column; box-sizing:border-box; width:100%; max-width:none; height:100%; min-height:0; margin:0; padding:0 var(--game-right,0px) var(--game-bottom,0px) var(--game-left,0px); background:#150d28; }
+.modal .wrap.app.lk-story main.tabbed { flex:1; min-height:0; height:100%; }
+.modal .lk-story .lks-mark { color:#f6f1ff; font-size:19px; padding:0 8px; }
+.modal .lk-story .lks-day { align-self:center; min-height:44px; display:flex; align-items:center; color:#cdbfe6; font-size:12px; }
+.modal .wrap.app.tab-chat.lk-story .lkx .chat-note { margin:4px auto; max-width:92%; text-align:center; font-size:12px; line-height:1.5; background:none; }
+.modal .wrap.app.tab-chat.lk-story .lkx .lkx-answer-row .lk-chip small { display:block; font-size:11px; font-weight:500; opacity:.75; }
+.modal .wrap.app.tab-chat.lk-story .lkx .chat-result { margin:6px auto 0; text-align:center; font-size:12.5px; font-weight:700; color:#bafffc; opacity:1; background:none; }
+/* 단톡 사건(DEC-213): 왼쪽 네 멤버 얼굴 */
+.wrap.app .lkx-side .lkx-quad { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; }
+.wrap.app .lkx-side .lkx-quad img { width:100%; height:100%; min-height:0; object-fit:cover; object-position:50% 20%; }
+/* DEC-213 사건: 앱의 LINK 탭 안(아래 탭 보임). 말은 답 버튼 바로 위에 쌓음 */
+.inc-talk { display:contents; }
+.wrap.app.tab-chat .lkx.lkx-incident .lks-mark { color:#f6f1ff; font-size:19px; padding:0 8px; }
+.wrap.app.tab-chat .lkx.lkx-incident .lks-day { align-self:center; min-height:44px; display:flex; align-items:center; color:#cdbfe6; font-size:12px; }
+.wrap.app.tab-chat .lkx.lkx-incident .lkx-main .chat-log>:first-child { margin-top:auto; }
+.wrap.app.tab-chat .lkx.lkx-incident .lkx-main .chat-log .bub .txt { font-size:clamp(13.5px,3.5dvh,16px); line-height:1.5; padding:clamp(5px,1.6dvh,8px) 14px; border-radius:16px; }
+.wrap.app.tab-chat:has(.lkx-incident)>nav.mtabs button:disabled { opacity:.4; }
+.wrap.app.tab-chat .lkx.lkx-incident .lkx-main .chat-note { margin:4px auto; max-width:92%; text-align:center; color:#d5c9ea; opacity:1; font-size:clamp(12px,3dvh,14px); line-height:1.5; background:none; }
+.wrap.app.tab-chat .lkx.lkx-incident .lkx-answer-row .lk-chip small { display:block; font-size:11px; font-weight:500; opacity:.75; }

@@ -87,3 +87,7 @@
 /* 낮은 화면(568×320) */
 @media (max-height:430px){.wrap.app .post.mx .mx-days{gap:4px}.wrap.app .post.mx .mx-days button{padding:0 8px;font-size:11px}.post.mx .is-past .mx-head small{display:none}.post.mx .mx-card.is-confirm{padding:5px 10px}.post.mx .is-confirm p{margin:1px 0;font-size:12px}.post.mx .is-confirm .mx-note{display:none}.post.mx .mx-result{display:flex;gap:6px;align-items:baseline}.post.mx .mx-result .mx-gain b{font-size:16px}.post.mx .mx-card.is-mine{padding:4px 10px}}
 @media (max-height:430px){.wrap.app .post.mx .po-top{min-height:44px}.wrap.app .post.mx .po-row{min-height:50px;padding-block:3px}.post.mx .mx-head{padding:5px 10px}.post.mx .mx-body{padding:5px 10px;font-size:12px}.wrap.app .post.mx .mx-draft{min-height:48px;padding:4px 10px}.post.mx .mx-hole{min-height:48px}.post.mx .mx-gain b{font-size:13px}.post.mx .mx-stamp{font-size:24px}}
+/* DEC-213: 답하는 메일의 표시 · 여백(어두운 바탕에서 읽히게) */
+.wrap.app .mx .po-msg .rel .chip { background:#ffffff14; color:#e6def7; border:1px solid #ffffff2e; }
+.wrap.app .mx .mx-card .mx-body { padding-bottom:16px; }
+.wrap.app .post.mx .mx-thread { padding-bottom:10px; }

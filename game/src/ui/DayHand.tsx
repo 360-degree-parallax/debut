@@ -10,7 +10,7 @@ import {roomDay,busyNight} from '../core/weekend-room';
 import {DayScreen} from './DayFlow';
 import {dailyWeek} from '../core/day-flow';
 import {RunA2} from './RunA2';
-import { WorkResult, NightSummary } from './WorkSummary';
+import { WorkResult } from './WorkSummary';
 import { WeekResult } from './WeekResult';
 import { weekCard } from './week-run';
 import {answerRetake,tutScene} from '../core/tutscene';
@@ -58,7 +58,6 @@ import './dayhand.css';
 import { Num, money } from './num';
 import { play } from './sfx';
 import { gateDay } from './VigorGate';
-import { TomorrowPreview } from './TomorrowPreview';
 import { CardBoard, type CardRow } from './CardBoard';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -266,7 +265,7 @@ function ChangeLines({ s, changes, more }: { s: GameState; changes: Change[]; mo
 }
 
 /** 결과 도장 카드(대성공 · 성공 · 실패, 명조 24) + 변화 줄. 장면과 겹치지 않게 호출하는 쪽이 구분선 뒤 18px을 띄움. */
-function ResultBlocks({ s, rows, summary=false }: { summary?:boolean; s: GameState; rows: ReturnType<typeof nightView>['rows'] }) {
+export function ResultBlocks({ s, rows, summary=false }: { summary?:boolean; s: GameState; rows: ReturnType<typeof nightView>['rows'] }) {
   if (!rows.length) return null;
   return (
     <ol class="rblocks">
@@ -337,12 +336,12 @@ function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => vo
   );
 }
 
-/** 밤: 마지막 칸 장면 · 칸마다 결과 도장 + 변화 줄 · 반응 한 줄 · 내일 목표. 주 버튼은 호출하는 쪽. */
-function NightStage({ s }: { s: GameState }) {
+/** 밤 화면이 뜰 때 하루에 한 번 가장 좋은 등급의 소리 */
+function NightSound({ s }: { s: GameState }) {
   const v = nightView(s, R);
   const best = v.rows.some((r) => r.grade === 'great') ? 'great' : v.rows.some((r) => r.grade === 'success') ? 'success' : v.rows.some((r) => r.grade === 'fail' || r.grade === 'botch') ? 'fail' : null;
-  useEffect(() => { if (best) play(best); }, [s.day, best]); // 결과 카드가 보일 때 하루에 한 번(가장 좋은 등급 기준)
-  return <div class="night-tail"><TomorrowPreview s={s} /></div>;
+  useEffect(() => { if (best) play(best); }, [s.day, best]);
+  return null;
 }
 
 /** 첫 이틀 튜토리얼(DEC-114) 아침 안내: 문서 원고 줄 + 처음 놓을 때 짧은 도움말. 새 저장 · 첫 이틀만. */
@@ -704,31 +703,14 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
         {after}
       </>, briefing: lines, guide,
     }} />;
-  } else if (receipt && (s.phase === 'night' || (s.phase === 'running' && !pendingCheckIn(s)))) {
+  } else if (receipt && s.phase === 'running' && !pendingCheckIn(s)) {
     body = <WorkResult key={receipt.id} s={s} c={receipt} run={run} member={home.goMember}/>;
   } else if (s.phase === 'running' && s.running) {
     body = s.studio?.started===s.day ? <RunA2 s={s} run={run} onPick={setPeek}/> : <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
   } else if (s.phase === 'night') {
-    body = (
-      <div class="wf-night">
-        <NightSummary run={run} key={s.day} s={s} member={home.goMember} pending={openCount}
-          room={id=>goRoom ? goRoom(id) : goChat()}
-          tutorialLink={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:null}
-          finish={finishDay}
-          records={completed(s).map(c=>kindOf(c)
-            ? <WorkResult key={c.id} s={s} c={c} run={run} member={home.goMember} history/>
-            : <ResultBlocks key={c.id} s={s} rows={[{id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,top:c.changes.filter(x=>x.label!=='신임'),more:0}]}/>)}>
-        {s.studio?.started===s.day && <StudioLog s={s}/>}
-        <NightStage s={s} />
-        <div class="wf-pad wf-after">
-          <TodoRows rows={todo} />
-          <FixedNight s={s} run={run} goRoom={goRoom} mode="record" />
-          {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
-          {after}
-        </div>
-        </NightSummary>
-      </div>
-    );
+    // DEC-213: 「오늘의 정산」은 없음. 첫 주 밤도 하루 화면
+    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
+      guide={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:undefined}/>;
   } else {
     body = <div class="wf-pad scene-text">{planning ? lines.map((l, i) => <p key={i}>{l}</p>) : null}</div>;
   }

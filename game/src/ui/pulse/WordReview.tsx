@@ -18,6 +18,8 @@ import { showOutcome } from './review-result';
 import type { ReviewOutcome } from './ReviewResult';
 import './word-review.css';
 import './review-cards.css';
+import { trendFeed } from '../../core/pulse-stream';
+import { wrongPhrases } from './phrase-marks';
 
 type Run = (f: (x: GameState) => unknown) => void;
 type Props = { pulseEditor?: boolean; s: GameState; run: Run; uid: string; back: () => void; origin?: string };
@@ -137,11 +139,19 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
         const after = snapshot(x, who);
         const values = before.map((v, i) => ({ label: v.label, from: v.value, to: after[i]!.value })).filter(v => v.from !== v.to);
         const now = trendsView(x, R).map(t => t.word);
-        const rose = now.map((word, i) => ({ word, from: ranks.indexOf(word) < 0 ? null : ranks.indexOf(word) + 1, to: i + 1 })).find(t => t.from === null || t.to < t.from);
         const bonus = x.feed!.bonusPhotos ?? [];
         const shown = cut ? (choice === 'fix' ? approvedRevision(cut.id)?.preview ?? cut.preview : cut.preview)
           : secret && choice === 'fix' ? personalPath('J14', 2) : null;
+        // 고치지 않고 올라간 구절(결과가 나빴을 때 산호색 테두리)
+        const flagged = choice === 'fix' || !plan.publish.fix ? [] : wrongPhrases(plan.original, plan.publish.fix);
+        const feed = trendFeed(x, R);
+        const trends = feed.map(t => ({ word: t.word, posts: t.posts, news: t.news, ids: x.members.filter(m => t.members.includes(m.name)).map(m => m.id) }));
+        // 방금 올린 글이 딸린 낱말 줄은 순위가 그대로여도 밝게
+        const mine = feed.find(t => t.items.some(i => i.kind === 'post' && i.id === post?.id))?.word;
+        const rank = mine === undefined ? -1 : now.indexOf(mine);
+        const trend = rank < 0 ? null : { word: mine!, from: ranks.indexOf(mine!) < 0 ? null : ranks.indexOf(mine!) + 1, to: rank + 1 };
         const outcome: ReviewOutcome = {
+          flagged, trends, members: x.members.map(m => ({ name: m.name })),
           text: (choice === 'fix' ? plan.publish.fix : null) ?? plan.original, image: shown,
           member: plan.member, memberId: plan.memberId, fixed: choice === 'fix',
           asked: asked ? x.members.find(m => m.id === asked)?.name ?? null : null, askedId: asked ?? null,
@@ -149,7 +159,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
           likes: post?.likes ?? 0, lines: post?.lines ?? [], values,
           fans: commentFans(x),
           streak: x.feed!.streak ?? 0, need: R.feed.review.streakPhotos,
-          photo: bonus.length > had ? bonus[bonus.length - 1]! : null, trend: rose ?? null,
+          photo: bonus.length > had ? bonus[bonus.length - 1]! : null, trend,
         };
         showOutcome(outcome);
       }

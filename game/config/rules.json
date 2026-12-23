@@ -229,6 +229,8 @@
       "status": "가안",
       "source": "2026-12-15 · recoveryPoints는 데뷔 후 팀 본업이 3주 연속 그대로일 때 휴식·면담에 참여한 멤버별 약한 본업 한 축에 주는 표시 점수(가안, balance-plan §2.8). 2026-12-15 · firstCareerYear는 데뷔일부터 1년간 보컬·댄스·랩 성장 배율. 24개월 성장과 정산·수상 회귀 검사로 0.9 선정(가안, balance-plan §2.7). prepWeekday = 데뷔 준비 주간(첫 주 뒤 · 데뷔 전, 주말은 매니저 개인 일정이라 멤버 연습 없음)에 연습 성장에 곱하는 평일 보전 배율(사용자 2026-12-14 5차: 평일 성장 올려 보전 1.3 — 시드 60 × 360일 섞기 방식, 주말 휴무 넣고 평가 1 · 2 · 3차 52 · 60 · 35 → 59 · 60 · 55/60, 데뷔 83일 그대로, 1년 안 첫 1위 38 → 49/60, 시상 63 → 65%). 사용자 2026-12-14 밸런스 결정 4차 — fieldFactor.allure 1 → 2.2(현장 · 대외 · 활동 일에서 매혹이 더 크게: 섞기 방식 시드 60 × 360일 SSS 1판 이상 1 → 7판, 연습 위주는 23판 그대로, top은 0.7 그대로). 사용자 2026-12-14 밸런스 결정 — 의욕 계수 at0 0.6 → 0.5 · at100 1.4 → 1.5(의욕이 성장 폭을 더 가름), 매혹은 활동 성장 경로 fieldFactor 1(연습만 innateFactor 0.3), top = 실력이 from(내부) 이상이면 성장에 factor 곱함(SSS가 멀어지게). firstWeek = 첫 주(내부 날 0~6, DAY 1~7)에만 연습 성장에 곱하는 배율(사용자 2026-12-14: 첫 주 성장만 줄이기 — 시작 실력을 낮춰 포텐까지 거리가 커지면 첫 주 등급이 한꺼번에 오르는 것을 막음, 가안). basePerSlot 9 → 11(2026-12-14: 시작 실력을 낮춰 현장 위주 방식이 데뷔 못 하던 것을 되살림, 시드 60 × 방식 3 시뮬 — 현장 위주 데뷔 12 → 60/60 · 섞기 평가 통과 58 · 60 · 56/60). member-potential §9-7 ③ 단순 모델 · 매혹은 타고남 쪽(DEC-063 · 074) 계수는 가안 · 의욕 → 성장 속도(manager-company §8-1: 의욕이 바꾸는 것 = 성장 속도), 의욕 0이면 ×0.6 · 50이면 ×1.0 · 100이면 ×1.4 가안 · DEC-126 (2026-12-12) 시뮬 조정: basePerSlot 4 → 9, 균형 첫 월말 평가 통과 ~40%·데뷔 195일 → 111일로 앞당기려고(평가 목표 41/48/52은 그대로)"
     },
+    "practiceGrowth": { "value": { "mult": 0.5, "drillMult": 1, "tasks": ["train_solo", "train_joint", "train_team4", "train_open", "train_drill", "song_rehearsal", "practice_group", "lesson_ext"], "drillTasks": ["train_drill"] }, "status": "확정", "source": "DEC-215, 사용자 2026-12-23 — 연습 업무의 실력 증가에 곱함. 첫 주(growth.firstWeek)는 건너뜀. 보충 연습 따로 배율(drillMult)은 1(balance-plan §2.15)" },
+    "contentGrowth": { "value": { "mult": 0.5, "tasks": ["pr_fan"], "skills": ["allure"] }, "status": "확정", "source": "DEC-215, 사용자 2026-12-23 — 팬 소통 업무(자체 콘텐츠 · 라이브 방송 · 듀엣 영상)의 매혹 증가에 곱함. 첫 주는 건너뜀(balance-plan §2.15)" },
     "stateDrift": {
       "value": {
         "mental": {
@@ -1868,7 +1870,7 @@
         }
       },
       "status": "가안",
-      "source": "PR #289 주간표 통합 후 연간 활동 점수 약 10% 조정. 신인상 문턱과 인기상 산식 유지. 08-spec/systems/con-05-activity.md §8 연말 시상식(큰 판정): 게임 해마다 day(yearDays 안) 밤에 시상식(data awards). 올해 활동 점수 = 1위 후보 주 × nominee + 1위 주 × win + 음방 출연 × perShow + 올해 늘어난 팬 1000명마다 per1000Fans + 순위 10위 안에 든 주 × bestRankTop10, × (1 ± spread) 주사위. 데뷔 첫 해(rookieYears)는 신인상 문턱(rookieNeed), 아니면 본상 문턱(mainNeed)"
+      "source": "PR #289 주간표 통합 후 연간 활동 점수 약 10% 조정. 신인상 문턱과 인기상 산식 유지. 08-spec/systems/con-05-activity.md §8 연말 시상식(큰 판정): 게임 해마다 day(yearDays 안) 밤에 시상식(data awards). 올해 활동 점수 = 1위 후보 주 × nominee + 1위 주 × win + 음방 출연 × perShow + 올해 늘어난 팬 1000명마다 per1000Fans + 순위 10위 안에 든 주 × bestRankTop10, × (1 ± spread) 주사위. 데뷔 첫 해(rookieYears)는 신인상 문턱(rookieNeed), 아니면 본상 문턱(mainNeed). 연말 신인상 문턱(data/activity.json awards rookieNeed 280/205)은 확정 — DEC-215, 사용자 2026-12-23."
     },
     "incidents": {
       "value": {
@@ -3864,6 +3866,8 @@
   },
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
+    "goalPick": { "value": ["song", "practice", "vocal", "dance", "rap", "joint", "rehearsal", "concept"], "status": "가안", "source": "DEC-210 — 주초에 골라 두는 추천 목표(앞부터). 체력이 낮은 멤버가 있으면 회복이 먼저" },
+    "recommend": { "value": ["duo", "practice", "letter", "joint", "duo"], "status": "가안", "source": "DEC-210 — 「추천으로 채우기」가 월~금에 넣는 기본 순서. 체력이 낮은 멤버가 있으면 그날은 숙소 휴식" },
     "goalBlocks": {
       "value": {
         "default": [["practice"], ["joint"]],
@@ -3884,6 +3888,7 @@
     "toastGapMs": { "value": 500, "status": "가안", "source": "DEC-197 알림 지시 — 알림 사이 약 0.5초" },
     "maxToasts": { "value": 3, "status": "가안", "source": "DEC-197 알림 지시 — 하루 최대 3건, 나머지는 LINK 배지만" }
   },
+  "duoPractice": {"_about": "둘이 연습(DEC-210, src/core/duo-practice.ts). 성장 · 판정은 개인 연습 그대로. 체력은 개인 연습과 teamTask의 중간. 호흡 칸(max)은 콤비와 다른 공개 값.", "growMult": {"value": 0.95, "status": "가안", "source": "DEC-210 — 둘이 연습 하루 성장 배율. 후보 1.0 · 0.95 · 0.9 · 0.85를 잰 추천값(balance-plan §2.14)"}, "lowBonus": {"value": 0.15, "status": "가안", "source": "DEC-210"}, "burstMult": {"value": 1.5, "status": "가안", "source": "DEC-210"}, "max": {"value": 5, "status": "가안", "source": "DEC-210"}, "videoMult": {"value": 1.5, "status": "가안", "source": "DEC-210"}, "firstWeekDay": { "value": 2, "status": "가안", "source": "DEC-214 — 첫 주 수요일(day 2, DAY 3) 하루만 둘이 연습을 고를 수 있음(준희가 가르쳐 주는 날)" }, "teamTask": {"value": "train_team4", "status": "가안", "source": "DEC-210"}},
   "weekBlocks": {
     "milestones": {
       "value": [ { "at": 6, "task": "field_shoot" }, { "at": 12, "task": "field_escort" } ],

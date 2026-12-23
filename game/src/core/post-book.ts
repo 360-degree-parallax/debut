@@ -12,7 +12,7 @@ import { approachOpen, taskDef } from './tasks';
 import { finishTodo } from './todo';
 import { render } from '../text/josa';
 
-export type SlotId = 'fr' | 'n-mt' | 'n-wt' | 'n-fr';
+export type SlotId = 'fr' | 'n0' | 'n1' | 'n2' | 'n3' | 'n4';
 export interface BookSlot { id: SlotId; day: number }
 const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
 
@@ -24,7 +24,7 @@ function baseJob(s: GameState, R: Rules, uid: string): Job | null {
   return proposals(s, R).find((p) => p.job.card === uid)?.job ?? null;
 }
 
-/** 고를 수 있는 날. 이번 주 금요일(아직 금요일 전이고 칸이 비었을 때) · 다음 주 월·화 / 수·목 / 금 중 빈 날. */
+/** 고를 수 있는 날. 이번 주 금요일(아직 금요일 전이고 칸이 비었을 때) · 다음 주 월~금의 빈 날(하루씩). */
 export function bookSlots(s: GameState, R: Rules, uid: string): BookSlot[] {
   const job = baseJob(s, R, uid);
   if (!job) return [];
@@ -34,10 +34,8 @@ export function bookSlots(s: GameState, R: Rules, uid: string): BookSlot[] {
   const w = s.studio;
   if (w?.week === week && s.day % 7 < 4 && !w.calendar[4] && !w.afternoons?.[4] && !taken.has(week * 7 + 4)) out.push({ id: 'fr', day: week * 7 + 4 });
   const fixed = initialCalendar(s, R, week + 1);
-  for (const [id, days] of [['n-mt', [0, 1]], ['n-wt', [2, 3]], ['n-fr', [4]]] as const) {
-    const d = days.find((x) => !fixed[x] && !taken.has((week + 1) * 7 + x));
-    if (d !== undefined) out.push({ id, day: (week + 1) * 7 + d });
-  }
+  for (let d = 0; d < 5; d++)
+    if (!fixed[d] && !taken.has((week + 1) * 7 + d)) out.push({ id: `n${d}` as SlotId, day: (week + 1) * 7 + d });
   return out;
 }
 
@@ -83,7 +81,7 @@ export function bookedView(s: GameState, R: Rules, uid: string): { slot: SlotId;
   const slot = s.post?.cases[uid]?.slot, card = cardOf(s, uid);
   if (!slot || !card) return null;
   const week = Math.floor(slot.day / 7), d = slot.day % 7;
-  const id: SlotId = week === Math.floor(s.day / 7) ? 'fr' : d < 2 ? 'n-mt' : d < 4 ? 'n-wt' : 'n-fr';
+  const id: SlotId = week === Math.floor(s.day / 7) ? 'fr' : `n${d}` as SlotId;
   return { slot: id, ...values(s, R, { task: card.task, approach: slot.approach, members: [...card.members], card: uid }) };
 }
 

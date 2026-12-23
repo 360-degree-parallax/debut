@@ -107,21 +107,22 @@ try {
   await tap('.wb-back-blocks');
   await tap('.wkd-menu summary');
   await tap('.wb-fill');
-  assert.equal(await confirmWeek.getAttribute('data-state'),'pick');
+  // DEC-210: 「추천으로 채우기」는 월~금 다섯 날을 모두 채워 시작 버튼이 됨
+  await game.locator('.wb-overview .wb-cta[data-state=start]').waitFor();
   await tap('[data-home-detail] .pickback');
   assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
   await homeStart.tap();
-  // DEC-196: 평일은 월·화 / 수·목 / 금 카드 세 장
-  assert.deepEqual(await game.locator('.week-art .wkd-day').allTextContents(),['월 · 화','수 · 목','금']);
-  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),3);
+  // DEC-210: 평일은 요일 카드 다섯 장
+  assert.deepEqual(await game.locator('.week-art .wkd-day').allTextContents(),['월','화','수','목','금']);
+  assert.equal(await game.locator('.week-art[data-day]').count(),5);
   const titles=()=>game.locator('.week-art').evaluateAll(cards=>cards.map(c=>c.querySelector('strong:not(.wkd-pickme)')?.textContent??''));
-  for(const block of [1,2]){
+  for(const block of [1,3]){
     const before=await titles();
     await tap('.week-art[data-block="'+block+'"]');
     await tap('.wb-pick .wb-cta:enabled');
     await confirmWeek.waitFor();
     const after=await titles();
-    assert.equal(after.length,3);
+    assert.equal(after.length,5);
     assert.deepEqual(after.filter((_,i)=>i!==block),before.filter((_,i)=>i!==block));
   }
   // 첫 블록에 남은 빈칸까지 채우면 시작 버튼이 됨
@@ -140,7 +141,8 @@ try {
   assert.equal(await game.locator('.week-art[data-day]:enabled').count(),0);
   await tap('.wkd-menu summary');
   await game.getByRole('button',{name:'편성 수정',exact:true}).tap();
-  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),3);
+  // DEC-210: 블록 3개 → 요일 5개
+  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),5);
   await tap('.wkd-menu summary');
   await game.getByRole('button',{name:'수정 마치기',exact:true}).tap();
   const morning=await game.locator('body').evaluate(body=>{

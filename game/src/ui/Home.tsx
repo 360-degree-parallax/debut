@@ -109,7 +109,8 @@ function RewardNotice({ s }: { s: GameState }) {
   );
 }
 
-export function HomeHeader({s,res,onRes,onMenu}: {
+export function HomeHeader({s,res,onRes,onMenu,onCash}: {
+  onCash?:()=>void;
   s:GameState; res:ResView; onRes:()=>void; onMenu:()=>void;
 }) {
   const level=headerLevel(s,R);
@@ -121,9 +122,9 @@ export function HomeHeader({s,res,onRes,onMenu}: {
         <MenuBtn onMenu={onMenu} alert={rewardAlertsOn(s)} />
       </div>
       <div class={'hm-stats' + (paidMode() ? ' solo' : '')}>
-        <button type="button" class="hm-res" data-home-res aria-label={HT.header.resTitle + " · " + "TEAM 그룹 현황"} title={"TEAM 그룹 현황"} onClick={onRes}>
+        <button type="button" class="hm-res" data-home-res aria-label={HT.header.resTitle + " · " + "TEAM 그룹 현황"} title={"TEAM 그룹 현황"} onClick={e=>onCash&&(e.target as Element).closest('[data-cash]')?onCash():onRes()}>
           {level==null?<DDayText r={res.dday}/>:<strong aria-label={'그룹 레벨 '+level}>Lv. {level}</strong>}
-          <span title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
+          <span data-cash title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
         </button>
         <VigorChip/><ChatChip/>
       </div>

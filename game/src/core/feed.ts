@@ -1,3 +1,4 @@
+import {nextFreePost,logKey} from './free-contacts';
 import {pickFanLife,rememberFanLife} from './fan-life';
 import {greetingDay} from './weekly-prologue';
 import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from './pulseStories';
@@ -859,7 +860,20 @@ export function feedNight(st: GameState, R: Rules): string[] {
   const lines = fanNight(st, R, sigs);
   const todayPosts = fs.posts.filter((p) => Math.floor(p.at / 1440) === day).length;
   const want = Math.max(P.fan[0], Math.min(P.fan[1], P.fan[0] + Math.floor(st.group.fandom / 15) + (heat(st, R) >= 1.2 ? 1 : 0)));
-  fanPosts(st, R, Math.max(P.min - todayPosts, Math.min(want, P.max - todayPosts)));
+  let count = Math.max(P.min - todayPosts, Math.min(want, P.max - todayPosts));
+  const story = nextFreePost(st);
+  if (story && count>0 && todayPosts<P.max) {
+    const a=publicName(st,story.author);
+    if (a && !fs.posts.some(p=>Math.floor(p.at/1440)===day && identity(st,p)===a.id)) {
+      const at=abs(st);
+      const post=addPost(st,R,{at,kind:'fan',author:a.id,byline:{name:a.nick,handle:a.handle},
+        photo:null,text:story.text,lines:[...story.lines],replyAt:story.lines.map(()=>at),
+        likes:likesFor(st,R,'fan',1),signal:null});
+      (fs.storyLog??={})[logKey(story.key)]=post.id;
+      count--;
+    }
+  }
+  fanPosts(st,R,count);
   // BUZZ: 오늘 글이 핫게 수보다 적으면 평소 글로 채움
   const todayBuzz = fs.buzz.filter((b) => Math.floor(b.at / 1440) === day).length;
   // 공개 전인 소재의 후기는 평소 글로 미리 풀지 않는다.

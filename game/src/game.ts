@@ -202,6 +202,8 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
     approach: r.auto ? '시한 지남' : r.option.label, text, roll: r.roll, changes: diff(before, snapshot(st, R), R),
     relationNotes: relationNotes(st, r.incident.members.length ? r.incident.members : null),
   });
+  r.incident.card = r.event.id;
+  r.incident.answeredAt = st.day * 1440 + st.minute;
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
   feedOnIncident(st, R, r.def.id, r.incident.members, r.incident.uid); // SNS 신호(DEC-087)
   pressOnIncident(st, R, r.incident, r.option.id); // 기사 대응: 덮기 · 밝히기 · 기다리기(DEC-093)
@@ -431,13 +433,17 @@ export const act = logged({
   pass: (st: GameState, id: string) => passCandidate(st, id, R),
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
-  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } startRun(st); chatPulse(st, R); },
+  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } else if (st.day < 7) openDay(st); startRun(st); chatPulse(st, R); },
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {
     if(st.day===2&&st.firstWeek08?.day3==='retry')return;
     if(st.day===1&&st.firstWeek08?.day2&&st.firstWeek08.day2!=='afternoon')return;
     if(shortIntro(st)&&st.day===0&&!st.opening?.t4?.flags?.['s:d1.group'])return;
+    // 첫 주 금요일 화면의 요일 컷(DEC-213): 마친 날의 한 줄을 남김
+    const flow=st.dayFlow;
+    if(st.day<7&&flow?.day===st.day)flow.cuts=[...flow.cuts.filter(c=>c.day!==st.day),{day:st.day,title:jobLabel(st,R,st.studio?dayJobs(st.studio,st.day%7):[]),
+      skill:gainsSince(st,R,flow.before).skill,popularity:st.group.popularity-flow.before.popularity}];
     if(firstContact(st)&&tutPick(st,R,'night'))return; // 첫날 밤 LINK(준희 첫 연락 · 단톡 초대)를 읽기 전에는 날을 넘기지 않음
     endDayWithBriefing(st);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
@@ -542,7 +548,7 @@ export const act = logged({
     approach: (st: GameState, slot: SlotId, approach: string, member?: string | null) => setApproach(st, slot, approach, R, member),
     clear: (st: GameState, slot: SlotId) => clearSlot(st, slot),
     reroll: (st: GameState) => reroll(st, R),
-    start: (st: GameState) => { const e = startHandDay(st, R); chatPulse(st, R); return e; },
+    start: (st: GameState) => { if (st.day < 7) openDay(st); const e = startHandDay(st, R); chatPulse(st, R); return e; },
     devRedraw: (st: GameState) => devRedraw(st, R),
     devUrgent: (st: GameState) => devUrgent(st, R),
   },
@@ -611,10 +617,14 @@ export const act = logged({
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);
     const rng = new Rng(st.rng);
+    const cash = st.company.balance;
     const r = withRelDelta(st, R, () => {
       const out = chooseIncident(st, uid, opt, rng, R);
       st.rng = rng.state;
       if (out) onIncident(st, out, before);
+      // 기사 「덮는다」처럼 카드 밖에서 나간 돈도 그 자리에 보이게(DEC-213)
+      const card = st.results.at(-1), spent = st.company.balance - cash;
+      if (out && card && spent && !card.changes.some((c) => c.unit === '원')) card.changes.push({ label: '회사 잔고', by: spent, unit: '원' });
       return out;
     });
     syncFixed(st, R); // 급한 사건을 정리한 뒤에야 튜토리얼 LINK(DEC-114)

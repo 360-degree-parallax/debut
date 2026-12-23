@@ -43,7 +43,7 @@ const PW = feedUi.pulse.write;
 export type NewsMode = 'pulse' | 'mail';
 /** 홈 A 하단 탭: PULSE = PULSE · BUZZ 칩, 메일 = 메일 · 기사 칩. mode가 없으면 예전처럼 전체 칩 다섯. */
 const MODE_CHIPS: Record<NewsMode, [Chip, string][]> = { pulse: [['pulse', 'PULSE'], ['buzz', 'BUZZ'], ['news', 'SCOOP']], mail: [['mail', '메일']] };
-export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren; choose?: (inc: GameState['incidents'][number], opt: string) => void; mode?: NewsMode; goPulse?: () => void; /** 검수 메일(POST) → PULSE: 이 검수 카드를 강조 · 스크롤(n이 바뀔 때마다 다시) */ focus?: { uid: string; n: number } | null }) {
+export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp, article }: { s: GameState; run: Run; item: (m: Message) => ComponentChildren; choose?: (inc: GameState['incidents'][number], opt: string) => void; mode?: NewsMode; goPulse?: () => void; /** DEC-213 급한 기사를 그 화면에서 답함 */ article?: { id: string; held: boolean; leave: () => void }; /** 검수 메일(POST) → PULSE: 이 검수 카드를 강조 · 스크롤(n이 바뀔 때마다 다시) */ focus?: { uid: string; n: number } | null }) {
   const chips = mode ? MODE_CHIPS[mode] : CHIPS;
   const [chip, setChip] = useState<Chip>(chips[0]![0]);
   const [sheet, setSheet] = useState(false);
@@ -108,7 +108,7 @@ export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp
   shown.sort((a, b) => rank(a) - rank(b) || b.at - a.at);
 
   const left = officialLeft(s, R);
-  if (mode === 'pulse') return <PulseApp s={s} run={run} focus={focusProp ?? (focus ? { uid: focus, n: 0 } : null)} open={open} choose={choose!} />; // PULSE 승인안(2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글
+  if (mode === 'pulse') return <PulseApp s={s} run={run} focus={focusProp ?? (focus ? { uid: focus, n: 0 } : null)} open={open} choose={choose!} article={article} />; // PULSE 승인안(2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글
   const body = fans ? <Fans s={s} run={run} back={() => setFans(false)} />
     : album ? <Album cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={album === true ? undefined : album} close={() => setAlbum(null)} />
     : cur === 'buzz' ? <BuzzBoard s={s} run={run} />
