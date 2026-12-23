@@ -154,11 +154,11 @@ it('무대 그림은 저장소에 있음',()=>{
   for(const p of Object.values(STAGE_ART))expect(files.some(f=>f.endsWith(p)),p).toBe(true);
 });
 
-it('옛 저장(30판)은 번호만 올려 이어 씀',()=>{
+it('옛 저장(31판)은 번호만 올려 이어 씀',()=>{
   const s=friday();
-  const old=JSON.parse(serialize(s));old.version=30;delete old.fridayBye;
+  const old=JSON.parse(serialize(s));old.version=31;delete old.fridayBye;
   const back=deserialize(JSON.stringify(old));
-  expect([back.version,SAVE_VERSION,byeDue(back)]).toEqual([SAVE_VERSION,31,true]);
+  expect([back.version,SAVE_VERSION,byeDue(back)]).toEqual([SAVE_VERSION,32,true]);
 });
 
 it('글 형식: 네 명 · 두 줄 · 있는 표정 그림 · 선택 셋 · 숨김 값 이름 없음',()=>{

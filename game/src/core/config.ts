@@ -147,8 +147,10 @@ export interface Rules {
     shortformPopularity: number;
     text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; /** 평일 확정을 막는 빈칸 안내({blocks} = 「월 · 화 빈칸 3칸」) */ gap: string; desc: Record<string,string> } };
   studio: StudioRules;
+  /** DEC-225 팀 기록(가안). 엔진은 team-record.ts. */
+  teamRecord: { floor: number };
   /** DEC-203 주말 = 매니저의 방(가안). 엔진은 weekend-room.ts. '' = 소식 없는 주말 */
-  weekendRoom: { rotation: string[]; xp: {outing:number;meeting:number;study:number} };
+  weekendRoom: { rotation: string[]; xp: {outing:number;meeting:number;study:number}; firstXp: {outing:number;meeting:number} };
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
   /** DEC-216 전화 카드(가안). 엔진은 call-cards.ts. */
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
@@ -442,10 +444,11 @@ export const RULES: Rules = {
   callCards: Object.fromEntries(Object.entries(r.callCards).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['callCards'],
   fridayBye: Object.fromEntries(Object.entries(r.fridayBye).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['fridayBye'],
   weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
-  weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp) },
+  weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp), firstXp: v<{outing:number;meeting:number}>(r.weekendRoom.firstXp) },
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
+  teamRecord: { floor: v<number>(r.teamRecord.floor) },
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],
   concert: Object.fromEntries(Object.entries(r.concert).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ConcertRules,

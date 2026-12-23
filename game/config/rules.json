@@ -3869,7 +3869,8 @@
   },
   "weekendRoom": {
     "rotation": {"value": ["out-0", "out-1", "out-2", "route", "out-3", "", "out-0", "health", "out-1", "coach", "out-2", "negotiate", "out-3"], "status": "가안", "source": "DEC-203 2026-12-22: 가게를 차례로, 공부 소식은 가끔, 빈 주말 하나"},
-    "xp": {"value": {"outing": 0.4, "meeting": 0.6, "study": 1.0}, "status": "확정", "source": "DEC-207 2026-12-22 사용자: 주말이 한 번으로 줄어 한 번에 오르는 양을 두 배로(가게 · 사람 · 공부). 첫 주말(DAY 6 · 7)은 weekPlan의 outingXp · meetingXp · studyXp 그대로"}
+    "xp": {"value": {"outing": 0.4, "meeting": 0.6, "study": 1.0}, "status": "확정", "source": "DEC-207 2026-12-22 사용자: 주말이 한 번으로 줄어 한 번에 오르는 양을 두 배로(가게 · 사람 · 공부). 첫 주말(DAY 6 · 7)의 가게 · 사람은 firstXp"},
+    "firstXp": {"value": {"outing": 0.8, "meeting": 0.9}, "status": "확정", "source": "DEC-230 2026-12-23 사용자"}
   },
   "callCards": {
     "_about": "DEC-216 전화에서 손에 드는 카드(core/call-cards.ts). 값은 모두 가안",
@@ -3906,6 +3907,9 @@
     "maxToasts": { "value": 3, "status": "가안", "source": "DEC-197 알림 지시 — 하루 최대 3건, 나머지는 LINK 배지만" }
   },
   "duoPractice": {"_about": "둘이 연습(DEC-210, src/core/duo-practice.ts). 성장 · 판정은 개인 연습 그대로. 체력은 개인 연습과 teamTask의 중간. 호흡 칸(max)은 콤비와 다른 공개 값.", "growMult": {"value": 0.95, "status": "가안", "source": "DEC-210 — 둘이 연습 하루 성장 배율. 후보 1.0 · 0.95 · 0.9 · 0.85를 잰 추천값(balance-plan §2.14)"}, "lowBonus": {"value": 0.15, "status": "가안", "source": "DEC-210"}, "burstMult": {"value": 1.5, "status": "가안", "source": "DEC-210"}, "max": {"value": 5, "status": "가안", "source": "DEC-210"}, "videoMult": {"value": 1.5, "status": "가안", "source": "DEC-210"}, "firstWeekDay": { "value": 2, "status": "가안", "source": "DEC-214 — 첫 주 수요일(day 2, DAY 3) 하루만 둘이 연습을 고를 수 있음(준희가 가르쳐 주는 날)" }, "teamTask": {"value": "train_team4", "status": "가안", "source": "DEC-210"}},
+  "teamRecord": {
+    "floor": { "value": 0.12, "status": "가안", "source": "DEC-225 — 팀 기록 포스터는 0%라도 아래 12%는 색이 보임(옆 숫자는 진짜 %)" }
+  },
   "weekBlocks": {
     "milestones": {
       "value": [ { "at": 6, "task": "field_shoot" }, { "at": 12, "task": "field_escort" } ],

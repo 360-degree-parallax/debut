@@ -78,23 +78,26 @@ export function WeekBlocks(p:WeekBlocksProps){
   const [block,openBlock]=useState(-1);
   const [error,setError]=useState('');
   const [help,setHelp]=useState(false);
-  // DEC-219: 열흘 전 화면의 「이번 주에 … 보기」 — 첫 빈 칸(없으면 열린 칸)을 그 활동 탭으로
-  const [start,setStart]=useState<number>();
+  // 다른 화면이 고를 칸을 미리 정해 열 때(DEC-219 열흘 전 = 탭, DEC-225 팀 기록 = 날과 활동)
+  const [start,setStart]=useState<number>(),[want,setWant]=useState<string>();
   useEffect(()=>{
     const take=()=>{
       const k=takeWeekPick();
       if(!k)return;
-      const open=BLOCKS.map((_,b)=>blockView(s,w,R,b)).filter(v=>!v.past&&!v.fixed);
-      const to=open.find(v=>v.empty>0)??open[0];
-      if(to){setStart(k==='pop'?4:2);openBlock(to.index)}
+      const open=BLOCKS.map((_,b)=>({b,v:blockView(s,w,R,b)})).filter(x=>!x.v.past&&!x.v.fixed);
+      const to=typeof k==='object'?open.find(x=>x.b===k.day):open.find(x=>x.v.empty>0)??open[0];
+      if(!to)return;
+      if(typeof k==='object')setWant(k.act);else setStart(k==='pop'?4:2);
+      openBlock(to.b);
     };
     addEventListener(WEEK_PICK_EVENT,take);
     take();
     return ()=>removeEventListener(WEEK_PICK_EVENT,take);
   },[s,w]);
   useBack('today',block>=0?()=>openBlock(-1):undefined,3);
-  if(block>=0)return <WeekPick s={s} w={w} b={block} start={start} back={()=>{setStart(undefined);openBlock(-1)}}
-    assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);setStart(undefined);openBlock(-1);return ''}}/>;
+  const closeBlock=()=>{setStart(undefined);setWant(undefined);openBlock(-1)};
+  if(block>=0)return <WeekPick s={s} w={w} b={block} start={start} want={want} back={closeBlock}
+    assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);closeBlock();return ''}}/>;
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);

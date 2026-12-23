@@ -5,23 +5,17 @@ import { R } from '../game';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { isDebuted } from '../core/notebook';
 import { tierNow } from '../core/recognition-state';
-import { recognitionText } from './team-road-text';
-import { available } from '../core/studio';
 import { growth } from '../core/team-growth';
-import { goalViews, memberDetail, memberRel } from './notebook-view';
+import { memberDetail, memberRel } from './notebook-view';
 import { memberColor } from './vn-logic';
 import { portraitUrl } from './Face';
 import { FaceCrop } from './DayParts';
 import { TeamGrowth } from './TeamGrowth';
 import { MemberTakes } from './MemberTakes';
 import { MemberPage } from './Notebook';
-import { Operations } from './NotebookBook';
 import { SharedScenes } from './BookPages';
 import { evalClock } from '../core/today';
 import { num } from './week-delta';
-import { TeamResources } from './Home';
-import { resView } from './home-view';
-import { StudioMeter } from './Studio';
 import { skillDetail } from './practice-result';
 import { TEAM, bigArt, cardArt, fill, goalBars, highlight, skillGains, type TeamNav } from './team-view';
 
@@ -220,32 +214,3 @@ export function TeamCompare({ s, run, nav, focus, choose }: { s: GameState; run:
 }
 
 /** 이번 달 목표: 월간 목표 · 대표 보고 · 목표 장부 · 그룹 현황 */
-export function TeamGoals({ s, nav, openWeek }: { s: GameState; nav: TeamNav; openWeek?: () => void }) {
-  const G = TEAM.goals;
-  const goals = goalViews(s, R), visible = goals.filter((x) => !x.locked);
-  const rank = tierNow(s, R);
-  return <div class="t1-scroll nb-body t1-old t1-goals" data-scroll="goals">
-    <h2>{G.title}</h2>
-    <Operations s={s} page={1} openWeek={openWeek} />
-    <section class="t1-box">
-      <header><b>{G.group}</b><button data-team-resources onClick={() => nav.go('resources')}>{G.resources}　›</button></header>
-      <p>{s.group.name}　·　{fill(G.people, { n: s.members.length })}　·　{isDebuted(s) ? M.active : M.preparing}</p>
-      <div class="t1-nums"><span>{M.pop}<b>{Math.round(s.group.popularity)}</b></span><span>{M.fandom}<b>{Math.round(s.group.fandom)}</b></span>
-        <span>{M.recog}<b>{fill(M.recogStep, { n: rank + 1, max: R.recognition.gates.length })}</b></span></div>
-      {s.naming?.fandomName && <p>{G.fandomName}　{s.naming.fandomName}</p>}
-      <p class="t1-muted">{recognitionText(s)}</p>
-    </section>
-    <section class="t1-box">
-      <header><b>{G.ledger}</b><small>{visible.filter((x) => x.done).length} / {visible.length}</small></header>
-      {visible.map((x) => <div key={x.id} class="tm-goal"><em>{x.done ? '✓' : '○'}</em>{x.label}</div>)}
-      {visible.length < goals.length && <p class="t1-muted">{fill(G.later, { n: goals.length - visible.length })}</p>}
-    </section>
-  </div>;
-}
-
-export function TeamRes({ s, back, company, members, manager }: { s: GameState; back: () => void; company: () => void; members: () => void; manager: () => void }) {
-  return <div class="t1-scroll nb-body t1-old" data-scroll="res">
-    <TeamResources s={s} res={resView(s, R)} back={back} company={company} members={members} manager={manager} />
-    {available(s, R) && <StudioMeter s={s} />}
-  </div>;
-}
