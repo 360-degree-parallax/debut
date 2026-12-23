@@ -1,8 +1,11 @@
 import { newStoryGame } from '../src/game';
+import { sceneCue } from '../src/ui/scene-music';
 import cfg from '../data/bgm.json';
 // 배경음 순수 부분: 상황 → 곡, 없는 곡 대체, 형식 고르기, 크기 보정.
 import { describe, expect, it } from 'vitest';
 import { introCue, isMusicFile, leadMember, memberSituation, clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
+
+const UI = import.meta.glob(['../src/ui/**/*.tsx'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 
 describe('bgm', () => {
   it('모든 상황에 서로 다른 전용 곡, 빠지면 일상 또는 타이틀', () => {
@@ -91,6 +94,22 @@ describe('멤버 테마 상황', () => {
     expect(isMusicFile('audio/theme-doha.ogg')).toBe(true);
     expect(isMusicFile('audio/jingle/j-news.ogg')).toBe(false);
     expect(isMusicFile('audio/archive/test.mp3')).toBe(false);
+  });
+});
+
+describe('전체 화면 장면의 배경음(자리표)', () => {
+  it('표의 곡은 모두 있는 상황', () => {
+    for (const [key, sit] of Object.entries(cfg.scenes)) expect(Object.keys(cfg.map), key).toContain(sit);
+  });
+  it('무대 화면은 무대 곡, 발표 직전은 끝나지 않는 평가 곡, 탈퇴는 밤 곡', () => {
+    for (const k of ['show-live', 'rank-encore', 'concert-song', 'masked-record', 'grad-stage'] as const) expect(sceneCue(k)).toBe('stage');
+    for (const k of ['show-backstage', 'rank-draw', 'concert-call'] as const) expect(sceneCue(k)).toBe('evaluation');
+    for (const k of ['exit-talk', 'exit-leave'] as const) expect(sceneCue(k)).toBe('night');
+  });
+  it('표의 장면은 모두 화면에서 쓰임', () => {
+    const src = Object.values(UI).join('\n');
+    const built = /^(show-|concert-(high|mid|low|cancelled)$)/; // `show-${step}` · `concert-${결과}`로 만들어 씀
+    for (const k of Object.keys(cfg.scenes)) if (!built.test(k)) expect(src, k).toMatch(new RegExp(`['"]${k}['"]`));
   });
 });
 

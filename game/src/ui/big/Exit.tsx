@@ -1,6 +1,8 @@
 // 떠나려는 멤버(DEC-221 UC5x 밤 · UA5x 답 · UB5x 남은 뒤). 판정 · 값은 core/exit 그대로. 어느 답이 맞는지 표시하지 않는다.
 // 웃는 그림을 쓰지 않음: 멤버마다 무던한 그림 한 장(NIGHT). 사진은 남기로 한 뒤에만, 실제로 얻은 것에서.
 import { useState } from 'preact/hooks';
+import { memberSituation } from '../bgm';
+import { useSceneMusic } from '../scene-music';
 import { exitView } from '../../core/exit';
 import { given } from '../../core/talk';
 import { act, R } from '../../game';
@@ -33,6 +35,8 @@ export function ExitScreen({ s, run }: { s: GameState; run: Run }) {
   const v = exitView(s, R);
   const id = s.life?.exit?.member ?? '';
   const [sat, sit] = useState(false);
+  const stay = v?.step === 'done' && v.result !== 'leave'; // 남기로 한 뒤에는 그 멤버의 테마 곡
+  useSceneMusic(!v ? null : stay ? 'exit-stay' : v.step === 'done' ? 'exit-leave' : 'exit-talk', stay ? memberSituation(id) : undefined);
   if (!v) return null;
   if (v.step === 'done') return v.result === 'leave' ? <Gone s={s} v={v} run={run} id={id} /> : <Stayed s={s} v={v} run={run} id={id} />;
   if (v.step === 'talk' && !sat) return <Night v={v} id={id} sit={() => sit(true)} />;

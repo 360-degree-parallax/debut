@@ -1,7 +1,7 @@
 # DEBUT 오리지널 배경음
 
 ## 지금 목록 (2026-12-23, DEC-232)
-배경음 16곡 + 징글 14개. 아래의 옛 기록과 다르면 이 절이 맞다. 옛 배경음 30곡은 모두 바뀌거나 빠졌고 징글 14개만 옛 것이다.
+배경음 16곡 + 징글 14개. 아래의 옛 기록과 다르면 이 절이 맞다. 옛 배경음 30곡과 옛 징글 14개는 모두 바뀌거나 빠졌다.
 
 악보 · 연주 · 믹싱 원본은 1차 6곡 [tracks.py](../../../07-ideation/bgm-renewal/tracks.py)(타이틀 악보는 같은 폴더 render.py), 2차 10곡 [tracks2.py](../../../07-ideation/bgm-renewal/tracks2.py). 까닭은 [기획](../../../07-ideation/bgm-renewal/README.md). 모두 −17.2 LUFS, ogg Opus 96 kbps + mp3 128 kbps, 전체 구간 반복. 원본과 ogg는 44.1 kHz 표본 수가 같다.
 
@@ -23,6 +23,15 @@
 | theme-taegeon | Upright Piano KW + 나일론 기타 | 78 | 99.99 | 4409387 | 6.6 |
 | theme-doha | Upright Piano KW + 클라리넷 | 72 | 108.87 | 4801341 | 5.9 |
 | theme-junhee | Upright Piano KW + 일렉 기타 · 베이스 + 셰이커 · 스네어 | 116 | 82.95 | 3658265 | 5.5 |
+
+### 징글 14개
+원본은 [jingles.py](../../../07-ideation/bgm-renewal/jingles.py). −16 LUFS, ogg Opus 64 kbps + mp3 96 kbps. 이름과 울리는 순간은 예전 그대로이고(`src/ui/jingle-map.ts`), 길이는 예전과 거의 같거나 짧다(첫 무대 연출이 징글 시각을 초로 맞춰 둠).
+
+- 그랜드 + 현(필요하면 밴드): debut-fanfare 4.8초 · first-place 5.3 · comeback 4.4 · eval-reveal 4.9 · chapter 4.9 · memory 5.5 · suspense 4.6
+- 업라이트(기타 · 피치카토 · 마림바 조금): day-start 4.0 · day-end 6.1 · week-start 4.4 · contract 4.2 · small-win 2.9 · soft-fail 3.7 · news 3.2
+
+### 장면마다 어느 곡인가
+기본 상황은 `src/ui/bgm.ts` `situationOf`, 전체 화면 장면은 `data/bgm.json` `scenes`(자리표). 까닭은 [기획 §6-1](../../../07-ideation/bgm-renewal/README.md).
 
 권리: Salamander V3 = CC BY 3.0(Alexander Holm, 표기 필수). [Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) · [Spanish Classical Guitar](http://freepats.zenvoid.org/Guitar/acoustic-guitar.html) · [VSCO 2 CE](https://versilian-studios.com/vsco-community/) · [Finger Bass YR](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html) · [Electric Guitar FSBS](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) · [Synthesizer Percussion](https://freepats.zenvoid.org/Percussion/electric-percussion.html) = CC0. 게임 안 고지는 설정 「음악 제작진과 라이선스」.
 

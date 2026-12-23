@@ -49,6 +49,17 @@
     "member-T03": ["theme-doha"],
     "member-T20": ["theme-junhee"]
   },
+  "scenes": {
+    "show-seat": "field", "show-locker": "tense", "show-backstage": "evaluation", "show-live": "stage", "show-pick": "stage", "show-cut": "stage", "show-board": "report", "show-article": "title", "show-done": "report",
+    "rank-draw": "evaluation", "rank-win": "title", "rank-encore": "stage", "rank-lose": "report",
+    "act-settle": "report", "act-award": "stage", "act-release": "title", "act-fansign": "rest",
+    "concert-song": "stage", "concert-call": "evaluation", "concert-greet": "title", "concert-high": "title", "concert-mid": "night", "concert-low": "night", "concert-cancelled": "tense",
+    "sports-invite": "meeting", "sports-live": "practice", "sports-result": "field",
+    "masked-offer": "meeting", "masked-record": "stage", "masked-leak": "tense", "masked-air": "rest",
+    "exit-talk": "night", "exit-leave": "night", "exit-stay": "title",
+    "year": "title", "grad-road": "title", "grad-stage": "stage", "grad-photo": "title", "grad-date": "night",
+    "song-seat": "stage", "song-read": "night"
+  },
   "memberThemes": { "T01": "member-T01", "T02": "member-T02", "T03": "member-T03", "T20": "member-T20" },
   "loops": {
     "call": { "ogg": { "samples": 4209365, "rate": 44100 } },
