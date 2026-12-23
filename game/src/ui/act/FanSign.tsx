@@ -64,7 +64,7 @@ export function FanSign({ s, run }: { s: GameState; run: Run }) {
       const [x, y, r] = CARD_AT[i % CARD_AT.length]!, card = CARD_ART[m.id];
       return <button key={m.id} type="button" class={'ax-member' + (shown?.member === m.id ? ' on' : over === m.id ? ' over' : '')} data-give={m.id}
         disabled={!!shown || done} style={{ ...at(x, y, 132, 250, r), '--c': colorOf(m.id) }} onClick={() => give(m.id)}>
-        <i style={{ backgroundImage: cssUrl(card?.[0] ?? vnBust(m.id)?.src ?? standArt(m.id)), backgroundPosition: card?.[1] ?? '50% 0' }} />
+        <i style={{ backgroundImage: cssUrl(card?.[0] ?? vnBust(m.id, undefined, undefined, undefined, 'fansign')?.src ?? standArt(m.id, 'fansign')), backgroundPosition: card?.[1] ?? '50% 0' }} />
         <span style={fs(22)}>{m.name}</span>
       </button>;
     })}

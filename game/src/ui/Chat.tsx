@@ -457,7 +457,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const close = () => setSub(null);
     return (
       <section class={embedded ? 'chat lkx lkx-embed' : 'phone pane pane-chat chat lkx'}>
-        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets back={close} dev={false} />}</div>
+        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets s={s} run={run} back={close} dev={false} />}</div>
       </section>
     );
   }

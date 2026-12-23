@@ -103,7 +103,7 @@ export function Trophy({ h }: { h: number }) {
 }
 
 function Face({ id, x, y, size }: { id: string; x: number; y: number; size: number }) {
-  return <span class="rk-face" data-face={id} style={{ ...at(x, y, size, size), '--c': color(id) } as never} aria-hidden="true"><img src={portraitUrl(bustArt(id))} alt="" /></span>;
+  return <span class="rk-face" data-face={id} style={{ ...at(x, y, size, size), '--c': color(id) } as never} aria-hidden="true"><img src={portraitUrl(bustArt(id, 'concert'))} alt="" /></span>;
 }
 
 // ── 목록(지금까지 컬렉션이 보여 주던 것 그대로) ─────────────────
@@ -212,7 +212,7 @@ function Rise({ s, e, jacket, from, to, done }: { s: GameState; e: AlbumEntry; j
       <Disc x={300} y={232} r={190} shares={shares} seed={albumKey(e)} jacket={jacket} tier={from} />
       <div class="rk-wipe"><Disc x={300} y={232} r={190} shares={shares} seed={albumKey(e)} jacket={jacket} tier={to} /></div>
       <i class="rk-slash" style={at(292, -10, 6, 480)} aria-hidden="true" />
-      <img class="rk-bust" style={at(670, 196, 300, 300)} src={portraitUrl(bustArt(lead))} alt="" aria-hidden="true" />
+      <img class="rk-bust" style={at(670, 196, 300, 300)} src={portraitUrl(bustArt(lead, 'concert'))} alt="" aria-hidden="true" />
       <h2 class="rk-risetitle" style={at(540, 54, 440)}>{fill(text.rise.title, { 대상: text.rise.color[to]! })}</h2>
       <p class="rk-lab" style={at(542, 128, 430)}>{fill(text.rise.sales, { name: e.name })}</p>
       <p class={'rk-risenum t' + to} style={at(540, 150)}><b>{num(borderNeeds(R)[to - 1]!)}</b> <span>{text.rise.over}</span></p>

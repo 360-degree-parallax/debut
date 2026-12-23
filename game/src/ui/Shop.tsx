@@ -1,4 +1,7 @@
 import { Wardrobe } from './Wardrobe';
+import { freshOutfits } from '../core/wardrobe';
+import type { GameState } from '../core/model';
+import { HOME_EVENT } from './ScenePause';
 import type { ComponentChildren } from 'preact';
 import { useBack } from './navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -28,7 +31,7 @@ function ProductConfirm({title,close,children,scene}:{scene:'pass'|'topup';title
 type Shelf = 'pass'|'packs'|'look';
 let lastShelf: Shelf = 'pass';
 
-export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;tickets?:boolean;attend?:()=>void}) {
+export function Shop({back,dev,attend,tickets,s,run}: {back:()=>void;dev:boolean;tickets?:boolean;attend?:()=>void;s:GameState;run:(f:(x:GameState)=>unknown)=>void}) {
   const [shelf,setShelf] = useState<Shelf>(tickets ? 'packs' : lastShelf);
   const w = useWallet();
   const date = useWalletDate();
@@ -43,7 +46,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
   const daily = dailyDue(w,date,WR);
   const toggle = (id:string) => { setPanel(panel===id?'':id); setNotice(''); };
   function choose(next:Shelf) {
-    if (!tickets) lastShelf=next;
+    if (!tickets && next!=='look') lastShelf=next; // 의상은 전체 화면이라 다음에 STORE를 열 때 바로 뜨지 않게
     setShelf(next);
     setPanel('');
     setNotice('');
@@ -100,7 +103,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
     <div class="store-grid">
       <nav aria-label="스토어 분류">
         {([['pass','매니저 패스'],['packs','LINK 대화권'],['look','코스튬 상점']] as const).map(([key,label])=>
-          <div key={key} class="sh-sec"><button aria-pressed={shelf===key} onClick={()=>choose(key)}>{label}</button></div>)}
+          <div key={key} class="sh-sec"><button aria-pressed={shelf===key} onClick={()=>choose(key)}>{label}{key==='look' && freshOutfits(s).length>0 && <i class="wr-dot" aria-label="새 옷"/>}</button></div>)}
         <div class="sh-sec daily-entry">
           <button class="scene" onClick={attend ?? (()=>setLocalCalendar(true))}>출석 도장
             <small>{view.todayDone?'✓ 완료':'오늘 활력 +'+vigor}</small></button>
@@ -131,7 +134,7 @@ export function Shop({back,dev,attend,tickets}: {back:()=>void;dev:boolean;ticke
           }}>{T.dev} +{p.amount+p.bonus}장</button>}
         </ProductConfirm>)}
       </div>}
-      {shelf==='look' && <Wardrobe/>}
+      {shelf==='look' && <Wardrobe s={s} run={run} close={()=>setShelf(lastShelf)} goStory={()=>{setShelf(lastShelf);dispatchEvent(new Event(HOME_EVENT))}}/>}
       </div>
     </div>
   </div>;

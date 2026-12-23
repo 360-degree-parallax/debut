@@ -5,6 +5,7 @@ import artJson from '../../data/vn-art.json';
 import dialogueJson from '../../data/dialogue-art.json';
 import { hasArt } from '../art';
 import { expressionFile } from './illust';
+import { dress } from './wear';
 
 export interface DialogueArt {
   backgrounds: Record<string, { name?: string; asset: string }>;
@@ -30,14 +31,14 @@ export function vnBg(key: string | undefined, has: Has = hasArt, cfg: Cfg = CFG)
 }
 export interface VnBust { src: string; /** 도트 상반신(정수배로 키움 · pixelated) */ pixel: boolean }
 /** 대사 원문 표정, 장면 별칭, 인물별 픽셀 표정, 기본 표정 순으로 조회한다. */
-export function vnBust(who: string, mood?: string, has: Has = hasArt, cfg: Cfg = CFG): VnBust | null {
+export function vnBust(who: string, mood?: string, has: Has = hasArt, cfg: Cfg = CFG, scene?: string): VnBust | null {
   if (!who || who === 'manager') return null;
   const s = cfg.art.standing[who];
   if (s) {
     const tries = [mood, mood ? cfg.moodAlias[mood] : undefined, expressionFile(who, mood), s.default];
     for (const m of tries) {
       const p = m ? s.expressions[m] : undefined;
-      if (p && has(p)) return { src: p, pixel: true };
+      if (p && has(p)) return { src: dress(p, scene), pixel: true };
     }
   }
   return null;
