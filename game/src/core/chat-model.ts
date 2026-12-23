@@ -55,6 +55,8 @@ export interface ChatCall {
   cursor?:number;
   receipt?:boolean;
   seconds?:number;
+  /** DEC-216 답한 뒤 바뀐 값(통화 화면의 두 불빛 · 능력 막대). skill은 실제로 오른 만큼만. */
+  gain?:{c:number;r:number;g:number;card?:'activity'|'ability';skill?:{id:string;from:number;to:number}};
   id: string;
   member: string;
   script: string;
@@ -97,6 +99,8 @@ export interface MemberArcState {
 }
 
 export interface ChatState {
+  /** DEC-216 최근에 쓴 활동 카드(같은 카드가 되풀이되지 않게) */
+  cardLog?: { key: string; day: number }[];
   sceneRng?:number;
   sceneNext?:{room:string;day:number;text:string;source:string}[];
   callbacks?: ChatCall[];

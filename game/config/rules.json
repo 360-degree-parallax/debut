@@ -3857,6 +3857,15 @@
     "rotation": {"value": ["out-0", "out-1", "out-2", "route", "out-3", "", "out-0", "health", "out-1", "coach", "out-2", "negotiate", "out-3"], "status": "가안", "source": "DEC-203 2026-12-22: 가게를 차례로, 공부 소식은 가끔, 빈 주말 하나"},
     "xp": {"value": {"outing": 0.4, "meeting": 0.6, "study": 1.0}, "status": "확정", "source": "DEC-207 2026-12-22 사용자: 주말이 한 번으로 줄어 한 번에 오르는 양을 두 배로(가게 · 사람 · 공부). 첫 주말(DAY 6 · 7)은 weekPlan의 outingXp · meetingXp · studyXp 그대로"}
   },
+  "callCards": {
+    "_about": "DEC-216 전화에서 손에 드는 카드(core/call-cards.ts). 값은 모두 가안",
+    "need": {"value": 2, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로"},
+    "skillByScript": {"value": {"call_night_talk": "mind", "call_cant_sleep": "mind", "call_homesick": "mind", "call_after_fight": "mediate", "call_good_news": "coach"}, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로"},
+    "activity": {"value": {"rel": {"r": 2}, "eff": {"me": 1}}, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 기본 답(관계 2점 + 작은 상태 효과)과 비슷한 크기, 신뢰도 위주"},
+    "ability": {"value": {"rel": {"c": 2}, "eff": {"me": 1}}, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 호감도 위주"},
+    "repeatDays": {"value": 3, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 같은 멤버에게 같은 갈래 활동 카드를 다시 내기까지 날 수"},
+    "max": {"value": 5, "status": "확정", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 손은 최대 5장"}
+  },
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
     "goalBlocks": {
