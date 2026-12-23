@@ -1,5 +1,5 @@
 /* DEC-199 승인 시안(PT · PD · PU, 993×459)의 치수. --k = 시안 1px. 가로 전용, FANLIGHT 색. */
-.wrap.app.tab-pulse, .wr.rc, .rr { --k:min(.1007vw, .2179vh); --pu-nav:max(44px, calc(var(--k) * 47)); }
+.wrap.app.tab-pulse, .wr.rc, .rr { --k:min(calc((100vw - var(--game-left, 0px) - var(--game-right, 0px)) * .001007), .2179vh); --pu-nav:max(44px, calc(var(--k) * 47)); }
 .wrap.app.tab-pulse>.sbar, .wrap.app.tab-pulse>.sbar.hm-head.ux-head { display:none; }
 .wrap.app.tab-pulse:not(.solo-wrap) { background:var(--fl-night); max-width:none; }
 .wrap.app.tab-pulse:not(.solo-wrap) main.tabbed { background:var(--fl-night); }
