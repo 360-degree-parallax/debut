@@ -43,7 +43,7 @@ function Night({ v, id, sit }: { v: View; id: string; sit: () => void }) {
   const art = NIGHT[id];
   return (
     <Big cls="bx life-exit" label={v.title} bg={{ art: ROOF, shade: 'linear-gradient(#120c24c0,#120c24e8)' }}>
-      <i class="bx-art" style={{ ...at(150, 0, 843, 459), backgroundImage: 'linear-gradient(90deg,#120c24,transparent 24%),linear-gradient(transparent 62%,#120c24d0),' + cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: 'center,center,' + (art?.pos ?? '50% 20%'), backgroundSize: art ? 'cover' : 'cover,cover,contain' }} aria-hidden="true" />
+      <i class="bx-art from-left" style={{ ...at(150, 0, 843, 459), backgroundImage: 'linear-gradient(transparent 62%,#120c24d0),' + cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: 'center,' + (art?.pos ?? '50% 20%'), backgroundSize: art ? 'cover' : 'cover,contain' }} aria-hidden="true" />
       <T x={40} y={34} size={38} w={520}>{X.night}<br />{fill(X.only, { 이름: given(v.name) })}</T>
       <p class="bs-say" style={{ ...at(40, 168, 330), fontSize: fs(18) }}>{said(v.open)}</p>
       <button type="button" class="bs-btn opt" style={{ ...at(40, 302, 300, 64), fontSize: fs(20) }} onClick={sit}>{X.sit}</button>
@@ -56,7 +56,7 @@ function Answer({ v, id, run }: { v: View; id: string; run: Run }) {
   const money = v.step === 'money';
   return (
     <Big cls="bx life-exit" label={v.title} bg={{ art: ROOF, shade: 'linear-gradient(#120c24d8,#120c24f4)' }}>
-      <i class="bx-art" style={{ ...at(0, 0, 610, 459), backgroundImage: 'linear-gradient(90deg,transparent 62%,#120c24 97%),' + cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: 'center,' + (art?.pos ?? '50% 20%') }} role="img" aria-label={v.name} />
+      <i class="bx-art" style={{ ...at(0, 0, 610, 459), backgroundImage: cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: (art?.pos ?? '50% 20%') }} role="img" aria-label={v.name} />
       <div class="bx-why" style={{ ...at(540, 14, 424, money ? 126 : 118), fontSize: fs(money ? 16 : 18) }}>
         {money ? <><p class="bx-lost">{v.lines.at(-1)}</p><p class="life-hint">{v.intro}</p></>
           : <>{v.reasons.map((r) => <p key={r}>{said(r)}</p>)}<small>{render(X.first, { 이름: given(v.name) })}</small></>}

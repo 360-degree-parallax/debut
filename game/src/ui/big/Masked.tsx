@@ -52,7 +52,7 @@ function Pick({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
           style={at(x0 + i * step, 150, Math.min(180, step - 10), 200, [-4, -1, 1, 4][i % 4])} onClick={() => toggle(m.id)}>
           <Bust id={m.id} x={0} y={20} s={176} dark={on} />
           {on && <Mask x={38} y={86} w={104} />}
-          <b style={{ fontSize: fs(18), color: color(m.id) }}>{m.name}</b>
+          <b style={{ fontSize: fs(18), color: '#fff' }}>{m.name}</b>
         </button>;
       })}
       {err && <T x={752} y={360} size={15} color="#FFB3B3">지금은 고를 수 없다.</T>}
@@ -108,7 +108,7 @@ function Leak({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
   const left = sc.s.airDay === null ? 0 : Math.max(0, sc.s.airDay - s.day);
   return (
     <Big cls="bm life-annual k-maskedLeak" label={v.kicker} bg={{ art: 'scene/portrait/recording-booth.webp', shade: 'linear-gradient(#120c24e0,#120c24f4)' }}>
-      <i class="bm-face" style={{ ...at(0, 0, 400, 459), backgroundImage: 'linear-gradient(90deg,transparent 60%,#120c24),' + cssUrl(`art/link-live/${who}.webp`) }} role="img" aria-label={name(s, who)} />
+      <i class="bm-face" style={{ ...at(0, 0, 400, 459), backgroundImage: 'linear-gradient(90deg,transparent 60%,#120c24),linear-gradient(transparent 58%,#120c24f0 90%),' + cssUrl(`art/link-live/${who}.webp`) }} role="img" aria-label={name(s, who)} />
       <Mask x={236} y={300} w={150} r={-14} />
       <T x={28} y={376} size={26}>{M.keeping}</T>
       <T x={28} y={414} size={17} color="#BAFFFC" weight={700}>{fill(M.dday, { 날: left })}</T>

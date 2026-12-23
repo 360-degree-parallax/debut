@@ -8,7 +8,6 @@ import type { GameState } from '../../core/model';
 import life from '../../../data/life.json';
 import { render } from '../../text/josa';
 import { vnClock } from '../vn-logic';
-import { artOf } from './art';
 import { BIG, fill } from './concert-text';
 import { at, Bar, Big, Btn, Bust, fs, Head, Sticks, T } from './BigStage';
 
@@ -74,7 +73,7 @@ export function SportsLive({ s, sc, run }: { s: GameState; sc: Sports; run: Run 
       <T x={42} y={408} size={18} color="#D5C9EA" weight={600} w={500}>{team.map((id) => name(s, id)).join(' · ')}</T>
       <T x={568} y={58} size={28}>{events[step]}</T>
       {events.slice(0, e.rounds.length).map((ev, i) => <div key={ev} class={`bsp-row ${i === step ? 'on' : ''}`} style={{ ...at(566, 112 + i * 62, 390, 52), fontSize: fs(18) }}>
-        <b>{ev}</b><span>{i < step ? (e.rounds[i] ? P.win : P.lose) : P.wait}</span></div>)}
+        <b>{ev}</b><span>{i < step ? (e.rounds[i] ? P.win : P.lose) : i === step ? P.nowTag : P.wait}</span></div>)}
       <div class="life-acts bsp-cheer" style={at(566, 336, 390, 78)}>
         <button type="button" class="bs-btn" style={{ fontSize: fs(22) }} onClick={() => go(step + 1)}>
           {who ? render(P.cheer, { 이름: given(name(s, who)) }) : P.result}<small>{P.cheerSub}</small></button>
@@ -83,13 +82,15 @@ export function SportsLive({ s, sc, run }: { s: GameState; sc: Sports; run: Run 
   );
 
   const kind = hurt.length ? 'hurt' : (e.medal ?? 'last');
-  const bg = kind === 'gold' ? { art: artOf(team, 0), pos: '50% 30%', shade: 'linear-gradient(#120c2440,transparent 30%,#120c24f4 82%)' }
-    : kind === 'silver' || kind === 'bronze' ? { art: artOf(team, 3), pos: '50% 30%', shade: 'linear-gradient(#120c2470,transparent 30%,#120c24f4 82%)' }
+  const won = kind === 'gold' || kind === 'silver' || kind === 'bronze';
+  // 메달은 생중계와 같은 운동장에 나간 사람이 그대로 섬(촬영장 · 거리 그림을 쓰지 않음).
+  const bg = won ? { art: TRACK, pos: '40% 60%', shade: 'linear-gradient(90deg,#120c24d0 20%,transparent 60%),linear-gradient(transparent 60%,#120c24e8)' }
     : { art: kind === 'hurt' ? 'art/story/header-T20.webp' : TRACK, pos: '50% 50%', shade: 'linear-gradient(#120c24b0,#120c24e0 60%,#120c24f8)' };
   const lone = kind === 'last' ? team[0] : kind === 'hurt' ? hurt[0] : undefined;
   return (
     <Big cls={'bsp bsp-end life-annual k-sportsResult ' + kind} label={v.title} bg={bg}>
-      {(kind === 'gold' || kind === 'silver' || kind === 'bronze') && <Sticks n={kind === 'gold' ? 44 : kind === 'silver' ? 22 : 10} />}
+      {won && <Sticks n={kind === 'gold' ? 44 : kind === 'silver' ? 22 : 10} />}
+      {won && team.slice(0, 2).map((id, i, a) => <Bust key={id} id={id} x={a.length > 1 ? 400 + i * 250 : 520} y={a.length > 1 ? 79 : 49} s={a.length > 1 ? 340 : 400} />)}
       {lone && <Bust id={lone} x={560} y={89} s={370} cls={'bsp-' + kind} />}
       <p class="bs-chip" style={{ ...at(40, 30), fontSize: fs(16) }}>{fill(P.live, { 특집: e.name })}</p>
       <T x={40} y={196} size={22} color="#D5C9EA" weight={700}>{P.end[kind]}</T>

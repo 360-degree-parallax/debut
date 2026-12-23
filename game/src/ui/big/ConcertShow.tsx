@@ -7,7 +7,7 @@ import rules from '../../../config/rules.json';
 import { won } from '../../core/ledger';
 import { Ticket } from '../ShowDesk';
 import { render } from '../../text/josa';
-import { artOf, card } from './art';
+import { liveArt } from './art';
 import { BIG, C, band, fill, hall, songName, type Band } from './concert-text';
 import { at, Bar, Big, Btn, color, fs, Head, Pic, Sticks, T } from './BigStage';
 
@@ -15,10 +15,10 @@ type Run = (f: (x: GameState) => unknown) => void;
 const GROUP = ['T01', 'T02', 'T03', 'T20'];
 const COUNT: Record<Band, number> = { high: 44, mid: 20, low: 6 };
 const SHADE = 'linear-gradient(#120c2450,transparent 34%,#120c24f4 88%)';
-const EMPTY = 'art/story/w54.webp', STAGE = 'art/story/rival_debut.webp', BACK = 'scene/portrait/backstage.webp';
+const STAGE = 'art/story/rival_debut.webp', BACK = 'scene/portrait/backstage.webp';
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? '';
 /** 팔린 정도마다 다른 바탕: 가득이면 네 명 무대, 반이면 함께 선 사람, 비면 어두운 무대. */
-const stageArt = (b: Band, members: string[], seed: number) => b === 'low' ? STAGE : artOf(members, seed + (b === 'mid' ? 1 : 0));
+const stageArt = (b: Band, members: string[], seed: number) => b === 'low' ? STAGE : liveArt(members, seed);
 
 /** 공연 당일에 한 번. 오늘이 공연일이고 아직 안 봤을 때. */
 export const showToday = (s: GameState): ConcertPlan | null => {
@@ -72,11 +72,11 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
           const m = s.members.find((x) => x.id === id)!;
           const c = m.state.stamina < R.studio.lowStamina ? '#FFB3B3' : '#BAFFFC';
           return [
-            <Head key={id} id={id} x={44 + i * 112} y={318} s={56} edge={c} name={m.name} />,
+            <Head key={id} id={id} x={44 + i * 112} y={318} s={56} name={m.name} />,
             <Bar key={id + 'b'} x={46 + i * 112} y={384} w={52} v={m.state.stamina / 100} c={c} />,
           ];
         })}
-        <T x={44} y={400} size={15} color="#D5C9EA" weight={600}>{C.staminaLeft} · {ids.map((id) => nameOf(s, id)).join(' · ')}</T>
+        <T x={44} y={400} size={15} color="#D5C9EA" weight={600}>{C.staminaLeft}</T>
         <Btn x={536} y={336} w={220} h={92} r={-3} on size={22} onClick={() => { call(true); ask(true); }}>{C.encoreGo}<small>{fill(C.encoreCost, { n: cost })}</small></Btn>
         <Btn x={770} y={340} w={196} h={92} r={3} ghost size={20} onClick={() => { ask(true); go(list.length + 1); }}>{C.encoreNo}</Btn>
       </Big>
@@ -93,7 +93,7 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
     if (greet) plan.greet = greet;
   });
   return (
-    <Big cls="bc bc-greet" label={C.greetTitle} bg={{ ...bg, art: greet ? artOf([greet], 1) : stageArt(b, here(GROUP), 2) }}>
+    <Big cls="bc bc-greet" label={C.greetTitle} bg={{ ...bg, art: greet ? liveArt([greet]) : stageArt(b, here(GROUP), 0) }}>
       <Sticks n={COUNT[b]} />
       <T x={0} y={24} w={993} size={36} align="center">{greet ? render(C.greetDone, { 이름: nameOf(s, greet) }) : C.greetTitle}</T>
       {ids.map((id, i) => <Btn key={id} x={x0 + i * 170} y={greet ? 300 : 330} w={150} h={50} on={greet === id} ghost={greet !== id} size={18} disabled={!!greet && greet !== id}
@@ -111,7 +111,7 @@ export function ConcertRecap({ s, run, r }: { s: GameState; run: Run; r: Concert
   const [ticket, show] = useState(false);
   const kind = r.cancelled ? 'cancelled' : band(r.sell);
   const onStage = [...new Set((r.program ?? []).flatMap((t) => t.members))].filter((id) => s.members.some((m) => m.id === id));
-  const art = r.cancelled ? BACK : kind === 'high' ? artOf(onStage.length ? onStage : GROUP, 0) : kind === 'mid' ? STAGE : EMPTY;
+  const art = r.cancelled ? BACK : kind === 'high' ? liveArt(onStage.length ? onStage : GROUP) : STAGE;
   const close = () => run((x) => {
     const h = x.concert?.history.find((a) => a.day === r.day && a.tier === r.tier && a.kind === r.kind);
     if (h) h.viewed = true;
@@ -131,7 +131,7 @@ export function ConcertRecap({ s, run, r }: { s: GameState; run: Run; r: Concert
       {!r.cancelled && <T x={40} y={356} size={44} color="#BAFFFC" cls="bs-num">{r.seatsSold.toLocaleString()} <em class="bc-of">/ {r.seats.toLocaleString()}석</em></T>}
       <T x={42} y={416} size={17} color="#E9E0FF" weight={700} w={680}>팬덤 {r.fandom > 0 ? '+' : ''}{r.fandom} · 회사 손익 {won(r.companyNet, true)}</T>
       {r.greet && <>
-        <Pic art={card(r.greet === 'T01' ? 'C07' : r.greet === 'T02' ? 'C09' : r.greet === 'T03' ? 'C10' : 'C02')} x={760} y={150} w={196} h={150} r={3} edge={color(r.greet)} label={nameOf(s, r.greet)} cap={fill(C.greetCap, { 이름: nameOf(s, r.greet) })} />
+        <Pic art={liveArt([r.greet])} x={760} y={150} w={196} h={150} r={3} edge={color(r.greet)} label={nameOf(s, r.greet)} cap={fill(C.greetCap, { 이름: nameOf(s, r.greet) })} />
       </>}
       <Btn x={760} y={376} w={194} onClick={() => show(true)}>{C.ticket}</Btn>
     </Big>

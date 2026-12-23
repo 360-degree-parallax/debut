@@ -65,9 +65,8 @@ export function Bust({ id, x, y, s, dark, art, cls = '' }: { id: string; x: numb
   return <img class={`bs-bust ${dark ? 'dark' : ''} ${cls}`} src={portraitUrl(art ?? bust(id))} alt="" style={at(x, y, s, s)} />;
 }
 
-/** 응원봉(자리 고정). */
+/** 응원봉(자리 고정 · 멤버 색 넷). */
 export function Sticks({ n }: { n: number }) {
-  const k = (i: number, m: number) => ((i * 7919 + 13) % m) / m;
   return <div class="bs-sticks" aria-hidden="true">{Array.from({ length: n }, (_, i) =>
-    <i key={i} class={`c${i % 3}`} style={{ left: `${k(i, 101) * 100}%`, bottom: `${k(i, 37) * 12 - 8}%`, '--r': `${k(i, 41) * 40 - 20}deg`, animationDelay: `${k(i, 29) * 1.2}s` } as never} />)}</div>;
+    <i key={i} class={`c${i % 4}`} style={{ left: `${(i * 100) / n + ((i * 37) % 13) / 10 - 0.8}%`, bottom: u(27 - ((i * 53) % 46)), height: u(40 + ((i * 29) % 22)), '--r': `${((i * 41) % 34) - 17}deg`, animationDelay: `${((i * 29) % 12) / 10}s` } as never} />)}</div>;
 }
