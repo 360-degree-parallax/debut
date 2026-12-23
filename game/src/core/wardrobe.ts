@@ -42,7 +42,7 @@ export const gotOutfits = (s: GameState): string[] => s.members.flatMap((m) =>
   OUTFITS.filter((o) => o !== 'base' && ownsOutfit(s, m.id, o)).map((o) => `${m.id}:${o}`));
 /** 의상 화면에서 아직 안 본 새 옷. */
 export const freshOutfits = (s: GameState): string[] => gotOutfits(s).filter((k) => !s.wardrobeSeen?.includes(k));
-export function seeOutfits(s: GameState): void {
-  const add = freshOutfits(s);
+export function seeOutfits(s: GameState, member?: string): void {
+  const add = freshOutfits(s).filter((k) => !member || k.startsWith(member + ':'));
   if (add.length) s.wardrobeSeen = [...(s.wardrobeSeen ?? []), ...add];
 }

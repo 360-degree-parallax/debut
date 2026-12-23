@@ -631,7 +631,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         <ReportTab />
       </nav>
       <FxStage s={s} />
-      {!paidMode() && <OutfitNotice s={s} quiet={!anyModal && !tutPending(s, R)} />}{/* 유료판은 의상 입구(STORE)가 없어 알리지 않음 */}
+      <OutfitNotice s={s} quiet={!anyModal && !tutPending(s, R)} />
       {!anyModal && <ConcertHost s={s} run={run} />}
       {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}

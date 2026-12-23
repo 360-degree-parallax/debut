@@ -1,7 +1,7 @@
 import { Wardrobe } from './Wardrobe';
 import { freshOutfits } from '../core/wardrobe';
 import type { GameState } from '../core/model';
-import { HOME_EVENT } from './ScenePause';
+import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
 import type { ComponentChildren } from 'preact';
 import { useBack } from './navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -134,7 +134,7 @@ export function Shop({back,dev,attend,tickets,s,run}: {back:()=>void;dev:boolean
           }}>{T.dev} +{p.amount+p.bonus}장</button>}
         </ProductConfirm>)}
       </div>}
-      {shelf==='look' && <Wardrobe s={s} run={run} close={()=>setShelf(lastShelf)} goStory={()=>{setShelf(lastShelf);dispatchEvent(new Event(HOME_EVENT))}}/>}
+      {shelf==='look' && <Wardrobe s={s} run={run} close={()=>setShelf(lastShelf)} goStory={()=>{setShelf(lastShelf);dispatchEvent(new Event(HOME_EVENT));dispatchEvent(new Event(RESUME_EVENT))}}/>}
       </div>
     </div>
   </div>;

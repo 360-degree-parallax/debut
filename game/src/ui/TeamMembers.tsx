@@ -8,7 +8,10 @@ import { tierNow } from '../core/recognition-state';
 import { growth } from '../core/team-growth';
 import { memberDetail, memberRel } from './notebook-view';
 import { memberColor } from './vn-logic';
-import { portraitUrl } from './Face';
+import { cssUrl, portraitUrl } from './Face';
+import { WARDROBE, freshOutfits } from '../core/wardrobe';
+import { Wardrobe } from './Wardrobe';
+import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
 import { FaceCrop } from './DayParts';
 import { TeamGrowth } from './TeamGrowth';
 import { MemberTakes } from './MemberTakes';
@@ -17,7 +20,7 @@ import { SharedScenes } from './BookPages';
 import { evalClock } from '../core/today';
 import { num } from './week-delta';
 import { skillDetail } from './practice-result';
-import { TEAM, bigArt, cardArt, fill, goalBars, highlight, skillGains, type TeamNav } from './team-view';
+import { TEAM, bigLayers, cardArt, fill, goalBars, highlight, skillGains, type TeamNav } from './team-view';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const M = TEAM.members;
@@ -114,6 +117,7 @@ function SkillSheet({ s, m, k, run, close, scenes }: { s: GameState; m: Member; 
 
 export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string; run: Run; nav: TeamNav; pick: (id: string) => void }) {
   const [skill, open] = useState<SkillId | null>(null);
+  const [dressing, dressUp] = useState(false);
   const m = s.members.find((x) => x.id === id);
   if (!m) return null;
   const gains = skillGains(s, id);
@@ -121,8 +125,10 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
   const rel = memberRel(s, id);
   return (
     <div class="t1-big" style={tone(id)}>
-      <div class="t1-bigart" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')' }} />
+      <div class="t1-bigart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
       <div class="t1-bigname">
+        <button class="t1-wear" data-team-wear onClick={() => dressUp(true)}>{WARDROBE.text.title}
+          {freshOutfits(s).some((k) => k.startsWith(id + ':')) && <i class="wr-dot" role="img" aria-label={WARDROBE.text.fresh} />}</button>
         <button class="t1-name" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('profile', id)}>{m.name}<span aria-hidden="true">›</span></button>
         <p>{top.gain > 0 ? fill(M.bestLine, { 실력: SKILL_LABEL[top.id] }) : M.noGain}</p>
         <div class="t1-thumbs" role="group" aria-label={M.members}>
@@ -148,6 +154,8 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
           {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => <div key={k} class={low(m.state[k]) ? 'low' : ''} data-state={k}>{STATE_LABEL[k]}<b>{Math.round(m.state[k])}</b></div>)}
         </div>
       </div>
+      {dressing && <Wardrobe s={s} run={run} member={id} scope="me" close={() => dressUp(false)}
+        goStory={() => { dressUp(false); dispatchEvent(new Event(HOME_EVENT)); dispatchEvent(new Event(RESUME_EVENT)); }} />}
       {skill && <SkillSheet s={s} m={m} k={skill} run={run} close={() => open(null)} scenes={() => { open(null); nav.go('takes', id); }} />}
     </div>
   );
@@ -164,7 +172,7 @@ export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string
 /** 프로필(옛 수첩 멤버 쪽): 관찰 노트 · 실력 · 관계 · 프로필 · 선물 · 활동 이력 · 함께 본 장면 */
 export function TeamProfile({ s, id, run, nav, goRoom }: { s: GameState; id: string; run: Run; nav: TeamNav; goRoom?: (id: string) => void }) {
   return <div class="t1-profile" style={tone(id)}>
-    <div class="t1-profileart" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')' }} />
+    <div class="t1-profileart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
     <div class="t1-scroll nb-body t1-old" data-scroll="profile">
       <MemberPage s={s} id={id} run={run} back={() => nav.back()} goRoom={goRoom} />
       <SharedScenes s={s} pair={id} />

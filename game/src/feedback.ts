@@ -80,7 +80,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
   const shellPage = shell ? shellPages[shell]! : null;
   // Only the active dialog can override the underlying tab.
   if (native?.matches('.wr-weekend')) return { page: 'weekend', scene: 'evidence' };
-  if (native?.matches('.dk-wear')) return { page: 'store', scene: 'costume' }; // DEC-234 의상(전체 화면)
+  if (native?.matches('.dk-wear')) return shellPage === 'team' ? { page: 'team', scene: null } : { page: 'store', scene: 'costume' }; // DEC-234 의상(전체 화면)
   const product = native?.dataset.storeConfirm;
   if (shellPage === 'store' && (product === 'pass' || product === 'topup')) {
     return { page: 'store', scene: product };

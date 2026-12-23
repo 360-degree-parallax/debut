@@ -22,15 +22,16 @@ const TILES = [[560, 92], [766, 92], [560, 220]] as const;
 const Lock = ({ x, y, s }: { x?: number; y?: number; s: number }) => <svg class="wr-lock" style={x === undefined ? { width: `calc(var(--u) * ${s})` } : at(x, y!, s, s)}
   viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.4" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>;
 
-export function Wardrobe({ s, run, close, goStory }: { s: GameState; run: Run; close: () => void; goStory: () => void }) {
+/** member = 처음 고를 멤버(TEAM 입구), scope = 뒤로 가기를 맡는 화면 */
+export function Wardrobe({ s, run, close, goStory, member = '', scope = 'store' }: { s: GameState; run: Run; close: () => void; goStory: () => void; member?: string; scope?: 'store' | 'me' }) {
   const team = WARDROBE_MEMBERS.filter((id) => s.members.some((m) => m.id === id));
-  const [who, setWho] = useState('');
+  const [who, setWho] = useState(member);
   const [picked, setPick] = useState<OutfitId | null>(null);
-  // 열 때 새 옷 표시를 지움(이번에 연 화면에서는 「새 옷」을 그대로 보여 줌)
   const [fresh] = useState(() => freshOutfits(s));
-  useEffect(() => { if (freshOutfits(s).length) run(seeOutfits); }, []);
-  useBack('store', close, 3);
+  useBack(scope, close, 3);
   const id = team.includes(who) ? who : team[0];
+  // 본 멤버의 새 옷 표시만 지움(이번에 연 화면에서는 「새 옷」을 그대로 보여 줌)
+  useEffect(() => { if (freshOutfits(s).some((k) => k.startsWith(id + ':'))) run((x) => seeOutfits(x, id)); }, [id]);
   if (!id) return null;
   const worn = wornOutfit(s, id);
   const sel = picked ?? worn;
