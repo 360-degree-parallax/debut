@@ -1,0 +1,162 @@
+/* 컬렉션 「넷의 색이 섞인 판」(DEC-229, 시안 WC1x~WC4x). 좌표 993×459, 1시안px = --k. 좁은 화면(게임 폭 720)에서도 글자 16.5px 아래로 안 내려감(568폭 실제 13px). */
+.rk-door { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 8px 12px; border-radius: 14px; background: var(--fl-pearl); border: var(--fl-surface-edge); color: var(--fl-plum); font: 14px/1.5 var(--font-ko); }
+.rk-door p { margin: 0 auto 0 0; }
+.rk-door b { font-size: 16px; margin-right: 8px; }
+.rk-door span { font-size: 13px; }
+.wrap.app .rk-door button, .rk-door button { min-height: 44px; min-width: 66px; border: 0; border-radius: 10px; background: var(--fl-violet); color: #fff; font: 700 14px var(--font-ko); }
+
+.rk { position: fixed; top: 0; bottom: 0; left: var(--game-left, 0px); right: var(--game-right, 0px); z-index: 62; overflow: hidden; color: #fff; word-break: keep-all;
+  background: radial-gradient(circle at 24% 80%, #7142ca70, transparent 46%), radial-gradient(circle at 86% 20%, #4C8DF050, transparent 44%), #0d0819; }
+.rk.rk-off { display: none; }
+.rk-in { position: absolute; inset: 0; container-type: size; font-family: 'Noto Sans KR Variable', var(--font-ko); letter-spacing: -.035em; line-height: 1.36; text-shadow: 0 2px 16px #120c24; }
+.rk-cv { --k: min(calc(100cqw / 993), calc(100cqh / 459)); display: block; position: absolute; left: 50%; top: 50%; width: calc(var(--k) * 993); height: calc(var(--k) * 459); transform: translate(-50%, -50%); touch-action: pan-y; user-select: none; }
+.rk-cv > *, .rk-born .rk-cv span[style] { position: absolute; margin: 0; box-sizing: border-box; }
+.rk.rk :is(h1, h2, h3, p, button, summary, details) { font-family: 'Noto Sans KR Variable', var(--font-ko); }
+.rk.rk :is(h2, h3) { font-weight: 800; color: #fff; letter-spacing: -.035em; }
+.rk.rk button { margin: 0; min-height: 0; min-width: 0; line-height: 1.3; letter-spacing: inherit; text-shadow: inherit; color: #fff; touch-action: manipulation; }
+.rk.rk button:focus-visible { outline: 2px solid var(--fl-mint, #bafffc); outline-offset: 2px; }
+.rk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.rk.rk .rk-back { display: flex; align-items: center; gap: calc(var(--k) * 14); min-width: 44px; min-height: 44px; max-width: calc(var(--k) * 500); padding: 0 8px 0 calc(var(--k) * 16); border: 0; background: none; box-shadow: none; z-index: 8; font-size: max(18px, calc(var(--k) * 25)); font-weight: 800; white-space: nowrap; }
+.rk-back b { color: var(--fl-mint, #bafffc); font-size: 1.2em; }
+.rk-back span { overflow: hidden; text-overflow: ellipsis; }
+.rk-chips { display: flex; gap: 8px; z-index: 8; }
+.rk.rk .rk-chip { min-height: 44px; min-width: 44px; padding: 0 calc(var(--k, 1px) * 14); border: 0; border-radius: 14px; background: #1b1235e8; box-shadow: 0 0 0 1.2px #ffffff45; font-size: max(16.5px, calc(var(--k, 1px) * 16)); font-weight: 700; white-space: nowrap; z-index: 9; }
+.rk.rk .rk-main { min-height: 44px; border: 0; border-radius: calc(var(--k) * 16); background: linear-gradient(100deg, #7142ca, #9a5cf0); box-shadow: 0 0 0 1.5px var(--fl-mint, #bafffc); font-size: max(17px, calc(var(--k) * 19)); font-weight: 800; z-index: 9; white-space: nowrap; }
+.rk.rk .rk-main:disabled { background: #1b1235; color: #d5c9ea; box-shadow: 0 0 0 1.5px #ffffff40; }
+
+/* 판 */
+.rk-disc { display: block; border-radius: 50%; pointer-events: none; }
+.rk-disc > * { position: absolute; display: block; border-radius: 50%; }
+.rk-color { inset: 0; box-shadow: 0 0 0 1.6px #ffffff60, 0 26px 60px #000d; }
+.rk-groove { inset: 0; background: repeating-radial-gradient(circle, transparent 0 calc(var(--k) * 2.6), #00000048 calc(var(--k) * 2.6) calc(var(--k) * 4.2)); -webkit-mask: radial-gradient(circle closest-side, transparent 37%, #000 37.4%, #000 97%, transparent 97.4%); mask: radial-gradient(circle closest-side, transparent 37%, #000 37.4%, #000 97%, transparent 97.4%); }
+.rk-rings { inset: 16%; box-shadow: inset 0 0 0 1.6px #00000060, 0 0 0 .8px #ffffff28; }
+.rk-rings::before, .rk-rings::after { content: ""; position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1.6px #00000060, 0 0 0 .8px #ffffff28; }
+.rk-rings::before { inset: 12%; } .rk-rings::after { inset: -11.5%; }
+.rk.rk .rk-disc > .rk-splash { inset: 0; width: 100%; height: 100%; border-radius: 0; fill: none; overflow: hidden; transition: transform .45s ease; }
+.rk-sheen { inset: 0; background: conic-gradient(from 18deg, transparent 0 5%, #ffffff5c 9%, transparent 14% 24%, #ffffff1c 27%, transparent 31% 52%, #ffffff48 58%, transparent 64% 76%, #ffffff18 79%, transparent 83%); mix-blend-mode: screen; }
+.rk-label { inset: 33.5%; background-repeat: no-repeat; box-shadow: 0 0 0 calc(var(--k) * 3) #ffffffb0, 0 0 0 calc(var(--k) * 8) #0b071870; }
+.rk-hole { left: 46.8%; top: 46.8%; width: 6.4%; height: 6.4%; background: #0b0718; box-shadow: 0 0 0 2px #fff; }
+.rk-blank .rk-color { box-shadow: 0 0 0 2px #ffffff60; opacity: .8; }
+.rk-blank .rk-sheen { opacity: .5; }
+/* 테두리: 판 바깥 둘레 */
+.rk-rim { inset: calc(var(--k) * -11); box-shadow: 0 0 calc(var(--k) * 34) var(--glow); background: var(--metal); }
+.rk-rim::after { content: ""; position: absolute; inset: calc(var(--k) * 11); border-radius: 50%; box-shadow: 0 0 0 calc(var(--k) * 1.5) #120c24a0; }
+.rk-big .rk-rim { inset: calc(var(--k) * -14); }
+.rk-big .rk-rim::after { inset: calc(var(--k) * 14); }
+.rk-rim.t1, .rk-risenum.t1 { --metal: conic-gradient(from 30deg, #fff, #a9b2cc 12%, #5d6686 24%, #f4f6ff 38%, #b4bcd6 50%, #666f90 63%, #fbfcff 78%, #98a1bf 90%, #fff); --glow: #c9d2ec70; --ink: #e3e8fb; }
+.rk-rim.t2, .rk-risenum.t2 { --metal: conic-gradient(from 30deg, #fff3c4, #d9a441 12%, #8f5a16 24%, #ffe9a8 38%, #e0ad4c 50%, #96601a 63%, #fff0b8 78%, #c98f34 90%, #fff3c4); --glow: #ffd27a80; --ink: #ffe9a8; }
+.rk-rim.t3, .rk-risenum.t3 { --metal: conic-gradient(from 30deg, #fff, #bafffc 10%, #dbb6ff 22%, #fff 34%, #ffc4f0 48%, #e9fffe 60%, #9fd8e8 72%, #fff 84%, #dbb6ff 92%, #fff); --glow: #bafffcb0; --ink: #e9fffe; }
+
+.rk-face { display: block; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 80%, transparent), #1b1235), #1b1235; box-shadow: 0 0 0 2.5px var(--c), 0 6px 16px #000a; z-index: 7; }
+.rk-face img { position: absolute; left: -22%; top: 0; width: 144%; height: 144%; object-fit: cover; object-position: 50% 0; }
+
+/* 판 돌리기 */
+.rk.rk .rk-cover { position: absolute; padding: 0; border: 0; border-radius: calc(var(--s) * .026); overflow: hidden; background-repeat: no-repeat; box-shadow: 0 0 0 1.3px #ffffff60, 0 22px 40px #000c; z-index: 6; filter: brightness(.62); transition: left .3s ease, top .3s ease, width .3s, height .3s, transform .3s, filter .3s; }
+.rk.rk .rk-cover.solo { background-color: var(--c); background-blend-mode: luminosity; }
+.rk.rk .rk-cover.on { filter: none; z-index: 8; box-shadow: 0 0 0 3px var(--fl-mint, #bafffc), 0 0 50px #bafffc70, 0 22px 40px #000c; }
+.rk-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 48%, #120c24d0), linear-gradient(115deg, #ffffff38, transparent 22%, transparent 70%, #ffffff14); }
+.rk-cover b { position: absolute; left: 8%; right: 6%; bottom: 8%; z-index: 1; text-align: left; font-size: max(16.5px, calc(var(--s) * .17)); line-height: 1.05; font-weight: 800; overflow: hidden; max-height: 2.2em; }
+.rk-nextslot { border-radius: 8px; border: 2px dashed #ffffff90; background: #120c24d0; display: grid; place-items: center; text-align: center; font-size: max(16.5px, calc(var(--k) * 17)); font-weight: 700; line-height: 1.5; z-index: 6; }
+.rk-nextslot b { color: var(--fl-mint, #bafffc); font-size: 1.3em; white-space: nowrap; }
+.rk-dome { border-radius: calc(var(--k) * 240) calc(var(--k) * 240) 0 0; background: linear-gradient(#120c24d8, #120c24f4 70%); box-shadow: 0 0 0 1.4px #ffffff40; z-index: 9; }
+.rk.rk .rk-name { z-index: 10; text-align: center; font-size: max(22px, calc(var(--k) * 34)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-stats { z-index: 10; text-align: center; font-size: max(16.5px, calc(var(--k) * 18)); font-weight: 600; white-space: nowrap; }
+.rk.rk .rk-arrow { width: max(48px, calc(var(--k) * 64)); height: max(52px, calc(var(--k) * 70)); padding: 0; border: 0; background: none; box-shadow: none; z-index: 10; }
+.rk-arrow svg { width: 100%; height: 100%; fill: none; stroke: var(--fl-mint, #bafffc); stroke-width: 4; stroke-linecap: round; }
+.rk.rk .rk-arrow:disabled { opacity: .25; }
+
+/* 판 하나 */
+.rk-line { inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; fill: none; stroke: var(--fl-mint, #bafffc); stroke-width: 2.4; }
+.rk.rk .rk-bead { position: absolute; width: max(44px, calc(var(--k) * 56)); height: max(44px, calc(var(--k) * 56)); transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; display: grid; place-items: center; z-index: 8; }
+.rk-bead i { width: calc(var(--k) * 38); height: calc(var(--k) * 38); border-radius: 50%; background-size: cover; box-shadow: 0 0 0 2.4px #fff, 0 0 18px #ffffffb0, 0 6px 14px #000a; }
+.rk-bead.on i { width: calc(var(--k) * 56); height: calc(var(--k) * 56); box-shadow: 0 0 0 4px var(--fl-mint, #bafffc), 0 0 40px var(--fl-mint, #bafffc), 0 6px 14px #000a; }
+.rk-photo { border-radius: calc(var(--k) * 18); box-shadow: 0 0 0 3px var(--fl-mint, #bafffc), 0 0 40px #bafffc70, 0 16px 30px #000a; z-index: 7; overflow: hidden; }
+.rk-photo p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: calc(var(--k) * 40) calc(var(--k) * 20) calc(var(--k) * 12); background: linear-gradient(transparent, #120c24ee); }
+.rk-photo small { display: block; font: 500 max(16.5px, calc(var(--k) * 15)) var(--font-time, monospace); color: var(--fl-mint, #bafffc); }
+.rk-photo b { font-size: max(18px, calc(var(--k) * 24)); }
+.rk-cupat { z-index: 9; pointer-events: none; }
+.rk-cup { display: block; overflow: visible; filter: drop-shadow(0 0 10px #ffd27aa0); }
+.rk-tracks { position: absolute; }
+.rk.rk .rk-lights { z-index: 8; font-size: max(17px, calc(var(--k) * 21)); }
+.rk-lab { z-index: 8; font-size: max(16.5px, calc(var(--k) * 18)); font-weight: 600; color: #d5c9ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 판을 열면 */
+.rk.rk .rk-quad { position: absolute; padding: 0; border: 0; background-repeat: no-repeat; box-shadow: 0 0 0 1.6px var(--c); z-index: 6; }
+.rk.rk .rk-quad.q0 { border-radius: 100% 0 0 0; } .rk.rk .rk-quad.q1 { border-radius: 0 100% 0 0; } .rk.rk .rk-quad.q2 { border-radius: 0 0 0 100%; } .rk.rk .rk-quad.q3 { border-radius: 0 0 100% 0; }
+.rk.rk .rk-quad.on { box-shadow: 0 0 0 3.4px var(--fl-mint, #bafffc), 0 0 50px #bafffc70; z-index: 7; }
+.rk.rk .rk-center { display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #120c24; box-shadow: 0 0 0 2px #fff, 0 0 40px #000; z-index: 8; }
+.rk.rk .rk-costume { z-index: 8; font-size: max(24px, calc(var(--k) * 36)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk.rk .rk-thumb { padding: 0; border: 0; border-radius: calc(var(--k) * 12); box-shadow: 0 0 0 1.3px #ffffff50, 0 16px 30px #000a; z-index: 8; min-height: 44px; }
+.rk-ticket { transform: rotate(-3deg); border-radius: 10px; padding: calc(var(--k) * 12) calc(var(--k) * 14); color: #1b1235; text-shadow: none; background: linear-gradient(100deg, #ffc4f0, #b98cf5 60%, #9a6ae0); box-shadow: 0 0 0 1.2px #ffffff80, 0 16px 28px #000b; z-index: 7; display: flex; flex-direction: column; justify-content: center; line-height: 1.3; }
+.rk-ticket small, .rk-memo small { font-size: max(16.5px, calc(var(--k) * 16)); font-weight: 700; }
+.rk-ticket b { font-size: max(16.5px, calc(var(--k) * 19)); white-space: nowrap; }
+.rk-ticket em { position: absolute; right: calc(var(--k) * 8); top: calc(var(--k) * 6); font: 700 max(16.5px, calc(var(--k) * 18)) var(--font-display, sans-serif); }
+.rk.rk .rk-memo { transform: rotate(2deg); border: 0; border-radius: 5px; padding: calc(var(--k) * 8) calc(var(--k) * 14); background: linear-gradient(160deg, #5a4392, #33235f); box-shadow: 0 0 0 1.3px #ffffff60, 0 16px 26px #000a; text-align: left; display: flex; flex-direction: column; justify-content: center; z-index: 7; }
+.rk-memo b { font-size: max(16.5px, calc(var(--k) * 18)); white-space: nowrap; }
+
+/* 데뷔 전 */
+.rk-first { text-align: center; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: calc(var(--k) * 96); font-size: max(17px, calc(var(--k) * 20)); font-weight: 700; }
+.rk-first b { font-size: max(24px, calc(var(--k) * 40)); color: var(--fl-mint, #bafffc); }
+.rk-practice h3 { font-size: max(18px, calc(var(--k) * 24)); margin: 0 0 8px; }
+.rk-practice p { font-size: max(16.5px, calc(var(--k) * 17)); margin: 0 0 8px; color: #d5c9ea; }
+.rk-practice div { display: flex; gap: calc(var(--k) * 12); margin-bottom: 10px; }
+.rk-practice i { display: block; width: calc(var(--k) * 148); height: calc(var(--k) * 180); border-radius: calc(var(--k) * 14); background-size: cover; box-shadow: 0 0 0 1.3px #ffffff50, 0 16px 30px #000a; }
+
+/* 새 판이 되는 순간 */
+.rk.rk .rk-born { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; }
+.rk-born .rk-cv { pointer-events: none; }
+.rk-born .rk-face { position: absolute; }
+.rk-born .rk-share { position: absolute; font-size: max(17px, calc(var(--k) * 21)); font-weight: 800; white-space: nowrap; z-index: 9; }
+.rk-born .rk-share b { color: var(--fl-mint, #bafffc); font-family: var(--font-display, sans-serif); }
+.rk-born .rk-borntitle { text-align: center; font-size: max(24px, calc(var(--k) * 33)); font-weight: 800; z-index: 10; }
+.rk-born .rk-bornsub { text-align: center; font-size: max(16.5px, calc(var(--k) * 19)); font-weight: 600; z-index: 10; }
+.rk-arms { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.rk-arms path { stroke-width: 46; stroke-linecap: round; opacity: .85; filter: blur(5px); stroke-dasharray: 100 100; animation: rk-pour 1.4s ease-in both; }
+.rk-born .rk-borndisc { animation: rk-mix 1.5s ease-out .7s both; }
+.rk-born .rk-share, .rk-born .rk-borntitle, .rk-born .rk-bornsub, .rk-born .rk-confetti { animation: rk-fade .5s ease 2s both; }
+.rk-born .rk-borntitle { animation-delay: 2.3s; } .rk-born .rk-bornsub { animation-delay: 2.6s; }
+.rk-born.is-done :is(path, .rk-borndisc, .rk-share, .rk-borntitle, .rk-bornsub, .rk-confetti) { animation: none; }
+.rk-born .rk-confetti, .rk-rise .rk-confetti { position: static; }
+.rk-confetti i { position: absolute; display: block; width: calc(var(--k) * 8); height: calc(var(--k) * 14); border-radius: 2px; background: var(--c); transform: rotate(var(--r)); }
+@keyframes rk-pour { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes rk-mix { from { opacity: 0; transform: rotate(-200deg) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes rk-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 테두리가 바뀌는 순간 */
+.rk-rise { position: absolute; inset: 0; background: linear-gradient(#120c24a8, #1d124070 46%, #0b0718f0), var(--rk-wall, none) center / cover; }
+.rk-wipe { position: absolute; inset: 0; pointer-events: none; clip-path: polygon(0 0, calc(var(--k) * 372) 0, calc(var(--k) * 212) 100%, 0 100%); animation: rk-wipe 1.6s ease-in-out .3s both; }
+.rk-wipe .rk-disc { position: absolute; }
+.rk-slash { display: block; background: #fff; box-shadow: 0 0 16px #ffe9a8; transform: rotate(19.2deg); animation: rk-slash 1.6s ease-in-out .3s both; z-index: 5; }
+@keyframes rk-wipe { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, calc(var(--k) * 372) 0, calc(var(--k) * 212) 100%, 0 100%); } }
+@keyframes rk-slash { from { transform: translateX(calc(var(--k) * -270)) rotate(19.2deg); } to { transform: rotate(19.2deg); } }
+.rk-bust { object-fit: contain; object-position: 50% 100%; z-index: 4; pointer-events: none; }
+.rk.rk .rk-risetitle { font-size: max(24px, calc(var(--k) * 38)); white-space: nowrap; z-index: 8; }
+.rk-risenum { white-space: nowrap; z-index: 8; font-weight: 800; }
+.rk-risenum b { font-family: var(--font-display, sans-serif); font-size: max(36px, calc(var(--k) * 58)); color: var(--ink); }
+.rk-risenum span { font-size: max(17px, calc(var(--k) * 20)); margin-left: 6px; }
+.rk-bubble { border-radius: calc(var(--k) * 24); padding: calc(var(--k) * 14) calc(var(--k) * 22); background: #1b1235f2; box-shadow: 0 0 0 2px var(--c); font-size: max(17px, calc(var(--k) * 19)); font-weight: 700; z-index: 8; }
+.rk-bubble b { display: block; font-size: max(16.5px, calc(var(--k) * 14)); color: var(--c); }
+@media (prefers-reduced-motion: reduce) { .rk-wipe, .rk-slash, .rk-arms path, .rk-born * { animation: none !important; } .rk-cover, .rk-splash { transition: none !important; } }
+
+/* 목록 판(곡 · 의상 · 트로피 · 공연) */
+.rk-sheet { position: absolute; top: 0; bottom: 0; right: 0; width: min(460px, 100%); display: flex; flex-direction: column; background: #150e2af7; box-shadow: -18px 0 40px #000a; z-index: 30; text-shadow: none; }
+.rk-sheethead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; }
+.rk.rk .rk-sheethead h2 { margin: 0; font-size: 20px; }
+.rk-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 16.5px; }
+.rk-scroll > p { color: #e3d9f4; }
+.rk-card, .rk-scroll .od-ticket { flex: none; background: #2a1c52; border: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px #dbb6ff50; padding: 4px 12px; color: #fff; }
+.rk-scroll .od-ticket { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
+.rk-scroll .od-ticket :is(small, span, strong, summary, p) { color: inherit; font-size: 16.5px; }
+.rk-scroll summary { min-height: 44px; padding: 8px 0; cursor: pointer; font-weight: 700; }
+.rk-card summary small, .rk-meta { display: block; color: var(--fl-mint, #bafffc); font-size: 16.5px; font-weight: 600; }
+.rk-card :is(p, h3) { margin: 6px 0 10px; }
+.rk.rk .rk-card h3 { font-size: 19px; }
+.rk-track { padding: 8px 0 10px; border-top: 1px solid #ffffff2e; }
+.rk-shares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.rk-shares span { background: #ffffff1a; border-radius: 8px; padding: 4px 8px; }
+.rk-cover.on b { top: 8%; bottom: auto; }
+.rk-rise .rk-rim { inset: calc(var(--k) * -18); }
+.rk-rise .rk-rim::after { inset: calc(var(--k) * 18); }
+.rk-ticket::after { content: ""; position: absolute; top: 8%; bottom: 8%; right: 26%; border-left: 2px dashed #1b123570; }
+.rk-ticket em { top: auto; bottom: 36%; }
