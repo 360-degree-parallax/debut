@@ -138,3 +138,5 @@
 .df-call button span{font-weight:700;font-size:clamp(12px,1.5cqw,14px)}
 .df-call button em{font-size:clamp(11px,1.3cqw,12px)}
 .df-call button small{font-size:clamp(10px,1.2cqw,12px);color:var(--fl-ink-night-2)}
+/* DEC-235 일정 전 30분 */
+.wrap.app .df .df-todo>li.df-half{display:flex;align-items:center;min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;font-size:clamp(11px,1.4cqw,13px);text-shadow:0 1px 8px #000c}

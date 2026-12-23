@@ -32,7 +32,7 @@ import {hasArt} from '../art';
 import {cssUrl,portraitUrl} from './Face';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
-import {useHomeChips} from './home-chips';
+import {useHomeChips,urgentLine} from './home-chips';
 import {DayScene} from './DayScene';
 import {Studio} from './Studio';
 import {PickHead} from './DayParts';
@@ -119,7 +119,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   const [extra,setExtra]=useState<''|'story'|'after'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   useShellRequest(['weekly'],()=>setWeek(true));
-  const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)});
+  const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)},run),half=urgentLine(s);
   const w=draft(s,R),day=s.day%7,friday=day===4;
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const blocked=!!needsChoice(s,R);
@@ -208,7 +208,8 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
         :after?{title:afterTitle(after),cta:'잠깐 보기',open:()=>{setToast(undefined);run(readAfter);setExtra('after')}}
         :moment?{title:moment.title!,cta:'잠깐 보기',open:()=>{setToast(undefined);setExtra('moment')}}:undefined}/>}
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
-    {(chips.length>0||approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide)&&<ul class="df-todo">
+    {(chips.length>0||approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide||!!half)&&<ul class="df-todo">
+      {half&&<li class="df-half" data-half-line role="status">{half}</li>}
       {chips.map(c=><li key={c.key}><button data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}
       {waiting.map(i=><li key={i.uid}><button onClick={()=>{setToast(undefined);setAnswer(i.uid)}}>답할 일 · {incidentDef(i.id)?.title}　›</button></li>)}
       {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}
@@ -281,6 +282,7 @@ export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameStat
       <button aria-label={m.name+' 상태 보기'} onClick={()=>onPick(m.id)}><img alt="" src={portraitUrl(vnBust(m.id)?.src??standArt(m.id))}/><span>{m.name}</span></button></li>)}</ul>}
     <DayScene head={EN[day]!} text={line} gains={<>
       <b class="is-skill">{jobName(r.order)}</b><span>{names}</span>
+      {!!urgentLine(s)&&<span data-half-line>{urgentLine(s)}</span>}
       <b role="status">{s.minute<r.startedAt?clock(r.startedAt)+' 시작':durationText(Math.max(0,r.endsAt-s.minute))+' 남음'}</b>
     </>}/>
     {v&&<div class="df-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(v.progress*100)} aria-valuemin={0} aria-valuemax={100}><i style={{width:v.progress*100+'%'}}/></div>}

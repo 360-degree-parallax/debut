@@ -902,6 +902,7 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-task-cards.md §2 — 키우기 3일 · 기회 2일. 급한 일 1~2일은 data/hand.json urgent days"
     },
+    "urgentMinutes": { "value": 30, "status": "확정", "source": "DEC-235 (2026-12-23 사용자) — 급한 톡을 들어주면 일정 칸에 넣지 않고 그날 일정 전에 따로 30분" },
     "urgentMargin": {
       "value": {
         "stamina": 15,

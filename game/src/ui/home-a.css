@@ -161,3 +161,5 @@ dialog.ds-sheet.ph-album{margin:auto;width:min(90vw,860px);max-height:90dvh;padd
    & :is(h2,h3,p,ol,section,header,.po-ba){margin:1px 0}
  }
 }
+/* DEC-235 일정 전 30분 */
+.wrap.app .ph-half{grid-column:1/-1;font-size:clamp(11px,1.4cqw,13px);font-weight:700;color:#fff;text-shadow:0 1px 8px #000c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

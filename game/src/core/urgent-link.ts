@@ -1,21 +1,19 @@
-// DEC-227 급한 일을 LINK로: 손패의 급한 카드마다 그 멤버(바깥 반응은 대표)가 먼저 말을 걸고, 답 「yes」가 그 카드의 일정을 넣는다.
-// 화면 · 브라우저 API를 쓰지 않는다. 대화 글은 data/urgent-link.json 그대로. 효과는 일정이 끝날 때 엔진이 반영하며, 답 자체는 아무 값도 바꾸지 않는다.
+// DEC-227 급한 일을 LINK로: 손패의 급한 카드마다 그 멤버(바깥 반응은 대표)가 먼저 말을 걸고, 답 「yes」가 들어주기.
+// DEC-235: 들어주면 일정 칸에 넣지 않고 그날 일정 전에 30분.
+// 화면 · 브라우저 API를 쓰지 않는다. 대화 글은 data/urgent-link.json 그대로. 효과는 그 30분을 처리할 때(day.ts runUrgent) 반영하며, 답 자체는 아무 값도 바꾸지 않는다.
 // 카드와 대화의 연결은 thread.vars.card(카드 uid) 하나 — 저장 형식은 그대로.
-// vars: card = 카드 uid · shut = 잠시 닫기 전 turn(일정에 있거나 같은 사건이 열린 동안) · put = LINK에서 넣음.
+// vars: card = 카드 uid · shut = 잠시 닫기 전 turn(일정에 있거나 같은 사건이 열린 동안).
 import DATA from '../../data/urgent-link.json';
 import TEXT from '../../data/home-a.json';
 import type { ChatThread } from './chat-model';
 import { absNow, arrived, ensureChat, linkOpen, paceCasualChat, relativeName, roomTail } from './chat';
 import type { Rules } from './config';
-import { afterJoint } from './first-week08';
-import { HAND_DATA, placeCard } from './hand';
-import type { GameState, HandCard, SlotId } from './model';
+import { cardTitle, defaultApproach, HAND_DATA } from './hand';
+import type { GameState, HandCard } from './model';
 import { durationText } from './offer-card';
 import { hashStr } from './rng';
-import { draft, FIT_ERROR, issue, proposals, type Job, type StudioState } from './studio';
-import { taskMinutes } from './tasks';
-import { replaceJob, timetable, type Half } from './week-grid';
-import { saveEdit } from './week-plan';
+import type { Job } from './studio';
+import { forcedApproach } from './tasks';
 import { render } from '../text/josa';
 
 type Say = { ask: string[]; yes: { say: string; reply: string[] }; no: { say: string; reply: string[] } };
@@ -79,7 +77,7 @@ export function syncUrgentLink(s: GameState, R: Rules): void {
       if (t.status === 'wait') { t.vars.shut = String(t.turn); t.status = 'done'; t.turn = -1; }
     } else if (t.vars.shut !== undefined) {
       t.status = 'wait'; t.turn = Number(t.vars.shut);
-      delete t.vars.shut; delete t.vars.put;
+      delete t.vars.shut;
     }
   }
   for (const c of cards) {
@@ -122,60 +120,61 @@ export function urgentChipAsks(s: GameState): ChatThread[] {
   return [...urgentAsks(s)].sort((a, b) => due(a) - due(b) || a.at - b.at).slice(0, URGENT_CHIPS);
 }
 
-// ── 일정에 넣기 ──────────────────────────────────────────
-export type Placed = { day: number; half: Half; minutes: number } | { error: string };
+// ── 들어주기(DEC-235) ──────────────────────────────────────────
+export type Accepted = { day: number } | { error: string };
 const DAY_NAME = '월화수목금';
 
-/** 카드의 일정을 오늘 빈 칸(오전 → 오후), 안 되면 시한 안의 다음 평일 빈 칸에 넣는다. 검사와 저장은 일정 편성과 같은 issue · saveEdit. */
-export function placeUrgent(s: GameState, R: Rules, uid: string): Placed {
+/** 오늘 일정을 이미 시작했나(진행 중 · 밤 · 첫 주에 오전을 마친 날 포함). */
+const dayStarted = (s: GameState) =>
+  s.phase === 'running' || s.phase === 'night' || s.studio?.started === s.day || s.results.some((c) => c.day === s.day && !!c.slot);
+/** 30분이 붙는 날: 아직 시작 전인 평일이면 오늘, 아니면 다음 평일. */
+export function urgentDay(s: GameState): number {
+  if (s.day % 7 < 5 && !dayStarted(s)) return s.day;
+  let d = s.day + 1;
+  while (d % 7 >= 5) d++;
+  return d;
+}
+/** 「오늘」 · 「화요일」 */
+export const urgentDayName = (s: GameState, day: number) => (day === s.day ? T.today : DAY_NAME[day % 7] + '요일');
+
+/**
+ * 급한 카드를 들어준다. 일정 칸 · 주간표는 그대로 두고 카드만 손패에서 빼 「일정 전 30분」으로 적어 둠(day.ts runUrgent가 처리).
+ * 기한 안에 들어주면 30분이 기한 뒤의 날이어도 받은 것. 하루 시간 한도 · 칸 검사는 거치지 않음.
+ */
+export function acceptUrgent(s: GameState, R: Rules, uid: string): Accepted {
   const card = s.hand?.cards.find((c) => c.uid === uid);
-  const offer = proposals(s, R).find((o) => o.job.card === uid);
-  if (!card || !offer) return { error: T.noDay };
-  const minutes = (job: Job) => taskMinutes(job);
-  // 주간표를 쓰지 않는 손패 판(고정 일정 · 공백기): 오늘의 빈 손패 칸에
-  if (s.opening?.flow !== 'fixed4' || s.day < R.studio.firstDay || Object.values(s.hand?.slots ?? {}).some(Boolean)) {
-    for (const slot of ['am', 'pm'] as SlotId[]) {
-      if (s.hand?.day === s.day && !s.hand.slots[slot] && placeCard(s, slot, uid, R)) return { day: s.day, half: slot as Half, minutes: minutes(offer.job) };
-    }
-    return { error: T.noDay };
-  }
-  const job = afterJoint(s, offer.job);
-  let reason = '';
-  const week = Math.floor(s.day / 7);
-  for (let d = s.day; d <= card.expires && Math.floor(d / 7) === week && d % 7 < 5; d++) {
-    const w = draft(s, R);
-    if (d === s.day) {
-      if (s.phase !== 'morning' || w.started === s.day) continue; // 오늘 일정은 이미 시작했음
-      const add: Job = s.day === 1 && s.firstWeek08?.day2 === 'plan' ? { ...job, half: 'pm' } : job;
-      const next: StudioState = { ...w, jobs: [...w.jobs, add] };
-      let error = issue(s, next, R);
-      if (!error) error = saveEdit(s, w, next, R);
-      if (!error) {
-        const row = timetable(s.studio!.jobs, R).find((x) => x.job.card === uid);
-        return { day: d, half: row?.half ?? 'am', minutes: minutes(job) };
-      }
-      reason ||= error === FIT_ERROR ? TEXT.confirm.full : error;
-      continue;
-    }
-    const day = d % 7;
-    const half: Half | null = !w.calendar[day] ? 'am' : !w.afternoons?.[day] ? 'pm' : null;
-    if (!half) { reason ||= TEXT.confirm.full; continue; }
-    const next = replaceJob(w, day, half, -1, job, R);
-    // 그날 아침에 일정이 실제로 열릴지 미리 검사(저장은 바꾸지 않음)
-    const probe = structuredClone(s);
-    probe.studio = structuredClone(next); probe.day = d; probe.phase = 'morning'; probe.running = null; probe.queue = [];
-    if (probe.hand) { probe.hand.day = d; probe.hand.slots = { am: null, pm: null }; }
-    const then = draft(probe, R);
-    let error = then.jobs.some((j) => j.card === uid) ? issue(probe, then, R) : TEXT.confirm.full;
-    if (error === FIT_ERROR) error = TEXT.confirm.full;
-    if (!error) error = saveEdit(s, w, next, R, { later: true });
-    if (!error) return { day: d, half, minutes: minutes(job) };
-    reason ||= error;
-  }
-  return { error: reason || T.noDay };
+  if (!card || card.kind !== 'urgent' || card.expires < s.day || inPlan(s, uid)) return { error: T.noDay };
+  const approach = forcedApproach(s, card.task) ?? defaultApproach(s, card.task, card.approach, R);
+  if (!approach) return { error: T.noDay };
+  const day = urgentDay(s);
+  const booked = (s.urgentBooked ?? []).filter((b) => !b.done || b.day >= s.day);
+  s.urgentBooked = [...booked, { card: structuredClone(card), approach, day }];
+  s.hand!.cards = s.hand!.cards.filter((c) => c.uid !== uid);
+  for (const t of s.chat?.threads ?? []) if (isUrgentLink(t) && t.vars.card === uid && t.status === 'wait') { t.status = 'done'; t.turn = -1; }
+  return { day };
 }
 
-/** 방에서 답하기. yes: 일정에 넣고 작은 한 줄 · 못 넣으면 까닭 한 줄만 남기고 카드는 그대로. no: 멤버 답, 뒤에 yes 하나를 남김. */
+/** 하루 화면의 작은 한 줄: 오늘 일정 전에 보는(본) 일들, 없으면 다음에 볼 날(「화요일 일정 전 …」). 그것도 없으면 ''. */
+export function urgentTodayLine(s: GameState, R: Rules): string {
+  const all = s.urgentBooked ?? [];
+  let rows = all.filter((b) => b.day === s.day);
+  const next = all.filter((b) => !b.done && b.day > s.day);
+  const later = !rows.length && next.length > 0;
+  if (later) rows = next;
+  if (!rows.length) return '';
+  const title = cardTitle(rows[0]!.card);
+  const line = T.line.replace('{time}', durationText(R.hand.urgentMinutes))
+    .replace('{업무}', rows.length > 1 ? T.more.replace('{제목}', title).replace('{n}', String(rows.length - 1)) : title);
+  return later ? urgentDayName(s, rows[0]!.day) + ' ' + line : line;
+}
+/** LINK 없이 들어주는 급한 카드(닫힌 방 · LINK 전 · 후속 대응): 하루 화면의 「들어주기」 칩. */
+export const urgentCardsHere = (s: GameState, R: Rules): HandCard[] =>
+  (s.hand?.cards ?? []).filter((c) => c.kind === 'urgent' && c.expires >= s.day && !inPlan(s, c.uid) && !linkAsks(s, R, c));
+/** 주간표에서 들어줄 수 있는 급한 카드 전부(LINK에서 묻는 것 포함). */
+export const urgentCardsAll = (s: GameState): HandCard[] =>
+  (s.hand?.cards ?? []).filter((c) => c.kind === 'urgent' && c.expires >= s.day && !inPlan(s, c.uid));
+
+/** 방에서 답하기. yes: 들어주고(일정 전 30분) 작은 한 줄 · 못 넣으면 까닭 한 줄만 남기고 카드는 그대로. no: 멤버 답, 뒤에 yes 하나를 남김. */
 export function replyUrgent(s: GameState, t: ChatThread, optId: string, R: Rules): boolean {
   const script = scriptOf(t);
   if (!script || !urgentOptions(s, t).some((o) => o.id === optId)) return false;
@@ -183,12 +182,12 @@ export function replyUrgent(s: GameState, t: ChatThread, optId: string, R: Rules
   t.read = true;
   let note = '';
   if (yes) {
-    const r = placeUrgent(s, R, t.vars.card!);
+    const r = acceptUrgent(s, R, t.vars.card!);
     if ('error' in r) {
       if (t.lines.at(-1)?.text !== r.error) t.lines.push({ at: Math.max(absNow(s), t.lines.at(-1)!.at), from: 'system', text: r.error, kind: 'note' });
       return false;
     }
-    note = fill(s, T.done, { 날: r.day === s.day ? T.today : DAY_NAME[r.day % 7] + '요일', 칸: T.half[r.half], time: durationText(r.minutes) });
+    note = fill(s, T.done, { 날: urgentDayName(s, r.day), time: durationText(R.hand.urgentMinutes) });
   }
   const part = yes ? script.yes : script.no;
   const at = Math.max(absNow(s), t.lines.at(-1)?.at ?? 0, roomTail(s, t.room)) + 1;
@@ -197,7 +196,6 @@ export function replyUrgent(s: GameState, t: ChatThread, optId: string, R: Rules
   part.reply.forEach((x, i) => t.lines.push({ at: at + 1 + i, from: t.room, text: fill(s, x, t.vars) }));
   if (yes) {
     t.lines.push({ at: at + 1 + part.reply.length, from: 'system', text: note, kind: 'note' });
-    t.vars.put = '1'; t.vars.shut = '0'; // 일정에서 다시 빠지면 새로 묻는다(카드가 묻히지 않게)
     t.status = 'done'; t.turn = -1;
   } else t.turn = 1;
   paceCasualChat(s);
