@@ -41,7 +41,7 @@ export function minutesText(min: number): string {
 }
 
 // ── 메일함 목록 ────────────────────────────────────────────
-export type PostKind = 'offer' | 'incident' | 'note';
+export type PostKind = 'offer' | 'incident' | 'note' | 'casting';
 export type PostRowState = 'need' | 'hold' | 'booked' | 'done' | 'declined' | 'expired' | 'info';
 export type SenderKind = 'company' | 'outside' | 'member' | 'system';
 export interface PostRow {
@@ -146,12 +146,30 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
   return rows;
 }
 
+/** DEC-220 섭외 메일: 다음 달 개인 활동 제안 한 건 = 한 통. 규칙은 core/personal-settlement.ts 그대로. */
+export const castingId = (month: number, extra: boolean) => `cast:${month}:${extra ? 1 : 0}`;
+function castingRows(s: GameState, dn: DayName): PostRow[] {
+  const mail = castingMail(s);
+  if (!mail) return [];
+  return mail.offers.flatMap((offer, i): PostRow[] => {
+    const extra = i === 1, month = mail.rep.month, id = castingId(month, extra);
+    const booked = bookedMember(s, month, extra);
+    const state: PostRowState = booked ? 'booked' : mail.open ? 'need' : 'expired';
+    const summary = state === 'need' ? untilText(s, mail.until, dn) : state === 'booked' ? PT.state.booked : PT.state.expired;
+    return [{ id, kind: 'casting', title: offer.title, senderKind: 'outside', senderName: castingBrief(s, month, offer.id).client, face: null,
+      state, bucket: state === 'need' ? 'need' : 'done', at: mail.rep.day * 1440 + 1439, deadline: state === 'need' ? endOfDay(mail.until) : null,
+      unread: state === 'need' && !s.processed.includes('castRead:' + id), summary, msgs: [] }];
+  });
+}
+
 /** 메일함 전체 행(필터 · 정렬 전). 처리 끝난 건은 doneKeepDays보다 오래되면 뺌. */
 import {questionRow} from './call-work';
+import {castingMail, bookedMember} from './personal-settlement';
+import {castingBrief} from './project-casting';
 export function postRows(s: GameState, R: Rules, dn: DayName = plainDay): PostRow[] {
   if (postLock(s)) return [];
   const booked = bookedUids(s);
-  const rows = [...offerSources(s).map((o) => offerRow(s, R, o, booked, dn)), ...mailRows(s, R, dn)];
+  const rows = [...offerSources(s).map((o) => offerRow(s, R, o, booked, dn)), ...castingRows(s, dn), ...mailRows(s, R, dn)];
   const question=questionRow(s);
   if(question)rows.push(question);
   const keep = R.post.doneKeepDays;
@@ -198,6 +216,7 @@ export function markRowRead(s: GameState, row: Pick<PostRow, 'id' | 'kind' | 'ms
     if (rec) rec.read = true;
     return;
   }
+  if (row.kind === 'casting') { if (!s.processed.includes('castRead:' + row.id)) s.processed.push('castRead:' + row.id); return; }
   for (const m of s.inbox) if (row.msgs.includes(m.id)) m.read = true;
 }
 

@@ -1649,6 +1649,7 @@
   },
   "activity": {
     "_about": "활동기(DEC-085 · DEC-090): 공백 → 대표가 컴백 날짜 → 준비 6주 → 쇼케이스 → 활동 4주 → 결산 → 공백. 엔진은 src/core/activity.ts, 글 · 일정 업무 · 가상 방송 이름은 data/activity.json. 숨은 값(멤버별 대중 인지 · 코어팬 · 앨범 완성도)은 화면에 숫자로 나가지 않음. 모두 가안.",
+    "fansignNote": {"value": {"match": 2, "other": 1}, "status": "가안", "source": "DEC-220 2026-12-23 팬사인회 쪽지: 건넨 멤버 의욕 +1, 쪽지와 맞으면 +2. 안 맞아도 벌 없음"},
     "stageDay": {
       "value": {
         "pickMotivation": 2, "firstPickMotivation": 4, "pubShare": 0.5,
