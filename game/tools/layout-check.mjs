@@ -185,7 +185,7 @@ async function openTeam(page, tab = '멤버') {
 
 // 홈 A 상세 화면(주간 일정 · 메일 · PULSE · 제안)이 떠 있으면 뒤로(‹)로 홈까지
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
-async function openRes(page) { await page.locator('[data-home-res]:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
+async function openRes(page) { await page.locator('[data-home-res]>:first-child:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
 async function closeRes(page) { if(await page.locator('.team-resources').count()){await page.locator('.team-resources button',{hasText:'돌아가기'}).click(); await page.waitForTimeout(60); } }
 const reviewBack = '.home-a [data-review] .rc-back';
 async function hearCall(page) {

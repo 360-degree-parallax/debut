@@ -150,7 +150,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
     </div>
     </div>
     <div class="ws-actions"><button onClick={()=>setSheet('detail')}>상세 보기</button>
-      {!history&&<button class="ws-go" onClick={()=>run(x=>{if(c.work)c.work.viewed=true;})}>{completed(s).some(v=>v!==c&&kindOf(v)&&!v.work?.viewed)?'다음 결과':s.phase==='night'?'오늘의 정산':'다음 일정'}　›</button>}</div>
+      {!history&&<button class="ws-go" onClick={()=>run(x=>{if(c.work)c.work.viewed=true;})}>{completed(s).some(v=>v!==c&&kindOf(v)&&!v.work?.viewed)?'다음 결과':'다음 일정'}　›</button>}</div>
     {sheet&&<Sheet title={sheet==='saved'?'저장한 컷':c.title} close={()=>setSheet(undefined)}>
       {sheet==='detail'?<ResultBody c={{...c,changes:c.changes.filter(x=>x.label!=='신임')}} s={s}/>:
         shelf.length ? shelf.map(item=><figure key={item.id}>
