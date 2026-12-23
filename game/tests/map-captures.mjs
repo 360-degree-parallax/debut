@@ -208,7 +208,11 @@ try {
   await attempt('evaluation-monthly', () => shot('evaluation-monthly'));
   await start('debut');
   if (await p.locator('.call-modal').count()) await button('나중에 걸기').catch(() => {});
-  await attempt('evaluation-result', async () => { await p.locator('.evs-primary').first().click(); await shot('evaluation-result'); });
+  await attempt('evaluation-result', async () => {
+    await p.locator('[data-sit]').first().click(); await p.locator('.meet-road-back [data-go]').click();
+    await p.locator('[data-skip]').click({ timeout: 2000 }).catch(() => {});
+    await p.locator('.evs-primary').first().click(); await shot('evaluation-result');
+  });
 
   if (errors.length) console.log('page errors:', errors);
 } finally {

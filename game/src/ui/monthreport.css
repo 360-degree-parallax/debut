@@ -80,11 +80,7 @@
 .rp-ans:is(.on, :hover:enabled) > .rp-cap b { color: var(--fl-mint); }
 
 /* 도장 · 메모 */
-.rp-stamp { z-index: 8; display: grid; place-items: center; border-radius: 50%; transform: rotate(-13deg); color: var(--fl-mint); font-weight: 900; letter-spacing: .04em; white-space: nowrap; background: #120c24cc; animation: rp-stamp .32s cubic-bezier(.2, .9, .3, 1.2) both;
-  box-shadow: inset 0 0 0 calc(var(--u) * 5) currentColor, inset 0 0 0 calc(var(--u) * 11) #120c24, inset 0 0 0 calc(var(--u) * 13) currentColor, 0 0 60px color-mix(in srgb, currentColor 56%, transparent); }
-.rp-stamp.st-hold { color: var(--fl-pink); }
-.rp-stamp.st-no { color: var(--fl-coral); }
-@keyframes rp-stamp { from { transform: rotate(-13deg) scale(1.9); opacity: 0; } to { transform: rotate(-13deg) scale(1); opacity: 1; } }
+.mr-stamp { z-index: 8; }
 .rp-stage > .rp-memo { z-index: 6; display: flex; flex-direction: column; justify-content: flex-end; gap: calc(var(--u) * 6); padding-top: calc(var(--u) * 48); padding-right: calc(var(--u) * 14); background: linear-gradient(transparent, #120c24f5 60%); font-weight: 800; letter-spacing: -.035em; line-height: 1.34; text-shadow: 0 2px 16px #120c24; }
 .rp-carry { color: var(--fl-coral); font-weight: 700; }
 .rp-ceolines { z-index: 6; list-style: none; display: grid; gap: calc(var(--u) * 14); line-height: 1.45; }
@@ -163,7 +159,7 @@
 .rp-note { color: #d5c9ea; }
 .rp-lines table { width: 100%; }
 .result-rel { z-index: 80; }
-@media (prefers-reduced-motion: reduce) { .rp-stamp { animation: none; } .rp-ans { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rp-ans { transition: none; } }
 
 /* ── 정산 후 이야기 · 개인 활동(Review.tsx) ── */
 .rv-panel{margin:12px 0;padding:12px;border:1px solid var(--t-line-strong);background:var(--t-surface);color:var(--t-text);border-radius:var(--r-sm);font-size:var(--fs-sm);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}

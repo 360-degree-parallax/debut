@@ -140,6 +140,8 @@ export interface ActivityState {
   endings?: EndingPick[];
   lockerWeek?: string;
   boardWeek?: { week: string; n: number };
+  /** DEC-219 첫 기사 사진(데뷔 쇼케이스 뒤 한 번) · post = PULSE 글 id */
+  article?: { day: number; art: string; post: string };
 }
 
 const A = (R: Rules) => R.activity;

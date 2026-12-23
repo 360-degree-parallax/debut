@@ -57,6 +57,9 @@ import { needText } from '../../core/manager';
 import { money } from '../num';
 import UI from '../../../data/pulse-ui.json';
 import { useShellRequest } from '../shell-nav';
+import ROOM from '../../../data/meeting-room.json';
+import { fandomNameDue, TUT } from '../../core/fixed4';
+import { cleanName } from '../../core/naming';
 import './pulse.css';
 import './pulse-dark.css';
 import './pulse-pages.css';
@@ -151,6 +154,7 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
             {open && !intro && <SeriesDoor s={s} run={run} channel="F" />}
             {open && intro && <Pulse08 s={s} run={run} />}
             {open && !intro && scheduledOfficial(s) && <button class="pu-strip quiet" onClick={() => push({ t: 'write' })}>{render(P.notice.scheduled, { 시각: clock(scheduledOfficial(s)!.minute) })}</button>}
+            {open && fandomNameDue(s, R) && <FandomPick s={s} run={run} />}
             <ul class="feed-list pu-list">
               {stream.map((item) => <li key={item.kind + item.id} class="pu-item"><StreamRow item={item} s={s} run={run} open={() => openItem(item)} profile={toProfile} /></li>)}
               {!stream.length && readable && !intro && <li class="pu-empty">{P.empty.feed}</li>}
@@ -201,6 +205,31 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
       )}
     </section>
   );
+}
+
+/** 팬덤 이름(DEC-218): 데뷔 뒤 첫 PULSE의 팬 글에서 후보를 고르거나 직접 씀. 안 골라도 됨. */
+function FandomPick({ s, run }: { s: GameState; run: Run }) {
+  const [nm, setNm] = useState('');
+  const [err, setErr] = useState<string | null>(null);
+  const F = ROOM.fandom, T = TUT.fandom;
+  const fans = commentFans(s);
+  const choose = (name: string) => {
+    const c = cleanName(name, R);
+    if (!c.ok) { setErr(c.error); return; }
+    run((x) => { const e = act.t4.nameFandom(x, c.name); if (e) setErr(e); });
+  };
+  return <section class="pu-fandom" data-fandom>
+    {F.posts.map((t, i) => { const f = fans[i % Math.max(1, fans.length)];
+      return <article key={i} class="pu-row k-fan"><Avatar p={{ kind: 'fan', authorId: f?.id ?? null, nick: f?.nick }} size={44} />
+        <span class="pu-rowbody"><span class="pu-l1"><b>{f?.nick}</b></span><span class="pu-rowtext">{t}</span></span></article>; })}
+    <p class="pu-fandom-ask">{F.ask}　{T.prompt}</p>
+    <div class="pu-fandom-picks">{F.candidates.map((c) => <button type="button" key={c} data-cand={c} onClick={() => choose(c)}>{c}</button>)}</div>
+    <form class="pu-fandom-own" onSubmit={(e) => { e.preventDefault(); choose(nm); }}>
+      <input value={nm} maxLength={R.naming.maxLen + 4} placeholder={T.placeholder} aria-label={T.placeholder} onInput={(e) => { setNm(e.currentTarget.value); setErr(null); }} />
+      <button type="submit" disabled={!nm.trim()}>{T.confirm}</button>
+    </form>
+    {err && <p class="pu-fandom-err" role="alert">{err}</p>}
+  </section>;
 }
 
 interface Nav { openFan:(id:string)=>void; members: GameState['members']; album: (cut: Cut) => void; toProfile: (p: PostView) => void; openPost: (id: string) => void }

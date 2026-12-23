@@ -1,9 +1,0 @@
-/* 모의 평가 카드(DEC-131): 평가 장면(eval-scene.css)과 같은 결 — 막 위에 뜨는 카드, 통과는 강조색 · 모자람은 경고색 글자. 숫자 없음. */
-.mock { display: grid; gap: 14px; padding: var(--sp-4); border: 1px solid var(--t-line-strong); border-radius: 12px; background: var(--t-surface); color: var(--t-text); }
-.mock-rows { display: grid; gap: 6px; margin: 0; }
-.mock-rows > div { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--t-line); }
-.mock-rows dt { color: var(--t-muted); }
-.mock-rows dd { margin: 0; font-weight: 700; }
-.mock-rows .is-pass dd { color: var(--t-accent); }
-.mock-rows .is-short dd { color: var(--t-warn); }
-.mock .primary { width: 100%; min-height: 48px; }

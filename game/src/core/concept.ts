@@ -13,7 +13,7 @@ import { ensureChat } from './chat';
 import type { ChatThread } from './chat-model';
 import type { Rules } from './config';
 import { applyEvent, type Delta } from './events';
-import { initBudgetMeeting, levelRule, settleBasic } from './budget';
+import { initBudgetMeeting, levelRule, settleBasic, submitBudget, type BudgetLevel } from './budget';
 import { signpostAfterConcept } from './signpost';
 import { feedOpen, feedSignals, feedTeaser } from './feed';
 import { clamp, type GameState, type Member } from './model';
@@ -146,7 +146,9 @@ export function pickCenter(st: GameState, center: string, parts: Record<PartAxis
     for (const id of ch.down) mt.lines.push(fillT(R2.partDown, { 이름: nm(st, id) }));
   }
   apply(st, `team:center:${mt.comeback}`, deltas, R);
-  mt.step = mt.budgetOn ? 'budget' : 'concept'; // DEC-129 ② 새 저장은 센터 다음에 제작 예산(budget.ts)
+  mt.step = 'concept';
+  // DEC-218: 제작 예산은 콘셉트를 고른 뒤. 「크게」가 열던 카드는 처음부터 보이고, 고르면 크게 결재가 나야 확정
+  if (mt.budgetOn && mt.extra && !mt.cards.includes(mt.extra)) mt.cards.push(mt.extra);
   return null;
 }
 
@@ -160,11 +162,18 @@ export function membersPick(mt: ConceptMeeting): string {
 /** 매니저 의견 → 대표가 정함(대표가 늘 최종). 대표 카드와 다르면 대표가 받아 줄 수도 있음(성향 · 신임, 숨김). */
 export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', card: string | null, R: Rules): string | null {
   const mt = st.team?.meeting;
-  if (mt?.step === 'budget') settleBasic(st); // 예산을 안 정하고 넘어오면 기본(막힘 없음)
+  if (mt?.step === 'budget' && !mt.chosen) mt.step = 'concept'; // DEC-218 전에 저장한 회의(센터 → 예산 차례)
   if (!mt || mt.step !== 'concept') return '지금은 콘셉트를 정할 때가 아니다.';
+  if (mt.budgetOn && mt.extra && !mt.cards.includes(mt.extra) && !mt.extraNo) mt.cards.push(mt.extra); // 옛 중간 저장
   const C = TEAM(R).concept;
   const target = how === 'push' ? card : how === 'members' ? membersPick(mt) : mt.ceoPick;
   if (!target || !mt.cards.includes(target)) return '카드를 골라 주세요.';
+  if (mt.budgetOn && target === mt.extra && mt.budget?.level !== 'big') {
+    if (mt.extraNo || mt.budget) return '카드를 골라 주세요.';
+    mt.extraWanted = true;
+    mt.step = 'budget';
+    return null;
+  }
   const deltas: Delta[] = [];
   const draft=how==='push'?mt.board?.drafts[target]:undefined;
   const proposal=draft?look(draft).family:target;
@@ -181,6 +190,7 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
       said = ok ? M.ceoAccept : M.ceoKeep;
     }
   }
+  mt.trustBefore = st.company.trust;
   if (how === 'ceo') deltas.push({ kind: 'company', key: 'trust', by: C.trust.ceo });
   if (how === 'push' && target !== mt.ceoPick) {
     deltas.push({ kind: 'company', key: 'trust', by: C.trust.push });
@@ -196,7 +206,19 @@ export function decideConcept(st: GameState, how: 'push' | 'members' | 'ceo', ca
   mt.chosen = chosen;
   mt.lines.push(`대표: ${fillT(said, { 콘셉트: approvedAlbum(mt)?.visual??nameOfConcept(chosen) })}`);
   if (how === 'members') mt.lines.push(chosen === target ? M.membersHappy : M.membersTried);
-  mt.step = 'title';
+  delete mt.extraWanted;
+  mt.step = mt.budgetOn && !mt.budget ? 'budget' : 'title';
+  return null;
+}
+
+/** 제작 예산 올리기(DEC-218): 「크게」 카드를 골라 둔 상태면, 크게가 결재될 때 그 카드로 확정하고 아니면 셋 중에서 다시 고름. */
+export function meetingBudget(st: GameState, level: BudgetLevel, R: Rules): string | null {
+  const err = submitBudget(st, level, R);
+  const mt = st.team?.meeting;
+  if (err || !mt?.extraWanted || !mt.budget) return err;
+  delete mt.extraWanted;
+  if (mt.budget.level === 'big') return decideConcept(st, 'push', mt.extra!, R);
+  mt.extraNo = true;
   return null;
 }
 
@@ -220,6 +242,7 @@ export function conceptFit(st: GameState, id: string, R: Rules): number {
 // ── ③ 타이틀곡 → 결과 ──────────────────────────────────
 export function pickTitle(st: GameState, title: TitleId, R: Rules): string | null {
   const mt = st.team?.meeting;
+  if (mt?.step === 'budget' && mt.chosen) settleBasic(st); // 예산을 안 정하고 넘어오면 기본(막힘 없음)
   if (!mt || mt.step !== 'title' || !mt.chosen) return '지금은 타이틀곡을 정할 때가 아니다.';
   const td = titleDef(title);
   if (!td) return '타이틀곡을 골라 주세요.';
@@ -322,7 +345,10 @@ export interface ConceptMeetingView {
   members: { id: string; name: string; center: boolean }[];
   axes: { key: PartAxis; label: string }[];
   chat: { who: string; text: string }[];
-  cards: { id: string; name: string; mood: string[]; song: string; risk: string; ceo: boolean; recommended: boolean; wantedBy: string[]; extra: boolean }[];
+  cards: { id: string; name: string; mood: string[]; song: string; risk: string; ceo: boolean; recommended: boolean; wantedBy: string[]; wantedIds: string[]; extra: boolean }[];
+  /** 「크게」 카드: 결재가 안 나 닫혔음 · 크게가 잔고에 모자라 지금은 올릴 수 없음 */
+  extraClosed: boolean;
+  membersPickId: string;
   /** 추천 표시 글(데뷔곡 첫 결산 keep을 이어 받은 회의만, DEC-125 ③) */
   recommendText: string;
   membersPick: string; // 멤버 다수가 원하는 카드 이름
@@ -346,8 +372,10 @@ export function conceptMeetingView(st: GameState): ConceptMeetingView | null {
     chat: (th?.lines ?? []).map((l) => ({ who: who(l.from), text: l.text })),
     cards: mt.cards.map((id) => {
       const c = conceptDef(id)!;
-      return { id, name: c.name, mood: [...c.mood], song: c.song, risk: c.risk, ceo: id === mt.ceoPick, recommended: !!mt.recommend && id === mt.recommend, wantedBy: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.name), extra: id === mt.extra };
+      return { id, name: c.name, mood: [...c.mood], song: c.song, risk: c.risk, ceo: id === mt.ceoPick, recommended: !!mt.recommend && id === mt.recommend, wantedBy: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.name), wantedIds: st.members.filter((m) => mt.wants[m.id] === id).map((m) => m.id), extra: id === mt.extra };
     }),
+    extraClosed: !!mt.extraNo,
+    membersPickId: membersPick(mt),
     recommendText: mt.recommend ? SONG_TEXT.concept.recommended : '',
     membersPick: mt.board?.originals[membersPick(mt)]?.visual??nameOfConcept(membersPick(mt)),
     titles: CONCEPT_DATA.titles.map((x) => ({ ...x })),

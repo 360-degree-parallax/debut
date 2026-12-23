@@ -603,6 +603,8 @@ export interface WeekGrowth {
 export interface EvalScene {
   /** rules opening.checkpoints 순서(0 시작) */
   step: number;
+  /** DEC-219 무대 5분 전에 옆에 앉은 멤버(데뷔 평가만, 한 번) */
+  sat?: string;
   name: string;
   day: number;
   pass: boolean;
