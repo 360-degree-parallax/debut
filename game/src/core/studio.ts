@@ -35,7 +35,7 @@ import {pruneLeft} from './leave-jobs';
 import { prepBlock,recordPrep } from './ending';
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
-type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string };
+type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string; duo?:{with:string;video?:true} };
 type CheckIn={cameraPlan?:boolean;cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   duo?:{id:string;day:number;uid:string};
@@ -518,7 +518,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   if(result)note=result;
   const cue=rehearsal(s,r.order.task);
   if(cue&&!note)note=cue; // 기존 미션 판정용 영수증 문구는 보존
-  w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note});
+  w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note,...(r.order.duoSync?{duo:{with:r.order.duoSync.with,...(r.order.duoSync.video?{video:true as const}:{})}}:{})});
   collectPractice(s,r.order.task,s.day*1440+s.minute);
   if(r.order.task===R.seungjae.shoot.task)sjOnShootPlaced(s,R); // 표승재 촬영 이벤트: 손패 칸 배치(game.ts hand.place)와 같은 조건 · 이벤트는 저장 한 판에 한 번(seungjae.ts)
   settle(s,w,R);

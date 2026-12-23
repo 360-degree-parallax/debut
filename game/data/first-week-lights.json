@@ -1,0 +1,17 @@
+{
+  "_about": "첫 주 배우기 「한 명씩 불이 켜져요」(DEC-214). 말 · 버튼 글 가운데 _todo가 있는 것은 자리글 또는 시안의 예시 글.",
+  "status": "확정",
+  "source": "DEC-214",
+  "days": [
+    {"id":"mon","day":0,"member":"T02","weekday":"월요일","task":"연습 고르기","done":"plan","button":"연습 고르기","go":"schedule","line":"시작할게요. 후렴부터 한 번 맞춰 볼까요?","coach":{"target":".wkd-go[data-state=\"pick\"]","guide":"trainer","text":"[[월요일 연습]]부터 골라 봐요.","_todo":"codex"}},
+    {"id":"tue","day":1,"member":"T01","weekday":"화요일","task":"LINK 답장","done":"link","button":"오늘 일정 시작","go":"start","coach":{"target":"[data-lk-room=\"T01\"]:not(.lkx-incident) .lkx-answer-row","over":".lkx-name","requires":["[data-lk-room=\"T01\"]:not(.lkx-incident) .lkx-answer-row button"],"guide":"senior","text":"[[답]]을 하나 골라서 보내 봐요.","_todo":"codex"},"line":"매니저님, 이따 밤에 연락드려도 돼요?","_todo":"codex"},
+    {"id":"wed","day":2,"member":"T20","weekday":"수요일","task":"둘이 연습","done":"duo","button":"준희와 태건 이어 주기","go":"schedule","line":"저 태건이 형이랑 같이 연습하고 싶어요","_todo":"codex"},
+    {"id":"thu","day":3,"member":"T03","weekday":"목요일","task":"첫 글 올리기","done":"post","button":"첫 글 올리기","go":"write","coach":{"target":"[data-pulse-write]","guide":"senior","text":"[[공식 글 쓰기]]를 눌러 첫 글을 올려 봐요.","_todo":"codex"},"line":"매니저님, 저희 사진 하나 올려도 돼요?","_todo":"codex"}
+  ],
+  "friday": {"day":4,"weekday":"금요일","task":"한 주 돌아보기","goal":"금요일 · 넷이 단체 사진","_todo":"codex"},
+  "text": {"label":"첫 주 배우기","later":"나중에","start":"오늘 일정 시작","lit":"{이름}에게 불이 켜졌어요","kicker":"첫 주를 마쳤어요","title":"{그룹}의 첫 사진","fans":"팬 +{n}","keep":"사진첩에 넣기","_todo":"codex"},
+  "photo": "art/story/monthly-great.webp",
+  "photoSpots":{"T01":[21.5,48,14,36],"T02":[41.5,34,12,33],"T03":[61,31,11.5,33],"T20":[77,45,11.5,33]},
+  "photoOrder": ["T01","T02","T03","T20"],
+  "galleryId": "firstweek:photo"
+}

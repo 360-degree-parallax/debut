@@ -1,5 +1,12 @@
 /* 튜토리얼 강조(코치 마크): 대상만 밝게, 나머지는 검게 덮고 누르지 못하게. 색은 tokens.css 변수만(다크 · 라이트). 개발자 서랍(.devdock, z 70)은 위에 둠. */
 .coach { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+/* 첫 주 배우기 밝히기(DEC-214): 불 켜지는 화면 말풍선과 같은 결. 화면마다 다른 글 · 면 색을 타지 않게 값을 직접 */
+.coach.soft .coach-bubble { pointer-events: none; padding-bottom: 12px; background: #1b1235; border: 1.5px solid var(--fl-mint); }
+.coach.soft .coach-bubble::before { background: #1b1235; border-color: var(--fl-mint); }
+.coach.soft .coach-bubble p.coach-text { color: #fff !important; }
+.coach.soft .coach-bubble.over::before { display: none; }
+.coach.soft .coach-em { color: var(--fl-mint); }
+.coach.soft .coach-hole::after { border-color: var(--fl-mint); }
 .coach-block { position: fixed; pointer-events: auto; touch-action: none; background: transparent; }
 .coach-hole { position: fixed; pointer-events: none; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(0, 0, 0, .7); }
 .coach-hole::after { content: ''; position: absolute; inset: -2px; border-radius: 16px; border: 2px solid var(--t-day-orange); }

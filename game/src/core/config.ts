@@ -37,6 +37,7 @@ const r = rulesJson as Record<string, any>;
 
 export interface DecayRule { graceDays: number; perDay: number; floor: number }
 
+type RelPts = { c?: number; r?: number; g?: number };
 export interface Rules {
   managerAge: number;
   decay: Partial<Record<'rapport' | 'chemi' | 'combi' | 'battle', DecayRule>>;
@@ -149,6 +150,8 @@ export interface Rules {
   /** DEC-203 주말 = 매니저의 방(가안). 엔진은 weekend-room.ts. '' = 소식 없는 주말 */
   weekendRoom: { rotation: string[]; xp: {outing:number;meeting:number;study:number} };
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
+  /** DEC-216 전화 카드(가안). 엔진은 call-cards.ts. */
+  callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
   weekDaily: { recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
@@ -307,6 +310,7 @@ export interface HandViewRules { risks: number; topChanges: number; lowBalance: 
 /** 창업 시작 흐름(DEC-076 · 077, con-05-opening 가안). */
 export interface OpeningRules {
   unlocks: Record<'queue' | 'approach' | 'reroll' | 'incident' | 'social' | 'street' | 'audition' | 'released', number>;
+  lights: { fans: number };
   /** 새 저장(opening.flow 'fixed4', DEC-114)의 해금 날. 옛 저장은 unlocks. link = 첫 LINK(탭 · 방)가 열리는 날 */
   unlocksFixed4: Record<'queue' | 'approach' | 'link' | 'reroll' | 'incident' | 'social' | 'street' | 'audition' | 'released', number>;
   /** 첫 이틀 튜토리얼(DEC-114): 첫 합동 연습 카드 보장 날 · 시한 · 대상 · 첫 LINK 보내는 멤버 */
@@ -434,6 +438,7 @@ export const RULES: Rules = {
   budget: Object.fromEntries(Object.entries(r.budget).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as BudgetRules,
   dorm: Object.fromEntries(Object.entries(r.dorm).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as DormRules,
   weekPlan: r.weekPlan.value,
+  callCards: Object.fromEntries(Object.entries(r.callCards).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['callCards'],
   weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
   weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp) },
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
