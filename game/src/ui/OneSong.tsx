@@ -1,9 +1,12 @@
 import {useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
-import {bookmark,newReading,recordedVenue,songLines,positions,title,type Bookmark,type Venue} from '../core/one-song';
+import {bookmark,newReading,recordedVenue,songLines,title,type Bookmark,type Venue} from '../core/one-song';
 import {R} from '../game';
 import {VnStage,type VnLine} from './VnStage';
 import {useBack} from './navigation';
+import {SongTicket} from './SongTicket';
+import {StageScene} from './Finale';
+import {FINALE} from '../core/finale';
 
 const speakers:Record<string,string>={나:'manager',대표:'ceo',남도하:'T03',안준희:'T20',진태건:'T02',표승재:'T01'};
 type Props={s:GameState;run:(f:(x:GameState)=>unknown)=>void};
@@ -39,13 +42,14 @@ export function OneSong({s,run,leave}:Props & {leave?:()=>void}){
     who:speakers[name]??name,name,text,speakerphone:name==='진태건'&&place==='공연 사흘 전'
   }));
   return <VnStage key={reading.seat??'opening'} modal book={false} class="one-song" state={s}
-    attrs={{'data-song':reading.seat??'opening'}} chapter={title+' · '+here.place} bg={here.bg}
+    attrs={{'data-song':reading.seat??'opening'}} chapter={title+' · '+here.place} bg={here.place==='무대 옆'?FINALE.art.road:here.bg}
+    scenery={here.place==='객석'?<StageScene s={s}/>:undefined}
     label={title} lines={lines} initialStep={reading.page} onStep={page=>show({...reading,page})}
     onClose={close} onFinish={reading.seat?()=>{
       if(!saved?.done)run(x=>{if(x===s)x.oneSong={...reading,done:true}});
       close();
     }:undefined}
-    choices={!reading.seat?<div class="song-choices">{positions.map(p=>
-      <button key={p.id} data-position={p.id} onClick={()=>show({...reading,seat:p.id,page:0})}>{p.label}</button>
-    )}</div>:undefined}/>;
+    choices={!reading.seat?<span/>:undefined}>
+    {!reading.seat&&<SongTicket s={s} who={speakers[rows[rows.length-1]!.name]??''} line={rows[rows.length-1]!.text} close={close} pick={seat=>show({...reading,seat,page:0})}/>}
+  </VnStage>;
 }

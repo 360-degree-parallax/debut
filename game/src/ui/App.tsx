@@ -10,11 +10,10 @@ import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
 import {ShowRecap} from './ShowDesk';
 import {OneSong} from './OneSong';
-import {availableSong,bookmark} from '../core/one-song';
+import {bookmark} from '../core/one-song';
 import {annualDue} from '../core/career-history';
-import {YearRecap} from './CareerHistory';
-import { GraduationCard } from './GroupLevel';
-import { concert } from '../core/group-level';
+import {GradFinale,YearFinale} from './Finale';
+import {gradStep} from '../core/finale';
 import { ringing, liveCall } from '../core/chat';
 import { useNavigation } from './navigation';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
@@ -489,7 +488,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const canRecap = tab !== 'store' && !placeDone && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
-  const graduation = canRecap && !year ? concert(s,R) : undefined;
+  const graduation = canRecap && !year ? gradStep(s,R) : undefined;
   const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || pendingScene(s) || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) || pendingScene(s) ? <ActivityOverlay s={s} run={run} /> : null;
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
@@ -622,8 +621,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
        {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
         openTeam('work');
-      }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
-           read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
+      }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <YearFinale s={s} run={run} done={()=>run(act.finishYear)}/> : graduation && graduation!=='song' ? <GradFinale s={s} run={run} step={graduation}/>
         : performed ? <Modal wide><ShowRecap key={performed.day} s={s} run={run} r={performed}/></Modal> : placeDone ? placeView(placeInc) : pick ? fixedModal : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
