@@ -89,7 +89,8 @@ try {
   const homeStart=game.locator('.ph-start');
   await homeStart.waitFor();
   assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
-  await homeStart.tap();
+  // DEC-214 첫 주 배우기 창이 HOME 위에 떠 있으므로 안내 버튼으로 주간표를 연다.
+  await tap('dialog.fw1[open] .fw1-go');
   const overview=game.locator('.wb-overview');
   const confirmWeek=overview.locator('.wb-cta');
   await confirmWeek.waitFor();

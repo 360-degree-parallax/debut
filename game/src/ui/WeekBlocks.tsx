@@ -27,7 +27,6 @@ import {points} from '../core/points';
 import {incidentDef,nowAbs} from '../core/incidents';
 import {won} from '../core/ledger';
 import memberColors from '../../data/member-colors.json';
-import type {WeekendModel} from './WeekendPlanFor';
 import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {artOf} from './StudioWeek';
@@ -57,8 +56,7 @@ export interface WeekBlocksProps{
   confirm:()=>void;confirmLabel:string;blocked:string;
   /** 칸 단위 기존 편집기(방송 준비 · 제안 카드 · 고정 칸) */
   detail:()=>void;
-  /** 토 · 일 두 칸(같은 화면에서 평일 블록과 함께 짠다, 2026-12-18) */
-  weekend?:WeekendModel;notice?:ComponentChildren;
+  notice?:ComponentChildren;
 }
 
 /** 둘이 연습 카드의 위아래 두 짝 그림 */
@@ -90,15 +88,11 @@ export function WeekBlocks(p:WeekBlocksProps){
     window.addEventListener(WEEK_PICK_EVENT,take);take();
     return ()=>window.removeEventListener(WEEK_PICK_EVENT,take);
   },[s,w]);
-  const [weekendDay,openWeekend]=useState<number|null>(null);
   const [error,setError]=useState('');
   const [help,setHelp]=useState(false);
-  useBack('today',block>=0?()=>openBlock(-1):weekendDay!==null?()=>openWeekend(null):undefined,3);
+  useBack('today',block>=0?()=>openBlock(-1):undefined,3);
   if(block>=0)return <WeekPick s={s} w={w} b={block} want={want} back={()=>{setWant(undefined);openBlock(-1)}}
     assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setWant(undefined);setPlaced(block);put(r.next);openBlock(-1);return ''}}/>;
-  const we=p.weekend,slot=we?.slots.find(x=>x.day===weekendDay);
-  if(we&&slot)return <WeekendPicker slot={slot} options={we.options(slot.day)} plan={id=>we.plan(slot.day,id)} back={()=>openWeekend(null)}/>;
-
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
@@ -174,7 +168,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       {help&&<p class="wkd-help" role="status">이번 주에 넣은 일정을 평소대로(성공) 마쳤을 때의 값이에요. 밝은 부분이 늘어날 몫이고, 대성공 · 실패면 달라져요.</p>}
     </header>
 
-    <div class={'wkv-bottom'+(we?' has-weekend':'')}>
+    <div class="wkv-bottom">
     <div class="wkd-week" role="group" aria-label="요일">
       {views.map((v,b)=>{
         const days=BLOCKS[b]!.days as readonly number[];
@@ -212,22 +206,10 @@ export function WeekBlocks(p:WeekBlocksProps){
           </button>)}
         </div>;
       })}
-      {we&&(we.closed?<p class="wb-closed wkd-closed">{we.closed}</p>:we.slots.map(x=><div key={x.day} class="wkd-slot">
-        <button class={'wkd-card wb-card wb-wcard'+(x.item?'':' is-empty')} disabled={x.done} style={x.item?bg(x.item.art,x.item.pos):undefined}
-          aria-label={x.label+' '+(x.item?.name??'비워 두기')} onClick={()=>{setError('');openWeekend(x.day)}}>
-          <span class="wkd-top"><b class="wkd-day">{x.label.slice(0,1)}{x.done?' · 완료':''}</b></span>
-          {!x.item&&<span class="wkd-plus" aria-hidden="true">＋</span>}
-          <span class="wkd-foot">
-            {x.item&&<strong>{x.item.name}</strong>}
-            {x.meeting&&<small>약속</small>}
-            {x.later?<small>{x.later}</small>:x.item?.gain&&<small><b class="tone-mint">{x.item.gain}</b></small>}
-          </span>
-        </button>
-      </div>))}
     </div>
       <div class="wkv-side">
-        <p>{we?.note?<span class="wb-weekend-note">{we.note}</span>:note.map(t=><span key={t}>{t}</span>)}</p>
-        {goalName&&!we?.note&&(missionOpen&&p.run
+        <p>{note.map(t=><span key={t}>{t}</span>)}</p>
+        {goalName&&(missionOpen&&p.run
           ?<button class={'wkv-mission'+(note.length?' is-after':'')} onClick={editMission}><small>{UI.mission}</small><b>{goalName} ›</b></button>
           :<p class={'wkv-mission'+(note.length?' is-after':'')}><small>{UI.mission}</small><b>{goalName}</b></p>)}
         {locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(nextPick
@@ -243,35 +225,3 @@ function Card({open,disabled,children,...rest}:{open?:()=>void;disabled?:boolean
   return open?<button {...rest} disabled={disabled} onClick={open}>{children}</button>:<div {...rest} role="group">{children}</div>;
 }
 
-// ── 주말: 토 · 일 카드 두 장. 하루에 하나, 비워 둘 수 있다. 금요일에 잡은 약속은 비우기로 지우지 않는다. ──
-export interface WeekendSlot{day:number;label:string;item?:{name:string;tab:number;art:string;gain:string;pos?:string};meeting:boolean;done:boolean;
-  /** 첫 주말 오후 두 시처럼 그날 따로 잡힌 약속(카드에 한 줄로) */
-  later?:string}
-export interface WeekendPick{id:string;tab:number;name:string;hint:string;gain:string;art:string;pos?:string}
-function WeekendPicker({slot,options:list,plan,back}:{slot:WeekendSlot;options:WeekendPick[];plan:(id:string|null)=>string;back:()=>void}){
-  const [tab,setTab]=useState(slot.item?.tab??0);
-  const [chosen,choose]=useState('');
-  const [error,setError]=useState('');
-  const pick=list.find(o=>o.id===chosen)??list.find(o=>o.name===slot.item?.name&&o.tab===tab)??list.find(o=>o.tab===tab);
-  const go=(id:string|null)=>{const e=plan(id);setError(e);if(!e)back()};
-  const rows=list.filter(o=>o.tab===tab);
-  return <div class="wkd wkd-pick wb wb-pick" style={roomBg()}>
-    <header class="wkd-head"><button class="wb-back" aria-label="주간 일정" onClick={back}><Back/></button><h2>{slot.label}</h2><span class="wkd-space"/>
-      <div class="wkd-tabs wb-tabs" role="tablist">{WEEKEND_TABS.map((t,i)=><button role="tab" aria-selected={tab===i} onClick={()=>{setTab(i);choose(list.find(o=>o.tab===i)?.id??'')}}>{t}</button>)}</div></header>
-    <div class="wkd-body">
-      <div class={'wkd-grid wb-list-rows'+(rows.length>4?' is-scroll':'')}>{rows.map(o=><button key={o.id} class="wkd-opt wb-row" aria-pressed={pick?.id===o.id} style={bg(o.art,o.pos)} onClick={()=>{setError('');choose(o.id)}}>
-        <b>{o.name}</b>{o.gain&&<em>{o.gain}</em>}{pick?.id===o.id&&<i aria-hidden="true">✓</i>}</button>)}
-        {!rows.length&&<p class="wb-notice">{tab===3?'지금 확인할 수 있는 자료를 모두 수첩에 기록했어요.':tab===2?'약속은 금요일 LINK로 온 제안을 수락하면 토요일에 잡혀요.':'지금 고를 수 있는 일정이 없어요.'}</p>}</div>
-      <div class="wkd-side wb-art" key={pick?.id??'none'}>
-        <h3>{pick?.name??'비워 두기'}</h3>
-        <p>{pick?.hint??'이날은 쉬어도 돼요.'}</p>
-        {pick?.gain&&<p class="wkd-gain">{pick.gain}</p>}
-        <span class="wkd-space"/>
-        {error&&<p class="wb-error" role="alert">{error}</p>}
-        <div class="wkd-actions wb-bottom"><button class="wb-ghost" onClick={()=>go(null)}>비워 두기</button>
-          <button class="wb-cta" disabled={!pick} onClick={()=>pick&&go(pick.id)}>{slot.label}에 넣기</button></div>
-      </div>
-    </div>
-  </div>;
-}
-export const WEEKEND_TABS=['외출','자기계발','약속','조사'] as const;
