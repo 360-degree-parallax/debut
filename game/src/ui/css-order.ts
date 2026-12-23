@@ -93,6 +93,7 @@ import './week-duo.css';
 import './ending.css';
 import './store146.css';
 import './release-desk.css';
+import './record-shop.css';
 import './office-desk.css';
 import './shell.css';
 import './operations.css';

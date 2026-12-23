@@ -6,7 +6,7 @@
     "back": "뒤로",
     "entry": "컬렉션",
     "entryOpen": "열기",
-    "counts": "앨범 {albums} · 의상 {costumes} · 트로피 {trophies} · 공연 {shows}",
+    "albumChip": "앨범 {n}",
     "takeOut": "꺼내 보기",
     "prev": "이전 판",
     "next": "다음 판",
@@ -37,14 +37,14 @@
   },
   "days": {
     "release": "발매한 날",
-    "show": "{show} 무대",
+    "show": "{쇼} 무대",
     "first": "첫 1위 한 날",
     "win": "1위 한 날",
     "fansign": "팬 사인회 하던 날",
-    "award": "{award}에서 상 받은 날"
+    "award": "{시상식}에서 상 받은 날"
   },
   "born": {
-    "title": "{who} 부른 만큼 섞인 색",
+    "title": "{대상} 부른 만큼 섞인 색",
     "who": ["", "혼자", "둘이", "셋이", "넷이", "다섯이"],
     "sub": "파트를 나눈 대로 나온 색이에요",
     "solo": "{name}의 색으로 된 판",
@@ -53,7 +53,7 @@
   },
   "rise": {
     "color": ["", "은빛이", "금빛이", "백금빛이"],
-    "title": "판이 {color} 됐어요",
+    "title": "판이 {대상} 됐어요",
     "sales": "{name} 판매",
     "over": "장 넘음",
     "line": ["", "이거 은색이에요? 반짝거려요.", "이거 진짜 금이에요?", "백금이요? 오래 보고 싶어요."],
@@ -62,7 +62,7 @@
   "open": {
     "wore": "{name}으로 입은 옷",
     "basic": "기본 무대 의상",
-    "sub": "{member} · 무대 {n}번",
+    "sub": "{name} · 무대 {n}번",
     "sign": "팬 사인회",
     "signCount": "{n}번 열었어요",
     "got": "받은 트로피",

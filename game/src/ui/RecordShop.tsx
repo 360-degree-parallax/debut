@@ -27,7 +27,7 @@ import './record-shop.css';
 type Style = Record<string, string | number>;
 type Run = (f: (s: GameState) => unknown) => void;
 const T = text.ui;
-const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{([^{}]+)\}/g, (_, k) => String(v[k] ?? ''));
 const num = (n: number) => n.toLocaleString('ko-KR');
 const who = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? T.gone;
 const color = (id: string) => memberColor(id)?.bg ?? '#b794ff';
@@ -39,7 +39,7 @@ const ART = text.art as unknown as { jackets: Art[]; solo: Record<string, Art>; 
 const px = (n: number) => `calc(var(--k) * ${n})`;
 const at = (x: number, y: number, w?: number, h?: number): Style => ({ left: px(x), top: px(y), ...(w !== undefined ? { width: px(w) } : {}), ...(h !== undefined ? { height: px(h) } : {}) });
 const showName = (id: string | undefined) => activity.shows.find((x) => x.id === id)?.name ?? '';
-const dayTitle = (d: ShopDay) => (d.kind === 'win' ? (d.first ? text.days.first : text.days.win) : fill(text.days[d.kind], { show: showName(d.show), award: d.award ?? '' }));
+const dayTitle = (d: ShopDay) => (d.kind === 'win' ? (d.first ? text.days.first : text.days.win) : fill(text.days[d.kind], { 쇼: showName(d.show), 시상식: d.award ?? '' }));
 const dayArt = (d: ShopDay, jacket: Art, i: number): Art => (d.kind === 'release' ? jacket : d.kind === 'show' ? ART.show[i % ART.show.length]! : d.kind === 'win' ? ART.win : d.kind === 'fansign' ? ART.fansign : ART.award);
 const PRIZES: Record<TrophyKind, string> = { first_win: '첫 음악방송 1위', show_win: '음악방송 1위', rookie: '신인상', main: '본상', popular: '인기상', concert: '콘서트' };
 const STAGES = { show: '방송', concert: '콘서트', shoot: '촬영' } as const;
@@ -183,7 +183,7 @@ function Born({ s, e, jacket, done }: { s: GameState; e: AlbumEntry; jacket: Art
   const shares = albumShares(s, e).slice(0, 4);
   const slots = bornSlots(shares.length);
   const solo = e.kind === 'member';
-  const title = solo ? fill(text.born.solo, { name: who(s, shares[0]![0]) }) : fill(text.born.title, { who: text.born.who[shares.length] ?? '' });
+  const title = solo ? fill(text.born.solo, { name: who(s, shares[0]![0]) }) : fill(text.born.title, { 대상: text.born.who[shares.length] ?? '' });
   // 마지막 글이 다 나온 뒤의 누름은 「닫기」
   return <button type="button" class={'rk-born' + (skip ? ' is-done' : '')} data-born={albumKey(e)} aria-label={skip ? text.born.done : text.born.skip}
     onClick={() => (skip ? done() : set(true))} onAnimationEnd={(ev) => { if (ev.animationName === 'rk-fade' && (ev.target as HTMLElement).classList.contains('rk-bornsub')) set(true); }}>
@@ -213,7 +213,7 @@ function Rise({ s, e, jacket, from, to, done }: { s: GameState; e: AlbumEntry; j
       <div class="rk-wipe"><Disc x={300} y={232} r={190} shares={shares} seed={albumKey(e)} jacket={jacket} tier={to} /></div>
       <i class="rk-slash" style={at(292, -10, 6, 480)} aria-hidden="true" />
       <img class="rk-bust" style={at(670, 196, 300, 300)} src={portraitUrl(bustArt(lead))} alt="" aria-hidden="true" />
-      <h2 class="rk-risetitle" style={at(540, 54, 440)}>{fill(text.rise.title, { color: text.rise.color[to]! })}</h2>
+      <h2 class="rk-risetitle" style={at(540, 54, 440)}>{fill(text.rise.title, { 대상: text.rise.color[to]! })}</h2>
       <p class="rk-lab" style={at(542, 128, 430)}>{fill(text.rise.sales, { name: e.name })}</p>
       <p class={'rk-risenum t' + to} style={at(540, 150)}><b>{num(borderNeeds(R)[to - 1]!)}</b> <span>{text.rise.over}</span></p>
       <p class="rk-bubble" style={{ ...at(540, 244, 226), '--c': color(lead) } as never}><b>{who(s, lead)}</b>{text.rise.line[to]}</p>
@@ -393,7 +393,7 @@ export function RecordShop({ s, run, close, catalog, hidden, replayScene }: {
       <Back title="" go={back} />
       <p class="rk-lab" style={at(574, 40, 290)}>{fill(text.open.wore, { name: e.name })}</p>
       <h2 class="rk-costume" style={at(572, 68, 400)} data-rk-costume>{item ? item.name || item.id : text.open.basic}</h2>
-      {e.kind !== 'member' && <p class="rk-lab" style={at(574, 128, 390)}>{fill(text.open.sub, { member: who(s, id), n: stages + wears.filter((w) => w.stage === 'concert').length })}</p>}
+      {e.kind !== 'member' && <p class="rk-lab" style={at(574, 128, 390)}>{fill(text.open.sub, { name: who(s, id), n: stages + wears.filter((w) => w.stage === 'concert').length })}</p>}
       {thumbs.map((d, n) => <button key={d.day + d.kind} type="button" class="rk-thumb" style={{ ...at(574 + n * 124, 176, 114, 84), ...bg(dayArt(d, jacket, days.indexOf(d)), true) }}
         aria-label={`DAY ${d.day + 1} · ${dayTitle(d)}`} onClick={() => { pickBead(Math.max(0, beads.findIndex((b) => b.day === d.day && b.kind === d.kind))); show('disc'); }} />)}
       {signs > 0 && <div class="rk-ticket" style={at(574, 276, 190, 90)}><small>{text.open.sign}</small><b>{fill(text.open.signCount, { n: signs })}</b>{sign && <em>D+{sign.day - e.day}</em>}</div>}
@@ -428,7 +428,7 @@ export function RecordShopDoor({ s, run, catalog = products.products }: { s: Gam
   const counts = shopCounts(s, catalog);
   const sc = scene ? tutScene(scene) : undefined;
   return <div class="rk-door fl-surface">
-    <p><b>{T.entry}</b><span>{fill(T.counts, counts)}</span></p>
+    <p><b>{T.entry}</b><span>{[fill(T.albumChip, { n: counts.albums }), fill(T.costumeChip, { n: counts.costumes }), fill(T.trophyChip, { n: counts.trophies }), fill(T.showChip, { n: counts.shows })].join(' · ')}</span></p>
     <button type="button" data-rk-enter onClick={() => set(true)}>{T.entryOpen}</button>
     {isOpen && <RecordShop s={s} run={run} catalog={catalog} close={() => set(false)} hidden={!!sc} replayScene={replay} />}
     {sc && <TutScene s={s} v={tutView(s, R, sc)} run={() => {}} replay={() => replay(null)} modal />}
