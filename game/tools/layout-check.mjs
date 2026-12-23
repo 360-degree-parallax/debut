@@ -550,7 +550,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.wb-overview').waitFor();
   await rec('첫 주 블록 편성');
   if(await page.locator('.wb-overview .wb-card[data-block]').count()!==5 || !(await page.locator('.wb-overview .wb-card[data-block]:enabled').count())) errs.push('첫 주 평일 요일 카드 다섯 장 편성 불가');
-  if(await page.locator('.wb-overview .wb-wcard').count()!==2) errs.push('주간 일정 화면에 주말 토 · 일 카드가 없음');
+  if(await page.locator('.wb-overview .wb-wcard').count()!==0) errs.push('주간 일정 화면에 없앤 주말 토 · 일 카드가 남음');
   if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
   await page.locator('.wb-overview .wkd-menu summary').click();
   await page.locator('.wb-overview .wb-link').click();
