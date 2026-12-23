@@ -31,6 +31,7 @@ import {StudioEvent,AfterMoment} from './WorkSummary';
 import {EndDaySheet} from './EndDaySheet';
 import {endDayItems} from '../core/end-day';
 import {justAnswered} from './incident-done';
+import {lightsMorning} from '../core/first-week-lights';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
 import {selectEvening,tonight} from '../core/studio-events';
@@ -161,7 +162,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
     setReaction(false);
     const from=s.day;
     setToast(undefined);setTalk('');
-    gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);if(dailyWeek(x))act.week.next(x,from,d=>tryStartDay(d));else act.endDay(x)});
+    gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);if(dailyWeek(x)&&!lightsMorning(x))act.week.next(x,from,d=>tryStartDay(d));else act.endDay(x)});
   };
   return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')} data-day={day}
     style={friday?undefined:{'--df-art':cssUrl(art[day]!)}}>
