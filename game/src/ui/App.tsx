@@ -93,7 +93,8 @@ import { getWallet } from './wallet-store';
 import { pulseTabBadge, type Badge } from './badges';
 import { linkTabBadge } from './link-rooms';
 import { TutorialLock } from './TutorialLock';
-import { Coach } from './Coach';
+import { Coach, LightsCoach } from './Coach';
+import { FirstWeekLights } from './FirstWeekLights';
 import { groupVoteOpen } from '../core/naming';
 import { pendingLife } from '../core/life-night';
 import { songMeetingOpen } from '../core/song';
@@ -556,7 +557,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         {(!pulseGate || tab === 'mail' || placeTab === 'pulse') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
-          : <NewsPane s={s} run={run} mode="pulse" choose={choose} article={article ? { id: article, held, leave: closePlace } : undefined} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
+          : <NewsPane s={s} run={run} mode="pulse" choose={choose} article={article ? { id: article, held, leave: placeDone ? endTalk : closePlace } : undefined} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>}
         <Keep active={tab === 'today'} kind="today">
         <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('profile', id), goNote: (month=false) => openTeam(month===true?'goals':'work'), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
@@ -569,6 +570,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {!!feeUp && <p class="fee-up" aria-hidden="true">+{money(feeUp)}</p>}
       {dev}{saveMessage}
       {!(s.firstWeek08&&s.day<2)&&<Coach s={s} run={run} />}
+      <LightsCoach s={s} run={run} />
+      <FirstWeekLights s={s} run={run} goWeek={() => goMenu('weekly')} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} />
       {tab!=='today'&&tab!=='store'&&tab!=='chat'&&tab!=='pulse'&&tab!=='me'&&tab!=='mail'&&<ReturnBar s={s} home={()=>setTab('today')}/>}
       <nav class="mtabs" aria-label="화면">
         {TABS.filter(([t]) => t !== 'store' || !paidMode()).map(([t, label]) => {

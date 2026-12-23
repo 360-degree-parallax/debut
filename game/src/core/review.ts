@@ -1,15 +1,7 @@
 import stories from '../../data/settlement-scenes.json';
 import { firstPaid } from './personal-settlement';
-import type { GameState, MonthReport, ReportPick } from './model';
+import type { GameState, MonthReport } from './model';
 import scenes from '../../data/review.json';
-
-export function movePick(picks: ReportPick[], index: number, offset: -1 | 1) {
-  const to = index + offset;
-  if (!picks[index] || !picks[to]) return picks;
-  const next = picks.slice();
-  [next[index], next[to]] = [next[to]!, next[index]!];
-  return next;
-}
 
 export function cashSummary(book: MonthReport['book']) {
   const sum = (items: Record<string, number>) => Object.values(items).reduce((a,b) => a+b, 0);

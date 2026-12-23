@@ -1,3 +1,5 @@
+import {secondMonth} from './contact-flow';
+import {publicStories} from './contact-posts';
 import {nextFreePost,logKey} from './free-contacts';
 import {pickFanLife,rememberFanLife} from './fan-life';
 import {greetingDay} from './weekly-prologue';
@@ -891,13 +893,15 @@ export function feedNight(st: GameState, R: Rules): string[] {
   const todayPosts = fs.posts.filter((p) => Math.floor(p.at / 1440) === day).length;
   const want = Math.max(P.fan[0], Math.min(P.fan[1], P.fan[0] + Math.floor(st.group.fandom / 15) + (heat(st, R) >= 1.2 ? 1 : 0)));
   let count = Math.max(P.min - todayPosts, Math.min(want, P.max - todayPosts));
-  const story = nextFreePost(st);
+  const featured=secondMonth(st)&&st.firstWeek08?.decision==='posted'
+    ? publicStories.find(x=>day>=x.day&&day<=x.end&&!fs.storyLog?.[logKey(x.key)]) : undefined;
+  const story = nextFreePost(st)??featured;
   if (story && count>0 && todayPosts<P.max) {
     const a=publicName(st,story.author);
-    if (a && !fs.posts.some(p=>Math.floor(p.at/1440)===day && identity(st,p)===a.id)) {
+    if (a && (featured || !fs.posts.some(p=>Math.floor(p.at/1440)===day && identity(st,p)===a.id))) {
       const at=abs(st);
       const post=addPost(st,R,{at,kind:'fan',author:a.id,byline:{name:a.nick,handle:a.handle},
-        photo:null,text:story.text,lines:[...story.lines],replyAt:story.lines.map(()=>at),
+        photo:null,text:story.text,lines:[...story.lines],replyAt:story.lines.map((_,i)=>at+(story.key==='banner'&&i>=18?38:0)),
         likes:likesFor(st,R,'fan',1),signal:null});
       (fs.storyLog??={})[logKey(story.key)]=post.id;
       count--;

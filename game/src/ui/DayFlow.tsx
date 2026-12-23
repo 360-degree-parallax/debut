@@ -31,6 +31,7 @@ import {StudioEvent,AfterMoment} from './WorkSummary';
 import {EndDaySheet} from './EndDaySheet';
 import {endDayItems} from '../core/end-day';
 import {justAnswered} from './incident-done';
+import {lightsMorning} from '../core/first-week-lights';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
 import {selectEvening,tonight} from '../core/studio-events';
@@ -90,7 +91,7 @@ function artOfWeek(s:GameState,w:StudioState){
   const monday=w.week*7;
   return weekArt(Array.from({length:5},(_,d)=>{const job=(w.actual?.[d]??dayJobs(w,d))[0];
     return job&&{task:job.task,approach:job.approach,shoot:shootDay(s,w,monday+d)}}),hasArt)
-    .map(p=>p||'scene/portrait/practice-room.webp');
+    .map(p=>p||'scene/portrait/practice-room.webp').concat('weekend/room.webp','weekend/room.webp'); // 토 · 일은 매니저의 방(DEC-203)
 }
 export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameState;run:Run;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
   /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void}){
@@ -161,7 +162,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
     setReaction(false);
     const from=s.day;
     setToast(undefined);setTalk('');
-    gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);if(dailyWeek(x))act.week.next(x,from,d=>tryStartDay(d));else act.endDay(x)});
+    gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);if(dailyWeek(x)&&!lightsMorning(x))act.week.next(x,from,d=>tryStartDay(d));else act.endDay(x)});
   };
   return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')} data-day={day}
     style={friday?undefined:{'--df-art':cssUrl(art[day]!)}}>

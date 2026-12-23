@@ -1,3 +1,4 @@
+import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
 import {firstRehearsal} from './first-rehearsal';
@@ -556,6 +557,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
   setFlag(st, `s:${id}`, '1');
   markSeen(st, id);
+  if(weekly(st)&&(id==='d6.visit'||id==='w08'))pulseLinkLife(st,R,'morning');
   for (const [k, v] of Object.entries(sc.set ?? {})) setFlag(st, k, v);
   if (sc.calluse) ensureChat(st).callDay = st.day;
   for (const k of sc.book?.todo ?? []) addTodo(st, k);

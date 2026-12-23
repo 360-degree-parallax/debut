@@ -34,6 +34,7 @@ const TPL_LIVE: Record<string, 'cat' | 'bus' | 'tea'> = { lf_cat: 'cat', lf_wind
 
 export const GALLERY: GalleryDef[] = [
   {id:GROUP_SHOT,image:PRACTICE_GROUP_VN_ART,who:'단체',title:'첫 합동 연습',source:'스토리',group:true},
+  {id:'firstweek:photo',image:'art/story/monthly-great.webp',who:'단체',title:'첫 주의 사진',source:'스토리',group:true}, // DEC-214
   {id:RECORD_PHOTO,image:takeArt('T01'),who:'T01',title:'첫 녹음',source:'스토리',group:false},
   ...(Object.entries(TPL_LIVE).flatMap(([tpl, key]) => M.map((m) => ({ id: `live:${key}:${m}`, image: live(key), who: m, title: photos[key][0], source: SRC.photo, group: false, tpl })))),
   ...M.map((m) => ({ id: `live:${m}`, image: live(m), who: m, title: photos[m][0], source: SRC.photo, group: false })),

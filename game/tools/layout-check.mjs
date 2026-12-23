@@ -868,7 +868,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   for (let i = 0; i < 3; i++) { await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife(); } // DAY 7(보고 날) 아침까지
   if (await page.locator('.fw.fw-modal').count()) { await fwStep('DAY 7', 'day7-report'); await fwGo(); await page.waitForTimeout(60); } else errs.push('DAY 7: 보고서 앞 대화가 안 뜸');
-  await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-growth').count() && await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(성장 · 목표)' : '첫 주 보고(성장 · 목표 안 보임)');
+  await rec(!(await page.locator('.modal .wbook').count()) ? '첫 주 보고(안 열림)' : await page.locator('.wbook .wb-goal').count() ? '첫 주 보고(대표 말 · 목표)' : '첫 주 보고(목표 안 보임)');
   if (await page.locator('.modal .wbook').count()) await page.locator('.wbook button.primary').click();
   // 보충 후보 카드(DEC-081 규칙: 얼굴 · 첫인상 · 면접 답만): 한 명 빼고 길거리에서 만남
   await dev(page, '보충 후보 시험');
@@ -1968,18 +1968,22 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // 월말 노트북
   for (let i = 0; i < 6 && (await adv(), await closePlace(page)); i++);
   await dev(page, '월말로 건너뛰기'); await closeLife();
-  await rec(await page.locator('.modal.wide .mr-sheet').count() ? '월말 결재 보고서(꼭지 고르기)' : '월말 노트북(안 열림)');
-  if (await page.locator('.mr-card-btn').count()) { // DEC-137 결재 보고서: 꼭지 3개 고르기 → 포장 한 번 → 결재 올리기 → 도장 · 메모 → 첨부 열기
-    for (let i = 0; i < 3; i++) await page.locator('.mr-card:not(.on) .mr-card-btn:not([disabled])').first().click({ timeout: 5000 });
+  await rec(await page.locator('.modal.wide .mr-pick, .modal.wide .mr-sheet').count() ? '대표에게 보고(사진 고르기)' : '월말 노트북(안 열림)');
+  if (await page.locator('.mr-pick').count()) { // DEC-217: 사진 3장 → 대표의 질문 → 도장 → 첨부
+    for (let i = 0; i < 3; i++) await page.locator('.mr-card-btn[aria-pressed="false"]:not([disabled])').first().click({ timeout: 5000 });
     if (await page.locator('.mr-ways button').count()) await page.locator('.mr-ways button', { hasText: '좋게 포장' }).first().click();
-    await rec('결재 보고서(꼭지 3개 고름 · 포장 고르기)');
+    await rec('대표에게 보고(사진 3장 · 포장 고르기)');
     await page.locator('.mr-act .primary').click({ timeout: 5000 });
-    await page.waitForTimeout(450);
-    await rec(await page.locator('.mr-stamp').count() && await page.locator('.mr-memo').count() ? '결재 보고서(도장 · 붉은 펜 메모)' : '결재 보고서(도장 안 보임)');
-    for (const label of ['회사 손익', '목표 장부']) { // 첨부 접힘 → 열기
-      const sum = page.locator('.mr-att > summary', { hasText: label });
-      if (await sum.count()) { await sum.click(); await rec(label === '회사 손익' ? '결재 보고서 첨부(회사 손익 열림)' : (await page.locator('.mr-att-body .alumni .al-list li').count() ? '결재 보고서 첨부(목표 장부 · 거쳐 간 사람)' : '결재 보고서 첨부(목표 장부)')); }
+    await rec('대표에게 보고(대표의 질문)');
+    await page.locator('.rp-ans').first().click({ timeout: 5000 });
+    await page.waitForTimeout(900);
+    await rec(await page.locator('.mr-stamp').count() && await page.locator('.mr-memo').count() ? '대표에게 보고(도장 · 메모)' : '대표에게 보고(도장 안 보임)');
+    await page.locator('.rp-chip').click({ timeout: 5000 });
+    for (const label of ['회사 손익', '목표 장부']) {
+      await page.locator('.rp-tab', { hasText: label }).click({ timeout: 5000 });
+      await rec(label === '회사 손익' ? '대표에게 보고 첨부(회사 손익)' : (await page.locator('.rp-attach .alumni .al-list li').count() ? '대표에게 보고 첨부(목표 장부 · 거쳐 간 사람)' : '대표에게 보고 첨부(목표 장부)'));
     }
+    await page.locator('.rp-attach .rp-x').click({ timeout: 5000 });
   }
   // 활동기(DEC-085): 활동 하루(고정 일정 머리 줄) · 주간 순위 카드 · 활동 결산
   await dev(page, '활동 첫날로'); await closeLife();

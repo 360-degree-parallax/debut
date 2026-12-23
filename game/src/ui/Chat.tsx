@@ -1,3 +1,7 @@
+import {createPortal} from 'preact/compat';
+import {contactView,isContact} from '../core/contact-flow';
+import {VnStage} from './VnStage';
+import {OFFICE_BG,PRACTICE_BG} from './new-art';
 import { canReactLink, canStartLinkLife, isLifeThread, linkLifeReaction, linkLifeSection, reactLink, startLinkLife, type LinkLifeReaction } from '../core/link-life';
 import { FEEDBACK_CHANNEL, signalFeedbackHost } from '../feedback-rail';
 import { galleryItems } from './gallery-defs';
@@ -295,6 +299,11 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     if(!sunThread.vars.follow) notes.set(0,[ticketNarration(s).thought]);
     if(photoIndex>=0) notes.set(photoIndex,ticketNarration(s).after);
   }
+  // 첫 열람과 선택 직후에는 새 대화의 시작을 보여 준다. 기존 대화 재열람은 원래 위치를 쓴다.
+  const firstSide=threads.find(t=>isContact(t)&&!t.read);
+  const sideAnchor=useRef<string|null>(null);
+  const newSide=firstSide?.id;
+  const anchor=sideAnchor.current??(newSide?newSide+'#0':null);
   const {text,positions}=weekendLines(sequence?.lines??[],notes);
   // 투표·정기권은 보낸 순서대로 노출한다. 기존 기록의 키와 시각은 그대로 둔다.
   const seq=useLinkLines(sequence,text,sequence?.chosen.length ? text.length : 1);
@@ -316,6 +325,14 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     if(first){
       log.scrollTop+=first.getBoundingClientRect().top-log.getBoundingClientRect().top;
       return;
+    }
+    if(!typing&&anchor){
+      const row=log.querySelector('[data-contact-start]');
+      if(row){
+        log.scrollTop+=row.getBoundingClientRect().top-log.getBoundingClientRect().top;
+        sideAnchor.current=null;
+        return;
+      }
     }
     const start=poll&&log.querySelector('.lunch-start');
     const card=start&&log.querySelector('.lunch-poll');
@@ -367,12 +384,23 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const id = setTimeout(() => setAiHide(aiHide - 1), aiDelay());
     return () => clearTimeout(id);
   }, [aiHide]);
-  const reply = (t: ChatThread, opt: string) => {
+  const [reading,setReading]=useState<{thread:string;opt:string}>();
+  const reply = (t: ChatThread, opt: string, finished=false) => {
+    if(!finished&&contactView(s,t,opt)){
+      setReading({thread:t.id,opt});
+      return;
+    }
+    const previous=s.chat?.seq;
     play('send');
     const before = t.lines.length;
+    if(isContact(t))sideAnchor.current=t.id+'#'+before;
     mark((x) => { act.chat.reply(x, t.id, opt); rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
     const after = s.chat?.threads.find((x) => x.id === t.id);
     const added = after ? heldLines(after.lines, before) : 0;
+    if(isContact(t)&&previous!==s.chat?.seq){
+      const next=s.chat?.threads.at(-1);
+      if(next?.life===t.life&&next&&next.room!==room)openRoom?.(next.room);
+    }
     if (added && t.tpl!==LINK_THREAD) setTyping({ id: t.id, hide: added });
     const mine = after ? after.lines.findIndex((l, i) => i >= before && l.from === 'manager' && l.kind !== 'note') : -1;
     setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
@@ -412,7 +440,17 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     signalFeedbackHost(FEEDBACK_CHANNEL.cover);
     return () => signalFeedbackHost(FEEDBACK_CHANNEL.uncover);
   }, [sheetOn]);
-  useBack('chat', sub ? ()=>setSub(null) : sheetOn ? ()=>setFirstOpen(false) : back);
+  const readingThread=reading&&threads.find(t=>t.id===reading.thread);
+  const playback=readingThread&&reading&&contactView(s,readingThread,reading.opt);
+  useBack('chat', playback?()=>setReading(undefined):sub ? ()=>setSub(null) : sheetOn ? ()=>setFirstOpen(false) : back);
+  if(playback&&readingThread&&reading){
+    const cast=[...new Set(playback.lines.map(l=>l.who))].filter(id=>isMember(s,id)).map(id=>({id,kind:'member' as const}));
+    return createPortal(<VnStage state={s} modal="wide" label={playback.title} chapter={playback.place}
+      bg={/연습실/.test(playback.place)?PRACTICE_BG:OFFICE_BG}
+      cast={cast} lines={playback.lines} book={false}
+      onClose={()=>setReading(undefined)}
+      onFinish={()=>{setReading(undefined);reply(readingThread,reading.opt,true);}}/>,document.querySelector('.wrap.app')??document.body);
+  }
   if (sub) {
     const close = () => setSub(null);
     return (
@@ -457,6 +495,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
+              {b.key===anchor&&<span data-contact-start="" style={{height:0,display:'block'}} aria-hidden="true"/>}
               {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
               {sunThread&&b.key===ticketId+'#'+(sunThread.vars.follow?2:sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}

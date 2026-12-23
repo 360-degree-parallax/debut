@@ -1,0 +1,63 @@
+/* 첫 주 배우기 「한 명씩 불이 켜져요」(DEC-214). 가로 화면만. 값 기준: 993×459 확정 그림. */
+dialog.fw1[open] { position:fixed; inset:0; z-index:78; box-sizing:border-box; width:100%; max-width:none; height:100%; max-height:none; margin:0; padding:0; border:0; overflow:hidden; outline:none; color:#fff; background-color:#0d0819; background-size:cover; background-position:50% 60%; font:600 15px/1.45 var(--font-ko); color-scheme:dark; }
+dialog.fw1::backdrop { background:#0d0819; }
+.fw1 > * { position:absolute; }
+.fw1-man { --x:calc(15.2% + var(--i) * 23.1%); left:var(--x); top:12%; width:min(29.2vw,63dvh); aspect-ratio:1; translate:-50% 0; z-index:1; }
+.fw1-man img { position:relative; width:100%; height:100%; object-fit:contain; object-position:50% 100%; filter:brightness(.2) saturate(.3); }
+.fw1-man[data-state="now"] img { filter:drop-shadow(0 0 14px var(--c)); }
+.fw1-man[data-state="on"] img, .fw1-man[data-state="fresh"] img { filter:none; }
+.fw1-cone { position:absolute; left:-5%; width:110%; bottom:-20%; height:max(150%,80dvh); clip-path:polygon(40% 0,60% 0,100% 100%,0 100%); background:linear-gradient(transparent, color-mix(in srgb, var(--c) 40%, transparent) 70%, transparent); filter:blur(9px); opacity:0; }
+.fw1-man[data-state="on"] .fw1-cone, .fw1-man[data-state="fresh"] .fw1-cone { opacity:1; }
+.fw1-man[data-state="now"] .fw1-cone { opacity:1; background:linear-gradient(transparent, color-mix(in srgb, var(--c) 70%, transparent) 70%, transparent); }
+.fw1-man[data-state="fresh"] img { animation:fw1-on .8s ease-out both; }
+.fw1-man[data-state="fresh"] .fw1-cone { animation:fw1-cone .8s ease-out both; }
+@keyframes fw1-on { from { filter:brightness(.2) saturate(.3); } 55% { filter:brightness(1.35); } to { filter:none; } }
+@keyframes fw1-cone { from { opacity:0; } to { opacity:1; } }
+.fw1-floor { inset:0; z-index:2; pointer-events:none; background:linear-gradient(transparent 42%,#0d0819d9 62%,#0d0819 72%); }
+.fw1-label { left:calc(13.3% + var(--i) * 23.17%); translate:-50% 0; top:70.5%; z-index:3; margin:0; text-align:center; white-space:nowrap; line-height:1.35; text-shadow:0 1px 8px #120c24; }
+.fw1-label b { display:block; font-size:clamp(13px,1.65vw,17px); }
+.fw1-label small { display:block; font-size:clamp(12px,1.45vw,15px); font-weight:600; color:var(--fl-mint); }
+.fw1-label[data-state="off"], .fw1-label[data-state="off"] small { color:#a395c4; }
+.fw1-ck { display:inline-grid; place-items:center; width:1.3em; height:1.3em; margin-right:6px; vertical-align:-.2em; border-radius:50%; background:var(--fl-mint); color:#120c24; font-size:.85em; font-weight:900; }
+.fw1-label[data-state="fresh"] .fw1-ck { animation:fw1-pop .4s .45s both; }
+@keyframes fw1-pop { from { scale:0; } 70% { scale:1.3; } to { scale:1; } }
+.fw1-say { --x:calc(15.2% + var(--i) * 23.1%); top:20%; left:calc(var(--x) + 12.8%); z-index:4; box-sizing:border-box; width:max-content; max-width:clamp(150px,21vw,240px); padding:10px 16px 12px; border-radius:18px; background:#1b1235f2; box-shadow:0 0 0 1.5px var(--fl-mint),0 12px 30px #0009; }
+.fw1-say[data-side="right"] { left:min(calc(var(--x) + 12.6%), 99% - clamp(150px,21vw,240px)); }
+/* 맨 오른쪽(목): 앞 사람과의 사이 위쪽. 머리카락까지만 닿고 얼굴 · 요일 글은 안 가림 */
+.fw1-say[data-side="top"] { top:max(2%, env(safe-area-inset-top)); left:73%; translate:-50% 0; max-width:clamp(270px,31vw,310px); padding:8px 14px 10px; }
+.fw1-say b { display:block; font-size:clamp(12px,1.4vw,15px); color:var(--c); filter:brightness(1.35); }
+.fw1-say p { margin:2px 0 0; font-size:clamp(13px,1.65vw,17px); line-height:1.45; word-break:keep-all; }
+dialog.fw1 button.fw1-go { box-sizing:border-box; z-index:5; left:50%; bottom:max(2.6%,env(safe-area-inset-bottom)); translate:-50% 0; width:clamp(220px,30.2vw,380px); height:clamp(44px,13dvh,62px); margin:0; padding:0 14px; border:0; border-radius:16px; background:var(--fl-action); color:#fff; box-shadow:0 0 0 1.5px var(--fl-mint),0 0 26px #bafffc40; font:800 clamp(15px,1.8vw,19px) var(--font-ko); white-space:nowrap; }
+dialog.fw1 button.fw1-go:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+dialog.fw1 button.fw1-later { position:absolute; z-index:5; left:max(3.2%,env(safe-area-inset-left)); bottom:max(2.6%,env(safe-area-inset-bottom)); min-width:88px; min-height:44px; height:clamp(44px,13dvh,62px); margin:0; padding:0 18px; border:1px solid #ffffff2e; border-radius:16px; background:#1b1235d9; color:#fff; font-size:clamp(14px,1.7vw,17px); font-weight:700; }
+.fw1-goal { right:max(3.2%,env(safe-area-inset-right)); bottom:6.5%; z-index:3; font-size:clamp(11px,1.55vw,16px); font-weight:700; color:#a395c4; }
+.fw1-news { left:0; right:0; bottom:6%; z-index:5; margin:0; text-align:center; font-size:clamp(17px,2.2vw,24px); font-weight:800; color:var(--fl-mint); }
+/* 좁은 가로폰: 오른쪽 아래 안내가 버튼에 닿지 않게 */
+@media (max-width:720px) { .fw1-goal { display:none; } }
+
+/* 금요일 단체 사진(MA2) */
+/* 사진과 그림자를 같은 틀에 두어(cover, 위에서 16%) 화면 비율이 달라도 그림자가 사람을 따라감 */
+.fw1-frame { --w:max(100vw, 200dvh); width:var(--w); height:calc(var(--w) / 2); left:calc((100vw - var(--w)) * .5); top:calc((100dvh - var(--w) / 2) * .16); z-index:0; }
+.fw1-frame > * { position:absolute; }
+.fw1-photo { inset:0; width:100%; height:100%; }
+.fw1-final::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 56%,#120c24d9 84%,#120c24); pointer-events:none; }
+.fw1-shade { z-index:1; background:radial-gradient(closest-side, #0d0819dd 76%, transparent); pointer-events:none; }
+.fw1-title { left:max(3.2%,env(safe-area-inset-left)); bottom:4.5%; z-index:2; }
+.fw1-title p { margin:0; font-size:clamp(12px,1.55vw,16px); font-weight:700; color:var(--fl-mint); }
+.fw1-title h2 { margin:0; color:#fff; font-size:clamp(21px,3.3vw,36px); font-weight:900; letter-spacing:-1.3px; line-height:1.3; white-space:nowrap; }
+.fw1-fans { right:32.8%; bottom:8%; z-index:2; font-size:clamp(13px,1.6vw,17px); font-weight:800; color:#ffc2e6; white-space:nowrap; }
+dialog.fw1.fw1-final button.fw1-go { left:auto; right:max(2.7%,env(safe-area-inset-right)); bottom:5.5%; translate:none; width:clamp(160px,28vw,340px); }
+@media (max-width:720px) { .fw1-fans { right:max(3%,env(safe-area-inset-right)); bottom:calc(5.5% + clamp(44px,13dvh,62px) + 8px); } }
+@media (prefers-reduced-motion:reduce) { .fw1 * { animation:none !important; } }
+
+/* 하루 화면 안내 자리(guide)의 첫 LINK 열기 · 나중에: 어두운 장면 위에서 읽히게 한 줄로 */
+.df.df-day .df-todo .t4-link { margin:0; padding:0; border:0; }
+.df.df-day .df-todo .t4-prev { margin:0 0 6px; color:#fff; text-shadow:0 1px 8px #000c; }
+.df.df-day .df-todo .t4-acts { display:flex; gap:8px; margin:0; padding:0; list-style:none; }
+.df.df-day .df-todo .t4-acts .choice { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:auto; min-height:44px; margin:0; padding:0 18px; border:1px solid var(--fl-mint); border-radius:12px; background:#1b1235f2; color:#fff; }
+.df.df-day .df-todo .t4-acts .choice .c-label { color:#fff; white-space:nowrap; }
+
+/* 수요일 「둘이」 고르기(FirstDuo): 화면 전체를 덮음 */
+.fw1-duo.fw1-duo.home-a { position:fixed !important; inset:0 !important; height:100dvh !important; max-width:none !important; margin:0 !important; z-index:40; overflow:auto; background:#0e0920; }
+.fw1-duo.home-a .hm-detail, .fw1-duo.home-a .hm-detail-body { margin:0; padding:0; border:0; background:transparent; height:100%; min-height:0; }
+.fw1-duo .wkd { height:100%; box-sizing:border-box; }

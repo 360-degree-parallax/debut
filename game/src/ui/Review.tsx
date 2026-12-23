@@ -11,7 +11,7 @@ import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, 
 import { useState } from 'preact/hooks';
 import { projectAvailability, firstPaid, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
 import { personalLines, longWaitLines, depositStories, teamKeys } from '../core/review';
-import type { GameState, MonthReport, ReportStamp, WeekReport } from '../core/model';
+import type { GameState, MonthReport } from '../core/model';
 import { cashSummary, reviewScenes } from '../core/review';
 import { weeklyProgress } from '../core/studio';
 import { planScore } from '../core/week-plan';
@@ -19,23 +19,17 @@ import { fixedPerMonth } from '../core/company';
 import { GrowthSheet } from './WeekGrowth';
 import { R } from '../game';
 import { Money } from './num';
-import { portraitUrl, MemberFace } from './Face';
+import { MemberFace } from './Face';
 import { growthReport } from '../core/week-growth';
 import { OPENING_TEXT } from '../core/opening';
 import './report-a.css';
 import './monthreport.css';
-import { CEO_FACE } from './new-art';
 
 function Meter({ label, value, max, cash = false }: { label: string; value: number; max: number; cash?: boolean }) {
   return <div class="rv-meter"><span>{label}</span>
     <i aria-hidden="true"><i style={{width: (max ? value/max*100 : 0)+'%'}} /></i>
     <b>{cash ? <Money v={value}/> : value+' / '+max}</b>
   </div>;
-}
-
-export function FirstCounts({ counts }: Pick<WeekReport,'counts'>) {
-  return <div class="rv-counts">{['연습','휴식','카드'].map((label,i) =>
-    <span key={label}>{label} <b>{[counts.practice,counts.rest,counts.cards][i]}회</b></span>)}</div>;
 }
 
 export function WeeklyReview({ s }: { s: GameState }) {
@@ -97,13 +91,6 @@ export function CashReview({ book }: Pick<MonthReport,'book'>) {
     <Meter label="지출" value={expense} max={max} cash/>
     <div class="rv-head"><span>월초 → 마감</span><span>{book.start.toLocaleString()} → {book.end.toLocaleString()}원</span></div>
   </section>;
-}
-
-export function Signature({ stamp, memo }: { stamp:ReportStamp; memo:string }) {
-  return <div class="rv-sign mr-memo" role="status">
-    <img width="64" height="64" alt="대표" src={portraitUrl(CEO_FACE)}/>
-    <span>{memo}</span>
-  </div>;
 }
 
 export function SettlementNotes({s,rep}: {s:GameState;rep:MonthReport}) {

@@ -207,6 +207,22 @@ export function sendLink(st: GameState, R: Rules): ChatThread | null {
   return t;
 }
 
+/**
+ * DEC-214: 자유 편성으로 넘어온 새 판의 첫 주 화요일 밤에 승재 첫 연락(links.d2)을 한 번 보냄. 글 · 답 · 효과 · 시각(21:47)은 그대로.
+ * 이미 방에 있으면(옛 판 · 다른 경로) 다시 보내지 않음. 화요일 밤을 그냥 넘겼으면 첫 주 안 다음 밤에 보냄.
+ */
+export function weekLinkDue(st: GameState): boolean {
+  const f = fixedOf(st);
+  if (!f || !st.firstWeek08?.free || (f.link !== 'none' && f.link !== 'later')) return false;
+  return st.day >= 1 && st.day < 7 && st.phase === 'night' && !busy(st) && !st.chat?.threads.some((t) => t.id === LINK_THREAD);
+}
+export function sendWeekLink(st: GameState, R: Rules): boolean {
+  const f = fixedOf(st);
+  if (!f || !weekLinkDue(st)) return false;
+  f.link = 'none';
+  return !!sendLink(st, R);
+}
+
 /** 때가 되면 보냄(여러 곳에서 불러도 한 번). 돌려주는 값 = 이번에 넣었나. */
 export function syncFixed(st: GameState, R: Rules): boolean {
   return linkDue(st, R) && !!sendLink(st, R);
