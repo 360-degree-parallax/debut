@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-23 · Claude · `first-week-lights` · 첫 주 배우기 「한 명씩 불이 켜져요」([DEC-214](06-decisions/decision-log.md)) 다섯 날 구현, 전화 답 카드([DEC-216](06-decisions/decision-log.md))와 합침. 저장 30판. 구현 · 배포 전, 제작 수와 분모는 유지한다.
+
 2026-12-23 · Claude · `phone-cards` · 전화 「내가 해 온 일이 카드가 돼요」([DEC-216](06-decisions/decision-log.md)) 구현. 카드 글은 초안(가안)이고, 배포 전 사용자 확인 대기. 제작 수와 분모는 유지.
 
 2026-12-23 · Codex · #353 병합 기준 · 집필 바이블과 무료 1~4주차 서브 연락 8편. PULSE 6건, 자동 LINK 3건, 공유 LINK 2건. 기존 기능 내 원고 교체로 87/99, 27/33 유지.
