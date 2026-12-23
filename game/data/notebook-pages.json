@@ -25,11 +25,11 @@
     },
     "defaultColor": "#ffac7d",
     "tabs": {
-      "task": "업무",
+      "task": "할 일",
       "member": "멤버",
       "rel": "관계",
       "rec": "기록",
-      "script": "대본"
+      "script": "본 이야기"
     },
     "aria": "수첩",
     "todayTitle": "오늘의 일정",

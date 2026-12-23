@@ -14,7 +14,8 @@ import { useTabs } from './kit';
 import { PlayLogBox } from './PlayLogBox';
 import { Purchase } from './Purchase';
 import { readResultLines } from './result-pref';
-import { SaveBox } from './SaveBox';
+import { SavesScreen } from './desk/Saves';
+import deskText from '../../data/desk.json';
 import { SpeedPicker } from './SpeedPicker';
 import { readStillArt } from './still-art';
 import { MusicCredits, ThemeSwitch } from './ThemeSwitch';
@@ -88,6 +89,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
 }) {
   const tabs = useTabs<SettingsTab>(TABS, tab, select);
   const [, setRev] = useState(0);
+  const [saves, setSaves] = useState(false);
   const [buy, setBuy] = useState<'open' | 'restore' | null>(null);
   const w = useWallet();
   const full = owned(w), paid = paidMode();
@@ -122,7 +124,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
           </div>
           <div class="st-scroll">
             <h3>{S.move}</h3>
-            <div class="st-move"><SaveBox s={s} load={load} dev={dev} /></div>
+            <div class="st-move"><button type="button" class="st-saves" onClick={() => setSaves(true)}>{deskText.save.start}</button></div>
             {paid ? <>
               <h3>{S.buySection}</h3>
               <div class="st-box st-full" data-full={full ? 'owned' : 'none'}>
@@ -145,6 +147,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
           </div>
         </div>
       )}
+      {saves && <SavesScreen s={s} dev={dev} load={load} close={() => setSaves(false)} />}
       {buy && <Purchase s={s} restore={buy === 'restore'} onClose={() => setBuy(null)} />}
     </div>
   );

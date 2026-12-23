@@ -4,7 +4,30 @@ import type {RefObject} from 'preact';
 import {useEffect,useLayoutEffect,useState} from 'preact/hooks';
 import {useBack} from './navigation';
 import {Sheet} from './kit';
+import {art,at,Btn,fs,Stage} from './act/kit';
+import deskText from '../../data/desk.json';
 import './scene-pause.css';
+import './desk/desk.css';
+
+const T=deskText.pause;
+/** 책갈피(KA5x): 지금 장면의 그림 · 말하던 사람을 끼워 둠. */
+function Bookmark({root,resume,home}:{root:HTMLElement|null;resume:()=>void;home?:()=>void}){
+  const bg=root?.querySelector<HTMLImageElement>('.sl-bgimg')?.src, bust=root?.querySelector<HTMLImageElement>('.sl-bust')?.src;
+  const who=root?.querySelector('.sl-name > span')?.textContent?.trim();
+  const c=who?who.charCodeAt(who.length-1)-0xac00:-1;
+  const sub=who?T.with.replace('{name}',who).replace('와(과)',c>=0&&c%28?'과':'와'):T.plain;
+  return <Stage kind="dk ax-dk-pause" label="잠시 멈춤" bg="art/story/w96.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
+    <span class="dk-shot" style={{...at(70,56,500,330),rotate:'-3deg'}} aria-hidden="true">
+      <i style={bg?{backgroundImage:'url("'+bg+'")',backgroundPosition:'50% 40%'}:art('art/story/w88.webp','50% 40%')}/>
+      {bust&&<img alt="" src={bust}/>}
+    </span>
+    <i class="dk-mark" style={{...at(478,36,40,150),rotate:'-3deg'}}/>
+    <h2 class="dk-pause-h" style={{...at(628,96,340),...fs(40)}} dangerouslySetInnerHTML={{__html:T.title}}/>
+    <p class="ax-t soft" style={{...at(630,204,340),...fs(17)}}>{sub}</p>
+    <Btn x={628} y={262} w={310} h={58} onClick={resume}>{T.resume}</Btn>
+    {home&&<Btn x={628} y={336} w={310} h={50} on={false} onClick={home}>{T.home}</Btn>}
+  </Stage>;
+}
 
 let held=0;
 /** HOME으로 물러나 둔 장면이 있으면 게임 시계를 멈춘다. */
@@ -31,9 +54,7 @@ export function useScenePause(root:RefObject<HTMLElement|null>,opts:{title?:stri
   const goHome=()=>{setAsk(false);pause(true);dispatchEvent(new Event(HOME_EVENT))};
   const canHome=opts.home!==false&&typeof document!=='undefined'&&!!document.querySelector('.mtabs');
   const dialog=ask&&<Sheet class="scene-pause" label="잠시 멈춤" onDismiss={()=>setAsk(false)}>
-    <h2>잠시 멈춤</h2>
-    <button class="go" onClick={()=>setAsk(false)}>이어 보기</button>
-    {canHome&&<button onClick={goHome}>HOME으로</button>}
+    <Bookmark root={root.current} resume={()=>setAsk(false)} home={canHome?goHome:undefined}/>
   </Sheet>;
   const panel=paused&&<div class="scene-held" data-scene-held>
     <b>아직 끝나지 않은 장면이 있어요</b>

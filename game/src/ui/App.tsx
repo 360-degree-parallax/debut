@@ -105,6 +105,12 @@ import { postLock, pulseLock } from '../core/first-week08';
 import { postTabBadge } from './badges';
 import { companyOffer } from '../core/company';
 import { lazyComp, preloadIdle, preloadNow } from './lazy';
+import { Offline, Halt } from './desk/Status';
+import { setLoader } from './desk/loader';
+import deskText from '../../data/desk.json';
+import { importSave } from '../core/save';
+import { at, Btn, fs } from './act/kit';
+import { levelUpDue, markLevelSeen } from '../core/desk';
 
 // 늦게 받는 화면(첫 로딩 줄이기). 탭 화면은 1순위, 창 · 장면은 2순위로 쉴 때 미리 받음.
 // 개발 도구는 출시 빌드에서 통째로 빠짐(chunk도 안 만들어짐)
@@ -127,6 +133,9 @@ const WeekBook = lazyComp(() => import('./Opening').then((m) => m.WeekBook));
 const TutPlay = lazyComp(() => import('./TutScene').then((m) => m.TutPlay));
 const FirstWeek = lazyComp(() => import('./FirstWeek').then((m) => m.FirstWeek));
 const VnStage = lazyComp(() => import('./VnStage').then((m) => m.VnStage));
+const Desk = lazyComp(() => import('./desk/Desk').then((m) => m.Desk));
+const LevelUp = lazyComp(() => import('./desk/LevelUp').then((m) => m.LevelUp));
+const Confirm = lazyComp(() => import('./desk/shell').then((m) => m.Confirm), 0);
 const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
 const CompanyScene = lazyComp(() => import('./Company').then((m) => m.CompanyScene));
@@ -189,21 +198,32 @@ class Keep extends Component<{ active: boolean; kind?: string; children?: Compon
 export function App() {
   const [store] = useState(() => saveStore());
   const [initial] = useState(() => store.read(g => DEV || !closedFlowError(g, R)));
-  if (initial.note === blocked) {
-    return <div class="wrap app solo-wrap"><main class="solo">
-      <section role="alert" style={{ padding: '24px' }}>
-        <p>{blocked}</p>
-        <button onClick={() => location.reload()}>다시 열기</button>
-        <button onClick={() => {
-          if (!confirm('기존 진행 기록과 백업을 모두 지울까요? 되돌릴 수 없어요.')) return;
-          store.replace();
-          if (store.write(freshGame())) alert(failed);
-          else location.reload();
-        }}>기록 지우고 새로 시작</button>
-      </section>
-    </main></div>;
-  }
+  if (initial.note === blocked) return <Broken store={store} />;
   return <Game store={store} initial={initial} />;
+}
+
+/** 저장 셋을 모두 못 읽을 때: 다시 열기 · 받아 둔 파일 불러오기 · 지우고 새로 시작. */
+function Broken({ store }: { store: ReturnType<typeof saveStore> }) {
+  const B = deskText.broken;
+  const [msg, setMsg] = useState('');
+  const [ask, setAsk] = useState(false);
+  const start = (g: GameState) => { store.replace(); const issue = store.write(g); if (issue) setMsg(issue); else location.reload(); };
+  const pick = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const r = importSave(await f.text());
+      if (!r.ok) return setMsg(r.error);
+      const closed = DEV ? null : closedFlowError(r.state, R);
+      if (closed) return setMsg(closed);
+      start(r.state);
+    } catch { setMsg(B.badFile); }
+  };
+  return <Halt kind="broken" title={B.title} sub={msg || B.sub} label={blocked}>
+    <label class="ax-btn on dk-filebtn" style={{ ...at(716, 366, 238, 56), ...fs(18) }}>{B.file}<input type="file" accept=".txt,.json,text/plain,application/json" onChange={(e) => { const el = e.currentTarget; void pick(el.files?.[0]); el.value = ''; }} /></label>
+    <Btn x={42} y={398} w={180} h={48} on={false} onClick={() => location.reload()}>{B.retry}</Btn>
+    <Btn x={236} y={398} w={270} h={48} on={false} onClick={() => setAsk(true)}>{B.reset}</Btn>
+    {ask && <Confirm title={B.resetAsk} note={B.resetNote} yes={B.reset} no={deskText.save.no} onNo={() => setAsk(false)} onYes={() => { setAsk(false); start(freshGame()); }} />}
+  </Halt>;
 }
 
 function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial: { state: GameState | null; note: string } }) {
@@ -228,6 +248,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   });
   useEffect(() => { preloadIdle(); }, []); // 첫 화면 뒤 쉴 때 나머지 화면을 미리 받음(탭을 옮겨도 바로 열림)
   const [, setN] = useState(0);
+  const [epoch, setEpoch] = useState(0); // 저장을 불러오면 화면을 새로 그림
   const [speed, setSpeed] = useState(1);
   const [requestedTab, setTab] = useState<Tab>('today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
@@ -392,7 +413,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   /** 전체 메뉴: 주간표 · PULSE · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
   // DEC-225 「팀 기록」: 옛 업무 기록 · 최근 7일 · 목표 · 재화 · 통장의 입구가 모두 여기로
   const [record,setRecord]=useState<RecordStart>();
+  const [desk,setDesk]=useState(false);
   const goMenu = (id: MenuId) => {
+    if (id === 'book') { setDesk(true); return; }
     if (id === 'attend') { openStore('attend'); return; }
     if (id === 'record' || id === 'cash') { setRecord(id === 'cash' ? 'money' : 'posters'); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
@@ -410,7 +433,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const urgent = open.find((i) => i.blocking)??dayStop(s)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
-  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = enterMain(g); seen.clear(); redraw(); };
+  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); setDesk(false); st.current = enterMain(g); seen.clear(); redraw(); setEpoch((n) => n + 1); };
+  setLoader(resetTo);
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
   const saveMessage = (warning || notice) && (
     <section role="alert" style={{ position: 'fixed', top: 'max(8px, env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(94vw, 400px)', boxSizing: 'border-box', background: '#242429', color: 'white', padding: '10px 14px', borderRadius: '12px', fontSize: '14px' }}>
@@ -479,6 +503,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const chapter = ready ? finalChapter(s) : undefined;
   const chapterPages = chapter && storyPages('final.'+chapter.key,chapter.lines,[],[],[],true);
   const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
+  const levelUp = ready && !chapter && !still && !desk && !record && tab === 'today' && levelUpDue(s, R);
   const finish = (index?:number) => {
     if(!chapter)return;
     run(x=>finishChapter(x,chapter.key,index));
@@ -518,7 +543,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : urgent && !urgent.blocking ? placeView(urgent)
     : lifeAct ?? fieldModal;
   return (
-    <div class={`wrap app tab-${tab} ${feeUp ? 'fee-rise' : ''} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
+    <div key={epoch} class={`wrap app tab-${tab} ${feeUp ? 'fee-rise' : ''} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
+      <Offline save={save} />
+      {desk&&<Desk s={s} run={run} dev={DEV} close={()=>setDesk(false)}/>}
+      {levelUp&&<LevelUp s={s} close={()=>run(x=>markLevelSeen(x,R))}/>}
       <ReviewResultHost />
       <StatusBar resources={()=>setRecord('money')} s={s} storeOpen={tab === 'store'} go={goMenu} />
       {record&&<TeamRecord s={s} run={run} start={record} links={{

@@ -1,20 +1,17 @@
-import { YearRecap } from './CareerHistory';
 import {DuoBook} from './Duo';
-import {MemberList,Sources,SharedScenes,padDay} from './BookPages';
+import {Sources,SharedScenes,padDay} from './BookPages';
 import {FaceCrop} from './DayParts';
 import {noteViews} from '../core/notes';
 import { points } from '../core/points';
-// 수첩(W05, DEC-102): 안쪽 탭 [멤버][관계][기록]. 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
+// 멤버 상세 · 관계 · 기록 조각(수첩 ui/desk/Desk.tsx와 TEAM이 같이 씀). 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
-import { featureOpen, unlockDay } from '../core/opening';
+import { featureOpen } from '../core/opening';
 import { R } from '../game';
 import { MemberLayers } from './Activity';
 import { HeardNotes } from './Chat';
-import { BadgeMark } from './BadgeMark';
-import { followBadge } from './badges';
 import { MemberFace } from './Face';
 import { FeedNotes } from './Feed';
 import { NpcFace, npcHas } from './Npc';
@@ -22,20 +19,16 @@ import { FacePh } from './DayParts';
 import { RosterPixel } from './RosterPixel';
 import { KnownLine, ProfileBody } from './Profile';
 import {
-  RELMAP_TEXT, companyDetail, companyRows, managerDetail, managerRows, memberCards, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows, relMapView,
+  RELMAP_TEXT, companyDetail, companyRows, managerDetail, managerRows, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows, relMapView,
   type MapEdge, type MapNode, type MemberCardView, type RecState, type RecordRow, type RelDetail, type RelMapView,
 } from './notebook-view';
-import { TutorialLock } from './TutorialLock';
-import { BOOK_TABS, BOOK_UI, type BookTab } from '../core/book';
-import { LeafCard, NoteList, ScriptTab, TaskTab, leadFirst, type SceneBook } from './NotebookBook';
 import {dueToday,knownSources} from '../core/book-pages';
 import {scraps} from './pulse/Stories';
+import { NoteList } from './NotebookBook';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type NbTab = BookTab;
 export type RelGroup = 'mgr' | 'pair' | 'co';
-const TABS: [NbTab, string][] = BOOK_TABS.map((t) => [t, BOOK_UI.tabs[t]]);
 const dayText = (d: number) => `DAY ${d + 1}`;
 const STATE_TEXT: Record<RecState, string> = { open: '미해결', done: '해결', none: '' };
 
@@ -102,43 +95,6 @@ function TypeBadges({ c }: { c: MemberCardView }) {
       ))}
     </div>
   );
-}
-
-const noop: Run = () => {};
-/** 장면 속 수첩(DEC-153 N2): 지금 장면의 장이 각 탭 맨 앞이고 읽기만 한다. 홈에서 여는 수첩은 TEAM으로 옮김(DEC-201) — 아래 조각(멤버 상세 · 관계 목록 · 기록)은 TEAM도 같이 씀. */
-export function Notebook({ s, scene, start }: { s: GameState; scene: SceneBook; start?: NbTab }) {
-  const [pickedTab, setTab] = useState<NbTab>(start ?? ('task'));
-  const [pick, setPick] = useState<string | null>(null);
-  const relLocked = !featureOpen(s, 'social', R);
-  const tab = pickedTab === 'rel' && relLocked ? 'member' : pickedTab;
-  return (
-    <section class="notebook nb nb-in">
-      <div class="nb-index">
-      <nav class="nb-tabs" role="tablist" aria-label={BOOK_UI.aria}>
-        {TABS.map(([t, label]) => (
-          <button key={t} role="tab" aria-selected={tab === t} class={tab === t ? 'on' : ''} disabled={t === 'rel' && relLocked} onClick={() => setTab(t)}>
-            {label}{t === 'rel' && relLocked && <TutorialLock day={unlockDay(s, 'social', R)} />}{t === 'rec' && <BadgeMark b={followBadge(s)} />}
-          </button>
-        ))}
-      </nav>
-      <div class="nb-body" key={tab==='member'?tab+pick:tab}>
-        {tab === 'task' && <TaskTab s={s} scene={scene} pick={id=>{setPick(id);setTab('member')}}/>}
-        {tab === 'member' && <MembersTab s={s} run={noop} ro pick={pick} setPick={setPick} lead={leadFirst(scene.people, scene.active)} />}
-        {tab === 'rel' && <RelTab s={s} />}
-        {tab === 'rec' && <RecordsTab s={s} archive={s.annual?.read&&<details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual}/></details>}/>}
-        {tab === 'script' && <ScriptTab s={s} scene={scene} />}
-      </div>
-      </div>
-    </section>
-  );
-}
-
-// ── 멤버 ─────────────────────────────────────────
-function MembersTab({ s, run, ro, goRoom, pick, setPick, lead }: { s: GameState; run: Run; ro?: boolean; goRoom?: (id: string) => void; pick: string | null; setPick: (id: string | null) => void; lead: import('./StoryBook').BookLeaf[] }) {
-  const cards = memberCards(s, R);
-  if (pick && s.members.some((m) => m.id === pick)) return <MemberPage s={s} id={pick} run={run} ro={ro} goRoom={goRoom} back={() => setPick(null)} />;
-  if (!cards.length) return <>{lead.map((l) => <LeafCard key={l.key} leaf={l} />)}<p class="muted">아직 연습생이 없다.</p></>;
-  return <>{lead.map(l=><LeafCard key={l.key} leaf={l}/>)}<MemberList s={s} pick={setPick}/></>;
 }
 
 export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string; run: Run; ro?: boolean; back: () => void; goRoom?: (id: string) => void }) {
@@ -213,7 +169,7 @@ function Tags({ tags }: { tags: RelDetail['tags'] }) {
   return <>{tags.map((t, i) => <span key={i} class="chip nb-tag">{t.from && t.to ? `${t.from} → ${t.to} ` : ''}{t.text}</span>)}</>;
 }
 
-function RelTab({ s }: { s: GameState }) {
+export function RelTab({ s }: { s: GameState }) {
   const [group, setGroup] = useState<RelGroup>('pair');
   const [sel, setSel] = useState<string | null>(null); // 쌍 키 · 멤버 id
   const [focus, setFocus] = useState<string | null>(null); // 지도에서 얼굴을 눌러 고른 멤버
