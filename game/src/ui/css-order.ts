@@ -142,4 +142,5 @@ import './big/door.css';
 import './big/big.css';
 import './desk/desk.css';
 import './birthday.css';
+import './wardrobe.css';
 import './dark-rest.css';

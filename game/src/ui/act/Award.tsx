@@ -12,7 +12,7 @@ import { Stage, Txt, Btn, at, fs, src, u } from './kit';
 
 const T = SCENES.award;
 type Entry = { a: AwardResult; prize: string | null; short: boolean };
-const face = (id: string) => src(vnBust(id)?.src ?? standArt(id));
+const face = (id: string) => src(vnBust(id, undefined, undefined, undefined, 'award')?.src ?? standArt(id, 'award'));
 
 export function awardEntries(list: AwardResult[]): Entry[] {
   return list.flatMap((a): Entry[] => {

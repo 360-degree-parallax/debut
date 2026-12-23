@@ -53,8 +53,10 @@ async function verify(width,height){
     await page.keyboard.press('Escape');
     await gone('.sh-shop .ds-info');
     await game.locator(shelf,{hasText:'코스튬 상점'}).tap();
-    await visible('.look-room');
+    await visible('.wr-back');
     assert.equal(await game.locator('.sh-shop .ds-info').count(),0);
+    await back(); // 의상(전체 화면) → 상점
+    await gone('.wr-back');
     assert(await el('.sh-shop .sh-back').evaluate(e=>e.getBoundingClientRect().top>=0));
     await tap('.sh-shop .scene');
     await tap('.attgo');
@@ -68,7 +70,7 @@ async function verify(width,height){
     await gone('.sh-ad');
     await visible('.sh-att');
     await back();
-    await visible('.look-room');
+    await visible('.sh-shop');
     await back();
     await gone('.office-store');
     await visible('.tab-today');

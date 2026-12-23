@@ -32,7 +32,7 @@ try {
   await game.locator('.pane-store').waitFor();
   const shot=async name=>{
     if(process.env.STORE_SHOTS) await page.screenshot({path:process.env.STORE_SHOTS+'/'+page.viewportSize().width+name+'.png'});
-    const overflow=await game.locator('.store146,.store146 nav,.catalog,.look-card,.store146 button,.product-confirm[open]').evaluateAll(ns=>ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.className));
+    const overflow=await game.locator('.store146,.store146 nav,.catalog,.store146 button,.product-confirm[open]').evaluateAll(ns=>ns.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.className));
     assert.deepEqual(overflow,[]);
   };
   for(const [width,height] of [[844,390],[568,320],[667,375],[932,430],[1024,768],[1363,800]]){
@@ -48,17 +48,18 @@ try {
     await tabs.nth(1).click();
     await shot('packs');
     await tabs.nth(2).click();
-    // DEC-224: 임시 의상 화면 — 네 멤버 상반신과 입은 옷만
-    assert.equal(await game.locator('.look-room .look-card').count(),4);
-    for(const img of await game.locator('.look-card img').all()) await img.evaluate(el=>el.decode());
+    // DEC-234: 의상은 전체 화면 — 옷 칸 셋과 큰 상반신, ‹ 로 상점에 돌아옴
+    assert.equal(await game.locator('[data-wr-outfit]').count(),3);
+    await game.locator('[data-wr-big]').waitFor();
     await shot('look');
+    await click('.wr-back');
     console.log('PASS',width);
   }
   // 출석 달력에 다녀와도 보던 진열대가 그대로
   await click('.store146 .scene');
   await game.locator('.sh-att').waitFor();
   await click('.office-store .sh-back');
-  await game.locator('.look-room').waitFor();
+  await game.locator('.store146').waitFor();
   await click('.office-store .sh-back');
   await game.locator('.pane-store').waitFor({state:'hidden'});
   assert.deepEqual(await clock(),timeBefore); // STORE에 다녀와도 게임 시각은 그대로
