@@ -3,7 +3,8 @@ import copy from '../data/link-life.json';
 import { absNow, dismissJunk, ensureChat, replyChat, settleOverdue, threadOptions, waitingCount } from '../src/core/chat';
 import type { ChatThread } from '../src/core/chat-model';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
-import { ensureFeed } from '../src/core/feed';
+import { freePosts, freeScenes, logKey, nextFreePost } from '../src/core/free-contacts';
+import { ensureFeed, feedNight } from '../src/core/feed';
 import { GROUP_SHOT } from '../src/core/gallery';
 import {
   canShareLink, linkLifeMailRooms, linkLifeReaction, linkLifeRooms, linkLifeSection, pulseLinkLife,
@@ -153,5 +154,42 @@ describe('LINK 생활 대화',()=>{
     expect(shareLink(s,R,'T01',share)).toBe(true);
     expect(shareLink(s,R,'T01',share)).toBe(false);
     expect(s.chat!.threads.at(-1)?.lines[0]?.share).toEqual(share);
+  });
+});
+
+describe('무료 첫 달의 생활 연락',()=>{
+  function early(day:number){
+    const s=state();
+    s.day=day;
+    s.phase='night';
+    s.firstWeek08={...s.firstWeek08,free:true} as NonNullable<GameState['firstWeek08']>;
+    ensureChat(s).life={used:[],invitation:'declined'};
+    return s;
+  }
+  it.each(freePosts)('$key 공개 후 같은 글이 다시 예약되지 않는다',p=>{
+    const s=early(p.end);
+    expect(nextFreePost(s)?.key).toBe(p.key);
+    feedNight(s,R);
+    const id=s.feed?.storyLog?.[logKey(p.key)];
+    expect(s.feed?.posts.find(x=>x.id===id)?.text).toBe(p.text);
+    expect(nextFreePost(s)).toBeUndefined();
+  });
+  it.each(freeScenes)('$id 자동 연락과 원문 공유를 구별한다',d=>{
+    const s=early(d.post?d.day:d.end);
+    if(d.post){
+      publicPost(s);
+      ensureFeed(s,R).storyLog={[logKey(d.post)]:'test-public'};
+      expect(shareLink(s,R,d.room,{kind:'post',id:'test-public'})).toBe(true);
+    } else {
+      pulseLinkLife(s,R,'morning');
+      pulseLinkLife(s,R,'night');
+    }
+    expect(s.chat?.threads.filter(t=>t.life===d.id)).toHaveLength(1);
+  });
+  it('월말 이후에는 지난 연락을 몰아서 보내지 않는다',()=>{
+    const s=early(28);
+    pulseLinkLife(s,R,'morning');
+    expect(s.chat?.threads.some(t=>t.life?.startsWith('free-'))).toBe(false);
+    expect(nextFreePost(s)).toBeUndefined();
   });
 });
