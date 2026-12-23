@@ -121,24 +121,38 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
     run((x) => { const now = openEval(x); if (now?.day === e.day && now.step === e.step && now.debut) act.closeEval(x); });
   };
   const ratio = e.stage ? Math.min(1, e.stage.value / Math.max(1, e.stage.target)) : 1;
+  const values = <>
+    <span>{T.skill} <b class={skillShort ? 'bad' : ''}>{points(e.avg, R)}</b> / {need}</span>
+    {e.stage && <span>{T.pop} <b class={popShort ? 'bad' : ''}>{e.stage.value}</b> / {e.stage.target}</span>}
+  </>;
+  const movedLine = [moved, movedPop].filter(Boolean).join(' · ');
+  // 통과: 네 명을 밝게 크게(위쪽은 비움), 도장 → 노래 줄이 차례로 켜짐. 미달: 어둡게, 멈춘 곳만 밝게
+  const bg = v.pass
+    ? `linear-gradient(#120c2466, #120c2466 56%, #120c24f2 84%), ${art(ROAD.art.showcase.success)} center / cover`
+    : `linear-gradient(#120c24d9, #120c24f6 70%), ${art(ROAD.art.backstage)} 50% 25% / cover`;
+  const miss = v.pass ? '' : (weak ? ' miss-song' : '') + (popShort ? ' miss-seats' : '');
   return (
-    <Stage label={v.name} kind={'road-result' + (v.pass ? ' pass' : ' fail')} attrs={{ 'data-eval-phase': 'result' }} bg={`linear-gradient(#120c24cc, #120c24f2 70%), ${art(v.pass ? ROAD.art.showcase.success : ROAD.art.backstage)} 50% 25% / cover`}>
+    <Stage label={v.name} kind={'road-result' + (v.pass ? ' pass' : ' fail' + miss)} attrs={{ 'data-eval-phase': 'result' }} bg={bg}>
+      {v.pass && <i class="rd-fit" style={{ ...top(150, 0, 693, 459), backgroundImage: `linear-gradient(transparent 62%, #120c24 96%), ${art(ROAD.art.showcase.success)}` }} aria-hidden="true" />}
       <h2 class="rd-h1" style={top(40, 16, 600)}>{ext ? ext.days : v.name}</h2>
-      <span class="rd-face ceo" style={top(40, 76, 76, 76)}><img src={portraitUrl(CEO_FACE)} alt={FW.roles.ceo ?? ''} /></span>
-      <p class="rd-bubble left" style={top(128, 70, 668)}><b>{FW.roles.ceo}</b>{ceo}</p>
-      <div style={top(808, 14, 140, 140)} class="rd-stampbox"><Stamp kind={v.pass ? 'ok' : 'no'} class="evs-stamp">{v.stamp}</Stamp></div>
-      <p class="rd-values" style={top(40, 178, 750)}>
-        <span>{T.skill} <b class={skillShort ? 'bad' : ''}>{points(e.avg, R)}</b> / {need}</span>
-        {e.stage && <span>{T.pop} <b class={popShort ? 'bad' : ''}>{e.stage.value}</b> / {e.stage.target}</span>}
-      </p>
-      <div class="rd-todo" style={top(40, 210, popShort && !v.pass ? 560 : 913)}>
-        {!v.pass && <p><b>{T.todo}</b>　{todo.join(' · ')}</p>}
-        {(moved || movedPop) && <p class="rd-moved">{[moved, movedPop].filter(Boolean).join(' · ')}</p>}
-      </div>
-      {popShort && !v.pass && <div class="rd-seats mini" style={top(624, 208, 329, 60)} role="img" aria-label={T.empty}>
+      <div style={v.pass ? top(832, 10, 124, 124) : top(808, 14, 140, 140)} class="rd-stampbox"><Stamp kind={v.pass ? 'ok' : 'no'} class="evs-stamp">{v.stamp}</Stamp></div>
+      {v.pass ? <>
+        <p class="rd-values plate" style={top(40, 62)}>{values}{movedLine && <span class="rd-moved">{movedLine}</span>}</p>
+        <span class="rd-face ceo" style={low(204, 392, 56, 56)}><img src={portraitUrl(CEO_FACE)} alt={FW.roles.ceo ?? ''} /></span>
+        <p class="rd-bubble left" style={low(270, 392, 56, 452)}><b>{FW.roles.ceo}</b>{ceo}</p>
+      </> : <>
+        <span class="rd-face ceo" style={top(40, 76, 76, 76)}><img src={portraitUrl(CEO_FACE)} alt={FW.roles.ceo ?? ''} /></span>
+        <p class="rd-bubble left" style={top(128, 70, 668)}><b>{FW.roles.ceo}</b>{ceo}</p>
+        <p class="rd-values" style={top(40, 178, 750)}>{values}</p>
+        <div class="rd-todo" style={top(40, 210, popShort ? 540 : 913)}>
+          <p><b>{T.todo}</b>　{todo.join(' · ')}</p>
+          {movedLine && <p class="rd-moved">{movedLine}</p>}
+        </div>
+      </>}
+      {popShort && !v.pass && <div class="rd-seats mini" style={top(596, 186, 357, 84)} role="img" aria-label={T.empty}>
         {Array.from({ length: 22 }, (_, i) => <i key={i} class={(i * 7) % 22 < Math.min(21, Math.round(ratio * 22)) ? 'on' : ''} />)}
       </div>}
-      <Track s={s} slots={slots} y={292} h={60} p={weak ? midOf(slots, stop) : 1} weak={weak?.key} head />
+      <Track s={s} slots={slots} y={v.pass ? 306 : 292} h={v.pass ? 48 : 60} p={weak ? midOf(slots, stop) : 1} weak={weak?.key} head />
       {details && <div class="rd-details evs-details" id="eval-detail" style={low(40, 96, 290, 560)}>
         <dl class="evs-rows">
           {v.rows.map((r, i) => <div key={r.label}><dt>{r.label}</dt><dd>{i < 2 ? points(Number(r.value), R) : r.value}</dd></div>)}

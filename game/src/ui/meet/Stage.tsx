@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { useScenePause } from '../ScenePause';
 import { portraitUrl } from '../Face';
 import cfg from '../../../data/meeting-room.json';
+import '@fontsource-variable/noto-sans-kr';
 import './meet.css';
 
 export const ROOM = cfg;

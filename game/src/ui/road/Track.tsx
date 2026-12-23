@@ -39,7 +39,7 @@ export function Track({ s, slots, y, h, p = 1, weak, names, head }: {
         const bad = weak === slot.key, who = s.members.find((m) => m.id === slot.member)?.name ?? '';
         return (
           <div key={slot.key} class="rd-part" data-slot={slot.key} data-weak={bad ? 'yes' : undefined}>
-            <span class={'rd-slot' + (bad ? ' weak' : '') + (lit || p >= 1 ? '' : ' off')} style={{ ...top(x, y, w - 10, h), '--c': color(slot.member) } as never} aria-hidden="true">
+            <span class={'rd-slot' + (bad ? ' weak' : '') + (lit || p >= 1 ? '' : ' off')} style={{ ...top(x, y, w - 10, h), '--c': color(slot.member), '--i': i } as never} aria-hidden="true">
               <Wave n={Math.floor((w - 34) / 7)} seed={SEED[slot.key]} lit={lit} />
             </span>
             <span class={'rd-label' + (bad ? ' weak' : '')} style={top(x, y + h + 4, w - 10)}><b>{slotName(s, slot.key)}</b>{names && <small>{who}</small>}</span>

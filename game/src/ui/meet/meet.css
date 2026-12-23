@@ -1,10 +1,13 @@
 /* DEC-218 회의실. 시안 993×459 좌표 · 1시안px = --k. 좁은 화면(게임 폭 720)에서도 글자 16.5px 아래로 안 내려감(568폭 실제 13px). */
 html.in-meeting .wrap.app .modal.meet, .modal.meet, .modal.wide.meet { position: fixed; top: 0; bottom: 0; left: var(--game-left, 0px); right: var(--game-right, 0px); z-index: 62; display: block; padding: 0; margin: 0; overflow: hidden; background: #120c24; }
-.meet-in { position: absolute; inset: 0; container-type: size; font-family: 'Noto Sans KR', sans-serif; color: #fff; letter-spacing: -.035em; line-height: 1.36; text-shadow: 0 2px 16px #120c24; word-break: keep-all; }
+.meet-in { position: absolute; inset: 0; container-type: size; font-family: 'Noto Sans KR Variable', var(--font-ko); color: #fff; letter-spacing: -.035em; line-height: 1.36; text-shadow: 0 2px 16px #120c24; word-break: keep-all; }
 .meet-bg { position: absolute; inset: 0; }
 .meet-cv { --k: min(calc(100cqw / 993), calc(100cqh / 459)); position: absolute; top: 0; bottom: 0; left: 50%; width: calc(var(--k) * 993); transform: translateX(-50%); pointer-events: none; }
 .meet-cv > * { position: absolute; margin: 0; box-sizing: border-box; pointer-events: auto; }
 .meet p { margin: 0; }
+/* 한글 글꼴: 공통 규칙(제목 · 버튼 · 입력)이 다른 글꼴을 주지 않게 물려받음 */
+.meet, .meet.meet :is(h1, h2, h3, h4, p, button, input, select, textarea, summary) { font-family: 'Noto Sans KR Variable', var(--font-ko); }
+.meet.meet :is(h1, h2, h3) { font-weight: 800; }
 
 /* 버튼 · 칩 */
 .meet.meet button { font-family: inherit; letter-spacing: inherit; line-height: 1.3; margin: 0; min-height: 0; text-shadow: inherit; touch-action: manipulation; }
@@ -88,7 +91,10 @@ html.in-meeting .wrap.app .modal.meet, .modal.meet, .modal.wide.meet { position:
 .cc-mood { display: flex; flex-wrap: wrap; gap: calc(var(--k) * 10); }
 .cc-mood span, .cc-tag { padding: calc(var(--k) * 4) calc(var(--k) * 13); border-radius: calc(var(--k) * 14); background: #0d0819e6; box-shadow: 0 0 0 1.5px #ffffff50; font-size: max(16.5px, calc(var(--k) * 15)); font-weight: 700; }
 .cc-tag { box-shadow: 0 0 0 1.5px var(--fl-mint, #bafffc); }
-.meet.meet .cc-thumb { position: absolute; padding: 0 4px calc(var(--k) * 8); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border: 0; border-radius: calc(var(--k) * 16); overflow: hidden; background-color: #1b1235; background-size: cover; background-position: 50% 30%; box-shadow: 0 6px 18px #0007, 0 0 0 1.5px #ffffff50; color: #fff; font-size: max(16.5px, calc(var(--k) * 16)); font-weight: 700; opacity: .82; white-space: nowrap; }
+.meet.meet .cc-thumb { position: absolute; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; border: 0; border-radius: calc(var(--k) * 16); overflow: hidden; background-color: #1b1235; background-size: cover; background-position: 50% 30%; box-shadow: 0 6px 18px #0007, 0 0 0 1.5px #ffffff50; color: #fff; font-size: max(16.5px, calc(var(--k) * 16)); font-weight: 700; opacity: .82; white-space: nowrap; }
+/* 이름은 한 줄, 카드 안 아래 어두운 띠 */
+.meet.meet .cc-thumb > span { display: block; padding: calc(var(--k) * 4) 0; background: #120c24e6; text-align: center; white-space: nowrap; overflow: hidden; letter-spacing: -.06em; }
+.meet.meet .cc-thumb > small { position: absolute; top: 3px; right: 5px; line-height: 1.1; }
 .meet.meet .cc-thumb.on { opacity: 1; box-shadow: 0 0 0 2.5px var(--fl-mint, #bafffc), 0 0 26px #bafffc80; }
 .cc-want { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #d5c9ea; font-size: max(16.5px, calc(var(--k) * 15)); white-space: nowrap; }
 .cc-faces { display: flex; gap: calc(var(--k) * -12); }
@@ -182,3 +188,7 @@ html.in-meeting .wrap.app .modal.meet, .modal.meet, .modal.wide.meet { position:
 .sp-detail > .m-chip { align-self: flex-end; flex-shrink: 0; margin-bottom: -4px; }
 .meet-cv > .cc-head:has(+ [data-title]) { width: auto !important; max-width: calc(var(--k) * 917); padding: calc(var(--k) * 6) calc(var(--k) * 14); border-radius: calc(var(--k) * 16); background: #1B1235D9; gap: 0; }
 .split-shade.right { background: radial-gradient(ellipse 80% 85% at 72% 92%, #120c24f0 32%, #120c24a8 62%, transparent 100%); }
+
+/* 의견이 갈릴 때: 두 버튼의 윗줄 · 아랫줄을 같은 쪽(가운데)에 */
+.meet.meet .cf-ways .m-go { align-items: stretch; text-align: center; }
+.meet.meet .cf-ways .m-go > span, .meet.meet .cf-ways .m-go .fx { display: block; width: 100%; text-align: center; justify-content: center; }

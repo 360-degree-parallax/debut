@@ -78,7 +78,7 @@ function Cards({ s, v, call, err, clash }: { s: GameState; v: ConceptMeetingView
   const go = () => (differs ? clash(id) : call((x) => act.team.concept(x, 'push', id)));
   const i = shown.findIndex((c) => c.id === id);
   const four = shown.length > 3;
-  const thumb = four ? { w: 128, x: [40, 176, 312, 448], y: [312, 320, 314, 322], r: [-4, 1, 4, -1] } : { w: 150, x: [40, 206, 372], y: [312, 320, 314], r: [-4, 1, 4] };
+  const thumb = four ? { w: 136, x: [34, 177, 320, 463], y: [312, 320, 314, 322], r: [-3, 1, 3, -1] } : { w: 156, x: [40, 208, 376], y: [312, 320, 314], r: [-4, 1, 4] };
   const look_ = saved ? look(saved) : null;
   const picture = artOf[look_?.family ?? id] ?? artOf[id]!;
   return (
@@ -110,10 +110,10 @@ function Cards({ s, v, call, err, clash }: { s: GameState; v: ConceptMeetingView
         return (
           <button key={c.id} type="button" class={'cc-thumb' + (c.id === id ? ' on' : '')} data-card={c.id} aria-pressed={c.id === id}
             style={{ ...top(thumb.x[n]!, thumb.y[n]!, thumb.w, 112), transform: `rotate(${thumb.r[n]}deg)`, backgroundImage: `linear-gradient(transparent 50%, #120c24e8), ${art(artOf[a ? look(a).family : c.id]!)}` }}
-            onClick={() => select(c.id)}>{c.name}{c.extra && <small> ＋</small>}</button>
+            onClick={() => select(c.id)}>{c.extra && <small aria-hidden="true">＋</small>}<span>{c.name}</span></button>
         );
       })}
-      {card.wantedIds.length > 0 && <div class="cc-want" style={top(four ? 590 : 540, 346, 150)}>
+      {card.wantedIds.length > 0 && <div class="cc-want" style={top(four ? 604 : 540, 346, 140)}>
         <span class="cc-faces">{card.wantedIds.map((m) => <Face key={m} id={m} />)}</span>{W.want}
       </div>}
       <button type="button" class="m-go" data-go style={low(752, 376, 56, 210)} disabled={locked} onClick={go}>{W.confirm}</button>

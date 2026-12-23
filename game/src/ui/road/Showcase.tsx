@@ -22,17 +22,22 @@ export function Showcase({ s, t, run, label, ok }: { s: GameState; t: ShowDay; r
   const M = TEAM.members;
   // 'fit' = 그림 전체를 가운데에(아랫줄 얼굴이 노래 줄에 가리지 않게), 양옆은 같은 그림을 어둡게
   const pos = ROAD.art.showcasePos[t.grade], fit = pos === 'fit';
+  // 실패 · 큰 실패: 그림을 노래 줄 위에 통째로 두고 말풍선은 맨 아랫줄(얼굴을 가리지 않게)
+  const down = t.grade === 'fail' || t.grade === 'botch';
+  const picture = art(ROAD.art.showcase[t.grade]);
+  const bubbles = says.map((x, i) => <p key={i} class="rd-say" style={{ ...(down ? {} : 'right' in SPOTS[i]! ? { right: px(SPOTS[i]!.x), top: px(SPOTS[i]!.y) } : top(SPOTS[i]!.x, SPOTS[i]!.y)), animationDelay: `${0.2 + i * 0.35}s` }}>{x}</p>);
   return (
-    <Stage label={label} kind={'road-show g-' + t.grade} attrs={{ 'data-showcase': t.grade }} bg={`linear-gradient(#120c2466, #120c2400 34%, #120c2400 46%, #120c24f4 86%), ${fit ? 'linear-gradient(#120c2499, #120c2499), ' : ''}${art(ROAD.art.showcase[t.grade])} ${fit ? 'center' : pos} / cover`}>
-      {fit && <i class="rd-fit" style={{ ...top(150, 0, 693, 459), backgroundImage: art(ROAD.art.showcase[t.grade]) }} aria-hidden="true" />}
+    <Stage label={label} kind={'road-show g-' + t.grade} attrs={{ 'data-showcase': t.grade }} bg={`linear-gradient(#120c2466, #120c2400 34%, #120c2400 46%, #120c24f4 86%), ${fit || down ? 'linear-gradient(#120c24cc, #120c24cc), ' : ''}${picture} ${fit || down ? 'center' : pos} / cover`}>
+      {fit && <i class="rd-fit" style={{ ...top(150, 0, 693, 459), backgroundImage: picture }} aria-hidden="true" />}
+      {down && <i class="rd-fit" style={{ ...top(174, 0, 644, 322), backgroundImage: picture }} aria-hidden="true" />}
       <h2 class="rd-h0" style={top(40, 18, 600)}>{first ? T.first : T.again}</h2>
       <p class="rd-sub bright plate" style={top(40, 84)}>{t.line}</p>
-      {says.map((x, i) => <p key={i} class="rd-say" style={{ ...('right' in SPOTS[i]! ? { right: px(SPOTS[i]!.x), top: px(SPOTS[i]!.y) } : top(SPOTS[i]!.x, SPOTS[i]!.y)), animationDelay: `${0.2 + i * 0.35}s` }}>{x}</p>)}
+      {down ? <div class="rd-says" style={top(40, 408, 680)}>{bubbles}</div> : bubbles}
       <div class="rd-gain" style={top(690, 22, 263)}>
         {fan > 0 && <p data-gain="fandom"><span>{M.fandom}</span><b>+{fan}</b></p>}
         {pop > 0 && <p data-gain="popularity" class={fan > 0 ? 'sub' : ''}><span>{M.pop}</span><b>+{pop}</b></p>}
       </div>
-      <Track s={s} slots={songSlots(s)} y={306} h={62} />
+      <Track s={s} slots={songSlots(s)} y={down ? 326 : 306} h={down ? 46 : 62} />
       <button type="button" class="m-go" data-go style={top(736, 398, 217)} onClick={() => run((x) => act.road.closeShowcase(x))}>{ok}</button>
     </Stage>
   );

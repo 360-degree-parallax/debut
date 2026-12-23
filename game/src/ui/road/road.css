@@ -1,4 +1,5 @@
 /* DEC-219 「데뷔까지」. 회의실 틀(.meet, 시안 993×459 · --k) 위에. 글자 16.5px 아래로 안 내려감(568폭 실제 13px). */
+.meet.meet :is(.rd-h0, .rd-h1, .rd-h2, .rd-name) { font-family: 'Noto Sans KR Variable', var(--font-ko); font-weight: 800; }
 .meet h2.rd-h0, .meet h2.rd-h1, .meet h2.rd-h2, .meet h2.rd-name { margin: 0; color: #fff; opacity: 1; letter-spacing: inherit; }
 .meet .mock-rows { position: static; }
 .meet .mock-rows > div, .meet .rd-part > span { position: absolute; margin: 0; box-sizing: border-box; }
@@ -104,6 +105,8 @@
 /* 쇼케이스 · 첫 기사 */
 .meet-cv > .rd-fit { background-size: cover; background-position: center; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); pointer-events: none; }
 .meet .rd-h0 { pointer-events: none; }
+.meet-cv > .rd-says { display: flex; gap: calc(var(--k) * 8); pointer-events: none; }
+.meet .rd-says > .rd-say { position: static; padding: calc(var(--k) * 7) calc(var(--k) * 12); }
 .meet .rd-say { width: max-content; white-space: nowrap; padding: calc(var(--k) * 8) calc(var(--k) * 16); border-radius: calc(var(--k) * 18); background: #1b1235e8; box-shadow: 0 0 0 1.2px #ffffff45; font-size: max(16.5px, calc(var(--k) * 17)); font-weight: 700; animation: rd-float .5s ease-out both; }
 @keyframes rd-float { from { opacity: 0; transform: translateY(18px); } }
 .meet.g-botch .meet-bg, .meet.g-fail .meet-bg { filter: saturate(.7); }
@@ -121,4 +124,16 @@
 .meet .rd-posttext { font-size: max(16.5px, calc(var(--k) * 18)); font-weight: 700; }
 .rd-post ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: calc(var(--k) * 6); }
 .rd-post li { padding: calc(var(--k) * 4) calc(var(--k) * 12); border-radius: calc(var(--k) * 12); background: #ffffff14; font-size: max(16.5px, calc(var(--k) * 16)); animation: rd-float .5s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .meet .rd-slot.weak, .meet .rd-say, .rd-post li, .meet-cv > .rd-cut, .meet .rd-bubble, .meet .rd-up { animation: none; } .rd-bar i { transition: none; } }
+/* 통과: 도장이 찍힌 뒤 노래 줄이 왼쪽부터 켜짐 */
+.meet .rd-values.plate { padding: calc(var(--k) * 4) calc(var(--k) * 12); border-radius: calc(var(--k) * 12); background: #120c24d9; }
+.meet-road-result.pass .rd-slot { animation: rd-on .3s ease-out both; animation-delay: calc(.35s + var(--i) * .16s); }
+@keyframes rd-on { from { filter: brightness(.3) saturate(.2); box-shadow: 0 0 0 1px #ffffff30; } 60% { filter: brightness(1.5); box-shadow: 0 0 18px 3px var(--c); } to { filter: none; } }
+.meet.meet-road-result.pass .rd-bubble.left { display: flex; flex-direction: row; align-items: center; gap: calc(var(--k) * 12); text-align: left; }
+.meet.meet-road-result.pass .rd-bubble.left b { margin: 0; flex: none; }
+/* 미달: 멈춘 곳만 밝게 */
+.meet-road-result.miss-song .rd-part:not([data-weak]) > *, .meet-road-result.miss-seats:not(.miss-song) .rd-part > * { opacity: .38; }
+.meet.meet-road-result.miss-song .rd-slot.weak { opacity: 1; transform: translateY(calc(var(--k) * -6)) scale(1.1); z-index: 2; background: #ff8a8070; box-shadow: 0 0 0 3.5px var(--fl-coral, #ff8a80), 0 0 34px 6px #ff8a80a0; animation: none; }
+.meet-road-result.miss-song .rd-label.weak b { font-size: max(18px, calc(var(--k) * 22)); font-weight: 800; }
+.meet-road-result.miss-seats .rd-seats { padding: calc(var(--k) * 9); border-radius: calc(var(--k) * 16); background: #120c24; box-shadow: 0 0 0 3px var(--fl-coral, #ff8a80), 0 0 30px #ff8a8070; }
+.meet-road-result.miss-seats .rd-seats i:not(.on) { background: #ff8a8030; box-shadow: inset 0 0 0 1px #ff8a8090; }
+@media (prefers-reduced-motion: reduce) { .meet .rd-slot.weak, .meet .rd-say, .rd-post li, .meet-cv > .rd-cut, .meet .rd-bubble, .meet .rd-up, .meet-road-result.pass .rd-slot { animation: none; } .rd-bar i { transition: none; } }
