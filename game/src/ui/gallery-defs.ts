@@ -1,4 +1,5 @@
 import { extraPhoto, extraPhotos } from './link-extra';
+import { posterId, STAGES } from '../core/team-record';
 // LINK 사진첩 그림 정의(정적) + 얻은 것 찾기(회차 상태는 core/gallery.ts). DOM 없음.
 // 얻는 때 = 받은 사진 말풍선이 실제로 도착했을 때 · 깜짝 생일 파티 답을 받았을 때. 기존 영구 기록(chat.threads · incidents)에서 도출하므로 따로 저장하지 않고,
 // 최초 시점과 하트만 GameState.gallery에 둠. 아직 못 만난 인물의 그림은 얻은 것이 아니라 목록에 없음.
@@ -44,6 +45,8 @@ export const GALLERY: GalleryDef[] = [
   ...castArt.map(([key, who, label]) => ({ id: `cast:${key}`, image: 'art/link-cast/' + key + '.webp', who, title: label, source: SRC.cast, group: false })),
   ...extraPhotos.map(d => ({...d, source:SRC.photo, group:false})),
   ...BOND_DEFS,
+  // DEC-225 팀 기록 「완성한 포스터」(꾸미기 전용, 그림은 data/poster.json)
+  ...STAGES.flatMap(x=>Object.entries(x.art).map(([who,image])=>({id:posterId(who,x.id),image,who,title:'완성한 포스터',source:'팀 기록',group:false}))),
 ];
 const BY_ID = new Map(GALLERY.map((d) => [d.id, d]));
 export const galleryDef = (id: string): GalleryDef | undefined => BY_ID.get(id);
