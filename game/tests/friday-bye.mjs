@@ -25,8 +25,8 @@ try {
   const hide=()=>p.addStyleTag({content:'html body .devdock.devdock.devdock,html body .devdock.devdock.devdock *{display:none!important;visibility:hidden!important}'});
   const reload=async()=>{await p.reload({timeout:90000});await hide();await p.locator('.mtabs').waitFor({state:'attached'})};
   // 11주차 월요일을 실제로 돌린 뒤 금요일 밤으로. stay = 이번 주에 남는 장면이 나옴
-  async function start(stay){
-    await p.evaluate(async stay=>{
+  async function start(stay,monday){
+    await p.evaluate(async([stay,monday])=>{
       const {act,newStoryGame,R}=await import('/src/game.ts');
       const {serialize}=await import('/src/core/save.ts');
       const {ensureHand}=await import('/src/core/hand.ts');
@@ -44,7 +44,7 @@ try {
       s.studio=w;confirmWeek(s,draft(s,R),R,{daily:true});
       s.chat=null;s.incidents=[];
       act.week.run(s);
-      s.day=81;s.dayFlow.day=81;s.phase='night';s.minute=1260;
+      if(!monday){s.day=81;s.dayFlow.day=81;s.phase='night';s.minute=1260}
       ensureFeed(s,R).tasks=[];s.chat=null;s.incidents=[];s.results=[];
       for(const e of s.opening?.evals??[])e.seen=true;
       if(s.team){s.team.roleOpen=false;s.team.meeting=null}
@@ -52,7 +52,7 @@ try {
       if(stay)s.fridayBye={week:10,day:74,at:0,byes:[],first:9,used:[],stories:[],done:true};
       localStorage.clear();
       sessionStorage.setItem('seed-save',serialize(s));
-    },stay);
+    },[stay,!!monday]);
     await reload();
   }
   const saved=()=>p.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));return JSON.parse(localStorage.getItem('debut-save'))});
@@ -88,6 +88,53 @@ try {
   }
   const fb=p.locator('.fb');
   const scene=()=>fb.getAttribute('data-scene');
+
+  // 월요일 밤부터 화면만 눌러 금요일 퇴근길까지(날짜를 옮기지 않음)
+  async function week(){
+    await start(false,true);
+    const seen=[];
+    for(let i=0;i<120&&!await fb.count();i++){
+      const day=await p.locator('.df-day').count()?await p.locator('.df-day').getAttribute('data-day'):null;
+      if(day!==null&&seen.at(-1)!==day)seen.push(day);
+      const click=async q=>{const x=p.locator(q).first();if(!await x.count()||!await x.isVisible())return false;let ok=true;await x.click({timeout:2000}).catch(()=>{ok=false});if(!ok)await p.mouse.click(500,230); // 위를 덮은 결과 장면은 화면을 눌러 넘김
+      if(process.env.TRACE)console.log(i,day,'click',q,ok);return true};
+      // 팬 반응 한 장(DEC-199): 「다음」 뒤에 퇴근길이 이어짐
+      if(!await p.locator('.end-day').count()&&await p.getByText('이번 주 팬 반응').first().isVisible().catch(()=>false)){
+        seen.push('reaction');await shot('week-run-reaction-993x459');
+        await p.getByRole('button',{name:'다음',exact:true}).click();await p.waitForTimeout(900);
+        continue; // 남은 선택 일이 있으면 「하루를 마칠까요?」가 한 번 더 뜸(기존 흐름)
+      }
+      // 가운데에 뜨는 장면(데뷔곡 회의 등)은 보이는 것을 눌러 넘김
+      if(await p.locator('.modal').count()){
+        const d=await p.evaluate(()=>{const m=[...document.querySelectorAll('.modal')].at(-1);const all=[...m.querySelectorAll('button:not([disabled])')].filter(b=>b.offsetParent&&!/장면 기록|대본|닫기 전/.test(b.textContent));
+          const pick=all.find(b=>b.hasAttribute("data-confirm"))||all.find(b=>b.classList.contains("m-go"))||all.find(b=>/계속|다음|확인|마치|끝내|닫기|정하|이대로|도장/.test(b.textContent))||all[0];if(pick){pick.click();return pick.textContent}return all.length});
+        if(process.env.TRACE)console.log(i,'modal',d);
+        await p.waitForTimeout(500);continue;
+      }
+      // 답해야 하는 사건 대화: 첫 답 → 닫기
+      if(await click('.inc-talk .inc-close')||await click('.inc-talk .opt:not([disabled])')){await p.waitForTimeout(700);continue}
+      // 사건 뒤 메신저에 남아 있으면 HOME으로
+      if(!await p.locator('section.df:visible').count()&&!await fb.count()){await p.locator('.mtabs button',{hasText:'HOME'}).first().click({timeout:3000}).catch(()=>{});await p.waitForTimeout(700);if(await p.locator('section.df:visible').count())continue}
+      if(await click('.rc-ok:not([disabled])')){await p.waitForTimeout(900);continue} // PULSE 검수
+      if(await p.getByText('화면을 누르면 넘어가요').first().isVisible().catch(()=>false)){await p.mouse.click(500,230);await p.waitForTimeout(700);continue} // 게시 뒤 팬 반응
+      // 금요일 아침 주말 약속 제안 · 멈춘 주 이어 가기
+      if(!await p.locator('.end-day,.df-go:visible,.modal').count()){let x=p.getByRole('button',{name:/다음에 뵐게요|나중에/}).first();if(!await x.isVisible().catch(()=>false))x=p.getByRole('button',{name:/주말 약속 제안에 답|이번 주 이어하기|하루 시작/}).first();
+        if(await x.isVisible().catch(()=>false)){if(process.env.TRACE)console.log(i,'click home',await x.textContent());await x.click({timeout:2000}).catch(()=>{});await p.waitForTimeout(900);continue}}
+      // 장면 속 선택지(꾸밈 없는 단추): 첫 것을 고름
+      if(await p.evaluate(()=>{if(document.querySelector('.end-day,.df-go:not([disabled])'))return false;const b=[...document.querySelectorAll('button:not([disabled])')].find(x=>x.offsetParent&&!x.className&&!x.closest('.mtabs,.devdock'));b?.click();return !!b})){if(process.env.TRACE)console.log(i,'click choice');await p.waitForTimeout(900);continue}
+      // 열린 연락: 답이 있으면 첫 답, 없으면 닫음
+      if(await click('.df-later')){await p.waitForTimeout(900);continue}
+      await click('[data-phone=decline]')||await click('.end-day .end-go:not([disabled])')||await click('.end-day [data-end=review] button')||await click('.end-day [data-end] button')||await click('.df-go:not([disabled])');
+      await p.waitForTimeout(700);
+      if(process.env.TRACE&&i%5===0)console.log(i,day,await p.evaluate(()=>[...document.querySelector('.wrap')?.querySelectorAll('main section, main > *, [role=dialog]')??[]].slice(0,8).map(e=>e.className).join('|')+' :: '+[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,12)).join(',')));
+    }
+    await fb.waitFor();
+    return seen;
+  }
+  const days=await week();
+  console.log('월~금 이어가기',days.join(' '));
+  for(const d of ['0','1','2','3','4','reaction'])assert.ok(days.includes(d),'지나감 '+d);
+  await shot('week-run-bye-993x459');
 
   for(const stay of [false,true]){
     await start(stay);
@@ -161,6 +208,25 @@ try {
     assert.ok(end.day>81,'토요일로 넘어감: '+end.day);
     assert.equal(await fb.count(),0);
   }
+  // 기력이 막히면(?vigorblock) 「주말로」에서 막힘 창이 위에 뜨고, 닫으면 메모에 그대로 남음
+  await p.goto(url+'&edition=free&vigorblock',{timeout:90000});
+  await p.locator('.start-photo, .mtabs').first().waitFor({state:'attached'});
+  await start(false);
+  await p.locator('.df-go').click();
+  if(await p.locator('.end-day').count())await p.locator('.end-day .end-go').click();
+  await fb.waitFor();
+  for(let i=0;i<8&&await scene()!=='lights';i++){await p.waitForTimeout(400);await p.locator('.fb-one').click({position:{x:300,y:200}})}
+  await p.waitForTimeout(600);await p.locator('.fb-knob').click({force:true});
+  await p.locator('.fb-memo').waitFor();await p.waitForTimeout(500);
+  await p.locator('.fb-go').click();
+  await p.locator('.vg-card').waitFor();
+  await shot('vigor-993x459');
+  assert.ok(await p.evaluate(()=>{const r=document.querySelector('.vg-card').getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.vg-card')}),'막힘 창이 위에 있음');
+  await p.locator('.vg-card .ghost').last().click();
+  await p.waitForTimeout(500);
+  assert.equal(await p.locator('.fb-memo').count(),1,'메모에 그대로');
+  assert.deepEqual([(await saved()).fridayBye.done,(await saved()).day],[undefined,81]);
+
   assert.deepEqual(errors,[],'화면 오류');
   assert.deepEqual(missing,[],'못 받은 파일');
   console.log('friday-bye 화면 검사 통과');

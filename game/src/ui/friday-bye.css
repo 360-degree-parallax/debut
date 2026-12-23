@@ -58,6 +58,7 @@
 .fb .fb-done{width:calc(460 * 100cqw / 993);font-size:max(24px,calc(42 * var(--u)))}
 .fb .fb-label{line-height:1;color:#d5c9ea;font-weight:600;font-size:max(16px,calc(18 * var(--u)))}
 .fb .fb-num{font-size:max(32px,calc(64 * var(--u)));line-height:1.05;white-space:nowrap}
+.fb-num small{font-size:max(16px,calc(27 * var(--u)));letter-spacing:-.5px}
 .fb-num.is-skill{color:#bafffc}.fb-num.is-pop{color:#ffc4f0}
 .fb .fb-mission{width:calc(880 * 100cqw / 993);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;font-size:max(16px,calc(17 * var(--u)));color:#d5c9ea}
 .wrap.app .fb .fb-slide,.fb .fb-slide{--h:max(48px,calc(68 * var(--u)));box-sizing:border-box;width:calc(890 * 100cqw / 993);height:var(--h);min-height:0;margin:0;padding:0;border:0;border-radius:var(--h);background:#0b0718d8;box-shadow:0 0 0 1.6px #ffffff50,0 16px 34px #000a;color:#fff;font-family:var(--font-ko);touch-action:none;cursor:grab}
@@ -71,13 +72,14 @@
 
 /* 4 · 메모 */
 .fb-note{box-sizing:border-box;width:max(250px,calc(372 * 100cqw / 993));min-height:calc(284 * 100cqh / 459);padding:calc(24 * var(--u)) calc(28 * var(--u)) calc(16 * var(--u));border-radius:12px;rotate:-2deg;background:linear-gradient(165deg,#4a2d90,#241645);box-shadow:0 0 0 1.5px #ffffff60,0 26px 48px #000c}
+.fb-note.is-short{min-height:0;padding-bottom:calc(28 * var(--u))}
 .fb-tape{position:absolute;left:calc(50% - 32 * var(--u));top:calc(-13 * var(--u));width:calc(64 * var(--u));height:calc(27 * var(--u));background:#bafffc90}
 .fb .fb-note-head{font-size:max(16px,calc(17 * var(--u)));font-weight:600;color:#d5c9ea;line-height:1.45}
 .fb .fb-note-day{margin-top:calc(14 * var(--u));font-size:max(16px,calc(17 * var(--u)));font-weight:700;color:#bafffc;line-height:1.45}
 .fb .fb-note h2{margin:0;padding:0;border:0;color:#fff;font-size:max(21px,calc(31 * var(--u)));font-weight:800;letter-spacing:-1.4px;line-height:1.35}
 .fb-note dl{margin-top:calc(16 * var(--u));padding-top:calc(12 * var(--u));border-top:1.4px solid #ffffff35}
 .fb-note dl>div{display:flex;align-items:baseline;font-size:max(16px,calc(19 * var(--u)));font-weight:700;line-height:1.9;letter-spacing:-.5px}
-.fb-note dt{flex:none;width:max(5.2em,calc(92 * var(--u)));color:#bafffc;white-space:nowrap}
+.fb-note dt{flex:none;box-sizing:border-box;min-width:max(5.2em,calc(92 * var(--u)));padding-right:.5em;color:#bafffc;white-space:nowrap}
 .fb .fb-note dd{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wrap.app .fb .fb-go,.fb .fb-go{position:absolute;right:calc(35 * 100cqw / 993);top:calc(352 * 100cqh / 459);box-sizing:border-box;width:max(140px,calc(178 * 100cqw / 993));height:max(44px,calc(58 * var(--u)));min-height:0;margin:0;padding:0;border:0;border-radius:16px;background:linear-gradient(100deg,#7142ca,#9a5cf0);box-shadow:0 0 0 1.6px #bafffc;color:#fff;font:800 max(16px,calc(19 * var(--u)))/1.2 var(--font-ko);cursor:pointer}
 

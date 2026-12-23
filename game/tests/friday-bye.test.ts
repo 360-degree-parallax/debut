@@ -8,7 +8,7 @@ import {confirmWeek} from '../src/core/week-plan';
 import {needsChoice} from '../src/core/week-auto';
 import {serialize,deserialize} from '../src/core/save';
 import {SAVE_VERSION,SKILLS,type GameState} from '../src/core/model';
-import {advanceBye,answerStay,byeActive,byeDue,byeScenes,finishBye,nextWeekMemo,pickLine,startBye,weekSummary,weekTags,BYE_DATA,STAIRS} from '../src/core/friday-bye';
+import {advanceBye,answerStay,byeActive,byeDue,byeScenes,finishBye,nextWeekMemo,pickLine,startBye,weekSummary,weekTags,BYE_DATA,STAGE_ART} from '../src/core/friday-bye';
 
 /** 하루씩 확정한 주(11주차)의 금요일 밤. 뒤의 주는 같은 상태의 날짜만 옮김 */
 const BASE=10,dayOf=(week:number,d=0)=>(BASE+week)*7+d;
@@ -131,18 +131,27 @@ it('최근 4주에 나온 대사는 다시 고르지 않고, 맞는 것이 없�
   expect([next.when,next.text]).not.toEqual(['any',s.fridayBye!.byes.find(x=>x.id===id)!.line!.text]);
 });
 
-it('한 주 합계 · 다음 주 메모: 정해진 것만, 없으면 확정된 날짜',()=>{
+it('한 주 합계 · 다음 주 메모: 정해진 것만, 빈 줄은 확정된 날짜, 멤버가 늘 크게 나옴', ()=>{
   const s=friday();
   expect(weekSummary(s,R).skill).toBeGreaterThan(0);
-  const has=()=>true;
+  s.opening=undefined;
   s.checkpoint={day:s.day+20,name:'월말 평가',done:false,result:null};
-  const far=nextWeekMemo(s,R,has);
-  expect([far.day,far.title,far.art]).toEqual(['월말 평가','20일 남음',STAIRS]);
+  const far=nextWeekMemo(s,R);
+  expect([far.day,far.title,far.rows]).toEqual(['월말 평가','20일 남음',[]]);
+  expect(far.art).toBe(STAGE_ART[far.member!]);
   s.checkpoint.day=s.day+5; // 다음 주 수요일
-  const near=nextWeekMemo(s,R,has);
-  expect([near.day,near.title]).toEqual(['수요일','월말 평가']);
+  const near=nextWeekMemo(s,R);
+  expect([near.day,near.title,near.rows]).toEqual(['수요일','월말 평가',[]]);
+  // 넷이 함께인 일정: 이번 주 가장 많이 큰 사람
+  const top=s.members[2]!;top.skills.dance+=20;
+  expect(nextWeekMemo(s,R).member).toBe(top.id);
   s.checkpoint.done=true;
-  expect(nextWeekMemo(s,R,has).rows).toEqual([]);
+  expect(nextWeekMemo(s,R)).toMatchObject({day:'다음 주',rows:[],member:top.id});
+});
+
+it('무대 그림은 저장소에 있음',()=>{
+  const files=Object.keys(import.meta.glob('../public/activity-cards/*.webp'));
+  for(const p of Object.values(STAGE_ART))expect(files.some(f=>f.endsWith(p)),p).toBe(true);
 });
 
 it('옛 저장(30판)은 번호만 올려 이어 씀',()=>{

@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
 import type {GameState} from '../core/model';
-import {advanceBye,answerStay,byeScenes,nextWeekMemo,stayStory,topGain,weekSummary,STAIRS,type FridayByeState,type StayOption} from '../core/friday-bye';
+import {advanceBye,answerStay,byeScenes,nextWeekMemo,stayStory,topGain,weekSummary,type FridayByeState,type StayOption} from '../core/friday-bye';
 import {given} from '../core/talk';
 import {hasArt} from '../art';
 import {cssUrl,portraitUrl} from './Face';
@@ -146,7 +146,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
   };
   const stat=(label:string,v:number,now:number,x:number,cls:string,digits=0)=><>
     <p class="fb-t fb-label" style={at(x+4,186)}>{label}</p>
-    <p class={'fb-num '+cls} style={at(x,208)} aria-label={label+' '+(v?num(v,digits):'그대로')}>{v?num(now,digits):'그대로'}</p></>;
+    <p class={'fb-num '+cls} style={at(x,208)} aria-label={label+' '+(v?num(v,digits):'그대로')}>{v?num(now,digits):<small>그대로</small>}</p></>;
   return <div class={'fb-scene fb-lights'+(off?' is-off':'')+(drag?' is-drag':'')} style={{'--p':p} as never}>
     <Bg art={ROOM} pos="50% 70%" shade="linear-gradient(90deg,#120c24d0,#120c2480 38%,#ff9a7a18 62%)"/>
     <i class="fb-dark" aria-hidden="true"/>
@@ -175,14 +175,18 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
 }
 
 // ── 4 · 다음 주 메모 ────────────────────────────────────
+const FACE_SHIFT:Record<string,number>={T01:14,T03:20,T20:10};
 function Memo({s,go}:{s:GameState;go:()=>void}){
-  const memo=nextWeekMemo(s,R,hasArt);
+  const memo=nextWeekMemo(s,R);
+  // 멤버가 오른쪽에 크게: 얼굴이 왼쪽에 있는 그림은 그만큼 오른쪽으로 밂
+  const shift=memo.member?FACE_SHIFT[memo.member]??0:0;
   const gate=useGate('memo',300);
   return <div class="fb-scene fb-memo">
-    <Bg art={memo.art} pos={memo.art===STAIRS?'50% 50%':'60% 24%'} shade="linear-gradient(90deg,#120c24f4 24%,#120c2490 46%,transparent 66%),linear-gradient(transparent 64%,#120c24d0)"/>
+    {hasArt(memo.art)&&<i class="fb-bg" aria-hidden="true" style={{backgroundImage:cssUrl(memo.art),backgroundPosition:memo.member?'60% 24%':'50% 50%',transform:shift?`translateX(${shift}%)`:undefined}}/>}
+    <i class="fb-bg" aria-hidden="true" style={{backgroundImage:'linear-gradient(90deg,#120c24f4 24%,#120c2490 46%,transparent 66%),linear-gradient(transparent 64%,#120c24d0)'}}/>
     <Bars/>
     <div class="fb-safe">
-      <div class="fb-note" style={at(48,72)}>
+      <div class={'fb-note'+(memo.rows.length?'':' is-short')} style={at(48,72)}>
         <i class="fb-tape" aria-hidden="true"/>
         <p class="fb-note-head">나가는 길에 붙어 있던 메모</p>
         <p class="fb-note-day">{memo.day}</p>

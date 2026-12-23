@@ -17,7 +17,7 @@ import { applyEvent } from './events';
 import { appointments } from './fandom-promise';
 import { bookedCalendar } from './post-state';
 import { anniversary } from './group-level';
-import { activityArt } from './activity-art';
+import { careerCalendar } from './calendar';
 import { jobName } from './week-grid';
 import { SKILL_LABEL } from './labels';
 import { relNow } from './rel-delta';
@@ -206,28 +206,30 @@ export function weekSummary(s: GameState, R: Rules) {
 }
 
 // ── 장면 4 · 다음 주 메모 ──────────────────────────────────
-interface Plan { day: number; rank: number; title: string; art?: string }
-export interface Memo { day: string; title: string; rows: { label: string; text: string }[]; art: string }
+interface Plan { day: number; rank: number; title: string; members?: string[] }
+export interface Memo { day: string; title: string; rows: { label: string; text: string }[]; art: string; member?: string }
 const WEEKDAY = '월화수목금토일';
 const dayWord = (d: number) => WEEKDAY[d % 7] + '요일';
-const STAGE = 'scene/portrait/monthly-stage.webp';
 export const STAIRS = 'scene/portrait/ilshin-stairs-dusk.webp';
+/** 멤버가 크게 나오는 무대 그림(public/activity-cards) */
+export const STAGE_ART: Record<string, string> = {
+  T01: 'activity-cards/C13.webp', T02: 'activity-cards/A10.webp', T03: 'activity-cards/A08.webp', T20: 'activity-cards/A11.webp',
+};
 
 /** 다음 주 월~일에 이미 정해진 일정만. 정해지지 않은 것은 만들지 않음 */
-export function nextWeekPlans(s: GameState, R: Rules, has: (p: string) => boolean, F: Fixture = TEST_FIXTURE): Plan[] {
+export function nextWeekPlans(s: GameState, R: Rules, F: Fixture = TEST_FIXTURE): Plan[] {
   const week = weekOf(s.day) + 1, from = week * 7, within = (d: number) => d >= from && d < from + 7;
   const out: Plan[] = [];
   const name = (id: string) => s.members.find((m) => m.id === id)?.name ?? '';
-  const art = (task: string, approach?: string) => activityArt(task, approach, has) ?? undefined;
   const cp = s.checkpoint;
-  if (s.company.debutDay == null && !cp.done && within(cp.day)) out.push({ day: cp.day, rank: 0, title: cp.name, art: STAGE });
+  if (s.company.debutDay == null && !cp.done && within(cp.day)) out.push({ day: cp.day, rank: 0, title: cp.name });
   if (s.company.debutDay != null) {
-    for (const d of new Set(s.calendar?.comebacks)) if (within(d)) out.push({ day: d, rank: 0, title: '컴백', art: STAGE });
+    for (const d of new Set(s.calendar?.comebacks)) if (within(d)) out.push({ day: d, rank: 0, title: '컴백' });
     const a = anniversary(s, R);
-    if (a != null && within(a) && !s.groupLevel?.graduation) out.push({ day: a, rank: 0, title: '데뷔 2주년', art: STAGE });
+    if (a != null && within(a) && !s.groupLevel?.graduation) out.push({ day: a, rank: 0, title: '데뷔 2주년' });
   }
   const show = s.concert?.plan;
-  if (show && within(show.day)) out.push({ day: show.day, rank: 0, title: show.kind === 'concert' ? '콘서트' : '팬미팅', art: STAGE });
+  if (show && within(show.day)) out.push({ day: show.day, rank: 0, title: show.kind === 'concert' ? '콘서트' : '팬미팅' });
   if (s.activity) {
     const copy = structuredClone(s); // 활동 일정을 짜는 함수가 상태를 채우므로 복사본에서
     for (let d = from; d < from + 7; d++) {
@@ -235,36 +237,53 @@ export function nextWeekPlans(s: GameState, R: Rules, has: (p: string) => boolea
       const sc = todaySchedule(copy, R, F);
       for (const it of [sc.am, sc.pm]) if (it) {
         const meta = actMeta(it.task);
-        out.push({ day: d, rank: meta?.showcase ? 0 : meta?.stage || meta?.prerec ? 1 : 2, title: it.label, art: art(it.task, it.approach) });
+        out.push({ day: d, rank: meta?.showcase ? 0 : meta?.stage || meta?.prerec ? 1 : 2, title: it.label, members: it.members });
       }
     }
   }
   for (const [d, job] of Object.entries(bookedCalendar(s, week))) {
     const title = s.post?.cases[job.card]?.title || jobName(job);
-    out.push({ day: from + Number(d), rank: 3, title, art: art(job.task, job.approach) });
+    out.push({ day: from + Number(d), rank: 3, title, members: job.members });
   }
-  for (const p of appointments(s)) if (!p.closed && within(p.day)) out.push({ day: p.day, rank: 4, title: name(p.id) + ' · 약속' });
-  for (const p of s.life?.promises ?? []) if (p.status === 'open' && within(p.due) && name(p.member)) out.push({ day: p.due, rank: 4, title: name(p.member) + ' · 약속 기한' });
+  for (const p of appointments(s)) if (!p.closed && within(p.day)) out.push({ day: p.day, rank: 4, title: name(p.id) + ' · 약속', members: [p.id] });
+  for (const p of s.life?.promises ?? []) if (p.status === 'open' && within(p.due) && name(p.member)) out.push({ day: p.due, rank: 4, title: name(p.member) + ' · 약속 기한', members: [p.member] });
   return out.sort((a, b) => a.day - b.day || a.rank - b.rank);
 }
 
-export function nextWeekMemo(s: GameState, R: Rules, has: (p: string) => boolean): Memo {
-  const plans = nextWeekPlans(s, R, has);
+/** 메모 옆에 크게 나올 사람: 일정에 한 명이 정해져 있으면 그 사람, 아니면 이번 주 가장 많이 큰 사람(같으면 주마다 돌림) */
+function starOf(s: GameState, R: Rules, plan?: Plan): string | undefined {
+  if (plan?.members?.length === 1 && STAGE_ART[plan.members[0]!]) return plan.members[0];
+  const ids = s.members.map((m) => m.id).filter((id) => STAGE_ART[id]);
+  const shift = ids.length ? weekOf(s.day) % ids.length : 0;
+  const grown = (id: string) => weekGrowth(s, R, id).reduce((n, g) => n + g.by, 0);
+  return [...ids.slice(shift), ...ids.slice(0, shift)].sort((a, b) => grown(b) - grown(a))[0];
+}
+
+export function nextWeekMemo(s: GameState, R: Rules): Memo {
+  const plans = nextWeekPlans(s, R);
   const big = [...plans].sort((a, b) => a.rank - b.rank || a.day - b.day)[0];
   const rows = plans.filter((p) => p !== big).slice(0, 2).map((p) => ({ label: dayWord(p.day), text: p.title }));
-  // 확정된 날짜(다음 주보다 뒤)
-  const later: { label: string; left: number }[] = [];
+  // 빈 줄은 확정된 날짜로: 평가 · 컴백 → 데뷔. 큰 글에 이미 있는 날짜는 되풀이하지 않음
+  const dates: { day: number; label: string; text: string }[] = [];
+  const add = (day: number, label: string, text: string) => {
+    if (day > s.day && day !== big?.day && !dates.some((x) => x.day === day)) dates.push({ day, label, text });
+  };
+  const left = (d: number) => `${d - s.day}일 남음`;
   const cp = s.checkpoint;
-  const nextStart = (weekOf(s.day) + 1) * 7;
-  if (s.company.debutDay == null && !cp.done && cp.day >= nextStart + 7) later.push({ label: cp.name, left: cp.day - s.day });
-  if (s.company.debutDay != null) {
-    const d = (s.calendar?.comebacks ?? []).filter((x) => x >= nextStart + 7).sort((a, b) => a - b)[0];
-    if (d !== undefined) later.push({ label: '컴백', left: d - s.day });
+  if (s.company.debutDay == null) {
+    if (!cp.done) add(cp.day, cp.name, left(cp.day));
+    const n = s.opening ? careerCalendar(s, R).daysToDebut : null;
+    if (n) add(s.day + n, '데뷔까지', `${n}일`);
+  } else {
+    const d = (s.calendar?.comebacks ?? []).filter((x) => x > s.day).sort((a, b) => a - b)[0];
+    if (d !== undefined) add(d, '컴백', left(d));
   }
-  if (!big) {
-    const first = later.shift();
-    return { day: first ? first.label : '다음 주', title: first ? `${first.left}일 남음` : '아직 정해진 일정 없음', rows: later.map((x) => ({ label: x.label, text: `${x.left}일 남음` })), art: STAIRS };
+  let head = big ? { day: dayWord(big.day), title: big.title } : undefined;
+  if (!head) {
+    const first = dates.shift();
+    head = first ? { day: first.label, title: first.text } : { day: '다음 주', title: '아직 정해진 일정 없음' };
   }
-  for (const x of later) if (rows.length < 2) rows.push({ label: x.label, text: `${x.left}일 남음` });
-  return { day: dayWord(big.day), title: big.title, rows, art: big.art && has(big.art) ? big.art : STAIRS };
+  for (const x of dates) if (rows.length < 2) rows.push({ label: x.label, text: x.text });
+  const member = starOf(s, R, big);
+  return { ...head, rows, art: member ? STAGE_ART[member]! : STAIRS, ...(member ? { member } : {}) };
 }
