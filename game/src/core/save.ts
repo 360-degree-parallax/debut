@@ -86,6 +86,8 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   25: (s) => ({ ...s, version: 26 }),
   // 26 → 27: 월말 평가 화면 기록(EvalScene.month)은 선택 칸 — 판 번호만 올림(DEC-205)
   26: (s) => ({ ...s, version: 27 }),
+  // 27 → 28: 둘이 연습 호흡(duoSync)은 선택 칸 — 판 번호만 올림(DEC-210)
+  27: (s) => ({ ...s, version: 28 }),
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),

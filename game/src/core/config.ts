@@ -58,7 +58,7 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number };
+  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number; practice?: { mult: number; drillMult: number; tasks: string[]; drillTasks: string[] }; content?: { mult: number; tasks: string[]; skills: string[] } };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
   incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
@@ -133,6 +133,8 @@ export interface Rules {
   signpost: SignpostRules;
   /** 주간 운영(Studio, game/docs/plans/studio.md). 가안. */
   weekPlan: typeof rulesJson.weekPlan.value;
+  /** DEC-210 둘이 연습 */
+  duoPractice: { growMult: number; lowBonus: number; burstMult: number; max: number; videoMult: number; teamTask: string; firstWeekDay: number };
   /** 주간 일정 A+B(평일 3블록 · 개인 연습 종목, 09-handoff/weekly-ab.md). 가안. 엔진은 week-blocks.ts. */
   weekBlocks: { defaultFocus: Record<string,string>; defaults: string[]; extraTasks: string[];
     /** DEC-178 제안으로 여는 블록 카드(활동 id → 업무 id)와 제안 수명(다음 주 금요일, longShare만큼은 그다음 주 금요일). */
@@ -150,7 +152,7 @@ export interface Rules {
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
   /** DEC-216 전화 카드(가안). 엔진은 call-cards.ts. */
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
-  weekDaily: { goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
+  weekDaily: { recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -381,7 +383,7 @@ export const RULES: Rules = {
   potentialSize: v(r.member.potentialSize),
   potentialLean: v(r.member.potentialLean),
   seedSizeRule: v(r.member.seedSizeRule),
-  growth: v(r.member.growth),
+  growth: { ...v(r.member.growth), practice: v(r.member.practiceGrowth), content: v(r.member.contentGrowth) } as Rules['growth'],
   stateDrift: v(r.member.stateDrift),
   incidents: v(r.incidents.limits),
   contractYears: v(r.contract.years),
@@ -438,6 +440,7 @@ export const RULES: Rules = {
   callCards: Object.fromEntries(Object.entries(r.callCards).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['callCards'],
   weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
   weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp) },
+  duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,

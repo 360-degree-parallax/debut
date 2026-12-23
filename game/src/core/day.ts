@@ -17,6 +17,7 @@ import {recordGrowth} from "./team-growth";
 // 공백기 한 주 = 안에서 7일을 하루씩 돈다(7일 일괄 = 하루씩 7번).
 import { readWork, type WorkValues } from './work-receipt';
 import { activityNight, resolveOrder } from './activity';
+import { duoDone } from './duo-practice';
 import { lifeNight } from './life-night';
 import { teamNight } from './concept';
 import { memberWorkNight } from './member-work';
@@ -186,6 +187,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
         attachDuo(st,res.order.uid,res.event,R);
         recoveryGrowth(st, res, R);
         applyEvent(st, res.event, R);
+        duoDone(st, R, res.order); // DEC-210 호흡
         recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
         out.push(res);
         recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번

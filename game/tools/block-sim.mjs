@@ -4,6 +4,10 @@
 // 사건 답: 열린 선택지 중 무작위(year-sim과 같은 규칙), 기사 사건은 덮기(300만)를 빼고. PULSE 멤버 글 검수: 단서 · 사진 있으면 고쳐서, 아니면 승인. 옛 정책은 POLICY=first(늘 첫 선택지 · 검수 안 함).
 // 장면 · 회의 답: 월말 보고 닫기, 데뷔곡 · 역할 · 콘셉트 회의는 year-balance-sim 균형 전략, 연례 초대는 거절, 「할 얘기 있어요」는 첫 이유에 맞는 답 → 가장 싼 조건 → 못 걸면 보냄.
 // 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
+// 요일마다 고르는 방식(DEC-210, 월~금): 5 둘이 위주 · 6 넷이(합동) 위주 · 7 섞기(둘이 · 넷이) · 8 개인 연습(참고) · 9 셋 섞기(둘이 · 개인 · 넷이). 위주 = 네 날. 수요일은 모두 같이 자체 콘텐츠(인기를 같은 조건으로). 듀엣 영상이 열리면 5 · 7은 첫 날에 넣음.
+// 화면(DEC-210)을 따라 하는 세 사람(추천 계산 core/week-recommend): 10 추천대로(「추천으로 채우기」) · 11 대충 고르기(고르기 화면에 처음 놓인 둘이 연습을 그대로 넣기) · 12 콘텐츠 이틀 섞기(둘이 · 콘텐츠 · 넷이 · 콘텐츠 · 둘이, 체력이 낮으면 휴식).
+// DUMP=파일: 둘째 주 월요일 아침 저장을 남김(화면 캡처용).
+// BEST=1: 5~8의 개인 · 둘이 연습에서 날마다 예상 성장(익숙함 배율까지)이 가장 큰 종목을 고름(개인 · 둘이에 같은 식). 합동은 댄스뿐이라 고를 것이 없음.
 // 모든 방식: 월요일 멤버 상태 띠에 「낮음」이 있으면 금요일 숙소 휴식, 둘 이상이면 수 · 목 자유 시간. 그날이 막히면 그날 블록을 숙소 휴식으로 고쳐 다시 확정.
 // 게임 계산은 건드리지 않는다(정책만).
 // 쓰는 법: node tools/block-sim.mjs STYLE N OUTFILE [UNTIL=470] [OFFER_FROM]
@@ -31,7 +35,7 @@ const { openEval, closeWeekReport } = await load('/src/core/opening.ts');
 const { openIncidents, incidentDef, optionOpen } = await load('/src/core/incidents.ts');
 const { declineCall } = await load('/src/core/chat.ts');
 const { finishPersonalDay, personalDay, saveEdit, confirmWeek } = await load('/src/core/week-plan.ts');
-const { prepareMissions, chooseMission, finishIntro } = await load('/src/core/mission-flow.ts');
+const { prepareMissions, chooseMission, finishIntro, recommendMission } = await load('/src/core/mission-flow.ts');
 const { draft, available, chooseRoute, dilemma, route, answerCheckIn, pendingCheckIn } = await load('/src/core/studio.ts');
 const { openStory, answerStory } = await load('/src/core/studio-events.ts');
 const { dueReviews } = await load('/src/core/wordReview.ts');
@@ -49,7 +53,18 @@ const { roleMeetingOpen, PART_AXES } = await load('/src/core/team.ts');
 const { conceptMeetingOpen, conceptMeetingView } = await load('/src/core/concept.ts');
 const { groupVoteOpen } = await load('/src/core/naming.ts');
 const { weekendInvite, answerWeekend } = await load('/src/core/weekend.ts');
-const { assignBlock, blockOptions, BLOCKS } = await load('/src/core/week-blocks.ts');
+const { assignBlock, blockOptions, BLOCKS, WEEKDAYS } = await load('/src/core/week-blocks.ts');
+const { growthAmount } = await load('/src/core/effects.ts');
+const { savePracticeFocus, FOCI, FOCUS_SKILL } = await load('/src/core/week-blocks.ts');
+const { duoSplits } = await load('/src/core/duo-practice.ts');
+const { pairKey } = await load('/src/core/model.ts');
+const BEST = process.env.BEST === '1';
+const { recommendWeek, dayStart } = await load('/src/core/week-recommend.ts');
+const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content' };
+// PMULT · DMULT: 연습 성장 배율 · 보충 연습 배율을 바꿔 잼
+if (process.env.PMULT) R.growth.practice.mult = Number(process.env.PMULT);
+if (process.env.DMULT) R.growth.practice.drillMult = Number(process.env.DMULT);
+const DAILY_PLAN = { 5: ['duo','duo','letter','duo','duo'], 6: ['joint','joint','letter','joint','joint'], 7: ['duo','joint','letter','duo','joint'], 8: ['practice','practice','letter','practice','practice'], 9: ['duo','practice','letter','joint','duo'] };
 const {bondView}=await load('/src/core/bond-scenes.ts');
 const { currentField, chooseField } = await load('/src/core/personal-settlement.ts');
 const { currentResponse, respond: respondFandom, dismissResponse } = await load('/src/core/fandom-response.ts');
@@ -241,20 +256,81 @@ function run(seed) {
   const planWeek = () => {
     prepareMissions(s, R);
     const m = s.studio?.mission;
-    if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
+    if (m && SCREEN[style]) { const id = !m.selected && recommendMission(s, s.studio, R); if (id) chooseMission(s, id, R); finishIntro(s.studio); }
+    else if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
     const base = draft(s, R);
     let w = base;
-    for (let b = 0; b < BLOCKS.length; b++) {
+    const daily = DAILY_PLAN[style];
+    const screen = SCREEN[style];
+    if (screen === 'rec') {
+      const r = recommendWeek(s, w, R, F);
+      w = r.next;
+      if (r.error) out.blocks['err:rec'] = (out.blocks['err:rec'] ?? 0) + 1;
+    } else if (screen) for (let d = 0; d < 5; d++) {
+      const at = dayStart(s, w, R, F, d);
+      const low = at.at.members.some((m) => m.state.stamina < R.studio.lowStamina);
+      const ids = screen === 'lazy' ? ['duo', 'practice', 'dorm'] : [low ? 'dorm' : ['duo', 'letter', 'joint', 'letter', 'duo'][d], 'practice', 'dorm'];
+      for (const id of ids) {
+        const r = assignBlock(s, w, R, d, id, undefined, at.duo, at.focus);
+        if (r.error) continue;
+        w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1;
+        break;
+      }
+    }
+    if (daily) {
+      const low = memberChips(s, R).filter((m) => m.low).length;
+      let video = style === 5 || style === 7 || style === 9;
+      // BEST: 이번 주를 짜며 익숙함 · 호흡이 어떻게 바뀔지 따라감
+      const fam = Object.fromEntries(s.members.map((m) => [m.id, Object.fromEntries(FOCI.map((f) => [f, s.raising?.fam?.[m.id]?.['train_solo:' + FOCUS_SKILL[f]]?.n ?? 0]))]));
+      const gauge = Object.fromEntries(Object.entries(s.duoSync ?? {}).map(([k, e]) => [k, e.n]));
+      const mults = R.raising.familiarity.mults, mult = (n) => mults[Math.min(n, mults.length - 1)];
+      const score = (m, f) => growthAmount(s, m.id, FOCUS_SKILL[f], 1, R) * (mult(fam[m.id][f]) + mult(fam[m.id][f] + 1));
+      const best = (xs, v) => xs.reduce((a, x) => (v(x) > v(a) ? x : a));
+      const member = (id) => s.members.find((m) => m.id === id);
+      const bestSolo = () => Object.fromEntries(s.members.map((m) => [m.id, best(FOCI, (f) => score(m, f))]));
+      const bestDuo = () => {
+        const plans = duoSplits(s).map((pairs, split) => {
+          let total = 0;
+          const focus = pairs.map(([a, b]) => {
+            const burst = (gauge[pairKey(a, b)] ?? 0) === R.duoPractice.max - 1 ? R.duoPractice.burstMult : 1;
+            const value = (f) => burst * [a, b].reduce((n, id) => n + score(member(id), f) * (member(id).skills[FOCUS_SKILL[f]] < member(id === a ? b : a).skills[FOCUS_SKILL[f]] ? 1 + R.duoPractice.lowBonus : 1), 0);
+            const f = best(FOCI, value); total += value(f); return f;
+          });
+          return { split, focus, total };
+        });
+        return plans.length ? best(plans, (p) => p.total) : undefined;
+      };
+      const after = (id, plan) => {
+        const used = {};
+        if (id === 'practice') { const f = BEST ? bestSolo() : s.practiceFocus ?? {}; for (const m of s.members) used[m.id] = f[m.id]; }
+        if (id === 'duo' && plan) duoSplits(s)[plan.split].forEach(([a, b], i) => { used[a] = used[b] = plan.focus[i]; const k = pairKey(a, b); gauge[k] = ((gauge[k] ?? 0) + 1) % R.duoPractice.max; });
+        const rested = id === 'dorm' || id === 'free';
+        for (const m of s.members) for (const f of FOCI) fam[m.id][f] = used[m.id] === f ? Math.min(4, fam[m.id][f] + 2) : Math.max(0, fam[m.id][f] - (rested ? 2 : 1));
+      };
+      for (let d = 0; d < 5; d++) {
+        const rest = d === 4 && low >= 1 ? 'dorm' : (d === 2 || d === 3) && low >= 2 ? 'free' : undefined;
+        let id = rest ?? daily[d];
+        if (!rest && video && blockOptions(s, w, R, d, WEEKDAYS).some((o) => o.act.id === 'duovideo' && !o.error)) { id = 'duovideo'; video = false; }
+        if (BEST && id === 'practice') savePracticeFocus(s, R, bestSolo());
+        const plan = BEST && id === 'duo' ? bestDuo() : undefined;
+        let r = assignBlock(s, w, R, d, id, WEEKDAYS, plan);
+        if (!r.error) after(id, plan);
+        if (r.error) { out.blocks['err:' + id] = (out.blocks['err:' + id] ?? 0) + 1; id = 'practice'; r = assignBlock(s, w, R, d, id, WEEKDAYS); }
+        if (!r.error) { w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1; }
+      }
+    }
+    for (let b = 0; !daily && !screen && b < BLOCKS.length; b++) {
+      const g = [0, 0, 1, 1, 2][b];
       const opts = blockOptions(s, w, R, b);
       const ok = (id) => opts.some((o) => o.act.id === id && !o.error);
       const content = ['fanlive', 'camera', 'letter'][Math.floor(s.day / 7) % 3];
       const want = style === 2 ? ['photo', 'escort'].find(ok)
-        : style === 3 ? (['photo', 'escort'].find(ok) ?? (b === 1 && ok(content) ? content : undefined))
-        : style === 4 ? (b === 1 && ok(content) ? content : undefined) : undefined;
+        : style === 3 ? (['photo', 'escort'].find(ok) ?? (g === 1 && ok(content) ? content : undefined))
+        : style === 4 ? (g === 1 && ok(content) ? content : undefined) : undefined;
       // 쉬는 블록: 월요일 멤버 상태 띠에 「낮음」이 하나라도 있으면 금요일은 숙소 휴식, 둘 이상이면 수·목도 자유 시간(화면에서 보이는 것만 보고 고름).
       const low = memberChips(s, R).filter((m) => m.low).length;
-      const rest = b === 2 && low >= 1 ? 'dorm' : b === 1 && low >= 2 ? 'free' : undefined;
-      const id = (want && !(b === 2 && low >= 1) ? want : undefined) ?? rest ?? want ?? R.weekBlocks.defaults[b];
+      const rest = g === 2 && low >= 1 ? 'dorm' : g === 1 && low >= 2 ? 'free' : undefined;
+      const id = (want && !(g === 2 && low >= 1) ? want : undefined) ?? rest ?? want ?? R.weekBlocks.defaults[g];
       const r = assignBlock(s, w, R, b, id);
       if (!r.error) { w = r.next; out.blocks[id] = (out.blocks[id] ?? 0) + 1; }
       else out.blocks['err:' + id] = (out.blocks['err:' + id] ?? 0) + 1;
@@ -320,6 +396,7 @@ function run(seed) {
         night(s); act.endDay(s);
         continue;
       }
+      if (process.env.DUMP && s.day === 7 && s.phase === 'morning' && seed === 100) fs.writeFileSync(process.env.DUMP, serialize(s));
       if (s.phase === 'morning' && (!s.studio?.plan || s.studio.week !== Math.floor(s.day / 7))) planWeek();
       const from = s.day;
       let guard = 0, r, fixes = 0;
@@ -338,8 +415,8 @@ function run(seed) {
           // 그날이 막히면(돈 · 체력 등) 그날 블록을 숙소 휴식으로 바꿔 다시 확정 — 화면에서 플레이어가 고치는 것과 같은 길.
           const why = issue(s, draft(s, R), R) || r.stop;
           out.blockedWhy = out.blockedWhy ?? {}; out.blockedWhy[String(why).slice(0, 30)] = (out.blockedWhy[String(why).slice(0, 30)] ?? 0) + 1;
-          const b = [0, 0, 1, 1, 2][s.day % 7];
-          const x = assignBlock(s, draft(s, R), R, b, 'dorm');
+          const b = s.day % 7;
+          const x = assignBlock(s, draft(s, R), R, b, 'dorm', BLOCKS);
           if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task));
           continue;
         }
@@ -349,6 +426,7 @@ function run(seed) {
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
   out.end = snap(s);
+  out.duo = { full: Object.values(s.duoSync ?? {}).filter((e) => e.opened).length, video: Object.values(s.duoSync ?? {}).filter((e) => e.video).length };
   out.managerXp = Math.round(Object.values(s.manager.xp ?? {}).reduce((a, b) => a + b, 0) * 10) / 10;
   out.managerSkills = Object.values(s.manager.skills ?? {}).reduce((a, b) => a + b, 0);
   tally(); out.inc = {};
@@ -372,6 +450,11 @@ console.log('done', rows.length, 'errors', rows.filter((r) => r.error).length, J
   const man = (v) => (v == null ? '-' : Math.round(v / 1e4) + '만');
   console.log(`첫 월말 통과 ${m1.filter((e) => e.pass).length}/${rows.length} · 27일차 잔고 ${man(med(rows.map((r) => r.snaps.find((x) => x.day === 27)?.money)))} · 첫 달 화보 · 동행 ${(rows.reduce((a, r) => a + r.fieldM1, 0) / rows.length).toFixed(1)}회`);
   console.log(`데뷔 평가 첫 시도 ${d1.filter((e) => e.pass).length}/${d1.length} (인기 중앙 ${med(d1.map((e) => e.stage?.value))}) · 데뷔 ${deb.length}판, 데뷔일 중앙 ${med(deb.map((r) => r.debutFlag))}`);
+  // DEC-210 비교: 첫 월말 평균 · 첫 달 끝 실력 · 호흡
+  const avg = (x) => x.length ? (x.reduce((a, b) => a + b, 0) / x.length).toFixed(1) : '-';
+  const core = (snapx) => snapx ? snapx.mem.reduce((a, m) => a + m.sk.vocal + m.sk.dance + m.sk.rap, 0) / (snapx.mem.length * 3) : null;
+  const allure = (snapx) => snapx ? snapx.mem.reduce((a, m) => a + m.sk.allure, 0) / snapx.mem.length : null;
+  console.log(`첫 월말 평균 ${avg(m1.map((e) => e.avg))}(기준 ${avg(m1.map((e) => e.target))}) · ${UNTIL}일 끝 보컬·댄스·랩 평균 ${avg(rows.map((r) => core(r.end)))} · 매력 ${avg(rows.map((r) => allure(r.end)))} · 인기 ${avg(rows.map((r) => r.end.pop))} · 체력 ${avg(rows.map((r) => r.end.mem.reduce((a, m) => a + m.st.stamina, 0) / r.end.mem.length))} · 호흡 가득 찬 짝 ${avg(rows.map((r) => r.duo.full))} · 영상 ${avg(rows.map((r) => r.duo.video))}`);
   if (UNTIL > 200 && deb.length) console.log(`상 받음 ${deb.filter((r) => (r.year.awards ?? []).some((a) => a.prize)).length}/${deb.length} · 1위 ${deb.filter((r) => r.year.firstWinDay != null).length}/${deb.length} · 데뷔 뒤 잔고 0 밑 ${deb.filter((r) => r.year.negDays > 0).length}/${deb.length} · 끝 잔고 중앙 ${man(med(deb.map((r) => r.year.end)))} · 최저 잔고 중앙 ${man(med(deb.map((r) => r.year.minBal)))} · 0 밑 날 중앙 ${med(deb.map((r) => r.year.negDays))}`);
 }
 } finally { await server?.close(); }
