@@ -147,6 +147,10 @@ try {
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
   async function step(k) {
+    // 첫 주 배우기(DEC-214): 아침 창은 큰 버튼 · 불 켜지는 화면은 눌러 넘김 · 금요일 밤 단체 사진은 간직하기. 「둘이 고르기」는 넣기
+    if (await click(visible('dialog.fw1 .fw1-go'), '첫 주 배우기 「' + (await label(visible('dialog.fw1 .fw1-go'))) + '」')) return true;
+    if (await click(visible('dialog.fw1[data-kind="lit"] .fw1-label').first(), '첫 주 배우기 불 켜짐 넘기기')) return true;
+    if (await click(visible('.fw1-duo .wkd-first-duo .wb-cta'), '첫 주 둘이 연습 「' + (await label(visible('.fw1-duo .wkd-first-duo .wb-cta'))) + '」')) return true;
     // 0. 그룹 이름 정하기(시작 양식과 같은 칸)
     if (k.page === 'onboarding' && await visible('#hire-name').count() && (await label(visible('h1'))) === '그룹 이름 정하기') {
       await p.fill('#hire-name', '새벽넷'); note('그룹 이름 입력(새벽넷)');
@@ -156,6 +160,8 @@ try {
     if (await click(visible('.chapter-turn button'), '회차 제목 건너뛰기')) return true;
     // 2. 주말 장면 끝
     if (await click(visible('.we-go'), '주말 일정으로 →')) return true;
+    // 2a. 검수 결과 화면: 「화면을 누르면 넘어가요」
+    if (await click(visible('.rr-next'), '검수 결과 넘기기', { max: 20 })) return true;
     // 2b. 장면 속 이름 칸(DEC-194): 매니저 이름표 · 팀 등록
     const card = p.locator('.vn input:visible'), tell = visible('.vn button.primary');
     if (await card.count() && await tell.count()) {
@@ -219,8 +225,12 @@ try {
     // 10. 주말 방
     if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 방 「' + (await label(visible('.wkr-go'))) + '」')) return true;
     if (k.page === 'weekend' && await click(visible('.wke-action'), '주말 「' + (await label(visible('.wke-action'))) + '」')) return true;
+    if (k.page === 'weekend' && await click(visible('.wkr-answer'), '주말 대답 「' + (await label(visible('.wkr-answer'))) + '」')) return true;
     // 11. 주간표
     if (k.page === 'weekly-planner') {
+      // 하루씩 고르는 화면(DEC-210): 고르기 화면의 「~에 넣기」, 주간표의 「~ 고르기」 · 시작
+      if (await click(visible('.wl-go .wb-cta:not([disabled])'), '하루 넣기 「' + (await label(visible('.wl-go .wb-cta'))) + '」')) return true;
+      if (await click(visible('.wkd-go:not([disabled])'), '주간표 「' + (await label(visible('.wkd-go'))) + '」')) return true;
       if (k.scene === 'activity') { if (await click(visible('.wkd-side .wb-cta'), '활동 배정하기 →')) return true; }
       else {
         const cta = L('footer .wb-cta');
@@ -235,6 +245,19 @@ try {
       const chip = visible('.lk-chip');
       if (await chip.count()) { const t = await label(chip); if (await click(chip, '답장 칩 「' + t + '」')) return true; }
       if (await click(visible('.chat-opt'), '바로 보기 ›', { max: 80 })) return true;
+      // 답할 것이 더 없으면 HOME으로
+      if (await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), 'LINK에서 HOME으로')) return true;
+    }
+    // 12b. PULSE: 첫 글 올리기(첫 주 목요일), 더 할 것이 없으면 HOME으로
+    if (k.page === 'pulse' && k.scene !== 'review') {
+      // 급한 기사 대응(DEC-213): 돈이 안 드는 마지막 카드를 고른다. 다시 확인을 묻는 카드면 「대응 확정」
+      if (await click(visible('.pu-confirm'), '기사 「대응 확정」', { max: 20 })) return true;
+      if (await click(L('.pu-choice:visible:enabled').last(), '기사 대응 카드', { max: 20 })) return true;
+      if (await click(visible('[data-pulse-write]'), '팀 글 쓰기', { max: 6 })) return true;
+      const send = L('button:visible:enabled').filter({ hasText: /(올리기|게시하기|예약하기|보내기)$/ });
+      if (await click(send, '글 「' + (await label(send)) + '」', { max: 6 })) return true;
+      if (await click(visible('.ps-opt:enabled, .pu-pick:enabled'), '글 재료 고르기', { max: 6 })) return true;
+      if (await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), 'PULSE에서 HOME으로', { max: 6 })) return true;
     }
     // 13. 검수
     if (await click(L('button:visible').filter({ hasText: /^반려하기$/ }), '반려하기 확인')) return true;
@@ -245,16 +268,30 @@ try {
       const cards = L('.rc-card[data-source]:visible'), phrases = L('[data-phrase]:visible');
       const pairs = (await cards.count()) * (await phrases.count());
       if (pairs) {
+        // 원고마다 처음부터 짝을 찾고, 다 대 봐도 맞는 메모가 없으면 고칠 곳이 없는 글이므로 그대로 올린다
+        const draft = await p.locator('[data-review]:visible').first().getAttribute('data-review');
+        if (state.draft !== draft) { state.draft = draft; state.pair = -1; }
+        if (state.pair + 1 >= pairs && await click(visible('.rc-ok'), '그대로 올리기', { max: 999 })) return true;
         const n = (state.pair = (state.pair ?? -1) + 1) % pairs, per = await phrases.count();
         await cards.nth(Math.floor(n / per)).click();
-        if (await click(phrases, '메모를 구절에 놓기', { nth: n % per, max: 99 })) return true;
+        if (await click(phrases, '메모를 구절에 놓기', { nth: n % per, max: 999 })) return true;
       }
     }
     // 14. 연습 중 응답 대기
     if (await click(visible('.a2-choices button:not([disabled])'), '응답 선택 「' + (await label(visible('.a2-choices button'))) + '」')) return true;
+    // 14b. 「오늘의 일정 확인」 창
+    if (await click(visible('.pf-start:not([disabled])'), '오늘의 일정 확인 「오늘 일정 시작」')) return true;
+    // 14c. 하루 마무리 화면의 큰 버튼(「화요일로 →」)
+    if (await click(visible('.df-go:not([disabled])'), '하루 마무리 「' + (await label(visible('.df-go'))) + '」', { max: 8 })) return true;
+    // 14e. 둘이 호흡이 가득 찬 날 알림
+    if (await click(visible('.duo-full-ok'), '호흡 알림 「확인」', { max: 20 })) return true;
+    // 14d. 「이번 주 팬 반응」처럼 「다음」만 있는 화면
+    if (await click(L('button:visible:enabled').filter({ hasText: /^다음$/ }), '「다음」', { max: 30 })) return true;
     // 15. 시트의 큰 버튼 · HOME의 큰 버튼
     if (await click(visible('.ws-go'), '시트 큰 버튼 「' + (await label(visible('.ws-go'))) + '」')) return true;
     if (await click(visible('.ph-start'), 'HOME 큰 버튼 「' + (await label(visible('.ph-start'))) + '」', { max: 8 })) return true;
+    // 16. POST · TEAM처럼 더 할 것이 없는 탭에서는 HOME으로
+    if ((k.page === 'post' || k.page === 'team') && await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), '탭에서 HOME으로')) return true;
     return false;
   }
 
@@ -267,7 +304,7 @@ try {
     if (k.page === 'evaluation') state.sawEval = true;
     if (state.reportClosed) { log.stop = { reason: '첫 월말 평가와 월말 결재 보고서까지 마침', page: k.page, scene: k.scene }; break; }
     let did = false;
-    try { did = await step(k); } catch (e) { log.stop = { reason: e.message, page: k.page, scene: k.scene }; break; }
+    try { did = await step(k); } catch (e) { log.stop = { reason: e.message, page: k.page, scene: k.scene }; if (SAVEDIR) writeFileSync(join(SAVEDIR, 'stuck.png'), await p.screenshot()); break; }
     if (did) { idle = 0; idleSince = Date.now(); clockSteps = 0; }
     else {
       idle++;

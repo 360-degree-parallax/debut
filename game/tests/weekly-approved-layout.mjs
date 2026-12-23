@@ -61,6 +61,15 @@ async function seed(page,kind){
  await page.evaluate(()=>document.fonts.ready);
 }
 async function calendar(page,tag){
+ // DEC-214: 첫 주 아침에는 「첫 주 배우기」 창이 먼저 뜬다. 창의 버튼으로 지나간다(월요일 버튼은 주간표로 감).
+ await page.locator('dialog.fw1, [data-home-weekly]:visible, .df-monday .df-manual:visible, .wkd.wb-overview:visible, .week-a-overview:visible').first().waitFor();
+ await page.waitForTimeout(400);
+ const morning=page.locator('dialog.fw1[data-kind="day"]');
+ if(await morning.count()){
+  await morning.locator('.fw1-go').click();
+  await morning.waitFor({state:'detached'});
+  if(await page.locator('.wkd.wb-overview:visible').count())await checkWeek(page,tag);
+ }
  // DEC-196: HOME 「주간표」 → 일주일 보기(.wb-overview). 칸별 편집(.week-a-overview)은 ☰ 메뉴 안에서 연다.
  if(!await page.locator('.week-a-overview:visible').count()){
   if(!await page.locator('.wkd.wb-overview:visible').count()){
