@@ -35,12 +35,10 @@ dialog.tr:focus{outline:none}
 .wrap.app .tr .tr-fill>.tr-fill-glow{inset:auto 0;top:calc(var(--cut) - 26px);height:52px;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 56%,transparent),transparent);animation:tr-line 1.1s cubic-bezier(.22,.7,.2,1) both}
 .wrap.app .tr .tr-fill>.tr-fill-line{inset:auto 0;top:calc(var(--cut) - 1.5px);height:3px;background:#fff;box-shadow:0 0 18px 5px var(--c);animation:tr-line2 1.1s cubic-bezier(.22,.7,.2,1) both}
 .wrap.app .tr .tr-fill>.tr-fill-last{inset:auto 0;height:0;border-top:2.4px dashed #ffffffb0}
-.wrap.app .tr .tr-fill>.tr-fill-rise{inset:auto 0;border-top:2.6px dashed var(--fl-mint);background:linear-gradient(#bafffc55,#bafffc14);animation:tr-grow .45s ease-out both;transform-origin:bottom}
 .tr-fill-scrim{background:linear-gradient(#120c2466,transparent 24%,transparent 58%,#120c24f0 90%)}
 @keyframes tr-rise{from{clip-path:inset(var(--from) 0 0 0)}}
 @keyframes tr-line{from{top:calc(var(--from) - 26px)}}
 @keyframes tr-line2{from{top:calc(var(--from) - 1.5px)}}
-@keyframes tr-grow{from{transform:scaleY(0)}}
 @keyframes tr-in{from{opacity:0}}
 dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-still .tr-fill-line{animation:none!important}
 
@@ -96,7 +94,7 @@ dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-
 
 /* 그날의 사진 */
 .wrap.app .tr .tr-stack{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-.tr-stack-face{width:calc(var(--u)*130);height:calc(var(--u)*140);border-radius:calc(var(--u)*65) calc(var(--u)*65) 12px 12px;border:2px solid var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 50%,transparent)}
+.tr-stack-bust{flex:none;width:calc(var(--u)*150);height:calc(var(--u)*150);background:50% 100%/contain no-repeat;filter:drop-shadow(0 0 16px color-mix(in srgb,var(--c) 60%,transparent))}
 .tr-stack>i{display:block;width:calc(var(--u)*156);height:calc(var(--y)*26);border-radius:10px;border:1.2px solid #ffffff50;margin-top:-4px}
 .tr-stack>i.is-on{height:calc(var(--y)*44);border:2px solid var(--fl-mint)}
 .tr-stack b{font-size:max(14px,calc(var(--u)*20));font-weight:800;margin-top:calc(var(--y)*6)}
@@ -122,7 +120,6 @@ dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-
 .wrap.app .tr .tr-swipe button:disabled{opacity:.25}
 
 /* 미리 차 보기 */
-.tr-rise-n{position:absolute;right:calc(var(--x)*18);z-index:2;transform:translateY(-110%);font:700 max(16px,calc(var(--u)*30)) var(--font-display);color:var(--fl-mint);text-shadow:0 2px 10px #000}
 .wrap.app .tr .tr-card{position:absolute;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;border-radius:18px;overflow:hidden;border:1.3px solid #ffffff55;padding:0 calc(var(--x)*14) calc(var(--y)*14);transition:box-shadow .2s,opacity .2s}
 .wrap.app .tr .tr-card.is-on{border:3px solid var(--fl-mint);box-shadow:0 0 26px #bafffc80}
 .tr-card>i{position:absolute;inset:0;z-index:-1}
@@ -241,7 +238,10 @@ dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-
 }
 
 /* 팬: 머리 숫자 뒤 어두운 판 · 켜진 기둥의 하트 */
-.tr-fans .tr-goal{padding:6px 12px;border-radius:14px;background:#120c24b8}
+.tr-fans-top{position:absolute;left:0;right:0;top:0;height:calc(var(--y)*118);background:linear-gradient(#120c24cc,#120c2466 60%,#120c2400);pointer-events:none}
+.tr-fans .tr-goal,.tr-fans .tr-top h2{text-shadow:0 2px 14px #120c24,0 0 6px #120c24}
+/* 낮은 화면: 말풍선은 하나만, 가슴 높이로 */
+@media(max-height:360px){.tr-fans .tr-fansay{top:calc(var(--y)*302)!important}.tr-fans .tr-fansay .tr-say+.tr-say{display:none}.wrap.app .tr .tr-fans .tr-fansay .tr-say{-webkit-line-clamp:1}}
 .tr-pillar.is-lit .tr-heart{position:absolute;right:12%;top:46%;z-index:1;color:var(--fl-pink);font-size:max(26px,calc(var(--u)*46));text-shadow:0 0 14px var(--fl-pink);animation:tr-heartbeat 1.8s ease-in-out infinite}
 @keyframes tr-heartbeat{50%{transform:scale(.85)}}
 @media(prefers-reduced-motion:reduce){.tr-pillar.is-lit .tr-heart{animation:none}}
@@ -258,3 +258,25 @@ dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-
 .wrap.app .tr .sband{margin-top:8px;background:#ffffff12;color:#fff;border-color:#ffffff24;flex-wrap:wrap}
 .wrap.app .tr .sband :is(span,b,small){color:#fff}
 .wrap.app .tr .tr-tile button.sb-vg{min-height:44px;min-width:44px}
+
+/* PB2x 무대 리프트 */
+.tr-more>i,.tr-truss{pointer-events:none}
+.tr-truss{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#5b4a90}
+.tr-lamp{position:absolute;aspect-ratio:1;border-radius:50%;background:var(--fl-mint);box-shadow:0 0 12px var(--fl-mint)}
+.tr-lamp.is-off{opacity:.25}
+.tr-beam{position:absolute;background:linear-gradient(color-mix(in srgb,var(--c) 56%,transparent),transparent 86%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+.tr-pole{position:absolute;background:linear-gradient(90deg,#2b1a58,#8a76c8 38%,#d9ccff 46%,#4b3a88 70%,#1b1235)}
+.tr-pole-base{position:absolute;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#1b1235,#5b4a90 40%,#2b1a58);box-shadow:0 0 0 1px #ffffff30}
+.tr-rig{position:absolute;inset:0;pointer-events:none;transform:translateY(calc(var(--y)*var(--d,0)*-1));transition:transform .7s cubic-bezier(.3,.9,.3,1) .25s}
+.tr-bust{position:absolute;background:50% 100%/contain no-repeat;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--c) 56%,transparent))}
+.tr-lift{position:absolute;border-radius:14px;background:linear-gradient(#3a2a70,#120c24);box-shadow:0 0 0 1.6px var(--c),0 0 34px var(--c),0 14px 24px #000a}
+.tr-lift::after{content:'';position:absolute;left:10px;right:10px;top:5px;height:4px;border-radius:2px;background:var(--c);box-shadow:0 0 14px 2px var(--c)}
+.tr-ring{position:absolute;border-radius:50%;border:2.6px dashed var(--fl-mint);box-shadow:0 0 26px #bafffc90;animation:tr-pop .3s ease-out}
+.wrap.app .tr .tr-more .tr-rise-n{position:absolute;right:auto;transform:none;white-space:nowrap;font:700 max(16px,calc(var(--u)*26)) var(--font-display);color:var(--fl-mint);text-shadow:0 2px 14px #120c24;animation:tr-pop .3s ease-out}
+@keyframes tr-pop{from{opacity:0}}
+.tr-floor{position:absolute;background:linear-gradient(transparent,#120c24e8 50%)}
+.wrap.app .tr .tr-lift-name{position:absolute;text-align:center;font-size:max(16px,calc(var(--u)*26));font-weight:800;text-shadow:0 2px 16px #120c24;margin:0}
+.wrap.app .tr .tr-head.tr-more-title{position:absolute;white-space:pre-line;font-size:max(16px,calc(var(--u)*27));line-height:1.36}
+@media(prefers-reduced-motion:reduce){.tr-rig{transition:none}.tr-ring,.wrap.app .tr .tr-more .tr-rise-n{animation:none}}
+.wrap.app .tr .tr-fans .tr-goal small{color:#fff}
+.tr-day{touch-action:pan-y}

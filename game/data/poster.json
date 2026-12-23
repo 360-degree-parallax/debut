@@ -12,6 +12,12 @@
     "T03": {"art": "activity-cards/C01.webp", "pos": "50% 20%"},
     "T20": {"art": "activity-cards/C02.webp", "pos": "50% 25%"}
   },
+  "bust": {
+    "T01": "roster/pixel/vn-v21/sj-A1.webp",
+    "T02": "roster/pixel/vn-v21/tg-A1.webp",
+    "T03": "roster/pixel/vn-v21/dh-A2.webp",
+    "T20": "roster/pixel/vn-v21/jh-A2.webp"
+  },
   "stages": [
     {"id": "eval1", "kind": "eval", "art": {"T01": "activity-cards/C13.webp", "T02": "activity-cards/A10.webp", "T03": "activity-cards/S05.webp", "T20": "activity-cards/A11.webp"}},
     {"id": "debut", "kind": "debut", "art": {}},

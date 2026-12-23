@@ -78,6 +78,8 @@ export interface Poster{
 export function posterArt(id:string):{art:string;pos:string}{
   return (POSTER.show as Record<string,{art:string;pos:string}>)[id]??{art:'roster/pixel/portrait/'+id+'.webp',pos:'50% 20%'};
 }
+/** 무대 리프트 · 요일 사진에 서는 상반신(대화 화면의 웃는/기본 상반신) */
+export const bustArt=(id:string):string=>(POSTER.bust as Record<string,string>)[id]??'';
 export function fanArt(id:string):{art:string;pos:string}{
   return (POSTER.fan as Record<string,{art:string;pos:string}>)[id]??posterArt(id);
 }

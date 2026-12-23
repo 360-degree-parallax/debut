@@ -2,8 +2,9 @@
 import {useRef,useState} from 'preact/hooks';
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
-import {paintDay,weekPaint,dayWords,dayTalk,daySpent,WEEKDAY,posterArt} from '../../core/team-record';
+import {paintDay,weekPaint,dayWords,dayTalk,daySpent,WEEKDAY,bustArt} from '../../core/team-record';
 const clock=(m:number)=>[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
+import {portraitUrl} from '../Face';
 import {PracticeStill} from '../StoryStill';
 import {Detail,hasDetail} from './Detail';
 import {T,at,fill,signed,img,color,nameOf,won,Back,FaceDot,type Run} from './common';
@@ -35,7 +36,7 @@ export function Day({s,run,day,id,back,move,openMoney,openMember,openProfile}:{s
     <i class="tr-backdrop" style={{background:`linear-gradient(90deg,#120c24e0,#120c24c8 40%,#120c24f4 72%),${img(row.art)}`}}/>
     <Back back={back}/>
     <button type="button" class="tr-stack" data-day-member style={at(20,150,200,292)} onClick={()=>openMember(id)} aria-label={nameOf(s,id)}>
-      <span class="tr-stack-face" style={{'--c':color(id),background:img(posterArt(id).art,posterArt(id).pos)}}/>
+      <span class="tr-stack-bust" style={{'--c':color(id),backgroundImage:`url("${portraitUrl(bustArt(id))}")`} as Record<string,string>}/>
       {days.slice(-4).map(d=>{const c=painted.find(x=>x.day===d)??row;return <i key={d} class={d===day?'is-on':''} style={{background:img(c.art,'50% 30%')}}/>})}
       <b>{nameOf(s,id)}</b>
     </button>

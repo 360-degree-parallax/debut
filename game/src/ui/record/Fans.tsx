@@ -36,15 +36,16 @@ export function Fans({s,back,tab:first}:{s:GameState;back:()=>void;tab?:number})
         <span class="tr-pillar-foot"><b>{given(m.name)}</b><em>{known?<>{num(shares[i]!)}<small>%</small></>:''}</em></span>
       </div>;
     })}
-    {lit&&say.length>0&&<div class="tr-fansay" style={at(Math.min(993-340,Math.max(10,widths.slice(0,best).reduce((a,b)=>a+b,0)+20)),244,330)}>
+    {lit&&say.length>0&&<div class="tr-fansay" style={at(Math.min(993-340,Math.max(10,widths.slice(0,best).reduce((a,b)=>a+b,0)+20)),262,330)}>
       {say.map((p,i)=><p key={i} class="tr-say"><small>{p.author}</small>{p.text}</p>)}
     </div>}
+    <i class="tr-fans-top"/>
     <Back back={back} title={T.fans.title}/>
     <div class="tr-goal" style={at(520,24,449)}>
       <p>{row.readable?T.fans.followers:T.fans.fandom} <b class="is-pink">{num(followers)}</b>{before!=null&&followers!==before&&<b> {signed(followers-before)}</b>}</p>
       <small>{fill(row.readable?T.fans.today:T.fans.opinion,{A:num(s.group.opinion),n:totalMentions(row)})}</small>
     </div>
-    <button type="button" class="tr-btn is-thin" data-fans-open style={{right:'calc(var(--x)*14)',bottom:'calc(var(--y)*14)'}} onClick={()=>open(0)}>{T.fans.open}</button>
+    <button type="button" class="tr-btn is-thin" data-fans-open style={{left:'calc(var(--x)*300)',top:'calc(var(--y)*20)'}} onClick={()=>open(0)}>{T.fans.open}</button>
     {sheet!=null&&<FanSheet s={s} tab={sheet} pick={open} close={()=>open(null)}/>}
   </div>;
 }

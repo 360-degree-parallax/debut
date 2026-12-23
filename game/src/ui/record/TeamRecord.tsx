@@ -31,7 +31,9 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
   useEffect(()=>{if(queue.length)run(x=>{grantPosters(x,R)})},[]);
   useEffect(()=>{const el=ref.current!;if(!el.open)el.showModal();el.focus();return()=>{if(el.open)el.close()}},[]);
   // 차오르는 움직임: 누르면 바로 끝
-  const [still,setStill]=useState(false);
+  const [still,setStill]=useState(false),filling=useRef(false);
+  // 차는 중에 포스터를 누르면 채우기만 끝냄(들어가는 건 한 번 더)
+  const rising=()=>ref.current!.getAnimations({subtree:true}).some(a=>(a as CSSAnimation).animationName==='tr-rise'&&a.playState==='running');
   const view=stack.at(-1)!;
   const go=(v:View)=>setStack([...stack,v]);
   const swap=(v:View)=>setStack([...stack.slice(0,-1),v]);
@@ -53,7 +55,8 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
     }
   };
   return <dialog ref={ref} class={'tr'+(still?' is-still':'')} aria-label={T.title} tabIndex={-1}
-    onPointerDown={()=>setStill(true)} onCancel={e=>{e.preventDefault();if(got)setQueue(queue.slice(1));else back()}}>
+    onPointerDown={()=>{filling.current=rising();setStill(true)}}
+    onClickCapture={e=>{if(filling.current&&(e.target as Element).closest('.tr-poster'))e.stopPropagation();filling.current=false}} onCancel={e=>{e.preventDefault();if(got)setQueue(queue.slice(1));else back()}}>
     {page()}
   </dialog>;
 }

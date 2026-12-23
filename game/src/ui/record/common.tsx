@@ -1,5 +1,4 @@
 // DEC-225 팀 기록: 화면들이 함께 쓰는 것. 자리 값은 확정 시안(993×459)의 좌표를 그대로 옮긴다.
-import type {ComponentChildren} from 'preact';
 import TEXT from '../../../data/team-record.json';
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
@@ -30,10 +29,9 @@ export function Back({back,title}:{back:()=>void;title?:string}){
   </div>;
 }
 
-/** 색이 아래부터 차는 그림. line: 0~1 높이, last: 지난주 높이, rise: 예상 높이(미리 보기) */
-export function Fill({p,rise,children}:{p:Poster;rise?:number|null;children?:ComponentChildren}){
+/** 색이 아래부터 차는 그림. p.lastRatio: 지난주 높이 */
+export function Fill({p}:{p:Poster}){
   const lit=litHeight(p.ratio,R),last=p.lastRatio==null?null:litHeight(p.lastRatio,R);
-  const next=rise==null?null:litHeight(rise,R);
   const bg=img(p.art,p.pos),c=color(p.id);
   const style={'--c':c,'--cut':(1-lit)*100+'%','--from':(1-(last??lit))*100+'%'} as Css;
   return <span class="tr-fill" style={style}>
@@ -41,9 +39,7 @@ export function Fill({p,rise,children}:{p:Poster;rise?:number|null;children?:Com
     <i class="tr-fill-color" style={{background:bg}}/>
     <i class="tr-fill-glow"/><i class="tr-fill-line"/>
     {last!=null&&<i class="tr-fill-last" style={{top:(1-last)*100+'%'}}/>}
-    {next!=null&&next>lit&&<><i class="tr-fill-rise" style={{top:(1-next)*100+'%',height:(next-lit)*100+'%'}}/></>}
     <i class="tr-fill-scrim"/>
-    {children}
   </span>;
 }
 export const pct=(v:number)=>percent(v)+'%';
