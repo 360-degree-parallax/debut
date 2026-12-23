@@ -1,3 +1,5 @@
+import {contacts as contactBook} from './contact-book';
+import {secondMonth,startContact,answerContact,isContact,contactOptions,dueContact,receiptDue} from './contact-flow';
 import {firstMonth,freeScenes,logKey} from './free-contacts';
 import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import raw from '../../data/link-life.json';
@@ -128,6 +130,10 @@ export function shareLink(s: GameState, R: Rules, room: string, share: LinkLifeS
   const already = s.chat?.threads.some(t=>t.room===room && Math.floor(t.at/1440)===s.day &&
     t.lines.some(l=>l.share?.kind===share.kind && l.share.id===share.id));
   if (already) return false;
+  if(secondMonth(s)&&share.kind==='post'&&room==='T03'&&s.feed?.storyLog?.[logKey('actor')]===share.id){
+    progress(s);
+    return !!startContact(s,'actor',Math.max(absNow(s),roomTail(s,room)),share.id);
+  }
   const match = share.kind==='post' && firstMonth(s) ? freeScenes.find(d=>d.post && d.room===room &&
     s.day>=d.day && s.day<=d.end && s.feed?.storyLog?.[logKey(d.post)]===share.id && eligible(s,d)) : undefined;
   if (match && waits(s,room)) return false;
@@ -157,6 +163,7 @@ function selected(t: ChatThread, scene?: Scene) {
   return scene?.choices[Number(t.chosen[0]?.slice(1))];
 }
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
+  if (isContact(t)) return contactOptions(t);
   if (isInvite(t)) return [{id:'join',label:'참여하기',line:false},{id:'decline',label:'참여하지 않기',line:true}];
   const scene = stories.find(d=>d.id===t.life);
   if (t.turn===1) {
@@ -168,6 +175,7 @@ export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
 }
 export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean {
   const at = Math.max(absNow(s),roomTail(s,t.room));
+  if(isContact(t))return answerContact(s,t,choice.id,at);
   t.read = true;
   t.chosen.push(choice.id);
   if (isInvite(t)) {
@@ -227,9 +235,23 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
     for (const t of legacy) placeLifeInvite(s,t);
   }
   const week = Math.floor(s.day / 7);
-  if (p.pushDay===s.day || p.pushWeek?.week===week && p.pushWeek.count>=2) return;
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
+  const limit=p.pushWeek?.week===week && p.pushWeek.count>=2;
+  const second=secondMonth(s);
+  if(ch.call?.status!=='later'){
+    const id=receiptDue(s)?'receipt':dueContact(s,trigger);
+    if(id){
+      const room=contactBook[id]!.room;
+      if(!isClosed(s,room)&&(!limit||id==='receipt')){
+        const t=startContact(s,id,Math.max(absNow(s),roomTail(s,room)));
+        if(t&&id!=='receipt')recordPush(p,s.day);
+      }
+      return;
+    }
+  }
+  if (p.pushDay===s.day || limit) return;
   if (s.day>=7&&(busyForExtras(s)||hasDailyContact(s))) return;
+  if (second) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);
     const at = absNow(s);
