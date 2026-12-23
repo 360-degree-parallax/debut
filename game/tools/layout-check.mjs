@@ -997,7 +997,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .to-pass, .to-link, .to-study button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1162,15 +1162,20 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('TEAM 오늘 업무');
   await press('.t1-subtabs button:has-text("약속")');
   await rec('TEAM 약속');
+  // 매니저 별자리(DEC-246): 하늘 → 길 → 사원증. 전체 화면이라 끝나면 뒤로 두 번
   await office('desk');
-  await rec(await page.locator('.to-lv').count() === 5 ? 'TEAM 내 책상(분야 5)' : 'TEAM 내 책상(줄 수 안 맞음)');
-  await tap44('TEAM 내 책상');
-  await press('[data-office="skills"]');
-  await rec(await page.locator('.to-area').count() === 5 && await page.locator('.to-skill').count() === 15 ? 'TEAM 능력 전부(분야 5 · 기술 15)' : 'TEAM 능력 전부(수 안 맞음)');
-  await tap44('TEAM 능력 전부');
-  await teamBack();
+  await rec(await page.locator('.sk-cons').count() === 5 ? 'TEAM 매니저의 하늘(별자리 5)' : 'TEAM 매니저의 하늘(별자리 수 안 맞음)');
+  await tap44('TEAM 매니저의 하늘');
+  await press('[data-sky="care"]');
+  await rec(await page.locator('.sk-node').count() === 9 ? 'TEAM 별자리 길(별 9)' : 'TEAM 별자리 길(별 수 안 맞음)');
+  if (hidden.test(await page.locator('[data-manager]').innerText())) errs.push('TEAM 별자리: 숨김 값');
+  await tap44('TEAM 별자리 길');
+  await press('[data-manager="road"] .sk-back');
   await press('[data-office="career"]');
-  await seen('.to-career .od', 'TEAM 사원증 · 커리어');
+  await seen('[data-manager="card"] .sk-badge', 'TEAM 사원증 · 커리어');
+  await tap44('TEAM 사원증');
+  await press('[data-manager="card"] .sk-back');
+  await press('[data-manager="sky"] .sk-back');
   await office('growth');
   await rec(await page.locator('.to-towers li').count() === 5 ? 'TEAM 회사 성장(건물 5)' : 'TEAM 회사 성장(건물 수 안 맞음)');
   if (hidden.test(await page.locator('.to-growth').innerText())) errs.push('TEAM 회사 성장: 숨김 값');

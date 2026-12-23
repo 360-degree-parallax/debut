@@ -101,8 +101,8 @@ try {
     await teamTab('지나온 길');await p.locator('[data-team-scripts]').click();await sweep('장면 목록');
     await teamTab('나와 회사');
     await sweep('사무실');
-    for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);}
-    await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-office="skills"]').click();await sweep('능력 전부');
+    for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);if(id==='desk')await p.locator('[data-manager] .sk-back').click();}
+    await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-sky="care"]').click();await sweep('별자리 길');await p.locator('[data-manager="road"] .sk-back').click();await p.locator('[data-office="career"]').click();await sweep('사원증');await p.locator('[data-manager="card"] .sk-back').click();await p.locator('[data-manager="sky"] .sk-back').click();
     await start('tuesday'); // DEC-197: 월요일은 목표 화면이라 평일 HOME에서 봄
     await button('주간표');
     const back=p.locator('.hm-detail .pickback');
