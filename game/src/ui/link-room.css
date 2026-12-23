@@ -110,6 +110,8 @@
 .lkx-answers>small{font-size:11px;color:#a99cc4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .lkx-answer-row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row .lk-chip{flex:0 0 auto;width:auto;max-width:100%;min-height:44px;height:auto;margin:0;padding:5px 16px;border-radius:22px;border:1px solid #a98ce8;background:#3a2a72;color:#f6f1ff;font-size:13.5px;font-weight:700;text-align:left;white-space:normal;word-break:keep-all}
+/* 마우스를 올리거나 손가락을 댄 뒤 남는 hover에서 공통 단추의 밝은 바탕이 흰 글자를 가림 */
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row .lk-chip:is(:hover,:active):not(:disabled){background:#4a3792;color:#fff}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row .lk-chip:active{box-shadow:0 0 0 2px #bafffc;scale:.97}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row .lk-chip:disabled{opacity:.45}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row.stack{flex-direction:column;align-items:stretch}

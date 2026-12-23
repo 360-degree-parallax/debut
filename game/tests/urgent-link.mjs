@@ -111,6 +111,10 @@ try {
     const yes=g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}),no=g.locator('.chat-opts button',{hasText:'오늘은 바로 들어가자'});
     await yes.waitFor({timeout:30000});await no.waitFor();
     await t.shot('2-room-ask');
+    // 누르는 동안(hover)에도 글이 보임: 바탕이 밝게 바뀌지 않음
+    await yes.hover();await t.p.waitForTimeout(400);
+    const bg=await yes.evaluate(e=>getComputedStyle(e).backgroundColor.match(/\d+/g).slice(0,3).map(Number));
+    assert.ok(Math.max(...bg)<180,'답 단추 바탕이 밝아짐 '+bg);
     await yes.click();
     await until(t,g.locator('.chat-note',{hasText:/(오전|오후)에 30분 넣었어요/}));
     assert.equal(await g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}).count(),0);
