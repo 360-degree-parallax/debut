@@ -16,11 +16,11 @@
 .fn .fn-t.center{text-align:center}
 .fn-pic{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
 .fn-busts{position:absolute;inset:6% 4% 0;display:flex;justify-content:center;align-items:flex-end}
-.fn-busts img{flex:0 0 38%;min-width:0;height:100%;margin:0 -3%;object-fit:cover;object-position:50% 0}
+.fn-busts img{flex:0 0 38%;min-width:0;height:100%;margin:0 -3%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 74%,transparent 98%);mask-image:linear-gradient(#000 74%,transparent 98%)}
 .fn-shade{position:absolute;inset:0;pointer-events:none}
 .fn-shade.street{background:linear-gradient(#120c2470,transparent 30%,transparent 50%,#120c24f4 90%)}
 .fn-shade.days{background:linear-gradient(#120c2470,transparent 24%,transparent 52%,#120c24e8)}
-.fn-shade.photo{background:linear-gradient(#120c2450,transparent 30%,transparent 58%,#120c24ec)}
+.fn-shade.last-photo{background:linear-gradient(#120c2450,transparent 30%,transparent 58%,#120c24ec)}
 .fn-shade.stage{z-index:2;background:radial-gradient(ellipse at 50% 34%,transparent 38%,#120c24b0 80%)}
 
 /* 단추 */
@@ -36,9 +36,9 @@
 .fn-poster,.fn-cup{position:absolute;left:50%;transform:translateX(-50%)}
 .fn-bg-wrap.is-poster>.fn-pic,.fn-bg-wrap.is-cup>.fn-pic{filter:brightness(.42) saturate(.8)}
 .fn-poster{top:7%;width:46%;height:60%;border:calc(8 * 100cqh / 459) solid #efe6ff;box-sizing:border-box;box-shadow:0 0 60px #9b7bf080,0 30px 50px #000c;overflow:hidden;transform:translateX(-50%) rotate(-2deg)}
-.fn-cup{top:5%;width:min(34cqw,62cqh);height:66%;background:linear-gradient(90deg,#cfc3e8,#fbf8ff 40%,#d9cdf0);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
-.fn-cup::before{content:'';position:absolute;left:0;right:0;top:0;height:8%;background:#2b1a58}
-.fn-cup .fn-pic{inset:22% 0 26%}
+.fn-cup{top:5%;width:min(34cqw,62cqh);height:66%;background:linear-gradient(90deg,#2b1a58,#7142ca 38%,#8a5cf0 52%,#351f6e);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+.fn-cup::before{content:'';position:absolute;left:0;right:0;top:0;height:8%;background:linear-gradient(90deg,#120c24,#3a2470 40%,#120c24)}
+.fn-cup .fn-pic{inset:17% 0 17%;box-shadow:0 -3px 0 #bafffc,0 3px 0 #bafffc}
 .fn .fn-comment{padding:9px 16px;border-radius:18px;background:#1b1235e8;box-shadow:0 0 0 1.2px #ffffff45;font-size:max(13px,calc(17 * var(--u)));font-weight:700;letter-spacing:-.4px;white-space:nowrap}
 .fn-yearlines p+p{margin-top:calc(6 * var(--u))}
 .fn-compare{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:ew-resize}
@@ -78,7 +78,7 @@
 .fn-head::before{content:'';position:absolute;left:-30%;right:-30%;top:38%;bottom:0;border-radius:44% 44% 0 0;background:#0a0616}
 
 /* 〈한 곡만요〉 객석 장면: 아래는 대사 자리라 응원봉을 위로 */
-.sl-stage .fn-stick{translate:0 -170%}
+.sl-stage .fn-stick{translate:0 -225%}
 
 /* 사진 */
 .fn-corner{position:absolute;width:34px;height:34px;border:0 solid #ffffffd0}

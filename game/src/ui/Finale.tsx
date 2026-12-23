@@ -133,7 +133,7 @@ const TODAY=[768,46,190,150,2] as const;
 const PICK:number[][]=[[],[1],[0,2],[0,1,3],[0,1,2,3]];
 function roadCardsOf(s:GameState):Card[]{
   const four=fullTeam(s);
-  const art:Record<string,Art>={debut:'debut',win:'stage',prize:'stage',dinner:'dinner',annual:'screen'};
+  const art:Record<string,Art>={debut:'debut',win:'win',prize:'prize',dinner:'dinner',annual:'screen'};
   const cards:Card[]=[];
   const first=roadGroups(s)[0];
   if(first)cards.push({key:'scene',label:first.from===1?T.road.week1:fill(T.road.week,{n:first.from}),art:first.image,day:-1,note:first.title,scene:first.scenes[0]!.id});
@@ -171,7 +171,7 @@ function Road({s,run}:{s:GameState;run:Run}){
     </Safe>
     {open&&!scene&&<div class="fn-detail" role="dialog" aria-label={open.label}>
       {open.today?<Picture s={s} art="stage"/>:card(open,'50% 26%')}
-      <i class="fn-shade photo"/>
+      <i class="fn-shade last-photo"/>
       <Safe>
         <div class="fn-p" style={at(40,330,700)}>
           <p class="fn-t mint">{dayLabel(open.day)}</p>
@@ -213,7 +213,7 @@ function Photo({s,run}:{s:GameState;run:Run}){
   const go=useGate();
   return <Screen id="photo">
     <Picture s={s} art="photo" pos="50% 26%"/>
-    <i class="fn-shade photo"/>
+    <i class="fn-shade last-photo"/>
     <Safe>
       {(['tl','tr','bl','br'] as const).map(k=><i key={k} class={'fn-corner '+k} aria-hidden="true"/>)}
       <p class="fn-p fn-chip" style={at(66,24)}><i/>{T.photo.chip}</p>

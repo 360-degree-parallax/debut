@@ -132,7 +132,12 @@ try{
         await tap(`[data-position=${seat}]`);
         await f.locator(`.one-song[data-song=${seat}]`).waitFor();
         await p.waitForTimeout(400);
-        assert.equal(await f.locator('.one-song .fn-scenery').count(),seat==='seat'?1:0);
+        // 객석: 「객석 안으로 들어가고 나서야」부터 객석 화면(그 전은 아직 무대 옆)
+        assert.equal(await f.locator('.one-song .fn-scenery').count(),0);
+        if(seat==='seat'){
+          for(let i=0;i<5;i++){await f.locator('.one-song .sl-text').tap();await p.waitForTimeout(250)}
+          assert.equal(await f.locator('.one-song .fn-scenery').count(),1);
+        }
         if(SHOTS){await p.screenshot({path:`${SHOTS}/grad-${name}-body-${width}.png`});}
         await f.locator('.one-song .vn-skip').tap();
         await f.locator('.one-song .sl-text').tap();
