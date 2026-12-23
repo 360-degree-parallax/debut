@@ -48,8 +48,11 @@ export function songLines({venue,memory,seat}:Bookmark){
     ...section('무대 뒤',room,script.turn)
   ];
   const route=script.routes.find(r=>r.id===seat)!;
+  // 객석: 첫 네 줄은 아직 무대 옆에서 나누는 말 · 뛰어가는 길. 「객석 안으로 들어가고 나서야」부터 객석
+  const way=seat==='seat'?Math.max(0,route.body.findIndex(([,text])=>text!.startsWith('객석 안으로'))):0;
   return [
-    ...section(seat==='seat'?'객석':'무대 옆','scene/portrait/monthly-stage.webp',[...route.body,...script.cross[memory],...script.post[seat]]),
+    ...section('무대 옆','scene/portrait/monthly-stage.webp',route.body.slice(0,way)),
+    ...section(seat==='seat'?'객석':'무대 옆','scene/portrait/monthly-stage.webp',[...route.body.slice(way),...script.cross[memory],...script.post[seat]]),
     ...section('공연이 끝난 뒤',room,[...route.after,...script.memoryAfter[memory],...script.reveal[seat]]),
     ...section('첫 소절',room,script.ending)
   ];

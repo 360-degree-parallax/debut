@@ -34,7 +34,8 @@ try {
     const tap=sel=>f.locator(sel).first().tap();
     const save=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')));
     try{
-      await tap('.gl-result .primary');
+      await f.locator('.fn-road .fn-cta').waitFor();await p.waitForTimeout(450); // 마무리 화면은 뜬 직후 터치를 받지 않음
+      await tap('.fn-road .fn-cta');
       await tap('.one-song .vn-skip');
       await tap('[data-position='+seat+']');
       await tap('.one-song .sl-text');
@@ -45,6 +46,12 @@ try {
       await tap('.one-song .vn-skip');
       await tap('.one-song .sl-text');
       await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).oneSong?.done);
+      // 읽은 뒤: 사진 → 퇴사 예정일. 졸업 기록은 「아직 비워 두기」에서 남는다(DEC-222)
+      await f.locator('[data-photo=together]').waitFor();await p.waitForTimeout(450); // 마무리 화면은 뜬 직후 터치를 받지 않음
+      await tap('[data-photo=together]');
+      await f.locator('[data-finale=date] .fn-cta').waitFor();await p.waitForTimeout(450); // 마무리 화면은 뜬 직후 터치를 받지 않음
+      await tap('[data-finale=date] .fn-cta');
+      await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).groupLevel?.graduation);
       const done=await save();
       assert.equal(done.groupLevel.graduation.venue,venue);
       assert.equal(done.groupLevel.graduation.day,s.day);
@@ -55,7 +62,7 @@ try {
       assert.equal(back.day,s.day);
       assert.deepEqual(back.oneSong,done.oneSong);
       assert.deepEqual(back.groupLevel.graduation,done.groupLevel.graduation);
-      assert.equal(await f.locator('.gl-result').count(),0);
+      assert.equal(await f.locator('[data-finale]').count(),0);
       assert.deepEqual(errors,[]);
       console.log(width,height,venue,memory,seat,'OK');
     }catch(e){console.error((await f.locator('body').innerText()).slice(-220));throw e}

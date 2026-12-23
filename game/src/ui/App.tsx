@@ -9,11 +9,10 @@ import {WeekPost} from './WeekBlocks';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
 import {OneSong} from './OneSong';
-import {availableSong,bookmark} from '../core/one-song';
+import {bookmark} from '../core/one-song';
 import {annualDue} from '../core/career-history';
-import {YearRecap} from './CareerHistory';
-import { GraduationCard } from './GroupLevel';
-import { concert } from '../core/group-level';
+import {GradFinale,YearFinale} from './Finale';
+import {gradStep} from '../core/finale';
 import { ringing, liveCall } from '../core/chat';
 import { useNavigation } from './navigation';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
@@ -467,7 +466,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const canRecap = tab !== 'store' && !placeDone && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
-  const graduation = canRecap && !year ? concert(s,R) : undefined;
+  const graduation = canRecap && !year ? gradStep(s,R) : undefined;
   // DEC-221 공연 당일 화면(한 번)
   const gig = s.concert?.plan;
   const concertDay = !!gig && gig.day === s.day && !gig.live && gig.rescue !== 'cancel';
@@ -600,8 +599,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
        {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
         openTeam('work');
-      }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
-           read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
+      }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <YearFinale s={s} run={run} done={()=>run(act.finishYear)}/> : graduation && graduation!=='song' ? <GradFinale s={s} run={run} step={graduation}/>
         : performed ? <ConcertRecap key={performed.day} s={s} run={run} r={performed}/> : placeDone ? placeView(placeInc) : pick ? fixedModal : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />

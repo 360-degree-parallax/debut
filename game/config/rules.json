@@ -3891,6 +3891,11 @@
     "repeatDays": {"value": 3, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 같은 멤버에게 같은 갈래 활동 카드를 다시 내기까지 날 수"},
     "max": {"value": 5, "status": "확정", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 손은 최대 5장"}
   },
+  "finale": {
+    "_about": "DEC-222 마무리 화면. 순서는 src/core/finale.ts, 글 · 그림은 data/finale.json.",
+    "screenFans": {"value": {"street": 3000, "poster": 500}, "status": "가안", "source": "DEC-222 — 1년 새 팬이 적으면 작은 자리(매장 포스터 · 카페 컵). 1년 시뮬 연습 위주 코어팬 약 5천을 기준으로 잡은 검토용 값"},
+    "roadPhotos": {"value": 5, "status": "가안", "source": "DEC-222 시안 QB2 — 길 위 사진은 오늘까지 다섯 장"}
+  },
   "fridayBye": {"_about": "DEC-226 금요일 퇴근길(2주차부터 하루씩 넘기는 주). 고르는 규칙은 src/core/friday-bye.ts, 글은 data/friday-bye.json.", "stayEvery": {"value": 3, "status": "가안", "source": "DEC-226 — 남는 장면은 3주에 한 번쯤, 멤버는 돌아가며"}, "rel": {"value": 2, "status": "가안", "source": "DEC-226 — 남는 장면에서 고른 답의 호감도 또는 신뢰도. LINK 답장 하나(talk.pointsPerChoice)와 같은 크기"}, "recentWeeks": {"value": 4, "status": "가안", "source": "DEC-226 — 최근 4주에 나온 인사는 다시 고르지 않음"}},
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
