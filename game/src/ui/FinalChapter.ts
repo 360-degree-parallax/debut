@@ -21,7 +21,7 @@ export function finalChapter(s:GameState){
   if(s.day===27&&trialComplete(s)&&!flags['main:w04']){
     return flags['photo:saved']
       ?chapter('preview','다음 이야기 · 태건아 너 벌써 팬 생겼다',script.preview)
-      :chapter('month','WEEK 04 · 한 달',[...script.month.slice(0,2),...script.month.slice(19,23),...script.month.slice(48,55),'단톡에 한 장이 더 왔다. 잠깐, 두 번째 게 낫나?',...script.month.slice(73,80),...script.month.slice(98)]);
+      :chapter('month','WEEK 04 · 한 달',[...script.month.slice(0,2),...script.month.slice(19,23),...script.month.slice(48,61),...script.month.slice(67,69),...script.month.slice(73,80),...script.month.slice(98)]);
   }
   if(!firstTeam(s.members.map(m=>m.id)))return;
   function branch(key:Question,title:string,start:string[],end:string[],cut=false){
@@ -67,7 +67,7 @@ export function finishChapter(s:GameState,key:string,index?:number){
     case 'month':{
       const rows=script.month.map(l=>l.replaceAll('{그룹}',s.group.name));
       mail(s,'friend','개인 메모 · 첫 출근 날부터 한 달',['대화 검색 결과  ·  일신기획. 내가 첫날 뭐랬더라?',...rows.slice(2,19),...rows.slice(23,48)]);
-      link(s,'month.photos','group',read([...rows.slice(55,73),...rows.slice(80,98)]));
+      link(s,'month.photos','group',read([...rows.slice(61,67),...rows.slice(69,73),...rows.slice(80,98)]));
       f['photo:saved']='1';break;
     }
     case 'preview':f['main:w04']='1';break;
