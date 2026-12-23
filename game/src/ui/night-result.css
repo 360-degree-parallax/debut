@@ -1,25 +1,26 @@
 /* 「오늘의 정산」과 사건 결과 창을 공식 BX 어두운 톤으로(00-bible/04-ux-bx §04, DEC-209). 배치는 그대로, 색만. */
-.wrap.app:has(.ws-night-a),.wrap.app .modal-card:has(>.rcard.reveal){
+/* 어두운 톤은 평일 정산(.ws-night-dark)에만. 주간 평가 · 성적표는 흰 판이라 원래 색을 씀(흰 글씨가 되지 않게) */
+.wrap.app:has(.ws-night-dark),.wrap.app .modal-card:has(>.rcard.reveal){
   --t-bg:#120C24;--t-surface:#1B1235;--t-surface-2:#241747;--t-text:#fff;--t-muted:#D5C9EA;--t-line:#ffffff2e;--t-line-strong:#ffffff4d;
   --fl-plum:#fff;--fl-plum-2:#D5C9EA;--fl-line:#ffffff2e;--t-accent:var(--fl-mint);--card:#1B1235;--p-surface:#1B1235;
 }
-.wrap.app:has(.ws-night-a)>:is(header.sbar,main.tabbed,nav.mtabs),.wrap.app:has(.ws-night-a) .pane-today{background:#120C24!important;color:#fff;border-color:#ffffff1f}
-.wrap.app:has(.ws-night-a)>header.sbar :is(b,span,button,small,i,strong){color:#fff!important;background:transparent!important}
-.wrap.app:has(.ws-night-a)>nav.mtabs button{color:#c9bde0!important;background:transparent!important;box-shadow:none}
-.wrap.app:has(.ws-night-a)>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint)!important}
-.wrap.app .ws.night.ws-night-a{--ra-ink:#fff;--ra-dim:#D5C9EA;--ra-line:#ffffff2e;--ra-ac:var(--fl-mint);--ra-paper:#1B1235D9;--ra-wash:#ffffff12;background:#120C24;color:#fff}
-.wrap.app .ws.night.ws-night-a :is(.ra-header,.ra-actions,.ra-detail){background:transparent!important}
-.wrap.app .ws.night.ws-night-a .ra-money>*{background:#ffffff12!important}
-.wrap.app .ws.night.ws-night-a .ra-track>i{background:#A26BFF!important}
-.wrap.app .ws.night.ws-night-a :is(.ra-grid,.ra-detail) :is(b,span,small,strong,button,p,h3){color:inherit}
-.wrap.app .ws.night.ws-night-a :is(.ra-grid,.ra-detail) :is(small,.ra-member>span:not(.dotface)){color:#D5C9EA}
-.wrap.app .ws.night.ws-night-a :is(.ra-down,.ws-down){color:var(--fl-coral)!important}
-.wrap.app .ws.night.ws-night-a :is(.ra-up,.ws-up),.wrap.app .ws.night.ws-night-a .ra-member>strong{color:var(--fl-mint)!important}
-.wrap.app .ws.night.ws-night-a>.ra-actions button{color:#D5C9EA!important}
-.wrap.app .ws.night.ws-night-a>.ra-actions .ws-go.mainbtn.go{background:var(--fl-action)!important;color:#fff!important;border:1.5px solid var(--fl-mint);border-radius:14px;min-height:44px}
-.wrap.app .ws-night-a dialog.ws-sheet{background:#1B1235;color:#fff}
-.wrap.app .ws-night-a dialog.ws-sheet>.ws>.ws-row:first-child{background:#1B1235}
-.wrap.app .ws-night-a dialog.ws-sheet .pr-card{background:#241747;color:#fff}
+.wrap.app:has(.ws-night-dark)>:is(header.sbar,main.tabbed,nav.mtabs),.wrap.app:has(.ws-night-dark) .pane-today{background:#120C24!important;color:#fff;border-color:#ffffff1f}
+.wrap.app:has(.ws-night-dark)>header.sbar :is(b,span,button,small,i,strong){color:#fff!important;background:transparent!important}
+.wrap.app:has(.ws-night-dark)>nav.mtabs button{color:#c9bde0!important;background:transparent!important;box-shadow:none}
+.wrap.app:has(.ws-night-dark)>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint)!important}
+.wrap.app .ws.night.ws-night-dark{--ra-ink:#fff;--ra-dim:#D5C9EA;--ra-line:#ffffff2e;--ra-ac:var(--fl-mint);--ra-paper:#1B1235D9;--ra-wash:#ffffff12;background:#120C24;color:#fff}
+.wrap.app .ws.night.ws-night-dark :is(.ra-header,.ra-actions,.ra-detail){background:transparent!important}
+.wrap.app .ws.night.ws-night-dark .ra-money>*{background:#ffffff12!important}
+.wrap.app .ws.night.ws-night-dark .ra-track>i{background:#A26BFF!important}
+.wrap.app .ws.night.ws-night-dark :is(.ra-grid,.ra-detail) :is(b,span,small,strong,button,p,h3){color:inherit}
+.wrap.app .ws.night.ws-night-dark :is(.ra-grid,.ra-detail) :is(small,.ra-member>span:not(.dotface)){color:#D5C9EA}
+.wrap.app .ws.night.ws-night-dark :is(.ra-down,.ws-down){color:var(--fl-coral)!important}
+.wrap.app .ws.night.ws-night-dark :is(.ra-up,.ws-up),.wrap.app .ws.night.ws-night-dark .ra-member>strong{color:var(--fl-mint)!important}
+.wrap.app .ws.night.ws-night-dark>.ra-actions button{color:#D5C9EA!important}
+.wrap.app .ws.night.ws-night-dark>.ra-actions .ws-go.mainbtn.go{background:var(--fl-action)!important;color:#fff!important;border:1.5px solid var(--fl-mint);border-radius:14px;min-height:44px}
+.wrap.app .ws-night-dark dialog.ws-sheet{background:#1B1235;color:#fff}
+.wrap.app .ws-night-dark dialog.ws-sheet>.ws>.ws-row:first-child{background:#1B1235}
+.wrap.app .ws-night-dark dialog.ws-sheet .pr-card{background:#241747;color:#fff}
 
 .wrap.app .modal-card:has(>.rcard.reveal){background:#1B1235;color:#fff;box-shadow:0 0 0 1px #ffffff2e,0 18px 48px #0008}
 .wrap.app .modal-card>.rcard.reveal{background:#1B1235;color:#fff}
@@ -38,8 +39,8 @@ body>.vn.sl.vn-cinema.result-rel{position:fixed!important;inset:0!important;z-in
 body>.vn.result-rel .rf-msg{bottom:14%}
 
 /* 「하루 마치기」와 아래 메뉴 사이 간격 */
-.wrap.app.tab-today .ws.night.ws-night-a:has(>.ra-grid){padding-bottom:9px;box-sizing:border-box}
-.wrap.app.tab-today .ws.night.ws-night-a>.ra-actions{margin-top:5px}
+.wrap.app.tab-today .ws.night.ws-night-dark:has(>.ra-grid){padding-bottom:9px;box-sizing:border-box}
+.wrap.app.tab-today .ws.night.ws-night-dark>.ra-actions{margin-top:5px}
 
 /* 월말 결재 보고서(DEC-137): 흰 종이에 흰 글씨가 되던 것 → 어두운 톤. 배치는 그대로, 색만 */
 .wrap.app .modal-card:has(.mbook.mr){
@@ -63,3 +64,19 @@ body>.vn.result-rel .rf-msg{bottom:14%}
 .wrap.app .modal-card .mbook.mr button.primary{background:var(--fl-action);color:#fff;border:1.5px solid var(--fl-mint)}
 .wrap.app .modal-card .mbook.mr button:disabled{opacity:.45}
 .wrap.app .modal-card .mbook.mr :is(.chip,.badge,.gmark+.chip){background:#7142CA59;color:#fff;border-color:transparent}
+.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow{background:#241747!important;color:#fff;border-color:#ffffff2e;border-radius:12px;padding:10px 12px}
+.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow :is(strong,b,span,small,p,div){color:inherit}
+.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow :is(small,summary){color:#D5C9EA}
+.wrap.app .ws-night-dark dialog.ws-sheet .ws-accent{color:#DBB6FF!important}
+.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow :is(h3,h4,summary){color:#D5C9EA!important;opacity:1}
+/* 「상세 보기」의 사건 카드 · 돌아가기 버튼, 기록 창의 보라 작은 글도 어두운 바탕에서 읽히게 */
+.wrap.app .ws.night.ws-night-dark>.ra-actions button:not(.mainbtn){background:transparent!important}
+.wrap.app .ws.night.ws-night-dark .rcard{background:#241747;color:#fff;border-color:#ffffff2e}
+.wrap.app .ws.night.ws-night-dark .rcard :is(b,p,summary,small,span){color:inherit}
+.wrap.app .ws.night.ws-night-dark .rcard .chip{background:#ffffff14;border-color:#ffffff2e;color:#DBB6FF}
+.wrap.app .ws-night-dark dialog.ws-sheet{--t-day-orange:#DBB6FF;--fl-violet:#B58BF5}
+/* 주간 평가 상세(흰 판) 안의 첫 연습 다시 보기 글은 어두운 색으로. 그림 위 글(.ft-hero)은 그대로 */
+.wrap.app .ws.night:not(.ws-night-dark) .ft-replay{color:var(--fl-plum);--edge:var(--fl-line)}
+.wrap.app .ws.night:not(.ws-night-dark) .ft-replay .ft-speaker{color:var(--fl-violet)}
+.wrap.app .ws.night:not(.ws-night-dark) .ft-replay .tm-paper{color:#faf9f6}
+.wrap.app .ws.night:not(.ws-night-dark) .ft-replay .tm-paper .ft-speaker{color:#B58BF5}
