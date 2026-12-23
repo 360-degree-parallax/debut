@@ -25,5 +25,6 @@ export const SCENE_ART: Record<string, string> = {
 };
 export const sceneArtOf = (scene: string): string | null => { const p = SCENE_ART[scene]; return p && hasArt(p) ? p : null; };
 
-/** 장면에 나오는 NPC인지(출연자 목록용). 무대 그림은 상반신이 있는 사람만 섬(VnStage) */
-export const npcBodyHas = npcHas;
+/** 장면 무대에 서는 NPC 그림: 상반신 그림이 없는 사람은 얼굴 그림을 사진처럼 세움 */
+export const npcBodyPath = (who: string): string => npcPath(who);
+export const npcBodyHas = (who: string): boolean => who !== 'manager' && hasArt(npcBodyPath(who));
