@@ -3,6 +3,14 @@
 .inc-mine{align-self:flex-end;background:linear-gradient(135deg,#6a38c4,#9358ea);color:#fff;font-weight:600}
 .inc-reply{align-self:flex-start;background:var(--fl-plum-soft,#2f2355);color:#f4efff}
 .inc-reply b{display:block;font-size:12px;opacity:.75}
-.modal .inc-news{display:flex;flex-direction:column;gap:10px;padding:16px}
-.modal .inc-news h2{margin:0 0 8px;font-size:18px}
-.modal .inc-news p{margin:0}
+ul.inc-lines{display:flex;flex-direction:column;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+ul.inc-lines li{display:flex;align-items:center;gap:8px;min-height:28px;color:#f6f1ff;font-size:13px;font-weight:700}
+ul.inc-lines li>:first-child:not(b):not(span){flex:none;border-radius:50%;overflow:hidden}
+ul.inc-lines b{color:#cdbfe6}
+.fee-up{position:fixed;z-index:9000;top:calc(48px + env(safe-area-inset-top));right:64px;margin:0;padding:6px 12px;border-radius:99px;background:#1c1233ee;color:var(--fl-mint,#bafffc);font-weight:800;font-size:15px;pointer-events:none;animation:fee-up 2.4s ease-out both}
+@keyframes fee-up{0%{opacity:0;transform:translateY(22px)}20%{opacity:1;transform:translateY(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.wrap.app.fee-rise :is([data-cash],.df-money){animation:fee-bump 1.2s ease-out 2}
+@keyframes fee-bump{40%{color:var(--fl-mint,#bafffc);transform:translateY(-4px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.wrap.app.fee-rise :is([data-cash],.df-money){animation:none}.fee-up{animation-name:none}}
+/* 급한 기사에서 답한 뒤: 카드가 있던 자리 가운데 */
+.wrap.app .pp-urgent>.inc-done { position:relative; z-index:1; align-self:center; min-height:0; overflow:auto; }

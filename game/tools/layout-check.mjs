@@ -185,18 +185,26 @@ async function openTeam(page, tab = '멤버') {
 
 // 홈 A 상세 화면(주간 일정 · 메일 · PULSE · 제안)이 떠 있으면 뒤로(‹)로 홈까지
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
-// DEC-213: 급한 일은 받은 곳(LINK 방 · 메일 · 기사 · 장면)이 뜸. 답하고 「닫기」까지 누름. 떠 있었으면 true
+// DEC-213: 급한 일은 받은 곳(LINK 방 · 메일 · 기사 · 장면)이 뜸. 답하고 빠져나옴. 떠 있었으면 true
 async function closePlace(page) {
-  if (!(await page.locator('[data-inc-place]').count())) return false;
-  const shut = page.locator('[data-inc-place] .inc-close');
-  if (await shut.count()) await shut.first().click({ timeout: 4000 }).catch(() => {});
-  else {
-    const o = page.locator('[data-inc-place] :is(.opt, .chat-opt, .pu-choice):not([disabled])');
-    if (await o.count()) await o.last().click({ timeout: 4000 }).catch(() => {});
-    const ok = page.locator('[data-inc-place] .pu-confirm');
-    if (await ok.count()) await ok.first().click({ timeout: 4000 }).catch(() => {});
+  const click = async (sel, last) => {
+    const l = page.locator(sel);
+    if (!(await l.count())) return false;
+    await (last ? l.last() : l.first()).click({ timeout: 4000 }).catch(() => {});
+    await page.waitForTimeout(250);
+    return true;
+  };
+  // POST: 답하기 전에는 다른 탭이 막힘
+  if (!(await page.locator('[data-inc-place]').count())) {
+    if (!(await page.locator('.mtabs button:disabled').count()) || !(await click('.mx-thread .opts .opt:not([disabled])', true))) return false;
+    await click('.mtabs button:has-text("HOME")');
+    return true;
   }
-  await page.waitForTimeout(250);
+  if (await click('[data-inc-place] .inc-close')) return true;
+  if (await click('[data-inc-place] :is(.opt, .chat-opt, .pu-choice):not([disabled])', true)) { await click('[data-inc-place] .pu-confirm'); return true; }
+  // 답한 뒤: 현장 장면은 화면을 눌러 넘기고, 기사는 뒤로
+  if (await click('.pu-screen:has([data-inc-place]) .pu-back')) return true;
+  for (let i = 0; i < 8 && await click('[data-inc-place] .vn-next'); i++);
   return true;
 }
 async function openRes(page) { await page.locator('[data-home-res]>:first-child:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
@@ -1449,8 +1457,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await closeUrgent(); await closeLife();
     await rec(await page.locator('.df-day').count() ? '오늘 밤 하루 화면' : '오늘 밤 하루 화면(안 보임)');
     if (await page.locator('.df-day').count()) await inView('오늘 밤 하루 화면', '.df-go');
-    // DEC-152 ② 하루 끝 결과 카드 맨 아래 「내일 예고」 한 줄(사람 이름 · 자리글 → 글자가 있어야 함)
-    if (await page.locator('.df-day .night-tail .pv-line').count() !== 1 || !((await page.locator('.df-day .pv-line').first().textContent()) ?? '').trim()) errs.push('오늘 밤 요약: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
     // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345&vigorblock');
     await page.waitForTimeout(250);
@@ -1931,14 +1937,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await dev(page, '즉시 진행');
   }
   await adv();
-  await rec(await page.locator('.modal.urgent').count() ? (await page.locator('.modal.urgent .opt .fx').count() ? '사건 창(효과 한 줄)' : '사건 창(효과 한 줄 없음)') : '사건 창(안 열림)');
+  await rec(await page.locator('[data-inc-place]').count() ? '사건 화면' : '사건 화면(안 열림)');
   // 월말 노트북
-  for (let i = 0; i < 6 && (await adv(), await page.locator('.modal.urgent .opt:not([disabled])').count()); i++) {
-    await page.locator('.modal.urgent .opt:not([disabled])').first().click();
-    await page.waitForTimeout(150);
-    const ok = page.locator('.modal button.primary.wide');
-    if (await ok.count()) await ok.click();
-  }
+  for (let i = 0; i < 6 && (await adv(), await closePlace(page)); i++);
   await dev(page, '월말로 건너뛰기'); await closeLife();
   await rec(await page.locator('.modal.wide .mr-sheet').count() ? '월말 결재 보고서(꼭지 고르기)' : '월말 노트북(안 열림)');
   if (await page.locator('.mr-card-btn').count()) { // DEC-137 결재 보고서: 꼭지 3개 고르기 → 포장 한 번 → 결재 올리기 → 도장 · 메모 → 첨부 열기
@@ -1982,12 +1983,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   } else await rec('탈퇴 대화(멤버 2명 미만 · 건너뜀)');
   await dev(page, '기사 대응 시험');
   await adv();
-  await rec(await page.locator('.modal .press-note').count() ? '기사 대응' : '기사 대응(안 열림)');
+  await rec(await page.locator('.pp-urgent, .modal .press-note').count() ? '기사 대응' : '기사 대응(안 열림)');
   for (let i = 0; i < 2; i++) await closePlace(page);
   // DEC-095 메인의 짐: 라이브 실수 사건 창(감싸기 · 연습 늘리기 · 파트 바꾸자고 말하기)
   await dev(page, '라이브 실수 시험');
   await adv();
-  await rec(await page.locator('.modal.urgent [data-inc-place]').count() ? '라이브 실수' : '라이브 실수(안 열림)');
+  await rec(await page.locator('[data-inc-place]').count() ? '라이브 실수' : '라이브 실수(안 열림)');
   for (let i = 0; i < 2; i++) await closePlace(page);
   await dev(page, '운동대회 시험');
   await settle(page);

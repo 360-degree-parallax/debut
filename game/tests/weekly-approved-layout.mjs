@@ -38,23 +38,13 @@ async function seed(page,kind){
   if(kind==='weekReport'){
    if(!buildWeekReport(s,R))throw Error('fixture: first-week report unavailable');
   }
-  if(kind==='weekReview'){
-   s.phase='night';s.minute=R.dayStartMinute+540;
-  }
-  if(kind==='run'||kind==='pending'||kind==='night'){
+  if(kind==='run'||kind==='pending'){
     if(!launch(s,w,R,true))throw Error('fixture: cannot launch');
     act.start(s);
     if(kind==='run'){s.studio.paused=true;}
     else if(kind==='pending'){
       for(let i=0;i<8&&!pendingCheckIn(s)&&s.phase==='running';i++)act.tick(s,30);
       if(!pendingCheckIn(s))throw Error('fixture: pending check-in unavailable');
-    } else {
-      for(let i=0;i<30&&s.phase==='running';i++){
-        if(pendingCheckIn(s))answerCheckIn(s,R,false);
-        else act.tick(s,1000);
-      }
-      if(s.phase!=='night')throw Error('fixture: day not finished '+s.phase);
-      for(const row of s.results)if(row.work)row.work.viewed=true;
     }
   }
   localStorage.setItem('debut-save',serialize(s));
@@ -164,48 +154,6 @@ async function checkSlots(page){
    });
  }),'all ten slots above footer '+JSON.stringify(await grid.evaluate(el=>({footer:el.querySelector('.wa-footer').getBoundingClientRect().top,h:innerHeight,slots:[...el.querySelectorAll('.wa-slot')].map(x=>[Math.round(x.getBoundingClientRect().height),Math.round(x.getBoundingClientRect().bottom)])}))));
 }
-async function dismissCall(page){
- const later=page.getByRole('button',{name:'나중에 걸기'});
- if(await later.waitFor({state:'visible',timeout:3000}).then(()=>true,()=>false)){
-   await later.click();await later.waitFor({state:'detached'});
- }
-}
-// DEC-194: 밤에 뜨는 비주얼노벨 장면과 그 결과 창은 끝까지 넘겨 정산 화면을 봄
-async function dismissScene(page){
- const modal=page.locator('.modal:visible');
- if(!await modal.first().waitFor({state:'visible',timeout:2000}).then(()=>true,()=>false))return;
- for(let i=0;i<60&&await modal.count();i++){
-   const opt=modal.locator('button.opt:enabled:visible'),next=modal.locator('.vn-next:visible'),ok=modal.getByRole('button',{name:'확인',exact:true});
-   if(await opt.count())await opt.last().click();
-   else if(await next.count())await next.first().click();
-   else if(await ok.count())await ok.first().click();
-   await page.waitForTimeout(350);
- }
- assert.equal(await modal.count(),0,'night scene should close');
-}
-async function checkNight(page,tag){
- await dismissScene(page);
- const root=page.locator('.ws-night-a:visible');
- assert.equal(await root.locator('.ra-member').count(),4);
- assert.ok(await root.locator('.ra-panel').evaluateAll(panels=>panels.every(p=>
-   p.scrollHeight<=p.clientHeight+1 && p.scrollWidth<=p.clientWidth+1
- )),tag+' summary panels should fit without scrolling');
- await root.locator('.ra-actions button').first().click();
- const sheet=root.locator('dialog.ws-sheet[open]');
- await sheet.evaluate(el=>el.scrollTop=el.scrollHeight);
- const close=sheet.getByRole('button',{name:'닫기'});
- assert.ok(await close.evaluate(el=>el.getBoundingClientRect().top>=el.closest('dialog').getBoundingClientRect().top-1),'close remains visible');
- await close.click();
- await root.locator('.ra-day-panel button.ra-line').last().click();
- const detail=root.locator('.ra-detail:visible');
- await detail.waitFor();
- assert.ok(await detail.evaluate(el=>{
-   el.scrollTop=el.scrollHeight;
-   return el.getBoundingClientRect().bottom<=el.parentElement.querySelector('.ra-actions').getBoundingClientRect().top+1
-     && el.scrollTop+el.clientHeight>=el.scrollHeight-1;
- }),tag+' records clear of buttons');
- await root.getByText('정산으로 돌아가기').click();
-}
 async function fit(page,root,label){
  const el=page.locator(root).first();
  await el.waitFor();
@@ -231,9 +179,6 @@ try{
    await fit(page,'.week-a-overview',tag+'-calendar');
    if(width===734){
      await seed(page,'first');await calendar(page,tag);await checkSlots(page);
-     await seed(page,'night');
-     await dismissCall(page);
-     await checkNight(page,tag);
      assert.deepEqual(errors,[]);
      continue;
    }
@@ -271,11 +216,6 @@ try{
    await options.last().click();
    await page.locator('.a2-choices').waitFor({state:'detached'});
    assert.equal(await page.locator('.a2-confirm').count(),0);
-   await seed(page,'night');
-   await dismissCall(page);
-   await fit(page,'.ws-night-a',tag+'-night');
-   await checkNight(page,tag);
-   await seed(page,'weekReview');await fit(page,'.rv-week-a:visible',tag+'-week-review');
    await seed(page,'weekReport');await fit(page,'.wbook-a',tag+'-week-report');
    await seed(page,'first');await calendar(page,tag);await fit(page,'.week-a-overview',tag+'-first-calendar');
    await checkSlots(page);

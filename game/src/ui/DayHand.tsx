@@ -58,7 +58,6 @@ import './dayhand.css';
 import { Num, money } from './num';
 import { play } from './sfx';
 import { gateDay } from './VigorGate';
-import { TomorrowPreview } from './TomorrowPreview';
 import { CardBoard, type CardRow } from './CardBoard';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -337,12 +336,12 @@ function RunStage({ s, onPick, run }: { s: GameState; onPick: (id: string) => vo
   );
 }
 
-/** 밤: 마지막 칸 장면 · 칸마다 결과 도장 + 변화 줄 · 반응 한 줄 · 내일 목표. 주 버튼은 호출하는 쪽. */
-function NightStage({ s }: { s: GameState }) {
+/** 밤 화면이 뜰 때 하루에 한 번 가장 좋은 등급의 소리 */
+function NightSound({ s }: { s: GameState }) {
   const v = nightView(s, R);
   const best = v.rows.some((r) => r.grade === 'great') ? 'great' : v.rows.some((r) => r.grade === 'success') ? 'success' : v.rows.some((r) => r.grade === 'fail' || r.grade === 'botch') ? 'fail' : null;
-  useEffect(() => { if (best) play(best); }, [s.day, best]); // 결과 카드가 보일 때 하루에 한 번(가장 좋은 등급 기준)
-  return <div class="night-tail"><TomorrowPreview s={s} /></div>;
+  useEffect(() => { if (best) play(best); }, [s.day, best]);
+  return null;
 }
 
 /** 첫 이틀 튜토리얼(DEC-114) 아침 안내: 문서 원고 줄 + 처음 놓을 때 짧은 도움말. 새 저장 · 첫 이틀만. */
@@ -710,7 +709,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body = s.studio?.started===s.day ? <RunA2 s={s} run={run} onPick={setPeek}/> : <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
   } else if (s.phase === 'night') {
     // DEC-213: 「오늘의 정산」은 없음. 첫 주 밤도 하루 화면
-    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<>{after}</>} preview={<NightStage s={s} />}
+    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
       guide={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:undefined}/>;
   } else {
     body = <div class="wf-pad scene-text">{planning ? lines.map((l, i) => <p key={i}>{l}</p>) : null}</div>;

@@ -19,26 +19,27 @@ export function LinkStory({ s, id, name, label, title, lines, result, note, chil
   result?: string; note?: string; children: ComponentChildren;
 }) {
   const log = useRef<HTMLDivElement>(null);
-  // 고른 뒤 바뀐 공개 값: 두 불빛(DEC-195)을 한 번 보이고, 걷히면 LINK처럼 막대가 움직임(DEC-198)
-  const value = relNow(s, R).find((x) => x.id === id);
-  const base = useRef(value);
+  // 고른 뒤 바뀐 공개 값: 두 불빛(DEC-195)을 한 번 보이고, 걷히면 LINK처럼 막대가 움직임(DEC-198). 단톡은 네 멤버 모두
+  const group = id === 'group';
+  const values = relNow(s, R).filter((x) => group || x.id === id).map((x) => ({ ...x, s: Math.round(s.members.find((m) => m.id === x.id)?.state.stamina ?? 0) }));
+  const base = useRef(values);
   const [move, setMove] = useState<{ fx: LineFx; plan: RelFxPlan | null }>();
   useLayoutEffect(() => {
     const was = base.current;
-    base.current = value;
-    if (!was || !value) return;
-    const bits = (['c', 'r', 'g'] as const).filter((k) => value[k] !== was[k]).map((k) => ({ id, k, d: value[k] - was[k] }));
-    if (!bits.length && value.n === was.n) return;
-    const plan = readResultLines() ? relFxPlan([{ id, name: given(name), c: value.c - was.c, r: value.r - was.r, g: value.g - was.g, from: was.n, to: value.n, was: was.name, now: value.name }]) : null;
+    base.current = values;
+    const pairs = values.flatMap((v) => { const w = was.find((x) => x.id === v.id); return w ? [[w, v] as const] : []; });
+    const bits = pairs.flatMap(([w, v]) => (['c', 'r', 'g', 's'] as const).filter((k) => v[k] !== w[k]).map((k) => ({ id: v.id, k, d: v[k] - w[k] })));
+    if (!bits.length && pairs.every(([w, v]) => v.n === w.n)) return;
+    const plan = readResultLines() ? relFxPlan(pairs.map(([w, v]) => ({ id: v.id, name: given(s.members.find((m) => m.id === v.id)?.name ?? name), c: v.c - w.c, r: v.r - w.r, g: v.g - w.g, from: w.n, to: v.n, was: w.name, now: v.name }))) : null;
     setMove({ fx: { bits }, plan });
-  }, [value?.c, value?.r, value?.g, value?.n]);
+  }, [values.map((v) => [v.c, v.r, v.g, v.s, v.n].join()).join('|')]);
   const live = move && { fx: move.fx, waiting: !!move.plan };
   useLayoutEffect(() => { const el = log.current; if (el) el.scrollTop = el.scrollHeight; }, [lines.length, result, live?.waiting]);
   return (
     <div class="wrap app tab-chat lk-story"><main class="tabbed">
       <section class={'phone pane pane-chat chat chat-in lkx lkx-room' + (live && !live.waiting ? ' moving' : '')} aria-label={title} data-lk-room={id}
         style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp') } as Record<string, string>}>
-        <RoomSide s={s} id={id} live={live} />
+        <RoomSide s={s} id={id} live={live} quad={group} />
         <div class="chat-bar lkx-bar"><span class="lkx-back lks-mark"><b>LINK</b></span><span class="lkx-tools"><small class="lks-day">{label}</small></span></div>
         <div class="lkx-main">
           <div class="chat-log" ref={log} tabIndex={0}>

@@ -617,10 +617,14 @@ export const act = logged({
   choose: (st: GameState, uid: string, opt: string) => {
     const before = snapshot(st, R);
     const rng = new Rng(st.rng);
+    const cash = st.company.balance;
     const r = withRelDelta(st, R, () => {
       const out = chooseIncident(st, uid, opt, rng, R);
       st.rng = rng.state;
       if (out) onIncident(st, out, before);
+      // 기사 「덮는다」처럼 카드 밖에서 나간 돈도 그 자리에 보이게(DEC-213)
+      const card = st.results.at(-1), spent = st.company.balance - cash;
+      if (out && card && spent && !card.changes.some((c) => c.unit === '원')) card.changes.push({ label: '자금', by: spent, unit: '원' });
       return out;
     });
     syncFixed(st, R); // 급한 사건을 정리한 뒤에야 튜토리얼 LINK(DEC-114)

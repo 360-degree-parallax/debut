@@ -76,7 +76,7 @@ const agoOf = (now: number, at: number) => { const h = Math.floor((now - at) / 6
  * PULSE 하단 탭(DEC-199): BUZZ · SCOOP 메뉴 없이 한 줄기. 위에는 급한 기사 · 올리기 전 검수 · 대응 줄, 왼쪽 글, 오른쪽 트렌드.
  * 전체 화면 상세는 피드 위에 겹쳐 올림 — 피드는 그대로 남아 있어 뒤로 가면 스크롤 자리가 그대로. 기사는 소셜 기능이 잠겨 있어도 열림.
  */
-export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: Run; focus: { uid: string; n: number } | null; open: boolean; choose: Choose }) {
+export function PulseApp({ s, run, focus, open, choose, article }: { s: GameState; run: Run; focus: { uid: string; n: number } | null; open: boolean; choose: Choose; article?: { id: string; held: boolean; leave: () => void } }) {
   const [stack, setStack] = useState<Screen[]>([]);
   const top = stack[stack.length - 1];
   const push = (x: Screen) => setStack((a) => [...a, x]);
@@ -107,7 +107,11 @@ export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: R
   }, [focus?.uid, focus?.n]);
   // 첫 화면을 보면 새 글은 읽은 것으로(표시값만). 기사는 열었을 때만 읽음.
   useEffect(() => { if (open) run((x) => act.feed.tab(x, 'pulse')); }, [open, u.posts]);
-  useBack('pulse', top ? pop : undefined);
+  // DEC-213: 급한 기사는 여기서 열고, 답할 때까지 뒤로 가기를 막음
+  const here = !!article && top?.t === 'article' && top.id === article.id;
+  useEffect(() => { if (article) { setStack([{ t: 'article', id: article.id }]); run((x) => readScoop(x, article.id)); } }, [article?.id]);
+  const leave = here ? () => { pop(); article!.leave(); } : pop;
+  useBack('pulse', !top ? undefined : here && article!.held ? () => {} : leave);
 
   const openArticle = (id: string) => { push({ t: 'article', id }); run((x) => readScoop(x, id)); };
   const openBuzz = (id: string) => push({ t: 'buzz', id });
@@ -163,7 +167,7 @@ export function PulseApp({ s, run, focus, open, choose }: { s: GameState; run: R
       {top && (
         <div class={top.t === 'review' ? 'pu-layer full' : 'pu-layer'}>
           {top.t==='buzz' && <BuzzDetail key={top.id} id={top.id} s={s} run={run} close={pop}/>}
-          {top.t === 'article' && <ArticleScreen key={top.id} id={top.id} s={s} run={run} choose={choose} back={pop} open={openItem} />}
+          {top.t === 'article' && <ArticleScreen key={top.id} id={top.id} s={s} run={run} choose={choose} back={here ? (article!.held ? undefined : leave) : pop} held={here} open={openItem} />}
           {stack.map((layer,i)=>layer.t==='post'&&<div class="gp-layer" key={'post'+i} hidden={layer!==top}>
             <PostScreen s={s} run={run} id={layer.id} nav={nav} back={pop}/>
           </div>)}
@@ -284,20 +288,20 @@ function StreamRow({ item, s, run, open, profile }: { item: StreamItem; s: GameS
 }
 
 /** 기사 읽기. 대응이 필요하면 읽는 자리에서 카드로 고름(고르기 전에는 비용만). */
-function ArticleScreen({ s, run, id, choose, back, open }: { s: GameState; run: Run; id: string; choose: Choose; back: () => void; open: (item: StreamItem) => void }) {
+function ArticleScreen({ s, run, id, choose, back, open, held }: { s: GameState; run: Run; id: string; choose: Choose; back?: () => void; held?: boolean; open: (item: StreamItem) => void }) {
   const a = scoopList(s).find((x) => x.message.id === id);
   const saved = s.feed?.savedNews?.includes(id) ?? false;
   if (!a) return <Screen title="기사" head="PULSE" back={back}><p class="pu-empty">{P.scoop.empty}</p></Screen>;
   const inc = a.incident;
-  const urgent = inc?.status === 'open';
+  const urgent = inc?.status === 'open' || !!(inc && held);
   // 같은 트렌드에서 이어지는 글. 묶음이 없으면 다른 최근 기사
   const trend = urgent ? [] : (trendFeed(s, R).find((t) => t.items.some((i) => i.kind === 'news' && i.id === id))?.items ?? []).filter((i) => !(i.kind === 'news' && i.id === id));
   const related = urgent ? [] : (trend.length ? trend : streamItems(s, R, true).filter((i) => i.kind === 'news' && i.id !== id)).slice(0, 3);
   const save = <button class="pp-btn" aria-pressed={saved} onClick={() => run((x) => toggleSavedNews(x, id))}>{saved ? UI.article.saved : UI.article.save}</button>;
   const paper = <div class="pp-paper"><span class="pu-sq" aria-hidden="true">S</span><span><b>{a.byline ?? 'SCOOP'}</b>
-    <small class={urgent ? 'due' : ''}>{urgent ? render(UI.urgent.title, { time: untilText(s, inc!.deadline) }) : a.category + ' · ' + agoOf(s.day * 1440 + s.minute, a.message.day * 1440 + a.message.minute)}</small></span></div>;
+    <small class={inc?.status === 'open' ? 'due' : ''}>{inc?.status === 'open' ? render(UI.urgent.title, { time: untilText(s, inc!.deadline) }) : a.category + ' · ' + agoOf(s.day * 1440 + s.minute, a.message.day * 1440 + a.message.minute)}</small></span></div>;
   return <Screen title="기사" head="PULSE" back={back}>
-    {urgent ? <div class="pp-urgent">
+    {urgent ? <div class="pp-urgent" data-inc-place={held ? '' : undefined}>
       <div class="pp-place" style={{ '--pp-place': cssUrl('scene/portrait/ilshin-stairs-dusk.webp') } as Record<string, string>} aria-hidden="true" />
       <article class="pp-news">{paper}<div class="pp-title"><h2>{a.title}</h2>
         <button class="pp-mark" aria-pressed={saved} aria-label={saved ? UI.article.saved : UI.article.save} onClick={() => run((x) => toggleSavedNews(x, id))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg></button></div>{a.body && <p>{a.body}</p>}</article>
