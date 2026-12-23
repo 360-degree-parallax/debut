@@ -273,3 +273,56 @@ describe('5~8주차 서브 연락',()=>{
     expect(JSON.stringify(contacts.wedding)).toContain('두번이요');
   });
 });
+
+describe('5~8주차 선행 조건과 회수',()=>{
+  function month(day:number){
+    const s=state();
+    s.day=day;
+    s.phase='night';
+    s.company.debutDay=null;
+    s.firstWeek08={personal:[],free:true,decision:'posted'};
+    ensureChat(s).life={used:[],invitation:'accepted'};
+    return s;
+  }
+  it('본편 방문과 월급 확인 후 축가, 식비, 저녁 단톡 순서',()=>{
+    const s=month(40);
+    expect(dueContact(s,'morning')).toBeUndefined();
+    const flags:Record<string,string>={'s:d6.visit':'1'};
+    s.opening={stage:'play',skipTips:true,t4:{flags}} as unknown as NonNullable<GameState['opening']>;
+    expect(dueContact(s,'morning')).toBe('wedding');
+    s.day=49;
+    expect(dueContact(s,'morning')).toBeUndefined();
+    flags['s:w08']='1';
+    expect(dueContact(s,'morning')).toBe('pay');
+    startContact(s,'pay',absNow(s));
+    expect(dueContact(s,'morning')).toBeUndefined();
+    expect(dueContact(s,'night')).toBe('team');
+  });
+  it('이직 답변이 없으면 후임 연락처를 위한 문서를 쓴다',()=>{
+    const s=month(46);
+    const t=startContact(s,'rent',absNow(s))!;
+    for(let i=0;i<4;i++){
+      expect(replyChat(s,t.id,threadOptions(s,t)[0]!.id,R)).toBe(true);
+    }
+    expect(replyChat(s,t.id,threadOptions(s,t)[2]!.id,R)).toBe(true);
+    expect(s.chat?.life?.used).toContain('side:backup:T02');
+    const end=contactView(s,t,threadOptions(s,t)[0]!.id);
+    expect(end?.lines.at(-1)?.text).toBe('저장했다.');
+  });
+  it('횟수와 식비가 맞고 정산 후 영수증은 다음 회식에서만 한 번 온다',()=>{
+    const s=month(50);
+    const t=startContact(s,'pay',absNow(s))!;
+    expect(t.lines.some(l=>l.text.includes('48,400'))).toBe(true);
+    for(const i of [0,0,2]){
+      const current=s.chat!.threads.at(-1)!;
+      expect(replyChat(s,current.id,threadOptions(s,current)[i]!.id,R)).toBe(true);
+    }
+    expect(receiptDue(s)).toBe(false);
+    s.results.push({day:s.day+1,minute:600,work:{task:'care_dinner'}} as unknown as GameState['results'][number]);
+    s.day++;
+    expect(receiptDue(s)).toBe(true);
+    pulseLinkLife(s,R,'night');
+    expect(receiptDue(s)).toBe(false);
+    expect(s.chat?.threads.at(-1)?.life).toBe('side:receipt');
+  });
+});
