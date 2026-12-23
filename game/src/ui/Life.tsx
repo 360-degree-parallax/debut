@@ -10,6 +10,7 @@ import type { GameState, Incident } from '../core/model';
 import { pressHint } from '../core/press';
 import { act, R } from '../game';
 import './life.css';
+import { SportsLive, SportsPick } from './big/Sports';
 import { VnStage } from './VnStage';
 import { bondView } from '../core/bond-scenes';
 import type { VnLine } from './vn-logic';
@@ -22,6 +23,8 @@ export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   if (!p) return null;
   if (p.kind === 'exit') return <ExitScene s={s} run={run} />;
   if (p.kind === 'bond') return <BondScene key={`${p.id}:${p.step ?? ''}:${p.day}`} s={s} run={run} />;
+  if (p.kind === 'sportsInvite') return <SportsPick key={sceneKey(p)} s={s} sc={p} run={run} />;
+  if (p.kind === 'sportsResult') return <SportsLive key={sceneKey(p)} s={s} sc={p} run={run} />;
   return <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
 

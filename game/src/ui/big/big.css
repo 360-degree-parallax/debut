@@ -1,6 +1,6 @@
 /* 큰 무대와 위기(DEC-221). 시안 993×459: --u = 시안 1px. 어두운 톤만. */
 .wrap.app .modal.big-modal, .modal.big-modal { position: fixed; inset: 0; z-index: 55; display: block; padding: 0; background: #120c24; color: #fff; overflow: hidden; }
-.bs { position: absolute; inset: 0; container-type: size; }
+.wrap.app .modal.big-modal > section.bs, .modal.big-modal > section.bs { position: absolute; inset: 0; container-type: size; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .bs-bg { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; }
 .bs-stage { --u: min(calc(100cqw / 993), calc(100cqh / 459)); --bs-min: 12.5px; --rp-min: var(--bs-min); position: absolute; left: calc(50% - var(--u) * 496.5); top: calc(50% - var(--u) * 229.5); width: calc(var(--u) * 993); height: calc(var(--u) * 459); word-break: keep-all; }
 .bs-stage > * { position: absolute; box-sizing: border-box; margin: 0; }
@@ -74,3 +74,26 @@
 .bs .od-ticket { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border: 0; border-left: 7px solid #9a5cf0; border-radius: 14px; background: #2a1c52; color: #fff; font-size: 15px; }
 .bs .od-ticket summary { min-height: 44px; display: flex; align-items: center; color: #baffFC; }
 .bc-of { font-style: normal; font-size: .45em; color: #e9e0ff; }
+
+/* 운동대회 */
+.bs .bsp-chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-height: 0; padding: 4px 2px; border: 0; border-radius: 16px; background: #1b1235d9; box-shadow: 0 0 0 1.2px #ffffff40; color: #fff; }
+.bs .bsp-chip.on { background: #3a2a70; box-shadow: 0 0 0 2.4px #baffFC, 0 0 22px #baffFC55; }
+.bsp-chip .bs-head, .bsp-chip .bs-bar { position: static; flex: 0 0 auto; }
+.bsp-chip .bs-head { width: calc(var(--u) * 52); height: calc(var(--u) * 52); }
+.bsp-chip .bs-bar { width: calc(var(--u) * 90); height: calc(var(--u) * 7); }
+.bsp-chip small { font-size: max(.74em, 11px); white-space: nowrap; }
+.bs .bsp-acts, .bs .bsp-cheer { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 8px; margin: 0; }
+.bs .bsp-acts button.bs-btn, .bs .bsp-cheer button.bs-btn { position: static; flex: 1 1 0; width: 100%; }
+.bs-stage > .bsp-fade { background: linear-gradient(transparent, #120c24f0); }
+.bs-stage > .bsp-on { background: #c4283f; box-shadow: none; }
+.bs-stage > .bsp-row { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-radius: 14px; background: #1b1235e6; box-shadow: 0 0 0 1.1px #ffffff30; }
+.bs-stage > .bsp-row.on { background: linear-gradient(100deg, #7142ca, #4a7fd8); box-shadow: 0 0 0 2.2px #baffFC; }
+.bsp-medal.gold { color: #ffe08a; }
+.bsp-medal.silver { color: #dfe7ff; }
+.bsp-medal.bronze { color: #ffc29b; }
+.bsp-medal.last { color: #d5c9ea; }
+.bsp-lines { overflow: auto; font-weight: 600; line-height: 1.45; }
+.bsp-lines p { margin: 0 0 2px; }
+.bsp-lines .warn { color: #ffc4f0; }
+.bs-bust.bsp-last { filter: brightness(.6) saturate(.7); }
+.bs-bust.bsp-hurt { filter: brightness(.75); transform: rotate(9deg); }

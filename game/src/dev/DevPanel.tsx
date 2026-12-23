@@ -1,4 +1,5 @@
 import { devShow } from '../core/shows';
+import { devSportsEnd } from '../core/annual';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 // 개발자 도구(?dev 주소에서만). 숨김 값 보기 · 즉시 진행 · 날짜 넘기기 · 새 판.
 import { AXIS_LABEL, SKILL_LABEL, SPEECH_LABEL, TAG_LABEL, TEMPER_LABEL } from '../core/labels';
@@ -223,6 +224,7 @@ export function DevPanel(p: {
           act.cast(x, 'street');
         })}>보충 후보 시험(한 명 빼고 길거리)</button>
         <button disabled={s.members.length < 2} onClick={() => run((x) => devOpenExit(x, R))}>탈퇴 대화 시험</button>
+        {(['금', '은', '동', '꼴찌', '다침'] as const).map((k) => <button key={k} disabled={s.members.length < 2} onClick={() => run((x) => devSportsEnd(x, k))}>운동대회 결과 {k}</button>)}
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'rumor_article', [x.members[0]!.id]); })}>기사 대응 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'live_mistake_vocal', [x.members[0]!.id]); })}>라이브 실수 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { devFollow(x, R); })}>후속 톡 시험</button>

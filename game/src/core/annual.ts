@@ -302,3 +302,12 @@ export function devAnnual(st: GameState, kind: 'sports' | 'masked', R: Rules): v
     life.masked.push({ id: `mkdev${st.day}`, offerDay: st.day, status: 'offer', members: [], recordDay: null, airDay: null, results: [], leak: null, factor: 1, seen: [] });
   }
 }
+/** 개발자 도구(화면 시험): 정해진 끝의 운동대회 결과 하나(효과는 더하지 않음). */
+export function devSportsEnd(st: GameState, end: '금' | '은' | '동' | '꼴찌' | '다침'): void {
+  const wins = { 금: 3, 은: 2, 동: 1, 꼴찌: 0, 다침: 1 }[end];
+  const medal = wins === 3 ? 'gold' : wins === 2 ? 'silver' : wins === 1 ? 'bronze' : 'last';
+  const members = st.members.slice(1, 3).map((m) => m.id);
+  const life = ensureLife(st);
+  life.sports = life.sports.filter((e) => !e.key.startsWith('dev'));
+  life.sports.push({ key: `dev.end.${st.day}`, name: S().names[0]!, day: st.day, status: 'done', members, rounds: [0, 1, 2].map((i) => i < wins), medal, hurt: end === '다침' ? members.slice(0, 1) : [], seen: false });
+}
