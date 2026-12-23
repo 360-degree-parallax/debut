@@ -8,7 +8,6 @@ import {finalChapter,finishChapter} from './FinalChapter';
 import {WeekPost} from './WeekBlocks';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
-import {ShowRecap} from './ShowDesk';
 import {OneSong} from './OneSong';
 import {availableSong,bookmark} from '../core/one-song';
 import {annualDue} from '../core/career-history';
@@ -130,6 +129,9 @@ const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook))
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
 const CompanyScene = lazyComp(() => import('./Company').then((m) => m.CompanyScene));
 const GroupVoteScene = lazyComp(() => import('./Naming').then((m) => m.GroupVoteScene));
+const ConcertHost = lazyComp(() => import('./big/ConcertDesk').then((m) => m.ConcertHost));
+const ConcertLive = lazyComp(() => import('./big/ConcertShow').then((m) => m.ConcertLive));
+const ConcertRecap = lazyComp(() => import('./big/ConcertShow').then((m) => m.ConcertRecap));
 const LifeOverlay = lazyComp(() => import('./Life').then((m) => m.LifeOverlay));
 const PressNote = lazyComp(() => import('./Life').then((m) => m.PressNote));
 const ConceptMeeting = lazyComp(() => import('./Team').then((m) => m.ConceptMeeting));
@@ -425,7 +427,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const dev = DEV && (
     <details class="devdock">
       <summary>DEV</summary>
-      <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} oldFlow={() => { const g = newStoryGame(Date.now() % 1e9, 'select'); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} />
+      <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} oldFlow={() => { const g = newStoryGame(Date.now() % 1e9, 'select'); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} quickFour={() => { const g = newTestGame(Date.now() % 1e9, ['T01', 'T02', 'T03', 'T20']); playLogNewGame(g); resetTo(g); }} />
     </details>
   );
   if (s.opening?.stage === 'prologue' || (s.firstWeek08?.free && !s.naming?.group)) {
@@ -465,7 +467,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
   const graduation = canRecap && !year ? concert(s,R) : undefined;
-  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  // DEC-221 공연 당일 화면(한 번)
+  const gig = s.concert?.plan;
+  const concertDay = !!gig && gig.day === s.day && !gig.live && gig.rescue !== 'cancel';
+  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || concertDay || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
   // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
@@ -589,13 +594,14 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         <ReportTab />
       </nav>
       <FxStage s={s} />
+      {!anyModal && <ConcertHost s={s} run={run} />}
       {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
        {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
         openTeam('work');
       }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
            read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
-        : performed ? <Modal wide><ShowRecap key={performed.day} s={s} run={run} r={performed}/></Modal> : placeDone ? placeView(placeInc) : pick ? fixedModal : report
+        : performed ? <ConcertRecap key={performed.day} s={s} run={run} r={performed}/> : placeDone ? placeView(placeInc) : pick ? fixedModal : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
           </Modal>
@@ -614,6 +620,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         : urgent
         ? placeView(urgent)
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
+        : concertDay ? <ConcertLive s={s} run={run} />
         : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : fieldModal ?? (!chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />)}
     </div>
   );

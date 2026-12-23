@@ -96,8 +96,8 @@ export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPer
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
 
-export function newTestGame(seed = 20261211): GameState {
-  const st = newGame(seed, F.memberIds, R, F);
+export function newTestGame(seed = 20261211, ids: string[] = F.memberIds): GameState {
+  const st = newGame(seed, ids, R, F);
   st.briefing = ['첫날 아침이다. 손패에서 카드를 골라 오전 · 오후 칸에 넣는다.', `${st.checkpoint.name}까지 ${st.checkpoint.day}일.`];
   for (const { s } of subjects(st)) pickOneLiner(st, s, R); // 첫 한줄평 저장
   handMorning(st);

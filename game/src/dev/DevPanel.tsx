@@ -1,3 +1,4 @@
+import { devShow } from '../core/shows';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 // 개발자 도구(?dev 주소에서만). 숨김 값 보기 · 즉시 진행 · 날짜 넘기기 · 새 판.
 import { AXIS_LABEL, SKILL_LABEL, SPEECH_LABEL, TAG_LABEL, TEMPER_LABEL } from '../core/labels';
@@ -158,7 +159,8 @@ function bindDock(panel:HTMLElement){
 
 export function DevPanel(p: {
   s: GameState; run: (f: (s: GameState) => unknown) => void;
-  speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void; oldFlow: () => void;
+  speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void;
+  quickFour: () => void; oldFlow: () => void;
 }) {
   const panel=useRef<HTMLElement>(null);
   useLayoutEffect(()=>bindDock(panel.current!),[]);
@@ -212,6 +214,8 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => devSignpost(x, R, 'full'))}>예보: 막대 채우기</button>
         <button onClick={() => run((x) => devSignpost(x, R, 'poor'))}>예보: 잔고 줄이기(크게 잠금)</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'invest' }; x.company.balance = Math.min(x.company.balance, 100000); })}>회사 제안: 투자</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devShow(x, false))}>공연 시험(조건 채움)</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devShow(x, true))}>공연 당일 시험</button>
         <b data-group="">사건 · 방송</b>
         <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);
@@ -232,6 +236,7 @@ export function DevPanel(p: {
         <b data-group="">새 게임 · 현재 진행 교체</b>
         <button class="ghost" onClick={p.oldFlow}>옛 셀렉 흐름(후보 8명 · 5인)</button>
         <button class="ghost" onClick={p.quick}>빠른 시작(시험 멤버)</button>
+        <button class="ghost" onClick={p.quickFour}>빠른 시작(첫 팀 네 명)</button>
       </div>
       <table>
         <thead><tr><th>멤버</th><th>{AXIS_LABEL.rapport}·{AXIS_LABEL.chemi}·{AXIS_LABEL.guard}</th><th>유형/단계</th><th>{AXIS_LABEL.loyal}</th><th>포텐</th><th>센스</th><th>기질</th><th>화법</th></tr></thead>

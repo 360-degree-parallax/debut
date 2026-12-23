@@ -236,7 +236,7 @@ export function nightRecovery(st: GameState, R: Rules, F: Pick<Fixture,'dailyRec
 
 /** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
 import showRules from '../../config/rules.json';
-import {finishShow} from './shows';
+import {finishShow,offerShow} from './shows';
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
@@ -244,6 +244,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   deliverStory(st,R);
   expireDue(st, R, hooks, true);
   finishShow(st,R);
+  offerShow(st,R); // DEC-221 대표의 공연 제안(글만)
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
   teamNight(st, R); // 서브 「분량」 서운함 톡(DEC-095)
   lifeNight(st, R); // 탈퇴 신호 · 기사 대응 흐름 · 명절 운동대회 · 복면 예능(DEC-093)
