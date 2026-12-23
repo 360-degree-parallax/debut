@@ -6,6 +6,13 @@ import type {Rules} from './config';
 import {applyEvent} from './events';
 import {weekday} from './calendar';
 import {firstWeekend} from './first-week08';
+import {completeOrder,type Hooks} from './day';
+import {drillOn} from './opening';
+import {defaultApproach} from './hand';
+import {taskDef} from './tasks';
+import {points} from './points';
+import {SKILL_LABEL} from './labels';
+import {band3} from './relations';
 import {personalDay,studies,completeStudy} from './week-plan';
 import {draft} from './studio';
 import {fixedOn} from './activity';
@@ -31,7 +38,12 @@ export interface RoomNow{
   busy?:boolean;
   /** 일요일 밤 방을 닫음(바쁜 주말) */
   closed?:boolean;
+  /** 월말 평가에서 떨어진 주의 토요일: 소식과 보충 연습 중 하나를 고름(DEC-231) */
+  drill?:true;
+  /** 보충 연습을 고른 결과(공개 눈금 값). 있으면 그 주말은 소식 대신 연습 */
+  practice?:DrillGain[];
 }
+export interface DrillGain{member:string;skill:string;from:number;to:number}
 export interface WeekendRoomState{turn:number;visits:Record<string,number>;items:RoomItem[];now?:RoomNow}
 
 const weekOf=(s:GameState)=>Math.floor(s.day/7);
@@ -95,7 +107,7 @@ export function openRoom(s:GameState,R:Rules):RoomNow{
   if(room.now?.week===week)return room.now;
   if(busyWeekend(s,R))return room.now={week,pick:'',stage:'night',busy:true};
   // 첫 주 금요일 약속은 승인 원고대로 오후 두 시 칸(5-pm)
-  const first=firstWeekend(s),sat=week*7+5,later=first?meeting(s,sat,'pm'):undefined,person=meeting(s,sat,'am')??later;
+  const first=firstWeekend(s),sat=week*7+5,drill=!first&&s.day===sat&&canDrill(s,R),later=first?meeting(s,sat,'pm'):undefined,person=meeting(s,sat,'am')??later;
   // 첫 주말 가게는 원고가 붙지 않아 목록 맨 뒤 것을 쓰고 차례를 넘기지 않음(다음 주부터 그대로)
   let pick=person?.id??(first?[...R.weekendRoom.rotation].reverse().find(id=>id.startsWith('out-'))??'':'');
   if(!person&&!first){
@@ -104,12 +116,49 @@ export function openRoom(s:GameState,R:Rules):RoomNow{
       const id=list[room.turn++%list.length]!;
       // 데뷔 전에만 처음 오는 원고 · 지금 없는 멤버가 나오는 원고는 건너뜀
       if(STORIES[id]&&!s.weekendStories?.[id]&&!weekendStage(s,id))continue;
+      // 고를 것이 둘이어야 하는 토요일은 빈 차례를 건너뜀
+      if(drill&&!id)continue;
       pick=id;break;
     }
   }
   // 첫 주말을 반쯤 지낸 옛 저장: 일요일이거나 토요일 몫을 마쳤으면 소식 없이 방만. 오후 약속이 남았으면 그 소식
   const w=weekendInfo(s),done=first&&(sundayNow(s)||!!w.pm||!!w.am&&!(later&&w.am!==later.name));
-  return room.now={week,pick,stage:done?'night':'news',story:pick?weekendStage(s,pick):undefined};
+  return room.now={week,pick,stage:done?'night':'news',story:pick?weekendStage(s,pick):undefined,...(drill?{drill}:{})};
+}
+
+/** 특별 훈련 주간이고 보충 연습을 할 네 명이 있음 */
+function canDrill(s:GameState,R:Rules):true|undefined{
+  const t=taskDef(R.opening.drill.task);
+  return t&&drillOn(s)&&s.members.length>=t.arity?true:undefined;
+}
+/** 보충 연습 카드에 적는 까닭: 다음 평가까지 날 수 · 떨어진 평가의 본업별 팀 평균과 기준(공개 값) · 지친 멤버 */
+export function drillReason(s:GameState,R:Rules){
+  const d=s.opening?.drill,e=s.opening?.evals?.find(x=>x.drill?.from===d?.from),next=s.checkpoint;
+  if(!d||!e||!next)return;
+  const rows=e.month?.members;
+  const skills=(['vocal','dance','rap'] as const).map(k=>{
+    const list=rows?rows.map(m=>m.now[k]):s.members.map(m=>m.skills[k]);
+    const avg=list.reduce((a,b)=>a+b,0)/Math.max(1,list.length);
+    return {key:k,label:SKILL_LABEL[k],value:points(avg,R),low:avg<e.target};
+  });
+  return {name:next.name,days:next.day-s.day,target:points(e.target,R),skills,
+    tired:s.members.filter(m=>band3(m.state.stamina,R.bandEdges)==='낮음').map(m=>({id:m.id,name:m.name}))};
+}
+/** 토요일 방에서 「보충 연습」: 네 명이 오전 보충 연습 한 번(업무 · 방식 · 성장 · 체력 규칙 그대로). 한 번만, 소식은 지나감 */
+export function drillSaturday(s:GameState,R:Rules,hooks?:Hooks){
+  const now=s.weekendRoom?.now,D=R.opening.drill,t=taskDef(D.task);
+  if(!t||!now?.drill||now.week!==weekOf(s)||now.stage!=='news'||now.practice||s.day!==now.week*7+5||!roomDay(s,R)
+    ||s.phase!=='morning'||s.running||s.queue.length||!canDrill(s,R))return false;
+  const members=s.members.slice(0,t.arity).map(m=>m.id);
+  const before=members.map(id=>({...s.members.find(m=>m.id===id)!.skills}));
+  completeOrder(s,{uid:'wkr-drill',task:D.task,approach:defaultApproach(s,D.task,D.approach,R)??t.approaches[0]!.id,members,slot:D.slot as 'am'},R,hooks); // 결과 기록 · 연락도 업무 때와 같게
+  now.practice=members.flatMap((id,i)=>{
+    const after=s.members.find(m=>m.id===id)!.skills;
+    const grown=(['vocal','dance','rap'] as const).filter(k=>points(after[k],R)>points(before[i]![k],R));
+    return (grown.length?grown:['dance' as const]).map(k=>({member:id,skill:SKILL_LABEL[k],from:points(before[i]![k],R),to:points(after[k],R)}));
+  });
+  now.stage='scene';
+  return true;
 }
 
 export interface RoomView{
@@ -142,7 +191,7 @@ export function roomView(s:GameState):RoomView|undefined{
 /** 토요일 「나가 보기」. 장면 글이 더 없는 만남은 바로 방으로 */
 export function goOut(s:GameState,R:Rules){
   const v=roomView(s);
-  if(!v?.a||v.now.stage!=='news')return false;
+  if(!v?.a||v.now.stage!=='news'||v.now.practice)return false;
   if(v.direct){if(!answerRoom(s,R,-1,true))return false;v.now.stage='night'}
   else v.now.stage='scene';
   return true;
@@ -150,11 +199,13 @@ export function goOut(s:GameState,R:Rules){
 /** 답을 고름: 성장은 주말에 한 번만. 한 번뿐이라 양은 방 전용 값(rules weekendRoom.xp, DEC-207) */
 export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
   const room=s.weekendRoom,v=roomView(s);
-  if(!room||!v?.a||v.now.gain||(!direct&&v.now.stage!=='scene')||!roomDay(s,R))return false;
+  if(!room||!v?.a||v.now.gain||v.now.practice||(!direct&&v.now.stage!=='scene')||!roomDay(s,R))return false;
   if(!direct&&(v.answers.length?!v.answers[answer]:answer!==-1))return false;
   const a=v.a,first=firstWeekend(s),id='weekend:'+s.day+':'+(first&&weekendInfo(s).am?'pm':'am');
   const study=a.tab===1?studies.find(x=>x.skill===a.skill):undefined;
-  const by=R.weekendRoom.xp[study?'study':a.tab===0?'outing':'meeting'];
+  const kind=study?'study':a.tab===0?'outing':'meeting';
+  // 첫 주말 가게 · 사람은 따로(DEC-230)
+  const by=first&&kind!=='study'?R.weekendRoom.firstXp[kind]:R.weekendRoom.xp[kind];
   if(first){
     // 첫 주 기록(주간표 · firstWeek08.personal)은 전처럼 남김. 오전 · 오후 칸은 settleRoom이 채워 원고를 연다
     const w=draft(s,R),later=meeting(s,s.day,'pm')?.id===a.id,list=s.firstWeek08!.personal,i=(s.day%7-5)*2+Number(later);
@@ -183,7 +234,7 @@ export function answerRoom(s:GameState,R:Rules,answer:number,direct=false){
 /** 성장 연출을 본 뒤 방(일요일 밤)으로 */
 export function toNight(s:GameState){
   const now=s.weekendRoom?.now;
-  if(!now||now.week!==weekOf(s)||now.stage!=='scene'||!now.gain)return false;
+  if(!now||now.week!==weekOf(s)||now.stage!=='scene'||!now.gain&&!now.practice)return false;
   now.stage='night';return true;
 }
 

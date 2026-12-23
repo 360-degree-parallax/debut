@@ -78,7 +78,7 @@ describe('첫 주말도 매니저의 방',()=>{
     act.weekendRoom.go(s);
     s=reload(s);
     act.weekendRoom.answer(s,-1);
-    const by=R.weekendRoom.xp[appointment?'meeting':'outing'];
+    const by=R.weekendRoom.firstXp[appointment?'meeting':'outing'];
     expect(s.manager.xp[skill]).toBeCloseTo(before+by);
     s=reload(s);
     expect(act.weekendRoom.answer(s,-1)).toBe(false);
@@ -138,7 +138,7 @@ describe('첫 주말도 매니저의 방',()=>{
       const v=roomView(s)!;
       expect([v.now.stage,v.a!.id]).toEqual(['news','meet-3']);
       act.weekendRoom.go(s);act.weekendRoom.answer(s,-1);act.weekendRoom.night(s);
-      expect(s.manager.xp.plan).toBeCloseTo((xp.plan??0)+R.weekendRoom.xp.meeting);
+      expect(s.manager.xp.plan).toBeCloseTo((xp.plan??0)+R.weekendRoom.firstXp.meeting);
     }else{
       expect(roomView(s)!.now.stage).toBe('night');
       expect(s.manager.xp).toEqual(xp);

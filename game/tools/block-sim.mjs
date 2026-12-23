@@ -26,6 +26,9 @@ try {
 const { act, newStoryGame, R } = await load('/src/game.ts');
 // ROOM=1: 주말을 실제 화면처럼 「매니저의 방」 한 번으로. ROOMXP=old면 DEC-207 전 값
 const ROOM = !!process.env.ROOM;
+// DRILLWK(ROOM=1과 함께): 월말 평가에서 떨어진 주의 토 · 일. old = DEC-231 전(오전 보충 연습 + 오후 연습 맡기기), news = 방에서 소식, practice = 토요일 방에서 보충 연습
+const DRILLWK = process.env.DRILLWK;
+const { drillOn } = await load('/src/core/opening.ts');
 const { roomDay, roomView } = await load('/src/core/weekend-room.ts');
 if (process.env.ROOMXP === 'old') R.weekendRoom.xp = { outing: R.weekPlan.outingXp, meeting: R.weekPlan.meetingXp, study: R.weekPlan.studyXp };
 const { scheduleFocus, focusPrompt, resolveFocus, rememberShoot } = await load('/src/core/week-choice.ts');
@@ -353,11 +356,19 @@ function run(seed) {
       yearTick();
       housekeeping();
       ensureHand(s, R);
+      if (DRILLWK === 'old' && drillOn(s) && personalDay(s) && s.phase === 'morning') {
+        out.weekendDays++; out.drillWeekend = (out.drillWeekend ?? 0) + 1;
+        s.hand.slots = { am: { type: 'fixed', task: R.opening.drill.task, approach: R.opening.drill.approach, members: s.members.slice(0, 4).map((m) => m.id), time: R.opening.drill.time, label: '보충 연습', drill: true }, pm: null };
+        if (!act.hand.start(s)) throw Error('drill weekend ' + s.day);
+        hooks.finish(s); night(s); act.endDay(s);
+        continue;
+      }
       if (ROOM && roomDay(s, R)) {
         out.weekendDays++;
         const day = s.day;
         act.weekendRoom.open(s);
-        if (s.weekendRoom.now.stage === 'news') act.weekendRoom.go(s);
+        if (DRILLWK === 'practice' && act.weekendRoom.drill(s)) { out.drillWeekend = (out.drillWeekend ?? 0) + 1; act.weekendRoom.night(s); }
+        else if (s.weekendRoom.now.stage === 'news') act.weekendRoom.go(s);
         const v = roomView(s);
         if (v?.a && !v.now.gain && v.now.stage === 'scene' && act.weekendRoom.answer(s, v.answers.length ? 0 : -1)) out.roomGains = (out.roomGains ?? 0) + 1;
         else if (v?.now.gain && v.now.week === Math.floor(day / 7) && v.now.stage === 'night') { /* 바로 다녀온 소식 */ }

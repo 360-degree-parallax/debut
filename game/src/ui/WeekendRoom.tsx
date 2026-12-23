@@ -3,13 +3,13 @@
 import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import {act,R} from '../game';
 import type {GameState} from '../core/model';
-import {roomView,storyWeekend,canSettle,roomScene,type RoomItem} from '../core/weekend-room';
+import {roomView,storyWeekend,canSettle,roomScene,drillReason,type RoomItem} from '../core/weekend-room';
 import {firstWeekend} from '../core/first-week08';
 import {lunchThread,saturdayMorning} from '../core/day6';
 import {sundayEvening,ticketThread} from '../core/day7';
 import {SKILL_NAME} from '../core/manager';
 import {dayContacts} from '../core/day-flow';
-import {cssUrl,portraitUrl} from './Face';
+import {cssUrl,portraitUrl,MemberFace} from './Face';
 import {hasArt} from '../art';
 import {gateDay} from './VigorGate';
 import {tryStartDay} from './vigor-store';
@@ -68,6 +68,21 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const head=<header class="wkr-head"><b>{sunday?'일요일 밤':'토요일 아침'}</b>
     <button class="wkr-menu" aria-label="메뉴" onClick={()=>requestShell('menu')}>☰</button></header>;
 
+  // 보충 연습 결과(DEC-231): 방 안에서 네 명 얼굴 옆에 오른 값
+  if(now.practice&&now.stage==='scene')return <section class="wkr wkr-room wkr-drilled" data-stage="practice" style={{'--wkr-bg':bg}}>
+    {head}
+    <div class="wkr-result">
+      {/* _todo: codex 문구 — 주말 보충 연습 결과 */}
+      <h2>보충 연습<small>오전에 한 번 맞췄다</small></h2>
+      <ul>{s.members.filter(m=>now.practice!.some(x=>x.member===m.id)).map((m,i)=><li key={m.id} style={{animationDelay:i*.15+'s'}}>
+        <MemberFace id={m.id} size={72} mood="smile"/><b>{m.name}</b>
+        {now.practice!.filter(x=>x.member===m.id).map(x=><p key={x.skill} role="status">
+          {x.to>x.from?<><strong>{x.skill} +{x.to-x.from}</strong><small>{x.from} → {x.to}</small></>:<small>{x.skill} 그대로</small>}</p>)}
+      </li>)}</ul>
+      <button class="wkr-go" onClick={back}>방으로</button>
+    </div>
+  </section>;
+
   if(a&&now.stage==='scene'){
     const person=a.tab===2,done=!!now.gain;
     const lines=done&&v.reaction.length?v.reaction:v.intro.length?v.intro:[{who:person?a.id:'',name:person?a.name:undefined,text:v.news}];
@@ -96,6 +111,36 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
           </div>
         </div>
       </div>
+    </section>;
+  }
+  // 떨어진 주의 토요일(DEC-231): 소식 자리에서 소식과 보충 연습 중 하나
+  const why=now.drill&&!night&&now.stage==='news'?drillReason(s,R):undefined;
+  if(why&&a){
+    const art=a.tab===2?{'--wkr-art':cssUrl('weekend/meeting-'+a.image+'.webp'),backgroundPosition:'center 18%',backgroundSize:'cover'}
+      :a.tab===0?{'--wkr-art':cssUrl('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!,backgroundSize:'200% 200%'}
+      :{'--wkr-art':cssUrl('activity-cards/'+STUDY_ART[a.id]+'.webp'),backgroundPosition:'center',backgroundSize:'cover'};
+    return <section class="wkr wkr-room wkr-choose" data-stage="choose" data-pick={now.pick} style={{'--wkr-bg':bg}}>
+      {head}
+      {/* _todo: codex 문구 — 떨어진 주말의 두 카드 */}
+      <div class="wkr-two">
+        <article class="wkr-news">
+          <div class="wkr-art" style={art}/>
+          <div class="wkr-info"><small>소식</small><h2>{a.name}</h2><p>{v.news}</p>
+            <button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.go(x)})}}>나가 보기　→</button></div>
+        </article>
+        <article class="wkr-drill">
+          <div class="wkr-art" style={{'--wkr-art':cssUrl('activity-cards/T11.webp'),backgroundPosition:'center 30%',backgroundSize:'cover'}}/>
+          <div class="wkr-info"><small>{why.name}까지 {why.days}일</small><h2>보충 연습</h2>
+            <ul class="wkr-why" aria-label="지난 평가 본업 평균">
+              <li class="wkr-target">지난 평가 · 기준 {why.target}</li>
+              {why.skills.map(x=><li key={x.key} class={x.low?'is-low':''}>{x.label} <b>{x.value}</b>{x.low&&<span aria-label="모자람"> ▼</span>}</li>)}
+            </ul>
+            {why.tired.length>0&&<p class="wkr-tired">{why.tired.map(m=><MemberFace key={m.id} id={m.id} size={28} mood="down"/>)}<span>지친 멤버 · {why.tired.map(m=>m.name).join(' · ')}</span></p>}
+            <button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.drill(x)})}}>연습하기　→</button></div>
+        </article>
+      </div>
+      {mail}
+      <button class="wkr-skip" onClick={leave}>{toSunday?'일요일로':'월요일로'}</button>
     </section>;
   }
   const contacts=night?dayContacts(s).filter(c=>!c.read&&!(ticket&&c.room==='T20')):[];

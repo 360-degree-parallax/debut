@@ -51,7 +51,8 @@ it('토요일에 온 것은 저장에 고정되고, 답은 한 번만 반영된�
   expect(act.weekendRoom.night(s)).toBe(true);
 });
 
-it('방의 성장은 한 번에 두 배(DEC-207). 첫 주말 값은 그대로', ()=>{
+it('방의 성장은 한 번에 두 배(DEC-207). 첫 주말 가게 · 사람은 따로(DEC-230)', ()=>{
+  expect(R.weekendRoom.firstXp).toEqual({outing:.8,meeting:.9});
   expect(R.weekendRoom.xp).toEqual({outing:.4,meeting:.6,study:1});
   expect([R.weekPlan.outingXp,R.weekPlan.meetingXp,R.weekPlan.studyXp]).toEqual([.2,.3,.5]);
 });
