@@ -64,6 +64,7 @@ import { ResultBody } from './ResultCard';
 import { Room } from './Chat';
 import type { VnLine } from './vn-logic';
 import { pendingActivity } from '../core/activity';
+import { pendingScene } from '../core/activity-scenes';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode, type HomeLinks } from './DayHand';
 import { canResume, runWeek } from './week-run';
@@ -463,13 +464,13 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const repair = showAppointments && !promise ? currentRepair(s) : undefined;
   const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise s={s} scene={promise} run={run}/></Modal> :
     repair ? <Modal wide key={repair.key}><FandomRepair s={s} scene={repair} run={run}/></Modal> :
-    response ? <Modal wide key={response.key}><FandomResponse scene={response} s={s} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
+    response ? <Modal wide key={response.key}><FandomResponse scene={response} s={s} run={run}/></Modal> : field && <ProjectField key={field.job.day} scene={field} run={run}/>;
   const canRecap = tab !== 'store' && !placeDone && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
   const graduation = canRecap && !year ? concert(s,R) : undefined;
-  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
-  const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
+  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || pendingScene(s) || isBlocked());
+  const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) || pendingScene(s) ? <ActivityOverlay s={s} run={run} /> : null;
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
   // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
   const askLine = pick?.modal && !(pick.modal === 'evaluation' && openEval(s)?.month) ? morningAskLine(s) : null;
@@ -608,7 +609,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         : urgent
         ? placeView(urgent)
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
-        : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : fieldModal ?? (!chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />)}
+        : pendingActivity(s) || pendingScene(s) ? <ActivityOverlay s={s} run={run} /> : fieldModal ?? (!chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />)}
     </div>
   );
 }

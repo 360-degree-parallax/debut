@@ -6,6 +6,7 @@ import {missionName,missionEvidence} from '../core/mission-flow';
 import { activeBrand, brandOffer } from '../core/project-brand';
 import { assigned, castingEncounter, interveneCasting, contractKey, bookedDate, castingBrief, castingPlan, dates } from '../core/project-casting';
 import { useState } from 'preact/hooks';
+import { SCENES } from '../core/activity-scenes';
 import { projectAvailability, offersFor, quote, bookedMember, bookProject } from '../core/personal-settlement';
 import type { GameState, MonthReport } from '../core/model';
 import { cashSummary } from '../core/review';
@@ -91,24 +92,14 @@ export function CashReview({ book }: Pick<MonthReport,'book'>) {
 
 type Run = (f:(x:GameState)=>unknown)=>void;
 type ProjectProps={s:GameState;rep:MonthReport;run:Run};
-export function ProjectOffer(props:ProjectProps) {
-  const {s,rep}=props;
-  if(!rep.sheets?.length || rep.sheets.some(row=>!row.done)) return null;
-  const offers=offersFor(s,rep.month);
-  return <>{s.members.map(m=>{
-    const deal=activeBrand(s,rep.month,m.id);
-    return deal && <p key={m.id} class="rv-advice">{m.name} · 의류 전속 {deal.end===rep.month?'이번 달 만료':deal.end+'개월 차 말까지'} · 다른 분야는 참여 가능</p>;
-  })}
-    {offers.length>1 && <p class="rv-advice">제안이 두 건 왔어요. 날짜를 나눠 둘 다 맡거나 한 건만 확정해도 돼요.</p>}
-    {offers.map((offer,i)=><OfferCard {...props} key={offer.id} offer={offer} extra={i===1}/>)}</>;
-}
-function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<typeof offersFor>[number];extra:boolean}) {
+export function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<typeof offersFor>[number];extra:boolean}) {
   const [pick,setPick] = useState('');
   const [exclusive,setExclusive] = useState(false);
   const [preferred,setDay] = useState(dates[0]!);
   const booked=bookedMember(s,rep.month,extra);
   const taken=bookedMember(s,rep.month,!extra)?bookedDate(s,rep.month,!extra):undefined;
-  const day=preferred===taken?dates.find(d=>d!==taken)!:preferred;
+  const free=dates.filter(d=>d!==taken&&rep.month*R.idol.monthDays+d-1>s.day);
+  const day=free.includes(preferred)?preferred:free[0]??preferred;
   const member = s.members.find(m=>m.id===(booked??pick));
 
   const brief = castingBrief(s,rep.month,offer.id);
@@ -125,6 +116,7 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
   const message = s.inbox.find(m=>m.id===contractKey(rep.month,extra)+booked+':reply');
   const sender = s.members.find(m=>m.id===message?.from);
   const scene=booked && castingEncounter(s,rep.month,extra);
+  const past=(d:number)=>rep.month*R.idol.monthDays+d-1<=s.day; // DEC-220: 지난 날은 못 고름
   const dateLabel = (d:number) => 'DAY '+(rep.month*R.idol.monthDays+d);
   const available = member && !booked ? projectAvailability(s,rep.month,member.id,day,extra) : undefined;
   const alternative = available?.hard && member ? dates.find(d => d !== day && !projectAvailability(s,rep.month,member.id,d,extra).hard) : undefined;
@@ -161,15 +153,15 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
         {scene.chosen ? <div class="rv-response" role="status">
           <p><b>내 선택</b>　{scene.chosen.label}</p>
           {scene.chosen.lines.map(dialogueLine)}
-        </div> : !rep.closed && <div class="rv-intervene" role="group" aria-label="매니저의 선택">
+        </div> : !past(bookedDate(s,rep.month,extra)) && <div class="rv-intervene" role="group" aria-label="매니저의 선택">
           <b>어떻게 할까?</b>
           {scene.options.map(o=><button key={o.id} onClick={()=>run(x=>interveneCasting(x,rep.month,extra,o.id))}>{o.label}</button>)}
-          <small>한 번만 선택할 수 있어요. 선택 없이 닫아도 일정은 그대로예요.</small>
+          <small>한 번만 선택할 수 있어요. 고르지 않아도 일정은 그대로예요.</small>
         </div>}
       </details>}
     </> : <>
       <b>참여일 선택</b><p class="hint">확정하면 해당 주 일정표에 개인 일정으로 표시돼요.</p>
-      <div class="rv-dates">{dates.map(d=><button key={d} disabled={taken===d} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}{taken===d && ' · 마감'}</button>)}</div>
+      <div class="rv-dates">{dates.map(d=><button key={d} disabled={taken===d||past(d)} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}{(taken===d||past(d)) && ' · 마감'}</button>)}</div>
       <b>누구에게 맡길까요?</b>
       <div class="rv-project">{s.members.map(m=>{
         const lock=advert?activeBrand(s,rep.month+1,m.id):undefined;
@@ -194,7 +186,7 @@ function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnType<type
       </div>}
       <button class="primary wide" disabled={!member} onClick={()=>run(x=>bookProject(x,rep.month,pick,day,extra,exclusive))}>
         {member ? member.name+(available?.practice?' 연습 대신 참여 확정':exclusive?' 전속 계약 확정':' 참여 확정') : '참여할 멤버 한 명 선택'}</button></>}
-      <p class="hint">확정 후에는 바꿀 수 없어요. 건너뛰려면 확정하지 않고 노트북을 닫으세요.</p>
+      <p class="hint">{SCENES.casting.skip}</p>
     </>}
   </section>;
 }

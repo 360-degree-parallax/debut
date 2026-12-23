@@ -91,3 +91,4 @@
 .wrap.app .mx .po-msg .rel .chip { background:#ffffff14; color:#e6def7; border:1px solid #ffffff2e; }
 .wrap.app .mx .mx-card .mx-body { padding-bottom:16px; }
 .wrap.app .post.mx .mx-thread { padding-bottom:10px; }
+.post.mx .mx-due{margin:0;color:#ffc4f0;font-size:13px}

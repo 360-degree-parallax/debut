@@ -1,0 +1,68 @@
+/* DEC-220 활동기 화면. 바탕은 어두운 공식 톤(FANLIGHT), 흰 판 없음. */
+.ax { position: fixed; inset: 0; z-index: 90; overflow: hidden; container-type: size; background: #120c24; color: #fff; font-family: 'Noto Sans KR Variable', 'Noto Sans KR', sans-serif; word-break: keep-all; }
+.ax :where(p, h2, ul, li, ol, small) { margin: 0; padding: 0; list-style: none; }
+.ax :is(b, h2) { color: inherit; }
+.wrap.app .ax button, .ax button { font-family: inherit; color: #fff; margin: 0; box-shadow: none; }
+.ax-choices > * { position: absolute; box-sizing: border-box; }
+.ax button.ms-again { min-height: 44px; }
+.ax-bg { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
+.ax-stage { --u: min(100cqw / 993, 100cqh / 459); position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 993); height: calc(var(--u) * 459); transform: translate(-50%, -50%); }
+.ax-stage > * { position: absolute; box-sizing: border-box; }
+.ax-t { font-weight: 800; letter-spacing: -.03em; line-height: 1.36; text-shadow: 0 2px 16px #120c24; }
+.ax-t.soft { font-weight: 600; color: #d5c9ea; }
+.ax-t.mid { text-align: center; }
+.ax .ax-btn { border: 0; border-radius: 16px; padding: 0 10px; min-height: 44px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; background: #1b1235ee; box-shadow: 0 0 0 1.3px #ffffff50; cursor: pointer; display: grid; place-content: center; text-align: center; }
+.ax .ax-btn.on { background: linear-gradient(100deg, #7142ca, #9a5cf0); box-shadow: 0 0 0 1.5px #bafffc; }
+.ax .ax-btn:disabled { opacity: .5; cursor: default; }
+.ax .ax-btn small { display: block; font-size: .68em; font-weight: 600; color: #d5c9ea; }
+.ax-num { display: grid; white-space: nowrap; }
+.ax-num span { color: #d5c9ea; font-weight: 600; }
+.ax-num b { font-family: 'Space Grotesk Variable', 'Space Grotesk', 'Noto Sans KR Variable', sans-serif; font-weight: 700; }
+.ax-num b.mint { color: #bafffc; }
+.ax-num b.pink { color: #ffc4f0; }
+.ax-bubble { border-radius: 18px; padding: .55em .9em; background: #1b1235f0; box-shadow: 0 0 0 1.2px #ffffff45, 0 10px 24px #000a; font-weight: 700; line-height: 1.4; }
+.ax-bubble.on { background: #7142ca; box-shadow: 0 0 0 1.3px #bafffc; }
+.ax-bubble.me { background: linear-gradient(100deg, #7142ca, #9a5cf0); }
+.ax-bubble b { display: block; font-size: .75em; color: #bafffc; }
+.ax-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+
+/* 팬사인회 */
+.ax .ax-note { border: 0; text-align: left; border-radius: 14px; rotate: -4deg; padding: 1.1em 1.1em; background: linear-gradient(150deg, #3a2470, #241748); box-shadow: 0 0 0 2.4px #ffc4f0, 0 24px 44px #000c; font-weight: 700; line-height: 1.5; touch-action: none; cursor: grab; overflow: hidden; z-index: 5; }
+.ax .ax-note.dragging { cursor: grabbing; opacity: .92; }
+.ax .ax-member { border: 0; padding: 0; border-radius: 16px; overflow: hidden; background: #241748; box-shadow: 0 0 0 1.8px var(--c), 0 16px 30px #000b; cursor: pointer; }
+.ax .ax-member.on { box-shadow: 0 0 0 3px #bafffc, 0 0 34px #bafffc80; }
+.ax-member img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; pointer-events: none; }
+.ax-member span { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4em .7em .5em; font-weight: 800; text-align: left; background: linear-gradient(transparent, #120c24ee); }
+
+/* 촬영 */
+.ax-grid { pointer-events: none; background: linear-gradient(90deg, transparent calc(33.33% - 1px), #ffffff30 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), #ffffff30 66.66%, transparent calc(66.66% + 1px)), linear-gradient(transparent calc(33.33% - 1px), #ffffff30 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), #ffffff30 66.66%, transparent calc(66.66% + 1px)); }
+.ax button.ax-shutter { border: 0; border-radius: 50%; padding: 0; background: #fff; color: #120c24 !important; font-weight: 800; box-shadow: 0 0 0 5px #120c24, 0 0 0 8px #bafffc, 0 0 40px #bafffc90 !important; cursor: pointer; }
+.ax button.ax-shutter:disabled { opacity: .35; cursor: default; }
+.ax-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: ax-flash .55s ease-out forwards; z-index: 20; }
+@keyframes ax-flash { from { opacity: 1 } to { opacity: 0 } }
+.ax-photo { border: 6px solid #fff; border-bottom-width: 22px; background-size: cover; background-color: #241748; rotate: -3deg; box-shadow: 0 18px 34px #000c; }
+
+/* 공개된 날 · 결산 · 시상식 */
+.ax-screen-frame { background-size: cover; border: 8px solid #0d0819; border-radius: 12px; box-shadow: 0 0 0 2.5px #bafffc, 0 0 90px #9b7bf0a0; }
+.ax-polaroid { display: flex; align-items: flex-end; padding: .5em; border-radius: 12px; background-size: cover; box-shadow: 0 0 0 1.4px #ffffff50, 0 14px 30px #000c; font-weight: 800; text-shadow: 0 1px 8px #000; }
+.ax-chart { inset: 0; pointer-events: none; }
+.ax-dot { width: 14px; height: 14px; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 5px #bafffc; }
+.ax-rank { translate: -50% -100%; font-weight: 800; white-space: nowrap; text-shadow: 0 2px 14px #120c24; font-family: 'Space Grotesk Variable', 'Noto Sans KR Variable', sans-serif; }
+.ax-rank.best { color: #bafffc; }
+.ax-sheet { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: 8px; padding: 12px max(16px, 6vw); background: #120c24fa; }
+.ax-sheet > div { flex: 1; min-height: 0; overflow-y: auto; }
+.ax-sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ax-sheet td { padding: 6px 4px; border-bottom: 1px solid #ffffff22; background: transparent; color: #f4ecff; }
+.ax-sheet td:first-child { color: #bdb0d6; }
+.ax-sheet p { margin: 8px 0; font-size: 14px; line-height: 1.5; }
+.ax .ax-sheet button { position: static; min-height: 46px; border: 0; border-radius: 14px; font-weight: 800; background: linear-gradient(100deg, #7142ca, #9a5cf0); }
+.ax .ax-envelope { border: 0; padding: 0; border-radius: 18px; background: linear-gradient(160deg, #8a5cf0, #4b2c8c); box-shadow: 0 0 0 2px #bafffc, 0 0 90px #9b7bf090, 0 34px 60px #000d; rotate: -2deg; touch-action: pan-y; cursor: pointer; overflow: hidden; }
+.ax-envelope svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ax-envelope em { position: absolute; left: 50%; top: 56%; width: 2.4em; height: 2.4em; translate: -50% -50%; display: grid; place-items: center; border-radius: 50%; background: #120c24; box-shadow: 0 0 0 2.5px #bafffc; font-style: normal; font-weight: 700; }
+.ax-face { border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, var(--c), #1b1235); box-shadow: 0 0 0 2.5px var(--c), 0 6px 16px #000a; }
+.ax-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.ax .ms-again { position: absolute; z-index: 8; right: 12px; top: 10px; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .ax-flash { animation: none; opacity: 0; } }
+.ax .ax-member:disabled { opacity: .5; cursor: default; }
+.ax .ax-member.on:disabled { opacity: 1; }
+.ax .ax-bubble small { display: block; margin-top: 6px; font-size: .82em; opacity: .85; }

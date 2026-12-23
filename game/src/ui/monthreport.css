@@ -12,7 +12,6 @@
 .rp-screen { position: absolute; inset: 0; container-type: size; overflow: hidden; }
 /* 바깥의 section 모양(테두리 · 여백 · 바탕)을 걷음 */
 .wrap.app .modal-card .mbook.rp section.rp-screen { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
-.wrap.app .modal-card .mbook.rp section.rp-screen.rp-offer { padding: 10px; }
 .rp-stage { --u: min(100cqw / 993, 100cqh / 459); position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 993); height: calc(var(--u) * 459); transform: translate(-50%, -50%); }
 .rp-stage > * { position: absolute; box-sizing: border-box; }
 .rp-desk, .rp-office { position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; }
@@ -121,7 +120,6 @@
 
 /* 어두운 판: 첨부 · 정산 줄 · 정산 뒤 이야기 · 개인 활동 */
 .rp-layer { position: absolute; inset: 0; z-index: 20; display: flex; justify-content: center; padding: 10px; background: #0d0819d9; }
-.rp-offer { display: flex; justify-content: center; padding: 10px; background: var(--fl-night); }
 .rp-panel {
   --t-bg: #120c24; --t-surface: #241747; --t-surface-2: #1b1235; --t-text: #fff; --t-text-2: #d5c9ea; --t-muted: #b9abd8; --t-line: #ffffff22; --t-line-strong: #ffffff44;
   --card: #241747; --bg: #1b1235; --line: #ffffff22; --muted: #b9abd8; --p-text: #fff; --p-text-2: #d5c9ea; --p-surface: #241747; --p-warn-bg: #7142ca59;
@@ -144,8 +142,6 @@
 .wrap.app .modal-card .mbook.rp .rp-scroll button:not(.rp-btn):is([aria-pressed=true], .primary) { background: #7142ca; border-color: var(--fl-mint); }
 .wrap.app .modal-card .mbook.rp .rp-scroll button:not(.rp-btn):disabled { opacity: .5; }
 .wrap.app .modal-card .mbook.rp .rp-scroll :is(details, summary, article, section, .rv-panel, .rv-story, .mb-sum > div) { color: #fff; }
-.rp-offer .rp-act { flex: none; display: flex; justify-content: flex-end; }
-.wrap.app .modal-card .mbook.rp .rp-offer .rp-act button.rp-btn { width: 220px; }
 
 /* ── 정산 후 이야기: 정산 화면의 멤버 그림 위에 한 장씩 ── */
 .rp-news { background: #120c24; }
@@ -228,15 +224,6 @@
 .rv-intervene small{color:var(--t-muted)}
 .rv-response p:first-child{font-family:inherit;margin:0 0 12px}
 
-.rv-field{line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
-.rv-field h2{margin:4px 0 14px;font-size:1.24rem}
-.rv-field p{margin:8px 0;font-family:var(--font-serif)}
-.rv-field small{display:block;font-family:var(--font-num);color:var(--t-muted)}
-.rv-field-member{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:12px;background:var(--t-surface);border:1px solid var(--t-line-strong);border-radius:var(--r-sm)}
-.rv-field-member>div{min-width:0}
-.rv-field-member p{margin:3px 0 0}
-.rv-field button small{margin-top:4px}
-.rv-field .primary{min-height:44px}
 
 
 /* LINK 말풍선 · 답 버튼을 정산 물음 안에서 */

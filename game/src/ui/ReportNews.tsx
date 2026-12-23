@@ -6,7 +6,6 @@ import type { GameState, MonthReport } from '../core/model';
 import { settleStories } from '../core/review';
 import { firstDepositScene } from './milestones';
 import { DepositStage } from './Milestones';
-import { ProjectOffer } from './Review';
 import { depositArt, storyPath } from './StoryArt';
 import { memberColor } from './vn-logic';
 import { RT, Screen, at, fs, img } from './report-bits';
@@ -57,14 +56,4 @@ export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthRe
       </div>
     </Screen>
   );
-}
-
-export function ReportOffer({ s, rep, run, children }: { s: GameState; rep: MonthReport; run: Run; children: ComponentChildren }) {
-  return <section class="rp-screen rp-offer" aria-label={RT.offer}>
-    <div class="rp-panel">
-      <div class="rp-head"><b>{RT.offer}</b></div>
-      <div class="rp-scroll"><ProjectOffer key={rep.month} s={s} rep={rep} run={run} /></div>
-      {children}
-    </div>
-  </section>;
 }
