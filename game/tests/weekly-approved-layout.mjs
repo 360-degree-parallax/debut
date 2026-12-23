@@ -112,35 +112,46 @@ async function checkWeek(page,tag){
  const root=page.locator('.wkd.wb-overview:visible');
  assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),5);
  assert.match(await root.locator('.wkd-head h2').innerText(),/^\d+주차 일정$/);
+ // DEC-210: 돈 · 남은 날은 ☰ 메뉴, 목표 막대는 머리 줄, 멤버는 연습실 얼굴 표, 평일은 하루씩 다섯 장
+ await root.locator('.wkd-menu summary').click();
  assert.ok(await root.locator('.wkd-money').isVisible(),tag+' money');
- assert.ok(await root.locator('.wkd-goal').count()>=1,tag+' goal');
+ await root.locator('.wkd-menu summary').click();
+ assert.ok(await root.locator('.wkv-goals .wkv-goal').count()>=1,tag+' goal');
  const weekdays=root.locator('.wkd-card[data-block]');
- assert.equal(await weekdays.count(),3,tag+' three weekday blocks');
- assert.deepEqual(await weekdays.evaluateAll(els=>els.map(e=>e.getAttribute('data-day'))),['0','2','4'],tag+' 월·화 / 수·목 / 금 order');
+ assert.equal(await weekdays.count(),5,tag+' five weekdays');
+ assert.deepEqual(await weekdays.evaluateAll(els=>els.map(e=>e.getAttribute('data-day'))),['0','1','2','3','4'],tag+' 월~금 order');
  // DEC-203: 토 · 일 칸은 첫 주만
  const wk=await root.locator('.wkd-head h2').innerText();
  assert.equal(await root.locator('.wb-wcard').count(),/^1주차/.test(wk)?2:0,tag+' 토 · 일');
- const members=root.locator('.wkd-members li');
+ const members=root.locator('.wl-stage .wl-tag');
  assert.equal(await members.count(),4,tag+' four members');
  await reachable(weekdays,tag+' weekday card');
  if(await root.locator('.wb-wcard:enabled').count())await reachable(root.locator('.wb-wcard:enabled'),tag+' weekend card');
  await reachable(root.locator('.wkd-go'),tag+' week CTA');
  await reachable(root.locator('.wkd-menu summary'),tag+' menu',40);
  await apart(root.locator('.wkd-card'),tag+' cards');
- await apart(root.locator('.wkd-members li, .wkd-go'),tag+' footer');
- await apart(root.locator(':scope > .wkd-head, :scope > .wkd-goals, :scope > .wkd-week, :scope > .wkd-foot-row'),tag+' rows');
- assert.ok(await root.locator('.wkd-members li').evaluateAll(els=>els.every(e=>e.getBoundingClientRect().right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1)),tag+' member chips unclipped');
+ await apart(root.locator('.wl-stage .wl-tag, .wkd-go, .wkd-card'),tag+' members · cards · CTA');
+ await apart(root.locator(':scope > .wkd-head, :scope > .wkv-bottom'),tag+' rows');
+ assert.ok(await members.evaluateAll(els=>els.every(e=>{const b=e.getBoundingClientRect();return b.x>=-1&&b.right<=innerWidth+1})),tag+' member tags unclipped');
  const back=page.locator('.pickback:visible');
  await reachable(back,tag+' back to HOME',40);
  assert.ok(await root.locator('.wkd-head h2').evaluate((h,b)=>h.getBoundingClientRect().x>=b-1,await back.evaluate(e=>e.getBoundingClientRect().right)),tag+' title clear of back');
  await fit(page,'.wkd.wb-overview',tag+'-week');
- // 평일 카드 → 고르기 화면 → 뒤로
+ // 평일 카드 → 고르기 화면 → 뒤로. DEC-210: 혼자 · 둘이 · 넷이는 불빛 화면, 콘텐츠부터는 활동 카드
  await root.locator('.wkd-card[data-block]:enabled').first().click();
  const pick=page.locator('.wkd.wb-pick:visible');
  await pick.waitFor();
- await fit(page,'.wkd.wb-pick',tag+'-pick');
  await reachable(pick.locator('.wb-back'),tag+' pick back',40);
  await reachable(pick.locator('.wkd-tabs [role=tab]'),tag+' pick tabs',40);
+ for(const name of ['혼자','둘이','넷이']){
+  await pick.getByRole('tab',{name:new RegExp('^'+name)}).click();
+  await pick.locator('.wl-go .wb-cta').waitFor();
+  await fit(page,'.wkd.wb-pick',tag+'-pick-'+name);
+  await reachable(pick.locator('.wl-go .wb-cta'),tag+' '+name+' CTA');
+  await apart(pick.locator('.wl-bottom > .wl-panel, .wl-bottom > .wl-go'),tag+' '+name+' panels');
+ }
+ await pick.getByRole('tab',{name:'콘텐츠'}).click();
+ await fit(page,'.wkd.wb-pick',tag+'-pick');
  await reachable(pick.locator('.wkd-side .wb-cta'),tag+' pick CTA');
  await apart(pick.locator('.wkd-grid, .wkd-side'),tag+' pick columns');
  await pick.locator('.wb-back').click();

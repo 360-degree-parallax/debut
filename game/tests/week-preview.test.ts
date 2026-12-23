@@ -62,7 +62,7 @@ it('예상 결과에는 성장 한계 · 확률이 없다',()=>{
 it('숏폼 블록은 성공하면 데뷔 전 인기를 멤버 · 칸마다 올리고, 다른 길의 카메라 연습은 올리지 않는다',()=>{
   const s=setup(),w=fill(s,['camera','dorm','dorm']);
   const p=previewWeek(s,w,R,F);
-  const cells=2*2*s.members.length; // 이틀 · 오전 오후
+  const cells=2*s.members.length; // 하루 · 오전 오후
   expect(p.blocks[0]!.after.popularity-p.blocks[0]!.before.popularity).toBeCloseTo(R.weekBlocks.shortformPopularity*cells,5);
   const order={uid:'x',task:'train_variety',approach:'camera',members:[s.members[0]!.id]};
   const pop=(x:object)=>resolveTask(structuredClone(s),{...order,...x},600,new Rng(1),R,'success').event.deltas.filter(d=>d.kind==='group'&&d.key==='popularity');

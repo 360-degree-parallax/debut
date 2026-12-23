@@ -30,22 +30,25 @@ function setup(seed=3){
 }
 const plan=(s:ReturnType<typeof setup>,acts:string[])=>{
   let w=draft(s,R);
-  acts.forEach((id,b)=>{const r=assignBlock(s,w,R,b,id);expect(r.error,id).toBe('');w=r.next});
+  // 묶음 표기 셋 = 월·화 / 수·목 / 금. 고정 일정만 있는 날은 건너뜀
+  (acts.length===3?[acts[0]!,acts[0]!,acts[1]!,acts[1]!,acts[2]!]:acts).forEach((id,b)=>{
+    if(blockView(s,w,R,b).fixed)return;
+    const r=assignBlock(s,w,R,b,id);expect(r.error,id).toBe('');w=r.next});
   expect(saveEdit(s,draft(s,R),w,R)).toBe('');
   return s.studio!;
 };
 
-it('평일은 3블록, 블록 하나가 그 날짜들의 오전 · 오후를 같은 활동으로 채운다',()=>{
-  expect(BLOCKS.map(b=>b.days)).toEqual([[0,1],[2,3],[4]]);
+it('평일은 하루씩 다섯 칸, 한 칸이 그날 오전 · 오후를 같은 활동으로 채운다',()=>{
+  expect(BLOCKS.map(b=>b.days)).toEqual([[0],[1],[2],[3],[4]]);
   const s=setup(),w=plan(s,['practice','joint','dorm']);
   const cells=board(s,w,R);
   expect(cells.filter(c=>!c.fixed).length).toBeGreaterThan(4);
   for(const c of cells.filter(c=>!c.fixed||c.job?.task==='train_team4')){
     const b=BLOCKS.findIndex(x=>(x.days as readonly number[]).includes(c.day));
-    expect(actFor(s,R,c.job),c.label).toBe(['practice','joint','dorm'][b]);
+    expect(actFor(s,R,c.job),c.label).toBe(['practice','practice','joint','joint','dorm'][b]);
   }
   expect(blocksFilled(s,w,R)).toBe(true);
-  expect(blockView(s,w,R,2).label).toBe('금');
+  expect(blockView(s,w,R,4).label).toBe('금');
 });
 
 it('연습 한 번으로 네 명이 각자 저장된 종목을 연습한다(매력 = 매혹 축)',()=>{
@@ -81,7 +84,7 @@ it('도하만 매력 → 댄스: 취소하면 그대로, 저장하면 도하만 
 it('고정 칸은 블록 배정이 덮지 않는다',()=>{
   const s=setup();
   const w=draft(s,R);w.pinned=['1-pm'];
-  const r=assignBlock(s,w,R,0,'dorm');
+  const r=assignBlock(s,w,R,1,'dorm');
   expect(r.error).toBe('');
   expect(r.skipped.some(x=>x.includes('고정'))).toBe(true);
 });
@@ -201,17 +204,17 @@ it('일부 칸만 찬 블록은 빈칸 수와 확정이 막힌 이유를 보이�
   const s=freeFirstWeek();
   expect(s.day).toBe(0);
   let w=draft(s,R);
-  for(const [b,id] of [[1,'letter'],[2,'dorm']] as const){const r=assignBlock(s,w,R,b,id);expect(r.error).toBe('');w=r.next}
+  for(const [b,id] of [[1,'letter'],[2,'letter'],[3,'letter'],[4,'dorm']] as const){const r=assignBlock(s,w,R,b,id);expect(r.error).toBe('');w=r.next}
   expect(saveEdit(s,draft(s,R),w,R)).toBe('');
   w=draft(s,R);
-  const mt=blockView(s,w,R,0);
-  expect(mt.act).toBe('live'); // 카드에는 활동 이름이 보이지만
-  expect(mt.empty).toBe(3);    // 월 오후 · 화 오전 · 화 오후가 비어 있다
+  const mon=blockView(s,w,R,0);
+  expect(mon.act).toBe('live'); // 카드에는 활동 이름이 보이지만
+  expect(mon.empty).toBe(1);    // 월 오후가 비어 있다(화요일은 다른 칸)
   expect(blocksFilled(s,w,R)).toBe(false);
   const g=blockGaps(s,w,R);
   expect(g.gaps.map(v=>v.index)).toEqual([0]);
-  expect(g.reason).toContain('월 · 화 3칸');
-  const r=assignBlock(s,w,R,0,mt.act);
+  expect(g.reason).toContain('월 1칸');
+  const r=assignBlock(s,w,R,0,mon.act);
   expect(r.error).toBe('');
   expect(blocksFilled(s,r.next,R)).toBe(true);
   expect(blockGaps(s,r.next,R).reason).toBe('');

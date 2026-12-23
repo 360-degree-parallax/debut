@@ -172,6 +172,7 @@ for act,name,body in (re.match(r"(\w+)',cat:\d,name:'([^']+)',art:'[^']+',(.*)",
     if m:=re.fullmatch(r"fromDay\('(\w+)'\)",show):when=day(wb['fromDay']['value'][m.group(1)])+'부터'
     elif show=='workCardShown':when='공백기 · 작업 중인 곡이 있을 때'
     elif show=='()=>false':when='목록에서 숨김'
+    elif show=='s=>videoPairs(s).length>0':when='둘이 호흡이 처음 가득 찬 뒤'
     elif show=="(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid')":when='데뷔 후 · 중견 이상'
     else:raise ValueError('주간 블록 show 식 확인 '+act+' '+show)
     jobs=re.findall(r"'(\w+)','(\w+)'\)|task:'(\w+)',approach:'(\w+)'",body)

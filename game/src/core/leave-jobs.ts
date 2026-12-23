@@ -7,12 +7,14 @@ import {bundle} from './week-grid';
 /** 바뀐 것이 없으면 그대로, 남은 사람이 없으면 null. */
 function prune(job:Job,here:Set<string>):Job|null{
   const parts=[job,...(job.alongside??[])];
-  const kept=parts.filter(x=>x.members.every(id=>here.has(id)));
-  if(kept.length===parts.length)return job;
+  const stays=parts.filter(x=>x.members.every(id=>here.has(id)));
+  const alone=(x:Job)=>!!x.duoSync&&!here.has(x.duoSync.with);
+  if(stays.length===parts.length&&!stays.some(alone))return job;
+  const kept=stays.map(x=>alone(x)?{...x,duoSync:undefined}:x);
   const [first,...rest]=kept;
   if(!first)return null;
-  const alongside=rest.length?rest.map(({task,approach,members,shortform})=>({task,approach,members,...(shortform?{shortform}:{})})):undefined;
-  if(first===job)return {...job,alongside};
+  const alongside=rest.length?rest.map(({task,approach,members,shortform,duoSync})=>({task,approach,members,...(shortform?{shortform}:{}),...(duoSync?{duoSync}:{})})):undefined;
+  if(stays[0]===job)return {...job,alongside,duoSync:first.duoSync};
   // 대표 일이 빠지면 함께 하던 일 하나가 대표가 됨. 칸(오전 · 오후)과 지켜보기는 그대로.
   return {...first,alongside,...(job.half?{half:job.half}:{}),...(job.watch?{watch:true}:{})};
 }
@@ -21,7 +23,7 @@ function prune(job:Job,here:Set<string>):Job|null{
 export function pruneLeft(s:GameState,w:{calendar:Record<number,Job>;afternoons?:Record<number,Job>;jobs:Job[]},from:number,current:boolean):Job[]{
   const here=new Set(s.members.map(m=>m.id)),cleared:Job[]=[];
   const fix=(job:Job)=>{
-    if(bundle(job).every(x=>x.members.every(id=>here.has(id))))return job;
+    if(bundle(job).every(x=>x.members.every(id=>here.has(id))&&(!x.duoSync||here.has(x.duoSync.with))))return job;
     const next=prune(job,here);
     if(!next)cleared.push(job);
     return next;
