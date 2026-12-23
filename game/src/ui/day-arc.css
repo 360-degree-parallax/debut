@@ -60,7 +60,7 @@
 .wrap.app .arc button.arc-note{display:flex;align-items:center;gap:5px;flex:0 1 auto;height:44px;max-width:44%;padding:0 12px;border-radius:14px;border:0;background:#1b1235c4;box-shadow:0 0 0 1px #ffffff38;color:#fff;font-size:var(--min);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px}
 .wrap.app .arc button.arc-note:is([data-chip=talk],[data-chip=post]){flex:none;max-width:none;box-shadow:0 0 0 1px var(--fl-coral)}
 /* 급한 칩이 있으면 「살필 일」은 얼굴 둘만(얼굴이 없을 때는 글 그대로) */
-.wrap.app .arc .arc-news:has([data-chip=talk],[data-chip=post]) .k-risk .fcrop~span{display:none}
+.wrap.app .arc .arc-news:has([data-chip=talk],[data-chip=post]) .k-risk .fcrop:has(img)~span{display:none}
 .wrap.app .arc .arc-news:has([data-chip=talk],[data-chip=post]) .k-risk .fcrop:nth-of-type(n+3){display:none}
 .wrap.app .arc .arc-news:has([data-chip=talk],[data-chip=post]) button.arc-note{min-width:44px}
 .wrap.app .arc button.arc-note.k-risk{display:flex;gap:2px;flex:none;max-width:none;box-shadow:0 0 0 1px var(--fl-coral)}
