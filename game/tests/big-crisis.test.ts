@@ -1,6 +1,5 @@
 // DEC-221 운동대회 · 가면 노래 · 떠나려는 멤버 · 회사 결정: 화면만 바꿈. 같은 씨앗 = 같은 값(중간 저장 · 옛 저장 포함), 그림 파일이 있음.
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { airMasked, annualView, answerLeak, answerMasked, answerSports, devAnnual, devMaskedStage, devSportsEnd, pendingAnnual, recordMasked, runSports } from '../src/core/annual';
 import { devOpenExit, exitMoney, exitTalk, exitView } from '../src/core/exit';
@@ -9,6 +8,8 @@ import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
 import type { GameState } from '../src/core/model';
 
+const SRC = import.meta.glob(['../src/ui/big/{Exit,Masked,Sports}.tsx', '../src/ui/Company.tsx'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+const FILES = Object.keys(import.meta.glob(['../public/art/{story,link-live,cards}/**/*.webp', '../public/scene/**/*.webp'])).map((f) => f.replace('../public/', ''));
 const game = (seed = 5) => { const s = newGame(seed, F.memberIds, R, F); s.day = 100; s.company.debutDay = 0; return s; };
 const again = (s: GameState) => deserialize(serialize(s));
 const values = (s: GameState) => ({ m: s.members.map((m) => m.state), g: s.group, c: s.company.balance, rel: s.rel.mgr });
@@ -68,11 +69,10 @@ describe('DEC-221 큰 무대와 위기', () => {
   });
 
   it('새 화면이 쓰는 그림이 모두 있음', () => {
-    const dir = 'src/ui/big/';
-    const src = ['Exit.tsx', 'Masked.tsx', 'Sports.tsx', '../Company.tsx'].map((f) => readFileSync(dir + f, 'utf8')).join('\n');
-    const paths = [...src.matchAll(/'((?:art|scene)\/[\w/.-]+\.webp)'/g)].map((m) => m[1]!);
+    expect(Object.keys(SRC)).toHaveLength(4);
+    const paths = [...Object.values(SRC).join('\n').matchAll(/'((?:art|scene)\/[\w/.-]+\.webp)'/g)].map((m) => m[1]!);
     expect(paths.length).toBeGreaterThan(5);
-    for (const p of paths) expect(existsSync('public/' + p), p).toBe(true);
-    for (const id of ['T01', 'T02', 'T03', 'T20']) for (const p of [`art/story/settle-${id}.webp`, `art/link-live/${id}.webp`]) expect(existsSync('public/' + p), p).toBe(true);
+    for (const p of paths) expect(FILES, p).toContain(p);
+    for (const id of ['T01', 'T02', 'T03', 'T20']) for (const p of [`art/story/settle-${id}.webp`, `art/link-live/${id}.webp`]) expect(FILES, p).toContain(p);
   });
 });
