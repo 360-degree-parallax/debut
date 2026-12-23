@@ -26,10 +26,16 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 /** 멤버에게 지금 있는 물음: 적자면 있는 장면의 말(review.json), 아니면 화면 글 자리(report-ui.json _todo). */
 export const askLineOf = (sh: SettleSheet) => (sh.result < 0 ? scenes.minus[1]!.replace(/^“|”$/g, '') : RT.askSettle);
 
-export function ReportSettle({ s, rep, run, chip, foot }: { s: GameState; rep: MonthReport; run: Run; chip: preact.ComponentChildren; foot: (cls?: string, disabled?: boolean) => preact.ComponentChildren }) {
+export function ReportSettle({ s, rep, run, chip, foot }: { s: GameState; rep: MonthReport; run: Run; chip: preact.ComponentChildren; foot: (cls?: string, blocked?: () => void) => preact.ComponentChildren }) {
   const rows = rep.sheets ?? [];
   const pending = pendingSheets(rep);
   const [open, setOpen] = useState<{ id: string; ask: boolean }>();
+  // 말풍선은 아직 답하지 않은 첫 사람 한 명만(네 명이 같은 말을 동시에 하지 않게). 나머지는 테두리 빛
+  const speaker = rows.find((r) => !r.done)?.member;
+  const [flash, setFlash] = useState(0);
+  const point = () => { play('tap'); setFlash((n) => n + 1); };
+  // 반짝임은 한 번만: 움직임 줄이기(애니메이션 없음)에서도 잠깐 보였다가 걷히게 시간으로 지움
+  useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(0), 700); return () => clearTimeout(id); }, [flash]);
   const paid = rows.some((r) => r.done && r.paid > 0);
   useEffect(() => { if (!paid) return; const id = setTimeout(() => play('coin'), 260); return () => clearTimeout(id); }, [paid]);
   const sh = rows.find((r) => r.member === open?.id);
@@ -43,14 +49,15 @@ export function ReportSettle({ s, rep, run, chip, foot }: { s: GameState; rep: M
           return <button key={r.member} class={`rp-btn rp-col${wait ? ' pending' : ''}`} data-member={r.member} onClick={() => { play('tap'); setOpen({ id: r.member, ask: wait }); }}
             style={{ backgroundImage: `linear-gradient(transparent 46%,${color}66 70%,#120c24f7 94%)${src ? ',' + img(src) : ''}` }}>
             {!src && <span class="rp-noart"><MemberFace id={r.member} size={120} /></span>}
-            {wait && <span class="rp-bubble" style={{ fontSize: fs(17) }}>{askLineOf(r)}</span>}
+            {wait && flash > 0 && <span key={flash} class="rp-flash" aria-hidden="true" />}
+            {r.member === speaker && <span class="rp-bubble" style={{ fontSize: fs(17) }}>{askLineOf(r)}</span>}
             <span class="rp-who" style={{ fontSize: fs(20) }}>{nameOf(s, r.member)}{wait && r.result > 0 && <small>{RT.expected}</small>}</span>
             <span class={`rp-money${value === RT.carried ? ' later' : ''}`} style={{ fontSize: fs(value === RT.carried ? 27 : 34) }}>{value}</span>
           </button>;
         })}
       </div>
       <div class="rp-corner">{chip}</div>
-      {pending > 0 ? <p class="rp-locked" style={{ fontSize: fs(14) }}>{U.settleLocked}</p> : foot('rp-next')}
+      {foot('rp-next', pending > 0 ? point : undefined)}
       {sh && <Sheet key={sh.member} s={s} rep={rep} sh={sh} run={run} ask={open!.ask} close={() => setOpen(undefined)} />}
     </section>
   );

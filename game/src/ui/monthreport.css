@@ -55,9 +55,10 @@
 /* 실행 버튼 · 작은 버튼 */
 .wrap.app .modal-card .mbook.rp .rp-act button.rp-btn { display: flex; align-items: center; justify-content: center; gap: .8em; min-height: 44px; font-size: max(calc(var(--u) * 18), var(--rp-min)); font-weight: 800; background: var(--fl-action); color: #fff; box-shadow: 0 0 0 1.5px var(--fl-mint); white-space: nowrap; }
 .wrap.app .modal-card .mbook.rp .rp-act button.rp-btn:disabled { background: #1b1235d9; color: #a99bc9; box-shadow: 0 0 0 1.5px #ffffff2e; }
-.wrap.app .modal-card .mbook.rp button.rp-btn.rp-ghost, .wrap.app .modal-card .mbook.rp button.rp-btn.rp-chip { background: #1b1235e6; box-shadow: 0 0 0 1.2px #ffffff40; color: #e9e0ff; font-size: var(--rp-min); font-weight: 700; white-space: nowrap; }
-.wrap.app .modal-card .mbook.rp button.rp-btn.rp-chip { position: relative; width: 100%; height: 100%; border-radius: 99px; }
-.rp-chip::after { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
+.wrap.app .modal-card .mbook.rp button.rp-btn.rp-ghost { background: #1b1235e6; box-shadow: 0 0 0 1.2px #ffffff40; color: #e9e0ff; font-size: var(--rp-min); font-weight: 700; white-space: nowrap; }
+/* 첨부: 누르는 칸은 44px, 보이는 알약은 제목 줄 높이 */
+.wrap.app .modal-card .mbook.rp button.rp-btn.rp-chip { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.rp-chip > span { position: relative; padding: .12em .8em; border-radius: 99px; background: #241747; box-shadow: 0 0 0 1.2px #ffffff40; color: #e9e0ff; font-size: var(--rp-min); font-weight: 700; white-space: nowrap; }
 .rp-chip i { position: absolute; right: -2px; top: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--fl-pink); }
 .rp-next, .rp-corner { position: absolute; z-index: 9; }
 .rp-stage > .rp-next { right: calc(var(--u) * 16); top: calc(var(--u) * 12); width: calc(var(--u) * 150); height: max(calc(var(--u) * 46), 44px); }
@@ -101,9 +102,13 @@
 .rp-who small { margin-left: 8px; font-size: var(--rp-min); font-weight: 600; color: #d5c9ea; }
 .rp-money { position: absolute; left: calc(var(--u) * 22); bottom: calc(var(--u) * 24); font-weight: 900; letter-spacing: -.04em; white-space: nowrap; color: var(--fl-mint); text-shadow: 0 2px 16px #120c24; }
 .rp-money.later { color: var(--fl-pink); }
-.rp-settle > .rp-corner { left: 10px; top: 8px; width: 76px; height: 34px; }
+.rp-settle > .rp-corner { left: 10px; top: 4px; width: 76px; height: 44px; }
 .rp-settle > .rp-next { right: 10px; top: 8px; width: max(calc(var(--u) * 150), 118px); height: 44px; }
-.rp-locked { position: absolute; z-index: 9; right: 10px; top: 8px; padding: 6px 12px; border-radius: 99px; background: #120c24e6; font-weight: 700; color: #e9e0ff; }
+.wrap.app .modal-card .mbook.rp .rp-act button.rp-btn[aria-disabled=true] { background: #1b1235d9; color: #a99bc9; box-shadow: 0 0 0 1.5px #ffffff2e; }
+/* 「다음」을 눌렀는데 답이 남았을 때: 답할 사람 칸이 한 번 반짝 */
+.rp-flash { position: absolute; inset: 0; pointer-events: none; background: #bafffc59; box-shadow: inset 0 0 0 6px var(--fl-mint); opacity: 0; animation: rp-flash .7s ease-out 1; }
+@keyframes rp-flash { 20% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rp-flash { opacity: .8; } }
 
 /* 새 사원증 */
 .rp-idcard { z-index: 6; border-radius: calc(var(--u) * 16); background-size: auto 118%; background-position: 46% 60%; background-repeat: no-repeat; box-shadow: 0 0 0 2px var(--fl-mint), 0 0 30px #bafffc80, 0 18px 38px #000c; }

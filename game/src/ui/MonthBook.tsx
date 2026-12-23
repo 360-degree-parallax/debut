@@ -51,9 +51,10 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
   const following = step === 'stamp' ? route[0] : at0 >= 0 ? route[at0 + 1] : undefined;
   const nextLabel = following ? RT.next : rows.length ? '유형 확인 후 닫기' : '노트북 닫기';
   const next = () => { play('tap'); if (following) setStep(following); else if (rows.length) setTypes(true); else close(); };
-  const foot = (cls = 'rp-next', disabled = false) => <div class={'rp-act mr-act ' + cls}>
-    <button class="rp-btn primary wide" disabled={disabled} onClick={next}>{nextLabel}</button></div>;
-  const chip = <button class="rp-btn rp-chip" onClick={() => { play('tap'); setAttach(true); }}>{U.attach}{rep.notes.length > 0 && <i aria-hidden="true" />}</button>;
+  // blocked: 아직 넘어갈 수 없을 때. 버튼은 흐리게 두고, 누르면 무엇이 남았는지 화면이 알려 줌
+  const foot = (cls = 'rp-next', blocked?: () => void) => <div class={'rp-act mr-act ' + cls}>
+    <button class="rp-btn primary wide" aria-disabled={blocked ? 'true' : undefined} title={blocked ? U.settleLocked : undefined} onClick={blocked ?? next}>{nextLabel}</button></div>;
+  const chip = <button class="rp-btn rp-chip" onClick={() => { play('tap'); setAttach(true); }}><span>{U.attach}{rep.notes.length > 0 && <i aria-hidden="true" />}</span></button>;
 
   return (
     <div class="mbook mr rp" aria-label={U.title}>
@@ -113,7 +114,7 @@ function Pick({ s, rep, topics, count, picks, setPicks, chip, go }: PickProps) {
       <div class="rp-board" style={at(34, 34, 520, 398, -1.6)} />
       <h2 class="rp-title" style={{ ...at(58, 44), fontSize: fs(23) }}>{title(rep)}</h2>
       <p class="rp-dots" style={at(384, 52)} aria-label={`${picks.length} / ${count}`}>{Array.from({ length: count }, (_, i) => <i key={i} class={i < picks.length ? 'on' : ''} />)}</p>
-      <div style={{ ...at(462, 36, 76), height: "max(calc(var(--u) * 42), 44px)" }} class="rp-place">{chip}</div>
+      <div style={{ ...at(452, 58, 76), height: 'max(calc(var(--u) * 44), 44px)', transform: 'translateY(-50%)' }} class="rp-place">{chip}</div>
       {Array.from({ length: count }, (_, i) => {
         const p = picks[i], [x, y, w, h] = boxes[i]!;
         if (!p) return <div key={'e' + i} class="rp-slot" style={at(x, y, w, h, -1.6)} />;
@@ -152,7 +153,7 @@ function Pick({ s, rep, topics, count, picks, setPicks, chip, go }: PickProps) {
 }
 
 // ── 대표의 질문(XB1x) ──────────────────────────────
-const ceoSrc = (stamp?: 'ok' | 'hold' | 'no') => RUI.ceo[stamp ?? 'ok'];
+const ceoSrc = (stamp?: 'ok' | 'hold' | 'no') => RUI.ceo[stamp ?? 'ask'];
 
 function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthReport; topics: TopicView[]; picks: ReportPick[]; back: () => void; hand: (k: TopicKind) => void }) {
   const [lit, setLit] = useState<TopicKind>();
@@ -186,7 +187,7 @@ function Stamp({ s, rep, chip, children }: { s: GameState; rep: MonthReport; chi
     <Screen cls={`rp-stampview st-${sub?.stamp ?? 'none'}`} label={(sub ? U.stamped : U.title)!} bg={<Desk />}>
       <div class="rp-board mr-sheet" style={at(34, 34, 520, 398, -1.6)} />
       <h2 class="rp-title" style={{ ...at(58, 44), fontSize: fs(23) }}>{title(rep)}</h2>
-      <div style={{ ...at(462, 36, 76), height: "max(calc(var(--u) * 42), 44px)" }} class="rp-place">{chip}</div>
+      <div style={{ ...at(452, 58, 76), height: 'max(calc(var(--u) * 44), 44px)', transform: 'translateY(-50%)' }} class="rp-place">{chip}</div>
       {sub?.lines.map((l, i) => {
         const [x, y, w, h] = SLOTS[i]!, a = artOf(s, rep, l.kind);
         return <article key={l.kind} class={`rp-photo placed ${i ? 'small' : 'big'}`} style={{ ...at(x, y, w, h, -1.6), ...photo(a.src, a.pos) }}>

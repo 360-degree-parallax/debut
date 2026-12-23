@@ -1,5 +1,5 @@
 {
-  "_about": "DEC-217 「대표에게 보고」 화면(사진 세 장 · 대표의 질문 · 도장 · 정산서 · 새 사원증)의 화면 틀 글과 그림 표. _todo 는 Codex가 다듬을 새 글(시안 글 또는 자리글 초안). art = 꼭지 종류 × 결과 톤 → public 기준 그림(나쁨에는 웃는 얼굴을 쓰지 않음). ceo = 도장별 대표 그림(표정 그림이 오면 여기만 바꿈).",
+  "_about": "DEC-217 「대표에게 보고」 화면(사진 세 장 · 대표의 질문 · 도장 · 정산서 · 새 사원증)의 화면 틀 글과 그림 표. _todo 는 Codex가 다듬을 새 글(시안 글 또는 자리글 초안). art = 꼭지 종류 × 결과 톤 → public 기준 그림(나쁨에는 웃는 얼굴을 쓰지 않음). ceo = 대표 표정(V2.1): 질문 = 보통 A0 · 승인 = 옅은 웃음 A1 · 보류 = 눈 내리깔고 생각 B3 · 반려 = 굳은 얼굴 B2.",
   "_todo": "codex",
   "status": "가안",
   "text": {
@@ -20,9 +20,10 @@
     "noMemo": "이번 달 메모는 없어요."
   },
   "ceo": {
-    "ok": "roster/pixel/vn-1221/ceo.png",
-    "hold": "roster/pixel/vn-1221/ceo.png",
-    "no": "roster/pixel/vn-1221/ceo.png"
+    "ask": "roster/pixel/vn-v21/ceo-A0.webp",
+    "ok": "roster/pixel/vn-v21/ceo-A1.webp",
+    "hold": "roster/pixel/vn-v21/ceo-B3.webp",
+    "no": "roster/pixel/vn-v21/ceo-B2.webp"
   },
   "desk": "art/story/w96.webp",
   "office": "scene/portrait/ceo-office.webp",
