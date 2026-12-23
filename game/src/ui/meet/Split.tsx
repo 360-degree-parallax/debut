@@ -36,13 +36,14 @@ export function Split({ sides, on, pick }: { sides: Side[]; on: number; pick: (i
             onClick={() => pick(i)} />
         );
       })}
+      <div class={'split-shade' + (on && on === sides.length - 1 ? ' right' : '')} aria-hidden="true" />
       <svg class="split-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         {c.slice(1, -1).map((v, i) => <line key={i} x1={v + s / 2} y1="0" x2={v - s / 2} y2="100" />)}
       </svg>
       {sides.map((side, i) => {
         const a = c[i]!, b = c[i + 1]!;
         return i === on
-          ? <div key={side.id} class="split-big" data-on={side.id} style={{ left: `calc(${clamp(a + s / 2 - (i ? 6 : 0))}% + ${px(36)})` }}>{side.big}</div>
+          ? <div key={side.id} class={'split-big' + (i && i === sides.length - 1 ? ' last' : '')} data-on={side.id} style={{ left: `calc(${clamp(a + s / 2 - (i ? 6 : 0))}% + ${px(36)})` }}>{side.big}</div>
           : <div key={side.id} class="split-small" style={{ left: clamp(a) + '%', width: clamp(b) - clamp(a) + '%' }}>{side.small}</div>;
       })}
     </div>

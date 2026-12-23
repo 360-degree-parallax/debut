@@ -1539,6 +1539,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(450);
     await rec('데뷔곡 데모 회의(고름)');
     await page.locator('.song-ok').click();
+    if (await page.locator('[data-ask]').count()) await page.locator('[data-confirm]').click();
     await page.waitForTimeout(80);
     await rec(await page.locator('[data-step="arrange-talk"]').count() ? '데뷔곡 편곡 확인(대화)' : '데뷔곡 편곡(안 열림)');
     await talkThrough('arrange');
@@ -1547,6 +1548,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(450);
     await rec('데뷔곡 편곡 확인(수정 고름)');
     await page.locator('.song-ok').click();
+    if (await page.locator('[data-ask]').count()) await page.locator('[data-confirm]').click();
     await page.waitForTimeout(80);
     if (await page.locator('.meet-role').count()) { // 이어서 역할 회의(노래 줄에 첫 소절 · 엔딩 · 화음까지)
       await rec('데뷔곡 → 역할 회의');
@@ -1600,9 +1602,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('[data-step="concept"]').count() ? '콘셉트 회의(카드)' : '콘셉트 회의(카드 안 보임)');
     await page.locator('.cc-thumb').nth(1).click();
     await rec('콘셉트 회의(다른 카드)');
+    await page.locator('[data-menu]').click();
     await page.locator('[data-records]').click();
     await rec('콘셉트 회의(기록)');
     await page.locator('[data-sheet] [data-close]').click();
+    await page.locator('[data-menu]').click();
     await page.locator('[data-edit]').click();
     await rec('콘셉트 회의(수정)');
     await page.locator('[data-cancel]').click();

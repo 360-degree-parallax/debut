@@ -33,7 +33,10 @@
       "ok": "결재",
       "hold": "보류",
       "no": "반려"
-    }
+    },
+    "more": "자세히",
+    "records": "회의 기록",
+    "menu": "더 보기"
   },
   "fandom": {
     "_todo": "codex",

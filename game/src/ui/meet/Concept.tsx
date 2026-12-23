@@ -66,6 +66,7 @@ function Cards({ s, v, call, err, clash }: { s: GameState; v: ConceptMeetingView
   const shown = v.cards.filter((c) => !(c.extra && v.extraClosed));
   const [picked, setPicked] = useState(() => (b && shown.some((c) => c.id === b.active) ? b.active : (shown.find((c) => c.recommended) ?? shown[0]!).id));
   const [sheet, setSheet] = useState<'records' | 'edit' | null>(null);
+  const [menu, setMenu] = useState(false);
   const card = shown.find((c) => c.id === picked) ?? shown[0]!;
   const id = card.id;
   const base = b?.originals[id];
@@ -86,18 +87,23 @@ function Cards({ s, v, call, err, clash }: { s: GameState; v: ConceptMeetingView
         {saved && <span class="cc-kicker">〈{saved.name}〉　{saved.visual}</span>}
         <h2 class="cc-title">{card.name}</h2>
         <p class="cc-desc">{card.song}</p>
-        <p class="cc-risk">위험: {card.risk}</p>
         <p class="cc-mood">{card.mood.map((m) => <span key={m}>{m}</span>)}
           {card.ceo && <span class="cc-tag">대표가 미는 카드</span>}
           {card.recommended && <span class="cc-tag">{v.recommendText}</span>}
           {card.extra && <span class="cc-tag">{BUDGET_TEXT.ui.extraTag}</span>}
+          <span class="cc-danger">위험: {card.risk}</span>
         </p>
         {locked && <p class="cc-risk" data-lock>{budgetLock(s)}</p>}
         {err && <p class="cc-risk" role="alert">{err}</p>}
       </div>
       <div class="cc-side" style={top(560, 14, 400)}>
-        {b && <button type="button" class="m-chip" data-edit onClick={() => setSheet('edit')}>수정하기</button>}
-        <button type="button" class="m-chip" data-records onClick={() => setSheet('records')}>회의 기록과 멤버 의견</button>
+        {menu && <>
+          {b && <button type="button" class="m-chip" data-edit onClick={() => { setMenu(false); setSheet('edit'); }}>수정하기</button>}
+          <button type="button" class="m-chip" data-records onClick={() => { setMenu(false); setSheet('records'); }}>{W.records}</button>
+        </>}
+        <button type="button" class="m-chip cc-menu" data-menu aria-label={W.menu} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" /></svg>
+        </button>
       </div>
       {shown.map((c, n) => {
         const a = b?.drafts[c.id] ?? b?.originals[c.id];
@@ -191,6 +197,10 @@ function Conflict({ s, v, run, clash, set, err, setErr }: { s: GameState; v: Con
   const ab = (id: string) => mt?.board?.drafts[id] ?? mt?.board?.originals[id];
   const picture = (id: string) => artOf[ab(id) ? look(ab(id)!).family : id]!;
   // 말하는 멤버: 내 카드를 원하는 사람(없으면 멤버 다수 카드를 원하는 사람)
+  const draft = mt?.board?.drafts[clash.card];
+  const revised = !!draft && draft.visual !== mt?.board?.originals[clash.card]?.visual;
+  const canPush = revised || (clash.card !== mt?.ceoPick && clash.card !== v.membersPickId);
+  const ways = [['ceo', W.ceoWay], ['members', '멤버 뜻 전하기'], ...(canPush ? [['push', W.mine]] as const : [])] as const;
   const fan = chosen.wantedIds[0] ?? v.cards.find((c) => c.id === v.membersPickId)?.wantedIds[0] ?? s.members[0]!.id;
   const back = s.members.find((m) => m.id !== fan && !chosen.wantedIds.includes(m.id))?.id ?? s.members.find((m) => m.id !== fan)?.id;
   const chat = s.chat?.threads.find((t) => t.id === mt?.thread)?.lines ?? [];
@@ -212,9 +222,9 @@ function Conflict({ s, v, run, clash, set, err, setErr }: { s: GameState; v: Con
   );
   return (
     <Stage label="콘셉트 회의" kind="conflict" attrs={{ 'data-step': 'conflict' }} bg={`linear-gradient(#1a0f3a90, #120c24d8), ${art(ROOM.art.office)} 92% 50% / cover`}>
-      <img class="cf-art" src={portraitUrl(ROOM.art.ceo)} alt={FW.roles.ceo} style={{ ...top(-70, 60, 400, 400), filter: 'drop-shadow(0 0 34px #7142ca90)' }} />
+      <img class="cf-art" src={portraitUrl(bust('ceo'))} alt={FW.roles.ceo} style={{ ...top(-70, 60, 400, 400), filter: 'drop-shadow(0 0 34px #7142ca90)' }} />
       <img class="cf-art" src={portraitUrl(bust(fan))} alt="" style={top(700, 120, 340, 340)} />
-      {back && <img class="cf-art" src={portraitUrl(bust(back))} alt="" style={{ ...top(604, 190, 270, 270), filter: 'brightness(.75)' }} />}
+      {back && <img class="cf-art" src={portraitUrl(bust(back))} alt="" style={{ ...top(604, 180, 280, 280), filter: 'brightness(.92)' }} />}
       {other ? card(other, 292, 50, 200, 236, -5, false, '50% 40%') : null}
       {card(chosen, other ? 478 : 385, 32, 220, 260, 3, true, '76% 30%')}
       <div class="cf-fade" style={{ position: 'absolute', height: px(139) }} />
@@ -225,10 +235,11 @@ function Conflict({ s, v, run, clash, set, err, setErr }: { s: GameState; v: Con
         <div class="cf-say" style={top(58, 34, 204)}><b>{FW.roles.ceo}</b>{ceoSays}</div>
         <div class="cf-say" style={top(752, 40, 212)}><b>{s.members.find((m) => m.id === fan)?.name}</b>{fanSays}</div>
         <button type="button" class="m-chip" data-back style={low(40, 392, 30)} onClick={() => set(null)}>{W.back}</button>
-        <button type="button" class="m-go off" data-how="ceo" style={low(254, 378, 56, 200)} onClick={() => pick('ceo')}>{W.ceoWay}</button>
-        <button type="button" class="m-go" data-how="members" style={low(476, 378, 56, 230)} onClick={() => pick('members')}>멤버 뜻 전하기</button>
-        <button type="button" class="m-go off" data-how="push" style={low(728, 378, 56, 220)} onClick={() => pick('push')}>{W.mine}</button>
-        {([['ceo', 254, 200], ['members', 476, 230], ['push', 728, 220]] as const).map(([how, x, w]) => <p key={how} class="cf-hint" style={low(x, 318, 56, w)}><Fx text={conceptHint(s, how, how === 'push' ? clash.card : null, R)} /></p>)}
+        <div class="cf-ways" style={low(112, 366, 80, 852)}>
+          {ways.map(([how, name]) => <button type="button" key={how} class={'m-go' + (how === 'members' ? '' : ' off')} data-how={how} onClick={() => pick(how)}>
+            <span>{name}</span><Fx text={conceptHint(s, how, how === 'push' ? clash.card : null, R)} />
+          </button>)}
+        </div>
         {err && <p class="ln-miss err" role="alert" style={low(300, 290, 26, 400)}>{err}</p>}
       </>}
     </Stage>
@@ -239,7 +250,7 @@ function Conflict({ s, v, run, clash, set, err, setErr }: { s: GameState; v: Con
 function Stamped({ stamp, close }: { stamp: { kind: StampKind; lines: string[] }; close: () => void }) {
   return (
     <Stage label="콘셉트 회의" kind="stamp" attrs={{ 'data-step': 'stamp', 'data-stamp': stamp.kind }} bg={`linear-gradient(#120c24a0, #120c24f0), ${art(ROOM.art.office)} 92% 50% / cover`}>
-      <img class="cf-art" src={portraitUrl(ROOM.art.ceo)} alt={FW.roles.ceo} style={top(586, 56, 403, 403)} />
+      <img class="cf-art" src={portraitUrl(bust('ceo'))} alt={FW.roles.ceo} style={top(586, 56, 403, 403)} />
       <div style={top(180, 92, 140, 140)}><Stamp kind={stamp.kind}>{W.stamp[stamp.kind]}</Stamp></div>
       <div class="cf-fade" style={{ position: 'absolute', height: px(159) }} />
       <div class="bd-memo" style={low(60, 290, 150, 640)}>{stamp.lines.map((l, i) => <p key={i}>{say(l)}</p>)}</div>
@@ -322,6 +333,7 @@ const releaseLabels: Record<string, string> = { concept_photo: '콘셉트 포토
 function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; run: Run; comeback: number }) {
   const [sheet, setSheet] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [log, setLog] = useState(false);
   const [notice, setNotice] = useState('');
   const mt = s.team!.meeting!;
   const plan = s.teasers?.[String(comeback)];
@@ -332,11 +344,15 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
   });
   return (
     <Stage label="콘셉트 회의" kind="done" attrs={{ 'data-step': 'done' }} bg={scrim(artOf[mt.chosen!] ?? artOf[mt.ceoPick]!)}>
-      <h2 class="cc-title" style={{ ...top(38, 14, 600), fontSize: `max(20px, ${px(34)})` }}>회의 결과</h2>
-      <ul class="dn-lines" style={top(38, 62, 917, 148)}>{v.lines.map((l, i) => <li key={i}>{say(l)}</li>)}</ul>
+      <div class="dn-panel" style={top(24, 14, 945)}>
+        <h2 class="cc-title" style={{ fontSize: `max(20px, ${px(34)})` }}>회의 결과</h2>
+        <p class="dn-line">{say(v.lines.at(-1) ?? '')}</p>
+        <button type="button" class="m-chip" data-records onClick={() => setLog(true)}>{W.records}</button>
+      </div>
+      <div class="dn-panel" style={top(24, 200, 945, 184)} aria-hidden="true" />
       {plan && <>
-        <p class="cc-kicker" style={top(38, 216, 600)}>공개 계획 · 컴백 DAY {comeback + 1}</p>
-        <div class="dn-dots" style={top(38, 240, 917, 146)}>
+        <p class="cc-kicker" style={top(40, 204, 600)}>공개 계획 · 컴백 DAY {comeback + 1}</p>
+        <div class="dn-dots" style={top(38, 240, 917, 142)}>
           {plan.items.map((item) => (
             <div key={item.step} class="dn-dot" data-release={item.step}>
               <b>{releaseLabels[item.step]}</b><i />
@@ -354,6 +370,11 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
       <p class="dn-status" role="status" style={low(250, 396, 40, 440)}>{notice || (!plan ? '공개 일정을 잡을 수 있는 날짜가 부족해요.' : plan.items.some((it, i) => it.day === plan.items[i - 1]?.day) ? '트랙리스트와 영상 티저를 함께 공개합니다.' : '')}</p>
       {production && <button type="button" class="m-go off" data-parts style={low(38, 388, 50, 190)} onClick={() => setSheet(true)}>{W.parts}</button>}
       <button type="button" class="m-go tm-ok" data-close-meeting style={low(752, 388, 50, 210)} onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
+      {log && <div class="dn-sheet" data-sheet="records">
+        <button type="button" class="m-chip dn-close" data-close onClick={() => setLog(false)}>{W.close}</button>
+        <h3>{W.records}</h3>
+        <ul>{v.lines.map((l, i) => <li key={i}><p>{say(l)}</p></li>)}</ul>
+      </div>}
       {sheet && <div class="dn-sheet" data-sheet="parts">
         <button type="button" class="m-chip dn-close" data-close disabled={editing} onClick={() => setSheet(false)}>{editing ? '파트 편집을 마쳐 주세요' : W.close}</button>
         <PartEditor s={s} comeback={comeback} run={run} onEdit={setEditing} />

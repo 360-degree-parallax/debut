@@ -1,9 +1,10 @@
 // 데뷔곡 제작 화면(07-ideation/debut-song-production-flow.md). 엔진(core/song.ts)의 화면용 값만 읽는다.
 // 대화 장면(데모 회의 · 편곡 확인)은 VnStage, 이어지는 고르기 · 파트는 DEC-218 회의실 화면(meet/). 정리 · 첫 결산은 카드.
 // 글은 모두 data/songs.json(곡 설명은 기획 문서 원고, 나머지는 자리글). 숨김 값 · 성공 확률은 받지도 그리지도 않음.
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import bgmList from 'virtual:bgm';
-import { Stage, W, low, px } from './meet/Stage';
+import { Stage, W, low, top } from './meet/Stage';
 import { Split, Wave, type Side } from './meet/Split';
 import { Lineup } from './meet/Lineup';
 import { songView, SONG_TEXT as T, type SongDef, type SongView } from '../core/song';
@@ -43,9 +44,11 @@ function talkLines(s: GameState, d: SongDef): { lines: VnLine[]; cast: VnCast[] 
 
 /** 사선으로 나눈 두 곡(시안 YA1x): 누르거나 밀어 고름. 소리 파일이 있을 때만 재생 버튼. */
 function SongSplit({ sides, audio, once, go, onGo, kind, step, label }: {
-  sides: (Side & { warn?: string })[]; audio?: (string | null | undefined)[]; once?: string; go: (i: number) => string; onGo: (i: number) => void; kind: string; step: string; label: string;
+  sides: (Side & { more: ComponentChildren })[]; audio?: (string | null | undefined)[]; once?: string; go: (i: number) => string; onGo: (i: number) => void; kind: string; step: string; label: string;
 }) {
   const [on, set] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const player = useRef<HTMLAudioElement | null>(null);
   const file = audio?.[on] && bgmList.includes(audio[on]!) ? audio[on]! : null;
@@ -60,11 +63,18 @@ function SongSplit({ sides, audio, once, go, onGo, kind, step, label }: {
   };
   return (
     <Stage label={label} kind={kind} attrs={{ 'data-step': step }} full={<>
-      <Split on={on} pick={(i) => { stop(); set(i); }} sides={sides.map((x, i) => ({ ...x, big: <>{x.big}
+      <Split on={on} pick={(i) => { stop(); setOpen(false); set(i); }} sides={sides.map((x, i) => ({ ...x, big: <>{x.big}
+        <span class="sp-more"><button type="button" class="m-chip" data-more aria-expanded={open} onClick={() => setOpen(!open)}>{W.more}</button></span>
         <span class="sp-sound">{file && <button type="button" class="sp-play" aria-label={W.listen} onClick={toggle}>{playing ? '■' : '▶'}</button>}<Wave seed={1.3 + i * .9} playing={playing} /></span></> }))} />
     </>}>
-      {once && <p class="split-once" style={{ right: px(31), bottom: px(90) }}>{once}</p>}
-      <button type="button" class="m-go song-ok" data-pick={sides[on]!.id} disabled={!go(on)} style={low(752, 376, 56, 210)} onClick={() => onGo(on)}>{go(on) || sides[on]!.name}</button>
+      {open && <div class="sp-detail" style={top(500, 20, 462)} data-detail>
+        <button type="button" class="m-chip" data-close onClick={() => setOpen(false)}>{W.close}</button>{sides[on]!.more}</div>}
+      <button type="button" class="m-go song-ok" data-pick={sides[on]!.id} disabled={!go(on)} style={low(752, 376, 56, 210)} onClick={() => (once ? setAsking(true) : onGo(on))}>{go(on) || sides[on]!.name}</button>
+      {asking && <div class="sp-ask" role="alertdialog" aria-label={once} data-ask>
+        <p><b>{sides[on]!.name}</b><br />{once}</p>
+        <span><button type="button" class="m-chip" data-back onClick={() => setAsking(false)}>{W.back}</button>
+          <button type="button" class="m-go" data-confirm onClick={() => { setAsking(false); onGo(on); }}>{go(on)}</button></span>
+      </div>}
     </Stage>
   );
 }
@@ -92,7 +102,8 @@ function Demo({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
       go={() => D.pick} onGo={(i) => run((x) => act.song.demo(x, v.cands[i]!.id))}
       sides={v.cands.map((c) => ({
         id: c.id, name: c.title, art: c.art ?? 'song/demo',
-        big: <><p class="sp-good">{D.goodHead}　{c.good}</p><h2>{c.title}</h2><p class="sp-line">{c.line}</p><p class="sp-warn" key={c.id}>{D.burdenHead}　{c.caution}</p></>,
+        big: <><h2>{c.title}</h2><p class="sp-line">{c.line}</p></>,
+        more: <><p>{c.line}</p><p><b>{D.goodHead}</b>　{c.good}</p><p class="warn"><b>{D.burdenHead}</b>　{c.caution}</p></>,
         small: <><h3>{c.title}</h3><p>{c.line}</p></>,
       }))} />
   );
@@ -119,9 +130,10 @@ function Arrange({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
       onFinish={() => setHeard(true)}
     />
   );
-  const side = (id: 'original' | 'revised', head: string, art: string, note: string, more?: string) => ({
+  const side = (id: 'original' | 'revised', head: string, art: string, note: string, what?: string, locked?: string) => ({
     id, name: head, art,
-    big: <><p class="sp-good">{d.title}</p><h2>{head}</h2><p class="sp-line">{note}</p>{more && <p class="sp-warn">{more}</p>}{err && <p class="sp-warn" role="alert">{err}</p>}</>,
+    big: <><p class="sp-good">{d.title}</p><h2>{head}</h2><p class="sp-line">{note}</p>{locked && <p class="sp-warn">{locked}</p>}{err && <p class="sp-warn" role="alert">{err}</p>}</>,
+    more: <><p>{note}</p>{what && <p>{what}</p>}</>,
     small: <><h3>{head}</h3><p>{id === 'revised' && v.locked ? A.locked : note}</p></>,
   });
   const ids = ['original', 'revised'] as const;
@@ -130,7 +142,7 @@ function Arrange({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
       go={(i) => (i === 1 ? (v.locked ? '' : A.pickRevise) : A.pickOriginal)} onGo={(i) => run((x) => setErr(act.song.arrange(x, ids[i]!)))}
       sides={[
         side('original', A.originalHead, d.art ?? 'song/arrange', d.originalNote, A.originalWhat),
-        side('revised', A.reviseHead, d.artRevised ?? 'song/arrange', d.reviseNote, v.locked ? A.locked : undefined),
+        side('revised', A.reviseHead, d.artRevised ?? 'song/arrange', d.reviseNote, undefined, v.locked ? A.locked : undefined),
       ]} />
   );
 }

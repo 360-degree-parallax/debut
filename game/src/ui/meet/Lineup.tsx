@@ -156,7 +156,7 @@ export function Lineup(p: LineupProps) {
 
   return (
     <Stage label={p.label} kind={p.kind} attrs={p.attrs} bg={`linear-gradient(#120c24d0, #120c24ea), ${art(ROOM.art.booth)} center / cover`}>
-      <p class="ln-say" style={top(40, 6, 913)} role="status">{hint ?? p.say}</p>
+      {!bubble && <p class="ln-say" style={top(40, 6, 913)} role="status">{hint ?? p.say}</p>}
       {stand.map((x) => {
         const src = bust(x.id), size = x.big ? 160 : 128;
         return src ? <img key={x.id} class="ln-bust" src={portraitUrl(src)} alt="" style={{ ...top(x.x - size / 2, x.big ? 34 : 52, size, size), filter: `drop-shadow(0 0 22px ${color(x.id)}90)` }} /> : null;
@@ -172,7 +172,7 @@ export function Lineup(p: LineupProps) {
         );
       })}
       {keys.map((k) => <span key={'t' + k} class={'ln-label' + (who(k) ? '' : ' empty')} style={top(boxes[k]![0], 292, boxes[k]![1] - 8)}><b>{label[k]}</b><small>{nameOf(who(k))}</small></span>)}
-      {bubble && <p class="ln-bubble" style={{ ...top(Math.max(40, Math.min(700, bubble.x - 120)), 132, 250) }} onClick={() => setBubble(null)}>{bubble.text}</p>}
+      {bubble && <p class="ln-bubble" role="status" style={top(40, 4, 913)} onClick={() => setBubble(null)}><span>{bubble.text}</span></p>}
 
       <div class="ln-me" style={low(40, 326, 124, 336)}>
         {m && <>

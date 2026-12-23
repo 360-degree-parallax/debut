@@ -44,6 +44,7 @@ try{
   if(process.env.CAPTURE)await p.screenshot({path:'/tmp/board'+width+'.png'});
   await check();
   await board.locator('.cc-thumb').nth(1).click();
+  await tap('[data-menu]');
   await tap('[data-edit]');
   await board.locator('input').fill('파란 여름');
   await board.locator('select').first().selectOption('불안');
@@ -54,7 +55,7 @@ try{
   assert.match(await board.locator('.cc-kicker').innerText(),/파란 여름/);
   await check();
   await tap('[data-go]');
-  if(await p.locator('[data-step="conflict"]').count()){await tap('[data-how="push"]');await tap('[data-next]');}
+  if(await p.locator('[data-step="conflict"]').count()){await tap(await p.locator('[data-how="push"]').count()?'[data-how="push"]':'[data-how="members"]');await tap('[data-next]');}
   if(await p.locator('[data-step="budget"]').count())await tap('[data-step="budget"] [data-go]');
   await tap('[data-title]');
   await p.locator('[data-close-meeting]').waitFor();
