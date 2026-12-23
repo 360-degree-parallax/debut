@@ -10,7 +10,7 @@
 /* 장면 글(세리프) · 인용 한 줄 · 숫자(모노) */
 .scene-text p, .scene-q, .nb-line, .nb-obs, .oneliners li, .rcard .quote, blockquote { font-family: var(--font-serif); }
 .scene-text p { line-height: 1.75; color: var(--t-text); }
-.num, .t-num, .sbar .sb-cell b, .pct, .c-meta, .slot-cost, .c-prev, .nr-ch i, .ch, .die, .lv-n, .peek-skills em { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.num, .t-num, .sbar .sb-cell b, .pct, .c-meta, .slot-cost, .c-prev, .nr-ch i, .ch, .die, .lv-n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
 /* 상태줄 · 탭: 단색, 포일 없음 */
 header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-line); }
@@ -76,8 +76,7 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .kind.k-urgent, .kind.k-chance { color: var(--t-accent); }
 .kind.k-grow { color: var(--t-text-2); }
 .risk { color: var(--t-accent); }
-.timeline li.tl-now { color: var(--t-text); border-left-color: var(--t-text); }
-.scene-progress span, .progress span, .bar .fill, .dice-track .zone { background-color: var(--t-text-2); }
+.progress span, .bar .fill, .dice-track .zone { background-color: var(--t-text-2); }
 .scene .link, .pane-today.is-scene .link { color: var(--t-text-2); }
 
 /* 결과 카드: 대성공만 포일 */
@@ -94,7 +93,7 @@ header.sbar { background: var(--t-bg); box-shadow: none; border-color: var(--t-l
 .nb-mcard .dotface { width: 96px; height: auto; min-height: 96px; align-self: stretch; border-radius: 0; object-fit: cover; }
 .nb-mcard:hover { border-color: transparent; background: linear-gradient(var(--t-surface-2), var(--t-surface-2)) padding-box, var(--foil) border-box; }
 .nb-mname b, .pf-name { font-weight: var(--fw-heavy); }
-.axes .bar .track, .peek-skills .track { background: var(--t-surface-3); border-radius: 3px; }
+.axes .bar .track { background: var(--t-surface-3); border-radius: 3px; }
 .axes .bar .fill { background: var(--foil); border-radius: 3px; }
 .nb-rlabel, .me-area .lv, .comp .lv { color: var(--t-text-2); }
 .badge.top { background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; }
@@ -149,7 +148,6 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 /* 결과 변화 줄 얼굴: 주간 · 월간 보고 48, 오늘 장면 안은 32 */
 .chwho .dotface { width: 48px; height: 48px; vertical-align: middle; }
 .is-scene .chwho .dotface { width: 32px; height: 32px; }
-.peek-head .dotface { width: 48px; height: 48px; }
 
 @media (prefers-reduced-motion: reduce) { .face, .nb-mcard, .choice { transition: none; } }
 
@@ -223,7 +221,7 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
  *  hero  상세 160px(포일 틀 · 통화 큰 얼굴)        zoom 1.25 · y .1  (어깨까지)
  * 바탕 --face-backdrop(tokens.css)은 투명 도트 그림 뒤에 모든 종류가 같이 깔고, 그림이 없어 점 얼굴(svg)이 나올 때도 같은 바탕. */
 :root { --face-zoom: 1.4; --face-y: .32; }
-.chat-ava, .bav, .chat-hav, .fcrop.round, .sel-slot, .chwho, .peek-head, .roster-pixel-list { --face-zoom: 1.5; --face-y: .08; }
+.chat-ava, .bav, .chat-hav, .fcrop.round, .sel-slot, .chwho, .roster-pixel-list { --face-zoom: 1.5; --face-y: .08; }
 .nb-mcard, .nb-mface { --face-zoom: 1.35; --face-y: .15; }
 .nb-dname, .roster-pixel-detail, .call-face { --face-zoom: 1.25; --face-y: .1; }
 .dotface { background-image: var(--face-backdrop); background-size: var(--face-backdrop-size); background-color: var(--p-face-bg); image-rendering: pixelated; }

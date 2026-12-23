@@ -11,10 +11,9 @@ import { OC, backdropOf, durationParts, effectLines, settleView } from '../core/
 import { render } from '../text/josa';
 import type { GameState } from '../core/model';
 import map from '../../data/studio-map.json';
-import { BodySprite } from './BodySprite';
 import { portraitUrl } from './Face';
 import './offer-card.css';
-
+import { FaceCrop } from './DayParts';
 type Offer = ReturnType<typeof offerList>[number];
 const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
 const base = (p: string) => p.replace(/^.*\//, '').replace(/\.(png|webp)$/, '');
@@ -112,7 +111,7 @@ function Card({ s, w, o, active, onGo, onOpen }: { s: GameState; w: StudioState;
     <div class="oc-ribbon">{durationParts(mins).map((t) => <b key={t}>{t}</b>)}</div>
     <div class="oc-body">
       <div class="oc-stage" data-n={who.length} style={{ backgroundImage: `url(${portraitUrl(bg)})` }} role="img" aria-label={place || name}>
-        {who.map((id) => <span key={id} class="oc-sprite"><BodySprite id={id} /></span>)}
+        {who.map((id) => <span key={id} class="oc-face"><FaceCrop id={id} size={44} round /></span>)}
         {place && <small class="oc-place">{place}</small>}
       </div>
       <h4 class="oc-title">{o.urgent ? '긴급 · ' : ''}{o.client > 0 ? RECOG_TEXT.client[o.client - 1] + ' · ' : ''}{o.title}</h4>

@@ -1,6 +1,5 @@
 import { GroupLevel } from './GroupLevel';
 import {PhotoHome} from './PhotoHome';
-import {HomeRoom} from './HomeRoom';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
 import { Sheet as ModalSheet, Notice } from './kit';
@@ -224,7 +223,7 @@ export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: '
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
-  room?:{duo?:ComponentChildren;art:string[];preview:boolean;paused:boolean};
+  room?:boolean;
   cameraRequest?:()=>void;
   hero: HeroView; news: NewsItem[]; slots: SchedSlot[];
   /** 시작 단추: 글 · 눌렀을 때 */
@@ -344,19 +343,16 @@ export function HomeScreen(p: HomeScreenProps) {
     body = (
       <>
 
-        <div class={p.room?'hm-scroll h6':'hm-scroll'} ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
-          {p.room&&<div class="op-quick"><button onClick={()=>p.onNote(true)}>월간 목표　›</button>
-            {p.weekly&&<button onClick={()=>setView({t:'weekly'})}>주간표</button>}</div>}
+        <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           <GroupLevel s={s}/>
           <RewardNotice s={s} />
           {p.top}
           {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
-          {p.room?<HomeRoom key={s.day} s={s} {...p.room} paused={p.room.paused||!!sheet} slots={slots} weekly={()=>setView({t:'weekly'})} open={openSlot}
-            urgent={p.cameraRequest||hero.kind==='incident'||hero.kind==='offer'?headline:null}/>:headline}
-          {(news.length>0||!p.room)&&<NewsList items={news} onOpen={openNews} onMore={p.onNote} />}
+          {headline}
+          <NewsList items={news} onOpen={openNews} onMore={p.onNote} />
           {p.briefing.length > 0 && <button type="button" class="hm-brief" onClick={() => setView({ t: 'brief' })}>{HT.news.briefLine}<span aria-hidden="true"> ›</span></button>}
           {p.guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>)}
-          {!p.room&&<SchedTiles slots={slots} onSlot={openSlot} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />}
+          <SchedTiles slots={slots} onSlot={openSlot} onWeekly={p.weekly ? () => setView({ t: 'weekly' }) : undefined} />
           {p.bottom}
         </div>
         <MainBar label={p.cta.label} kind="go" disabled={p.cta.disabled} onClick={p.cta.toWeekly && p.weekly ? () => setView({ t: 'weekly' }) : p.cta.onClick ?? (() => undefined)} />

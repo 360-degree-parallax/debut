@@ -16,7 +16,7 @@ import { TEAM } from './team-view';
 import { MemberFace, portraitUrl } from './Face';
 import { FaceCrop } from './DayParts';
 import './first-takes.css';
-import { bustArt, takeArt, ROOM_ART } from './new-art';
+import { bustArt, takeArt, ROOM_ART, standArt } from './new-art';
 
 const floors=R.notebook.skillGrade;
 const grade=(v:number)=>gradeOfScore(v,floors);
@@ -138,7 +138,7 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
             {page==='강점'?<><small>특기</small><b>{profile?.specialty??'기록 전'}</b><Portrait m={m}/></>:
               <><small>{up?'등급 상승':compare&&focus.gain>0?'가장 많이 오른 실력':'가장 높은 실력'}</small>
                 <b>{SKILL_LABEL[focus.id]}　{up?focus.old.grade+' → '+focus.grade:compare&&focus.gain>0?'+'+focus.gain+'점':focus.grade+'　'+focus.score}</b>
-                <img class="ft-body" src={portraitUrl('roster/pixel/fullbody/'+m.id+'.webp')} alt=""/></>}
+                <img class="ft-body" src={portraitUrl(standArt(m.id))} alt=""/></>}
           </div>}
         {page==='실력'&&!showGrowth&&<div class="tm-states ft-states">{bars.map(v=><span key={v.label} class={v.pct<R.notebook.lowBar?'warn':''}>{v.label}<b>{Math.round(v.pct)}</b><Bar value={v.pct}/></span>)}</div>}
         {low&&!showGrowth&&<button class="ft-row ft-warn" onClick={home}>{m.name.slice(1)}의 {low.label}이 낮아요<small>오늘 일정　›</small></button>}

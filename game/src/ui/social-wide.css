@@ -79,8 +79,7 @@
 .sc-cover .sc-lineup {
   position:absolute;inset:12% 5% 9%;display:flex;justify-content:center;align-items:end
 }
-.sc-lineup picture {width:25%;height:100%}
-.sc-lineup picture img {width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.sc-lineup img {width:25%;height:100%;object-fit:contain;object-position:center bottom}
 .wrap.app .mtabs button .home-complete {
   display:inline-block;position:static;border-radius:8px;padding:2px 4px;
   background:var(--fl-violet);color:white;font:700 10px/1.2 var(--font-ko)

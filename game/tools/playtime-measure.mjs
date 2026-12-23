@@ -67,7 +67,7 @@ const sigOf = () => page.evaluate(() => {
   if (q('.evs')) parts.push('evs'); if (q('.meet')) parts.push(q('.meet').className + (q('.meet').getAttribute('data-at') ?? ''));
   if (q('.chat-log')) parts.push('chat');
   if (q('.t4-intro')) parts.push('intro:' + q('.t4-intro').getAttribute('data-step'));
-  if (q('.studio')) parts.push('studio'); if (q('.run')) parts.push('run');
+  if (q('.studio')) parts.push('studio'); if (q('.df-running')) parts.push('run');
   if (q('.wf-night')) parts.push('night'); if (q('.pf-card')) parts.push('profile');
   parts.push('tab:' + (q('.mtabs .on')?.textContent ?? ''));
   return parts.join('|');
@@ -166,8 +166,8 @@ for (let it = 0; it < 4000; it++) {
     else if (await has('.evs-primary, .evs button.primary, .meet-road-mock .primary, .meet-road-eval [data-skip]')) { await tap(page.locator('.evs-primary, .evs button.primary, .meet-road-mock .primary, .meet-road-eval [data-skip]'), '평가 닫기'); acted = 'eval'; }
     else if (await has('.meet-road-show [data-go], .meet-road-article [data-pick], .meet-road-article [data-go]')) { await tap(page.locator('.meet-road-show [data-go], .meet-road-article [data-pick], .meet-road-article [data-go]'), '쇼케이스'); acted = 'showcase'; }
     else if (await has('.pf-x')) { await tap(page.locator('.pf-x'), '프로필 닫기'); acted = 'pfx'; }
-    else if (await has('.st-call')) { const bs = page.locator('.st-call button:not([disabled])'); await tap((await bs.count()) > 1 ? bs.nth(1) : bs.first(), '일정 변경 연락'); acted = 'stcall'; }
-    else if (await has('.run') || (st && st.phase === 'running')) {
+    else if (await has('.df-call')) { const bs = page.locator('.df-call button:not([disabled])'); await tap((await bs.count()) > 1 ? bs.nth(1) : bs.first(), '일정 변경 연락'); acted = 'stcall'; }
+    else if (await has('.df-running') || (st && st.phase === 'running')) {
       const before = st?.minute ?? 0;
       await dev('즉시 진행'); D().finishAllTaps++;
       const after = await readState(); if (after && after.day === curDay) D().runMin += Math.max(0, after.minute - before);

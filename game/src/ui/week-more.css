@@ -1,0 +1,31 @@
+/* DEC-224: 「이번 주 더 보기」 — 옛 「편성 도구」에만 있던 것. 어두운 BX(04-ux-bx §04), 가로 화면 */
+.wrap.app .studio :is(.wg.wx,div.wx){display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px 24px;border-radius:16px;
+  background:var(--fl-night);color:var(--fl-ink-night);
+  --t-surface:var(--fl-glass);--t-surface-2:#ffffff12;--t-text:var(--fl-ink-night);--t-line:var(--fl-glass-edge);--t-line-strong:var(--fl-glass-edge);
+  --t-accent:var(--fl-pick);--t-accent-ink:var(--fl-ink-night);--t-warn:#ffb4a8}
+.wrap.app .studio .wx :is(.st-box,.st-log,.ux-plan,.wg-plan,.rv-schedule,.oc-card){background:var(--fl-glass);border:1px solid var(--fl-glass-edge);border-radius:14px;padding:10px 12px;color:var(--fl-ink-night)}
+.wrap.app .studio .wx :is(.st-box,.st-log) :is(.st-box,.st-log){background:#ffffff0d}
+.wrap.app .studio .wx .st-sec{background:none;border:0;padding:0;gap:8px}
+.wrap.app .studio .wx :is(small,p,b,span,summary,strong,li,em,time){color:inherit}
+.wrap.app .studio .wx button{background:#ffffff14;color:var(--fl-ink-night);border:1px solid var(--fl-glass-edge);border-radius:10px;min-height:44px;box-shadow:none;text-shadow:none}
+.wrap.app .studio .wx button[aria-pressed=true]{background:var(--fl-pick);border-color:var(--fl-mint);color:var(--fl-ink-night)}
+.wrap.app .studio .wx button:disabled{opacity:.55}
+.wrap.app .studio .wx header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;background:var(--fl-night)}
+.wrap.app .studio .wx header b{margin-right:auto}
+.wx-warn{color:#ffb4a8!important}
+.wx-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wrap.app .studio .wx .wx-cast button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;padding:6px 8px;text-align:left}
+.wx-cast button>i{grid-column:1/-1;display:block;height:4px;border-radius:3px;background:#ffffff33;overflow:hidden}
+.wx-cast button>i>i{display:block;height:100%;background:var(--fl-mint)}
+.wx-cast button>i>i.low{background:#ff8f8f}
+.wx-person{display:grid;gap:6px}
+/* 화면 틀: 주간 일정(.wkd)과 같이 밝은 머리 줄 없이 어두운 판 하나, 아래 메뉴도 어둡게 */
+.wrap.app.tab-today:has(.wg.wx)>header.sbar{display:none}
+.wrap.app.tab-today:has(.wg.wx){background:var(--fl-night)}
+.wrap.app.tab-today:has(.wg.wx)>main.tabbed,.wrap.app.tab-today:has(.wg.wx) section.pane-today{padding:0;margin:0;background:var(--fl-night)}
+.wrap.app .hm-detail:has(.wg.wx)>.pickhead{display:none}
+.wrap.app .studio:has(>.wg.wx){padding:0;gap:0}
+.wrap.app .studio .wg.wx{border-radius:0;min-height:100%;align-content:start}
+.wrap.app.tab-today:has(.wg.wx)>nav.mtabs{background:#0e0920;border-color:#ffffff1f}
+.wrap.app.tab-today:has(.wg.wx)>nav.mtabs button{color:#c9bde0;background:transparent}
+.wrap.app.tab-today:has(.wg.wx)>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint);box-shadow:none}

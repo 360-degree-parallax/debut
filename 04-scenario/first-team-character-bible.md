@@ -24,9 +24,8 @@
 | 표승재 | 진태건 | 남도하 | 안준희 |
 |:---:|:---:|:---:|:---:|
 | ![승재 상반신](../game/public/roster/pixel/member-bust/T01/neutral.webp) | ![태건 상반신](../game/public/roster/pixel/member-bust/T02/neutral.webp) | ![도하 상반신](../game/public/roster/pixel/member-bust/T03/neutral.webp) | ![준희 상반신](../game/public/roster/pixel/member-bust/T20/neutral.webp) |
-| ![승재 연습복](../game/public/roster/pixel/fullbody/T01.webp) | ![태건 연습복](../game/public/roster/pixel/fullbody/T02.webp) | ![도하 연습복](../game/public/roster/pixel/fullbody/T03.webp) | ![준희 연습복](../game/public/roster/pixel/fullbody/T20.webp) |
 
-공통 하의는 옆선에 밝은 줄이 들어간 검정 트랙 팬츠, 신발은 흰 밑창의 흑백 운동화다. 상반신의 보랏빛 음영과 전신의 검정은 같은 옷에 쓰는 명암으로 본다. 착장 묘사는 의상 상품 보유나 세트 해금의 근거로 쓰지 않는다.
+공통 하의는 옆선에 밝은 줄이 들어간 검정 트랙 팬츠, 신발은 흰 밑창의 흑백 운동화다. 상반신의 보랏빛 음영은 검정 옷의 명암으로 본다. (전신 도트 그림은 DEC-224로 지움.) 착장 묘사는 의상 상품 보유나 세트 해금의 근거로 쓰지 않는다.
 
 ### 표승재
 
