@@ -1909,6 +1909,11 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-character-schema.md §2-6 ① 생일 사건: 생일 아침 브리핑 + 단톡 사건(data/incidents.json birthday: 깜짝 파티 · 축하 톡만 · 바빠서 못 챙김, 한 해 한 번). 팬 생카(BUZZ · PULSE)는 데뷔 뒤에만"
     },
+    "midnight": {
+      "value": { "countMs": 7000, "exactMs": 500, "autoMs": 3000 },
+      "status": "가안",
+      "source": "DEC-232 생일 「열두 시 정각」: 23:59→00:00 연출 길이(countMs) · 정각으로 보는 앞뒤 폭(exactMs) · 정각 뒤 안 누르면 늦음으로 보내는 시각(autoMs). 갈래는 대사 · 순서만 바꾸고 수치는 같음"
+    },
     "gift": {
       "value": {
         "cost": 30000,
