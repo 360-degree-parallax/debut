@@ -1,0 +1,90 @@
+/* DEC-226 금요일 퇴근길(시안 D3, 993×459). 위치는 --x · --y(시안 좌표), 크기는 --u(시안 1px). */
+.wrap.app:has(.fb)>nav.mtabs{display:none}
+.fb{position:fixed;inset:0;z-index:40;overflow:hidden;container-type:size;background:#07040f;color:#fff;font-family:var(--font-ko);word-break:keep-all;text-align:left;user-select:none;-webkit-user-select:none}
+.fb-scene{position:absolute;inset:0;overflow:hidden;--u:min(calc(100cqw / 993),calc(100cqh / 459))}
+.fb :where(p,h2,dl,dd,dt){margin:0;padding:0}
+.fb-bg{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+.fb-beam,.fb-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fb-beam{filter:blur(calc(26 * var(--u)))}
+.fb-beam path{transition:fill .35s}
+.fb-dust circle{fill:#e6dcff}
+.fb-bar{position:absolute;z-index:3;left:0;right:0;height:calc(34 * 100cqh / 459);background:#07040f}
+.fb-bar.top{top:0}.fb-bar.bottom{bottom:0}
+.fb-art{--s:min(calc(540 * 100cqh / 459),60cqw);position:absolute;z-index:2;width:var(--s);height:var(--s);top:calc(542 * 100cqh / 459 - var(--s));max-width:none;object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 0 calc(40 * var(--u)) var(--glow));animation:fb-in .35s ease-out both}
+.fb-art.left{left:calc(-96 * 100cqw / 993)}
+.fb-art.right{left:calc(508 * 100cqw / 993);top:calc(538 * 100cqh / 459 - var(--s))}
+.fb-safe{position:absolute;z-index:4;top:0;bottom:0;left:max(env(safe-area-inset-left),var(--game-left,0px));right:max(env(safe-area-inset-right),var(--game-right,0px));container-type:size;pointer-events:none}
+.fb-safe button{pointer-events:auto}
+.fb-safe>*{--u:min(calc(100cqw / 993),calc(100cqh / 459))}
+.fb-safe>:not(.fb-go){position:absolute;left:calc(var(--x) * 100cqw / 993);top:calc(var(--y) * 100cqh / 459)}
+.fb .fb-t{color:#fff;font-weight:800;letter-spacing:-1px;line-height:1.36;text-shadow:0 2px 16px #120c24}
+.fb-one,.fb-stay.is-answered{cursor:pointer}
+.fb [role=button]:focus-visible{outline:2px solid #bafffc;outline-offset:-4px}
+
+/* 1 · 인사 */
+.fb-stripe{width:max(4px,calc(5 * var(--u)));height:calc(62 * 100cqh / 459);border-radius:3px}
+.fb .fb-name{font-size:max(18px,calc(24 * var(--u)));white-space:nowrap}
+.fb .fb-when{color:#d5c9ea;font-weight:600;font-size:max(16px,calc(17 * var(--u)));white-space:nowrap}
+.fb-say{width:calc(500 * 100cqw / 993)}
+.fb .fb-lines{font-size:max(19px,calc(35 * var(--u)));text-wrap:balance}
+.fb-lines span{display:block}
+.fb .is-long .fb-lines{font-size:max(16px,calc(27.5 * var(--u)));line-height:1.3}
+.fb-gain{display:flex;align-items:baseline;gap:calc(15 * var(--u));margin-top:calc(15 * var(--u))!important;white-space:nowrap}
+.fb .is-long .fb-gain{margin-top:calc(4 * var(--u))!important}
+.fb-gain em{font-style:normal;font-weight:700;font-size:max(16px,calc(19 * var(--u)));color:#d5c9ea}
+.fb-gain b,.fb .fb-num{font-family:var(--font-display);font-weight:700;letter-spacing:-1.5px;text-shadow:0 2px 16px #120c24}
+.fb-gain b{font-size:max(24px,calc(42 * var(--u)));line-height:1.2;color:#bafffc}
+.fb-next{display:flex;align-items:center;gap:calc(12 * var(--u))}
+.fb-face{position:relative;flex:none;overflow:hidden;width:max(34px,calc(44 * var(--u)));height:max(34px,calc(44 * var(--u)));border-radius:50%;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 80%,transparent),#1b1235),#1b1235;box-shadow:0 0 0 2.5px var(--c),0 6px 16px #000a}
+.fb-face i{position:absolute;left:-14%;top:-2%;width:128%;height:128%;background:50% 0/contain no-repeat}
+.fb-next small{margin-left:calc(3 * var(--u));white-space:nowrap;font-size:max(16px,calc(17 * var(--u)));font-weight:600;letter-spacing:-1px;color:#d5c9ea}
+.fb-one.is-leaving .fb-art{animation:fb-out .35s ease-in forwards}
+.fb-one.is-leaving .fb-say{animation:fb-fade-out .35s forwards}
+
+/* 2 · 아직 안 간 한 명 */
+.fb-ask{width:calc(480 * 100cqw / 993)}
+.fb .fb-title{color:#ffd9a0;font-size:max(16px,calc(19 * var(--u)));font-weight:600;letter-spacing:-1px;line-height:1.36;margin-bottom:calc(6 * var(--u));text-shadow:0 2px 16px #120c24}
+.fb-ask .fb-lines{font-size:max(19px,calc(34 * var(--u)))}
+.fb .is-long .fb-ask .fb-lines{font-size:max(17px,calc(28 * var(--u)))}
+.fb-options{display:flex;flex-direction:column;gap:calc(12 * 100cqh / 459);width:max(260px,calc(448 * 100cqw / 993))}
+.wrap.app .fb .fb-option,.fb .fb-option{display:flex;align-items:center;gap:calc(16 * var(--u));box-sizing:border-box;width:100%;min-height:max(44px,calc(52 * 100cqh / 459));margin:0;padding:4px 12px 4px calc(20 * var(--u));border:0;border-radius:14px;background:linear-gradient(90deg,#7142ca70,#1b123500);box-shadow:inset 4px 0 0 #9b7bf0;color:#fff;font:700 max(16px,calc(21 * var(--u)))/1.3 var(--font-ko);letter-spacing:-.7px;text-align:left;cursor:pointer}
+.wrap.app .fb .fb-option:is(:hover,:focus-visible,:active),.fb .fb-option:is(:hover,:focus-visible,:active){background:linear-gradient(90deg,#7142cad0,#1b123500);box-shadow:inset 4px 0 0 #bafffc;outline:none}
+.fb-option svg{flex:none;width:max(20px,calc(26 * var(--u)));height:max(20px,calc(26 * var(--u)));fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 3 · 불 끄기 */
+.fb-dark{position:absolute;top:0;bottom:0;left:0;width:calc(var(--p) * 105.2%);background:linear-gradient(90deg,#07040ff6 calc(100% - 80px),#07040fb0);transition:width .45s ease}
+.fb-edge{position:absolute;z-index:5;top:0;bottom:0;left:calc(var(--p) * 105.2% - 1.5px);width:3px;background:#ffe2b8;box-shadow:0 0 16px #ffcf8a,0 0 40px #ffcf8a;pointer-events:none;transition:left .45s ease,opacity .2s;opacity:min(1,calc(var(--p) * 30))}
+.fb-lights.is-drag :is(.fb-dark,.fb-edge,.fb-fill,.fb-knob){transition:none}
+.fb .fb-done{width:calc(460 * 100cqw / 993);font-size:max(24px,calc(42 * var(--u)))}
+.fb .fb-label{line-height:1;color:#d5c9ea;font-weight:600;font-size:max(16px,calc(18 * var(--u)))}
+.fb .fb-num{font-size:max(32px,calc(64 * var(--u)));line-height:1.05;white-space:nowrap}
+.fb-num small{font-size:max(16px,calc(27 * var(--u)));letter-spacing:-.5px}
+.fb-num.is-skill{color:#bafffc}.fb-num.is-pop{color:#ffc4f0}
+.fb .fb-mission{width:calc(880 * 100cqw / 993);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;font-size:max(16px,calc(17 * var(--u)));color:#d5c9ea}
+.wrap.app .fb .fb-slide,.fb .fb-slide{--h:max(48px,calc(68 * var(--u)));box-sizing:border-box;width:calc(890 * 100cqw / 993);height:var(--h);min-height:0;margin:0;padding:0;border:0;border-radius:var(--h);background:#0b0718d8;box-shadow:0 0 0 1.6px #ffffff50,0 16px 34px #000a;color:#fff;font-family:var(--font-ko);touch-action:none;cursor:grab}
+.fb .fb-slide:focus-visible{outline:2px solid #bafffc;outline-offset:4px}
+.fb-slide i{position:absolute;pointer-events:none}
+.fb-fill{left:calc(var(--h) * .1);top:calc(var(--h) * .1);height:calc(var(--h) * .8);width:calc(var(--p) * (100% - var(--h)) + var(--h) * .4);border-radius:var(--h);background:linear-gradient(90deg,#1b1235,#7142ca);transition:width .45s ease}
+.fb-knob{left:calc(var(--h) * .07 + var(--p) * (100% - var(--h)));top:calc(var(--h) * .07);width:calc(var(--h) * .86);height:calc(var(--h) * .86);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#bafffc 50%,#7142ca);box-shadow:0 0 34px #bafffc;transition:left .45s ease}
+.fb-slide b{position:absolute;right:calc(42 * var(--u));top:50%;translate:0 -50%;font-size:max(16px,calc(20 * var(--u)));font-weight:800;letter-spacing:-.5px;white-space:nowrap;pointer-events:none;opacity:clamp(0,calc((.8 - var(--p)) * 5),1)}
+/* 끝까지 밀면 형광등이 한 번 깜빡이고 방 전체가 어두워짐 */
+.fb-lights.is-off::after{content:'';position:absolute;inset:0;z-index:2;background:#07040f;pointer-events:none;animation:fb-flicker .65s .45s both}
+
+/* 4 · 메모 */
+.fb-note{box-sizing:border-box;width:max(250px,calc(372 * 100cqw / 993));min-height:calc(284 * 100cqh / 459);padding:calc(24 * var(--u)) calc(28 * var(--u)) calc(16 * var(--u));border-radius:12px;rotate:-2deg;background:linear-gradient(165deg,#4a2d90,#241645);box-shadow:0 0 0 1.5px #ffffff60,0 26px 48px #000c}
+.fb-note.is-short{min-height:0;padding-bottom:calc(28 * var(--u))}
+.fb-tape{position:absolute;left:calc(50% - 32 * var(--u));top:calc(-13 * var(--u));width:calc(64 * var(--u));height:calc(27 * var(--u));background:#bafffc90}
+.fb .fb-note-head{font-size:max(16px,calc(17 * var(--u)));font-weight:600;color:#d5c9ea;line-height:1.45}
+.fb .fb-note-day{margin-top:calc(14 * var(--u));font-size:max(16px,calc(17 * var(--u)));font-weight:700;color:#bafffc;line-height:1.45}
+.fb .fb-note h2{margin:0;padding:0;border:0;color:#fff;font-size:max(21px,calc(31 * var(--u)));font-weight:800;letter-spacing:-1.4px;line-height:1.35}
+.fb-note dl{margin-top:calc(16 * var(--u));padding-top:calc(12 * var(--u));border-top:1.4px solid #ffffff35}
+.fb-note dl>div{display:flex;align-items:baseline;font-size:max(16px,calc(19 * var(--u)));font-weight:700;line-height:1.9;letter-spacing:-.5px}
+.fb-note dt{flex:none;box-sizing:border-box;min-width:max(5.2em,calc(92 * var(--u)));padding-right:.5em;color:#bafffc;white-space:nowrap}
+.fb .fb-note dd{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wrap.app .fb .fb-go,.fb .fb-go{position:absolute;right:calc(35 * 100cqw / 993);top:calc(352 * 100cqh / 459);box-sizing:border-box;width:max(140px,calc(178 * 100cqw / 993));height:max(44px,calc(58 * var(--u)));min-height:0;margin:0;padding:0;border:0;border-radius:16px;background:linear-gradient(100deg,#7142ca,#9a5cf0);box-shadow:0 0 0 1.6px #bafffc;color:#fff;font:800 max(16px,calc(19 * var(--u)))/1.2 var(--font-ko);cursor:pointer}
+
+@keyframes fb-in{from{opacity:0;translate:8% 0}}
+@keyframes fb-out{to{opacity:0;translate:-30% 0}}
+@keyframes fb-fade-out{to{opacity:0}}
+@keyframes fb-flicker{0%{opacity:0}18%{opacity:.75}34%{opacity:.05}100%{opacity:.86}}
+@media (prefers-reduced-motion:reduce){.fb *,.fb *::after{animation:none!important;transition:none!important}}
