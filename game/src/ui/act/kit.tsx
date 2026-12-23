@@ -11,6 +11,11 @@ export const memberCard = (id: string) => {
   const code = (SCENES.memberCard as Record<string, string>)[id];
   return code ? 'activity-cards/' + code + '.webp' : vnBust(id)?.src ?? standArt(id);
 };
+/** 그 직종의 일을 하는 그림(없으면 활동 그림). */
+export const jobCard = (job: string, id: string) => {
+  const code = (SCENES.jobCard as unknown as Record<string, Record<string, string>>)[job]?.[id];
+  return code ? 'activity-cards/' + code + '.webp' : memberCard(id);
+};
 
 export const u = (n: number) => `calc(var(--u) * ${n})`;
 export const at = (x: number, y: number, w?: number, h?: number, r?: number): Record<string, string> => ({
@@ -21,11 +26,11 @@ export const fs = (n: number) => ({ fontSize: `max(${Math.max(10.5, Math.round(n
 export const art = (path: string, pos = '50% 30%') => ({ backgroundImage: cssUrl(path), backgroundPosition: pos });
 export const src = (path: string) => portraitUrl(path);
 
-export function Stage({ kind, label, bg, shade, pos, children, over }: {
-  kind: string; label: string; bg?: string; shade?: string; pos?: string; children: ComponentChildren; over?: ComponentChildren;
+export function Stage({ kind, label, bg, shade, pos, size, children, over }: {
+  kind: string; label: string; bg?: string; shade?: string; pos?: string; size?: string; children: ComponentChildren; over?: ComponentChildren;
 }) {
   return <div class={`axs ax-${kind}`} role="dialog" aria-modal="true" aria-label={label}>
-    {bg && <i class="ax-bg" style={art(bg, pos)} />}
+    {bg && <i class="ax-bg" style={{ ...art(bg, pos), ...(size ? { backgroundSize: size } : {}) }} />}
     {shade && <i class="ax-bg" style={{ background: shade }} />}
     <div class="ax-stage">{children}</div>
     {over}

@@ -7,7 +7,7 @@ import {fieldChoices,type FieldChoice} from '../core/project-field';
 import {SCENES} from '../core/activity-scenes';
 import {SKILL_LABEL} from '../core/labels';
 import type {GameState} from '../core/model';
-import {Stage,Txt,Btn,at,fs,u,memberCard,Shot} from './act/kit';
+import {Stage,Txt,Btn,at,fs,u,jobCard,Shot} from './act/kit';
 
 /** 상황 글을 두세 줄씩 나눔. 「말한 이　말」은 말한 이를 쪽마다 붙임. */
 export function fieldPages(lines:readonly string[],max=48){
@@ -33,7 +33,7 @@ export function ProjectField({scene,run}:{scene:NonNullable<ReturnType<typeof cu
   const [flash,setFlash]=useState(false);
   const [page,setPage]=useState(0);
   const F=SCENES.field, look=(F as unknown as Record<string,{short:string[];go:string}>)[job.id]??F.advert;
-  const image=memberCard(job.member);
+  const image=jobCard(job.id,job.member);
   const hints={
     take:canTake?'체력 소모 · 완성도 집중':'체력이 부족해요',
     learn:canGrow?SKILL_LABEL[skill]+' 연습':'완성도 보완 · 실력 상한 도달',
@@ -45,7 +45,7 @@ export function ProjectField({scene,run}:{scene:NonNullable<ReturnType<typeof cu
   const panel=(more:boolean)=><span class="ax-page" style={{left:u(28),bottom:u(30),width:u(348),...fs(20)}}>
     {pages[now]!.who&&<b>{pages[now]!.who}</b>}{pages[now]!.text}{more&&<em aria-label="다음">{now+1} / {pages.length} ▼</em>}</span>;
   const shoot=()=>{if(!picked)return;setFlash(true);run(x=>chooseField(x,job.day,picked));};
-  return <Stage kind="field" label="개인 활동 현장" bg={image} shade="linear-gradient(90deg,#120c24f5,#120c24e0 30%,transparent 46%,transparent 66%,#120c24d0),linear-gradient(transparent 64%,#120c24c0)"
+  return <Stage kind="field" label="개인 활동 현장" bg={image} {...(image.endsWith('/C07.webp')?{}:{size:'106% auto',pos:'0% 12%'})} shade="linear-gradient(90deg,#120c24f5,#120c24e0 30%,transparent 46%,transparent 66%,#120c24d0),linear-gradient(transparent 64%,#120c24c0)"
     over={<>{flash&&<i class="ax-flash" aria-hidden="true" onAnimationEnd={()=>setFlash(false)}/>}</>}>
     <i class="ax-grid" style={at(0,0,993,459)}/>
     <Txt x={32} y={14} size={16} soft>DAY {job.day+1}　/　{job.title}</Txt>

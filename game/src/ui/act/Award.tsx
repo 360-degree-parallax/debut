@@ -36,7 +36,7 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
   const next = () => { if (last) return close(); set(i + 1); setStep('envelope'); setReply(undefined); };
   const title = e.a.award;
   const nextBtn = <Btn x={720} y={384} w={240} onClick={next}>{last ? T.close : T.next}</Btn>;
-  const again = rookie && <RookieStage {...rookie} group={s.group.name} />;
+  const again = rookie && e.prize === rookie.prize && title === rookie.award && <RookieStage {...rookie} group={s.group.name} />;
   if (e.short) return <Stage kind="award act-award" label={title} bg="art/story/w104.webp" shade="linear-gradient(#0d0819d8,#120c24f0)" pos="50% 24%">
     <Txt x={0} y={150} w={993} size={34} center>{title}</Txt>
     <Txt x={0} y={214} w={993} size={20} soft center>{T.none}</Txt>
@@ -44,8 +44,9 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
   </Stage>;
   if (step === 'envelope') {
     const open = () => setStep('result');
-    return <Stage kind="award act-award" label={title} bg="art/story/w104.webp" shade="linear-gradient(#0d0819c8,#120c24e6)" pos="50% 24%" over={again}>
-      <Txt x={0} y={30} w={993} size={38} center>{e.prize ? `${title} · ${e.prize}` : title}</Txt>
+    return <Stage kind="award act-award" label={title} bg="art/story/w104.webp" shade="linear-gradient(#0d0819c8,#120c24e6)" pos="50% 24%">
+      {/* 상 이름은 봉투를 연 뒤에만(미리 적으면 결과가 보임) */}
+      <Txt x={0} y={30} w={993} size={38} center>{title}</Txt>
       <button type="button" class="ax-envelope" aria-label={T.open} style={{ ...at(300, 112, 393, 250), ...(drag ? { translate: `${drag}px 0` } : {}) }}
         onPointerDown={(ev) => { ev.currentTarget.setPointerCapture(ev.pointerId); setDrag(0); setMoved(false); ev.currentTarget.dataset.x = String(ev.clientX); }}
         onPointerMove={(ev) => { if (drag === undefined) return; const d = ev.clientX - Number(ev.currentTarget.dataset.x); setDrag(d); if (Math.abs(d) > 8) setMoved(true); }}
@@ -69,7 +70,7 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
   return <Stage kind={'award act-award ' + (e.prize ? 'win' : 'lose')} label={title} bg={e.prize ? 'art/story/monthly-great.webp' : 'art/story/w104.webp'} pos="30% 24%"
     shade={e.prize ? 'linear-gradient(90deg,transparent 30%,#120c24e0 66%),linear-gradient(transparent 60%,#120c24d8)' : 'linear-gradient(#0d0819c8,#120c24ee)'} over={again}>
     <Txt x={36} y={24} w={500} size={e.prize ? 52 : 34}>{e.prize ?? rival}</Txt>
-    <Txt x={38} y={e.prize ? 102 : 80} w={480} size={18} soft>{title}</Txt>
+    <Txt x={38} y={e.prize ? 102 : 80} w={480} size={18} soft>{e.prize ? title : T.called.replace('{상}', title)}</Txt>
     <div class="ax-scroll" style={{ ...at(560, 40, 400, 220), display: 'flex', flexDirection: 'column', gap: u(10), alignItems: 'flex-start', padding: u(3) }} role="log">
       {lines.map((l, k) => <div key={k} style={{ display: 'flex', gap: u(10), alignItems: 'center' }}>
         {l.who && <span class="ax-face" style={{ width: u(46), height: u(46), flex: 'none', '--c': colorOf(l.who.id) }}><img alt="" src={face(l.who.id)} /></span>}
