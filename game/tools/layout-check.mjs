@@ -405,12 +405,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         seenTut.add('nb-in');
         await page.locator('.fw.tut:visible .sl-bar button').first().click();
         await page.waitForTimeout(80);
-        const labs = (await page.locator('.sl-drawer .dk-tabs button').evaluateAll((a) => a.map((b) => b.dataset.tab))).join(','); // DEC-223 수첩
+        const labs = (await page.locator('.dk-book .dk-tabs button').evaluateAll((a) => a.map((b) => b.dataset.tab))).join(','); // DEC-223 수첩
         if (labs !== 'task,member,rel,rec,script,save') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
-        for (const [k, t] of [['task', '할 일'], ['member', '멤버'], ['script', '본 이야기'], ['save', '저장']]) { await page.locator(`.sl-drawer .dk-tabs [data-tab=${k}]`).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
+        for (const [k, t] of [['task', '할 일'], ['member', '멤버'], ['script', '본 이야기'], ['save', '저장']]) { await page.locator(`.dk-book .dk-tabs [data-tab=${k}]`).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
         await page.locator('.sl-close').click();
         await page.waitForTimeout(60);
-        if (await page.locator('.sl-drawer').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
+        if (await page.locator('.dk-book').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
       }
       await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
       if (await page.locator('.t4-name input').isVisible()) {
