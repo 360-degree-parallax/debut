@@ -20,7 +20,6 @@ import { RULES } from '../core/config';
 import { dayTitle as titleForDay } from './chapter';
 import uiJson from '../../data/script-log-ui.json';
 import { MemberFace, portraitUrl } from './Face';
-import { npcBodyPath } from './Npc';
 import { faceArt } from './new-art';
 import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
@@ -102,7 +101,7 @@ const Icon = (p: { d: string }) => <svg class="vn-ico" viewBox="0 0 24 24" aria-
 /** 무대에 선 사람 한 명: 상반신 클로즈업, 없으면 얼굴 그림. 일러스트 큰 그림은 쓰지 않음 */
 function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
   const b = lineBust(p.who, p.mood);
-  const body = p.cast ? (p.cast.kind === 'member' ? faceArt(p.cast.id) : npcBodyPath(p.cast.id)) : '';
+  const body = p.cast?.kind === 'member' ? faceArt(p.cast.id) : '';
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
   if (b?.pixel) {
@@ -118,7 +117,7 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
       {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}
     </div>;
   }
-  // 상반신이 없는 사람(이사 · 트레이너 · 첫 팀 밖 멤버)은 얼굴 그림을 사진처럼 세움. 그림도 없으면 이름표만
+  // 상반신이 없는 첫 팀 밖 멤버는 얼굴 그림을 사진처럼 세움. 조연(이사 · 트레이너)은 상반신이 올 때까지 이름표만(DEC-224)
   if (p.cast) {
     return hasArt(body) ? <div class={`${cls} sl-npc-photo`} style={pos}><img src={portraitUrl(body)} alt=""/>{p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}</div> : null;
   }
