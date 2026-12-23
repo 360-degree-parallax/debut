@@ -2,15 +2,15 @@
 
 [인물 바이블](../../00-bible/02-character.md) · [설정값](voices.json) · [DEC-232](../../06-decisions/decision-log.md)
 
-바이블의 성격과 화법을 근거로 정한 목소리다. 글로 쓴 설명만으로 만들었고 실존 인물의 목소리를 참고하지 않았다. **게임에는 아직 연결하지 않았다.** 음성을 게임에 넣을지, 넣는다면 어디에 넣을지도 정하지 않았다.
+바이블의 성격과 화법을 근거로 정한 목소리다. 글로 쓴 설명만으로 만들었고 실존 인물의 목소리를 참고하지 않았다. 게임에는 풀보이스가 아니라 **감정 보이스**만 쓴다([DEC-233](../../06-decisions/decision-log.md)). 대사 첫마디(「네.」 「괜찮아요.」 「아니에요.」)와 「음……」, 한숨, 웃음이다.
 
 | 인물 | 상태 | 목소리 | 듣기 |
 |---|---|---|---|
 | 안준희 T20 | **확정 C-1** (2026-12-23 사용자) | 부드럽고 여유로운 남성 미성. 머뭇거리지 않고 시작하고 ‘요’ 끝은 내려서 맺는다 | [C-1](candidates/T20_junhee_C1.mp3) · 비교용 [C-2](candidates/T20_junhee_C2.mp3) · [원본 C](candidates/T20_junhee_C_original.mp3) |
-| 진태건 T02 | 추천 A, 선택 대기 | 멤버 중 가장 낮고 따뜻함. 서두르지 않는다 | [A](candidates/T02_taegeon_A.mp3) · [B](candidates/T02_taegeon_B.mp3) |
-| 표승재 T01 | 추천 A, 선택 대기 | 중저음. 건조하고 억양이 평평하다 | [A](candidates/T01_seungjae_A.mp3) · [B](candidates/T01_seungjae_B.mp3) |
-| 남도하 T03 | 추천 A, 선택 대기 | 맑고 부드럽다. 말끝에 웃음기가 있다 | [A](candidates/T03_doha_A.mp3) · [B](candidates/T03_doha_B.mp3) |
-| 대표 | 추천 A, 선택 대기 | 굵고 거친 저음, 놀리는 듯한 반말. 바이블에 나이가 없어 40대 초반으로 가정 | [A](candidates/ceo_A.mp3) · [B](candidates/ceo_B.mp3) |
+| 진태건 T02 | **확정 A** (2026-12-23 사용자) | 멤버 중 가장 낮고 따뜻함. 서두르지 않는다 | [A](candidates/T02_taegeon_A.mp3) · [B](candidates/T02_taegeon_B.mp3) |
+| 표승재 T01 | **확정 A** (2026-12-23 사용자) | 중저음. 건조하고 억양이 평평하다 | [A](candidates/T01_seungjae_A.mp3) · [B](candidates/T01_seungjae_B.mp3) |
+| 남도하 T03 | **확정 A** (2026-12-23 사용자) | 맑고 부드럽다. 말끝에 웃음기가 있다 | [A](candidates/T03_doha_A.mp3) · [B](candidates/T03_doha_B.mp3) |
+| 대표 | **확정 A** (2026-12-23 사용자) | 굵고 거친 저음, 놀리는 듯한 반말. 바이블에 나이가 없어 40대 초반으로 가정 | [A](candidates/ceo_A.mp3) · [B](candidates/ceo_B.mp3) |
 
 매니저는 플레이어 자신이므로 목소리를 두지 않는 안을 추천한다(미결정). 태건(부산)과 도하(제주)는 게임 대사가 표준어라 사투리를 넣지 않았다.
 
@@ -20,6 +20,8 @@
 - `candidates/` 들어 보고 고르는 후보(MP3).
 - `voices.json` 상태, 기준 대사, 목소리 설명(instruct), seed.
 - `speak.py` 기준 음성의 음색으로 새 대사를 만드는 도구.
+- `make_clips.py` 감정 보이스 후보를 한꺼번에 만드는 도구. 녹음 목록은 [voice-clips.json](../../game/data/voice-clips.json) 하나로 관리하고 게임도 같은 파일을 읽는다.
+- 게임에 들어간 소리는 `game/public/audio/voice/<인물>/`에 있다.
 
 ```bash
 pip install qwen-tts torch torchaudio

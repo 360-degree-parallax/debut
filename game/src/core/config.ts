@@ -179,7 +179,9 @@ export interface Rules {
   costumes: CostumeRules;
   /** 컬렉션 판 테두리(DEC-229): 그 앨범 판매량이 이 값 이상이면 은 · 금 · 백금 */
   recordShop: { border: { silver: number; gold: number; platinum: number } };
-  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number };
+  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number;
+    /** 감정 보이스(DEC-233, src/ui/voice.ts). 화면 전용 */
+    voiceGain: number; voiceRepeatMs: number; voiceMoodGapLines: number; voiceLateMs: number };
 }
 
 /** 선택지 효과 한 줄(DEC-099). 값은 모두 가안. */

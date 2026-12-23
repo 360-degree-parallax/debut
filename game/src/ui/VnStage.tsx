@@ -27,6 +27,7 @@ import { readResultLines } from './result-pref';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
 import { play } from './sfx';
+import { speakLine, stopVoice, warmLine } from './voice';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
 import { lineBust, lineMood } from './vn-expression';
@@ -194,6 +195,18 @@ export function VnStage(p: VnStageProps) {
     const end = setTimeout(() => setRelFx(null), relFx.big ? REL_FX_MS.big : REL_FX_MS.small);
     return () => { clearTimeout(sound); clearTimeout(end); };
   }, [relFx]);
+  // 감정 보이스(DEC-233): 앞으로 한 줄 나아갈 때만. 이전 · 건너뛰기 · 기록에서 옮겨 간 줄은 조용히. 지문 · 속말 · 결과 줄은 소리 없음
+  const heard = useRef(idx - 1);
+  const lineAt = (i: number) => { const l = steps[i]?.[0]; return l && !l.kind && l.who ? l : undefined; };
+  useEffect(() => {
+    const next = idx === heard.current + 1;
+    heard.current = idx;
+    const l = lineAt(idx), n = lineAt(idx + 1);
+    if (l && next) speakLine(l.who, l.text, lineMood(l.who, l.text, l.mood)); else stopVoice();
+    if (n) warmLine(n.who, n.text, lineMood(n.who, n.text, n.mood));
+  }, [idx]);
+  useEffect(() => { if (hold.paused || tab !== null) stopVoice(); }, [hold.paused, tab]);
+  useEffect(() => stopVoice, []);
   const relNow = relFx && relFx.at === idx && !artOnly && tab === null && !hold.paused ? relFx : null;
   const relBig = !!relNow?.big;
   const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };
