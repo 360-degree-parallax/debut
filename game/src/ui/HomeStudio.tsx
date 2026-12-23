@@ -6,7 +6,7 @@ import {activityArt} from '../core/activity-art';
 import {MissionPicker,MissionVN} from './WeeklyMission';
 import {useLayoutEffect} from 'preact/hooks';
 import {dilemma,route,weeklyProgress,firstJoint} from '../core/studio';
-import {missionName,missionHint,needsSlate,prepareMissions} from '../core/mission-flow';
+import {missionName,missionHint,needsSlate,prepareMissions,recommendMission,chooseMission} from '../core/mission-flow';
 import {DuoHome} from './Duo';
 import {nextAction} from "./week-goal";
 import {shortIntro} from '../core/tutorial-b';
@@ -19,7 +19,7 @@ import {timetable} from '../core/week-grid';
 import {autoReason,needsChoice} from '../core/week-auto';
 import {WeekendInvite,WeekendInviteSheet} from './PersonalWeekend';
 import {runWeek} from './week-run';
-import {MondayGoals} from './DayFlow';
+import {MondayWeek} from './DayFlow';
 import {dailyFrom,dailyWeek} from '../core/day-flow';
 // 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
 // 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
@@ -57,13 +57,13 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const init=needsSlate(s,w);
-  useLayoutEffect(()=>{if(init)run(x=>prepareMissions(x,R))},[init,s.day]);
+  useLayoutEffect(()=>{if(init)run(x=>{prepareMissions(x,R);const w=x.studio,pick=w&&recommendMission(x,w,R);if(pick&&!w.mission?.selected)chooseMission(x,pick,R)})},[init,s.day]);
   const m=w.mission;
   if(init)return null;
   if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
-  // DEC-197: 2주차부터 월요일은 목표 네 장 → 「이대로 한 주 시작」
-  if(dailyFrom(s.day)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayGoals s={s} run={run}/>;
-  if(m&&(m.editing||(!m.selected&&m.slate.ids.some(id=>!m.blocked.includes(id)))))return <MissionPicker s={s} state={m} run={run}/>;
+  if(m?.editing)return <MissionPicker s={s} state={m} run={run}/>;
+  // DEC-210: 2주차부터 월요일은 하루씩 고르는 일주일 화면. 주간 목표는 그 화면 메뉴에서.
+  if(dailyFrom(s.day)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayWeek s={s} run={run}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});

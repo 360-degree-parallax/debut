@@ -86,6 +86,10 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   25: (s) => ({ ...s, version: 26 }),
   // 26 → 27: 월말 평가 화면 기록(EvalScene.month)은 선택 칸 — 판 번호만 올림(DEC-205)
   26: (s) => ({ ...s, version: 27 }),
+  // 27 → 28: 둘이 연습 호흡(duoSync)은 선택 칸 — 판 번호만 올림(DEC-210)
+  27: (s) => ({ ...s, version: 28 }),
+  // 28 → 29: 결과 창 · 오늘의 정산 없앰(Incident.card · answeredAt은 선택 칸) — 확인 전 결과 · 출연료 대기 칸은 버림(DEC-213)
+  28: (s) => { const { pendingResult: _r, pendingFees: _f, ...rest } = s as GameState & { pendingResult?: unknown; pendingFees?: unknown }; return { ...rest, version: 29 }; },
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),

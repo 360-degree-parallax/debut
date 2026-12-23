@@ -1,0 +1,61 @@
+// DEC-210 「네 명을 불빛으로 잇기」의 공용 조각: 네 명이 선 그림 · 얼굴 아래 이름표 · 불빛 선.
+// 좌표는 승인 그림(993×459) 기준. --u = 그 그림의 1px (week-duo.css).
+import type {ComponentChildren} from 'preact';
+import type {GameState} from '../core/model';
+import {art,colorOf} from './WeekBlocks';
+import {portraitUrl} from './Face';
+import {render} from '../text/josa';
+import DUO from '../../data/duo-practice.json';
+
+export const UI=DUO.ui;
+export const say=(t:string,v:Record<string,string|number>)=>render(t,Object.fromEntries(Object.entries(v).map(([k,x])=>[k,String(x)])))??'';
+/** 그림 속 네 명의 서는 순서와 가로 위치 */
+const ART_ORDER=['T01','T02','T03','T20'],ART_X=[160,396,612,832];
+export const circle=(id:string)=>portraitUrl('roster/pixel/vn-1221/'+id+'.png');
+export const given=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name.slice(1)??'';
+export const Face=({id,size}:{id:string;size?:string})=><i class="wl-face" style={{'--c':colorOf(id),...(size?{'--s':size}:{}),backgroundImage:'url("'+circle(id)+'")'}} aria-hidden="true"/>;
+
+/** 얼굴마다 가로 위치. 처음 네 명이 그대로면 그림에 맞추고, 아니면 고르게 세움. */
+export function places(s:GameState){
+  const ids=s.members.map(m=>m.id);
+  const painted=ids.length===4&&ART_ORDER.every(id=>ids.includes(id));
+  const order=painted?ART_ORDER:ids;
+  return {painted,rows:order.map((id,i)=>({id,x:painted?ART_X[i]!:993/(order.length+1)*(i+1)}))};
+}
+export interface Tag{sub:ComponentChildren;tone?:'on'|'low';picked?:boolean}
+export function Stage({s,tags,onFace,children}:{s:GameState;tags:Record<string,Tag>;onFace?:(id:string)=>void;children?:ComponentChildren}){
+  const {painted,rows}=places(s);
+  return <div class="wl-stage">
+    {painted&&<div class="wl-art" style={{backgroundImage:art('art/story/w1-10-vn.webp')}} aria-hidden="true"/>}
+    <div class="wl-veil" aria-hidden="true"/>
+    {!painted&&rows.map(r=><span key={r.id} class="wl-solo" style={{'--x':r.x}}><Face id={r.id}/></span>)}
+    {children}
+    {rows.map(r=>{const m=s.members.find(x=>x.id===r.id)!,t=tags[r.id],p=Math.round(m.state.stamina);
+      const body=<><span class="wl-ring" style={{'--p':p+'%'}}><i>{p}</i></span><span><b>{m.name.slice(1)}</b><small>{t?.sub}</small></span></>;
+      const cls='wl-tag'+(t?.tone?' is-'+t.tone:'')+(t?.picked?' is-picked':'');
+      const style={'--x':r.x,'--c':colorOf(r.id)};
+      return onFace?<button key={r.id} class={cls} style={style} data-member={r.id} aria-pressed={!!t?.picked} aria-label={m.name} onClick={()=>onFace(r.id)}>{body}</button>
+        :<div key={r.id} class={cls} style={style} data-member={r.id}>{body}</div>;})}
+    {onFace&&painted&&rows.map(r=><button key={r.id} class="wl-hit" style={{'--x':r.x}} tabIndex={-1} aria-hidden="true" onClick={()=>onFace(r.id)}/>)}
+  </div>;
+}
+/** 짝(또는 네 명)을 잇는 불빛. 넓은 선이 아래로 더 내려가 겹치지 않음. 이어질 때 0.3초(움직임 줄이기는 바로). */
+export function Lines({s,groups}:{s:GameState;groups:string[][]}){
+  const {rows}=places(s),x=(id:string)=>rows.find(r=>r.id===id)?.x??0;
+  const spans=groups.map(g=>{const xs=g.map(x).sort((a,b)=>a-b);return {g,xs,w:xs[xs.length-1]!-xs[0]!}});
+  const sorted=[...spans].sort((a,b)=>b.w-a.w||a.xs[0]!-b.xs[0]!);
+  return <>{spans.map(line=>{
+    const deep=sorted.indexOf(line)===0,dip=deep?56:24,{xs}=line;
+    const d=xs.slice(1).map((v,i)=>`${i?'':'M'+xs[0]+' 0'}C${xs[i]} ${dip*1.33} ${v} ${dip*1.33} ${v} 0`).join('');
+    const ids=[...line.g].sort((a,b)=>x(a)-x(b)),id='wl-'+ids.join('-');
+    return <svg key={id} class="wl-line" viewBox="0 0 993 80" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={xs[0]} x2={xs[xs.length-1]}>
+        <stop offset="0" stop-color={colorOf(ids[0]!)}/><stop offset=".5" stop-color="#fff3fd"/><stop offset="1" stop-color={colorOf(ids[ids.length-1]!)}/></linearGradient></defs>
+      <path class="wl-glow" d={d} stroke={'url(#'+id+')'}/><path d={d} stroke={'url(#'+id+')'}/>
+    </svg>})}
+    {groups.flat().map(id=><i key={id} class="wl-dot" style={{'--x':x(id),'--c':colorOf(id)}} aria-hidden="true"/>)}
+  </>;
+}
+
+/** 승인 시안의 선 화살표(뒤로) */
+export const Back=()=><svg class="wl-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>;

@@ -37,13 +37,13 @@ describe('POST 날 잡기', () => {
   });
   it('다음 주로 잡으면 그 주 계획표에 들어가고, 같은 제안을 두 번 잡지 않음', () => {
     const s = game();
-    expect(bookSlots(s, R, 'o1').map((x) => x.id)).toContain('n-wt');
+    expect(bookSlots(s, R, 'o1').map((x) => x.id)).toContain('n2');
     const approach = replyDrafts(s, R, 'o1')[1]!.approach;
     const money = s.company!.balance;
-    const r = bookOffer(s, R, 'o1', 'n-wt', approach, '다음 주 수·목');
+    const r = bookOffer(s, R, 'o1', 'n2', approach, '다음 주 수·목');
     expect(r.ok).toBe(true);
     expect(s.company!.balance).toBe(money);
-    expect(bookOffer(s, R, 'o1', 'n-fr', approach, '다음 주 금').ok).toBe(false);
+    expect(bookOffer(s, R, 'o1', 'n4', approach, '다음 주 금').ok).toBe(false);
     expect(bookSlots(s, R, 'o1')).toEqual([]);
     expect(bookedView(s, R, 'o1')?.money).toBeGreaterThan(0);
     const again = deserialize(serialize(s));
