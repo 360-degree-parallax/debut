@@ -20,7 +20,6 @@
 .modal .rv-field.pu-scene .rv-intervene.pu-cards button small { display:block; margin:0; font-family:var(--font-ko); font-size:max(12px, calc(var(--k) * 13)); font-weight:600; color:var(--fl-ink-night-2); }
 .modal .rv-field.pu-scene .rv-intervene.pu-cards button:disabled { opacity:.45; }
 .modal .rv-field.pu-scene .rv-intervene.pu-cards button:focus-visible { outline:2px solid var(--fl-mint); transform:none; }
-.modal .rv-field.pu-scene .pc-note { grid-column:1/-1; color:var(--fl-mint); }
 .modal .rv-field.pu-scene .pc-done { align-self:center; display:flex; flex-direction:column; gap:10px; text-align:center; }
 .modal .rv-field.pu-scene .pc-done .primary { min-height:46px; border:0; border-radius:99px; background:var(--fl-action); box-shadow:inset 0 0 0 1.5px var(--fl-mint); color:#fff; font-weight:800; }
 .modal .rv-field.pu-scene .pc-done small { color:var(--fl-ink-night-2); }

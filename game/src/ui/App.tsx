@@ -453,8 +453,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const showAppointments = tab==='today';
   const promise = showAppointments ? currentPromise(s) : undefined;
   const repair = showAppointments && !promise ? currentRepair(s) : undefined;
-  const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise scene={promise} run={run}/></Modal> :
-    repair ? <Modal wide key={repair.key}><FandomRepair scene={repair} run={run}/></Modal> :
+  const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise s={s} scene={promise} run={run}/></Modal> :
+    repair ? <Modal wide key={repair.key}><FandomRepair s={s} scene={repair} run={run}/></Modal> :
     response ? <Modal wide key={response.key}><FandomResponse scene={response} s={s} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
   const canRecap = tab !== 'store' && !revealCard && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
     && s.phase!=='running' && !isBlocked();

@@ -125,5 +125,6 @@ import './day-flow.css';
 import './weekend-room.css';
 import './home-dark.css';
 import './link-room.css';
+import './link-story.css';
 import './post.css';
 import './night-result.css';

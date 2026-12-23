@@ -50,8 +50,7 @@ html:has(.rr) .newspane.pu > :is(.pu-bar, .pu-body) { visibility:hidden; }
 .rr-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .rr-comments, .rr-values { position:absolute; inset:0; cursor:pointer; }
 .rr-photo0 { position:absolute; left:calc(var(--k) * 112); top:calc(var(--k) * 52); width:calc(var(--k) * 195); height:calc(var(--k) * 206); object-fit:cover; object-position:50% 20%; border-radius:calc(var(--k) * 16); transform:rotate(-4deg); box-shadow:0 14px 30px #000a; }
-.rr-text { position:absolute; left:calc(var(--k) * 346); right:calc(var(--k) * 24); top:calc(var(--k) * 58); }
-.rr-text.wide { left:calc(var(--k) * 90); }
+.rr-text { position:absolute; left:calc(var(--k) * 346); width:calc(var(--k) * 340); top:calc(var(--k) * 58); }
 .rr-author { display:flex; align-items:center; gap:10px; margin-bottom:calc(var(--k) * 8); font-size:max(14px, calc(var(--k) * 16)); }
 .rr-author .pfp { width:max(28px, calc(var(--k) * 38)); height:max(28px, calc(var(--k) * 38)); margin:0; }
 .wrap.app .rr-text p, .rr-text p { margin:0; font-size:max(16px, calc(var(--k) * 24)); line-height:1.6; font-weight:700; letter-spacing:-.03em; color:#fff; }
@@ -107,17 +106,19 @@ html[data-fitted] .rr { border-left:var(--game-left, 0px) solid transparent; bor
 .rr-trends li.up { border:0; border-radius:calc(var(--k) * 14); background:var(--fl-pick); box-shadow:inset 0 0 0 1.5px var(--fl-mint), 0 0 16px #bafffc55; animation:rr-in .5s ease-out; }
 .rr-trends em { flex:none; min-width:14px; font:700 max(15px, calc(var(--k) * 19)) var(--font-display); color:var(--fl-mint); }
 .rr-trends li>span:not(.rr-faces) { flex:1; min-width:0; }
-.rr-trends b { display:block; font-size:max(12px, calc(var(--k) * 15)); }
-.rr-trends small { display:block; font-size:max(11px, calc(var(--k) * 12.5)); color:var(--fl-ink-night-2); }
+.rr-trends b { display:block; font-size:max(13px, calc(var(--k) * 17)); }
+.rr-trends li.up b { font-size:max(14px, calc(var(--k) * 19)); }
+.rr-trends li.up em { font-size:max(19px, calc(var(--k) * 26)); }
+.rr-trends small { display:block; font-size:max(11px, calc(var(--k) * 13)); color:var(--fl-ink-night-2); }
 .rr-trends .rr-trend { position:static; margin:0; color:var(--fl-mint); font-weight:800; }
 .rr-faces { display:flex; flex:none; }
 .rr-faces .pfp { width:max(20px, calc(var(--k) * 26)); height:max(20px, calc(var(--k) * 26)); margin:0 0 0 -6px; }
 /* 결과가 나빴을 때(PD9): 고치지 않은 문장 산호색, 내려간 값 */
-.rr-miss .rr-text .rr-bad { padding:2px 8px; border-radius:10px; color:var(--fl-coral); background:#ff8fa31f; box-shadow:inset 0 0 0 1.5px var(--fl-coral); -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.rr-miss .rr-text .rr-bad { display:inline-block; padding:2px 8px; border-radius:10px; color:var(--fl-coral); background:#ff8fa31f; box-shadow:inset 0 0 0 1.5px var(--fl-coral); -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .rr-miss .rr-comments li { box-shadow:inset 0 0 0 1.5px var(--fl-coral), 0 -8px 26px #0009 !important; }
 .rr-drop { position:absolute; right:calc(var(--k) * 24); top:calc(var(--k) * 10); display:flex; align-items:center; gap:8px; margin:0; padding:4px 14px 4px 6px; border-radius:99px; background:var(--fl-glass); box-shadow:inset 0 0 0 1.5px var(--fl-coral); color:var(--fl-coral); font-size:max(12px, calc(var(--k) * 15)); font-weight:800; }
 .rr-drop .pfp { width:max(24px, calc(var(--k) * 30)); height:max(24px, calc(var(--k) * 30)); margin:0; }
 .rr-post.rr-miss .rr-next { top:auto; }
 html[data-fitted] .rr .rr-after { inset:0; }
-.rr .rr-trends ol li { position:static; width:auto; height:auto; rotate:none; transform:none; flex-direction:row; align-items:center; text-align:left; margin:0; padding:calc(var(--k) * 7) 8px; border-radius:0; background:none; box-shadow:none; }
-.rr .rr-trends ol li.up { border-radius:calc(var(--k) * 14); background:var(--fl-pick); box-shadow:inset 0 0 0 1.5px var(--fl-mint), 0 0 16px #bafffc55; }
+.rr .rr-trends ol li { position:static; width:auto; height:auto; rotate:none; transform:none; flex-direction:row; align-items:center; text-align:left; margin:0; padding:calc(var(--k) * 9) 8px; border-radius:0; background:none; box-shadow:none; }
+.rr .rr-trends ol li.up { padding-block:calc(var(--k) * 13); border-radius:calc(var(--k) * 14); background:var(--fl-pick); box-shadow:inset 0 0 0 1.5px var(--fl-mint), 0 0 16px #bafffc55; }

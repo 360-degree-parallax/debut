@@ -9,7 +9,7 @@ import {BuzzClip} from '../PublicMotion';
 import {anonArt,fanArt,OfficialPhoto,scraps} from './Stories';
 import { scoopArt } from '../StoryArt';
 import { cssUrl } from '../Face';
-import { Card, CardFace, memberArt, TrendDesk, TrollDesk } from './Desks';
+import { Card, CardFace, commentFans, memberArt, TrendDesk, TrollDesk } from './Desks';
 import {fanRecord,lineAuthor,toggleScrap} from '../../core/pulseStories';
 import {pulseView} from '../../core/feed';
 import {PersonalPulse,personalPhotos,personalPath} from "./PersonalPulse";
@@ -268,6 +268,7 @@ function StreamRow({ item, s, run, open, profile }: { item: StreamItem; s: GameS
   const p = item.post;
   const path = postImage(p);
   const linked = !p.byline || !!fanRecord(p.authorId ?? '');
+  const voices = commentFans(s).filter((f) => f.id !== p.authorId);
   return <article class={'pu-row k-' + p.kind} data-post={p.id}>
     <button class="pu-avbox" disabled={!linked} aria-label={p.author + ' ' + P.post.profile} onClick={() => profile(p)}><Avatar p={p} size={44} /></button>
     <button class="pu-rowbody" onClick={open}>
@@ -296,7 +297,9 @@ function ArticleScreen({ s, run, id, choose, back, open }: { s: GameState; run: 
     <small class={urgent ? 'due' : ''}>{urgent ? render(UI.urgent.title, { time: untilText(s, inc!.deadline) }) : a.category + ' · ' + agoOf(s.day * 1440 + s.minute, a.message.day * 1440 + a.message.minute)}</small></span></div>;
   return <Screen title="기사" head="PULSE" back={back}>
     {urgent ? <div class="pp-urgent">
-      <article class="pp-news">{paper}<h2>{a.title}</h2>{a.body && <p>{a.body}</p>}<div class="pp-acts">{save}</div></article>
+      <div class="pp-place" style={{ '--pp-place': cssUrl('scene/portrait/ilshin-stairs-dusk.webp') } as Record<string, string>} aria-hidden="true" />
+      <article class="pp-news">{paper}<div class="pp-title"><h2>{a.title}</h2>
+        <button class="pp-mark" aria-pressed={saved} aria-label={saved ? UI.article.saved : UI.article.save} onClick={() => run((x) => toggleSavedNews(x, id))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg></button></div>{a.body && <p>{a.body}</p>}</article>
       <IncidentCards s={s} inc={inc!} choose={choose} />
     </div> : <div class="pp-post">
       <figure class="pp-shot"><img src={portraitUrl(scoopArt(id) ?? 'scene/portrait/' + a.scene + '.webp')} alt="" /><figcaption class="pd-cap"><b>{a.byline ?? 'SCOOP'}</b><span>{a.title}</span></figcaption></figure>
@@ -323,7 +326,9 @@ function IncidentCards({ s, inc, choose }: { s: GameState; inc: GameState['incid
       const spend = (o.check ? o.success : o.effects)?.['co.balance'] ?? 0;
       const [title, ...more] = o.label.split(' — ');
       const note = !ok ? needText(o.need) : press && o.id === 'cover' ? (press.money ? '비용 ' + money(press.cost) : '인맥 소모') : spend < 0 ? '비용 ' + money(-spend) : '';
-      return <button key={o.id} class="pu-choice" data-opt={o.id} style={{ '--tilt': `${(i - 1) * 1.4}deg` }} disabled={!ok} aria-pressed={pick === o.id} onClick={() => set(o.id)}>
+      // 돈이 드는 카드만 한 번 더 확인
+      const costs = spend < 0 || !!(press?.money && o.id === 'cover');
+      return <button key={o.id} class="pu-choice" data-opt={o.id} style={{ '--tilt': `${(i - 1) * 4}deg` }} disabled={!ok} aria-pressed={costs ? pick === o.id : undefined} onClick={() => costs ? set(o.id) : choose(inc, o.id)}>
         <b>{title}</b>{more.length > 0 && <span>{more.join(' — ')}</span>}{note && <small>{note}</small>}
       </button>;
     })}
@@ -545,6 +550,7 @@ function PostScreen({ s, run, id, nav, back }: { s: GameState; run:Run; id: stri
   const personal = p.personalId && personalPhotos[p.personalId] ? p.personalId : undefined;
   const picture = !!(personal || p.photo || p.reviewPhoto || cutById(p.cutId));
   const linked = !p.byline || !!fanRecord(p.authorId ?? '');
+  const voices = commentFans(s).filter((f) => f.id !== p.authorId);
   const author = <button class="pp-who" disabled={!linked} aria-label={p.author + ' ' + P.post.profile} onClick={() => nav.toProfile(p)}>
     <Avatar p={p} size={36} /><b>{p.kind === 'member' ? shortName(p.author) : p.author}</b>{p.kind === 'official' && <Verified />}<small>{p.handle ? '@' + p.handle + ' · ' : ''}{p.when}</small>
   </button>;
@@ -565,14 +571,18 @@ function PostScreen({ s, run, id, nav, back }: { s: GameState; run:Run; id: stri
           <div class="gp-tabs ot-scope">
             <button aria-pressed={!quoted} onClick={() => setQuoted(false)}>답글 {p.comments}</button>
             <button aria-pressed={quoted} onClick={() => setQuoted(true)}>인용 {quotes.length}</button>
-            <button aria-pressed={saved} onClick={() => run((x) => toggleScrap(x, id))}>{saved ? '저장 취소' : '글 저장'}</button>
+            <button class="pp-keep" aria-pressed={saved} onClick={() => run((x) => toggleScrap(x, id))}>{saved ? '저장 취소' : '글 저장'}</button>
           </div>
           {quoted ? <ul class="feed-list pu-list inline"><PostList list={quotes} empty="아직 인용한 글이 없어요." nav={nav} /></ul> : <>
             {p.lines.length === 0 && <p class="pu-sub">{D.noComments}</p>}
             <ul class="pu-comments">
               {p.lines.map((l, i) => {
-                const fan = lineAuthor(s, l);
-                return <li key={i} class="pp-box">{fan ? <><button class="ot-reply" onClick={() => nav.openFan(fan.id)}><Avatar p={{ kind: 'fan', authorId: fan.id, nick: fan.nick }} size={30} />{fan.nick}</button>{l.slice(l.indexOf('　') + 1)}</> : l}</li>;
+                // 이름이 붙은 줄은 그 계정, 이름 없는 줄은 결과 화면과 같은 순서의 팬 계정
+                const cut = l.indexOf('　'), named = lineAuthor(s, l);
+                const fan = named ?? (cut > 0 ? undefined : voices[i % Math.max(1, voices.length)]);
+                const nick = fan?.nick ?? (cut > 0 ? l.slice(0, cut) : UI.anonName);
+                const face = <><Avatar p={{ kind: 'fan', authorId: fan?.id ?? null, nick }} size={30} />{nick}</>;
+                return <li key={i} class="pp-box">{fan ? <button class="ot-reply" onClick={() => nav.openFan(fan.id)}>{face}</button> : <b>{face}</b>}{cut > 0 ? l.slice(cut + 1) : l}</li>;
               })}
             </ul>
             {p.similar > 0 && <p class="pu-sub">+{p.similar}</p>}

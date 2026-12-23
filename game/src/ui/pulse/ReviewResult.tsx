@@ -7,6 +7,7 @@ import { cssUrl, portraitUrl } from '../Face';
 import { Pfp } from '../Pfp';
 import { fanArt } from './Stories';
 import { useBack } from '../navigation';
+import { marked } from './phrase-marks';
 import { reviewOutcome, showOutcome, watchOutcome } from './review-result';
 import './review-cards.css';
 
@@ -81,15 +82,15 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
           const count = [t.posts && render(UI.trendPosts, { n: String(t.posts) }), t.news && render(UI.trendNews, { n: String(t.news) })].filter(Boolean).join(' · ');
           return <li key={t.word} class={up ? 'up' : ''}>
             <em>{i + 1}</em>
-            <span><b>{shortIn(t.word, o.members)}</b><small class={up ? 'rr-trend' : ''}>{!up ? count : o.trend!.from ? render(UI.trendRise, { n: String(o.trend!.from), m: String(o.trend!.to) }) : render(UI.trendNewRank, { m: String(o.trend!.to) })}</small></span>
+            <span><b>{shortIn(t.word, o.members)}</b><small class={up ? 'rr-trend' : ''}>{!up ? count : o.trend!.from === null ? render(UI.trendNewRank, { m: String(o.trend!.to) }) : o.trend!.to < o.trend!.from ? render(UI.trendRise, { n: String(o.trend!.from), m: String(o.trend!.to) }) : count}</small></span>
             <span class="rr-faces">{t.ids.slice(0, 4).map((id) => <Pfp key={id} who={id} name="" size={26} />)}</span>
           </li>;
         })}</ol></div>}
       </> : <>
-        {o.image && <img class="rr-photo0" src={portraitUrl(o.image)} alt="" />}
-        <div class={'rr-text' + (o.image ? '' : ' wide')}>
+        <img class="rr-photo0" src={portraitUrl(o.image ?? `art/link-live/${o.memberId}.webp`)} alt="" />
+        <div class="rr-text">
           <div class="rr-author"><Pfp who={o.memberId} name={o.member} size={36} /><b>{shortName(o.member)}</b><small>{R.justPosted}</small></div>
-          {o.text.split(/\n|(?<=[.?!…])\s+/).map((l, i) => <p key={i}><span class={o.flagged.includes(l.trim()) ? 'rr-bad' : ''}>{l}</span></p>)}
+          <p>{marked(o.text, o.flagged).map((x, i) => x.bad ? <span key={i} class="rr-bad">{x.text}</span> : x.text)}</p>
         </div>
         {drops.length > 0 && <p class="rr-drop"><Pfp who={o.memberId} name={o.member} size={30} /><span>{drops.map((v) => label(v.label) + ' ' + num(v.to - v.from)).join(' · ')}</span></p>}
         <ul style={{ '--n': o.lines.length }}>{comments}</ul>
