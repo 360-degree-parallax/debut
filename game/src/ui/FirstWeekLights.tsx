@@ -102,6 +102,7 @@ export function FirstWeekLights({ s, run, goWeek, goPulse }: {
       ))}
       {cur && <div class="fw1-say" style={{ '--i': at, '--c': colors[cur.member] }} data-side={at === ORDER.length - 1 ? 'top' : 'right'}><b>{nameOf(cur.member)}</b><p>{cur.line}</p></div>}
       {v.kind === 'day' && <button class="fw1-go" onClick={go}>{!cur || (cur.done === 'duo' && duoPlanned(s, R)) ? LIGHTS.text.start : cur.button}</button>}
+      {cur?.done === 'duo' && !duoPlanned(s, R) && firstDuoOpen(s, R) && <button class="fw1-later" onClick={() => { run(markDayShown); onGo('start'); }}>{T.later}</button>}
       {v.kind === 'day' && cur && <span class="fw1-goal">{F.goal}</span>}
       {v.kind === 'lit' && <p class="fw1-news" role="status">{text(T.lit, { 이름: fresh.map(nameOf).join(' · ') })}</p>}
     </dialog>
