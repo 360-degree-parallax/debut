@@ -3,7 +3,10 @@ import type {FeedPost, GameState} from './model';
 import type {Publish} from './personal-pulse';
 
 // 명부와 실제 활동을 분리한다. 기존 여덟 계정은 이전 회차의 관심 등록을 이어받는다.
-const records = book.fans.map((f,i)=>({...f,number:i+1}));
+const records = [...book.fans,
+  {id:'bible:classmate',nick:'안준희동창',handle:'jh_classmate',bio:'본인 허락 맡았습니다'},
+  {id:'bible:morningcall',nick:'모닝콜',handle:'call_me_tg',bio:'태건이 영상 모아두는 곳'},
+].map((f,i)=>({...f,number:i+1}));
 const byId = new Map(records.map(f=>[f.id,f]));
 const byHandle = new Map(records.map(f=>[f.handle,f]));
 export function fanRecord(id:string){return byId.get(id)}
