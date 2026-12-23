@@ -140,6 +140,9 @@ it('입힌 옷은 저장 왕복 뒤에도 남고, 안 가진 옷 · 떠난 멤�
   expect(putOn(s, 'T01', 'practice')).toBe(false);
   expect(putOn(s, 'T01', 'home')).toBe(true);
   expect(freshOutfits(s)).toContain('T01:home');
+  seeOutfits(s, 'T02');
+  expect(freshOutfits(s)).toContain('T01:home'); // 본 멤버의 표시만 지움
+  expect(freshOutfits(s).some((k) => k.startsWith('T02:'))).toBe(false);
   seeOutfits(s);
   s = deserialize(serialize(s));
   expect(wornOutfit(s, 'T01')).toBe('home');

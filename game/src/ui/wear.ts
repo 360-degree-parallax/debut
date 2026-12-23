@@ -10,6 +10,9 @@ let current: GameState | null = null;
 /** App이 그릴 때마다 지금 판을 알려 줌. */
 export const wearFrom = (s: GameState | null): void => { current = s; };
 
+/** 지금 판에서 그 멤버가 입은 옷. */
+export const wornNow = (id: string): OutfitId => (current ? wornOutfit(current, id) : 'base');
+
 /** 그 옷의 상반신. 그림이 없으면 같은 옷의 A0, 그것도 없으면 처음 옷. */
 export function outfitArt(id: string, outfit: OutfitId, face = 'A0', has: (p: string) => boolean = hasArt): string {
   if (outfit !== 'base') for (const f of [face, 'A0']) {

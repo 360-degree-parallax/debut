@@ -5,7 +5,7 @@ import type { ComponentChildren } from 'preact';
 import { CHAT } from '../core/chat';
 import { toggleHeart } from '../core/gallery';
 import type { GameState } from '../core/model';
-import { portraitUrl } from './Face';
+import { cssUrl, portraitUrl } from './Face';
 import {requestShell} from './shell-nav';
 import { homePhoto, setHomePhoto, galleryItems, syncGallery, type GalleryItem } from './gallery-defs';
 import './link-gallery.css';
@@ -16,7 +16,7 @@ const UI = CHAT.profiles.ui as unknown as Record<string, string>;
 /** 사진첩 한 장 그림(실패하면 글 대체) */
 function Shot({ it, fit, failed, fail }: { it: GalleryItem; fit: 'cover' | 'contain'; failed: boolean; fail: () => void }) {
   if (failed) return <span class="gl-fail" role="img" aria-label={it.title}>{UI.galleryFail}</span>;
-  return <img class={`gl-img ${fit}`} src={portraitUrl(it.image)} alt={it.title} draggable={false} decoding="async" onError={fail} />;
+  return <img class={`gl-img ${fit}`} src={portraitUrl(it.image)} alt={it.title} style={it.bg ? { background: cssUrl(it.bg) + ' center / cover' } : undefined} draggable={false} decoding="async" onError={fail} />;
 }
 
 const WD = ['월', '화', '수', '목', '금', '토', '일'];

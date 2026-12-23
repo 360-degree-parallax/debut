@@ -103,6 +103,10 @@ export type Phase = 'morning' | 'queue' | 'running' | 'night';
 export type Mode = 'active' | 'offseason';
 
 export interface TaskOrder {
+  /** DEC-235 일정 전에 따로 보는 30분(일정 칸 · 주간표에 들어가지 않음) */
+  urgentHalf?: boolean;
+  /** DEC-236 주말 보충 연습: 매니저 경험 없음 */
+  noXp?: boolean;
   ending?: import('./ending').Prep;
   alongside?: Pick<TaskOrder,'task'|'approach'|'members'|'shortform'|'duoSync'>[];
   /** DEC-210 둘이 연습 · 듀엣 영상의 짝 표시(duo-practice.ts) */
@@ -367,6 +371,8 @@ export interface GameState {
   /** 공백기 멤버 프로듀싱(PR #238): 씨앗 · 작업 · 발매한 멤버 곡. 선택 칸 — 없으면 아직 없음 */
   memberWorks?: import('./member-work').MemberWorkState;
   hand?: HandState | null;
+  /** DEC-235 들어준 급한 일: 일정 칸에 넣지 않고 day의 일정 전에 30분. done = 처리함(그날 화면의 한 줄용). 선택 칸 */
+  urgentBooked?: UrgentBooking[];
   /** 회사 운영(company.ts): 월 손익 연속 · 구조조정 · 대출 · 승급 제안. 없으면 처음 쓸 때 만듦(저장 4판 선택 칸) */
   ops?: CompanyOps;
   /** SNS · 팬 반응(DEC-087, feed.ts). 없으면 처음 쓸 때 만듦(선택 칸 — 저장 판 번호를 올리지 않음) */
@@ -507,6 +513,12 @@ export type SlotPick =
   | { type: 'program'; id: string; task: string; approach: string | null; members: string[] }
   /** 활동기 고정 일정(activity.ts)이 잠근 칸. 방식(출퇴근길 · 대면/영상통화 등)만 바꿀 수 있음 */
   | { type: 'fixed'; task: string; approach: string; members: string[]; time: string; label: string; /** DEC-119: 특별 훈련 주간이 잠근 칸(선택 칸) */ drill?: true };
+export interface UrgentBooking {
+  card: HandCard;
+  approach: string;
+  day: number;
+  done?: boolean;
+}
 export interface HandState {
   day: number; // 마지막으로 카드를 받은 날
   seq: number;
