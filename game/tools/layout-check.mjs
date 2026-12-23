@@ -1932,12 +1932,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(80);
   }
   await page.locator('.mainbtn.go').first().click({ timeout: 5000 });
-  for (let i = 0; i < 5 && !(await page.locator('.modal.urgent').count()); i++) {
+  for (let i = 0; i < 5 && !(await page.locator('.modal.urgent, [data-inc-place], .mtabs button:disabled').count()); i++) {
     if (process.env.LC_DEBUG && !(await page.locator('.run').count())) await page.screenshot({ path: `${process.env.LC_DEBUG}/urgent-${i}.png` });
     await dev(page, '즉시 진행');
   }
   await adv();
-  await rec(await page.locator('[data-inc-place]').count() ? '사건 화면' : '사건 화면(안 열림)');
+  await rec(await page.locator('[data-inc-place], .mtabs button:disabled').count() ? '사건 화면' : '사건 화면(안 열림)');
   // 월말 노트북
   for (let i = 0; i < 6 && (await adv(), await closePlace(page)); i++);
   await dev(page, '월말로 건너뛰기'); await closeLife();

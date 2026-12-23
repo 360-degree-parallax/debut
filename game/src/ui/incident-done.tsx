@@ -10,7 +10,7 @@ import { relFxPlan } from './rel-fx';
 import { RelLights } from './ResultRel';
 import { ReplyMark } from './LinkSide';
 import { Pfp } from './Pfp';
-import { fmtMan } from './num';
+import { money } from './num';
 import './incident-done.css';
 
 /** 방금 고른 사건(화면 상태만). 두 불빛은 한 번만 보임. */
@@ -22,9 +22,9 @@ export const cardOf = (s: GameState, inc: Incident): ResultCard | undefined =>
 export const replyOf = (s: GameState, inc: Incident) => s.inbox.find((m) => m.id === inc.uid + '#reply');
 export const answerLabel = (inc: Incident) => incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label ?? '';
 
-/** 변화 한 칸: 「보컬 +1,044」 · 「체력 −6」 · 「+3.5만원」 */
+/** 변화 한 칸: 「보컬 +1,044」 · 「체력 −6」 · 「−300만원」. 잔고는 낱말 없이 돈 표기만 */
 function chip(x: Change, label: string): string {
-  if (x.unit === '원') return `${label} ${fmtMan(x.by, true)}`;
+  if (x.unit === '원') return label === '회사 잔고' ? money(x.by, true) : `${label} ${money(x.by, true)}`;
   const v = x.from === undefined ? Math.round(x.by * 10) / 10 : points(x.by, R);
   return `${label} ${v > 0 ? '+' : '−'}${Math.abs(v).toLocaleString('ko-KR')}`;
 }
@@ -75,7 +75,10 @@ export function IncidentDone({ s, inc }: { s: GameState; inc: Incident }) {
   return <div class="inc-done" data-inc-done={inc.status}>
     <p class="inc-mine">{answerLabel(inc)}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</p>
     {reply && <p class="inc-reply"><b>{s.members.find((m) => m.id === reply.from)?.name}</b>{reply.text}</p>}
-    {c && <ChangeLines s={s} changes={c.changes} />}
-    {inc.status === 'done' && <AnswerMark s={s} inc={inc} room={who} />}
+    {/* 바뀐 값은 답 바로 아래 한 줄에 모음 */}
+    <div class={'inc-result' + (reply ? '' : ' mine')}>
+      {c && <ChangeLines s={s} changes={c.changes} />}
+      {inc.status === 'done' && <AnswerMark s={s} inc={inc} room={who} />}
+    </div>
   </div>;
 }

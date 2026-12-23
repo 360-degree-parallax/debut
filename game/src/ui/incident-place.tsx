@@ -7,6 +7,7 @@ import { pressHint } from '../core/press';
 import { R } from '../game';
 import { LinkStory } from './LinkStory';
 import { nextUnread } from './LinkFaces';
+import { useBack } from './navigation';
 import { answerLabel, replyOf } from './incident-done';
 import { money } from './num';
 import { shortName } from './pulse/short-name';
@@ -28,8 +29,18 @@ export function useArrival(inc: Incident) {
   useEffect(() => { if (inc.status === 'open' && !(inc.blocking && playJingle('suspense'))) play('notify'); }, [inc.uid]);
 }
 
+/** 그 방에 실제로 남아 있는 앞선 말 두세 줄 */
+function earlier(s: GameState, room: string, inc: Incident) {
+  const at = inc.day * 1440 + inc.minute;
+  const mine = (from: string) => from === 'manager' || s.members.some((x) => x.id === from);
+  const talk = (s.chat?.threads ?? []).filter((t) => t.room === room).flatMap((t) => t.lines.filter((l) => !l.kind && mine(l.from)).map((l) => ({ at: l.at, from: l.from, text: l.text })));
+  const msgs = s.inbox.filter((m) => m.incident !== inc.uid && (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room) && mine(m.from))
+    .map((m) => ({ at: m.day * 1440 + m.minute, from: m.from, text: m.text }));
+  return [...talk, ...msgs].filter((l) => l.at <= at).sort((a, b) => a.at - b.at).slice(-3);
+}
+
 export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; inc: Incident; choose: Choose; close: () => void; goRoom?: (id: string) => void }) {
-  useArrival(inc);
+  useBack('chat', inc.status === 'open' ? () => {} : close); // 답하기 전에는 뒤로 가기로 벗어나지 않음
   const def = incidentDef(inc.id)!;
   const done = inc.status !== 'open';
   const m = s.inbox.find((x) => x.incident === inc.uid);
@@ -39,14 +50,16 @@ export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; 
   // 지문(단톡 상황 설명 · 「안에서 ○○이…」)은 말풍선이 아니라 가운데 작은 글
   const told = !!m && (group || s.members.some((x) => m.text.includes(x.name)));
   const reply = replyOf(s, inc);
+  const said = (from: string) => s.members.find((x) => x.id === from)?.name;
   const lines = [
-    ...(m ? [{ who: told ? '' : 'member', text: m.text }] : []),
+    ...earlier(s, room, inc).map((l) => ({ who: l.from === 'manager' ? 'manager' : 'member', text: l.text, name: said(l.from) })),
+    ...(m ? [{ who: told ? '' : 'member', text: m.text, name: said(m.from) }] : []),
     ...(done ? [{ who: 'manager', text: answerLabel(inc) }] : []),
-    ...(done && reply ? [{ who: 'member', text: reply.text }] : []),
+    ...(done && reply ? [{ who: 'member', text: reply.text, name: said(reply.from) }] : []),
   ];
   const next = done && goRoom ? nextUnread(s, room) : null;
   return <div class="inc-talk" data-inc-place data-inc-done={inc.status}>
-    <LinkStory s={s} id={room} name={group && reply ? s.members.find((x) => x.id === reply.from)?.name ?? '' : full} label={`DAY ${s.day + 1}`} title={def.title} lines={lines}>
+    <LinkStory bare s={s} id={room} name={full} label={`DAY ${s.day + 1}`} title={def.title} lines={lines}>
       {!done ? def.options.map((o) => {
         const note = optionNote(s, inc, o);
         return <button key={o.id} class="chat-opt lk-chip opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>{o.label}{note && <small>{note}</small>}</button>;

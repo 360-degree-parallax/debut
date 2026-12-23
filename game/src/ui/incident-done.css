@@ -14,3 +14,7 @@ ul.inc-lines b{color:#cdbfe6}
 @media (prefers-reduced-motion:reduce){.wrap.app.fee-rise :is([data-cash],.df-money){animation:none}.fee-up{animation-name:none}}
 /* 급한 기사에서 답한 뒤: 카드가 있던 자리 가운데 */
 .wrap.app .pp-urgent>.inc-done { position:relative; z-index:1; align-self:center; min-height:0; overflow:auto; }
+.inc-result { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+.inc-result.mine { justify-content:flex-end; }
+.inc-result ul.inc-lines { flex-direction:row; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:0; }
+.inc-done .inc-result p.lkx-mark { margin:0; padding:0; max-width:none; background:none; align-self:center; }

@@ -324,6 +324,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const [feeUp,setFeeUp]=useState(0);
   useEffect(()=>{if(!feeUp)return;const t=setTimeout(()=>setFeeUp(0),2500);return ()=>clearTimeout(t)},[feeUp]);
   const [place,setPlace]=useState<string>();
+  const placeFrom=useRef<Tab>('today');
   const previous=useRef({s,recorded,last:s.results.at(-1)});
   const latest=s.results.at(-1);
   const [reward,setReward]=useState<GameState|null>(null);
@@ -354,7 +355,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const placeInc = place ? s.incidents.find((i) => i.uid === place) : undefined;
   const placeDone = !!placeInc && placeInc.status !== 'open';
   const placeChannel = placeInc && incidentDef(placeInc.id)?.channel;
-  const placeTab: Tab | undefined = placeChannel === 'news' ? 'pulse' : placeChannel === 'mail' && !mailLock ? 'mail' : undefined;
+  const placeTab: Tab | undefined = placeChannel === 'dm' || placeChannel === 'group' ? 'chat' : placeChannel === 'news' ? 'pulse' : placeChannel === 'mail' && !mailLock ? 'mail' : undefined;
   const held = !!placeTab && !placeDone;
   const tabLocked = (t: Tab) => (held && t !== placeTab) || (t !== placeTab && ((t === 'pulse' && !!pulseGate) || (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock)));
   const tab = tabLocked(requestedTab) || (requestedTab === 'store' && !storePage) ? 'today' : requestedTab;
@@ -491,18 +492,21 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   };
   const finishStill = () => { if(still) run(x=>finishWeeklyStill(x,still.key)); };
   const closePlace = () => setPlace(undefined);
+  // 톡 · 단톡은 LINK 탭 안에서(아래 탭이 보임). 끝내면 원래 있던 탭으로
+  const talk = placeTab === 'chat' && tab === 'chat' ? placeInc : undefined;
+  const endTalk = () => { setPlace(undefined); setTab(placeFrom.current); scrollTo(0, 0); };
   const goPlace = (inc: Incident) => {
     const channel = incidentDef(inc.id)!.channel;
+    if (place !== inc.uid) placeFrom.current = tabRef.current;
     setPlace(inc.uid);
-    if (channel === 'mail') { setBookPost({ id: 'inc:' + inc.uid }); setTab('mail'); }
+    if (channel === 'dm' || channel === 'group') setTab('chat');
+    else if (channel === 'mail') { setBookPost({ id: 'inc:' + inc.uid }); setTab('mail'); }
     else setTab('pulse');
     scrollTo(0, 0);
   };
   const placeView = (inc: Incident | undefined) => {
     if (!inc) return null;
     const def = incidentDef(inc.id)!, answer = (i: Incident, o: string) => { setPlace(i.uid); choose(i, o); };
-    if (def.channel === 'dm' || def.channel === 'group') return <Modal wide urgent={inc.blocking} key={inc.uid} onClose={inc.status !== 'open' ? closePlace : undefined}>
-      <IncidentTalk s={s} inc={inc} choose={answer} close={closePlace} goRoom={chatLocked ? undefined : (room) => goFw({ tab: 'chat', room, focus: null })} /></Modal>;
     if (def.channel === 'system' || (def.channel === 'mail' && mailLock)) return <IncidentScene key={inc.uid} s={s} inc={inc} choose={answer} close={closePlace} />;
     return inc.status === 'open' ? <GoPlace key={inc.uid} inc={inc} tab={tab} go={goPlace} /> : null;
   };
@@ -546,7 +550,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       }}/>}
       <VigorBlocked s={s} />
       <main class="tabbed">
-        {!chatLocked && <Keep active={tab === 'chat'}><Chat active={tab==='chat'} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => openTeam('profile', id)} /></Keep>}
+        {talk && <IncidentTalk key={talk.uid} s={s} inc={talk} choose={(i, o) => { setPlace(i.uid); choose(i, o); }} close={endTalk}
+          goRoom={chatLocked ? undefined : (room) => goFw({ tab: 'chat', room, focus: null })} />}
+        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => openTeam('profile', id)} /></Keep>}
         {(!pulseGate || tab === 'mail' || placeTab === 'pulse') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
@@ -570,7 +576,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
-            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (placeDone && placeTab && t !== placeTab) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
               {complete ? <small class="home-complete">완료</small> : t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked && !held ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
