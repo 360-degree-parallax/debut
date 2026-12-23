@@ -23,6 +23,7 @@ import { memberColor } from './vn-logic';
 import { TEAM, cardArt, fill, weekRises, type TeamNav } from './team-view';
 import { roadGroups, type RoadGroup } from './team-road-groups';
 import { scenePlace } from './chapter';
+import { FINALE, fullTeam } from '../core/finale';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const T = TEAM.road;
@@ -37,6 +38,9 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
   const clock = evalClock(s, R, g);
   const debuted = isDebuted(s);
   const next = !debuted || !g.done;
+  // DEC-222 2주년 콘서트 끝에 남긴 사진: 고른 것에 따라 설명만 다름
+  const photo = s.groupLevel?.graduation && s.finale?.photo;
+  const count = cards.length + (photo ? 1 : 0) + (next ? 1 : 0);
   // 처음엔 최근 주(맨 끝). 돌아올 때는 TEAM이 읽던 자리를 되돌림
   useLayoutEffect(() => { const el = box.current; if (el) el.scrollLeft = el.scrollWidth; }, [cards.length]);
   const slot = (i: number) => ({ '--col': i, '--row': i % 2, '--tilt': TILT[i % TILT.length] + 'deg' }) as never;
@@ -49,9 +53,9 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
       </div>
       {!cards.length && <p class="t1-empty">{T.empty}</p>}
       <div class="t1-path" ref={box} data-scroll="path">
-        <div class="t1-track" style={{ '--n': cards.length + (next ? 1 : 0) } as never}>
+        <div class="t1-track" style={{ '--n': count } as never}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d={wave(cards.length + (next ? 1 : 0))} fill="none" vector-effect="non-scaling-stroke" />
+            <path d={wave(count)} fill="none" vector-effect="non-scaling-stroke" />
           </svg>
           {cards.map((g, i) => {
             const n = g.scenes.length, one = g.scenes[0]!;
@@ -61,7 +65,11 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
               <span><small>{weekText(g)}{extra && ' · ' + extra}</small>{g.title}</span>
             </button>;
           })}
-          {next && <div class="t1-shot t1-next" data-road-next style={slot(cards.length)}>
+          {photo && <button class="t1-shot t1-photo" data-road="concert-photo" style={slot(cards.length)} onClick={() => nav.go('records')}>
+            <img src={portraitUrl(fullTeam(s) ? FINALE.art.photo : FINALE.art.room)} alt="" loading="lazy" />
+            <span><small>{FINALE.photo.road}</small>{FINALE.photo.record[photo]}</span>
+          </button>}
+          {next && <div class="t1-shot t1-next" data-road-next style={slot(count - 1)}>
             <span><small>{T.next}</small>{!debuted && g.name.includes('데뷔') ? T.nextDebut : g.name}<b>{clock.skillLeft > 0 ? fill(T.days, { n: clock.skillLeft }) : TEAM.members.today}</b></span>
           </div>}
         </div>
