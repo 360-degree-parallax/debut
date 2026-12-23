@@ -1,8 +1,7 @@
 import {Sheet,Button} from './kit';
 import {cameraChoices,cameraLog} from '../core/day3-practice';
 import {cameraSlot} from '../core/studio';
-import {firstTeam,storyPath} from './StoryArt';
-import {activityArt} from '../core/activity-art';
+import {firstTeam} from './StoryArt';
 import {MissionPicker,MissionVN} from './WeeklyMission';
 import {useLayoutEffect} from 'preact/hooks';
 import {dilemma,route,weeklyProgress,firstJoint} from '../core/studio';
@@ -35,7 +34,6 @@ import { HomeScreen, type HomeScreenProps } from './Home';
 import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
 import { Studio } from './Studio';
 import { TutScene } from './TutScene';
-import { PRACTICE_BG } from './new-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 export interface HomeCommon {
@@ -76,12 +74,6 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const required=room&&s.firstWeek08&&s.day===1&&!jobs.length&&!pm?firstJoint(s,R)?.job:undefined;
   const recommended=required?[required]:undefined;
   const displayed=recommended?slotsFromJobs(s,R,recommended,taskMinutes):slots;
-  const agenda=timetable(recommended??(pm?[...(w.actual?.[1]??[]),...jobs]:jobs),R);
-  const art=displayed.map(slot=>{
-    const j=agenda.find(row=>row.half===slot.slot)?.job;
-    if(j?.task==='train_team4'||j?.task==='practice_group')return storyPath(slot.slot==='am'?'w1-10':'w1-16');
-    return (j&&activityArt(j.task,j.approach,hasArt))||PRACTICE_BG;
-  });
   const hero = homeHero(s, R, jobs.map((j) => j.card ?? ''), slots, hasArt);
   const news = homeNews(s, R, hero, c.todo, 3);
   const notice = issue(s, w, R);
@@ -145,7 +137,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       // DEC-197: 확정한 주는 오늘 하루만 진행해 밤에서 멈춤(비워 둔 금요일은 쉬는 날)
       ?{label:'오늘 일정 시작',onClick:dailyWeek(s)?()=>runWeek(run):start}:null;
   const props: HomeScreenProps = {
-    s, run, hero, news, slots:displayed,room:room?{duo:!notice&&<DuoHome compact s={s} jobs={jobs}/>,art,preview:!!recommended,paused:confirm||!!bonus}:undefined,openWeek:!room&&camera!=='request'&&camera!=='files',
+    s, run, hero, news, slots:displayed,room,openWeek:!room&&camera!=='request'&&camera!=='files',
     cameraRequest:camera==='request'?openFiles:undefined,
     cta: today??(weeklyAction?{label:weeklyAction,toWeekly:weeklyAction==='주간 일정 편성하기',onClick:start}:camera==='request'?{label:'받은 영상 확인하기',onClick:openFiles}:!jobs.length || !!(s.firstWeek08&&s.day===0&&notice) ? { label: '주간 일정 편성하기', toWeekly: true } : { label: pm?'오후 일정 시작':s.day===1&&shortIntro(s)?'오전 연습 시작':ctaLabel(slots), onClick: start }),
     editRequest:editor,cancelEdit:()=>{setEditor(null);show(true)},

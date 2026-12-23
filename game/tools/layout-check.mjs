@@ -343,7 +343,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (!(await b.count())) { errs.push(`${name}: 주 버튼이 없음`); return; }
     const bb = await b.boundingBox();
     if (!bb || bb.y < 0 || bb.y + bb.height > h + 1) errs.push(`${name}: 주 버튼이 화면 밖`);
-    for (const sel of ['.hero-m', '.tile']) { // 시간 칸 · 멤버 얼굴도 화면 안에서 눌리는지
+    for (const sel of ['.df-busts button', '.tile']) { // 시간 칸 · 멤버 얼굴도 화면 안에서 눌리는지
       const e = page.locator(sel).first();
       if (await e.count()) { const eb = await e.boundingBox(); if (!eb || eb.y + eb.height > h + 1) errs.push(`${name}: ${sel}가 화면 밖`); }
     }
@@ -468,23 +468,21 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const bb = await b.boundingBox();
     if (!bb || bb.x < 0 || bb.x + bb.width > w + 1) errs.push(`${name}: 오늘 일정 시작 버튼이 화면 밖`);
   };
-  // 연락(.st-call): 하루 도중 뜨는 일정 변경 전화. 기록하고 「기존 일정 유지」(둘째 버튼)로 답함
+  // 연락(.df-call): 하루 도중 뜨는 일정 변경 전화. 기록하고 「기존 일정 유지」(둘째 버튼)로 답함
   const studioCall = async (name) => {
-    if (!(await page.locator('.st-call').count())) return false;
+    if (!(await page.locator('.df-call').count())) return false;
     await rec(`${name} 연락(일정 변경)`);
-    const bs = page.locator('.st-call button:not([disabled])');
+    const bs = page.locator('.df-call button:not([disabled])');
     await (await bs.count() > 1 ? bs.nth(1) : bs.first()).click();
-    const confirmReply = page.locator(".a2-choices .a2-confirm");
-    if (await confirmReply.count()) await confirmReply.click();
     await page.waitForTimeout(80);
     return true;
   };
   // 하루 진행: 급한 사건 · 연락에 답하며 즉시 진행
   const studioRun = async (name) => {
-    for (let i = 0; i < 6 && ((await page.locator('.run').count()) || (await page.locator('.st-call').count())); i++) {
+    for (let i = 0; i < 6 && ((await page.locator('.df-running').count()) || (await page.locator('.df-call').count())); i++) {
       await closeUrgent0();
       if (await studioCall(name)) continue;
-      if (await page.locator('.run').count()) await dev(page, '즉시 진행');
+      if (await page.locator('.df-running').count()) await dev(page, '즉시 진행');
     }
     await studioCall(name);
   };
@@ -541,10 +539,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('첫날 본편 HOME');
   await inView('본편 홈', '.ph-start');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
-  await page.locator('.ph-switch').click();
-  await page.locator('.ph-cast').waitFor();
-  await rec('첫날 연습실');
-  if(await page.locator('.ph-cast button').count()!==4) errs.push('연습실 멤버 수');
   await openWeekly();
   // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
   await page.locator('.wb-overview').waitFor();
@@ -1376,14 +1370,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     else if (bb.height + 0.5 < 56) errs.push(`${name}: 주 버튼 높이 ${Math.round(bb.height)}px(<56)`);
   };
   if (await page.locator('.wf-home').count()) {
-    await rec(await page.locator('.hero').count() ? '오늘 홈(장면 · 두 타일)' : '오늘 홈(장면 안 보임)');
+    await rec('오늘 홈(두 타일)');
     await mainBtn('오늘 홈');
-    if (await page.locator('.hero-m').count()) {
-      await page.locator('.hero-m').first().click();
-      await page.waitForTimeout(60);
-      await rec(await page.locator('.peek').count() ? '오늘 멤버 상세' : '오늘 멤버 상세(안 열림)');
-      if (await page.locator('.peek .choice').count()) await page.locator('.peek .choice').first().click();
-    } else await rec('오늘 멤버(장면에 없음)');
   } else await rec('오늘 홈(안 보임)');
   // ② 카드 목록: 빈 칸 타일 → 카드(은박 고름) → 주 버튼 · 직접 일정 잡기(DEC-101) · 대상 고르기
   if (await page.locator('.tile:not(.locked)').count()) {
@@ -1442,10 +1430,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.mainbtn.go').count()) {
     await page.locator('.mainbtn.go').first().click();
     await page.waitForTimeout(80);
-    await rec(await page.locator('.run').count() ? '오늘 진행 중' : '오늘 진행 중(안 보임)');
-    for (let i = 0; i < 4 && (await page.locator('.run').count()); i++) {
+    await rec(await page.locator('.df-running').count() ? '오늘 진행 중' : '오늘 진행 중(안 보임)');
+    for (let i = 0; i < 4 && (await page.locator('.df-running').count()); i++) {
       await closeUrgent();
-      if (await page.locator('.run').count()) await dev(page, '즉시 진행');
+      if (await page.locator('.df-running').count()) await dev(page, '즉시 진행');
     }
     await closeUrgent(); await closeLife();
     await rec(await page.locator('.df-day').count() ? '오늘 밤 하루 화면' : '오늘 밤 하루 화면(안 보임)');
@@ -1963,7 +1951,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   await page.locator('.mainbtn.go').first().click({ timeout: 5000 });
   for (let i = 0; i < 5 && !(await page.locator('.modal.urgent, [data-inc-place], .mtabs button:disabled').count()); i++) {
-    if (process.env.LC_DEBUG && !(await page.locator('.run').count())) await page.screenshot({ path: `${process.env.LC_DEBUG}/urgent-${i}.png` });
+    if (process.env.LC_DEBUG && !(await page.locator('.df-running').count())) await page.screenshot({ path: `${process.env.LC_DEBUG}/urgent-${i}.png` });
     await dev(page, '즉시 진행');
   }
   await adv();

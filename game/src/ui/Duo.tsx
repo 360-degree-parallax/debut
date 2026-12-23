@@ -6,11 +6,11 @@ import {SKILL_LABEL} from '../core/labels';
 import {gradeOfScore} from '../core/grade';
 import {portraitUrl} from './Face';
 import './duo.css';
-import { ROOM_ART } from './new-art';
+import { ROOM_ART, faceArt, standArt } from './new-art';
 
 const names:Record<string,string>={T01:'승재',T02:'태건',T03:'도하',T20:'준희',나:'나'};
 const speaker:Record<string,string>={승:'T01',태:'T02',도:'T03',준:'T20',나:'나'};
-const img=(id:string,body=false)=>portraitUrl('roster/pixel/'+(body?'fullbody':'portrait')+'/'+id+'.webp');
+const img=(id:string,body=false)=>portraitUrl(body?standArt(id):faceArt(id));
 const place=(d:DuoScene)=>d.context==='photo'||d.context==='field'?'tv':d.place.startsWith('녹음')?'record':
   d.place.startsWith('편집')||d.place.startsWith('사무')?'office':d.place.startsWith('숙소')?'dorm':d.place.includes('밤')?'night':'day';
 
@@ -30,7 +30,7 @@ function Pair({scene}:{scene:DuoScene}){
 export function DuoHome({s,jobs,compact}:{s:GameState;jobs:Job[];compact?:boolean}){
   const scene=planDuo(s,jobs,RULES)?.scene;
   if(!scene)return null;
-  if(compact)return <details class="duo h6-duo" key={scene.id}>
+  if(compact)return <details class="duo" key={scene.id}>
     <summary><small>{scene.pair.map(id=>names[id]).join(' · ')}</small><strong>{scene.title}</strong></summary>
     <Lines scene={scene}/>
   </details>;

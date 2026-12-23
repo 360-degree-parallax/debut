@@ -31,10 +31,8 @@ try {
   assert.ok(await game.locator('.start-go').isEnabled());
   await game.locator('.start-go').click();
   await throughIntro(game,()=>fit(1897,850));
-  await game.locator('.ph-switch').click();
   for(const [w,h] of [[1897,850],[1920,1080],[1363,800],[2560,1080],[768,1024],[844,390]]){
     await fit(w,h);
-    assert.equal(await game.locator('.ph-cast button').count(),4);
     await game.locator('[data-home-weekly]').click();
     // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 칸별 표는 「칸별 편집」 뒤.
     await game.locator('.wb-overview').waitFor();
@@ -43,7 +41,7 @@ try {
     await game.locator('.wb-overview .wb-link').click();
     await game.locator('.wa-grid').waitFor();
     await game.locator('.mtabs button').first().click();
-    await game.locator('.ph-cast').waitFor();
+    await game.locator('.photo-home').waitFor();
     console.log('PC',w+'×'+h,'OK');
   }
   await fit(1920,1080);

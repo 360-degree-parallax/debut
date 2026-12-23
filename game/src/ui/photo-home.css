@@ -10,7 +10,6 @@
   --glass:linear-gradient(115deg,#fff6fff5,#f1effff2 58%,#e4fafff2);
   --shadow:0 4px 18px #48247622;
 }
-.wrap.app .home-a .photo-home.is-room{background:linear-gradient(122deg,#ffccfa60,#ffcfff10 56%,#a881fc92),radial-gradient(ellipse at 0% 90%,#fdd1f8aa,transparent 42%),linear-gradient(#0000 67%,#35165070),var(--ph-art) 50% 57%/cover}
 .photo-home button{cursor:pointer}
 .wrap.app .photo-home :is(.ph-top,.ph-row,.ph-dock,.ph-cast) button,.wrap.app .photo-home .ph-hello{
   display:flex;align-items:center;justify-content:center;gap:.72cqw;min-width:0;min-height:44px;
@@ -43,7 +42,6 @@
 .photo-home .ph-row .ph-goal{max-width:68%}
 .photo-home .ph-goal :is(span,b){overflow:hidden;text-overflow:ellipsis}
 .photo-home .ph-goal :is(b,svg){color:var(--fl-mint)}
-.wrap.app .photo-home .ph-row .ph-switch{min-height:44px}
 .wrap.app .photo-home .ph-hello{
   position:relative;grid-row:3;align-self:center;justify-self:start;padding:clamp(5px,1.8cqh,14px) 2cqw;display:block;text-align:left;
   background:#fffcffed;box-shadow:var(--shadow);font-size:clamp(13px,1.8cqw,15px)
@@ -59,24 +57,7 @@
   background:linear-gradient(117deg,#8f4de1,#6346ce);border:1px solid #ffffff99;color:white;
   font-size:clamp(15px,2cqw,17px);width:auto;min-width:min(23.3%,200px);min-height:46px;padding:0 2cqw;gap:2cqw;justify-content:space-between
 }
-.photo-home .ph-cast{display:flex;position:absolute;bottom:21%;height:40%;width:83%;left:6%;justify-content:space-between}
-.wrap.app .photo-home .ph-cast button{display:flex;position:relative;width:21%;height:100%;flex-direction:column;justify-content:flex-end;padding:0;gap:.55cqw}
-.photo-home .ph-cast picture{display:flex;height:74%;position:relative}
-.photo-home .ph-cast img{height:100%;width:auto;image-rendering:pixelated;filter:drop-shadow(0 .5cqw .12cqw #2c1b3166)}
-.photo-home .ph-cast button:is(:first-child,:last-child){transform:translateY(-16%)}
-.photo-home .ph-cast button:is(:first-child,:last-child) picture{height:66%}
-.photo-home .ph-cast span{display:flex;align-items:center;gap:.5cqw;background:#18172ccf;border-radius:4cqw;font-size:clamp(11px,1.35cqw,18px);color:white;padding:.28cqw .92cqw}
-.photo-home .ph-cast span:before{content:'';border-radius:50%;width:.8cqw;height:.8cqw;background:#94cbff}
-.ph-cast button[data-id=T02] span:before{background:#ff9da6}
-.ph-cast button[data-id=T03] span:before{background:#ffe391}
-.ph-cast button[data-id=T20] span:before{background:#9554e7}
-.photo-home .ph-cast button[data-id=T20] span{background:#e7ceff;color:var(--fl-plum);box-shadow:0 0 0 .18cqw white}
-.photo-home .ph-cast button:before{position:absolute;content:'';bottom:-.7%;width:80%;border-radius:50%;background:#31243055;height:7%}
-.photo-home .ph-cast button[data-id=T20]:before{background:#dfbaff66;box-shadow:0 0 1cqw white;border:.22cqw solid #ffeaff;width:94%;height:10%}
-.wrap.app .home-a .ph-return,.ph-sheet button{background:var(--t-surface);color:var(--fl-plum);font-weight:700;min-height:44px}
-dialog.ph-sheet{width:min(90%,440px);background:var(--fl-pearl);color:var(--fl-plum);margin:auto;border:0;border-radius:20px;padding:20px}
-.ph-sheet p{margin:10px 0}
-.ph-sheet button{width:100%;margin-top:6px;border:1px solid var(--fl-line);border-radius:12px}
+.wrap.app .home-a .ph-return{background:var(--t-surface);color:var(--fl-plum);font-weight:700;min-height:44px}
 @container (max-width:720px){
   .wrap.app .photo-home .ph-wallet button{padding:0 1cqw}
   .photo-home .ph-row .ph-goal{max-width:52%}
@@ -84,14 +65,9 @@ dialog.ph-sheet{width:min(90%,440px);background:var(--fl-pearl);color:var(--fl-p
 @container (max-width:510px){
   .photo-home .ph-top{flex-wrap:wrap;justify-content:flex-end}
   .wrap.app .photo-home .ph-wallet{order:1;flex-basis:100%;justify-content:space-evenly}
-  .photo-home .ph-cast{height:46cqw;bottom:26%;width:92%;left:4%}
   .wrap.app .photo-home .ph-dock .ph-glass{min-width:52%}
   .wrap.app .photo-home .ph-hello{max-width:86%;white-space:normal}
   .ph-caption{bottom:21%;font-size:5cqw}
-}
-@container (max-height:300px){
-  .photo-home .ph-cast{height:33%;bottom:22%}
-  .photo-home .ph-cast button:is(:first-child,:last-child){transform:translateY(-6%)}
 }
 
 /* 회전한 iOS 프레임의 세로 안전 여백을 위아래에 중복 적용하지 않는다. */

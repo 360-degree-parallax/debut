@@ -93,7 +93,7 @@ export function LinkAlbum({ s, run, who }: { s: GameState; run: Run; who?: strin
           </>}
       {cur && <Viewer it={cur} at={at} n={shown.length} go={go} close={() => setBig(null)} failed={failed.has(cur.id)} fail={() => fail(cur.id)}>
         <button type="button" class={`gl-heart${cur.heart ? ' on' : ''}`} aria-pressed={cur.heart} aria-label={cur.heart ? UI.galleryHeartOn : UI.galleryHeartOff} data-gl-heart onClick={() => run((x) => { toggleHeart(x, cur.id); })}>{cur.heart ? '♥' : '♡'}</button>
-        {!failed.has(cur.id) && <button type="button" class="gl-chip" aria-pressed={homePhoto(s).id === cur.id} onClick={() => { run((x) => setHomePhoto(x, cur.id)); requestShell('showPhoto'); try { localStorage.setItem('debut.home.room', '0'); } catch { /* 저장 제한 환경 */ } }}>{homePhoto(s).id === cur.id ? '✓ HOME 사용 중' : 'HOME으로 지정'}</button>}
+        {!failed.has(cur.id) && <button type="button" class="gl-chip" aria-pressed={homePhoto(s).id === cur.id} onClick={() => { run((x) => setHomePhoto(x, cur.id)); }}>{homePhoto(s).id === cur.id ? '✓ HOME 사용 중' : 'HOME으로 지정'}</button>}
         {!failed.has(cur.id) && <LinkShare key={cur.id} s={s} run={run} share={{ kind: 'photo', id: cur.id }} title={cur.title} />}
       </Viewer>}
     </div>

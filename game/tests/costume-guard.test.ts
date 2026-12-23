@@ -7,7 +7,7 @@ describe('코스튬 노출 막이', () => {
     expect(data.products).toEqual([]);
     expect(shownCostumes()).toEqual([]);
   });
-  it('원화와 도트가 대조되고 승인된 상품만 나온다', () => {
+  it('상반신 그림이 대조되고 승인된 상품만 나온다', () => {
     const list = [
       { id: 'a', member: 'T01', approved: true, artMatched: true },
       { id: 'b', member: 'T01', approved: true, artMatched: false },

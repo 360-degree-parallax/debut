@@ -1,10 +1,7 @@
-// 와이어프레임 v2(DEC-108) 공통 조각: 장면 히어로 · 얼굴 크롭 · 효과 칩 · 머리줄 · 아래 고정 주 버튼. 화면 상태 · 엔진을 모름(받은 값만 그림).
+// 와이어프레임 v2(DEC-108) 공통 조각: 얼굴 크롭 · 효과 칩 · 머리줄 · 아래 고정 주 버튼. 화면 상태 · 엔진을 모름(받은 값만 그림).
 // 숨김 값은 받지도 내지도 않음. 글 고정 문구는 호출하는 쪽이 data/hand.json home에서 가져옴.
 import type { ComponentChildren } from 'preact';
-import { hasArt } from '../art';
-import { BodySprite } from './BodySprite';
-import { bodyMotionPath } from './bodyPath';
-import { MemberFace, portraitUrl } from './Face';
+import { MemberFace } from './Face';
 import './wf2.css';
 
 /** 둥근/네모 얼굴 칸: 얼굴을 칸 가득 확대(얼굴 중심, 시안 scale 1.4 · 원점 50% 32%). badge = 모서리 「외 n」. */
@@ -19,34 +16,6 @@ export function FaceCrop({ id, size, round, badge }: { id: string; size: number;
 /** 얼굴이 없는 대상(나 · 그룹 · 회사 · 대상 없는 업무)의 자리. */
 export function FacePh({ label, size, round }: { label: string; size: number; round?: boolean }) {
   return <span class={`fcrop ph ${round ? 'round' : ''}`} style={{ width: `${size}px`, height: `${size}px` }} aria-hidden="true">{label.slice(0, 1)}</span>;
-}
-
-export interface HeroMember { id: string; name: string }
-/**
- * 장면 히어로(①: 236px, ③: 약 300px). 배경 그림(없으면 면 색) 위에 멤버 전신 2배(128px)를 바닥선에 세움.
- * 멤버 칸은 누를 수 있음(onPick = 멤버 상태 보기). 전신 그림이 없으면 얼굴 96px로 대신.
- * 높이는 .hero 변수(--hero-h)가 정함: 화면이 낮으면 줄어듦(한 화면 규칙).
- */
-export function Hero({ src, members, chip, tall, hint, onPick, motionArt }: { src: string | null; members: HeroMember[]; chip?: string; tall?: boolean; hint?: (name: string) => string; onPick?: (id: string) => void; motionArt?: string }) {
-  const n = members.length;
-  return (
-    <div class={`hero ${tall ? 'tall' : ''} ${src ? '' : 'noart'}`} style={src ? { backgroundImage: `url("${portraitUrl(src)}")` } : undefined}>
-      {chip && <span class="hero-chip">{chip}</span>}
-      <ul class="hero-who" style={{ '--n': n }}>
-        {members.map((m, i) => {
-          const mp = motionArt ? bodyMotionPath(m.id, motionArt) : '';
-          const sprite = <BodySprite motion={motionArt} id={m.id} scale={2} className="hero-sprite" fallback={<span class="hero-face"><MemberFace id={m.id} size={96} /></span>} />;
-          return (
-            <li key={m.id} data-body-motion={mp && hasArt(mp) ? motionArt : undefined} style={{ '--i': i }}>
-              {onPick
-                ? <button type="button" class="hero-m" aria-label={hint ? hint(m.name) : m.name} onClick={() => onPick(m.id)}>{sprite}</button>
-                : <span class="hero-m">{sprite}</span>}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
 }
 
 export type ChipKind = 'up' | 'down' | 'neutral' | 'warn';
