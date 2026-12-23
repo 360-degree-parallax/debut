@@ -152,7 +152,7 @@ export function TeamWorks({ s, run }: { s: GameState; run: Run }) {
     <h2>{T.worksTitle}</h2>
     <Operations s={s} page={2} />
     <ShowDesk s={s} run={run} />
-    <Collection s={s} />
+    <Collection s={s} run={run} />
     {s.naming?.fandomName && <p>{TEAM.goals.fandomName}　{s.naming.fandomName}</p>}
     <p class="t1-muted">{recognitionText(s)}</p>
   </div>;

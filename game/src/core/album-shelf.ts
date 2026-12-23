@@ -20,6 +20,21 @@ export interface AlbumEntry {
   sales?: number; bestRank?: number; win?: boolean;
   /** 'member' = 공백기 멤버 작업물(PR #238, 「멤버 작업물」). cycle은 -1, credit = 곡 주인. 없으면 팀 앨범 */
   kind?: 'member'; credit?: string;
+  /** 그 활동의 실제 날(결산 때 옮겨 적음 — 활동 순환이 바뀌면 원본이 비워짐) · 음악방송 · 팬사인회 횟수. 옛 기록은 없음 */
+  days?: AlbumDay[]; shows?: number; fansigns?: number;
+}
+export interface AlbumDay { day: number; kind: 'release' | 'show' | 'fansign' | 'win' | 'award'; show?: string }
+
+/** 지금 활동 순환에서 실제로 한 음악방송 · 팬사인회 날. 읽기만. */
+export function activityDays(s: GameState, comeback: number): AlbumDay[] {
+  const a = s.activity;
+  if (!a) return [];
+  const shows: AlbumDay[] = (a.stages ?? []).filter((x) => x.show && x.day >= comeback).map((x) => ({ day: x.day, kind: 'show', show: x.show! }));
+  const signs: AlbumDay[] = Object.entries(a.sched ?? {})
+    .filter(([d, v]) => Number(d) >= comeback && Number(d) <= s.day && v.pm?.task === 'act_fansign')
+    .map(([d]) => ({ day: Number(d), kind: 'fansign' as const }))
+    .sort((x, y) => x.day - y.day).slice(0, a.fansigns ?? 0);
+  return [...shows, ...signs].sort((x, y) => x.day - y.day);
 }
 
 export const ensureShelf = (s: GameState): AlbumEntry[] => (s.albumShelf ??= []);
@@ -56,7 +71,8 @@ export function recordAlbum(s: GameState, rec: CycleRecord, R: Rules): boolean {
   const shelf = ensureShelf(s);
   const i = shelf.findIndex((x) => x.cycle === rec.cycle);
   const base = i >= 0 ? shelf[i]! : snapshotEntry(s, rec.cycle, rec.comeback, a, R);
-  const e: AlbumEntry = { ...base, sales: rec.albumSales, ...(rec.bestRank != null ? { bestRank: rec.bestRank } : {}), win: rec.win };
+  const days = s.activity?.cycle === rec.cycle ? activityDays(s, rec.comeback) : [];
+  const e: AlbumEntry = { ...base, sales: rec.albumSales, ...(rec.bestRank != null ? { bestRank: rec.bestRank } : {}), win: rec.win, ...(days.length ? { days, shows: rec.shows, fansigns: rec.fansigns } : {}) };
   if (i >= 0) shelf[i] = e; else shelf.push(e);
   return true;
 }

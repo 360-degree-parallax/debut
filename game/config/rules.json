@@ -3666,6 +3666,14 @@
       "source": "collection-season-review 27 — 콘서트 트로피는 미확정. 꺼 두면 트로피 목록에 콘서트를 넣지 않음(켜기 전 사용자 확정 필요)"
     }
   },
+  "recordShop": {
+    "_about": "컬렉션 「넷의 색이 섞인 판」의 판 테두리(src/core/record-shop.ts). 그 앨범 판매량이 값 이상이면 은 · 금 · 백금. 오른 단계는 내려가지 않음. 능력치 · 돈 보상 없음.",
+    "border": {
+      "value": { "silver": 1800, "gold": 5600, "platinum": 10000 },
+      "status": "가안",
+      "source": "DEC-229 — 판매 분포 시뮬 2026-12-23(tests/album-sales.print.test.ts, 세 방식 × 시드 20): 은 첫 앨범에서 대개 · 금 1년 안 절반쯤 · 백금 2년 안 잘 키운 판만"
+    }
+  },
   "costumes": {
     "_about": "의상 컬렉션(엔진은 src/core/costumes.ts). 보유 · 착용은 실제 의상 id(승인 상품, costume-guard 조건 approved && artMatched)와 무대 당일 착용 정보가 있을 때만 기록. 앨범 보드의 outfit 설명글로는 만들지 않음. 착용 기록이 logCap을 넘으면 오래된 것부터 멤버 · 의상별 횟수로 접음. 세트 완성(네 명 착용)은 가안이라 보상 · 흐름에 연결하지 않음.",
     "setMin": {
@@ -3881,6 +3889,7 @@
     "repeatDays": {"value": 3, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 같은 멤버에게 같은 갈래 활동 카드를 다시 내기까지 날 수"},
     "max": {"value": 5, "status": "확정", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 손은 최대 5장"}
   },
+  "fridayBye": {"_about": "DEC-226 금요일 퇴근길(2주차부터 하루씩 넘기는 주). 고르는 규칙은 src/core/friday-bye.ts, 글은 data/friday-bye.json.", "stayEvery": {"value": 3, "status": "가안", "source": "DEC-226 — 남는 장면은 3주에 한 번쯤, 멤버는 돌아가며"}, "rel": {"value": 2, "status": "가안", "source": "DEC-226 — 남는 장면에서 고른 답의 호감도 또는 신뢰도. LINK 답장 하나(talk.pointsPerChoice)와 같은 크기"}, "recentWeeks": {"value": 4, "status": "가안", "source": "DEC-226 — 최근 4주에 나온 인사는 다시 고르지 않음"}},
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
     "goalPick": { "value": ["song", "practice", "vocal", "dance", "rap", "joint", "rehearsal", "concept"], "status": "가안", "source": "DEC-210 — 주초에 골라 두는 추천 목표(앞부터). 체력이 낮은 멤버가 있으면 회복이 먼저" },
