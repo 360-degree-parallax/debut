@@ -344,6 +344,18 @@ export function feedTeaser(st: GameState, R: Rules, text: string, lines: string[
   if (buzz) addBuzz(st, R, buzz.tag, buzz.title, null).excerpt = [text, ...lines];
 }
 
+/** DEC-218: 팬덤 이름을 정한 뒤 팬 계정의 반응 글(숫자 변화 없음). */
+export function feedFandom(st: GameState, R: Rules, posts: string[]): void {
+  if (!feedOpen(st, R)) return;
+  const fs = ensureFeed(st, R);
+  const pool = fs.fans.filter((f) => f.stage === 'core' || f.stage === 'steady');
+  const v = vars(st, null);
+  posts.forEach((t, i) => {
+    const a = (pool.length ? pool : fs.fans)[(hashStr(`${seedKey(st)}|fandom`) + i) % (pool.length || fs.fans.length)];
+    if (a) addPost(st, R, { at: abs(st), kind: 'fan', author: a.id, photo: null, text: fill(t, v), likes: likesFor(st, R, 'fan', 1), lines: [], signal: null });
+  });
+}
+
 /** 데뷔곡 공개 날 PULSE(DEC-125 ⑤, song.ts): 공식 글 하나 + 팬 글들. 글(틀)은 부르는 쪽이 정함, 칸 채우기만 여기서. 올린 글 수를 돌려줌(피드가 닫혔으면 0). */
 export function feedSongRelease(
   st: GameState, R: Rules, vars0: Record<string, string>, mult: { official: number; fan: number },

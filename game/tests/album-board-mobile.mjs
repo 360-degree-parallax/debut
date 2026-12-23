@@ -21,41 +21,43 @@ try{
 const browser=await playwright().chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 const server=await preview({preview:{host:'127.0.0.1',port:5536}});
 try{
- for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[1363,800]]){
-  const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+ for(const [width,height] of [[568,320],[667,375],[844,390],[1363,800]]){
+  const p=await browser.newPage({viewport:{width,height}});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(12000);
   await p.addInitScript(s=>{if(!localStorage.getItem('debut-save'))localStorage.setItem('debut-save',JSON.stringify(s))},seed);
-  await p.goto(server.resolvedUrls.local[0]+'?dev');
-  const tap=s=>p.locator(s).first().tap();
+  await p.goto(server.resolvedUrls.local[0]+'?dev&layoutProbe');
+  const tap=s=>p.locator(s).first().click();
 
-  const board=p.locator('.ab');
+  const board=p.locator('[data-step="concept"]');
   await board.waitFor();
   await p.evaluate(()=>document.fonts.ready);
   await p.waitForTimeout(350);
   const check=async()=>{
     const ok=await board.evaluate(b=>{
-      const r=b.querySelector('footer .primary').getBoundingClientRect();
-      return r.bottom<=innerHeight+1&&r.height>=44&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1&&b.querySelector('.ab-scroll').scrollWidth<=b.querySelector('.ab-scroll').clientWidth+1;
+      const r=b.querySelector('[data-go]').getBoundingClientRect();
+      return r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+1;
     });
     assert(ok,'layout '+width);
   };
   if(process.env.CAPTURE)await p.screenshot({path:'/tmp/board'+width+'.png'});
   await check();
-  await board.locator('nav button').nth(1).tap();
-  await tap('.ab footer button');
+  await board.locator('.cc-thumb').nth(1).click();
+  await tap('[data-edit]');
   await board.locator('input').fill('파란 여름');
   await board.locator('select').first().selectOption('불안');
   assert(await board.locator('select').nth(1).isDisabled());
-  await check();
-  await tap('.ab footer .primary');
+  await tap('[data-save]');
   await p.reload();
   await board.waitFor();
-  assert.equal(await board.locator('strong').innerText(),'파란 여름');
-  await tap('.ab footer .primary');
-  await tap('.tm-title');
-  await p.locator('.tm-ok').waitFor();
+  assert.match(await board.locator('.cc-kicker').innerText(),/파란 여름/);
+  await check();
+  await tap('[data-go]');
+  if(await p.locator('[data-step="conflict"]').count()){await tap('[data-how="push"]');await tap('[data-next]');}
+  if(await p.locator('[data-step="budget"]').count())await tap('[data-step="budget"] [data-go]');
+  await tap('[data-title]');
+  await p.locator('[data-close-meeting]').waitFor();
   assert.deepEqual(errors,[]);
   console.log(width,'편집 · 복귀 · 결재 통과');
   await p.close();

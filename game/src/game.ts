@@ -68,9 +68,11 @@ import { takeLifeBrief } from './core/life';
 import { bondClose, bondPick } from './core/bond-scenes';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
-import { submitBudget, type BudgetLevel } from './core/budget';
+import type { BudgetLevel } from './core/budget';
+import ROOM_TEXT from '../data/meeting-room.json';
+import { feedFandom } from './core/feed';
 import { FAN_TASK, openFanEvent, upgradeDorm, type FanId } from './core/dorm';
-import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
+import { closeMeeting, conceptDue, decideConcept, devConceptMeeting, meetingBudget, openConceptMeeting, pickCenter, pickTitle } from './core/concept';
 import type { PartRank } from './core/profile';
 import { runStrong, yesterdayLine } from './core/today';
 import { chooseArrange, chooseTake, closeSummary, devOpenReview, devOpenSong, devOpenTake, keepOne, pickDemo, setParts, sjCanRetake, songHoldsRoles, songMorning, songRehearsed, songRolesDue, syncSong, type Arrange, type PartDraft } from './core/song';
@@ -336,7 +338,12 @@ export const act = logged({
     next: (st: GameState) => introNext(st),
     done: (st: GameState, skip: boolean) => introDone(st, skip),
     nameGroup: (st: GameState, name: string) => nameGroupFixed(st, name, R), // DAY 1 그룹 이름(DEC-117)
-    nameFandom: (st: GameState, name: string) => nameFandom(st, name, R), // DAY 5 팬덤 이름(DEC-117)
+    nameFandom: (st: GameState, name: string) => { // 팬덤 이름(DEC-117 · 218): 정하면 PULSE에 팬 반응
+      const had = !!st.naming?.fandomName;
+      const e = nameFandom(st, name, R);
+      if (!e && !had) feedFandom(st, R, ROOM_TEXT.fandom.replies);
+      return e;
+    },
     sync: (st: GameState) => syncFixed(st, R),
     openLink: (st: GameState) => openLink(st, R),
     later: (st: GameState) => laterLink(st),
@@ -470,7 +477,7 @@ export const act = logged({
   team: {
     roles: (st: GameState, d: RoleDraft) => { const e = setRoles(st, d, R); if (!e) syncSong(st); return e; },
     center: (st: GameState, center: string, parts: Record<PartAxis, Record<string, PartRank>> | null) => pickCenter(st, center, parts, R),
-    budget: (st: GameState, level: BudgetLevel) => submitBudget(st, level, R),
+    budget: (st: GameState, level: BudgetLevel) => meetingBudget(st, level, R),
     editAlbum,
     concept: (st: GameState, how: 'push' | 'members' | 'ceo', card: string | null) => decideConcept(st, how, card, R),
     title: (st: GameState, id: TitleId) => pickTitle(st, id, R),

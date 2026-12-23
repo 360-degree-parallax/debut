@@ -1,0 +1,55 @@
+{
+  "_about": "DEC-218 회의실 화면. 그림 배정과 새 글. 새 글은 자리글 · 시안 글이라 _todo: codex",
+  "art": {
+    "concept": {
+      "bright_summer": "activity-cards/C01.webp",
+      "dark_story": "activity-cards/S05.webp",
+      "band_fresh": "activity-cards/C05.webp",
+      "strong_perf": "activity-cards/A09.webp",
+      "dreamy_retro": "activity-cards/H05.webp"
+    },
+    "title": {
+      "mass": "activity-cards/C06.webp",
+      "skill": "activity-cards/A07.webp",
+      "fan": "activity-cards/C09.webp"
+    },
+    "booth": "scene/portrait/recording-booth.webp",
+    "office": "scene/portrait/ceo-office.webp",
+    "ceo": "roster/pixel/vn-1221/ceo.png"
+  },
+  "text": {
+    "_todo": "codex",
+    "backing": "받쳐 주는 멤버",
+    "want": "해 보고 싶어요",
+    "confirm": "이걸로 컴백",
+    "ceoWay": "대표 말대로",
+    "mine": "내 안 밀기",
+    "next": "계속",
+    "back": "뒤로",
+    "listen": "미리 듣기",
+    "parts": "곡별 파트",
+    "close": "닫기",
+    "stamp": {
+      "ok": "결재",
+      "hold": "보류",
+      "no": "반려"
+    }
+  },
+  "fandom": {
+    "_todo": "codex",
+    "posts": [
+      "(자리글) 우리도 부를 이름 있으면 좋겠다.",
+      "(자리글) 「자리글 하나」 어때? 아니면 「자리글 둘」."
+    ],
+    "candidates": [
+      "자리글 하나",
+      "자리글 둘",
+      "자리글 셋"
+    ],
+    "ask": "(자리글) 팬들이 이름을 고르고 있어요.",
+    "replies": [
+      "(자리글) 오늘부터 이 이름으로 불러 줘.",
+      "(자리글) 이 이름 마음에 들어."
+    ]
+  }
+}

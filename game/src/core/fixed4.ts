@@ -1,3 +1,4 @@
+import { isDebuted } from './notebook';
 import {shortIntro} from './tutorial-b';
 // 첫 이틀 튜토리얼(고정 4인, DEC-114 · 07-ideation/first-two-days-tutorial-flow.md (지움 — git 기록)). 화면 · 브라우저 API 없음.
 // 새 저장(opening.flow 'fixed4')만. 상태 = opening.t4(소개 · 카드 보장 날 · 첫 결과 · 둘째 날 결과 · LINK) — 각각 따로 저장해 불러와도 다시 만들지 않음.
@@ -119,10 +120,10 @@ export function nameGroupFixed(st: GameState, raw: string, R: Rules): string | n
 }
 
 // ── 팬덤 이름(DEC-117, 내부 day 4 = DAY 5부터) ────────────────
-/** 팬덤 이름을 지을 수 있나: 새 저장 · 소개를 마침 · 정해진 날(rules fixed4.fandomNameDay) 이후 · 아직 안 지음. 안 지어도 하루는 끝낼 수 있음(홈 줄로만). */
+/** 팬덤 이름을 지을 수 있나: 새 저장 · 소개를 마침 · 데뷔한 뒤 · 아직 안 지음(DEC-218: 데뷔 뒤 첫 PULSE의 팬 글에서). 안 지어도 됨. */
 export function fandomNameDue(st: GameState, R: Rules): boolean {
   const f = fixedOf(st);
-  return !!f && f.intro === 'done' && st.day >= R.opening.fixed4.fandomNameDay && !st.naming?.fandomName;
+  return !!f && f.intro === 'done' && st.day >= R.opening.fixed4.fandomNameDay && isDebuted(st) && !st.naming?.fandomName;
 }
 /** 팬덤 이름 정하기(한 번만). 잘못된 이름이면 오류 글, 되면 null. 이미 지었으면 그대로(두 번째는 무시). */
 export function nameFandom(st: GameState, raw: string, R: Rules): string | null {
