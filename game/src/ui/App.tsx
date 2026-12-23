@@ -109,6 +109,8 @@ import deskText from '../../data/desk.json';
 import { importSave } from '../core/save';
 import { at, Btn, fs } from './act/kit';
 import { levelUpDue, markLevelSeen } from '../core/desk';
+import { noonDue, partyOf } from '../core/birthday';
+import { urgentAsks } from '../core/urgent-link';
 
 // 늦게 받는 화면(첫 로딩 줄이기). 탭 화면은 1순위, 창 · 장면은 2순위로 쉴 때 미리 받음.
 // 개발 도구는 출시 빌드에서 통째로 빠짐(chunk도 안 만들어짐)
@@ -133,6 +135,7 @@ const FirstWeek = lazyComp(() => import('./FirstWeek').then((m) => m.FirstWeek))
 const VnStage = lazyComp(() => import('./VnStage').then((m) => m.VnStage));
 const Desk = lazyComp(() => import('./desk/Desk').then((m) => m.Desk));
 const LevelUp = lazyComp(() => import('./desk/LevelUp').then((m) => m.LevelUp));
+const Birthday = lazyComp(() => import('./Birthday').then((m) => m.Birthday), 0);
 const Confirm = lazyComp(() => import('./desk/shell').then((m) => m.Confirm), 0);
 const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
@@ -508,6 +511,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const chapterPages = chapter && storyPages('final.'+chapter.key,chapter.lines,[],[],[],true);
   const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
   const levelUp = ready && !chapter && !still && !desk && !record && tab === 'today' && levelUpDue(s, R);
+  // DEC-232 14:00: 그날 결과가 뜰 때. 급한 일 LINK가 있으면 그 답이 먼저
+  const noonNow = ready && !chapter && !still && !levelUp && !desk && !record && tab === 'today' && s.phase === 'night' && noonDue(s) && !urgentAsks(s).length;
   const finish = (index?:number) => {
     if(!chapter)return;
     run(x=>finishChapter(x,chapter.key,index));
@@ -551,6 +556,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <Offline save={save} />
       {desk&&<Desk s={s} run={run} dev={DEV} close={()=>setDesk(false)}/>}
       {levelUp&&<LevelUp s={s} close={()=>run(x=>markLevelSeen(x,R))}/>}
+      {(noonNow || partyOf(s)?.open) && <Birthday s={s} run={run} />}
       <ReviewResultHost />
       <StatusBar resources={()=>setRecord('money')} s={s} storeOpen={tab === 'store'} go={goMenu} />
       {record&&<TeamRecord s={s} run={run} start={record} links={{

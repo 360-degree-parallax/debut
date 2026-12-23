@@ -1,6 +1,7 @@
 // 가면 노래 대결(DEC-221 UB4x 고르기 · UA4x 녹화 · UC4x 정체가 샜을 때 · 공개일). 라운드 · 샘 · 인지 효과는 엔진 값 그대로.
 // 녹화 화면에는 고를 것이 없다(규칙에 없는 선택). 고르기는 정체가 샜을 때만.
 import { useState } from 'preact/hooks';
+import { useSceneMusic } from '../scene-music';
 import { annualView, type AnnualScene } from '../../core/annual';
 import { act, R } from '../../game';
 import type { GameState } from '../../core/model';
@@ -26,6 +27,7 @@ function Mask({ x, y, w, r = 0, c = '#BAFFFC' }: { x: number; y: number; w: numb
 }
 
 export function MaskedScene({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
+  useSceneMusic(sc.kind === 'maskedOffer' ? 'masked-offer' : sc.kind === 'maskedRecord' ? 'masked-record' : sc.kind === 'maskedLeak' ? 'masked-leak' : 'masked-air');
   if (sc.kind === 'maskedOffer') return <Pick s={s} sc={sc} run={run} />;
   if (sc.kind === 'maskedRecord') return <Record s={s} sc={sc} run={run} />;
   if (sc.kind === 'maskedLeak') return <Leak s={s} sc={sc} run={run} />;

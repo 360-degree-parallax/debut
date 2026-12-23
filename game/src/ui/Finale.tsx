@@ -2,6 +2,7 @@
 // 좌표는 시안 값 — CSS의 --x · --y · --w · --h · --u로 화면에 맞춘다.
 import {useEffect,useMemo,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
+import {useSceneMusic} from './scene-music';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {compareRows,dateBubbles,dateSeen,FINALE as T,fullTeam,roadEvents,stayBlank,takePhoto,toPhoto,toStage,yearShown,yearView,type GradStep} from '../core/finale';
@@ -122,6 +123,7 @@ function Days({s,done}:{s:GameState;done:()=>void}){
 
 export function YearFinale({s,run,done}:{s:GameState;run:Run;done:()=>void}){
   const days=s.finale?.year==='days',rows=compareRows(s);
+  useSceneMusic('year');
   if(days&&rows.length)return <Days key="days" s={s} done={done}/>;
   return <Street key="street" s={s} label={rows.length?T.year.show:T.year.done} next={()=>rows.length?run(yearShown):done()}/>;
 }
@@ -246,6 +248,7 @@ function Leave({s,run}:{s:GameState;run:Run}){
 }
 
 export function GradFinale({s,run,step}:{s:GameState;run:Run;step:GradStep}){
+  useSceneMusic(step==='road'?'grad-road':step==='stage'?'grad-stage':step==='photo'?'grad-photo':step==='date'?'grad-date':null);
   return step==='road'?<Road key="road" s={s} run={run}/>:step==='stage'?<Stage key="stage" s={s} run={run}/>
     :step==='photo'?<Photo key="photo" s={s} run={run}/>:step==='date'?<Leave key="date" s={s} run={run}/>:null;
 }

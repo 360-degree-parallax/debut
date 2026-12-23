@@ -494,7 +494,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   function rowsOf(slot: SlotId): CardRow[] {
     if (!h) return [];
     const used = new Set(SLOTS.map((x) => h.slots[x]).flatMap((p) => (p?.type === 'card' ? [p.card] : [])));
-    return h.cards.filter((c) => !used.has(c.uid)).map((c) => {
+    return h.cards.filter((c) => c.kind !== 'urgent' && !used.has(c.uid)).map((c) => { // 급한 일은 칸에 넣지 않고 들어주기(DEC-235)
       const ap = defaultApproach(s, c.task, c.approach, R); // 방식 해금 전에도 기본 방식으로 미리 보기
       const pv = ap ? previewOrder(s, { task: c.task, approach: ap, members: c.members }, R, slot) : null;
       const ids = whoIds(s, c.task, c.members);

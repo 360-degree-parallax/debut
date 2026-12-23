@@ -1,4 +1,5 @@
 import {useState} from 'preact/hooks';
+import { urgentLine } from './home-chips';
 import type {GameState} from '../core/model';
 import {calOf, weekday} from '../core/calendar';
 import {chatTotal} from '../core/wallet';
@@ -60,6 +61,7 @@ export function PhotoHome({s,slots,weekly,run,month,chips,proceed,label,disabled
     <img hidden src={location} alt="" onError={()=>markBroken(photo.id)}/>
     <div class="photo-brief">
       {chips.length>0&&<div class="ph-chips">{chips.map(c=><button key={c.key} data-chip={c.kind} onClick={c.open}>{c.label}　›</button>)}</div>}
+      {!!urgentLine(s)&&<div class="ph-half" data-half-line role="status">{urgentLine(s)}</div>}
       <div class="ph-task"><b>{current?.title||'오늘의 업무'}</b>　{current?.who}　{current?.focus}</div>
       <div class="ph-stamina">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<i style={{width:Math.max(0,Math.min(100,m.state.stamina))+'%'}}/></span>)}</div>
     </div>

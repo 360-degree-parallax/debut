@@ -151,7 +151,7 @@ export function drillSaturday(s:GameState,R:Rules,hooks?:Hooks){
     ||s.phase!=='morning'||s.running||s.queue.length||!canDrill(s,R))return false;
   const members=s.members.slice(0,t.arity).map(m=>m.id);
   const before=members.map(id=>({...s.members.find(m=>m.id===id)!.skills}));
-  completeOrder(s,{uid:'wkr-drill',task:D.task,approach:defaultApproach(s,D.task,D.approach,R)??t.approaches[0]!.id,members,slot:D.slot as 'am'},R,hooks); // 결과 기록 · 연락도 업무 때와 같게
+  completeOrder(s,{uid:'wkr-drill',task:D.task,approach:defaultApproach(s,D.task,D.approach,R)??t.approaches[0]!.id,members,slot:D.slot as 'am',noXp:true},R,hooks); // 매니저 경험 없음(DEC-236) // 결과 기록 · 연락도 업무 때와 같게
   now.practice=members.flatMap((id,i)=>{
     const after=s.members.find(m=>m.id===id)!.skills;
     const grown=(['vocal','dance','rap'] as const).filter(k=>points(after[k],R)>points(before[i]![k],R));
