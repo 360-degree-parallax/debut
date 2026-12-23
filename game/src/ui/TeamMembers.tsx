@@ -117,7 +117,6 @@ function SkillSheet({ s, m, k, run, close, scenes }: { s: GameState; m: Member; 
 
 export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string; run: Run; nav: TeamNav; pick: (id: string) => void }) {
   const [skill, open] = useState<SkillId | null>(null);
-  const [dressing, dressUp] = useState(false);
   const m = s.members.find((x) => x.id === id);
   if (!m) return null;
   const gains = skillGains(s, id);
@@ -127,7 +126,7 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
     <div class="t1-big" style={tone(id)}>
       <div class="t1-bigart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
       <div class="t1-bigname">
-        <button class="t1-wear" data-team-wear onClick={() => dressUp(true)}>{WARDROBE.text.title}
+        <button class="t1-wear" data-team-wear onClick={() => nav.go('wear', id)}>{WARDROBE.text.title}
           {freshOutfits(s).some((k) => k.startsWith(id + ':')) && <i class="wr-dot" role="img" aria-label={WARDROBE.text.fresh} />}</button>
         <button class="t1-name" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('profile', id)}>{m.name}<span aria-hidden="true">›</span></button>
         <p>{top.gain > 0 ? fill(M.bestLine, { 실력: SKILL_LABEL[top.id] }) : M.noGain}</p>
@@ -154,11 +153,15 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
           {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => <div key={k} class={low(m.state[k]) ? 'low' : ''} data-state={k}>{STATE_LABEL[k]}<b>{Math.round(m.state[k])}</b></div>)}
         </div>
       </div>
-      {dressing && <Wardrobe s={s} run={run} member={id} scope="me" close={() => dressUp(false)}
-        goStory={() => { dressUp(false); dispatchEvent(new Event(HOME_EVENT)); dispatchEvent(new Event(RESUME_EVENT)); }} />}
       {skill && <SkillSheet s={s} m={m} k={skill} run={run} close={() => open(null)} scenes={() => { open(null); nav.go('takes', id); }} />}
     </div>
   );
+}
+
+/** DEC-234: 멤버 화면의 옷장. 여는 길 = nav.go('wear', 멤버 id). ‹ · 뒤로 가기는 온 화면(같은 멤버)으로. */
+export function TeamWear({ s, id, run, nav }: { s: GameState; id: string; run: Run; nav: TeamNav }) {
+  return <Wardrobe s={s} run={run} member={id} scope="me" close={nav.back}
+    goStory={() => { nav.back(); dispatchEvent(new Event(HOME_EVENT)); dispatchEvent(new Event(RESUME_EVENT)); }} />;
 }
 
 export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string; nav: TeamNav; pick: (id: string) => void; home: () => void }) {
