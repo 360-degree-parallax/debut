@@ -357,7 +357,7 @@ export function RecordShop({ s, run, close, catalog, hidden, replayScene }: {
         <p><small>DAY {d.day + 1}</small><b>{dayTitle(d)}</b></p>
       </div>
       {(d.kind === 'win' || d.kind === 'award') && <span class="rk-cupat" style={at(858, 150)}><Trophy h={120} /></span>}
-      <button type="button" class="rk-chip rk-tracks" style={{ right: px(40), top: 0 }} data-rk-open="tracks" onClick={() => open({ kind: 'tracks' })}>{T.tracksChip}</button>
+      <button type="button" class="rk-chip rk-tracks" style={{ right: px(40), top: px(6) }} data-rk-open="tracks" onClick={() => open({ kind: 'tracks' })}>{T.tracksChip}</button>
       <h3 class="rk-lights" style={at(560, 292, 420)}>{T.lights}</h3>
       <p class="rk-lab" style={at(560, 328, 400)}>{beads.length > 1 ? fill(T.pickMany, { n: WORDS[beads.length] ?? beads.length }) : T.pickOne}</p>
       {(d.trophy || scene) && <button type="button" class="rk-main" style={at(560, 372, 200, 56)} data-rk-goday
@@ -401,7 +401,7 @@ export function RecordShop({ s, run, close, catalog, hidden, replayScene }: {
         <small>{text.open.got}</small><b>{PRIZES[got[0]!.kind]}{got.length > 1 ? ` +${got.length - 1}` : ''}</b></button>}
       {canWear && <button type="button" class="rk-main" style={at(574, 384, 376, 52)} data-rk-wear disabled={plan.costume === item.id}
         onClick={() => run((x) => { if (x.concert?.plan && ownsCostume(x, item.id)) x.concert.plan.costume = item.id; })}>{plan.costume === item.id ? text.open.wearing : text.open.wearNext}</button>}
-      <button type="button" class="rk-chip rk-tracks" style={{ right: px(24), top: 0 }} data-rk-open="tracks" onClick={() => open({ kind: 'tracks' })}>{T.tracksChip}</button>
+      <button type="button" class="rk-chip rk-tracks" style={{ right: px(24), top: px(6) }} data-rk-open="tracks" onClick={() => open({ kind: 'tracks' })}>{T.tracksChip}</button>
     </div>;
   }
 

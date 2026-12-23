@@ -1153,6 +1153,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await teamBack();
   await press('[data-team-works]');
   await seen('.t1-works', 'TEAM 작업물');
+  await press('[data-rk-enter]');
+  await seen('.rk [data-rk-view]', 'TEAM 컬렉션(판)');
+  await tap44('TEAM 컬렉션');
+  await page.locator('[data-rk-open="costume"]').dispatchEvent('click');
+  await seen('[data-rk-panel]', 'TEAM 컬렉션 의상 목록');
+  await page.locator('.rk-sheethead button').dispatchEvent('click');
+  await page.locator('[data-rk-back]').dispatchEvent('click');
+  if (await page.locator('.rk').count()) errs.push('컬렉션 닫기가 안 됨');
 
   // 나와 회사: 오늘 업무 · 약속(옛 수첩 업무)
   await office();
