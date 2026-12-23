@@ -1,3 +1,4 @@
+import { isUrgentLink, replyUrgent, syncUrgentLink, urgentHeld, urgentOptions } from './urgent-link';
 import {contactNames} from './contact-flow';
 import {taskDef} from './tasks';
 import {arcSource,campaign,contact,firstWordsFor,introNote,introGroup,resumeScenes,offerPersonal,offerScene,sceneTpl,settleScene} from './link-scenes';
@@ -138,7 +139,7 @@ const C = (R: Rules): ChatRules => R.chat;
 export const absNow = (st: GameState) => st.day * 1440 + st.minute;
 const dayOf = (at: number) => Math.floor(at / 1440);
 const member = (st: GameState, id: string) => st.members.find((m) => m.id === id);
-function relativeName(st:GameState,from:string,to:string){
+export function relativeName(st:GameState,from:string,to:string){
   const order=['T02','T01','T03','T20'];
   const name=nameOf(st,to);
   if(!order.includes(from)||!order.includes(to))return name;
@@ -653,6 +654,7 @@ function junk(st: GameState, ch: ChatState, rng: Rng, at: number): ChatThread {
 /** 그 줄기에서 고를 답: 데이터 답 2~3개 + 선 긋기(없으면 기본 하나를 붙임). 단톡은 끼어들기 / 그냥 보기. */
 export function threadOptions(st: GameState, t: ChatThread): { id: string; label: string; line: boolean }[] {
   if (t.status !== 'wait' || t.turn < 0) return [];
+  if (isUrgentLink(t)) return urgentOptions(st, t);
   if(t.tpl.startsWith('scene:')&&Math.floor(t.at/1440)!==st.day)return [];
   if (isLifeThread(t)) return lifeOptions(st,t);
   if (t.kind === 'group') {
@@ -769,6 +771,7 @@ export function replyChat(st: GameState, threadId: string, optId: string, R: Rul
   const o = opts.find((x) => x.id === optId);
   if (!o) return false;
   if (isLifeThread(t)) return replyLife(st,t,o);
+  if (isUrgentLink(t)) return replyUrgent(st, t, optId, R); // 급한 일 톡(DEC-227, urgent-link.ts)
   t.read = true;
   if (t.tpl.startsWith('lk:')) { // LINK 관계 사건: 응답 줄 · 다른 방 줄 · 장면 정리는 link-events.ts
     const replied=lkReply(st,t,optId,R);
@@ -857,7 +860,7 @@ export function paceCasualChat(st: GameState, fresh: readonly ChatThread[] = [])
   const ch=st.chat;
   if(!ch)return;
   const blocked=new Map<string,number>();
-  for(const t of ch.threads)if(t.status==='wait'&&(t.kind==='member'||t.kind==='arc'||t.kind==='first')){
+  for(const t of ch.threads)if(t.status==='wait'&&!urgentHeld(t)&&(t.kind==='member'||t.kind==='arc'||t.kind==='first')){
     blocked.set(t.room,Math.min(t.at,blocked.get(t.room)??Infinity));
   }
   const newIds=new Set(fresh.map(t=>t.id));
@@ -919,7 +922,7 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
   const I = C(R).ignore;
   let n = 0;
   for (const t of ch.threads) {
-    if (isLifeThread(t) || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:')) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
+    if (isLifeThread(t) || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:') || isUrgentLink(t)) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
     const late = absNow(st) - t.at;
@@ -1340,7 +1343,7 @@ export const profileOf = (st: GameState, id: string): ChatProfile | undefined =>
 export const isClosed = (st: GameState, id: string) => st.chat?.closed[id] !== undefined;
 /** 답할 연락 수(도착한 것만, 단톡 잡담 제외). */
 export function waitingCount(st: GameState): number {
-  return (st.chat?.threads ?? []).filter((t) => !isLifeThread(t) && t.status === 'wait' && t.kind !== 'group' && t.kind !== 'call' && arrived(st, t)).length;
+  return (st.chat?.threads ?? []).filter((t) => !isLifeThread(t) && t.status === 'wait' && t.kind !== 'group' && t.kind !== 'call' && !urgentHeld(t) && arrived(st, t)).length;
 }
 export function unreadCount(st: GameState, room?: string): number {
   return (st.chat?.threads ?? []).filter((t) => !t.read && arrived(st, t) && t.room !== 'junk' && (!room || t.room === room)).length;
@@ -1352,6 +1355,7 @@ export function arcToday(st: GameState): ChatThread | undefined {
 
 /** 한 번 '맥박': 아침 뽑기 · 밤 뽑기 · 반나절 읽씹 처리. 게임 층이 틱마다 부름(뽑기는 날마다 한 번씩만). */
 export function chatPulse(st: GameState, R: Rules): void {
+  syncUrgentLink(st, R); // 급한 카드 ↔ 그 방의 말풍선(DEC-227). 연락 뽑기(chatOpen)보다 먼저 — LINK만 열려 있어도
   if (!chatOpen(st, R)) return;
   if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;
   drawChat(st, 'morning', R);
