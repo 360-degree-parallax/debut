@@ -196,4 +196,4 @@
 /* 회사 일정이 있던 밤의 칩 글도 다른 해 화면과 같은 크기 */
 .wrap.app .df.arc-night>.df-todo button{font-size:var(--min);background:var(--fl-night)}
 /* DEC-235 일정 전 30분: 눌리지 않는 작은 한 줄 */
-.wrap.app .arc .arc-news .arc-half{flex:0 1 auto;min-width:0;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;font-size:var(--min);font-weight:700;text-shadow:0 1px 8px #000c}
+.wrap.app .arc .arc-news .arc-half{flex:0 1 auto;min-width:0;line-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 8px #000c}

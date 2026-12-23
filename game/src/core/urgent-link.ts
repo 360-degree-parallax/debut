@@ -162,7 +162,10 @@ export function urgentTodayLine(s: GameState, R: Rules): string {
   const later = !rows.length && next.length > 0;
   if (later) rows = next;
   if (!rows.length) return '';
-  const title = cardTitle(rows[0]!.card);
+  const card = rows[0]!.card;
+  const what = (T.what as Record<string, string>)[card.task];
+  const who = card.members.map((id) => s.members.find((m) => m.id === id)?.name.slice(1)).filter(Boolean).join(' · ');
+  const title = what ? (who && card.members.length < s.members.length ? who + ' ' : '') + what : cardTitle(card);
   const line = T.line.replace('{time}', durationText(R.hand.urgentMinutes))
     .replace('{업무}', rows.length > 1 ? T.more.replace('{제목}', title).replace('{n}', String(rows.length - 1)) : title);
   return later ? urgentDayName(s, rows[0]!.day) + ' ' + line : line;

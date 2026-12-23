@@ -75,6 +75,7 @@
     "ceo": "대표",
     "done": "{날} 일정 전에 {time} 보기로 했어요",
     "line": "일정 전 {time} · {업무}",
+    "what": {"sched_rest": "쉬게 하기", "care_talk": "이야기 듣기", "sched_coord": "일정 이야기", "rel_mediate": "둘 사이 이야기", "pr_statement": "댓글 살피기"},
     "more": "{제목} 외 {n}건",
     "listen": "들어주기",
     "listenChip": "들어주기 · {제목}",
