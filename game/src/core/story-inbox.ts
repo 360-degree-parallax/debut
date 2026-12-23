@@ -43,7 +43,6 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
   const chat=(key:string,room:string,rows:TutLineView[])=>{
     if(send)link(s,key,room,rows);
   };
-  const cue=(text:string):TutLineView=>({who:'',name:'',text});
   if(s.day===0&&id==='d1.first-practice'&&l.length>=96){
     // 휴대폰 선택과 자리 조정은 일지에 남기고 영상 확인부터 원문으로 이어 간다.
     notes('tripod','첫 연습 · 삼각대 앞에서','진태건 폰으로 촬영. 넷이 다 나오려면 안준희가 옆 사무실까지 가야 한다는데…',[...l.slice(0,61),...l.slice(77,81)]);
@@ -56,7 +55,7 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
   }
   if(s.day===7&&id==='d2.office'){
     notes('handover','인수인계 · 태건의 폴더','첨부 — 대관 내역, 영수증, 대표님한테 말씀드리기.txt 외. 작성자 진태건.',l.slice(0,61));
-    return {...v,lines:[cue('인수인계 폴더 작성자가… 진태건?'),...l.slice(61)]};
+    return {...v,lines:l.slice(61)};
   }
   if(s.day===9&&id==='w02.lyrics'){
     notes('lyrics','연습 일지 · 가사','남도하 파트 다시 듣기. 이번엔 가사 안 보고.',l.slice(0,-11));
@@ -68,13 +67,13 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
   }
   if(s.day===10&&id==='w02.link'){
     chat(id,'group',l.slice(0,-3));
-    return {...v,lines:[cue('내일 아홉 시. 열쇠는 나한테 있고…'),...l.slice(-3)]};
+    return {...v,lines:l.slice(-3)};
   }
   if(s.day===14&&id==='d3.files'&&l.length>95){
     notes('footage','촬영 파일 · 개인 영상','표승재가 보낸 파일에서 네 명이 전부 나오는 구간 찾기. 찍는 애도 포함해서.',l.slice(6,94));
-    notes('retake','재촬영 · 네 명이 나오는 부분','새로 찍은 두 버전 비교. 남도하가 화면에서 빠지는 구간 확인.',a.slice(2,76));
-    return {...v,lines:[...l.slice(0,6),cue('영상에서 손볼 곳이 있으면 몇 초인지 승재한테 알려 주면 된다고 했다.'),...l.slice(94)],
-      after:[...a.slice(0,2),cue('다시 찍은 영상을 넷이 모여서 돌려 봤다.'),...a.slice(76)]};
+    notes('retake','재촬영 · 네 명이 나오는 부분','새로 찍은 두 버전 비교. 남도하가 화면에서 빠지는 구간 확인.',[...a.slice(2,46),...a.slice(48,76)]);
+    return {...v,lines:[...l.slice(0,6),...l.slice(94)],
+      after:[...a.slice(0,2),...a.slice(46,48),...a.slice(76)]};
   }
   if(s.day===14&&id==='d3.night'){
     const rows=l.slice(0,55);
@@ -94,7 +93,7 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
     chat('w04.group','group',l.slice(0,24));
     notes('doha','남도하 · 제가 소개할 멤버는 표승재','수신인 확인 필요. 맨 아래 ‘형한테’부터 어디까지 읽어도 되지?',l.slice(24,58));
     chat('w04.sj','T01',l.slice(58,73).map((r,i)=>i===0?{...r,who:'T01'}:r));
-    return {...v,lines:[...l.slice(73,75),cue('도하의 소개 메일을 읽은 승재가 형이라고 부르라고 한 건 자기였다고 했다.'),...l.slice(75)]};
+    return {...v,lines:l.slice(73)};
   }
   return v;
 }

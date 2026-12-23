@@ -33,12 +33,16 @@ it.each(['yes','no'] as const)('keeps original save positions and choices (%s)',
    expect(storyPages(id,lines,choice,reply,v.after,false).lines).toEqual(full);
    expect(pages.lines.length).toBeLessThanOrEqual(full.length);
    if(option)expect(pages.lines).toContain(choice[0]);
-   if(['w02.lesson','w02.monitor','d4.morning'].includes(id)){
-     expect(pages.lines.length).toBeLessThanOrEqual(17);
-     if(answer==='yes')expect(pages.lines.length).toBe(id==='w02.lesson'?12:id==='w02.monitor'?13:9);
-   }
+   // 원문 중 한 상황을 통째로 생략하고 남은 화자와 문장, 순서를 그대로 보존한다.
+   if(id==='w02.lesson')expect(pages.lines).toEqual([...lines.slice(27,-36),...lines.slice(-5)]);
+   if(id==='w02.monitor')expect(pages.lines).toEqual(lines.slice(0,-14));
+   if(id==='d4.morning')expect(pages.lines).toEqual([...lines.slice(49,79),...lines.slice(94,100)]);
+   if(id==='d1.greet')expect(pages.lines.slice(0,47)).toEqual(lines.slice(13,60));
+   if(id==='d2.junhee')expect(pages.lines.slice(0,13)).toEqual(lines.slice(22));
+   if(id==='d2.doha')expect(pages.lines.slice(lines.length+choice.length,lines.length+choice.length+reply.length)).toEqual(reply);
    pages.lines.forEach((line,i)=>{
      expect(line.text).toBeDefined();
+     expect(line).toBe(full[pages.save(i)!]);
      expect(pages.resume(pages.save(i))).toBe(i);
    });
  }
