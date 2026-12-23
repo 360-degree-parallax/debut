@@ -1,5 +1,4 @@
 import { submitOnEnter } from './start-form';
-import { FirstCounts } from './Review';
 import {beginTutorialB,shortIntro} from '../core/tutorial-b';
 
 import { points } from '../core/points';
@@ -542,57 +541,18 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
   const W = OPENING_TEXT.weekReport;
   const t = weekReportText(s, rep, R);
   const promo = promoPoint(s, R); // A1: 첫 주 홍보 일을 한 번도 안 했으면 대표가 한 줄 짚음(DEC-131 ⑤)
-  const [detail,setDetail]=useState(false);
+  const say = (text: string, cls = '') => <div class={`ceo-msg ${npcHas('ceo') ? 'has-npc' : ''}`}><NpcFace who="ceo" /><p class={'bubble ' + cls}><b>대표</b> {text}</p></div>;
+  // 숫자표(성장 · 횟수 · 상태)는 금요일 장면과 겹쳐 뺌(DEC-217). 대표의 말 · 목표 · 합동 연습 비교는 그대로
   return (
-    <div class="mbook wbook wbook-a">
+    <div class="mbook wbook">
       <div class="mb-head">
         <b>노트북 · {W.title}</b>
         <span class="muted small">DAY {rep.day + 1}</span>
       </div>
-      <div class="mb-body" hidden={detail}>
-        <div class="ra-grid">
-          <section class="ra-panel wb-growth" aria-label="첫 주 멤버 변화">
-            <div class="ra-caption"><b>멤버별 변화</b><span>주요 성장 합계</span></div>
-            <div class="ra-member-list">{s.members.map(m=>{
-              const g=t.growth?.find(x=>x.name===m.name);
-              const gain=g?g.items.reduce((v,x)=>v+points(x.by,R),0):null;
-              const state=t.states.find(x=>x.name===m.name);
-              return <div class="ra-member ra-week-member" key={m.id}><MemberFace id={m.id} size={32}/><b>{m.name}</b><span>{state?.word??'—'}</span>
-                <strong class={gain===null?'':gain<0?'ra-down':'ra-up'}>{gain===null?'—':gain>0?'+'+gain:gain}</strong>
-              </div>;
-            })}</div>
-            {!t.growth&&<p class="ra-empty">{W.noBaseline}</p>}
-          </section>
-          <section class="ra-panel ra-week-panel">
-            <div class="ra-caption"><b>첫 주 업무</b><span>실행 기록</span></div>
-            <FirstCounts counts={rep.counts}/>
-            {t.goal&&<div class="ra-objective"><small>{W.goalHead}</small><p class="wb-goal">{t.goal}</p></div>}
-            <div class="ra-line ra-ceo"><span>대표 의견</span><b>{t.trust}</b></div>
-            <button class="ra-line ra-subtle" onClick={()=>setDetail(true)}>보고서 상세 보기 <b>›</b></button>
-          </section>
-        </div>
-      </div>
-      <div class="mb-body ra-book-detail" hidden={!detail}>
-        <FirstCounts counts={rep.counts}/>
-        <h3>{W.stateHead}</h3>
-        <ul class="mb-list wb-states">
-          {t.states.map((x) => <li key={x.name}><b>{x.name}</b> — {x.word}</li>)}
-        </ul>
-        <h3>{W.growthHead}</h3>
-        {t.growth === null
-          ? <p class="muted small wb-none">{W.noBaseline}</p>
-          : <ul class="mb-list wb-growth">
-              {t.growth.map((g) => (
-                <li key={g.name}>
-                  <b>{g.name}</b>
-                  {g.items.length === 0
-                    ? <span class="muted small"> {W.noGrowth}</span>
-                    : <span class="wb-items">{g.items.map((x) => (
-                        <span key={x.label} class={`wb-item ${x.by > 0 ? 'up' : 'down'}`}>{x.label} {points(x.before, R)} → {points(x.after, R)} <em>{x.by > 0 ? '+' : ''}{points(x.by, R)}</em></span>
-                      ))}</span>}
-                </li>
-              ))}
-            </ul>}
+      <div class="mb-body">
+        {say(t.ceo)}
+        {promo && say(promo, 'wb-promo')}
+        <p class="mb-note">{t.trust}</p>
         {t.compare && (
           <>
             <h3>{t.compare.head}</h3>
@@ -604,13 +564,8 @@ export function WeekBook({ s, rep, run }: { s: GameState; rep: WeekReport; run: 
           </>
         )}
         {t.goal && <><h3>{W.goalHead}</h3><p class="wb-goal">{t.goal}</p></>}
-        <h3>대표</h3>
-        <div class={`ceo-msg ${npcHas('ceo') ? 'has-npc' : ''}`}><NpcFace who="ceo" /><p class="bubble"><b>대표</b> {t.ceo}</p></div>
-        {promo && <div class={`ceo-msg ${npcHas('ceo') ? 'has-npc' : ''}`}><NpcFace who="ceo" /><p class="bubble wb-promo"><b>대표</b> {promo}</p></div>}
-        <p class="mb-note">{t.trust}</p>
       </div>
-      <div class="mb-foot ra-actions">
-        <button class="ra-tab" onClick={()=>setDetail(!detail)}>{detail?'요약으로 돌아가기':'성장 상세'}</button>
+      <div class="mb-foot">
         <button class="primary wide" onClick={() => run((x) => act.closeWeekReport(x))}>{W.close}</button>
       </div>
     </div>

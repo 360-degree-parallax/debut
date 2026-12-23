@@ -9,8 +9,8 @@ import {R} from '../game';
 
 export type DeskProps={s:GameState;run:(f:(x:GameState)=>void)=>void};
 export const ranks={manager:'매니저',senior:'선임 매니저',chief:'실장'};
-const outcomes={accepted:'인상안 승인',partial:'일부 인상',refused:'인상안 반려',offended:'협상 결렬',closed:'협상 마감'};
-export function CareerDesk({s,run,reviewOnly=false}:DeskProps&{reviewOnly?:boolean}){
+export const outcomes={accepted:'인상안 승인',partial:'일부 인상',refused:'인상안 반려',offended:'협상 결렬',closed:'협상 마감'};
+export function CareerDesk({s,run}:DeskProps){
   const [note,tell]=useState('');
   const view={...s};
   const c=ensureCareer(view),next=promotionCheck(view,R),review=c.review;
@@ -24,9 +24,7 @@ export function CareerDesk({s,run,reviewOnly=false}:DeskProps&{reviewOnly?:boole
         <div class="od-row">{rules.showOperations.value.raiseOptions.map(pct=><button key={pct} onClick={()=>run(x=>tell(pct===0?(raiseSalary(x,0)==='accepted'?'기본 연봉 확정':outcomes.closed):outcomes[raiseSalary(x,pct)]))}>{pct?'+'+pct+'% 요구':'기본안 수락'}</button>)}</div>
       </article>:next.to&&<p>다음 직급 · {ranks[next.to]} — {next.ok?'월말 평가 대기':next.missing.map(k=>missing[k]).join(' · ')+' 필요'}</p>}
     <span role="status">{note}</span>
-    {!reviewOnly&&<>
       <details><summary>인사 이력</summary>{c.history.map(h=><p>DAY {h.day+1} · {ranks[h.rank]} · 월 {won(h.salary)}</p>)}</details>
-    </>}
   </section>
 }
 

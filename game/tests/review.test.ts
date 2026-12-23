@@ -1,18 +1,10 @@
 import { expect, it } from 'vitest';
-import { cashSummary, movePick, recordReview, reviewScenes } from '../src/core/review';
+import { cashSummary, recordReview, reviewScenes } from '../src/core/review';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
 import { buildMonthReport, chooseSettle } from '../src/core/notebook';
 import { deserialize, serialize } from '../src/core/save';
-import type { ReportPick, SettleSheet } from '../src/core/model';
-
-it('포장한 문장은 순서를 바꿔도 그대로 따라간다', () => {
-  const list:ReportPick[] = [{kind:'money',way:'plain'},{kind:'member',way:'spin'}];
-  expect(movePick(list,1,-1)).toEqual([list[1],list[0]]);
-  expect(movePick(list,0,1)[0]?.way).toBe('spin');
-  expect(movePick(list,0,-1)).toBe(list);
-  expect(list[0]?.kind).toBe('money');
-});
+import type { SettleSheet } from '../src/core/model';
 
 it('장부의 입출금은 같은 눈금으로 표시하고 빈 달도 처리한다', () => {
   const book = {in:{},out:{},start:0,end:0,days:1};

@@ -227,7 +227,7 @@ try{
    await options.last().click();
    await page.locator('.a2-choices').waitFor({state:'detached'});
    assert.equal(await page.locator('.a2-confirm').count(),0);
-   await seed(page,'weekReport');await fit(page,'.wbook-a',tag+'-week-report');
+   await seed(page,'weekReport');await fit(page,'.wbook',tag+'-week-report');
    await seed(page,'first');await calendar(page,tag);await fit(page,'.week-a-overview',tag+'-first-calendar');
    await checkSlots(page);
    assert.deepEqual(errors,[]);
