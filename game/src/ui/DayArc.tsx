@@ -24,6 +24,7 @@ import { R } from '../game';
 import RUN from '../../data/day-running.json';
 import { cssUrl } from './Face';
 import { PRACTICE_BG } from './new-art';
+import { pickArt } from './day-arc-art';
 import { FaceCrop, PickHead } from './DayParts';
 import { HT, homeNews, nextIncident, incidentMsg, type NewsItem } from './home-view';
 import { Detail, MailBody, RewardNotice } from './Home';
@@ -46,14 +47,33 @@ const art = T.art as unknown as Record<string, string>;
 const ways = (task: string): number => taskDef(task)?.approaches.length ?? 0;
 
 /** 그림 한 장: 주소와 배경 위치. */
-interface Art { url: string; pos: string; size?: string }
-const roomArt = (): Art => ({ url: PRACTICE_BG, pos: art.room!, size: 'cover' });
-const codeArt = (code: string): Art => ({ url: activityArtFile(code), pos: art[code] ?? art.default! });
-function taskArt(task: string | undefined, approach: string | null | undefined): Art {
-  const p = task ? activityArt(task, approach, hasArt) : null;
-  if (!p) return roomArt();
-  const code = p.split('/').at(-1)!.replace(/\.webp$/, '');
-  return { url: p, pos: art[code] ?? art.default! };
+interface Art { img: string; pos: string; size: string; card: { pos: string; size: string } }
+/** 3:2 그림이 어느 폭에서도 칸을 다 덮게(높이 기준 161.6cqh = 캔버스의 96%). */
+const COVER = 'max(100%, 161.6cqh) auto';
+const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
+const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
+/** 상반신(맞는 활동 그림이 없는 멤버) + 배경. 자리 · 크기는 사람 수마다. */
+const BUSTS = [
+  { x: [] as number[], h: 0, ch: 0 }, { x: [50], h: 80, ch: 58 }, { x: [20, 80], h: 68, ch: 46 }, { x: [8, 50, 92], h: 58, ch: 40 }, { x: [2, 34, 66, 98], h: 50, ch: 34 },
+];
+function bustArt(busts: string[], bg: string): Art {
+  const n = BUSTS[Math.min(busts.length, 4)]!;
+  const img = [...busts.slice(0, 4), bg].map(cssUrl).join(',');
+  const join = (list: string[], last: string) => [...list, last].join(',');
+  return { img, pos: join(n.x.map((x) => `${x}% 22%`), '50% 40%'), size: join(n.x.map(() => `auto ${n.h}%`), 'cover'),
+    card: { pos: join(n.x.map((x) => `${x}% 4%`), '50% 0'), size: join(n.x.map(() => `auto ${n.ch}%`), 'cover') } };
+}
+const ART_STAGE = (T.cards as unknown as { stage: Record<string, string> }).stage;
+/** 그림 속 사람 = 그 일정의 멤버(day-arc-art). 회사가 잡은 팀 전체 일정은 업무 그림 그대로(음악방송은 네 명 무대). */
+function taskArt(s: GameState, task: string | undefined, approach: string | null | undefined, members: string[] = [], fixed = false): Art {
+  if (!task) return roomArt();
+  if (fixed && (!members.length || members.length === s.members.length) && !ART_STAGE[task]) {
+    const p = activityArt(task, approach, hasArt);
+    return p ? codeArt(p.split('/').at(-1)!.replace(/\.webp$/, '')) : roomArt();
+  }
+  const ids = members.length ? members : participants(s, { task, members } as never);
+  const pick = pickArt(task, approach, ids, s.members.length, hasArt);
+  return pick.code ? codeArt(pick.code) : bustArt(pick.busts, pick.bg);
 }
 
 // ── 바탕 그림 ────────────────────────────────────────────
@@ -63,7 +83,7 @@ const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, 
 
 function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
   const d = dome(a, b, slant);
-  return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': cssUrl(src.url), '--arc-pos': src.pos, '--arc-size': src.size ?? 'auto 96%' }} />;
+  return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': src.img, '--arc-pos': src.pos, '--arc-size': src.size }} />;
 }
 function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
   sky: Sky; stars?: boolean; orb: number; moon?: boolean; ray?: boolean; white: number; mint?: [number, number]; node?: { x: number; on: boolean }; cuts: number[]; slant?: number; children: ComponentChildren;
@@ -117,7 +137,7 @@ function gainOf(s: GameState, pv: TaskPreview | null, task: string, members: str
   if (!g || !pv) return null;
   const word = g.label || pv.grows.map((k) => SKILL_LABEL[k]).join(' · ');
   const personal = !!g.label && pv.effects.some((e) => (FX[e.key] ?? e.key) === g.label && e.who === 'group');
-  return { text: [personal ? '' : who(s, task, members), word].filter(Boolean).join(' '), value: g.value, rest: task.startsWith('rest') };
+  return { text: [personal ? '' : who(s, task, members), word].filter(Boolean).join(' '), value: g.value.replace(/^\+0~(?=\d)/, `${T.upTo} +`), rest: task.startsWith('rest') };
 }
 const FX: Record<string, string> = { stamina: '체력', mental: '멘탈', motivation: '의욕', fandom: '팬덤', popularity: '인기', balance: '자금', trust: '신임' };
 
@@ -210,8 +230,8 @@ export function ArcHome(p: ArcHomeProps) {
 
   const panelArt = (id: SlotId): { src: Art; shade: 'bot' | 'room' } => {
     const x = slot(id);
-    if (x.kind === 'empty') return { src: choosing === id ? roomArt() : taskArt(undefined, null), shade: 'room' };
-    return { src: taskArt(x.order?.task, x.order?.approach), shade: 'bot' };
+    if (x.kind === 'empty') return { src: roomArt(), shade: 'room' };
+    return { src: taskArt(s, x.order?.task, x.order?.approach, x.order?.members, s.hand?.slots[id]?.type === 'fixed'), shade: 'bot' };
   };
   const side = ({ id, x, a, b }: { id: SlotId; x: number; a: number; b: number }) => {
     const pl = slot(id), time = slotTime(s, R, id);
@@ -250,7 +270,7 @@ export function ArcHome(p: ArcHomeProps) {
 
   const cards = choosing && !solo ? rows.slice(0, 3) : [];
   const off = mirrored ? W - 572 : 0;
-  const POS = [[26, 166, -4, 164], [192, 156, 0, 156], [358, 166, 4, 164]] as const;
+  const POS = [[26, 136, -4, 164], [192, 126, 0, 156], [358, 136, 4, 164]] as const;
   const others = choosing ? Math.max(0, rows.length - cards.length) : 0;
 
   return <div class="arc wf-home" data-arc="home" data-home="a">
@@ -272,15 +292,17 @@ export function ArcHome(p: ArcHomeProps) {
       {cards.length > 0 && !p.tutorial && <h2 class="arc-ask" style={at(off + 278, 86)}>{fill(T.choose, { 칸: SLOT_NAME[choosing!] })}</h2>}
       {cards.map((r, i) => {
         const [x, y, rot, w] = POS[i]!;
-        const src = taskArt(r.task, r.approach);
+        const src = taskArt(s, r.task, r.approach, r.ids);
         const gain = gainOf(s, r.pv, r.task, r.members);
         const why = whyOf(s, r, choosing!);
         return <button type="button" key={r.uid} class="arc-card tile empty" data-slot={choosing!} data-card={r.uid} data-task={r.task}
-          style={{ left: px(off + x), top: py(y), width: px(w), height: py(226), '--rot': `${rot}deg`, '--arc-art': cssUrl(src.url), '--arc-pos': src.pos, zIndex: i === 1 ? 9 : 8 }}
+          style={{ left: px(off + x), top: py(y), width: px(w), height: py(266), '--rot': `${rot}deg`, '--arc-art': src.img, '--arc-pos': src.card.pos, '--arc-size': src.card.size, zIndex: i === 1 ? 9 : 8 }}
           onClick={() => { setGrown(choosing); p.onPlace(choosing!, r.uid); }}>
-          <b class="n">{r.title}</b>
-          {gain ? <b class={`g ${gain.rest ? 'pink' : ''}`}>{gain.text} {gain.value}</b> : <b class="g">{r.who}</b>}
-          <span class="w">{why}</span>
+          <span class="t">
+            <b class="n">{r.title}</b>
+            {gain ? <b class={`g ${gain.rest ? 'pink' : ''}`}>{gain.text} {gain.value}</b> : <b class="g">{r.who}</b>}
+            <span class="w">{why}</span>
+          </span>
         </button>;
       })}
       {choosing && !solo && !rows.length && <p class="arc-none" style={at(off + 120, 210)}>{T.moreNone}</p>}
@@ -340,7 +362,7 @@ function Departure({ s, slot, pick, back }: { s: GameState; run: Run; slot: Slot
     <div class="arc-canvas">
       <Back sky={skyOf(now)} stars={now < 7} orb={tx(now)} ray white={tx(now)} cuts={cuts} slant={70}>
         {list.map((a, i) => { const code = (T.wayArt as Record<string, string>)[wayKey(p.task, a.id)];
-          return <Panel key={a.id} a={edges[i]!} b={edges[i + 1]!} slant={70} src={code ? codeArt(code) : taskArt(p.task, a.id)} shade={i ? 'side' : 'lead'} />; })}
+          return <Panel key={a.id} a={edges[i]!} b={edges[i + 1]!} slant={70} src={code ? codeArt(code) : taskArt(s, p.task, a.id, p.members, true)} shade={i ? 'side' : 'lead'} />; })}
       </Back>
       <button type="button" class="arc-chip arc-back-btn" style={at(20, 14)} onClick={back}>‹ {T.back}</button>
       <p class="arc-when" style={at(300, 16)}><time>{time}</time><span>{show ? `${show.name} · ` : ''}{situation}</span></p>
@@ -395,14 +417,14 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
         {(['am', 'pm'] as SlotId[]).map((id) => {
           const p = id === slot ? r.order : null;
           const f = s.hand?.slots[id];
-          const src = p ? taskArt(p.task, p.approach) : f?.type === 'fixed' ? taskArt(f.task, f.approach) : roomArt();
+          const src = p ? taskArt(s, p.task, p.approach, p.members, f?.type === 'fixed') : f?.type === 'fixed' ? taskArt(s, f.task, f.approach, f.members, true) : roomArt();
           return <Panel key={id} a={id === 'am' ? 0 : split} b={id === 'am' ? split : W} slant={96} src={src} shade={id === slot ? 'bot' : 'side'} cls="slide" />;
         })}
       </Back>
       <Top s={s} />
       <Menu />
       <Title x={activeX} y={222} time={clockOf(hour)} name={name} sub={line} />
-      <ul class="arc-team" style={at(slot === 'am' ? 440 : split + 40, 322)}>{members.map((m) => { const n = Math.round(ups(m.name) * 10) / 10; return <li key={m.id}>
+      <ul class="arc-team" style={slot === 'am' ? at(440, 322) : at(split + 392, 288)}>{members.map((m) => { const n = Math.round(ups(m.name) * 10) / 10; return <li key={m.id}>
         {n > 0 && <b>+{n}</b>}
         <button type="button" aria-label={`${m.name} 상태 보기`} style={{ '--c': colorOf(m.id) }} onClick={() => onPick(m.id)}><FaceCrop id={m.id} size={40} round /></button>
       </li>; })}</ul>
@@ -449,7 +471,8 @@ export function ArcNight({ s }: { s: GameState }) {
   const of = (id: SlotId) => {
     const show = showOf(s, id), c = done.find((d) => d.slot === id), sch = s.activity?.sched[s.day]?.[id], p = s.hand?.day === s.day ? s.hand.slots[id] : null;
     const task = sch?.task ?? (p?.type === 'fixed' ? p.task : c?.work?.task);
-    return { name: show?.name ?? sch?.label ?? (p?.type === 'fixed' ? p.label : c?.title.replace(/^[^·]+· /, '') ?? ''), src: task ? taskArt(task, sch?.approach) : roomArt(), line: c?.text?.trim().split(/(?<=[.!?])\s/)[0] };
+    const picked = p?.type === 'card' ? s.hand!.cards.find((x) => x.uid === p.card) : undefined; // 넣었던 손패(방식 · 멤버)
+    return { name: show?.name ?? sch?.label ?? (p?.type === 'fixed' ? p.label : c?.title.replace(/^[^·]+· /, '') ?? ''), src: task ? taskArt(s, task, sch?.approach ?? (p?.type === 'fixed' || p?.type === 'card' ? p.approach : null), p?.type === 'fixed' ? p.members : picked?.members, !!sch || p?.type === 'fixed') : roomArt(), line: c?.text?.trim().split(/(?<=[.!?])\s/)[0] };
   };
   const am = of('am'), pm = of('pm');
   const num = (n: number) => `${n > 0 ? '+' : ''}${(Math.round(n * 10) / 10).toLocaleString('ko-KR')}`;
