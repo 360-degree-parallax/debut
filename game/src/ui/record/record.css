@@ -271,8 +271,8 @@ dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-
 .tr-bust{position:absolute;background:50% 100%/contain no-repeat;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--c) 56%,transparent))}
 .tr-lift{position:absolute;border-radius:14px;background:linear-gradient(#3a2a70,#120c24);box-shadow:0 0 0 1.6px var(--c),0 0 34px var(--c),0 14px 24px #000a}
 .tr-lift::after{content:'';position:absolute;left:10px;right:10px;top:5px;height:4px;border-radius:2px;background:var(--c);box-shadow:0 0 14px 2px var(--c)}
-.tr-ring{position:absolute;border-radius:50%;border:2.6px dashed var(--fl-mint);box-shadow:0 0 26px #bafffc90;animation:tr-pop .3s ease-out}
-.wrap.app .tr .tr-more .tr-rise-n{position:absolute;right:auto;transform:none;white-space:nowrap;font:700 max(16px,calc(var(--u)*26)) var(--font-display);color:var(--fl-mint);text-shadow:0 2px 14px #120c24;animation:tr-pop .3s ease-out}
+.tr-ring{position:absolute;z-index:3;pointer-events:none;border-radius:50%;border:2.6px dashed var(--fl-mint);box-shadow:0 0 26px #bafffc90;animation:tr-pop .3s ease-out}
+.wrap.app .tr .tr-more .tr-rise-n{position:absolute;z-index:3;right:auto;transform:none;white-space:nowrap;font:700 max(16px,calc(var(--u)*26)) var(--font-display);color:var(--fl-mint);text-shadow:0 2px 14px #120c24;animation:tr-pop .3s ease-out}
 @keyframes tr-pop{from{opacity:0}}
 .tr-floor{position:absolute;background:linear-gradient(transparent,#120c24e8 50%)}
 .wrap.app .tr .tr-lift-name{position:absolute;text-align:center;font-size:max(16px,calc(var(--u)*26));font-weight:800;text-shadow:0 2px 16px #120c24;margin:0}
