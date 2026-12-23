@@ -132,6 +132,24 @@ try {
       await ctx.close();
     }
   }
+  // 손패가 0장: 기울어진 카드 없이 「다른 방법 보기」로 카드 고르기 화면(연습 맡기기 · 직접 일정 · 쉬기)이 열림
+  {
+    const ctx = await browser.newContext({ viewport: { width: 568, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    await p.goto(new URL('?dev&layoutProbe&seed=31', server.resolvedUrls.local[0]).href, { timeout: 120000 });
+    await p.locator('iframe, .start-photo').first().waitFor({ timeout: 120000 });
+    await p.evaluate(make, 'prep');
+    await p.evaluate(() => { const v = JSON.parse(localStorage.getItem('debut-save')); const find = (o) => o && typeof o === 'object' ? (o.hand?.cards ? o : Object.values(o).map(find).find(Boolean)) : null; find(v).hand.cards = []; localStorage.setItem('debut-save', JSON.stringify(v)); });
+    await p.reload({ timeout: 120000 });
+    const game = () => p.frames().find((f) => f !== p.mainFrame()) ?? p.mainFrame();
+    for (let i = 0; i < 300 && !(await game().locator('[data-arc="home"]').isVisible().catch(() => false)); i++) await p.waitForTimeout(200);
+    await game().addStyleTag({ content: '.devdock{display:none!important}' });
+    assert.equal(await game().locator('.arc-card').count(), 0);
+    await game().locator('[data-more]').click();
+    await game().locator('.wf-cards .choices .choice').first().waitFor();
+    console.log('손패 0장 통과');
+    await ctx.close();
+  }
 } finally {
   await browser?.close();
   await server.close();
