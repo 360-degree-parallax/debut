@@ -98,7 +98,7 @@ function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
 }
 
 /** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 도장판. 다 받았거나 튜토리얼 중이면 안 보임. */
-function RewardNotice({ s }: { s: GameState }) {
+export function RewardNotice({ s }: { s: GameState }) {
   const n = pendingVigor(useWallet());
   if (!n || !rewardAlertsOn(s)) return null;
   return (
@@ -238,7 +238,7 @@ export function SchedTiles({ slots, onSlot, onWeekly }: { slots: SchedSlot[]; on
 }
 
 // ── 상세 화면 ────────────────────────────────────────────
-function Detail({ title, onBack, children }: { title: string; onBack: () => void; children: ComponentChildren }) {
+export function Detail({ title, onBack, children }: { title: string; onBack: () => void; children: ComponentChildren }) {
   useBack('today',onBack);
   return (
     <div class="hm-detail" data-home-detail>
@@ -296,8 +296,6 @@ export interface HomeScreenProps {
   top?: ComponentChildren; bottom?: ComponentChildren;
   /** 아침 브리핑 줄 · 새로 열림 줄 */
   briefing: string[]; guide: string[];
-  /** 옛 손패 홈(.wf-home): 튜토리얼 강조가 찾는 이름을 그대로 둠 */
-  tile?: boolean;
 }
 
 export function HomeScreen(p: HomeScreenProps) {
@@ -406,11 +404,11 @@ export function HomeScreen(p: HomeScreenProps) {
       </>
     );
   }
-  return <div class={`home-a ${p.tile ? 'wf-home' : ''}`} data-home="a">{body}{sheetEl}</div>;
+  return <div class="home-a" data-home="a">{body}{sheetEl}</div>;
 }
 
 /** 메일 상세 안쪽: 열면 읽음(답장 · 수락은 안 함). 사건 선택지는 메일 칸 그대로. */
-function MailBody({ s, run, m, render }: { s: GameState; run: Run; m: Message | undefined; render: (m: Message) => ComponentChildren }) {
+export function MailBody({ s, run, m, render }: { s: GameState; run: Run; m: Message | undefined; render: (m: Message) => ComponentChildren }) {
   const id = m?.id;
   useEffect(() => { if (m && !m.read && !m.incident) run((x) => { const t = x.inbox.find((y) => y.id === id); if (t) t.read = true; }); }, [id]);
   return <div class="hm-mail bf-body">{m ? render(m) : <p class="hm-empty">{HT.news.empty}</p>}</div>;

@@ -54,6 +54,7 @@ import './tomorrow-preview.css';
 import './vigor.css';
 import './home.css';
 import './dayhand.css';
+import './day-arc.css';
 import './practice-result.css';
 import './work-summary.css';
 import './week-result.css';

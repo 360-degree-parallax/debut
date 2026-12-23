@@ -31,7 +31,7 @@ import { taskMinutes } from '../core/tasks';
 import { cameraBonus,tutGet } from '../core/tutscene';
 import { act, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
-import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
+import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView } from './home-view';
 import { Studio } from './Studio';
 import { TutScene } from './TutScene';
 
@@ -171,20 +171,4 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       if(current.key!==key||current.reason){show(true);return}
       show(false);if(practice)setShowPractice(true);else startDay();
     }}/>}</>;
-}
-
-/**
- * 옛 손패 홈(활동기 고정 일정 · 특별 훈련 · 공백기 주간 · 개발 판)도 같은 홈 A 모양으로. 오늘 일정 칸은 손패 칸(slots), 칸을 누르면 카드 고르기(onSlot), 아래 버튼은 하루 시작(onStart).
- * 들어온 제안(주간표 전용)은 대표 사건에 올리지 않는다 — 사건 · 다음 일정 · 목표만.
- */
-export function HandHome({ s, run, c, slots, booked, onSlot, onStart }: { s: GameState; run: Run; c: HomeCommon; slots: SchedSlot[]; booked: string[]; onSlot: (slot: SchedSlot) => void; onStart: () => void }) {
-  const hero = homeHero(s, R, booked, slots, hasArt, false);
-  const news = homeNews(s, R, hero, c.todo, 3);
-  const props: HomeScreenProps = {
-    s, run, hero, news, slots,
-    cta: { label: ctaLabel(slots), onClick: onStart }, onSlot, tile: true,
-    onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem: () => '', accept: () => null, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
-  };
-  return <HomeScreen {...props} />;
 }

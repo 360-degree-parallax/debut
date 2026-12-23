@@ -7,7 +7,9 @@ import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
 import {WeekendRoom} from './WeekendRoom';
 import {roomDay,busyNight} from '../core/weekend-room';
-import {DayScreen,DayRunning} from './DayFlow';
+import {DayScreen,DayRunning,CheckInCard,checkInReaction} from './DayFlow';
+import { ArcHome, ArcRunning } from './DayArc';
+import { companyDay } from './day-arc-view';
 import {dailyWeek} from '../core/day-flow';
 import { WorkResult } from './WorkSummary';
 import { WeekResult } from './WeekResult';
@@ -17,8 +19,7 @@ import { completed, kindOf, pendingWork } from './work-summary';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
 import { displayChange, points } from '../core/points';
-import { HandHome, StudioHome } from './HomeStudio';
-import { slotsFromPlans } from './home-view';
+import { StudioHome } from './HomeStudio';
 import { pendingCheckIn, available } from '../core/studio';
 // 오늘 장면(DEC-080 · DEC-078): 서울 2033식 글 + 선택지. 하루 선택(손패 · 오전/오후 · 고정 2)도 선택지 줄로.
 // 엔진은 core/hand.ts. 화면은 상태를 읽고 act.hand만 부른다. 숨김 값은 쓰지 않음(카드 이유 글은 엔진이 숫자 없이 만듦).
@@ -468,17 +469,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     } else if (tgt) {
       cur = tgt;
       const filled = !!h.slots[cur];
-      const used = new Set(SLOTS.map((x) => h.slots[x]).flatMap((p) => (p?.type === 'card' ? [p.card] : [])));
-      pickRows = h.cards.filter((c) => !used.has(c.uid)).map((c) => {
-        const ap = defaultApproach(s, c.task, c.approach, R); // 방식 해금 전에도 기본 방식으로 미리 보기
-        const pv = ap ? previewOrder(s, { task: c.task, approach: ap, members: c.members }, R, tgt) : null;
-        const ids = whoIds(s, c.task, c.members);
-        return {
-          uid: c.uid, kind: c.kind, task: c.task, approach: ap, members: c.members, pv,
-          cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
-          ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
-        };
-      });
+      pickRows = rowsOf(cur);
       extras.push({ key: 'program', kind: 'program', label: HAND_DATA.ui.programRow, sub: HAND_DATA.ui.programRowNote, on: () => { setSub(null); setProg({ slot: tgt, id: null, picked: [] }); } });
       for (const x of SLOTS) if (locked(x)) extras.unshift({ key: `lock-${x}`, kind: 'locked', label: `${SLOT_NAME[x]} ${h.slots[x]?.type === 'fixed' ? (h.slots[x] as { label: string }).label : ''}`, sub: (h.slots[x] as { drill?: true }).drill ? MORNING_TEXT.drill.lock : '회사가 잡은 일정. 빠질 수 없다.', disabled: true, on: () => undefined });
       const rl = rerollsLeft(s, R);
@@ -498,6 +489,21 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     if (tips) links.push({ key: 'tips', label: '안내 건너뛰기(모든 기능 열기)', on: () => run((x) => act.skipTips(x)) });
   } else if (s.phase === 'night') {
     for (const f of followPending(s)) if (f.what === 'dm') links.push({ key: `fu-${f.id}`, label: f.label, on: goChat }); // 미처리 후속 톡(P0-3) — 강제 아님
+  }
+  /** 그 칸에 지금 넣을 수 있는 손패(고르기 화면과 회사 일정 HOME이 같은 줄 · 같은 순서를 씀). */
+  function rowsOf(slot: SlotId): CardRow[] {
+    if (!h) return [];
+    const used = new Set(SLOTS.map((x) => h.slots[x]).flatMap((p) => (p?.type === 'card' ? [p.card] : [])));
+    return h.cards.filter((c) => !used.has(c.uid)).map((c) => {
+      const ap = defaultApproach(s, c.task, c.approach, R); // 방식 해금 전에도 기본 방식으로 미리 보기
+      const pv = ap ? previewOrder(s, { task: c.task, approach: ap, members: c.members }, R, slot) : null;
+      const ids = whoIds(s, c.task, c.members);
+      return {
+        uid: c.uid, kind: c.kind, task: c.task, approach: ap, members: c.members, pv,
+        cat: CAT_NAME[catOf(c.task)], catId: catOf(c.task), origin: HAND_DATA.origin[originOf(c)], left: cardLeft(s, c), title: taskDef(c.task) ? cardTitle(c) : c.task,
+        ids, who: whoText(s, ids), chance: pv?.chance ?? null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: c.reason, fx: taskHint(s, c.task, c.approach, c.members, R), note: null,
+      };
+    });
   }
   const onSlot = (p: SlotPlan) => {
     
@@ -521,6 +527,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   const weekLog = weekCard(s);
   const practice = completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/));
   let body;
+  let arcHome = false;
   const mid=s.day===1&&s.firstWeek08?.day2;
   if(reviewId){
     body=<WordReview s={s} run={run} uid={reviewId} origin="HOME" back={()=>{setReviewId(undefined);setSheetDay(s.day)}}/>;
@@ -585,26 +592,36 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       bottom: after, briefing: s.briefing, guide,
     }} />;
   } else if (homeView) {
-    // 홈 A(옛 손패 판): 같은 홈 모양. 칸을 누르면 카드 고르기, 아래 버튼은 하루 시작.
-    const slots = slotsFromPlans(s, R, plans, (p) => { const fx = h?.slots[p.slot]; return fx?.type === 'fixed' ? fx.label : taskDef(p.order!.task)?.name ?? p.order!.task; }, (p) => whoIds(s, p.order!.task, p.order!.members));
-    const booked = SLOTS.flatMap((x) => { const p = h?.slots[x]; return p?.type === 'card' ? [p.card] : []; });
-    body = <HandHome s={s} run={run} slots={slots} booked={booked} onSlot={(x) => { const p = plans.find((y) => y.slot === x.slot); if (p) onSlot(p); }} onStart={() => { play('tap'); run((x) => act.hand.start(x)); }} c={{
-      todo: todo ?? [], goNote: home.goNote, goRoom: home.goRoom, mailItem: home.mailItem, onPick: home.goMember,
-      top: <>{todayRisks(s, R).length > 0 && <ul class="risks">{todayRisks(s, R).map((r) => <li key={r.kind} class={`risk r-${r.kind}`}><i aria-hidden="true" />{r.text}</li>)}</ul>}</>,
-      bottom: <>
-        <FixedMorning s={s} />
-        {links.length > 0 && <p class="scene-links">{links.map((l) => <button key={l.key} class="link" onClick={l.on}>{l.label}</button>)}</p>}
+    // DEC-228: 회사 일정이 있는 날 HOME 「해가 지나가는 두 장면」(옛 손패 판 홈을 대체).
+    arcHome = true;
+    const tutorial = fixedMorning(s, R);
+    body = <ArcHome s={s} run={run} plans={plans} rowsOf={rowsOf} drillLock={MORNING_TEXT.drill.lock}
+      onPlace={(slot, uid) => { play('select'); run((x) => act.hand.place(x, slot, uid)); }}
+      onClearSlot={(x, slot) => { act.hand.clear(x, slot); }}
+      onApproach={(x, slot, id) => { act.hand.approach(x, slot, id); }}
+      onMore={(slot) => { setSub(null); setPickUid(null); setCatF('all'); setTarget(slot); }}
+      onWay={(slot) => setSub({ slot, step: 'approach' })}
+      onStart={() => { play('tap'); run((x) => act.hand.start(x)); }}
+      todo={todo ?? []} goNote={home.goNote} goRoom={home.goRoom} mailItem={home.mailItem}
+      tutorial={tutorial && (tutorial.lines.length || tutorial.hint) ? <FixedMorning s={s} /> : undefined}
+      links={links} briefing={lines} guide={guide}
+      more={<>
+        <ActivityHead s={s} />
         {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
         {after}
-      </>, briefing: lines, guide,
-    }} />;
+      </>} />;
   } else if (receipt && s.phase === 'running' && !pendingCheckIn(s)) {
     body = <WorkResult key={receipt.id} s={s} c={receipt} run={run} member={home.goMember}/>;
   } else if (s.phase === 'running' && s.running) {
     // DEC-224: 연습 진행 화면 없이 하루 화면. 주간표로 시작한 날이 아니면 「건너뛰기」가 남음
     const studio = s.studio?.started===s.day;
-    body = <DayRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={studio?undefined:after}
-      skip={studio?undefined:{ label: H.skip!, on: () => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x,beforeReply(x,Math.max(1, rr.endsAt - x.minute))); }); } }}/>;
+    const skip = studio?undefined:{ label: H.skip!, on: () => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x,beforeReply(x,Math.max(1, rr.endsAt - x.minute))); }); } };
+    const toRoom = (room: string) => room&&goRoom?goRoom(room):goChat();
+    body = companyDay(s) // DEC-228: 회사 일정이 있는 날은 해가 지나가는 화면
+      ? <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
+          checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
+          studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>
+      : <DayRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}/>;
   } else if (s.phase === 'night') {
     // DEC-213: 「오늘의 정산」은 없음. 첫 주 밤도 하루 화면
     body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
@@ -615,7 +632,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   return (
     <div class={`scene wf2 ${homeView ? 'is-home' : ''}`}>
       {guide.length > 0 && !homeView && !weekLog && <div class="wf-pad">{newsRows}</div>}
-      {planning && !weekLog && <div class="wf-pad"><ActivityHead s={s} /></div>}
+      {planning && !weekLog && !arcHome && <div class="wf-pad"><ActivityHead s={s} /></div>}
       {weekly && sheetDay===s.day && <WeekSheet s={s} close={()=>setSheetDay(undefined)}
         review={id=>{setSheetDay(undefined);setReviewId(id)}}/>}
       {body}

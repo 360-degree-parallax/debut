@@ -52,6 +52,8 @@ import {tryStartDay} from './vigor-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
 import {colorOf} from './WeekBlocks';
 import './day-flow.css';
+import {ArcNight} from './DayArc';
+import {companyDay,ARC_TEXT} from './day-arc-view';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
 const EN=['MON','TUE','WED','THU','FRI','SAT','SUN'],KO='월화수목금토일';
@@ -174,16 +176,21 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
     setToast(undefined);setTalk('');
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;rememberShoot(x);if(dailyWeek(x)&&!lightsMorning(x))act.week.next(x,from,d=>tryStartDay(d));else act.endDay(x)});
   };
-  return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')} data-day={day}
+  const arc=!friday&&companyDay(s); // DEC-228: 회사 일정이 있던 날의 밤
+  return <section class={'df df-day'+(friday?' is-friday':'')+(talk?' is-talking':'')+(arc?' arc arc-night':'')} data-day={day} data-arc={arc?'night':undefined}
     style={friday?undefined:{'--df-art':cssUrl(art[day]!)}}>
     {reaction&&<WeekReaction s={s} next={next}/>}
-    <Head s={s}><Goals s={s}/></Head>
+    {arc?<div class="arc-canvas"><ArcNight s={s}/></div>:null}
+    {arc?<div class="arc-night-head">{s.activity?.phase==='live'&&<WeekBoardButton s={s}/>}{s.day>=7&&<button class="arc-chip" onClick={()=>setWeek(true)}>{ARC_TEXT.week}</button>}
+      {(story||after||moment)&&<button class="arc-chip" onClick={()=>{setToast(undefined);if(story)setExtra('story');else if(after){run(readAfter);setExtra('after')}else setExtra('moment')}}>{story?story.title:after?afterTitle(after):moment!.title}　›</button>}
+      <button class="arc-menu" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}><i/><i/><i/></button></div>
+    :<Head s={s}><Goals s={s}/></Head>}
     {friday&&<ol class="df-cuts">{Array.from({length:5},(_,d)=>{
       const cut=cuts.find(c=>c.day%7===d),name=dayName(s,R,w,w.week*7+d);
       return <li key={d} style={{'--df-card':cssUrl(art[d]!)}}><b>{KO[d]}</b><span>{name||cut?.title||'여유'}</span>
         {cut&&<em>실력 {plus(points(cut.skill,R))||'0'}</em>}</li>;
     })}</ol>}
-    <DayScene head={EN[day]!} text={friday?(missionEvidence(w)?missionName(w)+'　'+missionEvidence(w):'이번 주 평일을 마쳤어요.'):line}
+    {!arc&&<DayScene head={EN[day]!} text={friday?(missionEvidence(w)?missionName(w)+'　'+missionEvidence(w):'이번 주 평일을 마쳤어요.'):line}
       gains={friday?<>
         {weekGains&&<><b class="is-skill">이번 주 실력 {plus(gain(evalAverage(s,R)-weekGains.skill,evalAverage(s,R)))||'0'}</b>
           <b class="is-pop">인기 {plus(weekGains.popularity,pop)||'0'}</b></>}
@@ -194,7 +201,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
       </>}
       extra={story?{title:story.title!,cta:'이야기',open:()=>{setToast(undefined);setExtra('story')}}
         :after?{title:afterTitle(after),cta:'잠깐 보기',open:()=>{setToast(undefined);run(readAfter);setExtra('after')}}
-        :moment?{title:moment.title!,cta:'잠깐 보기',open:()=>{setToast(undefined);setExtra('moment')}}:undefined}/>
+        :moment?{title:moment.title!,cta:'잠깐 보기',open:()=>{setToast(undefined);setExtra('moment')}}:undefined}/>}
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
     {(approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide)&&<ul class="df-todo">
       {waiting.map(i=><li key={i.uid}><button onClick={()=>{setToast(undefined);setAnswer(i.uid)}}>답할 일 · {incidentDef(i.id)?.title}　›</button></li>)}
@@ -202,14 +209,15 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
       {guide&&<li>{guide}</li>}
       {(blocked||!daily)&&todo?.map(t=><li key={t.key}><button onClick={t.on}>{t.text}　›</button></li>)}</ul>}
     {/* 금요일은 컷이 요일 줄을 대신함 */}
-    <footer class="df-foot">{!friday&&<Lights s={s} w={w} open={s.day<7?undefined:()=>setWeek(true)}/>}
+    <footer class="df-foot">{!friday&&!arc&&<Lights s={s} w={w} open={s.day<7?undefined:()=>setWeek(true)}/>}
       <div class="df-side">
         {faces.length>0&&<div class="df-faces"><small>{yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':''}</small>
           {faces.map(c=><button key={c.room} class={c.read?'is-read':''} style={{'--c':colorOf(c.room)}}
             aria-label={roomName(s,c.room)+(c.read?' 읽은 연락':' 새 연락')} onClick={()=>{setToast(undefined);setTalk(c.room)}}>
             <Pfp link who={c.room} size={36}/>{!c.read&&<i aria-hidden="true"/>}</button>)}
         </div>}
-        <button class="df-go" disabled={blocked} onClick={()=>next()}>{friday?'주말로':KO[(day+1)%7]+'요일로'} <i aria-hidden="true">→</i></button>
+        {arc?<button class="arc-go" disabled={blocked} onClick={()=>next()}>{ARC_TEXT.leave}</button>
+        :<button class="df-go" disabled={blocked} onClick={()=>next()}>{friday?'주말로':KO[(day+1)%7]+'요일로'} <i aria-hidden="true">→</i></button>}
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" style={{'--c':colorOf(toast.room)}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
       <Pfp link who={toast.room} size={36}/><span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
@@ -231,6 +239,19 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
 }
 
 // ── 하루가 도는 중 ──────────────────────────────────────
+/** 진행 중 확인 질문에 답한 뒤의 한마디(data/run-a2.json). 없으면 undefined. */
+export function checkInReaction(s:GameState):string|undefined{
+  const studio=s.studio?.started===s.day?s.studio:undefined;
+  const c=studio?.checkIn?.day===s.day?studio.checkIn:undefined;
+  if(!c?.answer)return undefined;
+  const w=draft(s,R);
+  const quartet=w.goal===0&&['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
+  const reaction=c.formation?(c.cameraRow===undefined&&!c.practiceV2?(c.answer==='yes'?script.formation.moved:script.formation.adjusted):undefined)
+    :quartet&&!c.special?(c.answer==='yes'?script.accepted:script.declined):script.responses[w.goal]?.[c.special?2:c.answer==='yes'?1:0];
+  if(!reaction)return undefined;
+  const who=ST.interrupts[w.goal]?.who;
+  return (who?who+'　':'')+reaction;
+}
 /** DEC-224: 연습 진행 화면 대신 하루 화면. 결과 글이 없으면 「오늘 일정 진행 중」과 남은 시간만.
  *  답할 일(진행 중 확인 질문 · 급한 연락)이 있으면 여기서 답함. */
 export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameState;run:Run;onPick:(id:string)=>void;
@@ -243,13 +264,9 @@ export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameStat
   const message=blocking&&s.inbox.find(m=>m.incident===blocking.uid);
   const answering=answer?s.inbox.find(m=>m.id===answer&&!!blocking&&m.incident===blocking.uid):undefined;
   const c=studio?.checkIn?.day===s.day?studio.checkIn:undefined;
-  // 답한 뒤의 한마디(data/run-a2.json)는 결과 글 자리에 보임
-  const quartet=!!c&&w.goal===0&&['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
-  const reaction=c?.answer?(c.formation?(c.cameraRow===undefined&&!c.practiceV2?(c.answer==='yes'?script.formation.moved:script.formation.adjusted):undefined)
-    :quartet&&!c.special?(c.answer==='yes'?script.accepted:script.declined):script.responses[w.goal]?.[c.special?2:c.answer==='yes'?1:0]):undefined;
-  const who=reaction?ST.interrupts[w.goal]?.who:undefined;
+  const reaction=checkInReaction(s);
   const finished=s.results.filter(x=>x.day===s.day&&(x.work||x.slot)&&x.text).at(-1)?.text;
-  const line=reaction?(who?who+'　':'')+reaction:firstSentence(finished)||RUN.now;
+  const line=reaction??(firstSentence(finished)||RUN.now);
   // 상반신을 세우는 자리라 사람이 없는 방 그림을 씀
   const art=ROOM_ART[s.minute>=960?'night':'day']!;
   const ids=participants(s,r.order),names=s.members.filter(m=>ids.includes(m.id)).map(m=>m.name).join(' · ')||'매니저';
@@ -276,7 +293,7 @@ export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameStat
   </section>;
 }
 /** 진행 중에 오는 확인 질문. 조건 · 종료 시각 · 보상 문구는 옛 진행 화면과 같음. */
-function CheckInCard({s,run}:{s:GameState;run:Run}){
+export function CheckInCard({s,run}:{s:GameState;run:Run}){
   const c=pendingCheckIn(s)!,w=s.studio!;
   const t=c.formation?{...ST.interrupts[w.goal]!,...(c.practiceV2?practiceQuestion:script.formation)}:ST.interrupts[w.goal]??ST.interrupts[0]!;
   const camera=c.cameraRow!==undefined;
