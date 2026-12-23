@@ -61,14 +61,14 @@ try {
   const readView = () => p.evaluate(() => {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.devdock') && getComputedStyle(e).visibility !== 'hidden'; };
     const txt = e => (e?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    const layers = [...document.querySelectorAll('dialog[open],.modal,.wm-picker,.ws,.wf,.we-sheet,.call-modal,[role=dialog]')].filter(vis);
+    const layers = [...document.querySelectorAll('dialog[open],.modal,.wm-picker,.ws,.wf,.call-modal,[role=dialog]')].filter(vis);
     const top = layers[layers.length - 1];
     let title = '';
     if (top && top.classList.contains('vn')) title = txt(top.querySelector('.sl-clock')) + (top.querySelector('.sl-subtitle') ? ' · ' + txt(top.querySelector('.sl-subtitle')) : '');
     else if (top) title = (top.getAttribute('aria-label') || '').slice(0, 40) || txt(top.querySelector('h1,h2,h3,header b,header strong,b,strong'));
     if (!title) title = txt([...document.querySelectorAll('h1,h2')].find(vis));
     const layer = top ? (top.tagName.toLowerCase() + '.' + String(top.className).split(/\s+/).filter(Boolean).slice(0, 2).join('.')) : '';
-    const main = txt([...document.querySelectorAll('.ph-start,.wke-action,.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
+    const main = txt([...document.querySelectorAll('.ph-start,.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
     const m = document.body.innerText.match(/데뷔 준비 (\d+)주차\s*([월화수목금토일])요일/);
     const d = document.body.innerText.match(/DAY (\d+)/);
     return { title, layer, main, week: m ? Number(m[1]) : null, dow: m ? m[2] : null, dayNo: d ? Number(d[1]) : null };
@@ -230,7 +230,6 @@ try {
     }
     // 10. 주말 방
     if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 방 「' + (await label(visible('.wkr-go'))) + '」')) return true;
-    if (k.page === 'weekend' && await click(visible('.wke-action'), '주말 「' + (await label(visible('.wke-action'))) + '」')) return true;
     if (k.page === 'weekend' && await click(visible('.wkr-answer'), '주말 대답 「' + (await label(visible('.wkr-answer'))) + '」')) return true;
     // 11. 주간표
     if (k.page === 'weekly-planner') {

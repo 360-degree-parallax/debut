@@ -27,7 +27,7 @@ import {FandomResponse} from './FandomResponse';
 import { ReviewResultHost } from './pulse/ReviewResult';
 import {currentField} from '../core/personal-settlement';
 import {ProjectField} from './ProjectField';
-import {Weekend08} from './FirstWeek08';
+import {WeekendRoom} from './WeekendRoom';
 import {firstWeekend} from '../core/first-week08';
 import {ReturnBar} from './ReturnBar';
 import { pendingWork } from './work-summary';
@@ -736,7 +736,7 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
     const weekend=s.firstWeek08?.weekend;
     const slot=weekend?.day===s.day&&weekend.pm?'night':'morning';
     if(tutPick(s,R,slot))return <section class="today pane pane-today is-scene"><TutPlay s={s} run={run} go={goFw} slot={slot}/></section>;
-    return <Weekend08 s={s} run={run} openRoom={home.goRoom}/>;
+    return <section class="today pane pane-today is-scene"><div class="scene wf2 is-home"><WeekendRoom s={s} run={run} openRoom={home.goRoom}/></div></section>;
   }
   const open = s.incidents.filter((i) => i.status === 'open');
   const light = open.filter((i) => !i.blocking); // 급한 사건은 화면 가운데 모달로

@@ -73,8 +73,8 @@ export function TaskTab({ s, scene, pick, open, only, run, openWeek }: { only?:0
         <summary>PULSE 검토 기록　{records.length}</summary>
         {records.map(c => <div key={c.id}><small>{c.title} · {c.from}</small>{c.memo}</div>)}
       </details>}
-      {/* DEC-203: 자료 찾기는 수첩에서 평일에도 */}
-      {!scene&&run&&s.day>=7&&<WeekendRoomEvidence s={s} run={run}/>}
+      {/* DEC-203: 자료 찾기는 수첩에서 평일에도. 첫 주말(DAY 6 · 7)의 조사 탭도 여기로 옮김 */}
+      {!scene&&run&&s.day>=5&&<WeekendRoomEvidence s={s} run={run}/>}
       </>}
     </div>
   );

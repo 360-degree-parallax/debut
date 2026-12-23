@@ -80,7 +80,6 @@ import './book-ux.css';
 import './first-week08.css';
 import './first-takes.css';
 import './weekend.css';
-import './WeekendBoard.css';
 import './weekend-shelf.css';
 import './store-front.css';
 import './asset-motion.css';
