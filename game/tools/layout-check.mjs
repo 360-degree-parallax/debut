@@ -1524,7 +1524,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('[data-step="arrange-talk"]').count() ? '데뷔곡 편곡 확인(대화)' : '데뷔곡 편곡(안 열림)');
     await talkThrough('arrange');
     await rec('데뷔곡 편곡 확인(원안 · 수정)');
-    await page.locator('.split-side').nth(1).click({ position: { x: 100, y: 120 } });
+    { // 칸이 비스듬해서 왼쪽 위는 옆 칸임: 가운데보다 오른쪽을 누름(큰 화면에서도)
+      const side = page.locator('.split-side').nth(1), box = await side.boundingBox();
+      await side.click({ position: { x: box.width * 0.6, y: box.height * 0.4 } });
+    }
     await page.waitForTimeout(450);
     await rec('데뷔곡 편곡 확인(수정 고름)');
     await page.locator('.song-ok').click();
