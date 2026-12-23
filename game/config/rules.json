@@ -3877,7 +3877,8 @@
   },
   "weekendRoom": {
     "rotation": {"value": ["out-0", "out-1", "out-2", "route", "out-3", "", "out-0", "health", "out-1", "coach", "out-2", "negotiate", "out-3"], "status": "가안", "source": "DEC-203 2026-12-22: 가게를 차례로, 공부 소식은 가끔, 빈 주말 하나"},
-    "xp": {"value": {"outing": 0.4, "meeting": 0.6, "study": 1.0}, "status": "확정", "source": "DEC-207 2026-12-22 사용자: 주말이 한 번으로 줄어 한 번에 오르는 양을 두 배로(가게 · 사람 · 공부). 첫 주말(DAY 6 · 7)은 weekPlan의 outingXp · meetingXp · studyXp 그대로"}
+    "xp": {"value": {"outing": 0.4, "meeting": 0.6, "study": 1.0}, "status": "확정", "source": "DEC-207 2026-12-22 사용자: 주말이 한 번으로 줄어 한 번에 오르는 양을 두 배로(가게 · 사람 · 공부). 첫 주말(DAY 6 · 7)의 가게 · 사람은 firstXp"},
+    "firstXp": {"value": {"outing": 0.8, "meeting": 0.9}, "status": "확정", "source": "DEC-230 2026-12-23 사용자"}
   },
   "callCards": {
     "_about": "DEC-216 전화에서 손에 드는 카드(core/call-cards.ts). 값은 모두 가안",
