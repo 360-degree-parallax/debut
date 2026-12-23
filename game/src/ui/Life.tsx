@@ -2,7 +2,6 @@
 // 엔진(core/exit.ts · press.ts · annual.ts)이 만든 글과 공개 값(돈)만 그린다. 라포 · 가드 · 기질 · 보컬 숫자 · 사실 여부는 쓰지 않음.
 import { vnClock } from './vn-logic';
 import type { AnnualScene } from '../core/annual';
-import { exitView } from '../core/exit';
 import { pendingLife } from '../core/life-night';
 import { Money } from './num';
 import type { GameState, Incident } from '../core/model';
@@ -11,6 +10,7 @@ import { act, R } from '../game';
 import './life.css';
 import { SportsLive, SportsPick } from './big/Sports';
 import { MaskedScene } from './big/Masked';
+import { ExitScreen } from './big/Exit';
 import { VnStage } from './VnStage';
 import { bondView } from '../core/bond-scenes';
 import type { VnLine } from './vn-logic';
@@ -21,7 +21,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   const p = pendingLife(s);
   if (!p) return null;
-  if (p.kind === 'exit') return <ExitScene s={s} run={run} />;
+  if (p.kind === 'exit') return <ExitScreen key={`${s.life!.exit!.member}:${s.life!.exit!.day}`} s={s} run={run} />;
   if (p.kind === 'bond') return <BondScene key={`${p.id}:${p.step ?? ''}:${p.day}`} s={s} run={run} />;
   if (p.kind === 'sportsInvite') return <SportsPick key={sceneKey(p)} s={s} sc={p} run={run} />;
   if (p.kind === 'sportsResult') return <SportsLive key={sceneKey(p)} s={s} sc={p} run={run} />;
@@ -74,50 +74,6 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
                 {v.choices.map((c) => <button key={c.id} class="opt" onClick={() => run((x) => act.life.bondPick(x, c.id))}><span>{c.label}</span></button>)}
               </div>
             )}
-        </div>
-      )}
-    />
-  );
-}
-
-function ExitScene({ s, run }: { s: GameState; run: Run }) {
-  const v = exitView(s, R);
-  if (!v) return null;
-  const member = s.life?.exit?.member ?? '';
-  // 멤버가 말함: 첫 마디 · 이유 · 대화 뒤 이어지는 글. 고르기 · 돈 · 확인은 끝에서 선택지로
-  const lines = exitLines([v.open, ...v.reasons, ...v.lines], member, v.name);
-  return (
-    <VnStage state={s}
-      label={v.title}
-      modal="wide"
-      art={exitArt(v.step, s.minute)}
-      chapter={v.title}
-      clock={vnClock(s)}
-      cast={member ? [{ id: member, kind: 'member' }] : []}
-      lines={lines}
-      banner={<><p class="life-kicker">{v.name} · 따로 보자는 연락</p><h2 class="life-title">{v.title}</h2></>}
-      choices={(
-        <div class="life-exit">
-          {v.step === 'talk' && (
-            <div class="opts life-opts">
-              {v.talk.map((o) => <button key={o.id} class="opt" onClick={() => run((x) => act.life.talk(x, o.id))}><span>{o.label}</span></button>)}
-            </div>
-          )}
-          {v.step === 'money' && (
-            <>
-              {v.intro && <p class="hint life-hint">{v.intro}</p>}
-              <div class="opts life-opts">
-                {v.money.map((o) => (
-                  <button key={o.id} class="opt" disabled={!!o.block} onClick={() => run((x) => act.life.money(x, o.id))}>
-                    <span>{o.label}</span>
-                    {o.cost !== null && <span class="pct">매달 <Money v={o.cost} /></span>}
-                    {o.block && <span class="lock">{o.block}</span>}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {v.step === 'done' && <button class="primary wide life-ok" onClick={() => run((x) => act.life.closeExit(x))}>확인</button>}
         </div>
       )}
     />
