@@ -257,6 +257,8 @@ dialog.sunday-view { color:#fff; margin:auto; width:min(96vw,850px); max-width:9
 .sunday-inner p { margin:3px 0; }
 .sunday-answers { flex:none; display:grid; gap:7px; padding:5px 0 10px; }
 .sunday-answers .chat-opt { min-height:48px; padding:12px 14px; }
+/* 어두운 화면에서 흰 바탕에 흰 글이 되어 답이 안 보이던 것 고침 */
+.wrap.app .pane-chat.chat .sunday-answers button.chat-opt { background:#3a2a72; color:#f6f1ff; border:1px solid #a98ce8; }
 .ticket-start,.ticket-reply { flex:none; }
 
 /* 모든 폭에서 LINK 목록의 제목과 탭을 정렬한다. 대화방은 별도 구성. */
