@@ -129,7 +129,8 @@ function artOfWeek(s:GameState,w:StudioState){
     return job&&{task:job.task,approach:job.approach,shoot:shootDay(s,w,monday+d)}}),hasArt)
     .map(p=>p||'scene/portrait/practice-room.webp');
 }
-export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameState;run:Run;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
+export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,preview}:{s:GameState;run:Run;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
+  /** 내일 예고 한 줄(DEC-152 ②) */ preview?:ComponentChildren;
   /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void}){
   const [ending,setEnding]=useState(false);
   const [week,setWeek]=useState(false);
@@ -227,6 +228,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
     {/* 금요일은 컷이 요일 줄을 대신함 */}
     <footer class="df-foot">{!friday&&<Lights s={s} w={w} open={s.day<7?undefined:()=>setWeek(true)}/>}
       <div class="df-side">
+        {preview}
         {faces.length>0&&<div class="df-faces"><small>{yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':''}</small>
           {faces.map(c=><button key={c.room} class={c.read?'is-read':''} style={{'--c':colorOf(c.room)}}
             aria-label={roomName(s,c.room)+(c.read?' 읽은 연락':' 새 연락')} onClick={()=>{setToast(undefined);setTalk(c.room)}}>

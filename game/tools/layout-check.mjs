@@ -1447,10 +1447,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (await page.locator('.run').count()) await dev(page, '즉시 진행');
     }
     await closeUrgent(); await closeLife();
-    await rec(await page.locator('.night').count() ? '오늘 밤 요약' : '오늘 밤 요약(안 보임)');
-    if (await page.locator('.night').count()) await mainBtn('오늘 밤 요약');
+    await rec(await page.locator('.df-day').count() ? '오늘 밤 하루 화면' : '오늘 밤 하루 화면(안 보임)');
+    if (await page.locator('.df-day').count()) await inView('오늘 밤 하루 화면', '.df-go');
     // DEC-152 ② 하루 끝 결과 카드 맨 아래 「내일 예고」 한 줄(사람 이름 · 자리글 → 글자가 있어야 함)
-    if (await page.locator('.night .night-tail .pv-line').count() !== 1 || !((await page.locator('.night .pv-line').first().textContent()) ?? '').trim()) errs.push('오늘 밤 요약: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
+    if (await page.locator('.df-day .night-tail .pv-line').count() !== 1 || !((await page.locator('.df-day .pv-line').first().textContent()) ?? '').trim()) errs.push('오늘 밤 요약: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
     // 같은 줄이 기력이 막힌 창에도 뜸: 개발용 ?vigorblock으로 늘 막힘 → 하루 마치기 → 막힘 창(저장은 그대로 이어짐)
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345&vigorblock');
     await page.waitForTimeout(250);
@@ -1467,8 +1467,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (await decline.count()) await decline.first().click(); else await finishCall(page);
       await page.waitForTimeout(150);
     }
-    if (await page.locator('.wf-night .mainbtn.go').count()) {
-      await page.locator('.wf-night .mainbtn.go').click();
+    if (await page.locator('.df-go').count()) {
+      await page.locator('.df-go').click();
+      await page.waitForTimeout(100);
+      if (await page.locator('.end-day .end-go:not([disabled])').count()) await page.locator('.end-day .end-go').click();
       await page.waitForTimeout(100);
       await rec(await page.locator('.vg-card .pv-line').count() === 1 ? '기력 막힘 창(내일 예고)' : '기력 막힘 창(내일 예고 안 보임)');
       if (!(await page.locator('.vg-card .pv-line').count())) errs.push('기력 막힘 창: 내일 예고 한 줄이 안 보임(DEC-152 ②)');
@@ -1981,22 +1983,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await dev(page, '기사 대응 시험');
   await adv();
   await rec(await page.locator('.modal .press-note').count() ? '기사 대응' : '기사 대응(안 열림)');
-  if (await page.locator('.modal.urgent .opt:not([disabled])').count()) {
-    await page.locator('.modal.urgent .opt:not([disabled])').last().click();
-    await page.waitForTimeout(150);
-    const ok = page.locator('.modal button.primary.wide');
-    if (await ok.count()) await ok.first().click();
-  }
+  for (let i = 0; i < 2; i++) await closePlace(page);
   // DEC-095 메인의 짐: 라이브 실수 사건 창(감싸기 · 연습 늘리기 · 파트 바꾸자고 말하기)
   await dev(page, '라이브 실수 시험');
   await adv();
-  await rec(await page.locator('.modal.urgent .opt').count() ? '라이브 실수' : '라이브 실수(안 열림)');
-  if (await page.locator('.modal.urgent .opt:not([disabled])').count()) {
-    await page.locator('.modal.urgent .opt:not([disabled])').first().click();
-    await page.waitForTimeout(150);
-    const ok = page.locator('.modal button.primary.wide');
-    if (await ok.count()) await ok.first().click();
-  }
+  await rec(await page.locator('.modal.urgent [data-inc-place]').count() ? '라이브 실수' : '라이브 실수(안 열림)');
+  for (let i = 0; i < 2; i++) await closePlace(page);
   await dev(page, '운동대회 시험');
   await settle(page);
   const stamps = page.locator('.sl-clock:visible span:first-child, .sl-clock:visible span:last-child');

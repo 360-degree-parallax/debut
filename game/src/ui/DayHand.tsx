@@ -710,7 +710,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body = s.studio?.started===s.day ? <RunA2 s={s} run={run} onPick={setPeek}/> : <div class="wf-run"><RunStage s={s} onPick={setPeek} run={run} /><div class="wf-pad wf-after">{after}</div></div>;
   } else if (s.phase === 'night') {
     // DEC-213: 「오늘의 정산」은 없음. 첫 주 밤도 하루 화면
-    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<>{after}</>}
+    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<>{after}</>} preview={<NightStage s={s} />}
       guide={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:undefined}/>;
   } else {
     body = <div class="wf-pad scene-text">{planning ? lines.map((l, i) => <p key={i}>{l}</p>) : null}</div>;
