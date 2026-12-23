@@ -147,6 +147,8 @@ export interface Rules {
     shortformPopularity: number;
     text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; /** 평일 확정을 막는 빈칸 안내({blocks} = 「월 · 화 빈칸 3칸」) */ gap: string; desc: Record<string,string> } };
   studio: StudioRules;
+  /** DEC-225 팀 기록(가안). 엔진은 team-record.ts. */
+  teamRecord: { floor: number };
   /** DEC-203 주말 = 매니저의 방(가안). 엔진은 weekend-room.ts. '' = 소식 없는 주말 */
   weekendRoom: { rotation: string[]; xp: {outing:number;meeting:number;study:number} };
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
@@ -444,6 +446,7 @@ export const RULES: Rules = {
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
+  teamRecord: { floor: v<number>(r.teamRecord.floor) },
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],
   concert: Object.fromEntries(Object.entries(r.concert).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ConcertRules,

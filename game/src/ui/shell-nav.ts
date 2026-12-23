@@ -12,7 +12,7 @@ export const LINK_ROOM_EVENT = 'debut:link-room';
 export const requestLinkRoom = (room: string) =>
   window.dispatchEvent(new CustomEvent<string>(LINK_ROOM_EVENT, { detail: room }));
 
-export type MenuId = ShellTarget | 'attend' | 'records' | 'trend' | 'cash';
+export type MenuId = ShellTarget | 'attend' | 'record' | 'cash';
 
 type Destination = ShellTarget | "home" | "menu" | "resources" | "settings";
 let pending: { t: Destination } | null = null;
@@ -24,17 +24,6 @@ export function requestShell(t: Destination): void {
   subs.forEach((fn) => fn());
   setTimeout(() => { if (pending === mine) pending = null; }, 600);
 }
-
-/** DEC-219 열흘 전: 주간표에서 빈 칸의 고르기를 그 활동 쪽에 둔 채로 엶(일정은 바꾸지 않음). 'pop' = 밖에서 · 'skill' = 넷이. */
-export type WeekPickHint = 'pop' | 'skill';
-export const WEEK_PICK_EVENT = 'debut:week-pick';
-let hint: WeekPickHint | null = null;
-export function askWeekPick(k: WeekPickHint): void {
-  hint = k;
-  window.dispatchEvent(new Event(WEEK_PICK_EVENT));
-  setTimeout(() => { hint = null; }, 600);
-}
-export const takeWeekPick = (): WeekPickHint | null => { const k = hint; hint = null; return k; };
 
 /** 받을 수 있는 요청만 꺼내 fn에 넘김. 마운트 때 이미 쌓인 요청도 한 번 받음. */
 export function useShellRequest<T extends Destination>(kinds: readonly T[], fn: (t: T) => void): void {
@@ -63,9 +52,20 @@ export function menuItems(s: GameState): MenuItem[] {
   const gate = pulseLock(s);
   return [
     { id: 'weekly', label: '주간표', locked: false },
-    { id: 'records', label: '업무 기록', locked: false },
-    { id: 'trend', label: '최근 7일', locked: false },
+    { id: 'record', label: '팀 기록', locked: false }, // DEC-225: 업무 기록 · 최근 7일 · 목표 · 재화를 하나로
     { id: 'pulse', label: 'PULSE', locked: !!gate, lockNote: gate ?? undefined },
     ...(paidMode() ? [] : [{ id: 'attend' as const, label: '출석', locked: false }]),
   ];
 }
+
+/** 주간표를 열면서 고를 칸을 미리 정함(일정은 바꾸지 않음). 'pop' = 밖에서 · 'skill' = 넷이(DEC-219 열흘 전) ·
+ *  {day, act} = 그 블록에 그 활동(DEC-225 팀 기록 「이대로 넣기」). 주간 블록이 마운트 때 한 번 가져감. */
+export type WeekPickHint = 'pop' | 'skill' | { day: number; act: string };
+export const WEEK_PICK_EVENT = 'debut:week-pick';
+let hint: WeekPickHint | null = null;
+export function askWeekPick(k: WeekPickHint): void {
+  hint = k;
+  window.dispatchEvent(new Event(WEEK_PICK_EVENT));
+  setTimeout(() => { hint = null; }, 600);
+}
+export const takeWeekPick = (): WeekPickHint | null => { const k = hint; hint = null; return k; };
