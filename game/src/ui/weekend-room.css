@@ -95,6 +95,6 @@ html:has(.df,.wkr),body:has(.df,.wkr),.wrap.app:has(.df,.wkr){background:#0e0920
 .wkr-result li b{font-size:clamp(12px,1.6cqw,15px)}
 .wkr-result p{margin:0;display:flex;flex-direction:column;align-items:center;color:var(--fl-mint)}
 .wkr-result strong{font-size:clamp(14px,2.2cqw,21px)}
-.wkr-result small{font-size:clamp(11px,1.3cqw,12px);color:#cbbbe8;font-family:var(--font-time)}
+.wkr-result p small{font-size:clamp(11px,1.3cqw,12px);color:#cbbbe8;font-family:var(--font-time)}
 .wrap.app .wkr .wkr-result .wkr-go{align-self:stretch}
 @media (prefers-reduced-motion:reduce){.wkr-result li{animation:none}}

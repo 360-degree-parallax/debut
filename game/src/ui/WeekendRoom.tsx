@@ -129,7 +129,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
             <button class="wkr-go" onClick={()=>{play('tap');run(x=>{act.weekendRoom.go(x)})}}>나가 보기　→</button></div>
         </article>
         <article class="wkr-drill">
-          <div class="wkr-art" style={{'--wkr-art':cssUrl('activity-cards/T11.webp'),backgroundPosition:'center 30%',backgroundSize:'cover'}}/>
+          <div class="wkr-art" style={{'--wkr-art':cssUrl('activity-cards/T11.webp'),backgroundPosition:'center top',backgroundSize:'cover'}}/>
           <div class="wkr-info"><small>{why.name}까지 {why.days}일</small><h2>보충 연습</h2>
             <ul class="wkr-why" aria-label="지난 평가 본업 평균">
               <li class="wkr-target">지난 평가 · 기준 {why.target}</li>
