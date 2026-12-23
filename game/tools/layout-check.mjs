@@ -2023,7 +2023,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.sd-draw').count()) { await page.locator('.sd-draw').click(); await page.locator('.sd-draw').click(); await rec('순위 발표 결과'); }
   if (await page.locator('.sd-win, .sd-lose').count()) await page.locator('.sd-win .sd-skip, .sd-lose .sd-go').click();
   await dev(page, '활동 끝까지(결산)'); await closeLife();
-  await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
+  await rec(await page.locator('.axs.act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
   // 탈퇴 조건(life.exit)이 느슨해 위 날짜 건너뛰기에서 멤버가 나가면 남은 멤버가 2명 미만 → 시험 단추가 잠김(밸런스 결과, 화면 문제 아님)
   await page.locator('details.devdock').evaluate((e) => { e.open = true; });

@@ -68,4 +68,31 @@ export function depositStories(s: GameState, rep: MonthReport) {
   }
   return result;
 }
+/** 정산 뒤 이야기를 보는 순서대로 한 장씩: 회사 일 → 멤버 첫 입금 · 오래 기다린 일 → 함께 받은 이야기. */
+export interface SettleStory { kind:'company'|'member'|'team'; key:string; members:string[]; lines:string[];
+  /** member: 이름 · 첫 입금액 · 이번이 첫 입금인지 */ name?:string; amount?:number; first?:boolean;
+  /** team: 둘이 받은 이야기면 'T01+T02' */ pair?:string }
+
+export function settleStories(s: GameState, rep: MonthReport): SettleStory[] {
+  const rows = rep.sheets;
+  if (!rows?.length) return [];
+  const all = rows.map(r=>r.member);
+  const out: SettleStory[] = reviewScenes(s, rep.month).filter(x=>x.key!=='paid' && !teamKeys.has(x.key))
+    .map(({key,lines})=>({kind:'company', key, members:all, lines}));
+  for (const row of rows) {
+    const name = s.members.find(m=>m.id===row.member)?.name;
+    if (!name) continue;
+    const first = row.done && row.paid>0 && firstPaid(s,rep,row.member);
+    if (!first && !s.processed.includes(`review:longWait:${rep.month}:${row.member}`)) continue;
+    out.push({kind:'member', key:row.member, members:[row.member], name, amount:row.paid>0?row.paid:undefined, first,
+      lines: first ? personalLines(row.member) : longWaitLines});
+  }
+  for (const {names,lines} of depositStories(s,rep)) {
+    const list = names.split(' · ');
+    const ids = all.filter(id=>list.includes(s.members.find(m=>m.id===id)?.name??id));
+    const pair = Object.entries(stories.together).find(([key,v])=>v===lines && key.split('+').length===2)?.[0];
+    out.push({kind:'team', key:lines[0]!, members:ids.length?ids:all, lines, name:names, pair});
+  }
+  return out;
+}
 export const teamKeys = new Set(['ahead','two','three','together','last']);

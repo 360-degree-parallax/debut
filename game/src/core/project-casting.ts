@@ -98,7 +98,8 @@ export function castingEncounter(s:GameState,month:number,extra=false) {
 // 대면 장면은 계약을 바꾸지 않는다. 응답은 해당 월의 열린 노트북에서 한 번만 받는다.
 export function interveneCasting(s:GameState,month:number,extra:boolean,choice:string,R:Rules=RULES) {
   const scene=castingEncounter(s,month,extra);
-  if(!scene || !s.reports?.some(r=>r.month===month && !r.closed) ||
+  // DEC-220: 섭외가 POST 메일이 되어, 참여일 전까지 고를 수 있음
+  if(!scene || s.day>=month*R.idol.monthDays+bookedDate(s,month,extra)-1 ||
      s.processed.some(id=>id.startsWith(scene.decision))) return false;
   const option=scene.options.find(o=>o.id===choice);
   if(!option) return false;

@@ -229,6 +229,8 @@ type Grades = Record<'great' | 'success' | 'fail' | 'botch', number>;
 type Range = [number, number];
 /** 활동기(con-05-activity 가안). 뜻은 config/rules.json activity의 source. */
 export interface ActivityRules {
+  /** DEC-220 팬사인회 쪽지를 건넨 멤버 의욕(가안) */
+  fansignNote: { match: number; other: number };
   /** 음악방송 날(DEC-204, 가안). 엔진은 stage-day.ts. */
   stageDay: {
     pickMotivation: number; firstPickMotivation: number; pubShare: number;

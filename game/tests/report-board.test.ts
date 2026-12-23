@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import ui from '../data/report-ui.json';
 import { handOrder, shortLine, topicArt } from '../src/core/report-board';
+import { depositStories, reviewScenes, settleStories, teamKeys } from '../src/core/review';
 import { reportView, submitReport, TOPIC_KINDS } from '../src/core/month-report';
 import { buildMonthReport, chooseSettle, closeNotebook, openReport, pendingSheets } from '../src/core/notebook';
 import { monthEndReview, promote, raiseSalary } from '../src/core/manager-career';
@@ -88,4 +89,17 @@ it('작은 사진의 한 줄은 있는 글의 한 문장', () => {
   expect(shortLine('이달 수입이 지출을 넘겼다. 통장에 여유가 생겼다.', 'good')).toBe('통장에 여유가 생겼다.');
   expect(shortLine('멤버들이 지쳐 보였다. 대화가 줄었다.', 'bad')).toBe('멤버들이 지쳐 보였다.');
   expect(JSON.stringify(monthData)).toContain('통장에 여유가 생겼다.');
+});
+
+it('정산 후 이야기는 한 장씩: 회사 일 → 첫 입금 → 함께 받은 이야기, 하나도 빠지지 않음', () => {
+  const s = game(true), rep = openReport(s)!;
+  const ids = rep.sheets!.map((r) => r.member);
+  for (const r of rep.sheets!) { r.done = true; r.paid = 100000; s.processed.push(`m${rep.month}:settle:${r.member}:black`); }
+  s.processed.push(`review:first:${rep.month}`, `review:last:${rep.month}`, `review:longWait:${rep.month}:${ids[0]}`);
+  const list = settleStories(s, rep);
+  expect(list.filter((x) => x.kind === 'member').map((x) => x.key)).toEqual(ids);
+  const company = reviewScenes(s, rep.month).filter((x) => x.key !== 'paid' && !teamKeys.has(x.key));
+  expect(list.filter((x) => x.kind === 'company').map((x) => x.lines)).toEqual(company.map((x) => x.lines));
+  expect(list.filter((x) => x.kind === 'team').map((x) => x.lines)).toEqual(depositStories(s, rep).map((x) => x.lines));
+  expect(list.map((x) => x.kind)).toEqual([...list.map((x) => x.kind)].sort((a, b) => ['company', 'member', 'team'].indexOf(a) - ['company', 'member', 'team'].indexOf(b)));
 });
