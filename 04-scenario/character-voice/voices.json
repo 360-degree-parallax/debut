@@ -1,0 +1,54 @@
+{
+  "models": {
+    "design": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "speak": "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+  },
+  "voices": [
+    {
+      "id": "T20",
+      "name": "안준희",
+      "status": "confirmed",
+      "reference": "reference/T20_junhee_C1.wav",
+      "reference_text": "저 첫 소절 할래요. 들어보고 별로면 빼요. 근데 아까 괜찮다고 한 거요. 진짜 나아진 거예요, 그냥 끝내자고 한 거예요.",
+      "instruct": "Soft, velvety, slightly airy handsome male voice with a delicate clear tone. Medium-low pitch around 130 Hz. Relaxed but bold, a hint of a smirk, sentence endings light. Adult Korean man, 20 years old, clearly male. Natural everyday conversation at normal volume, not an announcer, not a cartoon, not feminine, not childish, no rasp.",
+      "seed": 101,
+      "note": "instruct와 seed로 만든 원본 C의 음색을 참고 음성으로 넣어 다시 말하게 한 것이 C-1. 새 대사는 reference로 만든다."
+    },
+    {
+      "id": "T02",
+      "name": "진태건",
+      "status": "proposed",
+      "reference": "reference/T02_taegeon_A.wav",
+      "reference_text": "안녕하세요. 진태건입니다. 잘 부탁드립니다. 아, 그거 제가 어제 입금했어요! 준희야. 이름.",
+      "instruct": "Korean male, 25 years old. Low-pitched, deep warm baritone, around 100 Hz, chest resonance, slightly husky solid texture. Calm, unhurried, steady and dependable, eldest brother of a team. Short, plain, natural everyday speech with little pitch movement. Never theatrical, not an announcer.",
+      "seed": 33
+    },
+    {
+      "id": "T01",
+      "name": "표승재",
+      "status": "proposed",
+      "reference": "reference/T01_seungjae_A.wav",
+      "reference_text": "아, 네. 죄송합니다. 표승재입니다. 형, 조금만 오른쪽으로요. 준희 넌 뒤로 가. 됐다. 할게요.",
+      "instruct": "Korean male, 22 years old. Medium-low, cool and dry voice, thin and clean with a little breath, close to the microphone. Quiet, low energy, flat intonation, precise consonants, short clipped sentence endings. Reserved and slightly sleepy but confident. Natural conversation, not an announcer, not cold or angry.",
+      "seed": 22
+    },
+    {
+      "id": "T03",
+      "name": "남도하",
+      "status": "proposed",
+      "reference": "reference/T03_doha_A.wav",
+      "reference_text": "저는 남도하입니다. 잘 부탁드립니다. 아, 감사합니다. 어떤 거 보셨어요? 아아. 그거. 누구 좋아하셨어요?",
+      "instruct": "Korean male, 21 years old, former teen drama actor. Clear, soft, smooth light tenor-baritone with a bright airy tone. Gentle, relaxed rhythm with musical intonation, curious and friendly, a faint smile at the ends of questions. Natural conversational acting, not exaggerated, not flirty, not an announcer.",
+      "seed": 11
+    },
+    {
+      "id": "ceo",
+      "name": "대표",
+      "status": "proposed",
+      "reference": "reference/ceo_A.wav",
+      "reference_text": "야, 너 왜 자꾸 우리 회사 앞을 그냥 지나가냐? 앉아, 앉아. 왜 서 있어. 뭐부터 얘기해 줄까? 통장 잔고?",
+      "instruct": "Korean male, early 40s. Deep, thick, gravelly bass-baritone, rough around the edges. Big-hearted, easygoing and teasing, loose casual rhythm, self-assured veteran of the entertainment business, amused grin in the voice. Natural casual speech, not a villain, not an announcer.",
+      "seed": 11
+    }
+  ]
+}
