@@ -11,7 +11,7 @@ export type CardCat = 'solo' | 'pair' | 'team' | 'content' | 'outside' | 'rest';
 /** 폰 화면에 채울 그림: 경로 · 얼굴 위치(0~1) · 그림 크기. */
 export type ArtCrop = [string, number, number, number];
 type Words = { label: string; reply: Record<string, string>; byScript?: Record<string, Record<string, string>> };
-export interface CardTable { ui: Record<'today' | 'yesterday' | 'level' | 'locked' | 'more' | 'longer' | 'hang' | 'later' | 'decline' | 'answer' | 'lateNote', string>; art: Record<string, [ArtCrop, ArtCrop]>; activity: Record<string, Words>; ability: Record<string, Words> }
+export interface CardTable { ui: Record<'today' | 'yesterday' | 'level' | 'locked' | 'more' | 'longer' | 'hang' | 'later' | 'decline' | 'answer' | 'lateNote', string>; art: Record<string, [ArtCrop, ArtCrop, ArtCrop]>; activity: Record<string, Words>; ability: Record<string, Words> }
 export const CARD_TEXT = table as unknown as CardTable;
 export const PLACEHOLDER = '(자리글)';
 const real = (t: string | undefined): t is string => !!t && !t.includes(PLACEHOLDER);

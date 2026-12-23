@@ -43,6 +43,16 @@ const RING:Slot[]=[[392,150,-13,150,208,5],[494,122,-6,150,208,6],[602,108,0,154
 const TALK:Slot[]=[[334,254,-8,146,200,6],[458,244,-4,146,200,7],[582,226,0,150,206,8],[710,206,4,156,214,9],[842,250,9,140,192,6]];
 // 두 장(첫 주 갈래 답 · 답이 둘뿐인 전화): 오른쪽 가운데에 크게
 const PAIR:Slot[]=[[548,190,-4,176,236,7],[748,184,4,176,236,8]];
+/** 좁은 화면(568×320): 폰과 카드를 남는 세로만큼 키우고, 카드는 겹침을 줄여 한 줄로. H = 무대 높이. */
+function narrowSlots(n:number,ring:boolean,H:number):Slot[]{
+ const h=Math.min(284,H-200),y=ring?(H-h)/2:H-h-8;
+ const left=312,room=974-left,step=Math.min(236,room/Math.max(1,n)),w=n<=2?220:Math.min(196,step+16);
+ const x=left+(room-(step*(n-1)+w))/2+(n<=2?70:0);
+ return Array.from({length:n},(_,i)=>{
+  const t=(i-(n-1)/2)*3;
+  return [x+step*i,y+Math.abs(t)*1.2,t,w,h,i===4?6:6+i] as Slot;
+ });
+}
 function slotsOf(n:number,ring:boolean):Slot[]{
  if(n<=2)return PAIR.slice(0,n);
  const all=ring?RING:TALK;
@@ -51,9 +61,10 @@ function slotsOf(n:number,ring:boolean):Slot[]{
  return all.slice(from,from+n).map(([x,...r])=>[x+(n===4?56:0),...r] as Slot);
 }
 /** 다음 장에 가려지지 않는 말의 폭(글은 왼쪽 14px에서 시작). */
-function openWidth(slots:Slot[],i:number,activity:boolean){
+function openWidth(slots:Slot[],i:number,activity:boolean,narrow:boolean){
  const a=slots[Math.min(i,slots.length-1)]!,b=slots[i+1];
- if(!b||b[5]<a[5])return a[3]-25;
+ if(!b||b[5]<a[5])return a[3]-(narrow?20:25);
+ if(narrow)return Math.min(a[3]-20,b[0]-a[0]-12);
  // 겹치는 다음 장은 기울어져 아래쪽이 더 덮으므로 여유를 둠
  return Math.min(a[3]-25,b[0]-a[0]-4,activity?88:100);
 }
@@ -69,7 +80,7 @@ function useStage(){
   return ()=>ro.disconnect();
  },[]);
  const {k,w,h}=size;
- return {ref,k,dy:h-459,narrow:k<.85,style:{width:'993px',height:h+'px',left:((w-993)/2*k)+'px',transform:'scale('+k+')'} as Record<string,string>};
+ return {ref,k,h,dy:h-459,narrow:k<.85,style:{width:'993px',height:h+'px',left:((w-993)/2*k)+'px',transform:'scale('+k+')'} as Record<string,string>};
 }
 
 /** 손에 든 카드: 기본 답 → 활동 → 능력 → 잠긴 카드. 급한 전화에는 쓰지 않음. */
@@ -138,7 +149,7 @@ function Intro({card,label,done,stage}:{card:Act;label:string;done:()=>void;stag
   const slot=el.parentElement!.querySelector<HTMLElement>('.ph-hand [data-card="'+card.id+'"]');
   const from=fly.getBoundingClientRect(),to=slot?.getBoundingClientRect();
   const flat=to&&!matchMedia('(orientation:portrait)').matches;
-  const land=flat?'translate('+(to.left+to.width/2-from.left-from.width/2)/stage.k+'px,'+(to.top+to.height/2-from.top-from.height/2)/stage.k+'px) rotate(0deg) scale(.92)':'translateY(200px) rotate(0deg) scale(.6)';
+  const land=flat?'translate('+(to.left+to.width/2-from.left-from.width/2)/stage.k+'px,'+(to.top+to.height/2-from.top-from.height/2)/stage.k+'px) rotate(0deg) scale('+slot!.offsetWidth/fly.offsetWidth+')':'translateY(200px) rotate(0deg) scale(.6)';
   fly.animate([{transform:'translate(-374px,258px) rotate(-12deg) scale(.35)',opacity:0,offset:0},{transform:'rotate(6deg)',opacity:1,offset:.4},{transform:'translateY(-6px) rotate(6deg)',opacity:1,offset:.72},{transform:land,opacity:1,offset:1}],{duration:INTRO_MS,easing:'ease-in-out',fill:'forwards'});
   const id=setTimeout(done,INTRO_MS);
   return ()=>clearTimeout(id);
@@ -150,7 +161,7 @@ function Intro({card,label,done,stage}:{card:Act;label:string;done:()=>void;stag
   <i class="ph-scene"/>
   <span class="ph-stage" style={stage.style}>
    {([[186,344,7,.9],[262,330,7,.8],[338,306,8,.75],[410,276,8,.65],[484,240,9,.55]] as const).map(([x,y,s,o],i)=><i key={i} class="ph-spark" style={{left:x+'px',top:y+at+'px',width:s+'px',height:s+'px','--o':String(o),animationDelay:i*.09+'s'} as Record<string,string>}/>)}
-   <span class="ph-card activity" style={{left:'560px',top:86+at+'px',width:'168px',height:'226px'}}><Front card={card} label={label}/></span>
+   <span class="ph-card activity" style={stage.narrow?{left:'546px',top:(stage.h-290)/2+'px',width:'208px',height:'290px'}:{left:'560px',top:86+at+'px',width:'168px',height:'226px'}}><Front card={card} label={label}/></span>
   </span>
  </button>;
 }
@@ -236,7 +247,9 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
    if(note)onNote?.();
  }
  // art/link-live는 그림 목록(virtual:art) 밖이라 이름으로 씀(team-view.ts와 같음)
- const crop=CARD_TEXT.art[c.member]?.[done?1:0];
+ // 급한 전화 · 팬 걱정 전화는 처음부터 끝까지 웃지 않는 그림
+ const grave=c.urgent||c.script==='call_urgent'||c.script==='call_fan_worry';
+ const crop=CARD_TEXT.art[c.member]?.[grave?2:done?1:0];
  const found=crop&&(crop[0].startsWith('art/link-live/')||hasArt(crop[0]))?crop:undefined;
  const pic=found?.[0]??linkContact(c.member);
  const [,cx,cy,z]=found??['',.5,.5,420];
@@ -247,20 +260,23 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
  const level=gain?.skill?R.skillLevels.filter(x=>x<=gain.skill!.to).length:0;
  const bar=(xp:number)=>{const from=R.skillLevels[level-1]??0,to=R.skillLevels[level]??R.skillLevels.at(-1)!;return to>from?Math.min(100,Math.max(0,(xp-from)/(to-from)*100)):100};
  const heard=done?1:ring?0:lines.length?(index+1)/lines.length:0;
- // 저장을 다시 열었으면 고른 카드가 없으니, 능력 카드는 오른 값으로 다시 그림
- const again:CallCard|undefined=gain?.card==='ability'&&gain.skill?{id:'skill:'+gain.skill.id,kind:'ability',label:said,skill:gain.skill.id,reply:{label:said},
-   tag:CARD_TEXT.ui.level.replace('{축}',SKILL_NAME[gain.skill.id]??'').replace('{n}',String(R.callCards.need))} as CallCard:undefined;
- const stuck:Hand|null=done?used??(said?{id:'said',label:said,...(again?{card:again}:{})}:null):null;
+ // 저장을 다시 열었으면 고른 카드가 없으니, 남아 있는 기록(고른 답 · 오늘 한 일)으로 다시 만듦
+ const picked=done&&!used?thread?.chosen.at(-1):undefined;
+ const again=picked?callCards({...s,chat:{...s.chat!,cardLog:[]}},c,R).find(x=>x.id===picked):undefined;
+ const stuck:Hand|null=done?used??(said?{id:'said',label:said,...(again?{card:named(s,again)}:{})}:null):null;
  const dy=stage.dy,mid=Math.max(0,dy)/2;
- const slots=slotsOf(hand.length,ring);
+ const narrow=stage.narrow;
+ const slots=narrow?narrowSlots(hand.length,ring,stage.h):slotsOf(hand.length,ring);
+ // 폰 가운데와 크기
+ const size=narrow?1.18:1,px=narrow?158:186,py=230+mid;
  const colors={'--heard':heard*360+'deg','--glow':30+50*heard+'px',
    '--room':cssUrl(hasArt('weekend/room-night.webp')?'weekend/room-night.webp':'weekend/room.webp')} as Record<string,string>;
  return <dialog class={'call-modal ph-phone'+(c.urgent?' urgent':'')} ref={box} style={colors} aria-label={(c.urgent?'긴급 ':'')+name+' 전화'} onCancel={e=>{e.preventDefault();if(done)close()}}>
    <div class="ph-screen" ref={stage.ref} data-state={c.status} data-intro={made?'yes':undefined} data-narrow={stage.narrow?'yes':undefined} data-moving={!still&&!done&&!pause?'yes':'no'}
      onClick={e=>{if(live&&!last&&!(e.target as HTMLElement).closest('button'))advance()}}>
     <div class="ph-stage" style={stage.style}>
-     {ring&&[1,2,3].map(n=><i key={n} class="ph-ripple" style={{left:70-n*13+'px',top:8+mid-n*13+'px',width:232+n*26+'px',height:444+n*26+'px',borderRadius:40+n*13+'px','--o':String(.7-n*.2)} as Record<string,string>}/>)}
-     <div class="ph-device" ref={phone} style={{top:8+mid+'px'}}><div class="ph-body"><div class="ph-face" style={photo}>
+     {ring&&[1,2,3].map(n=><i key={n} class="ph-ripple" style={{left:px-(116+n*13)*size+'px',top:py-(222+n*13)*size+'px',width:(232+n*26)*size+'px',height:(444+n*26)*size+'px',borderRadius:(40+n*13)*size+'px','--o':String(.7-n*.2)} as Record<string,string>}/>)}
+     <div class="ph-device" ref={phone} style={{left:px-116+'px',top:py-222+'px',scale:String(size)}}><div class="ph-body"><div class="ph-face" style={photo}>
       {!photo&&<div class="ph-dot"><MemberFace id={c.member} size={120}/></div>}
       {ring&&<>
         <time class="ph-clock">{time}</time>
@@ -303,7 +319,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
          </div>}
         {work&&<p class="ph-sub">수첩에 기록 · {workLine(s,work)}</p>}
        </div>
-       {stuck&&<div class={'ph-card stuck '+(stuck.card?.kind??'basic')} style={place([222,216,-9,160,216,8],mid)}><Front card={stuck.card} label={stuck.label}/></div>}
+       {stuck&&<div class={'ph-card stuck '+(stuck.card?.kind??'basic')} style={narrow?place([190,stage.h-292,-9,196,272,8],0):place([222,216,-9,160,216,8],mid)}><Front card={stuck.card} label={stuck.label}/></div>}
        <div class="ph-bye">
          {work&&onNote&&<button type="button" class="ph-soft" onClick={()=>close(true)}>TEAM에서 확인</button>}
          <button type="button" class="ph-hang" data-phone="close" onClick={()=>close()}>{CARD_TEXT.ui.hang}</button>
@@ -311,7 +327,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
      </>}
 
      {!done&&hand.length>0&&<div class={'ph-hand'+(ready?' ready':'')} data-count={hand.length} aria-hidden={ring?'true':undefined}>
-       {hand.map((h,i)=><Card key={h.id} h={h} style={{...place(slots[Math.min(i,slots.length-1)]!,ring?mid:dy),'--say':openWidth(slots,i,h.card?.kind==='activity')+'px'}} ready={ready} onPick={commit} phone={phone} k={stage.k}/>)}
+       {hand.map((h,i)=><Card key={h.id} h={h} style={{...place(slots[Math.min(i,slots.length-1)]!,narrow?0:ring?mid:dy),'--say':openWidth(slots,i,h.card?.kind==='activity',narrow)+'px'}} ready={ready} onPick={commit} phone={phone} k={stage.k}/>)}
       </div>}
     </div>
     {made&&<Intro card={made.card as Act} label={made.label} done={seen} stage={stage}/>}

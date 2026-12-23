@@ -106,8 +106,13 @@ dialog.ph-phone[open]{
 /* 좁은 화면(568×320): 같은 비율로 줄이되 말은 20px 아래로 내리지 않고, 누르는 곳은 44px 이상 */
 .ph-screen[data-narrow=yes] .ph-line{font-size:36px}
 .ph-screen[data-narrow=yes] .ph-prev{font-size:24px;min-height:34px}
-.ph-phone .ph-screen[data-narrow=yes] .ph-card .ph-say{font-size:19px;letter-spacing:-1px;left:11px}
-.ph-screen[data-narrow=yes] .ph-tag{font-size:15px}
+.ph-phone .ph-screen[data-narrow=yes] .ph-card .ph-say{font-size:23px;line-height:1.3;letter-spacing:-1.2px;left:11px}
+.ph-screen[data-narrow=yes] .ph-tag{font-size:23px;line-height:1.15;letter-spacing:-1px;height:auto;min-height:34px;padding:3px 9px;left:6px;top:7px;max-width:calc(100% - 12px);white-space:normal;border-radius:16px}
+.ph-screen[data-narrow=yes] .locked>.ph-tag{left:auto;right:6px}
+.ph-screen[data-narrow=yes] .ph-art{height:46%}
+.ph-screen[data-narrow=yes] .ability>.ph-emblem{top:78px}
+.ph-screen[data-narrow=yes] .locked>.ph-emblem{top:112px}
+.ph-screen[data-narrow=yes][data-state=live] .ph-hand:not(.ready)>.ph-card{translate:0 14px}
 .ph-phone .ph-screen[data-narrow=yes] .ph-urgent button{font-size:35px;min-height:96px}
 .ph-screen[data-narrow=yes] .ph-after,.ph-screen[data-narrow=yes] .ph-sub{font-size:21px}
 .ph-phone .ph-screen[data-narrow=yes] .ph-hang,.ph-phone .ph-screen[data-narrow=yes] .ph-later,.ph-phone .ph-screen[data-narrow=yes] .ph-soft{height:64px;min-height:64px;font-size:21px}
