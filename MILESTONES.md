@@ -20,7 +20,7 @@
 
 2026-12-23 · Claude · `duo-week` · 주간 일정 하루씩 고르기 · 둘이 연습(DEC-210) 배포. 성장 속도는 DEC-215(0.5배)로 낮춤. 실기기 확인 전으로 단계 판정 유지.
 
-2026-12-23 · Claude · `ceo-report` · `meeting-room` · 대표에게 보고([DEC-217](06-decisions/decision-log.md)) 배포됨, 회의실([DEC-218](06-decisions/decision-log.md)) 개발 중. 실제 휴대폰 확인 전이라 단계 판정 유지.
+2026-12-23 · Claude · `ceo-report` · `meeting-room` · 대표에게 보고([DEC-217](06-decisions/decision-log.md)) 배포됨, 회의실([DEC-218](06-decisions/decision-log.md)) · 데뷔까지([DEC-219](06-decisions/decision-log.md)) 배포됨. 실제 휴대폰 확인 전이라 단계 판정 유지.
 
 2026-12-23 · Claude · `week-daily` · DEC-213 배포. 실기기 확인 전으로 단계 판정 유지.
 
