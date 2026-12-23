@@ -187,8 +187,8 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
   const next=(sure?:boolean)=>{
-    if(approvals.length){setReview(approvals[0]!.id);return} // 오늘 마감 게시물을 검수하기 전에는 날을 넘기지 않음
     if(sure!==true&&remaining.length){if(tryStartDay(s.day+1,true))setEnding(true);return}
+    if(approvals.length){setReview(approvals[0]!.id);return} // 오늘 마감 게시물을 검수하기 전에는 날을 넘기지 않음
     setEnding(false);
     // DEC-199: 금요일 「주말로」 앞에 읽을 팬 반응이 있으면 한 장
     if(friday&&!reaction&&weekReactionReady(s)){setToast(undefined);setTalk('');setReaction(true);return}
