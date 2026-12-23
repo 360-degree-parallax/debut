@@ -1,7 +1,8 @@
 // 늦게 불러오는 화면 도우미(Preact 기본만 씀). 처음 화면에 필요 없는 큰 화면을 따로 받아 첫 로딩을 줄인다.
-// 받는 동안은 빈칸(null)을 그리고, 다 받으면 바로 다시 그린다. 한 번 받은 뒤에는 동기 화면과 같다.
+// 받는 동안은 빈칸(0.3초 넘으면 기다림 화면)을 그리고, 다 받으면 바로 다시 그린다. 못 받으면 「다시 열기」 화면. 한 번 받은 뒤에는 동기 화면과 같다.
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { Crash, Waiting } from './desk/Status';
 
 /** 0 = 미리 받지 않음(개발 도구), 1 = 탭 · 자주 열리는 화면(먼저 미리 받음), 2 = 가끔 열리는 창 · 장면(나중에). */
 type Tier = 0 | 1 | 2;
@@ -14,10 +15,11 @@ export function lazyComp<P>(load: () => Promise<ComponentType<P>>, tier: Tier = 
   loaders.push({ tier, go });
   return function Lazy(props: P) {
     const [, set] = useState(0);
+    const [failed, fail] = useState(false);
     useEffect(() => {
-      if (!C) go().then(() => set((n) => n + 1), () => undefined);
+      if (!C) go().then(() => set((n) => n + 1), () => fail(true));
     }, []);
-    return C ? <C {...(props as P & object)} /> : null;
+    return C ? <C {...(props as P & object)} /> : tier === 0 ? null : failed ? <Crash /> : <Waiting />;
   } as ComponentType<P>;
 }
 

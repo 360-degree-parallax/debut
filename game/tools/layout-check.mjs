@@ -273,6 +273,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }));
   const page = await ctx.newPage();
   lastPage = page;
+  // DEC-223 그룹 레벨 축하: 레벨이 오른 날 HOME에 한 번 뜨는 창. 누르려는 순간 떠 있으면 계속하기로 닫음
+  await page.addLocatorHandler(page.locator('dialog.dk-level'), async (d) => { await d.locator('.ax-btn').click(); });
   const errs = [];
   // 시간 재기: LAYOUT_PROFILE=1 이면 화면마다 걸린 초 · 그중 고정 대기(waitForTimeout) 초를 stderr에 적음
   const sleepBy = {};
@@ -403,12 +405,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         seenTut.add('nb-in');
         await page.locator('.fw.tut:visible .sl-bar button').first().click();
         await page.waitForTimeout(80);
-        const labs = (await page.locator('.sl-drawer .nb-tabs button').allInnerTexts()).map((t) => t.trim().slice(0, 2)).join(',');
-        if (labs !== '업무,멤버,관계,기록,대본') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
-        for (const t of ['업무', '멤버', '대본']) { await page.locator('.sl-drawer .nb-tabs button', { hasText: t }).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
+        const labs = (await page.locator('.dk-book .dk-tabs button').evaluateAll((a) => a.map((b) => b.dataset.tab))).join(','); // DEC-223 수첩
+        if (labs !== 'task,member,rel,rec,script,save') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
+        for (const [k, t] of [['task', '할 일'], ['member', '멤버'], ['script', '본 이야기'], ['save', '저장']]) { await page.locator(`.dk-book .dk-tabs [data-tab=${k}]`).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
         await page.locator('.sl-close').click();
         await page.waitForTimeout(60);
-        if (await page.locator('.sl-drawer').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
+        if (await page.locator('.dk-book').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
       }
       await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
       if (await page.locator('.t4-name input').isVisible()) {
@@ -712,33 +714,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await closeRes(page);
       await postFlow();
       await homeBack(page);
-      // 들어온 제안(대표 사건) → 전체 화면 상세 → 「일정에 넣기」 → 확인 바텀시트(취소하면 그대로) → 넣기(한 번만 반영) → 홈
-      if (await page.locator('.hm-hero[data-hero=offer]').count()) {
-        const filled0 = await page.locator('.hm-slot.filled').count();
-        await page.locator('.hm-hero').first().click(); await page.waitForTimeout(80);
-        if (!(await page.locator('.hm-detail').count())) errs.push('홈 A: 제안(대표 사건)을 눌러도 상세 화면이 안 열림');
-        else {
-          await rec('홈 A 제안 상세');
-          if (await page.locator('.hm-detail .mainbtn:not([disabled])').count()) {
-            await page.locator('.hm-detail .mainbtn').click(); await page.waitForTimeout(80);
-            if (!(await page.locator('.hm-sheet [data-confirm-put]').count())) errs.push('홈 A: 일정에 넣기를 눌러도 확인 시트가 안 열림');
-            else {
-              await rec('홈 A 일정 넣기 확인 시트');
-              await page.locator('.hm-confirm-acts .btn-secondary').click(); await page.waitForTimeout(60); // 취소
-              if (await page.locator('.hm-sheet').count()) errs.push('홈 A: 확인 시트 취소가 안 닫힘');
-              await homeBack(page);
-              if ((await page.locator('.hm-slot.filled').count()) !== filled0) errs.push('홈 A: 확인 시트를 취소했는데 일정이 바뀜');
-              await page.locator('.hm-hero').first().click(); await page.waitForTimeout(80);
-              await page.locator('.hm-detail .mainbtn').click(); await page.waitForTimeout(80);
-              const dropAsk = /연습을 뺄까요/.test(await page.locator('.hm-sheet').first().getAttribute('aria-label') ?? ''); // DEC-171 ③: 긴 카드는 연습을 빼고 넣음
-              await page.locator('.hm-confirm-acts .btn-primary').click(); await page.waitForTimeout(100); // 넣기
-              if (await page.locator('.hm-sheet').count() || await page.locator('.hm-detail').count()) errs.push('홈 A: 넣은 뒤 시트나 상세가 남음');
-              if (dropAsk ? (await page.locator('.hm-slot.filled').count()) < 1 : (await page.locator('.hm-slot.filled').count()) !== filled0 + 1) errs.push(`홈 A: 제안을 넣었는데 일정 칸이 ${filled0}→${await page.locator('.hm-slot.filled').count()}(+1이어야 함)`);
-              await rec('홈 A 제안 넣은 뒤');
-            }
-          } else await homeBack(page);
-        }
-      }
       await homeBack(page);
       await openWeekly();
     }
@@ -853,7 +828,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   // DEC-093 장면(운동대회 초대 · 복면 섭외 · 결과 · 탈퇴 대화) · 관계 장면(B01~B18)이 저절로 뜨면 쉼 · 확인으로 닫음
   const closeLife = async () => {
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 30; i++) { // DEC-221: 운동대회 생중계 · 가면 녹화는 눌러 넘기는 단계가 여럿
       await adv(); // 비주얼 노벨: 마지막 줄 뒤에야 선택지가 뜸
       if (!(await page.locator('.modal :is(.life-exit, .life-annual, .life-bond)').count())) break;
       const opt = page.locator('.modal :is(.life-exit, .life-bond) .opt:not([disabled])');
@@ -1507,11 +1482,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
+  await page.locator('.st-saves').click(); // DEC-223: 저장은 저장 화면 하나로
+  await rec('저장 화면');
+  await page.locator('.dk-file').click();
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
   await page.locator('.sv-paste button').click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
+  await page.locator('.dk-files-x').click();
+  await page.locator('dialog.dk-save .dk-x').click();
   // 명단 프로필 카드 · 선물 고르기(DEC-092)
   await openTeam(page);
   await press('.t1-card');
@@ -1521,8 +1501,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.pf-acts button.primary').click();
     await rec(await page.locator('.pf-tags').count() ? '선물 고르기' : '선물 고르기(안 열림)');
     await page.locator('.pf-tag:not([disabled])').first().click();
+    await page.locator('dialog.dk-gift .ax-btn.on').click();
     await page.waitForTimeout(60);
     await rec(await page.locator('.pf-res').count() ? '선물 반응' : '선물 반응(안 보임)');
+    await page.locator('dialog.dk-gift .ax-btn').click(); // 계속하기
   } else await rec('선물 고르기(잠김)');
   if (await page.locator('.nb-back').count()) await page.locator('.nb-back').click();
   // 데뷔 단톡 그룹명 투표(DEC-091)
@@ -2023,7 +2005,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.sd-draw').count()) { await page.locator('.sd-draw').click(); await page.locator('.sd-draw').click(); await rec('순위 발표 결과'); }
   if (await page.locator('.sd-win, .sd-lose').count()) await page.locator('.sd-win .sd-skip, .sd-lose .sd-go').click();
   await dev(page, '활동 끝까지(결산)'); await closeLife();
-  await rec(await page.locator('.modal .act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
+  // DEC-221: 월말을 지나며 회사 제안(살림 · 투자 · 이사)이 뜨면 모든 창보다 앞 → 고르고 도장이 끝나 닫히길 기다림
+  if (await page.locator('.modal .co-scene').count()) {
+    await page.locator('.modal .co-choice').first().click();
+    await page.locator('.modal .co-scene').waitFor({ state: 'detached', timeout: 5000 });
+    await closeLife();
+  }
+  await rec(await page.locator('.axs.act-settle').count() ? '활동 결산' : '활동 결산(안 열림)');
   // DEC-093: 탈퇴 대화(대화 → 돈 → 결과) · 기사 대응 · 운동대회 초대 · 복면 예능 섭외
   // 탈퇴 조건(life.exit)이 느슨해 위 날짜 건너뛰기에서 멤버가 나가면 남은 멤버가 2명 미만 → 시험 단추가 잠김(밸런스 결과, 화면 문제 아님)
   await page.locator('details.devdock').evaluate((e) => { e.open = true; });
@@ -2115,6 +2103,80 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await openLink(page, '.chat-room');
     await page.waitForTimeout(80);
     if (await rtCount() > sent) errs.push('실시간 선톡: 하루에 두 통이 옴');
+  }
+  // DEC-227: 「답할 일」 · 「제안」 칩 → LINK 방 · POST 메일, 남는 카드 → 확인 시트. 저장에 카드를 넣어 만들고, 하나라도 안 보이면 오류(건너뛰지 않음)
+  {
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
+    await page.waitForTimeout(200);
+    await dev(page, '빠른 시작(시험 멤버)');
+    await dev(page, '7일 넘기기'); await closeUrgent(); await closeLife();
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 저장이 끝난 뒤의 값을 고침
+    await page.waitForTimeout(200);
+    const save = await page.evaluate(() => {
+      const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
+      const card = (uid, kind, task, approach, members, need) => ({ uid, kind, task, approach, members, need, reason: '', day: g.day, expires: g.day + 4 });
+      g.hand.cards = [...g.hand.cards.filter((c) => c.kind !== 'urgent' && c.kind !== 'chance'),
+        card('h-lc-talk', 'urgent', 'pr_statement', 'explain', [], 'opinion'), // 대표가 묻는 급한 일(시험 멤버에겐 대사가 없음)
+        card('h-lc-offer', 'chance', 'field_shoot', 'breaks', [], null),
+        card('h-lc-grow', 'grow', 'train_solo', 'vocal', [g.members[1].id], null)];
+      return JSON.stringify(json);
+    });
+    await page.addInitScript((x) => { if (sessionStorage.getItem('lc227') !== 'used') { sessionStorage.setItem('lc227', 'used'); localStorage.setItem('debut-save', x); } }, save);
+    await page.reload();
+    await page.waitForTimeout(250);
+    await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
+    const home = async () => { await page.locator('.mtabs button', { hasText: 'HOME' }).click(); await page.waitForTimeout(100); await homeBack(page); };
+    const need = async (sel, what) => { const ok = await page.locator(sel).first().waitFor({ timeout: 4000 }).then(() => true, () => false); if (!ok) errs.push(`급한 일(DEC-227): ${what}`); return ok; };
+    await home();
+    if (await need('[data-chip=post]', 'HOME에 「제안」 칩이 없음')) {
+      await rec('급한 일 HOME 칩');
+      await page.locator('[data-chip=post]').first().click(); await page.waitForTimeout(100);
+      if (await need('.po-row[aria-current=true][data-case^="h-lc"], .po-row[aria-current=true]', '「제안」 칩을 눌러도 POST 메일이 안 열림')) await rec('급한 일 제안 칩 → POST 메일');
+    }
+    await home();
+    if (await need('[data-chip=talk]', 'HOME에 「답할 일」 칩이 없음')) {
+      await page.locator('[data-chip=talk]').first().click(); await page.waitForTimeout(150);
+      // 묻는 말은 한 줄씩 옴: 답 두 개가 다 나올 때까지 대화를 눌러 넘김
+      for (let i = 0; i < 20 && (await page.locator('.lkx .lkx-answer-row button').count()) < 2; i++) {
+        await page.locator('.chat-log[data-step=manual]').first().click({ position: { x: 40, y: 40 }, timeout: 500 }).catch(() => {});
+        await page.waitForTimeout(300);
+      }
+      if (await need('.lkx .lkx-answer-row button', '「답할 일」 칩을 눌러도 LINK 방의 답이 안 보임')) {
+        if (await page.locator('.lkx .lkx-answer-row button').count() !== 2) errs.push('급한 일(DEC-227): 답이 두 개가 아님');
+        await rec('급한 일 LINK 방(답 고르기)');
+        await page.locator('.lkx .lkx-answer-row button').first().click();
+        await need('.lkx .chat-note', '답한 뒤 일정 한 줄이 없음');
+        await rec('급한 일 LINK 방(답한 뒤)');
+      }
+      await chatBack(page);
+    }
+    // 남는 카드 확인 시트는 첫 주 HOME(사진 HOME)에서 봄. 옛 손패 판 HOME은 해가 지나가는 화면으로 바뀌어 카드를 바로 넣음(DEC-228)
+    // 새 게임: 나가는 쪽 저장이 다시 써지므로 다음 화면이 뜨기 직전에 한 번 비움
+    await page.addInitScript(() => { if (sessionStorage.getItem('lc227c') !== 'used') { sessionStorage.setItem('lc227c', 'used'); localStorage.clear(); } });
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
+    await page.locator('.start-form button.start-go').click();
+    await throughIntro(page);
+    await page.locator('.photo-home').waitFor();
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 저장이 끝난 뒤의 값을 고침
+    await page.locator('.photo-home').waitFor();
+    const first = await page.evaluate(() => {
+      const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
+      g.hand.cards = [{ uid: 'h-lc-grow', kind: 'grow', task: 'train_solo', approach: 'vocal', members: [g.members[0].id], need: null, reason: '', day: g.day, expires: g.day + 4 }];
+      return JSON.stringify(json);
+    });
+    await page.addInitScript((x) => { if (sessionStorage.getItem('lc227b') !== 'used') { sessionStorage.setItem('lc227b', 'used'); localStorage.setItem('debut-save', x); } }, first);
+    await page.reload();
+    await page.locator('.photo-home').waitFor();
+    if (await need('[data-chip=card]', '첫 주 HOME에 남는 카드 칩이 없음')) {
+      await rec('급한 일 첫 주 HOME(카드 칩)');
+      await page.locator('[data-chip=card]').click(); await page.waitForTimeout(100);
+      if (await page.locator('.hm-detail').count()) errs.push('급한 일(DEC-227): 카드를 눌렀는데 상세 화면이 열림');
+      if (await need('.hm-sheet [data-confirm-put]', '카드를 눌러도 확인 시트가 안 열림')) {
+        await rec('급한 일 카드 확인 시트');
+        await page.locator('.hm-confirm-acts .btn-secondary').click(); await page.waitForTimeout(80);
+        if (await page.locator('.hm-sheet').count()) errs.push('급한 일(DEC-227): 확인 시트 취소가 안 닫힘');
+      }
+    }
   }
   // DEC-189 · 202 유료판(기본): HOME · 설정(저장과 구매 · 배속) · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
   await page.goto(URL_ + '?dev&layoutProbe&seed=12345');

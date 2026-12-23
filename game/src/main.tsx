@@ -3,6 +3,7 @@ import { render } from 'preact';
 import './ui/css-order'; // CSS 덮는 순서 고정(맨 먼저)
 import { App } from './ui/App';
 import { Feedback } from './ui/Feedback';
+import { ErrorScreen } from './ui/desk/Status';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './ui/style.css';
 import './ui/tokens.css';
@@ -18,7 +19,7 @@ if (mountLandscape(root)) {
     render(<Album demo cuts={samples} store={testStore()} />, root);
   });
 } else {
-  render(<><App /><Feedback /></>, root);
+  render(<ErrorScreen><App /><Feedback /></ErrorScreen>, root);
 }
 
 if (import.meta.env.PROD && window === window.top && 'serviceWorker' in navigator) {

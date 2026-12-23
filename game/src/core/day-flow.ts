@@ -13,6 +13,7 @@ import {missionById,chooseMission,finishIntro,currentMission} from './mission-fl
 import {proposals} from './studio';
 import {programsFor} from './hand';
 import {arrived} from './chat';
+import {isUrgentLink,urgentChipAsks} from './urgent-link';
 import type {ChatThread} from './chat-model';
 
 /** 하루 화면 저장 상태(새로고침해도 그 자리). */
@@ -137,9 +138,10 @@ const real=(t:ChatThread)=>t.kind!=='call'&&t.kind!=='junk'&&t.room!=='junk'&&
   t.lines.some(l=>l.from!=='manager'&&l.from!=='system'&&l.kind!=='note'&&l.kind!=='result');
 /** 하루 화면에 모이는 연락: 오늘 온 것과 어제 와서 아직 안 읽은 것. 방 하나에 한 칸(가장 새것). */
 export function dayContacts(s:GameState){
+  const chipRooms=new Set(urgentChipAsks(s).map(t=>t.room)); // 「답할 일」 칩이 있는 방은 얼굴 알림을 겹치지 않음
   const rows=(s.chat?.threads??[]).filter(t=>{
     const age=s.day-Math.floor(t.at/1440);
-    return real(t)&&arrived(s,t)&&(age===0||age===1&&!t.read);
+    return real(t)&&!(isUrgentLink(t)&&t.status==='wait'&&chipRooms.has(t.room))&&arrived(s,t)&&(age===0||age===1&&!t.read);
   }).sort((a,b)=>a.at-b.at);
   const byRoom=new Map<string,{id:string;room:string;at:number;read:boolean;old:boolean;due:boolean;text:string;ids:string[]}>();
   for(const t of rows){

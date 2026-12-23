@@ -150,7 +150,8 @@ try {
     await page.setViewportSize({width,height});
     await game.locator('.devdock > summary').tap();
     await game.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().tap();
-    await game.locator('.devdock > summary').tap();
+    // 저장을 불러오면 화면을 새로 그려 서랍이 저절로 닫힘(DEC-223). 아직 열려 있을 때만 닫음
+    if (await game.locator('.devdock[open]').count()) await game.locator('.devdock > summary').tap();
     await game.locator('.mtabs button').first().waitFor();
     for (const tab of ['HOME','LINK','PULSE','POST','TEAM']) { // 유료판은 STORE가 없음(DEC-202)
       await game.locator('.mtabs button',{hasText:tab}).tap();

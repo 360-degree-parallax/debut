@@ -156,6 +156,8 @@ export interface Rules {
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
   weekDaily: { recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   fridayBye: { stayEvery: number; rel: number; recentWeeks: number };
+  /** DEC-222 마무리 화면(가안). 엔진은 finale.ts. */
+  finale: { screenFans: { street: number; poster: number }; roadPhotos: number };
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -229,6 +231,8 @@ type Grades = Record<'great' | 'success' | 'fail' | 'botch', number>;
 type Range = [number, number];
 /** 활동기(con-05-activity 가안). 뜻은 config/rules.json activity의 source. */
 export interface ActivityRules {
+  /** DEC-220 팬사인회 쪽지를 건넨 멤버 의욕(가안) */
+  fansignNote: { match: number; other: number };
   /** 음악방송 날(DEC-204, 가안). 엔진은 stage-day.ts. */
   stageDay: {
     pickMotivation: number; firstPickMotivation: number; pubShare: number;
@@ -445,6 +449,7 @@ export const RULES: Rules = {
   weekPlan: r.weekPlan.value,
   callCards: Object.fromEntries(Object.entries(r.callCards).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['callCards'],
   fridayBye: Object.fromEntries(Object.entries(r.fridayBye).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['fridayBye'],
+  finale: { screenFans: v<{street:number;poster:number}>(r.finale.screenFans), roadPhotos: v<number>(r.finale.roadPhotos) },
   weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
   weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp), firstXp: v<{outing:number;meeting:number}>(r.weekendRoom.firstXp) },
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],

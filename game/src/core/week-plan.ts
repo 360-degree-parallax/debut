@@ -13,6 +13,7 @@ import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, type Job, type 
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
+import { syncUrgentLink } from './urgent-link';
 
 type Slots = Record<string, Job[]>;
 type Change = { slot: string; before: Job[]; after: Job[]; day: number };
@@ -141,8 +142,9 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
 }
 
 // 편성, 제안 수락, LINK 응답의 공통 확정 지점. 화면의 오래된 편집본은 거절한다.
-export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
-  if(s.phase!=='morning'||w.started===s.day||!unchanged(draft(s,R),w,R))return '일정이 바뀌었어요. 다시 확인해 주세요.';
+/** later: 오늘이 아닌 뒤의 날만 바꾸는 편집(LINK 급한 일 답, DEC-227) — 일정이 도는 중 · 밤에도 받는다. 잠금 · 비용 검사는 같다. */
+export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules,opts:{later?:boolean}={}) {
+  if(!opts.later&&(s.phase!=='morning'||w.started===s.day)||!unchanged(draft(s,R),w,R))return '일정이 바뀌었어요. 다시 확인해 주세요.';
   const c=editCost(s,w,next,R);
   if(c.error)return c.error;
   const out=structuredClone(fitDay(s,next,R)); // 비용은 고른 그대로 · 저장은 오전 자동 배치 뒤
@@ -162,6 +164,7 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   }
   if(out.plan)markKept(out.plan,c.changes,w,next,s,R);
   s.studio=out;
+  syncUrgentLink(s,R); // 일정에 들어간 급한 카드는 LINK에서 더 묻지 않음
   return '';
 }
 

@@ -188,10 +188,16 @@ try{
     await p.getByRole('switch',{name:'대화 선택 후 관계 변화 표시'}).click();
     assert.equal(await p.locator('.st-rel').count(),0);
     await p.getByRole('tab',{name:'저장과 구매'}).click();
+    // DEC-223: 저장은 저장 화면 하나. 설정은 그 화면으로 보내고, 파일 받기 · 불러오기는 「파일로 옮기기」 안
+    await p.locator('.st-saves').click();
+    await p.locator('.dk-file').click();
     for(const name of ['파일로 받기','글 복사'])assert.equal(await p.getByRole('button',{name}).count(),1,name);
-    assert.equal(await p.locator('.st-settings input[type=file]').count(),1);
+    assert.equal(await p.locator('.dk-files input[type=file]').count(),1);
+    assert.equal(await p.locator('.dk-files summary',{hasText:'글로 불러오기'}).count(),1,'글로 불러오기');
+    await p.locator('.dk-files-x').click();
+    await p.locator('dialog.dk-save .dk-x').click();
     assert.match(await p.locator('.st-save figcaption').innerText(),/[0-9]+주차 [월화수목금토일]요일/);
-    for(const name of ['글로 불러오기','음악 제작진과 라이선스','처음부터 다시'])assert.equal(await p.locator('.st-settings summary',{hasText:name}).count(),1,name);
+    for(const name of ['음악 제작진과 라이선스','처음부터 다시'])assert.equal(await p.locator('.st-settings summary',{hasText:name}).count(),1,name);
     await p.locator('.st-settings summary',{hasText:'처음부터 다시'}).click();
     await p.getByRole('button',{name:'초기화',exact:true}).click();
     await p.getByRole('button',{name:'그만두기'}).click();

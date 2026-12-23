@@ -14,6 +14,8 @@ export interface LevelState {
   pending: number;
   closed: number;
   raisedDay?: number;
+  /** 축하 화면을 본 레벨(DEC-223). 선택 칸 — 저장 판 그대로 */
+  celebrated?: number;
   graduation?: Graduation;
 }
 

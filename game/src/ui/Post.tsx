@@ -1,7 +1,16 @@
+import { openConcertDesk } from './big/concert-nav';
+import stageText from '../../data/big-stage.json';
 // POST(메일) 탭 「메일 + 큰 그림」(DEC-200): 왼쪽 메일 목록 · 가운데 큰 그림 · 오른쪽 주고받은 메일.
 // 값은 모두 core/post.ts · core/post-book.ts(실제 상태), 글은 data/post-ui.json. 숨김 값 · 성공 확률은 쓰지 않는다.
 // 검수 요청은 여기 없음(PULSE). 돈 · 인기는 「잘되면」 받을 값이고, 실제로는 일정을 마친 뒤 들어온다.
 import { useEffect, useState } from 'preact/hooks';
+import { castingMail, bookedMember } from '../core/personal-settlement';
+import { castingBrief } from '../core/project-casting';
+import { memberCard } from './act/kit';
+import { activeBrand } from '../core/project-brand';
+import { SCENES } from '../core/activity-scenes';
+import { OfferCard } from './Review';
+import './report-a.css';
 import type { ComponentChildren } from 'preact';
 import { F, R } from '../game';
 import { calOf, weekday } from '../core/calendar';
@@ -26,6 +35,10 @@ export function mailArt(s: GameState, row: PostRow | undefined) {
   const A = PT.art;
   const pick = (code: string) => 'activity-cards/' + code + '.webp';
   if (!row) return pick(A.mail);
+  if (row.kind === 'casting') {
+    const mail = castingMail(s), job = mail?.offers[Number(row.id.split(':')[2])];
+    return job ? memberCard(bookedMember(s, mail!.rep.month, row.id.endsWith(':1')) ?? castingBrief(s, mail!.rep.month, job.id).request) : pick(A.mail);
+  }
   if (row.kind !== 'offer') return pick(row.face ? (A.byMember.pr_fan as Record<string, string>)[row.face] ?? A.mail : A.mail);
   const card = s.hand?.cards.find((c) => c.uid === row.id), rec = s.post?.cases[row.id];
   const task = card?.task ?? rec?.task ?? '', who = (card?.members ?? rec?.members ?? [])[0] ?? '';
@@ -108,11 +121,26 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
               {planOf(s, w) === 'draft' && <button type="button" class="mx-go ph-post" onClick={() => run((x) => workAction(x, 'send'))}>요청 보내기</button>}
               {planOf(s, w) === 'declined' && <button type="button" class="mx-go ph-post" onClick={() => run((x) => workAction(x, 'relay'))}>도하에게 현장 소개 맡기기</button>}
             </div></article>
+          : current.kind === 'casting' ? <CastingMail key={current.id} s={s} run={run} row={current} />
           : <article class="mx-card" key={current.id}><header class="mx-head"><span><h2>{current.title}</h2><small>{fill(M.to, { 이름: current.senderName })}</small></span></header>
               <div class="mx-body"><MailDetail run={run} s={s} row={current} item={item} /></div></article>}
       </div>
     </section>
   );
+}
+
+/** DEC-220 섭외 메일: 참여일 → 멤버 → 단건 / 전속 → 확정 → 멤버 반응. 두 건이면 두 통. */
+function CastingMail({ s, run, row }: { s: GameState; run: Run; row: PostRow }) {
+  const mail = castingMail(s);
+  const i = Number(row.id.split(':')[2]), offer = mail?.offers[i];
+  if (!mail || !offer) return null;
+  const lock = s.members.flatMap((m) => { const deal = activeBrand(s, mail.rep.month, m.id); return deal ? [{ m, deal }] : []; });
+  return <article class="mx-card mx-casting"><header class="mx-head"><span><h2>{row.title}</h2><small>{row.senderName}</small></span></header>
+    <div class="mx-body">
+      {row.state === 'need' && <p class="mx-due"><b>{SCENES.casting.due.replace('{n}', 'DAY ' + (mail.until + 1))}</b></p>}
+      {lock.map(({ m, deal }) => <p key={m.id} class="rv-advice">{m.name} · 의류 전속 {deal.end === mail.rep.month ? '이번 달 만료' : deal.end + '개월 차 말까지'} · 다른 분야는 참여 가능</p>)}
+      <OfferCard s={s} run={run} rep={mail.rep} offer={offer} extra={i === 1} />
+    </div></article>;
 }
 
 /** 사건 메일 · 읽기 전용 메일: 기존 한 건 안쪽(MailItem)을 그대로 씀. */
@@ -130,6 +158,7 @@ function MailDetail({ s, row, item, run }: { run: Run; s: GameState; row: PostRo
     <div class="po-mail">
       <p class="po-due" data-state={row.state}><b>{(PT.state as Record<string, string>)[row.state]}</b>{row.summary && row.state === 'need' ? <span> · {row.summary}</span> : null}</p>
       {msgs.map((m) => <div key={m.id} class="po-msg">{m.id.startsWith('story:')?<StoryMail text={m.text}/>:item(m)}{m.id.startsWith('personal:')&&<PersonalReview s={s} id={m.id.slice(9)} run={run}/>}</div>)}
+      {msgs.some(m=>m.id.startsWith('concert:offer:')) && <button class="po-btn main" data-concert-door onClick={openConcertDesk}>{stageText.concert.open}</button>}
       {msgs.some(m=>m.channel==='mail'&&m.id.startsWith('story:')) && <LinkMailPrompt key={row.id} s={s} run={run} />}
     </div>
   );

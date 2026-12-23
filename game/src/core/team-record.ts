@@ -111,7 +111,7 @@ export const WEEKDAY='월화수목금토일';
 export interface PaintDay{day:number;title:string;art:string;
   /** 그날 아침 → 다음 아침(오늘은 지금)의 본업 점수 변화. 기록이 없으면 null */
   gains:Record<string,number|null>}
-const REST_ART='activity-cards/H04.webp',DAY_ART='activity-cards/T07.webp';
+export const REST_ART='activity-cards/H04.webp',DAY_ART='activity-cards/T07.webp';
 function jobsOn(s:GameState,day:number):Job[]{
   const w=s.studio;
   if(!w||w.week!==Math.floor(day/7))return [];

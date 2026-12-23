@@ -8,10 +8,12 @@ import type { GameState } from '../core/model';
 import { R } from '../game';
 import { bigArt } from './team-view';
 import { portraitUrl } from './Face';
+import { OFFICE_BG } from './new-art';
 import { linkContact } from './link-contacts';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
 
+const CEO_ART = 'roster/pixel/vn-v21/ceo-A0.webp';
 /** 방 얼굴 그림. 전용 원화가 있는 첫 팀은 원화, 나머지는 초상(TEAM과 같은 고르기). */
 export const faceArt = (id: string) => bigArt(id);
 const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈' } as const;
@@ -29,9 +31,11 @@ export function RoomSide({ s, id, live, openCard, quad }: { s: GameState; id: st
   const value = { c: rel?.chemi, r: rel?.rapport, g: rel?.guard, s: m?.state.stamina };
   const stage = m ? (live?.waiting && live.fx.up?.id === id ? live.fx.up.from : stageOfMember(s, id, R)) : 0;
   const side = bits.filter((b) => b.k === 'm' || b.k === 'n');
+  const ceo = id === 'ceo' && !quad; // 대표 방: 멤버 방과 같은 크기의 왼쪽 그림(사무실 + 상반신)
   return (
-    <div class={'lkx-side' + (m ? '' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
+    <div class={'lkx-side' + (m ? '' : ceo ? ' ceo' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
       {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} src={portraitUrl(faceArt(x.id))} alt="" decoding="async" />)}</div>
+        : ceo ? <div class="lkx-face lkx-office"><img class="bg" src={portraitUrl(OFFICE_BG)} alt="" decoding="async" /><img class="who" src={portraitUrl(CEO_ART)} alt="" decoding="async" /></div>
         : art && <img class="lkx-face" src={portraitUrl(art)} alt="" decoding="async" />}
       <div class="lkx-info">
         <h2>

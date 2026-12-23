@@ -1649,6 +1649,7 @@
   },
   "activity": {
     "_about": "활동기(DEC-085 · DEC-090): 공백 → 대표가 컴백 날짜 → 준비 6주 → 쇼케이스 → 활동 4주 → 결산 → 공백. 엔진은 src/core/activity.ts, 글 · 일정 업무 · 가상 방송 이름은 data/activity.json. 숨은 값(멤버별 대중 인지 · 코어팬 · 앨범 완성도)은 화면에 숫자로 나가지 않음. 모두 가안.",
+    "fansignNote": {"value": {"match": 2, "other": 1}, "status": "가안", "source": "DEC-220 2026-12-23 팬사인회 쪽지: 건넨 멤버 의욕 +1, 쪽지와 맞으면 +2. 안 맞아도 벌 없음"},
     "stageDay": {
       "value": {
         "pickMotivation": 2, "firstPickMotivation": 4, "pubShare": 0.5,
@@ -3473,10 +3474,11 @@
       "dates": 4,
       "raiseOptions": [0, 5, 10, 20],
       "goods": {"quantityShare": 0.2, "cost": 1500, "price": 3000},
-      "encoreStamina": 3
+      "encoreStamina": 3,
+      "greetMotivation": 2
     },
     "status": "가안",
-    "source": "08-spec/systems/backlog-engine.md 운영 화면 검수 기준 · 공연 음원, 앙코르, 한정 굿즈, 승진 후 인상 선택(승진 후 위임 한도는 2026-12-17 업무 위임과 함께 삭제)"
+    "source": "08-spec/systems/backlog-engine.md 운영 화면 검수 기준 · 공연 음원, 앙코르, 한정 굿즈, 승진 후 인상 선택(승진 후 위임 한도는 2026-12-17 업무 위임과 함께 삭제) · DEC-221 마지막 인사 의욕(greetMotivation, 가안)"
   },
   "concert": {
     "_about": "CON-05 팬미팅 · 콘서트(08-spec/systems/con-05-concert.md, 엔진은 src/core/concert.ts). 계단 다섯 · 순서는 매니저 · 매진 실패 있음 · 투어는 해외와 묶음은 DEC-096 확정, 숫자는 §4 가안. 돈은 게임 돈 단위(시작 잔고 300만). 함수로만 있고 기존 흐름에서 부르지 않음.",
@@ -3888,6 +3890,11 @@
     "ability": {"value": {"rel": {"c": 2}, "eff": {"me": 1}}, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 호감도 위주"},
     "repeatDays": {"value": 3, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 같은 멤버에게 같은 갈래 활동 카드를 다시 내기까지 날 수"},
     "max": {"value": 5, "status": "확정", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 손은 최대 5장"}
+  },
+  "finale": {
+    "_about": "DEC-222 마무리 화면. 순서는 src/core/finale.ts, 글 · 그림은 data/finale.json.",
+    "screenFans": {"value": {"street": 3000, "poster": 500}, "status": "가안", "source": "DEC-222 — 1년 새 팬이 적으면 작은 자리(매장 포스터 · 카페 컵). 1년 시뮬 연습 위주 코어팬 약 5천을 기준으로 잡은 검토용 값"},
+    "roadPhotos": {"value": 5, "status": "가안", "source": "DEC-222 시안 QB2 — 길 위 사진은 오늘까지 다섯 장"}
   },
   "fridayBye": {"_about": "DEC-226 금요일 퇴근길(2주차부터 하루씩 넘기는 주). 고르는 규칙은 src/core/friday-bye.ts, 글은 data/friday-bye.json.", "stayEvery": {"value": 3, "status": "가안", "source": "DEC-226 — 남는 장면은 3주에 한 번쯤, 멤버는 돌아가며"}, "rel": {"value": 2, "status": "가안", "source": "DEC-226 — 남는 장면에서 고른 답의 호감도 또는 신뢰도. LINK 답장 하나(talk.pointsPerChoice)와 같은 크기"}, "recentWeeks": {"value": 4, "status": "가안", "source": "DEC-226 — 최근 4주에 나온 인사는 다시 고르지 않음"}},
   "weekDaily": {

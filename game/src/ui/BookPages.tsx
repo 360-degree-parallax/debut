@@ -80,22 +80,6 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
     {due[0]&&open&&<button class="bk-cta" onClick={()=>open(due[0]!.id)}>{due[0].title}　›</button>}
   </div>
 }
-export function MemberList({s,pick}:{s:GameState;pick:(id:string)=>void}){
-  const crew=s.members.map(m=>({m,notes:noteViews(s,m.id),d:memberDetail(s,m.id,R,SKILL_GROUPS)}));
-  const latest=crew.filter(c=>c.notes.length).sort((a,b)=>b.notes.at(-1)!.day-a.notes.at(-1)!.day)[0];
-  return <div class="bk-people">
-    <header><b>담당 멤버　<em>{String(crew.length).padStart(2,'0')}</em></b><small>{padDay(s.day)}</small></header>
-    {latest&&<article class="bk-paper"><header><b>관찰 노트</b><small>{padDay(latest.notes.at(-1)!.day)}</small></header>
-      <button class="bk-row" onClick={()=>pick(latest.m.id)}><FaceCrop id={latest.m.id} size={50} round/><span>{latest.m.name}<small>{latest.notes.at(-1)!.text}</small></span>›</button>
-    </article>}
-    <ul class="nb-cards">{crew.map(({m,notes,d})=><li key={m.id}>
-      <button class="nb-mcard bk-row" onClick={()=>pick(m.id)} aria-label={m.name+' 자세히 보기'}>
-        <FaceCrop id={m.id} size={48} round/><span><strong>{m.name}</strong>
-        <small>{notes.at(-1)?.text??d?.observation??d?.card.profileLine}</small></span>
-        <small class={m.state.stamina<R.notebook.lowBar?'low':''}>체력 {Math.round(m.state.stamina)}</small>
-      </button></li>)}</ul>
-  </div>
-}
 export function Sources({s,all=false,onAll,run,openWeek,only}:{only?:"keywords"|"scraps";s:GameState;openWeek?:()=>void;run?:(f:(s:GameState)=>void)=>void;all?:boolean;onAll?:()=>void}){
   const list=only==='scraps'?[]:knownSources(s);
   const history=all&&only!=='scraps'?reviewHistory(s):[];

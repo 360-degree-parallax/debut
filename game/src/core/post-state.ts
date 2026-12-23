@@ -39,3 +39,10 @@ export function markBooked(s: GameState, c: HandCard, title: string): void {
   rec.status = 'booked';
   rec.read = true;
 }
+
+/** LINK 답으로 이번 주 일정에 넣은 카드(DEC-227). 주간 일정의 제안 목록에 다시 내지 않는다. */
+export function linkBooked(s: GameState): Set<string> {
+  const w = s.studio;
+  const planned = new Set([...(w?.jobs ?? []), ...Object.values(w?.calendar ?? {}), ...Object.values(w?.afternoons ?? {})].map((j) => j?.card));
+  return new Set((s.chat?.threads ?? []).filter((t) => t.vars.put === '1' && planned.has(t.vars.card)).map((t) => t.vars.card!));
+}

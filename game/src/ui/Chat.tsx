@@ -1,3 +1,4 @@
+import { urgentHeld } from '../core/urgent-link';
 import {createPortal} from 'preact/compat';
 import {contactView,isContact} from '../core/contact-flow';
 import {VnStage} from './VnStage';
@@ -264,7 +265,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
         {promiseStory(option) && <small class="fx">약속 · {promiseStory(option)?.when==='today'?'오늘 홈에서':'내일'} · {promiseStory(option)?.title}</small>}
       </button>)}
     </div>);
-  const pending = threads.filter(t => t.status === 'wait' && t.kind !== 'call');
+  // 「지금은 안 넣기」로 남긴 급한 톡은 뒤로(새 연락의 답을 막지 않게)
+  const pending = threads.filter(t => t.status === 'wait' && t.kind !== 'call').sort((a, b) => Number(urgentHeld(a)) - Number(urgentHeld(b)));
   const requiredWaiting = pending.find(t => !isLifeThread(t));
   const waiting = requiredWaiting ?? pending[0];
   const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid));

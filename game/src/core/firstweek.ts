@@ -2,6 +2,7 @@
 // 글 = data/firstweek.json. 화면 = ui/FirstWeek.tsx. 본 장면은 opening.fw.seen에 키로 남김(선택 칸, 판 번호 그대로 6).
 // 날(day)이 정확히 맞을 때만 뜬다 → 빠른 진행 · 이어하기로 지난 날을 건너뛰어도 지난 장면이 연달아 뜨지 않음.
 // 버튼은 기존 화면으로 이동만(자원 · 슬롯 · 제안을 건드리지 않음). 누를 때 조건을 다시 확인하고 막혔으면 탭 기본 목록으로.
+import { urgentHeld } from './urgent-link';
 import fwJson from '../../data/firstweek.json';
 import tutorialJson from '../../data/tutorial.json';
 import { handActive, rerollsLeft } from './hand';
@@ -48,7 +49,7 @@ const vacancy = (s: GameState, R: Rules) => castStage(s, R) && s.members.length 
 
 /** 답을 기다리는 연락이 이미 도착한 방(없으면 null). 단톡 잡담 · 전화는 뺌(chat.waitingCount와 같은 기준). */
 export function waitingRoom(s: GameState): string | null {
-  const t = (s.chat?.threads ?? []).find((x) => x.status === 'wait' && x.kind !== 'group' && x.kind !== 'call' && arrived(s, x));
+  const t = (s.chat?.threads ?? []).find((x) => x.status === 'wait' && x.kind !== 'group' && x.kind !== 'call' && !urgentHeld(x) && arrived(s, x));
   return t?.room ?? null;
 }
 const groupRoom = (s: GameState): string | null =>

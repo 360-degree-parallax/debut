@@ -35,6 +35,7 @@ export interface ConcertPlan {
   recording?:number;
   goods?:boolean;
   encore?:string;
+  /** DEC-221: 공연 당일 화면을 봤는지 · 마지막 인사를 맡은 멤버(결산 때 의욕 가안 가산) */ live?:boolean; greet?:string;
   /** 계단 번호 1~5 */ tier: number; kind: ConcertKind; day: number; price: PriceId; setlist: SetlistItem[]; costume?: string;
   /** 투어 도시 수(기본 1) */ cities?: number;
   /** 같은 주 라이벌 공연이 있나(부르는 쪽이 넘김) */ rival?: boolean;
@@ -43,6 +44,7 @@ export interface ConcertPlan {
 export interface ConcertResult {
   program?:SetlistItem[];
   encore?:string;
+  greet?:string;
   viewed?:boolean;
   goods?:{quantity:number;sold:number;cost:number;revenue:number};
   tier: number; kind: ConcertKind; day: number; price: PriceId; cities: number; costume?: string; rescue?: Rescue;
@@ -245,6 +247,9 @@ export function applyConcert(s: GameState, R: Rules, p: ConcertPlan, o: ConcertO
     if(p.setlist.length&&!p.setlist.some(t=>t.members.includes(m.id)))continue;
     m.state.stamina=clamp(m.state.stamina+r.stamina-(encore?rawRules.showOperations.value.encoreStamina:0));
   }
+  // DEC-221 마지막 인사를 맡은 멤버 의욕(가안). 취소된 공연엔 없음
+  const last=!r.cancelled&&s.members.find(m=>m.id===p.greet);
+  if(last){last.state.motivation=clamp(last.state.motivation+rawRules.showOperations.value.greetMotivation);r.greet=last.id;}
   if (r.costume && !r.cancelled) {
     markBilled(s, r.costume); // 의상값은 결산에서 한 번만
     const onStage = new Set(p.setlist.flatMap((x) => x.members));

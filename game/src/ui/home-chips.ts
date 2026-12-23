@@ -1,0 +1,27 @@
+// DEC-227 HOME 「답할 일」 칩: 급한 일은 그 방으로, 바깥 제안은 POST의 그 메일로. 첫 주 HOME · HOME 사진 · 하루 화면이 같은 목록을 씀.
+import { useContext } from 'preact/hooks';
+import TEXT from '../../data/home-a.json';
+import { cardTitle } from '../core/hand';
+import type { GameState } from '../core/model';
+import { offerCards, offerState } from '../core/post';
+import { urgentChipAsks, inPlan } from '../core/urgent-link';
+import { WeekPost } from './WeekBlocks';
+
+export interface HomeChip { key: string; kind: 'talk' | 'post'; label: string; /** 해가 지나가는 화면의 좁은 윗줄용 */ short: string; room?: string; open: () => void }
+
+export function useHomeChips(s: GameState, goRoom: (room: string) => void): HomeChip[] {
+  const openPost = useContext(WeekPost); // POST가 잠긴 때는 없음
+  const talks: HomeChip[] = urgentChipAsks(s).map((t) => {
+    const who = t.room === 'ceo' ? TEXT.urgent.ceo : s.members.find((m) => m.id === t.room)?.name.slice(1) ?? '';
+    return { key: 'talk:' + t.room, kind: 'talk', room: t.room, open: () => goRoom(t.room),
+      label: TEXT.urgent.chipTalk.replace('{이름}', who), short: TEXT.urgent.chipTalkShort.replace('{이름}', who) };
+  });
+  // 바깥 제안은 몇 개든 칩 하나: 누르면 기한이 가장 가까운 제안 메일
+  const offers = !openPost ? [] : offerCards(s)
+    .filter((c) => !inPlan(s, c.uid) && offerState(s, { uid: c.uid, expires: c.expires, rec: s.post?.cases[c.uid], card: c }) === 'need')
+    .sort((a, b) => a.expires - b.expires);
+  const first = offers[0];
+  const posts: HomeChip[] = first ? [{ key: 'post', kind: 'post', open: () => openPost!(first.uid), short: TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)),
+    label: offers.length === 1 ? TEXT.urgent.chipPost.replace('{제목}', cardTitle(first)) : TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)) }] : [];
+  return [...talks, ...posts];
+}

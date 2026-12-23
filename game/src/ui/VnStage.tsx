@@ -10,7 +10,7 @@ import { notebookPages } from './StoryBook';
 import { BOOK_UI, type BookTab } from '../core/book';
 import { lazyComp } from './lazy';
 // 수첩은 장면 안에서 가끔 열림 → 늦게 받음(첫 로딩에 Feed · PULSE까지 끌려오지 않게)
-const Notebook = lazyComp(() => import('./Notebook').then((m) => m.Notebook), 1);
+const Desk = lazyComp(() => import('./desk/Desk').then((m) => m.Desk), 1);
 import type { GameState } from '../core/model';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -47,6 +47,8 @@ export interface VnStageProps {
   label: string;
   /** 배경 그림 경로(없으면 테마 색 그라데이션) — 장소 그림(vn-art)이 없을 때만 보임 */
   bg?: string | null;
+  /** 배경 그림 위 · 인물 아래에 덧그리는 장면(DEC-222 객석). 멤버는 그 장면 속 무대에 있으므로 앞에 따로 세우지 않음 */
+  scenery?: ComponentChildren;
   /** 장면 키(예: scene/day1-intake). data/vn-art.json 규칙으로 장소 그림을 찾음 */
   art?: string;
   cast?: VnCast[];
@@ -409,13 +411,14 @@ export function VnStage(p: VnStageProps) {
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-wide-story={story&&/^w\d{2,3}$/.test(story)?'true':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
+          {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={staticArt ? {transition: 'none'} : {transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
-            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil"/>
@@ -463,12 +466,11 @@ export function VnStage(p: VnStageProps) {
         {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}
-      {tab !== null && <div class="sl-drawer" role="dialog" aria-label={BOOK_UI.title}>
-        <h2>{BOOK_UI.title}<button class="sl-close" onClick={() => open(null)}>{BOOK_UI.close}</button></h2>
-        {p.state && <Notebook s={p.state} start={tab} scene={{
+      {tab !== null && p.state && <div class="sl-drawer">
+        <Desk s={p.state} start={tab} close={() => open(null)} scene={{
           tasks: pages.tasks, people: pages.people, active: leaf, idx, quotes: quotes.slice(0, seen + 1),
           jump: (i) => { setIdx(i); open(null); },
-        }} />}
+        }} />
       </div>}
       {p.children}
       {hold.panel}
