@@ -712,33 +712,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await closeRes(page);
       await postFlow();
       await homeBack(page);
-      // 들어온 제안(대표 사건) → 전체 화면 상세 → 「일정에 넣기」 → 확인 바텀시트(취소하면 그대로) → 넣기(한 번만 반영) → 홈
-      if (await page.locator('.hm-hero[data-hero=offer]').count()) {
-        const filled0 = await page.locator('.hm-slot.filled').count();
-        await page.locator('.hm-hero').first().click(); await page.waitForTimeout(80);
-        if (!(await page.locator('.hm-detail').count())) errs.push('홈 A: 제안(대표 사건)을 눌러도 상세 화면이 안 열림');
-        else {
-          await rec('홈 A 제안 상세');
-          if (await page.locator('.hm-detail .mainbtn:not([disabled])').count()) {
-            await page.locator('.hm-detail .mainbtn').click(); await page.waitForTimeout(80);
-            if (!(await page.locator('.hm-sheet [data-confirm-put]').count())) errs.push('홈 A: 일정에 넣기를 눌러도 확인 시트가 안 열림');
-            else {
-              await rec('홈 A 일정 넣기 확인 시트');
-              await page.locator('.hm-confirm-acts .btn-secondary').click(); await page.waitForTimeout(60); // 취소
-              if (await page.locator('.hm-sheet').count()) errs.push('홈 A: 확인 시트 취소가 안 닫힘');
-              await homeBack(page);
-              if ((await page.locator('.hm-slot.filled').count()) !== filled0) errs.push('홈 A: 확인 시트를 취소했는데 일정이 바뀜');
-              await page.locator('.hm-hero').first().click(); await page.waitForTimeout(80);
-              await page.locator('.hm-detail .mainbtn').click(); await page.waitForTimeout(80);
-              const dropAsk = /연습을 뺄까요/.test(await page.locator('.hm-sheet').first().getAttribute('aria-label') ?? ''); // DEC-171 ③: 긴 카드는 연습을 빼고 넣음
-              await page.locator('.hm-confirm-acts .btn-primary').click(); await page.waitForTimeout(100); // 넣기
-              if (await page.locator('.hm-sheet').count() || await page.locator('.hm-detail').count()) errs.push('홈 A: 넣은 뒤 시트나 상세가 남음');
-              if (dropAsk ? (await page.locator('.hm-slot.filled').count()) < 1 : (await page.locator('.hm-slot.filled').count()) !== filled0 + 1) errs.push(`홈 A: 제안을 넣었는데 일정 칸이 ${filled0}→${await page.locator('.hm-slot.filled').count()}(+1이어야 함)`);
-              await rec('홈 A 제안 넣은 뒤');
-            }
-          } else await homeBack(page);
-        }
-      }
       await homeBack(page);
       await openWeekly();
     }
@@ -2115,6 +2088,80 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await openLink(page, '.chat-room');
     await page.waitForTimeout(80);
     if (await rtCount() > sent) errs.push('실시간 선톡: 하루에 두 통이 옴');
+  }
+  // DEC-227: 「답할 일」 · 「제안」 칩 → LINK 방 · POST 메일, 남는 카드 → 확인 시트. 저장에 카드를 넣어 만들고, 하나라도 안 보이면 오류(건너뛰지 않음)
+  {
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
+    await page.waitForTimeout(200);
+    await dev(page, '빠른 시작(시험 멤버)');
+    await dev(page, '7일 넘기기'); await closeUrgent(); await closeLife();
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 저장이 끝난 뒤의 값을 고침
+    await page.waitForTimeout(200);
+    const save = await page.evaluate(() => {
+      const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
+      const card = (uid, kind, task, approach, members, need) => ({ uid, kind, task, approach, members, need, reason: '', day: g.day, expires: g.day + 4 });
+      g.hand.cards = [...g.hand.cards.filter((c) => c.kind !== 'urgent' && c.kind !== 'chance'),
+        card('h-lc-talk', 'urgent', 'pr_statement', 'explain', [], 'opinion'), // 대표가 묻는 급한 일(시험 멤버에겐 대사가 없음)
+        card('h-lc-offer', 'chance', 'field_shoot', 'breaks', [], null),
+        card('h-lc-grow', 'grow', 'train_solo', 'vocal', [g.members[1].id], null)];
+      return JSON.stringify(json);
+    });
+    await page.addInitScript((x) => { if (sessionStorage.getItem('lc227') !== 'used') { sessionStorage.setItem('lc227', 'used'); localStorage.setItem('debut-save', x); } }, save);
+    await page.reload();
+    await page.waitForTimeout(250);
+    await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
+    const home = async () => { await page.locator('.mtabs button', { hasText: 'HOME' }).click(); await page.waitForTimeout(100); await homeBack(page); };
+    const need = async (sel, what) => { const ok = await page.locator(sel).first().waitFor({ timeout: 4000 }).then(() => true, () => false); if (!ok) errs.push(`급한 일(DEC-227): ${what}`); return ok; };
+    await home();
+    if (await need('[data-chip=post]', 'HOME에 「제안」 칩이 없음')) {
+      await rec('급한 일 HOME 칩');
+      await page.locator('[data-chip=post]').first().click(); await page.waitForTimeout(100);
+      if (await need('.po-row[aria-current=true][data-case^="h-lc"], .po-row[aria-current=true]', '「제안」 칩을 눌러도 POST 메일이 안 열림')) await rec('급한 일 제안 칩 → POST 메일');
+    }
+    await home();
+    if (await need('[data-chip=talk]', 'HOME에 「답할 일」 칩이 없음')) {
+      await page.locator('[data-chip=talk]').first().click(); await page.waitForTimeout(150);
+      // 묻는 말은 한 줄씩 옴: 답 두 개가 다 나올 때까지 대화를 눌러 넘김
+      for (let i = 0; i < 20 && (await page.locator('.lkx .lkx-answer-row button').count()) < 2; i++) {
+        await page.locator('.chat-log[data-step=manual]').first().click({ position: { x: 40, y: 40 }, timeout: 500 }).catch(() => {});
+        await page.waitForTimeout(300);
+      }
+      if (await need('.lkx .lkx-answer-row button', '「답할 일」 칩을 눌러도 LINK 방의 답이 안 보임')) {
+        if (await page.locator('.lkx .lkx-answer-row button').count() !== 2) errs.push('급한 일(DEC-227): 답이 두 개가 아님');
+        await rec('급한 일 LINK 방(답 고르기)');
+        await page.locator('.lkx .lkx-answer-row button').first().click();
+        await need('.lkx .chat-note', '답한 뒤 일정 한 줄이 없음');
+        await rec('급한 일 LINK 방(답한 뒤)');
+      }
+      await chatBack(page);
+    }
+    // 남는 카드 확인 시트는 첫 주 HOME(사진 HOME)에서 봄. 옛 손패 판 HOME은 해가 지나가는 화면으로 바뀌어 카드를 바로 넣음(DEC-228)
+    // 새 게임: 나가는 쪽 저장이 다시 써지므로 다음 화면이 뜨기 직전에 한 번 비움
+    await page.addInitScript(() => { if (sessionStorage.getItem('lc227c') !== 'used') { sessionStorage.setItem('lc227c', 'used'); localStorage.clear(); } });
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
+    await page.locator('.start-form button.start-go').click();
+    await throughIntro(page);
+    await page.locator('.photo-home').waitFor();
+    await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 저장이 끝난 뒤의 값을 고침
+    await page.locator('.photo-home').waitFor();
+    const first = await page.evaluate(() => {
+      const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
+      g.hand.cards = [{ uid: 'h-lc-grow', kind: 'grow', task: 'train_solo', approach: 'vocal', members: [g.members[0].id], need: null, reason: '', day: g.day, expires: g.day + 4 }];
+      return JSON.stringify(json);
+    });
+    await page.addInitScript((x) => { if (sessionStorage.getItem('lc227b') !== 'used') { sessionStorage.setItem('lc227b', 'used'); localStorage.setItem('debut-save', x); } }, first);
+    await page.reload();
+    await page.locator('.photo-home').waitFor();
+    if (await need('[data-chip=card]', '첫 주 HOME에 남는 카드 칩이 없음')) {
+      await rec('급한 일 첫 주 HOME(카드 칩)');
+      await page.locator('[data-chip=card]').click(); await page.waitForTimeout(100);
+      if (await page.locator('.hm-detail').count()) errs.push('급한 일(DEC-227): 카드를 눌렀는데 상세 화면이 열림');
+      if (await need('.hm-sheet [data-confirm-put]', '카드를 눌러도 확인 시트가 안 열림')) {
+        await rec('급한 일 카드 확인 시트');
+        await page.locator('.hm-confirm-acts .btn-secondary').click(); await page.waitForTimeout(80);
+        if (await page.locator('.hm-sheet').count()) errs.push('급한 일(DEC-227): 확인 시트 취소가 안 닫힘');
+      }
+    }
   }
   // DEC-189 · 202 유료판(기본): HOME · 설정(저장과 구매 · 배속) · 구매 화면. 위 흐름은 활력 · 패스 · 출석까지 보려고 무료판(?edition=free)
   await page.goto(URL_ + '?dev&layoutProbe&seed=12345');

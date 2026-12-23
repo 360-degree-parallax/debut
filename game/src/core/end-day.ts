@@ -1,4 +1,6 @@
 // 「하루를 마칠까요?」 목록: 오늘 남은 일과, 그대로 두면 어떻게 되는지. 읽기만 한다(화면은 이 목록이 비면 바로 마침).
+import TEXT from '../../data/home-a.json';
+import {isUrgentLink,urgentHeld} from './urgent-link';
 import type {GameState} from './model';
 import {arrived} from './chat';
 import {weekReview} from './week-review';
@@ -20,11 +22,15 @@ const name=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name;
 /** reviewRequired = 게시물 검수를 마쳐야 하루가 끝나는 판(본편). */
 export function endDayItems(s:GameState,reviewRequired:boolean):EndDayItem[]{
   const out:EndDayItem[]=[];
-  const rooms=new Set((s.chat?.threads??[]).filter(t=>t.status==='wait'&&t.kind!=='group'&&t.kind!=='call'&&arrived(s,t)).map(t=>t.room));
+  const waits=(s.chat?.threads??[]).filter(t=>t.status==='wait'&&t.kind!=='group'&&t.kind!=='call'&&!urgentHeld(t)&&arrived(s,t));
+  const rooms=new Set(waits.map(t=>t.room));
   for(const room of rooms){
     const who=name(s,room);
+    // 급한 톡만 남은 방: 멤버가 대신 정하지 않고 카드 기한까지 기다린다(DEC-227)
+    const mine=waits.filter(t=>t.room===room), urgent=mine.every(isUrgentLink);
+    const last=urgent&&mine.every(t=>(s.hand?.cards.find(c=>c.uid===t.vars?.card)?.expires??s.day)<=s.day);
     out.push({kind:'link',key:'link:'+room,title:'LINK 답장 대기 · '+(who??'업무 연락'),
-      note:who?'그대로 두면 멤버가 스스로 결정해요':'답장을 기다리는 연락이에요',action:'답장',target:room});
+      note:urgent?(last?TEXT.urgent.endLast:TEXT.urgent.endLater):who?'그대로 두면 멤버가 스스로 결정해요':'답장을 기다리는 연락이에요',action:'답장',target:room});
   }
   for(const t of dueReviews(s))out.push({kind:'review',key:t.uid,
     title:'PULSE 검수 · '+(name(s,t.member)??'멤버')+' 게시물'+(t.heldReview?' (보류 중)':''),
