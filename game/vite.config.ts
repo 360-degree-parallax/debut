@@ -26,6 +26,8 @@ export default defineConfig({
     // 잘 안 바뀌는 것(preact · 글꼴 코드)과 큰 글 데이터를 따로 묶어 다시 받는 양을 줄임(캐시). 엔진은 동기 import 그대로
     rolldownOptions: {
       output: {
+        // Pages(Jekyll)는 _로 시작하는 파일을 빼 버려 게임이 안 열림(가상 모듈 virtual:bgm → _virtual_bgm). 앞의 _를 뗌
+        chunkFileNames: (c: { name: string }) => `assets/${c.name.replace(/[^\w-]+/g, '_').replace(/^_+/, '') || 'chunk'}-[hash].js`,
         codeSplitting: {
           groups: [
             { name: 'vendor', test: /node_modules/ },
