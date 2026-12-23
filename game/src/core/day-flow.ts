@@ -22,7 +22,7 @@ export interface DayFlow{
   start:Snap;
   /** 오늘 시작 전 */
   before:Snap;
-  /** 마친 날(금요일 정리 컷) */
+  /** 마친 날(금요일 정리에 쓰던 기록) */
   cuts:{day:number;title:string;skill:number;popularity:number}[];
   /** 알림으로 이미 내려온 연락 id */
   shown:string[];

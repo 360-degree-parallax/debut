@@ -64,15 +64,6 @@
 .df-dow{display:block;font:700 clamp(40px,7cqw,76px)/1 var(--font-display)}
 .df-story p{margin:.8cqh 0 0;font-size:clamp(13px,1.9cqw,18px);font-weight:700;word-break:keep-all}
 .df-story .df-gains{display:flex;flex-wrap:wrap;gap:0 1.6cqw;font-size:clamp(11px,1.5cqw,14px)}
-.wrap.app .df.is-friday{background:#17102a}
-.df-cuts{flex:1;min-height:0;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8cqw}
-.df-cuts li{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:0;padding:8px;border-radius:12px;overflow:hidden;
-  background:linear-gradient(#140b2299,transparent 30%,transparent 55%,#140b22f0),var(--df-card) center/cover;font-size:clamp(10px,1.3cqw,12px)}
-.df-cuts b{margin-bottom:auto;font-size:clamp(16px,2.6cqw,26px);line-height:1.1;color:var(--fl-mint)}
-.df-cuts span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-.is-friday .df-story{margin-top:0;max-width:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 2cqw}
-.wrap.app .df.is-friday .df-dow{font-size:clamp(24px,4cqw,40px)}
-.is-friday .df-story p{margin:0}
 .wrap.app .df .df-toast{position:absolute;z-index:5;left:50%;top:1cqh;transform:translateX(-50%);width:min(56cqw,460px);min-height:54px;display:flex;align-items:center;gap:10px;padding:7px 14px;
   text-align:left;border-radius:18px;border:2px solid var(--c);background:#1d1233f5;animation:df-drop .26s ease-out}
 .df-toast span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:clamp(12px,1.6cqw,15px);white-space:nowrap;overflow:hidden}
@@ -106,10 +97,6 @@
 .df-gain{flex-wrap:nowrap;white-space:nowrap}
 .df-gain.has-stamina .is-popn{display:none}
 .wrap.app .df .df-head .df-manual{flex:none;min-height:44px;padding:0 1.2cqw;border-radius:12px;background:#fff1;border:1px solid #fff4;font-size:clamp(11px,1.4cqw,13px);white-space:nowrap}
-/* 금요일: 요일 줄 없이 글 옆에 연락 · 단추를 한 줄로 → 컷이 높아짐 */
-.wrap.app .df.is-friday .df-foot{justify-content:flex-end;align-items:flex-end}
-.wrap.app .df.is-friday .df-side{flex:1;flex-direction:row;justify-content:flex-end;align-items:center;gap:10px}
-.wrap.app .df.is-friday .df-go{width:min(27cqw,260px);flex:none}
 /* 연락 팝업 속 대화는 LINK와 같은 어두운 방(DEC-198) */
 .wrap.app .df .df-talk>.chat{background:#150d28;color:#f6f1ff}
 /* 낮은 화면(568×320): 아래 「○요일로」가 잘리지 않게 */
@@ -120,5 +107,5 @@
 /* 순위표(.sd)는 전체 화면: 아래 메뉴가 「확인」을 덮지 않게 */
 .wrap.app:has(.sd)>nav.mtabs{display:none}
 /* 컨테이너 자신(.df)은 @container로 못 바꿈 → 화면 높이로 */
-@media (max-height:380px){.wrap.app .df.is-friday{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;column-gap:8px}.wrap.app .df.is-friday>:is(.df-head,.df-cuts){grid-column:1/-1}.wrap.app .df.is-friday>.df-story{grid-column:1;grid-row:3;align-self:end}.wrap.app .df.is-friday>.df-foot{grid-column:2;grid-row:3;align-self:end}.wrap.app .df.is-friday .df-go{width:110px}.wrap.app .df.df-monday{gap:3px;padding-block:2px}.wrap.app .df.is-friday .df-faces small{display:none}}
+@media (max-height:380px){.wrap.app .df.df-monday{gap:3px;padding-block:2px}}
 .df-left{margin:0;justify-self:start;padding:4px 10px;border-radius:10px;background:#140b22cc;color:#ffb4a8;font-size:clamp(11px,1.4cqw,13px)}

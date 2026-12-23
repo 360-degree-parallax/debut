@@ -91,6 +91,7 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   // 28 → 29: 결과 창 · 오늘의 정산 없앰(Incident.card · answeredAt은 선택 칸) — 확인 전 결과 · 출연료 대기 칸은 버림(DEC-213)
   28: (s) => { const { pendingResult: _r, pendingFees: _f, ...rest } = s as GameState & { pendingResult?: unknown; pendingFees?: unknown }; return { ...rest, version: 29 }; },
   29: (s) => ({ ...s, version: 30 }), // 새 칸은 모두 선택 칸(DEC-214 · 216)
+  30: (s) => ({ ...s, version: 31 }), // 금요일 퇴근길 상태는 선택 칸(DEC-226)
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),
