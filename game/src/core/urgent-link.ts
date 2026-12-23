@@ -23,7 +23,7 @@ const SCRIPTS = DATA as unknown as Record<string, Record<string, Say>>;
 const T = TEXT.urgent;
 const PREFIX = 'urgent:';
 
-export const isUrgentLink = (t: ChatThread) => t.tpl.startsWith(PREFIX);
+export const isUrgentLink = (t: ChatThread) => !!t.tpl?.startsWith(PREFIX);
 /** 「지금은 안 넣는」 답 뒤: 방에 yes 하나만 남음. 답할 일 수에는 세지 않는다. */
 export const urgentHeld = (t: ChatThread) => t.turn === 1 && isUrgentLink(t);
 

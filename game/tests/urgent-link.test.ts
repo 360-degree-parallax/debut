@@ -7,6 +7,7 @@ import {confirmWeek, saveEdit, WEEK_LOCKED} from '../src/core/week-plan';
 import {dayJobs, replaceJob} from '../src/core/week-grid';
 import {serialize, deserialize} from '../src/core/save';
 import {isUrgentLink, linkAsks, syncUrgentLink, urgentAsks, urgentChipAsks} from '../src/core/urgent-link';
+import {endDayItems} from '../src/core/end-day';
 import type {GameState, HandCard} from '../src/core/model';
 import DATA from '../data/urgent-link.json';
 import HAND from '../data/hand.json';
@@ -63,6 +64,16 @@ describe('도착', () => {
     card(s, 'crack', ['T01', 'T02']);
     for (let seed = 1; seed < 200; seed++) { s.rng = seed; s.chat = null; syncUrgentLink(s, R); if (threads(s)[0]!.room === 'T01') break; }
     expect(texts(s).join(' ')).toContain('태건 형');
+  });
+  test('「하루를 마칠까요?」: 급한 톡은 기한까지 답할 수 있다고 적음(멤버가 대신 정하지 않음)', () => {
+    for (const [days, note] of [[2, '내일 답해도 돼요'], [1, '오늘까지만 답할 수 있어요']] as const) {
+      const s = game();
+      card(s, 'stamina', ['T01'], days);
+      chatPulse(s, R);
+      s.chat!.threads = threads(s);
+      s.minute += 30;
+      expect(endDayItems(s, true).filter((x) => x.kind === 'link').map((x) => x.note)).toEqual([note]);
+    }
   });
   test('LINK가 아직 안 받는 방(닫힘)은 묻지 않음 — HOME 카드로', () => {
     const s = game();
