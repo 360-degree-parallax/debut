@@ -129,3 +129,4 @@ import './link-room.css';
 import './link-story.css';
 import './post.css';
 import './night-result.css';
+import './modal-dark.css';

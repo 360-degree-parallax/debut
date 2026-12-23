@@ -2,10 +2,11 @@
    상태줄은 그대로 두고(맨 위 고정) 아래 탭 바는 숨김. 안쪽 카드는 옛 .modal-card 이름을 유지(화면 검사 선택자 · 안에서만 스크롤). */
 .in-meeting .mtabs { display: none; }
 .in-meeting header.sbar { position: fixed; top: 0; left: 0; right: 0; z-index: 61; margin: 0; border-radius: 0; border-left: 0; border-right: 0; border-top: 0; }
-.modal.meeting-scene { position: fixed; top: 44px; left: 0; right: 0; bottom: 0; inset-inline: 0; z-index: 60; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; background: #000; animation: fade-in .18s ease-out both; }
-.ms-stage { position: relative; flex: none; height: clamp(150px, 27dvh, 280px); overflow: hidden; background: #0b0b0e; }
+.modal.meeting-scene { position: fixed; top: 44px; left: 0; right: 0; bottom: 0; inset-inline: 0; z-index: 60; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0; background: #120c24; animation: fade-in .18s ease-out both; }
+.ms-stage { position: relative; flex: none; height: clamp(150px, 27dvh, 280px); overflow: hidden; z-index: 1; }
+/* 배경 그림은 화면 전체에 깔고 그 위에 어두운 층(DEC-209). 창 양옆 · 아래에 빈 검은 칸이 없게 */
 .ms-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.ms-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .15) 0%, rgb(0 0 0 / .2) 45%, rgb(0 0 0 / .82) 100%); }
+.ms-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(18 12 36 / .35) 0%, rgb(18 12 36 / .55) 45%, rgb(18 12 36 / .82) 100%); }
 .ms-bust { position: absolute; left: 50%; top: 4%; transform: translateX(-50%); width: min(62%, 260px); height: 150%; object-fit: cover; object-position: 50% 0; }
 .ms-bust.is-px { image-rendering: pixelated; object-fit: contain; object-position: 50% 0; height: 100%; width: auto; top: 6%; }
 .ms-say { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 16px 10px; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
