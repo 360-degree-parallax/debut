@@ -22,7 +22,9 @@
  & .ph-stamina span:nth-child(2) i{background:#ff8498}
  & .ph-stamina span:nth-child(3) i{background:#ffdf7c}
  & .ph-stamina span:last-child i{background:#bc98ff}
- & .ph-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+ & .ph-chips{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;min-width:0}
+ & .ph-chips button{flex:0 1 auto;min-width:0}
+ & .ph-chips button:is([data-chip=talk],[data-chip=post]){flex:none}
  & .photo-brief button{max-width:40cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#201736be;color:white;padding:0 12px;min-height:44px;border:0;border-radius:10px;font-size:inherit}
  & .ph-chips button[data-chip=talk]{border:1px solid var(--fl-coral)}
 }

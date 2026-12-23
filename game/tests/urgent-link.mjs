@@ -99,6 +99,18 @@ try {
   const until=async(t,loc)=>{for(let i=0;i<30&&!(await loc.count());i++){await t.g.locator('.chat-log[data-step=manual]').first().click({position:{x:40,y:40},timeout:1000}).catch(()=>{});await t.p.waitForTimeout(500)}await loc.first().waitFor({timeout:5000})};
   const planned=(st,uid)=>JSON.stringify([st.studio?.jobs,st.studio?.calendar,st.studio?.afternoons]).includes('"'+uid+'"');
 
+  // 칩은 720 · 844에서 한 줄, 톡 칩 2개 · 제안 칩 1개까지
+  const oneLine=async(t,box)=>{
+    for(const width of [720,844]){
+      await t.p.setViewportSize({width,height:width===720?406:390});await t.p.waitForTimeout(400);
+      const r=await t.g.locator(box).first().evaluate(e=>{const b=[...e.querySelectorAll('button')].map(x=>x.getBoundingClientRect());
+        return {tops:new Set(b.map(x=>Math.round(x.top))).size,right:Math.max(...b.map(x=>x.right)),max:innerWidth}});
+      assert.equal(r.tops,1,width+' 칩 한 줄');assert.ok(r.right<=r.max,width+' 칩이 화면 밖');
+      assert.ok(await t.g.locator('[data-chip=talk]').count()<=2,'톡 칩 2개까지');
+      assert.ok(await t.g.locator('[data-chip=post]').count()<=1,'제안 칩 하나');
+    }
+  };
+
   // ① 첫 주 HOME 칩 → 승재 방 → yes → 일정 한 줄
   {
     const t=await open(saves.talk),{g}=t;
@@ -106,6 +118,7 @@ try {
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'칩은 하나');
     assert.match(await chip.innerText(),/답할 일 · 승재에게 온 톡/);
+    await oneLine(t,'.ph-chips');
     await t.shot('1-home-chip');
     await chip.click();
     const yes=g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}),no=g.locator('.chat-opts button',{hasText:'오늘은 바로 들어가자'});
@@ -156,6 +169,7 @@ try {
     await dismissReport(g);
     const chip=g.locator('.df-todo [data-chip=talk]');
     await chip.waitFor({timeout:30000});
+    await oneLine(t,'.df-todo');
     await t.shot('6-week2-day-chip');
     assert.equal(await g.locator('.df-faces button[aria-label^="강태건"]').count(),0,'칩과 얼굴 알림이 겹치지 않음');
     await chip.click();
@@ -183,12 +197,14 @@ try {
   {
     const t=await open(saves.post),{g}=t;
     await dismissReport(g);
-    const chip=g.locator('[data-chip=post]').filter({hasText:'촬영'}).last();
+    const chip=g.locator('[data-chip=post]');
     await chip.waitFor({timeout:30000});
-    assert.match(await chip.innerText(),/^제안 · /);
+    assert.equal(await chip.count(),1,'바깥 제안은 칩 하나');
+    assert.match(await chip.innerText(),/^제안 \d+건/);
     await chip.click();
     await g.locator('[data-mx-slot]').first().waitFor({timeout:30000});
     await g.getByText('화보 촬영 스튜디오가 하루 비었다.').first().waitFor({timeout:15000});
+    assert.equal(await g.locator('.po-row[aria-current=true]').getAttribute('data-case'),'t-post','기한이 가장 가까운 메일');
     await t.shot('8-post-offer');
     await t.close();
   }

@@ -115,6 +115,13 @@ export function urgentAsks(s: GameState): ChatThread[] {
   return rows.filter((t, i) => rows.findIndex((x) => x.room === t.room) === i);
 }
 
+/** HOME · 하루 화면의 「답할 일」 칩: 급한 순서(카드 기한 → 온 순서)로 두 개까지. 칩에 없는 방은 얼굴 알림이 맡음. */
+export const URGENT_CHIPS = 2;
+export function urgentChipAsks(s: GameState): ChatThread[] {
+  const due = (t: ChatThread) => s.hand?.cards.find((c) => c.uid === t.vars?.card)?.expires ?? Infinity;
+  return [...urgentAsks(s)].sort((a, b) => due(a) - due(b) || a.at - b.at).slice(0, URGENT_CHIPS);
+}
+
 // ── 일정에 넣기 ──────────────────────────────────────────
 export type Placed = { day: number; half: Half; minutes: number } | { error: string };
 const DAY_NAME = '월화수목금';

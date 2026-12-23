@@ -6,7 +6,7 @@ import {draft, proposals} from '../src/core/studio';
 import {confirmWeek, saveEdit, WEEK_LOCKED} from '../src/core/week-plan';
 import {dayJobs, replaceJob} from '../src/core/week-grid';
 import {serialize, deserialize} from '../src/core/save';
-import {isUrgentLink, linkAsks, syncUrgentLink, urgentAsks} from '../src/core/urgent-link';
+import {isUrgentLink, linkAsks, syncUrgentLink, urgentAsks, urgentChipAsks} from '../src/core/urgent-link';
 import type {GameState, HandCard} from '../src/core/model';
 import DATA from '../data/urgent-link.json';
 import HAND from '../data/hand.json';
@@ -72,6 +72,16 @@ describe('도착', () => {
     const d = card(s, 'stamina', ['T02']);
     expect(linkAsks(s, R, d)).toBe(false);
     expect(linkAsks(s, R, c)).toBe(true);
+  });
+});
+
+describe('HOME 칩', () => {
+  test('급한 순서로 두 개까지 · 칩에 없는 방은 LINK에 그대로 남음', () => {
+    const s = game();
+    card(s, 'stamina', ['T01'], 3); card(s, 'mental', ['T02'], 1); card(s, 'motivation', ['T03'], 2);
+    chatPulse(s, R);
+    expect(urgentAsks(s)).toHaveLength(3);
+    expect(urgentChipAsks(s).map((t) => t.room)).toEqual(['T02', 'T03']);
   });
 });
 

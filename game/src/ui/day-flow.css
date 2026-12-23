@@ -88,7 +88,11 @@
 .wrap.app .df .df-extra{display:inline-flex;gap:1.6cqw;align-items:center;min-height:44px;margin-top:.6cqh;padding:0 1.4cqw;border-radius:12px;background:#140b22aa;border:1px solid #fff4;font-size:clamp(11px,1.5cqw,14px)}
 .df-extra span{color:var(--fl-mint)}
 .df-extra-body{flex:1;min-height:0;overflow:auto;padding:10px}
-.df-todo{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.df-todo{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;max-width:100%;margin:0;padding:0;list-style:none}
+/* 한 줄을 넘지 않음: 톡 · 제안 칩은 그대로, 나머지(마감 등)는 말줄임 */
+.df-todo>li{min-width:0}
+.df-todo>li:is(:has([data-chip])){flex:none}
+.wrap.app .df .df-todo>li>button{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wrap.app .df .df-todo button{min-height:44px;padding:0 12px;border-radius:12px;background:#140b22cc;border:1px solid #ffb4a8;font-size:clamp(11px,1.4cqw,13px)}
 .wrap.app .df .df-toast .pfp{flex:none;width:36px;height:36px}
 .df-faces{flex-wrap:wrap}

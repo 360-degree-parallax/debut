@@ -1,7 +1,7 @@
 import { storyPath } from './StoryArt';
 import { afterJoint, postLock } from '../core/first-week08';
 import { offerCards } from '../core/post';
-import { linkAsks, urgentAsks } from '../core/urgent-link';
+import { linkAsks, urgentChipAsks } from '../core/urgent-link';
 import { durationText } from '../core/offer-card';
 import { taskMinutes } from '../core/tasks';
 import {jobName} from '../core/week-grid';
@@ -204,7 +204,7 @@ const needsAnswer = (s: GameState, m: Message): boolean => !!m.incident && s.inc
 export function homeNews(s: GameState, R: Rules, hero: Pick<HeroView, 'msg' | 'room'>, todo: TodoLite[], limit = 3): NewsItem[] {
   const list: NewsItem[] = [];
   for (const t of todo) list.push({ key: `todo:${t.key}`, kind: 'todo', label: HT.news.todo, who: HT.news.todo, preview: t.text, at: Number.MAX_SAFE_INTEGER, stamp: '', badge: { kind: 'action', n: 1 }, todo: t.key });
-  const chipRooms = new Set(urgentAsks(s).map((t) => t.room)); // 「답할 일」 칩이 대신함
+  const chipRooms = new Set(urgentChipAsks(s).map((t) => t.room)); // 「답할 일」 칩이 대신함
   const linkRooms = rooms(s).filter((r) => r.kind !== 'junk' && (r.unread > 0 || r.badge?.kind === 'action') && r.id !== hero.room && !chipRooms.has(r.id) && r.last >= 0);
   for (const r of linkRooms) {
     list.push({ key: `link:${r.id}`, kind: 'link', label: 'LINK', who: r.name, preview: clip(r.preview), at: r.last, stamp: stampOf(s, r.last), badge: r.badge ?? badgeOf(0, r.unread), face: r.kind === 'member' ? r.id : undefined, room: r.id });
