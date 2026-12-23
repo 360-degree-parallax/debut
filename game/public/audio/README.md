@@ -34,7 +34,7 @@
 묶음 파일 `sfx/s-sfx`(좌우 소리, ogg Opus 96 kbps · mp3 128 kbps, 49초)를 `data/sfx.json` 자리표대로 잘라 재생한다(`src/ui/sfx.ts`). 원본은 SNS 4종(수신 셋과 보냄)이 [sfx.py](../../../07-ideation/bgm-renewal/sfx.py), 나머지 44종이 [sfx2.py](../../../07-ideation/bgm-renewal/sfx2.py): 소리를 고친 뒤 `sfx2.py 이름`, 이어서 `sfx2.py sprite`. 재료는 Upright Piano KW, VSCO 2 CE의 마림바 · 타악, Kenney의 Interface Sounds · UI SFX Set(모두 CC0)과 직접 합성한 소리.
 
 - 길게 남는 높은 종소리 없음(반짝임은 0.04초짜리 작은 음). 묶음을 못 받으면 예전 합성음이 대신 난다. 박수 · 환호는 아직 합성음이고 부르는 곳이 없다.
-- 크기: 틱 −36 · 조작 −31 · 결과 −26 · 사건 −23.5 · 큰 순간 −20 LUFS(400ms 최대, 배경음 −17.2와 같은 자). 폰 스피커를 흉내 낸 띠별 비교에서 HOME이 큰 순간에도 10dB 이상 위로 나온다.
+- 크기: 틱 −36 · 조작 −31 · 결과 −26 · 사건 −23.5 · 큰 순간 −20 LUFS(400ms 최대, 배경음 −17.2와 같은 자). 좌우로 넓힌 25종은 좌우를 합쳐 폰으로 낼 때의 크기로 맞춘다(`sfx2.py`의 `PH`: 결과 −25.5 · 사건 −23.5 · 성공과 돈 −22.5 · 대성공과 1위 −18). 폰 스피커를 흉내 낸 띠별 비교에서 HOME이 큰 순간에도 10dB 이상 위로 나온다.
 
 ### 장면마다 어느 곡인가
 기본 상황은 `src/ui/bgm.ts` `situationOf`, 전체 화면 장면은 `data/bgm.json` `scenes`(자리표). 까닭은 [기획 §6-1](../../../07-ideation/bgm-renewal/README.md).
