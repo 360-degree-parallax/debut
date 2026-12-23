@@ -1,3 +1,4 @@
+import { IncidentDone } from '../incident-done';
 import { LinkShare } from '../LinkShare';
 import { shortIn, shortName } from './short-name';
 import {greetingDay} from '../../core/weekly-prologue';
@@ -318,7 +319,7 @@ export function IncidentCards({ s, inc, choose }: { s: GameState; inc: GameState
   const def = incidentDef(inc.id);
   if (!def) return null;
   const press = pressHint(s, inc.id, R);
-  if (inc.status !== 'open') return <p class="pu-sub">→ {def.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</p>;
+  if (inc.status !== 'open') return <IncidentDone s={s} inc={inc} />;
   return <div class="pu-choices" role="group" aria-label={UI.urgent.ask}>
     <h3>{UI.urgent.ask}</h3>
     {def.options.map((o, i) => {

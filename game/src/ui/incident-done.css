@@ -1,0 +1,5 @@
+.inc-done{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.inc-done p{margin:0;padding:8px 12px;border-radius:14px;max-width:85%}
+.inc-mine{align-self:flex-end;background:linear-gradient(135deg,#6a38c4,#9358ea);color:#fff;font-weight:600}
+.inc-reply{align-self:flex-start;background:var(--fl-plum-soft,#2f2355);color:#f4efff}
+.inc-reply b{display:block;font-size:12px;opacity:.75}

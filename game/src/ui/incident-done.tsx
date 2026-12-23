@@ -1,0 +1,51 @@
+// DEC-213 「받은 곳에서 끝내요」: 답한 사건을 결과 창 없이 그 자리(LINK 방 · 메일 · 기사 · 장면)에 남김. 숨김 값은 읽지 않음.
+import { useState } from 'preact/hooks';
+import type { GameState, Incident, ResultCard } from '../core/model';
+import type { LineFx } from '../core/chat-model';
+import { incidentDef } from '../core/incidents';
+import { given } from '../core/talk';
+import { relFxPlan } from './rel-fx';
+import { RelLights } from './ResultRel';
+import { ReplyMark } from './LinkSide';
+import { ChangeRows } from './ResultCard';
+
+/** 방금 고른 사건(화면 상태만). 두 불빛은 한 번만 보임. */
+const fresh = new Set<string>();
+export const justAnswered = (uid: string) => { fresh.add(uid); };
+
+export const cardOf = (s: GameState, inc: Incident): ResultCard | undefined =>
+  inc.card ? s.results.find((c) => c.id === inc.card) : undefined;
+export const replyOf = (s: GameState, inc: Incident) => s.inbox.find((m) => m.id === inc.uid + '#reply');
+export const answerLabel = (inc: Incident) => incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label ?? '';
+
+/** 결과 카드의 관계 변화 → 내 말풍선 아래 표시(DEC-198)와 같은 모양 */
+function fxOf(c: ResultCard): LineFx {
+  return { bits: (c.rel ?? []).flatMap((d) => (['c', 'r', 'g'] as const).filter((k) => d[k]).map((k) => ({ id: d.id, k, d: d[k] }))) };
+}
+
+export function AnswerMark({ s, inc, room }: { s: GameState; inc: Incident; room: string }) {
+  const c = cardOf(s, inc);
+  const [live] = useState(() => fresh.has(inc.uid));
+  const [plan] = useState(() => (live && c ? relFxPlan(c.rel?.map((d) => ({ ...d, name: given(s.members.find((m) => m.id === d.id)?.name ?? '') }))) : null));
+  const [shown, setShown] = useState(!!plan);
+  const done = () => { fresh.delete(inc.uid); setShown(false); };
+  if (!c) return null;
+  const fx = fxOf(c);
+  return <>
+    {fx.bits.length > 0 && <ReplyMark s={s} room={room} fx={fx} live={live} numbers />}
+    {shown && plan && <RelLights plan={plan} onDone={done} />}
+  </>;
+}
+
+/** 메일 · 기사 · 장면에 남는 「내가 보낸 말 · 답 · 바뀐 값」 */
+export function IncidentDone({ s, inc }: { s: GameState; inc: Incident }) {
+  const c = cardOf(s, inc), reply = replyOf(s, inc);
+  const changes = c?.changes.filter((x) => x.label !== '신임') ?? [];
+  const who = inc.members.length > 1 ? 'group' : inc.members[0] ?? 'group';
+  return <div class="inc-done" data-inc-done={inc.status}>
+    <p class="inc-mine">{answerLabel(inc)}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</p>
+    {reply && <p class="inc-reply"><b>{s.members.find((m) => m.id === reply.from)?.name}</b>{reply.text}</p>}
+    {changes.length > 0 && <ChangeRows changes={changes} s={s} />}
+    {inc.status === 'done' && <AnswerMark s={s} inc={inc} room={who} />}
+  </div>;
+}

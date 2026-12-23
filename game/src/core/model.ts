@@ -171,6 +171,9 @@ export interface Incident {
   blocking: boolean;
   status: 'open' | 'done' | 'expired';
   chosen: string | null;
+  /** 결과 카드 id와 답한 시각(DEC-213: 받은 곳에 결과를 남김) */
+  card?: string;
+  answeredAt?: number;
 }
 
 /** 아이돌 유형(DEC-074). 프로필에 보이는 것은 profile만. id는 data/idol-types.json. */
@@ -257,9 +260,6 @@ export interface BookState {
 
 export interface GameState {
   afterBroadcast?: import('./after-broadcast').AfterBroadcast;
-  /** 확인 전 결과 창 · 장면(core/pending.ts). 새로고침해도 다시 보인다 */
-  pendingResult?: { id: string; urgent: boolean };
-  pendingFees?: string[];
   weekendStories?: Record<string,{choice:0|1;day:number;again?:number}>;
   pendingScene?: { stage?:'intro'|'response'|'again'; kind: 'weekend'; id: string; day: number; hint: string; result: string };
   series?: import('./series').SeriesState;

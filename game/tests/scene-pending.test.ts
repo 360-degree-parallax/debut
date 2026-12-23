@@ -3,7 +3,7 @@ import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {deserialize,serialize} from '../src/core/save';
 import {activities,doActivity,pendingWeekendScene,selectActivity,weekendInfo,finishWeekendStory} from '../src/core/weekend';
-import {closeFee,closeResult,closeScene,holdFees,holdResult} from '../src/core/pending';
+import {closeScene,feeMail} from '../src/core/pending';
 import {endDayItems} from '../src/core/end-day';
 import {roleMissing} from '../src/core/team';
 import {ensureFeed} from '../src/core/feed';
@@ -38,18 +38,15 @@ describe('주말 장면', () => {
   });
 });
 
-describe('결과 창', () => {
-  it('확인할 때까지 저장에 남는다', () => {
+describe('출연료 입금 메일(DEC-213: 결과 창 없음)', () => {
+  it('업무 하나에 메일 한 통만 남고 돈은 건드리지 않는다', () => {
     const s=weekend();
-    holdResult(s,'e1',true);holdFees(s,['f1','f2']);holdFees(s,['f2']);
+    s.results.push({id:'f1',day:s.day,minute:600,title:'품의',approach:'결재',text:'결과 글',roll:null,changes:[],relationNotes:[]});
+    const money=s.company.balance;
+    feeMail(s,['f1']);feeMail(s,['f1','없음']);
     const t=deserialize(serialize(s));
-    expect(t.pendingResult).toEqual({id:'e1',urgent:true});
-    expect(t.pendingFees).toEqual(['f1','f2']);
-    closeResult(t);closeFee(t,'f1');
-    expect(t.pendingResult).toBeUndefined();
-    expect(t.pendingFees).toEqual(['f2']);
-    closeFee(t,'f2');
-    expect(t.pendingFees).toBeUndefined();
+    expect(t.inbox.filter(m=>m.id==='fee:f1')).toHaveLength(1);
+    expect(t.company.balance).toBe(money);
   });
 });
 

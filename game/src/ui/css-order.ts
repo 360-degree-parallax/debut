@@ -128,4 +128,5 @@ import './link-room.css';
 import './link-story.css';
 import './post.css';
 import './night-result.css';
+import './incident-done.css';
 import './modal-dark.css';

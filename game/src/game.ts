@@ -202,6 +202,8 @@ function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
     approach: r.auto ? '시한 지남' : r.option.label, text, roll: r.roll, changes: diff(before, snapshot(st, R), R),
     relationNotes: relationNotes(st, r.incident.members.length ? r.incident.members : null),
   });
+  r.incident.card = r.event.id;
+  r.incident.answeredAt = st.day * 1440 + st.minute;
   for (const m of st.inbox) if (m.incident === r.incident.uid) m.read = true;
   feedOnIncident(st, R, r.def.id, r.incident.members, r.incident.uid); // SNS 신호(DEC-087)
   pressOnIncident(st, R, r.incident, r.option.id); // 기사 대응: 덮기 · 밝히기 · 기다리기(DEC-093)

@@ -1,6 +1,7 @@
 import {deliverStory} from '../core/story-channels';
 import './night-result.css';
-import { RelFirst } from './ResultRel';
+import { IncidentDone, justAnswered, replyOf } from './incident-done';
+import { IncidentCards } from './pulse/Pulse';
 import { ReportTab } from './ReportTab';
 import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
@@ -60,7 +61,9 @@ import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
 import { tutPick } from '../core/tutscene';
 import { fwPick, type FwTarget } from '../core/firstweek';
-import { ResultBody } from './ResultCard';
+import { ChangeRows, ResultBody } from './ResultCard';
+import { Room } from './Chat';
+import type { VnLine } from './vn-logic';
 import { pendingActivity } from '../core/activity';
 import { openReport } from '../core/notebook';
 import { DayHand, useHandMode, type HomeLinks } from './DayHand';
@@ -68,7 +71,7 @@ import { canResume, runWeek } from './week-run';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
-import { closeFee, closeResult, holdFees, holdResult } from '../core/pending';
+import { feeMail } from '../core/pending';
 import { WeekendScene } from './PersonalWeekend';
 import { VigorBlocked, gateDay } from './VigorGate';
 import { takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
@@ -255,18 +258,14 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     return () => { clearInterval(id); removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
   }, []);
   const run: Run = (f) => { f(st.current); redraw(); };
-  /** 사건 선택: 판정은 엔진(act.choose)이 끝냄. 화면은 그 결과 카드를 주사위 연출로 보여 줄 뿐. */
-  const choose: Choose = (inc, opt) => run((x) => {
-    const r = act.choose(x, inc.uid, opt);
-    const c = r ? x.results[x.results.length - 1] : undefined;
-    if (c) { seen.add(c.id); holdResult(x, c.id, inc.blocking); }
-  });
+  /** 사건 선택: 판정은 엔진(act.choose)이 끝냄. 결과 창 없이 받은 곳에 남음(DEC-213). */
+  const choose: Choose = (inc, opt) => { justAnswered(inc.uid); run((x) => { const r = act.choose(x, inc.uid, opt); if (r) for (const c of x.results.slice(-1)) seen.add(c.id); }); };
 
   // 실제 시계: 시험판은 게임 1시간 = 실제 3초(DEC-073). 창을 닫았다 열면 지난 만큼 따라잡음.
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && !hasPracticeScript(s) && !s.pendingResult && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && !hasPracticeScript(s) && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s,beforeReply(s,gameMin));
     }
@@ -282,7 +281,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       };
     }
     const id = setInterval(() => {
-      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || st.current.pendingResult || sceneHeld() || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
+      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || sceneHeld() || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
       const rate = speed !== 1 ? speed : canChooseSpeed(wallet, release(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
@@ -331,16 +330,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       if(!REDUCED && latest && latest!==prior.last) {
         const start=prior.last?s.results.lastIndexOf(prior.last)+1:0;
         const added=s.results.slice(start).filter(c=>c.work?.task==='ext_fee'&&c.roll);
-        if(added.length) run(x=>holdFees(x,added.map(c=>c.id)));
+        if(added.length) run(x=>feeMail(x,added.map(c=>c.id)));
       }
     }
     previous.current={s,recorded,last:latest};
   },[s,recorded,latest]);
-  const reveal = s.pendingResult; // 사건에 답한 결과 카드: 확인할 때까지 저장에 남음
-  useEffect(()=>{const gone=(id:string)=>!s.results.some(c=>c.id===id);
-    if(reveal&&gone(reveal.id))run(closeResult);
-    s.pendingFees?.filter(gone).forEach(id=>run(x=>closeFee(x,id)));
-  });
   useEffect(()=>{const home=()=>{setTab('today');scrollTo(0,0)};addEventListener(HOME_EVENT,home);return ()=>removeEventListener(HOME_EVENT,home)},[]);
   useSfxWatch(s); // 상태가 바뀔 때 나는 소리(sfx-watch.ts)
   const chatLocked = !linkOpen(s, R);
@@ -403,7 +397,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const urgent = open.find((i) => i.blocking)??dayStop(s)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
   void open; void cpLeft;
-  const revealCard = reveal ? s.results.find((c) => c.id === reveal.id) : undefined;
+  // DEC-213: 급한 일은 받은 곳(LINK 방 · 메일 · 기사 · 장면)을 그대로 띄우고, 답한 뒤에는 닫을 때까지 결과가 그 자리에 남음
+  const [place,setPlace]=useState<string>();
+  const placeInc = place ? s.incidents.find((i) => i.uid === place) : undefined;
+  const placeDone = !!placeInc && placeInc.status !== 'open';
   const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); st.current = enterMain(g); seen.clear(); redraw(); };
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
   const saveMessage = (warning || notice) && (
@@ -456,19 +453,12 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const fieldModal = promise ? <Modal wide key={promise.key}><FandomPromise s={s} scene={promise} run={run}/></Modal> :
     repair ? <Modal wide key={repair.key}><FandomRepair s={s} scene={repair} run={run}/></Modal> :
     response ? <Modal wide key={response.key}><FandomResponse scene={response} s={s} run={run}/></Modal> : field && <Modal wide key={field.job.day}><ProjectField scene={field} run={run}/></Modal>;
-  const canRecap = tab !== 'store' && !revealCard && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
+  const canRecap = tab !== 'store' && !placeDone && !urgent && !pick?.modal && !fieldModal && !ringing(s) && !liveCall(s)
     && s.phase!=='running' && !isBlocked();
   const year = canRecap && annualDue(s) ? s.annual : undefined;
   const graduation = canRecap && !year ? concert(s,R) : undefined;
-  const fee=s.results.find(c=>s.pendingFees?.includes(c.id));
-  const dismissFee=()=>{if(fee)run(x=>closeFee(x,fee.id))};
-  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || revealCard || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
+  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : null;
-  const revealModal = revealCard && reveal && ( // 방금 고른 사건의 결과 카드는 늘 먼저
-    <Modal urgent={reveal.urgent} onClose={() => run(closeResult)}>
-      <Reveal c={revealCard} s={s} onClose={() => run(closeResult)} />
-    </Modal>
-  );
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
   // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
   const askLine = pick?.modal && !(pick.modal === 'evaluation' && openEval(s)?.month) ? morningAskLine(s) : null;
@@ -476,7 +466,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const modalNow = pick?.modal ?? null;
   if (!modalNow && askShown.current) { askShown.current = false; setTimeout(() => run((x) => act.raising.seen(x))); }
   const performed = s.concert?.history.find(h=>h.viewed===false);
-  const ready = canRecap && !anyModal && !performed && !fee && !(reward===s && recorded);
+  const ready = canRecap && !anyModal && !performed && !(reward===s && recorded);
   const chapter = ready ? finalChapter(s) : undefined;
   const chapterPages = chapter && storyPages('final.'+chapter.key,chapter.lines,[],[],[],true);
   const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
@@ -486,8 +476,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     if(chapter.key==='preview')offerPurchase();
   };
   const finishStill = () => { if(still) run(x=>finishWeeklyStill(x,still.key)); };
+  const closePlace = () => setPlace(undefined);
+  const placeView = (inc: Incident | undefined) => !inc ? null : <IncidentPlace key={inc.uid} s={s} run={run} inc={inc} choose={(i, o) => { setPlace(i.uid); choose(i, o); }} close={closePlace} />;
   const fixedModal = !pick ? null
-    : pick.modal === 'incident' && urgent ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
+    : pick.modal === 'incident' && urgent ? placeView(urgent)
     : pick.modal === 'call' ? <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />
     : pick.modal === 'evaluation' ? <EvalScene s={s} run={run} />
     : pick.modal === 'mock' ? <MockEval s={s} run={run} />
@@ -496,7 +488,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
     : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
     // LINK 답장 마감 직전이라 시계가 선 경우(blocking이 아니라 아침 창 목록엔 없음): 사건 카드를 띄워야 답하고 하루가 이어짐. 없으면 시계만 멈춘 채 아무 안내가 없음
-    : urgent && !urgent.blocking ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
+    : urgent && !urgent.blocking ? placeView(urgent)
     : lifeAct ?? fieldModal;
   return (
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
@@ -514,10 +506,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
         modal="wide" bg={['w10','w12'].includes(still.key)?OFFICE_BG:still.key==='w108'?'scene/portrait/backstage.webp':PRACTICE_BG}
         lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
-      {fee&&!anyModal&&canRecap&&<Modal onClose={dismissFee}>
-        <Reveal key={fee.id} c={fee} s={s} onClose={dismissFee}/>
-      </Modal>}
-      {!fee&&reward===s&&recorded&&!anyModal&&!chatLocked&&canRecap&&<PhotoReward s={s} run={run} leave={album=>{
+      {reward===s&&recorded&&!anyModal&&!chatLocked&&canRecap&&<PhotoReward s={s} run={run} leave={album=>{
         setReward(null);
         if(album) {
           setChatWant({gallery:true,n:(chatWant?.n??0)+1});
@@ -565,7 +554,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openTeam('work');
       }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <Modal wide><YearRecap year={year} done={()=>run(act.finishYear)}/></Modal> : graduation ? <Modal wide><GraduationCard result={graduation} done={()=>run(act.graduate)}
            read={availableSong(s,R)&&!bookmark(s)?.done?()=>run(x=>act.graduate(x,true)):undefined}/></Modal>
-        : performed ? <Modal wide><ShowRecap key={performed.day} s={s} run={run} r={performed}/></Modal> : pick ? (revealCard ? revealModal : fixedModal) : report
+        : performed ? <Modal wide><ShowRecap key={performed.day} s={s} run={run} r={performed}/></Modal> : placeDone ? placeView(placeInc) : pick ? fixedModal : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />
           </Modal>
@@ -581,12 +570,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         ? <ConceptMeeting s={s} run={run} />
         : companyOffer(s)
         ? <CompanyScene s={s} run={run} />
-        : revealCard
-        ? <Modal urgent={reveal!.urgent} onClose={() => run(closeResult)}>
-            <Reveal c={revealCard} s={s} onClose={() => run(closeResult)} />
-          </Modal>
         : urgent
-        ? <IncidentCard s={s} inc={urgent} choose={choose} modal />
+        ? placeView(urgent)
         : pendingLife(s) ? <LifeOverlay s={s} run={run} />
         : pendingActivity(s) ? <ActivityOverlay s={s} run={run} /> : fieldModal ?? (!chatLocked && <IncomingCall s={s} run={run} onEnd={(room) => s.firstWeek08 && s.day===1 && s.phase==='night' && room==='T01' ? setTab('today') : goFw({ tab: 'chat', room, focus: null })} />)}
     </div>
@@ -594,6 +579,38 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
 }
 
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? '시스템';
+
+/** 급한 일을 받은 곳에서(DEC-213): 톡 · 단톡은 LINK 방, 메일은 그 메일, 기사는 그 글, 현장은 장면 */
+function IncidentPlace({ s, run, inc, choose, close }: { s: GameState; run: Run; inc: Incident; choose: Choose; close: () => void }) {
+  const def = incidentDef(inc.id)!;
+  const done = inc.status !== 'open';
+  const m = s.inbox.find((x) => x.incident === inc.uid);
+  useEffect(() => { if (!done && !(inc.blocking && playJingle('suspense'))) play('notify'); }, [inc.uid]);
+  if (def.channel === 'system' || !m) return <IncidentScene s={s} inc={inc} choose={choose} close={close} />;
+  const shut = done && <button class="primary wide inc-close" onClick={close}>닫기</button>;
+  return <Modal urgent={inc.blocking} wide onClose={done ? close : undefined}>
+    {def.channel === 'dm' || def.channel === 'group'
+      ? <div class="inc-room"><Room s={s} run={run} choose={choose} room={def.channel === 'group' ? 'group' : m.from} back={done ? close : () => {}} openCard={() => {}} embedded /></div>
+      : def.channel === 'news'
+      ? <div class="pp-urgent inc-news"><article class="pp-news"><h2>{def.title}</h2><p>{m.text}</p></article><IncidentCards s={s} inc={inc} choose={choose} /></div>
+      : <MailItem s={s} m={m} choose={choose} />}
+    {shut}
+  </Modal>;
+}
+
+/** 현장 사건: 장면에서 고르고 그 자리에서 반응 · 값 */
+function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident; choose: Choose; close: () => void }) {
+  const def = incidentDef(inc.id)!;
+  const done = inc.status !== 'open';
+  const m = s.inbox.find((x) => x.incident === inc.uid);
+  const who = s.members.find((x) => x.id === inc.members[0]);
+  const reply = replyOf(s, inc);
+  const lines: VnLine[] = [{ who: '', text: m?.text ?? def.title }];
+  if (done && reply && who) lines.push({ who: who.id, name: who.name, text: reply.text });
+  return <VnStage state={s} label={def.title} chapter={def.title} modal="wide" bg={PRACTICE_BG}
+    cast={who ? [{ id: who.id, kind: 'member' }] : []} lines={lines}
+    choices={done ? <><IncidentDone s={s} inc={inc} /><button class="primary wide" onClick={close}>닫기</button></> : <Options s={s} inc={inc} choose={choose} scene />} />;
+}
 
 function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {
   useEffect(() => { playIfQuiet('open', 150); }, []); // 창이 뜰 때(다른 소리가 이미 났으면 양보)
@@ -611,6 +628,7 @@ function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: b
 /** 메일 · 기사 · 알림 한 건의 안쪽(보낸 이 · 글 · 칩 · 사건 선택지). 업무폰 목록과 브리핑 피드가 같이 씀. */
 export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; choose: Choose; meta?: ReturnType<typeof mailMeta> }) {
   const [pending,setPending]=useState<string>();
+  const [scene,setScene]=useState(false);
   const mm = meta ?? mailMeta(s, m);
   const inc = m.incident ? s.incidents.find((i) => i.uid === m.incident) : undefined;
   const selected=inc && pending && m.channel==='news' && incidentDef(inc.id)?.options.find(o=>o.id===pending);
@@ -629,7 +647,10 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           {mm.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
         </div>
       )}
-      {inc && inc.status === 'open' && (selected ?
+      {inc && incidentDef(inc.id)?.channel === 'system' ? <>
+        <button class="opt" onClick={()=>setScene(true)}><span>{incidentDef(inc.id)!.title}　›</span></button>
+        {scene && <IncidentScene s={s} inc={inc} choose={choose} close={()=>setScene(false)} />}
+      </> : inc && inc.status === 'open' && (selected ?
         <div class="sc-confirm">
           <strong>{selected.label}</strong>
           {hint && <p>{hint.lines.find(l=>l.id===pending)?.text}</p>}
@@ -641,11 +662,15 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           <button disabled={!optionOpen(s,selected,R)} onClick={()=>choose(inc,selected.id)}>대응 확정</button></div>
         </div> :
         <Options s={s} inc={inc} choose={m.channel==='news'?(_,id)=>setPending(id):choose} compact />)}
-      {inc && inc.status !== 'open' && (
-        <div class="small muted">→ {incidentDef(inc.id)?.options.find((o) => o.id === inc.chosen)?.label}{inc.status === 'expired' ? ' (시한 지나 멤버가 정함)' : ''}</div>
-      )}
+      {inc && inc.status !== 'open' && incidentDef(inc.id)?.channel !== 'system' && <IncidentDone s={s} inc={inc} />}
+      {m.id.startsWith('fee:') && <FeeRows s={s} id={m.id.slice(4)} />}
     </>
   );
+}
+
+function FeeRows({ s, id }: { s: GameState; id: string }) {
+  const c = s.results.find((x) => x.id === id);
+  return c ? <ChangeRows changes={c.changes.filter((x) => x.label !== '신임')} s={s} /> : null;
 }
 
 function Options({ s, inc, choose, compact, scene }: { s: GameState; inc: Incident; choose: Choose; compact?: boolean; scene?: boolean }) {
@@ -942,14 +967,5 @@ function Card({ c, s }: { c: ResultCard; s: GameState }) {
 
 const CardBody = ResultBody;
 
-/** 사건 선택 결과: 주사위(길게) → 등급 → 결과 카드. */
-function Reveal({ c, s, onClose }: { c: ResultCard; s: GameState; onClose: () => void }) {
-  if(c.roll) return <DiceFX card={c} s={s} roll={c.roll} ms={c.work?.task==='ext_fee'&&!c.strong?DICE_SHORT_MS:DICE_MS} onDone={onClose}/>;
-  return <RelFirst key={c.id} c={c} s={s}><div class="rcard reveal g-none">
-    <div class="rc-head"><b>{c.title}</b>{c.approach&&<span class="chip">{c.approach}</span>}</div>
-    <CardBody c={c} s={s}/>
-    <button class="primary wide" onClick={onClose}>확인</button>
-  </div></RelFirst>;
-}
 
 // ── 나: 저장 파일 내보내기 · 불러오기(데이터 손실 대비, con-05-uxui §0-4) ──

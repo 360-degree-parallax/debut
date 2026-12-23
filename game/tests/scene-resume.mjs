@@ -52,7 +52,6 @@ try {
       }
       if(mode==='result'){
         s.results.push({id:'test:result',day:7,minute:600,title:'시험 결과',approach:'확인',text:'결과 글',roll:null,changes:[{label:'체력',by:18}],relationNotes:[]});
-        s.pendingResult={id:'test:result',urgent:false};
       }
       if(mode==='role'){const {openRoleMeeting}=await import('/src/core/team.ts');openRoleMeeting(s);s.phase='morning';}
       localStorage.clear();

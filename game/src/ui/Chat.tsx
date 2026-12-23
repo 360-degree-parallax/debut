@@ -6,6 +6,7 @@ import {SeriesDoor} from './Series';
 import { ChipBtn } from './LinkReply';
 import { portraitUrl, cssUrl } from './Face';
 import { withReplyFx } from '../core/link-fx';
+import { AnswerMark, answerLabel } from './incident-done';
 import { readResultLines } from './result-pref';
 import { LinkAlbum } from './LinkGallery';
 import { LinkFaces, nextUnread } from './LinkFaces';
@@ -183,7 +184,8 @@ function stepKey(e:KeyboardEvent){
   }
 }
 
-interface Bubble { key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; ai?: number }
+interface Bubble {
+  inc?: Incident; key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; ai?: number }
 
 export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, closeAlbum, embedded }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; openAlbum?: () => void; album?: boolean; closeAlbum?: () => void; embedded?: boolean }) {
   // 방금 누른 답의 반응 · 게이지 움직임(화면에서만). 반응 자체는 말풍선(line.fx)에 남음.
@@ -219,6 +221,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: t.id===ticketId ? Math.floor(t.at/1440)*1440+18*60 : l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, lineIndex: i, share: l.share, folded: isFolded }); });
   }
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
+  // DEC-213: 사건에 고른 답은 내 말풍선으로 남고, 그 아래에 두 불빛 · 바뀐 값이 붙음
+  for (const i of s.incidents) if (i.status === 'done' && i.answeredAt !== undefined && msgs.some((m) => m.incident === i.uid)) out.push({ key: i.uid + '#me', at: i.answeredAt, from: 'manager', text: answerLabel(i), inc: i });
   const aiLines = isMember(s, room) ? aiLog(s, room) : [];
   const aiShown = aiLines.length - aiHide;
   aiLines.forEach((l, i) => {
@@ -458,6 +462,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
               {b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
               <><BubbleView s={s} b={b} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />
+              {b.inc && <AnswerMark s={s} inc={b.inc} room={room} />}
               {line?.fx && b.from === 'manager' && !(fresh && typing) && <ReplyMark s={s} room={room} fx={line.fx} live={fresh} numbers={readResultLines()} />}</>}
               {b.msg && choicesFor(b.key)}
               {pendingTicket&&visibleNotes(0).length>0&&b.key===ticketId+'#0'&&<p class="sunday-inner">{ticketNarration(s).thought}</p>}

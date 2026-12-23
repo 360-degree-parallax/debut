@@ -28,7 +28,7 @@ const chipText = (x: Change, label: string, s?: GameState) => {
 };
 
 /** 변화 칩을 멤버별 한 줄로 묶음: 멤버 → 나(매니저) → 그룹 · 회사. */
-function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
+export function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) {
   if (changes.length === 0) return null;
   const rows: { who: string; id?: string; items: { x: Change; label: string }[] }[] = [];
   const put = (who: string, x: Change, label: string, id?: string) => {

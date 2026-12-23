@@ -29,6 +29,7 @@ import {PickHead} from './DayParts';
 import {WordReview} from './pulse/WordReview';
 import {WeekReaction,weekReactionReady} from './pulse/WeekReaction';
 import {StudioEvent,AfterMoment} from './WorkSummary';
+import {justAnswered} from './incident-done';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
 import {selectEvening,tonight} from '../core/studio-events';
@@ -226,7 +227,7 @@ export function DayScreen({s,run,todo,mailItem}:{s:GameState;run:Run;todo?:{key:
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" style={{'--c':colorOf(toast.room)}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
       <Pfp link who={toast.room} size={36}/><span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
     {talk&&<aside class="df-talk" aria-label={roomName(s,talk)+' 대화'}>
-      <Room key={talk} s={s} run={run} choose={(inc,opt)=>run(x=>act.choose(x,inc.uid,opt))} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>
+      <Room key={talk} s={s} run={run} choose={(inc,opt)=>{justAnswered(inc.uid);run(x=>act.choose(x,inc.uid,opt))}} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>
       <button class="df-later" onClick={()=>setTalk('')}>닫고 나중에 답하기</button>
     </aside>}
     {answering&&<aside class="df-talk" aria-label="답할 일">
