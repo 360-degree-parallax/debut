@@ -60,7 +60,7 @@ export function offerShow(s:GameState,R:Rules){
   s.inbox.push({id,day:s.day,minute:s.minute,channel:'mail',from:'system',to:'manager',text,read:false});
 }
 /** 개발자 도구(화면 시험): 공연 조건 · 곡 셋 · 잔고를 채움. today = 오늘이 공연일인 계획까지. */
-export function devShow(s:GameState,today:boolean){
+export function devShow(s:GameState,today:boolean,sell?:number,cancel?:boolean){
   s.company.debutDay??=0;
   s.group.fandom=Math.max(s.group.fandom,70);s.group.popularity=Math.max(s.group.popularity,80);
   s.company.balance=Math.max(s.company.balance,30000000);
@@ -71,5 +71,6 @@ export function devShow(s:GameState,today:boolean){
     const ids=s.members.map(m=>m.id);
     setPlan(s,{tier:1,kind:'concert',price:'normal',day:s.day,encore:`title:${s.day-1}`,
       setlist:[{song:`title:${s.day-3}`,members:ids},{song:`title:${s.day-2}`,members:ids.slice(0,2)},{song:`title:${s.day-1}`,members:ids}]});
+    if(sell!==undefined&&s.concert?.plan){s.concert.plan.bookedSell=sell;if(cancel)s.concert.plan.rescue='cancel';}
   }else if(s.concert)delete s.concert.plan;
 }

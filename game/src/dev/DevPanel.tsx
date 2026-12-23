@@ -217,6 +217,7 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'invest' }; x.company.balance = Math.min(x.company.balance, 100000); })}>회사 제안: 투자</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devShow(x, false))}>공연 시험(조건 채움)</button>
         <button disabled={!s.members.length} onClick={() => run((x) => devShow(x, true))}>공연 당일 시험</button>
+        {([['절반', 0.65], ['저조', 0.3], ['취소', 0.2]] as const).map(([k, n]) => <button key={k} disabled={!s.members.length} onClick={() => run((x) => devShow(x, true, n, k === '취소'))}>공연 당일 {k}</button>)}
         <b data-group="">사건 · 방송</b>
         <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);
