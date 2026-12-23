@@ -97,3 +97,19 @@
 .bsp-lines .warn { color: #ffc4f0; }
 .bs-bust.bsp-last { filter: brightness(.6) saturate(.7); }
 .bs-bust.bsp-hurt { filter: brightness(.75); transform: rotate(9deg); }
+
+/* 가면 노래 대결 */
+.bs .bm-card { display: block; min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: calc(var(--u) * 20); background: linear-gradient(160deg, #4b2c8c, #1d1240); box-shadow: 0 0 0 1.4px #ffffff45, 0 22px 40px #000c; }
+.bs .bm-card.on { background: linear-gradient(160deg, #4b2c8c, #1d1240); box-shadow: 0 0 0 2.6px #baffFC, 0 0 40px #baffFC60; }
+.bm-card > * { position: absolute; }
+.bm-card > b { left: 0; right: 0; bottom: 6px; text-align: center; text-shadow: 0 2px 8px #000; }
+.bm-mask { overflow: visible; pointer-events: none; }
+.bs .bm-send, .bs .bm-skip, .bs .bm-next { display: flex; flex-wrap: nowrap; margin: 0; }
+.bs .bm-send button.bs-btn, .bs .bm-skip button.bs-btn, .bs .bm-next button.bs-btn { position: static; flex: 1; width: 100%; height: 100%; margin: 0; }
+.bs-stage > .bm-beam { background: linear-gradient(var(--c), transparent); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); opacity: .35; pointer-events: none; }
+.bs-stage > .bm-face { background-size: cover; background-position: 50% 20%; }
+.bs-stage > .bm-say { animation: fade-in .3s both; }
+.bm-buzz small { display: block; font-size: .72em; color: #ffc4f0; }
+.bm-lines { overflow: auto; font-weight: 700; line-height: 1.5; }
+.bm-lines p { margin: 0 0 6px; text-shadow: 0 2px 10px #000; }
+.bs .life-acts.bm-choices button.bs-btn { position: absolute; flex: none; margin: 0; }

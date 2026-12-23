@@ -311,3 +311,13 @@ export function devSportsEnd(st: GameState, end: '금' | '은' | '동' | '꼴찌
   life.sports = life.sports.filter((e) => !e.key.startsWith('dev'));
   life.sports.push({ key: `dev.end.${st.day}`, name: S().names[0]!, day: st.day, status: 'done', members, rounds: [0, 1, 2].map((i) => i < wins), medal, hurt: end === '다침' ? members.slice(0, 1) : [], seen: false });
 }
+/** 개발자 도구(화면 시험): 녹화 · 정체가 샘 · 공개 회차 장면을 바로 띄움. */
+export function devMaskedStage(st: GameState, kind: '녹화' | '샘' | '공개', R: Rules): void {
+  const life = ensureLife(st);
+  life.masked = life.masked.filter((x) => !x.id.startsWith('mkdev'));
+  const [a, b] = st.members.map((m) => m.id);
+  const s: MaskedShow = { id: `mkdev${st.day}`, offerDay: st.day, status: 'recorded', members: [a!, b!], recordDay: st.day, airDay: st.day + L(R).masked.airLag, results: [{ member: a!, reached: 4, king: true }, { member: b!, reached: 1, king: false }], leak: null, factor: 1, seen: [] };
+  if (kind === '샘') { s.leak = { member: a!, day: st.day, choice: null }; s.seen = ['record']; }
+  if (kind === '공개') { s.status = 'aired'; s.seen = ['record']; }
+  life.masked.push(s);
+}

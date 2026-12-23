@@ -1,8 +1,7 @@
 // 탈퇴 대화 · 기사 대응 안내 · 명절 운동대회 · 복면 노래 예능 장면(DEC-093).
 // 엔진(core/exit.ts · press.ts · annual.ts)이 만든 글과 공개 값(돈)만 그린다. 라포 · 가드 · 기질 · 보컬 숫자 · 사실 여부는 쓰지 않음.
 import { vnClock } from './vn-logic';
-import { useState } from 'preact/hooks';
-import { annualView, type AnnualScene } from '../core/annual';
+import type { AnnualScene } from '../core/annual';
 import { exitView } from '../core/exit';
 import { pendingLife } from '../core/life-night';
 import { Money } from './num';
@@ -11,6 +10,7 @@ import { pressHint } from '../core/press';
 import { act, R } from '../game';
 import './life.css';
 import { SportsLive, SportsPick } from './big/Sports';
+import { MaskedScene } from './big/Masked';
 import { VnStage } from './VnStage';
 import { bondView } from '../core/bond-scenes';
 import type { VnLine } from './vn-logic';
@@ -25,7 +25,7 @@ export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   if (p.kind === 'bond') return <BondScene key={`${p.id}:${p.step ?? ''}:${p.day}`} s={s} run={run} />;
   if (p.kind === 'sportsInvite') return <SportsPick key={sceneKey(p)} s={s} sc={p} run={run} />;
   if (p.kind === 'sportsResult') return <SportsLive key={sceneKey(p)} s={s} sc={p} run={run} />;
-  return <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
+  return <MaskedScene key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
 
 /** 탈퇴 대화 줄: 「…」 또는 「이름: 「…」」로 시작하면 그 멤버의 말, 그 밖(「{이름}은 고개를 저었다」 같은 서술)은 이름표 없이 서술로. */
@@ -118,54 +118,6 @@ function ExitScene({ s, run }: { s: GameState; run: Run }) {
             </>
           )}
           {v.step === 'done' && <button class="primary wide life-ok" onClick={() => run((x) => act.life.closeExit(x))}>확인</button>}
-        </div>
-      )}
-    />
-  );
-}
-
-function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
-  const v = annualView(s, sc, R);
-  const [pick, setPick] = useState<string[]>([]);
-  const [err, setErr] = useState<string | null>(null);
-  const toggle = (id: string) => setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-(v.pick?.max ?? 1))));
-  const answer = (id: string) => run((x) => {
-    let e: string | null = null;
-    if (sc.kind === 'sportsInvite') e = act.life.sports(x, sc.e.key, id === 'go' ? pick : []);
-    else if (sc.kind === 'maskedOffer') e = act.life.masked(x, sc.s.id, id === 'go' ? pick : []);
-    else if (sc.kind === 'maskedLeak') act.life.leak(x, sc.s.id, id as 'hush' | 'ignore' | 'tease');
-    else act.life.seen(x, sc);
-    setErr(e);
-  });
-  return (
-    <VnStage state={s}
-      label={v.title}
-      modal="wide"
-      art={`annual/${sc.kind}`}
-      chapter={v.title}
-      clock={vnClock(s)}
-      lines={v.lines.map((text) => ({ who: '', name: '', text }))}
-      banner={<><p class="life-kicker">{v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
-      choices={(
-        <div class={`life-annual k-${sc.kind}`}>
-          {v.hint && <p class="hint life-hint">{v.hint}</p>}
-          {v.pick && (
-            <div class="life-pick" role="group" aria-label={`멤버 고르기(최대 ${v.pick.max}명)`}>
-              {v.pick.members.map((m) => (
-                <button key={m.id} class={`life-chip ${pick.includes(m.id) ? 'on' : ''}`} aria-pressed={pick.includes(m.id)} onClick={() => toggle(m.id)}>
-                  <b>{m.name}</b>{m.note && <small>{m.note}</small>}
-                </button>
-              ))}
-            </div>
-          )}
-          {err && <p class="err">{err === '인원' ? '너무 많이 골랐다.' : '지금은 고를 수 없다.'}</p>}
-          <div class="life-acts">
-            {v.choices.map((c, i) => (
-              <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>
-                {c.label}
-              </button>
-            ))}
-          </div>
         </div>
       )}
     />
