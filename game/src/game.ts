@@ -52,6 +52,7 @@ import { coachOff } from './core/coach';
 import { markAskResultsSeen } from './core/raising';
 import type { ReportPick, SlotId, SlotPick } from './core/model';
 import { render } from './text/josa';
+import { sitBackstage, closeShowcase, pickArticle, closeArticle } from './core/road';
 import { openingSocial, answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
   returnCall, answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
@@ -319,6 +320,12 @@ const prologueDo = (st: GameState, name: string, gender: ManagerGender, answer: 
 };
 
 export const act = logged({
+  road: { // DEC-219 「데뷔까지」
+    sit: (st: GameState, id: string) => sitBackstage(st, id, R),
+    closeShowcase: (st: GameState) => closeShowcase(st, R),
+    pickArticle: (st: GameState, art: string) => pickArticle(st, art, R),
+    closeArticle: (st: GameState) => closeArticle(st),
+  },
   // ── 창업 시작 흐름 ──
   prologue: (st: GameState, name: string, gender: ManagerGender, answer: string) => prologueDo(st, name, gender, answer),
   // ── 데뷔조 셀렉(DEC-081) ──

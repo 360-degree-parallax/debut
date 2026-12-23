@@ -598,10 +598,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(80);
     const evaluation = page.getByRole('dialog', { name: '데뷔 평가', exact: true });
     await evaluation.waitFor({ state: 'visible' });
-    await rec('압박 인기 부족 평가(대표 한마디)');
-    if ((await evaluation.getAttribute('data-eval-phase')) !== 'intro' || (await evaluation.locator('.evs-stamp').count())) errs.push('압박: 대표 첫 대사 전에 평가 결과가 공개됨');
-    await inView('압박 평가 결과 열기', '.eval-cinema .evs-intro button');
-    await evaluation.getByRole('button', { name: '결과 보기', exact: true }).click();
+    // DEC-219: 무대 5분 전 → 노래 줄 평가 → 결과. 연장 안내는 결과 화면에 함께
+    await rec('압박 무대 5분 전');
+    if ((await evaluation.getAttribute('data-eval-phase')) !== 'backstage' || (await evaluation.locator('.evs-stamp').count())) errs.push('압박: 무대 5분 전보다 평가 결과가 먼저 공개됨');
+    await evaluation.locator('[data-sit]').first().click();
+    await rec('압박 무대 5분 전 · 옆에 앉음');
+    await evaluation.locator('[data-go]').click();
+    if (await evaluation.locator('[data-skip]').count()) {
+      await rec('압박 데뷔 평가 노래');
+      await evaluation.locator('[data-skip]').click({ timeout: 2000 }).catch(() => {});
+    }
     await evaluation.locator('.evs-stamp').waitFor({ state: 'visible' });
     if ((await evaluation.getAttribute('data-eval-phase')) !== 'result' || (await evaluation.locator('.evs-stamp').innerText()).trim() !== '미달') errs.push('압박: 평가 미달 도장이 안 열림');
     await rec('압박 인기 부족 평가 도장');
@@ -615,24 +621,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await evaluation.getByRole('button', { name: '근거 닫기', exact: true }).click();
     await evaluation.locator('.evs-rows').waitFor({ state: 'hidden' });
 
-    if (await evaluation.getByRole('button', { name: '확인', exact: true }).count()) errs.push('압박: 연장 안내 전에 평가 확인 버튼이 노출됨');
-    await inView('압박 연장 안내 열기', '.eval-cinema .evs-primary');
-    await evaluation.getByRole('button', { name: '연장 안내', exact: true }).click();
-    await page.locator('.eval-cinema[data-eval-phase="extension"]').waitFor({ state: 'visible' });
-    // 장면 속성은 VN의 마지막 대사와 CG가 적용되기 전에 바뀔 수 있다.
-    const extensionArt = '.eval-cinema[data-eval-phase="extension"] [data-cut="extend"] .sl-insert img';
-    try {
-      await page.locator(extensionArt).waitFor({ state: 'visible', timeout: 5000 });
-      await page.waitForFunction(css => {
-        const img = document.querySelector(css);
-        if (!img?.complete || !img.naturalHeight || img.naturalWidth !== img.naturalHeight * 2) return false;
-        return img.decode().then(() => true, () => false);
-      }, extensionArt, { polling: 50, timeout: 5000 });
-    } catch {
-      errs.push('압박: 연장 안내 그림이 없거나 2:1 원본을 읽지 못함');
-    }
-    await rec('압박 인기 부족 평가 연장 안내');
-    await inView('압박 연장 안내 확인', '.eval-cinema .evs-primary');
+    await inView('압박 평가 확인', '.meet-road-result .evs-primary');
     await evaluation.getByRole('button', { name: '확인', exact: true }).click();
     await evaluation.waitFor({ state: 'hidden' });
   }
@@ -661,7 +650,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.mock-rows').count()) {
       if ((await page.locator('.mock-rows > div').count()) !== 2) errs.push('예보: 모의 평가 줄이 둘이 아님');
       if (/[0-9]/.test(await page.locator('.mock-rows').innerText())) errs.push('예보: 모의 평가 줄에 숫자');
-      await page.locator('.mock .primary').click().catch(() => {});
+      await page.locator('.meet-road-mock .primary').click().catch(() => {});
       await page.waitForTimeout(60);
     }
   }
@@ -1559,8 +1548,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await page.waitForTimeout(80);
     } else errs.push('편곡 뒤 역할 회의가 안 열림');
     if (await page.locator('.meet-song-parts').count()) { await rec('데뷔곡 곡 파트'); await page.locator('.ln-ok').click(); await page.waitForTimeout(80); }
+    if (await page.locator('[data-step="take-talk"]').count()) {
+      await rec('데뷔곡 녹음 · 테이크(대화)');
+      await talkThrough('take');
+    }
     if (await page.locator('[data-step="take"]').count()) {
-      await rec(await page.locator('[data-step="take"]').count() ? '데뷔곡 녹음 · 테이크(대화)' : '데뷔곡 녹음(안 열림)');
       if (await page.locator('[data-step="take"] .song-opt').count() === 2) {
         await rec('데뷔곡 녹음 · 테이크(그대로 · 한 번 더)');
         await page.locator('[data-step="take"] .song-opt').first().click();

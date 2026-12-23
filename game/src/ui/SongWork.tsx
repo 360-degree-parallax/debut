@@ -7,6 +7,7 @@ import bgmList from 'virtual:bgm';
 import { Stage, W, low, top } from './meet/Stage';
 import { Split, Wave, type Side } from './meet/Split';
 import { Lineup } from './meet/Lineup';
+import { TakeScreen } from './road/Take';
 import { songView, SONG_TEXT as T, type SongDef, type SongView } from '../core/song';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
@@ -157,11 +158,10 @@ function Parts({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
   );
 }
 
-/** 녹음 · 테이크 장면(DEC-125 ④): T01 테이크 → 이대로 / 한 번 더. 센터는 여기서 안 정함. */
+/** 녹음 · 테이크 장면(DEC-125 ④): 이야기 대사 뒤 DEC-219 녹음 화면(정리까지 한 화면). 센터는 여기서 안 정함. */
 function Take({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
+  const [heard, setHeard] = useState(false);
   const K = T.take;
-  const [err, setErr] = useState<string | null>(null);
-  const can = !!v.take?.canRetake;
   const lines: VnLine[] = [];
   const cast: VnCast[] = [];
   for (const l of K.lines) {
@@ -171,49 +171,22 @@ function Take({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
     lines.push({ who: m.id, name: m.name, text: l.text });
     if (!cast.some((c) => c.id === m.id)) cast.push({ id: m.id, kind: 'member' });
   }
-  return (
+  if (!heard && lines.length) return (
     <VnStage state={s}
       key="song-take"
       label={K.head}
       modal="wide"
       class="song-vn"
-      attrs={{ 'data-step': 'take' }}
+      attrs={{ 'data-step': 'take-talk' }}
       art="song/take"
       chapter={v.picked?.title ?? T.chapter}
       clock={vnClock(s)}
       cast={cast}
-      lines={lines.length ? lines : [{ who: 'producer', name: T.producer, text: K.centerNote }]}
-      choices={(
-        <div class="song-pick">
-          <div class="song-opts">
-            <Opt head={K.keepHead} onClick={() => run((x) => setErr(act.song.take(x, 'keep')))} rows={[{ v: K.centerNote }]} />
-            <Opt head={K.retakeHead} disabled={!can} onClick={() => run((x) => setErr(act.song.take(x, 'retake')))} rows={[{ v: can ? K.retakeNote : K.noRetake }]} />
-          </div>
-          {err && <p class="err small" role="alert">{err}</p>}
-        </div>
-      )}
+      lines={lines}
+      onFinish={() => setHeard(true)}
     />
   );
-}
-
-function Summary({ v, run }: { v: SongView; run: Run }) {
-  const S = T.summary;
-  return (
-    <MeetingScene kind="song-summary" label={S.head} name={T.producer} line={S.note} cardClass="tm-card song-card" attrs={{ 'data-step': 'summary' }}>
-      <>
-        <h2>{S.head}</h2>
-        <dl class="song-dl">
-          <div><dt>{S.song}</dt><dd>{v.picked?.title}</dd></div>
-          <div><dt>{S.arrange}</dt><dd>{v.arrange === 'revised' ? S.revised : S.original}</dd></div>
-          <div><dt>{S.firstVerse}</dt><dd>{v.firstVerse}</dd></div>
-          <div><dt>{S.ending}</dt><dd>{v.ending}</dd></div>
-          {v.extra && <div><dt>{S.extra}</dt><dd>{v.extra}</dd></div>}
-        </dl>
-        {v.rehearsalPending && <p class="muted small" data-note="rehearsal">{T.rehearsal.summaryNote}</p>}
-        <button class="primary wide tm-ok" onClick={() => run((x) => act.song.summary(x))}>{S.ok}</button>
-      </>
-    </MeetingScene>
-  );
+  return <TakeScreen s={s} v={v} run={run} />;
 }
 
 function Review({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
@@ -259,7 +232,7 @@ export function SongWork({ s, run }: { s: GameState; run: Run }) {
   if (v.stage === 'arrange' && v.picked) return <Arrange s={s} v={v} run={run} />;
   if (v.stage === 'parts') return <Parts s={s} v={v} run={run} />;
   if (v.stage === 'take') return <Take s={s} v={v} run={run} />;
-  if (v.stage === 'summary') return <Summary v={v} run={run} />;
+  if (v.stage === 'summary') return <TakeScreen s={s} v={v} run={run} />;
   if (v.stage === 'review') return <Review s={s} v={v} run={run} />;
   return null;
 }

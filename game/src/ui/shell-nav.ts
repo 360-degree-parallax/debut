@@ -25,6 +25,17 @@ export function requestShell(t: Destination): void {
   setTimeout(() => { if (pending === mine) pending = null; }, 600);
 }
 
+/** DEC-219 열흘 전: 주간표에서 빈 칸의 고르기를 그 활동 쪽에 둔 채로 엶(일정은 바꾸지 않음). 'pop' = 밖에서 · 'skill' = 넷이. */
+export type WeekPickHint = 'pop' | 'skill';
+export const WEEK_PICK_EVENT = 'debut:week-pick';
+let hint: WeekPickHint | null = null;
+export function askWeekPick(k: WeekPickHint): void {
+  hint = k;
+  window.dispatchEvent(new Event(WEEK_PICK_EVENT));
+  setTimeout(() => { hint = null; }, 600);
+}
+export const takeWeekPick = (): WeekPickHint | null => { const k = hint; hint = null; return k; };
+
 /** 받을 수 있는 요청만 꺼내 fn에 넘김. 마운트 때 이미 쌓인 요청도 한 번 받음. */
 export function useShellRequest<T extends Destination>(kinds: readonly T[], fn: (t: T) => void): void {
   const latest = useRef(fn);

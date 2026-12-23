@@ -57,6 +57,8 @@ export interface FeedRules {
   curve: { hours: number; power: number };
   buzz: { base: number; perFandom: number; perPopularity: number; tag: Record<BuzzTag, number>; criticPerOpinion: number };
   official: { good: { fandom: number; popularity: number }; tiredBright: { opinion: number }; tiredUpdate: { opinion: number } };
+  /** DEC-219 첫 기사 사진: 공식 글 좋은 반응(official.good)을 한 번. mult = 좋아요 배율 */
+  article: { mult: number };
   review: {
     draftEveryDays: number; okRapport: number; okChemi: number; fixRapport: number; fixPopularity: number; okPopularity: number; streakPhotos: number; blockGuard: number; blockGuardPerRecent: number;
     blockMotivation: number; censorBlocks: number; censorWindow: number; censorOpinion: number; riskyOpinion: number; riskyMental: number; autoOpinionMult?: number;
@@ -475,6 +477,22 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   }
   feedRelease(st, R); // 지금 올리는 글이면 바로, 예약이면 시각이 지난 뒤
   return null;
+}
+
+/**
+ * DEC-219 첫 기사 사진: 고른 사진을 지금 공식 글로 올림. 하루 한 번인 공식 글 몫(officialDay)은 쓰지 않음.
+ * 반응 · 보상은 공식 글 좋은 반응과 같고, 어느 사진을 골라도 같다.
+ */
+export function postArticle(st: GameState, R: Rules, art: string, tone: ToneId = 'bright'): string {
+  const v = vars(st, null);
+  const lines = hpick(D.comments.good!, `${st.day}|article|${art}`).map((l) => fill(l, v));
+  const post = addPost(st, R, {
+    at: abs(st), material: `article:${art}`, kind: 'official', author: 'official', photo: D.photos.group,
+    text: fill(hpick(D.official[tone], `${seedKey(st)}|article`), v), likes: 0, lines, signal: 'official_good', sigId: sigIdOf('official_good', st.day, []),
+    rx: { pending: true, kind: 'official_good', who: [], mult: R.feed.article.mult, subjects: { photo: st.members.map((m) => m.id), pointed: [], author: null, scope: 'group' } },
+  });
+  feedRelease(st, R);
+  return post.id;
 }
 
 /**
