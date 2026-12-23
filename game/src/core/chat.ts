@@ -22,6 +22,7 @@ import { featureOpen } from './opening';
 import { band3, relScore, stage } from './relations';
 import { Rng, hashStr } from './rng';
 import {phoneScript,callPartner,callNext,phoneReady} from './phone-script';
+import {callCards,cardReply} from './call-cards';
 import { render } from '../text/josa';
 import { alumniTpl } from './alumni-chat';
 import { followDraw, followTpl } from './followup';
@@ -1170,10 +1171,31 @@ export function callOptions(st: GameState, R?: Rules): { id: string; label: stri
     return redial.length?redial:[{id:'end',label:CHAT.notes.callEnd!}];
   }
   const def = c && activeScript(c);
-  return def ? def.choices.map((r, i) => ({ id: r.id ?? `r${i}`, label: r.label })) : [];
+  if (!def) return [];
+  const base = def.choices.map((r, i) => ({ id: r.id ?? `r${i}`, label: r.label }));
+  // DEC-216: 오늘 한 활동 · 매니저 능력이 카드로 더해짐(잠긴 카드는 고를 수 없어 여기 없음)
+  return R ? [...base, ...callCards(st, c, R).flatMap((x) => x.kind === 'locked' ? [] : [{ id: x.id, label: x.label }])] : base;
 }
 
 export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
+  const c = liveCall(st);
+  if (!c) return false;
+  const rel = () => { const r = st.rel.mgr[c.member]; return { c: r?.chemi ?? 0, r: r?.rapport ?? 0, g: r?.guard ?? 0 }; };
+  const was = rel(), xp = { ...st.manager.xp };
+  if (!chooseCallOne(st, optId, R)) return false;
+  // 통화 화면이 보여 줄 바뀐 값. 첫 주 전화의 중간 답(ride · cover)은 끝이 아니라 적지 않음.
+  if (st.chat?.call?.id === c.id && st.chat.call.status === 'done') {
+    const now = rel(), d = (a: number, b: number) => Math.round((a - b) * 10) / 10;
+    const skill = Object.keys(st.manager.xp).find((k) => (st.manager.xp[k] ?? 0) > (xp[k] ?? 0));
+    st.chat.call.gain = {
+      c: d(now.c, was.c), r: d(now.r, was.r), g: d(now.g, was.g),
+      ...(optId.startsWith('act:') ? { card: 'activity' as const } : optId.startsWith('skill:') ? { card: 'ability' as const } : {}),
+      ...(skill ? { skill: { id: skill, from: xp[skill] ?? 0, to: st.manager.xp[skill]! } } : {}),
+    };
+  }
+  return true;
+}
+function chooseCallOne(st: GameState, optId: string, R: Rules): boolean {
   const ch = st.chat;
   const c = liveCall(st);
   if (!ch || !c) return false;
@@ -1181,11 +1203,14 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   if (isTutCall(c.script)) return redialOptions(st).length?redialPick(st,optId):optId==='end'&&tutCallEnd(st);
   const def = activeScript(c)!;
   const idx = def.choices.findIndex((r, i) => (r.id ?? `r${i}`) === optId);
-  const r = def.choices[idx];
+  const extra = idx < 0 ? cardReply(st, c, optId, R) : null;
+  const r = extra?.reply ?? def.choices[idx];
   const t = ch.threads.find((x) => x.id === c.thread);
   if (!r || !t) return false;
-  // Only the words actually heard belong in the call log.
-  if(optId==='listen')t.lines.splice((c.cursor??0)+2);
+  // 급한 전화는 말이 끝나기 전에 고를 수 있음: 들은 말만 기록에 남김
+  if (c.urgent && c.cursor !== undefined) t.lines.splice(c.cursor + 2);
+  else if (c.urgent) t.lines.splice(2);
+  if (extra?.card.kind === 'activity') ch.cardLog = [...(ch.cardLog ?? []), { key: extra.card.key, day: st.day }].slice(-24);
   const at = (t.lines.at(-1)?.at ?? absNow(st)) + 1;
   t.lines.push({ at, from: 'manager', text: r.label });
   if (r.say) voice(st, c.member, r.say, t.vars, `${c.id}:end`, R).forEach((x, i) => t.lines.push({ at: at + 1 + i, from: c.member, text: x }));
@@ -1193,7 +1218,7 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   t.chosen.push(optId);
   t.turn = -1; t.status = 'done';
   applyChatEffects(st, `chat:${c.id}:${optId}`, [c.member], choiceEffects(r.eff, C(R).effectScale), R,c.other);
-  const next=callNext(c,idx);
+  const next=extra?undefined:callNext(c,idx);
   if(next&&next[1]) (ch.phoneFollow??=[]).push({day:st.day+1,id:c.id,room:c.member,manager:next[0]??undefined,
     text:next[1].replaceAll('{상대}',callPartner(st,c))});
   addResult(t, at + 6, payTalk(st, R, { key: `chat:${c.id}:${optId}`, talkId: c.id, label: r.label, meta: rewardOf({ key: `call:${def.id}:${optId}`, label: r.label, kind: 'call', topic: def.id, tone: r.tone, eff: r.eff, inline: r.skill || r.rel || r.try ? { skill: r.skill, rel: r.rel, try: r.try } : undefined }, R), targets: [c.member] }));

@@ -119,14 +119,6 @@ export function phoneScript(c:ChatCall,base:CallDef):CallDef{
    choices[1]={label:labels[1],say:b,rel:{c:2},eff:{mo:1}};
  }
  if(c.script==='call_cant_sleep')choices[1]={label:labels[1],say:b,rel:{c:1}};
- if(c.script==='call_night_talk'&&c.cursor===1){
-   choices.push({id:'listen',label:'응. 나 듣고 있어.',rel:{c:1},skill:'mind',say:{
-     T01:'…그럼 잠깐만요. 저 불 하나만 꺼지면 들어갈게요.',
-     T02:'저 실은 아직 밖이에요. 잠깐만 이러고 있어도 돼요?',
-     T03:'…네. 저 방금 그 말 좀 듣고 싶었어요.',
-     T20:'…형이 옆에 와서 앉았어요. 같이 있어도 돼요?',
-   }[c.member]!});
- }
  return {...base,lines,choices,missed};
 }
 export function callNext(c:ChatCall,i:number){

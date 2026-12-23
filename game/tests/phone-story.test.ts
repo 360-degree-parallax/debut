@@ -33,16 +33,17 @@ it('preserves the caller, incident and followup across saves',()=>{
  expect(next).toHaveLength(1);
  expect(next[0]!.lines[0]!.text).toContain('승재 형');
 });
-it('keeps only heard lines when speaking before the end',()=>{
+it('offers 「응. 나 듣고 있어.」 as the mind level 2 card, not as a mid-call answer',()=>{
  const s=incoming('call_night_talk');
  answerCall(s,R);
- expect(chooseCall(s,'listen',R)).toBe(false);
  s.chat!.call!.cursor=1;
- expect(callOptions(s,R).some(x=>x.id==='listen')).toBe(true);
- expect(chooseCall(s,'listen',R)).toBe(true);
+ expect(callOptions(s,R).map(x=>x.label)).not.toContain('응. 나 듣고 있어.');
+ s.manager.xp.mind=R.skillLevels[1]!;
+ expect(callOptions(s,R).map(x=>x.id)).toContain('skill:mind');
+ expect(chooseCall(s,'skill:mind',R)).toBe(true);
  const t=s.chat!.threads.at(-1)!;
- expect(t.lines.filter(l=>l.from==='T03')).toHaveLength(3);
- expect(chooseCall(s,'listen',R)).toBe(false);
+ expect(t.lines.some(l=>l.from==='T03'&&l.text==='…네. 저 방금 그 말 좀 듣고 싶었어요.')).toBe(true);
+ expect(chooseCall(s,'skill:mind',R)).toBe(false);
 });
 it('keeps a missed safety call actionable after save and another call',()=>{
  const s=incoming('call_urgent');
