@@ -84,7 +84,7 @@ describe('그 활동의 날', () => {
     const s = game();
     s.albumShelf = [entry(1), entry(2)];
     expect(albumDays(s, R, s.albumShelf[0]!)).toEqual([{ day: 20, kind: 'release' }]);
-    const rank = { cycle: 2, week: 1, day: 47, rank: 1, teams: 20, top: [], nominee: true, win: true, easy: false, words: { album: 'mid', broadcast: 'mid', music: 'mid', vote: 'mid' }, seen: true };
+    const rank = { cycle: 2, week: 1, day: 47, rank: 1, teams: 20, top: [], nominee: true, win: true, easy: false, words: { album: 'mid' as const, broadcast: 'mid' as const, music: 'mid' as const, vote: 'mid' as const }, seen: true };
     s.trophies = { kept: [{ trophy: { id: 'first_win', kind: 'first_win', day: 47, cycle: 2, ref: 'rank:2:1' }, replay: { kind: 'rank', rank } }] };
     expect(albumDays(s, R, s.albumShelf[0]!)).toHaveLength(1);
     expect(albumDays(s, R, s.albumShelf[1]!)).toMatchObject([{ kind: 'release' }, { day: 47, kind: 'win', trophy: 'first_win', first: true }]);
