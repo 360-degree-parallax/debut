@@ -80,7 +80,8 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   if (back) return <Backstage s={s} run={run} name={v.name} done={() => setBack(false)} />;
 
   const T = ROAD.eval;
-  const need = points(e.target, R);
+  const pt = (v: number) => points(v, R).toLocaleString('ko-KR');
+  const need = pt(e.target);
   if (!over) {
     const slot = slots[at]!, m = s.members.find((x) => x.id === slot.member);
     const part = (at + 1) / (stop + 1); // 마지막 칸에서 정확히 엔진 값
@@ -94,7 +95,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
         <button type="button" class="rd-next" data-next aria-label={T.next} style={top(0, 0, 993, 386)} onClick={next} />
         <p class="rd-partname" style={top(560, 24)}>{slotName(s, slot.key)}</p>
         <h2 class="rd-name" style={top(560, 60, 396)}>{m?.name}</h2>
-        <p class="rd-stat" style={top(560, 122, 392)}><span>{T.skill}</span><b>{points(skill, R)}</b></p>
+        <p class="rd-stat" style={top(560, 122, 392)}><span>{T.skill}</span><b>{pt(skill)}</b></p>
         <span class="rd-bar" style={{ ...top(560, 188, 392, 16), '--c': '#a26bff' } as never}><i style={{ width: `${(skill / top1) * 100}%` }} /><u style={{ left: `${(e.target / top1) * 100}%` }} /></span>
         {e.stage && <>
           <p class="rd-stat pop" style={top(560, 214, 130)}><span>{T.pop}</span><b>{Math.round(pop)}</b></p>
@@ -108,9 +109,9 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
 
   const ext = v.extension;
   const prev = (s.opening?.evals ?? []).filter((x) => x.debut && x.day < e.day).at(-1);
-  const moved = prev && prev.target !== e.target ? render(T.moved, { n: String(points(prev.target, R)), m: String(need) }) : null;
+  const moved = prev && prev.target !== e.target ? render(T.moved, { n: pt(prev.target), m: need }) : null;
   const movedPop = prev?.stage && e.stage && prev.stage.target !== e.stage.target ? `${PRESSURE_TEXT.evalStage.label} ${render(T.moved, { n: String(prev.stage.target), m: String(e.stage.target) })}` : null;
-  const ceo = v.pass || !ext ? v.ceoLine.text : ext.short > 0 ? LINES.debutShort.replace('{n}', String(points(ext.short, R))) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail;
+  const ceo = v.pass || !ext ? v.ceoLine.text : ext.short > 0 ? LINES.debutShort.replace('{n}', pt(ext.short)) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail;
   const todo = v.pass ? [] : [
     ...(weak ? [render(T.weak, { 축: slotName(s, weak.key) })!] : []),
     ...(popShort ? [T.seats, ...(PRESSURE_TEXT.evalStage.how ? [PRESSURE_TEXT.evalStage.how] : [])] : []),
@@ -122,7 +123,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   };
   const ratio = e.stage ? Math.min(1, e.stage.value / Math.max(1, e.stage.target)) : 1;
   const values = <>
-    <span>{T.skill} <b class={skillShort ? 'bad' : ''}>{points(e.avg, R)}</b> / {need}</span>
+    <span>{T.skill} <b class={skillShort ? 'bad' : ''}>{pt(e.avg)}</b> / {need}</span>
     {e.stage && <span>{T.pop} <b class={popShort ? 'bad' : ''}>{e.stage.value}</b> / {e.stage.target}</span>}
   </>;
   const movedLine = [moved, movedPop].filter(Boolean).join(' · ');
@@ -155,7 +156,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
       <Track s={s} slots={slots} y={v.pass ? 306 : 292} h={v.pass ? 48 : 60} p={weak ? midOf(slots, stop) : 1} weak={weak?.key} head />
       {details && <div class="rd-details evs-details" id="eval-detail" style={low(40, 96, 290, 560)}>
         <dl class="evs-rows">
-          {v.rows.map((r, i) => <div key={r.label}><dt>{r.label}</dt><dd>{i < 2 ? points(Number(r.value), R) : r.value}</dd></div>)}
+          {v.rows.map((r, i) => <div key={r.label}><dt>{r.label}</dt><dd>{i < 2 ? pt(Number(r.value)) : r.value}</dd></div>)}
         </dl>
         {v.drill && <p><b>{v.drill.head}</b> {v.drill.text}</p>}
         {(() => { const x = ST.exam.find((q) => q.id === (e.sat ?? s.members[0]?.id)); const who = s.members.find((m) => m.id === x?.id); return x && who ? <p><b>{who.name}</b>　{v.pass ? x.pass : x.fail}</p> : null; })()}

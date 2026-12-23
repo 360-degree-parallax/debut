@@ -37,7 +37,7 @@ export function Showcase({ s, t, run, label, ok }: { s: GameState; t: ShowDay; r
         {fan > 0 && <p data-gain="fandom"><span>{M.fandom}</span><b>+{fan}</b></p>}
         {pop > 0 && <p data-gain="popularity" class={fan > 0 ? 'sub' : ''}><span>{M.pop}</span><b>+{pop}</b></p>}
       </div>
-      <Track s={s} slots={songSlots(s)} y={down ? 326 : 306} h={down ? 46 : 62} />
+      <Track s={s} slots={songSlots(s)} y={down ? 320 : 298} h={down ? 44 : 60} />
       <button type="button" class="m-go" data-go style={top(736, 398, 217)} onClick={() => run((x) => act.road.closeShowcase(x))}>{ok}</button>
     </Stage>
   );
