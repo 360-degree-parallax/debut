@@ -12,7 +12,7 @@ export const LINK_ROOM_EVENT = 'debut:link-room';
 export const requestLinkRoom = (room: string) =>
   window.dispatchEvent(new CustomEvent<string>(LINK_ROOM_EVENT, { detail: room }));
 
-export type MenuId = ShellTarget | 'attend' | 'records' | 'trend' | 'cash';
+export type MenuId = ShellTarget | 'attend' | 'record' | 'cash';
 
 type Destination = ShellTarget | "home" | "menu" | "resources" | "showPhoto" | "settings";
 let pending: { t: Destination } | null = null;
@@ -52,9 +52,19 @@ export function menuItems(s: GameState): MenuItem[] {
   const gate = pulseLock(s);
   return [
     { id: 'weekly', label: '주간표', locked: false },
-    { id: 'records', label: '업무 기록', locked: false },
-    { id: 'trend', label: '최근 7일', locked: false },
+    { id: 'record', label: '팀 기록', locked: false }, // DEC-225: 업무 기록 · 최근 7일 · 목표 · 재화를 하나로
     { id: 'pulse', label: 'PULSE', locked: !!gate, lockNote: gate ?? undefined },
     ...(paidMode() ? [] : [{ id: 'attend' as const, label: '출석', locked: false }]),
   ];
 }
+
+/** 주간표를 열면서 고를 칸을 미리 정함(회의실 · 팀 기록). 주간 블록이 마운트 때 한 번 가져감. */
+export type WeekPickHint = 'pop' | 'skill' | { day: number; act: string };
+export const WEEK_PICK_EVENT = 'debut:week-pick';
+let hint: WeekPickHint | null = null;
+export function askWeekPick(k: WeekPickHint): void {
+  hint = k;
+  window.dispatchEvent(new Event(WEEK_PICK_EVENT));
+  setTimeout(() => { hint = null; }, 600);
+}
+export const takeWeekPick = (): WeekPickHint | null => { const k = hint; hint = null; return k; };

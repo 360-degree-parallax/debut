@@ -13,7 +13,7 @@ import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
-import { MemberCards, MemberBig, TeamTakes, TeamProfile, TeamCompare, TeamGoals, TeamRes } from './TeamMembers';
+import { MemberCards, MemberBig, TeamTakes, TeamProfile, TeamCompare } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
 import { TeamWork, type WorkTab } from './TeamWork';
@@ -38,13 +38,13 @@ function stackFor(w: TeamWant): TeamView[] {
     case 'road': return at('road');
     case 'records': return at('road', 'records');
     case 'work': return at('company', 'work');
-    case 'goals': return at('members', 'goals');
+    case 'manager': return at('company', 'desk');
     case 'company': return at('company');
     default: return at('members');
   }
 }
 
-export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{resourceFrom?:object|null;leaveResources?:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
+export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
   const [work,setWork]=useState<WorkTab>('tasks');
   const [settings,show]=useState(false);
@@ -68,12 +68,12 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
     });
   },[stack]);
   const go=(k:string,id?:string,page:TeamPage=view.page)=>{
+    if(k==='goals'){openPlan();return} // DEC-225 「이번 달 목표」는 팀 기록의 일정으로
     remember();
     show(false);
     setStack(page===view.page?[...stack,{page,k,id}]:[root(page),{page,k,id}]);
   };
   const back=()=>{
-    if(resourceFrom&&view.k==='resources'){setStack([root('members')]);leaveResources?.();return;}
     restore.current=true;
     setStack(stack.length>1?stack.slice(0,-1):[root(view.page)]);
   };
@@ -81,10 +81,6 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
   const nav:TeamNav={go,back};
   const change=(page:TeamPage)=>{remember();show(false);verify(false);setStack([root(page)])};
   const tabs=useTabs<TeamPage>(PAGES,view.page,change);
-  useLayoutEffect(()=>{
-    if(!resourceFrom)return;
-    show(false);verify(false);setStack([root('members'),{page:'members',k:'resources'}]);
-  },[resourceFrom]);
   useLayoutEffect(()=>{
     if(!want)return;
     show(false);verify(false);setStack(stackFor(want));
@@ -100,8 +96,6 @@ export function MePane({resourceFrom,leaveResources,s,run,load,dev,reset,goHome,
       case 'members:takes': return <TeamTakes s={s} id={id} nav={nav} pick={replace} home={goHome}/>;
       case 'members:profile': return <TeamProfile key={id} s={s} id={id} run={run} nav={nav} goRoom={goRoom}/>;
       case 'members:compare': return <TeamCompare s={s} run={run} nav={nav} focus={focus} choose={choose}/>;
-      case 'members:goals': return <TeamGoals s={s} nav={nav} openWeek={openWeek}/>;
-      case 'members:resources': return <TeamRes s={s} back={back} company={()=>change('company')} members={()=>change('members')} manager={()=>go('desk',undefined,'company')}/>;
       case 'rel:root': return <TeamRelMap s={s} nav={nav} openCompany={()=>go('co')}/>;
       case 'rel:pair': return <TeamPair key={id} s={s} id={id} openWeek={openWeek}/>;
       case 'rel:mgr': return <TeamMgr s={s} id={id} nav={nav}/>;

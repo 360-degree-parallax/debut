@@ -1,49 +1,23 @@
-import { ResultBlocks } from './DayHand';
-import { StudioLog } from './Studio';
-import {WeekendShelf} from './WeekendShelf';
-import {dailyAfter, readAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
-import {busyForExtras,hasDailyContact,quietMoment} from '../core/daily-rhythm';
+import {dailyAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
 import { useMemo } from 'preact/hooks';
 import { DiceFX } from './RevealFX';
-import { GrowthSheet } from './WeekGrowth';
 import {DormStoryBody} from './DormStoryArt';
-import { PracticeStill } from './StoryStill';
 import { answerStory, openEvening, selectEvening, tonight } from '../core/studio-events';
 import './studio-events.css';
 import {DuoResult} from './Duo';
-import {secondPracticeLog,afternoonLog} from '../core/day2-practice';
-import {PracticeGains} from './PracticeResult';
-import {cameraLog,thirdAfternoon} from '../core/day3-practice';
-import {timetable} from '../core/week-grid';
-import {practiceLog} from '../core/day1-practice';
-import {CashFlow} from './CashFlow';
-import {personalDay} from '../core/week-plan';
-import { tryStartDay } from './vigor-store';
-import {EndDaySheet} from './EndDaySheet';
-import {endDayItems} from '../core/end-day';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import { RULES as R } from '../core/config';
-import { arrived } from '../core/chat';
-import { WordReview } from './pulse/WordReview';
-import { dueReviews } from '../core/wordReview';
 import { pulseView } from '../core/feed';
-import { waitingRoom } from '../core/firstweek';
 import { GRADE_NAME } from '../core/judge';
 import type { GameState, ResultCard } from '../core/model';
-import { NightAudience } from './NightAudience';
-import { nightView } from '../core/today';
 import { workKinds } from '../core/work-receipt';
 import { bodyStillPath } from './bodyPath';
 import { MemberFace, portraitUrl } from './Face';
 import { ResultBody } from './ResultCard';
-import { followerChange, cashToday, completed, failed, kindOf, workLines } from './work-summary';
+import { completed, failed, kindOf, workLines } from './work-summary';
 import './work-summary.css';
-import { SKILL_LABEL } from '../core/labels';
-import { displayChange } from '../core/points';
-import { skillDetail } from './practice-result';
-import { WeeklyReview } from './Review';
 import './report-a.css';
 import { faceArt } from './new-art';
 
@@ -189,46 +163,4 @@ export function StudioEvent({s,run}:{s:GameState;run:Run}){
       </>}
   </section>;
   return card;
-}
-
-/** 오른쪽 위 메뉴의 「업무 기록」 · 「최근 7일」, 상단 금액의 통장(DEC-213: 오늘의 정산을 없애고 옮긴 것). */
-export function DayRecords({s,run,kind,close,member}:{s:GameState;run:Run;kind:'records'|'trend'|'cash';close:()=>void;member:(id:string)=>void}){
-  const cards=completed(s), cash=cashToday(s), night=nightView(s,R), off=personalDay(s);
-  const notes=cards.filter(c=>c.relationNotes.length||kindOf(c)==='care_talk'), last=notes.at(-1);
-  const personal=(half:string)=>s.studio?.personal?.[s.day%7+'-'+half]??'개인 시간';
-  const camera=s.day===2&&s.studio?.checkIn?.day===2?s.studio.checkIn:undefined;
-  const w=s.studio;
-  return <Sheet title={kind==='trend'?'최근 7일':kind==='cash'?'회사 통장':off?'오늘의 개인 일정':'오늘의 업무 기록'} close={close}>
-    {kind==='trend'?<NightAudience s={s}/>:kind==='cash'?<>
-      <CashFlow s={s}/>
-      <div class="ws-row">시작 잔액<b>{won(cash.start)}</b></div>
-      {cash.entries.map((e,i)=><Row key={i} label={e.label} value={e.by} unit="원"/>)}
-      <Row label="오늘 통장 변동" value={cash.total} unit="원"/>
-      <div class="ws-row">현재 잔액<b>{won(s.company.balance)}</b></div>
-      <small>하루를 마친 뒤 나가는 고정비는 아직 포함되지 않았어요.</small>
-    </>:<>
-      {s.firstWeek08&&s.day<3&&<PracticeGains s={s}/>}
-      <DuoResult s={s}/>
-      {last&&<p>{last.relationNotes[0]??last.title}</p>}
-      {off?<p>{'오전 '+personal('am')+'　·　오후 '+personal('pm')}</p>:cards.length?cards.map(c=>kindOf(c)
-        ? <WorkResult key={c.id} s={s} c={c} run={run} member={member} history/>
-        : <ResultBlocks key={c.id} s={s} rows={[{id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,top:c.changes.filter(x=>x.label!=='신임'),more:0}]}/>):<p>오늘은 진행한 업무가 없어요.</p>}
-      {camera?.cameraRow!==undefined&&camera.answer&&<details class="ws-link"><summary>단체 인사 · 대화 다시 읽기</summary>
-        <div class="practice-recap">{timetable(s.studio!.jobs,R).flatMap(row=>{
-          const at=R.dayStartMinute+row.start;
-          return row.index===camera.cameraRow?cameraLog(s,at,camera.answer):row.half==='pm'?thirdAfternoon(s,row.job,at):[];
-        }).map((line,i)=><p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}</p>)}</div></details>}
-      {s.day===1&&s.firstWeek08?.day2==='afternoon'&&<details class="ws-link"><summary>오늘의 연습 · 대화 다시 읽기</summary>
-        <div class="practice-recap">{[...secondPracticeLog(s,R.dayStartMinute),
-          ...(s.studio?.jobs??[]).flatMap(j=>afternoonLog(s,j,R.dayStartMinute+R.hand.slotMinutes.am))].map((line,i)=>
-          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}{!line.who && <PracticeStill day={s.day} text={line.text}/>}</p>)}</div></details>}
-      {s.day===0&&s.firstWeek08?.practiceAnswer&&<details class="ws-link"><summary>첫 합동 연습 · 대화 다시 읽기</summary>
-        <div class="practice-recap">{practiceLog(R.dayStartMinute,s.manager.name,s.firstWeek08.practiceAnswer).map((line,i)=>
-          <p key={i}>{line.who&&<b>{clock(line.at)}　{line.who}</b>}{line.text}{!line.who && <PracticeStill day={s.day} text={line.text}/>}</p>)}</div></details>}
-      {w&&w.week===Math.floor(s.day/7)&&s.day%7>=4&&<GrowthSheet s={s} w={w} final/>}
-      {night.note&&<p>{night.note}</p>}
-      {s.studio?.started===s.day&&<StudioLog s={s}/>}
-      <NightAudience s={s}/>
-    </>}
-  </Sheet>;
 }

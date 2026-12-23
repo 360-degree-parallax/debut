@@ -1,8 +1,9 @@
+import {takeWeekPick,WEEK_PICK_EVENT} from './shell-nav';
 // 주간 일정 두 화면(DEC-196, 2026-12-22 사용자 확정): 일주일 보기 · 활동 고르기. 개인 연습 설정 · 주말 고르기.
 // 규칙은 core/week-blocks.ts(블록 → 실제 날짜 칸), 예상은 core/week-preview.ts(성공 가정, 저장 안 바꿈). 화면은 고른 것을 보여 주고 저장만 부른다.
 import {createContext} from 'preact';
 import type {ComponentChildren} from 'preact';
-import {useContext,useState} from 'preact/hooks';
+import {useEffect,useContext,useState} from 'preact/hooks';
 import {R,F} from '../game';
 import type {GameState} from '../core/model';
 import {pairKey} from '../core/model';
@@ -75,12 +76,26 @@ export function WeekBlocks(p:WeekBlocksProps){
   const [placed,setPlaced]=useState(-1);
   const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
   const [block,openBlock]=useState(-1);
+  // 다른 화면(팀 기록 · 회의실)이 「이 날, 이 활동」을 골라 둔 채로 열 때
+  const [want,setWant]=useState<string>();
+  useEffect(()=>{
+    const take=()=>{
+      const k=takeWeekPick();
+      if(!k)return;
+      const open=BLOCKS.map((_,b)=>({b,v:blockView(s,w,R,b)})).filter(x=>!x.v.past&&!x.v.fixed);
+      const to=typeof k==='object'?open.find(x=>x.b===k.day):open.find(x=>x.v.empty>0)??open[0];
+      if(!to)return;
+      setWant(typeof k==='object'?k.act:k==='pop'?'letter':'joint');openBlock(to.b);
+    };
+    window.addEventListener(WEEK_PICK_EVENT,take);take();
+    return ()=>window.removeEventListener(WEEK_PICK_EVENT,take);
+  },[s,w]);
   const [weekendDay,openWeekend]=useState<number|null>(null);
   const [error,setError]=useState('');
   const [help,setHelp]=useState(false);
   useBack('today',block>=0?()=>openBlock(-1):weekendDay!==null?()=>openWeekend(null):undefined,3);
-  if(block>=0)return <WeekPick s={s} w={w} b={block} back={()=>openBlock(-1)}
-    assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);openBlock(-1);return ''}}/>;
+  if(block>=0)return <WeekPick s={s} w={w} b={block} want={want} back={()=>{setWant(undefined);openBlock(-1)}}
+    assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setWant(undefined);setPlaced(block);put(r.next);openBlock(-1);return ''}}/>;
   const we=p.weekend,slot=we?.slots.find(x=>x.day===weekendDay);
   if(we&&slot)return <WeekendPicker slot={slot} options={we.options(slot.day)} plan={id=>we.plan(slot.day,id)} back={()=>openWeekend(null)}/>;
 

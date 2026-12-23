@@ -209,7 +209,13 @@ async function closePlace(page) {
   return true;
 }
 async function openRes(page) { await page.locator('[data-home-res]>:first-child:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
-async function closeRes(page) { if(await page.locator('.team-resources').count()){await page.locator('.team-resources button',{hasText:'돌아가기'}).click(); await page.waitForTimeout(60); } }
+// DEC-225: 재화 · 능력치는 「팀 기록」의 통장, 목표 줄은 일정
+async function closeRes(page) { for (let i = 0; i < 4 && await page.locator('dialog.tr[open]').count(); i++) { await page.locator('dialog.tr .tr-sheet-head>button:visible, dialog.tr .tr-back:visible').last().click(); await page.waitForTimeout(60); } }
+async function openPlan(page) {
+  await page.locator('[data-home-menu]:visible,[aria-label="전체 메뉴"]:visible').first().click();
+  await page.locator('[data-full-menu] [data-menu=record]').click();
+  await page.locator('dialog.tr [data-lane=plan]').click(); await page.waitForTimeout(80);
+}
 const reviewBack = '.home-a [data-review] .rc-back';
 async function hearCall(page) {
   for(let i=0;i<60;i++){
@@ -579,11 +585,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     };
     await dev(page, '압박: 데뷔 목표(인기 줄)');
     await homeBack(page);
-    await openRes(page); // 홈 A: 본업 평균 · 인기 · 다음 문은 재화 · 능력치 시트 안
-    const goalPop = (await page.locator('.hm-goal p', { hasText: '인기' }).count()) > 0;
+    await openPlan(page); // 본업 평균 · 인기 · 다음 문은 팀 기록의 일정
+    const goalPop = (await page.locator('.tm-goal-now p', { hasText: '인기' }).count()) > 0;
     if (!goalPop) errs.push('압박: TEAM 목표 줄에 인기 기준이 안 보임');
-    if (!(await page.locator('.hm-goal .st-meter').count())) errs.push('인지도 문: 재화 시트에 「다음 문」 막대가 안 보임');
-    else if (!(await page.locator('.hm-goal .st-meter i').count()) || ((await page.locator('.hm-goal .st-meter').first().textContent()) ?? '').trim()) errs.push('인지도 문: 막대 칸이 없거나 칸에 글자가 있음(숫자 노출?)');
+    if (!(await page.locator('.tm-goal-now .st-meter').count())) errs.push('인지도 문: 재화 시트에 「다음 문」 막대가 안 보임');
+    else if (!(await page.locator('.tm-goal-now .st-meter i').count()) || ((await page.locator('.tm-goal-now .st-meter').first().textContent()) ?? '').trim()) errs.push('인지도 문: 막대 칸이 없거나 칸에 글자가 있음(숫자 노출?)');
     await rec(goalPop ? '압박 TEAM 목표 줄(인기)' : '압박 TEAM 목표 줄(인기 안 보임)');
     await closeRes(page);
     await dev(page, '압박: 대표 경고');
@@ -641,15 +647,15 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await dev(page, '압박: 데뷔 목표(인기 줄)');
     await dev(page, '예보: ↓ (인기 평평)');
     await homeBack(page);
-    await openRes(page); // 홈 A: 예보 꼬리표는 재화 시트의 목표 줄 옆
-    const tag = page.locator('.pane-me .fc-tag.fc-down');
+    await openPlan(page); // 예보 꼬리표는 팀 기록 일정의 목표 칸
+    const tag = page.locator('.tr-plan .fc-tag.fc-down');
     if (!(await tag.count())) errs.push('예보: 재화 시트 인기 줄 옆에 ↓ 꼬리표가 안 보임');
     await rec(await tag.count() ? 'TEAM 예보(↓ 꼬리표)' : 'TEAM 예보(꼬리표 안 보임)');
     if (await tag.count()) {
       await tag.first().click(); await page.waitForTimeout(40);
       if (!(await page.locator('.fc-hint').count())) errs.push('예보: 꼬리표를 눌러도 도움말 한 줄이 안 열림');
       await rec('TEAM 예보(도움말 한 줄)');
-      const txt = await page.locator('.pane-me .fc').first().innerText();
+      const txt = await page.locator('.tr-plan .fc').first().innerText();
       if (/[0-9]|%/.test(txt)) errs.push(`예보: 꼬리표에 숫자 · 퍼센트 — ${txt}`);
     }
     await closeRes(page);
@@ -714,8 +720,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
       if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
-      for (const [sel, nm] of [['.pane-me .sband', '등급 · 멤버 점수'], ['.pane-me .hm-goal', '본업 평균 · 인기'], ['.pane-me [data-studio-meter]', '남은 분 · 예약 비용']]) {
-        if (!(await page.locator(sel).count())) errs.push(`TEAM 재화와 능력치: ${nm}이 없음`);
+      for (const [sel, nm] of [['.tr-money .sband', '등급 · 멤버 점수'], ['.tr-money .tr-balance', '잔액'], ['.tr-money [data-studio-meter]', '남은 분 · 예약 비용']]) {
+        if (!(await page.locator(sel).count())) errs.push(`팀 기록 통장: ${nm}이 없음`);
       }
       await closeRes(page);
       await postFlow();
@@ -938,9 +944,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if(!photo&&await page.locator('.hm-slot').count()!==2)errs.push('일정 누락');
       await inView('홈 A', '.home-a .mainbtn');
       await openRes(page);
-      await page.locator('.team-resources').waitFor();
-      await rec('TEAM 재화와 능력치');
-      if(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/.test(await page.locator('.team-resources').innerText()))errs.push('숨김 값');
+      await page.locator('.tr-money').waitFor();
+      await rec('팀 기록 통장');
+      if(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/.test(await page.locator('.tr-money').innerText()))errs.push('숨김 값');
       await closeRes(page);
       if(!await page.locator('.home-a').isVisible())errs.push('TEAM 복귀 실패');
       // 소식 하나 열기 → 전체 화면 상세(메일 · PULSE) 또는 LINK 방 → 뒤로 = 원래 홈
@@ -1020,7 +1026,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .to-pass, .to-link, .to-study button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .to-pass, .to-link, .to-study button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1061,8 +1067,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await seen('.compare-detail', 'TEAM 비교');
   await teamBack();
   await press('[data-team-goal]');
-  await seen('.t1-goals .tm-goal', 'TEAM 이번 달 목표');
+  await seen('.tr-plan .tr-road', 'TEAM 이번 달 목표(팀 기록 일정)');
   await tap44('TEAM 이번 달 목표');
+  await press('.tr-plan [data-tr-ledger]');
+  await seen('.tr-sheet .tm-goal', '팀 기록 목표 장부');
+  await closeRes(page);
 
   // 관계: 지도(얼굴 · 선 · 단계) → 두 사람 / 매니저 선 → 얼굴 → 선 목록 → 회사 → 목록
   await openTeam(page, '관계');
@@ -1326,7 +1335,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await homeBack(page);
   if (await page.locator('[data-home-res]:visible,.ph-wallet button:first-child:visible').first().count()) {
     await openRes(page);
-    await page.locator('.pane-me .sb-ct').click();
+    await page.locator('.tr-money .sb-ct').click();
     await page.waitForTimeout(60);
     await rec(await page.locator('.sh-sec').count() === 4 ? '홈 A 재화 시트 대화권 칩 → 상점' : '홈 A 재화 시트 대화권 칩 → 상점(안 열림)');
     await page.locator('.sh-back').click();

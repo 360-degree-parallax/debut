@@ -21,12 +21,12 @@ const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.
 
 /** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 쉬기(활동 카드) */
 const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
-export function WeekPick({s,w,b,back,assign}:{s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick}){
+export function WeekPick({s,w,b,back,assign,want}:{s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
   const label=BLOCKS[b]!.label;
   const options=blockOptions(s,w,R,b);
   const prev=blockView(s,w,R,b).act;
   // 반만 찬 날(미리 잡힌 오전)은 아직 안 고른 날로 봄 → 둘이부터
-  const current=!blockView(s,w,R,b).empty&&options.some(o=>o.act.id===prev&&!o.error)?prev:'';
+  const current=want&&options.some(o=>o.act.id===want&&!o.error)?want:!blockView(s,w,R,b).empty&&options.some(o=>o.act.id===prev&&!o.error)?prev:'';
   const [tab,setTab]=useState(()=>{
     const at=options.find(o=>o.act.id===current);
     return at?tabOf(at.act.cat,at.act.id):options.some(o=>o.act.id==='duo'&&!o.error)?1:0;
@@ -70,7 +70,7 @@ export function WeekPick({s,w,b,back,assign}:{s:GameState;w:StudioState;b:number
       <div class="wkd-tabs wb-tabs" role="tablist">{UI.tabs.map((c,i)=><button key={c} role="tab" aria-selected={tab===i} disabled={i>2&&!options.some(o=>o.act.cat===i-1)}
         onClick={()=>open(i)}>{c}{i===1&&duoHot&&<mark>{UI.boostShort}</mark>}</button>)}</div>
     </header>
-    {tab<3?<DayLights key={tab} s={s} w={w} b={b} mode={tab as 0|1|2} assign={assign}/>:
+    {tab<3?<DayLights want={want} key={tab} s={s} w={w} b={b} mode={tab as 0|1|2} assign={assign}/>:
     <div class="wkd-body">
       <div class={'wkd-grid wb-list-rows'+(rows.length>4?' is-scroll':'')}>{rows.map((o,i)=>{const h=heads[i];return <button key={o.act.id}
         class={'wkd-opt wb-row'+(o.error?' is-locked':'')} aria-pressed={pick?.act.id===o.act.id} style={{'--wb-art':art(actArt(o.act,s,R))}}
