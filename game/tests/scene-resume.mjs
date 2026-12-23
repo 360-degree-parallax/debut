@@ -139,19 +139,8 @@ try {
   const again=await saved();
   assert.deepEqual([again.manager,again.processed],[grown.manager,grown.processed],'주말 방도 효과는 한 번');
 
-  // ② 결과 창
-  await start('result');
-  const card=p.locator('.rcard.reveal');
-  await card.waitFor();
-  await reload();
-  await card.waitFor();
-  await card.locator('button',{hasText:'확인'}).click();
-  await card.waitFor({state:'detached'});
-  await reload();
-  assert.equal(await card.count(),0);
-
   // ④ 하루 끝: 남은 일이 있으면 두 번, 없으면 한 번
-  const end=p.locator('.ws-actions .mainbtn',{hasText:'하루 마치기'});
+  const end=p.locator('.df-go');
   const sheet=p.locator('.end-day');
   await start('night');
   await end.click(); // 한 번

@@ -7,8 +7,8 @@ import { menuItems, rewardAlertsOn } from '../src/ui/shell-nav';
 vi.stubGlobal('location', { search: '?edition=free', hash: '', hostname: 'localhost' });
 
 describe('전체 메뉴 · 잠금(UX 인계 02-shell)', () => {
-  it('메뉴는 주간표 · 수첩 · BUZZ · SCOOP · 출석 다섯, 이 순서', () => {
-    expect(menuItems(newTestGame()).map((m) => m.id)).toEqual(['weekly', 'pulse', 'attend']);
+  it('메뉴는 주간표 · 수첩 · BUZZ · SCOOP · 업무 기록 · 최근 7일 · 출석, 이 순서', () => {
+    expect(menuItems(newTestGame()).map((m) => m.id)).toEqual(['weekly', 'records', 'trend', 'pulse', 'attend']);
   });
   it('BUZZ는 소셜이 닫혀 있으면 잠김', () => {
     const s = newTestGame();

@@ -125,7 +125,7 @@ export function PersonalWeekend({s,run,openRoom}:{openRoom?:(room:string)=>void;
     </div>
     {error&&!page&&<div role="alert">{error}</div>}
     {w.pm?<div class="wke-done">
-      <strong>{w.result}</strong><button class="wke-action" data-we-start onClick={start}>{one?'오늘의 정산':day===5?'일요일로':'월요일 출근'} →</button>
+      <strong>{w.result}</strong><button class="wke-action" data-we-start onClick={start}>{day%7===5?'일요일로':'월요일 출근'} →</button>
     </div>:fixed?<div class="wke-date">
       <div class="wke-cg" style={{backgroundImage:art('meeting-'+fixed.image)}}>
         {fixed.name}　·　{fixed.role}<strong>{weekendTitle(s,fixed.id)??fixed.hint}</strong>

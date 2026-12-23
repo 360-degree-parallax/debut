@@ -17,7 +17,7 @@ interface Props {
 }
 
 const MENU_SECTIONS = [
-  { title: '오늘 운영', ids: ['weekly'] },
+  { title: '오늘 운영', ids: ['weekly', 'records', 'trend'] },
   { title: '뉴스', ids: ['pulse'] },
   { title: '보상', ids: ['attend'] },
 ] as const satisfies readonly { title: string; ids: readonly MenuId[] }[];
@@ -61,7 +61,7 @@ export function StatusBar({ resources,s, storeOpen, go }: Props) {
     if (storeOpen) {  setMenu(false); }
   }, [storeOpen]);
   return <>
-    <HomeHeader s={s} res={res} onRes={() => resources()} onMenu={() => setMenu(true)} />
+    <HomeHeader s={s} res={res} onRes={() => resources()} onMenu={() => setMenu(true)} onCash={() => go('cash')} />
     {menu && !storeOpen && <MenuLauncher s={s} reward={reward} close={() => setMenu(false)} go={go} />}
   </>;
 }

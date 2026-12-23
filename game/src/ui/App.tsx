@@ -70,6 +70,7 @@ import { DayHand, useHandMode, type HomeLinks } from './DayHand';
 import { canResume, runWeek } from './week-run';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
+import { DayRecords } from './WorkSummary';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
 import { feeMail } from '../core/pending';
 import { WeekendScene } from './PersonalWeekend';
@@ -380,8 +381,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     scrollTo(0, 0);
   };
   /** 전체 메뉴: 주간표 · PULSE · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
+  const [records,setRecords]=useState<'records'|'trend'|'cash'>();
   const goMenu = (id: MenuId) => {
     if (id === 'attend') { openStore('attend'); return; }
+    if (id === 'records' || id === 'trend' || id === 'cash') { setRecords(id); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
     setTab(id === 'weekly' ? 'today' : 'pulse');
     requestShell(id);
@@ -494,6 +497,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     <div class={`wrap app tab-${tab} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <ReviewResultHost />
       <StatusBar resources={viewResources} s={s} storeOpen={tab === 'store'} go={goMenu} />
+      {records&&<DayRecords s={s} run={run} kind={records} close={()=>setRecords(undefined)} member={id=>{setRecords(undefined);openTeam('profile',id)}}/>}
       {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?PRACTICE_BG:OFFICE_BG}
         lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
