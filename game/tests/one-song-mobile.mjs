@@ -38,7 +38,8 @@ try{
     await p.reload();
     assert.equal(await line(),text);
   };
-  await tap('.gl-result .primary');
+  await g.locator('.fn-road .fn-cta').waitFor();await p.waitForTimeout(450);
+  await tap('.fn-road .fn-cta');
   await tap('.one-song .sl-text');
   await resume();
   await tap('.one-song .vn-skip');
@@ -59,6 +60,11 @@ try{
   await tap('.one-song .sl-text');
   const finished=await save();
   assert.equal(finished.done,true);
+  await g.locator('[data-photo=shoot]').waitFor();await p.waitForTimeout(450);
+  await tap('[data-photo=shoot]');
+  await g.locator('[data-finale=date] .fn-cta').waitFor();await p.waitForTimeout(450);
+  await tap('[data-finale=date] .fn-cta');
+  await g.locator('[data-finale]').waitFor({state:'detached'});
   await tap('.mtabs button:has-text("TEAM")');
   await g.locator('.pane-me .nb-tabs').getByRole('tab',{name:'지나온 길'}).tap();
   await tap('[data-team-records]');
