@@ -1,4 +1,4 @@
-import {contacts} from './contact-book';
+import {contacts as contactBook} from './contact-book';
 import {secondMonth,startContact,answerContact,isContact,contactOptions,dueContact,receiptDue} from './contact-flow';
 import {firstMonth,freeScenes,logKey} from './free-contacts';
 import {busyForExtras,hasDailyContact} from './daily-rhythm';
@@ -241,7 +241,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if(ch.call?.status!=='later'){
     const id=receiptDue(s)?'receipt':dueContact(s,trigger);
     if(id){
-      const room=contacts[id]!.room;
+      const room=contactBook[id]!.room;
       if(!isClosed(s,room)&&(!limit||id==='receipt')){
         const t=startContact(s,id,Math.max(absNow(s),roomTail(s,room)));
         if(t&&id!=='receipt')recordPush(p,s.day);
