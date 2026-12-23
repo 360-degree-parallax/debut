@@ -3,9 +3,9 @@
  "_todo": "codex",
  "_about": "DEC-216 전화 카드 글. 「(자리글)」이 남은 카드는 게임에 나오지 않음(core/call-cards.ts). 마음 카드의 말과 밤 이야기 대답은 원래 phone-script.ts에 있던 글을 그대로 옮김. art는 폰 속 그림(통화 중 · 대답 뒤).",
  "ui": {
-  "today": "오늘 {활동}",
-  "yesterday": "어제 {활동}",
-  "level": "{능력} {단계}단계",
+  "today": "오늘 {업무}",
+  "yesterday": "어제 {업무}",
+  "level": "{축} {n}단계",
   "locked": "아직 잠긴 카드",
   "more": "계속 듣기",
   "longer": "조금 더 듣기",

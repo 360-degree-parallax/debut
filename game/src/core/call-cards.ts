@@ -6,7 +6,6 @@ import type { Reply } from './chat';
 import type { Rules } from './config';
 import { skillLevel, SKILL_NAME } from './manager';
 import type { GameState, SkillId } from './model';
-import { actFor, actOf } from './week-blocks';
 
 export type CardCat = 'solo' | 'pair' | 'team' | 'content' | 'outside' | 'rest';
 type Words = { label: string; reply: Record<string, string>; byScript?: Record<string, Record<string, string>> };
@@ -17,7 +16,7 @@ const real = (t: string | undefined): t is string => !!t && !t.includes(PLACEHOL
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{([^}]+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 export type CallCard =
-  | { id: string; kind: 'activity'; label: string; tag: string; task: string; approach?: string; actArt?: string; reply: Reply; key: string }
+  | { id: string; kind: 'activity'; label: string; tag: string; task: string; approach?: string; members: string[]; today: boolean; title: string; reply: Reply; key: string }
   | { id: string; kind: 'ability'; label: string; tag: string; skill: string; reply: Reply }
   | { id: string; kind: 'locked'; tag: string; skill: string; need: number; have: number };
 
@@ -68,9 +67,10 @@ function activityCard(st: GameState, c: ChatCall, R: Rules): CallCard | null {
     const words = CARD_TEXT.activity[d.cat];
     const say = words?.reply[c.member];
     if (!words || !real(words.label) || !real(say)) continue;
-    const act = actOf(actFor(st, R, { task: d.task, approach: d.approach!, members: d.members.length ? d.members : [c.member] }));
-    const tag = fill(day === today ? CARD_TEXT.ui.today : CARD_TEXT.ui.yesterday, { 활동: act?.name ?? d.title });
-    return { id: `act:${d.cat}`, kind: 'activity', label: words.label, tag, task: d.task, approach: d.approach, actArt: act?.art, key,
+    // 활동 이름 · 그림은 화면이 블록 이름으로 고침(week-blocks를 여기서 부르면 순환 참조)
+    const today_ = day === today;
+    return { id: `act:${d.cat}`, kind: 'activity', label: words.label, tag: fill(today_ ? CARD_TEXT.ui.today : CARD_TEXT.ui.yesterday, { 업무: d.title }),
+      task: d.task, approach: d.approach, members: d.members.length ? d.members : [c.member], today: today_, title: d.title, key,
       reply: { id: `act:${d.cat}`, label: words.label, say, tone: 'warm', rel: R.callCards.activity.rel, eff: R.callCards.activity.eff } };
   }
   return null;
@@ -94,7 +94,7 @@ export function callCards(st: GameState, c: ChatCall, R: Rules): CallCard[] {
   if (act) out.push(act);
   const mine = R.callCards.skillByScript[c.script]!;
   const need = R.callCards.need;
-  const tag = (skill: string) => fill(CARD_TEXT.ui.level, { 능력: SKILL_NAME[skill] ?? skill, 단계: need });
+  const tag = (skill: string) => fill(CARD_TEXT.ui.level, { 축: SKILL_NAME[skill] ?? skill, n: need });
   const words = abilityWords(mine, c);
   if (words && skillLevel(st, mine, R) >= need) {
     out.push({ id: `skill:${mine}`, kind: 'ability', label: words.label, tag: tag(mine), skill: mine,

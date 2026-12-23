@@ -84,6 +84,15 @@ dialog.ph-phone[open]{
 .ph-level i{flex:1;height:5px;border-radius:5px;background:#ffffff26}
 .ph-level i.on{background:#9a5cf0}
 
+/* SA1: 그날 활동 그림을 어둡게 깔고 카드가 떠올랐다가 손으로 들어감 */
+.ph-screen[data-intro=yes]>.ph-device,.ph-screen[data-intro=yes]>.ph-side,.ph-screen[data-intro=yes]>.ph-hand{visibility:hidden}
+.ph-phone .ph-intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;width:100%;border:0;border-radius:0;padding:0;background:none;color:inherit;cursor:pointer;overflow:visible}
+.ph-intro::before{content:'';position:absolute;inset:0;background:linear-gradient(#120c24cc,#120c24e6),var(--scene) center/cover no-repeat}
+.ph-phone .ph-intro .ph-card{position:relative;flex:none;width:min(24cqw,54cqh);max-width:none;height:70cqh;rotate:0deg;translate:none;opacity:0}
+.ph-intro .ph-say{font-size:clamp(15px,5.2cqh,24px)}
+.ph-intro .ph-art{height:52%}
+.ph-intro .ph-tag{font-size:clamp(12px,3.6cqh,17px)}
+
 /* 답한 뒤: 카드가 폰에 붙음 · 두 불빛 · 능력 막대 */
 .ph-stuck{position:absolute;left:8%;right:8%;bottom:12cqh;display:flex;flex-direction:column;align-items:center;gap:.8cqh;padding:1.6cqh 1cqw;border:2px solid #9a5cf0;border-radius:2cqh;background:#1b1235f2;text-align:center;rotate:4deg;box-shadow:0 1.4cqh 3cqh #000a}
 .ph-stuck.activity{border-color:#ffc4f0}.ph-stuck.ability{border-color:#BAFFFC;background:linear-gradient(160deg,#7142ca,#2c1d56)}
@@ -113,11 +122,13 @@ dialog.ph-phone[open]{
  .ph-phone .ph-hand .ph-card{transition:translate .16s,rotate .16s}
  .ph-hand{transition:bottom .35s ease,filter .35s}
  .ph-phone .ph-card.dragging{transition:none}
+ .ph-intro::before{animation:ph-scene 1.5s ease-in both}
  .ph-stuck{animation:ph-stick .35s cubic-bezier(.2,1.4,.4,1) both}
  .ph-bar i{animation:ph-grow .9s .25s ease-out both}
  .ph-orbs i:first-child{animation:ph-near-l .7s ease-out both}
  .ph-orbs i:last-child{animation:ph-near-r .7s ease-out both}
 }
+@keyframes ph-scene{70%{opacity:1}to{opacity:0}}
 @keyframes ph-eq{to{transform:scaleY(.32)}}
 @keyframes ph-ring{50%{filter:brightness(1.18)}}
 @keyframes ph-stick{from{opacity:0;transform:translateY(-14cqh) scale(1.2)}}

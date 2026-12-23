@@ -3,6 +3,7 @@ import {useLayoutEffect,useRef,useState,useEffect} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {activeScript,callOptions,liveCall,ringing,roomName,type ChatCall} from '../core/chat';
 import {callCards,CARD_TEXT,type CallCard} from '../core/call-cards';
+import {actFor,actOf} from '../core/week-blocks';
 import {activityArt} from '../core/activity-art';
 import {REL_LABEL} from '../core/labels';
 import {SKILL_NAME} from '../core/manager';
@@ -42,11 +43,19 @@ function handOf(s:GameState,c:ChatCall):Hand[]{
  const def=activeScript(c);
  if(!def||c.urgent)return [];
  const base:Hand[]=def.choices.map((r,i)=>({id:r.id??'r'+i,label:r.label}));
- return [...base,...callCards(s,c,R).map(card=>({id:card.id,label:card.kind==='locked'?'':card.label,card}))];
+ return [...base,...callCards(s,c,R).map(x=>named(s,x)).map(card=>({id:card.id,label:card.kind==='locked'?'':card.label,card}))];
+}
+type Act=CallCard&{kind:'activity'};
+/** 주간표의 블록 이름(「라이브 연습」)으로 꼬리표를 고치고 그 블록의 그림을 예비로 둠. */
+function named(s:GameState,card:CallCard):CallCard{
+ if(card.kind!=='activity')return card;
+ const block=actOf(actFor(s,R,{task:card.task,approach:card.approach!,members:card.members}));
+ const tag=(card.today?CARD_TEXT.ui.today:CARD_TEXT.ui.yesterday).replace('{업무}',block?.name??card.title);
+ return {...card,tag,actArt:block?.art} as Act&{actArt?:string};
 }
 function cardArt(card:CallCard){
  if(card.kind!=='activity')return;
- return activityArt(card.task,card.approach,hasArt)??card.actArt;
+ return activityArt(card.task,card.approach,hasArt)??(card as Act&{actArt?:string}).actArt;
 }
 function Face({card}:{card?:CallCard}){
  if(!card)return null;
@@ -57,6 +66,26 @@ function Face({card}:{card?:CallCard}){
   {card.kind==='ability'&&<span class="ph-emblem"><Icon id="heart"/></span>}
  </>;
 }
+/** SA1: 오늘 한 일이 카드로 떠올라 손의 활동 카드 자리로 들어감(1.5초, 누르면 바로 끝). 끝나면 폰이 울림. */
+function Intro({card,done}:{card:CallCard&{kind:'activity'};done:()=>void}){
+ const box=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{
+  const el=box.current!,fly=el.querySelector<HTMLElement>('.ph-card')!;
+  const slot=el.parentElement!.querySelector<HTMLElement>('.ph-hand [data-card="'+card.id+'"]');
+  const from=fly.getBoundingClientRect(),to=slot?.getBoundingClientRect();
+  const flat=to&&!matchMedia('(orientation:portrait)').matches;
+  const land=flat?'translate('+(to.left+to.width/2-from.left-from.width/2)+'px,'+(to.top+to.height/2-from.top-from.height/2)+'px) scale('+to.width/from.width+')':'translateY(40cqh) scale(.6)';
+  fly.animate([{transform:'translateY(30cqh) scale(.8) rotate(-8deg)',opacity:0,offset:0},{transform:'none',opacity:1,offset:.25},{transform:'none',opacity:1,offset:.65},{transform:land,opacity:1,offset:1}],{duration:INTRO_MS,easing:'ease-in-out',fill:'forwards'});
+  const id=setTimeout(done,INTRO_MS);
+  return ()=>clearTimeout(id);
+ },[]);
+ const art=cardArt(card);
+ return <button type="button" class="ph-intro" ref={box} data-phone="intro" aria-label={card.tag+' '+card.label} onClick={done}
+   style={art?{'--scene':cssUrl(art)} as Record<string,string>:undefined}>
+  <span class="ph-card activity"><Face card={card}/><span class="ph-say">{card.label}</span></span>
+ </button>;
+}
+const INTRO_MS=1500;
 function Level({have,need}:{have:number;need:number}){
  return <span class="ph-level" aria-hidden="true">{Array.from({length:need},(_,i)=><i key={i} class={i<have?'on':''}/>)}</span>;
 }
@@ -117,12 +146,15 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
  const hand:Hand[]=c.urgent?[]:ring?(own?handOf(s,c):[]):scripted?(redial?options:[]):
    own?handOf(s,c):options.map(o=>({id:o.id,label:doha?(o.id==='1'?'작가에게 순서 묻기':'도하가 직접 소개하기'):o.label}));
  const ready=live&&(last||redial);
+ // SA1: 처음 울릴 때 · 활동 카드가 있을 때 · 한 번만. 급한 전화 · 첫 주 전화 · 다시 걸기에는 없음
+ const made=ring&&own&&!c.urgent&&!c.intro&&!still?hand.find(h=>h.card?.kind==='activity')?.card as (CallCard&{kind:'activity'})|undefined:undefined;
+ function seen(){run(x=>{if(x.chat?.call?.id===c.id)x.chat.call.intro=true})}
  const answerAt=lines.map(l=>l.from).lastIndexOf('manager');
  const said=done&&answerAt>=0?lines[answerAt]!.text:'';
  const reply=done?lines.slice(answerAt+1).filter(l=>l.from!=='system').map(l=>l.text).join(' '):'';
  const stamp=(thread?.at??c.at)%1440;
  const time=pad(Math.floor(stamp/60))+':'+pad(stamp%60);
- const title=ring?(c.urgent?'긴급 전화':'전화가 왔어요'):done?'통화 종료':current?.from==='manager'?'내가 할 말':'통화 중';
+ const title=ring?(c.urgent?'긴급 전화':'전화가 왔어요'):current?.from==='manager'?'내가 할 말':'통화 중';
  useLayoutEffect(()=>{
    const dialog=box.current!;
    dialog.showModal();
@@ -169,7 +201,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
  const heard=lines.length?(index+1)/lines.length:0;
  const colors={'--who':memberColor(c.member)?.bg??'#9B7BF0','--heard':(done?1:heard)*360+'deg'} as Record<string,string>;
  return <dialog class={'call-modal ph-phone'+(c.urgent?' urgent':'')} ref={box} style={colors} aria-label={name+' 전화'} onCancel={e=>{e.preventDefault();if(done)close()}}>
-   <div class="ph-screen" data-state={c.status} data-moving={!still&&!done&&!pause?'yes':'no'} style={{'--room':cssUrl(hasArt('weekend/room-night.webp')?'weekend/room-night.webp':'weekend/room.webp')} as Record<string,string>}
+   <div class="ph-screen" data-state={c.status} data-intro={made?'yes':undefined} data-moving={!still&&!done&&!pause?'yes':'no'} style={{'--room':cssUrl(hasArt('weekend/room-night.webp')?'weekend/room-night.webp':'weekend/room.webp')} as Record<string,string>}
      onClick={e=>{if(live&&!last&&!(e.target as HTMLElement).closest('button'))advance()}}>
     <div class="ph-device" ref={phone}><div class="ph-face">
      <time>{time}</time>
@@ -186,7 +218,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
     </div></div>
 
     <div class="ph-side">
-     <div class="ph-state">{title}</div>
+     {!done&&<div class="ph-state">{title}</div>}
      {ring&&<>
        <div class="ph-line">{name}</div>
        <div class="ph-sub">{scripted?'멤버 전화':'다음 일정 시작 전까지 다시 걸 수 있어요.'}</div>
@@ -226,6 +258,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
     {!done&&hand.length>0&&<div class={'ph-hand'+(ready?' ready':'')} data-count={hand.length} aria-hidden={ring?'true':undefined}>
       {hand.map((h,i)=><Card key={h.id} h={h} i={i} n={hand.length} ready={ready} onPick={commit} phone={phone}/>)}
      </div>}
+    {made&&<Intro card={made} done={seen}/>}
    </div>
  </dialog>;
 }
