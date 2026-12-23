@@ -18,7 +18,7 @@
 
 2026-12-23 · Claude · `duo-week` · 주간 일정 「네 명을 불빛으로 잇기」([DEC-210](06-decisions/decision-log.md): 요일 하나씩 고르기 · 둘이 연습 · 호흡 · 듀엣 영상) 배포. 연습 성장 · 자체 콘텐츠 매혹 0.5배와 신인상 문턱 280/205([DEC-215](06-decisions/decision-log.md))도 함께. 첫 주 수요일 둘이 연습(DEC-214)은 엔진 · 화면만 있고 여는 안내는 전. 실기기 확인 전이라 제작 수와 분모는 유지한다.
 
-2026-12-23 · Claude · `ceo-report` · `meeting-room` · 대표에게 보고([DEC-217](06-decisions/decision-log.md)) 배포됨, 회의실([DEC-218](06-decisions/decision-log.md)) 개발 중. 제작 수와 분모는 유지.
+2026-12-23 · Claude · `ceo-report` · `meeting-room` · 대표에게 보고([DEC-217](06-decisions/decision-log.md)) 배포됨, 회의실([DEC-218](06-decisions/decision-log.md)) · 데뷔까지([DEC-219](06-decisions/decision-log.md)) 배포됨. 제작 수와 분모는 유지.
 
 2026-12-23 · Claude · `week-daily` · 결과 창 · 「오늘의 정산」 없애기([DEC-213](06-decisions/decision-log.md)) 구현. 사건은 LINK · POST · PULSE · 장면에서 끝나고 평일 밤은 하루 화면. 저장 29판. main 배포.
 
