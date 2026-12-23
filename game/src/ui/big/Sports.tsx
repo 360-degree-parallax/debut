@@ -1,6 +1,7 @@
 // 명절 운동대회(DEC-221 UC3x 고르기 · UB3x 생중계). 결과는 엔진이 이미 정한 값(e.rounds · e.medal · e.hurt)을 차례로 보여 줄 뿐이다.
 // 「지금!」 단추는 응원 연출: 누르면 다음 경기로 넘어가고 결과는 바뀌지 않는다.
 import { useState } from 'preact/hooks';
+import { useSceneMusic } from '../scene-music';
 import { annualView, type AnnualScene } from '../../core/annual';
 import { given } from '../../core/talk';
 import { act, R } from '../../game';
@@ -22,6 +23,7 @@ export function SportsPick({ s, sc, run }: { s: GameState; sc: Sports; run: Run 
   const [pick, set] = useState<string[]>([]);
   const [err, fail] = useState(false);
   const max = v.pick!.max;
+  useSceneMusic('sports-invite');
   const left = Math.max(0, sc.e.day - s.day);
   const toggle = (id: string) => set((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-max)));
   const answer = (ids: string[]) => run((x) => fail(!!act.life.sports(x, sc.e.key, ids)));
@@ -62,6 +64,7 @@ export function SportsLive({ s, sc, run }: { s: GameState; sc: Sports; run: Run 
   const who = team[step % Math.max(1, team.length)] ?? '';
   const hurt = e.hurt.filter((id) => s.members.some((m) => m.id === id));
   const done = step >= e.rounds.length;
+  useSceneMusic(done ? 'sports-result' : 'sports-live');
 
   if (!done) return (
     <Big cls="bsp life-annual k-sportsResult" label={v.title} bg={{ art: TRACK, pos: '40% 60%', shade: 'linear-gradient(90deg,transparent 30%,#120c24d8 62%),linear-gradient(#120c2430,#120c2488)' }}>
