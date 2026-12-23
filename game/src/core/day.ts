@@ -147,6 +147,27 @@ export function recoveryGrowth(st: GameState, res: TaskResult, R: Rules) {
   if (gains.length) res.note = [res.note, (res.def.id === 'care_talk' ? '면담 효과 · ' : '회복 효과 · ') + gains.join(' · ')].filter(Boolean).join('\n');
 }
 
+/** 업무 하나의 판정 → 반영 → 기록. 시간은 흘리지 않음(시간 · 급한 사건은 부르는 쪽: advance, 주말 보충 연습). */
+export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: Hooks = {}): TaskResult {
+  const before = snapshot(st, R);
+  const work = readWork(st, order, R);
+  const res = withRng(st, (rng) => resolveOrder(st, order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
+  shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
+  if(order.watch){
+    for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
+  }
+  boostOpportunity(st,res,R);
+  attachDuo(st,res.order.uid,res.event,R);
+  recoveryGrowth(st, res, R);
+  applyEvent(st, res.event, R);
+  duoDone(st, R, res.order); // DEC-210 호흡
+  recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
+  recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
+  recordAfterBroadcast(st,R,res.order);
+  hooks.onTask?.(st, res, before, work);
+  return res;
+}
+
 /**
  * 게임 시간을 minutes만큼 흘린다. 끝난 업무는 판정 → 사건 반영 → 문턱 사건 검사.
  * 급한 사건이 열려 있으면 멈춘다(남은 분은 버림 — 화면 시계도 멈춤).
@@ -175,25 +196,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     if (st.minute >= st.running.endsAt) {
       const main=st.running.order;
       const orders=[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))];
-      for(const order of orders){
-        const before = snapshot(st, R);
-        const work = readWork(st, order, R);
-        const res = withRng(st, (rng) => resolveOrder(st, order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
-        shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
-        if(order.watch){
-          for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
-        }
-        boostOpportunity(st,res,R);
-        attachDuo(st,res.order.uid,res.event,R);
-        recoveryGrowth(st, res, R);
-        applyEvent(st, res.event, R);
-        duoDone(st, R, res.order); // DEC-210 호흡
-        recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
-        out.push(res);
-        recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
-        recordAfterBroadcast(st,R,res.order);
-        hooks.onTask?.(st, res, before, work);
-      }
+      for(const order of orders)out.push(completeOrder(st, order, R, hooks));
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
       startNext(st);
     }

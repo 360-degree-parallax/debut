@@ -54,7 +54,6 @@ const routes = [
   ['[data-monthly], .eval-cinema, .evs', 'evaluation', 'result'],
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
-  ['.we-room', 'weekend', 'room'],
   ['.wkr-scene', 'weekend', 'activity'],
   ['.wkr', 'weekend', 'room'],
 ] as const;
@@ -86,9 +85,6 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     return { page: 'store', scene: product };
   }
   if (native?.matches('.wr-sheet')) {
-    if (app && newestVisible(app, '.we-room') && !newestVisible(app, '.wr[data-review]')) {
-      return { page: 'weekend', scene: 'evidence' };
-    }
     const from = shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse';
     return { page: from, scene: containing('.wr-token') ? 'compare' : 'review' };
   }
