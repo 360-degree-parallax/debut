@@ -162,7 +162,8 @@ describe('무료 첫 달의 생활 연락',()=>{
     const s=state();
     s.day=day;
     s.phase='night';
-    s.firstWeek08={...s.firstWeek08,free:true} as NonNullable<GameState['firstWeek08']>;
+    s.company.debutDay=null;
+    s.firstWeek08={personal:[],free:true};
     ensureChat(s).life={used:[],invitation:'declined'};
     return s;
   }
