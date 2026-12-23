@@ -58,7 +58,7 @@ import './day-arc.css';
 import './practice-result.css';
 import './work-summary.css';
 import './week-result.css';
-import './night-audience.css';
+import './record/record.css';
 import './group-level.css';
 import './studio-events.css';
 import './forecast.css';

@@ -2,17 +2,13 @@ import { GroupLevel } from './GroupLevel';
 import {PhotoHome} from './PhotoHome';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
-import { Sheet as ModalSheet, Card, Notice } from './kit';
+import { Sheet as ModalSheet, Notice } from './kit';
 // 첫 팀의 주간표는 HOME 06, 다른 편성과 손패는 기존 홈 A를 쓴다.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
 // 바텀시트는 둘뿐: 재화 · 능력치 보기, 일정 넣기 확인. 소식 상세는 전체 화면(뒤로 있음). 숨김 값은 받지도 내지도 않음.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { calOf, weekday } from '../core/calendar';
-import { points } from '../core/points';
-import { PRESSURE_TEXT } from '../core/pressure-state';
-import { RECOG_TEXT, nextDoor } from '../core/recognition-state';
-import { todayGoal } from '../core/today';
 import { WordReview } from './pulse/WordReview';
 import { pulseView, reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
@@ -21,14 +17,11 @@ import { taskMinutes } from '../core/tasks';
 import { durationText } from '../core/offer-card';
 import { F, R } from '../game';
 import { BadgeMark } from './BadgeMark';
-import { followBadge } from './badges';
 import { FaceCrop, MainBar, PickHead } from './DayParts';
-import { StatusBand } from './HomeBits';
 import { HT, type HeroView, type NewsItem, type ResView, type SchedSlot } from './home-view';
 import { portraitUrl } from './Face';
-import { DDay, Money, Num } from './num';
+import { DDay, Money} from './num';
 import { PostBody } from './post-body';
-import { ForecastTag } from './Signpost';
 import { chatTotal } from '../core/wallet';
 import { attendBadge, pendingVigor, useWallet } from './wallet-store';
 import { GiftIcon } from './GiftIcon';
@@ -38,11 +31,9 @@ import { VigorChip } from './VigorGate';
 import { paidMode } from './edition-store';
 
 import './home.css';
-import {headerLevel,weekTitle,exactWon} from './week-header';
-import {num} from './week-delta';
-import {linkOpen} from '../core/chat';
+import {headerLevel,weekTitle} from './week-header';
 
-function ChatChip() {
+export function ChatChip() {
   return paidMode() ? null : <Tickets />; // 유료판은 대화권이 없음(DEC-189 · 182)
 }
 function Tickets() {
@@ -129,44 +120,6 @@ export function HomeHeader({s,res,onRes,onMenu,onCash}: {
       </div>
     </header>
   );
-}
-
-/** 목표 줄: 본업 평균 · 기준 · 인기 · 다음 문(옛 홈의 「오늘 브리핑」 카드 안에 있던 값). 공개 값만. */
-function GoalLines({ s }: { s: GameState }) {
-  const goal = todayGoal(s, R);
-  const door = nextDoor(s, R);
-  const popLine = goal.pop !== null && goal.popTarget !== null;
-  if (goal.avg === null && !popLine && !door) return null;
-  return (
-    <Card class="hm-goal">
-      {goal.avg !== null && goal.target !== null && <p>본업 평균 <b>{num(points(goal.avg, R))}</b> / 기준 {num(points(goal.target, R))}</p>}
-      {popLine && <p>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</p>}
-      {door && <p>{RECOG_TEXT.bar.replace('{문}', door.name)} <span class="st-meter" aria-label={`${door.filled} / ${door.total}`}>{Array.from({ length: door.total }, (_, i) => <i key={i} class={i < door.filled ? 'filled' : ''} />)}</span></p>}
-      {goal.pop !== null && <ForecastTag s={s} />}
-    </Card>
-  );
-}
-
-export function TeamResources({s,res,back,company,members,manager}:{s:GameState;res:ResView;back:()=>void;company:()=>void;members:()=>void;manager:()=>void}){
-  return <div class="team-resources">
-    <section>
-      <div><b>{res.dday.kind==='goal'?res.dday.name:res.dday.kind==='debut'?'데뷔 평가':s.checkpoint.name}</b><DDayText r={res.dday}/></div>
-      <GoalLines s={s}/>
-      <div>팬덤 <b><Num value={res.fans}/></b></div>
-      <div class="res-people">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<progress aria-label={m.name+' 체력'} value={m.state.stamina} max={100}/></span>)}</div>
-    </section>
-    <section>
-      <div><b>재화와 능력치</b><button onClick={back}>‹ 돌아가기</button></div>
-      <div class="res-links">
-        <button onClick={company}>회사 자금 ›<b>{exactWon(res.balance)}</b></button>
-        {!paidMode()&&<><div>행동력 <VigorChip/></div>
-        <button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권':'LINK 잠김'} ›<ChatChip/></button></>}
-        <button onClick={manager}>매니저 역량 ›</button>
-      </div>
-      <button onClick={members}>멤버 실력　›</button>
-      <StatusBand s={s}/>
-    </section>
-  </div>
 }
 
 // ── 대표 사건 ────────────────────────────────────────────
