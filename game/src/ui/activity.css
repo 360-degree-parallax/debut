@@ -24,18 +24,6 @@
 .act-layers { list-style: none; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px dashed var(--line); }
 .act-layers li { margin: 1px 0; line-height: 1.45; }
 
-/* 결산 · 시상식(월말 노트북 모양을 빌림) */
-
-@media (max-width: 400px) {
-  .act-settle .mb-sum b { font-size: var(--fs-sm); }
-}
-
-/* 결산 · 시상식: 어두운 면(DEC-204, 흰 면과 섞지 않음) */
-  background: #1c1238; color: #f4ecff; border: 1px solid #ffffff1f;
-  --t-text: #f4ecff; --t-text-2: #d9ceee; --t-muted: #bdb0d6; --p-muted: #bdb0d6; --muted: #bdb0d6; --ink: #f4ecff; --text: #f4ecff;
-  --line: #ffffff24; --t-line: #ffffff24; --bg: #150e2a; --paper: #1c1238; --card: #1c1238; --surface: #1c1238;
-}
-
 /* 음악방송 날(DEC-204): 가로 전체 화면. 값은 시안(993×459 · 720×406), FANLIGHT 어두운 톤 */
 .sd { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #150e2a; color: #fff; font-family: 'Noto Sans KR Variable', 'Noto Sans KR', 'Pretendard Variable', sans-serif; word-break: keep-all; }
 .sd :where(h2, p, ol, ul) { margin: 0; padding: 0; list-style: none; }

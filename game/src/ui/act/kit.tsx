@@ -24,7 +24,7 @@ export const src = (path: string) => portraitUrl(path);
 export function Stage({ kind, label, bg, shade, pos, children, over }: {
   kind: string; label: string; bg?: string; shade?: string; pos?: string; children: ComponentChildren; over?: ComponentChildren;
 }) {
-  return <div class={`ax ax-${kind}`} role="dialog" aria-modal="true" aria-label={label}>
+  return <div class={`axs ax-${kind}`} role="dialog" aria-modal="true" aria-label={label}>
     {bg && <i class="ax-bg" style={art(bg, pos)} />}
     {shade && <i class="ax-bg" style={{ background: shade }} />}
     <div class="ax-stage">{children}</div>
