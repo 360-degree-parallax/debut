@@ -1,4 +1,4 @@
-import { practiceScale } from './raising';
+import { contentScale, practiceScale } from './raising';
 import { careerCalendar } from './calendar';
 // 홈 개선(DEC-115 · DEC-118): 매니저 감 띠 · 멤버 표정 · 카드 미리보기 한 줄 · 팀 등급 · 긴 시계. 화면 · 브라우저 API 없음, 난수 · 상태 변경 없음.
 // 숨김 값(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐 · 센스)은 읽지 않는다. 성공 가능성은 띠(4칸)로만 내보내고 숫자는 안 냄.
@@ -75,7 +75,7 @@ export function growRange(taskId: string, approachId: string, R: Rules): [number
       for (const [k, raw] of Object.entries(eff ?? {})) {
         if (!GROW_KEY.test(k)) continue;
         const axis = k.includes('@') ? k.split('@')[1]! : appr.grow && appr.grow !== 'weakest' ? appr.grow : '';
-        total += R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice;
+        total += R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice * contentScale(taskId, axis, G.firstWeek?.days ?? 0, R);
       }
     };
     add(good ? def.success : def.fail, f);
