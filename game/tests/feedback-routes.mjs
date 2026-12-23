@@ -202,7 +202,7 @@ try {
     await p.locator('.pu-strip.review').click();
     await compare('pulse');
     await start('night');
-    await button('하루 마치기'); // 남은 일이 있으면 「하루를 마칠까요?」 한 장
+    await p.locator('.df-go').click(); // 남은 일이 있으면 「하루를 마칠까요?」 한 장
     await check('overlay');
     await p.locator('.end-day [data-end=review] button').first().click();
     await compare('home');

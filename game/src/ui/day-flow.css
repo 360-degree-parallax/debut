@@ -124,3 +124,5 @@
 .df-left{margin:0;justify-self:start;padding:4px 10px;border-radius:10px;background:#140b22cc;color:#ffb4a8;font-size:clamp(11px,1.4cqw,13px)}
 .df-side .night-tail{max-width:100%;text-align:right}
 .df-side .night-tail .pv-line{margin:0;font-size:12px}
+.wrap.app .df .df-side .night-tail,.wrap.app .df .df-side .night-tail *{color:#e6def7;opacity:1;background:none}
+.wrap.app .df .df-side .night-tail .pv-line{white-space:normal;overflow:visible;text-overflow:clip;max-width:30cqw;line-height:1.35}
