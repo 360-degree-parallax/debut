@@ -6,6 +6,8 @@ import { COACH, coachParts, coachStep, coachText, type CoachCand, type CoachGuid
 import { dismissLightsCoach, lightsCoach } from '../core/first-week-lights';
 import type { GameState } from '../core/model';
 import { act, R } from '../game';
+import { portraitUrl } from './Face';
+import { faceArt } from './new-art';
 import { NpcFace } from './Npc';
 import './coach.css';
 
@@ -144,7 +146,7 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
       {!soft && [block('t', 0, 0, vw, y), block('b', y + h, 0, vw, vh - (y + h)), block('l', y, 0, x, h), block('r', y, x + w, vw - (x + w), h)]}
       <div class="coach-hole" style={{ top: `${hy}px`, left: `${hx}px`, width: `${hw}px`, height: `${hh}px` }} />
       <div ref={bubbleRef} class={`coach-bubble ${over ? 'over' : down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
-        <span class="coach-face" aria-hidden="true"><NpcFace who={cand.guide} size={48} /></span>
+        <span class="coach-face" aria-hidden="true">{/^T\d/.test(cand.guide) ? <img src={portraitUrl(faceArt(cand.guide))} width={48} height={48} alt="" /> : <NpcFace who={cand.guide} size={48} />}</span>
         <p class="coach-text">{coachParts(text).map((p, i) => (p.em ? <b key={i} class="coach-em">{p.t}</b> : p.t))}</p>
         {!soft && <button ref={skipRef} type="button" class="coach-skip" onClick={onClose}>{COACH.skip}</button>}
       </div>

@@ -1,3 +1,4 @@
+import {monthRooms,publicFollow} from './contact-month';
 import {contacts as contactBook} from './contact-book';
 import {secondMonth,startContact,answerContact,isContact,contactOptions,dueContact,receiptDue} from './contact-flow';
 import {firstMonth,freeScenes,logKey} from './free-contacts';
@@ -238,11 +239,12 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
   const limit=p.pushWeek?.week===week && p.pushWeek.count>=2;
   const second=secondMonth(s);
+  if(s.day>=56)publicFollow(s);
   if(ch.call?.status!=='later'){
     const id=receiptDue(s)?'receipt':dueContact(s,trigger);
     if(id){
-      const room=contactBook[id]!.room;
-      if(!isClosed(s,room)&&(!limit||id==='receipt')){
+      const room=monthRooms[id]??contactBook[id]!.room;
+      if(!isClosed(s,room)&&(!limit||id==='receipt'||monthRooms[id])){
         const t=startContact(s,id,Math.max(absNow(s),roomTail(s,room)));
         if(t&&id!=='receipt')recordPush(p,s.day);
       }
@@ -251,7 +253,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   }
   if (p.pushDay===s.day || limit) return;
   if (s.day>=7&&(busyForExtras(s)||hasDailyContact(s))) return;
-  if (second) return;
+  if (second||(s.firstWeek08?.free&&s.day>=56&&s.day<84)) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);
     const at = absNow(s);
