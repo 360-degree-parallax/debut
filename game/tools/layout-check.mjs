@@ -273,6 +273,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }));
   const page = await ctx.newPage();
   lastPage = page;
+  // DEC-223 그룹 레벨 축하: 레벨이 오른 날 HOME에 한 번 뜨는 창. 누르려는 순간 떠 있으면 계속하기로 닫음
+  await page.addLocatorHandler(page.locator('dialog.dk-level'), async (d) => { await d.locator('.ax-btn').click(); });
   const errs = [];
   // 시간 재기: LAYOUT_PROFILE=1 이면 화면마다 걸린 초 · 그중 고정 대기(waitForTimeout) 초를 stderr에 적음
   const sleepBy = {};
