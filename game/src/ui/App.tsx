@@ -593,12 +593,12 @@ function IncidentPlace({ s, run, inc, choose, close }: { s: GameState; run: Run;
   if (def.channel === 'system' || !m) return <IncidentScene s={s} inc={inc} choose={choose} close={close} />;
   const shut = done && <button class="primary wide inc-close" onClick={close}>닫기</button>;
   return <Modal urgent={inc.blocking} wide onClose={done ? close : undefined}>
-    {def.channel === 'dm' || def.channel === 'group'
+    <div data-inc-place class="inc-wrap">{def.channel === 'dm' || def.channel === 'group'
       ? <div class="inc-room"><Room s={s} run={run} choose={choose} room={def.channel === 'group' ? 'group' : m.from} back={done ? close : () => {}} openCard={() => {}} embedded /></div>
       : def.channel === 'news'
       ? <div class="pp-urgent inc-news"><article class="pp-news"><h2>{def.title}</h2><p>{m.text}</p></article><IncidentCards s={s} inc={inc} choose={choose} /></div>
       : <MailItem s={s} m={m} choose={choose} />}
-    {shut}
+    {shut}</div>
   </Modal>;
 }
 
@@ -613,7 +613,7 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
   if (done && reply && who) lines.push({ who: who.id, name: who.name, text: reply.text });
   return <VnStage state={s} label={def.title} chapter={def.title} modal="wide" bg={PRACTICE_BG}
     cast={who ? [{ id: who.id, kind: 'member' }] : []} lines={lines}
-    choices={done ? <><IncidentDone s={s} inc={inc} /><button class="primary wide" onClick={close}>닫기</button></> : <Options s={s} inc={inc} choose={choose} scene />} />;
+    choices={<div data-inc-place>{done ? <><IncidentDone s={s} inc={inc} /><button class="primary wide inc-close" onClick={close}>닫기</button></> : <Options s={s} inc={inc} choose={choose} scene />}</div>} />;
 }
 
 function Modal({ urgent, wide, onClose, children }: { urgent?: boolean; wide?: boolean; onClose?: () => void; children: preact.ComponentChildren }) {

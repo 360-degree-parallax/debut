@@ -185,6 +185,20 @@ async function openTeam(page, tab = '멤버') {
 
 // 홈 A 상세 화면(주간 일정 · 메일 · PULSE · 제안)이 떠 있으면 뒤로(‹)로 홈까지
 // 홈 A 재화 · 능력치 시트 열기 · 닫기
+// DEC-213: 급한 일은 받은 곳(LINK 방 · 메일 · 기사 · 장면)이 뜸. 답하고 「닫기」까지 누름. 떠 있었으면 true
+async function closePlace(page) {
+  if (!(await page.locator('[data-inc-place]').count())) return false;
+  const shut = page.locator('[data-inc-place] .inc-close');
+  if (await shut.count()) await shut.first().click({ timeout: 4000 }).catch(() => {});
+  else {
+    const o = page.locator('[data-inc-place] :is(.opt, .chat-opt, .pu-choice):not([disabled])');
+    if (await o.count()) await o.last().click({ timeout: 4000 }).catch(() => {});
+    const ok = page.locator('[data-inc-place] .pu-confirm');
+    if (await ok.count()) await ok.first().click({ timeout: 4000 }).catch(() => {});
+  }
+  await page.waitForTimeout(250);
+  return true;
+}
 async function openRes(page) { await page.locator('[data-home-res]>:first-child:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
 async function closeRes(page) { if(await page.locator('.team-resources').count()){await page.locator('.team-resources button',{hasText:'돌아가기'}).click(); await page.waitForTimeout(60); } }
 const reviewBack = '.home-a [data-review] .rc-back';
@@ -405,6 +419,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   };
   const closeUrgent0 = async () => {
     await chapterSkip();
+    for (let i = 0; i < 6 && (await closePlace(page)); i++) await adv();
     for (let i = 0; i < 20 && (await page.locator('.modal:not(.wide)').count()); i++) {
       await adv();
       const opt = page.locator('.modal .opt:not([disabled])');
@@ -825,6 +840,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         else await finishCall(page);
         continue;
       }
+      if(await closePlace(page))continue;
       if(!(await page.locator('.modal:not(.wide)').count()))break;
       await adv();
       const opt = page.locator('.modal .opt:not([disabled])');
