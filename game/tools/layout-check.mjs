@@ -403,9 +403,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         seenTut.add('nb-in');
         await page.locator('.fw.tut:visible .sl-bar button').first().click();
         await page.waitForTimeout(80);
-        const labs = (await page.locator('.sl-drawer .nb-tabs button').allInnerTexts()).map((t) => t.trim().slice(0, 2)).join(',');
-        if (labs !== '업무,멤버,관계,기록,대본') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
-        for (const t of ['업무', '멤버', '대본']) { await page.locator('.sl-drawer .nb-tabs button', { hasText: t }).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
+        const labs = (await page.locator('.sl-drawer .dk-tabs button').evaluateAll((a) => a.map((b) => b.dataset.tab))).join(','); // DEC-223 수첩
+        if (labs !== 'task,member,rel,rec,script,save') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
+        for (const [k, t] of [['task', '할 일'], ['member', '멤버'], ['script', '본 이야기'], ['save', '저장']]) { await page.locator(`.sl-drawer .dk-tabs [data-tab=${k}]`).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
         await page.locator('.sl-close').click();
         await page.waitForTimeout(60);
         if (await page.locator('.sl-drawer').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
@@ -1480,11 +1480,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
+  await page.locator('.st-saves').click(); // DEC-223: 저장은 저장 화면 하나로
+  await rec('저장 화면');
+  await page.locator('.dk-file').click();
   await page.locator('.sv-paste summary').click();
   await page.locator('.sv-paste textarea').fill('{"game":"DEBUT"');
   await page.locator('.sv-paste button').click();
   await page.waitForTimeout(60);
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
+  await page.locator('.dk-files-x').click();
+  await page.locator('dialog.dk-save .dk-x').click();
   // 명단 프로필 카드 · 선물 고르기(DEC-092)
   await openTeam(page);
   await press('.t1-card');
@@ -1494,8 +1499,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.pf-acts button.primary').click();
     await rec(await page.locator('.pf-tags').count() ? '선물 고르기' : '선물 고르기(안 열림)');
     await page.locator('.pf-tag:not([disabled])').first().click();
+    await page.locator('dialog.dk-gift .ax-btn.on').click();
     await page.waitForTimeout(60);
     await rec(await page.locator('.pf-res').count() ? '선물 반응' : '선물 반응(안 보임)');
+    await page.locator('dialog.dk-gift .ax-btn').click(); // 계속하기
   } else await rec('선물 고르기(잠김)');
   if (await page.locator('.nb-back').count()) await page.locator('.nb-back').click();
   // 데뷔 단톡 그룹명 투표(DEC-091)
