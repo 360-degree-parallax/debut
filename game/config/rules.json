@@ -902,6 +902,7 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-task-cards.md §2 — 키우기 3일 · 기회 2일. 급한 일 1~2일은 data/hand.json urgent days"
     },
+    "urgentMinutes": { "value": 30, "status": "확정", "source": "DEC-235 (2026-12-23 사용자) — 급한 톡을 들어주면 일정 칸에 넣지 않고 그날 일정 전에 따로 30분" },
     "urgentMargin": {
       "value": {
         "stamina": 15,
@@ -1908,6 +1909,11 @@
       },
       "status": "가안",
       "source": "08-spec/systems/con-05-character-schema.md §2-6 ① 생일 사건: 생일 아침 브리핑 + 단톡 사건(data/incidents.json birthday: 깜짝 파티 · 축하 톡만 · 바빠서 못 챙김, 한 해 한 번). 팬 생카(BUZZ · PULSE)는 데뷔 뒤에만"
+    },
+    "midnight": {
+      "value": { "countMs": 7000, "exactMs": 500, "autoMs": 3000 },
+      "status": "가안",
+      "source": "DEC-232 생일 「열두 시 정각」: 23:59→00:00 연출 길이(countMs) · 정각으로 보는 앞뒤 폭(exactMs) · 정각 뒤 안 누르면 늦음으로 보내는 시각(autoMs). 갈래는 대사 · 순서만 바꾸고 수치는 같음"
     },
     "gift": {
       "value": {
@@ -3437,10 +3443,10 @@
     "jingleGain": { "value": 0.35, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 징글 크기(효과음 크기 0.6일 때). 징글 -16 LUFS · 배경음 -17.2 LUFS(기본 크기 0.25)라 그대로 내면 배경음보다 크게 들려 낮춤. 청취 검토용" },
     "jingleGapMs": { "value": 4000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 징글은 앞 징글 뒤 이 시간(ms) 안에는 나오지 않음(큰 순간 징글은 800ms)" },
     "jingleSoftGapMs": { "value": 30000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 성공 · 부드러운 실패 · 소식 징글은 같은 이름이 이 시간(ms) 안에 다시 나오지 않음(결과 카드가 하루에 여러 번 떠도 피곤하지 않게)" },
-    "voiceGain": { "value": 0.6, "status": "가안", "source": "DEC-233 2026-12-23 감정 보이스 — 목소리 크기(설정 0.6일 때). 청취 검토용" },
-    "voiceRepeatMs": { "value": 2500, "status": "가안", "source": "DEC-233 2026-12-23 감정 보이스 — 같은 사람의 같은 소리는 이 시간(ms) 안에 다시 내지 않음" },
-    "voiceMoodGapLines": { "value": 3, "status": "가안", "source": "DEC-233 2026-12-23 감정 보이스 — 한숨 · 웃음 같은 감탄사는 앞 소리 뒤로 대사가 이만큼 지나야 나옴" },
-    "voiceLateMs": { "value": 500, "status": "가안", "source": "DEC-233 2026-12-23 감정 보이스 — 파일을 받는 데 이보다 오래(ms) 걸리면 그 줄은 소리 없이 지나감" }
+    "voiceGain": { "value": 0.6, "status": "가안", "source": "DEC-250 2026-12-23 감정 보이스 — 목소리 크기(설정 0.6일 때). 청취 검토용" },
+    "voiceRepeatMs": { "value": 2500, "status": "가안", "source": "DEC-250 2026-12-23 감정 보이스 — 같은 사람의 같은 소리는 이 시간(ms) 안에 다시 내지 않음" },
+    "voiceMoodGapLines": { "value": 3, "status": "가안", "source": "DEC-250 2026-12-23 감정 보이스 — 한숨 · 웃음 같은 감탄사는 앞 소리 뒤로 대사가 이만큼 지나야 나옴" },
+    "voiceLateMs": { "value": 500, "status": "가안", "source": "DEC-250 2026-12-23 감정 보이스 — 파일을 받는 데 이보다 오래(ms) 걸리면 그 줄은 소리 없이 지나감" }
   },
   "producing": {
     "_about": "앨범 프로듀싱(08, 가안). 엔진은 src/core/album-producing.ts. 파트 등급은 pickCenter가 정한 team.roles에서 읽고 곡(트랙)마다 파트 몫을 따로 둠. 지금 흐름에는 적용하지 않음.",

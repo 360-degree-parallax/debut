@@ -1,4 +1,4 @@
-// 감정 보이스 재생기(화면 전용, DEC-233). 고르기는 voice-map.ts, 부르는 곳은 VnStage 하나.
+// 감정 보이스 재생기(화면 전용, DEC-250). 고르기는 voice-map.ts, 부르는 곳은 VnStage 하나.
 // 설정은 효과음과 따로(localStorage). 어떤 호출도 던지지 않음. 자동화 브라우저 · 숨은 탭 · 파일 없음이면 조용히 넘어감.
 // 짧은 소리라 받아서 풀어 두고(AudioBuffer) 낸다. 늦게 받은 소리는 다음 대사에 겹치지 않게 버린다.
 import list from 'virtual:bgm';

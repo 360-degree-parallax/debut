@@ -2,6 +2,7 @@
 // 규칙 · 판정은 core/stage-day.ts. 여기서는 저장된 결과를 순서대로 그리기만 하고, 숨김 값은 쓰지 않는다.
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { useSceneMusic } from './scene-music';
 import { SHOWS, fansOf, type WeekRank } from '../core/activity';
 import {
   STAGE_TEXT, afterCut, afterStage, answerLocker, chooseEnding, closeShow, endingCards, lastRank, lockerScript, rankShowName,
@@ -291,6 +292,7 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
   useEffect(() => { if (step !== 'draw') return; const id = setTimeout(() => setDone(true), 2800); return () => clearTimeout(id); }, [step]);
   const prev = lastRank(s, r);
   const show = rankShowName(s, r);
+  useSceneMusic(step === 'draw' ? 'rank-draw' : step === 'encore' ? 'rank-encore' : r.win ? 'rank-win' : 'rank-lose');
   if (step === 'draw') {
     const mine = { name: s.group.name, pts: r.total!, us: true };
     const teams = r.podium!.some((t) => t.us) ? r.podium! : [...r.podium!.slice(0, 2), mine];
@@ -359,6 +361,7 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
 /** 오늘 무대 화면(A · B · C1). ActivityOverlay가 부름. */
 export function ShowOverlay({ s, run }: { s: GameState; run: Run }) {
   const t = s.activity!.today!;
+  useSceneMusic(`show-${t.step}`);
   // DEC-219 쇼케이스는 전용 화면, 데뷔 쇼케이스 뒤에는 첫 기사 사진
   if (t.step === 'article') return <Article s={s} t={t} run={run} ok={T.leave} />;
   if (t.kind === 'showcase' && (t.step === 'live' || t.step === 'cut')) return <Showcase s={s} t={t} run={run} label={T.showcase} ok={T.leave} />;

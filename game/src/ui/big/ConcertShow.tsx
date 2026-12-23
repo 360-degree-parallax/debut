@@ -1,6 +1,7 @@
 // 콘서트 당일(UA2x · UC2x)과 다음 날 결산. 값은 core/concert의 결산과 같은 함수로만 읽고, 고른 것은 계획 칸(encore · greet · live)에만 적는다.
 import { useState } from 'preact/hooks';
 import { R } from '../../game';
+import { useSceneMusic } from '../scene-music';
 import type { GameState } from '../../core/model';
 import { settleConcert, type ConcertPlan, type ConcertResult } from '../../core/concert';
 import rules from '../../../config/rules.json';
@@ -44,6 +45,7 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
   const list = p.setlist;
   const act = step < list.length ? list[step] : called && step === list.length ? enc : undefined;
   const bg = { art: '', pos: '50% 34%', shade: SHADE };
+  useSceneMusic(act ? 'concert-song' : enc && !asked && step === list.length ? 'concert-call' : 'concert-greet');
 
   if (act) {
     const ids = here(act.members);
@@ -110,6 +112,7 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
 export function ConcertRecap({ s, run, r }: { s: GameState; run: Run; r: ConcertResult }) {
   const [ticket, show] = useState(false);
   const kind = r.cancelled ? 'cancelled' : band(r.sell);
+  useSceneMusic(`concert-${kind}`);
   const onStage = [...new Set((r.program ?? []).flatMap((t) => t.members))].filter((id) => s.members.some((m) => m.id === id));
   const art = r.cancelled ? BACK : kind === 'high' ? liveArt(onStage.length ? onStage : GROUP) : STAGE;
   const close = () => run((x) => {

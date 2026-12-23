@@ -153,6 +153,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   const work = readWork(st, order, R);
   const res = withRng(st, (rng) => resolveOrder(st, order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
   shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
+  if(order.noXp)res.event.deltas=res.event.deltas.filter(d=>d.kind!=='xp'); // DEC-236
   if(order.watch){
     for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
   }
@@ -166,6 +167,25 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recordAfterBroadcast(st,R,res.order);
   hooks.onTask?.(st, res, before, work);
   return res;
+}
+
+/**
+ * DEC-235: 들어준 급한 일을 그날 일정 전에 처리(하루를 시작할 때, 시작 없이 넘어간 날은 마감 때).
+ * 판정 · 효과 · 기록은 업무와 같은 길(completeOrder). 시계와 일정 칸은 쓰지 않고, 건마다 한 번.
+ */
+export function runUrgent(st: GameState, R: Rules, hooks: Hooks = {}): TaskResult[] {
+  if (!st.urgentBooked) return [];
+  st.urgentBooked = st.urgentBooked.filter((b) => !b.done || b.day >= st.day); // 지난 날 것은 치움
+  const out: TaskResult[] = [];
+  for (const b of st.urgentBooked) {
+    if (b.done || b.day > st.day) continue;
+    b.done = true;
+    b.day = st.day;
+    const { card } = b;
+    if (!card.members.every((id) => st.members.some((m) => m.id === id))) continue; // 그 사이 팀에서 빠짐
+    out.push(completeOrder(st, { uid: 'urg-' + card.uid, task: card.task, approach: b.approach, members: [...card.members], minutes: R.hand.urgentMinutes, card: card.uid, urgentHalf: true }, R, hooks));
+  }
+  return out;
 }
 
 /**
@@ -241,6 +261,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   if (st.phase === 'running') return;
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
   if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
+  runUrgent(st,R,hooks); // DEC-235 일정을 시작하지 않은 날에도 그날 것은 처리
   deliverStory(st,R);
   expireDue(st, R, hooks, true);
   finishShow(st,R);

@@ -324,7 +324,9 @@ export function drawCards(st: GameState, n: number, R: Rules, opts: { allowUrgen
   const allowUrgent = opts.allowUrgent ?? true;
   withRng(st, (rng) => {
     for (let i = 0; i < n; i++) {
-      const has = new Set(h.cards.map((c) => keyOf(c.task, c.members)));
+      // DEC-235 들어줬고 아직 처리 전인 급한 일과 같은 카드는 다시 안 뽑음
+      const booked = (st.urgentBooked ?? []).filter((b) => !b.done).map((b) => b.card);
+      const has = new Set([...h.cards, ...booked].map((c) => keyOf(c.task, c.members)));
       const ok = (c: Cand) => !has.has(keyOf(c.task, c.members)) && !opts.exclude?.has(keyOf(c.task, c.members)) && !!taskDef(c.task) && c.task !== opts.noTask;
       const order: CardKind[] = [];
       if (i === 0 && allowUrgent) order.push('urgent');
@@ -545,7 +547,7 @@ export function defaultApproach(st: GameState, task: string, prefer: string | nu
 export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): boolean {
   const h = handOf(st);
   const c = cardOf(st, uid);
-  if (!planning(st) || !c || isLocked(st, slot)) return false;
+  if (!planning(st) || !c || c.kind === 'urgent' || isLocked(st, slot)) return false; // 급한 일은 칸에 넣지 않고 들어주기(DEC-235)
   if (!canAfford(st, R, c.task, slot) || lessonFull(st, R, c.task, slot) || leaveConflict(st, R, slot, c.task, c.members)) return false; // DEC-129 돈 · 휴가
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && p.card === uid) h.slots[s] = null; } // 한 장은 한 칸에만
   h.slots[slot] = { type: 'card', card: uid, approach: defaultApproach(st, c.task, c.approach, R) };

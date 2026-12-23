@@ -180,7 +180,7 @@ export interface Rules {
   /** 컬렉션 판 테두리(DEC-229): 그 앨범 판매량이 이 값 이상이면 은 · 금 · 백금 */
   recordShop: { border: { silver: number; gold: number; platinum: number } };
   sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number;
-    /** 감정 보이스(DEC-233, src/ui/voice.ts). 화면 전용 */
+    /** 감정 보이스(DEC-250, src/ui/voice.ts). 화면 전용 */
     voiceGain: number; voiceRepeatMs: number; voiceMoodGapLines: number; voiceLateMs: number };
 }
 
@@ -295,6 +295,8 @@ export interface HandRules {
   draw: { perDay: number; firstDay: number; max: number };
   expireDays: { grow: number; chance: number };
   urgentMargin: Record<string, number>;
+  /** DEC-235 급한 일을 들어주면 일정 전에 붙는 시간(분) */
+  urgentMinutes: number;
   grow: { nearGap: number; gapMin: number; pairMin: number };
   reroll: { base: number; bonus: number; scheduleLevel: number };
   outingRisk: number;

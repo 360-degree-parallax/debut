@@ -11,6 +11,8 @@ import list from 'virtual:bgm';
 import bgmJson from '../../data/bgm.json';
 import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import type { GameState } from '../core/model';
+import { RULES } from '../core/config';
+import { roomDay, roomView } from '../core/weekend-room';
 import { formatOrder, indexTracks, playbackSession } from './audio-files';
 import { createWaker, guardAudio } from './audio-wake';
 export { formatOrder, indexTracks };
@@ -49,7 +51,7 @@ export function situationOf(s: GameState, chatOpen = true, want: MorningKind | n
   switch (modal) {
     case 'incident': return 'tense';
     case 'call': return 'call';
-    case 'evaluation': return 'evaluation';
+    case 'evaluation': case 'mock': return 'evaluation';
     case 'report': case 'ledger': return 'report';
     case 'meeting': case 'offer': return 'meeting';
   }
@@ -61,6 +63,7 @@ export function situationOf(s: GameState, chatOpen = true, want: MorningKind | n
     if (/^(co_|sched_coord)/.test(task)) return 'report';
     return 'practice';
   }
+  if (s.phase === 'morning' && roomDay(s, RULES)) return roomView(s)?.now.stage === 'night' ? 'night' : 'rest'; // 주말 매니저의 방(DEC-203)
   return s.phase === 'night' ? 'night' : 'home';
 }
 
