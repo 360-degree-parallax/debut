@@ -3,3 +3,6 @@
 .inc-mine{align-self:flex-end;background:linear-gradient(135deg,#6a38c4,#9358ea);color:#fff;font-weight:600}
 .inc-reply{align-self:flex-start;background:var(--fl-plum-soft,#2f2355);color:#f4efff}
 .inc-reply b{display:block;font-size:12px;opacity:.75}
+.modal .inc-news{display:flex;flex-direction:column;gap:10px;padding:16px}
+.modal .inc-news h2{margin:0 0 8px;font-size:18px}
+.modal .inc-news p{margin:0}

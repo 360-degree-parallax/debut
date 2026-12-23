@@ -735,7 +735,7 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
         <TutPlay s={s} run={run} go={goFw} slot={s.phase === 'night' ? 'night' : 'morning'} />
         <DayHand s={s} run={run} goChat={goChat} goRoom={goRoom} todo={todo} home={home} after={<>
           {castVisible(s, R) && s.phase !== 'running' && <Casting s={s} run={run} />}
-          {extraCards.length > 0 && (
+          {extraCards.length > 0 && s.phase !== 'night' && ( // 밤에는 메뉴 「업무 기록」에 있음(DEC-213)
             <details class="more-results">
               <summary>{HAND_DATA.home.resultMore} ({extraCards.length})</summary>
               {extraCards.map((c) => <Card key={c.id} c={c} s={s} />)}
