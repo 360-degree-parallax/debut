@@ -22,7 +22,7 @@ import { raisingText } from '../core/raising';
 import { hasArt } from '../art';
 import { R } from '../game';
 import RUN from '../../data/day-running.json';
-import { portraitUrl } from './Face';
+import { cssUrl } from './Face';
 import { PRACTICE_BG } from './new-art';
 import { FaceCrop, PickHead } from './DayParts';
 import { HT, homeNews, nextIncident, incidentMsg, type NewsItem } from './home-view';
@@ -47,13 +47,13 @@ const ways = (task: string): number => taskDef(task)?.approaches.length ?? 0;
 
 /** 그림 한 장: 주소와 배경 위치. */
 interface Art { url: string; pos: string; size?: string }
-const roomArt = (): Art => ({ url: portraitUrl(PRACTICE_BG), pos: art.room!, size: 'cover' });
-const codeArt = (code: string): Art => ({ url: portraitUrl(activityArtFile(code)), pos: art[code] ?? art.default! });
+const roomArt = (): Art => ({ url: PRACTICE_BG, pos: art.room!, size: 'cover' });
+const codeArt = (code: string): Art => ({ url: activityArtFile(code), pos: art[code] ?? art.default! });
 function taskArt(task: string | undefined, approach: string | null | undefined): Art {
   const p = task ? activityArt(task, approach, hasArt) : null;
   if (!p) return roomArt();
   const code = p.split('/').at(-1)!.replace(/\.webp$/, '');
-  return { url: portraitUrl(p), pos: art[code] ?? art.default! };
+  return { url: p, pos: art[code] ?? art.default! };
 }
 
 // ── 바탕 그림 ────────────────────────────────────────────
@@ -63,7 +63,7 @@ const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, 
 
 function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
   const d = dome(a, b, slant);
-  return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': `url("${src.url}")`, '--arc-pos': src.pos, '--arc-size': src.size ?? 'auto 96%' }} />;
+  return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': cssUrl(src.url), '--arc-pos': src.pos, '--arc-size': src.size ?? 'auto 96%' }} />;
 }
 function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
   sky: Sky; stars?: boolean; orb: number; moon?: boolean; ray?: boolean; white: number; mint?: [number, number]; node?: { x: number; on: boolean }; cuts: number[]; slant?: number; children: ComponentChildren;
@@ -276,7 +276,7 @@ export function ArcHome(p: ArcHomeProps) {
         const gain = gainOf(s, r.pv, r.task, r.members);
         const why = whyOf(s, r, choosing!);
         return <button type="button" key={r.uid} class="arc-card tile empty" data-slot={choosing!} data-card={r.uid} data-task={r.task}
-          style={{ left: px(off + x), top: py(y), width: px(w), height: py(226), '--rot': `${rot}deg`, '--arc-art': `url("${src.url}")`, '--arc-pos': src.pos, zIndex: i === 1 ? 9 : 8 }}
+          style={{ left: px(off + x), top: py(y), width: px(w), height: py(226), '--rot': `${rot}deg`, '--arc-art': cssUrl(src.url), '--arc-pos': src.pos, zIndex: i === 1 ? 9 : 8 }}
           onClick={() => { setGrown(choosing); p.onPlace(choosing!, r.uid); }}>
           <b class="n">{r.title}</b>
           {gain ? <b class={`g ${gain.rest ? 'pink' : ''}`}>{gain.text} {gain.value}</b> : <b class="g">{r.who}</b>}
@@ -297,6 +297,8 @@ export function ArcHome(p: ArcHomeProps) {
       <header class="hm-sheet-head"><b>{T.alerts}</b><button type="button" class="hm-x" aria-label={HT.res.close} onClick={() => setAlerts(false)}>×</button></header>
       <div class="hm-sheet-body home-a">
         <GroupLevel s={s} />
+        {/* 윗줄에 있던 재화 · 능력치(머리 띠를 숨기므로 여기서 엶) */}
+        <button type="button" class="hm-brief" data-arc-res onClick={() => { setAlerts(false); requestShell('resources'); }}>{T.resources} ₩{Math.round(s.company.balance).toLocaleString('ko-KR')}　›</button>
         <RewardNotice s={s} />
         {risks.length > 0 && <ul class="arc-risks">{risks.map((r) => <li key={r.kind} class={`r-${r.kind}`}>{r.text}</li>)}</ul>}
         {inc && incidentDef(inc.id) && <button type="button" class="hm-brief" data-hero="incident" onClick={openIncident}>{incidentDef(inc.id)!.title}　›</button>}
