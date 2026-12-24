@@ -539,8 +539,8 @@
       "text": "매니저님, 발목이 좀 부었어요. 내일 일정 괜찮을까요?",
       "default": { "by": "grit", "high": "push", "low": "rest" },
       "options": [
-        { "id": "clinic", "label": "지금 병원에 데려간다", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 12, "m.rapport": 2, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 5 }, "reply": "같이 와 주셔서 덜 무서워요" },
-        { "id": "rest", "label": "며칠 일정을 빼고 쉬게 한다", "effects": { "m.stamina": 15, "m.rapport": 1, "group.popularity": -0.5, "mem:휴식_보장:1": 1 }, "reply": "죄송해요. 빨리 나을게요" },
+        { "id": "clinic", "label": "지금 같이 병원에 간다", "check": { "skill": "health", "apt": "feel", "mod": 10 }, "success": { "m.stamina": 12, "m.rapport": 2, "mem:위기_보호:2": 1 }, "fail": { "m.stamina": 5 }, "reply": "같이 와 주셔서 덜 무서워요" },
+        { "id": "rest", "label": "무리하지 않고 쉬게 한다", "effects": { "m.stamina": 15, "m.rapport": 1, "group.popularity": -0.5, "mem:휴식_보장:1": 1 }, "reply": "죄송해요. 빨리 나을게요" },
         { "id": "push", "label": "다음 일정은 그대로 간다", "effects": { "m.stamina": -6, "m.mental": -4, "m.guard": 3, "me.conscience": -2 }, "reply": "…네" }
       ]
     },

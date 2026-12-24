@@ -160,8 +160,14 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
         <button type="button" class="t1-back" aria-label={TEAM.common.back} onClick={() => nav.back()}>‹</button>
         <button type="button" class="t1-name" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('note', id)}>{m.name}<small>{TEAM.common.note} ›</small></button>
         <div class="tb-states">
-          {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => <span key={k} class={low(k, m.state[k]) ? 'low' : ''} data-state={k}>
-            <PxStat v={Math.round(m.state[k])} low={low(k, m.state[k])} />{STATE_LABEL[k]}</span>)}
+          {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => {
+            const value = Math.round(m.state[k]);
+            const isLow = low(k, m.state[k]);
+            const hint = isLow ? M[`${k}Low` as const] : undefined;
+            return <span key={k} class={isLow ? 'low' : ''} data-state={k} title={hint}
+              role="img" aria-label={[`${STATE_LABEL[k]} ${value}`, hint].filter(Boolean).join(' · ')}>
+              <PxStat v={value} low={isLow} />{STATE_LABEL[k]}</span>;
+          })}
         </div>
       </div>
       <div class="t1-skills" role="group" aria-label={M.skills}>

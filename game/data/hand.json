@@ -21,7 +21,7 @@
       "success": { "m.stamina": 22, "m.mental": 8, "m.rapport": 2, "others.motivation": -1, "opair.crack": 1.5 },
       "fail": {},
       "text": { "success": "{이름:만} 반나절 빼 줬다. 연습실에서 누가 '왜 쟤만'이라고 중얼거렸다.", "great": "{이름:만} 반나절 빼 줬다.", "fail": "{이름:만} 반나절 빼 줬다.", "botch": "{이름:만} 반나절 빼 줬다." },
-      "approaches": [{ "id": "one", "label": "한 명 빼 주기", "mod": 0 }]
+      "approaches": [{ "id": "one", "label": "한 명만 쉬기", "mod": 0 }]
     },
     {
       "id": "rest_out", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "nocheck": true,
@@ -40,9 +40,9 @@
     }
   ],
   "rest": [
-    { "id": "dorm", "task": "rest_dorm", "label": "숙소에서 쉬기", "who": "다 같이", "note": "돈 안 듦 · 조금 회복" },
-    { "id": "one", "task": "rest_one", "label": "한 명 빼 주기", "who": "한 명", "note": "그 멤버는 크게 회복 · 다른 멤버는 서운함" },
-    { "id": "out", "task": "rest_out", "label": "다 같이 외출", "who": "다 같이", "note": "멘탈 · 케미 회복 · 돈 듦 · 데뷔 뒤엔 목격담 위험" }
+    { "id": "dorm", "task": "rest_dorm", "label": "숙소에서 쉬기", "who": "다 같이", "note": "무료 · 체력과 멘탈 회복" },
+    { "id": "one", "task": "rest_one", "label": "한 명만 쉬기", "who": "한 명", "note": "한 명은 푹 쉬고 나머지는 의욕 감소" },
+    { "id": "out", "task": "rest_out", "label": "다 같이 외출", "who": "다 같이", "note": "멘탈과 의욕 회복 · 비용 발생 · 데뷔 후 목격담 주의" }
   ],
   "urgent": [
     { "id": "stamina", "incident": "sick", "metric": "stamina", "dir": "low", "task": "sched_rest", "approach": "half", "days": 1,
