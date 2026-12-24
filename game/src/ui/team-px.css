@@ -89,3 +89,16 @@
 /* 개발자 서랍(시험용): 픽셀 글꼴 이름이 넓어 머리 줄을 가려, 왼쪽 빈 가장자리로 */
 .wrap.app.tab-me details.devdock[data-tools]{--dx:2px;--dy:46%}
 .wrap.app.tab-me:has([data-manager]) details.devdock[data-tools]{--dx:46%;--dy:2px}
+/* 낮은 띠(568×320): 머리의 체력 세 칸은 숫자 아래 이름, 「수첩」 글은 접어 탭과 겹치지 않게.
+   능력치 네 줄은 낮춰 아래 호감도 줄 위에서 끝남. 993×459에는 걸리지 않음 */
+@container t1band (max-height:280px){
+  .wrap.app main.tabbed .pane-me.t1 .tb-title .t1-name small{display:none}
+  .t1-big.tb2 .tb-states{gap:6px;margin-left:10px}
+  .wrap.app .t1-big.tb2 .tb-states>span{flex-direction:column;gap:0;font-size:11px;line-height:13px}
+  .t1-big.tb2 .tb-states .px-cells{display:none}
+  .t1-big.tb2 .tb-states .px-stat em{width:34px;height:28px}
+  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2 button.t1-skill{top:calc(50px + var(--i) * 43px);height:43px;min-height:43px}
+  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2 button.t1-skill:nth-child(n+5){top:calc(50px + (var(--i) - 4) * 43px)}
+  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2 .tb-bar{height:31px}
+  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2>.t1-tiles>div{height:26px}
+}
