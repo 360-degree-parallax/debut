@@ -1,6 +1,7 @@
 // 회사 일정이 있는 날의 HOME · 진행 · 출발 · 밤(DEC-228 「해가 지나가는 두 장면」, 확정 시안 YA1~YA6).
 // 위는 하늘, 가운데 아치 길에 지금 시각의 해(저녁엔 달), 길 아래는 비스듬한 선으로 나눈 오전 · 오후 그림.
 // 화면은 받은 상태를 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수 · 저장 형식은 그대로). 숨김 값은 받지도 내지도 않는다.
+import { memberBg, memberArtOn } from './member-art';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { activityArtFile, activityArt } from '../core/activity-art';
@@ -59,10 +60,19 @@ const BUSTS = [
 ];
 function bustArt(busts: string[], bg: string): Art {
   const n = BUSTS[Math.min(busts.length, 4)]!;
+  if (memberArtOn()) return freshBusts(busts.slice(0, 4), bg, n);
   const img = [...busts.slice(0, 4), bg].map(cssUrl).join(',');
   const join = (list: string[], last: string) => [...list, last].join(',');
   return { img, pos: join(n.x.map((x) => `${x}% 22%`), '50% 40%'), size: join(n.x.map(() => `auto ${n.h}%`), 'cover'),
     card: { pos: join(n.x.map((x) => `${x}% 4%`), '50% 0'), size: join(n.x.map(() => `auto ${n.ch}%`), 'cover') } };
+}
+/** DEC-253 새 그림: 사람마다 자기 반신을 가슴까지. 높이는 옛 정사각 상반신보다 조금 크게. */
+function freshBusts(busts: string[], bg: string, n: (typeof BUSTS)[number]): Art {
+  const layers = busts.map((b) => memberBg(b, 'chest'));
+  const tall = (h: number, i: number) => `auto ${Math.round(parseFloat(String(layers[i]!.backgroundSize).slice(5)) * h) / 100}%`;
+  const img = [...layers.map((l) => String(l.backgroundImage)), cssUrl(bg)].join(',');
+  const rows = (pos: string, size: (i: number) => string, last: string, lastSize: string) => ({ pos: [...n.x.map((x) => `${x}% ${pos}`), last].join(','), size: [...n.x.map((_, i) => size(i)), lastSize].join(',') });
+  return { img, ...rows('100%', (i) => tall(n.h, i), '50% 40%', 'cover'), card: rows('0', (i) => tall(n.ch, i), '50% 0', 'cover') };
 }
 const ART_STAGE = (T.cards as unknown as { stage: Record<string, string> }).stage;
 /** 그림 속 사람 = 그 일정의 멤버(day-arc-art). 회사가 잡은 팀 전체 일정은 업무 그림 그대로(음악방송은 네 명 무대). */

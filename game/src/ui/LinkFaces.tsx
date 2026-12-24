@@ -1,4 +1,5 @@
 // LINK 첫 화면(DEC-198): 멤버 네 명 얼굴이 곧 대화 목록. 오른쪽 줄에 사진첩 · 단체방 · 업무 연락.
+import { memberImg } from './member-art';
 import type { ComponentChildren } from 'preact';
 import type { GameState } from '../core/model';
 import { portraitUrl } from './Face';
@@ -36,7 +37,7 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices }: {
           return (
             <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
               <button type="button" class={'chat-room lkx-facecard' + (n ? ' has-new' : '')} data-room={m.id} disabled={!r} onClick={() => open(m.id)}>
-                <img src={portraitUrl(faceArt(m.id))} alt="" decoding="async" />
+                <img {...memberImg(portraitUrl(faceArt(m.id)), 'face')} alt="" decoding="async" />
                 <span class="lkx-facetext">
                   <b>{m.name.slice(1)}{badge(n)}</b>
                   {r && <span class="chat-prev">{r.preview}</span>}

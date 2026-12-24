@@ -1,4 +1,5 @@
 // TEAM 「지나온 길」(DEC-201): 본 장면이 주차 순서로 길을 따라 이어짐. 못 본 장면은 제목 · 그림을 만들지 않는다.
+import { memberImg } from './member-art';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
@@ -124,7 +125,7 @@ export function TeamSceneBig({ s, id }: { s: GameState; id: string }) {
         {rises.length > 0 && <>
           <h3>{T.grown}</h3>
           <ul>{rises.map((r, k) => <li key={k}>
-            <span class="t1-orb tiny" style={{ '--c': memberColor(r.member)?.bg } as never}><img src={portraitUrl(cardArt(r.member))} alt="" /></span>
+            <span class="t1-orb tiny" style={{ '--c': memberColor(r.member)?.bg } as never}><img {...memberImg(portraitUrl(cardArt(r.member)), 'face')} alt="" /></span>
             <span>{r.name}</span><span class="t1-muted">{SKILL_LABEL[r.skill]}</span><b>{r.from} → {r.to}</b></li>)}</ul>
         </>}
         <button class="t1-cta" data-team-replay onClick={() => set(true)}>{T.replay}</button>

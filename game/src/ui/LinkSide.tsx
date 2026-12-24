@@ -1,5 +1,6 @@
 // LINK 「멤버의 방」(DEC-198): 왼쪽 얼굴 · 게이지, 답장에 찍히는 반응, 관계 단계가 오를 때의 장면.
 // 공개 값(호감도 · 신뢰도 · 경계심 · 체력)만 그림. 값은 엔진이 말풍선에 남긴 차이(line.fx)만 읽음.
+import { memberImg, asMember } from './member-art';
 import { roomName, stageDef, stageOfMember } from '../core/chat';
 import type { LineFx } from '../core/chat-model';
 import { REL_LABEL } from '../core/labels';
@@ -15,7 +16,7 @@ import { memberColor } from './vn-logic';
 
 const CEO_ART = 'roster/pixel/vn-v21/ceo-A0.webp';
 /** 방 얼굴 그림. 전용 원화가 있는 첫 팀은 원화, 나머지는 초상(TEAM과 같은 고르기). */
-export const faceArt = (id: string) => bigArt(id);
+export const faceArt = (id: string) => asMember(bigArt(id));
 const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈' } as const;
 const GAUGE = ['c', 'r', 'g', 's'] as const;
 
@@ -34,7 +35,7 @@ export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; 
   const ceo = id === 'ceo' && !quad; // 대표 방: 멤버 방과 같은 크기의 왼쪽 그림(사무실 + 상반신)
   return (
     <div class={'lkx-side' + (m ? '' : ceo ? ' ceo' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
-      {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} src={portraitUrl(faceArt(x.id))} alt="" decoding="async" />)}</div>
+      {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} {...memberImg(portraitUrl(faceArt(x.id)), 'face')} alt="" decoding="async" />)}</div>
         : ceo ? <div class="lkx-face lkx-office"><img class="bg" src={portraitUrl(OFFICE_BG)} alt="" decoding="async" /><img class="who" src={portraitUrl(CEO_ART)} alt="" decoding="async" /></div>
         : art && <img class="lkx-face" src={portraitUrl(art)} alt="" decoding="async" />}
       <div class="lkx-info">

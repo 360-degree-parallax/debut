@@ -15,7 +15,8 @@ const OLD: RegExp[] = [
 describe('옛 그림 경로', () => {
   it('src · data에서 부르지 않음', () => {
     // face-motion.ts의 member-bust 글은 입 모양 좌표를 고르는 열쇠일 뿐 그림을 불러오지 않음
-    const hit = Object.entries(files).filter(([file]) => !file.endsWith('/face-motion.ts')).flatMap(([file, text]) => OLD.filter((re) => re.test(text)).map((re) => file + ' ' + re.source));
+    // member-art.json은 새 그림으로 바꿔 끼울 파일 이름 목록일 뿐 그림을 부르지 않음
+    const hit = Object.entries(files).filter(([file]) => !file.endsWith('/face-motion.ts') && !file.endsWith('/member-art.json')).flatMap(([file, text]) => OLD.filter((re) => re.test(text)).map((re) => file + ' ' + re.source));
     expect(Object.keys(files).length).toBeGreaterThan(100);
     expect(hit).toEqual([]);
   });

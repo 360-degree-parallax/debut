@@ -3,6 +3,7 @@
 import { WARDROBE, wornOutfit, type OutfitId } from '../core/wardrobe';
 import type { GameState } from '../core/model';
 import { hasArt } from '../art';
+import { memberArtOn } from './member-art';
 
 const CODE: Record<string, string> = { T01: 'sj', T02: 'tg', T03: 'dh', T20: 'jh' };
 const FIXED = new Set<string>(WARDROBE.fixed);
@@ -15,6 +16,8 @@ export const wornNow = (id: string): OutfitId => (current ? wornOutfit(current, 
 
 /** 그 옷의 상반신. 그림이 없으면 같은 옷의 A0, 그것도 없으면 처음 옷. */
 export function outfitArt(id: string, outfit: OutfitId, face = 'A0', has: (p: string) => boolean = hasArt): string {
+  // 새 그림 세트: 없는 칸은 member-art가 대신 고름(옛 옷 그림이 있는지는 보지 않음)
+  if (outfit !== 'base' && memberArtOn()) return `roster/pixel/vn-wear/${id}-${outfit}-${face}.webp`;
   if (outfit !== 'base') for (const f of [face, 'A0']) {
     const p = `roster/pixel/vn-wear/${id}-${outfit}-${f}.webp`;
     if (has(p)) return p;

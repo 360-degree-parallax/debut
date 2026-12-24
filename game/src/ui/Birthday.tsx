@@ -1,5 +1,6 @@
 // 생일 「열두 시 정각」(DEC-232, 확정 시안 BC1x~BC4x · 993×459 좌표 그대로): 자정 톡 → 00:00 → 14:00 → 저녁.
 // 시간 재기는 화면이 하고 엔진(core/birthday.ts)에는 갈래 · 초만 넘김. 글은 data/birthday.json(초안).
+import { memberImg, memberBg, FILL } from './member-art';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import BDAY from '../../data/birthday.json';
@@ -45,7 +46,7 @@ const midnightNote = (p: PartyState) => {
 };
 const debuted = (s: GameState) => typeof s.company.debutDay === 'number' && s.day >= s.company.debutDay;
 
-const Face = ({ id }: { id: string }) => <i class="bd-face" style={{ '--c': color(id) }}>{bust(id) && <i style={art(bust(id)!, '50% 0')} />}</i>;
+const Face = ({ id }: { id: string }) => <i class="bd-face" style={{ '--c': color(id) }}>{bust(id) && <i style={{ ...art(bust(id)!, '50% 0'), ...memberBg(bust(id)!, 'face', { style: FILL }) }} />}</i>;
 const Pill = ({ id, text }: { id: string; text: string }) => <p class="bd-pill" style={{ '--c': color(id), ...fs(18) }}><Face id={id} />{text}</p>;
 const Say = ({ id, x, y, w, name, children }: { id: string; x: number; y: number; w: number; name: string; children: ComponentChildren }) =>
   <p class="bd-say" aria-label={name} style={{ ...at(x, y, w), ...fs(19), '--c': color(id) }} role="status">{children}</p>;
@@ -130,7 +131,7 @@ function Evening({ s, p, keep }: { s: GameState; p: PartyState; keep: () => void
   return <>
     <h2 class="bd-day" style={{ ...at(578, 28), ...fs(32) }}>{fill(UI.day, { 이름: nameOf(s, p.id) })}</h2>
     {cards.map((c, i) => <figure key={c.time} class="bd-card" style={at(left + i * 134, 88, 130, 186, [-4, 2, -2][i])}>
-      <i class="bg" style={art(c.bg, c.pos ?? '50% 40%')} />{c.who && bust(c.who) && <img alt="" src={src(bust(c.who)!)} />}
+      <i class="bg" style={art(c.bg, c.pos ?? '50% 40%')} />{c.who && bust(c.who) && <img alt="" {...memberImg(src(bust(c.who)!), 'arms')} />}
       <figcaption><b style={fs(20)}>{c.time}</b><span style={fs(16)}>{c.cap}</span></figcaption>
     </figure>)}
     <Say id={p.id} name={nameOf(s, p.id)} x={578} y={292} w={384}>{m.evening[p.year === 0 ? 'first' : 'later']}</Say>
@@ -186,7 +187,7 @@ export function Birthday({ s, run }: { s: GameState; run: Run }) {
     shade={night ? (p.sent ? 'linear-gradient(90deg,#120c2420,#120c2460 50%,#120c24d8)' : 'linear-gradient(#120c24a0,#1a124070 40%,#120c24f0)')
       : open === 'noon' ? 'linear-gradient(#120c2470,#1a124070 40%,#120c24f0)' : '#120c24c8'}
     over={<>
-      {night && p.sent && !!bust(p.id) && <img class="bd-bust" alt="" src={src(bust(p.id)!)} />}
+      {night && p.sent && !!bust(p.id) && <img class="bd-bust" alt="" {...memberImg(src(bust(p.id)!), 'arms')} />}
       {open === 'evening' && <i class="bd-art" style={art(cake(p.id), '50% 30%')} />}
       {((night && p.sent) || open === 'evening') && <Confetti n={night ? 16 : 22} />}
       {fx && <Lights plan={fx.plan} done={() => { setFx(undefined); fx.then?.(); }} />}

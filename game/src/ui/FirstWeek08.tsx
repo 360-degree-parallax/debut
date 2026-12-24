@@ -1,3 +1,4 @@
+import { memberImg } from './member-art';
 import {greetingDay} from '../core/weekly-prologue';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
@@ -98,7 +99,7 @@ export function Pulse08({s,run}:SceneProps){
     const pending=reviewing&&m.id==='T03';
     return <div key={m.id} class={pending?'pi-pending':''}>
       <div class="pi-photo">
-        {hasArt(path)?<img alt="" src={portraitUrl(path)}/>:<FaceCrop id={m.id} size={48}/>}
+        {hasArt(path)?<img alt="" {...memberImg(portraitUrl(path), 'face')}/>:<FaceCrop id={m.id} size={48}/>}
         {w.review&&<i aria-label={pending?'수정 요청':'확인 완료'}>{pending?'!':'✓'}</i>}
       </div>
       <b>{m.name}</b>

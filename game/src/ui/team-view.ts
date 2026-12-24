@@ -1,5 +1,7 @@
 // TEAM(DEC-201) 화면이 읽는 값. 상태를 읽기만 하고 저장 · 계산은 바꾸지 않는다. 숨김 값(기질 · 화법 · 포텐 · 콤비 · 크랙 · 충성)은 읽지 않는다.
+import { memberBg, asMember } from './member-art';
 import { dress, outfitArt, wornNow } from './wear';
+import { cssUrl } from './Face';
 import { WARDROBE } from '../core/wardrobe';
 import { PRACTICE_BG } from './new-art';
 import ui from '../../data/team-ui.json';
@@ -134,6 +136,14 @@ export const pairArt = (a: string, b: string): string | null => {
   return DRAWN.includes(x!) && DRAWN.includes(y!) ? `art/story/pair-${x!.slice(1)}-${y!.slice(1)}.webp` : null;
 };
 export const bigArt = (id: string): string => (DRAWN.includes(id) ? `art/link-live/${id}.webp` : `roster/pixel/portrait/${id}.webp`);
+/** 새 그림이 켜졌을 때 큰 그림의 값: 앞 겹은 팔짱까지 자른 반신, 뒤 겹(방)은 그대로. 꺼짐 = {}. */
+export function bigLook(id: string): Record<string, string | number> {
+  const [front, room] = bigLayers(id).map(asMember);
+  const m = memberBg(front!, 'arms');
+  if (!m.backgroundImage) return {};
+  if (!room) return m;
+  return { ...m, backgroundImage: `${m.backgroundImage},${cssUrl(room)}`, backgroundSize: `${m.backgroundSize},cover`, backgroundPosition: `${m.backgroundPosition},center top`, backgroundRepeat: 'no-repeat' };
+}
 /** 멤버 크게 보기의 큰 그림: 처음 옷이면 손 내민 그림, 갈아입었으면 입힌 상반신 + 그 옷의 방. */
 export function bigLayers(id: string): string[] {
   const worn = wornNow(id);

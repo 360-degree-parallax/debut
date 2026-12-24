@@ -1,3 +1,4 @@
+import { memberImg } from '../member-art';
 import { AnswerMark, cardOf as doneCardOf, justAnswered, replyOf, valueRows } from '../incident-done';
 import { EmptyPreview } from '../EmptyPreview';
 import { LinkShare } from '../LinkShare';
@@ -438,7 +439,7 @@ function SavedScreen({ s, run, nav, back, home, openArticle, openBuzz }: { s: Ga
   return <Screen title={UI.saved} head="PULSE" sub={UI.saved} back={back}>
     <div class="gp-tabs pd-tabs" role="group" aria-label={UI.saved}>{UI.savedTabs.map((k, i) => <button key={k} aria-pressed={tab === i} onClick={() => showTab(i)}><span>{k}{i === 3 && badge > 0 && <b class="cn">{badge}</b>}</span></button>)}</div>
     {tab < 3 && (cards.length ? <div class={'pd-wall' + (columns > 4 ? ' more' : '')}>{cards}</div>
-      : <div class="pd-none">{s.members[0] && <img src={portraitUrl(memberArt(s.members[0].id))} alt="" />}<p>{tab === 2 ? '담아 둔 문장이 없어요.' : tab === 1 ? '저장한 사진이 없어요.' : '게시물에서 저장한 글이 여기에 모여요.'}</p></div>)}
+      : <div class="pd-none">{s.members[0] && <img {...memberImg(portraitUrl(memberArt(s.members[0].id)), 'chest')} alt="" />}<p>{tab === 2 ? '담아 둔 문장이 없어요.' : tab === 1 ? '저장한 사진이 없어요.' : '게시물에서 저장한 글이 여기에 모여요.'}</p></div>)}
     {tab === 3 && <>
       <div class="fp-summary"><b>관심 등록 {favorites.length}명</b><span>상대에게 알려지지 않아요.</span></div>
       {changes.slice(0, 6).map(({ account: f, day, text }, i) => <button key={'c' + i} class="pu-fanrow fp-note" onClick={() => nav.openFan(f.id)}>
@@ -557,7 +558,7 @@ function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
   return <div class={'pu-debut-media '+(video?'pu-rehearsal':'pu-profiles')}
     style={video?{backgroundImage:'url('+portraitUrl('scene/portrait/practice-room.webp')+')'}:undefined}>
-    {firstProfiles.map(([id])=><img key={id} src={portraitUrl(bustArt(id,'photo'))} alt=""/>)}
+    {firstProfiles.map(([id])=><img key={id} {...memberImg(portraitUrl(bustArt(id,'photo')), 'chest')} alt=""/>)}
     <span>{p.photo}</span>
   </div>;
 }

@@ -1,4 +1,5 @@
 // TEAM 「멤버」(DEC-201): 네 명 → 한 명 크게 → 실력 · 프로필 · 성장 기록, 위 목표 줄 → 이번 달 목표.
+import { memberImg } from './member-art';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SKILL_GROUPS, SKILLS, type GameState, type Member, type SkillId } from '../core/model';
 import { R } from '../game';
@@ -20,7 +21,7 @@ import { SharedScenes } from './BookPages';
 import { evalClock } from '../core/today';
 import { num } from './week-delta';
 import { skillDetail } from './practice-result';
-import { TEAM, bigLayers, cardArt, fill, goalBars, highlight, skillGains, type TeamNav } from './team-view';
+import { TEAM, bigLayers, bigLook, cardArt, fill, goalBars, highlight, skillGains, type TeamNav } from './team-view';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const M = TEAM.members;
@@ -77,7 +78,7 @@ export function MemberCards({ s, nav }: { s: GameState; nav: TeamNav }) {
             const tired = low(m.state.stamina);
             return (
               <button key={m.id} class="t1-card" data-member={m.id} style={tone(m.id)} aria-label={fill(M.openMember, { name: m.name })} onClick={() => nav.go('big', m.id)}>
-                <img src={portraitUrl(cardArt(m.id))} alt="" />
+                <img {...memberImg(portraitUrl(cardArt(m.id)), 'arms')} alt="" />
                 <span class="t1-cardtext">
                   <b>{m.name}</b>
                   {k && <span class="t1-line">{SKILL_LABEL[k.id]} {k.grade}{' · '}
@@ -124,14 +125,14 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
   const rel = memberRel(s, id);
   return (
     <div class="t1-big" style={tone(id)}>
-      <div class="t1-bigart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
+      <div class="t1-bigart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(','), ...bigLook(id) }} />
       <div class="t1-bigname">
         <button class="t1-wear" data-team-wear onClick={() => nav.go('wear', id)}>{WARDROBE.text.title}
           {freshOutfits(s).some((k) => k.startsWith(id + ':')) && <i class="wr-dot" role="img" aria-label={WARDROBE.text.fresh} />}</button>
         <button class="t1-name" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('profile', id)}>{m.name}<span aria-hidden="true">›</span></button>
         <p>{top.gain > 0 ? fill(M.bestLine, { 실력: SKILL_LABEL[top.id] }) : M.noGain}</p>
         <div class="t1-thumbs" role="group" aria-label={M.members}>
-          {s.members.map((x) => <button key={x.id} aria-pressed={x.id === id} aria-label={x.name} style={tone(x.id)} onClick={() => pick(x.id)}><img src={portraitUrl(cardArt(x.id))} alt="" /></button>)}
+          {s.members.map((x) => <button key={x.id} aria-pressed={x.id === id} aria-label={x.name} style={tone(x.id)} onClick={() => pick(x.id)}><img {...memberImg(portraitUrl(cardArt(x.id)), 'face')} alt="" /></button>)}
         </div>
       </div>
       <div class="t1-bigside">
@@ -175,7 +176,7 @@ export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string
 /** 프로필(옛 수첩 멤버 쪽): 관찰 노트 · 실력 · 관계 · 프로필 · 선물 · 활동 이력 · 함께 본 장면 */
 export function TeamProfile({ s, id, run, nav, goRoom }: { s: GameState; id: string; run: Run; nav: TeamNav; goRoom?: (id: string) => void }) {
   return <div class="t1-profile" style={tone(id)}>
-    <div class="t1-profileart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
+    <div class="t1-profileart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(','), ...bigLook(id) }} />
     <div class="t1-scroll nb-body t1-old" data-scroll="profile">
       <MemberPage s={s} id={id} run={run} back={() => nav.back()} goRoom={goRoom} />
       <SharedScenes s={s} pair={id} />

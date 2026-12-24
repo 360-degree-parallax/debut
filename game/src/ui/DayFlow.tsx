@@ -1,5 +1,6 @@
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
+import { memberImg } from './member-art';
 import {WeekBoardButton} from './StageDay';
 import {useEffect,useLayoutEffect,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
@@ -279,7 +280,7 @@ export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameStat
   return <section class={'df df-running'+(pending?' is-asking':'')} data-day={day} style={{'--df-art':cssUrl(art)}}>
     <Head s={s}><Goals s={s}/></Head>
     {pending?<CheckInCard s={s} run={run}/>:<ul class="df-busts">{s.members.map(m=><li key={m.id}>
-      <button aria-label={m.name+' 상태 보기'} onClick={()=>onPick(m.id)}><img alt="" src={portraitUrl(vnBust(m.id)?.src??standArt(m.id))}/><span>{m.name}</span></button></li>)}</ul>}
+      <button aria-label={m.name+' 상태 보기'} onClick={()=>onPick(m.id)}><img alt="" {...memberImg(portraitUrl(vnBust(m.id)?.src??standArt(m.id)), 'face')}/><span>{m.name}</span></button></li>)}</ul>}
     <DayScene head={EN[day]!} text={line} gains={<>
       <b class="is-skill">{jobName(r.order)}</b><span>{names}</span>
       {!!urgentLine(s)&&<span data-half-line>{urgentLine(s)}</span>}

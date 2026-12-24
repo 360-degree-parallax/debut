@@ -1,5 +1,6 @@
 // 이름 짓기 · 팀 이름 짓기 「태건의 휴대폰」(DEC-212): 한 부품의 두 상태. 왼쪽 묻는 멤버, 가운데 같은 휴대폰, 오른쪽 말과 주 버튼.
 // 화면 전체를 덮어야 해서 대화 창 위 모달로 띄운다. 글자 규칙은 cleanName(매니저 이름은 저장 길이까지 보는 checkStartName).
+import { memberImg, memberPath } from './member-art';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { cleanName } from '../core/naming';
@@ -88,7 +89,7 @@ export function NamePhone({ s, side, line, onSubmit }: {
     <dialog ref={ref} class="np t4-name" data-side={side} data-kb={kb ? '' : undefined} data-done={done ? '' : undefined} tabIndex={-1}
       aria-label={C.head} style={{ backgroundImage: `url(${PRACTICE_BG})`, ...(kb ? { top: kb.top + 'px', height: kb.height + 'px' } : {}) }}
       onCancel={e => e.preventDefault()} onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
-      <img class="np-cut" src={bustArt(speaker)} alt="" draggable={false} />
+      <img class="np-cut" {...memberImg(bustArt(speaker), 'talk')} alt="" draggable={false} />
       <div class="np-phone">
         <b class="np-head">{C.head}</b>
         {!team && <img class="np-photo" src="art/manager-id.png" alt="" draggable={false} />}
@@ -108,7 +109,7 @@ export function NamePhone({ s, side, line, onSubmit }: {
           <ul class="np-list">
             <li><img class="np-face me" src="art/manager-id.png" alt="" /><span>{mine}</span></li>
             {s.members.map(m => (
-              <li key={m.id}><img class="np-face" src={faceArt(m.id)} alt="" style={{ background: colors[m.id] ?? memberColors.neutral }} /><span>{given(m.name)}</span></li>
+              <li key={m.id}><img class="np-face" src={memberPath(faceArt(m.id), true)} alt="" style={{ background: colors[m.id] ?? memberColors.neutral }} /><span>{given(m.name)}</span></li>
             ))}
           </ul>
         )}
