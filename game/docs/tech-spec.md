@@ -810,3 +810,15 @@ AI 자유 대화 · 대화권 · 나이 문 · 안전 거르기의 코드 · 화
 - 팀 점수 줄: 끝난 멤버의 본업 평균 합 ÷ 인원, 마지막은 판정에 쓴 `avg` 그대로. 월말 미달은 반올림해도 기준보다 낮게 적음.
 - 화면: `src/ui/MonthEval.tsx`, 글 자리 `data/morning.json` `eval.turn`(멤버 × 평가 두 번, 빈 칸) · `eval.month`.
 - 시험: `tests/month-eval.test.ts`.
+
+## 61. 겹치는 화면 합치기 (DEC-240, 2026-12-24)
+
+| 옛 화면 | 지금 길 |
+|---|---|
+| TEAM 「오늘 업무」 | 사무실 버튼은 주간표(못 여는 날은 수첩). HOME 「수첩에 모아보기」 · 통화 「수첩에서 확인」은 수첩 업무 쪽(`TaskTab`). 수첩 업무에서 POST를 바로 엶 |
+| TEAM 「약속」 | 「일정과 보고」 길 위의 점, 주간표 「더 보기」의 개인 일정 |
+| 이번 주 돈 · 월별 장부 | 회사 통장(DEC-239) |
+| 옛 멤버 정보 | 얼굴 · 팀 기록 → 멤버 크게. 멤버 크게의 「수첩」, LINK 카드 「수첩」, 성장 기록 → 수첩 멤버 쪽(`Desk member`, 뒤로 가면 온 화면). 함께 본 장면도 여기 |
+| 작업물 | 지나온 길 「컬렉션」 → 레코드 판(`RecordBoard`). 공연 준비는 판의 「공연」 창 안(`ConcertDoor`). 개인 프로젝트는 「일정과 보고」 점 · 주간표 |
+
+`SAVE_VERSION`은 그대로. 지운 코드: `TeamWork.tsx` · `TeamRoad.tsx` · `CashFlow.tsx` · `TeamProfile` · `Operations` · `RecordShopDoor` · `Collection`.

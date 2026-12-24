@@ -1,9 +1,4 @@
 /* 컬렉션 「넷의 색이 섞인 판」(DEC-229, 시안 WC1x~WC4x). 좌표 993×459, 1시안px = --k. 좁은 화면(게임 폭 720)에서도 글자 16.5px 아래로 안 내려감(568폭 실제 13px). */
-.rk-door { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 8px 12px; border-radius: 14px; background: var(--fl-pearl); border: var(--fl-surface-edge); color: var(--fl-plum); font: 14px/1.5 var(--font-ko); }
-.rk-door p { margin: 0 auto 0 0; }
-.rk-door b { font-size: 16px; margin-right: 8px; }
-.rk-door span { font-size: 13px; }
-.wrap.app .rk-door button, .rk-door button { min-height: 44px; min-width: 66px; border: 0; border-radius: 10px; background: var(--fl-violet); color: #fff; font: 700 14px var(--font-ko); }
 
 .rk { position: fixed; top: 0; bottom: 0; left: var(--game-left, 0px); right: var(--game-right, 0px); z-index: 62; overflow: hidden; color: #fff; word-break: keep-all;
   background: radial-gradient(circle at 24% 80%, #7142ca70, transparent 46%), radial-gradient(circle at 86% 20%, #4C8DF050, transparent 44%), #0d0819; }

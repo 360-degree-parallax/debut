@@ -43,11 +43,7 @@ body>.vn.result-rel .rf-msg{bottom:14%}
 .wrap.app.tab-today .ws.night.ws-night-dark>.ra-actions{margin-top:5px}
 .wrap.app .ws.night.ws-night-dark .ra-member>strong{white-space:nowrap}
 
-.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow{background:#241747!important;color:#fff;border-color:#ffffff2e;border-radius:12px;padding:10px 12px}
-.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow :is(strong,b,span,small,p,div){color:inherit}
-.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow :is(small,summary){color:#D5C9EA}
 .wrap.app .ws-night-dark dialog.ws-sheet .ws-accent{color:#DBB6FF!important}
-.wrap.app .ws-night-dark dialog.ws-sheet .ws-cashflow :is(h3,h4,summary){color:#D5C9EA!important;opacity:1}
 /* 「상세 보기」의 사건 카드 · 돌아가기 버튼, 기록 창의 보라 작은 글도 어두운 바탕에서 읽히게 */
 .wrap.app .ws.night.ws-night-dark>.ra-actions button:not(.mainbtn){background:transparent!important}
 .wrap.app .ws.night.ws-night-dark .rcard{background:#241747;color:#fff;border-color:#ffffff2e}

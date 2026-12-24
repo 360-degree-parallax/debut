@@ -4,8 +4,6 @@
   "ui": {
     "title": "우리가 만든 노래",
     "back": "뒤로",
-    "entry": "컬렉션",
-    "entryOpen": "열기",
     "albumChip": "앨범 {n}",
     "takeOut": "꺼내 보기",
     "prev": "이전 판",

@@ -328,7 +328,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
        </div>
        {stuck&&<div class={'ph-card stuck '+(stuck.card?.kind??'basic')} style={narrow?place([190,stage.h-292,-9,196,272,8],0):place([222,216,-9,160,216,8],mid)}><Front card={stuck.card} label={stuck.label}/></div>}
        <div class="ph-bye">
-         {work&&onNote&&<button type="button" class="ph-soft" onClick={()=>close(true)}>TEAM에서 확인</button>}
+         {work&&onNote&&<button type="button" class="ph-soft" onClick={()=>close(true)}>수첩에서 확인</button>}
          <button type="button" class="ph-hang" data-phone="close" onClick={()=>close()}>{CARD_TEXT.ui.hang}</button>
        </div>
      </>}

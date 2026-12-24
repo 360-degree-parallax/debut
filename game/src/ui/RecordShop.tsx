@@ -21,6 +21,7 @@ import { portraitUrl, cssUrl } from './Face';
 import { bustArt, ROOM_ART } from './new-art';
 import { memberColor } from './vn-logic';
 import { Ticket } from './ShowDesk';
+import { ConcertDoor } from './big/ConcertDoor';
 import { TutScene } from './TutScene';
 import { useBack } from './navigation';
 import './record-shop.css';
@@ -230,8 +231,8 @@ const ARC = [[-41, 124], [-22, 146], [0, 200], [22, 146], [41, 124]] as const;
 /** 시안의 넷이 선 자리(판 하나) */
 const CORNERS = [[462, 26], [470, 384], [70, 366], [84, 70]] as const;
 
-export function RecordShop({ s, run, close, catalog, hidden, replayScene }: {
-  s: GameState; run: Run; close: () => void; catalog: readonly CostumeProduct[]; hidden?: boolean; replayScene: (id: string) => void;
+export function RecordShop({ s, run, close, prepare, catalog, hidden, replayScene }: {
+  s: GameState; run: Run; close: () => void; /** 「공연 준비」 열기 */ prepare?: () => void; catalog: readonly CostumeProduct[]; hidden?: boolean; replayScene: (id: string) => void;
 }) {
   const albums = shelfInOrder(s);
   const [sel, move] = useState(() => albums.length - 1);
@@ -416,22 +417,18 @@ export function RecordShop({ s, run, close, catalog, hidden, replayScene }: {
           {panel.kind === 'tracks' && e && <AlbumDetail s={s} a={e} />}
           {panel.kind === 'costume' && <CostumeList s={s} catalog={catalog} />}
           {panel.kind === 'trophy' && <TrophyList s={s} open={panel.open} />}
-          {panel.kind === 'show' && <ShowList s={s} />}
+          {panel.kind === 'show' && <>{prepare && <ConcertDoor s={s} onOpen={prepare} />}<ShowList s={s} /></>}
         </Sheet>}
       </div>
     </div>, document.body);
 }
 
-/** 작업물 칸의 「컬렉션」 문 + 전체 화면. 장면 다시 보기는 판 위에 겹치지 않게 판을 잠깐 감춤 */
-export function RecordShopDoor({ s, run, catalog = products.products }: { s: GameState; run: Run; catalog?: readonly CostumeProduct[] }) {
-  const [isOpen, set] = useState(false);
+/** 컬렉션 전체 화면(지나온 길에서 엶). 장면 다시 보기는 판 위에 겹치지 않게 판을 잠깐 감춤 */
+export function RecordBoard({ s, run, close, prepare }: { s: GameState; run: Run; close: () => void; prepare: () => void }) {
   const [scene, replay] = useState<string | null>(null);
-  const counts = shopCounts(s, catalog);
   const sc = scene ? tutScene(scene) : undefined;
-  return <div class="rk-door fl-surface">
-    <p><b>{T.entry}</b><span>{[fill(T.albumChip, { n: counts.albums }), fill(T.costumeChip, { n: counts.costumes }), fill(T.trophyChip, { n: counts.trophies }), fill(T.showChip, { n: counts.shows })].join(' · ')}</span></p>
-    <button type="button" data-rk-enter onClick={() => set(true)}>{T.entryOpen}</button>
-    {isOpen && <RecordShop s={s} run={run} catalog={catalog} close={() => set(false)} hidden={!!sc} replayScene={replay} />}
+  return <>
+    <RecordShop s={s} run={run} catalog={products.products} close={close} prepare={prepare} hidden={!!sc} replayScene={replay} />
     {sc && <TutScene s={s} v={tutView(s, R, sc)} run={() => {}} replay={() => replay(null)} modal />}
-  </div>;
+  </>;
 }
