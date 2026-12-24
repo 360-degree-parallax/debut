@@ -48,10 +48,10 @@
 .wrap.app .arc .sun-sheet button[aria-pressed=true]{background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
 /* 탭: TEAM 갈래 탭 · 아래 탭바. 고른 것은 흰 글 + 흰색→보라 선 */
 .wrap.app main.tabbed .pane-me.t1.tm[data-team]>.nb-tabs button:is(.on,[aria-selected=true]){color:#fff;font-weight:var(--px-w-strong);text-decoration:none;background:var(--px-line) left bottom 4px/100% 2px no-repeat}
-.wrap.app.tab-me.tab-me>nav.mtabs button:is(.on,[aria-current=page]),.wrap.app.tab-today.tab-today>nav.mtabs button:is(.on,[aria-current=page]){color:#fff!important;font-weight:var(--px-w-strong)!important;box-shadow:none!important}
-.wrap.app.tab-me.tab-me>nav.mtabs button:is(.on,[aria-current=page])::after,.wrap.app.tab-today.tab-today>nav.mtabs button:is(.on,[aria-current=page])::after{content:'';position:absolute;background:var(--px-line)!important;width:64px!important;height:2px!important;left:50%!important;right:auto!important;top:0!important;translate:-50% 0;box-shadow:none!important;border-radius:0!important;transform:none!important}
+.wrap.app:is(.tab-me,.tab-mail):is(.tab-me,.tab-mail)>nav.mtabs button:is(.on,[aria-current=page]),.wrap.app.tab-today.tab-today>nav.mtabs button:is(.on,[aria-current=page]){color:#fff!important;font-weight:var(--px-w-strong)!important;box-shadow:none!important}
+.wrap.app:is(.tab-me,.tab-mail):is(.tab-me,.tab-mail)>nav.mtabs button:is(.on,[aria-current=page])::after,.wrap.app.tab-today.tab-today>nav.mtabs button:is(.on,[aria-current=page])::after{content:'';position:absolute;background:var(--px-line)!important;width:64px!important;height:2px!important;left:50%!important;right:auto!important;top:0!important;translate:-50% 0;box-shadow:none!important;border-radius:0!important;transform:none!important}
 /* 새 소식 숫자 */
-.wrap.app.tab-me>nav.mtabs .bn,.wrap.app.tab-today>nav.mtabs .bn{background:#8a55f2!important;color:#fff!important;font:600 13px/18px var(--px-ui-font)!important;letter-spacing:0!important}
+.wrap.app:is(.tab-me,.tab-mail)>nav.mtabs .bn,.wrap.app.tab-today>nav.mtabs .bn{background:#8a55f2!important;color:#fff!important;font:600 13px/18px var(--px-ui-font)!important;letter-spacing:0!important}
 
 /* ── 작은 창(기본 화면 · DEC-223): 선물 · 그룹 레벨 · 잠시 멈춤 · 기다릴 때 · 끊김/오류/저장 손상, 그리고 확인 창 · 알림 한 줄 · 빈 화면 ── */
 .axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-pause,.ax-dk-wait,.ax-dk-halt),.wrap.app .ep,.scene-held,.ds-toast{font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
