@@ -31,6 +31,8 @@ import { PRACTICE_BG } from './new-art';
 import { pickArt } from './day-arc-art';
 import { FaceCrop, PickHead } from './DayParts';
 import { useHomeChips, urgentLine, type HomeChip } from './home-chips';
+import { UrgentChip, urgentSay } from './urgent-say';
+import URGENT from '../../data/home-a.json';
 import { HT, homeNews, nextIncident, incidentMsg, type NewsItem } from './home-view';
 import { Detail, MailBody } from './Home';
 import { GroupLevel } from './GroupLevel';
@@ -441,7 +443,8 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   skip?: { label: string; on: () => void }; after?: ComponentChildren; checkIn?: ComponentChildren; studio?: { paused: boolean; resume: () => void; line?: string };
 }) {
   const [answer, setAnswer] = useState('');
-  const urgent = urgentChips(useHomeChips(s, goRoom, run)), half = urgentLine(s);
+  const say = urgentSay(s), asking = say?.ask ? say : null; // DEC-274
+  const urgent = urgentChips(useHomeChips(s, goRoom, run)).filter((c) => !asking || !c.key.startsWith('talk:')), half = urgentLine(s);
   const r = s.running!, v = runView(s, R);
   const slot: SlotId = r.order.slot ?? (s.minute >= 720 ? 'pm' : 'am');
   const progress = v?.progress ?? 0;
@@ -483,7 +486,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
         {run2.map((v) => <Panel key={v.id} a={v.a} b={v.b} slant={96} src={v.src} shade={v.id === slot ? 'bot' : 'side'} cls="slide" />)}
       </Back>
       <Top s={s} />
-      {(urgent.length > 0 || !!half) && <div class="arc-news">{!!half && <span class="arc-half" data-half-line role="status">{half}</span>}{urgent.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}</div>}
+      {(urgent.length > 0 || !!half || !!asking) && <div class="arc-news">{!!half && <span class="arc-half" data-half-line role="status">{half}</span>}{asking && <UrgentChip say={asking} open={goRoom} answer={URGENT.urgent.answer} />}{urgent.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}</div>}
       <Menu />
       <Title x={activeX} y={222} time={clockOf(hour)} name={name} sub={line} />
       <ul class="arc-team" style={slot === 'am' ? at(440, 322) : at(split + 392, 288)}>{members.map((m) => { const n = Math.round(ups(m.name) * 10) / 10; return <li key={m.id}>

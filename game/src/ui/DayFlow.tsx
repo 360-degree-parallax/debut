@@ -38,6 +38,8 @@ import {memberImg} from './member-art';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
 import {useHomeChips,urgentLine} from './home-chips';
+import {UrgentChip,urgentSay} from './urgent-say';
+import URGENT from '../../data/home-a.json';
 import {DayScene} from './DayScene';
 import {Studio} from './Studio';
 import {PickHead} from './DayParts';
@@ -127,6 +129,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   useShellRequest(['weekly'],()=>setWeek(true));
   const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)},run),half=urgentLine(s);
+  const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로
   const w=draft(s,R),day=s.day%7,friday=day===4;
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
   const blocked=!!needsChoice(s,R);
@@ -205,8 +208,9 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   const shut=(f:()=>void)=>()=>{setNotes(false);setToast(undefined);f()};
   const link=sun&&guide?linkPrompt(s):null;
   const chipRow=(c:(typeof chips)[number])=>({key:c.key,chip:c.kind as string|undefined,text:c.label+'　›',on:shut(c.open)});
+  const talks=chips.filter(c=>c.kind==='talk'&&!(asking&&c.key.startsWith('talk:'))); // 앞에 선 사람(밤) · 말풍선 단추(회사 일정 날)가 대신
   const rows=[
-    ...chips.filter(c=>c.kind==='talk').map(chipRow),
+    ...talks.map(chipRow),
     ...approvals.map(a=>({key:'a'+a.id,chip:undefined,text:'오늘 마감 · '+a.title+' 검수　›',on:shut(()=>setReview(a.id))})),
     ...waiting.map(i=>({key:i.uid,chip:undefined,text:'답할 일 · '+incidentDef(i.id)?.title+'　›',on:shut(()=>setAnswer(i.uid))})),
     ...chips.filter(c=>c.kind!=='talk').map(chipRow),
@@ -248,9 +252,10 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
         {link&&<li><button type="button" data-link-later onClick={()=>run(x=>act.t4.later(x))}>{link.name}　{link.later}</button></li>}</ul>
       {faces.length>0&&<><p class="sun-contact-head">{contactLabel||'오늘 온 연락'}</p><div class="df-faces">{faceRow}</div></>}
     </Sheet>}
-    {arc&&(chips.length>0||approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide||!!half)&&<ul class="df-todo">
+    {arc&&(chips.length>0||!!asking||approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide||!!half)&&<ul class="df-todo">
       {half&&<li class="df-half" data-half-line role="status">{half}</li>}
-      {chips.map(c=><li key={c.key}><button data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}
+      {asking&&<li><UrgentChip say={asking} answer={URGENT.urgent.answer} open={room=>{setToast(undefined);setTalk(room)}}/></li>}
+      {chips.filter(c=>!(asking&&c.key.startsWith('talk:'))).map(c=><li key={c.key}><button data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}
       {waiting.map(i=><li key={i.uid}><button onClick={()=>{setToast(undefined);setAnswer(i.uid)}}>답할 일 · {incidentDef(i.id)?.title}　›</button></li>)}
       {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}
       {guide&&<li>{guide}</li>}

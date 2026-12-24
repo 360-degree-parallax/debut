@@ -106,7 +106,7 @@ describe('켜짐: 옛 그림이 섞이지 않음', () => {
 
 describe('화면별 먼저 켜기 (DEC-266)', () => {
   const SCREENS: ArtScreen[] = ['home', 'team', 'week'];
-  const ALL: ArtScreen[] = [...SCREENS, 'story'];
+  const ALL: ArtScreen[] = [...SCREENS, 'story', 'link'];
   it('데이터: on은 꺼진 채 네 화면만', () => {
     expect(data.on).toBe(false);
     expect(data.screens).toEqual(ALL);

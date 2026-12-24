@@ -161,7 +161,8 @@ try {
     const chip=g.locator('[data-chip=talk]');
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'칩은 하나');
-    assert.match(await chip.innerText(),/답할 일 · 승재에게 온 톡/);
+    assert.match(await chip.getAttribute('aria-label'),/^답할 일 · 승재에게 온 톡/);
+    assert.equal(await chip.innerText(),'답하기','앞에 선 사람의 보라 단추(DEC-274)');
     await oneLine(t,'.sun-line');
     await t.shot('1-home-chip');
     await chip.click();
@@ -183,7 +184,7 @@ try {
     await g.locator('.mtabs button',{hasText:'HOME'}).click();
     await t.p.waitForTimeout(500);
     assert.equal(await g.locator('[data-chip=talk]').count(),0,'답한 뒤 칩 없음');
-    assert.match(await g.locator('[data-half-line]').first().innerText(),/^일정 전 30분 · /);
+    assert.match(await g.locator('[data-half-line]').first().innerText(),/^\d\d:\d\d /);
     await t.shot('3b-home-after');
     await t.close();
   }
@@ -203,7 +204,7 @@ try {
     const t=await open(saves.ceo),{g}=t;
     const chip=g.locator('[data-chip=talk]');
     await chip.waitFor({timeout:30000});
-    assert.match(await chip.innerText(),/대표에게 온 톡/);
+    assert.match(await chip.getAttribute('aria-label'),/대표에게 온 톡/);
     await chip.click();
     await g.locator('.lkx-answer-row button').first().waitFor({timeout:30000});
     assert.equal(await g.locator('.lkx-answer-row button').count(),2);
@@ -215,7 +216,7 @@ try {
     const t=await open(saves.week2),{g}=t;
     await g.locator('.df-day').waitFor({timeout:30000});
     await dismissReport(g);
-    const chip=g.locator('.df-todo [data-chip=talk]');
+    const chip=g.locator('[data-chip=talk]'); // 데뷔 전 밤은 앞에 선 사람의 「답하기」(DEC-274)
     await chip.waitFor({timeout:30000});
     await oneLine(t,'.df-todo');
     await t.shot('6-week2-day-chip');
@@ -265,7 +266,7 @@ try {
     const t=await open(saves.friday),{g}=t;
     await g.locator('.df-day').waitFor({timeout:30000});
     await dismissReport(g);
-    assert.match(await g.locator('[data-chip=talk]').innerText(),/답할 일 · .+에게 온 톡/);
+    assert.match(await g.locator('[data-chip=talk]').getAttribute('aria-label'),/답할 일 · .+에게 온 톡/);
     await t.shot('12-friday-chip');
     await g.locator('.df-go').click();
     await g.getByText(/LINK 답장 대기/).first().waitFor({timeout:15000});

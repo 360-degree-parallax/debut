@@ -147,9 +147,9 @@
 | TEAM | `src/ui/team-view.ts` | art/link-live/T0x.webp · vn-1221/T0x.png · portrait/T0x.webp | TEAM · 팔짱까지 |
 | TEAM 관계 | `src/ui/TeamRel.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | 동그라미 · 작은 칸 |
 | 일정과 보고(색이 차는 네 사람) | `src/ui/record/Plan.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| LINK 대화방 왼쪽 · 관계 오름 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | HOME · 가슴 |
-| LINK 단톡 사건 얼굴 네 칸 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
-| LINK 목록의 멤버 네 칸 | `src/ui/LinkFaces.tsx` | art/link-live/T0x.webp | 의상 · 허리 아래 |
+| LINK 대화방 왼쪽 · 관계 오름 | `src/ui/LinkSide.tsx` | 새 반신 A0 + 장소 그림 | 얼굴 크게(close) · 관계 오름은 가슴 |
+| LINK 단톡 사건 얼굴 네 칸 | `src/ui/LinkSide.tsx` | 새 작은 얼굴 | 동그라미 · 작은 칸 |
+| LINK 목록의 멤버 네 칸 | `src/ui/LinkFaces.tsx` | 새 반신 A0 + 장소 그림 | 얼굴 크게(big) |
 | 주간 빛 | `src/ui/week-lights.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 하루 손패 · 결과 | `src/ui/WorkSummary.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 결과 | `src/ui/WeekResult.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
@@ -170,6 +170,17 @@
 | TEAM 나란히 비교 | `src/ui/TeamStar.tsx` | vn-1221 · vn-v21(웃음) | HOME · 가슴 |
 | 결재 화면 값(대표) | `data/report-ui.json` | vn-v21/ceo — 대표는 안 바꿈 | 대화 · 가슴까지 |
 | 회의실 값(대표) | `data/meeting-room.json` | vn-1221/ceo.png — 대표는 안 바꿈 | 대화 · 가슴까지 |
+
+## LINK 장소 그림 (DEC-264)
+
+첫 팀 네 명의 뒤에 까는 그림. 한 곳(`src/ui/LinkSide.tsx`의 `PLACES`)에서 고른다. 관계 장면 원화(`art/bond`)는 앨범에서 아직 못 모은 컷이라 쓰지 않는다.
+
+| 멤버 | 그림(`scene/portrait/`) |
+|---|---|
+| T01 승재 | practice-room |
+| T02 태건 | recording-booth |
+| T03 도하 | dorm-rooftop |
+| T20 준희 | backstage |
 
 ## 장면 그림
 

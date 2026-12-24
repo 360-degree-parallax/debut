@@ -7,11 +7,14 @@ import type { Activity } from '../core/weekend';
 import { INVITE_ROOM, meetingArt } from './InviteTalk';
 import type { GameState } from '../core/model';
 import { portraitUrl } from './Face';
-import { faceArt } from './LinkSide';
+import { faceArt, placeStyle } from './LinkSide';
+import { PixelIcon, PxFace } from './pixel';
 import { linkLists, unreadLinkMessages, type RoomItem } from './link-rooms';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
 
+/** 이름 글자색(확정 시안) */
+const NAME_INK: Record<string, string> = { T01: '#c3adff', T02: '#6fd890', T03: '#8fbbff', T20: '#ffc65c' };
 const stamp = (s: GameState, at: number) => {
   if (at < 0) return '';
   const d = Math.floor(at / 1440);
@@ -42,9 +45,9 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
           const r = known.get(m.id);
           const n = r ? count(r) : 0;
           return (
-            <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
+            <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6', '--lk-name': NAME_INK[m.id] ?? '#fff', ...placeStyle(m.id) } as Record<string, string>}>
               <button type="button" class={'chat-room lkx-facecard' + (n ? ' has-new' : '')} data-room={m.id} disabled={!r} onClick={() => open(m.id)}>
-                <img {...memberImg(portraitUrl(faceArt(m.id)), 'half', { aspect: 0.48 })} alt="" decoding="async" />
+                <img {...memberImg(portraitUrl(faceArt(m.id)), 'big', { aspect: 0.47, screen: 'link' })} alt="" decoding="async" />
                 <span class="lkx-facetext">
                   <b>{m.name.slice(1)}{badge(n)}</b>
                   {r && <span class="chat-prev">{r.preview}</span>}
@@ -67,7 +70,7 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
         <button type="button" class="lkx-pill" data-lk-album onClick={album}>사진첩</button>
       </div>}
       <div class="lkx-others">
-        {!meet && <button type="button" class="lkx-pill" data-lk-album onClick={album}>사진첩</button>}
+        {!meet && <button type="button" class="lkx-pill" data-lk-album aria-label="사진첩" onClick={album}><PixelIcon name="photo" /></button>}
         {notices}
         <h3>그 밖의 연락</h3>
         <ul class="chat-rooms">
@@ -83,7 +86,8 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
           {groupLock}
           {others.map((r) => <li key={r.id}>
             <button type="button" class={'chat-room lkx-row' + (count(r) ? ' has-new' : '')} data-room={r.id} onClick={() => open(r.id)}>
-              <Pfp link who={r.id} photo={r.photo} kind={r.kind} name={r.name} />
+              {r.kind === 'group' ? <span class="lkx-grid4" aria-hidden="true">{s.members.slice(0, 4).map((m) => <PxFace key={m.id} id={m.id} />)}</span>
+                : <Pfp link who={r.id} photo={r.photo} kind={r.kind} name={r.name} />}
               <span class="chat-meta"><span class="chat-name">{r.name}</span><span class="chat-prev">{r.preview || ' '}</span></span>
               {badge(count(r))}
             </button>
