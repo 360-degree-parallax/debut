@@ -3,7 +3,8 @@
 import { Sheet } from './kit';
 import { SunNight } from './SunHome';
 import { SUN_TEXT } from './sun-home-view';
-import {WeekBoardButton} from './StageDay';
+import {WeekBoard} from './StageDay';
+import {STAGE_TEXT,weekBoard} from '../core/stage-day';
 import {useEffect,useLayoutEffect,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {act,R} from '../game';
@@ -26,7 +27,7 @@ import {weekReview} from '../core/week-review';
 import {rememberShoot} from '../core/week-choice';
 import {roomName} from '../core/chat';
 import {weekArt} from '../core/week-art';
-import {points} from '../core/points';
+import {points,displayChange} from '../core/points';
 import {hasArt} from '../art';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
@@ -53,9 +54,8 @@ import {tryStartDay} from './edition-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
 import {colorOf} from './WeekBlocks';
 import './day-flow.css';
-import {ArcNight} from './DayArc';
 import {PxFace} from './pixel';
-import {companyDay,ARC_TEXT} from './day-arc-view';
+import {companyDay,rankToday,ARC_TEXT} from './day-arc-view';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
 const EN=['MON','TUE','WED','THU','FRI','SAT','SUN'],KO='월화수목금토일';
@@ -98,6 +98,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const [answer,setAnswer]=useState(''); // 답할 일(사건)
   const [extra,setExtra]=useState<''|'story'|'after'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
+  const [boardOpen,setBoard]=useState(false);
   useShellRequest(['weekly'],()=>setWeek(true));
   const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)},run),half=urgentLine(s);
   const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로
@@ -106,7 +107,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const blocked=!!needsChoice(s,R);
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
-  useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setRecord(false);setNotes(false)},[s.day]);
+  useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setRecord(false);setNotes(false);setBoard(false)},[s.day]);
   // 알림은 장면이 자리 잡은 뒤 한 건씩. 대화 · 선택 · 전화 중에는 멈춤.
   useEffect(()=>{
     if(talk||week||extra||answer||blocked||byeActive(s))return;
@@ -167,8 +168,11 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;finishBye(x);rememberShoot(x);if(dailyWeek(x))act.week.next(x,from,d=>tryStartDay(d));else act.endDay(x)});
   }
   if(byeActive(s)&&!blocked)return <FridayBye s={s} run={run} go={leave}/>;
-  const arc=!friday&&companyDay(s); // DEC-228: 회사 일정이 있던 날의 밤
-  const sun=!arc; // DEC-247: 데뷔 전의 밤은 해가 지나가는 장면 + 앞에 선 한 사람
+  const arc=!friday&&companyDay(s); // DEC-228: 회사 일정이 있던 날의 밤. 구성은 다른 날과 같음(DEC-272)
+  const rank=arc?rankToday(s):null;
+  const fill=(t:string,n:number)=>t.replace('{n}',String(n));
+  const rankText=rank?[`${rank.show} ${rank.rank}${ARC_TEXT.rankUnit}`,rank.diff==null?'':rank.diff>0?fill(ARC_TEXT.rankUp,rank.diff):rank.diff<0?fill(ARC_TEXT.rankDown,-rank.diff):ARC_TEXT.rankSame].filter(Boolean).join(' · '):STAGE_TEXT.ui.rankOpen;
+  const fandomToday=cards.reduce((n,c)=>n+c.changes.reduce((k,ch)=>k+(ch.by>0&&ch.label.endsWith(ARC_TEXT.fandom)&&!s.members.some(m=>ch.label.startsWith(m.name+' '))?displayChange(ch,R):0),0),0);
   const openExtra=()=>{setToast(undefined);if(story)setExtra('story');else if(after){run(readAfter);setExtra('after')}else setExtra('moment')};
   const extraChip=(story||after||moment)&&<button class="arc-chip" onClick={openExtra}>{story?story.title:after?afterTitle(after):moment!.title}　›</button>;
   const contactLabel=yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':'';
@@ -177,11 +181,13 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     {s.members.some(m=>m.id===c.room)?<PxFace id={c.room}/>:<Pfp link who={c.room} size={36}/>}{!c.read&&<i aria-hidden="true"/>}</button>);
   // DEC-247: 데뷔 전의 밤은 알림을 한 줄로 모음. 급한 순서 = 답할 톡 → 오늘 마감 → 답할 일 → 제안 · 그 밖 → 첫 LINK → 저녁 이야기 → 못 본 연락
   const shut=(f:()=>void)=>()=>{setNotes(false);setToast(undefined);f()};
-  const link=sun&&guide?linkPrompt(s):null;
+  const link=guide?linkPrompt(s):null;
   const chipRow=(c:(typeof chips)[number])=>({key:c.key,chip:c.kind as string|undefined,text:c.label+'　›',on:shut(c.open)});
   const talks=chips.filter(c=>c.kind==='talk'&&!(asking&&c.key.startsWith('talk:'))); // 앞에 선 사람(밤) · 말풍선 단추(회사 일정 날)가 대신
   const rows=[
     ...talks.map(chipRow),
+    ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
+    ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
     ...approvals.map(a=>({key:'a'+a.id,chip:undefined,text:'오늘 마감 · '+a.title+' 검수　›',on:shut(()=>setReview(a.id))})),
     ...waiting.map(i=>({key:i.uid,chip:undefined,text:'답할 일 · '+incidentDef(i.id)?.title+'　›',on:shut(()=>setAnswer(i.uid))})),
     ...chips.filter(c=>c.kind!=='talk').map(chipRow),
@@ -190,21 +196,19 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     ...(story||after||moment?[{key:'extra',chip:undefined,text:(story?story.title:after?afterTitle(after):moment!.title)+'　›',on:shut(openExtra)}]:[]),
   ];
   const count=rows.length+(faces.length?1:0);
-  const nightLine=sun&&(count>0||!!half)&&<ul class="df-todo sun-todo">
+  const nightLine=(count>0||!!half)&&<ul class="df-todo sun-todo">
     {half&&<li class="df-half" data-half-line role="status">{half}</li>}
     {rows[0]?<li><button data-chip={rows[0].chip} onClick={rows[0].on}>{rows[0].text}</button></li>
       :faces.length>0&&<li><button class="sun-contacts" data-sun-contacts onClick={()=>setNotes(true)}>{contactLabel||'오늘 온 연락 '+faces.length}　›</button></li>}
     {count>1&&<li><button class="more" data-chip-more aria-label={'알림 '+(count-1)+'건 더 보기'} onClick={()=>setNotes(true)}>+{count-1}</button></li>}
   </ul>;
-  return <section class={'df df-day arc arc-night'+(talk?' is-talking':'')+(sun?' sun sun-night':'')+(nightLine?' has-line':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={sun?'night':undefined}>
+  const board=boardOpen?weekBoard(s,R):null;
+  return <section class={'df df-day arc arc-night sun sun-night'+(talk?' is-talking':'')+(nightLine?' has-line':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={arc?undefined:'night'}>
     {reaction&&<WeekReaction s={s} next={next}/>}
-    {arc?<><div class="arc-canvas"><ArcNight s={s} onPick={onPick}/></div>
-    <div class="arc-night-head">{s.activity?.phase==='live'&&<WeekBoardButton s={s}/>}{dailyFrom(s)&&<button class="arc-chip" onClick={()=>setWeek(true)}>{ARC_TEXT.week}</button>}
-      {extraChip}
-      <button class="arc-menu" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}><i/><i/><i/></button></div></>
-    :<SunNight s={s} run={run} w={w} goRoom={room=>{setToast(undefined);setTalk(room)}} tools={<>
+    <SunNight s={s} run={run} w={w} goRoom={room=>{setToast(undefined);setTalk(room)}} tools={<>
       <button class="sun-front-open" data-sun-record onClick={()=>setRecord(true)}>{SUN_TEXT.record}　›</button>
-    </>}/>}
+    </>}/>
+    {board&&<WeekBoard b={board} s={s} close={()=>setBoard(false)}/>}
     {record&&<Sheet class="sun-sheet sun-record" label={SUN_TEXT.record} onDismiss={()=>setRecord(false)}>
       <header><b>{DAY_KO[day]}요일 · {SUN_TEXT.record}</b><button type="button" onClick={()=>setRecord(false)}>닫기</button></header>
       {sum?<>
@@ -212,7 +216,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
         {weekGains&&<p class="nums"><b>이번 주 실력 {plus(gain(evalAverage(s,R)-weekGains.skill,evalAverage(s,R)))||'0'}</b><b>인기 {plus(weekGains.popularity,pop)||'0'}</b></p>}
       </>:<>
         {(cards.filter(c=>c.text).length?cards.filter(c=>c.text).map(c=><p key={c.id}>{firstSentence(c.text)}</p>):<p>{line}</p>)}
-        <p class="nums">{!!skillToday&&<b>실력 {plus(skillToday)}</b>}{!!gains?.popularity&&<b>인기 {plus(gains.popularity,pop)}</b>}{tired.map(m=><b key={m.id}>{m.name.slice(1)} 체력 {m.stamina}</b>)}</p>
+        <p class="nums">{!!fandomToday&&<b>{ARC_TEXT.fandom} +{(Math.round(fandomToday*10)/10).toLocaleString('ko-KR')}</b>}{!!skillToday&&<b>실력 {plus(skillToday)}</b>}{!!gains?.popularity&&<b>인기 {plus(gains.popularity,pop)}</b>}{tired.map(m=><b key={m.id}>{m.name.slice(1)} 체력 {m.stamina}</b>)}</p>
       </>}
     </Sheet>}
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
@@ -223,18 +227,9 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
         {link&&<li><button type="button" data-link-later onClick={()=>run(x=>act.t4.later(x))}>{link.name}　{link.later}</button></li>}</ul>
       {faces.length>0&&<><p class="sun-contact-head">{contactLabel||'오늘 온 연락'}</p><div class="df-faces">{faceRow}</div></>}
     </Sheet>}
-    {arc&&(chips.length>0||!!asking||approvals.length>0||waiting.length>0||(blocked||!daily)&&todo&&todo.length>0||!!guide||!!half)&&<ul class="df-todo">
-      {half&&<li class="df-half" data-half-line role="status">{half}</li>}
-      {asking&&<li><UrgentChip say={asking} answer={URGENT.urgent.answer} open={room=>{setToast(undefined);setTalk(room)}}/></li>}
-      {chips.filter(c=>!(asking&&c.key.startsWith('talk:'))).map(c=><li key={c.key}><button data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}
-      {waiting.map(i=><li key={i.uid}><button onClick={()=>{setToast(undefined);setAnswer(i.uid)}}>답할 일 · {incidentDef(i.id)?.title}　›</button></li>)}
-      {approvals.map(a=><li key={a.id}><button onClick={()=>setReview(a.id)}>오늘 마감 · {a.title} 검수　›</button></li>)}
-      {guide&&<li>{guide}</li>}
-      {(blocked||!daily)&&todo?.map(t=><li key={t.key}><button onClick={t.on}>{t.text}　›</button></li>)}</ul>}
     <footer class="df-foot">
       <div class="df-side">
-        {arc&&faces.length>0&&<div class="df-faces"><small>{contactLabel}</small>{faceRow}</div>}
-        <button class={'arc-go'+(sun?' df-go':'')} disabled={blocked} onClick={()=>next()}>{arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
+        <button class="arc-go df-go" disabled={blocked} onClick={()=>next()}>{arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
       <Pfp link who={toast.room} size={36}/><span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>

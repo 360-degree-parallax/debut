@@ -5,7 +5,9 @@
 .wrap.app .arc .arc-call{top:3%;max-height:84%}
 
 /* 진행: 시간 칸 + 남은 시간 */
-.wrap.app .arc .arc-time{position:absolute;z-index:8;display:flex;align-items:center;gap:calc(14 * var(--u))}
+.wrap.app .arc .arc-now{position:absolute;z-index:8;display:grid;justify-items:start;gap:calc(8 * var(--u))}
+.wrap.app .arc .arc-now>:is(.arc-seq,.arc-time){position:static}
+.wrap.app .arc .arc-time{display:flex;align-items:center;gap:calc(14 * var(--u))}
 .wrap.app .arc .arc-time .arc-progress{position:static;width:auto;height:auto;opacity:1;overflow:visible;background:none;display:flex}
 .arc-time .px-cells{width:max(150px,calc(250 * var(--u)));height:auto}
 .wrap.app .arc .arc-time .arc-left{position:static;color:#fff;font-weight:var(--px-w-strong);white-space:nowrap}
@@ -22,12 +24,6 @@
 .wrap.app .arc .run-row .sun-faces .px-cells{margin-top:2px}
 @container (max-width:900px){.wrap.app .arc .run-row .sun-faces button{width:48px;height:64px}.wrap.app .arc .run-row .sun-faces .px-face{--px-face:48px}.wrap.app .arc .run-row .sun-faces .px-cells{width:48px;height:auto}}
 @container (max-height:300px){.wrap.app .arc .run-row .sun-faces button{width:44px;height:56px}.wrap.app .arc .run-row .sun-faces .px-face{--px-face:40px}.wrap.app .arc .run-row .sun-faces .px-cells{width:44px;height:auto}}
-/* 밤: 얼굴 위에 자란 칸이 두 줄까지 서므로 사이를 벌림 */
-.wrap.app .arc .run-row.night .sun-faces{gap:max(10px,calc(16 * var(--u)))}
-/* 회사 일정 밤의 알림 칩도 밑줄, 넘기기 전 연락의 작은 얼굴은 SD */
-.wrap.app .df.arc-night>.df-todo>li>button{border:0;border-radius:0;background:var(--px-btn-hot),var(--px-btn-art);box-shadow:none}
-.wrap.app .df .df-faces button .px-face{--px-face:38px}
-.wrap.app .df .df-faces button:has(.px-face){background:none;border-radius:0}
 .wrap.app .arc .sun-faces li{position:relative}
 .wrap.app .arc .sun-faces li>.up{position:absolute;left:50%;bottom:100%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;pointer-events:none;padding-bottom:1px}
 .sun-faces .up>b{font-size:var(--pxm,16px);font-weight:var(--px-w-strong);color:var(--fl-mint)}
@@ -49,7 +45,7 @@
 }
 
 /* 일정 고른 뒤의 값 칩: 값은 자르지 않고 길면 두 줄 */
-.wrap.app .arc .arc-chips span.arc-chip{display:block;align-content:center;white-space:normal;line-height:1.2;overflow:visible;word-break:keep-all}
+.wrap.app .arc .arc-chips span.arc-chip{min-width:7.5em;display:block;align-content:center;white-space:normal;line-height:1.2;overflow:visible;word-break:keep-all}
 .wrap.app .arc .arc-chips span.arc-chip b{white-space:nowrap}
 
 /* 일정 방식 고르기 창도 밤 바탕 */
@@ -80,10 +76,16 @@
 .wrap.app .arc button.arc-way:disabled::before{background:var(--px-opt-off)}
 .wrap.app .arc button.arc-way :is(b,em,span){padding-left:8px}
 
+/* 해 둘레 점 빛은 하늘에만 */
+.arc-skyclip{position:absolute;inset:0;pointer-events:none}
+/* 답을 기다리는 점은 말 바로 뒤에(밑줄 모양이라 모서리에 두면 떠 보임) */
+.wrap.app .sun .sun-bubble:has(>.sun-dot){display:flex;align-items:center;justify-content:center;gap:8px}
+.wrap.app .sun .sun-bubble>.sun-dot{position:static;flex:none}
+.wrap.app .sun .sun-bubble:has(>.sun-dot)>span{min-width:0}
+
 /* 좁은 화면(568): 글은 화면에서 13px 아래로 안 내려가게 키우고, 실력은 한 줄만 */
 @container (max-width:800px){
   .wrap.app .arc .day-grow .t{font-size:16.5px;line-height:1.05}
-  .run-faces .day-grow+.day-grow{display:none}
   .wrap.app .df.sun-night:has(.day-grow) .sun-seq.am,.wrap.app .df.sun-night:has(.day-grow) .sun-seq.pm{top:41%}
 }
 
@@ -91,6 +93,55 @@
 
 /* 아주 낮은 화면(568×320) */
 @container (max-height:300px){
-  .wrap.app .sun .run-row .sun-faces{gap:2px}
   .day-grow .c i{width:7px}
 }
+
+/* 하루 안의 고르기 화면(카드 고르기 · 방식 바꾸기): 윗줄 · 안내 띠까지 밤 바탕 */
+.wrap.app.tab-today:has(.wf-cards,.wf-sub)>header.hm-head.ux-head{background:#140b22;color:#f2ecff;border-color:#ffffff1f}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub)>header.hm-head.ux-head :is(.hm-top,.hm-stats){background:transparent;border-color:#ffffff1f;box-shadow:none}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub)>header.hm-head.ux-head :is(button,button *,.hm-day b,.hm-day strong,span,strong){color:#f2ecff}
+.wrap.app:has(.wf-cards,.wf-sub) :is(main.tabbed,.pane-today,.scene.wf2,.wf-cards,.wf-sub,.wf-pad,.mainbar){background:var(--px-night,#120c24);color:#fff}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub) .wf-pad>.act-head{background:#1b1235!important;border-color:#ffffff1f;box-shadow:none;color:#fff}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub) .wf-pad>.act-head :is(p,span,b){color:#f2ecff!important}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub) .wf-pad>.act-head .act-phase{background:#2b1a58;border-color:var(--fl-mint)}
+.wrap.app:has(.wf-cards) .pickhead{background:transparent;border-color:#ffffff22}
+.wrap.app:has(.wf-cards) .pickhead :is(h2,.pickback){color:#fff;background:none;border-color:#ffffff22}
+.wrap.app .wf-cards{--t-surface:#1b1235;--t-surface-2:#241747;--t-bg:#120c24;--t-text:#fff;--t-text-2:#d5c9ea;--t-muted:#b4a6d6;--t-line:#ffffff2e;--t-line-strong:#ffffff45;--t-accent:var(--fl-mint);--t-accent-ink:#120c24;font-family:var(--px-ui-font)}
+.wrap.app .wf-cards .fchip span{border-color:#ffffff45;color:#d5c9ea;background:none}
+.wrap.app .wf-cards .fchip.on span{background:none;border-color:transparent;border-radius:0;color:#fff;box-shadow:inset 0 -2px 0 var(--fl-mint)}
+.wrap.app .wf-cards .cboard .wcard{border:0;border-radius:0;background:#1b1235;color:#fff;box-shadow:inset 0 -1px 0 #b9a2f0}
+.wrap.app .wf-cards .cboard .wcard.on{box-shadow:inset 0 0 0 2px var(--fl-mint)}
+.wrap.app .wf-cards .wc-top{height:auto;min-height:112px;grid-column:1;grid-row:1/span 9}
+/* 낮은 화면: 그림은 왼쪽에 크게, 글과 값은 오른쪽(한눈에 보이게) */
+.wrap.app .wf-cards .cboard .wcard{display:grid;grid-template-columns:42% minmax(0,1fr);grid-auto-rows:min-content;align-content:start;column-gap:0;row-gap:2px;padding:0;min-height:112px}
+.wrap.app .wf-cards .cboard .wcard>:not(.wc-top){grid-column:2}
+.wrap.app .wf-cards .cboard .wcard>.wc-title{padding-top:6px;min-height:0}
+.wrap.app .wf-cards :is(.wc-big,.wc-sub){min-height:0}
+.wrap.app .wf-cards .fchips{margin:0}
+.wrap.app .wf-cards .wc-art img{object-position:50% 18%}
+.wrap.app .wf-cards :is(.wc-num,.wc-big small){color:var(--fl-mint)}
+.wrap.app .wf-cards .wc-big small.wc-none{color:#d5c9ea}
+.wrap.app .wf-cards .choices li{background:none;border:0;box-shadow:none}
+.wrap.app .wf-cards .choices button.choice{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff}
+.wrap.app .wf-cards .choices button.choice *{color:#d5c9ea}
+.wrap.app .wf-cards .choices button.choice .c-label{color:#fff}
+.wrap.app .wf-cards .mainbar button.mainbtn{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
+/* 낮은 화면의 카드 고르기: 그림은 얼굴이 보이는 비율(약 4:3)로, 윗줄을 줄여 두 줄이 되도록 */
+@media (max-height:480px){
+  .wrap.app .wf-cards .cboard .wcard{grid-template-columns:104px minmax(0,1fr);min-height:76px;row-gap:0}
+  .wrap.app .wf-cards .wc-top{min-height:76px;overflow:hidden}
+  .wrap.app .wf-cards .wc-top .wc-art,.wrap.app .wf-cards .wc-top .wc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .wrap.app .wf-cards .cboard .wcard>.wc-title{padding-top:2px}
+  .wrap.app .wf-cards .wc-num{font-size:18px;line-height:1.15}
+  .wrap.app .wf-cards .cboard .wcards{gap:5px}
+  .wrap.app .wf-cards .pickhead{min-height:44px;padding-block:0;margin:0}
+  .wrap.app .wf-cards .cboard{margin:0;gap:2px}
+  .wrap.app .wf-cards .wc-top .wc-kind{max-width:calc(100% - 6px);padding-inline:5px;left:3px}
+}
+/* 진행 화면의 순위 보기도 밑줄 단추 */
+.wrap.app .arc .sd-open{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff;font-family:var(--px-ui-font);font-size:15.5px}
+/* 작은 글 단추도 844에서 13px 이상 */
+.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:max(15.5px,calc(13 * var(--u)))}
+@container (max-width:800px){.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:16.5px}}
+@media (max-width:800px){.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:16.5px}}
+@media (max-width:800px){.wrap.app .arc .sd-open{font-size:16.5px}}

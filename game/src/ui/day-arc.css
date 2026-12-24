@@ -170,20 +170,6 @@
 /* 밤(YA6): 하루 화면(.df) 위에 */
 .wrap.app .df.arc-night{padding:0;gap:0;display:block;background:var(--fl-night)}
 .wrap.app .df.arc-night .arc-canvas{z-index:0}
-.wrap.app .df.arc-night .arc-got-name{position:absolute;margin:0;z-index:8;font-size:max(var(--min),calc(26 * var(--u)));font-weight:800;white-space:nowrap;text-shadow:0 2px 16px #120c24;line-height:1.1}
-.arc-got{position:absolute;z-index:8;display:flex;align-items:center;gap:calc(14 * var(--u));white-space:nowrap;text-shadow:0 2px 16px #120c24}
-.arc-got b{font-family:var(--font-display);font-size:max(34px,calc(76 * var(--u)));font-weight:700;color:var(--fl-mint);line-height:1.15;letter-spacing:-2px}
-.arc-got small{font-size:max(var(--min),calc(22 * var(--u)));font-weight:700}
-.arc-got em{font-style:normal;padding:calc(7 * var(--u)) calc(16 * var(--u));border-radius:99px;background:var(--fl-violet);font-size:max(var(--min),calc(17 * var(--u)));font-weight:700}
-.wrap.app .arc-gains{position:absolute;z-index:8;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px calc(22 * var(--u));max-width:54%;font-size:max(var(--min),calc(17 * var(--u)));font-weight:700;text-shadow:0 2px 12px #120c24}
-.arc-gains b{font-family:var(--font-display);font-size:max(20px,calc(28 * var(--u)));color:var(--fl-pink)}
-.arc-gains li.warn{color:var(--fl-coral)}
-.wrap.app .arc-got-pm{position:absolute;z-index:8;margin:0;max-width:28%;text-shadow:0 2px 16px #120c24;display:grid;gap:4px}
-.arc-got-pm b{font-size:max(var(--min),calc(26 * var(--u)));font-weight:800}
-.arc-got-pm span{font-size:max(var(--min),calc(18 * var(--u)));font-weight:600;color:#d5c9ea;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.wrap.app .df.arc-night .arc-night-head{position:absolute;z-index:11;right:2.2%;top:2%;display:flex;gap:8px;align-items:center}
-.wrap.app .df.arc-night .arc-night-head .arc-menu{position:static}
-.wrap.app .df.arc-night .arc-night-head .sd-open{min-height:44px;font-size:var(--min)}
 .wrap.app .df.arc-night>.df-foot{position:absolute;z-index:11;right:2.5%;bottom:3%;left:auto;margin:0}
 .wrap.app .df.arc-night>.df-foot .arc-go{position:static}
 .wrap.app .df.arc-night .df-faces small{font-size:var(--min)}

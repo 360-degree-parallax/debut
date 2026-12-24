@@ -620,7 +620,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     const toRoom = (room: string) => room&&goRoom?goRoom(room):goChat();
     // DEC-228 · 272: 회사 일정이 있든 없든 같은 해가 지나가는 화면. 윗줄만 다름
     body = <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
-      head={companyDay(s)?undefined:<RunHead s={s}/>}
+      head={<RunHead s={s}/>}
       checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
       studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>;
   } else if (s.phase === 'night') {

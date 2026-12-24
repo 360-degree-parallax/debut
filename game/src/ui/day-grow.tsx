@@ -46,19 +46,15 @@ export function GrowTag({ g, order }: { g: Grow; order: number }) {
   </span>;
 }
 
-/** SD 얼굴 줄 + 체력 칸. 얼굴 위에는 오른 값(진행 중) 또는 자란 실력(밤). */
-export function RunFaces({ s, on, ups, grows, lines = 1, onPick }: {
-  s: GameState; /** 지금 일정의 멤버(일부일 때만 테두리) */ on?: string[]; ups?: (name: string) => number;
-  grows?: Map<string, Grow[]>; lines?: number; onPick: (id: string) => void;
-}) {
-  const some = !!on && on.length < s.members.length;
-  let order = 0;
+/** 진행 화면의 SD 얼굴 줄 + 체력 칸. 얼굴 위에는 오늘 오른 값. */
+export function RunFaces({ s, on, ups, onPick }: { s: GameState; /** 지금 일정의 멤버(일부일 때만 테두리) */ on: string[]; ups: (name: string) => number; onPick: (id: string) => void }) {
+  const some = on.length < s.members.length;
   return <ul class="sun-faces run-faces" aria-label="멤버 체력">{s.members.map((m) => {
-    const v = Math.round(m.state.stamina), low = v < R.studio.lowStamina, n = Math.round((ups?.(m.name) ?? 0) * 10) / 10;
+    const v = Math.round(m.state.stamina), low = v < R.studio.lowStamina, n = Math.round(ups(m.name) * 10) / 10, mine = some && on.includes(m.id);
     return <li key={m.id}>
-      <span class="up">{n > 0 && <b>+{n.toLocaleString('ko-KR')}</b>}{grows?.get(m.id)?.slice(0, lines).map((g) => <GrowTag key={g.skill} g={g} order={order++} />)}</span>
-      <button type="button" data-face={m.id} class={[some && on!.includes(m.id) ? 'on' : '', low ? 'low' : ''].join(' ')} aria-label={`${m.name} 상태 보기 · 체력 ${v}`} onClick={() => onPick(m.id)}>
-        <PxFace id={m.id} on={some && on!.includes(m.id)} /><PxCells v={v / 100} w={4} low={low} />
+      {n > 0 && <span class="up"><b>+{n.toLocaleString('ko-KR')}</b></span>}
+      <button type="button" data-face={m.id} class={[mine ? 'on' : '', low ? 'low' : ''].join(' ')} aria-label={`${m.name} 상태 보기 · 체력 ${v}`} onClick={() => onPick(m.id)}>
+        <PxFace id={m.id} on={mine} /><PxCells v={v / 100} w={4} low={low} />
       </button>
     </li>;
   })}</ul>;
