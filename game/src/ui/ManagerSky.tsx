@@ -69,14 +69,22 @@ export const SkillIcon = ({ k, size }: { k: string; size: number }) => <svg clas
 
 // ── 하늘 ───────────────────────────────────────
 type P = readonly [number, number];
+interface Shape { at: [number, number, number, number]; root: P; arms: P[][] }
 /** 별자리 모양: 뿌리 별 + 능력 셋 × 별 셋(칸 안의 비율). 시안 SK_1 */
-const SHAPE: Record<string, { at: [number, number, number, number]; root: P; arms: P[][] }> = {
+const SHAPE: Record<string, Shape> = {
   schedule: { at: [76, 196, 168, 176], root: [.12, .95], arms: [[[.30, .80], [.12, .55], [.22, .18]], [[.48, .88], [.50, .55], [.60, .28]], [[.70, .94], [.90, .66], [.96, .30]]] },
   care: { at: [244, 74, 176, 176], root: [.5, .98], arms: [[[.24, .74], [.05, .42], [.22, .10]], [[.5, .74], [.5, .50], [.5, .27]], [[.76, .74], [.95, .42], [.78, .10]]] },
   train: { at: [418, 206, 168, 166], root: [.5, .80], arms: [[[.20, .95], [.06, .58], [.24, .20]], [[.42, .56], [.56, .36], [.50, .06]], [[.80, .95], [.94, .58], [.76, .20]]] },
   external: { at: [590, 74, 170, 168], root: [.5, .60], arms: [[[.28, .44], [.10, .24], [.32, .08]], [[.72, .44], [.90, .24], [.68, .08]], [[.36, .80], [.52, .98], [.76, .88]]] },
   insight: { at: [752, 204, 168, 160], root: [.5, .50], arms: [[[.27, .28], [.50, .10], [.73, .28]], [[.22, .54], [.02, .52], [.10, .24]], [[.74, .66], [.50, .86], [.26, .76]]] },
 };
+/** 보이는 능력이 셋보다 적을 때의 모양(DEC-254): 능력 수에 맞춰 칸을 고르게 채움 */
+const FEWER: Record<string, Partial<Shape>> = {
+  'schedule:2': { root: [.14, .92], arms: [[[.30, .70], [.16, .40], [.36, .12]], [[.46, .90], [.70, .66], [.92, .34]]] },
+  'train:2': { root: [.5, .86], arms: [[[.26, .74], [.10, .44], [.30, .14]], [[.74, .74], [.90, .44], [.70, .14]]] },
+  'insight:1': { root: [.12, .80], arms: [[[.36, .50], [.62, .64], [.86, .18]]] },
+};
+const shapeOf = (area: { id: string; skills: string[] }): Shape => ({ ...SHAPE[area.id]!, ...FEWER[`${area.id}:${area.skills.length}`] });
 
 export function ManagerSky({ s, nav }: { s: GameState; nav: TeamNav }) {
   const [ref, { w, h }] = useBox();
@@ -84,7 +92,7 @@ export function ManagerSky({ s, nav }: { s: GameState; nav: TeamNav }) {
   const k = Math.max(.72, Math.min(w / 993, h / 459));
   const lv = levelsOf(s), lit = litLevels(s), ready = readyStars(s), pick = firstReady(s, ready), near = pick ? null : nearestStar(s);
   const posOf = (x: Star) => {
-    const area = skyOf(x.skill), sh = SHAPE[area.id]!, p = sh.arms[area.skills.indexOf(x.skill)]![x.n - 1]!;
+    const area = skyOf(x.skill), sh = shapeOf(area), p = sh.arms[area.skills.indexOf(x.skill)]![x.n - 1]!;
     return { x: X(sh.at[0] + p[0] * sh.at[2]), y: Y(sh.at[1] + p[1] * sh.at[3]), area };
   };
   const call = pick && posOf(pick);
@@ -100,11 +108,12 @@ export function ManagerSky({ s, nav }: { s: GameState; nav: TeamNav }) {
       <button class="sk-pill" data-office="career" onClick={() => nav.go('career')}>{T.card}</button>
     </header>
     {SKIES.map((area) => {
-      const sh = SHAPE[area.id]!, [ax, ay, aw, ah] = sh.at;
+      const sh = shapeOf(area), [ax, ay, aw, ah] = sh.at;
       const W = X(aw), H = Y(ah), P = (p: P) => [p[0] * W + 6, p[1] * H + 6] as const;
       const [rx, ry] = P(sh.root);
+      const total = fill(T.total, { n: area.skills.length * STEPS.length });
       const count = area.skills.reduce((a, id) => a + Math.min(lv[id]!, lit[id]!), 0);
-      return <button key={area.id} class="sk-cons" data-sky={area.id} aria-label={area.name + ' ' + count + T.total} onClick={() => nav.go('stars', area.id)}
+      return <button key={area.id} class="sk-cons" data-sky={area.id} aria-label={area.name + ' ' + count + total} onClick={() => nav.go('stars', area.id)}
         style={{ left: X(ax) - 6 + 'px', top: Y(ay) - 6 + 'px', width: W + 12 + 'px', height: H + 12 + 'px' }}>
         <i class="sk-prop" style={{ backgroundImage: 'url(' + prop(area.id) + ')' }} />
         <svg width={W + 12} height={H + 12} aria-hidden="true">
@@ -126,7 +135,7 @@ export function ManagerSky({ s, nav }: { s: GameState; nav: TeamNav }) {
             </g>;
           }))}
         </svg>
-        <span class="sk-name">{area.name}<em class={count ? 'on' : ''}>{count}</em><small>{T.total}</small></span>
+        <span class="sk-name">{area.name}<em class={count ? 'on' : ''}>{count}</em><small>{total}</small></span>
       </button>;
     })}
     {pick && call && <>
@@ -152,8 +161,8 @@ export function ManagerRoad({ s, id, nav, goHome }: { s: GameState; id: string; 
   const small = w < 760 || h < 390;
   const X = (v: number) => v * w / 993, Y = (v: number) => v * h / 459;
   const lv = levelsOf(s), lit = litLevels(s);
-  const XX = (small ? [200, 350, 500] : [200, 362, 524]).map(X), RY = (small ? [116, 245, 375] : [118, 240, 362]).map(Y);
-  const rx = X(small ? 80 : 100), ry = small ? RY[1]! : Y(240);
+  const XX = (small ? [200, 350, 500] : [200, 362, 524]).map(X), RY = (area.skills.length === 1 ? [small ? 245 : 240] : area.skills.length === 2 ? (small ? [160, 330] : [165, 325]) : small ? [116, 245, 375] : [118, 240, 362]).map(Y);
+  const rx = X(small ? 80 : 100), ry = Y(small ? 245 : 240);
   const R0 = small ? 16 : 19, R1 = small ? 20 : 27;
   return <div class={'sk sk-full sk-road' + (small ? ' sk-small' : '')} data-manager="road"><div class="sk-stage" ref={ref}>
     <NightSky at="32% 45%" />
@@ -173,7 +182,7 @@ export function ManagerRoad({ s, id, nav, goHome }: { s: GameState; id: string; 
     </svg>
     <i class="sk-hub" aria-hidden="true" style={{ left: rx - 26 + 'px', top: ry - 26 + 'px', backgroundImage: 'url(' + prop(area.id) + ')' }} />
     {area.skills.map((skill, row) => <div key={skill} data-road={skill}>
-      <b class="sk-skill" style={{ left: XX[0]! - 40 + 'px', top: RY[row]! - (small ? R0 + 18 : 50) + 'px' }}>{SKILL_NAME[skill]}</b>
+      <b class="sk-skill" style={{ left: XX[0]! - 40 + 'px', top: RY[row]! - (small ? R0 + (area.skills.length < 3 ? 28 : 18) : 50) + 'px' }}>{SKILL_NAME[skill]}</b>
       {STEPS.map((n) => {
         const star = { skill, n }, state = stateOf(star, lv[skill]!, lit[skill]!), r = n === 2 ? R1 : R0;
         const x = XX[n - 1]!, y = RY[row]!, sel = pick.skill === skill && pick.n === n;

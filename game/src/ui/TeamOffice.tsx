@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
-import { readyStars } from './manager-stars';
+import { inUse, readyStars } from './manager-stars';
 import './manager-sky.css';
 import { buyBlock, buyFacility, facilityCount, upkeepPerMonth, type FacilityId } from '../core/company-growth';
 import { answerTier, ensureOps, fixedPerMonth, tierUpCheck } from '../core/company';
@@ -29,7 +29,7 @@ const managerArt = () => 'art/manager-id.png';
 const balanceWords = (v: number) => won(v === 0 ? 0 : v);
 
 // ── 읽기 ────────────────────────────────────────
-const skillsOf = (s: GameState) => areaViews(s, R).flatMap((a) => a.skills);
+const skillsOf = (s: GameState) => areaViews(s, R).flatMap((a) => a.skills).filter((k) => inUse(k.id));
 const left = (k: SkillView) => k.next === null ? Infinity : Math.max(0, Math.round((k.next - k.xp) * 10) / 10);
 /** 다음 단계에 가장 가까운 기술(같으면 앞의 것) */
 const nearest = (list: SkillView[]) => [...list].sort((a, b) => left(a) - left(b))[0]!;
