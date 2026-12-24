@@ -21,6 +21,7 @@ import { careerCalendar } from './calendar';
 import { jobName } from './week-grid';
 import { SKILL_LABEL } from './labels';
 import { relNow } from './rel-delta';
+import { syncLights } from './first-week-lights';
 
 export interface ByeLine { when: string; face: string; text: string[] }
 export interface StayOption { icon: 'stay' | 'car' | 'moon'; label: string; face: string; reply: string[]; rel: 'chemi' | 'rapport' }
@@ -42,12 +43,14 @@ export interface FridayByeState {
   /** 최근에 나온 대사(주 · 키) · 본 남는 장면 id */
   used: { w: number; k: string }[];
   stories: string[];
+  /** 1주차: 메모 뒤에 넷의 단체 사진(DEC-237) */
+  photo?: boolean;
 }
-export type ByeScene = { kind: 'bye'; index: number } | { kind: 'stay' | 'lights' | 'memo' };
+export type ByeScene = { kind: 'bye'; index: number } | { kind: 'stay' | 'lights' | 'memo' | 'photo' };
 
 const weekOf = (day: number) => Math.floor(day / 7);
-/** 퇴근길이 나오는 금요일: 2주차부터 · 하루씩 넘기는 주(첫 주 금요일은 단체 사진, DEC-214) */
-export const byeFriday = (s: GameState) => dailyFrom(s.day) && s.day % 7 === 4 && dailyWeek(s);
+/** 퇴근길이 나오는 금요일: 하루씩 넘기는 주(DEC-237: 1주차도. 마지막에 단체 사진) */
+export const byeFriday = (s: GameState) => dailyFrom(s) && s.day % 7 === 4 && dailyWeek(s);
 const seenThisWeek = (s: GameState) => s.fridayBye?.week === weekOf(s.day) && !!s.fridayBye.done;
 /** 「퇴근」을 누르면 퇴근길을 시작하는가 */
 export const byeDue = (s: GameState) => byeFriday(s) && !seenThisWeek(s);
@@ -58,6 +61,7 @@ export const byeScenes = (b: FridayByeState): ByeScene[] => [
   ...b.byes.map((_, index) => ({ kind: 'bye' as const, index })),
   ...(b.stay ? [{ kind: 'stay' as const }] : []),
   { kind: 'lights' }, { kind: 'memo' },
+  ...(b.photo ? [{ kind: 'photo' as const }] : []),
 ];
 
 // ── 이번 주 기록 ──────────────────────────────────────────
@@ -135,7 +139,9 @@ export function startBye(s: GameState, R: Rules): boolean {
   const old = s.fridayBye, week = weekOf(s.day);
   if (old?.week === week) return false;
   const team = s.members.map((m) => m.id).filter((id) => BYE_DATA.bye[id]?.length);
-  const first = old?.first ?? week;
+  const first = old?.first ?? Math.max(1, week); // 남는 장면은 2주차부터 세던 그대로
+  syncLights(s, R);
+  const photo = week === 0 && !!s.lights?.lit.length && !s.lights.claimed;
   const stories = [...(old?.stories ?? [])];
   let lastStay = old?.lastStay, stay: FridayByeState['stay'];
   if (week - (lastStay?.week ?? first - 1) >= R.fridayBye.stayEvery) {
@@ -160,7 +166,7 @@ export function startBye(s: GameState, R: Rules): boolean {
     if (line) used.push({ w: week, k: lineKey(id, line) });
     return { id, ...(line ? { line } : {}) };
   });
-  s.fridayBye = { week, day: s.day, at: 0, byes, first, used, stories: stories.slice(-40), ...(stay ? { stay } : {}), ...(lastStay ? { lastStay } : {}) };
+  s.fridayBye = { week, day: s.day, at: 0, byes, first, used, stories: stories.slice(-40), ...(photo ? { photo } : {}), ...(stay ? { stay } : {}), ...(lastStay ? { lastStay } : {}) };
   return true;
 }
 
@@ -169,7 +175,7 @@ export function advanceBye(s: GameState, from: number): void {
   const b = s.fridayBye;
   if (!b || !byeActive(s) || b.at !== from) return;
   const sc = byeScenes(b)[from];
-  if (!sc || sc.kind === 'memo' || (sc.kind === 'stay' && b.stay?.picked === undefined && stayStory(b))) return;
+  if (!sc || from >= byeScenes(b).length - 1 || (sc.kind === 'stay' && b.stay?.picked === undefined && stayStory(b))) return;
   b.at = from + 1;
 }
 export const stayStory = (b: FridayByeState): StayStory | undefined => b.stay && BYE_DATA.stay[b.stay.id]?.find((x) => x.id === b.stay!.story);

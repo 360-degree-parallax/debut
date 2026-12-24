@@ -13,6 +13,8 @@ import {relFxPlan,type RelFxPlan} from './rel-fx';
 import {RelLights} from './ResultRel';
 import {readResultLines} from './result-pref';
 import {play} from './sfx';
+import {claimLights,lightFans,LIGHTS} from '../core/first-week-lights';
+import {FirstWeekPhoto} from './FirstWeekPhoto';
 import './friday-bye.css';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
@@ -176,7 +178,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
 
 // ── 4 · 다음 주 메모 ────────────────────────────────────
 const FACE_SHIFT:Record<string,number>={T01:14,T03:20,T20:10};
-function Memo({s,go}:{s:GameState;go:()=>void}){
+function Memo({s,go,next}:{s:GameState;go:()=>void;next?:()=>void}){
   const memo=nextWeekMemo(s,R);
   // 멤버가 오른쪽에 크게: 얼굴이 왼쪽에 있는 그림은 그만큼 오른쪽으로 밂
   const shift=memo.member?FACE_SHIFT[memo.member]??0:0;
@@ -193,8 +195,18 @@ function Memo({s,go}:{s:GameState;go:()=>void}){
         <h2>{memo.title}</h2>
         {memo.rows.length>0&&<dl>{memo.rows.map((r,i)=><div key={i}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl>}
       </div>
-      <button type="button" class="fb-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);go()}}>주말로</button>
+      <button type="button" class="fb-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);(next??go)()}}>{next?'다음':'주말로'}</button>
     </div>
+  </div>;
+}
+
+// ── 5 · 첫 주 단체 사진(DEC-214 · 237) ────────────────────
+function Photo({s,run,go}:{s:GameState;run:Run;go:()=>void}){
+  const gate=useGate('photo',600);
+  const claimed=!!s.lights?.claimed;
+  return <div class="fb-scene fb-photo fw1 fw1-final">
+    <FirstWeekPhoto s={s} lit={s.lights?.lit??[]} fans={lightFans(s,R)}/>
+    <button type="button" class="fw1-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);if(claimed)go();else run(x=>{claimLights(x,R)})}}>{claimed?'주말로':LIGHTS.text.keep}</button>
   </div>;
 }
 
@@ -205,6 +217,7 @@ export function FridayBye({s,run,go}:{s:GameState;run:Run;go:()=>void}){
   if(scene.kind==='bye')body=<Bye s={s} b={b} index={scene.index} done={done}/>;
   else if(scene.kind==='stay')body=<Stay s={s} b={b} run={run} done={done}/>;
   else if(scene.kind==='lights')body=<Lights s={s} done={done}/>;
-  else body=<Memo s={s} go={go}/>;
+  else if(scene.kind==='photo')body=<Photo s={s} run={run} go={go}/>;
+  else body=<Memo s={s} go={go} next={b.photo?done:undefined}/>;
   return <div class="fb" role="dialog" aria-label="금요일 퇴근길" data-scene={scene.kind}>{body}</div>;
 }

@@ -1,4 +1,4 @@
-import {busyForExtras,hasDailyContact} from './daily-rhythm';
+import {busyForExtras,hasDailyContact,talkDay} from './daily-rhythm';
 import type {GameState} from './model';
 import type {ChatState,ChatThread,ChatLine} from './chat-model';
 import type {Tpl} from './chat';
@@ -106,9 +106,11 @@ function sourceFor(s:GameState,ch:ChatState,row:Scene){
    (teamTask(job.task)||job.members.length>=2)&&(!job.members.length||people.every(id=>job.members.includes(id)))&&
    (!row[3]||partOf(job,cast[row[3]])));
 }
+// 「지난주」를 말하는 글은 팀을 만든 첫 주에는 아직(DEC-237)
+const LATER=new Set(['tag']);
 export function sceneCandidate(s:GameState,ch:ChatState,privateOnly=false){
- if(!campaign(s)||s.day<7||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.tpl.startsWith(prefix)&&t.status==='wait'))return;
- const rows=stories.filter(row=>(!privateOnly||row[3])&&!used(ch,prefix+row[0]));
+ if(!campaign(s)||!talkDay(s)||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.tpl.startsWith(prefix)&&t.status==='wait'))return;
+ const rows=stories.filter(row=>(!privateOnly||row[3])&&!used(ch,prefix+row[0])&&(s.day>=7||!LATER.has(row[0])));
  // Alternate quiet group-only moments with questions.
  const quiet=ch.used['scene:last-question']===ch.used['scene:day']&&used(ch,'scene:day');
  if(quiet&&!privateOnly)rows.sort((a,b)=>Number(!!a[3])-Number(!!b[3]));
@@ -320,7 +322,7 @@ const privateScenes:Personal[]=[
  ['아까 누구 웃기고 싶었어?','…한 분 계세요','그분이 어제 집 가면서 웃으셨대요 제 얘기였으면 좋겠다']],
 ];
 export function personalFor(s:GameState,ch:ChatState){
- if(!campaign(s)||s.day<7||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.status==='wait'&&t.tpl.startsWith(prefix)))return;
+ if(!campaign(s)||!talkDay(s)||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.status==='wait'&&t.tpl.startsWith(prefix)))return;
  for(const job of workToday(s).reverse()){
    if(used(ch,'source:'+job.id)||s.followups?.list.some(f=>f.sourceEventId===job.id&&(f.dm||f.tier==='must'||f.tier==='option')))continue;
    for(const row of privateScenes){

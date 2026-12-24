@@ -24,7 +24,7 @@ export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:
  const options=offerList(s,R).map(o=>o.job).filter(external);
  const names=(job:Job)=>bundle(job).map(j=>jobName(j)+' '+j.members.map(id=>s.members.find(m=>m.id===id)?.name).join('·')).join(' + ')+(job.watch?' + 참관':'');
  const today=s.day%7;
- for(let d=today;d<5&&w.week>0;d++){
+ for(let d=today;d<5&&(w.week>0||!!s.firstWeek08?.free);d++){
    const t=project(s,d,R);
    if(locked(d)||dilemma(t,w,R)||(d===3&&route(w)===0))continue;
    const previous=timetable(w.priorJobs?.[d]??[],R);
