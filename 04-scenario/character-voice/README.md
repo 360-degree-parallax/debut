@@ -6,7 +6,7 @@
 
 | 인물 | 상태 | 목소리 | 듣기 |
 |---|---|---|---|
-| 안준희 T20 | **확정 C-1** (2026-12-23 사용자) | 부드럽고 여유로운 남성 미성. 머뭇거리지 않고 시작하고 ‘요’ 끝은 내려서 맺는다 | [C-1](candidates/T20_junhee_C1.mp3) · 비교용 [C-2](candidates/T20_junhee_C2.mp3) · [원본 C](candidates/T20_junhee_C_original.mp3) |
+| 안준희 T20 | **다시 기획 중** (2026-12-24, C-1 반려) | 부드럽고 여유로운 남성 미성. 머뭇거리지 않고 시작하고 ‘요’ 끝은 내려서 맺는다 | [C-1](candidates/T20_junhee_C1.mp3) · 비교용 [C-2](candidates/T20_junhee_C2.mp3) · [원본 C](candidates/T20_junhee_C_original.mp3) |
 | 진태건 T02 | **확정 A** (2026-12-23 사용자) | 멤버 중 가장 낮고 따뜻함. 서두르지 않는다 | [A](candidates/T02_taegeon_A.mp3) · [B](candidates/T02_taegeon_B.mp3) |
 | 표승재 T01 | **확정 A** (2026-12-23 사용자) | 중저음. 건조하고 억양이 평평하다 | [A](candidates/T01_seungjae_A.mp3) · [B](candidates/T01_seungjae_B.mp3) |
 | 남도하 T03 | **확정 A** (2026-12-23 사용자) | 맑고 부드럽다. 말끝에 웃음기가 있다 | [A](candidates/T03_doha_A.mp3) · [B](candidates/T03_doha_B.mp3) |
@@ -20,6 +20,7 @@
 - `candidates/` 들어 보고 고르는 후보(MP3).
 - `voices.json` 상태, 기준 대사, 목소리 설명(instruct), seed.
 - `speak.py` 기준 음성의 음색으로 새 대사를 만드는 도구.
+- [direction.json](direction.json) 소리마다의 연기 방향과 녹음 문장. 준희의 새 방향 세 가지도 여기에 있다.
 - `make_clips.py` 감정 보이스 후보를 한꺼번에 만드는 도구. 녹음 목록은 [voice-clips.json](../../game/data/voice-clips.json) 하나로 관리하고 게임도 같은 파일을 읽는다.
 - 게임에 들어간 소리는 `game/public/audio/voice/<인물>/`에 있다.
 

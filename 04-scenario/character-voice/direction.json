@@ -1,0 +1,363 @@
+{
+ "_about": "감정 보이스 연기 방향(2026-12-24). text의 첫마디만 잘라 쓴다. 문장으로 연기시켜야 짧은 말도 자연스럽다.",
+ "T20": {
+  "concepts": {
+   "A": {
+    "name": "먼저 손 드는 준희",
+    "about": "빠르게 치고 나온다. 밝고 또렷하고, 말끝을 짧게 끊는다.",
+    "instruct": "Low-medium male voice with a firm, quick, clean attack. Straightforward and self-assured, brisk pace, short clipped endings, a boy next door who always volunteers first. Adult Korean man, 20 years old, unmistakably male chest voice, pitch around 140 Hz, never high, never falsetto. Handsome and slightly pretty tone, clean, no rasp. Sentence endings fall. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, not childish, not feminine."
+   },
+   "B": {
+    "name": "능청스러운 준희",
+    "about": "웃음을 머금은 목소리. 살짝 낮고 말에 탄력이 있다.",
+    "instruct": "Low-medium warm male voice with a lazy grin audible in it. Cheeky, teasing, springy conversational rhythm, a likeable younger brother type. Adult Korean man, 20 years old, unmistakably male chest voice, pitch around 140 Hz, never high, never falsetto. Handsome and slightly pretty tone, clean, no rasp. Sentence endings fall. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, not childish, not feminine."
+   },
+   "C": {
+    "name": "노래하는 준희",
+    "about": "맑고 울림이 있다. 모음이 열리고 솔직하게 들린다.",
+    "instruct": "Medium-low male voice, clear and resonant like a pop vocalist speaking, open vowels, smooth legato, honest and a little earnest. Adult Korean man, 20 years old, unmistakably male chest voice, pitch around 140 Hz, never high, never falsetto. Handsome and slightly pretty tone, clean, no rasp. Sentence endings fall. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, not childish, not feminine."
+   }
+  },
+  "lines": {
+   "ne": [
+    "네! 저 그거 할래요.",
+    "Answers instantly, hand already up."
+   ],
+   "eo_q": [
+    "어? 이거 왜 자꾸 커져.",
+    "Caught off guard, genuinely surprised."
+   ],
+   "a": [
+    "아, 진짜. 저 원래 안 이래요.",
+    "Embarrassed protest, half laughing."
+   ],
+   "me_q": [
+    "저요? 저 지금이요?",
+    "Surprised to be picked, secretly pleased."
+   ],
+   "hyung": [
+    "형! 나 여기서 하면 안 돼요?",
+    "Calls his older bandmate across the practice room."
+   ],
+   "gwaenchanayo": [
+    "괜찮아요. 저 이거 할 수 있어요.",
+    "Reassuring, sure of himself."
+   ],
+   "think": [
+    "음……. 그럼 저 다른 거 할래요.",
+    "Thinks for a beat with lips closed, then decides."
+   ],
+   "laugh": [
+    "하하! 아, 뭐예요 진짜.",
+    "Bursts into a short real laugh."
+   ],
+   "sigh": [
+    "하아……. 한 번만 더 할게요.",
+    "Out of breath and frustrated with himself after practice, long audible exhale."
+   ],
+   "_full": [
+    "아! 안준희입니다! 저 첫 소절 할래요.",
+    "Introduces himself, too loud, then recovers."
+   ]
+  },
+  "anchor_text": "저 첫 소절 제가 해 볼게요. 어제보다 나아졌는지 들어 봐 주세요. 별로면 그냥 별로라고 하셔도 돼요."
+ },
+ "clips": {
+  "T02": {
+   "sorry": [
+    {
+     "about": "짧고 묵직하게, 변명 없이",
+     "text": "죄송합니다. 제가 확인을 못 했어요.",
+     "instruct": "Sincere low apology, no excuses."
+    },
+    {
+     "about": "걱정이 섞이게",
+     "text": "죄송합니다. 많이 기다리셨죠.",
+     "instruct": "Warm worried apology."
+    }
+   ],
+   "hello": [
+    {
+     "about": "서두르지 않는 인사",
+     "text": "안녕하세요. 진태건입니다.",
+     "instruct": "Polite, calm greeting with a small bow."
+    },
+    {
+     "about": "반가움이 조금 보이게",
+     "text": "안녕하세요. 일찍 나오셨네요.",
+     "instruct": "Quietly glad to see the manager."
+    }
+   ],
+   "manager": [
+    {
+     "about": "낮게 불러 세움",
+     "text": "매니저님. 잠깐 이것 좀 봐 주세요.",
+     "instruct": "Calls quietly to get attention."
+    },
+    {
+     "about": "챙기듯이",
+     "text": "매니저님. 식사는 하셨어요?",
+     "instruct": "Caring, warm."
+    }
+   ],
+   "think": [
+    {
+     "about": "입을 다물고 낮게 울림",
+     "text": "음……. 그럼 제가 먼저 가 볼게요.",
+     "instruct": "Low closed-mouth hum from the chest while working out what to do."
+    },
+    {
+     "about": "숨을 섞어 짧게",
+     "text": "흠……. 그건 좀 봐야 될 것 같은데요.",
+     "instruct": "Short low considering hum."
+    }
+   ],
+   "laugh": [
+    {
+     "about": "코로 새는 낮은 웃음",
+     "text": "흐흐. 그걸 진짜 했어?",
+     "instruct": "Low quiet chuckle through the nose, not loud."
+    },
+    {
+     "about": "짧게 터지는 웃음",
+     "text": "하하. 아니, 그게 아니라요.",
+     "instruct": "Short warm chest laugh."
+    }
+   ],
+   "sigh": [
+    {
+     "about": "길게 내려놓는 숨",
+     "text": "후우……. 됐다. 가자.",
+     "instruct": "Long slow exhale, putting down something heavy."
+    },
+    {
+     "about": "걱정하는 한숨",
+     "text": "하아……. 이걸 어떡하지.",
+     "instruct": "Quiet worried sigh."
+    }
+   ],
+   "ah": [
+    {
+     "about": "뒤늦게 알아차림",
+     "text": "아……. 그랬구나.",
+     "instruct": "Low, realizing something, trailing off."
+    },
+    {
+     "about": "말을 고르는 머뭇거림",
+     "text": "아……. 그게요.",
+     "instruct": "Hesitant, choosing words."
+    }
+   ]
+  },
+  "T01": {
+   "think": [
+    {
+     "about": "입을 다문 짧은 소리",
+     "text": "음……. 다시 할게요.",
+     "instruct": "Very short, flat closed-mouth hum."
+    },
+    {
+     "about": "못마땅한 듯 낮게",
+     "text": "흠……. 이건 아닌데.",
+     "instruct": "Dry sceptical hum."
+    }
+   ],
+   "laugh": [
+    {
+     "about": "피식",
+     "text": "풋. 그게 뭐야.",
+     "instruct": "A dry little snort of laughter he tries to hide."
+    },
+    {
+     "about": "낮고 짧은 웃음",
+     "text": "흐흐. 준희 너 진짜.",
+     "instruct": "Quiet, low, brief chuckle."
+    }
+   ],
+   "sigh": [
+    {
+     "about": "짧게 끊는 숨",
+     "text": "하……. 처음부터 다시요.",
+     "instruct": "Short irritated breath out."
+    },
+    {
+     "about": "지친 숨",
+     "text": "후우……. 오늘은 여기까지만 할게요.",
+     "instruct": "Tired slow exhale."
+    }
+   ]
+  },
+  "T03": {
+   "thanks": [
+    {
+     "about": "익숙하고 부드럽게",
+     "text": "감사합니다. 재밌게 보셨다니까 좋네요.",
+     "instruct": "Practised, soft, a small smile."
+    },
+    {
+     "about": "진심으로 놀란 듯",
+     "text": "감사합니다. 진짜 보셨네요.",
+     "instruct": "Genuinely touched."
+    }
+   ],
+   "manager": [
+    {
+     "about": "말 걸듯이 가볍게",
+     "text": "매니저님. 이거 들어 보실래요?",
+     "instruct": "Light, curious, inviting."
+    },
+    {
+     "about": "조심스럽게",
+     "text": "매니저님. 혹시 지금 바쁘세요?",
+     "instruct": "Careful and gentle."
+    }
+   ],
+   "good": [
+    {
+     "about": "웃으며 바로",
+     "text": "좋아요. 그럼 그걸로 해요.",
+     "instruct": "Smiling, easy agreement."
+    },
+    {
+     "about": "설레는 듯",
+     "text": "좋아요. 저 그거 해 보고 싶었어요.",
+     "instruct": "Quietly excited."
+    }
+   ],
+   "why_q": [
+    {
+     "about": "궁금해서 묻는",
+     "text": "왜요? 그 장면이 별로였어요?",
+     "instruct": "Curious, light rising question."
+    },
+    {
+     "about": "장난스럽게",
+     "text": "왜요? 이상해요?",
+     "instruct": "Teasing, amused."
+    }
+   ],
+   "think": [
+    {
+     "about": "길게 고민하는 소리",
+     "text": "으음……. 저는 두 번째가 더 좋은데.",
+     "instruct": "Musical thoughtful hum, considering with interest."
+    },
+    {
+     "about": "짧고 부드럽게",
+     "text": "음……. 잠깐만요.",
+     "instruct": "Soft short hum."
+    }
+   ],
+   "laugh": [
+    {
+     "about": "참다가 새는 웃음",
+     "text": "푸흐흐. 아, 죄송해요.",
+     "instruct": "Holding back laughter that escapes."
+    },
+    {
+     "about": "맑고 작은 웃음",
+     "text": "하하. 그거 진짜였어요?",
+     "instruct": "Clear, light, small laugh."
+    }
+   ],
+   "sigh": [
+    {
+     "about": "숨만 가볍게",
+     "text": "하아……. 다행이다.",
+     "instruct": "Airy sigh of relief."
+    },
+    {
+     "about": "혼자 가라앉는 숨",
+     "text": "후우……. 괜찮아요. 다시 해 볼게요.",
+     "instruct": "Quiet sad exhale, then composes himself."
+    }
+   ]
+  },
+  "ceo": {
+   "eung": [
+    {
+     "about": "대충 받는 대답",
+     "text": "응. 거기 놔.",
+     "instruct": "Offhand, busy."
+    },
+    {
+     "about": "다정하게",
+     "text": "응. 그래서?",
+     "instruct": "Listening, amused."
+    }
+   ],
+   "geurae": [
+    {
+     "about": "흔쾌히",
+     "text": "그래. 한번 해 봐.",
+     "instruct": "Generous go-ahead."
+    },
+    {
+     "about": "툭 던지듯",
+     "text": "그래. 가 봐.",
+     "instruct": "Casual, gruff."
+    }
+   ],
+   "aigo": [
+    {
+     "about": "앉으면서 내는 소리",
+     "text": "아이고. 허리야.",
+     "instruct": "Groaning as he sits down."
+    },
+    {
+     "about": "난처할 때",
+     "text": "아이고. 이걸 어쩌냐.",
+     "instruct": "Exasperated but fond."
+    }
+   ],
+   "gwaenchana": [
+    {
+     "about": "별일 아니라는 듯",
+     "text": "괜찮아. 그런 걸로 안 망해.",
+     "instruct": "Laughs off the problem."
+    },
+    {
+     "about": "어깨를 두드리듯",
+     "text": "괜찮아. 다음에 잘하면 되지.",
+     "instruct": "Reassuring, warm."
+    }
+   ],
+   "think": [
+    {
+     "about": "턱을 만지며",
+     "text": "으음……. 그건 돈이 좀 드는데.",
+     "instruct": "Gravelly long hum while calculating money."
+    },
+    {
+     "about": "의심하듯",
+     "text": "흐음……. 진짜로?",
+     "instruct": "Sceptical teasing hum."
+    }
+   ],
+   "laugh": [
+    {
+     "about": "배에서 터지는 웃음",
+     "text": "푸하하하! 야, 너 진짜 웃긴다.",
+     "instruct": "Big belly laugh."
+    },
+    {
+     "about": "허탈한 웃음",
+     "text": "허허. 이거 참.",
+     "instruct": "Wry resigned chuckle."
+    }
+   ],
+   "sigh": [
+    {
+     "about": "푸념",
+     "text": "에휴……. 돈이 없다, 돈이.",
+     "instruct": "Grumbling sigh about money."
+    },
+    {
+     "about": "깊은 숨",
+     "text": "후우……. 그래, 해 보자.",
+     "instruct": "Deep heavy exhale before deciding."
+    }
+   ]
+  }
+ }
+}
