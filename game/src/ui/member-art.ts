@@ -15,7 +15,9 @@ export interface MemberRef { id: string; outfit: MemberOutfit; slot: string; por
 export interface Geom { w: number; h: number; top: number; chin: number; cx: number }
 export type MemberStyle = Record<string, string | number>;
 /** 새 그림을 먼저 켤 수 있는 화면. 나머지 화면은 on을 켤 때 함께 바뀜. */
-export type ArtScreen = 'home' | 'team' | 'week';
+export type ArtScreen = 'home' | 'team' | 'week' | 'story';
+/** 새 파일이 없는 표정 · 옷은 새 A0로 떨어지는 화면(DEC-289). 한 장면에 옛 얼굴과 새 얼굴이 섞이지 않게. 새 파일이 들어오면 그 칸만 저절로 켜짐. */
+const FALLS = new Set<ArtScreen>(['story']);
 export const MemberScreen = createContext<ArtScreen | undefined>(undefined);
 export const useMemberScreen = (): ArtScreen | undefined => useContext(MemberScreen);
 
@@ -36,11 +38,12 @@ const everywhere = (): boolean => forced ?? (data.on as boolean);
 export const memberArtOn = (screen?: ArtScreen): boolean =>
   everywhere() || (forced === null && !!screen && (data.screens as string[]).includes(screen));
 
-/** 그 화면에서 이 그림 대신 쓸 새 그림. 전체가 켜졌으면 늘 고르고, 화면만 켰으면 같은 옷의 새 파일이 있을 때만(없으면 지금 그림). */
+/** 그 화면에서 이 그림 대신 쓸 새 그림. 전체가 켜졌으면 늘 고르고, 화면만 켰으면 같은 옷의 새 파일이 있을 때만(없으면 지금 그림). 이야기 화면은 FALLS. */
 function swapFor(ref: MemberRef, screen: ArtScreen | undefined, has: (p: string) => boolean = hasArt): { outfit: MemberOutfit; slot: string } | null {
   if (!memberArtOn(screen)) return null;
   const got = pickMember(ref, has);
-  return everywhere() || (got.outfit === ref.outfit && has(halfFile(ref.id, got.outfit, got.slot))) ? got : null;
+  const same = got.outfit === ref.outfit || (!!screen && FALLS.has(screen));
+  return everywhere() || (same && has(halfFile(ref.id, got.outfit, got.slot))) ? got : null;
 }
 
 const RULES: [RegExp, (m: RegExpExecArray) => Omit<MemberRef, 'match'>][] = [
