@@ -6,7 +6,7 @@
 
 | 인물 | 상태 | 목소리 | 듣기 |
 |---|---|---|---|
-| 안준희 T20 | **방향 확정 「노래하는 준희」** (2026-12-24 사용자) | 맑고 울림이 있다. 모음이 열리고 솔직하게 들린다. ‘요’ 끝은 내려서 맺는다. 23개 소리는 청취 확인 중 | [기준 음성](reference/T20_junhee_sing.wav) · 반려 [C-1](candidates/T20_junhee_C1.mp3) |
+| 안준희 T20 | **방향 확정 「노래하는 준희」** (2026-12-24 사용자) | 맑고 울림이 있다. 모음이 열리고 솔직하게 들린다. ‘요’ 끝은 내려서 맺는다. 한숨을 뺀 22개 확정 | [기준 음성](reference/T20_junhee_sing.wav) · 반려 [C-1](candidates/T20_junhee_C1.mp3) |
 | 진태건 T02 | **확정 A** (2026-12-23 사용자) | 멤버 중 가장 낮고 따뜻함. 서두르지 않는다 | [A](candidates/T02_taegeon_A.mp3) · [B](candidates/T02_taegeon_B.mp3) |
 | 표승재 T01 | **확정 A** (2026-12-23 사용자) | 중저음. 건조하고 억양이 평평하다 | [A](candidates/T01_seungjae_A.mp3) · [B](candidates/T01_seungjae_B.mp3) |
 | 남도하 T03 | **확정 A** (2026-12-23 사용자) | 맑고 부드럽다. 말끝에 웃음기가 있다 | [A](candidates/T03_doha_A.mp3) · [B](candidates/T03_doha_B.mp3) |
@@ -17,6 +17,7 @@
 ## 파일
 
 - `reference/` 새 대사를 만들 때 쓰는 기준 음성(WAV). 확정된 인물은 이 파일을 바꾸지 않는다.
+- `reference/T02_taegeon_plain.wav` 태건의 「죄송합니다 · 안녕하세요 · 매니저님」을 만든 기준 음성(「배고픈 태건」).
 - `candidates/` 들어 보고 고르는 후보(MP3).
 - `voices.json` 상태, 기준 대사, 목소리 설명(instruct), seed.
 - `speak.py` 기준 음성의 음색으로 새 대사를 만드는 도구.

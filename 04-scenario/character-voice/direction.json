@@ -654,6 +654,159 @@
      ]
     }
    }
+  },
+  "picked": {
+   "T02/sorry": "C",
+   "T02/hello": "C",
+   "T02/manager": "C",
+   "T02/sigh": "B",
+   "T03/think": "B",
+   "T03/sigh": "B",
+   "T20/think": "A",
+   "T20/laugh": "C"
+  },
+  "round5": {
+   "ceo": {
+    "base": "Korean male, early 40s. Deep, thick, gravelly bass-baritone around 100 Hz, rough around the edges, big-hearted veteran of the entertainment business. Natural casual speech, close microphone. Not a villain, not an announcer, never theatrical. ",
+    "A": {
+     "name": "의자에 기댄 대표",
+     "about": "별일 아니라는 듯 툭 던진다. 끝이 짧다.",
+     "instruct": "Leaning back in his office chair, amused, tossing words out loosely, dismissing a worry.",
+     "anchor": "통장 잔고 보고 놀랐지? 나도 매달 놀라. 근데 여태 안 망했어.",
+     "lines": {
+      "gwaenchana": [
+       [
+        "괜찮아. 나도 매달 놀라."
+       ],
+       [
+        "괜찮아, 뭘 그런 걸 갖고."
+       ]
+      ]
+     }
+    },
+    "B": {
+     "name": "어깨 두드리는 대표",
+     "about": "낮고 따뜻하다. 천천히 안심시킨다.",
+     "instruct": "Low, slow and warm, one hand on a tired rookie's shoulder, sincerely reassuring.",
+     "anchor": "처음부터 잘하는 사람이 어딨어. 오늘 할 만큼 했어. 들어가서 쉬어.",
+     "lines": {
+      "gwaenchana": [
+       [
+        "괜찮아. 오늘 할 만큼 했어."
+       ],
+       [
+        "괜찮아……. 들어가서 쉬어."
+       ]
+      ]
+     }
+    },
+    "C": {
+     "name": "먹던 거 마저 먹는 대표",
+     "about": "입에 뭘 문 듯 대충, 그런데 든든하다.",
+     "instruct": "Casual, half mumbling as if eating, unbothered, loose jaw, quick.",
+     "anchor": "야, 그거 내가 전화해 놨어. 신경 쓰지 말고 밥이나 먹어. 식는다.",
+     "lines": {
+      "gwaenchana": [
+       [
+        "괜찮아. 내가 전화해 놨어."
+       ],
+       [
+        "괜찮아, 괜찮아. 밥이나 먹어."
+       ]
+      ]
+     }
+    }
+   },
+   "T03": {
+    "base": "Adult Korean man, 21 years old. Clear, soft, smooth light baritone around 130 Hz, clean and gentle. Clearly male, never high, never falsetto. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, never theatrical.",
+    "A": {
+     "name": "웃음 참는 도하",
+     "about": "재밌는 걸 보여 주기 직전. 가볍고 웃음기가 있다.",
+     "instruct": "Trying not to laugh, a playful secret in his voice, light bouncy rhythm, relaxed smile.",
+     "anchor": "아까 승재 형 걷는 거 보셨어요? 제가 똑같이 해 볼게요.",
+     "lines": {
+      "manager": [
+       [
+        "매니저님. 이것 좀 보세요."
+       ],
+       [
+        "매니저님, 저 이거 완전 똑같죠?"
+       ]
+      ]
+     }
+    },
+    "B": {
+     "name": "고개 내민 도하",
+     "about": "문틈으로 고개만 내밀고 부른다. 밝고 짧다.",
+     "instruct": "Peeking around a half open door, light, bright, friendly, a small smile, quick and natural.",
+     "anchor": "지금 들어가도 돼요? 저 금방 끝나요. 모자 하나만 골라 주세요.",
+     "lines": {
+      "manager": [
+       [
+        "매니저님. 지금 들어가도 돼요?"
+       ],
+       [
+        "매니저님, 모자 하나만 골라 주세요."
+       ]
+      ]
+     }
+    },
+    "C": {
+     "name": "옆자리 도하",
+     "about": "차 안 옆자리에서 작게 부른다. 가깝고 부드럽다.",
+     "instruct": "Sitting right next to the listener in a quiet car at night, soft, close, gentle, unhurried.",
+     "anchor": "다들 자요. 저희 내일 몇 시에 나가요? 제가 깨울게요.",
+     "lines": {
+      "manager": [
+       [
+        "매니저님. 다들 자요."
+       ],
+       [
+        "매니저님, 내일 몇 시에 나가요?"
+       ]
+      ]
+     }
+    }
+   },
+   "T20": {
+    "base": "Medium-low male voice, clear and resonant like a pop vocalist speaking, open vowels, smooth legato, honest and a little earnest. Adult Korean man, 20 years old, unmistakably male chest voice, pitch around 140 Hz, never high, never falsetto. Handsome and slightly pretty tone, clean, no rasp. Sentence endings fall. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, not childish, not feminine.",
+    "A": {
+     "name": "바닥에 누운 준희",
+     "about": "길게 다 내쉰다.",
+     "lines": {
+      "sigh": [
+       [
+        "하아……. 진짜 힘들다.",
+        "Lying on the floor after dancing, one long low breathy exhale in chest voice, relaxed throat."
+       ]
+      ]
+     }
+    },
+    "B": {
+     "name": "다시 해 보는 준희",
+     "about": "짧게 내뱉고 마음을 잡는다.",
+     "lines": {
+      "sigh": [
+       [
+        "후……. 다시 할게요.",
+        "Resets himself, one short firm low breath out through the lips."
+       ]
+      ]
+     }
+    },
+    "C": {
+     "name": "시무룩한 준희",
+     "about": "목소리가 섞여 처진다.",
+     "lines": {
+      "sigh": [
+       [
+        "하아……. 저 또 틀렸어요.",
+        "Disappointed in himself, low voiced sigh that sinks downward, chest voice."
+       ]
+      ]
+     }
+    }
+   }
   }
  }
 }
