@@ -67,13 +67,12 @@ try{
   await g.locator('[data-finale]').waitFor({state:'detached'});
   await tap('.mtabs button:has-text("TEAM")');
   await g.locator('.pane-me .nb-tabs').getByRole('tab',{name:'지나온 길'}).tap();
-  await tap('[data-team-records]');
-  await g.locator('[data-song=open]').waitFor();
-  await g.locator('[data-scroll=records] button',{hasText:'우리의 2년'}).first().tap();
-  await tap('.career-line summary');
-  await g.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).first().waitFor();
-  assert.equal(await g.locator('.career-point').filter({hasText:'2주년 졸업 공연'}).count(),1);
-  await tap('.pane-me .t1-back');await tap('[data-team-scripts]');
+  // DEC-249: 「기록」 · 「장면 목록」은 사진 벽에 합침. 졸업 공연 기록은 그 주 사진 옆 줄, 특별편은 벽의 한 칸
+  await tap('[data-road=concert-photo]');
+  await tap('[data-left=mark]');
+  assert.equal(await g.locator('.rw-sheet .rw-item').filter({hasText:'2주년 졸업 공연'}).count(),1);
+  await tap('.rw-sheet header button');await tap('.rw-back');
+  await tap('[data-road=song]');
   await tap('[data-song=open]');await tap('.one-song .vn-skip');await tap('[data-position=wing]');
   await g.locator('[data-song=wing]').waitFor();
   await tap('.one-song .vn-skip');await tap('.one-song .sl-text');

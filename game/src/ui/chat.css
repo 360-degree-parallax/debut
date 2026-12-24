@@ -183,11 +183,6 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-ai-fake { text-align: left; text-overflow: ellipsis; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; cursor: pointer; }
 .chat-ai-input:disabled::placeholder { color: var(--t-muted); }
 .chat-ai-chip { flex: none; min-height: var(--tap); padding: 0 12px; border-radius: 999px; border: 1px solid var(--t-line-strong); background: var(--t-surface-3); color: var(--t-text); font-size: var(--fs-xs); cursor: pointer; }
-.chat-sheet-wrap { position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-end; background: rgba(0, 0, 0, .45); }
-.chat-sheet { width: 100%; max-height: 72%; display: flex; flex-direction: column; background: var(--t-bg); border-radius: var(--r-lg, 16px) var(--r-lg, 16px) 0 0; border-top: 1px solid var(--t-line-strong); padding: 4px var(--sp-3) calc(8px + env(safe-area-inset-bottom)); }
-.chat-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); }
-.chat-sheet-x { box-sizing: border-box; width: 44px; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--t-text-2); font-size: var(--fs-md); cursor: pointer; }
-.chat-sheet .chat-opts.chat-first { flex: 1 1 auto; max-height: none; min-height: 0; border-top: 0; padding-top: 0; }
 
 .friday-log > * { flex: none; }
 .friday-log .friday-inner { color: var(--t-text-2); margin: 6px 4px; line-height: 1.65; font-size: var(--fs-md); word-break: keep-all; overflow-wrap: anywhere; }

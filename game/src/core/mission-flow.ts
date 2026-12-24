@@ -113,7 +113,7 @@ export function missionPool(s:GameState,w:StudioState,R:Rules){
 }
 
 export function needsSlate(s:GameState,w:StudioState){
-  return !(s.opening?.weekReport&&!s.opening.weekReport.closed)&&w.week>0&&!w.mission&&!w.plan&&!w.receipts.length&&w.started===undefined&&s.day%7===0;
+  return !(s.opening?.weekReport&&!s.opening.weekReport.closed)&&(w.week>0||!!s.firstWeek08?.free)&&!w.mission&&!w.plan&&!w.receipts.length&&w.started===undefined&&s.day%7===0;
 }
 export function prepareMissions(s:GameState,R:Rules){
   if(!available(s,R))return;
@@ -121,7 +121,7 @@ export function prepareMissions(s:GameState,R:Rules){
   if(!needsSlate(s,w))return;
   const {feasible,groupOnly,rehearsal}=missionPool(s,w,R);
   const previous=w.priorSlate??[];
-  const slate=drawMissions({seed:s.studio?.mission?.slate.seed??s.rng,week:w.week,previous,feasible,
+  const slate=drawMissions({seed:s.studio?.mission?.slate.seed??s.rng,week:w.week,previous,feasible,first:w.week===0,
     tired:s.members.some(m=>m.state.stamina<R.studio.lowStamina),cashShort:debtStage(s)>0});
   const blocked=slate.ids.filter(id=>!feasible.has(id));
   w.mission={slate,blocked,previous,seen:[],groupOnly,rehearsal};

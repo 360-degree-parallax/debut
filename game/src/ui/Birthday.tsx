@@ -1,5 +1,6 @@
 // 생일 「열두 시 정각」(DEC-232, 확정 시안 BC1x~BC4x · 993×459 좌표 그대로): 자정 톡 → 00:00 → 14:00 → 저녁.
 // 시간 재기는 화면이 하고 엔진(core/birthday.ts)에는 갈래 · 초만 넘김. 글은 data/birthday.json(초안).
+import { memberImg, memberBg, FILL } from './member-art';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import BDAY from '../../data/birthday.json';
@@ -16,6 +17,7 @@ import { Full } from './desk/shell';
 import { resumeDay } from './birthday-gate';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
+import { useBirthdayMusic, useCountdownSound } from './birthday-sound';
 import { play } from './sfx';
 import { vnBust } from './vn-art';
 import { memberColor } from './vn-logic';
@@ -44,12 +46,12 @@ const midnightNote = (p: PartyState) => {
 };
 const debuted = (s: GameState) => typeof s.company.debutDay === 'number' && s.day >= s.company.debutDay;
 
-const Face = ({ id }: { id: string }) => <i class="bd-face" style={{ '--c': color(id) }}>{bust(id) && <i style={art(bust(id)!, '50% 0')} />}</i>;
+const Face = ({ id }: { id: string }) => <i class="bd-face" style={{ '--c': color(id) }}>{bust(id) && <i style={{ ...art(bust(id)!, '50% 0'), ...memberBg(bust(id)!, 'face', { style: FILL }) }} />}</i>;
 const Pill = ({ id, text }: { id: string; text: string }) => <p class="bd-pill" style={{ '--c': color(id), ...fs(18) }}><Face id={id} />{text}</p>;
 const Say = ({ id, x, y, w, name, children }: { id: string; x: number; y: number; w: number; name: string; children: ComponentChildren }) =>
   <p class="bd-say" aria-label={name} style={{ ...at(x, y, w), ...fs(19), '--c': color(id) }} role="status">{children}</p>;
-const Go = ({ x, y, w, h, on = true, onClick, children, focus }: { x: number; y: number; w: number; h: number; on?: boolean; onClick: () => void; children: ComponentChildren; focus?: boolean }) =>
-  <button type="button" class={'ax-btn' + (on ? ' on' : '')} autofocus={focus} style={{ ...at(x, y, w, h), ...fs(19) }} onClick={onClick}>{children}</button>;
+const Go = ({ x, y, w, h, on = true, onClick, children, focus, sfx }: { x: number; y: number; w: number; h: number; on?: boolean; onClick: () => void; children: ComponentChildren; focus?: boolean; sfx?: string }) =>
+  <button type="button" data-sfx={sfx} class={'ax-btn' + (on ? ' on' : '')} autofocus={focus} style={{ ...at(x, y, w, h), ...fs(19) }} onClick={onClick}>{children}</button>;
 
 /** 색종이(늘 같은 자리). */
 const COLORS = ['#9B7BF0', '#E5484D', '#4C8DF0', '#F5A524', '#bafffc', '#ffc4f0'];
@@ -64,6 +66,7 @@ function Countdown({ s, p, run, send }: { s: GameState; p: PartyState; run: Run;
   const [rang, setRang] = useState(false);
   const auto = useRef(send);
   auto.current = send;
+  useCountdownSound(M.countMs, still);
   useEffect(() => {
     if (still) return;
     zero.current = performance.now() + M.countMs;
@@ -77,7 +80,7 @@ function Countdown({ s, p, run, send }: { s: GameState; p: PartyState; run: Run;
     {!still && <i class="bd-bar" aria-hidden="true" style={at(300, 226, 393, 12)}><i style={{ animationDuration: M.countMs + 'ms' }} /></i>}
     <div class="bd-pills" style={at(20, 262, 953)}>{here(s, m.pills).map(([id, t]) => <Pill key={id} id={id} text={t} />)}</div>
     <p class="bd-draft" style={{ ...at(60, 344, 640, 62), ...fs(21) }}>{m.draft}<i aria-hidden="true" /></p>
-    <Go x={722} y={336} w={232} h={58} focus onClick={() => send(still ? 0 : performance.now() - zero.current)}>{UI.send}</Go>
+    <Go x={722} y={336} w={232} h={58} focus sfx="send" onClick={() => send(still ? 0 : performance.now() - zero.current)}>{UI.send}</Go>
     <Go x={788} y={416} w={166} h={40} on={false} onClick={() => { run(sleepBirthday); }}>{UI.sleep}</Go>
   </>;
 }
@@ -111,7 +114,7 @@ function Noonday({ s, p, run, done }: { s: GameState; p: PartyState; run: Run; d
     <p class="ax-t" style={{ ...at(666, 96, 310), ...fs(20) }}>{n.sub}</p>
     <Say id={p.id} name={nameOf(s, p.id)} x={664} y={146} w={296}>{picked ? picked.reply : n.say}</Say>
     {picked ? <Go x={664} y={362} w={296} h={56} focus onClick={done}>{UI.next}</Go>
-      : <div class="bd-choices" style={at(664, 270, 296)}>{n.choices.map((c, i) => <button type="button" key={i} class={'ax-btn' + (i ? '' : ' on')} autofocus={!i} style={fs(19)} onClick={() => { run((x) => pickNoon(x, i)); }}>{c.label}</button>)}</div>}
+      : <div class="bd-choices" style={at(664, 270, 296)}>{n.choices.map((c, i) => <button type="button" key={i} data-sfx="shutter" class={'ax-btn' + (i ? '' : ' on')} autofocus={!i} style={fs(19)} onClick={() => { run((x) => pickNoon(x, i)); }}>{c.label}</button>)}</div>}
     {n.pill && s.members.some((m) => m.id === n.pill!.from) && <div class="bd-pills left" style={at(70, 386, 580)}><Pill id={n.pill.from} text={n.pill.text} /></div>}
   </>;
 }
@@ -128,7 +131,7 @@ function Evening({ s, p, keep }: { s: GameState; p: PartyState; keep: () => void
   return <>
     <h2 class="bd-day" style={{ ...at(578, 28), ...fs(32) }}>{fill(UI.day, { 이름: nameOf(s, p.id) })}</h2>
     {cards.map((c, i) => <figure key={c.time} class="bd-card" style={at(left + i * 134, 88, 130, 186, [-4, 2, -2][i])}>
-      <i class="bg" style={art(c.bg, c.pos ?? '50% 40%')} />{c.who && bust(c.who) && <img alt="" src={src(bust(c.who)!)} />}
+      <i class="bg" style={art(c.bg, c.pos ?? '50% 40%')} />{c.who && bust(c.who) && <img alt="" {...memberImg(src(bust(c.who)!), 'arms')} />}
       <figcaption><b style={fs(20)}>{c.time}</b><span style={fs(16)}>{c.cap}</span></figcaption>
     </figure>)}
     <Say id={p.id} name={nameOf(s, p.id)} x={578} y={292} w={384}>{m.evening[p.year === 0 ? 'first' : 'later']}</Say>
@@ -154,6 +157,7 @@ export function Birthday({ s, run }: { s: GameState; run: Run }) {
   const p = partyOf(s);
   const [fx, setFx] = useState<{ plan: RelFxPlan; then?: () => void }>();
   const open = p?.open;
+  useBirthdayMusic(!p || !open || !CAST[p.id] ? null : open === 'eve' ? (p.sent ? 'midnight' : 'count') : open, p?.id ?? '');
   // 14:00은 회차 제목 암전이 걷힌 뒤에 엶
   useEffect(() => {
     if (open || !noonDue(s)) return;
@@ -183,7 +187,7 @@ export function Birthday({ s, run }: { s: GameState; run: Run }) {
     shade={night ? (p.sent ? 'linear-gradient(90deg,#120c2420,#120c2460 50%,#120c24d8)' : 'linear-gradient(#120c24a0,#1a124070 40%,#120c24f0)')
       : open === 'noon' ? 'linear-gradient(#120c2470,#1a124070 40%,#120c24f0)' : '#120c24c8'}
     over={<>
-      {night && p.sent && !!bust(p.id) && <img class="bd-bust" alt="" src={src(bust(p.id)!)} />}
+      {night && p.sent && !!bust(p.id) && <img class="bd-bust" alt="" {...memberImg(src(bust(p.id)!), 'arms')} />}
       {open === 'evening' && <i class="bd-art" style={art(cake(p.id), '50% 30%')} />}
       {((night && p.sent) || open === 'evening') && <Confetti n={night ? 16 : 22} />}
       {fx && <Lights plan={fx.plan} done={() => { setFx(undefined); fx.then?.(); }} />}

@@ -11,7 +11,7 @@ import {tryStartDay} from './vigor-store';
 export function runWeek(run:(f:(x:GameState)=>void)=>void,onError?:(e:string)=>void){
   run(x=>{
     if(!x.studio?.plan||x.studio.week!==Math.floor(x.day/7)){
-      if(!confirmWeek(x,draft(x,R),R,{daily:dailyFrom(x.day)})){onError?.('주간 일정을 다시 확인해 주세요.');return}
+      if(!confirmWeek(x,draft(x,R),R,{daily:dailyFrom(x)})){onError?.('주간 일정을 다시 확인해 주세요.');return}
     }
     act.week.run(x,d=>tryStartDay(d));
   });
@@ -33,6 +33,7 @@ const sameWeek=(s:GameState,log:RunLog)=>Math.floor(log.from/7)===Math.floor(s.d
 export function weekCard(s:GameState):RunLog|undefined{
   const log=s.studio?.runLog;
   if(!log||log.seen||log.stop==='day'||PAUSE.has(log.stop))return;
+  if(s.firstWeek08?.free&&log.from<7)return; // DEC-237: 1주차는 2주차처럼 하루 화면만
   return log;
 }
 

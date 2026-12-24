@@ -36,7 +36,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
   if(s.day%7!==6)return null;
   const plan = w.plan && planScore(w.plan);
   const reached=weeklyProgress(w).reached;
-  const hasGoal=w.week>0&&(!w.mission||w.mission.selected);
+  const hasGoal=w.mission?!!w.mission.selected:w.week>0; // DEC-237: 1주차 목표도
   const rows=growthReport(s,w,R,true).map(row=>({...row,gain:row.estimated.every(x=>x.start!=null)
     ?row.estimated.reduce((sum,x)=>sum+x.now-x.start!,0):null}));
   const statusWord=(id:string)=>{
@@ -68,7 +68,7 @@ export function WeeklyReview({ s }: { s: GameState }) {
       </section>
     </div>:<div class="ra-review-detail">
       <div class="rv-head"><b>주간 평가　{careerCalendar(s,R).label}</b><button class="ra-tab" onClick={()=>setDetail(false)}>요약으로 돌아가기</button></div>
-      {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0?'pass':reached?'great':'retry'))}/>}
+      {firstTeam(s.members.map(m=>m.id)) && <Still src={storyPath('weekly-'+(w.week===0&&!hasGoal?'pass':reached?'great':'retry'))}/>}
       {hasGoal&&<p>{missionName(w)} · {reached ? '달성' : '미달성'}{w.mission?.selected&&<small>　{missionEvidence(w)}</small>}</p>}
       {plan && plan.total > 0 && <Meter label="원안 이행" value={plan.done} max={plan.total}/>}
       <details open><summary>멤버별 성장 상세</summary><GrowthSheet s={s} w={w} final/></details>

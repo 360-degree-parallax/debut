@@ -12,7 +12,7 @@ import { NpcFace } from './Npc';
 import './coach.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string; /** 말풍선을 이 요소 바로 위(그 왼쪽 끝)에 둠 */ over?: string };
+type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string; /** 말풍선을 이 요소 바로 위(그 왼쪽 끝)에 둠 */ over?: string; /** 눌러도 닫지 않는 곳(거쳐 가는 길) */ keep?: boolean };
 interface Pos { cand: Cand; stage: string; x: number; y: number; w: number; h: number; vw: number; vh: number }
 
 const PAD = 6;
@@ -44,7 +44,7 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
 /** 첫 주 배우기의 밝히기(DEC-214): 막지 않고, 아무 데나 누르면 닫힘(누른 것은 그대로 눌림). */
 export function LightsCoach({ s, run }: { s: GameState; run: Run }) {
   const c = lightsCoach(s);
-  const step = c && { id: `lights-${c.day}`, cands: [{ id: 'lights', target: c.target, text: c.text, over: c.over, requires: c.requires, guide: c.guide as CoachGuide }] };
+  const step = c && { id: `lights-${c.day}`, cands: [c, ...c.way2].map((x, i) => ({ id: `lights-${i}`, target: x.target, text: x.text, over: x.over, requires: x.requires, keep: x.way, guide: x.guide as CoachGuide })) };
   return <CoachMark step={step} soft onClose={() => run(dismissLightsCoach)} />;
 }
 
@@ -95,8 +95,11 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
   const shown = !!pos;
   useEffect(() => {
     if (!soft || !shown) return;
-    const done = () => setTimeout(() => closeRef.current(), 0);
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') done(); };
+    const done = (e: Event) => {
+      if (stepRef.current?.cands.some((c) => c.keep && (e.target as Element | null)?.closest?.(c.target))) return;
+      setTimeout(() => closeRef.current(), 0);
+    };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') done(e); };
     addEventListener('click', done, true);
     addEventListener('keydown', key, true);
     return () => { removeEventListener('click', done, true); removeEventListener('keydown', key, true); };

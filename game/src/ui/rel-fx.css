@@ -67,7 +67,7 @@
 .rf-bt .rf-five i{width:clamp(32px,5.2vw,52px)}
 
 .rf-msg{animation:rf-rise .25s ease-out both}
-.small{animation:rf-out .3s ease-in 1s both}
+.vn-relfx.small{animation:rf-out .3s ease-in 1s both}
 .rf-in-l{animation:rf-from-l .45s cubic-bezier(.2,.7,.3,1) both}
 .rf-in-r{animation:rf-from-r .45s cubic-bezier(.2,.7,.3,1) both}
 .rf-out-l{animation:rf-from-r .6s cubic-bezier(.2,.7,.3,1) both}

@@ -2,10 +2,11 @@ import {dayHeld,dueOf} from './incidents';
 import type {GameState} from './model';
 import {weekday} from './calendar';
 import {arrived} from './chat';
+import {talkDay} from './daily-rhythm';
 
 const isLink=(channel:string)=>channel==='dm'||channel==='group';
 export function dueLink(s:GameState){
- if(s.day<7||s.day%7<5&&dayHeld(s))return; // 하루씩 진행: 「일이 있는 날」 하나만 창으로, 나머지는 하루 화면에서
+ if(!talkDay(s)||s.day%7<5&&dayHeld(s))return; // 하루씩 진행: 「일이 있는 날」 하나만 창으로, 나머지는 하루 화면에서
  const ids=new Set(s.inbox.filter(m=>m.incident&&isLink(m.channel)).map(m=>m.incident));
  return s.incidents.filter(i=>ids.has(i.uid)&&i.status==='open'&&!i.blocking).sort((a,b)=>a.deadline-b.deadline)[0];
 }

@@ -1,5 +1,6 @@
 // 첫째 · 둘째 월말 평가 화면(DEC-205): 첫날과 오늘 → 누가 먼저 → 한 명씩 성장 → 결과. 가로 전용(DEC-193).
 // 판정 · 값 · 진행 단계는 저장(EvalScene.month)에서 읽기만 하고, 화면은 보여 주기만 한다. 데뷔 평가는 EvalScene.tsx의 기존 화면.
+import { memberBg, asMember } from './member-art';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import ST from '../../data/studio.json';
 import { MORNING, evalView } from '../core/morning';
@@ -17,6 +18,7 @@ import { firstTeam, storyPath } from './StoryArt';
 import { play } from './sfx';
 import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
+import { useTension } from './tension';
 import { PRACTICE_BG } from './new-art';
 
 const T = MORNING.eval.month;
@@ -54,7 +56,7 @@ const bust = (id: string) => `roster/pixel/vn-1221/${id}.png`;
 /** 얼굴 · 상반신: 그림이 없으면 기존 얼굴 */
 function Head({ id, cls }: { id: string; cls: string }) {
   return hasArt(bust(id))
-    ? <i class={cls} style={{ backgroundImage: `url("${portraitUrl(bust(id))}")` }} />
+    ? <i class={cls} style={{ backgroundImage: `url("${portraitUrl(bust(id))}")`, ...memberBg(bust(id), cls === 'mev-bust' ? 'chest' : 'face') }} />
     : <i class={`${cls} is-face`}><MemberFace id={id} size={46} /></i>;
 }
 const color = (id: string) => memberColor(id)?.bg ?? '#7142ca';
@@ -68,6 +70,7 @@ export function MonthEval({ s, e, run }: Props) {
   const locked = useRef(0);
   const team = firstTeam(m.members.map((x) => x.id));
   const again = !!m.prev;
+  useTension(m.stage === 'grow' && m.at >= m.members.length - 1 ? 'build' : null, TURN_MS); // 마지막 멤버가 끝나면 결과
   // 화면이 바뀐 직후의 누름은 버림(연타가 다음 화면까지 넘기지 않게)
   useLayoutEffect(() => { locked.current = performance.now() + LOCK_MS; }, [m.stage, m.at]);
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, [m.stage]);
@@ -202,7 +205,7 @@ function Grow({ s, e, next, skip }: { s: GameState; e: Props['e']; next: () => v
   const art = ['T01', 'T02', 'T03', 'T20'].includes(id) ? `art/link-live/${id}.webp` : hasArt(bust(id)) ? bust(id) : null;
   return (
     <div class="mev-screen mev-grow" onClick={next}>
-      {art ? <div class="mev-art" style={{ backgroundImage: url(art) }} /> : <div class="mev-art is-face" style={{ '--c': color(id) } as never}><MemberFace id={id} size={220} /></div>}
+      {art ? <div class="mev-art" style={{ backgroundImage: url(art), ...memberBg(asMember(art), 'arms') }} /> : <div class="mev-art is-face" style={{ '--c': color(id) } as never}><MemberFace id={id} size={220} /></div>}
       <div class="mev-fade" />
       <div class="mev-turns">
         {order.map((x, i) => (

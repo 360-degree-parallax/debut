@@ -1,4 +1,3 @@
-import {isFirstDuoDay} from './first-duo';
 import {duoActOf} from './duo-practice';
 import { WORK_TASK, openWork, workCardLock } from './member-work';
 import { collectPractice } from './gallery';
@@ -151,7 +150,7 @@ export function weekHint(s:GameState,w:StudioState,R:Rules){
 }
 export function summary(w:StudioState,closed=false){
   const done=w.receipts;
-  if(w.week===0)return `첫 주 · 합동 연습 ${done.filter(x=>x.task==='train_team4').length}회 · 업무 ${done.length}건`;
+  if(w.week===0&&!w.mission)return `첫 주 · 합동 연습 ${done.filter(x=>x.task==='train_team4').length}회 · 업무 ${done.length}건`;
   const t=ST.weekly;
   if(w.mission&&!w.mission.selected)return '자유 편성 · 업무 '+done.length+'건';
   const status=weeklyProgress(w).reached?t.finished:closed?t.missed:t.working;
@@ -322,7 +321,7 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     free.push(WORK_TASK);
   }
   const report=(x:Job)=>x.task==='co_report'&&x.approach==='plain'&&!x.card&&(w.week>0||s.firstWeek08?.free)&&studioDay(s)<5;
-  const firstDuo=isFirstDuoDay(s,R); // DEC-214: 첫 주에는 이 하루만 둘이 연습(네 명 각자 묶음)을 받음
+  const firstDuo=!!s.firstWeek08&&w.week===0; // DEC-214 · 237: 첫 주에도 둘이 연습(네 명 각자 묶음)을 받음
   for(const j of jobs){
     if(firstDuo&&duoActOf(j)==='duo'&&bundle(j).every(x=>x.task==='train_solo'&&x.duoSync&&!x.card))continue;
     if(!j.alongside?.length&&!j.watch)continue;

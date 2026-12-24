@@ -68,7 +68,7 @@ try {
     else if (top) title = (top.getAttribute('aria-label') || '').slice(0, 40) || txt(top.querySelector('h1,h2,h3,header b,header strong,b,strong'));
     if (!title) title = txt([...document.querySelectorAll('h1,h2')].find(vis));
     const layer = top ? (top.tagName.toLowerCase() + '.' + String(top.className).split(/\s+/).filter(Boolean).slice(0, 2).join('.')) : '';
-    const main = txt([...document.querySelectorAll('.ph-start,.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
+    const main = txt([...document.querySelectorAll('[data-sun-go],.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
     const m = document.body.innerText.match(/데뷔 준비 (\d+)주차\s*([월화수목금토일])요일/);
     const d = document.body.innerText.match(/DAY (\d+)/);
     return { title, layer, main, week: m ? Number(m[1]) : null, dow: m ? m[2] : null, dayNo: d ? Number(d[1]) : null };
@@ -147,10 +147,9 @@ try {
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
   async function step(k) {
-    // 첫 주 배우기(DEC-214): 아침 창은 큰 버튼 · 불 켜지는 화면은 눌러 넘김 · 금요일 밤 단체 사진은 간직하기. 「둘이 고르기」는 넣기
+    // 첫 주 배우기(DEC-214): 불 켜지는 화면은 눌러 넘김 · 금요일 밤 단체 사진은 간직하기.
     if (await click(visible('dialog.fw1 .fw1-go'), '첫 주 배우기 「' + (await label(visible('dialog.fw1 .fw1-go'))) + '」')) return true;
     if (await click(visible('dialog.fw1[data-kind="lit"] .fw1-label').first(), '첫 주 배우기 불 켜짐 넘기기')) return true;
-    if (await click(visible('.fw1-duo .wkd-first-duo .wb-cta'), '첫 주 둘이 연습 「' + (await label(visible('.fw1-duo .wkd-first-duo .wb-cta'))) + '」')) return true;
     // 0. 그룹 이름 정하기(시작 양식과 같은 칸)
     if (k.page === 'onboarding' && await visible('#hire-name').count() && (await label(visible('h1'))) === '그룹 이름 정하기') {
       await p.fill('#hire-name', '새벽넷'); note('그룹 이름 입력(새벽넷)');
@@ -216,7 +215,8 @@ try {
     if (await click(visible('.end-day [data-end=review] button'), '하루를 마칠까요? 「검수」')) return true;
     if (await click(visible('.wf-next'), 'wf-next 「' + (await label(visible('.wf-next'))) + '」')) return true;
     const offer = L('button:visible').filter({ hasText: /^(약속 잡기|약속으로 바꾸기)$/ });
-    if (k.page === 'overlay' && await click(offer, '주말 약속 제안 「약속 잡기」')) return true;
+    if (await click(offer, '주말 약속 대화 「약속 잡기」')) return true;
+    if (await visible('.ivt-replies').count() && await click(visible('.ivt-back'), '주말 약속 대화에서 나가기')) return true;
     // 8. 이번 주 목표
     const apply = visible('.wm-apply');
     if (await apply.count() && await apply.first().isEnabled()) { if (await click(apply, '목표 「' + (await label(apply)) + '」')) return true; }
@@ -294,7 +294,7 @@ try {
     if (await click(L('button:visible:enabled').filter({ hasText: /^다음$/ }), '「다음」', { max: 30 })) return true;
     // 15. 시트의 큰 버튼 · HOME의 큰 버튼
     if (await click(visible('.ws-go'), '시트 큰 버튼 「' + (await label(visible('.ws-go'))) + '」')) return true;
-    if (await click(visible('.ph-start'), 'HOME 큰 버튼 「' + (await label(visible('.ph-start'))) + '」', { max: 8 })) return true;
+    if (await click(visible('[data-sun-go]'), 'HOME 큰 버튼 「' + (await label(visible('[data-sun-go]'))) + '」', { max: 8 })) return true;
     // 16. POST · TEAM처럼 더 할 것이 없는 탭에서는 HOME으로
     if ((k.page === 'post' || k.page === 'team') && await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), '탭에서 HOME으로')) return true;
     return false;

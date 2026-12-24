@@ -717,7 +717,7 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 주말(첫 주 토 · 일, 그리고 데뷔 준비 주간 토 · 일)은 **멤버 일정이 없고 매니저 개인 일정**. 하루를 반나절 두 번(am · pm) 고른다. 상태 `FirstWeek08.weekend`(`WeekendState`: `day` · `am` · `pm` · `selected` · `result`). 값은 `rules.weekPlan`(§53 끝 줄), 글 · 그림은 코드 안 + `data/` 쪽.
 | 탭 | 활동 | 보상 |
 |---|---|---|
-| 0 바깥 `places` | 음반점(기획) · 독립 서점(관찰) · 영화관(센스) · 동네 빵집(정신) | 해당 매니저 기술 경험 +`outingXp`(0.2) |
+| 0 바깥 `places` | 음반점(기획) · 독립 서점(언론) · 영화관(중재) · 동네 빵집(정신) | 해당 매니저 기술 경험 +`outingXp`(0.2) |
 | 1 공부 `studies` | 공연장 답사 · 건강 관리 세미나 · 보컬 수업 참관 · 계약 실무 스터디 (2026-12-17 「인물 인터뷰 분석」은 기본 목록에서 뺌 — `observe` 기술·진행 기록은 보존) | 매니저 기술 5종(`route` · `health` · `coach` · `negotiate` · `observe`) 경험 +`studyXp`(0.5) — `completeStudy`가 한 번만(이벤트 id `week-plan:study:…`) |
 | 2 만남 `people` | 방송 작가 한유리(network) · 안무가 강재욱(coach) · 헤어 디자이너 윤세진(coord) · 영상 감독 최현우(plan) | 기술 경험 +`meetingXp`(0.3). 금요일 LINK 초대(`weekendInvite`, 주마다 사람이 돌아감 `(주 번호 + 3) % 4`)를 수락해야(`answerWeekend`, `saveEdit`로 토요일 오후 칸에 넣음) 정해진 약속이 됨 — 이미 잡힌 약속은 안 덮음 |
 | 3 자료 `files` | 말 리뷰 근거 자료(`availableSources` 중 아직 못 찾은 것, §55) | `recordSource`가 수첩에 `review:<id>` 노트로 기록 — 줄 번호(`line`)가 맞아야 함. 결과 글 「수첩에 기록」 |

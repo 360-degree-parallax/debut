@@ -363,14 +363,17 @@ export function noteStage(st: GameState, ch: ChatState, id: string, stage: numbe
   const slot = D.profiles.stagePush?.[id]?.[String(Math.min(4, stage))];
   if (slot) pushMsg(st, ch, id, `ma:stage:${stage}`, slot.text, R);
 }
-/** 프로필 카드의 「나를 ○○로 저장해 둠」: 보통은 관계 단계 이름(relStages), 준희는 하트가 단계 · 경계심으로 늘고 줆 */
-export function savedName(st: GameState, id: string, def: string, R: Rules): string {
+/** 그 단계에서 저장되던 내 이름. 하트가 붙는 멤버만 단계마다 하트 수가 다름(경계심이 깎는 몫은 지금 값). */
+export function savedNameAt(st: GameState, id: string, stage: number, def: string, R: Rules): string {
   const h = D.profiles.heartName?.[id];
   if (!h) return def;
   const H = R.linkStory.heart;
   const rel = st.rel.mgr[id];
-  const stage = stageOfMember(st, id, R);
   const drop = rel ? H.dropByGuard[guardBand(rel.guard, R)] : 0;
   const n = Math.max(0, (H.byStage[Math.min(stage, H.byStage.length - 1)] ?? 0) - drop);
   return `${'♡'.repeat(n)}${h.core}${'♡'.repeat(n)}`;
+}
+/** 프로필 카드의 「나를 ○○로 저장해 둠」: 보통은 관계 단계 이름(relStages), 준희는 하트가 단계 · 경계심으로 늘고 줆 */
+export function savedName(st: GameState, id: string, def: string, R: Rules): string {
+  return savedNameAt(st, id, stageOfMember(st, id, R), def, R);
 }

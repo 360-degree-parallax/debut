@@ -1,6 +1,7 @@
 // 회사 일정이 있는 날의 HOME · 진행 · 출발 · 밤(DEC-228 「해가 지나가는 두 장면」, 확정 시안 YA1~YA6).
 // 위는 하늘, 가운데 아치 길에 지금 시각의 해(저녁엔 달), 길 아래는 비스듬한 선으로 나눈 오전 · 오후 그림.
 // 화면은 받은 상태를 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수 · 저장 형식은 그대로). 숨김 값은 받지도 내지도 않는다.
+import { memberBg, memberArtOn } from './member-art';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { activityArtFile, activityArt } from '../core/activity-art';
@@ -48,21 +49,30 @@ const art = T.art as unknown as Record<string, string>;
 const ways = (task: string): number => taskDef(task)?.approaches.length ?? 0;
 
 /** 그림 한 장: 주소와 배경 위치. */
-interface Art { img: string; pos: string; size: string; card: { pos: string; size: string } }
+export interface Art { img: string; pos: string; size: string; card: { pos: string; size: string } }
 /** 3:2 그림이 어느 폭에서도 칸을 다 덮게(높이 기준 161.6cqh = 캔버스의 96%). */
 const COVER = 'max(100%, 161.6cqh) auto';
-const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
-const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
+export const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
+export const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
 /** 상반신(맞는 활동 그림이 없는 멤버) + 배경. 자리 · 크기는 사람 수마다. */
 const BUSTS = [
   { x: [] as number[], h: 0, ch: 0 }, { x: [50], h: 80, ch: 58 }, { x: [20, 80], h: 68, ch: 46 }, { x: [8, 50, 92], h: 58, ch: 40 }, { x: [2, 34, 66, 98], h: 50, ch: 34 },
 ];
-function bustArt(busts: string[], bg: string): Art {
+export function bustArt(busts: string[], bg: string): Art {
   const n = BUSTS[Math.min(busts.length, 4)]!;
+  if (memberArtOn()) return freshBusts(busts.slice(0, 4), bg, n);
   const img = [...busts.slice(0, 4), bg].map(cssUrl).join(',');
   const join = (list: string[], last: string) => [...list, last].join(',');
   return { img, pos: join(n.x.map((x) => `${x}% 22%`), '50% 40%'), size: join(n.x.map(() => `auto ${n.h}%`), 'cover'),
     card: { pos: join(n.x.map((x) => `${x}% 4%`), '50% 0'), size: join(n.x.map(() => `auto ${n.ch}%`), 'cover') } };
+}
+/** DEC-253 새 그림: 사람마다 자기 반신을 가슴까지. 높이는 옛 정사각 상반신보다 조금 크게. */
+function freshBusts(busts: string[], bg: string, n: (typeof BUSTS)[number]): Art {
+  const layers = busts.map((b) => memberBg(b, 'chest'));
+  const tall = (h: number, i: number) => `auto ${Math.round(parseFloat(String(layers[i]!.backgroundSize).slice(5)) * h) / 100}%`;
+  const img = [...layers.map((l) => String(l.backgroundImage)), cssUrl(bg)].join(',');
+  const rows = (pos: string, size: (i: number) => string, last: string, lastSize: string) => ({ pos: [...n.x.map((x) => `${x}% ${pos}`), last].join(','), size: [...n.x.map((_, i) => size(i)), lastSize].join(',') });
+  return { img, ...rows('100%', (i) => tall(n.h, i), '50% 40%', 'cover'), card: rows('0', (i) => tall(n.ch, i), '50% 0', 'cover') };
 }
 const ART_STAGE = (T.cards as unknown as { stage: Record<string, string> }).stage;
 /** 그림 속 사람 = 그 일정의 멤버(day-arc-art). 회사가 잡은 팀 전체 일정은 업무 그림 그대로(음악방송은 네 명 무대). */
@@ -82,11 +92,11 @@ const CLOUDS = [[330, 52, 90, 8, .3], [390, 40, 50, 7, .28], [700, 26, 110, 7, .
 /** 별은 모양만 흩뜨림(게임 난수와 무관). */
 const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, y: 6 + (i * 71) % 114, r: .8 + (i * 7 % 15) / 10, o: .4 + (i * 11 % 6) / 10 }));
 
-function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
+export function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
   const d = dome(a, b, slant);
   return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': src.img, '--arc-pos': src.pos, '--arc-size': src.size }} />;
 }
-function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
+export function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
   sky: Sky; stars?: boolean; orb: number; moon?: boolean; ray?: boolean; white: number; mint?: [number, number]; node?: { x: number; on: boolean }; cuts: number[]; slant?: number; children: ComponentChildren;
 }) {
   const at = { left: px(orb), top: py(ay(orb)) };

@@ -1,3 +1,4 @@
+import { memberImg } from '../member-art';
 import { LivePhoto } from './LivePhoto';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { visibleCuts, type Cut, type Purchase } from '../../core/pulsePhotos';
@@ -128,7 +129,7 @@ export function Album({
 function PhotoImage({photo}:{photo:AlbumPhoto}) {
   return <span class="pframe">
     {photo.image ? <img loading="lazy" src={portraitUrl(photo.image)} alt={photo.label} style={{objectFit:"contain"}}/> : photo.portrait
-      ? <img class="pbust" src={portraitUrl(bustArt(photo.portrait))} alt={photo.label}/>
+      ? <img class="pbust" {...memberImg(portraitUrl(bustArt(photo.portrait,'photo')), 'arms')} alt={photo.label}/>
       : <Snapshot ids={photo.ids} label={photo.label}/>}
   </span>;
 }

@@ -1,19 +1,22 @@
+import { memberImg } from './member-art';
 import { linkHeader } from './StoryArt';
 import { useBack } from './navigation';
-// LINK 프로필 카드(전체 화면 시트): 프사 배경 · 큰 얼굴 · 이름 · 상태 메시지 · 「나를 ○○로 저장해 둠」 · 관계 세 값(DEC-138 공개) · 지난 상태 메시지 · 1:1 대화 / 프로필 보기.
+// LINK 프로필 카드(전체 화면, DEC-242)와 업무 연락처 카드.
 // 숨김 값은 안 씀. 관계는 호감도 · 신뢰도 · 경계심 이름과 숫자(수첩 멤버 카드와 같은 memberRel). 글은 data/chat.json profiles.ui · relStages(자리글 → Codex).
-import { useEffect, useState } from 'preact/hooks';
-import { CHAT, photoSample, profileOf, roomName, stageDef, stageOfMember } from '../core/chat';
-import { savedName } from '../core/link-status';
+import { useEffect } from 'preact/hooks';
+import { CHAT, photoSample, profileOf, roomName, stageOfMember } from '../core/chat';
+import { savedNameAt } from '../core/link-status';
+import { given } from '../core/talk';
+import { render } from '../text/josa';
+import { bustArt } from './new-art';
 import type { GameState } from '../core/model';
 import { R, act } from '../game';
 import { portraitUrl } from './Face';
 import { linkSelfie, linkFocus } from './link-portraits';
-import { profileView, knownOf } from '../core/bonds';
 import { rooms } from './link-rooms';
 import { memberRel } from './notebook-view';
 import { linkContact } from './link-contacts';
-import { pfpPath, StageIcon } from './Pfp';
+import { pfpPath } from './Pfp';
 
 import { memberColor } from './vn-logic';
 import './link.css';
@@ -21,76 +24,78 @@ import './link.css';
 type Run = (f: (s: GameState) => unknown) => void;
 const UI = CHAT.profiles.ui as Record<string, string | Record<string, string>>;
 const ui = (k: string) => UI[k] as string;
-const dayText = (d: number) => `DAY ${d + 1}`;
+/** 첫 팀 상반신(비주얼노벨이 쓰는 큰 그림). 없는 사람은 new-art의 상반신. */
+const CARD_ART: Record<string, string> = Object.fromEntries(Object.entries({ T01: 'sj', T02: 'tg', T03: 'dh', T20: 'jh' }).map(([id, k]) => [id, `roster/pixel/vn-v21/${k}-A0.webp`]));
+const NIGHT_BG = 'scene/portrait/ilshin-office-night.webp';
+const MANAGER_ART = 'art/manager-id.png'; // 매니저 그림은 한 장(지금 판은 성별 f만 고름)
 
-/** 전면 이미지 위에 검정 그라데이션을 깔고 그 위에 관계와 행동을 놓음. 시트(전체 화면)와 가로 상세 영역이 같은 본문을 씀. */
-export function LinkCard({ s, id, run, onClose, onTalk, onProfile, pane }: { s: GameState; id: string; run: Run; onClose: () => void; onTalk: () => void; onProfile: () => void; pane?: boolean }) {
+/** 「그 사람 폰 속의 나」(DEC-242): 왼쪽 멤버 · 가운데 멤버 폰에 저장된 내 이름 · 오른쪽 이름이 바뀌어 온 다섯 단계와 관계 세 값.
+ *  생일 · 출신 · 취미 · 좋아함 · 지난 상태 메시지는 수첩 멤버 화면에서 본다. */
+export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameState; id: string; run: Run; onClose: () => void; onTalk: () => void; onProfile: () => void }) {
   const p = profileOf(s, id);
-  const [past, setPast] = useState(0);
-  useBack('chat', pane ? undefined : onClose, 3);
+  useBack('chat', onClose, 3);
   useEffect(() => { if (p && !p.seen) run((x) => act.chat.seen(x, id)); }, [id, p?.seen]);
   useEffect(() => { run((x) => act.chat.view(x, id)); }, [id, p?.status]); // 카드를 열어 봄(상태 보고 묻기 조건)
-  useEffect(() => { setPast(0); }, [id]);
   if (!s.members.some((m) => m.id === id)) return null;
   const name = roomName(s, id);
   const c = memberColor(id);
   const photo = p?.photo ?? '';
   const header = linkHeader(id, photo, p?.history?.[0]?.arc);
-  const self = linkSelfie(id);
-  const src = header ?? pfpPath(photo) ?? self;
+  const src = header ?? pfpPath(photo) ?? linkSelfie(id);
   const sample = !src && photo ? photoSample(photo) : null; // 진짜 그림 전: 지금 프사의 예시 장면을 흐리고 어둡게 깔음(U5)
   const stage = stageOfMember(s, id, R);
-  const def = stageDef(stage);
   const rel = memberRel(s, id);
-  const hist = (p?.history ?? []).filter((h,i)=>i!==0||h.status!==p?.status);
-  const empty = ui('cardEmptyStatus');
-  const pv = profileView(s, id);
-  const k = knownOf(s, id);
+  const steps = CHAT.profiles.relStages.list.map((def, i) => ({ def, saved: savedNameAt(s, id, i, def.saved, R) }));
+  const mine = steps[stage]!;
   const style = c ? { '--mc': c.bg, '--mi': c.ink } as Record<string, string> : undefined;
-  const rows: [string, string | null][] = [
-    ['생일', pv?.birthday ?? null], ['출신', pv?.hometown ?? null], ['취미', pv?.hobbies.join(' · ') || null],
-    ['좋아함', k.likes.join(' · ') || null],
-  ];
+  const upper = CARD_ART[id];
   return (
-    <div class={`lkc${pane ? ' lkc-pane' : ''}`} role={pane ? 'region' : 'dialog'} aria-modal={pane ? undefined : 'true'} aria-label={`${name} 프로필`} style={style} data-lk-card={id}>
-      <div class="lkc-sheet">
-        {src ? <img class="lkc-bg" src={portraitUrl(src)} style={{ objectPosition: header ? undefined : linkFocus(id) }} alt="" decoding="async" />
-          : sample ? <img class="lkc-bg lkc-bgblur" src={portraitUrl(sample.src)} style={{ objectPosition: sample.pos }} alt="" decoding="async" />
-            : <div class="lkc-bg lkc-bgpat" aria-hidden="true" />}
-        <div class="lkc-shade" aria-hidden="true" />
-        {!pane && <button class="lkc-x" onClick={onClose} aria-label={ui('cardClose')}>✕</button>}
-        <div class="lkc-over">
-          <div class="lkc-scroll">
-            <h2 class="lkc-name"><span>{name}</span><span class="lkc-stage"><StageIcon stage={stage} />{def.name}</span></h2>
-            <p class={`lkc-status ${p?.status ? '' : 'empty'}`}>{p?.status || empty}</p>
-            {rel && (
-              <ul class="lkc-bars" aria-label={rel.head}>
-                {rel.bars.map((b) => (
-                  <li key={b.key} data-rel={b.key}>
-                    <span class="lkc-bl">{b.label}</span>
-                    <span class="lkc-bt" role="img" aria-label={`${b.label} ${b.value} / 100`}><span class="lkc-bf" style={{ width: `${b.pct}%` }} /></span>
-                    <b class="num lkc-bv">{b.value}</b>
-                  </li>
-                ))}
-              </ul>
-            )}
-              <div class="lkc-more">
-                <p class="lkc-saved"><StageIcon stage={stage} />{ui('cardSaved').replace('{이름}', savedName(s, id, def.saved, R))}</p>
-                <dl class="lkc-facts">{rows.filter(([, v]) => v).map(([k2, v]) => <div key={k2}><dt>{k2}</dt><dd>{v}</dd></div>)}</dl>
-                <h3 class="lkc-h">{ui('cardHistory')} {hist.length>1&&<><button aria-label="앞 기록" onClick={()=>setPast((past+hist.length-1)%hist.length)}>‹</button>{past%hist.length+1}/{hist.length}<button aria-label="다음 기록" onClick={()=>setPast((past+1)%hist.length)}>›</button></>}</h3>
-                {hist.length === 0 ? <p class="small">{ui('cardEmptyHistory')}</p> : (
-                  <ol class="lkc-hist lkc-tl">
-                    {hist.filter((_,i)=>i===past%hist.length).map((h, i) => (
-                      <li key={i}><i class="lkc-dot" aria-hidden="true" /><span class="num lkc-hd">{dayText(h.day)}</span><span class={`lkc-ht ${h.status ? '' : 'empty'}`}>{h.status || empty}</span>{h.arc && <small class="lkc-arc">{ui('cardArc')}</small>}</li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-          </div>
-          <div class="lkc-acts">
-            <button data-lk-act="profile" onClick={onProfile}>{ui('profileNote')}</button>
-            <button class="primary" data-lk-act="talk" onClick={onTalk}>{ui('cardTalk')}</button>
-          </div>
+    <div class="lkc lkp" role="dialog" aria-modal="true" aria-label={`${name} 프로필`} style={style} data-lk-card={id}>
+      <img class="lkp-room" src={portraitUrl(NIGHT_BG)} alt="" decoding="async" />
+      <div class="lkp-glow" aria-hidden="true" />
+      <button class="lkc-x" onClick={onClose} aria-label={ui('cardClose')}>✕</button>
+      <div class="lkp-who">
+        <img class="lkp-art" {...memberImg(portraitUrl(upper ?? bustArt(id)), 'half')} alt="" decoding="async" />
+        <div class="lkp-cap">
+          <h2 class="lkc-name">{name}</h2>
+          <p class={`lkc-status ${p?.status ? '' : 'empty'}`}>{p?.status ? `“${p.status}”` : ui('cardEmptyStatus')}</p>
+        </div>
+      </div>
+      <div class="lkp-mid">
+        <div class="lkp-phone">
+          {src ? <img class="lkp-bg" src={portraitUrl(src)} style={{ objectPosition: header ? undefined : linkFocus(id) }} alt="" decoding="async" />
+            : sample ? <img class="lkp-bg" src={portraitUrl(sample.src)} style={{ objectPosition: sample.pos }} alt="" decoding="async" />
+              : <div class="lkp-bg lkc-bgpat" aria-hidden="true" />}
+          <i class="lkp-notch" aria-hidden="true" />
+          <span class="lkp-title">{render(ui('cardContact'), { 이름: given(name) })}</span>
+          <img class="lkp-me" src={portraitUrl(MANAGER_ART)} alt="" decoding="async" />
+          <b class="lkp-saved">{mine.saved}</b>
+          <span class="lkp-stage">{mine.def.name}</span>
+          <span class="lkp-keys" aria-hidden="true"><i /><i /><i /></span>
+        </div>
+      </div>
+      <div class="lkp-side">
+        <ol class="lkp-steps" aria-label={ui('cardStages')}>
+          {steps.map((x, i) => (
+            <li key={x.def.id} class={i === stage ? 'now' : i < stage ? 'past' : 'next'} aria-current={i === stage ? 'step' : undefined}>
+              <i aria-hidden="true" /><span>{i <= stage ? x.saved : x.def.name}</span>
+            </li>
+          ))}
+        </ol>
+        {rel && (
+          <ul class="lkc-bars" aria-label={rel.head}>
+            {rel.bars.map((b) => (
+              <li key={b.key} data-rel={b.key}>
+                <span class="lkc-bl">{b.label}</span>
+                <b class="num lkc-bv">{b.value}</b>
+                <span class="lkc-bt" role="img" aria-label={`${b.label} ${b.value} / 100`}><span class="lkc-bf" style={{ width: `${b.pct}%` }} /></span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div class="lkc-acts">
+          <button data-lk-act="profile" onClick={onProfile}>{ui('profileNote')}</button>
+          <button class="primary" data-lk-act="talk" onClick={onTalk}>{ui('cardGoTalk')}</button>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 // PB2x 무대 리프트: 왼쪽은 조명 아래 리프트에 선 멤버, 오른쪽은 넣을 수 있는 연습 세 장. 자리 값은 확정 시안(home/PB2x.html).
 // 카드를 고르면 예상 높이 점선과 「↑ +n」이 뜨고 리프트가 그만큼 올라간다. 편성은 주간표에서.
+import { memberBg } from '../member-art';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../../core/model';
 import {R,F} from '../../game';
@@ -27,7 +28,7 @@ export function More({s,id,back,other,put}:{s:GameState;id:string;back:()=>void;
     <i class="tr-beam" style={at(31,0,330,460)}/>
     <i class="tr-pole" style={at(183,342,26,117)}/><i class="tr-pole-base" style={at(176,395,40,64)}/>
     <div class={'tr-rig'+(up?' is-up':'')} data-lift={up?Math.round(d):0} style={{'--d':up?d:0} as unknown as Record<string,string>}>
-      <span class="tr-bust" style={{...at(91,134,210,210),backgroundImage:`url("${portraitUrl(bustArt(id))}")`}}/>
+      <span class="tr-bust" style={{...at(91,134,210,210),backgroundImage:`url("${portraitUrl(bustArt(id))}")`,...memberBg(bustArt(id),'chest')}}/>
       <i class="tr-lift" style={at(101,334,190,26)}/>
     </div>
     {d>0&&<>

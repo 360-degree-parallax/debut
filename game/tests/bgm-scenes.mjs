@@ -3,6 +3,7 @@
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {createServer,preview} from 'vite';
 const require=createRequire(import.meta.url);
 const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
@@ -10,7 +11,7 @@ const ssr=await createServer({optimizeDeps:{noDiscovery:true},server:{middleware
 const cases=[];
 try{
   const load=f=>ssr.ssrLoadModule('/src/core/'+f+'.ts');
-  const [{newGame},{RULES:R,TEST_FIXTURE:F},{devShow},an,{devOpenExit},{ensureActivity},sd,gl,{ensureLife}]=await Promise.all(['setup','config','shows','annual','exit','activity','stage-day','group-level','life'].map(load));
+  const [{newGame},{RULES:R,TEST_FIXTURE:F},{devShow},an,{devOpenExit},{ensureActivity},sd,gl,{ensureLife},bd]=await Promise.all(['setup','config','shows','annual','exit','activity','stage-day','group-level','life','birthday'].map(load));
   const make=day=>{const s=newGame(5,F.memberIds,R,F);s.day=day;s.company.debutDay=0;s.firstWeek08={personal:[],practiceAnswer:'no'};return s};
   let s=make(100);devShow(s,true);s.concert.plan.live=false;cases.push(['콘서트',s,'stage']);
   s=make(100);an.devAnnual(s,'sports',R);cases.push(['운동대회 고르기',s,'meeting']);
@@ -22,6 +23,12 @@ try{
   s=make(100);s.calendar={...F.calendar,comebacks:[98]};const a=ensureActivity(s,R);Object.assign(a,{phase:'live',cycle:1,comeback:98,started:98,lockerWeek:'none'});
   sd.openShow(s,a,R,{kind:'live',show:'music_lounge',grade:'success',line:''});a.today.step='live';cases.push(['음악방송 무대',s,'stage']);
   s=structuredClone(s);s.activity.today.step='board';cases.push(['음악방송 순위',s,'report']);
+  // 생일(DEC-252): 자정 앞 밤 곡 → 톡을 보내면 피아노만 → 낮은 기본 → 저녁은 현악
+  s=make(100);bd.devBirthday(s,R);const id=s.bonds.party.id,song=JSON.parse(fs.readFileSync('data/bgm.json','utf8')).map['birthday-'+id][0];
+  cases.push(['생일 자정 앞',structuredClone(s),'night']);
+  bd.sendBirthday(s,R,'exact',.2);cases.push(['생일 자정',structuredClone(s),song+'-thin']);
+  bd.closeBirthday(s);s.day++;s.phase='morning';s.minute=14*60;s.bonds.party.open='noon';cases.push(['생일 낮',structuredClone(s),song]);
+  s.phase='night';s.minute=20*60;s.bonds.party.noon=0;s.bonds.party.open='evening';cases.push(['생일 저녁',structuredClone(s),song+'-warm']);
 }finally{await ssr.close()}
 const server=await preview({build:{outDir:process.env.DIST??'dist'},preview:{host:'127.0.0.1',port:5511,strictPort:false}});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--mute-audio','--autoplay-policy=no-user-gesture-required','--disable-blink-features=AutomationControlled']});

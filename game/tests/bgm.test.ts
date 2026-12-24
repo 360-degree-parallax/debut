@@ -3,14 +3,14 @@ import { sceneCue } from '../src/ui/scene-music';
 import cfg from '../data/bgm.json';
 // 배경음 순수 부분: 상황 → 곡, 없는 곡 대체, 형식 고르기, 크기 보정.
 import { describe, expect, it } from 'vitest';
-import { introCue, isMusicFile, leadMember, memberSituation, clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
+import { introCue, isMusicFile, tintedTrack, leadMember, memberSituation, clamp01, formatOrder, indexTracks, situationOf, trackFor } from '../src/ui/bgm';
 
 const UI = import.meta.glob(['../src/ui/**/*.tsx'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 
 describe('bgm', () => {
   it('모든 상황에 서로 다른 전용 곡, 빠지면 일상 또는 타이틀', () => {
-    const names = (Object.keys(cfg.map) as Array<keyof typeof cfg.map>).filter((n) => !n.startsWith('member-')); // 멤버 테마 상황은 아래 따로
-    expect(names).toHaveLength(12);
+    const names = (Object.keys(cfg.map) as Array<keyof typeof cfg.map>).filter((n) => !/^(member|birthday)-/.test(n)); // 멤버 테마는 아래, 생일곡은 scene-sound.test.ts에서 따로
+    expect(names).toHaveLength(13);
     for (const name of names) {
       expect(trackFor(name, new Set(names))).toBe(name);
       expect(trackFor(name, new Set(['home']))).toBe('home');
@@ -29,9 +29,9 @@ describe('bgm', () => {
     s.phase = 'night';
     expect(situationOf(s, false)).toBe('night');
   });
-  it('16곡(멤버 테마 4곡 포함) 모두 어느 상황엔 나오고 반복 정보가 있음', () => {
+  it('21곡(멤버 테마 4곡 · 생일곡 4곡 · 졸업곡 포함) 모두 어느 상황엔 나오고 반복 정보가 있음', () => {
     const all = new Set(Object.values(cfg.map).flat());
-    expect(all.size).toBe(16);
+    expect(all.size).toBe(21);
     expect(new Set(Object.keys(cfg.loops))).toEqual(all);
   });
   it('후보 곡이 여럿이면 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀', () => {
@@ -102,7 +102,8 @@ describe('전체 화면 장면의 배경음(자리표)', () => {
     for (const [key, sit] of Object.entries(cfg.scenes)) expect(Object.keys(cfg.map), key).toContain(sit);
   });
   it('무대 화면은 무대 곡, 발표 직전은 끝나지 않는 평가 곡, 탈퇴는 밤 곡', () => {
-    for (const k of ['show-live', 'rank-encore', 'concert-song', 'masked-record', 'grad-stage'] as const) expect(sceneCue(k)).toBe('stage');
+    for (const k of ['show-live', 'rank-encore', 'concert-song', 'masked-record'] as const) expect(sceneCue(k)).toBe('stage');
+    for (const k of ['grad-stage', 'grad-photo'] as const) expect(sceneCue(k)).toBe('graduation'); // 졸업 무대와 사진은 전용곡 하나로 이어짐
     for (const k of ['show-backstage', 'rank-draw', 'concert-call'] as const) expect(sceneCue(k)).toBe('evaluation');
     for (const k of ['exit-talk', 'exit-leave'] as const) expect(sceneCue(k)).toBe('night');
   });

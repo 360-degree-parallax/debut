@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {throughIntro} from './intro-check.mjs';
+import {throughIntro,toSunHome} from './intro-check.mjs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
@@ -43,7 +43,7 @@ try {
     assert.ok(await game.locator('.start-go').isEnabled());
     await game.locator('.start-go').tap();
     await throughIntro(game,()=>page.setViewportSize({width,height}));
-    await game.locator('.photo-home').waitFor();
+    await toSunHome(page,game);
     if (width === 390) {
       await page.setViewportSize({width:393,height:795});
       await page.evaluate(()=>{
@@ -52,14 +52,14 @@ try {
       });
       await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerWidth>900);
     }
-    assert.ok(await game.locator('.photo-home').evaluate((el,notch)=>{
+    assert.ok(await game.locator('.sun-home').evaluate((el,notch)=>{
       const box=s=>document.querySelector(s).getBoundingClientRect();
-      const home=el.getBoundingClientRect(), top=box('.ph-top'), goal=box('.ph-task');
-      const bubble=box('.ph-stamina'), dock=box('.ph-dock'), nav=box('.mtabs');
+      const home=el.getBoundingClientRect(), top=box('.sun-top'), goal=box('.sun-seq.am');
+      const faces=box('.sun-faces'), go=box('[data-sun-go]'), nav=box('.mtabs'), day=box('.sun-head');
       return home.x===0 && home.y===0 && Math.abs(home.right-innerWidth)<1 &&
         Math.abs(nav.bottom-innerHeight)<1 && top.bottom<=goal.top &&
-        goal.bottom<=bubble.top && bubble.bottom<=dock.top && dock.bottom<=nav.top &&
-        (!notch || (top.left>=59/.85 && top.right<=innerWidth-34/.85));
+        goal.bottom<=faces.top && faces.bottom<=nav.top && go.bottom<=nav.top && faces.right<=go.left &&
+        (!notch || (day.left>=59/.85-1 && top.right<=innerWidth-34/.85));
     },width===390), 'HOME safe area '+width);
     if (width === 390) {
       const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
@@ -100,20 +100,25 @@ try {
       await tab('POST');
       await game.locator('.post.mx .po-list').waitFor();
       await tab('TEAM');
-      await game.locator(".t1-card").nth(2).tap();
+      await game.locator(".t1-card").nth(2).tap(); // 고르기
+      await game.locator(".t1-card.on").tap(); // 크게 보기
       assert.match(await game.locator(".t1-name").textContent(),/^남도하/);
       await game.locator(".t1-back").tap();
       await game.locator("[data-team-compare]").tap();
-      await game.locator(".tm-roster .tm-member").nth(2).tap();
-      assert.equal(await game.locator(".compare-detail .compare-head b").textContent(),"남도하");
-      await game.locator(".compare-modes button",{hasText:"댄스"}).tap();
+      await game.locator(".ts-col").nth(2).tap();
+      await game.locator(".ts-col").nth(2).tap(); // 다시 누르면 상세
+      assert.match(await game.locator(".t1-name").textContent(),/^남도하/);
+      await game.locator('.t1-skill[data-skill="dance"]').tap();
       assert.equal(await game.locator(".compare-chart>div").count(),4);
       await game.locator(".team-apply").tap();
       await game.locator(".compare-slots button").first().tap();
       await game.locator(".team-apply").tap();
       await game.locator(".compare-growth [role=status]",{hasText:"편성 완료"}).waitFor();
-      assert.equal(await game.locator('.tm-roster .tm-member').count(),4);
-      assert.ok(await game.locator('.tm .t1-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await game.locator('.t1-sheethead button').tap();
+      await game.locator('.t1-back').tap();
+      assert.equal(await game.locator('.ts-col').count(),4);
+      assert.ok(await game.locator('[data-team-star]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await game.locator('.ts-back').tap();
       await game.locator('.tm .nb-tabs button',{hasText:'나와 회사'}).tap();
       const spot=id=>game.locator(`.tm [data-office="${id}"]`).tap();
       const back=()=>game.locator('.tm .t1-back').tap();
@@ -121,21 +126,29 @@ try {
         el.scrollWidth<=el.clientWidth+1),selector);
       assert.equal(await game.locator('.tm .to-spot').count(),5);
       await fits('.tm .to-scene');
+      const bank=async()=>{
+        await game.locator('.tr-money').waitFor();
+        await fits('dialog.tr');
+        await game.locator('[data-money-books-open]').tap();
+        await fits('[data-money-books] .mn-days-body');
+        await game.locator('[data-money-books] .mn-close').tap();
+        await game.locator('.tr-money .tr-back').tap();
+      };
       await spot('money');
-      await fits('.tm .to-wallet');
-      await back();
+      await bank();
       await spot('growth');
       await fits('.tm .to-cond');
-      await spot('ledger');
-      await fits('.tm .to-ledger');
-      await back();
+      await spot('money');
+      await bank();
       await back();
       await spot('desk');
-      await fits('.tm .to-panel');
-      await spot('skills');
-      assert.equal(await game.locator('.to-area').count(),5);
-      for(const area of await game.locator('.to-area').all()) assert.equal(await area.locator('.to-skill').count(),3);
-      await fits('.tm .to-skills');
+      assert.equal(await game.locator('.sk-cons').count(),5);
+      await fits('.sk-stage');
+      await game.locator('[data-sky="care"]').tap();
+      assert.equal(await game.locator('.sk-node').count(),9);
+      await fits('.sk-stage');
+      await game.locator('[data-manager="road"] .sk-back').tap();
+      await game.locator('[data-manager="sky"] .sk-back').tap();
       await tab('HOME');
       await page.evaluate(()=>document.querySelector('#app').style.padding='');
       await page.setViewportSize({width:height,height:width});

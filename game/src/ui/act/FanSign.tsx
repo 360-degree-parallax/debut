@@ -1,4 +1,5 @@
 // DEC-220 ① 팬사인회: 쪽지 세 장을 한 장씩, 멤버에게 끌거나 눌러 건넨다. 누가 맞는지는 미리 보이지 않는다.
+import { memberBg } from '../member-art';
 import { useState } from 'preact/hooks';
 import { closeFansign, fansignScene, giveNote, SCENES, setFansignApproach, type SignApproach } from '../../core/activity-scenes';
 import type { GameState } from '../../core/model';
@@ -64,7 +65,7 @@ export function FanSign({ s, run }: { s: GameState; run: Run }) {
       const [x, y, r] = CARD_AT[i % CARD_AT.length]!, card = CARD_ART[m.id];
       return <button key={m.id} type="button" class={'ax-member' + (shown?.member === m.id ? ' on' : over === m.id ? ' over' : '')} data-give={m.id}
         disabled={!!shown || done} style={{ ...at(x, y, 132, 250, r), '--c': colorOf(m.id) }} onClick={() => give(m.id)}>
-        <i style={{ backgroundImage: cssUrl(card?.[0] ?? vnBust(m.id)?.src ?? standArt(m.id)), backgroundPosition: card?.[1] ?? '50% 0' }} />
+        <i style={{ backgroundImage: cssUrl(card?.[0] ?? vnBust(m.id, undefined, undefined, undefined, 'fansign')?.src ?? standArt(m.id, 'fansign')), backgroundPosition: card?.[1] ?? '50% 0', ...memberBg(card?.[0] ?? vnBust(m.id, undefined, undefined, undefined, 'fansign')?.src ?? standArt(m.id, 'fansign'), 'chest') }} />
         <span style={fs(22)}>{m.name}</span>
       </button>;
     })}

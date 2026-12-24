@@ -1,5 +1,6 @@
 // DEC-210 「네 명을 불빛으로 잇기」의 공용 조각: 네 명이 선 그림 · 얼굴 아래 이름표 · 불빛 선.
 // 좌표는 승인 그림(993×459) 기준. --u = 그 그림의 1px (week-duo.css).
+import { memberBg } from './member-art';
 import type {ComponentChildren} from 'preact';
 import type {GameState} from '../core/model';
 import {art,colorOf} from './WeekBlocks';
@@ -13,7 +14,7 @@ export const say=(t:string,v:Record<string,string|number>)=>render(t,Object.from
 const ART_ORDER=['T01','T02','T03','T20'],ART_X=[160,396,612,832];
 export const circle=(id:string)=>portraitUrl('roster/pixel/vn-1221/'+id+'.png');
 export const given=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name.slice(1)??'';
-export const Face=({id,size}:{id:string;size?:string})=><i class="wl-face" style={{'--c':colorOf(id),...(size?{'--s':size}:{}),backgroundImage:'url("'+circle(id)+'")'}} aria-hidden="true"/>;
+export const Face=({id,size}:{id:string;size?:string})=><i class="wl-face" style={{'--c':colorOf(id),...(size?{'--s':size}:{}),backgroundImage:'url("'+circle(id)+'")',...memberBg(circle(id),'face')}} aria-hidden="true"/>;
 
 /** 얼굴마다 가로 위치. 처음 네 명이 그대로면 그림에 맞추고, 아니면 고르게 세움. */
 export function places(s:GameState){

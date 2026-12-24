@@ -1,5 +1,6 @@
 // DEC-226 금요일 퇴근길(시안 D3): ① 한 명씩 인사 ② 가끔 아직 안 간 한 명 ③ 밀어서 불 끄기 ④ 다음 주 메모.
 // 고르는 것 · 저장은 core/friday-bye.ts. 좌표는 시안(993×459) 값 — CSS의 --x · --y · --u로 화면에 맞춘다.
+import { memberImg, memberBg, FILL } from './member-art';
 import {useEffect,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
@@ -7,17 +8,20 @@ import type {GameState} from '../core/model';
 import {advanceBye,answerStay,byeScenes,nextWeekMemo,stayStory,topGain,weekSummary,type FridayByeState,type StayOption} from '../core/friday-bye';
 import {given} from '../core/talk';
 import {hasArt} from '../art';
+import {dress} from './wear';
 import {cssUrl,portraitUrl} from './Face';
 import {memberColor} from './vn-logic';
 import {relFxPlan,type RelFxPlan} from './rel-fx';
 import {RelLights} from './ResultRel';
 import {readResultLines} from './result-pref';
 import {play} from './sfx';
+import {claimLights,lightFans,LIGHTS} from '../core/first-week-lights';
+import {FirstWeekPhoto} from './FirstWeekPhoto';
 import './friday-bye.css';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
 const CODE:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
-export const byeArt=(id:string,face:string)=>`roster/pixel/vn-v21/${CODE[id]}-${face}.webp`;
+export const byeArt=(id:string,face:string)=>dress(`roster/pixel/vn-v21/${CODE[id]}-${face}.webp`);
 const ROOM='scene/portrait/practice-room.webp',SMALL='scene/portrait/practice-small-night.webp';
 const color=(id:string)=>memberColor(id)?.bg??'#9B7BF0';
 const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,7 +65,7 @@ function Bye({s,b,index,done}:{s:GameState;b:FridayByeState;index:number;done:()
     onClick={next} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}}}>
     <Bg art={ROOM} pos="30% 66%" shade="linear-gradient(90deg,#120c2420,#120c24b0 58%,#120c24e4)"/>
     <Beam d="M160 -20H330L470 470H20Z" fill={c} o={.34}/><Dust/>
-    <img key={row.id} class="fb-art left" style={{'--glow':c+'90'} as never} src={portraitUrl(byeArt(row.id,row.line?.face??'A1'))} alt=""/>
+    <img key={row.id} class="fb-art left" src={memberImg(portraitUrl(byeArt(row.id,row.line?.face??'A1')),'chest').src} style={{'--glow':c+'90',...memberImg(portraitUrl(byeArt(row.id,row.line?.face??'A1')),'chest').style} as never} alt=""/>
     <Bars/>
     <div class="fb-safe">
       <i class="fb-stripe" style={at(474,96,{background:c})}/>
@@ -72,7 +76,7 @@ function Bye({s,b,index,done}:{s:GameState;b:FridayByeState;index:number;done:()
         <p class="fb-gain">{gain&&<><em>{gain.label}</em><b>{num(gain.by)}</b></>}</p>
       </div>
       {rest.length>0&&<div class="fb-next" style={at(474,long?372:358)}>
-        {rest.map(x=><span key={x.id} class="fb-face" style={{'--c':color(x.id)} as never}><i style={{backgroundImage:cssUrl(byeArt(x.id,x.line?.face??'A1'))}}/></span>)}
+        {rest.map(x=><span key={x.id} class="fb-face" style={{'--c':color(x.id)} as never}><i style={{backgroundImage:cssUrl(byeArt(x.id,x.line?.face??'A1')),...memberBg(byeArt(x.id,x.line?.face??'A1'),'face',{style:FILL})}}/></span>)}
         <small>다음 차례</small></div>}
     </div>
   </div>;
@@ -103,7 +107,7 @@ function Stay({s,b,run,done}:{s:GameState;b:FridayByeState;run:Run;done:()=>void
       onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}}}:{})}>
     <Bg art={SMALL} pos="60% 60%" shade="linear-gradient(270deg,#120c2410,#120c24a0 56%,#120c24e8)"/>
     <Beam d="M700 -20H860L1010 470H520Z" fill={color(id)} o={.22}/>
-    <img class="fb-art right" style={{'--glow':color(id)+'80'} as never} src={portraitUrl(byeArt(id,opt?.face??story?.face??'A0'))} alt=""/>
+    <img class="fb-art right" src={memberImg(portraitUrl(byeArt(id,opt?.face??story?.face??'A0')),'chest').src} style={{'--glow':color(id)+'80',...memberImg(portraitUrl(byeArt(id,opt?.face??story?.face??'A0')),'chest').style} as never} alt=""/>
     <Bars/>
     <div class="fb-safe">
       <div class="fb-ask" style={at(48,64)}>
@@ -176,7 +180,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
 
 // ── 4 · 다음 주 메모 ────────────────────────────────────
 const FACE_SHIFT:Record<string,number>={T01:14,T03:20,T20:10};
-function Memo({s,go}:{s:GameState;go:()=>void}){
+function Memo({s,go,next}:{s:GameState;go:()=>void;next?:()=>void}){
   const memo=nextWeekMemo(s,R);
   // 멤버가 오른쪽에 크게: 얼굴이 왼쪽에 있는 그림은 그만큼 오른쪽으로 밂
   const shift=memo.member?FACE_SHIFT[memo.member]??0:0;
@@ -193,8 +197,18 @@ function Memo({s,go}:{s:GameState;go:()=>void}){
         <h2>{memo.title}</h2>
         {memo.rows.length>0&&<dl>{memo.rows.map((r,i)=><div key={i}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl>}
       </div>
-      <button type="button" class="fb-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);go()}}>주말로</button>
+      <button type="button" class="fb-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);(next??go)()}}>{next?'다음':'주말로'}</button>
     </div>
+  </div>;
+}
+
+// ── 5 · 첫 주 단체 사진(DEC-214 · 237) ────────────────────
+function Photo({s,run,go}:{s:GameState;run:Run;go:()=>void}){
+  const gate=useGate('photo',600);
+  const claimed=!!s.lights?.claimed;
+  return <div class="fb-scene fb-photo fw1 fw1-final">
+    <FirstWeekPhoto s={s} lit={s.lights?.lit??[]} fans={lightFans(s,R)}/>
+    <button type="button" class="fw1-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);if(claimed)go();else run(x=>{claimLights(x,R)})}}>{claimed?'주말로':LIGHTS.text.keep}</button>
   </div>;
 }
 
@@ -205,6 +219,7 @@ export function FridayBye({s,run,go}:{s:GameState;run:Run;go:()=>void}){
   if(scene.kind==='bye')body=<Bye s={s} b={b} index={scene.index} done={done}/>;
   else if(scene.kind==='stay')body=<Stay s={s} b={b} run={run} done={done}/>;
   else if(scene.kind==='lights')body=<Lights s={s} done={done}/>;
-  else body=<Memo s={s} go={go}/>;
+  else if(scene.kind==='photo')body=<Photo s={s} run={run} go={go}/>;
+  else body=<Memo s={s} go={go} next={b.photo?done:undefined}/>;
   return <div class="fb" role="dialog" aria-label="금요일 퇴근길" data-scene={scene.kind}>{body}</div>;
 }

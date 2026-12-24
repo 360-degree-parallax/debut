@@ -1,3 +1,4 @@
+import { memberImg } from './member-art';
 import type {GameState} from '../core/model';
 import type {Job} from '../core/studio';
 import {planDuo,sceneById,type DuoEntry,type DuoScene} from '../core/duo';
@@ -11,6 +12,7 @@ import { ROOM_ART, faceArt, standArt } from './new-art';
 const names:Record<string,string>={T01:'승재',T02:'태건',T03:'도하',T20:'준희',나:'나'};
 const speaker:Record<string,string>={승:'T01',태:'T02',도:'T03',준:'T20',나:'나'};
 const img=(id:string,body=false)=>portraitUrl(body?standArt(id):faceArt(id));
+const duoImg=(id:string,body=false)=>memberImg(img(id,body),body?'chest':'face');
 const place=(d:DuoScene)=>d.context==='photo'||d.context==='field'?'tv':d.place.startsWith('녹음')?'record':
   d.place.startsWith('편집')||d.place.startsWith('사무')?'office':d.place.startsWith('숙소')?'dorm':d.place.includes('밤')?'night':'day';
 
@@ -18,14 +20,14 @@ function Lines({scene}:{scene:DuoScene}){
   return <div class="duo-lines" tabIndex={0} aria-label={scene.title}>
     {scene.lines.map(([k,line],i)=>{
       const id=speaker[k];
-      return id?<div key={i} class="duo-say">{id!=='나'&&<img src={img(id)} alt=""/>}
+      return id?<div key={i} class="duo-say">{id!=='나'&&<img {...duoImg(id)} alt=""/>}
         <div><b>{names[id]}</b>{line}</div></div>:<p key={i}>{line}</p>;
     })}
   </div>;
 }
 function Pair({scene}:{scene:DuoScene}){
   const [a,b]=scene.pair;
-  return <span class="duo-pair"><img alt="" src={img(a)}/>{names[a]} → {names[b]}<img alt="" src={img(b)}/></span>;
+  return <span class="duo-pair"><img alt="" {...duoImg(a)}/>{names[a]} → {names[b]}<img alt="" {...duoImg(b)}/></span>;
 }
 export function DuoHome({s,jobs,compact}:{s:GameState;jobs:Job[];compact?:boolean}){
   const scene=planDuo(s,jobs,RULES)?.scene;
@@ -38,7 +40,7 @@ export function DuoHome({s,jobs,compact}:{s:GameState;jobs:Job[];compact?:boolea
   return <details class="duo duo-home" key={scene.id}>
     <summary>
       <span class="duo-stage" style={{backgroundImage:'url('+art+')'}}>
-        {scene.pair.map(id=><img key={id} alt={names[id]} src={img(id,true)}/>)}<span aria-hidden="true">•••</span>
+        {scene.pair.map(id=><img key={id} alt={names[id]} {...duoImg(id,true)}/>)}<span aria-hidden="true">•••</span>
       </span>
       <span class="duo-title"><small>{scene.place}</small><strong>{scene.title}</strong></span>
     </summary>

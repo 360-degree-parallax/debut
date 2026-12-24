@@ -1,4 +1,5 @@
 // DEC-220 활동기 화면 공통: 가로 전체 화면 + 993×459 무대(시안 좌표 그대로, 글은 작은 화면에서도 읽히게 바닥값).
+import { memberImg, memberBg } from '../member-art';
 import type { ComponentChildren } from 'preact';
 import { cssUrl, portraitUrl } from '../Face';
 import { SCENES } from '../../core/activity-scenes';
@@ -6,10 +7,11 @@ import { vnBust } from '../vn-art';
 import { standArt } from '../new-art';
 import './act.css';
 
+const shot = (id: string) => src(vnBust(id, undefined, undefined, undefined, 'shoot')?.src ?? standArt(id, 'shoot'));
 /** 그 멤버가 나온 활동 그림(없는 멤버는 상반신). */
 export const memberCard = (id: string) => {
   const code = (SCENES.memberCard as Record<string, string>)[id];
-  return code ? 'activity-cards/' + code + '.webp' : vnBust(id)?.src ?? standArt(id);
+  return code ? 'activity-cards/' + code + '.webp' : vnBust(id, undefined, undefined, undefined, 'shoot')?.src ?? standArt(id, 'shoot');
 };
 /** 그 직종의 일을 하는 그림(없으면 활동 그림). */
 export const jobCard = (job: string, id: string) => {
@@ -23,7 +25,7 @@ export const at = (x: number, y: number, w?: number, h?: number, r?: number): Re
   ...(r ? { rotate: r + 'deg' } : {}),
 });
 export const fs = (n: number) => ({ fontSize: `max(${Math.max(10.5, Math.round(n * 0.62))}px, ${u(n)})` });
-export const art = (path: string, pos = '50% 30%') => ({ backgroundImage: cssUrl(path), backgroundPosition: pos });
+export const art = (path: string, pos = '50% 30%') => ({ backgroundImage: cssUrl(path), backgroundPosition: pos, ...memberBg(path, 'chest') });
 export const src = (path: string) => portraitUrl(path);
 
 export function Stage({ kind, label, bg, shade, pos, size, children, over }: {
@@ -57,7 +59,7 @@ export function Shot({ job, member, choice, label, cls, style, children }: {
 }) {
   return <div class={cls} role="img" aria-label={label} style={style}>
     <i class="ax-shot-bg" style={art(SHOOT_BG[job] ?? SHOOT_BG.advert!, '50% 50%')}>
-      <img alt="" src={src(vnBust(member)?.src ?? standArt(member))} style={FRAME[choice ?? 'take'] ?? FRAME.take} />
+      <img alt="" src={memberImg(shot(member), 'arms').src} style={{ ...(FRAME[choice ?? 'take'] ?? FRAME.take), ...memberImg(shot(member), 'arms').style }} />
     </i>
     {children}
   </div>;

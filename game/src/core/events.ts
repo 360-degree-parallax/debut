@@ -4,7 +4,7 @@ import { captureTakes } from './first-takes';
 import { syncMemNotes } from './notes';
 import type { Rules } from './config';
 import { noteActivity, noteGrowth, noteTraining } from './idol';
-import { noteMoney, ensureLedger } from './ledger';
+import { noteMoney, ensureLedger, closeMonths } from './ledger';
 import { addMemory, resolveMemories, type MemorySpec } from './memory';
 import { clamp, pairKey, type GameState, type MgrAxis, type PairAxis, type Roll, type SkillId } from './model';
 import { adjustFandom, adjustPopularity, adjustRapport } from './recognition-state';
@@ -92,6 +92,7 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
       // 잔고는 원 단위, 음수 가능(빚). 신임은 0~100
       if (d.key === 'balance') {
         ensureLedger(st);
+        closeMonths(st); // 지난 달을 안 닫았으면 잔고가 바뀌기 전에
         const was = st.company.balance;
         // 업무 · 사건 · 공백기 행동이 버는 돈(분류 없는 +)은 company.workIncome 배율(가안, 회사 돈 균형)
         const by = d.by > 0 && !d.cat ? d.by * (R.company.workIncome ?? 1) : d.by;

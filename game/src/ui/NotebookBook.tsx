@@ -1,4 +1,5 @@
 import {WeekendRoomEvidence} from './WeekendRoomEvidence';
+import {dailyFrom} from '../core/day-flow';
 import {planOf,question,questionId,workLine,workAction} from '../core/call-work';
 import {deskView} from '../core/operations';
 import {PersonalSchedule,currentDays} from './PersonalSchedule';
@@ -67,7 +68,7 @@ export function TaskTab({ s, scene, pick, open, only, run, openWeek }: { only?:0
         </article>
       )}
       {lead.map((l) => <LeafCard key={l.key} leaf={l} />)}
-      {!scene&&s.day>=7&&<WeeklyAgenda s={s}/>}
+      {!scene&&dailyFrom(s)&&<WeeklyAgenda s={s}/>}
       <TodoLedger s={s} />
       {records.length > 0 && <details class="nb-leaf" style={{ '--ink': BOOK_UI.defaultColor } as never}>
         <summary>PULSE 검토 기록　{records.length}</summary>

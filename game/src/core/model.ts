@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 32; // 32: 금요일 퇴근길(GameState.fridayBye, DEC-226, 선택 칸). // 31: 팀 기록 포스터(DEC-225, 사진첩 poster:*). 옛 저장에서 이미 넘은 단계는 창 없이 받은 것으로. // 30: 첫 주 배우기(GameState.lights, DEC-214) · 전화 답 카드(DEC-216), 모두 선택 칸(29판은 save.ts에서 번호만 올려 이어 씀). // 29: 받은 곳에서 끝냄(Incident.card · answeredAt, 결과 창 · 오늘의 정산 없앰, DEC-213, 저장 호환은 배포 전까지 풀어 둠). // 28: 둘이 연습 호흡(GameState.duoSync, DEC-210, 선택 칸). // 27: 월말 평가 화면 기록(EvalScene.month, DEC-205, 선택 칸). // 26: 하루 화면 상태 · 주말 방(GameState.dayFlow · weekendRoom, DEC-197 · 203, 저장 호환은 배포 전까지 풀어 둠). // 25: 음악방송 날 화면 상태 · 엔딩 기록 · 순위 점수(ActivityState.today · endings · WeekRank, DEC-204, 저장 호환은 배포 전까지 풀어 둠). // 24: 주말 첫 답과 재회 기록. // 23: 생활·방송국 장면과 공개 방송 기록.  22: 인기 눈금 제안 기록(HandState.milestones · HandCard.milestone, DEC-196) · 숏폼 촬영 표시(TaskOrder.shortform). // 21: LINK 생활 대화 · 공유와 반응. // 20: 확인 전 결과 창 · 주말 장면(pendingResult · pendingFees · pendingScene, 저장 호환은 배포 전까지 풀어 둠). 19: 실력 표시 기록 10,000점 환산. // 18: 공백기 주간 화면(GameState.week) 삭제 — 공백기도 하루 모드 주간표로 돈다(PR #237, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 33; // 33: 회사 거래를 4주(달)마다 닫아 저장(cashMonths · cashLabels · cashFrom, DEC-239, save.ts 32 → 33에서 남은 cashHistory의 지난 달을 닫음). // 32: 금요일 퇴근길(GameState.fridayBye, DEC-226, 선택 칸). // 31: 팀 기록 포스터(DEC-225, 사진첩 poster:*). 옛 저장에서 이미 넘은 단계는 창 없이 받은 것으로. // 30: 첫 주 배우기(GameState.lights, DEC-214) · 전화 답 카드(DEC-216), 모두 선택 칸(29판은 save.ts에서 번호만 올려 이어 씀). // 29: 받은 곳에서 끝냄(Incident.card · answeredAt, 결과 창 · 오늘의 정산 없앰, DEC-213, 저장 호환은 배포 전까지 풀어 둠). // 28: 둘이 연습 호흡(GameState.duoSync, DEC-210, 선택 칸). // 27: 월말 평가 화면 기록(EvalScene.month, DEC-205, 선택 칸). // 26: 하루 화면 상태 · 주말 방(GameState.dayFlow · weekendRoom, DEC-197 · 203, 저장 호환은 배포 전까지 풀어 둠). // 25: 음악방송 날 화면 상태 · 엔딩 기록 · 순위 점수(ActivityState.today · endings · WeekRank, DEC-204, 저장 호환은 배포 전까지 풀어 둠). // 24: 주말 첫 답과 재회 기록. // 23: 생활·방송국 장면과 공개 방송 기록.  22: 인기 눈금 제안 기록(HandState.milestones · HandCard.milestone, DEC-196) · 숏폼 촬영 표시(TaskOrder.shortform). // 21: LINK 생활 대화 · 공유와 반응. // 20: 확인 전 결과 창 · 주말 장면(pendingResult · pendingFees · pendingScene, 저장 호환은 배포 전까지 풀어 둠). 19: 실력 표시 기록 10,000점 환산. // 18: 공백기 주간 화면(GameState.week) 삭제 — 공백기도 하루 모드 주간표로 돈다(PR #237, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -281,6 +281,10 @@ export interface GameState {
   concert?: import('./concert').ConcertState;
   /** 26 의상 컬렉션: 착용 기록(costumes.ts ensureCostumes). 선택 칸 */
   costumes?: import('./costumes').CostumeState;
+  /** DEC-234: 멤버마다 입힌 옷(없으면 처음 옷). 가진 옷은 본 이야기에서 계산(core/wardrobe.ts) */
+  wardrobe?: Record<string, import('./wardrobe').OutfitId>;
+  /** DEC-234: 의상 화면에서 이미 본 새 옷("멤버:옷") */
+  wardrobeSeen?: string[];
   /** 컬렉션 판(DEC-229, record-shop.ts): 새 판 움직임을 본 앨범 · 오른 테두리. 선택 칸 */
   recordShop?: import('./record-shop').ShopState;
   /** 27 트로피 보관(trophies.ts syncTrophies). 선택 칸 — 옛 저장은 없어도 기록에서 읽어 복원 */
@@ -343,6 +347,11 @@ export interface GameState {
   audience?: { days: import("./audience").AudienceDay[]; authors: string[] };
   dailyCash?: { day: number; entries: { label: string; by: number }[] };
   cashHistory?: {day:number;label:string;by:number}[];
+  /** DEC-239 닫힌 달(28일)과 그 분류 이름표. 최근 4주는 cashHistory */
+  cashMonths?: import('./ledger').CashMonth[];
+  cashLabels?: string[];
+  /** 거래 기록이 빠짐없이 시작된 날. 없거나 0 = 처음부터(옛 저장만 0보다 큼) */
+  cashFrom?: number;
   /** DEC-197 하루 화면 상태(core/day-flow.ts) */
   dayFlow?: import('./day-flow').DayFlow;
   /** DEC-226 금요일 퇴근길(core/friday-bye.ts) */
@@ -378,7 +387,9 @@ export interface GameState {
   /** LINK 채팅 선연락(chat.ts, 저장 6판). null이면 처음 쓸 때 만듦 */
   chat?: ChatState | null;
   /** LINK 사진첩: 장면 id → 최초 획득 게임 시점(절대 분) · 하트. 그림 정의는 ui/gallery-defs.ts, 목록은 얻은 것만(이 칸에서 도출 가능한 건 따로 저장 안 함). */
-  gallery?: Record<string, { at: number; heart: boolean; home?: boolean }>;
+  gallery?: Record<string, { at: number; heart: boolean }>;
+  /** DEC-247 HOME 앞에 설 멤버(고른 사람). 없으면 자동. */
+  homeFront?: string;
   /** 첫 주 배우기(first-week-lights.ts, DEC-214): 켜진 사람 · 본 날 · 보상. 선택 칸 */
   lights?: import('./first-week-lights').LightsState;
   /** AI 자유 대화(aichat.ts, DEC-148): 멤버별 대화 줄 · 오늘 오른 호감도. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로) */

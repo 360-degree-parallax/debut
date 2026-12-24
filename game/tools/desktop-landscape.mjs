@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {throughIntro} from './intro-check.mjs';
+import {throughIntro,toSunHome} from './intro-check.mjs';
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
 const require=createRequire(import.meta.url);
@@ -31,6 +31,7 @@ try {
   assert.ok(await game.locator('.start-go').isEnabled());
   await game.locator('.start-go').click();
   await throughIntro(game,()=>fit(1897,850));
+  await toSunHome(page,game);
   for(const [w,h] of [[1897,850],[1920,1080],[1363,800],[2560,1080],[768,1024],[844,390]]){
     await fit(w,h);
     await game.locator('[data-home-weekly]').click();
@@ -41,7 +42,7 @@ try {
     await game.locator('.wb-overview .wb-link').click();
     await game.locator('.wa-grid').waitFor();
     await game.locator('.mtabs button').first().click();
-    await game.locator('.photo-home').waitFor();
+    await game.locator('.sun-home').waitFor();
     console.log('PC',w+'×'+h,'OK');
   }
   await fit(1920,1080);

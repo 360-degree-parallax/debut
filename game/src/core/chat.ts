@@ -1009,6 +1009,22 @@ function lastMemberText(st: GameState, to: string, before = absNow(st)): string 
   return best?.text ?? null;
 }
 
+/** 먼저 보내기로 실제로 나가는 매니저의 말. 보내기(sendFirst)와 「말 걸 이유」 화면(DEC-244)의 점선 말풍선이 같이 씀. 상태는 바꾸지 않음. */
+export function firstText(st: GameState, to: string, kind: string, source = contact(st, to, kind)): string {
+  const m = member(st, to);
+  const k = CHAT.first.kinds.find((x) => x.id === kind);
+  if (!m || !k || !source) return '';
+  let text = fill(st, k.text, { 이름: m.name, source });
+  if (campaign(st)) {
+    const task = source.startsWith('plan:') ? source.split(':')[3] : /^d\d+:([a-z0-9_]+)\./i.exec(source)?.[1];
+    const title = task && taskDef(task)?.name;
+    if (kind === 'plan') text = title ? `이번 주 일정표에 ${title} 넣어 뒀어. 시간 괜찮아?` : '이번 주 일정 봤어? 네 시간부터 확인해 줘.';
+    if (kind === 'hi') text = m.name.slice(1) + '야, ' + (title ? `${title} 때문에 연락했어. 컨디션 어때?` : '지금은 좀 어때?');
+    if (kind === 'yesterday' && title) text = `어제 ${title} 끝나고 어땠어?`;
+  }
+  return text;
+}
+
 /** 매니저가 먼저 보냄. kind = hi(안부) · praise(칭찬) · yesterday(어제 일) · plan(일정 알림) · call(전화 걸기). */
 export function sendFirst(st: GameState, to: string, kind: string, R: Rules): ChatThread | null {
   if (!chatOpen(st, R)) return null;
@@ -1034,17 +1050,7 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   ch.firstLog[to] = log.filter((d) => d > st.day - 14);
   const scale = C(R).effectScale * Math.pow(C(R).first.fade, streak);
   const t: ChatThread = { id, kind: kind === 'call' ? 'call' : 'first', room: to, tpl: `first-${kind}`, members: [to], at, lines: [], turn: -1, status: 'done', read: true, chosen: [kind], vars };
-  if (kind !== 'call') {
-    let text=fill(st,k.text,vars);
-    if(campaign(st)){
-      const task=source.startsWith('plan:')?source.split(':')[3]:/^d\d+:([a-z0-9_]+)\./i.exec(source)?.[1];
-      const title=task && taskDef(task)?.name;
-      if(kind==='plan')text=title?`이번 주 일정표에 ${title} 넣어 뒀어. 시간 괜찮아?`:'이번 주 일정 봤어? 네 시간부터 확인해 줘.';
-      if(kind==='hi')text=m.name.slice(1)+'야, '+(title?`${title} 때문에 연락했어. 컨디션 어때?`:'지금은 좀 어때?');
-      if(kind==='yesterday'&&title)text=`어제 ${title} 끝나고 어땠어?`;
-    }
-    t.lines.push({at,from:'manager',text});
-  }
+  if (kind !== 'call') t.lines.push({ at, from: 'manager', text: firstText(st, to, kind, source) });
   if (ch.closed[to] !== undefined) {
     t.lines.push({ at: at + 1, from: 'system', text: CHAT.notes.unread!, kind: 'note' });
     ch.threads.push(t);

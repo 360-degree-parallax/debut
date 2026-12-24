@@ -1,5 +1,6 @@
 // LINK 「멤버의 방」(DEC-198): 왼쪽 얼굴 · 게이지, 답장에 찍히는 반응, 관계 단계가 오를 때의 장면.
 // 공개 값(호감도 · 신뢰도 · 경계심 · 체력)만 그림. 값은 엔진이 말풍선에 남긴 차이(line.fx)만 읽음.
+import { memberImg, asMember } from './member-art';
 import { roomName, stageDef, stageOfMember } from '../core/chat';
 import type { LineFx } from '../core/chat-model';
 import { REL_LABEL } from '../core/labels';
@@ -15,14 +16,14 @@ import { memberColor } from './vn-logic';
 
 const CEO_ART = 'roster/pixel/vn-v21/ceo-A0.webp';
 /** 방 얼굴 그림. 전용 원화가 있는 첫 팀은 원화, 나머지는 초상(TEAM과 같은 고르기). */
-export const faceArt = (id: string) => bigArt(id);
+export const faceArt = (id: string) => asMember(bigArt(id));
 const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈' } as const;
 const GAUGE = ['c', 'r', 'g', 's'] as const;
 
 /** 움직임이 끝나기 전(답 쓰는 중)에는 답하기 전 값을 보여 줌. */
 export interface Live { fx: LineFx; waiting: boolean }
 
-export function RoomSide({ s, id, live, openCard, quad }: { s: GameState; id: string; live?: Live; openCard?: () => void; /** 단톡 사건: 왼쪽을 네 멤버 얼굴로(DEC-213) */ quad?: boolean }) {
+export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; id: string; live?: Live; openCard?: () => void; /** 단톡 사건: 왼쪽을 네 멤버 얼굴로(DEC-213) */ quad?: boolean; /** 먼저 연락하기가 열렸을 때: 게이지 대신 상태 메시지 한 줄(DEC-244) */ calm?: string }) {
   const m = s.members.find((x) => x.id === id), rel = s.rel.mgr[id];
   const name = roomName(s, id);
   const art = m ? faceArt(id) : linkContact(id);
@@ -34,16 +35,16 @@ export function RoomSide({ s, id, live, openCard, quad }: { s: GameState; id: st
   const ceo = id === 'ceo' && !quad; // 대표 방: 멤버 방과 같은 크기의 왼쪽 그림(사무실 + 상반신)
   return (
     <div class={'lkx-side' + (m ? '' : ceo ? ' ceo' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
-      {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} src={portraitUrl(faceArt(x.id))} alt="" decoding="async" />)}</div>
+      {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} {...memberImg(portraitUrl(faceArt(x.id)), 'face')} alt="" decoding="async" />)}</div>
         : ceo ? <div class="lkx-face lkx-office"><img class="bg" src={portraitUrl(OFFICE_BG)} alt="" decoding="async" /><img class="who" src={portraitUrl(CEO_ART)} alt="" decoding="async" /></div>
-        : art && <img class="lkx-face" src={portraitUrl(art)} alt="" decoding="async" />}
+        : art && <img class="lkx-face" {...memberImg(portraitUrl(art), 'chest', { aspect: 0.7 })} alt="" decoding="async" />}
       <div class="lkx-info">
         <h2>
           {m && openCard ? <button type="button" class="lkx-name" data-lk-open-card={id} onClick={openCard} aria-label={`${name} 프로필 카드`}>{name}</button> : <span class="lkx-name">{name}</span>}
           {m && <small>{stageDef(stage).name}</small>}
           {side.map((b) => <em key={b.k} class={goodBit(b) ? 'up' : 'down'} role="status">{LABEL[b.k]} {b.d > 0 ? '▲' : '▼'}</em>)}
         </h2>
-        {m && rel && <ul class="lkx-gauges">
+        {calm !== undefined ? calm && <p class="lkx-calm">“{calm}”</p> : m && rel && <ul class="lkx-gauges">
           {GAUGE.map((k) => {
             const n = Math.round(value[k]!) - back(k);
             const bit = bits.find((b) => b.k === k);
@@ -83,7 +84,7 @@ export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: 
 export function StageUp({ s, up, bits, close }: { s: GameState; up: NonNullable<LineFx['up']>; bits: LineFx['bits']; close: () => void }) {
   return (
     <button type="button" class="lkx-up" data-lk-up onClick={close} style={{ '--mc': memberColor(up.id)?.bg ?? '#bafffc' } as Record<string, string>}>
-      <img src={portraitUrl(faceArt(up.id))} alt="" />
+      <img {...memberImg(portraitUrl(faceArt(up.id)), 'chest', { aspect: 1 })} alt="" />
       <span class="lkx-up-text">
         <strong>{roomName(s, up.id)}</strong>
         <span><s>{stageDef(up.from).name}</s> → <b>{stageDef(up.to).name}</b></span>
