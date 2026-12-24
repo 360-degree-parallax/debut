@@ -65,7 +65,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const toSunday=story&&!sundayDay;
   const go=<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button>;
   const person=a?.tab===2;
-  const bg=practice||sunday||!a?'weekend/room.webp':person?'weekend/meeting-'+a.image+'.webp':a.tab===1?'activity-cards/'+STUDY_ART[a.id]+'.webp':null;
+  const bg=practice?'scene/portrait/practice-small.webp':sunday||!a?'weekend/room.webp':person?'weekend/meeting-'+a.image+'.webp':a.tab===1?'activity-cards/'+STUDY_ART[a.id]+'.webp':null;
   const scenery=!practice&&!sunday&&a?.tab===0?<div class="wk-scenery"><i style={{backgroundImage:cssUrl('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!}}/></div>:undefined;
   // 점심 투표(단체 LINK, 안 해도 넘어감)와 일요일 정기권은 LINK 알림으로
   const lunch=!sunday&&saturdayMorning(s)&&!lunchThread(s)?.chosen.length;
