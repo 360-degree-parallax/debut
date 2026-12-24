@@ -13,6 +13,7 @@ import { targets, markReference, sameAir } from '../core/ending';
 import { sourceName } from '../core/buzzNotes';
 import { available } from '../core/studio';
 import { TutScene } from './TutScene';
+import { Grade } from './pixel';
 import { StoryReader } from './Series';
 import { OneSong } from './OneSong';
 import { MonthRecap, YearRecap } from './CareerHistory';
@@ -204,7 +205,7 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
           </div>}
         </div>
         <div class="rw-side">
-          {rises.length > 0 && <p class="rw-rise">{T.grown}　{rises.map((r) => `${r.name} ${SKILL_LABEL[r.skill]} ${r.from}→${r.to}`).join(' · ')}</p>}
+          {rises.length > 0 && <p class="rw-rise">{T.grown}　{rises.map((r, i) => <span key={r.member + r.skill}>{i > 0 && ' · '}{r.name} {SKILL_LABEL[r.skill]} <Grade g={r.from} />→<Grade g={r.to} /></span>)}</p>}
           {tile && <small class="rw-date">{dateText(card ? card.day : tile.day)}{card?.place && card.place !== tile.title ? ' · ' + card.place : ''}</small>}
           <h3>{story ? story.title : tile?.title}</h3>
           {said && <p class="rw-me"><span>{T.me}</span>{said}</p>}

@@ -5,6 +5,7 @@ import {SKILL_LABEL} from '../core/labels';
 import type {GameState,SkillId} from '../core/model';
 import {R} from '../game';
 import {skillDetail} from './practice-result';
+import {Grade} from './pixel';
 
 export function TeamGrowth({s,k,run,id}:{s:GameState;k:SkillId;id:string;run:(f:(s:GameState)=>unknown)=>void}){
  const [editing,edit]=useState(false),[slot,select]=useState(''),[status,notify]=useState('');
@@ -28,8 +29,8 @@ export function TeamGrowth({s,k,run,id}:{s:GameState;k:SkillId;id:string;run:(f:
    })}>{slot} 편성 확정</button>}
  </div>;
  return <div class="compare-growth">
-   <div class="tm-line"><b>{label}　{d.grade}등급　{d.score}점</b><small>{d.target==null?'최고 등급':d.next+'까지 '+(d.target-d.score)+'점'}</small></div>
-   <progress max="1" value={d.progress} aria-label="현재 등급 진척도"/>
+   <div class="tm-line"><b>{label}　<Grade g={d.grade}/>등급　{d.score}점</b><small>{d.target==null?'최고 등급':<><Grade g={d.next!}/>까지 {d.target-d.score}점</>}</small></div>
+   <progress data-grade={d.grade} max="1" value={d.progress} aria-label="현재 등급 진척도"/>
    <strong>최근 4주 성장</strong>
    <div class="compare-chart">{marks.map((n,i)=><div key={i}>
      <i style={{height:(Math.abs(n??0)/max*100)+'%'}}/>

@@ -50,10 +50,14 @@
 .tb-states .px-stat .px-cells{width:36px;height:auto}
 /* 능력치 막대 = 열 칸: 칸 사이를 먹색으로 끊음 */
 .tb-bar,.t1-skill.up .tb-bar{clip-path:var(--px-step);font-size:var(--pxm);font-weight:var(--px-w-text);
-  background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 3px),var(--px-ink) 0 10%),linear-gradient(90deg,#8a63e8 var(--p),#2b2244 0)}
-.t1-skill.up .tb-bar{background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 3px),var(--px-ink) 0 10%),linear-gradient(90deg,#3f9f9c var(--p),#2b2244 0)}
-.wrap.app main.tabbed .pane-me.t1 .t1-skill.up .tb-bar>span,.wrap.app main.tabbed .pane-me.t1 .t1-skill.up.full .tb-bar em{color:#fff;text-shadow:var(--px-ui-shadow)}
-.tb-bar em{font-size:var(--pxm)!important;font-weight:var(--px-w-text)}
+  background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 3px),#120c24 0 10%),linear-gradient(90deg,var(--g-d) 0,var(--g) var(--p),var(--grade-empty) 0)}
+/* 막대 안 이름은 흰 글 + 먹색 그림자(밝은 칸에 걸쳐도 읽힘). 이번 달 오름은 「+n」만 민트 */
+.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar>span{color:#fff;text-shadow:0 0 3px #120c24,0 0 3px #120c24,0 1px 6px #120c24}
+.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar em{font-size:var(--pxm)!important;font-weight:var(--px-w-strong);color:var(--fl-mint);padding:0 6px;border-radius:8px;background:#120c24e0;text-shadow:none}
+/* 낮은 창: 막대가 좁아도 이름 · +n이 한 줄 */
+.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar :is(span,em){white-space:nowrap}
+@media(max-height:380px){.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar{padding:0 6px 0 10px}
+  .wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar em{padding:0 2px;font-size:13px!important}}
 .t1-skill>b{display:flex}
 .t1-big.tb2>.t1-tiles>div{font-size:var(--pxm);height:max(30px,34 * var(--u))}
 .t1-big.tb2>.t1-tiles b{font-size:var(--pxm);font-weight:var(--px-w-strong)}

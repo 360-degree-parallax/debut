@@ -13,7 +13,7 @@ import { Wardrobe } from './Wardrobe';
 import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
 import { PRACTICE_BG } from './new-art';
 import { outfitArt, wornNow } from './wear';
-import { PxCells, PxFace, PxGrade, PxStat } from './pixel';
+import { Grade, PxCells, PxFace, PxGrade, PxStat } from './pixel';
 import { TeamGrowth } from './TeamGrowth';
 import { MemberTakes } from './MemberTakes';
 import { MemberPage } from './Notebook';
@@ -35,10 +35,10 @@ const amount = (n: number) => n.toLocaleString('ko-KR');
 /** 체력은 시안대로 50 밑, 멘탈 · 의욕은 다른 화면과 같은 빨간 선. */
 const low = (k: keyof typeof STATE_LABEL, v: number) => v < (k === 'stamina' ? R.notebook.teamStaminaBar : R.notebook.lowBar);
 
-function Meter({ now, before, max }: { now: number; before: number; max: number }) {
+function Meter({ now, before, max, grade }: { now: number; before: number; max: number; grade: string }) {
   const pct = (v: number) => Math.max(0, Math.min(100, (100 * v) / Math.max(1, max)));
   return (
-    <span class="t1-bar" aria-hidden="true">
+    <span class="t1-bar" data-grade={grade} aria-hidden="true">
       <i style={{ width: pct(Math.min(before, now)) + '%' }} />
       {now > before && <u style={{ width: pct(now) - pct(before) + '%' }} />}
     </span>
@@ -136,9 +136,9 @@ function SkillSheet({ s, m, k, run, close, scenes }: { s: GameState; m: Member; 
     <dialog ref={ref} class="t1-sheet" onClose={close}>
       <div class="t1-sheethead"><b>{fill(TEAM.skill.title, { name: m.name, 실력: SKILL_LABEL[k] })}</b>
         <button aria-label={TEAM.common.close} onClick={() => ref.current?.close()}>×</button></div>
-      <p class="t1-score"><em>{d.grade}</em>{d.score}<small> / 10,000</small>
+      <p class="t1-score"><Grade g={d.grade} />{d.score}<small> / 10,000</small>
         <span>{d.next ? fill(TEAM.skill.toNext, { n: d.gap! }) : M.top}</span></p>
-      <Meter now={d.score} before={d.score - Math.max(0, d.gain)} max={10000} />
+      <Meter now={d.score} before={d.score - Math.max(0, d.gain)} max={10000} grade={d.grade} />
       {then && <p class="t1-since">{fill(TEAM.skill.since, { n: since!.day + 1 })}　{then.score} → {d.score}<em>{d.score - then.score > 0 ? '+' : ''}{d.score - then.score}</em></p>}
       <TeamGrowth key={m.id + k} s={s} k={k} id={m.id} run={run} />
       <button class="t1-row" data-team-scenes onClick={() => { ref.current?.close(); scenes(); }}>{TEAM.skill.scenes}<span aria-hidden="true">›</span></button>

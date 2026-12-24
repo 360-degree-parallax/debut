@@ -5,6 +5,7 @@ import { SKILLS, type GameState, type SkillId } from '../core/model';
 import { R } from '../game';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { skillDetail } from './practice-result';
+import { Grade } from './pixel';
 import { TEAM, fill, skillGains, type TeamNav } from './team-view';
 import { vnBust } from './vn-art';
 import { standArt } from './new-art';
@@ -85,7 +86,7 @@ export function TeamStar({ s, nav, view, set }: { s: GameState; nav: TeamNav; vi
           <img class="ts-bust" alt="" {...memberImg(portraitUrl(vnBust(m.id, high || lit ? 'smile' : undefined)?.src ?? standArt(m.id)), 'chest', { screen: 'team' })} />
           <span class="ts-box">
             <span class="ts-value">{cond ? v : v.toLocaleString('ko-KR')}</span>
-            <span class="ts-row"><b>{given(m.name)}</b>{grade && <em>{grade}</em>}</span>
+            <span class="ts-row"><b>{given(m.name)}</b>{grade && <Grade g={grade} />}</span>
             {d.gain > 0 && <span class="ts-gain">{fill(M.gain, { n: d.gain })}</span>}
             {lit && <span class="ts-more" data-team-detail>{M.detail} ›</span>}
           </span>

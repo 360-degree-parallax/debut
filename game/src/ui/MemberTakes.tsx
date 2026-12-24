@@ -1,3 +1,4 @@
+import {Grade} from './pixel';
 import { memberImg, useMemberScreen } from './member-art';
 import {careerCalendar,dayLabel as day} from '../core/calendar';
 import { Film } from './AssetMotion';
@@ -26,7 +27,7 @@ function recordDate(s:GameState,n:number){
   return label===day(n)?label:label+' · '+day(n);
 }
 const story=(id:string)=>stories[id as keyof typeof stories];
-const change=(p:Promotion)=>SKILL_LABEL[p.skill]+'　'+grade(p.before)+' → '+grade(p.after);
+const change=(p:Promotion)=><>{SKILL_LABEL[p.skill]+'　'}<Grade g={grade(p.before)}/> → <Grade g={grade(p.after)}/></>;
 const signed=(n:number)=>n>0?'+'+n:String(n);
 const pages=['실력','강점','기록'] as const;
 type Page=typeof pages[number];
@@ -64,7 +65,7 @@ export function TakeReplay({m,p,first,photo=false}:{m:Member;p:Promotion;first:b
       </div>
       <div class="tm-paper ft-paper">
         <em>RANK UP</em>
-        <div class="ft-line"><strong>{grade(p.before)} → <em>{done?grade(p.after):'…'}</em></strong><b class="ft-speaker">+{p.after-p.before}점</b></div>
+        <div class="ft-line"><strong><Grade g={grade(p.before)}/> → {done?<Grade g={grade(p.after)}/>:<em>…</em>}</strong><b class="ft-speaker">+{p.after-p.before}점</b></div>
         <div>{SKILL_LABEL[p.skill]}　{p.before} → {p.after}</div>
         <div class={done?'':'ft-filling'}><Bar value={pct}/></div>
         <div class="ft-line"><small>{letter}　{floors[letter]}</small><small>{next?floors[next]+'　'+next:'최고 등급'}</small></div>
@@ -140,7 +141,7 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
             <small>{page==='강점'?profile?.concept[0]??s.group.name:s.group.name}</small><strong>{m.name}</strong>
             {page==='강점'?<><small>특기</small><b>{profile?.specialty??'기록 전'}</b><Portrait m={m}/></>:
               <><small>{up?'등급 상승':compare&&focus.gain>0?'가장 많이 오른 실력':'가장 높은 실력'}</small>
-                <b>{SKILL_LABEL[focus.id]}　{up?focus.old.grade+' → '+focus.grade:compare&&focus.gain>0?'+'+focus.gain+'점':focus.grade+'　'+focus.score}</b>
+                <b>{SKILL_LABEL[focus.id]}　{up?<><Grade g={focus.old.grade}/> → <Grade g={focus.grade}/></>:compare&&focus.gain>0?'+'+focus.gain+'점':focus.grade+'　'+focus.score}</b>
                 <img class="ft-body" {...memberImg(portraitUrl(standArt(m.id)), 'arms', { screen })} alt=""/></>}
           </div>}
         {page==='실력'&&!showGrowth&&<div class="tm-states ft-states">{bars.map(v=><span key={v.label} class={v.pct<R.notebook.lowBar?'warn':''}>{v.label}<b>{Math.round(v.pct)}</b><Bar value={v.pct}/></span>)}</div>}
@@ -149,7 +150,7 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
           <button aria-pressed={!showGrowth} onClick={()=>toggle(false)}>실력</button>
           {compare&&<button aria-pressed={showGrowth} onClick={()=>toggle(true)}>성장</button>}</div>}
           <small>{showGrowth?day(base.day)+' → '+day(s.day):'10,000점 기준'}</small></div>
-        {showGrowth&&top.gain>0&&<div class="tm-paper ft-paper"><div class="ft-line"><b>{SKILL_LABEL[top.id]}　{top.old.grade===top.grade?top.grade:top.old.grade+' → '+top.grade}</b><b class="ft-speaker">+{top.gain}점</b></div><strong>{top.old.score} → {top.score}</strong></div>}
+        {showGrowth&&top.gain>0&&<div class="tm-paper ft-paper"><div class="ft-line"><b>{SKILL_LABEL[top.id]}　{top.old.grade!==top.grade&&<><Grade g={top.old.grade}/> → </>}<Grade g={top.grade}/></b><b class="ft-speaker">+{top.gain}점</b></div><strong>{top.old.score} → {top.score}</strong></div>}
         {(page==='강점'?best.slice(0,3):skills).map(d=>
           <button key={d.id} class="ft-row ft-skill pr-track" data-grade={d.grade} onClick={()=>setSkill(d.id)}>
             <b>{SKILL_LABEL[d.id]}</b>
@@ -157,7 +158,7 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
               <><b style={{color:'var(--skill)'}}>{d.grade}</b><Bar value={d.score/100}/><b>{d.score}</b></>}<small>›</small>
           </button>)}
         {page==='강점'&&near.next&&<button class="tm-paper ft-paper ft-near" onClick={()=>setSkill(near.id)}>
-          <small>다음 등급이 가장 가까워요</small><span class="ft-line"><b>{SKILL_LABEL[near.id]}　{near.grade} → {near.next}</b><em>{near.gap}점 남음</em></span><Bar value={100*near.progress}/></button>}
+          <small>다음 등급이 가장 가까워요</small><span class="ft-line"><b>{SKILL_LABEL[near.id]}　<Grade g={near.grade}/> → <Grade g={near.next}/></b><em>{near.gap}점 남음</em></span><Bar value={100*near.progress}/></button>}
         {showGrowth&&<p class="tm-muted">가장 큰 변화량을 기준으로 표시해요.</p>}
         <button class="ft-row" onClick={()=>note(m.id)}>{m.name} {TEAM.common.note}　›</button>
       </>}
@@ -165,9 +166,9 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
     <dialog ref={dialog} class="ft-dialog" onClose={()=>setSkill(null)}>
       {chosen&&<>
         <div class="ft-line"><b>{m.name}　/　{SKILL_LABEL[chosen.id]}</b><button aria-label="닫기" onClick={()=>dialog.current?.close()}>×</button></div>
-        <strong class="ft-title">{chosen.grade}　{chosen.score} <small>/ 10,000점</small></strong>
+        <strong class="ft-title"><Grade g={chosen.grade}/>　{chosen.score} <small>/ 10,000점</small></strong>
         <em>{chosen.next?'다음 등급까지 '+chosen.gap+'점':'최고 등급'}</em><Bar value={chosen.progress*100}/>
-        <div class="ft-line"><small>{chosen.grade}　{floors[chosen.grade]}</small><small>{chosen.next&&chosen.target+'　'+chosen.next}</small></div>
+        <div class="ft-line"><small><Grade g={chosen.grade}/>　{floors[chosen.grade]}</small><small>{chosen.next&&<>{chosen.target}　<Grade g={chosen.next}/></>}</small></div>
         {compare&&<div class="ft-row">{day(base.day)} → {day(s.day)}<b>{chosen.old.score} → {chosen.score}</b><b class="ft-speaker">{signed(chosen.gain)}</b></div>}
         <button class="ft-row" onClick={()=>{dialog.current?.close();back(chosen.id)}}>{SKILL_LABEL[chosen.id]} 비교　›</button>
       </>}

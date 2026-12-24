@@ -8,6 +8,7 @@ import { CONCEPT_DATA, PART_AXES, centerId, partsOf, roleHints, type PartAxis } 
 import { SONG_TEXT, type PartDraft } from '../../core/song';
 import { SKILL_LABEL } from '../../core/labels';
 import { skillDetail } from '../practice-result';
+import { Grade } from '../pixel';
 import { memberColor } from '../vn-logic';
 import { bust } from './bust';
 import { portraitUrl } from '../Face';
@@ -179,7 +180,7 @@ export function Lineup(p: LineupProps) {
       <div class="ln-me" style={low(40, 326, 124, 336)}>
         {m && <>
           <span class="ln-row"><b class="ln-name">{m.name}</b>
-            <span class="ln-skill">{(['vocal', 'rap', 'dance'] as const).map((k) => <i key={k}>{SKILL_LABEL[k]} <b>{skillDetail(m.skills[k]).grade}</b></i>)}</span></span>
+            <span class="ln-skill">{(['vocal', 'rap', 'dance'] as const).map((k) => <i key={k}>{SKILL_LABEL[k]} <Grade g={skillDetail(m.skills[k]).grade} /></i>)}</span></span>
           <span class="ln-held">{held.join(' · ')}</span>
         </>}
         <span class="ln-chips">
