@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {throughIntro} from './intro-check.mjs';
+import {throughIntro,toSunHome} from './intro-check.mjs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
@@ -43,7 +43,7 @@ try {
     assert.ok(await game.locator('.start-go').isEnabled());
     await game.locator('.start-go').tap();
     await throughIntro(game,()=>page.setViewportSize({width,height}));
-    await game.locator('.sun-home').waitFor();
+    await toSunHome(page,game);
     if (width === 390) {
       await page.setViewportSize({width:393,height:795});
       await page.evaluate(()=>{
