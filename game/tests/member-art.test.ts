@@ -79,6 +79,9 @@ describe('켜짐: 옛 그림이 섞이지 않음', () => {
       for (const p of paths) {
         const url = portraitUrl(p);
         expect(url, p).not.toMatch(OLD);
+        // 화면은 portraitUrl을 거친 주소를 넘김: 그래도 자르는 모양이 붙어야 함
+        for (const cut of CUT_NAMES.filter((c) => c !== 'face')) expect(String(memberImg(url, cut).style?.backgroundImage), p).toContain('roster/pixel/member/');
+        expect(memberImg(url, 'face').src, p).toMatch(/member\/.*\.face\.webp$/);
         for (const cut of CUT_NAMES) {
           const img = memberImg(url, cut);
           expect(img.src + JSON.stringify(img.style ?? {}), p).not.toMatch(OLD);

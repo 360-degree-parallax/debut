@@ -51,8 +51,8 @@ function Person({ id }: { id: string }) {
   const src = artOf(id);
   return <span class="tb-art" data-art={src}><img {...memberImg(portraitUrl(src), 'arms')} alt="" /></span>;
 }
-const faceOf = (id: string) => (dressed(id) ? outfitArt(id, wornNow(id)) : cardArt(id));
-const Face = ({ id }: { id: string }) => <i class="tb-face" style={{ backgroundImage: cssUrl(faceOf(id)), ...memberBg(faceOf(id), 'face') }} />;
+const smallArt = (id: string) => (dressed(id) ? outfitArt(id, wornNow(id)) : cardArt(id));
+const Face = ({ id }: { id: string }) => <i class="tb-face" style={{ backgroundImage: cssUrl(smallArt(id)), ...memberBg(smallArt(id), 'face') }} />;
 
 export function MemberCards({ s, nav, seen, look }: { s: GameState; nav: TeamNav; seen: string | null; look: (id: string) => void }) {
   const list = useRef<HTMLDivElement>(null);

@@ -148,8 +148,9 @@
 | TEAM | `src/ui/team-view.ts` | art/link-live/T0x.webp · vn-1221/T0x.png · portrait/T0x.webp | TEAM · 팔짱까지 |
 | TEAM 관계 | `src/ui/TeamRel.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | 동그라미 · 작은 칸 |
 | TEAM 지나온 길 | `src/ui/TeamRoad.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
-| LINK 옆 칸 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
-| LINK 새 얼굴 | `src/ui/LinkFaces.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
+| LINK 대화방 왼쪽 · 관계 오름 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | HOME · 가슴 |
+| LINK 단톡 사건 얼굴 네 칸 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
+| LINK 목록의 멤버 네 칸 | `src/ui/LinkFaces.tsx` | art/link-live/T0x.webp | 의상 · 허리 아래 |
 | 주간 빛 | `src/ui/week-lights.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 하루 손패 · 결과 | `src/ui/WorkSummary.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 결과 | `src/ui/WeekResult.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |

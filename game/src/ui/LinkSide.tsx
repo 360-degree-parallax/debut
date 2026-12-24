@@ -37,7 +37,7 @@ export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; 
     <div class={'lkx-side' + (m ? '' : ceo ? ' ceo' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
       {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} {...memberImg(portraitUrl(faceArt(x.id)), 'face')} alt="" decoding="async" />)}</div>
         : ceo ? <div class="lkx-face lkx-office"><img class="bg" src={portraitUrl(OFFICE_BG)} alt="" decoding="async" /><img class="who" src={portraitUrl(CEO_ART)} alt="" decoding="async" /></div>
-        : art && <img class="lkx-face" src={portraitUrl(art)} alt="" decoding="async" />}
+        : art && <img class="lkx-face" {...memberImg(portraitUrl(art), 'chest', { aspect: 0.7 })} alt="" decoding="async" />}
       <div class="lkx-info">
         <h2>
           {m && openCard ? <button type="button" class="lkx-name" data-lk-open-card={id} onClick={openCard} aria-label={`${name} 프로필 카드`}>{name}</button> : <span class="lkx-name">{name}</span>}
@@ -84,7 +84,7 @@ export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: 
 export function StageUp({ s, up, bits, close }: { s: GameState; up: NonNullable<LineFx['up']>; bits: LineFx['bits']; close: () => void }) {
   return (
     <button type="button" class="lkx-up" data-lk-up onClick={close} style={{ '--mc': memberColor(up.id)?.bg ?? '#bafffc' } as Record<string, string>}>
-      <img src={portraitUrl(faceArt(up.id))} alt="" />
+      <img {...memberImg(portraitUrl(faceArt(up.id)), 'chest', { aspect: 1 })} alt="" />
       <span class="lkx-up-text">
         <strong>{roomName(s, up.id)}</strong>
         <span><s>{stageDef(up.from).name}</s> → <b>{stageDef(up.to).name}</b></span>

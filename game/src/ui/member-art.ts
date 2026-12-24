@@ -29,6 +29,8 @@ const RULES: [RegExp, (m: RegExpExecArray) => Omit<MemberRef, 'match'>][] = [
   [/roster\/pixel\/vn-wear\/(T01|T02|T03|T20)-(practice|home)-([A-C]\d)\.webp/, (m) => ({ id: m[1]!, outfit: m[2] as MemberOutfit, slot: m[3]!, portrait: false })],
   [/roster\/pixel\/vn-1221\/(T01|T02|T03|T20)\.png/, (m) => ({ id: m[1]!, outfit: 'base', slot: 'A0', portrait: false })],
   [/roster\/pixel\/portrait\/(T01|T02|T03|T20)(?:\.sm)?\.webp/, (m) => ({ id: m[1]!, outfit: 'base', slot: 'A0', portrait: true })],
+  // portraitUrl을 이미 거친 새 경로도 다시 읽어야 자르는 모양이 붙음
+  [/roster\/pixel\/member\/(T01|T02|T03|T20)-(base|practice|home)-([A-C]\d)(\.face)?\.webp/, (m) => ({ id: m[1]!, outfit: m[2] as MemberOutfit, slot: m[3]!, portrait: !!m[4] })],
 ];
 /** 경로(또는 주소) 속의 첫 팀 그림. 대표 · 다른 사람 · 장면 그림은 null. */
 export function parseMember(src: string): MemberRef | null {
