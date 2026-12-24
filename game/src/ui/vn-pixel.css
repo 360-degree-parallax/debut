@@ -191,7 +191,7 @@
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled:not(.vn-prev){display:none}
 }
 
-/* 가로 새 장면 그림(1216×832, scene-focus.ts): 화면 높이에 맞춰 통째로 가운데에. 남는 양옆은 같은 그림을 좌우로 뒤집어 흐리고 어둡게 이어 붙여 채움.
+/* 가로 새 장면 그림(1216×832, scene-focus.ts): 화면 높이에 맞춰 통째로 가운데에. 남는 양옆은 비우고 밤색으로 부드럽게 이어짐.
    화면이 그림보다 좁으면 --scene-x(남길 가로 자리)를 지키며 꽉 채움. 답 줄 화면에서는 그림을 오른쪽 끝에 붙여 얼굴이 답과 겹치지 않게 함. */
 .vn.sl.vn-cinema .sl-stage[data-scene-art][data-cut]{mask-image:none}
 .vn.sl.vn-cinema.vn-panel.vn-panel.vn-panel .sl-stage[data-scene-art][data-cut] .sl-insert{
@@ -202,11 +202,8 @@
   position:absolute;inset:0 auto auto var(--x);width:var(--w);height:100cqh;max-width:none;max-height:none;object-fit:cover;object-position:calc(var(--scene-x,.5) * 100%) 0;translate:none
 }
 .vn.sl.vn-cinema.vn-panel.vn-panel.vn-pick.vn-pick.vn-pick .sl-stage[data-scene-art][data-cut] .sl-insert > img{--x:calc(100cqw - var(--w))}
-.vn.sl.vn-cinema.vn-panel.vn-panel.vn-panel.vn-panel .sl-stage[data-scene-art][data-cut] .sl-insert > .sl-bust{--e:min(12cqh,var(--x));mask-image:linear-gradient(90deg,transparent,#000 var(--e),#000 calc(100% - var(--e)),transparent)}
+.vn.sl.vn-cinema.vn-panel.vn-panel.vn-panel.vn-panel .sl-stage[data-scene-art][data-cut] .sl-insert > .sl-bust{--e:min(7cqh,var(--x));mask-image:linear-gradient(90deg,transparent,#000 var(--e),#000 calc(100% - var(--e)),transparent)}
 .vn.sl.vn-cinema.vn-panel.vn-panel.vn-pick.vn-pick.vn-pick .sl-stage[data-scene-art][data-cut] .sl-insert > .sl-bust{mask-image:linear-gradient(90deg,transparent,#000 var(--e))}
-.vn.sl.vn-cinema.vn-panel.vn-panel.vn-panel.vn-panel .sl-stage[data-scene-art][data-cut] .sl-insert > .sl-side{scale:-1 1;filter:blur(8px) brightness(.84) saturate(.9);mask-image:linear-gradient(var(--to),#000 8%,rgb(0 0 0/.42) 42%)}
-.vn.sl.vn-cinema.vn-panel.vn-panel.vn-panel.vn-panel .sl-stage[data-scene-art][data-cut] .sl-insert > .sl-side.l{--to:90deg;left:calc(var(--x) - var(--w) + 12cqh)}
-.vn.sl.vn-cinema.vn-panel.vn-panel.vn-panel.vn-panel .sl-stage[data-scene-art][data-cut] .sl-insert > .sl-side.r{--to:270deg;left:calc(var(--x) + var(--w) - 12cqh)}
 /* 장면 그림 위에서는 답 띠를 짧게 해 얼굴을 덜 덮음(긴 답은 두 줄) */
 @media (orientation:landscape){
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick.vn-pick.vn-pick:has(.sl-stage[data-scene-art]){--px-row-w:clamp(260px,39vw,470px)}

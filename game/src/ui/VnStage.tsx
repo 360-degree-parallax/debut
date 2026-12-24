@@ -544,7 +544,6 @@ export function VnStage(p: VnStageProps) {
           <div class="sl-world" style={staticArt ? {transitionProperty: 'translate'} : {transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
-                {isScene(shot) && ['l', 'r'].map(side => <img key={shot + side} class={`sl-side ${side}`} src={portraitUrl(shot)} alt=""/>)}
                 <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0, '--scene-x': SCENE_FOCUS[shot] }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
             ) : crowd.length > 1 ? crowd.map((id, i) => <Fig key={id} fixedOutfit={p.fixedOutfit} line={idx} speech="" animateFace={false} who={id} cast={castOf(id)} at={13 + i * 74 / (crowd.length - 1)} front emote={null} />)
