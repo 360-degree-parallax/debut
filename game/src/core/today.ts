@@ -4,6 +4,7 @@
 import todayJson from '../../data/today.json';
 import type { HandViewRules, Rules } from './config';
 import { slotStageChance } from './activity';
+import { points } from './points';
 import { SKILL_LABEL, STATE_LABEL } from './labels';
 import { SLOT_NAME, urgentNeeds } from './hand';
 import { CORE_SKILLS, SKILLS, type Change, type GameState, type Grade, type ResultCard, type SkillId, type SlotId, type TaskOrder } from './model';
@@ -51,7 +52,8 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
     const C = R.opening.checkpoints;
     const def = C[Math.min(o.step, C.length - 1)];
     if (def) {
-      avg = Math.round((def.debut ? topCoreAverage(st, teamSize(st, R)) : topCoreAverage(st, st.members.length)) * 10) / 10;
+      // 표시 점수(×pointScale)의 한 자리까지만 남김. 평가 판정 · 주간 요약(weekly-agenda)의 points(평균)와 같은 값이 나옴
+      avg = points(def.debut ? topCoreAverage(st, teamSize(st, R)) : topCoreAverage(st, st.members.length), R) / R.studio.pointScale;
       target = def.debut ? debutTarget(def.target, o.extensions, R) : def.target;
     }
   }

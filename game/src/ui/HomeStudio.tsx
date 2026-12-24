@@ -17,7 +17,8 @@ import {preflight} from '../core/preflight';
 import {Preflight,skipNormal} from './Preflight';
 import {timetable} from '../core/week-grid';
 import {autoReason,needsChoice} from '../core/week-auto';
-import {WeekendInvite,WeekendInviteSheet} from './PersonalWeekend';
+import {requestLinkRoom} from './shell-nav';
+import {INVITE_ROOM} from './InviteTalk';
 import {runWeek} from './week-run';
 import {MondayWeek} from './DayFlow';
 import {dailyFrom,dailyWeek} from '../core/day-flow';
@@ -52,7 +53,6 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [showPractice, setShowPractice] = useState(false);
   const [cameraKey,askCamera]=useState('');
   const [confirm,show]=useState(false);
-  const [invite,openInvite]=useState(false); // 금요일 주말 약속 제안 창(버튼에서 바로 답함)
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const init=needsSlate(s,w);
@@ -137,7 +137,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const weeklyAction=room&&(s.firstWeek08?.free||s.day>=7)?nextAction(w):null;
   const wait=!autoReason(s,R)&&s.phase==='morning'?needsChoice(s,R):'';
-  const today=wait==='invite'?{label:'주말 약속 제안에 답해 주세요',onClick:()=>openInvite(true)}
+  const today=wait==='invite'?{label:'주말 약속 제안에 답해 주세요',onClick:()=>requestLinkRoom(INVITE_ROOM)}
     :!wait&&!autoReason(s,R)&&s.phase==='morning'&&(jobs.length||dailyWeek(s)&&s.day%7===4)
       // DEC-197: 확정한 주는 오늘 하루만 진행해 밤에서 멈춤(비워 둔 금요일은 쉬는 날)
       ?{label:'오늘 일정 시작',onClick:dailyWeek(s)?()=>runWeek(run):start}:null;
@@ -149,14 +149,13 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index} initialDay={editor?.day}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, drop, top: <>{wait==='invite'&&<WeekendInvite s={s} run={run}/>}{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
+    problem, accept, drop, top: <>{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       {!s.opening?.t4?.flags?.['c:d3.files.solo']&&<button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>}
     </div>}</>, bottom: <>{c.bottom}
       {side&&<button class="bk-row" onClick={()=>readBonus(side.id)}>번외 · {side.chapter}　›</button>}</>, briefing: c.briefing, guide: c.guide,
   };
   return <><HomeScreen {...props} />
-    {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}
     {camera==='plan'&&bonus==='d3.files'&&<TutScene s={s} v={cameraBonus(s,R)} modal run={run} keep onEnd={()=>readBonus(null)} />}
     {side&&side.id===bonus&&<TutScene s={s} v={side} modal run={run} replay={()=>readBonus(null)}/>}
     {cameraKey&&cameraKey===key&&cameraSlot(s,w,R)&&<Sheet class="pf42" label="단체 인사" onDismiss={()=>askCamera('')}>

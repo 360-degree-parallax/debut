@@ -1,0 +1,15 @@
+{
+  "_about": "DEC-238 금요일 주말 약속 = LINK의 다섯 번째 대화(ui/InviteTalk.tsx). card = 약속 카드 그림(core/weekend.ts people 순서: 한유리 · 강재욱 · 윤세진 · 최현우). 문장은 옛 약속 제안 창의 글 그대로. {일정}는 토요일에 잡아 둔 활동 이름.",
+  "_todo": "codex",
+  "card": ["activity-cards/H01.webp", "activity-cards/T02.webp", "activity-cards/A03.webp", "activity-cards/M03.webp"],
+  "friday": "금요일",
+  "ask": "토요일에 시간 괜찮으세요?",
+  "askFirst": "토요일 두 시에 시간 괜찮으세요?",
+  "when": "토요일",
+  "whenFirst": "토요일 오후 2시",
+  "conflict": "토요일에 잡아 둔 「{일정}」 대신 이 약속이 들어가요.",
+  "later": "다음에 뵐게요",
+  "yes": "약속 잡기",
+  "replace": "약속으로 바꾸기",
+  "others": "그 밖의 연락"
+}

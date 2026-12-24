@@ -1053,8 +1053,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await press('[data-team-goal]');
   await seen('.tr-plan .tr-road', 'TEAM 이번 달 목표(팀 기록 일정)');
   await tap44('TEAM 이번 달 목표');
-  await press('.tr-plan [data-tr-ledger]');
-  await seen('.tr-sheet .tm-goal', '팀 기록 목표 장부');
+  // DEC-238: 이룬 목표가 셋까지면 제목 옆에 다 보이고, 넷부터 「이룬 것 n」으로 목표 장부를 엶
+  if (await page.locator('.tr-plan [data-tr-ledger]:visible').count()) {
+    await press('.tr-plan [data-tr-ledger]');
+    await seen('.tr-sheet .tm-goal', '팀 기록 목표 장부');
+  } else await seen('.tr-plan [data-plan-goal]', '팀 기록 일정 화면의 이룬 목표');
   await closeRes(page);
 
   // 관계: 지도(얼굴 · 선 · 단계) → 두 사람 / 매니저 선 → 얼굴 → 선 목록 → 회사 → 목록

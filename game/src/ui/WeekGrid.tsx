@@ -20,7 +20,8 @@ import {useState,useRef,useLayoutEffect,useEffect} from 'preact/hooks';
 import {act,R} from '../game';
 import {WeekBlocks} from './WeekBlocks';
 
-import {WeekendInviteSheet} from './PersonalWeekend';
+import {requestLinkRoom} from './shell-nav';
+import {INVITE_ROOM} from './InviteTalk';
 import {runWeek} from './week-run';
 import {dailyWeek} from '../core/day-flow';
 import {needsChoice} from '../core/week-auto';
@@ -83,7 +84,6 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
   const count=10;
   const filled=(pm?1:0)+days.slice(0,count/2).reduce((n,rows)=>n+new Set(rows.map(r=>r.half)).size,0);
   const [ask,setAsk]=useState(false);
-  const [invite,openInvite]=useState(false); // 금요일 주말 약속 제안: 진행 버튼에서 바로 답하는 창
   const score=w.plan&&planScore({...w.plan,weekdaysOnly:true});
   if(!pick&&report)return <div class="wg wg-edit wk-editor wk-flow wk-growth-report" ref={ref}>
     <header class="wk-flow-head"><button onClick={()=>showReport(false)}>‹　예상 성적표</button><small>{w.week+1}주차 / 편성 결과 예측</small></header>
@@ -99,7 +99,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     (firstDayPlan||workCardShown(s)||programsFor(s,R).some(p=>p.task==='train_solo'));
   const startWeek=()=>{
     if(!w.plan){unlock(undefined);setCellMode(false);confirmPlan?.();return}
-    if(needsChoice(s,R)==='invite'){openInvite(true);return}
+    if(needsChoice(s,R)==='invite'){requestLinkRoom(INVITE_ROOM);return} // DEC-238: 답은 LINK 대화에서
     if(dailyWeek(s)&&run)runWeek(run);else start(); // DEC-197: 확정한 주는 오늘 하루를 마치고 밤에서 멈춤
   };
   const firstDayGaps=firstDayPlan?blockGaps(s,w,R,WEEKDAYS):null;
@@ -128,12 +128,10 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
     confirm={startWeek} confirmLabel={weekLabel} sealed={sealed}
     changeLock={w.plan?()=>unlock(sealed?w.week:undefined):undefined}
     detail={()=>setCellMode(true)} more={more?{label:moreTitle!,open:()=>openTools(true)}:undefined}
-    notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/>
-    {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}</>;
+    notice={w.mission?.selected?missionName(w)+' · '+missionHint(w):undefined}/></>;
   if(!pick&&direct&&(w.week>0||!!s.firstWeek08?.free))return <>{run&&<button class="wb-link wb-back-blocks" onClick={()=>setCellMode(false)}>‹　블록 편성으로</button>}<WeekAC s={s} w={w} put={put}
     start={startWeek} startLabel={weekLabel}
-    blocked={cellBlocked} missingSlots={missingSlots} locked={locked} goalControl={goalControl} edit={edit} moreTitle={moreTitle} more={()=>openTools(true)} onMember={onMember} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&!score);showReport(true)}}/>
-    {invite&&run&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}</>;
+    blocked={cellBlocked} missingSlots={missingSlots} locked={locked} goalControl={goalControl} edit={edit} moreTitle={moreTitle} more={()=>openTools(true)} onMember={onMember} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&!score);showReport(true)}}/></>;
   if(!pick&&chooseSlot)return <div class="wg wg-edit wk-editor" ref={ref}>
     <header><button onClick={()=>openSlots(null)}>‹　주간 일정</button><b>{'월화수목금'[chooseSlot.day]}요일 {labels[chooseSlot.half]}</b></header>
     {days[chooseSlot.day]!.filter(row=>row.half===chooseSlot.half).map(row=><button onClick={()=>edit(chooseSlot.day,chooseSlot.half,row.index,row.job)}>{describe(s,row.job)}　›</button>)}
