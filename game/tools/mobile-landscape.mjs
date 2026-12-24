@@ -162,17 +162,36 @@ try {
     await game.locator('.wb-overview .wkd-menu summary').tap();
     await game.locator('.wb-overview .wb-link').tap();
     await game.locator('.wa-grid').waitFor();
+    if (width > height) { // 주소창이 남아 낮아진 폰: 「블록 편성으로」가 머리 줄의 다른 글 · 단추를 덮지 않음
+      for (const [w,h] of [[844,340],[667,331]]) {
+        await page.setViewportSize({width:w,height:h});
+        await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerHeight<=400);
+        assert.deepEqual(await game.locator('.wb-back-blocks').evaluate(back=>{
+          const a=back.getBoundingClientRect();
+          return [...document.querySelectorAll('.wa-head>span,.wa-head strong,.wa-head button,.wa-head summary')].filter(el=>{
+            const b=el.getBoundingClientRect();
+            return b.width>2 && b.left<a.right-1 && b.right>a.left+1 && b.top<a.bottom-1 && b.bottom>a.top+1;
+          }).map(el=>el.textContent.trim());
+        }),[]);
+      }
+    }
     await page.setViewportSize({width,height});
     await game.locator('.devdock > summary').tap();
     await game.getByRole('button',{name:'빠른 시작(시험 멤버)'}).first().tap();
     // 저장을 불러오면 화면을 새로 그려 서랍이 저절로 닫힘(DEC-223). 아직 열려 있을 때만 닫음
     if (await game.locator('.devdock[open]').count()) await game.locator('.devdock > summary').tap();
     await game.locator('.mtabs button').first().waitFor();
+    const picked = new Set(); // 고른 탭 모양은 어느 화면에서나 같음(DEC-283)
     for (const tab of ['HOME','LINK','PULSE','POST','TEAM']) { // 유료판은 STORE가 없음(DEC-202)
       await game.locator('.mtabs button',{hasText:tab}).tap();
       await game.locator('main.tabbed .pane:visible').first().waitFor();
       assert.ok(await game.locator('main.tabbed').evaluate(el=>innerWidth>innerHeight && Math.abs(el.getBoundingClientRect().width-innerWidth)<1));
+      picked.add(await game.locator('.mtabs button[aria-current=page]').evaluate(el=>{
+        const on=getComputedStyle(el), line=getComputedStyle(el,'::after');
+        return [on.color,on.fontWeight,line.width,line.height].join(' ');
+      }));
     }
+    assert.equal(picked.size,1,[...picked].join(' / '));
     assert.deepEqual(errors,[]);
     console.log(width+'×'+height+' OK');
     await page.close();

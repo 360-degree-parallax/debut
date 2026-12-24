@@ -4,9 +4,10 @@ import { memberBg, standing } from './member-art';
 import {dress} from './wear';
 import {PRACTICE_BG} from './new-art';
 import type {ComponentChildren} from 'preact';
+import {useId} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {art,colorOf} from './WeekBlocks';
-import {PxCells,PxFace,bayer} from './pixel';
+import {PxCells,PxFace} from './pixel';
 import {portraitUrl} from './Face';
 /** 컨디션 칸을 산호색으로 보이는 체력(시안 DEC-305). 보이기만 함 */
 const LOW_SHOW=40;
@@ -58,28 +59,20 @@ export function Stage({s,tags,onFace,cells,children}:{s:GameState;tags:Record<st
     {onFace&&(painted||apart)&&rows.map(r=><button key={r.id} class="wl-hit" style={{'--x':r.x}} tabIndex={-1} aria-hidden="true" onClick={()=>onFace(r.id)}/>)}
   </div>;
 }
-/** 짝(또는 네 명)을 잇는 점 불빛. 넓은 선이 아래로 더 내려가 겹치지 않음. 두 멤버 색이 점으로 섞임. 이어질 때 0.3초(움직임 줄이기는 바로). */
-const CELL=4,DEEP=18;
+/** 짝(또는 네 명)을 잇는 불빛. 얇고 매끈한 곡선 하나(DEC-312), 색은 멤버 색에서 멤버 색으로 이어짐. 넓은 선이 아래로 더 내려가 겹치지 않음. 이어질 때 0.3초(움직임 줄이기는 바로). */
 export function Lines({s,groups}:{s:GameState;groups:string[][]}){
-  const {rows}=places(s),x=(id:string)=>rows.find(r=>r.id===id)?.x??0;
+  const uid=useId(),{rows}=places(s),x=(id:string)=>rows.find(r=>r.id===id)?.x??0;
   const spans=groups.map(g=>{const xs=g.map(x).sort((a,b)=>a-b);return {g,xs,w:xs[xs.length-1]!-xs[0]!}});
   const sorted=[...spans].sort((a,b)=>b.w-a.w||a.xs[0]!-b.xs[0]!);
-  return <>{spans.map(line=>{
-    const deep=sorted.indexOf(line)===0,dip=deep?48:20,{xs}=line;
-    const ids=[...line.g].sort((a,b)=>x(a)-x(b));
-    const ink:string[]=[],dots:Record<string,string>={};
-    xs.slice(1).forEach((to,i)=>{
-      const from=xs[i]!,a=Math.round(from/CELL),b=Math.round(to/CELL);
-      for(let c=a;c<=b;c++){
-        const t=(c-a)/Math.max(1,b-a),y=Math.round(4*dip*t*(1-t)/CELL);
-        const whole=xs.length>2?(c*CELL-xs[0]!)/line.w:t;
-        ink.push(`M${c} ${y-1}h1v4h-1z`);
-        const k=whole*(ids.length-1),at=Math.min(ids.length-2,Math.floor(k)),color=colorOf(ids[(k-at)>bayer(c,0)?at+1:at]!);
-        dots[color]=(dots[color]??'')+`M${c} ${y}h1v2h-1z`;
-      }
-    });
-    return <svg key={ids.join('-')} class="wl-line" viewBox={`0 -2 ${Math.round(993/CELL)} ${DEEP+4}`} preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
-      <path d={ink.join('')} fill="#0d0819"/>{Object.entries(dots).map(([c,d])=><path key={c} d={d} fill={c}/>)}
+  return <>{spans.map((line,n)=>{
+    const dip=sorted.indexOf(line)===0?48:20,{xs}=line,ids=[...line.g].sort((a,b)=>x(a)-x(b));
+    // 이차 곡선의 가장 낮은 곳은 조절점의 절반
+    const d=`M${xs[0]} 0`+xs.slice(1).map((to,i)=>`Q${(xs[i]!+to)/2} ${dip*2} ${to} 0`).join(''),ink=`${uid}-${n}`;
+    return <svg key={ids.join('-')} class="wl-line" viewBox="0 -8 993 88" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id={ink} gradientUnits="userSpaceOnUse" x1={xs[0]} y1="0" x2={xs[xs.length-1]} y2="0">
+        {ids.map((id,i)=><stop key={id} offset={i/Math.max(1,ids.length-1)} stop-color={colorOf(id)}/>)}
+      </linearGradient></defs>
+      <path class="under" d={d}/><path d={d} stroke={`url(#${ink})`}/>
     </svg>})}
     {groups.flat().map(id=><i key={id} class="wl-dot" style={{'--x':x(id),'--c':colorOf(id)}} aria-hidden="true"/>)}
   </>;

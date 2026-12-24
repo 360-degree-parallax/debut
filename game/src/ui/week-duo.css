@@ -26,7 +26,9 @@
 .wrap.app .wkd .wl-hit{position:absolute;left:calc(50% + (var(--x) - 496.5) * var(--u));top:calc(48 * var(--u));width:calc(170 * var(--u));height:calc(146 * var(--u));transform:translateX(-50%);pointer-events:auto;padding:0}
 .wl-line{position:absolute;left:calc(50% - 496.5 * var(--u));width:calc(993 * var(--u));top:calc(196 * var(--u) + 45px - 8 * var(--u));height:calc(96 * var(--u));overflow:visible;z-index:1}
 .wl-line{animation:wl-draw .3s ease-out both}
-.wl-dot{position:absolute;left:calc(50% + (var(--x) - 496.5) * var(--u));top:calc(196 * var(--u) + 45px);width:10px;height:10px;margin:-5px;background:var(--c);border:2px solid #fff;box-sizing:border-box;z-index:3}
+.wl-line path{fill:none;stroke-width:2.5px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.wl-line path.under{stroke:#0d0819b3;stroke-width:6px}
+.wl-dot{position:absolute;left:calc(50% + (var(--x) - 496.5) * var(--u));top:calc(196 * var(--u) + 45px);width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--c);border:1.5px solid #fff;box-sizing:border-box;z-index:3}
 @keyframes wl-draw{from{clip-path:inset(-40px 100% -40px -20px)}to{clip-path:inset(-40px -20px -40px -20px)}}
 @media (prefers-reduced-motion:reduce){.wl-line{animation:none}}
 
