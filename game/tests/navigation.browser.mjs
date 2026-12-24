@@ -121,7 +121,7 @@ async function verify(width,height){
     await back();
     await visible('.tm .nb-tabs');
     await game.locator('.tm .nb-tabs button',{hasText:'멤버'}).tap(); // HOME의 자원 칸으로 들어왔던 TEAM을 멤버 첫 화면으로
-    await tap('.t1-card');
+    await tap('.t1-card.on'); // 고른 줄을 한 번 더 누르면 크게 보기
     await visible('.t1-big');
     await tap('.t1-name');
     await visible('.nb-detail');

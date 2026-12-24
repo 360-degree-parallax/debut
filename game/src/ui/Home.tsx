@@ -1,7 +1,8 @@
 import { GroupLevel } from './GroupLevel';
-import {PhotoHome} from './PhotoHome';
+import {SunHome} from './SunHome';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
+import { takeReturn } from './return-nav';
 import { Sheet as ModalSheet, Notice } from './kit';
 // 첫 팀의 주간표는 HOME 06, 다른 편성과 손패는 기존 홈 A를 쓴다.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
@@ -299,7 +300,7 @@ export function HomeScreen(p: HomeScreenProps) {
 
   let body: ComponentChildren;
   if (view?.t === 'weekly') {
-    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else back()}}>{p.weekly?.(view.half)}</Detail>;
+    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else{back();takeReturn('weekly')}}}>{p.weekly?.(view.half)}</Detail>;
   } else if (view?.t === 'mail') {
     const m = s.inbox.find((x) => x.id === view.id);
     const review = m && reviewMail(s,m);
@@ -314,7 +315,7 @@ export function HomeScreen(p: HomeScreenProps) {
     const weekly=()=>setView({t:'weekly'});
     const main=p.cameraRequest?{key:'camera',label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
       hero.kind==='offer'||hero.kind==='incident'?{key:hero.key,kind:hero.kind==='offer'?'card':'incident',label:(hero.kind==='offer'?[hero.title,hero.info,hero.stamp.split(' · ').at(-1)]:[hero.stamp,hero.title]).filter(Boolean).join(' · '),open:openHero}:undefined;
-    body=<PhotoHome s={s} slots={slots} weekly={weekly} run={run} month={()=>p.onNote(true)} chips={main?[...chips,main]:chips}
+    body=<SunHome s={s} slots={slots} weekly={weekly} run={run} goRoom={p.goRoom} month={()=>p.onNote(true)} chips={main?[...chips,main]:chips}
       label={p.cta.label}
       disabled={p.cta.disabled} proceed={p.cta.toWeekly?weekly:p.cta.onClick??weekly}/>;
   } else {

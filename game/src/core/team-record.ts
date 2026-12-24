@@ -6,6 +6,7 @@ import {CORE_SKILLS,type GameState,type SkillId} from './model';
 import type {Rules,Fixture} from './config';
 import {points} from './points';
 import {gradeOfScore,nextGrade,SKILL_GRADES,type SkillGradeLetter} from './grade';
+import {cashRows} from './ledger';
 import {targets} from './week-goal';
 import {acquire} from './gallery';
 import {SKILL_LABEL} from './labels';
@@ -183,8 +184,8 @@ export function dayTalk(s:GameState,R:Rules,day:number):TalkLine[]|null{
 }
 /** 그날 통장에서 나간 돈(원, 양수). */
 export function daySpent(s:GameState,day:number):number{
-  const rows=s.cashHistory??(s.dailyCash?.day===day?s.dailyCash.entries.map(e=>({...e,day})):[]);
-  return rows.filter(e=>e.day===day&&e.by<0).reduce((n,e)=>n-e.by,0);
+  const rows=cashRows(s,day,day);
+  return rows.filter(e=>e.by<0).reduce((n,e)=>n-e.by,0);
 }
 
 // ── 「연습 하나 더」 ─────────────────────────────────────

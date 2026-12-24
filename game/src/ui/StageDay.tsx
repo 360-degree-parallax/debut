@@ -253,7 +253,7 @@ function Backstage({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
 }
 
 const PART_CLASS = ['p0', 'p1', 'p2', 'p3'];
-function WeekBoard({ b, s, close }: { b: Board; s: GameState; close: () => void }) {
+export function WeekBoard({ b, s, close }: { b: Board; s: GameState; close: () => void }) {
   const max = Math.max(1, ...b.teams.map((t) => t.score));
   const title = b.count ? fill(T.boardTitle, { n: b.count }) : T.boardTitleNone;
   return (

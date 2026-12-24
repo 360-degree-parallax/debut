@@ -146,7 +146,6 @@
 | 하루 화면 그림 고르기 | `src/ui/day-arc-art.ts` | vn-v21/(sj·tg·dh·jh)-A0 | HOME · 가슴 |
 | HOME 그림 설명 글(값) | `data/home-day.json` | vn-v21 (설명 글) | HOME · 가슴 |
 | TEAM | `src/ui/team-view.ts` | art/link-live/T0x.webp · vn-1221/T0x.png · portrait/T0x.webp | TEAM · 팔짱까지 |
-| TEAM 멤버 화면 | `src/ui/TeamMembers.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | TEAM · 팔짱까지 |
 | TEAM 관계 | `src/ui/TeamRel.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | 동그라미 · 작은 칸 |
 | TEAM 지나온 길 | `src/ui/TeamRoad.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | LINK 옆 칸 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
@@ -164,6 +163,11 @@
 | PULSE 견본 값 | `src/ui/pulse/demo.ts` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 블록 얼굴 | `src/ui/WeekBlocks.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 데뷔 평가 | `src/ui/road/DebutEval.tsx` | art/link-live/T0x.webp(road.art.big에 없는 멤버) | HOME · 가슴 |
+| HOME 앞에 선 사람(데뷔 전) | `src/ui/SunHome.tsx` | vn-v21 · vn-wear A0(입은 옷) | HOME · 가슴 |
+| HOME 동그라미 얼굴 · 앞에 설 멤버 고르기 | `src/ui/SunHome.tsx` | portrait/T0x.webp(FaceCrop) | 동그라미 · 작은 칸 |
+| TEAM 첫 화면 · 크게 보기 | `src/ui/TeamMembers.tsx` | vn-v21 · vn-wear(입은 옷) | TEAM · 팔짱까지 |
+| TEAM 줄 얼굴 · 크게 보기 작은 얼굴 | `src/ui/TeamMembers.tsx` | vn-v21 · vn-wear A0 | 동그라미 · 작은 칸 |
+| TEAM 나란히 비교 | `src/ui/TeamStar.tsx` | vn-1221 · vn-v21(웃음) | HOME · 가슴 |
 | 결재 화면 값(대표) | `data/report-ui.json` | vn-v21/ceo — 대표는 안 바꿈 | 대화 · 가슴까지 |
 | 회의실 값(대표) | `data/meeting-room.json` | vn-1221/ceo.png — 대표는 안 바꿈 | 대화 · 가슴까지 |
 

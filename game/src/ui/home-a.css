@@ -1,46 +1,4 @@
 /* HOME A — 일정은 읽기 전용. 조작부는 안전 영역 안에 둔다. */
-.wrap.app .home-a .photo-home{
- background:linear-gradient(#130f2a99,transparent 25%,transparent 50%,#17112cdb),var(--ph-art) 50% 41%/cover
-}
-.wrap.app .home-a .photo-home{
- color:white;
- & .ph-top{gap:.68cqw;flex-wrap:nowrap}
- & .ph-date{margin-right:auto;font-weight:700;font-size:clamp(12px,1.6cqw,17px);text-shadow:0 1px 5px #20192a}
- & .ph-date small{font-size:.92em}
- & .ph-top .ph-glass{min-height:44px;color:#392956;border:0;border-radius:10px}
- & .ph-top button:is(button){padding-inline:1cqw;min-height:44px;min-width:44px}
- & .ph-top .ph-icon{width:40px}
- & .ph-dock .ph-glass{color:white;background:none;border:none;box-shadow:none;backdrop-filter:none;min-width:250px}
- & .ph-dock .ph-glass button{font-size:clamp(12px,1.5cqw,16px);text-shadow:0 1px 4px #1a1237}
- & .ph-dock button.ph-start.mainbtn.go{font-size:clamp(13px,1.65cqw,16px);min-height:44px;border:none;min-width:18%}
- & .photo-brief{grid-row:3;align-self:end;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-shadow:0 1px 4px #160d29;font-size:clamp(12px,1.52cqw,17px);gap:4px}
- & .ph-task{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- & .ph-task b{font-size:1.42em}
- & .ph-stamina{display:flex;gap:1.6cqw;grid-column:1/-1}
- & .ph-stamina span{white-space:nowrap;border-bottom:3px solid #ffffff45}
- & .ph-stamina i{display:block;background:#88bafa;height:3px;margin-bottom:-3px}
- & .ph-stamina span:nth-child(2) i{background:#ff8498}
- & .ph-stamina span:nth-child(3) i{background:#ffdf7c}
- & .ph-stamina span:last-child i{background:#bc98ff}
- & .ph-chips{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:6px;min-width:0}
- & .ph-chips button{flex:0 1 auto;min-width:0}
- & .ph-chips button:is([data-chip=talk],[data-chip=post]){flex:none}
- & .photo-brief button{max-width:40cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#201736be;color:white;padding:0 12px;min-height:44px;border:0;border-radius:10px;font-size:inherit}
- & .ph-chips button[data-chip=talk]{border:1px solid var(--fl-coral)}
-}
-@container(max-width:780px){
- .wrap.app .home-a .photo-home .ph-date small{display:none}
- .wrap.app .home-a .photo-home .ph-top button{padding-inline:.7cqw}
- .wrap.app .home-a .photo-home .ph-top .ph-wallet svg{display:none}
-}
-dialog.ds-sheet.ph-album{margin:auto;width:min(90vw,860px);max-height:90dvh;padding:14px;background:white;color:#362658;border-radius:16px;border:none;overflow:auto;
- & header{display:flex;align-items:center;justify-content:space-between}
- & button{border:none;background:#f6f4ff;color:inherit;border-radius:10px;padding:8px;font-size:13px}
- & div{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:9px}
- & img{width:100%;height:min(36dvh,170px);object-fit:cover;border-radius:8px;display:block;margin-bottom:5px}
- & small{display:block;color:#6f48c2}
- & [aria-pressed=true]{box-shadow:inset 0 0 0 2px #7754cf}
-}
 .wrap.app .team-resources{display:grid;grid-template-columns:42fr 58fr;gap:10px;min-height:100%;font-size:clamp(12px,1.5vw,16px);
  & section{min-width:0;display:flex;flex-direction:column;justify-content:space-around;gap:4px;background:white;border:1px solid #e6e1f1;border-radius:12px;padding:6px 12px}
  & section>div:first-child,& .res-people{display:flex;align-items:center;justify-content:space-between}
@@ -162,4 +120,3 @@ dialog.ds-sheet.ph-album{margin:auto;width:min(90vw,860px);max-height:90dvh;padd
  }
 }
 /* DEC-235 일정 전 30분 */
-.wrap.app .ph-half{grid-column:1/-1;justify-self:start;max-width:100%;box-sizing:border-box;padding:3px 10px;border-radius:9px;background:#120c24d9;font-size:14px;line-height:1.35;font-weight:700;color:#bafffc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

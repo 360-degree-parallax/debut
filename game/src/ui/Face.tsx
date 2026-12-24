@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import './roster-pixel.css';
 import { artFor } from './art-size';
-import { memberSwap } from './member-art';
+import { memberPath, memberSwap } from './member-art';
 import { memberColor } from './vn-logic';
 import { faceSpec, type FaceMood, type FaceSpec, type FaceView } from '../core/face';
 
@@ -39,7 +39,7 @@ export function Face({ face, size = 36, tone }: { face: FaceSpec; size?: number;
   }, [want, shown]);
   const src = shown && want ? shown : want;
   if (src && broken !== src) {
-    return <img class="dotface portrait" src={portraitUrl(src)} width={size} height={size} style={tone ? { '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${tone} 62%, white), ${tone})` } as never : undefined} alt="" aria-hidden="true" loading="lazy" onError={() => setBroken(src)} />;
+    return <img class="dotface portrait" src={portraitUrl(memberPath(src, true))} width={size} height={size} style={tone ? { '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${tone} 62%, white), ${tone})` } as never : undefined} alt="" aria-hidden="true" loading="lazy" onError={() => setBroken(src)} />;
   }
   return <DotFace face={face} size={size} />;
 }
