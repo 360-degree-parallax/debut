@@ -124,7 +124,7 @@ import './bx-utilities.css';
 import './team-one.css';
 import './empty-preview.css';
 import './team-office.css';
-import './manager-unlock.css';
+import './manager-sky.css';
 import './day-flow.css';
 import './friday-bye.css';
 import './finale.css';

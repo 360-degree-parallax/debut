@@ -30,7 +30,7 @@ export const people:Activity[]=[
   {name:'윤세진',role:'헤어 디자이너',hint:'다음 촬영 헤어 상담',skill:'coord',line:'준희 앞머리 있잖아요. 사진으로 보는 거랑 좀 달라서요.'},
   {name:'최현우',role:'영상 감독',hint:'가편집 영상 같이 보기',skill:'plan',line:'어제 보내드린 거, 첫 장면만 두 가지로 잘라 봤어요.'},
 ].map((a,image)=>({...a,image,id:'meet-'+image,tab:2}));
-const places:Activity[]=[
+export const places:Activity[]=[
   {name:'음반점',hint:'이번 주 신보가 들어왔다.',skill:'plan'},
   {name:'독립 서점',hint:'지난달 잡지가 반값이다.',skill:'observe'},
   {name:'영화관',hint:'조조 상영까지 20분 남았다.',skill:'sense'},
