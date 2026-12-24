@@ -1,4 +1,4 @@
-import { memberImg, memberArtOn, parseMember } from './member-art';
+import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
 import { isScene } from './scene-focus';
 import { sceneArt } from './scene-art';
@@ -117,8 +117,8 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
   if (b?.pixel) {
     const url = portraitUrl(b.src);
     const rig = faceRig(b.src);
-    // DEC-253 새 그림이 켜지면 눈 · 입 좌표(옛 그림용)를 쓰지 않음. 팔까지 보이게 칸을 넓힘
-    const fresh = memberArtOn() && parseMember(b.src) ? memberImg(url, 'talk', { aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null;
+    // DEC-253 · 289 새 그림이 켜진 화면이면 눈 · 입 좌표(옛 그림용)를 쓰지 않음. 팔까지 보이게 칸을 넓힘
+    const fresh = memberArtOn('story') && parseMember(b.src) ? memberImg(url, 'talk', { screen: 'story', aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null;
     return <div class={cls} style={pos}>
       {fresh ? <img class="sl-bust" {...fresh} alt=""/> : (rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
         <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
@@ -171,6 +171,14 @@ export function VnStage(p: VnStageProps) {
   const still = useStillArt();
 
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, []); // 열릴 때 초점(키보드로 바로 넘김)
+  // DEC-289: 이 장면에 나오는 멤버의 새 상반신을 미리 받음. 표정이 달라도 같은 파일이라 다시 받지 않음
+  useEffect(() => {
+    for (const id of new Set([...cast.map((c) => c.id), ...p.lines.map((l) => l.who)])) {
+      if (!/^T(0[123]|20)$/.test(id ?? '')) continue;
+      const path = memberPath(`roster/pixel/vn-1221/${id}.png`, false, hasArt, 'story');
+      if (hasArt(path)) new Image().src = portraitUrl(path);
+    }
+  }, []);
   useLayoutEffect(() => {
     if(idx!==(p.initialStep??0))p.onStep?.(idx);
     setSeen(x => Math.max(x, idx));
@@ -521,7 +529,7 @@ export function VnStage(p: VnStageProps) {
   const more = !atEnd || (!!p.onFinish && !hasChoices);
   const chapterDay = header[0]?.match(/^WEEK (\d+)$/)?.[1];
   const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
-  return (
+  return (<MemberScreen.Provider value="story">
     <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={showShot&&isScene(shot)?'':undefined} data-wide-story={showShot&&isScene(shot)?undefined:story&&/^w\d{2,3}$/.test(story)?'true':showShot&&bond?'bond':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
@@ -595,5 +603,5 @@ export function VnStage(p: VnStageProps) {
       {hold.panel}
       {hold.dialog}
     </div>
-  );
+  </MemberScreen.Provider>);
 }

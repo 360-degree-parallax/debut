@@ -106,17 +106,18 @@ describe('켜짐: 옛 그림이 섞이지 않음', () => {
 
 describe('화면별 먼저 켜기 (DEC-266)', () => {
   const SCREENS: ArtScreen[] = ['home', 'team', 'week'];
-  it('데이터: on은 꺼진 채 세 화면만', () => {
+  const ALL: ArtScreen[] = [...SCREENS, 'story'];
+  it('데이터: on은 꺼진 채 네 화면만', () => {
     expect(data.on).toBe(false);
-    expect(data.screens).toEqual(SCREENS);
-    for (const s of SCREENS) expect(memberArtOn(s)).toBe(true);
+    expect(data.screens).toEqual(ALL);
+    for (const s of ALL) expect(memberArtOn(s)).toBe(true);
     expect(memberArtOn()).toBe(false);
   });
   it('네 명의 반신 · 작은 얼굴 파일이 있음', () => {
     const have = Object.keys(import.meta.glob('../public/roster/pixel/member/*.webp')).map((f) => f.split('/').at(-1));
     for (const id of IDS) for (const f of [halfFile(id, 'base', 'A0'), faceFile(id, 'base', 'A0')]) expect(have).toContain(f.split('/').at(-1));
   });
-  it('화면을 넘기면 처음 옷은 새 그림, 화면이 없으면 그대로(LINK · 이야기)', () => {
+  it('화면을 넘기면 처음 옷은 새 그림, 화면이 없으면 그대로(LINK)', () => {
     for (const id of IDS) for (const p of [`roster/pixel/vn-1221/${id}.png`, `roster/pixel/portrait/${id}.webp`, `roster/pixel/vn-v21/${CODE[id]}-B1.webp`]) {
       expect(memberPath(p)).toBe(p);
       expect(memberSwap(p)).toBe(p);
@@ -139,6 +140,18 @@ describe('화면별 먼저 켜기 (DEC-266)', () => {
       }
     }
   });
+  it('이야기 화면은 새 파일이 없는 표정 · 옷을 새 A0로(DEC-289): 한 장면에 옛 얼굴이 섞이지 않음', () => {
+    for (const id of IDS) for (const p of [`roster/pixel/vn-1221/${id}.png`, `roster/pixel/vn-v21/${CODE[id]}-A1.webp`, `roster/pixel/vn-wear/${id}-home-A0.webp`, `roster/pixel/vn-wear/${id}-practice-B1.webp`]) {
+      expect(memberPath(p, false, undefined, 'story')).toBe(halfFile(id, 'base', 'A0'));
+      expect(memberPath(p, true, undefined, 'story')).toBe(faceFile(id, 'base', 'A0'));
+    }
+    expect(memberPath('roster/pixel/vn-v21/ceo-A0.webp', false, undefined, 'story')).toBe('roster/pixel/vn-v21/ceo-A0.webp');
+  });
+  it('이야기 화면: 그 표정 새 파일이 들어오면 그 표정만 켜짐', () => {
+    const has = (p: string) => p === halfFile('T01', 'base', 'A0') || p === halfFile('T01', 'base', 'A1');
+    expect(memberPath('roster/pixel/vn-v21/sj-A1.webp', false, has, 'story')).toBe(halfFile('T01', 'base', 'A1'));
+    expect(memberPath('roster/pixel/vn-v21/sj-B1.webp', false, has, 'story')).toBe(halfFile('T01', 'base', 'A0'));
+  });
   it('TEAM의 사진 자리는 화면을 넘길 때만 새 기본 그림', () => {
     expect(asMember('art/link-live/T01.webp')).toBe('art/link-live/T01.webp');
     expect(asMember('art/link-live/T01.webp', 'team')).toBe('roster/pixel/vn-1221/T01.png');
@@ -150,7 +163,7 @@ describe('화면별 먼저 켜기 (DEC-266)', () => {
   });
   it('시험 스위치를 끄면 화면 목록도 꺼짐', () => {
     forceMemberArt(false);
-    for (const s of SCREENS) expect(memberArtOn(s)).toBe(false);
+    for (const s of ALL) expect(memberArtOn(s)).toBe(false);
   });
 });
 

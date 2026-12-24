@@ -14,6 +14,7 @@ import {earlyAnswer,onPause,scriptId,question,workLine} from '../core/call-work'
 import {hasArt} from '../art';
 import {R,act} from '../game';
 import {MemberFace,cssUrl} from './Face';
+import {MemberScreen} from './member-art';
 import {useStillArt} from './Illust';
 import {FEEDBACK_CHANNEL,signalFeedbackHost} from '../feedback-rail';
 import './call.css';
@@ -284,7 +285,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
     <div class="ph-stage" style={stage.style}>
      {ring&&[1,2,3].map(n=><i key={n} class="ph-ripple" style={{left:px-(116+n*13)*size+'px',top:py-(222+n*13)*size+'px',width:(232+n*26)*size+'px',height:(444+n*26)*size+'px',borderRadius:(40+n*13)*size+'px','--o':String(.7-n*.2)} as Record<string,string>}/>)}
      <div class="ph-device" ref={phone} style={{left:px-116+'px',top:py-222+'px',scale:String(size)}}><div class="ph-body"><div class="ph-face" style={photo}>
-      {!photo&&<div class="ph-dot"><MemberFace id={c.member} size={120}/></div>}
+      {!photo&&<div class="ph-dot"><MemberScreen.Provider value="story"><MemberFace id={c.member} size={120}/></MemberScreen.Provider></div>}
       {ring&&<>
         <time class="ph-clock">{time}</time>
         <strong class="ph-name">{short}</strong>

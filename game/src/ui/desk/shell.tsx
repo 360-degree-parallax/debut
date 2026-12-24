@@ -21,12 +21,12 @@ function FullDialog({ kind, label, onCancel, bg, shade, pos, children, over }: F
 }
 
 /** 덮어쓰기 · 지우기 확인(브라우저 기본 창 대신). */
-export function Confirm({ title, note, yes, no, onYes, onNo }: { title: string; note?: string; yes: string; no: string; onYes: () => void; onNo: () => void }) {
+export function Confirm({ title, note, yes, no, onYes, onNo, danger }: { title: string; note?: string; yes: string; no: string; onYes: () => void; onNo: () => void; danger?: boolean }) {
   return <Sheet class="dk-confirm" label={title} onDismiss={onNo}>
     <h2>{title}</h2>
     {note && <p>{note}</p>}
     <div class="dk-confirm-row">
-      <button type="button" class="dk-yes" onClick={onYes}>{yes}</button>
+      <button type="button" class={'dk-yes' + (danger ? ' danger' : '')} onClick={onYes}>{yes}</button>
       <button type="button" class="dk-no" onClick={onNo}>{no}</button>
     </div>
   </Sheet>;
