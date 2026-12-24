@@ -17,6 +17,7 @@ import {cssUrl,portraitUrl} from './Face';
 import {memberColor} from './vn-logic';
 import {vnBust} from './vn-art';
 import {roadGroups} from './team-road-groups';
+import {sceneArt} from './scene-art';
 import {TutScene} from './TutScene';
 import {useBack} from './navigation';
 import { takeArt } from './new-art';
@@ -32,7 +33,7 @@ const at=(x:number,y:number,w?:number,h?:number,more:Record<string,string|number
 const color=(id:string)=>memberColor(id)?.bg??'#9B7BF0';
 const BYE:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
 const bust=(id:string)=>BYE[id]&&hasArt(`roster/pixel/vn-v21/${BYE[id]}-A1.webp`)?`roster/pixel/vn-v21/${BYE[id]}-A1.webp`:vnBust(id,undefined,undefined,undefined,'finale')?.src;
-const layer=(art:string,pos='50% 50%',shade?:string)=>({backgroundImage:(shade?shade+',':'')+cssUrl(art),backgroundPosition:(shade?'center,':'')+pos});
+const layer=(art:string,pos='50% 50%',shade?:string)=>({backgroundImage:(shade?shade+',':'')+cssUrl(sceneArt(art)),backgroundPosition:(shade?'center,':'')+pos});
 
 /** 화면이 바뀐 직후의 누름(연타)은 버림 */
 function useGate(){

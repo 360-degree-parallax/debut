@@ -1,5 +1,6 @@
 // 회사 운영 화면(company.ts): 승급 제안 · 구조조정 · 대출/투자 장면, 월말 노트북 「회사 손익」 탭, 회사 통장은 record/Money.
 // 엔진 상태를 읽어 그리기만 한다. 대표 성향 · 신임 변화 · 여론 숫자는 보여 주지 않는다(돈 숫자와 글만).
+import { ceoBg } from './ceo-art';
 import {
   FINANCE_IN, answerTier, chooseCut, cutOptions, declineOffer, ensureOps, financeOptions, fixedPerMonth, takeFinance, tierUpCheck,
 } from '../core/company';
@@ -40,7 +41,7 @@ function Offer({ kind, kicker, title, line, note, cards }: { kind: string; kicke
   const w = cards.length > 2 ? 182 : 250;
   return (
     <Big cls={'bk co-scene co-' + kind} label={kicker} bg={{ art: RUI.office, pos: '92% 50%', shade: 'linear-gradient(90deg,#120c24f2 0,#120c24b8 46%,#120c2459 75%,#120c2480),linear-gradient(#1a0f3a70,#120c24b0)' }}>
-      <i class="bk-ceo" style={{ ...at(540, 10, 450, 449), backgroundImage: cssUrl(RUI.ceo[done?.stamp ?? 'ask']) }} role="img" aria-label="대표" />
+      <i class="bk-ceo" style={{ ...at(478, 10, 576, 449), ...ceoBg('talk', 576 / 449) }} role="img" aria-label="대표" />
       <p class="bs-chip" style={{ ...at(40, 18), fontSize: fs(14) }}>{kicker}</p>
       <T x={40} y={56} size={28} w={560}>{title}</T>
       <T x={42} y={100} size={17} w={500} weight={700} color="#E9E0FF">{line}</T>

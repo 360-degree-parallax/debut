@@ -190,6 +190,22 @@
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button{padding:0 8px}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled:not(.vn-prev){display:none}
 }
+
+/* 가로 새 장면 그림(1216×832, scene-focus.ts): 자르지 않고 화면 높이에 맞춰 통째로. 남는 양옆은 밤색으로 부드럽게 이어짐.
+   답 줄 화면(.vn-pick)은 위의 오른쪽 자리 규칙을 그대로 씀. */
+.vn.sl.vn-cinema .sl-stage[data-scene-art][data-cut]{mask-image:none}
+.vn.sl.vn-cinema:not(.vn-pick) .sl-stage[data-scene-art][data-cut] .sl-insert{
+  inset:0;width:100%;height:100%;transform:none;translate:none;aspect-ratio:auto;mask-image:none;container-type:size
+}
+.vn.sl.vn-cinema:not(.vn-pick) .sl-stage[data-scene-art][data-cut] .sl-insert .sl-bust{
+  width:100%;height:100%;object-fit:contain;object-position:50% 0;translate:none;
+  --half:min(73.08cqh,50cqw);
+  mask-image:linear-gradient(90deg,transparent calc(50% - var(--half)),#000 calc(50% - var(--half) + 7cqh),#000 calc(50% + var(--half) - 7cqh),transparent calc(50% + var(--half)))
+}
+/* 새 장면 그림은 소품이 아래쪽에 있어 대사 뒤 어둠을 옅게(글은 그림자로 읽힘) */
+.vn.sl.vn-cinema.vn-panel.vn-panel:not(.vn-pick) .sl-stage[data-scene-art][data-cut] .sl-veil.px-fade-bottom{
+  background:linear-gradient(to top,rgb(11 7 24/.9),rgb(11 7 24/.74) var(--vn-ctl),rgb(11 7 24/.56) calc(var(--vn-ctl) + var(--vn-read,var(--px-minh)) * .6),rgb(11 7 24/.24) calc(var(--vn-ctl) + var(--vn-read,var(--px-minh))),rgb(11 7 24/0) calc(var(--vn-ctl) + var(--vn-read,var(--px-minh)) + 48px))
+}
 /* DEC-296 넷이 함께 서는 장면: 윗줄 글 · 단추에 머리가 안 가리게 조금 작게, 조금 아래로 */
 @media (orientation:landscape){
   .vn.sl.vn-cinema .sl-stage[data-crowd] .sl-fig:has(> .sl-bust){height:94%;top:7%}

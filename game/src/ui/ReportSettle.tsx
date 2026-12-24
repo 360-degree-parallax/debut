@@ -19,6 +19,7 @@ import { money, Money, SettleMoney } from './num';
 import { RT, fs, img, man, u } from './report-bits';
 import { BlackLine } from './ReportAttach';
 import { play } from './sfx';
+import { isScene, scenePos } from './scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
@@ -47,7 +48,7 @@ export function ReportSettle({ s, rep, run, chip, foot }: { s: GameState; rep: M
           const wait = !r.done;
           const value = r.done ? (r.paid > 0 ? man(r.paid, true) : RT.carried) : r.result > 0 ? man(r.result, true) : RT.carried;
           return <button key={r.member} class={`rp-btn rp-col${wait ? ' pending' : ''}`} data-member={r.member} onClick={() => { play('tap'); setOpen({ id: r.member, ask: wait }); }}
-            style={{ backgroundImage: `linear-gradient(transparent 46%,${color}66 70%,#120c24f7 94%)${src ? ',' + img(src) : ''}` }}>
+            style={{ backgroundImage: `linear-gradient(transparent 46%,${color}66 70%,#120c24f7 94%)${src ? ',' + img(src) : ''}`, ...(isScene(src) && { backgroundPosition: 'center,' + scenePos(src, 993 / rows.length / 477) }) }}>
             {!src && <span class="rp-noart"><MemberFace id={r.member} size={120} /></span>}
             {wait && flash > 0 && <span key={flash} class="rp-flash" aria-hidden="true" />}
             {r.member === speaker && <span class="rp-bubble" style={{ fontSize: fs(17) }}>{askLineOf(r)}</span>}

@@ -6,8 +6,9 @@ import { playCrowd } from './crowd';
 import { playJingle } from './jingle';
 import type { JingleName } from './jingle-map';
 import { takeArt } from './new-art';
+import { sceneArt } from './scene-art';
 
-const story = (id: string) => 'art/story/' + id + '.webp';
+const story = (id: string) => sceneArt('art/story/' + id + '.webp');
 const photos = {
   debut: [
     ...['home', 'w1-01', 'w1-10', 'w1-16', 'w1-09', 'w1-11', 'debut'].map(story),

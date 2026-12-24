@@ -1,5 +1,6 @@
 // 회의 · 결재 장면 틀(U8): 탭 화면 위 시트 대신 전체 화면 장면 — 배경 그림 + 말하는 사람 한 명(상반신) + 이름표 + 대사 한 칸, 아래에 그 회의의 기존 선택 카드.
 // 회의 로직 · 글은 각 화면 그대로(여기서는 틀만). 배경 · 말하는 사람 배치 = data/meeting-scene.json. 숨김 값은 받지도 않음.
+import { ceoImg } from './ceo-art';
 import { memberImg } from './member-art';
 import { DebutReveal } from './PublicMotion';
 import { useEffect, useRef } from 'preact/hooks';
@@ -49,7 +50,7 @@ export function MeetingScene(p: MeetingSceneProps) {
       {bg && <img class="ms-bg" src={portraitUrl(bg)} alt="" aria-hidden="true" />}
       <div class="ms-veil" aria-hidden="true" />
       <div class="ms-stage">
-        {bust && <img class={`ms-bust ${bust.pixel ? 'is-px' : ''}`} {...memberImg(portraitUrl(bust.src), 'talk')} alt="" aria-hidden="true" />}
+        {bust && <img class={`ms-bust ${bust.pixel ? 'is-px' : ''}`} {...(who === 'ceo' ? ceoImg('talk', 1.15, { aspectRatio: '1.15' }) : memberImg(portraitUrl(bust.src), 'talk'))} alt="" aria-hidden="true" />}
         {p.lineup && <DebutReveal ids={p.lineup}/>}
         {(p.name || p.line) && (
           <div class="ms-say">

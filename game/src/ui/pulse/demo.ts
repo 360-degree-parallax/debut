@@ -41,7 +41,7 @@ export function testStore(): Purchase {
     },
     async original(product) {
       if (product !== 'test_smile' || localStorage.getItem(key) !== '1') throw Error();
-      return img('T04-smile');
+      return img('T04');
     },
   };
 }

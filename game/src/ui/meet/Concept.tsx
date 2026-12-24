@@ -1,5 +1,6 @@
 // 컴백 콘셉트 회의(DEC-218): ① 센터(노래 줄) → ② 콘셉트(시안 YA3x, 뜻이 갈리면 YB3x) → 제작 예산 + 품의 도장 → ③ 타이틀(사선) → ④ 결과 · 공개 일정.
 // 숨김 값(결재 확률 · 신임 · 대표 성향 · 맞음)은 쓰지 않음.
+import { ceoImg } from '../ceo-art';
 import { memberImg, FILL } from '../member-art';
 import { useState } from 'preact/hooks';
 import { budgetView, type BudgetLevel } from '../../core/budget';
@@ -223,7 +224,7 @@ function Conflict({ s, v, run, clash, set, err, setErr }: { s: GameState; v: Con
   );
   return (
     <Stage label="콘셉트 회의" kind="conflict" attrs={{ 'data-step': 'conflict' }} bg={`linear-gradient(#1a0f3a90, #120c24d8), ${art(ROOM.art.office)} 92% 50% / cover`}>
-      <img class="cf-art" src={portraitUrl(bust('ceo'))} alt={FW.roles.ceo} style={{ ...top(-70, 60, 400, 400), filter: 'drop-shadow(0 0 34px #7142ca90)' }} />
+      <img class="cf-art" alt={FW.roles.ceo} {...ceoImg('talk', 1.28, { ...top(-104, 116, 440, 344), filter: 'drop-shadow(0 0 34px #7142ca90)' })} />
       <img class="cf-art" src={memberImg(portraitUrl(bust(fan)), 'chest').src} alt="" style={{ ...top(700, 120, 340, 340), ...memberImg(portraitUrl(bust(fan)), 'chest').style }} />
       {back && <img class="cf-art" src={memberImg(portraitUrl(bust(back)), 'chest').src} alt="" style={{ ...top(604, 180, 280, 280), filter: 'brightness(.92)', ...memberImg(portraitUrl(bust(back)), 'chest').style }} />}
       {other ? card(other, 292, 50, 200, 236, -5, false, '50% 40%') : null}
@@ -251,7 +252,7 @@ function Conflict({ s, v, run, clash, set, err, setErr }: { s: GameState; v: Con
 function Stamped({ stamp, close }: { stamp: { kind: StampKind; lines: string[] }; close: () => void }) {
   return (
     <Stage label="콘셉트 회의" kind="stamp" attrs={{ 'data-step': 'stamp', 'data-stamp': stamp.kind }} bg={`linear-gradient(#120c24a0, #120c24f0), ${art(ROOM.art.office)} 92% 50% / cover`}>
-      <img class="cf-art" src={portraitUrl(bust('ceo'))} alt={FW.roles.ceo} style={top(586, 56, 403, 403)} />
+      <img class="cf-art" alt={FW.roles.ceo} {...ceoImg('talk', 1.28, top(530, 56, 516, 403))} />
       <div style={top(180, 92, 140, 140)}><Stamp kind={stamp.kind}>{W.stamp[stamp.kind]}</Stamp></div>
       <div class="cf-fade" style={{ position: 'absolute', height: px(159) }} />
       <div class="bd-memo" style={low(60, 290, 150, 640)}>{stamp.lines.map((l, i) => <p key={i}>{say(l)}</p>)}</div>

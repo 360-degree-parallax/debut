@@ -1,5 +1,6 @@
 // DEC-238 「일정과 보고」 (확정 시안 A): 색이 차는 네 사람 · 다음 평가 · 인기 별 · 12주 길. 1주차부터 데뷔 전까지 같은 화면.
 // 자리 값은 확정 시안(993×459)의 좌표. 데뷔 뒤에는 같은 뼈대에 통과선 없이 이번 달 28일 길.
+import {ceoImg} from '../ceo-art';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
@@ -20,10 +21,8 @@ import {memberBg} from '../member-art';
 import {lineBust} from '../vn-expression';
 import {T,at,fill,num,given,color,img} from './common';
 import {OFFICE_BG} from '../new-art';
-import REPORT_UI from '../../../data/report-ui.json';
 import './plan.css';
 
-const CEO=REPORT_UI.ceo;
 
 const P=T.plan;
 /** 포스터: 위 80 · 높이 238, 통과선은 y=106(바닥 318에서 212 위) */
@@ -137,7 +136,7 @@ export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;ope
     </>}
     {sheet&&<div class="tr-sheet pl-report" data-tr-sheet="report" role="dialog" aria-label={fill(P.reportTitle,{n:sheet.rep.month})}>
       <i class="pl-rep-bg" style={{backgroundImage:`url("${portraitUrl(OFFICE_BG)}")`}}/>
-      <img class="pl-rep-ceo" src={portraitUrl(rep?.pass===false?CEO.hold:CEO.ok)} alt="" decoding="async"/>
+      <img class="pl-rep-ceo" {...ceoImg('talk',1.28)} alt=""/>
       <div class="tr-sheet-head"><h3>{fill(P.reportTitle,{n:sheet.rep.month})}</h3><button type="button" onClick={()=>openRep(null)}>{P.close}</button></div>
       <div class="tr-scroll">
         {sheet.sent&&<>

@@ -22,6 +22,7 @@ import { play } from './sfx';
 import { vnBust } from './vn-art';
 import { memberColor } from './vn-logic';
 import './birthday.css';
+import { isScene, scenePos } from './scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Noon = { sub: string; say: string; board?: string; pill?: { from: string; text: string }; choices: { label: string; reply: string; photo: string }[] };
@@ -106,8 +107,8 @@ function Noonday({ s, p, run, done }: { s: GameState; p: PartyState; run: Run; d
   const fans = debuted(s), n = CAST[p.id]!.noon[fans ? 'after' : 'before'];
   const picked = p.noon === undefined ? undefined : n.choices[p.noon];
   return <>
-    <figure class={'bd-board' + (fans ? '' : ' paper')} style={at(50, 34, 560, 320, -2)}>
-      <i style={art(cake(p.id), '50% 22%')} />
+    <figure class={'bd-board' + (fans ? '' : ' paper')} style={isScene(cake(p.id)) ? at(96, 34, 468, 320, -2) : at(50, 34, 560, 320, -2)}>
+      <i style={art(cake(p.id), scenePos(cake(p.id), 468 / 320, '50% 22%'))} />
       <figcaption><b style={fs(34)}>{fans ? UI.boardFan[p.id as 'T01'] : n.board}</b><span style={fs(18)}>{fans ? UI.boardFanSub : UI.boardSub}</span></figcaption>
     </figure>
     <p class="bd-clock" style={{ ...at(664, 32), ...fs(54) }}>14:00</p>
@@ -125,7 +126,7 @@ function Evening({ s, p, keep }: { s: GameState; p: PartyState; keep: () => void
   const cards: { time: string; cap: string; bg: string; who?: string; pos?: string }[] = [
     { time: '00:00', cap: midnightNote(p), bg: DORM, who: p.id },
     ...(p.noon === undefined ? [] : [{ time: '14:00', cap: noon.choices[p.noon]!.photo, bg: fans ? ROOF : ROOM, who: p.id }]),
-    { time: '20:00', cap: UI.cake, bg: cake(p.id), pos: '74% 94%' },
+    { time: '20:00', cap: UI.cake, bg: cake(p.id), pos: scenePos(cake(p.id), 130 / 186, '74% 94%') },
   ];
   const left = cards.length === 3 ? 570 : 637;
   return <>
@@ -183,12 +184,12 @@ export function Birthday({ s, run }: { s: GameState; run: Run }) {
   const night = open === 'eve';
   const fans = debuted(s);
   return <Full kind="birthday" label={fill(open === 'eve' ? UI.until : UI.day, { 이름: nameOf(s, p.id) })}
-    bg={night ? DORM : open === 'noon' ? (fans ? ROOF : ROOM) : cake(p.id)} pos={night ? '50% 20%' : '50% 40%'}
+    bg={night ? DORM : open === 'noon' ? (fans ? ROOF : ROOM) : cake(p.id)} pos={night ? '50% 20%' : open === 'evening' ? scenePos(cake(p.id), 2, '50% 40%') : '50% 40%'}
     shade={night ? (p.sent ? 'linear-gradient(90deg,#120c2420,#120c2460 50%,#120c24d8)' : 'linear-gradient(#120c24a0,#1a124070 40%,#120c24f0)')
       : open === 'noon' ? 'linear-gradient(#120c2470,#1a124070 40%,#120c24f0)' : '#120c24c8'}
     over={<>
       {night && p.sent && !!bust(p.id) && <img class="bd-bust" alt="" {...memberImg(src(bust(p.id)!), 'arms')} />}
-      {open === 'evening' && <i class="bd-art" style={art(cake(p.id), '50% 30%')} />}
+      {open === 'evening' && <i class="bd-art" style={art(cake(p.id), scenePos(cake(p.id), 1.25, '50% 30%'))} />}
       {((night && p.sent) || open === 'evening') && <Confetti n={night ? 16 : 22} />}
       {fx && <Lights plan={fx.plan} done={() => { setFx(undefined); fx.then?.(); }} />}
     </>}>

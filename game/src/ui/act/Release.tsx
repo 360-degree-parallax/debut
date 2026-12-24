@@ -1,6 +1,7 @@
 // DEC-220 ③ 공개된 날: 고른 일이 세상에 나온 날 한 번. 성과에 따라 거리 화면 · 화면 · 매장 포스터.
 import { releaseScene, seeRelease, SCENES } from '../../core/activity-scenes';
 import { requestShell } from '../shell-nav';
+import { sceneArt } from '../scene-art';
 import type { GameState } from '../../core/model';
 import { Stage, Txt, Btn, Num, at, fs, art, signed, jobCard, Shot } from './kit';
 
@@ -14,7 +15,7 @@ export function Release({ s, run }: { s: GameState; run: Run }) {
   const [x, y, w, h] = SIZE[r.tier];
   const image = jobCard(r.job, r.member);
   const see = () => run((g) => seeRelease(g, r.key));
-  return <Stage kind={'release tier-' + r.tier} label={R.title[r.job]} bg="art/story/w10.webp" shade="linear-gradient(#120c24b0,#120c24ec)" pos="50% 40%">
+  return <Stage kind={'release tier-' + r.tier} label={R.title[r.job]} bg={sceneArt('art/story/w10.webp')} shade="linear-gradient(#120c24b0,#120c24ec)" pos="50% 40%">
     <Txt x={36} y={34} w={250} size={36}>{R.title[r.job]}</Txt>
     <Txt x={38} y={178} w={240} size={18} soft>{r.name}</Txt>
     <div class="ax-screen-frame" role="img" aria-label={r.name} style={{ ...at(x, y, w, h, r.tier === 'quiet' ? 2 : -1.5), ...art(image, '50% 16%') }} />

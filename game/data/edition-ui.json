@@ -107,7 +107,8 @@
         "title": "멤버 이야기",
         "sub": "생일과 둘만의 대화",
         "art": "art/story/bday-T03.webp",
-        "pos": "50% 18%"
+        "pos": "50% 0%",
+        "whole": true
       },
       {
         "title": "더 큰 활동",

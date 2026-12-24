@@ -6,6 +6,7 @@ import { SCENES } from '../../core/activity-scenes';
 import type { GameState } from '../../core/model';
 import { rookieWin } from '../milestones';
 import { RookieStage } from '../Milestones';
+import { sceneArt } from '../scene-art';
 import { colorOf } from '../WeekBlocks';
 import { vnBust } from '../vn-art';
 import { standArt } from '../new-art';
@@ -38,14 +39,14 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
   const title = e.a.award;
   const nextBtn = <Btn x={720} y={384} w={240} onClick={next}>{last ? T.close : T.next}</Btn>;
   const again = rookie && e.prize === rookie.prize && title === rookie.award && <RookieStage {...rookie} group={s.group.name} />;
-  if (e.short) return <Stage kind="award act-award" label={title} bg="art/story/w104.webp" shade="linear-gradient(#0d0819d8,#120c24f0)" pos="50% 24%">
+  if (e.short) return <Stage kind="award act-award" label={title} bg={sceneArt('art/story/w104.webp')} shade="linear-gradient(#0d0819d8,#120c24f0)" pos="50% 24%">
     <Txt x={0} y={150} w={993} size={34} center>{title}</Txt>
     <Txt x={0} y={214} w={993} size={20} soft center>{T.none}</Txt>
     {nextBtn}
   </Stage>;
   if (step === 'envelope') {
     const open = () => setStep('result');
-    return <Stage kind="award act-award" label={title} bg="art/story/w104.webp" shade="linear-gradient(#0d0819c8,#120c24e6)" pos="50% 24%">
+    return <Stage kind="award act-award" label={title} bg={sceneArt('art/story/w104.webp')} shade="linear-gradient(#0d0819c8,#120c24e6)" pos="50% 24%">
       {/* 상 이름은 봉투를 연 뒤에만(미리 적으면 결과가 보임) */}
       <Txt x={0} y={30} w={993} size={38} center>{title}</Txt>
       <button type="button" class="ax-envelope" aria-label={T.open} style={{ ...at(300, 112, 393, 250), ...(drag ? { translate: `${drag}px 0` } : {}) }}
@@ -68,7 +69,7 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
   });
   const rival = [...(s.activity?.ranks ?? [])].reverse().flatMap((r) => r.podium ?? []).find((t) => !t.us)?.name ?? T.other;
   const replies = e.prize ? T.winReply : T.loseReply;
-  return <Stage kind={'award act-award ' + (e.prize ? 'win' : 'lose')} label={title} bg={e.prize ? 'art/story/monthly-great.webp' : 'art/story/w104.webp'} pos="30% 24%"
+  return <Stage kind={'award act-award ' + (e.prize ? 'win' : 'lose')} label={title} bg={sceneArt(e.prize ? 'art/story/monthly-great.webp' : 'art/story/w104.webp')} pos="30% 24%"
     shade={e.prize ? 'linear-gradient(90deg,transparent 30%,#120c24e0 66%),linear-gradient(transparent 60%,#120c24d8)' : 'linear-gradient(#0d0819c8,#120c24ee)'} over={again}>
     <Txt x={36} y={24} w={500} size={e.prize ? 52 : 34}>{e.prize ?? rival}</Txt>
     <Txt x={38} y={e.prize ? 102 : 80} w={480} size={18} soft>{e.prize ? title : T.called.replace('{상}', title)}</Txt>
