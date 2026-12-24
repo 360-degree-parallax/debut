@@ -28,6 +28,8 @@
   /* 고른 것: 늘 보라, 얇은 밝은 테두리(DEC-271) */
   --px-pick-bg: linear-gradient(#8a55f2, #4d25a6);
   --px-pick-edge: #c9b2ff;
+  /* 배경 위 글의 1px 어두운 테(HOME · TEAM) */
+  --px-outline: 1px 0 var(--px-ink), -1px 0 var(--px-ink), 0 1px var(--px-ink), 0 -1px var(--px-ink), 1px 1px var(--px-ink), 2px 2px var(--px-ink);
   /* 계단 모서리(한 칸 2px) */
   --px-step: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0,
     calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
@@ -80,3 +82,15 @@
 .vn.sl.vn-cinema.eval-cinema .sl-base .vn-chwrap .evs-primary{background:var(--px-pick-bg);box-shadow:inset 0 2px 0 var(--px-pick-edge)}
 .vn.sl.vn-cinema.eval-cinema .sl-base .vn-chwrap :is(.evs-bar,.evs-details,.evs-stamp){border-radius:0;clip-path:var(--px-step)}
 .vn.sl.vn-cinema.eval-cinema .sl-base :is(.sl-controls,.vn-chwrap) button:focus-visible{outline:2px solid var(--px-pick-edge);outline-offset:-6px}
+
+/* ── SD 얼굴 칸 · 칸 막대 · 등급 칸(DEC-259) ── */
+.px-face{position:relative;display:block;width:var(--px-face,44px);height:var(--px-face,44px);box-sizing:border-box;margin:0;border:3px solid var(--px-ink);outline:2px solid var(--px-lilac);outline-offset:-3px}
+.px-face.on{outline-color:var(--px-mint);outline-width:3px}
+.px-face>i{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background-size:100% 100%;image-rendering:pixelated}
+.px-face>i .fcrop{width:100%!important;height:100%!important}
+.px-face>img{position:absolute;inset:auto auto -1px 50%!important;width:118%;height:118%!important;max-width:none;max-height:none!important;translate:-50% 0;z-index:1;pointer-events:none;mask:none!important;-webkit-mask:none!important;filter:none!important;opacity:1!important}
+.px-cells{display:block;flex:none;max-width:none}
+.px-grade{display:inline-block;vertical-align:middle;flex:none;margin:0 0 0 4px}
+.px-stat{display:grid;justify-items:center;gap:2px}
+.px-stat em{display:grid;place-items:center;width:48px;height:36px;box-sizing:border-box;border:2px solid var(--px-mint);background:#1b1235;clip-path:var(--px-step);font:600 17px/1 var(--px-ui-font,var(--px-font));font-style:normal;color:#fff;text-shadow:none}
+.px-stat.low em{border-color:#ffb3b3;color:#ffb3b3}

@@ -73,15 +73,8 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 .wrap.app .sun .sun-chips button{min-height:44px;min-width:0;padding:0 14px;border:0;border-radius:14px;background:#1b1235f0;box-shadow:0 0 0 1.2px var(--fl-coral);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .wrap.app .sun .sun-chips button.more{flex:none;box-shadow:0 0 0 1.2px #ffffff45}
 
-/* 네 얼굴 + 체력 고리 · 실행 단추 */
+/* 네 얼굴 + 체력 칸(모양은 home-px.css) · 실행 단추 */
 .wrap.app .sun .sun-faces{position:absolute;z-index:11;left:42.9%;bottom:13.3%;margin:0;padding:0;list-style:none;display:flex;gap:calc(10 * var(--u))}
-.wrap.app .sun .sun-faces button{display:grid;place-items:center;width:max(44px,calc(52 * var(--u)));height:max(44px,calc(52 * var(--u)));min-height:0;padding:max(3px,calc(4 * var(--u)));border:0;border-radius:50%;
-  background:conic-gradient(var(--fl-mint) var(--v),#3b3155 0);box-shadow:none;transition:box-shadow .3s,filter .3s}
-.wrap.app .sun .sun-faces button.low{background:conic-gradient(#ffb3b3 var(--v),#3b3155 0)}
-.sun-faces button>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 2px #120c24;background:color-mix(in srgb,var(--c) 33%,#120c24)}
-.wrap.app .sun .sun-faces .fcrop{width:calc(100% - 4px)!important;height:calc(100% - 4px)!important;filter:brightness(.72)}
-.wrap.app .sun .sun-faces button.on .fcrop{filter:none}
-.wrap.app .sun .sun-faces button.on{box-shadow:0 0 22px var(--c),0 0 8px var(--c)}
 .wrap.app .sun .arc-go.sun-go{right:max(7.2%,var(--game-right,0px));left:auto;bottom:13.3%;width:auto;min-width:max(120px,calc(172 * var(--u)));max-width:34%;height:max(44px,calc(48 * var(--u)));margin:0;padding:0 14px;line-height:1.2;white-space:nowrap}
 /* 해는 앞에 선 사람 머리 위로(시안 HC1) */
 .wrap.app .sun .sun-orb{z-index:8;pointer-events:none}

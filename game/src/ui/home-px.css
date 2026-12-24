@@ -1,0 +1,104 @@
+/* HOME 픽셀 재질(DEC-259, 확정 시안 C-05). 아침 · 낮 · 저녁 · 밤 · 회사 일정 날 · 출발 창이 함께 씀.
+   글꼴 · 굵기 · 단추는 px-btn.css(프리텐다드 500 · 600). 1040 배치에서 21 / 17 / 31. */
+.wrap.app .arc{--font-ko:var(--px-ui-font);--font-display:var(--px-ui-font)}
+.wrap.app .arc,.wrap.app .arc *{font-family:var(--px-ui-font)!important;letter-spacing:var(--px-track)!important}
+/* 밤 화면은 버튼이 캔버스 밖에 있어 .arc에도 크기를 둠 */
+.wrap.app .arc,.wrap.app .arc-canvas{--pxl:21px;--pxm:17px;--pxx:31px}
+@container (max-width:900px){.wrap.app .arc-canvas{--pxl:19px;--pxm:16px;--pxx:27px}}
+@container (max-height:300px){.wrap.app .arc-canvas{--pxl:18px;--pxm:16px;--pxx:21px}}
+.wrap.app .arc :is(b,strong,p,span,small,time,h2,em,li,button){text-shadow:var(--px-ui-shadow)!important}
+
+/* 하늘 · 구름 · 별 · 해 · 길 */
+.arc-back:is(.sky-dawn,.sky-morn,.sky-noon,.sky-dusk,.sky-night){background:0 0/100% 100% no-repeat;image-rendering:pixelated}
+.arc-back.sky-dawn{background-image:url('/ui/px-sky-dawn.webp')}
+.arc-back.sky-morn{background-image:url('/ui/px-sky-morn.webp')}
+.arc-back.sky-noon{background-image:url('/ui/px-sky-noon.webp')}
+.arc-back.sky-dusk{background-image:url('/ui/px-sky-dusk.webp')}
+.arc-back.sky-night{background-image:url('/ui/px-sky-night.webp')}
+.arc-back::before,.wrap.app .sun .arc-back::after{display:none}
+.arc-cloud,.arc-star{position:absolute;display:block;background:0 0/100% 100% no-repeat;image-rendering:pixelated;opacity:.75}
+.arc-star{width:4px;height:4px;background:#fff}
+.arc-ray{inset:auto;left:var(--x);top:var(--y);width:264px;height:264px;translate:-50% -50%;background:var(--px-ray) 0 0/100% 100% no-repeat;mix-blend-mode:normal;opacity:1;image-rendering:pixelated}
+.sky-dawn .arc-ray,.sky-night .arc-ray{background:var(--px-ray) 0 0/100% 100% no-repeat;opacity:1}
+.sky-night .arc-ray{filter:hue-rotate(225deg)}
+.arc-beam{display:none}
+.wrap.app .arc .arc-orb,.wrap.app .sun .arc-orb{width:calc(48 * var(--u));border-radius:0;box-shadow:none;background:url('/ui/px-orb-day.webp') center/100% 100% no-repeat;image-rendering:pixelated}
+.wrap.app .arc .arc-orb.o-dawn{background-image:url('/ui/px-orb-dawn.webp')}
+.wrap.app .arc .arc-orb.moon{width:calc(44 * var(--u));background-image:url('/ui/px-orb-moon.webp')}
+.arc-node{border-radius:0;width:calc(12 * var(--u));box-shadow:0 0 0 2px var(--px-ink)}
+.arc-node.on{background:var(--fl-mint)}
+/* 칸 그림 아래의 점 띠 */
+.arc-dome:is(.sh-bot,.sh-room,.sh-night,.sh-night2)::after{content:'';position:absolute;left:0;right:0;top:42%;height:30%;background:var(--px-band) 0 0/16px 100% repeat-x;image-rendering:pixelated;pointer-events:none}
+
+/* 메뉴 · 머리 줄 */
+.arc-menu i{border-radius:0;box-shadow:0 2px 0 var(--px-ink)}
+.wrap.app .sun .sun-day b{font-size:var(--pxl);font-weight:var(--px-w-strong)}
+.wrap.app .sun .sun-day small,.wrap.app .sun .sun-act,.wrap.app .sun .sun-top>.sun-money,.wrap.app .sun .sun-top>.sun-dday,.wrap.app .sun .sun-half{font-size:var(--pxm);font-weight:var(--px-w-text)}
+.wrap.app .sun .sun-dday b,.wrap.app .arc-dday b{font-size:var(--pxm);font-weight:var(--px-w-text)}
+.wrap.app .arc-dday{font-size:var(--pxm)}
+
+/* 두 일정은 같은 줄: 시각 / 제목 / 설명 */
+.wrap.app .sun .sun-seq.am,.wrap.app .sun .sun-seq.pm,.wrap.app .sun.has-line .sun-seq.pm{top:44.8%}
+.wrap.app .sun .sun-seq time,.wrap.app .arc-seq time,.wrap.app .arc .arc-empty time,.wrap.app .arc-next time{font-size:var(--pxl);font-weight:var(--px-w-text);line-height:1.25;height:auto}
+.wrap.app .sun .sun-seq b,.wrap.app .arc-seq b{font-size:var(--pxx);font-weight:var(--px-w-strong);line-height:1.35}
+.wrap.app .sun .sun-seq b.long,.wrap.app .arc-seq b.long{font-size:var(--pxl)}
+.wrap.app .sun .sun-seq span,.wrap.app .arc-seq span{font-size:var(--pxm);font-weight:var(--px-w-text)}
+.wrap.app .sun .sun-seq em{font-size:var(--pxl);font-weight:var(--px-w-strong)}
+
+/* 단추 · 고른 탭의 바탕과 테두리는 px-btn.css 한 곳. 여기는 글 크기만. */
+.wrap.app .arc :is(.arc-go,.sun-chips button,.arc-chip,.arc-note,.sun-bubble){font-weight:var(--px-w-text);font-size:var(--pxm)}
+.wrap.app .arc button.arc-go,.wrap.app .arc button.arc-go.sun-go{font-size:var(--pxm);font-weight:var(--px-w-strong)}
+.wrap.app .arc .arc-go:focus-visible,.wrap.app .arc .sun-chips button:focus-visible{outline:2px solid var(--px-pick-edge);outline-offset:2px}
+.sun-dot{border-radius:0;box-shadow:0 0 0 2px var(--px-ink)}
+
+/* 멤버 줄: SD 칸 + 체력 다섯 칸 */
+.wrap.app .sun .sun-faces{left:50%;bottom:12.55%;gap:max(2px,calc(7 * var(--u)))}
+.wrap.app .sun .sun-faces button,.wrap.app .sun .sun-faces button.low,.wrap.app .sun .sun-faces button.on{display:grid;justify-items:center;align-content:start;gap:0;width:54px;height:70px;min-width:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:none}
+.wrap.app .sun .sun-faces button:focus-visible{outline:2px solid var(--fl-mint)}
+.wrap.app .sun .sun-faces .px-face{--px-face:54px}
+.wrap.app .sun .sun-faces .px-cells{margin-top:2px}
+.wrap.app .arc-stamina .px-face{--px-face:40px}
+.arc-stamina b{font-weight:var(--px-w-text);font-size:var(--pxm)}
+/* 앞에 선 사람은 시안만큼 왼쪽 */
+.sun-bust.fresh{left:calc(16.1% - 230 * var(--u))}
+
+/* 고르기 카드 */
+.wrap.app .arc button.arc-card{border-radius:0;box-shadow:inset 0 0 0 1px #8570c4}
+.wrap.app .arc button.arc-card:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px var(--px-pick-edge)}
+
+/* 창 */
+.wrap.app .arc dialog.sun-sheet,.wrap.app .arc .arc-talk,.wrap.app .arc .sun-sheet button{border-radius:0}
+.sun-auto{border-radius:0}
+
+/* 좁은 가로폰(844 · 720): 일정 글은 칩 위에, 얼굴 줄은 시작 버튼 왼쪽에 */
+@container (max-width:900px) and (min-height:301px){
+  .wrap.app .sun .sun-seq.am,.wrap.app .sun .sun-seq.pm,.wrap.app .sun.has-line .sun-seq.pm{top:39%}
+  .wrap.app .sun .sun-seq.am{max-width:none}
+  .wrap.app .sun .sun-line{bottom:28.5%}
+  .wrap.app .arc .arc-card .w{-webkit-line-clamp:1}
+  .wrap.app .arc .arc-chip.arc-more{font-size:16px;padding:0 6px}
+  .wrap.app .sun .sun-faces{left:42.5%;gap:3px}
+  .wrap.app .sun .sun-faces button,.wrap.app .sun .sun-faces button.low,.wrap.app .sun .sun-faces button.on{width:48px;height:64px}
+  .wrap.app .sun .sun-faces .px-face{--px-face:48px}
+  .wrap.app .sun .sun-faces .px-cells{width:48px;height:auto}
+}
+
+/* 아주 낮은 화면 */
+@container (max-height:300px){
+  .wrap.app .sun.sun-home .sun-seq.am,.wrap.app .sun .sun-seq.pm,.wrap.app .sun.has-line .sun-seq.pm{top:49%}
+  .wrap.app .sun .sun-faces{left:35.5%;gap:0}
+  .wrap.app .sun .sun-faces button,.wrap.app .sun .sun-faces button.low,.wrap.app .sun .sun-faces button.on{width:44px;height:56px}
+  .wrap.app .sun .sun-faces .px-face{--px-face:40px}
+  .wrap.app .sun .sun-faces .px-cells{width:44px;height:auto}
+}
+
+/* 아래 탭바: 모든 탭이 같은 도트 글꼴 · 아이콘 */
+.wrap.app>nav.mtabs{border-top:2px solid #2b2244!important;background:var(--px-ink)!important}
+.wrap.app>nav.mtabs button{font:var(--px-w-text) 16px/1.2 var(--px-ui-font)!important;letter-spacing:var(--px-track)!important;border-radius:0}
+.wrap.app>nav.mtabs button .mt-ico{display:inline-block;width:18px;height:18px;margin:0 6px 0 0;vertical-align:-3px;shape-rendering:crispEdges}
+.wrap.app>nav.mtabs button.on,.wrap.app>nav.mtabs button[aria-current]{box-shadow:none!important}
+.wrap.app>nav.mtabs :is(button::before,button::after,.bn,.bd){border-radius:0!important;filter:none}
+@media (max-width:900px){.wrap.app>nav.mtabs button{font-size:14px!important}}
+
+/* 밤의 알림 줄 */
+.wrap.app .df.sun-night>.sun-todo>li>button,.wrap.app .df.sun-night>.sun-todo>li>button.more{font-weight:var(--px-w-text);font-size:var(--pxm,17px)}

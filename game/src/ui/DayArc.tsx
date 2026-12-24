@@ -4,6 +4,7 @@
 import { MemberScreen, standing, type Standing } from './member-art';
 import { People } from './People';
 import { sides as sidesClip, stand, type Stand } from './day-arc-stand';
+import { PxCells, PxFace, dotTile } from './pixel';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { activityArtFile, activityArt } from '../core/activity-art';
@@ -41,7 +42,7 @@ import { requestShell } from './shell-nav';
 import { colorOf } from './WeekBlocks';
 import type { CardRow } from './CardBoard';
 import {
-  ARC_TEXT as T, H, W, askSlots, ay, clockOf, dome, hourOf, px, py, rankToday, roadPoints, runHour, showOf, skyOf, slotTime, topLine, tx, type Sky,
+  ARC_TEXT as T, H, W, askSlots, ay, clockOf, dome, hourOf, px, py, rankToday, runHour, showOf, skyOf, slotTime, topLine, tx, pxCut, pxRoad, type Sky,
 } from './day-arc-view';
 import './day-arc.css';
 
@@ -84,7 +85,23 @@ function taskArt(s: GameState, task: string | undefined, approach: string | null
 }
 
 // ── 바탕 그림 ────────────────────────────────────────────
-const CLOUDS = [[330, 52, 90, 8, .3], [390, 40, 50, 7, .28], [700, 26, 110, 7, .22], [780, 60, 70, 7, .2], [860, 96, 60, 6, .22], [150, 112, 60, 6, .18]] as const;
+/** 점 구름 셋: [x, y, 폭(점), 높이(점), 색] */
+const CLOUDS = [[330, 14, 46, 15, '#ffcdbb'], [560, 34, 54, 16, '#d9b9ff'], [850, 64, 44, 13, '#a99bff']] as const;
+/** 해 둘레의 점 빛 · 칸 그림 아래의 점 띠(CSS 변수로 한 번만 넘김) */
+const PX_VARS = {
+  '--px-ray': dotTile(132, 132, '#ffd9a0', (x, y) => (1 - Math.hypot(x - 65.5, y - 65.5) / 66) * .7),
+  '--px-band': dotTile(8, 72, '#120c24', (_, y) => .5 * Math.sin(Math.PI * y / 72)),
+};
+const cloudCache = new Map<string, string>();
+function cloudArt(w: number, h: number, c: string): string {
+  const key = `${w}:${c}`;
+  return cloudCache.get(key) ?? cloudCache.set(key, dotTile(w, h, c, (x, y) => {
+    if (y > h * .82) return 0;
+    let d = 0;
+    for (const [a, b, r] of [[.3, .62, .26], [.52, .42, .3], [.74, .64, .22]]) d = Math.max(d, 1 - Math.hypot((x / w - a!) / r!, (y / h - b!) / (r! * 2.1)));
+    return d * 2.2;
+  })).get(key)!;
+}
 /** 별은 모양만 흩뜨림(게임 난수와 무관). */
 const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, y: 6 + (i * 71) % 114, r: .8 + (i * 7 % 15) / 10, o: .4 + (i * 11 % 6) / 10 }));
 
@@ -96,19 +113,18 @@ export function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slan
   sky: Sky; stars?: boolean; orb: number; moon?: boolean; ray?: boolean; white: number; mint?: [number, number]; node?: { x: number; on: boolean }; cuts: number[]; slant?: number; children: ComponentChildren; men?: ComponentChildren;
 }) {
   const at = { left: px(orb), top: py(ay(orb)) };
-  return <div class={`arc-back sky-${sky}`} aria-hidden="true">
-    <svg class="arc-svg arc-clouds" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-      {CLOUDS.map(([cx, cy, rx, ry, o]) => <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} opacity={o} />)}
-      {stars && STARS.map((p, i) => <ellipse key={i} class="arc-star" cx={p.x} cy={p.y} rx={p.r} ry={p.r} opacity={p.o} />)}
-    </svg>
+  return <div class={`arc-back sky-${sky}`} style={PX_VARS} aria-hidden="true">
+    {CLOUDS.map(([x, y, w, h, c]) => <i key={x} class="arc-cloud" style={{ left: px(x), top: py(y), width: px(w * 2), height: py(h * 2), backgroundImage: cloudArt(w, h, c) }} />)}
+    {stars && STARS.map((p, i) => <i key={i} class="arc-star" style={{ left: px(p.x), top: py(p.y), opacity: p.o }} />)}
     {children}
     {ray && <><div class="arc-ray" style={{ '--x': px(orb), '--y': py(ay(orb)) }} />
       <svg class="arc-svg arc-beam" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">{[[90, 46], [230, 62], [390, 70]].map(([d, w]) => <path key={d} d={`M${orb} ${ay(orb)}L${orb + d! - w!} 470H${orb + d! + w!}Z`} />)}</svg></>}
-    <svg class="arc-svg arc-lines" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
-      {cuts.map((x) => <line key={x} class="arc-cut" x1={x} y1={ay(x)} x2={x - slant} y2={H} />)}
-      <polyline class="arc-road dots" points={roadPoints()} />
-      {mint && mint[1] > mint[0] && <polyline class="arc-road mint" points={roadPoints(mint[0], mint[1])} />}
-      <polyline class="arc-road past" points={roadPoints(0, white)} />
+    <svg class="arc-svg arc-lines" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" shape-rendering="crispEdges">
+      {cuts.map((x) => <g key={x}><path class="arc-shade" d={pxCut(x, slant)} transform="translate(2 0)" /><path class="arc-cut" d={pxCut(x, slant)} /></g>)}
+      <path class="arc-road dots" d={pxRoad(0, W, 4, [4, 8])} />
+      <path class="arc-shade" d={pxRoad(0, mint ? Math.max(white, mint[1]) : white, 4)} transform="translate(0 3)" />
+      {mint && mint[1] > mint[0] && <path class="arc-road mint" d={pxRoad(mint[0], mint[1], 4)} />}
+      <path class="arc-road past" d={pxRoad(0, white, 4)} />
     </svg>
     {node && <i class={`arc-node ${node.on ? 'on' : ''}`} style={{ left: px(node.x), top: py(ay(node.x)) }} />}
     <i class={`arc-orb ${moon ? 'moon' : ''} o-${sky}`} style={at} />
@@ -134,7 +150,7 @@ const Title = ({ x, y, time, name, sub, long }: { x: number; y: number; time: st
   </div>;
 function Stamina({ s }: { s: GameState }) {
   return <ul class="arc-stamina" aria-label="멤버 체력">{s.members.map((m) => { const v = Math.round(m.state.stamina); return <li key={m.id} class={v < R.studio.lowStamina ? 'low' : ''} aria-label={`${m.name} 체력 ${v}`}>
-    <i style={{ '--v': `${v * 3.6}deg` }}><FaceCrop id={m.id} size={40} round /></i><b>{v}</b>
+    <PxFace id={m.id} /><PxCells v={v / 100} low={v < R.studio.lowStamina} /><b>{v}</b>
   </li>; })}</ul>;
 }
 

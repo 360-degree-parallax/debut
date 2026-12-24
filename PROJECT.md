@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-24 · Claude · HOME · TEAM을 픽셀 디더링으로 ([DEC-259](06-decisions/decision-log.md)) · 배치 · 글 · 규칙은 그대로. 해 · 길 · 하늘은 점, 얼굴은 SD 도트 칸, 게이지는 칸, 글꼴은 프리텐다드, 버튼은 밑줄(DEC-283 · 284).
+
 2026-12-24 · Claude · VN 대화 창을 선 · 상자 없는 그러데이션으로 ([DEC-270](06-decisions/decision-log.md)) · 말하는 멤버 색이 왼쪽 아래에서 번짐. 고른 답은 늘 보라.
 
 2026-12-24 · Claude · VN 선택지를 「떠오르는 답」으로 ([DEC-263](06-decisions/decision-log.md)) · 답은 대사 판 위 왼쪽에 쌓이고 그림은 비켜섬. 누르면 불, 밀면 따라가고 떼면 고름.

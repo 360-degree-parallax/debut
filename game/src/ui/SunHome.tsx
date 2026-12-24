@@ -17,12 +17,12 @@ import { STAGE_TEXT, weekBoard } from '../core/stage-day';
 import { cssUrl, portraitUrl } from './Face';
 import { MemberScreen, memberBg, memberImg, standing } from './member-art';
 import { FaceCrop } from './DayParts';
+import { PxCells, PxFace } from './pixel';
 import { PRACTICE_BG } from './new-art';
 import { Back, Panel, codeArt, roomArt, type Art } from './DayArc';
 import { W, ay, px, py, skyOf, topLine, tx, dome } from './day-arc-view';
 import { peopleOf, pickArt } from './day-arc-art';
 import { outfitArt } from './wear';
-import { colorOf } from './WeekBlocks';
 import { Sheet } from './kit';
 import { requestShell, useShellRequest } from './shell-nav';
 import { urgentLine } from './home-chips';
@@ -95,8 +95,8 @@ function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id:
   return <ul class="sun-faces" aria-label={`멤버 ${T.stamina}`}>{s.members.map((m) => {
     const v = Math.round(m.state.stamina);
     return <li key={m.id}><button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
-      style={{ '--c': colorOf(m.id), '--v': `${v * 3.6}deg` }} aria-pressed={m.id === front} aria-label={`${m.name} ${T.stamina} ${v}`} onClick={() => onPick(m.id)}>
-      <span><FaceCrop id={m.id} size={44} round /></span></button></li>;
+      aria-pressed={m.id === front} aria-label={`${m.name} ${T.stamina} ${v}`} onClick={() => onPick(m.id)}>
+      <PxFace id={m.id} on={m.id === front} /><PxCells v={v / 100} w={4} low={v < R.studio.lowStamina} /></button></li>;
   })}</ul>;
 }
 
