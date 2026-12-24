@@ -216,12 +216,6 @@
   .sl [data-cut="04-tape"] .sl-veil {background:linear-gradient(#0009,transparent 30%,transparent 88%,#111113)}
 }
 
-/* 눈과 입도 같은 상하 이동을 받도록 원화와 한 칸에 겹친다. */
-.sl-animated-bust {position:relative}
-.sl-animated-bust > img,.sl-face-detail {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sl-animated-bust > img {image-rendering:pixelated}
-.sl-animated-bust > img:not([data-ready]) + .sl-face-detail {visibility:hidden}
-
 /* Week 2 square inserts keep the props above the dialogue on short phones. */
 .sl.wm-vn .sl-stage[data-cut^="week2/"] {
   container-type:size;

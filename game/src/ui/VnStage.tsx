@@ -1,9 +1,6 @@
 import { memberImg, memberArtOn, parseMember } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
 import { MonthlyLights, RoomLight } from './AssetMotion';
-import { faceRig } from './face-rigs';
-import { StandingFace } from './JunheeFace';
-import { junheeBase, junheeSurprised, speechOf } from './face-motion';
 import { standingBeat, standingTrack } from './standing-motion';
 import { useStillArt } from './Illust';
 import { SignalIcon } from './SignalIcon';
@@ -108,7 +105,7 @@ const ICON = {
 const Icon = (p: { d: string }) => <svg class="vn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={p.d}/></svg>;
 
 /** 무대에 선 사람 한 명: 상반신 클로즈업, 없으면 얼굴 그림. 일러스트 큰 그림은 쓰지 않음 */
-function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf>; fixedOutfit?: string }) {
+function Fig(p: { who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf>; fixedOutfit?: string }) {
   const b = lineBust(p.who, p.mood, p.fixedOutfit);
   const body = p.cast ? (p.cast.kind === 'member' ? faceArt(p.cast.id) : npcBodyPath(p.cast.id)) : '';
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
@@ -116,16 +113,9 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
   if (b?.pixel) {
     const src = memberArtOn() && parseMember(b.src) ? b.src : stageBust(p.who, b.src);
     const url = portraitUrl(src);
-    const rig = faceRig(b.src);
-    // DEC-253 새 그림이 켜지면 눈 · 입 좌표(옛 그림용)를 쓰지 않음. 팔까지 보이게 칸을 넓힘
     const fresh = memberArtOn() && parseMember(b.src) ? memberImg(url, 'talk', { aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null;
     return <div class={cls} style={pos}>
-      {fresh ? <img class="sl-bust" {...fresh} alt=""/> : (rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
-        <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
-        <StandingFace rig={rig} key={`face-${b.src}`} surprised={b.src === junheeSurprised}
-          paused={!p.animateFace} line={p.line} speech={p.speech}
-          budget={autoDelay(p.speech, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs) - 180}/>
-      </span> : <img class={src === b.src ? "sl-bust" : "sl-bust sl-half"} src={url} alt=""/>}
+      {fresh ? <img class="sl-bust" {...fresh} alt=""/> : <img class={src === b.src ? "sl-bust" : "sl-bust sl-half"} src={url} alt=""/>}
       {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}
     </div>;
   }
@@ -438,7 +428,7 @@ export function VnStage(p: VnStageProps) {
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
-            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil"/>
