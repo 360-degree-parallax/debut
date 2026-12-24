@@ -207,7 +207,7 @@ function Photo({s,run,go}:{s:GameState;run:Run;go:()=>void}){
   const gate=useGate('photo',600);
   const claimed=!!s.lights?.claimed;
   return <div class="fb-scene fb-photo fw1 fw1-final">
-    <FirstWeekPhoto s={s} lit={s.lights?.lit??[]} fans={lightFans(s,R)}/>
+    <FirstWeekPhoto s={s} fans={lightFans(s,R)}/>
     <button type="button" class="fw1-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);if(claimed)go();else run(x=>{claimLights(x,R)})}}>{claimed?'주말로':LIGHTS.text.keep}</button>
   </div>;
 }

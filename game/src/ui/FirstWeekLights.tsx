@@ -41,7 +41,7 @@ export function FirstWeekLights({ s, run }: { s: GameState; run: (f: (x: GameSta
   if (v.kind === 'final') {
     return (
       <dialog ref={ref} class="fw1 fw1-final" tabIndex={-1} aria-label={T.label} {...swallow}>
-        <FirstWeekPhoto s={s} lit={v.lit} fans={v.fans} />
+        <FirstWeekPhoto s={s} fans={v.fans} />
         <button class="fw1-go" onClick={() => run((x) => { claimLights(x, R); })}>{T.keep}</button>
       </dialog>
     );

@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-24 · Claude · 첫 주 단체 사진은 늘 네 명 모두 밝게 ([DEC-291](06-decisions/decision-log.md)) · 어둡게 덮던 것을 없앰. 팬 보상은 그대로.
+
 2026-12-24 · Claude · 멤버 새 그림을 HOME · TEAM · 주간 일정에 먼저([DEC-266](06-decisions/decision-log.md)) · 영향 M1~M5의 해당 세 화면 그림(규칙 · 수치 · 저장 · 글 그대로). 플레이 판정과 합계 유지. 다음 검수는 iPhone 실기기와 다른 옷 · 다른 표정 그림.
 
 2026-12-24 · Claude · VN 대화 창에서 번지는 색을 빼고 프리텐다드로 ([DEC-285](06-decisions/decision-log.md)) · 영향 M1~M5 공통(VN 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
