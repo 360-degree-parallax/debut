@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-24 · Claude · 작은 얼굴 새 그림과 「지침」 ([DEC-311](06-decisions/decision-log.md)) · 첫 팀 네 명의 동그라미 · 작은 네모 얼굴을 모든 화면에서 새 그림으로. 주간 일정은 컨디션 40 아래를 「지침」으로.
+
 2026-12-24 · Claude · PULSE 픽셀 재질 ([DEC-268](06-decisions/decision-log.md)) · 정사각 사진 한 규격, 높이가 같은 글 카드, 사람마다 @아이디(표는 game/data/pulse-ids.json, 새 아이디는 초안), 다섯 칸 트렌드, 가린 사진은 큰 네모. 글 · 수치 · 저장 형식은 그대로.
 
 2026-12-24 · Claude · POST 픽셀 재질 ([DEC-267](06-decisions/decision-log.md)) · 네모 보낸 이 칸, 점으로 사라지는 큰 그림, 날 단추 한 줄, 밑줄 단추, 각진 확정 도장. 배치와 글은 그대로.
