@@ -872,7 +872,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       // TEAM의 44px 알약 탭은 화면 맨 위 48px 머리 줄에 겹쳐 놓는다(위 상태 줄 없음).
       const inlineTeam = t==='TEAM' && w>h;
       const tabY = inlineTeam ? 1 : compact ? 96 : 140;
-      if (!rect || Math.abs(rect.height-44)>0.5 || (t!=='PULSE' && Math.abs(rect.y-tabY)>0.5))
+      // DEC-248: 가로 TEAM의 탭은 글자 + 밑줄. 머리 줄(시안 y 10) 안에 있으면 됨.
+      if (!rect || Math.abs(rect.height-44)>0.5 || (inlineTeam ? rect.y<0 || rect.y>16 : t!=='PULSE' && Math.abs(rect.y-tabY)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();
       for (const [key,i] of [['ArrowRight',(start+1)%n],['ArrowLeft',start],['End',n-1],['Home',0]]) {

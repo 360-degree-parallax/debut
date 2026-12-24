@@ -103,7 +103,7 @@
 .tb2 > .tb-person { position: absolute; width: var(--S); height: var(--S); right: calc(var(--ox) + 27 * var(--u)); bottom: calc(-71 * var(--u)); --S: max(456 * var(--u), min(95cqh, 56cqw)); pointer-events: none; }
 .tb2 > .tb-person .tb-art { animation: tb-in .35s ease both; }
 .tb-title { position: absolute; z-index: 2; left: calc(var(--ox) + 72 * var(--u) - 14px); top: calc(10 * var(--u)); height: 44px; display: flex; align-items: center; white-space: nowrap; text-shadow: 0 2px 16px #120c24; }
-.wrap.app main.tabbed .pane-me.t1 .tb-title button.t1-back { width: max(34px, 34 * var(--u)); min-width: 34px; height: 44px; margin: 0; padding: 0 0 4px 12px; text-align: left; color: var(--fl-mint); font: 800 max(22px, 26 * var(--u)) var(--font-ko); }
+.wrap.app main.tabbed .pane-me.t1 .tb-title button.t1-back { width: 44px; min-width: 44px; height: 44px; margin: 0 -10px 0 0; position: relative; z-index: 1; padding: 0 0 4px 12px; text-align: left; color: var(--fl-mint); font: 800 max(22px, 26 * var(--u)) var(--font-ko); }
 .wrap.app main.tabbed .pane-me.t1 .tb-title button.t1-name { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; transform: none; color: #fff; font: 800 max(21px, 26 * var(--u)) var(--font-ko); letter-spacing: -1px; }
 .wrap.app main.tabbed .pane-me.t1 .tb-title .t1-name small { color: var(--fl-mint); font: 700 14px var(--font-ko); }
 .tb-states { display: flex; gap: calc(10 * var(--u)); margin-left: max(10px, 18 * var(--u)); }
