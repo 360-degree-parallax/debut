@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-24 · Claude · VN 대화 창에서 번지는 색을 빼고 프리텐다드로 ([DEC-285](06-decisions/decision-log.md)) · 영향 M1~M5 공통(VN 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
+
 2026-12-24 · Claude · HOME · TEAM을 픽셀 디더링으로 ([DEC-259](06-decisions/decision-log.md)) · 영향 M1~M5 공통(HOME · TEAM 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
 
 2026-12-24 · Claude · VN 대화 창을 선 · 상자 없는 그러데이션으로 ([DEC-270](06-decisions/decision-log.md)) · 영향 M1~M5 공통(모든 VN 장면의 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.

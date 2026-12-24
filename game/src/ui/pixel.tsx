@@ -54,25 +54,6 @@ export function PixelIcon(p: { name: keyof typeof PIXEL_ICONS; class?: string })
 export const vnVoice = (line?: { who?: string; name?: string; inner?: boolean }): 'none' | 'me' | 'person' =>
   !line?.name ? 'none' : line.inner || line.who === 'manager' ? 'me' : 'person';
 
-/** 색 번짐 그림이 있는 사람. 그 밖의 사람(대표 · 트레이너…)은 other */
-export const GLOWS = ['T01', 'T02', 'T03', 'T20', 'other'] as const;
-type Speaker = { who: string; inner?: boolean };
-const glowKey = (l: Speaker | undefined) => !l?.who || l.who === 'manager' || l.inner ? null
-  : (GLOWS as readonly string[]).includes(l.who) ? l.who : 'other';
-
-/** 지금 줄의 색(DEC-270). 지문 · 매니저는 없음. 같은 사람의 두 대사 사이에 낀 지문 한 줄은 반만 남김 */
-export function glowOf(now: Speaker | undefined, before: Speaker[], after: () => Speaker[]): { who: string | null; half?: boolean } {
-  const key = glowKey(now);
-  if (key || !now || now.who) return { who: key };
-  const prev = glowKey(before.at(-1));
-  return prev && glowKey(after()[0]) === prev ? { who: prev, half: true } : { who: null };
-}
-
-/** 왼쪽 아래에서 번지는 색 다섯 겹. 모두 붙여 둔 채 투명도만 바꿔 겹쳐 넘김(그림도 미리 받음). 다른 화면도 씀 */
-export function PxGlow({ who, half, hidden }: { who: string | null; half?: boolean; hidden?: boolean }) {
-  return <>{GLOWS.map((id) => <i key={id} class="px-glow" data-who={id} data-on={!hidden && who === id ? (half ? 'half' : 'full') : undefined} aria-hidden="true"/>)}</>;
-}
-
 /** SD 얼굴 4인(사용자 확정 도장). 그 밖의 멤버는 그림 얼굴을 같은 칸에 담음 */
 const PX_FACES = ['T01', 'T02', 'T03', 'T20'];
 /** 칸 바탕: [밝은 쪽, 짙은 쪽]. 태건 칸은 어디서나 녹색 */

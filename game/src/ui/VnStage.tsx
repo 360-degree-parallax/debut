@@ -43,7 +43,7 @@ import '@fontsource/dm-mono/latin-500.css';
 import './pixel.css';
 import './vn.css';
 import './vn-pixel.css';
-import { PixelIcon, PxGlow, glowOf, vnVoice } from './pixel';
+import { PixelIcon, vnVoice } from './pixel';
 import { VN_FACE_UP } from './vn-face-up';
 
 export type { VnLine, VnRel } from './vn-logic';
@@ -536,7 +536,6 @@ export function VnStage(p: VnStageProps) {
           {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil px-fade-bottom"/>
           {hasChoices && layout === 'vn-pick' && <i class="px-fade-side"/>}
-          {panel && <PxGlow {...glowOf(now, flat.slice(0, -1), () => steps.slice(idx + 1).flat())} hidden={artOnly}/>}
         </div>
         <div class="sl-bar">
           {/* 요일 제목은 같은 윗줄에 같은 크기로. 자리가 모자라면 말줄임 */}
@@ -576,10 +575,10 @@ export function VnStage(p: VnStageProps) {
           </button>}
         <div class="sl-controls">
           <div class="sl-progress"><i style={{width: (idx+1)/(last+1)*100+'%'}}/></div>
-          <button class="vn-prev" disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}><PixelIcon name="prev"/>이전</button>
-          {book && <button class="vn-log" onClick={() => open('script')}><PixelIcon name="log"/>기록</button>}
-          {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}><PixelIcon name={auto ? 'pause' : 'play'}/>{L.auto}</button>
-            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}><PixelIcon name="skip"/>건너뛰기</button></>}
+          <button class="vn-prev" disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}>이전</button>
+          {book && <button class="vn-log" onClick={() => open('script')}>기록</button>}
+          {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}>{L.auto}</button>
+            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}>건너뛰기</button></>}
         </div>
         {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
