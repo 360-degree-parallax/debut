@@ -60,7 +60,66 @@
     "Introduces himself, too loud, then recovers."
    ]
   },
-  "anchor_text": "저 첫 소절 제가 해 볼게요. 어제보다 나아졌는지 들어 봐 주세요. 별로면 그냥 별로라고 하셔도 돼요."
+  "anchor_text": "저 첫 소절 제가 해 볼게요. 어제보다 나아졌는지 들어 봐 주세요. 별로면 그냥 별로라고 하셔도 돼요.",
+  "picked": "C",
+  "lines_more": {
+   "ne_q": [
+    "네? 저 방금 못 들었어요.",
+    "Didn't catch it, asks back quickly."
+   ],
+   "eung": [
+    "응. 형 먼저 가.",
+    "Easy short answer to an older bandmate."
+   ],
+   "anyo": [
+    "아뇨. 저 하나도 안 떨려요.",
+    "Denies it a little too fast."
+   ],
+   "anieyo": [
+    "아니에요. 제가 할게요.",
+    "Waves it off, friendly."
+   ],
+   "thanks": [
+    "감사합니다. 저 진짜 열심히 했어요.",
+    "Heartfelt, proud."
+   ],
+   "sorry": [
+    "죄송합니다. 제가 박자 놓쳤어요.",
+    "Honest apology, serious for once."
+   ],
+   "hello": [
+    "안녕하세요. 안준희예요.",
+    "Open, friendly greeting."
+   ],
+   "wait": [
+    "잠깐만요. 저 이거만 하고요.",
+    "Stops someone, busy."
+   ],
+   "really_q": [
+    "진짜요? 저 센터예요?",
+    "Delighted disbelief."
+   ],
+   "manager": [
+    "매니저님. 이거 한번 봐 주세요.",
+    "Calls out, wants to show something."
+   ],
+   "good": [
+    "좋아요. 저 그거 하고 싶었어요.",
+    "Agrees at once, happy."
+   ],
+   "right": [
+    "맞아요. 저도 그렇게 생각했어요.",
+    "Agrees firmly."
+   ],
+   "why_q": [
+    "왜요? 저 뭐 잘못했어요?",
+    "Curious, slightly worried."
+   ],
+   "ah": [
+    "아……. 그건 좀 그런데.",
+    "Hesitates, trailing off."
+   ]
+  }
  },
  "clips": {
   "T02": {

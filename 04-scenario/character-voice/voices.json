@@ -7,12 +7,12 @@
     {
       "id": "T20",
       "name": "안준희",
-      "status": "replanning",
-      "reference": "reference/T20_junhee_C1.wav",
-      "reference_text": "저 첫 소절 할래요. 들어보고 별로면 빼요. 근데 아까 괜찮다고 한 거요. 진짜 나아진 거예요, 그냥 끝내자고 한 거예요.",
-      "instruct": "Soft, velvety, slightly airy handsome male voice with a delicate clear tone. Medium-low pitch around 130 Hz. Relaxed but bold, a hint of a smirk, sentence endings light. Adult Korean man, 20 years old, clearly male. Natural everyday conversation at normal volume, not an announcer, not a cartoon, not feminine, not childish, no rasp.",
-      "seed": 101,
-      "note": "instruct와 seed로 만든 원본 C의 음색을 참고 음성으로 넣어 다시 말하게 한 것이 C-1. 새 대사는 reference로 만든다."
+      "status": "direction-picked",
+      "reference": "reference/T20_junhee_sing.wav",
+      "reference_text": "저 첫 소절 제가 해 볼게요. 어제보다 나아졌는지 들어 봐 주세요. 별로면 그냥 별로라고 하셔도 돼요.",
+      "instruct": "Medium-low male voice, clear and resonant like a pop vocalist speaking, open vowels, smooth legato, honest and a little earnest. Adult Korean man, 20 years old, unmistakably male chest voice, pitch around 140 Hz, never high, never falsetto. Handsome and slightly pretty tone, clean, no rasp. Sentence endings fall. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, not childish, not feminine.",
+      "seed": 24,
+      "note": "방향 C 「노래하는 준희」. 설명 글로 만든 기준 음성에 연기 문장(direction.json)을 말하게 한 뒤 첫마디만 자른다."
     },
     {
       "id": "T02",

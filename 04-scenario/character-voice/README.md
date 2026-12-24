@@ -6,7 +6,7 @@
 
 | 인물 | 상태 | 목소리 | 듣기 |
 |---|---|---|---|
-| 안준희 T20 | **다시 기획 중** (2026-12-24, C-1 반려) | 부드럽고 여유로운 남성 미성. 머뭇거리지 않고 시작하고 ‘요’ 끝은 내려서 맺는다 | [C-1](candidates/T20_junhee_C1.mp3) · 비교용 [C-2](candidates/T20_junhee_C2.mp3) · [원본 C](candidates/T20_junhee_C_original.mp3) |
+| 안준희 T20 | **방향 확정 「노래하는 준희」** (2026-12-24 사용자) | 맑고 울림이 있다. 모음이 열리고 솔직하게 들린다. ‘요’ 끝은 내려서 맺는다. 23개 소리는 청취 확인 중 | [기준 음성](reference/T20_junhee_sing.wav) · 반려 [C-1](candidates/T20_junhee_C1.mp3) |
 | 진태건 T02 | **확정 A** (2026-12-23 사용자) | 멤버 중 가장 낮고 따뜻함. 서두르지 않는다 | [A](candidates/T02_taegeon_A.mp3) · [B](candidates/T02_taegeon_B.mp3) |
 | 표승재 T01 | **확정 A** (2026-12-23 사용자) | 중저음. 건조하고 억양이 평평하다 | [A](candidates/T01_seungjae_A.mp3) · [B](candidates/T01_seungjae_B.mp3) |
 | 남도하 T03 | **확정 A** (2026-12-23 사용자) | 맑고 부드럽다. 말끝에 웃음기가 있다 | [A](candidates/T03_doha_A.mp3) · [B](candidates/T03_doha_B.mp3) |
