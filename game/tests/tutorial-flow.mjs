@@ -86,7 +86,7 @@ try {
   await scene('d1.night');
   await end();
   await game.locator('[data-scene="d1.night"]').waitFor({state:'hidden'});
-  const homeStart=game.locator('.ph-start');
+  const homeStart=game.locator('[data-sun-go]');
   await homeStart.waitFor();
   assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
   // DEC-214 첫 주 배우기 창이 HOME 위에 떠 있으므로 안내 버튼으로 주간표를 연다.

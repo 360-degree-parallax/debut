@@ -53,7 +53,7 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
       case 'money':return <Money s={s} back={back} tickets={links.openTickets} open={links.openShop} invest={links.invest} flow={()=>go({k:'flow',pick:{mode:'recent'}})}/>;
       case 'flow':return <MoneyFlow s={s} back={back} pick={view.pick} move={pick=>swap({k:'flow',pick})} open={links.openShop} invest={links.invest}/>;
       case 'plan':return <Plan s={s} back={back} openWeek={links.openWeek}/>;
-      case 'wall':return <Wall s={s} run={run} back={back}/>;
+      case 'wall':return <Wall s={s} back={back}/>;
     }
   };
   return <dialog ref={ref} class={'tr'+(still?' is-still':'')} aria-label={T.title} tabIndex={-1}

@@ -387,7 +387,9 @@ export interface GameState {
   /** LINK 채팅 선연락(chat.ts, 저장 6판). null이면 처음 쓸 때 만듦 */
   chat?: ChatState | null;
   /** LINK 사진첩: 장면 id → 최초 획득 게임 시점(절대 분) · 하트. 그림 정의는 ui/gallery-defs.ts, 목록은 얻은 것만(이 칸에서 도출 가능한 건 따로 저장 안 함). */
-  gallery?: Record<string, { at: number; heart: boolean; home?: boolean }>;
+  gallery?: Record<string, { at: number; heart: boolean }>;
+  /** DEC-247 HOME 앞에 설 멤버(고른 사람). 없으면 자동. */
+  homeFront?: string;
   /** 첫 주 배우기(first-week-lights.ts, DEC-214): 켜진 사람 · 본 날 · 보상. 선택 칸 */
   lights?: import('./first-week-lights').LightsState;
   /** AI 자유 대화(aichat.ts, DEC-148): 멤버별 대화 줄 · 오늘 오른 호감도. 없으면 처음 쓸 때 만듦(선택 칸 — 판 번호 그대로) */

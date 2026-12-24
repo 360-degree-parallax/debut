@@ -116,15 +116,3 @@ export function galleryItems(st: GameState, f: GalleryFilter = { kind: 'all' }):
   out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
   return out.filter((x) => f.kind === 'all' || (f.kind === 'who' ? x.who === f.who : f.kind === 'group' ? x.group : x.heart));
 }
-
-export function homePhoto(s:GameState){
-  const chosen=Object.keys(s.gallery??{}).find(id=>s.gallery?.[id]?.home&&BY_ID.has(id));
-  return BY_ID.get(chosen??GROUP_SHOT)!;
-}
-export function setHomePhoto(s:GameState,id:string){
-  const entry=s.gallery?.[id];
-  if(!entry||!BY_ID.has(id))return false;
-  for(const it of Object.values(s.gallery!))delete it.home;
-  entry.home=true;
-  return true;
-}

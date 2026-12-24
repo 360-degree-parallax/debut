@@ -48,16 +48,16 @@ const art = T.art as unknown as Record<string, string>;
 const ways = (task: string): number => taskDef(task)?.approaches.length ?? 0;
 
 /** 그림 한 장: 주소와 배경 위치. */
-interface Art { img: string; pos: string; size: string; card: { pos: string; size: string } }
+export interface Art { img: string; pos: string; size: string; card: { pos: string; size: string } }
 /** 3:2 그림이 어느 폭에서도 칸을 다 덮게(높이 기준 161.6cqh = 캔버스의 96%). */
 const COVER = 'max(100%, 161.6cqh) auto';
-const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
-const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
+export const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
+export const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
 /** 상반신(맞는 활동 그림이 없는 멤버) + 배경. 자리 · 크기는 사람 수마다. */
 const BUSTS = [
   { x: [] as number[], h: 0, ch: 0 }, { x: [50], h: 80, ch: 58 }, { x: [20, 80], h: 68, ch: 46 }, { x: [8, 50, 92], h: 58, ch: 40 }, { x: [2, 34, 66, 98], h: 50, ch: 34 },
 ];
-function bustArt(busts: string[], bg: string): Art {
+export function bustArt(busts: string[], bg: string): Art {
   const n = BUSTS[Math.min(busts.length, 4)]!;
   const img = [...busts.slice(0, 4), bg].map(cssUrl).join(',');
   const join = (list: string[], last: string) => [...list, last].join(',');
@@ -82,11 +82,11 @@ const CLOUDS = [[330, 52, 90, 8, .3], [390, 40, 50, 7, .28], [700, 26, 110, 7, .
 /** 별은 모양만 흩뜨림(게임 난수와 무관). */
 const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, y: 6 + (i * 71) % 114, r: .8 + (i * 7 % 15) / 10, o: .4 + (i * 11 % 6) / 10 }));
 
-function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
+export function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
   const d = dome(a, b, slant);
   return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': src.img, '--arc-pos': src.pos, '--arc-size': src.size }} />;
 }
-function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
+export function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
   sky: Sky; stars?: boolean; orb: number; moon?: boolean; ray?: boolean; white: number; mint?: [number, number]; node?: { x: number; on: boolean }; cuts: number[]; slant?: number; children: ComponentChildren;
 }) {
   const at = { left: px(orb), top: py(ay(orb)) };
