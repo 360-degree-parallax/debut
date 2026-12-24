@@ -1,4 +1,5 @@
 // 첫 주 배우기 「한 명씩 불이 켜져요」(DEC-214, 확정 그림 MA1 · MA2). 판단은 core/first-week-lights.ts.
+import { memberImg } from './member-art';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { claimLights, duoPlanned, LIGHTS, lightsDirty, lightsView, markDayShown, markDuoPut, markLitSeen, syncLights } from '../core/first-week-lights';
@@ -91,7 +92,7 @@ export function FirstWeekLights({ s, run, goWeek, goPulse }: {
       {ORDER.map((id, i) => (
         <div key={id} class="fw1-man" data-state={state(id, i)} style={{ '--i': i, '--c': colors[id] }}>
           <i class="fw1-cone" aria-hidden="true" />
-          <img src={bustArt(id)} alt={nameOf(id)} />
+          <img {...memberImg(bustArt(id), 'chest')} alt={nameOf(id)} />
         </div>
       ))}
       <div class="fw1-floor" aria-hidden="true" />

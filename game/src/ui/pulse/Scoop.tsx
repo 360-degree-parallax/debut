@@ -1,3 +1,4 @@
+import { memberImg } from '../member-art';
 import { scoopArt } from '../StoryArt';
 import { PressFlash } from '../PublicMotion';
 import { useRef } from 'preact/hooks';
@@ -14,7 +15,7 @@ function stamp(day:number, minute:number) {
 function Cover({a,detail}:{a:Article;detail?:boolean}) {
   return <span class="sc-cover" aria-hidden="true"
     style={{backgroundImage:'url('+portraitUrl(scoopArt(a.message.id) ?? 'scene/portrait/'+a.scene+'.webp')+')'}}>
-    {a.lineup && <span class="sc-lineup">{a.lineup.map(id=><img key={id} alt="" src={portraitUrl(standArt(id,'photo'))}/>)}</span>}
+    {a.lineup && <span class="sc-lineup">{a.lineup.map(id=><img key={id} alt="" {...memberImg(portraitUrl(standArt(id,'photo')), 'chest')}/>)}</span>}
     {a.member && <RosterPixel id={a.member} kind="portrait" fallback={null}/>}
     {detail && <PressFlash key={a.message.id} id={a.message.id}/>}
   </span>;

@@ -1,4 +1,5 @@
 // DEC-199 승인 시안의 안쪽 화면: 트렌드 묶음(PT5) · 악플 대응(PU2 · PU3) · 저장한 글 카드(PU6). 글과 값은 게임 데이터 그대로.
+import { memberImg, asMember } from '../member-art';
 import { shortName } from './short-name';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
@@ -15,7 +16,7 @@ import { anonArt, fanArt } from './Stories';
 export type Run = (f: (s: GameState) => unknown) => void;
 const FIRST = ['T01', 'T02', 'T03', 'T20'];
 /** 큰 그림이 필요한 자리의 멤버 기본 그림. */
-export const memberArt = (id: string) => FIRST.includes(id) ? 'art/link-live/' + id + '.webp' : 'roster/pixel/portrait/' + id + '.webp';
+export const memberArt = (id: string) => asMember(FIRST.includes(id) ? 'art/link-live/' + id + '.webp' : 'roster/pixel/portrait/' + id + '.webp');
 
 /** 댓글 카드에 붙일 확정 팬 계정(떠난 계정은 뺌). 시안의 순서. */
 export function commentFans(s: GameState) {
@@ -51,9 +52,9 @@ export function TrendDesk({ title, cards, art }: { title: string; cards: TrendCa
   const rest = big && cards.length > 1 ? cards.filter((c) => c !== big) : cards;
   return <div class="pd-trend">
     {big ? <button class="pd-big" onClick={big.open}>
-      <img src={portraitUrl(big.image!)} alt="" />
+      <img {...memberImg(portraitUrl(big.image!), 'chest')} alt="" />
       <span class="pd-cap"><b>{big.name}</b><span>{big.text}</span></span>
-    </button> : art ? <figure class="pd-big"><img src={portraitUrl(art)} alt="" /></figure> : <figure class="pd-big" />}
+    </button> : art ? <figure class="pd-big"><img {...memberImg(portraitUrl(art), 'chest')} alt="" /></figure> : <figure class="pd-big" />}
     <div class="pd-side">
       <h2>{title}</h2>
       <div class="pd-list">{rest.map((c) => <Card key={c.key} face={c.face} name={c.name} text={c.text} open={c.open} cls={c.cls} />)}</div>
@@ -69,7 +70,7 @@ export function TrollDesk({ s, t, run }: { s: GameState; t: TaskView; run: Run }
   const cost = R.feed.troll.legalCost;
   const say = (x: string) => render(x, { name: shortName(t.member) })!;
   return <div class="pd-troll ftask">
-    {m && <img class="pd-art" src={portraitUrl(memberArt(m.id))} alt={m.name} />}
+    {m && <img class="pd-art" {...memberImg(portraitUrl(memberArt(m.id)), 'chest')} alt={m.name} />}
     {!resp ? <div class="pd-rumor">
       <div><span class="pd-face pd-letter" aria-hidden="true">?</span><b>{T.account}</b><em>{T.spread}</em></div>
       <p>{t.text}</p>

@@ -1,5 +1,6 @@
 // DEC-226 금요일 퇴근길(시안 D3): ① 한 명씩 인사 ② 가끔 아직 안 간 한 명 ③ 밀어서 불 끄기 ④ 다음 주 메모.
 // 고르는 것 · 저장은 core/friday-bye.ts. 좌표는 시안(993×459) 값 — CSS의 --x · --y · --u로 화면에 맞춘다.
+import { memberImg, memberBg, FILL } from './member-art';
 import {useEffect,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
@@ -62,7 +63,7 @@ function Bye({s,b,index,done}:{s:GameState;b:FridayByeState;index:number;done:()
     onClick={next} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}}}>
     <Bg art={ROOM} pos="30% 66%" shade="linear-gradient(90deg,#120c2420,#120c24b0 58%,#120c24e4)"/>
     <Beam d="M160 -20H330L470 470H20Z" fill={c} o={.34}/><Dust/>
-    <img key={row.id} class="fb-art left" style={{'--glow':c+'90'} as never} src={portraitUrl(byeArt(row.id,row.line?.face??'A1'))} alt=""/>
+    <img key={row.id} class="fb-art left" src={memberImg(portraitUrl(byeArt(row.id,row.line?.face??'A1')),'chest').src} style={{'--glow':c+'90',...memberImg(portraitUrl(byeArt(row.id,row.line?.face??'A1')),'chest').style} as never} alt=""/>
     <Bars/>
     <div class="fb-safe">
       <i class="fb-stripe" style={at(474,96,{background:c})}/>
@@ -73,7 +74,7 @@ function Bye({s,b,index,done}:{s:GameState;b:FridayByeState;index:number;done:()
         <p class="fb-gain">{gain&&<><em>{gain.label}</em><b>{num(gain.by)}</b></>}</p>
       </div>
       {rest.length>0&&<div class="fb-next" style={at(474,long?372:358)}>
-        {rest.map(x=><span key={x.id} class="fb-face" style={{'--c':color(x.id)} as never}><i style={{backgroundImage:cssUrl(byeArt(x.id,x.line?.face??'A1'))}}/></span>)}
+        {rest.map(x=><span key={x.id} class="fb-face" style={{'--c':color(x.id)} as never}><i style={{backgroundImage:cssUrl(byeArt(x.id,x.line?.face??'A1')),...memberBg(byeArt(x.id,x.line?.face??'A1'),'face',{style:FILL})}}/></span>)}
         <small>다음 차례</small></div>}
     </div>
   </div>;
@@ -104,7 +105,7 @@ function Stay({s,b,run,done}:{s:GameState;b:FridayByeState;run:Run;done:()=>void
       onKeyDown:(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();next()}}}:{})}>
     <Bg art={SMALL} pos="60% 60%" shade="linear-gradient(270deg,#120c2410,#120c24a0 56%,#120c24e8)"/>
     <Beam d="M700 -20H860L1010 470H520Z" fill={color(id)} o={.22}/>
-    <img class="fb-art right" style={{'--glow':color(id)+'80'} as never} src={portraitUrl(byeArt(id,opt?.face??story?.face??'A0'))} alt=""/>
+    <img class="fb-art right" src={memberImg(portraitUrl(byeArt(id,opt?.face??story?.face??'A0')),'chest').src} style={{'--glow':color(id)+'80',...memberImg(portraitUrl(byeArt(id,opt?.face??story?.face??'A0')),'chest').style} as never} alt=""/>
     <Bars/>
     <div class="fb-safe">
       <div class="fb-ask" style={at(48,64)}>

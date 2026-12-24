@@ -34,6 +34,7 @@ import {todayGoal} from '../core/today';
 import {points} from '../core/points';
 import {hasArt} from '../art';
 import {cssUrl,portraitUrl} from './Face';
+import {memberImg} from './member-art';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
 import {useHomeChips,urgentLine} from './home-chips';
@@ -314,7 +315,7 @@ export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameStat
   return <section class={'df df-running'+(pending?' is-asking':'')} data-day={day} style={{'--df-art':cssUrl(art)}}>
     <Head s={s}><Goals s={s}/></Head>
     {pending?<CheckInCard s={s} run={run}/>:<ul class="df-busts">{s.members.map(m=><li key={m.id}>
-      <button aria-label={m.name+' 상태 보기'} onClick={()=>onPick(m.id)}><img alt="" src={portraitUrl(vnBust(m.id)?.src??standArt(m.id))}/><span>{m.name}</span></button></li>)}</ul>}
+      <button aria-label={m.name+' 상태 보기'} onClick={()=>onPick(m.id)}><img alt="" {...memberImg(portraitUrl(vnBust(m.id)?.src??standArt(m.id)), 'face')}/><span>{m.name}</span></button></li>)}</ul>}
     <DayScene head={EN[day]!} text={line} gains={<>
       <b class="is-skill">{jobName(r.order)}</b><span>{names}</span>
       {!!urgentLine(s)&&<span data-half-line>{urgentLine(s)}</span>}

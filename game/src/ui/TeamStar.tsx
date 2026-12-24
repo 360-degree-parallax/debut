@@ -10,6 +10,7 @@ import { vnBust } from './vn-art';
 import { standArt } from './new-art';
 import { memberColor } from './vn-logic';
 import { portraitUrl, cssUrl } from './Face';
+import { memberImg } from './member-art';
 import { onStillArt, readStillArt, stillArtOn } from './still-art';
 import { given } from './record/common';
 import { columns, points, scaleTop, spread, tapMember, type Pt } from './team-star-model';
@@ -81,7 +82,7 @@ export function TeamStar({ s, nav, view, set }: { s: GameState; nav: TeamNav; vi
           aria-label={[m.name, label(sel), v + (grade ? ' ' + grade : ''), low ? M.low : '', d.gain > 0 ? fill(M.gain, { n: d.gain }) : '', lit ? M.detail : ''].filter(Boolean).join(' · ')}
           style={{ left: 'calc(var(--x) * ' + c.x + ')', width: 'calc(var(--x) * ' + c.w + ')', height: 'calc(var(--y) * ' + h.toFixed(1) + ')', '--c': color(m.id) } as never}
           onClick={() => pick(m.id)}>
-          <img class="ts-bust" alt="" src={portraitUrl(vnBust(m.id, high || lit ? 'smile' : undefined)?.src ?? standArt(m.id))} />
+          <img class="ts-bust" alt="" {...memberImg(portraitUrl(vnBust(m.id, high || lit ? 'smile' : undefined)?.src ?? standArt(m.id)), 'chest')} />
           <span class="ts-box">
             <span class="ts-value">{cond ? v : v.toLocaleString('ko-KR')}</span>
             <span class="ts-row"><b>{given(m.name)}</b>{grade && <em>{grade}</em>}</span>

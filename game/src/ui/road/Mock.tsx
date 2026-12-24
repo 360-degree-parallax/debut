@@ -1,4 +1,5 @@
 // DEC-219 ① 열흘 전(시안 ZB1x): 모의 평가를 노래 줄과 객석으로. 판정 · 추천은 mockView 그대로, 일정은 바꾸지 않음.
+import { memberImg } from '../member-art';
 import type { GameState } from '../../core/model';
 import { mockOpen, mockView } from '../../core/signpost';
 import { popGoal } from '../../core/signpost-state';
@@ -41,7 +42,7 @@ export function Mock({ s, run }: { s: GameState; run: Run }) {
         {v.rows.map((r, i) => <div key={r.label} class={'rd-row ' + (r.pass ? 'is-pass' : 'is-short')} style={top(i ? 516 : 40, 246, 430)}><b>{r.label}</b> <span>{r.text}</span></div>)}
       </div>
       <p class={'rd-weak' + (weak ? ' bad' : '')} style={top(40, 276, 440)}>{weak ? render(T.weak, { 축: slotName(s, weak.key) }) : T.fit}</p>
-      {face && <span class="rd-face" style={{ ...top(40, 390, 58, 58), '--c': color(weak!.member) } as never}><img src={portraitUrl(face)} alt="" /></span>}
+      {face && <span class="rd-face" style={{ ...top(40, 390, 58, 58), '--c': color(weak!.member) } as never}><img {...memberImg(portraitUrl(face), 'face')} alt="" /></span>}
       {skillGo && <button type="button" class="m-go" data-go="skill" style={top(face ? 112 : 40, 392, 270)} onClick={() => go('skill')}>{render(T.go, { 일정: skillGo })}</button>}
       {popGo && <button type="button" class="m-go" data-go="pop" style={top(516, 392, 290)} onClick={() => go('pop')}>{render(T.go, { 일정: popGo })}</button>}
       <button type="button" class="m-chip primary" style={top(846, 398, 110)} onClick={close}>{v.close}</button>
