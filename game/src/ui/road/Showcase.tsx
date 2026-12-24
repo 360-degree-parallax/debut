@@ -10,6 +10,7 @@ import { portraitUrl } from '../Face';
 import { Stage, art, px, top } from '../meet/Stage';
 import { Track } from './Track';
 import { useCrowd } from '../crowd';
+import { sceneArt } from '../scene-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -26,7 +27,7 @@ export function Showcase({ s, t, run, label, ok }: { s: GameState; t: ShowDay; r
   const pos = ROAD.art.showcasePos[t.grade], fit = pos === 'fit';
   // 실패 · 큰 실패: 그림을 노래 줄 위에 통째로 두고 말풍선은 맨 아랫줄(얼굴을 가리지 않게)
   const down = t.grade === 'fail' || t.grade === 'botch';
-  const picture = art(ROAD.art.showcase[t.grade]);
+  const picture = art(sceneArt(ROAD.art.showcase[t.grade]));
   const bubbles = says.map((x, i) => <p key={i} class="rd-say" style={{ ...(down ? {} : 'right' in SPOTS[i]! ? { right: px(SPOTS[i]!.x), top: px(SPOTS[i]!.y) } : top(SPOTS[i]!.x, SPOTS[i]!.y)), animationDelay: `${0.2 + i * 0.35}s` }}>{x}</p>);
   return (
     <Stage label={label} kind={'road-show g-' + t.grade} attrs={{ 'data-showcase': t.grade }} bg={`linear-gradient(#120c2466, #120c2400 34%, #120c2400 46%, #120c24f4 86%), ${fit || down ? 'linear-gradient(#120c24cc, #120c24cc), ' : ''}${picture} ${fit || down ? 'center' : pos} / cover`}>
@@ -54,12 +55,12 @@ export function Article({ s, t, run, ok }: { s: GameState; t: ShowDay; run: Run;
   const main = done?.art ?? pick;
   const rest = photos.filter((p) => p !== main);
   return (
-    <Stage label={T.title} kind="road-article" attrs={{ 'data-article': done ? 'posted' : 'pick' }} bg={`linear-gradient(#0d0819d8, #0d0819f0), ${art(main)} 50% 30% / cover`}>
+    <Stage label={T.title} kind="road-article" attrs={{ 'data-article': done ? 'posted' : 'pick' }} bg={`linear-gradient(#0d0819d8, #0d0819f0), ${art(sceneArt(main))} 50% 30% / cover`}>
       {['tl', 'tr', 'bl', 'br'].map((c) => <i key={c} class={'rd-br ' + c} aria-hidden="true" />)}
       <p class="rd-rec" style={top(66, 22)}><i />{T.tag}</p>
-      <img class="rd-pic" src={portraitUrl(main)} alt="" style={top(54, 74, 470, 266)} />
+      <img class="rd-pic" src={portraitUrl(sceneArt(main))} alt="" style={top(54, 74, 470, 266)} />
       {!done ? <>
-        {rest.map((p, i) => <button key={p} type="button" class={'rd-thumb ' + (i ? 'r' : 'l')} data-photo={p} aria-label={render(T.photo, { n: String(photos.indexOf(p) + 1) })!} style={top(i ? 764 : 560, i ? 82 : 74, 186, 126)} onClick={() => setPick(p)}><img src={portraitUrl(p)} alt="" /></button>)}
+        {rest.map((p, i) => <button key={p} type="button" class={'rd-thumb ' + (i ? 'r' : 'l')} data-photo={p} aria-label={render(T.photo, { n: String(photos.indexOf(p) + 1) })!} style={top(i ? 764 : 560, i ? 82 : 74, 186, 126)} onClick={() => setPick(p)}><img src={portraitUrl(sceneArt(p))} alt="" /></button>)}
         <h2 class="rd-h2" style={top(560, 230, 400)}>{T.title}</h2>
         <p class="rd-sub" style={top(560, 274, 400)}>{T.desc}</p>
         <button type="button" class="m-go" data-pick={main} style={top(736, 368, 217)} onClick={() => run((x) => act.road.pickArticle(x, main))}>{T.pick}</button>

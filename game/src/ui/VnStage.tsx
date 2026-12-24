@@ -1,5 +1,6 @@
 import { memberImg, memberArtOn, parseMember } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
+import { sceneArt } from './scene-art';
 import { MonthlyLights, RoomLight } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
@@ -375,7 +376,7 @@ export function VnStage(p: VnStageProps) {
   const cut = story ? undefined : cur?.ceoCut;
   const [failed, setFailed] = useState<string[]>([]);
   const available = (path: string) => hasArt(path) && !failed.includes(path);
-  const shot = bond ? bondPath(bond) : story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
+  const shot = sceneArt(bond ? bondPath(bond) : story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '');
   const showShot = shot && (story ? !failed.includes(shot) : available(shot));
   const insert = !!story || cut === '01-phone' || cut === '03-cafe' || cut === '04-tape';
   const stage = useRef<HTMLDivElement>(null);
@@ -441,7 +442,7 @@ export function VnStage(p: VnStageProps) {
   return (
     <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
-        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-wide-story={story&&/^w\d{2,3}$/.test(story)?'true':showShot&&shot.includes('art/bond/')?'bond':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
+        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-wide-story={story&&/^w\d{2,3}$/.test(story)?'true':showShot&&bond?'bond':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}

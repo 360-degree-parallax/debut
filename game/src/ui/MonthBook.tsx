@@ -15,6 +15,7 @@ import { IdolReveal } from './RevealFX';
 import { reviewQueue } from './reveal-flow';
 import { play } from './sfx';
 import { depositArt } from './StoryArt';
+import { sceneArt } from './scene-art';
 import { portraitUrl } from './Face';
 import { Desk, RUI, RT, Screen, at, fs, img, u } from './report-bits';
 import { ReportSettle } from './ReportSettle';
@@ -79,7 +80,10 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
 }
 
 // ── 사진 ──────────────────────────────────────────
-const artOf = (s: GameState, rep: MonthReport, kind: TopicKind) => topicArt(s, rep, kind, rep.topics!.find((t) => t.kind === kind)!.tone, hasArt);
+const artOf = (s: GameState, rep: MonthReport, kind: TopicKind) => {
+  const a = topicArt(s, rep, kind, rep.topics!.find((t) => t.kind === kind)!.tone, hasArt);
+  return { ...a, src: sceneArt(a.src) };
+};
 const toneOf = (rep: MonthReport, kind: TopicKind) => rep.topics!.find((t) => t.kind === kind)!.tone;
 const photo = (src: string, pos: string) => ({ backgroundImage: `linear-gradient(transparent 38%,#120c24e8 88%),${img(src)}`, backgroundPosition: `center, ${pos}` });
 /** 보고판 세 자리(시안 XA1x · XA2x). */

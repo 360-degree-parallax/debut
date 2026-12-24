@@ -21,6 +21,7 @@ import { useTension } from '../tension';
 import { Stage, art, low, top } from '../meet/Stage';
 import { asMember, memberBg } from '../member-art';
 import { Track, big, color, midOf, slotName } from './Track';
+import { sceneArt } from '../scene-art';
 
 const LINES = (openingJson as unknown as { lines: Record<'debutFail' | 'debutShort', string> }).lines;
 export const STEP_MS = 1500;
@@ -33,7 +34,7 @@ function Backstage({ s, run, name, done }: { s: GameState; run: Run; name: strin
   const m = s.members.find((x) => x.id === sat);
   const before = (id: string) => (T.before as Record<string, string>)[id] ?? ST.exam.find((x) => x.id === id)?.before;
   return (
-    <Stage label={name} kind="road-back" attrs={{ 'data-eval-phase': 'backstage' }} bg={`linear-gradient(#120c2470, #120c2400 36%, #120c2400 50%, #120c24f4 88%), ${art(ROAD.art.backstage)} 50% 30% / cover`}>
+    <Stage label={name} kind="road-back" attrs={{ 'data-eval-phase': 'backstage' }} bg={`linear-gradient(#120c2470, #120c2400 36%, #120c2400 50%, #120c24f4 88%), ${art(sceneArt(ROAD.art.backstage))} 50% 30% / cover`}>
       {['tl', 'tr', 'bl', 'br'].map((c) => <i key={c} class={'rd-br ' + c} aria-hidden="true" />)}
       <p class="rd-rec" style={top(66, 22)}><i />{T.tag}</p>
       {!m ? <>
@@ -133,7 +134,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   // 통과: 네 명을 밝게 크게(위쪽은 비움), 도장 → 노래 줄이 차례로 켜짐. 미달: 어둡게, 멈춘 곳만 밝게
   const bg = v.pass
     ? `linear-gradient(#120c2466, #120c2466 56%, #120c24f2 84%), ${art(ROAD.art.showcase.success)} center / cover`
-    : `linear-gradient(#120c24d9, #120c24f6 70%), ${art(ROAD.art.backstage)} 50% 25% / cover`;
+    : `linear-gradient(#120c24d9, #120c24f6 70%), ${art(sceneArt(ROAD.art.backstage))} 50% 25% / cover`;
   const miss = v.pass ? '' : (weak ? ' miss-song' : '') + (popShort ? ' miss-seats' : '');
   return (
     <Stage label={v.name} kind={'road-result' + (v.pass ? ' pass' : ' fail' + miss)} attrs={{ 'data-eval-phase': 'result' }} bg={bg}>

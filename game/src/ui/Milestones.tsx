@@ -4,6 +4,7 @@ import type { GameState, MonthReport } from '../core/model';
 import { R } from '../game';
 import { fanNotice, fanTotal, firstDepositScene } from './milestones';
 import { storyPath } from './StoryArt';
+import { BLACKED, sceneArt } from './scene-art';
 import { prefersReduced } from './fx-core';
 import './milestones.css';
 
@@ -85,7 +86,7 @@ export function RookieStage({award,prize,group}:{award:string;prize:string;group
   const [still]=useState(prefersReduced);
   if(!open) return <button class="ms-again" onClick={()=>set(true)}>{prize} 다시 보기</button>;
   return <Stage label={prize} close={()=>set(false)} still={still}>
-    <div class="ms-bow"><img src={storyPath('monthly-pass')} alt="무대에서 인사하는 멤버들"/></div>
+    <div class="ms-bow"><img src={sceneArt(storyPath('monthly-pass'))} alt={BLACKED.has(storyPath('monthly-pass'))?'':'무대에서 인사하는 멤버들'}/></div>
     <div class="ms-honour">
       <Emblem/>
       <div><span>{award}</span><strong>{prize}</strong><b>{group}</b></div>

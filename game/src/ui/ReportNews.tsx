@@ -7,6 +7,7 @@ import { settleStories } from '../core/review';
 import { firstDepositScene } from './milestones';
 import { DepositStage } from './Milestones';
 import { depositArt, storyPath } from './StoryArt';
+import { sceneArt } from './scene-art';
 import { memberColor } from './vn-logic';
 import { RT, Screen, at, fs, img } from './report-bits';
 import { play } from './sfx';
@@ -27,7 +28,7 @@ export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthRe
   const ceoAt = list.findIndex((x) => x.first);
   const inset: string[] = [];
   if (story?.first) { if (i === ceoAt) inset.push(storyPath('ceo-pay')); const src = depositArt(story.members[0]!, 'settle'); if (src) inset.push(src); }
-  if (story?.pair) inset.push(storyPath('pair-' + story.pair.replaceAll('T', '').replace('+', '-')));
+  if (story?.pair) inset.push(sceneArt(storyPath('pair-' + story.pair.replaceAll('T', '').replace('+', '-'))));
   const cols = story?.members ?? [];
   return (
     <Screen cls={`rp-news k-${story?.kind ?? 'none'}`} label={RT.deposit} bg={<>

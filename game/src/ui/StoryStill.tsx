@@ -2,10 +2,11 @@ import first from '../../data/day1-practice.json';
 import second from '../../data/day2-practice.json';
 import { portraitUrl } from './Face';
 import { storyPath } from './StoryArt';
+import { sceneArt } from './scene-art';
 
 export function Still({src,wide=false}:{src?:string;wide?:boolean}){
   if(!src)return null;
-  return <img loading="lazy" src={portraitUrl(src)} alt="" width={384} height={384}
+  return <img loading="lazy" src={portraitUrl(sceneArt(src))} alt="" width={384} height={384}
     style={{display:'block',width:'100%',maxWidth:wide?'none':'320px',height:'auto',aspectRatio:wide?'2 / 1':'1',objectFit:'cover',objectPosition:'50% 42%',imageRendering:'pixelated',margin:'10px auto',borderRadius:'8px'}}
     onError={e=>{e.currentTarget.style.display='none';}}/>;
 }

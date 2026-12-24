@@ -2,6 +2,7 @@
 import { LIGHTS } from '../core/first-week-lights';
 import type { GameState } from '../core/model';
 import { render } from '../text/josa';
+import { sceneArt } from './scene-art';
 import './first-week-lights.css';
 
 const T = LIGHTS.text;
@@ -11,7 +12,7 @@ export function FirstWeekPhoto({ s, lit, fans }: { s: GameState; lit: string[]; 
   return (
     <>
       <div class="fw1-frame">
-        <img class="fw1-photo" src={LIGHTS.photo} alt="" />
+        <img class="fw1-photo" src={sceneArt(LIGHTS.photo)} alt="" />
         {LIGHTS.photoOrder.map((id) => {
           if (lit.includes(id)) return null;
           const [x, y, rx, ry] = LIGHTS.photoSpots[id as keyof typeof LIGHTS.photoSpots] as [number, number, number, number];
