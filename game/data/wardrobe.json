@@ -1,0 +1,43 @@
+{
+  "_about": "DEC-234 의상. 가진 옷은 저장하지 않고 본 이야기 기록에서 계산함. stories = 대본 장면 id(opening.t4.flags 's:<id>', 하나라도 보면 받음), bond = 관계 장면 id(bondScenes.seen). fixed = 옷이 정해진 장면(입힌 옷을 쓰지 않음). 능력 효과 없음. 공연 의상(costume-products.json)과 다름.",
+  "_todo": "codex",
+  "members": {
+    "T01": {
+      "base": { "name": "조끼와 헤드폰" },
+      "practice": { "name": "남색 민소매", "need": "승재가 나오는 첫 달 이야기에서 받아요", "stories": ["d3.files", "d4.morning"] },
+      "home": { "name": "달 티셔츠", "need": "승재와 가까워지면 보는 이야기에서 받아요", "bond": ["B01"] }
+    },
+    "T02": {
+      "base": { "name": "검정 저지" },
+      "practice": { "name": "검정 운동 티", "need": "태건이가 나오는 첫 달 이야기에서 받아요", "stories": ["w02.lesson", "d2.practice"] },
+      "home": { "name": "단추 티셔츠", "need": "태건이와 가까워지면 보는 이야기에서 받아요", "bond": ["B05"] }
+    },
+    "T03": {
+      "base": { "name": "남색 조끼" },
+      "practice": { "name": "별 티셔츠", "need": "도하가 나오는 첫 달 이야기에서 받아요", "stories": ["d4.morning"] },
+      "home": { "name": "줄무늬 잠옷", "need": "도하와 가까워지면 보는 이야기에서 받아요", "bond": ["B09", "B10"] }
+    },
+    "T20": {
+      "base": { "name": "검정 저지" },
+      "practice": { "name": "빨간 저지", "need": "준희가 나오는 첫 달 이야기에서 받아요", "stories": ["d2.junhee", "d2.practice"] },
+      "home": { "name": "노란 후드", "need": "준희와 가까워지면 보는 이야기에서 받아요", "bond": ["B13"] }
+    }
+  },
+  "rooms": {
+    "base": { "art": "practice", "pos": "50% 50%" },
+    "practice": { "art": "practice", "pos": "50% 50%" },
+    "home": { "art": "art/story/dorm-night.webp", "pos": "50% 24%" }
+  },
+  "fixed": ["eval", "stage-day", "concert", "award", "fansign", "shoot", "finale", "public-motion", "photo"],
+  "text": {
+    "title": "의상",
+    "put": "입히기",
+    "wearing": "입고 있어요",
+    "story": "이야기 보기",
+    "none": "아직 없는 옷",
+    "now": "지금 옷 · {옷}",
+    "worn": { "base": "평소에 입어요", "practice": "연습할 때 입어요", "home": "숙소에서 입어요" },
+    "got": "새 옷이 생겼어요 · {이름} {옷}",
+    "fresh": "새 옷"
+  }
+}

@@ -8,7 +8,10 @@ import { tierNow } from '../core/recognition-state';
 import { growth } from '../core/team-growth';
 import { memberDetail, memberRel } from './notebook-view';
 import { memberColor } from './vn-logic';
-import { portraitUrl } from './Face';
+import { cssUrl, portraitUrl } from './Face';
+import { WARDROBE, freshOutfits } from '../core/wardrobe';
+import { Wardrobe } from './Wardrobe';
+import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
 import { FaceCrop } from './DayParts';
 import { TeamGrowth } from './TeamGrowth';
 import { MemberTakes } from './MemberTakes';
@@ -17,7 +20,7 @@ import { SharedScenes } from './BookPages';
 import { evalClock } from '../core/today';
 import { num } from './week-delta';
 import { skillDetail } from './practice-result';
-import { TEAM, bigArt, cardArt, fill, goalBars, highlight, skillGains, type TeamNav } from './team-view';
+import { TEAM, bigLayers, cardArt, fill, goalBars, highlight, skillGains, type TeamNav } from './team-view';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const M = TEAM.members;
@@ -121,8 +124,10 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
   const rel = memberRel(s, id);
   return (
     <div class="t1-big" style={tone(id)}>
-      <div class="t1-bigart" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')' }} />
+      <div class="t1-bigart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
       <div class="t1-bigname">
+        <button class="t1-wear" data-team-wear onClick={() => nav.go('wear', id)}>{WARDROBE.text.title}
+          {freshOutfits(s).some((k) => k.startsWith(id + ':')) && <i class="wr-dot" role="img" aria-label={WARDROBE.text.fresh} />}</button>
         <button class="t1-name" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('profile', id)}>{m.name}<span aria-hidden="true">›</span></button>
         <p>{top.gain > 0 ? fill(M.bestLine, { 실력: SKILL_LABEL[top.id] }) : M.noGain}</p>
         <div class="t1-thumbs" role="group" aria-label={M.members}>
@@ -153,6 +158,12 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
   );
 }
 
+/** DEC-234: 멤버 화면의 옷장. 여는 길 = nav.go('wear', 멤버 id). ‹ · 뒤로 가기는 온 화면(같은 멤버)으로. */
+export function TeamWear({ s, id, run, nav }: { s: GameState; id: string; run: Run; nav: TeamNav }) {
+  return <Wardrobe s={s} run={run} member={id} scope="me" close={nav.back}
+    goStory={() => { nav.back(); dispatchEvent(new Event(HOME_EVENT)); dispatchEvent(new Event(RESUME_EVENT)); }} />;
+}
+
 export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string; nav: TeamNav; pick: (id: string) => void; home: () => void }) {
   const m = s.members.find((x) => x.id === id);
   if (!m) return null;
@@ -164,7 +175,7 @@ export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string
 /** 프로필(옛 수첩 멤버 쪽): 관찰 노트 · 실력 · 관계 · 프로필 · 선물 · 활동 이력 · 함께 본 장면 */
 export function TeamProfile({ s, id, run, nav, goRoom }: { s: GameState; id: string; run: Run; nav: TeamNav; goRoom?: (id: string) => void }) {
   return <div class="t1-profile" style={tone(id)}>
-    <div class="t1-profileart" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')' }} />
+    <div class="t1-profileart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
     <div class="t1-scroll nb-body t1-old" data-scroll="profile">
       <MemberPage s={s} id={id} run={run} back={() => nav.back()} goRoom={goRoom} />
       <SharedScenes s={s} pair={id} />
