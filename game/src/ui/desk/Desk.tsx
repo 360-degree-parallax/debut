@@ -23,6 +23,7 @@ import { TutScene } from '../TutScene';
 import { photoOf, Saves } from './Saves';
 import { Full } from './shell';
 import { loadGame } from './loader';
+import { scenePos } from '../scene-focus';
 
 export type DeskTab = BookTab | 'save';
 const T = text.book;
@@ -57,7 +58,7 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
     {members && lead.length > 0 && <button type="button" class="dk-memo" style={at(8, 8, 200, 44)} onClick={() => setMemo(!memo)}>{T.sceneMemo}</button>}
     {members && memo && <div class="dk-panel nb dk-sheet" style={at(8, 58, 420, 390)}>{lead.map((l) => <LeafCard key={l.key} leaf={l} />)}</div>}
     {tab === 'member' && who && <>
-      <i class="dk-who-art dk-bleed-l" style={{ ...at(0, 20, 320, 439), ...art(hasArt(`art/story/settle-${who}.webp`) ? `art/story/settle-${who}.webp` : standArt(who), '50% 30%') }} />
+      <i class="dk-who-art dk-bleed-l" style={{ ...at(0, 20, 320, 439), ...art(hasArt(`art/story/settle-${who}.webp`) ? `art/story/settle-${who}.webp` : standArt(who), scenePos(`art/story/settle-${who}.webp`, .75, '50% 30%')) }} />
       <div class="dk-panel nb dk-wide" style={at(340, 8, 526, 443)}>
         <MemberPage s={s} id={who} run={doRun} ro={!!scene || !run} back={leaveWho} backLabel={member === who ? T.back : undefined} goRoom={goRoom} />
         <SharedScenes s={s} pair={who} />
@@ -94,7 +95,7 @@ function Photos({ s, open }: { s: GameState; open: (id: string) => void }) {
       const id = [...d.ids].reverse().find((x) => tutScene(x))!;
       const label = `${d.day === s.day ? '오늘' : WEEK[d.day % 7] + '요일'}`;
       return <button key={d.day} type="button" class={'dk-photo' + (i === days.length - 1 ? ' on' : '')} data-day={d.day} style={{ ...at(p.x, p.y, p.w, p.h), rotate: p.r + 'deg' }} onClick={() => open(id)}>
-        <i style={art(pic, '50% 30%')} /><b style={fs(17)}>{label}</b>
+        <i style={art(pic, scenePos(pic, p.w / p.h, '50% 30%'))} /><b style={fs(17)}>{label}</b>
       </button>;
     })}
     <Txt x={520} y={362} w={340} size={17} soft>{T.photoHint}</Txt>
@@ -110,7 +111,7 @@ function Members({ s, pick }: { s: GameState; pick: (id: string) => void }) {
       const settle = `art/story/settle-${m.id}.webp`;
       const rel = memberRel(s, m.id);
       return <button key={m.id} type="button" class="dk-member nb-mcard" data-member={m.id} style={{ width: `${(w / 876) * 100}%`, borderTopColor: memberColor(m.id)?.bg }} onClick={() => pick(m.id)}>
-        <i style={{ ...art(hasArt(settle) ? settle : standArt(m.id), '50% 30%') }} />
+        <i style={{ ...art(hasArt(settle) ? settle : standArt(m.id), scenePos(settle, w / 459, '50% 30%')) }} />
         <span>
           <b style={fs(29)}>{m.name}</b>
           {rel?.bars.map((b) => <span key={b.key} class={'dk-rel ' + b.key} style={fs(16)}><em>{b.label}</em><strong>{b.value}</strong></span>)}

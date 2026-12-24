@@ -1,5 +1,6 @@
 // TEAM 「지나온 길」 사진 벽(DEC-249)의 배치 계산. 화면 · 상태를 모르는 순수 함수.
 // 크기는 993×412 벽을 기준으로 한 값(u). 화면에서는 높이에 맞춰 늘고 줄어든다.
+import { isScene, SCENE_W, scenePos } from './scene-focus';
 
 export const WALL_H = 412;
 /** 단마다 위 · 아래 높이를 바꿔 줄이 맞아떨어지지 않게 */
@@ -14,6 +15,7 @@ export const isWide = (image?: string) => !!image && WIDE.test(image);
 /** 원본의 긴 쪽이 작은 그림: 1.3배 넘게 키우지 않는다 */
 export function naturalWidth(image?: string): number {
   if (!image) return Infinity;
+  if (isScene(image)) return SCENE_W;
   if (/\/prop-/.test(image)) return 320;
   if (/\/(pair-|settle-|paid-|ceo-|weekly-|monthly-pass|w1-(02|08|10|16|36)\.)/.test(image)) return 384;
   if (/\/(lf_|mem_|mo_|pr_|T01-1\.|link-live\/(bus|cat|tea))/.test(image)) return 412;
@@ -28,7 +30,8 @@ const POS: [RegExp, string][] = [
   [/\/(debut|delay|extend|monthly-)/, '50% 40%'],
   [/\/T03-1\./, '55% 22%'], [/\/settle-T20\./, '65% 25%'], [/\/pair-01-02\./, '60% 25%'],
 ];
-export const artPosition = (image: string) => POS.find(([re]) => re.test(image))?.[1] ?? '50% 25%';
+/** frame = 칸의 가로 / 세로. 새 장면 그림은 scene-focus.ts의 자리를 씀 */
+export const artPosition = (image: string, frame = 1) => scenePos(image, frame, POS.find(([re]) => re.test(image))?.[1] ?? '50% 25%');
 
 export interface Cell { i: number; h: number }
 export interface Column { w: number; cells: Cell[] }

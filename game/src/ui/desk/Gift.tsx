@@ -13,6 +13,7 @@ import { vnBust } from '../vn-art';
 import { standArt } from '../new-art';
 import { art, at, Btn, fs, Num, Txt } from '../act/kit';
 import { Full } from './shell';
+import { scenePos } from '../scene-focus';
 
 const T = text.gift;
 const ART = T.art as Record<string, string>;
@@ -70,7 +71,7 @@ function Reaction({ d, id, name, close }: { d: Done; id: string; name: string; c
   const known = d.r.r !== 0;
   const sign = (n: number) => (n > 0 ? '+' : '−') + Math.abs(Math.round(n * 10) / 10);
   return <div class="dk-react" role="status">
-    <i class={"dk-react-pic dk-bleed-l" + (pic ? "" : " dk-cut")} style={{ ...at(0, 0, 560, 459), ...(pic ? art(pic, '50% 30%') : { ...art(bust!, '50% 100%'), backgroundSize: 'contain', ...memberBg(bust!, 'arms') }) }} />
+    <i class={"dk-react-pic dk-bleed-l" + (pic ? "" : " dk-cut")} style={{ ...at(0, 0, 560, 459), ...(pic ? art(pic, scenePos(pic, 560 / 459, '50% 30%')) : { ...art(bust!, '50% 100%'), backgroundSize: 'contain', ...memberBg(bust!, 'arms') }) }} />
     <h2 class="dk-react-t pf-res" style={{ ...at(590, 40, 370), ...fs(title.length > 20 ? 28 : 40) }}>{title}</h2>
     {sub && <p class="dk-react-s" style={{ ...at(592, 188, 370), ...fs(18) }}>{sub}</p>}
     {(known || d.r.learned) && <div class="dk-learn" style={at(590, 232, 363, 92)}>

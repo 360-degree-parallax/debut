@@ -3,6 +3,7 @@
 import { LIGHTS } from '../core/first-week-lights';
 import type { GameState } from '../core/model';
 import { render } from '../text/josa';
+import { sceneArt } from './scene-art';
 import './first-week-lights.css';
 
 const T = LIGHTS.text;
@@ -12,7 +13,7 @@ export function FirstWeekPhoto({ s, fans }: { s: GameState; fans: number }) {
   return (
     <>
       <div class="fw1-frame">
-        <img class="fw1-photo" src={LIGHTS.photo} alt="" />
+        <img class="fw1-photo" src={sceneArt(LIGHTS.photo)} alt="" />
       </div>
       <div class="fw1-title"><p>{T.kicker}</p><h2>{text(T.title, { 그룹: s.group.name })}</h2></div>
       <span class="fw1-fans">{text(T.fans, { n: String(fans) })}</span>

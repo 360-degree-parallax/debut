@@ -130,15 +130,15 @@
    ],
    [
     "art/story/week2/song-2.webp",
-    0.49,
-    0.52,
-    500
+    0.5,
+    0.342,
+    640
    ],
    [
     "art/story/settle-T01.webp",
-    0.54,
     0.4,
-    540
+    0.342,
+    640
    ]
   ],
   "T02": [
@@ -150,9 +150,9 @@
    ],
    [
     "art/story/week2/rest-2.webp",
-    0.57,
-    0.33,
-    700
+    0.52,
+    0.342,
+    640
    ],
    [
     "art/story/week2/rest-1.webp",
@@ -164,9 +164,9 @@
   "T03": [
    [
     "art/story/settle-T03.webp",
-    0.55,
-    0.44,
-    540
+    0.52,
+    0.342,
+    640
    ],
    [
     "art/link-live/T03.webp",
@@ -184,9 +184,9 @@
   "T20": [
    [
     "art/story/week2/video-1.webp",
-    0.58,
-    0.57,
-    500
+    0.52,
+    0.342,
+    640
    ],
    [
     "art/story/paid-T20.webp",

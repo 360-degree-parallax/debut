@@ -4,8 +4,11 @@ import type { GameState, MonthReport } from '../core/model';
 import { R } from '../game';
 import { fanNotice, fanTotal, firstDepositScene } from './milestones';
 import { storyPath } from './StoryArt';
+import { BLACKED, sceneArt } from './scene-art';
 import { prefersReduced } from './fx-core';
 import './milestones.css';
+import { depositArt } from './StoryArt';
+import { isScene, scenePos } from './scene-focus';
 
 export function useFanNotice(start:GameState) {
   const [initial] = useState(()=>fanTotal(start,R));
@@ -85,7 +88,7 @@ export function RookieStage({award,prize,group}:{award:string;prize:string;group
   const [still]=useState(prefersReduced);
   if(!open) return <button class="ms-again" onClick={()=>set(true)}>{prize} 다시 보기</button>;
   return <Stage label={prize} close={()=>set(false)} still={still}>
-    <div class="ms-bow"><img src={storyPath('monthly-pass')} alt="무대에서 인사하는 멤버들"/></div>
+    <div class="ms-bow"><img src={sceneArt(storyPath('monthly-pass'))} alt={BLACKED.has(storyPath('monthly-pass'))?'':'무대에서 인사하는 멤버들'}/></div>
     <div class="ms-honour">
       <Emblem/>
       <div><span>{award}</span><strong>{prize}</strong><b>{group}</b></div>
@@ -120,14 +123,14 @@ function Closeup({cast,message,group,close}:Scene & {group:string;close:()=>void
   const title=message?'멤버 전원 첫 정산':'첫 입금';
   return <Stage label={title} close={close} still={still}>
     <div class="ms-photo">
-      {cast.map((m,i)=>m.src && <img key={m.id} src={m.src} alt="" class={i===index?'is-on':''}/>)}
+      {cast.map((m,i)=>m.src && <img key={m.id} src={m.src} alt="" class={i===index?'is-on':''} style={isScene(depositArt(m.id,'paid'))?{objectPosition:scenePos(depositArt(m.id,'paid'),1.15)}:undefined}/>)}
       <div><small>0{index+1}　/　0{cast.length}</small><strong>{current.name}<i>✓</i></strong></div>
     </div>
     <div class="ms-pay">
       <small>MONTHLY　SETTLEMENT</small><strong>{title}</strong>
       <div class="ms-people">{cast.map((m,i)=>
         <button type="button" key={m.id} aria-pressed={i===index} onClick={()=>{pick(true);set(i);show(true)}}>
-          {m.src && <img src={m.src} alt=""/>}{m.name}
+          {m.src && <img src={m.src} alt="" style={isScene(depositArt(m.id,'paid'))?{objectPosition:scenePos(depositArt(m.id,'paid'),1)}:undefined}/>}{m.name}
         </button>)}</div>
       {text && (!message || showLink) && <div class={'ms-link'+(message?'':' ms-dm')} key={message?'group':current.id}>
         LINK　·　{message ? group : current.name}<p>{text}</p>

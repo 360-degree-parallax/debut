@@ -1,5 +1,7 @@
 import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
+import { isScene } from './scene-focus';
+import { sceneArt } from './scene-art';
 import { sceneShot } from './scene-stand';
 import { MonthlyLights, RoomLight } from './AssetMotion';
 import { faceRig } from './face-rigs';
@@ -464,7 +466,7 @@ export function VnStage(p: VnStageProps) {
   const cut = story || stand ? undefined : cur?.ceoCut;
   const [failed, setFailed] = useState<string[]>([]);
   const available = (path: string) => hasArt(path) && !failed.includes(path);
-  const shot = drawn?.kind === 'art' ? drawn.src : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
+  const shot = sceneArt(drawn?.kind === 'art' ? drawn.src : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '');
   const showShot = shot && (story ? !failed.includes(shot) : available(shot));
   const insert = !!story || cut === '01-phone' || cut === '03-cafe' || cut === '04-tape';
   const stage = useRef<HTMLDivElement>(null);
@@ -535,7 +537,7 @@ export function VnStage(p: VnStageProps) {
   return (<MemberScreen.Provider value="story">
     <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
-        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-wide-story={story&&/^w\d{2,3}$/.test(story)?'true':showShot&&/art\/(new\/)?bond\//.test(shot)?'bond':undefined} data-standing={motion} data-crowd={crowd.length > 1 || undefined} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
+        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={showShot&&isScene(shot)?'':undefined} data-wide-story={showShot&&isScene(shot)?undefined:story&&/^w\d{2,3}$/.test(story)?'true':showShot&&/art\/(new\/)?bond\//.test(shot)?'bond':undefined} data-standing={motion} data-crowd={crowd.length > 1 || undefined} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}

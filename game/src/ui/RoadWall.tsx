@@ -33,6 +33,7 @@ import { RecordBoard } from './RecordShop';
 import { openConcertDesk } from './big/concert-nav';
 import { setReturn } from './return-nav';
 import './road-wall.css';
+import { isScene } from './scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Props = { s: GameState; run: Run; nav: TeamNav; openWeek: () => void; openPost?: (id: string) => void; home: () => void };
@@ -104,7 +105,7 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
             return <button key={t.key} class={'rw-tile' + (t.image ? '' : ' rw-text')} style={{ flexGrow: h }}
               data-road={t.kind === 'scene' ? t.group.scenes[0]!.id : t.key} data-kind={t.kind} data-scenes={t.kind === 'scene' ? t.group.scenes.length : undefined}
               aria-label={dateText(t.day) + ' ' + t.title} onClick={(e) => show(t.key, e.currentTarget)}>
-              {t.image ? <img src={portraitUrl(t.image)} alt="" loading="lazy" draggable={false} style={{ objectPosition: artPosition(t.image) }} />
+              {t.image ? <img src={portraitUrl(t.image)} alt="" loading="lazy" draggable={false} style={{ objectPosition: artPosition(t.image, c.w / h) }} />
                 : <>{t.cover && <img class="rw-cover" src={portraitUrl(t.cover)} alt="" loading="lazy" draggable={false} />}<span class="rw-label">{t.title}</span></>}
               {first && <em class="rw-week">{fill(T.week, { n: t.from })}</em>}
             </button>;
@@ -191,7 +192,7 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
       onKeyDown={(e) => { const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { e.preventDefault(); step(d); } }}>
       <button class="rw-back" aria-label={T.back} onClick={close}>‹</button>
       {!todo && <div class="rw-stage">
-        <div class={'rw-art' + (isWide(image) ? ' wide' : '') + (image ? '' : ' rw-paper')} ref={art} data-scroll="big"
+        <div class={'rw-art' + (isScene(image) ? ' scene' : isWide(image) ? ' wide' : '') + (image ? '' : ' rw-paper')} ref={art} data-scroll="big"
           onPointerDown={(e) => { swipe.current = e.clientX; }}
           onPointerUp={(e) => { const d = swipe.current === null ? 0 : e.clientX - swipe.current; swipe.current = null; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1); }}>
           {image ? <img src={portraitUrl(image)} alt="" draggable={false} style={{ objectPosition: artPosition(image) }} />

@@ -25,6 +25,7 @@ import { VnStage } from './VnStage';
 import { SKILL_LABEL } from '../core/labels';
 import { calOf, weekday as weekdayOf } from '../core/calendar';
 import { Article, Showcase } from './road/Showcase';
+import { sceneArt } from './scene-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const T = STAGE_TEXT.ui;
@@ -45,7 +46,7 @@ const Screen = ({ kind, children, onClick, label }: { kind: string; children: Co
   <div class={`sd sd-${kind}`} role="dialog" aria-modal="true" aria-label={label} onClick={onClick}>{children}</div>
 );
 const Bg = ({ path, pos = '50% 20%', shade }: { path: string; pos?: string; shade?: string }) => (
-  <><i class="sd-bg" style={{ ...art(path), backgroundPosition: pos }} />{shade && <i class="sd-bg" style={{ backgroundImage: shade }} />}</>
+  <><i class="sd-bg" style={{ ...art(sceneArt(path)), backgroundPosition: pos }} />{shade && <i class="sd-bg" style={{ backgroundImage: shade }} />}</>
 );
 const Live = ({ text }: { text: string }) => <p class="sd-live"><i>{T.live}</i>{text}</p>;
 const Go = ({ children, onClick }: { children: ComponentChildren; onClick: () => void }) => (

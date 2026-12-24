@@ -11,6 +11,7 @@ import { render } from '../../text/josa';
 import { vnClock } from '../vn-logic';
 import { BIG, fill } from './concert-text';
 import { at, Bar, Big, Btn, Bust, fs, Head, Sticks, T } from './BigStage';
+import { sceneArt } from '../scene-art';
 
 type Run = (f: (x: GameState) => unknown) => void;
 type Sports = Extract<AnnualScene, { e: unknown }>;
@@ -31,7 +32,7 @@ export function SportsPick({ s, sc, run }: { s: GameState; sc: Sports; run: Run 
   const step = Math.min(188, 752 / Math.max(1, members.length));
   const [date, ...time] = vnClock(s).split(' · ');
   return (
-    <Big cls="bsp life-annual k-sportsInvite" label={v.title} bg={{ art: 'art/story/extend.webp', pos: '50% 30%', shade: 'linear-gradient(90deg,#120c24e8,#120c2440 70%),linear-gradient(#120c24c0,transparent 40%,transparent 48%,#120c24f4 88%)' }}>
+    <Big cls="bsp life-annual k-sportsInvite" label={v.title} bg={{ art: sceneArt('art/story/extend.webp'), pos: '50% 30%', shade: 'linear-gradient(90deg,#120c24e8,#120c2440 70%),linear-gradient(#120c24c0,transparent 40%,transparent 48%,#120c24f4 88%)' }}>
       <T x={40} y={26} size={36}>{left === 1 ? fill(P.eve, { 대회: life.sports.show }) : fill(P.soon, { 특집: sc.e.name })}</T>
       <T x={42} y={80} size={17} w={620} color="#E9E0FF" weight={600}>{v.lines[0]}</T>
       <T x={42} y={134} size={15} w={560} color="#D5C9EA" weight={600} cls="life-hint">{v.hint}</T>

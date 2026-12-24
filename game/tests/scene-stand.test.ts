@@ -20,6 +20,11 @@ test('새 그림이 들어온 장면만 저절로 켜짐', () => {
   expect(sceneShot('art/story/w13.webp', has)).toEqual({ kind: 'art', src: 'art/new/story/w13.webp' });
   expect(sceneShot('art/story/w104.webp', has).kind).toBe('stand');
 });
+test('같은 이름으로 새 그림을 넣은 1인 장면은 그 그림을 보임(DEC-292)', () => {
+  expect(sceneShot('art/bond/B01.webp')).toEqual({ kind: 'art', src: 'art/bond/B01.webp' });
+  expect(sceneShot('art/story/w17.webp')).toEqual({ kind: 'art', src: 'art/story/w17.webp' });
+  expect(sceneShot('art/story/w13.webp').kind).toBe('stand');
+});
 test('새 멤버 그림을 끄거나 전부 바꾸면 원래 경로', () => {
   for (const v of [false, true]) {
     forceMemberArt(v);
