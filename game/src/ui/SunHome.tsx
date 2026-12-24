@@ -15,14 +15,14 @@ import { PersonalSchedule, currentDays, personalRows } from './PersonalSchedule'
 import { WeekBoard } from './StageDay';
 import { STAGE_TEXT, weekBoard } from '../core/stage-day';
 import { cssUrl, portraitUrl } from './Face';
-import { memberBg, memberImg } from './member-art';
+import { MemberScreen, memberBg, memberImg, standing } from './member-art';
 import { FaceCrop } from './DayParts';
+import { PxCells, PxFace } from './pixel';
 import { PRACTICE_BG } from './new-art';
 import { Back, Panel, codeArt, roomArt, type Art } from './DayArc';
 import { W, ay, px, py, skyOf, topLine, tx, dome } from './day-arc-view';
 import { peopleOf, pickArt } from './day-arc-art';
 import { outfitArt } from './wear';
-import { colorOf } from './WeekBlocks';
 import { Sheet } from './kit';
 import { requestShell, useShellRequest } from './shell-nav';
 import { urgentLine } from './home-chips';
@@ -61,7 +61,7 @@ function useFront(s: GameState, jobIds: string[]) {
 
 /** 빛 덧칠의 마스크도 그림과 같게 자름. 새 그림이 꺼져 있으면 {}. */
 function shade(art: string) {
-  const m = memberBg(art, 'chest', { aspect: 1 });
+  const m = memberBg(art, 'chest', { aspect: 1, screen: 'home' });
   if (!m.backgroundImage) return {};
   const v = { Image: m.backgroundImage, Size: m.backgroundSize, Position: m.backgroundPosition };
   return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => [['mask' + k, x], ['WebkitMask' + k, x]]));
@@ -69,9 +69,12 @@ function shade(art: string) {
 
 function Bust({ s, id, night, pick }: { s: GameState; id: string; night?: boolean; pick: () => void }) {
   const art = outfitArt(id, wornOutfit(s, id));
+  const fresh = !!standing(art, 'home')?.fresh;
   return <>
-    <div key={id} class={`sun-bust ${night ? 'night' : ''}`} data-front={id} aria-hidden="true">
-      <img {...memberImg(portraitUrl(art), 'chest')} alt="" /><i style={{ '--m': cssUrl(art), ...shade(art) }} />
+    <div key={id} class={`sun-bust ${night ? 'night' : ''} ${fresh ? 'fresh' : ''}`} data-front={id} aria-hidden="true">
+      <img {...memberImg(portraitUrl(art), fresh ? 'arms' : 'chest', { screen: 'home' })} alt="" />
+      {/* 새 그림은 덧칠 없이 그대로 */}
+      {!fresh && <i style={{ '--m': cssUrl(art), ...shade(art) }} />}
     </div>
     {/* 앞에 선 사람의 몸을 누르면 고르기 창 */}
     <button type="button" class="sun-bust-hit" data-front-open aria-label={`${T.front} 바꾸기`} aria-haspopup="dialog" onClick={pick} />
@@ -92,8 +95,8 @@ function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id:
   return <ul class="sun-faces" aria-label={`멤버 ${T.stamina}`}>{s.members.map((m) => {
     const v = Math.round(m.state.stamina);
     return <li key={m.id}><button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
-      style={{ '--c': colorOf(m.id), '--v': `${v * 3.6}deg` }} aria-pressed={m.id === front} aria-label={`${m.name} ${T.stamina} ${v}`} onClick={() => onPick(m.id)}>
-      <span><FaceCrop id={m.id} size={44} round /></span></button></li>;
+      aria-pressed={m.id === front} aria-label={`${m.name} ${T.stamina} ${v}`} onClick={() => onPick(m.id)}>
+      <PxFace id={m.id} on={m.id === front} /><PxCells v={v / 100} w={4} low={v < R.studio.lowStamina} /></button></li>;
   })}</ul>;
 }
 
@@ -189,7 +192,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
     ...(v?.phase === 'live' ? [{ key: 'rank', label: STAGE_TEXT.ui.rankOpen, open: () => setMore('rank') }] : []),
     ...(mine.length ? [{ key: 'personal', label: mine[0]! + (mine.length > 1 ? ` 외 ${mine.length - 1}` : ''), open: () => setMore('personal') }] : [])];
   const line = !!half || items.length > 0;
-  return <section class={`arc sun sun-home ${line ? 'has-line' : ''}`} data-sun="home">
+  return <MemberScreen.Provider value="home"><section class={`arc sun sun-home ${line ? 'has-line' : ''}`} data-sun="home">
     <div class="arc-canvas">
       <Back sky={skyOf(hour)} stars={skyOf(hour) === 'night'} moon={skyOf(hour) === 'night'} orb={sun} ray white={sun} mint={[sun, 900]} node={{ x: CUT, on: true }} cuts={[CUT]}>
         {/* 왼쪽은 상반신 바로 뒤라 장소 그림만 */}
@@ -225,7 +228,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
       <PersonalSchedule s={s} days={currentDays(s)} />
     </Sheet>}
     {pickOpen && <FrontSheet s={s} run={run} close={() => setPickOpen(false)} done={() => setPick('')} />}
-  </section>;
+  </section></MemberScreen.Provider>;
 }
 const hit = (a: number, b: number): Record<string, string> => { const d = dome(a, b, 96); return { left: d.left, width: d.width, clipPath: d.clip }; };
 
@@ -248,7 +251,7 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
   const { front, setPick } = useFront(s, jobs.flatMap((j) => participants(s, j)));
   const moon = tx(20.4);
   const [pickOpen, setPickOpen] = useFrontSheet();
-  return <>
+  return <MemberScreen.Provider value="home">
     <div class="arc-canvas">
       <Back sky="night" stars orb={moon} moon ray white={moon} node={{ x: CUT, on: true }} cuts={[CUT]}>
         <Panel a={0} b={CUT} slant={96} src={flat(DORM, '50% 40%')} shade="night" cls="sun-n1" />
@@ -263,6 +266,6 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
       <Faces s={s} front={front} onPick={setPick} />
     </div>
     {pickOpen && <FrontSheet s={s} run={run} close={() => setPickOpen(false)} done={() => setPick('')} />}
-  </>;
+  </MemberScreen.Provider>;
 }
 

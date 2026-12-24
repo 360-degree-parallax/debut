@@ -6,7 +6,7 @@ type Fs = { readFileSync: (f: string, e: string) => string };
 const fs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as Fs;
 const css = fs.readFileSync('src/ui/vn-pixel.css', 'utf8');
 
-describe('VN 대사 판의 이름 판 · 지문 (DEC-262)', () => {
+describe('VN 대사 판의 이름 · 지문 (DEC-270 · 285)', () => {
   it('이름이 없으면 지문, 매니저는 나, 그 밖의 이름은 사람', () => {
     expect(vnVoice({ who: '', name: '' })).toBe('none');
     expect(vnVoice({ who: 'manager', name: '나' })).toBe('me');
@@ -15,8 +15,14 @@ describe('VN 대사 판의 이름 판 · 지문 (DEC-262)', () => {
     expect(vnVoice({ who: 'ceo', name: '대표' })).toBe('person');
     expect(vnVoice(undefined)).toBe('none');
   });
-  it('지문 · 나는 라일락 테두리, 멤버마다 이름 판 색이 있음', () => {
-    expect(css).toMatch(/\[data-voice=none\][^{]*\[data-voice=me\][^{]*\{--px-edge:var\(--px-lilac\)/);
-    for (const id of ['T01', 'T02', 'T03', 'T20']) expect(css).toContain(`[data-who=${id}]`);
+  it('누가 말하는지는 이름 색으로만 보이고 번지는 색은 없음. 고른 답은 늘 보라(DEC-285)', () => {
+    const look = fs.readFileSync('src/ui/pixel.css', 'utf8');
+    for (const [id, color] of [['T01', '#dccfff'], ['T02', '#a5f0b8'], ['T03', '#bcd8ff'], ['T20', '#ffe3a6']]) {
+      expect(look).toContain(`--px-name-${id}: ${color};`);
+      expect(css).toContain(`--px-name:var(--px-name-${id})`);
+    }
+    expect(look + css).not.toMatch(/px-glow|vn-stain/);
+    expect(css).toContain('background:var(--px-opt-on)');
+    expect(css).not.toContain('data-pick');
   });
 });

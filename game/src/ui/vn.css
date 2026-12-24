@@ -315,8 +315,8 @@
   .vn-cinema .sl-clock span{flex:none}
   .vn-cinema .sl-clock span:not(:first-child):not(:last-child){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .vn-cinema .sl-clock .vn-due{font-style:normal;color:#ffc4f0}
-  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn) .sl-base .sl-col .sl-reading{top:calc(var(--vn-top) + 58px + var(--vn-sub,0px))}
-  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 68px + var(--vn-sub,0px) + var(--vn-read,0px))}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn,.vn-pick) .sl-base .sl-col .sl-reading{top:calc(var(--vn-top) + 58px + var(--vn-sub,0px))}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn,.vn-pick) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 68px + var(--vn-sub,0px) + var(--vn-read,0px))}
   .vn.sl.vn-cinema .vn-banner .inc-head>b{display:none}
 
   /* 대사 · 서술: 같은 자리, 가운데 */
@@ -374,33 +374,33 @@
   .vn-cinema .vn-choices{margin:0;flex:none;gap:6px;text-shadow:none;animation:choice-fade .18s ease-out both}
 
   /* 선택: 왼쪽이 어두워지고 인물은 오른쪽 */
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage .sl-veil{
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-stage .sl-veil{
     background:
       linear-gradient(color-mix(in srgb,var(--vn-night) 35%,transparent),transparent 17%),
       linear-gradient(90deg,color-mix(in srgb,var(--vn-night) 97%,transparent),color-mix(in srgb,var(--vn-night) 93%,transparent) 44%,
         color-mix(in srgb,var(--vn-night) 76%,transparent) 61%,transparent 83%)
   }
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.eval-cinema) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig:only-child){translate:24% 0}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage:not([data-cut]) .sl-fig:has(> .sl-bust){top:8%}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-base .sl-col .sl-reading{
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.eval-cinema,.vn-pick) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig:only-child){translate:24% 0}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-stage:not([data-cut]) .sl-fig:has(> .sl-bust){top:8%}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-base .sl-col .sl-reading{
     inset:calc(var(--vn-top) + 48px + var(--vn-sub,0px)) auto auto var(--vn-left);margin:0;width:min(54vw,620px);max-height:26dvh;text-align:left
   }
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-name{justify-content:flex-start}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-reading .sl-name{justify-content:flex-start}
   /* 멤버 이야기 그림: 얼굴이 글에 덮이지 않게 그림을 오른쪽으로, 글은 왼쪽 어두운 자리에 */
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage[data-wide-story=bond] .sl-insert{translate:25% 0}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage[data-wide-story=bond] .sl-veil{
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-stage[data-wide-story=bond] .sl-insert{translate:25% 0}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-stage[data-wide-story=bond] .sl-veil{
     background:
       linear-gradient(color-mix(in srgb,var(--vn-night) 45%,transparent),transparent 17%),
       linear-gradient(90deg,var(--vn-night) 26%,color-mix(in srgb,var(--vn-night) 88%,transparent) 38%,transparent 56%)
   }
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-text{text-align:left;font-weight:500;font-size:clamp(14px,4.1dvh,22px)}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-base .vn-chwrap{
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-reading .sl-text{text-align:left;font-weight:500;font-size:clamp(14px,4.1dvh,22px)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-base .vn-chwrap{
     inset:calc(var(--vn-top) + 58px + var(--vn-sub,0px) + var(--vn-read,0px)) auto var(--vn-ctl) var(--vn-left);width:min(56vw,680px)
   }
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema):has([data-wide-story=bond]) .sl-base .sl-col .sl-reading{width:min(45vw,520px)}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema):has([data-wide-story=bond]) .sl-base .vn-chwrap{width:min(45vw,520px)}
-  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls{left:calc(var(--vn-left) - 8px);right:auto;margin:0}
-  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls .sl-progress{display:none}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick):has([data-wide-story=bond]) .sl-base .sl-col .sl-reading{width:min(45vw,520px)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick):has([data-wide-story=bond]) .sl-base .vn-chwrap{width:min(45vw,520px)}
+  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-controls{left:calc(var(--vn-left) - 8px);right:auto;margin:0}
+  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-controls .sl-progress{display:none}
 
   /* 답 줄: 번호 없음, 고르기 전에는 모두 같음 */
   .vn.sl.vn-cinema .vn-choices :is(.choices,.opts,.life-acts,.song-choices,.song-opts,.wm-routes){
@@ -514,12 +514,12 @@
 /* 낮은 가로폰: 위 정보와 줄 간격만 줄임(누르는 영역 44px는 유지) */
 @media (orientation:landscape) and (max-height:420px) {
   .vn.sl.vn-cinema .sl-base .vn-chwrap .vn-choices :is(.choice,.opts .opt,.life-acts button,.wm-routes button){--vn-row:clamp(44px,13dvh,56px);padding-block:2px;line-height:1.25}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-name{margin:0}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-reading .sl-name{margin:0}
 }
 /* 아주 낮은 화면(568×320): 진행 줄을 오른쪽 아래로 옮겨 답 4개 자리를 확보 */
 @media (orientation:landscape) and (max-height:340px) {
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls{left:auto;right:var(--vn-side)}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-base .vn-chwrap{bottom:var(--vn-bottom)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-controls{left:auto;right:var(--vn-side)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-base .vn-chwrap{bottom:var(--vn-bottom)}
 }
 @media (prefers-reduced-motion:reduce) {
   .vn-cinema .sl-world{transition:none}

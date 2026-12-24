@@ -2,6 +2,16 @@
 
 2026-12-24 · Claude · `scene-black` · 여러 명 장면 40장 검은 화면 + 대표 컷 2장 교체([DEC-265](06-decisions/decision-log.md), 미병합 · 미배포) · 영향 M1~M5의 이야기 · 결과 화면(글 · 버튼 · 규칙 · 저장은 그대로). 새 검수 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 검은 장면의 글 읽힘, 새 그림이 들어온 장의 목록 해제.
 
+2026-12-24 · Claude · 멤버 새 그림을 HOME · TEAM · 주간 일정에 먼저([DEC-266](06-decisions/decision-log.md)) · 영향 M1~M5의 해당 세 화면 그림(규칙 · 수치 · 저장 · 글 그대로). 플레이 판정과 합계 유지. 다음 검수는 iPhone 실기기와 다른 옷 · 다른 표정 그림.
+
+2026-12-24 · Claude · VN 대화 창에서 번지는 색을 빼고 프리텐다드로 ([DEC-285](06-decisions/decision-log.md)) · 영향 M1~M5 공통(VN 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
+
+2026-12-24 · Claude · HOME · TEAM을 픽셀 디더링으로 ([DEC-259](06-decisions/decision-log.md)) · 영향 M1~M5 공통(HOME · TEAM 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
+
+2026-12-24 · Claude · VN 대화 창을 선 · 상자 없는 그러데이션으로 ([DEC-270](06-decisions/decision-log.md)) · 영향 M1~M5 공통(모든 VN 장면의 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
+
+2026-12-24 · Claude · VN 선택지를 「떠오르는 답」으로 ([DEC-263](06-decisions/decision-log.md)) · 영향 M1~M5 공통(VN 선택 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
+
 2026-12-24 · Claude · VN 대사창을 픽셀 판으로 ([DEC-262](06-decisions/decision-log.md)) · 영향 M1~M5 공통(모든 VN 장면의 화면). 글 · 값 · 저장 형식 · 선택지는 그대로.
 
 2026-12-24 · Claude · 태건 멤버 색을 녹색으로 ([DEC-261](06-decisions/decision-log.md)) · 빨강 `#E5484D`에서 짙은 녹색 `#3FAE63`으로. 경고 빨강은 그대로. 영향 M1~M5의 멤버 색 표시(규칙 · 수치 그대로).

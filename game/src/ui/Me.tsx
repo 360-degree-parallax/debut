@@ -1,4 +1,5 @@
 // TEAM 하나로(DEC-201): 「멤버」 「관계」 「지나온 길」 · 「나와 회사」. 옛 수첩 메뉴는 여기로 옮겼고, 설정은 톱니 한 곳.
+import { PixelIcon } from './pixel';
 import { useBack } from './navigation';
 import { useTabs } from './kit';
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
@@ -12,6 +13,7 @@ import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
+import { MemberScreen } from './member-art';
 import { MemberCards, MemberBig, TeamWear, TeamTakes } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { RoadWall } from './RoadWall';
@@ -120,19 +122,18 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   if(settings)return <section class="mgr pane pane-me me nb tm">
     <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)}/>
   </section>;
-  return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
+  // DEC-266 TEAM 화면: 안의 작은 얼굴까지 새 그림
+  return <MemberScreen.Provider value="team"><section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
         {!settings&&deep&&!big&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}
         {!settings&&!big&&<b class="t1-title">{TEAM.title}</b>}
         <small>{s.group.name||s.company.name}</small>
         {!settings&&planning&&view.k==='root'&&view.page==='members'&&<button class="team-week" onClick={openWeek}>주간표</button>}
         <button class="tm-gear" aria-label={settings?TEAM.common.closeSettings:TEAM.common.settings} onClick={()=>{chooseSection('look');show(!settings)}}>
-          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true">
-            {settings?<path d="M15 4L7 12L15 20"/>:<><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></>}
-          </svg>
+          <PixelIcon name={settings ? 'prev' : 'sliders'} />
         </button>
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label={TEAM.title}>{PAGES.map(p=><button key={p} {...tabs.button(p)} class={(view.page===p?'on':'')+(p==='company'?' t1-apart':'')}>{TEAM.tabs[p]}{p==='road'&&<BadgeMark b={followBadge(s)}/>}</button>)}</nav>}
       {!settings&&<div {...tabs.panel()} ref={frame} class="t1-frame" key={keyOf(view)}>{page()}</div>}
-  </section>;
+  </section></MemberScreen.Provider>;
 }

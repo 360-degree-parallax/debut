@@ -24,6 +24,16 @@
 .arc-clouds ellipse{fill:#fff;filter:blur(7px)}
 .arc-back.sky-night .arc-clouds ellipse:not(.arc-star){fill:#9a7ae0}
 .arc-clouds ellipse.arc-star{fill:#fff;filter:none}
+.arc-men{position:absolute;inset:0;pointer-events:none}
+.arc-man{position:absolute;left:var(--x);top:var(--y);height:var(--h);width:auto;max-width:none}
+@container (max-width:800px){.arc-man{left:var(--sx,var(--x));top:var(--sy,var(--y));height:var(--sh,var(--h))}}
+/* 옛 옷 그림은 아래가 곧게 잘려 있어 그 끝만 옅게 */
+.arc-man.short{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
+.arc-man.old{-webkit-mask-image:linear-gradient(#000 82%,transparent 97%);mask-image:linear-gradient(#000 82%,transparent 97%)}
+/* 몸 위에 글이 올 때만 아래를 어둡게(얼굴은 그대로) */
+.arc-men.many::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,#120c24b0 62%,#120c24ee 88%)}
+.arc-card-men{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.arc-card-men::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 36%,#120c24e6 52%,#120c24f6)}
 .arc-dome{position:absolute;top:0;height:100%;background-color:#120c24;background-repeat:no-repeat;background-position:0 0,var(--arc-pos);background-size:100% 100%,var(--arc-size)}
 .arc-dome.sh-bot{background-image:linear-gradient(transparent 34%,#120c24b0 62%,#120c24f6 92%),var(--arc-art)}
 .arc-dome.sh-room{background-image:linear-gradient(#2a1a5890,#1b1235d8 60%,#120c24f6),var(--arc-art)}
@@ -39,11 +49,12 @@
 .sky-night .arc-ray{background:radial-gradient(circle calc(420 * var(--u)) at var(--x) var(--y),#b9a0ff,transparent 72%);opacity:.6}
 .arc-beam path{fill:#ffd9a0;opacity:.13;filter:blur(9px)}
 .sky-dawn .arc-beam path{fill:#ff9d7c}.sky-night .arc-beam path{fill:#b9a0ff}
-.arc-lines line,.arc-lines polyline{vector-effect:non-scaling-stroke;stroke-linecap:round}
-.arc-cut{stroke:#fff;stroke-width:max(2px,calc(3 * var(--u)));filter:drop-shadow(0 0 10px var(--fl-mint))}
-.arc-road.dots{stroke:#fff;opacity:.75;stroke-width:calc(3 * var(--u));stroke-dasharray:2 10}
-.arc-road.mint{stroke:var(--fl-mint);stroke-width:calc(5 * var(--u))}
-.arc-road.past{stroke:#fff;stroke-width:calc(5 * var(--u))}
+.arc-lines path{stroke:none}
+.arc-road.dots{fill:#fff;opacity:.85}
+.arc-road.mint{fill:var(--fl-mint)}
+.arc-road.past{fill:#fff}
+.arc-cut{fill:#fff}
+.arc-shade{fill:var(--px-ink)}
 .arc-node{position:absolute;width:calc(14 * var(--u));aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:#fff;box-shadow:0 0 0 calc(4 * var(--u)) #120c2490,0 0 16px var(--fl-mint)}
 .arc-node.on{background:var(--fl-mint)}
 .arc-orb{position:absolute;width:calc(46 * var(--u));aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(circle,#fff 30%,#ffd9a0 72%);box-shadow:0 0 34px 10px #ffd9a0b0,0 0 120px 46px #ffd9a055;transition:left .8s linear,top .8s linear}

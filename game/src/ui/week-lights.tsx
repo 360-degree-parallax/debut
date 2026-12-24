@@ -1,6 +1,8 @@
 // DEC-210 「네 명을 불빛으로 잇기」의 공용 조각: 네 명이 선 그림 · 얼굴 아래 이름표 · 불빛 선.
 // 좌표는 승인 그림(993×459) 기준. --u = 그 그림의 1px (week-duo.css).
-import { memberBg } from './member-art';
+import { memberBg, standing } from './member-art';
+import {dress} from './wear';
+import {PRACTICE_BG} from './new-art';
 import type {ComponentChildren} from 'preact';
 import type {GameState} from '../core/model';
 import {art,colorOf} from './WeekBlocks';
@@ -14,7 +16,16 @@ export const say=(t:string,v:Record<string,string|number>)=>render(t,Object.from
 const ART_ORDER=['T01','T02','T03','T20'],ART_X=[160,396,612,832];
 export const circle=(id:string)=>portraitUrl('roster/pixel/vn-1221/'+id+'.png');
 export const given=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name.slice(1)??'';
-export const Face=({id,size}:{id:string;size?:string})=><i class="wl-face" style={{'--c':colorOf(id),...(size?{'--s':size}:{}),backgroundImage:'url("'+circle(id)+'")',...memberBg(circle(id),'face')}} aria-hidden="true"/>;
+export const Face=({id,size}:{id:string;size?:string})=><i class="wl-face" style={{'--c':colorOf(id),...(size?{'--s':size}:{}),backgroundImage:'url("'+circle(id)+'")',...memberBg(circle(id),'face',{screen:'week'})}} aria-hidden="true"/>;
+
+/** DEC-266 새 그림: 네 얼굴을 같은 크기(머리 위~턱)로, 이름표 위에. 다른 옷은 지금 그 옷 그림. */
+const FACE=116,HEAD=64;
+const stander=(id:string)=>standing(dress('roster/pixel/vn-1221/'+id+'.png'),'week');
+function Man({id,x}:{id:string;x:number}){
+  const p=stander(id)!,k=FACE/(p.g.chin-p.g.top);
+  return <img class={'wl-man'+(p.fresh?'':' old')} data-man={id} src={portraitUrl(p.src)} alt="" aria-hidden="true" draggable={false}
+    style={{'--x':x,top:`calc(${(HEAD-p.g.top*k).toFixed(1)} * var(--u))`,height:`calc(${(p.g.h*k).toFixed(1)} * var(--u))`,transform:`translateX(-${(p.g.cx/p.g.w*100).toFixed(2)}%)`}}/>;
+}
 
 /** 얼굴마다 가로 위치. 처음 네 명이 그대로면 그림에 맞추고, 아니면 고르게 세움. */
 export function places(s:GameState){
@@ -26,10 +37,14 @@ export function places(s:GameState){
 export interface Tag{sub:ComponentChildren;tone?:'on'|'low';picked?:boolean}
 export function Stage({s,tags,onFace,children}:{s:GameState;tags:Record<string,Tag>;onFace?:(id:string)=>void;children?:ComponentChildren}){
   const {painted,rows}=places(s);
-  return <div class="wl-stage">
-    {painted&&<div class="wl-art" style={{backgroundImage:art('art/story/w1-10-vn.webp')}} aria-hidden="true"/>}
+  // 새 그림이 한 명이라도 있으면 단체 그림 대신 연습실 + 한 명씩 세움
+  const apart=rows.some(r=>stander(r.id)?.fresh),stood=(id:string)=>apart&&!!stander(id);
+  return <div class={'wl-stage'+(apart?' is-apart':'')}>
+    {apart?<div class="wl-room" style={{backgroundImage:art(PRACTICE_BG)}} aria-hidden="true"/>
+      :painted&&<div class="wl-art" style={{backgroundImage:art('art/story/w1-10-vn.webp')}} aria-hidden="true"/>}
     <div class="wl-veil" aria-hidden="true"/>
-    {!painted&&rows.map(r=><span key={r.id} class="wl-solo" style={{'--x':r.x}}><Face id={r.id}/></span>)}
+    {apart&&<>{rows.map(r=>stood(r.id)&&<Man key={r.id} id={r.id} x={r.x}/>)}<div class="wl-floor" aria-hidden="true"/></>}
+    {(apart||!painted)&&rows.map(r=>!stood(r.id)&&<span key={r.id} class="wl-solo" style={{'--x':r.x}}><Face id={r.id}/></span>)}
     {children}
     {rows.map(r=>{const m=s.members.find(x=>x.id===r.id)!,t=tags[r.id],p=Math.round(m.state.stamina);
       const body=<><span class="wl-ring" style={{'--p':p+'%'}}><i>{p}</i></span><span><b>{m.name.slice(1)}</b><small>{t?.sub}</small></span></>;
@@ -37,7 +52,7 @@ export function Stage({s,tags,onFace,children}:{s:GameState;tags:Record<string,T
       const style={'--x':r.x,'--c':colorOf(r.id)};
       return onFace?<button key={r.id} class={cls} style={style} data-member={r.id} aria-pressed={!!t?.picked} aria-label={m.name} onClick={()=>onFace(r.id)}>{body}</button>
         :<div key={r.id} class={cls} style={style} data-member={r.id}>{body}</div>;})}
-    {onFace&&painted&&rows.map(r=><button key={r.id} class="wl-hit" style={{'--x':r.x}} tabIndex={-1} aria-hidden="true" onClick={()=>onFace(r.id)}/>)}
+    {onFace&&(painted||apart)&&rows.map(r=><button key={r.id} class="wl-hit" style={{'--x':r.x}} tabIndex={-1} aria-hidden="true" onClick={()=>onFace(r.id)}/>)}
   </div>;
 }
 /** 짝(또는 네 명)을 잇는 불빛. 넓은 선이 아래로 더 내려가 겹치지 않음. 이어질 때 0.3초(움직임 줄이기는 바로). */

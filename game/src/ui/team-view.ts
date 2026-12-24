@@ -121,7 +121,7 @@ export const pairArt = (a: string, b: string): string | null => {
 export const bigArt = (id: string): string => (DRAWN.includes(id) ? `art/link-live/${id}.webp` : `roster/pixel/portrait/${id}.webp`);
 /** 새 그림이 켜졌을 때 큰 그림의 값: 앞 겹은 팔짱까지 자른 반신, 뒤 겹(방)은 그대로. 꺼짐 = {}. */
 export function bigLook(id: string): Record<string, string | number> {
-  const [front, room] = bigLayers(id).map(asMember);
+  const [front, room] = bigLayers(id).map((p) => asMember(p));
   const m = memberBg(front!, 'arms');
   if (!m.backgroundImage) return {};
   if (!room) return m;

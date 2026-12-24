@@ -158,6 +158,7 @@ import { play, playIfQuiet } from './sfx';
 import { playJingle } from './jingle';
 import { useSfxWatch } from './sfx-watch';
 import { FxStage } from './fx-stage';
+import { PixelIcon, type PIXEL_ICONS } from './pixel';
 import { OFFICE_BG, PRACTICE_BG } from './new-art';
 
 
@@ -177,15 +178,8 @@ const seen = new Set<string>();
 // 2026-12-16(UX 인계 02-shell): 여섯째 탭 STORE를 맨 끝에 붙임. 상단 스토어 입구는 없앰(하단 STORE 하나). 유료판은 STORE를 뺀 다섯 칸(DEC-202).
 type Tab = 'today' | 'chat' | 'pulse' | 'mail' | 'me' | 'store';
 const TABS: [Tab, string][] = [['today', 'HOME'], ['chat', 'LINK'], ['pulse', 'PULSE'], ['mail', 'POST'], ['me', 'TEAM'], ['store', 'STORE']];
-/** 아래 탭 선 아이콘(시안 모양, 장식) */
-const TAB_PATH: Partial<Record<Tab, string>> = {
-  today: 'M3 10L12 3L21 10V21H15V14H9V21H3Z',
-  chat: 'M4 4H20Q22 4 22 6V16Q22 18 20 18H10L4 22V18Q2 18 2 16V6Q2 4 4 4M7 11h1m4 0h1m4 0h.2',
-  pulse: 'M2 12H6L10 3L14 21L18 12H22',
-  mail: 'M2 5H22V19H2ZM2 6L12 14L22 6',
-  me: 'M15 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a6 5 0 0 1 6-5h4a6 5 0 0 1 6 5v2M18 5a3 3 0 0 1 0 6M19 14q4 1 4 6',
-  store: 'M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4',
-};
+/** 아래 탭 도트 아이콘(DEC-259, 장식) */
+const TAB_ICON: Record<Tab, keyof typeof PIXEL_ICONS> = { today: 'home', chat: 'chat', pulse: 'pulse', mail: 'mail', me: 'team', store: 'shop' };
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
 
@@ -627,7 +621,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
             <button key={t} data-tab={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore(); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
-              <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
+              <PixelIcon name={TAB_ICON[t]} class="mt-ico" />{label}
               {complete ? <small class="home-complete">완료</small> : t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked && !held ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
           );
