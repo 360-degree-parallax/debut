@@ -100,7 +100,7 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
               data-road={t.kind === 'scene' ? t.group.scenes[0]!.id : t.key} data-kind={t.kind} data-scenes={t.kind === 'scene' ? t.group.scenes.length : undefined}
               aria-label={dateText(t.day) + ' ' + t.title} onClick={(e) => show(t.key, e.currentTarget)}>
               {t.image ? <img src={portraitUrl(t.image)} alt="" loading="lazy" draggable={false} style={{ objectPosition: artPosition(t.image) }} />
-                : <span class="rw-label">{t.title}</span>}
+                : <>{t.cover && <img class="rw-cover" src={portraitUrl(t.cover)} alt="" loading="lazy" draggable={false} />}<span class="rw-label">{t.title}</span></>}
               {first && <em class="rw-week">{fill(T.week, { n: t.from })}</em>}
             </button>;
           })}

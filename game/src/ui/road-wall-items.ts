@@ -19,7 +19,7 @@ import { homeWeek, spreadImages } from './road-wall-view';
 const T = TEAM.road;
 export const weekOf = (day: number) => Math.floor(day / 7) + 1;
 
-export type Tile = { key: string; day: number; from: number; to: number; title: string; image?: string; others?: string[] } & (
+export type Tile = { key: string; day: number; from: number; to: number; title: string; image?: string; others?: string[]; /** 사진이 없는 칸의 밑그림(어둡게 깔고 제목을 얹음) */ cover?: string } & (
   | { kind: 'scene'; group: RoadGroup }
   | { kind: 'finale' }
   | { kind: 'report'; report: MonthReport }
@@ -27,6 +27,9 @@ export type Tile = { key: string; day: number; from: number; to: number; title: 
   | { kind: 'song' }
   | { kind: 'story'; ids: string[] }
 );
+
+const at = (names: string[], n: number) => `scene/portrait/${names[n % names.length]}.webp`;
+const OFFICE = ['ceo-office', 'ilshin-office-night', 'ilshin-office'], PLACE = ['dorm-rooftop', 'practice-room', 'ilshin-stairs-dusk', 'backstage', 'practice-small-night'];
 
 /** 오래된 것부터 */
 export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Tile[] {
@@ -39,16 +42,17 @@ export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Ti
   // DEC-222 2주년 콘서트 끝에 남긴 사진
   const photo = s.groupLevel?.graduation && s.finale?.photo;
   if (photo) add(s.groupLevel!.graduation!.day, { kind: 'finale', key: 'concert-photo', title: FINALE.photo.record[photo], image: fullTeam(s) ? FINALE.art.photo : FINALE.art.room });
-  for (const r of s.reports?.filter((x) => x.closed) ?? []) add(r.day, { kind: 'report', key: 'report:' + r.day, report: r, title: fill(T.report, { n: r.month }) });
-  if (s.annual?.read) add(s.annual.day, { kind: 'annual', key: 'annual', title: T.annual });
-  if (s.oneSong?.done || availableSong(s, R)) add(s.groupLevel?.graduation?.day ?? s.day, { kind: 'song', key: 'song', title: T.song });
+  for (const r of s.reports?.filter((x) => x.closed) ?? []) add(r.day, { kind: 'report', key: 'report:' + r.day, report: r, title: fill(T.report, { n: r.month }), cover: at(OFFICE, r.month - 1) });
+  if (s.annual?.read) add(s.annual.day, { kind: 'annual', key: 'annual', title: T.annual, cover: at(['monthly-stage'], 0) });
+  if (s.oneSong?.done || availableSong(s, R)) add(s.groupLevel?.graduation?.day ?? s.day, { kind: 'song', key: 'song', title: T.song, cover: at(['recording-booth'], 0) });
   // 읽은 이야기는 읽은 주마다 한 칸
   const read = new Map<number, string[]>();
   for (const e of libraryFor(s)) {
     const r = s.series?.[e.id];
     if (r?.done) { const w = weekOf(r.day); const list = read.get(w); if (list) list.push(e.id); else read.set(w, [e.id]); }
   }
-  for (const [w, ids] of read) add((w - 1) * 7 + 6, { kind: 'story', key: 'story:' + w, ids, title: fill(T.story, { n: ids.length }) });
+  const titles = new Map(libraryFor(s).map((e) => [e.id, e.title]));
+  for (const [w, ids] of read) add((w - 1) * 7 + 6, { kind: 'story', key: 'story:' + w, ids, title: ids.length === 1 ? titles.get(ids[0]!)! : fill(T.story, { n: ids.length }), cover: at(PLACE, w) });
   return spreadImages(out.sort((a, b) => a.day - b.day));
 }
 

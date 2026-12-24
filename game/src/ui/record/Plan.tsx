@@ -16,6 +16,7 @@ import {missionName} from '../../core/mission-flow';
 import {ForecastTag} from '../Signpost';
 import {portraitUrl} from '../Face';
 import {bustArt} from '../new-art';
+import {memberBg} from '../member-art';
 import {lineBust} from '../vn-expression';
 import {T,at,fill,num,given,color,img} from './common';
 import {OFFICE_BG} from '../new-art';
@@ -63,11 +64,11 @@ export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;ope
     {v.members.map((m,i)=>{
       const fh=h(m.score);
       // 지금 옷 상반신(627px 승인본). 옷 갈아입기(DEC-234)는 lineBust 안에서 적용됨
-      const art=`url("${portraitUrl(lineBust(m.id)?.src??bustArt(m.id))}")`;
+      const src=portraitUrl(lineBust(m.id)?.src??bustArt(m.id)),art={backgroundImage:`url("${src}")`,...memberBg(src,'chest',{aspect:1})};
       return <button type="button" key={m.id} class="pl-poster" data-plan-poster={m.id} data-score={m.score} data-fill={Math.round(fh)}
         aria-label={m.name+' '+num(m.score)} style={{...at(72+i*step,TOP,wide,HIGH),...style({'--c':color(m.id)})}} onClick={()=>openMember(m.id)}>
-        <i class="pl-grey" style={{backgroundImage:art}}/>
-        <span class="pl-color" style={{height:`calc(var(--y)*${fh})`}}><i style={{backgroundImage:art}}/></span>
+        <i class="pl-grey" style={art}/>
+        <span class="pl-color" style={{height:`calc(var(--y)*${fh})`}}><i style={art}/></span>
         <i class="pl-shade"/>
         <b>{given(m.name)}</b><em>{num(m.score)}</em>
       </button>;

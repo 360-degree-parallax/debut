@@ -147,7 +147,7 @@
 | HOME 그림 설명 글(값) | `data/home-day.json` | vn-v21 (설명 글) | HOME · 가슴 |
 | TEAM | `src/ui/team-view.ts` | art/link-live/T0x.webp · vn-1221/T0x.png · portrait/T0x.webp | TEAM · 팔짱까지 |
 | TEAM 관계 | `src/ui/TeamRel.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | 동그라미 · 작은 칸 |
-| TEAM 지나온 길 | `src/ui/TeamRoad.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
+| 일정과 보고(색이 차는 네 사람) | `src/ui/record/Plan.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | LINK 대화방 왼쪽 · 관계 오름 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | HOME · 가슴 |
 | LINK 단톡 사건 얼굴 네 칸 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
 | LINK 목록의 멤버 네 칸 | `src/ui/LinkFaces.tsx` | art/link-live/T0x.webp | 의상 · 허리 아래 |
