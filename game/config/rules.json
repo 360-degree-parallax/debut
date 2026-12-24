@@ -360,6 +360,11 @@
       "status": "가안",
       "source": "와이어프레임 v2 ⑤ 체력 · 멘탈 · 의욕 막대 35 미만 빨강(DEC-108)"
     },
+    "teamStaminaBar": {
+      "value": 50,
+      "status": "가안",
+      "source": "DEC-248 TEAM 멤버 화면: 체력 50 밑은 산호색(화면 표시만, 판정에 쓰지 않음)"
+    },
     "fixedCostPerDay": {
       "value": {
         "신생": {

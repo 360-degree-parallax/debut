@@ -6,6 +6,9 @@ import {deskView} from '../../core/operations';
 import {todayGoal,evalClock} from '../../core/today';
 import {points} from '../../core/points';
 import {available} from '../../core/studio';
+import {isDebuted} from '../../core/notebook';
+import {tierNow} from '../../core/recognition-state';
+import {TEAM,fill as tfill} from '../team-view';
 import {PRESSURE_TEXT} from '../../core/pressure-state';
 import {RECOG_TEXT,nextDoor} from '../../core/recognition-state';
 import {WEEKDAY} from '../../core/team-record';
@@ -42,6 +45,8 @@ export function Plan({s,back,openWeek}:{s:GameState;back:()=>void;openWeek:()=>v
           <p>본업 평균 {num(points(g.avg,R))} / {num(points(g.target,R))} · {g.avg>=g.target?'기준 충족':'준비 중'}</p>
           {g.popTarget!=null&&g.pop!=null&&<p>{PRESSURE_TEXT.goal.pop} {g.pop.toFixed(1)} / {g.popTarget} · 데뷔 평가 {clock.popLeft}일 남음</p>}
         </>:<><b>{goal?.label??g.name}</b><p>{goal?.detail??(g.done?'완료':'D−'+g.left)}</p></>}
+        {/* DEC-248: TEAM 멤버 첫 화면의 목표 줄에 있던 데뷔 뒤 값 */}
+        {isDebuted(s)&&<p data-plan-group>{s.group.name} {TEAM.members.active} · {TEAM.members.pop} {Math.round(s.group.popularity)} · {TEAM.members.fandom} {Math.round(s.group.fandom)} · {TEAM.members.recog} {tfill(TEAM.members.recogStep,{n:tierNow(s,R)+1,max:R.recognition.gates.length})}</p>}
         {door&&<p>{RECOG_TEXT.bar.replace('{문}',door.name)} <span class="st-meter" aria-label={door.filled+' / '+door.total}>{Array.from({length:door.total},(_,i)=><i key={i} class={i<door.filled?'filled':''}/>)}</span></p>}
         {g.pop!==null&&<ForecastTag s={s}/>}
       </div>
