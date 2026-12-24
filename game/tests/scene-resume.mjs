@@ -122,17 +122,18 @@ try {
   assert.equal((await saved()).pendingScene.stage,'response');
   await p.locator('.vn-skip:visible').click();
   await p.locator('.we-go').click();
-  await p.locator('.wkr').waitFor();
+  await p.locator('.wk-vn').waitFor();
   assert.equal((await saved()).pendingScene,undefined);
 
+  // DEC-273: 「나가 보기」 없이 그 일이 바로 열리고, 새로고침해도 같은 화면
   await reload();
-  await p.locator('.wkr-go',{hasText:'나가 보기'}).click();
-  await p.locator('.wkr-scene').waitFor();
+  await p.locator('.wk-vn').waitFor();
   await reload();
-  await p.locator('.wkr-scene').waitFor();
-  while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
+  await p.locator('.wk-vn').waitFor();
+  while(await p.locator('.wk-vn .vn-next:visible').count()&&!(await p.locator('.wkr-answer:visible, .wkr-go:visible').count()))await p.locator('.wk-vn .vn-next').click({force:true});
   // 앞에서 고른 이야기라 재회(답 없음): 「다녀오기」
-  await p.locator('.wkr-answer,.wkr-scene .wkr-go:not(.wkr-next)').first().click();
+  await p.locator('.wkr-answer:visible, .wkr-go:visible').first().click({force:true});
+  await p.locator('.wkr-gain').waitFor({state:'attached'});
   const grown=await saved();
   await reload();
   await p.locator('.wkr-gain').waitFor();

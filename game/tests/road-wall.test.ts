@@ -57,6 +57,15 @@ describe('사진 벽에 올리는 것', () => {
     const json = JSON.stringify(wallTiles(s));
     for (const sc of TS.scenes) if (!ids.includes(sc.id)) expect(json).not.toContain('"' + sc.id + '"');
   });
+  it('주말에 남은 것은 다음 주부터 제목 · 한 줄 칸(DEC-273)', () => {
+    const s = state([]);
+    s.weekendStories = { 'out-0': { day: 12, choice: 1 } };
+    s.day = 14;
+    const keep = wallTiles(s).find((t) => t.kind === 'keep');
+    expect(keep).toMatchObject({ key: 'keep:out-0', day: 12 });
+    expect(keep?.title).toBeTruthy();
+    expect(keep?.kind === 'keep' && keep.line).toBeTruthy();
+  });
   it('보고 · 결산은 그 주의 칸, 기록은 그 주 사진에 한 번씩 붙음', () => {
     const s = state([['d1.door', 0], ['d5.fan', 40]]);
     s.day = 60;
