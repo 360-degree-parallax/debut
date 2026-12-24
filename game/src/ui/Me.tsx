@@ -12,6 +12,7 @@ import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
+import { MemberScreen } from './member-art';
 import { MemberCards, MemberBig, TeamWear, TeamTakes } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { RoadWall } from './RoadWall';
@@ -120,7 +121,8 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   if(settings)return <section class="mgr pane pane-me me nb tm">
     <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)}/>
   </section>;
-  return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
+  // DEC-266 TEAM 화면: 안의 작은 얼굴까지 새 그림
+  return <MemberScreen.Provider value="team"><section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
         {!settings&&deep&&!big&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}
         {!settings&&!big&&<b class="t1-title">{TEAM.title}</b>}
@@ -134,5 +136,5 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label={TEAM.title}>{PAGES.map(p=><button key={p} {...tabs.button(p)} class={(view.page===p?'on':'')+(p==='company'?' t1-apart':'')}>{TEAM.tabs[p]}{p==='road'&&<BadgeMark b={followBadge(s)}/>}</button>)}</nav>}
       {!settings&&<div {...tabs.panel()} ref={frame} class="t1-frame" key={keyOf(view)}>{page()}</div>}
-  </section>;
+  </section></MemberScreen.Provider>;
 }

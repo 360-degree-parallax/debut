@@ -48,10 +48,10 @@ function Meter({ now, before, max }: { now: number; before: number; max: number 
 /** 옷을 입은 한 사람(확정 시안 그림처럼 덧입힌 빛 없이). */
 function Person({ id }: { id: string }) {
   const src = artOf(id);
-  return <span class="tb-art" data-art={src}><img {...memberImg(portraitUrl(src), 'arms')} alt="" /></span>;
+  return <span class="tb-art" data-art={src}><img {...memberImg(portraitUrl(src), 'arms', { screen: 'team' })} alt="" /></span>;
 }
 const smallArt = (id: string) => (dressed(id) ? outfitArt(id, wornNow(id)) : cardArt(id));
-const Face = ({ id }: { id: string }) => <i class="tb-face" style={{ backgroundImage: cssUrl(smallArt(id)), ...memberBg(smallArt(id), 'face') }} />;
+const Face = ({ id }: { id: string }) => <i class="tb-face" style={{ backgroundImage: cssUrl(smallArt(id)), ...memberBg(smallArt(id), 'face', { screen: 'team' }) }} />;
 
 export function MemberCards({ s, nav, seen, look }: { s: GameState; nav: TeamNav; seen: string | null; look: (id: string) => void }) {
   const list = useRef<HTMLDivElement>(null);

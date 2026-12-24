@@ -24,6 +24,16 @@
 .arc-clouds ellipse{fill:#fff;filter:blur(7px)}
 .arc-back.sky-night .arc-clouds ellipse:not(.arc-star){fill:#9a7ae0}
 .arc-clouds ellipse.arc-star{fill:#fff;filter:none}
+.arc-men{position:absolute;inset:0;pointer-events:none}
+.arc-man{position:absolute;left:var(--x);top:var(--y);height:var(--h);width:auto;max-width:none}
+@container (max-width:800px){.arc-man{left:var(--sx,var(--x));top:var(--sy,var(--y));height:var(--sh,var(--h))}}
+/* 옛 옷 그림은 아래가 곧게 잘려 있어 그 끝만 옅게 */
+.arc-man.short{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
+.arc-man.old{-webkit-mask-image:linear-gradient(#000 82%,transparent 97%);mask-image:linear-gradient(#000 82%,transparent 97%)}
+/* 몸 위에 글이 올 때만 아래를 어둡게(얼굴은 그대로) */
+.arc-men.many::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,#120c24b0 62%,#120c24ee 88%)}
+.arc-card-men{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.arc-card-men::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 36%,#120c24e6 52%,#120c24f6)}
 .arc-dome{position:absolute;top:0;height:100%;background-color:#120c24;background-repeat:no-repeat;background-position:0 0,var(--arc-pos);background-size:100% 100%,var(--arc-size)}
 .arc-dome.sh-bot{background-image:linear-gradient(transparent 34%,#120c24b0 62%,#120c24f6 92%),var(--arc-art)}
 .arc-dome.sh-room{background-image:linear-gradient(#2a1a5890,#1b1235d8 60%,#120c24f6),var(--arc-art)}

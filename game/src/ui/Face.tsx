@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import './roster-pixel.css';
 import { artFor } from './art-size';
-import { memberPath, memberSwap } from './member-art';
+import { memberPath, memberSwap, useMemberScreen } from './member-art';
+import { hasArt } from '../art';
 import { memberColor } from './vn-logic';
 import { faceSpec, type FaceMood, type FaceSpec, type FaceView } from '../core/face';
 
@@ -25,6 +26,7 @@ export function DotFace({ face, size = 36 }: { face: FaceView; size?: number }) 
 /** 얼굴 하나: 그림이 있으면 그림(오류면 도트로), 없으면 도트. */
 export function Face({ face, size = 36, tone }: { face: FaceSpec; size?: number; /** 얼굴 뒤 바탕색(멤버 색) */ tone?: string }) {
   const [broken, setBroken] = useState<string | null>(null);
+  const screen = useMemberScreen();
   // 표정 그림이 바뀔 때 깜빡임 없게: 새 그림을 미리 받은 뒤에 바꿈(그동안 앞 그림 유지, 칸 크기는 그대로).
   const want = face.portrait;
   const [shown, setShown] = useState<string | null>(want);
@@ -39,7 +41,7 @@ export function Face({ face, size = 36, tone }: { face: FaceSpec; size?: number;
   }, [want, shown]);
   const src = shown && want ? shown : want;
   if (src && broken !== src) {
-    return <img class="dotface portrait" src={portraitUrl(memberPath(src, true))} width={size} height={size} style={tone ? { '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${tone} 62%, white), ${tone})` } as never : undefined} alt="" aria-hidden="true" loading="lazy" onError={() => setBroken(src)} />;
+    return <img class="dotface portrait" src={portraitUrl(memberPath(src, true, hasArt, screen))} width={size} height={size} style={tone ? { '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${tone} 62%, white), ${tone})` } as never : undefined} alt="" aria-hidden="true" loading="lazy" onError={() => setBroken(src)} />;
   }
   return <DotFace face={face} size={size} />;
 }
