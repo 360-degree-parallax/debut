@@ -1,3 +1,5 @@
+import { PulseFace } from './PulseFace';
+import { anonHandle } from './ids';
 import { buzzLines, saveBuzzLine, sourceName, type BuzzNote } from '../../core/buzzNotes';
 import { BuzzClip, publicClip } from '../PublicMotion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -44,7 +46,7 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
     <div class="bz-body" ref={body}>
       <div class={clip?'bz-grid has-media':'bz-grid'}>
         <div>
-          <div class="bz-meta"><span class={'bz-tag tag-'+post.tag}>{post.tag}</span>익명 · {post.when}<Stats post={post}/></div>
+          <div class="bz-meta"><PulseFace who={{kind:'anon',id}}/><b class="pu-name">익명</b><small class="pu-at">@{anonHandle(id)} · {post.when}</small><span class={'bz-tag tag-'+post.tag}>{post.tag}</span><Stats post={post}/></div>
           <h2 id="bz-title">{post.title}</h2>
           {(editing||post.body)&&lines.map((text,i)=><button key={i} class={'bz-line'+(saved.some(n=>n.line===i)?' recorded':'')}
             aria-pressed={editing?i===line:undefined} onClick={()=>editing?pick(i):begin(i)}>
@@ -61,7 +63,7 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
       </div>
       <div class="bz-side">
         <h3>댓글 <em>{post.replies.length}</em></h3>
-        {post.replies.map((text,i)=><div class="bz-reply" key={i}><b>익명 {i+1}</b><p>{text}</p></div>)}
+        {post.replies.map((text,i)=><div class="bz-reply" key={i}><PulseFace who={{kind:'anon',id:id+i}}/><b>익명 {i+1}</b><small class="pu-at">@{anonHandle(id+i)}</small><p>{text}</p></div>)}
         {!post.replies.length && <p class="bz-none">아직 댓글이 없어요.</p>}
       </div>
     </div>
