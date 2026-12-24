@@ -130,7 +130,7 @@ function Lines({ s, rep, sh }: { s: GameState; rep: MonthReport; sh: SettleSheet
           <td class="num">{d.fixed ? <s><SettleMoney v={d.amount} pre="−" /></s> : <SettleMoney v={d.amount} pre="−" />}</td></tr>)}
         {sh.carried > 0 && <tr><td>지난달 이월액</td><td class="num"><SettleMoney v={sh.carried} pre="−" /></td></tr>}
       </tbody></table>
-      {sh.done && sh.paid > 0 && <p>입금 <SettleMoney v={sh.paid} /></p>}
+      {sh.done && sh.paid > 0 && <p>실입금액 <SettleMoney v={sh.paid} /></p>}
       {sh.done && sh.result < 0 && <p>다음 달 이월액　{Math.abs(sh.result).toLocaleString('ko-KR')}원</p>}
       {sh.choice === 'fix' && <p>공제 {sh.deductions.filter((d) => d.fixed).length}건 바로잡음 · 회사 부담 <Money v={sh.deductions.reduce((sum, d) => sum + (d.fixed ? d.amount : 0), 0)} /></p>}
       {sh.notes.map((n) => <p key={n} class="rp-note">{n}</p>)}
