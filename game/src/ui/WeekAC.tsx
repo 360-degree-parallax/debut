@@ -12,6 +12,7 @@ import {arrange,board,describe,category,categories,scheduleOptions,scheduleName,
 import {bundle,dayJobs,timetable,type Half} from '../core/week-grid';
 import {forecast} from '../core/week-forecast';
 import {practiceRange,rankBand} from '../core/week-growth';
+import {Grade} from './pixel';
 import {artOf} from './StudioWeek';
 import {portraitUrl} from './Face';
 import {taskMinutes,taskDef} from '../core/tasks';
@@ -208,7 +209,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,
     </div>
     {custom&&!custom.card&&arity===2&&<div class="wk-partner"><b>함께할 멤버</b>{s.members.filter(x=>x.id!==who).map(x=><button aria-pressed={x.id===other?.id} onClick={()=>setPartner(x.id)}>{x.name}</button>)}</div>}
     <div class="wk-forecast" aria-live="polite">
-      {gain&&band?<><span>{name} · {cards[choice][0].split(' ')[0]} {band.grade} {gain.now}　<strong>{gain.min}~{gain.max}</strong></span><progress max={Math.max(1,band.end-band.start)} value={gain.now-band.start}/>
+      {gain&&band?<><span>{name} · {cards[choice][0].split(' ')[0]} <Grade g={band.grade}/> {gain.now}　<strong>{gain.min}~{gain.max}</strong></span><progress data-grade={band.grade} max={Math.max(1,band.end-band.start)} value={gain.now-band.start}/>
        <small>{band.next?(gain.max>=band.end?band.next+' 진입 가능':band.next+'까지 '+(band.end-gain.now)):'최고 등급'}</small></>:<span>{custom?describe(s,custom):cell.job?assignedText:action}</span>}
     </div>
    </div>

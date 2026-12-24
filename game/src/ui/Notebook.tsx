@@ -74,8 +74,8 @@ function SkillBar({ v }: { v: number }) {
   const p = Math.max(0, Math.min(100, v));
   const g = skillGrade(v, R.notebook.skillGrade, R.studio.pointScale);
   return (
-    <span class={`nb-sk ${g === 'A' || g === 'S' || g === 'SS' || g === 'SSS' ? 'hi' : ''}`}>
-      <span class="num">{points(v, R)}</span><b class="nb-sk-g" aria-label={`등급 ${g}`}>{g}</b>
+    <span class={`nb-sk ${g === 'A' || g === 'S' || g === 'SS' || g === 'SSS' ? 'hi' : ''}`} data-grade={g}>
+      <span class="num">{points(v, R)}</span><b class="nb-sk-g g-letter" data-grade={g} aria-label={`등급 ${g}`}>{g}</b>
       <span class="nb-sk-t"><span class="nb-sk-f" style={{ width: `${p}%` }} /></span>
     </span>
   );

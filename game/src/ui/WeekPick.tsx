@@ -8,6 +8,7 @@ import {BLOCKS,actArt,assignBlock,blockOptions,blockView} from '../core/week-blo
 import {bundle} from '../core/week-grid';
 import {taskDef} from '../core/tasks';
 import {rankBand} from '../core/week-growth';
+import {Grade} from './pixel';
 import {previewWeek} from '../core/week-preview';
 import {art,colorOf,face,roomBg} from './WeekBlocks';
 import {DayLights,type Pick} from './DayLights';
@@ -95,7 +96,7 @@ export function WeekPick({s,w,b,back,assign,start,want}:{s:GameState;w:StudioSta
               <img alt="" src={face(m.id)}/>
               <p><b>{m.name.slice(1)}</b><small>{r?r.label+(r.core?'':' · 평가 제외'):'체력'}</small></p>
               <u>{r?signed(r.by):stamina?signed(stamina):'—'}</u>
-              <span class="wkd-grade">{r&&(from===to?from:<>{from} → <b>{to}</b></>)}</span>
+              <span class="wkd-grade">{r&&(from===to?<Grade g={from!}/>:<><Grade g={from!}/> → <Grade g={to!}/></>)}</span>
             </li>})}</ul>
         </>}
         {!d&&<span class="wkd-space"/>}

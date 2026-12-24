@@ -5,6 +5,7 @@ import {planDuo,sceneById,type DuoEntry,type DuoScene} from '../core/duo';
 import {RULES} from '../core/config';
 import {SKILL_LABEL} from '../core/labels';
 import {gradeOfScore} from '../core/grade';
+import {Grade} from './pixel';
 import {portraitUrl} from './Face';
 import './duo.css';
 import { ROOM_ART, faceArt, standArt } from './new-art';
@@ -55,7 +56,7 @@ function Gains({entry}:{entry:DuoEntry}){
   return <>{entry.gains.map(({member,skill,before,regular,bonus})=>{
     const end=before+regular+bonus;
     return <div key={member+skill} class="duo-gain">
-      <div>{names[member]} · {SKILL_LABEL[skill]} <strong>{before} → {end} {grade(before)!==grade(end)&&' · '+grade(end)+' ↑'}</strong></div>
+      <div>{names[member]} · {SKILL_LABEL[skill]} <strong>{before} → {end} {grade(before)!==grade(end)&&<> · <Grade g={grade(end)}/> ↑</>}</strong></div>
       <small>{regular!==0&&'일정 '+(regular>0?'+':'')+regular+'　'}<b>자발적 성장 +{bonus}</b></small>
     </div>;
   })}</>;

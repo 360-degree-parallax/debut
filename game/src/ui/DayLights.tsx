@@ -11,6 +11,7 @@ import {dayStart} from '../core/week-recommend';
 import {previewWeek} from '../core/week-preview';
 import {approachOf,taskDef} from '../core/tasks';
 import {rankBand} from '../core/week-growth';
+import {Grade} from './pixel';
 import {points} from '../core/points';
 import {CORE_SKILLS} from '../core/model';
 import {Face,Lines,Stage,UI,given,say,type Tag} from './week-lights';
@@ -57,7 +58,8 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,want}:{want?:
     const row=d&&memberRow(d,m);
     if(!row)return '';
     const from=rankBand(row.from,R).grade,to=rankBand(row.to,R).grade;
-    return row.label+' '+signed(row.by)+(from!==to?' · '+say(UI.grade,{결과:to}):'');
+    const [pre,post]=say(UI.grade,{결과:'\u0001'}).split('\u0001');
+    return <>{row.label} {signed(row.by)}{from!==to&&<> · {pre}<Grade g={to}/>{post}</>}</>;
   };
   const tags=Object.fromEntries(s.members.map(m=>[m.id,{sub:gainOf(m.id),tone:'on',picked:first===m.id} as Tag]));
   const face=mode===1&&plan?(x:string)=>{

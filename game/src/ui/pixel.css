@@ -32,6 +32,30 @@
 
 /* ── 선 · 상자 없는 그러데이션(DEC-270). 대화 창에서 먼저 쓰고 다른 화면이 이어 씀 ── */
 
+/* 능력 등급마다 색(DEC-290). 진한 쪽(-d) → 밝은 쪽, 글자는 -t(어두운 칸에서 읽히게). 능력 등급에만 씀. */
+:root{
+  --grade-f:#6a6288;--grade-f-d:#3b3452;--grade-f-t:#a9a1c8;
+  --grade-e:#6f86d6;--grade-e-d:#33406e;--grade-e-t:#8ea3ea;
+  --grade-d:#46c0b4;--grade-d-d:#175a5e;--grade-d-t:#46c0b4;
+  --grade-c:#5fce7c;--grade-c-d:#1f6238;--grade-c-t:#5fce7c;
+  --grade-b:#a274ff;--grade-b-d:#4d25a6;--grade-b-t:#b694ff;
+  --grade-a:#ff86cf;--grade-a-d:#8a2a68;--grade-a-t:#ff86cf;
+  --grade-s:#ffc94d;--grade-s-d:#8a5200;--grade-s-t:#ffc94d;
+  --grade-ss:#ff9548;--grade-ss-d:#9c3a12;--grade-ss-t:#ff9548;
+  --grade-sss:#ff6a7f;--grade-sss-d:#8f1f35;--grade-sss-t:#ff6a7f;
+  --grade-empty:#231c39;
+}
+[data-grade="F"]{--g:var(--grade-f);--g-d:var(--grade-f-d);--g-t:var(--grade-f-t)}
+[data-grade="E"]{--g:var(--grade-e);--g-d:var(--grade-e-d);--g-t:var(--grade-e-t)}
+[data-grade="D"]{--g:var(--grade-d);--g-d:var(--grade-d-d);--g-t:var(--grade-d-t)}
+[data-grade="C"]{--g:var(--grade-c);--g-d:var(--grade-c-d);--g-t:var(--grade-c-t)}
+[data-grade="B"]{--g:var(--grade-b);--g-d:var(--grade-b-d);--g-t:var(--grade-b-t)}
+[data-grade="A"]{--g:var(--grade-a);--g-d:var(--grade-a-d);--g-t:var(--grade-a-t)}
+[data-grade="S"]{--g:var(--grade-s);--g-d:var(--grade-s-d);--g-t:var(--grade-s-t)}
+[data-grade="SS"]{--g:var(--grade-ss);--g-d:var(--grade-ss-d);--g-t:var(--grade-ss-t)}
+[data-grade="SSS"]{--g:var(--grade-sss);--g-d:var(--grade-sss-d);--g-t:var(--grade-sss-t)}
+.g-letter.g-letter[data-grade]{color:var(--g-t)!important;font-style:normal}
+.tm-star .g-letter.g-letter{padding:0 5px;border-radius:6px;background:#120c24e0} /* 밝은 기둥 위에서도 읽히게 */
 /* 아래 어둠: 아래에서 --px-fade-to까지 고르게 짙고, 그 위 --px-fade-span 동안 완만하게 사라짐 */
 .px-fade-bottom,.vn.sl.vn-cinema.vn-panel.vn-panel .sl-stage .px-fade-bottom{
   --a:var(--px-fade-to,104px); --h:var(--px-fade-span,160px);
@@ -76,3 +100,13 @@
 .px-stat{display:grid;justify-items:center;gap:2px}
 .px-stat em{display:grid;place-items:center;width:48px;height:36px;box-sizing:border-box;border:2px solid var(--px-mint);background:#1b1235;clip-path:var(--px-step);font:600 17px/1 var(--px-ui-font,var(--px-ui-font));font-style:normal;color:#fff;text-shadow:none}
 .px-stat.low em{border-color:#ffb3b3;color:#ffb3b3}
+/* 옛 화면의 등급 막대에도 같은 색(배치는 그 화면 차례에) */
+.grow-bar[data-grade] i{background:linear-gradient(90deg,var(--g-d),var(--g))!important}
+.nb-sk.nb-sk[data-grade] .nb-sk-f.nb-sk-f{background:linear-gradient(90deg,var(--g-d),var(--g))!important}
+/* 실력 창 막대: 등급 색, 오른 몫은 같은 색을 밝게 */
+.wrap.app .pane-me.t1 .t1-sheet .t1-bar[data-grade]{--k:var(--g)}
+.wrap.app .pane-me.t1 .t1-sheet .t1-bar[data-grade] u{background:var(--g-t);filter:brightness(1.25);box-shadow:none}
+.wrap.app .compare-growth.compare-growth progress[data-grade]{accent-color:var(--g);color:var(--g)}
+.wrap.app .compare-growth.compare-growth progress[data-grade]::-webkit-progress-value{background:linear-gradient(90deg,var(--g-d),var(--g))}
+.wrap.app .compare-growth.compare-growth progress[data-grade]::-moz-progress-bar{background:var(--g)}
+.wk-forecast.wk-forecast progress[data-grade]{accent-color:var(--g)}
