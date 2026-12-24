@@ -9,13 +9,13 @@ import { useContext } from 'preact/hooks';
 import data from '../../data/member-art.json';
 import { hasArt } from '../art';
 
-export type CutName = 'face' | 'talk' | 'chest' | 'arms' | 'half' | 'cloth';
+export type CutName = 'face' | 'talk' | 'chest' | 'arms' | 'half' | 'cloth' | 'big' | 'close';
 export type MemberOutfit = 'base' | 'practice' | 'home';
 export interface MemberRef { id: string; outfit: MemberOutfit; slot: string; portrait: boolean; match: string }
 export interface Geom { w: number; h: number; top: number; chin: number; cx: number }
 export type MemberStyle = Record<string, string | number>;
 /** 새 그림을 먼저 켤 수 있는 화면. 나머지 화면은 on을 켤 때 함께 바뀜. */
-export type ArtScreen = 'home' | 'team' | 'week' | 'story';
+export type ArtScreen = 'home' | 'team' | 'week' | 'story' | 'link';
 /** 새 파일이 없는 표정 · 옷은 새 A0로 떨어지는 화면(DEC-289). 한 장면에 옛 얼굴과 새 얼굴이 섞이지 않게. 새 파일이 들어오면 그 칸만 저절로 켜짐. */
 const FALLS = new Set<ArtScreen>(['story']);
 export const MemberScreen = createContext<ArtScreen | undefined>(undefined);

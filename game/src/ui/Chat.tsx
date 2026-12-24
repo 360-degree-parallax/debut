@@ -53,6 +53,8 @@ import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
 import { act, R } from '../game';
+import { memberColor } from './vn-logic';
+import { PixelIcon, PxFace } from './pixel';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
 import './chat.css';
 import { Clock } from './num';
@@ -445,13 +447,13 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
-    <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp') } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '') + (sheetOn ? ' first-on' : '')} aria-label={name} data-lk-room={room}>
+    <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp'), '--mc': memberColor(room)?.bg ?? '#9b7bf0', '--mc-deep': ANSWER_ON[room] ?? '#5436aa' } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '') + (sheetOn ? ' first-on' : '')} aria-label={name} data-lk-room={room}>
       {!embedded && <RoomSide s={s} id={room} live={liveNow} openCard={openCard} calm={sheetOn ? prof?.status ?? '' : undefined} />}
       <div class="chat-bar lkx-bar">
         <button type="button" class="chat-back lkx-back" onClick={sheetOn ? closeFirst : back} aria-label={sheetOn ? '먼저 연락하기 닫기' : embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
-            {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}>사진 {photos}</button>}
+            {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}><PixelIcon name="photo"/>사진 {photos}</button>}
             {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
             {room === 'junk' && <button type="button" class="lkx-pill" data-lk-act="delete" onClick={() => { run((x) => act.chat.dismissJunk(x)); back(); }}>지우기</button>}
           </>}
@@ -555,6 +557,9 @@ function Answers({ note, children }: { note?: string; children: ComponentChildre
 
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
+/** 고른 답 말풍선의 바탕(멤버 색을 흰 글이 읽히게 짙게) */
+const ANSWER_ON: Record<string, string> = { T01: '#5436aa', T02: '#2a7f46', T03: '#2c5ab0', T20: '#9c5a0e' };
+
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
 // 기존 저장본도 실제로 전달된 사진 설명 줄에서만 첨부를 연다.
 export function personalAttachments(tpl:string|undefined,from:string,text:string){
@@ -573,8 +578,9 @@ export function personalAttachments(tpl:string|undefined,from:string,text:string
 }
 
 function ChatAvatar({s,id,size}:{s:GameState;id:string;size:number}){
-  const kind = isMember(s,id) ? 'member' : (id==='group'||id==='oldgroup') ? 'group' : id==='junk' ? 'junk' : 'outsider';
-  return <Pfp link who={id} kind={kind} photo={kind==='member'?profileOf(s,id)?.photo:undefined} size={size}/>;
+  if (isMember(s,id)) return <PxFace id={id}/>;
+  const kind = (id==='group'||id==='oldgroup') ? 'group' : id==='junk' ? 'junk' : 'outsider';
+  return <Pfp link who={id} kind={kind} size={size}/>;
 }
 
 function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {

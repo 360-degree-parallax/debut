@@ -136,6 +136,8 @@ import './home-dark.css';
 import './link-room.css';
 import './invite-talk.css';
 import './link-story.css';
+import './link-px.css';
+import './urgent-say.css';
 import './post.css';
 import './night-result.css';
 import './incident-done.css';
