@@ -45,6 +45,7 @@ export const SFX_NAMES = [
   'slotPut', 'slotRemove', 'cardFlip', 'shine', 'shutter', 'stamp',
   'statUp', 'statDown', 'rankUp', 'levelUp', 'relUp', 'relDown', 'reward', 'unlock', 'trophy',
   'dayStart', 'dayEnd', 'weekStart', 'buzz', 'ring', 'warn', 'heartbeat', 'applause', 'cheer',
+  'signT01', 'signT02', 'signT03', 'signT20', // 멤버 소리 표식(member-sign.ts)
 ] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 /** 개발자 도구 미리 듣기용 한국어 이름(화면에 숨김 값 없음). */
@@ -54,6 +55,7 @@ export const SFX_LABEL: Record<SfxName, string> = {
   slotPut: '일정 넣기', slotRemove: '일정 빼기', cardFlip: '카드 뒤집기', shine: '은박 반짝', shutter: '셔터', stamp: '결재 도장',
   statUp: '오름', statDown: '내림', rankUp: '등급 오름', levelUp: '단계 오름', relUp: '관계 오름', relDown: '관계 내림', reward: '보상', unlock: '새로 열림', trophy: '1위 · 시상',
   dayStart: '아침', dayEnd: '밤', weekStart: '새 주', buzz: '진동', ring: '전화벨', warn: '주의', heartbeat: '두근', applause: '박수', cheer: '환호',
+  signT01: '승재 표식', signT02: '태건 표식', signT03: '도하 표식', signT20: '준희 표식',
 };
 
 /** 소리별 크기 보정(dB). 들리는 크기(400ms 최대 LUFS)를 등급별 목표에 맞춤: 아주 작은 틱 -38 · 화면 조작 -32 · 결과 알림 -27 · 사건 -24 · 큰 순간 -20(미리 듣기 렌더 기준).
@@ -65,6 +67,7 @@ export const SFX_TRIM_DB: Record<SfxName, number> = {
   receive: -0.8, pulseAlert: 2.1, postAlert: 0.8, coin: 7.8, shine: 1.9, stamp: 6.0, statUp: 11.6, statDown: 13.8, relUp: -1.4, relDown: 1.6, ring: 4.2, buzz: -6.2, warn: 1.2, heartbeat: 1.9, applause: 5.7,
   notify: 2.4, success: 0.6, fail: -1.5, choiceKey: -1.3, rankUp: -2.5, levelUp: -3.2, reward: 1.2, unlock: -0.2, dayStart: -1.2, dayEnd: 0.3, weekStart: -1.1, cheer: 3.6,
   great: -0.3, trophy: -3.7, moment: -4.3,
+  signT01: 0, signT02: 0, signT03: 0, signT20: 0,
 };
 // SFX_TRIM_END
 const trimGain = (name: SfxName) => Math.pow(10, (SFX_TRIM_DB[name] ?? 0) / 20);
@@ -273,6 +276,10 @@ function tone(c: AudioContext, o: Out, t: number, f0: number, f1: number, dur: n
 const N = { A3: 220, C4: 261.63, D4: 293.66, F4: 349.23, G4: 392, A4: 440, D5: 587.33, F5: 698.46, A5b: 830.61, B5: 987.77, D6: 1174.66, G6: 1567.98, B6: 1975.53, E7b: 2637, B7: 3951.07, G3: 196, D3: 146.83, C3: 130.81, E4: 329.63, B4: 493.88, A5: 880, C5: 523.25, E5: 659.25, G5: 783.99, GS5: 830.61, C6: 1046.5, E6: 1318.5, A6: 1760, C7: 2093, E7: 2637 };
 
 /** 소리별 [길이(ms) 대략, 재생 함수] */
+/** 멤버 표식 대신 소리: 부드러운 사인 음 두셋. */
+function sign(c: BaseAudioContext, o: Out, t: number, notes: readonly (readonly [number, number])[]): void {
+  for (const [f, at] of notes) tone(c as AudioContext, o, t + at, f, f, 0.3, 0.12, { attack: 0.01, lp: 2400, send: 0.3 });
+}
 const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => void]> = {
   tap: [90, (c, o, t) => bell(c, o, t, N.E6, { g: 0.12, dec: 0.04, send: 0.1, amps: [1, 0.2, 0.05] })],
   select: [160, (c, o, t) => {
@@ -479,6 +486,11 @@ const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => v
     tone(c, o, t, 62, 45, 0.11, 0.55, { attack: 0.006, lp: 200, send: 0.1 });
     tone(c, o, t + 0.2, 58, 42, 0.14, 0.42, { attack: 0.006, lp: 200, send: 0.1 });
   }],
+  // 멤버 표식: 묶음을 못 받았을 때만. 멤버 테마의 첫 두세 음
+  signT01: [700, (c, o, t) => sign(c, o, t, [[659.3, 0], [493.9, 0.12], [392, 0.24]])],
+  signT02: [900, (c, o, t) => sign(c, o, t, [[370, 0], [440, 0.15], [587.3, 0.3]])],
+  signT03: [900, (c, o, t) => sign(c, o, t, [[370, 0], [554.4, 0.24]])],
+  signT20: [700, (c, o, t) => sign(c, o, t, [[587.3, 0], [587.3, 0.11], [740, 0.22]])],
   // applause: 박수 = 대역 노이즈 짧은 짝 소리 40개를 1.4초에 흩뿌림, 가운데가 가장 큼
   applause: [1600, (c, o, t) => {
     for (let i = 0; i < 40; i++) {

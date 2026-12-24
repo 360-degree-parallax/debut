@@ -107,8 +107,8 @@ def drums(q,ph,at,total):
             for j in range(12,16):hit('S',b*4+j/4,4+j-11)
         if i==0 and not soft and P in('beat','four','half') and b:hit('Z',b*4,8)
     return buf
-def song2(name):
-    q=SONGS2[name];N,tot,at,ph=play(q);tr=q.get('tr',0);nb=len(ph)*4;lv=q.get('lv',{});half={b for b,(nm,i,_,_) in enumerate(ph) for s in[next(s for s in q['secs'] if s[0]==nm)] if (nm=='B' and i==7 and name=='stage' or nm in'CD' and i==5 and name in('stage','practice'))}
+def song2(name,q=None):
+    q=q or SONGS2[name];N,tot,at,ph=play(q);tr=q.get('tr',0);nb=len(ph)*4;lv=q.get('lv',{});half={b for b,(nm,i,_,_) in enumerate(ph) for s in[next(s for s in q['secs'] if s[0]==nm)] if (nm=='B' and i==7 and name=='stage' or nm in'CD' and i==5 and name in('stage','practice','graduation'))}
     N=[(t,o,at(int(b//4)*4+2)+.06 if int(b//4) in half and b%4<2 else pd,n+tr,v,k,nm,b) for t,o,pd,n,v,k,nm,b in N];bar=lambda a:int(a[7]//4);y=0;solo=q.get('solo');duel=q.get('duel','')
     seen={}   # 같은 구간이 두 번째로 나올 때부터 멤버 악기가 선율을 맡음
     for b,(nm,i,_,_) in enumerate(ph):
@@ -117,6 +117,7 @@ def song2(name):
     def lead(a):
         if a[5]!='M':return False
         nm=a[6]
+        if nm in q.get('cast',{}):return True
         return bool(solo and nm in solo[1] and (seen[(bar(a),)]>solo[2] or nm=='B') or nm in duel and ph[bar(a)][1]%2==1)
     M=[a for a in N if lead(a)];P=[a for a in N if not lead(a)];pn=[a[:5] for a in P]
     if q.get('grand'):d=air(piano(pn,tot,sfz(D+'/sal/SalamanderGrandPianoV3_44.1khz16bit/SalamanderGrandPianoV3Retuned.sfz'),relnoise=not q.get('drum')))
@@ -126,9 +127,12 @@ def song2(name):
     for a in N:
         if a[5]=='L':L.setdefault(bar(a),[]).append((a[7]%4,a[3]))
     if M:
-        k=solo[0] if solo else 'mar';s=inst(k,[(a[0],a[1],a[3],(a[4]/80)**1.2) for a in M],tot,.12 if k=='cl' else .3,.2,k=='cl')
-        if k=='cl':s=sosfilt(butter(1,3500,'low',fs=SR,output='sos'),s,axis=0)
-        y+=put(s,lv.get('solo',lv.get('mar',.6)))
+        cast=q.get('cast',{});G={}
+        for a in M:G.setdefault(cast.get(a[6]) or (solo[0] if solo else 'mar'),[]).append(a)
+        for k,A in G.items():   # 구간마다 다른 악기가 선율을 맡을 수 있음(졸업곡)
+            s=inst(k,[(a[0],a[1],a[3],(a[4]/80)**1.2) for a in A],tot,.12 if k=='cl' else .3,.2,k=='cl')
+            if k=='cl':s=sosfilt(butter(1,3500,'low',fs=SR,output='sos'),s,axis=0)
+            y+=put(s,lv.get('solo',lv.get('mar',.6)))
     def low(b,x):
         l=[n for u,n in L[b] if (u<2 or b not in half)] if x<2 else [n for u,n in L[b] if u>=2 or b not in half]
         n=min(l);return n

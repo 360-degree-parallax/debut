@@ -132,11 +132,13 @@ try {
       await back();
       await back();
       await spot('desk');
-      await fits('.tm .to-panel');
-      await spot('skills');
-      assert.equal(await game.locator('.to-area').count(),5);
-      for(const area of await game.locator('.to-area').all()) assert.equal(await area.locator('.to-skill').count(),3);
-      await fits('.tm .to-skills');
+      assert.equal(await game.locator('.sk-cons').count(),5);
+      await fits('.sk-stage');
+      await game.locator('[data-sky="care"]').tap();
+      assert.equal(await game.locator('.sk-node').count(),9);
+      await fits('.sk-stage');
+      await game.locator('[data-manager="road"] .sk-back').tap();
+      await game.locator('[data-manager="sky"] .sk-back').tap();
       await tab('HOME');
       await page.evaluate(()=>document.querySelector('#app').style.padding='');
       await page.setViewportSize({width:height,height:width});

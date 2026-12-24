@@ -60,6 +60,9 @@ export function alertGate() {
   };
 }
 const pass = alertGate();
-export function playAlert(sound: AlertSound) {
-  if (typeof document !== 'undefined' && !document.hidden && pass(sound, performance.now())) play(sound);
+/** 냈으면 true. */
+export function playAlert(sound: AlertSound): boolean {
+  if (typeof document === 'undefined' || document.hidden || !pass(sound, performance.now())) return false;
+  play(sound);
+  return true;
 }
