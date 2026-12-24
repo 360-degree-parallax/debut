@@ -10,7 +10,7 @@
 .wrap.app .lkx-faces{gap:4px}
 .wrap.app .lkx-faces::before{display:block;right:auto;width:170px;height:66px;background:radial-gradient(120% 130% at 0 0,#120c24f2 40%,#120c2400 72%)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-faces :is(.lkx-facecard,.lkx-meetcard){border:0;background:var(--lk-place,none) center/cover,#1c1236}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard>img{inset:0;object-fit:cover}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard>img{inset:0 0 auto;height:calc(100% - 108px);object-fit:cover}
 .wrap.app .lkx-facecard::after{content:'';position:absolute;left:0;right:0;bottom:0;height:210px;pointer-events:none;
   background:var(--lk-fade-down) left top/8px 80px repeat-x,linear-gradient(#120c24,#120c24) left bottom/100% calc(100% - 79px) no-repeat}
 .wrap.app .lkx-facecard::before{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;z-index:3;background:var(--mc)}
