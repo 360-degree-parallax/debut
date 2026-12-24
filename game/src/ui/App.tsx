@@ -842,7 +842,7 @@ function IncidentCard({ s, inc, choose }: { s: GameState; inc: Incident; choose:
   const hhmm = (m: number) => vnClock({ day: 0, minute: m }).split(' · ')[1];
   const head = (
     <>
-      {inc.blocking && <p class="stop">급한 연락 — 시계가 멈췄다. 답해야 다시 흐른다.</p>}
+      {inc.blocking && <p class="stop">급한 연락이 와서 시간이 멈췄어요. 답장하면 다시 흘러요.</p>}
       <div class="inc-head"><b>{def.title}</b>{inc.members.length > 0 && <span class="muted"> — {inc.members.map((id) => nameOf(s, id)).join(' · ')}</span>}
         <span class="muted small"> · {today ? '오늘 안' : <>{dl >= 1440 ? '내일' : <Clock min={dl} />}까지</>}</span></div>
     </>

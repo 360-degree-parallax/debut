@@ -77,7 +77,7 @@ export function Saves({ s, dev = false, load }: { s?: GameState; dev?: boolean; 
   const now = s && card(s);
   return <>
     <Txt x={40} y={26} size={34}>{T.title}</Txt>
-    <Txt x={42} y={74} size={17} soft>{picking ? T.pickOver : now ? `${T.sub}　(${T.nowAt} ${now.title})` : T.sub}</Txt>
+    {(!msg || picking) && <Txt x={42} y={74} size={17} soft>{picking ? T.pickOver : now ? `${T.sub}　(${T.nowAt} ${now.title})` : T.sub}</Txt>}
     {slots.map(({ item, saved }, n) => {
       const i = item.index, x = 56 + n * 280, tilt = [-4, 2, -2][n] ?? 0;
       const g = saved?.state, c = g && card(g);
@@ -101,9 +101,10 @@ export function Saves({ s, dev = false, load }: { s?: GameState; dev?: boolean; 
     })}
     {s && <Btn cls="dk-file" x={440} y={20} w={180} h={48} on={false} onClick={() => setFiles(true)}>{T.file}</Btn>}
     {s && <Btn cls="dk-keep" x={full ? 632 : 640} y={full ? 20 : 388} w={full ? 224 : 232} h={full ? 48 : 52} onClick={() => { if (free) write(free.item.index); else setPicking(true); }}>{T.keep}</Btn>}
-    <p class="dk-note" role="status" style={{ ...at(40, 436, 540), ...fs(15) }}>{msg}</p>
+    <p class="dk-note" role="status" style={{ ...at(42, 74, 380, 32), ...fs(15), margin: 0, overflow: "auto" }}>{picking ? '' : msg}</p>
     {ask && <Confirm danger={ask.kind === 'erase'} title={num(ask.kind === 'over' ? T.overAsk : ask.kind === 'erase' ? T.eraseAsk : T.loadAsk, ask.i)}
-      note={ask.kind === 'load' && s ? T.loadNote : undefined} yes={T.yes} no={T.no} onYes={yes} onNo={() => setAsk(undefined)} />}
+      note={ask.kind === 'load' ? T.loadNote : ask.kind === 'erase' ? T.eraseNote : T.overNote}
+      yes={T[ask.kind]} no={T.no} onYes={yes} onNo={() => setAsk(undefined)} />}
     {files && s && load && <Sheet class="dk-files" label={T.file} onDismiss={() => setFiles(false)}>
       <button type="button" class="dk-files-x" onClick={() => setFiles(false)}>{text.book.close}</button>
       <SaveBox s={s} load={load} dev={dev} />

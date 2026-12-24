@@ -27,15 +27,15 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
     const a = document.createElement('a');
     a.href = url; a.download = `debut-day${s.day + 1}.txt`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMsg({ text: '저장 파일을 받았다.' });
+    setMsg({ text: '저장 파일 다운로드를 시작했어요.' });
   };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(exportSave(s));
-      setMsg({ text: '저장 글을 복사했다. 메모장 등에 붙여 두면 된다.' });
+      setMsg({ text: '저장 글을 복사했어요. 메모장에 붙여 넣어 보관해 주세요.' });
     } catch {
       setPaste(exportSave(s));
-      setMsg({ text: '복사가 막혀 있다. 아래 칸의 글을 직접 골라 복사해 주세요.', bad: true });
+      setMsg({ text: '자동으로 복사하지 못했어요. 아래 글을 직접 복사해 주세요.', bad: true });
     }
   };
   const read = (text: string) => {
@@ -49,7 +49,7 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
   const pick = async (f: File | undefined) => {
     if (!f) return;
     setBusy(true);
-    try { read(await f.text()); } catch { setMsg({ text: '파일을 읽지 못했습니다.', bad: true }); } finally { setBusy(false); }
+    try { read(await f.text()); } catch { setMsg({ text: '파일을 읽지 못했어요. 저장 파일을 다시 선택해 주세요.', bad: true }); } finally { setBusy(false); }
   };
 
   return (
@@ -67,11 +67,11 @@ export function SaveBox({ s, load, dev = false }: { s: GameState; load: (g: Game
       </details>
       {pending && (
         <div class="sv-confirm" role="alert">
-          <p class="small"><b>DAY {pending.state.day + 1}</b> 저장{pending.state.manager.name ? ` · ${pending.state.manager.name}` : ''}. 지금 판을 이것으로 바꿀까?</p>
-          {pending.notes.map((n) => <p key={n} class={`small ${pending.edited && n.includes('고친') ? 'sv-edited' : 'muted'}`}>{n}{pending.edited && n.includes('고친') ? ' 그래도 불러올 수는 있다.' : ''}</p>)}
+          <p class="small"><b>DAY {pending.state.day + 1}</b> 저장{pending.state.manager.name ? ` · ${pending.state.manager.name}` : ''}. 이 기록으로 현재 진행 상황을 덮어쓸까요?</p>
+          {pending.notes.map((n) => <p key={n} class={`small ${pending.edited && n.includes('고친') ? 'sv-edited' : 'muted'}`}>{n}{pending.edited && n.includes('고친') ? ' 그래도 불러올 수 있어요.' : ''}</p>)}
           <div class="row">
-            <button class="primary" onClick={() => { load(pending.state); setPending(null); setPaste(''); setMsg({ text: '불러왔다.' }); }}>바꾼다</button>
-            <button onClick={() => setPending(null)}>그만둔다</button>
+            <button class="primary" onClick={() => { load(pending.state); setPending(null); setPaste(''); setMsg({ text: '기록을 불러왔어요.' }); }}>불러오기</button>
+            <button onClick={() => setPending(null)}>취소</button>
           </div>
         </div>
       )}
