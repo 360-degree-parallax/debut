@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-24 · Claude · VN 선택지를 「떠오르는 답」으로 ([DEC-263](06-decisions/decision-log.md)) · 영향 M1~M5 공통(VN 선택 화면). 글 · 값 · 저장 형식 · 규칙은 그대로.
+
 2026-12-24 · Claude · VN 대사창을 픽셀 판으로 ([DEC-262](06-decisions/decision-log.md)) · 영향 M1~M5 공통(모든 VN 장면의 화면). 글 · 값 · 저장 형식 · 선택지는 그대로.
 
 2026-12-24 · Claude · 태건 멤버 색을 녹색으로 ([DEC-261](06-decisions/decision-log.md)) · 빨강 `#E5484D`에서 짙은 녹색 `#3FAE63`으로. 경고 빨강은 그대로. 영향 M1~M5의 멤버 색 표시(규칙 · 수치 그대로).

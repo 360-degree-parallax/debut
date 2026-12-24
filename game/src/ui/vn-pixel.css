@@ -1,4 +1,4 @@
-/* VN 대사 픽셀 판(DEC-262). 1040×480 기준 px. 답 여러 개가 뜨는 화면(.vn-panel 없음)의 배치는 vn.css 그대로. */
+/* VN 대사 픽셀 판(DEC-262)과 답 줄(DEC-263). 1040×480 기준 px. 팀 소개 같은 특수 내용(.vn-panel 없음)의 배치는 vn.css 그대로. */
 @media (min-width:768px), (orientation:landscape) {
   .vn.sl.vn-cinema {
     --px-side:max(2.7vw,env(safe-area-inset-left),env(safe-area-inset-right));
@@ -16,7 +16,9 @@
   .vn.sl.vn-cinema .sl-bar .sl-clock span,.vn.sl.vn-cinema .sl-bar .sl-clock span:before{font:inherit;color:#fff}
   .vn.sl.vn-cinema .sl-bar .sl-clock span+span:before{margin:0 .6em}
   .vn.sl.vn-cinema .sl-bar .sl-clock .vn-due{font:inherit;color:#ffc4f0}
-  .vn.sl.vn-cinema .sl-bar .sl-subtitle{font:400 12px/1.3 var(--px-font);text-shadow:var(--px-sh)}
+  .vn.sl.vn-cinema:has(.sl-subtitle){--vn-sub:0px}
+  .vn.sl.vn-cinema .sl-bar .sl-clock .sl-subtitle{position:static;max-width:none;font:inherit;text-shadow:inherit}
+  .vn.sl.vn-cinema:has(.sl-subtitle) .vn-banner{top:calc(var(--vn-top) + 36px)}
   .vn.sl.vn-cinema .sl-bar button{font:400 var(--px-ui) var(--px-font);filter:drop-shadow(1.5px 1.5px 0 var(--px-ink))}
   .vn.sl.vn-cinema .sl-bar .vn-actions button{filter:none}
 
@@ -36,6 +38,7 @@
   .vn.sl.vn-cinema.vn-panel.vn-panel .sl-stage .sl-veil{
     --px-solid:calc(var(--vn-ctl) - 4px);
     background:
+      var(--px-left-layer,none) left top repeat-y,
       var(--px-top-l) left top no-repeat,
       var(--px-top-r) right top no-repeat,
       var(--px-veil) left bottom var(--px-solid)/8px 112px repeat-x,
@@ -108,6 +111,75 @@
   .vn.sl.vn-cinema.vn-panel.vn-solo:not(.eval-cinema) .sl-base .vn-chwrap .vn-choices button{right:var(--px-side);bottom:var(--px-foot);min-height:44px;padding-block:2px}
   .vn.sl.vn-cinema.vn-panel.vn-form .sl-base .vn-chwrap{bottom:calc(var(--vn-ctl) + var(--vn-read,0px) + 20px)}
   .vn.sl.vn-cinema.vn-panel .vn-relfx .rf-msg.rf-msg.rf-msg{bottom:max(32%,calc(var(--vn-ctl) + var(--vn-read,0px) + 22px))}
+
+  /* ── 답 줄 화면(DEC-263 「떠오르는 답」): 대화 판은 그대로, 그림이 비켜서고 답이 왼쪽에 쌓임 ── */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick{--px-row-font:var(--px-text);--px-row-lh:32px;--px-row-w:clamp(300px,42vw,520px);--px-row-h:50px;--px-gap:8px;--px-over:28px;--px-top:44px;--px-slide:21.5vw;--px-group:54vw}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick:has(.vn-choices :is(li:nth-child(4),button:nth-child(4))){--px-row-h:44px;--px-gap:3px;--px-over:18px;--px-top:40px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-fit="1"]{--px-row-font:18px;--px-row-lh:22px;--px-row-w:46vw;--px-row-h:44px;--px-gap:4px;--px-over:20px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-fit="2"]{--px-row-font:15px;--px-row-lh:18px;--px-row-w:54vw;--px-row-h:44px;--px-gap:2px;--px-over:18px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-fit="1"] .sl-base .sl-col .sl-reading{--px-text:18px;--px-lh:26px;min-height:0;padding-top:18px;padding-bottom:8px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-fit="2"] .sl-base .sl-col .sl-reading{--px-text:15px;--px-lh:22px;min-height:0;padding-top:14px;padding-bottom:6px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-pick=T01]{--px-pick-lt:var(--px-T01-lt);--px-fill:var(--px-fill-T01);--px-pick:var(--px-T01)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-pick=T02]{--px-pick-lt:var(--px-T02-lt);--px-fill:var(--px-fill-T02);--px-pick:var(--px-T02)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-pick=T03]{--px-pick-lt:var(--px-T03-lt);--px-fill:var(--px-fill-T03);--px-pick:var(--px-T03)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-pick=T20]{--px-pick-lt:var(--px-T20-lt);--px-fill:var(--px-fill-T20);--px-pick:var(--px-T20)}
+
+  /* 그림: 상반신 · 멤버 그림은 오른쪽으로 밀고, 여럿이 나오는 컷은 오른쪽 자리에 통째로 */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage:not([data-cut]) .sl-world,.vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage[data-wide-story=bond] .sl-world{translate:var(--px-slide) 0}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage[data-wide-story=bond] .sl-insert{translate:none}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage[data-cut]:not([data-wide-story=bond]) .sl-insert{
+    inset:calc(var(--vn-top) + 40px) 0 calc(var(--vn-ctl) + var(--vn-read,0px)) auto;width:var(--px-group);height:auto;transform:none;aspect-ratio:auto;mask-image:none
+  }
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage[data-cut]:not([data-wide-story=bond]) .sl-insert .sl-bust{width:100%;height:100%;object-fit:contain;object-position:50% 50%;translate:none}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick:has(>.vn-return) .sl-stage .sl-world{translate:none}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage[data-cut],.vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage[data-cut] .sl-world{background-color:var(--px-night)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-stage .sl-veil{--px-left-layer:var(--px-side-dots)}
+
+  /* 답 자리: 판 위, 왼쪽 끝부터 */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap{
+    position:absolute;inset:calc(var(--vn-top) + var(--px-top)) auto calc(var(--vn-ctl) + var(--vn-read,0px) + var(--px-over)) 0;
+    width:calc(var(--px-row-w) + 52px);padding:0;overflow:auto;z-index:2
+  }
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick:has(.vn-banner):not(.inc-vn) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 72px)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices{margin:auto 0 0;width:100%;gap:var(--px-gap)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices :is(.choices,.opts,.life-acts,.wm-routes){display:flex;flex-direction:column;align-items:flex-start;gap:var(--px-gap)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices .life-bond{margin:0;padding:0}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices li{width:100%}
+
+  /* 답 한 줄: 어두운 보라 + 라일락 테두리, 오른쪽 끝은 계단 빗금 */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button{
+    position:relative;isolation:isolate;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;
+    width:var(--px-row-w);min-height:var(--px-row-h);margin:0;padding:4px 18px 4px calc(var(--px-side) + var(--px-indent));
+    border:0;border-radius:0;box-shadow:none;clip-path:var(--px-cut);background:var(--px-lilac);color:#fff;
+    font:400 var(--px-row-font)/var(--px-row-lh) var(--px-font);letter-spacing:0;text-align:left;text-shadow:var(--px-sh);
+    word-break:keep-all;overflow-wrap:anywhere;opacity:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+  }
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap.is-scroll .vn-choices button{touch-action:pan-y}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button::before{
+    content:'';position:absolute;z-index:-1;inset:2px 4px 2px 0;width:auto;height:auto;border-radius:0;box-shadow:none;clip-path:var(--px-cut);
+    background:var(--px-row-dots) left bottom/8px 48px repeat-x #1a1136
+  }
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button::after{content:none}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button .c-body{gap:0}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button .c-label{font:inherit;color:inherit}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button :is(.c-sub,small,.muted,.fw-n){
+    font:400 min(var(--px-ui),var(--px-row-font))/1.25 var(--px-font);font-style:normal;color:var(--px-sub);text-align:left;margin:0
+  }
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:disabled{background:#4a3f6b;color:#8d80ad;opacity:1}
+  @media (hover:hover){.vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:enabled:hover:not([data-lit],[data-press],:focus-visible)::before{background-color:#2c1d56}}
+
+  /* 누르는 · 고른 줄: 멤버 색, 민트 테두리, 작은 화살표, 멤버 쪽으로 52px 길게. 나머지는 흐리게 */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices:has(button:is([data-lit],[data-press],:focus-visible)) button:not([data-lit],[data-press],:focus-visible,:disabled){color:#b9aad8}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled{width:calc(var(--px-row-w) + 52px);background:var(--px-mint);color:#fff;outline:0}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled::before{background:var(--px-fill,var(--px-fill-other)) left bottom/8px 48px repeat-x var(--px-pick-lt,var(--px-other-lt))}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled::after{
+    content:'';position:absolute;left:calc(var(--px-side) + var(--px-indent) - 20px);top:50%;right:auto;translate:0 -50%;width:10px;height:18px;border-radius:0;background:var(--px-mint);
+    clip-path:polygon(0 0,2px 0,2px 2px,4px 2px,4px 4px,6px 4px,6px 6px,8px 6px,8px 8px,10px 8px,10px 10px,8px 10px,8px 12px,6px 12px,6px 14px,4px 14px,4px 16px,2px 16px,2px 18px,0 18px)
+  }
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap .vn-choices button:is([data-lit],[data-press],:focus-visible):enabled :is(.c-sub,small,.muted,.fw-n){color:#fff}
+
+  /* 조작 줄은 다 보임(자동 · 건너뛰기는 흐리게) */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled{display:inline-flex}
 }
 /* 낮은 가로폰: 글자 1.5배, 작은 판 */
 @media (orientation:landscape) and (max-height:419px) {
@@ -115,4 +187,20 @@
 }
 @media (orientation:landscape) and (max-height:339px) {
   .vn.sl.vn-cinema{--px-ui:12px;--px-minh:82px;--px-pad:19px}
+}
+
+/* 낮은 가로폰의 답 줄 화면: 줄을 낮추고 판을 글에 맞춤 */
+@media (orientation:landscape) and (max-height:419px) {
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-fit],.vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick:has(.vn-choices :is(li:nth-child(4),button:nth-child(4))){--px-row-font:15px;--px-row-lh:18px;--px-row-w:52vw;--px-row-h:44px;--px-gap:2px;--px-over:18px;--px-slide:24vw;--px-group:47vw}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-fit] .sl-base .sl-col .sl-reading{--px-text:18px;--px-lh:26px;min-height:0;padding-top:14px;padding-bottom:6px}
+}
+/* 568×320: 조작 줄을 판 오른쪽에 두어 답 4개 자리를 냄 */
+@media (orientation:landscape) and (max-height:339px) {
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick{--vn-ctl:var(--px-foot)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick:not(.eval-cinema){--vn-ctl:var(--px-foot)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick[data-fit] .sl-base .sl-col .sl-reading{right:150px;--px-text:15px;--px-lh:22px;padding:12px 16px 4px var(--px-indent)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .vn-chwrap{top:calc(var(--vn-top) + 36px)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls{left:auto;right:var(--px-side);bottom:var(--px-foot)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button{padding:0 8px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled:not(.vn-prev){display:none}
 }

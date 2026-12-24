@@ -118,6 +118,11 @@ function vnDots() {
       '--px-top-l': dotTile(lw, lh, night, (x, y) => (1.35 - y / (lh * .74)) * Math.min(1, (lw - x) / lfade)),
       '--px-top-r': dotTile(rw, rh, night, (x, y) => (1.1 - y / (rh * .94)) * Math.min(1, x / 36)),
       '--px-panel-dots': dotTile(4, 24, '#22164a', (_, y) => (38 + y) / 62 * .9 - .55),
+      // 답 줄(DEC-263): 왼쪽 어둠, 쉬는 줄의 점, 고른 줄의 밝은 → 어두운 멤버 색
+      '--px-side-dots': dotTile(low ? 150 : 252, 4, night, (x) => ((low ? 150 : 252) - x) / (low ? 36 : 60)),
+      '--px-row-dots': dotTile(4, 24, '#2c1d56', (_, y) => y / 24 * .8 - .25),
+      ...Object.fromEntries(Object.entries({ T01: '#5a3bb5', T02: '#2f8f4e', T03: '#3468cc', T20: '#c8761a', other: '#4a3280' })
+        .map(([id, c]) => [`--px-fill-${id}`, dotTile(4, 24, c, (_, y) => y / 24 * 1.1 - .15)])),
     };
   })();
 }
@@ -288,7 +293,7 @@ export function VnStage(p: VnStageProps) {
   };
   // 답 하나뿐인 진행 버튼(solo) · 입력 칸이 있는 장면(form)은 답 목록 화면이 아니라 대사 화면 그대로 둠
   const chwrap = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<'' | 'vn-solo' | 'vn-form'>('');
+  const [layout, setLayout] = useState<'' | 'vn-solo' | 'vn-form' | 'vn-pick'>('');
   useLayoutEffect(() => {
     const box = chwrap.current;
     let next: typeof layout = '';
@@ -297,10 +302,56 @@ export function VnStage(p: VnStageProps) {
       const extra = (box.textContent ?? '').length - [...box.querySelectorAll('button, .fw-result, .we-scene-end > p, .meet-profiles')].reduce((n, el) => n + (el.textContent ?? '').length, 0);
       if (box.querySelector('input, textarea, select')) next = 'vn-form';
       else if (buttons.length === 1 && extra <= 0) next = 'vn-solo';
+      // 답 줄 화면(DEC-263). 팀 소개 얼굴처럼 답 줄이 아닌 특수 내용은 자기 배치 그대로
+      else if (box.querySelector(ANSWER) && !box.querySelector('.team-intro') && !p.class?.includes('eval-cinema')) next = 'vn-pick';
       box.parentElement!.style.setProperty('--vn-go-w', next === 'vn-solo' ? buttons[0]!.offsetWidth + 'px' : '0px');
     }
     if (next !== layout) setLayout(next);
   });
+  // 답 줄(DEC-263): 누르면 불이 켜지고, 누른 채 옮기면 불도 따라가고, 뗀 줄이 골라짐. 줄 밖에서 떼면 취소
+  const swallow = useRef(0);
+  const drop = useRef<() => void>(undefined);
+  useEffect(() => () => drop.current?.(), []);
+  const rows = () => [...(chwrap.current?.querySelectorAll<HTMLButtonElement>(ANSWER) ?? [])].filter((b) => !b.disabled);
+  const press = (e: PointerEvent) => {
+    if (layout !== 'vn-pick' || pending.current !== undefined || e.button > 0) return;
+    const from = (e.target as Element).closest<HTMLButtonElement>(ANSWER);
+    if (!from || from.disabled) return;
+    drop.current?.();
+    let at: HTMLButtonElement | null = from, moved = false;
+    const x = e.clientX, y = e.clientY, id = e.pointerId;
+    const light = (row: HTMLButtonElement | null) => {
+      chwrap.current?.querySelector('[data-press]')?.removeAttribute('data-press');
+      row?.setAttribute('data-press', '');
+    };
+    const under = (ev: PointerEvent) => {
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLButtonElement>(ANSWER);
+      return hit && rows().includes(hit) ? hit : null;
+    };
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== id) return;
+      const row = under(ev);
+      if (row !== from || Math.hypot(ev.clientX - x, ev.clientY - y) > 10) moved = true;
+      if (row !== at) light(at = row);
+    };
+    const end = (ev?: PointerEvent) => {
+      if (ev && ev.pointerId !== id) return;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', end);
+      removeEventListener('pointercancel', end);
+      drop.current = undefined;
+      light(null);
+      if (ev?.type !== 'pointerup' || !moved) return; // 제자리에서 떼면 보통 누름이 처리
+      const row = under(ev);
+      swallow.current = performance.now() + 400;
+      if (row) setTimeout(() => row.click(), 0);
+    };
+    light(from);
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+    drop.current = () => end();
+  };
   // 답: 한 번 누르면 그 줄에 불이 켜지고 잠깐 뒤 그대로 눌림. 그동안의 다른 누름은 버림(효과는 한 번)
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
   const passing = useRef(false);
@@ -314,6 +365,8 @@ export function VnStage(p: VnStageProps) {
   const answer = (e: MouseEvent) => {
     if (passing.current) return;
     const stopHere = () => { e.preventDefault(); e.stopPropagation(); };
+    // 손가락을 다른 줄로 옮겨 뗀 뒤 따라오는 누름은 버림(뗀 줄만 확정)
+    if (e.isTrusted && performance.now() < swallow.current) { stopHere(); return; }
     if (pending.current !== undefined) { stopHere(); return; }
     const b = (e.target as Element).closest?.<HTMLButtonElement>(ANSWER);
     if (!b || b.disabled || layout === 'vn-solo' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -340,6 +393,11 @@ export function VnStage(p: VnStageProps) {
       return;
     }
     if (menu && e.key === 'Escape') { e.stopPropagation(); setMenu(false); return; }
+    if (layout === 'vn-pick' && tab === null && !menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { // 화살표로 답 옮기기
+      const list = rows(), step = e.key === 'ArrowDown' ? 1 : -1, i = list.indexOf(document.activeElement as HTMLButtonElement);
+      if (list.length) { e.preventDefault(); list[i < 0 ? (step > 0 ? 0 : list.length - 1) : (i + step + list.length) % list.length]!.focus(); }
+      return;
+    }
     if (relBig && ['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) endRel(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target === root.current) { e.preventDefault(); if (!e.repeat && !hasChoices && !menu && tab === null) advance(); }
     else if (e.key === 'Escape' && tab !== null) { e.stopPropagation(); open(null); }
@@ -378,6 +436,25 @@ export function VnStage(p: VnStageProps) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [!now]);
+  // 답이 다 안 들어가면 글자 · 판을 차례로 줄이고(data-fit 1 · 2), 그래도 넘치면 답 자리 안에서 스크롤
+  useLayoutEffect(() => {
+    const el = root.current, box = chwrap.current;
+    if (!el || !box || layout !== 'vn-pick') return;
+    const fit = () => {
+      const read = readEl.current;
+      for (const level of ['', '1', '2']) {
+        el.dataset.fit = level;
+        if (read) el.querySelector<HTMLElement>('.sl-base')!.style.setProperty('--vn-read', read.offsetHeight + 'px');
+        if (box.scrollHeight <= box.clientHeight + 1) break;
+      }
+      box.classList.toggle('is-scroll', box.scrollHeight > box.clientHeight + 1);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    document.fonts?.ready.then(fit);
+    return () => { observer.disconnect(); delete el.dataset.fit; };
+  }, [layout, hasChoices, now?.text]);
   const past = blocks.at(-2);
   const flat = useMemo(() => steps.slice(0, idx + 1).flat(), [steps, idx]);
   const castOf = (w: string) => cast.find((c) => c.id === w);
@@ -459,17 +536,19 @@ export function VnStage(p: VnStageProps) {
   // 대사 판(DEC-262): 답 여러 개가 뜨는 화면만 예전 배치. 답 하나 · 입력 칸 · 평가 장면은 판 그대로
   const panel = !hasChoices || !!layout || !!p.class?.includes('eval-cinema');
   const voice = vnVoice(now);
+  // 고른 답의 색 = 마지막으로 말한 멤버. 없으면 중립 보라
+  const pickWho = [...flat].reverse().find((l) => /^T\d/.test(l.who) && !l.kind)?.who;
   const more = !atEnd || (!!p.onFinish && !hasChoices);
   const chapterDay = header[0]?.match(/^WEEK (\d+)$/)?.[1];
   const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
   return (
-    <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={{ ...(vnDots() as object), ...(hold.style as object) }} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
+    <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={{ ...(vnDots() as object), ...(hold.style as object) }} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} data-pick={hasChoices ? pickWho : undefined} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-wide-story={story&&/^w\d{2,3}$/.test(story)?'true':showShot&&shot.includes('art/bond/')?'bond':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
-          <div class="sl-world" style={staticArt ? {transition: 'none'} : {transform: `scale(${zoom})`}}>
+          <div class="sl-world" style={staticArt ? {transitionProperty: 'translate'} : {transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0 }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
@@ -480,8 +559,9 @@ export function VnStage(p: VnStageProps) {
           <div class="sl-veil"/>
         </div>
         <div class="sl-bar">
-          <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}{p.due && i === header.length - 1 && <em class="vn-due"> · {p.due}</em>}</span>)}</div>
-          {dayTitle && <small class="sl-subtitle">{dayTitle}</small>}
+          {/* 요일 제목은 같은 윗줄에 같은 크기로. 자리가 모자라면 말줄임 */}
+          <div class="sl-clock">{header.flatMap((part,i) => [<span key={i}>{part}{p.due && i === header.length - 1 && <em class="vn-due"> · {p.due}</em>}</span>,
+            ...(i === 0 && dayTitle ? [<span key="day" class="sl-subtitle">{dayTitle}</span>] : [])])}</div>
           {book ? <button class="vn-book" aria-label="수첩" onClick={() => open('task')}><PixelIcon name="note"/><span>수첩</span></button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
           <button class="vn-view" aria-label="그림만 보기" onClick={() => showArt(true)}>
             <PixelIcon name="eye"/>
@@ -509,7 +589,7 @@ export function VnStage(p: VnStageProps) {
           </div>}
           {more && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={advance}><span class="vn-next-label">{atEnd ? '계속' : '다음'}</span><Icon d={ICON.next}/></button>}
         </div>
-        {hasChoices ? <div ref={chwrap} class="vn-chwrap"><div class="vn-choices">{p.choices}</div></div> : !book ? null :
+        {hasChoices ? <div ref={chwrap} class="vn-chwrap" onPointerDown={press}><div class="vn-choices">{p.choices}</div></div> : !book ? null :
           <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?'script':pages.tasks.includes(leaf)?'task':'member')}>
             <span class="sl-cap"><i>{chapterDay}</i>{leaf.title}<span>{leaf.sub}　›</span></span>
             <div class="sl-sheet">{leaf.content}</div>
