@@ -154,7 +154,7 @@ function StatusPast({ s, id }: { s: GameState; id: string }) {
     <h3>{ui.cardHistory}{hist.length > 1 && <span class="nb-past-nav">
       <button type="button" aria-label="앞 기록" onClick={() => setPast((at + hist.length - 1) % hist.length)}>‹</button>{at + 1}/{hist.length}
       <button type="button" aria-label="다음 기록" onClick={() => setPast((at + 1) % hist.length)}>›</button></span>}</h3>
-    {!h ? <p class="muted small">{ui.cardEmptyHistory}</p> : <p class="small"><span class="muted">{dayText(h.day)}</span>　{h.status || ui.cardEmptyStatus}{h.arc && <small class="muted">　{ui.cardArc}</small>}</p>}
+    {!h ? <p class="muted">{ui.cardEmptyHistory}</p> : <p><span class="muted">{dayText(h.day)}</span>　{h.status || ui.cardEmptyStatus}{h.arc && <span class="muted">　{ui.cardArc}</span>}</p>}
   </div>;
 }
 
