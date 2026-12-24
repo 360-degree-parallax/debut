@@ -157,4 +157,5 @@ import './vn-pixel.css';
 // HOME 픽셀 재질(DEC-259) — day-arc · sun-home · day-flow · 탭바 규칙을 덮어야 해서 그 뒤
 import './home-px.css';
 import './team-px.css';
+import './week-px.css';
 import './px-btn.css';
