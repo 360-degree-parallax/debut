@@ -9,7 +9,8 @@ import { CORE_SKILLS, type GameState, type SlotId } from '../src/core/model';
 import { closeWeekReport, confirmTeam, finishPrologue, newOpeningGame, togglePick } from '../src/core/opening';
 import {
   askLabel, askResults, asksNight, comboPreview, familiarNight, familiarity, markAskResultsSeen, previewGrowth,
-  raisingText, recordTaskDone, shapeTaskResult, taskFamiliarity, weeklyAsks, practiceScale } from '../src/core/raising';
+  raisingText, recordTaskDone, shapeTaskResult, taskFamiliarity, weeklyAsks,
+} from '../src/core/raising';
 import { Rng } from '../src/core/rng';
 import { deserialize, serialize } from '../src/core/save';
 import { newGame } from '../src/core/setup';
@@ -53,7 +54,7 @@ describe('④ 익숙함', () => {
       if (pre > 0) seen.push(post / pre);
     }
     expect(seen.length).toBeGreaterThanOrEqual(3);
-    seen.slice(0, 4).forEach((r, i) => expect(r).toBeCloseTo(RR.familiarity.mults[i]! * practiceScale('train_solo', R), 6));
+    seen.slice(0, 4).forEach((r, i) => expect(r).toBeCloseTo(RR.familiarity.mults[i]!, 6));
     expect(familiarity(st, A, 'train_solo', R, 'vocal')).toEqual({ level: 3, mult: 0.65 });
   });
 

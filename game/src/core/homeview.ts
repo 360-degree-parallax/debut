@@ -65,7 +65,7 @@ export function growRange(taskId: string, approachId: string, R: Rules): [number
   const field = def.area !== '실력'; // 실제 성장(tasks.ts)과 같은 기준: 연습이 아니면 현장 성장 계수(fieldFactor)
   const refSkill = 100 - ref.gap * 100; // 기준 거리에서 가장 높을 수 있는 실력(포텐 100) — 이 값이 둔화 문턱 이상이면 둔화가 걸림
   const top = G.top && refSkill >= G.top.from ? G.top.factor : 1;
-  const practice = practiceScale(taskId, R); // 연습 속도 배율
+  const practice = practiceScale(taskId, G.firstWeek?.days ?? 0, R); // 연습 속도 배율
   const grades = def.nocheck ? (['success'] as const) : (['great', 'success', 'fail', 'botch'] as const);
   const vals = grades.map((g) => {
     const good = g === 'great' || g === 'success';
@@ -75,7 +75,7 @@ export function growRange(taskId: string, approachId: string, R: Rules): [number
       for (const [k, raw] of Object.entries(eff ?? {})) {
         if (!GROW_KEY.test(k)) continue;
         const axis = k.includes('@') ? k.split('@')[1]! : appr.grow && appr.grow !== 'weakest' ? appr.grow : '';
-        total += R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice * contentScale(taskId, axis, R);
+        total += R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice * contentScale(taskId, axis, G.firstWeek?.days ?? 0, R);
       }
     };
     add(good ? def.success : def.fail, f);

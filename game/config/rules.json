@@ -219,6 +219,7 @@
           "at0": 0.5,
           "at100": 1.5
         },
+        "firstWeek": { "days": 7, "factor": 0.2 },
         "fieldFactor": { "allure": 2.2 },
         "top": { "from": 90, "factor": 0.7 },
         "prepWeekday": 1.3,

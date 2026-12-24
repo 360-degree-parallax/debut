@@ -7,7 +7,7 @@ import { growthAmount } from '../src/core/effects';
 import { canAfford, leaveConflict, plannedSpend, programsFor, supportOpen, taskCost } from '../src/core/hand';
 import { SAVE_VERSION, SKILLS, type GameState } from '../src/core/model';
 import { finishPrologue, newOpeningGame, confirmTeam, togglePick } from '../src/core/opening';
-import { familiarity, raisingOf, practiceScale } from '../src/core/raising';
+import { familiarity, raisingOf } from '../src/core/raising';
 import { deserialize, serialize } from '../src/core/save';
 import { Rng } from '../src/core/rng';
 import { previewOrder } from '../src/core/hand';
@@ -104,7 +104,7 @@ describe('외부 레슨', () => {
     const bal = st.company.balance;
     expect(act.hand.program(st, 'am', 'lesson', [id])).toBe(true);
     expect(act.hand.approach(st, 'am', 'dance')).toBe(true);
-    const expected = growthAmount(st, id, 'dance', S.lesson.grow * S.lesson.growMult, R) * practiceScale('lesson_ext', R); // DEC-237: 첫 주도 2주차와 같은 연습 배율
+    const expected = growthAmount(st, id, 'dance', S.lesson.grow * S.lesson.growMult, R);
     run(st);
     expect(st.company.balance).toBe(bal - S.lesson.cost);
     expect(change(st, 'am', id, '댄스')).toBeCloseTo(expected, 1); // 결과 카드는 소수 한 자리

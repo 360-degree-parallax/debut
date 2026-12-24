@@ -143,9 +143,10 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const f = (field ? G.fieldFactor?.[skill] : undefined) ?? G.innateFactor[skill] ?? 1; // 현장 성장은 fieldFactor가 있으면 그것(매혹은 활동으로 큼)
   const mf = G.motivationFactor;
   const mot = mf ? mf.at0 + ((mf.at100 - mf.at0) * m.state.motivation) / 100 : 1;
+  const early = G.firstWeek && st.day < G.firstWeek.days ? G.firstWeek.factor : 1; // 첫 주(DAY 1~7)만 성장 줄임
   const top = G.top && m.skills[skill] >= G.top.from ? G.top.factor : 1; // SS 근처부터 성장 둔화(SSS는 멀리)
   const prep = G.prepWeekday && prepSeason(st) ? G.prepWeekday : 1; // 데뷔 준비 주간: 주말 휴무만큼 평일 성장 보전
   const career = st.company.debutDay != null && st.day >= st.company.debutDay && st.day - st.company.debutDay < gameYearDays(R) &&
     (skill === 'vocal' || skill === 'dance' || skill === 'rap') ? G.firstCareerYear ?? 1 : 1;
-  return (field ? 1 : practiceMult(st)) * career * G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * top * prep;
+  return (field ? 1 : practiceMult(st)) * career * G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * early * top * prep;
 }
