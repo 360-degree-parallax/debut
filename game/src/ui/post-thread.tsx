@@ -67,6 +67,12 @@ export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: 
   };
 
   const done = flight?.step === 'done' || d.state === 'booked';
+  // 날 단추는 한 줄. 「이번 주」 「다음 주」는 위에 한 번만 쓰고 단추에는 요일만(읽어 주는 이름은 전체)
+  const weeks = new Map<string, typeof slots>();
+  for (const x of slots) {
+    const week = M.slots[x.id].slice(0, M.slots[x.id].lastIndexOf(' '));
+    weeks.set(week, [...(weeks.get(week) ?? []), x]);
+  }
   const people = d.everyone ? PT.detail.everyone : d.who.join(' · ');
   const meta = !people && d.reason.includes(minutesText(d.minutes)) ? '' : [minutesText(d.minutes), people].filter(Boolean).join(' · ');
   const head = <header class="mx-head">
@@ -109,9 +115,11 @@ export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: 
       <div class="mx-body">
         <p>{d.reason}</p>
         {meta && <p class="mx-when">{meta}</p>}
-        <small>{M.days}</small>
         <div class="mx-days" role="group" aria-label={M.days}>
-          {slots.map((x) => <button type="button" key={x.id} data-mx-slot={x.id} aria-pressed={slot === x.id} onClick={() => setSlot(x.id)}>{M.slots[x.id]}</button>)}
+          {[...weeks].map(([week, list]) => <div class="mx-week" key={week} style={{ '--n': list.length }}>
+            <small aria-hidden="true">{week}</small>
+            {list.map((x) => <button type="button" key={x.id} data-mx-slot={x.id} aria-label={M.slots[x.id]} aria-pressed={slot === x.id} onClick={() => setSlot(x.id)}>{M.slots[x.id].slice(week.length + 1)}</button>)}
+          </div>)}
           {!slots.length && <p class="mx-state">{M.noDay}</p>}
         </div>
       </div>
