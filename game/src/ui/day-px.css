@@ -45,8 +45,6 @@
 }
 
 /* 일정 고른 뒤의 값 칩: 값은 자르지 않고 길면 두 줄 */
-.wrap.app .arc .arc-chips span.arc-chip{min-width:7.5em;display:block;align-content:center;white-space:normal;line-height:1.2;overflow:visible;word-break:keep-all}
-.wrap.app .arc .arc-chips span.arc-chip b{white-space:nowrap}
 
 /* 일정 방식 고르기 창도 밤 바탕 */
 .wrap.app :is(.pane-today,.wf2):has(.wf-sub),.wrap.app .wf-sub .wf-pad{background:var(--px-night,#120c24)}
@@ -132,7 +130,7 @@
 .wrap.app .arc .arc-pickacts>button{position:static;padding-inline:calc(6 * var(--u))}
 .wrap.app .arc .arc-pickacts>.arc-go{min-width:0;flex:0 1 auto;padding-inline:calc(10 * var(--u))}
 .wrap.app .arc .arc-pickacts>.arc-chip,.wrap.app .arc button.arc-chip.arc-start{background:var(--px-btn-art);color:#fff;border:0;border-radius:0}
-.wrap.app .arc button.arc-chip.arc-start{position:absolute;z-index:10;right:calc(6 * var(--u));left:auto;padding-inline:calc(4 * var(--u))}
+.wrap.app .arc button.arc-chip.arc-start{position:absolute;z-index:10;right:calc(20 * var(--u));left:auto;padding-inline:calc(4 * var(--u))}
 .wrap.app .arc.picking .arc-side .arc-chips{gap:calc(6 * var(--u))}
 .wrap.app .arc button.arc-empty.small{display:flex;gap:8px;align-items:center}
 .wrap.app .arc .arc-empty.small time{font-size:max(var(--min),calc(16 * var(--u)))}

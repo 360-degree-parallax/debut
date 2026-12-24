@@ -46,6 +46,8 @@
 .wrap.app .sun .sun-seq time,.wrap.app .arc-seq time,.wrap.app .arc .arc-empty time,.wrap.app .arc-next time{font-size:var(--pxl);font-weight:var(--px-w-text);line-height:1.25;height:auto}
 .wrap.app .sun .sun-seq b,.wrap.app .arc-seq b{font-size:var(--pxx);font-weight:var(--px-w-strong);line-height:1.35}
 .wrap.app .sun .sun-seq b.long,.wrap.app .arc-seq b.long{font-size:var(--pxl)}
+.wrap.app .arc-seq .gain b{display:inline;font-size:1.12em;line-height:inherit;letter-spacing:0;color:var(--fl-mint)}
+.wrap.app .arc-seq .gain b.pink{color:var(--fl-pink)}
 .wrap.app .sun .sun-seq span,.wrap.app .arc-seq span{font-size:var(--pxm);font-weight:var(--px-w-text)}
 .wrap.app .sun .sun-seq em{font-size:var(--pxl);font-weight:var(--px-w-strong)}
 

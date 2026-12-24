@@ -31,6 +31,8 @@
 .arc-man.short{-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}
 .arc-man.old{-webkit-mask-image:linear-gradient(#000 82%,transparent 97%);mask-image:linear-gradient(#000 82%,transparent 97%)}
 /* 몸 위에 글이 올 때만 아래를 어둡게(얼굴은 그대로) */
+/* 홈: 글이 서 있는 사람들 가슴 위에 놓여 바탕을 조금 더 어둡게 */
+.wrap.app .wf-home:not(.picking) .arc-men.many::after{background:linear-gradient(transparent 42%,#120c24d9 54%,#120c24f5 84%)}
 .arc-men.many::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 50%,#120c24b0 62%,#120c24ee 88%)}
 .arc-card-men{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .arc-card-men::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 36%,#120c24e6 52%,#120c24f6)}
@@ -92,19 +94,12 @@
 .wrap.app .arc .arc-chip{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:max(44px,calc(44 * var(--u)));padding:0 calc(16 * var(--u));border:0;border-radius:14px;background:#1b1235e8;box-shadow:0 0 0 1.2px #ffffff45;color:#fff;font-size:max(var(--min),calc(17 * var(--u)));font-weight:700;letter-spacing:-.4px;white-space:nowrap}
 .arc-chip b{font-family:var(--font-display);color:var(--fl-mint);font-size:1.18em}
 .arc-chip b.pink{color:var(--fl-pink)}
-.wrap.app .arc .arc-chips span.arc-chip{flex:0 1 auto;min-width:0;overflow:hidden}
 .wrap.app .arc .arc-more{position:absolute;z-index:11}
 .wrap.app .arc button.arc-empty{position:absolute;z-index:9;display:grid;justify-items:start;gap:4px;min-height:44px;background:none;border:0;box-shadow:none;padding:0;color:#fff;text-align:left;text-shadow:0 2px 16px #120c24}
 .arc-empty time{font-family:var(--font-display);font-size:max(var(--min),calc(28 * var(--u)));color:var(--fl-mint);font-weight:700}
 .arc-empty b{font-size:max(var(--min),calc(34 * var(--u)));font-weight:800;border-bottom:2px solid var(--fl-mint)}
 .wrap.app .arc .arc-go{position:absolute;z-index:11;width:calc(172 * var(--u));min-width:120px;height:max(44px,calc(48 * var(--u)));padding:0 10px;border:0;border-radius:16px;background:var(--fl-action);box-shadow:0 0 0 1.6px var(--fl-mint);color:#fff;font-size:max(var(--min),calc(19 * var(--u)));font-weight:800;white-space:nowrap}
 .wrap.app .arc .arc-go:disabled{opacity:.5}
-
-/* 낮은 화면(568×320): 오른쪽 칩이 시작 버튼에 가리지 않게 올림 */
-@container (max-width:800px){
-  .wrap.app .arc .arc-side.r .arc-chips{max-width:none!important;translate:0 calc(-58 * var(--u))}
-  .wrap.app .arc .arc-side.r .arc-seq{translate:0 calc(-58 * var(--u))}
-}
 
 /* 고르기 카드(YA1) */
 .wrap.app .arc-ask{position:absolute;z-index:8;margin:0;color:#fff;width:calc(440 * var(--u));font-size:max(var(--min),calc(26 * var(--u)));font-weight:800;text-shadow:0 2px 16px #120c24;white-space:nowrap;line-height:1.3}

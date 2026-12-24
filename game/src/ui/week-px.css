@@ -130,14 +130,6 @@
   .wl-txt{column-gap:5px}
   .wl-txt>.px-cells{width:80px;height:9px}
 }
-/* 낮은 가로폰의 하루 화면: 두 칸(오전 · 오후)일 때 오른쪽 단추가 화면 밖으로 넘치지 않게 두 줄로 */
-@container (max-width:800px){
-  .wrap.app .arc .arc-side:not(.r) .arc-chips:has(button+button){flex-wrap:wrap;column-gap:8px;row-gap:2px;translate:0 calc(-30 * var(--u))}
-  .wrap.app .arc .arc-side:not(.r):has(.arc-chips button+button) .arc-seq{translate:0 calc(-30 * var(--u))}
-  .wrap.app .arc .arc-side:not(.r) .arc-chips:has(button+button) span.arc-chip{flex:0 0 100%;min-height:24px;height:24px}
-  .wrap.app .arc .arc-side.r .arc-chips{right:8px;flex-wrap:wrap;justify-content:flex-start;column-gap:8px;row-gap:2px;translate:0 calc(-108 * var(--u))}
-  .wrap.app .arc .arc-side.r .arc-chips span.arc-chip{flex:0 0 100%;min-height:24px;height:24px}
-  .wrap.app .arc .arc-side.r .arc-chips button.arc-chip{padding:0 8px}
-  .wrap.app .arc .arc-side.r .arc-seq{right:8px;translate:0 calc(-108 * var(--u))}
-  .wrap.app .arc .arc-side.r .arc-seq b{overflow:hidden;text-overflow:ellipsis}
-}
+/* 하루 화면의 칸 단추 둘: 멤버 몸에 닿지 않게 붙여 놓음 */
+.wrap.app .arc .arc-side .arc-chips button.arc-chip{padding:0 8px}
+.wrap.app .arc .arc-side .arc-chips{gap:8px}
