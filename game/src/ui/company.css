@@ -11,7 +11,6 @@
 .co-choice:hover { background: var(--new); }
 .co-choice.go b { color: var(--accent); }
 .co-choice .small { color: var(--p-text-2); }
-.co-panel .co-open { margin-top: 8px; min-height: 40px; }
 .co-table th { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--muted); text-align: left; padding: 4px 2px; border-bottom: 1px solid var(--line); }
 .co-table th.num { text-align: right; }
 .sv-paste { margin: 4px 0; }

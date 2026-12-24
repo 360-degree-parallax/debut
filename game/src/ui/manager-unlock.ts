@@ -27,7 +27,7 @@ export function riseSince(before: Levels, now: Levels): Rise {
 }
 
 const KEY = 'debut.manager-levels';
-/** 지난번에 본 단계. 기록이 없거나 더 앞선 날의 기록(새 게임 · 옛 저장 불러오기)이면 시작 값 */
+/** 지난번 주간 결과에서 본 단계(주간 결과 뒤 화면을 띄울지 정함). 켠 별은 manager-stars.ts에 따로. 기록이 없거나 더 앞선 날의 기록(새 게임 · 옛 저장 불러오기)이면 시작 값 */
 export function seenLevels(s: GameState): Levels {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { day: number; levels: Levels } | null;

@@ -56,7 +56,9 @@ import { castVisible } from '../core/fixed-offer';
 import { SIGNPOST_TEXT } from '../core/signpost-state';
 import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
-import { tutPick } from '../core/tutscene';
+import { tutPick, tutPending } from '../core/tutscene';
+import { wearFrom } from './wear';
+import { OutfitNotice } from './OutfitNotice';
 import { fwPick, type FwTarget } from '../core/firstweek';
 import { ResultBody } from './ResultCard';
 import { Room } from './Chat';
@@ -69,6 +71,10 @@ import { canResume, runWeek } from './week-run';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { TeamRecord, type RecordStart } from './record/TeamRecord';
+import type { ShopId } from './record/money-view';
+import { clearReturn, setReturn } from './return-nav';
+import { openConcertDesk } from './big/concert-nav';
+import { invite } from './record/Books';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
 import { feeMail } from '../core/pending';
 import { given } from '../core/talk';
@@ -110,6 +116,8 @@ import deskText from '../../data/desk.json';
 import { importSave } from '../core/save';
 import { at, Btn, fs } from './act/kit';
 import { levelUpDue, markLevelSeen } from '../core/desk';
+import { noonDue, partyOf } from '../core/birthday';
+import { urgentAsks } from '../core/urgent-link';
 
 // 늦게 받는 화면(첫 로딩 줄이기). 탭 화면은 1순위, 창 · 장면은 2순위로 쉴 때 미리 받음.
 // 개발 도구는 출시 빌드에서 통째로 빠짐(chunk도 안 만들어짐)
@@ -134,6 +142,7 @@ const FirstWeek = lazyComp(() => import('./FirstWeek').then((m) => m.FirstWeek))
 const VnStage = lazyComp(() => import('./VnStage').then((m) => m.VnStage));
 const Desk = lazyComp(() => import('./desk/Desk').then((m) => m.Desk));
 const LevelUp = lazyComp(() => import('./desk/LevelUp').then((m) => m.LevelUp));
+const Birthday = lazyComp(() => import('./Birthday').then((m) => m.Birthday), 0);
 const Confirm = lazyComp(() => import('./desk/shell').then((m) => m.Confirm), 0);
 const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
@@ -342,6 +351,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const walletNow = useWallet(); // 수령 직후 STORE 점 · HOME 안내가 바로 바뀜
   useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
   const s = st.current;
+  wearFrom(s); // DEC-234: 입힌 옷이 모든 상반신에 나오게(ui/wear.ts)
   const recorded=!!s.gallery?.[RECORD_PHOTO];
   const [feeUp,setFeeUp]=useState(0);
   useEffect(()=>{if(!feeUp)return;const t=setTimeout(()=>setFeeUp(0),2500);return ()=>clearTimeout(t)},[feeUp]);
@@ -423,9 +433,20 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     if (id === 'attend') { openStore('attend'); return; }
     if (id === 'record' || id === 'cash') { setRecord(id === 'cash' ? 'money' : 'posters'); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
-    setTab(id === 'weekly' ? 'today' : 'pulse');
+    setTab(id === 'weekly' || id === 'front' ? 'today' : 'pulse');
     requestShell(id);
     scrollTo(0, 0);
+  };
+  /** 회사 통장 「열기」(DEC-239): 정하는 기존 화면으로 갔다가, 거기서 뒤로 가면 통장 */
+  const openShop = (id: ShopId) => {
+    const from = tab;
+    const back = () => { setTab(from); setRecord('money'); };
+    setRecord(undefined);
+    if (id === 'lesson') { goMenu('weekly'); setReturn('weekly', back); return; }
+    if (id === 'concert') { setReturn('concert', back); openConcertDesk(); return; }
+    const to = id === 'company' ? 'growth' : id === 'dorm' ? 'dorm' : 'facility';
+    openTeam(to);
+    setReturn('company:' + to, back);
   };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
@@ -511,6 +532,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const chapterPages = chapter && storyPages('final.'+chapter.key,chapter.lines,[],[],[],true);
   const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
   const levelUp = ready && !chapter && !still && !desk && !record && tab === 'today' && levelUpDue(s, R);
+  // DEC-232 14:00: 그날 결과가 뜰 때. 급한 일 LINK가 있으면 그 답이 먼저
+  const noonNow = ready && !chapter && !still && !levelUp && !desk && !record && tab === 'today' && s.phase === 'night' && noonDue(s) && !urgentAsks(s).length;
   const finish = (index?:number) => {
     if(!chapter)return;
     run(x=>finishChapter(x,chapter.key,index));
@@ -554,6 +577,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <Offline save={save} />
       {desk&&<Desk s={s} run={run} dev={DEV} close={()=>setDesk(false)}/>}
       {levelUp&&<LevelUp s={s} close={()=>run(x=>markLevelSeen(x,R))}/>}
+      {(noonNow || partyOf(s)?.open) && <Birthday s={s} run={run} />}
       <ReviewResultHost />
       <StatusBar resources={()=>setRecord('money')} s={s} storeOpen={tab === 'store'} go={goMenu} />
       {record&&<TeamRecord s={s} run={run} start={record} links={{
@@ -562,8 +586,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openPick:(day,act)=>{setRecord(undefined);goMenu('weekly');askWeekPick({day,act})},
         openMember:id=>{setRecord(undefined);openTeam('member',id)},
         openProfile:id=>{setRecord(undefined);openTeam('profile',id)},
-        openMembers:()=>{setRecord(undefined);openTeam('members')},
-        openManager:()=>{setRecord(undefined);openTeam('manager')},
+        openShop:id=>openShop(id),
+        invest:()=>{setRecord(undefined);run(invite)},
         openTickets:()=>{setRecord(undefined);requestMePage('tickets')},
       }}/>}
       {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
@@ -600,8 +624,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('profile', id), goNote: (month=false) => month===true?setRecord('plan'):openTeam('work'), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane want={teamWant} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
-          {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
+          <Keep active={tab === 'me'}><MePane want={teamWant} openBank={()=>setRecord('money')} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront s={s} run={run} dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
         </aside>
       </main>
       {!!feeUp && <p class="fee-up" aria-hidden="true">+{money(feeUp)}</p>}
@@ -616,7 +640,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
-            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
               {complete ? <small class="home-complete">완료</small> : t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked && !held ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
@@ -625,6 +649,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         <ReportTab />
       </nav>
       <FxStage s={s} />
+      <OutfitNotice s={s} quiet={!anyModal && !tutPending(s, R)} />
       {!anyModal && <ConcertHost s={s} run={run} />}
       {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}

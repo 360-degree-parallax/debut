@@ -6,6 +6,7 @@ import {
   ACT_DATA, activityView, markSeen, memberLayers, pendingActivity,
 } from '../core/activity';
 import { Num } from './num';
+import { SceneMusic } from './scene-music';
 import { releaseScene } from '../core/activity-scenes';
 import { FanSign } from './act/FanSign';
 import { Release } from './act/Release';
@@ -53,10 +54,10 @@ export function MemberLayers({ s, id }: { s: GameState; id: string }) {
 /** 순위 발표 → 결산 → 시상식 → 공개된 날 → 팬사인회 순서로 하나씩. 없으면 null. App이 다른 모달이 없을 때만 그림. */
 export function ActivityOverlay({ s, run }: { s: GameState; run: Run }) {
   const p = pendingActivity(s);
-  if (!p) return releaseScene(s) ? <Release s={s} run={run} /> : <FanSign s={s} run={run} />;
+  if (!p) return releaseScene(s) ? <><SceneMusic at="act-release" /><Release s={s} run={run} /></> : <><SceneMusic at="act-fansign" /><FanSign s={s} run={run} /></>;
   // 음악방송 날(DEC-204): 무대 · 순위 발표는 가로 전체 화면
   if (p.kind === 'show') return <ShowOverlay s={s} run={run} />;
   if (p.kind === 'rank') return <RankShow key={`${p.rank.cycle}.${p.rank.week}`} s={s} r={p.rank} close={() => run((x) => markSeen(x, 'rank'))} />;
-  if (p.kind === 'settle') return <Settle key={p.rec.cycle} s={s} rec={p.rec} close={() => run((x) => markSeen(x, 'settle'))} />;
-  return <Awards s={s} list={p.list} close={() => run((x) => markSeen(x, 'award'))} />;
+  if (p.kind === 'settle') return <><SceneMusic at="act-settle" /><Settle key={p.rec.cycle} s={s} rec={p.rec} close={() => run((x) => markSeen(x, 'settle'))} /></>;
+  return <><SceneMusic at="act-award" /><Awards s={s} list={p.list} close={() => run((x) => markSeen(x, 'award'))} /></>;
 }

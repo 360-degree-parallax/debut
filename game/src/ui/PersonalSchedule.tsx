@@ -11,6 +11,16 @@ export function currentDays(s:GameState) {
   return Array.from({length:7},(_,i)=>start+i);
 }
 
+/** 이 기간의 개인 일정 이름들(HOME 날짜 줄의 한 줄 요약). 없으면 빈 배열. */
+export function personalRows(s:GameState,days:number[]):string[] {
+  const all=appointments(s);
+  return [
+    ...days.flatMap(day=>assignmentAt(s,day)??[]).map(j=>`${j.name} ${j.title}`),
+    ...all.filter(p=>days.includes(p.day)).map(p=>`${p.name} ${p.story.title}`),
+    ...repairs(s,all).filter(r=>days.includes(r.day)).map(r=>`${r.p.name} ${r.p.story.title}`),
+  ];
+}
+
 export function PersonalSchedule({s,days}:{s:GameState;days:number[]}) {
   const jobs=days.flatMap(day=>assignmentAt(s,day)??[]);
   const all=appointments(s);

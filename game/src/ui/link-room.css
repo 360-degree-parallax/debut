@@ -105,11 +105,6 @@
 
 /* 옛 말풍선 · 시트 바탕 지움 */
 .wrap.app.tab-chat main.tabbed .pane-chat.chat :is(.bub,.bub.me,.bub.them){background:none;border:0;box-shadow:none;padding:0}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet{background:#1c1236;color:#f6f1ff}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .chat-first-head{color:#f6f1ff}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .chat-opt{background:#3a2a72;color:#f6f1ff;border:1px solid #a98ce8;min-height:44px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet-x{color:#f6f1ff;background:none;border:0;min-width:44px;min-height:44px}
-
 /* 답장: 한 줄, 안 들어가면 위아래로 */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{flex:none;display:flex;flex-direction:column;gap:4px;max-height:none;overflow:visible;margin:0;padding:4px 0 0;background:none;border:0}
 .lkx-answers>small{font-size:11px;color:#a99cc4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -204,12 +199,6 @@
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow:focus-within .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:1;pointer-events:auto}
 @media (hover:hover){.wrap.app:is(.tab-chat,.tab-today) .lkx .brow:hover .lk-life-reaction[data-link-life-reaction=""]:not([aria-expanded=true]){opacity:1;pointer-events:auto}}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .bub:focus-visible{outline:2px solid #bafffc;outline-offset:2px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .lkx-life{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:8px}
-.lkx-life small{font-weight:500;font-size:11px;opacity:.7}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet{max-height:100%;overflow-y:auto}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .chat-first{flex:none;max-height:none;overflow:visible}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .chat-sheet .lkx-life{flex:none;flex-direction:row;height:auto}
-
 /* 하루 화면 연락 팝업 속 대화(DayFlow): 같은 방, 얼굴 칸 없이 */
 .wrap.app .df-talk>.chat.lkx{
   --t-bg:#150d28;--t-surface:#1c1236;--t-surface-2:#2c2152;--t-surface-3:#3a2c68;--t-text:#f6f1ff;--t-text-2:#cdbfe6;--t-muted:#a99cc4;
@@ -220,6 +209,72 @@
 .wrap.app .df-talk>.chat.lkx .chat-log{padding:4px 2px}
 .wrap.app .df-talk>.chat.lkx .lkx-main .chat-log{flex:1 1 0;min-height:0;margin:0;padding:4px 2px;gap:3px;background:none;color:#f6f1ff}
 .wrap.app .df-talk>.chat.lkx :is(.bub,.bub.me,.bub.them){background:none;border:0;box-shadow:none;padding:0}
+
+/* 먼저 연락하기 「말 걸 이유」(DEC-244): 방 오른쪽 자리. 993×459에서 얼굴 칸 470 · 글 500~921 */
+.wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room.first-on{grid-template-columns:47.33% minmax(0,1fr)}
+.lkx-room.first-on .lkx-tools{visibility:hidden}
+.lkx-room.first-on .lkx-face{object-position:50% 38%}
+.wrap.app:is(.tab-chat,.tab-today) .lkx.first-on .lkx-info{padding-left:clamp(14px,7.25vw,72px)}
+.wrap.app:is(.tab-chat,.tab-today) .lkx.first-on .lkx-name{font-size:27px}
+.lkx.first-on .lkx-info h2 small{font-size:16px}
+.lkx-calm{margin:0 0 8px;font-size:16px;font-weight:600;color:#d5c9ea;text-shadow:0 1px 10px #000;word-break:keep-all}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .fp{position:absolute;z-index:5;top:0;right:0;bottom:0;left:47.33%;box-sizing:border-box;display:flex;flex-direction:column;padding:12px clamp(10px,7.25vw,72px) 18px clamp(8px,3vw,30px);background:#150e2c;color:#f6f1ff}
+.wrap.app .df-talk>.chat.lkx .fp{left:0;top:48px;padding:4px 12px 10px}
+.fp-head{flex:none;display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:40px;padding-top:4px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .fp-head h3{margin:0;font-size:20px;line-height:1.3;color:#fff;word-break:keep-all}
+.fp-head b{font-size:16px;font-weight:700;color:#bafffc;white-space:nowrap}
+.fp-list{flex:1 1 0;max-height:none!important;min-height:0;margin:6px 0 0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.fp-list li{position:relative;--dot:color-mix(in srgb,#7142ca var(--t),#bafffc)}
+.fp-list li::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--dot);opacity:.85}
+.fp-list li:first-child::before{top:22px}
+.fp-list li:last-child::before{bottom:auto;height:22px}
+.fp-list li:only-child::before{display:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-row{position:relative;display:grid;grid-template-columns:16px 64px minmax(0,1fr);column-gap:16px;align-items:center;width:100%;min-height:44px;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#e6dcfa;text-align:left}
+.fp-row i{justify-self:center;width:10px;height:10px;border-radius:50%;background:#9a7be0}
+.fp-row span{font-size:15px;font-weight:700;color:#b9a5dd;white-space:nowrap}
+.fp-row b{font-size:17px;font-weight:500;line-height:1.3;letter-spacing:-.4px;word-break:keep-all}
+.fp-list li.on .fp-row i{width:16px;height:16px;background:#bafffc;box-shadow:0 0 16px #bafffc}
+.fp-list li.on .fp-row span{color:#bafffc}
+.fp-list li.on .fp-row b{font-size:18px;font-weight:700;color:#fff}
+.fp-say{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 0 10px 32px}
+.fp-bub,.fp-flight{box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin:0;padding:7px 18px;border-radius:20px 20px 5px 20px;font-size:16.5px;font-weight:600;line-height:1.3;letter-spacing:-.5px;text-align:center;word-break:keep-all;color:#fff}
+.fp-bub{flex:0 1 auto;min-width:min(190px,100%);min-height:44px;border:1.6px dashed #b79bf0;background:#1b1235}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-send{flex:none;display:flex;align-items:center;justify-content:center;width:86px;min-width:64px;min-height:44px;margin:0;padding:0;border:0;border-radius:16px;background:linear-gradient(100deg,#7142ca,#9a5cf0);box-shadow:0 0 0 1.5px #bafffc;color:#fff;font-size:18px;font-weight:700;text-align:center}
+.fp-empty{flex:1;min-height:0;display:grid;place-items:center;margin:0;font-size:18px;font-weight:700;color:#d5c9ea;text-align:center;word-break:keep-all}
+.fp-foot{flex:none;display:flex;gap:11px;margin-top:8px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-btn{flex:1 1 0;min-width:0;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-height:46px;height:auto;margin:0;padding:0 8px 0 18px;border:1.3px solid #ffffff66;border-radius:23px;background:#120c24;box-shadow:none;color:#fff;font-size:16.5px;font-weight:700;text-align:left}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-btn:disabled{opacity:.45}
+.fp-btn svg{flex:none;width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fp-btn span{display:flex;flex-direction:column;min-width:0;line-height:1.2;word-break:keep-all}
+.fp-btn small{font-size:14px;font-weight:600;color:#bafffc}
+.fp-flight{position:absolute;z-index:7;pointer-events:none;background:#7142ca;border:1.6px solid #b79bf0;animation:fp-fly .42s cubic-bezier(.4,0,.3,1) both}
+@keyframes fp-fly{0%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(24px,min(190px,38vh))}}
+@media (orientation:landscape) and (max-height:340px){
+  .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room.first-on{grid-template-columns:40% minmax(0,1fr)}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp{left:40%;padding-top:2px;padding-bottom:6px}
+  .wrap.app .df-talk>.chat.lkx .fp{left:0}
+  .fp-head{min-height:30px;padding-top:2px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp-head h3{font-size:16px}
+  .fp-head b{font-size:14px}
+  .fp-list{margin-top:0}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-row{grid-template-columns:16px 48px minmax(0,1fr);gap:8px}
+  .fp-row span,.fp-row b,.fp-list li.on .fp-row b{font-size:14px}
+  .fp-say{gap:8px;padding:0 0 4px 24px}
+  .fp-bub,.fp-flight{font-size:14px;padding:4px 12px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-send{width:68px;font-size:15px}
+  .fp-empty{font-size:15px}
+  .fp-foot{margin-top:4px;gap:8px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-btn{min-height:44px;padding:0 6px 0 12px;gap:6px;font-size:14px}
+  .fp-btn small{font-size:14px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx.first-on .lkx-name{font-size:19px}
+  .lkx.first-on .lkx-info h2 small,.lkx-calm{font-size:14px}
+}
+@media (max-width:860px){
+  .fp-say{gap:8px;padding-left:0}
+  .fp-bub,.fp-flight{padding-left:10px;padding-right:10px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-send{width:72px}
+}
+@media (prefers-reduced-motion:reduce){.fp-flight{display:none}}
 
 /* DEC-238 금요일 주말 약속: 멤버 넷 옆 다섯 번째 칸(너비 같음). 그 밖의 연락은 단추를 눌러 여는 판 */
 .lkx-home.has-meet{position:relative;grid-template-columns:minmax(0,1fr);background:#150d2c}

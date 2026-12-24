@@ -179,7 +179,7 @@ export interface Rules {
   costumes: CostumeRules;
   /** 컬렉션 판 테두리(DEC-229): 그 앨범 판매량이 이 값 이상이면 은 · 금 · 백금 */
   recordShop: { border: { silver: number; gold: number; platinum: number } };
-  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number };
+  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; crowdGain: number; jingleGapMs: number; jingleSoftGapMs: number };
 }
 
 /** 선택지 효과 한 줄(DEC-099). 값은 모두 가안. */
@@ -268,6 +268,7 @@ export interface ActivityRules {
 export interface NotebookRules {
   skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 10,000점 기준)
   lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
+  teamStaminaBar: number; // TEAM 멤버 화면에서 체력이 산호색이 되는 값 미만
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;
   split: { member: number };
@@ -293,6 +294,8 @@ export interface HandRules {
   draw: { perDay: number; firstDay: number; max: number };
   expireDays: { grow: number; chance: number };
   urgentMargin: Record<string, number>;
+  /** DEC-235 급한 일을 들어주면 일정 전에 붙는 시간(분) */
+  urgentMinutes: number;
   grow: { nearGap: number; gapMin: number; pairMin: number };
   reroll: { base: number; bonus: number; scheduleLevel: number };
   outingRisk: number;

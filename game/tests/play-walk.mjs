@@ -68,7 +68,7 @@ try {
     else if (top) title = (top.getAttribute('aria-label') || '').slice(0, 40) || txt(top.querySelector('h1,h2,h3,header b,header strong,b,strong'));
     if (!title) title = txt([...document.querySelectorAll('h1,h2')].find(vis));
     const layer = top ? (top.tagName.toLowerCase() + '.' + String(top.className).split(/\s+/).filter(Boolean).slice(0, 2).join('.')) : '';
-    const main = txt([...document.querySelectorAll('.ph-start,.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
+    const main = txt([...document.querySelectorAll('[data-sun-go],.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
     const m = document.body.innerText.match(/데뷔 준비 (\d+)주차\s*([월화수목금토일])요일/);
     const d = document.body.innerText.match(/DAY (\d+)/);
     return { title, layer, main, week: m ? Number(m[1]) : null, dow: m ? m[2] : null, dayNo: d ? Number(d[1]) : null };
@@ -295,7 +295,7 @@ try {
     if (await click(L('button:visible:enabled').filter({ hasText: /^다음$/ }), '「다음」', { max: 30 })) return true;
     // 15. 시트의 큰 버튼 · HOME의 큰 버튼
     if (await click(visible('.ws-go'), '시트 큰 버튼 「' + (await label(visible('.ws-go'))) + '」')) return true;
-    if (await click(visible('.ph-start'), 'HOME 큰 버튼 「' + (await label(visible('.ph-start'))) + '」', { max: 8 })) return true;
+    if (await click(visible('[data-sun-go]'), 'HOME 큰 버튼 「' + (await label(visible('[data-sun-go]'))) + '」', { max: 8 })) return true;
     // 16. POST · TEAM처럼 더 할 것이 없는 탭에서는 HOME으로
     if ((k.page === 'post' || k.page === 'team') && await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), '탭에서 HOME으로')) return true;
     return false;

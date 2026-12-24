@@ -22,7 +22,7 @@ const GAUGE = ['c', 'r', 'g', 's'] as const;
 /** 움직임이 끝나기 전(답 쓰는 중)에는 답하기 전 값을 보여 줌. */
 export interface Live { fx: LineFx; waiting: boolean }
 
-export function RoomSide({ s, id, live, openCard, quad }: { s: GameState; id: string; live?: Live; openCard?: () => void; /** 단톡 사건: 왼쪽을 네 멤버 얼굴로(DEC-213) */ quad?: boolean }) {
+export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; id: string; live?: Live; openCard?: () => void; /** 단톡 사건: 왼쪽을 네 멤버 얼굴로(DEC-213) */ quad?: boolean; /** 먼저 연락하기가 열렸을 때: 게이지 대신 상태 메시지 한 줄(DEC-244) */ calm?: string }) {
   const m = s.members.find((x) => x.id === id), rel = s.rel.mgr[id];
   const name = roomName(s, id);
   const art = m ? faceArt(id) : linkContact(id);
@@ -43,7 +43,7 @@ export function RoomSide({ s, id, live, openCard, quad }: { s: GameState; id: st
           {m && <small>{stageDef(stage).name}</small>}
           {side.map((b) => <em key={b.k} class={goodBit(b) ? 'up' : 'down'} role="status">{LABEL[b.k]} {b.d > 0 ? '▲' : '▼'}</em>)}
         </h2>
-        {m && rel && <ul class="lkx-gauges">
+        {calm !== undefined ? calm && <p class="lkx-calm">“{calm}”</p> : m && rel && <ul class="lkx-gauges">
           {GAUGE.map((k) => {
             const n = Math.round(value[k]!) - back(k);
             const bit = bits.find((b) => b.k === k);

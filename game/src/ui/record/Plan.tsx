@@ -6,6 +6,9 @@ import {R} from '../../game';
 import {planView,groupDots,type PlanEvent,type PlanNode} from '../../core/plan-view';
 import {available} from '../../core/studio';
 import {reportView} from '../../core/month-report';
+import {isDebuted} from '../../core/notebook';
+import {tierNow} from '../../core/recognition-state';
+import {TEAM,fill as tfill} from '../team-view';
 import {RECOG_TEXT,nextDoor} from '../../core/recognition-state';
 import {WEEKDAY} from '../../core/team-record';
 import {goalViews} from '../notebook-view';
@@ -99,6 +102,8 @@ export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;ope
       {v.debutLeft!=null&&<p class="pl-note" style={at(728,256,193)}>{fill(P.debutLeft,{n:v.debutLeft})}</p>}
       <div class="pl-extra" style={at(724,280,197,86)}>
         {v.pop&&<ForecastTag s={s}/>}
+        {/* DEC-248: TEAM 멤버 첫 화면의 목표 줄에 있던 데뷔 뒤 값. 인기 · 팬덤은 위에 있어 그룹 · 인지도 단계만 */}
+        {isDebuted(s)&&<p data-plan-group>{s.group.name} {TEAM.members.active} · {TEAM.members.recog} {tfill(TEAM.members.recogStep,{n:tierNow(s,R)+1,max:R.recognition.gates.length})}</p>}
         {door&&<p>{RECOG_TEXT.bar.replace('{문}',door.name)} <span class="st-meter" aria-label={door.filled+' / '+door.total}>{Array.from({length:door.total},(_,i)=><i key={i} class={i<door.filled?'filled':''}/>)}</span></p>}
         {s.studio?.mission?.selected&&<p class="pl-mission">{P.mission}　<b>{missionName(s.studio)}</b></p>}
       </div>

@@ -2,6 +2,8 @@
 // 좌표는 시안 값 — CSS의 --x · --y · --w · --h · --u로 화면에 맞춘다.
 import {useEffect,useMemo,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
+import {useSceneMusic} from './scene-music';
+import {useCrowd} from './crowd';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {compareRows,dateBubbles,dateSeen,FINALE as T,fullTeam,roadEvents,stayBlank,takePhoto,toPhoto,toStage,yearShown,yearView,type GradStep} from '../core/finale';
@@ -28,7 +30,7 @@ const at=(x:number,y:number,w?:number,h?:number,more:Record<string,string|number
   ({'--x':x,'--y':y,...(w?{'--w':w}:{}),...(h?{'--h':h}:{}),...more}) as never;
 const color=(id:string)=>memberColor(id)?.bg??'#9B7BF0';
 const BYE:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
-const bust=(id:string)=>BYE[id]&&hasArt(`roster/pixel/vn-v21/${BYE[id]}-A1.webp`)?`roster/pixel/vn-v21/${BYE[id]}-A1.webp`:vnBust(id)?.src;
+const bust=(id:string)=>BYE[id]&&hasArt(`roster/pixel/vn-v21/${BYE[id]}-A1.webp`)?`roster/pixel/vn-v21/${BYE[id]}-A1.webp`:vnBust(id,undefined,undefined,undefined,'finale')?.src;
 const layer=(art:string,pos='50% 50%',shade?:string)=>({backgroundImage:(shade?shade+',':'')+cssUrl(art),backgroundPosition:(shade?'center,':'')+pos});
 
 /** 화면이 바뀐 직후의 누름(연타)은 버림 */
@@ -122,6 +124,7 @@ function Days({s,done}:{s:GameState;done:()=>void}){
 
 export function YearFinale({s,run,done}:{s:GameState;run:Run;done:()=>void}){
   const days=s.finale?.year==='days',rows=compareRows(s);
+  useSceneMusic('year');
   if(days&&rows.length)return <Days key="days" s={s} done={done}/>;
   return <Street key="street" s={s} label={rows.length?T.year.show:T.year.done} next={()=>rows.length?run(yearShown):done()}/>;
 }
@@ -199,6 +202,7 @@ export function StageScene({s}:{s:GameState}){
 }
 function Stage({s,run}:{s:GameState;run:Run}){
   const go=useGate();
+  useCrowd('big','grad',300);
   return <Screen id="stage">
     <StageScene s={s}/>
     <Safe>
@@ -218,8 +222,8 @@ function Photo({s,run}:{s:GameState;run:Run}){
       {(['tl','tr','bl','br'] as const).map(k=><i key={k} class={'fn-corner '+k} aria-hidden="true"/>)}
       <p class="fn-p fn-chip" style={at(66,24)}><i/>{T.photo.chip}</p>
       <h2 class="fn-p fn-t h1 center" style={at(0,330,993)}>{T.photo.title}</h2>
-      <button type="button" class="fn-p fn-cta" data-photo="together" style={at(300,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'together')))}>{T.photo.together}</button>
-      <button type="button" class="fn-p fn-ghost" data-photo="shoot" style={at(506,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'shoot')))}>{T.photo.shoot}</button>
+      <button type="button" class="fn-p fn-cta" data-sfx="shutter" data-photo="together" style={at(300,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'together')))}>{T.photo.together}</button>
+      <button type="button" class="fn-p fn-ghost" data-sfx="shutter" data-photo="shoot" style={at(506,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'shoot')))}>{T.photo.shoot}</button>
     </Safe>
   </Screen>;
 }
@@ -246,6 +250,7 @@ function Leave({s,run}:{s:GameState;run:Run}){
 }
 
 export function GradFinale({s,run,step}:{s:GameState;run:Run;step:GradStep}){
+  useSceneMusic(step==='road'?'grad-road':step==='stage'?'grad-stage':step==='photo'?'grad-photo':step==='date'?'grad-date':null);
   return step==='road'?<Road key="road" s={s} run={run}/>:step==='stage'?<Stage key="stage" s={s} run={run}/>
     :step==='photo'?<Photo key="photo" s={s} run={run}/>:step==='date'?<Leave key="date" s={s} run={run}/>:null;
 }

@@ -1,4 +1,5 @@
 import {Sheet,Button} from './kit';
+import { acceptUrgent } from '../core/urgent-link';
 import {cameraChoices,cameraLog} from '../core/day3-practice';
 import {cameraSlot} from '../core/studio';
 import {firstTeam} from './StoryArt';
@@ -101,7 +102,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const problem = (h: HeroView): string => {
     const job = h.job;
-    if (!job) return '';
+    if (!job || h.urgent) return '';
     if (jobs.some((j) => j.card === job.card)) return HT.confirm.dup;
     const next = pm?{...job,half:'pm' as const}:job;
     const e = issue(s, { ...w, jobs: [...jobs, next] }, R);
@@ -109,7 +110,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   // _todo: codex 문구 — 글은 data/studio.json dropPractice
   const drop = (h: HeroView) => {
-    const job = h.job;
+    const job = h.urgent ? undefined : h.job;
     const next = job && (pm?{...job,half:'pm' as const}:job);
     const r = next && issue(s, { ...w, jobs: [...jobs, next] }, R) === FIT_ERROR ? dropToFit(s, w, next, R) : null;
     return r && next ? dropText(next, r.dropped) : null;
@@ -118,6 +119,10 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     const job = h.job;
     if (!job) return null;
     let err: string | null = null;
+    if (h.urgent) { // DEC-235 들어주기: 일정 칸에 넣지 않음
+      run((x) => { const r = acceptUrgent(x, R, job.card!); if ('error' in r) err = r.error; });
+      return err;
+    }
     run((x) => {
       const ww = draft(x, R);
       if (ww.jobs.some((j) => j.card === job.card)) { err = HT.confirm.dup; return; } // 수락 중복: 한 번만 넣음

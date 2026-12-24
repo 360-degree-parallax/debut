@@ -1,7 +1,7 @@
 import { storyPath } from './StoryArt';
 import { afterJoint, postLock } from '../core/first-week08';
 import { offerCards } from '../core/post';
-import { linkAsks, urgentChipAsks } from '../core/urgent-link';
+import { linkAsks, urgentCardsHere, urgentChipAsks, urgentDay, urgentDayName } from '../core/urgent-link';
 import { durationText } from '../core/offer-card';
 import { taskMinutes } from '../core/tasks';
 import {jobName} from '../core/week-grid';
@@ -9,7 +9,7 @@ import {jobName} from '../core/week-grid';
 // 입력은 실제 게임 상태뿐(시안의 예시 일자 · 금액 · 수치 · 대사는 쓰지 않음). 글은 data/home-a.json(Claude 초안, Codex 몫 표시).
 import type { Rules } from '../core/config';
 import { clockLabel } from '../core/homeview';
-import { HAND_DATA, SLOT_NAME, originOf, cardLeft, previewOrder, type SlotPlan } from '../core/hand';
+import { HAND_DATA, SLOT_NAME, originOf, cardLeft, cardTitle, previewOrder, type SlotPlan } from '../core/hand';
 import { SKILL_LABEL } from '../core/labels';
 import { feedOpen, pulseView, reviewMail } from '../core/feed';
 import { incidentDef } from '../core/incidents';
@@ -51,6 +51,8 @@ export function resView(s: GameState, R: Rules): ResView {
 export interface SchedSlot {
   entries?:{title:string;time:string;who:string}[];
   slot: 'am' | 'pm'; name: string; time: string; title: string | null; focus: string | null; ids: string[]; who: string; locked: boolean;
+  /** 칸의 첫 일정(HOME이 그림과 「오르는 것」을 고를 때) */
+  job?: Job;
 }
 const whoOf = (s: GameState, ids: string[]): string => {
   if (!ids.length) return '';
@@ -78,7 +80,7 @@ export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j
     const duration=minutesOf(j);
     (cell.entries??=[]).push({title:jobName(j),time:hhmm(s.minute+elapsed)+' – '+hhmm(s.minute+elapsed+duration),who:whoOf(s,ids)||'매니저'});
     if (cell.title === null) {
-      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids) });
+      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids), job: j });
     }
     elapsed += duration;
   }
@@ -115,6 +117,8 @@ export interface HeroView {
   net: string | null;
   /** 걸리는 시간 · 오르는 능력(일정에 넣는 카드만) */
   info?: string;
+  /** DEC-235 급한 카드(들어주기): 확인 시트의 글. 일정 칸에 넣지 않음 */
+  urgent?: string;
   /** public/ 기준 그림 경로(없으면 null) */
   art: string | null;
   /** 눌렀을 때 갈 곳 */
@@ -157,11 +161,23 @@ export function homeHero(s: GameState, R: Rules, booked: string[], slots: SchedS
     };
   }
   // 급한 일은 LINK가 열려 있으면 그 방에서, 바깥 제안은 POST에서(DEC-227). 여기에는 남는 카드만. LINK가 잠긴 때의 급한 일은 POST 잠금과 상관없이 올림.
+  const half = durationText(R.hand.urgentMinutes);
+  const urgent = withOffers ? urgentCardsHere(s, R)[0] : undefined;
+  if (urgent) {
+    const task = taskDef(urgent.task);
+    return {
+      kind: 'offer', key: `offer:${urgent.uid}`, stamp: fill(HT.hero.stampOffer, { 출처: HAND_DATA.origin[originOf(urgent)], 마감: cardLeft(s, urgent) }),
+      kicker: [task?.area, whoOf(s, urgent.members)].filter(Boolean).join(' · '), title: cardTitle(urgent), net: null,
+      art: stageArt(backdropOf(urgent.task, has), has), card: urgent.uid, job: { task: urgent.task, approach: urgent.approach ?? '', members: [...urgent.members], card: urgent.uid },
+      info: fill(HT.urgent.line, { time: half, 업무: HT.urgent.listen }),
+      urgent: fill(HT.urgent.listenBody, { 날: urgentDayName(s, urgentDay(s)), time: half }),
+    };
+  }
   const posted = new Set(offerCards(s).map((c) => c.uid));
   const offer = !withOffers ? undefined : offerList(s, R).find((o) => {
     const c = s.hand?.cards.find((x) => x.uid === o.job.card);
     if (booked.includes(o.job.card ?? '') || posted.has(o.job.card ?? '') || linkAsks(s, R, c)) return false;
-    return !postLock(s) || c?.kind === 'urgent';
+    return !postLock(s);
   });
   if (offer) {
     const card = s.hand?.cards.find((c) => c.uid === offer.job.card);

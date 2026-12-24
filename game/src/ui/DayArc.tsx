@@ -26,7 +26,7 @@ import { cssUrl } from './Face';
 import { PRACTICE_BG } from './new-art';
 import { pickArt } from './day-arc-art';
 import { FaceCrop, PickHead } from './DayParts';
-import { useHomeChips, type HomeChip } from './home-chips';
+import { useHomeChips, urgentLine, type HomeChip } from './home-chips';
 import { HT, homeNews, nextIncident, incidentMsg, type NewsItem } from './home-view';
 import { Detail, MailBody, RewardNotice } from './Home';
 import { GroupLevel } from './GroupLevel';
@@ -48,16 +48,16 @@ const art = T.art as unknown as Record<string, string>;
 const ways = (task: string): number => taskDef(task)?.approaches.length ?? 0;
 
 /** 그림 한 장: 주소와 배경 위치. */
-interface Art { img: string; pos: string; size: string; card: { pos: string; size: string } }
+export interface Art { img: string; pos: string; size: string; card: { pos: string; size: string } }
 /** 3:2 그림이 어느 폭에서도 칸을 다 덮게(높이 기준 161.6cqh = 캔버스의 96%). */
 const COVER = 'max(100%, 161.6cqh) auto';
-const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
-const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
+export const roomArt = (): Art => ({ img: cssUrl(PRACTICE_BG), pos: art.room!, size: 'cover', card: { pos: '50% 0', size: 'cover' } });
+export const codeArt = (code: string): Art => ({ img: cssUrl(activityArtFile(code)), pos: art[code] ?? art.default!, size: COVER, card: { pos: '50% 0', size: 'auto 50%' } });
 /** 상반신(맞는 활동 그림이 없는 멤버) + 배경. 자리 · 크기는 사람 수마다. */
 const BUSTS = [
   { x: [] as number[], h: 0, ch: 0 }, { x: [50], h: 80, ch: 58 }, { x: [20, 80], h: 68, ch: 46 }, { x: [8, 50, 92], h: 58, ch: 40 }, { x: [2, 34, 66, 98], h: 50, ch: 34 },
 ];
-function bustArt(busts: string[], bg: string): Art {
+export function bustArt(busts: string[], bg: string): Art {
   const n = BUSTS[Math.min(busts.length, 4)]!;
   const img = [...busts.slice(0, 4), bg].map(cssUrl).join(',');
   const join = (list: string[], last: string) => [...list, last].join(',');
@@ -82,11 +82,11 @@ const CLOUDS = [[330, 52, 90, 8, .3], [390, 40, 50, 7, .28], [700, 26, 110, 7, .
 /** 별은 모양만 흩뜨림(게임 난수와 무관). */
 const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, y: 6 + (i * 71) % 114, r: .8 + (i * 7 % 15) / 10, o: .4 + (i * 11 % 6) / 10 }));
 
-function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
+export function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
   const d = dome(a, b, slant);
   return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': src.img, '--arc-pos': src.pos, '--arc-size': src.size }} />;
 }
-function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
+export function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slant = 96, children }: {
   sky: Sky; stars?: boolean; orb: number; moon?: boolean; ray?: boolean; white: number; mint?: [number, number]; node?: { x: number; on: boolean }; cuts: number[]; slant?: number; children: ComponentChildren;
 }) {
   const at = { left: px(orb), top: py(ay(orb)) };
@@ -163,7 +163,7 @@ export interface ArcHomeProps {
 const urgentChips = (list: HomeChip[]): ArcChip[] => list.map((c) => ({ key: c.key, kind: c.kind, label: c.short, room: c.room, open: c.open }));
 
 /** 위 칩 한 개. 급한 톡 · 제안 칩(ui/home-chips.ts)을 앞에 붙임. */
-export interface ArcChip { key: string; kind: 'talk' | 'post' | 'todo'; label: string; room?: string; open: () => void }
+export interface ArcChip { key: string; kind: 'talk' | 'post' | 'todo' | 'card'; label: string; room?: string; open: () => void }
 
 export function ArcHome(p: ArcHomeProps) {
   const { s, run, plans } = p;
@@ -190,7 +190,7 @@ export function ArcHome(p: ArcHomeProps) {
   const inc = nextIncident(s);
   const im = inc ? incidentMsg(s, inc.uid) : undefined;
   const news = homeNews(s, R, { msg: im?.id, room: im?.channel === 'group' ? 'group' : im?.channel === 'dm' ? im.from : undefined }, p.todo, 30);
-  const urgent = useHomeChips(s, p.goRoom); // DEC-227
+  const urgent = useHomeChips(s, p.goRoom, run); // DEC-227
   const openNews = (n: NewsItem) => {
     setAlerts(false);
     if (n.kind === 'todo' && n.todo) p.todo.find((t) => t.key === n.todo)?.on();
@@ -287,6 +287,7 @@ export function ArcHome(p: ArcHomeProps) {
       </Back>
       <Top s={s} />
       <div class="arc-news">
+        {!!urgentLine(s) && <span class="arc-half" data-half-line role="status">{urgentLine(s)}</span>}
         {chips.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}
         {risks.length > 0 && <button type="button" class="arc-note k-risk" data-chip="risk" aria-label={`${T.risks} ${risks.map((r) => r.text).join(' ')}`} onClick={() => setAlerts(true)}>
           {[...new Set(risks.flatMap((r) => r.members))].slice(0, 4).map((id) => <FaceCrop key={id} id={id} size={26} round />)}<span>{T.risks}</span></button>}
@@ -391,7 +392,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   skip?: { label: string; on: () => void }; after?: ComponentChildren; checkIn?: ComponentChildren; studio?: { paused: boolean; resume: () => void; line?: string };
 }) {
   const [answer, setAnswer] = useState('');
-  const urgent = urgentChips(useHomeChips(s, goRoom));
+  const urgent = urgentChips(useHomeChips(s, goRoom, run)), half = urgentLine(s);
   const r = s.running!, v = runView(s, R);
   const slot: SlotId = r.order.slot ?? (s.minute >= 720 ? 'pm' : 'am');
   const progress = v?.progress ?? 0;
@@ -429,7 +430,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
         })}
       </Back>
       <Top s={s} />
-      {urgent.length > 0 && <div class="arc-news">{urgent.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}</div>}
+      {(urgent.length > 0 || !!half) && <div class="arc-news">{!!half && <span class="arc-half" data-half-line role="status">{half}</span>}{urgent.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}</div>}
       <Menu />
       <Title x={activeX} y={222} time={clockOf(hour)} name={name} sub={line} />
       <ul class="arc-team" style={slot === 'am' ? at(440, 322) : at(split + 392, 288)}>{members.map((m) => { const n = Math.round(ups(m.name) * 10) / 10; return <li key={m.id}>

@@ -23,6 +23,7 @@ import { devPressure } from '../core/pressure';
 import { devDorm } from '../core/dorm';
 import { play, SFX_LABEL, SFX_NAMES } from '../ui/sfx';
 import { devSignpost } from '../core/signpost';
+import { devBirthday } from '../core/birthday';
 
 /** 급한 사건에 첫 번째 열린 선택지로 답함. */
 function answerUrgent(x: GameState) {
@@ -219,6 +220,7 @@ export function DevPanel(p: {
         <button disabled={!s.members.length} onClick={() => run((x) => devShow(x, true))}>공연 당일 시험</button>
         {([['절반', 0.65], ['저조', 0.3], ['취소', 0.2]] as const).map(([k, n]) => <button key={k} disabled={!s.members.length} onClick={() => run((x) => devShow(x, true, n, k === '취소'))}>공연 당일 {k}</button>)}
         <b data-group="">사건 · 방송</b>
+        <button disabled={!s.members.length} onClick={() => run((x) => devBirthday(x, R))}>생일 전날 밤으로(자정 톡)</button>
         <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);
           if (x.members.length >= teamSize(x, R)) removeMember(x, x.members[x.members.length - 1]!.id);

@@ -183,6 +183,7 @@ try {
     await check('store-shop');
     await button('코스튬 상점');
     await check('store-costume');
+    await p.locator('.wr-back').click();
     await button('LINK 대화권');
     await check('store-tickets');
     await button('3,000원');

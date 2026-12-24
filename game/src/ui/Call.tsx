@@ -1,6 +1,7 @@
 import { linkContact } from './link-contacts';
 import {useLayoutEffect,useRef,useState,useEffect} from 'preact/hooks';
 import type {GameState} from '../core/model';
+import {play} from './sfx';
 import {activeScript,callOptions,liveCall,ringing,roomName,type ChatCall} from '../core/chat';
 import {callCards,CARD_TEXT,type CallCard} from '../core/call-cards';
 import {given} from '../core/talk';
@@ -219,6 +220,12 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
    const id=setInterval(()=>{if(!document.hidden)tick(n=>n+1)},1000);
    return ()=>clearInterval(id);
  },[c.status]);
+ // 받지 않으면 책상 위에서 몇 번 더 떤다(첫 벨은 sfx-watch가 냄)
+ useEffect(()=>{
+   if(!ring)return;
+   const ids=[2600,5200,7800,10400].map(ms=>setTimeout(()=>play('buzz'),ms));
+   return ()=>ids.forEach(clearTimeout);
+ },[ring]);
  // 「나중에 걸기」를 누르면 언제까지 걸 수 있는지 알리고 닫음
  useEffect(()=>{
    if(!late)return;

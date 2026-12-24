@@ -75,6 +75,12 @@ try {
     s.hand.cards=s.hand.cards.filter(c=>c.kind!=='urgent');
     card(s,'mental',['T02']);chatPulse(s,R);
     out.week2=serialize(s);
+    // 닫힌 방의 급한 카드(DEC-235): 하루 화면의 「들어주기」 칩
+    const q=deserialize(serialize(s));
+    q.hand.cards=q.hand.cards.filter(c=>c.kind!=='urgent');for(const t of q.chat.threads)if(t.status==='wait'){t.status='done';t.turn=-1}
+    q.chat.closed.T03=q.day;card(q,'stamina',['T03']);out.closed=serialize(q);
+    // 첫 주 HOME의 닫힌 방 카드: 대표 카드 → 들어주기
+    const h=fresh();chatPulse(h,R);h.chat??={threads:[],closed:{}};h.hand.cards=[];h.chat.closed.T01=0;card(h,'stamina',['T01']);out.hero=serialize(h);
     // POST 제안 칩: 2주차의 기회 카드
     // 금요일 밤: 오늘까지인 급한 톡은 「퇴근」 전에 칩 · 마칠까요 목록에 그대로 있음
     const f=deserialize(serialize(s));
@@ -133,6 +139,8 @@ try {
   const dismissReport=async g=>{const b=g.getByRole('button',{name:'보고 마치기'});if(await b.waitFor({timeout:8000}).then(()=>true,()=>false))await b.click()};
   // 방의 답은 한 줄씩 옴: 다 나올 때까지 대화를 눌러 넘김
   const until=async(t,loc)=>{for(let i=0;i<30&&!(await loc.count());i++){await t.g.locator('.chat-log[data-step=manual]').first().click({position:{x:40,y:40},timeout:1000}).catch(()=>{});await t.p.waitForTimeout(500)}await loc.first().waitFor({timeout:5000})};
+  // 데뷔 전 밤(DEC-247)은 알림이 한 줄: 안 보이면 「+n」 목록을 열어 누름
+  const reveal=async(g,chip)=>{if(!await chip.first().waitFor({timeout:5000}).then(()=>true,()=>false))await g.locator('[data-chip-more]').click()};
   const planned=(st,uid)=>JSON.stringify([st.studio?.jobs,st.studio?.calendar,st.studio?.afternoons]).includes('"'+uid+'"');
 
   // 칩은 720 · 844에서 한 줄, 톡 칩 2개 · 제안 칩 1개까지
@@ -154,7 +162,7 @@ try {
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'칩은 하나');
     assert.match(await chip.innerText(),/답할 일 · 승재에게 온 톡/);
-    await oneLine(t,'.ph-chips');
+    await oneLine(t,'.sun-line');
     await t.shot('1-home-chip');
     await chip.click();
     const yes=g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}),no=g.locator('.chat-opts button',{hasText:'오늘은 바로 들어가자'});
@@ -165,14 +173,18 @@ try {
     const bg=await yes.evaluate(e=>getComputedStyle(e).backgroundColor.match(/\d+/g).slice(0,3).map(Number));
     assert.ok(Math.max(...bg)<180,'답 단추 바탕이 밝아짐 '+bg);
     await yes.click();
-    await until(t,g.locator('.chat-note',{hasText:/(오전|오후)에 30분 넣었어요/}));
+    await until(t,g.locator('.chat-note',{hasText:'오늘 일정 전에 30분 보기로 했어요'}));
     assert.equal(await g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}).count(),0);
     await t.shot('3-after-yes');
     await t.p.waitForTimeout(1800);
-    assert.ok(planned(state(await t.read()),'t-stamina'),'일정에 들어감');
+    const after=state(await t.read());
+    assert.ok(!planned(after,'t-stamina'),'일정 칸에는 안 들어감');
+    assert.deepEqual(after.urgentBooked.map(b=>[b.card.uid,b.day]),[['t-stamina',after.day]]);
     await g.locator('.mtabs button',{hasText:'HOME'}).click();
     await t.p.waitForTimeout(500);
     assert.equal(await g.locator('[data-chip=talk]').count(),0,'답한 뒤 칩 없음');
+    assert.match(await g.locator('[data-half-line]').first().innerText(),/^일정 전 30분 · /);
+    await t.shot('3b-home-after');
     await t.close();
   }
   // ② no 뒤: yes 하나만
@@ -216,6 +228,7 @@ try {
   {
     const t=await open(saves.grow),{g}=t;
     const hero=g.locator('[data-chip=card], .hm-hero[data-hero=offer]').first();
+    await reveal(g,hero);
     await hero.waitFor({timeout:30000});
     assert.match(await hero.innerText(),/시간|분/,'걸리는 시간');
     assert.match(await hero.innerText(),/↑/,'오르는 능력');
@@ -234,6 +247,9 @@ try {
     const t=await open(saves.post),{g}=t;
     await dismissReport(g);
     const chip=g.locator('[data-chip=post]');
+    // 밤에는 더 급한 것이 있으면 「+n」 목록 안에 있음(DEC-247)
+    await g.locator('.df-day, .sun').first().waitFor({timeout:30000});
+    if(!await chip.waitFor({timeout:5000}).then(()=>true,()=>false))await g.locator('[data-chip-more]').click();
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'바깥 제안은 칩 하나');
     assert.match(await chip.innerText(),/^제안 \d+건/);
@@ -322,6 +338,43 @@ try {
       assert.equal(r.tops,1);assert.ok(r.min>=43,width+' 누르는 칸 '+r.min);assert.equal(r.hit,false,width+' 겹침');
       if(SHOTS)await t.p.screenshot({path:SHOTS+'/13-company-busy-'+width+'.png'});
     }
+    await t.close();
+  }
+  // ⑩ 닫힌 방 · 2주차 하루 화면: 「들어주기」 칩 → 일정 전 한 줄
+  {
+    const t=await open(saves.closed),{g}=t;
+    await g.locator('.df-day').waitFor({timeout:30000});
+    await dismissReport(g);
+    const chip=g.locator('[data-chip=card]');
+    await reveal(g,chip);
+    await chip.waitFor({timeout:30000});
+    assert.match(await chip.innerText(),/^들어주기 · /);
+    await t.shot('14-listen-chip');
+    await chip.click();
+    await g.locator('[data-half-line]').first().waitFor({timeout:15000});
+    assert.equal(await g.locator('[data-chip=card]').count(),0);
+    await t.shot('15-listen-done');
+    await t.p.waitForTimeout(1800);
+    const st=state(await t.read());
+    assert.ok(!planned(st,'t-stamina'));assert.equal(st.urgentBooked.length,1);
+    await t.close();
+  }
+  // ⑪ 첫 주 HOME: 닫힌 방 카드 → 확인 시트 「들어주기」
+  {
+    const t=await open(saves.hero),{g}=t;
+    const hero=g.locator('[data-chip=card], .hm-hero[data-hero=offer]').first();
+    await reveal(g,hero);
+    await hero.waitFor({timeout:30000});
+    await hero.click();
+    await g.locator('.hm-sheet [data-confirm-put]').waitFor({timeout:15000});
+    assert.match(await g.locator('[data-confirm-put]').innerText(),/일정 전에 30분 볼게요/);
+    await t.shot('16-hero-listen');
+    await g.locator('.hm-confirm-acts .btn-primary',{hasText:'들어주기'}).click();
+    await g.locator('[data-half-line]').first().waitFor({timeout:15000});
+    await t.p.waitForTimeout(1800);
+    const st=state(await t.read());
+    assert.ok(!planned(st,'t-stamina'));assert.equal(st.urgentBooked.length,1);
+    await t.shot('17-hero-done');
     await t.close();
   }
   console.log('urgent-link 통과');

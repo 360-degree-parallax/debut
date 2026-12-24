@@ -1,4 +1,7 @@
 import { careerCalendar } from '../core/calendar';
+import { acceptUrgent, urgentCardsAll } from '../core/urgent-link';
+import HOME_TEXT from '../../data/home-a.json';
+import { cardTitle } from '../core/hand';
 import {DormStoryBody} from './DormStoryArt';
 import {missionName,missionHint,missionEvidence,fridayReview} from '../core/mission-flow';
 import {Button,Sheet} from './kit';
@@ -165,7 +168,9 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   const booked=focused?Array.from({length:5},(_,day)=>timetable(day<s.day%7?w.actual?.[day]??[]:dayJobs(w,day),R)
     .filter(r=>participants(s,r.job).includes(focused.id)).map(r=>'월화수목금'[day]+' '+(r.half==='am'?'오전':'오후')+' '+jobName(r.job))).flat():[];
   // DEC-224: 「편성 도구」 화면에만 있던 것. 새 주간 일정의 「이번 주 더 보기」 안 카드로 둠
+  const listen=urgentCardsAll(s); // DEC-235 급한 일은 일정표에 넣지 않고 들어주기
   const board=<>
+    {listen.length>0&&<section class="st-box wx-listen">{listen.map(c=><button key={c.uid} type="button" data-listen={c.uid} onClick={()=>run(x=>{acceptUrgent(x,R,c.uid)})}>{HOME_TEXT.urgent.listenChip.replace('{제목}',cardTitle(c))}</button>)}</section>}
     {w.mission?.selected&&<section class="st-box wx-mission"><b>{missionName(w)}</b><small>{missionHint(w)}</small><small>{missionEvidence(w)}</small></section>}
     {w.week>0&&<section class="st-box wx-outlook"><b>{outlook.objective}　·　예정 지출 {money(outlook.cost)}</b>
       <small>일정 비용 차감 후 {money(outlook.balance)} · 변동 수입 제외</small>{outlook.warnings.map(v=><small class="wx-warn">{v.text}</small>)}</section>}

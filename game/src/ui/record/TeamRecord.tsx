@@ -8,7 +8,8 @@ import {Member} from './Member';
 import {Day} from './Day';
 import {More} from './More';
 import {Fans} from './Fans';
-import {Money} from './Money';
+import {Money,MoneyFlow,type FlowPick} from './Money';
+import type {ShopId} from './money-view';
 import {Plan} from './Plan';
 import {Done} from './Done';
 import {Wall} from './Wall';
@@ -18,10 +19,10 @@ import '@fontsource-variable/space-grotesk';
 import './record.css';
 
 export type RecordStart='posters'|'money'|'plan'|'fans';
-type View={k:RecordStart|'wall'}|{k:'member'|'more';id:string}|{k:'day';id:string;day:number};
+type View={k:RecordStart|'wall'}|{k:'flow';pick:FlowPick}|{k:'member'|'more';id:string}|{k:'day';id:string;day:number};
 export interface RecordLinks{
   close:()=>void;openWeek:()=>void;openPick:(block:number,act:string)=>void;
-  openMember:(id:string)=>void;openProfile:(id:string)=>void;openMembers:()=>void;openManager:()=>void;openTickets:()=>void;
+  openMember:(id:string)=>void;openProfile:(id:string)=>void;openShop:(id:ShopId)=>void;invest:()=>void;openTickets:()=>void;
 }
 export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:RecordStart;links:RecordLinks}){
   const ref=useRef<HTMLDialogElement>(null);
@@ -49,9 +50,10 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
       case 'day':return <Day s={s} run={run} day={view.day} id={view.id} back={back} move={day=>swap({k:'day',id:view.id,day})} openMoney={()=>go({k:'money'})} openMember={links.openMember} openProfile={links.openProfile}/>;
       case 'more':return <More key={view.id} s={s} id={view.id} back={back} other={()=>swap({k:'more',id:nextMember(view.id)})} put={links.openPick}/>;
       case 'fans':return <Fans s={s} back={back}/>;
-      case 'money':return <Money s={s} back={back} tickets={links.openTickets} manager={links.openManager} members={links.openMembers}/>;
+      case 'money':return <Money s={s} back={back} tickets={links.openTickets} open={links.openShop} invest={links.invest} flow={()=>go({k:'flow',pick:{mode:'recent'}})}/>;
+      case 'flow':return <MoneyFlow s={s} back={back} pick={view.pick} move={pick=>swap({k:'flow',pick})} open={links.openShop} invest={links.invest}/>;
       case 'plan':return <Plan s={s} back={back} openWeek={links.openWeek} openMember={id=>go({k:'member',id})}/>;
-      case 'wall':return <Wall s={s} run={run} back={back}/>;
+      case 'wall':return <Wall s={s} back={back}/>;
     }
   };
   return <dialog ref={ref} class={'tr'+(still?' is-still':'')} aria-label={T.title} tabIndex={-1}

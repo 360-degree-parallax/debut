@@ -1,7 +1,12 @@
 // 음악방송 날 화면(DEC-204): A 생중계 · 엔딩 고르기 · 컷 / B 대기실 / C 이번 주 순위 · 발표. 가로 전용 · 어두운 톤.
 // 규칙 · 판정은 core/stage-day.ts. 여기서는 저장된 결과를 순서대로 그리기만 하고, 숨김 값은 쓰지 않는다.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { useSceneMusic } from './scene-music';
+import { useCrowd } from './crowd';
+import { showCrowd } from './crowd-map';
+import { play } from './sfx';
+import { useTension } from './tension';
 import { SHOWS, fansOf, type WeekRank } from '../core/activity';
 import {
   STAGE_TEXT, afterCut, afterStage, answerLocker, chooseEnding, closeShow, endingCards, lastRank, lockerScript, rankShowName,
@@ -81,6 +86,7 @@ function partRows(s: GameState) {
 /** A1. encore = 1위 뒤 다시 보기(색종이, 판정 없음). */
 function Stage({ s, t, label, next, quick, encore }: { s: GameState; t?: ShowDay; label: string; next: () => void; quick?: () => void; encore?: boolean }) {
   const fans = s.activity ? fansOf(s.activity, s, R) : { core: 0, light: 0 };
+  useCrowd(showCrowd(fans.core + fans.light), label);
   const chat = STAGE_TEXT.liveChat as { name: string; text: string }[];
   return (
     <Screen kind="stage" label={label} onClick={next}>
@@ -118,7 +124,7 @@ function Pick({ s, run }: { s: GameState; run: Run }) {
       <h2 class="sd-head">{T.pickTitle}</h2>
       <div class={`sd-cams n${cards.length}`}>
         {cards.map((c) => (
-          <button key={c.id} class="sd-cam" style={{ '--c': color(c.members[0]!) } as never} onClick={() => run((x) => chooseEnding(x, R, c.id))}>
+          <button key={c.id} class="sd-cam" data-sfx="shutter" style={{ '--c': color(c.members[0]!) } as never} onClick={() => run((x) => chooseEnding(x, R, c.id))}>
             <span class="sd-faces">{c.members.map((id) => <i key={id} style={art(`roster/pixel/vn-1221/${id}.png`)} />)}</span>
             <span class="sd-cam-text"><b>{c.name}</b><small>{c.reason}</small></span>
           </button>
@@ -220,7 +226,7 @@ function Locker({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
     ? script.answers.map((a) => ({ id: a.id, label: a.label }))
     : [{ id: 'duo', label: T.duoBoth }, { id: 'solo', label: T.duoSolo }];
   return (
-    <VnStage state={s} key={`locker-${t.day}`} label={T.strip[1]!} chapter={T.strip[1]!} clock={vnClock({ day: s.day, minute: Number(STAGE_TEXT.times[t.kind === 'prerec' ? 'prerec' : 'live'][1]!.slice(0, 2)) * 60 })} modal="wide" class="sd-vn" book={false}
+    <VnStage state={s} fixedOutfit="stage-day" key={`locker-${t.day}`} label={T.strip[1]!} chapter={T.strip[1]!} clock={vnClock({ day: s.day, minute: Number(STAGE_TEXT.times[t.kind === 'prerec' ? 'prerec' : 'live'][1]!.slice(0, 2)) * 60 })} modal="wide" class="sd-vn" book={false}
       bg="activity-cards/A10.webp" cast={[{ id, kind: 'member' as const }]} lines={[line]}
       choices={<div class="choices">{choices.map((c) => <button key={c.id} class="choice" onClick={() => run((x) => answerLocker(x, c.id))}><span class="c-label">{c.label}</span></button>)}</div>} />
   );
@@ -244,7 +250,7 @@ function Backstage({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
 }
 
 const PART_CLASS = ['p0', 'p1', 'p2', 'p3'];
-function WeekBoard({ b, s, close }: { b: Board; s: GameState; close: () => void }) {
+export function WeekBoard({ b, s, close }: { b: Board; s: GameState; close: () => void }) {
   const max = Math.max(1, ...b.teams.map((t) => t.score));
   const title = b.count ? fill(T.boardTitle, { n: b.count }) : T.boardTitleNone;
   return (
@@ -291,6 +297,15 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
   useEffect(() => { if (step !== 'draw') return; const id = setTimeout(() => setDone(true), 2800); return () => clearTimeout(id); }, [step]);
   const prev = lastRank(s, r);
   const show = rankShowName(s, r);
+  useSceneMusic(step === 'draw' ? 'rank-draw' : step === 'encore' ? 'rank-encore' : r.win ? 'rank-win' : 'rank-lose');
+  useTension(step !== 'draw' ? null : done ? 'hush' : 'build');
+  useCrowd(step === 'result' ? (r.win ? 'win' : candidate ? 'warm' : null) : null, step, 120);
+  const shown = useRef(false); // 앙코르를 보고 돌아왔을 때는 다시 울리지 않음
+  useEffect(() => {
+    if (step !== 'result' || shown.current) return;
+    shown.current = true;
+    if (candidate) play(r.win ? 'trophy' : 'notify');
+  }, [step]);
   if (step === 'draw') {
     const mine = { name: s.group.name, pts: r.total!, us: true };
     const teams = r.podium!.some((t) => t.us) ? r.podium! : [...r.podium!.slice(0, 2), mine];
@@ -359,6 +374,7 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
 /** 오늘 무대 화면(A · B · C1). ActivityOverlay가 부름. */
 export function ShowOverlay({ s, run }: { s: GameState; run: Run }) {
   const t = s.activity!.today!;
+  useSceneMusic(`show-${t.step}`);
   // DEC-219 쇼케이스는 전용 화면, 데뷔 쇼케이스 뒤에는 첫 기사 사진
   if (t.step === 'article') return <Article s={s} t={t} run={run} ok={T.leave} />;
   if (t.kind === 'showcase' && (t.step === 'live' || t.step === 'cut')) return <Showcase s={s} t={t} run={run} label={T.showcase} ok={T.leave} />;
