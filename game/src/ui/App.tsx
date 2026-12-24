@@ -56,7 +56,9 @@ import { castVisible } from '../core/fixed-offer';
 import { SIGNPOST_TEXT } from '../core/signpost-state';
 import { linkOpen } from '../core/chat';
 import { fixedIntroView } from '../core/fixed4';
-import { tutPick } from '../core/tutscene';
+import { tutPick, tutPending } from '../core/tutscene';
+import { wearFrom } from './wear';
+import { OutfitNotice } from './OutfitNotice';
 import { fwPick, type FwTarget } from '../core/firstweek';
 import { ResultBody } from './ResultCard';
 import { Room } from './Chat';
@@ -344,6 +346,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const walletNow = useWallet(); // 수령 직후 STORE 점 · HOME 안내가 바로 바뀜
   useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
   const s = st.current;
+  wearFrom(s); // DEC-234: 입힌 옷이 모든 상반신에 나오게(ui/wear.ts)
   const recorded=!!s.gallery?.[RECORD_PHOTO];
   const [feeUp,setFeeUp]=useState(0);
   useEffect(()=>{if(!feeUp)return;const t=setTimeout(()=>setFeeUp(0),2500);return ()=>clearTimeout(t)},[feeUp]);
@@ -604,7 +607,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane want={teamWant} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
-          {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
+          {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront s={s} run={run} dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
         </aside>
       </main>
       {!!feeUp && <p class="fee-up" aria-hidden="true">+{money(feeUp)}</p>}
@@ -628,6 +631,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         <ReportTab />
       </nav>
       <FxStage s={s} />
+      <OutfitNotice s={s} quiet={!anyModal && !tutPending(s, R)} />
       {!anyModal && <ConcertHost s={s} run={run} />}
       {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}

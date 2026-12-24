@@ -281,6 +281,10 @@ export interface GameState {
   concert?: import('./concert').ConcertState;
   /** 26 의상 컬렉션: 착용 기록(costumes.ts ensureCostumes). 선택 칸 */
   costumes?: import('./costumes').CostumeState;
+  /** DEC-234: 멤버마다 입힌 옷(없으면 처음 옷). 가진 옷은 본 이야기에서 계산(core/wardrobe.ts) */
+  wardrobe?: Record<string, import('./wardrobe').OutfitId>;
+  /** DEC-234: 의상 화면에서 이미 본 새 옷("멤버:옷") */
+  wardrobeSeen?: string[];
   /** 컬렉션 판(DEC-229, record-shop.ts): 새 판 움직임을 본 앨범 · 오른 테두리. 선택 칸 */
   recordShop?: import('./record-shop').ShopState;
   /** 27 트로피 보관(trophies.ts syncTrophies). 선택 칸 — 옛 저장은 없어도 기록에서 읽어 복원 */

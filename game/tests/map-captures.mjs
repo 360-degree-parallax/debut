@@ -170,7 +170,7 @@ try {
   await tab('STORE');
   await attempt('store-shop', async () => { await shot('store-shop'); });
   await attempt('store-pass', async () => { await button('실버 매'); await shot('store-pass'); await p.keyboard.press('Escape'); });
-  await attempt('store-costume', async () => { await button('코스튬 상점'); await shot('store-costume'); });
+  await attempt('store-costume', async () => { await button('코스튬 상점'); await shot('store-costume'); await p.locator('.wr-back').click(); });
   await attempt('store-tickets', async () => { await button('LINK 대화권'); await shot('store-tickets'); });
   await attempt('store-topup', async () => { await button('3,000원'); await shot('store-topup'); await p.keyboard.press('Escape'); });
   await attempt('store-attend', async () => { await button('출석 도장'); await shot('store-attend'); });

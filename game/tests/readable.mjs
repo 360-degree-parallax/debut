@@ -99,6 +99,7 @@ try {
     await teamTab('지나온 길');await sweep('지나온 길');
     await p.locator('[data-team-records]').click();await sweep('기록');
     await teamTab('지나온 길');await p.locator('[data-team-scripts]').click();await sweep('장면 목록');
+    if(await p.locator('.pane-me .ep-back').count())await p.locator('.pane-me .ep-back').click(); // DEC-233 빈 미리 보기는 탭을 덮음
     await teamTab('나와 회사');
     await sweep('사무실');
     for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);if(id==='desk')await p.locator('[data-manager] .sk-back').click();}
