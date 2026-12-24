@@ -18,6 +18,7 @@ import { artOf, card, vn } from './art';
 import { BIG, fill } from './concert-text';
 import { at, Big, Btn, fs, Head, Pic, T } from './BigStage';
 import { sceneArt } from '../scene-art';
+import { scenePos } from '../scene-focus';
 
 type Run = (f: (x: GameState) => unknown) => void;
 type View = NonNullable<ReturnType<typeof exitView>>;
@@ -97,10 +98,10 @@ function Stayed({ s, v, id, run }: { s: GameState; v: View; id: string; run: Run
   const shots = memories(s, id);
   return (
     <Big cls="bx bx-stay life-exit" label={v.title} bg={{ art: ROOF, shade: 'linear-gradient(#120c24b0,#120c24e8)' }}>
-      <Pic art={`art/story/settle-${id}.webp`} x={652} y={30} w={300} h={300} r={2} pos="50% 30%" label={v.name} />
+      <Pic art={`art/story/settle-${id}.webp`} x={652} y={30} w={300} h={300} r={2} pos={scenePos(`art/story/settle-${id}.webp`, 1, '50% 30%')} label={v.name} />
       <T x={40} y={28} size={34}>{render(X.memory, { 이름: given(v.name) })}</T>
       {!!shots.length && <T x={42} y={78} size={18} color="#D5C9EA" weight={600}>{X.memorySub}</T>}
-      {shots.map((m, i) => { const [x, y, w, h, r] = FRAMES[i]!; return <Pic key={m.art} art={sceneArt(m.art)} x={x} y={y} w={w} h={h} r={r} pos="50% 26%" cap={m.cap} label={m.cap} />; })}
+      {shots.map((m, i) => { const [x, y, w, h, r] = FRAMES[i]!; return <Pic key={m.art} art={sceneArt(m.art)} x={x} y={y} w={w} h={h} r={r} pos={scenePos(m.art, w / h, '50% 26%')} cap={m.cap} label={m.cap} />; })}
       <p class="bs-say" style={{ ...at(300, shots.length > 3 || shots.length === 0 ? 330 : 300, 400), fontSize: fs(16) }}>{v.lines.at(-1)}</p>
       <Btn x={736} y={376} w={218} class="life-ok" onClick={() => run((x) => act.life.closeExit(x))}>{BIG.common.ok}</Btn>
     </Big>

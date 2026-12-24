@@ -7,6 +7,8 @@ import { storyPath } from './StoryArt';
 import { BLACKED, sceneArt } from './scene-art';
 import { prefersReduced } from './fx-core';
 import './milestones.css';
+import { depositArt } from './StoryArt';
+import { isScene, scenePos } from './scene-focus';
 
 export function useFanNotice(start:GameState) {
   const [initial] = useState(()=>fanTotal(start,R));
@@ -121,14 +123,14 @@ function Closeup({cast,message,group,close}:Scene & {group:string;close:()=>void
   const title=message?'멤버 전원 첫 정산':'첫 입금';
   return <Stage label={title} close={close} still={still}>
     <div class="ms-photo">
-      {cast.map((m,i)=>m.src && <img key={m.id} src={m.src} alt="" class={i===index?'is-on':''}/>)}
+      {cast.map((m,i)=>m.src && <img key={m.id} src={m.src} alt="" class={i===index?'is-on':''} style={isScene(depositArt(m.id,'paid'))?{objectPosition:scenePos(depositArt(m.id,'paid'),1.15)}:undefined}/>)}
       <div><small>0{index+1}　/　0{cast.length}</small><strong>{current.name}<i>✓</i></strong></div>
     </div>
     <div class="ms-pay">
       <small>MONTHLY　SETTLEMENT</small><strong>{title}</strong>
       <div class="ms-people">{cast.map((m,i)=>
         <button type="button" key={m.id} aria-pressed={i===index} onClick={()=>{pick(true);set(i);show(true)}}>
-          {m.src && <img src={m.src} alt=""/>}{m.name}
+          {m.src && <img src={m.src} alt="" style={isScene(depositArt(m.id,'paid'))?{objectPosition:scenePos(depositArt(m.id,'paid'),1)}:undefined}/>}{m.name}
         </button>)}</div>
       {text && (!message || showLink) && <div class={'ms-link'+(message?'':' ms-dm')} key={message?'group':current.id}>
         LINK　·　{message ? group : current.name}<p>{text}</p>

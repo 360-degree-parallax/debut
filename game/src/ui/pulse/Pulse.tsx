@@ -67,6 +67,7 @@ import './pulse-dark.css';
 import './pulse-pages.css';
 import { WordReview } from './WordReview';
 import { bustArt } from '../new-art';
+import { isScene, scenePos } from '../scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const FIRST_ART = ['T01', 'T02', 'T03', 'T20'];
@@ -466,7 +467,7 @@ function ProfileScreen({ s, nav, back, member, album }: { s: GameState; nav: Nav
   const collected = (s.feed?.photoShelf?.history.filter((id) => !who || cutById(id)?.member === who).length ?? 0) + bonus.length;
   const localNav: Nav = { ...nav, toProfile: (p) => { if (p.kind === 'fan') nav.toProfile(p); else setWho(p.kind === 'member' ? p.authorId ?? undefined : undefined); } };
   const tiles = [
-    ...bonus.map((path) => <img key={path} src={portraitUrl(path)} alt={UI.profile.bonus} loading="lazy" />),
+    ...bonus.map((path) => <img key={path} src={portraitUrl(path)} alt={UI.profile.bonus} loading="lazy" style={isScene(path) ? { objectPosition: scenePos(path, 1) } : undefined} />),
     ...media.map((p) => {
       const cut = cutById(p.cutId);
       const id = p.personalId;
@@ -482,7 +483,7 @@ function ProfileScreen({ s, nav, back, member, album }: { s: GameState; nav: Nav
     : ['roster/pixel/portrait/' + id + '.webp']);
   // 사진 벽: 올린 사진 + 모자라면 게임의 멤버 기본 그림(장수에는 넣지 않음). 칸 수에 맞춰 화면 높이를 빈칸 없이 채움
   const wall = [...tiles, ...basics.filter((path) => !bonus.includes(path)).slice(0, Math.max(0, 7 - tiles.length))
-    .map((path) => <img key={path} src={portraitUrl(path)} alt={(m?.name ?? name) + ' 사진'} loading="lazy" />)];
+    .map((path) => <img key={path} src={portraitUrl(path)} alt={(m?.name ?? name) + ' 사진'} loading="lazy" style={isScene(path) ? { objectPosition: scenePos(path, 1) } : undefined} />)];
   // 일곱 장을 넘으면 네 칸씩 내려가고, 마지막 줄의 남는 자리는 마지막 사진이 채움
   if (wall.length > 7 && (wall.length - 7) % 4) wall[wall.length - 1] = <div class="pu-tail" key="tail" style={{ gridColumn: 'span ' + (5 - (wall.length - 7) % 4) }}>{wall[wall.length - 1]}</div>;
   return <Screen title={m?.name ?? name} head="PULSE" back={back}>

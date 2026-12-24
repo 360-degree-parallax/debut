@@ -22,6 +22,7 @@ import { Stage, art, low, top } from '../meet/Stage';
 import { asMember, memberBg } from '../member-art';
 import { Track, big, color, midOf, slotName } from './Track';
 import { sceneArt } from '../scene-art';
+import { isScene } from '../scene-focus';
 
 const LINES = (openingJson as unknown as { lines: Record<'debutFail' | 'debutShort', string> }).lines;
 export const STEP_MS = 1500;
@@ -95,7 +96,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
     return (
       <Stage label={v.name} kind="road-eval" attrs={{ 'data-eval-phase': 'intro', 'data-at': String(at) }} bg={`linear-gradient(90deg, ${color(slot.member)}55, #120c24 62%), linear-gradient(#120c24b0, #120c24f0), ${art(ROAD.art.takeBg)} center / cover`}>
         <Ticker at={at} next={next} />
-        {m && <div key={m.id + at} class="rd-cut" style={{ ...top(0, 0, 560, 459), backgroundImage: art(big(m.id)), ...memberBg(asMember(big(m.id)), 'chest') }} aria-hidden="true" />}
+        {m && <div key={m.id + at} class="rd-cut" style={{ ...top(0, 0, 560, 459), backgroundImage: art(big(m.id)), ...memberBg(asMember(big(m.id)), 'chest'), ...(isScene(big(m.id)) && { backgroundPosition: '30% 0%' }) }} aria-hidden="true" />}
         <button type="button" class="rd-next" data-next aria-label={T.next} style={top(0, 0, 993, 386)} onClick={next} />
         <p class="rd-partname" style={top(560, 24)}>{slotName(s, slot.key)}</p>
         <h2 class="rd-name" style={top(560, 60, 396)}>{m?.name}</h2>
