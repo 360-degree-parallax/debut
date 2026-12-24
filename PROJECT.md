@@ -1,5 +1,9 @@
 # DEBUT 프로젝트 관리
 
+2026-12-24 · Claude · 의상 보류 ([DEC-297](06-decisions/decision-log.md)) · TEAM의 의상 단추와 새 옷 알림을 뺌. 무대 의상은 그대로.
+
+2026-12-24 · Claude · 이야기 속 옛 얼굴 장면을 장소 배경 + 새 멤버로 ([DEC-296](06-decisions/decision-log.md)) · 넷이 나오는 장면은 넷이 함께 섬. 새 장면 그림은 파일이 들어오면 그 장면만 저절로 켜짐.
+
 2026-12-24 · Claude · 선물 · 그룹 레벨 · 잠시 멈춤 · 끊김 · 오류 · 확인 창 · 빈 화면에도 같은 글꼴과 밑줄 단추 ([DEC-283 · 284](06-decisions/decision-log.md)) · 규칙과 글은 그대로.
 
 2026-12-24 · Claude · 첫 주 단체 사진은 늘 네 명 모두 밝게 ([DEC-291](06-decisions/decision-log.md)) · 어둡게 덮던 것을 없앰. 팬 보상은 그대로.

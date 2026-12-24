@@ -2,6 +2,22 @@
   "status": "ready_for_scene_wiring",
   "aspectRatio": "9:16",
   "backgrounds": {
+    "sky-dusk": {
+      "name": "차 안 · 저녁 하늘",
+      "asset": "scene/portrait/sky-dusk.webp"
+    },
+    "sky-night": {
+      "name": "차 안 · 밤 하늘",
+      "asset": "scene/portrait/sky-night.webp"
+    },
+    "cafe": {
+      "name": "카페",
+      "asset": "scene/ceo/cafe.webp"
+    },
+    "dorm": {
+      "name": "숙소 거실 · 저녁",
+      "asset": "art/story/dorm-pm.webp"
+    },
     "ceo-office": {
       "name": "대표실",
       "asset": "scene/portrait/ceo-office.webp"

@@ -1,9 +1,9 @@
 // DEC-234 의상: 본 이야기로 옷을 받고, 입힌 옷은 상반신 그림을 고르는 한 곳에서 바뀜. 옷이 정해진 장면은 그대로.
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 import wardrobe from '../data/wardrobe.json';
 import { act, enterMain, newStoryGame, R } from '../src/game';
 import { deserialize, serialize } from '../src/core/save';
-import { OUTFITS, freshOutfits, gotOutfits, ownsOutfit, putOn, seeOutfits, storyNow, wornOutfit, WARDROBE_MEMBERS } from '../src/core/wardrobe';
+import { OUTFITS, forceWardrobe, freshOutfits, gotOutfits, ownsOutfit, putOn, seeOutfits, storyNow, wornOutfit, WARDROBE_MEMBERS } from '../src/core/wardrobe';
 import { needsChoice } from '../src/core/week-auto';
 import { tutPick, tutDone, takeDohaStory, tutPending } from '../src/core/tutscene';
 import { deliverStory } from '../src/core/story-channels';
@@ -16,7 +16,9 @@ import { vnBust } from '../src/ui/vn-art';
 import { hasArt } from '../src/art';
 import type { GameState } from '../src/core/model';
 
-afterEach(() => wearFrom(null));
+// 의상은 보류 중(DEC-297). 규칙 시험은 열어 두고 봄
+beforeEach(() => forceWardrobe(true));
+afterEach(() => { wearFrom(null); forceWardrobe(null); });
 
 function newGame(skip = false) {
   const s = newStoryGame(3);
@@ -181,4 +183,15 @@ it('옷 그림: 표의 모든 옷에 A0이 있고 그림 94장', () => {
     else expect(`${m} ${row}${i}`).toBe('T01 C3');
   }
   expect(n).toBe(94);
+});
+
+it('보류 중: 새 옷 알림이 없고, 예전에 입힌 옷도 처음 옷으로(DEC-297)', () => {
+  forceWardrobe(null);
+  expect(wardrobe.open).toBe(false);
+  const s = newGame();
+  ((s.opening!.t4!.flags ??= {}) as Record<string, string>)['s:d4.morning'] = '1';
+  s.wardrobe = { T01: 'practice' };
+  expect(gotOutfits(s)).toEqual([]);
+  expect(freshOutfits(s)).toEqual([]);
+  expect(wornOutfit(s, 'T01')).toBe('base');
 });
