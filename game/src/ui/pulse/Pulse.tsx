@@ -1,4 +1,5 @@
 import { AnswerMark, cardOf as doneCardOf, justAnswered, replyOf, valueRows } from '../incident-done';
+import { EmptyPreview } from '../EmptyPreview';
 import { LinkShare } from '../LinkShare';
 import { shortIn, shortName } from './short-name';
 import {greetingDay} from '../../core/weekly-prologue';
@@ -195,7 +196,7 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
             </div>)}
           {stack.map((layer,i) => layer.t === 'saved' &&
             <div key={'saved'+i} class="gp-layer" hidden={layer !== top}>
-              <SavedScreen s={s} run={run} nav={nav} back={pop} openArticle={openArticle} openBuzz={openBuzz}/>
+              <SavedScreen s={s} run={run} nav={nav} back={pop} home={() => setStack([])} openArticle={openArticle} openBuzz={openBuzz}/>
             </div>)}
           {top.t === 'trend' && <Screen title={'#' + shortIn(top.word, s.members)} head="PULSE" back={pop}>
             <TrendDesk title={shortIn(top.word, s.members)} art={s.members.find((m) => top.word.includes(m.name.slice(1)))?.id && memberArt(s.members.find((m) => top.word.includes(m.name.slice(1)))!.id)}
@@ -410,7 +411,7 @@ function toggleSavedNews(s: GameState, id: string) {
 }
 
 /** 저장한 글: 저장한 게시물 · 기사 · 담아 둔 문장 · 관심 팬. */
-function SavedScreen({ s, run, nav, back, openArticle, openBuzz }: { s: GameState; run: Run; nav: Nav; back: () => void; openArticle: (id: string) => void; openBuzz: (id: string) => void }) {
+function SavedScreen({ s, run, nav, back, home, openArticle, openBuzz }: { s: GameState; run: Run; nav: Nav; back: () => void; home: () => void; openArticle: (id: string) => void; openBuzz: (id: string) => void }) {
   const [tab, setTab] = useState(0);
   const posts = scraps(s);
   const news = scoopList(s).filter((a) => s.feed?.savedNews?.includes(a.message.id));
@@ -427,11 +428,15 @@ function SavedScreen({ s, run, nav, back, openArticle, openBuzz }: { s: GameStat
   // 사진 카드는 한 칸, 글 카드는 반 칸
   const tall = tab === 2 ? 0 : posts.filter((p) => postImage(p)).length;
   const columns = tall + Math.ceil((cards.length - tall) / 2);
+  const showTab = (i: number) => {
+    setTab(i);
+    if (i === 3 && badge) run((x) => act.feed.seen(x));
+  };
+  // DEC-233: 저장한 것이 하나도 없으면 미리 보기. 관심 팬은 비어 있어도 갈 수 있게 남김
+  if (tab === 0 && !cards.length) return <EmptyPreview kind="saved" go={home} back={back}
+    extra={<button class="ep-chip" type="button" data-empty-fans onClick={() => showTab(3)}>{UI.savedTabs[3]}{badge > 0 && <b>{badge}</b>}</button>} />;
   return <Screen title={UI.saved} head="PULSE" sub={UI.saved} back={back}>
-    <div class="gp-tabs pd-tabs" role="group" aria-label={UI.saved}>{UI.savedTabs.map((k, i) => <button key={k} aria-pressed={tab === i} onClick={() => {
-      setTab(i);
-      if (i === 3 && badge) run((x) => act.feed.seen(x));
-    }}><span>{k}{i === 3 && badge > 0 && <b class="cn">{badge}</b>}</span></button>)}</div>
+    <div class="gp-tabs pd-tabs" role="group" aria-label={UI.saved}>{UI.savedTabs.map((k, i) => <button key={k} aria-pressed={tab === i} onClick={() => showTab(i)}><span>{k}{i === 3 && badge > 0 && <b class="cn">{badge}</b>}</span></button>)}</div>
     {tab < 3 && (cards.length ? <div class={'pd-wall' + (columns > 4 ? ' more' : '')}>{cards}</div>
       : <div class="pd-none">{s.members[0] && <img src={portraitUrl(memberArt(s.members[0].id))} alt="" />}<p>{tab === 2 ? '담아 둔 문장이 없어요.' : tab === 1 ? '저장한 사진이 없어요.' : '게시물에서 저장한 글이 여기에 모여요.'}</p></div>)}
     {tab === 3 && <>

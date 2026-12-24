@@ -13,7 +13,7 @@ import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
-import { MemberCards, MemberBig, TeamTakes, TeamProfile, TeamCompare } from './TeamMembers';
+import { MemberCards, MemberBig, TeamWear, TeamTakes, TeamProfile, TeamCompare } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
 import { TeamWork, type WorkTab } from './TeamWork';
@@ -93,6 +93,7 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
     switch(view.page+':'+view.k){
       case 'members:root': return <MemberCards s={s} nav={nav}/>;
       case 'members:big': return <MemberBig key={id} s={s} id={id} run={run} nav={nav} pick={replace}/>;
+      case 'members:wear': return <TeamWear s={s} id={id} run={run} nav={nav}/>;
       case 'members:takes': return <TeamTakes s={s} id={id} nav={nav} pick={replace} home={goHome}/>;
       case 'members:profile': return <TeamProfile key={id} s={s} id={id} run={run} nav={nav} goRoom={goRoom}/>;
       case 'members:compare': return <TeamCompare s={s} run={run} nav={nav} focus={focus} choose={choose}/>;
@@ -101,10 +102,10 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
       case 'rel:mgr': return <TeamMgr s={s} id={id} nav={nav}/>;
       case 'rel:co': return <TeamCo s={s}/>;
       case 'rel:list': return <TeamRelList s={s} nav={nav}/>;
-      case 'road:root': return <TeamPath s={s} nav={nav}/>;
+      case 'road:root': return <TeamPath s={s} nav={nav} home={goHome}/>;
       case 'road:scene': return <TeamSceneBig key={id} s={s} id={id}/>;
       case 'road:records': return <TeamRecords s={s} run={run} openWeek={openWeek} openPost={openPost}/>;
-      case 'road:scripts': return <TeamScripts s={s} run={run}/>;
+      case 'road:scripts': return <TeamScripts s={s} run={run} nav={nav} home={goHome}/>;
       case 'road:works': return <TeamWorks s={s} run={run}/>;
       case 'company:desk': return <Desk s={s} run={run} nav={nav} goHome={goHome}/>;
       case 'company:skills': return <Skills s={s} goHome={goHome}/>;
