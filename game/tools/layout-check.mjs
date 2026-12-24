@@ -210,7 +210,7 @@ async function closePlace(page) {
 }
 async function openRes(page) { await page.locator('[data-home-res]>:first-child:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
 // DEC-225: 재화 · 능력치는 「팀 기록」의 통장, 목표 줄은 일정
-async function closeRes(page) { for (let i = 0; i < 4 && await page.locator('dialog.tr[open]').count(); i++) { await page.locator('dialog.tr .tr-sheet-head>button:visible, dialog.tr .tr-back:visible').last().click(); await page.waitForTimeout(60); } }
+async function closeRes(page) { for (let i = 0; i < 4 && await page.locator('dialog.tr[open]').count(); i++) { await page.locator('dialog.tr .tr-sheet-head>button:visible, dialog.tr .tr-back:visible, dialog.tr .mn-close:visible').last().click(); await page.waitForTimeout(60); } }
 async function openPlan(page) {
   await page.locator('[data-home-menu]:visible,[aria-label="전체 메뉴"]:visible').first().click();
   await page.locator('[data-full-menu] [data-menu=record]').click();
@@ -708,7 +708,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
       if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
-      for (const [sel, nm] of [['.tr-money .sband', '등급 · 멤버 점수'], ['.tr-money .tr-balance', '잔액'], ['.tr-money [data-studio-meter]', '남은 분 · 예약 비용']]) {
+      if (!(await page.locator('.tr-money .tr-balance').count())) errs.push('팀 기록 통장: 잔액이 없음');
+      // DEC-239: 등급 · 남은 분은 「들어오고 나간 내역 → 날짜별 내역」 안
+      await page.locator('[data-money-flow]').click(); await page.locator('[data-money-dated]').click(); await page.waitForTimeout(80);
+      for (const [sel, nm] of [['.mn-days .sband', '등급 · 멤버 점수'], ['.mn-days [data-studio-meter]', '남은 분 · 예약 비용']]) {
         if (!(await page.locator(sel).count())) errs.push(`팀 기록 통장: ${nm}이 없음`);
       }
       await closeRes(page);
@@ -1037,8 +1040,17 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await teamBack();
   await teamBack();
   await press('[data-team-compare]');
-  await seen('.compare-detail', 'TEAM 비교');
+  await seen('[data-team-star] .ts-radar', 'TEAM 비교');
+  if (hidden.test(await page.locator('[data-team-star]').innerText())) errs.push('TEAM 비교: 숨김 값');
+  await press('.ts-col');
+  await seen('.ts-col.is-lit [data-team-detail]', 'TEAM 비교 멤버 켬');
+  await press('.ts-col.is-lit');
+  await seen('.t1-big', 'TEAM 비교 → 멤버 상세');
   await teamBack();
+  await press('[data-team-mode]');
+  await seen('[data-team-star][data-mode=cond] [data-axis=mental]', 'TEAM 비교 컨디션');
+  await press('[data-team-mode]');
+  await press('.ts-back');
   await press('[data-team-goal]');
   await seen('.tr-plan .tr-road', 'TEAM 이번 달 목표(팀 기록 일정)');
   await tap44('TEAM 이번 달 목표');
@@ -1182,14 +1194,22 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.to-towers li').count() === 5 ? 'TEAM 회사 성장(건물 5)' : 'TEAM 회사 성장(건물 수 안 맞음)');
   if (hidden.test(await page.locator('.to-growth').innerText())) errs.push('TEAM 회사 성장: 숨김 값');
   await tap44('TEAM 회사 성장');
-  await press('[data-office="ledger"]');
-  await seen('.to-ledger .co-panel', 'TEAM 월별 장부');
+  await press('.to-growth [data-office="money"]');
+  await seen('.tr-money [data-shop]', 'TEAM 회사 성장 → 회사 통장');
+  await closeRes(page);
   await office('facility');
   await rec(await page.locator('.to-card').count() === 2 ? 'TEAM 시설(카드 2)' : 'TEAM 시설(카드 수 안 맞음)');
   await tap44('TEAM 시설');
   await office('money');
-  await seen('.to-total', 'TEAM 돈');
-  await tap44('TEAM 돈');
+  await seen('.tr-money [data-shop]', 'TEAM 회사 통장');
+  await press('[data-money-books-open]');
+  await seen('[data-money-books] [data-books-house]', 'TEAM 회사 장부');
+  await press('.mn-close');
+  await press('[data-money-flow]');
+  await seen('[data-tr=flow]', 'TEAM 돈의 흐름');
+  await press('[data-view=month]');
+  await seen('[data-month-prev]', 'TEAM 돈의 흐름 월별');
+  await closeRes(page);
   await office('dorm');
   await rec('TEAM 숙소');
   // DEC-139 출석 체크 · 상점(사무실 → 입구 두 줄): 한 번씩 열어 크기 · 눌림 칸 44px 검사

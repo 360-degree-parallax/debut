@@ -13,13 +13,15 @@ import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
-import { MemberCards, MemberBig, TeamWear, TeamTakes, TeamProfile, TeamCompare } from './TeamMembers';
+import { MemberCards, MemberBig, TeamWear, TeamTakes, TeamProfile } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
 import { TeamWork, type WorkTab } from './TeamWork';
 import { ManagerSky, ManagerRoad } from './ManagerSky';
 import { ManagerCard } from './ManagerCard';
-import { Office, Growth, CompanyLedger, Facility, MoneyScreen, Dorm } from './TeamOffice';
+import { Office, Growth, Facility, Dorm } from './TeamOffice';
+import { clearReturn, takeReturn } from './return-nav';
+import { COMPARE_START, TeamStar, type CompareView } from './TeamStar';
 import { TEAM, type TeamNav, type TeamPage, type TeamView, type TeamWant } from './team-view';
 import './notebook.css';
 import './team-board.css';
@@ -43,11 +45,12 @@ function stackFor(w: TeamWant): TeamView[] {
     case 'work': return at('company', 'work');
     case 'manager': return at('company', 'desk');
     case 'company': return at('company');
+    case 'facility': case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」
     default: return at('members');
   }
 }
 
-export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
+export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openBank:()=>void;openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
   const [work,setWork]=useState<WorkTab>('tasks');
   const [settings,show]=useState(false);
@@ -55,6 +58,7 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
   const [age,verify]=useState(false);
   const [focus,choose]=useState<string|null>(null);
   const [seen,look]=useState<string|null>(null); // 멤버 첫 화면에서 열어 둔 사람(DEC-248)
+  const [compare,setCompare]=useState<CompareView>(COMPARE_START);
   useShellRequest(['settings'],()=>{verify(false);chooseSection('data');show(true)});
   const view=stack[stack.length-1]!;
   const big=view.page==='members'&&view.k==='big'; // 크게 보기는 이름 줄을 화면 안에서 그림
@@ -80,12 +84,13 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
     setStack(page===view.page?[...stack,{page,k,id}]:[root(page),{page,k,id}]);
   };
   const back=()=>{
+    if(takeReturn(view.page+':'+view.k)){setStack([root(view.page)]);return}
     restore.current=true;
     setStack(stack.length>1?stack.slice(0,-1):[root(view.page)]);
   };
   const replace=(id:string)=>setStack([...stack.slice(0,-1),{...view,id}]);
   const nav:TeamNav={go,back};
-  const change=(page:TeamPage)=>{remember();show(false);verify(false);setStack([root(page)])};
+  const change=(page:TeamPage)=>{clearReturn();remember();show(false);verify(false);setStack([root(page)])};
   const tabs=useTabs<TeamPage>(PAGES,view.page,change);
   useLayoutEffect(()=>{
     if(!want)return;
@@ -102,7 +107,7 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
       case 'members:wear': return <TeamWear s={s} id={id} run={run} nav={nav}/>;
       case 'members:takes': return <TeamTakes s={s} id={id} nav={nav} pick={replace} home={goHome}/>;
       case 'members:profile': return <TeamProfile key={id} s={s} id={id} run={run} nav={nav} goRoom={goRoom}/>;
-      case 'members:compare': return <TeamCompare s={s} run={run} nav={nav} focus={focus} choose={choose}/>;
+      case 'members:compare': return <TeamStar s={s} nav={nav} view={compare} set={setCompare}/>;
       case 'rel:root': return <TeamRelMap s={s} nav={nav} openCompany={()=>go('co')}/>;
       case 'rel:pair': return <TeamPair key={id} s={s} id={id} openWeek={openWeek}/>;
       case 'rel:mgr': return <TeamMgr s={s} id={id} nav={nav}/>;
@@ -116,13 +121,11 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
       case 'company:desk': return <ManagerSky s={s} nav={nav}/>;
       case 'company:stars': return <ManagerRoad key={id} s={s} id={id} nav={nav} goHome={goHome}/>;
       case 'company:career': return <ManagerCard s={s} run={run} nav={nav}/>;
-      case 'company:growth': return <Growth s={s} run={run} nav={nav}/>;
-      case 'company:ledger': return <CompanyLedger s={s} run={run}/>;
+      case 'company:growth': return <Growth s={s} run={run} openBank={openBank}/>;
       case 'company:facility': return <Facility s={s} run={run}/>;
-      case 'company:money': return <MoneyScreen s={s}/>;
       case 'company:dorm': return <Dorm s={s} run={run}/>;
       case 'company:work': return <TeamWork s={s} run={run} nav={nav} tab={work} select={setWork} openWeek={openWeek} openPost={openPost}/>;
-      default: return <Office s={s} nav={nav}/>;
+      default: return <Office s={s} nav={nav} openBank={openBank}/>;
     }
   };
   // 설정(DEC-202)은 Settings.tsx가 화면을 모두 씀

@@ -65,18 +65,6 @@
 .wrap.app main.tabbed .pane-me.t1 .to-go:disabled {background:#ffffff14;border-color:#ffffff30;color:#b9abd2;opacity:1}
 .pane-me.t1 .to-neg {color:#ffb3b3 !important}
 
-.wrap.app main.tabbed .pane-me.t1 .to-wallet {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
-.to-wallet>section {padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);min-width:0}
-.to-total>strong {display:block;font-size:30px;margin-bottom:8px}
-.to-row {display:grid;grid-template-columns:84px 1fr auto;gap:8px;align-items:center;min-height:28px;font-size:12.5px;font-weight:700}
-.to-row b {text-align:right;font-size:13px}
-.to-row.to-minus .to-bar>i {background:#ff8f8f}
-.to-row.to-minus b {color:#ffb3b3}
-.to-wallet p {margin:6px 0;font-size:12.5px}
-.to-wallet small {font-size:11px;color:var(--sub)}
-.to-settle {display:flex;justify-content:space-between;min-height:26px;font-size:13px}
-.to-wallet h3:not(:first-child) {margin-top:12px}
-.wrap.app main.tabbed .pane-me.t1 .to-weeks summary {min-height:44px;display:flex;align-items:center;font-weight:700;font-size:13px;cursor:pointer}
 
 @media (orientation:landscape) and (max-height:380px) {
   .wrap.app main.tabbed .pane-me.t1 .to-spot {padding:3px 9px}
@@ -93,11 +81,7 @@
   .to-me b {font-size:13px}
   .to-towers img {width:28px;height:28px}
   .to-card b {font-size:14px}
-  .to-total>strong {font-size:24px}
 }
-.wrap.app main.tabbed .pane-me.t1 .to-ledger .mb-sum>div {background:var(--card);border:1px solid var(--line);color:var(--ink)}
-.wrap.app main.tabbed .pane-me.t1 .to-ledger :is(.mb-sum b,.co-panel,.co-panel h2,.co-table,.co-table td,.co-table th) {color:var(--ink)}
-.wrap.app main.tabbed .pane-me.t1 .to-ledger .co-panel {background:var(--card);border-color:var(--line)}
 @media (orientation:landscape) and (max-height:380px) {
 }
 

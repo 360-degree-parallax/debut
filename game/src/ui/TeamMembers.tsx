@@ -1,6 +1,6 @@
 // TEAM 「멤버」(DEC-201 · 248): 첫 화면 「띠가 열리면 연습실」 → 크게 보기 「자라는 막대」 → 실력 · 프로필 · 성장 기록. 좌표는 시안 993×459(team-band.css --u).
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { SKILL_GROUPS, SKILLS, type GameState, type Member, type SkillId } from '../core/model';
+import { SKILLS, type GameState, type Member, type SkillId } from '../core/model';
 import { R } from '../game';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { growth } from '../core/team-growth';
@@ -199,47 +199,6 @@ export function TeamProfile({ s, id, run, nav, goRoom }: { s: GameState; id: str
       <SharedScenes s={s} pair={id} />
     </div>
   </div>;
-}
-
-/** 옛 「멤버 비교」: 네 명을 한 항목으로 나란히 + 4주 변화 · 개인 연습 편성 */
-export function TeamCompare({ s, run, nav, focus, choose }: { s: GameState; run: Run; nav: TeamNav; focus: string | null; choose: (id: string) => void }) {
-  const [mode, setMode] = useState('컨디션');
-  const chosen = SKILLS.find((id) => SKILL_LABEL[id] === mode);
-  const member = s.members.find((m) => m.id === focus) ?? s.members[0];
-  if (!member) return <p class="t1-empty">{M.empty}</p>;
-  const bars = memberDetail(s, member.id, R, SKILL_GROUPS)!.card.bars;
-  const modes = ['컨디션', ...SKILLS.map((k) => SKILL_LABEL[k])];
-  return <div class="t1-scroll t1-old"><div class="team-board">
-    <section class="compare-list">
-      <div class="compare-head"><b>멤버 비교</b>
-        <select aria-label="비교할 항목" value={mode} onChange={(e) => setMode(e.currentTarget.value)}>
-          {modes.map((name) => <option key={name}>{name}</option>)}
-        </select>
-      </div>
-      <div class="tm-roster">
-        {s.members.map((m) => {
-          const skill = chosen && skillDetail(m.skills[chosen]);
-          const delta = chosen ? growth(s, m.id, chosen, R)[0] : null;
-          const state = memberDetail(s, m.id, R, SKILL_GROUPS)!.card.bars;
-          return <button key={m.id} class="tm-member" aria-pressed={member.id === m.id} onClick={() => choose(m.id)}>
-            <FaceCrop id={m.id} size={34} round />
-            <span><span class="tm-line"><b>{m.name}</b>
-              {skill ? <span>{skill.grade}　{skill.score}　<em>{delta == null ? '—' : delta > 0 ? '+' + delta : delta}</em></span> : <small>{state[0]?.label} {Math.round(state[0]?.pct ?? 0)}</small>}
-            </span><span class="tm-rail" aria-hidden="true"><i style={{ width: (skill ? skill.progress * 100 : state[0]?.pct ?? 0) + '%' }} /></span></span>
-          </button>;
-        })}
-      </div>
-    </section>
-    <section class="compare-detail">
-      <div class="compare-head"><b>{member.name}</b><button onClick={() => nav.go('big', member.id)}>상세 보기 ›</button>
-        <button onClick={() => nav.go('profile', member.id)}>{TEAM.common.profile} ›</button></div>
-      <div class="compare-modes">{modes.map((name) => <button key={name} aria-pressed={name === mode} onClick={() => setMode(name)}>{name}</button>)}</div>
-      {chosen ? <TeamGrowth key={member.id + chosen} s={s} k={chosen} id={member.id} run={run} /> :
-        <div class="compare-bars">{bars.map((v) => <div key={v.label}>
-          <div class="tm-line">{v.label}<b>{Math.round(v.pct)}</b></div><span class="tm-rail" aria-hidden="true"><i style={{ width: v.pct + '%' }} /></span>
-        </div>)}</div>}
-    </section>
-  </div></div>;
 }
 
 /** 이번 달 목표: 월간 목표 · 대표 보고 · 목표 장부 · 그룹 현황 */

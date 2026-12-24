@@ -60,6 +60,8 @@ import './practice-result.css';
 import './work-summary.css';
 import './week-result.css';
 import './record/record.css';
+import './record/money.css';
+import './team-star.css';
 import './group-level.css';
 import './studio-events.css';
 import './forecast.css';
