@@ -1,3 +1,4 @@
+import { memberImg, memberArtOn, parseMember } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
 import { MonthlyLights, RoomLight } from './AssetMotion';
 import { faceRig } from './face-rigs';
@@ -113,11 +114,13 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
   if (b?.pixel) {
-    const src = stageBust(p.who, b.src);
+    const src = memberArtOn() && parseMember(b.src) ? b.src : stageBust(p.who, b.src);
     const url = portraitUrl(src);
     const rig = faceRig(b.src);
+    // DEC-253 새 그림이 켜지면 눈 · 입 좌표(옛 그림용)를 쓰지 않음. 팔까지 보이게 칸을 넓힘
+    const fresh = memberArtOn() && parseMember(b.src) ? memberImg(url, 'talk', { aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null;
     return <div class={cls} style={pos}>
-      {(rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
+      {fresh ? <img class="sl-bust" {...fresh} alt=""/> : (rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
         <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
         <StandingFace rig={rig} key={`face-${b.src}`} surprised={b.src === junheeSurprised}
           paused={!p.animateFace} line={p.line} speech={p.speech}

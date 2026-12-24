@@ -1,4 +1,4 @@
-// DEC-233 빈 화면 세 곳: 비었을 때 · 하나 있을 때 · 단추가 가는 곳. 사용: node tests/empty-preview.mjs
+// DEC-233 빈 화면 두 곳: 비었을 때 · 하나 있을 때 · 단추가 가는 곳. 사용: node tests/empty-preview.mjs
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
@@ -33,7 +33,6 @@ const tab=(p,name)=>p.locator('.mtabs button',{hasText:name});
 const current=(p)=>p.locator('.mtabs button[aria-current]').innerText();
 const toSaved=async p=>{await tab(p,'PULSE').click();await p.locator('[data-pulse-saved]').click()};
 const toRoad=async p=>{await tab(p,'TEAM').click();await p.locator('.pane-me [role=tab]',{hasText:'지나온 길'}).click()};
-const toScene=async p=>{await toRoad(p);await p.locator('[data-team-scripts]').click()};
 /** 표시 글이 보이고, 예시는 누를 수 없으며, 누르는 자리는 44px 이상 */
 async function preview(p,kind){
   const e=p.locator(`[data-empty=${kind}]`);await e.waitFor();
@@ -54,14 +53,12 @@ try{
       // 책갈피 하나를 누르면 원래 화면
       await p.locator('.pu-stream .pu-mark').first().click();await p.locator('[data-pulse-saved]').click();
       await p.locator('.pd-wall').waitFor();assert.equal(await p.locator('[data-empty]').count(),0);await ctx.close()}
-    for(const [kind,go] of [['road',toRoad],['scene',toScene]]){
-      {const {p,ctx}=await open(false,size);await go(p);await preview(p,kind);
-        if(kind==='road')for(const q of ['records','scripts','works'])assert.equal(await p.locator(`[data-team-${q}]`).isVisible(),true,q);
-        await p.locator(`[data-empty=${kind}] [data-empty-go]`).click();
-        await p.locator('.mtabs button[aria-current]',{hasText:'HOME'}).waitFor();await ctx.close()}
-      {const {p,ctx}=await open(true,size);await go(p);await p.locator(kind==='road'?'[data-road="d1.door"]':'[data-replay="d1.door"]').first().waitFor();
-        assert.equal(await p.locator('[data-empty]').count(),0);await ctx.close()}
-    }
+    {const {p,ctx}=await open(false,size);await toRoad(p);await preview(p,'road');
+      assert.equal(await p.locator('[data-team-works]').isVisible(),true,'작업물');
+      await p.locator('[data-empty=road] [data-empty-go]').click();
+      await p.locator('.mtabs button[aria-current]',{hasText:'HOME'}).waitFor();await ctx.close()}
+    {const {p,ctx}=await open(true,size);await toRoad(p);await p.locator('[data-road="d1.door"]').first().waitFor();
+      assert.equal(await p.locator('[data-empty]').count(),0);await ctx.close()}
     console.log(size.join('x')+' 통과');
   }
   assert.deepEqual(errors,[]);

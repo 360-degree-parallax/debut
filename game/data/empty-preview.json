@@ -15,12 +15,6 @@
     "how": ["이야기를 보면 그 장면의 사진이", "여기에 쌓여요"],
     "go": "오늘 시작하기"
   },
-  "scene": {
-    "title": "장면 목록",
-    "head": "아직 다시 볼 장면이 없어요",
-    "how": ["한 번 본 이야기는", "여기서 다시 볼 수 있어요"],
-    "go": "첫 이야기 보기"
-  },
   "art": {
     "saved": [
       { "src": "activity-cards/C02.webp", "pos": "50% 16%", "box": [452, -20, 250, 240] },
@@ -29,14 +23,12 @@
       { "src": "activity-cards/C07.webp", "pos": "50% 20%", "box": [716, 264, 250, 220] }
     ],
     "road": [
-      { "src": "art/story/w1-01.webp", "pos": "50% 30%", "box": [440, 214, 210, 190], "tilt": -3, "label": "첫 출근" },
-      { "src": "activity-cards/T11.webp", "pos": "50% 30%", "box": [604, 74, 210, 176], "tilt": 3, "label": "첫 연습" },
-      { "src": "activity-cards/T06.webp", "pos": "50% 26%", "box": [784, 206, 200, 196], "tilt": -2, "label": "첫 평가" }
-    ],
-    "scene": [
-      { "src": "art/story/w1-01.webp", "pos": "50% 28%", "box": [480, 66, 484, 114], "label": "첫 출근" },
-      { "src": "activity-cards/T11.webp", "pos": "50% 24%", "box": [480, 192, 484, 114], "label": "첫 연습" },
-      { "src": "activity-cards/T06.webp", "pos": "50% 22%", "box": [480, 318, 484, 114], "label": "첫 평가" }
+      { "src": "art/story/w1-01.webp", "pos": "50% 30%", "box": [452, 0, 188, 262], "label": "첫 출근" },
+      { "src": "activity-cards/C02.webp", "pos": "50% 16%", "box": [452, 266, 188, 193] },
+      { "src": "activity-cards/C10.webp", "pos": "50% 16%", "box": [644, 0, 188, 185] },
+      { "src": "activity-cards/T11.webp", "pos": "50% 30%", "box": [644, 189, 188, 270], "label": "첫 연습" },
+      { "src": "activity-cards/T06.webp", "pos": "50% 26%", "box": [836, 0, 157, 250], "label": "첫 평가" },
+      { "src": "activity-cards/C05.webp", "pos": "50% 20%", "box": [836, 254, 157, 205] }
     ]
   }
 }

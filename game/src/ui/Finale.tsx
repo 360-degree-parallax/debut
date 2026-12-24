@@ -1,5 +1,6 @@
 // DEC-222 마무리 화면(시안 QC1 · QB1 · QB2 · QA2 · QA3 · QB4 · QA4, 993×459). 순서 · 저장은 core/finale.ts, 글은 data/finale.json.
 // 좌표는 시안 값 — CSS의 --x · --y · --w · --h · --u로 화면에 맞춘다.
+import { memberImg, memberBg, FILL } from './member-art';
 import {useEffect,useMemo,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {useSceneMusic} from './scene-music';
@@ -44,7 +45,7 @@ function useGate(){
 function Picture({s,art,fallback='room',pos='50% 30%',shade,cls=''}:{s:GameState;art:Art;fallback?:Art;pos?:string;shade?:string;cls?:string}){
   const four=fullTeam(s);
   return <i class={'fn-pic '+cls} style={layer(four?A[art]:A[fallback],four?pos:'50% 60%',shade)}>
-    {!four&&<span class="fn-busts">{s.members.map(m=>{const src=bust(m.id);return src&&<img key={m.id} data-member={m.id} src={portraitUrl(src)} alt=""/>})}</span>}
+    {!four&&<span class="fn-busts">{s.members.map(m=>{const src=bust(m.id);return src&&<img key={m.id} data-member={m.id} {...memberImg(portraitUrl(src), 'chest')} alt=""/>})}</span>}
   </i>;
 }
 const Screen=({id,children}:{id:string;children:ComponentChildren})=><div class={'fn fn-'+id} data-finale={id} role="dialog" aria-modal="true">{children}</div>;
@@ -107,7 +108,7 @@ function Days({s,done}:{s:GameState;done:()=>void}){
       <h2 class="fn-p fn-t h3" style={at(40,24)}>{T.year.daysTitle}</h2>
       <div class="fn-p fn-faces" style={at(958,20)} role="group">{rows.map(r=>
         <button type="button" key={r.id} class="fn-face" data-face={r.id} aria-pressed={r.id===row.id} aria-label={given(r.name)} style={{'--c':color(r.id)} as never} onClick={()=>pick(r.id)}>
-          {bust(r.id)&&<i style={{backgroundImage:cssUrl(bust(r.id)!)}}/>}</button>)}</div>
+          {bust(r.id)&&<i style={{backgroundImage:cssUrl(bust(r.id)!),...memberBg(bust(r.id)!,'face',{style:FILL})}}/>}</button>)}</div>
       <div class={'fn-p fn-side'+(p<30?' is-hidden':'')} style={at(40,326,380)}>
         <p class="fn-t h2 dim">{fill(T.year.first,{name})}</p>
         <p class="fn-t soft">{date('첫 연습',row.practice)}</p>
@@ -241,7 +242,7 @@ function Leave({s,run}:{s:GameState;run:Run}){
         <p class="fn-memo-text">{T.date[seen].map((l,i)=><span key={i}>{l}</span>)}</p>
       </div>
       {bubbles.map((b,i)=><div key={b.id} class="fn-p fn-bubble" data-member={b.id} style={at(540,54+i*68,420)}>
-        <span class="fn-face" style={{'--c':color(b.id)} as never}>{bust(b.id)&&<i style={{backgroundImage:cssUrl(bust(b.id)!)}}/>}</span>
+        <span class="fn-face" style={{'--c':color(b.id)} as never}>{bust(b.id)&&<i style={{backgroundImage:cssUrl(bust(b.id)!),...memberBg(bust(b.id)!,'face',{style:FILL})}}/>}</span>
         <p>{b.line}</p></div>)}
       <button type="button" class="fn-p fn-cta big" style={at(540,288,404,62)} onClick={go(()=>run(x=>stayBlank(x,R)))}>{T.date.stay}</button>
       <p class="fn-p fn-t soft center" style={at(540,366,404)}>{T.date.next}</p>

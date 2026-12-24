@@ -1,5 +1,6 @@
 // DEC-234 「큰 그림 옆에서 고르기」(확정 시안 VA1x · VA2x · VA3x, 993×459 좌표 그대로).
 // 왼쪽 = 고른 옷을 입은 상반신(미리 보기, 저장 아님), 오른쪽 = 멤버 · 옷 칸 · 「입히기」. 규칙은 core/wardrobe.ts.
+import { memberBg } from './member-art';
 import { useEffect, useState } from 'preact/hooks';
 import { OUTFITS, WARDROBE, WARDROBE_MEMBERS, freshOutfits, outfit, ownsOutfit, putOn, seeOutfits, storyNow, wornOutfit, type OutfitId } from '../core/wardrobe';
 import type { GameState } from '../core/model';
@@ -43,20 +44,20 @@ export function Wardrobe({ s, run, close, goStory, member = '', scope = 'store' 
   const line = !have ? o.need! : sel === worn ? T.worn[sel] : fill(T.now, { 옷: outfit(id, worn).name });
   return <Full kind="wear" label={T.title} onCancel={close} bg={room.art === 'practice' ? PRACTICE_BG : room.art} pos={room.pos}
     shade="linear-gradient(90deg,#120c2420 30%,#120c24d0 62%)">
-    <i class="wr-big" data-wr-big={`${id}-${sel}`} role="img" aria-label={`${name} · ${o.name}`} style={{ ...at(30, 2, 474, 474), ...art(outfitArt(id, sel, have ? 'A1' : 'A0'), '50% 100%'), '--c': tone(id) }} />
+    <i class="wr-big" data-wr-big={`${id}-${sel}`} role="img" aria-label={`${name} · ${o.name}`} style={{ ...at(30, 2, 474, 474), ...art(outfitArt(id, sel, have ? 'A1' : 'A0'), '50% 100%'), ...memberBg(outfitArt(id, sel, have ? 'A1' : 'A0'), 'half', { aspect: 1 }), '--c': tone(id) }} />
     <i class="wr-top" style={at(0, 0, 530, 110)} />
     <button type="button" class="wr-back" style={{ ...at(20, 12, 130, 52), ...fs(26) }} onClick={close}><i aria-hidden="true">‹</i>{T.title}</button>
     <i class="wr-panel" style={at(530, 0, 463, 459)} />
     {team.map((m, i) => <button key={m} type="button" class={'wr-face' + (m === id ? ' on' : '')} data-wr-member={m} aria-pressed={m === id}
       aria-label={s.members.find((x) => x.id === m)!.name} style={{ ...at(560 + i * 74, 18, 54, 54), '--c': tone(m) }} onClick={() => { setWho(m); setPick(null); }}>
-      <i style={art(outfitArt(m, 'base'), '50% 0')} />
+      <i style={{ ...art(outfitArt(m, 'base'), '50% 0'), ...memberBg(outfitArt(m, 'base'), 'face') }} />
     </button>)}
     {OUTFITS.map((k, i) => {
       const own = ownsOutfit(s, id, k), [x, y] = TILES[i]!;
       return <button key={k} type="button" class={'wr-tile' + (k === sel ? ' on' : '') + (own ? '' : ' locked')} data-wr-outfit={k} aria-pressed={k === sel}
         aria-label={[outfit(id, k).name, own ? '' : T.none, k === worn ? T.wearing : ''].filter(Boolean).join(' · ')}
         style={{ ...at(x, y, 196, 118), '--c': tone(id) }} onClick={() => setPick(k)}>
-        <i class="wr-cloth" style={art(outfitArt(id, k), '50% 100%')} />
+        <i class="wr-cloth" style={{ ...art(outfitArt(id, k), '50% 100%'), ...memberBg(outfitArt(id, k), 'cloth') }} />
         <b style={fs(17)}>{outfit(id, k).name}</b>
         {!own && <span><Lock s={30} /></span>}
         {k === worn && <em aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11" /></svg></em>}

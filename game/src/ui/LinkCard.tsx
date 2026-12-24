@@ -1,3 +1,4 @@
+import { memberImg } from './member-art';
 import { linkHeader } from './StoryArt';
 import { useBack } from './navigation';
 // LINK 프로필 카드(전체 화면, DEC-242)와 업무 연락처 카드.
@@ -54,7 +55,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
       <div class="lkp-glow" aria-hidden="true" />
       <button class="lkc-x" onClick={onClose} aria-label={ui('cardClose')}>✕</button>
       <div class="lkp-who">
-        <img class="lkp-art" src={portraitUrl(upper ?? bustArt(id))} alt="" decoding="async" />
+        <img class="lkp-art" {...memberImg(portraitUrl(upper ?? bustArt(id)), 'half')} alt="" decoding="async" />
         <div class="lkp-cap">
           <h2 class="lkc-name">{name}</h2>
           <p class={`lkc-status ${p?.status ? '' : 'empty'}`}>{p?.status ? `“${p.status}”` : ui('cardEmptyStatus')}</p>

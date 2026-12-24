@@ -1,4 +1,5 @@
 // 노래 한 줄에 사람 세우기(시안 YC2x): 역할 회의 · 데뷔곡 파트 · 컴백 센터가 같이 씀. 규칙은 엔진 것 그대로.
+import { memberImg } from '../member-art';
 import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { GameState } from '../../core/model';
@@ -159,7 +160,8 @@ export function Lineup(p: LineupProps) {
       {!bubble && <p class="ln-say" style={top(40, 6, 913)} role="status">{hint ?? p.say}</p>}
       {stand.map((x) => {
         const src = bust(x.id), size = x.big ? 160 : 128;
-        return src ? <img key={x.id} class="ln-bust" src={portraitUrl(src)} alt="" style={{ ...top(x.x - size / 2, x.big ? 34 : 52, size, size), filter: `drop-shadow(0 0 22px ${color(x.id)}90)` }} /> : null;
+        const m = src ? memberImg(portraitUrl(src), 'chest') : null;
+        return m ? <img key={x.id} class="ln-bust" src={m.src} alt="" style={{ ...top(x.x - size / 2, x.big ? 34 : 52, size, size), filter: `drop-shadow(0 0 22px ${color(x.id)}90)`, ...m.style }} /> : null;
       })}
       {keys.map((k) => {
         const [x, w] = boxes[k]!, id = who(k);
@@ -191,7 +193,7 @@ export function Lineup(p: LineupProps) {
         {s.members.map((x) => (
           <button key={x.id} type="button" class={'ln-face' + (sel === x.id ? ' on' : '')} data-face={x.id} aria-pressed={sel === x.id} style={{ '--c': color(x.id) } as never}
             onClick={() => choose(x.id)} onPointerUp={drag(x.id)}>
-            <span>{bust(x.id) && <img src={portraitUrl(bust(x.id)!)} alt="" />}</span>
+            <span>{bust(x.id) && <img {...memberImg(portraitUrl(bust(x.id)!), 'face')} alt="" />}</span>
             <small>{x.name.slice(-2)}{active && active !== 'center' && isSong(active) && rec?.[active] === x.id && <em>{SONG_TEXT.parts.recommend}</em>}</small>
           </button>
         ))}

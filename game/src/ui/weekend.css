@@ -1,39 +1,7 @@
-.we-next,.we-go{display:flex;align-items:center;justify-content:space-between;width:100%;gap:11px}
-
-.we-next small{display:block;margin:3px 0 0}
-
-.we-face,.we-shot{flex:none;background-size:202% 202%;display:block}
-.we-face{width:48px;height:48px;border-radius:50%}
-
-.we-next .we-face{width:40px;height:40px}
-.we-next>span:first-child{border-right:1px solid #45444c;padding-right:9px;font-size:12px;color:#ccc9d2}
-.we-next>span em{font:bold 16px monospace;display:block}
-.we-next b{font-size:14px}
-.we-next small{font-size:12px}
-
-.we-shot{grid-column:1/-1;width:100%;aspect-ratio:1.5;border-radius:6px;margin-bottom:4px}
-
-@media(max-width:360px),(max-height:680px){
- .we-face,.we-next .we-face{width:35px;height:35px}
-}
-
-.we-invite{margin:6px 16px;font-size:14px;color:#f5f4f3}
-.wrap.app .we-invite button{min-height:44px;background:#25242a;border:1px solid #3b393e;border-radius:8px;color:inherit;font-size:14px;padding:8px;box-shadow:none}
-.we-invite .we-next{width:100%;text-align:left}
-.we-invite b{flex:1}
-.we-invite em,.wrap.app .we-invite div button:last-child{color:#ff8954;font-style:normal}
-.we-invite div{display:flex;gap:8px}
-.we-invite div button{flex:1}
-
 /* 주말 활동 장면(VnStage) 끝: 결과 한 줄과 방으로 돌아가기 */
 .we-scene-end{display:flex;flex-direction:column;gap:10px;min-width:min(320px,80vw)}
 .we-scene-end p{margin:0;font-weight:700}
 .we-scene-end .we-go{display:flex;justify-content:space-between;align-items:center;border:0;border-radius:12px;padding:0 18px;min-height:48px;background:var(--fl-violet);color:#fff;font:inherit;font-weight:800;cursor:pointer}
-
-/* 주말 약속 제안 창(HOME · 주간표 버튼에서 엶, 2026-12-18) */
-.we-invite-sheet{max-width:420px;padding:16px}
-.we-invite-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.we-invite-head button{background:none;border:0;font-size:20px;color:inherit;cursor:pointer}
 
 /* Weekend evidence A: archive and source together; the POST comparator is unchanged. */
 dialog.wr-weekend {

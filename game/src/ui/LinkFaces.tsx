@@ -1,5 +1,10 @@
 // LINK 첫 화면(DEC-198): 멤버 네 명 얼굴이 곧 대화 목록. 오른쪽 줄에 사진첩 · 단체방 · 업무 연락.
+import { memberImg } from './member-art';
 import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
+import TEXT from '../../data/invite-talk.json';
+import type { Activity } from '../core/weekend';
+import { INVITE_ROOM, meetingArt } from './InviteTalk';
 import type { GameState } from '../core/model';
 import { portraitUrl } from './Face';
 import { faceArt } from './LinkSide';
@@ -17,9 +22,12 @@ const stamp = (s: GameState, at: number) => {
 
 export interface Intro { room: RoomItem; open: () => void; received?: Pick<RoomItem, 'id' | 'name'>[] }
 
-export function LinkFaces({ s, open, album, intro, groupLock, notices }: {
+export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
   s: GameState; open: (id: string) => void; album: () => void; intro?: Intro; groupLock?: ComponentChildren; notices?: ComponentChildren;
+  /** 금요일 주말 약속이 온 상대(DEC-238): 멤버 옆 다섯 번째 칸. 그 밖의 연락은 단추 뒤 판으로 */
+  meet?: { person: Activity; ask: string };
 }) {
+  const [more, openMore] = useState(false);
   const lists = linkLists(s);
   const known = new Map<string, RoomItem>([...lists.friends, ...lists.chats, ...lists.fresh].map((r) => [r.id, r]));
   const unread = unreadLinkMessages(s);
@@ -28,7 +36,7 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices }: {
     .sort((a, b) => Number(count(b) > 0) - Number(count(a) > 0) || b.last - a.last);
   const badge = (n: number) => n > 0 && <i class="lkx-n" role="img" aria-label={`안 읽은 메시지 ${n}개`}>{n > 9 ? '9+' : n}</i>;
   return (
-    <div class="lkx-home" data-lk-list="chats">
+    <div class={'lkx-home' + (meet ? ' has-meet' + (more ? ' is-more' : '') : '')} data-lk-list="chats">
       <ul class="lkx-faces">
         {s.members.map((m) => {
           const r = known.get(m.id);
@@ -36,7 +44,7 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices }: {
           return (
             <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
               <button type="button" class={'chat-room lkx-facecard' + (n ? ' has-new' : '')} data-room={m.id} disabled={!r} onClick={() => open(m.id)}>
-                <img src={portraitUrl(faceArt(m.id))} alt="" decoding="async" />
+                <img {...memberImg(portraitUrl(faceArt(m.id)), 'half', { aspect: 0.48 })} alt="" decoding="async" />
                 <span class="lkx-facetext">
                   <b>{m.name.slice(1)}{badge(n)}</b>
                   {r && <span class="chat-prev">{r.preview}</span>}
@@ -46,9 +54,20 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices }: {
             </li>
           );
         })}
+        {meet && <li class="lkx-meet">
+          <button type="button" class="chat-room lkx-meetcard has-new" data-room={INVITE_ROOM} onClick={() => open(INVITE_ROOM)}>
+            <img src={portraitUrl(meetingArt(meet.person.image!))} alt="" decoding="async" />
+            <span class="lkx-facetext"><b>{meet.person.name}</b><span class="chat-prev">{meet.ask}</span></span>
+          </button>
+        </li>}
       </ul>
-      <div class="lkx-others">
+      {meet && <div class="lkx-meetbar">
+        <button type="button" class="lkx-pill" data-lk-others aria-expanded={more} onClick={() => openMore(!more)}>{TEXT.others}
+          {badge(others.reduce((n, r) => n + count(r), 0) + (s.chat?.callbacks?.length ?? 0) + (s.chat?.call?.status === 'later' ? 1 : 0))}</button>
         <button type="button" class="lkx-pill" data-lk-album onClick={album}>사진첩</button>
+      </div>}
+      <div class="lkx-others">
+        {!meet && <button type="button" class="lkx-pill" data-lk-album onClick={album}>사진첩</button>}
         {notices}
         <h3>그 밖의 연락</h3>
         <ul class="chat-rooms">

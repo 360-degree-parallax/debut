@@ -1,4 +1,5 @@
 // DEC-220 ⑤ 시상식: 상마다 봉투를 밀어(누르기도 됨) 연다. 받으면 멤버의 말과 답 두 가지, 못 받으면 다른 이름.
+import { memberImg } from '../member-art';
 import { useState } from 'preact/hooks';
 import type { AwardResult } from '../../core/activity';
 import { SCENES } from '../../core/activity-scenes';
@@ -56,7 +57,7 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
         <em style={fs(24)}>{title.slice(0, 1)}</em>
       </button>
       <Txt x={0} y={388} w={993} size={19} soft center>{T.open}</Txt>
-      {s.members.slice(0, 4).map((m, k) => <span key={m.id} class="ax-face" style={{ ...at([90, 160, 762, 838][k]!, k % 2 ? 250 : 150, 66, 66), '--c': colorOf(m.id) }}><img alt="" src={face(m.id)} /></span>)}
+      {s.members.slice(0, 4).map((m, k) => <span key={m.id} class="ax-face" style={{ ...at([90, 160, 762, 838][k]!, k % 2 ? 250 : 150, 66, 66), '--c': colorOf(m.id) }}><img alt="" {...memberImg(face(m.id), 'face')} /></span>)}
     </Stage>;
   }
   // 「이름: 「말」」은 그 멤버의 말풍선, 그 밖의 줄은 그대로
@@ -73,7 +74,7 @@ export function Awards({ s, list, close }: { s: GameState; list: AwardResult[]; 
     <Txt x={38} y={e.prize ? 102 : 80} w={480} size={18} soft>{e.prize ? title : T.called.replace('{상}', title)}</Txt>
     <div class="ax-scroll" style={{ ...at(560, 40, 400, 220), display: 'flex', flexDirection: 'column', gap: u(10), alignItems: 'flex-start', padding: u(3) }} role="log">
       {lines.map((l, k) => <div key={k} style={{ display: 'flex', gap: u(10), alignItems: 'center' }}>
-        {l.who && <span class="ax-face" style={{ width: u(46), height: u(46), flex: 'none', '--c': colorOf(l.who.id) }}><img alt="" src={face(l.who.id)} /></span>}
+        {l.who && <span class="ax-face" style={{ width: u(46), height: u(46), flex: 'none', '--c': colorOf(l.who.id) }}><img alt="" {...memberImg(face(l.who.id), 'face')} /></span>}
         <p class="ax-bubble" style={fs(17)}>{l.who && <b>{l.who.name}</b>}{l.text}</p></div>)}
       {reply && <p class="ax-bubble me" style={{ ...fs(17), alignSelf: 'flex-end' }}>{reply}</p>}
     </div>

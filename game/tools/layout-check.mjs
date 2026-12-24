@@ -1000,7 +1000,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary, .tb-btn, .tb-person, .to-pass, .to-link, .to-study button')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .rw-tile, .rw-head button, .rw-back, .rw-play, .rw-more, .rw-row, .rw-btn, .rw-sheet header button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary, .tb-btn, .tb-person, .to-pass, .to-link, .to-study button')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1053,8 +1053,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await press('[data-team-goal]');
   await seen('.tr-plan .tr-road', 'TEAM 이번 달 목표(팀 기록 일정)');
   await tap44('TEAM 이번 달 목표');
-  await press('.tr-plan [data-tr-ledger]');
-  await seen('.tr-sheet .tm-goal', '팀 기록 목표 장부');
+  // DEC-238: 이룬 목표가 셋까지면 제목 옆에 다 보이고, 넷부터 「이룬 것 n」으로 목표 장부를 엶
+  if (await page.locator('.tr-plan [data-tr-ledger]:visible').count()) {
+    await press('.tr-plan [data-tr-ledger]');
+    await seen('.tr-sheet .tm-goal', '팀 기록 목표 장부');
+  } else await seen('.tr-plan [data-plan-goal]', '팀 기록 일정 화면의 이룬 목표');
   await closeRes(page);
 
   // 관계: 지도(얼굴 · 선 · 단계) → 두 사람 / 매니저 선 → 얼굴 → 선 목록 → 회사 → 목록
@@ -1116,39 +1119,36 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await seen(g === '회사' ? '.t1-co' : '.t1-pair', `TEAM 관계(목록 ${g})`);
   }
 
-  // 지나온 길 → 장면 크게 → 다시 보기 · 기록 · 장면 목록 · 작업물
+  // 지나온 길 사진 벽(DEC-249) → 장면 크게 → 다시 보기 · 그 주의 기록 · 남은 일 · 작업물
   await openTeam(page, '지나온 길');
-  await rec('TEAM 지나온 길');
+  await seen('.rw', 'TEAM 지나온 길');
   await tap44('TEAM 지나온 길');
-  if (await page.locator('button.t1-shot').count()) {
-    await page.locator('button.t1-shot').last().click();
-    await page.waitForTimeout(60);
-    await seen('.t1-scene', 'TEAM 장면 크게');
+  if (await page.locator('.rw-tile[data-kind=scene]').count()) {
+    await page.locator('.rw-tile[data-kind=scene]').last().click();
+    await page.waitForTimeout(420);
+    await seen('.rw-big .rw-play', 'TEAM 장면 크게');
+    await tap44('TEAM 장면 크게');
     await press('[data-team-replay]');
-    await seen('.t1-scene .sl', 'TEAM 장면 다시 보기');
-    if (await page.locator('.t1-scene .sl .sl-leaf, .t1-scene .sl .vn-choices').count()) errs.push('다시 읽기 화면에 수첩 장 · 선택지가 보임');
-    await page.locator('.t1-scene .sl .sl-bar button').click();
+    await seen('.rw-big .sl', 'TEAM 장면 다시 보기');
+    if (await page.locator('.rw-big .sl .sl-leaf, .rw-big .sl .vn-choices').count()) errs.push('다시 읽기 화면에 수첩 장 · 선택지가 보임');
+    await page.locator('.rw-big .sl .sl-bar button').click();
     await page.waitForTimeout(60);
-    if (await page.locator('.t1-scene .sl').count()) errs.push('다시 읽기 닫기가 안 됨');
-    await teamBack();
+    if (await page.locator('.rw-big .sl').count()) errs.push('다시 읽기 닫기가 안 됨');
+    if (await page.locator('.rw-more').count()) {
+      await press('.rw-more');
+      await seen('.rw-sheet', 'TEAM 그 주의 기록');
+      await tap44('TEAM 그 주의 기록');
+      await press('.rw-sheet header button');
+    }
+    await press('.rw-back');
+    if (await page.locator('.rw-big').count()) errs.push('장면 크게 닫기가 안 됨');
   }
-  await press('[data-team-records]');
-  await rec('TEAM 기록');
-  for (const f of ['미해결', '해결']) { await page.getByRole('tab', { name: f, exact: true }).click(); await rec(`TEAM 기록(${f})`); }
-  await tap44('TEAM 기록');
-  await teamBack();
-  await press('[data-team-scripts]');
-  await rec(await page.locator('.nb-replay-btn').count() ? 'TEAM 장면 목록' : 'TEAM 장면 목록(지난 장면 없음)');
-  await tap44('TEAM 장면 목록');
-  if (await page.locator('.nb-replay-btn').count()) {
-    await press('.nb-replay-btn');
-    await rec('TEAM 장면 목록(다시 읽기)');
-    if (await page.locator('.nb-script .sl .sl-leaf, .nb-script .sl .vn-choices').count()) errs.push('다시 읽기 화면에 수첩 장 · 선택지가 보임');
-    await page.locator('.nb-script .sl .sl-bar button').click();
-    await page.waitForTimeout(60);
-    if (await page.locator('.nb-script .sl').count()) errs.push('다시 읽기 닫기가 안 됨');
+  if (await page.locator('[data-team-todo]').count()) {
+    await press('[data-team-todo]');
+    await seen('.rw-sheet', 'TEAM 남은 일');
+    await tap44('TEAM 남은 일');
+    await press('.rw-sheet header button');
   }
-  await teamBack();
   await press('[data-team-works]');
   await seen('.t1-works', 'TEAM 작업물');
   await press('[data-rk-enter]');

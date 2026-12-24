@@ -1,0 +1,26 @@
+/* DEC-238 주말 약속 대화. 자리 = 확정 시안 993×411(아래 탭 위) 좌표. */
+.wrap.app main.tabbed .pane.ivt,.wrap.app .pane.ivt{padding:0;margin:0;max-width:none;width:100%;height:100%;overflow:hidden;background:#150d2c;color:#fff;border:0}
+.ivt-stage{position:relative;width:100%;height:100%;min-height:0;container-type:size;--sl:max(env(safe-area-inset-left,0px),var(--game-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--game-right,0px))}
+.ivt-stage>*{--x:calc((100cqw - var(--sl) - var(--sr)) / 993);--y:calc(100cqh / 411);--u:min(var(--x),var(--y));box-sizing:border-box}
+.wrap.app .ivt-stage>p{margin:0}
+.ivt-art{position:absolute;left:0;top:0;bottom:0;width:calc(var(--sl) + var(--x)*470);background-size:cover;background-position:50% 30%}
+.ivt-art::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,#150d2c),linear-gradient(transparent 58%,#120c24f0 92%)}
+.wrap.app .ivt-stage>button{position:absolute;appearance:none;margin:0;padding:0 8px;min-height:44px;font-family:inherit;color:#fff;border:0;box-shadow:none;clip-path:none;white-space:nowrap}
+.wrap.app .ivt-stage>button.ivt-back{left:calc(var(--sl) + var(--x)*64);top:calc(var(--y)*8);background:none;font-size:max(17px,calc(var(--u)*22));font-weight:800;text-shadow:0 2px 12px #000}
+.ivt-back i{font-style:normal;color:var(--fl-mint);margin-right:calc(var(--u)*8)}
+.ivt-name{position:absolute;left:calc(var(--sl) + var(--x)*72);top:calc(var(--y)*340);width:calc(var(--x)*400);display:flex;align-items:baseline;gap:calc(var(--x)*14);text-shadow:0 2px 12px #000;white-space:nowrap}
+.ivt-name b{font-size:max(19px,calc(var(--u)*28));font-weight:800}
+.ivt-name span{font-size:max(13px,calc(var(--u)*17));font-weight:600;color:#d5c9ea}
+.ivt-day{position:absolute;left:calc(var(--sl) + var(--x)*690);top:calc(var(--y)*30);width:calc(var(--x)*70);height:calc(var(--y)*28);display:grid;place-items:center;border-radius:14px;background:#2f2160;font:500 max(12px,calc(var(--u)*14)) 'DM Mono',monospace}
+.wrap.app .ivt-stage>p.ivt-ask{position:absolute;left:calc(var(--sl) + var(--x)*500);top:calc(var(--y)*76);min-height:calc(var(--y)*42);display:flex;align-items:center;padding:4px calc(var(--x)*16);border-radius:calc(var(--u)*18);background:#2f2160;font-size:max(13px,calc(var(--u)*17));font-weight:600;white-space:nowrap}
+.ivt-card{position:absolute;left:calc(var(--sl) + var(--x)*500);top:calc(var(--y)*130);width:calc(var(--x)*330);height:calc(var(--y)*176);border-radius:calc(var(--u)*20);background-size:cover;background-position:50% 30%;box-shadow:0 0 0 1.5px #ffffff50;text-shadow:0 2px 10px #000}
+.ivt-card b{position:absolute;left:calc(var(--x)*18);right:8px;bottom:calc(var(--y)*40);font-size:max(15px,calc(var(--u)*21));font-weight:800}
+.ivt-card small{position:absolute;left:calc(var(--x)*18);bottom:calc(var(--y)*14);font-size:max(12px,calc(var(--u)*16));font-weight:600;color:#d5c9ea}
+.wrap.app .ivt-stage>p.ivt-conflict{position:absolute;left:calc(var(--sl) + var(--x)*500);bottom:calc(var(--y)*19 + max(44px,var(--y)*52) + 3px);width:calc(var(--x)*490);font-size:max(11px,calc(var(--u)*14));letter-spacing:-.02em;font-weight:600;color:var(--fl-pink);line-height:1.35}
+.wrap.app .ivt-stage>button.ivt-later{left:calc(var(--sl) + var(--x)*560);bottom:calc(var(--y)*19);width:calc(var(--x)*172);height:max(44px,calc(var(--y)*52));border-radius:calc(var(--u)*16);background:#1b1235f0;box-shadow:0 0 0 1.5px #ffffff50;font-size:max(14px,calc(var(--u)*18));font-weight:700}
+.wrap.app .ivt-stage>button.ivt-yes{left:calc(var(--sl) + var(--x)*748);bottom:calc(var(--y)*19);width:calc(var(--x)*173);height:max(44px,calc(var(--y)*52));border-radius:calc(var(--u)*16);background:linear-gradient(100deg,#7142ca,#9a5cf0);box-shadow:0 0 0 1.6px var(--fl-mint);font-size:max(14px,calc(var(--u)*19));font-weight:800}
+.ivt-replies{position:absolute;left:calc(var(--sl) + var(--x)*500);top:calc(var(--y)*316);width:calc(var(--x)*440);display:flex;flex-direction:column;gap:calc(var(--y)*6)}
+.wrap.app .ivt-replies p{margin:0;max-width:100%;padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*18);font-size:max(13px,calc(var(--u)*16));font-weight:600;line-height:1.35}
+.wrap.app .ivt-replies p.ivt-mine{align-self:flex-end;background:linear-gradient(100deg,#7142ca,#9a5cf0)}
+.wrap.app .ivt-replies p.ivt-theirs{align-self:flex-start;background:#2f2160}
+@container (max-height:300px){.ivt-stage>.ivt-card{height:calc(var(--y)*152)}}
