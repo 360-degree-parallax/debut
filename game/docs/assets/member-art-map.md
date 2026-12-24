@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐 (화면은 옛 그림 그대로)**　·　반신 24 / 141　·　장면 0 / 306
+스위치: **꺼짐 (화면은 옛 그림 그대로)**　·　반신 4 / 141　·　장면 0 / 306
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -15,11 +15,11 @@
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
 | A0 | 1 | 기본 | ⬜ `T01-base-A0.png` | ✅ `T01-practice-A0.png` | ⬜ `T01-home-A0.png` |
-| A1 | 1 | 웃음 | ⬜ `T01-base-A1.png` | ✅ `T01-practice-A1.png` | ⬜ `T01-home-A1.png` |
-| A2 | 1 | 활짝 웃음 | ⬜ `T01-base-A2.png` | ✅ `T01-practice-A2.png` | ⬜ `T01-home-A2.png` |
-| A3 | 1 | 수줍음 | ⬜ `T01-base-A3.png` | ✅ `T01-practice-A3.png` | ⬜ `T01-home-A3.png` |
-| B0 | 1 | 놀람 | ⬜ `T01-base-B0.png` | ✅ `T01-practice-B0.png` | ⬜ `T01-home-B0.png` |
-| B3 | 1 | 가라앉음 | ⬜ `T01-base-B3.png` | ✅ `T01-practice-B3.png` | ⬜ `T01-home-B3.png` |
+| A1 | 1 | 웃음 | ⬜ `T01-base-A1.png` | ⬜ `T01-practice-A1.png` | ⬜ `T01-home-A1.png` |
+| A2 | 1 | 활짝 웃음 | ⬜ `T01-base-A2.png` | ⬜ `T01-practice-A2.png` | ⬜ `T01-home-A2.png` |
+| A3 | 1 | 수줍음 | ⬜ `T01-base-A3.png` | ⬜ `T01-practice-A3.png` | ⬜ `T01-home-A3.png` |
+| B0 | 1 | 놀람 | ⬜ `T01-base-B0.png` | ⬜ `T01-practice-B0.png` | ⬜ `T01-home-B0.png` |
+| B3 | 1 | 가라앉음 | ⬜ `T01-base-B3.png` | ⬜ `T01-practice-B3.png` | ⬜ `T01-home-B3.png` |
 | B1 | 2 | 집중 · 진지 | ⬜ `T01-base-B1.png` | ⬜ `T01-practice-B1.png` | ⬜ `T01-home-B1.png` |
 | B2 | 2 | 화남 | ⬜ `T01-base-B2.png` | ⬜ `T01-practice-B2.png` | ⬜ `T01-home-B2.png` |
 | C0 | 2 | 울컥 | ⬜ `T01-base-C0.png` | ⬜ `T01-practice-C0.png` | ⬜ `T01-home-C0.png` |
@@ -31,11 +31,11 @@
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
 | A0 | 1 | 기본 | ⬜ `T02-base-A0.png` | ✅ `T02-practice-A0.png` | ⬜ `T02-home-A0.png` |
-| A1 | 1 | 웃음 | ⬜ `T02-base-A1.png` | ✅ `T02-practice-A1.png` | ⬜ `T02-home-A1.png` |
-| A2 | 1 | 활짝 웃음 | ⬜ `T02-base-A2.png` | ✅ `T02-practice-A2.png` | ⬜ `T02-home-A2.png` |
-| A3 | 1 | 수줍음 | ⬜ `T02-base-A3.png` | ✅ `T02-practice-A3.png` | ⬜ `T02-home-A3.png` |
-| B0 | 1 | 놀람 | ⬜ `T02-base-B0.png` | ✅ `T02-practice-B0.png` | ⬜ `T02-home-B0.png` |
-| B3 | 1 | 가라앉음 | ⬜ `T02-base-B3.png` | ✅ `T02-practice-B3.png` | ⬜ `T02-home-B3.png` |
+| A1 | 1 | 웃음 | ⬜ `T02-base-A1.png` | ⬜ `T02-practice-A1.png` | ⬜ `T02-home-A1.png` |
+| A2 | 1 | 활짝 웃음 | ⬜ `T02-base-A2.png` | ⬜ `T02-practice-A2.png` | ⬜ `T02-home-A2.png` |
+| A3 | 1 | 수줍음 | ⬜ `T02-base-A3.png` | ⬜ `T02-practice-A3.png` | ⬜ `T02-home-A3.png` |
+| B0 | 1 | 놀람 | ⬜ `T02-base-B0.png` | ⬜ `T02-practice-B0.png` | ⬜ `T02-home-B0.png` |
+| B3 | 1 | 가라앉음 | ⬜ `T02-base-B3.png` | ⬜ `T02-practice-B3.png` | ⬜ `T02-home-B3.png` |
 | B1 | 2 | 집중 · 진지 | ⬜ `T02-base-B1.png` | ⬜ `T02-practice-B1.png` | ⬜ `T02-home-B1.png` |
 | B2 | 2 | 화남 | ⬜ `T02-base-B2.png` | ⬜ `T02-practice-B2.png` | ⬜ `T02-home-B2.png` |
 | C0 | 2 | 울컥 | ⬜ `T02-base-C0.png` | ⬜ `T02-practice-C0.png` | ⬜ `T02-home-C0.png` |
@@ -48,11 +48,11 @@
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
 | A0 | 1 | 기본 | ⬜ `T03-base-A0.png` | ✅ `T03-practice-A0.png` | ⬜ `T03-home-A0.png` |
-| A1 | 1 | 웃음 | ⬜ `T03-base-A1.png` | ✅ `T03-practice-A1.png` | ⬜ `T03-home-A1.png` |
-| A2 | 1 | 활짝 웃음 | ⬜ `T03-base-A2.png` | ✅ `T03-practice-A2.png` | ⬜ `T03-home-A2.png` |
-| A3 | 1 | 수줍음 | ⬜ `T03-base-A3.png` | ✅ `T03-practice-A3.png` | ⬜ `T03-home-A3.png` |
-| B0 | 1 | 놀람 | ⬜ `T03-base-B0.png` | ✅ `T03-practice-B0.png` | ⬜ `T03-home-B0.png` |
-| B3 | 1 | 가라앉음 | ⬜ `T03-base-B3.png` | ✅ `T03-practice-B3.png` | ⬜ `T03-home-B3.png` |
+| A1 | 1 | 웃음 | ⬜ `T03-base-A1.png` | ⬜ `T03-practice-A1.png` | ⬜ `T03-home-A1.png` |
+| A2 | 1 | 활짝 웃음 | ⬜ `T03-base-A2.png` | ⬜ `T03-practice-A2.png` | ⬜ `T03-home-A2.png` |
+| A3 | 1 | 수줍음 | ⬜ `T03-base-A3.png` | ⬜ `T03-practice-A3.png` | ⬜ `T03-home-A3.png` |
+| B0 | 1 | 놀람 | ⬜ `T03-base-B0.png` | ⬜ `T03-practice-B0.png` | ⬜ `T03-home-B0.png` |
+| B3 | 1 | 가라앉음 | ⬜ `T03-base-B3.png` | ⬜ `T03-practice-B3.png` | ⬜ `T03-home-B3.png` |
 | B1 | 2 | 집중 · 진지 | ⬜ `T03-base-B1.png` | ⬜ `T03-practice-B1.png` | ⬜ `T03-home-B1.png` |
 | B2 | 2 | 화남 | ⬜ `T03-base-B2.png` | ⬜ `T03-practice-B2.png` | ⬜ `T03-home-B2.png` |
 | C0 | 2 | 울컥 | ⬜ `T03-base-C0.png` | ⬜ `T03-practice-C0.png` | ⬜ `T03-home-C0.png` |
@@ -65,11 +65,11 @@
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
 | A0 | 1 | 기본 | ⬜ `T20-base-A0.png` | ✅ `T20-practice-A0.png` | ⬜ `T20-home-A0.png` |
-| A1 | 1 | 웃음 | ⬜ `T20-base-A1.png` | ✅ `T20-practice-A1.png` | ⬜ `T20-home-A1.png` |
-| A2 | 1 | 활짝 웃음 | ⬜ `T20-base-A2.png` | ✅ `T20-practice-A2.png` | ⬜ `T20-home-A2.png` |
-| A3 | 1 | 수줍음 | ⬜ `T20-base-A3.png` | ✅ `T20-practice-A3.png` | ⬜ `T20-home-A3.png` |
-| B0 | 1 | 놀람 | ⬜ `T20-base-B0.png` | ✅ `T20-practice-B0.png` | ⬜ `T20-home-B0.png` |
-| B3 | 1 | 가라앉음 | ⬜ `T20-base-B3.png` | ✅ `T20-practice-B3.png` | ⬜ `T20-home-B3.png` |
+| A1 | 1 | 웃음 | ⬜ `T20-base-A1.png` | ⬜ `T20-practice-A1.png` | ⬜ `T20-home-A1.png` |
+| A2 | 1 | 활짝 웃음 | ⬜ `T20-base-A2.png` | ⬜ `T20-practice-A2.png` | ⬜ `T20-home-A2.png` |
+| A3 | 1 | 수줍음 | ⬜ `T20-base-A3.png` | ⬜ `T20-practice-A3.png` | ⬜ `T20-home-A3.png` |
+| B0 | 1 | 놀람 | ⬜ `T20-base-B0.png` | ⬜ `T20-practice-B0.png` | ⬜ `T20-home-B0.png` |
+| B3 | 1 | 가라앉음 | ⬜ `T20-base-B3.png` | ⬜ `T20-practice-B3.png` | ⬜ `T20-home-B3.png` |
 | B1 | 2 | 집중 · 진지 | ⬜ `T20-base-B1.png` | ⬜ `T20-practice-B1.png` | ⬜ `T20-home-B1.png` |
 | B2 | 2 | 화남 | ⬜ `T20-base-B2.png` | ⬜ `T20-practice-B2.png` | ⬜ `T20-home-B2.png` |
 | C0 | 2 | 울컥 | ⬜ `T20-base-C0.png` | ⬜ `T20-practice-C0.png` | ⬜ `T20-home-C0.png` |
@@ -92,12 +92,12 @@
 
 | 화면 | 코드 | 지금 쓰는 파일 | 자르는 모양 |
 |---|---|---|---|
-| 대화(VN) 상반신 | `src/ui/VnStage.tsx` | vn-v21/(sj·tg·dh·jh)-표정 · vn-wear | 대화 · 가슴까지 |
-| 대화 표정 고르기 | `src/ui/vn-expression.ts` | vn-v21/(sj·tg·dh·jh)-표정 | 대화 · 가슴까지 |
+| 대화(VN) 상반신 | `src/ui/VnStage.tsx` | vn-v21/(sj·tg·dh·jh)-A0 · vn-wear | 대화 · 가슴까지 |
+| 대화 표정 고르기 | `src/ui/vn-expression.ts` | vn-v21/(sj·tg·dh·jh)-A0 | 대화 · 가슴까지 |
 | 대화 그림 목록 | `data/dialogue-art.json` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 대화 그림 고르기 | `src/ui/vn-art.ts` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 새 화풍 경로 모음 | `src/ui/new-art.ts` | vn-1221/T0x.png · portrait/T0x.webp | HOME · 가슴 |
-| 입은 옷 고르기 | `src/ui/wear.ts` | vn-wear/T0x-옷-표정 · vn-v21/(sj·tg·dh·jh) | 의상 · 허리 아래 |
+| 입은 옷 고르기 | `src/ui/wear.ts` | vn-wear/T0x-옷-A0 · vn-v21/(sj·tg·dh·jh) | 의상 · 허리 아래 |
 | 얼굴(작은 칸) 공통 | `src/ui/Face.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 첫 후보 · 수첩 초상 | `src/ui/RosterPixel.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 이름 짓기 | `src/ui/NamePhone.tsx` | vn-1221/T0x.png · portrait/T0x.webp | 대화 · 가슴까지 |
@@ -114,16 +114,16 @@
 | 음반점 | `src/ui/RecordShop.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | 팀 기록(하루 · 더 보기) | `src/ui/record/Day.tsx` | data/poster.json bust(vn-v21/(sj·tg·dh·jh)) | HOME · 가슴 |
 | 팀 기록 더 보기 | `src/ui/record/More.tsx` | data/poster.json bust | HOME · 가슴 |
-| 팀 기록 무대 사진 값 | `data/poster.json` | vn-v21/(sj·tg·dh·jh)-A1/A2 | HOME · 가슴 |
+| 팀 기록 무대 사진 값 | `data/poster.json` | vn-v21/(sj·tg·dh·jh)-A0 | HOME · 가슴 |
 | 팀 기록 값 읽기(화면 없음) | `src/core/team-record.ts` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 팀 기록 공통 | `src/ui/record/common.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 둘이서 | `src/ui/Duo.tsx` | vn-1221/T0x.png · portrait/T0x.webp | HOME · 가슴 |
 | 하루 흐름 상태 보기 | `src/ui/DayFlow.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 새 게임 고르기 | `src/ui/Opening.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | LINK 프로필 「그 사람 폰」 | `src/ui/LinkCard.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | 의상 · 허리 아래 |
-| 금요일 퇴근길 | `src/ui/FridayBye.tsx` | vn-v21/(sj·tg·dh·jh)-표정 | HOME · 가슴 |
-| 곡 티켓 | `src/ui/SongTicket.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | 동그라미 · 작은 칸 |
-| 데뷔 결산 · 1년 | `src/ui/Finale.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | HOME · 가슴 |
+| 금요일 퇴근길 | `src/ui/FridayBye.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | HOME · 가슴 |
+| 곡 티켓 | `src/ui/SongTicket.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | 동그라미 · 작은 칸 |
+| 데뷔 결산 · 1년 | `src/ui/Finale.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | HOME · 가슴 |
 | 의상 | `src/ui/Wardrobe.tsx` | vn-wear · vn-v21/(sj·tg·dh·jh) | 의상 · 허리 아래 |
 | 무대 날 | `src/ui/StageDay.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 월말 평가 | `src/ui/MonthEval.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | TEAM · 팔짱까지 |

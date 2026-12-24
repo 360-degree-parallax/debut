@@ -1,2 +1,11 @@
 node_modules/
 dist/
+
+# Generated from the transparent half portraits by cast-crops.mjs
+/public/roster/pixel/vn-half/
+/public/roster/pixel/vn-1221/
+/public/roster/pixel/portrait/T??.webp
+/public/roster/pixel/npc/ceo.webp
+/public/roster/pixel/vn-v21/*-A0.webp
+/public/roster/pixel/vn-wear/*-practice-A0.webp
+/public/art/link-live/T??.webp

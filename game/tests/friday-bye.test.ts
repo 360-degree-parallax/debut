@@ -1,3 +1,4 @@
+import { byeArt } from "../src/ui/FridayBye";
 // DEC-226 금요일 퇴근길: 언제 나오나 · 고르기 · 저장 · 글 형식.
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
@@ -165,7 +166,7 @@ it('글 형식: 네 명 · 두 줄 · 있는 표정 그림 · 선택 셋 · 숨�
   const whens=[...SKILLS,'work','tired','rest','any'] as string[];
   const code:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
   const files=Object.keys(import.meta.glob('../public/roster/pixel/vn-v21/*.webp'));
-  const face=(id:string,f:string)=>expect(files.some(p=>p.endsWith(`/${code[id]}-${f}.webp`)),id+f).toBe(true);
+  const face=(id:string,f:string)=>expect(files.includes("../public/"+byeArt(id,f)),id+f).toBe(true);
   for(const id of Object.keys(code)){
     expect(BYE_DATA.bye[id]!.some(l=>l.when==='any')).toBe(true);
     for(const l of BYE_DATA.bye[id]!){expect(whens).toContain(l.when);face(id,l.face);expect(l.text.length).toBe(2);for(const t of l.text)expect(t.length).toBeLessThanOrEqual(30)}

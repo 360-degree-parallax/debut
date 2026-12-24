@@ -21,9 +21,9 @@
   },
   "ceo": {
     "ask": "roster/pixel/vn-v21/ceo-A0.webp",
-    "ok": "roster/pixel/vn-v21/ceo-A1.webp",
-    "hold": "roster/pixel/vn-v21/ceo-B3.webp",
-    "no": "roster/pixel/vn-v21/ceo-B2.webp"
+    "ok": "roster/pixel/vn-v21/ceo-A0.webp",
+    "hold": "roster/pixel/vn-v21/ceo-A0.webp",
+    "no": "roster/pixel/vn-v21/ceo-A0.webp"
   },
   "desk": "art/story/w96.webp",
   "office": "scene/portrait/ceo-office.webp",

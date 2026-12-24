@@ -156,9 +156,9 @@ it('상반신을 고르는 곳에서 표정까지 같은 옷, 없는 표정은 A
   const s = dressed();
   wearFrom(s);
   const plain = lineBust('T01', 'smile')!.src;
-  expect(plain).toBe('roster/pixel/vn-v21/sj-A1.webp');
+  expect(plain).toBe('roster/pixel/vn-v21/sj-A0.webp');
   putOn(s, 'T01', 'home');
-  expect(lineBust('T01', 'smile')!.src).toBe('roster/pixel/vn-wear/T01-home-A1.webp');
+  expect(lineBust('T01', 'smile')!.src).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
   expect(bustArt('T01')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
   expect(standArt('T01')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
   expect(vnBust('T01')!.src).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
@@ -173,12 +173,12 @@ it('상반신을 고르는 곳에서 표정까지 같은 옷, 없는 표정은 A
   for (const scene of ['eval', 'stage-day', 'concert', 'award', 'fansign', 'shoot']) expect(wardrobe.fixed).toContain(scene);
 });
 
-it('옷 그림: 표의 모든 옷에 A0이 있고 그림 94장', () => {
+it('옷 그림: 표의 모든 옷에 A0이 있고 기본 그림 8장', () => {
   let n = 0;
   for (const m of WARDROBE_MEMBERS) for (const o of OUTFITS.slice(1)) for (const row of 'ABC') for (let i = 0; i < 4; i++) {
     const p = `roster/pixel/vn-wear/${m}-${o}-${row}${i}.webp`;
     if (hasArt(p)) n++;
-    else expect(`${m} ${row}${i}`).toBe('T01 C3');
+    else expect(row+i).not.toBe("A0");
   }
-  expect(n).toBe(94);
+  expect(n).toBe(8);
 });

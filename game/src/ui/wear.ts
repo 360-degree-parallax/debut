@@ -29,6 +29,7 @@ export function outfitArt(id: string, outfit: OutfitId, face = 'A0', has: (p: st
 const BASE = /^roster\/pixel\/(?:vn-v21\/(sj|tg|dh|jh)-([A-C]\d)\.webp|vn-1221\/(T\d+)\.png)$/;
 /** 상반신 경로를 지금 입은 옷의 것으로. scene = 옷이 정해진 장면 id면 그대로. */
 export function dress(path: string, scene?: string): string {
+  if (!memberArtOn()) path = path.replace(/(\/vn-v21\/[^/]+-)[ABC]\d\.webp$/, "$1A0.webp");
   const m = current && !(scene && FIXED.has(scene)) ? BASE.exec(path) : null;
   if (!m) return path;
   const id = m[3] ?? Object.keys(CODE).find((k) => CODE[k] === m[1])!;

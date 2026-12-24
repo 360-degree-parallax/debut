@@ -12,7 +12,7 @@ import './finale.css';
 const BYE:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
 export function SongTicket({s,who,line,pick,close}:{s:GameState;who:string;line:string;pick:(seat:Seat)=>void;close:()=>void}){
   const art=fullTeam(s)?T.art.stage:T.art.backstage;
-  const face=BYE[who]&&dress(`roster/pixel/vn-v21/${BYE[who]}-A1.webp`,'concert');
+  const face=BYE[who]&&dress(`roster/pixel/vn-v21/${BYE[who]}-A0.webp`,'concert');
   const at=(x:number,y:number,w?:number,h?:number)=>({'--x':x,'--y':y,'--w':w,'--h':h}) as never;
   return <div class="fn fn-ticket" data-finale="ticket" data-vn-stop>
     <i class="fn-pic" style={{backgroundImage:'linear-gradient(#120c24b0,#120c24e8),'+cssUrl(T.art.backstage),backgroundPosition:'center,50% 50%'}}/>

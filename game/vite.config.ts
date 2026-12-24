@@ -1,3 +1,4 @@
+import { prepareCast } from './cast-crops.mjs';
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import art from './tools/art-plugin.mjs';
@@ -16,6 +17,8 @@ const warmOpening = () => ({
     },
   },
 });
+
+await prepareCast();
 
 export default defineConfig({
   base: './',
