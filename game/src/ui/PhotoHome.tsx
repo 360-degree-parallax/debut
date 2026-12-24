@@ -11,11 +11,11 @@ import {requestMePage} from './me-nav';
 import {GiftIcon} from './GiftIcon';
 import {VigorChip} from './VigorGate';
 import {paidMode} from './edition-store';
-import {PhotoPick} from './PhotoPick';
+import {Sheet} from './kit';
 import type {SchedSlot} from './home-view';
 import './photo-home.css';
 import './home-a.css';
-import {homePhoto,syncGallery} from './gallery-defs';
+import {galleryItems,homePhoto,setHomePhoto,syncGallery} from './gallery-defs';
 import {PRACTICE_GROUP_VN_ART} from './StoryArt';
 import { PRACTICE_BG } from './new-art';
 
@@ -37,6 +37,7 @@ export function PhotoHome({s,slots,weekly,run,month,chips,proceed,label,disabled
   const [broken,markBroken]=useState('');
   const photo=homePhoto(s);
   const current=slots.find(x=>x.title && x.slot===(s.minute<720?'am':'pm'))??slots.find(x=>x.title);
+  const pictures=choosing?galleryItems(s):[];
   const clock=[Math.floor(s.minute/60),s.minute%60].map(v=>String(v).padStart(2,'0')).join(':');
   const day='월화수목금토일'[weekday(s.day,calOf(s,F))];
   // 배포 빌드의 CSS는 assets/ 안에 있으므로 문서 위치를 기준으로 경로를 확정한다.
@@ -62,7 +63,13 @@ export function PhotoHome({s,slots,weekly,run,month,chips,proceed,label,disabled
       <div class="ph-task"><b>{current?.title||'오늘의 업무'}</b>　{current?.who}　{current?.focus}</div>
       <div class="ph-stamina">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<i style={{width:Math.max(0,Math.min(100,m.state.stamina))+'%'}}/></span>)}</div>
     </div>
-    {choosing&&<PhotoPick s={s} run={x=>{run(x);markBroken('')}} close={()=>setChoosing(false)}/>}
+    {choosing&&<Sheet class="ph-album" label="HOME 사진 변경" onDismiss={()=>setChoosing(false)}>
+      <header><b>LINK 사진첩　·　HOME 사진 변경</b><button onClick={()=>setChoosing(false)}>닫기</button></header>
+      {!pictures.length&&<p>첫 합동 연습을 마치면 단체 사진을 소장할 수 있어요.</p>}
+      <div>{pictures.map(it=><button key={it.id} aria-pressed={it.id===photo.id} onClick={()=>{
+        run(x=>setHomePhoto(x,it.id));markBroken('');setChoosing(false);
+      }}><img loading="lazy" alt="" src={portraitUrl(it.image)}/>{it.title}<small>{it.id===photo.id?'✓ HOME 사용 중':'HOME으로 지정'}</small></button>)}</div>
+    </Sheet>}
     <div class="ph-dock">
       <div class="ph-glass"><button onClick={month}>월간 목표</button><button data-home-weekly onClick={weekly}><Icon id="week"/>주간표</button></div>
       <button class="ph-start mainbtn go" disabled={disabled} onClick={proceed}>{label}<Icon id="arrow"/></button>
