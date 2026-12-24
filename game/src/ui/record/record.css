@@ -16,9 +16,9 @@ dialog.tr:focus{outline:none}
 .tr-page i{font-style:normal}
 .tr-backdrop{position:absolute;top:0;left:calc(-1 * var(--sl));right:calc(-1 * var(--sr));bottom:calc(-1 * var(--sb));z-index:0}
 /* 화면 끝까지 가는 그림(포스터 · 기둥 · 큰 그림 · 조명 틀)은 여백까지 늘리고 글은 제자리 */
-.wrap.app .tr .tr-posters>.tr-poster:first-child,.tr-fans>.tr-pillar:first-child,.tr-member>.tr-big{box-sizing:content-box;margin-left:calc(-1 * var(--sl));padding-left:var(--sl);--pad:var(--sl)}
-.wrap.app .tr .tr-posters>.tr-poster:nth-last-child(1 of .tr-poster),.tr-fans>.tr-pillar:nth-last-child(1 of .tr-pillar){box-sizing:content-box;padding-right:var(--sr);--padr:var(--sr)}
-.wrap.app .tr .tr-posters>.tr-poster,.tr-fans>.tr-pillar,.tr-member>.tr-big{padding-bottom:var(--sb)}
+.wrap.app .tr .tr-posters>.tr-poster:first-child,.wrap.app .tr .tr-fans>.tr-pillar:first-child,.wrap.app .tr .tr-member>.tr-big{box-sizing:content-box;margin-left:calc(-1 * var(--sl));padding-left:var(--sl);--pad:var(--sl)}
+.wrap.app .tr .tr-posters>.tr-poster:nth-last-child(1 of .tr-poster),.wrap.app .tr .tr-fans>.tr-pillar:nth-last-child(1 of .tr-pillar){box-sizing:content-box;padding-right:var(--sr);--padr:var(--sr)}
+.wrap.app .tr .tr-posters>.tr-poster,.wrap.app .tr .tr-fans>.tr-pillar,.wrap.app .tr .tr-member>.tr-big{padding-bottom:var(--sb)}
 .tr-truss{margin-left:calc(-1 * var(--sl));width:calc(100% + var(--sl) + var(--sr))!important}
 .tr-scroll{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 
