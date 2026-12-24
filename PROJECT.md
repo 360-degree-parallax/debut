@@ -2,6 +2,10 @@
 
 2026-12-24 · Claude · 멤버 새 그림(흰 외곽선 연습복 4장)을 HOME · TEAM · 주간 일정에 먼저 넣음([DEC-266](06-decisions/decision-log.md)) · 이야기 · LINK 등은 나머지 그림이 오면 한 번에 교체. 규칙 · 수치 · 저장 · 글은 그대로. 새 반신 4/141이라 제작 분모는 유지. 배포 전, iPhone 실기기 전.
 
+2026-12-24 · Claude · VN 대화 창을 선 · 상자 없는 그러데이션으로 ([DEC-270](06-decisions/decision-log.md)) · 말하는 멤버 색이 왼쪽 아래에서 번짐. 고른 답은 늘 보라.
+
+2026-12-24 · Claude · VN 선택지를 「떠오르는 답」으로 ([DEC-263](06-decisions/decision-log.md)) · 답은 대사 판 위 왼쪽에 쌓이고 그림은 비켜섬. 누르면 불, 밀면 따라가고 떼면 고름.
+
 2026-12-24 · Claude · VN 대사창을 픽셀 판으로 ([DEC-262](06-decisions/decision-log.md)) · 계단 모서리 판과 이름 판, Galmuri11 Bold, 점 무늬 배경. 얼굴 아이콘은 없음. 선택지 모양은 그대로.
 
 2026-12-24 · Claude · 태건 멤버 색을 녹색으로 ([DEC-261](06-decisions/decision-log.md)) · 빨강 `#E5484D`에서 짙은 녹색 `#3FAE63`으로. 경고 빨강은 그대로.

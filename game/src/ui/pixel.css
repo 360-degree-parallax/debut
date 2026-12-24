@@ -10,20 +10,73 @@
   --px-night: #120c24;
   --px-ink: #0d0819;
   --px-panel: #160e2e;
-  --px-panel-dot: #22164a;
   --px-mint: #bafffc;
   --px-lilac: #8f7bb8;
   --px-sub: #cbbfe6;
-  /* 이름 판: 멤버 색의 어두운 톤. 그 밖의 사람은 딥 플럼 계열(--px-other) */
+  /* 멤버 색(어두운 톤) */
   --px-T01: #5a3bb5;
   --px-T02: #2f8f4e;
   --px-T03: #3468cc;
   --px-T20: #c8761a;
-  --px-me: #5a4a86;
-  --px-other: #4a3280;
+  /* 이름 글자색: 색 번짐 위에서도 읽히는 밝은 톤(DEC-270) */
+  --px-name-T01: #dccfff;
+  --px-name-T02: #a5f0b8;
+  --px-name-T03: #c8e0ff;
+  --px-name-T20: #ffe3a6;
+  --px-name-other: #e4dcf5;
+  --px-name-me: #d5c9ea;
+  /* 고른 것: 늘 보라, 얇은 밝은 테두리(DEC-271) */
+  --px-pick-bg: linear-gradient(#8a55f2, #4d25a6);
+  --px-pick-edge: #c9b2ff;
   /* 계단 모서리(한 칸 2px) */
   --px-step: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0,
     calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
     100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%,
     4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
 }
+
+/* ── 선 · 상자 없는 그러데이션(DEC-270). 대화 창에서 먼저 쓰고 다른 화면이 이어 씀 ── */
+
+/* 아래 어둠: 아래에서 --px-fade-to까지 고르게 짙고, 그 위 --px-fade-span 동안 완만하게 사라짐 */
+.px-fade-bottom,.vn.sl.vn-cinema.vn-panel.vn-panel .sl-stage .px-fade-bottom{
+  --a:var(--px-fade-to,104px); --h:var(--px-fade-span,160px);
+  background:linear-gradient(to top,
+    rgb(11 7 24/.98) var(--a),
+    rgb(11 7 24/.92) calc(var(--a) + var(--h) * .2),
+    rgb(11 7 24/.82) calc(var(--a) + var(--h) * .3),
+    rgb(11 7 24/.67) calc(var(--a) + var(--h) * .4),
+    rgb(11 7 24/.49) calc(var(--a) + var(--h) * .5),
+    rgb(11 7 24/.31) calc(var(--a) + var(--h) * .6),
+    rgb(11 7 24/.16) calc(var(--a) + var(--h) * .7),
+    rgb(11 7 24/.06) calc(var(--a) + var(--h) * .8),
+    rgb(11 7 24/0) calc(var(--a) + var(--h)))
+}
+
+/* 옆 어둠: 답 · 목록 뒤를 왼쪽부터 부드럽게 */
+.px-fade-side{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgb(11 7 24/.74) 6%,rgb(11 7 24/.62) 14%,rgb(11 7 24/.37) 27%,rgb(11 7 24/.12) 39%,rgb(11 7 24/0) 48%);
+  -webkit-mask-image:linear-gradient(transparent 9%,#000 46%,#000 62%,transparent 69%);
+  mask-image:linear-gradient(transparent 9%,#000 46%,#000 62%,transparent 69%)
+}
+
+/* 말하는 사람 색: 왼쪽 아래 구석에서 물감처럼 번짐. 그림은 tools/vn-stain.py가 만듦 */
+.px-glow{position:absolute;inset:0;pointer-events:none;background:left bottom/100% 100% no-repeat;opacity:0;transition:opacity .3s ease}
+.px-glow[data-who=T01]{background-image:url('/ui/vn-stain-T01.webp')}
+.px-glow[data-who=T02]{background-image:url('/ui/vn-stain-T02.webp')}
+.px-glow[data-who=T03]{background-image:url('/ui/vn-stain-T03.webp')}
+.px-glow[data-who=T20]{background-image:url('/ui/vn-stain-T20.webp')}
+.px-glow[data-who=other]{background-image:url('/ui/vn-stain-other.webp')}
+.px-glow[data-on=full]{opacity:1}
+.px-glow[data-on=half]{opacity:.5}
+@media (prefers-reduced-motion:reduce){.px-glow{transition:none}}
+
+/* 월말 평가의 버튼: 테두리 상자 대신 색 면. 실행은 보라 + 얇은 밝은 윗면 */
+.vn.sl.vn-cinema.eval-cinema .sl-base .sl-controls button,
+.vn.sl.vn-cinema.eval-cinema .sl-base .vn-chwrap :is(.evs-primary,.evs-secondary){
+  border:0;border-radius:0;clip-path:var(--px-step);background:rgb(42 28 82/.82);box-shadow:none;
+  color:#fff;font:400 var(--px-ui,18px)/1.2 var(--px-font);text-shadow:1.5px 1.5px 0 var(--px-ink)
+}
+.vn.sl.vn-cinema.eval-cinema .sl-base .vn-chwrap .evs-primary{background:var(--px-pick-bg);box-shadow:inset 0 2px 0 var(--px-pick-edge)}
+.vn.sl.vn-cinema.eval-cinema .sl-base .vn-chwrap :is(.evs-bar,.evs-details,.evs-stamp){border-radius:0;clip-path:var(--px-step)}
+.vn.sl.vn-cinema.eval-cinema .sl-base :is(.sl-controls,.vn-chwrap) button:focus-visible{outline:2px solid var(--px-pick-edge);outline-offset:-6px}
