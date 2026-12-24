@@ -4,12 +4,18 @@ import TEXT from '../../data/home-a.json';
 import { cardTitle } from '../core/hand';
 import type { GameState } from '../core/model';
 import { offerCards, offerState } from '../core/post';
-import { urgentChipAsks, inPlan } from '../core/urgent-link';
+import { acceptUrgent, urgentCardsHere, urgentChipAsks, urgentTodayLine, inPlan } from '../core/urgent-link';
+import { R } from '../game';
+type Run = (f: (s: GameState) => unknown) => void;
 import { WeekPost } from './WeekBlocks';
 
-export interface HomeChip { key: string; kind: 'talk' | 'post'; label: string; /** 해가 지나가는 화면의 좁은 윗줄용 */ short: string; room?: string; open: () => void }
+export interface HomeChip { key: string; kind: 'talk' | 'post' | 'card'; label: string; /** 해가 지나가는 화면의 좁은 윗줄용 */ short: string; room?: string; open: () => void }
 
-export function useHomeChips(s: GameState, goRoom: (room: string) => void): HomeChip[] {
+/** DEC-235 하루 화면의 작은 한 줄(오늘 일정 전 30분). 없으면 ''. */
+export const urgentLine = (s: GameState) => urgentTodayLine(s, R);
+
+/** run을 주면 LINK 없이 들어주는 급한 카드의 「들어주기」 칩도 함께(HOME은 대표 카드가 맡음). */
+export function useHomeChips(s: GameState, goRoom: (room: string) => void, run?: Run): HomeChip[] {
   const openPost = useContext(WeekPost); // POST가 잠긴 때는 없음
   const talks: HomeChip[] = urgentChipAsks(s).map((t) => {
     const who = t.room === 'ceo' ? TEXT.urgent.ceo : s.members.find((m) => m.id === t.room)?.name.slice(1) ?? '';
@@ -23,5 +29,9 @@ export function useHomeChips(s: GameState, goRoom: (room: string) => void): Home
   const first = offers[0];
   const posts: HomeChip[] = first ? [{ key: 'post', kind: 'post', open: () => openPost!(first.uid), short: TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)),
     label: offers.length === 1 ? TEXT.urgent.chipPost.replace('{제목}', cardTitle(first)) : TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)) }] : [];
-  return [...talks, ...posts];
+  const cards: HomeChip[] = !run ? [] : urgentCardsHere(s, R).slice(0, 2).map((c) => {
+    const label = TEXT.urgent.listenChip.replace('{제목}', cardTitle(c));
+    return { key: 'card:' + c.uid, kind: 'card', label, short: label, open: () => run((x) => { acceptUrgent(x, R, c.uid); }) };
+  });
+  return [...talks, ...cards, ...posts];
 }

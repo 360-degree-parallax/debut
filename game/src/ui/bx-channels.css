@@ -1,27 +1,5 @@
 .pane-chat { --bx-accent: #ffca35; }
 .pane-news.post { --bx-accent: #1649ce; }
-.wrap.app .home-a .photo-home{
- background:linear-gradient(#160d28a8,transparent 29%,transparent 48%,#160d28ed),var(--ph-art) center var(--ph-y,41%)/cover;
-}
-.wrap.app .home-a .photo-home .ph-top .ph-glass{
- background:color-mix(in srgb,var(--fl-plum) 79%,transparent);color:white;
- border:1px solid #ffffff52;box-shadow:0 3px 12px #21143732;backdrop-filter:blur(8px)
-}
-.wrap.app .home-a .photo-home .ph-top .ph-wallet *{color:white}
-.wrap.app .home-a .photo-home .ph-task b{font-size:1.35em}
-.wrap.app .home-a .photo-home .ph-stamina span{background:none;text-shadow:0 1px 4px #160f28}
-.wrap.app .home-a .photo-home .ph-dock .ph-glass{
- background:color-mix(in srgb,var(--fl-plum) 84%,transparent);
- color:white;border:1px solid #ffffff40;border-radius:12px;backdrop-filter:blur(6px)
-}
-.wrap.app .home-a .photo-home .ph-dock .ph-glass button+button:before{background:#ffffff45}
-.wrap.app .home-a .photo-home .ph-dock button.ph-start.mainbtn.go:not(:disabled){
- background:linear-gradient(105deg,#8955e2,var(--fl-violet));border-radius:12px;color:white;
- box-shadow:inset 0 0 0 1px #ffffff50,0 5px 18px #190b3a55
-}
-.wrap.app .home-a .photo-home .ph-dock button.ph-start.mainbtn.go:disabled{
- background:var(--fl-disabled-bg);color:var(--fl-disabled-ink)
-}
 .wrap.app .studio .week-a-overview .wa-grid.wk-grid .wg-row button.wa-slot.empty:not(.fixed){
  background:color-mix(in srgb,var(--fl-lilac) 14%,var(--fl-pearl));
  color:var(--fl-plum);border:1px dashed #bda3d9
@@ -172,8 +150,8 @@
 }
 .wrap.app .pane-chat.chat .chat-log .brow .bub.me{background:#e4d7ff;border-color:#d5c2fb;border-radius:16px 5px 16px 16px}
 .wrap.app .pane-chat.chat .brow .bub .txt{color:var(--lk-ink);line-height:1.5}
-.wrap.app .pane-chat.chat .chat-opts{background:var(--lk-paper)}
-.wrap.app .pane-chat.chat button.chat-opt{color:var(--lk-ink);background:white;border:1px solid #d7c7f2;border-radius:12px}
+.wrap.app .pane-chat.chat .chat-opts{background:transparent}
+.wrap.app .pane-chat.chat button.chat-opt{color:#f6f1ff;background:#3a2a72;border:1px solid #a98ce8;border-radius:12px}
 .wrap.app .pane-chat.chat button.chat-opt[aria-pressed=true]{color:white;background:var(--fl-violet)}
 @media (orientation:landscape) and (min-width:600px){
  .wrap.app .pane-chat.lk-wide .lk-split:not(.lk-first-contact .lk-split){grid-template-columns:38% minmax(0,1fr)}
@@ -225,6 +203,5 @@
 .wrap.app .notebook.nb .nb-body:has(.op-seg){display:block;overflow:auto}
 .wrap.app .notebook.nb .nb-body .nb-task:has(.op-seg){display:grid;grid-template-columns:20% minmax(0,1fr);gap:10px}
 .wrap.app .notebook.nb .nb-task>.op-seg~*{grid-column:2}
-.wrap.app .home-a .photo-home .ph-top .ph-icon svg{color:white;stroke:currentColor}
 .wrap.app .store146 .store-grid nav{height:44px;min-height:44px}
 .wrap.app .store146 .store-grid nav .sh-sec button{min-height:44px}

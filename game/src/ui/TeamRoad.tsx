@@ -24,6 +24,8 @@ import { TEAM, cardArt, fill, weekRises, type TeamNav } from './team-view';
 import { roadGroups, type RoadGroup } from './team-road-groups';
 import { scenePlace } from './chapter';
 import { FINALE, fullTeam } from '../core/finale';
+import { noRoad, noScripts } from './empty-state';
+import { EmptyPreview } from './EmptyPreview';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const T = TEAM.road;
@@ -31,7 +33,7 @@ const T = TEAM.road;
 /** 길 위의 카드 자리(px 단위 비율): 두 줄로 번갈아, 조금씩 기울여 */
 const TILT = [-2.5, 2, 1.5, -2, 2.5, -1.5];
 
-export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
+export function TeamPath({ s, nav, home }: { s: GameState; nav: TeamNav; home: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const cards = useMemo(() => roadGroups(s), [s.book?.seen.length, s.day]);
   const g = todayGoal(s, R);
@@ -51,8 +53,7 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
         <button class="t1-chip" data-team-scripts onClick={() => nav.go('scripts')}>{T.scripts}</button>
         <button class="t1-chip" data-team-works onClick={() => nav.go('works')}>{T.works}</button>
       </div>
-      {!cards.length && <p class="t1-empty">{T.empty}</p>}
-      <div class="t1-path" ref={box} data-scroll="path">
+      {noRoad(s) ? <EmptyPreview kind="road" go={home} /> : <div class="t1-path" ref={box} data-scroll="path">
         <div class="t1-track" style={{ '--n': count } as never}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d={wave(count)} fill="none" vector-effect="non-scaling-stroke" />
@@ -73,7 +74,7 @@ export function TeamPath({ s, nav }: { s: GameState; nav: TeamNav }) {
             <span><small>{T.next}</small>{!debuted && g.name.includes('데뷔') ? T.nextDebut : g.name}<b>{clock.skillLeft > 0 ? fill(T.days, { n: clock.skillLeft }) : TEAM.members.today}</b></span>
           </div>}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -146,7 +147,8 @@ export function TeamRecords({ s, run, openWeek, openPost }: { s: GameState; run:
   </div>;
 }
 
-export function TeamScripts({ s, run }: { s: GameState; run: Run }) {
+export function TeamScripts({ s, run, nav, home }: { s: GameState; run: Run; nav: TeamNav; home: () => void }) {
+  if (noScripts(s)) return <EmptyPreview kind="scene" go={home} back={nav.back} />;
   return <div class="t1-scroll nb-body t1-old" data-scroll="scripts">
     <h2>{T.scripts}</h2>
     {(s.oneSong?.done || availableSong(s, R)) && <OneSong s={s} run={run} />}

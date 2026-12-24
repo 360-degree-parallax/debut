@@ -3,6 +3,7 @@
 // 좋아함 · 싫어함은 처음엔 숨김 — 선물 반응 · 채팅 힌트로 알아낸 것만 st.bonds.known에 적고 화면에 보인다.
 // 값은 config/rules.json profile(가안), 글은 data/bonds.json(가안).
 import bondsJson from '../../data/bonds.json';
+import PARTY from '../../data/birthday.json';
 import type { Rules } from './config';
 import { buildEvent } from './effects';
 import { applyEvent } from './events';
@@ -15,6 +16,7 @@ import { roleWords } from './team';
 
 export interface ProfileRules {
   calendar: { startMonth: number; startDay: number; yearDays: number };
+  midnight: { countMs: number; exactMs: number; autoMs: number };
   birthday: { fanCafeAfterDebut: boolean };
   gift: {
     cost: number; perDay: number; sameMemberDays: number;
@@ -30,6 +32,8 @@ export interface BondState {
   birthdays: Record<string, number>;
   /** 선물 기록(최근 것만) */
   gifts: { day: number; member: string; tag: string; r: -1 | 0 | 1 }[];
+  /** 생일 「열두 시 정각」(DEC-232, birthday.ts) */
+  party?: import('./birthday').PartyState;
 }
 
 const T = bondsJson as unknown as {
@@ -87,9 +91,11 @@ export function birthdayMorning(st: GameState, R: Rules, fan?: (st: GameState, i
   for (const id of birthdaysToday(st, R)) {
     if (b.birthdays[id] === year) continue;
     b.birthdays[id] = year;
-    forceIncident(st, 'birthday', [id]);
+    // 자정에 이미 보낸 해는 단톡 사건을 열지 않음(이중 보상 금지, DEC-232)
+    const sent = b.party?.id === id && b.party.year === year && !!b.party.sent;
+    if (!sent) forceIncident(st, 'birthday', [id]);
     const name = st.members.find((m) => m.id === id)?.name ?? '';
-    lines.push(fill(T.birthday.brief, { 이름: name, 날짜: dateText(month, date) }));
+    lines.push(fill(sent ? PARTY.ui.brief : T.birthday.brief, { 이름: name, 날짜: dateText(month, date) }));
     const posted = typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
     if (fan && (posted || !P(R).birthday.fanCafeAfterDebut)) {
       fan(st, id, fill(T.birthday.fanPhoto, { 이름: name }), fill(pickBy(T.birthday.fanPost, `${id}|${year}`), { 이름: name }));

@@ -1,7 +1,8 @@
 import { GroupLevel } from './GroupLevel';
-import {PhotoHome} from './PhotoHome';
+import {SunHome} from './SunHome';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
+import { takeReturn } from './return-nav';
 import { Sheet as ModalSheet, Notice } from './kit';
 // 첫 팀의 주간표는 HOME 06, 다른 편성과 손패는 기존 홈 A를 쓴다.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
@@ -29,7 +30,7 @@ import { paidMode } from './edition-store';
 
 import './home.css';
 import {headerLevel,weekTitle} from './week-header';
-import { useHomeChips } from './home-chips';
+import { useHomeChips, urgentLine } from './home-chips';
 
 export function ChatChip() {
   return paidMode() ? null : <Tickets />; // 유료판은 대화권이 없음(DEC-189 · 182)
@@ -127,7 +128,7 @@ export function HeroCard({ hero, onOpen }: { hero: HeroView; onOpen: () => void 
     <b>{hero.title}</b>
     {hero.info&&<span class="hm-proposal-info">{hero.info}</span>}
     {hero.net&&<span class="hm-proposal-value">{hero.net}</span>}
-    <i aria-label={HT.detail.put}><Ico d={ICON.arrow}/></i>
+    <i aria-label={hero.urgent?HT.urgent.listen:HT.detail.put}><Ico d={ICON.arrow}/></i>
   </button>;
   const live = hero.kind === 'incident';
   return (
@@ -288,18 +289,18 @@ export function HomeScreen(p: HomeScreenProps) {
     <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
     {p.weekly&&<button class="btn-primary" onClick={()=>{setSheet(null);setView({t:'weekly'})}}>주간 일정 보기　›</button>}
   </Sheet>:sheet === 'put' ? (
-      <Sheet night label={dropAsk?.title ?? HT.confirm.title} onClose={() => setSheet(null)}>
-        <p class="hm-confirm" data-confirm-put>{err || p.problem(hero) || (dropAsk ? dropAsk.body : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
+      <Sheet night label={dropAsk?.title ?? (hero.urgent ? HT.urgent.listenTitle : HT.confirm.title)} onClose={() => setSheet(null)}>
+        <p class="hm-confirm" data-confirm-put>{err || p.problem(hero) || (dropAsk ? dropAsk.body : hero.urgent ? hero.urgent : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
         <div class="hm-confirm-acts">
           <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{dropAsk?.cancel ?? HT.confirm.cancel}</button>
-          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? HT.confirm.ok}</button>
+          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? (hero.urgent ? HT.urgent.listen : HT.confirm.ok)}</button>
         </div>
       </Sheet>
     ) : null;
 
   let body: ComponentChildren;
   if (view?.t === 'weekly') {
-    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else back()}}>{p.weekly?.(view.half)}</Detail>;
+    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else{back();takeReturn('weekly')}}}>{p.weekly?.(view.half)}</Detail>;
   } else if (view?.t === 'mail') {
     const m = s.inbox.find((x) => x.id === view.id);
     const review = m && reviewMail(s,m);
@@ -314,7 +315,7 @@ export function HomeScreen(p: HomeScreenProps) {
     const weekly=()=>setView({t:'weekly'});
     const main=p.cameraRequest?{key:'camera',label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
       hero.kind==='offer'||hero.kind==='incident'?{key:hero.key,kind:hero.kind==='offer'?'card':'incident',label:(hero.kind==='offer'?[hero.title,hero.info,hero.stamp.split(' · ').at(-1)]:[hero.stamp,hero.title]).filter(Boolean).join(' · '),open:openHero}:undefined;
-    body=<PhotoHome s={s} slots={slots} weekly={weekly} run={run} month={()=>p.onNote(true)} chips={main?[...chips,main]:chips}
+    body=<SunHome s={s} slots={slots} weekly={weekly} run={run} goRoom={p.goRoom} month={()=>p.onNote(true)} chips={main?[...chips,main]:chips}
       label={p.cta.label}
       disabled={p.cta.disabled} proceed={p.cta.toWeekly?weekly:p.cta.onClick??weekly}/>;
   } else {
@@ -323,6 +324,7 @@ export function HomeScreen(p: HomeScreenProps) {
 
         <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           <GroupLevel s={s}/>
+          {!!urgentLine(s)&&<p class="hm-half" data-half-line role="status">{urgentLine(s)}</p>}
           <RewardNotice s={s} />
           {chips.length>0&&<ul class="hm-chips">{chips.map(c=><li key={c.key}><button type="button" data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}</ul>}
           {p.top}

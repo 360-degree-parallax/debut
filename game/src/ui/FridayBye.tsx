@@ -7,6 +7,7 @@ import type {GameState} from '../core/model';
 import {advanceBye,answerStay,byeScenes,nextWeekMemo,stayStory,topGain,weekSummary,type FridayByeState,type StayOption} from '../core/friday-bye';
 import {given} from '../core/talk';
 import {hasArt} from '../art';
+import {dress} from './wear';
 import {cssUrl,portraitUrl} from './Face';
 import {memberColor} from './vn-logic';
 import {relFxPlan,type RelFxPlan} from './rel-fx';
@@ -19,7 +20,7 @@ import './friday-bye.css';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
 const CODE:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
-export const byeArt=(id:string,face:string)=>`roster/pixel/vn-v21/${CODE[id]}-${face}.webp`;
+export const byeArt=(id:string,face:string)=>dress(`roster/pixel/vn-v21/${CODE[id]}-${face}.webp`);
 const ROOM='scene/portrait/practice-room.webp',SMALL='scene/portrait/practice-small-night.webp';
 const color=(id:string)=>memberColor(id)?.bg??'#9B7BF0';
 const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;

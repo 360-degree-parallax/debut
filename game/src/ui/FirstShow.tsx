@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { FirstChart } from '../core/activity';
 import { prefersReduced } from './fx-core';
 import { firstShowRenderer } from './first-show-render';
+import { playCrowd } from './crowd';
 import { playJingle } from './jingle';
 import type { JingleName } from './jingle-map';
 import { takeArt } from './new-art';
@@ -108,6 +109,8 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
         const cue = cues[kind][index];
         if (cue && t >= cue[0]) {
           playJingle(cue[1], audio.signal);
+          if (cue[1] === 'first-place') playCrowd('win', audio.signal);
+          if (cue[1] === 'debut-fanfare') playCrowd('mid', audio.signal);
           index++;
         }
         frame = requestAnimationFrame(tick);

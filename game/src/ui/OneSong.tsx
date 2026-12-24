@@ -7,6 +7,7 @@ import {useBack} from './navigation';
 import {SongTicket} from './SongTicket';
 import {StageScene} from './Finale';
 import {FINALE} from '../core/finale';
+import {useSceneMusic} from './scene-music';
 
 const speakers:Record<string,string>={나:'manager',대표:'ceo',남도하:'T03',안준희:'T20',진태건:'T02',표승재:'T01'};
 type Props={s:GameState;run:(f:(x:GameState)=>unknown)=>void};
@@ -14,6 +15,7 @@ export function OneSong({s,run,leave}:Props & {leave?:()=>void}){
   const [reading,setReading]=useState<Bookmark|undefined>(()=>leave?bookmark(s):undefined);
   const [choose,setChoose]=useState(false);
   const saved=bookmark(s);
+  useSceneMusic(!reading?null:songLines(reading)[reading.page]?.place==='객석'?'song-seat':'song-read');
   const close=()=>{setReading(undefined);setChoose(false);leave?.()};
   useBack('note',reading||choose?close:undefined,3);
   // 완독한 뒤에는 다른 관람 위치를 골라도 첫 독서의 기록을 그대로 둔다.
@@ -41,7 +43,7 @@ export function OneSong({s,run,leave}:Props & {leave?:()=>void}){
   const lines:VnLine[]=rows.map(({name,text,place})=>({
     who:speakers[name]??name,name,text,speakerphone:name==='진태건'&&place==='공연 사흘 전'
   }));
-  return <VnStage key={reading.seat??'opening'} modal book={false} class="one-song" state={s}
+  return <VnStage key={reading.seat??'opening'} modal book={false} class="one-song" state={s} fixedOutfit="concert"
     attrs={{'data-song':reading.seat??'opening'}} chapter={title+' · '+here.place} bg={here.place==='무대 옆'?FINALE.art.road:here.bg}
     scenery={here.place==='객석'?<StageScene s={s}/>:undefined}
     label={title} lines={lines} initialStep={reading.page} onStep={page=>show({...reading,page})}

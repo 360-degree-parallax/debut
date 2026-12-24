@@ -138,7 +138,7 @@ it('밝히기: 월 · 화 · 목만, 해내면 없고, 한 번 닫으면 그날�
   expect(lightsCoach(s)).toBeNull();
   to(s, 1, 'night');
   expect(lightsCoach(s)?.target).toContain('.lkx-answer-row');
-  expect(lightsCoach(s)?.way2.map((x) => x.way)).toEqual([true, true]);
+  expect(lightsCoach(s)?.way2.map((x) => x.way)).toEqual([true, true, true, true]);
   answer(s);
   expect(lightsCoach(s)).toBeNull();
   to(s, 2, 'morning');

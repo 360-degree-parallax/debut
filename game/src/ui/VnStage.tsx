@@ -26,6 +26,9 @@ import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
+import { tintBgm } from './bgm';
+import { playSign } from './member-sign';
+import { TINT0, nextTint } from './scene-tint';
 import { play } from './sfx';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
@@ -78,6 +81,8 @@ export interface VnStageProps {
   attrs?: Record<string, string>;
   /** 창 모양(.modal 클래스를 같이 달아 예전 검사 선택자 유지) */
   modal?: 'wide' | 'urgent' | boolean;
+  /** DEC-234: 옷이 정해진 장면 id(data/wardrobe.json fixed). 있으면 입힌 옷을 쓰지 않음 */
+  fixedOutfit?: string;
   /** 루트 안 덧씌움(프로필 카드 등) */
   children?: ComponentChildren;
 }
@@ -102,8 +107,8 @@ const ICON = {
 const Icon = (p: { d: string }) => <svg class="vn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={p.d}/></svg>;
 
 /** 무대에 선 사람 한 명: 상반신 클로즈업, 없으면 얼굴 그림. 일러스트 큰 그림은 쓰지 않음 */
-function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
-  const b = lineBust(p.who, p.mood);
+function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf>; fixedOutfit?: string }) {
+  const b = lineBust(p.who, p.mood, p.fixedOutfit);
   const body = p.cast ? (p.cast.kind === 'member' ? faceArt(p.cast.id) : npcBodyPath(p.cast.id)) : '';
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
@@ -190,10 +195,21 @@ export function VnStage(p: VnStageProps) {
   useEffect(() => {
     if (!relFx) return;
     // 소리는 기존 relUp · relDown 하나. 값 변화 감시(sfx-watch)보다 먼저 내서 겹치지 않게 함
-    const sound = setTimeout(() => play(relFx.dir === 'up' ? 'relUp' : 'relDown'), 0);
+    const sound = setTimeout(() => { play(relFx.dir === 'up' ? 'relUp' : 'relDown'); if (relFx.big && relFx.dir === 'up') playSign(relFx.id, 750); }, 0);
     const end = setTimeout(() => setRelFx(null), relFx.big ? REL_FX_MS.big : REL_FX_MS.small);
     return () => { clearTimeout(sound); clearTimeout(end); };
   }, [relFx]);
+  // 장면 안에서 변하는 음악: 새로 읽은 멤버 대사의 표정 · 공개된 관계 변화만 따라감(되돌아가 읽을 때는 그대로)
+  const tint = useRef({ ...TINT0, at: -1 });
+  useEffect(() => {
+    if (idx <= tint.current.at || !cur) return;
+    const said = !!cur.who && /^T\d/.test(cur.who) && !cur.kind;
+    const plan = showResult && idx >= born.current ? relFxPlan(step.flatMap((l) => (l.kind === 'result' ? l.rel ?? [] : []))) : null;
+    const next = said || plan ? nextTint(tint.current, { mood: said ? lineMood(cur.who, cur.text, cur.mood) : undefined, rel: plan?.dir }) : tint.current;
+    tint.current = { ...next, at: idx };
+    tintBgm(next.tint);
+  }, [idx, steps.length]);
+  useEffect(() => () => tintBgm(null), []);
   const relNow = relFx && relFx.at === idx && !artOnly && tab === null && !hold.paused ? relFx : null;
   const relBig = !!relNow?.big;
   const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };
@@ -418,7 +434,7 @@ export function VnStage(p: VnStageProps) {
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
-            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil"/>

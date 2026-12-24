@@ -34,7 +34,7 @@ import {pruneLeft} from './leave-jobs';
 import { prepBlock,recordPrep } from './ending';
 export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
-type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string; duo?:{with:string;video?:true} };
+type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string; duo?:{with:string;video?:true}; urgentHalf?:boolean };
 type CheckIn={cameraPlan?:boolean;cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
 export type StudioState = {
   duo?:{id:string;day:number;uid:string};
@@ -86,11 +86,12 @@ export function proposals(s:GameState,R:Rules){
   const stage2=debtStage(s)===2;
   const reserved=reservedDays(s),week=Math.floor(s.day/7),linked=linkBooked(s);
   // 다음 주에 잡아 둔 제안은 이번 주 목록에 다시 나오지 않음(DEC-200)
-  return (s.hand?.cards??[]).filter(c=>c.expires>=s.day&&!linked.has(c.uid)&&!(Math.floor((reserved.get(c.uid)??-1)/7)>week)).map(c=>({
+  // 급한 일은 일정 칸에 넣지 않음(DEC-235, urgent-link.ts acceptUrgent)
+  return (s.hand?.cards??[]).filter(c=>c.kind!=='urgent'&&c.expires>=s.day&&!linked.has(c.uid)&&!(Math.floor((reserved.get(c.uid)??-1)/7)>week)).map(c=>({
     title:cardTitle(c),reason:c.reason,days:c.expires-s.day,
     paid:stage2&&R.pressure.paidTasks.includes(c.task),                       // DEC-128: 대표가 잡아 온 돈 되는 일
-    urgent:c.kind==='urgent'||(stage2&&R.pressure.paidTasks.includes(c.task)), // 급함 표시(DEC-128 돈 되는 일 · 급한 일)
-    door:c.kind!=='urgent'&&doorTask(c.task),                                  // DEC-129 ③ 문이 여는 섭외
+    urgent:stage2&&R.pressure.paidTasks.includes(c.task),                     // 급함 표시(DEC-128 돈 되는 일)
+    door:doorTask(c.task),                                                    // DEC-129 ③ 문이 여는 섭외
     client:clientLevel(s,R,c.task),                                            // DEC-129 ③ 단골 등급(0 = 처음)
     job:{task:c.task,approach:forcedApproach(s,c.task)??defaultApproach(s,c.task,c.approach,R)??'',members:[...c.members],card:c.uid} as Job
   }));
@@ -486,6 +487,12 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
 import {rehearsal} from './call-work';
 export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   const w=s.studio;
+  // DEC-235 일정 전 30분: 영수증만(면담 등 목표 · 부탁 판정용). 다른 멤버의 동시 활동 · 정산 없음
+  if(r.order.urgentHalf){
+    if(w&&w.week===weekNo(s)&&!w.receipts.some(x=>x.id===r.event.id))
+      w.receipts.push({parallel:{},minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note:'',urgentHalf:true});
+    return;
+  }
   if(!w||w.started!==s.day||w.receipts.some(x=>x.id===r.event.id))return;
   const d=studioDay(s),c=route(w);
   const parallel:Record<string,Mode>={};
@@ -499,7 +506,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
     else if(w.goal===0&&d===2&&c<0)note='네 명 합동 촬영 완료';
   }
   const camera=w.checkIn?.cameraRow;
-  if(s.day===2&&s.firstWeek08?.day3&&camera!==undefined&&w.receipts.filter(x=>x.day===s.day).length===camera){
+  if(s.day===2&&s.firstWeek08?.day3&&camera!==undefined&&w.receipts.filter(x=>x.day===s.day&&!x.urgentHalf).length===camera){
     s.firstWeek08.video=w.checkIn?.answer==='yes'&& !['fail','botch'].includes(r.roll.grade);
     if(s.firstWeek08.video)note='네 명이 함께 나온 연습 영상';
     else if(w.checkIn?.answer==='yes'&&tutCond(s,R,'extra')){

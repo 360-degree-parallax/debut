@@ -1,6 +1,6 @@
 {
   "status": "가안",
-  "source": "2026-12-13 DEBUT 오리지널 12곡 + 2026-12-14 추가 14곡 + 멤버 테마 4곡(member-* 상황, 멤버 개인 장면에서만) · 상황마다 앞 곡이 기본, 날마다 후보를 돌려 씀 · 장면 배정과 음량 청취 검토용",
+  "source": "DEC-245 · 251 · 252 · 2026-12-24 배경음 21곡(1차 6곡 tracks.py · 2차 10곡 tracks2.py · 졸업곡 · 생일곡과 장면용 변형 tracks3.py) · 상황마다 한 곡 · member-* 는 멤버 개인 장면에서만",
   "volume": 0.25,
   "fadeMs": 700,
   "fallback": [
@@ -12,88 +12,91 @@
       "title"
     ],
     "home": [
-      "home",
-      "morning-studio"
+      "home"
     ],
     "practice": [
-      "practice",
-      "rival-stage"
+      "practice"
     ],
     "rest": [
-      "rest",
-      "bench-bossa",
-      "stair-comedy"
+      "rest"
     ],
     "field": [
-      "field",
-      "busking",
-      "cafe-jazz"
+      "field"
     ],
     "meeting": [
-      "meeting",
-      "strategy"
+      "meeting"
     ],
     "report": [
-      "report",
-      "deadline"
+      "report"
     ],
     "night": [
-      "night",
-      "late-message",
-      "rainy-dorm",
-      "rooftop-sunset"
+      "night"
     ],
     "call": [
-      "call",
-      "first-audition"
+      "call"
     ],
     "tense": [
-      "tense",
-      "empty-hall"
+      "tense"
     ],
     "evaluation": [
       "evaluation"
     ],
     "stage": [
-      "stage",
-      "encore"
+      "stage"
+    ],
+    "graduation": [
+      "graduation"
+    ],
+    "birthday-T01": [
+      "birthday-seungjae"
+    ],
+    "birthday-T02": [
+      "birthday-taegeon"
+    ],
+    "birthday-T03": [
+      "birthday-doha"
+    ],
+    "birthday-T20": [
+      "birthday-junhee"
     ],
     "member-T01": ["theme-seungjae"],
     "member-T02": ["theme-taegeon"],
     "member-T03": ["theme-doha"],
     "member-T20": ["theme-junhee"]
   },
+  "scenes": {
+    "show-seat": "field", "show-locker": "tense", "show-backstage": "evaluation", "show-live": "stage", "show-pick": "stage", "show-cut": "stage", "show-board": "report", "show-article": "title", "show-done": "report",
+    "rank-draw": "evaluation", "rank-win": "title", "rank-encore": "stage", "rank-lose": "report",
+    "act-settle": "report", "act-award": "stage", "act-release": "title", "act-fansign": "rest",
+    "concert-song": "stage", "concert-call": "evaluation", "concert-greet": "title", "concert-high": "title", "concert-mid": "night", "concert-low": "night", "concert-cancelled": "tense",
+    "sports-invite": "meeting", "sports-live": "practice", "sports-result": "field",
+    "masked-offer": "meeting", "masked-record": "stage", "masked-leak": "tense", "masked-air": "rest",
+    "exit-talk": "night", "exit-leave": "night", "exit-stay": "title",
+    "year": "title", "grad-road": "title", "grad-stage": "graduation", "grad-photo": "graduation", "grad-date": "night",
+    "song-seat": "stage", "song-read": "night"
+  },
   "memberThemes": { "T01": "member-T01", "T02": "member-T02", "T03": "member-T03", "T20": "member-T20" },
   "loops": {
-    "call": { "ogg": { "samples": 4576865, "rate": 44100 } },
-    "evaluation": { "ogg": { "samples": 4141565, "rate": 44100 } },
-    "field": { "ogg": { "samples": 4495858, "rate": 44100 } },
-    "home": { "ogg": { "samples": 4932350, "rate": 44100 } },
-    "meeting": { "ogg": { "samples": 4164197, "rate": 44100 } },
-    "night": { "ogg": { "samples": 3848727, "rate": 44100 } },
-    "practice": { "ogg": { "samples": 4097032, "rate": 44100 } },
-    "report": { "ogg": { "samples": 3528000, "rate": 44100 } },
-    "rest": { "ogg": { "samples": 4379586, "rate": 44100 } },
-    "stage": { "ogg": { "samples": 3848727, "rate": 44100 } },
-    "tense": { "ogg": { "samples": 4495858, "rate": 44100 } },
-    "title": { "ogg": { "samples": 4130341, "rate": 44100 } },
-    "morning-studio": { "ogg": { "samples": 4884923, "rate": 44100 } },
-    "bench-bossa": { "ogg": { "samples": 3763200, "rate": 44100 } },
-    "stair-comedy": { "ogg": { "samples": 5131636, "rate": 44100 } },
-    "rooftop-sunset": { "ogg": { "samples": 4704000, "rate": 44100 } },
-    "empty-hall": { "ogg": { "samples": 4233600, "rate": 44100 } },
-    "rainy-dorm": { "ogg": { "samples": 5131636, "rate": 44100 } },
-    "rival-stage": { "ogg": { "samples": 4704000, "rate": 44100 } },
-    "deadline": { "ogg": { "samples": 4233600, "rate": 44100 } },
-    "cafe-jazz": { "ogg": { "samples": 3528000, "rate": 44100 } },
-    "first-audition": { "ogg": { "samples": 4456421, "rate": 44100 } },
-    "strategy": { "ogg": { "samples": 4618473, "rate": 44100 } },
-    "encore": { "ogg": { "samples": 5292000, "rate": 44100 } },
-    "late-message": { "ogg": { "samples": 5292000, "rate": 44100 } },
-    "busking": { "ogg": { "samples": 4536000, "rate": 44100 } },
-    "theme-seungjae": { "ogg": { "samples": 3848727, "rate": 44100 } },
-    "theme-taegeon": { "ogg": { "samples": 3528000, "rate": 44100 } },
-    "theme-doha": { "ogg": { "samples": 4032000, "rate": 44100 } },
-    "theme-junhee": { "ogg": { "samples": 4032000, "rate": 44100 } }
+    "call": { "ogg": { "samples": 4209365, "rate": 44100 } },
+    "evaluation": { "ogg": { "samples": 4801341, "rate": 44100 } },
+    "field": { "ogg": { "samples": 4080373, "rate": 44100 } },
+    "home": { "ogg": { "samples": 4451312, "rate": 44100 } },
+    "meeting": { "ogg": { "samples": 4243588, "rate": 44100 } },
+    "night": { "ogg": { "samples": 5064936, "rate": 44100 } },
+    "practice": { "ogg": { "samples": 4543352, "rate": 44100 } },
+    "report": { "ogg": { "samples": 3939698, "rate": 44100 } },
+    "rest": { "ogg": { "samples": 3876676, "rate": 44100 } },
+    "stage": { "ogg": { "samples": 5126265, "rate": 44100 } },
+    "tense": { "ogg": { "samples": 5186324, "rate": 44100 } },
+    "title": { "ogg": { "samples": 5560374, "rate": 44100 } },
+    "graduation": { "ogg": { "samples": 7501013, "rate": 44100 } },
+    "birthday-seungjae": { "ogg": { "samples": 3400019, "rate": 44100 } },
+    "birthday-taegeon": { "ogg": { "samples": 3400019, "rate": 44100 } },
+    "birthday-doha": { "ogg": { "samples": 3400019, "rate": 44100 } },
+    "birthday-junhee": { "ogg": { "samples": 3400019, "rate": 44100 } },
+    "theme-seungjae": { "ogg": { "samples": 4086994, "rate": 44100 } },
+    "theme-taegeon": { "ogg": { "samples": 4409387, "rate": 44100 } },
+    "theme-doha": { "ogg": { "samples": 4801341, "rate": 44100 } },
+    "theme-junhee": { "ogg": { "samples": 3658265, "rate": 44100 } }
   }
 }

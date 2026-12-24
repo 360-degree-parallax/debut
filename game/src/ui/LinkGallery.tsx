@@ -5,9 +5,9 @@ import type { ComponentChildren } from 'preact';
 import { CHAT } from '../core/chat';
 import { toggleHeart } from '../core/gallery';
 import type { GameState } from '../core/model';
-import { portraitUrl } from './Face';
+import { cssUrl, portraitUrl } from './Face';
 import {requestShell} from './shell-nav';
-import { homePhoto, setHomePhoto, galleryItems, syncGallery, type GalleryItem } from './gallery-defs';
+import { galleryItems, syncGallery, type GalleryItem } from './gallery-defs';
 import './link-gallery.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -16,7 +16,7 @@ const UI = CHAT.profiles.ui as unknown as Record<string, string>;
 /** 사진첩 한 장 그림(실패하면 글 대체) */
 function Shot({ it, fit, failed, fail }: { it: GalleryItem; fit: 'cover' | 'contain'; failed: boolean; fail: () => void }) {
   if (failed) return <span class="gl-fail" role="img" aria-label={it.title}>{UI.galleryFail}</span>;
-  return <img class={`gl-img ${fit}`} src={portraitUrl(it.image)} alt={it.title} draggable={false} decoding="async" onError={fail} />;
+  return <img class={`gl-img ${fit}`} src={portraitUrl(it.image)} alt={it.title} style={it.bg ? { background: cssUrl(it.bg) + ' center / cover' } : undefined} draggable={false} decoding="async" onError={fail} />;
 }
 
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
@@ -93,7 +93,6 @@ export function LinkAlbum({ s, run, who }: { s: GameState; run: Run; who?: strin
           </>}
       {cur && <Viewer it={cur} at={at} n={shown.length} go={go} close={() => setBig(null)} failed={failed.has(cur.id)} fail={() => fail(cur.id)}>
         <button type="button" class={`gl-heart${cur.heart ? ' on' : ''}`} aria-pressed={cur.heart} aria-label={cur.heart ? UI.galleryHeartOn : UI.galleryHeartOff} data-gl-heart onClick={() => run((x) => { toggleHeart(x, cur.id); })}>{cur.heart ? '♥' : '♡'}</button>
-        {!failed.has(cur.id) && <button type="button" class="gl-chip" aria-pressed={homePhoto(s).id === cur.id} onClick={() => { run((x) => setHomePhoto(x, cur.id)); }}>{homePhoto(s).id === cur.id ? '✓ HOME 사용 중' : 'HOME으로 지정'}</button>}
         {!failed.has(cur.id) && <LinkShare key={cur.id} s={s} run={run} share={{ kind: 'photo', id: cur.id }} title={cur.title} />}
       </Viewer>}
     </div>

@@ -29,7 +29,7 @@ import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManage
 import {ticketThread} from './core/day7';
 import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask, tutPick } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
-import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
+import { advance, dequeue, endDay, enqueue, finishAll, runUrgent, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
 import { chooseSettle, closeNotebook, openReport } from './core/notebook';
 import { submitReport } from './core/month-report';
@@ -88,6 +88,7 @@ function teamMorning(st: GameState) {
   if (conceptDue(st, R)) openConceptMeeting(st, R);
 }
 
+import { durationText } from './core/offer-card';
 import { savePracticeFocus, type Focus } from './core/week-blocks';
 import { jobLabel, gainsSince, dailyWeek, openDay, keepOffers } from './core/day-flow';
 import { dayJobs } from './core/week-grid';
@@ -183,7 +184,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute,
     work: { task: r.order.task, before: work, after: readWork(st, r.order, R) },
-    title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
+    title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : r.order.urgentHalf ? `일정 전 ${durationText(R.hand.urgentMinutes)} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
     approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes,
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
     ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}), ...(r.combo ? { combo: r.combo } : {}),
@@ -449,7 +450,7 @@ export const act = logged({
   pass: (st: GameState, id: string) => passCandidate(st, id, R),
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
-  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } else if (st.day < 7) openDay(st); startRun(st); chatPulse(st, R); },
+  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } else if (st.day < 7) openDay(st); runUrgent(st, R, hooks); startRun(st); chatPulse(st, R); },
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {
@@ -564,7 +565,7 @@ export const act = logged({
     approach: (st: GameState, slot: SlotId, approach: string, member?: string | null) => setApproach(st, slot, approach, R, member),
     clear: (st: GameState, slot: SlotId) => clearSlot(st, slot),
     reroll: (st: GameState) => reroll(st, R),
-    start: (st: GameState) => { if (st.day < 7) openDay(st); const e = startHandDay(st, R); chatPulse(st, R); return e; },
+    start: (st: GameState) => { if (st.day < 7) openDay(st); if (st.phase === 'morning' || st.phase === 'queue') runUrgent(st, R, hooks); const e = startHandDay(st, R); chatPulse(st, R); return e; },
     devRedraw: (st: GameState) => devRedraw(st, R),
     devUrgent: (st: GameState) => devUrgent(st, R),
   },

@@ -11,7 +11,8 @@ import type { GameState } from '../core/model';
 import { F, R } from '../game';
 import { jingleRecent } from './jingle';
 import { JINGLE_COVERS } from './jingle-map';
-import { playIfQuiet, type SfxName } from './sfx';
+import { playSign, senderOf } from './member-sign';
+import { play, playIfQuiet, type SfxName } from './sfx';
 
 /** 보이는 값만 모은 모양. 이름 그대로 화면에 나오는 것만. */
 export interface SfxSnap {
@@ -20,6 +21,7 @@ export interface SfxSnap {
   debuted: boolean; balance: number; reportDay: number; goals: number;
   levels: number; // 매니저 기술 단계 합
   linkOpen: boolean; mailOpen: boolean; ringing: boolean; alerts: Arrivals;
+  due?: number; // 가장 가까운 사건 기한까지 남은 게임 분(기한은 화면에 공개된 값)
   members: Record<string, { skill: number; vit: [number, number, number]; stamina: number }>; // 실력 합 · [체력, 멘탈, 의욕]
   rel: Record<string, [number, number, number]>; // [호감도, 신뢰도, 경계심] 반올림
 }
@@ -35,6 +37,9 @@ export const REL_STEP = 3;
 /** 돈이 이만큼 늘면 coin, 이 이상이면 reward */
 export const COIN_MIN = 100_000;
 export const REWARD_MIN = 1_000_000;
+
+/** 사건 기한이 이만큼(게임 분) 안으로 들어오면 시곗바늘 소리 */
+export const DUE_SOON = 60;
 
 const r1 = (v: number): number => (Number.isFinite(v) ? v : 0);
 
@@ -58,6 +63,7 @@ export function snapOf(s: GameState): SfxSnap {
     goals: Object.keys(s.goals ?? {}).length,
     levels: Object.keys(SKILL_NAME).reduce((a, k) => a + skillLevel(s, k, R), 0),
     linkOpen: linkOpen(s, R), mailOpen: !postLock(s), ringing: !!ringing(s), alerts: arrivals(s),
+    due: Math.min(Infinity, ...s.incidents.filter((i) => i.status === 'open').map((i) => i.deadline - (s.day * 1440 + s.minute)).filter((x) => x > 0)),
     members, rel,
   };
 }
@@ -94,6 +100,7 @@ export function sfxForChange(prev: SfxSnap | null | undefined, next: SfxSnap): S
   if (lowNow || (next.balance < 0 && prev.balance >= 0)) return 'warn';
   const alert = newAlert(prev.alerts, next.alerts);
   if (alert) return alert;
+  if ((next.due ?? Infinity) <= DUE_SOON && (prev.due ?? Infinity) > DUE_SOON && (prev.due ?? Infinity) < Infinity) return 'tick';
   if (skill >= SKILL_STEP || vitUp) return 'statUp';
   if (skill <= -SKILL_STEP || vitDown) return 'statDown';
   if (relNet >= REL_STEP) return 'relUp';
@@ -115,7 +122,11 @@ export function useSfxWatch(s: GameState): void {
       const n = sfxForChange(p.snap, snap);
       if (n === 'trophy') return; // 첫 무대가 회상과 팡파르를 직접 재생한다.
       if (n === 'receive' || n === 'postAlert' || n === 'pulseAlert') {
-        playAlert(n);
+        if (playAlert(n) && n === 'receive') playSign(senderOf(p.snap.alerts, snap.alerts, s));
+        return;
+      }
+      if (n === 'tick') { // 째깍 네 번
+        for (let k = 0; k < 4; k++) setTimeout(() => play('tick'), k * 260);
         return;
       }
       if (n && !(JINGLE_COVERS.has(n) && jingleRecent(400))) playIfQuiet(n, 120); // 화면이 같은 순간에 직접 소리를 냈으면 양보

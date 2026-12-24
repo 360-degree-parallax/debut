@@ -1,4 +1,7 @@
-// 효과음(순수 브라우저 모듈, 엔진 밖): 파일 없이 Web Audio로 그 자리에서 합성한다. 화면 연출 전용 — 게임 상태 · 규칙과 무관.
+// 효과음(순수 브라우저 모듈, 엔진 밖). 화면 연출 전용 — 게임 상태 · 규칙과 무관.
+// 2026-12-23: 악기와 버튼 녹음, 합성을 겹쳐 만든 묶음 파일 하나(audio/sfx/s-sfx, 자리표 data/sfx.json)를 잘라 재생한다. 제작은 07-ideation/bgm-renewal/sfx.py(SNS 4종) · sfx2.py(나머지와 묶음).
+//   첫 손길에 내려받고, 아직 못 받았거나 실패했거나 묶음에 없는 이름(applause · cheer)은 아래 합성 레시피가 대신 낸다.
+// ── 아래는 대신 나는 합성 소리 설명 ──
 // 느낌: 업무폰 OS + 은박 수집 카드. 부드럽고 짧게(대부분 300ms 미만), 날카롭지 않게.
 // 공통 재료: ① 종(bell) = 비정수배음 1 · 2.76 · 5.4 의 사인 합(금속 은빛) + 약한 디튠 + 빠른 어택(3ms) 지수 감쇠, 높은 배음일수록 빨리 사라짐
 //   ② 노이즈 = 미리 만든 1초 백색 소음을 로우패스/밴드패스로 깎음 ③ 짧은 스테레오 리버브(감쇠 노이즈 임펄스 1.0초, 한 번만 생성) 약하게 섞음
@@ -31,6 +34,7 @@
 //   쓰지 않음: heartbeat(평가 전 긴장용) · shine · shutter · pop · tick · error · applause · cheer · success · great는 결과 장면 전용
 // 제한: 같은 소리는 80ms에 한 번, 동시에 6개까지. 설정은 localStorage(debut-sfx, debut-sfx-vol). 어떤 호출도 던지지 않는다.
 
+import sheet from '../../data/sfx.json';
 import { playbackSession } from './audio-files';
 import { guardAudio } from './audio-wake';
 import { LOCKED_QUIET_SEL, TOGGLE_SEL, TYPING_SEL, sfxForClick, toggleSfx } from './sfx-map';
@@ -41,6 +45,7 @@ export const SFX_NAMES = [
   'slotPut', 'slotRemove', 'cardFlip', 'shine', 'shutter', 'stamp',
   'statUp', 'statDown', 'rankUp', 'levelUp', 'relUp', 'relDown', 'reward', 'unlock', 'trophy',
   'dayStart', 'dayEnd', 'weekStart', 'buzz', 'ring', 'warn', 'heartbeat', 'applause', 'cheer',
+  'signT01', 'signT02', 'signT03', 'signT20', // 멤버 소리 표식(member-sign.ts)
 ] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 /** 개발자 도구 미리 듣기용 한국어 이름(화면에 숨김 값 없음). */
@@ -50,6 +55,7 @@ export const SFX_LABEL: Record<SfxName, string> = {
   slotPut: '일정 넣기', slotRemove: '일정 빼기', cardFlip: '카드 뒤집기', shine: '은박 반짝', shutter: '셔터', stamp: '결재 도장',
   statUp: '오름', statDown: '내림', rankUp: '등급 오름', levelUp: '단계 오름', relUp: '관계 오름', relDown: '관계 내림', reward: '보상', unlock: '새로 열림', trophy: '1위 · 시상',
   dayStart: '아침', dayEnd: '밤', weekStart: '새 주', buzz: '진동', ring: '전화벨', warn: '주의', heartbeat: '두근', applause: '박수', cheer: '환호',
+  signT01: '승재 표식', signT02: '태건 표식', signT03: '도하 표식', signT20: '준희 표식',
 };
 
 /** 소리별 크기 보정(dB). 들리는 크기(400ms 최대 LUFS)를 등급별 목표에 맞춤: 아주 작은 틱 -38 · 화면 조작 -32 · 결과 알림 -27 · 사건 -24 · 큰 순간 -20(미리 듣기 렌더 기준).
@@ -61,6 +67,7 @@ export const SFX_TRIM_DB: Record<SfxName, number> = {
   receive: -0.8, pulseAlert: 2.1, postAlert: 0.8, coin: 7.8, shine: 1.9, stamp: 6.0, statUp: 11.6, statDown: 13.8, relUp: -1.4, relDown: 1.6, ring: 4.2, buzz: -6.2, warn: 1.2, heartbeat: 1.9, applause: 5.7,
   notify: 2.4, success: 0.6, fail: -1.5, choiceKey: -1.3, rankUp: -2.5, levelUp: -3.2, reward: 1.2, unlock: -0.2, dayStart: -1.2, dayEnd: 0.3, weekStart: -1.1, cheer: 3.6,
   great: -0.3, trophy: -3.7, moment: -4.3,
+  signT01: 0, signT02: 0, signT03: 0, signT20: 0,
 };
 // SFX_TRIM_END
 const trimGain = (name: SfxName) => Math.pow(10, (SFX_TRIM_DB[name] ?? 0) / 20);
@@ -148,9 +155,48 @@ function ensure(): AudioContext | null {
       const nd = noiseBuf.getChannelData(0);
       for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     }
+    loadBank(ctx);
     if (ctx.state !== 'running') void ctx.resume().catch(() => {}); // suspended뿐 아니라 iOS 'interrupted'(전화 · 다른 앱 소리 뒤)도 다시 깨움
     return ctx;
   } catch { dead = true; return null; }
+}
+
+// ── 악기로 만든 소리(묶음 파일) ──
+/** 이름 → [시작 초, 길이 초]. 없는 이름은 합성으로. */
+export const sampleAt = (name: SfxName): readonly [number, number] | undefined => (sheet.at as unknown as Record<string, [number, number] | undefined>)[name];
+/** 묶음을 낼 크기: 합성 길(masterGain)과 같은 비율. 파일은 게임보다 4배 크게 만들어 둠. */
+export const sampleGain = (vol: number): number => masterGain(vol) * 1.984;
+let bank: AudioBuffer | null = null;
+let bankTry = 0; // 받는 중이거나 실패가 쌓이면 다시 받지 않음
+let bankBusy = false;
+function loadBank(c: AudioContext): void {
+  if (bank || bankBusy || bankTry >= 3 || typeof fetch === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+  bankBusy = true; bankTry++;
+  void (async () => {
+    let ogg = false;
+    try { ogg = new Audio().canPlayType('audio/ogg; codecs=opus') !== ''; } catch { /* mp3로 */ }
+    for (const ext of ogg ? ['ogg', 'mp3'] : ['mp3']) {
+      try {
+        const r = await fetch(`${import.meta.env.BASE_URL}audio/sfx/s-sfx.${ext}?v=${sheet.v}`); // 자리표와 파일이 어긋나지 않게 판 번호를 붙임
+        if (!r.ok) continue;
+        bank = await c.decodeAudioData(await r.arrayBuffer());
+        break;
+      } catch { /* 다음 형식 */ }
+    }
+    bankBusy = false;
+  })();
+}
+/** 묶음에서 하나 재생. 못 내면 false. */
+function playSample(c: AudioContext, name: SfxName): boolean {
+  const at = sampleAt(name);
+  if (!bank || !at) return false;
+  const src = c.createBufferSource(); src.buffer = bank;
+  const g = c.createGain(); g.gain.value = sampleGain(sfxVol());
+  src.connect(g); g.connect(c.destination);
+  src.onended = () => { src.disconnect(); g.disconnect(); };
+  src.start(c.currentTime + 0.005, Math.max(0, at[0]), at[1]);
+  return true;
 }
 
 /** 돌아온 뒤 컨텍스트가 고장 나 있으면(audio-wake.ts) 놓아 준다. 바로 이어지는 ensure()가 탭 안에서 새로 만든다. */
@@ -230,6 +276,10 @@ function tone(c: AudioContext, o: Out, t: number, f0: number, f1: number, dur: n
 const N = { A3: 220, C4: 261.63, D4: 293.66, F4: 349.23, G4: 392, A4: 440, D5: 587.33, F5: 698.46, A5b: 830.61, B5: 987.77, D6: 1174.66, G6: 1567.98, B6: 1975.53, E7b: 2637, B7: 3951.07, G3: 196, D3: 146.83, C3: 130.81, E4: 329.63, B4: 493.88, A5: 880, C5: 523.25, E5: 659.25, G5: 783.99, GS5: 830.61, C6: 1046.5, E6: 1318.5, A6: 1760, C7: 2093, E7: 2637 };
 
 /** 소리별 [길이(ms) 대략, 재생 함수] */
+/** 멤버 표식 대신 소리: 부드러운 사인 음 두셋. */
+function sign(c: BaseAudioContext, o: Out, t: number, notes: readonly (readonly [number, number])[]): void {
+  for (const [f, at] of notes) tone(c as AudioContext, o, t + at, f, f, 0.3, 0.12, { attack: 0.01, lp: 2400, send: 0.3 });
+}
 const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => void]> = {
   tap: [90, (c, o, t) => bell(c, o, t, N.E6, { g: 0.12, dec: 0.04, send: 0.1, amps: [1, 0.2, 0.05] })],
   select: [160, (c, o, t) => {
@@ -436,6 +486,11 @@ const RECIPE: Record<SfxName, [number, (c: AudioContext, o: Out, t: number) => v
     tone(c, o, t, 62, 45, 0.11, 0.55, { attack: 0.006, lp: 200, send: 0.1 });
     tone(c, o, t + 0.2, 58, 42, 0.14, 0.42, { attack: 0.006, lp: 200, send: 0.1 });
   }],
+  // 멤버 표식: 묶음을 못 받았을 때만. 멤버 테마의 첫 두세 음
+  signT01: [700, (c, o, t) => sign(c, o, t, [[659.3, 0], [493.9, 0.12], [392, 0.24]])],
+  signT02: [900, (c, o, t) => sign(c, o, t, [[370, 0], [440, 0.15], [587.3, 0.3]])],
+  signT03: [900, (c, o, t) => sign(c, o, t, [[370, 0], [554.4, 0.24]])],
+  signT20: [700, (c, o, t) => sign(c, o, t, [[587.3, 0], [587.3, 0.11], [740, 0.22]])],
   // applause: 박수 = 대역 노이즈 짧은 짝 소리 40개를 1.4초에 흩뿌림, 가운데가 가장 큼
   applause: [1600, (c, o, t) => {
     for (let i = 0; i < 40; i++) {
@@ -476,7 +531,7 @@ export function play(name: SfxName): void {
     if (!gate.pass(name, performance.now(), r[0])) return;
     const c = ensure();
     if (!c || !dry || !wet || c.state === 'closed') return;
-    r[1](c, trimmed(c, { dry, wet }, name), c.currentTime + 0.01);
+    if (!playSample(c, name)) r[1](c, trimmed(c, { dry, wet }, name), c.currentTime + 0.01);
     played++; lastPlayAt = performance.now();
   } catch { /* 소리는 없어도 게임은 그대로 */ }
 }

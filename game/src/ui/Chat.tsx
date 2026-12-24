@@ -49,6 +49,7 @@ import {
   CHAT, invitedGroup, arrived, chatOpen, firstLeft, isClosed, profileOf, roomName, threadOptions, typingMs, unreadCount,
 } from '../core/chat';
 import { firstChoices } from '../core/hint';
+import { FirstPanel, type Flight } from './FirstPanel';
 import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
@@ -63,6 +64,7 @@ import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
+import { playSign } from './member-sign';
 import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
 import { aiLog, noteNotice } from '../core/aichat';
 import { Attendance } from './Attendance';
@@ -350,13 +352,13 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const seen = heard.current;
     const keys = out.filter((b) => !isNote(b) && !b.folded).map((b) => b.key);
     if (!seen) { heard.current = new Set(keys); return; }
-    let fresh = false;
+    let fresh = false, from = '';
     for (const b of out) {
       if (isNote(b) || b.folded || seen.has(b.key)) continue;
       seen.add(b.key);
-      if (b.from !== 'manager' && b.from !== 'system') fresh = true;
+      if (b.from !== 'manager' && b.from !== 'system') { fresh = true; from = b.from; }
     }
-    if (fresh) playAlert('receive');
+    if (fresh && playAlert('receive') && from === room) playSign(room); // 단체방은 표식 없음
   }, [out.map((b) => b.key).join('|')]);
   const manualReply=!!s.firstWeek08 && s.day<(s.firstWeek08.free?1:7) && !!typing; // DEC-237: 첫날만 대본처럼 눌러 넘김
   useEffect(() => {
@@ -420,7 +422,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   }
   const pick = (c: Choice) => c.run(); // 누르면 바로 보냄(DEC-198). 누르고 손을 떼야 눌린 것으로 침
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
-  const [firstOpen, setFirstOpen] = useState(false); // ＋로 여는 먼저 보내기 아래 시트
+  const [firstOpen, setFirstOpen] = useState(false); // ＋로 여는 먼저 연락하기(방 오른쪽 자리, DEC-244)
+  const [flight, setFlight] = useState<Flight | null>(null); // 방금 보낸 말풍선이 대화 자리로 가는 연출만
   const sendFirst = (kind: string) => {
     play('send');
     let id: string | null = null;
@@ -444,7 +447,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   }, [sheetOn]);
   const readingThread=reading&&threads.find(t=>t.id===reading.thread);
   const playback=readingThread&&reading&&contactView(s,readingThread,reading.opt);
-  useBack('chat', playback?()=>setReading(undefined):sub ? ()=>setSub(null) : sheetOn ? ()=>setFirstOpen(false) : back);
+  const closeFirst = () => setFirstOpen(false);
+  useBack('chat', playback?()=>setReading(undefined):sub ? ()=>setSub(null) : sheetOn ? closeFirst : back);
   if(playback&&readingThread&&reading){
     const cast=[...new Set(playback.lines.map(l=>l.who))].filter(id=>isMember(s,id)).map(id=>({id,kind:'member' as const}));
     return createPortal(<VnStage state={s} modal="wide" label={playback.title} chapter={playback.place}
@@ -457,7 +461,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const close = () => setSub(null);
     return (
       <section class={embedded ? 'chat lkx lkx-embed' : 'phone pane pane-chat chat lkx'}>
-        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets back={close} dev={false} />}</div>
+        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets s={s} run={run} back={close} dev={false} />}</div>
       </section>
     );
   }
@@ -465,10 +469,10 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
-    <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp') } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
-      {!embedded && <RoomSide s={s} id={room} live={liveNow} openCard={openCard} />}
+    <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp') } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '') + (sheetOn ? ' first-on' : '')} aria-label={name} data-lk-room={room}>
+      {!embedded && <RoomSide s={s} id={room} live={liveNow} openCard={openCard} calm={sheetOn ? prof?.status ?? '' : undefined} />}
       <div class="chat-bar lkx-bar">
-        <button type="button" class="chat-back lkx-back" onClick={back} aria-label={embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
+        <button type="button" class="chat-back lkx-back" onClick={sheetOn ? closeFirst : back} aria-label={sheetOn ? '먼저 연락하기 닫기' : embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
             {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}>사진 {photos}</button>}
@@ -546,24 +550,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           })}
         </Answers>
       )}
-      {sheetOn && (
-        <div class="chat-sheet-wrap" onClick={() => setFirstOpen(false)}>
-          <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="먼저 연락하기" onClick={(e) => e.stopPropagation()}>
-            <div class="chat-sheet-head">
-              <b class="chat-first-head">{canSend && first ? `먼저 보내기 · 오늘 남은 ${first.left}번` : '먼저 연락하기'}</b>
-              <button class="chat-sheet-x" aria-label="닫기" onClick={() => setFirstOpen(false)}>✕</button>
-            </div>
-            {canSend && first && <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
-              {first.kinds.map((k) => (
-                <button key={k.id} class="chat-opt" data-first={k.id} disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
-                  {k.label}
-                </button>
-              ))}
-            </div>}
-            {canLife && <button type="button" class="chat-opt lkx-life" data-link-life-start onClick={() => { run((x) => startLinkLife(x, R, room)); setFirstOpen(false); }}>먼저 말 걸기<small>횟수를 쓰지 않아요</small></button>}
-          </div>
-        </div>
-      )}
       {next && openRoom && !seq.more && !typing && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
         <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
       </button>}
@@ -571,6 +557,10 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
       {aiOn && !seq.more && !manualReply && !inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
       </>}
       </div>
+      {sheetOn && <FirstPanel s={s} room={room} name={name} kinds={canSend && first ? first.kinds : []} waiting={!first && firstLeft(s, R) > 0} canLife={canLife}
+        onSend={(kind, from) => { sendFirst(kind); closeFirst(); setFlight(from ?? null); }}
+        onLife={() => { run((x) => startLinkLife(x, R, room)); closeFirst(); }} />}
+      {flight && <p class="fp-flight" aria-hidden="true" onAnimationEnd={() => setFlight(null)} style={{ top: flight.top + 'px', left: flight.left + 'px', width: flight.width + 'px', height: flight.height + 'px' }}>{flight.text}</p>}
       {cheer && live?.line.fx?.up && <StageUp s={s} up={live.line.fx.up} bits={live.line.fx.bits} close={() => setCheer(false)} />}
     </section>
   );
