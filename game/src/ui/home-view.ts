@@ -51,6 +51,8 @@ export function resView(s: GameState, R: Rules): ResView {
 export interface SchedSlot {
   entries?:{title:string;time:string;who:string}[];
   slot: 'am' | 'pm'; name: string; time: string; title: string | null; focus: string | null; ids: string[]; who: string; locked: boolean;
+  /** 칸의 첫 일정(HOME이 그림과 「오르는 것」을 고를 때) */
+  job?: Job;
 }
 const whoOf = (s: GameState, ids: string[]): string => {
   if (!ids.length) return '';
@@ -78,7 +80,7 @@ export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j
     const duration=minutesOf(j);
     (cell.entries??=[]).push({title:jobName(j),time:hhmm(s.minute+elapsed)+' – '+hhmm(s.minute+elapsed+duration),who:whoOf(s,ids)||'매니저'});
     if (cell.title === null) {
-      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids) });
+      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids), job: j });
     }
     elapsed += duration;
   }

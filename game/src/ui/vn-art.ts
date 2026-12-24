@@ -34,6 +34,10 @@ export interface VnBust { src: string; /** 도트 상반신(정수배로 키움 
 export function vnBust(who: string, mood?: string, has: Has = hasArt, cfg: Cfg = CFG, scene?: string): VnBust | null {
   if (!who || who === 'manager') return null;
   const s = cfg.art.standing[who];
+  if (!s && /^T(0[1-9]|1[0-9]|2[0-4])$/.test(who)) {
+    const src = `roster/pixel/vn-1221/${who}.png`;
+    if (has(src)) return { src, pixel: true };
+  }
   if (s) {
     const tries = [mood, mood ? cfg.moodAlias[mood] : undefined, expressionFile(who, mood), s.default];
     for (const m of tries) {

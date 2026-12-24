@@ -41,7 +41,7 @@ try {
     await game.locator('.wb-overview .wb-link').click();
     await game.locator('.wa-grid').waitFor();
     await game.locator('.mtabs button').first().click();
-    await game.locator('.photo-home').waitFor();
+    await game.locator('.sun-home').waitFor();
     console.log('PC',w+'×'+h,'OK');
   }
   await fit(1920,1080);

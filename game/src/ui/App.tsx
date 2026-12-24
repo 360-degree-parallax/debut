@@ -71,6 +71,10 @@ import { canResume, runWeek } from './week-run';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { TeamRecord, type RecordStart } from './record/TeamRecord';
+import type { ShopId } from './record/money-view';
+import { clearReturn, setReturn } from './return-nav';
+import { openConcertDesk } from './big/concert-nav';
+import { invite } from './record/Books';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
 import { feeMail } from '../core/pending';
 import { given } from '../core/talk';
@@ -426,9 +430,20 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     if (id === 'attend') { openStore('attend'); return; }
     if (id === 'record' || id === 'cash') { setRecord(id === 'cash' ? 'money' : 'posters'); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
-    setTab(id === 'weekly' ? 'today' : 'pulse');
+    setTab(id === 'weekly' || id === 'front' ? 'today' : 'pulse');
     requestShell(id);
     scrollTo(0, 0);
+  };
+  /** 회사 통장 「열기」(DEC-239): 정하는 기존 화면으로 갔다가, 거기서 뒤로 가면 통장 */
+  const openShop = (id: ShopId) => {
+    const from = tab;
+    const back = () => { setTab(from); setRecord('money'); };
+    setRecord(undefined);
+    if (id === 'lesson') { goMenu('weekly'); setReturn('weekly', back); return; }
+    if (id === 'concert') { setReturn('concert', back); openConcertDesk(); return; }
+    const to = id === 'company' ? 'growth' : id === 'dorm' ? 'dorm' : 'facility';
+    openTeam(to);
+    setReturn('company:' + to, back);
   };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
@@ -568,8 +583,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openPick:(day,act)=>{setRecord(undefined);goMenu('weekly');askWeekPick({day,act})},
         openMember:id=>{setRecord(undefined);openTeam('member',id)},
         openProfile:id=>{setRecord(undefined);openTeam('profile',id)},
-        openMembers:()=>{setRecord(undefined);openTeam('members')},
-        openManager:()=>{setRecord(undefined);openTeam('manager')},
+        openShop:id=>openShop(id),
+        invest:()=>{setRecord(undefined);run(invite)},
         openTickets:()=>{setRecord(undefined);requestMePage('tickets')},
       }}/>}
       {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
@@ -606,7 +621,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('profile', id), goNote: (month=false) => month===true?setRecord('plan'):openTeam('work'), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane want={teamWant} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane want={teamWant} openBank={()=>setRecord('money')} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
           {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront s={s} run={run} dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
         </aside>
       </main>
@@ -622,7 +637,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
-            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
               {complete ? <small class="home-complete">완료</small> : t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked && !held ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>

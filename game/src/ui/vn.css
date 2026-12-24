@@ -537,8 +537,8 @@
 .vn.sl .sl-stage .sl-fig.sl-npc-photo { height: 62%; width: auto; aspect-ratio: 1; top: 10%; bottom: auto; }
 .vn.sl .sl-fig.sl-npc-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; box-shadow: 0 8px 24px #0008; }
 
-/* 가로형 연습복 기본컷은 대사창 위로 얼굴을 올린다. */
+/* 가로형 기본컷은 대사창 위로 얼굴을 올린다. */
 .vn.sl.vn-cinema .sl-fig > img.sl-bust:is(
   [src*="/vn-v21/sj-A0.webp"], [src*="/vn-v21/tg-A0.webp"],
-  [src*="/vn-v21/dh-A0.webp"], [src*="/vn-v21/jh-A0.webp"]
+  [src*="/vn-v21/dh-A0.webp"], [src*="/vn-v21/jh-A0.webp"], [src*="/vn-v21/ceo-A0.webp"], [src*="/vn-1221/"]
 ) { object-position: 50% 40%; }

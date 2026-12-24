@@ -5,6 +5,7 @@ import { RULES } from './config';
 import { hashStr } from './rng';
 import { normalizeManagerAddress } from '../text/link-voice';
 import { grantPosters } from './team-record';
+import { cashRows, closeMonths } from './ledger';
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
   // 3 → 4: 창업 시작 흐름 칸을 붙임. 옛 판은 시험 멤버로 시작한 판 = 이미 데뷔한 팀(debutDay 0)으로 이어 씀
@@ -94,6 +95,16 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   29: (s) => ({ ...s, version: 30 }), // 새 칸은 모두 선택 칸(DEC-214 · 216)
   30: (s) => { try { grantPosters(s, RULES); } catch { /* 모자란 옛 저장은 팀 기록에서 그대로 셈 */ } return { ...s, version: 31 }; }, // DEC-225 이미 넘은 포스터는 창 없이 받은 것으로
   31: (s) => ({ ...s, version: 32 }), // 금요일 퇴근길 상태는 선택 칸(DEC-226)
+  // 32 → 33: 달마다 닫아 저장(DEC-239). 남아 있는 최근 4주에서 지난 달을 닫음.
+  // 이미 지워진 옛 거래는 되살릴 수 없어 기록이 시작된 날(cashFrom)을 남김 — 첫 달이고 첫날부터 있으면 0.
+  32: (s) => {
+    const rows = cashRows(s);
+    const first = rows.length ? Math.min(...rows.map((r) => r.day)) : s.day;
+    const next = { ...s, cashFrom: s.day < 28 && first <= 1 ? 0 : first, version: 33 };
+    if (!next.cashHistory && rows.length) next.cashHistory = rows;
+    closeMonths(next);
+    return next;
+  },
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),
