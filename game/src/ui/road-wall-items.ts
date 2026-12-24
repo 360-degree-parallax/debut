@@ -1,0 +1,96 @@
+// 사진 벽(DEC-249)에 올릴 것. 상태를 읽기만 한다. 본 장면 · 이미 얻은 기록만 담고, 못 본 장면의 제목 · 그림은 만들지 않는다.
+import type { GameState, MonthReport } from '../core/model';
+import { R } from '../game';
+import { knownSources, dueToday } from '../core/book-pages';
+import { reviewHistory } from '../core/wordReview';
+import { buzzRecords } from '../core/buzzNotes';
+import { timeline, type MemoryRow } from '../core/career-history';
+import { libraryFor, seriesLines, type Episode } from '../core/series';
+import { availableSong } from '../core/one-song';
+import { extras, shortIntro } from '../core/tutorial-b';
+import { FINALE, fullTeam } from '../core/finale';
+import { scraps } from './pulse/Stories';
+import { albumPosts } from './pulse/album-posts';
+import { recordRows } from './notebook-view';
+import { roadGroups, type RoadGroup } from './team-road-groups';
+import { TEAM, fill } from './team-view';
+import { homeWeek, spreadImages } from './road-wall-view';
+
+const T = TEAM.road;
+export const weekOf = (day: number) => Math.floor(day / 7) + 1;
+
+export type Tile = { key: string; day: number; from: number; to: number; title: string; image?: string; others?: string[] } & (
+  | { kind: 'scene'; group: RoadGroup }
+  | { kind: 'finale' }
+  | { kind: 'report'; report: MonthReport }
+  | { kind: 'annual' }
+  | { kind: 'song' }
+  | { kind: 'story'; ids: string[] }
+);
+
+/** 오래된 것부터 */
+export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Tile[] {
+  const out: Tile[] = [];
+  const add = (day: number, t: Omit<Tile, 'day' | 'from' | 'to'> & Record<string, unknown>) =>
+    out.push({ day, from: weekOf(day), to: weekOf(day), ...t } as Tile);
+  const seenDay = new Map((s.book?.seen ?? []).map((x) => [x.id, x.day]));
+  for (const g of groups) out.push({ kind: 'scene', key: g.key, group: g, from: g.from, to: g.to, day: seenDay.get(g.scenes[0]!.id) ?? (g.from - 1) * 7,
+    title: g.title, image: g.image, others: g.scenes.map((c) => c.image) });
+  // DEC-222 2주년 콘서트 끝에 남긴 사진
+  const photo = s.groupLevel?.graduation && s.finale?.photo;
+  if (photo) add(s.groupLevel!.graduation!.day, { kind: 'finale', key: 'concert-photo', title: FINALE.photo.record[photo], image: fullTeam(s) ? FINALE.art.photo : FINALE.art.room });
+  for (const r of s.reports?.filter((x) => x.closed) ?? []) add(r.day, { kind: 'report', key: 'report:' + r.day, report: r, title: fill(T.report, { n: r.month }) });
+  if (s.annual?.read) add(s.annual.day, { kind: 'annual', key: 'annual', title: T.annual });
+  if (s.oneSong?.done || availableSong(s, R)) add(s.groupLevel?.graduation?.day ?? s.day, { kind: 'song', key: 'song', title: T.song });
+  // 읽은 이야기는 읽은 주마다 한 칸
+  const read = new Map<number, string[]>();
+  for (const e of libraryFor(s)) {
+    const r = s.series?.[e.id];
+    if (r?.done) { const w = weekOf(r.day); const list = read.get(w); if (list) list.push(e.id); else read.set(w, [e.id]); }
+  }
+  for (const [w, ids] of read) add((w - 1) * 7 + 6, { kind: 'story', key: 'story:' + w, ids, title: fill(T.story, { n: ids.length }) });
+  return spreadImages(out.sort((a, b) => a.day - b.day));
+}
+
+export const freshStories = (s: GameState): Episode[] => libraryFor(s).filter((e) => !s.series?.[e.id]?.done);
+
+/** 지금 처리할 것: 오늘 마감 글 + 답이 남은 기록 */
+export function openItems(s: GameState) {
+  const due = dueToday(s, R);
+  const rows = recordRows(s).filter((r) => r.state === 'open');
+  return { due, rows, n: due.length + rows.length };
+}
+
+/** 장면이 아닌 것들. 주마다 모아 그 주 사진 옆에 한 줄씩 */
+export function weekLeftovers(s: GameState) {
+  const at = <T>(list: T[], day: (x: T) => number) => list.map((x) => ({ week: weekOf(day(x)), x }));
+  const photos = albumPosts(s, R);
+  const media: MemoryRow[] = photos.map((p) => ({ key: 'photo:' + p.key, photo: p.key, day: p.day - 1, label: p.label }));
+  const marks = timeline(s, media);
+  return {
+    record: at(recordRows(s), (r) => r.day),
+    keyword: at(knownSources(s), (k) => k.day),
+    review: at(reviewHistory(s), (v) => v.day),
+    ending: at(s.endingRecords ?? [], (e) => e.day),
+    buzz: at(buzzRecords(s, R), (b) => Math.floor(b.note.at / 1440)),
+    scrap: at(scraps(s), (p) => Math.floor(p.at / 1440)),
+    heard: at((s.chat?.heard ?? []).slice(-12).reverse(), (h) => h.day),
+    note: at((s.feed?.notes ?? []).slice(-6).reverse(), (n) => n.day),
+    mark: at(marks.filter((m) => !m.photo), (m) => m.day),
+    photo: at(marks.flatMap((m) => photos.filter((p) => p.key === m.photo)), (p) => p.day - 1),
+    bonus: at(shortIntro(s) ? extras.filter((p) => p.id !== 'b.drama' && s.day >= p.day) : [], (p) => p.day),
+  };
+}
+export type Leftovers = ReturnType<typeof weekLeftovers>;
+export type LeftKind = keyof Leftovers;
+
+/** 그 칸(주차 from~to)에 붙는 것만 */
+export function leftoversFor(all: Leftovers, tile: { from: number; to: number }, spans: { from: number; to: number }[]) {
+  const mine = (week: number) => { const w = homeWeek(week, spans); return w !== null && tile.from <= w && w <= tile.to; };
+  return Object.fromEntries(Object.entries(all).map(([k, list]) => [k, (list as { week: number }[]).filter((r) => mine(r.week))])) as Leftovers;
+}
+
+/** 찾기: 제목 · 인물 · 문장(본 것만) */
+export function storyText(s: GameState, e: Episode): string {
+  return [e.title, ...seriesLines(e, s.series?.[e.id]?.choice).flat()].join(' ').toLowerCase();
+}
