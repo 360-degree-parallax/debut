@@ -32,6 +32,7 @@ import './wf2.css';
 import './people.css';
 import './firstweek.css';
 import './notebook.css';
+import './pixel.css';
 import './vn.css';
 import './rel-fx.css';
 import './chapter.css';
@@ -149,3 +150,5 @@ import './desk/desk.css';
 import './wardrobe.css';
 import './birthday.css';
 import './dark-rest.css';
+// VN 픽셀 대사 판(DEC-262) — vn.css · eval-scene.css · rel-fx.css를 덮어야 해서 맨 뒤
+import './vn-pixel.css';
