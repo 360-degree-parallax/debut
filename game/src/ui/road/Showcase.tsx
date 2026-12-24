@@ -58,9 +58,9 @@ export function Article({ s, t, run, ok }: { s: GameState; t: ShowDay; run: Run;
     <Stage label={T.title} kind="road-article" attrs={{ 'data-article': done ? 'posted' : 'pick' }} bg={`linear-gradient(#0d0819d8, #0d0819f0), ${art(sceneArt(main))} 50% 30% / cover`}>
       {['tl', 'tr', 'bl', 'br'].map((c) => <i key={c} class={'rd-br ' + c} aria-hidden="true" />)}
       <p class="rd-rec" style={top(66, 22)}><i />{T.tag}</p>
-      <img class="rd-pic" src={portraitUrl(sceneArt(main))} alt="" style={top(54, 74, 470, 266)} />
+      <img class="rd-pic" src={portraitUrl(done ? sceneArt(main) : main)} alt="" style={top(54, 74, 470, 266)} />
       {!done ? <>
-        {rest.map((p, i) => <button key={p} type="button" class={'rd-thumb ' + (i ? 'r' : 'l')} data-photo={p} aria-label={render(T.photo, { n: String(photos.indexOf(p) + 1) })!} style={top(i ? 764 : 560, i ? 82 : 74, 186, 126)} onClick={() => setPick(p)}><img src={portraitUrl(sceneArt(p))} alt="" /></button>)}
+        {rest.map((p, i) => <button key={p} type="button" class={'rd-thumb ' + (i ? 'r' : 'l')} data-photo={p} aria-label={render(T.photo, { n: String(photos.indexOf(p) + 1) })!} style={top(i ? 764 : 560, i ? 82 : 74, 186, 126)} onClick={() => setPick(p)}><img src={portraitUrl(p)} alt="" /></button>)}
         <h2 class="rd-h2" style={top(560, 230, 400)}>{T.title}</h2>
         <p class="rd-sub" style={top(560, 274, 400)}>{T.desc}</p>
         <button type="button" class="m-go" data-pick={main} style={top(736, 368, 217)} onClick={() => run((x) => act.road.pickArticle(x, main))}>{T.pick}</button>

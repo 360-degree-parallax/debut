@@ -1,5 +1,5 @@
 // 두 명 이상이 나오는 장면 원화는 새 그림이 올 때까지 검은 화면으로 보인다(DEC-265). 원본 파일은 그대로 둔다.
-// 장면(이야기 · 결과 화면)을 그릴 때만 sceneArt를 거친다. 갤러리 · 팀 · 저장 칸 · 지나온 길 같은 조작 화면은 원본을 쓴다.
+// 장면(이야기 · 결과 화면)을 그릴 때만 sceneArt를 거친다. 갤러리 · 팀 · 저장 칸 · 지나온 길 · 기사 사진 고르기 같은 조작 화면은 원본을 쓴다.
 // 한 장 되돌리기: 아래 목록에서 그 줄을 지우고 tests/scene-art.test.ts의 목록에서도 지운다.
 export const BLACK_ART = 'art/black.webp';
 export const BLACKED: ReadonlySet<string> = new Set([

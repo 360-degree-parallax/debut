@@ -41,7 +41,11 @@ import { stripSpeaker, type VnLine } from './vn-logic';
 import '@fontsource-variable/noto-sans-kr';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource/dm-mono/latin-500.css';
+import './pixel.css';
 import './vn.css';
+import './vn-pixel.css';
+import { dotTile, PixelIcon, vnVoice } from './pixel';
+import { VN_FACE_UP } from './vn-face-up';
 
 export type { VnLine, VnRel } from './vn-logic';
 import { useScenePause } from './ScenePause';
@@ -99,15 +103,25 @@ const ANSWER = '.vn-choices :is(.choices .choice, .opts .opt, .life-acts button,
 /** 응원봉 불이 켜진 채 머무는 시간(ms) */
 export const VN_LIT_MS = 250;
 const ICON = {
-  book: 'M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M10 8h5M10 12h5M3.5 7h3M3.5 12h3M3.5 17h3',
-  prev: 'M14.5 6 8.5 12l6 6',
   next: 'm9.5 6 6 6-6 6',
-  log: 'M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM8 8.5h8M8 12h8M8 15.5h5',
-  auto: 'M8 5.5v13l10-6.5z',
-  pause: 'M9 6v12M15 6v12',
-  skip: 'm5 6 6 6-6 6M12 6l6 6-6 6',
 };
 const Icon = (p: { d: string }) => <svg class="vn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={p.d}/></svg>;
+
+/** 대사 판 둘레의 점 무늬(DEC-262). 처음 그릴 때 한 번만 만들고 다시 씀. 낮은 화면은 위 모서리를 작게 */
+const dotCache: Record<string, Record<string, string>> = {};
+function vnDots() {
+  const low = typeof matchMedia === 'function' && matchMedia('(max-height: 419px)').matches;
+  return dotCache[String(low)] ??= (() => {
+    const night = '#120c24';
+    const [lw, lh, lfade, rw, rh] = low ? [150, 29, 34, 90, 29] : [225, 34, 50, 115, 34];
+    return {
+      '--px-veil': dotTile(4, 56, night, (_, y) => y / 56),
+      '--px-top-l': dotTile(lw, lh, night, (x, y) => (1.35 - y / (lh * .74)) * Math.min(1, (lw - x) / lfade)),
+      '--px-top-r': dotTile(rw, rh, night, (x, y) => (1.1 - y / (rh * .94)) * Math.min(1, x / 36)),
+      '--px-panel-dots': dotTile(4, 24, '#22164a', (_, y) => (38 + y) / 62 * .9 - .55),
+    };
+  })();
+}
 
 /** 무대에 선 사람 한 명: 상반신 클로즈업, 없으면 얼굴 그림. 일러스트 큰 그림은 쓰지 않음 */
 function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf>; fixedOutfit?: string }) {
@@ -176,7 +190,7 @@ export function VnStage(p: VnStageProps) {
     if(idx!==(p.initialStep??0))p.onStep?.(idx);
     setSeen(x => Math.max(x, idx));
     if (atEnd) setAuto(false);
-    root.current?.querySelector('.sl-reading')?.scrollTo(0,0);
+    root.current?.querySelectorAll('.sl-reading, .sl-scroll').forEach(el => el.scrollTo(0, 0));
   }, [idx, atEnd]);
   useEffect(() => {
     if (tab === null) root.current?.focus({ preventScroll: true });
@@ -341,14 +355,20 @@ export function VnStage(p: VnStageProps) {
   useLayoutEffect(() => {
     const el = readEl.current;
     if (!el) return;
-    const measure = () => el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1);
+    const scroll = el.querySelector<HTMLElement>('.sl-scroll')!;
+    const body = el.querySelector<HTMLElement>('.sl-text')!;
+    const measure = () => {
+      el.classList.toggle('is-long', el.scrollHeight > el.clientHeight + 1 || scroll.scrollHeight > scroll.clientHeight + 1);
+      el.classList.toggle('is-tall', scroll.scrollHeight > parseFloat(getComputedStyle(body).lineHeight) * 2.5);
+      el.classList.toggle('is-four', scroll.scrollHeight > parseFloat(getComputedStyle(body).lineHeight) * 3.5);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
-    const body = el.querySelector('.sl-text');
-    if (body) observer.observe(body);
+    observer.observe(body);
+    document.fonts?.ready.then(measure);
     return () => observer.disconnect();
-  }, [now?.text, now?.note, now?.results.length]);
+  }, [now?.text, now?.note, now?.results.length, hasChoices, layout]);
   // 대사 높이 → 그 아래 답 자리 · 위 검은 층의 시작점
   useLayoutEffect(() => {
     const el = readEl.current, base = el?.parentElement?.parentElement;
@@ -437,10 +457,14 @@ export function VnStage(p: VnStageProps) {
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
   const showCtl = p.controls !== false && steps.length > 0;
+  // 대사 판(DEC-262): 답 여러 개가 뜨는 화면만 예전 배치. 답 하나 · 입력 칸 · 평가 장면은 판 그대로
+  const panel = !hasChoices || !!layout || !!p.class?.includes('eval-cinema');
+  const voice = vnVoice(now);
+  const more = !atEnd || (!!p.onFinish && !hasChoices);
   const chapterDay = header[0]?.match(/^WEEK (\d+)$/)?.[1];
   const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
   return (
-    <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
+    <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={{ ...(vnDots() as object), ...(hold.style as object) }} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-wide-story={story&&/^w\d{2,3}$/.test(story)?'true':showShot&&bond?'bond':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
@@ -449,7 +473,7 @@ export function VnStage(p: VnStageProps) {
           <div class="sl-world" style={staticArt ? {transition: 'none'} : {transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
-                <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
+                <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0 }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
             ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
@@ -459,12 +483,12 @@ export function VnStage(p: VnStageProps) {
         <div class="sl-bar">
           <div class="sl-clock">{header.map((part,i) => <span key={i}>{part}{p.due && i === header.length - 1 && <em class="vn-due"> · {p.due}</em>}</span>)}</div>
           {dayTitle && <small class="sl-subtitle">{dayTitle}</small>}
-          {book ? <button class="vn-book" aria-label="수첩" onClick={() => open('task')}><Icon d={ICON.book}/><span>수첩</span></button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
+          {book ? <button class="vn-book" aria-label="수첩" onClick={() => open('task')}><PixelIcon name="note"/><span>수첩</span></button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
           <button class="vn-view" aria-label="그림만 보기" onClick={() => showArt(true)}>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <PixelIcon name="eye"/>
           </button>
           <button class="vn-menu" aria-label="장면 메뉴" aria-expanded={menu} onClick={() => {setAuto(false);setMenu(!menu);}}>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+            <PixelIcon name="menu"/>
           </button>
           {menu && <div class="vn-actions">
             <button onClick={() => showArt(true)}>그림만 보기</button>
@@ -477,12 +501,14 @@ export function VnStage(p: VnStageProps) {
         <div class="sl-col" onClick={tap} onTouchStart={e => startY.current = e.touches[0]?.clientY ?? 0}
           onTouchEnd={e => { if (startY.current - (e.changedTouches[0]?.clientY ?? 0) > 55 && !e.currentTarget.querySelector('.sl-reading.is-long') && book) open('script'); }}>
           {past && <div class={`sl-past ${past.note?'note':''}`}><small>{past.name}</small>{past.text}</div>}
-          {now && <div class={`sl-reading ${now.note?'note':''}${now.text.length > 70 ? ' lengthy' : ''}`} aria-live="polite" ref={readEl}>
+          {now && <div class={`sl-reading ${now.note?'note':''}${now.text.length > 70 ? ' lengthy' : ''}${more ? ' has-more' : ''}`} data-voice={voice} data-who={now.who || undefined} aria-live="polite" ref={readEl}>
             <b class="sl-name">{now.name && <><span>{now.phone && <SignalIcon name="call-speaker"/>}{now.name}</span><SpeakerSign name={now.name}/></>}</b>
-            <div class="sl-text">{now.text}</div>
-            {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
+            <div class="sl-scroll">
+              <div class="sl-text">{now.text}</div>
+              {now.results.map((r,i) => <div key={i} class="sl-result">{r}</div>)}
+            </div>
           </div>}
-          {(!atEnd || (p.onFinish && !hasChoices)) && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={advance}><span class="vn-next-label">{atEnd ? '계속' : '다음'}</span><Icon d={ICON.next}/></button>}
+          {more && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={advance}><span class="vn-next-label">{atEnd ? '계속' : '다음'}</span><Icon d={ICON.next}/></button>}
         </div>
         {hasChoices ? <div ref={chwrap} class="vn-chwrap"><div class="vn-choices">{p.choices}</div></div> : !book ? null :
           <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?'script':pages.tasks.includes(leaf)?'task':'member')}>
@@ -491,10 +517,10 @@ export function VnStage(p: VnStageProps) {
           </button>}
         <div class="sl-controls">
           <div class="sl-progress"><i style={{width: (idx+1)/(last+1)*100+'%'}}/></div>
-          <button class="vn-prev" disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}><Icon d={ICON.prev}/>이전</button>
-          {book && <button class="vn-log" onClick={() => open('script')}><Icon d={ICON.log}/>기록</button>}
-          {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}><Icon d={auto ? ICON.pause : ICON.auto}/>{L.auto}</button>
-            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}><Icon d={ICON.skip}/>건너뛰기</button></>}
+          <button class="vn-prev" disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}><PixelIcon name="prev"/>이전</button>
+          {book && <button class="vn-log" onClick={() => open('script')}><PixelIcon name="log"/>기록</button>}
+          {showCtl && <><button aria-pressed={auto} title={auto?UI.autoOn:L.auto} disabled={atEnd} onClick={()=>setAuto(!auto)}><PixelIcon name={auto ? 'pause' : 'play'}/>{L.auto}</button>
+            <button class={`vn-skip ${p.skipClass??''}`} disabled={atEnd && !p.onSkip} onClick={skip} title={p.onSkip?'건너뛰기':p.choices?'선택까지':'끝까지'}><PixelIcon name="skip"/>건너뛰기</button></>}
         </div>
         {relNow && <RelFx key={relNow.at} plan={relNow} onTap={endRel}/>}
       </div>
