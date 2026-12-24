@@ -66,7 +66,7 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
   const s=quartet();
   for(const [scene,keys] of Object.entries({
     'd1.pro-b':[],'d1.door':[],'d1.call-b':['w1-01'],
-    'b.mirror':[],'d7.report':[],'d7.exit':[],
+    'b.mirror':['w1-08'],'d7.report':['ceo-report','ceo-week'],'d7.exit':[],
   })){
     const v=tutView(s,R,tutScene(scene)!);
     expect(v.lines.map(l=>dialogueCut(scene,l.text)).filter(Boolean),scene).toEqual(keys);

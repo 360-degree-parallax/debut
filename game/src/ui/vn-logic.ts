@@ -84,11 +84,11 @@ export function vnClock(st: { day: number; minute: number }): string {
 export function firstCeoCut(scene: string, line: number) {
   if (scene === 'd1.pro-a') {
     if (line < 13) return 'stairs';
-    // 바닥의 안내문을 발견하는 줄부터 일반 대화 화면
-    if (line < 17) return '02-phone';
+    return '01-phone';
   }
   if (scene === 'd1.pro-b') {
-    if (line < 3) return '05-interview';
+    if (line < 3) return '03-cafe';
+    if (line >= 4 && line < 7) return '04-tape';
   }
   return undefined;
 }

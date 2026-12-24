@@ -1,9 +1,5 @@
 # DEBUT 프로젝트 관리
 
-2026-12-24 · Claude · `claude/stoic-darwin-lr1wxe` (미병합) · 월말 평가를 대표 심사 장면으로 다시 기획하고 시안 A 「옆자리」 확정([DEC-263](06-decisions/decision-log.md)). 게임에는 아직 없음. 그림은 있는 것(대표 표정 · 심사석)을 씀. 남은 것: 심사 한마디 12개와 질문 · 대답 집필, 구현. 제작 수와 분모는 유지. 같은 날 음악방송 시안 B 「무대 옆」([DEC-264](06-decisions/decision-log.md))과 콘서트 시안 A 「객석」([DEC-266](06-decisions/decision-log.md))도 확정, 모두 구현 전
-
-2026-12-24 · Claude · `claude/stoic-darwin-lr1wxe` (미병합 · 미배포) · 첫 주 PART 1 적용([DEC-265](06-decisions/decision-log.md)) · 대표 통화 · 면접 CG 2장 연결, 테이프 CG와 빈 의자 · 책상 · 소품 독립 컷 해제, 첫날 · 7일 차 대본 교체. main에 병합될 때 적용. 기존 컷의 교체라 24의 제작 수와 분모는 유지. 남은 것: 02 원화 얼굴 왼쪽의 이음새 확인, 계단 배경의 「일신기획」 팻말과 새 대본의 불일치, 실기기 확인
-
 2026-12-24 · Claude · VN 대사창을 픽셀 판으로 ([DEC-262](06-decisions/decision-log.md)) · 계단 모서리 판과 이름 판, Galmuri11 Bold, 점 무늬 배경. 얼굴 아이콘은 없음. 선택지 모양은 그대로.
 
 2026-12-24 · Claude · 태건 멤버 색을 녹색으로 ([DEC-261](06-decisions/decision-log.md)) · 빨강 `#E5484D`에서 짙은 녹색 `#3FAE63`으로. 경고 빨강은 그대로.

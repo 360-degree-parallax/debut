@@ -7,6 +7,8 @@ function omit(count:number,...cuts:[number,number][]){
 }
 const edits:Record<string,number[]>={
  // 첫 주는 문답 안에서 줄을 고르지 않고 독립된 상황만 생략한다.
+ 'd1.pro-a/main/24':omit(24,[4,6],[19,24]), // 회사 실존 의심, 간판 뒤집기
+ 'd1.pro-b/main/25':omit(25,[8,10]), // 소파 정리
  'd1.pro-b/reply/20':omit(20,[13,20]), // 통장 잔고
  'd1.door/main/23':omit(23,[4,15]), // 문밖에서 인사 연습 엿듣기
  'd1.call/main/52':omit(52,[5,14],[26,28]), // 외모 감상과 악수 뒤 독백

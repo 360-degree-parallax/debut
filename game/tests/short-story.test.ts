@@ -69,9 +69,7 @@ it('첫 출근은 원문 한 줄씩 읽고 별도 상황만 건너뛴다',()=>{
    pages.lines.forEach((line,i)=>expect(line).toBe(v.lines[pages.save(i)!]));
    return pages.lines.map(l=>l.text);
  };
- expect(show('d1.pro-a')[0]).toBe('주소를 잘못 봤나? 한 층 올라갔다가 다시 내려왔다. 두 번째다.');
- // PART 1 대본은 축약 없이 전부 보인다.
- for(const id of ['d1.pro-a','d1.pro-b'])expect(show(id)).toEqual(tutView(s,R,tutScene(id)!).lines.map(l=>l.text));
+ expect(show('d1.pro-a')[0]).toBe('주소를 잘못 찾아온 줄 알고 계단을 두 번이나 오르내렸다.');
  expect(show('d1.meet')).toContain('아, 매니저님. 저희한테는 말씀 편하게 하셔도 돼요.');
  expect(show('d1.meet')).not.toContain('몇 살 같냐?');
  expect(show('d1.named').at(-1)).toContain('삼십만 원짜리 이면지');

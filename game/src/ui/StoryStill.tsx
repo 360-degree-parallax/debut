@@ -14,6 +14,10 @@ export function Still({src,wide=false}:{src?:string;wide?:boolean}){
 const cues=[
   [first.opening[0]!.lines[5],'w1-02'],
   [first.opening[0]!.lines[11],'w1-16'],
+  [first.opening[2]!.lines[0],'prop-phone'],
+  [first.opening[3]!.lines[9],'prop-player'],
+  [first.morning[0]!.lines[3],'prop-shoes'],
+  [first.afternoon[4]!.lines[1],'prop-bottle'],
   [second.start[1]!.lines[9],'w1-09'],
 ] as const;
 export function PracticeStill({day,text}:{day:number;text:string}){

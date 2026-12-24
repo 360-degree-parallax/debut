@@ -39,16 +39,18 @@ export function depositArt(id:string,kind:'paid'|'settle'){
 export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm-night':minute>=1020?'dorm-pm':'dorm-am');
 
 // Match the rendered line, since choices can remove earlier lines from a scene.
-// 첫 주의 독립 삽화는 인물이 있는 컷만 연결(DEC-265). 무인 배경·소품은 다시 넣지 않는다.
 const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
+  ['d1.rehearsal|나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.', 'w1-08'],
+  ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
+  ['d7.report|다 듣고 있어. 그래서 다음 주에 네가 직접 할 게 뭐야?', 'ceo-week'],
 ]);
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');
 export function dialogueCut(scene:string,text:string){
   if(scene==='w08'&&text==='내 통장에 들어왔다.')return 'w08';
   if(scene==='w10'&&text.startsWith('대표가 견적서에서 개인 사진 네 장'))return 'w10';
-  return cuts.get(scene+'|'+text);
+  return cuts.get((scene==='b.mirror'?'d1.rehearsal':scene)+'|'+text);
 }
 
 export function birthdayPhoto(s:GameState,msg?:GameState['inbox'][number]){

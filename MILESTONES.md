@@ -1,9 +1,5 @@
 # DEBUT 본편 마일스톤
 
-2026-12-24 · Claude · `claude/stoic-darwin-lr1wxe` (미병합) · 월말 평가 대표 심사 시안 확정([DEC-263](06-decisions/decision-log.md)) · 영향 M4(첫 평가 장면) 예정. 화면이 아직 게임에 없어 판정과 합계 유지. 다음 검수는 구현 뒤 통과 · 아슬아슬 · 미달 세 갈래. 음악방송 시안 B([DEC-264](06-decisions/decision-log.md))와 콘서트 시안 A([DEC-266](06-decisions/decision-log.md))도 구현 전이라 판정 유지
-
-2026-12-24 · Claude · `claude/stoic-darwin-lr1wxe` (미병합 · 미배포) · 첫 주 PART 1 적용([DEC-265](06-decisions/decision-log.md)) · 영향 M1(첫 출근 · 7일 차). 판정과 합계 유지. 다음 검수는 병합본의 첫날 통독과 가로 실기기 확인
-
 2026-12-24 · Claude · VN 대사창을 픽셀 판으로 ([DEC-262](06-decisions/decision-log.md)) · 영향 M1~M5 공통(모든 VN 장면의 화면). 글 · 값 · 저장 형식 · 선택지는 그대로.
 
 2026-12-24 · Claude · 태건 멤버 색을 녹색으로 ([DEC-261](06-decisions/decision-log.md)) · 빨강 `#E5484D`에서 짙은 녹색 `#3FAE63`으로. 경고 빨강은 그대로. 영향 M1~M5의 멤버 색 표시(규칙 · 수치 그대로).

@@ -397,7 +397,7 @@ export function VnStage(p: VnStageProps) {
   const available = (path: string) => hasArt(path) && !failed.includes(path);
   const shot = bond ? bondPath(bond) : story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '';
   const showShot = shot && (story ? !failed.includes(shot) : available(shot));
-  const insert = !!story || cut === '02-phone' || cut === '05-interview';
+  const insert = !!story || cut === '01-phone' || cut === '03-cafe' || cut === '04-tape';
   const stage = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
   const beat = standingBeat(flat, front);
@@ -451,7 +451,7 @@ export function VnStage(p: VnStageProps) {
     }
   }, [tab, motion, actor, start, visibleArt]);
   const cafe = 'scene/ceo/cafe.webp';
-  const bgSrc = cut === '05-interview' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
+  const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;

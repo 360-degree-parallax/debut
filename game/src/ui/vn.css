@@ -201,8 +201,9 @@
 }
 .sl-insert {position:absolute;left:50%;top:47%;width:100%;transform:translate(-50%,-50%);aspect-ratio:1;container-type:inline-size}
 .sl-insert span {position:absolute;top:42%;left:49%;transform:translate(-50%,-50%);font:700 9cqw/1 IlshinSign,"Noto Serif KR",Batang,serif;color:#000;white-space:nowrap}
-.sl [data-cut="05-interview"] .sl-bgimg {object-position:50% 22%;image-rendering:pixelated}
+.sl [data-cut="03-cafe"] .sl-bgimg {object-position:50% 22%;image-rendering:pixelated}
 @media(max-width:767px){
+  .sl [data-cut="01-phone"] .sl-fig {height:min(85%,104vw);bottom:9%}
   .sl-base:has(.sl-stage[data-cut]) .sl-past {display:none}
 }
 /* 세로로 긴 무대에서 사물 컷의 위아래로 원래 장소가 비치지 않게 한다. */
@@ -211,6 +212,8 @@
 .sl-insert {mask-image:linear-gradient(transparent,black 9%,black 91%,transparent)}
 /* 앉은 전신의 발끝까지 보이도록 하단 페이드를 늦춘다. */
 @media(max-width:767px){
+  .sl .sl-stage[data-cut="04-tape"] {mask-image:linear-gradient(black 85%,transparent 98%)}
+  .sl [data-cut="04-tape"] .sl-veil {background:linear-gradient(#0009,transparent 30%,transparent 88%,#111113)}
 }
 
 /* 눈과 입도 같은 상하 이동을 받도록 원화와 한 칸에 겹친다. */
@@ -523,11 +526,11 @@
 }
 @keyframes choice-fade{from{opacity:0}to{opacity:1}}
 
-/* 첫 출근 통화와 면접 회상은 배경까지 포함한 2:1 원화. */
-.vn.sl.vn-cinema .sl-stage:is([data-cut="02-phone"],[data-cut="w1-01"],[data-cut="05-interview"]) .sl-insert {
+/* 첫 출근 회상과 양말 장면은 배경까지 포함한 2:1 원화. */
+.vn.sl.vn-cinema .sl-stage:is([data-cut="01-phone"],[data-cut="w1-01"],[data-cut="03-cafe"],[data-cut="04-tape"]) .sl-insert {
   width:100%; aspect-ratio:2/1; top:50%; mask-image:none;
 }
-.vn.sl.vn-cinema .sl-stage:is([data-cut="02-phone"],[data-cut="w1-01"],[data-cut="05-interview"]) .sl-insert .sl-bust {
+.vn.sl.vn-cinema .sl-stage:is([data-cut="01-phone"],[data-cut="w1-01"],[data-cut="03-cafe"],[data-cut="04-tape"]) .sl-insert .sl-bust {
   width:100%; height:100%; object-fit:contain;
 }
 
