@@ -26,17 +26,19 @@ import { scenePlace } from './chapter';
 import { TEAM, fill, weekRises, type TeamNav } from './team-view';
 import { layoutWall, artPosition, isWide } from './road-wall-view';
 import { wallTiles, weekLeftovers, leftoversFor, openItems, freshStories, storyText, weekOf, type Tile, type Leftovers, type LeftKind } from './road-wall-items';
+import { noRoad } from './empty-state';
+import { EmptyPreview } from './EmptyPreview';
 import './road-wall.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Props = { s: GameState; run: Run; nav: TeamNav; openWeek: () => void; openPost?: (id: string) => void };
+type Props = { s: GameState; run: Run; nav: TeamNav; openWeek: () => void; openPost?: (id: string) => void; home: () => void };
 const T = TEAM.road;
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
 const dateText = (day: number) => fill(T.week, { n: weekOf(day) }) + ' ' + WD[day % 7] + '요일';
 const u = (n: number) => `calc(${n} * var(--u))`;
 const FRESH = 'fresh', TODO = 'todo';
 
-export function RoadWall({ s, run, nav, openWeek, openPost }: Props) {
+export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
   const scroll = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const tiles = useMemo(() => wallTiles(s), [s.book?.seen.length, s.day, s.series, s.annual?.read, s.oneSong?.done, s.finale?.photo, s.reports?.length]);
@@ -72,18 +74,20 @@ export function RoadWall({ s, run, nav, openWeek, openPost }: Props) {
     const wheel = (e: WheelEvent) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
-  }, []);
+  }, [tiles.length > 0]);
 
   const show = (key: string, el: Element) => { from.current = el.getBoundingClientRect(); setOpen(key); };
   const spans = tiles.length ? tiles : [{ from: weekOf(s.day), to: weekOf(s.day) }];
   // 사진이 하나도 없을 때 기록이 갈 곳
   const lone = !tiles.length && Object.values(weekLeftovers(s)).some((x) => x.length);
   const tail = !q && (next || todo.n > 0 || fresh.length > 0 || lone);
+  // 아직 아무것도 없을 때만 빈 화면(DEC-233). 장면이 하나라도 있으면 벽
+  const bare = !tiles.length && noRoad(s) && !todo.n && !fresh.length && !lone;
   const tile = shown.find((t) => t.key === open) ?? tiles.find((t) => t.key === open);
 
   return (
     <div class={'rw' + (open ? ' rw-dim' : '')} ref={root}>
-      <div class="rw-scroll" ref={scroll} data-scroll="path" tabIndex={0} inert={!!open}
+      {bare ? <EmptyPreview kind="road" go={home} /> : <div class="rw-scroll" ref={scroll} data-scroll="path" tabIndex={0} inert={!!open}
         onKeyDown={(e) => {
           const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
           if (d) { e.preventDefault(); scroll.current!.scrollBy({ left: d * 240 }); }
@@ -111,13 +115,13 @@ export function RoadWall({ s, run, nav, openWeek, openPost }: Props) {
               <b>{clock.skillLeft > 0 ? fill(T.days, { n: clock.skillLeft }) : TEAM.members.today}</b></span>
           </div>}
         </div>}
-      </div>
-      {!tiles.length && <p class="rw-empty">{T.empty}</p>}
+      </div>}
+      {!bare && !tiles.length && <p class="rw-empty">{T.empty}</p>}
       {q && !shown.length && <p class="rw-empty">{T.findNone}</p>}
       {!open && <div class="rw-head">
-        <h2>{fill(T.head, { name: s.group.name || s.company.name, n: weekOf(s.day) })}</h2>
+        {!bare && <h2>{fill(T.head, { name: s.group.name || s.company.name, n: weekOf(s.day) })}</h2>}
         <button data-team-works onClick={() => nav.go('works')}>{T.works}</button>
-        <button data-team-find aria-expanded={finding !== null} onClick={() => find(finding === null ? '' : null)}>{T.find}</button>
+        {!bare && <button data-team-find aria-expanded={finding !== null} onClick={() => find(finding === null ? '' : null)}>{T.find}</button>}
         {finding !== null && <input type="search" aria-label={T.find} placeholder={T.findHint} value={finding} autoFocus onInput={(e) => find(e.currentTarget.value)} />}
       </div>}
       {open && <Big key={open} s={s} run={run} openWeek={openWeek} openPost={openPost} root={root} from={from.current}
@@ -126,7 +130,7 @@ export function RoadWall({ s, run, nav, openWeek, openPost }: Props) {
   );
 }
 
-type BigProps = Omit<Props, 'nav'> & {
+type BigProps = Omit<Props, 'nav' | 'home'> & {
   id: string; tile?: Tile; spans: { from: number; to: number }[]; close: () => void;
   root: { current: HTMLDivElement | null }; from: DOMRect | null;
 };

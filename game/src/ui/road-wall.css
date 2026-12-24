@@ -92,3 +92,7 @@
   .wrap.app main.tabbed .pane-me.t1 .rw-back {left:max(4px,env(safe-area-inset-left))}
 }
 @media (prefers-reduced-motion:reduce) {.rw-scroll {transition:none}}
+
+/* 빈 벽(DEC-233): 머리 줄 아래 전체를 미리 보기로 */
+.wrap.app .rw>.ep-in {position:absolute;inset:0}
+.wrap.app .rw>.ep-in .ep-tag {top:56px}

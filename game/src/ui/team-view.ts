@@ -1,4 +1,7 @@
 // TEAM(DEC-201) 화면이 읽는 값. 상태를 읽기만 하고 저장 · 계산은 바꾸지 않는다. 숨김 값(기질 · 화법 · 포텐 · 콤비 · 크랙 · 충성)은 읽지 않는다.
+import { dress, outfitArt, wornNow } from './wear';
+import { WARDROBE } from '../core/wardrobe';
+import { PRACTICE_BG } from './new-art';
 import ui from '../../data/team-ui.json';
 import { SKILLS, type GameState, type SkillId } from '../core/model';
 import { R } from '../game';
@@ -131,7 +134,14 @@ export const pairArt = (a: string, b: string): string | null => {
   return DRAWN.includes(x!) && DRAWN.includes(y!) ? `art/story/pair-${x!.slice(1)}-${y!.slice(1)}.webp` : null;
 };
 export const bigArt = (id: string): string => (DRAWN.includes(id) ? `art/link-live/${id}.webp` : `roster/pixel/portrait/${id}.webp`);
-export const cardArt = (id: string): string => (hasArt(`roster/pixel/vn-1221/${id}.png`) ? `roster/pixel/vn-1221/${id}.png` : `roster/pixel/portrait/${id}.webp`);
+/** 멤버 크게 보기의 큰 그림: 처음 옷이면 손 내민 그림, 갈아입었으면 입힌 상반신 + 그 옷의 방. */
+export function bigLayers(id: string): string[] {
+  const worn = wornNow(id);
+  if (worn === 'base') return [bigArt(id)];
+  const room = WARDROBE.rooms[worn].art;
+  return [outfitArt(id, worn, 'A1'), room === 'practice' ? PRACTICE_BG : room];
+}
+export const cardArt = (id: string): string => (hasArt(`roster/pixel/vn-1221/${id}.png`) ? dress(`roster/pixel/vn-1221/${id}.png`) : `roster/pixel/portrait/${id}.webp`);
 
 // ── 화면 이동 ────────────────────────────────────
 export type TeamPage = 'members' | 'rel' | 'road' | 'company';

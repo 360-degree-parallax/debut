@@ -79,6 +79,8 @@
 .t1-bigname {position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding:0 8px 6px;background:linear-gradient(transparent 38%,#120e1fd9 66%,#120e1ff5);border-radius:16px;text-shadow:0 1px 4px #000}
 .wrap.app main.tabbed .pane-me.t1 .t1-name {align-self:flex-start;display:flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;box-shadow:none;font:800 24px var(--font-ko);color:var(--c)}
 .t1-bigname p {margin:0 0 6px;font-size:13px;line-height:1.4}
+/* DEC-234 의상 입구 */
+.wrap.app main.tabbed .pane-me.t1 .t1-wear {position:absolute;top:8px;right:8px;min-height:44px;min-width:64px;margin:0;padding:0 14px;border:1.4px solid var(--fl-mint);border-radius:22px;background:#1b1235e6;box-shadow:none;color:#fff;font:800 14px var(--font-ko)}
 .t1-thumbs {display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .wrap.app main.tabbed .pane-me.t1 .t1-thumbs button:not(.t1-chip) {width:44px;height:44px;padding:0;border-radius:12px;border:2px solid transparent;background:color-mix(in srgb,var(--c) 30%,#120e1f);box-shadow:none;overflow:hidden}
 .wrap.app main.tabbed .pane-me.t1 .t1-thumbs button[aria-pressed=true] {border-color:var(--c)}
