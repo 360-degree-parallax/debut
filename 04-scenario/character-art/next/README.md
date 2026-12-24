@@ -13,3 +13,7 @@ python3 tools/member-art.py --map     # 지도 다시 만들기
 python3 tools/member-art.py --apply   # 바꾸기 (--off로 되돌림)
 python3 tools/member-art.py --screens home,team,week   # 새 그림이 있는 옷만 그 화면에 먼저 (DEC-266)
 ```
+
+## 대표
+
+원본은 `next/ceo/A0.png`(1024×1536, 투명 배경). 바꾼 뒤 `cd game && python3 tools/ceo-art.py`를 돌리면 게임용 반신과 작은 얼굴이 만들어짐(DEC-304). 자르는 자리는 `game/src/ui/ceo-art.ts`.

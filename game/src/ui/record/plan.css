@@ -101,7 +101,7 @@
 .pl-report{overflow:hidden}
 .pl-report>:not(.pl-rep-bg,.pl-rep-ceo,.pl-rep-say){position:relative;z-index:1}
 .pl-rep-bg{position:absolute;inset:0;background:50% 40%/cover;opacity:.5;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 80%);mask-image:linear-gradient(90deg,transparent 30%,#000 80%)}
-.pl-rep-ceo{position:absolute;right:calc(var(--x)*60 + var(--sr));bottom:0;height:calc(var(--y)*400);width:auto;image-rendering:pixelated;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.pl-rep-ceo{position:absolute;right:calc(var(--x)*60 + var(--sr));bottom:0;height:calc(var(--y)*400);width:calc(var(--y)*512);max-width:none;margin-right:calc(var(--y)*-56);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .wrap.app .tr .pl-report .tr-scroll{max-width:calc(var(--x)*440);padding-top:calc(var(--y)*30)}
 .wrap.app .tr .pl-report p.pl-rep-line{display:grid;grid-template-columns:calc(var(--x)*66) 1fr;margin:0;padding:calc(var(--y)*15) 0;border-top:1px solid #ffffff26;font-size:max(13px,calc(var(--u)*17));line-height:1.5}
 .wrap.app .tr .pl-report p.pl-rep-line b{color:var(--fl-mint);font-weight:700}

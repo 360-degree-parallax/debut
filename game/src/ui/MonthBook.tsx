@@ -1,6 +1,7 @@
 // 월말 「대표에게 보고」(DEC-217): 책상 위 사진 세 장 → 대표의 질문 → 도장 → (정산서) → (정산 뒤 이야기 · 개인 활동) → (새 사원증).
 // 월말 밤에 열리고, 닫아야 다음 날로 간다. 숨김 값(대표 성향 이름 · 신임 · 관계 숫자 · 점수)은 보여 주지 않는다.
 // 꼭지 · 도장 규칙은 core/month-report.ts 그대로. 여기서는 「건넨 사진이 첫 번째(제목)」가 되게 순서만 정한다.
+import { ceoBg } from './ceo-art';
 import { Stamp as Seal } from './Stamp';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './monthreport.css';
@@ -162,7 +163,6 @@ function Pick({ s, rep, topics, count, picks, setPicks, chip, go }: PickProps) {
 }
 
 // ── 대표의 질문(XB1x) ──────────────────────────────
-const ceoSrc = (stamp?: 'ok' | 'hold' | 'no') => RUI.ceo[stamp ?? 'ask'];
 
 function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthReport; topics: TopicView[]; picks: ReportPick[]; back: () => void; hand: (k: TopicKind) => void }) {
   const [lit, setLit] = useState<TopicKind>();
@@ -172,7 +172,7 @@ function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthRe
   return (
     <Screen cls="rp-ask" label={rep.ceo.question}
       bg={<div class="rp-office" style={{ backgroundImage: `linear-gradient(90deg,#120c24f2 0,#120c24b8 46%,#120c2459 75%,#120c2480),linear-gradient(#1a0f3a70,#120c24b0),${img(RUI.office)}` }} />}>
-      <div class="rp-ceo" style={{ ...at(520, 10, 460, 449), backgroundImage: img(ceoSrc()) }} role="img" aria-label="대표" />
+      <div class="rp-ceo" style={{ ...at(462, 10, 576, 449), ...ceoBg('talk', 576 / 449) }} role="img" aria-label="대표" />
       <p class="rp-steps" style={at(42, 30)} aria-hidden="true"><i class="on" /><i /><i /></p>
       <div class="rp-place" style={{ ...at(236, 12, 130), height: "max(calc(var(--u) * 46), 44px)" }}><button class="rp-btn rp-ghost" disabled={!!lit} onClick={back}>{U.clear}</button></div>
       <h2 class="rp-q" style={{ ...at(40, 52, 520, 122), fontSize: fs(36) }}>{rep.ceo.question.split(/(?<=[?.!])\s+/).map((l) => <span key={l}>{l}</span>)}</h2>
@@ -204,7 +204,7 @@ function Stamp({ s, rep, chip, children }: { s: GameState; rep: MonthReport; chi
       })}
       {!sub && <ol class="rp-ceolines" style={at(58, 96, 470)}>{rep.ceo.lines.map((l) => <li key={l.key} style={{ fontSize: fs(19) }}><b>{l.title}</b> {l.text}</li>)}</ol>}
       {sub && <Seal kind={sub.stamp} class="mr-stamp" style={{ ...at(180, 92, 140, 140), fontSize: u(45) }} label={sub.stampLabel}>{sub.stampLabel}</Seal>}
-      <div class="rp-ceo" style={{ ...at(586, 56, 403, 403), backgroundImage: img(ceoSrc(sub?.stamp)) }} role="img" aria-label="대표" />
+      <div class="rp-ceo" style={{ ...at(530, 56, 516, 403), ...ceoBg('talk', 516 / 403) }} role="img" aria-label="대표" />
       <div class="rp-memo mr-memo" style={{ left: u(560), bottom: 0, width: u(433), paddingLeft: u(40), paddingBottom: u(44) }} role="status">
         {view?.carryHead && <p class="rp-carry" style={{ fontSize: fs(17) }}>{view.carryHead}</p>}
         {sub ? <p style={{ fontSize: fs(33) }}>{sub.memo}</p>

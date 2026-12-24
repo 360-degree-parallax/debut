@@ -1,3 +1,4 @@
+import { ceoImg, CEO_HALF } from './ceo-art';
 import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
 import { isScene } from './scene-focus';
@@ -119,7 +120,7 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
     const url = portraitUrl(b.src);
     const rig = faceRig(b.src);
     // DEC-253 · 289 새 그림이 켜진 화면이면 눈 · 입 좌표(옛 그림용)를 쓰지 않음. 팔까지 보이게 칸을 넓힘
-    const fresh = memberArtOn('story') && parseMember(b.src) ? memberImg(url, 'talk', { screen: 'story', aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null;
+    const fresh = p.who === 'ceo' ? ceoImg('talk', 1.3, { width: '130%', marginLeft: '-15%', maxWidth: 'none' }) : memberArtOn('story') && parseMember(b.src) ? memberImg(url, 'talk', { screen: 'story', aspect: 1.3, style: { width: '130%', marginLeft: '-15%', maxWidth: 'none' } }) : null;
     return <div class={cls} style={pos}>
       {fresh ? <img class="sl-bust" {...fresh} alt=""/> : (rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
         <img key={url} src={url} alt="" onLoad={e => e.currentTarget.dataset.ready = 'yes'}/>
@@ -175,6 +176,7 @@ export function VnStage(p: VnStageProps) {
   // DEC-289: 이 장면에 나오는 멤버의 새 상반신을 미리 받음. 표정이 달라도 같은 파일이라 다시 받지 않음
   useEffect(() => {
     for (const id of new Set([...cast.map((c) => c.id), ...p.lines.map((l) => l.who)])) {
+      if (id === 'ceo') new Image().src = portraitUrl(CEO_HALF);
       if (!/^T(0[123]|20)$/.test(id ?? '')) continue;
       const path = memberPath(`roster/pixel/vn-1221/${id}.png`, false, hasArt, 'story');
       if (hasArt(path)) new Image().src = portraitUrl(path);
