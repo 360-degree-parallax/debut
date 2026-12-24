@@ -1,5 +1,6 @@
 import {restAfterBroadcast} from './daily-rhythm';
 import {duoDays,unlocked} from './career-scenes';
+import {talkDay} from './daily-rhythm';
 import content from '../../data/duo.json';
 import {weekday} from './calendar';
 import type {GameState, SkillId, TaskOrder} from './model';
@@ -38,7 +39,7 @@ export function planDuo(s:GameState,jobs:Job[],R:Rules){
 function chooseDuo(s:GameState,contexts:string[][],R:Rules){
   const log=s.duo??[];
   const full=cast.every(id=>s.members.some(m=>m.id===id));
-  if(s.opening?.flow!=='fixed4'||s.day<R.duo.startDay||
+  if(s.opening?.flow!=='fixed4'||s.day<R.duo.startDay&&!talkDay(s)||
     (s.calendar?weekday(s.day,s.calendar):s.day%7)>=5||log.some(x=>x.day===s.day)||
     (!full&&!s.firstWeek08))return;
   const seen=(id:string)=>log.some(x=>x.id===id);
@@ -47,7 +48,7 @@ function chooseDuo(s:GameState,contexts:string[][],R:Rules){
   if(s.firstWeek08 && !contexts.some(c=>c.includes('field'))){
     const week=Math.floor(s.day/7);
     const count=new Set(log.filter(e=>Math.floor(e.day/7)===week).map(e=>e.event)).size;
-    const cap=week===1||week===3?1:R.duo.trainingWeekly;
+    const cap=week===0||week===1||week===3?1:R.duo.trainingWeekly;
     if(count>=cap||week===1&&(s.day===7||s.day===R.studio.recordingDay))return;
   }
   const rest=restAfterBroadcast(s);

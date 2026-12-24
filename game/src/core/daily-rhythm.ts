@@ -7,6 +7,12 @@ export function hasDailyContact(s:GameState){
    !!ch?.threads.some(t=>Math.floor(t.at/1440)===day&&
     (t.tpl.startsWith('scene:')||t.tpl.startsWith('fu:')||t.vars?.source?.startsWith('intro:')));
 }
+/**
+ * DEC-237: 활동에서 이어지는 톡 · 짧은 장면이 나오는 날. 2주차부터, 그리고 1주차 수~일.
+ * 1주차 월요일(첫 출근 밤 대본)과 화요일(승재 첫 연락 21:47)은 대본만.
+ */
+export const talkDay=(s:GameState)=>s.day>=7||!!s.firstWeek08?.free&&s.day>=2;
+
 // New relationship scenes leave a quiet day after an optional backstage read.
 // Existing continuations and scheduled promises retain priority.
 export function restAfterBroadcast(s:GameState){
@@ -49,7 +55,7 @@ const moments={
  ],
 };
 export function quietMoment(s:GameState){
- if(s.phase!=='night'||s.day<7||s.day%7>=5||busyForExtras(s)||hasDailyContact(s))return;
+ if(s.phase!=='night'||!talkDay(s)||s.day%7>=5||busyForExtras(s)||hasDailyContact(s))return;
  const task=s.studio?.receipts.filter(r=>r.day===s.day).at(-1)?.task;
  if(!task)return;
  const key=task==='train_solo'?'solo':/^(practice_group|train_team4|train_joint)$/.test(task)?'practice':

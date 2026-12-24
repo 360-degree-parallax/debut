@@ -147,10 +147,9 @@ try {
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
   async function step(k) {
-    // 첫 주 배우기(DEC-214): 아침 창은 큰 버튼 · 불 켜지는 화면은 눌러 넘김 · 금요일 밤 단체 사진은 간직하기. 「둘이 고르기」는 넣기
+    // 첫 주 배우기(DEC-214): 불 켜지는 화면은 눌러 넘김 · 금요일 밤 단체 사진은 간직하기.
     if (await click(visible('dialog.fw1 .fw1-go'), '첫 주 배우기 「' + (await label(visible('dialog.fw1 .fw1-go'))) + '」')) return true;
     if (await click(visible('dialog.fw1[data-kind="lit"] .fw1-label').first(), '첫 주 배우기 불 켜짐 넘기기')) return true;
-    if (await click(visible('.fw1-duo .wkd-first-duo .wb-cta'), '첫 주 둘이 연습 「' + (await label(visible('.fw1-duo .wkd-first-duo .wb-cta'))) + '」')) return true;
     // 0. 그룹 이름 정하기(시작 양식과 같은 칸)
     if (k.page === 'onboarding' && await visible('#hire-name').count() && (await label(visible('h1'))) === '그룹 이름 정하기') {
       await p.fill('#hire-name', '새벽넷'); note('그룹 이름 입력(새벽넷)');

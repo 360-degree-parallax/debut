@@ -27,10 +27,10 @@ try {
     const {tutPick}=await import('/src/core/tutscene.ts');
     const {incidentDef}=await import('/src/core/incidents.ts');
     const hand=(await import('/data/hand.json')).default;
-    const {syncLights,markDayShown}=await import('/src/core/first-week-lights.ts');
+    const {syncLights}=await import('/src/core/first-week-lights.ts');
     const fresh=()=>{const s=newStoryGame(3);
       act.nameCompany(s,'일신기획');act.prologue(s,'한결','f','nerve');act.t4.done(s,true);act.t4.nameGroup(s,'OVERTIME');act.t4.done(s,true);enterMain(s);
-      syncLights(s,R);markDayShown(s);return s;}; // 첫 주 하루 시작 화면은 본 것으로
+      s.day=1;if(s.hand)s.hand.day=1;syncLights(s,R);return s;}; // DEC-237: 첫 주 월요일 HOME은 편성 화면이라 화요일 HOME에서 봄
     const card=(s,need,members)=>{const u=hand.urgent.find(x=>x.id===need);
       s.hand.cards.push({uid:'t-'+need,kind:'urgent',task:u.task,approach:u.approach,members,need,reason:'',day:s.day,expires:s.day+1});};
     const out={};

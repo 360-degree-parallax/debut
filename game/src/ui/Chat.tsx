@@ -365,7 +365,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     }
     if (fresh && playAlert('receive') && from === room) playSign(room); // 단체방은 표식 없음
   }, [out.map((b) => b.key).join('|')]);
-  const manualReply=!!s.firstWeek08 && s.day<7 && !!typing;
+  const manualReply=!!s.firstWeek08 && s.day<(s.firstWeek08.free?1:7) && !!typing; // DEC-237: 첫날만 대본처럼 눌러 넘김
   useEffect(() => {
     if (!typing || manualReply) return;
     const ms = isMember(s, room) ? typingMs(s, room, R) : 700;

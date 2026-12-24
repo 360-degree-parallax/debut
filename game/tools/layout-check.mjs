@@ -542,9 +542,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.start-form button.start-go').click();
 
   await throughIntro(page);
-  await page.locator('.sun-home').waitFor();
+  // DEC-237: 첫 주 월요일 HOME도 2주차처럼 바로 주간 일정(.wb-overview)
+  await page.locator('.sun-home, .wb-overview').first().waitFor();
   await rec('첫날 본편 HOME');
-  await inView('본편 홈', '[data-sun-go]');
+  if (await page.locator('.sun-home').count()) await inView('본편 홈', '[data-sun-go]');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
   await openWeekly();
   // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
@@ -702,10 +703,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     {
       await homeBack(page);
       await rec('홈 A 주간표 날(스케줄 홈)');
-      const hero = await page.locator('.hm-hero,.sun-seq').first().boundingBox();
-      const goBox = await page.locator('.home-a .mainbtn, [data-sun-go]').first().boundingBox();
-      if (h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
-      if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
+      // DEC-237: 확정 전 첫 주 월요일은 HOME이 주간 일정이라 해 화면이 없음(2주차 월요일과 같음)
+      const onSun = await page.locator('.hm-hero,.sun-seq').count() > 0;
+      const hero = onSun ? await page.locator('.hm-hero,.sun-seq').first().boundingBox() : null;
+      const goBox = onSun ? await page.locator('.home-a .mainbtn, [data-sun-go]').first().boundingBox() : null;
+      if (onSun && h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
+      if (onSun && h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
       if (!(await page.locator('.tr-money .tr-balance').count())) errs.push('팀 기록 통장: 잔액이 없음');
       // DEC-239: 등급 · 남은 분은 「들어오고 나간 내역 → 날짜별 내역」 안
@@ -2182,11 +2185,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.locator('.start-form button.start-go').click();
     await throughIntro(page);
-    await page.locator('.sun-home').waitFor();
+    await page.locator('.sun-home, .wb-overview').first().waitFor();
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 저장이 끝난 뒤의 값을 고침
-    await page.locator('.sun-home').waitFor();
+    await page.locator('.sun-home, .wb-overview').first().waitFor();
     const first = await page.evaluate(() => {
       const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
+      g.day = 1; if (g.hand) g.hand.day = 1; // DEC-237: 월요일 편성 전은 주간 일정이라 화요일 HOME에서 봄
       g.hand.cards = [{ uid: 'h-lc-grow', kind: 'grow', task: 'train_solo', approach: 'vocal', members: [g.members[0].id], need: null, reason: '', day: g.day, expires: g.day + 4 }];
       return JSON.stringify(json);
     });

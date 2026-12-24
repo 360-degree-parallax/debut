@@ -172,7 +172,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
   const board=<>
     {listen.length>0&&<section class="st-box wx-listen">{listen.map(c=><button key={c.uid} type="button" data-listen={c.uid} onClick={()=>run(x=>{acceptUrgent(x,R,c.uid)})}>{HOME_TEXT.urgent.listenChip.replace('{제목}',cardTitle(c))}</button>)}</section>}
     {w.mission?.selected&&<section class="st-box wx-mission"><b>{missionName(w)}</b><small>{missionHint(w)}</small><small>{missionEvidence(w)}</small></section>}
-    {w.week>0&&<section class="st-box wx-outlook"><b>{outlook.objective}　·　예정 지출 {money(outlook.cost)}</b>
+    {(w.week>0||!!s.firstWeek08?.free)&&<section class="st-box wx-outlook"><b>{outlook.objective}　·　예정 지출 {money(outlook.cost)}</b>
       <small>일정 비용 차감 후 {money(outlook.balance)} · 변동 수입 제외</small>{outlook.warnings.map(v=><small class="wx-warn">{v.text}</small>)}</section>}
     <section class="st-box wx-members">
       <div class="wx-cast">{s.members.map(m=>{const stamina=Math.min(100,Math.max(0,Math.floor(m.state.stamina)));
@@ -266,7 +266,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
     </section>}
   </>;
   return <div class="studio">
-    {hasCalendar?<WeekGrid run={run} more={board} moreTitle={EXTRA.title} onMember={setPerson} onLeaveMore={()=>{setEdit(null);setDrop(-1);setAskDrop(false);askFriday(false)}} initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R,{daily:dailyFrom(x.day)}))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>
+    {hasCalendar?<WeekGrid run={run} more={board} moreTitle={EXTRA.title} onMember={setPerson} onLeaveMore={()=>{setEdit(null);setDrop(-1);setAskDrop(false);askFriday(false)}} initialDay={initialDay} goalControl={w.mission?.selected&&!w.plan&&!w.receipts.length&&!d&&<button class="wm-change" onClick={()=>run(x=>{x.studio!.mission!.editing=true})}><span>{missionName(w)}　·　</span>목표 변경　›</button>} confirmPlan={()=>run(x=>{if(!confirmWeek(x,w,R,{daily:dailyFrom(x)}))setError("주간 일정을 다시 확인해 주세요.")})} s={s} w={w} put={put} initialHalf={initialHalf} initialIndex={initialIndex} finishEdit={finishEdit} start={requestStart??startDay} blocked={(!jobs.length?notice:"")|| (edit?'편집을 마쳐 주세요.':'')}/>
       :<div class="wx">{board}</div>}
     {hasCalendar&&error&&<div class="st-save-error" role="alert"><span>{error}</span><button onClick={()=>setError('')}>닫기</button></div>}
   </div>

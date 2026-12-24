@@ -25,6 +25,8 @@ type Draw = {
   previous?: readonly string[];
   tired?: boolean;
   cashShort?: boolean;
+  /** DEC-237: 1주차에도 목표. 이야기가 붙은 2주차 네 목표와 데뷔 준비는 뺌 */
+  first?: boolean;
 };
 export type Slate = {seed:number; week:number; ids:string[]};
 
@@ -38,10 +40,10 @@ export function drawMissions(input: Draw, saved?: Slate): Slate {
   const {seed,week,feasible,previous=[]} = input;
   if (saved && saved.seed === seed && saved.week === week) return saved;
   const fixed = missions.filter(m=>m.legacy !== undefined);
-  if (week < 2) return {seed,week,ids:week === 1 ? fixed.map(m=>m.id) : []};
+  if (week === 1 || week < 1 && !input.first) return {seed,week,ids:week === 1 ? fixed.map(m=>m.id) : []};
 
   const rng = new Rng(hashStr('missions/'+seed+'/'+week));
-  const pool = missions.filter(m=>feasible.has(m.id));
+  const pool = missions.filter(m=>feasible.has(m.id) && (week > 0 || m.legacy === undefined && m.category !== '데뷔 준비'));
   const categories = [...new Set(pool.map(m=>m.category))];
   const ids:string[] = [];
   const urgent = (m:Mission) => (input.tired && m.id === 'rest') ||

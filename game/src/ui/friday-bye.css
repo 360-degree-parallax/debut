@@ -88,3 +88,5 @@
 @keyframes fb-fade-out{to{opacity:0}}
 @keyframes fb-flicker{0%{opacity:0}18%{opacity:.75}34%{opacity:.05}100%{opacity:.86}}
 @media (prefers-reduced-motion:reduce){.fb *,.fb *::after{animation:none!important;transition:none!important}}
+/* DEC-237 퇴근길 끝의 단체 사진 버튼(팝업 dialog.fw1 밖이라 따로 둠) */
+.wrap.app .fb .fb-photo button.fw1-go,.fb .fb-photo button.fw1-go{position:absolute;z-index:5;right:max(2.7%,env(safe-area-inset-right));bottom:5.5%;box-sizing:border-box;width:clamp(160px,28vw,340px);height:clamp(44px,13dvh,62px);min-height:0;margin:0;padding:0 14px;border:0;border-radius:16px;background:var(--fl-action);box-shadow:0 0 0 1.5px var(--fl-mint),0 0 26px #bafffc40;color:#fff;font:800 clamp(15px,1.8vw,19px) var(--font-ko);white-space:nowrap;cursor:pointer}

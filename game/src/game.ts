@@ -651,6 +651,14 @@ export const act = logged({
 
 
 
+/** DEC-237: 1주차를 잠금 없이 확정해 둔 저장은 2주차처럼 하루씩 이어 감(옛 「이번 주 평일 결과」도 띄우지 않음). */
+function lockFirstWeek(st: GameState) {
+  const w = st.studio;
+  if (st.day >= 7 || w?.week !== 0 || !w.plan || w.plan.daily) return;
+  w.plan.daily = true;
+  if (w.runLog) w.runLog.seen = true;
+}
+
 /** 일반 플레이 진입점. 이미 진행한 날과 배정된 멤버, 결산 기록은 다시 만들지 않는다. */
 export function enterMain(st: GameState): GameState {
   normalizeWeeklyFanMail(st,R);
@@ -660,6 +668,7 @@ export function enterMain(st: GameState): GameState {
   // 면접·전화·첫 만남 도중 재접속하면 마지막 대사에서 이어 간다.
   if (o.stage!=='play') return st;
   if (st.firstWeek08?.free) {
+    lockFirstWeek(st);
     openingSocial(st,R);
     return st;
   }
