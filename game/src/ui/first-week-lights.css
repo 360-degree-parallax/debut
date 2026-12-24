@@ -41,7 +41,6 @@ dialog.fw1 button.fw1-later { position:absolute; z-index:5; left:max(3.2%,env(sa
 .fw1-frame > * { position:absolute; }
 .fw1-photo { inset:0; width:100%; height:100%; }
 .fw1-final::after { content:''; position:absolute; inset:0; background:linear-gradient(transparent 56%,#120c24d9 84%,#120c24); pointer-events:none; }
-.fw1-shade { z-index:1; background:radial-gradient(closest-side, #0d0819dd 76%, transparent); pointer-events:none; }
 .fw1-title { left:max(3.2%,env(safe-area-inset-left)); bottom:4.5%; z-index:2; }
 .fw1-title p { margin:0; font-size:clamp(12px,1.55vw,16px); font-weight:700; color:var(--fl-mint); }
 .fw1-title h2 { margin:0; color:#fff; font-size:clamp(21px,3.3vw,36px); font-weight:900; letter-spacing:-1.3px; line-height:1.3; white-space:nowrap; }

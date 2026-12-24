@@ -190,3 +190,10 @@
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button{padding:0 8px}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled:not(.vn-prev){display:none}
 }
+/* DEC-296 넷이 함께 서는 장면: 윗줄 글 · 단추에 머리가 안 가리게 조금 작게, 조금 아래로 */
+@media (orientation:landscape){
+  .vn.sl.vn-cinema .sl-stage[data-crowd] .sl-fig:has(> .sl-bust){height:94%;top:7%}
+}
+@media (orientation:landscape) and (max-height:360px){
+  .vn.sl.vn-cinema .sl-stage[data-crowd] .sl-fig:has(> .sl-bust){height:84%;top:14%}
+}

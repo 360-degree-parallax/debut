@@ -8,7 +8,7 @@ import { memberDetail, memberRel } from './notebook-view';
 import { memberColor } from './vn-logic';
 import { cssUrl, portraitUrl } from './Face';
 import { memberImg } from './member-art';
-import { WARDROBE, WARDROBE_MEMBERS, freshOutfits } from '../core/wardrobe';
+import { WARDROBE, WARDROBE_MEMBERS, freshOutfits, wardrobeOpen } from '../core/wardrobe';
 import { Wardrobe } from './Wardrobe';
 import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
 import { PRACTICE_BG } from './new-art';
@@ -29,7 +29,7 @@ const LOOK: Record<string, string> = { T03: 'B1' };
 const colorOf = (id: string) => memberColor(id)?.bg ?? '#9B7BF0';
 const tone = (id: string) => ({ '--c': colorOf(id), '--dk': DEEP[id] ?? `color-mix(in srgb,${colorOf(id)} 62%,#120c24)` }) as never;
 /** 옷 그림은 첫 팀 네 명만. 나중에 들어온 멤버는 카드 그림. */
-const dressed = (id: string) => WARDROBE_MEMBERS.includes(id);
+const dressed = (id: string) => wardrobeOpen() && WARDROBE_MEMBERS.includes(id);
 const artOf = (id: string) => (dressed(id) ? outfitArt(id, wornNow(id), LOOK[id]) : cardArt(id));
 const amount = (n: number) => n.toLocaleString('ko-KR');
 /** 체력은 시안대로 50 밑, 멘탈 · 의욕은 다른 화면과 같은 빨간 선. */

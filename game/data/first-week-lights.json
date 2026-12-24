@@ -13,7 +13,5 @@
   "friday": {"day":4,"weekday":"금요일","task":"한 주 돌아보기","goal":"금요일 · 넷이 단체 사진","_todo":"codex"},
   "text": {"label":"첫 주 배우기","later":"나중에","start":"오늘 일정 시작","lit":"{이름}에게 불이 켜졌어요","kicker":"첫 주를 마쳤어요","title":"{그룹}의 첫 사진","fans":"팬 +{n}","keep":"사진첩에 넣기","_todo":"codex"},
   "photo": "art/story/monthly-great.webp",
-  "photoSpots":{"T01":[21.5,48,14,36],"T02":[41.5,34,12,33],"T03":[61,31,11.5,33],"T20":[77,45,11.5,33]},
-  "photoOrder": ["T01","T02","T03","T20"],
   "galleryId": "firstweek:photo"
 }
