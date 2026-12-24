@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import text from '../../../data/desk.json';
 import { featureOpen, unlockDay } from '../../core/opening';
 import { BOOK_TABS, BOOK_UI, type BookTab } from '../../core/book';
+import { SharedScenes } from '../BookPages';
 import { seenByDay } from '../../core/replay';
 import { tutScene, tutView } from '../../core/tutscene';
 import type { GameState } from '../../core/model';
@@ -28,9 +29,11 @@ const WEEK = ['월', '화', '수', '목', '금', '토', '일'];
 type Run = (f: (s: GameState) => unknown) => unknown;
 const noop = () => {};
 
-export function Desk({ s, run, scene, start = 'task', dev = false, close }: { s: GameState; run?: Run; scene?: SceneBook; start?: DeskTab; dev?: boolean; close: () => void }) {
-  const [picked, setTab] = useState<DeskTab>(start);
-  const [who, setWho] = useState<string | null>(null);
+export function Desk({ s, run, scene, start = 'task', member, dev = false, openPost, goRoom, close }: { s: GameState; run?: Run; scene?: SceneBook; start?: DeskTab; /** 이 멤버 쪽부터 엶. 뒤로 가면 온 화면 */ member?: string; dev?: boolean; openPost?: (id: string) => void; goRoom?: (room: string) => void; close: () => void }) {
+  const [picked, setTab] = useState<DeskTab>(member ? 'member' : start);
+  const [who, setWho] = useState<string | null>(member ?? null);
+  // 바로 연 멤버 쪽의 뒤로는 닫기
+  const leaveWho = () => (member && who === member ? close() : setWho(null));
   const [replay, setReplay] = useState<string | null>(null);
   const [memo, setMemo] = useState(false);
   const relLocked = !featureOpen(s, 'social', R);
@@ -40,12 +43,12 @@ export function Desk({ s, run, scene, start = 'task', dev = false, close }: { s:
   const lead = scene ? leadFirst(scene.people, scene.active) : [];
   const sc = replay ? tutScene(replay) : undefined;
   const members = tab === 'member' && !who;
-  return <Full kind="book" label={BOOK_UI.aria} onCancel={() => (who ? setWho(null) : close())} bg="art/story/w96.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
+  return <Full kind="book" label={BOOK_UI.aria} onCancel={() => (who ? leaveWho() : close())} bg="art/story/w96.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
     {tab === 'task' && <>
       <i class="dk-page left" style={at(80, 46, 400, 376)} /><i class="dk-page right" style={at(480, 46, 400, 376)} />
       <Txt x={120} y={72} size={27}>{T.weekTodo}</Txt>
       <div class="dk-panel nb dk-todo" style={at(104, 116, 360, 296)}>
-        <TaskTab s={s} scene={scene} run={scene ? undefined : (run ? doRun : undefined)} pick={(id) => { setTab('member'); setWho(id); }} />
+        <TaskTab s={s} scene={scene} run={scene ? undefined : (run ? doRun : undefined)} pick={(id) => { setTab('member'); setWho(id); }} open={openPost} />
       </div>
       <Photos s={s} open={setReplay} />
     </>}
@@ -55,7 +58,8 @@ export function Desk({ s, run, scene, start = 'task', dev = false, close }: { s:
     {tab === 'member' && who && <>
       <i class="dk-who-art dk-bleed-l" style={{ ...at(0, 20, 320, 439), ...art(hasArt(`art/story/settle-${who}.webp`) ? `art/story/settle-${who}.webp` : standArt(who), '50% 30%') }} />
       <div class="dk-panel nb dk-wide" style={at(340, 8, 526, 443)}>
-        <MemberPage s={s} id={who} run={doRun} ro={!!scene || !run} back={() => setWho(null)} />
+        <MemberPage s={s} id={who} run={doRun} ro={!!scene || !run} back={leaveWho} backLabel={member === who ? T.back : undefined} goRoom={goRoom} />
+        <SharedScenes s={s} pair={who} />
       </div>
     </>}
     {(tab === 'rel' || tab === 'rec' || tab === 'script') && <div class="dk-panel nb dk-wide" key={tab} style={at(40, 14, 826, 431)}>

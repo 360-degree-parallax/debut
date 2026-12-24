@@ -427,7 +427,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   /** 전체 메뉴: 주간표 · PULSE · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
   // DEC-225 「팀 기록」: 옛 업무 기록 · 최근 7일 · 목표 · 재화 · 통장의 입구가 모두 여기로
   const [record,setRecord]=useState<RecordStart>();
-  const [desk,setDesk]=useState(false);
+  // DEC-240 수첩: true면 업무 쪽, 글이면 그 멤버 쪽
+  const [desk,setDesk]=useState<boolean|string>(false);
   const goMenu = (id: MenuId) => {
     if (id === 'book') { setDesk(true); return; }
     if (id === 'attend') { openStore('attend'); return; }
@@ -575,7 +576,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div key={epoch} class={`wrap app tab-${tab} ${feeUp ? 'fee-rise' : ''} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <Offline save={save} />
-      {desk&&<Desk s={s} run={run} dev={DEV} close={()=>setDesk(false)}/>}
+      {desk&&<Desk s={s} run={run} dev={DEV} member={typeof desk==='string'?desk:undefined} close={()=>setDesk(false)}
+        openPost={mailLock?undefined:id=>{setDesk(false);setBookPost({id});setTab('mail')}} goRoom={chatLocked?undefined:room=>{setDesk(false);setChatWant({room,n:(chatWant?.n??0)+1});setTab('chat');scrollTo(0,0)}}/>}
       {levelUp&&<LevelUp s={s} close={()=>run(x=>markLevelSeen(x,R))}/>}
       {(noonNow || partyOf(s)?.open) && <Birthday s={s} run={run} />}
       <ReviewResultHost />
@@ -585,7 +587,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openWeek:()=>{setRecord(undefined);goMenu('weekly')},
         openPick:(day,act)=>{setRecord(undefined);goMenu('weekly');askWeekPick({day,act})},
         openMember:id=>{setRecord(undefined);openTeam('member',id)},
-        openProfile:id=>{setRecord(undefined);openTeam('profile',id)},
+        openProfile:id=>{setRecord(undefined);openTeam('member',id)},
         openShop:id=>openShop(id),
         invest:()=>{setRecord(undefined);run(invite)},
         openTickets:()=>{setRecord(undefined);requestMePage('tickets')},
@@ -614,17 +616,17 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <main class="tabbed">
         {talk && <IncidentTalk key={talk.uid} s={s} inc={talk} choose={(i, o) => { setPlace(i.uid); choose(i, o); }} close={endTalk}
           goRoom={chatLocked ? undefined : (room) => goFw({ tab: 'chat', room, focus: null })} />}
-        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => openTeam('profile', id)} /></Keep>}
+        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => setDesk(id)} /></Keep>}
         {(!pulseGate || tab === 'mail' || placeTab === 'pulse') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" choose={choose} article={article ? { id: article, held, leave: placeDone ? endTalk : closePlace } : undefined} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>}
         <Keep active={tab === 'today'} kind="today">
-        <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('profile', id), goNote: (month=false) => month===true?setRecord('plan'):openTeam('work'), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
+        <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('member', id), goNote: (month=false) => month===true?setRecord('plan'):setDesk(true), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane want={teamWant} openBank={()=>setRecord('money')} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane want={teamWant} openBank={()=>setRecord('money')} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} openNote={id=>setDesk(id??true)} openOfficeWeek={()=>{goMenu('weekly');setReturn('weekly',()=>openTeam('company'))}} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
           {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront s={s} run={run} dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
         </aside>
       </main>
@@ -653,9 +655,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {!anyModal && <ConcertHost s={s} run={run} />}
       {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
-       {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>{
-        openTeam('work');
-      }}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <YearFinale s={s} run={run} done={()=>run(act.finishYear)}/> : graduation && graduation!=='song' ? <GradFinale s={s} run={run} step={graduation}/>
+       {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>setDesk(true)}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <YearFinale s={s} run={run} done={()=>run(act.finishYear)}/> : graduation && graduation!=='song' ? <GradFinale s={s} run={run} step={graduation}/>
         : performed ? <ConcertRecap key={performed.day} s={s} run={run} r={performed}/> : placeDone ? placeView(placeInc) : pick ? fixedModal : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />

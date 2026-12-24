@@ -13,11 +13,9 @@ import { personalDay } from '../core/week-plan';
 import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
-import { MemberCards, MemberBig, TeamWear, TeamTakes, TeamProfile } from './TeamMembers';
+import { MemberCards, MemberBig, TeamWear, TeamTakes } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
-import { TeamWorks } from './TeamRoad';
 import { RoadWall } from './RoadWall';
-import { TeamWork, type WorkTab } from './TeamWork';
 import { ManagerSky, ManagerRoad } from './ManagerSky';
 import { ManagerCard } from './ManagerCard';
 import { Office, Growth, Facility, Dorm } from './TeamOffice';
@@ -39,10 +37,8 @@ function stackFor(w: TeamWant): TeamView[] {
   const at = (page: TeamPage, k?: string, id?: string) => k ? [root(page), { page, k, id }] : [root(page)];
   switch (w.to) {
     case 'member': return at('members', w.id ? 'big' : undefined, w.id);
-    case 'profile': return at('members', w.id ? 'profile' : undefined, w.id);
     case 'rel': return at('rel');
     case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
-    case 'work': return at('company', 'work');
     case 'manager': return at('company', 'desk');
     case 'company': return at('company');
     case 'facility': case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」
@@ -50,9 +46,8 @@ function stackFor(w: TeamWant): TeamView[] {
   }
 }
 
-export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openBank:()=>void;openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
+export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openNote:(member?:string)=>void;openOfficeWeek:()=>void;openBank:()=>void;openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
-  const [work,setWork]=useState<WorkTab>('tasks');
   const [settings,show]=useState(false);
   const [section,chooseSection]=useState<SettingsTab>('look');
   const [age,verify]=useState(false);
@@ -79,6 +74,7 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
   },[stack]);
   const go=(k:string,id?:string,page:TeamPage=view.page)=>{
     if(k==='goals'){openPlan();return} // DEC-225 「이번 달 목표」는 팀 기록의 일정으로
+    if(k==='note'){openNote(id);return} // DEC-240 옛 프로필의 글 · 선물은 수첩 멤버 쪽
     remember();
     show(false);
     setStack(page===view.page?[...stack,{page,k,id}]:[root(page),{page,k,id}]);
@@ -106,7 +102,6 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
       case 'members:big': return <MemberBig key={id} s={s} id={id} run={run} nav={nav} pick={replace}/>;
       case 'members:wear': return <TeamWear s={s} id={id} run={run} nav={nav}/>;
       case 'members:takes': return <TeamTakes s={s} id={id} nav={nav} pick={replace} home={goHome}/>;
-      case 'members:profile': return <TeamProfile key={id} s={s} id={id} run={run} nav={nav} goRoom={goRoom}/>;
       case 'members:compare': return <TeamStar s={s} nav={nav} view={compare} set={setCompare}/>;
       case 'rel:root': return <TeamRelMap s={s} nav={nav} openCompany={()=>go('co')}/>;
       case 'rel:pair': return <TeamPair key={id} s={s} id={id} openWeek={openWeek}/>;
@@ -114,15 +109,13 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
       case 'rel:co': return <TeamCo s={s}/>;
       case 'rel:list': return <TeamRelList s={s} nav={nav}/>;
       case 'road:root': return <RoadWall s={s} run={run} nav={nav} openWeek={openWeek} openPost={openPost} home={goHome}/>;
-      case 'road:works': return <TeamWorks s={s} run={run}/>;
       case 'company:desk': return <ManagerSky s={s} nav={nav}/>;
       case 'company:stars': return <ManagerRoad key={id} s={s} id={id} nav={nav} goHome={goHome}/>;
       case 'company:career': return <ManagerCard s={s} run={run} nav={nav}/>;
       case 'company:growth': return <Growth s={s} run={run} openBank={openBank}/>;
       case 'company:facility': return <Facility s={s} run={run}/>;
       case 'company:dorm': return <Dorm s={s} run={run}/>;
-      case 'company:work': return <TeamWork s={s} run={run} nav={nav} tab={work} select={setWork} openWeek={openWeek} openPost={openPost}/>;
-      default: return <Office s={s} nav={nav} openBank={openBank}/>;
+      default: return <Office s={s} nav={nav} openBank={openBank} week={planning?openOfficeWeek:undefined} note={()=>openNote()}/>;
     }
   };
   // 설정(DEC-202)은 Settings.tsx가 화면을 모두 씀

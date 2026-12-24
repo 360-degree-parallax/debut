@@ -93,7 +93,12 @@ try {
     const teamTab=async name=>{await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();await p.locator('.pane-me .nb-tabs button').filter({hasText:name}).first().click();};
     await teamTab('멤버');await sweep('멤버');
     await p.locator('.t1-card.on').click();await sweep('멤버 크게');
-    await p.locator('.t1-name').click();await sweep('프로필');
+    // DEC-240: 옛 프로필 · 오늘 업무는 수첩(멤버 쪽 · 업무 쪽)에서 잼
+    await p.locator('.t1-name').click();await p.locator('.dk-wide .nb-detail').waitFor();
+    for(const f of await faint('.dk-wide'))bad.push([width,'수첩','멤버 쪽',f].join(' '));
+    await p.locator('.dk-tabs [data-tab="task"]').click();
+    for(const f of await faint('.dk-todo'))bad.push([width,'수첩','업무 쪽',f].join(' '));
+    await p.locator('.dk-x').click();
     await teamTab('관계');await sweep('관계');
     await p.locator('[data-team-rellist]').click();await sweep('관계 목록');
     await teamTab('지나온 길');await sweep('지나온 길');
@@ -102,7 +107,7 @@ try {
     if(await p.locator('.pane-me .ep-back').count())await p.locator('.pane-me .ep-back').click(); // DEC-233 빈 미리 보기는 탭을 덮음
     await teamTab('나와 회사');
     await sweep('사무실');
-    for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);if(id==='desk')await p.locator('[data-manager] .sk-back').click();if(id==='money')await p.locator('.tr-money .tr-back').click();}
+    for(const id of ['desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);if(id==='desk')await p.locator('[data-manager] .sk-back').click();if(id==='money')await p.locator('.tr-money .tr-back').click();}
     await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-sky="care"]').click();await sweep('별자리 길');await p.locator('[data-manager="road"] .sk-back').click();await p.locator('[data-office="career"]').click();await sweep('사원증');await p.locator('[data-manager="card"] .sk-back').click();await p.locator('[data-manager="sky"] .sk-back').click();
     await start('tuesday'); // DEC-197: 월요일은 목표 화면이라 평일 HOME에서 봄
     await button('주간표');

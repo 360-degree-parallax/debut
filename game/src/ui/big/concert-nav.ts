@@ -1,4 +1,4 @@
-// 「공연 준비」 화면을 여는 신호(TEAM 그룹 화면 · POST 대표 메일). App의 ConcertHost가 듣는다.
+// 「공연 준비」 화면을 여는 신호(컬렉션 「공연」 창 · 회사 통장 · POST 대표 메일). App의 ConcertHost가 듣는다.
 import { useEffect, useState } from 'preact/hooks';
 import { takeReturn } from '../return-nav';
 

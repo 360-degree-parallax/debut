@@ -58,7 +58,7 @@ function conditions(s: GameState) {
 }
 
 // ── 사무실 ──────────────────────────────────────
-export function Office({ s, nav, openBank }: { s: GameState; nav: TeamNav; openBank: () => void }) {
+export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: TeamNav; openBank: () => void; /** 주간표를 열 수 있는 날만. 아니면 수첩(DEC-240) */ week?: () => void; note: () => void }) {
   const near = nearest(skillsOf(s));
   const up = conditions(s);
   const items = rules.companyGrowth.facilities.value;
@@ -79,7 +79,7 @@ export function Office({ s, nav, openBank }: { s: GameState; nav: TeamNav; openB
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
     <div class="to-foot">
       <span class="to-res" data-office-money><b>{won(s.company.balance)}</b>{!paidMode() && <span class="to-vg">{T.vigor}<VigorChip /></span>}</span>
-      <button class="to-work" data-office="work" onClick={() => nav.go('work')}>{T.work}</button>
+      <button class="to-work" data-office={week ? 'week' : 'note'} onClick={week ?? note}>{week ? T.week : T.note}</button>
     </div>
   </div>;
 }

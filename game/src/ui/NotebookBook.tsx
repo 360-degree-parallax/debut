@@ -1,13 +1,9 @@
 import {WeekendRoomEvidence} from './WeekendRoomEvidence';
 import {dailyFrom} from '../core/day-flow';
 import {planOf,question,questionId,workLine,workAction} from '../core/call-work';
-import {deskView} from '../core/operations';
-import {PersonalSchedule,currentDays} from './PersonalSchedule';
 import {WeeklyAgenda} from './WeeklyAgenda';
 import {Dash,ScriptIndex} from './BookPages';
 import {sceneName} from './chapter';
-import {points} from '../core/points';
-import {num} from './week-delta';
 import { availableSources, recorded } from '../core/wordReview';
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
@@ -40,9 +36,8 @@ export function LeafCard({ leaf }: { leaf: BookLeaf }) {
   return <article class="nb-leaf" data-leaf={leaf.key} style={{ '--ink': leaf.color } as never}><small>{leaf.title}</small>{leaf.content}</article>;
 }
 
-/** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부). TEAM 「나와 회사」의 오늘 업무(0) · 약속(3)도 같은 장(DEC-201) */
-export function TaskTab({ s, scene, pick, open, only, run, openWeek }: { only?:0|3;run?:(f:(x:GameState)=>unknown)=>void;openWeek?:()=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
-  const page=only??0;
+/** 업무 탭: 장면에서 연 수첩은 이 장면의 장이 맨 앞 → (아래 N3 장부) */
+export function TaskTab({ s, scene, pick, open, run }: { run?:(f:(x:GameState)=>unknown)=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState; scene?: SceneBook }) {
   const w=question(s);
   const call=w&&<section class="op-book"><article>
     <small>DAY {Math.floor(w.at/1440)+1}　/　남도하 · 전화</small><h3>{workLine(s,w)}</h3>
@@ -58,8 +53,7 @@ export function TaskTab({ s, scene, pick, open, only, run, openWeek }: { only?:0
   const today = !lead.some((l) => l.key === 'schedule');
   return (
     <div class="nb-task">
-      {!scene&&(page===3||page===0&&w?.rehearsed==null)&&call}
-      {page!==0&&!scene?<Operations s={s} page={page} openWeek={openWeek}/>:<>
+      {!scene&&w?.rehearsed==null&&call}
       {!scene&&<Dash s={s} pick={pick} open={open}/>}
       {scene&&today && (
         <article class="nb-leaf" data-leaf="today" style={{ '--ink': BOOK_UI.defaultColor } as never}>
@@ -76,7 +70,6 @@ export function TaskTab({ s, scene, pick, open, only, run, openWeek }: { only?:0
       </details>}
       {/* DEC-203: 자료 찾기는 수첩에서 평일에도. 첫 주말(DAY 6 · 7)의 조사 탭도 여기로 옮김 */}
       {!scene&&run&&s.day>=5&&<WeekendRoomEvidence s={s} run={run}/>}
-      </>}
     </div>
   );
 }
@@ -157,46 +150,4 @@ export function NoteList({ s, id }: { s: GameState; id: string }) {
       ))}
     </section>
   );
-}
-
-import {todayGoal,evalClock} from '../core/today';
-import {available} from '../core/studio';
-import {missionName,missionHint} from '../core/mission-flow';
-export function Operations({s,page,openWeek}:{s:GameState;page:number;openWeek?:()=>void}){
-  const {month,goal,report,reportMonth,projects,promises,rows}=deskView(s,R);
-  const g=todayGoal(s,R);
-  const clock=evalClock(s,R,g);
-  return <section class="op-book" aria-label={['','월간 목표','프로젝트','약속'][page]}>
-    {page===1&&<>
-      <article><small>MONTH {String(month).padStart(2,'0')}　/　DAY {s.day+1}</small>
-        {g.avg!=null&&g.target!=null&&g.target>0&&!g.done?<>
-          <h3>{clock.skillDebut?'데뷔 평가':g.name}　{clock.skillLeft}일 남음</h3>
-          <p>본업 평균　{num(points(g.avg,R))} / {num(points(g.target,R))}　·　{g.avg>=g.target?'기준 충족':'준비 중'}</p>
-          <progress aria-label="본업 평균" value={g.avg} max={g.target}/>
-          {g.popTarget!=null&&g.pop!=null&&<><h3>데뷔 평가　{clock.popLeft}일 남음</h3>
-            <p>인기　{g.pop.toFixed(1)} / {g.popTarget}　·　{g.pop>=g.popTarget?'기준 충족':'준비 중'}</p></>}
-        </>:<><h3>{goal?.label??g.name}</h3><p>{goal?.detail??(g.done?'완료':'D−'+g.left)}</p></>}
-        {s.studio?.mission?.selected&&<p>이번 주　{missionName(s.studio)}<br/>{missionHint(s.studio)}</p>}
-        {openWeek&&available(s,R)&&s.day%7<5&&<button onClick={openWeek}>주간표 열기　›</button>}
-      </article>
-      <article><h3>월말 대표 보고</h3>
-        {report?<><small>{reportMonth}개월 차 · {report.stampLabel}</small>
-          {report.lines.map(l=><p key={l.kind}><b>{l.name}</b>　{l.text}</p>)}<p>{report.memo}</p></>:
-          <p>첫 보고를 마치면 이곳에서 보고 내용과 대표님의 메모를 다시 볼 수 있어요.</p>}
-        <details><summary>앞으로 4주　{rows.length}건</summary>{rows.map((r,i)=><p key={i}>DAY {r.day+1}　{r.title} · {r.planned?'예정':'확정'}</p>)}</details>
-      </article>
-    </>}
-    {page===2&&<>
-      {s.studio?.mission?.selected&&<article><small>이번 주 목표</small><h3>{missionName(s.studio)}</h3><p>{missionHint(s.studio)}</p></article>}
-      <article><h3>개인 프로젝트</h3>{!projects.length&&<p>이번 달과 다음 달에 확정된 개인 일정이 없어요.</p>}
-        {projects.map(j=>{
-          const day=(j.month-1)*R.idol.monthDays+j.date-1;
-          return <p key={day+'-'+j.id}><small>DAY {day+1}　{ s.processed.includes('personal:work:'+day)?'완료':day===s.day?'오늘':day>s.day?'확정':'지난 일정'}</small><br/>
-            <b>{s.members.find(m=>m.id===j.member)?.name}</b>　{j.title}</p>})}</article>
-    </>}
-    {page===3&&<><article><h3>다가오는 약속</h3>
-      {!promises.length&&<p>앞으로 4주 안에 정해진 약속이 없어요.</p>}
-      {promises.map((r,i)=><p key={i}><small>DAY {r.day+1}</small>　<b>{r.title}</b><br/>{r.detail}</p>)}</article>
-      <article><h3>이번 주 개인 일정</h3><PersonalSchedule s={s} days={currentDays(s)}/><p class="op-empty">이번 주에는 개인 일정이 없어요.</p></article></>}
-  </section>;
 }
