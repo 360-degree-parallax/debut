@@ -4,14 +4,13 @@ import { shortName } from './short-name';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { act, R } from '../../game';
-import { fanDef, TROLL_LABEL, type PostView, type TaskView, type TrollChoice } from '../../core/feed';
+import { fanDef, TROLL_LABEL, type TaskView, type TrollChoice } from '../../core/feed';
 import type { GameState } from '../../core/model';
 import { render } from '../../text/josa';
 import UI from '../../../data/pulse-ui.json';
 import { portraitUrl } from '../Face';
-import { Pfp } from '../Pfp';
 import { Money } from '../num';
-import { anonArt, fanArt } from './Stories';
+import { anonHandle } from './ids';
 
 export type Run = (f: (s: GameState) => unknown) => void;
 const FIRST = ['T01', 'T02', 'T03', 'T20'];
@@ -27,37 +26,31 @@ export function commentFans(s: GameState) {
   });
 }
 
-export function CardFace({ who }: { who: { kind: 'news' } | { kind: 'anon'; key: string } | { kind: 'post'; post: PostView } }) {
-  if (who.kind === 'news') return <span class="pu-sq" aria-hidden="true">S</span>;
-  if (who.kind === 'anon') return <img class="pd-face" src={anonArt(who.key)} alt="" />;
-  const p = who.post;
-  if (p.kind === 'member' && p.authorId) return <Pfp who={p.authorId} name={p.author} size={32} />;
-  const icon = p.authorId ? fanArt(p.authorId, 'icon') : undefined;
-  return icon ? <img class="pd-face" src={icon} alt="" /> : <span class="pd-face pd-letter" aria-hidden="true">{Array.from(p.author)[0]}</span>;
-}
+/** 글 카드 한 장: 왼쪽 정사각 사진(없으면 글쓴이 프로필) · 이름 @아이디 · 글 두 줄. */
+export interface CardData { face: ComponentChildren; name: string; handle?: string; member?: string; text: string; shot?: ComponentChildren; cls?: string }
 
-export function Card({ face, name, text, image, open, disabled, cls }: { face: ComponentChildren; name: string; text: string; image?: string; open: () => void; disabled?: boolean; cls?: string }) {
-  return <button class={'pd-card' + (image ? ' has-img' : '') + (cls ? ' ' + cls : '')} disabled={disabled} onClick={open}>
-    {image && <img class="pd-img" src={portraitUrl(image)} alt="" />}
-    <span class="pd-who">{face}<small>{name}</small></span>
-    <span class="pd-text">{text}</span>
+export function Card({ face, name, handle, member, text, shot, open, disabled, cls }: CardData & { open: () => void; disabled?: boolean }) {
+  return <button class={'pd-card' + (cls ? ' ' + cls : '')} disabled={disabled} onClick={open}>
+    <span class="pu-shot">{shot ?? face}</span>
+    <span class="pd-body"><span class="pd-who">{face}<b class="pu-name" data-m={member}>{name}</b>{handle && <small class="pu-at">@{handle}</small>}</span>
+      <span class="pd-text">{text}</span></span>
   </button>;
 }
 
-export interface TrendCard { key: string; face: ComponentChildren; name: string; text: string; image?: string; open: () => void; cls?: string }
+export interface TrendCard extends CardData { key: string; open: () => void }
 
 /** 트렌드: 왼쪽 큰 그림, 오른쪽에 기사와 팬들의 글. */
 export function TrendDesk({ title, cards, art }: { title: string; cards: TrendCard[]; art?: string }) {
-  const big = cards.find((c) => c.image);
+  const big = cards.find((c) => c.shot);
   const rest = big && cards.length > 1 ? cards.filter((c) => c !== big) : cards;
   return <div class="pd-trend">
     {big ? <button class="pd-big" onClick={big.open}>
-      <img {...memberImg(portraitUrl(big.image!), 'chest')} alt="" />
-      <span class="pd-cap"><b>{big.name}</b><span>{big.text}</span></span>
-    </button> : art ? <figure class="pd-big"><img {...memberImg(portraitUrl(art), 'chest')} alt="" /></figure> : <figure class="pd-big" />}
+      <span class="pu-shot">{big.shot}</span>
+      <span class="pd-cap"><b>{big.name} {big.handle && <small class="pu-at">@{big.handle}</small>}</b><span>{big.text}</span></span>
+    </button> : art ? <figure class="pd-big"><img {...memberImg(portraitUrl(art), 'chest')} alt="" /></figure> : <figure class="pd-big">{cards[0] && <span class="pu-shot">{cards[0].face}</span>}</figure>}
     <div class="pd-side">
       <h2>{title}</h2>
-      <div class="pd-list">{rest.map((c) => <Card key={c.key} face={c.face} name={c.name} text={c.text} open={c.open} cls={c.cls} />)}</div>
+      <div class="pd-list">{rest.map(({ key, ...c }) => <Card key={key} {...c} />)}</div>
     </div>
   </div>;
 }
@@ -72,7 +65,7 @@ export function TrollDesk({ s, t, run }: { s: GameState; t: TaskView; run: Run }
   return <div class="pd-troll ftask">
     {m && <img class="pd-art" {...memberImg(portraitUrl(memberArt(m.id)), 'chest')} alt={m.name} />}
     {!resp ? <div class="pd-rumor">
-      <div><span class="pd-face pd-letter" aria-hidden="true">?</span><b>{T.account}</b><em>{T.spread}</em></div>
+      <div><span class="pf pf-letter" aria-hidden="true">?</span><b>{T.account}</b><small class="pu-at">@{anonHandle(t.uid)}</small><em>{T.spread}</em></div>
       <p>{t.text}</p>
     </div> : <p class="pd-unknown">{say(T.unknown)}</p>}
     <div class="pd-ask">
