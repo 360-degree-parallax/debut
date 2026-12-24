@@ -235,6 +235,14 @@
 /* ── 올린 뒤 ── */
 .rr{
   & .rr-after{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+  & .rr-head{position:absolute;left:calc(var(--k) * 20);top:calc(var(--k) * 12);font-size:max(17px,calc(var(--k) * 24));font-weight:var(--px-w-strong);line-height:1.2}
+  & .rr-follow li{padding:calc(var(--k) * 13) calc(var(--k) * 14)}
+  & .rr-follow li span:not(.pu-name){font-size:max(14px,calc(var(--k) * 18))}
+  & .rr-follow li b{font-size:max(13px,calc(var(--k) * 16))}
+  & .rr-trends b{font-size:max(13px,calc(var(--k) * 18))}
+  & .rr-trends ol li.up b{color:#fff}
+  & .rr-trends ol li>span:not(.pf-slot)>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  & .rr-trends small{font-size:max(12px,calc(var(--k) * 14))}
   & .rr-pin{height:100%;aspect-ratio:1;max-width:40vw;align-self:start;border-radius:0;clip-path:var(--px-step)}
   & .rr-pin figcaption .rr-author{display:flex;align-items:center;gap:6px;margin:0}
   & .rr-pin .rr-heart{border-radius:0;clip-path:var(--px-step);font-family:var(--px-ui-font)}

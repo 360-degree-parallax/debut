@@ -4,6 +4,8 @@ import { useEffect, useState } from 'preact/hooks';
 import UI from '../../../data/pulse-ui.json';
 import { render } from '../../text/josa';
 import { cssUrl, portraitUrl } from '../Face';
+import { faceArt } from '../new-art';
+import { memberImg } from '../member-art';
 import { FaceSlot, PulseFace } from './PulseFace';
 import { anonHandle, memberHandle } from './ids';
 import { fanRecord } from '../../core/pulseStories';
@@ -72,6 +74,7 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
     {page === 0 ? <div class={'rr-comments' + (o.ok ? ' rr-after' : '')} onClick={next}>
       <b class="rr-sr">{R.comments}</b>
       {o.ok ? <>
+        <b class="rr-head" aria-hidden="true">PULSE</b>
         <figure class="rr-pin">
           <img src={portraitUrl(o.image ?? `art/link-live/${o.memberId}.webp`)} alt="" />
           <span class="rr-heart">♥ {hearts.toLocaleString('ko-KR')}</span>
@@ -98,7 +101,7 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
         <ul style={{ '--n': o.lines.length }}>{comments}</ul>
       </>}
     </div> : <div class="rr-values" onClick={next}>
-      <img class="rr-art" src={portraitUrl(`art/link-live/${o.askedId ?? o.memberId}.webp`)} alt={o.askedId ? o.asked! : o.member} />
+      <img class="rr-art" {...memberImg(portraitUrl(faceArt(o.askedId ?? o.memberId)), 'talk', { aspect: 1.1, screen: 'link' })} alt={o.askedId ? o.asked! : o.member} />
       <div class="rr-side">
         <h2>{!o.ok ? R.miss : o.fixed ? (o.asked ? render(R.kept, { name: shortName(o.asked) }) : R.fixed) : R.clean}</h2>
         <ul>{shown.map((v) => {
