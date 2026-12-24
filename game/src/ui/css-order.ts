@@ -113,6 +113,7 @@ import './social-wide.css';
 import './team-board.css';
 import './social-reader.css';
 import './home-a.css';
+import './photo-pick.css';
 import './fullscreen-edges.css';
 import './feedback.css';
 import './bx-channels.css';

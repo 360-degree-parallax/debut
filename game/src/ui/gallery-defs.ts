@@ -113,3 +113,15 @@ export function setHomePhoto(s:GameState,id:string){
   entry.home=true;
   return true;
 }
+
+/** 아직 못 받은 것 중 다음에 받을 만한 것(DEC-238 사진 변경 화면). ids의 {m}은 팀 멤버 중 아직 못 받은 첫 사람. 아직 안 만난 인물의 그림은 내지 않음. */
+export function nextPictures(st: GameState, ids: readonly string[], max = 5): GalleryDef[] {
+  const out: GalleryDef[] = [];
+  const team = st.members.map((m) => m.id);
+  for (const id of ids) {
+    const d = (id.includes('{m}') ? team.map((m) => BY_ID.get(id.replace('{m}', m))) : [BY_ID.get(id)])
+      .find((x) => x && !st.gallery?.[x.id] && (x.group || team.includes(x.who)));
+    if (d && out.length < max) out.push(d);
+  }
+  return out;
+}

@@ -1,0 +1,27 @@
+/* DEC-238 HOME 사진 변경. 자리 = 확정 시안 993×459. 노치 · 볼륨 자리 안쪽. */
+dialog.ds-sheet.ph-pick[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#150d2c;color:#fff;
+  --sl:max(env(safe-area-inset-left,0px),var(--game-left,0px));--sr:max(env(safe-area-inset-right,0px),var(--game-right,0px));--sb:max(env(safe-area-inset-bottom,0px),var(--game-bottom,0px));
+  --x:calc((100vw - var(--sl) - var(--sr)) / 993);--y:calc((100dvh - var(--sb)) / 459);--u:min((100vw - var(--sl) - var(--sr)) / 993,(100dvh - var(--sb)) / 459);
+  font-family:'Noto Sans KR Variable','Noto Sans KR',sans-serif;word-break:keep-all;line-height:1.36}
+dialog.ph-pick *{box-sizing:border-box}
+.pp-back{position:absolute;inset:-20px;background-size:cover;background-position:50% 30%;filter:blur(9px)}
+.pp-safe{position:absolute;top:0;left:var(--sl);right:var(--sr);bottom:var(--sb);text-shadow:0 2px 16px #120c24}
+.wrap.app .pp-safe button{position:absolute;appearance:none;margin:0;padding:0;border:0;box-shadow:none;clip-path:none;min-height:44px;font-family:inherit;color:#fff;cursor:pointer}
+.wrap.app .pp-safe button:focus-visible{outline:3px solid var(--fl-mint);outline-offset:2px}
+.wrap.app .pp-safe button.pp-close{left:calc(var(--x)*64);top:calc(var(--y)*14);background:none;padding:0 8px;font-size:max(17px,calc(var(--u)*26));font-weight:800;white-space:nowrap}
+.pp-close i{font-style:normal;color:var(--fl-mint);margin-right:calc(var(--u)*10)}
+.wrap.app .pp-safe figure.pp-big{position:absolute;margin:0;left:calc(var(--x)*72);top:calc(var(--y)*76);width:calc(var(--x)*536);height:calc(var(--y)*268);border-radius:calc(var(--u)*18);background-size:cover;background-position:50% 50%;box-shadow:0 0 0 2px #ffffffa0,0 24px 60px #000b,0 0 80px #9b7bf060}
+.wrap.app .pp-safe p.pp-name{position:absolute;margin:0;left:calc(var(--x)*72);top:calc(var(--y)*362);width:calc(var(--x)*536)}
+.pp-name b{display:block;font-size:max(17px,calc(var(--u)*25));font-weight:800}
+.pp-name small{display:block;font-size:max(12px,calc(var(--u)*16));font-weight:600;color:var(--fl-ink-night-2)}
+.pp-grid{position:absolute;left:calc(var(--x)*632 - 4px);top:calc(var(--y)*74 - 4px);width:calc(var(--x)*288 + 8px);height:calc(var(--y)*294 + 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:4px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:calc(var(--y)*90);gap:calc(var(--y)*8) calc(var(--x)*8);align-content:start}
+.wrap.app .pp-safe .pp-grid button.pp-cell,.pp-grid div.pp-cell{position:relative;border-radius:calc(var(--u)*14);background-size:cover;background-position:50% 30%;box-shadow:0 0 0 1.3px #ffffff50;min-height:0;width:100%;height:100%}
+.wrap.app .pp-safe .pp-grid button.pp-cell.is-picked{box-shadow:0 0 0 3px var(--fl-mint)}
+.pp-check{position:absolute;right:7px;top:7px;width:max(18px,calc(var(--u)*24));aspect-ratio:1;border-radius:50%;background:var(--fl-mint);display:grid;place-items:center}
+.pp-check svg{width:75%;height:75%;fill:none;stroke:#120c24;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.pp-grid div.pp-cell.is-locked{overflow:hidden;box-shadow:0 0 0 1.3px #ffffff40}
+.pp-cell.is-locked>i{position:absolute;inset:-12px;background-size:cover;background-position:50% 30%;filter:blur(5px) saturate(.6)}
+.pp-cell.is-locked>svg{position:absolute;left:50%;top:18%;width:max(18px,calc(var(--u)*24));height:max(18px,calc(var(--u)*24));transform:translateX(-50%);fill:none;stroke:#fff;stroke-width:2}
+.pp-cell.is-locked>b{position:absolute;left:4px;right:4px;bottom:calc(var(--y)*10);text-align:center;font-size:max(12px,calc(var(--u)*15));font-weight:700;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.app .pp-safe button.pp-hang{left:calc(var(--x)*632);top:calc(var(--y)*380);width:calc(var(--x)*288);height:max(44px,calc(var(--y)*52));border-radius:calc(var(--u)*16);background:linear-gradient(100deg,#7142ca,#9a5cf0);box-shadow:0 0 0 1.6px var(--fl-mint);font-size:max(14px,calc(var(--u)*19));font-weight:800;opacity:1;white-space:nowrap}
+.wrap.app .pp-safe button.pp-hang.is-hung{background:#1b1235f0;box-shadow:0 0 0 1.5px #ffffff50;font-size:max(14px,calc(var(--u)*18));font-weight:700;cursor:default}
