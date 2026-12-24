@@ -28,11 +28,14 @@ function said(s: GameState, R: Rules): Said[] {
   if (!linkOpen(s, R)) return [];
   const member = new Set(s.members.map((m) => m.id));
   const out: Said[] = [];
+  // 대화 중간의 대답은 앞뒤를 모르면 뜻이 안 통함: 말풍선에는 매니저가 답하기 전의 말(먼저 건 말)만 씀
   for (const t of (s.chat?.threads ?? []) as ChatThread[]) {
     if (t.kind === 'call' || t.kind === 'junk' || t.room === 'junk' || !arrived(s, t)) continue;
+    let answered = false;
     for (const l of t.lines) {
+      if (l.from === 'manager') answered = true;
       if (!member.has(l.from) || !isTalk(l) || !arrived(s, l)) continue;
-      out.push({ from: l.from, at: l.at, text: l.text, speech: !l.kind, room: t.room, wait: t.status === 'wait' });
+      out.push({ from: l.from, at: l.at, text: l.text, speech: !l.kind && !answered, room: t.room, wait: t.status === 'wait' });
     }
   }
   for (const m of s.inbox) {
@@ -59,9 +62,13 @@ export function frontMember(s: GameState, R: Rules, jobIds: string[]): string {
 /** 두 줄 안에 들어오는 길이. */
 const SHORT = 40;
 export interface Speech { text: string; /** 누르면 갈 대화방(상태 메시지는 그 멤버 방, LINK가 잠겼으면 없음) */ room?: string; wait: boolean }
-/** 말풍선: 그 멤버가 실제로 보낸 짧은 톡(오늘 온 것 먼저) → 프로필 상태 메시지 → 없음. */
+/** 앞말에 기대는 첫머리(「이번엔 받을게요」 · 「그럼요」). */
+const LEANS = /^(이번|그럼|그래|그거|그건|그게|거기|근데|그리고|아까|저도|네[\s,.!]|넵|아니|맞아)/;
+/** 따로 떼어 읽어도 뜻이 통하는 말인지. */
+const alone = (t: string) => t.length >= 5 && t.length <= SHORT && !t.includes('\n') && /[가-힣]{2}/.test(t) && !LEANS.test(t);
+/** 말풍선: 그 멤버가 먼저 건 짧은 톡(오늘 온 것 먼저, 앞뒤 없이 읽히는 것) → 프로필 상태 메시지 → 없음. */
 export function frontSpeech(s: GameState, R: Rules, id: string): Speech | null {
-  const mine = said(s, R).filter((x) => x.from === id && x.speech && x.text.length <= SHORT && !x.text.includes('\n'));
+  const mine = said(s, R).filter((x) => x.from === id && x.speech && alone(x.text));
   const pick = mine.filter((x) => Math.floor(x.at / 1440) === s.day).at(-1) ?? mine.at(-1);
   if (pick) return { text: pick.text, room: pick.room, wait: pick.wait };
   const status = profileOf(s, id)?.status?.trim();

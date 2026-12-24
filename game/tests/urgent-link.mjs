@@ -139,6 +139,8 @@ try {
   const dismissReport=async g=>{const b=g.getByRole('button',{name:'보고 마치기'});if(await b.waitFor({timeout:8000}).then(()=>true,()=>false))await b.click()};
   // 방의 답은 한 줄씩 옴: 다 나올 때까지 대화를 눌러 넘김
   const until=async(t,loc)=>{for(let i=0;i<30&&!(await loc.count());i++){await t.g.locator('.chat-log[data-step=manual]').first().click({position:{x:40,y:40},timeout:1000}).catch(()=>{});await t.p.waitForTimeout(500)}await loc.first().waitFor({timeout:5000})};
+  // 데뷔 전 밤(DEC-247)은 알림이 한 줄: 안 보이면 「+n」 목록을 열어 누름
+  const reveal=async(g,chip)=>{if(!await chip.first().waitFor({timeout:5000}).then(()=>true,()=>false))await g.locator('[data-chip-more]').click()};
   const planned=(st,uid)=>JSON.stringify([st.studio?.jobs,st.studio?.calendar,st.studio?.afternoons]).includes('"'+uid+'"');
 
   // 칩은 720 · 844에서 한 줄, 톡 칩 2개 · 제안 칩 1개까지
@@ -226,6 +228,7 @@ try {
   {
     const t=await open(saves.grow),{g}=t;
     const hero=g.locator('[data-chip=card], .hm-hero[data-hero=offer]').first();
+    await reveal(g,hero);
     await hero.waitFor({timeout:30000});
     assert.match(await hero.innerText(),/시간|분/,'걸리는 시간');
     assert.match(await hero.innerText(),/↑/,'오르는 능력');
@@ -244,6 +247,9 @@ try {
     const t=await open(saves.post),{g}=t;
     await dismissReport(g);
     const chip=g.locator('[data-chip=post]');
+    // 밤에는 더 급한 것이 있으면 「+n」 목록 안에 있음(DEC-247)
+    await g.locator('.df-day, .sun').first().waitFor({timeout:30000});
+    if(!await chip.waitFor({timeout:5000}).then(()=>true,()=>false))await g.locator('[data-chip-more]').click();
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'바깥 제안은 칩 하나');
     assert.match(await chip.innerText(),/^제안 \d+건/);
@@ -340,6 +346,7 @@ try {
     await g.locator('.df-day').waitFor({timeout:30000});
     await dismissReport(g);
     const chip=g.locator('[data-chip=card]');
+    await reveal(g,chip);
     await chip.waitFor({timeout:30000});
     assert.match(await chip.innerText(),/^들어주기 · /);
     await t.shot('14-listen-chip');
@@ -356,6 +363,7 @@ try {
   {
     const t=await open(saves.hero),{g}=t;
     const hero=g.locator('[data-chip=card], .hm-hero[data-hero=offer]').first();
+    await reveal(g,hero);
     await hero.waitFor({timeout:30000});
     await hero.click();
     await g.locator('.hm-sheet [data-confirm-put]').waitFor({timeout:15000});

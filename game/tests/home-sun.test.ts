@@ -36,7 +36,7 @@ describe('앞에 설 멤버', () => {
     const [a, b, c] = ids(s);
     s.day = 8;
     dm(s, c!, 7, '어제 말');
-    dm(s, b!, 8, '오늘 말');
+    dm(s, b!, 8, '오늘 한 말');
     expect(frontMember(s, R, [a!])).toBe(b);
   });
   it('고정하면 그 사람, 팀에 없는 값이면 자동, 저장에 선택 칸 하나', () => {
@@ -61,11 +61,24 @@ describe('말풍선', () => {
     s.day = 8;
     const status = profileOf(s, a)?.status;
     expect(frontSpeech(s, R, a)?.text).toBe(status);
-    dm(s, a, 6, '그저께 말');
-    dm(s, a, 8, '오늘 말');
+    dm(s, a, 6, '그저께 한 말');
+    dm(s, a, 8, '오늘 한 말');
     dm(s, a, 9, '아직 안 온 말');
-    expect(frontSpeech(s, R, a)).toMatchObject({ text: '오늘 말', room: a });
+    expect(frontSpeech(s, R, a)).toMatchObject({ text: '오늘 한 말', room: a });
     expect(frontSpeech(s, R, 'T99')).toBeNull();
+  });
+  it('매니저가 답한 뒤의 대답 · 앞말에 기대는 말은 말풍선에 안 씀', () => {
+    const s = team();
+    const a = ids(s)[0]!;
+    s.day = 8;
+    const at = s.day * 1440;
+    s.chat = { profiles: {}, ...s.chat, threads: [{ id: 't', room: a, kind: 'dm', at, day: s.day, status: 'done', turn: -1, lines: [
+      { at, from: a, text: '전화 한 번만 해 주실 수 있어요?' }, { at, from: a, text: '이번엔 받을게요' },
+      { at, from: 'manager', text: '지금?' }, { at, from: a, text: '지금 걸어 주시면 돼요' },
+    ] }] as unknown as NonNullable<S['chat']>['threads'] } as unknown as NonNullable<S['chat']>;
+    expect(frontSpeech(s, R, a)?.text).toBe('전화 한 번만 해 주실 수 있어요?');
+    s.chat!.threads[0]!.lines.shift();
+    expect(frontSpeech(s, R, a)?.text).toBe(profileOf(s, a)?.status);
   });
   it('두 줄에 안 들어가는 긴 글은 싣지 않음', () => {
     const s = team();

@@ -118,7 +118,8 @@ const PHASE = { gap: '공백기', prep: '컴백 준비', live: '활동기' } as 
  * 왼쪽 위: 요일 줄(데뷔 뒤에는 옛 머리 띠의 단계 글 · 고정 일정 · 프로듀서 · 팬) · 개인 일정 · 앞에 설 멤버.
  * info = 아침 HOME만(밤에는 지금까지처럼 내지 않음).
  */
-function Day({ s, run, done, info }: { s: GameState; run: Run; done: () => void; info?: boolean }) {
+function Day({ s, run, done, info, tools }: { s: GameState; run: Run; done: () => void; info?: boolean;
+  /** 날짜 줄 아래의 작은 글 단추(밤: 오늘 기록 · 주간표) */ tools?: ComponentChildren }) {
   const [open, setOpen] = useState<'' | 'front' | 'personal'>('');
   const v = info ? activityView(s, R, F) : null;
   const rows = info ? personalRows(s, currentDays(s)) : [];
@@ -127,6 +128,7 @@ function Day({ s, run, done, info }: { s: GameState; run: Run; done: () => void;
   return <div class="sun-head">
     <p class="sun-day"><b>{DAY[weekday(s.day, calOf(s, F))]}요일</b><small data-sun-phase={v?.phase}>{line}</small></p>
     {v && <p class="sun-act">{sched && <span>{sched}</span>}{v.producer && <span>{v.producer}</span>}<span>팬 {(v.fans.core + v.fans.light).toLocaleString('ko-KR')}명</span></p>}
+    {tools && <div class="sun-head-tools">{tools}</div>}
     <div class="sun-head-acts">
       <button type="button" class="sun-front-open" data-front-open onClick={() => setOpen('front')}>{T.front}　›</button>
       {v?.phase === 'live' && <WeekBoardButton s={s} />}
@@ -203,7 +205,7 @@ const hit = (a: number, b: number): Record<string, string> => { const d = dome(a
 
 /** 하루가 끝난 밤의 장면(DayScreen 안). 단추 · 알림 · 대화는 하루 화면이 그린다. */
 export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run; w: StudioState; goRoom: (room: string) => void;
-  /** 오른쪽 위 메뉴 왼쪽의 단추(주간표 · 오늘 기록 · 이야기) */ tools?: ComponentChildren }) {
+  /** 날짜 줄 아래의 작은 글 단추 */ tools?: ComponentChildren }) {
   const d = s.day % 7;
   const jobs = w.actual?.[d] ?? dayJobs(w, d);
   const cards = s.results.filter((c) => c.day === s.day && (c.work || c.slot));
@@ -226,8 +228,8 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
         <Panel a={CUT} b={W} slant={96} src={slotArt(s, p.job ?? a.job, front)} shade="night2" cls="sun-n2" />
       </Back>
       <Bust s={s} id={front} night />
-      <Day s={s} run={run} done={() => setPick('')} />
-      <TopRight s={s}>{tools}</TopRight>
+      <Day s={s} run={run} done={() => setPick('')} tools={tools} />
+      <TopRight s={s} />
       <Bubble s={s} id={front} goRoom={goRoom} />
       {a.name && <Seq side="am" cell={a} />}
       {p.name && <Seq side="pm" cell={p} />}
