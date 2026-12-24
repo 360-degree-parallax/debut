@@ -46,7 +46,7 @@ const FRESH = 'fresh', TODO = 'todo';
 export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
   const scroll = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const tiles = useMemo(() => wallTiles(s), [s.book?.seen.length, s.day, s.series, s.annual?.read, s.oneSong?.done, s.finale?.photo, s.reports?.length]);
+  const tiles = useMemo(() => wallTiles(s), [s.book?.seen.length, s.day, s.phase, Object.keys(s.weekendStories ?? {}).length, s.series, s.annual?.read, s.oneSong?.done, s.finale?.photo, s.reports?.length]);
   const [open, setOpen] = useState<string | null>(null);
   const [finding, find] = useState<string | null>(null);
   const [records, showRecords] = useState(false); // DEC-240 컬렉션(레코드 판)
@@ -199,6 +199,7 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
             : tile?.kind === 'report' ? <MonthRecap rep={tile.report} archive />
             : tile?.kind === 'annual' && s.annual ? <YearRecap year={s.annual} />
             : tile?.kind === 'song' ? <OneSong s={s} run={run} />
+            : tile?.kind === 'keep' ? <p class="rw-keep">{tile.line}</p>
             : story ? <div class="rw-story"><p>{seriesLines(story, s.series?.[story.id]?.choice).find(([who]) => !who)?.[1] ?? story.lines[0]?.[1]}</p></div> : null}
           {count > 1 && <div class="rw-dots" role="group">
             {Array.from({ length: count }, (_, k) => <button key={k} data-strip={scenes[k]?.id ?? stories[k]?.id} aria-pressed={k === i}

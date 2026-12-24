@@ -17,7 +17,10 @@ dialog.tm-star[open]{--u:min(calc(100vw / 993),calc(100dvh / 459));position:fixe
 .tm-star .is-dim .ts-box{opacity:.5}
 .tm-star .is-dim .ts-bust{filter:drop-shadow(0 0 20px var(--c)) brightness(.45)}
 .tm-star .ts-value{font:700 max(16px,calc(var(--u) * 27))/1.25 var(--font-display);letter-spacing:-.03em}
-.tm-star .ts-row{display:flex;justify-content:space-between;align-items:baseline;gap:4px;white-space:nowrap}
+/* 이름 바로 옆에 등급, 글은 옆 사람 몸 위로 올라와 네 명 모두 보이게 */
+.tm-star .ts-row{display:flex;justify-content:flex-start;align-items:baseline;gap:4px;white-space:nowrap;position:relative;z-index:1}
+.tm-star .ts-value{position:relative;z-index:1}
+.tm-star .is-dim .ts-box{z-index:1}
 .tm-star .ts-row b{font-size:max(13px,calc(var(--u) * 17))}
 .tm-star .ts-row em{font:700 max(13px,calc(var(--u) * 20))/1.2 var(--font-display);font-style:normal;color:var(--fl-mint)}
 .tm-star .ts-gain,.tm-star .ts-more{font-size:13px;font-weight:700;white-space:nowrap}

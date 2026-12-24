@@ -7,6 +7,7 @@ import { buzzRecords } from '../core/buzzNotes';
 import { timeline, type MemoryRow } from '../core/career-history';
 import { libraryFor, seriesLines, type Episode } from '../core/series';
 import { availableSong } from '../core/one-song';
+import { weekendShelf } from '../core/weekend';
 import { extras, shortIntro } from '../core/tutorial-b';
 import { FINALE, fullTeam } from '../core/finale';
 import { scraps } from './pulse/Stories';
@@ -26,6 +27,7 @@ export type Tile = { key: string; day: number; from: number; to: number; title: 
   | { kind: 'annual' }
   | { kind: 'song' }
   | { kind: 'story'; ids: string[] }
+  | { kind: 'keep'; line: string }
 );
 
 const at = (names: string[], n: number) => `scene/portrait/${names[n % names.length]}.webp`;
@@ -53,6 +55,9 @@ export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Ti
   }
   const titles = new Map(libraryFor(s).map((e) => [e.id, e.title]));
   for (const [w, ids] of read) add((w - 1) * 7 + 6, { kind: 'story', key: 'story:' + w, ids, title: ids.length === 1 ? titles.get(ids[0]!)! : fill(T.story, { n: ids.length }), cover: at(PLACE, w) });
+  // DEC-273 주말에 남은 것: 방 선반 대신 여기(제목 + 한 줄). 옛 저장의 기록도 그대로
+  for (const k of weekendShelf(s)) add(k.day, { kind: 'keep', key: 'keep:' + k.id, title: k.title, line: k.item,
+    cover: k.id.startsWith('meet-') ? 'weekend/meeting-' + k.id.slice(5) + '.webp' : at(PLACE, Number(k.id.slice(4)) || 0) });
   return spreadImages(out.sort((a, b) => a.day - b.day));
 }
 

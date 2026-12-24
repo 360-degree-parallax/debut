@@ -102,3 +102,4 @@
 /* 빈 벽(DEC-233): 머리 줄 아래 전체를 미리 보기로 */
 .wrap.app .rw>.ep-in {position:absolute;inset:0}
 .wrap.app .rw>.ep-in .ep-tag {top:56px}
+.rw-art.rw-paper .rw-keep {margin:auto 0;font-size:16px;line-height:1.7;word-break:keep-all}

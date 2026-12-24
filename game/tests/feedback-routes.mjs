@@ -194,14 +194,12 @@ try {
     await p.locator('.end-day [data-end=review] button').first().click();
     await compare('home');
     await start('weekend');
-    await check('weekend-room');
-    await button('나가 보기');
+    // DEC-273: 방 없이 그 일이 바로 VN 창으로 열림
+    await p.locator('.wk-vn').waitFor();
     await check('weekend-activity');
-    while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
-    await p.locator('.wkr-answer').first().click();
-    while(await p.locator('.wkr-next').count())await p.locator('.wkr-next').click();
-    await button('방으로');
-    await check('weekend-room');
+    while(await p.locator('.wk-vn .vn-next:visible').count()&&!(await p.locator('.wkr-answer:visible, .wkr-go:visible').count()))await p.locator('.wk-vn .vn-next').click({force:true});
+    await p.locator('.wkr-answer:visible, .wkr-go:visible').first().click({force:true});
+    await check('weekend-activity');
     // Existing feedback sheet, real preview and branch selection. Never submit a report.
     await p.evaluate(()=>window.dispatchEvent(new Event('debut:feedback-open')));
     const sheet=p.locator('.feedback-sheet');
