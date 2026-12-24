@@ -396,7 +396,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
                 {v.members.map((m) => (
                   <li key={m.id}>
                     <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
-                      <span class="roster-pixel-frame roster-pixel-list ti-body-px"><img {...memberImg(portraitUrl(standArt(m.id)), 'face')} alt="" /></span>
+                      <span class="roster-pixel-frame roster-pixel-list ti-body-px"><img {...memberImg(portraitUrl(standArt(m.id)), 'face', { screen: 'story' })} alt="" /></span>
                       <span class="ti-body">
                         <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
                         <span class="ti-greet">{m.greet}</span>

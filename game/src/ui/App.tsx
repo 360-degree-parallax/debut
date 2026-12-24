@@ -224,8 +224,8 @@ function Broken({ store }: { store: ReturnType<typeof saveStore> }) {
   return <Halt kind="broken" title={B.title} sub={msg || B.sub} label={blocked}>
     <label class="ax-btn on dk-filebtn" style={{ ...at(716, 366, 238, 56), ...fs(18) }}>{B.file}<input type="file" accept=".txt,.json,text/plain,application/json" onChange={(e) => { const el = e.currentTarget; void pick(el.files?.[0]); el.value = ''; }} /></label>
     <Btn x={42} y={398} w={180} h={48} on={false} onClick={() => location.reload()}>{B.retry}</Btn>
-    <Btn x={236} y={398} w={270} h={48} on={false} onClick={() => setAsk(true)}>{B.reset}</Btn>
-    {ask && <Confirm title={B.resetAsk} note={B.resetNote} yes={B.reset} no={deskText.save.no} onNo={() => setAsk(false)} onYes={() => { setAsk(false); start(freshGame()); }} />}
+    <Btn x={236} y={398} w={270} h={48} on={false} cls="dk-reset" onClick={() => setAsk(true)}>{B.reset}</Btn>
+    {ask && <Confirm danger title={B.resetAsk} note={B.resetNote} yes={B.reset} no={deskText.save.no} onNo={() => setAsk(false)} onYes={() => { setAsk(false); start(freshGame()); }} />}
   </Halt>;
 }
 

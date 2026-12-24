@@ -102,7 +102,7 @@ export function Saves({ s, dev = false, load }: { s?: GameState; dev?: boolean; 
     {s && <Btn cls="dk-file" x={440} y={20} w={180} h={48} on={false} onClick={() => setFiles(true)}>{T.file}</Btn>}
     {s && <Btn cls="dk-keep" x={full ? 632 : 640} y={full ? 20 : 388} w={full ? 224 : 232} h={full ? 48 : 52} onClick={() => { if (free) write(free.item.index); else setPicking(true); }}>{T.keep}</Btn>}
     <p class="dk-note" role="status" style={{ ...at(40, 436, 540), ...fs(15) }}>{msg}</p>
-    {ask && <Confirm title={num(ask.kind === 'over' ? T.overAsk : ask.kind === 'erase' ? T.eraseAsk : T.loadAsk, ask.i)}
+    {ask && <Confirm danger={ask.kind === 'erase'} title={num(ask.kind === 'over' ? T.overAsk : ask.kind === 'erase' ? T.eraseAsk : T.loadAsk, ask.i)}
       note={ask.kind === 'load' && s ? T.loadNote : undefined} yes={T.yes} no={T.no} onYes={yes} onNo={() => setAsk(undefined)} />}
     {files && s && load && <Sheet class="dk-files" label={T.file} onDismiss={() => setFiles(false)}>
       <button type="button" class="dk-files-x" onClick={() => setFiles(false)}>{text.book.close}</button>
