@@ -175,3 +175,8 @@
 .nb .nb-tools button[aria-pressed=true] { font-weight:700; text-decoration:underline; text-underline-offset:5px; }
 .nb.pane-note .nb-people { gap:0; overflow-x:auto; }
 .nb.pane-note .nb-people button { flex:1 0 auto; white-space:nowrap; padding:0 4px; }
+/* 지난 상태 메시지(DEC-242: LINK 프로필 카드에서 옮김) */
+.nb-past h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nb-past-nav { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); }
+.nb-past-nav button { min-width: 44px; min-height: 44px; }
+.nb-past p { margin: 4px 0; overflow-wrap: anywhere; }

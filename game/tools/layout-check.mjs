@@ -1841,7 +1841,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   await page.locator('[data-lk-first]:enabled').first().waitFor({ state: 'visible', timeout: 15000 });
   await clockResume(page);
-  // 입력줄 하나: ＋를 누르면 먼저 보내기 시트가 아래에서 열림
+  // 방 머리의 「먼저 연락하기」를 누르면 오른쪽 자리에 「말 걸 이유」가 열림(DEC-244)
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('[data-lk-first]:enabled').first().click(); await page.waitForTimeout(80);
   await rec(await page.locator('.chat-sheet .chat-first').count() ? '채팅 방(＋ 시트 열림)' : '채팅 방(＋ 시트 안 열림)');
@@ -1897,8 +1897,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
           await closeUrgent(); await closeLife();
           if (await page.locator('[data-lk-first]:enabled').count()) { await page.locator('[data-lk-first]:enabled').first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(60); }
           // 시트가 열리면 그 안(먼저 보내기 · 먼저 말 걸기)에서, 아니면 아래 선택지에서 고름
-          const o = page.locator(await page.locator('.chat-sheet').count() ? '.chat-sheet .chat-opt:not([disabled])' : '.chat-opts .chat-opt:not([disabled])').first();
-          if (!(await o.count())) { if (await page.locator('.chat-sheet-x').count()) await page.locator('.chat-sheet-x').click(); break; }
+          const o = page.locator(await page.locator('.chat-sheet').count() ? '.chat-sheet .chat-opt:not([disabled])' : '.chat-opts .chat-opt:not([disabled])').first(); // 시트의 첫 .chat-opt = 펴진 줄의 「보내기」(없으면 아래 단추)
+          if (!(await o.count())) { if (await page.locator('.chat-sheet').count()) await page.keyboard.press('Escape'); break; }
           await o.click({ timeout: 5000 }).catch(() => {});
           await chatIdle(page);
         }

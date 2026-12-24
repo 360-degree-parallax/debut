@@ -3,6 +3,7 @@ import {Sources,SharedScenes,padDay} from './BookPages';
 import {FaceCrop} from './DayParts';
 import {noteViews} from '../core/notes';
 import { points } from '../core/points';
+import { CHAT, profileOf } from '../core/chat';
 // 멤버 상세 · 관계 · 기록 조각(수첩 ui/desk/Desk.tsx와 TEAM이 같이 씀). 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -132,11 +133,29 @@ export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id:
         <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
         <KnownLine s={s} id={id} />
       </details>
+      <StatusPast s={s} id={id} />
       <MemberHistory s={s} id={id} />
       <MemberLayers s={s} id={id} />
       {goRoom&&!ro&&<button class="bk-cta" onClick={()=>goRoom(id)}>{card.name} · 대화하기　›</button>}
     </article>
   );
+}
+
+/** 지난 상태 메시지 넘겨 보기(DEC-242: LINK 프로필 카드에서 옮김). 맨 앞 기록이 지금 상태와 같으면 뺌. */
+function StatusPast({ s, id }: { s: GameState; id: string }) {
+  const [past, setPast] = useState(0);
+  useEffect(() => { setPast(0); }, [id]);
+  const p = profileOf(s, id);
+  const ui = CHAT.profiles.ui as Record<string, string>;
+  const hist = (p?.history ?? []).filter((h, i) => i !== 0 || h.status !== p?.status);
+  const at = hist.length ? past % hist.length : 0;
+  const h = hist[at];
+  return <div class="nb-past" data-status-past>
+    <h3>{ui.cardHistory}{hist.length > 1 && <span class="nb-past-nav">
+      <button type="button" aria-label="앞 기록" onClick={() => setPast((at + hist.length - 1) % hist.length)}>‹</button>{at + 1}/{hist.length}
+      <button type="button" aria-label="다음 기록" onClick={() => setPast((at + 1) % hist.length)}>›</button></span>}</h3>
+    {!h ? <p class="muted small">{ui.cardEmptyHistory}</p> : <p class="small"><span class="muted">{dayText(h.day)}</span>　{h.status || ui.cardEmptyStatus}{h.arc && <small class="muted">　{ui.cardArc}</small>}</p>}
+  </div>;
 }
 
 export function MemberHistory({ s, id }: { s: GameState; id: string }) {
