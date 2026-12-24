@@ -542,3 +542,9 @@
   [src*="/vn-v21/sj-A0.webp"], [src*="/vn-v21/tg-A0.webp"],
   [src*="/vn-v21/dh-A0.webp"], [src*="/vn-v21/jh-A0.webp"], [src*="/vn-v21/ceo-A0.webp"], [src*="/vn-1221/"]
 ) { object-position: 50% 40%; }
+
+/* 반신은 무대 인물 칸의 너비에 맞추고 머리 위 여백부터 아래로 보여 준다. */
+.sl-fig > img.sl-bust.sl-half {
+  object-fit: cover;
+  object-position: center top;
+}

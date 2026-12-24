@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-24 · Codex · #361 병합 기준. 대표와 연습생 24명 기본 얼굴·상반신 교체 및 추가, 반신 25장은 04-scenario/character-art/practice-final/half 보관. 인원·장면 분모 유지. 가로 화면 확인 대기.
+2026-12-24 · Codex · #361 병합 기준. 대표와 연습생 24명 기본 얼굴·상반신 교체 및 추가, 대화 무대는 반신 25장을 너비에 맞춰 하단만 자름. PNG 원본은 04-scenario/character-art/practice-final/half 보관. 인원·장면 분모 유지. 가로 화면 확인 대기.
 
 2026-12-24 · Claude · 매니저 별자리에서 쓰는 일이 없는 능력 4개 가림 ([DEC-254](06-decisions/decision-log.md)) · 판정이나 답에 쓰이면 저절로 다시 나옴. 규칙 · 저장 형식 그대로
 

@@ -32,7 +32,7 @@ import { TINT0, nextTint } from './scene-tint';
 import { play } from './sfx';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
-import { lineBust, lineMood } from './vn-expression';
+import { lineBust, lineMood, stageBust } from './vn-expression';
 import { SpeakerSign } from './SpeakerSign';
 import { stripSpeaker, type VnLine } from './vn-logic';
 import '@fontsource-variable/noto-sans-kr';
@@ -113,7 +113,8 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
   if (b?.pixel) {
-    const url = portraitUrl(b.src);
+    const src = stageBust(p.who, b.src);
+    const url = portraitUrl(src);
     const rig = faceRig(b.src);
     return <div class={cls} style={pos}>
       {(rig || b.src === junheeBase || b.src === junheeSurprised) ? <span class="sl-bust sl-animated-bust">
@@ -121,7 +122,7 @@ function Fig(p: { line: number; speech: string; animateFace: boolean; who: strin
         <StandingFace rig={rig} key={`face-${b.src}`} surprised={b.src === junheeSurprised}
           paused={!p.animateFace} line={p.line} speech={p.speech}
           budget={autoDelay(p.speech, RULES.scriptLog.autoCharMs, RULES.scriptLog.autoBaseMs) - 180}/>
-      </span> : <img class="sl-bust" src={url} alt=""/>}
+      </span> : <img class={src === b.src ? "sl-bust" : "sl-bust sl-half"} src={url} alt=""/>}
       {p.emote && <span class="sl-emo"><EmoteIcon kind={p.emote} /></span>}
     </div>;
   }
