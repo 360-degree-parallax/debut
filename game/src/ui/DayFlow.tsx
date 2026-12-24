@@ -229,7 +229,6 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
       <button class="arc-menu" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}><i/><i/><i/></button></div></>
     :<SunNight s={s} run={run} w={w} goRoom={room=>{setToast(undefined);setTalk(room)}} tools={<>
       <button class="sun-front-open" data-sun-record onClick={()=>setRecord(true)}>{SUN_TEXT.record}　›</button>
-      {s.day>=7&&<button class="sun-front-open" data-sun-week onClick={()=>setWeek(true)}>{ARC_TEXT.week}　›</button>}
     </>}/>}
     {record&&<Sheet class="sun-sheet sun-record" label={SUN_TEXT.record} onDismiss={()=>setRecord(false)}>
       <header><b>{DAY_KO[day]}요일 · {SUN_TEXT.record}</b><button type="button" onClick={()=>setRecord(false)}>닫기</button></header>

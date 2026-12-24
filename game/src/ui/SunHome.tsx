@@ -12,7 +12,8 @@ import { calOf, weekday } from '../core/calendar';
 import { hasArt } from '../art';
 import { F, R } from '../game';
 import { PersonalSchedule, currentDays, personalRows } from './PersonalSchedule';
-import { WeekBoardButton } from './StageDay';
+import { WeekBoard } from './StageDay';
+import { STAGE_TEXT, weekBoard } from '../core/stage-day';
 import { cssUrl, portraitUrl } from './Face';
 import { FaceCrop } from './DayParts';
 import { PRACTICE_BG } from './new-art';
@@ -23,7 +24,7 @@ import { outfitArt } from './wear';
 import { colorOf } from './WeekBlocks';
 import { GiftIcon } from './GiftIcon';
 import { Sheet } from './kit';
-import { requestShell, rewardAlertsOn } from './shell-nav';
+import { requestShell, rewardAlertsOn, useShellRequest } from './shell-nav';
 import { attendBadge, useWallet } from './wallet-store';
 import { urgentLine } from './home-chips';
 import { weekTitle } from './week-header';
@@ -59,11 +60,15 @@ function useFront(s: GameState, jobIds: string[]) {
   return { front, setPick };
 }
 
-function Bust({ s, id, night }: { s: GameState; id: string; night?: boolean }) {
+function Bust({ s, id, night, pick }: { s: GameState; id: string; night?: boolean; pick: () => void }) {
   const art = outfitArt(id, wornOutfit(s, id));
-  return <div key={id} class={`sun-bust ${night ? 'night' : ''}`} data-front={id} aria-hidden="true">
-    <img src={portraitUrl(art)} alt="" /><i style={{ '--m': cssUrl(art) }} />
-  </div>;
+  return <>
+    <div key={id} class={`sun-bust ${night ? 'night' : ''}`} data-front={id} aria-hidden="true">
+      <img src={portraitUrl(art)} alt="" /><i style={{ '--m': cssUrl(art) }} />
+    </div>
+    {/* 앞에 선 사람의 몸을 누르면 고르기 창 */}
+    <button type="button" class="sun-bust-hit" data-front-open aria-label={`${T.front} 바꾸기`} aria-haspopup="dialog" onClick={pick} />
+  </>;
 }
 
 function Bubble({ s, id, goRoom }: { s: GameState; id: string; goRoom: (room: string) => void }) {
@@ -113,31 +118,32 @@ function FrontSheet({ s, run, close, done }: { s: GameState; run: Run; close: ()
   </Sheet>;
 }
 
-const PHASE = { gap: '공백기', prep: '컴백 준비', live: '활동기' } as const;
+/** 앞에 설 멤버 창: 그림을 누르거나 ≡ 메뉴의 「앞에 설 멤버」. */
+function useFrontSheet() {
+  const [open, setOpen] = useState(false);
+  useShellRequest(['front'], () => setOpen(true));
+  return [open, setOpen] as const;
+}
+
 /**
- * 왼쪽 위: 요일 줄(데뷔 뒤에는 옛 머리 띠의 단계 글 · 고정 일정 · 프로듀서 · 팬) · 개인 일정 · 앞에 설 멤버.
- * info = 아침 HOME만(밤에는 지금까지처럼 내지 않음).
+ * 왼쪽 위: 최대 두 줄. 첫 줄 = 요일 + 단계, 둘째 줄 = 프로듀서 말(아침 HOME). 누르면 전체(안내 글 · 오늘 고정 일정 · 프로듀서).
+ * D-day는 오른쪽 위에 있어 여기서는 뺌. tools = 날짜 아래 작은 글 단추(밤: 오늘 기록).
  */
-function Day({ s, run, done, info, tools }: { s: GameState; run: Run; done: () => void; info?: boolean;
-  /** 날짜 줄 아래의 작은 글 단추(밤: 오늘 기록 · 주간표) */ tools?: ComponentChildren }) {
-  const [open, setOpen] = useState<'' | 'front' | 'personal'>('');
+function Day({ s, info, tools }: { s: GameState; info?: boolean; tools?: ComponentChildren }) {
+  const [open, setOpen] = useState(false);
   const v = info ? activityView(s, R, F) : null;
-  const rows = info ? personalRows(s, currentDays(s)) : [];
-  const line = v ? (v.line.includes(PHASE[v.phase]) ? v.line : `${PHASE[v.phase]} · ${v.line}`) : weekTitle(s);
-  const sched = v?.today.map((t) => t.time).join(' · ') || (v && v.phase === 'live' && v.rest && !rows.length ? ACT_DATA.lines.restDay : '');
+  const first = v?.line.split('. ')[0]!.replace(/\.$/, '') ?? '';
+  const line = !v ? weekTitle(s) : v.phase === 'gap' ? `공백기 · ${first}` : first;
+  const sched = v?.today.map((t) => `${t.time} ${t.label}`).join(' · ') || (v && v.phase === 'live' && v.rest ? ACT_DATA.lines.restDay : '');
+  const day = <span class="sun-day"><b>{DAY[weekday(s.day, calOf(s, F))]}요일</b><small data-sun-phase={v?.phase}>{line}</small></span>;
   return <div class="sun-head">
-    <p class="sun-day"><b>{DAY[weekday(s.day, calOf(s, F))]}요일</b><small data-sun-phase={v?.phase}>{line}</small></p>
-    {v && <p class="sun-act">{sched && <span>{sched}</span>}{v.producer && <span>{v.producer}</span>}<span>팬 {(v.fans.core + v.fans.light).toLocaleString('ko-KR')}명</span></p>}
+    {v ? <button type="button" class="sun-head-text" data-sun-detail aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      {day}{v.producer && <span class="sun-act">{v.producer}</span>}
+    </button> : day}
     {tools && <div class="sun-head-tools">{tools}</div>}
-    <div class="sun-head-acts">
-      <button type="button" class="sun-front-open" data-front-open onClick={() => setOpen('front')}>{T.front}　›</button>
-      {v?.phase === 'live' && <WeekBoardButton s={s} />}
-      {rows.length > 0 && <button type="button" class="sun-front-open" data-sun-personal onClick={() => setOpen('personal')}>{rows[0]}{rows.length > 1 ? ` 외 ${rows.length - 1}` : ''}　›</button>}
-    </div>
-    {open === 'front' && <FrontSheet s={s} run={run} close={() => setOpen('')} done={done} />}
-    {open === 'personal' && <Sheet class="sun-sheet" label="개인 일정" onDismiss={() => setOpen('')}>
-      <header><b>개인 일정</b><button type="button" onClick={() => setOpen('')}>닫기</button></header>
-      <PersonalSchedule s={s} days={currentDays(s)} />
+    {open && v && <Sheet class="sun-sheet detail" label={line} onDismiss={() => setOpen(false)}>
+      <header><b>{line}</b><button type="button" onClick={() => setOpen(false)}>닫기</button></header>
+      <p>{v.line}</p>{sched && <p>{sched}</p>}{v.producer && <p>{v.producer}</p>}
     </Sheet>}
   </div>;
 }
@@ -159,6 +165,8 @@ export interface SunHomeProps {
 
 export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, label, disabled }: SunHomeProps) {
   const [all, setAll] = useState(false);
+  const [more, setMore] = useState<'' | 'rank' | 'personal'>('');
+  const [pickOpen, setPickOpen] = useFrontSheet();
   const am = slots.find((x) => x.slot === 'am'), pm = slots.find((x) => x.slot === 'pm');
   const ids = slots.flatMap((x) => x.ids);
   const { front, setPick } = useFront(s, ids);
@@ -168,7 +176,14 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
     : { time: x?.time, name: T.empty, sub: T.open };
   const a = cell(am, 'am'), p = cell(pm, 'pm');
   const half = urgentLine(s);
-  const line = !!half || chips.length > 0;
+  // 「이번 주 순위」 · 개인 일정은 알림 한 줄에 함께(왼쪽 위는 두 줄까지만)
+  const v = activityView(s, R, F);
+  const mine = v ? personalRows(s, currentDays(s)) : [];
+  const board = more === 'rank' ? weekBoard(s, R) : null;
+  const items: SunChip[] = [...chips,
+    ...(v?.phase === 'live' ? [{ key: 'rank', label: STAGE_TEXT.ui.rankOpen, open: () => setMore('rank') }] : []),
+    ...(mine.length ? [{ key: 'personal', label: mine[0]! + (mine.length > 1 ? ` 외 ${mine.length - 1}` : ''), open: () => setMore('personal') }] : [])];
+  const line = !!half || items.length > 0;
   return <section class={`arc sun sun-home ${line ? 'has-line' : ''}`} data-sun="home">
     <div class="arc-canvas">
       <Back sky={skyOf(hour)} stars={skyOf(hour) === 'night'} moon={skyOf(hour) === 'night'} orb={sun} ray white={sun} mint={[sun, 900]} node={{ x: CUT, on: true }} cuts={[CUT]}>
@@ -178,18 +193,18 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
       </Back>
       <button type="button" class="sun-hit" style={hit(0, CUT)} tabIndex={-1} aria-hidden="true" onClick={weekly} />
       <button type="button" class="sun-hit" style={hit(CUT, W)} tabIndex={-1} aria-hidden="true" onClick={weekly} />
-      <Bust s={s} id={front} />
+      <Bust s={s} id={front} pick={() => setPickOpen(true)} />
       <i class={`arc-orb sun-orb o-${skyOf(hour)} ${skyOf(hour) === 'night' ? 'moon' : ''}`} style={{ left: px(sun), top: py(ay(sun)) }} aria-hidden="true" />
-      <Day s={s} run={run} done={() => setPick('')} info />
+      <Day s={s} info />
       <TopRight s={s} month={month} />
       <Bubble s={s} id={front} goRoom={goRoom} />
       <Seq side="am" cell={a} onClick={weekly} />
       <Seq side="pm" cell={p} onClick={weekly} />
       {line && <div class="sun-line">
         {half && <p class="sun-half" data-half-line role="status">{half}</p>}
-        {chips.length > 0 && <div class="sun-chips">
-          <button type="button" data-chip={chips[0]!.kind} onClick={chips[0]!.open}>{chips[0]!.label}　›</button>
-          {chips.length > 1 && <button type="button" class="more" data-chip-more onClick={() => setAll(true)}>+{chips.length - 1}</button>}
+        {items.length > 0 && <div class="sun-chips">
+          <button type="button" data-chip={items[0]!.kind} onClick={items[0]!.open}>{items[0]!.label}　›</button>
+          {items.length > 1 && <button type="button" class="more" data-chip-more onClick={() => setAll(true)}>+{items.length - 1}</button>}
         </div>}
       </div>}
       <Faces s={s} front={front} onPick={setPick} />
@@ -197,8 +212,14 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
     </div>
     {all && <Sheet class="sun-sheet list" label="지금 답할 일" onDismiss={() => setAll(false)}>
       <header><b>지금 답할 일</b><button type="button" onClick={() => setAll(false)}>닫기</button></header>
-      <ul>{chips.map((c) => <li key={c.key}><button type="button" data-chip={c.kind} onClick={() => { setAll(false); c.open(); }}>{c.label}　›</button></li>)}</ul>
+      <ul>{items.map((c) => <li key={c.key}><button type="button" data-chip={c.kind} onClick={() => { setAll(false); c.open(); }}>{c.label}　›</button></li>)}</ul>
     </Sheet>}
+    {board && <WeekBoard b={board} s={s} close={() => setMore('')} />}
+    {more === 'personal' && <Sheet class="sun-sheet" label="개인 일정" onDismiss={() => setMore('')}>
+      <header><b>개인 일정</b><button type="button" onClick={() => setMore('')}>닫기</button></header>
+      <PersonalSchedule s={s} days={currentDays(s)} />
+    </Sheet>}
+    {pickOpen && <FrontSheet s={s} run={run} close={() => setPickOpen(false)} done={() => setPick('')} />}
   </section>;
 }
 const hit = (a: number, b: number): Record<string, string> => { const d = dome(a, b, 96); return { left: d.left, width: d.width, clipPath: d.clip }; };
@@ -221,20 +242,22 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
   const a = cell('am', 0), p = cell('pm', 1);
   const { front, setPick } = useFront(s, jobs.flatMap((j) => participants(s, j)));
   const moon = tx(20.4);
+  const [pickOpen, setPickOpen] = useFrontSheet();
   return <>
     <div class="arc-canvas">
       <Back sky="night" stars orb={moon} moon ray white={moon} node={{ x: CUT, on: true }} cuts={[CUT]}>
         <Panel a={0} b={CUT} slant={96} src={flat(DORM, '50% 40%')} shade="night" cls="sun-n1" />
         <Panel a={CUT} b={W} slant={96} src={slotArt(s, p.job ?? a.job, front)} shade="night2" cls="sun-n2" />
       </Back>
-      <Bust s={s} id={front} night />
-      <Day s={s} run={run} done={() => setPick('')} tools={tools} />
+      <Bust s={s} id={front} night pick={() => setPickOpen(true)} />
+      <Day s={s} tools={tools} />
       <TopRight s={s} />
       <Bubble s={s} id={front} goRoom={goRoom} />
       {a.name && <Seq side="am" cell={a} />}
       {p.name && <Seq side="pm" cell={p} />}
       <Faces s={s} front={front} onPick={setPick} />
     </div>
+    {pickOpen && <FrontSheet s={s} run={run} close={() => setPickOpen(false)} done={() => setPick('')} />}
   </>;
 }
 

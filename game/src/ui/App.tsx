@@ -426,7 +426,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     if (id === 'attend') { openStore('attend'); return; }
     if (id === 'record' || id === 'cash') { setRecord(id === 'cash' ? 'money' : 'posters'); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
-    setTab(id === 'weekly' ? 'today' : 'pulse');
+    setTab(id === 'weekly' || id === 'front' ? 'today' : 'pulse');
     requestShell(id);
     scrollTo(0, 0);
   };
