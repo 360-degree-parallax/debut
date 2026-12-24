@@ -1,17 +1,9 @@
 /* 상점(DEC-139). 색은 토큰만 — 흑백 테마 전환과 겹치지 않게 직접 색을 쓰지 않음. */
 .sh-page { padding-bottom: var(--sp-5); }
-.sh-head { display: flex; align-items: center; }
 .sh-back { min-height: var(--tap); padding: 0 var(--sp-3); margin-left: calc(var(--sp-3) * -1); }
-.sh-title { margin: var(--sp-1) 0 var(--sp-3); }
-.sh-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 /* 사무실 입구 두 줄 */
 .me-entries { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .me-entry { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: var(--sp-2) var(--sp-3); text-align: left; }
 .me-entry .sub { display: block; font-size: var(--fs-xs); color: var(--t-muted); font-weight: var(--fw-regular); }
 .me-entry .bd { position: static; margin: 0; }
 
-.sh-age-form { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-2); }
-.sh-age-label { display: flex; flex-direction: column; gap: var(--sp-1); }
-.sh-age-input { min-height: var(--tap); padding: 0 var(--sp-3); font-size: max(16px, var(--fs-md)); border: 1px solid var(--t-line-strong); border-radius: var(--r-sm); background: var(--t-surface); color: var(--t-text); width: 100%; box-sizing: border-box; }
-.sh-age-go { margin-top: 0; min-height: 56px; width: 100%; }
-.sh-age-state { margin: var(--sp-3) 0 0; padding: var(--sp-3); border: 1px solid var(--t-line); border-radius: var(--r-md); background: var(--t-surface-2); }

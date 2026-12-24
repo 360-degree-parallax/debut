@@ -20,27 +20,11 @@ import { HT, type HeroView, type NewsItem, type ResView, type SchedSlot } from '
 import { portraitUrl } from './Face';
 import { DDay, Money} from './num';
 import { PostBody } from './post-body';
-import { chatTotal } from '../core/wallet';
-import { useWallet } from './wallet-store';
 import { useShellRequest } from './shell-nav';
-import { paidMode } from './edition-store';
 
 import './home.css';
 import {headerLevel,weekTitle} from './week-header';
 import { useHomeChips, urgentLine } from './home-chips';
-
-export function ChatChip() {
-  return paidMode() ? null : <Tickets />; // 유료판은 대화권이 없음(DEC-189 · 182)
-}
-function Tickets() {
-  const wallet = useWallet();
-  const count = chatTotal(wallet).toLocaleString('ko-KR');
-  const detail = '유상 '+wallet.chat+'장 · 무상 '+wallet.chatFree+'장';
-  return <span class="ticket-count" title={detail} aria-label={'LINK 대화권 '+count+'장 · '+detail}>
-    <Ico d="M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM16 6V9M16 10V14M16 15V18"/>
-    <b>{count}</b>장
-  </span>;
-}
 
 type Run = (f: (s: GameState) => unknown) => void;
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
@@ -100,7 +84,6 @@ export function HomeHeader({s,res,onRes,onMenu,onCash}: {
           {level==null?<DDayText r={res.dday}/>:<strong aria-label={'그룹 레벨 '+level}>Lv. {level}</strong>}
           <span data-cash title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
         </button>
-        <ChatChip/>
       </div>
     </header>
   );

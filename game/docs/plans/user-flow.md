@@ -110,7 +110,7 @@ flowchart TD
 | PULSE | PULSE · BUZZ · SCOOP, 관심 팬, 사진첩, 글쓰기, 검수 | 검수 뒤 게시물이 하나만 생기고 원래 위치로 복귀하는지 검사 |
 | POST | 메일 상세, 제안 답변, 섭외 일정 조정·불참, 검수 | 같은 요청을 PULSE에서 먼저 처리하면 중복 확정을 막는지 확인 |
 | TEAM | 그룹, 멤버, 매니저, 회사, 설정(톱니), 주간표 단추 | 설정 닫기와 기기 데이터 초기화 분리. 재화 시트는 resourceFrom으로 복귀 |
-| STORE | 대화권, 코스튬(무료판에만) | 보는 동안 시계가 멈춤. 닫으면 storeOrigin으로 복귀 |
+| STORE | 코스튬 상점(무료판에만) | 보는 동안 시계가 멈춤. 닫으면 storeOrigin으로 복귀 |
 | 공통 수첩 | 업무, 단서, 관련 기록, 이야기 | noteOrigin으로 복귀. 기록을 읽기만 해도 승인이 되는지 검사 |
 
 ## 검수 분기
@@ -424,7 +424,7 @@ flowchart LR
 
 **STORE** · `store` · 하단 STORE
 
-[대표 화면 보기](#view-store-tickets)
+[대표 화면 보기](#view-store-costume)
 
 <a id="view-store-gacha"></a>
 
@@ -441,20 +441,6 @@ flowchart LR
 [![코스튬 · store-costume](screens/store-costume.webp)](screens/store-costume.webp)
 
 코스튬 상점 진입 시 costume으로 기록한다.
-
-<a id="view-store-tickets"></a>
-
-**대화권** · `store-tickets` · LINK → 대화권 잔액
-
-[![대화권 · store-tickets](screens/store-tickets.webp)](screens/store-tickets.webp)
-
-<a id="view-store-topup"></a>
-
-**충전** · `store-topup` · STORE → LINK 대화권 → 40장 팩
-
-[![충전 · store-topup](screens/store-topup.webp)](screens/store-topup.webp)
-
-대화권 팩 구매 확인창이다. 닫으면 대화권 목록으로 돌아간다.
 
 <a id="view-notebook"></a>
 

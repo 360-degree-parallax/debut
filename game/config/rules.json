@@ -3218,7 +3218,7 @@
     "launchActive": { "value": true, "status": "가안", "source": "DEC-190 · 할인 기간은 미정. 끝나면 false" }
   },
   "wallet": {
-    "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
+    "_about": "계정 지갑(스토리 재화 · 영구 해금). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
     "logMax": {
       "value": 50,
       "status": "가안",
@@ -3254,36 +3254,6 @@
       "status": "가안",
       "source": "DEC-139 · 2026-12-13 사용자 요청 — 가격 · 양은 RES-101 조사 뒤 확정(지금은 자리 값). amount = 기본 양, bonus = 덤 · 나중(DEC-145): 상점에서 숨김, 값은 보존"
     },
-    "chatPacks": {
-      "value": [
-        {
-          "id": "chat-40",
-          "price": 3000,
-          "amount": 40,
-          "bonus": 0
-        },
-        {
-          "id": "chat-140",
-          "price": 10000,
-          "amount": 133,
-          "bonus": 7
-        },
-        {
-          "id": "chat-440",
-          "price": 30000,
-          "amount": 400,
-          "bonus": 40
-        },
-        {
-          "id": "chat-770",
-          "price": 50000,
-          "amount": 667,
-          "bonus": 103
-        }
-      ],
-      "status": "확정",
-      "source": "BLOOM BM V5 2026-12-11 (02-product/bloom-bm-pricing.md 「LINK 대화권」 표 그대로, 실측 전) · DEC-139 ③"
-    },
     "speedUnlock": {
       "value": {
         "id": "speed",
@@ -3299,7 +3269,7 @@
     }
   },
   "linkVoice": {
-    "_about": "LINK · AI 대화가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님). DEC-176: 관계 단계로 말높이 · 호칭을 바꾸지 않음 — 처음부터 끝까지 매니저님 · 해요체, 플레이어가 호칭 · 반말을 따로 허용한 멤버만 바뀜",
+    "_about": "LINK가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님). DEC-176: 관계 단계로 말높이 · 호칭을 바꾸지 않음 — 처음부터 끝까지 매니저님 · 해요체, 플레이어가 호칭 · 반말을 따로 허용한 멤버만 바뀜",
     "firstTeam": { "value": ["T02", "T01", "T03", "T20"], "status": "확정", "source": "04-scenario/first-team-character-bible.md §07 · 인물 ID(검토용 번호 T05 같은 것은 쓰지 않음)" },
     "addressWeights": {
       "value": {
@@ -3345,15 +3315,6 @@
       "value": {},
       "status": "확정", "source": "멤버 간 말높이는 단톡 진행과 무관하다."
     }
-  },
-  "aiChat": {
-    "_about": "AI 대화(무료 대화 포함) 문 · 관계 상한. 엔진은 src/core/aichat.ts · 가짜 답 aichat-mock.ts · 거르기 aichat-safety.ts, 화면은 LINK 멤버 방(Chat.tsx). DEC-146 · DEC-148.",
-    "minAgeFreeChat": { "value": 18, "status": "가안", "source": "DEC-146 · 2026-12-13 나이 확인 1단계(자기 신고, 계정 단위) — 이 나이 이상만 무료 AI 대화" },
-    "relationDailyCap": { "value": 3, "status": "가안", "source": "DEC-146 · bm-management-chat §8 — AI 대화로 하루에 오를 수 있는 관계 값 상한. 3은 자리 값(크기 미정)" },
-    "relationGain": { "value": 1, "status": "가안", "source": "DEC-148 ④ — AI 대화 한 번(보낸 말 하나 + 답)에 오르는 호감도(공개 이름) 양. 하루 상한(relationDailyCap) 안에서만 반영" },
-    "maxChars": { "value": 200, "status": "가안", "source": "DEC-148 ④ — 한 번에 보낼 수 있는 글자 수(첫 화면 자리 값)" },
-    "logMax": { "value": 60, "status": "가안", "source": "DEC-148 ④ — 멤버마다 저장해 두는 AI 대화 줄 수(저장 크기 한도)" },
-    "typingMs": { "value": 900, "status": "가안", "source": "DEC-148 ④ — 가짜 답 말풍선 하나마다 보여 주는 입력 중 연출(화면만, 자동 시험에서는 0)" }
   },
   "linkStory": {
     "_about": "LINK 멤버 상태 사연 · 상태 보고 묻기 · 연락 습관 · 저장해 둔 이름(07-ideation/link-status-story-2026-12-13.md §2 · §7, DEC-149 ②). 엔진은 src/core/link-status.ts, 글은 data/chat.json memberPools · memberArcs · memberAsk · profiles.stagePush. 값은 모두 가안",

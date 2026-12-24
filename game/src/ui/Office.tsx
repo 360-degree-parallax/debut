@@ -1,28 +1,23 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
-import { Shop } from './Shop';
-import type { MeOpen } from './me-nav';
+import { Wardrobe } from './Wardrobe';
+import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
 import type { GameState } from '../core/model';
-import { useBack } from './navigation';
 import './office.css';
 
 /**
- * STORE 서비스 판(하단 탭 마지막, UX 인계 02-shell). 원래 서비스는 그대로 마운트해 두므로 입력 · 스크롤 · 게임 시각이 유지된다.
- * 뒤로 가기는 한 번에 한 겹: 확인창(<dialog>) → 상점 → 원래 서비스.
+ * STORE 서비스 판(하단 탭 마지막, UX 인계 02-shell). 지금은 코스튬 상점(전체 화면)뿐이다.
+ * 아래 머리 줄은 옷을 고를 멤버가 없어 상점이 비는 팀에서도 돌아갈 수 있게 둔다.
  */
-export function Storefront({ page, close, dev, active, s, run }: {
-  page: MeOpen; close: () => void; dev: boolean; active: boolean;
-  s: GameState; run: (f: (x: GameState) => unknown) => void;
-}) {
-  const root = useRef<HTMLElement>(null);
-  useBack('store', active ? close : undefined);
-  useLayoutEffect(() => {
-    if (!active) return;
-    root.current!.querySelector<HTMLElement>('[data-store-title]')?.focus({ preventScroll: true });
-  }, [page, active]);
+export function Storefront({ s, run, close }: { s: GameState; run: (f: (x: GameState) => unknown) => void; close: () => void }) {
   return (
-    <section ref={root} class="pane pane-store office-store nb" aria-label="STORE" data-store-page={page}>
-      <div class="store-body" key={page}>
-        <Shop s={s} run={run} tickets={page === 'tickets'} back={close} dev={dev} key={page} />
+    <section class="pane pane-store office-store nb" aria-label="STORE">
+      <div class="store-body">
+        <div class="sh-page store146">
+          <header>
+            <button class="sh-back" onClick={close} aria-label="닫기">‹</button>
+            <strong>STORE</strong>
+          </header>
+        </div>
+        <Wardrobe s={s} run={run} close={close} goStory={() => { close(); dispatchEvent(new Event(HOME_EVENT)); dispatchEvent(new Event(RESUME_EVENT)); }} />
       </div>
     </section>
   );

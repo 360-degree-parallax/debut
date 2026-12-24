@@ -662,7 +662,7 @@
       "route": "App → Storefront",
       "entry": "하단 STORE",
       "status": "group",
-      "representative": "store-tickets",
+      "representative": "store-costume",
       "capture": null,
       "observed": null,
       "observedId": null,
@@ -700,42 +700,6 @@
       },
       "observedId": "store-costume",
       "note": "코스튬 상점 진입 시 costume으로 기록한다."
-    },
-    {
-      "id": "store-tickets",
-      "label": "대화권",
-      "parent": "store",
-      "page": "store",
-      "scene": "tickets",
-      "route": "STORE → tickets",
-      "entry": "LINK → 대화권 잔액",
-      "status": "matched",
-      "representative": null,
-      "capture": "game/docs/plans/screens/store-tickets.webp",
-      "observed": {
-        "page": "store",
-        "scene": "tickets"
-      },
-      "observedId": "store-tickets",
-      "note": null
-    },
-    {
-      "id": "store-topup",
-      "label": "충전",
-      "parent": "store",
-      "page": "store",
-      "scene": "topup",
-      "route": "STORE → topup",
-      "entry": "STORE → LINK 대화권 → 40장 팩",
-      "status": "matched",
-      "representative": null,
-      "capture": "game/docs/plans/screens/store-topup.webp",
-      "observed": {
-        "page": "store",
-        "scene": "topup"
-      },
-      "observedId": "store-topup",
-      "note": "대화권 팩 구매 확인창이다. 닫으면 대화권 목록으로 돌아간다."
     },
     {
       "id": "notebook",

@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-24 · Claude · `cleanup-vigor-chat` · 꺼 두었던 활력 · 출석 · 광고 · 매니저 패스([DEC-241](06-decisions/decision-log.md))와 AI 대화 · 대화권([DEC-243](06-decisions/decision-log.md)) 삭제. 영향 M1~M5 공통(HOME · LINK · STORE · 설정 화면에서 칸이 빠짐). 저장 33판 그대로. 배포 전이라 단계 판정 유지.
+
 2026-12-24 · Claude · `road-wall` · TEAM 「지나온 길」 사진 벽([DEC-249](06-decisions/decision-log.md)) 화면 구현. 본 장면 그림이 벽으로 이어지고 누르면 한 장 크게 → 다시 보기. 「기록」 · 「장면 목록」 · 「이야기」 목록 창을 벽으로 합침. 영향 M1~M5 공통(TEAM). `tests/road-wall.mjs`로 네 화면 크기 확인. 가지 `road-wall`, 배포 전 · 실기기 확인 전이라 단계 판정 유지.
 
 2026-12-24 · Claude · 매니저 별자리에서 쓰는 일이 없는 능력 4개 가림 ([DEC-254](06-decisions/decision-log.md)) · 영향 M4 · M5(별 45 → 33개, 규칙 · 저장 형식 그대로)

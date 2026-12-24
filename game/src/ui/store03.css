@@ -1,14 +1,8 @@
 /* STORE 03 · 공통 표시만 추가하고 하단 탭은 기존 규격을 따른다. */
 .wrap.app header.hm-head.ux-head .hm-stats{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
-.hm-head .ticket-count{display:inline-flex;align-items:center;white-space:nowrap;font:700 14px var(--font-num);color:var(--fl-plum);padding-inline:6px}
-.hm-head .ticket-count svg{margin-right:4px;color:var(--fl-violet);width:18px}
 .wrap.app .tm .office-brand.pref-head{justify-content:start;gap:8px}
 .wrap.app .tm .pref-head .tm-gear{order:-1;margin:0;position:static;background:transparent;color:var(--fl-plum)}
 .wrap.app .tm .pref-head small{display:none}
-.wrap.app .store146 .store-grid{display:grid;grid-template-columns:23% minmax(0,1fr)}
-.wrap.app .store146 .store-grid nav{display:flex;flex-direction:column;gap:4px;padding:1cqw}
-.wrap.app .store146 nav .sh-sec button{height:clamp(44px,8vh,72px);font-size:clamp(13px,1.6cqw,21px)}
-.wrap.app .store146 .catalog{padding:1cqw 1.6cqw}
 .wrap.app .pane-store .sh-page .sh-back{background:transparent;font:400 30px/1 Arial;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
 .wrap.app .pane-store .sh-page>header{display:flex;align-items:center;justify-content:start;gap:6px;padding:0 1.5%;height:44px;min-height:44px}
 .wrap.app .pane-me .office-brand.pref-head{font:800 20px var(--font-ko);letter-spacing:-.03em}
@@ -18,13 +12,7 @@
  }
  .wrap.app .hm-head.ux-head .hm-top{grid-template-columns:minmax(0,1fr) 65px 59px}
  .wrap.app header.hm-head.ux-head .hm-stats>button.hm-res{grid-template-columns:40% 60%}
- .wrap.app header.hm-head.ux-head .hm-stats :is(strong,button,.num,.ticket-count){font-size:12px}
+ .wrap.app header.hm-head.ux-head .hm-stats :is(strong,button,.num){font-size:12px}
  .wrap.app .hm-head.ux-head .hm-stats svg{width:14px}
- .wrap.app .hm-head .ticket-count{padding:0}
-}
-@media(orientation:landscape) and (max-height:360px){
- .wrap.app .store146 .store-grid nav{padding:0;gap:0}
- .wrap.app .store146 .store-grid nav button{padding:0 5px}
- .wrap.app .store146 .catalog{padding-block:0}
 }
 

@@ -3,4 +3,3 @@
 .office-store .store-body{display:flex;flex:1;flex-direction:column;min-height:0}
 
 /* 상점 진입 시 비조작 제목에 초점을 둔다. 키보드 이동은 버튼 표시를 그대로 쓴다. */
-[data-store-title]:focus {outline:none;box-shadow:none}

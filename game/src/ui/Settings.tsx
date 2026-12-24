@@ -2,12 +2,10 @@
 // 값은 모두 기기 설정 · 지갑 · 저장에 있던 그대로이고 여기서는 모양만 새로 잡음.
 import { useEffect, useState } from 'preact/hooks';
 import T from '../../data/edition-ui.json';
-import { freeChatAllowed } from '../core/aichat';
 import { calOf, weekday } from '../core/calendar';
 import { owned } from '../core/edition';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
-import SHOP_UI from '../../data/shop-ui.json';
 import { paidMode } from './edition-store';
 import { portraitUrl } from './Face';
 import { useTabs } from './kit';
@@ -72,20 +70,10 @@ function ResetBox({ reset }: { reset: () => void }) {
   );
 }
 
-function AgeEntry({ open }: { open: () => void }) {
-  const w = useWallet();
-  const M = SHOP_UI.me;
-  return (
-    <button class="me-entry st-box" onClick={open}>
-      <span><b>{M.ageRow}</b><span class="sub">{w.age === null ? M.ageSubNone : freeChatAllowed(w, R.aiChat) ? M.ageSubOk : M.ageSubNo}</span></span>
-    </button>
-  );
-}
-
-export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
-  /** 고른 탭은 Me가 들고 있음(나이 확인에 다녀와도 그대로). */
+export function Settings({ s, load, dev, reset, close, tab, select }: {
+  /** 고른 탭은 Me가 들고 있음. */
   tab: SettingsTab; select: (t: SettingsTab) => void;
-  s: GameState; load: (g: GameState, manual?: boolean) => void; dev: boolean; reset: () => void; close: () => void; verify: () => void;
+  s: GameState; load: (g: GameState, manual?: boolean) => void; dev: boolean; reset: () => void; close: () => void;
 }) {
   const tabs = useTabs<SettingsTab>(TABS, tab, select);
   const [, setRev] = useState(0);
@@ -125,7 +113,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
           <div class="st-scroll">
             <h3>{S.move}</h3>
             <div class="st-move"><button type="button" class="st-saves" onClick={() => setSaves(true)}>{deskText.save.start}</button></div>
-            {paid ? <>
+            {paid && <>
               <h3>{S.buySection}</h3>
               <div class="st-box st-full" data-full={full ? 'owned' : 'none'}>
                 <span><b>{T.store.shelf}</b>{full && <small>{T.store.owned}</small>}</span>
@@ -134,7 +122,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
                   {window.debutStoryStore && <button class="quiet" data-restore onClick={() => setBuy('restore')}>{T.restore}</button>}
                 </div>
               </div>
-            </> : <AgeEntry open={verify} />}
+            </>}
             {/iPhone|iPod/.test(navigator.userAgent) && <details class="st-more">
               <summary>{S.iphone.head}</summary>
               {S.iphone.lines.map((x) => <p key={x}>{x}</p>)}

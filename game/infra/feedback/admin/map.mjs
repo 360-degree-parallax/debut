@@ -42,8 +42,6 @@ export const pages = Object.freeze([
   r('store','STORE',null,'store',null,'App → Storefront'),
   r('store-gacha','뽑기','store','store','gacha','STORE → gacha'),
   r('store-costume','코스튬','store','store','costume','STORE → costume'),
-  r('store-tickets','대화권','store','store','tickets','STORE → tickets'),
-  r('store-topup','충전','store','store','topup','STORE → topup'),
   r('notebook','수첩',null,'notebook',null,'App → Notebook'),
   r('menu','전체 메뉴',null,'menu',null,'App → StatusBar'),
 ]);

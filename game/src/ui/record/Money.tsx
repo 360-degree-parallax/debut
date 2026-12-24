@@ -2,12 +2,9 @@
 import {useState} from 'preact/hooks';
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
-import {paidMode} from '../edition-store';
-import {linkOpen} from '../../core/chat';
 import {cashFlow} from '../../core/cash-flow';
 import {available} from '../../core/studio';
 import {cashToday} from '../work-summary';
-import {ChatChip} from '../Home';
 import {StudioMeter} from '../Studio';
 import {StatusBand} from '../HomeBits';
 import {firstMonth,monthFlow,recentFlow,shopCards,thisMonth,type Flow,type FlowLine,type ShopCard,type ShopId} from './money-view';
@@ -60,7 +57,7 @@ function Card({c,x,w,open}:{c:ShopCard;x:number;w:number;open:(id:ShopId)=>void}
     </div>;
 }
 
-export function Money({s,back,tickets,open,flow,invest}:{s:GameState;back:()=>void;tickets:()=>void;open:(id:ShopId)=>void;flow:()=>void;invest:()=>void}){
+export function Money({s,back,open,flow,invest}:{s:GameState;back:()=>void;open:(id:ShopId)=>void;flow:()=>void;invest:()=>void}){
   const [books,show]=useState(false);
   const cards=shopCards(s,R),n=cards.length,w=(849-14*(n-1))/n;
   const recent=recentFlow(s);
@@ -68,8 +65,6 @@ export function Money({s,back,tickets,open,flow,invest}:{s:GameState;back:()=>vo
     <i class="tr-backdrop" style={{background:`linear-gradient(#120c24d8,#1a1240c0 50%,#120c24f4),${img(BG,'50% 40%')}`}}/>
     <div class="mn-stage">
       <Head back={back} title={M.title}>
-        {!paidMode()&&<div class="mn-chips">
-          <button type="button" class="sb-ct" data-tr-tickets aria-label="대화권 상점 열기" onClick={tickets}><ChatChip/>{!linkOpen(s,R)&&<small>{M.locked}</small>}</button></div>}
         <span class="mn-period" style={at(560,28,361)}>{M.recent}</span>
       </Head>
       <p class="tr-balance mn-balance" style={at(72,64)} aria-label={M.balance+' '+won(s.company.balance)}><b>{man(s.company.balance)}</b><small>{M.manWon}</small></p>

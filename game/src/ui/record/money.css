@@ -8,9 +8,6 @@
 .mn .is-up{color:var(--fl-mint)}.mn .is-down{color:#ffb3b3}
 .mn-head{left:calc(var(--x)*58);top:calc(var(--y)*14);display:flex;align-items:center;gap:6px}
 .wrap.app .tr .mn-head h2{font-size:max(18px,calc(var(--u)*26));font-weight:800;text-shadow:0 2px 12px #000;white-space:nowrap}
-.mn-chips{left:50%;top:calc(var(--y)*14);transform:translateX(-50%);display:flex;align-items:center;gap:10px}
-.wrap.app .tr .mn-chips button{display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:0 8px;font-size:13px;color:#fff}
-.mn-chips small{font-size:13px;color:var(--fl-ink-night-2)}
 .mn-period{text-align:right;font-size:max(13px,calc(var(--u)*16));font-weight:700}
 .wrap.app .tr .mn .mn-balance{display:flex;align-items:baseline;gap:calc(var(--u)*6);white-space:nowrap;text-shadow:0 3px 16px #000c}
 .mn-balance b{font:700 max(30px,calc(var(--u)*54))/1.1 var(--font-display);letter-spacing:-.045em;color:#fff}

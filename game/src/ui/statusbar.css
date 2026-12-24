@@ -21,14 +21,13 @@
 .hm-head .hm-note :is(.bn,.bd) { position:absolute; top:4px; right:-5px; }
 .wrap.app header.hm-head .hm-top > button.hm-note[aria-pressed=true] { color:var(--t-day-orange); }
 .hm-head .hm-stats { grid-template-columns:minmax(0,1fr) 15% 18%; box-shadow:inset 0 1px var(--t-line); }
-/* 유료판: 대화권 칸이 없음 */
+/* 윗줄은 칸 하나(그룹 · 잔액) */
 .hm-head .hm-stats.solo { grid-template-columns:minmax(0,1fr); }
 .wrap.app header.hm-head .hm-stats > button.hm-res { display:grid; grid-template-columns:29% 29% 42%; gap:0; justify-items:start; text-align:left; }
 .hm-head .hm-res > * { display:flex; align-items:center; gap:5px; max-width:100%; overflow:hidden; }
 .hm-head .hm-res svg { width:16px; height:16px; color:var(--t-text-2); }
 .hm-head .hm-res .nm { overflow:hidden; text-overflow:ellipsis; }
 .hm-head .hm-res .num { font-size:14px; }
-.hm-head .hm-stats button:is(.sb-ct) { font-family:var(--font-num); }
 .hm-head .hm-stats i { font-style:normal; color:var(--t-text-2); }
 .hm-head .modal { white-space:normal; }
 .in-meeting .modal.meeting-scene { top:calc(88px + env(safe-area-inset-top)); }
@@ -48,7 +47,6 @@
 .wrap.app header.hm-head.ux-head .hm-stats > button.hm-res {grid-template-columns:35% 65%}
 .ux-head .hm-res strong {font:700 15px var(--font-num);color:var(--t-day-orange)}
 .hm-head.ux-head .hm-day b {font-family:inherit;font-size:15px;white-space:nowrap}
-.link-tickets {min-height:44px;background:transparent;color:var(--t-text);border:none;padding:4px 16px;font-size:13px}
 @media(max-width:370px){
  .hm-head.ux-head .hm-day b {font-size:13px}
  .hm-head.ux-head .hm-day {gap:4px;white-space:nowrap}
