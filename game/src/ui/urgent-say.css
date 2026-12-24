@@ -20,5 +20,5 @@
   .wrap.app .sun .sun-ask{left:31%;gap:4px}
   .wrap.app .sun .sun-ask .sun-bubble.ask{max-width:136px;padding:8px 10px;font-size:14px}
   .wrap.app .sun .sun-ask button.sun-answer[data-chip=talk]{min-width:60px;padding:0 8px;font-size:14px}
-  .wrap.app .sun.sun-home:has(.sun-answer) .sun-line{top:94px;max-width:146px}
+  .wrap.app .sun.sun-home:has(.sun-answer) .sun-line{top:86px;max-width:146px}
 }
