@@ -11,12 +11,20 @@ import { levelsOf, startLevels, type Levels, type Rise } from './manager-unlock'
 export interface Star { skill: string; n: number }
 export type StarState = 'on' | 'ready' | 'next' | 'far';
 
+/** 이 능력으로 판정하는 업무(판정 없는 업무 · 튜토리얼 제외) */
+const uses = (skill: string): string[] => {
+  const of = (list: typeof TASKS) => list.filter((t) => t.skill === skill && !t.nocheck && !t.tutorial).map((t) => t.name);
+  return [...new Set([...of(TASKS), ...of(ACT_TASKS)])];
+};
+/** 쓰는 일이 있는 능력만 하늘에 둠(DEC-254). 답을 열거나 업무 판정에 쓰이면 저절로 다시 나옴. 경험은 숨긴 동안에도 그대로 쌓임. */
+export const inUse = (skill: string): boolean => uses(skill).length > 0 || TASKS.some((t) => t.approaches.some((a) => a.need?.[skill]));
+
 /** 별자리 다섯 개. 케어력은 시안 줄 순서(마음 · 건강 · 중재) */
 const ORDER: Record<string, string[]> = { care: ['mind', 'health', 'mediate'] };
 export const SKIES = COMPETENCES.map((c) => ({
   id: c.id as string, name: c.name as string,
-  skills: ORDER[c.id] ?? c.skills.map(([id]) => id as string),
-}));
+  skills: (ORDER[c.id] ?? c.skills.map(([id]) => id as string)).filter(inUse),
+})).filter((c) => c.skills.length > 0);
 export const skyOf = (skill: string) => SKIES.find((c) => c.skills.includes(skill))!;
 export const STEPS = [1, 2, 3] as const;
 export const ALL_STARS: Star[] = SKIES.flatMap((c) => c.skills.flatMap((skill) => STEPS.map((n) => ({ skill, n }))));
@@ -80,10 +88,6 @@ export interface StarFx {
   /** 이 능력으로 판정하는 업무 이름(판정 없는 업무 · 튜토리얼 제외) */
   tasks: string[];
 }
-const uses = (skill: string): string[] => {
-  const of = (list: typeof TASKS) => list.filter((t) => t.skill === skill && !t.nocheck && !t.tutorial).map((t) => t.name);
-  return [...new Set([...of(TASKS), ...of(ACT_TASKS)])];
-};
 export function starFx({ skill, n }: Star): StarFx {
   const answers = TASKS.flatMap((t) => t.approaches.flatMap((a) => a.need?.[skill] === n
     ? [{ task: t.name, label: a.label, need: a.need, old: t.approaches.filter((x) => !x.need).at(-1)?.label ?? null }] : []))

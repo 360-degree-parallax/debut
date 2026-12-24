@@ -4,7 +4,8 @@ import { newStoryGame, R } from '../src/game';
 import { serialize } from '../src/core/save';
 import { TASKS, ACT_TASKS } from '../src/core/tasks';
 import { chance } from '../src/core/judge';
-import { ALL_STARS, SKIES, light, nearestStar, litLevels, readyStars, riseStars, starFx, stateOf, xpSources } from '../src/ui/manager-stars';
+import { COMPETENCES } from '../src/core/manager';
+import { ALL_STARS, SKIES, inUse, light, nearestStar, litLevels, readyStars, riseStars, starFx, stateOf, xpSources } from '../src/ui/manager-stars';
 import { levelsOf, riseSince, startLevels } from '../src/ui/manager-unlock';
 
 const box = new Map<string, string>();
@@ -20,9 +21,9 @@ describe('별 상태', () => {
     expect(stateOf({ skill: 'mind', n: 2 }, 1, 1)).toBe('next');
     expect(stateOf({ skill: 'mind', n: 3 }, 1, 1)).toBe('far');
   });
-  it('별은 45개(별자리 5 × 능력 3 × 단계 3)', () => {
-    expect(SKIES).toHaveLength(5);
-    expect(ALL_STARS).toHaveLength(45);
+  it('쓰는 일이 있는 능력만 보임: 별자리 5 · 능력 11 · 별 33(DEC-254)', () => {
+    expect(SKIES.map((c) => c.skills.length)).toEqual([2, 3, 2, 3, 1]);
+    expect(ALL_STARS).toHaveLength(33);
   });
   it('처음 시작 단계의 별은 켜져 있고, 오른 단계는 켤 수 있음', () => {
     const s = newStoryGame(1);
@@ -74,12 +75,13 @@ describe('별 글은 실제 데이터에서', () => {
       expect(chance(s, { skill: x.skill }, R)).toBeGreaterThan(before);
     }
   });
-  it('실제 효과가 없는 별은 손빠름 · 발굴 · 관찰 · 감지(발굴 · 관찰은 옛 셀렉 화면에만 쓰임)', () => {
-    expect([...new Set(ALL_STARS.filter((x) => starFx(x).kind === 'none').map((x) => x.skill))].sort()).toEqual(['observe', 'scout', 'sense', 'speed']);
+  it('숨긴 능력은 손빠름 · 발굴 · 관찰 · 감지이고, 보이는 별은 모두 실제 효과가 있음', () => {
+    const all = COMPETENCES.flatMap((c) => c.skills.map(([id]) => id as string));
+    expect(all.filter((k) => !inUse(k)).sort()).toEqual(['observe', 'scout', 'sense', 'speed']);
+    expect(ALL_STARS.filter((x) => starFx(x).kind === 'none')).toEqual([]);
   });
-  it('경험이 쌓이는 곳이 없는 능력은 손빠름 · 발굴', () => {
-    const none = SKIES.flatMap((c) => c.skills).filter((k) => { const x = xpSources(k); return !x.tasks.length && !x.weekend.length && !x.talk && !x.study; });
-    expect(none.sort()).toEqual(['scout', 'speed']);
+  it('보이는 능력은 모두 경험이 쌓이는 곳이 있음', () => {
+    expect(SKIES.flatMap((c) => c.skills).filter((k) => { const x = xpSources(k); return !x.tasks.length && !x.weekend.length && !x.talk && !x.study; })).toEqual([]);
   });
 });
 
@@ -97,11 +99,11 @@ describe('켜기는 표시일 뿐', () => {
     const s = newStoryGame(4);
     const seen = levelsOf(s);
     s.manager.xp.health = R.skillLevels[1]!; // 건강 2: 검진 항목까지
-    s.manager.xp.speed = R.skillLevels[0]!; // 열리는 답 없음
+    s.manager.xp.speed = R.skillLevels[0]!; // 쓰는 일이 없어 숨긴 능력
     const rise = riseSince(seen, levelsOf(s));
     expect(riseStars(s, rise)).toEqual([{ skill: 'health', n: 2 }]);
     light(s, [{ skill: 'health', n: 2 }]);
     expect(riseStars(s, rise)).toEqual([]);
-    expect(readyStars(s)).toEqual([{ skill: 'speed', n: 1 }]); // 안 뜬 것은 하늘에서 켤 수 있음
+    expect(readyStars(s)).toEqual([]); // 숨긴 능력은 켤 별로도 세지 않음
   });
 });
