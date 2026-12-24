@@ -12,12 +12,13 @@ import { calOf, weekday } from '../core/calendar';
 import { hasArt } from '../art';
 import { F, R } from '../game';
 import { PersonalSchedule, currentDays, personalRows } from './PersonalSchedule';
-import { WeekBoard } from './StageDay';
+import { WeekBoard, WeekBoardButton } from './StageDay';
 import { STAGE_TEXT, weekBoard } from '../core/stage-day';
 import { cssUrl, portraitUrl } from './Face';
 import { MemberScreen, memberBg, memberImg, standing } from './member-art';
 import { FaceCrop } from './DayParts';
 import { PxCells, PxFace } from './pixel';
+import { GrowTag, growToday, type Grow } from './day-grow';
 import { PRACTICE_BG } from './new-art';
 import { Back, Panel, codeArt, roomArt, type Art } from './DayArc';
 import { H, W, ay, px, pxRoad, py, skyOf, topLine, tx, dome } from './day-arc-view';
@@ -100,13 +101,20 @@ function Bubble({ s, id, goRoom, urgent }: { s: GameState; id: string; goRoom: (
     : <p class="sun-bubble" data-sun-say aria-label={`${name}: ${say.text}`}>{body}</p>;
 }
 
-function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id: string) => void }) {
+function Faces({ s, front, onPick, grows }: { s: GameState; front: string; onPick: (id: string) => void; grows?: Map<string, Grow[]> }) {
+  let order = 0;
   return <ul class="sun-faces" aria-label={`멤버 ${T.stamina}`}>{s.members.map((m) => {
     const v = Math.round(m.state.stamina);
-    return <li key={m.id}><button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
+    const g = grows?.get(m.id)?.[0];
+    return <li key={m.id}>{g && <span class="up"><GrowTag g={g} order={order++} /></span>}<button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
       aria-pressed={m.id === front} aria-label={`${m.name} ${T.stamina} ${v}`} onClick={() => onPick(m.id)}>
       <PxFace id={m.id} on={m.id === front} /><PxCells v={v / 100} w={4} low={v < R.studio.lowStamina} /></button></li>;
   })}</ul>;
+}
+
+/** 회사 일정이 없는 날의 진행 화면 윗줄(DEC-272): 밤 · 아침 HOME과 같은 요일 · 자금 · D-day. */
+export function RunHead({ s }: { s: GameState }) {
+  return <><Day s={s} /><TopRight s={s}>{s.activity?.phase === 'live' && <WeekBoardButton s={s} />}</TopRight></>;
 }
 
 export function MenuButton({ s }: { s: GameState }) {
@@ -263,6 +271,7 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
   const { front, setPick, say } = useFront(s, jobs.flatMap((j) => participants(s, j)));
   const moon = tx(20.4);
   const [pickOpen, setPickOpen] = useFrontSheet();
+  const grows = growToday(s);
   return <MemberScreen.Provider value="home">
     <div class="arc-canvas">
       <Back sky="night" stars orb={moon} moon ray white={moon} node={{ x: CUT, on: true }} cuts={[CUT]}>
@@ -275,7 +284,7 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
       <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />
       {a.name && <Seq side="am" cell={a} />}
       {p.name && <Seq side="pm" cell={p} />}
-      <Faces s={s} front={front} onPick={setPick} />
+      <Faces s={s} front={front} onPick={setPick} grows={grows} />
     </div>
     {pickOpen && <FrontSheet s={s} run={run} close={() => setPickOpen(false)} done={() => setPick('')} />}
   </MemberScreen.Provider>;

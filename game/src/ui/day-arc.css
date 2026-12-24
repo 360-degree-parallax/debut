@@ -143,12 +143,7 @@
 .arc-way em.pink{color:var(--fl-pink)}
 .arc-way span{font-size:max(var(--min),calc(17 * var(--u)));color:#d5c9ea;line-height:1.3}
 
-/* 진행(YA3) */
-.wrap.app .arc .arc-team{position:absolute;z-index:8;list-style:none;margin:0;padding:0;display:flex;gap:calc(20 * var(--u))}
-.arc-team li{position:relative;display:grid;justify-items:center}
-.arc-team li>b{position:absolute;bottom:100%;left:50%;translate:-50% 0;white-space:nowrap;font-family:var(--font-display);font-size:max(var(--min),calc(22 * var(--u)));color:var(--fl-mint);text-shadow:0 2px 8px #120c24;animation:arc-deal .4s ease-out}
-.wrap.app .arc .arc-team button{width:max(44px,calc(48 * var(--u)));aspect-ratio:1;padding:2px;border-radius:50%;border:2px solid var(--c);background:#120c24;display:grid;place-items:center;box-shadow:none}
-.wrap.app .arc .arc-team .fcrop{width:100%!important;height:100%!important}
+/* 진행(YA3) · 시간 칸과 얼굴 줄은 day-px.css */
 .wrap.app .arc-next{position:absolute;z-index:8;margin:0;text-shadow:0 2px 16px #120c24;line-height:1.3;max-width:calc(140 * var(--u))}
 .arc-next time{display:block;font-family:var(--font-display);color:var(--fl-mint);font-weight:700;font-size:max(var(--min),calc(22 * var(--u)))}
 .arc-next b{display:block;font-size:max(var(--min),calc(30 * var(--u)));font-weight:800}

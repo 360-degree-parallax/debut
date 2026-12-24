@@ -7,7 +7,8 @@ import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
 import {WeekendRoom} from './WeekendRoom';
 import {roomDay,busyNight} from '../core/weekend-room';
-import {DayScreen,DayRunning,CheckInCard,checkInReaction} from './DayFlow';
+import {DayScreen,CheckInCard,checkInReaction} from './DayFlow';
+import { RunHead } from './SunHome';
 import { ArcHome, ArcRunning } from './DayArc';
 import { companyDay } from './day-arc-view';
 import {dailyWeek} from '../core/day-flow';
@@ -583,7 +584,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body = <WeekendRoom s={s} run={run} openRoom={home.goRoom}/>;
   } else if (s.phase === 'night' && dailyWeek(s)) {
     // DEC-197: 확정한 주는 하루 한 장면. 「○요일로」를 눌러야 날짜가 넘어감
-    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem}/>;
+    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{
@@ -617,14 +618,14 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     const studio = s.studio?.started===s.day;
     const skip = studio?undefined:{ label: H.skip!, on: () => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x,beforeReply(x,Math.max(1, rr.endsAt - x.minute))); }); } };
     const toRoom = (room: string) => room&&goRoom?goRoom(room):goChat();
-    body = companyDay(s) // DEC-228: 회사 일정이 있는 날은 해가 지나가는 화면
-      ? <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
-          checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
-          studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>
-      : <DayRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}/>;
+    // DEC-228 · 272: 회사 일정이 있든 없든 같은 해가 지나가는 화면. 윗줄만 다름
+    body = <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
+      head={companyDay(s)?undefined:<RunHead s={s}/>}
+      checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
+      studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>;
   } else if (s.phase === 'night') {
     // DEC-213: 「오늘의 정산」은 없음. 첫 주 밤도 하루 화면
-    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
+    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
       guide={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:undefined}/>;
   } else {
     body = <div class="wf-pad scene-text">{planning ? lines.map((l, i) => <p key={i}>{l}</p>) : null}</div>;

@@ -6,21 +6,17 @@ import { SUN_TEXT } from './sun-home-view';
 import {WeekBoardButton} from './StageDay';
 import {useEffect,useLayoutEffect,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
-import {act,R,F} from '../game';
+import {act,R} from '../game';
 import type {GameState,Message} from '../core/model';
 import {incidentDef,openIncidents} from '../core/incidents';
-import {draft,pendingCheckIn,specialOption,answerCheckIn,participants,ST,type StudioState} from '../core/studio';
-import {dayContacts,dayName,gainsSince,shootDay,lights,markToast,nextToast,tiredMembers,dailyWeek,dailyFrom} from '../core/day-flow';
+import {draft,pendingCheckIn,specialOption,answerCheckIn,ST,type StudioState} from '../core/studio';
+import {dayContacts,dayName,gainsSince,shootDay,markToast,nextToast,tiredMembers,dailyWeek,dailyFrom} from '../core/day-flow';
 import {missionEvidence,missionName} from '../core/mission-flow';
-import {dayJobs,jobName,endOfDay as gridEnd} from '../core/week-grid';
-import {dayStop} from '../core/incidents';
-import {runView} from '../core/today';
+import {dayJobs,endOfDay as gridEnd} from '../core/week-grid';
 import {durationText} from '../core/offer-card';
 import {taskDef,taskMinutes} from '../core/tasks';
 import {practiceQuestion} from '../core/day1-practice';
 import {cameraChoices} from '../core/day3-practice';
-import {vnBust} from './vn-art';
-import {standArt,ROOM_ART} from './new-art';
 import script from '../../data/run-a2.json';
 import RUN from '../../data/day-running.json';
 import {linkPrompt} from '../core/fixed4';
@@ -30,17 +26,13 @@ import {weekReview} from '../core/week-review';
 import {rememberShoot} from '../core/week-choice';
 import {roomName} from '../core/chat';
 import {weekArt} from '../core/week-art';
-import {todayGoal} from '../core/today';
 import {points} from '../core/points';
 import {hasArt} from '../art';
-import {cssUrl,portraitUrl} from './Face';
-import {memberImg} from './member-art';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
 import {useHomeChips,urgentLine} from './home-chips';
 import {UrgentChip,urgentSay} from './urgent-say';
 import URGENT from '../../data/home-a.json';
-import {DayScene} from './DayScene';
 import {Studio} from './Studio';
 import {PickHead} from './DayParts';
 import {WordReview} from './pulse/WordReview';
@@ -62,6 +54,7 @@ import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
 import {colorOf} from './WeekBlocks';
 import './day-flow.css';
 import {ArcNight} from './DayArc';
+import {PxFace} from './pixel';
 import {companyDay,ARC_TEXT} from './day-arc-view';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
@@ -71,28 +64,6 @@ const pop=(n:number)=>(Math.round(n*10)/10).toLocaleString('ko-KR');
 const plus=(n:number,f=num)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n));
 const clock=(at:number)=>[Math.floor(at%1440/60),at%60].map(n=>String(n).padStart(2,'0')).join(':');
 
-function Head({s,children,extra}:{s:GameState;children?:ComponentChildren;extra?:ComponentChildren}){
-  return <header class="df-head"><b>{Math.floor(s.day/7)+1}주차</b><div class="df-goals">{children}</div>
-    {/* DEC-204: 활동기에는 「이번 주 순위」가 하루 화면 윗줄에서도 눌림 */}
-    {s.activity?.phase==='live'&&<WeekBoardButton s={s}/>}
-    {extra}
-    <span class="df-money fl-time">₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</span>
-    <button class="df-menu" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}>☰</button></header>;
-}
-function Goals({s,after}:{s:GameState;after?:{skill:number;popularity:number}}){
-  const g=todayGoal(s,R),skill=points(evalAverage(s,R),R),target=g.target!=null?points(g.target,R):0,popNow=s.group.popularity;
-  const bar=(v:number,t:number)=>t?<u><i style={{width:Math.max(0,Math.min(100,v/t*100))+'%'}}/></u>:null;
-  return <>
-    <p class="is-skill">실력 {after?<><span>{num(skill)} →</span> <b>{num(after.skill)}</b></>:<><b>{num(skill)}</b>{target?<s> / {num(target)}</s>:null}</>}{bar(after?.skill??skill,target)}</p>
-    <p class="is-pop">인기 {after?<><span>{pop(popNow)} →</span> <b>{pop(after.popularity)}</b></>:<><b>{pop(popNow)}</b>{g.popTarget?<s> / {g.popTarget}</s>:null}</>}{bar(after?.popularity??popNow,g.popTarget??0)}</p>
-  </>;
-}
-function Lights({s,w,open}:{s:GameState;w:StudioState;open?:()=>void}){
-  const rows=lights(s,R,w);
-  const body=rows.map(x=><span key={x.label} class={'is-'+x.state}><i aria-hidden="true"/><small>{x.label}　{x.name}</small></span>);
-  return open?<button class="df-lights" aria-label={'이번 주 일정 보기　'+rows.map(x=>x.label+' '+x.name).join(', ')} onClick={open}>{body}</button>
-    :<div class="df-lights">{body}</div>;
-}
 /** 확정표(읽기 전용) · 직접 바꾸기: DEC-196 활동 화면을 그대로 연다. 잠긴 주는 그 화면이 읽기 전용이 된다. */
 function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
   // HOME의 주간표와 같은 틀(뒤로 = ‹)
@@ -115,7 +86,7 @@ function artOfWeek(s:GameState,w:StudioState){
     return job&&{task:job.task,approach:job.approach,shoot:shootDay(s,w,monday+d)}}),hasArt)
     .map(p=>p||'scene/portrait/practice-room.webp').concat('weekend/room.webp','weekend/room.webp'); // DEC-203
 }
-export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameState;run:Run;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
+export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{s:GameState;run:Run;onPick:(id:string)=>void;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
   /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void}){
   const [ending,setEnding]=useState(false);
   const [week,setWeek]=useState(false);
@@ -203,7 +174,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   const contactLabel=yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':'';
   const faceRow=faces.map(c=><button key={c.room} data-room={c.room} class={c.read?'is-read':''} style={{'--c':colorOf(c.room)}}
     aria-label={roomName(s,c.room)+(c.read?' 읽은 연락':' 새 연락')} onClick={()=>{setNotes(false);setToast(undefined);setTalk(c.room)}}>
-    <Pfp link who={c.room} size={36}/>{!c.read&&<i aria-hidden="true"/>}</button>);
+    {s.members.some(m=>m.id===c.room)?<PxFace id={c.room}/>:<Pfp link who={c.room} size={36}/>}{!c.read&&<i aria-hidden="true"/>}</button>);
   // DEC-247: 데뷔 전의 밤은 알림을 한 줄로 모음. 급한 순서 = 답할 톡 → 오늘 마감 → 답할 일 → 제안 · 그 밖 → 첫 LINK → 저녁 이야기 → 못 본 연락
   const shut=(f:()=>void)=>()=>{setNotes(false);setToast(undefined);f()};
   const link=sun&&guide?linkPrompt(s):null;
@@ -227,7 +198,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   </ul>;
   return <section class={'df df-day arc arc-night'+(talk?' is-talking':'')+(sun?' sun sun-night':'')+(nightLine?' has-line':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={sun?'night':undefined}>
     {reaction&&<WeekReaction s={s} next={next}/>}
-    {arc?<><div class="arc-canvas"><ArcNight s={s}/></div>
+    {arc?<><div class="arc-canvas"><ArcNight s={s} onPick={onPick}/></div>
     <div class="arc-night-head">{s.activity?.phase==='live'&&<WeekBoardButton s={s}/>}{dailyFrom(s)&&<button class="arc-chip" onClick={()=>setWeek(true)}>{ARC_TEXT.week}</button>}
       {extraChip}
       <button class="arc-menu" aria-label="전체 메뉴" onClick={()=>requestShell('menu')}><i/><i/><i/></button></div></>
@@ -297,47 +268,6 @@ export function checkInReaction(s:GameState):string|undefined{
   if(!reaction)return undefined;
   const who=ST.interrupts[w.goal]?.who;
   return (who?who+'　':'')+reaction;
-}
-/** DEC-224: 연습 진행 화면 대신 하루 화면. 결과 글이 없으면 「오늘 일정 진행 중」과 남은 시간만.
- *  답할 일(진행 중 확인 질문 · 급한 연락)이 있으면 여기서 답함. */
-export function DayRunning({s,run,onPick,mailItem,goRoom,skip,after}:{s:GameState;run:Run;onPick:(id:string)=>void;
-  mailItem:(m:Message)=>ComponentChildren;goRoom:(room:string)=>void;skip?:{label:string;on:()=>void};after?:ComponentChildren}){
-  const [answer,setAnswer]=useState('');
-  const w=draft(s,R),day=s.day%7,r=s.running!,v=runView(s,R);
-  const studio=s.studio?.started===s.day?s.studio:undefined;
-  const pending=!!pendingCheckIn(s);
-  const blocking=openIncidents(s).find(i=>i.blocking)??dayStop(s);
-  const message=blocking&&s.inbox.find(m=>m.incident===blocking.uid);
-  const answering=answer?s.inbox.find(m=>m.id===answer&&!!blocking&&m.incident===blocking.uid):undefined;
-  const c=studio?.checkIn?.day===s.day?studio.checkIn:undefined;
-  const reaction=checkInReaction(s);
-  const finished=s.results.filter(x=>x.day===s.day&&(x.work||x.slot)&&x.text).at(-1)?.text;
-  const line=reaction??(firstSentence(finished)||RUN.now);
-  // 상반신을 세우는 자리라 사람이 없는 방 그림을 씀
-  const art=ROOM_ART[s.minute>=960?'night':'day']!;
-  const ids=participants(s,r.order),names=s.members.filter(m=>ids.includes(m.id)).map(m=>m.name).join(' · ')||'매니저';
-  return <section class={'df df-running'+(pending?' is-asking':'')} data-day={day} style={{'--df-art':cssUrl(art)}}>
-    <Head s={s}><Goals s={s}/></Head>
-    {pending?<CheckInCard s={s} run={run}/>:<ul class="df-busts">{s.members.map(m=><li key={m.id}>
-      <button aria-label={m.name+' 상태 보기'} onClick={()=>onPick(m.id)}><img alt="" {...memberImg(portraitUrl(vnBust(m.id)?.src??standArt(m.id)), 'face')}/><span>{m.name}</span></button></li>)}</ul>}
-    <DayScene head={EN[day]!} text={line} gains={<>
-      <b class="is-skill">{jobName(r.order)}</b><span>{names}</span>
-      {!!urgentLine(s)&&<span data-half-line>{urgentLine(s)}</span>}
-      <b role="status">{s.minute<r.startedAt?clock(r.startedAt)+' 시작':durationText(Math.max(0,r.endsAt-s.minute))+' 남음'}</b>
-    </>}/>
-    {v&&<div class="df-progress" role="progressbar" aria-label={v.name} aria-valuenow={Math.round(v.progress*100)} aria-valuemin={0} aria-valuemax={100}><i style={{width:v.progress*100+'%'}}/></div>}
-    {after&&<div class="df-after">{after}</div>}
-    <footer class="df-foot">{studio&&<Lights s={s} w={w}/>}
-      <div class="df-side">
-        {blocking&&<button class="df-go" onClick={()=>message?setAnswer(message.id):goRoom('')}>{RUN.answer} <i aria-hidden="true">→</i></button>}
-        {studio?.paused&&!pending&&<button class="df-go" onClick={()=>run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false})}>{RUN.resume}</button>}
-        {skip&&!pending&&!blocking&&<button class="df-go df-skip" onClick={skip.on}>{skip.label}</button>}
-      </div></footer>
-    {answering&&<aside class="df-talk" aria-label="답할 일">
-      <div class="df-extra-body"><section class="se-card">{mailItem(answering)}</section></div>
-      <button class="df-later" onClick={()=>setAnswer('')}>닫기</button>
-    </aside>}
-  </section>;
 }
 /** 진행 중에 오는 확인 질문. 조건 · 종료 시각 · 보상 문구는 옛 진행 화면과 같음. */
 export function CheckInCard({s,run}:{s:GameState;run:Run}){
