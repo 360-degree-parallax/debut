@@ -52,15 +52,15 @@ describe('vn-art: dialogue-art 인덱스 + 통그림', () => {
 });
 
 describe('멤버 컬러 · 글자색 대비(DEC-121)', () => {
-  it('data/member-colors.json: 확정 · 출처 DEC-184 · DEC-260 · 모든 값이 #rrggbb', () => {
+  it('data/member-colors.json: 확정 · 출처 DEC-184 · DEC-261 · 모든 값이 #rrggbb', () => {
     const j = colorsJson as unknown as { status: string; source: string; colors: Record<string, string>; neutral: string; fallback: string[] };
     expect(j.status).toBe('확정');
-    expect(j.source).toBe('DEC-184 · DEC-260');
+    expect(j.source).toBe('DEC-184 · DEC-261');
     const all = [...Object.values(j.colors), j.neutral, ...j.fallback];
     for (const c of all) expect(c).toMatch(/^#[0-9a-f]{6}$/i);
     for (const id of ['T01', 'T02', 'T03', 'T20', 'ceo']) expect(j.colors[id]).toBeTruthy();
   });
-  it('승재 퍼플 · 태건 녹색 · 도하 블루 · 준희 앰버(DEC-184 · DEC-260)', () => {
+  it('승재 퍼플 · 태건 녹색 · 도하 블루 · 준희 앰버(DEC-184 · DEC-261)', () => {
     expect(['T01', 'T02', 'T03', 'T20'].map((id) => memberColor(id)?.bg)).toEqual(['#9B7BF0', '#3FAE63', '#4C8DF0', '#F5A524']);
   });
   it('inkFor: 어떤 바탕이든 글자 대비 4.5:1 이상(색 표 전체 + 극단값)', () => {
