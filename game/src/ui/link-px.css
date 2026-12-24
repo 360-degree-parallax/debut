@@ -108,7 +108,7 @@
 .wrap.app .lkx-delta b{font-size:14px;font-weight:var(--px-w-strong)}
 
 /* 먼저 연락하기 판의 모양은 link-pt.css(DEC-295) */
-.wrap.app .lkx-room.first-on .lkx-info{padding-top:40px}
+.wrap.app .lkx-room.first-on .lkx-info{padding-top:66px}
 
 @media (max-width:900px){
   .wrap.app .lkx-home{grid-template-columns:minmax(0,1fr) 160px}
@@ -148,6 +148,7 @@
   .wrap.app .lkx-gauges b{font-size:13px}
   .wrap.app .lkx-gauges u{height:8px}
   .wrap.app .lkx-info{padding:18px 18px 4px 10px}
+  .wrap.app .lkx-room.first-on .lkx-info{padding-top:34px}
   .wrap.app .lkx-side:not(.ceo):not(.work) .lkx-face{height:calc(100% - 76px);bottom:auto}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-info h2{margin:0;gap:0 8px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-name{margin:-10px 0 -8px;font-size:18px}

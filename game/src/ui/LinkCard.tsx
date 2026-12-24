@@ -57,7 +57,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
     <div class="lkc lkp" role="dialog" aria-modal="true" aria-label={`${name} 프로필`} style={style} data-lk-card={id}>
       <img class="lkp-room" src={portraitUrl(ROOM_BG)} alt="" decoding="async" />
       <div class="lkp-glow" aria-hidden="true" />
-      <img class="lkp-art" {...memberImg(portraitUrl(faceArt(id)), 'half', { aspect: 0.93, screen: 'link' })} alt="" decoding="async" />
+      <img class="lkp-art" {...memberImg(portraitUrl(faceArt(id)), 'talk', { aspect: 0.93, screen: 'link' })} alt="" decoding="async" />
       <div class="lkp-shade" aria-hidden="true" />
       <p class="lkp-title">{render(ui('cardTitle'), { 이름: given(name) })}</p>
       <button class="lkc-x" onClick={onClose}>{ui('cardClose')}</button>
