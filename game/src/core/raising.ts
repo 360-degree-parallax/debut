@@ -385,23 +385,22 @@ export function shapeTaskResult(st: GameState, res: TaskResult, R: Rules): void 
   applyRestCare(st, res, R);
 }
 /**
- * 연습 성장 배율(DEC-215, rules member.practiceGrowth): 연습 업무의 실력 증가에 mult, 보충 연습에는 drillMult를 한 번 더.
- * 첫 주(growth.firstWeek)는 이미 따로 줄이므로 겹치지 않게 건너뜀. 화면의 예상 값(week-preview)도 shapeTaskResult를 지나 같은 값이 됨.
+ * 연습 성장 배율(DEC-215, rules member.practiceGrowth): 연습 업무의 실력 증가에 mult, 보충 연습에는 drillMult를 한 번 더. 화면의 예상 값(week-preview)도 shapeTaskResult를 지나 같은 값이 됨. 첫 주도 같음(DEC-237).
  */
-export function practiceScale(taskId: string, day: number, R: Rules): number {
+export function practiceScale(taskId: string, R: Rules): number {
   const P = R.growth.practice;
-  if (!P || !P.tasks.includes(taskId) || (R.growth.firstWeek && day < R.growth.firstWeek.days)) return 1;
+  if (!P || !P.tasks.includes(taskId)) return 1;
   return P.mult * (P.drillTasks.includes(taskId) ? P.drillMult : 1);
 }
-/** DEC-215: 팬 소통 업무의 매혹 증가 배율(rules member.contentGrowth). 첫 주는 practiceScale처럼 건너뜀. */
-export function contentScale(taskId: string, skill: string, day: number, R: Rules): number {
+/** DEC-215: 팬 소통 업무의 매혹 증가 배율(rules member.contentGrowth). */
+export function contentScale(taskId: string, skill: string, R: Rules): number {
   const C = R.growth.content;
-  if (!C || !C.tasks.includes(taskId) || !C.skills.includes(skill) || (R.growth.firstWeek && day < R.growth.firstWeek.days)) return 1;
+  if (!C || !C.tasks.includes(taskId) || !C.skills.includes(skill)) return 1;
   return C.mult;
 }
 function scalePractice(st: GameState, res: TaskResult, R: Rules): void {
-  const mult = practiceScale(res.def.id, st.day, R);
-  for (const d of res.event.deltas) if (d.kind === 'skill' && d.by > 0) d.by *= mult * contentScale(res.def.id, d.skill, st.day, R);
+  const mult = practiceScale(res.def.id, R);
+  for (const d of res.event.deltas) if (d.kind === 'skill' && d.by > 0) d.by *= mult * contentScale(res.def.id, d.skill, R);
 }
 
 /** 변화를 반영한 뒤: 익숙함 셈 · 오전 기록 · 요청 진행. */

@@ -203,7 +203,7 @@ export function VnStage(p: VnStageProps) {
     const end = setTimeout(() => setRelFx(null), relFx.big ? REL_FX_MS.big : REL_FX_MS.small);
     return () => { clearTimeout(sound); clearTimeout(end); };
   }, [relFx]);
-  // 감정 보이스(DEC-257): 앞으로 한 줄 나아갈 때만. 이전 · 건너뛰기 · 기록에서 옮겨 간 줄은 조용히. 지문 · 속말 · 결과 줄은 소리 없음
+  // 감정 보이스(DEC-258): 앞으로 한 줄 나아갈 때만. 이전 · 건너뛰기 · 기록에서 옮겨 간 줄은 조용히. 지문 · 속말 · 결과 줄은 소리 없음
   const heard = useRef(idx - 1);
   const lineAt = (i: number) => { const l = steps[i]?.[0]; return l && !l.kind && l.who ? l : undefined; };
   useEffect(() => {

@@ -58,7 +58,7 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number; practice?: { mult: number; drillMult: number; tasks: string[]; drillTasks: string[] }; content?: { mult: number; tasks: string[]; skills: string[] } };
+  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number; practice?: { mult: number; drillMult: number; tasks: string[]; drillTasks: string[] }; content?: { mult: number; tasks: string[]; skills: string[] } };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
   incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
@@ -180,7 +180,7 @@ export interface Rules {
   /** 컬렉션 판 테두리(DEC-229): 그 앨범 판매량이 이 값 이상이면 은 · 금 · 백금 */
   recordShop: { border: { silver: number; gold: number; platinum: number } };
   sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; crowdGain: number; jingleGapMs: number; jingleSoftGapMs: number;
-    /** 감정 보이스(DEC-257, src/ui/voice.ts). 화면 전용 */
+    /** 감정 보이스(DEC-258, src/ui/voice.ts). 화면 전용 */
     voiceGain: number; voiceRepeatMs: number; voiceMoodGapLines: number; voiceLateMs: number };
 }
 

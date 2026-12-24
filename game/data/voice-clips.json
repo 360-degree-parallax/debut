@@ -1,5 +1,5 @@
 {
- "_about": "감정 보이스(DEC-257). 대사 첫마디가 words의 forms와 같으면 그 소리를, 아니면 표정(moods)에 맞는 소리를 한 번 낸다. 화면에 없는 말은 내지 않고 감탄사 · 한숨 · 웃음만 표정으로 고른다. say = 녹음 대본. 파일은 public/audio/voice/<인물>/<key>.ogg · .mp3. 만드는 도구는 04-scenario/character-voice/make_clips.py.",
+ "_about": "감정 보이스(DEC-258). 대사 첫마디가 words의 forms와 같으면 그 소리를, 아니면 표정(moods)에 맞는 소리를 한 번 낸다. 화면에 없는 말은 내지 않고 감탄사 · 한숨 · 웃음만 표정으로 고른다. say = 녹음 대본. 파일은 public/audio/voice/<인물>/<key>.ogg · .mp3. 만드는 도구는 04-scenario/character-voice/make_clips.py.",
  "status": "가안",
  "source": "2026-12-23 사용자: 풀보이스가 아니라 「어, 음」 · 「괜찮아요」 · 「아니에요」 같은 감정 보이스만",
  "words": {

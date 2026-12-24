@@ -1,4 +1,4 @@
-// 감정 보이스(DEC-257): 화면에 있는 말만 소리로, 감탄사는 드물게, 파일은 빠짐없이.
+// 감정 보이스(DEC-258): 화면에 있는 말만 소리로, 감탄사는 드물게, 파일은 빠짐없이.
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../src/core/config';
 import { lineMood } from '../src/ui/vn-expression';

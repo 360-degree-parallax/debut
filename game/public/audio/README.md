@@ -125,7 +125,7 @@ small · mid · big(공연장 크기) · win(1위 순간) · call(앙코르 박�
 ### 징글 14개 (한 번 · ogg 48 kbps + mp3 96 kbps · -16 LUFS · `audio/jingle/j-이름`)
 - 나오는 동안 배경음을 약 -8 dB 낮춤(`config/rules.json` `sound`, 모두 가안). 효과음 켜기 · 크기를 따름. 어느 순간에 어느 징글인지는 `src/ui/jingle-map.ts` 맨 위 설명과 `tests/jingle.test.ts`.
 
-## 감정 보이스 (2026-12-23, DEC-257)
+## 감정 보이스 (2026-12-23, DEC-258)
 - `voice/<인물>/<소리>.ogg · .mp3`. 목록과 녹음 대본은 `data/voice-clips.json`, 고르는 규칙은 `src/ui/voice-map.ts`.
 - 목소리는 [캐릭터 목소리](../../../04-scenario/character-voice/README.md)의 기준 음성으로 만든 AI 음성(Qwen3-TTS, Apache-2.0). 실존 인물의 목소리를 참고하지 않음.
 - 모노 48 kHz, ogg(Opus 48 kbps) + mp3(64 kbps). 말소리 크기를 -20 dBFS로 맞춤.
