@@ -1,6 +1,6 @@
 {
   "status": "가안",
-  "source": "DEC-245 · 251 · 252 · 2026-12-24 배경음 21곡(1차 6곡 tracks.py · 2차 10곡 tracks2.py · 졸업곡 · 생일곡과 장면용 변형 tracks3.py) · 상황마다 한 곡 · member-* 는 멤버 개인 장면에서만",
+  "source": "DEC-245 · 251 · 252 · 260 · 2026-12-24 소리는 retro.py의 FM 음원 · 배경음 21곡(1차 6곡 tracks.py · 2차 10곡 tracks2.py · 졸업곡 · 생일곡과 장면용 변형 tracks3.py) · 상황마다 한 곡 · member-* 는 멤버 개인 장면에서만",
   "volume": 0.25,
   "fadeMs": 700,
   "fallback": [
