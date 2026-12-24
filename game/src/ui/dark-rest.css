@@ -1,4 +1,4 @@
-/* 남은 흰 화면(칸별 편집 · 예상 성적표 · 하단 메뉴 · 플레이 기록 · 활력 창 · 무료판 STORE)을 어둡게(DEC-223). 구조 · 글은 그대로, 색만. */
+/* 남은 흰 화면(칸별 편집 · 예상 성적표 · 하단 메뉴 · 플레이 기록 · 무료판 STORE)을 어둡게(DEC-223). 구조 · 글은 그대로, 색만. */
 .wrap.app:has(:is(.week-a-overview, .wk-flow)) {
   --t-bg: #120c24; --t-surface: #1b1235; --t-text: #f2ecff; --t-text-2: #d5c9ea; --t-text-3: #a89cc4; --t-muted: #a89cc4;
   --t-line: #ffffff2e; --t-line-strong: #ffffff50; --fl-line: #ffffff2e; --fl-plum: #f2ecff; --fl-plum-2: #d5c9ea; --fl-violet: #c3a9ff; --t-accent-soft: #2a1d4a;
@@ -54,10 +54,7 @@
 .wrap.app .st-more .logbox :is(button, .theme-seg) { background: #241747 !important; color: #fff !important; border: 1px solid #ffffff40 !important; }
 .wrap.app .st-more .logbox button.on { background: var(--fl-action) !important; border-color: var(--fl-mint) !important; }
 .wrap.app .st-more .logbox :is(textarea, .sv-confirm) { background: #120c24 !important; color: #fff; }
-/* 활력 부족 창의 버튼: 흰 단추 없이 */
-.wrap.app dialog.vg-shell .modal .modal-card.vg-card button.ghost { background: #241747; border: 1px solid #ffffff60; color: #fff; }
-.wrap.app dialog.vg-shell .modal .modal-card.vg-card button.ghost:first-of-type { background: var(--fl-action); border-color: var(--fl-mint); }
-/* 무료판 STORE · 코스튬 상점 · 출석 도장 */
+/* 무료판 STORE · 코스튬 상점 */
 .wrap.app .office-store.nb:has(.store146), .wrap.app .pane-store { background: var(--fl-night) !important; }
 .wrap.app .sh-page.store146 { background: var(--fl-night) !important; color: #f2ecff; }
 .wrap.app .store146 header { background: #140b22; color: #f2ecff; }
@@ -67,36 +64,16 @@
 .wrap.app .store146 nav button[aria-pressed=true], .wrap.app .store146 nav button:hover { background: var(--fl-action); color: #fff; }
 .wrap.app .store146 nav .scene, .wrap.app .store146 nav .scene small { color: #f2ecff; }
 .wrap.app .store146 nav .scene small { color: var(--fl-mint); }
-.wrap.app .store146 .sh-buy { --m: #6f7ba8; --p: #2a2f52; color: #fff; background: linear-gradient(114deg, #3a4066, #1b1f3a 45%, #343a60); border-color: var(--m); box-shadow: inset 0 0 0 1px #ffffff30; }
-.wrap.app .store146 .sh-buy.gold { --m: #b9853c; --p: #4a3216; --edge: #f0c673; color: #fff; background: linear-gradient(114deg, #5a3f1c, #2a1d0e 45%, #4f371a); }
-.wrap.app .store146 .sh-buy svg { color: var(--edge); }
-.wrap.app .store146 :is(.ds-info, .rates, .pack) { background: #1b1235; border-color: #ffffff30; color: #f2ecff; }
+.wrap.app .store146 :is(.ds-info, .pack) { background: #1b1235; border-color: #ffffff30; color: #f2ecff; }
 .wrap.app .store146 .pack :is(.mut, .line) { color: #d5c9ea; }
-.wrap.app .sh-page.ds-store.sh-att { background: var(--fl-night) !important; color: #f2ecff; }
-.wrap.app .sh-att .atthead { background: #140b22 !important; color: #f2ecff; }
-.wrap.app .sh-att .atthead * { color: #f2ecff !important; }
-.wrap.app .sh-att .greeting { background-color: #241747 !important; }
-.wrap.app .sh-att.op-att .hello { background: #1b1235 !important; color: #f2ecff !important; }
-.wrap.app .sh-att.op-att .hello :is(b, p, strong, span) { color: #f2ecff !important; }
-.wrap.app .sh-att.op-att .calendar .silverhead :is(strong, small, .type, b, span) { color: #f2ecff !important; }
-.wrap.app .sh-att.op-att .stamps .datebox:not(.unclaimed) { background: #1b1235; color: #f2ecff; border-color: #ffffff30; }
-.wrap.app .sh-att.op-att .stamps .datebox:not(.unclaimed) :is(b, .reward) { color: #f2ecff; }
-.wrap.app .sh-att.op-att .stamps .datebox.extra:not(.done, .unclaimed) { background: #3d2a10; color: #ffe3a6; }
-.wrap.app .sh-att.op-att .daily-action { background: #1b1235; color: #f2ecff; }
-.wrap.app .sh-att.op-att .daily-action strong { color: #f2ecff; }
-.wrap.app .sh-att .attnote { color: #d5c9ea !important; }
 .wrap.app .store146 nav button:not([aria-pressed=true]), .wrap.app .store146 nav .sh-sec { background: #1b1235 !important; color: #f2ecff !important; }
 .wrap.app .store146 nav button[aria-pressed=true] { background: var(--fl-action) !important; color: #fff !important; }
 .wrap.app .store146 nav .scene small { color: var(--fl-mint) !important; }
 .wrap.app .store146 header small { color: #d5c9ea !important; }
-.wrap.app .store146 .sh-buy :is(div, b, small, span, strong, p, em) { color: #fff !important; }
-.wrap.app .store146 .sh-buy .benefits :is(i, em) { background: transparent !important; }
-.wrap.app .store146 .sh-buy b small, .wrap.app .store146 .sh-buy .benefits b small { background: #ffffff1f !important; }
-.wrap.app:has(:is(.store146, .sh-att)) > header.hm-head.ux-head { background: #140b22 !important; color: #f2ecff; border-color: #ffffff1f; }
-.wrap.app:has(:is(.store146, .sh-att)) > header.hm-head :is(button, button *, .hm-day *, span, b) { color: #f2ecff !important; }
+.wrap.app:has(:is(.store146)) > header.hm-head.ux-head { background: #140b22 !important; color: #f2ecff; border-color: #ffffff1f; }
+.wrap.app:has(:is(.store146)) > header.hm-head :is(button, button *, .hm-day *, span, b) { color: #f2ecff !important; }
 /* 「이번 주 더 보기」 안의 옛 보라 글 */
 .wrap.app .studio .wx.wx :is(.st-row > b, .st-week > small, .st-sec > small, .st-sec > b, .st-sec > p) { color: #d5c9ea !important; }
-.wrap.app .store146 .sh-buy strong { background: #120c24b0 !important; }
 .wrap.app .store146 nav .scene { gap: 8px; }
 .wrap.app .store146 nav .scene small { margin-left: 6px; }
-.wrap.app:has(:is(.store146, .sh-att)) > header.hm-head :is(.sb-vg, .sb-vg *, .sb-gem, .sb-gem *, svg, em, i) { color: #f2ecff !important; opacity: 1; }
+.wrap.app:has(:is(.store146)) > header.hm-head :is( .sb-gem, .sb-gem *, svg, em, i) { color: #f2ecff !important; opacity: 1; }

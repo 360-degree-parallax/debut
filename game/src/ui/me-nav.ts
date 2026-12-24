@@ -1,7 +1,7 @@
-// STORE 탭의 상점 · 출석 요청 신호. 첫 접속 때 출석 창이 저절로 뜨던 규칙은 없앴다(2026-12-16 사용자 확정: 하단 STORE 점 + HOME 「오늘 받을 보상」 안내만).
+// STORE 탭의 상점 요청 신호.
 import { useEffect } from 'preact/hooks';
 
-export type MeOpen = 'attend' | 'shop' | 'tickets';
+export type MeOpen = 'shop' | 'tickets';
 let pending: MeOpen | null = null;
 const subs = new Set<() => void>();
 

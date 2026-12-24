@@ -66,7 +66,6 @@ import { playAlert } from './channel-alerts';
 import { playSign } from './member-sign';
 import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
 import { aiLog, noteNotice } from '../core/aichat';
-import { Attendance } from './Attendance';
 import { paidMode } from './edition-store';
 import { rtReplied } from './rt-store';
 import { Shop } from './Shop';
@@ -216,7 +215,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
-  const [sub, setSub] = useState<AiSub | null>(null); // AI 자유 대화 입구에서 연 나이 확인 · 출석 · 상점(방 안에서 보여 주고 돌아옴)
+  const [sub, setSub] = useState<AiSub | null>(null); // AI 자유 대화 입구에서 연 나이 확인 · 상점(방 안에서 보여 주고 돌아옴)
   const [aiHide, setAiHide] = useState(0); // 방금 온 AI 답 중 아직 안 보이는 수(입력 중 연출만)
   const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t) && linkLifeSection(t)!=='archived');
   const msgs = s.inbox.filter((m) => (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
@@ -466,7 +465,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const close = () => setSub(null);
     return (
       <section class={embedded ? 'chat lkx lkx-embed' : 'phone pane pane-chat chat lkx'}>
-        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets s={s} run={run} back={close} dev={false} />}</div>
+        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : <Shop tickets s={s} run={run} back={close} dev={false} />}</div>
       </section>
     );
   }

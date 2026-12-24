@@ -23,11 +23,11 @@ import {weekendInvite} from './weekend';
 import {firstContact} from './tutorial-b';
 import {tutPick} from './tutscene';
 
-export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'vigor'|'limit'|'day';
+export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'gate'|'limit'|'day';
 export interface AutoHooks{
   start:(st:GameState)=>void;
   finish:(st:GameState)=>void;
-  /** 하루 마치기. 계정 활력 등으로 넘어갈 수 없으면 false */
+  /** 하루 마치기. 구매 문 등으로 넘어갈 수 없으면 false */
   endDay:(st:GameState)=>boolean;
 }
 export interface RunLog{from:number;to:number;stop:AutoStop;before:Snap;seen?:boolean}
@@ -66,7 +66,7 @@ export function autoReason(st:GameState,R:Rules):AutoStop|''{
 
 /**
  * 평일을 이어 간다. phase가 morning · running · night 어디서 불러도 같은 위치에서 이어진다(재접속 · 사건 뒤 재시작).
- * 하루의 시작 · 판정 · 정산은 hooks(기존 act 명령)가 하므로 보상 · 비용 · 계정 활력은 평소와 같은 경로로 한 번씩만 처리된다.
+ * 하루의 시작 · 판정 · 정산은 hooks(기존 act 명령)가 하므로 보상 · 비용 · 구매 문은 평소와 같은 경로로 한 번씩만 처리된다.
  */
 export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:AutoStop;days:number}{
   let days=0;
@@ -79,7 +79,7 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
       if(needsChoice(st,R))return {stop:'choice',days};
       if(st.studio?.plan?.daily&&st.studio.week===Math.floor(st.day/7))return {stop:'day',days}; // DEC-197: 마감(endDay) 직전에서 멈춤
       const before=st.day;
-      if(!h.endDay(st)||st.day===before)return {stop:'vigor',days};
+      if(!h.endDay(st)||st.day===before)return {stop:'gate',days};
       days++;
       if(days>=maxDays)return {stop:'limit',days};
       continue;
@@ -108,7 +108,7 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
  */
 export function nextDay(st:GameState,R:Rules,h:AutoHooks,from:number):{stop:AutoStop;days:number}|null{
   if(st.day!==from||st.phase!=='night'||needsChoice(st,R))return null;
-  if(!h.endDay(st)||st.day===from)return {stop:'vigor',days:0};
+  if(!h.endDay(st)||st.day===from)return {stop:'gate',days:0};
   const r=runWeekdays(st,R,h);
   return {stop:r.stop,days:r.days+1};
 }

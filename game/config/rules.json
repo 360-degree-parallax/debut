@@ -16,15 +16,6 @@
   },
   "managerAge": { "value": 28, "status": "확정", "source": "사용자 확정 2026-12-14 · 극중 매니저 나이. 이용자 나이와 별개" },
   "practiceTags": { "value": { "steady": 40, "rapid": 220 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
-  "vigor": {
-    "cap": { "value": 3, "status": "확정", "source": "DEC-187 · 2026-12-22" },
-    "passCap": { "value": 6, "status": "확정", "source": "DEC-187 · 2026-12-22" },
-    "morningHour": { "value": 6, "status": "가안", "source": "DEC-166 · 기기 시간 오전 지급" },
-    "eveningHour": { "value": 18, "status": "가안", "source": "DEC-166 · 기기 시간 오후 지급" },
-    "weekCost": { "value": 1, "status": "가안", "source": "주간 진행 · 새 주 시작 시 한 번" },
-    "tutorialDays": { "value": 7, "status": "확정", "source": "첫 주 무료" },
-    "adWaitSec": { "value": 3, "status": "가안", "source": "DEC-147 · 광고 대역 화면 대기 초(진짜 광고 SDK 전 자리)" }
-  },
   "scriptLog": {
     "autoCharMs": { "value": 60, "status": "가안", "source": "DEC-150 · 대본 로그 자동 넘김(⏵) = 글자 수 × 이 값(ms) + autoBaseMs. 자동은 기본 꺼짐(사용자 2026-12-13)" },
     "autoBaseMs": { "value": 800, "status": "가안", "source": "DEC-150 · 자동 넘김 기본 대기(ms)" },
@@ -36,7 +27,8 @@
     "dmMinHours": { "value": 1, "status": "가안", "source": "DEC-152 · 마지막으로 나간 뒤 선톡이 오는 가장 이른 때(실제 시간)" },
     "dmMaxHours": { "value": 6, "status": "가안", "source": "DEC-152 · 마지막으로 나간 뒤 선톡이 오는 가장 늦은 때(실제 시간)" },
     "fastReplyHours": { "value": 2, "status": "가안", "source": "DEC-152 · 선톡이 온 시각부터 이 시간 안에 답하면 빠른 답(실제 시간)" },
-    "fastBonusChemi": { "value": 1, "status": "확정", "source": "DEC-152 · 빠른 답이면 그 멤버 호감도(공개 값) +1, 늦어도 손해 없음(사용자 2026-12-13)" }
+    "fastBonusChemi": { "value": 1, "status": "확정", "source": "DEC-152 · 빠른 답이면 그 멤버 호감도(공개 값) +1, 늦어도 손해 없음(사용자 2026-12-13)" },
+    "tutorialDays": { "value": 7, "status": "확정", "source": "첫 주는 선톡이 오지 않음(튜토리얼 날 수)" }
   },
   "weekPlan": {
     "value": { "watchPoints": 40, "cancelWon": [100000,80000,60000,40000], "clientLoss": [5,4,3,2], "motivation": 1, "growth": 0.05, "threshold": 0.8, "rapport": 1, "guard": -2, "routeXp": 1, "studyXp": 0.5, "outingXp": 0.2, "meetingXp": 0.3 },
@@ -3218,7 +3210,7 @@
     }
   },
   "release": {
-    "mode": { "value": "paid", "status": "확정", "source": "DEC-189 · 2026-12-22 첫 출시 = 한 번 사는 유료판. free로 바꾸면 활력 · 패스 · 출석이 있는 이전 동작" },
+    "mode": { "value": "paid", "status": "확정", "source": "DEC-189 · 2026-12-22 첫 출시 = 한 번 사는 유료판. free로 바꾸면 구매 경계가 없고 배속은 영구 해금만" },
     "freeThroughDay": { "value": 27, "status": "확정", "source": "DEC-189 · 4주차 첫 월말 평가(opening.checkpoints[0].day, 내부 날짜) 결과를 본 날까지 무료. 다음 날로 넘어갈 때부터 구매 필요" },
     "totalWeeks": { "value": 108, "status": "가안", "source": "DEC-202 · 2026-12-22 구매 화면에 보이는 전체 주 수(무료 주 수는 freeThroughDay에서 계산). 13~108주는 제작 예정이라 출시 분량에 맞춰 바꿈" },
     "price": { "value": 12800, "status": "확정", "source": "DEC-190 · 2026-12-22 정가(원)" },
@@ -3226,17 +3218,7 @@
     "launchActive": { "value": true, "status": "가안", "source": "DEC-190 · 할인 기간은 미정. 끝나면 false" }
   },
   "wallet": {
-    "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금 · 출석 도장). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
-    "stampVigor": { "value": [1, 1, 1, 1, 1, 1, 3], "status": "확정", "source": "DEC-187 · 2026-12-22 출석 = 누적 7칸 도장, 1~6번째 활력 1 · 7번째 활력 3(합계), 7번 뒤 처음으로. 빠진 날은 진행을 지우지 않음" },
-    "adStubSeconds": { "value": 3, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 출석 광고 자리(실제 광고 SDK 없음)의 가짜 기다림 초. 개발 · 시험(webdriver · ?dev)에서는 0" },
-    "passDays": { "value": 30, "status": "가안", "source": "DEC-145 · 매니저 패스 이용 기간(일)" },
-    "goldPass": { "value": { "price": 14800, "buy": 150, "daily": 20 }, "status": "확정", "source": "사용자 스토어 시안 2026-12-15 · 골드 30일, 당일부터 일일 수령" },
-    "passPrice": { "value": 9800, "status": "가안", "source": "DEC-145 · 매니저 패스 정가(원)" },
-    "passLaunchPrice": { "value": 6800, "status": "가안", "source": "DEC-145 · 출시 첫 달 계정당 한 번 출시가(원)" },
-    "passLaunchDate": { "value": null, "status": "가안", "source": "DEC-145 · 출시일(YYYY-MM-DD). null = 출시가 아직 안 켜짐(할인 없음)" },
-    "passLaunchDays": { "value": 30, "status": "가안", "source": "DEC-145 · 출시일부터 출시가를 받을 수 있는 일수" },
-    "passBuyChat": { "value": 100, "status": "가안", "source": "DEC-145 · 구매 즉시 대화권. 패스 대화권은 무상(보너스 · 환불 대상 아님)으로 셈" },
-    "passDailyChat": { "value": 10, "status": "가안", "source": "DEC-145 · 패스 중 접속한 날 받는 대화권(무상으로 셈). 패스 중에는 출석에 광고 없음" },
+    "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
     "logMax": {
       "value": 50,
       "status": "가안",

@@ -44,7 +44,6 @@
   {"screen": "첫 후보 · 수첩 초상", "code": "src/ui/RosterPixel.tsx", "now": "portrait/T0x.webp", "cut": "face"},
   {"screen": "이름 짓기", "code": "src/ui/NamePhone.tsx", "now": "vn-1221/T0x.png · portrait/T0x.webp", "cut": "talk"},
   {"screen": "첫 주 불빛", "code": "src/ui/FirstWeekLights.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
-  {"screen": "출석", "code": "src/ui/Attendance.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
   {"screen": "첫 녹음 · 기록", "code": "src/ui/MemberTakes.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},
   {"screen": "첫 주(8일차)", "code": "src/ui/FirstWeek08.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
   {"screen": "공개 영상 · 사진", "code": "src/ui/PublicMotion.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},

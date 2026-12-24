@@ -2,13 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import { ensureChat, threadOptions } from '../src/core/chat';
-import { ATTEND_MEMBERS, attendLine, attendMember, attendThanks, dayNumber } from '../src/core/attend-member';
 import { tomorrowPreview } from '../src/core/preview';
 import { backCheck, deliverDm, dmMember, dueAtOf, markDelivered, newRt, parseRt, planLeave, rtAfterReply, rtTpl } from '../src/core/realtime-dm';
 import type { GameState } from '../src/core/model';
 import { act, newStoryGame, newTestGame } from '../src/game';
 import rlJson from '../data/return-loop.json';
-import tomorrowSrc from '../src/ui/TomorrowPreview.tsx?raw';
 import rtStoreSrc from '../src/ui/rt-store.ts?raw';
 import previewSrc from '../src/core/preview.ts?raw';
 
@@ -68,22 +66,6 @@ describe('② 내일 예고', () => {
   });
 });
 
-describe('⑥ 오늘의 멤버', () => {
-  it('날짜로 4명이 돌아가고 같은 날은 같은 멤버', () => {
-    const days = ['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17'];
-    const w = days.map((d) => attendMember(d));
-    expect(new Set(w.slice(0, 4)).size).toBe(4);
-    expect(w[4]).toBe(w[0]);
-    expect(attendMember('2026-12-13')).toBe(attendMember('2026-12-13'));
-    expect(dayNumber('2026-12-14') - dayNumber('2026-12-13')).toBe(1);
-    expect(dayNumber('2027-01-01') - dayNumber('2026-12-31')).toBe(1); // 달 · 해가 넘어가도 하루씩
-  });
-  it('멤버마다 말 · 받은 뒤 한마디가 검수 끝(_todo 없음) + 숨김 낱말 없음', () => {
-    for (const id of ATTEND_MEMBERS) { expect(attendLine(id).length).toBeGreaterThan(0); expect(attendThanks(id).length).toBeGreaterThan(0); expect(attendLine(id) + attendThanks(id)).not.toMatch(/라포|가드|케미|콤비|크랙|충성|기질|화법|포텐/); }
-    for (const id of ATTEND_MEMBERS) { expect((rlJson as any).attend.lines[id]._todo).toBeUndefined(); }
-  });
-});
-
 describe('① 실시간 선톡: 도착 시각', () => {
   it('나간 시각이 같으면 도착도 같고, 1~6시간 안', () => {
     for (let i = 0; i < 200; i++) {
@@ -137,8 +119,8 @@ describe('① 실시간 선톡: 건네기 판단', () => {
   it('튜토리얼 첫 7일(DAY 1~7)에는 안 옴, DAY 8부터 옴', () => {
     const r = newRt(); planLeave(r, T0, L);
     const due = r.plan!.dueAt;
-    for (let d = 0; d < R.vigor.tutorialDays; d++) { r.plan = { leftAt: T0, dueAt: due }; expect(backCheck(r, due, '2026-12-13', d, R)).toBe('drop'); }
-    expect(backCheck(r, due, '2026-12-13', R.vigor.tutorialDays, R)).toBe('deliver');
+    for (let d = 0; d < R.returnLoop.tutorialDays; d++) { r.plan = { leftAt: T0, dueAt: due }; expect(backCheck(r, due, '2026-12-13', d, R)).toBe('drop'); }
+    expect(backCheck(r, due, '2026-12-13', R.returnLoop.tutorialDays, R)).toBe('deliver');
   });
   it('대기가 없으면 none', () => { expect(backCheck(newRt(), T0, '2026-12-13', day, R)).toBe('none'); });
 });
@@ -239,7 +221,7 @@ describe('① 빠른 답 호감도 +1', () => {
 
 describe('화면 글 규칙', () => {
   it('새 화면 글에 숨김 값 이름이 없음', () => {
-    const files: Record<string, string> = { 'TomorrowPreview.tsx': tomorrowSrc, 'rt-store.ts': rtStoreSrc, 'return-loop.json': JSON.stringify(rlJson), 'preview.ts': previewSrc };
+    const files: Record<string, string> = { 'rt-store.ts': rtStoreSrc, 'return-loop.json': JSON.stringify(rlJson), 'preview.ts': previewSrc };
     for (const [f, src] of Object.entries(files)) {
       const code = src.split('\n').filter((l: string) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
       expect(code, f).not.toMatch(/케미|라포|가드/);

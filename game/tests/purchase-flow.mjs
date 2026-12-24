@@ -87,7 +87,7 @@ try{
     assert.equal(await day(p),27);
     console.log('안내 → 나중에 OK');
     assert.deepEqual(errors,[]);
-    await p.evaluate(async()=>{const {tryStartDay}=await import('/src/ui/vigor-store.ts');if(tryStartDay(28))throw new Error('사지 않았는데 28일이 열림')});
+    await p.evaluate(async()=>{const {tryStartDay}=await import('/src/ui/edition-store.ts');if(tryStartDay(28))throw new Error('사지 않았는데 28일이 열림')});
     await p.locator('[data-buy]').click();
     await p.locator('[data-buy-trial]').click();
     // 산 직후: 여섯 칸 → 「모두 열렸어요」 → 다음 주차 이어 하기
@@ -98,7 +98,7 @@ try{
     await p.locator('[data-buy-resume]').click();
     assert.equal(await p.locator('[data-purchase]').count(),0);
     await p.reload();
-    assert.equal(await p.evaluate(async()=>(await import('/src/ui/vigor-store.ts')).tryStartDay(28)),true);
+    assert.equal(await p.evaluate(async()=>(await import('/src/ui/edition-store.ts')).tryStartDay(28)),true);
     console.log('막힘 → 시험판 → 새로고침 뒤 소유 OK');
     await p.close();
   }

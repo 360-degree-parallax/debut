@@ -63,17 +63,11 @@
 .hm-menu-list button:disabled { background: transparent; color: #77708c; cursor: not-allowed; }
 .hm-menu-list .tutorial-lock { flex: none; white-space: nowrap; }
 .hm-menu-list .bd { position: static; flex: none; }
-.hm-menu-list .gift-ico { color: var(--fl-lilac); flex: none; }
 .hm-launcher button:focus-visible { outline: 2px solid var(--fl-mint); outline-offset: 1px; }
 @media (max-width: 480px) {
   .hm-launcher-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hm-launcher-group:last-child { grid-column: 1 / -1; }
 }
-
-.hm-reward { display:flex; align-items:center; gap:8px; width:100%; min-height:48px; margin:8px 0; padding:0 14px; box-sizing:border-box; border:var(--fl-surface-edge); border-radius:12px; background:var(--fl-surface); color:var(--fl-plum); font:600 var(--fs-md)/1.3 var(--font-ko); text-align:left }
-.hm-reward > span:first-of-type { flex:1 }
-.hm-reward b { font-family:var(--font-time); color:var(--fl-violet) }
-.hm-reward .gift-ico { color:var(--fl-violet) }
 
 /* 하단 STORE 탭: 서비스 판은 탭 줄 위를 채우고(탭 줄은 그대로 보임) 아래 서비스는 숨겨 둔 채 살아 있음 */
 .wrap.app .pane-store { display:none }
@@ -82,13 +76,6 @@
 .pane-store > .store-body { display:flex; flex:1; flex-direction:column; min-height:0 }
 .pane-store .store146 { height:100% }
 
-/* 출석 수령 연출: 도장 + 선물 한 번 튀어 오름. 움직임 줄이기에서는 정지 */
-.sh-att .attreward.sh-got .gift-ico { animation:gift-pop .6s ease-out 1 }
-.sh-att .attreward .gift-ico { color:var(--fl-lilac); margin-right:6px; vertical-align:-4px }
-@keyframes gift-pop { 0% { transform:scale(.6) rotate(-12deg); opacity:0 } 60% { transform:scale(1.25) rotate(6deg); opacity:1 } 100% { transform:none } }
-@media (prefers-reduced-motion:reduce) { .sh-att .attreward.sh-got .gift-ico { animation:none } }
-.sh-att .datebox.unclaimed .reward { display:inline-flex; align-items:center; gap:2px }
-.sh-att .datebox.unclaimed .gift-ico { color:var(--fl-lilac) }
 /* 개발 도구 서랍(?dev)이 STORE 오른쪽 아래 버튼을 가리지 않게. 열어 둔 서랍은 그대로. */
 .wrap.app.tab-store .devdock:not([open]) { display:none }
 @media (orientation:landscape) and (max-height:540px) {

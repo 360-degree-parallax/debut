@@ -16,8 +16,6 @@ import { GOALS, isDebuted } from '../core/notebook';
 import { won } from '../core/ledger';
 import rules from '../../config/rules.json';
 import { portraitUrl } from './Face';
-import { VigorChip } from './VigorGate';
-import { paidMode } from './edition-store';
 import { TEAM, fill, type TeamNav } from './team-view';
 import './office.css';
 import './team-office.css';
@@ -78,7 +76,7 @@ export function Office({ s, nav, openBank }: { s: GameState; nav: TeamNav; openB
     {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked', debuted ? undefined : shake)}
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
     <div class="to-foot">
-      <span class="to-res" data-office-money><b>{won(s.company.balance)}</b>{!paidMode() && <span class="to-vg">{T.vigor}<VigorChip /></span>}</span>
+      <span class="to-res" data-office-money><b>{won(s.company.balance)}</b></span>
       <button class="to-work" data-office="work" onClick={() => nav.go('work')}>{T.work}</button>
     </div>
   </div>;

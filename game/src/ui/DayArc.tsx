@@ -29,7 +29,7 @@ import { pickArt } from './day-arc-art';
 import { FaceCrop, PickHead } from './DayParts';
 import { useHomeChips, urgentLine, type HomeChip } from './home-chips';
 import { HT, homeNews, nextIncident, incidentMsg, type NewsItem } from './home-view';
-import { Detail, MailBody, RewardNotice } from './Home';
+import { Detail, MailBody } from './Home';
 import { GroupLevel } from './GroupLevel';
 import { NewsList } from './Home';
 import { PostBody } from './post-body';
@@ -338,7 +338,6 @@ export function ArcHome(p: ArcHomeProps) {
         <GroupLevel s={s} />
         {/* 윗줄에 있던 재화 · 능력치(머리 띠를 숨기므로 여기서 엶) */}
         <button type="button" class="hm-brief" data-arc-res onClick={() => { setAlerts(false); requestShell('resources'); }}>{T.resources} ₩{Math.round(s.company.balance).toLocaleString('ko-KR')}　›</button>
-        <RewardNotice s={s} />
         {risks.length > 0 && <ul class="arc-risks">{risks.map((r) => <li key={r.kind} class={`r-${r.kind}`}>{r.text}</li>)}</ul>}
         {inc && incidentDef(inc.id) && <button type="button" class="hm-brief" data-hero="incident" onClick={openIncident}>{incidentDef(inc.id)!.title}　›</button>}
         <NewsList items={news} onOpen={openNews} onMore={p.goNote} />

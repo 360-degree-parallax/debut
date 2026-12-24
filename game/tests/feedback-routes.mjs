@@ -170,17 +170,13 @@ try {
     await start('day');
     // 유료판(기본, DEC-202)은 STORE 탭이 없음
     assert.equal(await p.locator('.mtabs button').filter({hasText:'STORE'}).count(), 0);
-    // 패스 · 대화권 · 출석 위치는 무료판(개발용 ?edition=free)에서 확인
+    // 대화권 위치는 무료판(개발용 ?edition=free)에서 확인
     await p.goto(url.href+'&edition=free', {timeout:60000});
     await start('day');
     await tab('PULSE');
     await check('pulse-feed');
     await tab('STORE');
-    await check('store-shop');
-    await button('실버 매');
-    await check('store-pass');
-    await p.keyboard.press('Escape');
-    await check('store-shop');
+    await check('store-tickets');
     await button('코스튬 상점');
     await check('store-costume');
     await p.locator('.wr-back').click();
@@ -190,8 +186,6 @@ try {
     await check('store-topup');
     await p.keyboard.press('Escape');
     await check('store-tickets');
-    await button('출석 도장');
-    await check('store-attend');
     await p.goto(url.href, {timeout:60000});
     await start('day');
     await tab('POST');

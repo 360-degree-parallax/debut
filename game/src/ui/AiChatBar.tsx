@@ -13,7 +13,7 @@ import { commit, todayStr, useWallet } from './wallet-store';
 export const AI_UI = uiJson as unknown as {
   ui: Record<string, string>; notice: { line: string; tag: string }; age: Record<string, string>; empty: Record<string, string>; warn: Record<string, string>; report: Record<string, string>;
 };
-export type AiSub = 'age' | 'attend' | 'shop';
+export type AiSub = 'age' | 'shop';
 
 /** 답 말풍선 하나마다 입력 중을 보이는 시간(ms). 자동 시험(webdriver)에서는 0. */
 export const aiDelay = (): number => { try { if (navigator.webdriver) return 0; } catch { /* 환경 없음 */ } return R.aiChat.typingMs; };

@@ -8,72 +8,10 @@
 .wrap.app .store146 .store-grid{display:grid;grid-template-columns:23% minmax(0,1fr)}
 .wrap.app .store146 .store-grid nav{display:flex;flex-direction:column;gap:4px;padding:1cqw}
 .wrap.app .store146 nav .sh-sec button{height:clamp(44px,8vh,72px);font-size:clamp(13px,1.6cqw,21px)}
-.wrap.app .store146 .daily-entry{margin-top:auto;border:1px solid var(--fl-line);border-radius:10px}
 .wrap.app .store146 .catalog{padding:1cqw 1.6cqw}
-.wrap.app .store146 .sh-pass{grid-template-rows:repeat(2,minmax(min-content,1fr));gap:1cqw}
-.wrap.app .store146 .sh-buy{padding:6px 2cqw;min-height:88px;gap:1.5cqw;background:linear-gradient(105deg,white,var(--p) 45%,var(--m) 83%,var(--p));border-radius:14px}
-.wrap.app .store146 .sh-buy .days{order:3;border:0;border-left:2px dashed #fffa;padding:0 0 0 2cqw;margin-left:0}
-.wrap.app .store146 .sh-buy .benefits{font-size:clamp(12px,1.45cqw,20px);white-space:normal;text-wrap:balance}
-.wrap.app .store146 .sh-buy .benefits strong{font-size:.8em;background:#fffa;border-radius:6px;padding:2px 6px;white-space:nowrap}
-.wrap.app .store146 .sh-buy .cost{padding:0;border:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0}
-.wrap.app .store146 .sh-buy svg{width:min(16%,16vh)}
 .wrap.app .pane-store .sh-page .sh-back{background:transparent;font:400 30px/1 Arial;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
 .wrap.app .pane-store .sh-page>header{display:flex;align-items:center;justify-content:start;gap:6px;padding:0 1.5%;height:44px;min-height:44px}
-.wrap.app .pane-store .op-att{
- display:grid;grid-template-columns:31% minmax(0,1fr);grid-template-rows:44px minmax(0,1fr);gap:1.4vh 1.6%;padding:0 2% 1.6vh;background:linear-gradient(115deg,#fff5fc,#f2efff,#e6fbff);
- & .atthead{margin:0 -2.1%}
- & .atthead b{font:800 19px var(--font-ko)}
- & .greeting{border-radius:15px;display:flex;flex-direction:column;justify-content:end;height:100%;min-height:0}
- & .greeting img{position:static;flex:1;object-fit:contain;object-position:bottom center;min-height:0;width:100%;height:0;z-index:0}
- & .hello{background:#fffffff2;border-radius:10px;gap:1px;margin:0 4% 4%;width:92%;padding:5px 10px}
- & .hello .bub{background:none;padding:0}
- & .hello .txt,& .hello b{font-size:clamp(12px,1.4vw,18px)}
- & .attpad{padding:0;display:flex;flex-direction:column;gap:1vh;overflow:auto}
- & .calendar{flex:1;display:flex;flex-direction:column;background:transparent;border:none;padding:0;min-height:min-content;overflow:visible}
- & .calendar .silverhead{padding:0 4px 4px;background:transparent}
- & .silverhead small{display:none}
- & .silverhead strong{font-size:clamp(17px,2.3vw,30px);line-height:1.15;color:var(--fl-plum)}
- & .monthgrid{flex:1;grid-template-rows:auto;grid-auto-rows:minmax(20px,1fr);padding:0;gap:3px}
- & .datebox{height:auto;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;background:white;padding:0;gap:6%;font-size:clamp(12px,1.4vw,18px)}
- & .datebox b,& .datebox .reward{font-size:inherit}
- & .datebox.extra{background:#fff0c9}
- & .datebox.unclaimed{color:white;background:var(--fl-violet)}
- & .datebox.done{color:var(--fl-plum);background:var(--fl-mint)}
- & .daily-action{display:flex;background:white;align-items:center;justify-content:space-between;padding:4px 6px 4px 14px;border-radius:12px;color:var(--fl-plum);font-size:clamp(13px,1.6vw,20px)}
- & .daily-action .attgo{width:auto;height:auto;margin:0;padding:4px 16px;font-size:inherit}
-}
-@media(max-height:430px){
- .wrap.app .pane-store .op-att .monthgrid{gap:2px;grid-auto-rows:minmax(17px,1fr)}
- .wrap.app .pane-store .op-att .silverhead .code{display:none}
- .wrap.app .pane-store .op-att .daily-action{padding-block:0}
- .wrap.app .store146 .sh-buy .benefits{gap:1px;line-height:1.25}
-}
-.wrap.app dialog.op-receipt[open]{
- position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;overflow:auto;color:var(--fl-plum);border-radius:0;
- background:radial-gradient(ellipse at 50% 24%,white,transparent 60%),linear-gradient(110deg,#e2fcff,#f8eaff,#e2f8ff);
- &::before{inset:0;width:auto;transform:none;mask:none;background:repeating-conic-gradient(at 50% 34%,#fff8,transparent 12deg,transparent 20deg)}
- & h2{font:850 clamp(23px,6vh,42px)/1.2 var(--font-ko);margin:0;color:inherit}
- & h2 b{color:var(--fl-violet)}
- & small{font:700 13px var(--font-time);letter-spacing:.1em;color:inherit}
- & p{margin:1vh 0;padding:7px 20px;border-radius:12px;background:#fffa;color:inherit}
- & .op-ok{margin:0;width:min(264px,65vw);min-height:44px;background:var(--fl-violet);color:white}
-}
-.gift03{position:relative;height:min(32vh,174px);aspect-ratio:1.6;flex:none;font-size:min(3vh,17px)}
-.gift03 i{position:absolute;left:32%;top:4%;width:36%;height:80%;background:linear-gradient(135deg,#c48bff,#7142ca 70%,#9d81ff);border-radius:12%;box-shadow:0 8px 20px #5a2dba42,inset 0 0 0 2px white;transform:rotate(-25deg) translateX(-32%);color:white;font:bold 1em Arial;text-align:center}
-.gift03 i:nth-child(2){transform:rotate(26deg) translateX(32%);background:linear-gradient(#bafffc,#719eff)}
-.gift03 i:last-child{transform:rotate(6deg);display:grid;align-content:center}
-.gift03 i:last-child:before{content:'✦';font:3.6em/1.1 Georgia}
-.gift03:before{content:'✧　✦　　　　　✦　✧';display:block;text-align:center;font-size:1.6em;color:#aa7aee;white-space:nowrap}
-@media(prefers-reduced-motion:no-preference){
- .op-receipt[data-still=no] .gift03{animation:giftOpen .55s cubic-bezier(.16,.86,.42,1.25)}
-}
-@keyframes giftOpen{from{opacity:0;transform:translateY(30px) scale(.55)}}
 .wrap.app .pane-me .office-brand.pref-head{font:800 20px var(--font-ko);letter-spacing:-.03em}
-.wrap.app .store146 .benefits{margin-right:auto}
-.wrap.app .store146 .sh-buy svg{width:min(18%,21vh)}
-.wrap.app .pane-store .op-att .sh-dm{padding:0}
-.wrap.app .pane-store .op-att .datebox.lost{background:#ffffff75}
 @media(orientation:landscape) and (max-height:540px) and (min-width:500px){
  body:not(.in-meeting) .wrap.app:is(.tab-me,.tab-store)>header.sbar.hm-head.ux-head{
    height:44px;grid-template:44px / minmax(0,1fr) minmax(220px,42%);padding-inline:6px;column-gap:5px
@@ -83,67 +21,10 @@
  .wrap.app header.hm-head.ux-head .hm-stats :is(strong,button,.num,.ticket-count){font-size:12px}
  .wrap.app .hm-head.ux-head .hm-stats svg{width:14px}
  .wrap.app .hm-head .ticket-count{padding:0}
- .wrap.app .pane-store .op-att .monthgrid{grid-auto-rows:minmax(15px,1fr);gap:2px}
- .wrap.app .pane-store .op-att .datebox .gift-ico{display:none}
- .wrap.app .pane-store .op-att .silverhead{padding:0 0 2px}
- .wrap.app .pane-store .op-att .datebox .seal{font-size:12px;width:15px;height:15px;line-height:13px}
 }
 @media(orientation:landscape) and (max-height:360px){
- .wrap.app .pane-store .op-att{gap:2px 1.5%;padding-bottom:2px}
- .wrap.app .pane-store .op-att .monthgrid{gap:1px;grid-auto-rows:minmax(14px,1fr)}
- .wrap.app .pane-store .op-att .monthgrid .dow{font-size:10px;line-height:12px;padding:0}
- .wrap.app .pane-store .op-att .datebox{font-size:11px}
- .wrap.app .pane-store .op-att .attpad{gap:2px}
- .wrap.app .pane-store .op-att .daily-action{font-size:12px;padding-inline:4px}
- .wrap.app .pane-store .op-att .daily-action .attgo{padding-inline:6px}
- .wrap.app .pane-store .op-att .hello{padding:2px 6px;margin-bottom:3px}
- .wrap.app .pane-store .op-att .hello .txt{line-height:1.2}
  .wrap.app .store146 .store-grid nav{padding:0;gap:0}
  .wrap.app .store146 .store-grid nav button{padding:0 5px}
  .wrap.app .store146 .catalog{padding-block:0}
- .wrap.app .store146 .sh-pass{gap:3px}
- .wrap.app .store146 .sh-buy{padding:2px 6px;min-height:76px}
-}
-@media(orientation:landscape) and (max-height:430px){
- .wrap.app .pane-store .op-att .calendar,.wrap.app .pane-store .op-att .monthgrid{min-height:0}
- .wrap.app .pane-store .op-att .monthgrid{grid-auto-rows:minmax(0,1fr)}
- .wrap.app .pane-store .op-att .datebox *{line-height:1}
- .wrap.app .pane-store .op-att .daily-action{flex:none}
- .wrap.app .pane-store .op-att .silverhead strong{font-size:16px;line-height:1}
 }
 
-/* DEC-187 출석 도장판: 일곱 칸 한 줄. 달력 규칙을 재사용하되 칸 높이를 고정해 세로로 늘어나지 않게 함. */
-.wrap.app .op-att .monthgrid.stamps{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(56px,auto);gap:4px;padding:8px 6px;flex:none;min-height:0}
-.wrap.app .op-att .stamps .datebox{height:auto;min-height:56px;flex-direction:column;justify-content:center;gap:2px;padding:4px 0;font-size:14px;line-height:1.2}
-.wrap.app .op-att .stamps .datebox b{font-size:14px}
-.wrap.app .op-att .stamps .datebox .reward{font-size:12px;display:inline-flex;align-items:center;gap:2px;font-weight:700}
-.wrap.app .op-att .stamps .datebox .seal{display:grid;place-items:center;font-size:14px;width:20px;height:20px;line-height:1}
-.wrap.app .op-att .stamps .datebox.now{border:2px solid var(--fl-violet)}
-.wrap.app .op-att .stamps .datebox.unclaimed{color:white;background:var(--fl-violet)}
-.wrap.app .op-att .stamps .datebox.unclaimed :is(b,.reward){color:white}
-.wrap.app .op-att .stamps .datebox.extra:not(.done){background:#ffecc1;color:#734307}
-.wrap.app .op-att .stamps .datebox.extra.unclaimed{background:#734307;color:white}
-.wrap.app .op-att .attnote{margin:6px 4px;font-size:12px;line-height:1.4;color:var(--fl-plum-2)}
-@media(orientation:landscape) and (max-height:430px){
- .wrap.app .pane-store .op-att .monthgrid.stamps{grid-auto-rows:minmax(40px,auto);gap:3px;padding:3px 0}
- .wrap.app .pane-store .op-att .stamps .datebox{min-height:40px;padding:2px 0;gap:0}
- .wrap.app .pane-store .op-att .stamps .datebox *{line-height:1.1}
- .wrap.app .pane-store .op-att .attnote{margin:2px 4px;font-size:12px;line-height:1.25}
-}
-.wrap.app .op-att .daily-action{flex-wrap:wrap;gap:6px 8px}
-.wrap.app .op-att .daily-action strong{flex:1 1 auto;white-space:nowrap}
-.wrap.app .op-att .daily-action .attgo{flex:1 1 auto;min-height:44px;white-space:normal}
-.wrap.app .op-att .silverhead small{font-size:12px}
-.wrap.app dialog.op-receipt[open] small{font-size:12px}
-.gift03{font-size:max(12px,min(3vh,17px))}
-/* 도장 칸은 남는 높이를 채워 크게 보이게(상한 있음) */
-.wrap.app .op-att .monthgrid.stamps{flex:1 1 auto;max-height:clamp(64px,30vh,220px);grid-auto-rows:minmax(56px,1fr)}
-.wrap.app .op-att .stamps .datebox b{font-size:clamp(14px,2vw,20px)}
-.wrap.app .op-att .stamps .datebox .reward{font-size:clamp(12px,1.6vw,16px)}
-.wrap.app .op-att .stamps .datebox .seal{width:clamp(20px,3vw,32px);height:clamp(20px,3vw,32px)}
-@media(orientation:landscape) and (max-height:430px){
- .wrap.app .pane-store .op-att .monthgrid.stamps{max-height:92px;grid-auto-rows:minmax(40px,1fr)}
-}
-@media(orientation:portrait){
- .wrap.app .op-att .monthgrid.stamps{max-height:84px}
-}

@@ -65,7 +65,6 @@
 .wrap.app main.tabbed .pane-me.t1 .to-go:disabled {background:#ffffff14;border-color:#ffffff30;color:#b9abd2;opacity:1}
 .pane-me.t1 .to-neg {color:#ffb3b3 !important}
 
-
 @media (orientation:landscape) and (max-height:380px) {
   .wrap.app main.tabbed .pane-me.t1 .to-spot {padding:3px 9px}
   .to-spot b {font-size:12.5px}
@@ -112,7 +111,6 @@
   .to-res {padding:0 8px;font-size:11px;gap:4px}
   .to-towers u {grid-template-columns:repeat(var(--cols),7px);grid-auto-rows:7px;gap:3px}
 }
-.to-vg {display:flex;align-items:center;gap:4px}
 /* 낮은 화면의 회사 성장: 조건 4줄과 「월별 장부」까지 한 화면에. 승급 제안이 뜨면 상자 안에서 넘겨 봄 */
 @media (orientation:landscape) and (max-height:380px) {
   .wrap.app main.tabbed .pane-me.t1 .to-cond {padding:7px 10px}

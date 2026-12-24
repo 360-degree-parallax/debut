@@ -23,10 +23,8 @@ import { W, ay, px, py, skyOf, topLine, tx, dome } from './day-arc-view';
 import { peopleOf, pickArt } from './day-arc-art';
 import { outfitArt } from './wear';
 import { colorOf } from './WeekBlocks';
-import { GiftIcon } from './GiftIcon';
 import { Sheet } from './kit';
-import { requestShell, rewardAlertsOn, useShellRequest } from './shell-nav';
-import { attendBadge, useWallet } from './wallet-store';
+import { requestShell, useShellRequest } from './shell-nav';
 import { urgentLine } from './home-chips';
 import { weekTitle } from './week-header';
 import type { SchedSlot } from './home-view';
@@ -100,10 +98,8 @@ function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id:
 }
 
 export function MenuButton({ s }: { s: GameState }) {
-  const wallet = useWallet();
-  const reward = rewardAlertsOn(s) && !!attendBadge(wallet);
   return <button type="button" class="arc-menu" data-home-menu aria-label="전체 메뉴" onClick={() => requestShell('menu')}>
-    <i /><i /><i />{reward && <span class="sun-reward"><GiftIcon /></span>}</button>;
+    <i /><i /><i /></button>;
 }
 /** 오른쪽 위: 회사 자금 · 가까운 평가까지 · 메뉴. */
 function TopRight({ s, month, children }: { s: GameState; month?: () => void; children?: ComponentChildren }) {

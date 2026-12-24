@@ -12,8 +12,8 @@ describe('OFFICE 관리와 SHOP 진입', () => {
     expect(moneyView(s).balance).toBe(123456);
     expect(JSON.stringify(s)).toBe(before);
   });
-  it('SHOP 또는 출석 진입 요청을 한 번씩만 소비한다', () => {
-    for (const page of ['shop', 'attend'] as const) {
+  it('SHOP · 대화권 진입 요청을 한 번씩만 소비한다', () => {
+    for (const page of ['shop', 'tickets'] as const) {
       requestMePage(page);
       expect(takeMeRequest()).toBe(page);
       expect(takeMeRequest()).toBeNull();

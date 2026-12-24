@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import { declareAge, freeChatAllowed } from '../core/aichat';
 import { R } from '../game';
-import { SHOP_UI } from './Attendance';
+import SHOP_UI from '../../data/shop-ui.json';
 import { commit, useWallet } from './wallet-store';
 import './shop.css';
 

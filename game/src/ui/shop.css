@@ -1,4 +1,4 @@
-/* 출석 체크 · 상점(DEC-139). 색은 토큰만 — 흑백 테마 전환과 겹치지 않게 직접 색을 쓰지 않음. */
+/* 상점(DEC-139). 색은 토큰만 — 흑백 테마 전환과 겹치지 않게 직접 색을 쓰지 않음. */
 .sh-page { padding-bottom: var(--sp-5); }
 .sh-head { display: flex; align-items: center; }
 .sh-back { min-height: var(--tap); padding: 0 var(--sp-3); margin-left: calc(var(--sp-3) * -1); }

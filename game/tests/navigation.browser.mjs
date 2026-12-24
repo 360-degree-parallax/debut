@@ -26,7 +26,7 @@ async function verify(width,height){
     await game.evaluate(()=>history.back()); // 안쪽 화면의 기록(page.goBack은 load를 기다려 멈춤)
   };
   const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
-  // 대화권 · 출석 · 활력은 무료판에만 있어(DEC-189 유료판에는 없음) 개발 전용 &edition=free 로 봄.
+  // 대화권은 무료판에만 있어(DEC-189 유료판에는 없음) 개발 전용 &edition=free 로 봄.
   const shelf='.sh-shop nav .sh-sec button';
   const noRing=async s=>assert(await el(s).evaluate(e=>getComputedStyle(e).outlineStyle==='none'), '스토어 터치 잔상 '+s);
   const store=()=>game.locator('.mtabs button',{hasText:'STORE'}).tap();
@@ -47,7 +47,7 @@ async function verify(width,height){
     await game.locator(shelf,{hasText:'LINK 대화권'}).tap();
     await noRing(shelf+'[aria-pressed=true]');
     await tap(shelf);
-    await tap('.sh-buy.gold');
+    await tap('.pack');
     await visible('.sh-shop .ds-info[open]');
     assert.equal(await game.locator('.sh-shop .ds-info').count(),1);
     await page.keyboard.press('Escape');
@@ -58,28 +58,10 @@ async function verify(width,height){
     await back(); // 의상(전체 화면) → 상점
     await gone('.wr-back');
     assert(await el('.sh-shop .sh-back').evaluate(e=>e.getBoundingClientRect().top>=0));
-    await tap('.sh-shop .scene');
-    await tap('.attgo');
-    await visible('.sh-ad');
-    await page.keyboard.press('Escape');
-    await gone('.sh-ad');
-    await visible('.sh-att');
-    await tap('.attgo');
-    await visible('.sh-ad');
-    await back();
-    await gone('.sh-ad');
-    await visible('.sh-att');
-    await back();
-    await visible('.sh-shop');
     await back();
     await gone('.office-store');
     await visible('.tab-today');
     await tap('[data-home-res]');
-    await tap('.tr-money .sb-vg');
-    await visible('.vg-card');
-    await back();
-    await gone('.vg-card');
-    await visible('.tr-money');
     await tap('.tr-money .sb-ct');
     await visible(shelf);
     assert.equal(await game.locator('.office-store:visible').count(),1); // STORE는 창이 아니라 화면 하나

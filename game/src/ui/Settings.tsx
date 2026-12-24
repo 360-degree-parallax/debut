@@ -7,7 +7,7 @@ import { calOf, weekday } from '../core/calendar';
 import { owned } from '../core/edition';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
-import { SHOP_UI } from './Attendance';
+import SHOP_UI from '../../data/shop-ui.json';
 import { paidMode } from './edition-store';
 import { portraitUrl } from './Face';
 import { useTabs } from './kit';

@@ -7,7 +7,6 @@ import {linkOpen} from '../../core/chat';
 import {cashFlow} from '../../core/cash-flow';
 import {available} from '../../core/studio';
 import {cashToday} from '../work-summary';
-import {VigorChip} from '../VigorGate';
 import {ChatChip} from '../Home';
 import {StudioMeter} from '../Studio';
 import {StatusBand} from '../HomeBits';
@@ -69,7 +68,7 @@ export function Money({s,back,tickets,open,flow,invest}:{s:GameState;back:()=>vo
     <i class="tr-backdrop" style={{background:`linear-gradient(#120c24d8,#1a1240c0 50%,#120c24f4),${img(BG,'50% 40%')}`}}/>
     <div class="mn-stage">
       <Head back={back} title={M.title}>
-        {!paidMode()&&<div class="mn-chips"><VigorChip/>
+        {!paidMode()&&<div class="mn-chips">
           <button type="button" class="sb-ct" data-tr-tickets aria-label="대화권 상점 열기" onClick={tickets}><ChatChip/>{!linkOpen(s,R)&&<small>{M.locked}</small>}</button></div>}
         <span class="mn-period" style={at(560,28,361)}>{M.recent}</span>
       </Head>

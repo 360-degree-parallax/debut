@@ -1,5 +1,5 @@
 // 매니저 개인 기력(manager.energy) 폐지 확인(2026-12-17 사용자 확정, 09-handoff/weekly-ab.md §1 · P0-1).
-// 계정 활력(vigor) · 멤버 체력(state.stamina)은 별개라 여기서 건드리지 않는다.
+// 멤버 체력(state.stamina)은 별개라 여기서 건드리지 않는다.
 import { describe, expect, it } from 'vitest';
 
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -32,7 +32,7 @@ describe('매니저 개인 기력 폐지', () => {
     }
   });
 
-  it('규칙 · 데이터에 기력 항목이 남지 않는다(활력 · 멤버 체력은 대상 아님)', () => {
+  it('규칙 · 데이터에 기력 항목이 남지 않는다(멤버 체력은 대상 아님)', () => {
     const text = [
       ...Object.values(rulesText),
       ...Object.values(dataFiles),

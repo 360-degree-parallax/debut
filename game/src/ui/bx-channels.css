@@ -157,7 +157,6 @@
  .wrap.app .pane-chat.lk-wide .lk-split:not(.lk-first-contact .lk-split){grid-template-columns:38% minmax(0,1fr)}
 }
 
-
 /* POST and PULSE */
 .wrap.app .pane-news.post{--fl-violet:#174cc9;--accent:#174cc9;background:#f5f8fe;color:#132744}
 .wrap.app .pane-news.post .po-top{background:#1448c0;color:white;border:none}
@@ -178,20 +177,7 @@
 .wrap.app .store146 nav .sh-sec{margin:0;white-space:nowrap;flex:none}
 .wrap.app .store146 nav .sh-sec button{background:white;color:#453b5f;font-size:clamp(12px,1.55cqw,17px);padding:4px 8px;min-height:36px;border-radius:0;box-shadow:none}
 .wrap.app .store146 nav .sh-sec button[aria-pressed=true]{color:#632dc1;border-bottom:3px solid currentColor}
-.wrap.app .store146 nav .daily-entry{margin-left:auto}
 .wrap.app .store146 .catalog{flex:1;min-height:0;padding:1.25cqw 2cqw}
-.wrap.app .store146 .sh-pass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5cqw}
-.wrap.app .store146 .sh-pass .rates{grid-column:1/-1}
-.wrap.app .store146 .pass-group{display:flex;flex-direction:column;min-width:0}
-.wrap.app .store146 .sh-buy{position:relative;display:grid;grid-template-columns:1fr 26% 19%;grid-template-rows:clamp(80px,13cqw,174px) auto;flex:none;gap:0;width:100%;overflow:hidden;isolation:isolate;border-radius:14px;background:white;border:1px solid #e9e5f1;box-shadow:0 3px 8px #2519420a;padding:0;color:#25203a}
-.wrap.app .store146 .sh-buy:before{content:'';position:absolute;inset:0 0 auto;height:clamp(80px,13cqw,174px);background:repeating-radial-gradient(ellipse at 60% 90%,#ffffff40 0 1px,transparent 1px 4px),linear-gradient(120deg,var(--m),var(--p) 22%,white 40%,var(--m) 62%,var(--p) 78%,white 92%,var(--m));z-index:-1}
-.store146 .sh-buy .bx-stock{display:grid;padding-left:1.6cqw;gap:.5cqw;font-size:3.4cqw;font-weight:950;letter-spacing:-.05em}
-.store146 .sh-buy .bx-stock small{font-size:1cqw;letter-spacing:.06em;font-style:italic}
-.wrap.app .store146 .sh-buy svg{display:block;grid-column:2;grid-row:1;width:100%;max-height:12cqw;filter:drop-shadow(1px 2px 3px var(--edge))}
-.wrap.app .store146 .sh-buy .days{grid-column:3;grid-row:1;font-size:3cqw;border:0;border-left:2px dashed #473b5770;padding:1.3cqw 0;margin-left:.5cqw}
-.store146 .sh-buy .days:after{content:'';display:block;width:56%;margin:.6cqw auto 0;height:1.4cqw;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 3px,currentColor 3px 5px,transparent 5px 6px)}
-.wrap.app .store146 .sh-buy .benefits{grid-column:1/-1;grid-row:2;padding:1cqw 1.6cqw;gap:.35cqw;font-size:clamp(12px,1.4cqw,18px);color:#34294a;white-space:normal}
-.wrap.app .store146 .sh-buy .cost{color:#5826be;font-weight:850;font-size:1.25em}
 
 /* The landscape shell supplies a shared gradient on tab headers. */
 .wrap.app .pane-news.post .po-top{background:#1448c0!important}

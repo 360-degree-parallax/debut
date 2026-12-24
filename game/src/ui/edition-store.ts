@@ -1,4 +1,4 @@
-// 첫 출시 판(DEC-189)의 화면 쪽: 지금 어느 판인지, 이 계정이 샀는지. 규칙은 core/edition.ts.
+// 첫 출시 판(DEC-189)의 화면 쪽: 지금 어느 판인지, 이 계정이 샀는지, 구매 화면을 띄울 때. 규칙은 core/edition.ts.
 import { RULES } from '../core/config';
 import { FULL_EDITION, needsPurchase, owned, type ReleaseRules } from '../core/edition';
 import { unlock } from '../core/wallet';
@@ -19,7 +19,7 @@ export function release(): ReleaseRules {
 export const paidMode = (): boolean => release().mode === 'paid';
 export const ownsFull = (): boolean => owned(getWallet());
 
-/** 화면 검사기(webdriver)는 활력과 같이 막지 않음. 개발 전용 ?editiongate 를 붙이면 사람처럼 막힘. */
+/** 화면 검사기(webdriver)는 막지 않음. 개발 전용 ?editiongate 를 붙이면 사람처럼 막힘. */
 const skipGate = (): boolean => typeof navigator !== 'undefined' && !!navigator.webdriver && devParam('editiongate') === null;
 export const purchaseNeeded = (nextDay: number): boolean => !skipGate() && needsPurchase(nextDay, getWallet(), release());
 
@@ -31,3 +31,20 @@ export function grantTrial(): void {
 export function grantBought(): void {
   commit((w) => unlock(w, FULL_EDITION, '본편 구매 확인', todayStr(), WR));
 }
+
+/** 구매 화면을 띄우라는 신호(화면이 구독). */
+let blocked = false;
+const subs = new Set<() => void>();
+const emit = () => subs.forEach((fn) => fn());
+export const isBlocked = (): boolean => blocked;
+export const openBlocked = (): void => { blocked = true; emit(); };
+export const closeBlocked = (): void => { blocked = false; emit(); };
+export const onBlocked = (fn: () => void): (() => void) => { subs.add(fn); return () => { subs.delete(fn); }; };
+/** nextDay를 시작해도 되는가. 무료 구간 뒤 안 산 계정이면 구매 화면을 열고 false. */
+export function tryStartDay(nextDay: number): boolean {
+  if (!purchaseNeeded(nextDay)) return true;
+  openBlocked();
+  return false;
+}
+/** 첫 월말 평가와 정산을 닫은 직후: 다음 날이 막힐 계정에 구매 화면을 먼저 보여 줌(나중에 = 그날은 그대로 진행). */
+export const offerPurchase = (): void => { if (paidMode() && purchaseNeeded(release().freeThroughDay + 1)) openBlocked(); };

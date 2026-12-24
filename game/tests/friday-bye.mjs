@@ -209,25 +209,6 @@ try {
     assert.ok(end.day>81,'토요일로 넘어감: '+end.day);
     assert.equal(await fb.count(),0);
   }
-  // 기력이 막히면(?vigorblock) 「주말로」에서 막힘 창이 위에 뜨고, 닫으면 메모에 그대로 남음
-  await p.goto(url+'&edition=free&vigorblock',{timeout:90000});
-  await p.locator('.start-photo, .mtabs').first().waitFor({state:'attached'});
-  await start(false);
-  await p.locator('.df-go').click();
-  if(await p.locator('.end-day').count())await p.locator('.end-day .end-go').click();
-  await fb.waitFor();
-  for(let i=0;i<8&&await scene()!=='lights';i++){await p.waitForTimeout(400);await p.locator('.fb-one').click({position:{x:300,y:200}})}
-  await p.waitForTimeout(600);await p.locator('.fb-knob').click({force:true});
-  await p.locator('.fb-memo').waitFor();await p.waitForTimeout(500);
-  await p.locator('.fb-go').click();
-  await p.locator('.vg-card').waitFor();
-  await shot('vigor-993x459');
-  assert.ok(await p.evaluate(()=>{const r=document.querySelector('.vg-card').getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.vg-card')}),'막힘 창이 위에 있음');
-  await p.locator('.vg-card .ghost').last().click();
-  await p.waitForTimeout(500);
-  assert.equal(await p.locator('.fb-memo').count(),1,'메모에 그대로');
-  assert.deepEqual([(await saved()).fridayBye.done,(await saved()).day],[undefined,81]);
-
   assert.deepEqual(errors,[],'화면 오류');
   assert.deepEqual(missing,[],'못 받은 파일');
   console.log('friday-bye 화면 검사 통과');

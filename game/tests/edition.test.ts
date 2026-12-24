@@ -1,4 +1,4 @@
-// 첫 출시 유료판(DEC-189 · 190): 무료 구간 경계 · 소유 · 배속 · 무료판(free) 동작 유지.
+// 첫 출시 유료판(DEC-189 · 190): 무료 구간 경계 · 소유 · 배속 · 구매 화면 신호.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, newStoryGame, R } from '../src/game';
 import { canChooseSpeed, freeWeeks, FULL_EDITION, needsPurchase, owned, resumeWeek, salePrice } from '../src/core/edition';
@@ -34,7 +34,6 @@ async function ui(search = '') {
   vi.resetModules();
   vi.stubGlobal('location', { search, hash: '', hostname: 'localhost' });
   return {
-    vigor: await import('../src/ui/vigor-store'),
     wallet: await import('../src/ui/wallet-store'),
     edition: await import('../src/ui/edition-store'),
   };
@@ -79,44 +78,46 @@ describe('유료판 규칙', () => {
       endDay: (x) => { if (needsPurchase(x.day + 1, newWallet(), { ...rel, freeThroughDay: 22 })) return false; act.endDay(x); return true; },
     });
     expect(s.day).toBeLessThanOrEqual(22);
-    if (s.day === 22 && s.phase === 'night') expect(r.stop).toBe('vigor');
+    if (s.day === 22 && s.phase === 'night') expect(r.stop).toBe('gate');
   });
 });
 
 describe('유료판 화면 저장', () => {
-  it('활력을 쓰지도 막지도 않고, 무료 구간 뒤 다음 날만 막음. 시험판 이어 하기 뒤에는 통과', async () => {
-    const { vigor, edition, wallet } = await ui();
-    const before = vigor.getVigor().value;
-    for (const day of [7, 14, 21, 27]) expect(vigor.tryStartDay(day)).toBe(true);
-    expect(vigor.getVigor().value).toBe(before);
-    expect(vigor.isBlocked()).toBe(false);
-    expect(vigor.tryStartDay(28, true)).toBe(false);
-    expect(vigor.isBlocked()).toBe(true);
-    vigor.closeBlocked();
-    expect(vigor.tryStartDay(28)).toBe(false); // 나중에 → 다시 시작하면 다시 막힘
+  it('무료 구간은 막지 않고, 뒤 다음 날만 막음. 시험판 이어 하기 뒤에는 통과', async () => {
+    const { edition, wallet } = await ui();
+    for (const day of [7, 14, 21, 27]) expect(edition.tryStartDay(day)).toBe(true);
+    expect(edition.isBlocked()).toBe(false);
+    expect(edition.tryStartDay(28)).toBe(false);
+    expect(edition.isBlocked()).toBe(true);
+    edition.closeBlocked();
+    expect(edition.isBlocked()).toBe(false);
+    expect(edition.tryStartDay(28)).toBe(false); // 나중에 → 다시 시작하면 다시 막힘
     edition.grantTrial();
     expect(wallet.getWallet().unlocks).toContain(FULL_EDITION);
-    expect(vigor.tryStartDay(28)).toBe(true);
-    expect(vigor.tryStartDay(200)).toBe(true);
+    expect(edition.tryStartDay(28)).toBe(true);
+    expect(edition.tryStartDay(200)).toBe(true);
+  });
+  it('첫 월말 평가를 닫은 직후 안 산 계정에는 구매 화면을 먼저 보여 줌', async () => {
+    const { edition } = await ui();
+    edition.offerPurchase();
+    expect(edition.isBlocked()).toBe(true);
   });
   it('이미 경계를 넘은 저장: 그날 업무는 진행되고 다음 날에서 멈춤. 저장은 그대로', async () => {
-    const { vigor } = await ui();
+    const { edition } = await ui();
     const pending = planned(28);
-    expect(act.week.run(pending, (d) => vigor.tryStartDay(d)).stop).toBe('choice');
-    expect(vigor.isBlocked()).toBe(false);
+    expect(act.week.run(pending, (d) => edition.tryStartDay(d)).stop).toBe('choice');
+    expect(edition.isBlocked()).toBe(false);
     const s = planned(28, 2); // Use an uninterrupted day so the run reaches the purchase check.
-    act.week.run(s, (d) => vigor.tryStartDay(d));
+    act.week.run(s, (d) => edition.tryStartDay(d));
     expect(s.day).toBe(28);
-    expect(vigor.isBlocked()).toBe(true);
+    expect(edition.isBlocked()).toBe(true);
     expect(deserialize(serialize(s)).day).toBe(28);
   });
-  it('무료판(free)은 이전 동작: 새 주마다 활력을 쓰고 모자라면 막음, 구매 경계 없음', async () => {
-    const { vigor, edition } = await ui('?edition=free');
+  it('무료판(free)은 구매 경계가 없음', async () => {
+    const { edition } = await ui('?edition=free');
     expect(edition.paidMode()).toBe(false);
-    const max = R.vigor.cap;
-    for (let week = 1; week <= max; week++) expect(vigor.tryStartDay(7 * week)).toBe(true);
-    expect(vigor.getVigor().value).toBe(0);
-    expect(vigor.tryStartDay(7 * (max + 1))).toBe(false);
+    expect(edition.tryStartDay(28)).toBe(true);
+    expect(edition.isBlocked()).toBe(false);
   });
   it('자동 검사 브라우저는 안 막고, ?editiongate를 붙이면 막음', async () => {
     vi.stubGlobal('navigator', { webdriver: true });

@@ -4,7 +4,7 @@ import type { GameState } from './model';
 import { canSpeedUp, hasUnlock, type Wallet, type WalletRules } from './wallet';
 
 export interface ReleaseRules {
-  /** free = 활력 · 패스 · 출석이 있는 이전 동작 그대로. */
+  /** free = 구매 경계가 없고 배속은 영구 해금만. */
   mode: 'paid' | 'free';
   /** 내부 날짜. 이 날까지는 사지 않아도 시작할 수 있음. */
   freeThroughDay: number;
@@ -23,7 +23,7 @@ export const needsPurchase = (nextDay: number, w: Wallet, r: ReleaseRules) =>
   r.mode === 'paid' && !owned(w) && nextDay > r.freeThroughDay;
 /** 배속을 고를 수 있는가: 유료판은 누구나(DEC-189 ②), 무료판은 영구 해금만. */
 export const canChooseSpeed = (w: Wallet, r: ReleaseRules, wallet: WalletRules) =>
-  r.mode === 'paid' || canSpeedUp(w, '', wallet);
+  r.mode === 'paid' || canSpeedUp(w, wallet);
 export const salePrice = (r: ReleaseRules) => (r.launchActive ? r.launchPrice : r.price);
 
 /** 무료로 볼 수 있는 주 수. */
