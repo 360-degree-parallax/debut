@@ -325,7 +325,7 @@ export function ArcHome(p: ArcHomeProps) {
       {choosing && !solo && !rows.length && <p class="arc-none" style={at(off + 120, 210)}>{T.moreNone}</p>}
       {choosing && <button type="button" class="arc-chip arc-more" style={at(off + (solo ? 30 : 40), solo ? 140 : 82)} data-more onClick={() => p.onMore(choosing)}>
         {others > 0 ? fill(T.more, { n: String(others) }) : T.moreNone}</button>}
-      <button type="button" class="arc-go" style={at(mirrored ? 25 : 796, 350)} data-arc-start onClick={press}>{startLabel}</button>
+      <button type="button" class="arc-go" style={mirrored ? at(25, 350) : { top: py(350), right: px(25) }} data-arc-start onClick={press}>{startLabel}</button>
     </div>
     {asking && <Departure s={s} run={run} slot={asking[0]!} back={() => setAsking(null)} pick={(id) => {
       const at0 = asking[0]!;
