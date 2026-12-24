@@ -216,7 +216,8 @@ try {
     if (await click(visible('.end-day [data-end=review] button'), '하루를 마칠까요? 「검수」')) return true;
     if (await click(visible('.wf-next'), 'wf-next 「' + (await label(visible('.wf-next'))) + '」')) return true;
     const offer = L('button:visible').filter({ hasText: /^(약속 잡기|약속으로 바꾸기)$/ });
-    if (k.page === 'overlay' && await click(offer, '주말 약속 제안 「약속 잡기」')) return true;
+    if (await click(offer, '주말 약속 대화 「약속 잡기」')) return true;
+    if (await visible('.ivt-replies').count() && await click(visible('.ivt-back'), '주말 약속 대화에서 나가기')) return true;
     // 8. 이번 주 목표
     const apply = visible('.wm-apply');
     if (await apply.count() && await apply.first().isEnabled()) { if (await click(apply, '목표 「' + (await label(apply)) + '」')) return true; }

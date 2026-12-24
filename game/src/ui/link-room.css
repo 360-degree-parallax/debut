@@ -25,14 +25,14 @@
 .lkx-home{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,23%,230px)}
 .lkx-faces{min-height:0;margin:0;padding:0;list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .lkx-faces li{min-width:0;min-height:0;display:flex}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard{position:relative;flex:1;min-width:0;min-height:0;height:auto;overflow:hidden;display:flex;align-items:flex-end;padding:0;border:2px solid transparent;border-radius:0;background:#1c1236;color:#f6f1ff;text-align:left;box-shadow:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-facecard,.lkx-meetcard){position:relative;flex:1;min-width:0;min-height:0;height:auto;overflow:hidden;display:flex;align-items:flex-end;padding:0;border:2px solid transparent;border-radius:0;background:#1c1236;color:#f6f1ff;text-align:left;box-shadow:none}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard.has-new{border-color:var(--mc)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard:disabled{opacity:.4}
-.lkx-facecard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+:is(.lkx-facecard,.lkx-meetcard)>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .lkx-facetext{position:relative;width:100%;display:flex;flex-direction:column;gap:2px;padding:44px 10px 10px;background:linear-gradient(transparent,#150d28e6 45%,#150d28)}
 .lkx-facetext b{display:flex;align-items:center;gap:7px;font-size:18px;color:var(--mc)}
 .lkx-facetext .chat-prev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;font-size:13px;line-height:1.4;font-weight:600;color:#f6f1ff;word-break:keep-all}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard .chat-prev{color:#f6f1ff;opacity:1}
+.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-facecard,.lkx-meetcard) .chat-prev{color:#f6f1ff;opacity:1}
 .lkx-facetext time{font:500 11px var(--font-num,monospace);color:#cdbfe6}
 .lkx-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:#ff4f78;color:#fff;font:700 11px var(--font-num,monospace);font-style:normal}
 .lkx-others{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 10px;background:#1c1236;display:flex;flex-direction:column;align-items:stretch;gap:6px}
@@ -220,3 +220,23 @@
 .wrap.app .df-talk>.chat.lkx .chat-log{padding:4px 2px}
 .wrap.app .df-talk>.chat.lkx .lkx-main .chat-log{flex:1 1 0;min-height:0;margin:0;padding:4px 2px;gap:3px;background:none;color:#f6f1ff}
 .wrap.app .df-talk>.chat.lkx :is(.bub,.bub.me,.bub.them){background:none;border:0;box-shadow:none;padding:0}
+
+/* DEC-238 금요일 주말 약속: 멤버 넷 옆 다섯 번째 칸(너비 같음). 그 밖의 연락은 단추를 눌러 여는 판 */
+.lkx-home.has-meet{position:relative;grid-template-columns:minmax(0,1fr);background:#150d2c}
+.lkx-home.has-meet .lkx-faces{gap:calc(100% * 7.5 / 993);padding:0 calc(100% * 72 / 993) 0 calc(100% * 72 / 993)}
+.lkx-home.has-meet .lkx-faces li{margin:0}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-home.has-meet :is(.lkx-facecard,.lkx-meetcard){border-width:0}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-home.has-meet .lkx-meetcard{box-shadow:inset 0 0 0 3px var(--fl-mint)}
+.lkx-meetcard::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--fl-mint);pointer-events:none}
+.lkx-meetcard>img{object-position:63% 30%!important}
+.lkx-meetcard .lkx-facetext b{color:#fff}
+.has-meet .lkx-facetext{padding:56px 10px 14px 12px;gap:4px}
+.has-meet .lkx-facetext b{font-size:clamp(15px,2vw,20px)}
+.has-meet .lkx-facetext .chat-prev{font-size:clamp(12px,1.5vw,15px);min-height:2.8em}
+.has-meet .lkx-facetext time{display:none}
+.lkx-meetbar{position:absolute;z-index:4;top:8px;right:max(12px,calc(100% * 72 / 993));display:flex;gap:8px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-meetbar .lkx-pill{position:relative;background:#120c24d0;border-color:#ffffff60}
+.lkx-meetbar .lkx-n{margin-left:6px}
+.lkx-home.has-meet .lkx-others{display:none}
+.lkx-home.has-meet.is-more .lkx-others{display:flex;position:absolute;z-index:5;top:58px;right:max(12px,calc(100% * 72 / 993));bottom:8px;width:min(300px,45%);border-radius:18px;border:1.3px solid #ffffff50;box-shadow:0 14px 34px #000b;background:#1b1235}
+.wrap.app .lkx:has(.has-meet)>.lkx-title{left:calc(100% * 84 / 993)}

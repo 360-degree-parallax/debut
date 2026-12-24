@@ -78,6 +78,7 @@ import { requestMePage, takeMeRequest, useMeRequest, type MeOpen } from './me-na
 import { canChooseSpeed } from '../core/edition';
 import { ownsFull, paidMode, release } from './edition-store';
 import { WR, attendBadge, useWallet } from './wallet-store';
+import { INVITE_ROOM } from './InviteTalk';
 import { LINK_ROOM_EVENT, askWeekPick, menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
@@ -397,7 +398,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     const openLink = (e: Event) => {
       const room = (e as CustomEvent<unknown>).detail;
       if (chatLocked || typeof room !== 'string' || !room) return;
-      setChatWant(current => ({ room, n: (current?.n ?? 0) + 1 }));
+      // 주말 약속 대화(DEC-238)를 LINK 밖에서 열면 뒤로 가기가 온 곳(HOME)으로
+      const home = room === INVITE_ROOM && tabRef.current !== 'chat';
+      setChatWant(current => ({ room, n: (current?.n ?? 0) + 1, home }));
       setTab('chat');
       scrollTo(0, 0);
     };
