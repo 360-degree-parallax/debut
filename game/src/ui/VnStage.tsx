@@ -2,6 +2,7 @@ import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from '.
 import { bondPath, storyPath } from './StoryArt';
 import { isScene } from './scene-focus';
 import { sceneArt } from './scene-art';
+import { sceneShot } from './scene-stand';
 import { MonthlyLights, RoomLight } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
@@ -449,19 +450,23 @@ export function VnStage(p: VnStageProps) {
   const castOf = (w: string) => cast.find((c) => c.id === w);
   const hasFig = (w: string) => hasPixelBust(w) || !!castOf(w);
   const lastPerson = [...flat].reverse().find(l => l.focus || hasFig(l.who));
-  const front = lastPerson?.focus || lastPerson?.who || (cast.length === 1 ? cast[0]!.id : '');
+  // 옛 얼굴이 든 장면 그림이면 그림 대신 장소 + 새 멤버(DEC-296). 말하는 사람이 있으면 그 사람, 지문이면 표에 적힌 멤버
+  const drawn = cur?.bondCut ? sceneShot(bondPath(cur.bondCut)) : cur?.storyCut ? sceneShot(storyPath(cur.storyCut)) : null;
+  const stand = drawn?.kind === 'stand' ? drawn : null;
+  const crowd = stand && !cur?.focus && !hasFig(cur?.who ?? '') ? stand.who.filter(id => cast.some(c => c.id === id) || hasPixelBust(id)) : [];
+  const front = crowd[0] ?? (lastPerson?.focus || lastPerson?.who || (cast.length === 1 ? cast[0]!.id : ''));
   const lastFace = [...flat].reverse().find(l => l.who === front);
   const mood = lineMood(front, lastFace?.text ?? '', (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood);
   const quotes = useMemo(() => steps.map((st) => readingBlocks(buildRows([st], 0, { showResult, me: 'manager', meName: L.me }))[0] ?? { name: '', text: '', note: false, results: [] as string[] }), [steps, showResult]);
   const pages = notebookPages(p.state, flat, front, header.join(' · '));
   const leaf = pages.active;
   const img = vnImage(p.art, null);
-  const bond = cur?.bondCut;
-  const story = bond ? 'bond/' + bond : cur?.storyCut;
-  const cut = story ? undefined : cur?.ceoCut;
+  const bond = stand ? undefined : cur?.bondCut;
+  const story = stand ? undefined : bond ? 'bond/' + bond : cur?.storyCut;
+  const cut = story || stand ? undefined : cur?.ceoCut;
   const [failed, setFailed] = useState<string[]>([]);
   const available = (path: string) => hasArt(path) && !failed.includes(path);
-  const shot = sceneArt(bond ? bondPath(bond) : story ? storyPath(story) : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '');
+  const shot = sceneArt(drawn?.kind === 'art' ? drawn.src : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '');
   const showShot = shot && (story ? !failed.includes(shot) : available(shot));
   const insert = !!story || cut === '01-phone' || cut === '03-cafe' || cut === '04-tape';
   const stage = useRef<HTMLDivElement>(null);
@@ -517,7 +522,7 @@ export function VnStage(p: VnStageProps) {
     }
   }, [tab, motion, actor, start, visibleArt]);
   const cafe = 'scene/ceo/cafe.webp';
-  const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
+  const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : stand?.bg && available(stand.bg) ? stand.bg : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;
@@ -532,7 +537,7 @@ export function VnStage(p: VnStageProps) {
   return (<MemberScreen.Provider value="story">
     <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
-        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={showShot&&isScene(shot)?'':undefined} data-wide-story={showShot&&isScene(shot)?undefined:story&&/^w\d{2,3}$/.test(story)?'true':showShot&&bond?'bond':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
+        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={showShot&&isScene(shot)?'':undefined} data-wide-story={showShot&&isScene(shot)?undefined:story&&/^w\d{2,3}$/.test(story)?'true':showShot&&/art\/(new\/)?bond\//.test(shot)?'bond':undefined} data-standing={motion} data-crowd={crowd.length > 1 || undefined} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
@@ -541,7 +546,8 @@ export function VnStage(p: VnStageProps) {
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0 }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
-            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            ) : crowd.length > 1 ? crowd.map((id, i) => <Fig key={id} fixedOutfit={p.fixedOutfit} line={idx} speech="" animateFace={false} who={id} cast={castOf(id)} at={13 + i * 74 / (crowd.length - 1)} front emote={null} />)
+            : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil px-fade-bottom"/>

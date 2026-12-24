@@ -6,6 +6,7 @@
   python3 tools/member-art.py --apply            # 게임용 webp를 만들어 넣고 스위치를 켬(순서 1 · 장면이 다 차야 함)
   python3 tools/member-art.py --screens home,team,week  # webp를 만들고 그 화면만 먼저 켬(on은 그대로, DEC-266)
   python3 tools/member-art.py --apply --partial  # 시험용: 있는 것만으로 켬
+  python3 tools/member-art.py --scenes               # 그려진 이야기 장면만 먼저 켬(public/art/new/)
   python3 tools/member-art.py --apply --keep-scenes  # 장면 그림은 옛것인 채로 상반신만 켬
   python3 tools/member-art.py --off              # 되돌림(스위치 끔 · 만든 파일 지움 · 장면 그림 복원)
 
@@ -243,6 +244,20 @@ def build_halves(cfg):
     return total
 
 
+def put_new_scenes(cfg):
+    """그려진 이야기 장면(art/story · art/bond)만 public/art/new/에 넣음. 이야기 화면이 그 장면만 저절로 새 그림으로 켬(DEC-296)."""
+    n = 0
+    for x in cfg['scenes']:
+        f = x['file']
+        if f.startswith(('art/story/', 'art/bond/')) and have_scene(f):
+            dst = PUB / 'art' / 'new' / f[len('art/'):]
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SCENES / f, dst)
+            n += 1
+    print(f'넣었음: 이야기 장면 {n}장 → public/art/new/ (나머지는 장소 배경 + 새 멤버)')
+    return 0
+
+
 def set_screens(screens):
     text = DATA.read_text(encoding='utf-8')
     new, n = re.subn(r'"screens": \[[^\]]*\]', '"screens": [' + ', '.join(f'"{s}"' for s in screens) + ']', text, count=1)
@@ -305,6 +320,8 @@ def main(argv):
     if '--map' in argv:
         make_map(cfg)
         return 0
+    if '--scenes' in argv:
+        return put_new_scenes(cfg)
     if '--screens' in argv:
         rest = argv[argv.index('--screens') + 1:]
         r = put_screens(cfg, [s for s in (rest[0] if rest else '').split(',') if s])

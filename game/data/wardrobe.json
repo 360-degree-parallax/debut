@@ -1,5 +1,7 @@
 {
   "_about": "DEC-234 의상. 가진 옷은 저장하지 않고 본 이야기 기록에서 계산함. stories = 대본 장면 id(opening.t4.flags 's:<id>', 하나라도 보면 받음), bond = 관계 장면 id(bondScenes.seen). fixed = 옷이 정해진 장면(입힌 옷을 쓰지 않음). 능력 효과 없음. 공연 의상(costume-products.json)과 다름.",
+  "_open": "false = 의상 보류(DEC-297, 사용자 2026-12-24). TEAM 단추 · 새 옷 알림이 없고 모두 처음 옷. true로 바꾸면 다시 열림. 규칙 · 글 · 그림은 그대로 둠.",
+  "open": false,
   "_todo": "codex",
   "members": {
     "T01": {

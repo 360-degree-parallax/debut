@@ -11,6 +11,11 @@ export interface Outfit { name: string; need?: string; stories?: string[]; bond?
 export const WARDROBE = data;
 const LIST = data.members as unknown as Record<string, Record<OutfitId, Outfit>>;
 export const WARDROBE_MEMBERS = Object.keys(LIST);
+let forced: boolean | null = null;
+/** 시험용: 의상을 열거나 닫음(null = data 값) */
+export const forceWardrobe = (v: boolean | null): void => { forced = v; };
+/** 의상을 쓰는가. 보류 중(DEC-297)에는 입구 · 알림이 없고 모두 처음 옷. */
+export const wardrobeOpen = (): boolean => forced ?? data.open;
 export const outfit = (member: string, id: OutfitId): Outfit => LIST[member]![id];
 
 export function ownsOutfit(s: GameState, member: string, id: OutfitId): boolean {
@@ -22,7 +27,7 @@ export function ownsOutfit(s: GameState, member: string, id: OutfitId): boolean 
 /** 지금 입고 있는 옷(고른 적이 없거나 갖지 않은 옷이면 base). */
 export function wornOutfit(s: GameState, member: string): OutfitId {
   const id = s.wardrobe?.[member];
-  return id && ownsOutfit(s, member, id) ? id : 'base';
+  return wardrobeOpen() && id && ownsOutfit(s, member, id) ? id : 'base';
 }
 export function putOn(s: GameState, member: string, id: OutfitId): boolean {
   if (!s.members.some((m) => m.id === member) || !ownsOutfit(s, member, id)) return false;
@@ -38,7 +43,7 @@ export function storyNow(s: GameState, R: Rules, member: string, id: OutfitId): 
   return !!scene && !!o.stories?.includes(scene.id);
 }
 /** 받은 옷(처음 옷 제외) 목록: "멤버:옷". 팀을 떠난 멤버는 뺌. */
-export const gotOutfits = (s: GameState): string[] => s.members.flatMap((m) =>
+export const gotOutfits = (s: GameState): string[] => !wardrobeOpen() ? [] : s.members.flatMap((m) =>
   OUTFITS.filter((o) => o !== 'base' && ownsOutfit(s, m.id, o)).map((o) => `${m.id}:${o}`));
 /** 의상 화면에서 아직 안 본 새 옷. */
 export const freshOutfits = (s: GameState): string[] => gotOutfits(s).filter((k) => !s.wardrobeSeen?.includes(k));

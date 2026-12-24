@@ -1,0 +1,25 @@
+{
+  "_": "DEC-296 옛 얼굴이 든 이야기 장면 그림(data/member-art.json scenes) 대신 세울 멤버와 장소. 새 그림이 public/art/new/<art/ 아래 경로 그대로>에 들어오면 그 장면만 저절로 새 그림이 켜짐. who = 지금 줄에 말하는 사람이 없을 때 세울 멤버(없으면 앞에서 말하던 사람), bg = 그 컷에서만 바꿀 장소(없으면 그 이야기의 장소).",
+  "cuts": {
+    "art/story/w1-01.webp": {"who": ["T01", "T02", "T03", "T20"]},
+    "art/story/w10.webp": {"who": ["T01", "T02", "T03", "T20"]},
+    "art/story/w13.webp": {"who": ["T01", "T02", "T03", "T20"], "bg": "scene/portrait/backstage.webp"},
+    "art/story/w17.webp": {"who": ["T02"]},
+    "art/story/w34.webp": {"who": ["T20"]},
+    "art/story/w88.webp": {"who": ["T01"]},
+    "art/story/w104.webp": {"who": ["T01", "T02", "T03", "T20"]},
+    "art/story/w108.webp": {"who": ["T20"]},
+    "art/story/week2/video-1.webp": {"who": ["T20"]},
+    "art/story/week2/video-2.webp": {"who": ["T01"]},
+    "art/story/week2/field-1.webp": {"who": ["T03"]},
+    "art/story/week2/field-2.webp": {"who": ["T03"]},
+    "art/story/week2/rest-1.webp": {"who": ["T02"]},
+    "art/story/week2/rest-2.webp": {"who": ["T02"]},
+    "art/story/week2/song-1.webp": {"who": ["T01"]},
+    "art/story/week2/song-2.webp": {"who": ["T01"]},
+    "art/bond/B17-T20.webp": {"bg": "scene/portrait/practice-room.webp"},
+    "art/bond/B18-T01.webp": {"bg": "scene/portrait/practice-room.webp"},
+    "art/bond/B18-T02.webp": {"bg": "scene/portrait/practice-room.webp"},
+    "art/bond/B18-T20.webp": {"bg": "scene/portrait/sky-night.webp"}
+  }
+}
