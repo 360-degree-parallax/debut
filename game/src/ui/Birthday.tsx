@@ -16,6 +16,7 @@ import { Full } from './desk/shell';
 import { resumeDay } from './birthday-gate';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
+import { useBirthdayMusic, useCountdownSound } from './birthday-sound';
 import { play } from './sfx';
 import { vnBust } from './vn-art';
 import { memberColor } from './vn-logic';
@@ -48,8 +49,8 @@ const Face = ({ id }: { id: string }) => <i class="bd-face" style={{ '--c': colo
 const Pill = ({ id, text }: { id: string; text: string }) => <p class="bd-pill" style={{ '--c': color(id), ...fs(18) }}><Face id={id} />{text}</p>;
 const Say = ({ id, x, y, w, name, children }: { id: string; x: number; y: number; w: number; name: string; children: ComponentChildren }) =>
   <p class="bd-say" aria-label={name} style={{ ...at(x, y, w), ...fs(19), '--c': color(id) }} role="status">{children}</p>;
-const Go = ({ x, y, w, h, on = true, onClick, children, focus }: { x: number; y: number; w: number; h: number; on?: boolean; onClick: () => void; children: ComponentChildren; focus?: boolean }) =>
-  <button type="button" class={'ax-btn' + (on ? ' on' : '')} autofocus={focus} style={{ ...at(x, y, w, h), ...fs(19) }} onClick={onClick}>{children}</button>;
+const Go = ({ x, y, w, h, on = true, onClick, children, focus, sfx }: { x: number; y: number; w: number; h: number; on?: boolean; onClick: () => void; children: ComponentChildren; focus?: boolean; sfx?: string }) =>
+  <button type="button" data-sfx={sfx} class={'ax-btn' + (on ? ' on' : '')} autofocus={focus} style={{ ...at(x, y, w, h), ...fs(19) }} onClick={onClick}>{children}</button>;
 
 /** 색종이(늘 같은 자리). */
 const COLORS = ['#9B7BF0', '#E5484D', '#4C8DF0', '#F5A524', '#bafffc', '#ffc4f0'];
@@ -64,6 +65,7 @@ function Countdown({ s, p, run, send }: { s: GameState; p: PartyState; run: Run;
   const [rang, setRang] = useState(false);
   const auto = useRef(send);
   auto.current = send;
+  useCountdownSound(M.countMs, still);
   useEffect(() => {
     if (still) return;
     zero.current = performance.now() + M.countMs;
@@ -77,7 +79,7 @@ function Countdown({ s, p, run, send }: { s: GameState; p: PartyState; run: Run;
     {!still && <i class="bd-bar" aria-hidden="true" style={at(300, 226, 393, 12)}><i style={{ animationDuration: M.countMs + 'ms' }} /></i>}
     <div class="bd-pills" style={at(20, 262, 953)}>{here(s, m.pills).map(([id, t]) => <Pill key={id} id={id} text={t} />)}</div>
     <p class="bd-draft" style={{ ...at(60, 344, 640, 62), ...fs(21) }}>{m.draft}<i aria-hidden="true" /></p>
-    <Go x={722} y={336} w={232} h={58} focus onClick={() => send(still ? 0 : performance.now() - zero.current)}>{UI.send}</Go>
+    <Go x={722} y={336} w={232} h={58} focus sfx="send" onClick={() => send(still ? 0 : performance.now() - zero.current)}>{UI.send}</Go>
     <Go x={788} y={416} w={166} h={40} on={false} onClick={() => { run(sleepBirthday); }}>{UI.sleep}</Go>
   </>;
 }
@@ -111,7 +113,7 @@ function Noonday({ s, p, run, done }: { s: GameState; p: PartyState; run: Run; d
     <p class="ax-t" style={{ ...at(666, 96, 310), ...fs(20) }}>{n.sub}</p>
     <Say id={p.id} name={nameOf(s, p.id)} x={664} y={146} w={296}>{picked ? picked.reply : n.say}</Say>
     {picked ? <Go x={664} y={362} w={296} h={56} focus onClick={done}>{UI.next}</Go>
-      : <div class="bd-choices" style={at(664, 270, 296)}>{n.choices.map((c, i) => <button type="button" key={i} class={'ax-btn' + (i ? '' : ' on')} autofocus={!i} style={fs(19)} onClick={() => { run((x) => pickNoon(x, i)); }}>{c.label}</button>)}</div>}
+      : <div class="bd-choices" style={at(664, 270, 296)}>{n.choices.map((c, i) => <button type="button" key={i} data-sfx="shutter" class={'ax-btn' + (i ? '' : ' on')} autofocus={!i} style={fs(19)} onClick={() => { run((x) => pickNoon(x, i)); }}>{c.label}</button>)}</div>}
     {n.pill && s.members.some((m) => m.id === n.pill!.from) && <div class="bd-pills left" style={at(70, 386, 580)}><Pill id={n.pill.from} text={n.pill.text} /></div>}
   </>;
 }
@@ -154,6 +156,7 @@ export function Birthday({ s, run }: { s: GameState; run: Run }) {
   const p = partyOf(s);
   const [fx, setFx] = useState<{ plan: RelFxPlan; then?: () => void }>();
   const open = p?.open;
+  useBirthdayMusic(!p || !open || !CAST[p.id] ? null : open === 'eve' ? (p.sent ? 'midnight' : 'count') : open, p?.id ?? '');
   // 14:00은 회차 제목 암전이 걷힌 뒤에 엶
   useEffect(() => {
     if (open || !noonDue(s)) return;

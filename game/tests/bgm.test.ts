@@ -9,7 +9,7 @@ const UI = import.meta.glob(['../src/ui/**/*.tsx'], { eager: true, query: '?raw'
 
 describe('bgm', () => {
   it('모든 상황에 서로 다른 전용 곡, 빠지면 일상 또는 타이틀', () => {
-    const names = (Object.keys(cfg.map) as Array<keyof typeof cfg.map>).filter((n) => !n.startsWith('member-')); // 멤버 테마 상황은 아래 따로
+    const names = (Object.keys(cfg.map) as Array<keyof typeof cfg.map>).filter((n) => !/^(member|birthday)-/.test(n)); // 멤버 테마는 아래, 생일곡은 scene-sound.test.ts에서 따로
     expect(names).toHaveLength(13);
     for (const name of names) {
       expect(trackFor(name, new Set(names))).toBe(name);
@@ -29,9 +29,9 @@ describe('bgm', () => {
     s.phase = 'night';
     expect(situationOf(s, false)).toBe('night');
   });
-  it('17곡(멤버 테마 4곡 · 졸업곡 포함) 모두 어느 상황엔 나오고 반복 정보가 있음', () => {
+  it('21곡(멤버 테마 4곡 · 생일곡 4곡 · 졸업곡 포함) 모두 어느 상황엔 나오고 반복 정보가 있음', () => {
     const all = new Set(Object.values(cfg.map).flat());
-    expect(all.size).toBe(17);
+    expect(all.size).toBe(21);
     expect(new Set(Object.keys(cfg.loops))).toEqual(all);
   });
   it('후보 곡이 여럿이면 날마다 돌려 씀(0일 = 맨 앞 곡), 없는 후보는 건너뜀', () => {

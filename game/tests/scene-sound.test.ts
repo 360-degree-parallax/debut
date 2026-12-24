@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import cfg from '../data/bgm.json';
 import { tintedTrack } from '../src/ui/bgm';
+import { birthdayMusic, secondHands } from '../src/ui/birthday-sound';
 import type { Arrivals } from '../src/ui/channel-alerts';
 import type { GameState } from '../src/core/model';
 import { CROWD_DB, CROWD_NAMES, concertCrowd, showCrowd } from '../src/ui/crowd-map';
@@ -90,5 +91,26 @@ describe('마감 임박', () => {
     expect(sfxForChange(snap(60), snap(30))).toBeNull();
     expect(sfxForChange(snap(Infinity), snap(40))).toBeNull(); // 막 생긴 사건은 알림이 따로 남
     expect(sfxForChange(snap(30), snap(Infinity))).toBeNull();
+  });
+});
+
+describe('생일 「열두 시 정각」의 소리', () => {
+  it('네 멤버 모두 생일곡과 두 편곡이 있고 길이가 같음', () => {
+    for (const [id, theme] of Object.entries(cfg.memberThemes)) {
+      const n = cfg.map[`birthday-${id}` as 'birthday-T01'][0]!;
+      expect(n).toBe(cfg.map[theme as 'member-T01'][0]!.replace('theme-', 'birthday-'));
+      for (const f of [`audio/${n}`, `audio/mood/${n}-thin`, `audio/mood/${n}-warm`]) expect(pair(f), f).toBe(true);
+      expect(cfg.loops[n as 'birthday-doha'].ogg.samples).toBe(3400019);
+    }
+  });
+  it('카운트다운은 밤 곡, 자정 · 낮 · 저녁은 같은 곡의 다른 편곡', () => {
+    expect(birthdayMusic('count', 'T03')).toEqual({ cue: 'night', tint: null });
+    expect((['midnight', 'noon', 'evening'] as const).map((x) => birthdayMusic(x, 'T03'))).toEqual([
+      { cue: 'birthday-T03', tint: 'thin' }, { cue: 'birthday-T03', tint: null }, { cue: 'birthday-T03', tint: 'warm' }]);
+    expect(birthdayMusic('noon', 'T99').cue).toBe('title');
+  });
+  it('초침은 00:00 앞에서 1초마다 다섯 번', () => {
+    expect(secondHands(7000)).toEqual([2000, 3000, 4000, 5000, 6000]);
+    expect(secondHands(2500)).toEqual([500, 1500]);
   });
 });
