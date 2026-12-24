@@ -1,0 +1,54 @@
+/* HOME · TEAM부터 쓰는 글꼴(DEC-284)과 단추 「밑줄」(DEC-283)은 여기 한 곳에서 바꾼다.
+   새 화면은 .px-btn-main(중요, .b) · .px-btn(보조 · 알약, .b.sm) · .px-btn-hot(답할 일) · .px-btn-no(거절)을 쓰거나 아래 선택자 줄에 더한다.
+   모양은 배경 두 겹(아래 선 + 올라가며 사라지는 보라)뿐이라 화면의 ::before · ::after와 부딪치지 않는다.
+   답 고르기(.opt)는 VN 대화 창(vn-pixel.css)이 아래 변수를 쓴다. 글 크기 · 자리는 각 화면 CSS에 둔다. 목록의 맨 뒤에서 덮는다(css-order.ts). */
+:root{
+  --px-ui-font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --px-w-text:500;
+  --px-w-strong:600;
+  --px-track:-.02em;
+  --px-ui-shadow:0 1px 6px #0d0819cc,0 0 2px #0d081999;
+  --px-line:linear-gradient(90deg,#fff,#a673ff);
+  --px-btn-main:var(--px-line) left bottom/100% 2px no-repeat,linear-gradient(0deg,#8f58f5b8,#7a42e066 38%,#7a3fe000 96%);
+  --px-btn-press:var(--px-line) left bottom/100% 2px no-repeat,linear-gradient(0deg,#c9a8ffd9,#a673ff80 45%,#8a55f200);
+  --px-btn-sub:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat;
+  /* 그림 위에 놓인 보조 단추: 선은 같고 뒤에 어둠이 위로 사라짐 */
+  --px-btn-art:linear-gradient(#b9a2f0,#b9a2f0) left bottom/100% 1px no-repeat,linear-gradient(0deg,#120c24f2,#120c24c7 62%,#120c2400);
+  --px-btn-hot:linear-gradient(var(--fl-coral),var(--fl-coral)) left bottom/100% 1px no-repeat;
+  --px-btn-no:linear-gradient(#b06a86,#b06a86) left bottom/100% 1px no-repeat;
+  /* 답 고르기(.opt): 왼쪽 끝에서 시작하는 띠. 고른 것은 보라 + 밝은 밑줄 */
+  --px-opt-bg:linear-gradient(90deg,#8570c4,#8570c433) left bottom/100% 1px no-repeat,linear-gradient(90deg,#1d133aeb,#1d133ae0 70%,#1d133a66);
+  --px-opt-on:var(--px-line) left bottom/100% 2px no-repeat,linear-gradient(90deg,#8a50f0f2,#7a3fe0a8 55%,#7a3fe03d);
+  --px-opt-off:linear-gradient(#4a3c78,#4a3c78) left bottom/100% 1px no-repeat,linear-gradient(90deg,#1d133ac0,#1d133a55);
+  --px-btn-off:linear-gradient(#4a3c78,#4a3c78) left bottom/100% 1px no-repeat;
+}
+/* 보조 · 알약 */
+.px-btn,.px-btn-main,.px-btn-hot,.px-btn-no,
+.wrap.app .arc :is(.arc-go,.sun-chips button,.arc-chip,.arc-note,.sun-bubble),
+.wrap.app .df.sun-night>.sun-todo>li>button,
+.wrap.app main.tabbed .pane-me.t1[data-team=members]>.office-brand .team-week,
+.wrap.app main.tabbed .pane-me.t1 .tb-acts button.tb-btn,
+.t1-big.tb2>.t1-tiles>div{border:0;border-radius:0;box-shadow:none!important;background:var(--px-btn-sub);color:#e6dcf7}
+.wrap.app main.tabbed .pane-me.t1 .tb-acts button.tb-btn,
+.wrap.app .arc .arc-chip.arc-more{background:var(--px-btn-art);color:#fff}
+/* 답할 일 · 거절 */
+.px-btn-hot,
+.wrap.app .arc :is(.sun-chips button:not(.more),.arc-note:is(.k-talk,.k-post,.k-risk),[data-chip=talk],[data-chip=post]),
+.wrap.app .df.sun-night>.sun-todo>li>button:not(.more){background:var(--px-btn-hot)}
+.px-btn-no{background:var(--px-btn-no);color:#ffb3b3}
+/* 중요 */
+.px-btn-main,
+.wrap.app .arc button.arc-go:not(.ghost),.wrap.app .arc button.arc-go.sun-go{background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
+.wrap.app .arc .arc-acts button.arc-go.ghost{background:var(--px-btn-sub);color:#e6dcf7}
+/* 누르는 순간 · 못 누름 */
+.px-btn-main:active,.wrap.app .arc button.arc-go:not(.ghost):not(:disabled):active,.wrap.app .arc button.arc-go.sun-go:not(:disabled):active{background:var(--px-btn-press);transform:translateY(1px)}
+.wrap.app .arc button.arc-go:not(.ghost):disabled,.wrap.app .arc button.arc-go.sun-go:disabled{background:var(--px-btn-off);color:#8577a6}
+/* 여럿 중 하나(.seg) */
+.wrap.app .arc .sun-sheet button{border:0;border-radius:0;background:var(--px-btn-sub)}
+.wrap.app .arc .sun-sheet button[aria-pressed=true]{background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
+/* 탭: TEAM 갈래 탭 · 아래 탭바. 고른 것은 흰 글 + 흰색→보라 선 */
+.wrap.app main.tabbed .pane-me.t1.tm[data-team]>.nb-tabs button:is(.on,[aria-selected=true]){color:#fff;font-weight:var(--px-w-strong);text-decoration:none;background:var(--px-line) left bottom 4px/100% 2px no-repeat}
+.wrap.app.tab-me.tab-me>nav.mtabs button:is(.on,[aria-current=page]),.wrap.app.tab-today.tab-today>nav.mtabs button:is(.on,[aria-current=page]){color:#fff!important;font-weight:var(--px-w-strong)!important;box-shadow:none!important}
+.wrap.app.tab-me.tab-me>nav.mtabs button:is(.on,[aria-current=page])::after,.wrap.app.tab-today.tab-today>nav.mtabs button:is(.on,[aria-current=page])::after{content:'';position:absolute;background:var(--px-line)!important;width:64px!important;height:2px!important;left:50%!important;right:auto!important;top:0!important;translate:-50% 0;box-shadow:none!important;border-radius:0!important;transform:none!important}
+/* 새 소식 숫자 */
+.wrap.app.tab-me>nav.mtabs .bn,.wrap.app.tab-today>nav.mtabs .bn{background:#8a55f2!important;color:#fff!important;font:600 13px/18px var(--px-ui-font)!important;letter-spacing:0!important}

@@ -17,10 +17,6 @@ export const tx = (hour: number): number => Math.max(0, Math.min(W, W * (hour - 
 export const px = (x: number): string => `${+(x / W * 100).toFixed(3)}%`;
 export const py = (y: number): string => `${+(y / H * 100).toFixed(3)}%`;
 
-/** 길 조각(a..b)의 점들(SVG points). */
-export function roadPoints(a = 0, b = W): string {
-  return Array.from({ length: 41 }, (_, i) => { const x = a + (b - a) * i / 40; return `${+x.toFixed(1)},${+ay(x).toFixed(1)}`; }).join(' ');
-}
 /** 길 아래, 비스듬한 흰 선 두 개 사이의 칸. 상자(left·width)와 그 안의 clip-path. */
 export function dome(xa: number, xb: number, slant: number): { left: string; width: string; clip: string } {
   const sl = (x: number, y: number) => x - slant * (y - ay(x)) / (H - ay(x));
@@ -95,4 +91,23 @@ export function runHour(s: GameState, R: Rules, slot: SlotId, progress: number):
   const am = hourOf(slotTime(s, R, 'am')), pm = hourOf(slotTime(s, R, 'pm'));
   const [a, b] = slot === 'am' ? [am, Math.max(am, pm)] : [pm, Math.min(22, pm + 4)];
   return a + (b - a) * Math.max(0, Math.min(1, progress));
+}
+
+// ── 점 길(DEC-259): 길 · 칸 선을 2칸짜리 네모로 그림 ──
+const even = (n: number) => Math.round(n / 2) * 2;
+/** 길 a~b를 계단 네모로. h = 두께, dash = [칠, 쉼](가로 길이) */
+export function pxRoad(a: number, b: number, h: number, dash?: [number, number]): string {
+  let d = '';
+  for (let x = even(a); x < b; x += 2) {
+    if (dash && x % (dash[0] + dash[1]) >= dash[0]) continue;
+    d += `M${x} ${even(ay(x) - h / 2)}h2v${h}h-2z`;
+  }
+  return d;
+}
+/** 칸을 가르는 비스듬한 선(x, 길) → (x − slant, 바닥) */
+export function pxCut(x: number, slant: number): string {
+  let d = '';
+  const top = ay(x);
+  for (let y = even(top); y < H; y += 2) d += `M${even(x - (slant * (y - top)) / (H - top))} ${y}h4v2h-4z`;
+  return d;
 }

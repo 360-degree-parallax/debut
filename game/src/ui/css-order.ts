@@ -152,3 +152,7 @@ import './birthday.css';
 import './dark-rest.css';
 // VN 픽셀 대사 판(DEC-262) — vn.css · eval-scene.css · rel-fx.css를 덮어야 해서 맨 뒤
 import './vn-pixel.css';
+// HOME 픽셀 재질(DEC-259) — day-arc · sun-home · day-flow · 탭바 규칙을 덮어야 해서 그 뒤
+import './home-px.css';
+import './team-px.css';
+import './px-btn.css';

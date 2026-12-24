@@ -1,4 +1,5 @@
 // TEAM 하나로(DEC-201): 「멤버」 「관계」 「지나온 길」 · 「나와 회사」. 옛 수첩 메뉴는 여기로 옮겼고, 설정은 톱니 한 곳.
+import { PixelIcon } from './pixel';
 import { useBack } from './navigation';
 import { useTabs } from './kit';
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
@@ -129,9 +130,7 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
         <small>{s.group.name||s.company.name}</small>
         {!settings&&planning&&view.k==='root'&&view.page==='members'&&<button class="team-week" onClick={openWeek}>주간표</button>}
         <button class="tm-gear" aria-label={settings?TEAM.common.closeSettings:TEAM.common.settings} onClick={()=>{chooseSection('look');show(!settings)}}>
-          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true">
-            {settings?<path d="M15 4L7 12L15 20"/>:<><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></>}
-          </svg>
+          <PixelIcon name={settings ? 'prev' : 'sliders'} />
         </button>
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label={TEAM.title}>{PAGES.map(p=><button key={p} {...tabs.button(p)} class={(view.page===p?'on':'')+(p==='company'?' t1-apart':'')}>{TEAM.tabs[p]}{p==='road'&&<BadgeMark b={followBadge(s)}/>}</button>)}</nav>}

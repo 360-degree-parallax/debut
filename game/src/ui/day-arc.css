@@ -49,11 +49,12 @@
 .sky-night .arc-ray{background:radial-gradient(circle calc(420 * var(--u)) at var(--x) var(--y),#b9a0ff,transparent 72%);opacity:.6}
 .arc-beam path{fill:#ffd9a0;opacity:.13;filter:blur(9px)}
 .sky-dawn .arc-beam path{fill:#ff9d7c}.sky-night .arc-beam path{fill:#b9a0ff}
-.arc-lines line,.arc-lines polyline{vector-effect:non-scaling-stroke;stroke-linecap:round}
-.arc-cut{stroke:#fff;stroke-width:max(2px,calc(3 * var(--u)));filter:drop-shadow(0 0 10px var(--fl-mint))}
-.arc-road.dots{stroke:#fff;opacity:.75;stroke-width:calc(3 * var(--u));stroke-dasharray:2 10}
-.arc-road.mint{stroke:var(--fl-mint);stroke-width:calc(5 * var(--u))}
-.arc-road.past{stroke:#fff;stroke-width:calc(5 * var(--u))}
+.arc-lines path{stroke:none}
+.arc-road.dots{fill:#fff;opacity:.85}
+.arc-road.mint{fill:var(--fl-mint)}
+.arc-road.past{fill:#fff}
+.arc-cut{fill:#fff}
+.arc-shade{fill:var(--px-ink)}
 .arc-node{position:absolute;width:calc(14 * var(--u));aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:#fff;box-shadow:0 0 0 calc(4 * var(--u)) #120c2490,0 0 16px var(--fl-mint)}
 .arc-node.on{background:var(--fl-mint)}
 .arc-orb{position:absolute;width:calc(46 * var(--u));aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(circle,#fff 30%,#ffd9a0 72%);box-shadow:0 0 34px 10px #ffd9a0b0,0 0 120px 46px #ffd9a055;transition:left .8s linear,top .8s linear}
