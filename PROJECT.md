@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-24 · Claude · VN 대화 창을 선 · 상자 없는 그러데이션으로 ([DEC-270](06-decisions/decision-log.md)) · 말하는 멤버 색이 왼쪽 아래에서 번짐. 고른 답은 늘 보라.
+
 2026-12-24 · Claude · VN 선택지를 「떠오르는 답」으로 ([DEC-263](06-decisions/decision-log.md)) · 답은 대사 판 위 왼쪽에 쌓이고 그림은 비켜섬. 누르면 불, 밀면 따라가고 떼면 고름.
 
 2026-12-24 · Claude · VN 대사창을 픽셀 판으로 ([DEC-262](06-decisions/decision-log.md)) · 계단 모서리 판과 이름 판, Galmuri11 Bold, 점 무늬 배경. 얼굴 아이콘은 없음. 선택지 모양은 그대로.

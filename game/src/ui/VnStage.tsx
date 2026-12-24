@@ -43,7 +43,7 @@ import '@fontsource/dm-mono/latin-500.css';
 import './pixel.css';
 import './vn.css';
 import './vn-pixel.css';
-import { dotTile, PixelIcon, vnVoice } from './pixel';
+import { PixelIcon, PxGlow, glowOf, vnVoice } from './pixel';
 import { VN_FACE_UP } from './vn-face-up';
 
 export type { VnLine, VnRel } from './vn-logic';
@@ -105,27 +105,6 @@ const ICON = {
   next: 'm9.5 6 6 6-6 6',
 };
 const Icon = (p: { d: string }) => <svg class="vn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={p.d}/></svg>;
-
-/** 대사 판 둘레의 점 무늬(DEC-262). 처음 그릴 때 한 번만 만들고 다시 씀. 낮은 화면은 위 모서리를 작게 */
-const dotCache: Record<string, Record<string, string>> = {};
-function vnDots() {
-  const low = typeof matchMedia === 'function' && matchMedia('(max-height: 419px)').matches;
-  return dotCache[String(low)] ??= (() => {
-    const night = '#120c24';
-    const [lw, lh, lfade, rw, rh] = low ? [150, 29, 34, 90, 29] : [225, 34, 50, 115, 34];
-    return {
-      '--px-veil': dotTile(4, 56, night, (_, y) => y / 56),
-      '--px-top-l': dotTile(lw, lh, night, (x, y) => (1.35 - y / (lh * .74)) * Math.min(1, (lw - x) / lfade)),
-      '--px-top-r': dotTile(rw, rh, night, (x, y) => (1.1 - y / (rh * .94)) * Math.min(1, x / 36)),
-      '--px-panel-dots': dotTile(4, 24, '#22164a', (_, y) => (38 + y) / 62 * .9 - .55),
-      // 답 줄(DEC-263): 왼쪽 어둠, 쉬는 줄의 점, 고른 줄의 밝은 → 어두운 멤버 색
-      '--px-side-dots': dotTile(low ? 150 : 252, 4, night, (x) => ((low ? 150 : 252) - x) / (low ? 36 : 60)),
-      '--px-row-dots': dotTile(4, 24, '#2c1d56', (_, y) => y / 24 * .8 - .25),
-      ...Object.fromEntries(Object.entries({ T01: '#5a3bb5', T02: '#2f8f4e', T03: '#3468cc', T20: '#c8761a', other: '#4a3280' })
-        .map(([id, c]) => [`--px-fill-${id}`, dotTile(4, 24, c, (_, y) => y / 24 * 1.1 - .15)])),
-    };
-  })();
-}
 
 /** 무대에 선 사람 한 명: 상반신 클로즈업, 없으면 얼굴 그림. 일러스트 큰 그림은 쓰지 않음 */
 function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf>; fixedOutfit?: string }) {
@@ -537,12 +516,11 @@ export function VnStage(p: VnStageProps) {
   const panel = !hasChoices || !!layout || !!p.class?.includes('eval-cinema');
   const voice = vnVoice(now);
   // 고른 답의 색 = 마지막으로 말한 멤버. 없으면 중립 보라
-  const pickWho = [...flat].reverse().find((l) => /^T\d/.test(l.who) && !l.kind)?.who;
   const more = !atEnd || (!!p.onFinish && !hasChoices);
   const chapterDay = header[0]?.match(/^WEEK (\d+)$/)?.[1];
   const dayTitle = chapterDay ? titleForDay(Number(chapterDay)) : undefined;
   return (
-    <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={{ ...(vnDots() as object), ...(hold.style as object) }} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} data-pick={hasChoices ? pickWho : undefined} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
+    <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
         <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-wide-story={story&&/^w\d{2,3}$/.test(story)?'true':showShot&&shot.includes('art/bond/')?'bond':undefined} data-standing={motion} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
@@ -556,7 +534,9 @@ export function VnStage(p: VnStageProps) {
             ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
-          <div class="sl-veil"/>
+          <div class="sl-veil px-fade-bottom"/>
+          {hasChoices && layout === 'vn-pick' && <i class="px-fade-side"/>}
+          {panel && <PxGlow {...glowOf(now, flat.slice(0, -1), () => steps.slice(idx + 1).flat())} hidden={artOnly}/>}
         </div>
         <div class="sl-bar">
           {/* 요일 제목은 같은 윗줄에 같은 크기로. 자리가 모자라면 말줄임 */}
