@@ -123,6 +123,7 @@ import './bx-six.css';
 import './bx-utilities.css';
 import './team-one.css';
 import './team-band.css';
+import './empty-preview.css';
 import './team-office.css';
 import './manager-unlock.css';
 import './day-flow.css';
