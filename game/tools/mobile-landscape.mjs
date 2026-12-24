@@ -173,6 +173,8 @@ try {
             return b.width>2 && b.left<a.right-1 && b.right>a.left+1 && b.top<a.bottom-1 && b.bottom>a.top+1;
           }).map(el=>el.textContent.trim());
         }),[]);
+        // 표가 남은 높이를 다 씀: 칸이 납작한데 아래가 비지 않게
+        assert.ok(await game.locator('.wa-footer').evaluate(el=>el.closest('.studio').getBoundingClientRect().bottom-el.getBoundingClientRect().bottom<=24),'칸별 편집 아래가 빔 '+w+'×'+h);
       }
     }
     await page.setViewportSize({width,height});

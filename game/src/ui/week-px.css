@@ -111,7 +111,7 @@
 .wrap.app .studio .wg.wac :is(.wa-actions button,.wk-flow-foot button,.wa-quiet){border:0;background:var(--px-btn-sub);color:#e6dcf7;box-shadow:none;font-weight:var(--px-w-strong)}
 .wrap.app .studio .wg.wac :is(.wa-primary,.ac-go),.wrap.app .studio .wg.wac .wk-flow-foot button.ac-go{border:0;background:var(--px-btn-main);color:#fff;box-shadow:none}
 /* 옛 모양이 더 세게 걸린 두 단추 */
-.wrap.app .studio .wg.wac.week-a-overview .wa-actions button.wa-primary.st-go:not(:disabled){border:0;border-radius:0;background:var(--px-btn-main);color:#fff;box-shadow:none}
+.wrap.app .studio .wg.wac.week-a-overview .wa-actions button.wa-primary.st-go:not(:disabled){border:0;border-radius:0;background:var(--px-btn-main)!important;color:#fff;box-shadow:none}
 .wrap.app .studio .wg.wac.week-a-overview .wa-head button.wm-change{border:0;border-radius:0;background:var(--px-btn-sub);color:#e6dcf7;box-shadow:none}
 .wrap.app .studio .wg.wac :is(.wa-primary,.ac-go):disabled{background:var(--px-btn-off);color:#8577a6}
 .wrap.app .studio .wg.wac .wk-member-list button[aria-pressed=true],.wrap.app .studio .wg.wac .ac-types button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff;box-shadow:none}

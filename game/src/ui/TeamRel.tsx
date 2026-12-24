@@ -34,7 +34,7 @@ const CENTER: Pt = { x: 50, y: 49 };
 /** 네 명: 왼쪽 위부터 시계 방향(시안). 그 밖의 인원은 둘레에 고르게. */
 function spots(n: number): Pt[] {
   if (n === 4) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 84, y: 76 }, { x: 16, y: 76 }];
-  if (n === 3) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 50, y: 78 }];
+  if (n === 3) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 50, y: 81 }]; // 아래 얼굴과 「나」 사이에 이름표 한 칸이 들어가게
   return Array.from({ length: n }, (_, i) => {
     const a = ((-90 + (360 * i) / n) * Math.PI) / 180;
     return { x: 50 + 36 * Math.cos(a), y: 48 + 34 * Math.sin(a) };
@@ -45,7 +45,7 @@ function shape(e: MapEdge, ids: string[], p: Pt[]): { d: string; chip: Pt } {
   const at = e.members.map((id) => ids.indexOf(id)).sort((a, b) => a - b);
   if (e.kind === 'mgr') {
     const q = p[at[0]!]!;
-    const t = q.x === CENTER.x ? 0.45 : q.y < CENTER.y ? 0.5 : 0.6;
+    const t = q.x === CENTER.x ? 0.47 : q.y < CENTER.y ? 0.5 : 0.6;
     return { d: `M${CENTER.x} ${CENTER.y}L${q.x} ${q.y}`, chip: { x: CENTER.x + (q.x - CENTER.x) * t, y: CENTER.y + (q.y - CENTER.y) * t } };
   }
   const a = p[at[0]!]!, b = p[at[1]!]!;
