@@ -213,6 +213,8 @@ TEAM은 주간 일정처럼 위 상태 줄 없이 화면 끝까지 어둡게 쓰
 
 ### 음악방송 날 (DEC-204)
 
+**무대 옆 커튼 뒤에서 보는 모습(시안 B, [DEC-264](../06-decisions/decision-log.md))으로 바뀔 예정이다. 아래 규칙은 그대로 쓴다.** 양옆 커튼은 얼굴을 가리지 않고, 조명 점은 제목 글 뒤에 두지 않는다.
+
 가로 전체 화면, 어두운 면. 원본은 [stage-day.ts](../game/src/core/stage-day.ts) · [StageDay.tsx](../game/src/ui/StageDay.tsx) · [stage-day.json](../game/data/stage-day.json).
 
 | 화면 | 규칙 |
