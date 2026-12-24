@@ -239,6 +239,9 @@ describe('일정 조정 · 회신', () => {
     if (!('error' in a)) {
       expect(a.after.some((x) => x.tag === 'new')).toBe(true);
       expect(a.moved?.day).toBe(mv.day);
+      const reply = replyText(s, R, c.uid, { kind: 'accept', move: { jobIndex: mv.jobIndex, day: mv.day } });
+      expect(reply).not.toContain('옮기고');
+      expect(reply).not.toContain(a.moved!.name);
       expect(a.before.length).toBeGreaterThan(0);
     }
   });
