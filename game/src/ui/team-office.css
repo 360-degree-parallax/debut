@@ -1,4 +1,4 @@
-/* TEAM 「나와 회사」(DEC-201): 사무실 · 내 책상 · 회사 성장 · 시설 · 돈. 어두운 톤 */
+/* TEAM 「나와 회사」(DEC-201): 사무실 · 회사 성장 · 시설 · 돈. 어두운 톤 */
 .wrap.app main.tabbed .pane-me.t1 .to-scene {position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;background-size:cover;background-position:50% 62%}
 .to-scene::after {content:'';position:absolute;inset:0;background:linear-gradient(#120c2444,#120c2400 30%,#120c2400 60%,#120c24c0);pointer-events:none}
 .wrap.app main.tabbed .pane-me.t1 .to-spot {position:absolute;z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:auto;max-width:31%;min-height:44px;margin:0;padding:6px 12px;border:1.5px solid #bafffc99;border-radius:14px;background:#170f2ee6;box-shadow:0 6px 20px #000a;color:#f6f1ff;text-align:left;font-family:var(--font-ko)}
@@ -20,36 +20,10 @@
 .to-me small {font-size:12px;color:#e6dcf6}
 .wrap.app main.tabbed .pane-me.t1 .to-work {position:absolute;z-index:2;right:10px;bottom:8px;min-height:44px;width:auto;margin:0;padding:0 16px;border-radius:22px;border:1px solid #ffffff40;background:#170f2ee6;color:#f6f1ff;font:700 12.5px var(--font-ko)}
 
-.to-desk, .to-growth, .to-facility {flex:1;min-height:0;display:flex;gap:14px}
-.wrap.app main.tabbed .pane-me.t1 .to-pass {flex:none;width:min(210px,26%);min-height:0;height:100%;max-height:330px;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;border:1.5px solid #dbb6ff80;border-radius:18px;background:linear-gradient(160deg,#4a3182,#231747);color:#f6f1ff;text-align:left;box-shadow:none}
-.to-pass img {width:100%;flex:1;min-height:0;object-fit:cover;object-position:50% 14%}
-.to-pass span {display:flex;flex-direction:column;gap:2px;padding:8px 12px;flex:none}
-.to-pass b {font-size:17px}
-.to-pass small {font-size:11.5px;color:#e0d4f5;word-break:keep-all}
-.to-pass em {font-style:normal;color:#bafffc}
+ .to-growth, .to-facility {flex:1;min-height:0;display:flex;gap:14px}
 .wrap.app main.tabbed .pane-me.t1 .to-panel {flex:1;min-width:0;min-height:0;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
-.wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {display:grid;grid-template-columns:1.1fr 1fr;gap:0 22px;align-content:start}
-.pane-me.t1 :is(.to-panel,.to-skills,.to-buy,.to-wallet) h3 {margin:0 0 8px;font-size:13px;color:#bafffc}
-.pane-me.t1 .to-lv {display:grid;grid-template-columns:52px 1fr 40px;align-items:center;gap:10px;min-height:28px;font-size:13.5px;font-weight:700}
-.to-lv em {font-style:normal;font-size:12px;color:var(--sub);text-align:right}
-.to-pip {display:flex;gap:4px}
-.to-pip i {flex:1;height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden}
-.to-pip i.f {background:#a784f0}
-.to-pip i b {display:block;height:100%;background:#bafffc}
-.wrap.app main.tabbed .pane-me.t1 :is(.to-link,.to-study button,.to-cond>button,.to-offer button) {min-height:44px;width:auto;margin:4px 0 0;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);box-shadow:none;font:700 12.5px var(--font-ko)}
-.to-study {display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px}
-.to-study b {font-size:13px}
-.to-study small {font-size:11.5px;color:var(--sub)}
-.to-open {margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
-.to-open li, .to-soon {display:flex;flex-direction:column;padding:7px 12px;border-radius:12px;border:1.5px solid #bafffc66;background:#2a1b56;word-break:keep-all}
-.to-soon {border-color:#dbb6ff66;background:#231747}
-.to-open b, .to-soon b {font-size:13.5px}
-.to-open small, .to-soon small {font-size:11.5px;color:#cabddf}
-.to-muted {font-size:12px;color:var(--sub)}
-.wrap.app main.tabbed .pane-me.t1 .to-skills {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;align-content:start}
-.to-skills section {padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.to-skills h3 {display:flex;justify-content:space-between}
-.to-skills .to-skill>small {display:block;margin-bottom:8px;font-size:11px;color:var(--sub);word-break:keep-all}
+.pane-me.t1 :is(.to-panel,.to-buy,.to-wallet) h3 {margin:0 0 8px;font-size:13px;color:#bafffc}
+.wrap.app main.tabbed .pane-me.t1 :is(.to-cond>button,.to-offer button) {min-height:44px;width:auto;margin:4px 0 0;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);box-shadow:none;font:700 12.5px var(--font-ko)}
 
 .to-towers {flex:1.1;min-width:0;margin:0;padding:0;list-style:none;display:flex;align-items:flex-end;gap:6px}
 .to-towers li {flex:1;min-width:0;height:var(--h);position:relative;border-radius:8px 8px 0 0;border:1px solid #ffffff24;background:repeating-linear-gradient(#0000 0 10px,#ffffff12 10px 20px),#1f1442;display:flex;justify-content:center;padding-top:8px;font-size:13px;color:#a99ac6}
@@ -124,14 +98,7 @@
 .wrap.app main.tabbed .pane-me.t1 .to-ledger .mb-sum>div {background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .wrap.app main.tabbed .pane-me.t1 .to-ledger :is(.mb-sum b,.co-panel,.co-panel h2,.co-table,.co-table td,.co-table th) {color:var(--ink)}
 .wrap.app main.tabbed .pane-me.t1 .to-ledger .co-panel {background:var(--card);border-color:var(--line)}
-.wrap.app main.tabbed .pane-me.t1 .to-career .od>header {background:none;color:var(--ink)}
 @media (orientation:landscape) and (max-height:380px) {
-  .wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {grid-template-columns:1.25fr 1fr;gap:0 10px;padding:8px 10px}
-  .pane-me.t1 .to-lv {grid-template-columns:34px minmax(70px,1fr) 32px;gap:6px;min-height:24px;font-size:12.5px}
-  .wrap.app main.tabbed .pane-me.t1 .to-pass {width:22%}
-  .to-pass span {padding:5px 8px;gap:0}
-  .to-pass b {font-size:14px}
-  .to-pass small {font-size:10.5px}
 }
 
 /* ── 검수 반영 ── */
@@ -150,26 +117,16 @@
 .to-towers s {border:1.5px solid #ffffff45;border-radius:2px;text-decoration:none}
 .to-towers li.on s {border-color:#bafffc;background:#bafffc;box-shadow:0 0 6px #bafffc}
 .to-towers li.on s:nth-child(3n+1) {border-color:#e3c8ff;background:#e3c8ff}
-/* 시설 카드 · 사원증은 살짝 기울임 */
+/* 시설 카드는 살짝 기울임 */
 .to-cards {align-items:center;padding:4px 6px}
 .wrap.app main.tabbed .pane-me.t1 .to-card {height:92%;transform:rotate(-3deg)}
 .wrap.app main.tabbed .pane-me.t1 .to-card+.to-card {transform:rotate(3deg);height:84%}
-.wrap.app main.tabbed .pane-me.t1 .to-desk>.to-pass {height:calc(100% - 12px);align-self:center;margin:0 4px;transform:rotate(-3deg);outline:0}
-.wrap.app main.tabbed .pane-me.t1 .to-pass :is(img,span) {border:0;outline:0;box-shadow:none;border-radius:0;margin:0}
-.wrap.app main.tabbed .pane-me.t1 .to-pass::before,.wrap.app main.tabbed .pane-me.t1 .to-pass::after {display:none}
-.wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {padding-bottom:10px}
-/* 능력이 오른 순간: 설명 글 밝게 */
-.wrap.app .mu .mu-copy p,.wrap.app .mu .mu-copy li small {color:#e6dcf6;opacity:1}
-.wrap.app .mu .mu-copy h2,.wrap.app .mu .mu-copy li b {color:#fff}
 @media (orientation:landscape) and (max-height:380px) {
   .to-spot::after {bottom:-12px;width:8px;height:8px;margin-left:-4px}
   .wrap.app main.tabbed .pane-me.t1 .to-foot {right:6px;bottom:2px;gap:4px}
   .wrap.app main.tabbed .pane-me.t1 .to-foot .to-work {padding:0 10px;font-size:11.5px}
   .to-res {padding:0 8px;font-size:11px;gap:4px}
   .to-towers u {grid-template-columns:repeat(var(--cols),7px);grid-auto-rows:7px;gap:3px}
-  .wrap.app main.tabbed .pane-me.t1 .to-desk>.to-panel {padding:6px 8px}
-  .pane-me.t1 .to-lv {min-height:21px}
-  .wrap.app main.tabbed .pane-me.t1 .to-link {margin:0}
 }
 .to-vg {display:flex;align-items:center;gap:4px}
 /* 낮은 화면의 회사 성장: 조건 4줄과 「월별 장부」까지 한 화면에. 승급 제안이 뜨면 상자 안에서 넘겨 봄 */

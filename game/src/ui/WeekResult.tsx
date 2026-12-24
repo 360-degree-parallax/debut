@@ -19,6 +19,7 @@ import {weekRange} from './week-run';
 import './week-result.css';
 import {ManagerUnlock} from './ManagerUnlock';
 import {levelsOf,markLevels,riseSince,seenLevels} from './manager-unlock';
+import {litLevels,riseStars,saveLit} from './manager-stars';
 import {TEAM,fill} from './team-view';
 import {paidMode} from './edition-store';
 import {WeekReaction,weekReactionReady} from './pulse/WeekReaction';
@@ -60,10 +61,11 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
   // 매니저 능력이 올랐으면(DEC-201): 열리는 답이 있으면 확인 뒤 한 장, 없으면 결과 줄 한 줄만
   const [rise]=useState(()=>riseSince(seenLevels(s),levelsOf(s)));
   const [unlock,showUnlock]=useState(false);
-  const done=()=>{markLevels(s);close();};
+  // 지금까지 켠 별도 오늘 날짜로 다시 적음(새 게임에 옛 기록이 남지 않게)
+  const done=()=>{markLevels(s);saveLit(s,litLevels(s));close();};
   // DEC-199: 한 주를 마친 카드에서만, 읽을 반응이 있을 때 팬 반응 한 장을 먼저 보여 준다
   const [reaction,showReaction]=useState(false);
-  const goOn=()=>rise.answers.length?showUnlock(true):done();
+  const goOn=()=>riseStars(s,rise).length?showUnlock(true):done();
   const {cards,first,last}=weekRange(s,log);
   const works=cards.filter(c=>kindOf(c));
   const best=works.reduce<ResultCard|undefined>((b,c)=>!b||rank(c)>rank(b)?c:b,undefined);
@@ -106,7 +108,7 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
       </div>
     </div>
     {reaction&&!unlock&&<WeekReaction s={s} next={()=>{showReaction(false);goOn();}}/>}
-    {unlock&&<ManagerUnlock rise={rise} done={done}/>}
+    {unlock&&<ManagerUnlock s={s} rise={rise} done={done}/>}
     <div class="ws-actions"><button class="ws-go" onClick={()=>log.stop==='weekend'&&weekReactionReady(s)?showReaction(true):goOn()}>{label}<i aria-hidden="true">›</i></button></div>
   </section>;
 }

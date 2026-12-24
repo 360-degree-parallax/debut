@@ -17,6 +17,7 @@ import { firstTeam, storyPath } from './StoryArt';
 import { play } from './sfx';
 import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
+import { useTension } from './tension';
 import { PRACTICE_BG } from './new-art';
 
 const T = MORNING.eval.month;
@@ -68,6 +69,7 @@ export function MonthEval({ s, e, run }: Props) {
   const locked = useRef(0);
   const team = firstTeam(m.members.map((x) => x.id));
   const again = !!m.prev;
+  useTension(m.stage === 'grow' && m.at >= m.members.length - 1 ? 'build' : null, TURN_MS); // 마지막 멤버가 끝나면 결과
   // 화면이 바뀐 직후의 누름은 버림(연타가 다음 화면까지 넘기지 않게)
   useLayoutEffect(() => { locked.current = performance.now() + LOCK_MS; }, [m.stage, m.at]);
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, [m.stage]);

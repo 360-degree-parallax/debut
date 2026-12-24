@@ -9,6 +9,7 @@ import { render } from '../../text/josa';
 import { portraitUrl } from '../Face';
 import { Stage, art, px, top } from '../meet/Stage';
 import { Track } from './Track';
+import { useCrowd } from '../crowd';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -16,6 +17,7 @@ const SPOTS = [{ x: 40, y: 130 }, { x: 40, y: 234 }, { x: 40, y: 218, right: tru
 
 export function Showcase({ s, t, run, label, ok }: { s: GameState; t: ShowDay; run: Run; label: string; ok: string }) {
   const T = ROAD.showcase;
+  useCrowd(t.grade === 'fail' || t.grade === 'botch' ? 'few' : 'small');
   const first = !s.activity?.records.length;
   const says = T.says[t.grade].slice(0, first ? 3 : 1);
   const fan = t.fandom == null ? 0 : round(s.group.fandom - t.fandom), pop = round(s.group.popularity - t.popularity);

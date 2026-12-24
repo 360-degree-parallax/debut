@@ -58,7 +58,7 @@ export function ProjectField({scene,run}:{scene:NonNullable<ReturnType<typeof cu
         {fieldChoices.map((id,i)=><Btn key={id} x={764} y={36+i*84} w={204} h={76} on={picked===id} disabled={id==='take'&&!canTake} onClick={()=>setPicked(id)}>
           {look.short[i]!.replace('{이름}',job.name)}<small>{hints[id]}</small></Btn>)}
       </div>
-      <button type="button" class="ax-shutter" aria-label={look.go} disabled={!picked} style={at(820,300,94,94)} onClick={shoot}/>
+      <button type="button" class="ax-shutter" data-sfx="shutter" aria-label={look.go} disabled={!picked} style={at(820,300,94,94)} onClick={shoot}/>
       <span class={'ax-shutter-name'+(picked?'':' off')} aria-hidden="true" style={{...at(787,412,160),...fs(19)}}>{look.go}</span>
     </>}
     {choice&&<>

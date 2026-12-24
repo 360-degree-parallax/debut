@@ -3441,6 +3441,7 @@
     "jingleDuckAttackMs": { "value": 120, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 배경음이 낮아지는 데 걸리는 시간(ms)" },
     "jingleDuckReleaseMs": { "value": 600, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 징글이 끝난 뒤 배경음이 돌아오는 데 걸리는 시간(ms)" },
     "jingleGain": { "value": 0.35, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 징글 크기(효과음 크기 0.6일 때). 징글 -16 LUFS · 배경음 -17.2 LUFS(기본 크기 0.25)라 그대로 내면 배경음보다 크게 들려 낮춤. 청취 검토용" },
+    "crowdGain": { "value": 0.33, "status": "가안", "source": "사운드 기획 3번 2026-12-24 — 관객 소리 크기(효과음 크기 0.6일 때, 파일 -16 LUFS). 소리마다 차이는 src/ui/crowd-map.ts CROWD_DB. 청취 검토용" },
     "jingleGapMs": { "value": 4000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 징글은 앞 징글 뒤 이 시간(ms) 안에는 나오지 않음(큰 순간 징글은 800ms)" },
     "jingleSoftGapMs": { "value": 30000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 성공 · 부드러운 실패 · 소식 징글은 같은 이름이 이 시간(ms) 안에 다시 나오지 않음(결과 카드가 하루에 여러 번 떠도 피곤하지 않게)" }
   },
