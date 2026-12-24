@@ -105,6 +105,7 @@
 .post.mx .is-confirm .mx-when{font-size:12px}
 .post.mx .mx-result small{display:block;font-size:12px;color:#cdbfe6}
 .post.mx .mx-result .mx-gain b{font-size:22px}
+.post.mx .mx-result{display:flex;align-items:baseline;gap:8px}
 .post.mx .is-confirm .mx-note{font-size:11px;color:#a99cc4}
 .wrap.app .post.mx .mx-go{display:block;width:auto;min-width:96px;min-height:44px;margin:4px 0 0 auto;padding:0 18px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font:var(--px-w-strong) 14px var(--px-ui-font);text-shadow:var(--px-ui-shadow);box-shadow:none}
 .wrap.app .post.mx .mx-go:active{background:var(--px-btn-press)}
