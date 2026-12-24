@@ -10,7 +10,7 @@ import {totalMentions,audience} from '../src/core/audience';
 import {targets} from '../src/core/week-goal';
 import {recordMorning} from '../src/core/weekly-record';
 import {basisOf,dayCard,dayTalk,grantPosters,lastWeekScore,litHeight,moreOptions,pendingPosters,percent,posterId,posters,scoreOf,weekPaint} from '../src/core/team-record';
-import {GALLERY,homePhoto,setHomePhoto} from '../src/ui/gallery-defs';
+import {GALLERY} from '../src/ui/gallery-defs';
 
 function setup(seed=3,day=7){
   const s=newStoryGame(seed);
@@ -97,12 +97,11 @@ describe('포스터 완성(꾸미기 전용)', ()=>{
     raise(back,'T01',points(R.opening.checkpoints[0]!.target,R));
     expect(pendingPosters(back,R)).toEqual([]);
   });
-  it('받은 포스터는 사진첩에서 홈 사진으로 걸 수 있음',()=>{
+  it('받은 포스터는 사진첩에 들어감',()=>{
     const s=setup();raise(s,'T01',points(R.opening.checkpoints[0]!.target,R));grantPosters(s,R);
     const id=posterId('T01','eval1');
     expect(GALLERY.some(d=>d.id===id)).toBe(true);
-    setHomePhoto(s,id);
-    expect(homePhoto(s)?.id).toBe(id);
+    expect(s.gallery?.[id]).toBeTruthy();
   });
   it('옛 저장(30): 이미 넘은 단계는 창 없이 받은 것으로',()=>{
     const s=setup();raise(s,'T02',points(R.opening.checkpoints[0]!.target,R));

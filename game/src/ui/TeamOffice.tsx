@@ -3,14 +3,12 @@
 import { useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
-import { CompanyExtra } from './OfficeDesk';
 import { readyStars } from './manager-stars';
 import './manager-sky.css';
 import { buyBlock, buyFacility, facilityCount, upkeepPerMonth, type FacilityId } from '../core/company-growth';
 import { answerTier, ensureOps, fixedPerMonth, tierUpCheck } from '../core/company';
 import { cashFlow } from '../core/cash-flow';
-import { CashFlow } from './CashFlow';
-import { CompanyBook, CompanyPanel, companyNote, companyOffer } from './Company';
+import { companyNote, companyOffer } from './Company';
 import { DormPanel } from './Dorm';
 import { dormView } from '../core/dorm';
 import { areaViews, type SkillView } from './notebook-view';
@@ -60,7 +58,7 @@ function conditions(s: GameState) {
 }
 
 // ── 사무실 ──────────────────────────────────────
-export function Office({ s, nav }: { s: GameState; nav: TeamNav }) {
+export function Office({ s, nav, openBank }: { s: GameState; nav: TeamNav; openBank: () => void }) {
   const near = nearest(skillsOf(s));
   const up = conditions(s);
   const items = rules.companyGrowth.facilities.value;
@@ -76,7 +74,7 @@ export function Office({ s, nav }: { s: GameState; nav: TeamNav }) {
     {spot('desk', T.desk, near.next === null ? T.deskMax : <>{fill(T.deskNext, { 실력: near.name, n: near.level + 1 })} <em>{left(near)}</em></>, '', undefined, readyStars(s).length > 0)}
     {spot('growth', T.growth, up.to ? <>{fill(T.growthNext, { name: up.to })} <em>{up.rows.filter((r) => r.done).length} / {up.rows.length}</em></> : T.growthTop)}
     {spot('facility', T.facility, unbought ? <>{T[unbought]} <em>{won(items[unbought].price)}</em></> : (Object.keys(items) as FacilityId[]).map((id) => T[`${id}Fx`]).join(' · '))}
-    {spot('money', T.money, <>{money < 0 ? T.moneyShort : T.moneyLeft} <em>{balanceWords(money)}</em></>, money < 0 ? 'to-short' : '')}
+    {spot('money', T.money, <>{money < 0 ? T.moneyShort : T.moneyLeft} <em>{balanceWords(money)}</em></>, money < 0 ? 'to-short' : '', openBank)}
     {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked', debuted ? undefined : shake)}
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
     <div class="to-foot">
@@ -87,7 +85,7 @@ export function Office({ s, nav }: { s: GameState; nav: TeamNav }) {
 }
 
 // ── 회사 성장 ───────────────────────────────────
-export function Growth({ s, run, nav }: { s: GameState; run: Run; nav: TeamNav }) {
+export function Growth({ s, run, openBank }: { s: GameState; run: Run; openBank: () => void }) {
   const tiers = R.company.tiers;
   const at = tiers.indexOf(s.company.tier);
   const up = conditions(s);
@@ -109,20 +107,10 @@ export function Growth({ s, run, nav }: { s: GameState; run: Run; nav: TeamNav }
       {offer?.kind === 'tier' && <div class="to-offer"><b>{T.offer}</b>
         <button class="to-go" onClick={() => run((x) => { const t = answerTier(x, R, true); if (t) companyNote(x, 'tier', t); })}>{fill(T.offerGo, { name: offer.to })}</button>
         <button onClick={() => run((x) => { const t = answerTier(x, R, false); if (t) companyNote(x, 'tier', t); })}>{T.offerWait}</button></div>}
-      <button data-office="ledger" onClick={() => nav.go('ledger')}>{T.ledger}</button>
+      <button data-office="money" onClick={openBank}>{T.money}</button>
     </div>
   </div>;
 }
-export function CompanyLedger({ s, run }: { s: GameState; run: Run }) {
-  return <div class="t1-scroll nb-body t1-old to-ledger" data-scroll="ledger">
-    <div class="team-board office-board">
-      <CompanyBook s={s} />
-      <CompanyPanel s={s} run={run} />
-      <CompanyExtra s={s} run={run} />
-    </div>
-  </div>;
-}
-
 // ── 시설 ────────────────────────────────────────
 const FACILITY_ART: Record<FacilityId, string> = { practice: 'art/story/w1-11.webp', booth: ROOM_ART.record! };
 export function Facility({ s, run }: { s: GameState; run: Run }) {
@@ -148,42 +136,6 @@ export function Facility({ s, run }: { s: GameState; run: Run }) {
       <button class="to-go" disabled={!!block} onClick={() => run((x) => { buyFacility(x, pick); })}>{block === 'full' ? T.bought : T.buy}</button>
       <small>{fill(T.monthly, { target: won(upkeepPerMonth(s)) })}</small>
     </div>
-  </div>;
-}
-
-// ── 돈 ──────────────────────────────────────────
-function Bar({ label, value, peak, minus }: { label: string; value: number; peak: number; minus?: boolean }) {
-  return <div class={'to-row' + (minus ? ' to-minus' : '')}><span>{label}</span><span class="to-bar" aria-hidden="true"><i style={{ width: Math.min(100, 100 * Math.abs(value) / Math.max(1, peak)) + '%' }} /></span><b>{balanceWords(value)}</b></div>;
-}
-export function MoneyScreen({ s }: { s: GameState }) {
-  const f = cashFlow(s, R);
-  const week = f.weeks.find((w) => w.start === s.day - s.day % 7);
-  const months = (s.ops?.history ?? []).slice(-6);
-  const peak = Math.max(1, ...months.map((m) => Math.abs(m.net)));
-  const base = Math.max(1, s.company.balance, f.fixed, f.booked);
-  const report = s.reports?.filter((r) => r.closed && r.sheets?.length).at(-1);
-  return <div class="to-wallet t1-scroll" data-scroll="money">
-    <section class="to-total">
-      <h3>{T.expected}</h3>
-      <strong class={f.remaining < 0 ? 'to-neg' : ''}>{balanceWords(f.remaining)}</strong>
-      <Bar label={T.current} value={s.company.balance} peak={base} />
-      <Bar label={T.fixedLeft} value={-f.fixed} peak={base} minus />
-      <Bar label={T.booked} value={-f.booked} peak={base} minus />
-      <p>{T.fixedMonth} <b>{won(fixedPerMonth(s.company.tier, R, s.ops?.cuts) + upkeepPerMonth(s))}</b></p>
-      {f.remaining < 0 && <p class="to-neg">{T.over}</p>}
-      <small>{T.note}</small>
-    </section>
-    <section>
-      <h3>{T.week}</h3>
-      <Bar label={T.income} value={week?.income ?? 0} peak={Math.max(week?.income ?? 0, week?.spent ?? 0)} />
-      <Bar label={T.spent} value={-(week?.spent ?? 0)} peak={Math.max(week?.income ?? 0, week?.spent ?? 0)} minus />
-      <h3>{T.months}</h3>
-      {months.length ? months.map((m) => <Bar key={m.day} label={fill(T.monthLabel, { n: m.month })} value={m.net} peak={peak} minus={m.net < 0} />) : <p class="to-muted">{T.noMonths}</p>}
-      <h3>{T.settle}{report && <small> {fill(T.settleMonth, { n: report.month })}</small>}</h3>
-      {report ? report.sheets!.map((row) => <div class="to-settle" key={row.member}><span>{s.members.find((m) => m.id === row.member)?.name ?? T.gone}</span>
-        <b class={row.result < 0 ? 'to-neg' : ''}>{row.result < 0 ? T.carry : T.paid} {won(row.result < 0 ? -row.result : row.paid)}</b></div>) : <p class="to-muted">{T.noSettle}</p>}
-      <details class="to-weeks"><summary>{T.weeks}</summary><CashFlow s={s} /></details>
-    </section>
   </div>;
 }
 

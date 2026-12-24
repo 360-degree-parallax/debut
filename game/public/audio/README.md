@@ -1,7 +1,7 @@
 # DEBUT 오리지널 배경음
 
 ## 지금 목록 (2026-12-24, DEC-245 · 250 · 251)
-배경음 17곡(졸업곡 포함) + 멤버 테마의 장면용 편곡 8개 + 징글 14개 + 효과음 52개 + 관객 소리 7개. 아래의 옛 기록과 다르면 이 절이 맞다. 옛 배경음 30곡과 옛 징글 14개는 모두 바뀌거나 빠졌다.
+배경음 21곡(졸업곡 1 · 생일곡 4 포함) + 장면용 편곡 16개 + 징글 14개 + 효과음 52개 + 관객 소리 7개. 아래의 옛 기록과 다르면 이 절이 맞다. 옛 배경음 30곡과 옛 징글 14개는 모두 바뀌거나 빠졌다.
 
 악보 · 연주 · 믹싱 원본은 1차 6곡 [tracks.py](../../../07-ideation/bgm-renewal/tracks.py)(타이틀 악보는 같은 폴더 render.py), 2차 10곡 [tracks2.py](../../../07-ideation/bgm-renewal/tracks2.py). 까닭은 [기획](../../../07-ideation/bgm-renewal/README.md). 모두 −17.2 LUFS, ogg Opus 96 kbps + mp3 128 kbps, 전체 구간 반복. 원본과 ogg는 44.1 kHz 표본 수가 같다.
 
@@ -24,9 +24,10 @@
 | theme-doha | Upright Piano KW + 클라리넷 | 72 | 108.87 | 4801341 | 5.9 |
 | theme-junhee | Upright Piano KW + 일렉 기타 · 베이스 + 셰이커 · 스네어 | 116 | 82.95 | 3658265 | 5.5 |
 | graduation | Salamander V3 + 현악 + 마림바 · 나일론 기타 · 클라리넷 · 일렉 기타 · 베이스 + 약한 드럼 | 80 | 170.09 | 7501013 | 8.1 |
+| birthday-seungjae · taegeon · doha · junhee | 업라이트 + 나일론 기타 · 베이스 · 가벼운 드럼, 가운데 네 마디는 멤버 악기(마림바 · 나일론 기타 · 클라리넷 · 일렉 기타) | 100 | 77.10 | 3400019 | 6.0 |
 
-### 장면용 편곡 8개 (`mood/`, 2026-12-24)
-멤버 테마 네 곡의 `-thin`(피아노만, 고백과 다툼)과 `-warm`(현악을 더함, 화해). 악보와 연주 시각이 원곡과 같아 길이가 표본까지 같고, 게임은 듣던 자리에서 갈아탄다(`src/ui/bgm.ts` `tintBgm`, 언제 바뀌는지는 `scene-tint.ts`). ogg 64 kbps · mp3 96 kbps. 원본 [tracks3.py](../../../07-ideation/bgm-renewal/tracks3.py)(졸업곡 포함).
+### 장면용 편곡 16개 (`mood/`, 2026-12-24)
+생일곡 네 곡의 `-thin`은 자정, `-warm`은 저녁에 쓴다(`src/ui/birthday-sound.ts`). 멤버 테마 네 곡의 `-thin`(피아노만, 고백과 다툼)과 `-warm`(현악을 더함, 화해). 악보와 연주 시각이 원곡과 같아 길이가 표본까지 같고, 게임은 듣던 자리에서 갈아탄다(`src/ui/bgm.ts` `tintBgm`, 언제 바뀌는지는 `scene-tint.ts`). ogg 64 kbps · mp3 96 kbps. 원본 [tracks3.py](../../../07-ideation/bgm-renewal/tracks3.py)(졸업곡 포함).
 
 ### 관객 소리 7개 (`crowd/`, 2026-12-24)
 small · mid · big(공연장 크기) · win(1위 순간) · call(앙코르 박수) · warm(인사) · few(빈자리). 실제 군중 녹음만 겹쳐 만들었고 합성음은 없다. 모두 −16 LUFS, 자리마다의 크기 차이는 `src/ui/crowd-map.ts`. 원본 [crowd.py](../../../07-ideation/bgm-renewal/crowd.py).

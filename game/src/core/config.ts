@@ -268,6 +268,7 @@ export interface ActivityRules {
 export interface NotebookRules {
   skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 10,000점 기준)
   lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
+  teamStaminaBar: number; // TEAM 멤버 화면에서 체력이 산호색이 되는 값 미만
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;
   split: { member: number };

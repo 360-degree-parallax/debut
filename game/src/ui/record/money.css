@@ -1,0 +1,85 @@
+/* DEC-239 회사 통장 · 돈의 흐름. 자리 = 시안 993×459(--x · --y), 글자 = --u(최소 13px). 노치는 시안 여백(72)보다 넓을 때만 안쪽으로 */
+.mn .mn-stage{--il:max(0px,calc(env(safe-area-inset-left) - 100vw * 60 / 993));--ir:max(0px,calc(env(safe-area-inset-right) - 100vw * 60 / 993));
+  --x:calc((100vw - var(--il) - var(--ir)) / 993);position:absolute;inset:0;left:var(--il);right:var(--ir);z-index:1}
+.mn .mn-stage>:is(p,button,div,span){position:absolute}
+.wrap.app .tr .mn p{margin:0}
+.mn .is-up{color:var(--fl-mint)}.mn .is-down{color:#ffb3b3}
+.mn-head{left:calc(var(--x)*58);top:calc(var(--y)*14);display:flex;align-items:center;gap:6px}
+.wrap.app .tr .mn-head h2{font-size:max(18px,calc(var(--u)*26));font-weight:800;text-shadow:0 2px 12px #000;white-space:nowrap}
+.mn-chips{left:50%;top:calc(var(--y)*14);transform:translateX(-50%);display:flex;align-items:center;gap:10px}
+.wrap.app .tr .mn-chips button{display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:0 8px;font-size:13px;color:#fff}
+.mn-chips small{font-size:13px;color:var(--fl-ink-night-2)}
+.mn-period{text-align:right;font-size:max(13px,calc(var(--u)*16));font-weight:700}
+.wrap.app .tr .mn .mn-balance{display:flex;align-items:baseline;gap:calc(var(--u)*6);white-space:nowrap;text-shadow:0 3px 16px #000c}
+.mn-balance b{font:700 max(30px,calc(var(--u)*54))/1.1 var(--font-display);letter-spacing:-.045em;color:#fff}
+.mn-balance small{font-size:max(14px,calc(var(--u)*25));font-weight:800}
+.wrap.app .tr .mn .mn-sum{display:flex;justify-content:flex-end;align-items:baseline;gap:calc(var(--u)*28);white-space:nowrap;font-size:max(13px,calc(var(--u)*16));font-weight:600;color:var(--fl-ink-night-2)}
+.mn-sum b{margin-left:calc(var(--u)*8);font:700 max(16px,calc(var(--u)*24))/1.2 var(--font-display);text-shadow:0 3px 16px #000c}
+
+.mn-card{overflow:hidden;border-radius:calc(var(--u)*20);background:#1b1235;box-shadow:0 0 0 1.4px #ffffff48,0 18px 36px #000a;text-align:left}
+.wrap.app .tr button.mn-card{padding:0;border-radius:calc(var(--u)*20);background:#1b1235;box-shadow:0 0 0 1.4px #ffffff48,0 18px 36px #000a;text-align:left}
+.wrap.app .tr .mn-card.is-main{box-shadow:0 0 0 3px var(--fl-mint),0 0 40px #bafffc50,0 18px 36px #000a}
+.mn-card>i{position:absolute;pointer-events:none}
+.mn-gray{inset:0;filter:grayscale(1) brightness(.36)}
+.mn-color{left:0;right:0;bottom:0;overflow:hidden;container-type:normal}
+.mn-color.is-line{border-top:3px solid var(--fl-mint);box-shadow:0 -6px 26px #bafffc60}
+/* 색 그림은 칸 전체 크기 그대로(아래 맞춤) */
+.mn-color>i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--y)*242)}
+.mn-scrim{inset:44% 0 0;background:linear-gradient(transparent,#120c24f4 66%)}
+.mn-name,.mn-price,.mn-more{position:absolute;white-space:nowrap;text-shadow:0 2px 8px #000}
+.mn-name{left:calc(var(--u)*16);bottom:calc(var(--y)*42);font-size:max(14px,calc(var(--u)*20));font-weight:800;letter-spacing:-.04em}
+.mn-name.is-up{bottom:max(calc(var(--y)*54),54px)}
+.mn-price{left:calc(var(--u)*16);bottom:calc(var(--y)*14);font:700 max(13px,calc(var(--u)*19))/1.3 var(--font-display),var(--font-ko)}
+.mn-price.is-up{bottom:max(calc(var(--y)*20),20px)}
+.mn-price.is-mint{color:var(--fl-mint)}
+.mn-price small{display:block;position:absolute;left:0;bottom:100%;font:600 13px/1.2 var(--font-ko);color:var(--fl-ink-night-2)}
+/* 잔고 조건 글은 값 옆에 — 이름과 겹치지 않게 이름을 올림 */
+.mn-card[data-shop=company] .mn-name{bottom:max(calc(var(--y)*60),52px)}
+.mn-more{right:calc(var(--u)*14);bottom:calc(var(--y)*15);font-size:max(13px,calc(var(--u)*15));font-weight:700;color:#d5c9ea}
+.wrap.app .tr button.mn-open{position:absolute;right:calc(var(--u)*12);bottom:calc(var(--y)*12);min-width:max(48px,calc(var(--u)*66));min-height:44px;padding:0 calc(var(--u)*15);border-radius:calc(var(--u)*12);background:linear-gradient(100deg,#7142ca,#9a5cf0);box-shadow:0 0 0 1.4px var(--fl-mint);font-size:max(14px,calc(var(--u)*16));font-weight:800}
+.wrap.app .tr .mn .mn-fixed{font-size:max(13px,calc(var(--u)*17));font-weight:600;color:#efe6ff;white-space:nowrap;line-height:1.36}
+.wrap.app .tr .mn button.mn-link{position:absolute;text-align:right;white-space:nowrap;font-size:max(13px,calc(var(--u)*17));font-weight:700}
+
+.mn-views{left:calc(var(--x)*420);transform:translateX(-30%);top:calc(var(--y)*14);display:flex}
+.wrap.app .tr .mn-views button{min-width:64px;padding:0;color:#fff}
+.mn-views span{display:grid;place-items:center;height:32px;padding:0 12px;background:#1b1235e8;box-shadow:inset 0 0 0 1.1px #ffffff48;font-size:max(13px,calc(var(--u)*15));font-weight:700;white-space:nowrap}
+.mn-views button:first-child span{border-radius:12px 0 0 12px}.mn-views button:last-child span{border-radius:0 12px 12px 0}
+.mn-views button[aria-pressed=true] span{background:#7142ca;box-shadow:inset 0 0 0 2px var(--fl-mint)}
+.mn-months{right:calc(var(--x)*58);top:calc(var(--y)*14);display:flex;align-items:center;gap:4px}
+.mn-months b{display:flex;flex-direction:column;align-items:center;font-size:max(14px,calc(var(--u)*18));white-space:nowrap;line-height:1.25}
+.mn-months small{font-size:13px;font-weight:600;color:var(--fl-ink-night-2)}
+.wrap.app .tr .mn-months button{width:44px;min-width:44px;font-size:22px;color:var(--fl-mint)}
+.wrap.app .tr .mn-months button:disabled{color:#ffffff50;cursor:default}
+.mn-bands{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mn-bands .mn-plan{fill:none;stroke:#ffb3b3;stroke-width:6;stroke-dasharray:8 9}
+.wrap.app .tr .mn .mn-flow-line{transform:translateY(-50%);display:flex;flex-direction:column;line-height:1.2;white-space:nowrap;text-shadow:0 2px 12px #000;pointer-events:none}
+.mn-flow-line span{font-size:max(13px,calc(var(--u)*17));font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.mn-flow-line b{font:700 max(15px,calc(var(--u)*21))/1.2 var(--font-display),var(--font-ko)}
+.mn-flow-line.is-in{text-align:right}
+.mn-now{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:calc(var(--u)*26);background:linear-gradient(160deg,#7142ca,#36235d);box-shadow:0 0 0 2px var(--fl-mint),0 0 70px #9b7bf0b0}
+.mn-now span{font-size:max(13px,calc(var(--u)*16));font-weight:700;color:#e9ddff}
+.mn-now b{font:700 calc(var(--x)*250/var(--n))/1.24 var(--font-display);letter-spacing:-.06em;white-space:nowrap}
+.mn-now small{font-size:max(13px,calc(var(--u)*18));font-weight:800}
+.wrap.app .tr .mn .mn-nothing{text-align:center;font-size:max(13px,calc(var(--u)*17));color:var(--fl-ink-night-2)}
+
+.mn-days{position:absolute;inset:0;z-index:6;background:#120c24;display:flex;flex-direction:column;
+  padding:calc(var(--y)*14) max(calc(var(--x)*72),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(calc(var(--x)*72),env(safe-area-inset-left))}
+.mn-days-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.wrap.app .tr .mn-days h3{font-size:max(17px,calc(var(--u)*22));font-weight:800}
+.wrap.app .tr .mn-days .mn-close{min-width:56px;color:var(--fl-mint);font-weight:700}
+.mn-days-body{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-content:start;font-size:max(13px,calc(var(--u)*15))}
+.wrap.app .tr .mn-days .tr-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.mn-days summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.wrap.app .tr .mn button.mn-link.is-mid{text-align:center}
+.wrap.app .tr .mn .mn-net{text-align:center;font-size:max(13px,calc(var(--u)*15));font-weight:700}
+.wrap.app .tr .mn-days h4{font-size:max(15px,calc(var(--u)*18));font-weight:800;margin:4px 0}
+.mn-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.wrap.app .tr .mn-go button{padding:0 14px;border-radius:12px;background:#1b1235;box-shadow:inset 0 0 0 1.4px var(--fl-mint);font-weight:700}
+/* 앱 공통 section 칸 모양을 벗김(어두운 판 위 흰 칸 방지) */
+.wrap.app main.tabbed .tr .mn-days section,.wrap.app .tr .mn-days section{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;color:#fff;min-width:0}
+.wrap.app .tr .mn-days :is(p,summary,h4,span,b){color:inherit}
+.wrap.app .tr .mn-days .tr-muted{color:var(--fl-ink-night-2)}
+.wrap.app .tr .mn-days .is-up{color:var(--fl-mint)}.wrap.app .tr .mn-days .is-down{color:#ffb3b3}
+.wrap.app .tr .mn-go button{color:#fff}
+/* 좁은 가로(568): 회사 칸의 「더」 글이 값과 겹치지 않게 위로 */
+@media (max-width:700px){.wrap.app .tr .mn-card[data-shop=company] .mn-more{top:8px;bottom:auto;right:8px;padding:2px 6px;border-radius:8px;background:#120c24d8}}

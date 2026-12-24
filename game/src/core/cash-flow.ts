@@ -2,13 +2,14 @@ import type {GameState} from './model';
 import type {Rules} from './config';
 import {dayJobs} from './week-grid';
 import {jobCost} from './studio';
+import {cashRows} from './ledger';
 
 export function cashFlow(s:GameState,R:Rules){
  const monday=s.day-s.day%7;
- const events=s.cashHistory??s.dailyCash?.entries.map(e=>({...e,day:s.dailyCash!.day}))??[];
+ const events=cashRows(s,monday-21,s.day);
  const weeks=Array.from({length:4},(_,i)=>{
    const start=monday-i*7;
-   const rows=events.filter(e=>e.day>=start&&e.day<start+7&&e.day<=s.day);
+   const rows=events.filter(e=>e.day>=start&&e.day<start+7);
    const income=rows.reduce((n,e)=>n+Math.max(0,e.by),0);
    const spent=rows.reduce((n,e)=>n+Math.max(0,-e.by),0);
    return {start,rows,income,spent,net:income-spent};

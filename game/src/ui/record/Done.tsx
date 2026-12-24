@@ -15,7 +15,7 @@ export function Done({s,got,more,next,wall}:{s:GameState;got:Earned;more:boolean
     <div class="tr-done-side" style={at(692,62,286)}>
     <h2>{fill(T.done.title,{이름:nameOf(s,got.member)})}</h2>
     <p class="tr-done-sub">{got.stage==='eval1'?T.done.sub:''}</p>
-    <div class="tr-done-card"><i style={{background:art}}/><p><b>{T.done.wall}</b><small>{T.done.home}</small></p></div>
+    <div class="tr-done-card"><i style={{background:art}}/><p><b>{T.done.wall}</b></p></div>
     </div>
     <button type="button" class="tr-btn" data-done-next style={{...at(692,0,112),top:'auto',bottom:'calc(var(--y)*27)'}} onClick={next}>{more?T.done.next:T.done.other}</button>
     <button type="button" class="tr-btn is-go" data-done-wall style={{...at(816,0,142),top:'auto',bottom:'calc(var(--y)*27)'}} onClick={wall}>{T.done.go}</button>
