@@ -106,38 +106,6 @@
 .wrap.app.tab-today:has(.wf-cards,.wf-sub) .wf-pad>.act-head .act-phase{background:#2b1a58;border-color:var(--fl-mint)}
 .wrap.app:has(.wf-cards) .pickhead{background:transparent;border-color:#ffffff22}
 .wrap.app:has(.wf-cards) .pickhead :is(h2,.pickback){color:#fff;background:none;border-color:#ffffff22}
-.wrap.app .wf-cards{--t-surface:#1b1235;--t-surface-2:#241747;--t-bg:#120c24;--t-text:#fff;--t-text-2:#d5c9ea;--t-muted:#b4a6d6;--t-line:#ffffff2e;--t-line-strong:#ffffff45;--t-accent:var(--fl-mint);--t-accent-ink:#120c24;font-family:var(--px-ui-font)}
-.wrap.app .wf-cards .fchip span{border-color:#ffffff45;color:#d5c9ea;background:none}
-.wrap.app .wf-cards .fchip.on span{background:none;border-color:transparent;border-radius:0;color:#fff;box-shadow:inset 0 -2px 0 var(--fl-mint)}
-.wrap.app .wf-cards .cboard .wcard{border:0;border-radius:0;background:#1b1235;color:#fff;box-shadow:inset 0 -1px 0 #b9a2f0}
-.wrap.app .wf-cards .cboard .wcard.on{box-shadow:inset 0 0 0 2px var(--fl-mint)}
-.wrap.app .wf-cards .wc-top{height:auto;min-height:112px;grid-column:1;grid-row:1/span 9}
-/* 낮은 화면: 그림은 왼쪽에 크게, 글과 값은 오른쪽(한눈에 보이게) */
-.wrap.app .wf-cards .cboard .wcard{display:grid;grid-template-columns:42% minmax(0,1fr);grid-auto-rows:min-content;align-content:start;column-gap:0;row-gap:2px;padding:0;min-height:112px}
-.wrap.app .wf-cards .cboard .wcard>:not(.wc-top){grid-column:2}
-.wrap.app .wf-cards .cboard .wcard>.wc-title{padding-top:6px;min-height:0}
-.wrap.app .wf-cards :is(.wc-big,.wc-sub){min-height:0}
-.wrap.app .wf-cards .fchips{margin:0}
-.wrap.app .wf-cards .wc-art img{object-position:50% 18%}
-.wrap.app .wf-cards :is(.wc-num,.wc-big small){color:var(--fl-mint)}
-.wrap.app .wf-cards .wc-big small.wc-none{color:#d5c9ea}
-.wrap.app .wf-cards .choices li{background:none;border:0;box-shadow:none}
-.wrap.app .wf-cards .choices button.choice{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff}
-.wrap.app .wf-cards .choices button.choice *{color:#d5c9ea}
-.wrap.app .wf-cards .choices button.choice .c-label{color:#fff}
-.wrap.app .wf-cards .mainbar button.mainbtn{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
-/* 낮은 화면의 카드 고르기: 그림은 얼굴이 보이는 비율(약 4:3)로, 윗줄을 줄여 두 줄이 되도록 */
-@media (max-height:480px){
-  .wrap.app .wf-cards .cboard .wcard{grid-template-columns:104px minmax(0,1fr);min-height:76px;row-gap:0}
-  .wrap.app .wf-cards .wc-top{min-height:76px;overflow:hidden}
-  .wrap.app .wf-cards .wc-top .wc-art,.wrap.app .wf-cards .wc-top .wc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .wrap.app .wf-cards .cboard .wcard>.wc-title{padding-top:2px}
-  .wrap.app .wf-cards .wc-num{font-size:18px;line-height:1.15}
-  .wrap.app .wf-cards .cboard .wcards{gap:5px}
-  .wrap.app .wf-cards .pickhead{min-height:44px;padding-block:0;margin:0}
-  .wrap.app .wf-cards .cboard{margin:0;gap:2px}
-  .wrap.app .wf-cards .wc-top .wc-kind{max-width:calc(100% - 6px);padding-inline:5px;left:3px}
-}
 /* 진행 화면의 순위 보기도 밑줄 단추 */
 .wrap.app .arc .sd-open{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff;font-family:var(--px-ui-font);font-size:15.5px}
 /* 작은 글 단추도 844에서 13px 이상 */
@@ -145,3 +113,72 @@
 @container (max-width:800px){.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:16.5px}}
 @media (max-width:800px){.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:16.5px}}
 @media (max-width:800px){.wrap.app .arc .sd-open{font-size:16.5px}}
+
+/* ── DEC-308 오늘 할 일 고르기: 카드 세 장 ── */
+.wrap.app .arc button.arc-card{border-radius:0;background:#1d1440;box-shadow:0 0 0 1px #8f7bb8,0 16px 36px #0d0819}
+.wrap.app .arc button.arc-card.on{box-shadow:0 0 0 2px #fff,0 0 46px #8a55f2}
+.wrap.app .arc button.arc-card:focus-visible{outline:2px solid var(--fl-mint);outline-offset:3px}
+.arc-card>.pick-pic{position:absolute;inset:0;background-repeat:no-repeat;overflow:hidden}
+.arc-card>.pick-pic::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#120c24f5 26%,#120c2400 64%)}
+.wrap.app .arc .arc-card .t{top:auto;justify-content:flex-end;gap:calc(2 * var(--u));padding-bottom:calc(10 * var(--u));overflow:visible}
+.wrap.app .arc .arc-card .n{font-size:max(var(--min),calc(18 * var(--u)));line-height:1.25}
+.wrap.app .arc .arc-card .who{font-size:max(var(--min),calc(15 * var(--u)));color:#e6dcf7;font-weight:600;max-width:100%}
+.wrap.app .arc .arc-card .g{font-size:max(var(--min),calc(18 * var(--u)))}
+.arc-pickq{position:absolute;z-index:8;display:grid;gap:calc(8 * var(--u));justify-items:start;color:#fff;text-shadow:0 2px 12px #120c24,0 0 6px #120c24}
+.wrap.app .arc .arc-pickq .arc-ask{position:static;width:auto;white-space:normal;word-break:keep-all;font-size:max(var(--min),calc(25 * var(--u)))}
+.arc-pickq .arc-why{margin:0;font-size:max(var(--min),calc(16 * var(--u)));line-height:1.45;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arc-pickacts{position:absolute;z-index:10;display:flex;gap:calc(10 * var(--u));align-items:stretch;justify-content:flex-end}
+/* 오후: 왼쪽 칸은 가르는 선이 아래로 올수록 좁아져 단추를 촘촘히 */
+.arc-pickacts.l{justify-content:flex-start;gap:calc(4 * var(--u))}
+.wrap.app .arc .arc-pickacts.l>button{padding-inline:calc(6 * var(--u));letter-spacing:-.5px}
+.wrap.app .arc .arc-pickacts>button{position:static;min-height:44px;white-space:nowrap;padding-inline:calc(10 * var(--u));font-size:max(var(--min),calc(16 * var(--u)))}
+.wrap.app .arc .arc-pickacts>.arc-go{min-width:0;flex:0 1 auto;padding-inline:calc(18 * var(--u))}
+.wrap.app .arc .arc-pickacts>.arc-chip{background:var(--px-btn-art);color:#fff;border:0;border-radius:0}
+.wrap.app .arc button.arc-empty.small{display:flex;gap:8px;align-items:center}
+.wrap.app .arc .arc-empty.small time{font-size:max(var(--min),calc(16 * var(--u)))}
+.wrap.app .arc .arc-empty.small b{font-size:max(var(--min),calc(17 * var(--u)));border-bottom-width:1px}
+
+/* ── DEC-308 전체 목록 ── */
+.wrap.app.tab-today:has(.wf-cards)>header.hm-head,.wrap.app:has(.wf-cards) .wf-pad:has(>.act-head),.wrap.app:has(.wf-cards) .mtabs{display:none}
+.wrap.app:has(.wf-cards) :is(main.tabbed,.pane-today,.scene.wf2){padding:0;margin:0;height:100dvh;max-height:100dvh;overflow:hidden;background:#140c2a}
+.wrap.app .wf-cards{position:relative;display:flex;flex-direction:column;height:100dvh;padding:0;font-family:var(--px-ui-font);color:#fff;
+  background:radial-gradient(70% 45% at 50% 0,#5b3d9a,transparent),radial-gradient(40% 40% at 90% 4%,#57285c,transparent),linear-gradient(#2a1b52,#140c2a 70%)}
+.wrap.app .wf-cards>.pickhead{flex:none;margin:0;padding:6px 16px;min-height:56px;background:none;border:0}
+.wrap.app .wf-cards>.pickhead :is(h2,.pickback){color:#fff;background:none;border:0;font-size:max(17px,2.4vw)}
+.wrap.app .wf-cards>.wf-pad{flex:1;min-height:0;overflow-y:auto;background:none;padding:4px 3.1% 8px;display:block}
+.wrap.app .wf-cards .fchips{position:absolute;top:8px;right:16px;margin:0;gap:14px;z-index:2}
+.wrap.app .wf-cards .fchip{min-width:44px}
+.wrap.app .wf-cards .fchip span{border:0;border-radius:0;background:none;color:#b9a9dd;padding:6px 2px;font-size:max(15px,1.6vw)}
+.wrap.app .wf-cards .fchip.on span{color:#fff;font-weight:var(--px-w-strong);box-shadow:inset 0 -2px 0 #b9a2f0}
+.wrap.app .wf-cards .cboard{margin:0;gap:6px}
+.wrap.app .wf-cards .cboard .wcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:8px 12px;margin:0;padding:0;list-style:none;overflow:visible}
+.wrap.app .wf-cards .cboard .wcard{display:flex;flex-direction:row;align-items:stretch;gap:0;width:100%;height:100%;min-height:80px;padding:0;border:0;border-radius:0;overflow:hidden;text-align:left;color:#fff;filter:none;opacity:1;
+  background:linear-gradient(90deg,#2b1f58c0,#2b1f5840);box-shadow:inset 0 -1px 0 #6d59a8}
+.wrap.app .wf-cards .cboard .wcard.on{background:linear-gradient(90deg,#8a50f0d0,#7a3fe070 60%,#7a3fe020);box-shadow:inset 0 -2px 0 #fff}
+.wrap.app .wf-cards .cboard .wcard::after{display:none}
+.wrap.app .wf-cards .wc-top{position:relative;flex:none;width:clamp(104px,15vw,150px);height:auto;min-height:80px}
+.wrap.app .wf-cards .wc-top .pick-pic{position:absolute;inset:0;background-repeat:no-repeat;overflow:hidden;container-type:size}
+.wrap.app .wf-cards .wc-body{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;flex:1;padding:6px 12px}
+.wrap.app .wf-cards .wc-head{display:flex;gap:6px;align-items:center;min-width:0}
+.wrap.app .wf-cards .wc-title{font-size:max(15.5px,1.8vw);line-height:1.25;min-height:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.app .wf-cards .wc-why{font-size:max(15.5px,1.5vw);color:#d5c9ea;line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wrap.app .wf-cards .wcard.on .wc-why{color:#fff}
+.wrap.app .wf-cards .wc-big{display:flex;flex-direction:row;flex-wrap:wrap;gap:0 10px;align-items:center;font-size:max(15.5px,1.6vw);line-height:1.3;padding:0;min-height:0}
+.wrap.app .wf-cards .wc-num{font-size:inherit;color:var(--fl-mint);font-weight:var(--px-w-strong)}
+.wrap.app .wf-cards .wc-num.pink{color:var(--fl-pink)}
+.wrap.app .wf-cards .wc-gut{padding:0;font-size:max(15.5px,1.3vw)}
+.wrap.app .wf-cards .wc-gut *{color:#d5c9ea}
+.wrap.app .wf-cards .wc-detail{position:absolute;left:3.1%;right:3.1%;bottom:70px;z-index:6;max-height:65%;overflow:auto;margin:0;border:0;border-radius:0;background:#1b1235f8;box-shadow:inset 0 -2px 0 #b9a2f0,0 12px 40px #000c;color:#fff}
+.wrap.app .wf-cards .wc-detail *{color:inherit}
+.wrap.app .wf-cards .wc-dclose{min-height:44px;border:0;border-radius:0;background:var(--px-btn-art)}
+.wrap.app .wf-cards .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:8px 0 0;padding:0}
+.wrap.app .wf-cards .choices li{background:none;border:0;box-shadow:none;margin:0}
+.wrap.app .wf-cards .choices button.choice{width:100%;height:100%;min-height:52px;border:0;border-radius:0!important;box-shadow:inset 0 -1px 0 #6d59a8;background:linear-gradient(90deg,#2b1f58c0,#2b1f5840);color:#fff}
+.wrap.app .wf-cards .choices button.choice:disabled{opacity:.6}
+.wrap.app .wf-cards .choices button.choice *{color:#d5c9ea}
+.wrap.app .wf-cards .choices button.choice .c-label{color:#fff}
+.wrap.app .wf-cards>.mainbar{flex:none;position:static;margin:0;padding:4px 3.1% max(4px,env(safe-area-inset-bottom));display:flex;justify-content:flex-end;background:none}
+.wrap.app .wf-cards>.mainbar button.mainbtn{width:min(300px,100%);height:56px;min-height:56px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
+.wrap.app .wf-cards .wc-detail :is(span,p,b){font-size:max(15.5px,1.4vw)}
+.wrap.app .wf-cards .wc-detail :is(li,[class*=chip]){background:#33256a;border-color:#8570c4}
+.wrap.app .wf-cards .choices *{border-radius:0!important}

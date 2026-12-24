@@ -4,8 +4,9 @@
 import { MemberScreen, standing, type Standing } from './member-art';
 import { People } from './People';
 import { sides as sidesClip, stand, type Stand } from './day-arc-stand';
-import { PxCells, PxFace, dotTile } from './pixel';
+import { PxCells, PxFace, dotTile, TILES } from './pixel';
 import { RunFaces } from './day-grow';
+import { HAND_DATA } from '../core/hand';
 import { slotGain } from './sun-home-view';
 import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
@@ -175,7 +176,7 @@ const who = (s: GameState, task: string, members: string[]): string => {
   return ids.map((id) => s.members.find((m) => m.id === id)?.name.slice(1) ?? '').join(' · ');
 };
 /** 지금 공개된 말 · 값만: 오르는 것 한 줄. */
-function gainOf(s: GameState, pv: TaskPreview | null, task: string, members: string[]): { text: string; value: string; rest: boolean } | null {
+export function gainOf(s: GameState, pv: TaskPreview | null, task: string, members: string[]): { text: string; value: string; rest: boolean } | null {
   const g = bigGain(pv, R, { skill: '' }, FX);
   if (!g || !pv) return null;
   const word = g.label || pv.grows.map((k) => SKILL_LABEL[k]).join(' · ');
@@ -225,6 +226,7 @@ export function ArcHome(p: ArcHomeProps) {
   const mirrored = choosing === 'pm';
   const split = freeSlots.length === 0 ? 650 : choosing === 'pm' || (!choosing && !freeSlots.includes('am')) ? W - 572 : 572;
 
+  const [sel, setSel] = useState('');
   const go = () => { if (started.current) return; started.current = true; p.onStart(); setTimeout(() => { started.current = false; }, 500); };
   const press = () => { const q = askSlots(s, ways); if (q.length) setAsking(q); else go(); };
 
@@ -281,19 +283,30 @@ export function ArcHome(p: ArcHomeProps) {
     if (x.kind === 'empty') return { src: roomArt(), shade: 'room' };
     return { src: taskArt(s, x.order?.task, x.order?.approach, x.order?.members, s.hand?.slots[id]?.type === 'fixed'), shade: 'bot' };
   };
+  const cards = choosing && !solo ? rows.slice(0, 3) : [];
+  const picked0 = cards.find((r) => r.uid === sel) ?? cards[0];
+  /** DEC-308: 카드를 고르는 중 = 카드는 한쪽, 질문 · 까닭 · 단추는 가르는 선의 다른 쪽 */
+  const asking0 = cards.length > 0;
+  const qx = mirrored ? 28 : 606;
+  const filledOther = asking0 && plans.some((x) => x.slot !== choosing && x.kind !== 'empty');
   /** 그 칸 글의 첫 줄 높이(아래 side와 같은 값) */
   const textY = (id: SlotId): number => {
     const show = !!showOf(s, id), o = slot(id).order;
-    if (mirrored && id === 'am') return 180;
+    if (asking0) return mirrored ? 250 : 240;
     if (show) return 166;
     const canWay = !!o && (s.hand!.slots[id]?.type === 'fixed' ? ways(o.task) > 1 : !!p.links.find((l) => l.key === `ap-${id}`));
-    return id === 'pm' && !mirrored && !solo && (split === 650 || canWay) ? 196 : 236;
+    return id === 'pm' && !solo && (split === 650 || canWay) ? 196 : 236;
   };
   const arts = new Map(sides.map((v) => [v.id, panelArt(v.id)]));
   const stands = new Map(sides.flatMap((v) => {
     const list = arts.get(v.id)!.src.people;
-    // 혼자면 칸 오른쪽에 서고 글은 그대로 왼쪽(칩이 좁아지지 않게)
-    return list ? [[v.id, { list, at: stand(list.length, v.a, v.b, textY(v.id), list.length === 1 || (v.id === 'pm' && !solo)) }] as const] : [];
+    if (!list) return [];
+    const n = list.length;
+    // 고르는 중: 글을 비켜 칸 오른쪽 끝에 섬
+    const at = asking0 && n > 1 ? stand(n, mirrored ? 270 : 800, mirrored ? v.b + 40 : W + 30, 190, false, false)
+      // 혼자면 칸 오른쪽에 서고 글은 그대로 왼쪽(칩이 좁아지지 않게)
+      : stand(n, v.a, v.b, textY(v.id), n === 1 || (v.id === 'pm' && !solo));
+    return [[v.id, { list, at }] as const];
   }));
   const side = ({ id, x: x0, a, b }: { id: SlotId; x: number; a: number; b: number }) => {
     const pl = slot(id), time = slotTime(s, R, id);
@@ -302,7 +315,7 @@ export function ArcHome(p: ArcHomeProps) {
     if (pl.kind === 'empty') {
       if (choosing === id) return null;
       return <div class="arc-side" key={id}>
-        <button type="button" class="arc-empty tile empty" data-slot={id} style={at(x, 236)} onClick={() => setPicked(id)}><time>{time}</time><b>{fill(T.pick, { 칸: SLOT_NAME[id] })}</b></button>
+        <button type="button" class={'arc-empty tile empty' + (asking0 ? ' small' : '')} data-slot={id} style={asking0 ? at(qx, 270) : at(x, 236)} onClick={() => setPicked(id)}><time>{time}</time><b>{fill(T.pick, { 칸: SLOT_NAME[id] })}</b></button>
       </div>;
     }
     const o = pl.order!, fixed = s.hand!.slots[id];
@@ -314,8 +327,8 @@ export function ArcHome(p: ArcHomeProps) {
     const canWay = isFixed ? ways(o.task) > 1 : !!p.links.find((l) => l.key === `ap-${id}`);
     const right = id === 'pm' && !mirrored && !solo; // 오른쪽 아래는 시작 버튼 자리
     const high = right && (split === 650 || canWay);
-    const y = mirrored && id === 'am' ? 180 : show ? 166 : high ? 196 : 236;
-    const chipY = mirrored && id === 'am' ? 290 : high ? 298 : 342;
+    const y = asking0 ? (mirrored ? 250 : 240) : show ? 166 : high ? 196 : 236;
+    const chipY = asking0 ? (show ? 318 : 304) : high ? 298 : 342;
     const combo = id === 'pm' && pl.combo ? raisingText(pl.combo.labelKey) : undefined;
     return <div class={`arc-side ${grown === id ? 'grow' : ''} ${right ? 'r' : ''}`} key={id} onClick={() => setGrown(null)}>
       <button type="button" class={`arc-hit tile filled ${pl.locked ? 'locked' : ''}`} data-slot={id} style={{ left: px(x), top: py(y), width: px(Math.min(b - x, 360)), height: py(chipY - y - 6) }}
@@ -331,12 +344,14 @@ export function ArcHome(p: ArcHomeProps) {
     </div>;
   };
 
-  const cards = choosing && !solo ? rows.slice(0, 3) : [];
   const off = mirrored ? W - 572 : 0;
   const POS = [[26, 136, -4, 164], [192, 126, 0, 156], [358, 136, 4, 164]] as const;
   const others = choosing ? Math.max(0, rows.length - cards.length) : 0;
 
-  return <MemberScreen.Provider value="home"><div class="arc wf-home" data-arc="home" data-home="a">
+  const putLabel = choosing ? fill(HAND_DATA.home.putIn, { 칸: SLOT_NAME[choosing] }) : '';
+  const moreButton = choosing && <button type="button" class={'arc-chip arc-more' + (asking0 ? '' : ' alone')} style={asking0 ? undefined : at(off + (solo ? 30 : 40), solo ? 140 : 82)} data-more onClick={() => p.onMore(choosing)}>
+    {others > 0 ? fill(T.more, { n: String(others) }) : T.moreNone}</button>;
+  return <MemberScreen.Provider value="home"><div class={'arc wf-home' + (asking0 ? ' picking' : '')} data-arc="home" data-home="a">
     <div class="arc-canvas">
       <Back sky={skyOf(showSlot && amHour < 8 ? 6 : now)} stars={amHour < 7} orb={orbX} ray white={orbX}
         men={sides.map((v) => { const m = stands.get(v.id); return m && <Men key={v.id} a={v.a} b={v.b} slant={96} {...m} />; })}
@@ -354,27 +369,32 @@ export function ArcHome(p: ArcHomeProps) {
       <Menu />
       {p.tutorial && <div class="arc-tut">{p.tutorial}</div>}
       {sides.map(side)}
-      {cards.length > 0 && !p.tutorial && <h2 class="arc-ask" style={at(off + 278, 86)}>{fill(T.choose, { 칸: SLOT_NAME[choosing!] })}</h2>}
+      {asking0 && !p.tutorial && <div class="arc-pickq" style={{ left: px(qx), top: py(mirrored ? 176 : filledOther ? 122 : 156), maxWidth: px(mirrored ? (filledOther ? 262 : 380) : filledOther ? 220 : 360) }}>
+        <h2 class="arc-ask">{fill(T.choose, { 칸: SLOT_NAME[choosing!] })}</h2>
+        <p class="arc-why" aria-live="polite">{whyOf(s, picked0!, choosing!)}</p>
+      </div>}
       {cards.map((r, i) => {
         const [x, y, rot, w] = POS[i]!;
-        const src = taskArt(s, r.task, r.approach, r.ids);
         const gain = gainOf(s, r.pv, r.task, r.members);
-        const why = whyOf(s, r, choosing!);
-        return <button type="button" key={r.uid} class="arc-card tile empty" data-slot={choosing!} data-card={r.uid} data-task={r.task}
-          style={{ left: px(off + x), top: py(y), width: px(w), height: py(266), '--rot': `${rot}deg`, '--arc-art': src.img, '--arc-pos': src.card.pos, '--arc-size': src.card.size, zIndex: i === 1 ? 9 : 8 }}
-          onClick={() => { setGrown(choosing); p.onPlace(choosing!, r.uid); }}>
-          {src.people && <span class="arc-card-men" aria-hidden="true"><People list={src.people} spots={cardSpots(src.people.length, w)} w={w} h={266} /></span>}
+        return <button type="button" key={r.uid} class={'arc-card tile empty' + (r === picked0 ? ' on' : '')} aria-pressed={r === picked0} data-slot={choosing!} data-card={r.uid} data-task={r.task}
+          style={{ left: px(off + x), top: py(y), width: px(w), height: py(CARD_H), '--rot': `${rot}deg`, zIndex: r === picked0 ? 10 : i === 1 ? 9 : 8 }}
+          onClick={() => setSel(r.uid)}>
+          <PickPic s={s} r={r} w={w} h={CARD_H} spots={cardSpots} />
           <span class="t">
             <b class="n">{r.title}</b>
-            {gain ? <b class={`g ${gain.rest ? 'pink' : ''}`}>{gain.text} {gain.value}</b> : <b class="g">{r.who}</b>}
-            <span class="w">{why}</span>
+            {gain ? <><span class="who">{gain.text}</span><b class={`g ${gain.rest ? 'pink' : ''}`}>{gain.value}</b></> : <b class="g">{r.who}</b>}
           </span>
         </button>;
       })}
       {choosing && !solo && !rows.length && <p class="arc-none" style={at(off + 120, 210)}>{T.moreNone}</p>}
-      {choosing && <button type="button" class="arc-chip arc-more" style={at(off + (solo ? 30 : 40), solo ? 140 : 82)} data-more onClick={() => p.onMore(choosing)}>
-        {others > 0 ? fill(T.more, { n: String(others) }) : T.moreNone}</button>}
-      <button type="button" class="arc-go" style={mirrored ? at(25, 350) : { top: py(350), right: px(25) }} data-arc-start onClick={press}>{startLabel}</button>
+      {asking0 ? <div class={'arc-pickacts' + (mirrored ? ' l' : ' r')} style={{ top: py(352), ...(mirrored ? { left: px(12), width: px(312) } : { left: px(590), right: px(18) }) }}>
+        {moreButton}
+        <button type="button" class="arc-go" data-arc-put onClick={() => { setGrown(choosing); setSel(''); p.onPlace(choosing!, picked0!.uid); }}>{putLabel}</button>
+        <button type="button" class="arc-chip arc-start" data-arc-start onClick={press}>{startLabel}</button>
+      </div> : <>
+        {moreButton}
+        <button type="button" class="arc-go" style={mirrored ? at(25, 350) : { top: py(350), right: px(25) }} data-arc-start onClick={press}>{startLabel}</button>
+      </>}
     </div>
     {asking && <Departure s={s} run={run} slot={asking[0]!} back={() => setAsking(null)} pick={(id) => {
       const at0 = asking[0]!;
@@ -399,14 +419,24 @@ export function ArcHome(p: ArcHomeProps) {
   </div></MemberScreen.Provider>;
 }
 
-/** 손패 카드(w×266) 위쪽 그림 자리에 n명 */
+const CARD_H = 258;
+/** 손패 카드(w×CARD_H) 위쪽 그림 자리에 n명 */
 const cardSpots = (n: number, w: number) => Array.from({ length: n }, (_, i) => {
-  const face = [96, 64, 46, 40][Math.min(n, 4) - 1]!;
-  return { x: w * (i + .5) / n, head: 112 - face, face };
+  const face = [98, 72, 56, 46][Math.min(n, 4) - 1]!;
+  return { x: w * (i + .5) / n, head: n === 1 ? 40 : 112 - face, face };
 });
 
+/** 고르기 그림(DEC-308): 혼자면 멤버 색 바탕, 여럿이면 장소 위에 새 그림. */
+export function PickPic({ s, r, w, h, spots }: { s: GameState; r: CardRow; w: number; h: number; spots: (n: number, w: number) => { x: number; head: number; face: number }[] }) {
+  const src = taskArt(s, r.task, r.approach, r.ids);
+  const one = src.people?.length === 1 ? TILES[r.ids[0]!] : undefined;
+  return <span class="pick-pic" aria-hidden="true" style={one ? { background: `linear-gradient(${one[0]},${one[1]})` } : { backgroundImage: src.img, backgroundPosition: src.card.pos, backgroundSize: src.card.size }}>
+    {src.people && <People list={src.people} spots={spots(src.people.length, w)} w={w} h={h} />}
+  </span>;
+}
+
 /** 카드의 까닭 한 줄: 오늘 회사 일정에서 쓰는 실력이면 그 말, 아니면 카드의 까닭. */
-function whyOf(s: GameState, r: CardRow, slot: SlotId): string {
+export function whyOf(s: GameState, r: CardRow, slot: SlotId): string {
   const other = s.hand?.slots[slot === 'am' ? 'pm' : 'am'];
   if (other?.type === 'fixed' && r.pv?.grows.length) {
     const skill = (taskDef(other.task)?.act as ActMeta | undefined)?.albumBy;
