@@ -46,7 +46,7 @@ import { requestShell } from './shell-nav';
 import { colorOf } from './WeekBlocks';
 import type { CardRow } from './CardBoard';
 import {
-  ARC_TEXT as T, H, W, askSlots, ay, clockOf, dome, hourOf, px, py, runHour, showOf, skyOf, slotTime, topLine, tx, pxCut, pxRoad, type Sky,
+  ARC_TEXT as T, H, W, askSlots, ay, clockOf, dome, hourOf, px, py, runHour, showOf, skyOf, slotTime, topLine, tx, cutPath, roadPath, type Sky,
 } from './day-arc-view';
 import './day-arc.css';
 import './day-px.css';
@@ -120,7 +120,7 @@ function cloudArt(w: number, h: number, c: string): string {
 const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, y: 6 + (i * 71) % 114, r: .8 + (i * 7 % 15) / 10, o: .4 + (i * 11 % 6) / 10 }));
 
 /** 길 위(하늘)만 남기는 자르기 */
-const SKY_CLIP = `polygon(0% 0%,100% 0%,${Array.from({ length: 41 }, (_, i) => { const x = W * (40 - i) / 40; return `${px(x)} ${py(ay(x) - 3)}`; }).join(',')})`;
+const SKY_CLIP = `polygon(0% 0%,100% 0%,${Array.from({ length: 81 }, (_, i) => { const x = W * (80 - i) / 80; return `${px(x)} ${py(ay(x))}`; }).join(',')})`;
 export function Panel({ a, b, slant, src, shade, cls }: { a: number; b: number; slant: number; src: Art; shade: 'bot' | 'room' | 'side' | 'lead' | 'night' | 'night2'; cls?: string }) {
   const d = dome(a, b, slant);
   return <div class={`arc-dome sh-${shade} ${cls ?? ''}`} style={{ left: d.left, width: d.width, clipPath: d.clip, '--arc-art': src.img, '--arc-pos': src.pos, '--arc-size': src.size }} />;
@@ -135,12 +135,11 @@ export function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slan
     {children}
     {ray && <><div class="arc-skyclip" style={{ clipPath: SKY_CLIP }}><div class="arc-ray" style={{ '--x': px(orb), '--y': py(ay(orb)) }} /></div>
       <svg class="arc-svg arc-beam" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">{[[90, 46], [230, 62], [390, 70]].map(([d, w]) => <path key={d} d={`M${orb} ${ay(orb)}L${orb + d! - w!} 470H${orb + d! + w!}Z`} />)}</svg></>}
-    <svg class="arc-svg arc-lines" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" shape-rendering="crispEdges">
-      {cuts.map((x) => <g key={x}><path class="arc-shade" d={pxCut(x, slant)} transform="translate(2 0)" /><path class="arc-cut" d={pxCut(x, slant)} /></g>)}
-      <path class="arc-road dots" d={pxRoad(0, W, 4, [4, 8])} />
-      <path class="arc-shade" d={pxRoad(0, mint ? Math.max(white, mint[1]) : white, 4)} transform="translate(0 3)" />
-      {mint && mint[1] > mint[0] && <path class="arc-road mint" d={pxRoad(mint[0], mint[1], 4)} />}
-      <path class="arc-road past" d={pxRoad(0, white, 4)} />
+    <svg class="arc-svg arc-lines" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      {cuts.map((x) => <path key={x} class="arc-cut" d={cutPath(x, slant)} />)}
+      <path class="arc-road ahead" d={roadPath(Math.max(white, mint?.[1] ?? 0), W)} />
+      {mint && mint[1] > mint[0] && <path class="arc-road mint" d={roadPath(mint[0], mint[1])} />}
+      <path class="arc-road past" d={roadPath(0, white)} />
     </svg>
     {node && <i class={`arc-node ${node.on ? 'on' : ''}`} style={{ left: px(node.x), top: py(ay(node.x)) }} />}
     <i class={`arc-orb ${moon ? 'moon' : ''} o-${sky}`} style={at} />
@@ -292,25 +291,29 @@ export function ArcHome(p: ArcHomeProps) {
   /** 그 칸 글의 첫 줄 높이(아래 side와 같은 값) */
   const textY = (id: SlotId): number => {
     const show = !!showOf(s, id), o = slot(id).order;
-    if (asking0) return mirrored ? 250 : 240;
     if (show) return 166;
     const canWay = !!o && (s.hand!.slots[id]?.type === 'fixed' ? ways(o.task) > 1 : !!p.links.find((l) => l.key === `ap-${id}`));
     return id === 'pm' && !solo && (split === 650 || canWay) ? 196 : 236;
   };
-  const arts = new Map(sides.map((v) => [v.id, panelArt(v.id)]));
+  const arts = new Map(sides.map((v) => {
+    const got = panelArt(v.id);
+    if (!asking0 || got.src.people || slot(v.id).kind === 'empty') return [v.id, got] as const;
+    const o = slot(v.id).order, busts = o && ART_STAGE[o.task] ? bustsOf(s.members.map((m) => m.id)) : null;
+    return [v.id, busts ? { ...got, src: bustArt(busts, bgOf(o!.task, o!.approach)) } : got] as const;
+  }));
   const stands = new Map(sides.flatMap((v) => {
     const list = arts.get(v.id)!.src.people;
     if (!list) return [];
     const n = list.length;
-    // 고르는 중: 글을 비켜 칸 오른쪽 끝에 섬
-    const at = asking0 && n > 1 ? stand(n, mirrored ? 270 : 800, mirrored ? v.b + 40 : W + 30, 190, false, false)
+    // 고르는 중: 몸이 글 · 단추에 닿지 않게 글 옆 위쪽에 작게(아래 끝은 옅게)
+    const at = asking0 ? asideSpots(n, mirrored)
       // 혼자면 칸 오른쪽에 서고 글은 그대로 왼쪽(칩이 좁아지지 않게)
       : stand(n, v.a, v.b, textY(v.id), n === 1 || (v.id === 'pm' && !solo));
     return [[v.id, { list, at }] as const];
   }));
   const side = ({ id, x: x0, a, b }: { id: SlotId; x: number; a: number; b: number }) => {
     const pl = slot(id), time = slotTime(s, R, id);
-    const x = stands.get(id)?.at.textX ?? x0;
+    const x = asking0 && !mirrored && id === 'pm' ? qx : stands.get(id)?.at.textX ?? x0;
     const narrow = b - (x === x0 ? a : x) < 430;
     if (pl.kind === 'empty') {
       if (choosing === id) return null;
@@ -327,8 +330,8 @@ export function ArcHome(p: ArcHomeProps) {
     const canWay = isFixed ? ways(o.task) > 1 : !!p.links.find((l) => l.key === `ap-${id}`);
     const right = id === 'pm' && !mirrored && !solo; // 오른쪽 아래는 시작 버튼 자리
     const high = right && (split === 650 || canWay);
-    const y = asking0 ? (mirrored ? 250 : 240) : show ? 166 : high ? 196 : 236;
-    const chipY = asking0 ? (show ? 318 : 304) : high ? 298 : 342;
+    const y = asking0 ? (mirrored ? (show ? 246 : 258) : 240) : show ? 166 : high ? 196 : 236;
+    const chipY = asking0 ? (show ? 318 : 310) : high ? 298 : 342;
     const combo = id === 'pm' && pl.combo ? raisingText(pl.combo.labelKey) : undefined;
     return <div class={`arc-side ${grown === id ? 'grow' : ''} ${right ? 'r' : ''}`} key={id} onClick={() => setGrown(null)}>
       <button type="button" class={`arc-hit tile filled ${pl.locked ? 'locked' : ''}`} data-slot={id} style={{ left: px(x), top: py(y), width: px(Math.min(b - x, 360)), height: py(chipY - y - 6) }}
@@ -345,6 +348,7 @@ export function ArcHome(p: ArcHomeProps) {
   };
 
   const off = mirrored ? W - 572 : 0;
+  const NARROW = [[19, 136, -4, 142], [166, 126, 0, 140], [312, 136, 4, 142]] as const;
   const POS = [[26, 136, -4, 164], [192, 126, 0, 156], [358, 136, 4, 164]] as const;
   const others = choosing ? Math.max(0, rows.length - cards.length) : 0;
 
@@ -369,12 +373,12 @@ export function ArcHome(p: ArcHomeProps) {
       <Menu />
       {p.tutorial && <div class="arc-tut">{p.tutorial}</div>}
       {sides.map(side)}
-      {asking0 && !p.tutorial && <div class="arc-pickq" style={{ left: px(qx), top: py(mirrored ? 176 : filledOther ? 122 : 156), maxWidth: px(mirrored ? (filledOther ? 262 : 380) : filledOther ? 220 : 360) }}>
+      {asking0 && !p.tutorial && <div class="arc-pickq" style={{ left: px(qx), top: py(mirrored ? 160 : filledOther ? 122 : 156), maxWidth: px(mirrored ? (filledOther ? 222 : 370) : filledOther ? 204 : 360) }}>
         <h2 class="arc-ask">{fill(T.choose, { 칸: SLOT_NAME[choosing!] })}</h2>
         <p class="arc-why" aria-live="polite">{whyOf(s, picked0!, choosing!)}</p>
       </div>}
       {cards.map((r, i) => {
-        const [x, y, rot, w] = POS[i]!;
+        const [x, y, rot, w] = (mirrored && cards.length === 3 ? NARROW : POS)[i]!;
         const gain = gainOf(s, r.pv, r.task, r.members);
         return <button type="button" key={r.uid} class={'arc-card tile empty' + (r === picked0 ? ' on' : '')} aria-pressed={r === picked0} data-slot={choosing!} data-card={r.uid} data-task={r.task}
           style={{ left: px(off + x), top: py(y), width: px(w), height: py(CARD_H), '--rot': `${rot}deg`, zIndex: r === picked0 ? 10 : i === 1 ? 9 : 8 }}
@@ -387,11 +391,14 @@ export function ArcHome(p: ArcHomeProps) {
         </button>;
       })}
       {choosing && !solo && !rows.length && <p class="arc-none" style={at(off + 120, 210)}>{T.moreNone}</p>}
-      {asking0 ? <div class={'arc-pickacts' + (mirrored ? ' l' : ' r')} style={{ top: py(352), ...(mirrored ? { left: px(12), width: px(312) } : { left: px(590), right: px(18) }) }}>
-        {moreButton}
-        <button type="button" class="arc-go" data-arc-put onClick={() => { setGrown(choosing); setSel(''); p.onPlace(choosing!, picked0!.uid); }}>{putLabel}</button>
-        <button type="button" class="arc-chip arc-start" data-arc-start onClick={press}>{startLabel}</button>
-      </div> : <>
+      {asking0 ? <>
+        <div class="arc-pickacts" style={{ top: py(352), left: px(mirrored ? 14 : 580) }}>
+          {moreButton}
+          <button type="button" class="arc-go" data-arc-put onClick={() => { setGrown(choosing); setSel(''); p.onPlace(choosing!, picked0!.uid); }}>{putLabel}</button>
+        </div>
+        {/* 「하루 시작」은 화면 오른쪽 아래에 따로 · 조용한 밑줄 단추 */}
+        <button type="button" class="arc-chip arc-start" style={{ top: py(352) }} data-arc-start onClick={press}>{startLabel}</button>
+      </> : <>
         {moreButton}
         <button type="button" class="arc-go" style={mirrored ? at(25, 350) : { top: py(350), right: px(25) }} data-arc-start onClick={press}>{startLabel}</button>
       </>}
@@ -420,6 +427,13 @@ export function ArcHome(p: ArcHomeProps) {
 }
 
 const CARD_H = 258;
+/** 고르는 중 질문 쪽에 선 사람: 가르는 선 안쪽 · 글 오른쪽(오전 일 = 왼쪽 칸, 오후 일 = 오른쪽 칸). */
+const asideSpots = (n: number, am: boolean): Stand => {
+  if (n === 1) return { spots: [am ? { x: 352, head: 112, face: 56 } : { x: 924, head: 150, face: 50 }] };
+  const [from, span, face, head] = am ? [288, 100, 34, 140] : [886, 92, 28, 170];
+  return { spots: Array.from({ length: n }, (_, i) => ({ x: from + span * (i + .5) / n, head, face })) };
+};
+
 /** 손패 카드(w×CARD_H) 위쪽 그림 자리에 n명 */
 const cardSpots = (n: number, w: number) => Array.from({ length: n }, (_, i) => {
   const face = [98, 72, 56, 46][Math.min(n, 4) - 1]!;
@@ -457,7 +471,10 @@ function Departure({ s, slot, pick, back }: { s: GameState; run: Run; slot: Slot
   const list = def.approaches;
   const cuts = list.length === 2 ? [520] : list.map((_, i) => Math.round(372 + (i - 1) * 320)).slice(1);
   const edges = [0, ...cuts, W];
-  const arts = list.map((a) => { const code = (T.wayArt as Record<string, string>)[wayKey(p.task, a.id)]; return code ? codeArt(code) : taskArt(s, p.task, a.id, p.members, true); });
+  // 장소 그림 + 그 일정의 새 그림(진행 화면과 같은 방식). 옛 활동 그림은 쓰지 않음
+  const who = p.members?.length ? p.members : s.members.map((m) => m.id);
+  const busts = bustsOf(who);
+  const arts = list.map((a) => busts ? bustArt(busts, bgOf(p.task, a.id)) : placeArt(p.task, a.id));
   const show = showOf(s, slot), time = slotTime(s, R, slot), now = Math.max(4.8, hourOf(time) - .4);
   const situation = (T.situation as Record<string, string>)[p.task] ?? T.situation._;
   return <MemberScreen.Provider value="home"><div class="arc arc-over" data-arc="depart" role="dialog" aria-label={T.asking}>

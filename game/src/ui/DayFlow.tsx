@@ -35,7 +35,7 @@ import {useHomeChips,urgentLine} from './home-chips';
 import {UrgentChip,urgentSay} from './urgent-say';
 import URGENT from '../../data/home-a.json';
 import {Studio} from './Studio';
-import {PickHead} from './DayParts';
+import {PickHead,FaceCrop} from './DayParts';
 import {WordReview} from './pulse/WordReview';
 import {WeekReaction,weekReactionReady} from './pulse/WeekReaction';
 import {StudioEvent,AfterMoment} from './WorkSummary';
@@ -232,7 +232,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
         <button class="arc-go df-go" disabled={blocked} onClick={()=>next()}>{arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
-      <Pfp link who={toast.room} size={36}/><span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
+      {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
     {talk&&<aside class="df-talk" aria-label={roomName(s,talk)+' 대화'}>
       <Room key={talk} s={s} run={run} choose={(inc,opt)=>{justAnswered(inc.uid);run(x=>act.choose(x,inc.uid,opt))}} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>
       <button class="df-later" onClick={()=>setTalk('')}>닫고 나중에 답하기</button>

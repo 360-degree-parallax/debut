@@ -22,7 +22,7 @@ import { GrowTag, growToday, type Grow } from './day-grow';
 import { Back, Men, Panel, bustArt, placeArt, roomArt, type Art } from './DayArc';
 import { stand } from './day-arc-stand';
 import { showOf } from './day-arc-view';
-import { H, W, ay, px, pxRoad, py, skyOf, topLine, tx, dome } from './day-arc-view';
+import { H, W, ay, px, roadPath, py, skyOf, topLine, tx, dome } from './day-arc-view';
 import URGENT from '../../data/home-a.json';
 import { bgOf, bustsOf } from './day-arc-art';
 import { outfitArt } from './wear';
@@ -220,7 +220,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
       <TopRight s={s} month={month} />
       <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />
       {say && !say.ask && <svg class="sun-half-piece" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" data-half-piece>
-        <path class="edge" d={pxRoad(sun + 26, sun + 96, 4)} /><path class="fill" d={pxRoad(sun + 28, sun + 94, 4)} />
+        <path class="fill" d={roadPath(sun + 26, Math.min(W, sun + 96))} />
       </svg>}
       <Seq side="am" cell={a} onClick={weekly} />
       <Seq side="pm" cell={p} onClick={weekly} />
