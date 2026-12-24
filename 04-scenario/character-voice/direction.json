@@ -418,5 +418,242 @@
     }
    ]
   }
+ },
+ "replan": {
+  "_about": "2026-12-24 3차 청취 뒤 다시 기획한 11개. 준희처럼 성격 방향을 먼저 정하고 방향마다 기준 음성을 새로 만든 다음, 대본에 나오는 장면으로 연기시킨다.",
+  "T02": {
+   "base": "Adult Korean man, 25 years old. Low warm baritone around 100 Hz, chest resonance, slightly husky solid texture. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, never theatrical.",
+   "A": {
+    "name": "먼저 와 있는 태건",
+    "about": "할 일을 벌써 끝내 놓고 기다린 사람. 서두르지 않고, 말끝에 여유가 있다.",
+    "from": "첫 만남. 사무실 문 안쪽에 먼저 와 있던 태건",
+    "instruct": "Settled and unhurried, he has already taken care of everything. Easy warmth, relaxed jaw, sentence endings land softly and low.",
+    "anchor": "제가 아까 와서 불 켜 놨어요. 천천히 하셔도 돼요. 애들은 십 분쯤 뒤에 올 거예요.",
+    "lines": {
+     "sorry": [
+      "죄송합니다. 제가 미리 말씀드릴걸 그랬어요.",
+      "Quiet sincere apology, looking at the person."
+     ],
+     "hello": [
+      "안녕하세요. 오시는 길 안 막혔어요?",
+      "Easy, warm greeting from someone already there."
+     ],
+     "manager": [
+      "매니저님. 이건 제가 해 놨어요.",
+      "Low, relaxed call."
+     ],
+     "sigh": [
+      "후우……. 이제 다 됐네.",
+      "Finishes a long day's work, one slow low satisfied breath out."
+     ]
+    }
+   },
+   "B": {
+    "name": "짐 들고 뛰어온 태건",
+    "about": "깜빡한 걸 들켜 살짝 숨이 찬 사람. 멋쩍은 웃음이 섞인다.",
+    "from": "대표가 「너 짐 빼!」 하자 뛰어 들어와 「아, 죄송합니다. 깜빡했어요.」",
+    "instruct": "Just hurried into the room, slightly out of breath, a sheepish half smile in his voice, humble and human, a bit faster than usual.",
+    "anchor": "제가 어제 옮긴다는 걸 깜빡했어요. 금방 뺄게요. 이거 하나만 들고 가면 돼요.",
+    "lines": {
+     "sorry": [
+      "죄송합니다. 깜빡했어요. 금방 뺄게요.",
+      "Slightly out of breath, sheepish, quick apology."
+     ],
+     "hello": [
+      "안녕하세요. 제가 좀 늦었죠.",
+      "Hurried but warm greeting, catching his breath."
+     ],
+     "manager": [
+      "매니저님. 이건 그냥 놔둘까요?",
+      "Quick practical question while packing."
+     ],
+     "sigh": [
+      "하아……. 뛰어왔더니 덥네.",
+      "Catching his breath after running, short low breath out with a smile."
+     ]
+    }
+   },
+   "C": {
+    "name": "배고픈 태건",
+    "about": "배가 고플수록 말이 짧아진다. 낮고 투박한데 다정하다.",
+    "from": "바이블 「배가 고플수록 말이 짧아진다」",
+    "instruct": "Tired and hungry at the end of the day, very few words, low, plain and blunt but kind underneath. Clipped short endings.",
+    "anchor": "밥부터 먹고 하시죠. 근처에 국밥집 있어요. 열 시까지 주문 받는대요.",
+    "lines": {
+     "sorry": [
+      "죄송합니다. 다시 할게요.",
+      "Low, plain, short apology without excuses."
+     ],
+     "hello": [
+      "안녕하세요. 식사하셨어요?",
+      "Low, short, plain greeting."
+     ],
+     "manager": [
+      "매니저님. 밥 먹고 하시죠.",
+      "Low, blunt, friendly."
+     ],
+     "sigh": [
+      "후……. 배고프다.",
+      "Tired short breath out through the lips, low."
+     ]
+    }
+   }
+  },
+  "T03": {
+   "base": "Adult Korean man, 21 years old. Clear, soft, smooth light baritone around 130 Hz, clean and gentle. Clearly male, never high, never falsetto. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, never theatrical.",
+   "A": {
+    "name": "하나만 여쭤보는 도하",
+    "about": "목소리를 낮추고 조심스럽게 말을 꺼낸다. 끝이 부드럽게 내려간다.",
+    "from": "「매니저님.」 「응?」 「저 하나만 여쭤봐도 돼요?」",
+    "instruct": "Lowers his voice and leans in, careful and sincere, about to ask something he has thought about for a while. Soft start, gentle falling endings.",
+    "anchor": "저 하나만 여쭤봐도 돼요? 아까 그분이 저희를 뭐라고 부르셨는지 궁금해서요. 별건 아니에요.",
+    "lines": {
+     "manager": [
+      "매니저님. 저 하나만 여쭤봐도 돼요?",
+      "Careful, quiet call before asking something."
+     ],
+     "think": [
+      "음……. 그건 저도 잘 모르겠어요.",
+      "Quiet closed-mouth low hum, choosing honest words."
+     ],
+     "sigh": [
+      "하아……. 말하고 나니까 좀 낫네요.",
+      "Soft relieved breath out after finally saying it."
+     ]
+    }
+   },
+   "B": {
+    "name": "흉내 내다 웃는 도하",
+    "about": "웃음을 참는 목소리. 가볍고 장난기가 있다.",
+    "from": "바이블 「멤버의 버릇을 따라 하고, 승재가 웃으면 한 번 더 한다」",
+    "instruct": "Trying not to laugh, a playful secret in his voice, light bouncy rhythm, relaxed smile.",
+    "anchor": "아까 승재 형 걷는 거 보셨어요? 제가 똑같이 해 볼게요. 형한테는 말하지 마세요.",
+    "lines": {
+     "manager": [
+      "매니저님. 저 이거 보여 드릴까요?",
+      "Playful, smiling, sharing a secret."
+     ],
+     "think": [
+      "으음……. 이쪽이 더 웃긴데.",
+      "Amused low hum, weighing two options."
+     ],
+     "sigh": [
+      "후우……. 아, 웃겨서 못 하겠다.",
+      "Breath out after laughing too much, calming down."
+     ]
+    }
+   },
+   "C": {
+    "name": "내일도 보는 도하",
+    "about": "매일 보는 사람을 부르듯 편하다. 힘을 뺀 낮은 목소리.",
+    "from": "바이블 「내일 아침에도 같은 사람들과 출근하고 싶어 팀을 택했다」",
+    "instruct": "Completely at ease with someone he sees every day, low energy, late evening, unforced and close, slightly sleepy.",
+    "anchor": "내일은 제가 깨울게요. 모자는 벌써 골라 놨어요. 보던 거 마저 보고 자도 되죠?",
+    "lines": {
+     "manager": [
+      "매니저님. 내일도 여기로 오면 되죠?",
+      "Relaxed, familiar call at the end of the day."
+     ],
+     "think": [
+      "음……. 내일 생각할래요.",
+      "Lazy low hum, relaxed."
+     ],
+     "sigh": [
+      "하아……. 오늘 진짜 길었다.",
+      "Tired contented low breath out, lying down."
+     ]
+    }
+   }
+  },
+  "ceo": {
+   "base": "",
+   "A": {
+    "name": "통장 잔고 농담",
+    "about": "큰일도 농담으로 넘긴다.",
+    "lines": {
+     "gwaenchana": [
+      "괜찮아, 괜찮아. 아직 안 망했어.",
+      "Laughs it off, amused."
+     ]
+    }
+   },
+   "B": {
+    "name": "신입 달래기",
+    "about": "먹고살려면 궁금할 만하다고 받아 준다.",
+    "lines": {
+     "gwaenchana": [
+      "괜찮아. 처음엔 다 그래.",
+      "Warm, low, unhurried reassurance."
+     ]
+    }
+   },
+   "C": {
+    "name": "목소리 낮춘 대표",
+    "about": "연습실 앞에서 목소리를 낮추듯 조용히.",
+    "lines": {
+     "gwaenchana": [
+      "괜찮아. 내가 얘기할게.",
+      "Quiet, serious, dependable."
+     ]
+    }
+   }
+  },
+  "T20": {
+   "base": "Medium-low male voice, clear and resonant like a pop vocalist speaking, open vowels, smooth legato, honest and a little earnest. Adult Korean man, 20 years old, unmistakably male chest voice, pitch around 140 Hz, never high, never falsetto. Handsome and slightly pretty tone, clean, no rasp. Sentence endings fall. Natural everyday conversation, close microphone. Not an announcer, not a cartoon, not childish, not feminine.",
+   "A": {
+    "name": "노래하다 멈춘 준희",
+    "about": "맑고 울림이 남는 소리.",
+    "lines": {
+     "think": [
+      "음……. 이 음이 맞나.",
+      "Low clear resonant hum in chest voice, checking a note in his head."
+     ],
+     "laugh": [
+      "하하. 아, 삑사리 났어요.",
+      "Low open chest-voice laugh, two or three beats, amused at his own mistake."
+     ],
+     "sigh": [
+      "하아……. 한 번만 더 부를게요.",
+      "Low full breath out after singing, chest voice."
+     ]
+    }
+   },
+   "B": {
+    "name": "들킨 준희",
+    "about": "멋쩍어서 작게 새는 소리.",
+    "lines": {
+     "think": [
+      "으음……. 저 아닌데요.",
+      "Low guilty hum, buying time."
+     ],
+     "laugh": [
+      "흐흐. 어떻게 아셨어요.",
+      "Low quiet embarrassed chuckle through the nose."
+     ],
+     "sigh": [
+      "후우……. 다행이다. 안 들켰다.",
+      "Low quiet breath of relief."
+     ]
+    }
+   },
+   "C": {
+    "name": "연습 끝난 준희",
+    "about": "힘이 빠진 낮은 소리.",
+    "lines": {
+     "think": [
+      "음……. 저 좀만 앉아 있을래요.",
+      "Tired low hum, lying on the practice room floor."
+     ],
+     "laugh": [
+      "하하……. 다리가 안 움직여요.",
+      "Tired breathy low chest laugh."
+     ],
+     "sigh": [
+      "하아……. 죽겠다.",
+      "Exhausted long low exhale on the floor after dancing."
+     ]
+    }
+   }
+  }
  }
 }
