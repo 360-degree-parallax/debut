@@ -14,6 +14,7 @@ import {rankBand} from '../core/week-growth';
 import {Grade} from './pixel';
 import {points} from '../core/points';
 import {CORE_SKILLS} from '../core/model';
+import {colorOf} from './WeekBlocks';
 import {Face,Lines,Stage,UI,given,say,type Tag} from './week-lights';
 import {memberRow,skillGain,staminaGain,signed,type Delta} from './week-delta';
 
@@ -90,7 +91,7 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,want}:{want?:
         return <section key={a+c} class={'wl-panel wl-pair'+(hot?' is-hot':'')} aria-label={given(s,a)+' · '+given(s,c)}>
           <span class="wl-two"><Face id={a}/><Face id={c}/></span>
           <p><b>{given(s,a)} · {given(s,c)}</b>{d&&<em>{signed(shown[i]!)}</em>}</p>
-          <span class="wl-gauge" role="img" aria-label={say(UI.sync,{n,max})}>{Array.from({length:max},(_,k)=><i key={k} class={k<n?'is-full':k===n?'is-next':''}/>)}
+          <span class="wl-gauge" style={{'--a':colorOf(a),'--b':colorOf(c)}} role="img" aria-label={say(UI.sync,{n,max})}>{Array.from({length:max},(_,k)=><i key={k} class={k<n?'is-full':k===n?'is-next':''}/>)}
             {hot&&<strong><span class="wl-long">{UI.boost}</span><span class="wl-short">{UI.boostShort}</span></strong>}</span>
           <span class="wl-chips" role="radiogroup" aria-label={given(s,a)+' · '+given(s,c)}>{FOCI.map(f=><button key={f} role="radio" aria-checked={plan!.focus[i]===f}
             onClick={()=>{const next=[...plan!.focus] as [Focus,Focus];next[i]=f;setPlan({split:plan!.split,focus:next});setError('')}}>{FOCUS_LABEL[f]}</button>)}</span>

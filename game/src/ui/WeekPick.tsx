@@ -8,9 +8,9 @@ import {BLOCKS,actArt,assignBlock,blockOptions,blockView} from '../core/week-blo
 import {bundle} from '../core/week-grid';
 import {taskDef} from '../core/tasks';
 import {rankBand} from '../core/week-growth';
-import {Grade} from './pixel';
+import {Grade,PxFace} from './pixel';
 import {previewWeek} from '../core/week-preview';
-import {art,colorOf,face,roomBg} from './WeekBlocks';
+import {art,colorOf,roomBg} from './WeekBlocks';
 import {DayLights,type Pick} from './DayLights';
 import {Back,UI,say} from './week-lights';
 import {burstToday,duoSplits} from '../core/duo-practice';
@@ -93,7 +93,7 @@ export function WeekPick({s,w,b,back,assign,start,want}:{s:GameState;w:StudioSta
             const from=r&&rankBand(r.from,R).grade,to=r&&rankBand(r.to,R).grade;
             const stamina=Math.round((d.after.members.find(x=>x.id===m.id)?.stamina??0)-(d.before.members.find(x=>x.id===m.id)?.stamina??0));
             return <li key={m.id} class={r&&!r.core&&cat<2?'is-extra':''} style={{'--c':colorOf(m.id)}}>
-              <img alt="" src={face(m.id)}/>
+              <PxFace id={m.id}/>
               <p><b>{m.name.slice(1)}</b><small>{r?r.label+(r.core?'':' · 평가 제외'):'체력'}</small></p>
               <u>{r?signed(r.by):stamina?signed(stamina):'—'}</u>
               <span class="wkd-grade">{r&&(from===to?<Grade g={from!}/>:<><Grade g={from!}/> → <Grade g={to!}/></>)}</span>

@@ -34,6 +34,7 @@ import {WEEK_PICK_EVENT,takeWeekPick} from './shell-nav';
 import {headline,num} from './week-delta';
 import './week-blocks.css';
 import './week-duo.css';
+import './week-px.css';
 
 /** POST에서 확정한 제안 한 칸을 그 메일로 여는 길(App.tsx가 넣음) */
 export const WeekPost=createContext<((id:string)=>void)|undefined>(undefined);
@@ -138,7 +139,7 @@ export function WeekBlocks(p:WeekBlocksProps){
     <span>{name} <b>{value}</b>{target&&<s> / {target}</s>}</span><i aria-hidden="true"><i class="after" style={{width:after+'%'}}/><i style={{width:now+'%'}}/></i></button>;
 
   return <div class="wkd wb wb-overview wkv" style={roomBg()}>
-    <Stage s={s} tags={tags}/>
+    <Stage s={s} tags={tags} cells/>
     <header class="wkd-head">
       <h2>{say(UI.title,{w:w.week+1})}{locked?' · 확정':''}</h2>
       {alert?<p class="wkd-note wb-error" role="alert">{alert}</p>:w.left?.length?<p class="wkd-note" role="status">{w.left.join(' ')}</p>:null}

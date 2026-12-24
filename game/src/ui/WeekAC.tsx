@@ -12,13 +12,12 @@ import {arrange,board,describe,category,categories,scheduleOptions,scheduleName,
 import {bundle,dayJobs,timetable,type Half} from '../core/week-grid';
 import {forecast} from '../core/week-forecast';
 import {practiceRange,rankBand} from '../core/week-growth';
-import {Grade} from './pixel';
+import {Grade,PxFace} from './pixel';
 import {artOf} from './StudioWeek';
 import {portraitUrl} from './Face';
 import {taskMinutes,taskDef} from '../core/tasks';
 import {PlanTools} from './PlanTools';
 import {money} from './num';
-import {FaceCrop} from './DayParts';
 import {WeekRepeatView} from './WeekGrowth';
 import './week-ac.css';
 import { ROOM_ART } from './new-art';
@@ -155,7 +154,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,
     style={slotArt(c.job)} data-day={c.day} data-half={c.half} aria-label={c.label+' '+(c.past?'완료 ':c.fixed?'고정 ':'')+describe(s,c.job)} disabled={disabled}
     onClick={()=>openCell(c)}>
     {c.fixed&&<small class="wa-lock">{c.past?'완료':'고정'}</small>}
-    {title?<><strong>{title}</strong>{c.job&&<span class="wa-person">{single&&<img width="18" height="18" alt="" src={portraitUrl('roster/pixel/portrait/'+single.id+'.webp')}/>} {whoLabel}</span>}</>:<span class="wa-plus">＋</span>}
+    {title?<><strong>{title}</strong>{c.job&&<span class="wa-person">{single&&<PxFace id={single.id}/>} {whoLabel}</span>}</>:<span class="wa-plus">＋</span>}
   </button>;
  }
  if(!ending&&!confirm&&mode==='calendar')return <WeekOverview s={s} w={w} viewRef={viewRef} assignedCount={assignedCount}
@@ -188,7 +187,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,
  return <div class="wg wac ac-editor wk-flow wk-activity-editor" ref={viewRef}>
   <header class="wk-flow-head wa-subhead"><button onClick={backToCalendar}>‹　일정 선택</button><small>{cell.label} / {m?'개인 일정':manager?'매니저 업무':'단체 일정'}</small></header>
   <div class="wk-editor-body">
-   <aside class="ac-cast wk-member-list">{s.members.map(p=><button key={p.id} aria-pressed={p.id===who} onClick={()=>select(p.id)}><FaceCrop id={p.id} round size={28}/><span><b>{p.name}</b><small>체력 {Math.floor(p.state.stamina)}</small></span></button>)}
+   <aside class="ac-cast wk-member-list">{s.members.map(p=><button key={p.id} aria-pressed={p.id===who} onClick={()=>select(p.id)}><PxFace id={p.id}/><span><b>{p.name}</b><small>체력 {Math.floor(p.state.stamina)}</small></span></button>)}
     <div class="wk-member-extras"><button aria-pressed={who==='all'} onClick={()=>select('all')}>전체</button><button aria-pressed={manager} onClick={()=>select('manager')}>매니저</button></div>
    </aside>
    <div class="ac-right wk-activity-panel">
@@ -236,7 +235,7 @@ export function WeekOverview({s,w,viewRef,assignedCount,fixedCount,weekForecast,
   <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong><ForecastTag s={s}/></span>
    {hint&&<small class="wa-hint">{hint}</small>}
    <div>{goalControl??(w.mission?.selected&&<button class="wa-quiet" onClick={()=>tools()}>{missionName(w)}　›</button>)}
-   <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><img width="26" height="26" alt="" src={portraitUrl('roster/pixel/portrait/'+p.id+'.webp')}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
+   <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><PxFace id={p.id}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
    {toolsLabel&&<button class="wa-quiet" onClick={()=>tools()}>{toolsLabel}　›</button>}</div>
   </div>
   <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
