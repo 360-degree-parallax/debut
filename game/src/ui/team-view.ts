@@ -135,7 +135,7 @@ export const cardArt = (id: string): string => (hasArt(`roster/pixel/vn-1221/${i
 
 // ── 화면 이동 ────────────────────────────────────
 export type TeamPage = 'members' | 'rel' | 'road' | 'company';
-export type TeamTo = 'members' | 'member' | 'profile' | 'rel' | 'road' | 'records' | 'work' | 'manager' | 'company';
+export type TeamTo = 'members' | 'member' | 'profile' | 'rel' | 'road' | 'records' | 'work' | 'manager' | 'company' | 'facility' | 'growth' | 'dorm';
 /** 밖에서 TEAM의 한 화면을 여는 요청(n이 바뀔 때마다 새 요청) */
 export interface TeamWant { n: number; to: TeamTo; id?: string }
 export interface TeamView { page: TeamPage; k: string; id?: string }

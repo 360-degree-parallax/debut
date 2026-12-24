@@ -307,9 +307,9 @@
 .wrap.app .pane-me.t1 :is(.bk-paper,.nb-leaf)::before,.wrap.app .pane-me.t1 :is(.bk-paper,.nb-leaf)::after {display:none}
 .wrap.app main.tabbed .pane-me.t1 :is(.bk-paper,.nb-leaf) {margin:0 0 10px;padding:6px 14px 10px;border-radius:14px;background:var(--card)!important;border:1px solid var(--line)}
 .wrap.app main.tabbed .pane-me.t1 .t1-old {font-size:14px;padding-left:2px}
-.wrap.app main.tabbed .pane-me.t1 :is(.nb-body,.t1-old,.co-panel) :is(small,.muted,.sub,time,dt,p.small,.dm-say) {color:#d5cdea;opacity:1}
+.wrap.app main.tabbed .pane-me.t1 :is(.nb-body,.t1-old) :is(small,.muted,.sub,time,dt,p.small,.dm-say) {color:#d5cdea;opacity:1}
 .wrap.app main.tabbed .pane-me.t1 .t1-old :is(details,summary,p,li,td,th,label) {color:var(--ink)}
-.wrap.app main.tabbed .pane-me.t1 .t1-old :is(.od,.co-panel,.dm-sec,.career-log) {border-color:var(--line);border-radius:14px}
+.wrap.app main.tabbed .pane-me.t1 .t1-old :is(.od,.dm-sec,.career-log) {border-color:var(--line);border-radius:14px}
 .wrap.app main.tabbed .pane-me.t1 .t1-old .office-board .od {padding:6px 14px}
 .wrap.app main.tabbed .pane-me.t1 .t1-old .office-board .od>header {background:none;color:var(--ink);padding-inline:0}
 .wrap.app main.tabbed .pane-me.t1 .t1-old .dm-sec {padding:8px 14px}
