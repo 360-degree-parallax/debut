@@ -26,6 +26,9 @@ import { EmoteIcon } from './EmoteIcon';
 import { readResultLines } from './result-pref';
 import { REL_FX_GUARD_MS, REL_FX_MS, relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelFx } from './RelFx';
+import { tintBgm } from './bgm';
+import { playSign } from './member-sign';
+import { TINT0, nextTint } from './scene-tint';
 import { play } from './sfx';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
@@ -190,10 +193,21 @@ export function VnStage(p: VnStageProps) {
   useEffect(() => {
     if (!relFx) return;
     // 소리는 기존 relUp · relDown 하나. 값 변화 감시(sfx-watch)보다 먼저 내서 겹치지 않게 함
-    const sound = setTimeout(() => play(relFx.dir === 'up' ? 'relUp' : 'relDown'), 0);
+    const sound = setTimeout(() => { play(relFx.dir === 'up' ? 'relUp' : 'relDown'); if (relFx.big && relFx.dir === 'up') playSign(relFx.id, 750); }, 0);
     const end = setTimeout(() => setRelFx(null), relFx.big ? REL_FX_MS.big : REL_FX_MS.small);
     return () => { clearTimeout(sound); clearTimeout(end); };
   }, [relFx]);
+  // 장면 안에서 변하는 음악: 새로 읽은 멤버 대사의 표정 · 공개된 관계 변화만 따라감(되돌아가 읽을 때는 그대로)
+  const tint = useRef({ ...TINT0, at: -1 });
+  useEffect(() => {
+    if (idx <= tint.current.at || !cur) return;
+    const said = !!cur.who && /^T\d/.test(cur.who) && !cur.kind;
+    const plan = showResult && idx >= born.current ? relFxPlan(step.flatMap((l) => (l.kind === 'result' ? l.rel ?? [] : []))) : null;
+    const next = said || plan ? nextTint(tint.current, { mood: said ? lineMood(cur.who, cur.text, cur.mood) : undefined, rel: plan?.dir }) : tint.current;
+    tint.current = { ...next, at: idx };
+    tintBgm(next.tint);
+  }, [idx, steps.length]);
+  useEffect(() => () => tintBgm(null), []);
   const relNow = relFx && relFx.at === idx && !artOnly && tab === null && !hold.paused ? relFx : null;
   const relBig = !!relNow?.big;
   const endRel = () => { if (performance.now() - relAt.current >= REL_FX_GUARD_MS) setRelFx(null); };

@@ -17,6 +17,7 @@ import { VnStage } from './VnStage';
 import { play } from './sfx';
 import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
+import { useTension } from './tension';
 import './eval-scene.css';
 import { OFFICE_BG } from './new-art';
 
@@ -49,6 +50,7 @@ function Evaluation({ s, e, run }: { s: GameState; e: EvalEvent; run: Run }) {
   const later = !e.debut && s.company.debutDay == null ? stageNeed(s, R) : null;
   const how = (later && !later.pass) || (e.debut && e.stage && !e.stage.pass) ? PRESSURE_TEXT.evalStage.how ?? '' : '';
   const numbers = v.rows.map((r, i) => ({ ...r, value: i < 2 ? points(Number(r.value), R) : r.value }));
+  useTension(phase === 'intro' ? 'build' : null);
   const reveal = () => setPhase(p => p === 'intro' ? 'result' : p);
   const showExtension = () => { setDetails(false); setPhase('extension'); };
 

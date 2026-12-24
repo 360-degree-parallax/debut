@@ -63,6 +63,7 @@ import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
+import { playSign } from './member-sign';
 import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
 import { aiLog, noteNotice } from '../core/aichat';
 import { Attendance } from './Attendance';
@@ -350,13 +351,13 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const seen = heard.current;
     const keys = out.filter((b) => !isNote(b) && !b.folded).map((b) => b.key);
     if (!seen) { heard.current = new Set(keys); return; }
-    let fresh = false;
+    let fresh = false, from = '';
     for (const b of out) {
       if (isNote(b) || b.folded || seen.has(b.key)) continue;
       seen.add(b.key);
-      if (b.from !== 'manager' && b.from !== 'system') fresh = true;
+      if (b.from !== 'manager' && b.from !== 'system') { fresh = true; from = b.from; }
     }
-    if (fresh) playAlert('receive');
+    if (fresh && playAlert('receive') && from === room) playSign(room); // 단체방은 표식 없음
   }, [out.map((b) => b.key).join('|')]);
   const manualReply=!!s.firstWeek08 && s.day<7 && !!typing;
   useEffect(() => {
