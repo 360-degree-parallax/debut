@@ -17,7 +17,9 @@ import { MemberCards, MemberBig, TeamWear, TeamTakes, TeamProfile, TeamCompare }
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
 import { TeamWork, type WorkTab } from './TeamWork';
-import { Office, Desk, Skills, Career, Growth, CompanyLedger, Facility, MoneyScreen, Dorm } from './TeamOffice';
+import { ManagerSky, ManagerRoad } from './ManagerSky';
+import { ManagerCard } from './ManagerCard';
+import { Office, Growth, CompanyLedger, Facility, MoneyScreen, Dorm } from './TeamOffice';
 import { TEAM, type TeamNav, type TeamPage, type TeamView, type TeamWant } from './team-view';
 import './notebook.css';
 import './team-board.css';
@@ -107,9 +109,9 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
       case 'road:records': return <TeamRecords s={s} run={run} openWeek={openWeek} openPost={openPost}/>;
       case 'road:scripts': return <TeamScripts s={s} run={run} nav={nav} home={goHome}/>;
       case 'road:works': return <TeamWorks s={s} run={run}/>;
-      case 'company:desk': return <Desk s={s} run={run} nav={nav} goHome={goHome}/>;
-      case 'company:skills': return <Skills s={s} goHome={goHome}/>;
-      case 'company:career': return <Career s={s} run={run}/>;
+      case 'company:desk': return <ManagerSky s={s} nav={nav}/>;
+      case 'company:stars': return <ManagerRoad key={id} s={s} id={id} nav={nav} goHome={goHome}/>;
+      case 'company:career': return <ManagerCard s={s} run={run} nav={nav}/>;
       case 'company:growth': return <Growth s={s} run={run} nav={nav}/>;
       case 'company:ledger': return <CompanyLedger s={s} run={run}/>;
       case 'company:facility': return <Facility s={s} run={run}/>;

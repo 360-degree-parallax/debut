@@ -384,6 +384,8 @@
 }
 /* 끌어 옮긴 자리는 그대로(끌면 inline 값이 이김) */
 .wrap.app.tab-me details.devdock[data-tools] {--dx:128px;--dy:2px}
+/* 매니저의 하늘 · 사원증(DEC-246): 전체 화면이라 뒤로 단추를 가리지 않게 가운데 위로 */
+.wrap.app.tab-me:has([data-manager]) details.devdock[data-tools] {--dx:46%}
 /* 지나온 길 회차 묶음(DEC-208): 여러 장면인 카드는 뒤에 카드가 겹친 모양, 열면 아래에 펼쳐짐 */
 .wrap.app main.tabbed .pane-me.t1 .t1-shot.t1-stack {box-shadow:6px -5px 0 -1px #3a2d60,11px -10px 0 -2px #2a2147,0 8px 18px #0008}
 .t1-sceneart {position:relative;min-width:0;min-height:0;overflow:hidden}

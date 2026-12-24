@@ -2,6 +2,8 @@
 import { useState } from 'preact/hooks';
 import { R } from '../../game';
 import { useSceneMusic } from '../scene-music';
+import { useCrowd } from '../crowd';
+import { concertCrowd } from '../crowd-map';
 import type { GameState } from '../../core/model';
 import { settleConcert, type ConcertPlan, type ConcertResult } from '../../core/concert';
 import rules from '../../../config/rules.json';
@@ -46,6 +48,8 @@ function Live({ s, run, p }: { s: GameState; run: Run; p: ConcertPlan }) {
   const act = step < list.length ? list[step] : called && step === list.length ? enc : undefined;
   const bg = { art: '', pos: '50% 34%', shade: SHADE };
   useSceneMusic(act ? 'concert-song' : enc && !asked && step === list.length ? 'concert-call' : 'concert-greet');
+  const calling = !act && !!enc && !asked && step === list.length;
+  useCrowd(calling ? (b === 'low' ? 'few' : 'call') : act || b === 'low' ? concertCrowd(p.tier, b) : 'warm', act ? step : calling ? 'call' : greet ?? 'greet');
 
   if (act) {
     const ids = here(act.members);

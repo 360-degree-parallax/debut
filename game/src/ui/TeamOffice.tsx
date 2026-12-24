@@ -1,12 +1,13 @@
-// TEAM 「나와 회사」(DEC-201): 첫 화면은 사무실. 물건을 누르면 내 책상 · 회사 성장 · 시설 · 돈 · 숙소. 읽기와 기존 명령만 — 계산 · 저장은 그대로.
-// 성공 확률 · 숨김 값은 안 냄(대표 신임은 CareerDesk의 낱말, 바깥 평판은 이뤘는지만).
+// TEAM 「나와 회사」(DEC-201): 첫 화면은 사무실. 물건을 누르면 별자리(ManagerSky) · 회사 성장 · 시설 · 돈 · 숙소. 읽기와 기존 명령만 — 계산 · 저장은 그대로.
+// 성공 확률 · 숨김 값은 안 냄(바깥 평판은 이뤘는지만).
 import { useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
-import { CareerDesk, CompanyExtra, ranks } from './OfficeDesk';
+import { CompanyExtra } from './OfficeDesk';
+import { readyStars } from './manager-stars';
+import './manager-sky.css';
 import { buyBlock, buyFacility, facilityCount, upkeepPerMonth, type FacilityId } from '../core/company-growth';
 import { answerTier, ensureOps, fixedPerMonth, tierUpCheck } from '../core/company';
-import { promotionCheck } from '../core/manager-career';
 import { cashFlow } from '../core/cash-flow';
 import { CashFlow } from './CashFlow';
 import { CompanyBook, CompanyPanel, companyNote, companyOffer } from './Company';
@@ -14,12 +15,9 @@ import { DormPanel } from './Dorm';
 import { dormView } from '../core/dorm';
 import { areaViews, type SkillView } from './notebook-view';
 import { GOALS, isDebuted } from '../core/notebook';
-import { firstWeekend } from '../core/first-week08';
-import { studies, personalDay } from '../core/week-plan';
 import { won } from '../core/ledger';
 import rules from '../../config/rules.json';
 import { portraitUrl } from './Face';
-import { openAnswers, levelsOf } from './manager-unlock';
 import { VigorChip } from './VigorGate';
 import { paidMode } from './edition-store';
 import { TEAM, fill, type TeamNav } from './team-view';
@@ -34,8 +32,6 @@ const balanceWords = (v: number) => won(v === 0 ? 0 : v);
 
 // ── 읽기 ────────────────────────────────────────
 const skillsOf = (s: GameState) => areaViews(s, R).flatMap((a) => a.skills);
-const prevNeed = (level: number) => level > 0 ? R.skillLevels[level - 1]! : 0;
-const progress = (k: SkillView) => k.next === null ? 0 : Math.max(0, Math.min(1, (k.xp - prevNeed(k.level)) / (k.next - prevNeed(k.level))));
 const left = (k: SkillView) => k.next === null ? Infinity : Math.max(0, Math.round((k.next - k.xp) * 10) / 10);
 /** 다음 단계에 가장 가까운 기술(같으면 앞의 것) */
 const nearest = (list: SkillView[]) => [...list].sort((a, b) => left(a) - left(b))[0]!;
@@ -71,12 +67,13 @@ export function Office({ s, nav }: { s: GameState; nav: TeamNav }) {
   const unbought = (Object.keys(items) as FacilityId[]).find((id) => !facilityCount(s, id));
   const money = cashFlow(s, R).remaining;
   const debuted = isDebuted(s);
-  const spot = (id: string, title: string, sub: preact.ComponentChildren, cls = '', open?: (el: HTMLElement) => void) =>
-    <button class={'to-spot sp-' + id + ' ' + cls} data-office={id} onClick={(e) => open ? open(e.currentTarget) : nav.go(id)}><b>{title}</b><small>{sub}</small></button>;
+  const spot = (id: string, title: string, sub: preact.ComponentChildren, cls = '', open?: (el: HTMLElement) => void, dot?: boolean) =>
+    <button class={'to-spot sp-' + id + ' ' + cls} data-office={id} onClick={(e) => open ? open(e.currentTarget) : nav.go(id)}><b>{title}</b><small>{sub}</small>
+      {dot && <i class="to-dot" role="img" aria-label={TEAM.sky.dot} />}</button>;
   // 데뷔 전 숙소는 들어가지 않고 표지만 짧게 흔들림
   const shake = (el: HTMLElement) => el.animate?.([0, -6, 6, -4, 4, 0].map((x) => ({ translate: x + 'px 0' })), { duration: 320 });
   return <div class="to-scene" style={{ backgroundImage: 'url(' + portraitUrl('scene/portrait/ilshin-office' + (s.phase === 'night' ? '-night' : '') + '.webp') + ')' }} data-night={s.phase === 'night' ? '' : undefined}>
-    {spot('desk', T.desk, near.next === null ? T.deskMax : <>{fill(T.deskNext, { 실력: near.name, n: near.level + 1 })} <em>{left(near)}</em></>)}
+    {spot('desk', T.desk, near.next === null ? T.deskMax : <>{fill(T.deskNext, { 실력: near.name, n: near.level + 1 })} <em>{left(near)}</em></>, '', undefined, readyStars(s).length > 0)}
     {spot('growth', T.growth, up.to ? <>{fill(T.growthNext, { name: up.to })} <em>{up.rows.filter((r) => r.done).length} / {up.rows.length}</em></> : T.growthTop)}
     {spot('facility', T.facility, unbought ? <>{T[unbought]} <em>{won(items[unbought].price)}</em></> : (Object.keys(items) as FacilityId[]).map((id) => T[`${id}Fx`]).join(' · '))}
     {spot('money', T.money, <>{money < 0 ? T.moneyShort : T.moneyLeft} <em>{balanceWords(money)}</em></>, money < 0 ? 'to-short' : '')}
@@ -86,63 +83,6 @@ export function Office({ s, nav }: { s: GameState; nav: TeamNav }) {
       <span class="to-res" data-office-money><b>{won(s.company.balance)}</b>{!paidMode() && <span class="to-vg">{T.vigor}<VigorChip /></span>}</span>
       <button class="to-work" data-office="work" onClick={() => nav.go('work')}>{T.work}</button>
     </div>
-  </div>;
-}
-
-// ── 내 책상 ─────────────────────────────────────
-function Pips({ k }: { k: SkillView }) {
-  return <span class="to-pip" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} class={i < k.level ? 'f' : ''}>{i === k.level && <b style={{ width: progress(k) * 100 + '%' }} />}</i>)}</span>;
-}
-function Study({ s, goHome, index }: { s: GameState; goHome: () => void; index: number }) {
-  if (!s.firstWeek08 || isDebuted(s)) return null;
-  const can = (firstWeekend(s) || personalDay(s)) && s.phase === 'morning';
-  const study = studies[index]!;
-  return <div class="to-study"><b>{T.study}</b><small>{fill(T.studyGain, { name: study.label, n: study.xp })}</small>
-    {can ? <button onClick={goHome}>{T.studyOpen}</button> : <small>{T.studyLater}</small>}</div>;
-}
-export function Desk({ s, run, nav, goHome }: { s: GameState; run: Run; nav: TeamNav; goHome: () => void }) {
-  const areas = areaViews(s, R);
-  const five = areas.map((a) => nearest(a.skills));
-  const open = openAnswers(levelsOf(s));
-  const soon = skillsOf(s).filter((k) => k.unlock && k.next !== null).sort((a, b) => left(a) - left(b))[0];
-  const next = promotionCheck({ ...s }, R).to;
-  const study = areas.findIndex((a) => a.skills.some((k) => k.id === nearest(skillsOf(s)).id));
-  return <div class="to-desk">
-    <button class="to-pass" data-office="career" aria-label={T.career} onClick={() => nav.go('career')}>
-      <img alt="" src={managerArt()} />
-      <span><b>{s.manager.name || T.manager}</b><small>{s.company.name} · {fill(T.joined, { n: s.day + 1 })}</small>
-        <small>{next ? T.nextRank : T.rank} <em>{ranks[next ?? s.career?.rank ?? 'manager']}</em></small></span>
-    </button>
-    <div class="to-panel t1-scroll" data-scroll="desk">
-      <section>
-        <h3>{T.good}</h3>
-        {five.map((k) => <div class="to-lv" key={k.id}><span>{k.name}</span><Pips k={k} /><em>{fill(T.level, { n: k.level })}</em></div>)}
-        <button class="to-link" data-office="skills" onClick={() => nav.go('skills')}>{T.allSkills}</button>
-        <Study s={s} goHome={goHome} index={study} />
-      </section>
-      <section>
-        <h3>{T.can}</h3>
-        {soon && <div class="to-soon"><small>{T.soon}</small><b>{soon.unlock!.approach}</b><small>{fill(T.soonLeft, { target: soon.unlock!.need.replace(' 필요', ''), n: left(soon) })}</small></div>}
-        {open.length ? <ul class="to-open">{open.map((a) => <li key={a.task + a.label}><b>{a.label}</b><small>{a.task}</small></li>)}</ul> : <p class="to-muted">{T.canNone}</p>}
-      </section>
-    </div>
-  </div>;
-}
-export function Skills({ s, goHome }: { s: GameState; goHome: () => void }) {
-  return <div class="t1-scroll to-skills" data-scroll="skills">
-    {areaViews(s, R).map((a, i) => <section key={a.id} class="to-area">
-      <h3>{a.name}<small>{fill(T.level, { n: a.level })}</small></h3>
-      {a.skills.map((k) => <div key={k.id} class="to-skill">
-        <div class="to-lv"><span>{k.name}</span><Pips k={k} /><em>{fill(T.level, { n: k.level })}</em></div>
-        <small>{k.next === null ? fill(T.xpMax, { n: k.xp }) : fill(T.xp, { n: k.xp, max: k.next })}{k.unlock && ` · ${k.unlock.task} · ${k.unlock.approach} (${k.unlock.need})`}</small>
-      </div>)}
-      <Study s={s} goHome={goHome} index={i} />
-    </section>)}
-  </div>;
-}
-export function Career({ s, run }: { s: GameState; run: Run }) {
-  return <div class="t1-scroll nb-body t1-old to-career" data-scroll="career">
-    <div class="team-board office-board"><CareerDesk s={s} run={run} /></div>
   </div>;
 }
 
