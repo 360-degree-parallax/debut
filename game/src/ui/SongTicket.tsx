@@ -1,4 +1,5 @@
 // DEC-222 〈한 곡만요〉의 표 화면(시안 QA2): 들머리 끝에서 객석 / 무대 옆을 고른다. 원고 문장은 data/one-song.json 그대로.
+import {dress} from './wear';
 import type {GameState} from '../core/model';
 import {positions,title,type Seat} from '../core/one-song';
 import {FINALE as T,fullTeam} from '../core/finale';
@@ -10,7 +11,7 @@ import './finale.css';
 const BYE:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
 export function SongTicket({s,who,line,pick,close}:{s:GameState;who:string;line:string;pick:(seat:Seat)=>void;close:()=>void}){
   const art=fullTeam(s)?T.art.stage:T.art.backstage;
-  const face=BYE[who]&&`roster/pixel/vn-v21/${BYE[who]}-A1.webp`;
+  const face=BYE[who]&&dress(`roster/pixel/vn-v21/${BYE[who]}-A1.webp`,'concert');
   const at=(x:number,y:number,w?:number,h?:number)=>({'--x':x,'--y':y,'--w':w,'--h':h}) as never;
   return <div class="fn fn-ticket" data-finale="ticket" data-vn-stop>
     <i class="fn-pic" style={{backgroundImage:'linear-gradient(#120c24b0,#120c24e8),'+cssUrl(T.art.backstage),backgroundPosition:'center,50% 50%'}}/>

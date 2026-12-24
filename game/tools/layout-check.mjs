@@ -1004,7 +1004,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // TEAM 「나와 회사」 안쪽 탭, 설정은 톱니(.tm-gear)로 열고 닫음
   const office = async (id) => { await openTeam(page, '나와 회사'); if (id) await press(`[data-office="${id}"]`); };
   const teamSettings = async () => { if (await page.locator('.pane-me .nb-tabs').count()) await page.locator('.pane-me .tm-gear').click(); await page.waitForTimeout(60); };
-  const teamBack = async () => { await page.locator('.pane-me .t1-back').click(); await page.waitForTimeout(60); };
+  // DEC-233 빈 미리 보기는 화면 전체를 덮으므로 그 안의 뒤로 단추를 누름
+  const teamBack = async () => { const own = page.locator('.pane-me .ep-back'); await (await own.count() ? own : page.locator('.pane-me .t1-back')).click(); await page.waitForTimeout(60); };
   const hidden = /라포|가드|케미|콤비|크랙|충성|기질|화법|포텐|성공 ?확률/;
   const press = async (sel) => { await page.locator(sel).first().click(); await page.waitForTimeout(60); };
   const seen = async (sel, name) => { await rec(await page.locator(sel).count() ? name : `${name}(안 열림)`); if (!(await page.locator(sel).count())) errs.push(`${name}: ${sel} 없음`); };

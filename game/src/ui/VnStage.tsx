@@ -81,6 +81,8 @@ export interface VnStageProps {
   attrs?: Record<string, string>;
   /** 창 모양(.modal 클래스를 같이 달아 예전 검사 선택자 유지) */
   modal?: 'wide' | 'urgent' | boolean;
+  /** DEC-234: 옷이 정해진 장면 id(data/wardrobe.json fixed). 있으면 입힌 옷을 쓰지 않음 */
+  fixedOutfit?: string;
   /** 루트 안 덧씌움(프로필 카드 등) */
   children?: ComponentChildren;
 }
@@ -105,8 +107,8 @@ const ICON = {
 const Icon = (p: { d: string }) => <svg class="vn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d={p.d}/></svg>;
 
 /** 무대에 선 사람 한 명: 상반신 클로즈업, 없으면 얼굴 그림. 일러스트 큰 그림은 쓰지 않음 */
-function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf> }) {
-  const b = lineBust(p.who, p.mood);
+function Fig(p: { line: number; speech: string; animateFace: boolean; who: string; mood?: string; cast: VnCast | undefined; at: number; front: boolean; emote: ReturnType<typeof emoteOf>; fixedOutfit?: string }) {
+  const b = lineBust(p.who, p.mood, p.fixedOutfit);
   const body = p.cast ? (p.cast.kind === 'member' ? faceArt(p.cast.id) : npcBodyPath(p.cast.id)) : '';
   const cls = `sl-fig ${p.front ? 'front' : 'back'}`;
   const pos = { '--sl-x': `${p.at}%` } as never;
@@ -432,7 +434,7 @@ export function VnStage(p: VnStageProps) {
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
                 <img key={shot} class="sl-bust" src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
-            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
+            ) : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
           </div>
           {!still && !staticArt && p.attrs?.["data-monthly"] && <MonthlyLights/>}
           <div class="sl-veil"/>

@@ -226,7 +226,7 @@ function Locker({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
     ? script.answers.map((a) => ({ id: a.id, label: a.label }))
     : [{ id: 'duo', label: T.duoBoth }, { id: 'solo', label: T.duoSolo }];
   return (
-    <VnStage state={s} key={`locker-${t.day}`} label={T.strip[1]!} chapter={T.strip[1]!} clock={vnClock({ day: s.day, minute: Number(STAGE_TEXT.times[t.kind === 'prerec' ? 'prerec' : 'live'][1]!.slice(0, 2)) * 60 })} modal="wide" class="sd-vn" book={false}
+    <VnStage state={s} fixedOutfit="stage-day" key={`locker-${t.day}`} label={T.strip[1]!} chapter={T.strip[1]!} clock={vnClock({ day: s.day, minute: Number(STAGE_TEXT.times[t.kind === 'prerec' ? 'prerec' : 'live'][1]!.slice(0, 2)) * 60 })} modal="wide" class="sd-vn" book={false}
       bg="activity-cards/A10.webp" cast={[{ id, kind: 'member' as const }]} lines={[line]}
       choices={<div class="choices">{choices.map((c) => <button key={c.id} class="choice" onClick={() => run((x) => answerLocker(x, c.id))}><span class="c-label">{c.label}</span></button>)}</div>} />
   );

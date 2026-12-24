@@ -79,7 +79,7 @@ function Evaluation({ s, e, run }: { s: GameState; e: EvalEvent; run: Run }) {
     text: ext.short > 0 ? LINES.debutShort.replace('{n}', String(points(ext.short, R))) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail,
   } : null;
   return (
-    <VnStage state={s}
+    <VnStage state={s} fixedOutfit="eval"
       class="eval-cinema"
       attrs={{ 'data-eval-phase': phase, ...(!e.debut ? { 'data-monthly': String(e.step) } : {}) }}
       label={v.name}

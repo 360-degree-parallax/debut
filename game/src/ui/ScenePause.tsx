@@ -33,6 +33,8 @@ let held=0;
 /** HOME으로 물러나 둔 장면이 있으면 게임 시계를 멈춘다. */
 export const sceneHeld=()=>held>0;
 export const HOME_EVENT='debut:home';
+/** HOME에 물러나 둔 장면을 바로 다시 엶(의상 「이야기 보기」, DEC-234). */
+export const RESUME_EVENT='debut:resume';
 
 /** depth = 뒤로 가기 차례(큰 쪽이 먼저). 창 안에 장면이 있으면 장면이 먼저라 창은 10.
  * inner = 장면 안에서 먼저 닫을 것(수첩 · 메뉴)이 있으면 닫고 true. close = 다시 읽기처럼 뒤로 = 닫기. */
@@ -44,6 +46,7 @@ export function useScenePause(root:RefObject<HTMLElement|null>,opts:{title?:stri
   useLayoutEffect(()=>{if(root.current?.closest('.pane-today'))setScope('today')},[]);
   useBack(scope,paused?undefined:()=>{if(opts.inner?.())return;if(opts.close)opts.close();else setAsk(true)},opts.depth??12);
   useEffect(()=>{if(!paused)return;held++;return ()=>{held--}},[paused]);
+  useEffect(()=>{if(!paused||scope!=='today')return;const resume=()=>pause(false);addEventListener(RESUME_EVENT,resume);return ()=>removeEventListener(RESUME_EVENT,resume)},[paused,scope]);
   useLayoutEffect(()=>{
     if(!paused)return;
     // 윗줄과 아래 탭 사이(main 자리)에 맞춤
