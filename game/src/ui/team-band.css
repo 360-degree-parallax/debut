@@ -144,6 +144,14 @@
 .wrap.app .pane-me.t1 .t1-sheet .t1-bar { height: 10px; background: #0c0620b0; --k: #9a7ae8; }
 .wrap.app .pane-me.t1 .t1-sheet .t1-score em { color: #fff; }
 
+/* 아주 좁은 폰(568): 글 최소 크기 때문에 고리 · 두 줄 · 막대가 붙어 보여 띠 안에서 벌림 */
+@container t1band (max-width: 640px) {
+  .tb-pick > .tb-ring { top: calc(22 * var(--u)); }
+  .tb-pick .tb-when { left: calc(222 * var(--u)); top: calc(14 * var(--u)); }
+  .tb-pick .tb-main { left: calc(222 * var(--u)); top: calc(46 * var(--u)); }
+  .tb-pick .tb-goal { top: calc(114 * var(--u)); }
+  .tb-pick .tb-left { top: calc(100 * var(--u)); }
+}
 @media (prefers-reduced-motion: reduce) {
   .tb-open, .tb-tint, .tb-fill, .tb-line, .wrap.app main.tabbed .pane-me.t1 .t1-home button.t1-card { transition: none; }
   .tb-row, .tb-pick, .wrap.app main.tabbed .pane-me.t1 .t1-home button.tb-person, .tb2 > .tb-person .tb-art { animation: none; }
