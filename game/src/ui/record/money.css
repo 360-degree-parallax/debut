@@ -1,4 +1,6 @@
 /* DEC-239 회사 통장 · 돈의 흐름. 자리 = 시안 993×459(--x · --y), 글자 = --u(최소 13px). 노치는 시안 여백(72)보다 넓을 때만 안쪽으로 */
+/* 노치 여백을 스스로 두는 화면이라 팀 기록 공통 여백(record.css)은 쓰지 않음 */
+.tr-page.mn{--sl:0px;--sr:0px;--sb:0px;--y:calc(100dvh / 459);--u:min(100vw / 993,100dvh / 459);inset:0;overflow:hidden}
 .mn .mn-stage{--il:max(0px,calc(env(safe-area-inset-left) - 100vw * 60 / 993));--ir:max(0px,calc(env(safe-area-inset-right) - 100vw * 60 / 993));
   --x:calc((100vw - var(--il) - var(--ir)) / 993);position:absolute;inset:0;left:var(--il);right:var(--ir);z-index:1}
 .mn .mn-stage>:is(p,button,div,span){position:absolute}
