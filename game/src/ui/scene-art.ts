@@ -1,47 +1,13 @@
-// 두 명 이상이 나오는 장면 원화는 새 그림이 올 때까지 검은 화면으로 보인다(DEC-265). 원본 파일은 그대로 둔다.
+// 두 명 이상이 나오는 옛 얼굴 장면은 새 그림이 올 때까지 「장소 배경 + 새 멤버」 그림으로 보인다(DEC-306, 검은 화면 DEC-265를 대체). 원본 파일은 그대로 둔다.
 // 장면(이야기 · 결과 화면)을 그릴 때만 sceneArt를 거친다. 갤러리 · 팀 · 저장 칸 · 지나온 길 · 기사 사진 고르기 같은 조작 화면은 원본을 쓴다.
-// 한 장 되돌리기: 아래 목록에서 그 줄을 지우고 tests/scene-art.test.ts의 목록에서도 지운다.
-export const BLACK_ART = 'art/black.webp';
-export const BLACKED: ReadonlySet<string> = new Set([
-  'art/bond/B17-T20.webp',
-  'art/story/debut.webp',
-  'art/story/delay.webp',
-  'art/story/dorm/H04-0.webp',
-  'art/story/dorm/H04-2.webp',
-  'art/story/dorm/H07-1.webp',
-  'art/story/dorm/H17-0.webp',
-  'art/story/dorm/H17-1.webp',
-  'art/story/dorm/H17-2.webp',
-  'art/story/dorm/H19-0.webp',
-  'art/story/dorm/H19-1.webp',
-  'art/story/dorm/W16-0.webp',
-  'art/story/dorm/W16-1.webp',
-  'art/story/extend.webp',
-  'art/story/monthly-close-pass.webp',
-  'art/story/monthly-great.webp',
-  'art/story/monthly-pass.webp',
-  'art/story/monthly-retry.webp',
-  'art/story/pair-01-02.webp',
-  'art/story/pair-01-03.webp',
-  'art/story/pair-01-20.webp',
-  'art/story/pair-02-03.webp',
-  'art/story/pair-02-20.webp',
-  'art/story/pair-03-20.webp',
-  'art/story/w1-01.webp',
-  'art/story/w1-02.webp',
-  'art/story/w1-09.webp',
-  'art/story/w1-10-vn.webp',
-  'art/story/w1-10.webp',
-  'art/story/w1-11.webp',
-  'art/story/w1-16.webp',
-  'art/story/w10.webp',
-  'art/story/w104.webp',
-  'art/story/w108.webp',
-  'art/story/w13.webp',
-  'art/story/w88.webp',
-  'art/story/week2/video-2.webp',
-  'art/story/weekly-great.webp',
-  'art/story/weekly-pass.webp',
-  'art/story/weekly-retry.webp',
-]);
-export const sceneArt = (path: string): string => (BLACKED.has(path) ? BLACK_ART : path);
+// 짝은 data/scene-stand.json 의 stills, 그림은 tools/scene-stand.py 가 만든다. 같은 이름으로 새 그림을 넣고 scene-focus.ts 에 적으면 저절로 새 그림이 보인다.
+import data from '../../data/scene-stand.json';
+import { isScene } from './scene-focus';
+
+export const STILLS: Readonly<Record<string, string>> = data.stills;
+export const sceneArt = (path: string): string => {
+  const name = Object.prototype.hasOwnProperty.call(STILLS, path) && !isScene(path) ? STILLS[path] : undefined;
+  return name ? `art/stand/${name}.webp` : path;
+};
+/** 화면을 반으로 나눈 자리(월말 평가 비교): 넷이 모두 들어오는 네모 그림이 있으면 그것 */
+export const halfArt = (path: string): string => sceneArt(path).replace(/^art\/stand\/four-(practice|night|stage)\.webp$/, 'art/stand/sq-$1.webp');
