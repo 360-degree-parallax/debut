@@ -39,7 +39,6 @@
 .ft .ft-skill .tm-rail {flex:1;margin:0;height:8px}
 .ft .ft-skill b:first-child {width:34px}
 .ft .ft-skill b:last-of-type {min-width:34px;text-align:right}
-.ft .ft-skill:has(.ft-speaker) {--skill:#60d6b1}
 .ft-dialog {width:min(100%,600px);max-width:100%;margin:auto auto max(70px,env(safe-area-inset-bottom));max-height:70dvh;background:#222228;color:white;border:1px solid #414147;border-radius:16px 16px 0 0;padding:6px 20px 15px}
 .ft-dialog::backdrop {background:#09090ba6}
 .ft-dialog .ft-line button {font-size:24px}

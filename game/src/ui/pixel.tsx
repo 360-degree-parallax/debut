@@ -92,18 +92,20 @@ const GLYPH: Record<string, string[]> = {
   E: ['11111', '01001', '01100', '01110', '01100', '01001', '11111'], F: ['11111', '01001', '01100', '01110', '01100', '01000', '11100'],
   S: ['01111', '11000', '11000', '01110', '00011', '00011', '11110'],
 };
-const GRADE_C: Record<string, string> = { S: '#ffd66b', A: '#ffc4f0', B: '#dbb6ff', C: '#bafffc', D: '#ffffff', E: '#d5c9ea', F: '#a99cc4' };
 /** 점 테두리 칸(13×13 점). c = 테두리, bg = 속 */
 const boxPath = (w: number, h: number) => `M2 0h${w - 4}v1h-${w - 4}zM2 ${h - 1}h${w - 4}v1h-${w - 4}zM0 2h1v${h - 4}h-1zM${w - 1} 2h1v${h - 4}h-1zM1 1h1v1h-1zM${w - 2} 1h1v1h-1zM1 ${h - 2}h1v1h-1zM${w - 2} ${h - 2}h1v1h-1z`;
+/** 능력 등급 글자(점 칸). SS · SSS는 글자 수만큼 칸을 넓힘. 색은 pixel.css의 --grade-* (DEC-290) */
 export function PxGrade({ g }: { g: string }) {
-  const rows = GLYPH[g[0] ?? ''];
-  if (!rows) return <>{g}</>;
-  const c = GRADE_C[g[0]!]!;
-  const d = rows.map((r, y) => [...r].map((v, x) => (v === '1' ? `M${x + 4} ${y + 3}h1v1h-1z` : '')).join('')).join('');
-  return <svg class="px-grade" width="26" height="26" viewBox="0 0 13 13" shape-rendering="crispEdges" role="img" aria-label={g}>
-    <path d="M1 0h11v13H1zM0 1h13v11H0z" fill="#0d0819" /><path d="M2 2h9v9H2z" fill="#1b1235" /><path d={boxPath(13, 13) + d} fill={c} />
+  const letters = [...g].map((c) => GLYPH[c]);
+  if (!g || letters.some((r) => !r)) return <>{g}</>;
+  const w = 13 + (letters.length - 1) * 6;
+  const d = letters.map((rows, i) => rows!.map((r, y) => [...r].map((v, x) => (v === '1' ? `M${x + 4 + i * 6} ${y + 3}h1v1h-1z` : '')).join('')).join('')).join('');
+  return <svg class="px-grade" data-grade={g} width={w * 2} height="26" viewBox={`0 0 ${w} 13`} shape-rendering="crispEdges" role="img" aria-label={g}>
+    <path d={`M1 0h${w - 2}v13H1zM0 1h${w}v11H0z`} fill="#0d0819" /><path d={`M2 2h${w - 4}v9H2z`} fill="#1b1235" /><path d={boxPath(w, 13) + d} style={{ fill: 'var(--g-t)' }} />
   </svg>;
 }
+/** 글 속의 능력 등급 글자 */
+export const Grade = ({ g }: { g: string }) => <em class="g-letter" data-grade={g}>{g}</em>;
 
 /** 값 하나를 점 테두리 칸에 쓰고 아래에 다섯 칸 */
 export function PxStat({ v, low }: { v: number; low?: boolean }) {
