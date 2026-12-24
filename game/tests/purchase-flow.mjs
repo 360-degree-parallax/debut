@@ -87,7 +87,7 @@ try{
     assert.equal(await day(p),27);
     console.log('안내 → 나중에 OK');
     assert.deepEqual(errors,[]);
-    await p.evaluate(async()=>{const {tryStartDay}=await import('/src/ui/vigor-store.ts');if(tryStartDay(28))throw new Error('사지 않았는데 28일이 열림')});
+    await p.evaluate(async()=>{const {tryStartDay}=await import('/src/ui/edition-store.ts');if(tryStartDay(28))throw new Error('사지 않았는데 28일이 열림')});
     await p.locator('[data-buy]').click();
     await p.locator('[data-buy-trial]').click();
     // 산 직후: 여섯 칸 → 「모두 열렸어요」 → 다음 주차 이어 하기
@@ -98,7 +98,7 @@ try{
     await p.locator('[data-buy-resume]').click();
     assert.equal(await p.locator('[data-purchase]').count(),0);
     await p.reload();
-    assert.equal(await p.evaluate(async()=>(await import('/src/ui/vigor-store.ts')).tryStartDay(28)),true);
+    assert.equal(await p.evaluate(async()=>(await import('/src/ui/edition-store.ts')).tryStartDay(28)),true);
     console.log('막힘 → 시험판 → 새로고침 뒤 소유 OK');
     await p.close();
   }
@@ -214,25 +214,17 @@ try{
     console.log('설정 두 탭 · 기능 목록 · 구매 화면 · 복원 OK');
     await p.close();
   }
-  // 아래 메뉴(DEC-202): 유료판은 STORE 없이 다섯 칸, 상점을 찾는 요청은 구매 화면 / 설정으로. 무료판은 STORE 그대로
+  // 아래 메뉴(DEC-202): 유료판은 STORE 없이 다섯 칸. 무료판은 STORE 그대로
   {
     const {p,errors}=await open(false);
     await closeReport(p);
     await p.locator('[data-buy-later]').click();
     const tabs=async()=>(await p.locator('.mtabs button').allInnerTexts()).map(t=>t.split('\n')[0].trim());
     assert.deepEqual(await tabs(),['HOME','LINK','PULSE','POST','TEAM']);
-    const ask=()=>p.evaluate(async()=>(await import('/src/ui/me-nav.ts')).requestMePage('shop'));
-    await ask();
-    await p.locator('[data-buy]').click();
-    await p.locator('[data-buy-trial]').click();
-    await p.locator('[data-buy-resume]').click();
-    await ask();
-    await p.locator('[data-full=owned]').waitFor();
-    assert.equal(await p.locator('.pane-store').count(),0);
     await p.goto(url+'&edition=free');
     assert.deepEqual(await tabs(),['HOME','LINK','PULSE','POST','TEAM','STORE']);
     assert.deepEqual(errors,[]);
-    console.log('아래 메뉴: 유료판 다섯 칸 · 상점 요청 → 구매 화면 / 설정 · 무료판 STORE OK');
+    console.log('아래 메뉴: 유료판 다섯 칸 · 무료판 STORE OK');
     await p.close();
   }
   { // 첫 월말 평가(새 화면) → 다음 달로 → 정산 → 구매

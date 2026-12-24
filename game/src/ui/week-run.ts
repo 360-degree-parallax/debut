@@ -1,12 +1,11 @@
-// 평일 이어 가기(주간 일정 A+B). 확정 전이면 먼저 확정하고, 하루 넘김마다 계정 활력 문(tryStartDay)을 같은 방식으로 지난다.
-// 평일 안에서는 새 주가 시작되지 않으므로 활력은 차감되지 않는다(core/vigor.ts spendWeek).
+// 평일 이어 가기(주간 일정 A+B). 확정 전이면 먼저 확정하고, 하루 넘김마다 구매 문(tryStartDay)을 같은 방식으로 지난다.
 import type {GameState} from '../core/model';
 import {act,R} from '../game';
 import {draft,pendingCheckIn} from '../core/studio';
 import {confirmWeek} from '../core/week-plan';
 import {autoReason,needsChoice,type RunLog} from '../core/week-auto';
 import {dailyFrom} from '../core/day-flow';
-import {tryStartDay} from './vigor-store';
+import {tryStartDay} from './edition-store';
 
 export function runWeek(run:(f:(x:GameState)=>void)=>void,onError?:(e:string)=>void){
   run(x=>{

@@ -79,17 +79,15 @@ import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
 import { feeMail } from '../core/pending';
 import { given } from '../core/talk';
 import { WeekendScene } from './PersonalWeekend';
-import { VigorBlocked, gateDay } from './VigorGate';
-import { requestMePage, takeMeRequest, useMeRequest, type MeOpen } from './me-nav';
+import { PurchaseGate, gateDay } from './PurchaseGate';
 import { canChooseSpeed } from '../core/edition';
-import { ownsFull, paidMode, release } from './edition-store';
-import { WR, attendBadge, useWallet } from './wallet-store';
+import { isBlocked, offerPurchase, openBlocked, ownsFull, paidMode, release } from './edition-store';
+import { WR } from './wallet-store';
 import { INVITE_ROOM } from './InviteTalk';
-import { LINK_ROOM_EVENT, askWeekPick, menuItems, requestShell, rewardAlertsOn, type MenuId } from './shell-nav';
+import { LINK_ROOM_EVENT, askWeekPick, menuItems, requestShell, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
 import { followBadge } from './badges';
-import { isBlocked, offerPurchase, openBlocked } from './vigor-store';
 import { useRealtimeDm } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { mailMeta } from '../core/feed';
@@ -329,26 +327,15 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     return () => clearInterval(id);
   }, [speed]);
 
-  // STORE는 하단 여섯째 탭. 한 번 열면 닫을 때까지 마운트해 두어 상점 위치(분류 · 스크롤 · 착장 탭)를 지키고, 원래 서비스도 그대로 살아 있다.
-  const [storePage, setStorePage] = useState<MeOpen | null>(null);
+  // STORE는 하단 여섯째 탭(무료판). 지금은 코스튬 상점뿐이고 닫으면 원래 서비스로 돌아감.
   const storeOrigin = useRef<Tab>('today');
   const storeFront = useRef(false); // STORE를 보는 동안 게임 시계는 멈춤(진입 전과 같은 시각으로 돌아오게)
-  const openStore = (page: MeOpen) => {
+  const openStore = () => {
     if (tabRef.current !== 'store') storeOrigin.current = tabRef.current;
-    setStorePage(page);
     setTab('store');
     scrollTo(0, 0);
   };
-  const closeStore = () => { setStorePage(null); setTab(storeOrigin.current); scrollTo(0, 0); };
-  // 유료판(DEC-202)은 STORE가 없음: 상점을 찾는 길은 안 샀으면 구매 화면, 샀으면 설정 「저장과 구매」로
-  useMeRequest(() => {
-    const next = takeMeRequest();
-    if (!next) return;
-    if (!paidMode()) openStore(next);
-    else if (!ownsFull()) openBlocked();
-    else { setTab('me'); requestShell('settings'); }
-  });
-  const walletNow = useWallet(); // 수령 직후 STORE 점 · HOME 안내가 바로 바뀜
+  const closeStore = () => { setTab(storeOrigin.current); scrollTo(0, 0); };
   useRealtimeDm(st, redraw); // 실시간 선톡(DEC-152): 자리를 비운 사이 온 멤버 LINK
   const s = st.current;
   wearFrom(s); // DEC-234: 입힌 옷이 모든 상반신에 나오게(ui/wear.ts)
@@ -390,7 +377,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const placeTab: Tab | undefined = placeChannel === 'dm' || placeChannel === 'group' ? 'chat' : placeChannel === 'news' ? 'pulse' : placeChannel === 'mail' && !mailLock ? 'mail' : undefined;
   const held = !!placeTab && !placeDone;
   const tabLocked = (t: Tab) => (held && t !== placeTab) || (t !== placeTab && ((t === 'pulse' && !!pulseGate) || (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock)));
-  const tab = tabLocked(requestedTab) || (requestedTab === 'store' && !storePage) ? 'today' : requestedTab;
+  const tab = tabLocked(requestedTab) ? 'today' : requestedTab;
   const tabRef = useRef<Tab>(tab);
   tabRef.current = tab;
   storeFront.current = tab === 'store';
@@ -424,13 +411,12 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     setTab('me');
     scrollTo(0, 0);
   };
-  /** 전체 메뉴: 주간표 · PULSE · 출석. 잠긴 줄은 여기서도 막음(딥링크 방지). */
+  /** 전체 메뉴: 주간표 · PULSE. 잠긴 줄은 여기서도 막음(딥링크 방지). */
   // DEC-225 「팀 기록」: 옛 업무 기록 · 최근 7일 · 목표 · 재화 · 통장의 입구가 모두 여기로
   const [record,setRecord]=useState<RecordStart>();
   const [desk,setDesk]=useState(false);
   const goMenu = (id: MenuId) => {
     if (id === 'book') { setDesk(true); return; }
-    if (id === 'attend') { openStore('attend'); return; }
     if (id === 'record' || id === 'cash') { setRecord(id === 'cash' ? 'money' : 'posters'); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
     setTab(id === 'weekly' || id === 'front' ? 'today' : 'pulse');
@@ -456,7 +442,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const open = s.incidents.filter((i) => i.status === 'open');
   const deadline=dueLink(s);
   const urgent = open.find((i) => i.blocking)??dayStop(s)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
-  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: rewardAlertsOn(s) ? attendBadge(walletNow) : null }; // 오늘 받을 보상 점(첫 접속 자동 창은 없앰, 2026-12-16)
+  const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: null };
   void open; void cpLeft;
   const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); setDesk(false); st.current = enterMain(g); seen.clear(); redraw(); setEpoch((n) => n + 1); };
   setLoader(resetTo);
@@ -502,7 +488,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const pick = mk ? pickMorning(mk, want) : null;
   const todo = pick ? pick.rows.map((k) => ({ key: k, text: k === 'mock' ? SIGNPOST_TEXT.mock.row : MORNING.rows[k as keyof typeof MORNING.rows], on: () => setWant(k) })) : [];
   if (want && mk && !mk.includes(want)) setTimeout(() => setWant(null));
-  // 첫 출석 팝업 조건: 프롤로그 · 튜토리얼 · 다른 창이 없을 때만(DEC-148 ③)
   const field = currentField(s);
   const response = currentResponse(s);
   const showAppointments = tab==='today';
@@ -588,7 +573,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openProfile:id=>{setRecord(undefined);openTeam('profile',id)},
         openShop:id=>openShop(id),
         invest:()=>{setRecord(undefined);run(invite)},
-        openTickets:()=>{setRecord(undefined);requestMePage('tickets')},
       }}/>}
       {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?PRACTICE_BG:OFFICE_BG}
@@ -610,7 +594,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           scrollTo(0,0);
         }
       }}/>}
-      <VigorBlocked s={s} />
+      <PurchaseGate s={s} />
       <main class="tabbed">
         {talk && <IncidentTalk key={talk.uid} s={s} inc={talk} choose={(i, o) => { setPlace(i.uid); choose(i, o); }} close={endTalk}
           goRoom={chatLocked ? undefined : (room) => goFw({ tab: 'chat', room, focus: null })} />}
@@ -625,7 +609,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         </Keep>
         <aside>
           <Keep active={tab === 'me'}><MePane want={teamWant} openBank={()=>setRecord('money')} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
-          {storePage && <Keep active={tab === 'store'} kind={storePage}><Storefront s={s} run={run} dev={DEV} page={storePage} setPage={setStorePage} close={closeStore} active={tab === 'store'} /></Keep>}
+          {tab === 'store' && <Storefront s={s} run={run} close={closeStore} />}
         </aside>
       </main>
       {!!feeUp && <p class="fee-up" aria-hidden="true">+{money(feeUp)}</p>}
@@ -640,7 +624,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
-            <button key={t} data-tab={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore('shop'); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} data-tab={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore(); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
               <svg class="mt-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={TAB_PATH[t]} /></svg>{label}
               {complete ? <small class="home-complete">완료</small> : t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked && !held ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>

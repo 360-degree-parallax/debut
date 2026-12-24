@@ -4,7 +4,7 @@
 
 **2026-12-16 신규 플레이 기준** · 네 명을 직접 배정하는 [첫 팀](text-handoff/fixed-quartet.md), [주간 편성](plans/week-ac.md), [화면과 서비스](plans/ux-bx-bible.md#screens), [1부 졸업](../../08-spec/systems/graduation-level.md)을 먼저 확인한다. 아래 구현 시점별 표에 남은 선발 명단과 임시 테마는 당시 테스트와 이전 저장을 위한 기록이다.
 
-**2026-12-14 추가 절 목차**: §42 지갑 · 대화권 · 패스 · 출석 / §43 실시간 재화(기력) / §44 다시 들어오게 하는 고리 / §45 AI 자유 대화 · 나이 문 · 안전 거르기 / §46 대본 로그 / §47 매니저 수첩 고도화 / §48 LINK 멤버 사연 · 연락 습관 / §49 LINK 첫 팀 화법 / §50 수첩 관계 지도 / §51 실력 등급 9단 / §52 첫 주 튜토리얼 B / §53 주간 계획 / §54 주말 · 매니저의 방 / §55 PULSE 말 리뷰 / §56 밸런스 시뮬 / §57 주간 일정 A+B(2026-12-17, DEC-173). 값이 바뀐 옛 줄: §40 · §41의 데뷔 평가 인기 기준 26은 DEC-157로 **20**(`rules.opening.debutStage.popularity`).
+**2026-12-14 추가 절 목차**: §42 계정 지갑 / §43 활력(삭제) / §44 다시 들어오게 하는 고리 / §45 AI 자유 대화(삭제) / §46 대본 로그 / §47 매니저 수첩 고도화 / §48 LINK 멤버 사연 · 연락 습관 / §49 LINK 첫 팀 화법 / §50 수첩 관계 지도 / §51 실력 등급 9단 / §52 첫 주 튜토리얼 B / §53 주간 계획 / §54 주말 · 매니저의 방 / §55 PULSE 말 리뷰 / §56 밸런스 시뮬 / §57 주간 일정 A+B(2026-12-17, DEC-173). 값이 바뀐 옛 줄: §40 · §41의 데뷔 평가 인기 기준 26은 DEC-157로 **20**(`rules.opening.debutStage.popularity`).
 
 ## 0. 한 줄
 **화면 없이 돌아가는 게임 엔진을 먼저 만들고, 화면은 엔진의 결과를 보여 주기만 한다.** 같은 시드 + 같은 행동이면 언제 다시 돌려도 같은 결과가 나온다.
@@ -17,7 +17,7 @@
 | P0-2 | 사건 처리 → 관계 변화 → 기억 → 분류·꼬리표 → 저장 | 중복 사건 변화 0 · 모든 축 0~100 · 7일 일괄 = 하루씩 |
 | P0-3 | 글 엔진: 한줄평 87개 · 조사 · 목소리 카드 계산 | 29셀 모두 fallback · 숫자 노출 0 · 미인지 기억 누출 0 |
 | P0-4 | 최소 화면: 아침 브리핑 → 업무 큐 → 결과 → 밤 정산 → 다음 날 | 브라우저에서 1일 → 7일, 새로고침해도 같은 상태 |
-- 초기 시험용 3인 데이터는 신규 게임의 첫 팀과 분리한다. 결제·AI 대화의 실제 연결 여부는 해당 기능별 구현을 확인한다.
+- 초기 시험용 3인 데이터는 신규 게임의 첫 팀과 분리한다. 결제의 실제 연결 여부는 해당 기능별 구현을 확인한다.
 
 ## 2. 기술 선택 [제안]
 | 칸 | 안 | 까닭 |
@@ -561,59 +561,33 @@ Codex가 그림을 멤버별로 순차로 넣으므로 파일 목록을 손으�
 ---
 **§42 이후 (2026-12-14 추가)**: 코드를 읽고 맞춘 것. 값은 `config/rules.json`이 기준(여기 적힌 숫자는 2026-12-14 시점). **DEC-159 7차 밸런스는 진행 중**(`docs/claims.md`)이라 여론 · 인기 · 팬덤 · 관계 오름 · 체급 비용 값은 바뀔 수 있음. 숨김 값 이름이 나오지만 내부 문서라서 적음 — 화면에는 내지 않는다.
 
-## 42. 계정 지갑 · 대화권 · 매니저 패스 · 출석 — `src/core/wallet.ts` · `src/ui/wallet-store.ts` (DEC-139 · 141 · 144 · 145 · 146)
-[지갑 규칙](../config/rules.json) · [화면 문구](../data/shop-ui.json) · [지갑 엔진](../src/core/wallet.ts). 개발용 지급과 실결제를 구분한다.
+## 42. 계정 지갑 — `src/core/wallet.ts` · `src/ui/wallet-store.ts` (DEC-139 · 241 · 243)
+[지갑 규칙](../config/rules.json) · [지갑 엔진](../src/core/wallet.ts). 실결제는 아직 없다.
+
 | 항목 | 내용 |
 |---|---|
-| 게임 저장과 따로 | `Wallet`(`WALLET_VERSION` 2)은 `GameState`가 아니라 localStorage `debut-wallet`에 둠. 새 판을 시작해도 남음. 엔진은 시계를 안 읽음 — 오늘 날짜(YYYY-MM-DD)는 화면(`wallet-store.ts todayStr`)이 넘김. 개발 모드는 `?today=`로 날짜를 바꿀 수 있음 |
-| 재화 4칸 | `story`(무료 스토리 재화) · `storyPaid`(유료) · `chatFree`(무상 대화권: 출석 · 패스 보너스, 환불 대상 아님) · `chat`(유상 대화권, 구매). 쓸 때는 무상 → 유상 순(`spendChat`), 스토리는 무료 → 유료 순(`spendStory`). 모자라면 아무것도 안 바꾸고 `false`. `storyTotal` · `chatTotal`이 합 |
-| 스토리 재화는 잠김 | DEC-145로 스토리 서랍(비주얼노벨)은 뒤로 미룸. 상점에서 스토리 재화 묶음(`storyPacks`)은 숨기고 값은 보존. 잔액이 0이면 잔액 칸도 안 보임. `linkImageCost`(30, LINK 사진 해금)와 속도 영구 해금(`speedUnlock`, 가격 `null` = 미정, DEC-049)은 자리만 있음 |
-| 출석 | `checkIn(w, date, R)`: 하루 한 번, 빠진 날은 못 채움, 달이 바뀌면 그 달 체크를 비움, 기기 시계가 거꾸로 가면 `past`로 거절. 보상 = `attendChat`(5) + 마일스톤 날(`milestoneDays` 7 · 14 · 21 · 28) `milestoneChat`(10) + 연속 보너스(`streakChat` `[0,1,1,2,2]`, 6일째부터 5일 값). 연속은 어제 체크했을 때만 이어짐(`streak`). 보상은 전부 `chatFree`. `attendState`가 달력 칸(`AttendCell`)을 만듦(지갑을 안 바꿈) |
-| 출석 광고 | 광고를 먼저 보고 받는 흐름은 **화면이** 맡음(엔진은 광고를 모름). 진짜 광고 SDK는 없고 `ui/AdStub.tsx`가 `adStubSeconds`(3)초 가짜 기다림. 자동 시험(webdriver) · 개발 모드는 0초(`adWaitSeconds`). 패스가 켜진 날은 광고를 건너뜀. 앱을 열 때 출석 창이 한 번 뜸(DEC-148 ③), 사무실 탭에 오늘 안 했으면 점 하나(`attendBadge`) |
-| 매니저 패스 | 30일 실버 9,800원(즉시 100장·일일 10장), 골드 14,800원(즉시 150장·일일 20장). 구매 즉시분과 일일분은 별도다. 이용 중인 등급만 연장할 수 있고, 당일 일일분을 두 번 지급하지 않는다. |
-| 나이 | `Wallet.age`(자기 신고 만 나이, 계정 단위, DEC-146). `parseWallet`이 모양 틀린 저장은 새 지갑으로 되돌림(저장 호환은 배포 전까지 풀어 둠) |
-| 기록 | `log`는 최근 `logMax`(50)개만(`story` · `chat` · `attend` · `spend` · `pass` …). `parseWallet`이 읽을 때는 200개까지 자름 |
-| 화면 | 하단 STORE에서 [상점](../src/ui/Shop.tsx)과 [출석](../src/ui/Attendance.tsx)을 연다. 출석과 패스 일일분을 받은 뒤 재진입 시 잔액을 확인한다. |
+| 게임 저장과 따로 | `Wallet`(`WALLET_VERSION` 2)은 `GameState`가 아니라 localStorage `debut-wallet`에 둠. 새 판을 시작해도 남음. 엔진은 시계를 안 읽음 — 오늘 날짜(YYYY-MM-DD)는 화면(`wallet-store.ts todayStr`)이 넘김 |
+| 해금 | `unlocks`에 `full`(본편 구매, DEC-189)과 속도 영구 해금(`speedUnlock`, 가격 `null` = 미정, DEC-049 · 188). 유료판의 구매 경계는 `ui/edition-store.ts` · `PurchaseGate.tsx` |
+| 스토리 재화 | `story`(무료) · `storyPaid`(유료). 쓸 때는 무료 → 유료 순(`spendStory`). DEC-145로 쓰는 곳이 뒤로 미뤄졌고 화면에는 지금 입구가 없음. `storyPacks` · `linkImageCost`는 값만 보존 |
+| 옛 저장 | 지운 칸(패스 · 출석 · 대화권 · 나이)은 `parseWallet`이 버림. 판 번호는 그대로라 산 해금은 남음 |
+| STORE | 무료판(개발용 `?edition=free`)의 하단 탭. 지금은 코스튬 상점(`ui/Office.tsx` → `Wardrobe.tsx`)만 |
 
-## 43. 계정 활력 · 주간 진행
+## 43. 계정 활력 — 삭제 (DEC-241)
+활력 · 출석 · 광고 자리 · 매니저 패스의 코드 · 화면 · 글 · 규칙값을 지웠다. 주간 진행은 활력을 쓰지 않는다. 무료 구간과 한 번 구매(DEC-189 · 190)는 그대로다.
 
-[계산](../src/core/vigor.ts) · [저장과 진행](../src/ui/vigor-store.ts) · [활력 안내](../src/ui/VigorGate.tsx). 매니저 개인의 게임 내 기력과 별도인 계정 자원이다.
-
-| 확인 항목 | 규칙 |
-|---|---|
-| 신규 시작 | 기본 한도 8. 첫 주인 DAY 1~7은 무료다. |
-| 차감 | DAY 8부터 새 주가 시작될 때만 1을 쓴다. 진행 중인 주의 일정과 대화에 다시 부과하지 않는다. |
-| 등급 | 일반과 실버는 8, 골드는 16. 구 지갑의 등급 정보가 없는 활성 패스는 `boostedCap`의 호환 처리를 따른다. |
-| 충전 | 기기 현지 시각 오전 6시와 오후 6시의 지급 시점을 기준으로 정산한다. 설정값은 `rules.vigor`를 확인한다. |
-| 구 저장 | 버전 1에서 남은 양은 `parseVigor`가 환산한다. 시간당 회복·하루당 차감 방식은 적용하지 않는다. |
-
-
-## 44. 다시 들어오게 하는 고리 — `src/core/preview.ts` · `attend-member.ts` · `realtime-dm.ts` (DEC-152)
+## 44. 다시 들어오게 하는 고리 — `src/core/preview.ts` · `realtime-dm.ts` (DEC-152)
 값 `rules.returnLoop`(가안) · 글 `data/return-loop.json`(모두 자리글 `_todo: codex`, 틀 칸 `{이름}` `{시각}`은 화면이 채움). 난수를 쓰지 않음 — 고르기는 모두 해시(`hashStr`) · 날짜로(같은 기록 = 같은 결과).
 | 고리 | 내용 |
 |---|---|
-| ② 내일 예고 | `tomorrowPreview(st, R)`: 하루 끝(확인 시트 · 활력 모달)에 멤버 이름이 든 한 줄. `data/return-loop.json preview.priority` 순으로 처음 있는 것을 고름: `checkpoint`(내일 평가일, 말하는 이는 「대표」) → `tutorial`(내일 첫 7일 장면, 장면에서 처음 말하는 멤버) → `linkBeat`(멤버 사연 다음 단계가 내일, §48) → `chanceCard`(마감이 내일인 기회 · 급한 일 카드) → `incident`(마감이 내일인 열린 사건) → `tired`(체력 공개 띠 「낮음」 멤버) → `fallback`(해시로 고른 멤버). 숨김 값은 읽지 않음 |
-| ⑥ 오늘의 멤버 | `attend-member.ts attendMember(date)`: 출석 대화권을 건네는 멤버 4명(`attend.members` = 태건 T01 · 승재 T02 · 도하 T03 · 준희 T20, 이 순서)을 **날짜 번호(`dayNumber`)로 돌아가며** 고름. 보상 값은 안 건드림(§42). 받기 전 말(`attendLine`)과 받은 뒤 한마디(`attendThanks`)가 같은 멤버. 화면 `Attendance.tsx` `MemberBubble` |
+| ② 내일 예고 | `tomorrowPreview(st, R)`: 멤버 이름이 든 한 줄(지금은 화면에 거는 곳이 없음 — 활력 창과 함께 빠짐, DEC-241). `data/return-loop.json preview.priority` 순으로 처음 있는 것을 고름: `checkpoint`(내일 평가일, 말하는 이는 「대표」) → `tutorial`(내일 첫 7일 장면, 장면에서 처음 말하는 멤버) → `linkBeat`(멤버 사연 다음 단계가 내일, §48) → `chanceCard`(마감이 내일인 기회 · 급한 일 카드) → `incident`(마감이 내일인 열린 사건) → `tired`(체력 공개 띠 「낮음」 멤버) → `fallback`(해시로 고른 멤버). 숨김 값은 읽지 않음 |
 | ① 실시간 선톡 | 내가 **자리를 비운 실제 시간**에 멤버 한 명이 LINK를 보냄. 기록 `RtRecord`(`plan = {leftAt, dueAt}` · `lastDate`)는 게임 저장과 따로 localStorage `debut-rt`(`ui/rt-store.ts`). 페이지가 숨겨지거나 닫히면 `planLeave`(도착 시각 = 나간 시각 + `dmMinHours`(1) ~ `dmMaxHours`(6)시간 사이를 해시로), 다시 보이면 `backCheck` → `deliver`(건넴) · `wait`(오늘 이미 건넴) · `drop`(도착 시각 전에 돌아옴 · 튜토리얼 중) · `none`. **하루 1통**(`lastDate`), 튜토리얼 첫 7일은 안 옴 |
 | 선톡 내용 | `deliverDm`: LINK가 열려 있고 방이 안 닫혔을 때만. 멤버 · 글은 나간 시각 해시로 고름(멤버 풀 `dm.pools[멤버]` 12개씩, 답 칸 포함). 톡 틀 id `rt:멤버:번호`는 `chat.ts tplOf` → `rtTpl`이 답을 데이터에서 읽음. 도착 시각은 게임 시계와 따로(`ChatThread.rt.arrivedMs`) |
 | 빠른 답 | `rtAfterReply`: 선톡이 온 실제 시각부터 `fastReplyHours`(2)시간 안에 답하면 그 멤버 호감도 `fastBonusChemi`(+1)을 `applyEvent`로 반영(`rt:fast:` id, 한 통에 한 번 · `rt.bonus`). 늦어도 벌 · 덤 없음. 결과 줄은 「호감도 +1」만 보임 |
 | 약속 | DEC-152 ④(약속)는 **아직 안 만듦**. 대신 수첩 업무 장부에 `promise` 틀(`addTodo(st,'promise',…)`)만 준비됨(§47) |
 - 시험 `tests/return-loop.test.ts`. 화면 쪽 훅 `useRealtimeDm`은 `App.tsx`가 한 번 부름.
 
-## 45. AI 자유 대화 · 나이 문 · 안전 거르기 — `src/core/aichat.ts` · `aichat-safety.ts` · `aichat-mock.ts` (DEC-146 · 148)
-값 `rules.aiChat`(가안) · 글 `data/aichat-ui.json`(자리글, 가짜 답 `mockLines`) · 거르기 낱말 `data/aichat-safety.json`. **진짜 모델은 아직 안 붙음**(DEC-148 ①: OpenAI · Anthropic 쪽 후보, 말투 시험 뒤 정함). 키는 어디에도 두지 않음.
-| 항목 | 내용 |
-|---|---|
-| 한 번 보내기 | `sendAi(st, w, member, raw, date, R)`: 막히면 **아무것도 안 바꿈**(대화권 · 관계 · 기록). 순서 = ① 멤버가 내 멤버인가 · 닫힌 방인가(`member`) → ② 나이 문(`age` · `locked`) → ③ 빈 글(`empty`) · 길이 `maxChars`(200자, `long`) → ④ 안전 거르기(`safety` + 분류) → ⑤ 대화권(`tickets`, `spendChat` 1장 · 무상분 먼저) → 가짜 답 → 호감도. 판(`st`)과 지갑(`w`)은 따로 저장되니 부른 쪽이 둘 다 저장 |
-| 나이 문 | DEC-146 1단계 = **자기 신고 · 계정 단위**. `declareAge`(0~120 정수). 무료 AI 대화는 `minAgeFreeChat`(18) 이상만(`freeChatAllowed`). `aiGate`: 안 밝힘 `age` · 미만 `locked` · 대화권 0 `tickets` · 아니면 `ok`. 화면 `AgeGate.tsx`. (DEC-148 ①의 「14세 이상 가입 · 19세 미만 유료는 보호자 동의」는 **가입 · 결제 단계 일이라 아직 코드 없음**) |
-| 안전 거르기 | `checkSafety(text)`: 띄어쓰기 · 대소문자 무시하고 분류 낱말이 들어 있으면 그 분류(`sexual` · `selfHarm` · `meetup` · `violence`)를 돌려줌. 걸리면 대화권도 안 씀. 낱말은 `data/aichat-safety.json`의 **자리 값**(분류마다 서너 낱말 — 진짜 목록은 Claude가 안전 설계 때 채움). 화면은 분류별 안내 글(`aichat-ui.json warn`) |
-| 가짜 답 | `mockReply(member, text, seed)`: `mockLines` 풀에서 1~3개를 `Rng(해시)`로 고름(같은 입력 · 같은 시드 = 같은 답). 시드는 `${day}:${seq}`. 멤버 말투 구분은 모델이 붙은 뒤 |
-| 호감도 하루 한도 | 답 뒤 `capDaily`로 `relationGain`(1)을 멤버별 하루 `relationDailyCap`(3) 안에서만 올림(`chat.ts applyChatEffects`, `m.chemi` = 화면의 「호감도」). `AiChatState`(`GameState.aiChat`: `day` · `gained` · `seq` · `log`)의 `gained`는 날이 바뀌면 비움 |
-| 기록 | 멤버별 `log`(최대 `logMax` 60줄). 줄마다 `ai: true`(AI가 만든 답) · 첫 방 진입 때 고지 줄 한 번(`noteNotice`, `kind: 'notice'`) |
-| 신고 | 화면 `AiMark`(AI 꼬리표 + 신고 버튼, 44px). 신고는 **이 기기 localStorage `debut-aichat-reports`에만**(최근 50건, 서버 전송 없음 — 실제 창구는 나중) |
-| 첫 팀 지시문 | 모델이 붙을 때 쓸 글은 `link-voice.ts aiGuide`가 미리 만듦(§49) |
-| 화면 | `AiChatBar.tsx`(LINK 멤버 방 맨 아래 입력줄, 답할 대본 선택지가 있으면 숨김) · 답 말풍선마다 `typingMs`(900) 입력 중 표시 |
-- **다른 브랜치**: `claude/optimistic-rubin-ahrn7n`에 「AI 대화 안전 설계 초안(네 겹 · 자해는 도움 안내)」과 낱말 채움이 있음(`08-spec/systems/aichat-safety.md`). **이 브랜치(main 기준)에는 아직 없음** — 합쳐지면 이 절의 거르기 줄을 고칠 것.
+## 45. AI 자유 대화 — 삭제 (DEC-243)
+AI 자유 대화 · 대화권 · 나이 문 · 안전 거르기의 코드 · 화면 · 글 · 규칙값을 지웠다. LINK의 정해진 대사 톡 · 급한 톡 · 전화 · 먼저 연락하기는 그대로다. 다시 검토할 때의 메모는 [`07-ideation/ai-chat-later.md`](../../07-ideation/ai-chat-later.md)다.
 
 ## 46. 대본 로그 — `src/ui/script-log.ts` · `VnStage.tsx` · `EmoteIcon.tsx` (DEC-150)
 이야기 화면(첫 7일 장면 · LINK 사건 장면)의 모양. 큰 일러 대신 **위 픽셀 무대 40% + 아래 대본 기둥 60%**. 순수 계산은 `script-log.ts`(시험 `tests/script-log.test.ts`), 값 `rules.scriptLog`(`autoCharMs` 60 · `autoBaseMs` 800 · `zoomMax` 1.2 · `resultLineDefault` true), 글 `data/script-log-ui.json`(`dayTitles` 등).

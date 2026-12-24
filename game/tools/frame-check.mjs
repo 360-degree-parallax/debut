@@ -30,7 +30,7 @@ try {
     assert.equal(await page.locator('[data-home-shop]').count(), 0, width + ' 윗줄 스토어 중복');
     for (const [label, selector] of Object.entries({
       HOME: null, LINK: null, PULSE: null, POST: null,
-      TEAM: '.pane-me .nb-tabs', STORE: '.store146 nav .sh-sec',
+      TEAM: '.pane-me .nb-tabs', STORE: null,
     })) {
       const key = width + ' ' + label;
       await page.locator('.mtabs button', { hasText:label }).click();
@@ -55,6 +55,8 @@ try {
           if (await tab.isEnabled()) await tab.click({ trial:true });
         }
       }
+      // STORE는 코스튬 상점(전체 화면, DEC-234)뿐 — 닫아야 다음 탭을 누를 수 있음
+      if (label === 'STORE') await page.locator('.wr-back').click();
       if (label === 'LINK') {
         // DEC-198: 얼굴 카드 = 대화 목록, 오른쪽 줄에 사진첩 · 그 밖의 연락. 방 · 사진첩이 화면 안
         const inside = async (q) => {

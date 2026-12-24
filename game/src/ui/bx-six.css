@@ -1,27 +1,9 @@
 /* Pearl Lavender · shared surfaces, with service colour on active controls only. */
 @media (orientation:landscape) {
  .wrap.app .notebook .bk-title>b:first-of-type,
- .wrap.app .post.mail-reader .po-top h1,
- .wrap.app .store146 [data-store-title]{
+ .wrap.app .post.mail-reader .po-top h1{
    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
  }
- .wrap.app .store146{
-   position:relative;display:grid;
-   grid-template:44px minmax(0,1fr) / calc(44px + 2% + 8px) minmax(0,1fr) minmax(100px,max-content);
-   background:linear-gradient(white 44px,#f6f6fc 44px)
- }
- .wrap.app .store146>header,.wrap.app .pane-store .store146>header,
- .wrap.app .store146>.store-grid{display:contents}
- .wrap.app .store146>header .sh-back{grid-area:1/1;justify-self:end;margin-right:8px}
- .wrap.app .store146>header small{
-   grid-area:1/3;align-self:center;justify-self:end;margin:0 12px;
-   white-space:nowrap;color:var(--fl-plum-2);font-size:12px
- }
- .wrap.app .store146 .store-grid>nav{
-   grid-area:1/2;min-width:0;height:44px;min-height:44px;margin:0;padding-inline:0;
-   background:transparent;border:0
- }
- .wrap.app .store146 .store-grid>.catalog{grid-area:2/1/3/-1;min-width:0;min-height:0}
  .wrap.app .post.mail-reader .po-top{justify-content:flex-end}
  .wrap.app .post.mail-reader .po-top .po-search{width:37%;min-width:220px;margin:0 auto 0 0;padding:0;order:-1;background:none}
  .wrap.app .post.mail-reader .po-search input{background:#f5f2fc;color:var(--fl-plum);border:1px solid var(--fl-line);border-radius:14px;min-height:38px}

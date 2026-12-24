@@ -49,8 +49,6 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 .sun-dday b{margin:0 calc(5 * var(--u)) 0 calc(9 * var(--u));font-family:var(--font-display);font-size:max(20px,calc(24 * var(--u)));color:var(--fl-pink)}
 .sun-dday small{font-size:inherit;color:#d5c9ea}
 .wrap.app .sun .sun-top .arc-menu{position:relative;right:auto;top:auto;flex:none}
-.sun-reward{position:absolute;right:0;bottom:0;display:grid;color:var(--fl-pink)}
-.sun-reward svg{width:15px;height:15px}
 
 /* 칸 글 */
 .wrap.app .sun .sun-seq{position:absolute;z-index:9;display:block;margin:0;padding:0;background:none;border:0;border-radius:8px;box-shadow:none;color:#fff;text-align:left;text-shadow:0 2px 16px #120c24;line-height:1.2;transition:top .3s ease}

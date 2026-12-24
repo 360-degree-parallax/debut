@@ -54,7 +54,7 @@ import { FaceCrop, FacePh, MainBar, PickHead, type FxChip } from './DayParts';
 import './dayhand.css';
 import { Num, money } from './num';
 import { play } from './sfx';
-import { gateDay } from './VigorGate';
+import { gateDay } from './PurchaseGate';
 import { CardBoard, type CardRow } from './CardBoard';
 
 type Run = (f: (s: GameState) => unknown) => void;

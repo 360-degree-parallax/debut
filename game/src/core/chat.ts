@@ -1076,7 +1076,7 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
     for (let n = 1; !personal && n < 8 && prevReply !== null && reply[0] === prevReply; n++) reply = voice(st, to, CHAT.first.replies[kind]![reaction], vars, `${id}~${n}`, R);
   }
   reply.forEach((x, i) => t.lines.push({ at, from: to, text: x }));
-  if (asked?.outcome === 'blocked') { ch.threads.push(t); return t; } // 막힘: 보낸 것 말고는 아무 값도 안 움직임(대화권도 안 씀)
+  if (asked?.outcome === 'blocked') { ch.threads.push(t); return t; } // 막힘: 보낸 것 말고는 아무 값도 안 움직임
   lkNoteFirst(st, to, kind); // LINK 관계 사건: 같은 칭찬을 두 멤버에게 보낸 기록(EP04)
   const eff = choiceEffects(k.eff, reaction === 'cool' ? scale * 0.5 : scale);
   applyChatEffects(st, `chat:${id}`, [to], eff, R);

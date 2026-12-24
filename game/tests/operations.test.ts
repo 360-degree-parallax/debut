@@ -92,31 +92,8 @@ describe('UX-07 같은 날 마감 묶음', () => {
   });
 });
 
-import {attendanceReceipt,collectAttendance,deskView} from '../src/core/operations';
-import {newWallet,chatTotal,parseWallet} from '../src/core/wallet';
-describe('출석 지급과 다시 보기',()=>{
-  for(const tier of ['silver','gold',undefined] as const)for(const count of [0,5,6,7,13])for(const claimed of [false,true]){
-    it('도장 '+count+'개 뒤 '+(tier??'일반')+' 패스 선수령 '+claimed,()=>{
-      const w=newWallet(),date='2026-12-21';
-      w.attend={count,last:count?'2026-12-10':null};
-      if(tier)w.pass={tier,until:'2026-12-31',lastClaim:claimed?date:null,launchUsed:true};
-      const before=chatTotal(w);
-      const receipt=collectAttendance(w,date,R.wallet);
-      const stamp=(count%7)+1;
-      expect(receipt).toEqual({date,stamp,vigor:stamp===7?3:1});
-      expect(chatTotal(w)).toBe(before); // 대화권은 그대로
-      expect(collectAttendance(w,date,R.wallet)).toBe('already');
-      expect(w.attend.count).toBe(count+1);
-      expect(attendanceReceipt(parseWallet(JSON.stringify(w)),date,R.wallet)).toEqual(receipt);
-      expect(attendanceReceipt(w,'2027-01-01',R.wallet)).toBeUndefined();
-    });
-  }
-  it('옛 날짜(시계 거꾸로)는 받지 못하고 도장도 늘지 않는다',()=>{
-    const w=newWallet();
-    collectAttendance(w,'2026-12-21',R.wallet);
-    expect(collectAttendance(w,'2026-12-20',R.wallet)).toBe('past');
-    expect(w.attend.count).toBe(1);
-  });
+import {deskView} from '../src/core/operations';
+describe('월간 목표 보기',()=>{
   it('월간 목표를 열어도 원래 저장과 업무가 유지된다',()=>{
     const s=setup(),before=serialize(s);
     expect(deskView(s,R).month).toBe(1);

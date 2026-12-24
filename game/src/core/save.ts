@@ -70,7 +70,6 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     const storedLines = [
       ...(s.chat?.threads ?? []).flatMap(t=>t.lines),
       ...(s.inbox ?? []).filter(m=>m.channel==='dm' || m.channel==='group'),
-      ...Object.values(s.aiChat?.log ?? {}).flat(),
     ];
     for (const l of storedLines) {
       if (l.from!=='manager' && typeof l.text==='string') l.text = normalizeManagerAddress(l.text);

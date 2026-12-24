@@ -56,7 +56,6 @@ import { act, R } from '../game';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
 import './chat.css';
 import { Clock } from './num';
-import { LinkTickets } from './LinkHome';
 import { LinkCard, LinkWork } from './LinkCard';
 import type { Choice } from './link-drafts';
 import { unreadMine } from './link-rooms';
@@ -64,17 +63,12 @@ import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
 import { playSign } from './member-sign';
-import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
-import { aiLog, noteNotice } from '../core/aichat';
-import { Attendance } from './Attendance';
 import { paidMode } from './edition-store';
 import { rtReplied } from './rt-store';
-import { Shop } from './Shop';
 import { InviteTalk, INVITE_ROOM } from './InviteTalk';
 import { weekendInvite } from '../core/weekend';
 import { firstWeekend } from '../core/first-week08';
 import INVITE from '../../data/invite-talk.json';
-import { AgeGate } from './AgeGate';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
@@ -161,7 +155,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const meeting = open ? weekendInvite(s, R) : undefined;
   const enter = (id: string) => { setRoom(id); setFromHome(false); if(intro)closeIntro(intro.id); };
   const notices = <div class="lkx-notices">
-    {open&&<SeriesDoor s={s} run={run} channel="L"/>}<LinkTickets s={s}/>
+    {open&&<SeriesDoor s={s} run={run} channel="L"/>}
     {s.chat?.callbacks?.map(c=><p key={c.id} class="chat-later">
       {roomName(s,c.member)} · {c.urgent?'연습실 긴급 연락':'숙소 앞 안전 확인'}
       <button disabled={!!later} onClick={()=>run(x=>act.chat.callback(x,c.id))}>지금 다시 걸기</button>
@@ -197,7 +191,7 @@ function stepKey(e:KeyboardEvent){
 }
 
 interface Bubble {
-  inc?: Incident; key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; ai?: number }
+  inc?: Incident; key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; }
 
 export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, closeAlbum, embedded }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; openAlbum?: () => void; album?: boolean; closeAlbum?: () => void; embedded?: boolean }) {
   // 방금 누른 답의 반응 · 게이지 움직임(화면에서만). 반응 자체는 말풍선(line.fx)에 남음.
@@ -216,8 +210,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
-  const [sub, setSub] = useState<AiSub | null>(null); // AI 자유 대화 입구에서 연 나이 확인 · 출석 · 상점(방 안에서 보여 주고 돌아옴)
-  const [aiHide, setAiHide] = useState(0); // 방금 온 AI 답 중 아직 안 보이는 수(입력 중 연출만)
   const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t) && linkLifeSection(t)!=='archived');
   const msgs = s.inbox.filter((m) => (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
   const out: Bubble[] = [];
@@ -235,12 +227,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
   // DEC-213: 사건에 고른 답은 내 말풍선으로 남고, 그 아래에 두 불빛 · 바뀐 값이 붙음
   for (const i of s.incidents) if (i.status === 'done' && i.answeredAt !== undefined && msgs.some((m) => m.incident === i.uid)) out.push({ key: i.uid + '#me', at: i.answeredAt, from: 'manager', text: answerLabel(i), inc: i });
-  const aiLines = isMember(s, room) ? aiLog(s, room) : [];
-  const aiShown = aiLines.length - aiHide;
-  aiLines.forEach((l, i) => {
-    if (i >= aiShown) return;
-    out.push(l.kind === 'notice' ? { key: `ai${l.id}`, at: l.at, from: 'system', text: AI_UI.notice.line, kind: 'note' } : { key: `ai${l.id}`, at: l.at, from: l.from, text: l.text, ai: l.ai ? l.id : undefined });
-  });
   out.sort((a, b) => a.at - b.at);
   // 접힌 대화(읽씹)를 숨기면 그 앞뒤의 같은 사람 같은 말이 붙어 보임 — 바로 앞 말풍선과 같은 사람 · 같은 글이면 한 번만
   // 사이에 놓친 전화 같은 알림 줄(note)만 끼어 있어도 같은 말풍선으로 봄 — 말풍선(.brow)만 이어 읽으면 같은 글이 연달아 보임
@@ -379,8 +365,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [typeKey]);
-  const aiOn = !paidMode() && isMember(s, room) && !closed && !personal; // 유료판 첫 출시는 AI 자유 대화를 뺌(DEC-182 · 189)
-  useEffect(() => { if (aiOn) run((x) => { noteNotice(x, room); }); }, [room, aiOn]); // AI 고지 줄(첫 방 진입 때 한 번)
   // 답이 다 온 뒤: 단계가 올랐으면 한 번 크게, 게이지의 ▲▼는 잠시 뒤 거둠
   useEffect(() => {
     if (!live?.line.fx || typing) return;
@@ -388,11 +372,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const id = setTimeout(() => setLive(null), 2600);
     return () => clearTimeout(id);
   }, [live, !!typing]);
-  useEffect(() => {
-    if (aiHide <= 0) return;
-    const id = setTimeout(() => setAiHide(aiHide - 1), aiDelay());
-    return () => clearTimeout(id);
-  }, [aiHide]);
   const [reading,setReading]=useState<{thread:string;opt:string}>();
   const reply = (t: ChatThread, opt: string, finished=false) => {
     if(!finished&&contactView(s,t,opt)){
@@ -453,7 +432,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const readingThread=reading&&threads.find(t=>t.id===reading.thread);
   const playback=readingThread&&reading&&contactView(s,readingThread,reading.opt);
   const closeFirst = () => setFirstOpen(false);
-  useBack('chat', playback?()=>setReading(undefined):sub ? ()=>setSub(null) : sheetOn ? closeFirst : back);
+  useBack('chat', playback?()=>setReading(undefined):sheetOn ? closeFirst : back);
   if(playback&&readingThread&&reading){
     const cast=[...new Set(playback.lines.map(l=>l.who))].filter(id=>isMember(s,id)).map(id=>({id,kind:'member' as const}));
     return createPortal(<VnStage state={s} modal="wide" label={playback.title} chapter={playback.place}
@@ -461,14 +440,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
       cast={cast} lines={playback.lines} book={false}
       onClose={()=>setReading(undefined)}
       onFinish={()=>{setReading(undefined);reply(readingThread,reading.opt,true);}}/>,document.querySelector('.wrap.app')??document.body);
-  }
-  if (sub) {
-    const close = () => setSub(null);
-    return (
-      <section class={embedded ? 'chat lkx lkx-embed' : 'phone pane pane-chat chat lkx'}>
-        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets s={s} run={run} back={close} dev={false} />}</div>
-      </section>
-    );
   }
   const photos = isMember(s, room) ? galleryItems(s).filter((x) => x.who === room).length : 0;
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
@@ -525,7 +496,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
             </Fragment>
           );
         })}
-        {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp link who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
         {typing && !manualReply && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{<ChatAvatar s={s} id={room} size={40}/>}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
@@ -559,7 +529,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
         <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
       </button>}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
-      {aiOn && !seq.more && !manualReply && !inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
       </>}
       </div>
       {sheetOn && <FirstPanel s={s} room={room} name={name} kinds={canSend && first ? first.kinds : []} waiting={!first && firstLeft(s, R) > 0} canLife={canLife}
@@ -631,7 +600,6 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
   const tail = !next || isNote(next) || next.from !== b.from;
   const clock=b.thread?.id===pollId && b.meta==='lunch-reply'?10*60+32:b.at;
   const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={clock} /></span> : null;
-  const aiTail = !mine && b.ai !== undefined && (tail || next?.ai === undefined); // AI 답 묶음의 마지막 말풍선에만 AI · 신고 한 번
   return (
     <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
@@ -653,7 +621,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
             onClick={()=>onReaction.pick(item.id)}>{item.glyph}</button>)}
         </div>}
       </div>}
-      {!mine && (aiTail ? <span class="b-side">{time}<AiMark member={b.from} id={b.ai!} text={b.text} /></span> : time)}
+      {!mine && time}
     </div>
   );
 }

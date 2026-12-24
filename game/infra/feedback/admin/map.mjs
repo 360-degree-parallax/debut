@@ -40,13 +40,8 @@ export const pages = Object.freeze([
   r('team','TEAM',null,'team',null,'App → MePane'),
   r('settings','설정','team','settings',null,'TEAM → 설정'),
   r('store','STORE',null,'store',null,'App → Storefront'),
-  r('store-shop','상품 목록','store','store','shop','STORE → shop'),
-  r('store-attend','출석 달력','store','store','attend','STORE → attend'),
   r('store-gacha','뽑기','store','store','gacha','STORE → gacha'),
-  r('store-pass','매니저 패스','store','store','pass','STORE → pass'),
   r('store-costume','코스튬','store','store','costume','STORE → costume'),
-  r('store-tickets','대화권','store','store','tickets','STORE → tickets'),
-  r('store-topup','충전','store','store','topup','STORE → topup'),
   r('notebook','수첩',null,'notebook',null,'App → Notebook'),
   r('menu','전체 메뉴',null,'menu',null,'App → StatusBar'),
 ]);

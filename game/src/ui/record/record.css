@@ -249,7 +249,6 @@ dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-
 .wrap.app .tr .st-meter i.filled{background:var(--fl-mint)}
 .wrap.app .tr .sband{margin-top:8px;background:#ffffff12;color:#fff;border-color:#ffffff24;flex-wrap:wrap}
 .wrap.app .tr .sband :is(span,b,small){color:#fff}
-.wrap.app .tr .tr-tile button.sb-vg{min-height:44px;min-width:44px}
 
 /* PB2x 무대 리프트 */
 .tr-more>i,.tr-truss{pointer-events:none}

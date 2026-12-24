@@ -40,7 +40,7 @@ try {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   p.setDefaultTimeout(10000);
-  // 기본은 지금 내는 유료판(아래 다섯 칸, DEC-202). STORE(패스 · 대화권 · 출석)는 무료판에만 있어 그 구간만 &edition=free
+  // 기본은 지금 내는 유료판(아래 다섯 칸, DEC-202). STORE(코스튬 상점)는 무료판에만 있어 그 구간만 &edition=free
   const url = new URL('?dev&layoutProbe&freeze&seed=12345', server.resolvedUrls.local[0]);
   const hideDev = () => p.addStyleTag({ content: '.devdock{display:none!important}' });
   const button = label => p.locator('button:visible').filter({ hasText: label }).first().click();
@@ -168,12 +168,7 @@ try {
   url.searchParams.set('edition', 'free');
   await start('day');
   await tab('STORE');
-  await attempt('store-shop', async () => { await shot('store-shop'); });
-  await attempt('store-pass', async () => { await button('실버 매'); await shot('store-pass'); await p.keyboard.press('Escape'); });
-  await attempt('store-costume', async () => { await button('코스튬 상점'); await shot('store-costume'); await p.locator('.wr-back').click(); });
-  await attempt('store-tickets', async () => { await button('LINK 대화권'); await shot('store-tickets'); });
-  await attempt('store-topup', async () => { await button('3,000원'); await shot('store-topup'); await p.keyboard.press('Escape'); });
-  await attempt('store-attend', async () => { await button('출석 도장'); await shot('store-attend'); });
+  await attempt('store-costume', async () => { await shot('store-costume'); await p.locator('.wr-back').click(); });
   url.searchParams.delete('edition');
 
   // ── 글 검수(POST · PULSE · HOME) ──

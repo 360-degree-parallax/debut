@@ -21,12 +21,6 @@ try {
       const host=document.createElement('div');
       document.body.append(host);
       host.innerHTML=`
-        <div class="sh-page ds-store sh-shop"><div class="gold"><span class="code"></span></div></div>
-        <div class="sh-page ds-store sh-att">
-          <header class="atthead"><span class="wallet"><strong>5</strong></span></header>
-          <div class="silverhead"><span class="code"></span></div>
-          <div class="attreward"><b class="amount">+5장</b></div>
-        </div>
         <div class="po-sheet"><span class="po-stamp" data-on="no">확정</span></div>
         <div class="tm"><span class="tm-rail"><i style="width:30%"></i></span></div>
         <div class="pu"><div class="pu-subtabs"><button>BUZZ</button></div></div>
@@ -34,14 +28,12 @@ try {
       const get=s=>host.querySelector(s);
       const animations=()=>host.getAnimations({subtree:true});
       const name=(s,p)=>getComputedStyle(get(s),p).animationName;
-      const before=name('.sh-att .code');
-      get('.attreward').classList.add('sh-got');
+      const before=name('.po-stamp');
       get('.po-stamp').dataset.on='yes';
       get('.tm-rail i').style.width='70%';
       get('.pu button').className='on';
       get('dialog').showModal();
-      const names=[name('.sh-shop .code'),name('.sh-att .code'),name('.wallet strong'),
-        name('.amount'),name('.po-stamp'),name('.pu button','::after'),name('dialog')];
+      const names=[name('.po-stamp'),name('.pu button','::after'),name('dialog')];
       const width=animations().some(a=>a.transitionProperty==='width');
       await Promise.all(animations().map(a=>a.finished));
       const final=[...host.querySelectorAll('*')].map(el=>{
@@ -56,10 +48,10 @@ try {
   };
   const on=await inspect(false),off=await inspect(true);
   assert.equal(on.before,'none');
-  assert.deepEqual(on.names,['none','deb-read','deb-rise','deb-rise','deb-soft','deb-line','deb-sheet']);
-  assert.deepEqual(off.names,Array(7).fill('none'));
+  assert.deepEqual(on.names,['deb-soft','deb-line','deb-sheet']);
+  assert.deepEqual(off.names,Array(3).fill('none'));
   assert.equal(on.width,true);
   assert.equal(off.width,false);
   assert.deepEqual(on.final,off.final);
-  console.log('Motion OK: shop unchanged, claim only, no stamp zoom, reduced motion and final frames agree.');
+  console.log('Motion OK: no stamp zoom, reduced motion and final frames agree.');
 } finally { await browser.close() }

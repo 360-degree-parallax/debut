@@ -24,8 +24,6 @@ import type { SupportRules } from './support-state';
 import type { BudgetRules } from './budget-state';
 import type { DormRules, FanRules } from './dorm-state';
 import type { WalletRules } from './wallet';
-import type { AiChatRules } from './aichat';
-import type { VigorRules } from './vigor';
 import type { ReleaseRules } from './edition';
 import type { ReturnLoopRules } from './realtime-dm';
 import type { ConcertRules } from './concert';
@@ -109,18 +107,14 @@ export interface Rules {
   link: LinkRules;
   /** DEC-138 톡 보상(관계 세 값 · 기술 경험, 가안). 엔진은 talk.ts. */
   talk: TalkRules;
-  /** DEC-139 계정 지갑 · 출석 · 상품(가안). 엔진은 wallet.ts. */
+  /** DEC-139 계정 지갑 · 상품(가안). 엔진은 wallet.ts. */
   wallet: WalletRules;
-  /** DEC-146 AI 대화 문(나이) · 관계 일일 상한(가안). 엔진은 aichat.ts. */
-  aiChat: AiChatRules;
   /** PR #33 첫 팀 화법 V5.1 호칭 · 말높이(가안 · 확정 섞임). 엔진은 text/link-voice.ts. */
   linkVoice: LinkVoiceRules;
   /** DEC-189 · 190 첫 출시 판(유료판 · 무료판)과 값. 엔진은 edition.ts. */
   release: ReleaseRules;
-  /** DEC-147 실시간 재화(가안). 엔진은 vigor.ts. */
   groupLevel: typeof rulesJson.groupLevel.value;
   duo: typeof rulesJson.duo.value;
-  vigor: VigorRules;
   /** DEC-150 이야기 화면(대본 로그) 값. 화면만 읽음 */
   scriptLog: { autoCharMs: number; autoBaseMs: number; zoomMax: number; resultLineDefault: boolean };
   /** DEC-152 다시 들어오게 하는 고리(실시간 선톡 · 빠른 답). 엔진은 realtime-dm.ts. */
@@ -435,11 +429,9 @@ export const RULES: Rules = {
   talk: Object.fromEntries(Object.entries(r.talk).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TalkRules,
   wallet: Object.fromEntries(Object.entries(r.wallet).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as WalletRules,
   linkVoice: Object.fromEntries(Object.entries(r.linkVoice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkVoiceRules,
-  aiChat: Object.fromEntries(Object.entries(r.aiChat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AiChatRules,
   scriptLog: Object.fromEntries(Object.entries(r.scriptLog).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['scriptLog'],
   returnLoop: Object.fromEntries(Object.entries(r.returnLoop).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ReturnLoopRules,
   release: Object.fromEntries(Object.entries(r.release).map(([k, x]) => [k, v(x)])) as unknown as ReleaseRules,
-  vigor: Object.fromEntries(Object.entries(r.vigor).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as VigorRules,
   link: Object.fromEntries(Object.entries(r.link).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
   recognition: Object.fromEntries(Object.entries(r.recognition).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RecognitionRules,

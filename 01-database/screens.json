@@ -662,46 +662,10 @@
       "route": "App → Storefront",
       "entry": "하단 STORE",
       "status": "group",
-      "representative": "store-shop",
+      "representative": "store-costume",
       "capture": null,
       "observed": null,
       "observedId": null,
-      "note": null
-    },
-    {
-      "id": "store-shop",
-      "label": "상품 목록",
-      "parent": "store",
-      "page": "store",
-      "scene": "shop",
-      "route": "STORE → shop",
-      "entry": "STORE → 매니저 패스",
-      "status": "matched",
-      "representative": null,
-      "capture": "game/docs/plans/screens/store-shop.webp",
-      "observed": {
-        "page": "store",
-        "scene": "shop"
-      },
-      "observedId": "store-shop",
-      "note": null
-    },
-    {
-      "id": "store-attend",
-      "label": "출석 달력",
-      "parent": "store",
-      "page": "store",
-      "scene": "attend",
-      "route": "STORE → attend",
-      "entry": "STORE → 출석 달력",
-      "status": "matched",
-      "representative": null,
-      "capture": "game/docs/plans/screens/store-attend.webp",
-      "observed": {
-        "page": "store",
-        "scene": "attend"
-      },
-      "observedId": "store-attend",
       "note": null
     },
     {
@@ -720,24 +684,6 @@
       "note": "관리자 분류에만 등록. 현재 STORE에 뽑기 진입 버튼이 없다."
     },
     {
-      "id": "store-pass",
-      "label": "매니저 패스",
-      "parent": "store",
-      "page": "store",
-      "scene": "pass",
-      "route": "STORE → pass",
-      "entry": "실버 매니저 패스 선택",
-      "status": "matched",
-      "representative": null,
-      "capture": "game/docs/plans/screens/store-pass.webp",
-      "observed": {
-        "page": "store",
-        "scene": "pass"
-      },
-      "observedId": "store-pass",
-      "note": "매니저 패스 확인창을 닫으면 상품 목록으로 돌아간다."
-    },
-    {
       "id": "store-costume",
       "label": "코스튬",
       "parent": "store",
@@ -754,42 +700,6 @@
       },
       "observedId": "store-costume",
       "note": "코스튬 상점 진입 시 costume으로 기록한다."
-    },
-    {
-      "id": "store-tickets",
-      "label": "대화권",
-      "parent": "store",
-      "page": "store",
-      "scene": "tickets",
-      "route": "STORE → tickets",
-      "entry": "LINK → 대화권 잔액",
-      "status": "matched",
-      "representative": null,
-      "capture": "game/docs/plans/screens/store-tickets.webp",
-      "observed": {
-        "page": "store",
-        "scene": "tickets"
-      },
-      "observedId": "store-tickets",
-      "note": null
-    },
-    {
-      "id": "store-topup",
-      "label": "충전",
-      "parent": "store",
-      "page": "store",
-      "scene": "topup",
-      "route": "STORE → topup",
-      "entry": "STORE → LINK 대화권 → 40장 팩",
-      "status": "matched",
-      "representative": null,
-      "capture": "game/docs/plans/screens/store-topup.webp",
-      "observed": {
-        "page": "store",
-        "scene": "topup"
-      },
-      "observedId": "store-topup",
-      "note": "대화권 팩 구매 확인창이다. 닫으면 대화권 목록으로 돌아간다."
     },
     {
       "id": "notebook",

@@ -54,8 +54,8 @@ import {busyForExtras,quietMoment} from '../core/daily-rhythm';
 import {selectEvening,tonight} from '../core/studio-events';
 import {dueReviews} from '../core/wordReview';
 import {requestShell,useShellRequest} from './shell-nav';
-import {gateDay} from './VigorGate';
-import {tryStartDay} from './vigor-store';
+import {gateDay} from './PurchaseGate';
+import {tryStartDay} from './edition-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
 import {colorOf} from './WeekBlocks';
 import './day-flow.css';
@@ -177,7 +177,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom}:{s:GameS
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
   const next=(sure?:boolean)=>{
-    if(sure!==true&&remaining.length){if(tryStartDay(s.day+1,true))setEnding(true);return}
+    if(sure!==true&&remaining.length){if(tryStartDay(s.day+1))setEnding(true);return}
     if(approvals.length){setReview(approvals[0]!.id);return} // 오늘 마감 게시물을 검수하기 전에는 날을 넘기지 않음
     setEnding(false);
     // DEC-199: 금요일 「주말로」 앞에 읽을 팬 반응이 있으면 한 장

@@ -102,7 +102,6 @@
 | 첫 후보 · 수첩 초상 | `src/ui/RosterPixel.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 이름 짓기 | `src/ui/NamePhone.tsx` | vn-1221/T0x.png · portrait/T0x.webp | 대화 · 가슴까지 |
 | 첫 주 불빛 | `src/ui/FirstWeekLights.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| 출석 | `src/ui/Attendance.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 첫 녹음 · 기록 | `src/ui/MemberTakes.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | 첫 주(8일차) | `src/ui/FirstWeek08.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 공개 영상 · 사진 | `src/ui/PublicMotion.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |

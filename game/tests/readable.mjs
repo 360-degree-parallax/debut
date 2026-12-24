@@ -1,4 +1,4 @@
-// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정 · 출석 · 활력 창(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
+// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
 // 실행(game/에서): node tests/readable.mjs
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
@@ -114,14 +114,6 @@ try {
     });
     if(blocked)bad.push(width+' 주간 일정 뒤로 버튼: 9점 중 '+blocked+'점이 가림');
     await start('day');
-    await p.locator('.mtabs button').filter({hasText:'STORE'}).first().click();
-    await button('출석 도장');
-    await p.locator('.stamps .sh-day').first().waitFor();
-    for(const f of await faint('.op-att'))bad.push([width,'출석',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/att-'+width+'.png'});
-    await p.locator('.sb-vg').first().click();
-    for(const f of await faint('.vg-shell'))bad.push([width,'활력 창',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/vg-'+width+'.png'});
     // 유료판(DEC-189 · 202, 기본): STORE 없이 설정의 진행 속도 · 저장과 구매 · 구매 화면. ?editiongate = 검사 브라우저도 사람처럼 막음
     await start('gate','&editiongate');
     if(await p.locator('.mtabs button').filter({hasText:'STORE'}).count())bad.push(width+' 유료판에 STORE 탭이 남음');

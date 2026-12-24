@@ -43,7 +43,6 @@
   @keyframes deb-rise { from { translate: 0 5px; opacity: .45 } }
   @keyframes deb-sheet { from { translate: 0 16px; opacity: .6 } }
   @keyframes deb-line { from { scale: .4 1; opacity: .55 } }
-  @keyframes deb-read { from { clip-path: inset(0 90% 0 0) } to { clip-path: inset(0) } }
   @keyframes deb-wait { 50% { opacity: .62 } }
 
   .ds-sheet.hm-sheet[open] { animation: deb-sheet 200ms cubic-bezier(.2,.8,.2,1) }
@@ -57,10 +56,6 @@
   .brow .bub.typing .txt { animation: deb-wait 1.2s ease-in-out 3 }
   .tm .tm-rail i { transition: width 280ms cubic-bezier(.2,.8,.2,1) }
 
-  /* Only the current successful claim sets sh-got. Never animate shop passes. */
-  .sh-att:has(.attreward.sh-got) .silverhead .code { animation: deb-read 300ms ease-out }
-  .sh-att .attreward.sh-got .amount { animation: deb-rise 180ms 100ms ease-out }
-  .sh-att:has(.attreward.sh-got) .atthead .wallet strong { animation: deb-rise 200ms 230ms ease-out }
 
   .po-sheet .po-stamp[data-on="yes"] { animation: deb-soft 180ms ease-out }
 }

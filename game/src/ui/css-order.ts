@@ -51,8 +51,6 @@ import './studio.css';
 import './studio-week.css';
 import './plan-tools.css';
 import './statusbar.css';
-import './tomorrow-preview.css';
-import './vigor.css';
 import './home.css';
 import './dayhand.css';
 import './day-arc.css';

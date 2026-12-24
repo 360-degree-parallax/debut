@@ -64,7 +64,7 @@ npm run dev
 ## 후속 콘텐츠와 상품 기획
 
 - [PROJECT : BLOOM](04-scenario/bloom-archive/side-content.md) · 출시 예정인 서바이벌 사이드 기능. 방송·인물·관계·가격 기획 원문을 보존한다.
-- [매니저판 BM 검토](07-ideation/bm-management-chat-2026-12-13.md) · [LINK 대화권의 산정 근거](02-product/bloom-bm-pricing.md) · [실제 지급 설정](game/config/rules.json)
+- [매니저판 BM 검토](07-ideation/bm-management-chat-2026-12-13.md) · [LINK 대화권의 산정 근거(보류, DEC-243)](02-product/bloom-bm-pricing.md) · [실제 지급 설정](game/config/rules.json)
 
 ## 지난 기준 (참고)
 

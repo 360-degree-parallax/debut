@@ -4,7 +4,6 @@ import { useTabs } from './kit';
 import { useState, useLayoutEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
-import { AgeGate } from './AgeGate';
 import { Settings, type SettingsTab } from './Settings';
 import { useShellRequest } from './shell-nav';
 import { available } from '../core/studio';
@@ -55,11 +54,10 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
   const [work,setWork]=useState<WorkTab>('tasks');
   const [settings,show]=useState(false);
   const [section,chooseSection]=useState<SettingsTab>('look');
-  const [age,verify]=useState(false);
   const [focus,choose]=useState<string|null>(null);
   const [seen,look]=useState<string|null>(null); // 멤버 첫 화면에서 열어 둔 사람(DEC-248)
   const [compare,setCompare]=useState<CompareView>(COMPARE_START);
-  useShellRequest(['settings'],()=>{verify(false);chooseSection('data');show(true)});
+  useShellRequest(['settings'],()=>{chooseSection('data');show(true)});
   const view=stack[stack.length-1]!;
   const big=view.page==='members'&&view.k==='big'; // 크게 보기는 이름 줄을 화면 안에서 그림
   useLayoutEffect(()=>{if(view.page==='members'&&view.id)look(view.id)},[view.page,view.id]);
@@ -90,14 +88,14 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
   };
   const replace=(id:string)=>setStack([...stack.slice(0,-1),{...view,id}]);
   const nav:TeamNav={go,back};
-  const change=(page:TeamPage)=>{clearReturn();remember();show(false);verify(false);setStack([root(page)])};
+  const change=(page:TeamPage)=>{clearReturn();remember();show(false);setStack([root(page)])};
   const tabs=useTabs<TeamPage>(PAGES,view.page,change);
   useLayoutEffect(()=>{
     if(!want)return;
-    show(false);verify(false);setStack(stackFor(want));
+    show(false);setStack(stackFor(want));
   },[want?.n]);
   const deep=stack.length>1||view.k!=='root';
-  useBack('me', age ? ()=>verify(false) : settings ? ()=>show(false) : deep ? back : goHome);
+  useBack('me', settings ? ()=>show(false) : deep ? back : goHome);
   const planning=available(s,R)&&!personalDay(s)&&!firstWeekend(s);
   const page=()=>{
     const id=view.id??'';
@@ -126,11 +124,10 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
     }
   };
   // 설정(DEC-202)은 Settings.tsx가 화면을 모두 씀
-  if(settings&&!age)return <section class="mgr pane pane-me me nb tm">
-    <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)} verify={()=>verify(true)}/>
+  if(settings)return <section class="mgr pane pane-me me nb tm">
+    <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)}/>
   </section>;
   return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
-    {age ? <AgeGate back={()=>verify(false)}/> : <>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
         {!settings&&deep&&!big&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}
         {!settings&&!big&&<b class="t1-title">{TEAM.title}</b>}
@@ -144,6 +141,5 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label={TEAM.title}>{PAGES.map(p=><button key={p} {...tabs.button(p)} class={(view.page===p?'on':'')+(p==='company'?' t1-apart':'')}>{TEAM.tabs[p]}{p==='road'&&<BadgeMark b={followBadge(s)}/>}</button>)}</nav>}
       {!settings&&<div {...tabs.panel()} ref={frame} class="t1-frame" key={keyOf(view)}>{page()}</div>}
-    </>}
   </section>;
 }

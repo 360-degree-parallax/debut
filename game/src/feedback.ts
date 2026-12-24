@@ -81,10 +81,6 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
   // Only the active dialog can override the underlying tab.
   if (native?.matches('.wr-weekend')) return { page: 'weekend', scene: 'evidence' };
   if (native?.matches('.dk-wear')) return shellPage === 'team' ? { page: 'team', scene: null } : { page: 'store', scene: 'costume' }; // DEC-234 의상(전체 화면)
-  const product = native?.dataset.storeConfirm;
-  if (shellPage === 'store' && (product === 'pass' || product === 'topup')) {
-    return { page: 'store', scene: product };
-  }
   if (native?.matches('.wr-sheet')) {
     const from = shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse';
     return { page: from, scene: containing('.wr-token') ? 'compare' : 'review' };
@@ -121,14 +117,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     return { page, scene: mode === 'buzz' || mode === 'scoop' ? mode : 'feed' };
   }
   if (page === 'post') return { page, scene: containing('.reading-full, .post[data-post="screen"]') ? 'detail' : 'inbox' };
-  if (page === 'store') {
-    const shelf = containing('[data-store-shelf]')?.dataset.storeShelf;
-    if (shelf === 'look') return { page, scene: 'costume' };
-    if (shelf === 'packs') return { page, scene: 'tickets' };
-    if (shelf === 'pass') return { page, scene: 'shop' };
-    const sub = containing('[data-store-page]')?.dataset.storePage;
-    return { page, scene: sub && ['shop', 'attend', 'gacha', 'pass', 'costume', 'tickets', 'topup'].includes(sub) ? sub : null };
-  }
+  if (page === 'store') return { page, scene: 'costume' };
   return { page, scene: null };
 }
 
