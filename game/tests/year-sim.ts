@@ -4,7 +4,7 @@
 // 돈 · 팬 · 순위 · 시상 · 멤버 바닥 · 사건 · 돈 사건을 모아 docs/balance-report (지움 — git 기록)와 회사 돈 균형 시험(tests/money-balance.test.ts)에 씀.
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { recordTaskPerformance } from '../src/core/activity';
-import { endDay, finishAll } from '../src/core/day';
+import { endDay, finishAll, runUrgent } from '../src/core/day';
 import { ensureHand, placeFixed, slotTakenByIncident, startHandDay, SLOTS } from '../src/core/hand';
 import { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } from '../src/core/company';
 import { fansOf } from '../src/core/activity';
@@ -55,6 +55,7 @@ export function playHandDay(st: GameState, style: Style, policy: Rng, errors: st
     pickSlot(st, style, slot, used, policy);
     if (!st.hand!.slots[slot]) placeFixed(st, slot, { type: 'practice' });
   }
+  runUrgent(st, R, { onTask: (s, r) => recordTaskPerformance(s, R, r.order.task, r.roll.grade) });
   startHandDay(st, R);
   for (let g = 0; g < 30 && (st.phase as string) === 'running'; g++) { finishAll(st, R, { onTask: (s, r) => recordTaskPerformance(s, R, r.order.task, r.roll.grade) }); slotTakenByIncident(st, R); answer(st, policy, errors, style !== 'field'); }
   answer(st, policy, errors, true);

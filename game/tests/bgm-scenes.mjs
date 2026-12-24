@@ -1,4 +1,4 @@
-// 전체 화면 장면에서 자리표(data/bgm.json scenes)대로 곡이 실제로 바뀌는지(DEC-232). 소리는 음소거.
+// 전체 화면 장면에서 자리표(data/bgm.json scenes)대로 곡이 실제로 바뀌는지(DEC-245). 소리는 음소거.
 // 게임 루트에서 vite build --outDir 폴더 뒤 DIST=폴더 node tests/bgm-scenes.mjs   (DIST가 없으면 dist)
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';

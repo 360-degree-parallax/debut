@@ -93,7 +93,7 @@ describe('DEC-128 돈 되는 일 · 「들어온 일」 순서', () => {
     const clientTask = R.recognition.payTasks.find((t) => !HAND_DATA.chance.some((c) => c.task === t && c.tier))!;
     s.recog!.clients[clientTask] = R.recognition.clients.levels[0]!;
     card(s, plain, 'p1'); card(s, clientTask, 'c1'); card(s, doorTask, 'd1'); card(s, 'train_solo', 'u1', { kind: 'urgent', members: ['T01'] }); card(s, plain, 'p2');
-    expect(offerList(s, R).map((o) => o.job.card)).toEqual(['u1', 'd1', 'c1', 'p1', 'p2']);
+    expect(offerList(s, R).map((o) => o.job.card)).toEqual(['d1', 'c1', 'p1', 'p2']); // 급한 카드는 칸에 넣는 목록에 없음(DEC-235 들어주기)
     expect(offerList(s, R).find((o) => o.job.card === 'c1')!.client).toBeGreaterThan(0);
   });
   it('③ 문이 오늘 열렸을 때 문 열림 알림(data/recognition.json open) — 다음 날에는 사라짐', () => {

@@ -1,4 +1,5 @@
 // 월말 평가에서 떨어진 주의 주말(DEC-231): 토 · 일도 매니저의 방, 토요일에 소식과 보충 연습 중 하나.
+import {completeOrder} from '../src/core/day';
 import {describe,expect,it} from 'vitest';
 import {act,enterMain,F,newStoryGame,R} from '../src/game';
 import {beginTutorialB} from '../src/core/tutorial-b';
@@ -78,8 +79,15 @@ describe('떨어진 주의 주말', ()=>{
   it('연습: 네 명이 한 번, 저장 · 두 번 눌러도 한 번, 소식은 지나감', ()=>{
     let s=game(20,sat);
     act.weekendRoom.open(s);
-    const before=skills(s),stamina=s.members.map(m=>m.state.stamina),results=s.results.length;
+    const before=skills(s),stamina=s.members.map(m=>m.state.stamina),results=s.results.length,xp=manager(s);
+    // 같은 저장에서 경험만 켠 업무 = 평일 보충 연습은 경험이 붙고(noXp 없음), 주말 연습은 안 붙음(DEC-236)
+    const weekday_=structuredClone(s),D=R.opening.drill;
+    completeOrder(weekday_,{uid:'cmp',task:D.task,approach:D.approach,members:s.members.map(m=>m.id).slice(0,4),slot:'am'},R);
+    expect(manager(weekday_)).not.toEqual(xp);
     expect(act.weekendRoom.drill(s)).toBe(true);
+    expect(manager(s)).toEqual(xp);
+    expect(skills(s)).toEqual(skills(weekday_));
+    expect(s.rng).toBe(weekday_.rng);
     const after=skills(s);
     after.forEach((m,i)=>expect(m.dance).toBeGreaterThan(before[i]!.dance));
     s.members.forEach((m,i)=>expect(m.state.stamina).toBeLessThan(stamina[i]!));

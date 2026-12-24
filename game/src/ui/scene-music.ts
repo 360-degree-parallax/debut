@@ -1,4 +1,4 @@
-// 전체 화면 장면의 배경음(DEC-232 자리표). 어느 장면에 어느 상황 곡인지는 data/bgm.json의 scenes 한 곳에만 적는다.
+// 전체 화면 장면의 배경음(DEC-245 자리표). 어느 장면에 어느 상황 곡인지는 data/bgm.json의 scenes 한 곳에만 적는다.
 // 장면이 떠 있는 동안만 그 곡이고, 닫히면 원래 화면 곡으로 돌아간다(bgm.ts enterIntroMusic).
 import { useLayoutEffect } from 'preact/hooks';
 import bgmJson from '../../data/bgm.json';

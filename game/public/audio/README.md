@@ -1,6 +1,6 @@
 # DEBUT 오리지널 배경음
 
-## 지금 목록 (2026-12-23, DEC-232)
+## 지금 목록 (2026-12-24, DEC-245 · 250 · 251)
 배경음 17곡(졸업곡 포함) + 멤버 테마의 장면용 편곡 8개 + 징글 14개 + 효과음 52개 + 관객 소리 7개. 아래의 옛 기록과 다르면 이 절이 맞다. 옛 배경음 30곡과 옛 징글 14개는 모두 바뀌거나 빠졌다.
 
 악보 · 연주 · 믹싱 원본은 1차 6곡 [tracks.py](../../../07-ideation/bgm-renewal/tracks.py)(타이틀 악보는 같은 폴더 render.py), 2차 10곡 [tracks2.py](../../../07-ideation/bgm-renewal/tracks2.py). 까닭은 [기획](../../../07-ideation/bgm-renewal/README.md). 모두 −17.2 LUFS, ogg Opus 96 kbps + mp3 128 kbps, 전체 구간 반복. 원본과 ogg는 44.1 kHz 표본 수가 같다.

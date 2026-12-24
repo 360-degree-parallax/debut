@@ -293,6 +293,8 @@ export interface HandRules {
   draw: { perDay: number; firstDay: number; max: number };
   expireDays: { grow: number; chance: number };
   urgentMargin: Record<string, number>;
+  /** DEC-235 급한 일을 들어주면 일정 전에 붙는 시간(분) */
+  urgentMinutes: number;
   grow: { nearGap: number; gapMin: number; pairMin: number };
   reroll: { base: number; bonus: number; scheduleLevel: number };
   outingRisk: number;

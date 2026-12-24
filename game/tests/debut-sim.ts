@@ -3,7 +3,8 @@
 // 엔진 난수(st.rng)와 플레이어 흉내 난수(policy)는 따로 → 시드가 같으면 같은 판.
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { recordTaskPerformance } from '../src/core/activity';
-import { endDay, finishAll } from '../src/core/day';
+import { endDay, finishAll, runUrgent } from '../src/core/day';
+import { acceptUrgent } from '../src/core/urgent-link';
 import { ensureHand, placeCard, placeFixed, slotTakenByIncident, startHandDay } from '../src/core/hand';
 import { chooseIncident, incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
 import { CORE_SKILLS, type GameState, type HandCard, type SlotId } from '../src/core/model';
@@ -29,16 +30,18 @@ export function pickSlot(st: GameState, style: Style, slot: SlotId, used: Set<st
   const cards = (st.hand?.cards ?? []).filter((c) => !used.has(c.uid));
   const take = (c: HandCard | undefined) => { if (!c) return false; used.add(c.uid); return placeCard(st, slot, c.uid, R); };
   const urgent = cards.find((c) => c.kind === 'urgent');
+  // DEC-235: 급한 일은 칸을 쓰지 않고 들어주기(일정 전 30분) → 칸은 이어서 채움
+  const listen = (c: HandCard) => { used.add(c.uid); acceptUrgent(st, R, c.uid); };
   const tired = avgStamina(st) < 38 || minState(st) < 25;
   if (style === 'practice') {
-    if (urgent && slot === 'pm' && take(urgent)) return;
+    if (urgent && slot === 'pm') listen(urgent);
     if (tired && slot === 'pm') { placeFixed(st, slot, { type: 'rest', approach: 'dorm', member: null }); return; }
     if (slot === 'pm' && policy.next() < 0.25 && take(cards.find((c) => c.kind === 'grow'))) return;
     placeFixed(st, slot, { type: 'practice' });
     return;
   }
   if (style === 'mixed') {
-    if (urgent && take(urgent)) return;
+    if (urgent) listen(urgent);
     if (tired && slot === 'pm') { placeFixed(st, slot, { type: 'rest', approach: 'dorm', member: null }); return; }
     if (slot === 'am') { placeFixed(st, slot, { type: 'practice' }); return; }
     // 오후: 키우기 · 기회를 반반, 없으면 연습
@@ -48,7 +51,7 @@ export function pickSlot(st: GameState, style: Style, slot: SlotId, used: Set<st
     return;
   }
   // 현장 위주: 기회 카드 먼저, 급한 일은 반만 챙김, 지쳐도 잘 안 쉼, 연습은 남을 때만
-  if (urgent && policy.next() < 0.5 && take(urgent)) return;
+  if (urgent && policy.next() < 0.5) listen(urgent);
   if (tired && policy.next() < 0.3) { placeFixed(st, slot, { type: 'rest', approach: 'dorm', member: null }); return; }
   if (take(cards.find((c) => c.kind === 'chance')) || take(cards.find((c) => c.kind !== 'urgent'))) return;
   placeFixed(st, slot, { type: 'practice' });
@@ -87,6 +90,7 @@ export function simulateDebut(style: Style, seed: number, maxDay = 140, keep = f
     ensureHand(st, R);
     const used = new Set<string>();
     for (const slot of ['am', 'pm'] as const) pickSlot(st, style, slot, used, policy);
+    runUrgent(st, R, { onTask: (s, r) => recordTaskPerformance(s, R, r.order.task, r.roll.grade) });
     startHandDay(st, R);
     for (let g = 0; g < 30 && (st.phase as string) === 'running'; g++) { finishAll(st, R, { onTask: (s, r) => recordTaskPerformance(s, R, r.order.task, r.roll.grade) }); slotTakenByIncident(st, R); answer(st, policy, errors, style !== 'field'); }
     if (st.phase !== 'night') st.phase = 'night';

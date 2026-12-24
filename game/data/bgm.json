@@ -1,6 +1,6 @@
 {
   "status": "가안",
-  "source": "DEC-232 · 2026-12-23 배경음 17곡(1차 6곡 tracks.py · 2차 10곡 tracks2.py · 졸업곡과 멤버 테마의 장면용 변형 tracks3.py) · 상황마다 한 곡 · member-* 는 멤버 개인 장면에서만",
+  "source": "DEC-245 · 251 · 2026-12-24 배경음 17곡(1차 6곡 tracks.py · 2차 10곡 tracks2.py · 졸업곡과 멤버 테마의 장면용 변형 tracks3.py) · 상황마다 한 곡 · member-* 는 멤버 개인 장면에서만",
   "volume": 0.25,
   "fadeMs": 700,
   "fallback": [

@@ -144,7 +144,7 @@ describe('숨김 값이 글에 나오지 않음(30 시드)', () => {
       }
       for (const t of playerTexts(st)) {
         expect(t, `seed ${seed}`).not.toMatch(HIDDEN);
-        expect(t.replace(/읽음 1/g, ''), `seed ${seed}`).not.toMatch(/[0-9]/);
+        expect(t.replace(/읽음 1|일정 전에 30분/g, ''), `seed ${seed}`).not.toMatch(/[0-9]/);
       }
       // 결과 줄(DEC-138): 공개한 세 값 이름 · 기술 경험 · 숫자만 허용, 내부 이름 · 다른 숨김 값은 여전히 금지
       for (const l of st.chat!.threads.flatMap((x) => x.lines).filter((x) => x.kind === 'result')) {

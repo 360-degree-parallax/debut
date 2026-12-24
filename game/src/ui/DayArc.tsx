@@ -26,7 +26,7 @@ import { cssUrl } from './Face';
 import { PRACTICE_BG } from './new-art';
 import { pickArt } from './day-arc-art';
 import { FaceCrop, PickHead } from './DayParts';
-import { useHomeChips, type HomeChip } from './home-chips';
+import { useHomeChips, urgentLine, type HomeChip } from './home-chips';
 import { HT, homeNews, nextIncident, incidentMsg, type NewsItem } from './home-view';
 import { Detail, MailBody, RewardNotice } from './Home';
 import { GroupLevel } from './GroupLevel';
@@ -163,7 +163,7 @@ export interface ArcHomeProps {
 const urgentChips = (list: HomeChip[]): ArcChip[] => list.map((c) => ({ key: c.key, kind: c.kind, label: c.short, room: c.room, open: c.open }));
 
 /** 위 칩 한 개. 급한 톡 · 제안 칩(ui/home-chips.ts)을 앞에 붙임. */
-export interface ArcChip { key: string; kind: 'talk' | 'post' | 'todo'; label: string; room?: string; open: () => void }
+export interface ArcChip { key: string; kind: 'talk' | 'post' | 'todo' | 'card'; label: string; room?: string; open: () => void }
 
 export function ArcHome(p: ArcHomeProps) {
   const { s, run, plans } = p;
@@ -190,7 +190,7 @@ export function ArcHome(p: ArcHomeProps) {
   const inc = nextIncident(s);
   const im = inc ? incidentMsg(s, inc.uid) : undefined;
   const news = homeNews(s, R, { msg: im?.id, room: im?.channel === 'group' ? 'group' : im?.channel === 'dm' ? im.from : undefined }, p.todo, 30);
-  const urgent = useHomeChips(s, p.goRoom); // DEC-227
+  const urgent = useHomeChips(s, p.goRoom, run); // DEC-227
   const openNews = (n: NewsItem) => {
     setAlerts(false);
     if (n.kind === 'todo' && n.todo) p.todo.find((t) => t.key === n.todo)?.on();
@@ -287,6 +287,7 @@ export function ArcHome(p: ArcHomeProps) {
       </Back>
       <Top s={s} />
       <div class="arc-news">
+        {!!urgentLine(s) && <span class="arc-half" data-half-line role="status">{urgentLine(s)}</span>}
         {chips.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}
         {risks.length > 0 && <button type="button" class="arc-note k-risk" data-chip="risk" aria-label={`${T.risks} ${risks.map((r) => r.text).join(' ')}`} onClick={() => setAlerts(true)}>
           {[...new Set(risks.flatMap((r) => r.members))].slice(0, 4).map((id) => <FaceCrop key={id} id={id} size={26} round />)}<span>{T.risks}</span></button>}
@@ -391,7 +392,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   skip?: { label: string; on: () => void }; after?: ComponentChildren; checkIn?: ComponentChildren; studio?: { paused: boolean; resume: () => void; line?: string };
 }) {
   const [answer, setAnswer] = useState('');
-  const urgent = urgentChips(useHomeChips(s, goRoom));
+  const urgent = urgentChips(useHomeChips(s, goRoom, run)), half = urgentLine(s);
   const r = s.running!, v = runView(s, R);
   const slot: SlotId = r.order.slot ?? (s.minute >= 720 ? 'pm' : 'am');
   const progress = v?.progress ?? 0;
@@ -429,7 +430,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
         })}
       </Back>
       <Top s={s} />
-      {urgent.length > 0 && <div class="arc-news">{urgent.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}</div>}
+      {(urgent.length > 0 || !!half) && <div class="arc-news">{!!half && <span class="arc-half" data-half-line role="status">{half}</span>}{urgent.map((c) => <button type="button" key={c.key} class={`arc-note k-${c.kind}`} data-chip={c.kind} onClick={c.open}>{c.label}</button>)}</div>}
       <Menu />
       <Title x={activeX} y={222} time={clockOf(hour)} name={name} sub={line} />
       <ul class="arc-team" style={slot === 'am' ? at(440, 322) : at(split + 392, 288)}>{members.map((m) => { const n = Math.round(ups(m.name) * 10) / 10; return <li key={m.id}>
