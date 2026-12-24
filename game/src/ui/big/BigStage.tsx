@@ -68,7 +68,8 @@ export function Bust({ id, x, y, s, dark, art, cls = '' }: { id: string; x: numb
 }
 
 /** 응원봉(자리 고정 · 멤버 색 넷). */
+const STICKS = ['T02', 'T01', 'T20', 'T03'];
 export function Sticks({ n }: { n: number }) {
   return <div class="bs-sticks" aria-hidden="true">{Array.from({ length: n }, (_, i) =>
-    <i key={i} class={`c${i % 4}`} style={{ left: `${(i * 100) / n + ((i * 37) % 13) / 10 - 0.8}%`, bottom: u(27 - ((i * 53) % 46)), height: u(40 + ((i * 29) % 22)), '--r': `${((i * 41) % 34) - 17}deg`, animationDelay: `${((i * 29) % 12) / 10}s` } as never} />)}</div>;
+    <i key={i} style={{ '--c': color(STICKS[i % 4]!), left: `${(i * 100) / n + ((i * 37) % 13) / 10 - 0.8}%`, bottom: u(27 - ((i * 53) % 46)), height: u(40 + ((i * 29) % 22)), '--r': `${((i * 41) % 34) - 17}deg`, animationDelay: `${((i * 29) % 12) / 10}s` } as never} />)}</div>;
 }

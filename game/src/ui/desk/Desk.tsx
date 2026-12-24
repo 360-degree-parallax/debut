@@ -12,6 +12,7 @@ import { hasArt } from '../../art';
 import { art, at, fs, Txt } from '../act/kit';
 import { standArt } from '../new-art';
 import { memberRel } from '../notebook-view';
+import { memberColor } from '../vn-logic';
 import { MemberPage, RecordsTab, RelTab } from '../Notebook';
 import { LeafCard, ScriptTab, TaskTab, leadFirst, type SceneBook } from '../NotebookBook';
 import { followBadge } from '../badges';
@@ -108,7 +109,7 @@ function Members({ s, pick }: { s: GameState; pick: (id: string) => void }) {
     {s.members.map((m) => {
       const settle = `art/story/settle-${m.id}.webp`;
       const rel = memberRel(s, m.id);
-      return <button key={m.id} type="button" class="dk-member nb-mcard" data-member={m.id} style={{ width: `${(w / 876) * 100}%` }} onClick={() => pick(m.id)}>
+      return <button key={m.id} type="button" class="dk-member nb-mcard" data-member={m.id} style={{ width: `${(w / 876) * 100}%`, borderTopColor: memberColor(m.id)?.bg }} onClick={() => pick(m.id)}>
         <i style={{ ...art(hasArt(settle) ? settle : standArt(m.id), '50% 30%') }} />
         <span>
           <b style={fs(29)}>{m.name}</b>

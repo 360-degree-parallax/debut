@@ -17,6 +17,7 @@ import { artOf } from './art';
 import { BIG, C, band, fill, hall, songName } from './concert-text';
 import { at, Big, Btn, color, fs, Head, Pic, T } from './BigStage';
 import { closeConcertDesk, useConcertDesk } from './concert-nav';
+import { FOUR } from '../desk/four';
 
 type Run = (f: (x: GameState) => unknown) => void;
 const STAGE = 'art/story/rival_debut.webp';
@@ -225,7 +226,7 @@ function Seats({ ratio }: { ratio: number }) {
     for (let i = 0; i < n; i++) {
       const a = i / (n - 1) - 0.5, k = ((r * 131 + i * 73 + 7) % 997) / 997;
       const lit = k < ratio;
-      const c = ['#9B7BF0', '#E5484D', '#4C8DF0', '#F5A524'][(r * 5 + i * 3) % 4]!;
+      const c = color(FOUR[(r * 5 + i * 3) % 4]!);
       dots.push(<circle key={`${r}.${i}`} cx={660 + a * w * 0.92} cy={240 + r * 24 - a * a * 60} r={5.6} fill={lit ? c : '#fff'} opacity={lit ? 1 : 0.16} class={lit ? 'lit' : ''} />);
     }
   }

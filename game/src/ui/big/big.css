@@ -31,10 +31,7 @@
 .bs-bust.dark { filter: brightness(0) drop-shadow(0 0 2px #9b7bf0) drop-shadow(0 0 16px #9b7bf0a0); }
 /* 시안 판보다 화면이 길거나 넓어도 응원봉 · 큰 그림은 화면 끝까지 */
 .bs-stage > .bs-sticks { left: calc((var(--u) * 993 - 100cqw) / 2); bottom: calc((var(--u) * 459 - 100cqh) / 2); width: 100cqw; height: 100cqh; pointer-events: none; overflow: hidden; }
-.bs-sticks i { position: absolute; width: calc(var(--u) * 7); border-radius: 4px; transform: rotate(var(--r)); background: #e5484d; box-shadow: 0 0 16px 3px #e5484d; opacity: .92; animation: bs-wave 1.4s ease-in-out infinite alternate; }
-.bs-sticks i.c1 { background: #9b7bf0; box-shadow: 0 0 16px 3px #9b7bf0; }
-.bs-sticks i.c2 { background: #f5a524; box-shadow: 0 0 16px 3px #f5a524; }
-.bs-sticks i.c3 { background: #4c8df0; box-shadow: 0 0 16px 3px #4c8df0; }
+.bs-sticks i { position: absolute; width: calc(var(--u) * 7); border-radius: 4px; transform: rotate(var(--r)); background: var(--c); box-shadow: 0 0 16px 3px var(--c); opacity: .92; animation: bs-wave 1.4s ease-in-out infinite alternate; }
 @keyframes bs-wave { to { transform: rotate(calc(var(--r) + 14deg)) translateY(-6px); } }
 .bs-say { padding: .55em .9em; border-radius: 18px 18px 18px 5px; background: #2b1a58f2; box-shadow: 0 0 0 1.2px #ffffff40, 0 10px 24px #0009; font-weight: 700; line-height: 1.4; letter-spacing: -.03em; }
 .bs-chip { padding: .3em .8em; border-radius: 99px; background: #1b1235e6; box-shadow: 0 0 0 1.2px #ffffff4d; font-weight: 700; white-space: nowrap; }
