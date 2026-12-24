@@ -106,7 +106,6 @@ import './preflight-a.css';
 
 import './report-a.css';
 import './reveal-fx.css';
-import './photo-home.css';
 import './store03.css';
 import './social-wide.css';
 import './team-board.css';
@@ -125,6 +124,7 @@ import './team-one.css';
 import './team-office.css';
 import './manager-unlock.css';
 import './day-flow.css';
+import './sun-home.css';
 import './friday-bye.css';
 import './finale.css';
 import './weekend-room.css';

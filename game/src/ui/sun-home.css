@@ -1,0 +1,131 @@
+/* DEC-247 데뷔 전 HOME(확정 시안 HC1 · HC2, 993×459). 바탕 · 하늘 · 길 · 메뉴는 day-arc.css. --u = 시안 1px. */
+.wrap.app.tab-today:has(.sun) :is(main.tabbed,.pane-today,.wf2,.home-a:not(.arc)){padding:0;margin:0;gap:0;border:0;border-radius:0;max-width:none;width:100%}
+.wrap.app .sun.sun-home{border:0;border-radius:0;margin:0;padding:0}
+/* 배경은 화면 끝까지(글 · 단추는 시안의 안전 구역 72~921 안) */
+html[data-fitted] .wrap.app.tab-today:has(.sun){padding:0}
+html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--game-left) var(--game-right)}
+.wrap.app.tab-today:has(.sun) .mtabs{background:var(--fl-night-nav);border-color:#ffffff22}
+.wrap.app .sun .arc-back::after{content:"";position:absolute;left:0;right:0;top:0;height:21.8%;background:linear-gradient(#120c2499,transparent)}
+.wrap.app .sun .arc-dome.sh-night.sun-n1{background-image:linear-gradient(#120c2440,#120c24f0 90%),var(--arc-art)}
+.wrap.app .sun .arc-dome.sh-night2.sun-n2{background-image:linear-gradient(#120c2488,#120c24f6 90%),var(--arc-art)}
+.wrap.app .sun .sun-hit{position:absolute;top:0;height:100%;z-index:1;background:none;border:0;border-radius:0;box-shadow:none;padding:0;outline:0}
+
+/* 앞에 선 멤버 */
+.sun-bust{position:absolute;left:3.42%;bottom:-1.5%;width:calc(370 * var(--u));height:calc(370 * var(--u));z-index:7;pointer-events:none;filter:drop-shadow(0 18px 30px #0c0620c0);animation:sun-in .35s ease-out}
+.sun-bust img,.sun-bust i{position:absolute;inset:0;width:100%;height:100%}
+.sun-bust img{object-fit:contain;object-position:50% 100%;image-rendering:auto}
+.sun-bust i{mask:var(--m) 50% 100%/contain no-repeat;-webkit-mask:var(--m) 50% 100%/contain no-repeat;background:linear-gradient(transparent 34%,#2a1660cc 96%),linear-gradient(100deg,#ffc49a,transparent 46%);mix-blend-mode:soft-light;opacity:.95}
+.sun-bust.night i{background:linear-gradient(transparent 34%,#160e3ccc 96%),linear-gradient(100deg,#b9a5ff,transparent 46%)}
+@keyframes sun-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* 말풍선: 아래를 고정해 두 줄이면 위로 자람 */
+.wrap.app .sun .sun-bubble{position:absolute;z-index:12;left:32%;bottom:55.6%;margin:0;min-width:calc(250 * var(--u));max-width:max(190px,calc(300 * var(--u)));min-height:44px;width:max-content;
+  padding:calc(13 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u));border:0;border-radius:22px 22px 22px 6px;background:#1b1235ee;box-shadow:0 0 0 1.5px #ffffff45,0 14px 34px #0c0620a0;
+  color:#fff;font-size:max(15px,calc(18 * var(--u)));font-weight:700;line-height:1.38;letter-spacing:-.6px;text-align:left;white-space:normal}
+.sun-bubble>span{display:block}
+.sun-dot{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--fl-coral);box-shadow:0 0 0 2px #120c24}
+
+/* 윗줄 */
+.wrap.app .sun .sun-head{position:absolute;z-index:8;left:max(7.25%,var(--game-left,0px));top:3.6%;max-width:42%;display:grid;justify-items:start;text-shadow:0 1px 8px #120c24,0 0 4px #120c24}
+.wrap.app .sun .sun-day{margin:0;display:flex;align-items:baseline;gap:calc(10 * var(--u));line-height:1.4}
+.sun-day b{font-size:max(17px,calc(22 * var(--u)));font-weight:800;white-space:nowrap}
+.sun-day small{font-size:14px;font-weight:700;color:#d5c9ea;line-height:1.4}
+.wrap.app .sun .sun-act{margin:0;display:flex;flex-wrap:wrap;column-gap:10px;font-size:14px;font-weight:600;line-height:1.4;color:#eee8fa}
+.sun-head-acts{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+.wrap.app .sun .sun-front-open,.wrap.app .sun .sun-head .sd-open{min-height:44px;margin:0;padding:0;background:none;border:0;box-shadow:none;color:#d5c9ea;font-size:14px;font-weight:700;text-shadow:0 1px 8px #120c24,0 0 4px #120c24;white-space:nowrap;cursor:pointer}
+/* 옛 머리 띠(단계 · 개인 일정)는 HOME 날짜 줄이 대신함 */
+.wrap.app.tab-today:has(.sun) .wf-pad:has(>.act-head,>.rv-schedule){display:none}
+.sun-sheet .rv-schedule{display:grid;gap:8px}
+.wrap.app .sun .sun-top{position:absolute;z-index:11;right:max(2.2%,var(--game-right,0px));top:2%;display:flex;align-items:center;gap:calc(14 * var(--u))}
+.wrap.app .sun .sun-top>:is(.sun-money,.sun-dday,.arc-chip){min-height:44px;margin:0;display:flex;align-items:center;align-content:center;gap:calc(7 * var(--u));white-space:nowrap;text-shadow:0 2px 12px #120c24}
+.wrap.app .sun .sun-top>:is(.sun-money,.sun-dday){padding:0 4px;background:none;border:0;box-shadow:none;color:#fff;line-height:44px;display:block}
+.wrap.app .sun .sun-top>.sun-money{font-family:var(--font-display);font-size:max(14px,calc(16 * var(--u)));font-weight:700;color:#d5c9ea;margin-right:calc(8 * var(--u))}
+.wrap.app .sun .sun-top>.sun-dday{margin-right:calc(16 * var(--u));font-size:max(14px,calc(16 * var(--u)));font-weight:700}
+.sun-dday span{color:#d5c9ea}
+.sun-dday b{margin:0 calc(5 * var(--u)) 0 calc(9 * var(--u));font-family:var(--font-display);font-size:max(20px,calc(24 * var(--u)));color:var(--fl-pink)}
+.sun-dday small{font-size:inherit;color:#d5c9ea}
+.wrap.app .sun .sun-top .arc-menu{position:relative;right:auto;top:auto;flex:none}
+.sun-reward{position:absolute;right:0;bottom:0;display:grid;color:var(--fl-pink)}
+.sun-reward svg{width:15px;height:15px}
+
+/* 칸 글 */
+.wrap.app .sun .sun-seq{position:absolute;z-index:9;display:block;margin:0;padding:0;background:none;border:0;border-radius:8px;box-shadow:none;color:#fff;text-align:left;text-shadow:0 2px 16px #120c24;line-height:1.2;transition:top .3s ease}
+.sun-seq.am{left:35.45%;top:48.8%;max-width:max(130px,calc(190 * var(--u)))}
+.sun-seq.pm{left:64.05%;top:51.42%;max-width:calc(285 * var(--u))}
+.sun-seq time{display:block;font-family:var(--font-display);font-size:max(15px,calc(26 * var(--u)));font-weight:700;color:var(--fl-mint);line-height:1.08}
+.sun-seq b{display:block;font-size:max(20px,calc(38 * var(--u)));font-weight:800;letter-spacing:-1px;line-height:1.36;white-space:nowrap}
+.sun-seq b.long{font-size:max(17px,calc(28 * var(--u)));white-space:normal}
+.sun-seq span{display:block;font-size:max(14px,calc(17 * var(--u)));font-weight:800;letter-spacing:-.4px;color:#d5c9ea;line-height:1.3;margin-top:calc(2 * var(--u))}
+.wrap.app .sun.has-line .sun-seq.pm{top:40%}
+.sun-night .sun-seq.am,.sun-night .sun-seq.pm{top:51.4%}
+.sun-night .sun-seq b{font-size:max(18px,calc(26 * var(--u)));line-height:1.45}
+.sun-night .sun-seq span{font-size:max(14px,calc(19 * var(--u)));color:#fff;white-space:nowrap}
+.sun-seq em{font-style:normal;margin-left:.35em;font-family:var(--font-display);font-size:1.58em;font-weight:700;color:var(--fl-mint);letter-spacing:-1px}
+
+/* 답할 일 · 제안 · 일정 전 30분: 실행 단추 위 한 줄 */
+.wrap.app .sun .sun-line{position:absolute;z-index:11;right:max(7.25%,var(--game-right,0px));bottom:26.4%;max-width:44%;display:flex;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+.sun-half{margin:0;flex:0 1 auto;font-size:14px;font-weight:700;text-shadow:0 1px 8px #000;line-height:1.3;text-align:right}
+.sun-chips{display:flex;gap:6px;min-width:0;flex:0 1 auto}
+.wrap.app .sun .sun-chips button{min-height:44px;min-width:0;padding:0 14px;border:0;border-radius:14px;background:#1b1235f0;box-shadow:0 0 0 1.2px var(--fl-coral);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.wrap.app .sun .sun-chips button.more{flex:none;box-shadow:0 0 0 1.2px #ffffff45}
+
+/* 네 얼굴 + 체력 고리 · 실행 단추 */
+.wrap.app .sun .sun-faces{position:absolute;z-index:11;left:42.9%;bottom:13.3%;margin:0;padding:0;list-style:none;display:flex;gap:calc(10 * var(--u))}
+.wrap.app .sun .sun-faces button{display:grid;place-items:center;width:max(44px,calc(52 * var(--u)));height:max(44px,calc(52 * var(--u)));min-height:0;padding:max(3px,calc(4 * var(--u)));border:0;border-radius:50%;
+  background:conic-gradient(var(--fl-mint) var(--v),#3b3155 0);box-shadow:none;transition:box-shadow .3s,filter .3s}
+.wrap.app .sun .sun-faces button.low{background:conic-gradient(#ffb3b3 var(--v),#3b3155 0)}
+.sun-faces button>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 2px #120c24;background:color-mix(in srgb,var(--c) 33%,#120c24)}
+.wrap.app .sun .sun-faces .fcrop{width:calc(100% - 4px)!important;height:calc(100% - 4px)!important;filter:brightness(.72)}
+.wrap.app .sun .sun-faces button.on .fcrop{filter:none}
+.wrap.app .sun .sun-faces button.on{box-shadow:0 0 22px var(--c),0 0 8px var(--c)}
+.wrap.app .sun .arc-go.sun-go{right:max(7.2%,var(--game-right,0px));left:auto;bottom:13.3%;width:auto;min-width:max(120px,calc(172 * var(--u)));max-width:34%;height:max(44px,calc(48 * var(--u)));margin:0;padding:0 14px;line-height:1.2;white-space:nowrap}
+/* 해는 앞에 선 사람 머리 위로(시안 HC1) */
+.wrap.app .sun .sun-orb{z-index:8;pointer-events:none}
+
+/* 앞에 설 멤버 · 답할 일 목록 창 */
+.sun-sheet{font-family:var(--font-ko)}
+.sun-sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sun-sheet header b{font-size:18px}
+.sun-sheet button{min-height:44px;min-width:44px;margin:0;border:0;border-radius:14px;background:#ffffff14;color:#fff;font:700 15px var(--font-ko);cursor:pointer;box-shadow:none}
+.sun-sheet>div:not(header){display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sun-sheet>div button{display:grid;justify-items:center;align-content:center;gap:6px;width:84px;min-height:92px;padding:8px}
+.sun-sheet button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fl-mint)}
+.sun-auto{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px dashed #d5c9ea;font-family:var(--font-display)}
+.sun-sheet.list ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sun-sheet.list li button{width:100%;text-align:left;padding:8px 14px}
+
+/* 밤: 하루 화면(.df.arc-night) 위에 */
+.wrap.app .df.sun-night>.df-foot{right:max(7.25%,var(--game-right,0px));bottom:3%}
+.wrap.app .df.sun-night>.df-foot .df-side{flex:none;gap:6px}
+.wrap.app .df.sun-night>.df-foot .arc-go{position:static;width:auto;min-width:max(120px,calc(172 * var(--u)));height:max(44px,calc(48 * var(--u)));min-height:0;font-size:max(16.5px,calc(19 * var(--u)))}
+.wrap.app .df.sun-night.has-faces .sun-seq{top:46%}
+.wrap.app .df.sun-night .df-faces{flex-wrap:nowrap}
+.wrap.app .df.sun-night>.df-foot .df-faces small{font-size:14px}
+.wrap.app .sun .arc-chip.sun-tool{font-size:14px}
+.wrap.app .df.sun-night>.df-left{left:24%;top:2%;max-width:32%}
+.wrap.app .df.sun-night>.df-talk{right:var(--game-right,0px)}
+.sun-record p{margin:4px 0;font-size:15px;line-height:1.45}
+.sun-record .nums{display:flex;flex-wrap:wrap;gap:4px 16px}
+
+/* 아주 낮은 화면(568×320): 위에서부터 윗줄 · 답할 일 · 말풍선 · 칸 글 · 얼굴과 단추 */
+@container (max-height:300px){
+  .wrap.app .sun .sun-head{top:2%;bottom:0;max-width:42%;align-content:start;pointer-events:none}
+  .wrap.app .sun .sun-day{flex-wrap:wrap;row-gap:0;column-gap:8px}
+  .wrap.app .sun .sun-day small,.wrap.app .sun .sun-act{line-height:1.3}
+  .wrap.app .sun .sun-head-acts{position:absolute;left:0;bottom:11.6%;flex-direction:column;align-items:flex-start;pointer-events:auto}
+  .wrap.app .sun .sun-bubble{left:31%;bottom:52.5%;padding:8px 14px;min-width:150px;max-width:200px;font-size:14px}
+  .wrap.app .sun .sun-seq,.wrap.app .sun.has-line .sun-seq.pm,.wrap.app .df.sun-night.has-faces .sun-seq{top:49%}
+  .wrap.app .sun .sun-seq b{font-size:18px;line-height:1.3}
+  .sun-seq time{font-size:14px}
+  .wrap.app .sun .sun-seq span{font-size:14px;margin:0}
+  .wrap.app .sun .sun-line{top:46px;bottom:auto;max-width:44%}
+  .wrap.app .sun .sun-faces{left:35.5%;gap:2px}
+  .wrap.app .sun .arc-go.sun-go{max-width:25%;min-width:112px;white-space:normal;padding:0 8px;font-size:14px}
+  .wrap.app .df.sun-night>.df-foot .arc-go{min-width:112px;font-size:14px}
+  .wrap.app .df.sun-night>.df-todo{top:46px;left:31%;right:7.25%;justify-content:flex-end}
+  .wrap.app .df.sun-night>.df-todo li{min-width:0}
+  .wrap.app .df.sun-night>.df-todo button{max-width:none;padding:0 10px;font-size:14px}
+  .wrap.app .df.sun-night>.df-foot .df-faces{position:fixed;left:7.25%;top:42px}
+  .wrap.app .df.sun-night>.df-foot .df-faces small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.wrap.app .sun *{animation:none!important;transition:none!important}}

@@ -208,7 +208,7 @@ async function closePlace(page) {
   for (let i = 0; i < 8 && await click('[data-inc-place] .vn-next'); i++);
   return true;
 }
-async function openRes(page) { await page.locator('[data-home-res]>:first-child:visible,.ph-wallet button:first-child:visible').first().click(); await page.waitForTimeout(80); }
+async function openRes(page) { await page.locator('[data-home-res]>:first-child:visible,[data-sun-money]:visible').first().click(); await page.waitForTimeout(80); }
 // DEC-225: 재화 · 능력치는 「팀 기록」의 통장, 목표 줄은 일정
 async function closeRes(page) { for (let i = 0; i < 4 && await page.locator('dialog.tr[open]').count(); i++) { await page.locator('dialog.tr .tr-sheet-head>button:visible, dialog.tr .tr-back:visible').last().click(); await page.waitForTimeout(60); } }
 async function openPlan(page) {
@@ -236,7 +236,6 @@ async function finishCall(page) {
 async function homeBack(page) {
   if (await page.locator(reviewBack).isVisible()) await page.locator(reviewBack).click();
   for (let i = 0; i < 4 && (await page.locator('.hm-detail .pickback').count()); i++) { await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(60); }
-  if(await page.locator('.ph-goal').isVisible()) await page.locator('.ph-goal').click();
 }
 
 // LINK 첫 화면(DEC-198): 멤버 얼굴 · 오른쪽 줄의 그 밖의 연락. 누르면 바로 방.
@@ -543,9 +542,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.start-form button.start-go').click();
 
   await throughIntro(page);
-  await page.locator('.photo-home').waitFor();
+  await page.locator('.sun-home').waitFor();
   await rec('첫날 본편 HOME');
-  await inView('본편 홈', '.ph-start');
+  await inView('본편 홈', '[data-sun-go]');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
   await openWeekly();
   // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
@@ -703,8 +702,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     {
       await homeBack(page);
       await rec('홈 A 주간표 날(스케줄 홈)');
-      const hero = await page.locator('.hm-hero,.ph-task').first().boundingBox();
-      const goBox = await page.locator('.home-a .mainbtn').first().boundingBox();
+      const hero = await page.locator('.hm-hero,.sun-seq').first().boundingBox();
+      const goBox = await page.locator('.home-a .mainbtn, [data-sun-go]').first().boundingBox();
       if (h >= 700 && (!hero || hero.y + hero.height > h)) errs.push('홈 A: 대표 사건이 첫 화면에 다 안 들어옴');
       if (h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
@@ -909,11 +908,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     else {
       await rec('홈 A');
       if (await page.locator('.home-a .home-title, .home-a .hero, .home-a .hero-m, .home-a .tbrief, .home-a .contacts').count()) errs.push('홈 A: 옛 로고 · 상시 연습실 · 브리핑 카드 · 연락 줄이 남아 있음');
-      const photo=await page.locator('.photo-home').count();
-      for(const sel of (photo?['.ph-top','.ph-wallet','.ph-task','.ph-stamina','.ph-start']:['.hm-head','.hm-res','.hm-hero','.hm-slots','.home-a .mainbtn']))if(!await page.locator(sel).count())errs.push('홈 항목 누락 '+sel);
-      if(photo&&await page.locator('.ph-stamina span').count()!==4)errs.push('체력 누락');
+      const photo=await page.locator('.sun-home').count();
+      for(const sel of (photo?['.sun-head','.sun-top','.sun-seq','.sun-faces','[data-sun-go]']:['.hm-head','.hm-res','.hm-hero','.hm-slots','.home-a .mainbtn']))if(!await page.locator(sel).count())errs.push('홈 항목 누락 '+sel);
+      if(photo&&await page.locator('.sun-faces button').count()!==4)errs.push('체력 누락');
       if(!photo&&await page.locator('.hm-slot').count()!==2)errs.push('일정 누락');
-      await inView('홈 A', '.home-a .mainbtn');
+      await inView('홈 A', '.home-a .mainbtn, [data-sun-go]');
       await openRes(page);
       await page.locator('.tr-money').waitFor();
       await rec('팀 기록 통장');
@@ -940,7 +939,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
           else { await rec(`홈 A ${kind} 소식 상세`); await inView('홈 A 상세', '.hm-detail .pickback'); await page.locator('.hm-detail .pickback').first().click(); await page.waitForTimeout(80); }
         }
         if (kind === 'link' || kind === 'mail' || kind === 'pulse') {
-          if (!(await page.locator('.home-a .hm-scroll,.photo-home').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
+          if (!(await page.locator('.home-a .hm-scroll,.sun-home').count()) || (await page.locator('.hm-detail').count())) errs.push(`홈 A: ${kind} 상세에서 뒤로 가도 홈으로 안 돌아옴`);
         }
       }
       // 대표 사건 · 일정 칸 → 전체 화면 · 뒤로
@@ -948,7 +947,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         await page.locator('[data-home-weekly]').click(); await page.waitForTimeout(80);
         await rec('홈 A 주간 일정(전체 화면)');
         await homeBack(page);
-        if (!(await page.locator('.home-a .hm-scroll,.photo-home').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
+        if (!(await page.locator('.home-a .hm-scroll,.sun-home').count())) errs.push('홈 A: 주간 일정에서 뒤로 가도 홈이 안 보임');
       }
       // 하단 LINK = 대화 목록(방 안에 있었어도 목록으로)
       await page.locator('.mtabs button', { hasText: 'LINK' }).click();
@@ -1314,7 +1313,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // 홈 A 재화 시트 안의 대화권 칩도 상점으로 가야 함(시트 → 상점 → 원래 탭)
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
-  if (await page.locator('[data-home-res]:visible,.ph-wallet button:first-child:visible').first().count()) {
+  if (await page.locator('[data-home-res]:visible,[data-sun-money]:visible').first().count()) {
     await openRes(page);
     await page.locator('.tr-money .sb-ct').click();
     await page.waitForTimeout(60);
@@ -2156,9 +2155,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.locator('.start-form button.start-go').click();
     await throughIntro(page);
-    await page.locator('.photo-home').waitFor();
+    await page.locator('.sun-home').waitFor();
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 저장이 끝난 뒤의 값을 고침
-    await page.locator('.photo-home').waitFor();
+    await page.locator('.sun-home').waitFor();
     const first = await page.evaluate(() => {
       const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
       g.hand.cards = [{ uid: 'h-lc-grow', kind: 'grow', task: 'train_solo', approach: 'vocal', members: [g.members[0].id], need: null, reason: '', day: g.day, expires: g.day + 4 }];
@@ -2166,7 +2165,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     });
     await page.addInitScript((x) => { if (sessionStorage.getItem('lc227b') !== 'used') { sessionStorage.setItem('lc227b', 'used'); localStorage.setItem('debut-save', x); } }, first);
     await page.reload();
-    await page.locator('.photo-home').waitFor();
+    await page.locator('.sun-home').waitFor();
     if (await need('[data-chip=card]', '첫 주 HOME에 남는 카드 칩이 없음')) {
       await rec('급한 일 첫 주 HOME(카드 칩)');
       await page.locator('[data-chip=card]').click(); await page.waitForTimeout(100);
@@ -2185,7 +2184,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.mtabs button', { hasText: 'HOME' }).click();
   await homeBack(page);
   await rec('유료판 HOME');
-  if (await page.locator('.sb-vg:visible, [data-home-reward]:visible, .ph-wallet [aria-label=대화권]:visible, [aria-label="출석 보상"]:visible').count()) errs.push('유료판 HOME: 활력 · 대화권 · 출석 입구가 남음');
+  if (await page.locator('.sb-vg:visible, [data-home-reward]:visible, [aria-label="출석 보상"]:visible').count()) errs.push('유료판 HOME: 활력 · 대화권 · 출석 입구가 남음');
   if (await page.locator('.mtabs button', { hasText: 'STORE' }).count()) errs.push('유료판: STORE 탭이 남음');
   if (await page.locator('.mtabs button').count() !== 5) errs.push('유료판: 아래 탭이 다섯 칸이 아님');
   await page.locator('.mtabs button', { hasText: 'TEAM' }).click();

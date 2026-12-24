@@ -160,7 +160,7 @@ try {
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'칩은 하나');
     assert.match(await chip.innerText(),/답할 일 · 승재에게 온 톡/);
-    await oneLine(t,'.ph-chips');
+    await oneLine(t,'.sun-line');
     await t.shot('1-home-chip');
     await chip.click();
     const yes=g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}),no=g.locator('.chat-opts button',{hasText:'오늘은 바로 들어가자'});

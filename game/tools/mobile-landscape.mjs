@@ -43,7 +43,7 @@ try {
     assert.ok(await game.locator('.start-go').isEnabled());
     await game.locator('.start-go').tap();
     await throughIntro(game,()=>page.setViewportSize({width,height}));
-    await game.locator('.photo-home').waitFor();
+    await game.locator('.sun-home').waitFor();
     if (width === 390) {
       await page.setViewportSize({width:393,height:795});
       await page.evaluate(()=>{
@@ -52,14 +52,14 @@ try {
       });
       await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerWidth>900);
     }
-    assert.ok(await game.locator('.photo-home').evaluate((el,notch)=>{
+    assert.ok(await game.locator('.sun-home').evaluate((el,notch)=>{
       const box=s=>document.querySelector(s).getBoundingClientRect();
-      const home=el.getBoundingClientRect(), top=box('.ph-top'), goal=box('.ph-task');
-      const bubble=box('.ph-stamina'), dock=box('.ph-dock'), nav=box('.mtabs');
+      const home=el.getBoundingClientRect(), top=box('.sun-top'), goal=box('.sun-seq.am');
+      const faces=box('.sun-faces'), go=box('[data-sun-go]'), nav=box('.mtabs'), day=box('.sun-head');
       return home.x===0 && home.y===0 && Math.abs(home.right-innerWidth)<1 &&
         Math.abs(nav.bottom-innerHeight)<1 && top.bottom<=goal.top &&
-        goal.bottom<=bubble.top && bubble.bottom<=dock.top && dock.bottom<=nav.top &&
-        (!notch || (top.left>=59/.85 && top.right<=innerWidth-34/.85));
+        goal.bottom<=faces.top && faces.bottom<=nav.top && go.bottom<=nav.top && faces.right<=go.left &&
+        (!notch || (day.left>=59/.85-1 && top.right<=innerWidth-34/.85));
     },width===390), 'HOME safe area '+width);
     if (width === 390) {
       const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();

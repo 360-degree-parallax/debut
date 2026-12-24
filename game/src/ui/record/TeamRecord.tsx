@@ -51,7 +51,7 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
       case 'fans':return <Fans s={s} back={back}/>;
       case 'money':return <Money s={s} back={back} tickets={links.openTickets} manager={links.openManager} members={links.openMembers}/>;
       case 'plan':return <Plan s={s} back={back} openWeek={links.openWeek}/>;
-      case 'wall':return <Wall s={s} run={run} back={back}/>;
+      case 'wall':return <Wall s={s} back={back}/>;
     }
   };
   return <dialog ref={ref} class={'tr'+(still?' is-still':'')} aria-label={T.title} tabIndex={-1}
