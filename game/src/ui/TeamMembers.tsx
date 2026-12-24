@@ -23,7 +23,7 @@ import { TEAM, bestSkill, bigLayers, bigLook, cardArt, fill, mostGrown, nearestS
 type Run = (f: (s: GameState) => unknown) => void;
 const M = TEAM.members;
 /** 띠 아래로 가라앉는 멤버 색의 짙은 쪽(시안 값). */
-const DEEP: Record<string, string> = { T01: '#5b34c4', T02: '#a3202a', T03: '#1f56b8', T20: '#b56a0c' };
+const DEEP: Record<string, string> = { T01: '#5b34c4', T02: '#1c7a41', T03: '#1f56b8', T20: '#b56a0c' };
 /** 시안에서 도하는 웃지 않는 얼굴(B1). 그림이 없는 옷은 outfitArt가 A0로 돌아감. */
 const LOOK: Record<string, string> = { T03: 'B1' };
 const colorOf = (id: string) => memberColor(id)?.bg ?? '#9B7BF0';

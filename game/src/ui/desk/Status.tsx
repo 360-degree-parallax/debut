@@ -7,9 +7,10 @@ import { art, at, Btn, fs, Stage, Txt } from '../act/kit';
 import { standArt } from '../new-art';
 import { vnBust } from '../vn-art';
 import { portraitUrl } from '../Face';
+import { memberColor } from '../vn-logic';
 import './desk.css';
 
-const COLOR = ['#9B7BF0', '#E5484D', '#4C8DF0', '#F5A524'];
+const COLOR = FOUR.map((id) => memberColor(id)?.bg ?? '#9B7BF0');
 
 /** 0.3초 넘게 기다릴 때만 그림. */
 export function Waiting() {

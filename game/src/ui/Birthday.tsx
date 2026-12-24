@@ -54,7 +54,7 @@ const Go = ({ x, y, w, h, on = true, onClick, children, focus, sfx }: { x: numbe
   <button type="button" data-sfx={sfx} class={'ax-btn' + (on ? ' on' : '')} autofocus={focus} style={{ ...at(x, y, w, h), ...fs(19) }} onClick={onClick}>{children}</button>;
 
 /** 색종이(늘 같은 자리). */
-const COLORS = ['#9B7BF0', '#E5484D', '#4C8DF0', '#F5A524', '#bafffc', '#ffc4f0'];
+const COLORS = [...['T01', 'T02', 'T03', 'T20'].map(color), '#bafffc', '#ffc4f0'];
 const Confetti = ({ n }: { n: number }) => <>{Array.from({ length: n }, (_, i) => <i key={i} class="bd-conf" aria-hidden="true"
   style={{ left: (i * 61 + 7) % 99 + '%', top: (i * 37 + 3) % 55 + '%', background: COLORS[i % COLORS.length], rotate: (i * 47) % 180 + 'deg' }} />)}</>;
 
