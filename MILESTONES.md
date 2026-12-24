@@ -2,6 +2,8 @@
 
 2026-12-24 · Claude · LINK를 픽셀 메신저로, 급한 톡은 보낸 사람이 HOME 앞에 ([DEC-264](06-decisions/decision-log.md) · [DEC-274](06-decisions/decision-log.md)) · 큰 얼굴 네 칸 + 장소 그림, SD 얼굴 말풍선, 답은 안 보낸 내 말풍선. 급한 톡은 말풍선과 「답하기」, 들어주면 해 길에 30분 조각
 
+2026-12-24 · Claude · 검은 사진 칸을 새 멤버 그림으로 ([DEC-306](06-decisions/decision-log.md)) · 평가 · 보고 · 첫 무대 · 시상식 · 숙소 글의 옛 얼굴 장면 39장. 새 단체 그림이 오면 저절로 바뀜
+
 2026-12-24 · Claude · 대표 상반신과 작은 얼굴을 새 그림으로 ([DEC-304](06-decisions/decision-log.md)) · 이야기 · 평가 · 보고 · 회의 · 회사 · LINK 전부. 새 표정은 아직 없어 기본 얼굴 하나
 
 2026-12-24 · Claude · 시작 화면과 앱 아이콘을 승재 새 그림으로 ([DEC-303](06-decisions/decision-log.md)) · 새 장면 그림 B17-T01, 왼쪽에 제목과 「게임 시작」. 가로 화면 검사도 새 배치 기준으로 고침

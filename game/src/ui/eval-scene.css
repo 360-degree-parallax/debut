@@ -111,6 +111,7 @@
 .mev-old, .mev-new { position: absolute; top: 0; bottom: 0; background-size: cover; }
 .mev-old { left: 0; width: 53.4%; background-position: 50% 24%; filter: saturate(.35) brightness(.62); clip-path: polygon(0 0, 100% 0, 87% 100%, 0 100%); }
 .mev-new { left: 46.7%; right: 0; background-position: 62% 24%; clip-path: polygon(12.5% 0, 100% 0, 100% 100%, 0 100%); }
+.mev-old.is-half, .mev-new.is-half { background-position: 50% 70%; }
 .mev-cut { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; }
 .mev-cut path { fill: none; stroke: var(--fl-mint); stroke-width: 3; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 8px var(--fl-mint)); }
 .mev-shade { position: absolute; inset: 0; z-index: 3; background: linear-gradient(#120c2488, #120c2400 30%, #120c2400 48%, #120c24f0 86%); }
