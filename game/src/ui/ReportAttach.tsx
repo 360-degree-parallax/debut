@@ -57,13 +57,13 @@ function Book({ rep }: { rep: MonthReport }) {
   return (
     <>
       <div class="mb-sum">
-        <div><span class="muted small">달 시작</span><b><Money v={b.start} /></b></div>
-        <div><span class="muted small">이달</span><b class={net < 0 ? 'neg' : 'pos'}><Money v={net} sign /></b></div>
-        <div><span class="muted small">잔고</span><b><Money v={b.end} /></b></div>
+        <div><span class="muted small">월초 잔고</span><b><Money v={b.start} /></b></div>
+        <div><span class="muted small">월간 수지</span><b class={net < 0 ? 'neg' : 'pos'}><Money v={net} sign /></b></div>
+        <div><span class="muted small">월말 잔고</span><b><Money v={b.end} /></b></div>
       </div>
-      <h3>나간 돈 <span class="muted"><Money v={total(b.out)} /></span></h3>
+      <h3>총지출 <span class="muted"><Money v={total(b.out)} /></span></h3>
       <MoneyRows rows={b.out} sign="−" />
-      <h3>들어온 돈 <span class="muted"><Money v={total(b.in)} /></span></h3>
+      <h3>총수입 <span class="muted"><Money v={total(b.in)} /></span></h3>
       <MoneyRows rows={b.in} sign="+" />
       <p class="hint">{b.days}일 동안. 정산 입금 · 바로잡은 돈은 다음 달 장부에 적힌다.</p>
     </>

@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story　·　반신 4 / 141　·　장면 0 / 306
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　작은 얼굴: 모든 화면　·　반신 4 / 141　·　장면 0 / 306
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`

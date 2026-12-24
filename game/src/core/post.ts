@@ -421,7 +421,7 @@ export function replyText(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
   const a = applyPlan(s, R, uid, r.move);
   const row = !('error' in a) ? a.after.find((x) => x.tag === 'new') : undefined;
   const when = row ? `${PT.time.today} ${row.time}` : PT.time.today;
-  if (!('error' in a) && a.moved) return fill(PT.reply.acceptMove, { 제목: title, 옮김: a.moved.name, 날: dn(a.moved.day), 일정: when });
+  if (!('error' in a) && a.moved) return fill(PT.reply.acceptMove, { 제목: title, 일정: when });
   return fill(PT.reply.accept, { 제목: title, 일정: when });
 }
 

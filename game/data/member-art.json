@@ -1,6 +1,8 @@
 {
  "_about": "멤버 새 그림 교체 맵(DEC-253). 여기 한 곳에서 다 봄. 지도 문서 = game/docs/assets/member-art-map.md (python3 tools/member-art.py --map). 그림 넣는 곳 = 04-scenario/character-art/next/.",
  "on": false,
+ "faces": true,
+ "facesAbout": "작은 얼굴 칸(roster/pixel/portrait/T01 · T02 · T03 · T20)은 화면과 상관없이 새 얼굴 파일을 씀(DEC-311, 사용자 2026-12-24).",
   "screens": ["home", "team", "week", "story", "link"],
   "screensAbout": "on이 꺼져 있어도 새 그림을 먼저 쓰는 화면(DEC-266). 같은 옷의 새 파일이 있을 때만 바꿈. 화면 이름 = home · team · week · story. story(이야기 장면 · 전화 · 금요일 인사)는 새 파일이 없는 표정 · 옷을 새 A0로 채움(DEC-289). on을 켜면 모든 화면.",
   "old": {"T01": {"w": 627, "h": 627, "top": 4, "chin": 355, "cx": 330}, "T02": {"w": 627, "h": 627, "top": 10, "chin": 375, "cx": 310}, "T03": {"w": 627, "h": 627, "top": 14, "chin": 352, "cx": 340}, "T20": {"w": 627, "h": 627, "top": 12, "chin": 397, "cx": 340}},
