@@ -15,7 +15,8 @@ import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
 import { MemberCards, MemberBig, TeamTakes, TeamProfile, TeamCompare } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
-import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
+import { TeamWorks } from './TeamRoad';
+import { RoadWall } from './RoadWall';
 import { TeamWork, type WorkTab } from './TeamWork';
 import { Office, Desk, Skills, Career, Growth, CompanyLedger, Facility, MoneyScreen, Dorm } from './TeamOffice';
 import { TEAM, type TeamNav, type TeamPage, type TeamView, type TeamWant } from './team-view';
@@ -35,8 +36,7 @@ function stackFor(w: TeamWant): TeamView[] {
     case 'member': return at('members', w.id ? 'big' : undefined, w.id);
     case 'profile': return at('members', w.id ? 'profile' : undefined, w.id);
     case 'rel': return at('rel');
-    case 'road': return at('road');
-    case 'records': return at('road', 'records');
+    case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
     case 'work': return at('company', 'work');
     case 'manager': return at('company', 'desk');
     case 'company': return at('company');
@@ -101,10 +101,7 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
       case 'rel:mgr': return <TeamMgr s={s} id={id} nav={nav}/>;
       case 'rel:co': return <TeamCo s={s}/>;
       case 'rel:list': return <TeamRelList s={s} nav={nav}/>;
-      case 'road:root': return <TeamPath s={s} nav={nav}/>;
-      case 'road:scene': return <TeamSceneBig key={id} s={s} id={id}/>;
-      case 'road:records': return <TeamRecords s={s} run={run} openWeek={openWeek} openPost={openPost}/>;
-      case 'road:scripts': return <TeamScripts s={s} run={run}/>;
+      case 'road:root': return <RoadWall s={s} run={run} nav={nav} openWeek={openWeek} openPost={openPost}/>;
       case 'road:works': return <TeamWorks s={s} run={run}/>;
       case 'company:desk': return <Desk s={s} run={run} nav={nav} goHome={goHome}/>;
       case 'company:skills': return <Skills s={s} goHome={goHome}/>;
