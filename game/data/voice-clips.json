@@ -1,0 +1,284 @@
+{
+ "_about": "감정 보이스(DEC-258). 대사 첫마디가 words의 forms와 같으면 그 소리를, 아니면 표정(moods)에 맞는 소리를 한 번 낸다. 화면에 없는 말은 내지 않고 감탄사 · 한숨 · 웃음만 표정으로 고른다. say = 녹음 대본. 파일은 public/audio/voice/<인물>/<key>.ogg · .mp3. 만드는 도구는 04-scenario/character-voice/make_clips.py.",
+ "status": "가안",
+ "source": "2026-12-23 사용자: 풀보이스가 아니라 「어, 음」 · 「괜찮아요」 · 「아니에요」 같은 감정 보이스만",
+ "words": {
+  "member": [
+   {
+    "key": "ne",
+    "say": "네.",
+    "forms": [
+     "네",
+     "넵",
+     "아 네"
+    ]
+   },
+   {
+    "key": "ne_q",
+    "say": "네?",
+    "forms": [
+     "네",
+     "예"
+    ],
+    "q": true
+   },
+   {
+    "key": "a",
+    "say": "아.",
+    "forms": [
+     "아"
+    ]
+   },
+   {
+    "key": "eo_q",
+    "say": "어?",
+    "forms": [
+     "어",
+     "엇"
+    ],
+    "q": true
+   },
+   {
+    "key": "eung",
+    "say": "응.",
+    "forms": [
+     "응",
+     "어"
+    ]
+   },
+   {
+    "key": "anyo",
+    "say": "아뇨.",
+    "forms": [
+     "아뇨"
+    ]
+   },
+   {
+    "key": "anieyo",
+    "say": "아니에요.",
+    "forms": [
+     "아니에요"
+    ]
+   },
+   {
+    "key": "gwaenchanayo",
+    "say": "괜찮아요.",
+    "forms": [
+     "괜찮아요",
+     "저 괜찮아요",
+     "전 괜찮아요"
+    ]
+   },
+   {
+    "key": "thanks",
+    "say": "감사합니다.",
+    "forms": [
+     "감사합니다",
+     "아 감사합니다"
+    ]
+   },
+   {
+    "key": "sorry",
+    "say": "죄송합니다.",
+    "forms": [
+     "죄송합니다",
+     "아 죄송합니다"
+    ]
+   },
+   {
+    "key": "hello",
+    "say": "안녕하세요.",
+    "forms": [
+     "안녕하세요"
+    ]
+   },
+   {
+    "key": "wait",
+    "say": "잠깐만요.",
+    "forms": [
+     "잠깐만요",
+     "아 잠깐만요"
+    ]
+   },
+   {
+    "key": "really_q",
+    "say": "진짜요?",
+    "forms": [
+     "진짜요",
+     "아 진짜요"
+    ],
+    "q": true
+   },
+   {
+    "key": "manager",
+    "say": "매니저님.",
+    "forms": [
+     "매니저님"
+    ]
+   },
+   {
+    "key": "good",
+    "say": "좋아요.",
+    "forms": [
+     "좋아요",
+     "전 좋아요"
+    ]
+   },
+   {
+    "key": "right",
+    "say": "맞아요.",
+    "forms": [
+     "맞아요"
+    ]
+   },
+   {
+    "key": "why_q",
+    "say": "왜요?",
+    "forms": [
+     "왜요"
+    ],
+    "q": true
+   },
+   {
+    "key": "me_q",
+    "say": "저요?",
+    "forms": [
+     "저요",
+     "아 저요"
+    ],
+    "q": true
+   },
+   {
+    "key": "hyung",
+    "say": "형.",
+    "forms": [
+     "형"
+    ]
+   }
+  ],
+  "ceo": [
+   {
+    "key": "ya",
+    "say": "야.",
+    "forms": [
+     "야"
+    ]
+   },
+   {
+    "key": "eo",
+    "say": "어.",
+    "forms": [
+     "어"
+    ]
+   },
+   {
+    "key": "eo_q",
+    "say": "어?",
+    "forms": [
+     "어",
+     "엉"
+    ],
+    "q": true
+   },
+   {
+    "key": "eung",
+    "say": "응.",
+    "forms": [
+     "응"
+    ]
+   },
+   {
+    "key": "geurae",
+    "say": "그래.",
+    "forms": [
+     "그래"
+    ]
+   },
+   {
+    "key": "geurae_q",
+    "say": "그래?",
+    "forms": [
+     "그래"
+    ],
+    "q": true
+   },
+   {
+    "key": "aigo",
+    "say": "아이고.",
+    "forms": [
+     "아이고"
+    ]
+   },
+   {
+    "key": "why",
+    "say": "왜.",
+    "forms": [
+     "왜"
+    ]
+   },
+   {
+    "key": "ja",
+    "say": "자.",
+    "forms": [
+     "자"
+    ]
+   },
+   {
+    "key": "welldone",
+    "say": "잘했다.",
+    "forms": [
+     "잘했다",
+     "잘했어"
+    ]
+   },
+   {
+    "key": "ani",
+    "say": "아니.",
+    "forms": [
+     "아니"
+    ]
+   },
+   {
+    "key": "gwaenchana",
+    "say": "괜찮아.",
+    "forms": [
+     "괜찮아"
+    ]
+   }
+  ]
+ },
+ "sounds": {
+  "think": "으음…….",
+  "laugh": "하하하.",
+  "sigh": "하아아…….",
+  "ah": "아……."
+ },
+ "moods": {
+  "laugh": "laugh",
+  "grin": "laugh",
+  "surprise": "eo_q",
+  "surprised": "eo_q",
+  "shy": "ah",
+  "embarrassed": "ah",
+  "uncertain": "think",
+  "pensive": "think",
+  "focus": "think",
+  "focused": "think",
+  "down": "sigh",
+  "tired": "sigh",
+  "upset": "sigh",
+  "concern": "think"
+ },
+ "people": {
+  "T01": "member",
+  "T02": "member",
+  "T03": "member",
+  "T20": "member",
+  "ceo": "ceo"
+ },
+ "skip": {
+  "T02": [
+   "hyung"
+  ]
+ }
+}
