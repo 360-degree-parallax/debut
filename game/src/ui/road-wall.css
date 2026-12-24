@@ -57,7 +57,7 @@
 /* 원문 */
 .rw-big:has(.rw-sheet) .rw-side {visibility:hidden}
 .rw-sheet {position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 58px);bottom:0;right:max(14px,env(safe-area-inset-right),min(72px,7.25vw));width:min(520px,100% - 90px);display:flex;flex-direction:column;background:#1b1235;font-size:14px;font-weight:500}
-.rw-sheet header {display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;border-bottom:1px solid #ffffff1f}
+.wrap.app main.tabbed .pane-me.t1 .rw-sheet header {position:static;margin:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;border-bottom:1px solid #ffffff1f}
 .wrap.app main.tabbed .pane-me.t1 .rw-sheet header h3 {margin:0;font:500 15px var(--font-ko);color:#fff}
 .wrap.app main.tabbed .pane-me.t1 .rw-sheet header button {width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff;font-size:22px}
 .rw-sheetbody {flex:1;min-height:0;overflow:auto;padding:0 16px 16px;overscroll-behavior:contain}
