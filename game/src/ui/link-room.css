@@ -209,7 +209,6 @@
 .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room.first-on{grid-template-columns:47.33% minmax(0,1fr)}
 .lkx-room.first-on .lkx-tools{visibility:hidden}
 .lkx-room.first-on .lkx-face{object-position:50% 38%}
-.wrap.app:is(.tab-chat,.tab-today) .lkx.first-on .lkx-info{padding-left:clamp(14px,7.25vw,72px)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx.first-on .lkx-name{font-size:27px}
 .lkx.first-on .lkx-info h2 small{font-size:16px}
 .lkx-calm{margin:0 0 8px;font-size:16px;font-weight:600;color:#d5c9ea;text-shadow:0 1px 10px #000;word-break:keep-all}
