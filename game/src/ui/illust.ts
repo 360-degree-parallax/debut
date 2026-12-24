@@ -53,5 +53,5 @@ export function faceCrop(id: string, mood?: string, has: Has = hasArt, cfg: Alia
   const src = illustFor(id, mood, has, cfg);
   return box && src ? { src, style: cropStyle(box) } : null;
 }
-/** 정사각 픽셀 상반신을 정사각 아바타 가운데로 맞춘다. */
+/** 원본 너비 기준 좌표를 정사각 아바타 가운데로 맞춘다. */
 export const cropStyle = (b: FaceBox): string => `width:${b.zoom * 100}%;height:auto;left:${50 - b.x * b.zoom}%;top:${50 - b.y * b.zoom}%`;

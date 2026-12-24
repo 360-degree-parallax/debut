@@ -118,3 +118,12 @@ export function lineBust(who:string, mood = 'neutral', scene?: string): VnBust |
   }
   return vnBust(who, mood, hasArt, undefined, scene);
 }
+
+/** 대화 무대의 기본컷만 반신으로 표시한다. 별도 의상과 표정은 그대로 둔다. */
+export function stageBust(who: string, src: string, has = hasArt): string {
+  const base = `roster/pixel/vn-1221/${who}.png`;
+  const neutral = cast[who] && `roster/pixel/vn-v21/${cast[who]}-A0.webp`;
+  if (src !== base && src !== neutral) return src;
+  const half = `roster/pixel/vn-half/${who}.webp`;
+  return has(half) ? half : src;
+}
