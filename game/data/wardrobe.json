@@ -3,7 +3,7 @@
   "_todo": "codex",
   "members": {
     "T01": {
-      "base": { "name": "조끼와 헤드폰" },
+      "base": { "name": "집업과 헤드폰" },
       "practice": { "name": "남색 민소매", "need": "승재가 나오는 첫 달 이야기에서 받아요", "stories": ["d3.files", "d4.morning"] },
       "home": { "name": "달 티셔츠", "need": "승재와 가까워지면 보는 이야기에서 받아요", "bond": ["B01"] }
     },
@@ -13,7 +13,7 @@
       "home": { "name": "단추 티셔츠", "need": "태건이와 가까워지면 보는 이야기에서 받아요", "bond": ["B05"] }
     },
     "T03": {
-      "base": { "name": "남색 조끼" },
+      "base": { "name": "회색 점퍼" },
       "practice": { "name": "별 티셔츠", "need": "도하가 나오는 첫 달 이야기에서 받아요", "stories": ["d4.morning"] },
       "home": { "name": "줄무늬 잠옷", "need": "도하와 가까워지면 보는 이야기에서 받아요", "bond": ["B09", "B10"] }
     },

@@ -11,4 +11,5 @@ cd game
 python3 tools/member-art.py --check   # 빠진 것 · 잘못된 것
 python3 tools/member-art.py --map     # 지도 다시 만들기
 python3 tools/member-art.py --apply   # 바꾸기 (--off로 되돌림)
+python3 tools/member-art.py --screens home,team,week   # 새 그림이 있는 옷만 그 화면에 먼저 (DEC-266)
 ```
