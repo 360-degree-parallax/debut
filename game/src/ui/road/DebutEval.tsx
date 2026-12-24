@@ -17,6 +17,7 @@ import { Stamp } from '../Stamp';
 import { play } from '../sfx';
 import { playJingle } from '../jingle';
 import { evalJingle } from '../jingle-map';
+import { useTension } from '../tension';
 import { Stage, art, low, top } from '../meet/Stage';
 import { Track, big, color, midOf, slotName } from './Track';
 
@@ -70,6 +71,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const at = Math.min(step, stop);
   const next = () => (at >= stop ? setOver(true) : setStep(at + 1));
   const result = !back && over;
+  useTension(!back && !over && at === stop ? 'build' : null, STEP_MS);
 
   useEffect(() => {
     if (!result || sound.current) return;

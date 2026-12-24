@@ -40,6 +40,9 @@ def verb(y,wet,T):
         n=int(T*SR);r=np.random.default_rng(7);t=np.arange(n)/SR;h=r.normal(size=(n,2))*np.exp(-6.9*t/T)[:,None]*np.clip(t/.012,0,1)[:,None];h=sosfilt(butter(2,[320,6500],'band',fs=SR,output='sos'),h,axis=0);_ir[T]=h/np.sqrt((h**2).sum(0))
     y=np.vstack([y,np.zeros((int(T*SR*.8),2))]);h=_ir[T];N=len(y)+len(h);z=np.fft.irfft(np.fft.rfft(y,N,axis=0)*np.fft.rfft(h,N,axis=0),N,axis=0)[:len(y)];return y+z*wet
 tone=lambda s,d=.12,b=1.:gl(s,d,b)
+def sign(k,s,d,sus=False,lp=5200):
+    """멤버 표식: 멤버 테마의 첫 두세 음을 그 멤버 악기로"""
+    T=max(t for _,t,_ in s)+d+.5;y=inst(k,[(t,t+d,p(n),g) for n,t,g in s],T,.12,0,sus)[:int(T*SR)].astype('float64');y=sosfilt(butter(1,lp,'low',fs=SR,output='sos'),y,axis=0);return y/np.abs(y).max()
 X2={
  # 조작: 0.05~0.2초
  'tap':(lambda:mixt((smp('b/click3',0,11000,900),0,1.15),(gl([('A5',0,1)],.016,1.4),0,.8),(bend(420,230,.035),0,.25)),.05,.18,'밝은 딸깍에 짧은 음 하나'),
@@ -55,6 +58,10 @@ X2={
  'toggleOff':(lambda:mixt((smp('b/click4',-6,8000,500),0,.40),(gl([('A5',0,.8),('E5',.035,1)],.028,.7),0,1)),.06,.25,'딸깍, 아래로'),
  'error':(lambda:mixt((gl([('A3',0,1,-.2),('A#3',0,.7,.2),('A3',.10,1,-.2),('A#3',.10,.7,.2)],.045,2),0,.6),(gl([('E5',0,.9,.2),('D#5',.10,1,-.2)],.04,1.3),0,.9),(smp('b/click3',-5,6500,500),0,.35),(smp('b/click3',-5,6500,500),.10,.35),(smp('a/drop_004',-5,3000,150),0,.35),(smp('a/drop_004',-5,3000,150),.10,.35)),.08,.25,'낮게 두 번 막힘'),
  'pop':(lambda:mixt((bend(480,1180,.060),0,1),(gl([('A5',.012,1)],.022,.8),0,.45),(smp('b/click3',2,9000,700),.004,.40)),.10,.25,'물방울처럼 톡'),
+ 'signT01':(lambda:mixt((sign('mar',[('E5',0,1),('B4',.12,.85),('G4',.24,.9)],.16),0,1),(up([('G4',.24,1)],.42,.3),0,.25)),.22,.9,'승재 테마: 마림바 세 음'),
+ 'signT02':(lambda:mixt((sign('gt',[('F#4',0,.8),('A4',.15,.85),('D5',.30,1)],.55),0,1),(up([('D4',.30,1)],.40,.5),0,.22)),.24,1.0,'태건 테마: 나일론 기타 세 음'),
+ 'signT03':(lambda:mixt((sign('cl',[('F#4',0,.8),('C#5',.24,1)],.42,True,3500),0,1),(up([('F#4',0,.7),('C#5',.24,1)],.36,.5),0,.30)),.26,1.2,'도하 테마: 클라리넷 두 음'),
+ 'signT20':(lambda:mixt((sign('eg',[('D5',0,.8),('D5',.11,.8),('F#5',.22,1)],.28),0,1),(up([('D5',.0,.7),('F#5',.22,1)],.42,.3),0,.25)),.20,.8,'준희 테마: 일렉 기타 세 음'),
  'keytap':(lambda:mixt((smp('b/click3',4,9000,700,.03),0,1),(gl([('D6',0,1)],.008,.8),0,.35)),0,.1,'가벼운 자판'),
  'whoosh':(lambda:mixt((air(.42,[(0,350),(.5,2600),(1,700)],.48,3,.8,-.8,.8),0,1),(air(.36,[(0,1500),(.5,6000),(1,2500)],.5,4,.5,-.5,.9),.04,.28)),.18,.6,'왼쪽에서 오른쪽으로 스쳐 감'),
  'tick':(lambda:mixt((smp('b/click5',-4,6000,700,.03),0,1),(gl([('A5',0,1)],.009,1),0,.5)),.04,.2,'가벼운 시곗바늘'),
@@ -95,9 +102,9 @@ del X2['send']
 def _bz():
     t=np.arange(int(.46*SR))/SR;e=sum(np.clip((t-a)/.018,0,1)*np.clip((a+.17-t)/.03,0,1) for a in(0,.26));m=np.sin(2*np.pi*165*t+.3*np.sin(2*np.pi*13*t));x=np.tanh(6*m+1)*.8+np.random.default_rng(3).normal(size=len(t))*(np.clip(m,0,1)**6)*.9
     L=sosfilt(butter(2,[420,3600],'band',fs=SR,output='sos'),x*e);R=np.roll(L,int(.0006*SR));y=np.stack([L,R],1);return y/np.abs(y).max()+0
-LV.update(error=-27.5,relDown=-24.5,dayEnd=-22,tap=-30)
+LV.update(**{f'signT{k}':-26.5 for k in('01','02','03','20')});LV.update(error=-27.5,relDown=-24.5,dayEnd=-22,tap=-30)
 # 폰은 좌우를 합쳐 내므로, 넓힌 소리는 합친 상태의 폰 크기로 맞춘다(2026-12-24 「대성공 · 돈이 너무 작다」). 값은 목표 크기
-PH=dict(great=-18,trophy=-18,moment=-20,coin=-22.5,reward=-22,success=-22.5,levelUp=-22.5,rankUp=-22.5,unlock=-22.5,notify=-23.5,weekStart=-23.5,dayStart=-23.5,dayEnd=-23.5,choiceKey=-23.5,fail=-23.5,ring=-23.5,warn=-23.5,buzz=-24.5,relUp=-24.5,relDown=-24.5,shine=-25.5,statUp=-25.5,statDown=-25.5,stamp=-26,choice=-30)
+PH=dict(signT01=-26.5,signT02=-25,signT03=-26.5,signT20=-26.5,great=-18,trophy=-18,moment=-20,coin=-22.5,reward=-22,success=-22.5,levelUp=-22.5,rankUp=-22.5,unlock=-22.5,notify=-23.5,weekStart=-23.5,dayStart=-23.5,dayEnd=-23.5,choiceKey=-23.5,fail=-23.5,ring=-23.5,warn=-23.5,buzz=-24.5,relUp=-24.5,relDown=-24.5,shine=-25.5,statUp=-25.5,statDown=-25.5,stamp=-26,choice=-30)
 def phone(y):
     """좌우를 합쳐 폰 스피커(350Hz 아래가 급히 줄어듦)로 낼 때의 크기: 400ms와 100ms 최대의 평균"""
     m=np.repeat(y.mean(1)[:,None],2,1);z=sosfilt(butter(3,350,'high',fs=SR,output='sos'),np.vstack([np.zeros((SR//2,2)),m,np.zeros((SR//2,2))]),axis=0);z=sosfilt(K1,resample_poly(z,160,147,axis=0),axis=0);c=np.cumsum(np.r_[0,(z**2).sum(1)]);g=lambda n:-.691+10*np.log10(((c[n:]-c[:-n])/n).max()+1e-12);return (g(19200)+g(4800)-3)/2

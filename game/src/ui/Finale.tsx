@@ -3,6 +3,7 @@
 import {useEffect,useMemo,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {useSceneMusic} from './scene-music';
+import {useCrowd} from './crowd';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {compareRows,dateBubbles,dateSeen,FINALE as T,fullTeam,roadEvents,stayBlank,takePhoto,toPhoto,toStage,yearShown,yearView,type GradStep} from '../core/finale';
@@ -201,6 +202,7 @@ export function StageScene({s}:{s:GameState}){
 }
 function Stage({s,run}:{s:GameState;run:Run}){
   const go=useGate();
+  useCrowd('big','grad',300);
   return <Screen id="stage">
     <StageScene s={s}/>
     <Safe>
@@ -220,8 +222,8 @@ function Photo({s,run}:{s:GameState;run:Run}){
       {(['tl','tr','bl','br'] as const).map(k=><i key={k} class={'fn-corner '+k} aria-hidden="true"/>)}
       <p class="fn-p fn-chip" style={at(66,24)}><i/>{T.photo.chip}</p>
       <h2 class="fn-p fn-t h1 center" style={at(0,330,993)}>{T.photo.title}</h2>
-      <button type="button" class="fn-p fn-cta" data-photo="together" style={at(300,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'together')))}>{T.photo.together}</button>
-      <button type="button" class="fn-p fn-ghost" data-photo="shoot" style={at(506,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'shoot')))}>{T.photo.shoot}</button>
+      <button type="button" class="fn-p fn-cta" data-sfx="shutter" data-photo="together" style={at(300,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'together')))}>{T.photo.together}</button>
+      <button type="button" class="fn-p fn-ghost" data-sfx="shutter" data-photo="shoot" style={at(506,388,190,50)} onClick={go(()=>run(x=>takePhoto(x,R,'shoot')))}>{T.photo.shoot}</button>
     </Safe>
   </Screen>;
 }
