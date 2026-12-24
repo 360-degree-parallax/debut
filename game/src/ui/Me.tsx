@@ -25,6 +25,7 @@ import './notebook.css';
 import './team-board.css';
 import './office.css';
 import './team-one.css';
+import './team-band.css';
 import { ROOM_ART } from './new-art';
 
 type Run = (f:(s:GameState)=>void)=>void;
@@ -53,8 +54,11 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
   const [section,chooseSection]=useState<SettingsTab>('look');
   const [age,verify]=useState(false);
   const [focus,choose]=useState<string|null>(null);
+  const [seen,look]=useState<string|null>(null); // 멤버 첫 화면에서 열어 둔 사람(DEC-248)
   useShellRequest(['settings'],()=>{verify(false);chooseSection('data');show(true)});
   const view=stack[stack.length-1]!;
+  const big=view.page==='members'&&view.k==='big'; // 크게 보기는 이름 줄을 화면 안에서 그림
+  useLayoutEffect(()=>{if(view.page==='members'&&view.id)look(view.id)},[view.page,view.id]);
   const frame=useRef<HTMLDivElement>(null);
   // 읽던 자리: 화면을 옮길 때 적어 두고 돌아오면 되돌림
   const spots=useRef(new Map<string,[number,number]>());
@@ -93,7 +97,7 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
   const page=()=>{
     const id=view.id??'';
     switch(view.page+':'+view.k){
-      case 'members:root': return <MemberCards s={s} nav={nav}/>;
+      case 'members:root': return <MemberCards s={s} nav={nav} seen={seen} look={look}/>;
       case 'members:big': return <MemberBig key={id} s={s} id={id} run={run} nav={nav} pick={replace}/>;
       case 'members:wear': return <TeamWear s={s} id={id} run={run} nav={nav}/>;
       case 'members:takes': return <TeamTakes s={s} id={id} nav={nav} pick={replace} home={goHome}/>;
@@ -128,8 +132,8 @@ export function MePane({openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,g
   return <section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
     {age ? <AgeGate back={()=>verify(false)}/> : <>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
-        {!settings&&deep&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}
-        {!settings&&<b class="t1-title">{TEAM.title}</b>}
+        {!settings&&deep&&!big&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}
+        {!settings&&!big&&<b class="t1-title">{TEAM.title}</b>}
         <small>{s.group.name||s.company.name}</small>
         {!settings&&planning&&view.k==='root'&&view.page==='members'&&<button class="team-week" onClick={openWeek}>주간표</button>}
         <button class="tm-gear" aria-label={settings?TEAM.common.closeSettings:TEAM.common.settings} onClick={()=>{chooseSection('look');show(!settings)}}>

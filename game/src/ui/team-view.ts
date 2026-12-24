@@ -5,8 +5,6 @@ import { PRACTICE_BG } from './new-art';
 import ui from '../../data/team-ui.json';
 import { SKILLS, type GameState, type SkillId } from '../core/model';
 import { R } from '../game';
-import { teamSize, topCoreAverage } from '../core/opening';
-import { todayGoal } from '../core/today';
 import { points } from '../core/points';
 import { gradeOfScore } from '../core/grade';
 import { seenByDay } from '../core/replay';
@@ -49,34 +47,19 @@ export function skillGains(s: GameState, id: string): SkillGain[] {
     };
   });
 }
-/** 카드 한 줄: 다음 등급이 가장 가까운 실력, 또는 이번 달 가장 많이 큰 실력 */
-export function highlight(s: GameState, id: string): { kind: 'near' | 'gain' | 'top'; skill: SkillGain } | null {
-  const all = skillGains(s, id);
-  if (!all.length) return null;
-  const top = [...all].sort((a, b) => b.gain - a.gain)[0]!;
-  const near = all.filter((x) => x.gap !== null).sort((a, b) => a.gap! - b.gap!)[0];
-  if (near && near.gap! <= Math.max(0, top.gain)) return { kind: 'near', skill: near };
-  if (top.gain > 0) return { kind: 'gain', skill: top };
-  if (near) return { kind: 'near', skill: near };
-  return { kind: 'top', skill: top };
-}
-
-/** 위 막대: 지금 값 · 기준 · 이번 달 시작 값(모르면 지금 값) */
-export function goalBars(s: GameState) {
-  const g = todayGoal(s, R);
-  const base = monthBase(s);
-  let coreBefore: number | null = null;
-  if (g.avg !== null && base) {
-    const then = { ...s, members: s.members.map((m) => ({ ...m, skills: (base[m.id] ?? m.skills) })) } as GameState;
-    const debut = (() => { const o = s.opening; if (!o) return false; const C = R.opening.checkpoints; return !!C[Math.min(o.step, C.length - 1)]?.debut; })();
-    coreBefore = Math.round(topCoreAverage(then, debut ? teamSize(then, R) : then.members.length) * 10) / 10;
-  }
-  const popBefore = s.reports?.filter((r) => r.closed && r.day < monthStart(s)).at(-1)?.recap?.popularity ?? null;
-  return {
-    goal: g,
-    core: g.avg !== null && g.target !== null ? { now: points(g.avg, R), before: coreBefore === null ? points(g.avg, R) : Math.min(points(g.avg, R), points(coreBefore, R)), max: points(g.target, R) } : null,
-    pop: g.pop !== null && g.popTarget !== null ? { now: g.pop, before: popBefore === null ? g.pop : Math.min(g.pop, Math.round(popBefore)), max: g.popTarget } : null,
-  };
+// ── 멤버 첫 화면 (DEC-248) ────────────────────────
+const first = <T,>(list: T[], value: (x: T) => number): T | null =>
+  list.reduce<T | null>((best, x) => (best === null || value(x) > value(best) ? x : best), null);
+/** 이번 달 가장 많이 자란 실력. 자란 것이 없으면 null. */
+export const mostGrown = (all: SkillGain[]): SkillGain | null => first(all.filter((x) => x.gain > 0), (x) => x.gain);
+/** 지금 가장 높은 실력. */
+export const bestSkill = (all: SkillGain[]): SkillGain | null => first(all, (x) => x.score);
+/** 다음 등급까지 남은 양이 가장 적은 실력. 모두 최고 등급이면 null. */
+export const nearestSkill = (all: SkillGain[]): SkillGain | null => first(all.filter((x) => x.gap !== null), (x) => -x.gap!);
+/** 처음 고를 멤버: 마지막에 본 사람, 없으면 이번 달 가장 많이 자란 사람(없으면 첫 사람). */
+export function startMember(s: GameState, seen: string | null): string | null {
+  if (seen && s.members.some((m) => m.id === seen)) return seen;
+  return first(s.members, (m) => mostGrown(skillGains(s, m.id))?.gain ?? 0)?.id ?? null;
 }
 
 // ── 지나온 길 ────────────────────────────────────

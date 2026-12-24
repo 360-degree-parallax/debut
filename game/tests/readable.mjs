@@ -92,7 +92,7 @@ try {
     };
     const teamTab=async name=>{await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();await p.locator('.pane-me .nb-tabs button').filter({hasText:name}).first().click();};
     await teamTab('멤버');await sweep('멤버');
-    await p.locator('.t1-card').first().click();await sweep('멤버 크게');
+    await p.locator('.t1-card.on').click();await sweep('멤버 크게');
     await p.locator('.t1-name').click();await sweep('프로필');
     await teamTab('관계');await sweep('관계');
     await p.locator('[data-team-rellist]').click();await sweep('관계 목록');

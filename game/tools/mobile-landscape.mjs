@@ -100,7 +100,8 @@ try {
       await tab('POST');
       await game.locator('.post.mx .po-list').waitFor();
       await tab('TEAM');
-      await game.locator(".t1-card").nth(2).tap();
+      await game.locator(".t1-card").nth(2).tap(); // 고르기
+      await game.locator(".t1-card.on").tap(); // 크게 보기
       assert.match(await game.locator(".t1-name").textContent(),/^남도하/);
       await game.locator(".t1-back").tap();
       await game.locator("[data-team-compare]").tap();

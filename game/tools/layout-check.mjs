@@ -872,7 +872,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       // TEAM의 44px 알약 탭은 화면 맨 위 48px 머리 줄에 겹쳐 놓는다(위 상태 줄 없음).
       const inlineTeam = t==='TEAM' && w>h;
       const tabY = inlineTeam ? 1 : compact ? 96 : 140;
-      if (!rect || Math.abs(rect.height-44)>0.5 || (t!=='PULSE' && Math.abs(rect.y-tabY)>0.5))
+      // DEC-248: 가로 TEAM의 탭은 글자 + 밑줄. 머리 줄(시안 y 10) 안에 있으면 됨.
+      if (!rect || Math.abs(rect.height-44)>0.5 || (inlineTeam ? rect.y<0 || rect.y>16 : t!=='PULSE' && Math.abs(rect.y-tabY)>0.5))
         errs.push(t + ' 탭 높이·위치 ' + JSON.stringify(rect));
       await tabs.nth(start).focus();
       for (const [key,i] of [['ArrowRight',(start+1)%n],['ArrowLeft',start],['End',n-1],['Home',0]]) {
@@ -997,7 +998,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-subtabs button, .t1-thumbs button, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary, .tb-btn, .tb-person, .to-pass, .to-link, .to-study button')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1015,7 +1016,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const nCards = await page.locator('.t1-card').count();
   await rec(nCards >= 3 ? 'TEAM 멤버' : 'TEAM 멤버(카드 수 안 맞음)');
   await tap44('TEAM 멤버');
-  await press('.t1-card');
+  await press('.t1-card.on');
   if (await page.locator('.t1-skill').count() !== 7) errs.push('TEAM 멤버 크게: 실력이 일곱 줄이 아님');
   const bigText = await page.locator('.t1-big').innerText();
   if (hidden.test(bigText)) errs.push('TEAM 멤버 크게: 숨김 값');
@@ -1500,7 +1501,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('dialog.dk-save .dk-x').click();
   // 명단 프로필 카드 · 선물 고르기(DEC-092)
   await openTeam(page);
-  await press('.t1-card');
+  await press('.t1-card.on');
   await press('.t1-name');
   await rec(await page.locator('.nb-detail .pf-facts').count() ? '프로필(TEAM 상세)' : '프로필(안 열림)');
   if (await page.locator('.pf-acts button.primary:not([disabled])').count()) {
