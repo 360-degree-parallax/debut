@@ -7,6 +7,7 @@ import { growth } from '../core/team-growth';
 import { memberDetail, memberRel } from './notebook-view';
 import { memberColor } from './vn-logic';
 import { cssUrl, portraitUrl } from './Face';
+import { memberBg, memberImg } from './member-art';
 import { WARDROBE, WARDROBE_MEMBERS, freshOutfits } from '../core/wardrobe';
 import { Wardrobe } from './Wardrobe';
 import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
@@ -18,7 +19,7 @@ import { MemberTakes } from './MemberTakes';
 import { MemberPage } from './Notebook';
 import { SharedScenes } from './BookPages';
 import { skillDetail } from './practice-result';
-import { TEAM, bestSkill, bigLayers, cardArt, fill, mostGrown, nearestSkill, skillGains, startMember, type TeamNav } from './team-view';
+import { TEAM, bestSkill, bigLayers, bigLook, cardArt, fill, mostGrown, nearestSkill, skillGains, startMember, type TeamNav } from './team-view';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const M = TEAM.members;
@@ -48,9 +49,10 @@ function Meter({ now, before, max }: { now: number; before: number; max: number 
 /** 옷을 입은 한 사람(확정 시안 그림처럼 덧입힌 빛 없이). */
 function Person({ id }: { id: string }) {
   const src = artOf(id);
-  return <span class="tb-art" data-art={src}><img src={portraitUrl(src)} alt="" /></span>;
+  return <span class="tb-art" data-art={src}><img {...memberImg(portraitUrl(src), 'arms')} alt="" /></span>;
 }
-const Face = ({ id }: { id: string }) => <i class="tb-face" style={{ backgroundImage: cssUrl(dressed(id) ? outfitArt(id, wornNow(id)) : cardArt(id)) }} />;
+const smallArt = (id: string) => (dressed(id) ? outfitArt(id, wornNow(id)) : cardArt(id));
+const Face = ({ id }: { id: string }) => <i class="tb-face" style={{ backgroundImage: cssUrl(smallArt(id)), ...memberBg(smallArt(id), 'face') }} />;
 
 export function MemberCards({ s, nav, seen, look }: { s: GameState; nav: TeamNav; seen: string | null; look: (id: string) => void }) {
   const list = useRef<HTMLDivElement>(null);
@@ -193,7 +195,7 @@ export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string
 /** 프로필(옛 수첩 멤버 쪽): 관찰 노트 · 실력 · 관계 · 프로필 · 선물 · 활동 이력 · 함께 본 장면 */
 export function TeamProfile({ s, id, run, nav, goRoom }: { s: GameState; id: string; run: Run; nav: TeamNav; goRoom?: (id: string) => void }) {
   return <div class="t1-profile" style={tone(id)}>
-    <div class="t1-profileart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(',') }} />
+    <div class="t1-profileart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(','), ...bigLook(id) }} />
     <div class="t1-scroll nb-body t1-old" data-scroll="profile">
       <MemberPage s={s} id={id} run={run} back={() => nav.back()} goRoom={goRoom} />
       <SharedScenes s={s} pair={id} />

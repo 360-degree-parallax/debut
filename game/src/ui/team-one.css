@@ -115,25 +115,6 @@
 .wrap.app main.tabbed .pane-me.t1 .t1-co {display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;align-items:start}
 
 /* 지나온 길 */
-.t1-road {flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;position:relative}
-.t1-tools {display:flex;gap:6px;justify-content:flex-end;flex:none}
-.t1-road>.t1-empty {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.t1-path {flex:1;min-height:0;overflow:auto hidden;scrollbar-width:none;container-type:size}
-.t1-track {--w:clamp(132px,21cqw,210px);--step:calc(var(--w) * .82);position:relative;height:100%;width:calc(var(--n) * var(--step) + var(--w) * .18 + 16px);min-width:100%}
-.t1-track svg {position:absolute;inset:0;width:100%;height:100%}
-.t1-track svg path {stroke:#cdb0ff;stroke-width:3px;stroke-dasharray:2 9;stroke-linecap:round;opacity:.7}
-.wrap.app main.tabbed .pane-me.t1 .t1-shot {position:absolute;left:calc(var(--col) * var(--step) + 8px);top:calc(4px + var(--row) * (100% - 8px - min(62%,var(--w) * .82)));width:var(--w);height:min(62%,calc(var(--w) * .82));transform:rotate(var(--tilt));box-shadow:0 8px 18px #0008;border:3px solid #f6f1ff;border-radius:10px}
-.t1-shot img {width:100%;height:100%;object-fit:cover}
-.t1-next {display:grid;place-items:center;text-align:center;background:#241c3dee;border:2px dashed #cdb0ff!important;border-radius:10px;box-sizing:border-box}
-.t1-next span {display:flex;flex-direction:column;gap:2px;font-weight:700}
-.t1-next b {font:700 20px var(--font-time);color:var(--pink)}
-.t1-scene {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,32%,340px);gap:12px}
-.t1-sceneart {border-radius:16px;background:#261f3d center/cover}
-.t1-sceneside {min-height:0;overflow:hidden;display:flex;flex-direction:column}
-.t1-sceneside ul {list-style:none;flex:1;min-height:0;overflow:hidden auto;margin:0 0 8px;padding:0;scrollbar-width:none}
-.t1-sceneside li {display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px}
-.t1-sceneside li b {margin-left:auto;font-family:var(--font-display);color:var(--gold)}
-.wrap.app main.tabbed .pane-me.t1 .t1-sceneside .t1-cta {margin-top:auto}
 
 /* 나와 회사 */
 .t1-company {flex:1;min-height:0;display:flex;flex-direction:row;gap:8px}
@@ -195,12 +176,7 @@
   .t1-me {width:32px;height:32px;font-size:12px}
   .t1-relscroll h3 {font-size:11px}
   .t1-relscroll>.t1-photo {min-height:70px}
-  .t1-road {flex-direction:row-reverse;gap:6px}
-  .t1-road>.t1-tools {flex-direction:column;justify-content:center}
-  .t1-path {min-width:0}
   .t1-pair {grid-template-columns:minmax(0,34%) minmax(0,1fr)}
-  .t1-scene {grid-template-columns:minmax(0,1fr) 190px}
-  .t1-sceneside h2,.t1-sceneside h3 {margin:0 0 2px}
 }
 .wrap.app main.tabbed .pane-me.t1 :is(.compare-chart,.t1-box>header,.res-links>div,.od-seats,.bk-dash header,.bk-goal header,.bk-dash,.bk-goal) {background:var(--card)!important;border-color:var(--line)!important;color:var(--ink)}
 .wrap.app main.tabbed .pane-me.t1 :is(.compare-chart,.bk-dash,.bk-goal) * {color:inherit}
@@ -251,11 +227,6 @@
 .t1-relscroll h3 {color:var(--mint)}
 
 /* 지나온 길: 카드 뒤로 빛나는 선, 어두운 얇은 테두리 */
-.t1-track {--step:calc(var(--w) * .94);width:calc(var(--n) * var(--step) + var(--w) * .06 + 16px)}
-.t1-track svg path {stroke:#d9c2ff;stroke-width:4px;stroke-dasharray:none;opacity:.95;filter:drop-shadow(0 0 6px #a784f0) drop-shadow(0 0 14px #7142ca)}
-.wrap.app main.tabbed .pane-me.t1 .t1-shot {border:1px solid #ffffff2e;background:#241c3d;height:min(52%,calc(var(--w) * .82));top:calc(6px + var(--row) * (100% - 12px - min(52%,var(--w) * .82)))}
-.wrap.app main.tabbed .pane-me.t1 .t1-next {border:2px dashed #cdb0ff}
-.t1-shot img {object-position:50% 25%}
 
 /* 옛 조각: 고리 · 책갈피 없애고 새 화면과 같은 여백 · 글 */
 .wrap.app .pane-me.t1 :is(.bk-paper,.nb-leaf)::before,.wrap.app .pane-me.t1 :is(.bk-paper,.nb-leaf)::after {display:none}
@@ -311,8 +282,6 @@
 }
 .wrap.app main.tabbed .pane-me.t1 .office-brand small {flex:none;margin:0;text-align:left}
 .t1-marked i {white-space:nowrap}
-.t1-track svg {filter:drop-shadow(0 0 6px #a784f0) drop-shadow(0 0 14px #7142ca)}
-.t1-track svg path {filter:none}
 .t1-edge {filter:none}
 .t1-sky>svg {filter:drop-shadow(0 0 3px #cdb0ff66)}
 /* 옛 조각이 세로로 눌려 잘리지 않게 */
@@ -339,24 +308,5 @@
 /* 매니저의 하늘 · 사원증(DEC-246): 전체 화면이라 뒤로 단추를 가리지 않게 가운데 위로 */
 .wrap.app.tab-me:has([data-manager]) details.devdock[data-tools] {--dx:46%}
 /* 지나온 길 회차 묶음(DEC-208): 여러 장면인 카드는 뒤에 카드가 겹친 모양, 열면 아래에 펼쳐짐 */
-.wrap.app main.tabbed .pane-me.t1 .t1-shot.t1-stack {box-shadow:6px -5px 0 -1px #3a2d60,11px -10px 0 -2px #2a2147,0 8px 18px #0008}
-.t1-sceneart {position:relative;min-width:0;min-height:0;overflow:hidden}
-.t1-strip {position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;padding:18px 8px 8px;background:linear-gradient(transparent,#0b0814e6)}
-.wrap.app main.tabbed .pane-me.t1 .t1-strip>button {position:relative;flex:none;width:66px;height:48px;min-height:48px;margin:0;padding:0;overflow:hidden;border-radius:8px;border:2px solid #ffffff33;background:#241c3d;box-shadow:none;animation:t1-unfold .28s ease-out both;animation-delay:calc(var(--k) * 30ms)}
-.wrap.app main.tabbed .pane-me.t1 .t1-strip>button[aria-pressed=true] {border-color:var(--fl-mint);box-shadow:0 0 10px #bafffc88}
-.t1-strip img {width:100%;height:100%;object-fit:cover;object-position:50% 25%}
-.t1-strip b {position:absolute;left:4px;bottom:1px;font:700 11px var(--font-time);color:#fff;text-shadow:0 1px 3px #000}
-@keyframes t1-unfold {from {opacity:0;transform:translateX(-18px)}}
-@media (prefers-reduced-motion:reduce) {.wrap.app main.tabbed .pane-me.t1 .t1-strip>button {animation:none}}
-.t1-step {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;margin:4px 0 8px;text-align:center}
-.wrap.app main.tabbed .pane-me.t1 .t1-step>button {width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:none;font-size:20px}
-.wrap.app main.tabbed .pane-me.t1 .t1-step>button:disabled {opacity:.35}
-.t1-step span {display:flex;flex-direction:column;min-width:0}
-.t1-step b {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.t1-step small {font:700 12px var(--font-time);color:var(--mint)}
-.t1-episode .t1-sceneside h2 {font-size:17px;word-break:keep-all}
 @media (orientation:landscape) and (max-height:380px) {
-  .t1-episode .t1-sceneside h2 {font-size:14px}
-  .t1-episode .t1-sceneside h3 {display:none}
-  .t1-step {margin:2px 0 4px}
 }

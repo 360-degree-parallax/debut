@@ -15,7 +15,8 @@ import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
 import { MemberCards, MemberBig, TeamWear, TeamTakes, TeamProfile } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
-import { TeamPath, TeamSceneBig, TeamRecords, TeamScripts, TeamWorks } from './TeamRoad';
+import { TeamWorks } from './TeamRoad';
+import { RoadWall } from './RoadWall';
 import { TeamWork, type WorkTab } from './TeamWork';
 import { ManagerSky, ManagerRoad } from './ManagerSky';
 import { ManagerCard } from './ManagerCard';
@@ -40,8 +41,7 @@ function stackFor(w: TeamWant): TeamView[] {
     case 'member': return at('members', w.id ? 'big' : undefined, w.id);
     case 'profile': return at('members', w.id ? 'profile' : undefined, w.id);
     case 'rel': return at('rel');
-    case 'road': return at('road');
-    case 'records': return at('road', 'records');
+    case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
     case 'work': return at('company', 'work');
     case 'manager': return at('company', 'desk');
     case 'company': return at('company');
@@ -113,10 +113,7 @@ export function MePane({openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,o
       case 'rel:mgr': return <TeamMgr s={s} id={id} nav={nav}/>;
       case 'rel:co': return <TeamCo s={s}/>;
       case 'rel:list': return <TeamRelList s={s} nav={nav}/>;
-      case 'road:root': return <TeamPath s={s} nav={nav} home={goHome}/>;
-      case 'road:scene': return <TeamSceneBig key={id} s={s} id={id}/>;
-      case 'road:records': return <TeamRecords s={s} run={run} openWeek={openWeek} openPost={openPost}/>;
-      case 'road:scripts': return <TeamScripts s={s} run={run} nav={nav} home={goHome}/>;
+      case 'road:root': return <RoadWall s={s} run={run} nav={nav} openWeek={openWeek} openPost={openPost} home={goHome}/>;
       case 'road:works': return <TeamWorks s={s} run={run}/>;
       case 'company:desk': return <ManagerSky s={s} nav={nav}/>;
       case 'company:stars': return <ManagerRoad key={id} s={s} id={id} nav={nav} goHome={goHome}/>;

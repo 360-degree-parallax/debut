@@ -1,0 +1,130 @@
+// DEC-253 멤버 새 그림 교체 맵: 꺼짐 = 지금 경로 그대로 · 켜짐 = 어디에서도 옛 그림이 안 나옴.
+import { afterEach, describe, expect, it } from 'vitest';
+import data from '../data/member-art.json';
+import { newStoryGame } from '../src/game';
+import { portraitUrl } from '../src/ui/Face';
+import { byeArt } from '../src/ui/FridayBye';
+import { CUTS, cutBox, faceFile, forceMemberArt, geomOf, halfFile, memberArtOn, memberBg, memberImg, memberPath, parseMember, pickMember, type CutName } from '../src/ui/member-art';
+import { bustArt, faceArt, standArt } from '../src/ui/new-art';
+import { bigArt, bigLayers, bigLook, cardArt } from '../src/ui/team-view';
+import { lineBust } from '../src/ui/vn-expression';
+import { dress, outfitArt, wearFrom } from '../src/ui/wear';
+import { asMember } from '../src/ui/member-art';
+
+const IDS = ['T01', 'T02', 'T03', 'T20'];
+const CODE: Record<string, string> = { T01: 'sj', T02: 'tg', T03: 'dh', T20: 'jh' };
+const OUTFITS = ['base', 'practice', 'home'] as const;
+const SLOTS = Object.keys(data.slots);
+const CUT_NAMES = Object.keys(CUTS).filter((k) => !k.startsWith('_')) as CutName[];
+const OLD = /roster\/pixel\/(vn-v21\/(sj|tg|dh|jh)|vn-1221\/T|vn-wear\/|portrait\/(T01|T02|T03|T20)\b)/;
+
+/** 화면이 만드는 옛 경로 전부 */
+const logical = (): string[] => IDS.flatMap((id) => [
+  `roster/pixel/vn-1221/${id}.png`, `roster/pixel/portrait/${id}.webp`,
+  ...SLOTS.map((s) => `roster/pixel/vn-v21/${CODE[id]}-${s}.webp`),
+  ...['practice', 'home'].flatMap((o) => SLOTS.map((s) => `roster/pixel/vn-wear/${id}-${o}-${s}.webp`)),
+]);
+afterEach(() => { forceMemberArt(null); wearFrom(null); });
+
+describe('꺼짐: 지금 그대로', () => {
+  it('경로 · 그림 속성 · 배경 값이 바뀌지 않음(멤버 × 표정 × 옷 전부)', () => {
+    forceMemberArt(false);
+    for (const p of logical()) {
+      const url = `${import.meta.env.BASE_URL}${p}`;
+      expect(portraitUrl(p)).toBe(url);
+      expect(memberPath(p)).toBe(p);
+      for (const cut of CUT_NAMES) {
+        expect(memberImg(url, cut)).toEqual({ src: url });
+        expect(memberBg(p, cut)).toEqual({});
+      }
+    }
+    for (const id of IDS) {
+      expect(asMember(bigArt(id))).toBe(`art/link-live/${id}.webp`);
+      expect(bigLook(id)).toEqual({});
+      for (const o of ['practice', 'home'] as const) expect(outfitArt(id, o, 'A1')).toBe(`roster/pixel/vn-wear/${id}-${o}-A1.webp`);
+      expect(outfitArt(id, 'base', 'A1')).toBe(`roster/pixel/vn-v21/${CODE[id]}-A1.webp`);
+    }
+  });
+});
+
+describe('켜짐: 옛 그림이 섞이지 않음', () => {
+  const sets: [string, (p: string) => boolean][] = [
+    ['아무 것도 없음', () => false],
+    ['처음 옷 A0만', (p) => /-base-A0\.webp$/.test(p)],
+    ['전부', () => true],
+  ];
+  it.each(sets)('새 파일 %s 일 때 어떤 표정 · 옷도 새 폴더', (_name, has) => {
+    forceMemberArt(true);
+    for (const p of logical()) {
+      for (const face of [false, true]) expect(memberPath(p, face, has)).toMatch(/^roster\/pixel\/member\/T\d\d-(base|practice|home)-[A-C]\d(\.face)?\.webp$/);
+    }
+  });
+  it('대신 고르는 차례: 같은 옷 → 같은 옷 A0 → 처음 옷 같은 표정 → 처음 옷 A0', () => {
+    const ref = { id: 'T01', outfit: 'home' as const, slot: 'B2', portrait: false, match: '' };
+    const only = (...names: string[]) => (p: string) => names.some((n) => p === halfFile('T01', n.split('-')[0]!, n.split('-')[1]!));
+    expect(pickMember(ref, only('home-B1', 'home-A0', 'base-B2'))).toEqual({ outfit: 'home', slot: 'B1' });
+    expect(pickMember(ref, only('home-A0', 'base-B2'))).toEqual({ outfit: 'home', slot: 'A0' });
+    expect(pickMember(ref, only('base-B2', 'base-A0'))).toEqual({ outfit: 'base', slot: 'B2' });
+    expect(pickMember(ref, only('base-A0'))).toEqual({ outfit: 'base', slot: 'A0' });
+    expect(faceFile('T01', 'base', 'A0')).toBe('roster/pixel/member/T01-base-A0.face.webp');
+  });
+  it('화면 고르기 함수(대화 · TEAM · 의상 · 퇴근길)를 거친 결과에 옛 경로가 없음', () => {
+    forceMemberArt(true);
+    const s = newStoryGame(123);
+    const moods = ['neutral', 'smile', 'grin', 'shy', 'surprise', 'focus', 'angry', 'down', 'moved', 'upset', 'tired', 'concern', 'relief', 'polite', 'flat', 'excited', 'playful', 'smug', 'forced'];
+    for (const worn of OUTFITS) {
+      wearFrom({ ...s, wardrobe: Object.fromEntries(IDS.map((id) => [id, worn])) } as never);
+      const paths = IDS.flatMap((id) => [bustArt(id), standArt(id), faceArt(id), cardArt(id), dress(`roster/pixel/vn-1221/${id}.png`), byeArt(id, 'A1'),
+        asMember(bigArt(id)), asMember(bigLayers(id)[0]!), outfitArt(id, worn, 'A3'), ...moods.map((m) => lineBust(id, m)!.src)]);
+      for (const p of paths) {
+        const url = portraitUrl(p);
+        expect(url, p).not.toMatch(OLD);
+        // 화면은 portraitUrl을 거친 주소를 넘김: 그래도 자르는 모양이 붙어야 함
+        for (const cut of CUT_NAMES.filter((c) => c !== 'face')) expect(String(memberImg(url, cut).style?.backgroundImage), p).toContain('roster/pixel/member/');
+        expect(memberImg(url, 'face').src, p).toMatch(/member\/.*\.face\.webp$/);
+        for (const cut of CUT_NAMES) {
+          const img = memberImg(url, cut);
+          expect(img.src + JSON.stringify(img.style ?? {}), p).not.toMatch(OLD);
+          expect(JSON.stringify(memberBg(p, cut)), p).not.toMatch(OLD);
+          expect(memberBg(p, cut).backgroundImage, p).toContain('roster/pixel/member/');
+        }
+      }
+      for (const id of IDS) expect(JSON.stringify(bigLook(id))).not.toMatch(OLD);
+    }
+  });
+  it('대표 · 첫 팀 밖 사람 · 장면 그림은 그대로', () => {
+    forceMemberArt(true);
+    for (const p of ['roster/pixel/vn-v21/ceo-A0.webp', 'roster/pixel/vn-1221/ceo.png', 'roster/pixel/portrait/T04.webp', 'art/link-live/T01.webp', 'art/story/bday-T01.webp']) expect(memberPath(p)).toBe(p);
+  });
+  it('자르는 값은 모든 멤버 · 모양에서 숫자', () => {
+    for (const id of IDS) for (const cut of CUT_NAMES) for (const aspect of [undefined, 1, 1.3]) {
+      const b = cutBox(geomOf(id, 'base', 'A0'), cut, aspect);
+      for (const v of [b.size, b.x, b.y]) expect(Number.isFinite(v)).toBe(true);
+    }
+  });
+});
+
+describe('맵', () => {
+  const src = import.meta.glob(['../src/**/*.{ts,tsx}', '../data/**/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const files = Object.entries(src).map(([f, text]) => [f.slice(3), text] as const).filter(([f]) => !/(member-art\.(ts|json))$/.test(f));
+  const listed = new Set(data.places.map((p) => p.code));
+  it('places의 코드 파일이 실제로 있음', () => {
+    for (const p of data.places) expect(Object.keys(src), p.code).toContain('../' + p.code);
+  });
+  it('멤버 그림 옛 경로를 쓰는 파일은 모두 places에 있음', () => {
+    // art/link-live는 사진(장면)으로도 써서 장면 목록이 맡음
+    const hit = files.filter(([, text]) => /vn-v21|vn-1221|vn-wear|pixel\/portrait\//.test(text)).map(([f]) => f);
+    expect(hit.filter((f) => !listed.has(f))).toEqual([]);
+  });
+  it('상반신을 그리는 화면은 member-art를 거침', () => {
+    // meet/bust · vn-art · vn-expression · new-art · big/art · day-arc-art는 경로만 고르고 그리지 않음
+    const hit = files.filter(([f, text]) => f.endsWith('.tsx') && /\b(bustArt|standArt|byeArt|cardArt|vnBust|lineBust|bigLayers|outfitArt)\(/.test(text) && !/member-art'|from '\.\/act\/kit'|from '\.\.\/act\/kit'|bigLook/.test(text)).map(([f]) => f);
+    expect(hit.filter((f) => !['src/ui/Call.tsx', 'src/ui/road/Track.tsx'].includes(f)) /* Call의 cardArt는 업무 카드 그림, Track은 big()만 내보냄 */).toEqual([]);
+  });
+  it('켜져 있으면 순서 1 그림이 모두 있음', () => {
+    if (!memberArtOn()) return;
+    const have = new Set(Object.keys(import.meta.glob('../public/roster/pixel/member/*.webp')).map((f) => f.split('/').at(-1)!.replace(/\.webp$/, '')));
+    const need = IDS.flatMap((id) => OUTFITS.flatMap((o) => Object.entries(data.slots).filter(([, v]) => (v as { order: number }).order === 1).map(([s]) => `${id}-${o}-${s}`)));
+    expect(need.filter((n) => !have.has(n) || !have.has(n + '.face'))).toEqual([]);
+  });
+});

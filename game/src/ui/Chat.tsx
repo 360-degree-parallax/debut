@@ -30,7 +30,6 @@ import {SundayTicket,TicketAnswers} from './SundayTicket';
 import {lunchThread,pollId,saturday,saturdayMorning,startLunch} from '../core/day6';
 import {SaturdayPoll} from './SaturdayPoll';
 import {advanceFriday,friday,fridayThread} from '../core/day5';
-import {WeekendInvite} from './PersonalWeekend';
 import {firstContact} from '../core/tutorial-b';
 import {taegunOptions,answerTaegun} from '../core/story-channels';
 import {tutPick} from '../core/tutscene';
@@ -71,6 +70,10 @@ import { Attendance } from './Attendance';
 import { paidMode } from './edition-store';
 import { rtReplied } from './rt-store';
 import { Shop } from './Shop';
+import { InviteTalk, INVITE_ROOM } from './InviteTalk';
+import { weekendInvite } from '../core/weekend';
+import { firstWeekend } from '../core/first-week08';
+import INVITE from '../../data/invite-talk.json';
 import { AgeGate } from './AgeGate';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -146,6 +149,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   if(introEl)return introEl;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink session={fan} run={run} page={fan.chosen.length} back={leave}/>;
+  if (room === INVITE_ROOM) return <InviteTalk s={s} run={run} back={leave} />;
   if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} openAlbum={() => setAlbum({ who: room })} album={album?.who === room} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
   if (album) return (
     <section class="phone pane pane-chat chat lkx lkx-album" data-lk-section="gallery">
@@ -154,10 +158,10 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
     </section>
   );
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
+  const meeting = open ? weekendInvite(s, R) : undefined;
   const enter = (id: string) => { setRoom(id); setFromHome(false); if(intro)closeIntro(intro.id); };
   const notices = <div class="lkx-notices">
     {open&&<SeriesDoor s={s} run={run} channel="L"/>}<LinkTickets s={s}/>
-    {open&&<WeekendInvite s={s} run={run}/>}
     {s.chat?.callbacks?.map(c=><p key={c.id} class="chat-later">
       {roomName(s,c.member)} · {c.urgent?'연습실 긴급 연락':'숙소 앞 안전 확인'}
       <button disabled={!!later} onClick={()=>run(x=>act.chat.callback(x,c.id))}>지금 다시 걸기</button>
@@ -173,6 +177,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
     <section class="phone pane pane-chat chat lkx" data-lk-section="chats">
       <h2 class="lkx-title">LINK</h2>
       <LinkFaces s={s} open={enter} album={() => setAlbum({})} intro={introRow} notices={notices}
+        meet={meeting ? { person: meeting, ask: firstWeekend(s, s.day + 1) ? INVITE.askFirst : INVITE.ask } : undefined}
         groupLock={!intro && groupLocked ? <li><button class="chat-room lkx-row" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
       {cardEl}
     </section>

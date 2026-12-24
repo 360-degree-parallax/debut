@@ -1,4 +1,5 @@
 // DEC-222 〈한 곡만요〉의 표 화면(시안 QA2): 들머리 끝에서 객석 / 무대 옆을 고른다. 원고 문장은 data/one-song.json 그대로.
+import { memberBg, FILL } from './member-art';
 import {dress} from './wear';
 import type {GameState} from '../core/model';
 import {positions,title,type Seat} from '../core/one-song';
@@ -22,7 +23,7 @@ export function SongTicket({s,who,line,pick,close}:{s:GameState;who:string;line:
         <b>{title}</b><p class="fn-slip-show">{T.ticket.show}</p><p class="fn-slip-seat">{T.ticket.seatName}</p>
       </div>
       <div class="fn-p fn-bubble" style={at(636,30,330)}>
-        {face&&hasArt(face)&&<span class="fn-face" style={{'--c':memberColor(who)?.bg??'#9B7BF0'} as never}><i style={{backgroundImage:cssUrl(face)}}/></span>}
+        {face&&hasArt(face)&&<span class="fn-face" style={{'--c':memberColor(who)?.bg??'#9B7BF0'} as never}><i style={{backgroundImage:cssUrl(face),...memberBg(face,'face',{style:FILL})}}/></span>}
         <p>{line}</p></div>
       <h2 class="fn-p fn-t h2" style={at(664,184)}>{T.ticket.where}</h2>
       {positions.map((p,i)=><button type="button" key={p.id} class={'fn-p fn-way'+(i===0?' on':'')} data-position={p.id} style={at(664,228+i*102,296,94)} onClick={()=>pick(p.id)}>

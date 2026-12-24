@@ -4,28 +4,26 @@ import data from '../../data/empty-preview.json';
 import { portraitUrl } from './Face';
 import './empty-preview.css';
 
-export type EmptyKind = 'saved' | 'road' | 'scene';
+export type EmptyKind = 'saved' | 'road';
 export const EMPTY = data;
 
 const ICON: Record<EmptyKind, string> = {
   saved: 'M14 6h20v36l-10-8-10 8z',
   road: 'M11 9h26a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V14a5 5 0 0 1 5-5zM6 18h36M15 5v8M33 5v8M17 29l5 5 9-10',
-  scene: 'M10 9h28a5 5 0 0 1 5 5v20a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V14a5 5 0 0 1 5-5zM20 17v14l12-7z',
 };
 const pct = (v: number, all: number) => `${(v / all * 100).toFixed(3)}%`;
 
 /** back이 있으면 화면 전체(제목 줄 포함, 아래 메뉴 숨김), 없으면 지금 화면의 내용 자리를 채움. */
 export function EmptyPreview({ kind, go, back, extra }: { kind: EmptyKind; go: () => void; back?: () => void; extra?: ComponentChildren }) {
   const t = data[kind];
-  const cards = data.art[kind] as { src: string; pos: string; box: number[]; tilt?: number; label?: string }[];
+  const cards = data.art[kind] as { src: string; pos: string; box: number[]; label?: string }[];
   return (
     <div class={'ep ep-' + kind + (back ? ' ep-full' : ' ep-in')} data-empty={kind} role={back ? 'dialog' : 'region'} aria-label={t.title} data-noswipe>
       <div class="ep-art" aria-hidden="true">
-        {cards.map((c) => <div key={c.src} class="ep-card" style={{ left: pct(c.box[0]!, 993), top: pct(c.box[1]!, 459), width: pct(c.box[2]!, 993), height: pct(c.box[3]!, 459), transform: c.tilt ? `rotate(${c.tilt}deg)` : undefined }}>
+        {cards.map((c) => <div key={c.src} class="ep-card" style={{ left: pct(c.box[0]!, 993), top: pct(c.box[1]!, 459), width: pct(c.box[2]!, 993), height: pct(c.box[3]!, 459) }}>
           <img src={portraitUrl(c.src, c.box[2]! / 993)} style={{ objectPosition: c.pos }} alt="" loading="lazy" decoding="async" />
           {c.label && <b>{c.label}</b>}
         </div>)}
-        {kind === 'road' && <svg viewBox="0 0 993 459" preserveAspectRatio="none"><path d="M420 440C520 440 560 220 700 230S880 330 1000 130" fill="none" vector-effect="non-scaling-stroke" /></svg>}
       </div>
       <div class="ep-veil" aria-hidden="true" />
       {back && <div class="ep-head">

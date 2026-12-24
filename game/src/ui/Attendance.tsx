@@ -1,3 +1,4 @@
+import { memberImg } from './member-art';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import uiJson from '../../data/shop-ui.json';
 import { attendancePreview, passActive } from '../core/wallet';
@@ -80,7 +81,7 @@ function Stamps({ back, backLabel = '닫기', date }: Props & {date:string}) {
       <b data-store-title tabIndex={-1}>{T.title}</b>
     </header>
     <div class="greeting">
-      <img alt="" src={portraitUrl(bustArt(who))}/>
+      <img alt="" {...memberImg(portraitUrl(bustArt(who)), 'chest')}/>
       <div class="hello" aria-live="polite"><b>{memberName(who)}</b>
         {!v.todayDone && line(attendLine(who))}
         {v.todayDone && line(attendThanks(who))}

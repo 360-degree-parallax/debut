@@ -1,5 +1,6 @@
+import { memberSwap } from '../member-art';
 import type { Cut, Purchase } from '../../core/pulsePhotos';
-const img = (key: string) => './roster/pixel/portrait/' + key + '.webp';
+const img = (key: string) => memberSwap('./roster/pixel/portrait/' + key + '.webp');
 export const samples: Cut[] = [
   {
     id: 'Py7aQ2mL',

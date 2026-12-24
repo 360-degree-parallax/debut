@@ -15,6 +15,7 @@ import { PersonalSchedule, currentDays, personalRows } from './PersonalSchedule'
 import { WeekBoard } from './StageDay';
 import { STAGE_TEXT, weekBoard } from '../core/stage-day';
 import { cssUrl, portraitUrl } from './Face';
+import { memberBg, memberImg } from './member-art';
 import { FaceCrop } from './DayParts';
 import { PRACTICE_BG } from './new-art';
 import { Back, Panel, codeArt, roomArt, type Art } from './DayArc';
@@ -60,11 +61,19 @@ function useFront(s: GameState, jobIds: string[]) {
   return { front, setPick };
 }
 
+/** 빛 덧칠의 마스크도 그림과 같게 자름. 새 그림이 꺼져 있으면 {}. */
+function shade(art: string) {
+  const m = memberBg(art, 'chest', { aspect: 1 });
+  if (!m.backgroundImage) return {};
+  const v = { Image: m.backgroundImage, Size: m.backgroundSize, Position: m.backgroundPosition };
+  return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => [['mask' + k, x], ['WebkitMask' + k, x]]));
+}
+
 function Bust({ s, id, night, pick }: { s: GameState; id: string; night?: boolean; pick: () => void }) {
   const art = outfitArt(id, wornOutfit(s, id));
   return <>
     <div key={id} class={`sun-bust ${night ? 'night' : ''}`} data-front={id} aria-hidden="true">
-      <img src={portraitUrl(art)} alt="" /><i style={{ '--m': cssUrl(art) }} />
+      <img {...memberImg(portraitUrl(art), 'chest')} alt="" /><i style={{ '--m': cssUrl(art), ...shade(art) }} />
     </div>
     {/* 앞에 선 사람의 몸을 누르면 고르기 창 */}
     <button type="button" class="sun-bust-hit" data-front-open aria-label={`${T.front} 바꾸기`} aria-haspopup="dialog" onClick={pick} />

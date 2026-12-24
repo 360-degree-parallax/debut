@@ -1,5 +1,6 @@
 // 떠나려는 멤버(DEC-221 UC5x 밤 · UA5x 답 · UB5x 남은 뒤). 판정 · 값은 core/exit 그대로. 어느 답이 맞는지 표시하지 않는다.
 // 웃는 그림을 쓰지 않음: 멤버마다 무던한 그림 한 장(NIGHT). 사진은 남기로 한 뒤에만, 실제로 얻은 것에서.
+import { memberBg, memberArtOn } from '../member-art';
 import { useState } from 'preact/hooks';
 import { memberSituation } from '../bgm';
 import { useSceneMusic } from '../scene-music';
@@ -47,7 +48,7 @@ function Night({ v, id, sit }: { v: View; id: string; sit: () => void }) {
   const art = NIGHT[id];
   return (
     <Big cls="bx life-exit" label={v.title} bg={{ art: ROOF, shade: 'linear-gradient(#120c24c0,#120c24e8)' }}>
-      <i class="bx-art from-left" style={{ ...at(150, 0, 843, 459), backgroundImage: 'linear-gradient(transparent 62%,#120c24d0),' + cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: 'center,' + (art?.pos ?? '50% 20%'), backgroundSize: art ? 'cover' : 'cover,contain' }} aria-hidden="true" />
+      <i class="bx-art from-left" style={{ ...at(150, 0, 843, 459), backgroundImage: 'linear-gradient(transparent 62%,#120c24d0),' + cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: 'center,' + (art?.pos ?? '50% 20%'), backgroundSize: art ? 'cover' : 'cover,contain', ...(!art && memberArtOn() ? exitLook(vn(id, 'A0')) : {}) }} aria-hidden="true" />
       <T x={40} y={34} size={38} w={520}>{X.night}<br />{fill(X.only, { 이름: given(v.name) })}</T>
       <p class="bs-say" style={{ ...at(40, 168, 330), fontSize: fs(18) }}>{said(v.open)}</p>
       <button type="button" class="bs-btn opt" style={{ ...at(40, 302, 300, 64), fontSize: fs(20) }} onClick={sit}>{X.sit}</button>
@@ -60,7 +61,7 @@ function Answer({ v, id, run }: { v: View; id: string; run: Run }) {
   const money = v.step === 'money';
   return (
     <Big cls="bx life-exit" label={v.title} bg={{ art: ROOF, shade: 'linear-gradient(#120c24d8,#120c24f4)' }}>
-      <i class="bx-art" style={{ ...at(0, 0, 610, 459), backgroundImage: cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: (art?.pos ?? '50% 20%') }} role="img" aria-label={v.name} />
+      <i class="bx-art" style={{ ...at(0, 0, 610, 459), backgroundImage: cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: (art?.pos ?? '50% 20%'), ...(art ? {} : memberBg(vn(id, 'A0'), 'arms')) }} role="img" aria-label={v.name} />
       <div class="bx-why" style={{ ...at(540, 14, 424, money ? 126 : 118), fontSize: fs(money ? 16 : 18) }}>
         {money ? <><p class="bx-lost">{v.lines.at(-1)}</p><p class="life-hint">{v.intro}</p></>
           : <>{v.reasons.map((r) => <p key={r}>{said(r)}</p>)}<small>{render(X.first, { 이름: given(v.name) })}</small></>}
@@ -117,4 +118,11 @@ function Gone({ s, v, run }: { s: GameState; v: View; run: Run; id: string }) {
       <Btn x={760} y={386} w={194} class="life-ok" onClick={() => run((x) => act.life.closeExit(x))}>{BIG.common.ok}</Btn>
     </Big>
   );
+}
+
+/** DEC-253 새 그림이 켜졌을 때: 위 겹 그늘은 그대로 두고 아래 겹만 자른 반신으로. 꺼져 있으면 부르지 않음. */
+function exitLook(path: string) {
+  const m = memberBg(path, 'arms');
+  if (!m.backgroundImage) return {};
+  return { backgroundImage: `linear-gradient(transparent 62%,#120c24d0),${m.backgroundImage}`, backgroundSize: `cover,${m.backgroundSize}`, backgroundPosition: `center,${m.backgroundPosition}`, backgroundRepeat: 'no-repeat' };
 }

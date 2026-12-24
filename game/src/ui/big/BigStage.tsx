@@ -1,5 +1,6 @@
 // 큰 무대와 위기 화면(DEC-221)의 판: 화면 가득 어두운 바탕 + 가운데 993×459 시안 판.
 // 좌표 · 크기는 시안 값 그대로(--u = 시안 1px). 숨김 값은 받지 않는다.
+import { memberImg, memberBg } from '../member-art';
 import type { ComponentChildren, CSSProperties, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { useScenePause } from '../ScenePause';
@@ -53,7 +54,7 @@ export function Pic({ art, x, y, w, h, r = 0, pos = '50% 30%', edge, cap, on, on
 
 /** 동그란 얼굴(멤버 색 테두리). */
 export function Head({ id, x, y, s, edge, name }: { id: string; x: number; y: number; s: number; edge?: string; name?: string }) {
-  return <span class="bs-head" role={name ? 'img' : undefined} aria-label={name} style={{ ...at(x, y, s, s), borderColor: edge ?? color(id), backgroundImage: cssUrl(bust(id)) }} />;
+  return <span class="bs-head" role={name ? 'img' : undefined} aria-label={name} style={{ ...at(x, y, s, s), borderColor: edge ?? color(id), backgroundImage: cssUrl(bust(id)), ...memberBg(bust(id), 'face') }} />;
 }
 
 export function Bar({ x, y, w, v, c = '#BAFFFC', h = 8 }: { x: number; y: number; w: number; v: number; c?: string; h?: number }) {
@@ -62,7 +63,8 @@ export function Bar({ x, y, w, v, c = '#BAFFFC', h = 8 }: { x: number; y: number
 
 /** 상반신 그림. s = 그림 한 변. */
 export function Bust({ id, x, y, s, dark, art, cls = '' }: { id: string; x: number; y: number; s: number; dark?: boolean; art?: string; cls?: string }) {
-  return <img class={`bs-bust ${dark ? 'dark' : ''} ${cls}`} src={portraitUrl(art ?? bust(id))} alt="" style={at(x, y, s, s)} />;
+  const m = memberImg(portraitUrl(art ?? bust(id)), 'chest');
+  return <img class={`bs-bust ${dark ? 'dark' : ''} ${cls}`} src={m.src} alt="" style={{ ...at(x, y, s, s), ...m.style }} />;
 }
 
 /** 응원봉(자리 고정 · 멤버 색 넷). */

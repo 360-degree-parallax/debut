@@ -1,5 +1,6 @@
 // 음악방송 날 화면(DEC-204): A 생중계 · 엔딩 고르기 · 컷 / B 대기실 / C 이번 주 순위 · 발표. 가로 전용 · 어두운 톤.
 // 규칙 · 판정은 core/stage-day.ts. 여기서는 저장된 결과를 순서대로 그리기만 하고, 숨김 값은 쓰지 않는다.
+import { memberBg } from './member-art';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useSceneMusic } from './scene-music';
@@ -32,6 +33,8 @@ const fill = (tpl: string, v: Record<string, string | number>): string => {
   return render(tpl, x) ?? tpl;
 };
 const art = (p: string) => ({ backgroundImage: `url(${portraitUrl(p)})` });
+/** 멤버 그림 칸: 꺼짐 = art(p) 그대로 */
+const who = (p: string, cut: 'face' | 'chest') => ({ ...art(p), ...memberBg(p, cut) });
 const color = (id: string) => memberColor(id)?.bg ?? '#9458ec';
 const member = (s: GameState, id: string) => s.members.find((m) => m.id === id);
 const showName = (id: string | null) => SHOWS.find((x) => x.id === id)?.name ?? T.showcase;
@@ -98,7 +101,7 @@ function Stage({ s, t, label, next, quick, encore }: { s: GameState; t?: ShowDay
       <ol class="sd-parts">
         {partRows(s).map((p, i) => (
           <li key={p.id} style={{ '--c': color(p.id), animationDelay: `${i * 2.4}s` } as never} class={i === 0 ? 'first' : ''}>
-            <i style={art(`roster/pixel/vn-1221/${p.id}.png`)} />
+            <i style={who(`roster/pixel/vn-1221/${p.id}.png`, 'face')} />
             <span><b>{p.title}</b><small>{p.sub}{p.gain > 0 && <em>+{num(p.gain)}</em>}</small></span>
           </li>
         ))}
@@ -125,7 +128,7 @@ function Pick({ s, run }: { s: GameState; run: Run }) {
       <div class={`sd-cams n${cards.length}`}>
         {cards.map((c) => (
           <button key={c.id} class="sd-cam" data-sfx="shutter" style={{ '--c': color(c.members[0]!) } as never} onClick={() => run((x) => chooseEnding(x, R, c.id))}>
-            <span class="sd-faces">{c.members.map((id) => <i key={id} style={art(`roster/pixel/vn-1221/${id}.png`)} />)}</span>
+            <span class="sd-faces">{c.members.map((id) => <i key={id} style={who(`roster/pixel/vn-1221/${id}.png`, 'chest')} />)}</span>
             <span class="sd-cam-text"><b>{c.name}</b><small>{c.reason}</small></span>
           </button>
         ))}
@@ -241,7 +244,7 @@ function Backstage({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
       <Bg path="scene/home-stage.webp" pos="50% 66%" shade="linear-gradient(#120c2499,#120c2400 34%,#120c2400 58%,#120c24d9)" />
       <Strip t={t} at={2} />
       <div class="sd-msg" style={{ '--c': color(id) } as never}>
-        <i style={art(`roster/pixel/vn-1221/${id}.png`)} />
+        <i style={who(`roster/pixel/vn-1221/${id}.png`, 'face')} />
         <p><b>{member(s, id)?.name}</b>{after}</p>
       </div>
       <div class="sd-foot"><Go onClick={() => run(toStage)}>{T.watch}</Go></div>

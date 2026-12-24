@@ -1,5 +1,6 @@
 // DEC-199 · 주간 결과 순서 안의 팬 반응 한 장. 값과 글은 weeklyAudience 그대로(새로 짓지 않음).
 // 읽을 수 있는 반응이 없으면 부르는 쪽에서 띄우지 않는다.
+import { memberImg } from '../member-art';
 import {shortName} from './short-name';
 import {weeklyAudience} from '../../core/weekly-audience';
 import {R} from '../../game';
@@ -27,7 +28,7 @@ export function WeekReaction({s,next}:{s:GameState;next:()=>void}){
   const lines=fans.length?(top?.lines??[]).slice(0,2):[];
   return <div class="wrx" role="dialog" aria-modal="true" aria-label={W.title} style={{'--pu-art':cssUrl('scene/portrait/practice-room.webp')}}>
     <figure class="wrx-top">
-      {art&&<img src={portraitUrl(art)} alt=""/>}
+      {art&&<img {...memberImg(portraitUrl(art), 'chest')} alt=""/>}
       {top&&<><span class="wrx-tag">{W.best}</span><figcaption><b>{top.kind==='member'?shortName(top.author):top.author}</b><blockquote>{top.text}</blockquote><small>♥ {top.likes.toLocaleString('ko-KR')}</small></figcaption></>}
     </figure>
     <div class="wrx-side">

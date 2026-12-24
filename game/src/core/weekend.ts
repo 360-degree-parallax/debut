@@ -32,8 +32,8 @@ export const people:Activity[]=[
 ].map((a,image)=>({...a,image,id:'meet-'+image,tab:2}));
 export const places:Activity[]=[
   {name:'음반점',hint:'이번 주 신보가 들어왔다.',skill:'plan'},
-  {name:'독립 서점',hint:'지난달 잡지가 반값이다.',skill:'observe'},
-  {name:'영화관',hint:'조조 상영까지 20분 남았다.',skill:'sense'},
+  {name:'독립 서점',hint:'지난달 잡지가 반값이다.',skill:'press'},
+  {name:'영화관',hint:'조조 상영까지 20분 남았다.',skill:'mediate'},
   {name:'동네 빵집',hint:'소금빵이 막 나왔다.',skill:'mind'},
 ].map((a,image)=>({...a,image,tab:0,id:'out-'+image}));
 // 주말 자기계발 기본 선택 4개. 5번째 「인물 인터뷰 분석」(observe)은 목록에서 뺐다(2026-12-17). 관찰 기술과 진행 기록은 그대로.

@@ -1,0 +1,102 @@
+/* TEAM 「지나온 길」 사진 벽(DEC-249). 993×459에서 벽 높이 412 → --u 1px */
+.wrap.app.tab-me main.tabbed .pane-me.t1[data-team=road][data-view=root] {position:relative;padding:0;background:#120c24}
+.wrap.app main.tabbed .pane-me.t1[data-team=road][data-view=root] .t1-frame {position:absolute;inset:0}
+.wrap.app main.tabbed .pane-me.t1.tm[data-team=road][data-view=root]>.office-brand {position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 10px);right:max(14px,env(safe-area-inset-right),min(72px,7.25vw));left:auto;width:44px;height:44px;min-height:44px;margin:0}
+.wrap.app main.tabbed .pane-me.t1.tm[data-team=road][data-view=root]>.office-brand :is(.t1-title,small) {display:none}
+.wrap.app main.tabbed .pane-me.t1.tm[data-team=road][data-view=root]>.nb-tabs {position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 10px);right:calc(max(14px,env(safe-area-inset-right),min(72px,7.25vw)) + 48px);left:auto;width:auto;margin:0;border:0}
+
+.rw {--u:calc(100cqh / 412);position:absolute;inset:0;container-type:size;overflow:hidden;background:#120c24;color:#fff}
+.rw-scroll {position:absolute;inset:0;container-type:size;display:flex;gap:4px;overflow:auto hidden;scrollbar-width:none;outline-offset:-2px}
+.rw-scroll::-webkit-scrollbar {display:none}
+.rw-scroll>* {--u:calc(100cqh / 412)}
+.rw-col {flex:var(--g) 0 var(--w);min-width:0;display:flex;flex-direction:column;gap:4px;content-visibility:auto;contain-intrinsic-size:auto 238px auto 412px}
+.rw-col.rw-tail {margin-left:auto;flex:0 0 max(132px,calc(188 * var(--u)))}
+.wrap.app main.tabbed .pane-me.t1 .rw-tile {position:relative;flex:1 1 0;min-height:0;width:100%;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#1b1235;box-shadow:none;color:#fff;font:500 15px/1.35 var(--font-ko);text-align:left}
+.rw-tile>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.rw-tile>img.rw-cover {filter:brightness(.55) saturate(.9);-webkit-mask-image:linear-gradient(#000 40%,#0006);mask-image:linear-gradient(#000 40%,#0006)}
+.rw-cover+.rw-label {text-shadow:0 1px 8px #120c24}
+.rw-label {position:absolute;left:14px;right:14px;bottom:42px;display:flex;flex-direction:column;gap:2px;color:#ffffffd9}
+.rw-label small {font-size:14px;color:var(--fl-mint)}
+.rw-label b {font:500 20px var(--font-ko)}
+.rw-label :is(.bn,.bd) {position:static;align-self:flex-start}
+.rw-week {position:absolute;right:12px;bottom:10px;padding:2px 10px;border-radius:12px;background:#120c24b8;color:#fff;font:500 14px/20px var(--font-ko);font-style:normal}
+.rw::after {content:'';position:absolute;left:0;right:0;top:0;height:84px;background:linear-gradient(#120c24d8,transparent);pointer-events:none}
+.rw-head {position:absolute;z-index:2;left:max(14px,env(safe-area-inset-left),min(72px,7.25vw));top:calc(env(safe-area-inset-top) + 10px);display:flex;align-items:center;gap:4px}
+.wrap.app main.tabbed .pane-me.t1 .rw-head h2 {margin:0 10px 0 0;font:500 20px/44px var(--font-ko);color:#fff;white-space:nowrap;text-shadow:0 1px 6px #000a}
+.wrap.app main.tabbed .pane-me.t1 .rw-head button {min-width:44px;min-height:44px;margin:0;padding:0 8px;border:0;background:none;box-shadow:none;color:#ffffffd0;font:500 14px var(--font-ko);text-shadow:0 1px 6px #000}
+.wrap.app main.tabbed .pane-me.t1 .rw-head input {width:190px;height:44px;margin:0;padding:0 12px;border:1px solid #ffffff38;border-radius:8px;background:#1b1235f2;color:#fff;font:500 14px var(--font-ko)}
+.wrap.app main.tabbed .pane-me.t1 .rw-empty {position:absolute;left:14px;right:14px;top:45%;margin:0 auto;text-align:center;color:#d5cdea;font-size:15px;pointer-events:none}
+
+/* 한 장 크게 */
+.rw-scroll {transition:filter .35s}
+.rw-dim .rw-scroll {filter:brightness(.32) saturate(.7)}
+.rw-big {position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,transparent 56%,#120c24e6 74%)}
+.wrap.app main.tabbed .pane-me.t1 .rw-back {position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left),calc(min(72px,7.25vw) - 14px));top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff;font:400 28px/1 var(--font-ko)}
+.rw-stage {position:absolute;inset:0;container-type:size;display:flex;align-items:stretch;justify-content:flex-end;gap:26px;padding:calc(env(safe-area-inset-top) + 56px) max(14px,env(safe-area-inset-right),min(72px,7.25vw)) max(10px,env(safe-area-inset-bottom) - 40px) max(64px,env(safe-area-inset-left))}
+.rw-art {position:relative;align-self:flex-start;flex:none;width:min(100cqh,100cqw - 246px,480px);aspect-ratio:1;overflow:hidden;border-radius:4px;background:#1b1235;box-shadow:0 24px 60px #000b;touch-action:none}
+.rw-art.wide {aspect-ratio:2;align-self:center;width:min(100cqw - 246px,200cqh,780px)}
+.rw-art>img {width:100%;height:100%;object-fit:cover}
+.rw-art.rw-paper {aspect-ratio:auto;align-self:stretch;width:min(430px,100cqw - 246px);overflow:auto;padding:14px 16px 52px;touch-action:pan-y;font-size:14px}
+.rw-story p {margin:0;white-space:pre-line;color:#ffffffd0;line-height:1.7}
+.rw-dots {position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;background:linear-gradient(transparent,#120c24a0)}
+.wrap.app main.tabbed .pane-me.t1 .rw-dots button {flex:0 1 44px;min-width:0;width:44px;height:44px;min-height:44px;margin:0;padding:0;display:grid;place-items:center;border:0;background:none;box-shadow:none}
+.rw-dots i {width:8px;height:8px;border-radius:50%;background:#ffffff70;box-shadow:0 0 4px #000}
+.rw-dots [aria-pressed=true] i {background:var(--fl-mint)}
+.rw-side {flex:0 0 220px;min-height:0;display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none;font-weight:500}
+.rw-side::before {content:'';margin-top:auto}
+.rw-side>* {flex:none}
+.wrap.app main.tabbed .pane-me.t1 .rw-side h3 {margin:4px 0;font:500 20px/1.35 var(--font-ko);color:#fff}
+.rw-me {display:flex;gap:12px;margin:4px 0 0;font-size:15px;color:#ffffffc8}
+.rw-me span {flex:none}
+.rw-rise {margin:0 0 10px;font-size:14px;color:#ffffffb0}
+.rw-act {margin:12px 0 4px}
+.wrap.app main.tabbed .pane-me.t1 .rw-play {width:50px;height:50px;min-height:50px;margin:0;padding:0;display:grid;place-items:center;border:1.5px solid #ffffffa0;border-radius:50%;background:none;box-shadow:none}
+.rw-play i {margin-left:4px;border:solid transparent;border-width:7px 0 7px 12px;border-left-color:#fff}
+.wrap.app main.tabbed .pane-me.t1 .rw-more {width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#ffffffc8;font:500 14px var(--font-ko);text-align:left}
+
+/* 원문 */
+.rw-big:has(.rw-sheet) .rw-side {visibility:hidden}
+.rw-sheet {position:absolute;z-index:3;top:calc(env(safe-area-inset-top) + 58px);bottom:0;right:max(14px,env(safe-area-inset-right),min(72px,7.25vw));width:min(520px,100% - 90px);display:flex;flex-direction:column;background:#1b1235;font-size:14px;font-weight:500}
+.wrap.app main.tabbed .pane-me.t1 .rw-sheet header {position:static;margin:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;border-bottom:1px solid #ffffff1f}
+.wrap.app main.tabbed .pane-me.t1 .rw-sheet header h3 {margin:0;font:500 15px var(--font-ko);color:#fff}
+.wrap.app main.tabbed .pane-me.t1 .rw-sheet header button {width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#fff;font-size:22px}
+.rw-sheetbody {flex:1;min-height:0;overflow:auto;padding:0 16px 16px;overscroll-behavior:contain}
+.wrap.app main.tabbed .pane-me.t1 .rw-sheetbody h4 {margin:14px 0 0;font:500 14px var(--font-ko);color:var(--fl-mint)}
+.rw-item {padding:10px 0;border-bottom:1px solid #ffffff14}
+.rw-item :is(p,b) {display:block;margin:3px 0 0;font-weight:500;color:#fff;white-space:pre-line}
+.rw small {font-size:14px;color:#d5cdea}
+.wrap.app main.tabbed .pane-me.t1 .rw :is(.rw-side .rw-date,.rw-label small) {color:var(--fl-mint)}
+.wrap.app main.tabbed .pane-me.t1 .rw :is(.rw-row,.rw-btn) {min-height:44px;margin:0;background:none;box-shadow:none;color:#fff;font:500 14px var(--font-ko)}
+.wrap.app main.tabbed .pane-me.t1 .rw .rw-row {width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border:0;border-bottom:1px solid #ffffff14;border-radius:0;text-align:left}
+.wrap.app main.tabbed .pane-me.t1 .rw .rw-btn {padding:0 14px;border:1px solid #ffffff38;border-radius:22px}
+.wrap.app main.tabbed .pane-me.t1 .rw .rw-btn[aria-pressed=true] {border-color:var(--fl-mint);color:var(--fl-mint)}
+.rw-ref {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+/* 장면 · 특별편을 읽는 동안에는 벽의 머리글을 치움 */
+.wrap.app main.tabbed .pane-me.t1.tm[data-team=road][data-view=root]:has(.rw .vn)>:is(.office-brand,.nb-tabs) {display:none}
+.rw:has(.vn)::after,.rw:has(.vn) .rw-back {display:none}
+/* 장면은 아래 메뉴까지 덮어야 함: 벽의 container · z-index가 고정 배치를 가두지 않게 */
+.rw:has(.vn),.rw:has(.vn) :is(.rw-stage,.rw-scroll) {container-type:normal}
+.rw:has(.vn) .rw-big {z-index:auto}
+.rw-item summary {min-height:44px;display:flex;align-items:center;color:#d5cdea}
+/* 큰 칸 안에 들어온 부품(보고 · 결산 · 특별편)은 어둡게 */
+.wrap.app main.tabbed .pane-me.t1 .rw .rw-paper :is(.career-log,.bk-paper) {background:none;border:0;box-shadow:none;color:#fff;margin:0;padding:0}
+.wrap.app main.tabbed .pane-me.t1 .rw .rw-paper :is(.career-log,.bk-paper) * {color:inherit}
+.wrap.app main.tabbed .pane-me.t1 .rw .rw-paper .bk-paper button {min-height:44px;background:none;border:1px solid #ffffff38;box-shadow:none;text-align:left}
+
+@media (max-width:700px) {
+  .wrap.app main.tabbed .pane-me.t1.tm[data-team=road][data-view=root]>.office-brand {right:max(6px,env(safe-area-inset-right))}
+  .wrap.app main.tabbed .pane-me.t1.tm[data-team=road][data-view=root]>.nb-tabs {right:calc(max(6px,env(safe-area-inset-right)) + 44px);gap:4px}
+  .rw-head {left:max(8px,env(safe-area-inset-left));flex-wrap:wrap;max-width:230px;row-gap:0}
+  .wrap.app main.tabbed .pane-me.t1 .rw-head h2 {flex:0 0 100%;font-size:18px}
+  .rw-stage {gap:16px;padding-left:56px;padding-right:max(12px,env(safe-area-inset-right))}
+  .rw-side {flex-basis:190px}
+  .rw-art {width:min(100cqh,100cqw - 206px)}
+  .rw-art.wide {width:min(100cqw - 206px,200cqh)}
+  .rw-art.rw-paper {width:calc(100cqw - 206px)}
+  .wrap.app main.tabbed .pane-me.t1 .rw-back {left:max(4px,env(safe-area-inset-left))}
+}
+@media (prefers-reduced-motion:reduce) {.rw-scroll {transition:none}}
+
+/* 빈 벽(DEC-233): 머리 줄 아래 전체를 미리 보기로 */
+.wrap.app .rw>.ep-in {position:absolute;inset:0}
+.wrap.app .rw>.ep-in .ep-tag {top:56px}
