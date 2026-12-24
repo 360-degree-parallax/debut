@@ -80,9 +80,9 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
   const spans = tiles.length ? tiles : [{ from: weekOf(s.day), to: weekOf(s.day) }];
   // 사진이 하나도 없을 때 기록이 갈 곳
   const lone = !tiles.length && Object.values(weekLeftovers(s)).some((x) => x.length);
-  const tail = !q && (next || todo.n > 0 || fresh.length > 0 || lone);
-  // 아직 아무것도 없을 때만 빈 화면(DEC-233). 장면이 하나라도 있으면 벽
-  const bare = !tiles.length && noRoad(s) && !todo.n && !fresh.length && !lone;
+  // 벽에 올릴 사진이 없을 때는 빈 화면(DEC-233). 남은 일 · 새 이야기가 있으면 머리 줄에서 감
+  const bare = !tiles.length && noRoad(s);
+  const tail = !bare && !q && (next || todo.n > 0 || fresh.length > 0 || lone);
   const tile = shown.find((t) => t.key === open) ?? tiles.find((t) => t.key === open);
 
   return (
@@ -122,6 +122,8 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
         {!bare && <h2>{fill(T.head, { name: s.group.name || s.company.name, n: weekOf(s.day) })}</h2>}
         <button data-team-works onClick={() => nav.go('works')}>{T.works}</button>
         {!bare && <button data-team-find aria-expanded={finding !== null} onClick={() => find(finding === null ? '' : null)}>{T.find}</button>}
+        {bare && fresh.length > 0 && <button data-road={FRESH} onClick={(e) => show(FRESH, e.currentTarget)}>{fill(T.storyNew, { n: fresh.length })}</button>}
+        {bare && (todo.n > 0 || lone) && <button data-road={TODO} data-team-todo onClick={(e) => show(TODO, e.currentTarget)}>{todo.n > 0 ? fill(T.todo, { n: todo.n }) : T.kinds.record}<BadgeMark b={followBadge(s)} /></button>}
         {finding !== null && <input type="search" aria-label={T.find} placeholder={T.findHint} value={finding} autoFocus onInput={(e) => find(e.currentTarget.value)} />}
       </div>}
       {open && <Big key={open} s={s} run={run} openWeek={openWeek} openPost={openPost} root={root} from={from.current}

@@ -73,6 +73,13 @@ try{
       await g.locator('.rw-tile[data-kind=scene]').first().tap();
       await g.locator('.rw-play').waitFor();
       assert.deepEqual(await check(),[],width+' '+name+' 크게');
+      // 다시 보기 장면은 아래 메뉴까지 덮음
+      await g.locator('.rw-play').tap();
+      await g.locator('.vn').waitFor();
+      assert(await g.locator('.vn').evaluate(v=>v.contains(document.elementFromPoint(innerWidth/2,innerHeight-12))),width+' 장면이 메뉴에 가림');
+      await g.locator('.vn').evaluate(()=>history.back());
+      await g.locator('.vn').waitFor({state:'detached'});
+      if(!await g.locator('.rw-back').count())await g.locator('.rw-tile[data-kind=scene]').first().tap();
       await g.locator('.rw-back').tap();
       await g.locator('.rw-big').waitFor({state:'detached'});
       assert.deepEqual(errors,[]);

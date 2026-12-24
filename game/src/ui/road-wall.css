@@ -72,7 +72,9 @@
 /* 장면 · 특별편을 읽는 동안에는 벽의 머리글을 치움 */
 .wrap.app main.tabbed .pane-me.t1.tm[data-team=road][data-view=root]:has(.rw .vn)>:is(.office-brand,.nb-tabs) {display:none}
 .rw:has(.vn)::after,.rw:has(.vn) .rw-back {display:none}
-.rw:has(.vn) .rw-big {z-index:5}
+/* 장면은 아래 메뉴까지 덮어야 함: 벽의 container · z-index가 고정 배치를 가두지 않게 */
+.rw:has(.vn),.rw:has(.vn) :is(.rw-stage,.rw-scroll) {container-type:normal}
+.rw:has(.vn) .rw-big {z-index:auto}
 .rw-item summary {min-height:44px;display:flex;align-items:center;color:#d5cdea}
 /* 큰 칸 안에 들어온 부품(보고 · 결산 · 특별편)은 어둡게 */
 .wrap.app main.tabbed .pane-me.t1 .rw .rw-paper :is(.career-log,.bk-paper) {background:none;border:0;box-shadow:none;color:#fff;margin:0;padding:0}
