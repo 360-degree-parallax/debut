@@ -386,10 +386,19 @@
     inset:calc(var(--vn-top) + 48px + var(--vn-sub,0px)) auto auto var(--vn-left);margin:0;width:min(54vw,620px);max-height:26dvh;text-align:left
   }
   .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-name{justify-content:flex-start}
+  /* 멤버 이야기 그림: 얼굴이 글에 덮이지 않게 그림을 오른쪽으로, 글은 왼쪽 어두운 자리에 */
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage[data-wide-story=bond] .sl-insert{translate:25% 0}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage[data-wide-story=bond] .sl-veil{
+    background:
+      linear-gradient(color-mix(in srgb,var(--vn-night) 45%,transparent),transparent 17%),
+      linear-gradient(90deg,var(--vn-night) 26%,color-mix(in srgb,var(--vn-night) 88%,transparent) 38%,transparent 56%)
+  }
   .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-text{text-align:left;font-weight:500;font-size:clamp(14px,4.1dvh,22px)}
   .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-base .vn-chwrap{
     inset:calc(var(--vn-top) + 58px + var(--vn-sub,0px) + var(--vn-read,0px)) auto var(--vn-ctl) var(--vn-left);width:min(56vw,680px)
   }
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema):has([data-wide-story=bond]) .sl-base .sl-col .sl-reading{width:min(45vw,520px)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema):has([data-wide-story=bond]) .sl-base .vn-chwrap{width:min(45vw,520px)}
   .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls{left:calc(var(--vn-left) - 8px);right:auto;margin:0}
   .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls .sl-progress{display:none}
 
