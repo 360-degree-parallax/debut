@@ -1,6 +1,12 @@
 # DEBUT 오리지널 배경음
 
-## 지금 목록 (2026-12-24, DEC-245 · 250 · 251)
+## 98년식 FM 음원 (2026-12-24, DEC-260) — 지금 소리
+배경음 21곡 · 장면용 편곡 16개 · 징글 14개 · 효과음 52개는 모두 [retro.py](../../../07-ideation/bgm-renewal/retro.py)로 다시 뽑은 FM 합성음이다. 아래 목록의 **악보 · BPM · 길이 · 표본 수 · 음량 · 파일 이름은 그대로**이고 악기 이름만 옛것이다. 옛 PC 사운드 칩의 4연산자 FM과 사각파, 잡음을 흉내 냈고 녹음 음원은 쓰지 않는다. 관객 소리와 감정 보이스는 바꾸지 않았다.
+
+- 다시 뽑기: `BGM_WORK=작업폴더 python3 retro.py song`(곡) · `jingle` · `sfx` · `install`(게임에 넣기). 악보를 고치려면 tracks*.py · jingles.py · sfx*.py를 고친 뒤 다시 뽑는다.
+- 권리: 배경음 · 징글 · 효과음에 외부 음원 없음. 표기할 것은 관객 소리(CC0)뿐이다.
+
+## 목록과 악보 (2026-12-24, DEC-245 · 250 · 251)
 배경음 21곡(졸업곡 1 · 생일곡 4 포함) + 장면용 편곡 16개 + 징글 14개 + 효과음 52개 + 관객 소리 7개. 아래의 옛 기록과 다르면 이 절이 맞다. 옛 배경음 30곡과 옛 징글 14개는 모두 바뀌거나 빠졌다.
 
 악보 · 연주 · 믹싱 원본은 1차 6곡 [tracks.py](../../../07-ideation/bgm-renewal/tracks.py)(타이틀 악보는 같은 폴더 render.py), 2차 10곡 [tracks2.py](../../../07-ideation/bgm-renewal/tracks2.py). 까닭은 [기획](../../../07-ideation/bgm-renewal/README.md). 모두 −17.2 LUFS, ogg Opus 96 kbps + mp3 128 kbps, 전체 구간 반복. 원본과 ogg는 44.1 kHz 표본 수가 같다.
@@ -48,7 +54,7 @@ small · mid · big(공연장 크기) · win(1위 순간) · call(앙코르 박�
 ### 장면마다 어느 곡인가
 기본 상황은 `src/ui/bgm.ts` `situationOf`, 전체 화면 장면은 `data/bgm.json` `scenes`(자리표). 까닭은 [기획 §6-1](../../../07-ideation/bgm-renewal/README.md).
 
-권리: Salamander V3 = CC BY 3.0(Alexander Holm, 표기 필수). [Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) · [Spanish Classical Guitar](http://freepats.zenvoid.org/Guitar/acoustic-guitar.html) · [VSCO 2 CE](https://versilian-studios.com/vsco-community/) · [Finger Bass YR](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html) · [Electric Guitar FSBS](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) · [Synthesizer Percussion](https://freepats.zenvoid.org/Percussion/electric-percussion.html) = CC0. 게임 안 고지는 설정 「음악 제작진과 라이선스」.
+권리(DEC-260 전까지의 소리, 지금은 해당 없음): Salamander V3 = CC BY 3.0(Alexander Holm, 표기 필수). [Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) · [Spanish Classical Guitar](http://freepats.zenvoid.org/Guitar/acoustic-guitar.html) · [VSCO 2 CE](https://versilian-studios.com/vsco-community/) · [Finger Bass YR](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html) · [Electric Guitar FSBS](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) · [Synthesizer Percussion](https://freepats.zenvoid.org/Percussion/electric-percussion.html) = CC0. 
 
 뺀 곡 14개: rival-stage · busking · cafe-jazz · strategy · empty-hall · encore · morning-studio · bench-bossa · stair-comedy · deadline · late-message · rainy-dorm · rooftop-sunset · first-audition(git 기록에 있음).
 
