@@ -28,7 +28,7 @@ try{
     return s;
   };
   const many=['d1.pro-a','d1.door','d1.call','d1.meet','d2.office','d2.practice','d3.files','d4.pulse','d5.fan'].map((id,i)=>({id,day:i*3}));
-  saves={first:serialize(make([{id:'d1.pro-a',day:0},{id:'d1.pro-b',day:0}],3)),weeks:serialize(make(many,33))};
+  saves={first:serialize(make([{id:'d1.pro-a',day:0},{id:'d1.pro-b',day:0}],3)),weeks:serialize(make(many,32))};
 }finally{await ssr.close()}
 
 const server=await createServer({server:{host:'127.0.0.1',port:5197}});
