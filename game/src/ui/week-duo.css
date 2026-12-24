@@ -5,6 +5,11 @@
 .wl-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .wl-art{position:absolute;top:0;left:calc(50% - 496.5 * var(--u));width:calc(993 * var(--u));height:calc(496.5 * var(--u));background-size:100% 100%}
 .wl-veil{position:absolute;inset:0;background:linear-gradient(#120c24e6,#120c2466 12%,transparent 24%,transparent 40%,#120c24e6 66%,#120c24 90%)}
+/* DEC-266 새 그림: 연습실 배경 위에 한 명씩. 아래쪽 어둠은 사람 위에 한 겹 더 */
+.wl-room{position:absolute;inset:0;background-size:cover;background-position:50% 40%}
+.wl-man{position:absolute;left:calc(50% + (var(--x) - 496.5) * var(--u));width:auto;max-width:none}
+.wl-man.old{-webkit-mask-image:linear-gradient(#000 82%,transparent 97%);mask-image:linear-gradient(#000 82%,transparent 97%)}
+.wl-floor{position:absolute;inset:0;background:linear-gradient(transparent 52%,#120c24b0 68%,#120c24 92%)}
 .wl-solo{position:absolute;left:calc(50% + (var(--x) - 496.5) * var(--u));top:calc(110 * var(--u));transform:translateX(-50%)}
 .wl-solo>.wl-face{--s:calc(86 * var(--u))}
 .wl-face{display:inline-block;flex:none;width:var(--s,32px);height:var(--s,32px);border-radius:50%;background-color:var(--c);background-size:cover;background-position:50% 8%}

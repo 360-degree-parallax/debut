@@ -105,7 +105,7 @@ export function TeamRelMap({ s, nav, openCompany }: { s: GameState; nav: TeamNav
         {map.nodes.map((n, i) => (
           <button key={n.id} class={'t1-node' + (focus && focus !== n.id ? ' dim' : '')} style={{ left: p[i]!.x + '%', top: p[i]!.y + '%', '--c': n.color } as never}
             aria-pressed={focus === n.id} aria-label={fill(RELMAP_TEXT.linesOf!, { name: n.name })} onClick={() => setFocus(focus === n.id ? null : n.id)}>
-            <span class="t1-orb"><img {...memberImg(portraitUrl(cardArt(n.id)), 'face')} alt="" /></span><span class="t1-fname">{n.name}</span>
+            <span class="t1-orb"><img {...memberImg(portraitUrl(cardArt(n.id)), 'face', { screen: 'team' })} alt="" /></span><span class="t1-fname">{n.name}</span>
           </button>
         ))}
       </section>
@@ -163,7 +163,7 @@ export function TeamPair({ s, id, openWeek }: { s: GameState; id: string; openWe
   const pictures = new Map(shared.length ? roadCards(s).map((c) => [c.id, c.image]) : []);
   const sc = sel ? tutScene(sel) : null;
   const canPlan = available(s, R) && s.day % 7 < 5 && !personalDay(s) && !firstWeekend(s);
-  const face = (x: string) => <span class="t1-orb small" style={tone(x)}><img {...memberImg(portraitUrl(cardArt(x)), 'face')} alt={nameOf(s, x)} /></span>;
+  const face = (x: string) => <span class="t1-orb small" style={tone(x)}><img {...memberImg(portraitUrl(cardArt(x)), 'face', { screen: 'team' })} alt={nameOf(s, x)} /></span>;
   return <div class="t1-pair">
     <div class="t1-pairart" style={art ? { backgroundImage: 'url(' + portraitUrl(art) + ')' } : undefined}>
       {!art && <>{face(a)}{face(b)}</>}
@@ -192,7 +192,7 @@ export function TeamMgr({ s, id, nav }: { s: GameState; id: string; nav: TeamNav
   if (!d) return null;
   const rel = memberRel(s, id);
   return <div class="t1-pair">
-    <div class="t1-pairart face" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')', ...memberBg(asMember(bigArt(id)), 'chest') }} />
+    <div class="t1-pairart face" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')', ...memberBg(asMember(bigArt(id), 'team'), 'chest', { screen: 'team' }) }} />
     <div class="t1-scroll nb-body" data-scroll="mgr">
       <h2>{d.title}</h2>
       <p class="t1-bigstage solo">{d.label ?? RELMAP_TEXT.noStage}</p>

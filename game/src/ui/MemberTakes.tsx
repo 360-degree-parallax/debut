@@ -1,4 +1,4 @@
-import { memberImg } from './member-art';
+import { memberImg, useMemberScreen } from './member-art';
 import {careerCalendar,dayLabel as day} from '../core/calendar';
 import { Film } from './AssetMotion';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -35,7 +35,8 @@ function Bar({value}:{value:number}){
 }
 function Portrait({m}:{m:Member}) {
   const path=bustArt(m.id);
-  return story(m.id)?<img class="ft-bust" alt="" {...memberImg(portraitUrl(path), 'chest')}/>:<MemberFace id={m.id} size={100}/>;
+  const screen=useMemberScreen();
+  return story(m.id)?<img class="ft-bust" alt="" {...memberImg(portraitUrl(path), 'chest', { screen })}/>:<MemberFace id={m.id} size={100}/>;
 }
 
 export function TakeReplay({m,p,first,photo=false}:{m:Member;p:Promotion;first:boolean;photo?:boolean}) {
@@ -104,6 +105,7 @@ function Records({s,m}:{s:GameState;m:Member}){
 
 type Props={s:GameState;m:Member;pick:(id:string)=>void;back:(skill?:SkillId)=>void;note:(id:string)=>void;home:()=>void;initial?:Page};
 export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
+  const screen=useMemberScreen();
   const [page,select]=useState<Page>(initial);
   const [growth,toggle]=useState(false);
   const [skill,setSkill]=useState<SkillId|null>(null);
@@ -139,7 +141,7 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
             {page==='강점'?<><small>특기</small><b>{profile?.specialty??'기록 전'}</b><Portrait m={m}/></>:
               <><small>{up?'등급 상승':compare&&focus.gain>0?'가장 많이 오른 실력':'가장 높은 실력'}</small>
                 <b>{SKILL_LABEL[focus.id]}　{up?focus.old.grade+' → '+focus.grade:compare&&focus.gain>0?'+'+focus.gain+'점':focus.grade+'　'+focus.score}</b>
-                <img class="ft-body" {...memberImg(portraitUrl(standArt(m.id)), 'arms')} alt=""/></>}
+                <img class="ft-body" {...memberImg(portraitUrl(standArt(m.id)), 'arms', { screen })} alt=""/></>}
           </div>}
         {page==='실력'&&!showGrowth&&<div class="tm-states ft-states">{bars.map(v=><span key={v.label} class={v.pct<R.notebook.lowBar?'warn':''}>{v.label}<b>{Math.round(v.pct)}</b><Bar value={v.pct}/></span>)}</div>}
         {low&&!showGrowth&&<button class="ft-row ft-warn" onClick={home}>{m.name.slice(1)}의 {low.label}이 낮아요<small>오늘 일정　›</small></button>}
