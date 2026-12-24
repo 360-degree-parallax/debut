@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐 (화면은 옛 그림 그대로)**　·　반신 0 / 141　·　장면 0 / 306
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week　·　반신 4 / 141　·　장면 0 / 306
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -14,7 +14,7 @@
 
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
-| A0 | 1 | 기본 | ⬜ `T01-base-A0.png` | ⬜ `T01-practice-A0.png` | ⬜ `T01-home-A0.png` |
+| A0 | 1 | 기본 | ✅ `T01-base-A0.png` | ⬜ `T01-practice-A0.png` | ⬜ `T01-home-A0.png` |
 | A1 | 1 | 웃음 | ⬜ `T01-base-A1.png` | ⬜ `T01-practice-A1.png` | ⬜ `T01-home-A1.png` |
 | A2 | 1 | 활짝 웃음 | ⬜ `T01-base-A2.png` | ⬜ `T01-practice-A2.png` | ⬜ `T01-home-A2.png` |
 | A3 | 1 | 수줍음 | ⬜ `T01-base-A3.png` | ⬜ `T01-practice-A3.png` | ⬜ `T01-home-A3.png` |
@@ -30,7 +30,7 @@
 
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
-| A0 | 1 | 기본 | ⬜ `T02-base-A0.png` | ⬜ `T02-practice-A0.png` | ⬜ `T02-home-A0.png` |
+| A0 | 1 | 기본 | ✅ `T02-base-A0.png` | ⬜ `T02-practice-A0.png` | ⬜ `T02-home-A0.png` |
 | A1 | 1 | 웃음 | ⬜ `T02-base-A1.png` | ⬜ `T02-practice-A1.png` | ⬜ `T02-home-A1.png` |
 | A2 | 1 | 활짝 웃음 | ⬜ `T02-base-A2.png` | ⬜ `T02-practice-A2.png` | ⬜ `T02-home-A2.png` |
 | A3 | 1 | 수줍음 | ⬜ `T02-base-A3.png` | ⬜ `T02-practice-A3.png` | ⬜ `T02-home-A3.png` |
@@ -47,7 +47,7 @@
 
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
-| A0 | 1 | 기본 | ⬜ `T03-base-A0.png` | ⬜ `T03-practice-A0.png` | ⬜ `T03-home-A0.png` |
+| A0 | 1 | 기본 | ✅ `T03-base-A0.png` | ⬜ `T03-practice-A0.png` | ⬜ `T03-home-A0.png` |
 | A1 | 1 | 웃음 | ⬜ `T03-base-A1.png` | ⬜ `T03-practice-A1.png` | ⬜ `T03-home-A1.png` |
 | A2 | 1 | 활짝 웃음 | ⬜ `T03-base-A2.png` | ⬜ `T03-practice-A2.png` | ⬜ `T03-home-A2.png` |
 | A3 | 1 | 수줍음 | ⬜ `T03-base-A3.png` | ⬜ `T03-practice-A3.png` | ⬜ `T03-home-A3.png` |
@@ -64,7 +64,7 @@
 
 | 칸 | 순서 | 표정 | 처음 옷 | 연습복 | 집 옷 |
 |---|---|---|---|---|---|
-| A0 | 1 | 기본 | ⬜ `T20-base-A0.png` | ⬜ `T20-practice-A0.png` | ⬜ `T20-home-A0.png` |
+| A0 | 1 | 기본 | ✅ `T20-base-A0.png` | ⬜ `T20-practice-A0.png` | ⬜ `T20-home-A0.png` |
 | A1 | 1 | 웃음 | ⬜ `T20-base-A1.png` | ⬜ `T20-practice-A1.png` | ⬜ `T20-home-A1.png` |
 | A2 | 1 | 활짝 웃음 | ⬜ `T20-base-A2.png` | ⬜ `T20-practice-A2.png` | ⬜ `T20-home-A2.png` |
 | A3 | 1 | 수줍음 | ⬜ `T20-base-A3.png` | ⬜ `T20-practice-A3.png` | ⬜ `T20-home-A3.png` |

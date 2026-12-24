@@ -4,7 +4,7 @@ import data from '../data/member-art.json';
 import { newStoryGame } from '../src/game';
 import { portraitUrl } from '../src/ui/Face';
 import { byeArt } from '../src/ui/FridayBye';
-import { CUTS, cutBox, faceFile, forceMemberArt, geomOf, halfFile, memberArtOn, memberBg, memberImg, memberPath, parseMember, pickMember, type CutName } from '../src/ui/member-art';
+import { CUTS, cutBox, faceFile, forceMemberArt, geomOf, halfFile, memberArtOn, memberBg, memberImg, memberPath, memberSwap, parseMember, pickMember, standing, type ArtScreen, type CutName } from '../src/ui/member-art';
 import { bustArt, faceArt, standArt } from '../src/ui/new-art';
 import { bigArt, bigLayers, bigLook, cardArt } from '../src/ui/team-view';
 import { lineBust } from '../src/ui/vn-expression';
@@ -101,6 +101,56 @@ describe('켜짐: 옛 그림이 섞이지 않음', () => {
       const b = cutBox(geomOf(id, 'base', 'A0'), cut, aspect);
       for (const v of [b.size, b.x, b.y]) expect(Number.isFinite(v)).toBe(true);
     }
+  });
+});
+
+describe('화면별 먼저 켜기 (DEC-266)', () => {
+  const SCREENS: ArtScreen[] = ['home', 'team', 'week'];
+  it('데이터: on은 꺼진 채 세 화면만', () => {
+    expect(data.on).toBe(false);
+    expect(data.screens).toEqual(SCREENS);
+    for (const s of SCREENS) expect(memberArtOn(s)).toBe(true);
+    expect(memberArtOn()).toBe(false);
+  });
+  it('네 명의 반신 · 작은 얼굴 파일이 있음', () => {
+    const have = Object.keys(import.meta.glob('../public/roster/pixel/member/*.webp')).map((f) => f.split('/').at(-1));
+    for (const id of IDS) for (const f of [halfFile(id, 'base', 'A0'), faceFile(id, 'base', 'A0')]) expect(have).toContain(f.split('/').at(-1));
+  });
+  it('화면을 넘기면 처음 옷은 새 그림, 화면이 없으면 그대로(LINK · 이야기)', () => {
+    for (const id of IDS) for (const p of [`roster/pixel/vn-1221/${id}.png`, `roster/pixel/portrait/${id}.webp`, `roster/pixel/vn-v21/${CODE[id]}-B1.webp`]) {
+      expect(memberPath(p)).toBe(p);
+      expect(memberSwap(p)).toBe(p);
+      expect(memberImg(p, 'chest')).toEqual({ src: p });
+      expect(memberBg(p, 'face')).toEqual({});
+      for (const screen of SCREENS) {
+        expect(memberPath(p, false, undefined, screen)).toBe(halfFile(id, 'base', 'A0'));
+        expect(memberPath(p, true, undefined, screen)).toBe(faceFile(id, 'base', 'A0'));
+        expect(String(memberBg(p, 'face', { screen }).backgroundImage)).toContain(faceFile(id, 'base', 'A0'));
+      }
+    }
+  });
+  it('새 그림이 없는 옷은 지금 그 옷 그림', () => {
+    for (const id of IDS) for (const o of ['practice', 'home']) {
+      const p = `roster/pixel/vn-wear/${id}-${o}-A0.webp`;
+      for (const screen of SCREENS) {
+        expect(memberPath(p, false, undefined, screen)).toBe(p);
+        expect(memberBg(p, 'face', { screen })).toEqual({});
+        expect(standing(p, screen)).toMatchObject({ src: p, fresh: false });
+      }
+    }
+  });
+  it('TEAM의 사진 자리는 화면을 넘길 때만 새 기본 그림', () => {
+    expect(asMember('art/link-live/T01.webp')).toBe('art/link-live/T01.webp');
+    expect(asMember('art/link-live/T01.webp', 'team')).toBe('roster/pixel/vn-1221/T01.png');
+  });
+  it('세워 그릴 때의 얼굴 자리, 첫 팀 밖 · 작은 얼굴은 없음', () => {
+    for (const id of IDS) expect(standing(`roster/pixel/vn-1221/${id}.png`, 'home')).toMatchObject({ fresh: true, src: halfFile(id, 'base', 'A0'), g: geomOf(id, 'base', 'A0') });
+    expect(standing('roster/pixel/vn-1221/ceo.png', 'home')).toBeNull();
+    expect(standing('roster/pixel/portrait/T01.webp', 'home')).toBeNull();
+  });
+  it('시험 스위치를 끄면 화면 목록도 꺼짐', () => {
+    forceMemberArt(false);
+    for (const s of SCREENS) expect(memberArtOn(s)).toBe(false);
   });
 });
 

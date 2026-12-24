@@ -4,6 +4,7 @@
   python3 tools/member-art.py --check            # 빠진 그림 · 크기 · 투명 배경 · 얼굴 위치 · 이름을 표로
   python3 tools/member-art.py --map              # game/docs/assets/member-art-map.md 다시 만듦
   python3 tools/member-art.py --apply            # 게임용 webp를 만들어 넣고 스위치를 켬(순서 1 · 장면이 다 차야 함)
+  python3 tools/member-art.py --screens home,team,week  # webp를 만들고 그 화면만 먼저 켬(on은 그대로, DEC-266)
   python3 tools/member-art.py --apply --partial  # 시험용: 있는 것만으로 켬
   python3 tools/member-art.py --apply --keep-scenes  # 장면 그림은 옛것인 채로 상반신만 켬
   python3 tools/member-art.py --off              # 되돌림(스위치 끔 · 만든 파일 지움 · 장면 그림 복원)
@@ -27,7 +28,9 @@ HALF, SCENES, BACKUP = NEXT / 'half', NEXT / 'scenes', NEXT / 'backup'
 PUB = GAME / 'public'
 OUT = PUB / 'roster' / 'pixel' / 'member'
 DOC = GAME / 'docs' / 'assets' / 'member-art-map.md'
-HALF_Q, HALF_ALPHA_Q, FACE_Q, FACE_PX = 82, 90, 80, 256
+# 흰 외곽선이 번지지 않게 손실을 아주 작게(투명값은 그대로)
+HALF_Q, HALF_ALPHA_Q, FACE_Q, FACE_PX = 96, 100, 92, 256
+SCREENS = ('home', 'team', 'week')
 NAME = re.compile(r'^(T01|T02|T03|T20)-(base|practice|home)-([A-C]\d)\.png$')
 
 
@@ -155,7 +158,7 @@ def make_map(cfg):
     n_done = sum(key(*k) in have for k in wanted(cfg))
     L = ['<!-- 생성 파일: game/tools/member-art.py --map 이 data/member-art.json에서 만듦. 직접 고치지 않음. -->', '',
          '# 멤버 새 그림 지도 (DEC-253)', '',
-         f"스위치: **{'켜짐' if cfg['on'] else '꺼짐 (화면은 옛 그림 그대로)'}**　·　반신 {n_done} / {len(wanted(cfg))}　·　장면 {sum(have_scene(x['file']) for x in cfg['scenes'])} / {len(cfg['scenes'])}",
+         f"스위치: **{'켜짐' if cfg['on'] else '꺼짐' + (' (화면은 옛 그림 그대로)' if not cfg['screens'] else '')}**　·　먼저 켠 화면: {' · '.join(cfg['screens']) or '없음'}　·　반신 {n_done} / {len(wanted(cfg))}　·　장면 {sum(have_scene(x['file']) for x in cfg['scenes'])} / {len(cfg['scenes'])}",
          '', '- 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)',
          '- 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`', '- 순서: 1 → 2 → 3. 순서 1이 다 차고 장면이 다 차야 `--apply`가 켬.', '',
          '## 그릴 목록(반신)', '']
@@ -223,6 +226,42 @@ def restore_scenes():
     return n
 
 
+def build_halves(cfg):
+    """half/의 원본을 게임용 반신 + 작은 얼굴 webp로."""
+    shutil.rmtree(OUT, ignore_errors=True)
+    OUT.mkdir(parents=True)
+    total = 0
+    for name in sorted(have_halves()):
+        who, outfit, slot = NAME.match(name + '.png').groups()
+        if slot not in slots_of(cfg, who):
+            continue
+        with Image.open(HALF / f'{name}.png') as src:
+            im = src.convert('RGBA')
+        im.save(OUT / f'{name}.webp', 'WEBP', quality=HALF_Q, alpha_quality=HALF_ALPHA_Q, use_sharp_yuv=True, method=6)
+        face_crop(cfg, im, geom(cfg, who, outfit, slot)).save(OUT / f'{name}.face.webp', 'WEBP', quality=FACE_Q, alpha_quality=HALF_ALPHA_Q, use_sharp_yuv=True, method=6)
+        total += 1
+    return total
+
+
+def set_screens(screens):
+    text = DATA.read_text(encoding='utf-8')
+    new, n = re.subn(r'"screens": \[[^\]]*\]', '"screens": [' + ', '.join(f'"{s}"' for s in screens) + ']', text, count=1)
+    if n != 1:
+        raise SystemExit('data/member-art.json에서 "screens" 줄을 못 찾음')
+    DATA.write_text(new, encoding='utf-8')
+
+
+def put_screens(cfg, screens):
+    bad = [s for s in screens if s not in SCREENS]
+    if bad or not have_halves():
+        print('멈춤: ' + (f'모르는 화면 {bad}' if bad else '반신 그림이 하나도 없음'))
+        return 1
+    total = build_halves(cfg)
+    set_screens(screens)
+    print(f'넣었음: 반신 {total}장 · 켠 화면 {", ".join(screens)}(on은 그대로). 되돌리기: --off')
+    return 0
+
+
 def apply(cfg, partial, keep_scenes):
     problems, miss1, miss_scenes = check(cfg, quiet=True)
     stop = []
@@ -237,18 +276,7 @@ def apply(cfg, partial, keep_scenes):
     if stop:
         print('멈춤: ' + ' · '.join(stop))
         return 1
-    shutil.rmtree(OUT, ignore_errors=True)
-    OUT.mkdir(parents=True)
-    total = 0
-    for name in sorted(have_halves()):
-        who, outfit, slot = NAME.match(name + '.png').groups()
-        if slot not in slots_of(cfg, who):
-            continue
-        with Image.open(HALF / f'{name}.png') as src:
-            im = src.convert('RGBA')
-        im.save(OUT / f'{name}.webp', 'WEBP', quality=HALF_Q, alpha_quality=HALF_ALPHA_Q, method=6)
-        face_crop(cfg, im, geom(cfg, who, outfit, slot)).save(OUT / f'{name}.face.webp', 'WEBP', quality=FACE_Q, alpha_quality=HALF_ALPHA_Q, method=6)
-        total += 1
+    total = build_halves(cfg)
     scenes = [x['file'] for x in cfg['scenes'] if have_scene(x['file'])]
     for f in scenes:
         put_scene(f)
@@ -263,6 +291,7 @@ def apply(cfg, partial, keep_scenes):
 
 def off():
     set_switch(False)
+    set_screens([])
     shutil.rmtree(OUT, ignore_errors=True)
     n = restore_scenes()
     print(f'껐음: 새 반신 파일 지움 · 장면 그림 {n}개 복원')
@@ -276,6 +305,12 @@ def main(argv):
     if '--map' in argv:
         make_map(cfg)
         return 0
+    if '--screens' in argv:
+        rest = argv[argv.index('--screens') + 1:]
+        r = put_screens(cfg, [s for s in (rest[0] if rest else '').split(',') if s])
+        if r == 0:
+            make_map(load())
+        return r
     if '--apply' in argv:
         r = apply(cfg, '--partial' in argv, '--keep-scenes' in argv)
         if r == 0:
