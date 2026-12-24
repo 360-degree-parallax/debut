@@ -7096,6 +7096,7 @@
    "cardTalk": "1:1 대화",
    "cardGoTalk": "대화하기",
    "cardContact": "{이름}의 연락처",
+   "cardTitle": "{이름}의 연락처 속 나",
    "cardStages": "이름이 바뀌어 온 단계",
    "cardProfile": "프로필 보기",
    "cardClose": "닫기",

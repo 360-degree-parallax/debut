@@ -29,6 +29,7 @@ import {blockGaps,WEEKDAYS} from '../core/week-blocks';
 
 import {hasArt} from '../art';
 import {portraitUrl} from './Face';
+import {PxFace} from './pixel';
 import type {GameState} from '../core/model';
 import {jobName as title,dayJobs,timetable,replaceJob,type Half} from '../core/week-grid';
 import {studioDay,issue,participants,route,dilemma,firstJoint,ST,weeklyPrograms,type Job,type StudioState} from '../core/studio';
@@ -163,7 +164,7 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
           aria-label={'DAY '+(w.week*7+day+1)+' '+labels[half]+' '+(label||'일정 추가')}
           onClick={()=>items.length>1?openSlots({day,half}):edit(day,half,row?.index??-1,j)}>
           {protectedSlot&&<small class="wa-lock">{done?'완료':'고정'}</small>}
-          {label?<><strong>{label}</strong>{j&&<span class="wa-person">{single&&<img width="18" height="18" alt="" src={portraitUrl('roster/pixel/portrait/'+single.id+'.webp')}/>} {ids.length===s.members.length?'단체':single?.name??(ids.length?ids.length+'명':'매니저')}</span>}</>:<span class="wa-plus">＋</span>}
+          {label?<><strong>{label}</strong>{j&&<span class="wa-person">{single&&<PxFace id={single.id}/>} {ids.length===s.members.length?'단체':single?.name??(ids.length?ids.length+'명':'매니저')}</span>}</>:<span class="wa-plus">＋</span>}
          </button>
       }}/>;
   }

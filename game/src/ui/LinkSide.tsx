@@ -9,14 +9,17 @@ import { goodBit } from '../core/link-fx';
 import type { GameState } from '../core/model';
 import { R } from '../game';
 import { bigArt } from './team-view';
-import { portraitUrl } from './Face';
+import { cssUrl, portraitUrl } from './Face';
 import { OFFICE_BG } from './new-art';
 import { linkContact } from './link-contacts';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
 
 /** 방 얼굴 그림. 전용 원화가 있는 첫 팀은 원화, 나머지는 초상(TEAM과 같은 고르기). */
-export const faceArt = (id: string) => asMember(bigArt(id));
+export const faceArt = (id: string) => asMember(bigArt(id), 'link');
+/** LINK의 첫 팀 얼굴 뒤에 까는 장소 그림(DEC-264 · game/docs/assets/member-art-map.md). 앨범에 아직 없는 컷은 쓰지 않음. */
+const PLACES: Record<string, string> = { T01: 'practice-room', T02: 'recording-booth', T03: 'dorm-rooftop', T20: 'backstage' };
+export const placeStyle = (id: string): Record<string, string> => (PLACES[id] ? { '--lk-place': cssUrl(`scene/portrait/${PLACES[id]}.webp`) } : {});
 const LABEL = { c: REL_LABEL.chemi, r: REL_LABEL.rapport, g: REL_LABEL.guard, s: '체력', m: '의욕', n: '멘탈' } as const;
 const GAUGE = ['c', 'r', 'g', 's'] as const;
 
@@ -34,10 +37,11 @@ export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; 
   const side = bits.filter((b) => b.k === 'm' || b.k === 'n');
   const ceo = id === 'ceo' && !quad; // 대표 방: 멤버 방과 같은 크기의 왼쪽 그림(사무실 + 상반신)
   return (
-    <div class={'lkx-side' + (m ? '' : ceo ? ' ceo' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6' } as Record<string, string>}>
-      {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} {...memberImg(portraitUrl(faceArt(x.id)), 'face')} alt="" decoding="async" />)}</div>
+    <div class={'lkx-side' + (m ? '' : ceo ? ' ceo' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6', ...placeStyle(id) } as Record<string, string>}>
+      {m && !quad && PLACES[id] && <i class="lkx-facebg" aria-hidden="true" />}
+      {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} {...memberImg(portraitUrl(faceArt(x.id)), 'face', { screen: 'link' })} alt="" decoding="async" />)}</div>
         : ceo ? <div class="lkx-face lkx-office"><img class="bg" src={portraitUrl(OFFICE_BG)} alt="" decoding="async" /><img class="who" {...ceoImg('talk', 1.28)} alt="" /></div>
-        : art && <img class="lkx-face" {...memberImg(portraitUrl(art), 'chest', { aspect: 0.7 })} alt="" decoding="async" />}
+        : art && <img class="lkx-face" {...memberImg(portraitUrl(art), 'close', { aspect: 1.1, screen: 'link' })} alt="" decoding="async" />}
       <div class="lkx-info">
         <h2>
           {m && openCard ? <button type="button" class="lkx-name" data-lk-open-card={id} onClick={openCard} aria-label={`${name} 프로필 카드`}>{name}</button> : <span class="lkx-name">{name}</span>}
@@ -72,7 +76,6 @@ export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: 
   return (
     <p class={'lkx-mark' + (good ? ' up' : ' down') + (live ? ' live' : '')} data-lk-mark={good ? 'up' : 'down'}>
       <span class="lkx-react">
-        <Pfp link who={who} size={20} />
         <i aria-label={good ? '좋아하는 반응' : '아쉬운 반응'} role="img">{good ? '♥' : '…'}</i>
       </span>
       {numbers && bits.length > 0 && <span class="lkx-delta">{bits.map((b, i) => <b key={i} class={goodBit(b) ? 'up' : 'down'}>{text(b)}</b>)}</span>}
@@ -84,7 +87,7 @@ export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: 
 export function StageUp({ s, up, bits, close }: { s: GameState; up: NonNullable<LineFx['up']>; bits: LineFx['bits']; close: () => void }) {
   return (
     <button type="button" class="lkx-up" data-lk-up onClick={close} style={{ '--mc': memberColor(up.id)?.bg ?? '#bafffc' } as Record<string, string>}>
-      <img {...memberImg(portraitUrl(faceArt(up.id)), 'chest', { aspect: 1 })} alt="" />
+      <img {...memberImg(portraitUrl(faceArt(up.id)), 'chest', { aspect: 1, screen: 'link' })} alt="" />
       <span class="lkx-up-text">
         <strong>{roomName(s, up.id)}</strong>
         <span><s>{stageDef(up.from).name}</s> → <b>{stageDef(up.to).name}</b></span>

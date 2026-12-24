@@ -131,8 +131,8 @@ export function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnTy
         <button aria-pressed={exclusive} onClick={()=>setExclusive(true)}>{deal.renewal?'재계약':'전속'}<small><Money v={deal.fee}/></small></button>
       </div> : <small>멤버를 선택하면 단건과 전속 중 고를 수 있어요.</small>)}
     </article>}
-    <p>개인 몫 <Money v={share}/> − 경비 <Money v={offer.cost}/> {offer.expense && ' ('+offer.expense+')'}</p>
-    <p>다음 달 정산에 <Money v={share-offer.cost} sign/> 반영 · 이월액과 공제에 따라 입금액은 달라져요.</p>
+    <p>멤버 배분액 <Money v={share}/> − 경비 <Money v={offer.cost}/> {offer.expense && ' ('+offer.expense+')'}</p>
+    <p>다음 달 정산 반영액 <Money v={share-offer.cost} sign/> · 이월액과 공제에 따라 실입금액은 달라질 수 있어요.</p>
   </>;
   return <section class="rv-panel" aria-label="다음 달 개인 활동">
     <div class="rv-head"><b>{renew?'의류 전속 재계약 제안':brief.repeat?'재섭외':extra?'추가 섭외':'다음 달 개인 활동'}</b><small>{booked?'확정':'선택 사항'}</small></div>
@@ -160,7 +160,7 @@ export function OfferCard({s,rep,run,offer,extra}:ProjectProps & {offer:ReturnTy
         </div>}
       </details>}
     </> : <>
-      <b>참여일 선택</b><p class="hint">확정하면 해당 주 일정표에 개인 일정으로 표시돼요.</p>
+      <b>참여일 선택</b><p class="hint">확정하면 주간 일정표에 추가돼요. 확정 후에는 참여 멤버와 날짜를 바꿀 수 없어요.</p>
       <div class="rv-dates">{dates.map(d=><button key={d} disabled={taken===d||past(d)} aria-pressed={d===day} onClick={()=>setDay(d)}>{dateLabel(d)}{(taken===d||past(d)) && ' · 마감'}</button>)}</div>
       <b>누구에게 맡길까요?</b>
       <div class="rv-project">{s.members.map(m=>{

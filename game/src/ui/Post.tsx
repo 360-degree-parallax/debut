@@ -20,12 +20,22 @@ import { postChecks as checks, pending, stories } from '../core/personal-pulse';
 import { decidePersonal } from '../core/feed';
 import { question, questionId, planOf, workAction, workLine } from '../core/call-work';
 import { LinkMailPrompt } from './LinkShare';
-import { Pfp } from './Pfp';
+import { PxFace, dotTile } from './pixel';
 import { portraitUrl } from './Face';
 import { M, OfferThread, daysLeft, fill, tone } from './post-thread';
 import './post.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
+// 큰 그림 가장자리: 점이 촘촘해지며 바탕으로 사라짐(DEC-267). 무늬는 한 번만 만듦
+const NIGHT = '#150d28';
+const FADES = {
+  '--mx-fade-l': dotTile(28, 4, NIGHT, (x) => (28 - x) / 28),
+  '--mx-fade-r': dotTile(36, 4, NIGHT, (x) => (x + 1) / 36),
+  '--mx-fade-t': dotTile(4, 26, NIGHT, (_, y) => 1.1 - y / 24),
+};
+/** 보낸 이 네모 칸: 첫 팀은 SD 얼굴, 그 밖은 글자. */
+const Sender = ({ row }: { row: Pick<PostRow, 'face' | 'senderName'> }) => row.face ? <PxFace id={row.face} />
+  : <i class="mx-av" aria-hidden="true" style={{ '--c': tone(row.senderName) }}>{row.senderName.slice(0, 1)}</i>;
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 /** 하단 POST 탭 배지: 회신 필요 = 행동 숫자, 아니면 안 읽은 점(같은 제안은 한 번만). */
 export { postTabBadge } from './badges';
@@ -85,14 +95,14 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
   const art = mailArt(s, current);
 
   return (
-    <section class="pane pane-news post mx" data-post="list">
-      <img class="mx-art" key={art} src={portraitUrl(art)} alt="" />
+    <section class="pane pane-news post mx" data-post="list" style={FADES}>
+      <img class="mx-art" key={art} src={portraitUrl(art)} data-art={art.slice(art.lastIndexOf('/') + 1).replace('.webp', '')} alt="" />
       {current && (stamp === current.id || d?.state === 'booked') && <strong class="mx-stamp" aria-hidden="true">{M.stamp}</strong>}
       <header class="po-top">
         <h1>{PT.top.title}</h1><span>{fill(M.count, { n: String(rows.length) })}</span>
         {answerable && <span class="mx-acts">
-          <button type="button" data-mx-later onClick={() => reply('hold')}>{M.later}</button>
-          <button type="button" data-mx-decline onClick={() => reply('decline')}>{sure === d.uid ? M.declineAgain : M.decline}</button>
+          <button type="button" class="px-btn" data-mx-later onClick={() => reply('hold')}>{M.later}</button>
+          <button type="button" class="px-btn-no" data-mx-decline onClick={() => reply('decline')}>{sure === d.uid ? M.declineAgain : M.decline}</button>
         </span>}
       </header>
       <ul class="po-list">
@@ -101,7 +111,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
           const due = r.bucket === 'need' && r.deadline !== null ? daysLeft(s, Math.floor(r.deadline / 1440)) : (PT.state as Record<string, string>)[r.state];
           return <li key={r.id}>
             <button type="button" class="po-row" aria-current={current?.id === r.id} data-state={r.state} data-unread={r.unread ? 'yes' : undefined} data-case={r.id} onClick={() => open(r)}>
-              {r.face ? <Pfp who={r.face} size={36} /> : <i class="mx-av" aria-hidden="true" style={{ '--c': tone(r.senderName) }}>{r.senderName.slice(0, 1)}</i>}
+              <Sender row={r} />
               <span class="po-main"><span class="po-sub">{r.senderName}</span><b>{r.title}</b><span class="po-tag" data-state={r.state}>{due}</span></span>
               {r.unread && <i class="po-dot" role="img" aria-label={PT.row.unread} />}
             </button>
@@ -115,14 +125,14 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
               <small>남도하　/　촬영 질문지</small><h3>{workLine(s, w)}</h3>
               <p>수신 · 방송 작가</p><p>질문지 마지막 장에 있는 팀 소개를 도하의 재연 앞으로 옮길 수 있을까요?</p>
               {planOf(s, w) === 'draft' && <p>통화 당일에 질문지 편성이 마감돼요. 이후에는 현장에서 소개 순서를 조율할 수 있어요.</p>}
-              {planOf(s, w) === 'sent' && <p>내일 회신이 도착해요.</p>}
+              {planOf(s, w) === 'sent' && <p>내일 답장이 올 예정이에요.</p>}
               {planOf(s, w) === 'first' && <p>변경 확정 · 단체 인사 → 도하 재연</p>}
               {planOf(s, w) === 'relay' && <p>도하 재연 → 멤버 소개</p>}
               {planOf(s, w) === 'draft' && <button type="button" class="mx-go ph-post" onClick={() => run((x) => workAction(x, 'send'))}>요청 보내기</button>}
               {planOf(s, w) === 'declined' && <button type="button" class="mx-go ph-post" onClick={() => run((x) => workAction(x, 'relay'))}>도하에게 현장 소개 맡기기</button>}
             </div></article>
           : current.kind === 'casting' ? <CastingMail key={current.id} s={s} run={run} row={current} />
-          : <article class="mx-card" key={current.id}><header class="mx-head"><span><h2>{current.title}</h2><small>{fill(M.to, { 이름: current.senderName })}</small></span></header>
+          : <article class="mx-card" key={current.id}><header class="mx-head"><Sender row={current} /><span><h2>{current.title}</h2><small>{fill(M.to, { 이름: current.senderName })}</small></span></header>
               <div class="mx-body"><MailDetail run={run} s={s} row={current} item={item} /></div></article>}
       </div>
     </section>
@@ -135,7 +145,7 @@ function CastingMail({ s, run, row }: { s: GameState; run: Run; row: PostRow }) 
   const i = Number(row.id.split(':')[2]), offer = mail?.offers[i];
   if (!mail || !offer) return null;
   const lock = s.members.flatMap((m) => { const deal = activeBrand(s, mail.rep.month, m.id); return deal ? [{ m, deal }] : []; });
-  return <article class="mx-card mx-casting"><header class="mx-head"><span><h2>{row.title}</h2><small>{row.senderName}</small></span></header>
+  return <article class="mx-card mx-casting"><header class="mx-head"><Sender row={row} /><span><h2>{row.title}</h2><small>{row.senderName}</small></span></header>
     <div class="mx-body">
       {row.state === 'need' && <p class="mx-due"><b>{SCENES.casting.due.replace('{n}', 'DAY ' + (mail.until + 1))}</b></p>}
       {lock.map(({ m, deal }) => <p key={m.id} class="rv-advice">{m.name} · 의류 전속 {deal.end === mail.rep.month ? '이번 달 만료' : deal.end + '개월 차 말까지'} · 다른 분야는 참여 가능</p>)}

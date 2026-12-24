@@ -106,7 +106,7 @@ describe('켜짐: 옛 그림이 섞이지 않음', () => {
 
 describe('화면별 먼저 켜기 (DEC-266)', () => {
   const SCREENS: ArtScreen[] = ['home', 'team', 'week'];
-  const ALL: ArtScreen[] = [...SCREENS, 'story'];
+  const ALL: ArtScreen[] = [...SCREENS, 'story', 'link'];
   it('데이터: on은 꺼진 채 네 화면만', () => {
     expect(data.on).toBe(false);
     expect(data.screens).toEqual(ALL);
@@ -118,17 +118,30 @@ describe('화면별 먼저 켜기 (DEC-266)', () => {
     for (const id of IDS) for (const f of [halfFile(id, 'base', 'A0'), faceFile(id, 'base', 'A0')]) expect(have).toContain(f.split('/').at(-1));
   });
   it('화면을 넘기면 처음 옷은 새 그림, 화면이 없으면 그대로(LINK)', () => {
-    for (const id of IDS) for (const p of [`roster/pixel/vn-1221/${id}.png`, `roster/pixel/portrait/${id}.webp`, `roster/pixel/vn-v21/${CODE[id]}-B1.webp`]) {
+    for (const id of IDS) for (const p of [`roster/pixel/vn-1221/${id}.png`, `roster/pixel/vn-v21/${CODE[id]}-B1.webp`]) {
       expect(memberPath(p)).toBe(p);
       expect(memberSwap(p)).toBe(p);
       expect(memberImg(p, 'chest')).toEqual({ src: p });
-      expect(memberBg(p, 'face')).toEqual({});
+      expect(memberBg(p, 'chest')).toEqual({});
+      expect(String(memberBg(p, 'face').backgroundImage)).toContain(faceFile(id, 'base', 'A0'));
       for (const screen of SCREENS) {
         expect(memberPath(p, false, undefined, screen)).toBe(halfFile(id, 'base', 'A0'));
         expect(memberPath(p, true, undefined, screen)).toBe(faceFile(id, 'base', 'A0'));
         expect(String(memberBg(p, 'face', { screen }).backgroundImage)).toContain(faceFile(id, 'base', 'A0'));
       }
     }
+  });
+  it('작은 얼굴 칸은 화면과 상관없이 새 얼굴 (DEC-311)', () => {
+    for (const id of IDS) {
+      const p = `roster/pixel/portrait/${id}.webp`, face = faceFile(id, 'base', 'A0');
+      expect(memberSwap(p)).toBe(face);
+      expect(memberImg(p, 'face').src).toBe(face);
+      for (const screen of [undefined, ...SCREENS]) expect(memberPath(p, true, undefined, screen)).toBe(face);
+    }
+    expect(memberSwap('roster/pixel/portrait/T04.webp')).toBe('roster/pixel/portrait/T04.webp');
+    forceMemberArt(false);
+    expect(memberSwap('roster/pixel/portrait/T01.webp')).toBe('roster/pixel/portrait/T01.webp');
+    forceMemberArt(null);
   });
   it('새 그림이 없는 옷은 지금 그 옷 그림', () => {
     for (const id of IDS) for (const o of ['practice', 'home']) {

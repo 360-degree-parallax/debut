@@ -136,6 +136,9 @@ import './home-dark.css';
 import './link-room.css';
 import './invite-talk.css';
 import './link-story.css';
+import './link-px.css';
+import './link-pt.css';
+import './urgent-say.css';
 import './post.css';
 import './night-result.css';
 import './incident-done.css';
@@ -154,4 +157,6 @@ import './vn-pixel.css';
 // HOME 픽셀 재질(DEC-259) — day-arc · sun-home · day-flow · 탭바 규칙을 덮어야 해서 그 뒤
 import './home-px.css';
 import './team-px.css';
+import './week-px.css';
+import './pulse/pulse-px.css';
 import './px-btn.css';

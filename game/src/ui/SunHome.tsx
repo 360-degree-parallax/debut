@@ -20,12 +20,15 @@ import { FaceCrop } from './DayParts';
 import { PxCells, PxFace } from './pixel';
 import { PRACTICE_BG } from './new-art';
 import { Back, Panel, codeArt, roomArt, type Art } from './DayArc';
-import { W, ay, px, py, skyOf, topLine, tx, dome } from './day-arc-view';
+import { H, W, ay, px, pxRoad, py, skyOf, topLine, tx, dome } from './day-arc-view';
+import URGENT from '../../data/home-a.json';
 import { peopleOf, pickArt } from './day-arc-art';
 import { outfitArt } from './wear';
 import { Sheet } from './kit';
 import { requestShell, useShellRequest } from './shell-nav';
 import { urgentLine } from './home-chips';
+import { halfAt, urgentSay, type UrgentSay } from './urgent-say';
+import { ceoImg } from './ceo-art';
 import { weekTitle } from './week-header';
 import type { SchedSlot } from './home-view';
 import { SUN_TEXT as T, frontMember, frontSpeech, growLine, setFront, slotGain } from './sun-home-view';
@@ -55,8 +58,9 @@ const castOf = (id: string): string => outfitArt(id, 'base').split('/').at(-1)!.
 /** 앞에 설 멤버: 이 화면에서 누른 얼굴이 먼저, 아니면 저장된 고름 · 자동. */
 function useFront(s: GameState, jobIds: string[]) {
   const [pick, setPick] = useState('');
-  const front = s.members.some((m) => m.id === pick) ? pick : frontMember(s, R, jobIds);
-  return { front, setPick };
+  const say = urgentSay(s); // DEC-274
+  const front = s.members.some((m) => m.id === pick) ? pick : say?.id ?? frontMember(s, R, jobIds);
+  return { front, setPick, say: say && say.id === front ? say : null };
 }
 
 /** 빛 덧칠의 마스크도 그림과 같게 자름. 새 그림이 꺼져 있으면 {}. */
@@ -68,6 +72,7 @@ function shade(art: string) {
 }
 
 function Bust({ s, id, night, pick }: { s: GameState; id: string; night?: boolean; pick: () => void }) {
+  if (id === 'ceo') return <div key={id} class="sun-bust fresh ceo" data-front={id} aria-hidden="true"><img {...ceoImg('chest', 1)} alt="" /></div>;
   const art = outfitArt(id, wornOutfit(s, id));
   const fresh = !!standing(art, 'home')?.fresh;
   return <>
@@ -81,7 +86,11 @@ function Bust({ s, id, night, pick }: { s: GameState; id: string; night?: boolea
   </>;
 }
 
-function Bubble({ s, id, goRoom }: { s: GameState; id: string; goRoom: (room: string) => void }) {
+function Bubble({ s, id, goRoom, urgent }: { s: GameState; id: string; goRoom: (room: string) => void; urgent?: UrgentSay | null }) {
+  if (urgent) return <div class="sun-ask">
+    <p class="sun-bubble ask" data-sun-say aria-label={`${urgent.name}: ${urgent.text}`}><span>{urgent.text}</span></p>
+    {urgent.ask && <button type="button" class="sun-answer" data-chip="talk" data-sun-answer aria-label={urgent.label} onClick={() => goRoom(urgent.id)}>{URGENT.urgent.answer}</button>}
+  </div>;
   const say = frontSpeech(s, R, id);
   if (!say) return null;
   const name = s.members.find((m) => m.id === id)?.name ?? '';
@@ -177,18 +186,18 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
   const [pickOpen, setPickOpen] = useFrontSheet();
   const am = slots.find((x) => x.slot === 'am'), pm = slots.find((x) => x.slot === 'pm');
   const ids = slots.flatMap((x) => x.ids);
-  const { front, setPick } = useFront(s, ids);
+  const { front, setPick, say } = useFront(s, ids);
   const hour = s.minute / 60, sun = tx(hour);
   const cell = (x: SchedSlot | undefined, slot: SlotId): Cell => x?.title
     ? { time: x.time, name: x.title, job: x.job, sub: x.job ? growLine(s, R, x.job, slot) : x.focus }
     : { time: x?.time, name: T.empty, sub: T.open };
   const a = cell(am, 'am'), p = cell(pm, 'pm');
-  const half = urgentLine(s);
+  const half = halfAt(s, am?.time);
   // 「이번 주 순위」 · 개인 일정은 알림 한 줄에 함께(왼쪽 위는 두 줄까지만)
   const v = activityView(s, R, F);
   const mine = v ? personalRows(s, currentDays(s)) : [];
   const board = more === 'rank' ? weekBoard(s, R) : null;
-  const items: SunChip[] = [...chips,
+  const items: SunChip[] = [...(say?.ask ? chips.filter((c) => !c.key.startsWith('talk:')) : chips), // 앞에 선 사람이 물으면 톡 칩은 빼고 나머지 수는 LINK 숫자
     ...(v?.phase === 'live' ? [{ key: 'rank', label: STAGE_TEXT.ui.rankOpen, open: () => setMore('rank') }] : []),
     ...(mine.length ? [{ key: 'personal', label: mine[0]! + (mine.length > 1 ? ` 외 ${mine.length - 1}` : ''), open: () => setMore('personal') }] : [])];
   const line = !!half || items.length > 0;
@@ -205,7 +214,10 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
       <i class={`arc-orb sun-orb o-${skyOf(hour)} ${skyOf(hour) === 'night' ? 'moon' : ''}`} style={{ left: px(sun), top: py(ay(sun)) }} aria-hidden="true" />
       <Day s={s} info />
       <TopRight s={s} month={month} />
-      <Bubble s={s} id={front} goRoom={goRoom} />
+      <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />
+      {say && !say.ask && <svg class="sun-half-piece" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" data-half-piece>
+        <path class="edge" d={pxRoad(sun + 26, sun + 96, 4)} /><path class="fill" d={pxRoad(sun + 28, sun + 94, 4)} />
+      </svg>}
       <Seq side="am" cell={a} onClick={weekly} />
       <Seq side="pm" cell={p} onClick={weekly} />
       {line && <div class="sun-line">
@@ -248,7 +260,7 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
     return { name, job, sub: g ? <>{g.label}<em>{g.value}</em></> : undefined };
   };
   const a = cell('am', 0), p = cell('pm', 1);
-  const { front, setPick } = useFront(s, jobs.flatMap((j) => participants(s, j)));
+  const { front, setPick, say } = useFront(s, jobs.flatMap((j) => participants(s, j)));
   const moon = tx(20.4);
   const [pickOpen, setPickOpen] = useFrontSheet();
   return <MemberScreen.Provider value="home">
@@ -260,7 +272,7 @@ export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run;
       <Bust s={s} id={front} night pick={() => setPickOpen(true)} />
       <Day s={s} tools={tools} />
       <TopRight s={s} />
-      <Bubble s={s} id={front} goRoom={goRoom} />
+      <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />
       {a.name && <Seq side="am" cell={a} />}
       {p.name && <Seq side="pm" cell={p} />}
       <Faces s={s} front={front} onPick={setPick} />

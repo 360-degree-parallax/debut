@@ -9,13 +9,13 @@ import { useContext } from 'preact/hooks';
 import data from '../../data/member-art.json';
 import { hasArt } from '../art';
 
-export type CutName = 'face' | 'talk' | 'chest' | 'arms' | 'half' | 'cloth';
+export type CutName = 'face' | 'talk' | 'chest' | 'arms' | 'half' | 'cloth' | 'big' | 'close';
 export type MemberOutfit = 'base' | 'practice' | 'home';
 export interface MemberRef { id: string; outfit: MemberOutfit; slot: string; portrait: boolean; match: string }
 export interface Geom { w: number; h: number; top: number; chin: number; cx: number }
 export type MemberStyle = Record<string, string | number>;
 /** 새 그림을 먼저 켤 수 있는 화면. 나머지 화면은 on을 켤 때 함께 바뀜. */
-export type ArtScreen = 'home' | 'team' | 'week' | 'story';
+export type ArtScreen = 'home' | 'team' | 'week' | 'story' | 'link';
 /** 새 파일이 없는 표정 · 옷은 새 A0로 떨어지는 화면(DEC-289). 한 장면에 옛 얼굴과 새 얼굴이 섞이지 않게. 새 파일이 들어오면 그 칸만 저절로 켜짐. */
 const FALLS = new Set<ArtScreen>(['story']);
 export const MemberScreen = createContext<ArtScreen | undefined>(undefined);
@@ -38,9 +38,12 @@ const everywhere = (): boolean => forced ?? (data.on as boolean);
 export const memberArtOn = (screen?: ArtScreen): boolean =>
   everywhere() || (forced === null && !!screen && (data.screens as string[]).includes(screen));
 
+/** 작은 얼굴 칸(portrait/ 또는 cut 'face')은 화면과 상관없이 새 얼굴(DEC-311). */
+const smallOn = (ref: MemberRef, face: boolean): boolean => (ref.portrait || face) && (forced ?? (data.faces as boolean));
+
 /** 그 화면에서 이 그림 대신 쓸 새 그림. 전체가 켜졌으면 늘 고르고, 화면만 켰으면 같은 옷의 새 파일이 있을 때만(없으면 지금 그림). 이야기 화면은 FALLS. */
-function swapFor(ref: MemberRef, screen: ArtScreen | undefined, has: (p: string) => boolean = hasArt): { outfit: MemberOutfit; slot: string } | null {
-  if (!memberArtOn(screen)) return null;
+function swapFor(ref: MemberRef, screen: ArtScreen | undefined, has: (p: string) => boolean = hasArt, face = false): { outfit: MemberOutfit; slot: string } | null {
+  if (!memberArtOn(screen) && !smallOn(ref, face)) return null;
   const got = pickMember(ref, has);
   const same = got.outfit === ref.outfit || (!!screen && FALLS.has(screen));
   return everywhere() || (same && has(halfFile(ref.id, got.outfit, got.slot))) ? got : null;
@@ -77,11 +80,11 @@ export function pickMember(ref: MemberRef, has: (p: string) => boolean = hasArt)
 /** 꺼짐 · 멤버 아님 = 그대로. 켜짐 = 새 반신(face면 작은 얼굴 파일) 경로. 주소 앞부분은 지킴. */
 export function memberPath(src: string, face = false, has: (p: string) => boolean = hasArt, screen?: ArtScreen): string {
   const ref = parseMember(src);
-  const got = ref && swapFor(ref, screen, has);
+  const got = ref && swapFor(ref, screen, has, face);
   return ref && got ? src.replace(ref.match, (face ? faceFile : halfFile)(ref.id, got.outfit, got.slot)) : src;
 }
 /** portraitUrl의 마지막 그물: 작은 얼굴 칸(portrait/)은 얼굴 파일, 놓친 상반신은 반신 전체. */
-export const memberSwap = (p: string): string => (memberArtOn() ? memberPath(p, parseMember(p)?.portrait ?? false) : p);
+export const memberSwap = (p: string): string => memberPath(p, parseMember(p)?.portrait ?? false);
 
 /** art/link-live/T0x(TEAM · LINK의 멤버 그림)를 새 세트의 기본으로. 사진 · 장면으로 쓰는 곳은 이 함수를 거치지 않음. */
 export function asMember(path: string, screen?: ArtScreen): string {
@@ -118,7 +121,7 @@ export interface LookOpts { /** 칸의 가로÷세로를 알 때 */ aspect?: num
 /** <img>용. 꺼짐 = { src } 그대로(style 없음). */
 export function memberImg(src: string, cut: CutName, o: LookOpts = {}): { src: string; style?: MemberStyle } {
   const ref = parseMember(src);
-  const got = ref && swapFor(ref, o.screen);
+  const got = ref && swapFor(ref, o.screen, hasArt, cut === 'face');
   if (!ref || !got) return { src };
   if (cut === 'face') return { src: memberPath(src, true, hasArt, o.screen), style: { imageRendering: 'auto', ...o.style } };
   return { src: BLANK, style: { ...look(ref, got, src, cut, o.aspect ?? 1), ...o.style } };
@@ -127,7 +130,7 @@ export function memberImg(src: string, cut: CutName, o: LookOpts = {}): { src: s
 /** background-image를 쓰는 칸. 꺼짐 = {}(원래 style 그대로). path는 옛 경로나 주소. */
 export function memberBg(path: string, cut: CutName, o: LookOpts = {}): MemberStyle {
   const ref = parseMember(path);
-  const got = ref && swapFor(ref, o.screen);
+  const got = ref && swapFor(ref, o.screen, hasArt, cut === 'face');
   if (!ref || !got) return {};
   const src = /^(https?:|data:|blob:|\.?\/)/.test(path) ? path : `${import.meta.env.BASE_URL}${path}`;
   if (cut !== 'face') return { ...look(ref, got, src, cut, o.aspect), ...o.style };

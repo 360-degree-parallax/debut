@@ -10,7 +10,9 @@ import {cutById} from '../../core/pulsePhotos';
 import {render} from '../../text/josa';
 import {cssUrl,portraitUrl} from '../Face';
 import {commentFans,memberArt} from './Desks';
-import {fanArt} from './Stories';
+import {PulseFace} from './PulseFace';
+import {memberHandle,officialHandle} from './ids';
+import {fanRecord} from '../../core/pulseStories';
 import './week-reaction.css';
 
 export const weekReactionReady=(s:GameState)=>{const w=weeklyAudience(s,R);return w.row.readable&&w.count>0;};
@@ -26,10 +28,10 @@ export function WeekReaction({s,next}:{s:GameState;next:()=>void}){
   const followers=row.followers==null?null:moved?(delta!>0?'+':'')+delta!.toLocaleString('ko-KR'):row.followers.toLocaleString('ko-KR');
   const fans=commentFans(s);
   const lines=fans.length?(top?.lines??[]).slice(0,2):[];
-  return <div class="wrx" role="dialog" aria-modal="true" aria-label={W.title} style={{'--pu-art':cssUrl('scene/portrait/practice-room.webp')}}>
+  return <div class="wrx pxp" role="dialog" aria-modal="true" aria-label={W.title} style={{'--pu-art':cssUrl('scene/portrait/practice-room.webp')}}>
     <figure class="wrx-top">
       {art&&<img {...memberImg(portraitUrl(art), 'chest')} alt=""/>}
-      {top&&<><span class="wrx-tag">{W.best}</span><figcaption><b>{top.kind==='member'?shortName(top.author):top.author}</b><blockquote>{top.text}</blockquote><small>♥ {top.likes.toLocaleString('ko-KR')}</small></figcaption></>}
+      {top&&<><span class="wrx-tag">{W.best}</span><figcaption><b>{top.kind==='member'?shortName(top.author):top.author} <small class="pu-at">@{top.kind==='official'?officialHandle(s.group.name):top.kind==='member'&&top.authorId?memberHandle(top.authorId):top.handle??(top.authorId?fanRecord(top.authorId)?.handle:'')}</small></b><blockquote>{top.text}</blockquote><small>♥ {top.likes.toLocaleString('ko-KR')}</small></figcaption></>}
     </figure>
     <div class="wrx-side">
       <h2>{W.title}</h2>
@@ -38,8 +40,8 @@ export function WeekReaction({s,next}:{s:GameState;next:()=>void}){
         <div class="pink"><dt>{W.fresh}</dt><dd>{render(W.people,{n:String(fresh)})}</dd></div>
       </dl>
       <div class="wrx-bar"><span>{W.cheer} {cheer}</span><span>{W.blame} {blame}</span><i style={{flex:cheer||1}}/><i style={{flex:blame}}/></div>
-      {lines.length>0&&<div class="wrx-fans"><h3>{W.fans}</h3><ul>{lines.map((l,i)=>{const fan=fans[i%fans.length]!;const icon=fanArt(fan.id,'icon');
-        return <li key={i}>{icon&&<img src={icon} alt=""/>}<b>{fan.nick}</b><span>{l}</span></li>;})}</ul></div>}
+      {lines.length>0&&<div class="wrx-fans"><h3>{W.fans}</h3><ul>{lines.map((l,i)=>{const fan=fans[i%fans.length]!;const at=fanRecord(fan.id)?.handle;
+        return <li key={i}><PulseFace who={{kind:'fan',id:fan.id,name:fan.nick}}/><b>{fan.nick}{at&&<small class="pu-at">@{at}</small>}</b><span>{l}</span></li>;})}</ul></div>}
       <button type="button" data-week-reaction-next onClick={next}>{W.next}</button>
     </div>
   </div>;

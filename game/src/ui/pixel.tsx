@@ -34,6 +34,7 @@ export const PIXEL_ICONS = {
   play: ['##.....', '####...', '######.', '#######', '######.', '####...', '##.....'],
   pause: ['##..##', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##'],
   skip: ['#...#....', '##..##...', '###.###..', '########.', '###.###..', '##..##...', '#...#....'],
+  photo: ['##########', '#........#', '#.##.....#', '#.##...#.#', '#.....####', '#.#..#####', '#.########', '##########'],
   home: ['......##....', '.....####...', '....##..##..', '...##....##.', '..##......##', '.##........#', '..#........#', '..#..###...#', '..#..#.#...#', '..#..#.#...#', '..#..#.#...#', '..##########'],
   chat: ['.##########.', '##........##', '#..........#', '#..........#', '#.##.##.##.#', '#.##.##.##.#', '#..........#', '##........##', '.###..#####.', '...#.##.....', '...###......', '...#........'],
   pulse: ['............', '....##......', '....##......', '...####.....', '...#..#.....', '...#..#..##.', '...#..#..##.', '..##..#.####', '###....##..#', '##.....##...', '.......##...', '............'],
@@ -71,9 +72,9 @@ export function PxFace({ id, on }: { id: string; on?: boolean }) {
 }
 
 /** 0~1 값을 칸으로. 걸친 칸은 점으로 섞음 */
-export function PxCells({ v, n = 5, w = 5, h = 4, low, tone = 'mint' }: { v: number; n?: number; w?: number; h?: number; low?: boolean; tone?: 'mint' | 'white' }) {
+export function PxCells({ v, n = 5, w = 5, h = 4, low, tone = 'mint', color }: { v: number; n?: number; w?: number; h?: number; low?: boolean; tone?: 'mint' | 'white'; /** 칸 색(멤버 색). low가 먼저 */ color?: string }) {
   const vw = n * (w + 1) + 3, vh = h + 4;
-  const [fill, hi, lo] = low ? ['#ffb3b3', '#fff', '#d98a8a'] : tone === 'white' ? ['#fff', '#fff', '#c9b8f5'] : ['#bafffc', '#fff', '#7fd6d8'];
+  const [fill, hi, lo] = low ? ['#ffb3b3', '#fff', '#d98a8a'] : color ? [color, '#ffffffb0', color] : tone === 'white' ? ['#fff', '#fff', '#c9b8f5'] : ['#bafffc', '#fff', '#7fd6d8'];
   const rect = (x: number, y: number, rw: number, rh: number, c: string) => <rect x={x} y={y} width={rw} height={rh} fill={c} />;
   return <svg class="px-cells" width={vw * 2} height={vh * 2} viewBox={`0 0 ${vw} ${vh}`} shape-rendering="crispEdges" aria-hidden="true">
     {rect(1, 0, vw - 2, vh, '#0d0819')}{rect(0, 1, vw, vh - 2, '#0d0819')}

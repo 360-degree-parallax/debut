@@ -10,7 +10,8 @@ import { cutById } from '../../core/pulsePhotos';
 import { F, R } from '../../game';
 import { weekendResearch } from '../../core/weekend-research';
 import { render } from '../../text/josa';
-import { Pfp } from '../Pfp';
+import { PulseFace } from './PulseFace';
+import { memberHandle } from './ids';
 import { cssUrl, portraitUrl } from '../Face';
 import { commentFans } from './Desks';
 import { personalPath } from './PersonalPulse';
@@ -185,10 +186,10 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
     {(cut || secret) && <figure class={'rc-photo' + (proof && secret ? ' flip' : '') + (!proof && secret && !cut ? ' blur' : '')}>
       {cut ? <img src={portraitUrl(revised ?? cut.preview)} alt={cut.alt} />
         : proof ? <img src={portraitUrl(personalPath('J14', 2))} alt={P.publicPhoto} />
-          : <><img src={portraitUrl(personalPath('J28', 0))} alt="" /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
+          : <><Mosaic src={portraitUrl(personalPath('J28', 0))} /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
     </figure>}
     <div class={'rc-text' + (cut || secret ? '' : ' wide')}>
-      <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{shortName(plan.member)}</b><small>{deadline}</small></div>
+      <div class="rc-author"><PulseFace who={{ kind: 'member', id: plan.memberId }} /><b class="pu-name" data-m={plan.memberId}>{shortName(plan.member)}</b><small class="pu-at">@{memberHandle(plan.memberId)}</small><small class="rc-until">{deadline}</small></div>
       {notice && <p role="status">{notice}</p>}
       {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{sentences(plan.publish.fix!).map((l, i) => <p key={i}><span class={before.has(l) ? '' : 'new'}>{l}</span></p>)}</div>
         : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{bySentence(line).map((part, n) => <>{n > 0 && ' '}
@@ -214,6 +215,22 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
         : !secret && <button class="rc-ok" onClick={() => finish('ok')}>{P.asIs}</button>}
     </div>
   </div>;
+}
+
+/** 아직 못 보여 주는 사진: 26칸으로 줄여 큰 네모로 그림. */
+function Mosaic({ src }: { src: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => {
+      const c = ref.current?.getContext('2d');
+      if (!c) return;
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      c.drawImage(img, (img.naturalWidth - side) / 2, 0, side, side, 0, 0, 26, 26);
+    };
+    img.src = src;
+  }, [src]);
+  return <canvas ref={ref} class="rc-mosaic" width={26} height={26} aria-hidden="true" />;
 }
 
 const sentences = (t: string) => t.split(/\n|(?<=[.?!…])\s+/).map((x) => x.trim()).filter(Boolean);

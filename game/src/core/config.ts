@@ -370,7 +370,7 @@ export interface OffseasonRules {
 /** 주간 운영 값(rules.json studio). leadByGoal = 주간 목표마다 중심 멤버 id(빈 칸 = 없음). */
 export interface StudioRules {
   firstDay: number; recordingDay: number; parallelMinutes: number; pointScale: number; parallelGrowth: number; eventGrowth: number; eventRate: number;
-  specialRate: number;  specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; examLead: number;
+  specialRate: number;  specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; tiredStamina: number; examLead: number;
   parallelFatigue: number; parallelRest: number; sceneStartDay: number; sceneGap: number; requestWeeks: number[]; interruptAfter: number; pairMinutes: number; repeatLimit: number;
   independentAfter: number; archiveWeeks: number; leadByGoal: string[];
 }

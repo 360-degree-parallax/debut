@@ -1,3 +1,4 @@
+import { officialHandle } from './pulse/ids';
 import {OfficialPhoto} from './pulse/Stories';
 import { BuzzBoard } from './pulse/BuzzBoard';
 import { WordReview } from './pulse/WordReview';
@@ -264,7 +265,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
             <p class="pu-reserved" role="status">{render(PW.scheduled, { 시각: clock(sc.minute) })}</p>
           )}
           {left === 0 && !sc && <p class="pl-once">{PW.once}</p>}
-          {sc?<article class="pu-live"><div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/></div>
+          {sc?<article class="pu-live"><div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/><small class="pu-at">@{officialHandle(s.group.name)}</small></div>
             <p class="pu-text">{sc.text}</p>
             {reserved?.material&&reserved.photo&&<OfficialPhoto material={reserved.material} label={reserved.photo} ids={reserved.rx?.subjects?.photo??groupIds}/>}
             <p class="pu-sub">공개 전 · 나만 볼 수 있어요.</p>
@@ -290,7 +291,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
           </div>
           {mo && <article class="pu-live" aria-live="polite">
             <small class="pl-eyebrow">PUBLIC PREVIEW</small>
-            <div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/>{time&&<small>{clock(T.times[time].minute)}</small>}</div>
+            <div class="pu-l1"><HeartIcon/><b>{group} 공식</b><Verified/><small class="pu-at">@{officialHandle(s.group.name)}</small>{time&&<small>{clock(T.times[time].minute)}</small>}</div>
             <p class="pu-text">{text}</p>
             <OfficialPhoto key={mo.key} material={mo.key} ids={mo.member ? [mo.member] : groupIds} label={mo.label}/>
             {thought && <p class="pf-thought">{thought}</p>}

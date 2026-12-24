@@ -38,9 +38,9 @@
 }
 .wrap.app .lk-album .gl-heart {top:2px;right:3px;background:transparent;text-shadow:0 1px 4px #160f35}
 .wrap.app .lk-album .gl-heart.on {color:var(--fl-mint)}
-.wrap.app .lk-album .gl-arrow,dialog.gl-view footer button {top:50%;transform:translateY(-50%)}
-.gl-arrow.prev,dialog.gl-view footer button:first-child {left:clamp(6px,3vw,40px)}
-.gl-arrow.next,dialog.gl-view footer button:last-child {right:clamp(6px,3vw,40px)}
+.wrap.app .lk-album .gl-arrow {top:50%;transform:translateY(-50%)}
+.gl-arrow.prev {left:clamp(6px,3vw,40px)}
+.gl-arrow.next {right:clamp(6px,3vw,40px)}
 .lk-album .gl-open:focus-visible {outline:3px solid var(--fl-mint);outline-offset:-4px}
 /* 원본의 레이아웃은 이미지 고유 크기와 분리한다. 외부 가로 프레임이 이미 안전 여백을 확보한다. */
 dialog.gl-view {position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;overflow:hidden;padding:0;border:0;border-radius:0;color:white;background:#09090b;touch-action:pan-y}

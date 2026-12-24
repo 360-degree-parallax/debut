@@ -1726,13 +1726,13 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec('채팅 방(입력줄 · ＋ 닫힘)');
   await page.locator('[data-lk-first]:enabled').first().click(); await page.waitForTimeout(80);
   await rec(await page.locator('.chat-sheet .chat-first').count() ? '채팅 방(＋ 시트 열림)' : '채팅 방(＋ 시트 안 열림)');
-  const sends = await page.locator('.chat-first .chat-opt').count();
+  const sends = await page.locator('.chat-sheet [data-first-send]').count();
   await rec(sends ? '채팅 방(먼저 보내기)' : '채팅 방(먼저 보내기 안 보임)');
   if (!sends) errs.push('채팅 방 안 먼저 보내기 선택지가 안 보임');
-  if (await page.locator('.chat-first .chat-opt .fx').count()) errs.push('먼저 보내기 선택지에 효과가 보임(DEC-198)');
+  if (await page.locator('.chat-sheet .fx').count()) errs.push('먼저 보내기 선택지에 효과가 보임(DEC-198)');
   await closeUrgent(); await closeLife();
-  if (await page.locator('.chat-first .chat-opt:not([disabled])').count()) {
-    await page.locator('.chat-first .chat-opt:not([disabled])').first().click();
+  if (await page.locator('.chat-sheet [data-first-send]').count()) {
+    await page.locator('.chat-sheet [data-first-send]').click();
     await chatIdle(page);
     await rec('채팅 방(보낸 뒤)');
   }

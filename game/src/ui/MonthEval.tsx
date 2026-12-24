@@ -15,7 +15,7 @@ import { hasArt } from '../art';
 import { MemberFace, portraitUrl } from './Face';
 import { memberColor } from './vn-logic';
 import { firstTeam, storyPath } from './StoryArt';
-import { sceneArt } from './scene-art';
+import { halfArt, sceneArt } from './scene-art';
 import { play } from './sfx';
 import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
@@ -94,13 +94,15 @@ export function MonthEval({ s, e, run }: Props) {
   );
 }
 
+const isHalf = (p: string) => p.startsWith('art/stand/sq-');
+
 function Compare({ e, team, again, go }: { e: Props['e']; team: boolean; again: boolean; go: () => void }) {
-  const left = team ? sceneArt(storyPath(again ? (e.month.prev!.pass ? 'monthly-close-pass' : 'monthly-retry') : 'w1-01')) : PRACTICE_BG;
-  const right = team ? sceneArt(storyPath('w104')) : PRACTICE_BG;
+  const left = team ? halfArt(storyPath(again ? (e.month.prev!.pass ? 'monthly-close-pass' : 'monthly-retry') : 'w1-01')) : PRACTICE_BG;
+  const right = team ? halfArt(storyPath('w104')) : PRACTICE_BG;
   return (
     <div class="mev-screen mev-compare" onClick={go}>
-      <div class="mev-old" style={{ backgroundImage: url(left) }} />
-      <div class={`mev-new${team ? '' : ' is-room'}`} style={{ backgroundImage: url(right) }} />
+      <div class={`mev-old${isHalf(left) ? ' is-half' : ''}`} style={{ backgroundImage: url(left) }} />
+      <div class={`mev-new${team ? '' : ' is-room'}${isHalf(right) ? ' is-half' : ''}`} style={{ backgroundImage: url(right) }} />
       <svg class="mev-cut" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="M534 0L466 1000" pathLength="1" /></svg>
       <div class="mev-shade" />
       <h2 class="mev-title">{again ? T.titleAgain : T.title}</h2>

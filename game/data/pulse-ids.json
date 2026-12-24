@@ -1,0 +1,33 @@
+{
+  "_about": "PULSE 글에 붙는 @아이디 표(DEC-268). 팬 아이디는 여기 두지 않고 data/feed.json · pulse-stories.json의 handle을 씀. 멤버는 id → 아이디. 공식 계정 = 팀 이름(빈칸 없음) + officialSuffix. anon = 익명 글 아이디 앞머리(뒤에 글마다 네 자리).",
+  "_todo": "codex: 멤버 · 기사 · 공식 · 익명 아이디는 초안. T01~T03 · T20 · news는 시안에서 확정, 나머지 멤버 20명은 이름을 영문으로 옮긴 자리.",
+  "members": {
+    "T01": "pyo_sj",
+    "T02": "jin_taegeon",
+    "T03": "nam_doha",
+    "T04": "tak_ihyun",
+    "T05": "ji_kangwoo",
+    "T06": "shin_donghyuk",
+    "T07": "han_jiyul",
+    "T08": "yoon_sanggil",
+    "T09": "yeom_jaeo",
+    "T10": "chae_ideun",
+    "T11": "yoon_kyungwon",
+    "T12": "oh_sebin",
+    "T13": "choi_wonseok",
+    "T14": "moon_junyoung",
+    "T15": "ko_minseok",
+    "T16": "jang_muhyuk",
+    "T17": "hwang_insung",
+    "T18": "yeo_junseo",
+    "T19": "park_kitae",
+    "T20": "junhee_an",
+    "T21": "maeng_jihoo",
+    "T22": "yoon_jinhyuk",
+    "T23": "lee_seogang",
+    "T24": "lee_beomjin"
+  },
+  "news": "scoop_news",
+  "officialSuffix": "_official",
+  "anon": "anon"
+}
