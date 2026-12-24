@@ -119,7 +119,7 @@
 | 둘이서 | `src/ui/Duo.tsx` | vn-1221/T0x.png · portrait/T0x.webp | HOME · 가슴 |
 | 하루 흐름 상태 보기 | `src/ui/DayFlow.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 새 게임 고르기 | `src/ui/Opening.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| LINK 프로필 「그 사람 폰」 | `src/ui/LinkCard.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | 의상 · 허리 아래 |
+| LINK 프로필 (DEC-295) | `src/ui/LinkCard.tsx` | 새 반신 A0 | 가슴. 단계 카드 배경은 같은 파일 `CARD_BGS`(사람 없는 그림) |
 | 금요일 퇴근길 | `src/ui/FridayBye.tsx` | vn-v21/(sj·tg·dh·jh)-표정 | HOME · 가슴 |
 | 곡 티켓 | `src/ui/SongTicket.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | 동그라미 · 작은 칸 |
 | 데뷔 결산 · 1년 | `src/ui/Finale.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | HOME · 가슴 |

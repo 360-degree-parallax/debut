@@ -9,19 +9,23 @@ import { cssUrl, portraitUrl } from './Face';
 import {requestShell} from './shell-nav';
 import { galleryItems, syncGallery, type GalleryItem } from './gallery-defs';
 import './link-gallery.css';
+import './link-pt.css';
+import { PxFace } from './pixel';
 import { isScene, scenePos } from './scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const UI = CHAT.profiles.ui as unknown as Record<string, string>;
 
 /** 사진첩 한 장 그림(실패하면 글 대체) */
-function Shot({ it, fit, failed, fail }: { it: GalleryItem; fit: 'cover' | 'contain'; failed: boolean; fail: () => void }) {
+function Shot({ it, fit, failed, fail, onRatio }: { it: GalleryItem; fit: 'cover' | 'contain'; failed: boolean; fail: () => void; onRatio?: (r: number) => void }) {
   if (failed) return <span class="gl-fail" role="img" aria-label={it.title}>{UI.galleryFail}</span>;
-  return <img class={`gl-img ${fit}`} src={portraitUrl(it.image)} alt={it.title} style={it.bg ? { background: cssUrl(it.bg) + ' center / cover' } : fit === 'cover' && isScene(it.image) ? { objectPosition: scenePos(it.image, 1.2) } : undefined} draggable={false} decoding="async" onError={fail} />;
+  return <img class={`gl-img ${fit}`} src={portraitUrl(it.image)} alt={it.title} style={it.bg ? { background: cssUrl(it.bg) + ' center / cover' } : fit === 'cover' && isScene(it.image) ? { objectPosition: scenePos(it.image, 1.2) } : undefined} draggable={false} decoding="async" onError={fail} onLoad={onRatio && ((e) => { const i = e.currentTarget as HTMLImageElement; if (i.naturalHeight) onRatio(i.naturalWidth / i.naturalHeight); })} />;
 }
 
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
-const EN = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
+/** 줄에 걸린 사진의 기울기 · 높낮이(차례대로 되풀이) */
+const TILT = [-4, 3, -2, 4, -3, 2, -4];
+const DROP = [0, 14, 6, 18, 4, 16, 2];
 const dayOf = (it: GalleryItem) => Math.floor(it.at / 1440);
 const weekOf = (it: GalleryItem) => Math.floor(dayOf(it) / 7);
 const dayName = (it: GalleryItem) => `${weekOf(it) + 1}주차 ${WD[dayOf(it) % 7]}요일`;
@@ -38,7 +42,7 @@ export function LinkAlbum({ s, run, who }: { s: GameState; run: Run; who?: strin
   const items = galleryItems(s).filter((x) => (!pick || x.who === pick) && (!heartOnly || x.heart)).sort((a, b) => b.at - a.at);
   const weeks = [...new Set(items.map(weekOf))].sort((a, b) => a - b);
   const now = week !== null && weeks.includes(week) ? week : weeks.at(-1);
-  const shown = who ? items : items.filter((x) => weekOf(x) === now);
+  const shown = who ? items : items.filter((x) => weekOf(x) === now).reverse(); // 줄에는 월요일부터
   const at = shown.findIndex((x) => x.id === big);
   const go = (d: number) => { if (shown.length > 1) setBig(shown[(at + d + shown.length) % shown.length]!.id); };
   useEffect(() => {
@@ -60,39 +64,33 @@ export function LinkAlbum({ s, run, who }: { s: GameState; run: Run; who?: strin
     </button>
   );
   const cur = at >= 0 ? shown[at] : undefined;
+  const label = (it: GalleryItem) => (who ? dayName(it) : `${WD[dayOf(it) % 7]} · ${pick ? it.title : it.name}`);
   return (
     <div class={'gl' + (who ? ' gl-room' : '')} data-lk-list="gallery">
-      <div class="gl-filters" role="group" aria-label="사진첩 필터">
-        {!who && <>
-          <button type="button" class="gl-chip" data-gl-filter="all" aria-pressed={!member} onClick={() => setMember(null)}>모두</button>
-          {s.members.map((m) => <button type="button" key={m.id} class="gl-chip" data-gl-filter={m.id} aria-pressed={member === m.id} onClick={() => setMember(m.id)}>{m.name.slice(1)}</button>)}
-        </>}
-        <button type="button" class="gl-chip" data-gl-filter="heart" aria-label={UI.galleryHeart} aria-pressed={heartOnly} onClick={() => setHeart(!heartOnly)}>{heartOnly ? '♥' : '♡'}</button>
+      <div class="gl-top">
+        <div class="gl-filters" role="group" aria-label="사진첩 필터">
+          {!who && <>
+            <button type="button" class="gl-chip" data-gl-filter="all" aria-pressed={!member} onClick={() => setMember(null)}>모두</button>
+            {s.members.map((m) => <button type="button" key={m.id} class="gl-chip" data-gl-filter={m.id} aria-pressed={member === m.id} onClick={() => setMember(m.id)}>{m.name.slice(1)}</button>)}
+          </>}
+          <button type="button" class="gl-chip" data-gl-filter="heart" aria-label={UI.galleryHeart} aria-pressed={heartOnly} onClick={() => setHeart(!heartOnly)}>{heartOnly ? '♥' : '♡'}</button>
+        </div>
+        {!who && shown.length > 0 && <div class="gl-weeknav">
+          <button type="button" aria-label="앞 주" disabled={weeks.indexOf(now!) <= 0} onClick={() => setWeek(weeks[weeks.indexOf(now!) - 1]!)}>‹</button>
+          <b>{now! + 1}주차</b>
+          <button type="button" aria-label="다음 주" disabled={weeks.indexOf(now!) >= weeks.length - 1} onClick={() => setWeek(weeks[weeks.indexOf(now!) + 1]!)}>›</button>
+        </div>}
       </div>
       {!shown.length ? <p class="gl-empty" data-gl-empty>{heartOnly ? UI.galleryHeartEmpty : UI.galleryEmpty}</p>
-        : who ? <div class="gl-grid">{shown.map((it) => tile(it, dayName(it)))}</div>
-          : <>
-            <div class="gl-weeknav">
-              <button type="button" aria-label="앞 주" disabled={weeks.indexOf(now!) <= 0} onClick={() => setWeek(weeks[weeks.indexOf(now!) - 1]!)}>‹</button>
-              <b>{now! + 1}주차</b>
-              <button type="button" aria-label="다음 주" disabled={weeks.indexOf(now!) >= weeks.length - 1} onClick={() => setWeek(weeks[weeks.indexOf(now!) + 1]!)}>›</button>
-            </div>
-            <div class="gl-week">
-              {EN.map((en, d) => {
-                // 주말에 받은 것은 금요일 칸에 요일을 붙여 둠
-                const col = shown.filter((it) => Math.min(dayOf(it) % 7, 4) === d);
-                const future = now! * 7 + d > s.day;
-                return (
-                  <div class="gl-day" key={en} data-gl-day={d}>
-                    <h3>{en} <small>{WD[d]}</small></h3>
-                    <div class="gl-col">{col.length ? col.map((it) => tile(it, dayOf(it) % 7 > 4 ? `${WD[dayOf(it) % 7]} · ${it.name}` : pick ? it.title : it.name))
-                      : <p class="gl-none">{future ? '아직 오지 않은 날' : ''}</p>}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </>}
-      {cur && <Viewer it={cur} at={at} n={shown.length} go={go} close={() => setBig(null)} failed={failed.has(cur.id)} fail={() => fail(cur.id)}>
+        : <div class="gl-line">
+          <svg class="gl-wire" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2 Q50 10 100 1" fill="none" stroke="#8570c4" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
+          <div class={'gl-row' + (shown.length <= 3 ? ' few' : '')} key={`${now}:${pick}:${heartOnly}`}>
+            {shown.map((it, i) => <div class="gl-hang" key={it.id} style={{ '--r': `${TILT[i % TILT.length]}deg`, '--dy': `${DROP[i % DROP.length]}px` } as Record<string, string>}>{tile(it, label(it))}</div>)}
+          </div>
+        </div>}
+      {cur && <Viewer it={cur} at={at} n={shown.length} go={go} close={() => setBig(null)} failed={failed} fail={fail}
+        prev={shown.length > 2 ? shown[(at - 1 + shown.length) % shown.length] : at > 0 ? shown[at - 1] : undefined}
+        next={shown.length > 2 ? shown[(at + 1) % shown.length] : at < shown.length - 1 ? shown[at + 1] : undefined}>
         <button type="button" class={`gl-heart${cur.heart ? ' on' : ''}`} aria-pressed={cur.heart} aria-label={cur.heart ? UI.galleryHeartOn : UI.galleryHeartOff} data-gl-heart onClick={() => run((x) => { toggleHeart(x, cur.id); })}>{cur.heart ? '♥' : '♡'}</button>
         {!failed.has(cur.id) && <LinkShare key={cur.id} s={s} run={run} share={{ kind: 'photo', id: cur.id }} title={cur.title} />}
       </Viewer>}
@@ -100,23 +98,32 @@ export function LinkAlbum({ s, run, who }: { s: GameState; run: Run; who?: strin
   );
 }
 
-/** 원본 비율 전체 화면. 확대 중에도 넘길 수 있고 닫으면 같은 필터 · 같은 장면으로 돌아감. */
-function Viewer({ it, at, n, go, close, failed, fail, children }: { it: GalleryItem; at: number; n: number; go: (d: number) => void; close: () => void; failed: boolean; fail: () => void; children?: ComponentChildren }) {
+/** 원본 비율 전체 화면. 뒤의 기운 사진을 누르거나 밀어서 · 방향키로 넘기고, 닫으면 같은 필터 · 같은 장면으로 돌아감. */
+function Viewer({ it, prev, next, at, n, go, close, failed, fail, children }: { it: GalleryItem; prev?: GalleryItem; next?: GalleryItem; at: number; n: number; go: (d: number) => void; close: () => void; failed: Set<string>; fail: (id: string) => void; children?: ComponentChildren }) {
   const d = useRef<HTMLDialogElement>(null);
   const x0 = useRef<number | null>(null);
+  const [ratio, setRatio] = useState<Record<string, number>>({});
   useEffect(() => { const el = d.current!; el.showModal(); return () => el.close(); }, []);
+  const side = (x: GalleryItem | undefined, step: number, cls: string, name: string) => x && (
+    <button type="button" class={`gl-side ${cls}`} aria-label={name} onClick={() => go(step)}><Shot it={x} fit="cover" failed={failed.has(x.id)} fail={() => fail(x.id)} /></button>
+  );
   return (
     <dialog ref={d} class="gl-view" aria-label={it.title} onClose={close} onCancel={(e) => { e.preventDefault(); close(); }}
       onPointerCancel={()=>{x0.current=null}}
       onPointerDown={(e) => { x0.current = (e.target as Element).closest('button')?null:e.clientX; }}
       onPointerUp={(e) => { const s0 = x0.current; x0.current = null; if (s0 !== null && Math.abs(e.clientX - s0) > 40) go(e.clientX < s0 ? 1 : -1); }}>
-      <header><span class="num">{at + 1} / {n}</span><b>{it.title}</b><button aria-label={UI.galleryClose} onClick={close}>×</button></header>
-      <div class="gl-view-shot"><Shot it={it} fit="contain" failed={failed} fail={fail} /></div>
+      <header><span class="num">{at + 1} / {n}</span><b>{it.title}</b><button onClick={close}>{UI.galleryClose}</button></header>
+      <div class="gl-stack">
+        {side(prev, -1, 'prev', UI.galleryPrev!)}
+        <div class="gl-view-shot" style={{ '--r': String(ratio[it.id] ?? 1) } as Record<string, string>}>
+          <Shot key={it.id} it={it} fit="contain" failed={failed.has(it.id)} fail={() => fail(it.id)} onRatio={(r) => setRatio((m) => (m[it.id] === r ? m : { ...m, [it.id]: r }))} />
+        </div>
+        {side(next, 1, 'next', UI.galleryNext!)}
+      </div>
       <footer>
-        {n>1&&<button aria-label={UI.galleryPrev} onClick={() => go(-1)}>‹</button>}
-        <small class="gl-meta">{it.name} · {dayName(it)} · {it.source}</small>
+        <p class="gl-who">{it.who.startsWith('T') && <PxFace id={it.who} />}<span><b>{it.title}</b><small class="gl-meta">{it.name} · {dayName(it)}</small></span></p>
+        <small class="gl-meta">{it.source} · {at + 1} / {n}</small>
         {children}
-        {n>1&&<button aria-label={UI.galleryNext} onClick={() => go(1)}>›</button>}
       </footer>
     </dialog>
   );

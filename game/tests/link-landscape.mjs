@@ -57,15 +57,15 @@ try {
     assert.ok(await page.locator('.lkx-answer-row .lk-chip').evaluateAll(xs=>xs.every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1)));
     await page.evaluate(()=>document.querySelector('[data-probe]')?.remove());
     await click('.lkx-back');
-    // 사진첩: 다섯 요일 칸, 크게 보기는 원본 비율, 하트 · 멤버 거르기
+    // 사진첩: 줄에 걸린 사진, 크게 보기는 원본 비율, 하트 · 멤버 거르기
     await click('[data-lk-album]');
-    assert.equal(await page.locator('.gl-day').count(),5);
-    await inside('.gl-day');await inside('.gl-filters button');await tall('.gl-filters button');
+    assert.ok(await page.locator('.gl-hang').count()>=1);
+    await inside('.gl-line');await inside('.gl-filters button');await tall('.gl-filters button');
     await click('.gl-tile');
-    const raw=page.locator('dialog.gl-view[open] img');
+    const raw=page.locator('dialog.gl-view[open] .gl-view-shot img');
     await raw.evaluate(img=>img.decode());
     assert.equal(await raw.evaluate(img=>getComputedStyle(img).objectFit),'contain');
-    await inside('.gl-view footer button');
+    await inside('.gl-view header button, [data-gl-heart]');
     await page.keyboard.press('ArrowRight');
     await click('[data-gl-heart]');
     await click('.gl-view header button');

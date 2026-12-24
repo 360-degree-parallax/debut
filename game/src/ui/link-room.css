@@ -161,10 +161,6 @@
 .lkx .gl-tile>span:not(.gl-fail){position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;text-align:left;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,#000b)}
 .lkx .gl-tile>i{position:absolute;right:7px;top:5px;font-style:normal;color:#ff6f95;font-size:17px}
 .lkx .gl-empty{margin:auto;color:#a99cc4;font-size:13px}
-.wrap.app.tab-chat .gl-view footer{position:absolute;left:0;right:0;top:auto;bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.wrap.app.tab-chat .gl-view footer{bottom:0;padding:28px 8px 8px;background:linear-gradient(transparent,#000000d9 55%);color:#fff;text-shadow:0 1px 3px #000}
-.wrap.app.tab-chat .gl-view footer button{min-height:44px;min-width:44px;width:auto;white-space:nowrap;padding:0 14px}
-.wrap.app.tab-chat .gl-view footer .gl-heart{position:static;translate:none;transform:none;border-radius:22px}
 
 @keyframes lkx-pop{from{opacity:0;scale:.3}}
 @keyframes lkx-unfold{0%{max-width:0;opacity:0}12%,82%{max-width:340px;opacity:1}100%{max-width:0;opacity:0}}
