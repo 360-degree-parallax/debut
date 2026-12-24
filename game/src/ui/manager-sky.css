@@ -57,10 +57,12 @@
 @keyframes sk-halo {50% {box-shadow:0 0 0 3px #bafffc,0 0 0 6px #bafffc30,0 0 18px #bafffc80}}
 .wrap.app:not(#_) .sk-node.sel::after {content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(100% + 12px);height:calc(100% + 12px);border-radius:50%;border:1.5px dashed #fff9;pointer-events:none}
 .wrap.app:not(#_) .sk-node.sel.ready::after {display:none}
-.wrap.app:not(#_) .sk-node span {position:absolute;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:54px;font-size:15px;font-weight:600;line-height:27px;text-align:left;color:#b9a5dd;cursor:pointer}
+.wrap.app:not(#_) .sk-node span {position:absolute;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:66px;translate:0 -50%;font-size:15px;font-weight:600;line-height:22px;text-align:left;color:#b9a5dd;cursor:pointer}
 .wrap.app:not(#_) .sk-node.on span,.wrap.app:not(#_) .sk-node.ready span {color:#fff}
 .wrap.app:not(#_) .sk-node i+span {pointer-events:auto}
-.wrap.app:not(#_) .sk-road.sk-small .sk-node span {font-size:14px;line-height:17px;max-height:34px;text-align:center}
+.wrap.app:not(#_) .sk-road.sk-small .sk-node span {font-size:14px;line-height:16px;max-height:32px;translate:none;-webkit-line-clamp:2;text-align:center}
+.wrap.app:not(#_) .sk-road.sk-small .sk-node:not(.sel) span {display:none}
+.wrap.app:not(#_) .sk-road.sk-small .sk-panel[data-state=ready] h3 {display:none}
 .wrap.app:not(#_) .sk-small .sk-skill {font-size:15px}
 .wrap.app:not(#_) .sk-panel {position:absolute;z-index:5;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:14px 20px 16px;border-radius:22px;background:linear-gradient(170deg,#2f1f63f2,#1a1136f5);box-shadow:0 0 0 1.5px #bafffc,0 0 40px #bafffc30}
 .wrap.app:not(#_) .sk-small .sk-panel {padding:8px 10px 10px;border-radius:16px}
@@ -77,7 +79,7 @@
 .wrap.app:not(#_) .sk-panel .sk-old {background:#120c24;box-shadow:inset 0 0 0 1.2px #ffffff40;color:#c9b5ee;font-weight:500}
 .wrap.app:not(#_) .sk-panel .sk-new {background:#3a2a72;box-shadow:0 0 0 1.5px #bafffc;font-weight:700;margin-bottom:2px}
 .wrap.app:not(#_) .sk-panel .sk-need {font-size:14px;color:#d5c9ea}
-.wrap.app:not(#_) .sk-earn b {display:block;margin-top:14px;font-size:18px}
+.wrap.app:not(#_) .sk-earn b {display:block;margin-top:8px;font-size:18px}
 .wrap.app:not(#_) .sk-bar {display:block;height:9px;margin-top:6px;border-radius:6px;background:#ffffff26;overflow:hidden}
 .wrap.app:not(#_) .sk-bar i {display:block;height:100%;background:#a57bff}
 .wrap.app:not(#_) .sk .sk-go {flex:none;width:100%;min-height:48px;padding:0 10px;border-radius:16px;border:1.5px solid #bafffc;background:linear-gradient(100deg,#7142ca,#9a5cf0);color:#fff;font-size:18px;font-weight:800}
@@ -119,6 +121,17 @@
   .wrap.app:not(#_) .sk-road .sk-node span {line-height:16px}
   .wrap.app:not(#_) .sk .sk-idfoot {bottom:auto!important;top:4px;right:16px!important;z-index:7}
   .wrap.app:not(#_) .sk-reveal p {padding:5px 14px}
+}
+
+/* 새 답이 셋이면 낮은 줄 */
+.wrap.app:not(#_) .sk-three .sk-after {min-height:48px;font-size:17px}
+.wrap.app:not(#_) .sk-three .sk-after:not(:first-child) em {display:none}
+.wrap.app:not(#_) .sk-many[data-state=ready] h3 {display:none}
+.wrap.app:not(#_) .sk-panel.sk-many[data-state=ready] :is(.sk-old,.sk-new) {margin-top:4px;padding:4px 6px}
+@media (max-height:390px) {
+  .wrap.app:not(#_) .sk-panel.sk-many[data-state=ready] :is(.sk-old,.sk-oldname) {display:none}
+  .wrap.app:not(#_) .sk-reveal.sk-three {gap:6px;padding:10px 24px 6px;margin:-4px -24px 0}
+  .wrap.app:not(#_) .sk-three .sk-after {min-height:34px;font-size:14px;padding:2px 14px;box-shadow:0 0 0 1.5px #bafffc}
 }
 
 /* 켜는 순서: 별(0~.4초) → 빛줄기(.2~.7초) → 새 답(.7~1.15초). 누르면 .done, 움직임 줄이기면 처음부터 멈춘 그림 */

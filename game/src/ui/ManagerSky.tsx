@@ -152,8 +152,8 @@ export function ManagerRoad({ s, id, nav, goHome }: { s: GameState; id: string; 
   const small = w < 760 || h < 390;
   const X = (v: number) => v * w / 993, Y = (v: number) => v * h / 459;
   const lv = levelsOf(s), lit = litLevels(s);
-  const XX = (small ? [186, 340, 494] : [200, 362, 524]).map(X), RY = (small ? [116, 245, 375] : [118, 240, 362]).map(Y);
-  const rx = X(small ? 92 : 100), ry = small ? RY[1]! : Y(240);
+  const XX = (small ? [200, 350, 500] : [200, 362, 524]).map(X), RY = (small ? [116, 245, 375] : [118, 240, 362]).map(Y);
+  const rx = X(small ? 80 : 100), ry = small ? RY[1]! : Y(240);
   const R0 = small ? 16 : 19, R1 = small ? 20 : 27;
   return <div class={'sk sk-full sk-road' + (small ? ' sk-small' : '')} data-manager="road"><div class="sk-stage" ref={ref}>
     <NightSky at="32% 45%" />
@@ -177,7 +177,8 @@ export function ManagerRoad({ s, id, nav, goHome }: { s: GameState; id: string; 
       {STEPS.map((n) => {
         const star = { skill, n }, state = stateOf(star, lv[skill]!, lit[skill]!), r = n === 2 ? R1 : R0;
         const x = XX[n - 1]!, y = RY[row]!, sel = pick.skill === skill && pick.n === n;
-        const tw = small ? X(150) : Math.min(X(162) - r - 9 - 20, 118);
+        // 글이 다음 별(마지막 칸은 오른쪽 판)에 닿지 않는 폭. 좁은 화면은 고른 별만 글을 보임
+        const tw = small ? X(140) : (n < 3 ? XX[n]! - x - (n + 1 === 2 ? R1 : R0) : X(672) - x - 6) - r - 9 - 8;
         // 앞 별이 아직 안 켜졌으면 다음 별도 자물쇠(시안 SK_2)
         const look = state === 'next' && lit[skill]! < n - 1 ? 'far' : state;
         return <button key={n} class={'sk-node ' + look + (sel ? ' sel' : '')} data-star={skill + ':' + n} data-state={state} aria-pressed={sel}
@@ -187,12 +188,12 @@ export function ManagerRoad({ s, id, nav, goHome }: { s: GameState; id: string; 
             {look === 'far' ? <SkillIcon k="lock" size={r} /> : n === 2 && <SkillIcon k={skill} size={r} />}
           </i>
           <span style={small ? { width: tw + 'px', left: Math.max(22, r) - tw / 2 + 'px', top: Math.max(22, r) + r + 2 + 'px' }
-            : { width: tw + 'px', left: Math.max(22, r) + r + 9 + 'px', top: Math.max(22, r) - 27 + 'px' }}>{starTitle(star)}</span>
+            : { width: tw + 'px', left: Math.max(22, r) + r + 9 + 'px', top: Math.max(22, r) + 'px' }}>{starTitle(star)}</span>
         </button>;
       })}
     </div>)}
     <StarPanel s={s} star={pick} lv={lv} lit={lit} goHome={goHome}
-      style={{ left: X(small ? 590 : 672) + 'px', width: X(921) - X(small ? 590 : 672) + 'px', top: Y(small ? 34 : 64) + 'px', bottom: h - Y(small ? 444 : 436) + 'px' }}
+      style={{ left: X(small ? 590 : 672) + 'px', width: X(921) - X(small ? 590 : 672) + 'px', top: Y(small ? 30 : 54) + 'px', bottom: h - Y(small ? 448 : 444) + 'px' }}
       turnOn={() => { light(s, [pick]); show(pick); redraw((v) => v + 1); }} />
   </div></div>;
 }
@@ -206,21 +207,24 @@ function StarPanel({ s, star, lv, lit, goHome, turnOn, style }: { s: GameState; 
   const study = src.study && s.firstWeek08 && !isDebuted(s) ? src.study : null;
   const sources = [...src.tasks.slice(0, 3), ...src.weekend.slice(0, 2).map((name) => fill(T.weekend, { name })), ...(src.talk ? [T.link] : [])];
   const first = fx.answers[0];
-  return <section class="sk-panel" data-panel={star.skill + ':' + star.n} data-state={state} style={style} aria-live="polite">
+  return <section class={'sk-panel' + (fx.answers.length > 1 ? ' sk-many' : '')} data-panel={star.skill + ':' + star.n} data-state={state} style={style} aria-live="polite">
     <div class="sk-scroll" data-scroll="star">
       <small class="sk-step">{stepName(star)}</small>
       <h3>{fx.kind === 'none' ? T.none : fx.kind === 'better' ? fill(T.better, { 업무: fx.tasks[0]! }) : first!.label}</h3>
       {fx.kind === 'better' && <p>{T.uses} · {fx.tasks.slice(0, 4).join(' · ')}</p>}
       {fx.kind === 'answer' && <p>{fill(T.choose, { 업무: [...new Set(fx.answers.map((a) => a.task))].join(' · ') })}</p>}
-      {fx.answers.map((a, i) => {
+      {state === 'ready' ? fx.answers.map((a, i) => {
         const miss = lack(a, star, lv);
         return <div key={a.task + a.label} class="sk-answers">
-          {state === 'ready' && i === 0 && a.old && <><small>{T.old}</small><p class="sk-old">{a.old}</p></>}
-          {state === 'ready' && <>{i === 0 && <small class="sk-mint">{T.neu}</small>}<p class="sk-new">{a.label}</p></>}
-          {state !== 'ready' && i > 0 && <p class="sk-new">{a.label}</p>}
+          {i === 0 && a.old && <><small class="sk-oldname">{T.old}</small><p class="sk-old">{a.old}</p></>}
+          {i === 0 && <small class="sk-mint">{T.neu}</small>}<p class="sk-new">{a.label}</p>
           {miss.length > 0 && <p class="sk-need">{fill(T.also, { target: miss.join(' · ') })}</p>}
         </div>;
-      })}
+      }) : <>
+        {/* 아직 · 켜진 별: 나머지 답은 한 줄로 */}
+        {fx.answers.length > 1 && <p>{fx.answers.slice(1).map((a) => a.label).join(' / ')}</p>}
+        {[...new Set(fx.answers.flatMap((a) => lack(a, star, lv)))].map((t) => <p key={t} class="sk-need">{fill(T.also, { target: t })}</p>)}
+      </>}
       {state === 'on' && <p class="sk-mint">{T.lit}</p>}
       {(state === 'next' || state === 'far') && <div class="sk-earn">
         <b>{fill(T.left, { n: xp.left })}</b>
@@ -267,7 +271,7 @@ export function Burst({ s, star, answers, actions }: { s: GameState; star: Star;
         <h2>{T.done}</h2>
         <p>{sub}</p>
       </div>
-      {open.length > 0 && <div class="sk-reveal" data-scroll="burst">
+      {open.length > 0 && <div class={'sk-reveal' + (open.length > 2 ? ' sk-three' : '')} data-scroll="burst">
         {open.length === 1 && open[0]!.old && <p class="sk-before">{open[0]!.old}</p>}
         {open.map((a) => <p key={a.task + a.label} class="sk-after">{a.label}<em>{T.newBadge}</em></p>)}
       </div>}
