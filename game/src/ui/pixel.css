@@ -1,0 +1,29 @@
+/* 픽셀 재질 공통 토큰 · 클래스(DEC-259 · DEC-262). VN 대사 판에서 먼저 쓰고 LINK · HOME · TEAM이 이어 씀. */
+@font-face {
+  font-family: Galmuri11;
+  src: url('/fonts/Galmuri11-Bold.woff2') format('woff2');
+  font-weight: 100 900; /* 굵기는 하나(Bold). 다른 굵기를 불러도 가짜 굵게를 만들지 않음 */
+  font-display: swap;
+}
+:root {
+  --px-font: Galmuri11, 'Noto Sans KR Variable', 'Noto Sans KR', sans-serif;
+  --px-night: #120c24;
+  --px-ink: #0d0819;
+  --px-panel: #160e2e;
+  --px-panel-dot: #22164a;
+  --px-mint: #bafffc;
+  --px-lilac: #8f7bb8;
+  --px-sub: #cbbfe6;
+  /* 이름 판: 멤버 색의 어두운 톤. 그 밖의 사람은 딥 플럼 계열(--px-other) */
+  --px-T01: #5a3bb5;
+  --px-T02: #2f8f4e;
+  --px-T03: #3468cc;
+  --px-T20: #c8761a;
+  --px-me: #5a4a86;
+  --px-other: #4a3280;
+  /* 계단 모서리(한 칸 2px) */
+  --px-step: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
+}

@@ -64,7 +64,8 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
       clock={vnClock(s)}
       cast={[{ id: v.member, kind: 'member' }]}
       lines={lines}
-      banner={<><p class="life-kicker">{name} · {v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
+      // 「이름 · 관계」는 이름 판과 겹치는 말이라 띄우지 않음(DEC-262). 주제가 있는 알림 줄은 그대로
+      banner={v.kicker === '관계' ? undefined : <><p class="life-kicker">{name} · {v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
       choices={(
         <div class="life-bond">
           {v.done
