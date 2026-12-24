@@ -117,11 +117,6 @@
 /* 지나온 길 */
 
 /* 나와 회사 */
-.t1-company {flex:1;min-height:0;display:flex;flex-direction:row;gap:8px}
-.t1-subtabs {display:flex;flex-direction:column;gap:4px;flex:none}
-.wrap.app main.tabbed .pane-me.t1 .t1-company>.t1-scroll {padding:0}
-.wrap.app main.tabbed .pane-me.t1 .t1-subtabs button {min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:none;box-shadow:none;font-size:13px}
-.wrap.app main.tabbed .pane-me.t1 .t1-subtabs button[aria-selected=true] {background:#cdb0ff33;border-color:#cdb0ff}
 
 /* 옛 조각(수첩 · TEAM)의 밝은 바탕을 어둡게 */
 .t1-box {margin:10px 0;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
@@ -238,9 +233,6 @@
 .wrap.app main.tabbed .pane-me.t1 .t1-old .office-board .od {padding:6px 14px}
 .wrap.app main.tabbed .pane-me.t1 .t1-old .office-board .od>header {background:none;color:var(--ink);padding-inline:0}
 .wrap.app main.tabbed .pane-me.t1 .t1-old .dm-sec {padding:8px 14px}
-.t1-profile {flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,30%) minmax(0,1fr);gap:12px}
-.t1-profileart {border-radius:16px;background:center top/cover no-repeat}
-.t1-profile>.t1-scroll {min-height:0}
 
 /* 실력 상세: 같은 막대는 한 번, 4주 막대는 보라 · 이번 주 민트 · 숫자는 위 */
 .t1-sheet .compare-growth>:is(.tm-line,progress) {display:none}
@@ -277,7 +269,6 @@
   .t1-node .t1-orb {width:var(--orb);height:var(--orb)}
   .t1-node .t1-fname {font-size:10px;top:calc(100% - 4px);z-index:1}
   .t1-me {width:36px;height:36px;font-size:13px}
-  .t1-profile {grid-template-columns:120px minmax(0,1fr);gap:8px}
   .t1-pair {column-gap:8px}
 }
 .wrap.app main.tabbed .pane-me.t1 .office-brand small {flex:none;margin:0;text-align:left}

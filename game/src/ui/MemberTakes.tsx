@@ -157,7 +157,7 @@ export function MemberTakes({s,m,pick,back,note,home,initial='실력'}:Props) {
         {page==='강점'&&near.next&&<button class="tm-paper ft-paper ft-near" onClick={()=>setSkill(near.id)}>
           <small>다음 등급이 가장 가까워요</small><span class="ft-line"><b>{SKILL_LABEL[near.id]}　{near.grade} → {near.next}</b><em>{near.gap}점 남음</em></span><Bar value={100*near.progress}/></button>}
         {showGrowth&&<p class="tm-muted">가장 큰 변화량을 기준으로 표시해요.</p>}
-        <button class="ft-row" onClick={()=>note(m.id)}>{m.name} {TEAM.common.profile}　›</button>
+        <button class="ft-row" onClick={()=>note(m.id)}>{m.name} {TEAM.common.note}　›</button>
       </>}
     </div>
     <dialog ref={dialog} class="ft-dialog" onClose={()=>setSkill(null)}>

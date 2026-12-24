@@ -28,6 +28,9 @@ import { layoutWall, artPosition, isWide } from './road-wall-view';
 import { wallTiles, weekLeftovers, leftoversFor, openItems, freshStories, storyText, weekOf, type Tile, type Leftovers, type LeftKind } from './road-wall-items';
 import { noRoad } from './empty-state';
 import { EmptyPreview } from './EmptyPreview';
+import { RecordBoard } from './RecordShop';
+import { openConcertDesk } from './big/concert-nav';
+import { setReturn } from './return-nav';
 import './road-wall.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -44,6 +47,7 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
   const tiles = useMemo(() => wallTiles(s), [s.book?.seen.length, s.day, s.series, s.annual?.read, s.oneSong?.done, s.finale?.photo, s.reports?.length]);
   const [open, setOpen] = useState<string | null>(null);
   const [finding, find] = useState<string | null>(null);
+  const [records, showRecords] = useState(false); // DEC-240 컬렉션(레코드 판)
   const from = useRef<DOMRect | null>(null);
   const g = todayGoal(s, R);
   const clock = evalClock(s, R, g);
@@ -118,9 +122,11 @@ export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
       </div>}
       {!bare && !tiles.length && <p class="rw-empty">{T.empty}</p>}
       {q && !shown.length && <p class="rw-empty">{T.findNone}</p>}
+      {records && <RecordBoard s={s} run={run} close={() => showRecords(false)}
+        prepare={() => { setReturn('concert', () => showRecords(true)); showRecords(false); openConcertDesk(); }} />}
       {!open && <div class="rw-head">
         {!bare && <h2>{fill(T.head, { name: s.group.name || s.company.name, n: weekOf(s.day) })}</h2>}
-        <button data-team-works onClick={() => nav.go('works')}>{T.works}</button>
+        <button data-team-works onClick={() => showRecords(true)}>{T.works}</button>
         {!bare && <button data-team-find aria-expanded={finding !== null} onClick={() => find(finding === null ? '' : null)}>{T.find}</button>}
         {bare && fresh.length > 0 && <button data-road={FRESH} onClick={(e) => show(FRESH, e.currentTarget)}>{fill(T.storyNew, { n: fresh.length })}</button>}
         {bare && (todo.n > 0 || lone) && <button data-road={TODO} data-team-todo onClick={(e) => show(TODO, e.currentTarget)}>{todo.n > 0 ? fill(T.todo, { n: todo.n }) : T.kinds.record}<BadgeMark b={followBadge(s)} /></button>}

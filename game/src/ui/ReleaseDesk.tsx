@@ -1,4 +1,3 @@
-import {RecordShopDoor} from './RecordShop';
 import {useRef,useState} from 'preact/hooks';
 import {memberColor} from './vn-logic';
 import type {GameState} from '../core/model';
@@ -89,9 +88,4 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
     </div>)}
     <div role="status">{notice}</div>
   </div>;
-}
-
-/** 컬렉션(DEC-229 「넷의 색이 섞인 판」, RecordShop.tsx). 앨범 · 의상 · 트로피 · 공연은 모두 그 안에 있음 */
-export function Collection({s,run,catalog}:{s:GameState;run:Run;catalog?:readonly CostumeProduct[]}) {
-  return <RecordShopDoor s={s} run={run} catalog={catalog}/>;
 }

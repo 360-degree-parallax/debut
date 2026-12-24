@@ -1,3 +1,3 @@
-.wrap.app button.bc-door { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin: 0 0 8px; padding: 10px 16px; border: 0; border-radius: 16px; background: linear-gradient(100deg, #7142ca, #9a5cf0); box-shadow: 0 0 0 1.5px #baffFC; color: #fff; text-align: left; }
-.wrap.app button.bc-door b { font-size: 16px; }
-.wrap.app button.bc-door small { color: #e9e0ff; font-size: 13px; }
+.rk button.bc-door { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin: 0 0 8px; padding: 10px 16px; border: 0; border-radius: 16px; background: linear-gradient(100deg, #7142ca, #9a5cf0); box-shadow: 0 0 0 1.5px #baffFC; color: #fff; text-align: left; }
+.rk button.bc-door b { font-size: 16px; }
+.rk button.bc-door small { color: #e9e0ff; font-size: 13px; }

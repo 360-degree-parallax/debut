@@ -17,7 +17,6 @@ import { FaceCrop } from './DayParts';
 import { TeamGrowth } from './TeamGrowth';
 import { MemberTakes } from './MemberTakes';
 import { MemberPage } from './Notebook';
-import { SharedScenes } from './BookPages';
 import { skillDetail } from './practice-result';
 import { TEAM, bestSkill, bigLayers, bigLook, cardArt, fill, mostGrown, nearestSkill, skillGains, startMember, type TeamNav } from './team-view';
 
@@ -144,7 +143,7 @@ export function MemberBig({ s, id, run, nav, pick }: { s: GameState; id: string;
       <div class="tb-person" role="img" aria-label={m.name}><Person key={id} id={id} /></div>
       <div class="tb-title">
         <button type="button" class="t1-back" aria-label={TEAM.common.back} onClick={() => nav.back()}>‹</button>
-        <button type="button" class="t1-name" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('profile', id)}>{m.name}<small>{TEAM.common.profile} ›</small></button>
+        <button type="button" class="t1-name" data-team-profile aria-label={fill(M.openProfile, { name: m.name })} onClick={() => nav.go('note', id)}>{m.name}<small>{TEAM.common.note} ›</small></button>
         <div class="tb-states">
           {(Object.keys(STATE_LABEL) as (keyof typeof STATE_LABEL)[]).map((k) => <span key={k} class={low(k, m.state[k]) ? 'low' : ''} data-state={k}>
             <span class="tb-ring" style={{ '--v': Math.round(m.state[k]) } as never}><em>{Math.round(m.state[k])}</em></span>{STATE_LABEL[k]}</span>)}
@@ -188,18 +187,7 @@ export function TeamTakes({ s, id, nav, pick, home }: { s: GameState; id: string
   const m = s.members.find((x) => x.id === id);
   if (!m) return null;
   return <div class="t1-scroll nb-body" data-scroll="takes">
-    <MemberTakes s={s} m={m} initial="기록" pick={pick} note={(x) => nav.go('profile', x)} home={home} back={() => nav.back()} />
-  </div>;
-}
-
-/** 프로필(옛 수첩 멤버 쪽): 관찰 노트 · 실력 · 관계 · 프로필 · 선물 · 활동 이력 · 함께 본 장면 */
-export function TeamProfile({ s, id, run, nav, goRoom }: { s: GameState; id: string; run: Run; nav: TeamNav; goRoom?: (id: string) => void }) {
-  return <div class="t1-profile" style={tone(id)}>
-    <div class="t1-profileart" style={{ backgroundImage: bigLayers(id).map(cssUrl).join(','), ...bigLook(id) }} />
-    <div class="t1-scroll nb-body t1-old" data-scroll="profile">
-      <MemberPage s={s} id={id} run={run} back={() => nav.back()} goRoom={goRoom} />
-      <SharedScenes s={s} pair={id} />
-    </div>
+    <MemberTakes s={s} m={m} initial="기록" pick={pick} note={(x) => nav.go('note', x)} home={home} back={() => nav.back()} />
   </div>;
 }
 

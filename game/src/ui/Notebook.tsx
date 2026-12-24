@@ -98,7 +98,7 @@ function TypeBadges({ c }: { c: MemberCardView }) {
   );
 }
 
-export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id: string; run: Run; ro?: boolean; back: () => void; goRoom?: (id: string) => void }) {
+export function MemberPage({ s, id, run, ro, back, backLabel, goRoom }: { s: GameState; id: string; run: Run; ro?: boolean; back: () => void; backLabel?: string; goRoom?: (id: string) => void }) {
   const d = memberDetail(s, id, R, SKILL_GROUPS);
 
 
@@ -109,7 +109,7 @@ export function MemberPage({ s, id, run, ro, back, goRoom }: { s: GameState; id:
   return (
     <article class="nb-detail" aria-label={`${card.name} 자세히`}>
       <div class="nb-dhead">
-        <button class="nb-back" onClick={back}>{ro?"돌아가기":"멤버 목록"}</button>
+        <button class="nb-back" onClick={back}>{backLabel??(ro?"돌아가기":"멤버 목록")}</button>
       </div>
       <article class="bk-paper"><header><b>멤버 정보</b><small>{card.position}</small></header>
         <div class="bk-row"><FaceCrop id={id} size={58} round/><span><b>{card.name}</b><small>{noteViews(s,id).at(-1)?.text??d.observation??card.profileLine}</small></span></div>

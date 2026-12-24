@@ -54,7 +54,7 @@ try{
       await p.locator('.pu-stream .pu-mark').first().click();await p.locator('[data-pulse-saved]').click();
       await p.locator('.pd-wall').waitFor();assert.equal(await p.locator('[data-empty]').count(),0);await ctx.close()}
     {const {p,ctx}=await open(false,size);await toRoad(p);await preview(p,'road');
-      assert.equal(await p.locator('[data-team-works]').isVisible(),true,'작업물');
+      assert.equal(await p.locator('[data-team-works]').isVisible(),true,'컬렉션');
       await p.locator('[data-empty=road] [data-empty-go]').click();
       await p.locator('.mtabs button[aria-current]',{hasText:'HOME'}).waitFor();await ctx.close()}
     {const {p,ctx}=await open(true,size);await toRoad(p);await p.locator('[data-road="d1.door"]').first().waitFor();

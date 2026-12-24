@@ -39,7 +39,7 @@ export function depositArt(id:string,kind:'paid'|'settle'){
 export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm-night':minute>=1020?'dorm-pm':'dorm-am');
 
 // Match the rendered line, since choices can remove earlier lines from a scene.
-// 첫 주의 독립 삽화는 인물이 있는 컷만 연결(DEC-259). 무인 배경·소품은 다시 넣지 않는다.
+// 첫 주의 독립 삽화는 인물이 있는 컷만 연결(DEC-262). 무인 배경·소품은 다시 넣지 않는다.
 const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
 ]);

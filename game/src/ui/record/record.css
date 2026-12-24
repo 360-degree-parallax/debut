@@ -193,9 +193,6 @@ dialog.tr.is-still .tr-fill-color,dialog.tr.is-still .tr-fill-glow,dialog.tr.is-
 .tr-balance b{display:block;font:700 max(20px,calc(var(--u)*36)) var(--font-display);color:var(--fl-mint);margin-bottom:8px}
 .tr-line{display:flex;justify-content:space-between;gap:8px;padding:3px 0;flex-wrap:wrap}
 .tr-line .is-up{color:var(--fl-mint)}.tr-line .is-down{color:var(--fl-coral)}
-.wrap.app .tr .ws-cashflow{margin:0!important;padding:0;background:transparent;border:0;box-shadow:none;color:#fff;font-size:max(13px,calc(var(--u)*14))!important}
-.wrap.app .tr .ws-cashflow summary{min-height:44px}
-.wrap.app .tr .ws-cashflow :is(h3,strong,p,small,b,summary){color:#fff}
 .tr-side{display:flex;flex-direction:column;gap:calc(var(--y)*10);overflow-y:auto}
 .wrap.app .tr .tr-tile{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;min-height:52px;padding:6px 14px;border-radius:16px;background:var(--fl-glass);border:1.3px solid var(--fl-glass-edge);font-weight:700}
 .wrap.app .tr .tr-side .tr-btn{flex:none}
