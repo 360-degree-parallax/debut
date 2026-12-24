@@ -93,21 +93,13 @@ export function runHour(s: GameState, R: Rules, slot: SlotId, progress: number):
   return a + (b - a) * Math.max(0, Math.min(1, progress));
 }
 
-// ── 점 길(DEC-259): 길 · 칸 선을 2칸짜리 네모로 그림 ──
-const even = (n: number) => Math.round(n / 2) * 2;
-/** 길 a~b를 계단 네모로. h = 두께, dash = [칠, 쉼](가로 길이) */
-export function pxRoad(a: number, b: number, h: number, dash?: [number, number]): string {
-  let d = '';
-  for (let x = even(a); x < b; x += 2) {
-    if (dash && x % (dash[0] + dash[1]) >= dash[0]) continue;
-    d += `M${x} ${even(ay(x) - h / 2)}h2v${h}h-2z`;
-  }
-  return d;
+// ── 해 길 · 칸 선: 매끈하고 얇은 선(사용자 2026-12-24). 굵기는 CSS가 화면 px로 정함 ──
+const d2 = (n: number) => +n.toFixed(2);
+/** 길 a~b. 길이 x에 대한 2차식이라 2차 곡선 하나로 정확히 그려짐(조절점 = 가운데 x, 시작점의 기울기). */
+export function roadPath(a: number, b: number): string {
+  if (b <= a) return '';
+  const q = a / W, slope = (2 * (1 - q) * (YC - YE) + 2 * q * (YE - YC)) / W;
+  return `M${d2(a)} ${d2(ay(a))}Q${d2((a + b) / 2)} ${d2(ay(a) + slope * (b - a) / 2)} ${d2(b)} ${d2(ay(b))}`;
 }
 /** 칸을 가르는 비스듬한 선(x, 길) → (x − slant, 바닥) */
-export function pxCut(x: number, slant: number): string {
-  let d = '';
-  const top = ay(x);
-  for (let y = even(top); y < H; y += 2) d += `M${even(x - (slant * (y - top)) / (H - top))} ${y}h4v2h-4z`;
-  return d;
-}
+export const cutPath = (x: number, slant: number): string => `M${d2(x)} ${d2(ay(x))}L${d2(x - slant)} ${H}`;

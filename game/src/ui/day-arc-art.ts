@@ -13,9 +13,15 @@ const codeOf = (path: string): string => path.split('/').at(-1)!.replace(/\.webp
 /** code = 활동 카드 그림. 없으면 bg(배경) 위에 busts(상반신, 없으면 배경만). */
 export interface ArtPick { code?: string; busts: string[]; bg: string }
 
-function bgOf(task: string, approach: string | null | undefined): string {
+export function bgOf(task: string, approach: string | null | undefined): string {
   const name = C.bg[`${task}:${approach}`] ?? C.bg[task] ?? C.bg[task.split('_')[0]!] ?? C.bg._!;
   return name.startsWith('../') ? `scene/${name.slice(3)}.webp` : `scene/portrait/${name}.webp`;
+}
+
+/** 멤버들의 상반신 그림. 그림 표에 없는 사람이 하나라도 있으면 null. */
+export function bustsOf(ids: string[]): string[] | null {
+  const cast = ids.map((id) => C.cast[id]);
+  return ids.length && cast.every((p) => !!p) ? cast.map((p) => dress(`roster/pixel/vn-v21/${p}-A0.webp`)) : null;
 }
 
 /** 그 업무(+방식)를 하는 멤버(ids)에게 맞는 그림. members = 팀 전원 수(넷이면 단체 그림). */

@@ -1329,7 +1329,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   } else await rec('오늘 칸(고정 일정이 두 칸을 잠금)');
   // 빈 칸을 모두 채움: 카드가 있으면 고르고 주 버튼, 없으면 직접 일정 잡기 · 방식 고르기는 첫 번째
   for (let k = 0; k < 3 && (await page.locator('.tile.empty').count()); k++) {
-    if (await page.locator('[data-arc=home] .arc-card').count()) { await page.locator('[data-arc=home] .arc-card').first().click(); await page.waitForTimeout(300); continue; }
+    if (await page.locator('[data-arc=home] [data-arc-put]').count()) { await page.locator('[data-arc=home] [data-arc-put]').click(); await page.waitForTimeout(300); continue; }
     await page.locator('.tile.empty').first().click();
     await page.waitForTimeout(60);
     if (await page.locator('[data-arc=home]').count()) await page.locator('[data-arc=home] [data-more]').click();
