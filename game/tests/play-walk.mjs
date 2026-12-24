@@ -228,8 +228,8 @@ try {
         if (await l.count()) { if (await click(l, '전화 「' + (await label(l)) + '」', { max: 60 })) return true; }
       }
     }
-    // 10. 주말 방
-    if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 방 「' + (await label(visible('.wkr-go'))) + '」')) return true;
+    // 10. 주말(DEC-273, VN 창)
+    if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 「' + (await label(visible('.wkr-go'))) + '」')) return true;
     if (k.page === 'weekend' && await click(visible('.wkr-answer'), '주말 대답 「' + (await label(visible('.wkr-answer'))) + '」')) return true;
     // 11. 주간표
     if (k.page === 'weekly-planner') {

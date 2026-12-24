@@ -28,11 +28,13 @@ try {
         return Math.abs(r.width-innerWidth)<2 && Math.abs(r.height-innerHeight)<2;
       });
       assert.ok(await input.evaluate(el=>{
-        const art=el.getBoundingClientRect();
-        const go=document.querySelector('.start-go').getBoundingClientRect();
-        return innerWidth>innerHeight && Math.abs(art.width-innerWidth)<2 &&
-          Math.abs(art.height-innerHeight)<2 && Math.abs(go.left+go.right-innerWidth)<2 &&
-          go.height>=44 && go.top>innerHeight/2 && go.bottom<=innerHeight+1;
+        // DEC-303: 화면을 채우고, 그림은 오른쪽 끝에 붙고, 왼쪽에 제목 → 게임 시작이 겹치지 않게 놓임
+        const box=q=>document.querySelector(q).getBoundingClientRect();
+        const art=el.getBoundingClientRect(),form=box('.start-form'),title=box('.start-title'),go=box('.start-go');
+        return innerWidth>innerHeight && Math.abs(form.width-innerWidth)<2 && Math.abs(form.height-innerHeight)<2 &&
+          Math.abs(art.right-innerWidth)<2 && Math.abs(art.height-innerHeight)<2 && art.width>innerWidth*.75 &&
+          title.top>=0 && title.left>=0 && title.right<innerWidth/2 && title.bottom<=go.top &&
+          go.height>=44 && go.left>=0 && go.right<innerWidth/2 && go.bottom<=innerHeight+1;
       }));
     };
     await check();

@@ -52,10 +52,9 @@ const routes = [
   ['.call-modal', 'call', null],
   ['.st-settings', 'settings', null],
   ['[data-monthly], .eval-cinema, .evs', 'evaluation', 'result'],
+  ['.wk-vn', 'weekend', 'activity'],
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
-  ['.wkr-scene', 'weekend', 'activity'],
-  ['.wkr', 'weekend', 'room'],
 ] as const;
 const shellPages: Record<string, string> = {
   'tab-today': 'home', 'tab-chat': 'link', 'tab-pulse': 'pulse', 'tab-mail': 'post',

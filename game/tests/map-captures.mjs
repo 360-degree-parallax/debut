@@ -191,8 +191,8 @@ try {
 
   // ── 주말 ──
   await start('weekend');
-  await attempt('weekend-room', () => shot('weekend-room'));
-  await attempt('weekend-activity', async () => { await button('나가 보기'); await shot('weekend-activity'); });
+  // DEC-273: 주말은 방 없이 VN 창 한 화면
+  await attempt('weekend-activity', async () => { await start('weekend'); await p.locator('.wk-vn').waitFor(); await shot('weekend-activity'); });
   await attempt('weekend-evidence', async () => { await start('weekend'); await tab('HOME'); await button('수첩'); await button('검수 자료'); await shot('weekend-evidence'); });
 
   // ── 전화 · 평가 ──

@@ -106,7 +106,7 @@
 @container (max-height:270px){.df-story{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}.wrap.app .df .df-dow{font-size:32px}.df-monday .df-title h1{font-size:12px;line-height:1.2}.df-monday .df-foot{align-items:center}.wrap.app .df.df-monday .df-go{white-space:nowrap;padding-inline:8px;font-size:12px}.df-monday .df-side{flex-basis:auto}.wrap.app .df.df-monday .df-card{background-position:50% 35%}.df-monday .df-card>span{padding:6px 6px 3px;gap:0}.df-monday .df-card>span>small{font-size:10px;line-height:1.2}.df-monday .df-lights{min-height:30px}.df-monday .df-go{min-height:44px}.df-story p{margin:0;flex:1;min-width:0}.df-story .df-gains{flex-basis:100%}.wrap.app .df .df-extra{margin-top:2px}}
 /* 음악방송 활동기(DEC-204): 순위 단추는 윗줄에. 일정 윗띠는 하루 · 방 화면 위에 겹쳐 내지 않음 */
 .wrap.app .df .df-head .sd-open{flex:none;min-height:44px;margin:0;padding:0 10px;font-size:12px;white-space:nowrap}
-.wrap.app.tab-today:has(.df,.wkr) .pane-today .wf-pad:has(>.act-head){display:none}
+.wrap.app.tab-today:has(.df) .pane-today .wf-pad:has(>.act-head){display:none}
 /* 순위표(.sd)는 전체 화면: 아래 메뉴가 「확인」을 덮지 않게 */
 .wrap.app:has(.sd)>nav.mtabs{display:none}
 /* 컨테이너 자신(.df)은 @container로 못 바꿈 → 화면 높이로 */
