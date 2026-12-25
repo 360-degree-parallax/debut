@@ -29,7 +29,7 @@
       "_todo": "codex — 월말 평가 화면(DEC-205) 이름표 자리글. 승인 시안의 글을 옮긴 초안",
       "title": "첫날과 4주 뒤", "titleAgain": "지난 평가와 오늘", "day1": "DAY 1", "last": "지난 평가", "today": "오늘", "start": "평가 시작",
       "who": "누가 먼저 나갈까요?", "since": "DAY 1부터 오늘까지", "sinceAgain": "지난 평가부터 오늘까지",
-      "vocal": "보컬", "dance": "댄스", "rap": "래핑", "team": "팀 평균", "line": "통과 {n}", "short": "{n} 모자람",
+      "vocal": "보컬", "dance": "댄스", "rap": "래핑", "team": "팀 평균", "line": "기준 {n}", "short": "{n} 모자람",
       "motivation": "의욕 +{n}", "skip": "결과만 보기", "next": "다음 달로", "top": "이번 달 가장 많이 큰 멤버"
     },
     "ceo": {
