@@ -45,7 +45,7 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,want,half,put
   },[b,half]);
   const [act,setAct]=useState(()=>{const list=mode===2?TEAM:SOLO;return want&&list.includes(want)?want:list.includes(saved.act)?saved.act:list[0]!});
   const [plan,setPlan]=useState<DuoPlan|undefined>(()=>saved.duo??firstPlan??start.duo);
-  const [focus,setFocus]=useState<Record<string,Focus>>(()=>({...start.focus,...saved.focus}));
+  const [focus]=useState<Record<string,Focus>>(()=>({...start.focus,...saved.focus}));
   const [first,setFirst]=useState('');
   const [pupil,setPupil]=useState(saved.lesson);
   const lesson=mode===0&&act==='lesson',opts:PickOpts={half,...(lesson&&pupil?{who:[pupil]}:{})};
@@ -56,7 +56,6 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,want,half,put
   const d=useMemo(()=>r.error?null:previewWeek(s,r.next,R,F).blocks[b]??null,[r]);
   const pairs=mode===1&&plan?duoSplits(s)[plan.split]??[]:[];
   const boosted=(a:string,c:string)=>burstToday(start.at,R,a,c);
-  const byFocus=mode===0&&(act==='practice'||act==='lesson');
   const gainOf=(m:string)=>{
     const row=d&&memberRow(d,m);
     if(!row)return '';
@@ -96,13 +95,14 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,want,half,put
           <p><b>{given(s,a)} · {given(s,c)}</b>{d&&<em>{signed(shown[i]!)}</em>}</p>
           <span class="wl-gauge" style={{'--a':colorOf(a),'--b':colorOf(c)}} role="img" aria-label={say(UI.sync,{n,max})}>{Array.from({length:max},(_,k)=><i key={k} class={k<n?'is-full':k===n?'is-next':''}/>)}
             {hot&&<strong><span class="wl-long">{UI.boost}</span><span class="wl-short">{UI.boostShort}</span></strong>}</span>
-          <span class="wl-chips" role="radiogroup" aria-label={given(s,a)+' · '+given(s,c)}>{FOCI.map(f=><button key={f} role="radio" aria-checked={plan!.focus[i]===f}
+          {/* 종목은 그날 아침에 고름(DEC-319). 아침 화면이 없는 첫 주 수요일만 여기서 */}
+          {apply?<span class="wl-chips" role="radiogroup" aria-label={given(s,a)+' · '+given(s,c)}>{FOCI.map(f=><button key={f} role="radio" aria-checked={plan!.focus[i]===f}
             onClick={()=>{const next=[...plan!.focus] as [Focus,Focus];next[i]=f;setPlan({split:plan!.split,focus:next});setError('')}}>{FOCUS_LABEL[f]}</button>)}</span>
+            :<small class="wl-chips wl-rec">{FOCUS_LABEL[plan!.focus[i]!]}</small>}
         </section>})}
       {mode===0&&s.members.map(m=><section key={m.id} class="wl-panel wl-one" aria-label={m.name}>
         <p><Face id={m.id}/><b>{m.name.slice(1)}</b></p>
-        {byFocus?<span class="wl-chips" role="radiogroup" aria-label={m.name}>{FOCI.map(f=><button key={f} role="radio" aria-checked={focus[m.id]===f}
-          onClick={()=>{setFocus({...focus,[m.id]:f});setError('')}}>{FOCUS_LABEL[f]}</button>)}</span>:<small>{gainOf(m.id)}</small>}
+        <small>{gainOf(m.id)}</small>
       </section>)}
       {mode===2&&<section class="wl-panel wl-team">{variants}
         {!r.error&&<p><span class="wl-four">{s.members.map(m=><Face key={m.id} id={m.id}/>)}</span><b>{UI.team}</b><em class={teamwork?'is-team':''}>{teamwork?UI.teamwork:effectOf(s,R,job).gain}</em></p>}</section>}

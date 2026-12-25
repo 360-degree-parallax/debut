@@ -89,7 +89,7 @@ export function actArt(act:BlockAct,s:GameState,R:Rules,jobs:Job[]=[]):string{
   return code?'activity-cards/'+code+'.webp':act.art;
 }
 /** 함께 하는 일 한 줄(숏폼 표시 유지) */
-const side=({task,approach,members,shortform,duoSync}:Job)=>({task,approach,members,...(shortform?{shortform}:{}),...(duoSync?{duoSync}:{})});
+const side=({task,approach,members,shortform,duoSync,share}:Job)=>({task,approach,members,...(shortform?{shortform}:{}),...(duoSync?{duoSync}:{}),...(share?{share}:{})});
 const each=(s:GameState,f:(id:string)=>Job):Job|null=>{
   const [main,...rest]=s.members.map(m=>f(m.id));
   return main?{...main,...(rest.length?{alongside:rest.map(side)}:{})}:null;
@@ -185,7 +185,7 @@ export const actOf=(id:string)=>ACTS.find(a=>a.id===id);
 
 /** 칸의 일에서 어떤 블록 활동인지 거꾸로 찾는다(화면 표시용). 못 찾으면 ''. */
 export function actFor(s:GameState,R:Rules,j?:Job):string{
-  if(!j)return '';
+  if(!j||j.company)return '';
   const care=careId(j.task);
   if(care)return care;
   if(j.card){

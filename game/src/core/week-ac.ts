@@ -20,7 +20,7 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const {day,half}=p,t=project(s,day,R),past=t.day<s.day;
   const jobs=past?w.actual?.[day]??[]:dayJobs(w,day);
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
-  const fixed=past||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
+  const fixed=past||!!job?.company||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
     !!w.pinned?.includes(day+'-'+half)||rows.length>1||
     !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
@@ -34,6 +34,7 @@ export function category(j:Job){
  return /^(field|fan|concert|variety|pr_fan|ad_small|overseas)/.test(j.task)?1:3;
 }
 export function scheduleName(j:Job){
+ if(j.company)return j.company.label;
  if(j.ending)return prepName[j.ending.kind];
  if(j.task==='sched_rest'&&j.approach==='half')return '개인 휴식';
  if(j.task==='train_variety'&&j.approach==='camera')return '카메라 연습';

@@ -46,6 +46,23 @@
    "pr_monitor": "여론이 좋아져요",
    "close": "닫기"
   },
+  "morning": {
+   "half": {"am": "오전", "pm": "오후"},
+   "practice": "연습",
+   "none": "여유",
+   "even": "넷이 고르게",
+   "more": "더 보기",
+   "lead": "더 봐주기",
+   "reset": "추천대로",
+   "start": "하루 시작",
+   "date": "{n}주차 {날}요일",
+   "ask": "오늘은 어디로 갈까?",
+   "room": {"practice": "연습실", "studio": "녹음실", "small": "작은 연습실"},
+   "week": "이번 주 일정",
+   "focus": "종목",
+   "way": "연습 방법",
+   "close": "닫기"
+  },
   "report": "예상 성적표",
   "fixedDay": "이날은 이미 정해진 일정이 있어 바꿀 수 없어요.",
   "pick": "고르기",

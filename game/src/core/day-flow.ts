@@ -67,7 +67,7 @@ export const tiredMembers=(s:GameState,R:Rules)=>s.members.filter(m=>m.state.sta
 // ── 요일 불빛 ────────────────────────────────────────────
 export function jobLabel(s:GameState,R:Rules,jobs:Job[]):string{
   // 한 사람을 챙기는 날은 그 일이 그날 이름(나머지의 연습보다 먼저)
-  const main=jobs.find(j=>isCare(j.task))??jobs[0];
+  const main=jobs.find(j=>isCare(j.task))??jobs.find(j=>j.company)??jobs[0];
   return main?actOf(actFor(s,R,main))?.name??jobName(main):'';
 }
 /** 합동 영상 주: 촬영이 들어간(들어갈) 날인가. 규칙은 studio.recordStudio — 수요일 단체 연습 때 넷이 함께 찍고 영수증에 남음. */

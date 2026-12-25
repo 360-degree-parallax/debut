@@ -104,6 +104,7 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     closeMonths(next);
     return next;
   },
+  33: (s) => ({ ...s, version: 34 }), // 아침 세부 · 회사가 잡은 칸 · 매니저가 간 곳은 모두 선택 칸(DEC-319 · 320)
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),

@@ -192,14 +192,16 @@ export function deskOptions(s:GameState,w:StudioState,R:Rules):DeskTask[]{
 export function stayAtDesk(s:GameState,R:Rules,task:DeskTask|null):string{
   const w=draft(s,R);
   if(task?!deskOptions(s,w,R).includes(task):!deskNow(w))return '일정이 바뀌었어요. 다시 확인해 주세요.';
-  const next=withDesk(w,task);
-  // 원안도 같은 모양으로 고쳐야 그 칸이 「지킨 칸」으로 남는다
+  keepToday(s,w,withDesk(w,task),R);
+  return '';
+}
+/** 확정한 주의 오늘 칸을 세부만 바꿔 저장한다(사무실에 남기 · 아침 세부). 원안도 같은 모양으로 고쳐야 그 칸이 「지킨 칸」으로 남는다. */
+export function keepToday(s:GameState,w:StudioState,next:StudioState,R:Rules):void{
   if(next.plan)for(const half of halves){
     const slot=key(s.day%7,half),was=slots(w,R)[slot],now=slots(next,R)[slot];
     if(was&&now&&next.plan.original[slot]&&same(next.plan.original[slot]!,was))next.plan={...next.plan,original:{...next.plan.original,[slot]:structuredClone(now)}};
   }
   s.studio=structuredClone(next);
-  return '';
 }
 
 // DEC-171 ④: 원안 칸이 카드(들어온 제안 · 외부 카드 · 급한 일)로 바뀌었거나, 긴 카드를 넣으려고 연습을 뺀 것은 이행으로 센다.
