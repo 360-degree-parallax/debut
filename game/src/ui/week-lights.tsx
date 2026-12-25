@@ -59,7 +59,7 @@ export function Stage({s,tags,onFace,cells,children}:{s:GameState;tags:Record<st
     {onFace&&(painted||apart)&&rows.map(r=><button key={r.id} class="wl-hit" style={{'--x':r.x}} tabIndex={-1} aria-hidden="true" onClick={()=>onFace(r.id)}/>)}
   </div>;
 }
-/** 짝(또는 네 명)을 잇는 불빛. 얇고 매끈한 곡선 하나(DEC-314), 색은 멤버 색에서 멤버 색으로 이어짐. 넓은 선이 아래로 더 내려가 겹치지 않음. 이어질 때 0.3초(움직임 줄이기는 바로). */
+/** 짝(또는 네 명)을 잇는 불빛. 얇고 매끈한 곡선 하나(DEC-315), 색은 멤버 색에서 멤버 색으로 이어짐. 넓은 선이 아래로 더 내려가 겹치지 않음. 이어질 때 0.3초(움직임 줄이기는 바로). */
 export function Lines({s,groups}:{s:GameState;groups:string[][]}){
   const uid=useId(),{rows}=places(s),x=(id:string)=>rows.find(r=>r.id===id)?.x??0;
   const spans=groups.map(g=>{const xs=g.map(x).sort((a,b)=>a-b);return {g,xs,w:xs[xs.length-1]!-xs[0]!}});

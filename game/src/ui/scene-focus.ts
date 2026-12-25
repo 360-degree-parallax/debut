@@ -8,7 +8,7 @@ const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/st
 const take = (id: string) => `first-takes/${id}.webp`;
 export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [take('T01')]: .38, [take('T03')]: .47,
-  [bond('B01')]: .45, [bond('B02')]: .38, [bond('B04')]: .51, [bond('B05')]: .50, [bond('B07')]: .51, [bond('B08')]: .52,
+  [bond('B01')]: .45, [bond('B02')]: .44, [bond('B04')]: .51, [bond('B05')]: .50, [bond('B07')]: .51, [bond('B08')]: .52,
   [bond('B09')]: .44, [bond('B12')]: .50, [bond('B13')]: .55, [bond('B17-T01')]: .46, [bond('B17-T03')]: .43, [bond('B18-T02')]: .47,
   [story('bday-T01')]: .50, [story('bday-T03')]: .30, [story('bday-T20')]: .50,
   [story('settle-T01')]: .37, [story('settle-T02')]: .40, [story('settle-T03')]: .50,
@@ -16,6 +16,11 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [story('T01-0')]: .44, [story('T20-0')]: .47, [story('w17')]: .50,
   [story('dorm/H04-1')]: .50, [story('dorm/H07-2')]: .47, [story('dorm/H13-0')]: .45, [story('dorm/H19-2')]: .48,
   [story('week2/song-1')]: .42, [story('week2/song-2')]: .50, [story('week2/rest-2')]: .50, [story('week2/video-1')]: .55,
+  [bond('B03')]: .42, [bond('B10')]: .48, [bond('B11')]: .52, [bond('B14')]: .48, [bond('B15')]: .50, [bond('B16-drinks')]: .50, [bond('B16-water')]: .53,
+  [bond('B18-T01')]: .47, [bond('B18-T20')]: .58,
+  [story('bday-T02')]: .50, [story('paid-T01')]: .50, [story('paid-T20')]: .55, [story('settle-T20')]: .42,
+  [story('T02-0')]: .46, [story('T02-1')]: .48, [story('T03-1')]: .50, [story('T20-1')]: .50, [story('w34')]: .47,
+  [story('dorm/H13-1')]: .45, [story('dorm/W16-2')]: .50, [story('week2/rest-1')]: .45,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);

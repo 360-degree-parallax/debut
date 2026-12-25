@@ -23,11 +23,11 @@
   --px-pick-edge: #c9b2ff;
   /* 배경 위 글의 1px 어두운 테(HOME · TEAM) */
   --px-outline: 1px 0 var(--px-ink), -1px 0 var(--px-ink), 0 1px var(--px-ink), 0 -1px var(--px-ink), 1px 1px var(--px-ink), 2px 2px var(--px-ink);
-  /* 판 · 카드 · 말풍선 · 사진 틀: 얇고 매끈한 선 한 겹(DEC-314). 고른 것만 같은 자리에 1px을 더함 */
+  /* 판 · 카드 · 말풍선 · 사진 틀: 얇고 매끈한 선 한 겹(DEC-315). 고른 것만 같은 자리에 1px을 더함 */
   --panel-r: 6px;
   --panel-line: 1px;
   --panel-clip: inset(0 round var(--panel-r));
-  /* 계단 모서리(한 칸 2px): 그림(SD 얼굴 칸 · 게이지 · 도장)에만 씀(DEC-314) */
+  /* 계단 모서리(한 칸 2px): 그림(SD 얼굴 칸 · 게이지 · 도장)에만 씀(DEC-315) */
   --px-step: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0,
     calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px,
     100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%,

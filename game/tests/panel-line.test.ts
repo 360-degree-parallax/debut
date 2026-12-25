@@ -1,4 +1,4 @@
-// 판 테두리는 얇고 매끈한 선(DEC-314). 계단 모서리(--px-step)는 그림(얼굴 칸 · 게이지 · 도장 · 작은 표식)에만 남김.
+// 판 테두리는 얇고 매끈한 선(DEC-315). 계단 모서리(--px-step)는 그림(얼굴 칸 · 게이지 · 도장 · 작은 표식)에만 남김.
 import { describe, expect, it } from 'vitest';
 
 const files = import.meta.glob('../src/ui/**/*.css', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;

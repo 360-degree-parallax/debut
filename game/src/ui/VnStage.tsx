@@ -1,7 +1,7 @@
 import { ceoImg, CEO_HALF } from './ceo-art';
 import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
-import { isScene } from './scene-focus';
+import { isScene, SCENE_FOCUS } from './scene-focus';
 import { sceneArt } from './scene-art';
 import { sceneShot } from './scene-stand';
 import { MonthlyLights, RoomLight } from './AssetMotion';
@@ -546,7 +546,7 @@ export function VnStage(p: VnStageProps) {
           <div class="sl-world" style={staticArt ? {transitionProperty: 'translate'} : {transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
-                <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0 }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
+                <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0, '--scene-x': SCENE_FOCUS[shot] }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
             ) : crowd.length > 1 ? crowd.map((id, i) => <Fig key={id} fixedOutfit={p.fixedOutfit} line={idx} speech="" animateFace={false} who={id} cast={castOf(id)} at={13 + i * 74 / (crowd.length - 1)} front emote={null} />)
             : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}

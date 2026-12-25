@@ -1081,7 +1081,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) hit++;
     }
     if (hit) return `얼굴 · 단계 겹침 ${hit}곳`;
-    // 이름표끼리 맞붙으면 어느 선의 이름인지 알 수 없음(DEC-315)
+    // 이름표끼리 맞붙으면 어느 선의 이름인지 알 수 없음(DEC-316)
     const tags = rects('.t1-stage>span');
     const close = tags.filter((a, i) => tags.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > -3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -3)).length;
     if (close) return `단계 이름표가 맞붙음 ${close}곳`;
