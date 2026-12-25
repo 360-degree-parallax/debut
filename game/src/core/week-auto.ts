@@ -75,6 +75,8 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
   let days=0;
   for(let guard=0;guard<maxDays*3+3;guard++){
     if(st.phase==='running'){
+      // A restored run may already be sitting on a decision. Do not tick it again.
+      if(pendingCheckIn(st))return {stop:'choice',days};
       h.finish(st);
       if(st.phase==='running')return {stop:pendingCheckIn(st)?'choice':'event',days};
     }
