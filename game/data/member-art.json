@@ -165,6 +165,7 @@
   {"file": "art/story/pair-02-20.webp", "who": ["T02", "T20"], "from": "파일 이름"},
   {"file": "art/story/pair-03-20.webp", "who": ["T03", "T20"], "from": "파일 이름"},
   {"file": "art/story/settle-T01.webp", "who": ["T01"], "from": "파일 이름"},
+  {"file": "art/story/exit-stay-T02.webp", "who": ["T02"], "from": "파일 이름"},
   {"file": "art/story/settle-T02.webp", "who": ["T02"], "from": "파일 이름"},
   {"file": "art/story/settle-T03.webp", "who": ["T03"], "from": "파일 이름"},
   {"file": "art/story/settle-T20.webp", "who": ["T20"], "from": "파일 이름"},
