@@ -1,9 +1,9 @@
-// 멤버 프로필 놀이(DEC-092): 달력 날짜 · 생일 사건(한 해 한 번 · 잊으면 기억) · 팬 생카 · 선물 반응 · 알아낸 좋아함/싫어함(저장 · 불러오기)
+// 멤버 프로필 놀이(DEC-092): 달력 날짜 · 생일 사건(한 해 한 번 · 잊으면 기억) · 팬 생카 · 알아낸 좋아함/싫어함(저장 · 불러오기)
 // · 채팅 힌트로 알아내기 · 취미 끼움 칸 · 프로필 화면 값에 숨김 값이 없음.
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import {
-  birthdayMorning, birthdaysToday, dateOf, discoverFromChat, giftBlock, giveGift, knownOf, profileView, profileVars,
+  birthdayMorning, birthdaysToday, dateOf, discover, discoverFromChat, knownOf, profileView, profileVars,
 } from '../src/core/bonds';
 import { CHAT, ensureChat, type Tpl } from '../src/core/chat';
 import type { ChatThread } from '../src/core/chat-model';
@@ -98,44 +98,21 @@ describe('생일 사건', () => {
   });
 });
 
-describe('선물 · 알아낸 좋아함/싫어함', () => {
-  it('좋아함 +1 → 라포 ↑ · 알아냄, 싫어함 −1 → 라포 ↓ · 알아냄, 그 밖 0 → 못 알아냄', () => {
+describe('알아낸 좋아함/싫어함', () => {
+  it('실제 좋아함 · 싫어함에 있는 낱말만, 한 번만 알아냄', () => {
     const st = newTestGame(11);
-    const r0 = st.rel.mgr['T06']!.rapport;
-    const bal = st.company.balance;
-    const r = giveGift(st, 'T06', '운동화', R);
-    expect(typeof r).toBe('object');
-    if (typeof r === 'string') return;
-    expect(r.r).toBe(1);
-    expect(r.learned).toContain('운동화');
-    expect(st.rel.mgr['T06']!.rapport).toBeGreaterThan(r0);
-    expect(st.company.balance).toBe(bal - R.profile.gift.cost);
+    expect(discover(st, 'T06', 'like', '운동화')).toBe(true);
+    expect(discover(st, 'T06', 'like', '운동화')).toBe(false);
+    expect(discover(st, 'T07', 'dislike', '매운 음식')).toBe(true);
+    expect(discover(st, 'T03', 'like', '책')).toBe(false);
+    expect(discover(st, 'T03', 'dislike', '책')).toBe(false);
     expect(knownOf(st, 'T06')).toEqual({ likes: ['운동화'], dislikes: [] });
-    // 하루 한 번 · 같은 멤버는 며칠 뒤
-    expect(giftBlock(st, 'T07', R)).toBe('오늘 다 씀');
-    st.day += 1;
-    expect(giftBlock(st, 'T06', R)).toBe('며칠 뒤');
-    const r1 = st.rel.mgr['T07']!.rapport;
-    const d = giveGift(st, 'T07', '매운 음식', R);
-    if (typeof d === 'string') throw new Error(d);
-    expect(d.r).toBe(-1);
-    expect(st.rel.mgr['T07']!.rapport).toBeLessThan(r1);
     expect(knownOf(st, 'T07').dislikes).toEqual(['매운 음식']);
-    st.day += 1;
-    const n = giveGift(st, 'T03', '책', R);
-    if (typeof n === 'string') throw new Error(n);
-    expect(n.r).toBe(0);
     expect(knownOf(st, 'T03')).toEqual({ likes: [], dislikes: [] });
-    expect(giveGift(st, 'T03', '없는 것', R)).toBe('없는 선물');
-  });
-  it('잔고가 모자라면 못 줌', () => {
-    const st = newTestGame(12);
-    st.company.balance = R.profile.gift.cost - 1;
-    expect(giveGift(st, 'T06', '운동화', R)).toBe('잔고');
   });
   it('알아낸 것은 저장 · 불러오기 뒤에도 남고 프로필에 보임(판 번호 그대로)', () => {
     const st = newTestGame(13);
-    act.gift(st, 'T06', '운동화');
+    discover(st, 'T06', 'like', '운동화');
     const back = deserialize(serialize(st));
     expect(back.version).toBe(st.version);
     expect(knownOf(back, 'T06').likes).toEqual(['운동화']);
@@ -204,7 +181,7 @@ describe('프로필 화면 값: 숨김 값 없음', () => {
       expect(v.hobbies).toEqual(p.hobbies);
       expect(v.birthday).toMatch(/^\d+월 \d+일$/);
     }
-    act.gift(st, 'T06', '운동화');
+    discover(st, 'T06', 'like', '운동화');
     const v = profileView(st, 'T06')!;
     expect(v.likes).toEqual(['운동화']);
     expect(JSON.stringify(v)).not.toContain('영양제');

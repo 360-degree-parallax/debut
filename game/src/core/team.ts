@@ -4,7 +4,7 @@
 // - 역할이 하는 일(작게, 값은 rules team): 리더 = 대표 지시 사건을 먼저 받음(멘탈 −) · 팀 갈등 사건을 풀면 크랙이 더 줄어듦(teamOnResolve) ·
 //   센터 = 대중 인지 보너스 + 질투 씨앗(크랙) · 메인 = 그 축 무대 판정 비중 ↑, 실력이 팀보다 낮으면 활동기 라이브 실수 사건(liveMissMember) ·
 //   서브 = 의욕이 낮으면 「분량」 서운함 톡(concept.ts teamNight).
-// - 날짜: 데뷔 평가 통과 다음 아침 = 역할 회의, 그다음 아침 = 그룹명 투표(game.ts endDay · rolesDoneBefore).
+// - 날짜: 데뷔 평가 통과 다음 아침 = 역할 회의(game.ts endDay).
 // - 곡마다 센터를 다시 고르고, 파트를 다시 나눌 수 있음(콘셉트 회의 첫 단계, concept.ts). 리더 바꾸기는 없음.
 // 이 파일은 다른 엔진(activity · incidents · bonds)이 읽는 작은 도우미만 둔다 — chat · feed를 부르지 않음(고리 import 막기).
 import conceptsJson from '../../data/concepts.json';
@@ -168,8 +168,6 @@ export function openRoleMeeting(st: GameState): void {
   t.roleOpen = true;
 }
 export const roleMeetingOpen = (st: GameState) => !!st.team?.roleOpen && st.members.length > 0;
-/** 역할 회의를 어제까지 마쳤나(그룹명 투표는 역할 회의 다음 아침, con-05-debut-album §1-1). 날이 없는 옛 저장은 마친 것으로 봄. */
-export const rolesDoneBefore = (st: GameState) => !!st.team?.set && (st.team.setDay == null || st.team.setDay < st.day);
 
 /** 고르는 중인 판(화면이 들고 있다가 한 번에 넘김). */
 export interface RoleDraft { leader: string | null; center: string | null; parts: Record<PartAxis, Record<string, PartRank>> }

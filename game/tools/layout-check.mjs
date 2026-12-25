@@ -3,7 +3,7 @@ import {throughIntro} from './intro-check.mjs';
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // TEAM [멤버][관계][지나온 길][나와 회사](DEC-201, 옛 수첩 포함) · 설정: 화면마다 한 번씩 + 터치 칸 44px 검사.
 // 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · STORE(코스튬 상점) ·
-//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 선물 고르기 · 선물 반응 · 그룹명 투표 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 브리핑 피드(전체 · 메일 · 기사 · PULSE) · 올리기 시트 · 팬 계정 · 사진첩 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
+//       오늘(카드 겉 · 직접 일정 잡기 목록 · 대상 고르기(DEC-101) · 멤버 상세 · 오후 칸 미리 보기 · 진행 중 · 밤 요약, DEC-100) · 프로필 카드 · 데뷔곡 제작(데모 · 편곡 · 곡 파트 · 정리 · 첫 결산) · 역할 회의 · 콘셉트 회의(센터 · 파트 다시 나누기 · 제작 예산(DEC-129 ②, 결재 · 보류) · 단톡 카드 · 타이틀곡 · 결과) · 회사 제안(승급 · 구조조정 · 투자) · 숙소 · 팬 이벤트(나 회사 칸: 숙소 품의 · 팬 이벤트 결과, DEC-129 ④) · 채팅 방 · 채팅 방 안 먼저 보내기(효과 한 줄, DEC-099) · 보낸 뒤 · 전화 창 · 통화 중 · 브리핑 피드(전체 · 메일 · 기사 · PULSE) · 올리기 시트 · 팬 계정 · 사진첩 · BUZZ · 사건 창 · 월말 결재 보고서(DEC-137: 꼭지 고르기 · 도장 · 붉은 펜 메모 · 첨부 열기) · 떠난 멤버 톡 · 활동 하루 · 순위 카드 · 활동 결산 · 탈퇴 대화(계약 조건 · 결과) · 기사 대응 · 라이브 실수 · 후속 톡 · 운동대회 초대 · 복면 예능 섭외.
 // 선택지 효과 한 줄(.fx, DEC-099): 화면마다 숫자가 들어 있으면 오류로 셈.
 // 테마는 흑백 하나(mono). 한 바퀴만 돈다. LAYOUT_THEMES=mono 로 이름만 바꿀 수 있음(이름은 보고 표시용).
 // 그림 확인: LAYOUT_SHOTS=폴더 를 주면 390×844에서(LAYOUT_SHOT_W=320이면 320×568에서) 화면마다 PNG를 남김(커밋하지 않음). CI는 844×390 그림을 layout-shots-844x390 아티팩트로 올린다.
@@ -1402,26 +1402,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
   await page.locator('.dk-files-x').click();
   await page.locator('dialog.dk-save .dk-x').click();
-  // 명단 프로필 카드 · 선물 고르기(DEC-092)
+  // 명단 프로필 카드(DEC-092)
   await openTeam(page);
   await press('.t1-card.on');
   await press('.t1-name');
   await rec(await page.locator('.nb-detail .pf-facts').count() ? '프로필(수첩 멤버 쪽)' : '프로필(안 열림)');
-  if (await page.locator('.pf-acts button.primary:not([disabled])').count()) {
-    await page.locator('.pf-acts button.primary').click();
-    await rec(await page.locator('.pf-tags').count() ? '선물 고르기' : '선물 고르기(안 열림)');
-    await page.locator('.pf-tag:not([disabled])').first().click();
-    await page.locator('dialog.dk-gift .ax-btn.on').click();
-    await page.waitForTimeout(60);
-    await rec(await page.locator('.pf-res').count() ? '선물 반응' : '선물 반응(안 보임)');
-    await page.locator('dialog.dk-gift .ax-btn').click(); // 계속하기
-  } else await rec('선물 고르기(잠김)');
   if (await page.locator('.nb-detail .nb-back').count()) await page.locator('.nb-detail .nb-back').click();
-  // 데뷔 단톡 그룹명 투표(DEC-091)
-  await dev(page, '그룹명 투표 시험');
-  await rec(await page.locator('.nm-card').count() ? '그룹명 투표' : '그룹명 투표(안 열림)');
-  if (await page.locator('.nm-cand').count()) await page.locator('.nm-cand').first().click();
-  await page.waitForTimeout(60);
   // 데뷔곡 제작(song.ts, 셋째 달): 데모 회의(대화 · 후보) → 편곡 확인(대화 · 원안/수정) → 기존 역할 회의 → 곡 파트(첫 소절 · 엔딩 · 화음) → 녹음 · 테이크(대화 · 그대로/한 번 더) → 정리(리허설 안내) → 첫 결산(관찰 · 가져갈 것 하나) → 콘셉트 회의 추천 표시
   await dev(page, '데뷔곡 제작 시험');
   // DEC-218: 대화 → 사선 화면, 노래 줄

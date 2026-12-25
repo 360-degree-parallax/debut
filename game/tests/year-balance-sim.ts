@@ -16,7 +16,6 @@ import { placeFixed, programsFor, SLOTS } from '../src/core/hand';
 import { isLocked } from '../src/core/activity';
 import { teamGrade } from '../src/core/homeview';
 import { incidentDef, openIncidents, optionOpen } from '../src/core/incidents';
-import { groupVoteDue, groupVoteOpen } from '../src/core/naming';
 import { openReport, GOALS, goalMet } from '../src/core/notebook';
 import { openEval, openWeekReport } from '../src/core/opening';
 import { askLabel, comboPreview, familiarity, taskFamiliarity, weeklyAsks, type AskView } from '../src/core/raising';
@@ -542,7 +541,6 @@ function housekeeping(ctx: Ctx): void {
       if (e) { run.anomalies.push(`콘셉트 회의 ${cm.step}: ${e}`); run.meetingsSkipped++; act.team.close(st); if (cm.step !== 'done') st.team!.meeting = null; }
       did = true;
     }
-    if (groupVoteOpen(st)) { act.nameGroup(st, 0); did = true; }
     if (fandomNameDue(st, R)) { act.t4.nameFandom(st, '별빛'); did = true; }
     // DEC-126: 멤버 글 검수(SNS 초안). 예전 시뮬은 손대지 않아 늘 자동 「그대로 올림」 → 위험한 글이 여론을 −2씩 깎는 쪽으로 치우쳤음.
     // 눈여겨보는 플레이어 흉내: 위험한 글은 고쳐서, 아닌 글은 그대로. 무작위 전략은 아무거나.
@@ -715,7 +713,7 @@ export function simulateYear(label: Strat, seed: number, until = 364, study?: {o
   run.left = st.life?.left.length ?? 0;
   run.loans += st.ops?.loan ? 0 : 0;
   run.ms = Date.now() - t0;
-  void roleMeetingDue; void groupVoteDue; void askLabel; void act_;
+  void roleMeetingDue; void askLabel; void act_;
   return run;
 }
 

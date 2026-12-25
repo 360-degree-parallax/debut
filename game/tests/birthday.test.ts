@@ -189,7 +189,7 @@ describe('흐름', () => {
   });
   it('옛 저장(party 칸 없음)도 열림', () => {
     const s = eve('T01');
-    s.bonds = { known: {}, birthdays: {}, gifts: [] };
+    s.bonds = { known: {}, birthdays: {} };
     const back = deserialize(serialize(s));
     expect(back.bonds!.party).toBeUndefined();
     expect(birthdayDue(back, R)).toBe('eve');

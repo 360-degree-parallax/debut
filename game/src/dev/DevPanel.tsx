@@ -195,7 +195,6 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
         <b data-group="">연락 · 회의 · 제작</b>
         <button disabled={!s.members.length} onClick={() => run((x) => devCall(x, R))}>전화 걸려 오게(채팅 시험)</button>
-        <button disabled={!s.members.length} onClick={() => run((x) => { x.naming = { company: x.naming?.company ?? false, group: false, vote: null }; act.openGroupVote(x); })}>그룹명 투표 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => act.team.devRoles(x))}>역할 회의 시험</button>
         <button disabled={!s.members.length || s.company.debutDay == null} onClick={() => run((x) => act.team.devConcept(x))}>콘셉트 회의 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => act.song.devOpen(x))}>데뷔곡 제작 시험</button>

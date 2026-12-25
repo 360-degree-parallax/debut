@@ -139,7 +139,7 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .ti-member .dotface { width: 96px; height: auto; min-height: 96px; align-self: stretch; border-radius: 0; object-fit: cover; }
 .ti-member .ti-body { padding: 6px 0; justify-content: center; }
 /* 프로필 카드(첫날 팀 소개에서 열 때도): 누르는 칸 44 */
-.pf-x, .pf-acts button, .pf-gift button { min-height: 44px; }
+.pf-x, .pf-acts button { min-height: 44px; }
 /* 채팅: 방 목록 48 · 전화 192(키 큰 폰) 아니면 96 */
 .chat-room { padding: 0 8px 0 0; align-items: stretch; min-height: 64px; }
 .chat-meta { justify-content: center; padding: 6px 0; }
