@@ -87,10 +87,13 @@ try {
         await ready('.wf-cards');
         await at('.pickback').click();
         await ready('[data-arc="home"]');
-        await at('.arc-card').first().click();
+        // DEC-308: 카드는 누르면 고르기만, 넣기는 단추로
+        await at('.arc-card').last().click();
+        assert.equal(await at('.arc-card').last().getAttribute('aria-pressed'), 'true');
+        await at('[data-arc-put]').click();
         await at('.arc-card').first().waitFor({ state: 'detached' });
         await at('.arc-chips button', ).filter({ hasText: '다시 고르기' }).click();
-        await at('.arc-card').first().click();
+        await at('[data-arc-put]').click();
         await at('.arc-card').first().waitFor({ state: 'detached' });
         await check('고른 뒤');
       } else {

@@ -15,7 +15,7 @@
   "gift": {
     "title": "{name}에게 무엇을 줄까요?", "heard": "들은 말", "give": "{n}, 선물하기", "pick": "선물을 골라 주세요", "close": "닫기", "go": "계속하기",
     "new": "새로 알게 됐어요", "likes": "{선물}을(를) 좋아해요", "dislikes": "{선물}을(를) 싫어해요", "rapport": "신뢰도", "mental": "멘탈",
-    "art": { "운동화": "art/story/prop-shoes.webp", "문구": "art/story/prop-notes.webp", "음악 장비": "art/story/prop-player.webp", "영양제": "art/story/prop-bottle.webp" },
+    "art": { "운동화": "art/story/prop-shoes.webp", "문구": "art/story/prop-notes.webp", "음악 장비": "art/story/prop-player.webp" },
     "keywords": {
       "커피": ["커피", "아메리카노", "라테"], "단것": ["단것", "단 거", "초콜릿", "케이크", "사탕"], "매운 음식": ["매운", "떡볶이", "불닭"], "고기": ["고기", "삼겹"],
       "과일": ["과일", "딸기", "귤"], "운동화": ["운동화", "신발"], "모자": ["모자"], "향수": ["향수"], "책": ["책 ", "책을", "책이", "소설"], "게임": ["게임"],

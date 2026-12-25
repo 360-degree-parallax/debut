@@ -1081,6 +1081,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) hit++;
     }
     if (hit) return `얼굴 · 단계 겹침 ${hit}곳`;
+    // 이름표끼리 맞붙으면 어느 선의 이름인지 알 수 없음(DEC-316)
+    const tags = rects('.t1-stage>span');
+    const close = tags.filter((a, i) => tags.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > -3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -3)).length;
+    if (close) return `단계 이름표가 맞붙음 ${close}곳`;
     if (rects('.t1-node').some((r) => r.width < 43.5 || r.height < 43.5)) return '얼굴 누름 칸이 44px 미만';
     return '';
   });
@@ -1329,7 +1333,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   } else await rec('오늘 칸(고정 일정이 두 칸을 잠금)');
   // 빈 칸을 모두 채움: 카드가 있으면 고르고 주 버튼, 없으면 직접 일정 잡기 · 방식 고르기는 첫 번째
   for (let k = 0; k < 3 && (await page.locator('.tile.empty').count()); k++) {
-    if (await page.locator('[data-arc=home] .arc-card').count()) { await page.locator('[data-arc=home] .arc-card').first().click(); await page.waitForTimeout(300); continue; }
+    if (await page.locator('[data-arc=home] [data-arc-put]').count()) { await page.locator('[data-arc=home] [data-arc-put]').click(); await page.waitForTimeout(300); continue; }
     await page.locator('.tile.empty').first().click();
     await page.waitForTimeout(60);
     if (await page.locator('[data-arc=home]').count()) await page.locator('[data-arc=home] [data-more]').click();
@@ -1843,6 +1847,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.mr-act .primary').click({ timeout: 5000 });
     await rec('대표에게 보고(대표의 질문)');
     await page.locator('.rp-ans').first().click({ timeout: 5000 });
+    await page.locator('.mr-act .primary').click({ timeout: 5000 });
     await page.waitForTimeout(900);
     await rec(await page.locator('.mr-stamp').count() && await page.locator('.mr-memo').count() ? '대표에게 보고(도장 · 메모)' : '대표에게 보고(도장 안 보임)');
     await page.locator('.rp-chip').click({ timeout: 5000 });

@@ -25,7 +25,7 @@
 .wrap.app .arc .arc-orb,.wrap.app .sun .arc-orb{width:calc(48 * var(--u));border-radius:0;box-shadow:none;background:url('/ui/px-orb-day.webp') center/100% 100% no-repeat;image-rendering:pixelated}
 .wrap.app .arc .arc-orb.o-dawn{background-image:url('/ui/px-orb-dawn.webp')}
 .wrap.app .arc .arc-orb.moon{width:calc(44 * var(--u));background-image:url('/ui/px-orb-moon.webp')}
-.arc-node{border-radius:0;width:calc(12 * var(--u));box-shadow:0 0 0 2px var(--px-ink)}
+.arc-node{border-radius:0;width:calc(8 * var(--u));min-width:6px;box-shadow:0 0 6px #ffffff80}
 .arc-node.on{background:var(--fl-mint)}
 /* 칸 그림 아래의 점 띠 */
 .arc-dome:is(.sh-bot,.sh-room,.sh-night,.sh-night2)::after{content:'';position:absolute;left:0;right:0;top:42%;height:30%;background:var(--px-band) 0 0/16px 100% repeat-x;image-rendering:pixelated;pointer-events:none}
@@ -46,6 +46,8 @@
 .wrap.app .sun .sun-seq time,.wrap.app .arc-seq time,.wrap.app .arc .arc-empty time,.wrap.app .arc-next time{font-size:var(--pxl);font-weight:var(--px-w-text);line-height:1.25;height:auto}
 .wrap.app .sun .sun-seq b,.wrap.app .arc-seq b{font-size:var(--pxx);font-weight:var(--px-w-strong);line-height:1.35}
 .wrap.app .sun .sun-seq b.long,.wrap.app .arc-seq b.long{font-size:var(--pxl)}
+.wrap.app .arc-seq .gain b{display:inline;font-size:1.12em;line-height:inherit;letter-spacing:0;color:var(--fl-mint)}
+.wrap.app .arc-seq .gain b.pink{color:var(--fl-pink)}
 .wrap.app .sun .sun-seq span,.wrap.app .arc-seq span{font-size:var(--pxm);font-weight:var(--px-w-text)}
 .wrap.app .sun .sun-seq em{font-size:var(--pxl);font-weight:var(--px-w-strong)}
 

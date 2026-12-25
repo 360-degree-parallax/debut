@@ -34,7 +34,7 @@
 /* 메일 목록: 네모 보낸 이 칸 · 제목 두 줄 · 분홍 기한 · 칸 모서리의 민트 네모. 읽은 것은 흐리게, 고른 것은 보라 + 민트 테두리 */
 .wrap.app .post.mx .po-list{position:relative;z-index:2;grid-column:1;grid-row:2;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;scrollbar-color:#5b4a92 transparent}
 .post.mx .po-list li{flex:none;margin:0;padding:0;border:0}
-.wrap.app .post.mx .po-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:60px;height:auto;margin:0;padding:6px 8px;border:2px solid transparent;border-radius:0;clip-path:var(--px-step);background:none;color:#f6f1ff;text-align:left;box-shadow:none}
+.wrap.app .post.mx .po-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:60px;height:auto;margin:0;padding:6px 8px;border:var(--panel-line) solid transparent;border-radius:var(--panel-r);clip-path:var(--panel-clip);background:none;color:#f6f1ff;text-align:left;box-shadow:none}
 .wrap.app .post.mx .po-row[aria-current=true]{border-color:var(--fl-mint);background:linear-gradient(#5a37a8,#3b2878)}
 .wrap.app .post.mx .po-row:focus-visible{outline-offset:-4px}
 .wrap.app .post.mx .po-row:is([data-state=info],[data-state=done],[data-state=declined],[data-state=expired]):not([aria-current=true],[data-unread]){opacity:.55}
@@ -51,7 +51,7 @@
 
 /* 오른쪽 메일: 각진 판 */
 .wrap.app .post.mx .mx-thread{position:relative;z-index:2;grid-column:3;grid-row:2;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:0;scrollbar-width:thin;scrollbar-color:#5b4a92 transparent}
-.post.mx .mx-card{flex:none;margin:0;padding:0;border:2px solid var(--mx-edge);border-radius:0;clip-path:var(--px-step);background:#160e2ef7;color:#f6f1ff;overflow:hidden}
+.post.mx .mx-card{flex:none;margin:0;padding:0;border:var(--panel-line) solid var(--mx-edge);border-radius:var(--panel-r);clip-path:var(--panel-clip);background:#160e2ef7;color:#f6f1ff;overflow:hidden}
 .wrap.app .post.mx .mx-head{display:flex;margin:0;background:none;align-items:center;gap:10px;padding:8px 12px;border:0}
 .post.mx .mx-head>span:not(.px-face){flex:1;min-width:0}
 .wrap.app .post.mx .mx-head h2{margin:0;font-size:15px;font-weight:var(--px-w-strong);letter-spacing:var(--px-track);line-height:1.35;color:#fff}
@@ -71,7 +71,7 @@
 .wrap.app .post.mx .mx-days button{min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:var(--px-btn-sub),#1b1235;color:#f6f1ff;font:var(--px-w-strong) 15px var(--px-ui-font);box-shadow:none}
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx .mx-days button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff}
 
-.post.mx .mx-hole{flex:none;display:grid;place-items:center;min-height:72px;margin:0;border:2px dashed var(--mx-edge);background:#160e2ed9;font-size:13px;color:#cdbfe6;text-align:center}
+.post.mx .mx-hole{flex:none;display:grid;place-items:center;min-height:72px;margin:0;border:var(--panel-line) dashed var(--mx-edge);border-radius:var(--panel-r);background:#160e2ed9;font-size:13px;color:#cdbfe6;text-align:center}
 /* 답장 초안 = 답 고르기(.opt). 첫 줄 답, 둘째 줄 방식 · 잘되면 · 값. 욕심내기는 보라 + 세모 */
 .wrap.app .post.mx .mx-draft{position:relative;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"say say" "tone gain";align-content:center;align-items:baseline;gap:2px 12px;width:100%;min-height:56px;height:auto;margin:0;padding:8px 28px 8px 14px;border:0;border-radius:0;background:var(--px-opt-bg);color:#fff;text-align:left;box-shadow:none;font-family:var(--px-ui-font)}
 .wrap.app .post.mx .mx-draft[data-mx-draft=bold]{background:var(--px-opt-on),#1d133a}
@@ -113,7 +113,7 @@
 /* 거절 · 기한 지남 · 읽기 전용 · 섭외 */
 .post.mx .mx-state{font-weight:var(--px-w-strong);color:#ffc4f0}
 .post.mx .mx-hist{margin:0;padding-left:16px;font-size:12px;color:#cdbfe6}
-.post.mx .mx-error{flex:none;margin:0;padding:8px 12px;clip-path:var(--px-step);background:#5a1f3a;font-size:12px}
+.post.mx .mx-error{flex:none;margin:0;padding:8px 12px;border-radius:var(--panel-r);clip-path:var(--panel-clip);background:#5a1f3a;font-size:12px}
 .post.mx .mx-body :is(.po-due,.po-from){display:none}
 .wrap.app .post.mx .mx-body :is(article,section,.msg,.po-msg,.mail-item){background:none;color:#f6f1ff;border-color:#ffffff1f;border-radius:0;box-shadow:none;margin:0 0 6px;padding:0}
 .post.mx .mx-body :is(h3,h4,p,small,span,b,li,summary,div){color:inherit}

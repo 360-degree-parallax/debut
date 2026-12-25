@@ -193,7 +193,7 @@ try {
       }
     }
     // 6a. 대표의 질문(DEC-217): 사진 한 장 건네기
-    if (await click(visible('.rp-ask .rp-ans:not([disabled])'), '대표의 질문에 사진 건네기', { max: 6 })) return true;
+    if (!(await L('.rp-ans[aria-pressed="true"]').count()) && await click(visible('.rp-ask .rp-ans:not([disabled])'), '대표의 질문에 사진 고르기', { max: 6 })) return true;
     // 6b. 월말 결재 보고서: 항목 3개 고르기 → 결재 올리기 → 닫기
     if (await visible('.mr-sheet, .mr-pick, .mr-act, .rp-settle, .rp-talk').count()) {
       if (await click(visible('.rp-raise:not([disabled])'), '새 사원증: 연봉 말하기', { max: 4 })) return true;

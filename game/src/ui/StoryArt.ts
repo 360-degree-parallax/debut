@@ -8,14 +8,14 @@ const members=['T01','T02','T03','T20'];
 export const linkHeader=(id:string,photo:string,arc?:boolean)=>
   members.includes(id) && !arc && (!photo || photo.startsWith('plain-')) ? storyPath('header-'+id) : undefined;
 
-const articles=['eval1_before','eval1_done','first_video','rival_debut','concept_reveal'];
+const articles=['eval1_done','first_video','rival_debut','concept_reveal'];
 export function scoopArt(id:string) {
   const key=/^feed:news:([a-z0-9_]+):d\d+$/.exec(id)?.[1];
   return key && articles.includes(key) ? storyPath(key) : undefined;
 }
 
 export const general=new Map([
-  ['mo_lyric','가사 노트와 연필'],['mem_bday','냉장고에 남은 케이크'],
+  ['mo_lyric','가사 노트와 연필'],
   ['pr_combi_photo','편의점 봉투 두 개'],['lf_lunch','오늘 점심 도시락'],['lf_room_clean','청소를 마친 현관'],
 ]);
 export const hobbies=new Map([
@@ -43,7 +43,6 @@ const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
   ['d1.rehearsal|나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.', 'w1-08'],
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
-  ['d7.report|다 듣고 있어. 그래서 다음 주에 네가 직접 할 게 뭐야?', 'ceo-week'],
 ]);
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');

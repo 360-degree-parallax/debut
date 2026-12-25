@@ -1,0 +1,125 @@
+/* 월말 평가(DEC-205 · 275): 설계 993×459(좁으면 720×406), .mev-frame이 통째로 확대 · 축소되므로 px은 설계 단위.
+   장소 그림 + 새 그림 멤버, 프리텐다드 500 · 600, 단추는 px-btn.css(밑줄), 게이지 · SD 얼굴은 픽셀. */
+.mev-root.modal, .mev-root { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #120c24; color: #fff; text-align: left; word-break: keep-all; }
+.mev-frame { outline: none; position: absolute; left: 0; top: 0; transform-origin: 0 0; font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track); }
+.mev-screen { position: absolute; inset: 0; overflow: hidden; }
+.mev-frame :is(h2, p, figure, figcaption) { margin: 0; }
+.mev-frame button { font-family: var(--px-ui-font); letter-spacing: var(--px-track); border: 0; cursor: pointer; }
+.mev-frame button:focus-visible { outline: 2px solid var(--fl-mint); outline-offset: 2px; }
+.mev-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 45%; }
+.mev-man { position: absolute; max-width: none; max-height: none; pointer-events: none; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
+.mev-man.is-face { display: grid; place-items: center; width: var(--f); height: var(--f); translate: -50% 0; }
+.mev-frame .mev-title { position: absolute; z-index: 5; left: 0; right: 0; top: 14px; color: #fff; text-align: center; font-size: 23px; font-weight: var(--px-w-strong); text-shadow: var(--px-ui-shadow); }
+.mev-frame button.mev-btn { position: absolute; z-index: 9; right: 24px; min-width: 150px; min-height: 48px; padding: 0 20px; font-size: 18px; color: #fff; }
+.is-small button.mev-btn { min-height: 58px; }
+
+/* ① 첫날과 오늘: 사진 두 장 */
+.mev-compare { cursor: pointer; background: radial-gradient(120% 90% at 60% 10%, #5a2f86, #2a1650 55%, #160e2c); }
+.mev-frame .mev-compare .mev-title { left: 24px; right: auto; font-size: 17px; font-weight: var(--px-w-text); color: #d9ceee; }
+.mev-photo { position: absolute; padding: 10px 10px 0; background: #f4effc; color: #4a3290; box-shadow: 0 12px 30px #0009; font-size: 19px; font-weight: var(--px-w-strong); }
+.mev-photo.is-old { left: 3.5%; top: 25%; rotate: -4deg; }
+.mev-photo.is-new { right: 3.5%; top: 9%; rotate: 2deg; z-index: 2; }
+.mev-pic { position: relative; overflow: hidden; background-size: cover; background-position: 50% 45%; }
+.mev-photo.is-old .mev-pic { filter: grayscale(1) brightness(.92); animation: mev-sweep 1.6s ease-out both; }
+.mev-photo figcaption { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+.mev-photo b { font-weight: var(--px-w-strong); font-variant-numeric: tabular-nums; }
+.mev-frame .mev-compare button.mev-btn { bottom: 18px; }
+
+/* ② 누가 먼저: 조명 아래 네 사람. 가리키는 사람에게 빛이 옮겨 감 */
+.mev-order .mev-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#120c248c, #120c2466 40%, #120c24f2 86%); }
+.mev-cards { position: absolute; left: 12px; right: 12px; top: 0; bottom: 0; display: flex; }
+.mev-frame button.mev-card { position: relative; flex: 1 1 0; min-width: 0; padding: 0; background: none; color: #fff; text-align: center; }
+.mev-card::before { content: ""; position: absolute; inset: 46px 8% 90px; background: linear-gradient(#ffdca055, #ffdca000); clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity .15s; }
+.mev-card .mev-man { filter: brightness(.82); transition: filter .15s; }
+.mev-cards:has(.mev-card:is(:hover, :focus-visible, :active)) .mev-man { filter: brightness(.38) saturate(.6); }
+.mev-cards .mev-card:is(:hover, :focus-visible, :active) .mev-man { filter: none; }
+.mev-card:is(:hover, :focus-visible, :active)::before { opacity: 1; }
+.mev-card > span { position: absolute; z-index: 2; left: 6px; right: 6px; bottom: 20px; text-shadow: var(--px-ui-shadow); }
+.mev-card:active > span { background: var(--px-btn-press); }
+.mev-card b { display: block; font-size: 23px; font-weight: var(--px-w-strong); }
+.mev-card:is(:hover, :focus-visible) b { color: #ffe3a3; }
+.mev-card small { display: block; margin-top: 3px; font-size: 17px; line-height: 1.4; color: #d9ceee; }
+.mev-card small em { margin-left: 4px; font-style: normal; font-weight: var(--px-w-strong); color: var(--fl-mint); font-variant-numeric: tabular-nums; }
+
+/* ③ 한 명씩 */
+.mev-grow { cursor: pointer; }
+.mev-grow .mev-bg { filter: brightness(.5); }
+.mev-spot { position: absolute; left: 6%; top: 0; width: 36%; bottom: 60px; background: linear-gradient(#ffdca060, #ffdca000); clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); }
+.mev-fade { position: absolute; inset: 0; background: linear-gradient(90deg, #150e2a00 40%, #150e2acc 62%), linear-gradient(#150e2a00 68%, #150e2af2 90%); }
+.mev-turns { position: absolute; z-index: 6; left: 22px; top: 18px; display: flex; gap: 8px; }
+.mev-turns > span { position: relative; }
+.mev-turns > span:not(.is-on):not(.is-done) .px-face { opacity: .45; }
+.mev-boost { position: absolute; z-index: 2; left: 0; top: calc(100% + 6px); white-space: nowrap; padding: 3px 8px; background: #170f2ef2; color: var(--fl-mint); font-style: normal; font-size: 15px; font-weight: var(--px-w-strong); animation: mev-pop .45s cubic-bezier(.2,1.6,.4,1) both; }
+.mev-stats { position: absolute; z-index: 5; right: 24px; top: 40px; width: 43%; }
+.mev-stats h2 { display: inline; color: #fff; font-size: 28px; font-weight: var(--px-w-strong); }
+.mev-frame .mev-since { display: inline; margin-left: 10px; font-size: 15px; color: #d9ceee; }
+.mev-skill { margin: 16px 0 0; padding: 0; border: 0; font-size: 18px; }
+.mev-skill p { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.mev-skill em { font-style: normal; font-size: 22px; font-weight: var(--px-w-strong); font-variant-numeric: tabular-nums; }
+.mev-skill em small { display: inline-block; min-width: 68px; margin-left: 6px; text-align: right; font-size: 16px; color: var(--fl-mint); }
+.mev-skill em small.is-down { color: #ffb3b3; }
+.mev-cells { display: block; width: 100%; height: 10px; }
+.mev-frame .mev-grow button.mev-btn { bottom: 70px; min-width: 120px; font-size: 16px; }
+.mev-team { position: absolute; z-index: 6; left: 24px; right: 24px; bottom: 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; text-shadow: var(--px-ui-shadow); }
+.mev-team b { min-width: 68px; font-size: 24px; font-weight: var(--px-w-strong); font-variant-numeric: tabular-nums; }
+.mev-gauge { position: relative; flex: 1; height: 12px; }
+.mev-gauge .mev-cells { height: 12px; }
+.mev-gauge u { position: absolute; top: -5px; bottom: -5px; width: 1.5px; background: #fff; text-decoration: none; }
+.mev-gauge s { position: absolute; bottom: 19px; transform: translateX(-50%); white-space: nowrap; font-size: 14px; color: #e6dcf6; text-decoration: none; }
+.mev-gauge strong { position: absolute; bottom: 19px; white-space: nowrap; font-size: 15px; font-weight: var(--px-w-strong); color: #ffb3b3; }
+
+/* ④ 결과: 얼굴은 위, 글은 모두 그 아래 */
+.mev-result .mev-bg { animation: mev-lights .9s ease-out both; }
+.mev-result .mev-bg::after, .mev-men::after { content: ""; position: absolute; inset: 0; }
+.mev-men { position: absolute; inset: 0; animation: mev-lights .9s ease-out both; }
+.mev-men::after { background: linear-gradient(#120c2400 42%, #120c24d9 62%, #120c24fa); pointer-events: none; }
+.is-fail .mev-bg { filter: brightness(.55); }
+.is-fail .mev-man.is-dim { filter: brightness(.42) saturate(.55); }
+.is-fail .mev-man.is-lit { filter: drop-shadow(0 0 14px #ffdca0aa); }
+.mev-stamp { position: absolute; z-index: 8; left: 22px; top: 22px; padding: 2px 16px 4px; border: 3px solid var(--fl-mint); border-radius: 8px; background: #150e2ab3; color: var(--fl-mint); font-size: 42px; font-weight: var(--px-w-strong); transform: rotate(-7deg); animation: mev-stamp .3s .3s cubic-bezier(.5,0,.8,1) both; }
+.mev-stamp.is-fail { border-color: #ffb3b3; color: #ffb3b3; }
+.mev-says { position: absolute; z-index: 6; left: 24px; display: grid; gap: 14px; text-shadow: var(--px-ui-shadow); }
+.mev-say { display: flex; gap: 10px; align-items: flex-start; }
+.mev-say .px-face { flex: none; }
+.mev-say b { display: block; font-size: 15px; font-weight: var(--px-w-strong); color: color-mix(in srgb, var(--c) 55%, #fff); }
+.mev-say p { font-size: 17px; line-height: 1.4; }
+.is-pass .mev-says { right: 24px; bottom: 110px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.is-close .mev-says { right: 24px; bottom: 150px; }
+.is-fail .mev-says { width: 36%; bottom: 140px; }
+.mev-after { position: absolute; z-index: 6; left: 41%; right: 24px; bottom: 140px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; text-shadow: var(--px-ui-shadow); }
+.mev-top { display: flex; gap: 10px; align-items: center; font-size: 17px; font-weight: var(--px-w-strong); }
+.mev-top .px-face { flex: none; }
+.mev-after .mev-skill { grid-column: 1; grid-row: 2; margin: -12px 0 0; font-size: 15px; }
+.mev-after .mev-skill p { justify-content: flex-start; gap: 10px; margin: 0; }
+.mev-after .mev-skill em { font-size: 17px; }
+.mev-after .mev-skill em small { min-width: 0; }
+.mev-after .mev-cells { display: none; }
+.mev-top small, .mev-drill small { display: block; font-size: 14px; font-weight: var(--px-w-text); color: #d9ceee; }
+.mev-frame .mev-drill { grid-column: 2; grid-row: 1 / span 2; font-size: 16px; line-height: 1.45; }
+.mev-ceo { position: absolute; z-index: 6; left: 24px; right: 210px; bottom: 58px; text-shadow: var(--px-ui-shadow); }
+.mev-ceo b { display: block; margin-bottom: 3px; font-size: 14px; font-weight: var(--px-w-strong); color: #ffc4f0; }
+.mev-ceo small { margin-left: 7px; font-weight: var(--px-w-text); color: #d9ceee; }
+.mev-ceo p { font-size: 23px; line-height: 1.4; font-weight: var(--px-w-strong); }
+.mev-frame .mev-result button.mev-btn { bottom: 58px; }
+.is-pass .mev-ceo { bottom: 24px; }
+.mev-frame .is-pass button.mev-btn { bottom: 24px; }
+.mev-frame .mev-later { position: absolute; z-index: 7; right: 14px; top: 8px; padding: 4px 10px; background: #170f2ee6; font-size: 14px; }
+.is-small .mev-stamp { left: 12px; top: 14px; padding: 1px 10px 3px; font-size: 30px; }
+.is-small .mev-stats { right: 18px; top: 24px; width: 45%; }
+.is-small .mev-skill { margin-top: 12px; }
+.is-small :is(.mev-say b, .mev-say p, .mev-top small, .mev-drill small, .mev-card small, .mev-ceo b, .mev-gauge s) { font-size: 16px; }
+.is-small .mev-frame .mev-drill, .mev-frame.is-small .mev-drill { font-size: 16px; }
+.mev-frame.is-small .mev-since { font-size: 16px; }
+.is-small .mev-ceo p { font-size: 19px; }
+.is-small .mev-ceo { right: 190px; }
+.is-small .mev-photo.is-old { top: 28%; }
+.is-small .mev-photo.is-new { top: 12%; }
+.mev-frame.is-small :is(.is-close, .is-fail) button.mev-btn { bottom: 74px; }
+
+@keyframes mev-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes mev-stamp { from { transform: rotate(-7deg) scale(2); opacity: 0; } to { transform: rotate(-7deg) scale(1); opacity: 1; } }
+@keyframes mev-sweep { from { filter: grayscale(0) brightness(1.1); } to { filter: grayscale(1) brightness(.92); } }
+@keyframes mev-lights { from { opacity: .25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mev-frame *, .mev-frame *::before, .mev-frame *::after { animation: none !important; transition: none !important; }
+}
