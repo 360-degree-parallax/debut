@@ -77,7 +77,7 @@ const put=(s:GameState,w:StudioState,R:Rules,d:number,x:Omit<Wish,'day'|'from'>)
 export interface EveView{
   place:Place;act:string;name:string;who?:string;with?:string;lines:string[];
   /** 대사가 아직 없어 실제 결과만 보임 */plain:boolean;
-  options:{act:string;label:string;day?:number}[];pick?:number;reply?:string;/** 고른 답이 들어간 날의 한 줄 */to?:string;
+  options:{act:string;label:string;day?:number;/** 드는 돈 */cost?:number}[];pick?:number;reply?:string;/** 고른 답이 들어간 날의 한 줄 */to?:string;
 }
 const speakerOf=(s:GameState,w:StudioState,x:NonNullable<ReturnType<typeof todayAct>>):{who?:string;with?:string;focus?:Focus}=>{
   const ids=s.members.map(m=>m.id);
@@ -131,7 +131,7 @@ export function eveView(s:GameState,R:Rules,F:Rec):EveView|null{
     options=row.flatMap(o=>{
       if(!o.act)return [{...o}];
       const d=wishDay(s,w,R,F,wishOf(e,o.act));
-      return d===undefined?[]:[{...o,day:d}];
+      return d===undefined?[]:[{...o,day:d,...(o.act==='lesson'?{cost:R.support.lesson.cost}:{})}];
     });
     if(!options.some(o=>o.act))options=[];
   }

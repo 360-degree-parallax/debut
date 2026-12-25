@@ -192,7 +192,9 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   // 그 사이 팀에서 빠진 멤버를 남은 칸에서 뺌(leave-jobs.ts)
   const cleared=pruneLeft(s,w,d,w.day===s.day);
   if(cleared.length)w.left=[...new Set([...(w.left??[]),...cleared.map(j=>render(ST.memberLeft.cleared,{업무:jobName(j)})??'')])];
-  if(w.day===s.day)return w;
+  // 오늘 아침에 빠져 오늘 일이 하나도 남지 않으면 기본 일정으로 다시 채운다(비워 두면 확정한 주는 고칠 단추가 없어 진행이 멈춤)
+  const refill=!!w.plan&&!!w.left?.length&&!w.jobs.length&&s.phase==='morning';
+  if(w.day===s.day&&!refill)return w;
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
   const focus=proposals(s,R).find(x=>x.job.task==='song_rehearsal');
