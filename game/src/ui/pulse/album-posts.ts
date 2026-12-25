@@ -3,6 +3,7 @@ import type { GameState } from '../../core/model';
 import { personalPath, personalPhotos } from './PersonalPulse';
 import { groupProfile } from './group-profile';
 import { photoIds } from './PostMedia';
+import { articleShown } from '../../core/road';
 
 // 첫 인사에 공개한 순서. 이후 합류·탈퇴로 프로필 사진이 바뀌지 않는다.
 export const firstProfiles = [
@@ -37,6 +38,8 @@ export function albumPosts(s: GameState, rules: Rules): AlbumPhoto[] {
       });
     }
     if(!p.photo)return [];
+    // 첫 기사 사진(DEC-276): 앨범에도 고른 그 사진
+    if (p.material?.startsWith('article:')) return [{ ...info, key: p.id, label: p.photo, image: articleShown(p.material.slice(8)), ids: photoIds(p, s.members) }];
     if (p.kind === 'official' && p.photo === '프로필 4장') {
       return firstProfiles.map(([id,name]) => ({
         ...info, key:p.id+'-'+id, label:name+' 프로필', portrait:id, ids:[id],
