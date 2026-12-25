@@ -14,7 +14,7 @@ import { followBadge } from './badges';
 import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
 import { MemberScreen } from './member-art';
-import { MemberCards, MemberBig, TeamWear, TeamTakes } from './TeamMembers';
+import { TeamMember, TeamWear } from './TeamMembers';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
 import { RoadWall } from './RoadWall';
 import { ManagerSky, ManagerRoad } from './ManagerSky';
@@ -34,10 +34,10 @@ type Run = (f:(s:GameState)=>void)=>void;
 const PAGES: TeamPage[] = ['members', 'rel', 'road', 'company'];
 const root = (page: TeamPage): TeamView => ({ page, k: 'root' });
 /** 밖에서 온 요청 → 화면 더미(맨 아래는 늘 그 갈래의 첫 화면) */
-function stackFor(w: TeamWant): TeamView[] {
+export function stackFor(w: TeamWant): TeamView[] {
   const at = (page: TeamPage, k?: string, id?: string) => k ? [root(page), { page, k, id }] : [root(page)];
   switch (w.to) {
-    case 'member': return at('members', w.id ? 'big' : undefined, w.id);
+    case 'member': return [{ page: 'members', k: 'root', id: w.id }]; // DEC-373 멤버 화면이 첫 화면
     case 'rel': return at('rel');
     case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
     case 'manager': return at('company', 'desk');
@@ -47,16 +47,23 @@ function stackFor(w: TeamWant): TeamView[] {
   }
 }
 
+/** 화면 안에서 더 들어가기. 다른 갈래에서 멤버를 부르면 그 멤버 화면이 첫 화면(DEC-373: 같은 화면이 두 겹 쌓이지 않게). */
+export function deeper(stack: TeamView[], k: string, id: string | undefined, page: TeamPage): TeamView[] {
+  const here = stack[stack.length - 1]!.page;
+  if (page === here) return [...stack, { page, k, id }];
+  return page === 'members' && k === 'big' ? [{ page, k: 'root', id }] : [root(page), { page, k, id }];
+}
+
 export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openNote:(member?:string)=>void;openOfficeWeek:()=>void;openBank:()=>void;openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
   const [settings,show]=useState(false);
   const [section,chooseSection]=useState<SettingsTab>('look');
   const [focus,choose]=useState<string|null>(null);
-  const [seen,look]=useState<string|null>(null); // 멤버 첫 화면에서 열어 둔 사람(DEC-248)
+  const [seen,look]=useState<string|null>(null); // 멤버 화면에서 마지막에 본 사람(DEC-248 · 373)
   const [compare,setCompare]=useState<CompareView>(COMPARE_START);
   useShellRequest(['settings'],()=>{chooseSection('data');show(true)});
   const view=stack[stack.length-1]!;
-  const big=view.page==='members'&&view.k==='big'; // 크게 보기는 이름 줄을 화면 안에서 그림
+  const one=view.page==='members'&&(view.k==='root'||view.k==='big'); // 멤버 한 화면: 첫 화면이어도 ‹(HOME)를 둠
   useLayoutEffect(()=>{if(view.page==='members'&&view.id)look(view.id)},[view.page,view.id]);
   const frame=useRef<HTMLDivElement>(null);
   // 읽던 자리: 화면을 옮길 때 적어 두고 돌아오면 되돌림
@@ -77,7 +84,7 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
     if(k==='note'){openNote(id);return} // DEC-240 옛 프로필의 글은 수첩 멤버 쪽
     remember();
     show(false);
-    setStack(page===view.page?[...stack,{page,k,id}]:[root(page),{page,k,id}]);
+    setStack(deeper(stack,k,id,page));
   };
   const back=()=>{
     if(takeReturn(view.page+':'+view.k)){setStack([root(view.page)]);return}
@@ -98,10 +105,8 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   const page=()=>{
     const id=view.id??'';
     switch(view.page+':'+view.k){
-      case 'members:root': return <MemberCards s={s} nav={nav} seen={seen} look={look}/>;
-      case 'members:big': return <MemberBig key={id} s={s} id={id} run={run} nav={nav} pick={replace}/>;
+      case 'members:root': case 'members:big': return <TeamMember s={s} id={view.id??seen} nav={nav} pick={replace}/>;
       case 'members:wear': return <TeamWear s={s} id={id} run={run} nav={nav}/>;
-      case 'members:takes': return <TeamTakes s={s} id={id} nav={nav} pick={replace} home={goHome}/>;
       case 'members:compare': return <TeamStar s={s} nav={nav} view={compare} set={setCompare}/>;
       case 'rel:root': return <TeamRelMap s={s} nav={nav} openCompany={()=>go('co')}/>;
       case 'rel:pair': return <TeamPair key={id} s={s} id={id} openWeek={openWeek}/>;
@@ -125,8 +130,8 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   // DEC-266 TEAM 화면: 안의 작은 얼굴까지 새 그림
   return <MemberScreen.Provider value="team"><section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
-        {!settings&&deep&&!big&&<button class="t1-back" aria-label={TEAM.common.back} onClick={back}>‹</button>}
-        {!settings&&!big&&<b class="t1-title">{TEAM.title}</b>}
+        {!settings&&(deep||one)&&<button class="t1-back" aria-label={TEAM.common.back} onClick={deep?back:goHome}>‹</button>}
+        {!settings&&<b class="t1-title">{TEAM.title}</b>}
         <small>{s.group.name||s.company.name}</small>
         {!settings&&planning&&view.k==='root'&&view.page==='members'&&<button class="team-week" onClick={openWeek}>주간표</button>}
         <button class="tm-gear" aria-label={settings?TEAM.common.closeSettings:TEAM.common.settings} onClick={()=>{chooseSection('look');show(!settings)}}>
@@ -134,6 +139,6 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
         </button>
       </div>
       {!settings&&<nav class="nb-tabs" role="tablist" aria-label={TEAM.title}>{PAGES.map(p=><button key={p} {...tabs.button(p)} class={(view.page===p?'on':'')+(p==='company'?' t1-apart':'')}>{TEAM.tabs[p]}{p==='road'&&<BadgeMark b={followBadge(s)}/>}</button>)}</nav>}
-      {!settings&&<div {...tabs.panel()} ref={frame} class="t1-frame" key={keyOf(view)}>{page()}</div>}
+      {!settings&&<div {...tabs.panel()} ref={frame} class="t1-frame" key={one?'members:one':keyOf(view)}>{page()}</div>}
   </section></MemberScreen.Provider>;
 }

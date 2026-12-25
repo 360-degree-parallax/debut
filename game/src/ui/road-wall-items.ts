@@ -15,6 +15,9 @@ import { albumPosts } from './pulse/album-posts';
 import { recordRows } from './notebook-view';
 import { roadGroups, type RoadGroup } from './team-road-groups';
 import { TEAM, fill } from './team-view';
+import { takeArt } from './new-art';
+import stories from '../../data/first-takes.json';
+import type { Promotion } from '../core/first-takes';
 import { homeWeek, spreadImages } from './road-wall-view';
 
 const T = TEAM.road;
@@ -28,6 +31,8 @@ export type Tile = { key: string; day: number; from: number; to: number; title: 
   | { kind: 'song' }
   | { kind: 'story'; ids: string[] }
   | { kind: 'keep'; line: string }
+  | { kind: 'practice'; rows: { member: string; name: string; day: number; task: string }[] }
+  | { kind: 'rise'; member: string; list: Promotion[] }
 );
 
 const at = (names: string[], n: number) => `scene/portrait/${names[n % names.length]}.webp`;
@@ -58,6 +63,17 @@ export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Ti
   // DEC-273 주말에 남은 것: 방 선반 대신 여기(제목 + 한 줄). 옛 저장의 기록도 그대로
   for (const k of weekendShelf(s)) add(k.day, { kind: 'keep', key: 'keep:' + k.id, title: k.title, line: k.item,
     cover: k.id.startsWith('meet-') ? 'weekend/meeting-' + k.id.slice(5) + '.webp' : at(PLACE, Number(k.id.slice(4)) || 0) });
+  // DEC-373 첫 연습(그 주에 한 칸) · 등급이 오른 장면(멤버마다 첫 상승의 날에 한 칸, 그 뒤 것은 안에서 넘겨 봄). 읽기만 함
+  const practice = new Map<number, Extract<Tile, { kind: 'practice' }>['rows']>();
+  for (const m of s.members) {
+    const book = s.firstTakes?.[m.id];
+    const p = book?.practice;
+    if (p) { const w = weekOf(p.day); practice.set(w, [...practice.get(w) ?? [], { member: m.id, name: m.name, day: p.day, task: p.task }]); }
+    const list = [...book?.promotions ?? [], ...book?.later ?? []].sort((a, b) => a.day - b.day || a.minute - b.minute);
+    if (list.length) add(list[0]!.day, { kind: 'rise', key: 'rise:' + m.id, member: m.id, list, title: fill(T.firstRise, { name: m.name }),
+      ...(m.id in stories ? { image: takeArt(m.id) } : { cover: at(PLACE, 1) }) });
+  }
+  for (const rows of practice.values()) add(Math.min(...rows.map((r) => r.day)), { kind: 'practice', key: 'practice:' + weekOf(rows[0]!.day), rows, title: T.firstPractice, cover: at(['practice-room'], 0) });
   return spreadImages(out.sort((a, b) => a.day - b.day));
 }
 
@@ -85,7 +101,8 @@ export function weekLeftovers(s: GameState) {
     scrap: at(scraps(s), (p) => Math.floor(p.at / 1440)),
     heard: at((s.chat?.heard ?? []).slice(-12).reverse(), (h) => h.day),
     note: at((s.feed?.notes ?? []).slice(-6).reverse(), (n) => n.day),
-    mark: at(marks.filter((m) => !m.photo), (m) => m.day),
+    // 첫 연습 · 첫 등급 상승은 사진 칸으로 따로 나옴(DEC-373)
+    mark: at(marks.filter((m) => !m.photo && !/첫 (연습|등급 상승)$/.test(m.key)), (m) => m.day),
     photo: at(marks.flatMap((m) => photos.filter((p) => p.key === m.photo)), (p) => p.day - 1),
     bonus: at(shortIntro(s) ? extras.filter((p) => p.id !== 'b.drama' && s.day >= p.day) : [], (p) => p.day),
   };
