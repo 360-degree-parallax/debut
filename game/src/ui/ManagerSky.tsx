@@ -14,8 +14,9 @@ import { cssUrl, portraitUrl } from './Face';
 import './manager-sky.css';
 
 const T = TEAM.sky;
-const PROP: Record<string, string> = { schedule: 'cue', care: 'bottle', train: 'player', external: 'card', insight: 'notes' };
-const prop = (area: string) => portraitUrl(`art/story/prop-${PROP[area]}.webp`);
+/** 케어 물병 그림은 새 그림에서 빠져 케어력은 그림 없이 그림 */
+const PROP: Record<string, string> = { schedule: 'cue', train: 'player', external: 'card', insight: 'notes' };
+const prop = (area: string) => PROP[area] && portraitUrl(`art/story/prop-${PROP[area]}.webp`);
 const stepName = (x: Star) => fill(T.step, { name: SKILL_NAME[x.skill]!, n: x.n });
 /** 별 한 줄 이름: 열리는 답 → 더 잘 풀리는 업무 → 효과 없음 */
 export function starTitle(x: Star): string {
@@ -39,34 +40,33 @@ export function useBox(): [RefObject<HTMLDivElement | null>, { w: number; h: num
   }, []);
   return [ref, box];
 }
-/** 시드 고정 난수(별가루 자리가 화면마다 같게) */
+/** 시드 고정 난수(별 점 자리가 화면마다 같게) */
 const dust = (() => {
   let v = 7;
   const next = () => (v = (v * 48271) % 2147483647) / 2147483647;
-  return Array.from({ length: 120 }, () => ({ x: next() * 100, y: next() * 87, r: [.6, .8, 1.1, 1.5][Math.floor(next() * 4)]!, o: .2 + next() * .55 }));
+  return Array.from({ length: 110 }, () => ({ x: next() * 100, y: next() * 89, r: next() < .1 ? 3 : 2, o: [.18, .28, .42, .7][Math.floor(next() * next() * 4)]! }));
 })();
 export function NightSky({ at = '50% 40%' }: { at?: string }) {
   return <div class="sk-bg" aria-hidden="true" style={{ '--at': at }}>
-    <i style={{ backgroundImage: cssUrl('art/link-pfp/arc-night-street.webp') }} />
-    <svg width="100%" height="100%">{dust.map((d, i) => <circle key={i} cx={d.x + '%'} cy={d.y + '%'} r={d.r} fill="#fff" opacity={d.o} />)}</svg>
+    <svg width="100%" height="100%">{dust.map((d, i) => <rect key={i} x={d.x + '%'} y={d.y + '%'} width={d.r} height={d.r} fill="#fff" opacity={d.o} />)}</svg>
   </div>;
 }
-const pts = (x: number, y: number, r: number) => {
-  const q = r * .3;
-  return ([[0, -r], [q, -q], [r, 0], [q, q], [0, r], [-q, q], [-r, 0], [-q, -q]] as const).map(([a, b]) => `${(x + a).toFixed(1)},${(y + b).toFixed(1)}`).join(' ');
-};
-const ICON: Record<string, string> = {
-  route: 'M6 19a2 2 0 100-4 2 2 0 000 4zM18 9a2 2 0 100-4 2 2 0 000 4zM8 17h7a3 3 0 000-6H9a3 3 0 010-6h7',
-  coord: 'M5 6h14v14H5zM5 10h14M9 3v5M15 3v5', speed: 'M13 3L6 13h5l-1 8 8-11h-5z',
-  health: 'M12 5v14M5 12h14', mind: 'M4 5h16v11H11l-5 4v-4H4z', mediate: 'M4 9h10l-3-3M20 15H10l3 3',
-  coach: 'M12 4a3 3 0 013 3v4a3 3 0 01-6 0V7a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4', plan: 'M9 18h6M10 21h4M12 3a6 6 0 00-3 11v1h6v-1a6 6 0 00-3-11z',
-  scout: 'M11 5a6 6 0 100 12 6 6 0 000-12zM16 16l4 4', negotiate: 'M12 5v14M6 8h12M6 8l-3 6h6zM18 8l-3 6h6zM8 19h8',
-  press: 'M4 10v4h3l8 5V5l-8 5zM18 9a4 4 0 010 6', network: 'M12 8a2 2 0 100-4 2 2 0 000 4zM5 20a2 2 0 100-4 2 2 0 000 4zM19 20a2 2 0 100-4 2 2 0 000 4zM11 8l-5 8M13 8l5 8M7 18h10',
-  observe: 'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z', sense: 'M3 12h3l2-6 4 12 3-9 2 3h4',
-  office: 'M5 21V4h10v17M15 9h4v12M8 8h4M8 12h4M8 16h4', lock: 'M7 11V8a5 5 0 0110 0v3M5 11h14v9H5z',
-};
-export const SkillIcon = ({ k, size }: { k: string; size: number }) => <svg class="sk-ic" aria-hidden="true" width={size} height={size} viewBox="0 0 24 24"><path d={ICON[k]} /></svg>;
-
+/** 네 갈래 픽셀 별. r = 가운데에서 끝까지 */
+export function pixelStar(x: number, y: number, r: number) {
+  const u = r / 5.5;
+  return [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((d) => {
+    const q = d === 0 ? 5 : Math.abs(d) === 1 ? 1.5 : Math.abs(d) < 4 ? .9 : .5;
+    return `M${(x - q * u).toFixed(1)} ${(y + (d - .5) * u).toFixed(1)}h${(2 * q * u).toFixed(1)}v${u.toFixed(1)}h${(-2 * q * u).toFixed(1)}z`;
+  }).join('');
+}
+/** 아직인 별: 작은 네모 */
+const Square = ({ x, y, r }: { x: number; y: number; r: number }) => <rect class="sk-off" x={x - r} y={y - r} width={2 * r} height={2 * r} />;
+/** 별 하나(켜짐 · 켤 수 있음 · 아직). big = 능력의 가운데 별 */
+function Dot({ x, y, state, k, big }: { x: number; y: number; state: string; k: number; big: boolean }) {
+  return state === 'on' ? <path class="sk-on" d={pixelStar(x, y, (big ? 14 : 11) * k)} />
+    : state === 'ready' ? <g class="sk-ready"><circle cx={x} cy={y} r={14 * k} /><path d={pixelStar(x, y, 8 * k)} /></g>
+      : <Square x={x} y={y} r={(big ? 5 : 3.8) * k} />;
+}
 // ── 하늘 ───────────────────────────────────────
 type P = readonly [number, number];
 interface Shape { at: [number, number, number, number]; root: P; arms: P[][] }
@@ -115,7 +115,7 @@ export function ManagerSky({ s, nav }: { s: GameState; nav: TeamNav }) {
       const count = area.skills.reduce((a, id) => a + Math.min(lv[id]!, lit[id]!), 0);
       return <button key={area.id} class="sk-cons" data-sky={area.id} aria-label={area.name + ' ' + count + total} onClick={() => nav.go('stars', area.id)}
         style={{ left: X(ax) - 6 + 'px', top: Y(ay) - 6 + 'px', width: W + 12 + 'px', height: H + 12 + 'px' }}>
-        <i class="sk-prop" style={{ backgroundImage: 'url(' + prop(area.id) + ')' }} />
+        {prop(area.id) && <i class="sk-prop" style={{ backgroundImage: 'url(' + prop(area.id) + ')' }} />}
         <svg width={W + 12} height={H + 12} aria-hidden="true">
           {area.skills.map((skill, i) => {
             let from = [rx, ry] as readonly [number, number];
@@ -125,14 +125,10 @@ export function ManagerSky({ s, nav }: { s: GameState; nav: TeamNav }) {
               return <line key={skill + n} class={on ? 'sk-line on' : 'sk-line'} x1={a[0]} y1={a[1]} x2={to[0]} y2={to[1]} />;
             });
           })}
-          <polygon class="sk-root" points={pts(rx, ry, 7 * k)} />
+          <path class="sk-root" d={pixelStar(rx, ry, 9 * k)} />
           {area.skills.map((skill, i) => STEPS.map((n) => {
             const [x, y] = P(sh.arms[i]![n - 1]!), state = stateOf({ skill, n }, lv[skill]!, lit[skill]!);
-            return <g key={skill + n} data-star={skill + ':' + n} data-state={state}>
-              {state === 'on' ? <polygon class="sk-on" points={pts(x, y, (n === 2 ? 12 : 9) * k)} />
-                : state === 'ready' ? <g class="sk-ready"><circle cx={x} cy={y} r={13 * k} /><polygon points={pts(x, y, 8 * k)} /></g>
-                  : <circle class="sk-off" cx={x} cy={y} r={(n === 2 ? 5 : 3.8) * k} />}
-            </g>;
+            return <g key={skill + n} data-star={skill + ':' + n} data-state={state}><Dot x={x} y={y} state={state} k={k} big={n === 2} /></g>;
           }))}
         </svg>
         <span class="sk-name">{area.name}<em class={count ? 'on' : ''}>{count}</em><small>{total}</small></span>
@@ -160,44 +156,37 @@ export function ManagerRoad({ s, id, nav, goHome }: { s: GameState; id: string; 
     actions={<button class="sk-ghost" data-burst-back onClick={nav.back}>{T.backSky}</button>} /></div>;
   const small = w < 760 || h < 390;
   const X = (v: number) => v * w / 993, Y = (v: number) => v * h / 459;
+  const k = Math.max(.8, Math.min(w / 993, h / 459));
   const lv = levelsOf(s), lit = litLevels(s);
-  const XX = (small ? [200, 350, 500] : [200, 362, 524]).map(X), RY = (area.skills.length === 1 ? [small ? 245 : 240] : area.skills.length === 2 ? (small ? [160, 330] : [165, 325]) : small ? [116, 245, 375] : [118, 240, 362]).map(Y);
-  const rx = X(small ? 80 : 100), ry = Y(small ? 245 : 240);
-  const R0 = small ? 16 : 19, R1 = small ? 20 : 27;
+  const XX = (small ? [215, 350, 485] : [215, 375, 535]).map(X), RY = (area.skills.length === 1 ? [240] : area.skills.length === 2 ? [160, 325] : [116, 238, 360]).map(Y);
+  const rx = X(small ? 62 : 72), ry = Y(area.skills.length === 2 ? 242 : 238), tx = X(small ? 133 : 134);
+  // 글은 별 아래 가운데. 가지(세로줄) · 옆 칸 · 오른쪽 판에 닿지 않는 폭
+  const tw = X(small ? 132 : 150);
+  // 직각으로 꺾는 가지. 켜진 선이 점선 위에 오도록 뒤에 그림
+  const paths = area.skills.flatMap((skill, row) => STEPS.map((n) => ({
+    key: skill + n, on: stateOf({ skill, n }, lv[skill]!, lit[skill]!) === 'on',
+    d: n === 1 ? `M${rx + 26} ${ry}H${tx}V${RY[row]!}H${XX[0]!}` : `M${XX[n - 2]!} ${RY[row]!}H${XX[n - 1]!}`,
+  }))).sort((a, b) => Number(a.on) - Number(b.on));
   return <div class={'sk sk-full sk-road' + (small ? ' sk-small' : '')} data-manager="road"><div class="sk-stage" ref={ref}>
     <NightSky at="32% 45%" />
     <header class="sk-head" style={{ left: X(72) + 'px' }}>
       <button class="sk-back" aria-label={TEAM.common.back} onClick={nav.back}><span aria-hidden="true">‹</span><b>{area.name}</b></button>
     </header>
     <svg class="sk-paths" aria-hidden="true" width={w} height={h}>
-      {area.skills.map((skill, row) => {
-        let px = rx, py = ry;
-        return STEPS.map((n) => {
-          const x = XX[n - 1]!, y = RY[row]!, state = stateOf({ skill, n }, lv[skill]!, lit[skill]!);
-          const d = `M${px} ${py} C ${(px + x) / 2} ${py}, ${(px + x) / 2} ${y}, ${x} ${y}`;
-          px = x; py = y;
-          return <path key={skill + n} d={d} class={'sk-path ' + state} />;
-        });
-      })}
+      {paths.map((p) => <path key={p.key} d={p.d} class={p.on ? 'sk-path on' : 'sk-path'} />)}
     </svg>
-    <i class="sk-hub" aria-hidden="true" style={{ left: rx - 26 + 'px', top: ry - 26 + 'px', backgroundImage: 'url(' + prop(area.id) + ')' }} />
+    <i class="sk-hub" aria-hidden="true" style={{ left: rx - 26 + 'px', top: ry - 26 + 'px', backgroundImage: prop(area.id) ? 'url(' + prop(area.id) + ')' : 'none' }}>
+      {!prop(area.id) && <svg width="48" height="48"><path class="sk-root" d={pixelStar(24, 24, 15)} /></svg>}
+    </i>
     {area.skills.map((skill, row) => <div key={skill} data-road={skill}>
-      <b class="sk-skill" style={{ left: XX[0]! - 40 + 'px', top: RY[row]! - (small ? R0 + (area.skills.length < 3 ? 28 : 18) : 50) + 'px' }}>{SKILL_NAME[skill]}</b>
+      <b class={'sk-skill' + (lit[skill]! > 0 ? ' on' : '')} style={{ left: XX[0]! - 40 + 'px', top: RY[row]! - (small ? 36 : 40) + 'px' }}>{SKILL_NAME[skill]}</b>
       {STEPS.map((n) => {
-        const star = { skill, n }, state = stateOf(star, lv[skill]!, lit[skill]!), r = n === 2 ? R1 : R0;
+        const star = { skill, n }, state = stateOf(star, lv[skill]!, lit[skill]!);
         const x = XX[n - 1]!, y = RY[row]!, sel = pick.skill === skill && pick.n === n;
-        // 글이 다음 별(마지막 칸은 오른쪽 판)에 닿지 않는 폭. 좁은 화면은 고른 별만 글을 보임
-        const tw = small ? X(140) : (n < 3 ? XX[n]! - x - (n + 1 === 2 ? R1 : R0) : X(672) - x - 6) - r - 9 - 8;
-        // 앞 별이 아직 안 켜졌으면 다음 별도 자물쇠(시안 SK_2)
-        const look = state === 'next' && lit[skill]! < n - 1 ? 'far' : state;
-        return <button key={n} class={'sk-node ' + look + (sel ? ' sel' : '')} data-star={skill + ':' + n} data-state={state} aria-pressed={sel}
-          aria-label={stepName(star) + ' · ' + starTitle(star)} onClick={() => set(star)}
-          style={{ left: x - Math.max(22, r) + 'px', top: y - Math.max(22, r) + 'px', width: 2 * Math.max(22, r) + 'px', height: 2 * Math.max(22, r) + 'px' }}>
-          <i style={{ width: 2 * r + 'px', height: 2 * r + 'px', '--p': Math.round(starXp(s, star).progress * 100) + '%' }}>
-            {look === 'far' ? <SkillIcon k="lock" size={r} /> : n === 2 && <SkillIcon k={skill} size={r} />}
-          </i>
-          <span style={small ? { width: tw + 'px', left: Math.max(22, r) - tw / 2 + 'px', top: Math.max(22, r) + r + 2 + 'px' }
-            : { width: tw + 'px', left: Math.max(22, r) + r + 9 + 'px', top: Math.max(22, r) + 'px' }}>{starTitle(star)}</span>
+        return <button key={n} class={'sk-node ' + state + (sel ? ' sel' : '')} data-star={skill + ':' + n} data-state={state} aria-pressed={sel}
+          aria-label={stepName(star) + ' · ' + starTitle(star)} onClick={() => set(star)} style={{ left: x - 22 + 'px', top: y - 22 + 'px' }}>
+          <svg width="44" height="44" aria-hidden="true"><rect class="sk-gap" x={n === 2 ? 8 : 10} y="18" width={n === 2 ? 28 : 24} height="8" /><Dot x={22} y={22} state={state} k={k} big={n === 2} /></svg>
+          <span style={{ width: tw + 'px', left: 22 - tw / 2 + 'px' }}>{starTitle(star)}</span>
         </button>;
       })}
     </div>)}
@@ -264,16 +253,16 @@ export function Burst({ s, star, answers, actions }: { s: GameState; star: Star;
   return <div class={'sk-stage sk-burst' + (done ? ' done' : '')} ref={ref} onPointerDown={() => finish(true)} key={star.skill + star.n}>
     <NightSky at="30% 50%" />
     <svg class="sk-rays" aria-hidden="true" width={w} height={h}>
+      <defs>
+        <radialGradient id="sk-soft"><stop offset="0" stop-color="#fff" /><stop offset=".3" stop-color="#efe2ff" stop-opacity=".9" /><stop offset="1" stop-color="#8a55f2" stop-opacity="0" /></radialGradient>
+      </defs>
+      <circle class="sk-halo" cx={cx} cy={cy} r={200 * k} fill="url(#sk-soft)" />
       <g style={{ transformOrigin: `${cx}px ${cy}px` }}>
-        {Array.from({ length: 28 }, (_, i) => {
-          const a = i * Math.PI / 14, r1 = 88 * k, r2 = r1 + (i % 2 ? 130 : 70) * k;
-          return <line key={i} class={i % 2 ? 'long' : ''} x1={cx + Math.cos(a) * r1} y1={cy + Math.sin(a) * r1} x2={cx + Math.cos(a) * r2} y2={cy + Math.sin(a) * r2} />;
-        })}
+        {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={cx} cy={cy} rx={(i % 2 ? 7 : 11) * k} ry={(i % 2 ? 170 : 215) * k}
+          transform={`rotate(${[0, 45, 90, -45][i]} ${cx} ${cy})`} fill="url(#sk-soft)" />)}
       </g>
-      <polygon class="sk-halo" points={pts(cx, cy, 190 * k)} />
-      <polygon class="sk-glow" points={pts(cx, cy, 128 * k)} />
     </svg>
-    <i class="sk-orb" aria-hidden="true" style={{ left: cx - 62 * k + 'px', top: cy - 62 * k + 'px', width: 124 * k + 'px', height: 124 * k + 'px' }}><SkillIcon k={star.skill} size={62 * k} /></i>
+    <i class="sk-orb" aria-hidden="true" style={{ left: cx - 66 * k + 'px', top: cy - 66 * k + 'px', width: 132 * k + 'px', height: 132 * k + 'px' }} />
     <div class="sk-copy" style={{ left: X(530) + 'px', width: X(921) - X(530) + 'px', bottom: h - Y(424) + 56 + 'px' }}>
       <div class="sk-words">
         <small class="sk-step">{stepName(star)}</small>
