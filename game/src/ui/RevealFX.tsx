@@ -15,6 +15,7 @@ import { useBack } from './navigation';
 import { reviewBadge, type Review } from './reveal-flow';
 import './reveal-fx.css';
 import { OFFICE_BG, takeArt } from './new-art';
+import { halfFile } from './member-art';
 import { play } from './sfx';
 
 function Stage({children,kind,label,close}:{children:ComponentChildren;kind:string;label:string;close:()=>void}) {
@@ -77,7 +78,7 @@ export function IdolReveal({s,rows,finish}:{s:GameState;rows:Review[];finish:()=
             <i style={{left:(i*39+9)%98+'%',top:(i*17+4)%94+'%',fontSize:[.6,1.4,.5,.7,.92][i%5]+'em',animationDelay:-(i%9)*.35+'s'}}>✦</i>)}</div>
           <div class="card"><div class="reverse"><Medal star={badge.top} side="dbx-back"/></div>
             <div class="cardFace"><div class="portrait">
-              {cast[id]?<img src={portraitUrl(takeArt(id))} alt={name}/>:<MemberFace id={id} size={132}/>}
+              {cast[id]?<img src={portraitUrl(halfFile(id,'base','A0'))} alt={name}/>:<MemberFace id={id} size={132}/>}
               <div class="inset"/><div class="cat"><span>DEBUT</span><span>{index+1} / {rows.length}</span></div>
               <div class="ribbon"/><div class="sig">{en}<small>{name}</small></div>
             </div></div>
