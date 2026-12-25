@@ -169,7 +169,7 @@ export interface Rules {
   /** DEC-129 ④ 팬 이벤트(가안). 엔진은 dorm.ts. */
   fanEvent: FanRules;
   /** POST(메일) 화면 값(가안). 엔진은 post.ts. */
-  post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number };
+  post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number; fit: { firstDay: number; tasks: string[] }; partner: { firstDay: number; before: number; extendMinutes: number; closes: number } };
   /** 징글 값(가안). 화면 전용(src/ui/jingle.ts), 엔진은 읽지 않음. */
   concert: ConcertRules;
   costumes: CostumeRules;

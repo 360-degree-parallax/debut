@@ -235,7 +235,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
         <DeskStay s={s} run={run} />
       </div>}
       <Faces s={s} front={front} onPick={setPick} />
-      <button type="button" class="arc-go sun-go" data-sun-go disabled={disabled} onClick={proceed}>{label}</button>
+      <button type="button" class={'arc-go sun-go'+(label.length>10?' is-long':'')} data-sun-go disabled={disabled} onClick={proceed}>{label}</button>
     </div>
     {all && <Sheet class="sun-sheet list" label="지금 답할 일" onDismiss={() => setAll(false)}>
       <header><b>지금 답할 일</b><button type="button" onClick={() => setAll(false)}>닫기</button></header>

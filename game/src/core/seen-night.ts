@@ -6,7 +6,8 @@ import {absNow,chatOpen,ensureChat,isClosed,linkOpen,roomTail} from './chat';
 import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import {draft} from './studio';
 import {roomsOf,visitOn,visitRooms,type Room,type Visit} from './morning-detail';
-import {fillSeen,freshSeen,isSeenThread,JUNHEE,SEEN,TEAM,WEEK_LIMIT,weekOf,type SeenState,type SeenStory} from './seen';
+import {fillSeen,freshSeen,isSeenThread,JUNHEE,SEEN,SHOOT,TEAM,TEAMWORK,WEEK_LIMIT,weekOf,type SeenState,type SeenStory} from './seen';
+import {peopleIn,photos,showsFour} from './album';
 import {tutPick} from './tutscene';
 
 /** 둘째 주부터 넷째 주까지. 첫 주는 정해진 대본만 나온다 */
@@ -16,8 +17,6 @@ export function seenOpen(s:GameState,R:Rules):boolean{
 }
 
 // ── 오늘 무엇을 봤나 ────────────────────────────────────────
-const SHOOT=new Set(['field_shoot','pr_fan','ad_small','ad_big','act_prep_shoot']);
-const TEAMWORK=new Set(['train_team4','train_drill','train_joint','practice_group']);
 /** 함께 있던 사람. 두 방 가운데 고른 날은 그 방의 다른 한 명, 넷이 찍은 날은 남도하(없으면 앞사람) */
 const partner=(v:Visit,id:string)=>{const rest=v.ids.filter(x=>x!==id);return rest.length>1&&rest.includes('T03')?'T03':rest[0]??''};
 /** 진태건의 십 분은 노래 · 랩 한 소절을 두고 벌어진 일이라 춤 방에서는 나오지 않는다 */
@@ -105,7 +104,7 @@ function settlePromise(s:GameState,R:Rules,z:SeenState,v:Visit|undefined):void{
 
 // ── LINK ────────────────────────────────────────────────
 function send(s:GameState,z:SeenState,key:string,who:string):void{
-  const ch=ensureChat(s),l=SEEN.links[key]!,at=Math.max(absNow(s),roomTail(s,l.room));
+  const ch=ensureChat(s),l=key.startsWith('end.')?SEEN.ends[key.slice(4)]!:SEEN.links[key]!,at=Math.max(absNow(s),roomTail(s,l.room));
   ch.threads.push({id:'life:'+ch.seq++,kind:'life',life:'seen:'+key,tpl:'life:seen:'+key,room:l.room,members:[],at,
     lines:l.lines.map(text=>({at,from:l.room,text:fillSeen(s,text,who)})),turn:0,status:'wait',read:false,chosen:[],vars:{짝:who}});
   z.links[key]=s.day;
@@ -128,10 +127,48 @@ function missedRoom(s:GameState,R:Rules,z:SeenState,v:Visit|undefined):{key:stri
   return list.filter(x=>canSend(s,R,x.key)).sort((a,b)=>seen(a.member)-seen(b.member))[0];
 }
 
+// ── 첫 월말 평가 날 밤(DEC-343) ─────────────────────────────────
+/** 오늘 본 첫 월말 평가. 시작 확정이 있는 새 화면에서만(옛 저장의 평가에는 붙이지 않음) */
+const endEval=(s:GameState)=>s.company.debutDay==null&&s.seen?.links.end===undefined&&TEAM.every(id=>s.members.some(m=>m.id===id))
+  ?s.opening?.evals?.find(e=>e.day===s.day&&e.month?.staged):undefined;
+/** 이달에 직접 만난 날 수와 마지막으로 만난 날(돌봄도 셈). 첫 주는 정해진 대본이라 넷이 같다 */
+export function metDays(s:GameState,id:string):{days:number;last:number}{
+  const days=[...new Set((s.visits??[]).filter(v=>v.done&&v.day>=7&&v.day<=s.day&&v.place!=='office'&&v.ids.includes(id)).map(v=>v.day))];
+  return {days:days.length,last:Math.max(-1,...days)};
+}
+/** 누가 연락하나: 개인 · 짝 사진에 없는 사람 가운데 가장 덜 만난 사람. 고루 만났거나 모두 사진에 있으면 고른 장면의 주인공, 넷의 장면이면 첫 순서 */
+export function endSenders(s:GameState,first:string,cut:{key:string;who?:string}|undefined):string[]{
+  const kept=photos(s),met=Object.fromEntries(TEAM.map(id=>[id,metDays(s,id)])),shown=new Set(kept.flatMap(peopleIn));
+  const less=(a:string,b:string)=>met[a]!.days-met[b]!.days||met[a]!.last-met[b]!.last||s.members.findIndex(m=>m.id===a)-s.members.findIndex(m=>m.id===b);
+  const n=TEAM.map(id=>met[id]!.days),missing=TEAM.filter(id=>!shown.has(id)).sort(less);
+  const even=Math.max(...n)-Math.min(...n)<=1,lead=even||!missing.length?[cut?.who??first]:missing;
+  return [...new Set([...lead,...missing,...[...TEAM].sort(less)])];
+}
+function monthEnd(s:GameState,R:Rules):void{
+  const e=endEval(s);
+  if(!e)return;
+  if(s.phase!=='night'){ // 낮에는 오늘의 고르는 연락 한 통을 비워 둔다(DEC-237)
+    if(s.seen?.hold!==s.day&&!hasDailyContact(s))(s.seen??=freshSeen()).hold=s.day;
+    return;
+  }
+  const z=(s.seen??=freshSeen());
+  if(!e.seen||!chatOpen(s,R)||!linkOpen(s,R))return; // 평가를 보기 전에는 평가 이야기를 꺼내지 않는다
+  if(z.hold===s.day)delete z.hold;
+  else if(hasDailyContact(s))return;
+  const kept=photos(s),laugh=kept.find(p=>p.key==='t01.cut');
+  // 남도하는 넷이 찍은 사진이 있어야 할 수 있는 말이다
+  const who=endSenders(s,e.month!.first??TEAM[0],e.month!.cut).find(id=>!isClosed(s,id)&&(id!=='T03'||kept.some(showsFour)));
+  if(!who)return;
+  const pair=who==='T01'&&!!laugh?.with;
+  send(s,z,'end.'+who+(pair?'.pair':''),pair?laugh!.with!:'');
+  z.links.end=s.day;
+}
+
 // ── 하루 한 번 ──────────────────────────────────────────────
 /** 하루에 여러 번 불러도 밤에 한 번만 정한다. 낮에는 오늘 밤 준희의 연락 자리(하루 한 통, DEC-237)를 먼저 잡아 둔다. */
 export function seenNight(s:GameState,R:Rules):void{
   if(s.seen&&weekOf(s.day)>=R.weekDaily.visitWeeks)closeSeen(s);
+  monthEnd(s,R);
   if(!seenOpen(s,R)||s.seen?.judged===s.day||!s.studio?.plan?.daily||s.studio.week!==weekOf(s.day))return;
   if(s.phase!=='night'){
     const wait=s.seen?.hold!==s.day&&fresh(s.seen)&&s.day%7<4&&roomOn(s,R,s.day+1)?.focus==='vocal'&&!hasDailyContact(s);
@@ -165,6 +202,6 @@ export function seenNight(s:GameState,R:Rules):void{
 function closeSeen(s:GameState):void{
   const z=s.seen!;
   if(z.promise?.state==='set')z.promise.state='closed';
-  for(const t of s.chat?.threads??[])if(isSeenThread(t)&&t.status==='wait'&&t.life!.slice(5) in SEEN.links){t.status='done';t.turn=-1}
+  for(const t of s.chat?.threads??[])if(isSeenThread(t)&&t.status==='wait'&&(t.life!.slice(5) in SEEN.links||s.day>Math.floor(t.at/1440)&&!!SEEN.ends[t.life!.slice(9)]?.tonight)){t.status='done';t.turn=-1}
 }
 
