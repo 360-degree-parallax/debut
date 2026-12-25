@@ -151,13 +151,13 @@ function Tile({s,c,b,facts,small,choose}:{s:GameState;c:ThemeCard;b:Rect;facts:{
   // 드는 돈은 늘 보이게. 남는 자리에는 체력
   const money=facts.main.filter(x=>x.key==='money'),max=small?2:4,list=[...facts.main.filter(x=>x.key!=='money').slice(0,max-money.length),...money];
   if(list.length<max)list.push(...facts.more.filter(x=>x.key==='stamina'),...facts.more.filter(x=>x.key!=='stamina'));
-  const pic=b.w-160,grow=Math.min(1.5,Math.max(.7,b.h/94));
+  const pic=b.w-170,grow=Math.min(1.5,Math.max(.7,b.h/94));
   const at=(n:number):Seat[]=>n>2?seats(n,pic*.5,pic*.96,b.h*.19,Math.min(23*grow,pic*.27)):n===2?[{x:pic*.315,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1},{x:pic*.75,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1}]:[{x:pic*.61,y:b.h*.15,f:Math.min(64*grow,pic*.74),z:1}];
   return <button type="button" class={'gw-tile'+(small?' is-small':'')} data-goal={c.id} aria-label={[cat,name,...list.slice(0,max).map(x=>x.label+' '+x.value)].join(' ')} style={{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'}} onClick={choose}>
     <span class="gw-photo"><i style={{backgroundImage:room(goalOf(c.id)!.bg)}}/><People ids={who} at={at}/><u/></span>
     <span class="gw-lb"><small>{cat}</small><b>{name}</b><Pairs list={list.slice(0,max)}/></span></button>;
 }
-const Pairs=({list}:{list:Fact[]})=><span class="gw-pairs">{list.map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <em>{f.value}</em></span>)}</span>;
+const Pairs=({list}:{list:Fact[]})=><span class="gw-pairs">{list.map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <em>{f.value.replace(' → ','→')}</em></span>)}</span>;
 
 function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setEdits,back,start,editing}:Shared&{who?:string;canLead:boolean;edits:DayEdit[];setLead:(id?:string)=>void;setEdits:(e:DayEdit[])=>void;back:()=>void;start:()=>void;editing:boolean}){
   const [day,setDay]=useState<number|null>(null),[all,setAll]=useState(false),[why,setWhy]=useState('');
