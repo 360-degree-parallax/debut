@@ -6,7 +6,9 @@
 |---|---|---|
 | **칸별 편집 없애고 옮기기([구현 순서](#구현-순서) 1 ~ 3)** | **구현 · 병합 전** (2026-12-25, [DEC-340](../../06-decisions/decision-log.md)) | Claude · 브랜치 `claude/seen-schedule-1225` |
 | **매일 아침 세부 정하기([구현 순서](#구현-순서) 3-2)** | **구현 · 병합 전** (2026-12-25, [DEC-319 · 320](../../06-decisions/decision-log.md)). 방 고르기는 첫 4주만, 본 장면의 글은 #368에서 | Claude · 브랜치 `claude/seen-schedule-1225` |
-| 본 순간 · 금요일 · 월말 카드 · 첫 소문(구현 순서 4 · 5) | 제안(채택 전). [정할 것](#사용자가-정할-것) 1 ~ 3이 남음 | 다른 에이전트 |
+| **본 순간의 밤 장면 · LINK 방문 약속(구현 순서 4)** | **구현 · 병합 전** (2026-12-25, [DEC-341 · 342](../../06-decisions/decision-log.md)) | Claude · 브랜치 `claude/seen-stories-1225` |
+| **금요일 사진 · 첫 월말 평가의 순서와 마지막 장면(구현 순서 5)** | **구현 · 병합 전** (2026-12-25, [DEC-343 · 344](../../06-decisions/decision-log.md)). 이 문서의 월말 카드 놓기는 #369의 마지막 장면 고르기로 바뀜 | Claude · 브랜치 `claude/seen-stage-1225` |
+| 첫 소문(구현 순서 5의 뒷부분) | 만들지 않음. #369가 PULSE와 외부 공개를 뺐다 | — |
 
 고친 파일은 [작업 중 파일](../../game/docs/claims.md)에 적었다. 4 · 5는 Codex 인계 [#368](https://github.com/360-degree-parallax/debut/pull/368) · [#369](https://github.com/360-degree-parallax/debut/pull/369)로 이어진다.
 가로 전용(DEC-193) · 무료 구간 첫 4주(DEC-189) · 시안 16장 · [시안 원본](mock.html)

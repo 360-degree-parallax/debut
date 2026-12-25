@@ -1,4 +1,4 @@
-// 첫째 · 둘째 월말 평가 화면(DEC-205): 첫날과 오늘 → 누가 먼저 → 한 명씩 성장 → 결과. 가로 전용(DEC-193).
+// 첫째 · 둘째 월말 평가 화면(DEC-205): 첫날과 오늘 → 누가 먼저 → 한 명씩 성장 → (첫 평가만, DEC-343) 마지막 장면 → 결과. 가로 전용(DEC-193).
 // 판정 · 값 · 진행 단계는 저장(EvalScene.month)에서 읽기만 하고, 화면은 보여 주기만 한다. 데뷔 평가는 EvalScene.tsx의 기존 화면.
 import { geomOf, halfFile } from './member-art';
 import './month-px.css';
@@ -21,6 +21,7 @@ import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
 import { useTension } from './tension';
 import { PRACTICE_BG } from './new-art';
+import { StageKept, StageLast, StageOrder, StageStill } from './MonthStage';
 
 
 const T = MORNING.eval.month;
@@ -103,10 +104,12 @@ export function MonthEval({ s, e, run }: Props) {
         // 글쇠만 쓰는 경우: 화면 자체에서 Enter · 스페이스 = 화면 누름
         if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.currentTarget.querySelector<HTMLElement>('.mev-screen')?.click(); }
       }} class={`mev-frame${frame.small ? ' is-small' : ''}`} style={{ width: `${frame.w}px`, height: `${frame.h}px`, transform: `scale(${frame.k})` }}>
-        {m.stage === 'compare' ? <Compare e={e} w={frame.small ? frame.w * .91 : frame.w} again={again} go={tap(act.evalStart)} />
+        {m.stage === 'compare' ? <Compare s={s} e={e} w={frame.small ? frame.w * .91 : frame.w} again={again} go={tap(act.evalStart)} />
+          : m.stage === 'order' && m.staged ? <StageOrder s={s} m={m} choose={(id) => tap((x) => act.evalFirst(x, id))()} photo={(day) => tap((x) => act.evalPhoto(x, day))()} go={tap(act.evalGo)} />
           : m.stage === 'order' ? <Order s={s} e={e} w={frame.w} small={frame.small} choose={(id) => tap((x) => act.evalFirst(x, id))()} />
           : m.stage === 'grow' ? <Grow key={m.at} s={s} e={e} w={frame.w} small={frame.small} next={tap((x) => act.evalNext(x, m.at))} skip={tap(act.evalSkip)} />
-          : <Result s={s} e={e} v={v} w={frame.w} small={frame.small} close={tap(act.closeEval)} />}
+          : m.stage === 'cut' ? <StageLast s={s} m={m} done={tap(act.evalCut)} skip={tap(act.evalSkip)} />
+          : <><Result s={s} e={e} v={v} w={frame.w} small={frame.small} close={tap(act.closeEval)} /><StageStill s={s} m={m} /></>}
       </div>
     </div>
   );
@@ -119,7 +122,7 @@ function Photo({ ids, bg, w }: { ids: string[]; bg: string; w: number }) {
   </div>;
 }
 
-function Compare({ e, w, again, go }: { e: Props['e']; w: number; again: boolean; go: () => void }) {
+function Compare({ s, e, w, again, go }: { s: GameState; e: Props['e']; w: number; again: boolean; go: () => void }) {
   const ids = lineup(e.month);
   return (
     <div class="mev-screen mev-compare" onClick={go}>
@@ -132,7 +135,8 @@ function Compare({ e, w, again, go }: { e: Props['e']; w: number; again: boolean
         <Photo ids={ids} bg={PLACE.stage} w={w * .48} />
         <figcaption>{T.today}</figcaption>
       </figure>
-      <button type="button" class="mev-btn mev-day is-now px-btn-main evs-primary">{T.start}</button>
+      <StageKept s={s} m={e.month} />
+      <button type="button" class="mev-btn mev-day is-now px-btn-main evs-primary">{e.month.staged ? T.order : T.start}</button>
     </div>
   );
 }
@@ -231,6 +235,7 @@ function Grow({ s, e, w, small, next, skip }: { s: GameState; e: Props['e']; w: 
       <div class="mev-spot" />
       <Man id={id} at={{ x: w * .24, head: small ? 80 : 90, face: small ? 108 : 128 }} />
       <div class="mev-fade" />
+      <StageKept s={s} m={m} id={id} />
       <div class="mev-turns">
         {order.map((x, i) => (
           <span key={x} class={i === m.at ? 'is-on' : i < m.at ? 'is-done' : ''} style={{ '--c': color(x) } as never}>

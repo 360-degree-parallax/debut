@@ -237,7 +237,12 @@ try{
       await p.waitForTimeout(400); // 화면 바뀐 직후 300ms는 입력을 받지 않음
       await p.locator('.mev-day.is-now').click();
       await p.waitForTimeout(400);
-      await p.locator('.mev-card').first().click();
+      // DEC-343 첫 평가: 순서를 골라야 시작할 수 있고, 시작 전에는 몇 번이든 바꿈
+      assert.equal(await p.locator('.mst-go').isDisabled(),true,'순서를 고르기 전에는 시작 단추가 잠겨야 함');
+      await p.locator('.mst-face').last().click();
+      await p.locator('.mst-face').first().click();
+      assert.equal(await p.locator('.mst-face[aria-pressed=true]').count(),1);
+      await p.locator('.mst-go').click();
       await p.waitForTimeout(400);
       await p.locator('.mev-frame button.is-skip').click();
       await p.waitForTimeout(400);

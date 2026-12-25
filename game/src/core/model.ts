@@ -666,9 +666,15 @@ export interface MonthEval {
   first: string | null;
   /** 그 멤버에게 실제로 오른 의욕 */
   boost: number;
-  stage: 'compare' | 'order' | 'grow' | 'result';
+  stage: 'compare' | 'order' | 'grow' | 'cut' | 'result';
   /** grow 중 지금 보이는 차례(0부터) */
   at: number;
+  /** 첫 월말 평가(DEC-343): 순서 · 사진을 고른 뒤 「평가 시작」을 눌러야 시작한다. 없으면 예전처럼 누르는 순간 시작 */
+  staged?: true;
+  /** 고른 사진의 날. 없으면 「넷을 한 화면에」 */
+  photo?: number;
+  /** 시작할 때 굳힌 마지막 장면 */
+  cut?: import('./seen').AlbumPhoto;
 }
 /** 특별 훈련 주간(DEC-119, 새 저장만): from~to(내부 day, 둘 다 포함) 동안 오전 칸이 task(보충 연습)로 잠김 */
 export interface DrillState { from: number; to: number; task: string }

@@ -5,7 +5,7 @@ import {useEffect,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
 import type {GameState} from '../core/model';
-import {advanceBye,answerStay,byeScenes,nextWeekMemo,stayStory,topGain,weekSummary,type FridayByeState,type StayOption} from '../core/friday-bye';
+import {advanceBye,answerStay,byeScenes,keptShot,nextWeekMemo,pickShot,stayStory,topGain,weekSummary,type FridayByeState,type StayOption} from '../core/friday-bye';
 import {given} from '../core/talk';
 import {hasArt} from '../art';
 import {dress} from './wear';
@@ -17,6 +17,9 @@ import {readResultLines} from './result-pref';
 import {play} from './sfx';
 import {claimLights,lightFans,LIGHTS} from '../core/first-week-lights';
 import {FirstWeekPhoto} from './FirstWeekPhoto';
+import {shotCut,shotDay,shotName} from '../core/album';
+import {SEEN} from '../core/seen';
+import {Snap} from './Snap';
 import './friday-bye.css';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
@@ -122,6 +125,23 @@ function Stay({s,b,run,done}:{s:GameState;b:FridayByeState;run:Run;done:()=>void
   </div>;
 }
 
+// ── 이번 주 사진(DEC-343): 직접 본 장면이 둘 이상일 때만. 하나면 묻지 않고 메모 옆에 붙는다 ──
+function Album({s,b,run,done}:{s:GameState;b:FridayByeState;run:Run;done:()=>void}){
+  const on=keptShot(b)!,gate=useGate('album',300);
+  return <div class="fb-scene fb-album">
+    <Bg art={ROOM} pos="50% 70%" shade="linear-gradient(#120c24e0,#120c24e0)"/>
+    <div class="fb-safe">
+      <h2 class="fb-t fb-album-head" style={at(48,44)}>이번 주에 남길 사진</h2>
+      <div class="fb-shots" style={at(48,92)} role="group" aria-label="이번 주에 남길 사진">
+        {b.shots!.map(p=><button key={p.day} type="button" class="fb-shot" data-day={p.day} aria-pressed={p.day===on.day} aria-label={shotDay(p)+' '+shotName(s,p)} onClick={()=>run(x=>pickShot(x,p.day))}>
+          <i><Snap p={p}/></i><b>{shotName(s,p)}</b></button>)}
+      </div>
+      <div class="fb-cut" style={at(48,318)} aria-live="polite"><p>{shotDay(on)} · 월말에 담을 동작</p><b>{shotCut(s,on)}</b></div>
+      <button type="button" class="fb-go" onClick={()=>{if(!gate.ready())return;gate.shut();done()}}>다음</button>
+    </div>
+  </div>;
+}
+
 // ── 3 · 불 끄기 ─────────────────────────────────────────
 function useCount(to:number,digits:number){
   const [v,setV]=useState(still()?to:0);
@@ -180,7 +200,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
 
 // ── 4 · 다음 주 메모 ────────────────────────────────────
 const FACE_SHIFT:Record<string,number>={T01:14,T03:20,T20:10};
-function Memo({s,go,next}:{s:GameState;go:()=>void;next?:()=>void}){
+function Memo({s,b,go,next}:{s:GameState;b:FridayByeState;go:()=>void;next?:()=>void}){
   const memo=nextWeekMemo(s,R);
   // 멤버가 오른쪽에 크게: 얼굴이 왼쪽에 있는 그림은 그만큼 오른쪽으로 밂
   const shift=memo.member?FACE_SHIFT[memo.member]??0:0;
@@ -197,6 +217,7 @@ function Memo({s,go,next}:{s:GameState;go:()=>void;next?:()=>void}){
         <h2>{memo.title}</h2>
         {memo.rows.length>0&&<dl>{memo.rows.map((r,i)=><div key={i}><dt>{r.label}</dt><dd>{r.text}</dd></div>)}</dl>}
       </div>
+      {b.shots?.length===1&&<figure class="fb-kept" style={at(430,262)}><Snap p={b.shots[0]!}/><figcaption>{shotName(s,b.shots[0]!)}</figcaption></figure>}
       <button type="button" class="fb-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);(next??go)()}}>{next?'다음':'주말로'}</button>
     </div>
   </div>;
@@ -207,7 +228,7 @@ function Photo({s,run,go}:{s:GameState;run:Run;go:()=>void}){
   const gate=useGate('photo',600);
   const claimed=!!s.lights?.claimed;
   return <div class="fb-scene fb-photo fw1 fw1-final">
-    <FirstWeekPhoto s={s} fans={lightFans(s,R)}/>
+    <FirstWeekPhoto s={s} fans={lightFans(s,R)} talk={claimed?<div class="fw1-talk">{SEEN.photoTalk.map(([who,text],i)=><p key={i}><b>{s.members.find(m=>m.id===who)?.name}</b>{text as string}</p>)}</div>:undefined}/>
     <button type="button" class="fw1-go" onClick={()=>{if(!gate.ready())return;gate.reopen(800);if(claimed)go();else run(x=>{claimLights(x,R)})}}>{claimed?'주말로':LIGHTS.text.keep}</button>
   </div>;
 }
@@ -218,8 +239,9 @@ export function FridayBye({s,run,go}:{s:GameState;run:Run;go:()=>void}){
   let body:ComponentChildren;
   if(scene.kind==='bye')body=<Bye s={s} b={b} index={scene.index} done={done}/>;
   else if(scene.kind==='stay')body=<Stay s={s} b={b} run={run} done={done}/>;
+  else if(scene.kind==='album')body=<Album s={s} b={b} run={run} done={done}/>;
   else if(scene.kind==='lights')body=<Lights s={s} done={done}/>;
   else if(scene.kind==='photo')body=<Photo s={s} run={run} go={go}/>;
-  else body=<Memo s={s} go={go} next={b.photo?done:undefined}/>;
+  else body=<Memo s={s} b={b} go={go} next={b.photo?done:undefined}/>;
   return <div class="fb" role="dialog" aria-label="금요일 퇴근길" data-scene={scene.kind}>{body}</div>;
 }

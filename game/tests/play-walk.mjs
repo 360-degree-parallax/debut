@@ -188,6 +188,7 @@ try {
       const l = visible(sel); if (await l.count()) { if (await click(l, '데뷔까지 「' + await label(l) + '」')) return true; }
     }
     if (k.page === 'evaluation') {
+      if (!(await L('.mst-face[aria-pressed="true"]').count()) && await click(visible('.mst-face'), '첫 평가: 먼저 나갈 멤버', { max: 4 })) return true;
       for (const sel of ['.evs-primary', '.evs button.primary', '.mev-card']) {
         const l = visible(sel); if (await l.count()) { if (await click(l, '평가 「' + await label(l) + '」')) return true; }
       }

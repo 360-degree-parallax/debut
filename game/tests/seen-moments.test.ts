@@ -207,9 +207,9 @@ describe('글',()=>{
     for(const id of TEAM){
       const vars=nameVars(s,id);
       each(([,text])=>{for(const t of typeof text==='string'?[text]:Object.values(text))expect(render(t,vars)??'{',t).not.toMatch(/[{}]/)});
-      for(const l of Object.values(SEEN.links))for(const t of [...l.lines,...l.choices.flatMap(c=>[c.text,...c.reply])])expect(render(t,vars)??'{',t).not.toMatch(/[{}]/);
+      for(const l of [...Object.values(SEEN.links),...Object.values(SEEN.ends)])for(const t of [...l.lines,...l.choices.flatMap(c=>[c.text,...c.reply])])expect(render(t,vars)??'{',t).not.toMatch(/[{}]/);
     }
-    expect([nameVars(s,'T02'),nameVars(s,'T03')]).toEqual([{짝:'진태건',부름:'태건이',형:'태건이 형',야:'태건아'},{짝:'남도하',부름:'도하',형:'도하 형',야:'도하야'}]);
+    expect([nameVars(s,'T02'),nameVars(s,'T03')]).toEqual([{짝:'진태건',부름:'태건이',형:'태건이 형',야:'태건아',부르는이:'태건이 형이'},{짝:'남도하',부름:'도하',형:'도하 형',야:'도하야',부르는이:'도하가'}]);
   });
   it('공개되는 글(PULSE)에 이 일들이 새지 않는다',()=>{
     const s=promised();morning(s);rooms(s,15,'T02','vocal');night(s,'T20');clearScene(s);
