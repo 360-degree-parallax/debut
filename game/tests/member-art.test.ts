@@ -41,7 +41,8 @@ describe('꺼짐: 지금 그대로', () => {
     for (const id of IDS) {
       expect(asMember(bigArt(id))).toBe(`art/link-live/${id}.webp`);
       expect(bigLook(id)).toEqual({});
-      for (const o of ['practice', 'home'] as const) expect(outfitArt(id, o, 'A1')).toBe(`roster/pixel/vn-wear/${id}-${o}-A1.webp`);
+      expect(outfitArt(id, 'home', 'A1')).toBe(`roster/pixel/vn-wear/${id}-home-A1.webp`);
+      expect(outfitArt(id, 'practice', 'A1')).toBe(`roster/pixel/vn-v21/${CODE[id]}-A1.webp`); // 옛 연습복 그림은 지움
       expect(outfitArt(id, 'base', 'A1')).toBe(`roster/pixel/vn-v21/${CODE[id]}-A1.webp`);
     }
   });
@@ -144,7 +145,7 @@ describe('화면별 먼저 켜기 (DEC-266)', () => {
     forceMemberArt(null);
   });
   it('새 그림이 없는 옷은 지금 그 옷 그림', () => {
-    for (const id of IDS) for (const o of ['practice', 'home']) {
+    for (const id of IDS) for (const o of ['home']) {
       const p = `roster/pixel/vn-wear/${id}-${o}-A0.webp`;
       for (const screen of SCREENS) {
         expect(memberPath(p, false, undefined, screen)).toBe(p);
