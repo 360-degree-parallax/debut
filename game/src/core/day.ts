@@ -41,6 +41,7 @@ import { boredomNight, debtNight } from './pressure';
 import { dormNotice } from './dorm-night';
 import { dormRecovery } from './dorm-state';
 import { signpostNight } from './signpost';
+import { practiceMonday, practiceNight, recordPractice } from './member-practice';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
 import { rollRelSnap } from './relsnap';
@@ -162,6 +163,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recoveryGrowth(st, res, R);
   applyEvent(st, res.event, R);
   duoDone(st, R, res.order); // DEC-210 호흡
+  recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
   finishShoot(st, res.order); // 기획 #371 실제로 보낸 사진
   recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
   recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
@@ -263,6 +265,7 @@ import {finishShow,offerShow} from './shows';
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
+  practiceNight(st); // 화면이 밤을 거치지 않고 넘어간 날
   if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
   runUrgent(st,R,hooks); // DEC-235 일정을 시작하지 않은 날에도 그날 것은 처리
   deliverStory(st,R);
@@ -321,6 +324,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
   if (!firstWeekend(st) && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // PR #237: 공백기도 같은 하루 사건
   recordMorning(st,R);
+  practiceMonday(st,R); // 멤버가 고른 연습(T1): 월요일에 한 사람
   deliverStory(st,R);
 }
 
