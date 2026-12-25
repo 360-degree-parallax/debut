@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf8><title>다시 켰을 때 · 시안</title>
+<!-- 기획 시안. 저장소 맨 위에서 python3 -m http.server 를 켜고 mock.html#1 ~ #6 으로 봄(글꼴은 game/에서 npm ci 뒤). 게임 코드가 아님. -->
+<link rel=stylesheet href="../../game/node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--night:#120c24;--ink:#0d0819;--mint:#bafffc;--pink:#ffc4f0;--lilac:#dbb6ff;--sub:#d5c9ea;--line:linear-gradient(90deg,#fff,#a673ff);
+--T01:#9b7bf0;--T02:#3fae63;--T03:#4c8df0;--T20:#f5a524;--d1:#34227a;--d2:#14472c;--d3:#1c3a78;--d20:#6e3d08}
+body{width:844px;height:390px;overflow:hidden;background:var(--night);color:#fff;font:500 16px/1.4 'Pretendard Variable';letter-spacing:-.02em;word-break:keep-all;text-shadow:0 1px 6px #0d0819cc,0 0 2px #0d081999}body.n{width:720px;height:406px}
+section{position:absolute;inset:0;overflow:hidden;display:none}section.on{display:block}
+.a{position:absolute}.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+b,h1,h2{font-weight:600}h1{font-size:25px;line-height:1.3}h2{font-size:20px;line-height:1.35}.s{font-size:14px;color:var(--sub)}
+canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
+.st{position:absolute;pointer-events:none}
+.btn{position:absolute;height:46px;padding:0 22px;display:grid;place-items:center;font-weight:600;font-size:17px;background:var(--line) left bottom/100% 2px no-repeat,linear-gradient(0deg,#8f58f5b8,#7a42e066 38%,#7a3fe000 96%)}
+.btn.sub{background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat;color:#e6dcf7;font-weight:500}
+.btn.off{background:linear-gradient(#4a3c78,#4a3c78) left bottom/100% 1px no-repeat;color:#a99cc8}
+.face{display:inline-block;position:relative;width:34px;height:34px;border:2px solid var(--ink);outline:2px solid #8f7bb8;overflow:hidden;flex:none}
+.face img{position:absolute;left:50%;bottom:-2px;width:118%;transform:translateX(-50%)}
+.f1{background:var(--T01)}.f2{background:var(--T02)}.f3{background:var(--T03)}.f20{background:var(--T20)}
+.ic{display:inline-block;vertical-align:-3px;width:18px;height:18px}
+.fade{position:absolute;left:0;right:0;bottom:0}
+.kind{display:inline-flex;gap:5px;align-items:center;font-size:14px;color:#fff}
+</style>
+<body>
+<script>
+const P='../../game/public/';
+const im=(p,x,y,w)=>`<img class=a src="${P}${p}.webp" style="left:${x}px;top:${y}px;width:${w}px">`;
+const cta=(t,x,y,w)=>`<div class=btn style="left:${x}px;width:${w}px;top:${y}px;height:52px;font-size:19px;z-index:9">${t}</div>`;
+const C={T01:'#cdb8ff',T02:'#9fe3b4',T03:'#a9c8ff',T20:'#ffd9a0'};
+const msg=(pic,name,when,lines,ans,x=236,y=-4,w=640,n)=>`<div class=a style="inset:0;background:#0d0819"></div>${im('art/story/'+pic,x,y,w)}
+ <div class=a style="inset:0;background:linear-gradient(90deg,rgb(13 8 25) 32%,rgb(13 8 25/.82) 44%,rgb(13 8 25/.12) 61%,rgb(13 8 25/0) 74%)"></div>
+ <div class=a style="left:36px;bottom:${n?130:128}px;z-index:8"><div style="font-size:16px;color:#e6dcf7"><b style="color:${C[pic.slice(-3)]}">${name}</b><span style="margin-left:10px;font-size:15px">${when}</span></div><h1 style="font-size:32px;line-height:1.34;letter-spacing:-.045em;margin-top:10px;white-space:nowrap">${lines}</h1></div>
+ ${cta(ans,36,n?302:286,240)}`;
+const jun=['settle-T20','안준희','17주차 화요일','매니저님,<br>저 벌써 왔는데<br>오늘 8시 맞죠?','응, 금방 갈게'];
+const SC={
+1:msg(...jun,214),
+2:msg('paid-T02','진태건','18주차 월요일','매니저님,<br>이번 주 일정<br>아직이죠?','응, 지금 짤게'),
+3:msg('settle-T01','표승재','19주차 목요일','매니저님,<br>오늘 음악방송인데<br>지금 나오세요?','응, 지금 나가',262),
+4:msg('paid-T03','남도하','8주차 수요일','매니저님,<br>이번 평가 때<br>어디 앉으세요?','맨 앞에'),
+5:msg('paid-T20','안준희','17주차 화요일 밤','매니저님,<br>내일도<br>8시 맞죠?','응, 내일 봐'),
+6:msg(...jun,132,-4,640,1)
+};
+for(const k in SC)document.body.insertAdjacentHTML('beforeend',`<section id=s${k}>${SC[k]}</section>`);
+if(location.hash=='#6')document.body.className='n';document.getElementById('s'+(location.hash.slice(1)||1)).className='on';
+</script>
