@@ -3,7 +3,7 @@ import type {GameState} from './model';
 // Only optional contacts share a daily slot. Never consume or dismiss a required choice.
 export function hasDailyContact(s:GameState){
  const ch=s.chat,day=s.day;
- return ch?.life?.pushDay===day||ch?.used['scene:day']===day||
+ return s.seen?.hold===day||ch?.life?.pushDay===day||ch?.used['scene:day']===day||
    !!ch?.threads.some(t=>Math.floor(t.at/1440)===day&&
     (t.tpl.startsWith('scene:')||t.tpl.startsWith('fu:')||t.vars?.source?.startsWith('intro:')));
 }

@@ -41,6 +41,12 @@
     -webkit-mask-image:linear-gradient(90deg,#000 23%,transparent 50%,transparent 76%,#000 88%);mask-image:linear-gradient(90deg,#000 23%,transparent 50%,transparent 76%,#000 88%)
   }
 
+  /* 「닫기」가 함께 있는 장면은 오른쪽 어둠을 글자 뒤까지 넓힘(밝은 대기실 배경) */
+  .vn.sl.vn-cinema.vn-panel.one-song .sl-stage .sl-veil::before{
+    background:linear-gradient(rgb(11 7 24/.82),rgb(11 7 24/.66) 45%,rgb(11 7 24/.2) 74%,rgb(11 7 24/0));
+    -webkit-mask-image:linear-gradient(90deg,#000 23%,transparent 50%,transparent 62%,#000 78%);mask-image:linear-gradient(90deg,#000 23%,transparent 50%,transparent 62%,#000 78%)
+  }
+
   /* 상반신: 가운데, 머리 전체가 보이고 몸은 판 윗선에서 잘림 */
   .vn.sl.vn-cinema.vn-panel.vn-panel .sl-stage .sl-fig:has(> .sl-bust){height:100%}
 

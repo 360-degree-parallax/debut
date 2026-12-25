@@ -245,10 +245,10 @@ describe('성장 · 비용은 손으로 넣은 것과 같고, 옛 저장은 빈 
       expect(a.duoSync).toEqual(b.duoSync);
     }
   });
-  it('34판 저장을 열면 기록이 비어 있고 제안도 없다. 새 기록은 저장을 지나도 남는다',()=>{
+  it.each([34,35])('%i판 저장을 열면 기록이 비어 있고 제안도 없다. 새 기록은 저장을 지나도 남는다',(version)=>{
     const s=monday(35,JUN);
     const raw=JSON.parse(serialize(s)),box=raw.state??raw;
-    box.version=34;delete box.memberPractice;
+    box.version=version;delete box.memberPractice;
     const old=deserialize(JSON.stringify(raw));
     expect(old.memberPractice).toBeUndefined();
     practiceMonday(old,R);

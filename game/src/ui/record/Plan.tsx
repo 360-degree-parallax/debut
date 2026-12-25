@@ -112,7 +112,7 @@ export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;ope
         {s.studio?.mission?.selected&&<p class="pl-mission">{P.mission}　<b>{missionName(s.studio)}</b></p>}
       </div>
     </div>
-    {weekly&&<button type="button" class="pl-open" data-tr-week style={at(752,372,169,52)} onClick={openWeek}>{P.open}</button>}
+    {weekly&&<button type="button" class="pl-open" data-tr-week style={at(752,v.pop?394:372,169,52)} onClick={openWeek}>{P.open}</button>}
 
     <div class="tr-road" data-length={v.length}>
       <i class="pl-track" style={at(ROAD_X,ROAD_Y-3,ROAD_W)}/>

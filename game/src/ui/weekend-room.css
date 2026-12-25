@@ -1,4 +1,6 @@
 /* DEC-273 주말 = 일어난 일만: VN 대화 창(vn-pixel.css)에 그림과 마지막 화면만 더함. 가로 전용. */
+/* 주말 장면은 하루의 바탕 화면: 월말 정산 · 주차 넘김 · 사건 창(.modal 50 이상)이 그 위에 떠야 눌러서 넘어감 */
+.vn.sl.vn-cinema.wk-vn{z-index:49}
 .wk-scenery{position:absolute;inset:0;overflow:hidden;container-type:size}
 .wk-scenery i{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100cqw,150cqh);aspect-ratio:3/2;background-size:200% 200%;image-rendering:pixelated}
 /* 사람 그림: 얼굴이 글 위에. 낮은 창은 더 올리고, 답을 고를 때는 오른쪽으로 비켜섬 */

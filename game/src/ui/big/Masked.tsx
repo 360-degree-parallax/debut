@@ -2,7 +2,8 @@
 // 녹화 화면에는 고를 것이 없다(규칙에 없는 선택). 고르기는 정체가 샜을 때만.
 import { useState } from 'preact/hooks';
 import { useSceneMusic } from '../scene-music';
-import { annualView, type AnnualScene } from '../../core/annual';
+import { annualView, type PickError, type AnnualScene } from '../../core/annual';
+import { pickNote } from './annual-pick';
 import { act, R } from '../../game';
 import type { GameState } from '../../core/model';
 import life from '../../../data/life.json';
@@ -37,10 +38,13 @@ export function MaskedScene({ s, sc, run }: { s: GameState; sc: Masked; run: Run
 function Pick({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
   const v = annualView(s, sc, R);
   const [pick, set] = useState<string[]>([]);
-  const [err, fail] = useState(false);
+  const [err, fail] = useState<PickError | null>(null);
   const members = v.pick!.members, max = v.pick!.max;
-  const toggle = (id: string) => set((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-max)));
-  const answer = (ids: string[]) => run((x) => fail(!!act.life.masked(x, sc.s.id, ids)));
+  const toggle = (id: string) => {
+    fail(null);
+    set((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-max)));
+  };
+  const answer = (ids: string[]) => run((x) => fail(act.life.masked(x, sc.s.id, ids)));
   const step = Math.min(204, 900 / Math.max(1, members.length));
   const x0 = 496.5 - (step * members.length - (step - 180)) / 2;
   return (
@@ -57,7 +61,7 @@ function Pick({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
           <b style={{ fontSize: fs(18), color: '#fff' }}>{m.name}</b>
         </button>;
       })}
-      {err && <T x={752} y={360} size={15} color="#FFB3B3">지금은 고를 수 없다.</T>}
+      <T x={218} y={376} w={510} size={15} color={err ? '#FFB3B3' : '#E9E0FF'}>{pickNote(err, max, pick.length === max && members.length > max)}</T>
       <div class="life-acts bm-send" style={at(752, 386, 206, 56)}>
         <button type="button" class="bs-btn" style={{ fontSize: fs(19) }} disabled={!pick.length} onClick={() => answer(pick)}>
           {pick.length === 1 ? fill(M.send, { 이름: name(s, pick[0]!) }) : pick.length > 1 ? M.sendTwo : v.choices[0]!.label}</button>
