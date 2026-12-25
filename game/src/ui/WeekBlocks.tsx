@@ -61,7 +61,7 @@ export interface WeekBlocksProps{
   /** 첫 클릭은 확정만, 다음 클릭은 오늘 일정만 시작한다. */
   sealed?:boolean;changeLock?:()=>void;
   confirm:()=>void;confirmLabel:string;blocked:string;
-  /** ☰ 「예상 성적표」(DEC-318) */
+  /** ☰ 「예상 성적표」(DEC-340) */
   report:()=>void;
   /** DEC-224: 「이번 주 더 보기」(들어온 일 · 직접 일정 · 멤버 개별 시간 · 엔딩 준비 · 기록) */
   more?:{label:string;open:()=>void};
@@ -201,7 +201,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       {views.map((v,b)=>{
         const days=BLOCKS[b]!.days as readonly number[];
         const {jobs,act,title:one,image:pic}=lookOf(v,b);
-        // 오전과 오후가 다른 날은 위아래 두 줄로 나눠 두 가지 일을 모두 적음(DEC-318)
+        // 오전과 오후가 다른 날은 위아래 두 줄로 나눠 두 가지 일을 모두 적음(DEC-340)
         const split=v.mixed&&!v.past?halfViews(s,w,R,b):undefined;
         const cared=(list:Job[])=>[...new Set(list.filter(j=>isCare(j.task)).flatMap(j=>j.members))];
         const duo=v.act==='duo'&&!v.mixed&&v.job?duoCards(v.job):[];

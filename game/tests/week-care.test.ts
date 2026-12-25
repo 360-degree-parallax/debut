@@ -1,4 +1,4 @@
-// DEC-318 칸별 편집을 없애고 옮긴 규칙: 챙기기 · 오전/오후 · 비우기 · 레슨 받을 멤버 · 사무실에 남기.
+// DEC-340 칸별 편집을 없애고 옮긴 규칙: 챙기기 · 오전/오후 · 비우기 · 레슨 받을 멤버 · 사무실에 남기.
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R,F} from '../src/game';
 import {ensureHand} from '../src/core/hand';
@@ -258,7 +258,7 @@ describe('이번 주 목표를 요일 고르기와 사무실만으로 채운다'
 });
 
 describe('옛 저장',()=>{
-  it('참관이 들어간 칸은 끝까지 돌고, 능력을 더하지 않는다(DEC-318)',()=>{
+  it('참관이 들어간 칸은 끝까지 돌고, 능력을 더하지 않는다(DEC-340)',()=>{
     const run=(watch:boolean)=>{const s=setup(),id=s.members[0]!.id;return play(s,{...draft(s,R),jobs:[{...solo(id),approach:'dance',...(watch?{watch:true}:{})}]}).members[0]!.skills.dance};
     expect(run(true)).toBeCloseTo(run(false));
   });

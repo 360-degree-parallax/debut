@@ -156,7 +156,7 @@ try {
       await page.setViewportSize({width:height,height:width});
     }
     await game.locator('[data-home-weekly]').tap();
-    // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 요일마다 오전 · 오후 고르기(DEC-318).
+    // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 요일마다 오전 · 오후 고르기(DEC-340).
     await game.locator('.wb-overview').waitFor();
     assert.ok(await game.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1));
     await game.locator('.wb-overview .wkd-card:enabled').first().tap();

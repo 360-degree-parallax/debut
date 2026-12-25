@@ -1,4 +1,4 @@
-// 첫날 안내와 오후만 고르는 날의 주간표. 나머지 날은 요일 고르기(WeekBlocks)가 맡는다(DEC-318에서 칸별 편집 · 반복 편성을 없앰).
+// 첫날 안내와 오후만 고르는 날의 주간표. 나머지 날은 요일 고르기(WeekBlocks)가 맡는다(DEC-340에서 칸별 편집 · 반복 편성을 없앰).
 import {ForecastTag} from './Signpost';
 import {missionName} from '../core/mission-flow';
 import type {ComponentChildren} from 'preact';
