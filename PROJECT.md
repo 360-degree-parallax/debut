@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 대표 이야기를 월말 대표실과 LINK 대표 방으로 모으는 시안 확정([DEC-367](06-decisions/decision-log.md)), 개발은 PR #399 뒤.
 2026-12-25 · Claude · 화면 이동 세 가지와 밤사이 체력([DEC-269](06-decisions/decision-log.md)), PULSE 카드 · POST 판 · 잠시 멈춤 창의 둥근 테두리 정리.
 2026-12-25 · Claude · 그만두겠다는 밤 「출입증」([DEC-334](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 첫 입금 「알림이 울리는 순간」([DEC-322](06-decisions/decision-log.md)), 남은 옛 그림 여덟 자리를 새 그림으로.
