@@ -111,7 +111,8 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 .sun-head-tools{display:flex;column-gap:16px}
 /* 온 연락은 위에서 잠깐 내려왔다가 다시 올라감 */
 .wrap.app .df.sun-night .df-toast{animation:sun-toast var(--stay,4000ms) ease both}
-@keyframes sun-toast{0%{transform:translateY(-160%);opacity:0}8%,90%{transform:none;opacity:1}100%{transform:translateY(-160%);opacity:0}}
+/* 가운데 맞춤(-50%)을 움직임 안에서도 지킴: 빼면 알림이 오른쪽으로 밀림 */
+@keyframes sun-toast{0%,100%{transform:translate(-50%,-160%);opacity:0}8%,90%{transform:translate(-50%,0);opacity:1}}
 .wrap.app .df.sun-night>.df-left{left:24%;top:2%;max-width:32%}
 .wrap.app .df.sun-night>.df-talk{right:var(--game-right,0px)}
 .sun-record p{margin:4px 0;font-size:15px;line-height:1.45}

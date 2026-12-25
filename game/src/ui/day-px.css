@@ -198,3 +198,7 @@
 /* 자세히: 뒤의 칸은 어둡게, 창은 불투명 */
 .wrap.app .wf-cards .wc-detail{background:#1b1235!important;opacity:1}
 .wrap.app .wf-cards:has(.wc-detail) :is(.wcards,.choices){filter:brightness(.28)}
+
+/* 연락 알림: 둥근 테두리 상자 대신 가운데 어두운 판 + 아래 얇은 보라 선(DEC-283) */
+.wrap.app .df .df-toast{border:0;border-radius:0;background:linear-gradient(90deg,#1a1136,#2a1a5c 50%,#1a1136);box-shadow:0 12px 30px #0d0819b0;border-bottom:1px solid #c9b2ff}
+.wrap.app .df .df-toast>span b{font-weight:600}
