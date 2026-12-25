@@ -125,9 +125,12 @@ describe('일곱 상황 × 네 멤버', () => {
     s.activity!.sched[s.day] = {};
     expect(returnLine(s, R, 'x')).toBeNull();
   });
-  it('도하의 「반대로 알고 있었어요」는 오전 · 오후 일정 이름이 같으면 쓰지 않음', () => {
-    const s = only(jobs(studio(), [routine(), pm(routine())]), 'T03');
-    expect(returnLine(s, R, 'x')).toBeNull();
+  it('오전 · 오후가 같은 일이면 두 일정 문자를 쓰지 않음(「A이고 오후에는 A」)', () => {
+    for (const id of IDS) expect(returnLine(only(jobs(studio(), [routine(), pm(routine())]), id), R, 'x'), id).toBeNull();
+  });
+  it('확정한 주의 빈 오후는 금요일만 말함(다른 날은 못 바꾸므로 「지금 넣을게」가 틀림)', () => {
+    expect(returnLine(jobs(studio(9), [routine()], true), R, 'x')).toBeNull();
+    expect(returnLine(jobs(studio(11), [routine()], true), R, 'x')!.situation).toBe('amOnly');
   });
   it('답을 기다리는 대화가 있는 멤버는 건너뜀', () => {
     const s = STATES.amOnly();

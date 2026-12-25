@@ -79,6 +79,8 @@
 /* 좁은 가로폰(844 · 720): 일정 글은 칩 위에, 얼굴 줄은 시작 버튼 왼쪽에 */
 @container (max-width:900px) and (min-height:301px){
   .wrap.app .sun .sun-seq.am,.wrap.app .sun .sun-seq.pm,.wrap.app .sun.has-line .sun-seq.pm{top:39%}
+  /* 칸 글을 올린 만큼 말풍선도 위로(시각 「08:00」을 덮지 않게) */
+  .wrap.app .sun.sun-home .sun-bubble{bottom:62%}
   .wrap.app .sun .sun-seq.am{max-width:none}
   .wrap.app .sun .sun-line{bottom:28.5%}
   .wrap.app .arc .arc-card .w{-webkit-line-clamp:1}

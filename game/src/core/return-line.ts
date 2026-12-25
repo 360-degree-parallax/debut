@@ -13,7 +13,7 @@ import type { GameState, SlotId } from './model';
 import { hashStr } from './rng';
 import { available, draft, participants, type StudioState } from './studio';
 import { taskMinutes } from './tasks';
-import { dailyFrom, jobName } from './week-grid';
+import { dailyFrom, dailyWeek, jobName } from './week-grid';
 import { personalDay } from './week-plan';
 
 export type Situation = 'night' | 'show' | 'empty' | 'exam' | 'rest' | 'amOnly' | 'both';
@@ -132,11 +132,12 @@ function premise(s: GameState, R: Rules, kind: Situation, who: string, look: Day
     case 'rest': return look.rest ? { '다음 일정': nextTitle(s, R) } : null;
     case 'amOnly': {
       if (!mine(am) || pm || look.spill || !isPractice(am.task)) return null;
+      if (dailyWeek(s) && s.day % 7 !== 4) return null; // 확정한 주는 금요일 빈칸 말고는 못 바꿈(DEC-197) → 「지금 넣을게」가 틀린 말이 됨
       if (who !== 'T01' && am.ids.length < 2) return null; // 「애들」 · 「저희」
       if (who === 'T20' && (s.members.length !== 4 || am.ids.length !== 4)) return null; // 「넷이」
       return at(am);
     }
-    case 'both': return mine(am) && mine(pm) && !(who === 'T03' && am.title === pm.title) ? // 「반대로 알고 있었어요」는 두 일이 달라야 함
+    case 'both': return mine(am) && mine(pm) && am.title !== pm.title ? // 같은 일이 이어지면 「A이고 오후에는 A」가 됨
       { ...at(am), 전: am.title, 후: pm.title } : null;
   }
 }
