@@ -195,6 +195,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const talks=chips.filter(c=>c.kind==='talk'&&!(asking&&c.key.startsWith('talk:'))); // 앞에 선 사람(밤) · 말풍선 단추(회사 일정 날)가 대신
   const showTrace=!!trace&&!trace.plain&&(asks||!story&&!after&&!moment);
   // LINK로 온 말은 LINK 방에서 읽고 답한다. 숙소 · PULSE처럼 방이 없는 반응만 작은 창으로
+  const eveAnswered=(room:string)=>trace?.place==='link'&&trace.who===room&&trace.pick!==undefined&&!s.chat?.threads.some(t=>t.room===room&&t.status==='wait');
   const openTrace=()=>trace?.place==='link'&&trace.who?setTalk(trace.who):setEve(true);
   const rows=[
     ...(showTrace&&trace!.pick===undefined&&asks?[{key:'eve',chip:'eve' as string|undefined,text:eveChip(s,trace!)+'　›',on:shut(openTrace)}]:[]),
@@ -251,7 +252,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
       {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
     {talk&&<aside class="df-talk" aria-label={roomName(s,talk)+' 대화'}>
       <Room key={talk} s={s} run={run} choose={(inc,opt)=>{justAnswered(inc.uid);run(x=>act.choose(x,inc.uid,opt))}} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>
-      <button class="df-later" onClick={()=>setTalk('')}>닫고 나중에 답하기</button>
+      <button class="df-later" onClick={()=>setTalk('')}>{eveAnswered(talk)?'닫기':'닫고 나중에 답하기'}</button>
     </aside>}
     {answering&&<aside class="df-talk" aria-label="답할 일">
       <div class="df-extra-body"><section class="se-card">{mailItem?.(answering)}</section></div>

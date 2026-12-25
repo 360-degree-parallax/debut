@@ -219,7 +219,7 @@ try {
     await p.locator('[data-chip=eve]').click(); await ask('joint'); await shot('10-night-ask', '.lkx-answers');
     for (const to of ['joint', 'duo']) {
       if (to === 'duo') { p = await open('night'); await p.locator('[data-chip=eve]').click(); await ask('duo'); }
-      await say(to).click(); await done(); await shot('11-night-' + to);
+      assert.equal(await p.locator('.df-later').innerText(), '닫고 나중에 답하기'); await say(to).click(); await done(); assert.equal(await p.locator('.df-later').innerText(), '닫기'); await shot('11-night-' + to);
     }
     for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
     p = await open('friday'); await p.locator('.df-go').waitFor(); await shot('13-friday');
