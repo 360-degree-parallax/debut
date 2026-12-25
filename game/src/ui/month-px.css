@@ -71,9 +71,6 @@
 /* ④ 결과: 얼굴은 위, 글은 모두 그 아래 */
 .mev-result .mev-bg { animation: mev-lights .9s ease-out both; }
 .mev-result .mev-bg::after, .mev-men::after { content: ""; position: absolute; inset: 0; }
-/* 통과: 무대 조명이 환하게 들어옴 */
-.is-pass .mev-bg { filter: brightness(1.35) saturate(1.1); }
-.mev-glow { position: absolute; inset: 0; background: radial-gradient(60% 75% at 60% 0, #ffd9a873, #ff9fd040 45%, transparent 75%); animation: mev-lights .9s ease-out both; }
 .mev-men { position: absolute; inset: 0; animation: mev-lights .9s ease-out both; }
 .mev-men::after { background: linear-gradient(#120c2400 42%, #120c24d9 62%, #120c24fa); pointer-events: none; }
 .is-fail .mev-bg { filter: brightness(.55); }
