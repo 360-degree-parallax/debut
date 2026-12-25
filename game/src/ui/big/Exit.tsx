@@ -25,7 +25,7 @@ type View = NonNullable<ReturnType<typeof exitView>>;
 const X = BIG.exit;
 /** 혼자 남은 밤 그림(웃지 않는 것). 없으면 정면 상반신. */
 const NIGHT: Record<string, { art: string; pos: string }> = {
-  T01: { art: sceneArt('art/story/w88.webp'), pos: '50% 40%' },
+  T01: { art: 'art/story/exit-T01.webp', pos: scenePos('art/story/exit-T01.webp', 610 / 459) },
   T02: { art: card('M08'), pos: '50% 30%' },
   T03: { art: card('T10'), pos: '50% 30%' },
   T20: { art: card('T12'), pos: '50% 30%' },

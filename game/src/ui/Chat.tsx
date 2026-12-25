@@ -700,7 +700,7 @@ function FridayLink({session,run,page,back,active}:{active:boolean;session:objec
       {lines.slice(0,seq.count).map((l,i)=>!l.who
         ? <p key={i} class="friday-inner">{l.text}</p>
         : <div key={i} class={l.who==='manager'?'brow me':'brow them head'}>
-          {l.who!=='manager'&&<span class="bav"><Pfp link who={l.who} size={40}/></span>}
+          {l.who!=='manager'&&<span class="bav"><PxFace id={l.who}/></span>}
           <div class={l.who==='manager'?'bub me':'bub them'}>
             {l.capture&&<FridayCapture sent/>}
             <span class="txt">{l.text}</span>

@@ -14,7 +14,7 @@ import { portraitUrl } from './Face';
 import { rooms } from './link-rooms';
 import { memberRel } from './notebook-view';
 import { linkContact } from './link-contacts';
-import { pfpPath } from './Pfp';
+import { Pfp } from './Pfp';
 
 import { memberColor } from './vn-logic';
 import './link.css';
@@ -32,8 +32,6 @@ const CARD_BGS: Record<string, string[]> = {
   T03: ['link-pfp/plain-mirror', 'link-pfp/ma-doha-alley', 'link-pfp/ma-doha-lane', 'story/header-T03', 'link-pfp/plain-sky'],
   T20: ['link-pfp/plain-window', 'link-pfp/down-rain', 'story/header-T20', 'link-pfp/ma-junhee-outside-wait'],
 };
-/** 지금 프사가 사람 없는 그림이면 지금 단계 카드에 씀 */
-const NO_PERSON = /^(plain-|mem-|tired-|down-|fired-)/;
 
 /** 「그 사람 폰 속의 나」(DEC-242): 왼쪽 멤버 · 가운데 멤버 폰에 저장된 내 이름 · 오른쪽 이름이 바뀌어 온 다섯 단계와 관계 세 값.
  *  생일 · 출신 · 취미 · 좋아함 · 지난 상태 메시지는 수첩 멤버 화면에서 본다. */
@@ -46,7 +44,6 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
   const name = roomName(s, id);
   const c = memberColor(id);
   const photo = p?.photo ?? '';
-  const now = NO_PERSON.test(photo) ? pfpPath(photo) : null;
   const stage = stageOfMember(s, id, R);
   const rel = memberRel(s, id);
   const steps = CHAT.profiles.relStages.list.map((def, i) => ({ def, saved: savedNameAt(s, id, i, def.saved, R) }));
@@ -64,7 +61,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
       <ol class="lkp-steps" aria-label={ui('cardStages')}>
         {steps.map((x, i) => {
           const at = i === stage ? 'now' : i < stage ? 'past' : 'next';
-          const bg = at === 'now' && now ? now : bgs[i] && `art/${bgs[i]}.webp`;
+          const bg = bgs[i] && `art/${bgs[i]}.webp`;
           // 위치: 다섯 장이 겹쳐 놓이고 지금 장만 큼. 지난 장은 뒤에서 왼쪽 글, 아직인 장은 오른쪽 글(이름이 안 잘리게)
           const tilt = Math.max(-9, Math.min(9, (i - stage) * 4));
           return (
@@ -90,6 +87,7 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
         </ul>
       )}
       <div class="lkp-cap">
+        <Pfp who={id} photo={photo} name={name} size={56} label={`${given(name)} 프로필 사진`} />
         <h2 class="lkc-name">{name}</h2>
         <p class={`lkc-status ${p?.status ? '' : 'empty'}`}>{p?.status ?? ''}{!p?.status && ui('cardEmptyStatus')}</p>
       </div>
