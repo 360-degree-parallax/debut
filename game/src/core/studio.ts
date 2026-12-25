@@ -31,8 +31,10 @@ import { markBooked ,bookedCalendar,reservedDays,linkBooked} from './post-state'
 export const ST = text;
 import {duoOrder} from './duo-practice';
 import {pruneLeft} from './leave-jobs';
+import {fitMinutes,isCare,isDesk} from './care';
 import { prepBlock,recordPrep } from './ending';
-export type Job = Omit<TaskOrder,'uid'|'slot'|'minutes'> & {half?:Half};
+/** minutes = 함께 도는 일이 대표보다 길 때의 칸 시간(care.ts fitMinutes). 없으면 업무 시간 그대로 */
+export type Job = Omit<TaskOrder,'uid'|'slot'> & {half?:Half};
 export type Mode = 'dance'|'vocal'|'rest'|'phone';
 type Receipt = { parallel: Record<string,Mode>; minutes:number; id:string; day:number; title:string; approach?:string; grade:Grade; task:string; members:string[]; note:string; duo?:{with:string;video?:true}; urgentHalf?:boolean };
 type CheckIn={cameraPlan?:boolean;cameraRow?:number;formation?:boolean;practiceV2?:boolean;day:number;at:number;job:Job;special?:boolean;answer?:'yes'|'no';uid?:string;done?:boolean;failed?:boolean;earned?:string[]};
@@ -320,14 +322,27 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     }
     free.push(WORK_TASK);
   }
-  const report=(x:Job)=>x.task==='co_report'&&x.approach==='plain'&&!x.card&&(w.week>0||s.firstWeek08?.free)&&studioDay(s)<5;
+  // 「사무실에 남기」(보고서 · 모니터링)는 멤버 일정과 같은 시간에 돈다. 매니저 자리는 하나라 한 칸에 하나.
+  const desk=(x:Job)=>isDesk(x)&&!x.card&&!x.members.length&&(w.week>0||!!s.firstWeek08?.free)&&studioDay(s)<5;
+  const clash='동시 일정의 참여자와 업무를 확인해 주세요.';
   const firstDuo=!!s.firstWeek08&&w.week===0; // DEC-214 · 237: 첫 주에도 둘이 연습(네 명 각자 묶음)을 받음
   for(const j of jobs){
-    if(firstDuo&&duoActOf(j)==='duo'&&bundle(j).every(x=>x.task==='train_solo'&&x.duoSync&&!x.card))continue;
-    if(!j.alongside?.length&&!j.watch)continue;
-    const parts=bundle(j), ids=parts.flatMap(x=>x.members);
+    if(j.minutes!==undefined&&fitMinutes(j).minutes!==j.minutes)return clash;
+    const paper=(j.alongside??[]).filter(desk);
+    if(bundle(j).filter(desk).length+Number(!!j.watch)>1||paper.some(x=>taskMinutes(x)>taskMinutes(j)))return clash;
+    // 여기부터는 멤버들이 함께 하는 일만 본다
+    const parts=bundle(j).filter((x,i)=>!i||!desk(x)), ids=parts.flatMap(x=>x.members);
+    if(firstDuo&&duoActOf(j)==='duo'&&parts.every(x=>x.task==='train_solo'&&x.duoSync&&!x.card))continue;
+    if(parts.length===1&&!j.watch){
+      if(paper.length&&(j.card||dilemma(s,w,R)))return clash;
+      continue;
+    }
+    // 챙기기: 매니저가 한 사람(둘) 곁에 있는 동안 나머지는 각자 연습.
+    if(isCare(j.task)&&!j.watch&&(!paper.length||j.task==='care_leave')&&(w.week>0||s.firstWeek08?.free)&&studioDay(s)<5&&!dilemma(s,w,R)&&
+      new Set(ids).size===ids.length&&ids.every(id=>group(s).includes(id)&&!leave.some(l=>l!==j&&l.members.includes(id)))&&
+      parts.slice(1).every(x=>x.task==='train_solo'&&!x.card&&x.members.length===1&&['vocal','dance','rap','charm'].includes(x.approach)&&taskMinutes(x)<=taskMinutes(j)))continue;
     // POST 현장 동행 중 같은 시간에 나머지 멤버만 연습. 일반 주문의 인원 규칙은 유지한다.
-    if(j.card&&j.task==='field_escort'&&j.alongside?.length&&!j.watch&&j.members.length===1&&w.week>0&&studioDay(s)<5&&!dilemma(s,w,R)){
+    if(j.card&&j.task==='field_escort'&&!paper.length&&!j.watch&&j.members.length===1&&w.week>0&&studioDay(s)<5&&!dilemma(s,w,R)){
       const rest=parts.slice(1);
       const team=rest.length===1&&rest[0]!.task==='train_team4'&&rest[0]!.members.length===3;
       if(new Set(ids).size===ids.length&&ids.every(id=>group(s).includes(id)&&!leave.some(l=>l.members.includes(id)))&&
@@ -342,10 +357,10 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     const together=(x:Job)=>x.task===WORK_TASK?j.task===WORK_TASK:x.task==='train_solo'?['vocal','dance','rap','charm','weak'].includes(x.approach):
       j.task!=='train_solo'&&(x.task===j.task||j.task==='lesson_ext'&&x.task==='train_solo')&&SOLO_GROUP.some(([t,a])=>t===x.task&&(a===''||a===x.approach));
     if((!w.week&&!s.firstWeek08?.free)||studioDay(s)>=5||dilemma(s,w,R)||j.card||(j.task!==WORK_TASK&&!SOLO_GROUP.some(([t])=>t===j.task))||(j.task!=='train_solo'&&!basics.some(b=>b.task===j.task)&&!free.includes(j.task))||
-      new Set(ids).size!==ids.length||parts.filter(report).length+Number(!!j.watch)>1||
-      parts.some(x=>!report(x)&&(!together(x)||x.members.length!==1))||
-      parts.some(x=>x.card||(j.task==='train_solo'?taskMinutes(x)!==taskMinutes(j):taskMinutes(x)>taskMinutes(j))||report(x)&&x.members.length!==0)||
-      ids.some(id=>!group(s).includes(id)||leave.some(l=>l.members.includes(id))))return '동시 일정의 참여자와 업무를 확인해 주세요.';
+      new Set(ids).size!==ids.length||
+      parts.some(x=>!together(x)||x.members.length!==1)||
+      parts.some(x=>x.card||(j.task==='train_solo'?taskMinutes(x)!==taskMinutes(j):taskMinutes(x)>taskMinutes(j)))||
+      ids.some(id=>!group(s).includes(id)||leave.some(l=>l.members.includes(id))))return clash;
   }
   if(step==='plan'||s.day===2&&s.firstWeek08?.day3==='plan'&&jobs.some(j=>j.task==='co_report'&&j.half==='pm'))free.push('co_report');
   for(const [i,j] of jobs.entries()){
@@ -458,6 +473,7 @@ export function launch(s:GameState,w:StudioState,R:Rules,interactive=false,camer
     if(enqueue(trial,j.task,j.approach,j.members,R))return false;
     const order=trial.queue.at(-1)!;
     if(j.alongside)order.alongside=structuredClone(j.alongside);
+    if(j.minutes!==undefined)order.minutes=j.minutes;
     if(j.watch)order.watch=true;
     if(j.shortform)order.shortform=true;
     if(j.duoSync)order.duoSync=duoOrder(s,j);

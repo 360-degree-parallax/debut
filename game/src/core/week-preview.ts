@@ -86,11 +86,10 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
       const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
       bundle(job).forEach((x,k)=>{
         const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],
-          ...(x.watch?{watch:true}:{}),...(x.shortform?{shortform:true}:{}),...(x.duoSync?{duoSync:duoOrder(dayStart,x)}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
+          ...(x.shortform?{shortform:true}:{}),...(x.duoSync?{duoSync:duoOrder(dayStart,x)}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
         if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
         const res=resolveOrder(st,order,st.minute,noRng,R,'success');
         shapeTaskResult(st,res,R);
-        if(order.watch)for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
         recoveryGrowth(st,res,R);
         applyUncapped(st,res.event,R);
         duoDone(st,R,order); // 복사본에만 반영

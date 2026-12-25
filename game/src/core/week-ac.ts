@@ -8,6 +8,7 @@ import {project} from './plan-tools';
 import {editCost} from './week-plan';
 import {blockOfferTask,programsFor} from './hand';
 import {taskDef,approachOpen} from './tasks';
+import {isCare} from './care';
 import {weeklyPrograms,offerList,fanOffers,issue,firstJoint,dilemma,route,jobCost,rest,routine,type StudioState,type Job} from './studio';
 
 export const periods=Array.from({length:10},(_,key)=>{
@@ -20,8 +21,8 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const jobs=past?w.actual?.[day]??[]:dayJobs(w,day);
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
   const fixed=past||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
-    !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
-    !!job&&(job.card?!blockOfferTask(R,job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out'].includes(job.task)||
+    !!w.pinned?.includes(day+'-'+half)||rows.length>1||
+    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
@@ -77,17 +78,17 @@ function compose(old:Job|undefined,who:string,choice:Choice,pair:boolean):Job|nu
  const [main,...alongside]=personal;
  return main?{...main,...(alongside.length?{alongside}:{}),...(watch?{watch:true}:{})}:null;
 }
-export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:string,choice:Choice|Job,pair=false){
+export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:string,choice:Choice|Job|null,pair=false){
  let next=w;
  const edits:string[]=[],skipped:string[]=[];
  const fail=(error:string)=>({next:w,edits,skipped,error,cost:''});
- if(typeof choice!=='string'&&choice.ending){
+ if(choice&&typeof choice!=='string'&&choice.ending){
   const e=choice.ending;
   if(keys.length!==1||board(s,w,R).some(c=>c.key!==keys[0]&&c.job?.ending&&sameAir(c.job.ending,e)))
     return fail('같은 방송에는 한 번만 준비할 수 있어요.');
  }
  // 제안 카드는 한 칸에만. 보통은 오늘 칸만, 블록용 제안(DEC-178)은 이번 주 남은 날 칸에도 넣을 수 있다.
- if(typeof choice!=='string'&&choice.card&&(keys.length!==1||(blockOfferTask(R,choice.task)?keys[0]!%5<s.day%7:keys[0]!%5!==s.day%7)))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
+ if(choice&&typeof choice!=='string'&&choice.card&&(keys.length!==1||(blockOfferTask(R,choice.task)?keys[0]!%5<s.day%7:keys[0]!%5!==s.day%7)))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
  for(const cell of board(s,w,R)){
   const {day,half,job,label}=cell;
   if(!keys.includes(cell.key))continue;

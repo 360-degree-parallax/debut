@@ -61,7 +61,7 @@ it('매니저 교체 시 기존 연습을 보존하고 중복 멤버 차단',()=
  j.alongside=[solo(id)];
  expect(issue(s,b.next,R)).toBeTruthy();
 });
-it('같은 난수에서 참관의 실제 성장과 예상 성장은 같은 값만큼 증가한다',()=>{
+it('같은 난수에서 참관은 실제 성장도 예상 성장도 바꾸지 않는다(DEC-318)',()=>{
  function practice(pair:boolean){
   const s=setup(),id=s.members[0]!.id;
   const {next}=arrange(s,draft(s,R),R,[0],id,'dance',pair);
@@ -71,8 +71,8 @@ it('같은 난수에서 참관의 실제 성장과 예상 성장은 같은 값�
   return {estimate,actual:s.members[0]!.skills.dance};
  }
  const a=practice(false),b=practice(true);
- expect(b.estimate.max-a.estimate.max).toBe(R.weekPlan.watchPoints);
- expect((b.actual-a.actual)*R.studio.pointScale).toBeCloseTo(R.weekPlan.watchPoints);
+ expect(b.estimate).toEqual(a.estimate);
+ expect(b.actual).toBeCloseTo(a.actual);
 });
 it('네 멤버와 매니저가 동시에 일해도 원안 이행은 한 칸이며 재정산되지 않는다',()=>{
  const s=setup();

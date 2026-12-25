@@ -214,7 +214,7 @@ export function WeekAC({s,w,put,report,edit,locked,goalControl,start,startLabel,
    </div>
   </div>
   <footer class="wk-flow-foot"><div><b>{priceDelta<0?'예정 지출 절감':'예정 지출'} {money(Math.abs(priceDelta))}</b><small role="status">{result.error||(gain?'체력 −'+gain.lowDrain+'~'+gain.highDrain:custom?taskMinutes(custom)+'분':action)}</small></div>
-   {m&&solo&&<button class="ac-link" aria-pressed={watch} title={'성장 +'+R.weekPlan.watchPoints} onClick={()=>{if(cell.job?.watch){select('manager');pick('clear')}else link(!pair)}}>참관 {watch?'●':'○'}</button>}
+   {m&&solo&&<button class="ac-link" aria-pressed={watch} onClick={()=>{if(cell.job?.watch){select('manager');pick('clear')}else link(!pair)}}>참관 {watch?'●':'○'}</button>}
    <button class="wk-repeat-open" disabled={!allowRepeat} onClick={()=>{choose([anchor]);setMode('repeat')}}>반복 편성</button>
    <button onClick={backToCalendar}>취소</button>
    <button class="ac-go" disabled={!!result.error} onClick={()=>cell.job||result.cost?review(true):commit()}>{choice==='clear'&&!selected?'배정 해제':cell.job?'변경하기':'배정하기'}　›</button>

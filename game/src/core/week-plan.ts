@@ -9,7 +9,8 @@ import { XP_BASE } from './tasks';
 import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
 import { bundle, sideUid, dayJobs, timetable, type Half } from './week-grid';
-import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, type Job, type StudioState } from './studio';
+import { DESK, fitMinutes, isDesk, managerAway } from './care';
+import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, weeklyPrograms, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
@@ -165,6 +166,39 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules,opts
   if(out.plan)markKept(out.plan,c.changes,w,next,s,R);
   s.studio=out;
   syncUrgentLink(s,R); // 일정에 들어간 급한 카드는 LINK에서 더 묻지 않음
+  return '';
+}
+
+// ── 사무실에 남기(DEC-318) ────────────────────────────────
+// 멤버의 일정은 그대로 두고 매니저만 보고서나 모니터링을 한다. 그래서 확정한 주의 잠금을 풀지 않고 바꾼 횟수로도 세지 않는다.
+type DeskTask=typeof DESK[number]['task'];
+/** 오늘 이미 남기로 한 일 */
+export const deskNow=(w:StudioState)=>w.jobs.flatMap(j=>j.alongside??[]).find(isDesk)?.task as DeskTask|undefined;
+function withDesk(w:StudioState,task:DeskTask|null):StudioState{
+  const d=DESK.find(x=>x.task===task);
+  return {...w,jobs:w.jobs.map((j,i)=>{
+    const rest=(j.alongside??[]).filter(x=>!isDesk(x)),side=[...rest,...(d&&!i?[{task:d.task,approach:d.approach,members:[]}]:[])];
+    const {alongside:_,...main}=j;
+    return fitMinutes(side.length?{...main,alongside:side}:main);
+  })};
+}
+/** 오늘 사무실에서 할 수 있는 일. 매니저가 따로 갈 곳이 있거나 이미 시작한 날은 빈 목록. */
+export function deskOptions(s:GameState,w:StudioState,R:Rules):DeskTask[]{
+  if(s.phase!=='morning'||w.day!==s.day||w.started===s.day||!w.jobs.length||w.jobs.some(j=>managerAway(j)||isDesk(j)||!!j.watch))return [];
+  const open=weeklyPrograms(s,R);
+  return DESK.filter(d=>open.some(p=>p.task===d.task&&p.approach===d.approach)&&!issue(s,withDesk(w,d.task),R)).map(d=>d.task);
+}
+/** 남기로 하거나(task) 그만둔다(null). 이유가 있으면 그 글을 돌려준다. */
+export function stayAtDesk(s:GameState,R:Rules,task:DeskTask|null):string{
+  const w=draft(s,R);
+  if(task?!deskOptions(s,w,R).includes(task):!deskNow(w))return '일정이 바뀌었어요. 다시 확인해 주세요.';
+  const next=withDesk(w,task);
+  // 원안도 같은 모양으로 고쳐야 그 칸이 「지킨 칸」으로 남는다
+  if(next.plan)for(const half of halves){
+    const slot=key(s.day%7,half),was=slots(w,R)[slot],now=slots(next,R)[slot];
+    if(was&&now&&next.plan.original[slot]&&same(next.plan.original[slot]!,was))next.plan={...next.plan,original:{...next.plan.original,[slot]:structuredClone(now)}};
+  }
+  s.studio=structuredClone(next);
   return '';
 }
 
