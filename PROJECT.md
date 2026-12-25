@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 첫 입금 「알림이 울리는 순간」([DEC-322](06-decisions/decision-log.md)), 남은 옛 그림 여덟 자리를 새 그림으로.
 2026-12-25 · Claude · 첫 방송을 본 날 「한 번 더 보기」([DEC-335](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 첫날 수첩([DEC-352](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 데뷔 뒤 활동 화면([DEC-286](06-decisions/decision-log.md)), 음악방송 1위 「네 얼굴」([DEC-333](06-decisions/decision-log.md)), 시상식([DEC-323](06-decisions/decision-log.md)) 새 모양.
