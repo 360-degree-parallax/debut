@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 데뷔 뒤 활동 화면([DEC-286](06-decisions/decision-log.md)), 음악방송 1위 「네 얼굴」([DEC-333](06-decisions/decision-log.md)), 시상식([DEC-323](06-decisions/decision-log.md)) 새 모양.
 2026-12-25 · Claude · 놓친 전화를 LINK 방 안에서 다시 걸기([DEC-350](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 콘서트와 운동 대회 새 모양([DEC-299](06-decisions/decision-log.md)), 신곡이 공개되는 날의 라이브([DEC-351](06-decisions/decision-log.md)).
 
