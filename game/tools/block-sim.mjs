@@ -75,6 +75,7 @@ const { currentPromise, decidePromise, dismissPromise } = await load('/src/core/
 const { currentRepair, chooseRepair, dismissRepair } = await load('/src/core/fandom-repair.ts');
 const {runWeekdays,nextDay,needsChoice} = await load('/src/core/week-auto.ts');
 const { pendingActivity, markSeen } = await load('/src/core/activity.ts');
+const { finishShowDay } = await load('/src/core/stage-day.ts');
 const { placeFixed, SLOTS } = await load('/src/core/hand.ts');
 const { RULES, TEST_FIXTURE: F } = await load('/src/core/config.ts');
 const { board } = await load('/src/core/week-ac.ts');
@@ -82,6 +83,16 @@ const { bundle } = await load('/src/core/week-grid.ts');
 const { openTasks, reviewPlan, reviewDraft, privateDraft } = await load('/src/core/feed.ts');
 // DAILY=1이면 화면의 「하루씩」 길(DEC-197): 확정 뒤 하루 마감 직전에서 멈추고 nextDay로 넘김. 사건은 화면에서 답할 수 있는 때에만 답함.
 const DAILY = process.env.DAILY === '1';
+// MORNING=lead: 아침마다 각자 연습 반나절에 실력 평균이 가장 낮은 한 사람을 앞에 세움(DEC-319 1.3 · 0.9배). best = 가장 높은 사람
+const MORNING = process.env.MORNING;
+const { halfDetail, HALVES, setSolo, morningOpen, confirmMorning, visitRooms } = await load('/src/core/morning-detail.ts');
+const pickLead = (s) => {
+  const avg = (m) => m.skills.vocal + m.skills.dance + m.skills.rap;
+  const lead = s.members.reduce((a, m) => ((MORNING === 'best' ? avg(m) > avg(a) : avg(m) < avg(a)) ? m : a)).id;
+  for (const h of HALVES) if (halfDetail(s, draft(s, R), R, h).kind === 'solo') setSolo(s, R, h, lead);
+  const why = morningOpen(s, R) ? confirmMorning(s, R, visitRooms(s, draft(s, R), R).length ? s.day % 2 : undefined) : '';
+  if (why) throw Error('morning ' + s.day + ' ' + why);
+};
 const style = Number(styleArg), N = Number(nArg), UNTIL = Number(untilArg || 470);
 const POLICY = process.env.POLICY ?? 'player'; // player(기본: 기사는 안 덮음 · 검수함) · random(year-sim처럼 덮기도 무작위 · 검수함) · first(2026-12-18 첫 판 정책: 늘 첫 선택지 · 검수 안 함)
 if (offerArg !== undefined) R.weekBlocks.fromDay.offer = Number(offerArg);
@@ -155,7 +166,7 @@ function run(seed) {
     if (s.ops?.offer?.kind === 'invest' || financeOptions(s, R).some((f) => f.id === 'invest')) takeFinance(s, R, 'invest');
     if (s.ops?.offer) { out.opsLeft = (out.opsLeft ?? 0) + 1; s.ops.offer = null; }
     meetings();
-    for (let i = 0, pa; i < 6 && (pa = pendingActivity(s)); i++) markSeen(s, pa.kind);
+    for (let i = 0, pa; i < 6 && (pa = pendingActivity(s)); i++) pa.kind === 'show' ? finishShowDay(s, R) : markSeen(s, pa.kind); // 방송 날은 기본 엔딩으로(DEC-319: 방송 주도 주간표로 돎)
     // 연례 행사(운동회 · 복면 무대 초대)는 거절 — 옛 하루 길 시뮬이 건드리지 않던 것과 같게 둔다.
     for (let i = 0, sc; i < 6 && (sc = pendingLife(s)); i++) {
       if (sc.kind === 'bond') {
@@ -413,7 +424,8 @@ function run(seed) {
       let guard = 0, r, fixes = 0;
       // (DAILY) 하루마다 한 바퀴
       do {
-        r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, hooks, s.day)) || runWeekdays(s, R, hooks);
+        r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, hooks, s.day)) || runWeekdays(s, R, MORNING ? { ...hooks, morning: true } : hooks);
+        if (r.stop === 'morning') pickLead(s);
         tally();
         out.stops[r.stop] = (out.stops[r.stop] ?? 0) + 1;
         housekeeping();

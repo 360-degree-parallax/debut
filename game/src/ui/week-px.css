@@ -105,17 +105,16 @@
 .duo-full-line em{border-radius:0;box-shadow:none;rotate:45deg;width:12px;height:12px;margin:-6px}
 .duo-full-new{border-radius:var(--panel-r);box-shadow:none;border:var(--panel-line) solid var(--wkp-edge);clip-path:var(--panel-clip)}
 
-/* 칸별 편집(주간표) · 이번 주 더 보기 */
-.wrap.app .studio .wg:is(.wac,.wx) :is(button,summary,progress,.wa-slot,.wk-activity,.ac-deck,.ac-cast,.wk-forecast,.wk-activity-panel,.wk-member-list){border-radius:0!important}
-.wrap.app .studio .wg:is(.wac,.wx) :is(.wa-slot,.wk-activity,.ac-deck,.wk-forecast,.wk-activity-panel,.wk-member-list){border-radius:var(--panel-r)!important}
+/* 첫날 주간표 · 이번 주 더 보기 */
+.wrap.app .studio .wg:is(.wac,.wx) :is(button,summary,progress,.wa-slot,.wk-activity,.wk-forecast,.wk-activity-panel,.wk-member-list){border-radius:0!important}
+.wrap.app .studio .wg:is(.wac,.wx) :is(.wa-slot,.wk-activity,.wk-forecast,.wk-activity-panel,.wk-member-list){border-radius:var(--panel-r)!important}
 .wrap.app .studio .wg.wac :is(.wa-actions button,.wk-flow-foot button,.wa-quiet){border:0;background:var(--px-btn-sub);color:#e6dcf7;box-shadow:none;font-weight:var(--px-w-strong)}
 .wrap.app .studio .wg.wac :is(.wa-primary,.ac-go),.wrap.app .studio .wg.wac .wk-flow-foot button.ac-go{border:0;background:var(--px-btn-main);color:#fff;box-shadow:none}
 /* 옛 모양이 더 세게 걸린 두 단추 */
 .wrap.app .studio .wg.wac.week-a-overview .wa-actions button.wa-primary.st-go:not(:disabled){border:0;border-radius:0;background:var(--px-btn-main)!important;color:#fff;box-shadow:none}
 .wrap.app .studio .wg.wac.week-a-overview .wa-head button.wm-change{border:0;border-radius:0;background:var(--px-btn-sub);color:#e6dcf7;box-shadow:none}
 .wrap.app .studio .wg.wac :is(.wa-primary,.ac-go):disabled{background:var(--px-btn-off);color:#8577a6}
-.wrap.app .studio .wg.wac .wk-member-list button[aria-pressed=true],.wrap.app .studio .wg.wac .ac-types button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff;box-shadow:none}
-.wrap.app .studio .wg.wac .ac-link[aria-pressed=true]{background:var(--px-btn-main)}
+.wrap.app .studio .wg.wac .wk-member-list button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff;box-shadow:none}
 .wrap.app .studio .wg.wac .wk-activity[aria-pressed=true]{background:#2a1d55;box-shadow:inset 0 0 0 2px var(--fl-mint)}
 .wrap.app .studio .wg.wac .wa-slot.booked,.wrap.app .studio .wg.wac .wa-slot.empty{border-width:2px}
 .wg.wac .wk-forecast progress{-webkit-appearance:none;appearance:none;height:8px;border:0;background:#2c2150}

@@ -28,11 +28,11 @@ export function yearView(s: GameState, R: Rules) {
   const place: 'street' | 'poster' | 'cup' = fans == null ? 'cup' : fans >= street ? 'street' : fans >= poster ? 'poster' : 'cup';
   return { fans, place, best: y.best, prizes: y.prizes };
 }
-export interface CompareRow { id: string; name: string; today: string; faceFirst: number; faceToday: number; practice?: number; stage?: number; rise?: number }
+export interface CompareRow { id: string; name: string; today: string; first: string; practice?: number; stage?: number; rise?: number }
 /** 첫날과 오늘: 남아 있고 두 그림이 다 있는 멤버만. 날짜는 결산 마감 전의 것. */
 export function compareRows(s: GameState): CompareRow[] {
   const end = s.annual?.day ?? s.day;
-  const art = FINALE.compare as Record<string, { today: string; faceFirst: number; faceToday: number }>;
+  const art = FINALE.compare as unknown as Record<string, { today: string; first: string }>;
   const day = (p?: { day: number }) => (p && p.day < end ? p.day : undefined);
   return s.members.flatMap((m) => {
     const a = art[m.id];
