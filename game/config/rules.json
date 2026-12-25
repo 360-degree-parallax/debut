@@ -3885,7 +3885,7 @@
   },
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
-    "report": { "value": { "trust": 3 }, "status": "가안", "source": "DEC-338 — 「사무실에 남기」를 없애고, 금요일 주간 결과를 보면 보고서를 낸 것으로 친다. 신임 3 = 보고서 작성(data/tasks.json co_report)의 성공 값 그대로" },
+    "report": { "value": { "trust": 1 }, "status": "가안", "source": "DEC-338 — 「사무실에 남기」를 없애고, 금요일 주간 결과를 보면 보고서를 낸 것으로 친다. 신임 1(2026-12-25 밸런스, 05-validation/week-balance-1225): 3이면 누구나 매주 받아 1년 8판에서 DAY 112 신임 중앙 100(개편 전 53). 1이면 75, 잔고 · 상은 같음. 보고서 작성(tasks.json co_report) 성공 값 3은 그대로" },
     "goalPick": { "value": ["song", "practice", "vocal", "dance", "rap", "joint", "rehearsal", "concept"], "status": "가안", "source": "DEC-210 — 주초에 골라 두는 추천 목표(앞부터). 체력이 낮은 멤버가 있으면 회복이 먼저" },
     "recommend": { "value": ["duo", "practice", "letter", "joint", "duo"], "status": "가안", "source": "DEC-210 — 「추천으로 채우기」가 월~금에 넣는 기본 순서. 체력이 낮은 멤버가 있으면 그날은 숙소 휴식" },
     "goalBlocks": {
