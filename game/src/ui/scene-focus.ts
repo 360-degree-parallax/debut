@@ -4,7 +4,7 @@ export const SCENE_W = 1216, SCENE_H = 832;
 export const SCENE_RATIO = `${SCENE_W} / ${SCENE_H}`;
 
 const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/story/${k}.webp`;
-// 첫 장면 그림은 「함께한 사진」(big/Exit.tsx)에서만 불림
+// 첫 장면 그림(first-takes)
 const take = (id: string) => `first-takes/${id}.webp`;
 export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [take('T01')]: .50, [take('T02')]: .46, [take('T03')]: .47, [take('T20')]: .60,

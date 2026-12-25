@@ -1,6 +1,6 @@
 // 큰 순간 감시: 상태가 바뀔 때 연출(fx) · 진동을 정한다. 소리는 sfx-watch가 따로 내므로 여기서 다시 내지 않고,
 // 진동은 같은 우선순위(sfxForChange)를 따라 고른다. 화면에 보이는 값만 읽는다 — 숨김 값(기질 · 화법 · 포텐 · 콤비 · 크랙 · 충성 · 성공 확률 · 대표 신임 · 대표 성향)은 스냅샷에 넣지 않음.
-// 우선순위: S 카드(데뷔 > 첫 1위 > 탈퇴) > A 도장(승급 > 월말 장부 > 대성공) > 장면 전환(사건 > 새 주 > 아침 > 밤) > B 숫자 떠오름.
+// 우선순위: S 카드(데뷔) > A 도장(승급 > 월말 장부 > 대성공) > 장면 전환(사건 > 새 주 > 아침 > 밤) > B 숫자 떠오름.
 // S · 장면 전환은 혼자, A 도장은 숫자와 함께 나올 수 있음.
 import { useEffect, useRef } from 'preact/hooks';
 import { points } from '../core/points';
@@ -19,10 +19,10 @@ import { sfxForChange, snapOf, type SfxSnap } from './sfx-watch';
 export interface MomentSnap {
   base: SfxSnap;
   wins: number; // 활동 결산 1위 횟수(화면에 보이는 순위 결과)
-  exits: number; // 떠난 멤버 수
+  exits: number; // 이탈 대화의 끝(남음 · 떠남) 수
   incs: string[]; // 열린 사건 uid
   resultId: string | null; grade: Grade | null; floats: FloatItem[]; // 마지막 결과 카드의 큰 변화(공개 값만)
-  ids: string[]; group: string; exitName: string;
+  ids: string[]; group: string;
   news: number; // 소식(기사) 글 수
   booked: number; // 확정된 제안(POST) 수
   comeback: number | null; // 지금 활동 중인 컴백일(달력에 보이는 날, 활동기가 아니면 null)
@@ -61,7 +61,6 @@ export function momentSnapOf(s: GameState): MomentSnap {
     incs: s.incidents.filter((i) => i.status === 'open').map((i) => i.uid),
     resultId: last?.id ?? null, grade: last?.roll?.grade ?? null, floats: last ? (floatCache.get(last) ?? (floatCache.set(last, floatsOf(s, last)), floatCache.get(last)!)) : [],
     ids: s.members.map((m) => m.id), group: s.group.name,
-    exitName: s.life?.exits?.length ? s.life.exits[s.life.exits.length - 1]!.name : '',
     news: s.inbox.reduce((n, m) => n + (m.channel === 'news' ? 1 : 0), 0),
     booked: Object.values(s.post?.cases ?? {}).reduce((n, c) => n + (c.status === 'booked' ? 1 : 0), 0),
     comeback: liveComeback(s),
@@ -81,7 +80,7 @@ export function momentsForChange(prev: MomentSnap | null | undefined, next: Mome
   // S 카드
   let card: FxEvent | null = null;
   if (b.debuted && !a.debuted) card = { kind: 'card', card: 'debut', ids: next.ids, title: next.group, day: b.day };
-  else if (next.exits > prev.exits) card = { kind: 'card', card: 'exit', ids: [], title: next.exitName, day: b.day };
+  else if (next.exits > prev.exits) return { fx: [], haptic: sfx === 'ring' ? 'phone' : null }; // 이탈 화면이 직접 보여 줌(exit-pass): 카드 · 연출 · 축하 진동 없음
 
   // A 도장
   const stamp = (b.tier > a.tier && a.tier >= 0) || (b.reportDay !== a.reportDay && b.reportDay >= 0) || (newResult && next.grade === 'great');
@@ -98,7 +97,7 @@ export function momentsForChange(prev: MomentSnap | null | undefined, next: Mome
   // 진동: 전화 > S(데뷔) > 사건 · 결과 실패 > 결과 성공 · 도장 > 소리 규칙
   let h: HapticName | null = null;
   if (sfx === 'ring') h = 'phone';
-  else if (card) h = card.kind === 'card' && card.card !== 'exit' ? 'celebrate' : null;
+  else if (card) h = 'celebrate';
   else if (tr?.kind === 'transition' && tr.t === 'incident') h = 'long';
   else if (newResult && (next.grade === 'fail' || next.grade === 'botch')) h = 'long';
   else if (newResult && (next.grade === 'success' || next.grade === 'great')) h = 'tokTok';

@@ -1,11 +1,11 @@
 // 연출 무대: 화면 위에 결과 연출(B 숫자 · A 도장) · 장면 전환 · S 카드를 덮어 그린다(연출 기획안 2026-12-14).
-// 지키는 것: ① 아무 데나 누르면 바로 끝(눌림은 막지 않고 그대로 아래 버튼에 전달, S 카드만 눌러서 닫음) ② 일반 효과 최대 2.5초, 첫 무대는 별도 재생 ③ 자동화 브라우저(webdriver)에서는 아무것도 안 그림 ④ 움직임 줄이기면 끝 모습만 ⑤ 던지지 않음.
-// 숨김 값은 읽지 않음(감시는 moment-watch.ts, 화면에 보이는 값만). 움직임은 CSS transform · opacity, 캔버스는 S 카드 색종이에만.
+// 지키는 것: ① 아무 데나 누르면 바로 끝(눌림은 막지 않고 그대로 아래 버튼에 전달) ② 일반 효과 최대 2.5초, S 카드(데뷔)는 첫 무대로 별도 재생 ③ 자동화 브라우저(webdriver)에서는 아무것도 안 그림 ④ 움직임 줄이기면 끝 모습만 ⑤ 던지지 않음.
+// 숨김 값은 읽지 않음(감시는 moment-watch.ts, 화면에 보이는 값만). 움직임은 CSS transform · opacity.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import fxUi from '../../data/fx-ui.json'; // 자리글 — _todo: codex
 import type { GameState } from '../core/model';
 import '../fx/fx.css';
-import { CONFETTI_MS, cardColors, confettiPieces, fxEnabled, fxPlan, prefersReduced, stepPiece, type FxEvent, type FxPlan } from './fx-core';
+import { fxEnabled, fxPlan, prefersReduced, type FxEvent, type FxPlan } from './fx-core';
 import { FirstShow } from './FirstShow';
 import { subscribeFx } from './fx-bus';
 import { useMomentWatch } from './moment-watch';
@@ -31,7 +31,7 @@ export function FxStage({ s }: { s: GameState }) {
     if (!fxEnabled()) return;
     const off = subscribeFx((ev) => {
       try {
-        if (ev.kind === 'card' && ev.card !== 'exit') {
+        if (ev.kind === 'card') {
           const show = { title: ev.title, id: ++seq };
           setShows(queue => [...queue, show]);
           return;
@@ -56,12 +56,12 @@ export function FxStage({ s }: { s: GameState }) {
   if (!fxEnabled() || !list.length) return null;
   return (
     <div class="fxs-root" aria-hidden="false">
-      {list.map((a) => <One key={a.id} a={a} onEnd={() => end(a.id)} />)}
+      {list.map((a) => <One key={a.id} a={a} />)}
     </div>
   );
 }
 
-function One({ a, onEnd }: { a: Active; onEnd: () => void }) {
+function One({ a }: { a: Active }) {
   const { ev, plan } = a;
   const st = `--fx-ms:${plan.ms}ms`;
   const cls = plan.animate ? '' : ' fxs-static';
@@ -71,63 +71,11 @@ function One({ a, onEnd }: { a: Active; onEnd: () => void }) {
   if (ev.kind === 'stamp') {
     return <div class={`fxs fxs-stamp${cls}`} style={st} aria-hidden="true"><i class="fxs-seal" /><i class="fxs-edge" /></div>;
   }
-  if (ev.kind === 'transition') {
-    return (
-      <div class={`fxs fxs-tr fxs-${ev.t}${cls}`} style={st} aria-hidden="true">
-        {ev.t === 'morning' && <span class="fxs-day">{dayText(ev.day ?? 0)}</span>}
-        {ev.t === 'week' && <i class="fxs-page" />}
-      </div>
-    );
-  }
-  const matte = ev.card === 'exit';
+  if (ev.kind !== 'transition') return null; // S 카드는 FirstShow가 그림
   return (
-    <div class={`fxs-scrim${cls}`} style={st} role="dialog" aria-label={ev.title || fxUi.card[ev.card]} onClick={onEnd}>
-      <div class={`fxs-card${matte ? ' matte' : ''}`}>
-        <small class="fxs-card-label">{fxUi.card[ev.card]}</small>
-        <b class="fxs-card-title">{ev.title}</b>
-        <span class="fxs-card-day">{dayText(ev.day)}</span>
-        {!matte && plan.animate && <i class="fxs-shine" />}
-      </div>
-      {plan.confetti && <Confetti colors={cardColors(ev.ids)} />}
+    <div class={`fxs fxs-tr fxs-${ev.t}${cls}`} style={st} aria-hidden="true">
+      {ev.t === 'morning' && <span class="fxs-day">{dayText(ev.day ?? 0)}</span>}
+      {ev.t === 'week' && <i class="fxs-page" />}
     </div>
   );
-}
-
-/** 색종이(캔버스, 1.2초). 카드가 올라온 뒤 시작. 화면이 사라지면 바로 멈춤. */
-function Confetti({ colors }: { colors: string[] }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const cv = ref.current;
-    let raf = 0, alive = true;
-    const delay = window.setTimeout(() => {
-      try {
-        const ctx = cv?.getContext('2d');
-        if (!cv || !ctx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = (cv.width = Math.max(1, Math.round(cv.clientWidth * dpr)));
-        const h = (cv.height = Math.max(1, Math.round(cv.clientHeight * dpr)));
-        const ps = confettiPieces(colors, 60);
-        let t0 = 0, prev = 0;
-        const frame = (t: number) => {
-          if (!alive) return;
-          if (document.hidden) { ctx.clearRect(0, 0, w, h); return; } // 탭이 가려지면 색종이 그리기를 끝냄(돌아와도 이어 그리지 않음)
-          if (!t0) { t0 = t; prev = t; }
-          const dt = Math.min((t - prev) / 1000, 0.05); prev = t;
-          const el = t - t0;
-          if (el >= CONFETTI_MS) { ctx.clearRect(0, 0, w, h); return; }
-          ctx.clearRect(0, 0, w, h);
-          ctx.globalAlpha = el > CONFETTI_MS - 300 ? Math.max(0, (CONFETTI_MS - el) / 300) : 1;
-          for (const p of ps) {
-            stepPiece(p, dt);
-            ctx.save(); ctx.translate(p.x * w, p.y * h); ctx.rotate(p.rot); ctx.fillStyle = p.color;
-            ctx.fillRect(-p.w * w / 2, -p.h * w / 2, p.w * w, p.h * w); ctx.restore();
-          }
-          raf = requestAnimationFrame(frame);
-        };
-        raf = requestAnimationFrame(frame);
-      } catch { /* 색종이는 없어도 됨 */ }
-    }, 700);
-    return () => { alive = false; clearTimeout(delay); cancelAnimationFrame(raf); };
-  }, []);
-  return <canvas ref={ref} class="fxs-confetti" aria-hidden="true" />;
 }
