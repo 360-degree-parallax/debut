@@ -67,7 +67,7 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
   const photos = seenByDay(s).filter((d) => d.ids.some((id) => tutScene(id))).slice(-2);
   // 첫날(붙일 사진 없음)은 지금 빈 화면 그대로. 장면 속 수첩은 그 장면의 장이 먼저.
   const goalHead = !scene && (week1 || photos.length > 0);
-  return <Full kind="book" label={BOOK_UI.aria} onCancel={() => (who ? leaveWho() : close())} bg="art/story/w96.webp" shade="linear-gradient(#120c24b0,#120c24d8)">
+  return <Full kind="book" label={BOOK_UI.aria} onCancel={() => (who ? leaveWho() : close())} bg="art/story/eval1_done.webp" shade="linear-gradient(#120c24b0,#120c24d8)">
     {tab === 'task' && <>
       <i class="dk-page left" style={tall(32, 14, 390, 431)} /><i class="dk-page right" style={tall(424, 14, 390, 431)} />
       {!week1 && !photos.length && <p class="ax-t" style={{ ...at(56, 30, 340), ...fs(27), top: 'calc(var(--u) * 30 - var(--oy))' }}>{T.weekTodo}</p>}

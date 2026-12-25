@@ -21,7 +21,7 @@ it('첫 팀은 본인 사진와 취미 사진을 사용하고 별도 사건의 �
   }
   expect(linkFocus('T03')).toBe('50% 50%');
   expect(linkFocus('T20')).toBe('50% 50%');
-  // 단톡 사진은 첫 팀 네 명일 때만, 나머지는 네 얼굴을 나눠 그림(DEC-356)
+  // 단톡 사진은 첫 팀 네 명일 때만, 나머지는 네 얼굴을 나눠 그림(DEC-360)
   expect(files['../public/'+linkGroup(Object.keys(faces))]).toBeDefined();
   expect(linkGroup(['T01','T02','T03'])).toBeUndefined();
   expect(linkGroup(['T01','T02','T03','T11'])).toBeUndefined();

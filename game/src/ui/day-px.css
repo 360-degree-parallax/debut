@@ -188,6 +188,11 @@
 /* 밤: 얼굴 위에 자란 칸이 있으면 말 · 칸 글을 올려 10px 넘게 띄움 */
 .wrap.app .df.sun-night:has(.day-grow) .sun-bubble{bottom:62%}
 @media (min-width:801px){.wrap.app .df.sun-night:has(.day-grow) .sun-seq.am,.wrap.app .df.sun-night:has(.day-grow) .sun-seq.pm,.wrap.app .df.sun-night.has-line:has(.day-grow) .sun-seq.pm{top:40%}}
+/* 밤: 자란 칸이 없으면 얼굴 위가 비므로 칸 글을 말 바로 아래 줄에. 말은 그 줄에서 10px 위로 띄워 화면 폭과 상관없이 안 겹침 */
+@container (min-height:301px){
+  .wrap.app .df.sun-night:not(:has(.day-grow)) .sun-seq:is(.am,.pm){top:45%}
+  .wrap.app .df.sun-night:not(:has(.day-grow)) .sun-bubble:not(.ask){bottom:calc(55% + 10px)}
+}
 /* 고르는 중의 체력 줄은 작게(글 아래 · 단추 위) */
 .wrap.app .arc.picking .arc-stamina{gap:calc(12 * var(--u))}
 .wrap.app .arc.picking .arc-stamina .px-face{--px-face:24px}

@@ -1,7 +1,9 @@
 import {link,mail} from '../core/story-inbox';
 import {meeting} from '../core/weekend';
 import script from '../../data/first-team-final.json';
-import {trialComplete} from '../core/edition';
+import {monthClosed} from '../core/edition';
+import {RULES} from '../core/config';
+import EDITION from '../../data/edition-ui.json';
 import type {GameState} from '../core/model';
 import {firstTeam} from './StoryArt';
 import {read} from '../core/weekly-scripts';
@@ -18,10 +20,11 @@ export function finalChapter(s:GameState){
       storyCut:cut&&i>=2?'w12':undefined}));
     return {key,title,lines,step,options:question?script[question]:undefined};
   }
-  if(s.day===27&&trialComplete(s)&&!flags['main:w04']){
-    return flags['photo:saved']
-      ?chapter('preview','다음 이야기 · 태건아 너 벌써 팬 생겼다',script.preview)
-      :chapter('month','WEEK 04 · 한 달',[...script.month.slice(0,2),...script.month.slice(19,23),...script.month.slice(48,61),...script.month.slice(67,69),...script.month.slice(73,80),...script.month.slice(98)]);
+  // 무료 마지막 날(DEC-359): 둘째 월말 평가와 정산을 닫으면 다음 이야기 예고
+  if(s.day===RULES.release.freeThroughDay&&monthClosed(s,s.day)&&!flags['main:free'])
+    return chapter('preview','다음 이야기 · '+EDITION.lastDay.title.replace('\n',' '),EDITION.lastDay.lines);
+  if(s.day===27&&monthClosed(s,27)&&!flags['main:w04']){
+    return chapter('month','WEEK 04 · 한 달',[...script.month.slice(0,2),...script.month.slice(19,23),...script.month.slice(48,61),...script.month.slice(67,69),...script.month.slice(73,80),...script.month.slice(98)]);
   }
   if(!firstTeam(s.members.map(m=>m.id)))return;
   function branch(key:Question,title:string,start:string[],end:string[],cut=false){
@@ -68,9 +71,9 @@ export function finishChapter(s:GameState,key:string,index?:number){
       const rows=script.month.map(l=>l.replaceAll('{그룹}',s.group.name));
       mail(s,'friend','개인 메모 · 첫 출근 날부터 한 달',['대화 검색 결과  ·  일신기획. 내가 첫날 뭐랬더라?',...rows.slice(2,19),...rows.slice(23,48)]);
       link(s,'month.photos','group',read([...rows.slice(61,67),...rows.slice(69,73),...rows.slice(80,98)]));
-      f['photo:saved']='1';break;
+      f['main:w04']='1';break;
     }
-    case 'preview':f['main:w04']='1';break;
+    case 'preview':f['main:free']='1';break;
     case 'train.reply':f['main:w11']='1';break;
     case 'seat.reply':f['main:w12']='1';break;
     case 'time.reply':

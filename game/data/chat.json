@@ -6953,16 +6953,11 @@
    "plain-mic": { "pool": "plain", "label": "마이크", "sample": "scene/portrait/recording-booth.webp", "samplePos": "50% 50%" },
    "plain-window": { "pool": "plain", "label": "숙소 창문", "sample": "art/story/dorm-pm.webp", "samplePos": "80% 30%" },
    "tired-pillow": { "pool": "tired", "label": "베개", "sample": "art/story/dorm-pm.webp", "samplePos": "30% 70%" },
-   "tired-dark-room": { "pool": "tired", "label": "불 꺼진 방", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "50% 60%" },
    "tired-blanket": { "pool": "tired", "label": "이불", "sample": "art/story/dorm-pm.webp", "samplePos": "25% 75%" },
-   "down-cloudy": { "pool": "down", "label": "흐린 하늘", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "50% 5%" },
    "down-chair": { "pool": "down", "label": "빈 의자", "sample": "scene/portrait/ceo-office.webp", "samplePos": "40% 70%" },
    "down-rain": { "pool": "down", "label": "빗방울", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "85% 30%" },
    "fired-towel": { "pool": "fired", "label": "땀에 젖은 수건", "sample": "scene/portrait/practice-room.webp", "samplePos": "10% 60%" },
-   "fired-notes": { "pool": "fired", "label": "안무 메모", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "60% 60%" },
-   "fired-floor": { "pool": "fired", "label": "연습실 바닥", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 95%" },
    "mem-cake": { "pool": "mem", "label": "케이크 조각", "sample": "scene/portrait/backstage.webp", "samplePos": "40% 60%" },
-   "mem-gukbap": { "pool": "mem", "label": "국밥 한 그릇", "sample": "art/story/dorm-pm.webp", "samplePos": "70% 60%" },
    "mem-letter": { "pool": "mem", "label": "손편지", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "20% 40%" },
    "arc-night-street": { "pool": "arc", "label": "창밖 밤길", "sample": "scene/portrait/practice-room.webp", "samplePos": "90% 50%" },
    "arc-closed-door": { "pool": "arc", "label": "닫힌 문", "sample": "scene/portrait/ceo-office.webp", "samplePos": "90% 50%" },
@@ -7042,9 +7037,7 @@
    "_about": "연락 습관 형식 중 사진 말풍선의 한 줄 묘사(§D). 사진 형식을 고른 멤버 톡의 meta 칸에 들어감",
    "photoMeta": {
     "T01": {"text": "연습실_전체_최종.mov 캡처", "_hint": "영상 캡처 파일 이름류(예: 파일 이름처럼 보이는 한 줄)"},
-    "T02": {"text": "대관 일정표랑 비용 정리 캡처", "_hint": "일정표 · 비용 정리 캡처 한 줄 묘사"},
-    "T03": {"text": "연습실 거울 앞에서 찍은 사진이에요", "_hint": "연습 중 찍은 사진 한 줄 묘사, 공손한 설명"},
-    "T20": {"text": "아무 데나 찍음 ㅋㅋ 바닥 사진", "_hint": "아무 데나 찍은 사진 한 줄 묘사, 장난기"}
+    "T03": {"text": "연습실 거울 앞에서 찍은 사진이에요", "_hint": "연습 중 찍은 사진 한 줄 묘사, 공손한 설명"}
    }
   },
   "relStages": {

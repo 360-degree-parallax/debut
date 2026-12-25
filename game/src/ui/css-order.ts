@@ -122,7 +122,7 @@ import './series.css';
 import './speed-picker.css';
 import './place-shot.css';
 import './purchase.css';
-import './return-talk.css';
+import './newsong.css';
 import './lastday.css';
 import './settings.css';
 import './bx-six.css';

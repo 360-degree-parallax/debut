@@ -14,7 +14,7 @@ class RatioTest(unittest.TestCase):
             ('VN', 'art/story/monthly-close-pass.webp', 1560, 780),
             ('VN', 'art/story/dorm-am.webp', 540, 960),
             ('VN', 'art/story/dorm/H04-1.webp', 384, 384),
-            ('VN', 'art/story/prop-tape.webp', 320, 320),
+            ('VN', 'art/story/prop-cue.webp', 320, 320),
             ('VN', 'art/story/week2/field-1.webp', 384, 384),
             ('LINK 원화', 'art/link-cast/h-room.webp', 560, 280),
             ('LINK 원화', 'art/link-cast/p01.webp', 621, 621),

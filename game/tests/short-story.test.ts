@@ -34,6 +34,7 @@ it.each(['yes','no'] as const)('keeps original save positions and choices (%s)',
    expect(pages.lines.length).toBeLessThanOrEqual(full.length);
    if(option)expect(pages.lines).toContain(choice[0]);
    // 원문 중 한 상황을 통째로 생략하고 남은 화자와 문장, 순서를 그대로 보존한다.
+   if(id==='w08')expect(pages.lines.filter(l=>l.storyCut==='w08').map(l=>l.text)).toEqual(['내 통장에 들어왔다.']);
    if(id==='w02.lesson')expect(pages.lines).toEqual([...lines.slice(27,-36),...lines.slice(-5)]);
    if(id==='w02.monitor')expect(pages.lines).toEqual(lines.slice(0,-14));
    if(id==='d4.morning')expect(pages.lines).toEqual([...lines.slice(49,79),...lines.slice(94,100)]);
