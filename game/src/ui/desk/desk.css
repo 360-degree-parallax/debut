@@ -59,6 +59,8 @@ dialog.dk-full::backdrop { background: #120c24; }
 .axs .dk-todo :is(.nb-leaf, article) { background-color: transparent !important; padding: 4px 0; }
 /* 「이번 주 할 일」 제목 바로 아래에 이번 주 목표가 먼저 오게. 같은 뜻의 옛 머리글은 뺌 */
 .axs .dk-todo .bk-dash { display: flex; flex-direction: column; gap: 6px; }
+/* 앱 머리 줄용 sticky(style.css header)가 소제목에 걸려, 내리면 제목이 아래 글과 겹쳤음 */
+.axs .dk-todo :is(.bk-dash, .bk-week) header { position: static; }
 .axs .dk-todo .bk-dash > .bk-goal { order: -1; }
 .axs .dk-todo .bk-dash > header:first-child:not(:has(button)) { display: none; }
 .axs .dk-todo .bk-dash > header:first-child > b { display: none; }

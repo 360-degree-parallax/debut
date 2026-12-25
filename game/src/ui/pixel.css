@@ -99,6 +99,8 @@
 .px-face>i{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background-size:100% 100%;image-rendering:pixelated}
 .px-face>i .fcrop{width:100%!important;height:100%!important}
 .px-face>img{position:absolute;inset:auto auto -1px 50%!important;width:118%;height:118%!important;max-width:none;max-height:none!important;translate:-50% 0;z-index:1;pointer-events:none;mask:none!important;-webkit-mask:none!important;filter:none!important;opacity:1!important}
+.sd-face{display:inline-block;flex:none;width:var(--sd);height:var(--sd);background:none}
+.sd-face>img{display:block;width:100%!important;height:100%!important;max-width:none;object-fit:contain;margin:0;border:0;border-radius:0!important;box-shadow:none;mask:none!important;-webkit-mask:none!important;filter:none!important;opacity:1!important}
 .px-cells{display:block;flex:none;max-width:none}
 .px-grade{display:inline-block;vertical-align:middle;flex:none;margin:0 0 0 4px}
 .px-stat{display:grid;justify-items:center;gap:2px}

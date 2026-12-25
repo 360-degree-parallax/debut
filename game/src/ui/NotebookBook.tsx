@@ -9,9 +9,7 @@ import {extras,shortIntro} from '../core/tutorial-b';
 import {episode} from '../core/weekly-prologue';
 import {dayTitle} from './chapter';
 import {Pic} from './NotebookPic';
-import {MemberFace} from './Face';
-import {RosterPixel} from './RosterPixel';
-import {memberColor} from './vn-logic';
+import {SdFace} from './pixel';
 import {photoOf} from './desk/Saves';
 import desk from '../../data/desk.json';
 import {sceneName} from './chapter';
@@ -151,7 +149,7 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
           <h4><em>{d.week}주차</em></h4>
           <ul>
             {d.ids.map((id) => (
-              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{!scene && sceneFace(id) && <i class="nb-sface" style={{ '--c': memberColor(sceneFace(id)!)?.bg } as never}><RosterPixel id={sceneFace(id)!} kind="portrait" fallback={<MemberFace id={sceneFace(id)!} size={32} />} /></i>}{sceneName(id)}</button></li>
+              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{!scene && sceneFace(id) && <SdFace id={sceneFace(id)!} size={34} />}{sceneName(id)}</button></li>
             ))}
           </ul>
         </section>
