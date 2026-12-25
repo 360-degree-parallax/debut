@@ -1,8 +1,10 @@
 // F0~F5 팬 관찰(09-handoff/weekly-ux/fandom-f1-f4.md)
 import {expect,it} from 'vitest';
 import {act,R} from '../src/game';
-import {feedRelease,moments,officialPreview,visibleLines} from '../src/core/feed';
-import {watchOf,withdraw,emptyWatch,record,correct,fresh,tally,levelOf,groups,moves,watchLines,originals,compareLine,repeats,pairWorn} from '../src/core/fan-watch';
+import {feedRelease,feedNight,moments,officialPreview,visibleLines} from '../src/core/feed';
+import {watchOf,withdraw,emptyWatch,record,correct,fresh,tally,levelOf,groups,moves,watchLines,originals,compareLine,repeats,pairWorn,activities} from '../src/core/fan-watch';
+import {pickFanLife,rememberFanLife} from '../src/core/fan-life';
+import rows from '../data/fan-life.json';
 import {serialize,deserialize} from '../src/core/save';
 import {SAVE_VERSION,type FanObs,type FanReason} from '../src/core/model';
 import {debuted,shoot} from './fan-watch-fixture';
@@ -255,4 +257,60 @@ it('F3 같은 짝을 두 번 연달아 제안했으면 쉬고, 다른 짝이 끼
   expect(pairWorn(fw,'T03|T20')).toBe(true);
   fw.answers.push(a('T01|T02'));
   expect(pairWorn(fw,'T03|T20')).toBe(false);
+});
+
+/** 다른 팬 후일담이 자리를 쓰지 않게 */
+const onlyWatch=(s:S)=>{s.feed!.storyLog=Object.fromEntries(rows.map(f=>['fan-life:'+f.fan+':2','0']));return s};
+const night=(s:S,day=s.day)=>day*DAY+1290;
+
+it('F4 네 종류의 자격: 구간 · 성장 비교 · 두 사람 모음. 무대 분석은 자료가 없어 생기지 않는다',()=>{
+  const s=debuted();shoot(s);publish(s,'full');
+  expect(activities(s,R,s.day).map(c=>c.type)).toEqual(['part','part']);
+  s.day+=2;shoot(s);publish(s,'full');
+  expect(new Set(activities(s,R,s.day).map(c=>c.type))).toEqual(new Set(['part','grow']));
+  const close=debuted();shoot(close);publish(close,'close');close.day+=2;shoot(close);publish(close,'close');
+  expect(activities(close,R,close.day).some(c=>c.type==='pair'&&c.account==='fan_pair')).toBe(true);
+  expect([...activities(s,R,s.day),...activities(close,R,close.day)].some(c=>c.type==='stage')).toBe(false);
+});
+
+it('F4 주 1회 자리를 같이 쓰고, 같은 계정 · 종류 · 원본은 다시 쓰지 않으며, 난수를 부르지 않는다',()=>{
+  const s=onlyWatch(debuted());shoot(s);publish(s,'full');
+  const rng=s.rng,a=pickFanLife(s,night(s),R)!;
+  expect(a.author).toBe('fan_edit');
+  expect(a.text).toContain('준희 구간');
+  expect(pickFanLife(s,night(s),R)).toEqual(a);
+  rememberFanLife(s,night(s),a.key);
+  expect(pickFanLife(s,night(s,s.day+1),R)).toBeUndefined(); // 같은 주
+  expect(pickFanLife(deserialize(serialize(s)),night(s,s.day+7),R)?.key).not.toBe(a.key);
+  expect(s.rng).toBe(rng);
+});
+
+it('F4 후보는 14일 뒤 만료. 휴식 · 바쁨 계정, 정정 · 사과가 있는 날, 삭제한 원본은 글이 없다',()=>{
+  const s=onlyWatch(debuted());shoot(s);publish(s,'full');
+  expect(pickFanLife(s,night(s,s.day+13),R)).toBeDefined();
+  expect(pickFanLife(s,night(s,s.day+14),R)).toBeUndefined();
+  const edit=s.feed!.fans.find(f=>f.id==='fan_edit')!;
+  edit.busyUntil=s.day+3;expect(pickFanLife(s,night(s),R)).toBeUndefined();
+  edit.busyUntil=null;edit.stage='quiet';expect(pickFanLife(s,night(s),R)).toBeUndefined();
+  edit.stage='steady';
+  const id=s.feed!.posts[0]!.id;s.feed!.storyLog!.apology=id;
+  expect(pickFanLife(s,s.day*DAY+1439,R)).toBeUndefined();
+  delete s.feed!.storyLog!.apology;
+  withdraw(s,watchOf(s).sources[0]!.id,'deleted');
+  expect(pickFanLife(s,night(s),R)).toBeUndefined();
+});
+
+it('F4 밤에 실제로 올라간 팬 글은 원글을 인용하고, 새 관찰의 원본이 되지 않는다',()=>{
+  const s=onlyWatch(debuted());shoot(s);const p=publish(s,'full');
+  const n=watchOf(s).obs.length;
+  feedNight(s,R);
+  const post=s.feed!.posts.find(x=>x.kind==='fan'&&x.quote===p.id)!;
+  expect(post.byline?.name).toBe('새벽한시');
+  feedRelease(s,R,(s.day+2)*DAY);
+  expect(watchOf(s).obs).toHaveLength(n);
+});
+
+it('F4 기능을 끄면 자리는 예전 그대로다',()=>{
+  const s=onlyWatch(debuted());shoot(s);publish(s,'full');
+  expect(pickFanLife(s,night(s),{...R,fanWatch:{...R.fanWatch,on:false}})).toBeUndefined();
 });

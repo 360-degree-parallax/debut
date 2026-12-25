@@ -14,6 +14,7 @@
       "versions": {
         "full": {
           "label": "네 명 합동 영상 · 전신",
+          "media": "practice",
           "lines": [
             {
               "fan": "fan_light",
@@ -34,6 +35,7 @@
         },
         "close": {
           "label": "네 명 합동 영상 · 가까이",
+          "media": "practice",
           "lines": [
             {
               "fan": "fan_pair",
@@ -54,6 +56,20 @@
       }
     }
   ],
+  "activities": {
+    "part": {
+      "fan_core": "준희 짧게 나오는 데 찾는 분들 도하 들어오기 바로 앞이에요 원글 걸어 둠",
+      "fan_edit": "준희 구간 적어 둠. 자리 바꾸는 데서 발부터 보세요. 원글은 아래"
+    },
+    "grow": {
+      "fan_core": "준희 짧은 부분 영상 두 개에서 다 찾았다 이제 안 놓침",
+      "fan_edit": "준희 발 나오는 데만 두 영상 번갈아 틀어 봤어요. 궁금한 분은 원글부터"
+    },
+    "pair": {
+      "fan_pair": "도하가 준희 먼저 보는 거 영상 두 개에 다 있어요. 모아만 둘게요"
+    },
+    "stage": {}
+  },
   "ui": {
     "head": "반응 살피기",
     "open": "원문 보기",

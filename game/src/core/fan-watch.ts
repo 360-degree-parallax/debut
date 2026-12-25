@@ -242,3 +242,47 @@ export function pairWorn(fw:FanWatch,pair:string){
   const last=fw.answers.slice(-2);
   return last.length===2&&last.every(a=>a.pair===pair);
 }
+
+// ── F4 팬이 공개 자료로 하는 일: 기존 주 1회 야간 자리 안에서만 ──
+export type FanActivity='part'|'grow'|'pair'|'stage';
+export interface FanCandidate{type:FanActivity;account:string;srcs:string[];/** 후보가 생긴 날 */created:number;priority:number;post:string}
+/** 네 가지 활동의 자격. 계정이 직접 짚은 것만 그 계정의 자료가 된다(팬 글은 관찰이 아님) */
+export function activities(s:GameState,R:Rules,day:number):FanCandidate[]{
+  if(!watchOn(s,R))return [];
+  const fw=watchOf(s),obs=fresh(fw,R,day).filter(supports),out:FanCandidate[]=[];
+  for(const account of new Set(obs.flatMap(o=>o.account??[])))for(const seg of SEGMENTS){
+    const mine=obs.filter(o=>o.account===account&&o.seg===seg.id&&aboutFront(o)).sort((a,b)=>a.at-b.at);
+    const add=(type:FanActivity,x:Obs[],priority:number)=>{
+      const last=x.at(-1)!,created=dayOf(seenAt(last));
+      if(day-created<R.fanWatch.candidateDays)out.push({type,account,srcs:srcsOf(x),created,priority,post:last.post});
+    };
+    const firstOfEach=(x:Obs[])=>x.filter((o,i)=>x.findIndex(y=>y.src===o.src)===i);
+    const pair=firstOfEach(mine.filter(o=>o.target.kind==='pair'));
+    if(pair.length>=2)add('pair',pair.slice(0,2),1);
+    const member=firstOfEach(mine.filter(o=>o.target.kind==='member'));
+    for(const ver of FILM_VERS){
+      const same=member.filter(o=>o.ver===ver),days=new Set(same.map(o=>fw.sources.find(x=>x.id===o.src)?.day));
+      if(same.length>=2&&days.size>=2){add('grow',same.slice(0,2),1);break}
+    }
+    // 무대 분석: 비교할 수 있는 두 공연의 같은 구간. 지금 구간 자료는 연습 영상뿐이라 생기지 않음
+    const stage=firstOfEach(mine.filter(o=>(seg.versions[o.ver].media as string)==='stage'));
+    if(stage.length>=2)add('stage',stage.slice(0,2),1);
+    if(mine.length){
+      // 물어본 것에 뒤의 공개물이 답이 되면 가장 먼저
+      const asked=mine.find(o=>o.kind==='question'&&fw.sources.some(x=>x.seg===seg.id&&!x.gone&&x.id!==o.src&&x.posts[0]!.at>o.at));
+      add('part',[mine[0]!],asked?0:2);
+    }
+  }
+  return out.sort((a,b)=>a.priority-b.priority||a.created-b.created||(a.account+a.type).localeCompare(b.account+b.type));
+}
+const ACTIVITY=DATA.activities as Record<FanActivity,Record<string,string|undefined>>;
+/** 오늘 밤 자리에 올릴 한 건(없으면 없음). used = 이미 쓴 계정 · 종류 · 원본 집합 */
+export function watchActivity(s:GameState,R:Rules,at:number,used:(key:string)=>boolean){
+  const day=dayOf(at);
+  for(const c of activities(s,R,day)){
+    const text=ACTIVITY[c.type][c.account],key='watch:'+c.account+':'+c.type+':'+[...c.srcs].sort().join('+');
+    const who=publicName(s,c.account);
+    if(!text||!who||used(key)||away(s,c.account,day)||s.feed?.posts.some(p=>p.author===c.account&&dayOf(p.at)===day))continue;
+    return {key,text,author:c.account,byline:{name:who.nick,handle:who.handle},lines:[] as string[],replyAt:undefined,quote:c.post,priority:2};
+  }
+}
