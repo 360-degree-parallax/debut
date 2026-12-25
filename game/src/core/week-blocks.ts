@@ -76,7 +76,7 @@ export interface BlockAct{
   show?:(s:GameState,R:Rules)=>boolean;
   /** 하루(블록) 전체가 비어 있어야 고를 수 있음(고정 칸이 있으면 잠김) */
   whole?:string;
-  /** 한 사람(둘) 곁에 있는 일(DEC-318): 하루에 한 칸, 고르는 사람 수 */
+  /** 한 사람(둘) 곁에 있는 일(DEC-340): 하루에 한 칸, 고르는 사람 수 */
   care?:1|2;
 }
 /** 방송국 동행 그림은 가는 멤버에 맞춘다(그림 속 인물). 도하는 라디오 장면(태건과 함께). */
@@ -99,7 +99,7 @@ const soloOf=(focus:Record<string,Focus>)=>(id:string):Job=>({task:'train_solo',
 export const careWho=(s:GameState,n:number)=>[...s.members].sort((a,b)=>a.state.stamina-b.state.stamina).slice(0,n).map(m=>m.id);
 /** 중재할 두 사람은 들어온 카드가 정한다. 급한 일은 일정에 넣지 않으므로 빠짐(DEC-235) */
 const mediateCard=(s:GameState,R:Rules)=>proposals(s,R).find(o=>o.job.task===CARE.mediate.task)?.job;
-/** 챙기기 한 칸: 매니저와 그 멤버 + 나머지는 저장된 종목으로 각자 연습(DEC-318) */
+/** 챙기기 한 칸: 매니저와 그 멤버 + 나머지는 저장된 종목으로 각자 연습(DEC-340) */
 const careAct=(id:CareId)=>({s,R,focus,who}:Ctx):Job|null=>{
   const c=CARE[id],card=id==='mediate'?mediateCard(s,R):undefined;
   if(id==='mediate'&&!card)return null;
@@ -170,7 +170,7 @@ export const ACTS:BlockAct[]=[
   {id:'adshoot',cat:3,name:'광고 촬영',art:'activity-cards/C10.webp',show:(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid'),lock:offerLock('adshoot'),build:()=>null},
   {id:'open',cat:3,name:'공개 연습',art:'activity-cards/C11.webp',show:fromDay('open'),
     lock:(s,R)=>s.day>=R.weekBlocks.fromDay.open?'':R.weekBlocks.text.closed,build:({s})=>four(s,'train_open','open')},
-  // DEC-318 챙기기 위 줄 「한 사람 곁에」
+  // DEC-340 챙기기 위 줄 「한 사람 곁에」
   {id:'talk',cat:4,care:1,name:'면담',art:'activity-cards/H01.webp',show:careShow('talk'),lock:programLock('care_talk'),build:careAct('talk')},
   {id:'clinic',cat:4,care:1,name:'병원 동행',art:'activity-cards/H06.webp',show:careShow('clinic'),lock:programLock('care_clinic'),build:careAct('clinic')},
   {id:'meal',cat:4,care:2,name:'식사 자리',art:'activity-cards/H02.webp',show:careShow('meal'),lock:programLock('rel_meal'),build:careAct('meal')},

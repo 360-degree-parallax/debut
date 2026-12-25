@@ -63,7 +63,7 @@ it('보고서를 곁들여도 연습은 그대로이고, 같은 멤버가 겹치
  j.alongside=[solo(id)];
  expect(issue(s,b.next,R)).toBeTruthy();
 });
-it('같은 난수에서 참관은 실제 성장도 예상 성장도 바꾸지 않는다(DEC-318)',()=>{
+it('같은 난수에서 참관은 실제 성장도 예상 성장도 바꾸지 않는다(DEC-340)',()=>{
  function practice(pair:boolean){
   const s=setup(),id=s.members[0]!.id;
   const {next}=arrange(s,draft(s,R),R,[0],{...drill(id,'dance'),...(pair?{watch:true}:{})});
