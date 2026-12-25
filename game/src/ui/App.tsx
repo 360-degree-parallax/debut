@@ -577,7 +577,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         invest:()=>{setRecord(undefined);run(invite)},
       }}/>}
       {chapter?.key==='preview' && <LastDay s={s} label={chapter.title} lines={chapter.lines} done={()=>finish()} />}
-      {chapter && chapterPages && chapter.key!=='preview' && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
+      {chapter && chapterPages && chapter.key!=='preview' && <VnStage key={chapter.key} state={s} enter label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?PRACTICE_BG:OFFICE_BG}
         lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
         onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(chapterPages.save(step));dirty.current=true}}
@@ -586,7 +586,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
             <span class="c-label">{o.label}</span></button></li>)}
         </ol>}
         onFinish={chapter.options?undefined:()=>finish()} />}
-      {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
+      {still && <VnStage key={still.key} state={s} enter label={still.title} chapter={still.title}
         modal="wide" bg={['w10','w12'].includes(still.key)?OFFICE_BG:still.key==='w108'?'scene/portrait/backstage.webp':PRACTICE_BG}
         lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
       {reward===s&&recorded&&!anyModal&&!chatLocked&&canRecap&&<PhotoReward s={s} run={run} leave={album=>{
