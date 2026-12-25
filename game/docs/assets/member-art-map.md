@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 289
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 290
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -219,6 +219,7 @@
 | ⬜ | `art/story/pair-02-20.webp` | 진태건 · 안준희 | 파일 이름 |
 | ⬜ | `art/story/pair-03-20.webp` | 남도하 · 안준희 | 파일 이름 |
 | ⬜ | `art/story/settle-T01.webp` | 표승재 | 파일 이름 |
+| ⬜ | `art/story/exit-stay-T02.webp` | 진태건 | 파일 이름 |
 | ⬜ | `art/story/settle-T02.webp` | 진태건 | 파일 이름 |
 | ⬜ | `art/story/settle-T03.webp` | 남도하 | 파일 이름 |
 | ⬜ | `art/story/settle-T20.webp` | 안준희 | 파일 이름 |

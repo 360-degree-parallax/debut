@@ -94,11 +94,15 @@ function memories(s: GameState, id: string): { art: string; cap: string }[] {
 
 const FRAMES: [number, number, number, number, number][] = [[44, 128, 196, 142, -5], [256, 140, 186, 146, 3], [452, 122, 186, 146, -2], [86, 292, 196, 128, 4]];
 
+/** 남기로 한 얼굴(DEC-347). 없는 사람은 자리를 잡은 날의 그림. */
+const STAY: Record<string, string> = { T02: 'art/story/exit-stay-T02.webp' };
+
 function Stayed({ s, v, id, run }: { s: GameState; v: View; id: string; run: Run }) {
   const shots = memories(s, id);
+  const face = STAY[id] ?? `art/story/settle-${id}.webp`;
   return (
     <Big cls="bx bx-stay life-exit" label={v.title} bg={{ art: ROOF, shade: 'linear-gradient(#120c24b0,#120c24e8)' }}>
-      <Pic art={`art/story/settle-${id}.webp`} x={652} y={30} w={300} h={300} r={2} pos={scenePos(`art/story/settle-${id}.webp`, 1, '50% 30%')} label={v.name} />
+      <Pic art={face} x={652} y={30} w={300} h={300} r={2} pos={scenePos(face, 1, '50% 30%')} label={v.name} />
       <T x={40} y={28} size={34}>{render(X.memory, { 이름: given(v.name) })}</T>
       {!!shots.length && <T x={42} y={78} size={18} color="#D5C9EA" weight={600}>{X.memorySub}</T>}
       {shots.map((m, i) => { const [x, y, w, h, r] = FRAMES[i]!; return <Pic key={m.art} art={sceneArt(m.art)} x={x} y={y} w={w} h={h} r={r} pos={scenePos(m.art, w / h, '50% 26%')} cap={m.cap} label={m.cap} />; })}
