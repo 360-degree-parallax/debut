@@ -1,7 +1,7 @@
 # DEBUT 본편 마일스톤
 
 2026-12-25 · Claude · 무료 구간을 8주차 둘째 월말 평가까지로([DEC-359](06-decisions/decision-log.md)). 합계는 그대로.
-2026-12-25 · Claude · LINK 사진을 고른 원화로([DEC-358](06-decisions/decision-log.md)), 며칠 만에 돌아왔을 때 먼저 온 연락([DEC-310](06-decisions/decision-log.md)). 합계는 그대로.
+2026-12-25 · Claude · LINK 사진을 고른 원화로([DEC-358](06-decisions/decision-log.md)), 며칠 만에 돌아오면 온 연락의 LINK 방에서 시작([DEC-310](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 11일째 밤 단톡도 LINK 단톡방에서([DEC-355](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)). 합계는 그대로.
