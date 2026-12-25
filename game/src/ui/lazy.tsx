@@ -3,24 +3,20 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Crash, Waiting } from './desk/Status';
+import { onceLoaded } from './lazy-load';
 
 /** 0 = 미리 받지 않음(개발 도구), 1 = 탭 · 자주 열리는 화면(먼저 미리 받음), 2 = 가끔 열리는 창 · 장면(나중에). */
 type Tier = 0 | 1 | 2;
 const loaders: { tier: Tier; go: () => Promise<unknown> }[] = [];
 
 export function lazyComp<P>(load: () => Promise<ComponentType<P>>, tier: Tier = 2): ComponentType<P> {
-  let C: ComponentType<P> | null = null;
-  let p: Promise<unknown> | null = null;
-  const go = () => (p ??= load().then((c) => { C = c; }, (e) => { p = null; throw e; }));
-  loaders.push({ tier, go });
+  const box = onceLoaded(load);
+  loaders.push({ tier, go: box.go });
   return function Lazy(props: P) {
     const [, set] = useState(0);
     const [failed, fail] = useState(false);
-    // 그린 뒤 효과가 돌기 전에 미리 받기가 끝날 수 있으므로, 지금 값이 아니라 그릴 때 있었는지로 정함(아니면 기다림 화면에 멈춤)
-    const drawn = !!C;
-    useEffect(() => {
-      if (!drawn) go().then(() => set((n) => n + 1), () => fail(true));
-    }, []);
+    const C = box.get();
+    useEffect(() => box.after(C, () => set((n) => n + 1), () => fail(true)), []);
     return C ? <C {...(props as P & object)} /> : tier === 0 ? null : failed ? <Crash /> : <Waiting />;
   } as ComponentType<P>;
 }

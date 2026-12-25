@@ -4,7 +4,7 @@ Claude · Codex가 지금 고치는 파일을 적는다. 끝나면 줄을 지운
 
 | 누가 | 기능 | 파일 | 시작 |
 |---|---|---|---|
-| Claude | POST 「이번 주에 넣어 보기」(#370) | `game/src/core/offer-fit.ts` · `game/src/ui/OfferFit.tsx` · `offer-fit.css` · `Post.tsx` · `post-thread.tsx` · `data/post-ui.json` fit · `lazy.tsx`(기다림 화면 멈춤) | 2026-12-25 |
+| Claude | POST 「이번 주에 넣어 보기」(#370) | `game/src/core/offer-fit.ts` · `game/src/ui/OfferFit.tsx` · `offer-fit.css` · `Post.tsx` · `post-thread.tsx` · `data/post-ui.json` fit · `lazy.tsx` · `lazy-load.ts`(기다림 화면 멈춤) | 2026-12-25 |
 | — | 이 표에 남아 있던 두 점유 항목은 병합 완료 | 열린 PR의 점유는 각 PR의 「맡은 범위」 참고 | — |
 
 완료 근거: [#230](https://github.com/360-degree-parallax/debut/pull/230) · [#242](https://github.com/360-degree-parallax/debut/pull/242). 이 정리는 다른 열린 PR의 점유를 해제하지 않는다.
