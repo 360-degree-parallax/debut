@@ -12,13 +12,13 @@ import { hasArt } from '../../art';
 import { vnBust } from '../vn-art';
 import { standArt } from '../new-art';
 import { art, at, Btn, fs, Num, Txt } from '../act/kit';
+import { giftBlockText as BLOCK } from '../gift-block-text';
 import { Full } from './shell';
 import { scenePos } from '../scene-focus';
 
 const T = text.gift;
 const ART = T.art as Record<string, string>;
 const KEYS = T.keywords as Record<string, string[]>;
-const BLOCK: Record<string, string> = { '없는 멤버': '지금은 못 줌', '없는 선물': '없는 선물', '오늘 다 씀': '오늘은 이미 선물했다', '며칠 뒤': '얼마 전에 줬다. 며칠 뒤에', 잔고: '잔고가 모자람' };
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{([^}]+)\}/g, (_, k: string) => v[k] ?? '')
   // 을(를)은 받침에 맞춤
   .replace(/([가-힣])을\(를\)/g, (_, c: string) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'))

@@ -72,7 +72,7 @@ export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: Te
     {spot('desk', T.desk, near.next === null ? T.deskMax : <>{fill(T.deskNext, { 실력: near.name, n: near.level + 1 })} <em>{left(near)}</em></>, '', undefined, readyStars(s).length > 0)}
     {spot('growth', T.growth, up.to ? <>{fill(T.growthNext, { name: up.to })} <em>{up.rows.filter((r) => r.done).length} / {up.rows.length}</em></> : T.growthTop)}
     {spot('facility', T.facility, unbought ? <>{T[unbought]} <em>{won(items[unbought].price)}</em></> : (Object.keys(items) as FacilityId[]).map((id) => T[`${id}Fx`]).join(' · '))}
-    {spot('money', T.money, <>{money < 0 ? T.moneyShort : T.moneyLeft} <em>{balanceWords(money)}</em></>, money < 0 ? 'to-short' : '', openBank)}
+    {spot('money', T.money, <>{money < 0 ? T.moneyShort : T.moneyLeft} <em>{balanceWords(Math.abs(money))}</em></>, money < 0 ? 'to-short' : '', openBank)}
     {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked', debuted ? undefined : shake)}
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
     <div class="to-foot">

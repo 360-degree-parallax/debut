@@ -2,7 +2,8 @@
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)과 아직 모르는 좋아함 · 싫어함은 보여 주지 않음.
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { enterIntroMusic, memberSituation } from './bgm';
-import { giftBlock, knownOf, profileView, type GiftBlock } from '../core/bonds';
+import { giftBlock, knownOf, profileView } from '../core/bonds';
+import { giftBlockText as BLOCK_TEXT } from './gift-block-text';
 import { Money } from './num';
 import type { GameState } from '../core/model';
 import { R } from '../game';
@@ -13,13 +14,6 @@ import './people.css';
 type Run = (f: (s: GameState) => unknown) => void;
 const GiftScreen = lazyComp(() => import('./desk/Gift').then((m) => m.GiftScreen));
 
-const BLOCK_TEXT: Record<GiftBlock, string> = {
-  '없는 멤버': '지금은 못 줌',
-  '없는 선물': '없는 선물',
-  '오늘 다 씀': '오늘은 이미 선물했다',
-  '며칠 뒤': '얼마 전에 줬다. 며칠 뒤에',
-  잔고: '잔고가 모자람',
-};
 
 /** 수첩 멤버 카드 아래 한 줄: 알아낸 좋아함 · 싫어함(없으면 안 보임). */
 export function KnownLine({ s, id }: { s: GameState; id: string }) {
