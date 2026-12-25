@@ -5,6 +5,7 @@ import { R } from '../game';
 import type { GameState } from '../core/model';
 import { bookOffer, bookSlots, bookedView, replyDrafts, type ReplyDraft, type SlotId } from '../core/post-book';
 import { PT, minutesText, type OfferDetail } from '../core/post';
+import { prepPicks, setPrep, shootView, SP, type ShootView } from '../core/shoot-partner';
 import { signed } from '../core/settle-fmt';
 import { render } from '../text/josa';
 
@@ -28,6 +29,21 @@ export function Gain({ d }: { d: Pick<ReplyDraft, 'money' | 'popularity'> }) {
   </span>;
 }
 
+/** 기획 #371: 지난번에 보낸 사진을 이어 쓰는 준비. 촬영이 시작될 때까지 바꿀 수 있고, 고른 것만으로는 돈도 기록도 바뀌지 않음. */
+function ShootPrep({ s, run, uid, v }: { s: GameState; run: Run; uid: string; v: ShootView }) {
+  if (!v.follow || v.locked) return null;
+  const names = (pick: string) => pick.split('+').map((id) => s.members.find((m) => m.id === id)?.name ?? '').join(' · ');
+  return <article class="mx-card" data-shoot-prep={v.follow}><div class="mx-body">
+    <p class="mx-when">{SP.prep.label}</p>
+    <div class="mx-prep" role="group" aria-label={v.follow === 'pair' ? SP.prep.pair : SP.prep.label}>
+      {v.follow === 'pair' && <small>{SP.prep.pair}</small>}
+      {prepPicks(v.follow).map((p) => <button type="button" key={p} data-prep-pick={p} aria-pressed={v.pick === p} onClick={() => run((x) => setPrep(x, uid, p))}>
+        {v.follow === 'pair' ? names(p) : v.follow === 'solo' ? SP.prep.solo : SP.prep.group}</button>)}
+      {v.follow === 'solo' && <small>{fill(SP.prep.quote, { n: String(v.minutes), 결과: signed(-v.cost) })}</small>}
+    </div>
+  </div></article>;
+}
+
 export interface Flight { uid: string; slot: SlotId; draft: ReplyDraft; step: 'sent' | 'typing' | 'done' }
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -40,6 +56,8 @@ export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState
   const slots = open ? bookSlots(s, R, d.uid) : [];
   const drafts = open && slot ? replyDrafts(s, R, d.uid) : [];
   const name = d.senderName;
+  const shoot = shootView(s, R, d.uid);
+  const body = shoot?.mail ?? d.reason;
 
   const commit = (f: Flight) => {
     if (committed.current) return;
@@ -98,22 +116,25 @@ export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState
         <small>{fill(M.to, { 이름: name })}{flight ? ' · ' + M.now : ''}</small>
         <p>{confirm}</p>
         <p class="mx-when">{[when, minutesText(d.minutes), d.everyone ? PT.detail.everyone : d.who.join(' · ')].filter(Boolean).join(' · ')}</p>
-        {gain && <p class="mx-result"><small>{M.ifWell}</small><Gain d={gain} /></p>}
+        {shoot?.done && <p data-shoot-done>{shoot.done}</p>}
+        {!!shoot?.first.length && <p class="mx-when">{SP.prep.paired} {shoot.first.map((id) => s.members.find((m) => m.id === id)?.name ?? '').join(' · ')}</p>}
+        {gain && !shoot?.done && <p class="mx-result"><small>{M.ifWell}</small><Gain d={gain} /></p>}
         <p class="mx-note">{PT.detail.netNote}</p>
         <button type="button" class="mx-go" onClick={onNext}>{M.next}</button>
       </article>}
+      {done && shoot && <ShootPrep s={s} run={run} uid={d.uid} v={shoot} />}
       <span ref={end} />
     </>;
   }
 
   if (!open) return <><article class="mx-card">{head}
-    <div class="mx-body"><p>{d.reason}</p><p class="mx-state">{(PT.state as Record<string, string>)[d.state]}</p>
+    <div class="mx-body"><p>{body}</p><p class="mx-state">{(PT.state as Record<string, string>)[d.state]}</p>
       <ol class="mx-hist">{d.history.slice(1).map((h, i) => <li key={i}>{h.text}</li>)}</ol></div></article></>;
 
   return <>
     <article class="mx-card">{head}
       <div class="mx-body">
-        <p>{d.reason}</p>
+        <p>{body}</p>
         {meta && <p class="mx-when">{meta}</p>}
         <div class="mx-days" role="group" aria-label={M.days}>
           {[...weeks].map(([week, list]) => <div class="mx-week" key={week} style={{ '--n': list.length }}>
@@ -125,6 +146,7 @@ export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState
         {onFit && <button type="button" data-fit-open onClick={onFit}>{PT.fit.open}</button>}
       </div>
     </article>
+    {shoot && <ShootPrep s={s} run={run} uid={d.uid} v={shoot} />}
     {error && <p class="mx-error" role="alert">{error}</p>}
     {!slot && slots.length > 0 && <p class="mx-hole">{M.pickDay}</p>}
     {drafts.map((x) => <button type="button" key={x.approach} class="mx-draft" data-mx-draft={x.tone} onClick={() => send(x)}>
