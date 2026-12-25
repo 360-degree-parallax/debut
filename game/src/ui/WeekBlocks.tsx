@@ -16,7 +16,7 @@ import {Back,Stage,UI,given,say,type Tag} from './week-lights';
 import DUO from '../../data/duo-practice.json';
 import type {Job} from '../core/studio';
 import {draft,dilemma,firstJoint} from '../core/studio';
-import {missionName} from '../core/mission-flow';
+import {missionName,missionOutlook} from '../core/mission-flow';
 import {bundle,dayJobs,jobName} from '../core/week-grid';
 import {assignmentAt} from '../core/personal-settlement';
 import {isCare} from '../core/care';
@@ -26,6 +26,7 @@ import {previewWeek,evalAverage} from '../core/week-preview';
 import {forecast} from '../core/week-forecast';
 import {todayGoal,memberChips,evalClock} from '../core/today';
 import {points} from '../core/points';
+import {CORE_SKILLS} from '../core/model';
 import {incidentDef,nowAbs} from '../core/incidents';
 import {won} from '../core/ledger';
 import memberColors from '../../data/member-colors.json';
@@ -33,7 +34,7 @@ import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {artOf} from './StudioWeek';
 import {WeekPick} from './WeekPick';
-import {WEEK_PICK_EVENT,takeWeekPick} from './shell-nav';
+import {WEEK_PICK_EVENT,requestShell,takeWeekPick} from './shell-nav';
 import {headline,num} from './week-delta';
 import './week-blocks.css';
 import './week-duo.css';
@@ -41,6 +42,8 @@ import './week-px.css';
 
 /** POST에서 확정한 제안 한 칸을 그 메일로 여는 길(App.tsx가 넣음) */
 export const WeekPost=createContext<((id:string)=>void)|undefined>(undefined);
+/** 월요일 아침처럼 주간표가 곧 HOME일 때: HOME의 「전체 메뉴」가 없으므로 ☰ 안에 넣음 */
+export const WeekHome=createContext(false);
 
 // base './'라 변수 속 url()이 CSS 파일 기준으로 풀리지 않도록 문서 기준 절대 주소로 바꾼다.
 const abs=(u:string)=>typeof document==='undefined'?u:new URL(u,document.baseURI).href;
@@ -70,13 +73,15 @@ const duoCards=(job:Job)=>{
   const keys=[...new Set(bundle(job).flatMap(j=>j.duoSync?[pairKey(j.members[0]!,j.duoSync.with)]:[]))];
   return keys.map(k=>(DUO.art as Record<string,string>)[k]??'T07');
 };
+/** 평가가 쓰는 본업(보컬 · 댄스 · 래핑) 평균 */
+const coreAverage=(m:GameState['members'][number])=>CORE_SKILLS.reduce((a,k)=>a+m.skills[k],0)/CORE_SKILLS.length;
 const pctN=(v:number,t:number)=>t?Math.max(0,Math.min(100,v/t*100)):0;
 
 const closeMenu=(e:Event)=>{const d=(e.currentTarget as HTMLElement).closest('details');if(d)d.open=false};
 
 export function WeekBlocks(p:WeekBlocksProps){
   const {s,w,put}=p;
-  const openPost=useContext(WeekPost);
+  const openPost=useContext(WeekPost),home=useContext(WeekHome);
   const [placed,setPlaced]=useState(-1);
   const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
   const [block,openBlock]=useState(-1);
@@ -128,6 +133,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const marks=popTarget?R.weekBlocks.milestones.filter(m=>m.at<popTarget):[];
   const upcoming=popTarget?marks.find(m=>popNow<m.at&&!s.hand?.milestones?.includes(m.at)):undefined;
   const offerName=(task:string)=>actOf(Object.entries(R.weekBlocks.offers.acts).find(([,t])=>t===task)?.[0]??'')?.name??'';
+  const skillWhen=(clock.skillDebut?'데뷔 평가 ':'월말 평가 ')+clock.skillLeft+'일 남음',popWhen='데뷔 평가 '+clock.popLeft+'일 남음';
   const money=forecast(s,w,R);
   const chips=memberChips(s,R);
   // DEC-197: 하루씩 확정한 이번 주는 읽기 전용. 확정 때 비워 둔 금요일만 넣을 수 있다.
@@ -142,17 +148,22 @@ export function WeekBlocks(p:WeekBlocksProps){
   const at=next>=0?previewBefore(s,w,R,F,BLOCKS[look]!.days[0]):s;
   const near=next>=0?pairsNow.filter(([a,c])=>burstToday(at,R,a,c)).sort((a,b)=>syncOf(at,R,...b)-syncOf(at,R,...a))[0]:undefined;
   const video=videoPairs(at)[0];
-  const note=near?UI.duetNote.map(t=>say(t,{A:given(s,near[0]),B:given(s,near[1])})):video?UI.videoNote.map(t=>say(t,{A:given(s,video[0]!),B:given(s,video[1]!)})):[];
+  // 다 골랐거나 확정한 뒤에는 고를 날이 없으니 그 자리에 이번 주 목표만 둠
+  const note=next<0?[]:near?UI.duetNote.map(t=>say(t,{A:given(s,near[0]),B:given(s,near[1])})):video?UI.videoNote.map(t=>say(t,{A:given(s,video[0]!),B:given(s,video[1]!)})):[];
   const tags=Object.fromEntries(s.members.map(m=>{
     const low=m.state.stamina<R.studio.lowStamina,tired=m.state.stamina<R.studio.tiredStamina,duet=pairsNow.some(x=>x.includes(m.id)&&burstToday(at,R,...x));
     const band=chips.find(c=>c.id===m.id)?.bands.stamina;
-    return [m.id,{sub:low?UI.cond.low:tired?UI.cond.tired:duet?UI.cond.duet:video?.includes(m.id)?UI.cond.video:band==='높음'?UI.cond.ok:UI.cond.mid,tone:tired?'low':duet?'on':undefined} as Tag];
+    return [m.id,{sub:low?UI.cond.low:tired?UI.cond.tired:duet?UI.cond.duet:video?.includes(m.id)?UI.cond.video:band==='높음'?UI.cond.ok:UI.cond.mid,tone:tired?'low':duet?'on':undefined,
+      skill:num(points(coreAverage(m),R))} as Tag];
   }));
   const missionOpen=!locked&&!p.sealed&&!w.plan&&!w.receipts.length&&!!w.mission?.slate.ids.some(i=>!w.mission!.blocked.includes(i));
   const goalName=w.mission?.selected?missionName(w):'';
   const editMission=()=>p.run?.(x=>{if(x.studio?.mission)x.studio.mission.editing=true;else{x.studio=draft(x,R);x.studio.mission!.editing=true}});
-  const goalBar=(cls:string,name:string,value:string,target:string,now:number,after:number,label:string)=><button class={'wkv-goal '+cls} aria-label={label} onClick={()=>setHelp(!help)}>
-    <span>{name} <b>{value}</b>{target&&<s> / {target}</s>}</span><i aria-hidden="true"><i class="after" style={{width:after+'%'}}/><i style={{width:now+'%'}}/></i></button>;
+  // 다 고른 뒤(또는 확정한 뒤)에만 채워지는지 말함
+  const outlook=goalName&&next<0?missionOutlook(s,w,R):undefined;
+  const mission=(more:string)=><><small>{UI.mission}</small><b>{goalName}{more}</b>{outlook&&<em class={'is-'+outlook}>{(desk?UI.outlookShort:UI.outlook)[outlook]}</em>}</>;
+  const goalBar=(cls:string,when:string,name:string,value:string,gain:string,target:string,now:number,after:number,label:string)=><button class={'wkv-goal '+cls} aria-label={label} onClick={()=>setHelp(!help)}>
+    {when&&<small>{when}</small>}<span>{name} <b>{value}</b>{gain&&<em>+{gain}</em>}{target&&<s> / {target}</s>}</span><i aria-hidden="true"><i class="after" style={{width:after+'%'}}/><i style={{width:now+'%'}}/></i></button>;
 
   return <div class="wkd wb wb-overview wkv" style={roomBg()}>
     <Stage s={s} tags={tags} cells/>
@@ -171,9 +182,9 @@ export function WeekBlocks(p:WeekBlocksProps){
         </dialog>
       </>}
       <div class="wkv-goals" role="group" aria-label="이번 주 목표">
-        {showSkill&&goalBar('is-skill','실력',num(skillNow),num(skillTarget),pctN(skillNow,skillTarget),pctN(skillAfter,skillTarget),(clock.skillDebut?'데뷔 평가 ':'월말 평가 ')+clock.skillLeft+'일 남음, 실력 '+num(skillNow)+' 기준 '+num(skillTarget)+', 이번 주 뒤 '+num(skillAfter))}
-        {popTarget!=null&&goalBar('is-pop','인기',popNow.toFixed(1),String(popTarget),pctN(popNow,popTarget||1),pctN(popAfter,popTarget||1),'데뷔 평가 '+clock.popLeft+'일 남음, 인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1))}
-        {!showSkill&&popTarget==null&&goalBar('is-skill','실력',num(skillNow),'',0,0,'실력 '+num(skillNow)+', 이번 주 뒤 '+num(skillAfter))}
+        {showSkill&&goalBar('is-skill',skillWhen,'실력',num(skillNow),skillAfter>skillNow?num(skillAfter-skillNow):'',num(skillTarget),pctN(skillNow,skillTarget),pctN(skillAfter,skillTarget),skillWhen+', 실력 '+num(skillNow)+' 기준 '+num(skillTarget)+', 이번 주 뒤 '+num(skillAfter))}
+        {popTarget!=null&&goalBar('is-pop',popWhen,'인기',popNow.toFixed(1),popAfter-popNow>=.05?(popAfter-popNow).toFixed(1):'',String(popTarget),pctN(popNow,popTarget||1),pctN(popAfter,popTarget||1),popWhen+', 인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1))}
+        {!showSkill&&popTarget==null&&goalBar('is-skill','','실력',num(skillNow),skillAfter>skillNow?num(skillAfter-skillNow):'','',0,0,'실력 '+num(skillNow)+', 이번 주 뒤 '+num(skillAfter))}
       </div>
       {!locked&&<details class="wkd-menu">
         <summary aria-label="일정 메뉴">{p.sealed?'🔒':'☰'}</summary>
@@ -183,12 +194,13 @@ export function WeekBlocks(p:WeekBlocksProps){
           {missionOpen&&p.run&&<button class="wb-ghost" onClick={e=>{closeMenu(e);editMission()}}>{UI.mission}</button>}
           {p.more&&<button class="wb-ghost wb-more" onClick={e=>{closeMenu(e);p.more?.open()}}>{p.more.label}</button>}</>}
           <button class="wb-ghost wb-report" onClick={e=>{closeMenu(e);p.report()}}>{UI.report}</button>
+          {home&&<button class="wb-ghost wb-all" onClick={e=>{closeMenu(e);requestShell('menu')}}>{UI.menu}</button>}
           <p class="wkd-spend">보유 <b class="wkd-money">{won(Math.round(s.company.balance))}</b><br/>예정 지출 <b>{won(money.cost)}</b> · 남는 돈 <b>{won(money.balance)}</b></p>
-          <p class="wkd-spend">{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음{upcoming?<><br/>{offerName(upcoming.task)} 제안까지 인기 {(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1)}</>:null}</p>
+          {upcoming&&<p class="wkd-spend">{offerName(upcoming.task)} 제안까지 인기 {(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1)}</p>}
           {p.notice&&<p class="wkd-spend">주간 목표 · {p.notice}</p>}
         </div>
       </details>}
-      {help&&<p class="wkd-help" role="status">이번 주에 넣은 일정을 평소대로(성공) 마쳤을 때의 값이에요. 밝은 부분이 늘어날 몫이고, 대성공 · 실패면 달라져요.</p>}
+      {help&&<p class="wkd-help" role="status">{UI.goalHelp}</p>}
     </header>
 
     <div class="wkv-bottom">
@@ -235,8 +247,8 @@ export function WeekBlocks(p:WeekBlocksProps){
       <div class={'wkv-side'+(desk?' has-desk':'')}>
         <p>{note.map(t=><span key={t}>{t}</span>)}</p>
         {goalName&&(missionOpen&&p.run
-          ?<button class={'wkv-mission'+(note.length?' is-after':'')} onClick={editMission}><small>{UI.mission}</small><b>{goalName} ›</b></button>
-          :<p class={'wkv-mission'+(note.length?' is-after':'')}><small>{UI.mission}</small><b>{goalName}</b></p>)}
+          ?<button class={'wkv-mission'+(note.length?' is-after':'')} onClick={editMission}>{mission(' ›')}</button>
+          :<p class={'wkv-mission'+(note.length?' is-after':'')}>{mission('')}</p>)}
         {desk&&<DeskStay s={s} run={p.run!}/>}
         {locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(nextPick
           ?<button class="wb-cta wkd-go" data-state="pick" onClick={()=>openBlock(next)}>{say(UI.pickDay,{날:BLOCKS[next]!.label})}</button>

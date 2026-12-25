@@ -6,6 +6,8 @@
 // 방식(STYLE): 0 기본 블록(rules weekBlocks.defaults) · 2 화보 · 동행 제안이 열려 있으면 먼저 · 3 제안 먼저 + 수 · 목은 콘텐츠(라이브 · 숏폼 · 자체 콘텐츠 돌아가며) · 4 콘텐츠만.
 // 요일마다 고르는 방식(DEC-210, 월~금): 5 둘이 위주 · 6 넷이(합동) 위주 · 7 섞기(둘이 · 넷이) · 8 개인 연습(참고) · 9 셋 섞기(둘이 · 개인 · 넷이). 위주 = 네 날. 수요일은 모두 같이 자체 콘텐츠(인기를 같은 조건으로). 듀엣 영상이 열리면 5 · 7은 첫 날에 넣음.
 // 화면(DEC-210)을 따라 하는 세 사람(추천 계산 core/week-recommend): 10 추천대로(「추천으로 채우기」) · 11 대충 고르기(고르기 화면에 처음 놓인 둘이 연습을 그대로 넣기) · 12 콘텐츠 이틀 섞기(둘이 · 콘텐츠 · 넷이 · 콘텐츠 · 둘이, 체력이 낮으면 휴식).
+// FIRST(기본 1): 새 판의 첫 월요일(DAY 0)부터 화면과 같은 길로 첫 주를 하고 이어 감(2026-12-25). FIRST=0이면 옛 방식 — 첫 주를 건너뛰고 7일째부터 처음 실력으로 시작해 첫 월말이 실제보다 어렵게 나옴.
+// WEEK1=1: 주마다 금요일 밤의 실력 · 인기와 이번 주 목표를 채웠는지 남김(첫 네 주).
 // DUMP=파일: 둘째 주 월요일 아침 저장을 남김(화면 캡처용).
 // BEST=1: 5~8의 개인 · 둘이 연습에서 날마다 예상 성장(익숙함 배율까지)이 가장 큰 종목을 고름(개인 · 둘이에 같은 식). 합동은 댄스뿐이라 고를 것이 없음.
 // 모든 방식: 월요일 멤버 상태 띠에 「낮음」이 있으면 금요일 숙소 휴식, 둘 이상이면 수 · 목 자유 시간. 그날이 막히면 그날 블록을 숙소 휴식으로 고쳐 다시 확정.
@@ -24,12 +26,14 @@ if (!OUT) { const {createServer} = await import('vite'); server = await createSe
 const load = async (p) => OUT ? require_(OUT + p.replace(/\.ts$/, '.js')) : server.ssrLoadModule(p);
 try {
 const { act, newStoryGame, R } = await load('/src/game.ts');
-// ROOM=1: 주말을 실제 화면처럼 「매니저의 방」 한 번으로. ROOMXP=old면 DEC-207 전 값
-const ROOM = !!process.env.ROOM;
+const FIRST = process.env.FIRST !== '0';
+// ROOM=1: 주말을 실제 화면처럼 「매니저의 방」 한 번으로(첫 주부터 하면 기본 켬, ROOM=0으로 끔). ROOMXP=old면 DEC-207 전 값
+const ROOM = process.env.ROOM ? process.env.ROOM !== '0' : FIRST;
 // DRILLWK(ROOM=1과 함께): 월말 평가에서 떨어진 주의 토 · 일. old = DEC-231 전(오전 보충 연습 + 오후 연습 맡기기), news = 방에서 소식, practice = 토요일 방에서 보충 연습
 const DRILLWK = process.env.DRILLWK;
 const { drillOn } = await load('/src/core/opening.ts');
-const { roomDay, roomView } = await load('/src/core/weekend-room.ts');
+const { roomDay, roomView, settleRoom } = await load('/src/core/weekend-room.ts');
+const { firstWeekend } = await load('/src/core/first-week08.ts');
 if (process.env.ROOMXP === 'old') R.weekendRoom.xp = { outing: R.weekPlan.outingXp, meeting: R.weekPlan.meetingXp, study: R.weekPlan.studyXp };
 const { scheduleFocus, focusPrompt, resolveFocus, rememberShoot } = await load('/src/core/week-choice.ts');
 const { ensureHand } = await load('/src/core/hand.ts');
@@ -61,6 +65,14 @@ const { growthAmount } = await load('/src/core/effects.ts');
 const { savePracticeFocus, FOCI, FOCUS_SKILL } = await load('/src/core/week-blocks.ts');
 const { duoSplits } = await load('/src/core/duo-practice.ts');
 const { pairKey } = await load('/src/core/model.ts');
+const { enterMain } = await load('/src/game.ts');
+const { beginTutorialB } = await load('/src/core/tutorial-b.ts');
+const { tutPick } = await load('/src/core/tutscene.ts');
+const { seedFirstDuo, syncLights, lightsView, markLitSeen } = await load('/src/core/first-week-lights.ts');
+const { advanceBye, answerStay, byeScenes, finishBye, startBye } = await load('/src/core/friday-bye.ts');
+const { finalChapter, finishChapter } = await load('/src/ui/FinalChapter.ts');
+const { todayGoal } = await load('/src/core/today.ts');
+const { weeklyProgress } = await load('/src/core/studio.ts');
 const BEST = process.env.BEST === '1';
 const { recommendWeek, dayStart } = await load('/src/core/week-recommend.ts');
 const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content' };
@@ -81,7 +93,8 @@ const { board } = await load('/src/core/week-ac.ts');
 const { bundle } = await load('/src/core/week-grid.ts');
 const { openTasks, reviewPlan, reviewDraft, privateDraft } = await load('/src/core/feed.ts');
 // DAILY=1이면 화면의 「하루씩」 길(DEC-197): 확정 뒤 하루 마감 직전에서 멈추고 nextDay로 넘김. 사건은 화면에서 답할 수 있는 때에만 답함.
-const DAILY = process.env.DAILY === '1';
+// 첫 주부터 하면(FIRST) 지금 화면과 같게 기본 켬, DAILY=0으로 끔
+const DAILY = process.env.DAILY ? process.env.DAILY === '1' : FIRST;
 const style = Number(styleArg), N = Number(nArg), UNTIL = Number(untilArg || 470);
 const POLICY = process.env.POLICY ?? 'player'; // player(기본: 기사는 안 덮음 · 검수함) · random(year-sim처럼 덮기도 무작위 · 검수함) · first(2026-12-18 첫 판 정책: 늘 첫 선택지 · 검수 안 함)
 if (offerArg !== undefined) R.weekBlocks.fromDay.offer = Number(offerArg);
@@ -97,9 +110,20 @@ const snap = (s) => ({ day: s.day, money: s.company?.balance ?? null, pop: s.gro
     st: { stamina: m.state?.stamina, mental: m.state?.mental, motivation: m.state?.motivation }, rel: s.rel?.mgr?.[m.id] ? { chemi: s.rel.mgr[m.id].chemi, rapport: s.rel.mgr[m.id].rapport, guard: s.rel.mgr[m.id].guard } : null })) });
 function run(seed) {
   let s = newStoryGame(seed);
-  act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, '테스트'); act.t4.done(s, false);
-  s.day = 7; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning';
-  s.calendar = { comebacks: [], day0Weekday: 0 }; s.firstWeek08 = { personal: [] };
+  if (FIRST) {
+    // 첫날 소개를 마치고 첫 월요일 편성 앞(tests/week1.ts monday와 같은 길)
+    act.tut.nameManager(s, '매니저'); act.tut.gender(s, 'f'); act.tut.choose(s, 'd1.pro-b', 'nerve'); act.tut.finishPrologue(s);
+    beginTutorialB(s, F); act.t4.next(s);
+    for (const id of ['d1.door', 'd1.call', 'd1.call-b', 'd1.meet']) act.tut.done(s, id);
+    act.t4.nameGroup(s, '테스트');
+    act.tut.done(s, 'd1.name'); act.tut.done(s, 'd1.named');
+    act.tut.choose(s, 'd1.first-practice', 'yes'); act.tut.done(s, 'd1.first-practice'); act.tut.done(s, 'd1.night');
+    s = enterMain(s);
+  } else {
+    act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, '테스트'); act.t4.done(s, false);
+    s.day = 7; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning';
+    s.calendar = { comebacks: [], day0Weekday: 0 }; s.firstWeek08 = { personal: [] };
+  }
   const out = { seed, style, error: null, evals: [], snaps: [], debutDay: null, weeks: 0, stops: {}, blocks: {}, jobs: {}, fieldM1: 0, weekendDays: 0 };
   // 사건 답: year-sim(debut-sim answer)처럼 열린 선택지 중 무작위(판마다 같은 난수). POLICY=first면 옛 정책(늘 첫 선택지 — 기사는 늘 300만 들여 덮음).
   let rs = (seed * 2654435761) % 2147483647 || 1;
@@ -125,7 +149,33 @@ function run(seed) {
       out.reviews = (out.reviews ?? 0) + 1;
     }
   };
+  /** 첫 두 달의 이야기 장면 · 불 켜기 · 금요일 퇴근길(FIRST). 장면 답은 늘 첫 선택지 */
+  const scenes = () => {
+    if (!FIRST) return;
+    syncLights(s, R);
+    if (lightsView(s, R)?.kind === 'lit') markLitSeen(s);
+    for (let k = 0, v; k < 30 && (v = tutPick(s, R, s.phase === 'night' ? 'night' : 'morning') ?? tutPick(s, R, 'report')); k++) {
+      if (v.choice && !v.choice.picked) act.tut.choose(s, v.id, v.choice.options[0].id);
+      act.tut.done(s, v.id);
+      out.scenes = (out.scenes ?? 0) + 1;
+    }
+    for (let k = 0, c; k < 12 && (c = finalChapter(s)); k++) finishChapter(s, c.key, c.options ? 0 : undefined);
+    if (s.chat?.threads.some((t) => t.id === 'fw.junhee' && t.status === 'wait')) act.chat.decline(s);
+  };
+  /** 금요일 퇴근길(화면 FridayBye). 묻는 장면은 첫 답 */
+  const walkBye = () => {
+    if (!FIRST || s.day % 7 !== 4 || s.phase !== 'night') return;
+    if (s.fridayBye?.week !== Math.floor(s.day / 7) && !startBye(s, R)) return;
+    for (let k = 0; k < 20 && s.fridayBye.at < byeScenes(s.fridayBye).length - 1; k++) {
+      const b = s.fridayBye;
+      if (byeScenes(b)[b.at].kind === 'stay') answerStay(s, R, 0);
+      advanceBye(s, b.at);
+    }
+    finishBye(s);
+    out.byes = (out.byes ?? 0) + 1;
+  };
   const housekeeping = () => {
+    scenes();
     // 검증용 선택 정책. 결과 화면도 실제 명령으로 닫아 다음 날로 넘긴다.
     if (currentField(s)) chooseField(s, s.day, 'learn');
     const response = currentResponse(s);
@@ -190,6 +240,7 @@ function run(seed) {
     if (!personalDay(x) && !dueReviews(x).length && x.studio?.mission) { const e = openStory(x, R); if (e?.options) answerStory(x, e.id, e.source, (seed + x.day) % 2); }
     rememberShoot(x);
     if (x.day % 28 === 27 || x.day === 83) out.snaps.push(snap(x));
+    if (process.env.WEEK1 && x.day < 28 && x.day % 7 === 4) (out.fri ??= []).push({ day: x.day, avg: Math.round(todayGoal(x, R).avg * 10) / 10, pop: Math.round(x.group.popularity * 10) / 10, goal: x.studio?.mission?.selected, ok: x.studio ? weeklyProgress(x.studio).reached : null });
   };
 
   // 데뷔 준비 회의(데뷔곡 · 역할 · 콘셉트 · 그룹명 투표): year-balance-sim의 균형 전략과 같은 답. 옛 하루 길 시뮬은 이 회의를 안 풀었음.
@@ -253,7 +304,7 @@ function run(seed) {
         act.finishAll(x);
       }
     },
-    endDay: (x) => { night(x); act.endDay(x); return true; },
+    endDay: (x) => { walkBye(); night(x); act.endDay(x); return true; },
   };
   const debuted = () => s.company?.debutDay != null || s.phase === 'debut' || s.mode === 'activity';
   const planWeek = () => {
@@ -261,6 +312,7 @@ function run(seed) {
     const m = s.studio?.mission;
     if (m && SCREEN[style]) { const id = !m.selected && recommendMission(s, s.studio, R); if (id) chooseMission(s, id, R); finishIntro(s.studio); }
     else if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
+    if (s.day === 0) seedFirstDuo(s, R); // 첫 월요일 화면이 미리 넣어 두는 수요일 둘이 연습
     const base = draft(s, R);
     let w = base;
     const daily = DAILY_PLAN[style];
@@ -361,6 +413,21 @@ function run(seed) {
         s.hand.slots = { am: { type: 'fixed', task: R.opening.drill.task, approach: R.opening.drill.approach, members: s.members.slice(0, 4).map((m) => m.id), time: R.opening.drill.time, label: '보충 연습', drill: true }, pm: null };
         if (!act.hand.start(s)) throw Error('drill weekend ' + s.day);
         hooks.finish(s); night(s); act.endDay(s);
+        continue;
+      }
+      if (FIRST && firstWeekend(s)) {
+        // 첫 주말: 방 · 원고 칸(점심 · 정기권)을 화면과 같은 순서로. 하루 업무는 없음
+        out.weekendDays++;
+        const day = s.day;
+        act.weekendRoom.open(s);
+        act.weekendRoom.go(s);
+        const v = roomView(s);
+        if (v?.a && !v.now.gain && v.now.stage === 'scene') act.weekendRoom.answer(s, v.answers.length ? 0 : -1);
+        if (s.weekendRoom?.now) s.weekendRoom.now.stage = 'night';
+        for (let k = 0; k < 4; k++) { scenes(); settleRoom(s, R); }
+        act.endDay(s);
+        if (s.day === day) { housekeeping(); s.phase = 'night'; act.endDay(s); }
+        if (s.day === day) throw Error('first weekend ' + day + ' ' + s.phase);
         continue;
       }
       if (ROOM && roomDay(s, R)) {

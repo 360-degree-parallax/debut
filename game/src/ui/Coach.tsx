@@ -12,7 +12,7 @@ import { NpcFace } from './Npc';
 import './coach.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string; /** 말풍선을 이 요소 바로 위(그 왼쪽 끝)에 둠 */ over?: string; /** 눌러도 닫지 않는 곳(거쳐 가는 길) */ keep?: boolean };
+type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string; /** 말풍선을 이 요소 바로 위(그 왼쪽 끝)에 둠 */ over?: string; /** 누를 곳보다 넓게 밝힐 자리. 말풍선은 그 왼쪽 */ area?: string; /** 눌러도 닫지 않는 곳(거쳐 가는 길) */ keep?: boolean };
 interface Pos { cand: Cand; stage: string; x: number; y: number; w: number; h: number; vw: number; vh: number }
 
 const PAD = 6;
@@ -26,7 +26,8 @@ function measure(stage: string, cands: Cand[]): { pos: Pos; el: HTMLElement } | 
     if (!(cand.requires ?? []).every((q) => visible(document.querySelector(q)))) continue;
     const el = document.querySelector(cand.target);
     if (!visible(el)) continue;
-    const r = el.getBoundingClientRect();
+    const wide = cand.area ? document.querySelector(cand.area) : null;
+    const r = (visible(wide) ? wide : el).getBoundingClientRect();
     if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) { el.scrollIntoView({ block: 'center', inline: 'nearest' }); continue; } // 화면 밖이면 끌어 오고 다음 프레임에 다시 잼
     const x = Math.max(0, Math.round(r.left)), y = Math.max(0, Math.round(r.top));
     const w = Math.min(vw, Math.round(r.right)) - x, h = Math.min(vh, Math.round(r.bottom)) - y;
@@ -44,7 +45,7 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
 /** 첫 주 배우기의 밝히기(DEC-214): 막지 않고, 아무 데나 누르면 닫힘(누른 것은 그대로 눌림). */
 export function LightsCoach({ s, run }: { s: GameState; run: Run }) {
   const c = lightsCoach(s);
-  const step = c && { id: `lights-${c.day}`, cands: [c, ...c.way2].map((x, i) => ({ id: `lights-${i}`, target: x.target, text: x.text, over: x.over, requires: x.requires, keep: x.way, guide: x.guide as CoachGuide })) };
+  const step = c && { id: `lights-${c.day}`, cands: [c, ...c.way2].map((x, i) => ({ id: `lights-${i}`, target: x.target, text: x.text, over: x.over, area: x.area, requires: x.requires, keep: x.way, guide: x.guide as CoachGuide })) };
   return <CoachMark step={step} soft onClose={() => run(dismissLightsCoach)} />;
 }
 
@@ -138,7 +139,9 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
   const tail = Math.max(18, Math.min(bw - 18, hx + hw / 2 - left));
   // over: 대화 글을 가리지 않게 다른 요소(사진 아래 이름) 위에 둠
   const over = cand.over ? document.querySelector(cand.over)?.getBoundingClientRect() : undefined;
-  const bstyle = over ? { left: `${Math.max(8, over.left)}px`, width: `${Math.max(200, x - Math.max(8, over.left) - gap - 8)}px`, bottom: `${vh - over.top + 6}px` } as Record<string, string> : { left: `${left}px`, width: `${bw}px`, maxHeight: `${room}px`, '--tail': `${tail}px`, ...(down ? { top: `${hy + hh + gap}px` } : { bottom: `${vh - hy + gap}px` }) } as Record<string, string>;
+  // area: 밝힌 칸 왼쪽에 나란히(목표 칸 · 멤버 얼굴을 가리지 않게). 왼쪽이 좁으면 원래 자리
+  const side = !!cand.area && hx - gap - 12 >= 220;
+  const bstyle = side ? { right: `${vw - hx + gap}px`, width: `${Math.min(340, hx - gap - 12)}px`, bottom: `${vh - hy - hh}px` } as Record<string, string> : over ? { left: `${Math.max(8, over.left)}px`, width: `${Math.max(200, x - Math.max(8, over.left) - gap - 8)}px`, bottom: `${vh - over.top + 6}px` } as Record<string, string> : { left: `${left}px`, width: `${bw}px`, maxHeight: `${room}px`, '--tail': `${tail}px`, ...(down ? { top: `${hy + hh + gap}px` } : { bottom: `${vh - hy + gap}px` }) } as Record<string, string>;
   const text = soft ? cand.text : cand.text === 'confirm' && elRef.current?.closest('.wf-cards[data-auto-pick="yes"]')
     ? COACH.autoConfirm : coachText(cand.text as CoachKey);
   const block = (k: string, t: number, l: number, ww: number, hhh: number) => (
@@ -148,7 +151,7 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
     <div class={soft ? 'coach soft' : 'coach'} data-stage={step.id} data-cand={cand.id} data-target={cand.target}>
       {!soft && [block('t', 0, 0, vw, y), block('b', y + h, 0, vw, vh - (y + h)), block('l', y, 0, x, h), block('r', y, x + w, vw - (x + w), h)]}
       <div class="coach-hole" style={{ top: `${hy}px`, left: `${hx}px`, width: `${hw}px`, height: `${hh}px` }} />
-      <div ref={bubbleRef} class={`coach-bubble ${over ? 'over' : down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
+      <div ref={bubbleRef} class={`coach-bubble ${side ? 'side' : over ? 'over' : down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
         <span class="coach-face" aria-hidden="true">{/^T\d/.test(cand.guide) ? <img src={portraitUrl(faceArt(cand.guide))} width={48} height={48} alt="" /> : <NpcFace who={cand.guide} size={48} />}</span>
         <p class="coach-text">{coachParts(text).map((p, i) => (p.em ? <b key={i} class="coach-em">{p.t}</b> : p.t))}</p>
         {!soft && <button ref={skipRef} type="button" class="coach-skip" onClick={onClose}>{COACH.skip}</button>}

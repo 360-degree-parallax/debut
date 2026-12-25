@@ -35,6 +35,7 @@ import {useHomeChips,urgentLine} from './home-chips';
 import {UrgentChip,urgentSay} from './urgent-say';
 import URGENT from '../../data/home-a.json';
 import {Studio} from './Studio';
+import {WeekHome} from './WeekBlocks';
 import {PickHead,FaceCrop} from './DayParts';
 import {WordReview} from './pulse/WordReview';
 import {WeekReaction,weekReactionReady} from './pulse/WeekReaction';
@@ -73,7 +74,7 @@ function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
 // ── 월요일 ──────────────────────────────────────────────
 /** DEC-210: 월요일은 네 장 고르기 대신 하루씩 고르는 일주일 화면(주간표)에서 시작한다. */
 export function MondayWeek({s,run}:{s:GameState;run:Run}){
-  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><div class="hm-detail-body"><Studio s={s} run={run}/></div></div></div>;
+  return <div class="home-a df-week" data-home="a"><div class="hm-detail" data-home-detail><div class="hm-detail-body"><WeekHome.Provider value={true}><Studio s={s} run={run}/></WeekHome.Provider></div></div></div>;
 }
 
 // ── 하루 ────────────────────────────────────────────────

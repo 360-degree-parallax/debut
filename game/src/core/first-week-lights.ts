@@ -8,6 +8,8 @@ import { assignBlock } from './week-blocks';
 import { dayJobs } from './week-grid';
 import { draft } from './studio';
 import { dailyWeek } from './day-flow';
+import { missionName } from './mission-flow';
+import { render } from '../text/josa';
 import { hasBlocking } from './incidents';
 import { acquire } from './gallery';
 import { absNow, liveCall, ringing } from './chat';
@@ -121,7 +123,11 @@ export function claimLights(s: GameState, R: Rules): number {
   return fans;
 }
 
-export interface CoachSpot { target: string; guide: string; text: string; over?: string; requires?: string[]; /** 거쳐 가는 곳: 눌러도 밝히기를 닫지 않음 */ way?: boolean }
+export interface CoachSpot { target: string; guide: string; text: string; over?: string; /** 밝힐 자리가 누를 곳보다 넓을 때(목표 칸 + 단추). 말풍선은 이 자리 왼쪽에 둠 */ area?: string; requires?: string[]; /** 거쳐 가는 곳: 눌러도 밝히기를 닫지 않음 */ way?: boolean }
+
+/** 월요일 말풍선: 이번 주 목표가 정해져 있으면 그 이름부터 말함(M1.1) */
+const goalText = (s: GameState, c: CoachSpot & { goalText?: string }) => c.goalText && s.studio?.mission?.selected
+  ? render(c.goalText, { target: missionName(s.studio) }) ?? c.text : c.text;
 
 /** 눌러야 할 곳만 밝히기(월 일정 · 화 LINK · 목 PULSE). 강제가 아니라서 다른 데를 누르면 그날은 다시 안 뜸. way = 하루 화면에서 그곳까지 가는 길 */
 export function lightsCoach(s: GameState): (CoachSpot & { day: number; way2: CoachSpot[] }) | null {
@@ -132,7 +138,7 @@ export function lightsCoach(s: GameState): (CoachSpot & { day: number; way2: Coa
   if (d.done === 'link' && (hasBlocking(s) || s.chat?.threads.find((t) => t.id === LINK_THREAD)?.status !== 'wait')) return null;
   const c = d.coach as unknown as CoachSpot & { path?: { target: string; text: string }[] };
   const guide = d.member; // 그날 불이 켜지는 멤버 얼굴
-  return { day: d.day, target: c.target, over: c.over, requires: c.requires, text: c.text, guide, way2: (c.path ?? []).map((p) => ({ ...p, guide, way: true })) };
+  return { day: d.day, target: c.target, over: c.over, area: c.area, requires: c.requires, text: goalText(s, c), guide, way2: (c.path ?? []).map((p) => ({ ...p, guide, way: true })) };
 }
 export function dismissLightsCoach(s: GameState): void {
   const L = state(s);

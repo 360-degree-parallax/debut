@@ -132,6 +132,13 @@ async function checkGap(page,tag){
  await half();
  await pick.locator('.wkd-put .wb-cta').click();
  await root.locator('.wkd-go[data-state=start]:enabled').waitFor();
+ // 다 채우면 이번 주 목표가 채워지는지 한 줄(촬영 결과에 달린 합동 영상만 말하지 않음). 추천은 목표를 채우도록 짬
+ const goal=root.locator('.wkv-mission');
+ if(await goal.count()&&!/합동 영상/.test(await goal.innerText())){
+  assert.match(await goal.locator('em').innerText(),/채워져요|채웠어요/,tag+' goal outlook');
+  await whole(goal,tag+' goal outlook text');
+  await apart(root.locator('.wl-stage .wl-tag, .wkv-mission, .wkd-go'),tag+' goal box');
+ }
 }
 /** 화면 안 · 탭 위에 있고, 가운데를 누르면 자기 자신이 눌리는지(다른 것에 가리지 않음) */
 async function reachable(locator,label,min=44){
@@ -156,6 +163,12 @@ async function apart(locator,label){
   assert.ok(Math.min(a.r,c.r)-Math.max(a.x,c.x)<=1||Math.min(a.b,c.b)-Math.max(a.y,c.y)<=1,label+': overlap '+i+'/'+j+' '+JSON.stringify([a,c]));
  }
 }
+/** 글이 칸 밖으로 넘치거나 화면 밖으로 나가지 않는지 */
+async function whole(locator,label){
+ const bad=await locator.evaluateAll(els=>els.filter(e=>e.getClientRects().length).flatMap(e=>{const b=e.getBoundingClientRect();
+  return e.scrollWidth>e.clientWidth+1||b.top<0||b.left<0||b.right>innerWidth+1?[e.textContent+' '+JSON.stringify([b.x,b.y,b.width,e.scrollWidth])]:[]}));
+ assert.deepEqual(bad,[],label);
+}
 async function checkWeek(page,tag){
  const root=page.locator('.wkd.wb-overview:visible');
  assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),5);
@@ -165,6 +178,10 @@ async function checkWeek(page,tag){
  assert.ok(await root.locator('.wkd-money').isVisible(),tag+' money');
  await root.locator('.wkd-menu summary').click();
  assert.ok(await root.locator('.wkv-goals .wkv-goal').count()>=1,tag+' goal');
+ // M1.1: 어느 평가가 며칠 남았는지 눈에 보이고, 막대 · 제목 · 메뉴가 서로 겹치거나 화면 위에서 잘리지 않음
+ for(const goal of await root.locator('.wkv-goal').all())assert.match(await goal.locator('small').innerText(),/평가 \d+일 남음/,tag+' goal name');
+ await apart(root.locator('.wkd-head h2, .wkv-goal, .wkd-menu summary'),tag+' head');
+ await whole(root.locator('.wkv-goal small, .wkv-goal span, .wkv-mission'),tag+' goal text');
  const weekdays=root.locator('.wkd-card[data-block]');
  assert.equal(await weekdays.count(),5,tag+' five weekdays');
  assert.deepEqual(await weekdays.evaluateAll(els=>els.map(e=>e.getAttribute('data-day'))),['0','1','2','3','4'],tag+' 월~금 order');

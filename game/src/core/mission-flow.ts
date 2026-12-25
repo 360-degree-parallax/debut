@@ -3,7 +3,7 @@ import type {Rules} from './config';
 import {programsFor} from './hand';
 import {taskDef,forcedApproach} from './tasks';
 import {debtStage} from './pressure-state';
-import {timetable} from './week-grid';
+import {bundle,dayJobs,timetable} from './week-grid';
 
 import {personalDay} from './week-plan';
 import {draft,available,issue,proposals,weeklyProgress,routine,solo,rest,ST,type Job,type StudioState} from './studio';
@@ -30,6 +30,19 @@ export function missionHint(w:StudioState){
   const n=distinct?new Set(w.receipts.filter(r=>r.task===distinct).map(r=>r.day)).size:
     m.id==='listen'?new Set(w.receipts.filter(r=>r.task==='care_talk'&&r.approach==='listen').flatMap(r=>r.members)).size:null;
   return displayMission(m,w.mission).condition+(n===null?'':' · '+n+'/2');
+}
+
+/** 지금 짠 일정을 그대로 마치면 이번 주 목표가 채워지는지. 따로 판정하지 않고, 남은 일정을 마친 기록으로 넣어 실제 판정(weeklyProgress)에 물어본다.
+ * 촬영 결과에 따라 갈리는 합동 영상은 미리 말하지 않음(undefined). 아직 안 고른 날은 없는 것으로 봄. */
+export function missionOutlook(s:GameState,w:StudioState,R:Rules):'done'|'will'|'short'|undefined{
+  const m=currentMission(w);
+  if(!m)return;
+  if(weeklyProgress(w).reached)return 'done';
+  if(m.id==='group-video')return;
+  const ran=s.phase==='night'||w.receipts.some(r=>r.day===s.day);
+  const ahead=[0,1,2,3,4].filter(d=>{const day=w.week*7+d;return day>s.day||day===s.day&&!ran}).flatMap(d=>
+    timetable(dayJobs(w,d),R).flatMap(({job})=>bundle(job)).map(j=>({day:w.week*7+d,task:j.task,approach:j.approach,members:j.members,note:''})));
+  return weeklyProgress({...w,receipts:[...w.receipts,...ahead] as StudioState['receipts']}).reached?'will':'short';
 }
 
 export function missionPending(w:StudioState){

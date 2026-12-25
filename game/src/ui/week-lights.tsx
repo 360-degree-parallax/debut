@@ -38,7 +38,7 @@ export function places(s:GameState){
   const order=painted?ART_ORDER:ids;
   return {painted,rows:order.map((id,i)=>({id,x:painted?ART_X[i]!:993/(order.length+1)*(i+1)}))};
 }
-export interface Tag{sub:ComponentChildren;tone?:'on'|'low';picked?:boolean}
+export interface Tag{sub:ComponentChildren;/** 본업 평균(표시 점수). 일주일 보기에서만 이름 옆에 적고, 컨디션 숫자는 아랫줄로 */skill?:string;tone?:'on'|'low';picked?:boolean}
 export function Stage({s,tags,onFace,cells,children}:{s:GameState;tags:Record<string,Tag>;onFace?:(id:string)=>void;/** 이름표에 컨디션 칸(일주일 보기) */cells?:boolean;children?:ComponentChildren}){
   const {painted,rows}=places(s);
   // 새 그림이 한 명이라도 있으면 단체 그림 대신 연습실 + 한 명씩 세움
@@ -51,7 +51,7 @@ export function Stage({s,tags,onFace,cells,children}:{s:GameState;tags:Record<st
     {(apart||!painted)&&rows.map(r=>!stood(r.id)&&<span key={r.id} class="wl-solo" style={{'--x':r.x}}><Face id={r.id}/></span>)}
     {children}
     {rows.map(r=>{const m=s.members.find(x=>x.id===r.id)!,t=tags[r.id],p=Math.round(m.state.stamina);
-      const body=<><PxFace id={r.id} on={t?.picked}/><span class="wl-txt"><b>{m.name.slice(1)}</b><i class="wl-num">{p}</i><small>{t?.sub}</small>{cells&&<PxCells v={p/100} n={10} w={4} h={3} low={p<LOW_SHOW} color={colorOf(r.id)}/>}</span></>;
+      const body=<><PxFace id={r.id} on={t?.picked}/><span class="wl-txt"><b>{m.name.slice(1)}</b>{t?.skill?<><i class="wl-num wl-skill"><s>{UI.skill}</s>{t.skill}</i><small>{t.sub}<i>{p}</i></small></>:<><i class="wl-num">{p}</i><small>{t?.sub}</small></>}{cells&&<PxCells v={p/100} n={10} w={4} h={3} low={p<LOW_SHOW} color={colorOf(r.id)}/>}</span></>;
       const cls='wl-tag'+(cells?' has-cells':'')+(p<LOW_SHOW?' is-tired':'')+(t?.tone?' is-'+t.tone:'')+(t?.picked?' is-picked':'');
       const style={'--x':r.x,'--c':colorOf(r.id)};
       return onFace?<button key={r.id} class={cls} style={style} data-member={r.id} aria-pressed={!!t?.picked} aria-label={m.name} onClick={()=>onFace(r.id)}>{body}</button>

@@ -15,6 +15,13 @@
 .wl-txt{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;column-gap:8px;line-height:1.2}
 .wl-txt>b,.wl-txt>small{grid-column:1}
 .wl-txt>small{grid-column:1/-1}
+.wl-skill{font-size:15px}
+.wl-skill s{margin-right:4px;font-size:12px;font-weight:500;text-decoration:none;color:#d6cbea}
+.wl-txt>small:has(i){display:flex;justify-content:space-between;gap:8px}
+.wl-txt>small>i{font-style:normal;color:#fff}
+.wrap.app .wkd .wl-tag.is-tired .wl-skill{color:#fff}
+.wl-tag.is-tired .wl-txt>small>i{color:#ffb3b3}
+@container wkd (max-width:640px){.wl-skill s{display:none}}
 .wl-num{grid-column:2;grid-row:1;justify-self:end;font-style:normal;font-weight:var(--px-w-strong);font-size:14px;color:#fff}
 .wl-txt>.px-cells{grid-column:1/-1;width:106px;height:12px;margin-top:2px}
 .wrap.app .wkd .wl-tag .wl-txt>b,.wkd .wl-tag .wl-txt>b{color:color-mix(in srgb,var(--c) 55%,#fff)}
@@ -28,6 +35,14 @@
 .wkd h2{font-weight:var(--px-w-strong)!important;text-shadow:var(--px-ui-shadow)}
 .wrap.app .wkd .wkv-goal{font-weight:var(--px-w-strong)}
 .wkv-goal b{font-size:15px;font-weight:var(--px-w-strong)}
+/* 평가 이름과 남은 날 · 지금 값 + 이번 주에 늘어날 몫 / 기준 · 막대(M1.1) */
+.wrap.app .wkd .wkv-goal{min-width:max-content;height:48px;gap:2px}
+.wkd .wkv-goal small{display:block;margin:0;font-size:12px;line-height:14px;font-weight:500;color:#d5c9ea}
+.wkd .wkv-goal span{display:block;line-height:17px}
+.wkd .wkv-goal:has(small)>i{height:6px}
+.wkd .wkv-goal b{margin-left:4px;color:#fff}
+.wkd .wkv-goal.is-pop b{color:#fff}
+.wkd .wkv-goal em{margin-left:4px;font-style:normal;font-size:13px;font-weight:var(--px-w-strong);color:var(--fl-mint)}
 .wkv-goal>i{height:8px;border-radius:0;background:#2c2150;
   -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(100%/14 - 2px),#0000 0 calc(100%/14));mask-image:repeating-linear-gradient(90deg,#000 0 calc(100%/14 - 2px),#0000 0 calc(100%/14))}
 .wkv-goal>i>i,.wkv-goal.is-pop>i>i{border-radius:0;background:linear-gradient(#b48aff 75%,#7142ca 75%)}
@@ -58,6 +73,25 @@
 /* 이번 주 목표 칸 */
 .wrap.app .wkd .wkv-mission,.wkd .wkv-mission{border-radius:var(--panel-r);border:var(--panel-line) solid var(--wkp-edge);box-shadow:none;background:#160e2ef2;clip-path:var(--panel-clip)}
 .wrap.app .wkd .wkv-mission:focus-visible{outline-offset:-4px}
+/* 머리 줄: 세 줄(평가 · 값 · 막대)이 화면 맨 위에 붙지 않게 조금 높임. 사람 그림 자리는 그대로 */
+.wkd.wkv>.wkd-head,.wrap.app .wkd.wkv>.wkd-head{height:50px}
+.wrap.app .wkd.wkv .wkd-help{top:50px;padding:7px 12px;line-height:1.45}
+/* 채워지는지 한 줄: 이름 아래 둘째 줄 */
+/* 누르는 곳 44px 이상. 상태 줄이 생겨도 높이가 안 바뀌게 같은 값 */
+.wrap.app .wkd .wkv-mission:not(:has(em)),.wkd .wkv-mission:not(:has(em)){min-height:46px;align-items:center}
+.wrap.app .wkd .wkv-mission:has(em),.wkd .wkv-mission:has(em){flex-wrap:wrap;align-content:center;row-gap:1px;min-height:46px;line-height:1.3}
+.wkv-mission em{flex:0 0 100%;font-style:normal;font-size:13px;font-weight:var(--px-w-strong);color:var(--fl-mint);white-space:nowrap}
+.wkv-mission em.is-short{color:#ffc4f0}
+/* 확정한 표(단추가 둘): 이름과 상태를 한 줄로 */
+.wrap.app .wkd .has-desk>.wkv-mission:has(em),.wkd .has-desk>.wkv-mission:has(em){flex-wrap:nowrap;min-height:0;padding:0 2px}
+.has-desk>.wkv-mission:has(em) small{display:none}
+.has-desk>.wkv-mission em{flex:none}
+/* 작은 폰: 폭이 좁아 이름표를 빼고 목표 이름과 상태만 */
+@container wkd (max-width:760px){
+  .wrap.app .wkd .wkv-mission:has(em),.wkd .wkv-mission:has(em){flex-wrap:nowrap;padding:0 4px}
+  .wkv-mission:has(em) small{display:none}
+  .wkv-mission em{flex:none;font-size:12.5px;letter-spacing:-.03em}
+}
 
 /* 탭 */
 .wrap.app .wkd .wkd-tabs button{font-weight:var(--px-w-strong);text-shadow:var(--px-ui-shadow)}
