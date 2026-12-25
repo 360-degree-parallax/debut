@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Claude · 구매 화면 「다음 주에도 나오세요?」([DEC-330](06-decisions/decision-log.md))와 월말 평가 결과 한 사람의 얼굴([DEC-332](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 무료 구간을 8주차 둘째 월말 평가까지로([DEC-359](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · LINK 사진을 고른 원화로([DEC-358](06-decisions/decision-log.md)), 며칠 만에 돌아오면 온 연락의 LINK 방에서 시작([DEC-310](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 11일째 밤 단톡도 LINK 단톡방에서([DEC-355](06-decisions/decision-log.md)). 합계는 그대로.

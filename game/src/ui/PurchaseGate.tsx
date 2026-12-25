@@ -3,14 +3,14 @@ import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { holdForBirthday } from './birthday-gate';
 import { turnPage } from './chapter';
-import { closeBlocked, fromPreview, isBlocked, onBlocked, tryStartDay } from './edition-store';
+import { closeBlocked, isBlocked, onBlocked, tryStartDay } from './edition-store';
 import { Purchase } from './Purchase';
 
 /** 하루를 못 시작해 막혔을 때(edition-store의 신호) 화면 위에 뜨는 구매 화면. */
 export function PurchaseGate({ s }: { s: GameState }) {
   const [, set] = useState(0);
   useEffect(() => onBlocked(() => set((n) => n + 1)), []);
-  return isBlocked() ? <Purchase s={s} preview={fromPreview()} onClose={closeBlocked} /> : null;
+  return isBlocked() ? <Purchase s={s} onClose={closeBlocked} /> : null;
 }
 
 /** 하루를 시작하는 단추가 부름: 시작해도 되면 f를 돌리고, 아니면 구매 화면. s.day + 1 = 시작할 날. */

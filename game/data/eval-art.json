@@ -1,0 +1,25 @@
+{
+  "_todo": "월말 평가 결과 화면의 그림 표(07-ideation/eval-result). solo = 4인 그림이 오기 전까지의 임시 1인 그림. face = 얼굴 가운데 [가로, 세로] 비율. four 파일을 넣으면 그 결과만 4인 그림으로 바뀜",
+  "four": {
+    "pass": { "src": "art/story/eval-pass.webp", "w": 1216, "h": 832 },
+    "fail": { "src": "art/story/eval-fail.webp", "w": 1216, "h": 832 }
+  },
+  "solo": {
+    "T01": {
+      "pass": { "src": "activity-cards/T02.webp", "w": 612, "h": 408, "face": [0.5, 0.34] },
+      "fail": { "src": "activity-cards/S03.webp", "w": 753, "h": 502, "face": [0.47, 0.42] }
+    },
+    "T02": {
+      "pass": { "src": "art/story/settle-T02.webp", "w": 1216, "h": 832, "face": [0.49, 0.28] },
+      "fail": { "src": "activity-cards/M08.webp", "w": 612, "h": 408, "face": [0.57, 0.42] }
+    },
+    "T03": {
+      "pass": { "src": "art/story/paid-T03.webp", "w": 1216, "h": 832, "face": [0.5, 0.34] },
+      "fail": { "src": "activity-cards/T10.webp", "w": 612, "h": 408, "face": [0.5, 0.34] }
+    },
+    "T20": {
+      "pass": { "src": "activity-cards/T05.webp", "w": 612, "h": 408, "face": [0.47, 0.38] },
+      "fail": { "src": "activity-cards/M11.webp", "w": 768, "h": 512, "face": [0.44, 0.47] }
+    }
+  }
+}

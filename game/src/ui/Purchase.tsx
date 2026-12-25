@@ -1,14 +1,12 @@
-// 유료판 구매 화면(DEC-189 · 190 · 202). 판매처(window.debutStoryStore, #329)가 연결되면 그쪽에서 가격 · 구매 · 복원을 받고,
+// 유료판 구매 화면(DEC-189 · 190 · 07-ideation/purchase-screen). 판매처(window.debutStoryStore, #329)가 연결되면 그쪽에서 가격 · 구매 · 복원을 받고,
 // 없으면 사기를 눌러도 결제 · 카드 정보 입력이 없고 시험판 이어 하기만 있음.
-// 왼쪽은 이후 이야기 예고(다섯 장면), 오른쪽은 가격과 버튼. 사거나 복원한 직후에는 「모두 열렸어요」를 한 번 보여 줌.
-import { num } from './week-delta';
+// 그림 하나(연습실의 네 사람) · 질문 하나 · 숫자 셋 · 단추 하나. 사거나 복원한 직후에는 같은 자리에서 연습실 불이 켜짐.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import T from '../../data/edition-ui.json';
 import { freeWeeks, resolveStory, resumeWeek, salePrice, type StoryStore } from '../core/edition';
 import type { GameState } from '../core/model';
-import { points } from '../core/points';
-import { R } from '../game';
-import { PlaceShot, type Pic } from './PlaceShot';
+import { portraitUrl } from './Face';
+import { ROOM_ART } from './new-art';
 import { grantBought, grantTrial, release } from './edition-store';
 import { useBack } from './navigation';
 import { play } from './sfx';
@@ -17,99 +15,52 @@ import './purchase.css';
 
 declare global { interface Window { debutStoryStore?: StoryStore } }
 
-/** 예고 장면이 넘어가는 간격(ms). */
-const SCENE_MS = 2600;
 const won = (n: number) => n.toLocaleString('ko-KR') + T.won;
-const fill = (text: string, n: number) => text.replace('{n}', String(n));
+const fill = (text: string, n: number | string) => text.replace('{n}', String(n));
 const still = () => stillArtOn(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, readStillArt());
 
-/** 마지막으로 본 월말 평가의 공개 결과 한 줄(평가 장면에 이미 나온 값만). */
-function resultLine(s: GameState): string {
-  const e = s.opening?.evals?.filter((x) => !x.debut && x.seen).at(-1);
-  if (!e) return '';
-  return (e.pass ? T.resultPass : T.resultFail).replace('{name}', R.opening.checkpoints[e.step]?.name ?? '').replace('{avg}', num(points(e.avg, R))).replace('{target}', num(points(e.target, R)));
-}
+/** 왼쪽부터 표승재 · 진태건 · 남도하 · 안준희. [x, y, 높이]: wide = 510×390 틀(기본), slim = 422×406 틀(568×320 폰 등 좁은 화면). */
+const CAST = [
+  { id: 'T01', z: 1, wide: [0, 22, 420], slim: [0, 34, 400] },
+  { id: 'T02', z: 2, wide: [110, 44, 430], slim: [88, 56, 404] },
+  { id: 'T03', z: 1, wide: [182, 18, 420], slim: [148, 30, 400] },
+  { id: 'T20', z: 3, wide: [292, 46, 420], slim: [230, 58, 392] },
+] as const;
+const pct = (n: number, of: number) => (100 * n / of).toFixed(3) + '%';
+const place = (c: (typeof CAST)[number]) => ({
+  zIndex: c.z,
+  '--x': pct(c.wide[0], 510), '--y': pct(c.wide[1], 390), '--h': pct(c.wide[2], 390),
+  '--sx': pct(c.slim[0], 422), '--sy': pct(c.slim[1], 406), '--sh': pct(c.slim[2], 406),
+});
 
-/** 예고 다섯 장면. 저절로 넘어가고, 작은 그림을 누르면 거기서 멈춤. 화면이 숨으면 쉼. */
-function Reel({ preview }: { preview: boolean }) {
-  const L = T.lastDay;
-  const scenes: (Pic & { id: string; tab: string; title: string; sub: string })[] = preview
-    ? [{ id: 'next', tab: L.tab, title: L.title.replace('\n', ' '), sub: L.sub, art: L.art, pos: L.pos }, ...T.scenes]
-    : T.scenes;
-  const [at, setAt] = useState(0);
-  const [auto, setAuto] = useState(() => !still());
-  useEffect(() => {
-    if (!auto) return;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    const run = () => {
-      clearInterval(timer);
-      if (!document.hidden) timer = setInterval(() => setAt((i) => (i + 1) % scenes.length), SCENE_MS);
-    };
-    run();
-    document.addEventListener('visibilitychange', run);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', run); };
-  }, [auto]);
+/** 배경(밤 · 낮)과 네 사람. 산 뒤에도 그대로 두고 낮 배경만 켬. 얼굴 위에는 아무것도 올리지 않고 그림에 필터를 걸지 않음. */
+function Studio() {
   return (
-    <div class="buy-reel" data-scene={scenes[at]!.id} data-auto={auto ? 'on' : 'off'}>
-      {scenes.map((c, i) => (
-        <div key={c.id} class={'buy-scene' + (i === at ? ' on' : '')} aria-hidden={i !== at}>
-          <PlaceShot pic={c} y={.34} />
-          <div class="buy-caption"><b>{c.title}</b><span>{c.sub}</span></div>
-        </div>
-      ))}
-      <div class="buy-thumbs" role="group" aria-label={T.alt} style={{ '--n': scenes.length }}>
-        {scenes.map((c, i) => (
-          <button key={c.id} type="button" data-thumb={c.id} aria-pressed={i === at} onClick={() => { setAuto(false); setAt(i); }}>
-            <PlaceShot pic={c} y={.36} size={.12} /><span>{c.tab}</span>
-          </button>
-        ))}
+    <div class="buy-art">
+      <img class="buy-bg" src={portraitUrl(ROOM_ART.night!)} alt="" />
+      <img class="buy-bg buy-day" src={portraitUrl(ROOM_ART.day!)} alt="" />
+      <i class="buy-shade" />
+      <i class="buy-shade buy-day" />
+      <div class="buy-cast" role="img" aria-label={T.alt}>
+        {CAST.map((c) => <img key={c.id} data-member={c.id} src={portraitUrl(`roster/pixel/member/${c.id}-base-A0.webp`)} style={place(c) as never} alt="" />)}
       </div>
+      <i class="buy-floor" />
     </div>
   );
 }
 
-function Bar({ done }: { done: number }) {
-  return <div class="buy-bar" aria-hidden="true"><i style={{ width: done + '%' }} /></div>;
+function Stat({ n, unit, label }: { n: number; unit: string; label: string }) {
+  return <li><p><b>{n}</b><small>{unit}</small></p><span>{label}</span></li>;
 }
 
-/** 산 직후 한 번: 여섯 칸이 하나씩 켜진 뒤 「이어 하기」. 어디를 눌러도 바로 켜진 상태가 됨. */
-function Unlocked({ s, onClose }: { s: GameState; onClose: () => void }) {
-  const [lit, setLit] = useState(still);
-  const U = T.unlocked, r = release(), week = resumeWeek(s), ahead = r.totalWeeks - freeWeeks(r);
-  const go = useRef<HTMLButtonElement>(null);
-  useEffect(() => { play('unlock'); }, []);
-  useEffect(() => { if (lit) go.current?.focus({ preventScroll: true }); }, [lit]);
-  useEffect(() => {
-    if (lit) return;
-    // 여섯 칸 × 0.12초 + 마지막 칸이 켜지는 시간
-    const timer = setTimeout(() => setLit(true), U.tiles.length * 120 + 300);
-    return () => clearTimeout(timer);
-  }, [lit]);
-  return (
-    <div class={'buy-done' + (lit ? ' lit' : '')} data-unlocked onClick={() => setLit(true)}>
-      <ul class="buy-tiles">
-        {U.tiles.map((t, i) => (
-          <li key={t.title} style={{ '--i': i } as never}>
-            <PlaceShot pic={t as Pic} y={.36} size={i ? 0.25 : 0.33} />
-            <b>{t.title}</b><span>{fill(t.sub, ahead)}</span>
-          </li>
-        ))}
-      </ul>
-      <div class="buy-side buy-finish">
-        <h2 aria-live="polite">{U.head}</h2>
-        <Bar done={100} />
-        <p class="buy-weeks"><span>{fill(U.start, freeWeeks(r))}</span><span>{U.end}</span></p>
-        <button ref={go} class="buy-main" data-buy-resume onClick={onClose}>{fill(U.resume, week)}</button>
-      </div>
-    </div>
-  );
-}
-
-export function Purchase({ s, onClose, restore = false, preview = false }: { s: GameState; onClose: () => void; restore?: boolean; preview?: boolean }) {
+export function Purchase({ s, onClose, restore = false }: { s: GameState; onClose: () => void; restore?: boolean }) {
   const [asked, setAsked] = useState(false);
   const [done, setDone] = useState(false);
+  /** 어디든 누르면 뜨는 움직임 · 불 켜지는 움직임이 바로 끝난 상태가 됨. */
+  const [settled, setSettled] = useState(still);
+  const open = () => { setSettled(still()); setDone(true); };
   const ref = useRef<HTMLDialogElement>(null);
-  const r = release(), price = salePrice(r), line = resultLine(s);
+  const r = release(), price = salePrice(r), ahead = r.totalWeeks - freeWeeks(r);
   const store = window.debutStoryStore;
   const [offer, setOffer] = useState('');
   const [busy, setBusy] = useState(!!store);
@@ -120,7 +71,7 @@ export function Purchase({ s, onClose, restore = false, preview = false }: { s: 
     try {
       const got = await resolveStory(store, action);
       // 상태 확인만으로 소유가 확인되면 말없이 닫고, 방금 샀거나 복원했으면 열린 것을 한 번 보여 줌.
-      if (got.owned === true) { grantBought(); if (action === 'status') onClose(); else setDone(true); return; }
+      if (got.owned === true) { grantBought(); if (action === 'status') onClose(); else open(); return; }
       setOffer(got.price ?? '');
       setMessage(action === 'status' ? '' : action === 'restore' ? T.restoreNone : T.buyNone);
     } catch { setMessage(T.storeError); } finally { setBusy(false); }
@@ -134,37 +85,49 @@ export function Purchase({ s, onClose, restore = false, preview = false }: { s: 
     el.querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
     return () => el.close();
   }, []);
-  const free = freeWeeks(r);
+  const resume = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!done) return;
+    play('unlock');
+    resume.current?.focus({ preventScroll: true });
+  }, [done]);
+  const O = T.opened, head = done ? O.head : T.head;
+  // 판매처 가격을 받았으면 나라마다 다를 수 있어 줄 그은 정가를 붙이지 않음.
+  const full = !store && price !== r.price;
   return (
-    <dialog class="buy" ref={ref} aria-label={(done ? T.unlocked.head : T.head).replace('\n', ' ')} data-purchase onCancel={(e) => { e.preventDefault(); onClose(); }}>
-      {done ? <Unlocked s={s} onClose={onClose} /> : (
-        <div class="buy-offer">
-          <Reel preview={preview} />
-          <div class="buy-side">
-            {line && <p class="buy-result">{line}</p>}
-            <h2 tabIndex={-1}>{T.head}</h2>
-            <Bar done={100 * free / r.totalWeeks} />
-            <p class="buy-weeks"><span>{fill(T.soFar, free)}</span><span>{fill(T.ahead, r.totalWeeks - free)}</span></p>
-            <ul class="buy-gets">{T.included.map((x) => <li key={x}>{x}</li>)}</ul>
-            <p class="buy-price">{offer ? <b>{offer}</b> : <>{price !== r.price && <s>{won(r.price)}</s>}<b>{price.toLocaleString('ko-KR')}<small>{T.won}</small></b></>}</p>
-            {asked && <p class="buy-pending" role="status">{T.pending}</p>}
-            {message && <p class="buy-pending" role="status">{message}</p>}
-            {store
-              ? <button class="buy-main" data-buy disabled={busy} onClick={() => check(offer ? 'purchase' : 'status')}>{busy ? T.checking : offer ? T.buy.replace('{n}', label) : T.retry}</button>
-              : asked
-              ? <button class="buy-main" data-buy-trial onClick={() => { grantTrial(); setDone(true); }}>{T.trial}</button>
-              : <button class="buy-main" data-buy onClick={() => setAsked(true)}>{T.buy.replace('{n}', label)}</button>}
-            <div class="buy-links">
-              <button class="buy-later" data-buy-later onClick={onClose}>{T.later}</button>
-              {store && <button class="buy-later" data-buy-restore disabled={busy} onClick={() => check('restore')}>{T.restore}</button>}
-            </div>
-            <p class="buy-note">{T.laterNote}</p>
+    <dialog class={'buy' + (done ? ' opened' : '') + (settled ? ' settled' : '')} ref={ref} aria-label={head.replace('\n', ' ')} data-purchase data-unlocked={done || undefined}
+      onPointerDown={() => setSettled(true)} onCancel={(e) => { e.preventDefault(); onClose(); }}>
+      <Studio />
+      <div class="buy-words">
+        <h2 tabIndex={-1} aria-live="polite">{head}</h2>
+        <p class="buy-sub">{done ? O.sub : T.sub}</p>
+        <ul class="buy-stats">
+          <Stat n={ahead} {...T.stats.weeks} />
+          <Stat {...T.stats.cg} />
+          <Stat {...T.stats.activities} />
+        </ul>
+        <div class="buy-line">
+          {done ? <p>{O.note}</p>
+            : message || asked ? <p class="buy-pending" role="status">{message || T.pending}</p>
+            : <p>{T.once}{full && <s class="buy-full">{won(r.price)}</s>}</p>}
+        </div>
+        {done
+          ? <button key="resume" ref={resume} class="buy-main px-btn-main" data-buy-resume onClick={onClose}>{fill(O.resume, resumeWeek(s))}</button>
+          : store
+          ? <button class="buy-main px-btn-main" data-buy disabled={busy} onClick={() => check(offer ? 'purchase' : 'status')}>{busy ? T.checking : offer ? fill(T.buy, label) : T.retry}</button>
+          : asked
+          ? <button class="buy-main buy-trial px-btn-main" data-buy-trial onClick={() => { grantTrial(); open(); }}>{T.trial}</button>
+          : <button class="buy-main px-btn-main" data-buy onClick={() => setAsked(true)}>{fill(T.buy, label)}</button>}
+        {!done && (
+          <div class="buy-links">
+            <button class="buy-later" data-buy-later onClick={onClose}>{T.later}</button>
+            {store && <button class="buy-later" data-buy-restore disabled={busy} onClick={() => check('restore')}>{T.restore}</button>}
             {T.legal.text && (T.legal.url
               ? <a class="buy-legal" href={T.legal.url} target="_blank" rel="noopener noreferrer">{T.legal.text}</a>
               : <p class="buy-legal">{T.legal.text}</p>)}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </dialog>
   );
 }
