@@ -98,7 +98,7 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 /* 밤: 하루 화면(.df.arc-night) 위에 */
 .wrap.app .df.sun-night>.df-foot{right:max(7.25%,var(--game-right,0px));bottom:3%}
 .wrap.app .df.sun-night>.df-foot .df-side{flex:none;gap:6px}
-.wrap.app .df.sun-night>.df-foot .arc-go{position:static;width:auto;min-width:max(120px,calc(172 * var(--u)));height:max(44px,calc(48 * var(--u)));min-height:0;font-size:max(16.5px,calc(19 * var(--u)))}
+.wrap.app .df.sun-night>.df-foot .arc-go{position:static;width:auto;min-width:max(108px,calc(146 * var(--u)));height:max(44px,calc(48 * var(--u)));min-height:0;font-size:max(16.5px,calc(19 * var(--u)))}
 /* 밤의 알림: 큰 단추 바로 위 한 줄(가장 급한 하나 + n) */
 .wrap.app .df.sun-night>.df-todo.sun-todo{overflow:visible;padding:0;mask:none;-webkit-mask:none;position:absolute;z-index:11;left:auto;top:auto;right:max(7.25%,var(--game-right,0px));bottom:calc(3% + max(44px,48 * var(--u)) + 10px);max-width:44%;justify-content:flex-end;align-items:center}
 .wrap.app .df.sun-night>.sun-todo>li>button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:14px;background:#1b1235f0;box-shadow:0 0 0 1.2px var(--fl-coral);color:#fff;font-size:14px;font-weight:700}
