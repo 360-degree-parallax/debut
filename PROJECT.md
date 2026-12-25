@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 놓친 전화를 LINK 방 안에서 다시 걸기([DEC-350](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 콘서트와 운동 대회 새 모양([DEC-299](06-decisions/decision-log.md)), 신곡이 공개되는 날의 라이브([DEC-351](06-decisions/decision-log.md)).
 
 2026-12-25 · Codex · codex/free-rivals-w8 · PR #398 · [매체별 집필 기준](00-bible/03-scenario.md#medium-voice) 추가 · [앞 팀과 뒤 팀](04-scenario/free-rivals-w8.md) · 기존 데뷔조 편성과 보충 후보 분리. 2~8주 밤 장면 11편의 대면·통화 대사를 점검하고 여준서, 윤진혁, NHF 장면을 개정했다. 2주 모니터링과 3주 커버를 읽은 기록으로 마지막 대사를 나눴다. 기존 산출물 보완으로 제작 집계 유지. [무료 1~8주 CG 위치표](04-scenario/week01-08-cg.md) · 1~8주 대면·통화와 LINK 말높이, 일지와 본편을 나눈 뒤의 연결을 교정했다. 다음 검수는 5주 게시 이력 양쪽과 6주 이력 소개 선택, 8주 입금 컷 실기 확인.
