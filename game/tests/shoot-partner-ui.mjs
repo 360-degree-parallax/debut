@@ -121,7 +121,7 @@ try {
       assert.match(await g.locator('[data-post-thread=o2]').innerText(), /지난번에 두 분씩 찍은 사진은/);
       const pick = g.locator('[data-shoot-prep=pair] button');
       assert.equal(await pick.count(), 6);
-      for (let i = 0; i < 6; i++) { await pick.nth(i).scrollIntoViewIfNeeded(); const b = await pick.nth(i).boundingBox(); assert.ok(b.height >= 43.5 && b.width >= 43.5 && b.x >= 0 && b.x + b.width <= Math.max(width, 720) + 1, at + ' 준비 단추 ' + JSON.stringify(b)); }
+      for (let i = 0; i < 6; i++) { await pick.nth(i).scrollIntoViewIfNeeded(); /* 568은 720 화면을 줄여 보이므로 게임 안 좌표로 잰다 */ const b = await pick.nth(i).evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, width: r.width, height: r.height, right: innerWidth }; }); assert.ok(b.height >= 43.5 && b.width >= 43.5 && b.x >= 0 && b.x + b.width <= b.right + 1, at + ' 준비 단추 ' + JSON.stringify(b)); }
       await g.locator('[data-prep-pick="T03+T20"]').click();
       await g.locator('[data-prep-pick="T03+T20"][aria-pressed=true]').waitFor();
       const cases = (await state()).post.cases;
