@@ -6947,7 +6947,6 @@
   "photoDefs": {
    "_todo": "codex",
    "_about": "프로필 사진: 안정된 id(영문) → 풀 · 장면 이름. 그림 파일은 public/art/link-pfp/<id>.webp 에 넣으면 자동으로 쓰임(없으면 멤버 색 면). 풀 안 순서가 뽑기 순서(바꾸면 같은 시드의 사진이 바뀜). label은 Codex가 다듬음. sample · samplePos = 그림이 오기 전 예시로 쓰는 기존 픽셀 장면 그림 · 자르는 위치(사용자 2026-12-13 「예시 픽셀그림으로 대체」), 진짜 그림이 오면 무시됨",
-   "plain-mirror": { "pool": "plain", "label": "연습실 거울", "sample": "scene/portrait/practice-room.webp", "samplePos": "70% 40%" },
    "plain-sky": { "pool": "plain", "label": "하늘", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 10%" },
    "plain-sneakers": { "pool": "plain", "label": "운동화", "sample": "scene/portrait/practice-room.webp", "samplePos": "30% 85%" },
    "plain-mic": { "pool": "plain", "label": "마이크", "sample": "scene/portrait/recording-booth.webp", "samplePos": "50% 50%" },
