@@ -45,7 +45,7 @@ try {
     await page.goto('http://127.0.0.1:'+server.address().port+'/');
     await loaded();await clip();
     const map=page.getByRole('region',{name:'페이지맵'});
-    await map.getByRole('button',{name:/칸별 편집/}).click();await loaded();
+    await map.getByRole('button',{name:/예상 성적표/}).click();await loaded();
     assert.match(await page.locator('#statusbar').textContent(),/제보 1건/);
     await page.getByRole('button',{name:new RegExp(title)}).click();
     await page.getByText('기기 화면',{exact:true}).waitFor();await clip();

@@ -132,7 +132,9 @@ describe('챙기기',()=>{
     const pm=half(s,w,0,'pm').job!;
     expect(pm).toMatchObject({task:'rel_mediate',members:[a,b],card:'fix.1'});
     expect(blockView(s,w,R,0).fixed).toBe(false);
-    expect(play(s,w).studio!.receipts.some(r=>r.task==='rel_mediate')).toBe(true);
+    const done=play(s,w).studio!;
+    expect(done.receipts.some(r=>r.task==='rel_mediate')).toBe(true);
+    expect(weeklyProgress({...done,mission:{...(done.mission??{}),selected:'mediate',blocked:[],slate:{ids:['mediate']}} as never}).reached).toBe(true); // 이번 주 목표 「갈등 중재」
   });
 });
 

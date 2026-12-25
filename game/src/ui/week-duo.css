@@ -251,6 +251,13 @@
 .wrap.app .desk-sheet li small{font-size:13px;font-weight:500;color:#d5c9ea}
 .wrap.app .desk-sheet p{margin:0;font-size:14px;line-height:1.5;color:#e6dcf5}
 
+/* 작은 폰: 「비우기」 옆의 「금요일 오전에 넣기」가 단추 끝에 닿지 않게 */
+@container wkd (max-width:760px){
+  .wrap.app .wkd .wkd-put:has(>.wkd-clear){gap:5px}
+  .wrap.app .wkd .wkd-put>.wkd-clear{min-width:46px;padding:0 4px}
+  .wrap.app .wkd .wkd-put:has(>.wkd-clear)>.wb-cta{font-size:15px;letter-spacing:-.03em;padding:0 4px}
+}
+
 /* 주소창이 남아 아주 낮은 가로폰(844×340): 연습 방식 줄이 아래 판에 가리지 않게 판을 내리고 줄을 판 바로 위에 붙임 */
 @container wkd (max-height:352px){
   .wl-bottom{bottom:6px}
