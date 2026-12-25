@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-25 · Codex · [경쟁 인물 20인 장면 개정](04-scenario/rival-cast-bible.md) · 1~2주차 말투와 시점 반영. 태건의 옛 사진은 9주차 이후에 연결.
+2026-12-25 · Codex · [경쟁 인물 20인 배치와 후속 사건](04-scenario/rival-cast-bible.md) · 1~12주 본편 대조, 활동별 대면·미발생 경로 정리. 편성·게임 데이터 변경 없음.
 2026-12-25 · Codex · [경쟁 그룹과 연습생 20인](04-scenario/rival-cast-bible.md) · codex/rival-cast-5432 · 배정안과 결성·인물 설정 문서화. 제작 집계 변화 없음.
 2026-12-25 · Claude · 11일째 밤 단톡도 LINK 단톡방에서([DEC-355](06-decisions/decision-log.md)).
 2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)).
