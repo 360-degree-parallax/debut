@@ -12,6 +12,7 @@ import {bundle,dayJobs} from '../core/week-grid';
 import {missionById} from '../core/mission-flow';
 import {BLOCKS} from '../core/week-blocks';
 import {evalClock,todayGoal} from '../core/today';
+import {profileOf} from '../core/profile';
 import {points} from '../core/points';
 import {dayFacts,weekFacts,type Fact} from './week-delta';
 import {tryStartDay} from './edition-store';
@@ -24,7 +25,7 @@ import {cssUrl,portraitUrl} from './Face';
 import {say} from './week-lights';
 import {useBack} from './navigation';
 import {useBox} from './use-box';
-import {SIDE,fadeMask,seats,stageOf,type Poster,type Rect,type Seat,type Stage} from './goal-monday-layout';
+import {SIDE,byHeight,fadeMask,seats,stageOf,type Poster,type Rect,type Seat,type Stage} from './goal-monday-layout';
 import './goal-monday.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
@@ -43,7 +44,7 @@ const Facts=({list,cls=''}:{list:Fact[];cls?:string})=>list.length?<p class={'gw
 
 /** 사람들. 그림은 자르거나 덧칠하지 않고 자리만 정한다 */
 function People({ids,at}:{ids:readonly string[];at:(n:number)=>Seat[]}){
-  const list=(bustsOf([...ids])??[]).map(b=>standing(b,'home')).filter((x):x is Standing=>!!x),spots=at(list.length);
+  const list=(bustsOf([...ids])??[]).map(b=>standing(b,'home')).filter((x):x is Standing=>!!x),spots=byHeight(at(list.length),list.map(p=>profileOf(p.id)?.height));
   return <>{list.map((p,i)=>{
     const m=spots[i];
     if(!m)return null;
@@ -138,7 +139,7 @@ function Tile({s,c,b,facts,small,choose}:{s:GameState;c:ThemeCard;b:Rect;facts:{
   const money=facts.main.filter(x=>x.key==='money'),max=small?2:4,list=[...facts.main.filter(x=>x.key!=='money').slice(0,max-money.length),...money];
   if(list.length<max)list.push(...facts.more.filter(x=>x.key==='stamina'),...facts.more.filter(x=>x.key!=='stamina'));
   const pic=b.w-156,grow=Math.min(1.5,Math.max(.7,b.h/94));
-  const at=(n:number):Seat[]=>n>2?seats(n,pic*.5,pic*.96,b.h*.19,Math.min(23*grow,pic*.27)):n===2?[{x:pic*.315,y:b.h*.16,f:Math.min(40*grow,pic*.46),z:1},{x:pic*.75,y:b.h*.28,f:Math.min(38*grow,pic*.44),z:2}]:[{x:pic*.61,y:b.h*.15,f:Math.min(64*grow,pic*.74),z:1}];
+  const at=(n:number):Seat[]=>n>2?seats(n,pic*.5,pic*.96,b.h*.19,Math.min(23*grow,pic*.27)):n===2?[{x:pic*.315,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1},{x:pic*.75,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1}]:[{x:pic*.61,y:b.h*.15,f:Math.min(64*grow,pic*.74),z:1}];
   return <button type="button" class={'gw-tile'+(small?' is-small':'')} data-goal={c.id} aria-label={[cat,name,...list.slice(0,max).map(x=>x.label+' '+x.value)].join(' ')} style={{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'}} onClick={choose}>
     <span class="gw-photo"><i style={{backgroundImage:room(goalOf(c.id)!.bg)}}/><People ids={who} at={at}/><u/></span>
     <span class="gw-lb"><small>{cat}</small><b>{name}</b><Pairs list={list.slice(0,max)}/></span></button>;
@@ -162,7 +163,7 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
   const y=L.week.day(0).y,mid=(i:number)=>L.week.day(i).x+17,opts=day===null?[]:dayOptions(s,plan,next,R,F,card.id,day);
   const f=Math.min(94,poster.w*.45);
   return <>
-    <PosterArt p={poster} bg={room(goal.bg)} big={false}><People ids={cast.length>1?[cast.at(-1)!,cast.at(-2)!]:cast} at={n=>n>1?[{x:poster.w*.7,y:70,f:f*.8,z:1},{x:poster.w*.32,y:88,f:f*.82,z:2}]:[{x:poster.w*.5,y:72,f,z:1}]}/></PosterArt>
+    <PosterArt p={poster} bg={room(goal.bg)} big={false}><People ids={cast.length>1?[cast.at(-1)!,cast.at(-2)!]:cast} at={n=>n>1?[{x:poster.w*.7,y:72,f:f*.81,z:1},{x:poster.w*.3,y:72,f:f*.81,z:1}]:[{x:poster.w*.5,y:72,f,z:1}]}/></PosterArt>
     <header class="gw-head is-week"><button type="button" class="gw-back" aria-label={T.title} onClick={back}><svg viewBox="0 0 11 18" width="11" height="18" fill="none"><path d="M9 2 2 9l7 7"/></svg></button><h2 class="gw-hide">{T.days}</h2>
       <Facts list={[...top,...money]}/><MenuButton s={s}/></header>
     <div class="gw-text is-week" style={{left:SIDE+'px',width:x-SIDE-12+'px'}}><small>{missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span class={missed?'is-missed':undefined} data-missed={missed?'':undefined}>{missed?goal.done:themeLine(card.id)}</span></div>

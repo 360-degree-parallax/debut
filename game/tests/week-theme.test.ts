@@ -16,6 +16,7 @@ import {answerWeekend,weekendInvite} from '../src/core/weekend';
 import {missions,reached} from '../src/core/weekly-missions';
 import {previewWeek} from '../src/core/week-preview';
 import {dayFacts,weekFacts} from '../src/ui/week-delta';
+import {byHeight,seats} from '../src/ui/goal-monday-layout';
 import {assignBlock,halfViews,tripCost} from '../src/core/week-blocks';
 import {deserialize,serialize} from '../src/core/save';
 import {pendingLife} from '../src/core/life-night';
@@ -246,4 +247,17 @@ describe('금요일 결과',()=>{
     expect(c).toMatchObject({why:'follow',title:'단체 연습'});
   });
   it('추천 일정이 닿지 않으면 닿는다고 하지 않는다',()=>{const s=monday(21);expect(planReaches('rest',{...draft(s,R),jobs:[],calendar:{},afternoons:{}},R)).toBe(false)});
+});
+
+describe('월요일 포스터의 키',()=>{
+  it('머리 높이는 키 순서를 따르고 작은 사람이 앞에 선다',()=>{
+    const four=byHeight(seats(4,200,400,50,80),[177,181,185,188]);
+    expect(four.map(m=>m.y)).toEqual([...four.map(m=>m.y)].sort((a,b)=>b-a));
+    expect(four[3]!.y).toBe(50);expect(four[0]!.y).toBeCloseTo(50+80*.4);
+    expect(four.map(m=>m.z)).toEqual([4,3,2,1]);
+  });
+  it('키를 모르거나 같으면 나란히, 차이가 커도 정해진 만큼만 내려간다',()=>{
+    expect(byHeight(seats(2,100,200,40,60),[null,undefined]).map(m=>[m.y,m.z])).toEqual([[40,1],[40,1]]);
+    expect(byHeight(seats(2,100,200,40,60),[150,199])[0]!.y).toBeCloseTo(40+60*.4);
+  });
 });

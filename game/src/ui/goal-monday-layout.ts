@@ -27,10 +27,15 @@ export function stageOf(boxW:number,boxH:number):Stage{
 const EASE=[1,.96,.85,.68,.5,.32,.15,.04,0];
 /** a에서 b까지 부드럽게 사라지는 가림막(선 없이 그림을 잇는다) */
 export const fadeMask=(a:number,b:number)=>'linear-gradient(97deg,'+EASE.map((o,i)=>`rgba(0,0,0,${o}) ${(a+(b-a)*i/8+21).toFixed(0)}px`).join(',')+')';
-/** 여러 명의 자리: 얼굴 가운데 x · 정수리 y · 얼굴 크기 */
+/** 여러 명의 자리: 얼굴 가운데 x · 가장 큰 사람의 정수리 y · 얼굴 크기 */
 export interface Seat{x:number;y:number;f:number;z:number}
 export function seats(n:number,cx:number,w:number,top:number,f:number):Seat[]{
   if(n<=1)return [{x:cx,y:top,f,z:1}];
-  if(n===2)return [{x:cx-w*.2,y:top,f,z:1},{x:cx+w*.2,y:top+f*.2,f,z:2}];
-  return Array.from({length:n},(_,i)=>{const end=i===0||i===n-1;return {x:cx+(i-(n-1)/2)*w/n,y:top+(end?f*.32:0),f:f*(end?.94:1),z:end?1:2}});
+  const step=n===2?w*.4:w/n;
+  return Array.from({length:n},(_,i)=>({x:cx+(i-(n-1)/2)*step,y:top,f,z:1}));
+}
+/** 머리 높이는 키를 따른다(11cm에 얼굴의 0.4배, 그 이상은 막음). 작은 사람이 앞에 서야 큰 사람 어깨에 얼굴이 가리지 않는다 */
+export function byHeight(list:readonly Seat[],cm:readonly (number|null|undefined)[]):Seat[]{
+  const h=list.map((_,i)=>cm[i]??180),max=Math.max(...h),rank=[...new Set(h)].sort((a,b)=>b-a);
+  return list.map((m,i)=>({...m,y:m.y+m.f*.4*Math.min(1,(max-h[i]!)/11),z:rank.indexOf(h[i]!)+1}));
 }
