@@ -2,6 +2,7 @@ import {WeekendRoomEvidence} from './WeekendRoomEvidence';
 import {dailyFrom} from '../core/day-flow';
 import {planOf,question,questionId,workLine,workAction} from '../core/call-work';
 import {WeeklyAgenda} from './WeeklyAgenda';
+import {FanWatchNotes} from './FanWatch';
 import {Dash} from './BookPages';
 import {pastScenes} from '../core/book-pages';
 import {extras,shortIntro} from '../core/tutorial-b';
@@ -65,6 +66,7 @@ export function TaskTab({ s, scene, pick, open, run }: { run?:(f:(x:GameState)=>
     <div class="nb-task">
       {!scene&&w?.rehearsed==null&&call}
       {!scene&&<Dash s={s} pick={pick} open={open}/>}
+      {!scene&&<FanWatchNotes s={s}/>}
       {scene&&today && (
         <article class="nb-leaf" data-leaf="today" style={{ '--ink': BOOK_UI.defaultColor } as never}>
           <small>{BOOK_UI.todayTitle}</small>

@@ -37,6 +37,7 @@ export interface DecayRule { graceDays: number; perDay: number; floor: number }
 
 type RelPts = { c?: number; r?: number; g?: number };
 export interface Rules {
+  fanWatch: { on: boolean; windowDays: number; candidateDays: number; experimentAccounts: number; repeatSources: number; repeatAccounts: number; repeatEvidence: number; lines: number; keep: number };
   managerAge: number;
   decay: Partial<Record<'rapport' | 'chemi' | 'combi' | 'battle', DecayRule>>;
   hiLo: { first: number; up: number; down: number };
@@ -455,6 +456,7 @@ export const RULES: Rules = {
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
+  fanWatch: v<Rules['fanWatch']>(r.fanWatch),
   teamRecord: { floor: v<number>(r.teamRecord.floor) },
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],
