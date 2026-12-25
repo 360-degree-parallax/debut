@@ -110,9 +110,9 @@ export function NewSong({ s, run }: { s: GameState; run: Run }) {
   } else {
     const done = () => { closing.current = true; setTimeout(() => run(closeLive), 350); };
     body = <>
-      <div class="ns-open"><Crew s={s} /></div>
+      {/* 하트는 장소 그림과 멤버 사이(얼굴 위를 지나지 않게) */}
+      <div class="ns-open"><Crew s={s} /><Hearts /></div>
       <Top s={s} stage={3} title={song} />
-      <Hearts />
       <div class="ns-song"><span>{T.out}</span><b>{song}</b></div>
       <ul class="ns-chat">{v.cards.slice(0, 3).map((c, i) => <li key={c.index} style={{ '--i': i } as never}><b>{c.nick}</b>{NEWSONG.chat[i]![v.read[0]! % 2]}</li>)}</ul>
       <button type="button" class="ns-go ns-end" data-ok onClick={once(done)}>{T.ok}</button>

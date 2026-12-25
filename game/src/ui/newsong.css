@@ -47,8 +47,10 @@
 .ns-hearts .t1 { fill: #c9b2ff; } .ns-hearts .t2 { fill: #ffd3ee; } .ns-hearts .t3 { fill: #ffe3a6; }
 
 /* 공개 */
-.ns .ns-open ~ .ns-hearts svg.l { left: calc(1% + var(--x) * .35%); }
-.ns .ns-open ~ .ns-hearts svg.r { right: calc(1% + var(--x) * .35%); }
+.ns-open { z-index: 0; }
+.ns-open .ns-hearts { z-index: 1; }
+.ns-open .ps-crew { z-index: 2; }
+.ns-open .ns-crew::after { z-index: 3; }
 .ns-song { position: absolute; left: max(3vw, env(safe-area-inset-left)); bottom: max(6dvh, env(safe-area-inset-bottom)); max-width: 21vw; text-shadow: 0 1px 8px #0d0819; }
 .ns-song span { display: block; font-size: clamp(12px, 3.5dvh, 26px); color: #d5c9ea; }
 .ns-song b { display: block; font-size: clamp(24px, 10dvh, 78px); line-height: 1.2; font-weight: var(--px-w-strong); }
