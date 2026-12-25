@@ -188,6 +188,8 @@ describe('아침에 바꾸기',()=>{
     expect(s.company.balance).toBe(money);expect(s.rng).toBe(rng);
     toNight(s);
     expect(s.studio!.receipts.filter(r=>r.task==='lesson_ext')).toHaveLength(1);
+    // 밤에 레슨을 약속하는 답에는 드는 돈이 보인다
+    expect(eveView(s,R,F)!.options.map(o=>[o.act,o.cost])).toEqual([['lesson',R.support.lesson.cost],['',undefined]]);
   });
 });
 
