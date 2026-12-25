@@ -1,81 +1,50 @@
 {
   "status": "가안",
-  "_about": "DEC-189 · 190 · 202 유료판 구매 화면 · 산 직후 · 설정의 글(초안). {n} {y} {avg} {target}은 화면이 채움. legal은 환불 · 미성년자 안내 자리로, 문구가 정해지기 전에는 비워 둠(비면 그리지 않음). 결제는 아직 연결되지 않음.",
+  "_about": "DEC-189 · 190 · 202 · 330 유료판 구매 화면 · 산 직후 · 설정의 글(초안). {n} {y}은 화면이 채움. stats.weeks 숫자는 무료 구간(DEC-359)에서 셈, stats.cg.n은 무료 8주 뒤에 나오는 연결된 CG 수(tests/purchase-cg.test.ts). legal은 환불 · 미성년자 안내 자리로, 문구가 정해지기 전에는 비워 둠(비면 그리지 않음). 결제는 아직 연결되지 않음.",
   "_todo": "codex",
-  "head": "네 명과 함께할\n2년이 열려요",
+  "head": "다음 주에도\n나오세요?",
+  "sub": "네 사람의 2주년까지 함께해요",
   "alt": "연습실의 멤버들",
-  "resultPass": "첫 월말 평가 통과 · 팀 평균 {avg} / 기준 {target}",
-  "resultFail": "첫 월말 평가를 마쳤어요 · 팀 평균 {avg} / 기준 {target}",
-  "soFar": "지금까지 {n}주",
-  "ahead": "앞으로 {n}주",
-  "included": [
-    "추가 결제와 광고 없음",
-    "지금 저장 그대로 이어짐",
-    "멤버마다 새 이야기와 사진"
-  ],
+  "stats": {
+    "weeks": {
+      "unit": "주",
+      "label": "이야기"
+    },
+    "cg": {
+      "n": 39,
+      "unit": "장",
+      "label": "CG"
+    },
+    "activities": {
+      "n": 6,
+      "unit": "가지",
+      "label": "새 활동"
+    }
+  },
+  "once": "한 번만 결제, 광고 없음",
   "won": "원",
   "buy": "{n}에 이어 하기",
   "later": "나중에",
-  "laterNote": "지금까지 본 이야기는 계속 볼 수 있어요.",
-  "pending": "아직 결제가 연결되지 않았어요. 돈은 빠져나가지 않아요.",
+  "pending": "아직 결제가 연결되지 않았어요.\n돈은 빠져나가지 않아요.",
   "trial": "시험판이라 결제 없이 이어 하기",
   "checking": "구매 내역 확인 중",
   "retry": "다시 확인",
   "restore": "구매 복원",
   "restoreNone": "복원할 구매 기록을 찾지 못했어요.",
   "buyNone": "구매가 완료되지 않았어요.",
-  "storeError": "구매 내역을 확인하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+  "storeError": "구매 내역을 확인하지 못했어요.\n연결을 확인하고 다시 시도해 주세요.",
   "legal": {
     "text": "",
     "url": ""
   },
-  "scenes": [
-    {
-      "id": "debut",
-      "tab": "데뷔",
-      "title": "드디어 데뷔해요",
-      "sub": "계약서에 이름을 쓰고, 네 명이 한 팀이 돼요",
-      "place": "scene/portrait/ceo-office.webp",
-      "who": ["T01", "T02", "T03", "T20"],
-      "pos": "50% 50%"
-    },
-    {
-      "id": "album",
-      "tab": "앨범",
-      "title": "앨범을 만들어요",
-      "sub": "타이틀곡과 센터를 내가 골라요",
-      "art": "activity-cards/A06.webp",
-      "pos": "50% 24%"
-    },
-    {
-      "id": "broadcast",
-      "tab": "음악방송",
-      "title": "1위에 도전해요",
-      "sub": "첫 방송을 지나 1위 후보까지",
-      "art": "activity-cards/A11.webp",
-      "pos": "50% 22%"
-    },
-    {
-      "id": "fansign",
-      "tab": "팬사인회",
-      "title": "팬들을 직접 만나요",
-      "sub": "처음 이름을 불러 주는 팬이 생겨요",
-      "place": "scene/ceo/cafe.webp",
-      "who": ["T01"],
-      "pos": "50% 50%"
-    },
-    {
-      "id": "anniversary",
-      "tab": "2주년",
-      "title": "2주년 무대에 서요",
-      "sub": "네 명과 함께 달려온 2년의 무대",
-      "place": "art/story/rival_debut.webp",
-      "who": ["T01", "T02", "T03", "T20"],
-      "pos": "50% 50%"
-    }
-  ],
+  "opened": {
+    "head": "네,\n다음 주에 봬요",
+    "sub": "2주년까지 모두 열렸어요",
+    "note": "지금 저장 그대로 이어져요",
+    "resume": "{n}주차 이어 하기"
+  },
   "lastDay": {
-    "_about": "DEC-307 무료 마지막 날: 사진 두 장 → 5주차 사진 뒤집기 → 구매 화면. 태건 그림은 17주차 것을 임시로 씀(5주차 새 그림이 오면 art만 바꿈). room · stage · fail은 월말 평가 첫 화면 · 결과와 같은 장소",
+    "_about": "DEC-307 무료 마지막 날: 사진 두 장 → 다음 주(9주차, DEC-359) 사진 뒤집기 → 구매 화면. title · lines는 weekly-scripts w09의 확정 글 그대로. 태건 그림은 17주차 것을 임시로 씀(9주차 새 그림이 오면 art만 바꿈). room · stage · fail은 월말 평가 첫 화면 · 결과와 같은 장소",
     "_todo": "codex",
     "art": "art/story/w17.webp",
     "pos": "50% 22%",
@@ -83,60 +52,18 @@
     "room": "scene/portrait/practice-room.webp",
     "stage": "scene/portrait/monthly-stage.webp",
     "fail": "scene/portrait/practice-small-night.webp",
-    "tab": "5주차",
+    "tab": "9주차",
+    "title": "저희도 한 명\n빠져요?",
+    "lines": [
+      "“아, 그거는 세 명만 해 주시면 돼요.”",
+      "차 문이 열린 채로 바깥에서 찬 바람이 들어왔다."
+    ],
     "sub": "다음 주 이야기부터 이어져요",
-    "caption": "5주차 · {name}",
+    "caption": "9주차 · {name}",
     "day1": "DAY 1",
     "today": "오늘",
     "flip": "사진 뒤집기",
     "next": "이어서 보기"
-  },
-  "unlocked": {
-    "head": "모두 열렸어요",
-    "start": "{n}주",
-    "end": "2주년 공연",
-    "resume": "{n}주차 이어 하기",
-    "tiles": [
-      {
-        "title": "데뷔부터 2주년 공연까지",
-        "sub": "새 이야기 {n}주",
-        "place": "art/story/rival_debut.webp",
-        "who": ["T01", "T02", "T03", "T20"],
-        "pos": "50% 50%"
-      },
-      {
-        "title": "앨범 만들기",
-        "sub": "곡과 센터 고르기",
-        "art": "activity-cards/A06.webp",
-        "pos": "50% 20%"
-      },
-      {
-        "title": "음악방송",
-        "sub": "1위 도전",
-        "art": "activity-cards/A11.webp",
-        "pos": "50% 18%"
-      },
-      {
-        "title": "팬사인회",
-        "sub": "팬과 직접 만나기",
-        "place": "scene/ceo/cafe.webp",
-        "who": ["T01"],
-        "pos": "50% 50%"
-      },
-      {
-        "title": "멤버 이야기",
-        "sub": "생일과 둘만의 대화",
-        "art": "art/story/bday-T03.webp",
-        "pos": "50% 0%"
-      },
-      {
-        "title": "더 큰 활동",
-        "sub": "광고, 예능, 해외",
-        "place": "scene/portrait/sky-dusk.webp",
-        "who": ["T03", "T02"],
-        "pos": "50% 50%"
-      }
-    ]
   },
   "store": {
     "shelf": "전체 이용",
@@ -157,7 +84,15 @@
       "rel": "호감도 +2",
       "hint": "바꾸면 여기서 바로 보여요"
     },
-    "saveArt": { "place": "scene/portrait/practice-room.webp", "who": ["T01", "T02", "T03", "T20"] },
+    "saveArt": {
+      "place": "scene/portrait/practice-room.webp",
+      "who": [
+        "T01",
+        "T02",
+        "T03",
+        "T20"
+      ]
+    },
     "saved": "자동 저장됨",
     "when": "{n}주차 {날}요일",
     "move": "다른 기기로 옮기기",
