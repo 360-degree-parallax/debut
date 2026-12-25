@@ -31,6 +31,7 @@ import { paidKindCost } from './support-state';
 import { clientWeight, noteTier, tierAtLeast, type GateId } from './recognition-state';
 import { Rng } from './rng';
 import { approachOf, approachOpen, forcedApproach, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
+import { partnerFor } from './shoot-partner';
 import { render } from '../text/josa';
 
 interface UrgentTpl { id: string; incident: string; metric: string; dir: 'low' | 'high'; task: string; approach: string; days: number; reason: string[] }
@@ -85,7 +86,7 @@ export const JOINT_TASK = 'train_joint';
 export const TEAM4_TASK = 'train_team4';
 
 /** 카드 묶음(멤버 이름을 채운 글). */
-interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number }
+interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number; partner?: string }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   const rng = new Rng(st.rng);
@@ -215,7 +216,8 @@ function chanceCands(st: GameState, R: Rules, rng: Rng): Cand[] {
       const k = c.pick;
       members = [(k ? st.members.reduce((a, b) => (b.skills[k] > a.skills[k] ? b : a)) : st.members[rng.int(0, st.members.length - 1)]!).id];
     } else if (t.arity === 2) continue;
-    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: clientWeight(st, R, c.task), reason: fill(st, pickText(rng, c.reason), members), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
+    const reason = fill(st, pickText(rng, c.reason), members), partner = partnerFor(st, R, c.task, reason);
+    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: clientWeight(st, R, c.task), reason, ...(partner ? { partner } : {}), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
   }
   return out;
 }
@@ -278,7 +280,7 @@ function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
   const card: HandCard = {
     uid, kind: c.kind, task: c.task, approach: c.approach, members: c.members,
     reason: c.reason, need: c.need, day: st.day, expires: c.kind === 'chance' && blockOfferTask(R, c.task) ? blockOfferExpires(st.day, uid, base, R) : base,
-    ...(c.title ? { title: c.title } : {}),
+    ...(c.title ? { title: c.title } : {}), ...(c.partner ? { partner: c.partner } : {}),
   };
   h.cards.push(card);
   // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일 · 블록에 넣은 제안은 밀지 않음
