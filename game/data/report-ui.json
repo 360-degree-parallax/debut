@@ -4,7 +4,7 @@
   "status": "가안",
   "text": {
     "titleFirst": "첫 달 보고",
-    "title": "{n}달째 보고",
+    "title": "{n}개월 차 보고",
     "go": "대표실로 가기",
     "next": "다음",
     "prev": "이전",
@@ -12,12 +12,12 @@
     "detail": "자세히",
     "deposit": "정산 후 이야기",
     "promoted": "오늘부터",
-    "raiseAsk": "연봉은 얼마로 말해 볼까?",
-    "carried": "다음 달로",
+    "raiseAsk": "연봉을 얼마로 제안할까요?",
+    "carried": "다음 달 이월",
     "expected": "예상",
     "askSettle": "이 공제는 제가 내는 게 맞아요?",
     "memoTab": "메모",
-    "noMemo": "이번 달 메모는 없어요."
+    "noMemo": "이번 달에 남긴 메모가 없어요."
   },
   "ceo": {
     "ask": "roster/pixel/vn-v21/ceo-A0.webp",

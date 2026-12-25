@@ -46,13 +46,13 @@ export function ReportSettle({ s, rep, run, chip, foot }: { s: GameState; rep: M
         {rows.map((r) => {
           const src = depositArt(r.member, 'paid'), color = memberColor(r.member)?.bg ?? '#7142ca';
           const wait = !r.done;
-          const value = r.done ? (r.paid > 0 ? man(r.paid, true) : RT.carried) : r.result > 0 ? man(r.result, true) : RT.carried;
+          const value = r.result < 0 ? RT.carried : man(wait ? r.result : r.paid, r.result > 0);
           return <button key={r.member} class={`rp-btn rp-col${wait ? ' pending' : ''}`} data-member={r.member} onClick={() => { play('tap'); setOpen({ id: r.member, ask: wait }); }}
             style={{ backgroundImage: `linear-gradient(transparent 46%,${color}66 70%,#120c24f7 94%)${src ? ',' + img(src) : ''}`, ...(isScene(src) && { backgroundPosition: 'center,' + scenePos(src, 993 / rows.length / 477) }) }}>
             {!src && <span class="rp-noart"><MemberFace id={r.member} size={120} /></span>}
             {wait && flash > 0 && <span key={flash} class="rp-flash" aria-hidden="true" />}
             {r.member === speaker && <span class="rp-bubble" style={{ fontSize: fs(17) }}>{askLineOf(r)}</span>}
-            <span class="rp-who" style={{ fontSize: fs(20) }}>{nameOf(s, r.member)}{wait && r.result > 0 && <small>{RT.expected}</small>}</span>
+            <span class="rp-who" style={{ fontSize: fs(20) }}>{nameOf(s, r.member)}{wait && r.result >= 0 && <small>{RT.expected}</small>}</span>
             <span class={`rp-money${value === RT.carried ? ' later' : ''}`} style={{ fontSize: fs(value === RT.carried ? 27 : 34) }}>{value}</span>
           </button>;
         })}
@@ -130,7 +130,7 @@ function Lines({ s, rep, sh }: { s: GameState; rep: MonthReport; sh: SettleSheet
           <td class="num">{d.fixed ? <s><SettleMoney v={d.amount} pre="−" /></s> : <SettleMoney v={d.amount} pre="−" />}</td></tr>)}
         {sh.carried > 0 && <tr><td>지난달 이월액</td><td class="num"><SettleMoney v={sh.carried} pre="−" /></td></tr>}
       </tbody></table>
-      {sh.done && sh.paid > 0 && <p>실입금액 <SettleMoney v={sh.paid} /></p>}
+      {sh.done && sh.result >= 0 && <p>실입금액 <SettleMoney v={sh.paid} /></p>}
       {sh.done && sh.result < 0 && <p>다음 달 이월액　{Math.abs(sh.result).toLocaleString('ko-KR')}원</p>}
       {sh.choice === 'fix' && <p>공제 {sh.deductions.filter((d) => d.fixed).length}건 바로잡음 · 회사 부담 <Money v={sh.deductions.reduce((sum, d) => sum + (d.fixed ? d.amount : 0), 0)} /></p>}
       {sh.notes.map((n) => <p key={n} class="rp-note">{n}</p>)}

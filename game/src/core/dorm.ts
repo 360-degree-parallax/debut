@@ -88,6 +88,7 @@ export function dormView(st: GameState, R: Rules = RULES): DormView {
   const up = dormUpkeep(st, R);
   const open = dormOn(st);
   const fee = to <= dormMax(R) ? dormFee(st, to, R) : 0;
+  const approval = needsApprovalCost(st, fee, R);
   return {
     head: T.head, intro: T.intro, closed: open ? null : T.closed,
     now: { label: T.now, name: T.levels[lv]?.name ?? '', what: T.levels[lv]?.what ?? '', upkeepLabel: T.upkeepLine, upkeep: up ? won(up) : null },
@@ -95,7 +96,7 @@ export function dormView(st: GameState, R: Rules = RULES): DormView {
       ? {
         label: T.nextHead, name: T.levels[to]?.name ?? '', what: T.levels[to]?.what ?? '', feeLabel: T.feeLine, fee: won(fee),
         upkeepLabel: T.upkeepLine, upkeep: won(Math.round(dormRule(to, R).upkeep * tierMult(st, R))),
-        approval: needsApprovalCost(st, fee, R), held: st.day < (st.dorm?.held[upKey(to)] ?? 0), affordable: st.company.balance >= fee, sendLabel: T.sendLabel,
+        approval, held: st.day < (st.dorm?.held[upKey(to)] ?? 0), affordable: st.company.balance >= fee, sendLabel: approval ? T.sendLabel : T.directLabel,
       }
       : null,
     maxText: open && to > dormMax(R) ? T.max : null,

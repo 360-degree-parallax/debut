@@ -27,7 +27,7 @@ export function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; clos
     <svg class="ax-chart" viewBox="0 0 993 459" style={at(0, 0, 993, 459)} aria-hidden="true">
       <polyline points={pts.map((p) => p.x + ',' + p.y).join(' ')} fill="none" stroke="#bafffc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    <ol aria-label="주차별 순위" style={at(0, 0)}>
+    <ol aria-label="주차별 음악방송 순위" style={at(0, 0)}>
       {pts.map((p, i) => <li key={i}>
         <i class="ax-dot" style={{ position: 'absolute', left: u(p.x), top: u(p.y), width: u(16), height: u(16) }} />
         <b class={'ax-rank' + (p.rank === rec.bestRank ? ' best' : '')} style={{ position: 'absolute', left: u(p.x), top: u(p.y - 12), ...fs(p.rank === rec.bestRank ? 40 : 24) }}>{p.rank}위</b>
@@ -49,15 +49,15 @@ function Rows({ s, rec }: { s: GameState; rec: CycleRecord }) {
   return <>
     <table>
       <tbody>
-        <tr><td>최고 순위</td><td>{rec.win ? <Rank n={1} /> : rec.bestRank ? <><Rank n={rec.bestRank} />{rec.nominee && <> (<Rank n={1} /> 후보)</>}</> : '순위 없음'}{rec.bestWeek && ` · ${rec.bestWeek}주차`}</td></tr>
+        <tr><td>음악방송 최고 순위</td><td>{rec.win ? <Rank n={1} /> : rec.bestRank ? <><Rank n={rec.bestRank} />{rec.nominee && <> (<Rank n={1} /> 후보)</>}</> : '순위 없음'}{rec.bestWeek && ` · ${rec.bestWeek}주차`}</td></tr>
         <tr><td>음악방송</td><td>{rec.win ? '1위' : rec.nominee ? '1위 후보' : '무대 ' + rec.shows + '회'}</td></tr>
         <tr><td>팬 수</td><td>코어 <Count value={rec.fans.core} /> · 라이트 <Count value={rec.fans.light} /></td></tr>
         <tr><td>활동 기간 변화</td><td>{rec.liveChange ? <>코어 <Count value={rec.liveChange.core} sign /> · 라이트 <Count value={rec.liveChange.light} sign /></> : '시작 기록 없음'}</td></tr>
-        <tr><td>음원</td><td>{ACT_DATA.musicWord[rec.music]}</td></tr>
+        <tr><td>음원 차트</td><td>{ACT_DATA.musicWord[rec.music]}</td></tr>
         <tr><td>여론</td><td>{ACT_DATA.opinionWord[rec.opinion]}</td></tr>
-        <tr><td>음방 · 팬싸</td><td>무대 {rec.shows}번 · 팬싸 {rec.fansigns}번</td></tr>
-        <tr><td>앨범 판매</td><td><Count value={rec.albumSales} unit="장" /></td></tr>
-        <tr><td>정산</td><td>+<Money v={rec.revenue} /> − 제작 <Money v={rec.production} /> = <b><Money v={net} sign /></b></td></tr>
+        <tr><td>활동 횟수</td><td>무대 {rec.shows}회 · 팬 사인회 {rec.fansigns}회</td></tr>
+        <tr><td>앨범 판매량</td><td><Count value={rec.albumSales} unit="장" /></td></tr>
+        <tr><td>수입 − 제작비</td><td>+<Money v={rec.revenue} /> − 제작 <Money v={rec.production} /> = <b><Money v={net} sign /></b></td></tr>
       </tbody>
     </table>
     {rec.albumPlan && <p><b>〈{rec.albumPlan.name}〉</b><br />{rec.albumPlan.theme} · {rec.albumPlan.visual} · {rec.albumPlan.sound}</p>}
