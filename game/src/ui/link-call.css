@@ -34,7 +34,7 @@
 .wrap.app .lkx .lk-call-opts:hover .lk-call-opt:first-child:not(:hover){background:var(--px-opt-bg);color:#e6dcf7;font-weight:var(--px-w-text)}
 
 /* LINK 첫 화면: 멤버 얼굴 칸의 「부재중 n」 */
-.lkx-facecard .lk-missed-n{display:inline-block;margin-left:6px;padding:2px 6px;vertical-align:middle;white-space:nowrap;background:#3a1430e6;color:#ffb3b3;font:var(--px-w-strong) 13px/1.4 var(--px-ui-font);font-style:normal;letter-spacing:var(--px-track)}
+.lkx-facecard .lk-missed-n{position:absolute;left:8px;bottom:100%;padding:2px 6px;white-space:nowrap;background:#3a1430e6;color:#ffb3b3;font:var(--px-w-strong) 13px/1.4 var(--px-ui-font);font-style:normal;letter-spacing:var(--px-track)}
 @media (max-height:420px){
   .lk-missed-top{padding:8px 12px;gap:10px}
   .lk-missed-ic{width:34px;height:34px}

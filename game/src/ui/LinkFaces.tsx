@@ -52,7 +52,8 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
               <button type="button" class={'chat-room lkx-facecard' + (n ? ' has-new' : '')} data-room={m.id} disabled={!r} onClick={() => open(m.id)}>
                 <img {...bigPhoto(m.id, 'big', 0.47)} alt="" decoding="async" />
                 <span class="lkx-facetext">
-                  <b>{m.name.slice(1)}{badge(n)}{missed > 0 && <i class="lk-missed-n">부재중 {missed}</i>}</b>
+                  {missed > 0 && <i class="lk-missed-n">부재중 {missed}</i>}
+                  <b>{m.name.slice(1)}{badge(n)}</b>
                   {r && <span class="chat-prev">{r.preview}</span>}
                   {r && <time>{stamp(s, r.last)}</time>}
                 </span>
