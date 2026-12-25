@@ -7,6 +7,8 @@ import {draft,participants} from '../core/studio';
 import {lights} from '../core/day-flow';
 import {FOCI,FOCUS_LABEL,type Focus} from '../core/week-blocks';
 import {dayDetail,roomsOf,rowLabel,setLesson,setPair,setSolo,setWay,soloRows,visitRooms,type HalfDetail,type Room} from '../core/morning-detail';
+import {PAIR_TEXT,memoOf,pairMorning,setPairWay} from '../core/pair-practice';
+import {pairKey} from '../core/model';
 import {promiseDay,SEEN} from '../core/seen';
 import {morningPromise,type MorningPromise} from '../core/seen-night';
 import {timetable,type Half} from '../core/week-grid';
@@ -139,17 +141,20 @@ function Each({s,d,set,close}:{s:GameState;d:HalfDetail;set:(f:(x:GameState)=>st
 
 /** 두 방으로 나뉘는 날. 종목 단추는 종목만 바꾸고, 그림 · 이름을 눌러야 그 방으로 가며 하루가 시작된다. */
 function Rooms({s,run,rooms,visit,start,set,error,promise,line,talk}:{s:GameState;run:Run;rooms:Room[];visit:boolean;start:(room?:number)=>void;set:(f:(x:GameState)=>string)=>void;error:string;promise:MorningPromise|null;line?:string;talk:unknown}){
-  const places=placesOf(rooms),half=W/2;
+  const places=placesOf(rooms),half=W/2,own=pairMorning(s,R),P=PAIR_TEXT.ui;
   const name=(r:Room)=>r.ids.map(id=>given(s,id)).join(' · ');
   return <MemberScreen.Provider value="home"><section class={'arc md md-rooms'+(visit?' is-visit':'')} data-morning="rooms">
     <div class="arc-canvas">
       {rooms.map((r,i)=>{
+        const memo=r.ids.map(id=>memoOf(s,id,r.focus,draft(s,R))).find(Boolean); // 지난주에 짚어 준 곳
         const inner=<>
           <i class="md-bg" style={{backgroundImage:cssUrl(PLACE[places[i]!])}}/>
           <span class="md-men" aria-hidden="true"><People list={busts(r.ids)} w={half} h={H} spots={[{x:145,head:118,face:104},{x:345,head:112,face:104}]}/></span>
-          <span class="md-name"><small>{T.room[places[i]!]}</small><b>{name(r)}</b></span></>;
+          <span class="md-name"><small>{T.room[places[i]!]}{memo&&<i data-memo> · {memo}</i>}</small><b>{name(r)}</b></span></>;
         return <div key={r.ids.join()} class="md-room" data-room={i} style={{left:px(half*i),width:px(half)}}>
           {visit?<button type="button" class="md-visit" data-visit={i} aria-label={`${T.room[places[i]!]} ${name(r)} · ${T.start}`} onClick={()=>start(i)}>{inner}</button>:<div class="md-visit">{inner}</div>}
+          {own&&own.key===pairKey(...r.ids)&&<div class="md-way" role="radiogroup" aria-label={P.label}>{(['own','check'] as const).map(h=>
+            <button key={h} type="button" role="radio" aria-checked={own.how===h} data-pair-way={h} aria-label={h==='own'?P.own:P.check+' · '+own.memo} onClick={()=>{if(own.how!==h)set(x=>setPairWay(x,R,h))}}>{h==='own'?P.own:own.how==='check'?own.memo:P.check}</button>)}</div>}
           {visit&&promise?.room!==undefined&&<div class={'md-vow'+(promise.room===i&&promise.change?' is-change':'')}>
             {(promise.room!==i||promise.change)&&<p data-promise-miss>{SEEN.promise.miss}</p>}
             {promise.room===i&&(promise.change
