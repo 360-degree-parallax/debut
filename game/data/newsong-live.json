@@ -22,7 +22,7 @@
     ["노래 좋다", "네 명 다 이름 알려 줘"]
   ],
   "art": {
-    "T01": { "vocal": "activity-cards/S03.webp", "rap": "activity-cards/T02.webp", "variety": "art/pulse/personal/S20-1.webp", "visual": "activity-cards/C07.webp", "talk": "art/pulse/personal/S16-1.webp" },
+    "T01": { "vocal": "activity-cards/S03.webp", "rap": "activity-cards/T02.webp", "variety": "art/pulse/personal/S20-1.webp", "visual": "activity-cards/C13.webp", "talk": "art/pulse/personal/S16-1.webp" },
     "T02": { "vocal": "activity-cards/T01.webp", "variety": "activity-cards/T06.webp", "visual": "activity-cards/C04.webp", "talk": "activity-cards/C09.webp" },
     "T03": { "vocal": "activity-cards/C05.webp", "rap": "activity-cards/T10.webp", "variety": "activity-cards/T04.webp", "visual": "art/pulse/personal/D01-3.webp", "talk": "activity-cards/C10.webp" },
     "T20": { "rap": "activity-cards/T03.webp", "variety": "activity-cards/C02.webp", "visual": "art/pulse/personal/J31-1.webp", "talk": "activity-cards/C12.webp" }

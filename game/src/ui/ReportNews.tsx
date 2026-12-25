@@ -38,7 +38,7 @@ export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthRe
           return <i key={id} style={{ background: `linear-gradient(${color}b0,#1d1440 92%)` }}>{hasArt(file) && <img src={portraitUrl(file)} alt="" />}</i>; })}
       </div>
       {/* 첫 정산 사진(자동으로 한 번 뜸) · 다시 보기: 판 밖에 둬야 창 크기 값이 섞이지 않음 */}
-      {scene && <div class="rp-news-again"><DepositStage key={rep.month} scene={scene} rep={rep} group={s.group.name} /></div>}
+      {scene && <div class="rp-news-again"><DepositStage key={rep.month} scene={scene} rep={rep} /></div>}
     </>}>
       <div class="rp-news-head" style={at(40, 18, 560, 46)}>
         <b style={{ fontSize: fs(16) }}>{RT.deposit}</b>

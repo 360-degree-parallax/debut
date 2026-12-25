@@ -378,6 +378,7 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   }
   for (const id of Object.keys(ch.strain)) ch.strain[id] = Math.max(0, ch.strain[id]! - X.bond.nightRelief);
   ch.day = st.day;
+  if (ch.callbacks) ch.callbacks = ch.callbacks.filter((x) => redialOpen(st, x, R));
   resumeScenes(st,ch,absNow(st));
   for(const f of ch.phoneFollow??[]){
     if(f.day!==st.day||!member(st,f.room)||ch.closed[f.room]!==undefined)continue;
@@ -854,7 +855,7 @@ function finishThread(st: GameState, t: ChatThread, R: Rules): void {
 
 // ── 읽음 · 읽씹 ─────────────────────────────────────
 // 예전 직접 시작 모드에는 초대 장면이 없다. 대본 판은 초대 수락 전까지 수신과 만료를 함께 보류한다.
-const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.script && !linkOpen(st,RULES));
+export const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.script && !linkOpen(st,RULES));
 export const arrived = (st: GameState, t: { at: number; heldForReply?: true }) => !t.heldForReply && !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
   || (st.firstWeek08 && st.day===2 && t.at===st.day*1440+543 && st.chat?.threads.some(x=>x.id==='intro:d3.time-a'))===true);
 // 답을 요구하지 않는 생활 선톡만 뒤로 미룬다. 업무·사연·전화·다른 방에는 손대지 않는다.
@@ -1105,7 +1106,7 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     for (const def of CHAT.calls) {
       if (def.id === 'studio_frame' || def.id === CHAT.first.mgrCall || !!def.urgent !== urgent) continue;
       const vars=memberCond(st,m,def.when,R,{});
-      if(!vars||!phoneReady(st,m.id,def.id)||ch.callbacks?.some(x=>x.member===m.id))continue;
+      if(!vars||!phoneReady(st,m.id,def.id)||ch.callbacks?.some(x=>x.member===m.id&&redialOpen(st,x,R)))continue;
       const low = m.state.mental <= K.mentalLow;
       opts.push({ def, m, urgent, other:vars._other, w: propensity(st, m, R) * (low || urgent ? 2 : 1) });
     }
@@ -1136,6 +1137,15 @@ export const ringing = (st: GameState): ChatCall | null => {
 };
 export const liveCall = (st: GameState): ChatCall | null => (!pendingInvite(st) && st.chat?.call?.status === 'live' ? st.chat.call : null);
 
+/** 놓친 전화를 지금 다시 걸 수 있는가(DEC-350). 긴급 연락 · 숙소 앞 안전 확인은 기한 없음.
+ * 그 밖은 놓친 날과 다음 날 아침까지(다음 날 일정을 시작하면 닫힘). */
+export function redialOpen(st:GameState,c:ChatCall,R:Rules):boolean{
+  if(c.urgent||c.script==='call_fan_worry')return true;
+  const last=dayOf(c.at)+R.chat.redial.days;
+  return st.day<last||(st.day===last&&(st.phase==='morning'||st.phase==='queue'));
+}
+/** 대화방 안에서 다시 걸어 받은 통화(DEC-350): 통화 창 · 아침 창을 띄우지 않음 */
+export const inRoomCall = (st: GameState): boolean => { const c = liveCall(st); return !!c && !!st.chat!.threads.find((t) => t.id === c.thread)?.vars._redial; };
 /** 받기: 도트 얼굴 + 4~8줄이 대화에 들어가고 선택이 남음. later면 '나중에 걸기'를 다시 거는 것. */
 export function activeScript(c:ChatCall){
   const base=CHAT.calls.find(d=>d.id===c.script);
@@ -1145,10 +1155,16 @@ export function returnCall(st:GameState,id:string,R:Rules){
   const ch=st.chat, pending=ch?.callbacks?.find(x=>x.id===id);
   if(!ch||!pending||pendingInvite(st)||!member(st,pending.member)||ch.call?.receipt||
     (ch.call&&['ring','later','live'].includes(ch.call.status)))return false;
+  if(!redialOpen(st,pending,R))return false;
   const prev=ch.call;
+  // 받고 답하기 전에 날이 넘어가 끊긴 통화를 다시 걸 때: 앞의 끊긴 기록은 바꿔 놓음
+  const cut=ch.threads;
+  ch.threads=cut.filter(t=>t.id!==`${id}:talk`);
   ch.call={...pending,at:absNow(st),status:'later'};
-  if(!answerCall(st,R)){ch.call=prev;return false}
-  ch.callbacks=ch.callbacks!.filter(x=>x.id!==id);
+  if(!answerCall(st,R)){ch.call=prev;ch.threads=cut;return false}
+  // 화면이 대화방 안 통화로 그리는 표시(DEC-350). 다시 걸 수 있는 목록에서는 답한 뒤에 빠짐
+  const talk=ch.threads.find(t=>t.id===ch.call!.thread);
+  if(talk)talk.vars._redial='1';
   ch.callDay=st.day;
   return true;
 }
@@ -1197,6 +1213,8 @@ export function chooseCall(st: GameState, optId: string, R: Rules): boolean {
   const rel = () => { const r = st.rel.mgr[c.member]; return { c: r?.chemi ?? 0, r: r?.rapport ?? 0, g: r?.guard ?? 0 }; };
   const was = rel(), xp = { ...st.manager.xp };
   if (!chooseCallOne(st, optId, R)) return false;
+  const ch = st.chat!;
+  if (ch.call?.id === c.id && ch.call.status === 'done' && ch.callbacks) ch.callbacks = ch.callbacks.filter((x) => x.id !== c.id);
   // 통화 화면이 보여 줄 바뀐 값. 첫 주 전화의 중간 답(ride · cover)은 끝이 아니라 적지 않음.
   if (st.chat?.call?.id === c.id && st.chat.call.status === 'done') {
     const now = rel(), d = (a: number, b: number) => Math.round((a - b) * 10) / 10;
@@ -1275,9 +1293,7 @@ function missCall(st: GameState, R: Rules): void {
   const near = new Set<string>();
   for (const th of ch.threads) if (th.room === c.member) for (const l of th.lines) if (l.from === c.member && Math.abs(l.at - at) < 1440) near.add(l.text);
   const def=activeScript(c);
-  if(def&&(c.urgent||c.script==='call_fan_worry')){
-    (ch.callbacks??=[]).push({...c});
-  }
+  if(def)(ch.callbacks??=[]).push({...c}); // lk: 관계 전화 · 첫 주 대본 전화는 부재중 갈래가 따로 있음(def 없음)
   if (!c.script.startsWith('lk:')) voice(st, c.member, def?.missed??CHAT.missedFollow[ex], {...t.vars,상대:callPartner(st,c)}, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid && !near.has(x)).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
   ch.threads.push(t);
   if (c.script.startsWith('lk:')) lkMissed(st, R, c, t); // 부재중 한 줄은 그 장면의 글(link-events.ts)

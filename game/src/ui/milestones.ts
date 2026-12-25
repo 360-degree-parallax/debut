@@ -4,6 +4,9 @@ import { LIFE_TEXT } from '../core/life';
 import type { GameState, MonthReport } from '../core/model';
 import { firstPaid } from '../core/personal-settlement';
 import { depositArt } from './StoryArt';
+import REVIEW from '../../data/review.json';
+
+const TALK = REVIEW.members as Record<string, { chat?: string } | undefined>;
 
 const threshold = 10_000;
 const fanStamp = 'moment:fans:10000';
@@ -34,10 +37,14 @@ export function firstDepositScene(s:GameState, rep:MonthReport) {
   if (!rows?.length || rows.some(r=>!r.done)) return;
   const fresh = rows.filter(r=>r.paid>0 && firstPaid(s,rep,r.member));
   if (!fresh.length) return;
-  const message = s.inbox.find(m=>m.id==='m'+rep.month+':settle:team' && m.channel==='group')?.text;
+  const team = s.inbox.find(m=>m.id==='m'+rep.month+':settle:team' && m.channel==='group');
+  const message = team?.text;
+  // 금액은 그달에 처음 받은 사람만. chat = 그 사람 장의 톡(전원 달은 개인 톡이 inbox에 없어 review.json 글)
   const cast = (message ? rows : fresh).map(r=>r.member).sort().map(id=>({
     dm:message ? undefined : s.inbox.find(m=>m.id===`m${rep.month}:settle:${id}:dm` && m.channel==='dm')?.text,
     id, name:s.members.find(m=>m.id===id)?.name ?? id, src:depositArt(id,'paid'),
+    amount:fresh.find(r=>r.member===id)?.paid,
+    chat:TALK[id]?.chat,
   }));
-  return {cast,message};
+  return {cast,message,from:team?.from};
 }

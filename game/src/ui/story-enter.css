@@ -1,0 +1,3 @@
+/* DEC-269 화면 이동 ② (story-enter.ts). 장소가 퍼지는 동안만 뒤의 HOME이 보이게 바탕을 비움 */
+.wrap.app .vn.vn.vn-enter,
+.wrap.app .vn.vn.vn-enter :is(.sl-base, .sl-stage) { background: transparent !important; }

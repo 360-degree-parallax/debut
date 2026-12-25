@@ -8,12 +8,15 @@ import type { Rules } from './config';
 import { sameAir } from './ending';
 import { applyEvent, type Delta } from './events';
 import { airEnding } from './feed';
+import { dateSeen } from './finale';
 import { CORE_SKILLS, type GameState, type Grade, type Member } from './model';
 import { render } from '../text/josa';
 
 export const STAGE_TEXT = text;
 export type ShowKind = 'live' | 'prerec' | 'showcase';
-export type ShowStep = 'seat' | 'locker' | 'backstage' | 'live' | 'pick' | 'cut' | 'board' | 'done' | 'article';
+export type ShowStep = 'seat' | 'locker' | 'backstage' | 'live' | 'pick' | 'cut' | 'board' | 'done' | 'article' | LookStep;
+/** 첫 방송을 본 날 「한 번 더 보기」: ① 빈 칸 → ② 다시 보기 → ③ 미룸. */
+export type LookStep = 'lookAsk' | 'lookReplay' | 'lookLater';
 export type LockerReason = 'duo' | 'first' | 'tired' | 'relation';
 export interface LockerScript { note: string; line: string; answers: { id: string; label: string; after: string }[] }
 export interface ShowDay {
@@ -218,11 +221,27 @@ export function afterCut(st: GameState, R: Rules): void {
   if (t.kind !== 'showcase' && a.phase === 'live' && off(st, a) % 7 !== 6 && seen < A(R).stageDay.boardPerWeek) {
     a.boardWeek = { week: key, n: seen + 1 };
     t.step = 'board';
-  } else t.step = 'done';
+  } else endShow(st, t);
 }
 export function closeShow(st: GameState): void {
   const t = pendingShow(st);
-  if (t && (t.step === 'board' || t.step === 'cut')) t.step = 'done';
+  if (t && (t.step === 'board' || t.step === 'cut')) endShow(st, t);
+}
+
+// ── 한 번 더 보기 ────────────────────────────────────
+/** 직접 본 무대 화면이 끝나는 자리. 첫 음악방송이면 한 번만 「한 번 더 보기」를 거침.
+ *  빠지는 저장: 쇼케이스 · 퇴사 예정일 칸을 모름 · 이미 결산한 적 있음. 퇴사 예정일 · 수치 · 난수는 건드리지 않음. */
+function endShow(st: GameState, t: ShowDay): void {
+  const a = st.activity!;
+  if (t.kind === 'showcase' || !t.pick || a.lastLook !== undefined || a.records.length || dateSeen(st) === 'none') { t.step = 'done'; return; }
+  a.lastLook = st.day;
+  t.step = 'lookAsk';
+}
+const LOOK_NEXT: Record<LookStep, ShowStep> = { lookAsk: 'lookReplay', lookReplay: 'lookLater', lookLater: 'done' };
+/** from 단계일 때만 다음으로(타이머와 누르기가 겹쳐도 한 번). */
+export function nextLook(st: GameState, from: LookStep): void {
+  const t = pendingShow(st);
+  if (t?.step === from) t.step = LOOK_NEXT[from];
 }
 
 /** 밤 정산 앞(activity.ts): 안 본 무대가 있으면 추천으로 끝냄. */

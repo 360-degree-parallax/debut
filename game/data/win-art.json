@@ -1,0 +1,11 @@
+{
+  "_about": "음악방송 1위 화면(07-ideation/first-win). members = 4인 그림이 오기 전까지 네 칸에 넣는 그림(적은 차례가 왼쪽부터). face = 얼굴 가운데 [가로, 세로] 비율, zoom = 그림 높이 ÷ 화면 높이. four 파일을 넣으면 네 칸 대신 그 한 장(팀이 members 네 명일 때)",
+  "four": { "src": "art/story/first-win.webp", "w": 1216, "h": 832 },
+  "encore": "art/stand/four-stage.webp",
+  "members": {
+    "T01": { "src": "activity-cards/C13.webp", "w": 768, "h": 512, "face": [0.52, 0.26], "zoom": 1.17 },
+    "T02": { "src": "art/story/settle-T02.webp", "w": 1216, "h": 832, "face": [0.47, 0.27], "zoom": 1.21 },
+    "T03": { "src": "activity-cards/C05.webp", "w": 612, "h": 408, "face": [0.48, 0.27], "zoom": 1.17 },
+    "T20": { "src": "activity-cards/C02.webp", "w": 612, "h": 408, "face": [0.52, 0.33], "zoom": 1.21 }
+  }
+}

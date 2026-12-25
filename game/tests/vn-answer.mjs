@@ -90,6 +90,13 @@ try {
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/many-'+width+'.png'});
     await p.close();
   }
+  // ⑤ 568×320: 답 5개도 답 영역이 넘치지 않고 줄은 44px 이상
+  {const p=await open(568,320,'?many','reduce');await toChoices(p);
+    const over=await p.locator('.vn-chwrap').evaluate(w=>w.scrollHeight-w.clientHeight);
+    for(const r of await p.locator('.vn-chwrap .choice').all())assert.ok((await r.boundingBox()).height>=43.5,'568 답 줄이 낮음');
+    assert.ok(over<=1,'568×320 답 5개가 넘침 '+over);
+    assert.ok(apart(await box(p,'.sl-reading'),await box(p,'.vn-chwrap')),'568 대사와 답이 겹침');
+    await p.close();}
   // ⑥ 부제(요일 제목)가 있는 선택 화면: 부제와 화자 이름 사이가 떨어지고 답 4개가 넘치지 않음
   for(const [width,height] of [[993,459],[667,375],[568,320]]){
     const p=await open(width,height,'?many=4&week','reduce');

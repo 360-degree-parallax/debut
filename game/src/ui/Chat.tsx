@@ -46,7 +46,9 @@ import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   CHAT, invitedGroup, arrived, chatOpen, firstLeft, isClosed, profileOf, roomName, threadOptions, typingMs, unreadCount,
+  callOptions, liveCall, pendingInvite, redialOpen,
 } from '../core/chat';
+import { CallBand, MissedCard } from './LinkCall';
 import { firstChoices } from '../core/hint';
 import { FirstPanel, type Flight } from './FirstPanel';
 import type { ChatLine, ChatThread } from '../core/chat-model';
@@ -162,10 +164,6 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const enter = (id: string) => { setRoom(id); setFromHome(false); if(intro)closeIntro(intro.id); };
   const notices = <div class="lkx-notices">
     {open&&<SeriesDoor s={s} run={run} channel="L"/>}
-    {s.chat?.callbacks?.map(c=><p key={c.id} class="chat-later">
-      {roomName(s,c.member)} · {c.urgent?'연습실 긴급 연락':'숙소 앞 안전 확인'}
-      <button disabled={!!later} onClick={()=>run(x=>act.chat.callback(x,c.id))}>지금 다시 걸기</button>
-    </p>)}
     {later && (
       <p class="chat-later">
         {roomName(s, later.member)} · 다음 일정 시작 전까지
@@ -236,17 +234,30 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     held.current = h.hide > 1 ? [{ id: h.id, hide: h.hide - 1 }, ...held.current.slice(1)] : held.current.slice(1);
     tick(n => n + 1);
   };
+  // 대화방 안에서 다시 건 통화(DEC-350): 대사를 c.cursor까지 말풍선으로, 답은 아래 자리에
+  const rc = s.chat?.call;
+  const talk = rc && rc.status === 'live' && rc.member === room ? threads.find((t) => t.id === rc.thread && t.vars._redial) : undefined;
+  const voiceLines = talk?.lines.filter((l) => l.kind !== 'note' && l.kind !== 'result') ?? [];
+  const spokeAt = Math.max(0, Math.min(rc?.cursor ?? 0, voiceLines.length - 1));
+  const heardAll = spokeAt >= voiceLines.length - 1;
+  const answerable = !!talk && (heardAll || !!rc?.urgent);
+  const clock = useRef(0);
+  const advance = () => run((x) => {
+    const at = liveCall(x);
+    if (at && at.id === rc?.id && (at.cursor ?? 0) === spokeAt) { at.cursor = spokeAt + 1; at.seconds = clock.current; }
+  });
+  useAuto(active && talk && !heardAll ? lineDelay({ who: room, text: voiceLines[spokeAt]!.text }, { who: room, text: voiceLines[spokeAt + 1]!.text }) : null, advance, talk ? talk.id + spokeAt : '');
   const out: Bubble[] = [];
   let folded = 0;
   for (const t of threads) {
-    if(t.kind==='call'&&t.status==='done'){
+    if(t.kind==='call'&&t.status==='done'&&!t.vars._redial){
       out.push({key:t.id+'#call',at:t.at,from:'system',text:'통화 기록',kind:'note',thread:t});
       continue;
     }
-    const hideFrom = t.lines.length - (held.current.find(h => h.id === t.id)?.hide ?? 0);
+    const hideFrom = t === talk ? t.lines.indexOf(voiceLines[spokeAt]!) + 1 : t.lines.length - (held.current.find(h => h.id === t.id)?.hide ?? 0);
     const isFolded = t.status === 'ignored' && Math.floor(t.at / 1440) < s.day;
     if (isFolded) folded++;
-    t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: t.id===ticketId ? Math.floor(t.at/1440)*1440+18*60 : l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, lineIndex: i, share: l.share, folded: isFolded }); });
+    t.lines.forEach((l, i) => { if (t.vars._redial && i === 0) return; if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: t.id===ticketId ? Math.floor(t.at/1440)*1440+18*60 : l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, lineIndex: i, share: l.share, folded: isFolded }); });
   }
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
   // DEC-213: 사건에 고른 답은 내 말풍선으로 남고, 그 아래에 두 불빛 · 바뀐 값이 붙음
@@ -347,7 +358,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const origin=log.getBoundingClientRect().top-log.scrollTop;
     const top=(poll.chosen.length?card:start).getBoundingClientRect().top;
     log.scrollTop=Math.max(top,card.getBoundingClientRect().bottom-log.clientHeight+8)-origin;
-  },[room,out.length,typing?.id,typing?.hide,poll?.chosen.length,pendingTicket,seq.count,seq.more]);
+  },[room,answerable,out.length,typing?.id,typing?.hide,poll?.chosen.length,pendingTicket,seq.count,seq.more]);
   // 효과음: 방을 연 시점의 말풍선은 기록만(연 기록 · 접힌 대화는 소리 없음), 그 뒤 새로 생긴 멤버 말풍선마다 한 번
   const heard = useRef<Set<string> | null>(null);
   useEffect(() => {
@@ -419,7 +430,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   };
   // 답장 칩: 누르면 초안만 바뀜. 보내기는 따로(한 번만). 효과는 기존 선택 id에만 연결.
   const choices: Choice[] = [];
-  if (!seq.more && !inTicket) {
+  if (!seq.more && !inTicket && !talk) {
     if (asked && !typing) for (const o of asked.options) choices.push({ key: `eve:${o.act || 'none'}`, label: o.label, note: o.cost ? signedWon(-o.cost) : undefined, run: () => answerAsked(o.act) });
     if(room==='T02'&&!asked&&!personal&&!typing&&!waiting&&!plan&&!incs.length){
       for(const o of taegunOptions(s,R))choices.push({key:'w09:'+o.id,label:o.label,run:()=>{play('send');mark(x=>{answerTaegun(x,R,o.id)});}});
@@ -444,8 +455,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const tc = s.chat?.call;
   const dayGo = !!goDay && s.phase === 'night' && !!tc && tc.status === 'done' && isTutCall(tc.script) && tc.member === room && !requiredWaiting && incs.length === 0 && !typing;
   // 「먼저 연락하기」 하나: 먼저 보내기(하루 횟수)와 일상 대화 시작(횟수 없음)을 눌러 연 시트에서 고름
-  const canSend = !!first && opts.length === 0 && incs.length === 0;
-  const canLife = !typing && canStartLinkLife(s, R, room);
+  const canSend = !!first && opts.length === 0 && incs.length === 0 && !talk;
+  const canLife = !typing && !talk && canStartLinkLife(s, R, room);
   const sendable = isMember(s, room) && !closed && chatOpen(s, R);
   const sheetOn = firstOpen && (canSend || canLife);
   useEffect(() => {
@@ -456,6 +467,21 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const readingThread=reading&&threads.find(t=>t.id===reading.thread);
   const playback=readingThread&&reading&&contactView(s,readingThread,reading.opt);
   const closeFirst = () => setFirstOpen(false);
+  const redialBusy = !!rc && (['ring', 'later', 'live'].includes(rc.status) || !!rc.receipt) || !!pendingInvite(s);
+  const redialFor = (t: ChatThread) => {
+    const c = s.chat?.callbacks?.find((x) => t.id === x.id + ':missed' && redialOpen(s, x, R) && !(rc?.id === x.id && rc.status === 'live'));
+    return c && (() => { play('send'); run((x) => act.chat.callback(x, c.id)); });
+  };
+  const answerCallWith = (id: string) => {
+    if (!talk || !rc) return;
+    play('send');
+    const key = talk.id;
+    mark((x) => { const at = liveCall(x); if (at?.id === rc.id) { at.seconds = clock.current; act.chat.callChoose(x, id); } });
+    const after = s.chat?.threads.find((x) => x.id === key);
+    const mine = after ? after.lines.findIndex((l) => l.from === 'manager') : -1;
+    const added = after && mine >= 0 ? heldLines(after.lines, mine) : 0;
+    if (added) setTyping({ id: key, hide: added, answer: true });
+  };
   useBack('chat', playback?()=>setReading(undefined):sheetOn ? closeFirst : back);
   if(playback&&readingThread&&reading){
     const cast=[...new Set(playback.lines.map(l=>l.who))].filter(id=>isMember(s,id)).map(id=>({id,kind:'member' as const}));
@@ -485,9 +511,11 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
       </div>
       <div class="lkx-main">
       {album ? <LinkAlbum s={s} run={run} who={room} /> : <>
+      <CallBand live={!!talk} start={rc?.seconds ?? 0} soft={!!rc && (rc.urgent || rc.script === 'call_fan_worry')} clock={clock} />
       <div class="chat-log" ref={logRef} tabIndex={seq.more||typing?0:undefined} onKeyDown={stepKey} data-step={seq.more||typing?'manual':undefined} onClick={e=>{
         if((e.target as Element).closest('button,dialog'))return;
         if(typeKey)setTypeKey(null);
+        else if(talk&&!heardAll)advance();
         else if(seq.more)seq.next();
         else if(typing)showNext();
       }}>
@@ -500,14 +528,19 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           const fresh = !!line && line === live?.line;
           const d = Math.floor(b.at / 1440);
           const chip = !isNote(b) && b.at >= 0 && (i === 0 || Math.floor(out[i - 1]!.at / 1440) !== d);
+          const missed = isMissed(b);
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
               {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
               {sunThread&&b.key===ticketId+'#'+(sunThread.vars.follow?2:sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
-              {b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
-              <><BubbleView s={s} b={b} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />
+              {missed ? <div class="lk-missed-row">
+                <span class="bav" aria-hidden="true"><ChatAvatar s={s} id={room} size={40}/></span>
+                <MissedCard s={s} member={room} redial={redialFor(b.thread!)} busy={redialBusy} />
+                <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>
+              </div> : b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
+              <><BubbleView s={s} b={b} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={!isMissed(all[i - 1]) && (chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from)} />
               {b.inc && <AnswerMark s={s} inc={b.inc} room={room} />}
               {line?.fx && b.from === 'manager' && !(fresh && typing) && <ReplyMark s={s} room={room} fx={line.fx} live={fresh} numbers={readResultLines()} />}</>}
               {b.msg && choicesFor(b.key)}
@@ -549,7 +582,10 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           })}
         </Answers>
       )}
-      {next && openRoom && !seq.more && !typing && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
+      {answerable && !typing && <div class="lk-call-opts" role="group" aria-label="통화 답">
+        {callOptions(s, R).map((o) => <button type="button" key={o.id} class="lk-call-opt" data-lk-call-opt={o.id} onClick={() => answerCallWith(o.id)}>{o.label}</button>)}
+      </div>}
+      {next && openRoom && !seq.more && !typing && !talk && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
         {isMember(s, next.id) ? <PxFace id={next.id} /> : <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />}다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
       </button>}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
@@ -577,6 +613,7 @@ function Answers({ note, children }: { note?: string; children: ComponentChildre
   return <div class="chat-opts lk-chips lkx-answers">{note && <small>{note}</small>}<div class="lkx-answer-row" ref={row}>{children}</div></div>;
 }
 
+const isMissed = (b?: Bubble) => !!b && b.lineIndex === 0 && b.thread?.kind === 'call' && b.thread.id.endsWith(':missed');
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
 
 /** 고른 답 말풍선의 바탕(멤버 색을 흰 글이 읽히게 짙게) */
@@ -605,7 +642,7 @@ function ChatAvatar({s,id,size}:{s:GameState;id:string;size:number}){
 }
 
 function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {
-  if(b.thread?.kind==='call'&&b.thread.status==='done'){
+  if(b.thread?.kind==='call'&&b.thread.status==='done'&&!b.thread.vars._redial){
     const t=b.thread;
     return <details class="ph-history"><summary><Clock min={t.at}/> 통화 기록　⌄</summary>
       {t.lines.filter(l=>l.kind!=='note').map((l,i)=><p key={i}><b>{l.from==='manager'?'나':l.from==='system'?'':roomName(s,l.from)}</b>　{l.text}</p>)}
