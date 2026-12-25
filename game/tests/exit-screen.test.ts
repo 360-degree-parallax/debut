@@ -6,7 +6,7 @@ import { RULES, TEST_FIXTURE as F, type Rules } from '../src/core/config';
 import { devOpenExit, exitMoney, exitTalk, exitView } from '../src/core/exit';
 import { newGame } from '../src/core/setup';
 import type { GameState } from '../src/core/model';
-import { exitPicture, exitStep, headTail, said } from '../src/ui/exit-screen';
+import { exitPicture, exitStep, headTail, said, twoLines } from '../src/ui/exit-screen';
 import { momentSnapOf, momentsForChange } from '../src/ui/moment-watch';
 
 const IDS = ['T01', 'T02', 'T03', 'T20'];
@@ -110,5 +110,10 @@ describe('이탈 화면의 그림', () => {
     const { existsSync } = await import(/* @vite-ignore */ fs);
     for (const row of Object.values(ART.members)) for (const a of Object.values(row)) expect(existsSync(`public/${a.src}`), a.src).toBe(true);
     expect(existsSync('public/art/manager-id.png')).toBe(true);
+  });
+  it('두 문장은 문장마다 한 줄, 한 문장이나 세 문장은 그대로', () => {
+    expect(twoLines(BIG.exit.returnLines.T02)).toEqual(['이거 먼저 받으세요.', '안 그러면 도로 들고 가요.']);
+    expect(twoLines(BIG.exit.returnLines.T03)).toHaveLength(1);
+    expect(twoLines('하나. 둘. 셋.')).toEqual(['하나. 둘. 셋.']);
   });
 });

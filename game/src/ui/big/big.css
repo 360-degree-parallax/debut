@@ -126,6 +126,7 @@
 .ex p { margin: 0; line-height: 1.45; }
 .bs button.ex-go { min-height: 44px; border: 0; color: #fff; font-family: var(--px-ui-font); font-size: max(calc(var(--u) * 19), 16px); cursor: pointer; }
 .ex-night { display: flex; flex-direction: column; justify-content: flex-end; gap: calc(var(--u) * 24); }
+.ex-line { display: block; }
 .ex-night p:last-child { max-width: 11em; color: #d5c9ea; text-wrap: balance; }
 
 .ex-face { left: calc(var(--u) * 496.5 - 50cqw); top: calc(var(--u) * 229.5 - 50cqh); height: 100cqh; background-size: cover; background-repeat: no-repeat; }

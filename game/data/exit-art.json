@@ -4,7 +4,7 @@
   "members": {
     "T01": {
       "badge": { "src": "activity-cards/C13.webp", "pos": "52% 0" },
-      "talk": { "src": "activity-cards/S03.webp", "pos": "55% 50%" },
+      "talk": { "src": "activity-cards/S03.webp", "pos": "38% 50%" },
       "stay": { "src": "art/story/settle-T01.webp", "pos": "30% 0" },
       "money": { "src": "activity-cards/S03.webp", "pos": "50% 30%" }
     },

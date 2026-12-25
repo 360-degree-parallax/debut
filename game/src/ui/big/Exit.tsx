@@ -15,7 +15,7 @@ import { Money } from '../num';
 import { ranks } from '../OfficeDesk';
 import { prefersReduced } from '../fx-core';
 import { TEAM } from '../team-view';
-import { exitPicture, exitStep, headTail, said, type ExitPicture, type ExitSlot } from '../exit-screen';
+import { exitPicture, exitStep, headTail, said, twoLines, type ExitPicture, type ExitSlot } from '../exit-screen';
 import { bust } from './art';
 import { BIG, fill } from './concert-text';
 import { at, Big, fs, u } from './BigStage';
@@ -38,6 +38,9 @@ export function ExitScreen({ s, run }: { s: GameState; run: Run }) {
   if (step === 'gone') return <Gone s={s} v={v} run={run} />;
   return <Stayed v={v} id={id} run={run} paid={step === 'paid'} />;
 }
+
+/** 문장마다 한 줄 */
+const Lines = ({ text }: { text: string }) => <>{twoLines(text).map((t, i) => <span key={i} class="ex-line">{i ? ' ' : ''}{t}</span>)}</>;
 
 /** 출입증 사진. 표에 없으면 지금 쓰는 반신 */
 function badgePhoto(id: string): CSSProperties {
@@ -69,7 +72,7 @@ function Night({ s, v, id, sit }: { s: GameState; v: View; id: string; sit: () =
       </div>
       <div class="ex-night" style={at(42, 96, 450, 244)}>
         <p class="ex-sr">{v.name}</p>
-        <h2 style={{ fontSize: fs(38) }}>{line}</h2>
+        <h2 style={{ fontSize: fs(38) }}><Lines text={line} /></h2>
         <p style={{ fontSize: `max(${u(19)}, 14px)` }}>{X.returnSub}</p>
       </div>
       <button type="button" class="px-btn-main ex-go opt" style={at(40, 362, 235, 56)} onClick={sit}>{X.sit}</button>
@@ -89,7 +92,7 @@ function Answer({ v, id, run }: { v: View; id: string; run: Run }) {
         <p class="ex-who">{v.name}</p>
         {money
           ? <><p class="ex-say" aria-hidden="true">{said(refused)}</p><p class="ex-sr">{refused}</p></>
-          : <><p class="ex-say">{first}</p>
+          : <><p class="ex-say"><Lines text={first ?? ''} /></p>
             {second && <p class="ex-say2">{second}</p>}
             {rest.map((t) => <p key={t} class="ex-sr">{t}</p>)}</>}
         <div class="ex-rows">

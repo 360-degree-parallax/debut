@@ -32,6 +32,12 @@ export const said = (t: string): string => {
   return i >= 0 ? t.slice(i + 1, t.lastIndexOf('」')) : t;
 };
 
+/** 두 문장이면 문장마다 한 줄(말 중간에서 줄이 끊기지 않게). 아니면 그대로 */
+export const twoLines = (t: string): string[] => {
+  const parts = t.split(/(?<=[.?!]) /);
+  return parts.length === 2 ? parts : [t];
+};
+
 /** 첫 문장(크게)과 나머지(작게) */
 export const headTail = (t: string): [string, string] => {
   const i = t.indexOf('. ');
