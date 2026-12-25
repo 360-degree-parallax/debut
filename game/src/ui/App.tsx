@@ -5,6 +5,7 @@ import { GoPlace, IncidentTalk, optionNote } from './incident-place';
 import { ReportTab } from './ReportTab';
 import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
+import {LastDay} from './LastDay';
 import {WeekPost} from './WeekBlocks';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
@@ -571,7 +572,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openShop:id=>openShop(id),
         invest:()=>{setRecord(undefined);run(invite)},
       }}/>}
-      {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
+      {chapter?.key==='preview' && <LastDay s={s} label={chapter.title} lines={chapter.lines} done={()=>finish()} />}
+      {chapter && chapterPages && chapter.key!=='preview' && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?PRACTICE_BG:OFFICE_BG}
         lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
         onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(chapterPages.save(step));dirty.current=true}}
