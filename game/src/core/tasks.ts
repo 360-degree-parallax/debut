@@ -165,6 +165,8 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   if (!def.nocheck) Object.assign(ev, { roll, actors: order.members }); // 아이돌 성장 유형: 활동 판정 기록
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? XP_GREAT : XP_BASE) + (appr.xp ?? 0) });
   shapeDuo(st, R, order, ev, roll.grade); // DEC-210 둘이 연습 · 듀엣 영상
+  // DEC-319 아침에 한 명에게 집중한 개인 연습: 그 반나절의 성장만 나눔(체력 · 경험은 그대로)
+  if (order.share && order.task === 'train_solo') for (const d of ev.deltas) if (d.kind === 'skill' && d.by > 0) d.by *= R.weekDaily.focusShare[order.share];
   let note: string | undefined;
   if (!force && def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
     const ev3 = buildEvent(st, base, def.risk.effects, { members: order.members, scale: 1 }, R);

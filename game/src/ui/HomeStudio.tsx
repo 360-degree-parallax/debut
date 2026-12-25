@@ -21,6 +21,8 @@ import {requestLinkRoom} from './shell-nav';
 import {INVITE_ROOM} from './InviteTalk';
 import {runWeek} from './week-run';
 import {MondayWeek} from './DayFlow';
+import {MorningDetail} from './MorningDetail';
+import {morningOpen} from '../core/morning-detail';
 import {dailyFrom,dailyWeek} from '../core/day-flow';
 // 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
 // 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
@@ -63,6 +65,8 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   if(m?.editing)return <MissionPicker s={s} state={m} run={run}/>;
   // DEC-210: 2주차부터 월요일은 하루씩 고르는 일주일 화면. 주간 목표는 그 화면 메뉴에서.
   if(dailyFrom(s)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayWeek s={s} run={run}/>;
+  // DEC-319: 확정한 주의 평일 아침은 그날 세부를 정하는 화면. 먼저 답할 일이 있으면 지금 HOME에서.
+  if(morningOpen(s,R)&&!autoReason(s,R)&&!needsChoice(s,R))return <MorningDetail s={s} run={run} goRoom={c.goRoom}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});

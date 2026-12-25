@@ -20,15 +20,18 @@ import {cameraSlot,dilemma,route,draft,launch,pendingCheckIn,studioDay,rest} fro
 import {openDay,keepOffers} from './day-flow';
 import {personalDay} from './week-plan';
 import {weekendInvite} from './weekend';
+import {morningDone} from './morning-detail';
 import {firstContact} from './tutorial-b';
 import {tutPick} from './tutscene';
 
-export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'gate'|'limit'|'day';
+export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'gate'|'limit'|'day'|'morning';
 export interface AutoHooks{
   start:(st:GameState)=>void;
   finish:(st:GameState)=>void;
   /** 하루 마치기. 구매 문 등으로 넘어갈 수 없으면 false */
   endDay:(st:GameState)=>boolean;
+  /** 하루씩 진행하는 주(DEC-197)는 아침마다 세부를 묻고 「하루 시작」을 기다린다(DEC-319). 화면에서 부를 때만 켬 */
+  morning?:true;
 }
 export interface RunLog{from:number;to:number;stop:AutoStop;before:Snap;seen?:boolean}
 export interface Snap{balance:number;fandom:number;popularity:number;members:Record<string,{skills:Record<string,number>;stamina:number;mental:number}>}
@@ -93,8 +96,9 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
     if(cameraSlot(st,w,R)||dilemma(st,w,R)&&route(w)<0)return {stop:'choice',days}; // 단체 인사 촬영 여부 · 녹음 날 승재 답
     // DEC-197: 확정 때 비워 둔 금요일(여유)은 쉬는 날로 지나간다
     // 빈 금요일에 엔진이 넣는 기본 연습(routine)은 쓰지 않음. 직접 넣은 일 · 고정 일정(card)은 그대로
-    if(w.plan?.daily&&st.day%7===4&&!w.calendar[4]&&!w.afternoons?.[4]&&!w.jobs.some(j=>j.card)){w.jobs=[rest()];st.studio=w}
+    if(w.plan?.daily&&st.day%7===4&&!w.calendar[4]&&!w.afternoons?.[4]&&!w.jobs.some(j=>j.card||j.company)){w.jobs=[rest()];st.studio=w}
     if(!w.jobs.length)return {stop:'empty',days};
+    if(h.morning&&w.plan?.daily&&!morningDone(w,st)){st.studio=w;return {stop:'morning',days}}
     if(w.plan?.daily){openDay(st);keepOffers(st)}
     if(preflight(st,w,R).state==='blocked'||!launch(st,w,R,true))return {stop:'blocked',days};
     h.start(st);

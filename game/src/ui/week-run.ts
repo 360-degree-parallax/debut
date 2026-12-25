@@ -4,6 +4,7 @@ import {act,R} from '../game';
 import {draft,pendingCheckIn} from '../core/studio';
 import {confirmWeek} from '../core/week-plan';
 import {autoReason,needsChoice,type RunLog} from '../core/week-auto';
+import {confirmMorning} from '../core/morning-detail';
 import {dailyFrom} from '../core/day-flow';
 import {tryStartDay} from './edition-store';
 
@@ -12,7 +13,15 @@ export function runWeek(run:(f:(x:GameState)=>void)=>void,onError?:(e:string)=>v
     if(!x.studio?.plan||x.studio.week!==Math.floor(x.day/7)){
       if(!confirmWeek(x,draft(x,R),R,{daily:dailyFrom(x)})){onError?.('주간 일정을 다시 확인해 주세요.');return}
     }
-    act.week.run(x,d=>tryStartDay(d));
+    act.week.run(x,d=>tryStartDay(d),{morning:true});
+  });
+}
+/** 아침 「하루 시작」 · 방 고르기(DEC-319). 오늘 한 번만 확정하고 그날 밤까지 이어 간다. */
+export function startMorning(run:(f:(x:GameState)=>void)=>void,room?:number,onError?:(e:string)=>void){
+  run(x=>{
+    const e=confirmMorning(x,R,room);
+    if(e){onError?.(e);return}
+    act.week.run(x,d=>tryStartDay(d),{morning:true});
   });
 }
 
@@ -31,7 +40,7 @@ const sameWeek=(s:GameState,log:RunLog)=>Math.floor(log.from/7)===Math.floor(s.d
 /** HOME에 주간 결과 카드를 띄울 기록: 이번 주 평일이 끝났거나(주말) 더 진행할 수 없어 멈췄고, 아직 안 봄. */
 export function weekCard(s:GameState):RunLog|undefined{
   const log=s.studio?.runLog;
-  if(!log||log.seen||log.stop==='day'||PAUSE.has(log.stop))return;
+  if(!log||log.seen||log.stop==='day'||log.stop==='morning'||PAUSE.has(log.stop))return;
   if(s.firstWeek08?.free&&log.from<7)return; // DEC-237: 1주차는 2주차처럼 하루 화면만
   return log;
 }
