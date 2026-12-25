@@ -69,6 +69,8 @@ try {
     await p.goto(base + '?freeze', { timeout: 90000 });
     await p.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn'), null, { timeout: 60000 });
     const g = await p.locator('iframe[title=DEBUT]').count() ? p.frames().find((f) => f.url().includes('gameViewport')) : p.mainFrame();
+    // 바깥 화면이 게임 틀의 크기를 맞추기 전에 누르면 단추가 옮겨 가 헛누른다. 맞춘 뒤부터 누른다
+    if (await p.locator('iframe[title=DEBUT]').count()) await g.waitForFunction(() => document.documentElement.dataset.fitted === 'true');
     const state = () => g.evaluate(() => { const x = JSON.parse(localStorage.getItem('debut-save')); return x.state ?? x; });
     const shot = async (name) => { if (dir) { await g.evaluate(() => document.fonts.ready.then(() => true)); await p.screenshot({ path: join(dir, `${width}x${height}-${name}.png`), animations: 'disabled' }); } };
     return { ctx, g, state, shot, errors };
@@ -117,6 +119,7 @@ try {
     {
       const { ctx, g, state, shot, errors } = await open(width, height, next);
       await g.locator('.mtabs button').filter({ hasText: 'POST' }).click();
+      await g.locator('.mtabs [data-tab=mail][aria-current=page]').waitFor();
       await g.locator('[data-case=o2]').click();
       assert.match(await g.locator('[data-post-thread=o2]').innerText(), /지난번에 두 분씩 찍은 사진은/);
       const pick = g.locator('[data-shoot-prep=pair] button');
