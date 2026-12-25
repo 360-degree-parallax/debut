@@ -49,7 +49,7 @@
 .ms-stage .debut-reveal,.bz-body button.buzz-clip {background:#140f21 center 47%/cover;display:flex;justify-content:center;align-items:center;isolation:isolate;overflow:hidden}
 .ms-stage .debut-reveal {position:absolute;inset:0;pointer-events:none;animation:debutOut 2.85s steps(14) both;padding-bottom:42px}
 .debut-reveal img,.buzz-clip.stage img {object-fit:contain;height:100%;image-rendering:pixelated;min-width:0;max-width:178px}
-.debut-reveal img {animation:debutOn 1.55s steps(9) both}
+.debut-reveal img {max-width:none;animation:debutOn 1.55s steps(9) both}
 @keyframes debutOn {0%{opacity:0}18%,64%{opacity:1;filter:brightness(.06) drop-shadow(0 -2px 3px #ffe69c)}100%{opacity:1;filter:brightness(1) drop-shadow(0 2px 4px #1f0f30)}}
 @keyframes debutOut {0%,84%{opacity:1}100%{opacity:0;visibility:hidden}}
 .bz-body button.buzz-clip {position:relative;width:100%;margin:14px auto 0;aspect-ratio:16/9;padding:0;border:0;border-radius:10px;opacity:1}

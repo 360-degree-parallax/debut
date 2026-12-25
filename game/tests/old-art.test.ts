@@ -8,6 +8,7 @@ const OLD: RegExp[] = [
   /scene\/(ceo-office|practice-room|dorm-lounge)\.webp/,
   /pixel\/npc\/(trainer|senior)/,
   /member-bust\//,
+  /vn-v21/,
   /['"]first-takes\//,
   /studio\/(day|night|dorm|office|record|tv)\.webp|portraitUrl\(['"]studio\//,
 ];
@@ -29,6 +30,13 @@ const BODY: RegExp[] = [
   /studio\/moves\.webp/,
   /\bBodySprite\b|\bbody(Still|Motion|Idle)Path\b/,
 ];
+// 2026-12-25 사용자: 옛 표정 상반신(멤버 넷 · 대표 59장)은 지움. 처음 옷은 새 반신만.
+describe('옛 표정 상반신', () => {
+  it('그림 파일도, 교체 맵 속 이름도 없음', () => {
+    expect(Object.keys(import.meta.glob('../public/roster/pixel/vn-v21/**/*'))).toEqual([]);
+    expect(files['../data/member-art.json']).not.toMatch(/vn-v21/);
+  });
+});
 describe('도트 전신 그림', () => {
   it('src · data에서 쓰는 코드가 없음', () => {
     const hit = Object.entries(files).flatMap(([file, text]) => BODY.filter((re) => re.test(text)).map((re) => file + ' ' + re.source));

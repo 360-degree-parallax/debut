@@ -2,6 +2,7 @@
 
 2026-12-25 · Claude · 「선물하기」 메뉴와 데뷔 때 그룹 이름 투표를 빼기로 확정([DEC-368](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 대표 이야기를 월말 대표실과 LINK 대표 방으로 모으는 시안 확정([DEC-367](06-decisions/decision-log.md)), 개발은 PR #399 뒤. 합계는 그대로.
+2026-12-25 · Claude · PR #400 · 옛 표정 상반신 59장을 지우고 남은 자리를 새 반신으로([DEC-365](06-decisions/decision-log.md)). 규칙 · 수치 · 저장은 그대로라 판정과 합계는 그대로. 다음 검수는 새 표정이 들어올 때.
 2026-12-25 · Claude · 화면 이동 세 가지와 밤사이 체력([DEC-269](06-decisions/decision-log.md)), PULSE 카드 · POST 판 · 잠시 멈춤 창의 둥근 테두리 정리. 합계는 그대로.
 2026-12-25 · Claude · 그만두겠다는 밤 「출입증」([DEC-334](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 첫 입금 「알림이 울리는 순간」([DEC-322](06-decisions/decision-log.md)), 남은 옛 그림 여덟 자리를 새 그림으로. 합계는 그대로.

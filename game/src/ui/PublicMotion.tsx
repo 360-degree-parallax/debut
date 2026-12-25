@@ -44,12 +44,17 @@ export function debutIds(s:GameState){
   return day!=null && day<=s.day && s.team?.roleOpen && !s.team.set && ids.every(id=>roster.test(id)) ? ids : [];
 }
 
+/** 무대에 나란히 선 한 사람. 칸이 좁고 길어 얼굴을 칸 가운데에 맞춤 */
+const onStage=(id:string,style:Record<string,string>)=>{
+  const m=memberImg(portraitUrl(standArt(id,'public-motion')),'arms',{aspect:.5});
+  return {src:m.src,style:{...m.style,...style}};
+};
+
 export function DebutReveal({ids}:{ids:string[]}){
   const still=useStillArt();
   if(still || !ids.length)return null;
   return <div class="debut-reveal" aria-hidden="true" style={{backgroundImage:'url('+portraitUrl('scene/portrait/monthly-stage.webp')+')'}}>
-    {ids.map((id,i)=><img key={id} {...memberImg(portraitUrl(standArt(id,'public-motion')), 'arms')}
-      style={{animationDelay:(i*.13)+'s',width:94/ids.length+'%'}} alt=""/>)}
+    {ids.map((id,i)=><img key={id} alt="" {...onStage(id,{animationDelay:(i*.13)+'s',width:94/ids.length+'%'})}/>)}
   </div>;
 }
 
@@ -86,8 +91,7 @@ export function BuzzClip({clip}:{clip:Clip}){
     onClick={()=>setTake(n=>n+1)} aria-label={(clip.kind==='stage'?'현장 직캠':'공개 연속 사진')+(still?'':' 다시 재생')}
     style={clip.kind==='stage'?{backgroundImage:'url('+portraitUrl('scene/portrait/monthly-stage.webp')+')'}:undefined}>
     {clip.kind==='stage' ? clip.ids.map(id=><img key={id} alt="" onError={()=>fail(true)}
-      {...memberImg(portraitUrl(standArt(id,'public-motion')), 'arms')}
-      style={{width:90/clip.ids.length+'%'}}/>) :
+      {...onStage(id,{width:90/clip.ids.length+'%'})}/>) :
       clip.frames.map((frame,i)=><img key={frame} src={portraitUrl(frame)} alt="" onError={()=>fail(true)}
         style={{animation:play && i?'buzzFrame .65s steps(1) '+i*.65+'s':undefined,opacity:i?0:1}}/>)}
     {play && <i style={{animationDuration:length+'ms'}}/>}
