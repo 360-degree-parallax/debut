@@ -20,8 +20,8 @@
 .mn-sum b{margin-left:calc(var(--u)*8);font-size:max(16px,calc(var(--u)*23));font-weight:600}
 
 /* 목표 칸: 모은 만큼 아래부터 색이 차고 연보라 선. 고른 것(열 수 있는 것)은 보라 */
-.mn-card,.wrap.app .tr button.mn-card{overflow:hidden;padding:0;border-radius:4px;background:#1b1235;box-shadow:0 0 0 1px #6d59a8,0 14px 30px #0a0518b0;text-align:left}
-.wrap.app .tr .mn-card.is-main{box-shadow:0 0 0 2px #d9c6ff,0 0 34px #8a55f2b0}
+.mn-card,.wrap.app .tr button.mn-card{overflow:hidden;padding:0;border-radius:0;background:#1b1235;box-shadow:0 1px 0 #8570c4,0 14px 30px #0a0518b0;text-align:left}
+.wrap.app .tr .mn-card.is-main{box-shadow:0 2px 0 #d9c6ff,0 0 34px #8a55f2b0}
 .mn-card>i{position:absolute;pointer-events:none}
 .mn-gray{inset:0;filter:grayscale(1) brightness(.4) sepia(.6) hue-rotate(215deg) saturate(1.6)}
 .mn-color{left:0;right:0;bottom:0;overflow:hidden;container-type:normal}
@@ -64,7 +64,7 @@
 .mn-flow-line span{font-size:max(13px,calc(var(--u)*16));font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .mn-flow-line b{font-size:max(15px,calc(var(--u)*22));line-height:1.2;font-weight:600}
 .mn-flow-line.is-in{text-align:right}
-.mn-now{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;background:linear-gradient(#8a55f2,#4d25a6);box-shadow:0 0 0 1px #c9b2ff,0 0 50px #8a55f280}
+.mn-now{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0;background:var(--px-opt-on);box-shadow:0 0 50px #8a55f260}
 .mn-now span{font-size:max(13px,calc(var(--u)*16));font-weight:500;color:#e9ddff}
 .mn-now b{font-size:calc(var(--x)*270/var(--n));line-height:1.24;font-weight:600;white-space:nowrap}
 .mn-now small{font-size:max(13px,calc(var(--u)*18));font-weight:600}
