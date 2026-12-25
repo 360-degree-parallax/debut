@@ -70,7 +70,7 @@ function Man({ id, at, cls }: { id: string; at: Spot; cls?: string }) {
 }
 /** x0~x1을 사람 수대로 나눠 한 줄로(겹치거나 되풀이하지 않음) */
 const row = (ids: string[], x0: number, x1: number, head: number, face: number): { id: string; at: Spot }[] => {
-  const col = (x1 - x0) / Math.max(1, ids.length), f = Math.min(face, col * .45);
+  const col = (x1 - x0) / Math.max(1, ids.length), f = Math.min(face, col * .56);
   return ids.map((id, i) => ({ id, at: { x: x0 + col * (i + .5), head, face: f } }));
 };
 /** 점 게이지 n칸. tone(칸 가운데 값) = 칸 색 */
@@ -278,8 +278,9 @@ function Result({ s, e, v, w, small, close }: { s: GameState; e: Props['e']; v: 
   return (
     <div class={`mev-screen mev-result is-${kind}`} onClick={() => showLater(true)}>
       <div class="mev-bg" style={{ backgroundImage: url(bg) }} />
+      {kind === 'pass' ? <i class="mev-glow" aria-hidden="true" /> : null}
       {/* 도장 자리(왼쪽 위)는 비우고 한 줄로. 미달은 가장 많이 큰 멤버만 밝게 */}
-      <div class="mev-men">{row(lineup(m), small ? 126 : 172, w - 16, kind === 'fail' ? 42 : 44, kind === 'pass' ? (small ? 80 : 98) : (small ? 66 : 82)).map((p) => <Man key={p.id} {...p} cls={up && p.id === grown.id ? 'is-lit' : kind === 'fail' ? 'is-dim' : ''} />)}</div>
+      <div class="mev-men">{row(lineup(m), small ? 126 : 172, w - 16, kind === 'pass' ? 30 : 40, kind === 'pass' ? (small ? 96 : 122) : (small ? 72 : 92)).map((p) => <Man key={p.id} {...p} cls={up && p.id === grown.id ? 'is-lit' : kind === 'fail' ? 'is-dim' : ''} />)}</div>
       <div class={`mev-stamp${e.pass ? '' : ' is-fail'}`} role="status">{v.stamp}</div>
       <div class="mev-says">{talk.map((x) => <Say key={x.id} id={x.id} name={names(s, x.id).full} text={x.line} />)}</div>
       {kind === 'fail' ? (
