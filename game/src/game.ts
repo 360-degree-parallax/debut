@@ -41,7 +41,7 @@ import {
   OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday, closeEval,
 } from './core/opening';
-import { monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart } from './core/month-eval';
+import { monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart, monthEvalPhoto, monthEvalGo, monthEvalCut } from './core/month-eval';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
 import { forcedApproach } from './core/tasks';
@@ -619,6 +619,9 @@ export const act = logged({
   /** DEC-205 월말 평가 화면 진행(month-eval.ts) */
   evalStart: (st: GameState) => monthEvalStart(st),
   evalFirst: (st: GameState, id: string) => monthEvalFirst(st, id, R),
+  evalPhoto: (st: GameState, day: number | null) => monthEvalPhoto(st, day),
+  evalGo: (st: GameState) => monthEvalGo(st, R),
+  evalCut: (st: GameState) => monthEvalCut(st),
   evalNext: (st: GameState, at: number) => monthEvalNext(st, at),
   evalSkip: (st: GameState) => monthEvalSkip(st),
   /** DEC-131 모의 평가 닫기: 본 날을 적고 모자란 쪽 추천 카드 1장 */

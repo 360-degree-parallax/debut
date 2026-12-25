@@ -49,7 +49,10 @@ const { memberChips } = await load('/src/core/today.ts');
 const { issue, launch, rest: restJob } = await load('/src/core/studio.ts');
 const { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } = await load('/src/core/company.ts');
 const { seenView, seenOptions, isSeenThread } = await load('/src/core/seen.ts');
-const { morningPromise } = await load('/src/core/seen-night.ts');
+const { morningPromise, seenNight } = await load('/src/core/seen-night.ts');
+const { photos, shotName } = await load('/src/core/album.ts');
+const { byeDue, startBye, byeScenes, byeActive, advanceBye, pickShot, answerStay, finishBye } = await load('/src/core/friday-bye.ts');
+const { lineup } = await load('/src/core/month-eval.ts');
 const { pendingLife } = await load('/src/core/life-night.ts');
 const { LIFE_TEXT } = await load('/src/core/life.ts');
 const { moneyBlock } = await load('/src/core/exit.ts');
@@ -161,6 +164,7 @@ function run(seed) {
     }
     respond();
     if (s.opening?.weekReport && !s.opening.weekReport.closed) closeWeekReport(s);
+    if (MORNING === 'visit') stageEval(s);
     while (openEval(s)) act.closeEval(s);
     if (openReport(s)) closeNotebook(s, R);
     if (mockOpen(s, R)) act.closeMock(s);
@@ -198,6 +202,32 @@ function run(seed) {
   // 사건 집계: uid → 마지막 상태(done = 고름 · expired = 기본값 처리)
   const seen = new Map();
   const tally = () => { for (const i of s.incidents) seen.set(i.uid, [i.id, i.status, i.day % 7]); };
+  // 금요일 사진과 월말 평가 무대(DEC-343): 화면과 같은 길로 고르고 닫음. 사진은 판마다 다른 것, 순서도 판마다 다르게
+  const fridayPhoto = (x) => {
+    if (!byeDue(x) || !startBye(x, R)) return;
+    (out.shots ??= []).push(x.fridayBye.shots?.length ?? 0);
+    for (let i = 0; i < 12 && byeActive(x); i++) {
+      const b = x.fridayBye, sc = byeScenes(b)[b.at];
+      if (sc?.kind === 'album') pickShot(x, b.shots[seed % b.shots.length].day);
+      if (sc?.kind === 'stay') answerStay(x, R, seed % 2);
+      if (!sc || sc.kind === 'memo') break;
+      advanceBye(x, b.at);
+    }
+    finishBye(x);
+  };
+  const stageEval = (x) => {
+    const e = x.opening?.evals?.find((v) => v.day === x.day && v.month?.staged && !v.seen);
+    if (!e) return;
+    act.evalStart(x);
+    const m = e.month, list = photos(x), p = list[seed % (list.length + 1)];
+    act.evalFirst(x, lineup(m)[seed % 4]);
+    act.evalPhoto(x, p?.day ?? null);
+    act.evalGo(x);
+    act.evalSkip(x);
+    if (m.stage !== 'result') throw Error('평가 무대 ' + m.stage);
+    act.closeEval(x);
+    out.stage = { album: list.map((v) => shotName(x, v)), cut: shotName(x, m.cut), first: m.first };
+  };
   const night = (x) => {
     // 그날 도착해 하루 화면 전에 이미 읽씹 처리된 톡
     for (const t of x.chat?.threads ?? []) if (t.status === 'ignored' && Math.floor(t.at / 1440) === x.day) out.sameDayIgnored = (out.sameDayIgnored ?? 0) + 1;
@@ -205,6 +235,7 @@ function run(seed) {
     tally(); respond(); tally();
     if (!personalDay(x) && !dueReviews(x).length && x.studio?.mission) { const e = openStory(x, R); if (e?.options) answerStory(x, e.id, e.source, (seed + x.day) % 2); }
     rememberShoot(x);
+    if (MORNING === 'visit') seenNight(x, R);
     if (x.day % 28 === 27 || x.day === 83) out.snaps.push(snap(x));
   };
 
@@ -435,6 +466,7 @@ function run(seed) {
         tally();
         out.stops[r.stop] = (out.stops[r.stop] ?? 0) + 1;
         housekeeping();
+        if (MORNING === 'visit' && s.phase === 'night') fridayPhoto(s);
         if (MORNING === 'visit' && s.phase === 'night') for (const t of [...(s.chat?.threads ?? [])]) if (isSeenThread(t) && t.status === 'wait' && seenOptions(s, t).length) act.chat.reply(s, t.id, seenOptions(s, t)[0].id);
         if (pendingCheckIn(s)) answerCheckIn(s, R, false);
         if (weekendInvite(s, R)) answerWeekend(s, R, s.day, false);
@@ -456,6 +488,7 @@ function run(seed) {
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
   out.end = snap(s);
+  if (out.stage) out.stage.link = s.chat?.threads.filter((t) => t.life?.startsWith('seen:end.')).map((t) => t.life.slice(9)).join() ?? '';
   if (s.seen) out.seen = { ...s.seen, visits: (s.visits ?? []).length, vowChange: s.__vow ?? 0 };
   out.duo = { full: Object.values(s.duoSync ?? {}).filter((e) => e.opened).length, video: Object.values(s.duoSync ?? {}).filter((e) => e.video).length };
   out.managerXp = Math.round(Object.values(s.manager.xp ?? {}).reduce((a, b) => a + b, 0) * 10) / 10;

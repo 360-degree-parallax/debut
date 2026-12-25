@@ -10,16 +10,23 @@ export type SLine=[who:string,text:string|Record<string,string>];
 interface Pick_{label:string;shot?:string;lines:SLine[]}
 interface Part{lines:SLine[];shot?:string;choices?:Pick_[]}
 interface Story{title:string;start:Part;next:Part[]}
-interface Link{room:string;lines:string[];choices:{text:string;reply:string[];promise?:boolean;ending?:boolean}[]}
-export const SEEN=data as unknown as {stories:Record<string,Story>;links:Record<string,Link>;promise:{mark:string;miss:string;moved:string;change:string}};
+interface Link{room:string;lines:string[];/** 「내일」을 묻는 연락: 그날 밤에만 답할 수 있음 */tonight?:true;choices:{text:string;reply:string[];promise?:boolean;ending?:boolean}[]}
+export const SEEN=data as unknown as {stories:Record<string,Story>;links:Record<string,Link>;promise:{mark:string;miss:string;moved:string;change:string};
+  /** 첫 금요일 단체 사진 뒤의 네 마디 · 사진 이름과 월말 한 줄 · 월말 밤 연락(DEC-343) */
+  photoTalk:SLine[];shots:Record<string,{name:string;cut:string}>;ends:Record<string,Link>};
 export const TEAM=['T01','T02','T03','T20'] as const;
 export const JUNHEE='T20';
+/** 카메라가 있는 촬영 · 넷이 합을 맞추는 연습 */
+export const SHOOT=new Set(['field_shoot','pr_fan','ad_small','ad_big','act_prep_shoot']);
+export const TEAMWORK=new Set(['train_team4','train_drill','train_joint','practice_group']);
 
 /** 한 멤버의 이야기. pick = 첫 만남에서 고른 답, next = 다시 만난 날 */
 export interface SeenStory{day?:number;with?:string;pick?:number;next?:number;/** 이 날부터 첫 장면이 나올 수 있음 */from?:number}
 /** 약속은 준희와 녹음 듣기 하나뿐. set 약속함 · kept 지킴 · other 다른 선택 · outside 외부 사정 · closed 종료 */
 export interface SeenPromise{day:number;made:number;with:string;state:'set'|'kept'|'other'|'outside'|'closed';moved?:true}
-export interface SeenShot{key:string;day:number;member:string;ids:string[]}
+export interface SeenShot{key:string;day:number;member:string;/** 함께 있던 사람 */with?:string;ids:string[]}
+/** 남긴 사진 한 장(DEC-343, core/album.ts). 하루에 한 장이라 날로 가리킨다 */
+export interface AlbumPhoto{day:number;key:string;/** 누구 사진인가(넷의 사진이면 없음) */who?:string;with?:string;ids:string[]}
 export interface SeenNight{member:string;step:'start'|'next';day:number;with:string;pick?:number}
 export interface SeenState{
   stories:Record<string,SeenStory>;
@@ -31,6 +38,8 @@ export interface SeenState{
   promise?:SeenPromise;
   night?:SeenNight;
   judged:number;
+  /** 금요일에 남긴 사진. 주마다 한 장까지(첫 주 단체 사진은 s.lights가 기억) */
+  album?:AlbumPhoto[];
   /** 오늘의 고르는 연락 한 통을 밤의 준희에게 남겨 둔 날(core/daily-rhythm.ts) */
   hold?:number;
 }
@@ -44,7 +53,9 @@ const nameOf=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name??'';
 /** 지문은 성과 이름, 말에서는 부르는 이름. 부르는 이름에는 받침 뒤 「이」가 붙는다(태건이) */
 export function nameVars(s:GameState,id:string):Record<string,string>{
   const full=nameOf(s,id),given=full.slice(1),jong=jongOf(given)>0,call=given+(jong?'이':'');
-  return {짝:full,부름:call,형:call+' 형',야:given+(jong?'아':'야')};
+  // 표승재는 형인 진태건에게만 형을 붙인다
+  const older=id==='T02';
+  return {짝:full,부름:call,형:call+' 형',야:given+(jong?'아':'야'),부르는이:older?call+' 형이':call+'가'};
 }
 export const fillSeen=(s:GameState,text:string,who:string)=>render(text,nameVars(s,who))??text;
 
@@ -53,9 +64,10 @@ export const promiseDay=(s:GameState):number=>{const p=s.seen?.promise;return p?
 
 // ── LINK ────────────────────────────────────────────────
 export const isSeenThread=(t:ChatThread)=>!!t.life?.startsWith('seen:');
-const linkOf=(t:ChatThread)=>SEEN.links[t.life!.slice(5)];
+const linkOf=(t:ChatThread):Link|undefined=>{const k=t.life!.slice(5);return k.startsWith('end.')?SEEN.ends[k.slice(4)]:SEEN.links[k]};
 /** 답할 것이 남은 줄. 「내일」 약속은 그날 밤에만 고를 수 있다 */
 export function seenOptions(s:GameState,t:ChatThread):{id:string;label:string;line:boolean}[]{
+  if(linkOf(t)?.tonight&&s.day>Math.floor(t.at/1440))return [];
   return (linkOf(t)?.choices??[]).flatMap((c,i)=>c.promise&&(s.day!==Math.floor(t.at/1440)||s.seen?.promise)?[]:[{id:'seen'+i,label:fillSeen(s,c.text,t.vars['짝']!),line:false}]);
 }
 export function replySeen(s:GameState,t:ChatThread,id:string,at:number):boolean{
@@ -102,7 +114,7 @@ export function closeSeenScene(s:GameState):boolean{
   const part=partOf(s,n);
   if(part.choices&&n.pick===undefined)return false;
   const shot=n.pick===undefined?part.shot:part.choices![n.pick]!.shot;
-  if(shot)z.shots.push({key:shot,day:n.day,member:n.member,ids:visitThat(s,n.day)?.ids??[n.member,n.with]});
+  if(shot)z.shots.push({key:shot,day:n.day,member:n.member,with:n.with,ids:visitThat(s,n.day)?.ids??[n.member,n.with]});
   z.stories[n.member]=n.step==='start'?{day:n.day,with:n.with,...(n.pick===undefined?{}:{pick:n.pick})}:{...z.stories[n.member],next:n.day};
   delete z.night;
   return true;
