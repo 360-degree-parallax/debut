@@ -13,32 +13,35 @@ export function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; clos
   const ranks = (s.activity?.ranks ?? []).filter((r) => r.cycle === rec.cycle).sort((a, b) => a.week - b.week);
   const worst = Math.max(2, ...ranks.map((r) => r.rank));
   const pts = ranks.map((r, i) => ({
-    x: ranks.length === 1 ? 290 : 90 + (i * 410) / (ranks.length - 1),
-    y: 140 + ((r.rank - 1) / (worst - 1)) * 200, rank: r.rank, win: r.win,
+    x: ranks.length === 1 ? 250 : 68 + (i * 364) / (ranks.length - 1),
+    y: 130 + ((r.rank - 1) / (worst - 1)) * 190, rank: r.rank, win: r.win,
   }));
-  const card = rec.win ? 'A11' : rec.nominee ? 'A10' : 'A09';
+  const card = rec.win ? 'activity-cards/A11.webp' : 'art/stand/four-stage.webp';
   const net = rec.revenue - rec.production;
   const fans = rec.liveChange ? rec.liveChange.core + rec.liveChange.light : rec.gain.core + rec.gain.light;
   const sheet = more && <div class="ax-sheet"><div><Rows s={s} rec={rec} /></div><button type="button" onClick={() => setMore(false)}>{T.back}</button></div>;
-  return <Stage kind="settle act-settle" label={`${rec.debut ? '데뷔 활동' : '컴백 활동'} 결산`} bg={'activity-cards/' + card + '.webp'} pos="70% 20%"
-    shade="linear-gradient(90deg,#120c24 34%,#120c24c0 52%,transparent 84%),linear-gradient(transparent 60%,#120c24)" over={sheet}>
-    <Txt x={40} y={24} size={36}>{T.title}</Txt>
-    <Txt x={42} y={76} size={15} soft>{rec.debut ? '데뷔 활동' : `${rec.cycle}번째 앨범`} · DAY {rec.comeback + 1} ~ {rec.end + 1}</Txt>
+  const line = pts.map((p) => p.x + ',' + p.y).join(' ');
+  return <Stage kind="settle act-settle act-px" label={`${rec.debut ? '데뷔 활동' : '컴백 활동'} 결산`} bg={card} pos="50% 20%"
+    shade="linear-gradient(90deg,#120c24 36%,#120c2400 58%),linear-gradient(transparent 68%,#120c24)" over={sheet}>
+    <Txt x={32} y={20} size={24}>{T.title}</Txt>
+    <Txt x={32} y={54} size={16} soft>{rec.debut ? '데뷔 활동' : `${rec.cycle}번째 앨범`} · DAY {rec.comeback + 1} ~ {rec.end + 1}</Txt>
     <svg class="ax-chart" viewBox="0 0 993 459" style={at(0, 0, 993, 459)} aria-hidden="true">
-      <polyline points={pts.map((p) => p.x + ',' + p.y).join(' ')} fill="none" stroke="#bafffc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points={line} fill="none" stroke="#a673ff" stroke-width="10" opacity=".28" />
+      <polyline points={line} fill="none" stroke="#d9c6ff" stroke-width="3" />
     </svg>
     <ol aria-label="주차별 음악방송 순위" style={at(0, 0)}>
       {pts.map((p, i) => <li key={i}>
-        <i class="ax-dot" style={{ position: 'absolute', left: u(p.x), top: u(p.y), width: u(16), height: u(16) }} />
-        <b class={'ax-rank' + (p.rank === rec.bestRank ? ' best' : '')} style={{ position: 'absolute', left: u(p.x), top: u(p.y - 12), ...fs(p.rank === rec.bestRank ? 40 : 24) }}>{p.rank}위</b>
+        <i class="ax-dot" style={{ left: u(p.x), top: u(p.y), width: u(12), height: u(12) }} />
+        <b class={'ax-rank' + (i === pts.length - 1 ? ' last' : '')} style={{ left: u(p.x), top: u(p.y - 10), ...fs(i === pts.length - 1 ? 30 : 17) }}>{p.rank}위</b>
+        <small class="ax-week" style={{ left: u(p.x), top: u(p.y + 12), ...fs(14) }}>{ranks[i]!.week}주</small>
       </li>)}
     </ol>
     {!pts.length && <Txt x={60} y={220} size={22} soft>순위 없음</Txt>}
-    <Num x={40} y={386} label={T.fans} value={signed(fans)} tone="mint" />
-    <Num x={220} y={386} label={T.album} value={rec.albumSales.toLocaleString('ko-KR') + '장'} />
-    <Num x={400} y={386} label={T.money} value={won(net)} tone="pink" />
-    <Btn x={596} y={388} w={130} on={false} onClick={() => setMore(true)}>{T.more}</Btn>
-    <Btn x={752} y={388} w={206} onClick={close}>{T.next}</Btn>
+    <Num x={32} y={384} size={21} label={T.fans} value={signed(fans)} />
+    <Num x={190} y={384} size={21} label={T.album} value={rec.albumSales.toLocaleString('ko-KR') + '장'} />
+    <Num x={348} y={384} size={21} label={T.money} value={won(net)} />
+    <Btn x={700} y={389} w={96} h={48} on={false} onClick={() => setMore(true)}>{T.more}</Btn>
+    <Btn x={812} y={389} w={150} h={48} onClick={close}>{T.next}</Btn>
   </Stage>;
 }
 

@@ -52,14 +52,19 @@ const SHOOT_BG: Record<string, string> = {
   advert: 'scene/portrait/backstage.webp', acting: 'scene/portrait/ilshin-stairs.webp', editing: 'scene/portrait/ilshin-office-night.webp',
   lyrics: 'scene/portrait/dorm-rooftop.webp', music: 'scene/portrait/recording-booth.webp',
 };
+/** 새 그림에 없는 옷 · 표정은 새 기본 그림으로(옛 얼굴 대신). */
+const NEW = { screen: 'story' as const };
 /** 고른 말에 따라 잡는 거리만 다름(다시 = 가깝게, 짚기 = 조금 옆에서, 맡기기 = 한 걸음 뒤에서). */
 const FRAME: Record<string, { height: string; left: string }> = { take: { height: '126%', left: '50%' }, learn: { height: '112%', left: '38%' }, trust: { height: '96%', left: '60%' } };
+/** 새 상반신은 머리가 잘리지 않게 칸 높이 안에서 거리만 달리함. */
+const FIT: Record<string, string> = { take: '100%', learn: '94%', trust: '86%' };
 export function Shot({ job, member, choice, label, cls, style, children }: {
   job: string; member: string; choice?: string; label: string; cls: string; style: Record<string, string>; children?: ComponentChildren;
 }) {
+  const pic = memberImg(shot(member), 'arms', NEW);
   return <div class={cls} role="img" aria-label={label} style={style}>
     <i class="ax-shot-bg" style={art(SHOOT_BG[job] ?? SHOOT_BG.advert!, '50% 50%')}>
-      <img alt="" src={memberImg(shot(member), 'arms').src} style={{ ...(FRAME[choice ?? 'take'] ?? FRAME.take), ...memberImg(shot(member), 'arms').style }} />
+      <img alt="" src={pic.src} style={{ ...(FRAME[choice ?? 'take'] ?? FRAME.take), ...(pic.style ? { height: FIT[choice ?? 'take'] ?? FIT.take } : {}), ...pic.style }} />
     </i>
     {children}
   </div>;

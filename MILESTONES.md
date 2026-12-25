@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Claude · 데뷔 뒤 활동 화면([DEC-286](06-decisions/decision-log.md)), 음악방송 1위 「네 얼굴」([DEC-333](06-decisions/decision-log.md)), 시상식([DEC-323](06-decisions/decision-log.md)) 새 모양. 합계는 그대로.
+2026-12-25 · Claude · 놓친 전화를 LINK 방 안에서 다시 걸기([DEC-350](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 콘서트와 운동 대회 새 모양([DEC-299](06-decisions/decision-log.md)), 신곡이 공개되는 날의 라이브([DEC-351](06-decisions/decision-log.md)). 합계는 그대로.
 
 2026-12-25 · Codex · codex/free-rivals-w8 · PR #398 · [매체별 집필 기준](00-bible/03-scenario.md#medium-voice) 추가 · [앞 팀과 뒤 팀](04-scenario/free-rivals-w8.md) · M1~3 · 고정 팀 후보 분리와 기존 주차 분기, 선택 복귀, 메모 열람에 따른 금요일 인사 대사 확인. 대면·통화와 문자 표기를 분리했다. 전체 플레이 판정 유지. [무료 1~8주 CG 위치표](04-scenario/week01-08-cg.md) · 첫 출근부터 첫 월급까지 기존 대본 교정. 5주 대표의 사진 부탁과 8주 입금 장면에 분기·축약 회귀 검사 추가. 새 CG 제작은 미포함. 다음 검수는 7주 일요일 회상과 8주 월요일 입금 장면의 실제 화면 전환.
