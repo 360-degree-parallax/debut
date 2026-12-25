@@ -16,7 +16,7 @@ export function scoopArt(id:string) {
 
 export const general=new Map([
   ['mo_lyric','가사 노트와 연필'],
-  ['pr_combi_photo','편의점 봉투 두 개'],['lf_lunch','오늘 점심 도시락'],['lf_room_clean','청소를 마친 현관'],
+  ['pr_combi_photo','벤치에 나란히 놓인 간식 봉투'],['lf_lunch','오늘 점심 도시락'],['lf_room_clean','청소를 마친 현관'],
 ]);
 export const hobbies=new Map([
   ['T01',['영상 편집','필름 카메라']],['T02',['새벽 러닝','요리']],
@@ -41,7 +41,6 @@ export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm
 // Match the rendered line, since choices can remove earlier lines from a scene.
 const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
-  ['d1.rehearsal|나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.', 'w1-08'],
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
 ]);
 // Keep the previous script key for saved scenes without indexing a second cut.

@@ -254,3 +254,12 @@ for(const greet of ['A','B'])for(const solo of ['1','2'])it('WEEK 03 촬영·개
  expect(chat.lines.at(-1)?.text).toBe('전 이게 더 좋은데요');
  expect(chat.lines.some(l=>l.text==='어우, 잘한다.')).toBe(false);
 });
+
+it('5주차 사진 고르기는 이전 게시 여부에 맞는 도입 한 줄만 보여 준다',()=>{
+ const s=main();s.day=32;
+ const opening=()=>tutView(s,R,tutScene('d5.office')!).lines.slice(0,2).map(l=>l.text);
+ for(const [day,start] of [[null,'공식 계정에 처음'],[30,'사진을 한 장']] as const){
+   s.feed!.officialDay=day;
+   expect(opening()).toEqual([expect.stringMatching('^'+start),expect.stringContaining('자기 얼굴만')]);
+ }
+});

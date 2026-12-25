@@ -15,7 +15,7 @@ it('첫 출근에서 대표가 보이는 시점과 회상·소품 전환을 원�
     ['03-cafe', expect.stringContaining('면접 때만')],
     [undefined, '아이고. 잠깐만.'],
     ['04-tape', expect.stringContaining('양말에 붙은 테이프')],
-    [undefined, '앉아, 앉아. 왜 서 있어.'],
+    [undefined, '앉아, 앉아. 왜 서 있어?'],
   ]);
   expect(firstCeoCut('d3.files', 0)).toBeUndefined();
 });

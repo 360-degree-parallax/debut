@@ -43,7 +43,7 @@ describe('debut calendar CG',()=>{
       const day=debut+(week-13)*7+1;
       const s=team(day);
       const key='w'+week;
-      expect(weeklyStill(s)?.lines.at(-1)?.storyCut).toBe(key);
+      expect(weeklyStill(s)?.lines.at(-1)?.storyCut).toBe(week===96?undefined:key); // 96주는 글만(DEC-361)
       finishWeeklyStill(s,key);
       s.day++;
       expect(weeklyStill(JSON.parse(JSON.stringify(s)))).toBeUndefined();
