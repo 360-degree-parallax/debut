@@ -90,6 +90,10 @@ export function followOf(s: GameState, uid: string): PostCase | undefined {
     .sort((a, b) => a.day - b.day || (a.uid < b.uid ? -1 : 1))[0];
   return rival?.uid === uid ? from : undefined;
 }
+/** 답을 기다리는 제안의 메일이 무엇을 말했는지 적어 둠(syncPost). 거절 · 만료 · 완료 뒤에도 같은 글로 보이게. */
+export function markAsk(s: GameState): void {
+  for (const c of cases(s)) { const f = c.partner && !c.shoot ? followOf(s, c.uid)?.shoot?.format : undefined; if (f) c.ask = f; }
+}
 /** 고를 수 있는 준비 값. 두 조는 먼저 찍을 두 사람, 나머지는 켜기 하나. */
 export function prepPicks(format: ShootFormat): string[] {
   return format === 'pair' ? TEAM.flatMap((a, i) => TEAM.slice(i + 1).map((b) => a + '+' + b)) : ['on'];
@@ -136,8 +140,9 @@ export function shootView(s: GameState, R: Rules, uid: string): ShootView | null
   const card = s.hand?.cards.find((c) => c.uid === uid), rec = caseOf(s, uid);
   if (!(rec?.partner ?? card?.partner)) return null;
   const follow = followOf(s, uid)?.shoot?.format ?? null, sh = rec?.shoot;
+  const ask = follow ?? rec?.ask;
   return {
-    mail: follow ? data.mail[follow] : data.mail.first, follow, pick: rec?.prep?.pick ?? null, locked: !!rec?.prep?.used || s.running?.order.card === uid || !!sh,
+    mail: ask ? data.mail[ask] : null, follow, pick: rec?.prep?.pick ?? null, locked: !!rec?.prep?.used || s.running?.order.card === uid || !!sh,
     done: sh?.done === undefined ? null : sh.by === 'auto' ? data.done.auto : sh.format === 'pair' && rec?.prep?.used ? data.done.pairPrep : data.done[sh.format],
     first: sh?.format === 'pair' && rec?.prep?.used ? rec.prep.pick.split('+') : [], cost: COST(), minutes: R.post.partner.extendMinutes,
   };

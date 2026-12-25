@@ -62,6 +62,7 @@ try {
       const game = () => g.evaluate(() => localStorage.getItem('debut-save'));
       await g.locator('.mtabs button').filter({ hasText: 'POST' }).click();
       await g.locator('[data-case=fit1]').click();
+      assert.match(await g.locator('[data-post-thread=fit1]').innerText(), /이번 호에 네 분을 한 면에/);
       const opened = await game();
       await g.locator('[data-fit-open]').click();
       await g.locator('[data-fit]').waitFor();
@@ -83,6 +84,7 @@ try {
         assert.deepEqual(bad, [], `${width}x${height}`);
       };
       if (k === 0) {
+        assert.match(await g.locator('[data-side=after] .of-put').innerText(), /금요일 오전에 촬영을 넣어요/);
         await fits(); await shot('1-빈시간');
         await g.locator('[data-fit-pick=move]').click();
         assert.match(await g.locator('[data-side=after]').innerText(), /합동 연습.*월요일 → 화요일/s);

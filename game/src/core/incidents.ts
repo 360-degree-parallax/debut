@@ -29,7 +29,7 @@ export interface IncidentOption {
   /** 고른 뒤 그 자리에서 이어지는 줄(현장 사건 장면) */
   after?: SceneLine[];
 }
-/** 현장 사건 장면의 한 줄. who = 멤버 id, 멤버가 아니면 '' + 이름표(name), 둘 다 없으면 지문 */
+/** 현장 사건 장면의 한 줄. who = 멤버 id, 멤버가 아니면 임의 id + 이름표(name), 비면 지문 */
 export interface SceneLine { who: string; name?: string; text: string }
 
 export type IncidentPeriod = 'pre' | 'post';

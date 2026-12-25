@@ -23,7 +23,7 @@ import { LinkMailPrompt } from './LinkShare';
 import { PxFace, dotTile } from './pixel';
 import { portraitUrl } from './Face';
 import { M, OfferThread, daysLeft, fill, tone } from './post-thread';
-import { fitOpen } from '../core/offer-fit';
+import { declineText, fitOpen } from '../core/offer-fit';
 import { OfferFit } from './OfferFit';
 import './post.css';
 
@@ -90,7 +90,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
   const reply = (kind: 'hold' | 'decline') => {
     if (!d) return;
     if (kind === 'decline' && sure !== d.uid) return setSure(d.uid);
-    run((x) => { sendReply(x, R, d.uid, { kind }, dn); });
+    run((x) => { sendReply(x, R, d.uid, kind === 'decline' ? { kind, text: declineText(x, R, d.uid) } : { kind }, dn); });
     setSure('');
     next();
   };

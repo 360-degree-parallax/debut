@@ -4,7 +4,7 @@ import { act, newStoryGame, R } from '../src/game';
 import { draft, launch, type Job } from '../src/core/studio';
 import { ensureHand } from '../src/core/hand';
 import { advance, startRun } from '../src/core/day';
-import { sendReply, syncPost } from '../src/core/post';
+import { postRows, sendReply, syncPost } from '../src/core/post';
 import { incidentDef, optionOpen } from '../src/core/incidents';
 import { extendBlock, followOf, partnerFor, prepCost, prepPicks, setPrep, shootView, SHOOT_ID, SP } from '../src/core/shoot-partner';
 import { deserialize, serialize } from '../src/core/save';
@@ -91,6 +91,7 @@ describe('기획 #371 촬영이 끝나기 20분 전', () => {
     expect(out.map((s) => s.post!.cases.o1!.shoot)).toEqual([
       { format: 'pair', by: 'manager', done: MON }, { format: 'solo', by: 'manager', fee: 50000, done: MON }, { format: 'group', by: 'manager', done: MON }]);
     expect(new Set(out.map((s) => shootView(s, R, 'o1')!.done)).size).toBe(3);
+    for (const s of out) expect(postRows(s, R).find((r) => r.id === 'o1')?.state).toBe('booked'); // 다음 의뢰가 없어도 POST에 남음
     expect(extended.minute - pair.minute).toBe(20);
   });
   it('연장: 누른 직후 저장하고 다시 열어도 돈은 한 번, 같은 선택은 두 번 먹지 않음', () => {
@@ -179,15 +180,16 @@ describe('기획 #371 같은 제작팀의 다음 의뢰', () => {
   it('두 제안이 같은 기록을 노리면 먼저 온 쪽만, 그쪽을 거절하면 다음 제안으로 넘어감', () => {
     const s = later(delivered('group'), [card('o2', MON + 13), card('o3', MON + 14)]);
     expect([followOf(s, 'o2')?.uid, followOf(s, 'o3')?.uid]).toEqual(['o1', undefined]);
-    expect(shootView(s, R, 'o3')!.mail).toBe(SP.mail.first);
+    expect(shootView(s, R, 'o3')!.mail).toBeNull();
     sendReply(s, R, 'o2', { kind: 'decline' });
     expect(followOf(s, 'o3')?.uid).toBe('o1');
+    expect(shootView(s, R, 'o2')).toMatchObject({ follow: null, mail: SP.mail.group }); // 거절한 메일의 글은 그대로
   });
   it('끝나지 않은 촬영 · 고르지 않은 납품 · 표가 없는 제안에는 이어지지 않음', () => {
     const cancelled = run(begin(game()));
     pick(cancelled, 'pair');
     later(cancelled);
-    expect(shootView(cancelled, R, 'o2')).toMatchObject({ follow: null, mail: SP.mail.first });
+    expect(shootView(cancelled, R, 'o2')).toMatchObject({ follow: null, mail: null });
     const auto = begin(game()); auto.cooldown[SHOOT_ID + ':'] = MON + 10; run(auto); later(auto);
     expect(shootView(auto, R, 'o2')!.follow).toBeNull();
     const other = later(delivered('pair'), [card('o2', MON + 14, { partner: undefined })]);

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { R } from '../game';
 import type { GameState } from '../core/model';
 import { bookOffer, bookSlots, bookedView, replyDrafts, type ReplyDraft, type SlotId } from '../core/post-book';
+import { offerMail } from '../core/offer-fit';
 import { PT, minutesText, type OfferDetail } from '../core/post';
 import { prepPicks, setPrep, shootView, SP, type ShootView } from '../core/shoot-partner';
 import { signed } from '../core/settle-fmt';
@@ -57,7 +58,7 @@ export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState
   const drafts = open && slot ? replyDrafts(s, R, d.uid) : [];
   const name = d.senderName;
   const shoot = shootView(s, R, d.uid);
-  const body = shoot?.mail ?? d.reason;
+  const body = shoot?.mail ?? offerMail(s, R, d.uid, d.reason) ?? d.reason;
 
   const commit = (f: Flight) => {
     if (committed.current) return;

@@ -138,15 +138,32 @@ export function fitOffer(s: GameState, R: Rules, uid: string): Fit | null {
   const money = cost > 0 && s.company.balance - cost < R.support.minBalance;
   fit.blocked = money
     ? { why: 'money', text: issue(s, { ...base, jobs: [plan.job!] }, R) || PT.adjust.none }
-    : { why: 'time', text: errors[0] || (plan.state === 'blocked' ? PT.detail.blocked : plan.hard) || PT.mail.noDay };
+    : { why: 'time', text: errors[0] || (plan.state === 'blocked' ? PT.detail.blocked : plan.hard) || PT.fit.noTime };
   return fit;
+}
+
+/** 화보 촬영 제안의 메일 글(다섯째 주부터 · 첫 팀). 그 밖의 제안은 null = 늘 쓰던 글. */
+export function offerMail(s: GameState, R: Rules, uid: string, reason: string): string | null {
+  const day = s.post?.cases[uid]?.day ?? cardOf(s, uid)?.day ?? -1;
+  return reason === PT.fit.mailFor && day >= R.post.fit.firstDay && FIRST_TEAM.every((id) => s.members.some((m) => m.id === id)) ? PT.fit.mail : null;
+}
+/** 거절 글: 이번 주에 정말 넣을 시간이 없었을 때와 그 밖. 비교 화면이 붙는 제안이 아니면 undefined = 늘 쓰던 글. */
+export function declineText(s: GameState, R: Rules, uid: string): string | undefined {
+  const fit = fitOffer(s, R, uid);
+  return fit ? (fit.blocked?.why === 'time' ? PT.fit.declineFull : PT.fit.decline) : undefined;
 }
 
 export type FitDone = { ok: true; day: number } | { ok: false; error: string };
 /** 확정. 그 사이 일정 · 비용 · 기한이 바뀌었으면 아무것도 고치지 않고 이유만 돌려준다(화면이 다시 계산). */
 export function confirmFit(s: GameState, R: Rules, uid: string, key: string, when: string, dn?: DayName): FitDone {
   const o = fitOffer(s, R, uid)?.options.find((x) => x.key === key);
-  if (!o) return { ok: false, error: cardOf(s, uid) && fitOpen(s, R, uid) ? PT.fit.changed : PT.detail.gone };
+  if (!o) {
+    const now = fitOffer(s, R, uid);
+    if (!now) return { ok: false, error: PT.detail.gone };
+    // 자리는 그대로인데 돈만 바뀌었으면 바뀜 안내, 자리가 먼저 찼으면 다시 찾았다는 안내
+    const place = (k: string) => k.split(':').slice(0, k.startsWith('book') ? 3 : 5).join(':');
+    return { ok: false, error: !now.options.length ? now.blocked!.text : now.options.some((x) => place(x.key) === place(key)) ? PT.fit.changed : PT.fit.taken };
+  }
   if (o.via.by === 'book') return bookOffer(s, R, uid, 'fr', proposals(s, R).find((p) => p.job.card === uid)!.job.approach, when);
   const r = sendReply(s, R, uid, { kind: 'accept', move: o.via.move }, dn);
   return r.ok ? { ok: true, day: o.day } : r;

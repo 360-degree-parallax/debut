@@ -49,14 +49,16 @@ export function OfferFit({ s, run, uid, dn, onBack, onDone }: { s: GameState; ru
         <h3>{T.before}</h3>
         {o ? list(o.before) : null}
         <dl><dt>{T.floor}</dt><dd>{won(fit.keepFloor)}</dd></dl>
+        <p class="of-hold">{T.noHold}</p>
       </article>
       <article class="of-col" data-side="after" tabIndex={0} aria-label={T.after}>
         <h3>{T.after}</h3>
         {!o ? <p class="of-why" role="status" data-fit-blocked={fit.blocked?.why}>{fit.blocked?.text}</p> : <>
+          {!o.moved && <p class="of-put">{render(T.put, { 날: `${day(o.day)} ${o.half === 'am' ? PT.time.am : PT.time.pm}` }) ?? ''}</p>}
           {list(o.after)}
           <dl>
-            <dt>{T.move}</dt><dd>{o.moved ? `${o.moved.name} · ${day(o.moved.from)} → ${day(o.moved.to)}` : T.noMove}</dd>
-            {o.moved && <><dt>{T.people}</dt><dd>{people(o.moved)}{o.change && <small>{o.change}</small>}</dd></>}
+            {o.moved && <><dt>{T.move}</dt><dd>{`${o.moved.name} · ${day(o.moved.from)} → ${day(o.moved.to)}`}</dd>
+              <dt>{T.people}</dt><dd>{people(o.moved)}{o.change && <small>{o.change}</small>}</dd></>}
             {o.lost.length > 0 && <><dt class="is-lost">{T.lost}</dt><dd class="is-lost">{o.lost.map((x) => `${x.who} · ${x.name}`).join(', ')}</dd></>}
             <dt>{T.fee}</dt><dd>{won(o.fee)}</dd>
             {o.cost > 0 && <><dt>{T.cost}</dt><dd>{won(o.cost)}</dd></>}

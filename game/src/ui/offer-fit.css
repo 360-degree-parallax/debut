@@ -27,6 +27,8 @@
 .post.mx .of dd{margin:0;text-align:right;word-break:keep-all}
 .post.mx .of dd small{display:block;color:#cdbfe6;font-size:11px}
 .post.mx .of .is-lost{color:#ffb3b3;font-weight:var(--px-w-strong)}
+.post.mx .of :is(.of-put,.of-hold){margin:0;font-size:13px;line-height:1.5;word-break:keep-all}
+.post.mx .of .of-hold{margin-top:6px;color:#cdbfe6;font-size:12px}
 .post.mx .of-why{margin:6px 0;font-size:14px;line-height:1.5}
 .post.mx .of-error{margin:0;padding:6px 10px;background:#5a1f3a;font-size:12px}
-@media (min-height:431px){.wrap.app .post.mx .of h2{font-size:18px}.wrap.app .post.mx .of-day li{font-size:15px}.post.mx .of dl{font-size:14px}.wrap.app .post.mx .of :is(h3,h4),.post.mx .of-day :is(small,time){font-size:13px}}
+@media (min-height:431px){.post.mx .of .of-put{font-size:15px}.post.mx .of .of-hold{font-size:13px}.wrap.app .post.mx .of h2{font-size:18px}.wrap.app .post.mx .of-day li{font-size:15px}.post.mx .of dl{font-size:14px}.wrap.app .post.mx .of :is(h3,h4),.post.mx .of-day :is(small,time){font-size:13px}}

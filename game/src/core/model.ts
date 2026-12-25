@@ -821,6 +821,8 @@ export interface PostCase {
   /** 기획 #371: 제작팀 id(카드에서 옮겨 옴) · 이 촬영에서 보낸 사진 · 지난 납품을 이어 쓰는 준비. 모두 선택 칸 */
   partner?: string;
   shoot?: { format: 'pair' | 'solo' | 'group'; by: 'manager' | 'auto'; fee?: number; /** 촬영이 끝난 날 */ done?: number; /** 이 기록을 이어 쓴 제안 uid */ usedBy?: string };
+  /** 메일에 적힌 지난 사진(글이 회신 뒤에도 그대로 남게) */
+  ask?: 'pair' | 'solo' | 'group';
   prep?: { from: string; pick: string; /** 촬영이 시작되며 실제로 씀 */ used?: true };
 }
 export interface PostState { cases: Record<string, PostCase> }
