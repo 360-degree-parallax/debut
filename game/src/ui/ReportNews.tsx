@@ -25,10 +25,8 @@ export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthRe
   const last = i >= list.length - 1;
   const done = rows.filter((r) => r.done).length;
   const go = (d: number) => { play('page'); setI(i + d); };
-  // 처음 입금한 사람이 나오는 첫 장에 대표 그림을 한 번
-  const ceoAt = list.findIndex((x) => x.first);
   const inset: string[] = [];
-  if (story?.first) { if (i === ceoAt) inset.push(storyPath('ceo-pay')); const src = depositArt(story.members[0]!, 'settle'); if (src) inset.push(src); }
+  if (story?.first) { const src = depositArt(story.members[0]!, 'settle'); if (src) inset.push(src); }
   if (story?.pair) inset.push(sceneArt(storyPath('pair-' + story.pair.replaceAll('T', '').replace('+', '-'))));
   const cols = story?.members ?? [];
   return (

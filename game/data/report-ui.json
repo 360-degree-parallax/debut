@@ -29,13 +29,13 @@
   "office": "scene/portrait/ceo-office.webp",
   "card": "art/story/prop-card.webp",
   "art": {
-    "money": { "good": ["art/story/ceo-pay.webp", "50% 60%"], "flat": ["art/story/ceo-report.webp", "50% 70%"], "bad": ["art/story/ceo-pay.webp", "50% 60%"] },
+    "money": { "good": ["art/story/ceo-report.webp", "50% 70%"], "flat": ["art/story/ceo-report.webp", "50% 70%"], "bad": ["art/story/ceo-report.webp", "50% 70%"] },
     "practice": { "good": ["art/story/weekly-great.webp", "50% 30%"], "flat": ["art/story/w1-16.webp", "50% 60%"], "bad": ["art/story/weekly-retry.webp", "50% 20%"] },
     "member": { "good": ["art/story/pair-02-20.webp", "50% 40%"], "flat": ["art/story/w1-11.webp", "50% 40%"], "bad": ["art/story/w88.webp", "18% 50%"] },
     "fan": { "good": ["art/story/w10.webp", "50% 50%"], "flat": ["art/story/w54.webp", "50% 50%"], "bad": ["art/story/w68.webp", "50% 50%"] },
     "incident": { "good": ["art/story/w1-36.webp", "50% 60%"], "flat": ["art/story/prop-phone.webp", "50% 50%"], "bad": ["art/story/delay.webp", "50% 40%"] },
     "activity": { "good": ["art/story/monthly-great.webp", "50% 30%"], "flat": ["activity-cards/C03.webp", "50% 30%"], "bad": ["art/story/w108.webp", "70% 40%"] },
-    "goal": { "good": ["art/story/w96.webp", "55% 50%"], "flat": ["art/story/eval1_done.webp", "50% 50%"], "bad": ["art/story/eval1_before.webp", "50% 50%"] },
+    "goal": { "good": ["art/story/w96.webp", "55% 50%"], "flat": ["art/story/eval1_done.webp", "50% 50%"], "bad": ["art/story/eval1_done.webp", "50% 50%"] },
     "growth": { "good": ["activity-cards/T04.webp", "50% 30%"], "flat": ["activity-cards/T02.webp", "50% 30%"], "bad": ["art/story/weekly-retry.webp", "50% 20%"] }
   }
 }

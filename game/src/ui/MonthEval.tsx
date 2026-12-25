@@ -122,7 +122,7 @@ function Order({ s, e, choose }: { s: GameState; e: Props['e']; choose: (id: str
   const m = e.month;
   return (
     <div class="mev-screen mev-order">
-      <div class="mev-bg" style={{ backgroundImage: url(storyPath('eval1_before')) }} />
+      <div class="mev-bg" style={{ backgroundImage: url('scene/portrait/practice-room.webp') }} />
       <h2 class="mev-title">{T.who}</h2>
       <div class="mev-cards">
         {lineup(m).map((id, i) => {

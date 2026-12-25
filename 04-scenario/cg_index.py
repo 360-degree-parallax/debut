@@ -34,7 +34,7 @@ def expected_ratio(channel, file):
         if slot in ('dorm-am.webp', 'dorm-pm.webp', 'dorm-night.webp'):
             return (9, 16)
         if slot.startswith(('week2/', 'dorm/', 'paid-', 'settle-', 'pair-', 'prop-', 'weekly-')) or slot in (
-            'monthly-pass.webp', 'ceo-report.webp', 'ceo-week.webp', 'ceo-pay.webp',
+            'monthly-pass.webp', 'ceo-report.webp',
             'w1-02.webp', 'w1-08.webp', 'w1-10.webp', 'w1-16.webp', 'w1-36.webp',
         ):
             return (1, 1)
