@@ -27,8 +27,8 @@ const ROOM_BG = 'scene/portrait/ceo-office.webp';
 const MANAGER_ART = 'art/manager-id.png'; // 매니저 그림은 한 장(지금 판은 성별 f만 고름)
 /** 단계 카드 배경(DEC-295): 그 멤버의 프로필 배경 가운데 사람이 없는 그림만. 차례 = 다섯 단계. */
 const CARD_BGS: Record<string, string[]> = {
-  T01: ['link-pfp/plain-sky', 'link-pfp/plain-mic', 'story/header-T01', 'link-pfp/plain-window', 'link-pfp/ma-seungjae-sneakers'],
-  T02: ['link-pfp/plain-sneakers', 'story/header-T02', 'link-pfp/plain-window', 'link-pfp/ma-taegun-eggroll', 'link-pfp/ma-taegun-empty-desk'],
+  T01: ['link-pfp/plain-sky', 'link-pfp/plain-mic', 'story/header-T01', 'link-pfp/plain-window', 'link-pfp/plain-sneakers'],
+  T02: ['link-pfp/plain-sneakers', 'story/header-T02', 'link-pfp/plain-window', 'link-pfp/plain-sky', 'link-pfp/ma-taegun-empty-desk'],
   T03: ['link-pfp/plain-mirror', 'link-pfp/ma-doha-alley', 'link-pfp/ma-doha-lane', 'story/header-T03', 'link-pfp/plain-sky'],
   T20: ['link-pfp/plain-window', 'link-pfp/down-rain', 'story/header-T20', 'link-pfp/ma-junhee-door-wedge', 'link-pfp/ma-junhee-outside-wait'],
 };

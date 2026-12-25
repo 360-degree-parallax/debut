@@ -37,12 +37,12 @@ it('초기 원고의 글과 작성자를 유지하고 거울 셀카와 눈높이
 it('시선을 비교하는 후속 글은 두 장을 순서대로 보여 준다',()=>{
   expect(personalPhotos.S38!.map((_,i)=>personalFrame('S38',i))).toEqual(['S38-1','S38-2']);
 });
-it('뺀 사진(DEC-317)은 목록과 대신 읽는 설명에 남지 않고, 사진이 꼭 필요한 글은 기다린다',()=>{
-  for(const id of ['S34','T18','T28','T30','T33','T36','T48','T49','book']){
+it('뺀 사진(DEC-317 · DEC-318)은 목록과 대신 읽는 설명에 남지 않고, 사진이 꼭 필요한 글은 기다린다',()=>{
+  for(const id of ['S23','S34','D18','D20','T44','T18','T28','T30','T33','T36','T48','T49','book']){
     expect(personalPhotos[id],id).toBeUndefined();
     expect(media[id],id).toBeUndefined();
     expect(stories[id],id).toBeTruthy();
   }
   for(const id of ['S21','T16'])expect(personalPhotos[id]!.map((_,i)=>personalFrame(id,i))).toEqual([id+'-1']);
-  expect([...waiting].sort()).toEqual(['S34','T30','T36']);
+  expect([...waiting].sort()).toEqual(['D18','D19','D20','S23','S34','T30','T36','T44']);
 });
