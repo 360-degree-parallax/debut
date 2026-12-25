@@ -88,8 +88,6 @@
 .axs .dk-panel .nb-seen h4 { margin: 6px 0 2px; color: #ffc4f0 !important; }
 .axs .dk-panel .nb-seen h4 em { font-style: normal; }
 .axs .dk-panel .nb-seen .nb-replay-btn { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 4px 2px; text-align: left; background: transparent !important; }
-.axs .dk-panel .nb-sface { flex: none; display: block; width: 34px; height: 34px; overflow: hidden; border-radius: 3px; background-color: var(--c) !important; }
-.nb-sface :is(img, canvas, .roster-pixel-frame) { width: 34px; height: 34px; }
 
 /* 저장: 사진 카드 */
 .axs button.dk-pol { border-radius: 3px; box-shadow: 0 0 0 3px #cbbdf0, 0 20px 36px #000c; }
@@ -178,7 +176,6 @@
 /* 사진: 얇은 흰 선 1px */
 .axs .dk-photo, .axs .dk-photo.on, .axs button.dk-pol, .axs button.dk-pol:is(:hover, :focus-visible):enabled { border-radius: 0; box-shadow: 0 0 0 1px #fff, 0 18px 34px #000b; }
 .axs .dk-panel .nb-recent-pic { border: 1px solid #fff !important; border-radius: 0 !important; box-shadow: 0 16px 30px #000b !important; }
-.axs .dk-panel .nb-sface { border-radius: 0; }
 .axs button.dk-pol.empty, .axs button.dk-pol.empty:is(:hover, :focus-visible):enabled { border: 0; border-bottom: 1px solid #8570c4; box-shadow: none; background: linear-gradient(0deg, #2a1b55, #1b123500); }
 /* 선물 */
 .wrap.app .axs button.dk-item, .axs button.dk-item { border: 0; border-radius: 0; box-shadow: 0 0 0 1px #ffffff55, 0 14px 26px #000a; }

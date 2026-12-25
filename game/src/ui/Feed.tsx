@@ -224,7 +224,7 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
   // 고를 수 있는 첫 시간을 미리 골라 둠
   const [time, setTime] = useState<TimeId | null>(() => (Object.keys(R.feed.times) as TimeId[]).find((k) => timeOpen(s, R, k)) ?? null);
   const sent = useRef(false); // 두 번 눌림 막기(올린 뒤 화면이 닫히기 전 같은 틱의 연타)
-  const ms = moments(s);
+  const ms = moments(s,R);
   const T = R.feed;
   const left = officialLeft(s, R);
   const script = !!fixedOfT(s)?.script; // 첫 주 대본 판: 올릴 글 미리보기 · 사진 속말 · 남은 시각만 · 「오늘은 보류」(Codex DAY 5)
