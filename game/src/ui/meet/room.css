@@ -205,3 +205,4 @@
 
 @keyframes mr-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .meet.meet.mroom .split-side, .meet.meet.mroom .cc-thumb, .po-beam { transition: none; } .ln-bubble, .po-text .sp-warn { animation: none; } .meet.meet.mroom .m-go:active { transform: none; } }
+@media (max-height: 340px) { .meet.mroom .dn-move { margin-top: -6px; } }
