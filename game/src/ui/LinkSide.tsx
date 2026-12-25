@@ -19,7 +19,7 @@ import { memberColor } from './vn-logic';
 
 /** 방 얼굴 그림. 전용 원화가 있는 첫 팀은 원화, 나머지는 초상(TEAM과 같은 고르기). */
 export const faceArt = (id: string) => asMember(bigArt(id), 'link');
-/** LINK 큰 얼굴 칸의 <img> 값. 사용자가 고른 사진(DEC-358)이 있으면 그 사진, 없으면 원래 그림. */
+/** LINK 큰 얼굴 칸의 <img> 값. 사용자가 고른 사진(DEC-360)이 있으면 그 사진, 없으면 원래 그림. */
 export const bigPhoto = (id: string, cut: Parameters<typeof memberImg>[1], aspect: number) => {
   const p = linkBig(id);
   return p ? { src: portraitUrl(p.src), style: { objectPosition: p.at }, 'data-lk-photo': id } : memberImg(portraitUrl(faceArt(id)), cut, { aspect, screen: 'link' });
