@@ -317,7 +317,6 @@
   {"file": "art/pulse/personal/T26-1.webp", "who": ["T02"], "from": "data/personal-pulse.json"},
   {"file": "art/pulse/personal/T27-1.webp", "who": ["T02"], "from": "data/personal-pulse.json"},
   {"file": "art/pulse/personal/T32-1.webp", "who": ["T02"], "from": "data/personal-pulse.json"},
-  {"file": "art/pulse/personal/T42-1.webp", "who": ["T02"], "from": "data/personal-pulse.json"},
   {"file": "art/pulse/personal/T46-1.webp", "who": ["T02", "T03"], "from": "data/personal-pulse.json"},
   {"file": "art/pulse/personal/T47-1.webp", "who": ["T02"], "from": "data/personal-pulse.json"},
   {"file": "art/pulse/personal/T50-1.webp", "who": ["T02", "T03"], "from": "data/personal-pulse.json"},
