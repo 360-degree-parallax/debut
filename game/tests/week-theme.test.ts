@@ -116,7 +116,7 @@ describe('주간 일정: 하루에 한 개',()=>{
     const s=monday(21);
     for(const m of missions){const w=draft(s,R),p=goalPlan(s,w,R,F,{id:m.id});if(!p.ok||!goalOf(m.id)!.route.flat().every(t=>!/^(talk|meal|mediate|\*|escort|photo|adshoot)/.test(t)))continue;
       for(const d of p.days)if(d.act!=='lesson')expect(d.halves,m.id+' '+d.name).toBeUndefined()}
-    expect(row(s,'group-video').map(d=>d.act)).toEqual(['practice','joint','duo','dorm','live']);
+    expect(row(s,'group-video').map(d=>d.act)).toEqual(['practice','joint','letter','dorm','live']);
     expect(row(s,'song').map(d=>d.act)).toEqual(['practice','practice','duo','dorm','joint']);
     expect(row(s,'rest').map(d=>d.act)).toEqual(['practice','joint','dorm','trip','free']);
   });
@@ -134,9 +134,11 @@ describe('주간 일정: 하루에 한 개',()=>{
     expect(weekResult(s)!.state).toBe('done');expect(money-s.company.balance).toBeGreaterThanOrEqual(600_000);
   });
   it('드는 돈은 회사 자금이 실제로 줄어드는 만큼만, 그날 카드와 한 주 합계에 한 번씩 보인다',()=>{
-    const s=monday(21),money=(id:string)=>{const p=goalPlan(s,draft(s,R),R,F,{id}),v=previewWeek(s,p.next,R,F);
+    const s=monday(21),money=(id:string,edits:Parameters<typeof editWeek>[4]=[])=>{const p=goalPlan(s,draft(s,R),R,F,{id}),v=previewWeek(s,editWeek(s,p.next,R,F,edits),R,F);
       return {week:weekFacts({before:v.now,after:v.after},goalOf(id)!,id).main.filter(f=>f.key==='money').map(f=>f.value),days:v.blocks.map(b=>dayFacts(b!).find(f=>f.key==='money')?.value),max:Math.max(...v.blocks.map(b=>dayFacts(b!).length))}};
-    expect(money('rap')).toMatchObject({week:['−15만원'],days:[undefined,'−15만원',undefined,undefined,undefined]});
+    // 추천 일정은 레슨비를 넣지 않고, 레슨으로 바꾼 날에만 보인다(05-validation/week-balance-1225)
+    expect(money('rap').week).toEqual([]);
+    expect(money('rap',[{b:1,id:'lesson'}])).toMatchObject({week:['−15만원'],days:[undefined,'−15만원',undefined,undefined,undefined]});
     expect(money('rest')).toMatchObject({week:['−60만원'],days:[undefined,undefined,undefined,'−60만원',undefined]});
     expect(money('group-video').week).toEqual([]);expect(money('rest').max).toBeLessThanOrEqual(4);
   });
@@ -164,7 +166,7 @@ describe('주간 일정: 하루에 한 개',()=>{
     expect(startTheme(s,R,F,'group-video',true,undefined,[{b:1,id:'duo'},{b:1,id:'free'},{b:3,id:'letter'}])).toBe('');
     if(s.studio!.mission!.intro)finishIntro(s.studio!);
     expect(goTheme(s,R)).toBe(true);
-    expect([0,1,2,3,4].flatMap(d=>acts(s,d))).toEqual(['practice','practice','free','free','duo','duo','letter','letter','live','live']);
+    expect([0,1,2,3,4].flatMap(d=>acts(s,d))).toEqual(['practice','practice','free','free','letter','letter','letter','letter','live','live']);
   });
 });
 
