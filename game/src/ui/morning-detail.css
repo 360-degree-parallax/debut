@@ -1,0 +1,84 @@
+/* 아침 세부(DEC-319). 좌표는 하루 화면과 같은 993×459. 픽셀은 얼굴 · 해 말고는 쓰지 않음(DEC-315) */
+.wrap.app .md .arc-canvas{--md-line:1px solid #8a6bd0a8;--md-font:max(15px,calc(17 * var(--u)))}
+.md-week{position:absolute;z-index:11;left:2.7%;right:9%;top:2.4%;display:flex;gap:clamp(12px,2.2cqw,26px);margin:0;padding:0;list-style:none;font-size:max(13.5px,calc(15 * var(--u)));font-weight:600;white-space:nowrap;text-shadow:0 1px 10px #120c24a0;pointer-events:none}
+.md-week li{padding:3px 0 5px;color:#ffffffb8;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.md-week li.is-done{color:#ffffff9c}
+.md-week li b{font-weight:600}
+.md-week li.is-today{flex:none;color:#fff;font-weight:800;border-bottom:2px solid #fff}
+.md-week li.is-today b{font-weight:800}
+.md-line{position:absolute;z-index:11;left:2.7%;top:12%;margin:0;max-width:60%;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 10px #120c24}
+.md-talk{position:absolute;z-index:12;right:calc(2.2% + 52px);top:2%;display:flex;gap:8px}
+.wrap.app .md .md-side{position:absolute;z-index:9;top:28%;width:20.5%;min-width:142px;text-shadow:0 1px 12px #120c24}
+.wrap.app .md .md-side.is-am{left:2.7%}
+.wrap.app .md .md-side.is-pm{left:55%}
+.md-side time{display:block;font-size:max(13.5px,calc(15 * var(--u)));font-weight:600;color:var(--fl-mint);line-height:1.2}
+.wrap.app .md-side h2{margin:2px 0 max(8px,calc(16 * var(--u)));font-size:max(18px,calc(21 * var(--u)));font-weight:800;line-height:1.3;color:#fff;white-space:nowrap}
+.md-side p{margin:0 0 8px;font-size:var(--md-font);font-weight:700;color:#fff}
+.md-side.k-company time{color:var(--fl-pink)}
+.md-rows{display:grid;gap:max(6px,calc(7 * var(--u)))}
+.wrap.app .md .md-rows button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:max(46px,calc(44 * var(--u)));margin:0;padding:0 max(11px,calc(14 * var(--u)));border:var(--md-line);border-radius:6px;background:#140c2ae0;box-shadow:none;color:#fff;font-size:var(--md-font);font-weight:600;white-space:nowrap;text-shadow:none}
+.wrap.app .md .md-rows button[aria-checked=true],.wrap.app .md .md-chips button[aria-checked=true],.wrap.app .md-sheet .md-chips button[aria-checked=true]{background:linear-gradient(90deg,#7a45d8,#4d2c96);border-color:var(--fl-mint);font-weight:800}
+.md-rows b{color:var(--fl-mint);font-weight:700}
+.wrap.app .md button.md-more{position:absolute;right:-6px;top:max(6px,calc(8 * var(--u)));min-height:44px;margin:0;padding:0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:#efe7ff;font-size:max(14px,calc(15 * var(--u)));font-weight:600;text-decoration:underline;text-decoration-color:#a98be8;text-underline-offset:5px}
+.md-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.wrap.app :is(.md,.md-sheet) .md-chips button{min-height:44px;margin:0;padding:0 4px;border:var(--md-line);border:1px solid #8a6bd0a8;border-radius:6px;background:#140c2ae0;box-shadow:none;color:#fff;font-size:max(15px,calc(16 * var(--u,1px)));font-weight:600;white-space:nowrap}
+.md-pair+.md-pair{margin-top:8px}
+.wrap.app .md .md-side:has(.md-pair){width:36%}
+.md-side .md-pair .md-chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+.md-foot{position:absolute;z-index:12;right:max(2.7%,var(--game-right,0px));bottom:calc(10.9% + max(8px,2.4%));display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.wrap.app .md .md-foot .md-go{position:static;border-radius:0;background:linear-gradient(transparent,#7a45d8d0);box-shadow:inset 0 -2px #d9c4ff;min-height:46px}
+.wrap.app .md .desk-stay{min-height:44px;padding:0 12px;margin:0;border:0;border-bottom:1px solid #8a6bd0;border-radius:0;background:#140c2a90;box-shadow:none;color:#efe7ff;font-size:max(14.5px,calc(15.5 * var(--u)));font-weight:600;white-space:nowrap}
+.wrap.app .md .desk-stay[aria-pressed=true]{color:var(--fl-mint)}
+.md-error{position:absolute;z-index:13;left:50%;top:15%;transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:6px;background:#120c24f0;color:#fff;font-size:14px;font-weight:700}
+/* 낮은 화면: 시각과 이름을 한 줄에 */
+@container (max-height:300px){
+  .wrap.app .md .md-side{top:62px}
+  .md-side time{position:absolute;top:-19px;left:0}
+  .wrap.app .md-side h2{margin:0 0 6px}
+  .wrap.app .md button.md-more{top:-9px}
+  .md-rows{gap:4px}
+  .wrap.app .md .md-rows button{min-height:44px;font-size:14.5px;padding:0 10px}
+  .wrap.app .md .md-foot :is(.md-go,.desk-stay){font-size:14px;padding:0 6px;width:auto;min-width:104px}
+}
+/* 두 방 */
+.md-room{position:absolute;top:0;height:89.1%;overflow:hidden}
+.wrap.app .md .md-visit{position:absolute;inset:0;display:block;width:100%;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;color:#fff;overflow:hidden}
+.md-bg{position:absolute;inset:0;background-size:cover;background-position:50% 30%}
+.md-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(#120c24a8,transparent 24%)}
+.md-men{position:absolute;left:0;top:0;width:100%;height:112.22%}
+.md-visit::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 46%,#120c24c8 66%,#120c24 84%);pointer-events:none}
+.wrap.app .md .md-visit:active .md-bg{filter:brightness(1.15)}
+.md-name{position:absolute;z-index:2;left:5.4%;bottom:max(68px,20%);display:grid;gap:2px;text-shadow:0 1px 12px #120c24}
+.md-name small{font-size:14.5px;font-weight:600;color:#d9cdf2}
+.md-name b{font-size:max(19px,calc(23 * var(--u)));font-weight:800}
+.md-room>.md-chips{position:absolute;z-index:3;left:5.4%;right:22%;bottom:max(8px,4%);grid-template-columns:repeat(4,minmax(0,1fr))}
+.md-vow{position:absolute;z-index:3;left:5.4%;bottom:calc(max(68px,20%) + max(54px,calc(62 * var(--u))));display:grid;gap:4px;justify-items:start;pointer-events:none;text-shadow:0 1px 12px #120c24}
+.md-vow.is-change{display:flex;flex-direction:row-reverse;align-items:center;gap:8px;white-space:nowrap}
+
+.wrap.app .md .md-vow p{margin:0;font-size:14.5px;font-weight:600;color:#efe7ff}
+.wrap.app .md .md-vow p.is-on{color:var(--fl-mint);font-weight:700}
+.wrap.app .md .md-vow.is-change p{font-size:13.5px}
+.wrap.app .md .md-vow button{pointer-events:auto;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--fl-mint);border-radius:6px;background:#140c2ae0;box-shadow:none;color:#fff;font-size:15px;font-weight:700}
+.wrap.app .md-week li[data-promise-day] span{color:var(--fl-mint);font-weight:700}
+.md-ask{position:absolute;z-index:4;left:30%;right:30%;top:2.6%;text-align:center;pointer-events:none;text-shadow:0 1px 12px #120c24}
+.md-ask small{font-size:14.5px;font-weight:600}
+.wrap.app .md-ask h2{margin:2px 0 0;font-size:max(19px,calc(25 * var(--u)));font-weight:800;color:#fff}
+.md-ask p{margin:4px 0 0;font-size:14px}
+.md-rooms .md-talk{right:auto;left:2.7%}
+.md-corner{position:absolute;z-index:5;right:2.2%;top:2%;display:flex;gap:8px;align-items:center}
+.wrap.app .md-corner button.arc-menu{position:static}
+.wrap.app .md.md-rooms .md-foot{bottom:calc(10.9% + max(66px,18%))}
+/* 더 보기 */
+.wrap.app .arc dialog.md-sheet{width:min(94%,860px);max-width:none;color:#fff}
+.wrap.app .md-sheet .md-four{width:auto;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.md-four section{padding:8px;border:1px solid #8a6bd066;border-radius:6px;background:#140c2ab0}
+.md-four section.is-lead{border-color:var(--fl-mint)}
+.wrap.app .md-sheet .md-four p{color:#fff;display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:15px}
+.wrap.app .md-sheet .md-four p{flex-wrap:wrap;white-space:nowrap}
+.wrap.app .arc .md-sheet .md-four button{min-width:0}
+.wrap.app .md-sheet button.md-lead{margin-left:auto;min-height:44px;padding:0 6px;border:0;border-bottom:1px solid #8a6bd0;border-radius:0;background:none;box-shadow:none;color:#efe7ff;font-size:13.5px;font-weight:600;white-space:nowrap}
+.wrap.app .md-sheet button.md-lead[aria-pressed=true]{color:var(--fl-mint);border-color:var(--fl-mint)}
+@container (max-width:640px){.md-sheet .md-lead{flex:1 0 100%}}
+@media (prefers-reduced-motion:reduce){.wrap.app .md *{animation:none!important;transition:none!important}}
+.wrap.app .arc .md-sheet .md-four .md-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.wrap.app .arc .md-sheet .md-four .md-chips button{width:100%;min-width:0;padding:0 2px}

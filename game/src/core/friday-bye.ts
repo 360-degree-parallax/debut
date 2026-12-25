@@ -22,6 +22,7 @@ import { jobName } from './week-grid';
 import { SKILL_LABEL } from './labels';
 import { relNow } from './rel-delta';
 import { syncLights } from './first-week-lights';
+import { defaultShot, keepShot, weekShots, type AlbumPhoto } from './album';
 
 export interface ByeLine { when: string; face: string; text: string[] }
 export interface StayOption { icon: 'stay' | 'car' | 'moon'; label: string; face: string; reply: string[]; rel: 'chemi' | 'rapport' }
@@ -45,8 +46,11 @@ export interface FridayByeState {
   stories: string[];
   /** 1주차: 메모 뒤에 넷의 단체 사진(DEC-237) */
   photo?: boolean;
+  /** 2 ~ 4주차: 이번 주에 직접 본 장면(DEC-343)과 지금 고른 것(날). 하나뿐이면 묻지 않고 남긴다 */
+  shots?: AlbumPhoto[];
+  shot?: number;
 }
-export type ByeScene = { kind: 'bye'; index: number } | { kind: 'stay' | 'lights' | 'memo' | 'photo' };
+export type ByeScene = { kind: 'bye'; index: number } | { kind: 'stay' | 'album' | 'lights' | 'memo' | 'photo' };
 
 const weekOf = (day: number) => Math.floor(day / 7);
 /** 퇴근길이 나오는 금요일: 하루씩 넘기는 주(DEC-237: 1주차도. 마지막에 단체 사진) */
@@ -60,6 +64,7 @@ export const byeActive = (s: GameState) => s.phase === 'night' && s.fridayBye?.d
 export const byeScenes = (b: FridayByeState): ByeScene[] => [
   ...b.byes.map((_, index) => ({ kind: 'bye' as const, index })),
   ...(b.stay ? [{ kind: 'stay' as const }] : []),
+  ...((b.shots?.length ?? 0) > 1 ? [{ kind: 'album' as const }] : []),
   { kind: 'lights' }, { kind: 'memo' },
   ...(b.photo ? [{ kind: 'photo' as const }] : []),
 ];
@@ -166,7 +171,9 @@ export function startBye(s: GameState, R: Rules): boolean {
     if (line) used.push({ w: week, k: lineKey(id, line) });
     return { id, ...(line ? { line } : {}) };
   });
-  s.fridayBye = { week, day: s.day, at: 0, byes, first, used, stories: stories.slice(-40), ...(photo ? { photo } : {}), ...(stay ? { stay } : {}), ...(lastStay ? { lastStay } : {}) };
+  const shots = weekShots(s, R);
+  if (shots.length === 1) keepShot(s, shots[0]!);
+  s.fridayBye = { week, day: s.day, at: 0, byes, first, used, stories: stories.slice(-40), ...(photo ? { photo } : {}), ...(shots.length ? { shots, shot: defaultShot(shots) } : {}), ...(stay ? { stay } : {}), ...(lastStay ? { lastStay } : {}) };
   return true;
 }
 
@@ -176,7 +183,15 @@ export function advanceBye(s: GameState, from: number): void {
   if (!b || !byeActive(s) || b.at !== from) return;
   const sc = byeScenes(b)[from];
   if (!sc || from >= byeScenes(b).length - 1 || (sc.kind === 'stay' && b.stay?.picked === undefined && stayStory(b))) return;
+  if (sc.kind === 'album') keepShot(s, keptShot(b)!); // 고른 사진은 넘어갈 때 한 번 남는다
   b.at = from + 1;
+}
+/** 지금 고른 사진 */
+export const keptShot = (b: FridayByeState): AlbumPhoto | undefined => b.shots?.find((p) => p.day === b.shot);
+/** 사진을 바꿔 고름(넘어가기 전까지 몇 번이든) */
+export function pickShot(s: GameState, day: number): void {
+  const b = s.fridayBye;
+  if (b && byeActive(s) && byeScenes(b)[b.at]?.kind === 'album' && b.shots!.some((p) => p.day === day)) b.shot = day;
 }
 export const stayStory = (b: FridayByeState): StayStory | undefined => b.stay && BYE_DATA.stay[b.stay.id]?.find((x) => x.id === b.stay!.story);
 

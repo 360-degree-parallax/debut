@@ -148,12 +148,12 @@
     },
     {
       "id": "weekly-grid",
-      "label": "칸별 편집",
+      "label": "예상 성적표 · 첫날 주간표",
       "parent": "weekly-planner",
       "page": "weekly-planner",
       "scene": "grid",
-      "route": "WeekBlocks → 주간 일정 상세",
-      "entry": "주간표 → 칸별 편집",
+      "route": "WeekBlocks → ☰ · 첫날 WeekOverview",
+      "entry": "주간표 → ☰ → 예상 성적표",
       "status": "matched",
       "representative": null,
       "capture": "game/docs/plans/screens/weekly-grid.webp",
@@ -162,7 +162,7 @@
         "scene": "grid"
       },
       "observedId": "weekly-grid",
-      "note": null
+      "note": "2026-12-25 전의 제보는 없어진 「칸별 편집」 화면이다(DEC-340). 키는 그대로 둔다."
     },
     {
       "id": "weekend",
