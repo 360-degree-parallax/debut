@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
 import type { ShowDay } from '../../core/stage-day';
-import { ROAD, articlePhotos, songSlots } from '../../core/road';
+import { ROAD, articlePhotos, articleShown, songSlots } from '../../core/road';
 import TEAM from '../../../data/team-ui.json';
 import { act } from '../../game';
 import { render } from '../../text/josa';
@@ -10,7 +10,6 @@ import { portraitUrl } from '../Face';
 import { Stage, art } from '../meet/Stage';
 import { Sticks, Track } from './Track';
 import { useCrowd } from '../crowd';
-import { sceneArt } from '../scene-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const round = (n: number) => Math.round(n * 10) / 10;
@@ -24,12 +23,12 @@ export function Showcase({ s, t, run, label, ok }: { s: GameState; t: ShowDay; r
   const says = T.says[t.grade].slice(0, first ? 3 : 1);
   const fan = t.fandom == null ? 0 : round(s.group.fandom - t.fandom), pop = round(s.group.popularity - t.popularity);
   const M = TEAM.members;
-  const picture = sceneArt(ROAD.art.showcase[t.grade]);
+  const picture = ROAD.art.showcase[t.grade];
   const bubble = (x: string, i: number) => <p key={i} class="rd-say" style={{ animationDelay: `${0.2 + i * 0.35}s` }}>{x}</p>;
   // 그림은 가운데, 글 · 말풍선은 양옆, 노래 줄은 그림 아래(얼굴을 가리지 않게)
   return (
     <Stage room label={label} kind={'road-show g-' + t.grade} attrs={{ 'data-showcase': t.grade }} bg={`linear-gradient(#1d1140b8, #120c24e6), ${art(picture)} center / cover`}>
-      <img class="rd-stagepic" src={portraitUrl(picture)} alt="" />
+      <div class="rd-stagepic"><img src={portraitUrl(picture)} alt="" /></div>
       <Sticks ratio={CROWD[t.grade]} />
       <div class="rd-wing l">
         <h2 class="rd-h0">{first ? T.first : T.again}</h2>
@@ -60,12 +59,12 @@ export function Article({ s, t, run, ok }: { s: GameState; t: ShowDay; run: Run;
   const main = done?.art ?? pick;
   const rest = photos.filter((p) => p !== main);
   return (
-    <Stage room label={T.title} kind="road-article" attrs={{ 'data-article': done ? 'posted' : 'pick' }} bg={`linear-gradient(#2a1a5cb0, #120c24e0), ${art(sceneArt(main))} 50% 30% / cover`}>
+    <Stage room label={T.title} kind="road-article" attrs={{ 'data-article': done ? 'posted' : 'pick' }} bg={`linear-gradient(#2a1a5cb0, #120c24e0), ${art(articleShown(main))} 50% 30% / cover`}>
       <p class="rd-rec"><i />{T.tag}</p>
-      <img class="rd-pic" src={portraitUrl(done ? sceneArt(main) : main)} alt="" />
+      <img class="rd-pic" src={portraitUrl(articleShown(main))} alt="" data-art={articleShown(main)} />
       {!done ? <div class="rd-side">
         <div class="rd-thumbs">
-          {rest.map((p, i) => <button key={p} type="button" class={'rd-thumb ' + (i ? 'r' : 'l')} data-photo={p} aria-label={render(T.photo, { n: String(photos.indexOf(p) + 1) })!} onClick={() => setPick(p)}><img src={portraitUrl(p)} alt="" /></button>)}
+          {rest.map((p, i) => <button key={p} type="button" class={'rd-thumb ' + (i ? 'r' : 'l')} data-photo={p} aria-label={render(T.photo, { n: String(photos.indexOf(p) + 1) })!} onClick={() => setPick(p)}><img src={portraitUrl(articleShown(p))} alt="" /></button>)}
         </div>
         <h2 class="rd-h2">{T.title}</h2>
         <p class="rd-sub">{T.desc}</p>

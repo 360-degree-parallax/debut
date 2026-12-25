@@ -52,13 +52,14 @@ export const standAt = (i: number, n: number) => ({ left: `${(i / n) * 100 - 3}%
 /** 화면 너비의 share 만큼 되는 상반신(Half의 z). */
 export const STAND_Z = (n: number, share: number) => share / (1 / n + 0.06);
 
-const STICKS = 40;
+/** 응원봉 두 줄(뒤 · 앞을 엇갈림). 자리 · 키 · 색은 번호로 정해 늘 같음. */
+const STICKS = [0, 1].flatMap((row) => Array.from({ length: 30 }, (_, i) => ({ row, x: ((i + row * 0.5) / 30) * 100 + 0.4, h: (i * 7 + row * 3) % 5, tone: (i + row) % 3, rank: (i * 2 + row * 31) % 60 })));
 /** 객석 응원봉(DEC-276). ratio 만큼 불이 켜짐. 읽어 주는 말이 있으면 그림으로 읽힘. */
 export function Sticks({ ratio, label }: { ratio: number; label?: string }) {
-  const lit = Math.round(Math.max(0, Math.min(1, ratio)) * STICKS);
+  const lit = Math.round(Math.max(0, Math.min(1, ratio)) * STICKS.length);
   return (
     <div class="rd-sticks" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
-      {Array.from({ length: STICKS }, (_, i) => <i key={i} class={(i * 17) % STICKS < lit ? 'on' : undefined} style={{ left: `${(i / STICKS) * 100 + 0.6}%`, '--h': (i * 7) % 5 } as never} />)}
+      {STICKS.map((x, i) => <i key={i} class={`r${x.row} t${x.tone}` + ((x.rank * 23) % STICKS.length < lit ? ' on' : '')} style={{ left: `${x.x}%`, '--h': x.h } as never} />)}
     </div>
   );
 }

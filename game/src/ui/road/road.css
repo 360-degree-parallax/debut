@@ -6,10 +6,14 @@
 .mr .rd-h2 { font-size: max(19px, calc(var(--k) * 30)); line-height: 1.3; }
 .mr .rd-bottom { position: absolute; z-index: 2; left: 3%; right: 3%; bottom: max(8px, calc(var(--k) * 16)); display: flex; flex-direction: column; gap: calc(var(--k) * 8); pointer-events: none; }
 .mr .rd-bottom button { pointer-events: auto; }
+.meet-road-eval .mr .rd-bottom, .meet-road-result .mr .rd-bottom { bottom: calc(var(--sh) + 4px); }
+/* 평가장 · 미달: 장소 그림의 색을 보라로 바꿔(명암만 남김) 사람이 살아나게 */
+.meet.mroom.meet-road-eval .meet-bg, .meet.mroom.meet-road-result.fail .meet-bg { background-blend-mode: normal, color, normal; }
 
 /* 사람과 그 위의 빛 */
 .mr .rd-stand, .mr .rd-back { position: absolute; top: 0; bottom: 0; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 52%, #0000 72%); mask-image: linear-gradient(#000 52%, #0000 72%); }
-.mr .rd-cone { position: absolute; top: -4%; bottom: 20%; left: 0; right: 0; clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); background: linear-gradient(color-mix(in srgb, var(--c) 85%, #fff), color-mix(in srgb, var(--c) 30%, transparent) 70%, transparent); opacity: .5; pointer-events: none; }
+.mr .rd-cone { position: absolute; top: -4%; bottom: 18%; left: 6%; right: 6%; filter: blur(calc(var(--k) * 16)); opacity: .5; pointer-events: none; }
+.mr .rd-cone::before { content: ''; position: absolute; inset: 0; clip-path: polygon(40% 0, 60% 0, 96% 100%, 4% 100%); background: linear-gradient(color-mix(in srgb, var(--c) 85%, #fff), color-mix(in srgb, var(--c) 45%, transparent) 55%, transparent 92%); }
 .meet.mroom .mr .rd-stand.dim .mr-half { filter: brightness(.3) saturate(.5); }
 .meet.mroom .mr .rd-stand.dim .rd-cone { opacity: .08; }
 .meet.mroom .mr .rd-stand.lit .mr-half { filter: drop-shadow(0 0 calc(var(--k) * 16) var(--c)); }
@@ -17,16 +21,23 @@
 .mr .rd-stand:has(.rd-mine) { -webkit-mask-image: none; mask-image: none; }
 .mr .rd-stand:has(.rd-mine) .mr-half { -webkit-mask-image: linear-gradient(#000 40%, #0000 74%); mask-image: linear-gradient(#000 40%, #0000 74%); }
 .mr .rd-mine { position: absolute; left: 11%; right: 11%; top: 52%; text-align: center; font-size: max(var(--min), calc(var(--k) * 22)); line-height: 1.25; }
+.mr .rd-mine { z-index: 2; }
+@media (max-height: 420px) { .mr .rd-mine { top: 47%; } }
 .meet.meet.mroom .mr .rd-mine b { color: color-mix(in srgb, var(--c) 35%, #fff); }
 .meet.meet.mroom .mr .rd-mine b.bad { color: var(--fl-coral, #ff8a80); }
 
-/* 객석 응원봉(그림: 도트) */
-.mr .rd-sticks { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--k) * 66); pointer-events: none; }
-.rd-sticks i { position: absolute; bottom: calc(var(--k) * (var(--h) * 7 - 12)); width: max(6px, calc(var(--k) * 11)); height: max(8px, calc(var(--k) * 16)); background: #4a3c78; opacity: .55; }
-.rd-sticks i::after { content: ''; position: absolute; top: 100%; left: 30%; width: 40%; height: calc(var(--k) * 30); background: #4a3c78; }
-.rd-sticks i.on { background: #ffc4f0; opacity: .9; box-shadow: 0 0 calc(var(--k) * 16) calc(var(--k) * 4) #ffc4f066; }
-.rd-sticks i.on:nth-child(3n) { background: #c9b2ff; box-shadow: 0 0 calc(var(--k) * 16) calc(var(--k) * 4) #c9b2ff66; }
-.rd-sticks i.on:nth-child(3n + 1) { background: #cfe2ff; box-shadow: 0 0 calc(var(--k) * 16) calc(var(--k) * 4) #9fc4ff66; }
+/* 객석 응원봉: 가는 대 위의 둥근 빛, 엇갈린 두 줄. 글 · 단추는 --sh 위에만 놓음 */
+.mr { --sh: max(30px, calc(var(--k) * 54)); }
+.mr .rd-sticks { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: var(--sh); pointer-events: none; }
+.rd-sticks i { --d: max(7px, calc(var(--k) * 13)); --c: #4a3c78; position: absolute; bottom: 0; width: var(--d); height: calc(var(--sh) * (.38 + var(--h) * .045)); opacity: .6; }
+.rd-sticks i.r0 { --d: max(6px, calc(var(--k) * 11)); height: calc(var(--sh) * (.66 + var(--h) * .055)); }
+.rd-sticks i::before { content: ''; position: absolute; left: 0; top: 0; width: var(--d); height: calc(var(--d) * 1.15); border-radius: 50%; background: var(--c); }
+.rd-sticks i::after { content: ''; position: absolute; left: calc(var(--d) / 2 - 1px); top: var(--d); bottom: 0; width: max(2px, calc(var(--d) * .2)); background: linear-gradient(var(--c), #4a3c7840); }
+.rd-sticks i.on { --c: #ffc4f0; opacity: 1; }
+.rd-sticks i.on.t1 { --c: #c9b2ff; }
+.rd-sticks i.on.t2 { --c: #bafffc; }
+.rd-sticks i.on::before { background: radial-gradient(circle at 50% 40%, #fff, var(--c) 62%); box-shadow: 0 0 calc(var(--d) * .9) calc(var(--d) * .3) color-mix(in srgb, var(--c) 55%, transparent); }
+.rd-sticks i.on.r0 { opacity: .75; }
 
 /* 노래 줄 */
 .mr .rd-track { position: relative; height: calc(var(--k) * 58 + var(--min) * 1.4); pointer-events: none; }
@@ -49,7 +60,7 @@
 /* 열흘 전 */
 .mr .rd-title { position: absolute; left: 3%; top: 3%; font-size: max(19px, calc(var(--k) * 32)); white-space: nowrap; }
 .meet.meet.mroom .mr .rd-who { position: absolute; right: 3%; top: 4%; max-width: 56%; text-align: right; color: #d5c9ea; font-size: max(var(--min), calc(var(--k) * 16)); }
-.mr .rd-bottom.mock { flex-direction: row; align-items: flex-end; gap: 2%; bottom: max(8px, calc(var(--k) * 34)); }
+.mr .rd-bottom.mock { flex-direction: row; align-items: flex-end; gap: 2%; bottom: calc(var(--sh) + 4px); }
 .mr .mock-rows { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3%; align-items: stretch; }
 .mr .mock-rows > div { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--k) * 3); min-width: 0; }
 .mr .mock-rows .m-go { align-self: stretch; margin-top: auto; }
@@ -84,6 +95,9 @@
 /* 무대 5분 전 */
 .mr .rd-rec { position: absolute; z-index: 2; left: 3%; top: 3%; display: flex; align-items: center; gap: calc(var(--k) * 9); font-size: max(var(--min), calc(var(--k) * 20)); font-weight: var(--px-w-strong); white-space: nowrap; }
 .rd-rec i { width: max(8px, calc(var(--k) * 12)); aspect-ratio: 1; border-radius: 50%; background: #ff5a6e; box-shadow: 0 0 12px #ff5a6e; }
+/* 무대 5분 전: 그림을 꼬리표 아래에서 시작해 머리를 가리지 않게 */
+.meet.mroom.meet-road-back .meet-bg { top: max(40px, 11%); -webkit-mask-image: linear-gradient(#0000, #000 9%); mask-image: linear-gradient(#0000, #000 9%); }
+.meet.mroom.meet-road-back { background: #1d1140; }
 .mr .rd-bottom.back { align-items: center; text-align: center; }
 .mr .rd-ask { font-size: max(20px, calc(var(--k) * 36)); }
 .mr .rd-pick { display: flex; justify-content: center; gap: calc(var(--k) * 14); align-self: stretch; }
@@ -143,7 +157,12 @@
 
 /* 쇼케이스: 가운데 그림, 양옆 글 */
 .meet.mroom:is(.meet-road-show, .meet-road-article) .meet-bg { filter: blur(26px) saturate(.8); transform: scale(1.15); }
-.mr .rd-stagepic { position: absolute; left: 19%; top: 0; width: 62%; height: calc(100% - var(--k) * 100); object-fit: cover; object-position: 50% 12%; -webkit-mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000), linear-gradient(#000 82%, #0000); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000), linear-gradient(#000 82%, #0000); mask-composite: intersect; pointer-events: none; }
+.mr .rd-stagepic { position: absolute; left: 19%; top: 0; width: 62%; height: calc(100% - var(--sh) - var(--k) * 66); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000), linear-gradient(#000 82%, #0000); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000), linear-gradient(#000 82%, #0000); mask-composite: intersect; pointer-events: none; }
+.mr .rd-stagepic { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.rd-stagepic img { flex: none; width: 100%; max-width: none; height: auto; display: block; }
+/* 성공은 대성공과 같은 그림을 가까이(네 얼굴은 다 보이게) */
+.g-success .mr .rd-stagepic { justify-content: flex-start; }
+.g-success .rd-stagepic img { width: 144%; max-width: none; }
 .meet.mroom.g-botch .mr .rd-stagepic, .meet.mroom.g-fail .mr .rd-stagepic { filter: saturate(.7); }
 .mr .rd-wing { position: absolute; z-index: 2; top: 3%; display: flex; flex-direction: column; gap: calc(var(--k) * 10); width: 19%; pointer-events: none; }
 .mr .rd-wing.l { left: 2%; align-items: flex-start; }
@@ -157,16 +176,17 @@
 .meet.meet.mroom .mr .rd-gain b { font-size: max(28px, calc(var(--k) * 54)); color: var(--fl-mint, #bafffc); }
 .rd-gain p.sub { flex-direction: row; align-items: baseline; gap: 8px; }
 .meet.meet.mroom .mr .rd-gain p.sub b { font-size: max(18px, calc(var(--k) * 26)); color: #ffc4f0; }
-.mr .rd-bottom.show { flex-direction: row; align-items: flex-end; gap: calc(var(--k) * 14); bottom: max(8px, calc(var(--k) * 38)); }
+.mr .rd-bottom.show { flex-direction: row; align-items: flex-end; gap: calc(var(--k) * 14); bottom: calc(var(--sh) + 4px); }
 .mr .rd-bottom.show .rd-track { flex: 1; height: calc(var(--k) * 54); }
 .mr .rd-bottom.show .rd-label { display: none; }
 .mr .rd-bottom.show .m-go { min-width: calc(var(--k) * 180); }
 
 /* 첫 기사 사진 */
-.mr .rd-pic { position: absolute; left: 4%; top: 14%; width: 50%; height: 74%; object-fit: cover; object-position: 50% 30%; border: max(3px, calc(var(--k) * 6)) solid #e9e0ff; box-shadow: 0 0 34px #8a55f2, 0 18px 38px #000c; transform: rotate(-2deg); }
+/* 사진 틀은 그림의 가로세로에 가깝게: 네 명이 다 보이게 */
+.mr .rd-pic { position: absolute; left: 4%; top: 52%; translate: 0 -50%; width: 50%; aspect-ratio: 1.8; height: auto; max-height: 74%; object-fit: cover; object-position: 50% 30%; border: max(3px, calc(var(--k) * 6)) solid #e9e0ff; box-shadow: 0 0 34px #8a55f2, 0 18px 38px #000c; transform: rotate(-2deg); }
 .meet-road-article .mr .rd-side { position: absolute; left: 58%; right: 3%; top: 4%; bottom: max(8px, calc(var(--k) * 24)); display: flex; flex-direction: column; gap: calc(var(--k) * 10); }
-.mr .rd-thumbs { display: flex; gap: calc(var(--k) * 16); height: 36%; min-height: 60px; }
-.meet.meet.mroom .mr .rd-thumb { flex: 1; min-width: 44px; padding: 0; border: max(2px, calc(var(--k) * 4)) solid #8f7bb8; border-radius: 0; overflow: hidden; box-shadow: 0 12px 26px #000a; transform: rotate(3deg); background: #1b1235; }
+.mr .rd-thumbs { display: flex; gap: calc(var(--k) * 16); }
+.meet.meet.mroom .mr .rd-thumb { flex: 1; min-width: 44px; aspect-ratio: 1.8; min-height: 44px; padding: 0; border: max(2px, calc(var(--k) * 4)) solid #8f7bb8; border-radius: 0; overflow: hidden; box-shadow: 0 12px 26px #000a; transform: rotate(3deg); background: #1b1235; }
 .meet.meet.mroom .mr .rd-thumb.r { transform: rotate(-3deg); }
 .rd-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
 .meet-road-article .mr .rd-side .m-go { margin-top: auto; align-self: flex-end; min-width: 60%; }

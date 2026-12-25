@@ -97,7 +97,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
     const pop = e.stage ? e.stage.value * part : 0, top2 = e.stage ? Math.max(e.stage.target, e.stage.value) * 1.08 : 1;
     const rest = s.members.filter((x) => x.id !== slot.member).slice(0, 3);
     return (
-      <Stage room label={v.name} kind="road-eval" attrs={{ 'data-eval-phase': 'intro', 'data-at': String(at) }} bg={`linear-gradient(#1d1140b0, #120c24e6 75%), ${art(PLACE.room)} center / cover`}>
+      <Stage room label={v.name} kind="road-eval" attrs={{ 'data-eval-phase': 'intro', 'data-at': String(at) }} bg={`linear-gradient(#1d1140b0, #120c24e6 75%), linear-gradient(#5b3fb8, #5b3fb8), ${art(PLACE.room)} center / cover`}>
         <Ticker at={at} next={next} />
         {rest.map((x, i) => <div key={x.id} class="rd-back" style={{ left: `${i * 12.3}%` }}><Half id={x.id} z={1.2} y={38} /></div>)}
         {m && <div key={m.id + at} class="rd-singer center" style={{ '--c': color(m.id) } as never}><i class="rd-cone" aria-hidden="true" /><Half id={m.id} z={0.86} y={29} /></div>}
@@ -142,14 +142,14 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   // 통과: 월말 평가 통과처럼 네 명이 밝게 서고 도장 → 노래 줄이 차례로 켜짐. 미달: 어둡게, 멈춘 곳과 맡은 사람만 밝게
   const bg = v.pass
     ? `linear-gradient(#120c2440, #120c2466 55%, #120c24f4 90%), ${art(PLACE.stage)} 50% 30% / cover`
-    : `linear-gradient(#120c24b8, #120c24f4 80%), ${art(PLACE.room)} center / cover`;
+    : `linear-gradient(#120c24b8, #120c24f4 80%), linear-gradient(#5b3fb8, #5b3fb8), ${art(PLACE.room)} center / cover`;
   const miss = v.pass ? '' : (weak ? ' miss-song' : '') + (popShort ? ' miss-seats' : '');
   const men = s.members.map((x) => x.id);
   return (
     <Stage room label={v.name} kind={'road-result' + (v.pass ? ' pass' : ' fail' + miss)} attrs={{ 'data-eval-phase': 'result' }} bg={bg}>
       {men.map((id, i) => <div key={id} class={'rd-stand' + (!v.pass && weak?.member !== id ? ' dim' : '') + (!v.pass && weak?.member === id ? ' lit' : '')} data-stand={id} style={{ ...standAt(i, men.length), '--c': color(id) } as never}>
         {(v.pass || weak?.member === id) && <i class="rd-cone" aria-hidden="true" />}
-        <Half id={id} z={STAND_Z(men.length, 0.25)} y={v.pass ? 39 : 49} />
+        <Half id={id} z={STAND_Z(men.length, 0.25)} y={v.pass ? 39 : 45} />
       </div>)}
       <Sticks ratio={v.pass ? 1 : ratio < 1 ? ratio : 0.15} label={popShort && !v.pass ? T.empty : undefined} />
       <div class="rd-stampbox"><Stamp kind={v.pass ? 'ok' : 'no'} class="evs-stamp">{v.stamp}</Stamp></div>
