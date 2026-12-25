@@ -19,8 +19,9 @@ export function onPause(c:ChatCall){
 export function startQuestion(at:number,id:string):QuestionWork{
   return {at,prop:id===earlyAnswer.id,plan:id==='1'?'draft':id==='2'?'relay':'prop'};
 }
+export const sameCallDay = (w:QuestionWork, day:number) => day === Math.floor(w.at/1440);
 export function planOf(s:GameState,w:QuestionWork){
-  if(w.plan==='sent' && s.day>w.sentDay!)return w.sentDay===Math.floor(w.at/1440)?'first':'declined';
+  if(w.plan==='sent' && s.day>w.sentDay!)return sameCallDay(w,w.sentDay!)?'first':'declined';
   return w.plan;
 }
 export function workLine(s:GameState,w:QuestionWork){
@@ -30,7 +31,7 @@ export function workLine(s:GameState,w:QuestionWork){
     draft:'작가에게 팀 소개 순서 변경 요청',
     sent:'소개 순서 변경 요청 발송 · 회신 대기',
     first:'작가 회신 도착 · 오프닝에서 단체 인사',
-    declined:'질문지 마감 · 현장 인계 여부 확인',
+    declined:'소개 순서 변경 불가 · 현장 소개 결정',
     relay:'재연 직후 도하가 멤버 소개'
   }[p];
 }

@@ -43,7 +43,13 @@
 .wrap.app .tr .pl-side p.pl-note{position:absolute;z-index:2;text-align:right;font-size:max(13px,calc(var(--u)*15));font-weight:600;color:var(--fl-ink-night-2);white-space:nowrap}
 .pl-extra{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:calc(var(--y)*4);text-align:right;font-size:max(12px,calc(var(--u)*14));font-weight:600;color:var(--fl-ink-night-2)}
 .wrap.app .tr .pl-extra p{max-width:100%}
-.wrap.app .tr .pl-extra button.fc-tag{min-height:0;border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+.wrap.app .tr .pl-extra button.fc-tag{min-height:44px;min-width:44px;border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+/* 실제 버튼이 44px이므로 투명 확장 영역은 없애고 도움말은 주간표 버튼 반대쪽에 둔다. */
+.wrap.app .tr .pl-extra:has(.fc),.wrap.app .tr .pl-extra:has(.fc) p.pl-door{gap:2px;line-height:1.2}
+.pl-extra:has(.fc) .pl-mission{white-space:nowrap}
+.pl-extra .fc-tag::after{content:none}
+.pl-extra .fc{position:relative;flex:none}
+.pl-extra .fc-hint{position:absolute;bottom:calc(100% + 4px);right:0;width:calc(var(--x)*197);max-width:24ch;padding:4px 5px;border-radius:8px;color:#fff;background:#211633;line-height:1.25}
 .pl-mission b{color:#fff}
 .wrap.app .tr .pl-extra .st-meter{display:inline-flex;gap:2px;vertical-align:middle}
 .wrap.app .tr .pl-extra .st-meter i{display:block;width:calc(var(--u)*7);height:calc(var(--u)*11);border-radius:2px;background:#ffffff2c}

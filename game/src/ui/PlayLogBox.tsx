@@ -37,14 +37,14 @@ export function PlayLogBox({ s, dev }: { s: GameState; dev: boolean }) {
         <button disabled={!n} onClick={() => download()}>플레이 기록 받기</button>
         <button disabled={!n} onClick={copy}>글 복사</button>
         {dev && <button disabled={!n} onClick={() => download(true)}>숨김 값 포함 받기</button>}
-        <button class="ghost" disabled={!n} onClick={() => setAsk(true)}>기록 지우기</button>
+        <button class="ghost" disabled={!n} onClick={() => setAsk(true)}>플레이 기록 지우기</button>
       </div>
       {ask && (
         <div class="sv-confirm" role="alert">
-          <p class="small">플레이 기록 {n.toLocaleString('ko-KR')}줄을 지울까? 게임 저장은 그대로다.</p>
+          <p class="small">플레이 기록 {n.toLocaleString('ko-KR')}줄을 지울까요? 게임 저장 기록은 유지돼요.</p>
           <div class="row">
-            <button onClick={() => { clearPlayLog(s); setAsk(false); setMsg({ text: '기록을 지웠다.' }); }}>지우기</button>
-            <button class="ghost" onClick={() => setAsk(false)}>그만두기</button>
+            <button onClick={() => { clearPlayLog(s); setAsk(false); setMsg({ text: '플레이 기록을 지웠어요.' }); }}>지우기</button>
+            <button class="ghost" onClick={() => setAsk(false)}>취소</button>
           </div>
         </div>
       )}
