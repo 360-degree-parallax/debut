@@ -180,7 +180,7 @@ try {
       const { g, shot, end } = await open(saves.memo);
       const memo = g.locator('[data-morning=rooms] [data-memo]');
       await memo.first().waitFor();
-      assert.deepEqual(await memo.allInnerTexts(), ['· 두 번째 발 바꾸기'], at);
+      assert.deepEqual((await memo.allInnerTexts()).map((t) => t.trim()), ['· 두 번째 발 바꾸기'], at);
       await shot('7-메모');
       const cut = await memo.first().evaluate((e) => { const r = e.getBoundingClientRect(), p = e.closest('.md-room').getBoundingClientRect(), n = e.closest('.md-name').querySelector('b').getBoundingClientRect(); return r.right > p.right || r.bottom > n.top + 3; });
       assert.equal(cut, false, at + ' 메모가 잘리거나 이름과 겹침');
