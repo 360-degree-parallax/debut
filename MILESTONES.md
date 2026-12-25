@@ -368,6 +368,8 @@
 
 ## M2 · 첫 금요일 → 주말 → 월요일
 
+> 2026-12-25 · Codex · [첫 4주 B · LINK 약속·목격 사건과 네 멤버 대사](09-handoff/seen-moments-v2/B-stories.md) 구현 인계 초안. 게임 변경과 실기 검수 없이 제작 집계 및 플레이 판정 유지. 다음 검수는 약속 분기와 재방문.
+
 **금요일의 선택이 다음 만남을 바꾸는가?**  
 [기획](PROJECT.md#area-1) · [서사](PROJECT.md#area-4) · [SNS](PROJECT.md#area-5) · [UX](PROJECT.md#area-6) · [엔진](PROJECT.md#area-10)
 
