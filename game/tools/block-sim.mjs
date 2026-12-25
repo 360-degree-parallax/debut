@@ -48,6 +48,8 @@ const { mockOpen } = await load('/src/core/signpost.ts');
 const { memberChips } = await load('/src/core/today.ts');
 const { issue, launch, rest: restJob } = await load('/src/core/studio.ts');
 const { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } = await load('/src/core/company.ts');
+const { seenView, seenOptions, isSeenThread } = await load('/src/core/seen.ts');
+const { morningPromise } = await load('/src/core/seen-night.ts');
 const { pendingLife } = await load('/src/core/life-night.ts');
 const { LIFE_TEXT } = await load('/src/core/life.ts');
 const { moneyBlock } = await load('/src/core/exit.ts');
@@ -83,14 +85,16 @@ const { bundle } = await load('/src/core/week-grid.ts');
 const { openTasks, reviewPlan, reviewDraft, privateDraft } = await load('/src/core/feed.ts');
 // DAILY=1이면 화면의 「하루씩」 길(DEC-197): 확정 뒤 하루 마감 직전에서 멈추고 nextDay로 넘김. 사건은 화면에서 답할 수 있는 때에만 답함.
 const DAILY = process.env.DAILY === '1';
-// MORNING=lead: 아침마다 각자 연습 반나절에 실력 평균이 가장 낮은 한 사람을 앞에 세움(DEC-319 1.3 · 0.9배). best = 가장 높은 사람
+// MORNING=lead: 아침마다 각자 연습 반나절에 실력 평균이 가장 낮은 한 사람을 앞에 세움(DEC-319 1.3 · 0.9배). best = 가장 높은 사람. visit = 추천 그대로 두고 방만 고름(약속한 방 먼저, 없으면 번갈아), 직접 본 장면 LINK에 첫 답(DEC-341)
 const MORNING = process.env.MORNING;
-const { halfDetail, HALVES, setSolo, morningOpen, confirmMorning, visitRooms } = await load('/src/core/morning-detail.ts');
+const { halfDetail, HALVES, setPair, setSolo, morningOpen, confirmMorning, visitRooms } = await load('/src/core/morning-detail.ts');
 const pickLead = (s) => {
   const avg = (m) => m.skills.vocal + m.skills.dance + m.skills.rap;
   const lead = s.members.reduce((a, m) => ((MORNING === 'best' ? avg(m) > avg(a) : avg(m) < avg(a)) ? m : a)).id;
-  for (const h of HALVES) if (halfDetail(s, draft(s, R), R, h).kind === 'solo') setSolo(s, R, h, lead);
-  const why = morningOpen(s, R) ? confirmMorning(s, R, visitRooms(s, draft(s, R), R).length ? s.day % 2 : undefined) : '';
+  if (MORNING !== 'visit') for (const h of HALVES) if (halfDetail(s, draft(s, R), R, h).kind === 'solo') setSolo(s, R, h, lead);
+  const vow = morningPromise(s, R);
+  if (vow?.change) { s.__vow = (s.__vow ?? 0) + 1; setPair(s, R, visitRooms(s, draft(s, R), R)[vow.room].ids, 'vocal'); } // 「보컬로 바꾸고 만나기」
+  const why = morningOpen(s, R) ? confirmMorning(s, R, visitRooms(s, draft(s, R), R).length ? morningPromise(s, R)?.room ?? s.day % 2 : undefined) : '';
   if (why) throw Error('morning ' + s.day + ' ' + why);
 };
 const style = Number(styleArg), N = Number(nArg), UNTIL = Number(untilArg || 470);
@@ -175,6 +179,7 @@ function run(seed) {
         act.life.bondClose(s);
         continue;
       }
+      if (sc.kind === 'seen') { if (!seenView(s).done) act.life.seenPick(s, seed % 2); act.life.seenClose(s); continue; } // 직접 본 장면(DEC-341)
       if (sc.kind === 'exit') {
         // 「할 얘기 있어요」: 첫 이유에 맞는 답 → 실패하면 가장 싼 계약 조건 → 못 걸면 보냄. 실제 화면에서는 주간 진행이 여기서 멈춘다.
         const ex = s.life.exit, T = LIFE_TEXT.exit;
@@ -422,13 +427,15 @@ function run(seed) {
       if (s.phase === 'morning' && (!s.studio?.plan || s.studio.week !== Math.floor(s.day / 7))) planWeek();
       const from = s.day;
       let guard = 0, r, fixes = 0;
+      const dayHooks = MORNING ? { ...hooks, morning: true } : hooks; // 화요일부터의 아침에도 고르게(DEC-341에서 고침 — 전에는 월요일만)
       // (DAILY) 하루마다 한 바퀴
       do {
-        r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, hooks, s.day)) || runWeekdays(s, R, MORNING ? { ...hooks, morning: true } : hooks);
+        r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, dayHooks, s.day)) || runWeekdays(s, R, dayHooks);
         if (r.stop === 'morning') pickLead(s);
         tally();
         out.stops[r.stop] = (out.stops[r.stop] ?? 0) + 1;
         housekeeping();
+        if (MORNING === 'visit' && s.phase === 'night') for (const t of [...(s.chat?.threads ?? [])]) if (isSeenThread(t) && t.status === 'wait' && seenOptions(s, t).length) act.chat.reply(s, t.id, seenOptions(s, t)[0].id);
         if (pendingCheckIn(s)) answerCheckIn(s, R, false);
         if (weekendInvite(s, R)) answerWeekend(s, R, s.day, false);
         if (s.phase === 'morning' && dilemma(s, draft(s, R), R) && route(draft(s, R)) < 0) { const w = draft(s, R); chooseRoute(s, w, seed % 3, R); s.studio = w; }
@@ -449,6 +456,7 @@ function run(seed) {
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
   out.end = snap(s);
+  if (s.seen) out.seen = { ...s.seen, visits: (s.visits ?? []).length, vowChange: s.__vow ?? 0 };
   out.duo = { full: Object.values(s.duoSync ?? {}).filter((e) => e.opened).length, video: Object.values(s.duoSync ?? {}).filter((e) => e.video).length };
   out.managerXp = Math.round(Object.values(s.manager.xp ?? {}).reduce((a, b) => a + b, 0) * 10) / 10;
   out.managerSkills = Object.values(s.manager.skills ?? {}).reduce((a, b) => a + b, 0);

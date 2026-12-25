@@ -158,7 +158,7 @@ it('옛 저장(31판)은 번호만 올려 이어 씀',()=>{
   const s=friday();
   const old=JSON.parse(serialize(s));old.version=31;delete old.fridayBye;
   const back=deserialize(JSON.stringify(old));
-  expect([back.version,SAVE_VERSION,byeDue(back)]).toEqual([SAVE_VERSION,34,true]);
+  expect([back.version,SAVE_VERSION,byeDue(back)]).toEqual([SAVE_VERSION,35,true]);
 });
 
 it('글 형식: 네 명 · 두 줄 · 있는 표정 그림 · 선택 셋 · 숨김 값 이름 없음',()=>{

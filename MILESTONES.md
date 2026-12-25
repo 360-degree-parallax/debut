@@ -2,6 +2,8 @@
 
 2026-12-25 · Claude · 금요일 퇴근길과 관계가 깊어지는 순간 새 모양([DEC-277 · 309](06-decisions/decision-log.md)) · 오래 실패하던 퇴근길 검사 고침 · 이벤트맵 갱신. 합계는 그대로.
 
+2026-12-25 · Claude · `claude/seen-stories-1225`(인계 [#368](https://github.com/360-degree-parallax/debut/pull/368) 구현, 2026-12-25 배포) · 직접 본 장면과 LINK 방문 약속 ([DEC-341 · 342](06-decisions/decision-log.md)) · 영향 M1의 2 ~ 4주차 밤과 아침, LINK. 첫 네 주를 40판 자동으로 돌려 멈춤 0, 한 주 두 장면 이하, 약속을 받은 판 32를 확인했지만 실기기 증빙이 아니라 판정과 합계는 유지. 다음 검수는 가로 실기기에서 약속을 받고 다음 날 그 방에 가기까지.
+
 2026-12-25 · Claude · 수첩 · 저장 · 선물, 레코드 판, 구매 · 설정, 무료 마지막 날 새 모양 ([DEC-279 · 282 · 298 · 307](06-decisions/decision-log.md)). 합계는 그대로.
 
 2026-12-25 · Claude · 내 책상 새 모양 ([DEC-281](06-decisions/decision-log.md)) · 네 화면. 합계는 그대로.
