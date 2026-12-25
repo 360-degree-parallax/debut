@@ -3,6 +3,8 @@ import { useEffect } from 'preact/hooks';
 import type { GameState, Incident } from '../core/model';
 import { incidentDef, optionOpen, type IncidentOption } from '../core/incidents';
 import { needText } from '../core/manager';
+import { optionBlock, SP } from '../core/shoot-partner';
+import { render } from '../text/josa';
 import { pressHint } from '../core/press';
 import { R } from '../game';
 import { LinkStory } from './LinkStory';
@@ -18,7 +20,10 @@ type Choose = (inc: Incident, opt: string) => void;
 
 /** 고르기 전에는 무엇이 오르내리는지 보이지 않음(2026-12-22). 비용 · 못 고르는 이유만. */
 export function optionNote(s: GameState, inc: Incident, o: IncidentOption): string {
+  const block = optionBlock(s, o, R);
+  if (block) return block.why;
   if (!optionOpen(s, o, R)) return needText(o.need);
+  if (o.extend) return render(SP.extend, { n: String(R.post.partner.extendMinutes), 결과: money(-(o.effects?.['co.balance'] ?? 0)) }) ?? '';
   const press = pressHint(s, inc.id, R);
   if (press) return o.id === 'cover' ? (press.money ? '비용 ' + money(press.cost) : '인맥 소모') : o.id === 'wait' ? '대응 없이 여론을 지켜본다' : '';
   const spend = (o.check ? o.success : o.effects)?.['co.balance'] ?? 0;
