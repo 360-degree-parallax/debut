@@ -15,6 +15,8 @@ export interface AlbumTrack {
   center: string | null;
   /** 멤버 id → 파트 몫(%). 합 = partTotal */
   parts: Record<string, number>;
+  /** #379 손으로 정한 첫 소절 · 후렴 직전(선택 칸, album-spots.ts). 없으면 계산한 기본값 */
+  spots?: { first: string; pre: string[] };
 }
 /** 만든 당시의 포지션(team.roles를 읽은 사본). 나중에 센터 · 파트 등급이 바뀌어도 그대로 */
 export interface PositionSnapshot { day: number; leader: string | null; center: string | null; ranks: Record<PartAxis, Record<string, PartRank>> }
@@ -24,6 +26,8 @@ export interface AlbumProduction {
   tracks: AlbumTrack[];
   snapshot: PositionSnapshot;
   locked: boolean;
+  /** #379 두 자리를 정한 뒤의 짧은 대화를 이미 봤는지(선택 칸) */
+  talked?: boolean;
 }
 /** 읽기용 묶음: 저장된 것 + 지금 회의 결과에서 읽은 타이틀 */
 export interface ProductionView extends AlbumProduction { center: string | null; title: TitleId | null; parts: Record<string, number> }
@@ -108,7 +112,7 @@ export function startProduction(s: GameState, comeback: number, R: Rules): Album
 }
 
 /**
- * 센터 회의(pickCenter)가 끝난 뒤 파트 등급이 바뀌었으면 프로듀싱을 현재 포지션에서 다시 만든다(잠기기 전, 손으로 바꾼 몫은 버림).
+ * 센터 회의(pickCenter)가 끝난 뒤 파트 등급이 바뀌었으면 프로듀싱을 현재 포지션에서 다시 만든다(잠기기 전, 손으로 바꾼 몫은 버리고 두 자리는 남김).
  * 오류 코드 또는 null. 'none'(기록 없음) · 'locked'.
  */
 export function resyncFromRoles(s: GameState, comeback: number, R: Rules): string | null {
@@ -116,7 +120,9 @@ export function resyncFromRoles(s: GameState, comeback: number, R: Rules): strin
   if (!p) return 'none';
   if (p.locked) return 'locked';
   p.snapshot = positionSnapshot(s);
-  p.tracks = defaultTracks(s, R, p.snapshot);
+  // 손으로 정한 두 자리는 남김(떠난 사람만 album-spots가 기본값으로 돌림)
+  const spots = new Map(p.tracks.map((t) => [t.id, t.spots]));
+  p.tracks = defaultTracks(s, R, p.snapshot).map((t) => { const x = spots.get(t.id); return x ? { ...t, spots: x } : t; });
   return null;
 }
 

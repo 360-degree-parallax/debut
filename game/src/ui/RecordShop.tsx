@@ -11,6 +11,8 @@ import activity from '../../data/activity.json';
 import products from '../../data/costume-products.json';
 import type { GameState } from '../core/model';
 import { shelfInOrder, type AlbumEntry, type AlbumEntryTrack } from '../core/album-shelf';
+import { AIM_TEXT, recentLooks, shortName } from '../core/album-aim';
+import { SPOTS_TEXT } from '../core/album-spots';
 import {
   albumDays, albumKey, albumShares, borderNeeds, daysToNextRelease, markBorn, markRise, nextAlbumDay, pickDays, shopMoment, tierOf,
   type Moment, type ShopDay, type Tier,
@@ -101,13 +103,28 @@ export function Disc({ x, y, r, shares, face, tier = 0, cls = '', label = true }
 export function Shares({ s, track }: { s: GameState; track: AlbumEntryTrack }) {
   return <div class="rk-shares">{Object.entries(track.parts).map(([id, n]) => <span key={id}>{who(s, id)}{track.center === id ? ' ' + T.center : ''} <b>{n}%</b></span>)}</div>;
 }
-export function AlbumDetail({ s, a }: { s: GameState; a: AlbumEntry }) {
+function TrackSpots({ s, a, id: track }: { s: GameState; a: AlbumEntry; id: string }) {
+  const sp = a.spots?.[track];
+  return sp ? <p class="rk-spots" data-rk-spots={track}>
+    <span>{SPOTS_TEXT.first}　{who(s, sp.first)}</span><span>{SPOTS_TEXT.pre}　{sp.pre.map((id) => who(s, id)).join(' → ')}</span>
+  </p> : null;
+}
+export function AlbumDetail({ s, a, go }: { s: GameState; a: AlbumEntry; /** 근거 앨범으로 */ go?: (key: string) => void }) {
+  const looks = go ? recentLooks(s) : [];
   return <div class="rk-card">
     <p class="rk-meta">{fill(T.released, { n: a.day + 1 })}{a.win ? ' · 1위' : a.bestRank != null ? ' · ' + fill(T.rank, { n: a.bestRank }) : ''}</p>
     <h3>{a.name}</h3>
     <p>{[a.theme, a.visual, a.sound].filter(Boolean).join(' · ')}</p>
     {a.sales != null && <p>{fill(T.sales2, { n: num(a.sales) })}</p>}
-    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{t.kind === 'title' ? T.title_track : fill(T.b_track, { n: i })}</b><Shares s={s} track={t} /></div>)
+    {a.shown && <p data-rk-teaser>{AIM_TEXT.teaser.label}　{shortName(a.shown)}</p>}
+    {!!looks.length && <div class="rk-looks" data-rk-looks>
+      <h4>{AIM_TEXT.looks.head}</h4>
+      {looks.map((l) => <div class="rk-look" key={l.kind} data-look={l.kind}>
+        <span>{l.label}</span>
+        {l.albums.map((e) => <button type="button" class="rk-chip" key={albumKey(e)} data-look-album={albumKey(e)} aria-current={albumKey(e) === albumKey(a)} onClick={() => go!(albumKey(e))}>{e.name} · DAY {e.day + 1}</button>)}
+      </div>)}
+    </div>}
+    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{t.kind === 'title' ? T.title_track : fill(T.b_track, { n: i })}</b><TrackSpots s={s} a={a} id={t.id} /><Shares s={s} track={t} /></div>)
       : <p>{a.members?.map((id) => who(s, id)).join(' · ')}</p>}
   </div>;
 }
@@ -401,7 +418,7 @@ export function RecordShop({ s, run, close, prepare, catalog, hidden, replayScen
           : moment?.kind === 'rise' && mAlbum ? <Rise s={s} e={mAlbum} face={jacketOf(albums, mAlbum)} from={moment.from} to={moment.to} done={endMoment} />
             : body}
         {panel && <Sheet title={panel.kind === 'tracks' ? e?.name ?? '' : panel.kind === 'costume' ? text.lists.costumeTitle : panel.kind === 'trophy' ? text.lists.trophyTitle : text.lists.showTitle} close={() => open(null)}>
-          {panel.kind === 'tracks' && e && <AlbumDetail s={s} a={e} />}
+          {panel.kind === 'tracks' && e && <AlbumDetail s={s} a={e} go={(key) => turnTo(albums.findIndex((x) => albumKey(x) === key))} />}
           {panel.kind === 'costume' && <CostumeList s={s} catalog={catalog} />}
           {panel.kind === 'trophy' && <TrophyList s={s} open={panel.open} />}
           {panel.kind === 'show' && <>{prepare && <ConcertDoor s={s} onOpen={prepare} />}<ShowList s={s} /></>}
