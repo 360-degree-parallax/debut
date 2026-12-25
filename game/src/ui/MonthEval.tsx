@@ -278,7 +278,6 @@ function Result({ s, e, v, w, small, close }: { s: GameState; e: Props['e']; v: 
   return (
     <div class={`mev-screen mev-result is-${kind}`} onClick={() => showLater(true)}>
       <div class="mev-bg" style={{ backgroundImage: url(bg) }} />
-      {kind === 'pass' ? <i class="mev-glow" aria-hidden="true" /> : null}
       {/* 도장 자리(왼쪽 위)는 비우고 한 줄로. 미달은 가장 많이 큰 멤버만 밝게 */}
       <div class="mev-men">{row(lineup(m), small ? 126 : 172, w - 16, kind === 'pass' ? 30 : 40, kind === 'pass' ? (small ? 96 : 122) : (small ? 72 : 92)).map((p) => <Man key={p.id} {...p} cls={up && p.id === grown.id ? 'is-lit' : kind === 'fail' ? 'is-dim' : ''} />)}</div>
       <div class={`mev-stamp${e.pass ? '' : ' is-fail'}`} role="status">{v.stamp}</div>
