@@ -201,6 +201,8 @@ async function closePlace(page) {
     return true;
   }
   if (await click('[data-inc-place] .inc-close')) return true;
+  // 막 뜬 사건은 0.4초 동안 누름을 받지 않음(연타로 답이 골라지지 않게, incident-place.tsx)
+  if (await page.locator('[data-inc-place] :is(.opt, .chat-opt, .pu-choice):not([disabled])').count()) await page.waitForTimeout(420);
   if (await click('[data-inc-place] :is(.opt, .chat-opt, .pu-choice):not([disabled])', true)) { await click('[data-inc-place] .pu-confirm'); return true; }
   // 답한 뒤: 현장 장면은 화면을 눌러 넘기고, 기사는 뒤로
   // 급한 기사는 PULSE로 옮겨 가므로, 나온 뒤 HOME으로 돌아가야 하루 화면을 볼 수 있음
