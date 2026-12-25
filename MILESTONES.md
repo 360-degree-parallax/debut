@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Codex · [F1~F4 팬 반응과 다음 주 편성](09-handoff/weekly-ux/fandom-f1-f4.md) · `codex/fandom-f1-f4-1225` · 편성·PULSE·수첩 기획만 추가. 플레이 판정과 합계 유지. 구현 후 공개 범위별 추천과 자동 진행 비교.
+
 2026-12-25 · Claude · 수첩 · 저장 · 선물, 레코드 판, 구매 · 설정, 무료 마지막 날 새 모양 ([DEC-279 · 282 · 298 · 307](06-decisions/decision-log.md)). 합계는 그대로.
 
 2026-12-25 · Claude · 내 책상 새 모양 ([DEC-281](06-decisions/decision-log.md)) · 네 화면. 합계는 그대로.
