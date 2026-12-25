@@ -1,3 +1,4 @@
+import {contactScene} from '../src/core/tutorial-b';
 import {deliverStory,answerTaegun,taegunOptions} from '../src/core/story-channels';
 import {postRows} from '../src/core/post';
 import {scoopList} from '../src/core/scoop';
@@ -154,6 +155,7 @@ it.each(['yes','no'] as const)('두 번째 월요일 인수인계와 첫 연습 
    // 화요일 아침은 전날 밤 답에 이어지는 장면이 먼저 나온다
    while(v.id.startsWith('d3.')){if(v.choice)act.tut.choose(s,v.id,v.choice.options[0]!.id);expect(act.tut.done(s,v.id)).toBe(true);v=tutPick(s,R,'morning')!;}
    expect(v.id).toBe(id);
+   expect(contactScene(s)).toBe(id==='d1.dm'||id==='d1.group'); // LINK 탭 안에서 읽는 두 대화(DEC-354)
    expect(v.chapter).toContain('WEEK 02');
    log.push(...v.lines.map(l=>l.text));
    if(v.choice)act.tut.choose(s,id,'heart');

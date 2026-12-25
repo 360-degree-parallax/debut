@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import {newStoryGame,R} from '../src/game';
 import {tutScene,tutView} from '../src/core/tutscene';
-import {firstDmDelay,firstNightContacts,nightFrame} from '../src/ui/first-night';
+import {firstDmDelay,firstNightContacts,lineDelay,nightFrame} from '../src/ui/first-night';
 
 const view=(id:string)=>tutView(newStoryGame(123),R,tutScene(id)!);
 
@@ -34,12 +34,12 @@ it('각 답장부터 해당 분기와 마지막 지문까지 한 줄씩 공개�
     }
   }
   const group=view('d1.group');
-  expect(nightFrame(group,1)).toMatchObject({title:group.chapter,last:false,incoming:true,shown:[{who:'system'}]});
+  expect(nightFrame(group,1)).toMatchObject({title:'연습실 (5)',last:false,incoming:true,shown:[{who:'system'}]});
   expect(nightFrame(group,group.lines.length-1).last).toBe(false);
   expect(nightFrame(group,group.lines.length).last).toBe(true);
 });
 
-it('첫 개인톡만 자동, 답장 선택과 종료에서는 멈추며 입력 효과를 꺼도 이어진다',()=>{
+it('개인톡도 단체톡도 자동, 답장 선택과 종료에서는 멈추며 입력 효과를 꺼도 이어진다',()=>{
   const dm=view('d1.dm');
   const greeting=dm.lines.findIndex(l=>l.who==='T20');
   const clipped=dm.lines.findIndex(l=>l.text==='연락처 · 태건이형');
@@ -50,7 +50,9 @@ it('첫 개인톡만 자동, 답장 선택과 종료에서는 멈추며 입력 �
   const end=dm.lines.length+1+dm.choice!.options[0]!.lines.length+dm.after.length;
   expect(firstDmDelay(dm,dm.lines.length+1,true)).toBeGreaterThan(0);
   expect(firstDmDelay(dm,end,true)).toBeNull();
-  expect(firstDmDelay(view('d1.group'),1,true)).toBeNull();
+  const group=view('d1.group');
+  expect(firstDmDelay(group,1,true)).toBeGreaterThan(0);
+  expect(firstDmDelay(group,group.lines.length,true)).toBeNull();
 });
 
 it('첫 LINK 왼쪽에는 이미 읽은 실제 연락처만 뜬다',()=>{
@@ -71,4 +73,13 @@ it('받은 연락처는 대화에 도착한 순서를 유지하고 중복 표시
   {who:'T20',name:'안준희',text:'연락처 · 태건이형'},
   {who:'T20',name:'안준희',text:'연락처 · 도하형'},
  ]})).toEqual(['T20','T03','T02']);
+});
+
+it('LINK 말은 0.6초에서 2초 사이로 천천히 나온다(DEC-354)',()=>{
+ const long={who:'T20',text:'가'.repeat(80)};
+ for(const next of [{who:'T20',text:'네!!'},{who:'manager',text:'응'},{who:'',text:'방금 바꿨네.'},long])
+  for(const before of [undefined,{who:'T20',text:'네'},long]){
+   expect(lineDelay(before,next)).toBeGreaterThanOrEqual(600);
+   expect(lineDelay(before,next)).toBeLessThanOrEqual(2000);
+  }
 });

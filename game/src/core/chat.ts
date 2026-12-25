@@ -4,7 +4,7 @@ import {taskDef} from './tasks';
 import {arcSource,campaign,contact,firstWordsFor,introNote,introGroup,resumeScenes,offerPersonal,offerScene,sceneTpl,settleScene} from './link-scenes';
 import {lunchDay} from './weekly-prologue';
 import {startLunch} from './day6';
-import {firstContact} from './tutorial-b';
+import {contactScene,firstContact} from './tutorial-b';
 import {RULES} from './config';
 // LINK 채팅 — 선연락 엔진(DEC-084 · 086 · 088, 08-spec/systems/con-05-chat.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 아침 · 칸 끝 · 밤 세 번 '연락 뽑기': 후보를 모아(상태 띠 · 칸 결과 · 기억 태그 · 멤버 사이 · 생활 조각 · 단톡 잡담 · 바깥 인물)
@@ -189,7 +189,7 @@ export function invitedGroup(st: GameState) {
 }
 export function linkOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && (featureOpen(st, 'link', R)
-    || invitedGroup(st) || firstContact(st));
+    || invitedGroup(st) || contactScene(st));
 }
 export function callOpen(st: GameState, R: Rules): boolean {
   if (!chatOpen(st, R) || !featureOpen(st, 'social', R)) return false;
