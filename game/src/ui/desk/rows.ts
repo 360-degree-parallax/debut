@@ -13,3 +13,10 @@ export function noteRows(ids: string[], dayOf: (id: string) => number, labelOf: 
   if (group) for (const r of rows) if (rows.some((x) => x !== r && x.label === r.label)) r.when = when(r.day);
   return rows;
 }
+
+/** 뒷 주에 다시 적힌 첫 주 장면(첫날 이야기의 나머지를 다음 주에 본 경우)은 첫 주의 같은 제목 날짜로 당김: 같은 제목이 두 주에 나오지 않게 */
+export function foldIntoFirstWeek(seen: { id: string; day: number }[], labelOf: (id: string) => string): { id: string; day: number }[] {
+  const first = new Map<string, number>();
+  for (const x of seen) if (x.day < 7 && !first.has(labelOf(x.id))) first.set(labelOf(x.id), x.day);
+  return seen.map((x) => (x.day < 7 ? x : { id: x.id, day: first.get(labelOf(x.id)) ?? x.day }));
+}

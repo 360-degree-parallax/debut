@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { newGame } from '../src/core/setup';
 import { MENUS, menuContent, menuShown, menuStates } from '../src/ui/desk/menus';
-import { noteRows } from '../src/ui/desk/rows';
+import { foldIntoFirstWeek, noteRows } from '../src/ui/desk/rows';
 
 const fresh = () => newGame(5, ['T01', 'T02', 'T03', 'T20'], R, F);
 const shown = (s: ReturnType<typeof fresh>, picked = 'task') => MENUS.filter((t) => menuShown(t, menuContent(s), s.book?.menus, picked));
@@ -43,4 +43,10 @@ describe('본 이야기 1주차 목록', () => {
   it('2주차부터는 묶지 않음', () => {
     expect(rows(false).map((r) => r.ids)).toEqual([['a'], ['c'], ['b'], ['d'], ['e']]);
   });
+});
+
+it('뒷 주에 다시 적힌 첫 주 장면은 첫 주 줄에 묶임: 같은 제목이 두 주에 나오지 않음', () => {
+  const titles: Record<string, string> = { a: '첫날', b: '첫날', c: '둘째 주' };
+  const got = foldIntoFirstWeek([{ id: 'a', day: 0 }, { id: 'b', day: 7 }, { id: 'c', day: 7 }], (id) => titles[id]!);
+  expect(got).toEqual([{ id: 'a', day: 0 }, { id: 'b', day: 0 }, { id: 'c', day: 7 }]);
 });

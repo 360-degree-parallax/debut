@@ -13,7 +13,7 @@ import {RosterPixel} from './RosterPixel';
 import {memberColor} from './vn-logic';
 import {photoOf} from './desk/Saves';
 import {MeetShot,NOTE,dayLabel,meetScene} from './desk/FirstPage';
-import { noteRows } from './desk/rows';
+import { foldIntoFirstWeek, noteRows } from './desk/rows';
 import desk from '../../data/desk.json';
 import {sceneName} from './chapter';
 import { availableSources, recorded } from '../core/wordReview';
@@ -112,8 +112,10 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   const setReplay = (id: string) => setQueue([id]);
   // 회차 번호가 아니라 실제로 본 날의 주차로 묶음(지나온 길과 같음)
   const weeks: {week:number;ids:string[]}[]=[];
-  for(const row of seenByDay(s))for(const id of row.ids){
-    const week=Math.floor(row.day/7)+1;
+  const rowsSeen=seenByDay(s).flatMap(d=>d.ids.map(id=>({id,day:d.day})));
+  const listed=scene?rowsSeen:foldIntoFirstWeek(rowsSeen,sceneName);
+  for(const {id,day} of listed){
+    const week=Math.floor(day/7)+1;
     let group=weeks.find(d=>d.week===week);
     if(!group){group={week,ids:[]};weeks.push(group);}
     group.ids.push(id);
@@ -127,8 +129,8 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   const pic = last && photoOf(s, last.day);
   // DEC-352: 1주차는 사진이 붙는 모양(첫 만남은 연습실 + 새 멤버 넷, 목록에 작은 사진)
   const week1 = !scene && s.day < 7;
-  const meet = week1 ? meetScene(s) : undefined;
-  const dayOf = (id: string) => seenByDay(s).find((d) => d.ids.includes(id))?.day ?? 0;
+  const meet = !scene ? meetScene(s) : undefined; // 「네 명을 처음 만난 날」은 뒷 주에도 그 제목 그대로
+  const dayOf = (id: string) => listed.find((x) => x.id === id)?.day ?? 0;
   // 1주차 목록: 같은 날의 같은 제목은 한 줄(차례로 이어 읽음). 다른 날에 또 나오는 제목은 아래에 요일을 붙임
   const rowsOf = (week: number, ids: string[]) => noteRows(ids, dayOf, (id) => (id === meet ? NOTE.meet : sceneName(id)), dayLabel, week === 1 && !scene);
   return (
