@@ -377,12 +377,12 @@ function validate(s:GameState,w:StudioState,R:Rules,limit:number){
     if(dilemma(s,w,R)&&i===0&&((c===0&&j.members.join()!=='T01')||(c===2&&j.members.join()!=='T03,T20')))return '참여 인원이 달라졌어요.';
     if(dilemma(s,w,R)&&c!==1&&i>0&&participants(s,j).includes('T01'))return '승재는 녹화 중이에요.';
     if(dilemma(s,w,R)&&c===1&&j.task==='field_escort'&&j.members.includes('T01'))return '오늘 승재의 녹화는 거절했어요.';
-    if(leave.some(l=>l!==j&&participants(s,j).includes(l.members[0]!)))return '휴가를 낸 멤버가 다른 일정에도 들어 있어요.';
-    if(jobs.filter(x=>x.task===j.task).length>R.studio.repeatLimit)return '같은 업무는 오늘 충분히 잡았어요.';
+    if(leave.some(l=>l!==j&&participants(s,j).includes(l.members[0]!)))return '휴가와 다른 일정이 겹쳐요. 참여 멤버를 바꿔 주세요.';
+    if(jobs.filter(x=>x.task===j.task).length>R.studio.repeatLimit)return '오늘은 같은 업무를 더 추가할 수 없어요.';
     if(j.task===FAN_TASK&&jobs.filter(x=>x.task===FAN_TASK).length>1)return '팬 행사는 하루에 하나만 열 수 있어요.';
     const cost=jobCost(s,j,R);
     cash-=cost;
-    if(cost>0&&cash<R.support.minBalance)return '먼저 잡은 일정까지 합치면 비용이 모자라요.';
+    if(cost>0&&cash<R.support.minBalance)return '기존 일정 비용까지 합치면 회사 잔고가 부족해요.';
   }
   return '';
 }
