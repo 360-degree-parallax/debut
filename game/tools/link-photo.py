@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 PUB = Path(__file__).resolve().parent.parent / 'public'
-OUT = PUB / 'art/link-pfp'
+OUT = PUB / 'art/link-team'
 FACES = {
     'T01': ('art/link-live/T01', .50, .28, .64),
     'T02': ('art/pulse/personal/T24-2', .52, .31, .60),
@@ -29,8 +29,8 @@ def cut(src: str, x: float, y: float, z: float, size: int) -> Image.Image:
 
 
 for who, spec in FACES.items():
-    cut(*spec, 208).save(OUT / f'team-{who}.webp', quality=86, method=6)
+    cut(*spec, 208).save(OUT / f'{who}.webp', quality=86, method=6)
 sheet = Image.new('RGB', (720, 720))
 for i, spec in enumerate(GROUP):
     sheet.paste(cut(*spec, 360), (i % 2 * 360, i // 2 * 360))
-sheet.save(OUT / 'team-group.webp', quality=86, method=6)
+sheet.save(OUT / 'group.webp', quality=86, method=6)

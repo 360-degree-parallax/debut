@@ -2,15 +2,15 @@
 // face = 말풍선 옆 작은 얼굴, big = 목록 네 칸 · 방 왼쪽(원화 그대로, x = 얼굴이 가운데 오는 자리 %).
 // face와 단톡 사진은 tools/link-photo.py가 원화에서 자른다.
 const portraits = new Map([
-  ['T01', { face: 'art/link-pfp/team-T01', big: 'art/pulse/personal/S45-1', x: 42, detail: 'T01-1' }], // 셀카 · 작업실 셀카 · 필름 카메라
-  ['T02', { face: 'art/link-pfp/team-T02', big: 'art/pulse/personal/T04-1', x: 50, detail: 'T02-0' }], // 창가 · 운동 뒤 수건 · 러닝 기록
-  ['T03', { face: 'art/link-pfp/team-T03', big: 'art/pulse/D05-1', x: 49, detail: 'T03-1' }], // 턱 괴고 웃음 · 밤 카페 · 수경
-  ['T20', { face: 'art/link-pfp/team-T20', big: 'art/pulse/personal/J26-1', x: 51, detail: 'T20-1' }], // 턱 괸 얼굴 · 하늘색 비니 · 일기
+  ['T01', { face: 'art/link-team/T01', big: 'art/pulse/personal/S45-1', x: 42, detail: 'T01-1' }], // 셀카 · 작업실 셀카 · 필름 카메라
+  ['T02', { face: 'art/link-team/T02', big: 'art/pulse/personal/T04-1', x: 50, detail: 'T02-0' }], // 창가 · 운동 뒤 수건 · 러닝 기록
+  ['T03', { face: 'art/link-team/T03', big: 'art/pulse/D05-1', x: 49, detail: 'T03-1' }], // 턱 괴고 웃음 · 밤 카페 · 수경
+  ['T20', { face: 'art/link-team/T20', big: 'art/pulse/personal/J26-1', x: 51, detail: 'T20-1' }], // 턱 괸 얼굴 · 하늘색 비니 · 일기
 ]);
 
 /** 단톡 사진(웃는 넷). 첫 팀 네 명일 때만. */
 export const linkGroup = (ids:readonly string[]) =>
-  ids.length===portraits.size && ids.every(id=>portraits.has(id)) ? 'art/link-pfp/team-group.webp' : undefined;
+  ids.length===portraits.size && ids.every(id=>portraits.has(id)) ? 'art/link-team/group.webp' : undefined;
 
 /** 목록 네 칸 · 방 왼쪽 · 관계 오름의 큰 사진. */
 export function linkBig(id:string) {
