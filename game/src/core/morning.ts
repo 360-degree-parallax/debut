@@ -2,7 +2,7 @@
 // 순서: 사건 · 전화 > 평가 장면 > 보고서(첫 주 · 대표) > 장부(월말 노트북) > 제안(회사) > 회의(역할 · 그룹명 · 콘셉트).
 // 순수 함수 — 읽기만 하고 아무것도 쓰지 않는다. 글 = data/morning.json. 화면 = ui/App.tsx · ui/EvalScene.tsx.
 import morningJson from '../../data/morning.json';
-import { liveCall, ringing } from './chat';
+import { liveCall, inRoomCall, ringing } from './chat';
 import { RULES } from './config';
 import { conceptMeetingOpen } from './concept';
 import type { EvalScene, GameState } from './model';
@@ -59,7 +59,7 @@ export function pickMorning(present: Iterable<MorningKind>, want: MorningKind | 
 export function morningKinds(st: GameState, chatOpen: boolean): MorningKind[] {
   const out: MorningKind[] = [];
   if (st.incidents.some((i) => i.status === 'open' && i.blocking)) out.push('incident');
-  if (chatOpen && (ringing(st) || liveCall(st))) out.push('call');
+  if (chatOpen && (ringing(st) || (liveCall(st) && !inRoomCall(st)))) out.push('call');
   if (openEval(st)) out.push('evaluation');
   if (mockOpen(st, RULES)) out.push('mock'); // DEC-131 모의 평가(데뷔 평가 10일 전)
   if (openWeekReport(st)) out.push('report');

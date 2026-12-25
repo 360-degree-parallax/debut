@@ -19,6 +19,8 @@
   "seen": "읽음 1",
   "unread": "읽지 않음",
   "missed": "부재중 전화",
+  "missedBy": "{이름:이/가} 걸었어요",
+  "_todo": "codex",
   "callIn": "음성 통화",
   "callEnd": "통화 종료",
   "mgrCall": "매니저가 전화를 걸었다",
