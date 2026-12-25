@@ -20,13 +20,13 @@
       { "src": "activity-cards/C02.webp", "pos": "50% 16%", "box": [452, -20, 250, 240] },
       { "src": "activity-cards/C10.webp", "pos": "50% 16%", "box": [716, 60, 250, 190] },
       { "src": "activity-cards/C05.webp", "pos": "50% 20%", "box": [452, 234, 250, 250] },
-      { "src": "activity-cards/C07.webp", "pos": "50% 20%", "box": [716, 264, 250, 220] }
+      { "src": "activity-cards/C13.webp", "pos": "50% 20%", "box": [716, 264, 250, 220] }
     ],
     "road": [
-      { "src": "art/story/w1-01.webp", "pos": "50% 30%", "box": [452, 0, 188, 262], "label": "첫 출근" },
+      { "src": "art/stand/sq-practice.webp", "pos": "50% 30%", "box": [452, 0, 188, 262], "label": "첫 출근" },
       { "src": "activity-cards/C02.webp", "pos": "50% 16%", "box": [452, 266, 188, 193] },
       { "src": "activity-cards/C10.webp", "pos": "50% 16%", "box": [644, 0, 188, 185] },
-      { "src": "activity-cards/T11.webp", "pos": "50% 30%", "box": [644, 189, 188, 270], "label": "첫 연습" },
+      { "src": "activity-cards/T15.webp", "pos": "50% 30%", "box": [644, 189, 188, 270], "label": "첫 연습" },
       { "src": "activity-cards/T06.webp", "pos": "50% 26%", "box": [836, 0, 157, 250], "label": "첫 평가" },
       { "src": "activity-cards/C05.webp", "pos": "50% 20%", "box": [836, 254, 157, 205] }
     ]

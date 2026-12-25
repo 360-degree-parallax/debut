@@ -3,7 +3,7 @@
   "show": {
     "T01": {"art": "activity-cards/C13.webp", "pos": "46% 30%"},
     "T02": {"art": "activity-cards/A10.webp", "pos": "64% 30%"},
-    "T03": {"art": "activity-cards/S05.webp", "pos": "82% 30%"},
+    "T03": {"art": "activity-cards/C05.webp", "pos": "48% 26%"},
     "T20": {"art": "activity-cards/A11.webp", "pos": "56% 30%"}
   },
   "fan": {
@@ -19,7 +19,7 @@
     "T20": "roster/pixel/vn-v21/jh-A2.webp"
   },
   "stages": [
-    {"id": "eval1", "kind": "eval", "art": {"T01": "activity-cards/C13.webp", "T02": "activity-cards/A10.webp", "T03": "activity-cards/S05.webp", "T20": "activity-cards/A11.webp"}},
+    {"id": "eval1", "kind": "eval", "art": {"T01": "activity-cards/C13.webp", "T02": "activity-cards/A10.webp", "T03": "activity-cards/C05.webp", "T20": "activity-cards/A11.webp"}},
     {"id": "debut", "kind": "debut", "art": {}},
     {"id": "grade-C", "kind": "grade", "grade": "C", "art": {}},
     {"id": "grade-B", "kind": "grade", "grade": "B", "art": {}},

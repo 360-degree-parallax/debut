@@ -278,7 +278,7 @@ function Backstage({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   const after = script?.answers.find((a) => a.id === t.locker!.answer)?.after ?? (t.locker!.answer === 'solo' ? T.duoDropped : T.duoKept);
   return (
     <Screen kind="backstage" label={T.strip[2]!}>
-      <Bg path="scene/home-stage.webp" pos="50% 66%" shade="linear-gradient(#120c2499,#120c2400 34%,#120c2400 58%,#120c24d9)" />
+      <Bg path="art/story/rival_debut.webp" pos="50% 50%" shade="linear-gradient(#120c2499,#120c2400 34%,#120c2400 58%,#120c24d9)" />
       <Strip t={t} at={2} />
       <div class="sd-msg" style={{ '--c': color(id) } as never}>
         <i style={who(`roster/pixel/vn-1221/${id}.png`, 'face')} />
