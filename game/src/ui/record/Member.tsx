@@ -59,7 +59,7 @@ export function Member({s,id,back,pick,openDay,openMore,openWeek,openTeam}:{s:Ga
     </div>}
     {main&&<button type="button" class="tr-btn" data-tr-day style={at(766,258,192,48)} onClick={()=>openDay(main.day)}>
       {fill(dayTalk(s,R,main.day)?T.member.talk:T.member.photo,{날:wd(main.day)})}</button>}
-    {more?<button type="button" class="tr-btn is-go" data-tr-more style={at(766,326,192,56)} onClick={openMore}>{step?fill(T.member.more,{종목:step.label}):T.more.put}</button>
+    {more?<button type="button" class="tr-btn is-go" data-tr-more style={at(766,326,192,56)} onClick={openMore}>{step?fill(T.member.more,{종목:step.label}):T.more.preview}</button>
       :<button type="button" class="tr-btn is-go" data-tr-nextweek style={at(766,326,192,56)} onClick={openWeek}>{T.member.nextWeek}</button>}
     <div class="tr-others" style={at(436,396,310)}>
       {all.filter(x=>x.id!==p.id).map(x=><button type="button" key={x.id} data-other={x.id} style={{'--c':color(x.id)}} aria-label={x.name} onClick={()=>pick(x.id)}><FaceDot id={x.id} size={44}/></button>)}

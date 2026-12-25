@@ -58,7 +58,7 @@ export function menuItems(s: GameState): MenuItem[] {
 }
 
 /** 주간표를 열면서 고를 칸을 미리 정함(일정은 바꾸지 않음). 'pop' = 밖에서 · 'skill' = 넷이(DEC-219 열흘 전) ·
- *  {day, act} = 그 블록에 그 활동(DEC-225 팀 기록 「이대로 넣기」). 주간 블록이 마운트 때 한 번 가져감. */
+ *  {day, act} = 그 블록에 그 활동(DEC-225 팀 기록 「일정 편집」). 주간 블록이 마운트 때 한 번 가져감. */
 export type WeekPickHint = 'pop' | 'skill' | { day: number; act: string };
 export const WEEK_PICK_EVENT = 'debut:week-pick';
 let hint: WeekPickHint | null = null;

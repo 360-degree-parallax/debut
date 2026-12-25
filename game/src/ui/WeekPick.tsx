@@ -22,7 +22,7 @@ const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.
 
 /** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 쉬기(활동 카드) */
 const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
-export function WeekPick({s,w,b,back,assign,start,want}:{s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
+export function WeekPick({s,w,b,back,assign,start,want}:{s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「일정 편집」가 미리 골라 둔 활동 */want?:string}){
   const label=BLOCKS[b]!.label;
   const options=blockOptions(s,w,R,b);
   const prev=blockView(s,w,R,b).act;
