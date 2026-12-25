@@ -1,6 +1,7 @@
 // 멤버 상반신 · 얼굴을 고르는 한 곳(DEC-253, data/member-art.json). 화면은 지금처럼 옛 경로를 만들고, 그릴 때만 여기를 거침.
 // 쓰는 법: <img {...memberImg(portraitUrl(bustArt(id)), 'chest')}/> · style={{ ...원래 값, ...memberBg(path, 'face') }}
-// 스위치가 꺼져 있으면 넘긴 값 그대로. 켜지면 public/roster/pixel/member/의 새 그림만 씀(옛 그림으로 돌아가지 않음).
+// 처음 옷은 화면과 상관없이 늘 새 그림(옛 표정 그림은 지움). 없는 표정은 대신 표정 → A0.
+// 갈아입은 옷은 스위치가 꺼져 있으면 넘긴 값 그대로. 켜지면 public/roster/pixel/member/의 새 그림만 씀(옛 그림으로 돌아가지 않음).
 // 화면별 먼저 켜기(DEC-266): data의 screens에 적은 화면(home · team · week)은 on이 꺼져 있어도 새 그림이 있는 옷만 바꿈.
 // 화면 쪽은 { screen }을 넘기거나 <MemberScreen.Provider>로 감쌈(작은 얼굴 Face · FaceCrop이 읽음).
 // 자르는 모양은 data의 cuts(얼굴 높이 기준). 반신 파일 하나를 같이 쓰고 background 크기 · 위치만 다름.
@@ -11,7 +12,7 @@ import { hasArt } from '../art';
 
 export type CutName = 'face' | 'talk' | 'chest' | 'arms' | 'half' | 'cloth' | 'big' | 'close';
 export type MemberOutfit = 'base' | 'practice' | 'home';
-export interface MemberRef { id: string; outfit: MemberOutfit; slot: string; portrait: boolean; match: string }
+export interface MemberRef { id: string; outfit: MemberOutfit; slot: string; portrait: boolean; match: string; /** 이미 새 폴더의 경로 */ fresh?: boolean }
 export interface Geom { w: number; h: number; top: number; chin: number; cx: number }
 export type MemberStyle = Record<string, string | number>;
 /** 새 그림을 먼저 켤 수 있는 화면. 나머지 화면은 on을 켤 때 함께 바뀜. */
@@ -21,7 +22,6 @@ const FALLS = new Set<ArtScreen>(['story']);
 export const MemberScreen = createContext<ArtScreen | undefined>(undefined);
 export const useMemberScreen = (): ArtScreen | undefined => useContext(MemberScreen);
 
-const CODE: Record<string, string> = { sj: 'T01', tg: 'T02', dh: 'T03', jh: 'T20' };
 const SLOTS = data.slots as unknown as Record<string, { fallback?: string[] }>;
 export const CUTS = data.cuts as unknown as Record<CutName, { top: number; h: number }>;
 /** 동그라미 · 작은 칸에 옛 그림용으로 잡아 둔 어긋남(left · width 등)을 지우고 칸을 꽉 채움. */
@@ -41,21 +41,23 @@ export const memberArtOn = (screen?: ArtScreen): boolean =>
 /** 작은 얼굴 칸(portrait/ 또는 cut 'face')은 화면과 상관없이 새 얼굴(DEC-311). */
 const smallOn = (ref: MemberRef, face: boolean): boolean => (ref.portrait || face) && (forced ?? (data.faces as boolean));
 
+/** 처음 옷의 상반신은 옛 그림이 없으므로 늘 새 그림. */
+const baseOn = (ref: MemberRef): boolean => ref.outfit === 'base' && !ref.portrait && (!!ref.fresh || forced !== false);
+
 /** 그 화면에서 이 그림 대신 쓸 새 그림. 전체가 켜졌으면 늘 고르고, 화면만 켰으면 같은 옷의 새 파일이 있을 때만(없으면 지금 그림). 이야기 화면은 FALLS. */
 function swapFor(ref: MemberRef, screen: ArtScreen | undefined, has: (p: string) => boolean = hasArt, face = false): { outfit: MemberOutfit; slot: string } | null {
-  if (!memberArtOn(screen) && !smallOn(ref, face)) return null;
+  if (!memberArtOn(screen) && !smallOn(ref, face) && !baseOn(ref)) return null;
   const got = pickMember(ref, has);
   const same = got.outfit === ref.outfit || (!!screen && FALLS.has(screen));
   return everywhere() || (same && has(halfFile(ref.id, got.outfit, got.slot))) ? got : null;
 }
 
 const RULES: [RegExp, (m: RegExpExecArray) => Omit<MemberRef, 'match'>][] = [
-  [/roster\/pixel\/vn-v21\/(sj|tg|dh|jh)-([A-C]\d)\.webp/, (m) => ({ id: CODE[m[1]!]!, outfit: 'base', slot: m[2]!, portrait: false })],
   [/roster\/pixel\/vn-wear\/(T01|T02|T03|T20)-(practice|home)-([A-C]\d)\.webp/, (m) => ({ id: m[1]!, outfit: m[2] as MemberOutfit, slot: m[3]!, portrait: false })],
   [/roster\/pixel\/vn-1221\/(T01|T02|T03|T20)\.png/, (m) => ({ id: m[1]!, outfit: 'base', slot: 'A0', portrait: false })],
   [/roster\/pixel\/portrait\/(T01|T02|T03|T20)(?:\.sm)?\.webp/, (m) => ({ id: m[1]!, outfit: 'base', slot: 'A0', portrait: true })],
   // portraitUrl을 이미 거친 새 경로도 다시 읽어야 자르는 모양이 붙음
-  [/roster\/pixel\/member\/(T01|T02|T03|T20)-(base|practice|home)-([A-C]\d)(\.face)?\.webp/, (m) => ({ id: m[1]!, outfit: m[2] as MemberOutfit, slot: m[3]!, portrait: !!m[4] })],
+  [/roster\/pixel\/member\/(T01|T02|T03|T20)-(base|practice|home)-([A-C]\d)(\.face)?\.webp/, (m) => ({ id: m[1]!, outfit: m[2] as MemberOutfit, slot: m[3]!, portrait: !!m[4], fresh: true })],
 ];
 /** 경로(또는 주소) 속의 첫 팀 그림. 대표 · 다른 사람 · 장면 그림은 null. */
 export function parseMember(src: string): MemberRef | null {
@@ -77,6 +79,10 @@ export function pickMember(ref: MemberRef, has: (p: string) => boolean = hasArt)
   return { outfit: 'base', slot: 'A0' };
 }
 
+/** 처음 옷의 그 표정(없으면 대신 표정 → A0). 새 표정 파일이 들어오면 그 표정만 저절로 켜짐. */
+export const baseArt = (id: string, slot = 'A0', has: (p: string) => boolean = hasArt): string =>
+  halfFile(id, 'base', pickMember({ id, outfit: 'base', slot, portrait: false, match: '' }, has).slot);
+
 /** 꺼짐 · 멤버 아님 = 그대로. 켜짐 = 새 반신(face면 작은 얼굴 파일) 경로. 주소 앞부분은 지킴. */
 export function memberPath(src: string, face = false, has: (p: string) => boolean = hasArt, screen?: ArtScreen): string {
   const ref = parseMember(src);
@@ -91,7 +97,7 @@ export function asMember(path: string, screen?: ArtScreen): string {
   const m = /art\/link-live\/(T01|T02|T03|T20)\.webp/.exec(path);
   if (!m) return path;
   const logical = `roster/pixel/vn-1221/${m[1]}.png`;
-  return swapFor(parseMember(logical)!, screen) ? logical : path;
+  return memberArtOn(screen) && swapFor(parseMember(logical)!, screen) ? logical : path;
 }
 
 export const geomOf = (id: string, outfit: string, slot: string): Geom =>

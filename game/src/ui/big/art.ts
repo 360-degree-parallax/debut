@@ -1,6 +1,6 @@
 // 곡 · 장면에 맞는 그림 고르기: 그림 속 사람 = 실제 멤버(data/home-day.json cards.people).
 import { standArt } from '../new-art';
-import { dress } from '../wear';
+import { wornArt } from '../wear';
 import day from '../../../data/home-day.json';
 
 const CODE: Record<string, string> = { T01: 'sj', T02: 'tg', T03: 'dh', T20: 'jh' };
@@ -13,7 +13,7 @@ const LIVE = ['A09', 'S10', 'T14', 'S05', 'C13', 'A11', 'A10', 'S11', 'C05'];
 
 export const card = (code: string) => 'activity-cards/' + code + '.webp';
 export const bust = (id: string) => (CODE[id] ? 'roster/pixel/vn-1221/' + id + '.png' : standArt(id));
-export const vn = (id: string, face = 'A1') => dress('roster/pixel/vn-v21/' + CODE[id] + '-' + face + '.webp');
+export const vn = (id: string, face = 'A1') => wornArt(id, face);
 
 /** 그 사람들만 나오는 그림 목록(무대 그림 먼저). 없으면 그 안의 가장 큰 모임, 그것도 없으면 빈 목록. */
 export function cardsFor(members: readonly string[], from: readonly string[] = STAGE): string[] {

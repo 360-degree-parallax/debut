@@ -94,12 +94,12 @@
 
 | 화면 | 코드 | 지금 쓰는 파일 | 자르는 모양 |
 |---|---|---|---|
-| 대화(VN) 상반신 | `src/ui/VnStage.tsx` | vn-v21/(sj·tg·dh·jh)-표정 · vn-wear | 대화 · 가슴까지 |
-| 대화 표정 고르기 | `src/ui/vn-expression.ts` | vn-v21/(sj·tg·dh·jh)-표정 | 대화 · 가슴까지 |
+| 대화(VN) 상반신 | `src/ui/VnStage.tsx` | member/T0x-base-표정 · vn-wear | 대화 · 가슴까지 |
+| 대화 표정 고르기 | `src/ui/vn-expression.ts` | member/T0x-base-표정 | 대화 · 가슴까지 |
 | 대화 그림 목록 | `data/dialogue-art.json` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 대화 그림 고르기 | `src/ui/vn-art.ts` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 새 화풍 경로 모음 | `src/ui/new-art.ts` | vn-1221/T0x.png · portrait/T0x.webp | HOME · 가슴 |
-| 입은 옷 고르기 | `src/ui/wear.ts` | vn-wear/T0x-옷-표정 · vn-v21/(sj·tg·dh·jh) | 의상 · 허리 아래 |
+| 입은 옷 고르기 | `src/ui/wear.ts` | vn-wear/T0x-옷-표정 · member/T0x-base | 의상 · 허리 아래 |
 | 얼굴(작은 칸) 공통 | `src/ui/Face.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 첫 후보 · 수첩 초상 | `src/ui/RosterPixel.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 이름 짓기 | `src/ui/NamePhone.tsx` | vn-1221/T0x.png · portrait/T0x.webp | 대화 · 가슴까지 |
@@ -113,19 +113,19 @@
 | PULSE 게시판 | `src/ui/pulse/Desks.tsx` | art/link-live/T0x.webp · portrait/T0x.webp | HOME · 가슴 |
 | PULSE 주간 반응 | `src/ui/pulse/WeekReaction.tsx` | art/link-live/T0x.webp | HOME · 가슴 |
 | 음반점 | `src/ui/RecordShop.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
-| 팀 기록(하루 · 더 보기) | `src/ui/record/Day.tsx` | data/poster.json bust(vn-v21/(sj·tg·dh·jh)) | HOME · 가슴 |
+| 팀 기록(하루 · 더 보기) | `src/ui/record/Day.tsx` | data/poster.json bust(member/T0x-base) | HOME · 가슴 |
 | 팀 기록 더 보기 | `src/ui/record/More.tsx` | data/poster.json bust | HOME · 가슴 |
-| 팀 기록 무대 사진 값 | `data/poster.json` | vn-v21/(sj·tg·dh·jh)-A1/A2 | HOME · 가슴 |
+| 팀 기록 무대 사진 값 | `data/poster.json` | member/T0x-base | HOME · 가슴 |
 | 팀 기록 값 읽기(화면 없음) | `src/core/team-record.ts` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 팀 기록 공통 | `src/ui/record/common.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 둘이서 | `src/ui/Duo.tsx` | vn-1221/T0x.png · portrait/T0x.webp | HOME · 가슴 |
 | 하루 흐름 상태 보기 | `src/ui/DayFlow.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 새 게임 고르기 | `src/ui/Opening.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| LINK 프로필 「그 사람 폰」 | `src/ui/LinkCard.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | 의상 · 허리 아래 |
-| 금요일 퇴근길 | `src/ui/FridayBye.tsx` | vn-v21/(sj·tg·dh·jh)-표정 | HOME · 가슴 |
-| 곡 티켓 | `src/ui/SongTicket.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | 동그라미 · 작은 칸 |
-| 데뷔 결산 · 1년 | `src/ui/Finale.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | HOME · 가슴 |
-| 의상 | `src/ui/Wardrobe.tsx` | vn-wear · vn-v21/(sj·tg·dh·jh) | 의상 · 허리 아래 |
+| LINK 프로필 「그 사람 폰」 | `src/ui/LinkCard.tsx` | member/T0x-base | 의상 · 허리 아래 |
+| 금요일 퇴근길 | `src/ui/FridayBye.tsx` | member/T0x-base-표정 | HOME · 가슴 |
+| 곡 티켓 | `src/ui/SongTicket.tsx` | member/T0x-base | 동그라미 · 작은 칸 |
+| 데뷔 결산 · 1년 | `src/ui/Finale.tsx` | member/T0x-base | HOME · 가슴 |
+| 의상 | `src/ui/Wardrobe.tsx` | vn-wear · member/T0x-base | 의상 · 허리 아래 |
 | 무대 날 | `src/ui/StageDay.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 월말 평가 | `src/ui/MonthEval.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | TEAM · 팔짱까지 |
 | 생일 | `src/ui/Birthday.tsx` | vn-1221 (대화 상반신) | HOME · 가슴 |
@@ -138,14 +138,14 @@
 | 회의실 | `src/ui/MeetingScene.tsx` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 회의 · 줄 세우기 | `src/ui/meet/Lineup.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 회의 · 콘셉트 | `src/ui/meet/Concept.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| 회의 상반신 고르기 | `src/ui/meet/bust.ts` | vn-v21/(sj·tg·dh·jh) | HOME · 가슴 |
-| 지나온 길(견본) | `src/ui/road/Mock.tsx` | vn-v21/(sj·tg·dh·jh) | 동그라미 · 작은 칸 |
+| 회의 상반신 고르기 | `src/ui/meet/bust.ts` | member/T0x-base | HOME · 가슴 |
+| 지나온 길(견본) | `src/ui/road/Mock.tsx` | member/T0x-base | 동그라미 · 작은 칸 |
 | 큰 무대(대형 공연) | `src/ui/big/BigStage.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| 큰 무대 나가기 | `src/ui/big/Exit.tsx` | vn-v21/(sj·tg·dh·jh) | HOME · 가슴 |
-| 큰 일정 그림 고르기 | `src/ui/big/art.ts` | vn-1221/T0x.png · vn-v21/(sj·tg·dh·jh) | HOME · 가슴 |
-| 하루 화면 상반신(맞는 활동 그림 없을 때) | `src/ui/DayArc.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | HOME · 가슴 |
-| 하루 화면 그림 고르기 | `src/ui/day-arc-art.ts` | vn-v21/(sj·tg·dh·jh)-A0 | HOME · 가슴 |
-| HOME 그림 설명 글(값) | `data/home-day.json` | vn-v21 (설명 글) | HOME · 가슴 |
+| 큰 무대 나가기 | `src/ui/big/Exit.tsx` | member/T0x-base | HOME · 가슴 |
+| 큰 일정 그림 고르기 | `src/ui/big/art.ts` | vn-1221/T0x.png · member/T0x-base | HOME · 가슴 |
+| 하루 화면 상반신(맞는 활동 그림 없을 때) | `src/ui/DayArc.tsx` | member/T0x-base | HOME · 가슴 |
+| 하루 화면 그림 고르기 | `src/ui/day-arc-art.ts` | member/T0x-base | HOME · 가슴 |
+| HOME 그림 설명 글(값) | `data/home-day.json` | member (설명 글) | HOME · 가슴 |
 | TEAM | `src/ui/team-view.ts` | art/link-live/T0x.webp · vn-1221/T0x.png · portrait/T0x.webp | TEAM · 팔짱까지 |
 | TEAM 관계 | `src/ui/TeamRel.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | 동그라미 · 작은 칸 |
 | 일정과 보고(색이 차는 네 사람) | `src/ui/record/Plan.tsx` | vn-1221/T0x.png | HOME · 가슴 |
@@ -165,12 +165,12 @@
 | PULSE 견본 값 | `src/ui/pulse/demo.ts` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 블록 얼굴 | `src/ui/WeekBlocks.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 데뷔 평가 | `src/ui/road/DebutEval.tsx` | art/link-live/T0x.webp(road.art.big에 없는 멤버) | HOME · 가슴 |
-| HOME 앞에 선 사람(데뷔 전) | `src/ui/SunHome.tsx` | vn-v21 · vn-wear A0(입은 옷) | HOME · 가슴 |
+| HOME 앞에 선 사람(데뷔 전) | `src/ui/SunHome.tsx` | member/T0x-base · vn-wear A0(입은 옷) | HOME · 가슴 |
 | HOME 동그라미 얼굴 · 앞에 설 멤버 고르기 | `src/ui/SunHome.tsx` | portrait/T0x.webp(FaceCrop) | 동그라미 · 작은 칸 |
-| TEAM 첫 화면 · 크게 보기 | `src/ui/TeamMembers.tsx` | vn-v21 · vn-wear(입은 옷) | TEAM · 팔짱까지 |
-| TEAM 줄 얼굴 · 크게 보기 작은 얼굴 | `src/ui/TeamMembers.tsx` | vn-v21 · vn-wear A0 | 동그라미 · 작은 칸 |
-| TEAM 나란히 비교 | `src/ui/TeamStar.tsx` | vn-1221 · vn-v21(웃음) | HOME · 가슴 |
-| 결재 화면 값(대표) | `data/report-ui.json` | vn-v21/ceo — 대표는 안 바꿈 | 대화 · 가슴까지 |
+| TEAM 첫 화면 · 크게 보기 | `src/ui/TeamMembers.tsx` | member/T0x-base · vn-wear(입은 옷) | TEAM · 팔짱까지 |
+| TEAM 줄 얼굴 · 크게 보기 작은 얼굴 | `src/ui/TeamMembers.tsx` | member/T0x-base · vn-wear A0 | 동그라미 · 작은 칸 |
+| TEAM 나란히 비교 | `src/ui/TeamStar.tsx` | vn-1221 · member/T0x-base-웃음 | HOME · 가슴 |
+| 결재 화면 값(대표) | `data/report-ui.json` | 없음(대표는 ceo-art.ts) | 대화 · 가슴까지 |
 | 회의실 값(대표) | `data/meeting-room.json` | vn-1221/ceo.png — 대표는 안 바꿈 | 대화 · 가슴까지 |
 | 첫 방송 「한 번 더 보기」(표에 없는 멤버) | `src/ui/LastLook.tsx` | vn-1221/T0x.png | LINK 목록 · 얼굴 크게 |
 

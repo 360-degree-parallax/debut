@@ -1,6 +1,7 @@
 // DEC-217 「대표에게 보고」: 건넨 사진이 제목 · 도장 규칙 그대로 · 중간 저장 · 정산 답 · 승진 · 사진 고르기.
 import { expect, it } from 'vitest';
 import ui from '../data/report-ui.json';
+import { CEO_HALF } from '../src/ui/ceo-art';
 import { handOrder, shortLine, topicArt } from '../src/core/report-board';
 import { depositStories, reviewScenes, settleStories, teamKeys } from '../src/core/review';
 import { reportView, submitReport, TOPIC_KINDS } from '../src/core/month-report';
@@ -77,8 +78,9 @@ it('사진: 모든 꼭지 · 결과에 그림 파일이 있고, 나쁨에는 웃
   const art = ui.art as Record<string, Record<string, string[]>>;
   for (const k of TOPIC_KINDS) for (const tone of ['good', 'flat', 'bad'] as const) expect(fs.existsSync('public/' + art[k]![tone]![0])).toBe(true);
   for (const k of TOPIC_KINDS.filter((x) => x !== 'money')) expect(art[k]!.bad![0]).not.toMatch(/great|pair-|bday|paid-|activity-cards/);
-  for (const src of Object.values(ui.ceo)) expect(fs.existsSync('public/' + src)).toBe(true);
-  expect(new Set([ui.ceo.ok, ui.ceo.hold, ui.ceo.no]).size).toBe(3);
+  // 대표는 새 반신 하나(DEC-304). 옛 표정 그림 표가 되살아나지 않게
+  expect(fs.existsSync('public/' + CEO_HALF)).toBe(true);
+  expect(ui).not.toHaveProperty('ceo');
   // 이달에 실제로 한 연습이 있으면 그 활동 그림 먼저, 나쁨이면 안 씀
   s.processed.push(`d${rep.day - 1}:train_solo.dance:T01`);
   expect(topicArt(s, rep, 'practice', 'good', () => true).src).toBe('activity-cards/T02.webp');
