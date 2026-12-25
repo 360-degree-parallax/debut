@@ -1,7 +1,7 @@
 // 수첩(KA1x · 「멤버」 KC1x). 옛 수첩의 업무 · 멤버 · 관계 · 기록 · 대본을 그대로 담고, 저장(KA2x) 입구를 둔다.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import text from '../../../data/desk.json';
-import { featureOpen, unlockDay } from '../../core/opening';
+import { featureOpen } from '../../core/opening';
 import { BOOK_TABS, BOOK_UI, type BookTab } from '../../core/book';
 import { SharedScenes } from '../BookPages';
 import { seenByDay } from '../../core/replay';
@@ -20,13 +20,14 @@ import { MemberPage, RecordsTab, RelTab } from '../Notebook';
 import { LeafCard, ScriptTab, TaskTab, leadFirst, type SceneBook } from '../NotebookBook';
 import { followBadge } from '../badges';
 import { BadgeMark } from '../BadgeMark';
-import { TutorialLock } from '../TutorialLock';
 import { YearRecap } from '../CareerHistory';
 import { TutScene } from '../TutScene';
 import { photoOf, Saves } from './Saves';
 import { Full } from './shell';
 import { loadGame } from './loader';
 import { Pic } from '../NotebookPic';
+import { MENUS, menuContent, menuStates, menuShown } from './menus';
+import { FirstHead, FirstPhotos, FirstGoal } from './FirstPage';
 import '../notebook-desk.css';
 import { scenePos } from '../scene-focus';
 
@@ -52,18 +53,31 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
   const lead = scene ? leadFirst(scene.people, scene.active) : [];
   const sc = replay ? tutScene(replay) : undefined;
   const members = tab === 'member' && !who;
+  // DEC-352: 관계 · 기록 · 본 이야기는 보여 줄 것이 생긴 뒤에 나타나고, 한 번 나타나면 남음
+  const has = menuContent(s, scene);
+  const menus = s.book?.menus;
+  const shown = (t: DeskTab) => menuShown(t, has, menus, tab);
+  const key = MENUS.map((t) => `${has[t]}${menus?.[t] ?? ''}`).join() + tab;
+  useEffect(() => {
+    if (!run || scene) return;
+    if (menuStates(s, has, tab)) run((x) => { menuStates(x, has, tab, true); });
+  }, [key]);
+  const week1 = !scene && s.day < 7;
+  const tabs = [...BOOK_TABS, 'save' as const];
   const photos = seenByDay(s).filter((d) => d.ids.some((id) => tutScene(id))).slice(-2);
   // 첫날(붙일 사진 없음)은 지금 빈 화면 그대로. 장면 속 수첩은 그 장면의 장이 먼저.
-  const goalHead = !scene && photos.length > 0;
+  const goalHead = !scene && (week1 || photos.length > 0);
   return <Full kind="book" label={BOOK_UI.aria} onCancel={() => (who ? leaveWho() : close())} bg="art/story/eval1_done.webp" shade="linear-gradient(#120c24b0,#120c24d8)">
     {tab === 'task' && <>
       <i class="dk-page left" style={tall(32, 14, 390, 431)} /><i class="dk-page right" style={tall(424, 14, 390, 431)} />
-      {!photos.length && <p class="ax-t" style={{ ...at(56, 30, 340), ...fs(27), top: 'calc(var(--u) * 30 - var(--oy))' }}>{T.weekTodo}</p>}
-      <div class={'dk-panel nb dk-todo' + (goalHead ? ' has-goal' : '')} style={photos.length ? tall(52, 22, 354, 415) : tall(52, 76, 354, 361, 1)}>
+      {!week1 && !photos.length && <p class="ax-t" style={{ ...at(56, 30, 340), ...fs(27), top: 'calc(var(--u) * 30 - var(--oy))' }}>{T.weekTodo}</p>}
+      <div class={'dk-panel nb dk-todo' + (goalHead ? ' has-goal' : '') + (week1 ? ' dk-first' : '')} style={week1 || photos.length ? tall(52, 22, 354, 415) : tall(52, 76, 354, 361, 1)}>
+        {week1 && <FirstHead s={s} />}
         {goalHead && <GoalHead s={s} />}
+        {week1 && <FirstGoal s={s} />}
         <TaskTab s={s} scene={scene} run={scene ? undefined : (run ? doRun : undefined)} pick={(id) => { setTab('member'); setWho(id); }} open={openPost} />
       </div>
-      <Photos s={s} days={photos} open={setReplay} />
+      {week1 ? <FirstPhotos s={s} open={setReplay} /> : <Photos s={s} days={photos} open={setReplay} />}
     </>}
     {members && <Members s={s} pick={setWho} />}
     {members && lead.length > 0 && <button type="button" class="dk-memo" style={at(8, 8, 200, 44)} onClick={() => setMemo(!memo)}>{T.sceneMemo}</button>}
@@ -85,10 +99,14 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
     <div class="dk-rail">
     <button type="button" class="sl-close dk-x" style={{ ...at(842, 6, 134, 48), ...fs(17) }} onClick={close}>{T.close}</button>
     <nav class="dk-tabs" role="tablist" aria-label={BOOK_UI.aria} style={{ position: 'static' }}>
-      {[...BOOK_TABS, 'save' as const].map((t, i) => <button key={t} type="button" role="tab" data-tab={t} aria-selected={tab === t} disabled={t === 'rel' && relLocked}
-        style={{ ...at(842, 60 + i * 64, 134, 56), ...fs(16) }} onClick={() => go(t)}>
-        {t === 'save' ? T.save : BOOK_UI.tabs[t]}{t === 'rel' && relLocked && <TutorialLock day={unlockDay(s, 'social', R)} />}{t === 'rec' && <BadgeMark b={followBadge(s)} />}
-      </button>)}
+      {tabs.map((t) => {
+        const i = tabs.filter(shown).indexOf(t);
+        return <button key={t} type="button" role="tab" data-tab={t} aria-selected={tab === t} hidden={i < 0}
+          style={{ ...at(842, 60 + Math.max(0, i) * 64, 134, 56), ...fs(16) }} onClick={() => go(t)}>
+          {t === 'save' ? T.save : BOOK_UI.tabs[t]}{t === 'rec' && <BadgeMark b={followBadge(s)} />}
+          {!scene && menus?.[t as keyof typeof has] === 'new' && <i class="dk-new" aria-hidden="true" />}
+        </button>;
+      })}
     </nav>
     </div>
     {sc && <TutScene s={s} v={tutView(s, R, sc)} run={noop} replay={() => setReplay(null)} modal />}

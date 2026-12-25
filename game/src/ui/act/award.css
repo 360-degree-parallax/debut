@@ -1,0 +1,37 @@
+/* DEC-323 시상식: 붉은 막 · 양옆의 넷 · 봉투와 카드. 단추 · 답 줄은 px-btn.css 값. */
+.ax-stage > .aw-curtain { left: 50%; top: 50%; width: 100cqw; height: 100cqh; translate: -50% -50%; background-size: cover; background-position: 50% 30%; filter: brightness(.62); }
+.aw-crew { inset: 0; pointer-events: none; }
+.aw-crew img { position: absolute; max-width: none; height: auto; filter: brightness(.8); }
+.ax-stage > .aw-floor { left: 50%; bottom: calc((var(--u) * 459 - 100cqh) / 2); width: 100cqw; height: 100cqh; translate: -50% 0; background: linear-gradient(0deg, #120c24 16%, #120c2400 52%); pointer-events: none; }
+.ax-award.win .aw-curtain { filter: brightness(.98); }
+.ax-award.win .aw-crew img { filter: none; }
+.ax-award.lose .aw-curtain, .ax-award.none .aw-curtain { filter: brightness(.3); }
+.ax-award.lose .aw-crew img, .ax-award.none .aw-crew img { filter: brightness(.55) saturate(.7); }
+.ax-award.rookie .aw-curtain { filter: brightness(1.25) saturate(1.1); }
+.ax-stage > .aw-beam { left: 50%; top: 0; width: calc(var(--u) * 540); height: 100%; translate: -50% 0; background: linear-gradient(#ffe2aa90, #ffe2aa00 92%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(9px); pointer-events: none; }
+.ax-award.rookie .aw-beam { width: calc(var(--u) * 760); background: linear-gradient(#fff0c8d8, #ffe2aa00 94%); }
+.aw-bits { inset: 0; pointer-events: none; }
+.aw-bits i { position: absolute; width: calc(var(--u) * 6); height: calc(var(--u) * 10); opacity: .75; }
+.ax-award:not(.rookie) .aw-bits i:nth-child(n + 46) { display: none; }
+.ax-stage > .ax-t { z-index: 2; }
+.aw-none { line-height: 1.6; }
+.axs button.aw-envelope { border: 0; padding: 0; background: transparent; rotate: -3deg; cursor: pointer; touch-action: pan-y; filter: drop-shadow(0 18px 40px #0d0819); z-index: 2; }
+.aw-envelope i { position: absolute; display: block; pointer-events: none; }
+.aw-envelope .card { left: 21%; top: 10%; width: 90%; height: 80%; background: linear-gradient(120deg, #e6dafc, #b79fee); }
+.aw-envelope .flap { inset: 0; background: linear-gradient(130deg, #8f63ee, #4d25a6); clip-path: polygon(0 0, 100% 0, 86% 50%, 100% 100%, 0 100%); }
+.aw-envelope .seal { left: 36%; top: 50%; width: 18%; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9b8, #c98a3a); box-shadow: 0 3px 10px #0d0819a0; }
+.ax-stage > .aw-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; text-align: center; background: linear-gradient(120deg, #e6dafc, #b79fee); color: #2a1a55; box-shadow: 0 16px 40px #0d0819c0; z-index: 2; animation: aw-out .45s ease-out both; }
+.aw-card span { color: #4d2f96; }
+.aw-card b { font-weight: var(--px-w-strong); color: #2a1a55; line-height: 1.2; }
+.ax-award.lose .aw-card { filter: brightness(.72); }
+@keyframes aw-out { from { opacity: 0; translate: -46px 22px } to { opacity: 1; translate: 0 0 } }
+.ax-stage > .aw-say { display: flex; flex-direction: column; gap: 8px; z-index: 2; text-shadow: 0 1px 10px #0d0819, 0 0 3px #0d0819c0; }
+.aw-say p { line-height: 1.45; }
+.aw-say p:first-child { margin-top: auto; }
+.aw-say b { display: block; font-weight: var(--px-w-strong); color: color-mix(in srgb, var(--c) 45%, #fff); }
+.ax-stage > .aw-replies { position: absolute; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
+.axs .aw-replies button, .aw-mine { border: 0; min-height: max(44px, calc(var(--u) * 50)); padding: 6px 16px; display: flex; align-items: center; text-align: left; background: var(--px-opt-bg); color: #e6dcf7; cursor: pointer; }
+.axs .aw-replies button:is(:active, :hover, :focus-visible) { background: var(--px-opt-on); color: #fff; text-decoration: none; }
+.aw-mine { background: var(--px-opt-on); color: #fff; font-weight: var(--px-w-strong); cursor: default; }
+.axs .aw-replies button.aw-next { justify-content: center; background: var(--px-btn-main); color: #fff; font-weight: var(--px-w-strong); }
+@media (prefers-reduced-motion: reduce) { .ax-stage > .aw-card { animation: none; } }

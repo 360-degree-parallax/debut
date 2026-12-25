@@ -266,6 +266,8 @@ export interface BookSeen { id: string; day: number }
 export interface BookState {
   reviews?: { day:number; member:string; topic:string; action:'ok'|'fix'|'block'|'expired'; photo?:'selfie'|'omit' }[];
   todos: BookTodo[]; notes: BookNote[]; seen: BookSeen[]
+  /** DEC-352 수첩 메뉴: 한 번 나타난 것(new = 점, 눌러 보면 seen). 선택 칸 — 판 번호 그대로 */
+  menus?: Partial<Record<'rel' | 'rec' | 'script', 'new' | 'seen'>>;
 }
 
 export interface GameState {

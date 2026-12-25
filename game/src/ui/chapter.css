@@ -14,12 +14,12 @@ dialog.chapter-turn button {
   outline:0; color:inherit; cursor:pointer; font-family:var(--font-body);
   -webkit-tap-highlight-color:transparent; touch-action:manipulation;
 }
-.chapter-turn span {
+.chapter-turn button > span {
   display:flex;align-items:center;gap:12px;color:var(--t-day-orange);
   font:650 13px/1.4 var(--font-body);letter-spacing:.13em;
   animation:chapter-black 280ms 400ms ease-out both;
 }
-.chapter-turn span::before,.chapter-turn span::after {
+.chapter-turn button > span::before,.chapter-turn button > span::after {
   content:'';width:24px;height:1px;background:currentColor;opacity:.46;
 }
 .chapter-turn strong {
@@ -30,5 +30,5 @@ dialog.chapter-turn button {
 @keyframes chapter-black {from{opacity:0}to{opacity:1}}
 @keyframes chapter-out {from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce) {
-  dialog.chapter-turn,dialog.chapter-turn.leaving,.chapter-turn span,.chapter-turn strong {animation:none}
+  dialog.chapter-turn,dialog.chapter-turn.leaving,.chapter-turn button > span,.chapter-turn strong {animation:none}
 }

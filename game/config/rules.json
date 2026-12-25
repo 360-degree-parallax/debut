@@ -1615,6 +1615,13 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-chat.md §4-2 통화 규칙 — 하루 최대 1통, 밤(22시~) 또는 긴급(멘탈 바닥). 창업 판은 fromDay째부터(DEC-086 톡 → PULSE → 통화 순)"
     },
+    "redial": {
+      "value": {
+        "days": 1
+      },
+      "status": "확정",
+      "source": "DEC-350 사용자 확정 2026-12-24 「놓친 전화는 다음날 아침까지 가능」. 긴급 연락 · 숙소 앞 안전 확인은 기한 없음(chat.ts redialOpen)"
+    },
     "typing": {
       "value": {
         "baseMs": 1600,

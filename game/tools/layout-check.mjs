@@ -75,6 +75,8 @@ const clockResume = (page) => page.evaluate(() => window.__debutClock?.resume())
 const settle = async (page) => {
   const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
   await frames();
+  // 화면 이동(DEC-269): 탭 칸이 올라오는 동안 재면 자리가 어긋남 → 코드로 만든 움직임(CSS 움직임 말고)이 끝날 때까지
+  await page.waitForFunction(() => !document.getAnimations().some((a) => a.constructor === Animation && a.playState === 'running'), null, { timeout: 4000 }).catch(() => {});
   // VN 답은 불이 켜지고 250ms 뒤 적용됨(DEC-194) → 불이 꺼질 때까지 기다린 뒤 다시 한 번 그려지길 기다림
   if (await page.locator('.vn [data-lit]').count()) { await page.waitForFunction(() => !document.querySelector('.vn [data-lit]')); await frames(); }
 };
@@ -1718,12 +1720,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await clockPause(page); // 방 안 ＋ 확인까지 시계를 멈춤(시간이 흘러 답할 톡 · 사건이 새로 생기지 않게)
   await openLink(page, '.chat-room[data-room^="T"]');
   // 멤버 1:1 방만 고름(＋ 먼저 보내기는 단톡 · 대표 · 졸업 방에 없음). 목록 맨 위 방은 시간 · 안 읽음에 따라 바뀜(새 연락 묶음은 미리보기라 제외)
-  // 더 답이 오지 않는 방만 건너뜀. 안 읽은 말이 한 줄씩 나오는 동안에는 「먼저 연락하기」가 잠깐 꺼져 있으므로(DEC-354) 그 단추가 아니라 방의 안내 한 줄로 가린다
+  // 더 답이 오지 않는 방(먼저 연락하기 · 답장이 없음)은 건너뜀
   const tRooms = await page.locator('.chat-room[data-room^="T"]:not([disabled])').count();
   for (let i = 0; i < tRooms; i++) {
     await page.locator('.chat-room[data-room^="T"]:not([disabled])').nth(i).click();
     await page.waitForTimeout(120);
-    if (!(await page.locator('.chat-note', { hasText: '더 답이 오지 않는다' }).count()) || i === tRooms - 1) break;
+    if (i === tRooms - 1) break;
+    // 말이 한 줄씩 나오는 중이면 답 줄이 아직 없음 — 끝난 방이 아니면 잠시 기다려 보고 고름(DEC-354)
+    const open = page.locator('[data-lk-first]:enabled, .chat-opts:not(.chat-first) .chat-opt').first();
+    if (await open.count()) break;
+    if (!(await page.getByText('이 방엔 더 답이 오지 않는다').count()) && await open.waitFor({ timeout: 8000 }).then(() => true, () => false)) break;
     await chatBack(page);
   }
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
@@ -1887,8 +1893,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.act-head .act-sched').count() ? '활동 하루' : '활동 하루(일정 없음)');
   await dev(page, '활동 한 주 넘기기'); await closeLife();
   await rec(await page.locator('.sd-draw, .sd-win, .sd-lose').count() ? '순위 발표' : '순위 발표(안 열림)');
-  if (await page.locator('.sd-draw').count()) { await page.locator('.sd-draw').click(); await page.locator('.sd-draw').click(); await rec('순위 발표 결과'); }
-  if (await page.locator('.sd-win, .sd-lose').count()) await page.locator('.sd-win .sd-skip, .sd-lose .sd-go').click();
+  if (await page.locator('.sd-draw').count()) { await page.locator('.sd-draw').click(); await page.locator('.sd-draw').click(); if (await page.locator('.sd-win').count()) await page.locator('.sd-win-go:focus').waitFor(); await rec('순위 발표 결과'); }
+  if (await page.locator('.sd-win, .sd-lose').count()) await page.locator('.sd-win .sd-win-close, .sd-lose .sd-go').click();
   await dev(page, '활동 끝까지(결산)'); await closeLife();
   // DEC-221: 월말을 지나며 회사 제안(살림 · 투자 · 이사)이 뜨면 모든 창보다 앞 → 고르고 도장이 끝나 닫히길 기다림
   if (await page.locator('.modal .co-scene').count()) {
@@ -2011,7 +2017,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(250);
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
     const home = async () => { await page.locator('.mtabs button', { hasText: 'HOME' }).click(); await page.waitForTimeout(100); await homeBack(page); };
-    const need = async (sel, what) => { const ok = await page.locator(sel).first().waitFor({ timeout: 4000 }).then(() => true, () => false); if (!ok) errs.push(`급한 일(DEC-227): ${what}`); return ok; };
+    const need = async (sel, what, ms = 4000) => { const ok = await page.locator(sel).first().waitFor({ timeout: ms }).then(() => true, () => false); if (!ok) errs.push(`급한 일(DEC-227): ${what}`); return ok; };
     await home();
     if (await need('[data-chip=post]', 'HOME에 「제안」 칩이 없음')) {
       await rec('급한 일 HOME 칩');
@@ -2030,12 +2036,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (await page.locator('.lkx .lkx-answer-row button').count() !== 2) errs.push('급한 일(DEC-227): 답이 두 개가 아님');
         await rec('급한 일 LINK 방(답 고르기)');
         await page.locator('.lkx .lkx-answer-row button').first().click();
-        // 답장도 한 줄씩 옴: 일정 한 줄이 나올 때까지 대화를 눌러 넘김
-        for (let i = 0; i < 20 && !(await page.locator('.lkx .chat-note').count()); i++) {
-          await page.locator('.chat-log[data-step=manual]').first().click({ position: { x: 40, y: 40 }, timeout: 500 }).catch(() => {});
-          await page.waitForTimeout(300);
-        }
-        await need('.lkx .chat-note', '답한 뒤 일정 한 줄이 없음');
+        await need('.lkx .chat-note', '답한 뒤 일정 한 줄이 없음', 20000); // 대답이 한 줄씩 다 나온 뒤에 옴(DEC-354)
         await rec('급한 일 LINK 방(답한 뒤)');
       }
       await chatBack(page);

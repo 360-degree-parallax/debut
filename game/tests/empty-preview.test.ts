@@ -24,7 +24,7 @@ describe('빈 화면 조건', () => {
     expect(noRoad(s)).toBe(false);
   });
   it('예시 그림은 저장소에 있는 파일이고 도트 전신을 쓰지 않음', () => {
-    const files = Object.keys(import.meta.glob(['../public/activity-cards/*.webp', '../public/art/story/*.webp']));
+    const files = Object.keys(import.meta.glob(['../public/activity-cards/*.webp', '../public/art/story/*.webp', '../public/art/stand/*.webp']));
     for (const c of [...copy.art.saved, ...copy.art.road]) expect(files, c.src).toContain('../public/' + c.src);
   });
 });
