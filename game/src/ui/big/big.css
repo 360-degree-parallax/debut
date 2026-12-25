@@ -42,7 +42,6 @@
 /* 그만두겠다는 밤 「출입증」(07-ideation/exit-pass). ex-full = 시안 판 밖 화면 끝까지 */
 .ex-bg { left: calc(var(--u) * 496.5 - 50cqw); top: calc(var(--u) * 229.5 - 50cqh); width: 100cqw; height: 100cqh; }
 .ex-dusk .ex-bg { background: radial-gradient(ellipse 60% 75% at 62% 40%, #32233f, #1b1229 55%, #0f0a1b); }
-.ex-bg.ex-day { background-size: cover; }
 .ex-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wrap.app .ex h2, .ex h2 { margin: 0; color: #fff; text-wrap: balance; font-weight: 800; line-height: 1.32; letter-spacing: -.035em; }
 .ex p { margin: 0; line-height: 1.45; }

@@ -2,7 +2,7 @@
 import ART from '../../data/exit-art.json';
 import type { ExitView } from '../core/exit';
 
-export type ExitSlot = 'badge' | 'talk' | 'stay' | 'money' | 'gone';
+export type ExitSlot = 'badge' | 'talk' | 'stay' | 'money' | 'held';
 /** src가 null이면 화면이 지금 쓰는 반신으로 대신. full = 화면 전체를 채우는 한 장 */
 export interface ExitPicture { src: string | null; pos: string; full: boolean }
 

@@ -1,12 +1,12 @@
 {
-  "_todo": "이탈 화면 「출입증」의 그림 표(07-ideation/exit-pass §4). badge = 출입증 사진(웃는 얼굴은 여기만), talk = 이야기하는 얼굴, stay = 말로 남은 얼굴, money = 돈으로 남은 얼굴. pos = 칸에 채울 때의 기준점. full의 {id} 파일을 넣으면 그 자리만 화면 전체 한 장으로 바뀜. 단, 이 표가 이미 자리를 정해 둔 파일(exit-T01 · T02 · stay-T02는 한쪽 칸, exit-T03은 떠나는 날 gone)은 화면 전체로 쓰지 않음",
+  "_todo": "이탈 화면 「출입증」의 그림 표(07-ideation/exit-pass §4). badge = 출입증 사진(웃는 얼굴은 여기만), talk = 이야기하는 얼굴, stay = 말로 남은 얼굴, money = 돈으로 남은 얼굴. pos = 칸에 채울 때의 기준점. full의 {id} 파일을 넣으면 그 자리만 화면 전체 한 장으로 바뀜. 단, 이 표가 이미 자리를 정해 둔 파일(exit-T01 · T02 · stay-T02는 한쪽 칸, held는 낮에 짐을 들고 웃는 그림이라 이 화면에 쓰지 않음)은 화면 전체로 쓰지 않음",
   "full": { "talk": "art/story/exit-{id}.webp", "stay": "art/story/exit-stay-{id}.webp", "pos": "50% 0", "w": 1216, "h": 832 },
   "members": {
     "T01": {
       "badge": { "src": "activity-cards/C13.webp", "pos": "52% 0" },
       "talk": { "src": "art/story/exit-T01.webp", "pos": "55% 0" },
       "stay": { "src": "art/story/settle-T01.webp", "pos": "30% 0" },
-      "money": { "src": "activity-cards/S03.webp", "pos": "50% 30%" }
+      "money": { "src": "art/story/exit-T01.webp", "pos": "50% 0" }
     },
     "T02": {
       "badge": { "src": "art/story/settle-T02.webp", "pos": "45% 0" },
@@ -19,7 +19,7 @@
       "talk": { "src": "activity-cards/T10.webp", "pos": "50% 50%" },
       "stay": { "src": "art/story/settle-T03.webp", "pos": "50% 0" },
       "money": { "src": "activity-cards/T10.webp", "pos": "50% 20%" },
-      "gone": { "src": "art/story/exit-T03.webp", "pos": "50% 0" }
+      "held": { "src": "art/story/exit-T03.webp", "pos": "50% 0" }
     },
     "T20": {
       "badge": { "src": "activity-cards/C02.webp", "pos": "52% 0" },

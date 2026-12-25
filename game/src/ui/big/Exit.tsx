@@ -35,7 +35,7 @@ export function ExitScreen({ s, run }: { s: GameState; run: Run }) {
   const step = exitStep(v, sat);
   if (step === 'night') return <Night s={s} v={v} id={id} sit={() => sit(true)} />;
   if (step === 'answer' || step === 'money') return <Answer v={v} id={id} run={run} />;
-  if (step === 'gone') return <Gone s={s} v={v} run={run} id={id} />;
+  if (step === 'gone') return <Gone s={s} v={v} run={run} />;
   return <Stayed v={v} id={id} run={run} paid={step === 'paid'} />;
 }
 
@@ -130,16 +130,14 @@ function Stayed({ v, id, run, paid }: { v: View; id: string; run: Run; paid: boo
 }
 
 /** ④-다 떠남: 고리 수 = 떠나기 전 인원, 마지막 고리는 빔 */
-function Gone({ s, v, run, id }: { s: GameState; v: View; run: Run; id: string }) {
+function Gone({ s, v, run }: { s: GameState; v: View; run: Run }) {
   const [big, small] = headTail(v.lines.at(-1) ?? '');
   const money = v.lines.length > 2 ? v.lines.at(-2)! : ''; // 돈으로도 못 잡았을 때의 말
   const n = s.members.length + 1; // 그 순간 s.members에서는 이미 빠져 있음
   const gap = Math.min(144, 570 / n), w = Math.min(128, gap - 12);
-  const day = exitPicture(id, 'gone', hasArt); // 떠나는 날 그림이 있는 멤버만(빈 고리 뒤에)
   return (
     <Big cls="bx life-exit ex ex-dusk ex-gone" label={X.gone}>
       <i class="ex-bg" aria-hidden="true" />
-      {day.src && <i class="ex-bg ex-day" style={{ backgroundImage: 'linear-gradient(90deg,#0f0a1bd9 24%,#0f0a1b66 52%,#0f0a1b99),' + cssUrl(day.src), backgroundPosition: 'center,' + day.pos }} aria-hidden="true" />}
       <i class="ex-rail" style={at(388, 78, 1200, 26)} aria-hidden="true" />
       {Array.from({ length: n }, (_, i) => {
         const m = s.members[i];

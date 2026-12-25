@@ -91,10 +91,8 @@ describe('이탈 화면의 글', () => {
 });
 
 describe('이탈 화면의 그림', () => {
-  it('떠나는 날 그림은 떠난 화면에만', () => {
-    expect(exitPicture('T03', 'gone', all).src).toBe('art/story/exit-T03.webp');
+  it('짐을 들고 웃는 도하 그림(held)은 이야기 자리에 쓰지 않음', () => {
     expect(exitPicture('T03', 'talk', all).src).toBe('activity-cards/T10.webp');
-    for (const id of ['T01', 'T02', 'T20', 'T99']) expect(exitPicture(id, 'gone', all).src).toBeNull();
   });
 
   it('새 파일이 없으면 표의 그림, 웃는 사진(badge)은 이야기 자리에 쓰지 않음', () => {
