@@ -7,7 +7,7 @@ import {WeekBoard} from './StageDay';
 import {STAGE_TEXT,weekBoard} from '../core/stage-day';
 import {useEffect,useLayoutEffect,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
-import {act,R} from '../game';
+import {act,F,R} from '../game';
 import type {GameState,Message} from '../core/model';
 import {incidentDef,openIncidents} from '../core/incidents';
 import {draft,pendingCheckIn,specialOption,answerCheckIn,ST,type StudioState} from '../core/studio';
@@ -47,6 +47,8 @@ import {FridayBye} from './FridayBye';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
 import {pairMoment,pairSeen} from '../core/pair-practice';
+import {eveView} from '../core/evening';
+import {EveTrace,eveChip} from './EveTrace';
 import {selectEvening,tonight} from '../core/studio-events';
 import {dueReviews} from '../core/wordReview';
 import {requestShell,useShellRequest} from './shell-nav';
@@ -92,6 +94,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const [ending,setEnding]=useState(false);
   const [week,setWeek]=useState(false);
   const [record,setRecord]=useState(false);
+  const [eve,setEve]=useState(false);
   const [notes,setNotes]=useState(false); // 밤의 알림 목록(DEC-247)
   const [talk,setTalk]=useState('');
   const [review,setReview]=useState('');
@@ -147,9 +150,11 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const candidate=!dueReviews(s).length&&!busyForExtras(s)?selectEvening(s,R):undefined;
   const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
   // 고른 대로 마친 둘의 장면은 그날만 볼 수 있다. 아직 열지 않은 첫 이야기는 다음 밤으로 미루고, 이어지는 이야기 · 이미 연 이야기는 그대로 먼저
-  const story=tonight(s)??(!duplicate&&!(candidate&&!candidate.parent&&pairSeen(s))&&candidate);
+  // DEC-338 저녁 반응은 하룻밤에 하나: 내일이 바뀌는 반응이 이미 연 이야기 다음으로 먼저
+  const trace=blocked?null:eveView(s,R,F),asks=!!trace?.options.length&&!tonight(s);
+  const story=tonight(s)??(!asks&&!duplicate&&!(candidate&&!candidate.parent&&pairSeen(s))&&candidate);
   const after=!story&&!blocked&&!dueReviews(s).length?dailyAfter(s):undefined; // 방송 뒤 장면(#350)
-  const moment=!story&&!blocked&&!after?pairMoment(s,R)??quietMoment(s):undefined;
+  const moment=!story&&!blocked&&!after?pairMoment(s,R)??(asks?undefined:quietMoment(s)):undefined;
   // 남은 일이 있으면 「하루를 마칠까요?」 한 장. 목록은 「답할 일」 얼굴과 같은 것(DEC-213)
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
@@ -186,7 +191,9 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const link=guide?linkPrompt(s):null;
   const chipRow=(c:(typeof chips)[number])=>({key:c.key,chip:c.kind as string|undefined,text:c.label+'　›',on:shut(c.open)});
   const talks=chips.filter(c=>c.kind==='talk'&&!(asking&&c.key.startsWith('talk:'))); // 앞에 선 사람(밤) · 말풍선 단추(회사 일정 날)가 대신
+  const showTrace=!!trace&&!trace.plain&&(asks||!story&&!after&&!moment);
   const rows=[
+    ...(showTrace&&trace!.pick===undefined&&asks?[{key:'eve',chip:'eve' as string|undefined,text:eveChip(s,trace!)+'　›',on:shut(()=>setEve(true))}]:[]),
     ...talks.map(chipRow),
     ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
     ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
@@ -195,6 +202,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     ...chips.filter(c=>c.kind!=='talk').map(chipRow),
     ...(link?[{key:'link',chip:undefined,text:link.name+' · LINK '+link.open+'　›',on:shut(()=>{let room='';run(x=>{room=(act.t4.openLink(x) as string|null)??''});if(room)setTalk(room)})}]:[]),
     ...((blocked||!daily)&&todo?todo.map(t=>({key:t.key,chip:undefined,text:t.text+'　›',on:shut(t.on)})):[]),
+    ...(showTrace&&!(trace!.pick===undefined&&asks)?[{key:'eve',chip:undefined,text:eveChip(s,trace!)+'　›',on:shut(()=>setEve(true))}]:[]),
     ...(story||after||moment?[{key:'extra',chip:undefined,text:(story?story.title:after?afterTitle(after):moment!.title)+'　›',on:shut(openExtra)}]:[]),
   ];
   const count=rows.length+(faces.length?1:0);
@@ -223,6 +231,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     </Sheet>}
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
     {nightLine}
+    {eve&&trace&&<EveTrace s={s} v={trace} run={run} close={()=>setEve(false)}/>}
     {notes&&<Sheet class="sun-sheet list" label="지금 답할 일" onDismiss={()=>setNotes(false)}>
       <header><b>지금 답할 일</b><button type="button" onClick={()=>setNotes(false)}>닫기</button></header>
       <ul>{rows.map(r=><li key={r.key}><button type="button" data-chip={r.chip} onClick={r.on}>{r.text}</button></li>)}

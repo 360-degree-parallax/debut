@@ -1,3 +1,6 @@
+import {GoalMonday,runTheme} from './GoalMonday';
+import {eveNote} from '../core/evening';
+import {prepareThemes,themesOpen} from '../core/week-theme';
 import {Sheet,Button} from './kit';
 import { acceptUrgent } from '../core/urgent-link';
 import {cameraChoices,cameraLog} from '../core/day3-practice';
@@ -34,7 +37,7 @@ import type { GameState, Message } from '../core/model';
 import { draft, issue, launch, dropToFit, dropText, FIT_ERROR } from '../core/studio';
 import { taskMinutes } from '../core/tasks';
 import { cameraBonus,tutGet } from '../core/tutscene';
-import { act, R } from '../game';
+import { act, F, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
 import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView } from './home-view';
 import { Studio } from './Studio';
@@ -59,15 +62,20 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const init=needsSlate(s,w);
-  useLayoutEffect(()=>{if(init)run(x=>{prepareMissions(x,R);const w=x.studio,pick=w&&recommendMission(x,w,R);if(pick&&!w.mission?.selected)chooseMission(x,pick,R)})},[init,s.day]);
+  useLayoutEffect(()=>{if(init)run(x=>{prepareMissions(x,R);prepareThemes(x,R,F);const w=x.studio;if(w?.mission?.cards?.length)return;const pick=w&&recommendMission(x,w,R);if(pick&&!w.mission?.selected)chooseMission(x,pick,R)})},[init,s.day]);
+  // 이야기를 본 뒤에는 고른 목표로 바로 한 주를 시작한다(DEC-338)
+  const go=!!w.mission?.go&&!w.mission.intro&&!w.plan;
+  useLayoutEffect(()=>{if(go)runTheme(run)},[go]);
   const m=w.mission;
   if(init)return null;
   if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
+  // DEC-338: 월요일은 목표 카드. 첫 주 · 카드가 없는 주(옛 저장 · 후보 0)는 지금 주간 화면 그대로
+  if(themesOpen(s,w))return <div class="home-a df-week" data-home="a"><GoalMonday s={s} run={run}/></div>;
   if(m?.editing)return <MissionPicker s={s} state={m} run={run}/>;
   // DEC-210: 2주차부터 월요일은 하루씩 고르는 일주일 화면. 주간 목표는 그 화면 메뉴에서.
   if(dailyFrom(s)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayWeek s={s} run={run}/>;
   // DEC-319: 확정한 주의 평일 아침은 그날 세부를 정하는 화면. 먼저 답할 일이 있으면 지금 HOME에서.
-  if(morningOpen(s,R)&&!autoReason(s,R)&&!needsChoice(s,R))return <MorningDetail s={s} run={run} goRoom={c.goRoom} line={morningNote(s,R)||undefined}/>;
+  if(morningOpen(s,R)&&!autoReason(s,R)&&!needsChoice(s,R))return <MorningDetail s={s} run={run} goRoom={c.goRoom} line={eveNote(s,R)||morningNote(s,R)||undefined}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});

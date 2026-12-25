@@ -6,13 +6,15 @@ import {weeklyProgress, type StudioState} from './studio';
 export const missions = data;
 export type Mission = typeof missions[number];
 
+/** 둘이 연습(DEC-210)도 「둘의 합」으로 센다(DEC-338). 듀엣 영상은 아님 */
+export const pairWork=(r:StudioState['receipts'][number])=>!!r.duo&&!r.duo.video;
 export function reached(m: Mission, w: StudioState):boolean {
   const receipts = w.receipts.filter(r => Math.floor(r.day / 7) === w.week);
   if (m.legacy !== undefined) {
     // 기존 판정은 goal, receipts, groupOnly만 참조한다.
     return weeklyProgress({...w, mission:undefined, receipts, goal: m.legacy}).reached;
   }
-  const rows = receipts.filter(r => r.task === m.task && (!m.approach || r.approach === m.approach));
+  const rows = receipts.filter(r => m.id === 'joint' && pairWork(r) || r.task === m.task && (!m.approach || r.approach === m.approach));
   if (m.distinct === 'days') return new Set(rows.map(r => r.day)).size >= 2;
   if (m.distinct === 'members') return new Set(rows.flatMap(r => r.members)).size >= 2;
   return rows.length > 0;

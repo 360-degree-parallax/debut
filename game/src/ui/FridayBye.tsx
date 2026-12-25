@@ -158,6 +158,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
       <h2 class="fb-t fb-done" style={at(52,44)}>이번 주도<br/>잘 끝났다.</h2>
       {stat('실력',sum.skill,skill,50,'is-skill')}
       {stat('인기',sum.popularity,pop,314,'is-pop',1)}
+      {sum.result&&<p class="fb-t fb-mission" data-week-result style={at(54,284)}><b>{sum.result.title}</b><br/>{sum.result.line}</p>}
       {sum.mission&&<p class="fb-t fb-mission" style={at(54,294)}>{sum.mission}</p>}
       <button type="button" class="fb-slide" style={at(52,342)} role="slider" aria-label="밀어서 불 끄기" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p*100)}
         data-sfx="tap"

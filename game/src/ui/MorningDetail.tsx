@@ -19,6 +19,9 @@ import {H,W,clockOf,px,skyOf,tx} from './day-arc-view';
 import {hasArt} from '../art';
 import {cssUrl} from './Face';
 import {MenuButton} from './SunHome';
+import {SwapAll,SwapSheet,lessonNow} from './MorningSwap';
+import {swapToday} from '../core/today-swap';
+import {THEME_TEXT} from '../core/week-theme';
 import {DeskStay} from './DeskStay';
 import {Sheet} from './kit';
 import {Face,UI,given,say} from './week-lights';
@@ -55,6 +58,7 @@ function Strip({s}:{s:GameState}){
 export function MorningDetail({s,run,goRoom,line}:{s:GameState;run:Run;goRoom:(room:string)=>void;/** 어젯밤 약속 한 줄(#368에서 넘겨받을 자리). 없으면 비워 둠 */line?:string}){
   const [error,setError]=useState('');
   const [more,setMore]=useState<Half|null>(null);
+  const [swap,setSwap]=useState<Half|null>(null),[all,setAll]=useState(false);
   const once=useRef(0);
   const w=draft(s,R),rooms=visitRooms(s,w,R),pairs=roomsOf(s,w,R);
   const set=(f:(x:GameState)=>string)=>{let e='';run(x=>{e=f(x)});setError(e)};
@@ -67,8 +71,10 @@ export function MorningDetail({s,run,goRoom,line}:{s:GameState;run:Run;goRoom:(r
   const details=useMemo(()=>dayDetail(s,w,R),[key]);
   const chips=useHomeChips(s,goRoom,run).slice(0,1);
   const whole=details.every(d=>d.kind==='duo')&&pairs.length===2;
+  const change=swap&&<SwapSheet s={s} half={swap} set={set} all={()=>{setSwap(null);setAll(true)}} close={()=>setSwap(null)}/>;
+  if(all)return <SwapAll s={s} set={set} back={()=>setAll(false)}/>;
   const talk=chips.map(c=><button key={c.key} type="button" class="arc-chip md-chip" data-chip={c.kind} onClick={c.open}>{c.short}</button>);
-  if(whole)return <Rooms s={s} run={run} rooms={pairs} visit={rooms.length===2} start={start} set={set} error={error} line={line} talk={talk}/>;
+  if(whole)return <Rooms s={s} run={run} rooms={pairs} visit={rooms.length===2} start={start} set={set} error={error} line={line} talk={talk} swap={()=>setSwap('am')} change={change}/>;
 
   const at=timetable(w.jobs,R),hour=(half:Half)=>{const r=at.find(x=>x.half===half);const c=r?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60};
   const orb=Math.min(tx(hour('am')),CUT-60);
@@ -92,7 +98,7 @@ export function MorningDetail({s,run,goRoom,line}:{s:GameState;run:Run;goRoom:(r
       {line&&<p class="md-line" data-promise>{line}</p>}
       {talk.length>0&&<div class="md-talk">{talk}</div>}
       <MenuButton s={s}/>
-      {cells.map(({d})=><Side key={d.half} s={s} d={d} time={clockOf(hour(d.half))} pairs={pairs} set={set} more={()=>setMore(d.half)}/>)}
+      {cells.map(({d})=><Side key={d.half} s={s} d={d} time={clockOf(hour(d.half))} pairs={pairs} set={set} more={()=>setMore(d.half)} swap={()=>setSwap(d.half)}/>)}
       <div class="md-foot">
         <DeskStay s={s} run={run}/>
         <button type="button" class="arc-go md-go" data-morning-start onClick={()=>start()}>{T.start}</button>
@@ -100,6 +106,7 @@ export function MorningDetail({s,run,goRoom,line}:{s:GameState;run:Run;goRoom:(r
       {error&&<p class="md-error" role="alert">{error}</p>}
     </div>
     {more&&details.find(d=>d.half===more)?.kind==='solo'&&<Each s={s} d={details.find(d=>d.half===more)!} set={set} close={()=>setMore(null)}/>}
+    {change}
   </section></MemberScreen.Provider>;
 }
 
@@ -107,17 +114,19 @@ function Chips({label,now,pick}:{label:string;now?:Focus;pick:(f:Focus)=>void}){
   return <div class="md-chips" role="radiogroup" aria-label={label}>{FOCI.map(f=><button key={f} type="button" role="radio" aria-checked={now===f} data-focus={f} onClick={()=>{if(now!==f)pick(f)}}>{FOCUS_LABEL[f]}</button>)}</div>;
 }
 /** 반나절 한 칸: 시각 · 이름, 그 아래 고를 것(없으면 이름만) */
-function Side({s,d,time,pairs,set,more}:{s:GameState;d:HalfDetail;time:string;pairs:Room[];set:(f:(x:GameState)=>string)=>void;more:()=>void}){
+function Side({s,d,time,pairs,set,more,swap}:{s:GameState;d:HalfDetail;time:string;pairs:Room[];set:(f:(x:GameState)=>string)=>void;more:()=>void;swap:()=>void}){
+  const fee=d.kind==='lesson'?lessonNow(s,d.half):'';
   const rows=useMemo(()=>d.kind==='solo'?soloRows(s,R,F,d.half):[],[s.day,d.half,JSON.stringify([s.studio?.jobs,s.studio?.detail])]);
   const pupil=d.lead?given(s,d.lead):'';
   return <div class={`md-side is-${d.half} k-${d.kind}`} data-half={d.half} data-kind={d.kind}>
     <time>{time}</time>
     <h2>{d.kind==='company'?d.name:d.kind==='solo'?`${T.half[d.half]} ${T.practice}`:`${T.half[d.half]} ${d.name||T.none}`}</h2>
     {rows.length>0&&<button type="button" class="md-more" data-more={d.half} aria-haspopup="dialog" onClick={more}>{T.more}</button>}
+    {d.kind!=='company'&&<button type="button" class={'md-swap'+(rows.length?' is-under':'')} data-swap-open={d.half} aria-haspopup="dialog" aria-label={`${T.half[d.half]} ${THEME_TEXT.swap}`} onClick={swap}>{THEME_TEXT.swap}</button>}
     {rows.length>0&&<div class="md-rows" role="radiogroup" aria-label={`${T.half[d.half]} ${T.practice}`}>{rows.map(r=>
       <button key={r.lead??'even'} type="button" role="radio" aria-checked={r.on} data-lead={r.lead??''} onClick={()=>{if(!r.on)set(x=>setSolo(x,R,d.half,r.lead))}}>
         <span>{r.lead?rowLabel(s,r):T.even}</span><b>{signed(r.by)}</b></button>)}</div>}
-    {d.kind==='lesson'&&d.lead&&<><p>{pupil}</p><Chips label={`${pupil} ${T.focus}`} now={d.foci[d.lead]} pick={f=>set(x=>setLesson(x,R,d.half,f))}/></>}
+    {d.kind==='lesson'&&d.lead&&<><div class="md-pupils" role="radiogroup" aria-label={d.name}>{s.members.map(m=><button key={m.id} type="button" role="radio" aria-checked={d.lead===m.id} aria-label={given(s,m.id)} data-pupil={m.id} onClick={()=>{if(d.lead!==m.id)set(x=>swapToday(x,R,'lesson',undefined,undefined,{half:d.half,who:[m.id]}))}}><Face id={m.id}/></button>)}</div><Chips label={`${pupil} ${T.focus}`} now={d.foci[d.lead]} pick={f=>set(x=>setLesson(x,R,d.half,f))}/>{fee&&<p class="md-fee">{fee}</p>}</>}
     {d.kind==='duo'&&pairs.map(r=><div key={r.ids.join()} class="md-pair"><p>{r.ids.map(id=>given(s,id)).join(' · ')}</p><Chips label={r.ids.map(id=>given(s,id)).join(' · ')} now={r.focus} pick={f=>set(x=>setPair(x,R,r.ids,f))}/></div>)}
     {d.ways.length>0&&<div class="md-rows" role="radiogroup" aria-label={T.way}>{d.ways.map(a=>
       <button key={a.id} type="button" role="radio" aria-checked={d.way===a.id} data-way={a.id} onClick={()=>{if(d.way!==a.id)set(x=>setWay(x,R,d.half,a.id))}}><span>{a.label}</span></button>)}</div>}
@@ -136,7 +145,7 @@ function Each({s,d,set,close}:{s:GameState;d:HalfDetail;set:(f:(x:GameState)=>st
 }
 
 /** 두 방으로 나뉘는 날. 종목 단추는 종목만 바꾸고, 그림 · 이름을 눌러야 그 방으로 가며 하루가 시작된다. */
-function Rooms({s,run,rooms,visit,start,set,error,line,talk}:{s:GameState;run:Run;rooms:Room[];visit:boolean;start:(room?:number)=>void;set:(f:(x:GameState)=>string)=>void;error:string;line?:string;talk:unknown}){
+function Rooms({s,run,rooms,visit,start,set,error,line,talk,swap,change}:{s:GameState;run:Run;rooms:Room[];visit:boolean;start:(room?:number)=>void;set:(f:(x:GameState)=>string)=>void;error:string;line?:string;talk:unknown;swap:()=>void;change:unknown}){
   const places=placesOf(rooms),half=W/2,own=pairMorning(s,R),P=PAIR_TEXT.ui;
   const name=(r:Room)=>r.ids.map(id=>given(s,id)).join(' · ');
   return <MemberScreen.Provider value="home"><section class={'arc md md-rooms'+(visit?' is-visit':'')} data-morning="rooms">
@@ -155,9 +164,10 @@ function Rooms({s,run,rooms,visit,start,set,error,line,talk}:{s:GameState;run:Ru
         </div>})}
       <div class="md-ask"><small>{say(T.date,{n:Math.floor(s.day/7)+1,날:DAY[s.day%7]!})}</small>{visit?<h2>{T.ask}</h2>:<h2>{lights(s,R,draft(s,R))[s.day%7]?.name}</h2>}{line&&<p data-promise>{line}</p>}</div>
       <div class="md-talk">{talk as never}</div>
-      <div class="md-corner"><DeskStay s={s} run={run}/><MenuButton s={s}/></div>
+      <div class="md-corner"><button type="button" class="md-swap" data-swap-open="day" aria-haspopup="dialog" onClick={swap}>{THEME_TEXT.swap}</button><DeskStay s={s} run={run}/><MenuButton s={s}/></div>
       {!visit&&<div class="md-foot"><button type="button" class="arc-go md-go" data-morning-start onClick={()=>start()}>{T.start}</button></div>}
       {error&&<p class="md-error" role="alert">{error}</p>}
     </div>
+    {change as never}
   </section></MemberScreen.Provider>;
 }

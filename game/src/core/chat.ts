@@ -39,6 +39,7 @@ import { isFirstTeam, groupBanmalOk, groupAgreement, normalizeManagerAddress } f
 import { voiceCard } from '../text/voice';
 import { payTalk, rewardOf, type ChoiceCtx, type RewardMeta, type TalkOverride, type TalkResult } from './talk';
 import { phaseFits } from './story-phase';
+import { eveNight } from './evening';
 import { practiceNight } from './member-practice';
 import { pairNight } from './pair-practice';
 
@@ -1365,6 +1366,7 @@ export function arcToday(st: GameState): ChatThread | undefined {
 export function chatPulse(st: GameState, R: Rules): void {
   pairNight(st, R); // 둘이 정한 연습의 밤(pair-practice.ts)
   practiceNight(st); // 멤버가 고른 연습을 마친 날 밤 한 통(member-practice.ts)
+  eveNight(st, R); // 저녁 반응(evening.ts, DEC-338)
   syncUrgentLink(st, R); // 급한 카드 ↔ 그 방의 말풍선(DEC-227). 연락 뽑기(chatOpen)보다 먼저 — LINK만 열려 있어도
   if (!chatOpen(st, R)) return;
   if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;

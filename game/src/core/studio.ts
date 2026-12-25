@@ -49,6 +49,15 @@ export type StudioState = {
   plan?: import('./week-plan').WeekPlan;
   /** 오늘 아침에 정한 세부(DEC-319, morning-detail.ts) */
   detail?: import('./morning-detail').Detail;
+  /** 저녁 반응과 그 답이 바꾼 날(evening.ts, DEC-338) */
+  eve?: import('./evening').Eve;
+  wish?: import('./evening').Wish;
+  /** 아침 화면에 한 줄로 보일, 추천이 바뀐 까닭 */
+  note?: {day:number;act:string;text:string};
+  /** 확정한 뒤 회사 일정이 들어와 빠진 일이 있음(company-slots.ts) */
+  lost?:true;
+  /** 오늘 아침의 추천 활동(today-swap.ts). 바꾼 뒤에도 되돌릴 수 있게 */
+  rec?: {day:number;acts:Partial<Record<'am'|'pm',string>>};
   /** 평일 자동 진행 기록(마지막 한 번). 결과 창을 닫으면 seen */
   runLog?: import('./week-auto').RunLog;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
@@ -119,7 +128,7 @@ export const fanOffers=(s:GameState,R:Rules)=>FAN_IDS.map(id=>({id,job:{task:FAN
 export function minutesByMember(w:StudioState,id:string,mode:Mode){
   return w.receipts.reduce((n,r)=>n+(r.parallel[id]===mode?r.minutes:0),0);
 }
-const external=(task:string)=>['현장','대외'].includes(taskDef(task)?.area??'');
+export const external=(task:string)=>['현장','대외'].includes(taskDef(task)?.area??'');
 export function weeklyProgress(w:StudioState){
   const vocals=new Set<string>(),groups=new Set<number>(),rests=new Set<number>();
   let together=false,video=false,field=false,rehearsed=false;

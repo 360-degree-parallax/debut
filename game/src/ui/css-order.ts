@@ -95,6 +95,7 @@ import './week-blocks.css';
 import './week-duo.css';
 import './practice-line.css';
 import './morning-detail.css';
+import './goal-monday.css';
 import './ending.css';
 import './store146.css';
 import './release-desk.css';

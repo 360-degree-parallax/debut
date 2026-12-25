@@ -7,16 +7,24 @@ import {timetable} from './week-grid';
 
 import {personalDay} from './week-plan';
 import {draft,available,issue,proposals,weeklyProgress,routine,solo,rest,ST,type Job,type StudioState} from './studio';
-import {drawMissions,missions,type Mission,type Slate} from './weekly-missions';
+import {drawMissions,missions,pairWork,type Mission,type Slate} from './weekly-missions';
+
+import THEMES from '../../data/week-themes.json';
 
 export type MissionWeek = {
   slate:Slate; blocked:string[]; selected?:string; seen:string[]; intro?:string; page?:number;
   editing?:boolean; previous:string[]; groupOnly:boolean; rehearsal:boolean;
+  /** 월요일 목표 카드(week-theme.ts). go = 이야기를 본 뒤 이어서 확정 */
+  cards?:import('./week-theme').ThemeCard[]; go?:true;
 };
 export const missionById=(id?:string)=>missions.find(m=>m.id===id);
 export const currentMission=(w:StudioState)=>missionById(w.mission?.selected);
-export const missionName=(w:StudioState)=>currentMission(w)?.name??(w.mission?'자유 편성':ST.goals[w.goal]??'');
-export function displayMission(m:Mission,state?:MissionWeek){
+/** 카드로 고른 주는 카드에 적힌 이름 · 조건을 어디서나 그대로 쓴다(DEC-338) */
+const cardOf=(m?:MissionWeek)=>m?.cards?.find(c=>c.id===m.selected);
+export const missionName=(w:StudioState)=>cardOf(w.mission)?.title??currentMission(w)?.name??(w.mission?'자유 편성':ST.goals[w.goal]??'');
+export function displayMission(m:Mission,state?:MissionWeek):Mission{
+  const card=cardOf(state),done=card?.id===m.id&&(THEMES.goals as Record<string,{done:string}>)[m.id]?.done;
+  if(done&&!(m.id==='song'&&(state?.rehearsal||state?.groupOnly)))return {...m,condition:done};
   if(m.id!=='song')return m;
   if(state?.rehearsal)return {...m,condition:'수정안 리허설 마치기',gains:['지도 경험치']};
   if(state?.groupOnly)return {...m,condition:'서로 다른 이틀에 단체 연습하기',gains:['보컬','댄스','래핑']};
@@ -58,7 +66,7 @@ export function missionEvidence(w:StudioState){
   }
   const matches=rows.filter(r=>m.id==='group-video'?['넷이 끝까지 나온 영상','네 명 합동 촬영 완료'].includes(r.note):
     m.id==='field'?['현장','대외'].includes(taskDef(r.task)?.area??''):
-    r.task===m.task&&(!m.approach||r.approach===m.approach));
+    m.id==='joint'&&pairWork(r)||r.task===m.task&&(!m.approach||r.approach===m.approach));
   if(m.distinct==='days')return days(matches);
   if(m.distinct==='members')return '개인 면담 '+new Set(matches.flatMap(r=>r.members)).size+'/2명';
   const first=matches[0];
@@ -139,7 +147,7 @@ export function recommendMission(s:GameState,w:StudioState,R:Rules):string|undef
 export function chooseMission(s:GameState,id:string,R:Rules){
   const w=s.studio,m=w?.mission,def=missionById(id);
   if(!w||!m||!def||!available(s,R)||s.day!==w.week*7||w.plan||w.receipts.length||w.started!==undefined||
-    !m.slate.ids.includes(id)||m.blocked.includes(id)||m.intro)return false;
+    !m.slate.ids.includes(id)&&!m.cards?.some(c=>c.id===id)||m.blocked.includes(id)||m.intro)return false;
   const initial=!m.selected;
   m.selected=id;m.editing=false;
   w.goal=def.legacy??4;

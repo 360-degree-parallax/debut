@@ -20,7 +20,7 @@ const [styleArg, nArg, outFile, untilArg, offerArg] = process.argv.slice(2);
 let server = null;
 const OUT = process.env.SIM_OUT;
 const require_ = createRequire(import.meta.url);
-if (!OUT) { const {createServer} = await import('vite'); server = await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); }
+if (!OUT) { const {createServer} = await import('vite'); server = await createServer({server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}}); }
 const load = async (p) => OUT ? require_(OUT + p.replace(/\.ts$/, '.js')) : server.ssrLoadModule(p);
 try {
 const { act, newStoryGame, R } = await load('/src/game.ts');
@@ -42,6 +42,9 @@ const { prepareMissions, chooseMission, finishIntro, recommendMission } = await 
 const { draft, available, chooseRoute, dilemma, route, answerCheckIn, pendingCheckIn } = await load('/src/core/studio.ts');
 const { openStory, answerStory } = await load('/src/core/studio-events.ts');
 const { dueReviews } = await load('/src/core/wordReview.ts');
+const TH = await load('/src/core/week-theme.ts'), EV = await load('/src/core/evening.ts'), SW = await load('/src/core/today-swap.ts'), WB = await load('/src/core/week-blocks.ts');
+// 월요일 목표 카드(DEC-338): 20 첫 카드 그대로 · 21 평가 집중(실력 · 팀워크 · 제작 카드 먼저) · 22 팬 활동 집중(인지도 · 팬덤 · 사업) · 23 회복 병행(건강 · 관계, 지친 날은 아침에 여유로 바꿈). 저녁 물음은 첫 답. 첫 주는 10과 같음.
+const GOAL = { 20: [], 21: ['실력', '팀워크', '제작'], 22: ['인지도', '팬덤', '사업'], 23: ['건강', '관계'] };
 const { closeNotebook, openReport } = await load('/src/core/notebook.ts');
 const { morningKinds } = await load('/src/core/morning.ts');
 const { mockOpen } = await load('/src/core/signpost.ts');
@@ -63,7 +66,7 @@ const { duoSplits } = await load('/src/core/duo-practice.ts');
 const { pairKey } = await load('/src/core/model.ts');
 const BEST = process.env.BEST === '1';
 const { recommendWeek, dayStart } = await load('/src/core/week-recommend.ts');
-const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content' };
+const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content' , 20: 'rec', 21: 'rec', 22: 'rec', 23: 'rec' };
 // PMULT · DMULT: 연습 성장 배율 · 보충 연습 배율을 바꿔 잼
 if (process.env.PMULT) R.growth.practice.mult = Number(process.env.PMULT);
 if (process.env.DMULT) R.growth.practice.drillMult = Number(process.env.DMULT);
@@ -264,11 +267,33 @@ function run(seed) {
         act.finishAll(x);
       }
     },
-    endDay: (x) => { night(x); act.endDay(x); return true; },
+    endDay: (x) => {
+      night(x);
+      out.minStamina = Math.min(out.minStamina ?? 100, ...x.members.map((m) => m.state.stamina)); out.minBalance = Math.min(out.minBalance ?? Infinity, x.company.balance);
+      if (x.day % 7 < 5) for (const h of WB.halfViews(x, { ...draft(x, R), plan: undefined }, R, x.day % 7)) { const id = h.act || 'etc'; (out.acts ??= {})[id] = (out.acts[id] ?? 0) + 1; }
+      if (GOAL[style]) {
+        EV.eveNight(x, R); const v = EV.eveView(x, R, F), o = v?.pick === undefined ? v?.options[0] : undefined;
+        if (o) { if (EV.answerEve(x, R, F, o.act)) throw Error('eve ' + x.day); out.eves = (out.eves ?? 0) + 1; }
+      }
+      act.endDay(x); return true;
+    },
   };
   const debuted = () => s.company?.debutDay != null || s.phase === 'debut' || s.mode === 'activity';
   const planWeek = () => {
     prepareMissions(s, R);
+    if (GOAL[style]) {
+      TH.prepareThemes(s, R, F);
+      const cards = s.studio?.mission?.cards ?? [];
+      if (cards.length) {
+        const c = cards.find((c) => GOAL[style].includes(TH.goalOf(c.id).line)) ?? cards[0], e = TH.startTheme(s, R, F, c.id, true);
+        if (e) throw Error('theme ' + s.day + ' ' + e);
+        finishIntro(s.studio);
+        if (!TH.goTheme(s, R)) throw Error('go ' + s.day + ' ' + c.id);
+        (out.goals ??= []).push([s.studio.week, c.id, c.why, cards.length]); out.weeks++;
+        return;
+      }
+      out.noCards = (out.noCards ?? 0) + 1;
+    }
     const m = s.studio?.mission;
     if (m && SCREEN[style]) { const id = !m.selected && recommendMission(s, s.studio, R); if (id) chooseMission(s, id, R); finishIntro(s.studio); }
     else if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
@@ -425,6 +450,7 @@ function run(seed) {
       // (DAILY) 하루마다 한 바퀴
       do {
         r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, hooks, s.day)) || runWeekdays(s, R, MORNING ? { ...hooks, morning: true } : hooks);
+        if (r.stop === 'morning' && style === 23 && s.members.some((m) => m.state.stamina < R.studio.tiredStamina)) SW.swapToday(s, R, 'dorm');
         if (r.stop === 'morning') pickLead(s);
         tally();
         out.stops[r.stop] = (out.stops[r.stop] ?? 0) + 1;
@@ -448,7 +474,7 @@ function run(seed) {
     }
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
-  out.end = snap(s);
+  out.end = snap(s); out.goalLog = s.goalLog ?? [];
   out.duo = { full: Object.values(s.duoSync ?? {}).filter((e) => e.opened).length, video: Object.values(s.duoSync ?? {}).filter((e) => e.video).length };
   out.managerXp = Math.round(Object.values(s.manager.xp ?? {}).reduce((a, b) => a + b, 0) * 10) / 10;
   out.managerSkills = Object.values(s.manager.skills ?? {}).reduce((a, b) => a + b, 0);

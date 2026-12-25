@@ -1,0 +1,31 @@
+// 금요일의 주간 목표 결과(DEC-338): 실제로 끝난 기록으로 달성 · 부분 진행 · 미진행을 가리고, 한 주에 한 번만 남긴다.
+// 성공 판정 · 보상은 바꾸지 않는다.
+import type {GameState} from './model';
+import {currentMission,missionEvidence} from './mission-flow';
+import {missions,reached} from './weekly-missions';
+import {currentCard,goalOf,themeTitle,THEME_TEXT,type GoalLog} from './week-theme';
+import type {StudioState} from './studio';
+
+/** 조건을 다 채우지는 못했지만 목표 쪽으로 끝낸 일이 있는가 */
+function started(w:StudioState,id:string):boolean{
+  const m=missions.find(x=>x.id===id)!,rows=w.receipts.filter(r=>Math.floor(r.day/7)===w.week);
+  if(id==='rest')return rows.some(r=>r.task==='rest_dorm');
+  if(id==='song')return rows.some(r=>r.task==='train_solo'&&r.approach==='vocal'||r.task==='practice_group'||r.task==='train_team4');
+  if(id==='group-video')return rows.some(r=>r.task==='practice_group'||['준희가 잘린 영상','세 명 연습본'].includes(r.note));
+  if(id==='joint')return rows.some(r=>!!r.duo);
+  return !!m.task&&rows.some(r=>r.task===m.task);
+}
+export interface WeekResult{id:string;title:string;state:GoalLog['state'];label:string;line:string}
+export function weekResult(s:GameState):WeekResult|null{
+  const w=s.studio,m=w&&currentMission(w),c=currentCard(w);
+  if(!w||!m||!c)return null;
+  const state=reached(m,w)?'done':started(w,m.id)?'part':'none';
+  return {id:m.id,title:c.title??themeTitle(s,m.id,c.next),state,label:THEME_TEXT.result[state],line:state==='none'?goalOf(m.id)?.done??'':missionEvidence(w).replace(/　/g,' ')};
+}
+/** 금요일을 마칠 때 한 번(day.ts endDay). 같은 주를 두 번 적지 않는다. */
+export function recordWeekGoal(s:GameState):void{
+  if(s.day%7!==4||s.studio?.week!==Math.floor(s.day/7))return;
+  const r=weekResult(s),week=s.studio.week;
+  if(!r||s.goalLog?.some(x=>x.week===week))return;
+  s.goalLog=[...(s.goalLog??[]),{week,day:s.day,id:r.id,title:r.title,state:r.state,line:r.label+' · '+r.line}];
+}

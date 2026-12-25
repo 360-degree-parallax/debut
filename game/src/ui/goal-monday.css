@@ -1,0 +1,89 @@
+/* 월요일 목표 카드(DEC-338). 가로 전용. 재질은 week-px.css(얇은 선 판 · 밑줄 단추)를 그대로 씀 */
+.wrap.app .wkd.gm{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(6px,2cqh,14px);height:100%;box-sizing:border-box;padding:clamp(6px,2cqh,16px) max(16px,2.2cqw) clamp(8px,2.4cqh,18px);
+  background:linear-gradient(#120c24d9,#120c24a6 40%,#120c24ed),var(--wkd-room) center 40%/cover,#120c24;color:#fff;overflow:hidden}
+.wrap.app .gm-head{position:static;display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:0 52px 0 0;background:none;border:0}
+.gm-head>small{flex:none;font-size:14px;font-weight:700;color:var(--fl-mint)}
+.wrap.app .gm-head h2{flex:none;margin:0;font-size:clamp(19px,5.4cqh,26px);line-height:1.2;color:#fff}
+.gm-head>p{flex:1;min-width:0;display:flex;justify-content:flex-end;gap:12px;margin:0;font-size:14px;white-space:nowrap;color:#d9cdf2}
+.gm-head>p b{font-weight:700;color:#fff}
+.gm-head>p span{overflow:hidden;text-overflow:ellipsis}
+.wrap.app .gm-head .arc-menu i{width:26px;height:3px}
+.wrap.app .gm-head button.arc-menu{width:44px;height:44px;display:grid;align-content:center;justify-items:center;gap:7px;margin:0;padding:0;border:0;background:none;box-shadow:none;position:absolute;right:max(10px,1.6cqw);top:clamp(6px,2cqh,16px)}
+.gm-cards{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(8px,1.4cqw,16px);min-height:0;max-height:380px}
+.gm-cards.is-one{grid-template-columns:minmax(0,50%);justify-content:center}
+.wrap.app .gm .gm-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;min-width:0;min-height:0;height:100%;margin:0;padding:clamp(8px,2.4cqh,16px) clamp(10px,1.5cqw,18px);
+  border:1px solid #5b4a92;border-radius:var(--panel-r);background:#1b1235;box-shadow:none;color:#fff;text-align:left;overflow:hidden;font-family:inherit}
+.wrap.app .gm .gm-card[aria-checked=true]{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint)}
+.wrap.app .gm .gm-card:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+.gm-art{position:absolute;inset:0;background-size:cover;background-position:50% 18%}
+.gm-art::after{content:'';position:absolute;inset:0;background:linear-gradient(#120c2433,#120c2400 26%,#120c24d9 62%,#120c24)}
+.gm-card:not([aria-checked=true]) .gm-art{filter:brightness(.72)}
+.gm-card>:not(i){position:relative;z-index:1}
+.wrap.app .gm-card small{font-size:13.5px;font-weight:700;color:var(--fl-mint)}
+.wrap.app .gm-card b{font-size:clamp(17px,4.7cqh,23px);font-weight:800;line-height:1.25;word-break:keep-all}
+.wrap.app .gm-card span{font-size:clamp(14px,3.6cqh,16px);font-weight:500;line-height:1.4;color:#efe7ff;word-break:keep-all}
+.gm-plan{display:grid;gap:clamp(6px,1.8cqh,12px);min-width:0}
+.gm-plan ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.9cqw,10px);margin:0;padding:0;list-style:none}
+.gm-plan li{position:relative;display:flex;align-items:center;gap:7px;min-width:0;height:clamp(44px,12cqh,64px);padding:0 10px 0 0;border:1px solid #5b4a92;border-radius:var(--panel-r);background:#160e2ef2;overflow:hidden}
+.gm-plan li i{flex:none;align-self:stretch;width:clamp(34px,5.6cqw,72px);background-size:cover;background-position:50% 20%}
+.gm-plan li:not(:has(i)){padding-left:10px}
+.gm-plan li small{flex:none;font-size:13.5px;font-weight:700;color:#cfc3e6}
+.gm-plan li b{min-width:0;font-size:clamp(13.5px,1.9cqw,16px);font-weight:700;line-height:1.2;word-break:keep-all}
+.gm-plan li.is-new{border-color:var(--fl-mint);background:#2a1d55}
+.gm-plan li.is-new b{color:var(--fl-mint)}
+.gm-plan li.is-fixed small::after{content:' 고정';font-weight:600}
+.gm-foot{display:flex;align-items:center;gap:clamp(8px,1.4cqw,16px)}
+.gm-foot>p{flex:1;min-width:0;margin:0;font-size:14.5px;line-height:1.35;word-break:keep-all}
+.gm-foot>p span{color:#cfc3e6}
+.gm-foot>p b{font-weight:700}
+.gm-foot>p small{display:block;font-size:13.5px;color:#cfc3e6}
+.wrap.app .gm .gm-sub{flex:none;min-height:46px;margin:0;padding:0 14px;border:0;border-bottom:1px solid #8a6bd0;border-radius:0;background:#140c2a90;box-shadow:none;color:#efe7ff;font:600 15px var(--px-ui-font);white-space:nowrap}
+.wrap.app .wkd.gm .gm-go{flex:none;min-height:46px;min-width:clamp(150px,20cqw,230px);padding:0 18px;font-size:16px}
+.wrap.app .gm-foot .gm-error{flex:none;color:#ffb3b3;font-weight:700}
+@container (max-width:760px){
+  .gm-head>p span{display:none}
+  .gm-plan li i{display:none}
+  .gm-plan li{padding-left:8px}
+}
+@media (prefers-reduced-motion:no-preference){.gm-plan li.is-new{animation:gm-new .28s ease-out}}
+@keyframes gm-new{from{opacity:.35;transform:translateY(4px)}}
+
+/* 아침 「바꾸기」 */
+.wrap.app .md button.md-swap{position:absolute;right:-6px;top:max(6px,calc(8 * var(--u)));min-height:44px;min-width:44px;margin:0;padding:0 8px;border:0;border-radius:0;background:none;box-shadow:none;color:#efe7ff;font-size:max(14px,calc(15 * var(--u)));font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;text-shadow:0 1px 10px #120c24}
+/* 연습 칸은 「더 보기」가 위에 있어 줄 아래에 */
+.wrap.app .md button.md-swap.is-under{right:auto;left:0;top:calc(100% + 2px)}
+@container (max-height:300px){.wrap.app .md button.md-swap:not(.is-under){top:-9px}}
+.wrap.app .md .md-corner button.md-swap{position:static;background:#140c2a90;text-decoration:none;border-bottom:1px solid #8a6bd0;padding:0 12px}
+.md-side .md-fee{margin:8px 0 0;font-size:max(14px,calc(14.5 * var(--u)));font-weight:600;line-height:1.35;word-break:keep-all}
+.wrap.app .md .md-side.k-lesson{width:max(20.5%,192px)}
+.md-pupils{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.wrap.app .md .md-pupils button{min-width:0;min-height:44px;margin:0;padding:2px;display:grid;place-items:center;border:1px solid #8a6bd0a8;border-radius:6px;background:#140c2ae0;box-shadow:none}
+.wrap.app .md .md-pupils button[aria-checked=true]{border-color:var(--fl-mint);background:linear-gradient(90deg,#7a45d8,#4d2c96)}
+.wrap.app .arc .ms-sheet .ms-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wrap.app .arc .ms-sheet button.ms-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;width:100%;min-width:0;height:clamp(150px,44cqh,240px);min-height:150px;margin:0;padding:10px 12px;border:1px solid #5b4a92;border-radius:6px;background:#1b1235;color:#fff;text-align:left;overflow:hidden}
+.wrap.app .arc .ms-sheet button.ms-card[aria-pressed=true]{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint);background:#1b1235}
+.ms-card i{position:absolute;inset:0;background-size:cover;background-position:50% 20%}
+.ms-card i::after{content:'';position:absolute;inset:0;background:linear-gradient(#120c2400 26%,#120c24d9 60%,#120c24)}
+.ms-card>:not(i){position:relative}
+.ms-card small{font-size:13.5px;font-weight:700;color:var(--fl-mint)}
+.ms-card b{font-size:18px;font-weight:800;line-height:1.25;word-break:keep-all}
+.ms-card span{min-height:1.35em;font-size:14px;font-weight:500;line-height:1.35;color:#efe7ff;word-break:keep-all}
+.wrap.app .arc .ms-sheet button.ms-all{display:block;width:auto;min-height:44px;margin:10px 0 0 auto;padding:0 12px;border-bottom:1px solid #8a6bd0;background:none}
+
+/* 저녁 반응 */
+.wrap.app .df dialog.ev-sheet{width:min(92%,560px)}
+.wrap.app .ev-sheet header b{font-size:18px}
+.wrap.app .ev-sheet header small{margin-left:8px;font-size:14px;font-weight:600;color:#cfc3e6}
+.ev-talk{display:grid;gap:6px;justify-items:start}
+.wrap.app .ev-talk p{margin:0;font-size:16px;line-height:1.45;word-break:keep-all}
+.wrap.app .ev-talk .ev-who{display:flex;align-items:center;gap:8px;font-size:15px}
+.wrap.app .ev-talk .ev-line{max-width:82%;padding:8px 12px;border-radius:6px;background:#2a1d55}
+.wrap.app .ev-talk .ev-line.is-me{justify-self:end;background:#4d2c96}
+.wrap.app .ev-talk .ev-to{justify-self:center;margin-top:4px;font-size:15px;font-weight:700;color:var(--fl-mint)}
+.ev-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.wrap.app .arc dialog.ev-sheet.sun-sheet .ev-picks button{min-height:48px;width:100%;padding:0 10px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:700}
+
+/* 창 안의 흰 구역 재질(.wrap.app section)을 쓰지 않음 */
+.wrap.app .arc .ms-sheet .ms-list,.wrap.app .ev-sheet :is(.ev-talk,.ev-picks){padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.wrap.app .ev-sheet .ev-talk p,.wrap.app .ev-sheet .ev-talk b{color:#fff;text-shadow:none}
+.wrap.app .ev-sheet .ev-talk .ev-to{color:var(--fl-mint)}
