@@ -1,7 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-25 · Claude · `claude/jolly-feynman-rvxgyc`(병합 전) · 밤 HOME에서 멤버의 말이 아래 활동 이름과 겹치던 것을 고침. 오늘 자란 실력이 없는 밤의 글 자리 두 줄([day-px.css](game/src/ui/day-px.css))만 바꾸고, 여섯 가로 크기 검사 [night-bubble](game/tests/night-bubble.mjs)을 레이아웃 검사에 더함. 글 · 규칙 · 저장은 그대로. 기존 화면 수정이라 산출물 87/99 · 27/33 유지.
-
+2026-12-25 · Claude · 11일째 밤 단톡도 LINK 단톡방에서([DEC-355](06-decisions/decision-log.md)).
 2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)).
 
@@ -66,6 +65,8 @@
 2026-12-25 · Codex · #366 · 05~07 회사·대표 보고·월말 평가, 숙소·선물·외출·회식, 데뷔·앨범·컴백·음원 안내 개선. 정산 0원과 이월을 구분하고 숙소 개선의 결재 여부를 버튼에 반영했다. 계산·저장 규칙은 유지한다. 기존 산출물 보완으로 87/99 · 27/33과 기능별 확인 칸 유지.
 
 2026-12-25 · Claude · `cg-drop-23` · 그림 23장을 빼고 자리를 정리, 고른 새 그림 58장을 넣음([DEC-317](06-decisions/decision-log.md), 2026-12-25 배포). 1인 장면 **56/63**. 뺀 자리는 [다시 기획할 목록](04-scenario/cg-replan-1225.md)과 [백로그 P1-C11](BACKLOG.md)에서 잇는다. 그림이 다 차지 않아 제작 완료 수 · 분모 · 합계는 유지.
+
+2026-12-25 · Claude · `claude/jolly-feynman-rvxgyc`(병합 전) · 밤 HOME에서 멤버의 말이 아래 활동 이름과 겹치던 것을 고침. 오늘 자란 실력이 없는 밤의 글 자리 두 줄([day-px.css](game/src/ui/day-px.css))만 바꾸고, 여섯 가로 크기 검사 [night-bubble](game/tests/night-bubble.mjs)을 레이아웃 검사에 더함. 글 · 규칙 · 저장은 그대로. 기존 화면 수정이라 산출물 87/99 · 27/33 유지.
 
 2026-12-24 · Claude · 월말 평가 화면 픽셀 재질 ([DEC-275](06-decisions/decision-log.md)) · 장소 그림 + 새 그림 멤버를 한 줄로, 밑줄 단추 · 프리텐다드 · 점 게이지, 미달 화면에서 글이 얼굴을 가리던 것 고침. 판정 · 수치 · 저장은 그대로, 통과선 이름표만 「기준」.
 

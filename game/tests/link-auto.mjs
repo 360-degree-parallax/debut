@@ -1,5 +1,5 @@
-// LINK 말이 한 줄씩 저절로 나오는지(DEC-354). node tests/link-auto.mjs  (SHOTS=폴더 를 주면 화면도 남김)
-// ① 8일째 준희 톡 · 단체 톡은 따로 창 없이 LINK 안에서 ② 안 읽은 대화와 답장도 누르지 않아도 한 줄씩
+// LINK 말이 한 줄씩 저절로 나오는지(DEC-354 · 355). node tests/link-auto.mjs  (SHOTS=폴더 를 주면 화면도 남김)
+// ① 8일째 준희 톡 · 단체 톡은 따로 창 없이 LINK 안에서 ② 안 읽은 대화와 답장도 누르지 않아도 한 줄씩 ③ 11일째 밤 단톡은 퇴근 장면 끝에서 LINK 단톡방으로
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
@@ -39,7 +39,12 @@ try{
     const t=ensureChat(q).threads.find(x=>x.room==='T01'&&!x.read);
     if(!t)throw Error('승재 톡 없음');
     const first=t.lines[0];t.lines.unshift({...first,text:'시험 첫 줄'},{...first,text:'시험 둘째 줄'});
-    return {day8,unread:serialize(q)};
+    const n=fresh();
+    for(const id of ['d1.first-practice','d1.night'])if(tutPick(n,R,'morning')||1)n.opening.t4.flags['s:'+id]='1';
+    n.day=10;n.phase='night';n.minute=R.dayEndMinute??1320;n.hand=null;
+    for(const id of ['d1.leave','d1.dm','d1.group','d2.morning','d2.office'])n.opening.t4.flags['s:'+id]='1';
+    if(tutPick(n,R,'night')?.id!=='w02.office')throw Error('11일째 밤 장면이 아님 '+tutPick(n,R,'night')?.id);
+    return {day8,unread:serialize(q),night:serialize(n)};
   });
   await make.close();
   const open=async save=>{
@@ -100,6 +105,19 @@ try{
     await yes.first().click();
     await watch(g,async()=>await g.locator('.chat-note',{hasText:'30분 보기로 했어요'}).count()>0,20000);
     await t.shot('7-reply');
+    await t.close();
+  })(),(async()=>{
+    const t=await open(saves.night),{g}=t;
+    await g.locator('[data-scene="w02.office"]').waitFor({timeout:15000});
+    const phone=g.getByRole('button',{name:'LINK 열기'});
+    for(let i=0;i<30&&!(await phone.count());i++){await g.locator('[data-scene="w02.office"]').click({position:{x:300,y:200},timeout:1500}).catch(()=>{});await t.p.waitForTimeout(150)}
+    await t.shot('8-office');
+    await phone.click();await t.p.waitForTimeout(1500);await t.shot('8b-after');
+    await g.locator('[data-lk-room=group] .chat-log').waitFor({timeout:4000});
+    assert.equal(await g.locator('[data-scene="w02.link"]').count(),0,'이야기 화면으로 뜨지 않음');
+    slow(await watch(g,async()=>await g.locator('.chat-log',{hasText:'진짜 일어나기'}).count()===1,40000),'11일째 단톡');
+    await t.p.waitForTimeout(400);await t.shot('9-group-night');
+    await g.getByRole('button',{name:'방 목록으로'}).click();await t.p.waitForTimeout(500);await t.shot('A-list');
     await t.close();
   })()]);
   console.log('LINK 자동 읽기 통과',W+'x'+H);
