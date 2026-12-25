@@ -17,6 +17,8 @@
 
 /* 배경 · 사람 · 가림막 */
 .fn-pic{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+/* 무대: 어두운 배경 위에 보랏빛 조명(시안의 무대 색) */
+.fn-lit::after{content:"";position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(56% 90% at 14% -6%,#8a55f2b0,#8a55f200),radial-gradient(48% 84% at 88% -6%,#b04fc890,#b04fc800),linear-gradient(#3a2080a0,#2a1660a0)}
 .fn-blur{filter:blur(3px) brightness(.5);transform:scale(1.03)}
 .fn-crew{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
 .fn-crew img{--s:min(100cqh,100cqw * var(--cap));position:absolute;display:block;width:calc(var(--iw) * var(--s));height:auto;max-width:none;max-height:none;left:calc(var(--cx) * 100cqw - var(--ix) * var(--iw) * var(--s));top:calc(var(--cy) * 100cqh - var(--iy) * var(--iw) * var(--s))}

@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 마지막 무대와 엔딩 새 모양 ([DEC-302](06-decisions/decision-log.md)) · 여섯 장면 모두 화면 가득 새 멤버 그림. 첫날과 오늘은 한 명만 눌러 비교. 순서 · 원고 · 갈래 · 저장은 그대로. 직접 그릴 그림 목록은 [그림 지시서](game/docs/assets/art-order-2026-12-25.md).
+
 2026-12-25 · Claude · `claude/seen-schedule-1225`(인계 [#367](https://github.com/360-degree-parallax/debut/pull/367) 구현, 배포) · 월요일은 큰 일정, 매일 아침은 세부 ([DEC-319 · 340 · 345](06-decisions/decision-log.md)) · 아침에 「넷이 고르게」나 한 사람, 짝마다 종목, 첫 4주에는 찾아갈 방을 고른다. 회사 일정이 있는 주도 월요일 주간표로 짠다. 저장 형식 34. 기존 기능을 바꾼 것이라 산출물 87/99 · 27/33은 그대로.
 
 2026-12-25 · Claude · 월요일은 큰 일정, 매일 아침은 세부 ([DEC-319](06-decisions/decision-log.md), [기획서](09-handoff/seen-moments/README.md#월요일은-큰-일정-아침은-세부)) · 기획서에 규칙 · 시안 3장 · 막히는 곳 5개 · 확인할 것을 더함. 개발 전. 산출물 합계는 그대로.

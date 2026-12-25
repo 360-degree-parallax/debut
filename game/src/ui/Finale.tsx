@@ -31,7 +31,7 @@ const at=(x:number,y:number,w?:number,h?:number,more:Record<string,string|number
 const color=(id:string)=>memberColor(id)?.bg??'#9B7BF0';
 const still=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const layer=(art:string,pos='50% 50%')=>({backgroundImage:cssUrl(sceneArt(art)),backgroundPosition:pos});
-const Bg=({place,pos,cls=''}:{place:Place;pos?:string;cls?:string})=><i class={'fn-pic '+cls} style={layer(P[place],pos)}/>;
+const Bg=({place,pos,cls=''}:{place:Place;pos?:string;cls?:string})=><i class={'fn-pic '+cls+(P[place]===P.stage?' fn-lit':'')} style={layer(P[place],pos)}/>;
 
 /** 화면이 바뀐 직후의 누름(연타)은 버림 */
 function useGate(){
