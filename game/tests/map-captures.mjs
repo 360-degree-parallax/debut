@@ -148,7 +148,7 @@ try {
   await attempt('home', () => shot('home'));
   await attempt('weekly-blocks', async () => { await button('주간표'); await shot('weekly-blocks'); });
   await attempt('weekly-activity', async () => { await p.locator('.wb-card.week-art.is-empty').first().click(); await shot('weekly-activity'); await p.locator('.wb-back').click(); });
-  await attempt('weekly-grid', async () => { await p.locator('.wkd-menu summary').click(); await p.locator('.wb-link').click(); await shot('weekly-grid'); });
+  await attempt('weekly-grid', async () => { await p.locator('.wkd-menu summary').click(); await p.locator('.wb-report').click(); await shot('weekly-grid'); });
 
   // ── 탭 화면(LINK · PULSE · POST · TEAM · 설정 · 메뉴) ──
   await start('day');

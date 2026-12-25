@@ -20,7 +20,7 @@
 .op-book article button{padding:0 16px;width:100%}
 .op-book summary{cursor:pointer;line-height:44px;border-top:1px solid #36235d26}
 .wrap.app .studio .wac{font-family:var(--font-ko);color:var(--fl-plum)}
-.wrap.app .studio .wac .ac-link,.wrap.app .studio .wm-change,.wrap.app .studio .ux-plan>summary{min-height:44px}
+.wrap.app .studio .wm-change,.wrap.app .studio .ux-plan>summary{min-height:44px}
 .wrap.app .studio .op-live{background:var(--clear-head);border-radius:12px;padding:8px;gap:8px;--orange:var(--fl-violet)}
 .wrap.app .op-live .wk-grid .wg-row button{background:white;color:var(--fl-plum);border:var(--fl-surface-edge)}
 .wrap.app .op-live .wk-grid .wg-row.current b{color:white}

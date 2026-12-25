@@ -35,12 +35,14 @@ try {
   for(const [w,h] of [[1897,850],[1920,1080],[1363,800],[2560,1080],[768,1024],[844,390]]){
     await fit(w,h);
     await game.locator('[data-home-weekly]').click();
-    // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 칸별 표는 「칸별 편집」 뒤.
+    // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 요일마다 오전 · 오후 고르기(DEC-318).
     await game.locator('.wb-overview').waitFor();
     assert.ok(await game.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1));
-    await game.locator('.wb-overview .wkd-menu summary').click();
-    await game.locator('.wb-overview .wb-link').click();
-    await game.locator('.wa-grid').waitFor();
+    await game.locator('.wb-overview .wkd-card:enabled').first().click();
+    await game.locator('.wb-pick .wkd-span button').filter({hasText:/^오전/}).click();
+    assert.ok(await game.locator('.wb-pick .wkd-put .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1));
+    await game.locator('.wb-pick .wb-back').click(); // 고르기 화면에는 아래 탭이 없음
+    await game.locator('.wb-overview').waitFor();
     await game.locator('.mtabs button').first().click();
     await game.locator('.sun-home').waitFor();
     console.log('PC',w+'×'+h,'OK');

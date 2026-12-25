@@ -302,7 +302,7 @@ function assignHalf(s:GameState,w:StudioState,R:Rules,cells:ReturnType<typeof bl
   const redo=!!other&&!other.fixed&&otherHalfRedo(act,own.job,other.job);
   if(other?.fixed)skipped.push(other.label+' 고정');
   const put=(from:StudioState,key:number,j:Job)=>{
-    const r=arrange(s,from,R,[key],'all',j,false);
+    const r=arrange(s,from,R,[key],j);
     return r.error&&r.skipped.some(x=>x.endsWith('동일'))?{...r,error:''}:r;
   };
   const first=put(openCells(w,R,redo?[own,other]:[own]),own.key,job);
@@ -364,7 +364,7 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
       }
       const job=act.build({s,R,day,half,focus,nth,duo,who:opts.who});
       if(!job)return {next:w,error:act.lock?.(s,R,day)||R.weekBlocks.text.closed,skipped};
-      const r=arrange(s,next,R,[cell.key],'all',job,false);
+      const r=arrange(s,next,R,[cell.key],job);
       if(r.error){
         if(r.skipped.some(x=>x.endsWith('동일')))continue;
         return {next:w,error:r.error,skipped};
@@ -401,12 +401,12 @@ function assignOffer(s:GameState,w:StudioState,R:Rules,cells:ReturnType<typeof b
     let error='';
     for(const c of free){
       if(c===slot)continue;
-      const r=arrange(s,next,R,[c.key],'all',each(s,id=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]}))!,false);
+      const r=arrange(s,next,R,[c.key],each(s,id=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]}))!);
       if(r.error){if(r.skipped.some(x=>x.endsWith('동일')))continue;error=r.error;break}
       next=r.next;
     }
     if(error){last=error;continue}
-    const r=arrange(s,next,R,[slot.key],'all',o.job,false);
+    const r=arrange(s,next,R,[slot.key],o.job);
     if(r.error&&!r.skipped.some(x=>x.endsWith('동일'))){last=r.error;continue}
     return {next:r.error?next:r.next,error:'',skipped};
   }

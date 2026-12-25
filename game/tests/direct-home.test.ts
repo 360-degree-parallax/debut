@@ -5,7 +5,7 @@ import {scoopList,readScoop} from '../src/core/scoop';
 import {describe,expect,it} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
 import {arrange,board} from '../src/core/week-ac';
-import {draft,launch,firstJoint} from '../src/core/studio';
+import {draft,launch,firstJoint,solo} from '../src/core/studio';
 import {postLock,pulseLock} from '../src/core/first-week08';
 import {featureOpen} from '../src/core/opening';
 import {serialize,deserialize} from '../src/core/save';
@@ -52,7 +52,7 @@ describe('첫날부터 본편',()=>{
    expect(firstJoint(s,R)).toBeUndefined();
    if(!i)expect(tutPick(s,R,'morning')).toBeNull();
    const w=draft(s,R);
-   const plan=arrange(s,w,R,[i],'T01','vocal');
+   const plan=arrange(s,w,R,[i],solo('T01'));
    expect(plan.error).toBe('');
    expect(launch(s,plan.next!,R,true)).toBe(true);
    act.start(s);act.finishAll(s);
@@ -75,7 +75,7 @@ describe('첫날부터 본편',()=>{
  });
  it('자유 편성 첫날 퇴근 장면은 한 번만 뜨고 옛 저장에서도 다음 대화가 열린다',()=>{
   const s=fresh();
-  const plan=arrange(s,draft(s,R),R,[0],'T01','vocal');
+  const plan=arrange(s,draft(s,R),R,[0],solo('T01'));
   launch(s,plan.next!,R,true);
   act.start(s);act.finishAll(s);
   expect(tutPick(s,R,'night')?.id).toBe('d1.leave');
@@ -87,7 +87,7 @@ describe('첫날부터 본편',()=>{
  });
  it('자유 편성 첫날 밤 준희 첫 연락과 단톡 초대는 LINK 안에서 읽고, 읽기 전에는 날을 넘기지 않는다',()=>{
   const s=fresh();
-  const plan=arrange(s,draft(s,R),R,[0],'T01','vocal');
+  const plan=arrange(s,draft(s,R),R,[0],solo('T01'));
   launch(s,plan.next!,R,true);
   act.start(s);act.finishAll(s);
   expect(firstContact(s)).toBe(false);

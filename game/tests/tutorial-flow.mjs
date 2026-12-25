@@ -86,33 +86,30 @@ try {
   await scene('d1.night');
   await end();
   await game.locator('[data-scene="d1.night"]').waitFor({state:'hidden'});
-  const homeStart=game.locator('[data-sun-go]');
-  await homeStart.waitFor();
-  assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
-  // DEC-214 첫 주 배우기 창이 HOME 위에 떠 있으므로 안내 버튼으로 주간표를 연다.
-  await tap('dialog.fw1[open] .fw1-go');
+  // DEC-237: 첫 주 월요일은 해 화면 없이 바로 주간 일정. 첫 주 배우기 창(DEC-214)이 떠 있으면 안내 단추로 닫는다.
+  await game.locator('.wb-overview').waitFor();
+  if(await game.locator('dialog.fw1[open] .fw1-go').count())await tap('dialog.fw1[open] .fw1-go');
   const overview=game.locator('.wb-overview');
   const confirmWeek=overview.locator('.wb-cta');
   await confirmWeek.waitFor();
   // DEC-196: 빈칸이 있으면 주 버튼은 시작이 아니라 「○요일 고르기」
   assert.equal(await confirmWeek.getAttribute('data-state'),'pick');
+  assert.match(await confirmWeek.innerText(),/고르기/);
+  assert.equal(await game.locator('.wb-overview [data-state=start]').count(),0);
   await tap('.wkd-menu summary');
-  await tap('.wb-overview .wb-link');
-  const cellConfirm=game.locator('.week-a-overview .wa-primary');
-  await cellConfirm.waitFor();
-  assert.ok(await cellConfirm.isDisabled());
-  assert.match(await game.locator('.week-a-overview [role="status"]').innerText(),/빈칸/);
   await game.getByRole('button',{name:'예상 성적표'}).tap();
   assert.equal(await game.getByRole('button',{name:/이대로 확정/}).count(),0);
   await game.getByRole('button',{name:'편성으로',exact:true}).tap();
-  await tap('.wb-back-blocks');
+  await confirmWeek.waitFor();
+  assert.equal(await confirmWeek.getAttribute('data-state'),'pick');
   await tap('.wkd-menu summary');
   await tap('.wb-fill');
   // DEC-210: 「추천으로 채우기」는 월~금 다섯 날을 모두 채워 시작 버튼이 됨
   await game.locator('.wb-overview .wb-cta[data-state=start]').waitFor();
-  await tap('[data-home-detail] .pickback');
-  assert.equal((await homeStart.innerText()).trim(),'주간 일정 편성하기');
-  await homeStart.tap();
+  // 다른 탭에 다녀와도 짠 주가 그대로
+  await game.locator('.mtabs button',{hasText:'TEAM'}).tap();
+  await game.locator('.mtabs button',{hasText:'HOME'}).tap();
+  await game.locator('.wb-overview .wb-cta[data-state=start]').waitFor();
   // DEC-210: 평일은 요일 카드 다섯 장
   assert.deepEqual(await game.locator('.week-art .wkd-day').allTextContents(),['월','화','수','목','금']);
   assert.equal(await game.locator('.week-art[data-day]').count(),5);
@@ -133,19 +130,27 @@ try {
   }
   assert.equal(await confirmWeek.getAttribute('data-state'),'start');
   assert.ok(await confirmWeek.isEnabled());
-  await tap('.wkd-menu summary');
-  await tap('.wb-overview .wb-link');
-  assert.ok(await cellConfirm.isEnabled());
-  await cellConfirm.tap();
+  // DEC-318: 한 칸(금요일 오후)만 비워도 확정이 막히고, 그 칸만 다시 넣으면 열림
+  const friday=async()=>{await tap('.week-art[data-block="4"]');await game.locator('.wkd-span button').filter({hasText:/^오후/}).tap()};
+  await friday();
+  await tap('.wkd-clear');
+  if(await game.locator('.wb-pick').count())await tap('.wb-pick .wb-back');
+  await game.locator('.wb-overview .wb-cta[data-state=pick]').waitFor();
+  await friday();
+  await tap('.wb-pick .wb-cta:enabled');
+  await game.locator('.wb-overview .wb-cta[data-state=start]:enabled').waitFor();
+  await confirmWeek.tap();
+  // DEC-237: 확정하면 태건에게 불이 켜지고 해 화면으로. 확정한 주는 다음 월요일까지 잠겨 요일 카드도 ☰도 없다.
+  const homeStart=game.locator('[data-sun-go]');
+  await homeStart.waitFor();
+  await game.locator('dialog.fw1').waitFor({state:'hidden'});
+  assert.equal((await homeStart.innerText()).trim(),'오늘 일정 시작');
+  await game.locator('[data-home-weekly]').first().tap();
   await confirmWeek.waitFor();
   assert.match(await confirmWeek.innerText(),/오늘 일정 시작/);
-  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),0);
-  await tap('.wkd-menu summary');
-  await game.getByRole('button',{name:'편성 수정',exact:true}).tap();
-  // DEC-210: 블록 3개 → 요일 5개
-  assert.equal(await game.locator('.week-art[data-day]:enabled').count(),5);
-  await tap('.wkd-menu summary');
-  await game.getByRole('button',{name:'수정 마치기',exact:true}).tap();
+  assert.equal(await game.locator('.week-art[data-day]').count(),5);
+  assert.equal(await game.locator('button.week-art[data-day]:enabled').count(),0);
+  assert.equal(await game.getByRole('button',{name:'편성 수정',exact:true}).count(),0);
   const morning=await game.locator('body').evaluate(body=>{
     const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
     const x=saved.state??saved;

@@ -156,25 +156,34 @@ try {
       await page.setViewportSize({width:height,height:width});
     }
     await game.locator('[data-home-weekly]').tap();
-    // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 칸별 표는 「칸별 편집」 뒤.
+    // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 요일마다 오전 · 오후 고르기(DEC-318).
     await game.locator('.wb-overview').waitFor();
     assert.ok(await game.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1));
-    await game.locator('.wb-overview .wkd-menu summary').tap();
-    await game.locator('.wb-overview .wb-link').tap();
-    await game.locator('.wa-grid').waitFor();
-    if (width > height) { // 주소창이 남아 낮아진 폰: 「블록 편성으로」가 머리 줄의 다른 글 · 단추를 덮지 않음
+    await game.locator('.wb-overview .wkd-card:enabled').first().tap();
+    await game.locator('.wb-pick .wkd-span').waitFor();
+    if (width > height) { // 주소창이 남아 낮아진 폰: 머리 줄의 뒤로 · 하루/오전/오후 · 탭이 서로 덮지 않음
       for (const [w,h] of [[844,340],[667,331]]) {
         await page.setViewportSize({width:w,height:h});
         await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerHeight<=400);
-        assert.deepEqual(await game.locator('.wb-back-blocks').evaluate(back=>{
-          const a=back.getBoundingClientRect();
-          return [...document.querySelectorAll('.wa-head>span,.wa-head strong,.wa-head button,.wa-head summary')].filter(el=>{
-            const b=el.getBoundingClientRect();
-            return b.width>2 && b.left<a.right-1 && b.right>a.left+1 && b.top<a.bottom-1 && b.bottom>a.top+1;
-          }).map(el=>el.textContent.trim());
-        }),[]);
-        // 표가 남은 높이를 다 씀: 칸이 납작한데 아래가 비지 않게
-        assert.ok(await game.locator('.wa-footer').evaluate(el=>el.closest('.studio').getBoundingClientRect().bottom-el.getBoundingClientRect().bottom<=24),'칸별 편집 아래가 빔 '+w+'×'+h);
+        for (const half of ['오전','오후']) {
+          await game.locator('.wb-pick .wkd-span button').filter({hasText:new RegExp('^'+half)}).tap();
+          assert.deepEqual(await game.locator('.wb-pick .wkd-head').evaluate(head=>{
+            const all=[...head.querySelectorAll('button,h2')].map(el=>[el.textContent.trim()||'뒤로',el.getBoundingClientRect()]).filter(([,r])=>r.width>2);
+            return all.flatMap(([n,a],i)=>all.slice(i+1).filter(([,b])=>b.left<a.right-1&&b.right>a.left+1&&b.top<a.bottom-1&&b.bottom>a.top+1).map(([m])=>n+' / '+m));
+          }),[]);
+          // 연습 방식 줄이 멤버 이름표와 아래 판 사이에 다 보임
+          assert.deepEqual(await game.locator('.wb-pick').evaluate(el=>{
+            const box=q=>[...el.querySelectorAll(q)].map(x=>x.getBoundingClientRect());
+            return box('.wl-pick>.wl-variants button').flatMap(a=>box('.wl-bottom>*, .wl-stage .wl-tag').filter(b=>
+              b.left<a.right-1&&b.right>a.left+1&&b.top<a.bottom-1&&b.bottom>a.top+1).map(b=>[a.top,a.bottom,b.top,b.bottom].map(Math.round).join(' ')));
+          }),[],half+' '+w+'×'+h);
+          // 넣기 단추가 화면 안에 다 보이고, 아래는 안내 한 줄 자리(44px)까지만 비움(고르기 화면에는 아래 탭이 없음)
+          const [cta,last]=await game.locator('.wb-pick').evaluate(el=>{
+            const floor=Math.min(innerHeight,el.getBoundingClientRect().bottom),gap=x=>floor-x.getBoundingClientRect().bottom;
+            return [gap(el.querySelector('.wkd-put .wb-cta')),Math.min(...[...el.querySelectorAll('.wkd-put .wb-cta,.wl-hint')].map(gap))];
+          });
+          assert.ok(cta>=-1&&last>=-1&&last<=44,'고르기 단추 위치 '+half+' '+w+'×'+h+' '+cta+' · '+last);
+        }
       }
     }
     await page.setViewportSize({width,height});
