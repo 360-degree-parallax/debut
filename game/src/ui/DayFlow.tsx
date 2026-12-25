@@ -46,7 +46,7 @@ import {byeActive,byeDue,byeFriday,startBye,finishBye} from '../core/friday-bye'
 import {FridayBye} from './FridayBye';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
-import {practiceMoment} from '../core/member-practice';
+import {pairMoment,pairSeen} from '../core/pair-practice';
 import {selectEvening,tonight} from '../core/studio-events';
 import {dueReviews} from '../core/wordReview';
 import {requestShell,useShellRequest} from './shell-nav';
@@ -146,9 +146,10 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   // 퇴근 전 생활 장면(#349 · 2026-12-22): 고를 것이 있는 이야기가 먼저, 없으면 짧은 관찰. 옛 밤 화면과 같은 조건.
   const candidate=!dueReviews(s).length&&!busyForExtras(s)?selectEvening(s,R):undefined;
   const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
-  const story=tonight(s)??(!duplicate&&candidate);
+  // 고른 대로 마친 둘의 장면은 그날만 볼 수 있다. 아직 열지 않은 첫 이야기는 다음 밤으로 미루고, 이어지는 이야기 · 이미 연 이야기는 그대로 먼저
+  const story=tonight(s)??(!duplicate&&!(candidate&&!candidate.parent&&pairSeen(s))&&candidate);
   const after=!story&&!blocked&&!dueReviews(s).length?dailyAfter(s):undefined; // 방송 뒤 장면(#350)
-  const moment=!story&&!blocked&&!after?practiceMoment(s)??quietMoment(s):undefined;
+  const moment=!story&&!blocked&&!after?pairMoment(s,R)??quietMoment(s):undefined;
   // 남은 일이 있으면 「하루를 마칠까요?」 한 장. 목록은 「답할 일」 얼굴과 같은 것(DEC-213)
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
@@ -243,7 +244,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
       <button class="df-later" onClick={()=>setAnswer('')}>닫기</button>
     </aside>}
     {extra&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
-      <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:extra==='after'?after&&<AfterMoment after={after} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong><p>{moment.text}</p></section>}</div>
+      <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:extra==='after'?after&&<AfterMoment after={after} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong>{(moment.text??'').split('\n').map(t=><p key={t}>{t}</p>)}</section>}</div>
       <button class="df-later" onClick={()=>setExtra('')}>닫기</button>
     </aside>}
     {more}

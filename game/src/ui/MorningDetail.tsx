@@ -7,6 +7,8 @@ import {draft,participants} from '../core/studio';
 import {lights} from '../core/day-flow';
 import {FOCI,FOCUS_LABEL,type Focus} from '../core/week-blocks';
 import {dayDetail,roomsOf,rowLabel,setLesson,setPair,setSolo,setWay,soloRows,visitRooms,type HalfDetail,type Room} from '../core/morning-detail';
+import {PAIR_TEXT,pairMorning,setPairWay} from '../core/pair-practice';
+import {pairKey} from '../core/model';
 import {timetable,type Half} from '../core/week-grid';
 import {MemberScreen,standing,type Standing} from './member-art';
 import {Back,Men,Panel,bustArt,codeArt,placeArt} from './DayArc';
@@ -135,7 +137,7 @@ function Each({s,d,set,close}:{s:GameState;d:HalfDetail;set:(f:(x:GameState)=>st
 
 /** 두 방으로 나뉘는 날. 종목 단추는 종목만 바꾸고, 그림 · 이름을 눌러야 그 방으로 가며 하루가 시작된다. */
 function Rooms({s,run,rooms,visit,start,set,error,line,talk}:{s:GameState;run:Run;rooms:Room[];visit:boolean;start:(room?:number)=>void;set:(f:(x:GameState)=>string)=>void;error:string;line?:string;talk:unknown}){
-  const places=placesOf(rooms),half=W/2;
+  const places=placesOf(rooms),half=W/2,own=pairMorning(s,R),P=PAIR_TEXT.ui;
   const name=(r:Room)=>r.ids.map(id=>given(s,id)).join(' · ');
   return <MemberScreen.Provider value="home"><section class={'arc md md-rooms'+(visit?' is-visit':'')} data-morning="rooms">
     <div class="arc-canvas">
@@ -146,6 +148,8 @@ function Rooms({s,run,rooms,visit,start,set,error,line,talk}:{s:GameState;run:Ru
           <span class="md-name"><small>{T.room[places[i]!]}</small><b>{name(r)}</b></span></>;
         return <div key={r.ids.join()} class="md-room" data-room={i} style={{left:px(half*i),width:px(half)}}>
           {visit?<button type="button" class="md-visit" data-visit={i} aria-label={`${T.room[places[i]!]} ${name(r)} · ${T.start}`} onClick={()=>start(i)}>{inner}</button>:<div class="md-visit">{inner}</div>}
+          {own&&own.key===pairKey(...r.ids)&&<div class="md-way" role="radiogroup" aria-label={P.label}>{(['own','check'] as const).map(h=>
+            <button key={h} type="button" role="radio" aria-checked={own.how===h} data-pair-way={h} aria-label={h==='own'?P.own:P.check+' · '+own.memo} onClick={()=>{if(own.how!==h)set(x=>setPairWay(x,R,h))}}>{h==='own'?P.own:own.how==='check'?own.memo:P.check}</button>)}</div>}
           <Chips label={`${name(r)} ${T.focus}`} now={r.focus} pick={f=>set(x=>setPair(x,R,r.ids,f))}/>
         </div>})}
       <div class="md-ask"><small>{say(T.date,{n:Math.floor(s.day/7)+1,날:DAY[s.day%7]!})}</small>{visit?<h2>{T.ask}</h2>:<h2>{lights(s,R,draft(s,R))[s.day%7]?.name}</h2>}{line&&<p data-promise>{line}</p>}</div>

@@ -29,7 +29,20 @@ export interface PracticeOffer{
   told?:true;
 }
 export interface PracticeMark{day:number;focus:Focus;with?:string}
+/** 둘이 정한 연습(T2, pair-practice.ts). 열쇠는 pairKey. 모두 이 주(week) 안에서만 산다 */
+export interface PairPractice{
+  asked:Record<string,{week:number;basis:[number,number]}>;
+  /** 첫 대화를 곁에서 본 날 */
+  seen:Record<string,number>;
+  /** 마지막으로 제안대로 마친 날과 방법 */
+  past:Record<string,{day:number;how:'own'|'check'}>;
+  offer?:{week:number;key:string;focus:Focus;basis:[number,number];choice?:'see'|'mine';how?:'own'|'check';done?:number;/** 바로 앞 연습이 짚어 준 날이었음 */checked?:boolean};
+  load?:{week:number;key:string;focus:Focus;placed?:true;done?:number};
+  memo?:{week:number;key:string;who:string;focus:Focus;done?:number;with?:string};
+  told?:number;
+}
 export interface MemberPractice{
+  pairs?:PairPractice;
   log:PracticeDone[];
   offer?:PracticeOffer;
   /** 지난주에 마친 제안. 이번 주 편성에 한 번 불러올 수 있음 */
@@ -109,6 +122,7 @@ export function practiceMonday(s:GameState,R:Rules):void{
   if(old?.done!==undefined&&old.week===week-1)p.carry={week,who:old.who,focus:old.focus,...(old.with?{with:old.with}:{})};
   // 아직 답을 기다리는 멤버 부탁이 있으면 새 말은 다음 월요일로
   if(s.day<R.memberPractice.fromDay||s.studio?.requests?.at(-1)&&s.studio.requests.at(-1)!.end===undefined)return;
+  if(p.pairs?.offer||p.pairs?.load)return; // 같은 주에는 둘이 정한 연습(T2) 한 건만
   const top=pickOffer(s,R);
   if(!top)return;
   p.offer={week,...top};
@@ -118,7 +132,7 @@ export function practiceMonday(s:GameState,R:Rules):void{
 // ── 편성기로 이어 주기 ───────────────────────────────────────
 type Goal={who:string;focus:Focus;with?:string};
 /** 편성 화면이 열릴 날과 미리 골라 둘 것. 넣는 일은 플레이어가 한다. */
-export interface Preset{block:number;way:Way;who:string;focus:Focus;foci?:Record<string,Focus>;plan?:DuoPlan}
+export interface Preset{/** 둘이 정한 연습에서 왔음 */from?:'pair'|'load';block:number;way:Way;who:string;focus:Focus;foci?:Record<string,Focus>;plan?:DuoPlan}
 /** 이 길을 이번 주에 넣을 수 있는 날(빈 날 먼저). 없으면 null */
 export function targetOf(s:GameState,w:StudioState,R:Rules,g:Goal,way:Way):Preset|null{
   if(!s.members.some(m=>m.id===g.who)||g.with&&!s.members.some(m=>m.id===g.with))return null;

@@ -3861,7 +3861,8 @@
     "windowDays": { "value": 14, "status": "가안", "source": "T1 인계 시범값 — 월요일 기준 지난 14일 안에 끝낸 연습만 근거로 봄. 익숙함(raising.familiarity)과 따로 셈" },
     "needDays": { "value": 2, "status": "가안", "source": "T1 인계 시범값 — 같은 종목을 마친 서로 다른 날 수. 같은 날 오전 · 오후는 하루" },
     "overdueDays": { "value": 28, "status": "가안", "source": "T1 인계 시범값 — 이만큼 제안이 없던 멤버는 먼저 고름(차례만 앞당기고 기록은 만들지 않음)" },
-    "keepDays": { "value": 35, "status": "가안", "source": "끝낸 연습 기록을 저장에 두는 날 수. T2의 28일 창에 한 주를 더함" }
+    "keepDays": { "value": 35, "status": "가안", "source": "끝낸 연습 기록을 저장에 두는 날 수. T2의 28일 창에 한 주를 더함" },
+    "pairDays": { "value": 28, "status": "가안", "source": "T2 인계 시범값 — 같은 짝 · 종목을 서로 다른 이틀(needDays) 마쳤는지 보는 기간" }
   },
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",

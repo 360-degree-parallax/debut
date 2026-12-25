@@ -35,6 +35,7 @@ import {artOf} from './StudioWeek';
 import {WeekPick} from './WeekPick';
 import {PracticeLine} from './PracticeLine';
 import {choosePractice,type Preset} from '../core/member-practice';
+import {choosePair} from '../core/pair-practice';
 import {WEEK_PICK_EVENT,takeWeekPick} from './shell-nav';
 import {headline,num} from './week-delta';
 import './week-blocks.css';
@@ -115,7 +116,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const picked=block>=0?blockView(s,w,R,block):undefined;
   if(block>=0)return <WeekPick s={s} held={picked!.fixed?lookOf(picked!,block):undefined} w={w} b={block} start={start} want={want} preset={preset} back={closeBlock}
     clear={half=>{const r=clearBlock(s,w,R,block,half);if(r.error)return r.error;setError('');setPlaced(-1);put(r.next);closeBlock();return ''}}
-    assign={(id,duo,focus,opts)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus,opts);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);if(preset)p.run?.(x=>choosePractice(x,r.next,block));closeBlock();return ''}}/>;
+    assign={(id,duo,focus,opts)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus,opts);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);if(preset)p.run?.(x=>preset.from?choosePair(x,r.next):choosePractice(x,r.next,block));closeBlock();return ''}}/>;
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);

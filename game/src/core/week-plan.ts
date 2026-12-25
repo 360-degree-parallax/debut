@@ -16,6 +16,7 @@ import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
 import { syncUrgentLink } from './urgent-link';
 import { sealPractice } from './member-practice';
+import { sealPair } from './pair-practice';
 
 type Slots = Record<string, Job[]>;
 type Change = { slot: string; before: Job[]; after: Job[]; day: number };
@@ -99,7 +100,7 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boole
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
   next.expectedGrowth=weekRanges(s,next,R);
   s.studio=next;
-  sealPractice(s,next);
+  sealPractice(s,next);sealPair(s,next);
   return true;
 }
 
