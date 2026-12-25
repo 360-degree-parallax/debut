@@ -5,6 +5,7 @@ import {draft,pendingCheckIn} from '../core/studio';
 import {confirmWeek} from '../core/week-plan';
 import {autoReason,needsChoice,type RunLog} from '../core/week-auto';
 import {confirmMorning} from '../core/morning-detail';
+import type {Picks} from '../core/morning-card';
 import {dailyFrom} from '../core/day-flow';
 import {tryStartDay} from './edition-store';
 
@@ -16,10 +17,10 @@ export function runWeek(run:(f:(x:GameState)=>void)=>void,onError?:(e:string)=>v
     act.week.run(x,d=>tryStartDay(d),{morning:true});
   });
 }
-/** 아침 「하루 시작」 · 방 고르기(DEC-319). 오늘 한 번만 확정하고 그날 밤까지 이어 간다. */
-export function startMorning(run:(f:(x:GameState)=>void)=>void,room?:number,onError?:(e:string)=>void){
+/** 아침 「하루 시작」: 고른 포토카드로(DEC-319 · DEC-338). 오늘 한 번만 확정하고 그날 밤까지 이어 간다. */
+export function startMorning(run:(f:(x:GameState)=>void)=>void,picks?:Picks,onError?:(e:string)=>void){
   run(x=>{
-    const e=confirmMorning(x,R,room);
+    const e=confirmMorning(x,R,picks);
     if(e){onError?.(e);return}
     act.week.run(x,d=>tryStartDay(d),{morning:true});
   });

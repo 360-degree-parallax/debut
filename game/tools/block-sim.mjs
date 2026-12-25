@@ -20,7 +20,7 @@ const [styleArg, nArg, outFile, untilArg, offerArg] = process.argv.slice(2);
 let server = null;
 const OUT = process.env.SIM_OUT;
 const require_ = createRequire(import.meta.url);
-if (!OUT) { const {createServer} = await import('vite'); server = await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); }
+if (!OUT) { const {createServer} = await import('vite'); server = await createServer({server:{middlewareMode:true,hmr:false,ws:false,watch:null},optimizeDeps:{noDiscovery:true}}); }
 const load = async (p) => OUT ? require_(OUT + p.replace(/\.ts$/, '.js')) : server.ssrLoadModule(p);
 try {
 const { act, newStoryGame, R } = await load('/src/game.ts');
@@ -37,11 +37,20 @@ const { serialize, deserialize } = await load('/src/core/save.ts');
 const { openEval, closeWeekReport } = await load('/src/core/opening.ts');
 const { openIncidents, incidentDef, optionOpen } = await load('/src/core/incidents.ts');
 const { declineCall } = await load('/src/core/chat.ts');
+const CHAT = await load('/src/core/chat.ts');
 const { finishPersonalDay, personalDay, saveEdit, confirmWeek } = await load('/src/core/week-plan.ts');
 const { prepareMissions, chooseMission, finishIntro, recommendMission } = await load('/src/core/mission-flow.ts');
 const { draft, available, chooseRoute, dilemma, route, answerCheckIn, pendingCheckIn } = await load('/src/core/studio.ts');
 const { openStory, answerStory } = await load('/src/core/studio-events.ts');
 const { dueReviews } = await load('/src/core/wordReview.ts');
+const TH = await load('/src/core/week-theme.ts'), EV = await load('/src/core/evening.ts'), SW = await load('/src/core/today-swap.ts'), WB = await load('/src/core/week-blocks.ts');
+// 월요일 목표 카드(DEC-338): 20 첫 카드 그대로 · 21 평가 집중(실력 · 팀워크 · 제작 카드 먼저) · 22 팬 활동 집중(인지도 · 팬덤 · 사업) · 23 회복 병행(건강 · 관계, 지친 날은 아침에 여유로 바꿈)
+// 24 대충 누르는 사람(첫 카드 · 아침 기본값 · 밤 답 없음 · LINK 답 없음) · 25 이득만 보는 사람(평가 카드 · 아침마다 가장 많이 오르는 한 명에게 몰기 · 관계가 오르는 포토카드만 고름). 첫 주는 10과 같음.
+// 새 길(20~25)은 화면과 같이: 아침마다 멈춰 포토카드를 고르고 「하루 시작」(confirmMorning), 직접 본 장면 LINK에 첫 답, 밤 저녁 물음에 첫 답(24 제외), 금요일 사진 · 평가 무대. LEAD=low|멤버id면 월요일에 집중해서 키울 멤버를 고름.
+// FORCE=주:목표id면 그 주 월요일에 그 카드를 고름(후보에 없으면 끼움. 일정이 닿지 않으면 forceFail). 카드끼리 비교용.
+// REPLY=1이면 밤마다 답할 수 있는 LINK에 답함(24 제외, 판 · 날마다 다른 선택지).
+// NOEVE=1이면 밤 저녁 물음에 답하지 않음(답이 일정을 바꾸는 몫을 가르기용).
+const GOAL = { 20: [], 21: ['실력', '팀워크', '제작'], 22: ['인지도', '팬덤', '사업'], 23: ['건강', '관계'], 24: [], 25: ['실력', '팀워크', '제작'] };
 const { closeNotebook, openReport } = await load('/src/core/notebook.ts');
 const { morningKinds } = await load('/src/core/morning.ts');
 const { mockOpen } = await load('/src/core/signpost.ts');
@@ -67,7 +76,7 @@ const { duoSplits } = await load('/src/core/duo-practice.ts');
 const { pairKey } = await load('/src/core/model.ts');
 const BEST = process.env.BEST === '1';
 const { recommendWeek, dayStart } = await load('/src/core/week-recommend.ts');
-const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content' };
+const SCREEN = { 10: 'rec', 11: 'lazy', 12: 'content', 20: 'rec', 21: 'rec', 22: 'rec', 23: 'rec', 24: 'rec', 25: 'rec' };
 // PMULT · DMULT: 연습 성장 배율 · 보충 연습 배율을 바꿔 잼
 if (process.env.PMULT) R.growth.practice.mult = Number(process.env.PMULT);
 if (process.env.DMULT) R.growth.practice.drillMult = Number(process.env.DMULT);
@@ -89,7 +98,9 @@ const { openTasks, reviewPlan, reviewDraft, privateDraft } = await load('/src/co
 const DAILY = process.env.DAILY === '1';
 // MORNING=lead: 아침마다 각자 연습 반나절에 실력 평균이 가장 낮은 한 사람을 앞에 세움(DEC-319 1.3 · 0.9배). best = 가장 높은 사람. visit = 추천 그대로 두고 방만 고름(약속한 방 먼저, 없으면 번갈아), 직접 본 장면 LINK에 첫 답(DEC-341)
 const MORNING = process.env.MORNING;
-const { halfDetail, HALVES, setPair, setSolo, morningOpen, confirmMorning, visitRooms } = await load('/src/core/morning-detail.ts');
+const { halfDetail, HALVES, setPair, setSolo, soloRows, morningOpen, confirmMorning, visitRooms } = await load('/src/core/morning-detail.ts');
+const { dayCards } = await load('/src/core/morning-card.ts');
+const { picksNow } = await load('/src/core/morning-detail.ts');
 const pickLead = (s) => {
   const avg = (m) => m.skills.vocal + m.skills.dance + m.skills.rap;
   const lead = s.members.reduce((a, m) => ((MORNING === 'best' ? avg(m) > avg(a) : avg(m) < avg(a)) ? m : a)).id;
@@ -100,6 +111,21 @@ const pickLead = (s) => {
   if (why) throw Error('morning ' + s.day + ' ' + why);
 };
 const style = Number(styleArg), N = Number(nArg), UNTIL = Number(untilArg || 470);
+const NEW = style >= 20, VISIT = MORNING === 'visit' || NEW, LAZY = style === 24;
+// 새 아침: 화면(MorningDetail)처럼 골라 둔 카드로 시작. 25는 각자 연습의 한 명을 고르고 관계가 오르는 카드를 앞에 놓음
+const pickCards = (s) => {
+  if (!morningOpen(s, R)) return;
+  if (style === 25) for (const h of HALVES) if (halfDetail(s, draft(s, R), R, h).kind === 'solo') { const best = soloRows(s, R, F, h).filter((r) => r.lead).sort((a, b) => b.by - a.by)[0]; if (best) setSolo(s, R, h, best.lead); }
+  const w = draft(s, R), vow = morningPromise(s, R), ids = vow?.room === undefined ? undefined : visitRooms(s, w, R)[vow.room]?.ids;
+  const picks = picksNow(s, w, R, dayCards(s, w, R), ids);
+  if (style === 25) for (const half of HALVES) {
+    const h = dayCards(s, w, R, picks).find((x) => x.half === half);
+    const c = h?.kind === 'pick' ? h.cards.filter((c) => c.gain).sort((a, b) => a.from - b.from)[0] : undefined;
+    if (c) picks[half] = c.id;
+  }
+  const why = confirmMorning(s, R, picks);
+  if (why) throw Error('cards ' + s.day + ' ' + why);
+};
 const POLICY = process.env.POLICY ?? 'player'; // player(기본: 기사는 안 덮음 · 검수함) · random(year-sim처럼 덮기도 무작위 · 검수함) · first(2026-12-18 첫 판 정책: 늘 첫 선택지 · 검수 안 함)
 if (offerArg !== undefined) R.weekBlocks.fromDay.offer = Number(offerArg);
 // SET='a.b.c=값;…'이면 그 rules 값만 바꿔 잰다(후보 비교용, 파일은 안 바꿈). 예: SET='company.activityPerMonth.신생=250000'
@@ -163,7 +189,7 @@ function run(seed) {
     }
     respond();
     if (s.opening?.weekReport && !s.opening.weekReport.closed) closeWeekReport(s);
-    if (MORNING === 'visit') stageEval(s);
+    if (VISIT) stageEval(s);
     while (openEval(s)) act.closeEval(s);
     if (openReport(s)) closeNotebook(s, R);
     if (mockOpen(s, R)) act.closeMock(s);
@@ -227,14 +253,37 @@ function run(seed) {
     act.closeEval(x);
     out.stage = { album: list.map((v) => shotName(x, v)), cut: shotName(x, m.cut), first: m.first };
   };
+  const K = out.track = { rel: {}, first: {}, minSt: 100, lowDays: 0, days: 0, minBal: Infinity, trust: {}, visitGain: 0, weeks: [] };
+  const track = (x) => {
+    const d = x.day + 1;
+    K.days++; const st = Math.min(...x.members.map((m) => m.state.stamina));
+    K.minSt = Math.min(K.minSt, st); if (st < 25) K.lowDays++;
+    K.minBal = Math.min(K.minBal, x.company.balance);
+    for (const m of x.members) {
+      const r = x.rel?.mgr?.[m.id]; if (!r) continue;
+      const f = (K.first[m.id] ??= {});
+      for (const [ax, at] of [['rapport', 40], ['rapport', 60], ['rapport', 80], ['chemi', 40], ['chemi', 60]]) if (r[ax] >= at) f[ax + at] ??= d;
+    }
+    const sync = Object.values(x.duoSync ?? {});
+    if (sync.some((e) => e.opened)) K.first.duoFull ??= d;
+    if (sync.some((e) => e.video)) K.first.duoVideo ??= d;
+    K.first.duoAll = sync.filter((e) => e.opened).length;
+    if ([13, 27, 55, 83, 111, 167, 363].includes(x.day)) {
+      K.trust[x.day] = x.company.trust;
+      K.rel[x.day] = Object.fromEntries(x.members.map((m) => [m.id, { ...x.rel.mgr[m.id] }]));
+    }
+    K.visitGain = (x.visits ?? []).length ? K.visitGain + (x.visits ?? []).filter((v) => v.day === x.day && v.gain).length : K.visitGain;
+  };
   const night = (x) => {
+    if (process.env.REPLY === '1' && !LAZY) for (const t of [...(x.chat?.threads ?? [])]) if (t.status === 'wait') { const o = CHAT.threadOptions(x, t); if (o.length) act.chat.reply(x, t.id, o[(seed + x.day) % o.length].id); }
+    track(x);
     // 그날 도착해 하루 화면 전에 이미 읽씹 처리된 톡
     for (const t of x.chat?.threads ?? []) if (t.status === 'ignored' && Math.floor(t.at / 1440) === x.day) out.sameDayIgnored = (out.sameDayIgnored ?? 0) + 1;
     out.endMinute = Math.max(out.endMinute ?? 0, x.minute);
     tally(); respond(); tally();
     if (!personalDay(x) && !dueReviews(x).length && x.studio?.mission) { const e = openStory(x, R); if (e?.options) answerStory(x, e.id, e.source, (seed + x.day) % 2); }
     rememberShoot(x);
-    if (MORNING === 'visit') seenNight(x, R);
+    if (VISIT) seenNight(x, R);
     if (x.day % 28 === 27 || x.day === 83) out.snaps.push(snap(x));
   };
 
@@ -298,11 +347,46 @@ function run(seed) {
         act.finishAll(x);
       }
     },
-    endDay: (x) => { night(x); act.endDay(x); return true; },
+    endDay: (x) => {
+      night(x);
+      out.minStamina = Math.min(out.minStamina ?? 100, ...x.members.map((m) => m.state.stamina)); out.minBalance = Math.min(out.minBalance ?? Infinity, x.company.balance);
+      if (x.day % 7 < 5) for (const h of WB.halfViews(x, { ...draft(x, R), plan: undefined }, R, x.day % 7)) { const id = h.act || 'etc'; (out.acts ??= {})[id] = (out.acts[id] ?? 0) + 1; }
+      if (GOAL[style] && !LAZY && !process.env.NOEVE) {
+        EV.eveNight(x, R); const v = EV.eveView(x, R, F), o = v?.pick === undefined ? v?.options[0] : undefined;
+        if (o) { if (EV.answerEve(x, R, F, o.act)) throw Error('eve ' + x.day); out.eves = (out.eves ?? 0) + 1; }
+      }
+      act.endDay(x); return true;
+    },
   };
   const debuted = () => s.company?.debutDay != null || s.phase === 'debut' || s.mode === 'activity';
+  const weekSnap = (x) => ({ day: x.day, sk: x.members.map((m) => [m.skills.vocal, m.skills.dance, m.skills.rap, m.skills.allure, m.skills.stage, m.skills.variety]), pop: x.group.popularity, fan: x.group.fandom, op: x.group.opinion,
+    bal: x.company.balance, trust: x.company.trust, st: x.members.map((m) => m.state.stamina), mental: x.members.map((m) => m.state.mental), mot: x.members.map((m) => m.state.motivation),
+    rap: x.members.map((m) => x.rel.mgr[m.id]?.rapport ?? 0), chemi: x.members.map((m) => x.rel.mgr[m.id]?.chemi ?? 0), guard: x.members.map((m) => x.rel.mgr[m.id]?.guard ?? 0),
+    sync: Object.values(x.duoSync ?? {}).reduce((a, e) => a + e.n + (e.opened ? 5 : 0), 0), mxp: Object.values(x.manager.xp ?? {}).reduce((a, b) => a + b, 0), avg: x.members.reduce((a, m) => a + m.skills.vocal + m.skills.dance + m.skills.rap, 0) / x.members.length / 3 });
   const planWeek = () => {
+    K.weeks.push(weekSnap(s));
     prepareMissions(s, R);
+    if (GOAL[style]) {
+      TH.prepareThemes(s, R, F);
+      const cards = s.studio?.mission?.cards ?? [];
+      const [fw, fid] = (process.env.FORCE ?? '').split(':'), forced = fid && Number(fw) === s.studio?.week;
+      if (forced && !cards.some((c) => c.id === fid)) {
+        if (TH.goalPlan(s, draft(s, R), R, F, { id: fid }).ok) { cards.push({ id: fid, why: 'plain', title: TH.themeTitle(fid) }); if (s.studio.mission) s.studio.mission.cards = cards; }
+        else out.forceFail = 'no plan';
+      }
+      if (cards.length) {
+        const c = (forced && cards.find((c) => c.id === fid)) || cards.find((c) => GOAL[style].includes(TH.goalOf(c.id).line)) || cards[0];
+        const lead = process.env.LEAD === 'low' ? [...s.members].sort((a, b) => (a.skills.vocal + a.skills.dance + a.skills.rap) - (b.skills.vocal + b.skills.dance + b.skills.rap))[0].id : process.env.LEAD;
+        if (forced) out.forced = c.id === fid;
+        const e = TH.startTheme(s, R, F, c.id, true, lead);
+        if (e) throw Error('theme ' + s.day + ' ' + e);
+        finishIntro(s.studio);
+        if (!TH.goTheme(s, R)) throw Error('go ' + s.day + ' ' + c.id);
+        (out.goals ??= []).push([s.studio.week, c.id, c.why, cards.length]); out.weeks++;
+        return;
+      }
+      out.noCards = (out.noCards ?? 0) + 1;
+    }
     const m = s.studio?.mission;
     if (m && SCREEN[style]) { const id = !m.selected && recommendMission(s, s.studio, R); if (id) chooseMission(s, id, R); finishIntro(s.studio); }
     else if (m && !m.chosen) { const ids = m.slate.ids.filter((x) => !m.blocked.includes(x)); if (ids.length) chooseMission(s, ids[(seed + s.day) % ids.length], R); finishIntro(s.studio); }
@@ -456,16 +540,18 @@ function run(seed) {
       if (s.phase === 'morning' && (!s.studio?.plan || s.studio.week !== Math.floor(s.day / 7))) planWeek();
       const from = s.day;
       let guard = 0, r, fixes = 0;
-      const dayHooks = MORNING ? { ...hooks, morning: true } : hooks; // 화요일부터의 아침에도 고르게(DEC-341에서 고침 — 전에는 월요일만)
+      const dayHooks = MORNING || NEW ? { ...hooks, morning: true } : hooks; // 화요일부터의 아침에도 고르게(DEC-341에서 고침 — 전에는 월요일만)
       // (DAILY) 하루마다 한 바퀴
       do {
         r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, dayHooks, s.day)) || runWeekdays(s, R, dayHooks);
-        if (r.stop === 'morning') pickLead(s);
+        // 근교 여행 날(단체 휴가를 이루는 날)은 쉬는 날로 바꾸지 않음 — 바꾸면 고른 목표가 없어짐
+        if (r.stop === 'morning' && style === 23 && !draft(s, R).jobs.some((j) => j.task === 'rest_out') && s.members.some((m) => m.state.stamina < R.studio.tiredStamina)) SW.swapToday(s, R, 'dorm');
+        if (r.stop === 'morning') NEW ? pickCards(s) : pickLead(s);
         tally();
         out.stops[r.stop] = (out.stops[r.stop] ?? 0) + 1;
         housekeeping();
-        if (MORNING === 'visit' && s.phase === 'night') fridayPhoto(s);
-        if (MORNING === 'visit' && s.phase === 'night') for (const t of [...(s.chat?.threads ?? [])]) if (isSeenThread(t) && t.status === 'wait' && seenOptions(s, t).length) act.chat.reply(s, t.id, seenOptions(s, t)[0].id);
+        if (VISIT && s.phase === 'night') fridayPhoto(s);
+        if (VISIT && !LAZY && s.phase === 'night') for (const t of [...(s.chat?.threads ?? [])]) if (isSeenThread(t) && t.status === 'wait' && seenOptions(s, t).length) act.chat.reply(s, t.id, seenOptions(s, t)[0].id);
         if (pendingCheckIn(s)) answerCheckIn(s, R, false);
         if (weekendInvite(s, R)) answerWeekend(s, R, s.day, false);
         if (s.phase === 'morning' && dilemma(s, draft(s, R), R) && route(draft(s, R)) < 0) { const w = draft(s, R); chooseRoute(s, w, seed % 3, R); s.studio = w; }
@@ -477,15 +563,17 @@ function run(seed) {
           out.blockedWhy = out.blockedWhy ?? {}; out.blockedWhy[String(why).slice(0, 30)] = (out.blockedWhy[String(why).slice(0, 30)] ?? 0) + 1;
           const b = s.day % 7;
           const x = assignBlock(s, draft(s, R), R, b, 'dorm', BLOCKS);
-          if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task));
+          if (x.error || saveEdit(s, draft(s, R), x.next, R) || !confirmWeek(s, s.studio, R) || ++fixes > 3) { if (process.env.DBG) { const w = draft(s, R); console.log(JSON.stringify({ day: s.day, jobs: w.jobs, cal: w.calendar, pm: w.afternoons, note: w.note, wish: w.wish, eve: w.eve, sel: w.mission?.selected, rec: w.receipts.map((r) => [r.day, r.task]), inc: s.incidents.filter((i) => i.status === "open").map((i) => i.id) })); } throw Error(r.stop+" "+s.day+" "+s.mode+" "+why+" "+draft(s,R).jobs.map(j=>j.task)); }
           continue;
         }
       } while (r.stop !== 'weekend' && ++guard < (DAILY ? 30 : 15) && s.day % 7 < 5);
       if (s.day === from && available(s, R)) throw Error(['stuck', s.day, r.stop, s.phase, needsChoice(s,R), pendingLife(s)?.kind, pendingActivity(s)?.kind, ...morningKinds(s,true)].filter(Boolean).join(' '));
     }
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
+  K.endSnap = weekSnap(s);
   out.evals = (s.opening?.evals ?? []).map((e) => ({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, stage: e.stage ?? null }));
   out.end = snap(s);
+  out.goalLog = s.goalLog ?? [];
   if (out.stage) out.stage.link = s.chat?.threads.filter((t) => t.life?.startsWith('seen:end.')).map((t) => t.life.slice(9)).join() ?? '';
   if (s.seen) out.seen = { ...s.seen, visits: (s.visits ?? []).length, vowChange: s.__vow ?? 0 };
   out.duo = { full: Object.values(s.duoSync ?? {}).filter((e) => e.opened).length, video: Object.values(s.duoSync ?? {}).filter((e) => e.video).length };
@@ -499,7 +587,8 @@ function run(seed) {
   return out;
 }
 const rows = [];
-for (let i = 0; i < N; i++) rows.push(run(100 + 7 * i));
+const FROM = Number(process.env.FROM ?? 0); // FROM=k면 k번째 시드부터(나눠 돌리기)
+for (let i = FROM; i < FROM + N; i++) rows.push(run(100 + 7 * i));
 fs.writeFileSync(outFile, JSON.stringify(rows));
 console.log('done', rows.length, 'errors', rows.filter((r) => r.error).length, JSON.stringify(rows.filter((r) => r.error).slice(0, 3).map((r) => r.error)));
 // 요약(글): 첫 월말 통과 · 27일차 잔고 · 데뷔 평가 첫 시도 · 데뷔한 판의 상 · 데뷔 뒤 잔고가 0 밑으로 간 판

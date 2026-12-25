@@ -17,7 +17,7 @@ import type {Preset} from '../core/member-practice';
 import {Back,UI,say} from './week-lights';
 import {DUO_PRACTICE_TEXT,burstToday,duoSplits} from '../core/duo-practice';
 import {dayStart} from '../core/week-recommend';
-import {headline,memberRow,popGain,fandomGain,opinionGain,skillGain,staminaGain,signed,type Delta,type Headline} from './week-delta';
+import {dayFacts,headline,memberRow,skillGain,signed,type Delta,type Headline} from './week-delta';
 
 /** 실패하면 여론이 내려갈 수 있는 일인가(업무 정의의 실패 효과) */
 const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.opinion'] as number|undefined)??0)<0);
@@ -25,14 +25,14 @@ const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.
 /** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 챙기기(활동 카드, DEC-340) */
 const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
 type Span='day'|'am'|'pm';
-export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset}:{/** 멤버가 고른 연습에서 열었을 때 미리 놓아 둘 것(T1) */preset?:Preset;/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-340). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
+export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:{/** 월요일 주간 일정: 하루에 하나만 넣는다(오전 · 오후 나누기와 한 칸짜리 챙기기 없음) */whole?:boolean;/** 멤버가 고른 연습에서 열었을 때 미리 놓아 둘 것(T1) */preset?:Preset;/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-340). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
   const label=BLOCKS[b]!.label;
   const view=blockView(s,w,R,b),halves=halfViews(s,w,R,b);
   // 나뉜 날을 다시 열면 챙기기가 든 칸(없으면 오후)부터
   const [span,setSpan]=useState<Span>(()=>preset?'day':view.mixed?(halves.find(h=>h.job&&actOf(h.act)?.care)??halves[1]!).half:'day');
   const half=span==='day'?undefined:span;
   const at=half&&halves.find(h=>h.half===half);
-  const options=blockOptions(s,w,R,b,undefined,{half});
+  const options=blockOptions(s,w,R,b,undefined,{half}).filter(o=>!whole||!o.act.care);
   const prev=at?at.act:view.act;
   // 반만 찬 날(미리 잡힌 오전)은 아직 안 고른 날로 봄 → 둘이부터
   const current=want&&options.some(o=>o.act.id===want&&!o.error)?want:(at?!!at.job:!view.empty)&&options.some(o=>o.act.id===prev&&!o.error)?prev:'';
@@ -80,10 +80,8 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset}:{/** �
   const best=cat<2&&top>0&&gains.filter(g=>g===top).length===1&&gains.filter(g=>g>0).length>1?rows[gains.indexOf(top)]!.act.id:'';
   const stats:Headline[]=[];
   if(d&&pick){
-    const add=(label:string,v:number,tone:Headline['tone'])=>{if(v)stats.push({label,value:signed(v),tone:v<0?'coral':tone})};
-    if(cat>=2){add('인기',popGain(d),'pink');add('팬덤',fandomGain(d),'pink');add('여론',opinionGain(d),'pink');add('실력',skillGain(d),'mint')}
-    else add('실력',skillGain(d),'mint');
-    add('체력',staminaGain(d),'mint');
+    // 주간 일정의 요일 칸과 같은 값 · 같은 차례(드는 돈 포함)
+    for(const f of dayFacts(d,5))stats.push({label:f.label,value:f.value,tone:f.down?'coral':['popularity','fandom','opinion'].includes(f.key)?'pink':'mint'});
   }
   // 챙기기는 늘 한 칸(기본 오후), 짧은 휴가는 늘 하루
   const care=tab===5&&pick?.act.care?pick.act:undefined;
@@ -99,16 +97,15 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset}:{/** �
     if(tab===1&&x!=='day')open(0);
   };
   const filled=real==='day'?halves.some(h=>h.job&&!h.fixed&&!h.past):halves.some(h=>h.half===real&&h.job&&!h.fixed&&!h.past);
-  const doClear=filled?()=>setError(clear(real==='day'?undefined:real)):undefined;
+  const doClear=filled&&!whole?()=>setError(clear(real==='day'?undefined:real)):undefined;
   const putLabel=real==='day'?say(UI.put,{날:label}):say(UI.putHalf,{날:label,칸:UI.half[real]});
-  const money=pick?.cost.split(' · ').find(x=>x&&!x.startsWith('체력'));
   const open=(i:number)=>{setTab(i);setError('');setNote('');if(i>2){const f=options.find(o=>o.act.cat===i-1&&!o.error)??options.find(o=>o.act.cat===i-1);if(f)choose(f.act.id)}};
   const duoHot=options.some(o=>o.act.id==='duo'&&!o.error)&&duoSplits(s).flat().some(([x,y])=>burstToday(dayStart(s,w,R,F,b).at,R,x,y));
   return <div class={'wkd wkd-pick wb wb-pick'+(!held&&tab<3?' is-lights':'')} style={roomBg()}>
     <header class="wkd-head">
       <button class="wb-back" aria-label="주간 일정" onClick={back}><Back/></button><h2>{label}요일</h2>
-      {!held&&<><div class="wkd-span" role="group" aria-label={label+'요일에 넣을 때'}>{(['day','am','pm'] as const).map(x=>{const h=halves.find(v=>v.half===x);
-        return <button key={x} aria-pressed={real===x} disabled={!!h&&(h.fixed||h.past)||halves.every(v=>v.fixed)} onClick={()=>press(x)}>{UI.half[x]}{h?.name&&real!=='day'&&real!==x&&<small>{h.name}</small>}</button>})}</div>
+      {!held&&<>{!whole&&<div class="wkd-span" role="group" aria-label={label+'요일에 넣을 때'}>{(['day','am','pm'] as const).map(x=>{const h=halves.find(v=>v.half===x);
+        return <button key={x} aria-pressed={real===x} disabled={!!h&&(h.fixed||h.past)||halves.every(v=>v.fixed)} onClick={()=>press(x)}>{UI.half[x]}{h?.name&&real!=='day'&&real!==x&&<small>{h.name}</small>}</button>})}</div>}
       <span class="wkd-space"/>
       <div class="wkd-tabs wb-tabs" role="tablist">{UI.tabs.map((c,i)=><button key={c} role="tab" aria-selected={tab===i} disabled={i>2&&!options.some(o=>o.act.cat===i-1)}
         aria-disabled={i===1&&!!half} onClick={()=>i===1&&half?setNote(DUO_PRACTICE_TEXT.lock.half):open(i)}>{c}{i===1&&duoHot&&!half&&<mark>{UI.boostShort}</mark>}</button>)}</div></>}
@@ -130,7 +127,6 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset}:{/** �
         {care?<CareSide s={s} w={w} b={b} act={care} opts={opts} stamina={stamina} choose={ids=>{setError('');setWho({...who,[ids.length]:ids})}}/>:<><h3>{pick?.act.name}</h3>
         {pick?.error?<p class="wb-why">{pick.error}</p>:<>
           <div class="wkd-stats">{stats.map(x=><button key={x.label} onClick={()=>setHelp(!help)}><span>{x.label}</span><b class={'tone-'+x.tone}>{x.value}</b></button>)}
-            {money&&<p><span>비용</span><b class="tone-coral">{money}</b></p>}
             {risky(pick?.job??null)&&<p class="wkd-risk">실패하면 여론 하락</p>}</div>
           {help&&<p class="wkd-help" role="status">평소대로(성공) 했을 때 이 칸에서 바뀌는 값이에요. 앞 요일 일정이 반영돼요. 대성공 · 실패면 달라져요.</p>}
           <ul class="wkd-rows">{d&&s.members.map(m=>{const r=memberRow(d,m.id);

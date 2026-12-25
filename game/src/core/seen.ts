@@ -46,7 +46,11 @@ export interface SeenState{
 export const freshSeen=():SeenState=>({stories:{},days:[],links:{},shots:[],judged:-1});
 export const WEEK_LIMIT=2;
 export const weekOf=(d:number)=>Math.floor(d/7);
-const visitThat=(s:GameState,day:number)=>s.visits?.find(v=>v.day===day);
+/** 그날 두 사람이 함께 있던 곳(오전 · 오후 두 곳 가운데) */
+const visitThat=(s:GameState,n:{day:number;member:string;with:string})=>{
+  const rows=(s.visits??[]).filter(v=>v.day===n.day);
+  return rows.find(v=>v.done&&v.ids.includes(n.member)&&v.ids.includes(n.with))??rows.find(v=>v.ids.includes(n.member))??rows[0];
+};
 
 // ── 이름 넣기 ─────────────────────────────────────────────
 const nameOf=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name??'';
@@ -95,7 +99,7 @@ export function seenView(s:GameState):SeenView|null{
   if(!n)return null;
   const part=partOf(s,n),chosen=n.pick===undefined?undefined:part.choices?.[n.pick];
   const line=([who,text]:SLine)=>who==='짝'?{who:n.with,text:(text as Record<string,string>)[n.with]??''}:{who:who==='N'?'':who==='M'?'manager':who,text:fillSeen(s,text as string,n.with)};
-  const v=visitThat(s,n.day);
+  const v=visitThat(s,n);
   return {key:`${n.member}:${n.step}:${n.day}`,member:n.member,with:n.with,title:SEEN.stories[n.member]!.title,
     place:v?.place==='field'?'field':v?.focus==='vocal'?'studio':'practice',
     lines:[...part.lines,...(chosen?[['M',chosen.label] as SLine,...chosen.lines]:[])].map(line),
@@ -114,7 +118,7 @@ export function closeSeenScene(s:GameState):boolean{
   const part=partOf(s,n);
   if(part.choices&&n.pick===undefined)return false;
   const shot=n.pick===undefined?part.shot:part.choices![n.pick]!.shot;
-  if(shot)z.shots.push({key:shot,day:n.day,member:n.member,with:n.with,ids:visitThat(s,n.day)?.ids??[n.member,n.with]});
+  if(shot)z.shots.push({key:shot,day:n.day,member:n.member,with:n.with,ids:visitThat(s,n)?.ids??[n.member,n.with]});
   z.stories[n.member]=n.step==='start'?{day:n.day,with:n.with,...(n.pick===undefined?{}:{pick:n.pick})}:{...z.stories[n.member],next:n.day};
   delete z.night;
   return true;

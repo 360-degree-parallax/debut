@@ -84,6 +84,8 @@ export function syncCompany(s:GameState,w:StudioState,R:Rules):StudioState{
     const jobs=today?w.jobs:[...(w.calendar[d]?[w.calendar[d]!]:[]),...(pm?[{...pm,half:'pm' as const}]:[])];
     if(companyKept(jobs,slots))continue;
     const next=fitCompany(s,jobs,slots,R,!!w.plan);
+    // 확정한 뒤 들어온 일정이면 목표를 다시 살펴볼 표시를 남긴다(evening.ts heal)
+    if(w.plan?.daily&&Object.keys(slots).length)w.lost=true;
     if(today)w.jobs=next;
     else for(const h of HALVES){
       const x=next.find(j=>(j.half==='pm'?'pm':'am')===h),map=h==='am'?w.calendar:(w.afternoons??={});

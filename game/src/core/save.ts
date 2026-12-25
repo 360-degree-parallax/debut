@@ -105,6 +105,7 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     closeMonths(next);
     return next;
   },
+  36: (s) => ({ ...s, version: 37 }), // 목표 카드 · 저녁 반응 · 주간 결과는 모두 선택 칸(DEC-338). 이미 고른 목표와 확정한 일정은 그대로 이어 씀
   35: (s) => ({ ...s, version: 36 }), // 멤버가 고른 연습(memberPractice)은 선택 칸. 옛 저장은 빈 기록에서 시작
   34: (s) => ({ ...s, version: 35 }), // 직접 본 장면 · LINK 약속은 선택 칸(DEC-341)
   33: (s) => ({ ...s, version: 34 }), // 아침 세부 · 회사가 잡은 칸 · 매니저가 간 곳은 모두 선택 칸(DEC-319 · 345)

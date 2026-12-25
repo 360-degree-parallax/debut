@@ -5,6 +5,7 @@ import {render} from '../text/josa';
 import {freshSeen,nameVars,SEEN,SHOOT,TEAM,TEAMWORK,weekOf,type AlbumPhoto} from './seen';
 import type {Rules} from './config';
 import type {GameState} from './model';
+import type {Visit} from './morning-detail';
 export type {AlbumPhoto} from './seen';
 
 /** 첫 주 단체 사진을 찍은 날(금요일) */
@@ -12,20 +13,29 @@ export const FIRST_DAY=4;
 const onTeam=(s:GameState,p:AlbumPhoto)=>[...p.ids,...(p.who?[p.who]:[])].every(id=>s.members.some(m=>m.id===id));
 const samePhoto=(a:AlbumPhoto,b:AlbumPhoto)=>a.key===b.key&&a.who===b.who&&[...a.ids].sort().join()===[...b.ids].sort().join();
 
-/** 이번 주에 직접 본 장면들(날짜순, 최대 다섯). 같은 행동 · 같은 사람은 가장 최근 한 장 */
+/** 이번 주에 직접 본 장면들(날짜순, 하루에 한 장이라 최대 다섯). 같은 행동 · 같은 사람은 가장 최근 한 장.
+ *  오전 · 오후에 다른 곳을 다녀온 날은 이야기가 있던 장면, 없으면 덜 찍힌 사람, 그래도 같으면 나중 것(DEC-338) */
 export function weekShots(s:GameState,R:Rules):AlbumPhoto[]{
   const week=weekOf(s.day),out:AlbumPhoto[]=[];
   if(week<1||week>=R.weekDaily.visitWeeks||s.company.debutDay!=null||!TEAM.every(id=>s.members.some(m=>m.id===id)))return out;
-  // 한 사람 사진은 지금까지 덜 찍힌 사람부터(그날 함께한 사람 가운데)
-  const count=(id:string)=>[...(s.seen?.album??[]),...out].filter(p=>p.who===id||p.with===id).length;
+  // 한 사람 사진은 지금까지 덜 찍힌 사람부터(그때 곁에서 본 사람 가운데)
+  const count=(id?:string)=>id?[...(s.seen?.album??[]),...out].filter(p=>p.who===id||p.with===id).length:0;
   const one=(ids:string[])=>[...ids].sort((a,b)=>count(a)-count(b)||ids.indexOf(a)-ids.indexOf(b))[0]!;
-  for(const v of [...(s.visits??[])].filter(v=>v.done&&weekOf(v.day)===week&&v.day%7<=4&&v.ids.length).sort((a,b)=>a.day-b.day)){
-    if(v.place!=='practice'&&v.place!=='field')continue;
-    const seen=s.seen?.shots.find(x=>x.day===v.day),four=TEAM.every(id=>v.ids.includes(id));
-    if(seen)out.push({day:v.day,key:seen.key,who:seen.member,...(seen.with?{with:seen.with}:{}),ids:[...seen.ids]});
-    else if(four&&TEAMWORK.has(v.task))out.push({day:v.day,key:'team',ids:[...v.ids]});
-    else if(SHOOT.has(v.task)){const who=one(v.ids);out.push({day:v.day,key:'shoot',who,ids:[who]})}
-    else if(v.place==='practice'){const who=one(v.ids);out.push({day:v.day,key:'solo',who,ids:[who]})}
+  const shot=(v:Visit):AlbumPhoto|undefined=>{
+    if(v.place!=='practice'&&v.place!=='field')return undefined;
+    if(TEAM.every(id=>v.ids.includes(id))&&TEAMWORK.has(v.task))return {day:v.day,key:'team',ids:[...v.ids]};
+    if(!SHOOT.has(v.task)&&v.place!=='practice')return undefined;
+    const who=one(v.who??v.ids);
+    return {day:v.day,key:SHOOT.has(v.task)?'shoot':'solo',who,ids:[who]};
+  };
+  const visits=(s.visits??[]).filter(v=>v.done&&weekOf(v.day)===week&&v.day%7<=4&&v.ids.length);
+  for(const day of [...new Set(visits.map(v=>v.day))].sort((a,b)=>a-b)){
+    const list=visits.filter(v=>v.day===day),seen=s.seen?.shots.find(x=>x.day===day);
+    if(seen&&list.some(v=>v.place==='practice'||v.place==='field')){
+      out.push({day,key:seen.key,who:seen.member,...(seen.with?{with:seen.with}:{}),ids:[...seen.ids]});continue;
+    }
+    const best=list.sort((a,b)=>Number(a.half==='pm')-Number(b.half==='pm')).map(shot).filter((p):p is AlbumPhoto=>!!p).reduce<AlbumPhoto|undefined>((a,b)=>!a||count(b.who)<=count(a.who)?b:a,undefined);
+    if(best)out.push(best);
   }
   return out.filter((p,i)=>onTeam(s,p)&&!out.some((q,j)=>j>i&&samePhoto(p,q)));
 }

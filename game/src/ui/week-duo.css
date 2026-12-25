@@ -64,7 +64,7 @@
 
 /* ── 혼자 · 둘이 · 넷이 ── */
 .wkd.wkd-pick.is-lights>.wkd-head{position:relative;z-index:6}
-.wkd-tabs button mark{position:absolute;top:1px;right:-6px;font-size:10px;font-weight:800;line-height:1.5;padding:0 5px;border-radius:8px;background:var(--fl-mint);color:#1b1040}
+.wkd-tabs button mark{position:absolute;top:-3px;right:-10px;font-size:13.4px;font-weight:600;line-height:1.3;padding:0 4px;border-radius:8px;background:var(--fl-mint);color:#1b1040}
 .wl-pick{position:static}
 .wl-bottom{position:absolute;left:18px;right:18px;bottom:clamp(22px,9cqh,44px);height:clamp(98px,27cqh,116px);display:flex;gap:8px;z-index:4}
 .wl-panel{flex:1 1 0;min-width:0;background:#1b1235d9;box-shadow:inset 0 0 0 1px #ffffff2e;border-radius:16px;padding:8px 10px;overflow:hidden}
@@ -81,7 +81,7 @@
 .wl-gauge i{width:clamp(10px,1.9cqw,20px);height:5px;border-radius:3px;background:#ffffff2e;flex:none}
 .wl-gauge i.is-full{background:linear-gradient(90deg,#bafffc,#dbb6ff)}
 .wl-gauge i.is-next{background:var(--fl-mint);box-shadow:0 0 10px var(--fl-mint)}
-.wl-gauge strong{font-size:11px;color:var(--fl-mint);white-space:nowrap;margin-left:2px}
+.wl-gauge strong{font-size:13.4px;color:var(--fl-mint);white-space:nowrap;margin-left:2px}
 .wl-short{display:none}
 .wl-chips{display:flex;gap:5px;min-width:0}
 .wl-pair .wl-chips{grid-area:chips}
@@ -119,6 +119,11 @@
 .wkd .wl-hint{position:absolute;left:0;right:0;bottom:clamp(3px,2.4cqh,12px);text-align:center;font-size:clamp(11.5px,3.6cqh,14px);color:#d5c9ea;font-weight:500;z-index:4;pointer-events:none}
 
 /* 무대(.wl-stage)는 머리 줄까지 덮는 좌표: 고르기 화면에서는 화면 전체가 993×459 */
+/* 짝 카드가 좁으면 짧은 말(「1.5배」) */
+@container wkd (max-width:1180px){
+  .wl-long{display:none}
+  .wl-short{display:inline}
+}
 @container wkd (max-width:760px){
   .wkv-goals{gap:10px}
   .wkd.wkv>.wkd-head>.wkd-note{display:none}
@@ -131,10 +136,9 @@
   .wl-panel{padding:6px 7px}
   .wl-pair{grid-template-areas:"two name" "two gauge" "chips chips";column-gap:6px;row-gap:3px}
   .wl-pair p{font-size:12.5px;gap:3px}
-  .wl-gauge strong{font-size:10px}
-  .wl-long{display:none}
-  .wl-short{display:inline}
-  .wrap.app .wkd .wl-chips button,.wrap.app .wkd .wl-variants button{font-size:11.5px;padding:0 5px;min-height:32px}
+  .wl-gauge strong{font-size:13.4px}
+  .wrap.app .wkd .wl-chips button,.wrap.app .wkd .wl-variants button{font-size:13.4px;padding:0 5px;min-height:32px}
+  .wrap.app .wkd .wl-pick>.wl-variants button{min-width:48px;padding:0 10px}
   .wrap.app .wkd .wl-chips button{min-width:0;padding:0 2px}
   .wrap.app .wkd .wl-one .wl-chips button{min-height:28px}
 }
@@ -240,18 +244,6 @@
 .wkd-split .px-face+.px-face{right:calc(8px + clamp(20px,6cqh,26px))}
 .wkd-cared{position:absolute;z-index:2;right:6px;bottom:8px;display:flex;gap:4px;--px-face:clamp(20px,6cqh,26px)}
 
-/* 사무실에 남기: 하루 시작 단추 바로 위 · 조용한 단추 */
-.wrap.app .wkd .desk-stay,.wrap.app .sun .desk-stay{flex:none;min-height:44px;padding:0 12px;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub),#1b1235e6;color:#e6dcf7;font:var(--px-w-strong) clamp(12.5px,3.6cqh,14.5px) var(--px-ui-font);letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
-.wrap.app .wkd .desk-stay{width:100%;padding:0 4px}
-.wrap.app .sun .desk-stay{font-size:14px}
-.wrap.app :is(.wkd,.sun) .desk-stay[aria-pressed=true]{color:var(--fl-mint)}
-.wkv-side.has-desk{gap:4px}
-.wrap.app .wkd .has-desk>.wkv-mission,.wkd .has-desk>.wkv-mission{display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:6px;min-height:0;height:auto;padding:0;border:0;background:none;line-height:1.25;white-space:nowrap}
-.wrap.app .wkd.wkv .has-desk>.wkd-go{height:clamp(44px,12cqh,58px)}
-.wrap.app .desk-sheet ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.wrap.app .desk-sheet li button{width:100%;min-height:64px;padding:10px 14px;display:grid;gap:3px;text-align:left}
-.wrap.app .desk-sheet li small{font-size:13px;font-weight:500;color:#d5c9ea}
-.wrap.app .desk-sheet p{margin:0;font-size:14px;line-height:1.5;color:#e6dcf5}
 
 /* 작은 폰: 「비우기」 옆의 「금요일 오전에 넣기」가 단추 끝에 닿지 않게 */
 @container wkd (max-width:760px){

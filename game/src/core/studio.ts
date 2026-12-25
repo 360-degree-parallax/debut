@@ -49,6 +49,15 @@ export type StudioState = {
   plan?: import('./week-plan').WeekPlan;
   /** 오늘 아침에 정한 세부(DEC-319, morning-detail.ts) */
   detail?: import('./morning-detail').Detail;
+  /** 저녁 반응과 그 답이 바꾼 날(evening.ts, DEC-338) */
+  eve?: import('./evening').Eve;
+  wish?: import('./evening').Wish;
+  /** 아침 화면에 한 줄로 보일, 추천이 바뀐 까닭 */
+  note?: {day:number;act:string;text:string};
+  /** 확정한 뒤 회사 일정이 들어와 빠진 일이 있음(company-slots.ts) */
+  lost?:true;
+  /** 오늘 아침의 추천 활동(today-swap.ts). 바꾼 뒤에도 되돌릴 수 있게 */
+  rec?: {day:number;acts:Partial<Record<'am'|'pm',string>>};
   /** 평일 자동 진행 기록(마지막 한 번). 결과 창을 닫으면 seen */
   runLog?: import('./week-auto').RunLog;
   afternoons?:Record<number,Job>; starts?:Record<string,number>; paused?:boolean;
@@ -58,6 +67,7 @@ export type StudioState = {
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   stories?:import("./studio-events").Entry[];
   moments?:{day:number;index:number}[];
+  /** 이번 주에 집중해서 키울 한 사람(week-lead.ts). 없으면 넷이 고르게 */ lead?:string;
   mission?:MissionWeek; priorSlate?:string[]; seenRequests?:number[];
   groupOnly?:boolean; week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
   duties:Record<string,Mode>; receipts:Receipt[]; archive:string[]; started?:number; requests?:Request[];
@@ -120,7 +130,7 @@ export const fanOffers=(s:GameState,R:Rules)=>FAN_IDS.map(id=>({id,job:{task:FAN
 export function minutesByMember(w:StudioState,id:string,mode:Mode){
   return w.receipts.reduce((n,r)=>n+(r.parallel[id]===mode?r.minutes:0),0);
 }
-const external=(task:string)=>['현장','대외'].includes(taskDef(task)?.area??'');
+export const external=(task:string)=>['현장','대외'].includes(taskDef(task)?.area??'');
 export function weeklyProgress(w:StudioState){
   const vocals=new Set<string>(),groups=new Set<number>(),rests=new Set<number>();
   let together=false,video=false,field=false,rehearsed=false;
@@ -137,7 +147,7 @@ export function weeklyProgress(w:StudioState){
   }
   const ready=rehearsed||together||!!w.groupOnly&&groups.size>=2;
   const m=currentMission(w);
-  return {vocals,rehearsed,reached:m?.task?reached(m,w):!![video,field,rests.size>=2,ready][w.goal]};
+  return {vocals,rehearsed,reached:m&&(m.task||m.id==='rest'&&w.mission?.cards)?reached(m,w):!![video,field,rests.size>=2,ready][w.goal]};
 }
 export function weekHint(s:GameState,w:StudioState,R:Rules){
   const t=ST.weekly,p=weeklyProgress(w);
@@ -182,7 +192,9 @@ export function draft(s:GameState,R:Rules,goal=0):StudioState{
   // 그 사이 팀에서 빠진 멤버를 남은 칸에서 뺌(leave-jobs.ts)
   const cleared=pruneLeft(s,w,d,w.day===s.day);
   if(cleared.length)w.left=[...new Set([...(w.left??[]),...cleared.map(j=>render(ST.memberLeft.cleared,{업무:jobName(j)})??'')])];
-  if(w.day===s.day)return w;
+  // 오늘 아침에 빠져 오늘 일이 하나도 남지 않으면 기본 일정으로 다시 채운다(비워 두면 확정한 주는 고칠 단추가 없어 진행이 멈춤)
+  const refill=!!w.plan&&!!w.left?.length&&!w.jobs.length&&s.phase==='morning';
+  if(w.day===s.day&&!refill)return w;
   w.day=s.day;
   const member=s.members[s.day%s.members.length];
   const focus=proposals(s,R).find(x=>x.job.task==='song_rehearsal');
@@ -553,7 +565,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   const cue=rehearsal(s,r.order.task);
   if(cue&&!note)note=cue; // 기존 미션 판정용 영수증 문구는 보존
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note,...(r.order.duoSync?{duo:{with:r.order.duoSync.with,...(r.order.duoSync.video?{video:true as const}:{})}}:{})});
-  visitDone(s,r.order.task,bundle(r.order).flatMap(x=>x.members));
+  visitDone(s,R,r.order,bundle(r.order).flatMap(x=>x.members));
   collectPractice(s,r.order.task,s.day*1440+s.minute);
   if(r.order.task===R.seungjae.shoot.task)sjOnShootPlaced(s,R); // 표승재 촬영 이벤트: 손패 칸 배치(game.ts hand.place)와 같은 조건 · 이벤트는 저장 한 판에 한 번(seungjae.ts)
   settle(s,w,R);

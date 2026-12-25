@@ -11,6 +11,7 @@ import {taskDef,approachOf,approachOpen,approachLock} from './tasks';
 import {blockOfferTask,programsFor} from './hand';
 import {debutedNow} from './life';
 import {tierAtLeast} from './recognition-state';
+import {TRIP} from './weekly-missions';
 import {project} from './plan-tools';
 import {arrange,board,scheduleName} from './week-ac';
 import {WORK_TASK,workCardLock,workCardShown,workJob} from './member-work';
@@ -130,6 +131,8 @@ const offerLock=(id:string)=>(s:GameState,R:Rules,day:number)=>{
   return proposals(s,R).some(o=>o.job.task===task&&s.day+o.days>=abs)?'':R.weekBlocks.text.offer;
 };
 /** 시안 순서(왼쪽부터). 기존 판정에 없는 효과는 문구로 약속하지 않는다 — 연결할 일이 없는 카드는 이유와 함께 잠근다. */
+/** 넷이 하루(오전 · 오후) 여행 가는 돈. 업무 정의의 성공 결과에 들어 있어 따로 받지 않고, 낼 수 있는지만 본다(DEC-338 단체 휴가) */
+export const tripCost=()=>-2*((taskDef(TRIP)?.success['co.balance'] as number|undefined)??0);
 export const ACTS:BlockAct[]=[
   {id:'practice',cat:0,name:'연습',art:'activity-cards/T01.webp',
     build:({s,focus})=>each(s,soloOf(focus))},
@@ -180,7 +183,7 @@ export const ACTS:BlockAct[]=[
   {id:'dorm',cat:4,name:'숙소 휴식',art:'activity-cards/H04.webp',build:()=>rest()},
   {id:'free',cat:4,name:'자유 시간',art:'activity-cards/H05.webp',build:({s})=>each(s,id=>({task:'sched_rest',approach:'half',members:[id]}))},
   {id:'dinner',cat:4,name:'단체 회식',art:'activity-cards/H03.webp',lock:programLock('care_dinner'),build:()=>all('care_dinner','team')},
-  {id:'trip',cat:4,name:'근교 여행',art:'activity-cards/H10.webp',build:()=>all('rest_out','out')},
+  {id:'trip',cat:4,name:'근교 여행',art:'activity-cards/H10.webp',lock:(s,R)=>s.company.balance-tripCost()<R.support.minBalance?R.weekBlocks.text.money:'',build:()=>all(TRIP,'out')},
 ];
 export const actOf=(id:string)=>ACTS.find(a=>a.id===id);
 
