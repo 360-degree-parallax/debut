@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · `claude/seen-stories-1225`(인계 [#368](https://github.com/360-degree-parallax/debut/pull/368) 구현, 병합 전) · 직접 본 장면 네 편과 LINK 방문 약속 ([DEC-321 · 322](06-decisions/decision-log.md)) · 둘째 주부터 넷째 주까지 매니저가 간 방의 일이 그날 밤 장면으로 나오고, 안준희와 다음 날 녹음을 듣기로 약속할 수 있다. 글은 사용자 확인을 받음. 저장 형식 35. 산출물 87/99 · 27/33은 그대로.
+
 2026-12-25 · Claude · `claude/seen-schedule-1225`(인계 [#367](https://github.com/360-degree-parallax/debut/pull/367) 구현, 병합 전) · 월요일은 큰 일정, 매일 아침은 세부 ([DEC-318 · 319 · 320](06-decisions/decision-log.md)) · 아침에 「넷이 고르게」나 한 사람, 짝마다 종목, 첫 4주에는 찾아갈 방을 고른다. 회사 일정이 있는 주도 월요일 주간표로 짠다. 저장 형식 34. 기존 기능을 바꾼 것이라 산출물 87/99 · 27/33은 그대로.
 
 2026-12-25 · Claude · 월요일은 큰 일정, 매일 아침은 세부 ([DEC-319](06-decisions/decision-log.md), [기획서](09-handoff/seen-moments/README.md#월요일은-큰-일정-아침은-세부)) · 기획서에 규칙 · 시안 3장 · 막히는 곳 5개 · 확인할 것을 더함. 개발 전. 산출물 합계는 그대로.

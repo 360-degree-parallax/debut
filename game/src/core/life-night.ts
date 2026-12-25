@@ -5,6 +5,7 @@ import { exitNight } from './exit';
 import { alumniNight } from './alumni-night';
 import { pressNight } from './press';
 import { bondNight, pendingBond, type BondPending } from './bond-scenes';
+import { pendingSeen, type SeenNight } from './seen';
 import type { GameState } from './model';
 
 export function lifeNight(st: GameState, R: Rules): void {
@@ -17,9 +18,11 @@ export function lifeNight(st: GameState, R: Rules): void {
   bondNight(st, R); // 관계 장면 B01~B18(원화 25장)
 }
 
-/** 화면이 띄울 장면 하나: 「할 얘기 있어요」가 먼저, 그다음 연례 행사, 그다음 관계 장면. */
-export function pendingLife(st: GameState): { kind: 'exit' } | AnnualScene | ({ kind: 'bond' } & BondPending) | null {
+/** 화면이 띄울 장면 하나: 「할 얘기 있어요」가 먼저, 그다음 오늘 직접 본 장면(DEC-321), 연례 행사, 그다음 관계 장면. */
+export function pendingLife(st: GameState): { kind: 'exit' } | AnnualScene | ({ kind: 'bond' } & BondPending) | ({ kind: 'seen' } & SeenNight) | null {
   if (st.life?.exit) return { kind: 'exit' };
+  const seen = pendingSeen(st); // 그날 밤에만
+  if (seen) return { kind: 'seen', ...seen };
   const bond = pendingBond(st);
   return pendingAnnual(st) ?? (bond ? { kind: 'bond', ...bond } : null);
 }

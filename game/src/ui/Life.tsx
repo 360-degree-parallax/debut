@@ -13,6 +13,8 @@ import { MaskedScene } from './big/Masked';
 import { ExitScreen } from './big/Exit';
 import { VnStage } from './VnStage';
 import { bondView } from '../core/bond-scenes';
+import { seenView } from '../core/seen';
+import { PRACTICE_BG } from './new-art';
 import type { VnLine } from './vn-logic';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -23,6 +25,7 @@ export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   if (!p) return null;
   if (p.kind === 'exit') return <ExitScreen key={`${s.life!.exit!.member}:${s.life!.exit!.day}`} s={s} run={run} />;
   if (p.kind === 'bond') return <BondScene key={`${p.id}:${p.step ?? ''}:${p.day}`} s={s} run={run} />;
+  if (p.kind === 'seen') return <SeenScene key={`${p.member}:${p.step}:${p.day}`} s={s} run={run} />;
   if (p.kind === 'sportsInvite') return <SportsPick key={sceneKey(p)} s={s} sc={p} run={run} />;
   if (p.kind === 'sportsResult') return <SportsLive key={sceneKey(p)} s={s} sc={p} run={run} />;
   return <MaskedScene key={sceneKey(p)} s={s} sc={p} run={run} />;
@@ -75,6 +78,31 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
                 {v.choices.map((c) => <button key={c.id} class="opt" onClick={() => run((x) => act.life.bondPick(x, c.id))}><span>{c.label}</span></button>)}
               </div>
             )}
+        </div>
+      )}
+    />
+  );
+}
+
+const SEEN_BG = { practice: PRACTICE_BG, studio: 'scene/portrait/recording-booth.webp', field: 'scene/portrait/backstage.webp' } as const;
+/** 오늘 직접 본 장면(DEC-321, core/seen.ts): 매니저가 간 방에서 있었던 일. 수치는 바뀌지 않아 보여 줄 값도 없음 */
+function SeenScene({ s, run }: { s: GameState; run: Run }) {
+  const v = seenView(s);
+  if (!v) return null;
+  return (
+    <VnStage state={s}
+      label={v.title}
+      modal="wide"
+      bg={SEEN_BG[v.place]}
+      chapter={v.title}
+      clock={vnClock(s)}
+      cast={[...new Set([v.member, v.with])].map((id) => ({ id, kind: 'member' as const }))}
+      lines={v.lines.map(({ who, text }): VnLine => (who === '' ? { who, text } : { who, name: who === 'manager' ? '나' : BOND_NAMES[who] ?? who, text }))}
+      choices={(
+        <div class="life-bond" data-seen={v.member}>
+          {v.done
+            ? <button class="primary wide life-ok" onClick={() => run((x) => act.life.seenClose(x))}>확인</button>
+            : <div class="opts life-opts">{v.choices.map((c) => <button key={c.id} class="opt" onClick={() => run((x) => act.life.seenPick(x, c.id))}><span>{c.label}</span></button>)}</div>}
         </div>
       )}
     />
