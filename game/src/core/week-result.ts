@@ -29,11 +29,11 @@ function fileReport(s:GameState,R:Rules):void{
   if(s.day%7!==4||s.day<7||s.studio?.week!==Math.floor(s.day/7)||!s.studio.receipts.length)return;
   applyEvent(s,{id:`d${s.day}:co_report.week`,day:s.day,minute:s.minute,kind:'week_report',deltas:[{kind:'company',key:'trust',by:R.weekDaily.report.trust}],contacts:[],memories:[]},R);
 }
-/** 금요일을 마칠 때 한 번(day.ts endDay). 같은 주를 두 번 적지 않는다. */
+/** 금요일을 마칠 때 한 번(day.ts endDay). 같은 주를 두 번 적지 않는다. 달성 · 부분 진행 글자는 state로 화면에서 붙이므로 line에 넣지 않는다. */
 export function recordWeekGoal(s:GameState,R:Rules):void{
   fileReport(s,R);
   if(s.day%7!==4||s.studio?.week!==Math.floor(s.day/7))return;
   const r=weekResult(s),week=s.studio.week;
   if(!r||s.goalLog?.some(x=>x.week===week))return;
-  s.goalLog=[...(s.goalLog??[]),{week,day:s.day,id:r.id,title:r.title,state:r.state,line:r.label+' · '+r.line}];
+  s.goalLog=[...(s.goalLog??[]),{week,day:s.day,id:r.id,title:r.title,state:r.state,line:r.line}];
 }

@@ -1,4 +1,5 @@
 // DEC-338 주간 운영 개편: 월요일 목표 → 아침 추천 → 저녁 반응 → 다음 날 → 금요일 결과가 실제 기록으로 이어지는지.
+import {wallTiles} from '../src/ui/road-wall-items';
 import {describe,expect,it} from 'vitest';
 import {act,F,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
@@ -236,6 +237,8 @@ describe('금요일 결과',()=>{
     const s=week('joint'),r=weekResult(s)!;
     expect(r.state).toBe('done');expect(reached(missions.find(m=>m.id==='joint')!,s.studio!)).toBe(true);
     toMorning(s);expect(s.goalLog).toHaveLength(1);expect(s.goalLog![0]).toMatchObject({week:3,id:'joint',state:'done',title:'둘의 합'});
+    // 지나온 길에 「달성」이 두 번 나오지 않는다
+    expect(JSON.stringify(wallTiles(s)).match(/달성/g)).toHaveLength(1);
   });
   it('반만 했으면 부분 진행, 하나도 없으면 미진행',()=>{
     const s=begin(only(monday(21),'practice'),'practice');toNight(s);
