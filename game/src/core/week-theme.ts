@@ -137,8 +137,9 @@ function routePlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'
       break;
     }
   });
+  // 「반응 살피기」는 일정이 아니라 수첩에서 이룬다(고를 수 있으면 언제나 가능)
   const peak=planPeak(c.id,next,R);
-  return {next,ok:!!g&&asked&&peak>=0,peak,days:planDays(s,next,R)};
+  return {next,ok:!!g&&asked&&(peak>=0||c.id==='monitor'),peak,days:planDays(s,next,R)};
 }
 const LOW=(R:Rules)=>R.hand.view?.lowBalance??1_000_000;
 /** 이번 주 예정 레슨비(월요일에는 보여 주기만 하고 받지 않는다) */

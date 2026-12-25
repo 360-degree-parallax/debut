@@ -267,7 +267,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   pairNight(st, R);
   practiceNight(st); // 화면이 밤을 거치지 않고 넘어간 날
   eveNight(st, R);
-  recordWeekGoal(st); // DEC-338 금요일의 주간 목표 결과
+  recordWeekGoal(st, R); // DEC-338 금요일의 주간 목표 결과
   if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
   runUrgent(st,R,hooks); // DEC-235 일정을 시작하지 않은 날에도 그날 것은 처리
   deliverStory(st,R);

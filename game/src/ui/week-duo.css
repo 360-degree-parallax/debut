@@ -240,18 +240,6 @@
 .wkd-split .px-face+.px-face{right:calc(8px + clamp(20px,6cqh,26px))}
 .wkd-cared{position:absolute;z-index:2;right:6px;bottom:8px;display:flex;gap:4px;--px-face:clamp(20px,6cqh,26px)}
 
-/* 사무실에 남기: 하루 시작 단추 바로 위 · 조용한 단추 */
-.wrap.app .wkd .desk-stay,.wrap.app .sun .desk-stay{flex:none;min-height:44px;padding:0 12px;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub),#1b1235e6;color:#e6dcf7;font:var(--px-w-strong) clamp(12.5px,3.6cqh,14.5px) var(--px-ui-font);letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
-.wrap.app .wkd .desk-stay{width:100%;padding:0 4px}
-.wrap.app .sun .desk-stay{font-size:14px}
-.wrap.app :is(.wkd,.sun) .desk-stay[aria-pressed=true]{color:var(--fl-mint)}
-.wkv-side.has-desk{gap:4px}
-.wrap.app .wkd .has-desk>.wkv-mission,.wkd .has-desk>.wkv-mission{display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:6px;min-height:0;height:auto;padding:0;border:0;background:none;line-height:1.25;white-space:nowrap}
-.wrap.app .wkd.wkv .has-desk>.wkd-go{height:clamp(44px,12cqh,58px)}
-.wrap.app .desk-sheet ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.wrap.app .desk-sheet li button{width:100%;min-height:64px;padding:10px 14px;display:grid;gap:3px;text-align:left}
-.wrap.app .desk-sheet li small{font-size:13px;font-weight:500;color:#d5c9ea}
-.wrap.app .desk-sheet p{margin:0;font-size:14px;line-height:1.5;color:#e6dcf5}
 
 /* 작은 폰: 「비우기」 옆의 「금요일 오전에 넣기」가 단추 끝에 닿지 않게 */
 @container wkd (max-width:760px){

@@ -219,6 +219,10 @@ export function watchLines(s:GameState,R:Rules):FanLine[]{
   return out;
 }
 
+/** 원문을 펼쳐 본 날을 이번 주에 한 번 적는다(주간 목표 「반응 살피기」). 다른 값은 바꾸지 않는다 */
+export function readOriginals(s:GameState):void{
+  if(s.studio&&s.studio.week===Math.floor(s.day/7))s.studio.watched??=s.day;
+}
 export interface FanOriginal{id:string;day:number;label:string;ver:FilmVer;lines:string[];lost:boolean}
 /** 근거 원문. 공개본마다 지금 보이는 댓글. 피드에서 밀려난 글은 남겨 둔 관찰 글만 */
 export function originals(s:GameState,srcs:readonly string[]):FanOriginal[]{

@@ -6,7 +6,7 @@ import type {StudioState} from '../core/studio';
 import {answerOffer,mondayOffer,type FanMove} from '../core/fan-plan';
 import {won} from '../core/ledger';
 import {BLOCKS} from '../core/week-blocks';
-import {compareLine,originals,watchLines} from '../core/fan-watch';
+import {compareLine,originals,readOriginals,watchLines} from '../core/fan-watch';
 import DATA from '../../data/fan-watch.json';
 import {Sheet} from './kit';
 import './fan-watch.css';
@@ -27,13 +27,13 @@ export function FanOriginals({s,srcs,close}:{s:GameState;srcs:string[];close:()=
 }
 
 /** 수첩 업무 탭: 근거가 없으면 칸 자체를 그리지 않는다 */
-export function FanWatchNotes({s}:{s:GameState}){
+export function FanWatchNotes({s,run}:{s:GameState;run?:(f:(x:GameState)=>unknown)=>void}){
   const lines=watchLines(s,R);
   const [open,setOpen]=useState<string[]|null>(null);
   if(!lines.length)return null;
   return <article class="nb-leaf fw-notes" data-leaf="fan-watch">
     <small>{T.head}</small>
-    {lines.map(l=><div key={l.id}><span>{l.text}</span><button type="button" class="px-btn" onClick={()=>setOpen(l.srcs)}>{T.open}</button></div>)}
+    {lines.map(l=><div key={l.id}><span>{l.text}</span><button type="button" class="px-btn" onClick={()=>{setOpen(l.srcs);run?.(readOriginals)}}>{T.open}</button></div>)}
     {open&&<FanOriginals s={s} srcs={open} close={()=>setOpen(null)}/>}
   </article>;
 }
@@ -50,7 +50,7 @@ export function FanWatchMonday({s,w,run,head}:{s:GameState;w:StudioState;run:(f:
   if(!offer||!offer.front&&!swap)return null;
   const answer=(a:'front'|'swap'|'keep')=>{let e='';run(x=>{e=answerOffer(x,R,a)});setError(e);if(!e){setOpen(null);setList(false)}};
   const move=open?offer[open]:null;
-  const src=<button type="button" class="fw-src" onClick={()=>setSource(true)}>{T.open}</button>;
+  const src=<button type="button" class="fw-src" onClick={()=>{setSource(true);run(readOriginals)}}>{T.open}</button>;
   const picks=<div class="fw-picks">
     {offer.front&&<button type="button" class="px-btn" onClick={()=>setOpen('front')}>{offer.frontLabel}</button>}
     {swap&&<button type="button" class="px-btn" onClick={()=>setOpen('swap')}>{T.swap}</button>}

@@ -172,33 +172,9 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules,opts
   return '';
 }
 
-// ── 사무실에 남기(DEC-340) ────────────────────────────────
-// 멤버의 일정은 그대로 두고 매니저만 보고서나 모니터링을 한다. 그래서 확정한 주의 잠금을 풀지 않고 바꾼 횟수로도 세지 않는다.
-type DeskTask=typeof DESK[number]['task'];
-/** 오늘 이미 남기로 한 일 */
-export const deskNow=(w:StudioState)=>w.jobs.flatMap(j=>j.alongside??[]).find(isDesk)?.task as DeskTask|undefined;
-function withDesk(w:StudioState,task:DeskTask|null):StudioState{
-  const d=DESK.find(x=>x.task===task);
-  return {...w,jobs:w.jobs.map((j,i)=>{
-    const rest=(j.alongside??[]).filter(x=>!isDesk(x)),side=[...rest,...(d&&!i?[{task:d.task,approach:d.approach,members:[]}]:[])];
-    const {alongside:_,...main}=j;
-    return fitMinutes(side.length?{...main,alongside:side}:main);
-  })};
-}
-/** 오늘 사무실에서 할 수 있는 일. 매니저가 따로 갈 곳이 있거나 이미 시작한 날은 빈 목록. */
-export function deskOptions(s:GameState,w:StudioState,R:Rules):DeskTask[]{
-  if(s.phase!=='morning'||w.day!==s.day||w.started===s.day||!w.jobs.length||w.jobs.some(j=>managerAway(j)||isDesk(j)||!!j.watch))return [];
-  const open=weeklyPrograms(s,R);
-  return DESK.filter(d=>open.some(p=>p.task===d.task&&p.approach===d.approach)&&!issue(s,withDesk(w,d.task),R)).map(d=>d.task);
-}
-/** 남기로 하거나(task) 그만둔다(null). 이유가 있으면 그 글을 돌려준다. */
-export function stayAtDesk(s:GameState,R:Rules,task:DeskTask|null):string{
-  const w=draft(s,R);
-  if(task?!deskOptions(s,w,R).includes(task):!deskNow(w))return '일정이 바뀌었어요. 다시 확인해 주세요.';
-  keepToday(s,w,withDesk(w,task),R);
-  return '';
-}
-/** 확정한 주의 오늘 칸을 세부만 바꿔 저장한다(사무실에 남기 · 아침 세부). 원안도 같은 모양으로 고쳐야 그 칸이 「지킨 칸」으로 남는다. */
+/** 옛 저장: 사무실에 남기로 하고 아직 시작하지 않은 날(DEC-338에서 「사무실에 남기」를 없앰). 이미 넣은 일은 그날 끝까지 그대로 돈다 */
+export const deskNow=(w:StudioState)=>w.jobs.flatMap(j=>j.alongside??[]).some(isDesk);
+/** 확정한 주의 오늘 칸을 세부만 바꿔 저장한다(아침 세부 · 오늘 활동 바꾸기). 원안도 같은 모양으로 고쳐야 그 칸이 「지킨 칸」으로 남는다. */
 export function keepToday(s:GameState,w:StudioState,next:StudioState,R:Rules):void{
   if(next.plan)for(const half of halves){
     const slot=key(s.day%7,half),was=slots(w,R)[slot],now=slots(next,R)[slot];

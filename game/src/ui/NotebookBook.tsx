@@ -66,7 +66,7 @@ export function TaskTab({ s, scene, pick, open, run }: { run?:(f:(x:GameState)=>
     <div class="nb-task">
       {!scene&&w?.rehearsed==null&&call}
       {!scene&&<Dash s={s} pick={pick} open={open}/>}
-      {!scene&&<FanWatchNotes s={s}/>}
+      {!scene&&<FanWatchNotes s={s} run={run}/>}
       {scene&&today && (
         <article class="nb-leaf" data-leaf="today" style={{ '--ink': BOOK_UI.defaultColor } as never}>
           <small>{BOOK_UI.todayTitle}</small>

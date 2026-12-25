@@ -149,7 +149,7 @@ export interface Rules {
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
   /** DEC-216 전화 카드(가안). 엔진은 call-cards.ts. */
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
-  weekDaily: { focusShare: { lead: number; rest: number }; visitWeeks: number; recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
+  weekDaily: { report: { trust: number }; focusShare: { lead: number; rest: number }; visitWeeks: number; recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** 멤버가 고른 연습(T1, 가안). 엔진은 member-practice.ts. */
   /** 아침 포토카드(DEC-338, morning-card.ts): 한 칸에 보이는 카드 수 · 한 번에 오르는 양(신뢰도 · 호감도) · 호흡 칸 · 한 사람 일주일 횟수 */
   morningCard: { cards: number; by: number; sync: number; perWeek: number };

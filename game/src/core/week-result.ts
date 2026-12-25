@@ -1,10 +1,12 @@
 // 금요일의 주간 목표 결과(DEC-338): 실제로 끝난 기록으로 달성 · 부분 진행 · 미진행을 가리고, 한 주에 한 번만 남긴다.
-// 성공 판정 · 보상은 바꾸지 않는다.
+// 성공 판정 · 목표 보상은 바꾸지 않는다. 보고서도 이때 함께 낸다.
 import type {GameState} from './model';
 import {currentMission,missionEvidence} from './mission-flow';
 import {missions,reached} from './weekly-missions';
 import {currentCard,goalOf,themeTitle,THEME_TEXT,type GoalLog} from './week-theme';
 import type {StudioState} from './studio';
+import type {Rules} from './config';
+import {applyEvent} from './events';
 
 /** 조건을 다 채우지는 못했지만 목표 쪽으로 끝낸 일이 있는가 */
 function started(w:StudioState,id:string):boolean{
@@ -22,8 +24,14 @@ export function weekResult(s:GameState):WeekResult|null{
   const state=reached(m,w)?'done':started(w,m.id)?'part':'none';
   return {id:m.id,title:c.title??themeTitle(s,m.id,c.next),state,label:THEME_TEXT.result[state],line:state==='none'?goalOf(m.id)?.done??'':missionEvidence(w).replace(/　/g,' ')};
 }
+/** 그 주의 보고서(DEC-338): 금요일 결과를 보면 낸 것으로 친다. 회사 신임이 오르고, 결재 때 「최근 보고서」로 세어진다(budget.ts recentSupport) */
+function fileReport(s:GameState,R:Rules):void{
+  if(s.day%7!==4||s.day<7||s.studio?.week!==Math.floor(s.day/7)||!s.studio.receipts.length)return;
+  applyEvent(s,{id:`d${s.day}:co_report.week`,day:s.day,minute:s.minute,kind:'week_report',deltas:[{kind:'company',key:'trust',by:R.weekDaily.report.trust}],contacts:[],memories:[]},R);
+}
 /** 금요일을 마칠 때 한 번(day.ts endDay). 같은 주를 두 번 적지 않는다. */
-export function recordWeekGoal(s:GameState):void{
+export function recordWeekGoal(s:GameState,R:Rules):void{
+  fileReport(s,R);
   if(s.day%7!==4||s.studio?.week!==Math.floor(s.day/7))return;
   const r=weekResult(s),week=s.studio.week;
   if(!r||s.goalLog?.some(x=>x.week===week))return;
