@@ -4,7 +4,7 @@
 import { MemberScreen, standing, type Standing } from './member-art';
 import { People } from './People';
 import { sides as sidesClip, stand, type Stand } from './day-arc-stand';
-import { PxCells, PxFace, dotTile, TILES } from './pixel';
+import { PxCells, PxFace, TILES } from './pixel';
 import { RunFaces } from './day-grow';
 import { HAND_DATA } from '../core/hand';
 import { slotGain } from './sun-home-view';
@@ -99,23 +99,8 @@ function taskArt(s: GameState, task: string | undefined, approach: string | null
 }
 
 // ── 바탕 그림 ────────────────────────────────────────────
-/** 점 구름 셋: [x, y, 폭(점), 높이(점), 색] */
+/** 옅은 구름 셋: [x, y, 폭, 높이, 색] */
 const CLOUDS = [[330, 14, 46, 15, '#ffcdbb'], [560, 34, 54, 16, '#d9b9ff'], [850, 64, 44, 13, '#a99bff']] as const;
-/** 해 둘레의 점 빛 · 칸 그림 아래의 점 띠(CSS 변수로 한 번만 넘김) */
-const PX_VARS = {
-  '--px-ray': dotTile(132, 132, '#ffd9a0', (x, y) => (1 - Math.hypot(x - 65.5, y - 65.5) / 66) * .7),
-  '--px-band': dotTile(8, 72, '#120c24', (_, y) => .5 * Math.sin(Math.PI * y / 72)),
-};
-const cloudCache = new Map<string, string>();
-function cloudArt(w: number, h: number, c: string): string {
-  const key = `${w}:${c}`;
-  return cloudCache.get(key) ?? cloudCache.set(key, dotTile(w, h, c, (x, y) => {
-    if (y > h * .82) return 0;
-    let d = 0;
-    for (const [a, b, r] of [[.3, .62, .26], [.52, .42, .3], [.74, .64, .22]]) d = Math.max(d, 1 - Math.hypot((x / w - a!) / r!, (y / h - b!) / (r! * 2.1)));
-    return d * 2.2;
-  })).get(key)!;
-}
 /** 별은 모양만 흩뜨림(게임 난수와 무관). */
 const STARS = Array.from({ length: 56 }, (_, i) => ({ x: 200 + (i * 263) % 700, y: 6 + (i * 71) % 114, r: .8 + (i * 7 % 15) / 10, o: .4 + (i * 11 % 6) / 10 }));
 
@@ -129,8 +114,8 @@ export function Back({ sky, stars, orb, moon, ray, white, mint, node, cuts, slan
   sky: Sky; stars?: boolean; orb: number; moon?: boolean; ray?: boolean; white: number; mint?: [number, number]; node?: { x: number; on: boolean }; cuts: number[]; slant?: number; children: ComponentChildren; men?: ComponentChildren;
 }) {
   const at = { left: px(orb), top: py(ay(orb)) };
-  return <div class={`arc-back sky-${sky}`} style={PX_VARS} aria-hidden="true">
-    {CLOUDS.map(([x, y, w, h, c]) => <i key={x} class="arc-cloud" style={{ left: px(x), top: py(y), width: px(w * 2), height: py(h * 2), backgroundImage: cloudArt(w, h, c) }} />)}
+  return <div class={`arc-back sky-${sky}`} aria-hidden="true">
+    {CLOUDS.map(([x, y, w, h, c]) => <i key={x} class="arc-cloud" style={{ left: px(x), top: py(y), width: px(w * 2), height: py(h * 2), '--cl': c } as Record<string, string>} />)}
     {stars && STARS.map((p, i) => <i key={i} class="arc-star" style={{ left: px(p.x), top: py(p.y), opacity: p.o }} />)}
     {children}
     {ray && <><div class="arc-skyclip" style={{ clipPath: SKY_CLIP }}><div class="arc-ray" style={{ '--x': px(orb), '--y': py(ay(orb)) }} /></div>

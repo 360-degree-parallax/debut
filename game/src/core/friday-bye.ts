@@ -232,9 +232,9 @@ export interface Memo { day: string; title: string; rows: { label: string; text:
 const WEEKDAY = '월화수목금토일';
 const dayWord = (d: number) => WEEKDAY[d % 7] + '요일';
 export const STAIRS = 'scene/portrait/ilshin-stairs-dusk.webp';
-/** 멤버가 크게 나오는 무대 그림(public/activity-cards) */
+/** 멤버가 크게 나오는 그림(public/activity-cards, 새 멤버 모습으로 그린 것) */
 export const STAGE_ART: Record<string, string> = {
-  T01: 'activity-cards/C13.webp', T02: 'activity-cards/A10.webp', T03: 'activity-cards/A08.webp', T20: 'activity-cards/A11.webp',
+  T01: 'activity-cards/C13.webp', T02: 'activity-cards/C04.webp', T03: 'activity-cards/A08.webp', T20: 'activity-cards/A11.webp',
 };
 
 /** 다음 주 월~일에 이미 정해진 일정만. 정해지지 않은 것은 만들지 않음 */
