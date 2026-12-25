@@ -55,7 +55,7 @@ import { render } from './text/josa';
 import { sitBackstage, closeShowcase, pickArticle, closeArticle } from './core/road';
 import { openingSocial, answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
-  returnCall, answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
+  returnCall, answerCall, chatAfterSlot, chatPulse as pulseChat, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
 import { noteCardOpen } from './core/link-status';
 import { memberMessages, resultText } from './text/lines';
@@ -67,6 +67,8 @@ import { pressOnIncident } from './core/press';
 import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } from './core/annual';
 import { takeLifeBrief } from './core/life';
 import { bondClose, bondPick } from './core/bond-scenes';
+import { closeSeenScene, pickSeen } from './core/seen';
+import { seenNight } from './core/seen-night';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import type { BudgetLevel } from './core/budget';
@@ -96,6 +98,8 @@ import { runWeekdays, nextDay, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
+/** 밤이 되면 오늘 직접 본 장면 · 방문 약속(DEC-341)을 먼저 정하고 나머지 LINK를 보냄 */
+const chatPulse = (st: GameState, rules: typeof R) => { seenNight(st, rules); pulseChat(st, rules); };
 
 export function newTestGame(seed = 20261211, ids: string[] = F.memberIds): GameState {
   const st = newGame(seed, ids, R, F);
@@ -551,6 +555,8 @@ export const act = logged({
     /** 관계 장면(B01~B18): 답 고르기 · 다 읽고 닫기(bond-scenes.ts) */
     bondPick: (st: GameState, choice: string) => bondPick(st, choice),
     bondClose: (st: GameState) => bondClose(st),
+    seenPick: (st: GameState, choice: number) => pickSeen(st, choice),
+    seenClose: (st: GameState) => closeSeenScene(st),
   },
   // ── 하루 업무 카드(DEC-078) ──
   hand: {
