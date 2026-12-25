@@ -405,6 +405,8 @@
 **첫 앨범의 선택이 다음 앨범에 무엇을 남기는가?**  
 [활동](PROJECT.md#area-3) · [경제](PROJECT.md#area-2) · [서사](PROJECT.md#area-4) · [SNS](PROJECT.md#area-5) · [아트](PROJECT.md#area-8) · [사운드](PROJECT.md#area-9) · [엔진](PROJECT.md#area-10)
 
+> 2026-12-25 · Codex · [P2 곡별 파트와 대표 구간 배치](09-handoff/album-and-rhythm/P2-parts.md) 기획 인계. 구현 전으로 제작 집계와 플레이 판정 유지. 다음 검수는 파트 합계와 발매 잠금.
+
 - [x] M4.1 일반 플레이로 곡 준비·녹음·공개·활동을 진행한다. 참여자와 실적 귀속을 대조한다.
 - [x] M4.2 원고를 보류한 뒤 PULSE와 POST에서 다시 열어 한 번만 게시한다. 취소 일정에는 후일담이 생기지 않는다.
 - [x] M4.3 첫 활동 종료 후 수익과 멤버 정산을 확인한다. 공백기에 저장하고 다시 열어도 관계와 활동 기록이 남는다.
