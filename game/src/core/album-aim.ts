@@ -4,6 +4,7 @@
 // 성적 숫자 · 의욕 · 신임 · 잔고 · 난수는 읽기만 하거나 건드리지 않는다. 「공개됐다」의 근거는 나간 영상 티저(item.published)뿐.
 import textJson from '../../data/album-aim.json';
 import type { AlbumEntry } from './album-shelf';
+import { plannedSpots, setTrackSpots } from './album-spots';
 import type { Rules } from './config';
 import type { GameState } from './model';
 import { productionCostAt } from './budget';
@@ -58,10 +59,11 @@ const teamAlbums = (st: GameState): AlbumEntry[] =>
   (st.albumShelf ?? []).filter((e) => e.kind !== 'member').sort((a, b) => a.day - b.day || a.cycle - b.cycle);
 /** before 날보다 앞선 마지막 팀 앨범 */
 const previousAlbum = (st: GameState, before: number) => teamAlbums(st).filter((e) => e.day < before).at(-1);
-/** 직전 첫 소절 담당: 직전 앨범의 공개 장면, 없으면 데뷔곡 기록. */
+/** 직전 첫 소절 담당: 직전 앨범의 공개 장면 → 그 앨범 타이틀곡의 첫 소절 → 데뷔곡 기록. */
 function lastFirstVerse(st: GameState, before: number): string | null {
-  const shown = previousAlbum(st, before)?.shown;
-  return shown?.kind === 'first' ? shown.who[0]! : st.song?.record?.firstVerse ?? null;
+  const prev = previousAlbum(st, before);
+  if (prev?.shown?.kind === 'first') return prev.shown.who[0]!;
+  return prev?.spots?.t1?.first ?? st.song?.record?.firstVerse ?? null;
 }
 
 /** 회의 시트 맨 위 줄. keep = 데뷔곡 첫 결산 메모 원문(회의에 이미 들어온 값만 읽음), scene = 직전 앨범에 공개된 장면. */
@@ -120,31 +122,45 @@ export function publishedScene(st: GameState, comeback: number): Scene | null {
   const it = teaserItem(st, comeback);
   return (it?.published && it.scene) || null;
 }
+/** 첫 소절 · 둘 장면의 사람은 타이틀곡에 정한 두 자리에서 가져옴(후렴 직전이 혼자면 둘 장면은 없음). 곡 기록이 없으면 그대로. */
+function fromTitle(st: GameState, comeback: number, s: Scene): Scene | null {
+  const sp = s.kind === 'four' ? null : plannedSpots(st, comeback, 't1');
+  return sp ? sceneOf(st, s.kind, s.kind === 'first' ? [sp.first] : sp.pre) : s;
+}
 /** 지금 담길 장면: 직접 고른 것, 안 골랐으면 회의 목표(장면인 것만). 떠난 멤버가 있으면 담지 않음. */
 export function teaserScene(st: GameState, comeback: number): Scene | null {
   const it = teaserItem(st, comeback);
   if (!it) return null;
   if (it.published) return it.scene ?? null;
   const s = it.scene !== undefined ? it.scene : planFor(st, comeback)?.aim;
-  return s && s.kind !== 'cost' && allHere(st, s.who) ? s : null;
+  return s && s.kind !== 'cost' && allHere(st, s.who) ? fromTitle(st, comeback, s) : null;
 }
-export function teaserOptions(st: GameState): AimOption[] {
+/** 티저에서 고를 수 있는 것. 타이틀곡 기록이 있으면 첫 소절 · 둘은 거기 정한 사람 그대로(who 빈 배열 = 다시 안 고름). */
+export function teaserOptions(st: GameState, comeback: number): AimOption[] {
   const ids = st.members.map((m) => m.id);
   const out: AimOption[] = [];
-  if (ids.length) out.push({ kind: 'first', label: T.teaser.first, who: ids });
+  const sp = plannedSpots(st, comeback, 't1');
+  const named = (label: string, who: string[]) => label + '　' + who.map((id) => nameOf(st, id)).join('\u00a0→\u00a0');
+  if (ids.length) out.push(sp ? { kind: 'first', label: named(T.teaser.first, [sp.first]), who: [] } : { kind: 'first', label: T.teaser.first, who: ids });
   if (ids.length >= 2) {
-    out.push({ kind: 'pair', label: T.teaser.pair, who: ids });
+    if (!sp) out.push({ kind: 'pair', label: T.teaser.pair, who: ids });
+    else if (sp.pre.length === 2) out.push({ kind: 'pair', label: named(T.teaser.pair, sp.pre), who: [] });
     out.push({ kind: 'four', label: ids.length === 4 ? T.teaser.four : T.teaser.fourAll, who: [] });
   }
   return out;
 }
-/** 티저에 담을 장면(null = 담지 않기). 나간 뒤에는 못 바꿈. */
+/** 티저에 담을 장면(null = 담지 않기). 나간 뒤에는 못 바꿈. 사람을 지정하면 타이틀곡의 두 자리도 그 사람으로 바꿈. */
 export function setTeaserScene(st: GameState, comeback: number, pick: AimPick | null): boolean {
   const it = teaserItem(st, comeback);
   if (!it || it.published) return false;
   if (!pick) { it.scene = null; return true; }
   if (pick.kind === 'cost') return false;
-  const scene = sceneOf(st, pick.kind, pick.who);
+  const sp = pick.kind === 'four' ? null : plannedSpots(st, comeback, 't1');
+  const scene = sceneOf(st, pick.kind, pick.who ?? (sp ? (pick.kind === 'first' ? [sp.first] : sp.pre) : undefined));
+  if (scene && sp) {
+    const next = scene.kind === 'first' ? { ...sp, first: scene.who[0]! } : { ...sp, pre: [...scene.who] };
+    if ((next.first !== sp.first || next.pre.join() !== sp.pre.join()) && setTrackSpots(st, comeback, 't1', next)) return false;
+  }
   if (scene) it.scene = scene;
   return !!scene;
 }
@@ -173,9 +189,12 @@ export function lockTeaserScene(st: GameState, comeback: number): string {
     if (it.scene) it.scene = null;
     return '';
   }
-  const who = s.kind === 'four' ? st.members.map((m) => m.id) : [...s.who];
-  const scene: Scene = { kind: s.kind, who, names: s.kind === 'four' ? who.map((id) => nameOf(st, id)) : [...s.names] };
-  it.scene = scene;
+  const all = st.members.map((m) => m.id);
+  const scene: Scene | null = s.kind === 'four' ? { kind: 'four', who: all, names: all.map((id) => nameOf(st, id)) }
+    : fromTitle(st, comeback, structuredClone(s));
+  // 없는 구간은 담지 않음(회의에서 둘을 골랐지만 후렴 직전이 혼자로 바뀐 경우)
+  if (it.scene !== undefined || scene) it.scene = scene;
+  if (!scene) return '';
   const entry = st.albumShelf?.find((e) => e.day === comeback && e.kind !== 'member');
   if (entry) entry.shown = structuredClone(scene);
   return shortName(scene);

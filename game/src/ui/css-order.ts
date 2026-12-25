@@ -99,6 +99,7 @@ import './store146.css';
 import './release-desk.css';
 import './record-shop.css';
 import './album-aim.css';
+import './album-spots.css';
 import './office-desk.css';
 import './shell.css';
 import './operations.css';

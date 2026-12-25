@@ -1,0 +1,19 @@
+/* #379 곡별 첫 소절 · 후렴 직전. 색 · 버튼은 「곡별 파트」 시트의 것을 그대로 씀. */
+.meet.meet .rd-parts .as-name { margin-right: auto; }
+.meet.meet .rd-parts .as-name:disabled { opacity: 1; }
+.meet.meet .rd-parts .as-name[aria-pressed='true'] { box-shadow: 0 0 0 1.5px var(--fl-mint, #bafffc); }
+.as-spots { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+.meet.meet .rd-parts .as-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; text-align: left; word-break: keep-all; }
+.meet.meet .rd-parts .as-row b { min-width: 5em; color: var(--fl-mint, #bafffc); }
+.as-row small { margin-left: auto; font-size: 14px; color: #d5c9ea; }
+.meet .dn-sheet .as-pick > p, .meet .dn-sheet .as-apply p, .meet .dn-sheet .as-talk p { margin: 0 0 6px; font-size: 16.5px; }
+.as-faces { display: flex; flex-wrap: wrap; gap: 8px; }
+.meet.meet .rd-parts .as-faces button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 92px; padding: 6px 8px; word-break: keep-all; }
+.meet.meet .rd-parts .as-faces button[aria-pressed='true'] { background: #7142ca; }
+.as-face .px-face { position: relative; display: block; width: 44px; height: 44px; }
+.as-face .px-face i, .as-face .px-face img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.as-apply { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.as-apply p { flex: 1 0 100%; text-align: right; color: var(--fl-coral, #ff8a80); }
+.as-talk { padding: 8px 12px; border-radius: 12px; background: #1b1235; }
+.meet .dn-sheet .as-talk p.as-stage { color: #d5c9ea; }
+.rk-spots { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 4px 0; }

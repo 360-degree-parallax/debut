@@ -10,6 +10,7 @@ import products from '../../data/costume-products.json';
 import type { GameState } from '../core/model';
 import { shelfInOrder, type AlbumEntry, type AlbumEntryTrack } from '../core/album-shelf';
 import { AIM_TEXT, recentLooks, shortName } from '../core/album-aim';
+import { SPOTS_TEXT } from '../core/album-spots';
 import {
   albumDays, albumKey, albumShares, borderNeeds, daysToNextRelease, markBorn, markRise, nextAlbumDay, pickDays, shopMoment, tierOf,
   type Moment, type ShopDay, type Tier,
@@ -113,6 +114,12 @@ function Face({ id, x, y, size }: { id: string; x: number; y: number; size: numb
 export function Shares({ s, track }: { s: GameState; track: AlbumEntryTrack }) {
   return <div class="rk-shares">{Object.entries(track.parts).map(([id, n]) => <span key={id}>{who(s, id)}{track.center === id ? ' ' + T.center : ''} <b>{n}%</b></span>)}</div>;
 }
+function TrackSpots({ s, a, id: track }: { s: GameState; a: AlbumEntry; id: string }) {
+  const sp = a.spots?.[track];
+  return sp ? <p class="rk-spots" data-rk-spots={track}>
+    <span>{SPOTS_TEXT.first}　{who(s, sp.first)}</span><span>{SPOTS_TEXT.pre}　{sp.pre.map((id) => who(s, id)).join(' → ')}</span>
+  </p> : null;
+}
 export function AlbumDetail({ s, a, go }: { s: GameState; a: AlbumEntry; /** 근거 앨범으로 */ go?: (key: string) => void }) {
   const looks = go ? recentLooks(s) : [];
   return <div class="rk-card">
@@ -128,7 +135,7 @@ export function AlbumDetail({ s, a, go }: { s: GameState; a: AlbumEntry; /** 근
         {l.albums.map((e) => <button type="button" class="rk-chip" key={albumKey(e)} data-look-album={albumKey(e)} aria-current={albumKey(e) === albumKey(a)} onClick={() => go!(albumKey(e))}>{e.name} · DAY {e.day + 1}</button>)}
       </div>)}
     </div>}
-    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{t.kind === 'title' ? T.title_track : fill(T.b_track, { n: i })}</b><Shares s={s} track={t} /></div>)
+    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{t.kind === 'title' ? T.title_track : fill(T.b_track, { n: i })}</b><TrackSpots s={s} a={a} id={t.id} /><Shares s={s} track={t} /></div>)
       : <p>{a.members?.map((id) => who(s, id)).join(' · ')}</p>}
   </div>;
 }

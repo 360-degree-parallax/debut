@@ -79,7 +79,7 @@ const playTo = (s: GameState, day: number) => { for (let g = 0; s.day < day && g
 
 /** 새 선택 칸과 티저 글에 붙은 장면 말만 지운 상태. 나머지는 모두 같아야 함. */
 function stripped(s: GameState, scenes: string[]) {
-  const o = JSON.parse(serialize(s), (k, v) => (['aim', 'scene', 'shown', 'aimLine'].includes(k) ? undefined : v)) as GameState;
+  const o = JSON.parse(serialize(s), (k, v) => (['aim', 'scene', 'shown', 'aimLine', 'spots'].includes(k) ? undefined : v)) as GameState;
   let text = JSON.stringify(o);
   for (const t of scenes) text = text.split(' · ' + t).join('');
   return JSON.parse(text) as GameState;
