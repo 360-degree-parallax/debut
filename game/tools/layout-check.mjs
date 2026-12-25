@@ -75,6 +75,8 @@ const clockResume = (page) => page.evaluate(() => window.__debutClock?.resume())
 const settle = async (page) => {
   const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
   await frames();
+  // 화면 이동(DEC-269): 탭 칸이 올라오는 동안 재면 자리가 어긋남 → 코드로 만든 움직임(CSS 움직임 말고)이 끝날 때까지
+  await page.waitForFunction(() => !document.getAnimations().some((a) => a.constructor === Animation && a.playState === 'running'), null, { timeout: 4000 }).catch(() => {});
   // VN 답은 불이 켜지고 250ms 뒤 적용됨(DEC-194) → 불이 꺼질 때까지 기다린 뒤 다시 한 번 그려지길 기다림
   if (await page.locator('.vn [data-lit]').count()) { await page.waitForFunction(() => !document.querySelector('.vn [data-lit]')); await frames(); }
 };
