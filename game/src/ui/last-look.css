@@ -1,7 +1,7 @@
 /* 첫 방송 「한 번 더 보기」(LastLook.tsx). 왼쪽 42% 글, 오른쪽 얼굴. 크기는 화면(.ll) 기준 cqw · cqh. 가로 전용. */
 .sd.ll { container-type: size; background: #0d0819; font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track); }
 .ll-pic { position: absolute; top: 0; max-width: none; user-select: none; pointer-events: none;
-  width: calc(132cqh * var(--ar)); height: 132cqh; left: calc(70cqw - 132cqh * var(--ar) * var(--fx));
+  width: calc(132cqh * var(--ar)); height: 132cqh; left: max(70cqw - 132cqh * var(--ar) * var(--fx), 100cqw - 132cqh * var(--ar) * var(--cut)); /* cut = 그림에서 여기까지만 보임(옆 사람이 걸리지 않게) */
   transition: left .4s ease, width .4s ease, height .4s ease; }
 /* 그림 왼쪽 끝이 어둠 밖에 걸리는 컷(얼굴이 왼쪽에 있는 그림)도 경계가 보이지 않게 */
 .ll:not(.lookReplay) .ll-pic { -webkit-mask-image: linear-gradient(90deg, #0000, #000 18%); mask-image: linear-gradient(90deg, #0000, #000 18%); }

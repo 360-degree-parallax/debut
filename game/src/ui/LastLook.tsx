@@ -12,10 +12,10 @@ import { portraitUrl } from './Face';
 const TAP_WAIT = 400;
 
 /** 엔딩에 잡은 사람의 그림. 둘이 마친 날은 준희. 표에 없으면 그 멤버 사진, 그것도 없으면 네 사람 무대. */
-export function lookArt(id: string | undefined, has: (path: string) => boolean = hasArt): { path: string; fx: number } {
+export function lookArt(id: string | undefined, has: (path: string) => boolean = hasArt): { path: string; fx: number; cut?: number } {
   const key = id === 'duo' ? 'T20' : id ?? '';
-  const row = (data.art as Record<string, { path: string; fx: number; next?: string; nextFx?: number }>)[key];
-  if (row) return row.next && has(row.next) ? { path: row.next, fx: row.nextFx ?? row.fx } : { path: row.path, fx: row.fx };
+  const row = (data.art as Record<string, { path: string; fx: number; cut?: number; next?: string; nextFx?: number }>)[key];
+  if (row) return row.next && has(row.next) ? { path: row.next, fx: row.nextFx ?? row.fx } : { path: row.path, fx: row.fx, cut: row.cut };
   const own = `roster/pixel/vn-1221/${key}.png`;
   return has(own) ? { path: own, fx: 0.5 } : data.fallback;
 }
@@ -36,7 +36,7 @@ export function LastLook({ t, step, run }: { t: ShowDay; step: LookStep; run: (f
   return (
     <div class={`sd ll ${step}`} role="dialog" aria-modal="true" aria-label={label}>
       <img class={`ll-pic${ratio < 1 ? ' tall' : ''}`} src={portraitUrl(pic.path)} alt="" draggable={false}
-        style={{ '--fx': pic.fx, '--ar': ratio } as never}
+        style={{ '--fx': pic.fx, '--cut': pic.cut ?? 9, '--ar': ratio } as never}
         onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight || 1.5)} />
       <i class="ll-side" />
       <i class="ll-floor" />
