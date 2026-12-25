@@ -28,7 +28,7 @@ import './morning-detail.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
 const T=UI.morning,CUT=535,SLANT=74,DAY='월화수목금토일';
-const PLACE={practice:'studio/day.webp',studio:'studio/record.webp',small:'scene/portrait/practice-room.webp'} as const;
+const PLACE={practice:'scene/portrait/practice-room.webp',studio:'scene/portrait/recording-booth.webp',small:'scene/portrait/practice-small.webp'} as const;
 type Place=keyof typeof PLACE;
 /** 춤이 있는 짝이 연습실, 다른 짝이 녹음실. 둘 다 춤이면 연습실 둘 */
 export const placesOf=(rooms:Room[]):Place[]=>{

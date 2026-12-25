@@ -92,6 +92,7 @@ import './week-planner.css';
 import './week-ac.css';
 import './week-blocks.css';
 import './week-duo.css';
+import './morning-detail.css';
 import './ending.css';
 import './store146.css';
 import './release-desk.css';
