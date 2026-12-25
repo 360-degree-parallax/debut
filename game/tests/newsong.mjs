@@ -47,7 +47,7 @@ try {
       const at=step=>p.locator(`[data-newsong="${step}"]`);
       await at('pick').waitFor({timeout:120000});
       const check=async name=>{
-        await p.waitForTimeout(reduced?300:2200);
+        await p.waitForTimeout(reduced?700:2200); // 새 자리의 단추는 0.35초 동안 누름을 받지 않음
         if(SHOT&&!reduced)await p.screenshot({path:`${SHOT}/${name}-${width}.png`});
         const bad=await p.evaluate(()=>{
           const out=[];
