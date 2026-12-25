@@ -91,7 +91,11 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
   const finish = () => {
     if (replay) { replay(); return; }
     const t = v.end?.go ? fwResolve(s, R, v.end.go as FwGo) : null;
-    run((x) => { if (!keep) act.tut.done(x, v.id); });
+    run((x) => {
+      if (!keep) act.tut.done(x, v.id);
+      // 장면이 끝나면서 도착한 톡이면 그 방으로 바로 간다(DEC-355)
+      if (t?.tab === 'chat' && !t.room) t.room = fwResolve(x, R, v.end!.go as FwGo).room;
+    });
     onEnd?.();
     if (t && go) go(t);
   };

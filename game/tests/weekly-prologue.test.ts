@@ -167,7 +167,16 @@ it.each(['yes','no'] as const)('두 번째 월요일 인수인계와 첫 연습 
  expect(log).toContain(answer==='yes'?'저는 세 개면 돼요.':'저 그 바로 뒤에 나오거든요.');
  expect(log).toContain('잘 나온 데 적어 놓는 거요.');
  s.phase='night';
- expect(tutPick(s,R,'night')?.id).toBe('w02.office');
+ const office=tutPick(s,R,'night')!;
+ expect(office.id).toBe('w02.office');
+ // 단톡은 이야기 화면으로 뜨지 않고 LINK에 안 읽은 톡으로 온다(DEC-355)
+ expect(office.end).toEqual({go:'group',label:'LINK 열기'});
+ expect(act.tut.done(s,'w02.office')).toBe(true);
+ expect(tutPick(s,R,'night')).toBeNull();
+ const talk=s.chat!.threads.filter(t=>t.id==='intro:w02.link');
+ expect(talk).toHaveLength(1);
+ expect(talk[0]).toMatchObject({room:'group',read:false});
+ expect(talk[0]!.lines.at(-1)!.text).toContain('진짜 일어나기');
 });
 
 it('자동 진행으로 월요일을 넘겨도 촬영 전에 태건에게 답할 수 있다',()=>{
