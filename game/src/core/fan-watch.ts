@@ -3,6 +3,8 @@
 import DATA from '../../data/fan-watch.json';
 import type {FanNote,FanSource,FanWatch,FeedPost,FilmVer,GameState} from './model';
 import type {Rules} from './config';
+import {publicName} from './pulseStories';
+import {render} from '../text/josa';
 
 export type Segment=typeof DATA.segments[number];
 export const SEGMENTS:readonly Segment[]=DATA.segments;
@@ -167,4 +169,70 @@ export function moves(obs:readonly Obs[]){
     if(from&&!out.some(x=>x.account===o.account&&x.to===o.target.id))out.push({account:o.account,from:from.target.id,to:o.target.id,obs:o});
   }
   return out;
+}
+
+// ── F2 · F3 수첩 「반응 살피기」: 근거가 있는 것만 최대 두 줄 ─────
+const L=DATA.ui.lines;
+const say=(t:string,v:Record<string,string|number>)=>render(t,Object.fromEntries(Object.entries(v).map(([k,x])=>[k,String(x)])))??'';
+/** 성을 뗀 이름(준희) */
+export const given=(s:GameState,id:string)=>{const n=s.members.find(m=>m.id===id)?.name??'';return n.length===3?n.slice(1):n};
+/** 근거가 본 버전에 따라 달라지는 구간 이름 */
+export function whatOf(obs:readonly Obs[]){
+  const seg=segmentOf(obs[0]!.seg)!,vers=new Set(obs.map(o=>o.ver));
+  return vers.size>1?seg.what.both:seg.what[obs[0]!.ver];
+}
+/** 「더 보여 주기」의 근거가 될 수 있는 것: 비판 · 정정은 원문에는 남고 추천에는 안 씀 */
+export const supports=(o:Obs)=>o.kind!=='critic'&&o.kind!=='correction';
+/** 그 구간에서 앞에 세울 멤버를 짚었나(짝 관찰 포함) */
+export const aboutFront=(o:Obs)=>targetIds(o.target).includes(segmentOf(o.seg)?.front??'');
+/** 원본 하나의 같은 구간을 두 계정이 짚음 = 한 번 해 볼 수 있음 */
+export function experiments(obs:readonly Obs[],R:Rules):Obs[][]{
+  const by=new Map<string,Obs[]>();
+  for(const o of obs)if(supports(o)&&aboutFront(o))by.set(o.src+'|'+o.seg,[...(by.get(o.src+'|'+o.seg)??[]),o]);
+  return [...by.values()].filter(x=>tally(x).accounts>=R.fanWatch.experimentAccounts);
+}
+export const repeats=(obs:readonly Obs[],R:Rules)=>groups(obs.filter(supports)).filter(x=>levelOf(x,R)==='repeat');
+
+export interface FanLine{id:string;text:string;srcs:string[]}
+const srcsOf=(x:readonly Obs[])=>[...new Set(x.map(o=>o.src))];
+export function watchLines(s:GameState,R:Rules):FanLine[]{
+  if(!watchOn(s,R))return [];
+  const obs=fresh(watchOf(s),R,s.day),out:FanLine[]=[],used=new Set<string>();
+  const nick=(id:string)=>publicName(s,id)?.nick??'';
+  const push=(subject:string,x:readonly Obs[],text:string)=>{
+    if(used.has(subject)||out.length>=R.fanWatch.lines)return;
+    used.add(subject);out.push({id:subject,text,srcs:srcsOf(x)});
+  };
+  const latest=(a:readonly Obs[],b:readonly Obs[])=>Math.max(...b.map(seenAt))-Math.max(...a.map(seenAt));
+  for(const x of repeats(obs,R).sort(latest))push(x[0]!.seg,x,say(L.repeat,{n:tally(x).sources,대상:whatOf(x)}));
+  for(const x of experiments(obs,R).sort(latest))push(x[0]!.seg,x,say(tally(x).accounts>2?L.many:L.two,{n:(watchOf(s).sources.find(y=>y.id===x[0]!.src)?.day??0)+1,대상:whatOf(x)}));
+  for(const m of moves(obs))push(m.obs.seg,[m.obs],say(L.moved,{닉:nick(m.account),이름A:given(s,m.from),이름B:given(s,m.to)}));
+  for(const x of groups(obs).filter(x=>levelOf(x,R)==='again').sort(latest))push(x[0]!.seg,x,say(L.again,{닉:nick(x[0]!.account!),n:tally(x).sources,대상:whatOf(x)}));
+  for(const o of [...obs].sort((a,b)=>seenAt(b)-seenAt(a))){
+    const ids=targetIds(o.target);
+    const text=o.target.kind==='unknown'?segmentOf(o.seg)?.unknown??'':
+      o.target.kind==='pair'?say(L.pair,{이름A:given(s,ids[0]!),이름B:given(s,ids[1]!)}):
+      o.target.kind==='member'?say(o.kind==='question'?L.asked:L.seen,{이름:given(s,ids[0]!)}):'';
+    // 한 대상은 한 줄. 이름 미상 질문은 따로
+    if(text)push(o.target.kind==='unknown'?o.seg+':?':o.seg,[o],text);
+  }
+  return out;
+}
+
+export interface FanOriginal{id:string;day:number;label:string;ver:FilmVer;lines:string[];lost:boolean}
+/** 근거 원문. 공개본마다 지금 보이는 댓글. 피드에서 밀려난 글은 남겨 둔 관찰 글만 */
+export function originals(s:GameState,srcs:readonly string[]):FanOriginal[]{
+  const fw=watchOf(s),now=s.day*DAY+s.minute;
+  return fw.sources.filter(x=>!x.gone&&srcs.includes(x.id)).sort((a,b)=>a.day-b.day).flatMap(x=>x.posts.map(p=>{
+    const post=s.feed?.posts.find(y=>y.id===p.id);
+    const lines=post?post.lines.filter((_,i)=>(post.replyAt?.[i]??post.at)<=now)
+      :fw.obs.filter(o=>o.post===p.id).map(o=>(publicName(s,o.account??'')?.nick??'')+'　'+o.text);
+    return {id:p.id,day:x.day,ver:p.ver,label:filmLabel(x.seg,p.ver),lines,lost:!post};
+  }));
+}
+/** 「이전과 달라진 점」: 원본이 둘 이상이면 어느 거리였는지 */
+export function compareLine(list:readonly FanOriginal[]){
+  const a=list.at(-2),b=list.at(-1);
+  if(!a||!b||a.day===b.day)return '';
+  return say(a.ver===b.ver?DATA.ui.same:DATA.ui.compare,{전:DATA.ui.ver[a.ver],후:DATA.ui.ver[b.ver]});
 }

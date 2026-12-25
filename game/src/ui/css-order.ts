@@ -167,4 +167,5 @@ import './day-px.css';
 import './pulse/pulse-px.css';
 import './month-px.css';
 import './report-wall.css';
+import './fan-watch.css';
 import './px-btn.css';

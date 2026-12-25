@@ -1,0 +1,17 @@
+/* 팬 관찰(F2 · F5): 가로 전용. 판은 1px 선 한 겹 · 모서리 6px, 단추는 px-btn 밑줄, 누르는 곳 44px */
+.fw-notes>div{display:flex;align-items:center;gap:10px;min-width:0}
+.fw-notes>div>span{flex:1 1 0;min-width:0;word-break:keep-all;line-height:1.4}
+.fw-notes button,.fw-sheet button{flex:none;min-height:44px;padding:0 14px;font-family:var(--px-ui-font);font-size:14px;cursor:pointer}
+.ds-sheet.fw-sheet:not(.pf42){inset:0;width:min(640px,calc(100% - 24px));height:fit-content;max-height:calc(100% - 16px);margin:auto;padding:10px 16px 14px;
+  overflow:auto;background:#150d2af7;color:#f3eeff;border:1px solid var(--t-line-strong);border-radius:6px;font-family:var(--px-ui-font);text-align:left}
+.fw-sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fw-sheet header b{font-size:16px}
+.fw-sheet p{margin:4px 0;font-size:14px;line-height:1.45;word-break:keep-all}
+.fw-sheet .fw-diff{color:#9ff0d8}
+.fw-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;margin-top:4px}
+.fw-cols article{min-width:0}
+.fw-cols small{display:block;padding-bottom:5px;border-bottom:1px solid #8570c455;color:#c9bce8;font-size:12.5px}
+.fw-cols ul{list-style:none;margin:0;padding:0}
+.fw-cols li{display:block;padding:6px 0;font-size:13.5px;line-height:1.45;word-break:keep-all}
+.fw-cols li b{margin-right:8px;color:#c9a8ff}
+.fw-sheet .fw-lost{color:#c9bce8;font-size:12.5px}

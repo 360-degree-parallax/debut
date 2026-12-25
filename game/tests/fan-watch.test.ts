@@ -2,7 +2,7 @@
 import {expect,it} from 'vitest';
 import {act,R} from '../src/game';
 import {feedRelease,moments,officialPreview,visibleLines} from '../src/core/feed';
-import {watchOf,withdraw,emptyWatch,record,correct,fresh,tally,levelOf,groups,moves} from '../src/core/fan-watch';
+import {watchOf,withdraw,emptyWatch,record,correct,fresh,tally,levelOf,groups,moves,watchLines,originals,compareLine,repeats} from '../src/core/fan-watch';
 import {serialize,deserialize} from '../src/core/save';
 import {SAVE_VERSION,type FanObs,type FanReason} from '../src/core/model';
 import {debuted,shoot} from './fan-watch-fixture';
@@ -186,4 +186,60 @@ it('F1 팬덤 · 인기 · 여론은 단체 사진을 올렸을 때와 같다(�
   publish(b,'full');
   expect([b.group,b.company,b.members,b.rng]).toEqual([a.group,a.company,a.members,a.rng]);
   expect(b.feed!.posts.at(-1)!.likes).toBe(a.feed!.posts.at(-1)!.likes);
+});
+
+it('F2 수첩은 근거가 있을 때만 최대 두 줄. 이름을 묻는 글 하나는 이름을 넣지 않는다',()=>{
+  const s=debuted();shoot(s);
+  expect(watchLines(s,R)).toEqual([]);
+  s.feed!.fans.find(f=>f.id==='fan_all')!.stage='quiet';
+  s.feed!.fans.find(f=>f.id==='fan_edit')!.stage='quiet';
+  publish(s,'full');
+  expect(watchLines(s,R).map(l=>l.text)).toEqual(['이 구간에서 빠지는 사람을 묻는 글이 있어요.']);
+});
+
+it('F2 두 계정 → 여러 공개물 반복. 한 계정의 반복은 전체 여론으로 넓히지 않는다',()=>{
+  const s=debuted();shoot(s);publish(s,'full');
+  expect(watchLines(s,R).map(l=>l.text)).toEqual(['DAY '+(s.day+1)+' 영상에서 준희가 자리를 비키는 부분을 두 계정이 짚었어요.']);
+  s.day+=2;shoot(s);publish(s,'full');
+  const lines=watchLines(s,R);
+  expect(lines.map(l=>l.text)).toEqual(['영상 2개에서 준희가 자리를 비키는 부분을 다시 찾았어요.']);
+  expect(originals(s,lines[0]!.srcs).map(o=>o.ver)).toEqual(['full','full']);
+  expect(compareLine(originals(s,lines[0]!.srcs))).toBe('두 번 다 전신 공개본이에요.');
+
+  const one=debuted();
+  one.feed!.fans.find(f=>f.id==='fan_light')!.stage='quiet';
+  shoot(one);publish(one,'full');one.day+=2;shoot(one);publish(one,'full');
+  expect(watchLines(one,R).map(l=>l.text)).toEqual(['새벽한시가 영상 2개에서 준희가 자리를 비키는 부분을 짚었어요.']);
+});
+
+it('F2 비공개로 바뀌면 그 원본의 줄은 빠지고, 밀려난 글의 원문은 남긴 댓글로 보인다',()=>{
+  const s=debuted();shoot(s);publish(s,'full');
+  s.feed!.posts=[];
+  const srcs=watchLines(s,R)[0]!.srcs;
+  expect(originals(s,srcs)[0]).toMatchObject({lost:true});
+  expect(originals(s,srcs)[0]!.lines).toHaveLength(2);
+  withdraw(s,srcs[0]!,'private');
+  expect(watchLines(s,R)).toEqual([]);
+  expect(originals(s,srcs)).toEqual([]);
+});
+
+it('F3 같은 화면에 선 것만으로는 조합이 없고, 둘 사이 행동을 짚은 방향을 남긴다',()=>{
+  const full=debuted();shoot(full);publish(full,'full');
+  expect(watchOf(full).obs.filter(o=>o.target.kind==='pair')).toEqual([]);
+  const close=debuted();shoot(close);publish(close,'close');
+  const pair=watchOf(close).obs.filter(o=>o.target.kind==='pair');
+  expect(pair.map(o=>[o.target.id,o.from,o.to,o.reason])).toEqual([['T03|T20','T03','T20','relation']]);
+  expect(close.duoSync).toEqual(debuted().duoSync);
+  expect(close.rel).toEqual(debuted().rel);
+});
+
+it('F3 여섯 짝 모두 같은 집계를 탄다',()=>{
+  const ids=['T01','T02','T03','T20'];
+  const pairs=ids.flatMap((a,i)=>ids.slice(i+1).map(b=>a+'|'+b));
+  expect(pairs).toHaveLength(6);
+  for(const id of pairs){
+    const fw=emptyWatch(),o=(who:string,src:string,day:number):FanObs=>({...obs(who,src,day),id:who+src+id,target:{kind:'pair',id},reason:'relation'});
+    record(fw,o('A','X',1));record(fw,o('B','X',1));record(fw,o('A','Y',2));
+    expect(repeats(fw.obs,R).map(x=>x[0]!.target.id)).toEqual([id]);
+  }
 });
