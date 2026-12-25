@@ -20,7 +20,7 @@ import './masked.css';
 type Run = (f: (x: GameState) => unknown) => void;
 type Masked = Extract<AnnualScene, { s: unknown }>;
 const M = BIG.masked;
-const STAGE = 'art/story/rival_debut.webp';
+const STAGE = 'scene/portrait/backstage.webp';
 const name = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? '';
 
 export function MaskedScene({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
