@@ -92,7 +92,7 @@
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{border-top:2px dotted #4a3b7c;padding:8px 0 0;gap:6px}
 .wrap.app .lkx-answers>small{font-size:13px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row,.lkx-answer-row.stack){flex-direction:column;flex-wrap:nowrap;align-items:flex-end;gap:6px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.lkx-answer-row.stack .lk-chip,.chat-opts>.chat-opt){position:relative;width:auto;max-width:100%;min-width:min(240px,100%);min-height:44px;padding:7px 36px 7px 16px;border:2px solid #8f7bb8;border-radius:4px;background:#160e2e;color:#fff;font-size:16px;font-weight:var(--px-w-text);line-height:1.35;text-align:left;box-shadow:none}
+.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.lkx-answer-row.stack .lk-chip,.chat-opts>.chat-opt){position:relative;width:auto;max-width:100%;min-width:min(240px,100%);min-height:44px;padding:7px 36px 7px 16px;border:var(--panel-line) solid #8f7bb8;border-radius:var(--panel-r);background:#160e2e;color:#fff;font-size:16px;font-weight:var(--px-w-text);line-height:1.35;text-align:left;box-shadow:none}
 .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.chat-opts>.chat-opt):not(:disabled):is(:hover,:focus-visible,:active){border-color:#bafffc;background:var(--mc-deep,#5436aa);box-shadow:none;scale:1}
 .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.chat-opts>.chat-opt):not(:disabled):is(:hover,:focus-visible,:active)::after{content:'';position:absolute;right:12px;top:50%;width:10px;height:14px;margin-top:-7px;background:#bafffc;clip-path:polygon(0 0,100% 50%,0 100%)}
 .wrap.app .lkx .chat-opts>.chat-opt{align-self:flex-end}

@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-24 · Claude · 판 테두리를 매끈한 선으로, 화면 오류 수정 ([DEC-315 · 316](06-decisions/decision-log.md), [#365](https://github.com/360-degree-parallax/debut/pull/365), 병합되면 적용) · 영향 M1~M5의 주간 일정 · POST · PULSE · LINK · TEAM 관계 · 나와 회사 · 설정 화면. 겉모습만 바뀌고 규칙 · 저장은 그대로라 판정과 합계 유지. 다음 검수는 주소창이 남은 가로 실기기에서 칸별 편집 머리 줄과 아래 탭.
+
 2026-12-24 · Claude · `scene-art-270` · 새 그림 270장 반영([DEC-314](06-decisions/decision-log.md), 2026-12-25 배포) · 영향 M1~M5의 이야기 · PULSE · LINK · 일정 · 주말 화면. 진행 · 저장은 그대로이고 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 얼굴 자리와 글자 읽힘.
 
 2026-12-24 · Claude · `group-art-plan` · 여러 명 장면 그림 제작 예정([DEC-312](06-decisions/decision-log.md)) · 게임 화면은 바뀌지 않아 영향 구간 없음, 판정과 합계 유지. 다음 검수는 그림을 넣은 뒤 이야기 · 결과 · 일정 카드 화면.

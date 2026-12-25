@@ -34,7 +34,7 @@ const CENTER: Pt = { x: 50, y: 49 };
 /** 네 명: 왼쪽 위부터 시계 방향(시안). 그 밖의 인원은 둘레에 고르게. */
 function spots(n: number): Pt[] {
   if (n === 4) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 84, y: 76 }, { x: 16, y: 76 }];
-  if (n === 3) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 50, y: 78 }];
+  if (n === 3) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 50, y: 81 }]; // 아래 얼굴과 「나」 사이에 이름표 한 칸이 들어가게
   return Array.from({ length: n }, (_, i) => {
     const a = ((-90 + (360 * i) / n) * Math.PI) / 180;
     return { x: 50 + 36 * Math.cos(a), y: 48 + 34 * Math.sin(a) };
@@ -45,17 +45,17 @@ function shape(e: MapEdge, ids: string[], p: Pt[]): { d: string; chip: Pt } {
   const at = e.members.map((id) => ids.indexOf(id)).sort((a, b) => a - b);
   if (e.kind === 'mgr') {
     const q = p[at[0]!]!;
-    const t = q.x === CENTER.x ? 0.45 : q.y < CENTER.y ? 0.5 : 0.55;
+    const t = q.x === CENTER.x ? 0.47 : q.y < CENTER.y ? 0.5 : 0.6;
     return { d: `M${CENTER.x} ${CENTER.y}L${q.x} ${q.y}`, chip: { x: CENTER.x + (q.x - CENTER.x) * t, y: CENTER.y + (q.y - CENTER.y) * t } };
   }
   const a = p[at[0]!]!, b = p[at[1]!]!;
   if (ids.length === 4 && at[1]! - at[0]! === 2) {
     const c = { x: at[0] === 0 ? 36 : 64, y: 86 };
-    // 이름 칩은 위쪽 끝에서 3할 자리: 매니저 선 칩 두 줄 사이라 겹치지 않음
-    const u = 0.34;
+    // 이름 칩은 위쪽 끝에서 3할 자리: 매니저 선 칩 두 줄의 한가운데라 어느 쪽에도 붙지 않음
+    const u = 0.31;
     return { d: `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`, chip: { x: a.x * (1 - u) ** 2 + c.x * 2 * u * (1 - u) + b.x * u * u, y: a.y * (1 - u) ** 2 + c.y * 2 * u * (1 - u) + b.y * u * u } };
   }
-  return { d: `M${a.x} ${a.y}L${b.x} ${b.y}`, chip: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  return { d: `M${a.x} ${a.y}L${b.x} ${b.y}`, chip: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - (ids.length === 4 && a.x === b.x ? 4 : 0) } }; // 세로 선 칩은 조금 위: 휜 선의 칩과 나란히 붙지 않게
 }
 
 export function TeamRelMap({ s, nav, openCompany }: { s: GameState; nav: TeamNav; openCompany: () => void }) {
