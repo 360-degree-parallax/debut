@@ -23,6 +23,8 @@ export interface ReturnLoopRules {
   fastReplyHours: number;
   fastBonusChemi: number;
   tutorialDays: number;
+  /** DEC-310 이 시간 넘게 비우고 열었을 때 온 연락을 첫 화면으로(가안) */
+  awayHours: number;
 }
 
 export interface Slot { text: string; _todo?: string }

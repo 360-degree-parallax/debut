@@ -1,0 +1,37 @@
+/* 며칠 만에 돌아왔을 때(DEC-310). 시안 back-3. 가로 화면 · 어두운 면 · px-btn.css 값 */
+.rt-back { position: fixed; inset: 0; overflow: hidden; margin: 0; padding: 0; background: #1a1138; color: #fff; font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track); word-break: keep-all; text-align: left; }
+.rt-art { position: absolute; left: 0; top: 0; bottom: 0; width: 67.5%; }
+/* 오른쪽 옅어짐이 맨 위 — 그림 칸 끝이 바탕색과 같아야 이음새가 안 보임 */
+.rt-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #1a113800 74%, #1a1138), linear-gradient(0deg, #120c24 6%, #120c2400 42%); }
+.rt-who { position: absolute; left: max(3vw, env(safe-area-inset-left)); bottom: max(6dvh, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 2px; text-shadow: var(--px-ui-shadow); }
+.rt-who b { font-size: clamp(20px, 6dvh, 27px); font-weight: var(--px-w-strong); }
+.rt-who span { font-size: clamp(14px, 4dvh, 18px); }
+.rt-who .rt-gain b { font-size: inherit; color: var(--fl-mint); }
+.rt-side { position: absolute; left: 65%; right: max(3vw, env(safe-area-inset-right)); top: max(3dvh, env(safe-area-inset-top)); bottom: max(3dvh, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: clamp(5px, 2dvh, 10px); }
+.rt-talk { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(5px, 1.6dvh, 8px); padding-top: clamp(0px, calc(40dvh - 156px), 22px); }
+.rt-talk > * { flex: none; }
+.rt-talk small { font-size: clamp(13px, 3.5dvh, 16px); color: #d5c9ea; }
+.rt-talk p { max-width: 92%; margin: 0; padding: clamp(6px, 2dvh, 11px) 14px; font-size: clamp(14px, 3.9dvh, 18px); line-height: 1.45; border-radius: 4px 16px 16px 16px; background: linear-gradient(90deg, #4a3590, #382869); }
+.rt-talk p.me { align-self: flex-end; border-radius: 16px 4px 16px 16px; background: linear-gradient(90deg, #8a50f0, #5a30b8); }
+.rt-options { flex: none; display: flex; flex-direction: column; gap: clamp(3px, 1.4dvh, 8px); max-height: 46%; overflow-y: auto; }
+.rt-back button { flex: none; min-height: 44px; margin: 0; border: 0; border-radius: 0; box-shadow: none; color: #fff; font: var(--px-w-text) clamp(14px, 3.9dvh, 18px)/1.3 var(--px-ui-font); letter-spacing: var(--px-track); cursor: pointer; word-break: keep-all; }
+.rt-back button.rt-opt { min-height: max(44px, 11dvh); padding: 6px 16px; text-align: left; background: var(--px-opt-bg); }
+.rt-back button.rt-opt:is(:hover, :active) { background: var(--px-opt-on); font-weight: var(--px-w-strong); }
+.rt-back button.rt-later { align-self: flex-end; min-width: 150px; padding: 0 16px; background: var(--px-btn-sub); color: #e6dcf7; }
+.rt-back button.rt-go { min-height: max(46px, 11dvh); background: var(--px-btn-main); font-weight: var(--px-w-strong); }
+.rt-back button.rt-go:active { background: var(--px-btn-press); }
+.rt-back button:focus-visible { outline: 2px solid #c9b2ff; outline-offset: -2px; }
+.rt-next { flex: none; display: flex; flex-direction: column; }
+.rt-next b { font-size: clamp(15px, 4dvh, 18px); font-weight: var(--px-w-strong); }
+.rt-next span { font-size: clamp(13px, 3.5dvh, 16px); color: #d5c9ea; }
+@media (max-height: 340px) {
+  .rt-side { left: 56%; gap: 3px; top: max(6px, env(safe-area-inset-top)); bottom: max(6px, env(safe-area-inset-bottom)); }
+  .rt-talk { padding-top: 0; gap: 3px; }
+  .rt-talk p { max-width: 96%; padding: 4px 11px; line-height: 1.3; }
+  .rt-options { gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rt-talk p[data-new] { animation: rt-in .3s ease-out both; animation-delay: calc(var(--i) * .5s); }
+  .rt-gain { animation: rt-in .5s ease-out .8s both; }
+}
+@keyframes rt-in { from { opacity: 0; transform: translateY(8px); } }

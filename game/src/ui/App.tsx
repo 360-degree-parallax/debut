@@ -89,7 +89,8 @@ import { LINK_ROOM_EVENT, askWeekPick, menuItems, requestShell, type MenuId } fr
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
 import { followBadge } from './badges';
-import { useRealtimeDm } from './rt-store';
+import { useRealtimeDm, rtReturn } from './rt-store';
+import { ReturnTalk } from './ReturnTalk';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
@@ -202,7 +203,10 @@ class Keep extends Component<{ active: boolean; kind?: string; children?: Compon
 export function App() {
   const [store] = useState(() => saveStore());
   const [initial] = useState(() => store.read(g => DEV || !closedFlowError(g, R)));
+  // DEC-310: 오래 비운 사이 온 연락이 있으면 게임을 그리기 전에 그 화면 먼저(일정 · 장면은 그동안 시작하지 않음)
+  const [back, setBack] = useState(() => { const x = initial.state && rtReturn(initial.state); if (x) store.write(initial.state!); return x || null; });
   if (initial.note === blocked) return <Broken store={store} />;
+  if (back) return <ReturnTalk s={initial.state!} thread={back.thread} at={back.at} save={() => store.write(initial.state!)} done={() => setBack(null)} />;
   return <Game store={store} initial={initial} />;
 }
 
