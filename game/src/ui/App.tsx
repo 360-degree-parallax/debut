@@ -37,7 +37,8 @@ import { Component, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { queueMinutes } from '../core/day';
 import { pressHint } from '../core/press';
-import { dayHeld, dayStop, dueOf, incidentDef, optionOpen } from '../core/incidents';
+import { dayHeld, dayStop, dueOf, incidentDef, optionOpen, type SceneLine } from '../core/incidents';
+import { optionBlock } from '../core/shoot-partner';
 import { optionHint } from '../core/hint';
 import { Fx } from './Fx';
 import { bgmSituation, situationOf } from './bgm';
@@ -89,7 +90,8 @@ import { LINK_ROOM_EVENT, askWeekPick, menuItems, requestShell, type MenuId } fr
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
 import { followBadge } from './badges';
-import { useRealtimeDm } from './rt-store';
+import { useRealtimeDm, rtReturn } from './rt-store';
+import { ReturnTalk } from './ReturnTalk';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
@@ -202,7 +204,10 @@ class Keep extends Component<{ active: boolean; kind?: string; children?: Compon
 export function App() {
   const [store] = useState(() => saveStore());
   const [initial] = useState(() => store.read(g => DEV || !closedFlowError(g, R)));
+  // DEC-310: 오래 비운 사이 온 연락이 있으면 게임을 그리기 전에 그 화면 먼저(일정 · 장면은 그동안 시작하지 않음)
+  const [back, setBack] = useState(() => { const x = initial.state && rtReturn(initial.state); if (x) store.write(initial.state!); return x || null; });
   if (initial.note === blocked) return <Broken store={store} />;
+  if (back) return <ReturnTalk s={initial.state!} thread={back.thread} at={back.at} save={() => store.write(initial.state!)} done={() => setBack(null)} />;
   return <Game store={store} initial={initial} />;
 }
 
@@ -597,7 +602,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <main class="tabbed">
         {talk && <IncidentTalk key={talk.uid} s={s} inc={talk} choose={(i, o) => { setPlace(i.uid); choose(i, o); }} close={endTalk}
           goRoom={chatLocked ? undefined : (room) => goFw({ tab: 'chat', room, focus: null })} />}
-        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => setDesk(id)} /></Keep>}
+        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk && !anyModal} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => setDesk(id)} /></Keep>}
         {(!pulseGate || tab === 'mail' || placeTab === 'pulse') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
@@ -671,9 +676,12 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
   const m = s.inbox.find((x) => x.incident === inc.uid);
   const who = s.members.find((x) => x.id === inc.members[0]);
   const reply = replyOf(s, inc), card = cardOf(s, inc);
-  const lines: VnLine[] = [{ who: '', text: m?.text ?? def.title }];
+  const said = (xs: SceneLine[] = []): VnLine[] => xs.map((l) => ({ who: l.who, name: l.name ?? s.members.find((x) => x.id === l.who)?.name ?? '', text: l.text }));
+  const picked = done ? def.options.find((o) => o.id === inc.chosen)?.after : undefined;
+  const cast = [...new Set([who?.id, ...[...(def.scene ?? []), ...def.options.flatMap((o) => o.after ?? [])].map((l) => l.who)])].filter((id): id is string => s.members.some((x) => x.id === id));
+  const lines: VnLine[] = [{ who: '', text: m?.text ?? def.title }, ...said(def.scene)];
   if (done) {
-    lines.push({ who: 'manager', name: '', text: answerLabel(inc) });
+    lines.push({ who: 'manager', name: '', text: answerLabel(inc) }, ...said(picked));
     if (reply && who) lines.push({ who: who.id, name: who.name, text: reply.text });
     const rel = (card?.rel ?? []).map((d) => ({ ...d, name: given(s.members.find((x) => x.id === d.id)?.name ?? '') }));
     if (rel.length) lines.push({ who: '', text: '', kind: 'result', rel });
@@ -682,9 +690,9 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
   }
   return <VnStage state={s} label={def.title} chapter={def.title} modal="wide" bg={PRACTICE_BG}
     attrs={{ 'data-inc-place': '', 'data-inc-done': inc.status }}
-    cast={who ? [{ id: who.id, kind: 'member' }] : []} lines={lines} onFinish={done ? close : undefined}
+    cast={cast.map((id) => ({ id, kind: 'member' as const }))} lines={lines} onFinish={done ? close : undefined}
     choices={done ? undefined : <ol class="choices fw-acts" aria-label="고르기">
-      {def.options.map((o) => { const note = optionNote(s, inc, o); return <li key={o.id}>
+      {def.options.filter((o) => !optionBlock(s, o, R)?.hide).map((o) => { const note = optionNote(s, inc, o); return <li key={o.id}>
         <button class="choice k-go fw-go opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>
           <span class="c-body"><span class="c-label">{o.label}</span>{note && <span class="c-sub">{note}</span>}</span></button></li>; })}
     </ol>} />;

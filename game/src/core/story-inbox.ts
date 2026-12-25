@@ -66,8 +66,8 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
     return {...v,lines:l.slice(-2)};
   }
   if(s.day===10&&id==='w02.link'){
-    chat(id,'group',l.slice(0,-3));
-    return {...v,lines:l.slice(-3)};
+    chat(id,'group',l);
+    return v;
   }
   if(s.day===14&&id==='d3.files'&&l.length>95){
     notes('footage','촬영 파일 · 개인 영상','표승재가 보낸 파일에서 네 명이 전부 나오는 구간 찾기. 찍는 애도 포함해서.',l.slice(6,94));

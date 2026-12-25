@@ -241,12 +241,6 @@ main.tabbed .pane-chat.chat:has(.chat-top) {padding-top:0;gap:0}
 .night-typing .txt {letter-spacing:3px;font-weight:700;color:var(--t-text-2)}
 
 /* 첫 개인톡: 입력 중 표시는 짧게, 답이 뜨면 진행 버튼을 내린다. */
-.chat .bub.night-dots {display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:40px;min-height:28px}
-.night-dots i {width:4px;height:4px;border-radius:50%;background:currentColor;animation:first-link-dot .75s ease-in-out infinite alternate}
-.night-dots i:nth-child(2){animation-delay:.10s}
-.night-dots i:nth-child(3){animation-delay:.20s}
-@keyframes first-link-dot {from{opacity:.45}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.night-dots i{animation:none}}
-.chat.chat-in[data-scene="d1.dm"] .night-auto-controls {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+.chat.chat-in[data-scene] .night-auto-controls {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
 .night-auto-controls small {color:var(--t-text-2)}
 .chat .night-auto-controls .chat-opt {width:auto;min-height:44px;padding-inline:12px}

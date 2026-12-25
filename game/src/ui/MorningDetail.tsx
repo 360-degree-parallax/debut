@@ -7,6 +7,8 @@ import {draft,participants} from '../core/studio';
 import {lights} from '../core/day-flow';
 import {FOCI,FOCUS_LABEL,type Focus} from '../core/week-blocks';
 import {dayDetail,roomsOf,rowLabel,setLesson,setPair,setSolo,setWay,soloRows,visitRooms,type HalfDetail,type Room} from '../core/morning-detail';
+import {PAIR_TEXT,memoOf,pairMorning,setPairWay} from '../core/pair-practice';
+import {pairKey} from '../core/model';
 import {promiseDay,SEEN} from '../core/seen';
 import {morningPromise,type MorningPromise} from '../core/seen-night';
 import {timetable,type Half} from '../core/week-grid';
@@ -53,12 +55,12 @@ function Strip({s}:{s:GameState}){
   const meet=promiseDay(s); // LINK에서 잡은 약속(#368). 추천은 그대로 두고 표시만 한다
   return <ol class="md-week" aria-label={T.week}>{lights(s,R,draft(s,R)).map((d,i)=><li key={d.label} class={'is-'+d.state} data-promise-day={i===meet?'':undefined} aria-current={d.state==='today'?'date':undefined}><b>{d.label}</b> <span>{i===meet?SEEN.promise.mark:d.name}</span></li>)}</ol>;
 }
-export function MorningDetail({s,run,goRoom}:{s:GameState;run:Run;goRoom:(room:string)=>void}){
+export function MorningDetail({s,run,goRoom,line:note}:{s:GameState;run:Run;goRoom:(room:string)=>void;/** 멤버가 고른 연습 한 줄(#372). 다섯째 주부터라 방문 약속과 겹치지 않는다 */line?:string}){
   const [error,setError]=useState('');
   const [more,setMore]=useState<Half|null>(null);
   const once=useRef(0);
   const w=draft(s,R),rooms=visitRooms(s,w,R),pairs=roomsOf(s,w,R);
-  const promise=morningPromise(s,R),line=promise?.line;
+  const promise=morningPromise(s,R),line=promise?.line??note;
   const set=(f:(x:GameState)=>string)=>{let e='';run(x=>{e=f(x)});setError(e)};
   const start=(room?:number)=>{
     if(once.current===s.day+1)return; // 같은 날 두 번 누름
@@ -70,7 +72,7 @@ export function MorningDetail({s,run,goRoom}:{s:GameState;run:Run;goRoom:(room:s
   const chips=useHomeChips(s,goRoom,run).slice(0,1);
   const whole=details.every(d=>d.kind==='duo')&&pairs.length===2;
   const talk=chips.map(c=><button key={c.key} type="button" class="arc-chip md-chip" data-chip={c.kind} onClick={c.open}>{c.short}</button>);
-  if(whole)return <Rooms s={s} run={run} rooms={pairs} visit={rooms.length===2} start={start} set={set} error={error} promise={promise} talk={talk}/>;
+  if(whole)return <Rooms s={s} run={run} rooms={pairs} visit={rooms.length===2} start={start} set={set} error={error} promise={promise} line={line} talk={talk}/>;
 
   const at=timetable(w.jobs,R),hour=(half:Half)=>{const r=at.find(x=>x.half===half);const c=r?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60};
   const orb=Math.min(tx(hour('am')),CUT-60);
@@ -138,18 +140,21 @@ function Each({s,d,set,close}:{s:GameState;d:HalfDetail;set:(f:(x:GameState)=>st
 }
 
 /** 두 방으로 나뉘는 날. 종목 단추는 종목만 바꾸고, 그림 · 이름을 눌러야 그 방으로 가며 하루가 시작된다. */
-function Rooms({s,run,rooms,visit,start,set,error,promise,talk}:{s:GameState;run:Run;rooms:Room[];visit:boolean;start:(room?:number)=>void;set:(f:(x:GameState)=>string)=>void;error:string;promise:MorningPromise|null;talk:unknown}){
-  const places=placesOf(rooms),half=W/2;
+function Rooms({s,run,rooms,visit,start,set,error,promise,line,talk}:{s:GameState;run:Run;rooms:Room[];visit:boolean;start:(room?:number)=>void;set:(f:(x:GameState)=>string)=>void;error:string;promise:MorningPromise|null;line?:string;talk:unknown}){
+  const places=placesOf(rooms),half=W/2,own=pairMorning(s,R),P=PAIR_TEXT.ui;
   const name=(r:Room)=>r.ids.map(id=>given(s,id)).join(' · ');
   return <MemberScreen.Provider value="home"><section class={'arc md md-rooms'+(visit?' is-visit':'')} data-morning="rooms">
     <div class="arc-canvas">
       {rooms.map((r,i)=>{
+        const memo=r.ids.map(id=>memoOf(s,id,r.focus,draft(s,R))).find(Boolean); // 지난주에 짚어 준 곳
         const inner=<>
           <i class="md-bg" style={{backgroundImage:cssUrl(PLACE[places[i]!])}}/>
           <span class="md-men" aria-hidden="true"><People list={busts(r.ids)} w={half} h={H} spots={[{x:145,head:118,face:104},{x:345,head:112,face:104}]}/></span>
-          <span class="md-name"><small>{T.room[places[i]!]}</small><b>{name(r)}</b></span></>;
+          <span class="md-name"><small>{T.room[places[i]!]}{memo&&<i data-memo> · {memo}</i>}</small><b>{name(r)}</b></span></>;
         return <div key={r.ids.join()} class="md-room" data-room={i} style={{left:px(half*i),width:px(half)}}>
           {visit?<button type="button" class="md-visit" data-visit={i} aria-label={`${T.room[places[i]!]} ${name(r)} · ${T.start}`} onClick={()=>start(i)}>{inner}</button>:<div class="md-visit">{inner}</div>}
+          {own&&own.key===pairKey(...r.ids)&&<div class="md-way" role="radiogroup" aria-label={P.label}>{(['own','check'] as const).map(h=>
+            <button key={h} type="button" role="radio" aria-checked={own.how===h} data-pair-way={h} aria-label={h==='own'?P.own:P.check+' · '+own.memo} onClick={()=>{if(own.how!==h)set(x=>setPairWay(x,R,h))}}>{h==='own'?P.own:own.how==='check'?own.memo:P.check}</button>)}</div>}
           {visit&&promise?.room!==undefined&&<div class={'md-vow'+(promise.room===i&&promise.change?' is-change':'')}>
             {(promise.room!==i||promise.change)&&<p data-promise-miss>{SEEN.promise.miss}</p>}
             {promise.room===i&&(promise.change
@@ -158,7 +163,7 @@ function Rooms({s,run,rooms,visit,start,set,error,promise,talk}:{s:GameState;run
           </div>}
           <Chips label={`${name(r)} ${T.focus}`} now={r.focus} pick={f=>set(x=>setPair(x,R,r.ids,f))}/>
         </div>})}
-      <div class="md-ask"><small>{say(T.date,{n:Math.floor(s.day/7)+1,날:DAY[s.day%7]!})}</small>{visit?<h2>{T.ask}</h2>:<h2>{lights(s,R,draft(s,R))[s.day%7]?.name}</h2>}{promise?.line&&<p data-promise>{promise.line}</p>}</div>
+      <div class="md-ask"><small>{say(T.date,{n:Math.floor(s.day/7)+1,날:DAY[s.day%7]!})}</small>{visit?<h2>{T.ask}</h2>:<h2>{lights(s,R,draft(s,R))[s.day%7]?.name}</h2>}{line&&<p data-promise>{line}</p>}</div>
       <div class="md-talk">{talk as never}</div>
       <div class="md-corner"><DeskStay s={s} run={run}/><MenuButton s={s}/></div>
       {!visit&&<div class="md-foot"><button type="button" class="arc-go md-go" data-morning-start onClick={()=>start()}>{T.start}</button></div>}

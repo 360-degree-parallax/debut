@@ -13,6 +13,7 @@ import { incidentDef } from './incidents';
 import type { GameState, HandCard, Message, PostCase, PostReply } from './model';
 import { settleOf } from './offer-card';
 import { ensurePost, noteCard } from './post-state';
+import { markAsk } from './shoot-partner';
 import { signed, signedRange, type Settle } from './settle-fmt';
 import { available, dilemma, draft, issue, participants, proposals, route, studioDay, type Job, type StudioState } from './studio';
 import { taskDef, taskMinutes } from './tasks';
@@ -232,6 +233,7 @@ export function syncPost(s: GameState): boolean {
   if (!needsSync(s)) return false;
   const booked = bookedUids(s);
   for (const c of offerCards(s)) noteCard(s, c, cardTitle(c));
+  markAsk(s);
   const live = new Set(offerCards(s).map((c) => c.uid));
   for (const r of Object.values(ensurePost(s).cases)) {
     if (r.status !== 'open' && r.status !== 'hold') continue;
@@ -374,7 +376,7 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
 }
 
 // ── 회신 ───────────────────────────────────────────────────
-export type Reply = { kind: 'accept'; move?: Adjustment | null } | { kind: 'hold' } | { kind: 'decline' };
+export type Reply = { kind: 'accept'; move?: Adjustment | null } | { kind: 'hold' } | { kind: 'decline'; /** 제안에 맞춘 거절 글(기획 #370). 없으면 늘 쓰던 글 */ text?: string };
 
 /** 회신으로 바뀌는 일정(수락만): 합친 뒤 시간표 · 옮긴 일정. 막히면 이유. */
 export interface Applied { changeText:string; next: StudioState; before: TimeRow[]; after: TimeRow[]; moved: { name: string; day: number } | null }
@@ -416,7 +418,7 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: Adjustment
 export function replyText(s: GameState, R: Rules, uid: string, r: Reply, dn: DayName = plainDay): string {
   const d = offerDetail(s, R, uid, dn);
   const title = d?.title ?? '';
-  if (r.kind === 'decline') return fill(PT.reply.decline, { 제목: title });
+  if (r.kind === 'decline') return r.text ?? fill(PT.reply.decline, { 제목: title });
   if (r.kind === 'hold') return fill(PT.reply.hold, { 제목: title, 날: dn(d?.expires ?? s.day) });
   const a = applyPlan(s, R, uid, r.move);
   const row = !('error' in a) ? a.after.find((x) => x.tag === 'new') : undefined;

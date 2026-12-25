@@ -12,8 +12,8 @@
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-faces :is(.lkx-facecard,.lkx-meetcard){border:0;background:var(--lk-place,none) center/cover,#1c1236}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard>img{inset:0 0 auto;height:calc(100% - 108px);object-fit:cover}
 .wrap.app .lkx-facecard::after{content:'';position:absolute;left:0;right:0;bottom:0;height:210px;pointer-events:none;
-  background:var(--lk-fade-down) left top/8px 80px repeat-x,linear-gradient(#120c24,#120c24) left bottom/100% calc(100% - 79px) no-repeat}
-.wrap.app .lkx-facecard::before{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;z-index:3;background:var(--mc)}
+  background:linear-gradient(to bottom,rgb(18 12 36/0) 0px,rgb(18 12 36/0.1) 20px,rgb(18 12 36/0.26) 35px,rgb(18 12 36/0.5) 50px,rgb(18 12 36/0.74) 65px,rgb(18 12 36/0.9) 80px,rgb(18 12 36/1) 100px)}
+.wrap.app .lkx-facecard::before{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;z-index:3;background:var(--mc)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard .lkx-facetext{position:absolute;left:0;right:0;bottom:0;z-index:2;height:142px;box-sizing:border-box;padding:10px 12px 8px 18px;gap:3px;background:none;justify-content:flex-start}
 .wrap.app .lkx-facetext b{font-size:24px;font-weight:var(--px-w-strong);color:var(--lk-name)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facetext .chat-prev{font-size:16px;font-weight:var(--px-w-text);line-height:1.38;color:#fff}
@@ -25,25 +25,25 @@
 .wrap.app .lkx-others{position:relative;background:#140e28;padding:10px 12px 6px;gap:4px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-others h3{margin:8px 0 2px;font-size:14px;font-weight:var(--px-w-strong);color:#bfb0de}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-others>.lkx-pill{position:absolute;right:6px;top:4px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#d5c9ea}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-row{min-height:66px;gap:11px;padding:6px 0;border:0;border-bottom:2px dotted #463a68;background:none}
-.wrap.app .lkx-row .chat-name{font-size:16px;font-weight:var(--px-w-strong)}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-row{min-height:66px;gap:11px;padding:6px 0;border:0;border-bottom:1px solid #ffffff1f;background:none}
+.wrap.app .lkx-row .chat-name{font-size:15px;line-height:1.3;font-weight:var(--px-w-strong);color:#fff!important;white-space:normal;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .wrap.app .lkx-row .chat-prev{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .wrap.app [data-received-contact] .chat-prev{position:static;width:auto;height:auto;clip-path:none;font-size:13px}
-.wrap.app .lkx-row .pfp,.wrap.app .lkx-row .lkx-grid4{--pfp:48px!important;width:48px;height:48px;flex:none;border-radius:0;box-shadow:0 0 0 2px #0d0819,0 0 0 4px #5b4b8a;margin-left:4px}
+.wrap.app .lkx-row .pfp,.wrap.app .lkx-row .lkx-grid4{--pfp:48px!important;width:48px;height:48px;flex:none;border-radius:0;box-shadow:0 0 0 1px #ffffff66;margin-left:4px}
 .wrap.app .lkx-row .pfp :is(img,i){border-radius:0}
 .lkx-grid4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden}
 .wrap.app .lkx-row .lkx-grid4 .px-face{--px-face:24px;width:24px;height:24px;border:0;outline:0}
 
-/* ── 방: 왼쪽 큰 얼굴 · 점으로 장소에 섞임 ── */
+/* ── 방: 왼쪽 큰 얼굴 · 매끈하게 장소에 섞임 ── */
 .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room{grid-template-columns:clamp(200px,44%,470px) minmax(0,1fr);
   background:linear-gradient(#150d28d4,#150d28d4),var(--lk-room-bg,none) center/cover #150d28}
-.wrap.app .lkx-face,.wrap.app .lkx-facebg{-webkit-mask:linear-gradient(#000,#000) left/calc(100% - 63px) 100% no-repeat,var(--lk-mask-right) right top/64px 8px repeat-y;mask:linear-gradient(#000,#000) left/calc(100% - 63px) 100% no-repeat,var(--lk-mask-right) right top/64px 8px repeat-y}
+.wrap.app .lkx-face,.wrap.app .lkx-facebg{-webkit-mask:var(--lk-side);mask:var(--lk-side)}
 .wrap.app .lkx-facebg{position:absolute;inset:0;background:var(--lk-place,none) center/cover}
-.wrap.app .lkx-side.ceo .lkx-office{-webkit-mask:linear-gradient(#000,#000) left/calc(100% - 63px) 100% no-repeat,var(--lk-mask-right) right top/64px 8px repeat-y;mask:linear-gradient(#000,#000) left/calc(100% - 63px) 100% no-repeat,var(--lk-mask-right) right top/64px 8px repeat-y}
-.wrap.app .lkx-side.work .lkx-face{border-radius:0;-webkit-mask:none;mask:none;box-shadow:0 0 0 3px #0d0819,0 0 0 6px #5b4b8a}
+.wrap.app .lkx-side.ceo .lkx-office{-webkit-mask:var(--lk-side);mask:var(--lk-side)}
+.wrap.app .lkx-side.work .lkx-face{border-radius:0;-webkit-mask:none;mask:none;box-shadow:0 0 0 1px #ffffff66}
 .wrap.app .lkx-info{padding:40px 30px 8px 26px;background:none;isolation:isolate}
-.wrap.app .lkx-info::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--lk-fade-down) left top/8px 70px repeat-x,linear-gradient(#120c24,#120c24) left bottom/100% calc(100% - 69px) no-repeat;
-  -webkit-mask:linear-gradient(#000,#000) left/calc(100% - 63px) 100% no-repeat,var(--lk-mask-right) right top/64px 8px repeat-y;mask:linear-gradient(#000,#000) left/calc(100% - 63px) 100% no-repeat,var(--lk-mask-right) right top/64px 8px repeat-y}
+.wrap.app .lkx-info::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgb(18 12 36/0) 0px,rgb(18 12 36/0.1) 18px,rgb(18 12 36/0.26) 31px,rgb(18 12 36/0.5) 45px,rgb(18 12 36/0.74) 58px,rgb(18 12 36/0.9) 72px,rgb(18 12 36/1) 90px);
+  -webkit-mask:var(--lk-side);mask:var(--lk-side)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-info h2{gap:0 14px;margin:0 0 6px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-name{min-height:44px;margin:-4px 0;font-size:24px;font-weight:var(--px-w-strong)}
 .wrap.app .lkx-info h2 small{font-size:15px;font-weight:var(--px-w-text);color:#d5c9ea}
@@ -76,8 +76,8 @@
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.them{gap:10px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.head{margin-top:6px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .bub .txt{position:relative;padding:7px 14px;border-radius:4px;font-size:16px;font-weight:var(--px-w-text);line-height:1.45}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .bub.them .txt{background:var(--lk-them-dots) left bottom/8px 40px repeat-x,#43338a;color:#fff}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .bub.me .txt{background:var(--lk-mine-dots) left bottom/8px 40px repeat-x,#7a56d8;color:#fff}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .bub.them .txt{background:#43338a;color:#fff}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .bub.me .txt{background:#7a56d8;color:#fff}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.them.head .bub .txt::before{content:'';position:absolute;right:100%;top:8px;width:8px;height:10px;background:#43338a;clip-path:polygon(100% 0,100% 100%,0 0)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.me.head .bub .txt::after{content:'';position:absolute;left:100%;top:8px;width:8px;height:10px;background:#7a56d8;clip-path:polygon(0 0,100% 0,0 100%)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.me{margin-right:8px}
@@ -89,7 +89,7 @@
 .wrap.app .lkx .bub.typing .txt::after{content:'';position:absolute;left:16px;top:13px;width:6px;height:6px;background:#8f7bb8;box-shadow:12px 0 #fff,24px 0 #8f7bb8}
 
 /* 안 보낸 내 말풍선 = 답 고르기 */
-.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{border-top:2px dotted #4a3b7c;padding:8px 0 0;gap:6px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{border-top:1px solid #ffffff1f;padding:8px 0 0;gap:6px}
 .wrap.app .lkx-answers>small{font-size:13px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row,.lkx-answer-row.stack){flex-direction:column;flex-wrap:nowrap;align-items:flex-end;gap:6px}
 .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.lkx-answer-row.stack .lk-chip,.chat-opts>.chat-opt){position:relative;width:auto;max-width:100%;min-width:min(240px,100%);min-height:44px;padding:7px 36px 7px 16px;border:var(--panel-line) solid #8f7bb8;border-radius:var(--panel-r);background:#160e2e;color:#fff;font-size:16px;font-weight:var(--px-w-text);line-height:1.35;text-align:left;box-shadow:none}
@@ -131,7 +131,7 @@
 @media (orientation:landscape) and (max-height:340px){
   .wrap.app .lkx-home{grid-template-columns:minmax(0,1fr) 140px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard>img{top:0;bottom:auto;height:calc(100% - 92px)}
-  .wrap.app .lkx-facecard::after{height:142px;background:var(--lk-fade-down) left top/8px 50px repeat-x,linear-gradient(#120c24,#120c24) left bottom/100% calc(100% - 49px) no-repeat}
+  .wrap.app .lkx-facecard::after{height:142px;background:linear-gradient(to bottom,rgb(18 12 36/0) 0px,rgb(18 12 36/0.1) 12px,rgb(18 12 36/0.26) 21px,rgb(18 12 36/0.5) 30px,rgb(18 12 36/0.74) 39px,rgb(18 12 36/0.9) 48px,rgb(18 12 36/1) 60px)}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard .lkx-facetext{height:96px;padding:2px 6px 6px 8px;gap:1px}
   .wrap.app .lkx-facetext b{font-size:16px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facetext .chat-prev{font-size:12px}
@@ -141,6 +141,7 @@
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-row{min-height:46px;gap:8px;padding:2px 0}
   .wrap.app .lkx-row .pfp,.wrap.app .lkx-row .lkx-grid4{--pfp:34px!important;width:34px;height:34px}
   .wrap.app .lkx-row .lkx-grid4 .px-face{--px-face:17px;width:17px;height:17px}
+  .wrap.app .lkx-row .lkx-gphoto{width:34px!important;height:34px!important}
   .wrap.app .lkx-row .chat-name{font-size:13px}
   .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room{grid-template-columns:clamp(176px,37%,280px) minmax(0,1fr)}
   .wrap.app .lkx-gauges{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
@@ -167,10 +168,19 @@
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answer-row.stack:has(>:nth-child(3)){display:grid;grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){.wrap.app .lkx :is(.lkx-answer-row .lk-chip){scale:none}}
-/* 점 무늬(4×4 Bayer, pixel.tsx dotTile과 같은 식) */
-.wrap.app{--lk-fade-down:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%278%27%20height%3D%2780%27%20viewBox%3D%270%200%204%2040%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23120c24%27%20d%3D%27M0%204h1v1h-1zM2%206h1v1h-1zM0%208h1v1h-1zM2%208h1v1h-1zM0%2010h1v1h-1zM2%2010h1v1h-1zM0%2012h1v1h-1zM2%2012h1v1h-1zM1%2013h1v1h-1zM0%2014h1v1h-1zM2%2014h1v1h-1zM3%2015h1v1h-1zM0%2016h1v1h-1zM2%2016h1v1h-1zM1%2017h1v1h-1zM3%2017h1v1h-1zM0%2018h1v1h-1zM2%2018h1v1h-1zM1%2019h1v1h-1zM3%2019h1v1h-1zM0%2020h1v1h-1zM2%2020h1v1h-1zM1%2021h1v1h-1zM3%2021h1v1h-1zM0%2022h1v1h-1zM2%2022h1v1h-1zM1%2023h1v1h-1zM3%2023h1v1h-1zM0%2024h3v1h-3zM1%2025h1v1h-1zM3%2025h1v1h-1zM0%2026h1v1h-1zM2%2026h2v1h-2zM1%2027h1v1h-1zM3%2027h1v1h-1zM0%2028h4v1h-4zM1%2029h1v1h-1zM3%2029h1v1h-1zM0%2030h4v1h-4zM1%2031h1v1h-1zM3%2031h1v1h-1zM0%2032h4v1h-4zM0%2033h2v1h-2zM3%2033h1v1h-1zM0%2034h4v1h-4zM1%2035h3v1h-3zM0%2036h4v1h-4zM0%2037h4v1h-4zM0%2038h4v1h-4zM0%2039h4v1h-4z%27%2F%3E%3C%2Fsvg%3E");--lk-mask-right:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2764%27%20height%3D%278%27%20viewBox%3D%270%200%2032%204%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23000%27%20d%3D%27M0%200h11v1h-11zM12%200h3v1h-3zM16%200h1v1h-1zM18%200h1v1h-1zM20%200h1v1h-1zM22%200h1v1h-1zM24%200h1v1h-1zM26%200h1v1h-1zM28%200h1v1h-1zM0%201h6v1h-6zM7%201h1v1h-1zM9%201h1v1h-1zM11%201h1v1h-1zM13%201h1v1h-1zM15%201h1v1h-1zM17%201h1v1h-1zM21%201h1v1h-1zM0%202h9v1h-9zM10%202h3v1h-3zM14%202h1v1h-1zM16%202h1v1h-1zM18%202h1v1h-1zM20%202h1v1h-1zM22%202h1v1h-1zM24%202h1v1h-1zM26%202h1v1h-1zM0%203h4v1h-4zM5%203h1v1h-1zM7%203h1v1h-1zM9%203h1v1h-1zM11%203h1v1h-1zM13%203h1v1h-1zM15%203h1v1h-1zM19%203h1v1h-1z%27%2F%3E%3C%2Fsvg%3E");--lk-them-dots:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%278%27%20height%3D%2740%27%20viewBox%3D%270%200%204%2020%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%23352674%27%20d%3D%27M0%204h1v1h-1zM0%206h1v1h-1zM2%206h1v1h-1zM0%208h1v1h-1zM2%208h1v1h-1zM1%209h1v1h-1zM0%2010h1v1h-1zM2%2010h1v1h-1zM1%2011h1v1h-1zM3%2011h1v1h-1zM0%2012h3v1h-3zM1%2013h1v1h-1zM3%2013h1v1h-1zM0%2014h1v1h-1zM2%2014h2v1h-2zM1%2015h1v1h-1zM3%2015h1v1h-1zM0%2016h4v1h-4zM0%2017h2v1h-2zM3%2017h1v1h-1zM0%2018h4v1h-4zM1%2019h3v1h-3z%27%2F%3E%3C%2Fsvg%3E");--lk-mine-dots:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%278%27%20height%3D%2740%27%20viewBox%3D%270%200%204%2020%27%20shape-rendering%3D%27crispEdges%27%3E%3Cpath%20fill%3D%27%235a3bb5%27%20d%3D%27M0%204h1v1h-1zM0%206h1v1h-1zM2%206h1v1h-1zM0%208h1v1h-1zM2%208h1v1h-1zM1%209h1v1h-1zM0%2010h1v1h-1zM2%2010h1v1h-1zM1%2011h1v1h-1zM3%2011h1v1h-1zM0%2012h3v1h-3zM1%2013h1v1h-1zM3%2013h1v1h-1zM0%2014h1v1h-1zM2%2014h2v1h-2zM1%2015h1v1h-1zM3%2015h1v1h-1zM0%2016h4v1h-4zM0%2017h2v1h-2zM3%2017h1v1h-1zM0%2018h4v1h-4zM1%2019h3v1h-3z%27%2F%3E%3C%2Fsvg%3E");}
+/* 큰 얼굴 오른쪽 끝: 매끈하게 사라짐 */
+.wrap.app{--lk-side:linear-gradient(90deg,#000 calc(100% - 110px),rgb(0 0 0/.9) calc(100% - 88px),rgb(0 0 0/.5) calc(100% - 55px),rgb(0 0 0/.1) calc(100% - 22px),#0000)}
 /* 상대 말의 시각은 말풍선 바로 오른쪽, 반응 단추는 그 뒤 */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.them>.lk-life-reactions{order:1}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-next .px-face{--px-face:30px;width:30px;height:30px}
 /* 낮은 화면에서도 이름이 점 어둠 위에 있게 */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard .lkx-facetext{z-index:2}
+/* 「개인 대화」 단추: 오른쪽 위 사진첩 단추와 겹치지 않게 자리를 비움 */
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-others .sr-door{margin-right:44px;padding:0 4px;border:0;border-bottom:1px solid #ffffff2e;border-radius:0;background:none;white-space:nowrap;font-size:14px}
+
+/* ── 고른 사진(DEC-356): 큰 얼굴은 칸을 꽉 채우고, 단톡은 한 장 ── */
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard>img[data-lk-photo]{inset:0;height:100%}
+.wrap.app .lkx-row .lkx-gphoto{width:48px;height:48px;flex:none;margin-left:4px;object-fit:cover;box-shadow:0 0 0 1px #ffffff66}
+.wrap.app .lkx-side.work .lkx-face[data-lk-group]{inset:0;translate:none;width:100%;height:100%;aspect-ratio:auto;object-position:50% 0;box-shadow:none;-webkit-mask:var(--lk-side);mask:var(--lk-side)}
+.lkx-side:has(>[data-lk-photo])>.lkx-facebg{display:none}
+.lkx-side:has(>[data-lk-photo],>[data-lk-group])::after{content:'';position:absolute;left:0;top:0;width:220px;height:90px;pointer-events:none;background:radial-gradient(ellipse at 0 0,#120c24cc,#120c2480 45%,#120c2400 72%)}

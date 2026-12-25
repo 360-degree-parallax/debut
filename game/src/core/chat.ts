@@ -4,7 +4,7 @@ import {taskDef} from './tasks';
 import {arcSource,campaign,contact,firstWordsFor,introNote,introGroup,resumeScenes,offerPersonal,offerScene,sceneTpl,settleScene} from './link-scenes';
 import {lunchDay} from './weekly-prologue';
 import {startLunch} from './day6';
-import {firstContact} from './tutorial-b';
+import {contactScene,firstContact} from './tutorial-b';
 import {RULES} from './config';
 // LINK 채팅 — 선연락 엔진(DEC-084 · 086 · 088, 08-spec/systems/con-05-chat.md). 화면 · 브라우저 API를 쓰지 않는다.
 // 아침 · 칸 끝 · 밤 세 번 '연락 뽑기': 후보를 모아(상태 띠 · 칸 결과 · 기억 태그 · 멤버 사이 · 생활 조각 · 단톡 잡담 · 바깥 인물)
@@ -39,6 +39,8 @@ import { isFirstTeam, groupBanmalOk, groupAgreement, normalizeManagerAddress } f
 import { voiceCard } from '../text/voice';
 import { payTalk, rewardOf, type ChoiceCtx, type RewardMeta, type TalkOverride, type TalkResult } from './talk';
 import { phaseFits } from './story-phase';
+import { practiceNight } from './member-practice';
+import { pairNight } from './pair-practice';
 
 // ── 데이터 타입 ─────────────────────────────────────
 export type Style = 'f' | 'd' | 'e' | 'p'; // 격식 · 직설 · 표현 · 유희 변형(화법 축, 이름은 화면에 안 나옴)
@@ -188,7 +190,7 @@ export function invitedGroup(st: GameState) {
 }
 export function linkOpen(st: GameState, R: Rules): boolean {
   return st.members.length > 0 && (featureOpen(st, 'link', R)
-    || invitedGroup(st) || firstContact(st));
+    || invitedGroup(st) || contactScene(st));
 }
 export function callOpen(st: GameState, R: Rules): boolean {
   if (!chatOpen(st, R) || !featureOpen(st, 'social', R)) return false;
@@ -1361,6 +1363,8 @@ export function arcToday(st: GameState): ChatThread | undefined {
 
 /** 한 번 '맥박': 아침 뽑기 · 밤 뽑기 · 반나절 읽씹 처리. 게임 층이 틱마다 부름(뽑기는 날마다 한 번씩만). */
 export function chatPulse(st: GameState, R: Rules): void {
+  pairNight(st, R); // 둘이 정한 연습의 밤(pair-practice.ts)
+  practiceNight(st); // 멤버가 고른 연습을 마친 날 밤 한 통(member-practice.ts)
   syncUrgentLink(st, R); // 급한 카드 ↔ 그 방의 말풍선(DEC-227). 연락 뽑기(chatOpen)보다 먼저 — LINK만 열려 있어도
   if (!chatOpen(st, R)) return;
   if (st.opening && (st.opening.stage === 'prologue' || st.opening.stage === 'select')) return;
