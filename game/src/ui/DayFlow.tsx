@@ -160,7 +160,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   };
   function leave(){
     const from=s.day;
-    gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;finishBye(x);rememberShoot(x);if(dailyWeek(x))act.week.next(x,from,d=>tryStartDay(d));else act.endDay(x)});
+    gateDay(s,run,x=>{if(x.day!==from||x.phase!=='night')return;finishBye(x);rememberShoot(x);if(dailyWeek(x))act.week.next(x,from,d=>tryStartDay(d),{morning:true});else act.endDay(x)});
   }
   if(byeActive(s)&&!blocked)return <FridayBye s={s} run={run} go={leave}/>;
   const arc=!friday&&companyDay(s); // DEC-228: 회사 일정이 있던 날의 밤. 구성은 다른 날과 같음(DEC-272)

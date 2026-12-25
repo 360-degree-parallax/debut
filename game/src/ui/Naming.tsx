@@ -50,11 +50,11 @@ export function GroupVoteScene({ s, run }: { s: GameState; run: Run }) {
           <span>직접 쓰기</span>
           <span class="nm-row">
             <input value={own} maxLength={R.naming.maxLen + 4} placeholder="그룹 이름" onInput={(e) => { setOwn((e.target as HTMLInputElement).value); setErr(null); }} />
-            <button class="primary" disabled={!own.trim()} onClick={submit}>이 이름으로</button>
+            <button class="primary" disabled={!own.trim()} onClick={submit}>그룹 이름 확정</button>
           </span>
         </label>
         {err && <p class="err small" role="alert">{err}</p>}
-        <p class="muted small">팬덤 이름은 나중에 팬들 사이에서 생긴다.</p>
+        <p class="muted small">팬덤 이름은 나중에 팬들이 지어요.</p>
       </>
     </MeetingScene>
   );

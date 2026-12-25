@@ -20,15 +20,15 @@ const make = async (kind) => {
     const s = newStoryGame(31);
     act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, 'OVERTIME'); act.t4.done(s, false);
     s.day = d; s.hand = null; s.minute = R.dayStartMinute; s.phase = 'morning';
-    s.calendar = { comebacks: [118], day0Weekday: 0 };
-    s.company.debutDay = d >= 118 ? 118 : 0; s.checkpoint.done = true; s.firstWeek08 = { personal: [] };
+    s.calendar = { comebacks: [119], day0Weekday: 0 }; // 녹음 · 사녹이 화요일부터: 월요일은 회사 일정이 있어도 주간표부터(DEC-319)
+    s.company.debutDay = d >= 119 ? 119 : 0; s.checkpoint.done = true; s.firstWeek08 = { personal: [] };
     ensureHand(s, R);
     return s;
   };
   const ok = kind === 'prep'
     ? (x) => !x.am && x.pm?.task === 'act_prep_record'
     : (x) => x.am?.task === 'act_prerec';
-  for (let d = kind === 'prep' ? 76 : 119; d < 146; d++) {
+  for (let d = kind === 'prep' ? 76 : 120; d < 147; d++) {
     const s = day(d);
     if (ok(s.hand.slots)) { localStorage.setItem('debut-save', serialize(s)); return d; }
   }

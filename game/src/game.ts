@@ -391,12 +391,13 @@ export const act = logged({
   },
   week: {
     focus: (st: GameState, f: Record<string, Focus>) => savePracticeFocus(st, R, f),
-    run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => {
+    run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true, opts: { morning?: true } = {}) => {
       const from = st.day, before = snap(st);
       const r = runWeekdays(st, R, {
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
         endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        ...opts,
       });
       const w = st.studio;
       // 같은 주에 이어 가면(사건 · 연락에 답한 뒤, 이미 결과 카드를 본 뒤에도) 한 주 기록으로 이어 붙임 — 카드는 늘 이번 주 합계
@@ -409,7 +410,7 @@ export const act = logged({
       return r;
     },
     /** DEC-197: 보고 있는 날을 마감하고 다음 날 밤까지. 지난 날이면 아무것도 안 함 */
-    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true) => {
+    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true, opts: { morning?: true } = {}) => {
       const log = st.studio?.runLog, before = log?.before ?? snap(st), start = log?.from ?? from;
       const flow = st.dayFlow, done = st.day === from && flow?.day === from ? {
         day: from, title: jobLabel(st, R, st.studio ? dayJobs(st.studio, from % 7) : []),
@@ -419,6 +420,7 @@ export const act = logged({
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
         endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        ...opts,
       }, from);
       if (done && st.day !== from && st.dayFlow) st.dayFlow.cuts = [...st.dayFlow.cuts.filter((c) => c.day !== from && Math.floor(c.day / 7) === Math.floor(from / 7)), done];
       const w = st.studio;

@@ -106,7 +106,7 @@ try {
       const c=newStoryGame(31);
       act.nameCompany(c,'일신기획');act.prologue(c,'매니저','f','nerve');act.t4.done(c,true);act.t4.nameGroup(c,'OVERTIME');act.t4.done(c,false);
       c.day=d;c.hand=null;c.minute=R.dayStartMinute;c.phase='morning';
-      c.calendar={comebacks:[118],day0Weekday:0};c.company.debutDay=0;c.checkpoint.done=true;c.firstWeek08={personal:[]};
+      c.calendar={comebacks:[119],day0Weekday:0}/* 녹음이 화요일에 잡히게: 월요일은 회사 일정이 있어도 주간표부터(DEC-319) */;c.company.debutDay=0;c.checkpoint.done=true;c.firstWeek08={personal:[]};
       ensureHand(c,R);
       if(c.hand.slots.am||c.hand.slots.pm?.task!=='act_prep_record')continue;
       c.hand.cards=c.hand.cards.filter(x=>x.kind!=='urgent');

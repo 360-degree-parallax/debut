@@ -224,9 +224,3 @@
 
 /* 주간 일정은 화면 끝까지 채움: 옛 카드의 둥근 모서리로 뒤 바탕이 비치지 않게 */
 .wrap.app.tab-today:has(.wkd) .pane-today{border-radius:0}
-/* 칸별 편집은 같은 주의 블록 화면으로 돌아가는 기존 버튼을 보존한다. */
-.wb-back-blocks{margin:4px 0}
-.wrap.app .studio:has(>.week-a-overview):has(>.wb-back-blocks){grid-template-rows:auto minmax(0,1fr)}
-.wrap.app .studio:has(>.week-a-overview)>.wb-back-blocks{
- display:block;min-height:44px;justify-self:start;background:transparent;border:0;color:var(--fl-violet);padding:3px 8px;margin:0;text-decoration:underline;font:inherit;cursor:pointer
-}
