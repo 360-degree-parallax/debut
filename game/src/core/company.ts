@@ -112,6 +112,22 @@ export function tierUpCheck(
   return { to, ok: missing.length === 0, missing };
 }
 
+/** 보기용: 다음 체급 조건 전체(채운 것 · 남은 것). 판정은 tierUpCheck 하나이고, 여기서는 그 missing과 같은 글 · 순서로 늘어놓기만 함. */
+export function tierUpConditions(
+  st: Pick<GameState, 'company'>, ops: CompanyOps, goalsDone: Set<string>, R: Rules,
+): { key: string; ok: boolean }[] {
+  const { to, missing } = tierUpCheck(st, ops, goalsDone, R);
+  const rule = R.company.tierUp.find((x) => x.to === to);
+  if (!to || !rule) return [];
+  const keys = [
+    ...(rule.plusMonths > 0 ? [`최근 ${rule.plusMonths}달 손익 합 플러스`] : []),
+    '바깥 평판',
+    ...(rule.fixedMonths > 0 ? [`고정비 ${rule.fixedMonths}달치 잔고`] : []),
+    ...rule.goals,
+  ];
+  return keys.map((key) => ({ key, ok: !missing.includes(key) }));
+}
+
 // ── 월말 ──────────────────────────────────────────
 function apply(st: GameState, id: string, kind: string, deltas: Delta[], R: Rules) {
   if (deltas.length) applyEvent(st, { id, day: st.day, minute: st.minute, kind, deltas, contacts: [], memories: [] }, R);
