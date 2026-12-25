@@ -1,5 +1,8 @@
 // DEC-226 금요일 퇴근길: 언제 나오나 · 고르기 · 저장 · 글 형식.
 import {expect,it} from 'vitest';
+import ART from '../data/member-art.json';
+import {hasArt} from '../src/art';
+import {byeArt} from '../src/ui/FridayBye';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
 import {draft} from '../src/core/studio';
@@ -163,10 +166,9 @@ it('옛 저장(31판)은 번호만 올려 이어 씀',()=>{
 
 it('글 형식: 네 명 · 두 줄 · 있는 표정 그림 · 선택 셋 · 숨김 값 이름 없음',()=>{
   const whens=[...SKILLS,'work','tired','rest','any'] as string[];
-  const code:Record<string,string>={T01:'sj',T02:'tg',T03:'dh',T20:'jh'};
-  const files=Object.keys(import.meta.glob('../public/roster/pixel/vn-v21/*.webp'));
-  const face=(id:string,f:string)=>expect(files.some(p=>p.endsWith(`/${code[id]}-${f}.webp`)),id+f).toBe(true);
-  for(const id of Object.keys(code)){
+  // 정해 둔 표정 칸이고(승재 C3은 없음), 새 그림이 아직 없어도 있는 파일을 가리킴
+  const face=(id:string,f:string)=>{expect(Object.keys(ART.slots).includes(f)&&id+f!=='T01C3',id+f).toBe(true);expect(hasArt(byeArt(id,f)),id+f).toBe(true)};
+  for(const id of ['T01','T02','T03','T20']){
     expect(BYE_DATA.bye[id]!.some(l=>l.when==='any')).toBe(true);
     for(const l of BYE_DATA.bye[id]!){expect(whens).toContain(l.when);face(id,l.face);expect(l.text.length).toBe(2);for(const t of l.text)expect(t.length).toBeLessThanOrEqual(30)}
     for(const st of BYE_DATA.stay[id]!){

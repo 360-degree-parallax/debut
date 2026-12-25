@@ -584,7 +584,7 @@ function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
   return <div class={'pu-debut-media '+(video?'pu-rehearsal':'pu-profiles')}
     style={video?{backgroundImage:'url('+portraitUrl('scene/portrait/practice-room.webp')+')'}:undefined}>
-    {firstProfiles.map(([id])=><img key={id} {...memberImg(portraitUrl(bustArt(id,'photo')), 'chest')} alt=""/>)}
+    {firstProfiles.map(([id])=><img key={id} {...memberImg(portraitUrl(bustArt(id,'photo')), 'chest', { aspect: .6 })} alt=""/>)}
     <span>{p.photo}</span>
   </div>;
 }

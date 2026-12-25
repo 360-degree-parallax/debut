@@ -1,11 +1,11 @@
-// DEC-234: 입힌 옷의 그림을 고르는 한 곳. vnBust · bustArt · lineBust와 상반신 경로를 직접 만드는 곳이 dress()를 거침.
-// 바꾸는 것은 첫 팀 상반신(vn-v21 · vn-1221)뿐. 옷이 정해진 장면(data/wardrobe.json fixed)은 그대로.
+// DEC-234: 입힌 옷의 그림을 고르는 한 곳. 표정까지 고르는 곳은 wornArt(), 경로를 이미 가진 곳(vnBust · bustArt)은 dress()를 거침.
+// 바꾸는 것은 첫 팀 상반신뿐. 옷이 정해진 장면(data/wardrobe.json fixed)은 그대로.
 import { WARDROBE, wornOutfit, type OutfitId } from '../core/wardrobe';
 import type { GameState } from '../core/model';
 import { hasArt } from '../art';
-import { memberArtOn } from './member-art';
+import { baseArt, memberArtOn } from './member-art';
 
-const CODE: Record<string, string> = { T01: 'sj', T02: 'tg', T03: 'dh', T20: 'jh' };
+const FIRST = ['T01', 'T02', 'T03', 'T20'];
 const FIXED = new Set<string>(WARDROBE.fixed);
 let current: GameState | null = null;
 /** App이 그릴 때마다 지금 판을 알려 줌. */
@@ -22,17 +22,18 @@ export function outfitArt(id: string, outfit: OutfitId, face = 'A0', has: (p: st
     const p = `roster/pixel/vn-wear/${id}-${outfit}-${f}.webp`;
     if (has(p)) return p;
   }
-  const p = `roster/pixel/vn-v21/${CODE[id]}-${face}.webp`;
-  return has(p) ? p : `roster/pixel/vn-v21/${CODE[id]}-A0.webp`;
+  return baseArt(id, face, has);
 }
+/** 지금 입은 옷의 그 표정. scene = 옷이 정해진 장면 id면 처음 옷. */
+export const wornArt = (id: string, face = 'A0', scene?: string): string => outfitArt(id, scene && FIXED.has(scene) ? 'base' : wornNow(id), face);
 
-const BASE = /^roster\/pixel\/(?:vn-v21\/(sj|tg|dh|jh)-([A-C]\d)\.webp|vn-1221\/(T\d+)\.png)$/;
+const BASE = /^roster\/pixel\/(?:member\/(T\d+)-base-([A-C]\d)\.webp|vn-1221\/(T\d+)\.png)$/;
 /** 상반신 경로를 지금 입은 옷의 것으로. scene = 옷이 정해진 장면 id면 그대로. */
 export function dress(path: string, scene?: string): string {
   const m = current && !(scene && FIXED.has(scene)) ? BASE.exec(path) : null;
   if (!m) return path;
-  const id = m[3] ?? Object.keys(CODE).find((k) => CODE[k] === m[1])!;
-  if (!CODE[id]) return path;
+  const id = (m[3] ?? m[1])!;
+  if (!FIRST.includes(id)) return path;
   const worn = wornOutfit(current!, id);
   if (worn === 'base') return path;
   const art = outfitArt(id, worn, m[2] ?? 'A0');

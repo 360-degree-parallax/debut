@@ -1,7 +1,7 @@
 // DEC-228 회사 일정 HOME의 그림 고르기: 그림 속 사람 = 그 일정의 멤버. 화면 · DOM 없음.
 import text from '../../data/home-day.json';
 import { activityArt } from '../core/activity-art';
-import { dress } from './wear';
+import { wornArt } from './wear';
 
 const C = text.cards as unknown as {
   cast: Record<string, string>; people: Record<string, string>; alt: Record<string, string[]>;
@@ -20,8 +20,7 @@ export function bgOf(task: string, approach: string | null | undefined): string 
 
 /** 멤버들의 상반신 그림. 그림 표에 없는 사람이 하나라도 있으면 null. */
 export function bustsOf(ids: string[]): string[] | null {
-  const cast = ids.map((id) => C.cast[id]);
-  return ids.length && cast.every((p) => !!p) ? cast.map((p) => dress(`roster/pixel/vn-v21/${p}-A0.webp`)) : null;
+  return ids.length && ids.every((id) => !!C.cast[id]) ? ids.map((id) => wornArt(id)) : null;
 }
 
 /** 그 업무(+방식)를 하는 멤버(ids)에게 맞는 그림. members = 팀 전원 수(넷이면 단체 그림). */
@@ -38,5 +37,5 @@ export function pickArt(task: string, approach: string | null | undefined, ids: 
     return who.length === cast.length && cast.every((p) => who.includes(p));
   };
   const code = list.find(same) ?? (team > 1 && cast.length === team ? [C.group[task], C.group._].find((c) => c && same(c)) : undefined);
-  return code ? { code, busts: [], bg } : { busts: cast.map((p) => dress(`roster/pixel/vn-v21/${p}-A0.webp`)), bg };
+  return code ? { code, busts: [], bg } : { busts: ids.map((id) => wornArt(id)), bg };
 }
