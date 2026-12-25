@@ -12,14 +12,18 @@ import './desk/desk.css';
 const T=deskText.pause;
 /** 책갈피(KA5x): 지금 장면의 그림 · 말하던 사람을 끼워 둠. */
 function Bookmark({root,resume,home}:{root:HTMLElement|null;resume:()=>void;home?:()=>void}){
-  const bg=root?.querySelector<HTMLImageElement>('.sl-bgimg')?.src, bust=root?.querySelector<HTMLImageElement>('.sl-bust')?.src;
+  // 보던 장면 그림: 장면 컷(통그림) → 배경. 말하던 사람은 지금 화면의 반신(새 멤버 그림은 배경으로 그려져 style을 그대로 옮김)
+  const cut=root?.querySelector<HTMLImageElement>('.sl-stage[data-cut] .sl-insert > img')?.src;
+  const bg=cut??root?.querySelector<HTMLImageElement>('.sl-bgimg')?.src;
+  const bust=cut?null:root?.querySelector<HTMLImageElement>('.sl-bust');
+  const drawn=bust?.style.backgroundImage?bust.style.cssText:undefined;
   const who=root?.querySelector('.sl-name > span')?.textContent?.trim();
   const c=who?who.charCodeAt(who.length-1)-0xac00:-1;
   const sub=who?T.with.replace('{name}',who).replace('와(과)',c>=0&&c%28?'과':'와'):T.plain;
   return <Stage kind="dk ax-dk-pause" label="잠시 멈춤" bg="art/story/eval1_done.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
     <span class="dk-shot" style={{...at(70,56,500,330),rotate:'-3deg'}} aria-hidden="true">
-      <i style={bg?{backgroundImage:'url("'+bg+'")',backgroundPosition:'50% 40%'}:art('art/story/w88.webp','50% 40%')}/>
-      {bust&&<img alt="" src={bust}/>}
+      <i style={bg?{backgroundImage:'url("'+bg+'")',backgroundPosition:'50% 40%'}:art('scene/portrait/practice-room.webp','50% 40%')}/>
+      {drawn?<b class="dk-who" style={drawn}/>:bust&&!bust.src.startsWith('data:')&&<img alt="" src={bust.src}/>}
     </span>
     <i class="dk-mark" style={{...at(478,36,40,150),rotate:'-3deg'}}/>
     <h2 class="dk-pause-h" style={{...at(628,96,340),...fs(40)}} dangerouslySetInnerHTML={{__html:T.title}}/>

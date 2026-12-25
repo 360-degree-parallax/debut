@@ -124,6 +124,7 @@ dialog.ds-sheet:is(.dk-confirm, .dk-files)::backdrop { background: #0d0819c8; }
 
 /* ── 그룹 레벨 ── */
 .dk-level-art { display: block; mask-image: linear-gradient(90deg, transparent 1%, #000 27%); background-size: 100% 100%, cover; background-position: 0 0, 50% 0; background-repeat: no-repeat; }
+.ax-dk-level .dk-chip { padding: .42em 1.2em; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, #120c2400, #120c24e6 22%, #120c24e6 78%, #120c2400); }
 .dk-level-h { font-weight: var(--px-w-strong); line-height: 1.36; letter-spacing: var(--px-track); white-space: nowrap; }
 .dk-level-n { font-family: 'Space Grotesk Variable', 'Space Grotesk', sans-serif; font-weight: 700; line-height: 1; letter-spacing: -.04em; color: #bafffc; white-space: nowrap; text-shadow: 0 0 50px #bafffcb0; }
 .dk-level-n small { margin-right: .2em; letter-spacing: 0; }
@@ -134,9 +135,11 @@ dialog.ds-sheet:is(.dk-confirm, .dk-files)::backdrop { background: #0d0819c8; }
 /* ── 잠시 멈춤 ── */
 .wrap.app dialog.ds-sheet.scene-pause, dialog.ds-sheet.scene-pause { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; border-radius: 0; background: #120c24; box-shadow: none; }
 .dk-mark { display: block; background: linear-gradient(#bafffc, #7fd8e8); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); filter: drop-shadow(0 8px 14px #000a); }
-.dk-shot { display: block; border-radius: 14px; overflow: hidden; background: #241748; box-shadow: 0 0 0 2.2px #ffffff80, 0 26px 50px #000c; }
+/* 끼워 둔 사진: 얇은 흰 선 1px · 기울임(네모 모서리) */
+.dk-shot { display: block; box-sizing: border-box; border: 1px solid #fff; overflow: hidden; background: #241748; box-shadow: 0 26px 50px #000c; }
 .dk-shot i { position: absolute; inset: 0; background-size: cover; }
 .dk-shot img { position: absolute; left: 0; bottom: 0; width: 70%; height: 100%; object-fit: contain; object-position: bottom; }
+.dk-shot b.dk-who { position: absolute !important; inset: auto auto 0 50% !important; height: 100% !important; width: auto !important; aspect-ratio: 1; translate: -50% 0 !important; transform: none !important; margin: 0 !important; }
 .wrap.app .axs .dk-pause-h, .dk-pause-h { margin: 0; font-weight: var(--px-w-strong); letter-spacing: var(--px-track); line-height: 1.34; color: #fff; }
 
 /* ── 기다릴 때 ── */

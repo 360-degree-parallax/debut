@@ -17,11 +17,11 @@ export function LevelUp({ s, close }: { s: GameState; close: () => void }) {
     <Txt x={42} y={236} size={17} soft>{T.sub}</Txt>
     <div class="dk-steps" aria-hidden="true">
       {Array.from({ length: v.max }, (_, i) => {
-        const w = 900 / v.max, h = 40 + i * (87 / v.max) + (i === v.level - 1 ? 9 : 0);
+        const w = 700 / v.max, h = 40 + i * (87 / v.max) + (i === v.level - 1 ? 9 : 0);
         return <i key={i} class={i < v.level - 1 ? 'on' : i === v.level - 1 ? 'on now' : ''} style={at(40 + i * w, 459 - h, w * 0.75, h)} />;
       })}
     </div>
-    <span class="dk-chip" style={{ ...at(812, 300), ...fs(15.5) }}>{T.top}</span>
+    <span class="dk-chip" style={{ ...at(560, 286), ...fs(15.5) }}>{T.top}</span>
     <Btn x={760} y={384} w={206} h={50} onClick={close}>{T.go}</Btn>
   </Full>;
 }
