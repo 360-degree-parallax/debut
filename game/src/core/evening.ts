@@ -1,8 +1,8 @@
 // 저녁 반응(DEC-338): 그날 실제로 마친 일 하나가 밤에 흔적을 남기고, 내일을 바꾸는 날에만 답을 고른다.
-// 답은 이번 주의 비어 있는 가장 가까운 날에 한 번 들어가고, 다음 날 아침에 까닭과 함께 보이며 바꿀 수 있다.
+// 답은 이번 주의 가장 가까운 평범한 날(회사 일정 · 쉬는 날 · 목표 날이 아닌 날)에 한 번 들어가고, 다음 날 아침에 까닭과 함께 보이며 바꿀 수 있다.
 // 끝내지 않은 일 · 공개하지 않은 영상에는 반응을 만들지 않는다. 난수 · 화면을 쓰지 않는다. 글은 data/week-themes.json eve.
 import type {GameState} from './model';
-import type {Rules} from './config';
+import {TEST_FIXTURE,type Rules} from './config';
 import {draft,type StudioState} from './studio';
 import {actFor,actOf,blockView,halfViews,FOCUS_LABEL,FOCUS_SKILL,type Focus} from './week-blocks';
 import {bundle,dayJobs} from './week-grid';
@@ -57,7 +57,14 @@ export function todayAct(s:GameState,w:StudioState,R:Rules):{act:string;name:str
   const p=from[(w.week+s.day)%Math.max(1,from.length)];
   return p?{...base,pair:p.ids,lead:p.ids[0],focus:p.focus}:null;
 }
-/** 이 답을 넣을 수 있는 이번 주의 가장 가까운 날. 회사 일정 · 잡힌 약속이 있는 날은 건너뛴다. */
+/** 밤 답이 건드리지 않는 날(DEC-338, 사용자 확정): 쉬는 날, 그리고 바꾸면 이번 주 목표를 못 이루게 되는 날 */
+const REST=['dorm','free','trip','leave'];
+const kept=(s:GameState,now:StudioState,next:StudioState,R:Rules,d:number):boolean=>{
+  if(REST.includes(blockView(s,now,R,d).act))return true;
+  const c=currentCard(now);
+  return !!c&&planReaches(c.id,now,R)&&!planReaches(c.id,next,R);
+};
+/** 이 답을 넣을 수 있는 이번 주의 가장 가까운 날. 회사 일정 · 잡힌 약속 · 쉬는 날 · 목표 날은 건너뛴다. */
 export function wishDay(s:GameState,w:StudioState,R:Rules,F:Rec,x:Omit<Wish,'day'|'from'>):number|undefined{
   for(let d=s.day%7+1;d<5;d++){
     // 그날 아침이 됐다고 보고(밤사이 회복까지) 실제 편성 검사로 넣어 본다
@@ -66,7 +73,8 @@ export function wishDay(s:GameState,w:StudioState,R:Rules,F:Rec,x:Omit<Wish,'day
     const open=draft(at,R),v=blockView(at,open,R,d);
     if(v.fixed||halfViews(at,open,R,d).some(h=>h.fixed))continue;
     at.studio=open;
-    if(!put(at,open,R,d,x).error)return d;
+    const r=put(at,open,R,d,x);
+    if(!r.error&&!kept(at,open,r.next,R,d))return d;
   }
   return;
 }
@@ -92,7 +100,7 @@ const speakerOf=(s:GameState,w:StudioState,x:NonNullable<ReturnType<typeof today
   return {who:ids[(s.day+w.week)%Math.max(1,ids.length)]};
 };
 /** 밤이 되면 한 번 적는다. LINK 반응은 LINK 대화로도 남는다(이미 그 일로 온 연락이 있으면 그 대화를 잇는다). */
-export function eveNight(s:GameState,R:Rules):void{
+export function eveNight(s:GameState,R:Rules,F:Rec=TEST_FIXTURE):void{
   const w=s.studio;
   if(!w?.plan?.daily||s.phase!=='night'||w.eve?.day===s.day||w.week!==Math.floor(s.day/7)||s.day%7>4)return;
   const x=todayAct(s,w,R);
@@ -105,6 +113,8 @@ export function eveNight(s:GameState,R:Rules):void{
     if(mine.room!==eve.who){eve.with=eve.who;eve.who=mine.room}
     eve.chat=mine.id;return;
   }
+  // 답을 넣을 날이 없으면 묻는 연락도 보내지 않는다
+  if(!eveView(s,R,F)?.options.length)return;
   const at=Math.max(absNow(s),s.day*1440+21*60),tpl='eve:'+x.act;
   const t={id:`c${s.day}.${ch.seq++}:${tpl}`,kind:'member',room:eve.who,tpl,members:[eve.who],at,
     lines:ask(s,eve).map(text=>({at,from:eve.who!,text})),turn:-1,status:'read',read:false,chosen:[],vars:{}} as ChatThread;
@@ -112,6 +122,8 @@ export function eveNight(s:GameState,R:Rules):void{
 }
 const vars=(s:GameState,e:Eve)=>({상대:e.who&&e.with?palName(s,e.who,e.with):'',종목:e.focus?FOCUS_LABEL[e.focus]:'연습'});
 const ask=(s:GameState,e:Eve)=>(e.who&&LINES[e.act]?.[e.who]?.ask||[]).map(t=>render(t,vars(s,e))).filter((t):t is string=>!!t);
+/** 답이 내일이 아닌 날에 들어가면 글의 「내일」도 그 요일로 */
+const onDay=(s:GameState,text:string,d?:number)=>d===undefined||d===s.day%7+1?text:text.replace(/내일(?= )/g,`${'월화수목금'[d]}요일에`).replace(/내일/g,`${'월화수목금'[d]}요일`);
 const wishOf=(e:Eve,act:string):Omit<Wish,'day'|'from'>=>({act:act==='lesson'&&e.focus?'lesson':act,
   ...(act==='duo'&&e.act==='duo'?{who:e.who,with:e.with}:act==='lesson'?{who:e.who}:{}),...(e.focus?{focus:e.focus}:{})});
 /** 오늘 밤에 보일 반응 하나. 없으면 null. */
@@ -123,23 +135,25 @@ export function eveView(s:GameState,R:Rules,F:Rec):EveView|null{
   const place=((E.routes as Record<string,string>)[e.act]??'private') as Place;
   let lines=place==='pulse'?published(s):place==='private'?[]:ask(s,e);
   if(e.chat){const t=s.chat?.threads.find(t=>t.id===e.chat);if(t&&!t.tpl.startsWith('eve:'))lines=t.lines.filter(l=>l.from===e.who).map(l=>l.text)}
-  const plain=!lines.length,row=plain?[]:CHOICE[e.act]??[];
-  // 답이 내일을 바꿀 수 있을 때만 묻는다: 넣을 날이 없거나 고를 길이 하나도 바뀌지 않으면 읽기만
+  const row=lines.length?CHOICE[e.act]??[]:[];
+  // 고를 길이 둘일 때만 묻는다. 넣을 날이 없으면 묻는 말도 보이지 않는다(이미 온 LINK는 읽기만)
   let options:EveView['options']=[];
-  if(e.pick!==undefined)options=row.map(o=>({...o}));
+  if(e.pick!==undefined)options=row.map(o=>({...o,label:onDay(s,o.label,o===row[e.pick!]?e.to:undefined)}));
   else if(row.length&&e.who){
     options=row.flatMap(o=>{
       if(!o.act)return [{...o}];
       const d=wishDay(s,w,R,F,wishOf(e,o.act));
-      return d===undefined?[]:[{...o,day:d,...(o.act==='lesson'?{cost:R.support.lesson.cost}:{})}];
+      return d===undefined?[]:[{...o,label:onDay(s,o.label,d),day:d,...(o.act==='lesson'?{cost:R.support.lesson.cost}:{})}];
     });
-    if(!options.some(o=>o.act))options=[];
+    if(options.length<2||!options.some(o=>o.act))options=[];
+    if(!options.length&&!e.chat)lines=[];
   }
+  const plain=!lines.length;
   const picked=e.pick===undefined?undefined:row[e.pick];
   const reply=picked&&e.who?LINES[e.act]?.[e.who]?.[picked.act] as string|undefined:undefined;
   const to=picked?.act&&e.to!==undefined?render(e.to===s.day%7+1?T.tomorrow:T.later,{날:'월화수목금'[e.to]!,활동:actOf(picked.act)?.name??''})??'':'';
   return {place,act:e.act,name:x.name,who:plain?undefined:e.who,with:e.with,lines,plain,options,
-    ...(e.pick!==undefined?{pick:e.pick,reply:reply?render(reply,vars(s,e))??'':'',to}:{})};
+    ...(e.pick!==undefined?{pick:e.pick,reply:reply?onDay(s,render(reply,vars(s,e))??'',e.to):'',to}:{})};
 }
 /** 오늘 끝낸 그 일 때문에 실제로 올라온 팬 글만. 공개된 것이 없으면 반응도 없다 */
 const published=(s:GameState)=>{
@@ -160,7 +174,7 @@ export function answerEve(s:GameState,R:Rules,F:Rec,act:string):string{
   const t=s.chat?.threads.find(t=>t.id===e.chat),{reply,to}=eveView(s,R,F)??{};
   if(t){
     const at=Math.max(absNow(s),t.at);
-    t.lines.push({at,from:'manager',text:CHOICE[e.act]![i]!.label},...(reply?[{at,from:e.who!,text:reply}]:[]),...(to?[{at,from:'system',text:to,kind:'result' as const}]:[]));
+    t.lines.push({at,from:'manager',text:onDay(s,CHOICE[e.act]![i]!.label,e.to)},...(reply?[{at,from:e.who!,text:reply}]:[]),...(to?[{at,from:'system',text:to,kind:'result' as const}]:[]));
     t.read=true;
   }
   return '';
@@ -175,10 +189,10 @@ export function eveMorning(s:GameState,R:Rules,F:Rec):void{
   const x=w.wish;
   if(x&&x.day<=s.day%7){
     delete w.wish;
-    const now=draft(s,R),v=blockView(s,openPlan(now),R,s.day%7),busy=v.fixed||halfViews(s,openPlan(now),R,s.day%7).some(h=>h.fixed);
+    const now=draft(s,R),open=openPlan(now),v=blockView(s,open,R,s.day%7),busy=v.fixed||halfViews(s,open,R,s.day%7).some(h=>h.fixed);
     const duo=x.act==='duo'&&x.who?planWith(s,R,x.who,x.focus??'vocal',x.with)??undefined:undefined;
     const r=busy?undefined:trySwap(s,now,R,x.act,duo,undefined,x.act==='lesson'&&x.who?{who:[x.who]}:{});
-    if(r&&!r.error){
+    if(r&&!r.error&&!kept(s,open,r.next,R,s.day%7)){
       writeSwap(s,now,r.next,R);
       const key=x.act as keyof typeof DATA.morning;
       s.studio!.note={day:s.day,act:x.act,text:render(DATA.morning[key]??'',{이름A:given(s,x.who??''),이름B:given(s,x.with??''),이름:given(s,x.who??'')})??''};

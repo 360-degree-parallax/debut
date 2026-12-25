@@ -7,8 +7,8 @@ import {draft,pendingCheckIn,answerCheckIn,weeklyProgress} from '../src/core/stu
 import {dayJobs,bundle} from '../src/core/week-grid';
 import {confirmMorning,morningOpen,visitRooms} from '../src/core/morning-detail';
 import {finishIntro,missionPool,prepareMissions} from '../src/core/mission-flow';
-import {currentCard,goalPlan,goTheme,planReaches,prepareThemes,startTheme,themesOpen,themeTitle,themeLine,goalOf,dayOptions,editWeek,planDays,planPeak} from '../src/core/week-theme';
-import {rememberRec,swapOptions,swapToday} from '../src/core/today-swap';
+import {currentCard,goalPlan,goTheme,planReaches,prepareThemes,startTheme,themesOpen,themeTitle,themeLine,goalOf,dayOptions,editWeek,placeToken,planDays,planPeak} from '../src/core/week-theme';
+import {openPlan,rememberRec,swapOptions,swapToday} from '../src/core/today-swap';
 import {answerEve,eveNight,eveNote,eveView,wishDay} from '../src/core/evening';
 import {weekResult} from '../src/core/week-result';
 import {tutPick} from '../src/core/tutscene';
@@ -222,6 +222,32 @@ describe('저녁 반응과 다음 날',()=>{
     w.pinned=['2-am','2-pm'];expect(wishDay(s,w,R,F,{act:'joint'})).toBe(3);
     w.pinned=['2-am','2-pm','3-am','3-pm','4-am','4-pm'];expect(wishDay(s,w,R,F,{act:'joint'})).toBeUndefined();
     expect(eveView(s,R,F)!.options).toEqual([]);
+  });
+  it('쉬는 날과 목표 날은 덮지 않고, 넣을 날이 없으면 묻지 않는다',()=>{
+    // 단체 휴가: 화요일 합동 연습 뒤는 숙소 휴식 · 근교 여행 · 자유 시간뿐이다
+    const r=begin(only(monday(21),'rest'),'rest');
+    toNight(r);toMorning(r);quiet(r);expect(acts(r)).toContain('joint');toNight(r);
+    expect(r.studio!.eve?.act).toBe('joint');expect(wishDay(r,r.studio!,R,F,{act:'duo'})).toBeUndefined();
+    expect(eveView(r,R,F)).toMatchObject({plain:true,options:[],lines:[]});
+    // 합동 영상: 내일(수)이 막히면 쉬는 목요일과 찍는 금요일 대신 들어갈 날이 없다
+    const g=begin(only(monday(21),'group-video'),'group-video');
+    toNight(g);toMorning(g);quiet(g);toNight(g);
+    expect(wishDay(g,g.studio!,R,F,{act:'joint'})).toBe(2);
+    g.studio!.pinned=['2-am','2-pm'];expect(wishDay(g,g.studio!,R,F,{act:'joint'})).toBeUndefined();
+  });
+  it('약속한 날이 그사이 쉬는 날이 되면 그날을 지키고 다음 날로 넘긴다',()=>{
+    const s=tuesday();expect(answerEve(s,R,F,'joint')).toBe('');expect(s.studio!.eve!.to).toBe(2);
+    const next=structuredClone(s);delete next.studio!.wish;toMorning(next);
+    const dorm=placeToken(next,openPlan(draft(next,R)),R,2,'dorm');expect(dorm.error).toBe('');
+    const [am,pm]=dayJobs(dorm.next,2);s.studio!.calendar[2]=am!;s.studio!.afternoons![2]=pm!;
+    toMorning(s);expect(acts(s)).toEqual(['dorm','dorm']);expect(s.studio!.wish?.day).toBe(3);
+  });
+  it('답이 내일이 아닌 날에 들어가면 「내일」 대신 그 요일로 말한다',()=>{
+    const s=tuesday(),w=s.studio!;w.pinned=['2-am','2-pm'];
+    expect(eveView(s,R,F)!.options.map(o=>o.label)).toEqual(['목요일에 넷이 맞춰 보자','둘이 한 번 더 해 보자']);
+    expect(answerEve(s,R,F,'joint')).toBe('');
+    const said=s.chat!.threads.find(t=>t.id===s.studio!.eve!.chat)!.lines.map(l=>l.text);
+    expect(said).toContain('목요일에 넷이 맞춰 보자');expect(said.some(t=>t.startsWith('목요일 '))).toBe(true);
   });
   it('끝내지 않은 일에는 반응이 없고, 공개된 글이 없으면 결과만 보인다',()=>{
     const s=begin(only(monday(21),'camera'),'camera');
