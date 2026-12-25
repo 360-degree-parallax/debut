@@ -4,8 +4,8 @@
   "_todo": "codex",
   "head": "네 명과 함께할\n2년이 열려요",
   "alt": "연습실의 멤버들",
-  "resultPass": "첫 월말 평가 통과 · 팀 평균 {avg} / 기준 {target}",
-  "resultFail": "첫 월말 평가를 마쳤어요 · 팀 평균 {avg} / 기준 {target}",
+  "resultPass": "{name} 통과 · 팀 평균 {avg} / 기준 {target}",
+  "resultFail": "{name}를 마쳤어요 · 팀 평균 {avg} / 기준 {target}",
   "soFar": "지금까지 {n}주",
   "ahead": "앞으로 {n}주",
   "included": [
@@ -75,7 +75,7 @@
     }
   ],
   "lastDay": {
-    "_about": "DEC-307 무료 마지막 날: 사진 두 장 → 5주차 사진 뒤집기 → 구매 화면. 태건 그림은 17주차 것을 임시로 씀(5주차 새 그림이 오면 art만 바꿈). room · stage · fail은 월말 평가 첫 화면 · 결과와 같은 장소",
+    "_about": "DEC-307 무료 마지막 날: 사진 두 장 → 다음 주(9주차, DEC-359) 사진 뒤집기 → 구매 화면. title · lines는 weekly-scripts w09의 확정 글 그대로. 태건 그림은 17주차 것을 임시로 씀(9주차 새 그림이 오면 art만 바꿈). room · stage · fail은 월말 평가 첫 화면 · 결과와 같은 장소",
     "_todo": "codex",
     "art": "art/story/w17.webp",
     "pos": "50% 22%",
@@ -83,9 +83,11 @@
     "room": "scene/portrait/practice-room.webp",
     "stage": "scene/portrait/monthly-stage.webp",
     "fail": "scene/portrait/practice-small-night.webp",
-    "tab": "5주차",
+    "tab": "9주차",
+    "title": "저희도 한 명\n빠져요?",
+    "lines": ["“아, 그거는 세 명만 해 주시면 돼요.”", "차 문이 열린 채로 바깥에서 찬 바람이 들어왔다."],
     "sub": "다음 주 이야기부터 이어져요",
-    "caption": "5주차 · {name}",
+    "caption": "9주차 · {name}",
     "day1": "DAY 1",
     "today": "오늘",
     "flip": "사진 뒤집기",

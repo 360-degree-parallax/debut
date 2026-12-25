@@ -3211,7 +3211,7 @@
   },
   "release": {
     "mode": { "value": "paid", "status": "확정", "source": "DEC-189 · 2026-12-22 첫 출시 = 한 번 사는 유료판. free로 바꾸면 구매 경계가 없고 배속은 영구 해금만" },
-    "freeThroughDay": { "value": 27, "status": "확정", "source": "DEC-189 · 4주차 첫 월말 평가(opening.checkpoints[0].day, 내부 날짜) 결과를 본 날까지 무료. 다음 날로 넘어갈 때부터 구매 필요" },
+    "freeThroughDay": { "value": 55, "status": "확정", "source": "DEC-359 · 8주차 둘째 월말 평가(opening.checkpoints[1].day, 내부 날짜) 결과를 본 날까지 무료(DEC-189의 4주차를 바꿈). 다음 날로 넘어갈 때부터 구매 필요" },
     "totalWeeks": { "value": 108, "status": "가안", "source": "DEC-202 · 2026-12-22 구매 화면에 보이는 전체 주 수(무료 주 수는 freeThroughDay에서 계산). 13~108주는 제작 예정이라 출시 분량에 맞춰 바꿈" },
     "price": { "value": 12800, "status": "확정", "source": "DEC-190 · 2026-12-22 정가(원)" },
     "launchPrice": { "value": 9800, "status": "확정", "source": "DEC-190 · 2026-12-22 출시 할인가(원)" },

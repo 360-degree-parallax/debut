@@ -1,4 +1,4 @@
-// LINK에 쓰는 첫 팀 사진(사용자가 고름, DEC-356)과 기본 커버의 소품 사진. 상태·사건별 표지는 LinkCard에서 별도로 고른다.
+// LINK에 쓰는 첫 팀 사진(사용자가 고름, DEC-358)과 기본 커버의 소품 사진. 상태·사건별 표지는 LinkCard에서 별도로 고른다.
 // 말풍선 옆 작은 얼굴은 SD 얼굴(PxFace). face = SD 얼굴을 쓰지 않는 인장, big = 목록 네 칸 · 방 왼쪽(네 명의 얼굴 크기를 맞춰 자른 원화).
 // big과 단톡 사진은 tools/link-photo.py가 원화에서 자른다.
 const portraits = new Map([

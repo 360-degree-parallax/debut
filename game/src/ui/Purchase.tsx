@@ -9,7 +9,6 @@ import type { GameState } from '../core/model';
 import { points } from '../core/points';
 import { R } from '../game';
 import { PlaceShot, type Pic } from './PlaceShot';
-import { dayTitle } from './chapter';
 import { grantBought, grantTrial, release } from './edition-store';
 import { useBack } from './navigation';
 import { play } from './sfx';
@@ -24,18 +23,18 @@ const won = (n: number) => n.toLocaleString('ko-KR') + T.won;
 const fill = (text: string, n: number) => text.replace('{n}', String(n));
 const still = () => stillArtOn(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, readStillArt());
 
-/** 첫 월말 평가의 공개 결과 한 줄(평가 장면에 이미 나온 값만). */
+/** 마지막으로 본 월말 평가의 공개 결과 한 줄(평가 장면에 이미 나온 값만). */
 function resultLine(s: GameState): string {
-  const e = s.opening?.evals?.find((x) => x.step === 0 && !x.debut && x.seen);
+  const e = s.opening?.evals?.filter((x) => !x.debut && x.seen).at(-1);
   if (!e) return '';
-  return (e.pass ? T.resultPass : T.resultFail).replace('{avg}', num(points(e.avg, R))).replace('{target}', num(points(e.target, R)));
+  return (e.pass ? T.resultPass : T.resultFail).replace('{name}', R.opening.checkpoints[e.step]?.name ?? '').replace('{avg}', num(points(e.avg, R))).replace('{target}', num(points(e.target, R)));
 }
 
 /** 예고 다섯 장면. 저절로 넘어가고, 작은 그림을 누르면 거기서 멈춤. 화면이 숨으면 쉼. */
 function Reel({ preview }: { preview: boolean }) {
   const L = T.lastDay;
   const scenes: (Pic & { id: string; tab: string; title: string; sub: string })[] = preview
-    ? [{ id: 'week5', tab: L.tab, title: dayTitle(5)!, sub: L.sub, art: L.art, pos: L.pos }, ...T.scenes]
+    ? [{ id: 'next', tab: L.tab, title: L.title.replace('\n', ' '), sub: L.sub, art: L.art, pos: L.pos }, ...T.scenes]
     : T.scenes;
   const [at, setAt] = useState(0);
   const [auto, setAuto] = useState(() => !still());

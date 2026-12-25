@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LINK 큰 얼굴과 단톡 사진(DEC-356)을 원화에서 자른다: python3 tools/link-photo.py
+"""LINK 큰 얼굴과 단톡 사진(DEC-358)을 원화에서 자른다: python3 tools/link-photo.py
 
 큰 얼굴은 네 명의 얼굴 크기가 비슷하게 자르기만 한다(색 · 점무늬 · 크기를 손대지 않음).
 칸 = (원화, 왼쪽, 위, 한 변). 원화 높이를 1로 본 값.
