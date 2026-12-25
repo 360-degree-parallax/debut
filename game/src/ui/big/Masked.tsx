@@ -118,7 +118,7 @@ function Record({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
   const line = !cur ? '' : cur.king ? life.masked.king
     : fill(cur.out ? life.masked.out : life.masked.pass, { 라운드: rounds[cur.round] ?? '' });
   return (
-    <Big cls="mk life-annual k-maskedRecord" label={v.title} bg={{ art: STAGE, shade: 'linear-gradient(0deg,#120c24 6%,#120c2400 52%),linear-gradient(#120c24b0,#120c2400 24%),' + dim(0.38) }}>
+    <Big cls="mk life-annual k-maskedRecord" label={v.title} bg={{ art: STAGE, shade: 'linear-gradient(0deg,#120c24 6%,#120c2400 52%),linear-gradient(#120c24b0,#120c2400 24%),' + dim(0.56) }}>
       {cur && <>
         <Beam x={520} w={460} c={cur.out ? color(cur.member) : '#8a55f2'} />
         <Half key={cur.member + String(cur.out)} id={cur.member} x={290} y={44} w={460} fade={[46, 62]} cls={cur.out ? 'reveal' : 'shadow'} />
@@ -178,7 +178,7 @@ function Air({ s, sc, run }: { s: GameState; sc: Masked; run: Run }) {
   const tail = v.lines[0]!.split('. ').slice(1).join('. ') || v.lines[0]!;
   const own = cur ? v.lines[sc.s.results.indexOf(cur) + 1] : undefined;
   return (
-    <Big cls={'mk life-annual k-maskedAir' + (spoiled ? ' spoiled' : '')} label={v.title} bg={{ art: STAGE, shade: 'linear-gradient(90deg,#120c24e0,#120c2400 46%),linear-gradient(0deg,#120c24 5%,#120c2400 40%),' + dim(spoiled ? 0.64 : 0.36) }}>
+    <Big cls={'mk life-annual k-maskedAir' + (spoiled ? ' spoiled' : '')} label={v.title} bg={{ art: STAGE, shade: 'linear-gradient(90deg,#120c24e0,#120c2400 46%),linear-gradient(0deg,#120c24 5%,#120c2400 40%),' + dim(spoiled ? 0.68 : 0.52) }}>
       {cur && <div key={cur.member} class={'mk-air' + (spoiled || skip ? ' done' : '')} onClick={() => end(true)}>
         {spoiled ? <>
           <Half id={cur.member} x={440} y={22} w={560} fade={[42, 57]} cls="known" />
