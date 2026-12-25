@@ -267,6 +267,8 @@ export interface BookState {
 }
 
 export interface GameState {
+  /** F0~F5 팬 관찰 기록(선택 칸, 없으면 빈 기록). core/fan-watch.ts */
+  fanWatch?: FanWatch;
   afterBroadcast?: import('./after-broadcast').AfterBroadcast;
   weekendStories?: Record<string,{choice:0|1;day:number;again?:number}>;
   pendingScene?: { stage?:'intro'|'response'|'again'; kind: 'weekend'; id: string; day: number; hint: string; result: string };
@@ -741,7 +743,27 @@ export interface FeedPost {
   quote?: string;
   /** 예약한 공식 글의 반응 계획. pending이 참인 동안은 공개 전이라 신호 · BUZZ · 여론 · 좋아요가 없다(feedRelease가 한 번만 풀음). */
   rx?: { pending: boolean; kind: string; who: string[]; mult: number; subjects: PostSubjects };
+  /** F0 팬 관찰: 이 공식 글이 담은 합동 영상 원본(촬영 영수증)과 버전. notes = lines와 같은 순서의 관찰 정보(공개할 때 채움) */
+  film?: { src: string; day: number; seg: string; ver: FilmVer; notes?: (FanNote | null)[] };
 }
+export type FilmVer = 'full' | 'close';
+export type FanReason = 'visual' | 'skill' | 'growth' | 'character' | 'relation' | 'talk' | 'create' | 'group';
+export type FanTarget = { kind: 'member' | 'pair' | 'group' | 'unknown'; id: string };
+export type FanObsKind = 'question' | 'positive' | 'critic' | 'correction';
+/** 댓글 한 줄의 뜻: 관찰(target) 또는 이름을 알려 주는 답글(names · of = 물은 계정) */
+export interface FanNote { fan: string; target?: FanTarget; reason?: FanReason; sub?: FanReason; act?: string; kind?: FanObsKind; from?: string; to?: string; names?: string; of?: string }
+/** 화면에 실제로 보인 반응 한 건. 피드에서 글이 밀려나도 남는다 */
+export interface FanObs {
+  id: string; src: string; seg: string; ver: FilmVer; post: string; line: number;
+  /** null = 익명(계정 수에 넣지 않음) */
+  account: string | null;
+  target: FanTarget; reason: FanReason; sub?: FanReason; act: string; kind: FanObsKind; from?: string; to?: string; text: string; at: number;
+  /** 대상이 나중에 특정된 시각(정정). 두 건으로 세지 않는다 */
+  fixedAt?: number;
+}
+export interface FanSource { id: string; day: number; seg: string; posts: { id: string; ver: FilmVer; at: number }[]; gone?: 'private' | 'deleted' }
+export interface FanAnswer { sig: string; week: number; answer: 'front' | 'swap' | 'keep'; pair: string; sources: string[] }
+export interface FanWatch { sources: FanSource[]; obs: FanObs[]; /** 이미 처리한 댓글 줄(글 id:줄) */ done: string[]; answers: FanAnswer[] }
 /** 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · 쓴 사람을 따로 둠. 단체 사진이면 scope 'group'(지친 한 명이 단체를 대신하지 않음). */
 export interface PostSubjects { photo: string[]; pointed: string[]; author: string | null; scope: 'member' | 'group' }
 export interface BuzzPost { read?: boolean; template?: string; excerpt?: string[]; id: string; at: number; tag: BuzzTag; title: string; up: number; signal: string | null }

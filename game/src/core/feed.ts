@@ -2,6 +2,7 @@ import {secondMonth} from './contact-flow';
 import {publicStories} from './contact-posts';
 import {nextFreePost,logKey} from './free-contacts';
 import {pickFanLife,rememberFanLife} from './fan-life';
+import {filmOriginal,filmLabel,filmLines,filmVer,syncWatch,FILM_VERS} from './fan-watch';
 import {greetingDay} from './weekly-prologue';
 import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from './pulseStories';
 import { ensureBook } from "./todo";
@@ -395,7 +396,7 @@ export function feedLinkReaction(st: GameState, R: Rules, text: string, lines: s
 export interface Moment { key: string; label: string; member: string | null; /** 오늘 그 멤버가 한 업무 장면이 사진이 됨(공식 글 고르기 속말이 읽음) */ task?: boolean }
 
 /** 오늘 찍힌 사진: 단체 한 장 + 멤버마다(오늘 결과 카드에 이름이 있으면 그 업무 장면). */
-export function moments(st: GameState): Moment[] {
+export function moments(st: GameState, R: Rules = RULES): Moment[] {
   const out: Moment[] = [{ key: 'group', label: D.photos.group, member: null }];
   const today = st.results.filter((c) => c.day === st.day);
   for (const m of st.members) {
@@ -406,6 +407,9 @@ export function moments(st: GameState): Moment[] {
     out.push({ key: `m:${m.id}`, label: !task&&photoLabel[m.id]?m.name+' · '+photoLabel[m.id]:fill(task ? D.photos.task : D.photos.member, v), member: m.id, ...(task ? { task: true } : {}) });
   }
   if(hasClip(st)) out.push(...clips.map(c=>({...c,member:null})));
+  // F0: 넷이 함께 찍은 영상이 있으면 전신 · 가까이 두 공개본
+  const film=filmOriginal(st,R);
+  if(film) out.push(...FILM_VERS.map(v=>({key:'film:'+v,label:filmLabel(film.seg,v),member:null})));
   return out;
 }
 
@@ -421,7 +425,7 @@ export function timeOpen(st: GameState, R: Rules, t: TimeId): boolean {
 function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const intro=photo==='intro08';
   if(intro&&!introReady(st))return null;
-  const mo = intro?{key:photo,member:null,label:materialLabel(st)}:moments(st).find((x) => x.key === photo);
+  const mo = intro?{key:photo,member:null,label:materialLabel(st)}:moments(st,R).find((x) => x.key === photo);
   if (!mo) return null;
   // 사진 속 멤버(단체면 가장 지친 사람)가 지쳤는지
   const inPhoto = mo.member ? st.members.filter((m) => m.id === mo.member) : st.members;
@@ -430,7 +434,7 @@ function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const who = tiredOne?.id ?? mo.member ?? null;
   const v = vars(st, who);
   const caption = intro ? introCopy(st) : fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
-  const text = photo.startsWith('clip:') ? mo.label+' · 촬영 표승재\n'+caption : caption;
+  const text = photo.startsWith('clip:') ? mo.label+' · 촬영 표승재\n'+caption : filmVer(photo) ? mo.label+'\n'+caption : caption;
   // 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · (공식 글은 쓴 사람 없음). 단체 사진은 지친 한 명이 단체를 대신하지 않게 scope를 따로 둠.
   const worry = kind === 'official_tired' || kind === 'official_honest';
   const subjects: PostSubjects = {
@@ -467,10 +471,12 @@ export function postOfficial(st: GameState, R: Rules, photo: string, tone: ToneI
   const at = st.day * 1440 + (immediate?st.minute:Math.max(st.minute, T.times[time].minute));
   if(photo==='intro08'&&st.firstWeek08)st.firstWeek08.decision='posted';
   const members = who ? [who] : [];
+  const ver=filmVer(photo),film=ver?filmOriginal(st,R):null;
   // 예약만 기록: 신호 · BUZZ · 여론 · 인기 · 팬덤 · 좋아요는 공개 시각을 지날 때 feedRelease가 한 번만 만듦(P0-1).
   addPost(st, R, {
     at, material:photo, kind: 'official', author: 'official', photo: mo.label, text, likes: 0, lines, signal: kind, sigId: sigIdOf(kind, st.day, members),
     rx: { pending: true, kind, who: members, mult, subjects },
+    ...(ver&&film?{film:{...film,ver}}:{}),
   });
   // 실제 공개를 선택한 단체 사진만 후속 연락의 계기로 쓴다.
   const studio=st.studio;
@@ -555,6 +561,16 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
     const rx = p.rx!;
     rx.pending = false;
     const day = Math.floor(p.at / 1440);
+    // F0: 영상 공개본의 댓글은 공개하는 순간의 계정 상태로 정함. 지친 사람 걱정 댓글은 그대로 앞에 둠
+    if(p.film){
+      const x=filmLines(st,p,id=>publicName(st,id)?.nick);
+      if(x.lines.length){
+        const base=rx.kind==='official_good'?[]:p.lines;
+        p.lines=[...base,...x.lines];
+        p.replyAt=[...base.map(()=>p.at),...x.replyAt];
+        p.film.notes=[...base.map(()=>null),...x.notes];
+      }
+    }
     addSignal(st, R, rx.kind, rx.who, p.text, {}, undefined, { at: p.at, subjects: rx.subjects });
     p.likes = likesFor(st, R, 'official', rx.mult, day);
     p.comments = Math.round(p.likes * R.feed.commentRate);
@@ -570,6 +586,7 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
     releasePersonal(st,R,until,send);
     releaseStories(st,until,send);
   }
+  syncWatch(st,R,until);
   if(st.day>=greetingDay(st) && st.day<=greetingDay(st)+1 && fridayStory(st) && st.firstWeek08?.decision==='posted'){
     const first=fs.posts.find(p=>p.kind==='official' && p.material==='intro08' && Math.floor(p.at/1440)===greetingDay(st));
     if(first && !first.rx?.pending){

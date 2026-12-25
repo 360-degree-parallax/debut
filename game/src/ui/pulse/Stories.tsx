@@ -36,6 +36,7 @@ export function OfficialPhoto({ids,label,material}:{ids:string[];label:string;ma
   if(photo&&ids.length===1&&material==='m:'+ids[0]&&!label.includes(' — ')){
     return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath(photo,0))} alt={label}/>;
   }
+  if(material.startsWith('film:'))return <span class="ot-clip"><Snapshot ids={ids} label={label}/><small>▷ {label}</small></span>;
   if(material.startsWith('clip:'))return <span class="ot-clip"><Snapshot ids={ids.filter(id=>id!=='T01'||material==='clip:solo')} label={label}/><small>▷ {label}</small></span>;
   return <Snapshot ids={ids} label={label}/>;
 }
