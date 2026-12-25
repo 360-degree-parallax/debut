@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)).
 2026-12-25 · Claude · HOME 하늘 · LINK · PULSE · POST를 점 무늬 없이 매끈하게, 답한 기사에서 바뀐 값 뺌([DEC-353](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 금요일 퇴근길, 관계가 깊어지는 순간, 가면 노래 새 모양([DEC-277 · 287 · 309](06-decisions/decision-log.md)) · HOME 밤 알림이 오른쪽으로 밀리던 것을 가운데로 · 오래 실패하던 퇴근길 검사 고침 · 이벤트맵 갱신.
 
