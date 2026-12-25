@@ -1,10 +1,12 @@
 # DEBUT 프로젝트 관리
 
-2026-12-25 · Claude · 월말 평가 결과 화면 ([DEC-320](06-decisions/decision-log.md) · [기획서](07-ideation/eval-result/README.md), 병합 전) · 구현 완료. 지금은 있는 1인 그림 8장을 쓰고, 4인 일러스트 2장(통과 · 미달)이 오면 파일만 넣어 교체. 남은 일: 4인 일러스트, 실기기, 소리 확인. 산출물 합계는 그대로.
+2026-12-25 · Claude · 첫 1위 화면 기획 「네 얼굴」 ([기획서](07-ideation/first-win/README.md), 병합 전) · 사용자가 시안 3개 중 1안을 고름. 시안 8장, 새 대사 없음, 구현 전. 나중에 4인 일러스트 1장으로 교체 가능. 산출물 합계는 그대로.
 
-2026-12-25 · Claude · 며칠 만에 다시 켰을 때 LINK 상황 문자 ([DEC-319](06-decisions/decision-log.md) · [기획서](07-ideation/return-screen/README.md), 병합 전) · 구현 완료. 문자 28벌은 집필 검수 전, 3일은 가안. 작은 폰 HOME에서 말풍선이 오전 시각을 덮던 문제도 고침. 남은 일: 화법 검수, 실기기. 산출물 합계는 그대로.
+2026-12-25 · Claude · 월말 평가 결과 화면 ([DEC-332](06-decisions/decision-log.md) · [기획서](07-ideation/eval-result/README.md), 병합 전) · 구현 완료. 지금은 있는 1인 그림 8장을 쓰고, 4인 일러스트 2장(통과 · 미달)이 오면 파일만 넣어 교체. 남은 일: 4인 일러스트, 실기기, 소리 확인. 산출물 합계는 그대로.
 
-2026-12-25 · Claude · 구매 화면 「다음 주에도 나오세요?」 ([DEC-318](06-decisions/decision-log.md) · [기획서](07-ideation/purchase-screen/README.md), 병합 전) · 구현 완료, DEC-202 ①을 대체. 결제 연결은 아직 없음. 남은 일: 문구 검수, 실기기, 처음 보는 다섯 명 5초 확인. 산출물 합계는 그대로.
+2026-12-25 · Claude · 며칠 만에 다시 켰을 때 LINK 상황 문자 ([DEC-331](06-decisions/decision-log.md) · [기획서](07-ideation/return-screen/README.md), 병합 전) · 구현 완료. 문자 28벌은 집필 검수 전, 3일은 가안. 작은 폰 HOME에서 말풍선이 오전 시각을 덮던 문제도 고침. 남은 일: 화법 검수, 실기기. 산출물 합계는 그대로.
+
+2026-12-25 · Claude · 구매 화면 「다음 주에도 나오세요?」 ([DEC-330](06-decisions/decision-log.md) · [기획서](07-ideation/purchase-screen/README.md), 병합 전) · 구현 완료, DEC-202 ①을 대체. 결제 연결은 아직 없음. 남은 일: 문구 검수, 실기기, 처음 보는 다섯 명 5초 확인. 산출물 합계는 그대로.
 
 2026-12-25 · Claude · 첫 4주 화면 기획 「본 순간이 팀이 된다」 ([기획서](09-handoff/seen-moments/README.md), 병합 전) · 아침에 갈 방 고르기 → 금요일 한 장 → 월말 카드 놓기 → 첫 소문. 시안 9장, 제안 상태. 게임 코드와 산출물 합계는 그대로.
 
