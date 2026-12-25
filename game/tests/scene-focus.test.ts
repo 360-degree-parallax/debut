@@ -42,7 +42,7 @@ describe('VN에서 통째로 보이는 그림(DEC-348)', () => {
     expect(pictureRatio('scene/ceo/ceo-03-cafe.webp', undefined, '03-cafe')).toBe(2);
     expect(pictureRatio('weekend/meeting-0.webp', undefined, undefined, 'weekend/meeting-0.webp')).toBe(1.5);
     expect(pictureRatio('art/story/w1-02.webp', 'w1-02')).toBeUndefined();
-    expect(pictureRatio('art/story/prop-tape.webp', 'prop-tape')).toBeUndefined();
+    expect(pictureRatio('art/story/prop-cue.webp', 'prop-cue')).toBeUndefined();
     expect(pictureRatio('')).toBeUndefined();
   });
   it('주말의 사람 그림은 배경이 아니라 그림 자리로 넘김', () => {

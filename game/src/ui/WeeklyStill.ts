@@ -94,7 +94,7 @@ export function weeklyStill(s: GameState) {
     ? [text[0]!, '첫 출입증을 넣어 둔 봉투가 구겨질까 봐, 태건이는 한 치수 큰 파일을 골랐다.']
     : text;
   return {key,title,lines:lines.map((line,i)=>({
-    who: '', text: line, storyCut: i >= reveal ? key : undefined,
+    who: '', text: line, storyCut: i >= reveal && key !== 'w96' ? key : undefined, // w96은 그림 없이 글만(DEC-361)
   }))};
 }
 

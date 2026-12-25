@@ -28,7 +28,7 @@
     "hold": "roster/pixel/vn-v21/ceo-B3.webp",
     "no": "roster/pixel/vn-v21/ceo-B2.webp"
   },
-  "desk": "art/story/w96.webp",
+  "desk": "art/story/eval1_done.webp",
   "office": "scene/portrait/ceo-office.webp",
   "card": "art/story/prop-card.webp",
   "art": {
@@ -63,8 +63,8 @@
       "bad": ["art/story/w54.webp", "52% 50%"]
     },
     "goal": {
-      "good": ["art/story/w96.webp", "55% 50%"],
-      "flat": ["art/story/w96.webp", "55% 50%"],
+      "good": ["art/story/w12.webp", "55% 50%"],
+      "flat": ["art/story/w12.webp", "55% 50%"],
       "bad": ["art/story/eval1_done.webp", "40% 50%"]
     },
     "growth": {
