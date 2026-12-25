@@ -31,11 +31,11 @@
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx .po-top .mx-acts button{min-height:44px;min-width:60px;margin:0;padding:0 12px;border:0;border-radius:0;background:var(--px-btn-art);color:#f6f1ff;font:var(--px-w-strong) 13px var(--px-ui-font);box-shadow:none}
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx .po-top .mx-acts button.px-btn-no{background:var(--px-btn-no),linear-gradient(0deg,#120c24f2,#120c24c7 62%,#120c2400);color:#ffb3b3}
 
-/* 메일 목록: 네모 보낸 이 칸 · 제목 두 줄 · 분홍 기한 · 칸 모서리의 민트 네모. 읽은 것은 흐리게, 고른 것은 보라 + 민트 테두리 */
+/* 메일 목록: 네모 보낸 이 칸 · 제목 두 줄 · 분홍 기한 · 칸 모서리의 민트 네모. 읽은 것은 흐리게, 고른 것은 보라 띠 + 밑줄 */
 .wrap.app .post.mx .po-list{position:relative;z-index:2;grid-column:1;grid-row:2;min-height:0;overflow-y:auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;scrollbar-color:#5b4a92 transparent}
 .post.mx .po-list li{flex:none;margin:0;padding:0;border:0}
-.wrap.app .post.mx .po-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:60px;height:auto;margin:0;padding:6px 8px;border:var(--panel-line) solid transparent;border-radius:var(--panel-r);clip-path:var(--panel-clip);background:none;color:#f6f1ff;text-align:left;box-shadow:none}
-.wrap.app .post.mx .po-row[aria-current=true]{border-color:var(--fl-mint);background:linear-gradient(#5a37a8,#3b2878)}
+.wrap.app .post.mx .po-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:60px;height:auto;margin:0;padding:7px 9px;border:0;border-radius:0;background:var(--px-opt-bg);color:#f6f1ff;text-align:left;box-shadow:none}
+.wrap.app .post.mx .po-row[aria-current=true]{background:var(--px-opt-on)}
 .wrap.app .post.mx .po-row:focus-visible{outline-offset:-4px}
 .wrap.app .post.mx .po-row:is([data-state=info],[data-state=done],[data-state=declined],[data-state=expired]):not([aria-current=true],[data-unread]){opacity:.55}
 .post.mx .po-main{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
@@ -49,15 +49,15 @@
 .post.mx .mx-av::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#120c2400 35%,#120c2499)}
 .post.mx .po-empty{padding:12px;font-size:13px;color:#cdbfe6}
 
-/* 오른쪽 메일: 각진 판 */
+/* 오른쪽 메일: 테두리 없이 아래로 옅어지는 어두운 판 */
 .wrap.app .post.mx .mx-thread{position:relative;z-index:2;grid-column:3;grid-row:2;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:0;scrollbar-width:thin;scrollbar-color:#5b4a92 transparent}
-.post.mx .mx-card{flex:none;margin:0;padding:0;border:var(--panel-line) solid var(--mx-edge);border-radius:var(--panel-r);clip-path:var(--panel-clip);background:#160e2ef7;color:#f6f1ff;overflow:hidden}
+.post.mx .mx-card{flex:none;margin:0;padding:0 0 6px;border:0;border-radius:0;background:linear-gradient(#1d1440f7,#160e2eee calc(100% - 26px),#160e2e00);color:#f6f1ff;overflow:hidden}
 .wrap.app .post.mx .mx-head{display:flex;margin:0;background:none;align-items:center;gap:10px;padding:8px 12px;border:0}
 .post.mx .mx-head>span:not(.px-face){flex:1;min-width:0}
 .wrap.app .post.mx .mx-head h2{margin:0;font-size:15px;font-weight:var(--px-w-strong);letter-spacing:var(--px-track);line-height:1.35;color:#fff}
 .post.mx .mx-head small{font-size:12px;color:#cdbfe6}
 .post.mx .mx-head time{flex:none;align-self:flex-start;font-size:13px;font-weight:var(--px-w-strong);color:#ffc4f0}
-.wrap.app .post.mx .mx-card.is-past{background:#1b1235f7;border-color:#3d3166}
+.wrap.app .post.mx .mx-card.is-past{background:linear-gradient(#1b1235e0,#1b1235c8 calc(100% - 26px),#1b123500)}
 .post.mx .is-past .mx-head{opacity:.7}
 .post.mx .mx-body{padding:2px 12px 8px;font-size:13px;font-weight:var(--px-w-text);line-height:1.55}
 .post.mx .mx-body p{margin:0 0 4px}
@@ -72,7 +72,7 @@
 .wrap.app .post.mx .mx-days button{min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:var(--px-btn-sub),#1b1235;color:#f6f1ff;font:var(--px-w-strong) 15px var(--px-ui-font);box-shadow:none}
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx .mx-days button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff}
 
-.post.mx .mx-hole{flex:none;display:grid;place-items:center;min-height:72px;margin:0;border:var(--panel-line) dashed var(--mx-edge);border-radius:var(--panel-r);background:#160e2ed9;font-size:13px;color:#cdbfe6;text-align:center}
+.post.mx .mx-hole{flex:none;display:grid;place-items:center;min-height:72px;margin:0;border:0;border-radius:0;background:linear-gradient(90deg,#160e2e00,#160e2ee0 20%,#160e2ee0 80%,#160e2e00);font-size:13px;color:#cdbfe6;text-align:center}
 /* 답장 초안 = 답 고르기(.opt). 첫 줄 답, 둘째 줄 방식 · 잘되면 · 값. 욕심내기는 보라 + 세모 */
 .wrap.app .post.mx .mx-draft{position:relative;flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"say say" "tone gain";align-content:center;align-items:baseline;gap:2px 12px;width:100%;min-height:56px;height:auto;margin:0;padding:8px 28px 8px 14px;border:0;border-radius:0;background:var(--px-opt-bg);color:#fff;text-align:left;box-shadow:none;font-family:var(--px-ui-font)}
 .wrap.app .post.mx .mx-draft[data-mx-draft=bold]{background:var(--px-opt-on),#1d133a}
@@ -114,7 +114,7 @@
 /* 거절 · 기한 지남 · 읽기 전용 · 섭외 */
 .post.mx .mx-state{font-weight:var(--px-w-strong);color:#ffc4f0}
 .post.mx .mx-hist{margin:0;padding-left:16px;font-size:12px;color:#cdbfe6}
-.post.mx .mx-error{flex:none;margin:0;padding:8px 12px;border-radius:var(--panel-r);clip-path:var(--panel-clip);background:#5a1f3a;font-size:12px}
+.post.mx .mx-error{flex:none;margin:0;padding:8px 12px;background:linear-gradient(90deg,#5a1f3a 70%,#5a1f3a66);font-size:12px}
 .post.mx .mx-body :is(.po-due,.po-from){display:none}
 .wrap.app .post.mx .mx-body :is(article,section,.msg,.po-msg,.mail-item){background:none;color:#f6f1ff;border-color:#ffffff1f;border-radius:0;box-shadow:none;margin:0 0 6px;padding:0}
 .post.mx .mx-body :is(h3,h4,p,small,span,b,li,summary,div){color:inherit}
