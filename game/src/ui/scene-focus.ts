@@ -22,6 +22,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [story('T02-0')]: .46, [story('T02-1')]: .49, [story('T03-0')]: .50, [story('T03-1')]: .51, [story('T20-1')]: .50, [story('w34')]: .52,
   [story('dorm/H13-1')]: .43, [story('dorm/W16-2')]: .50, [story('week2/rest-1')]: .45, [story('week2/field-2')]: .45,
   [story('dorm/H13-2')]: .54, [story('week2/field-1')]: .47, [story('exit-stay-T02')]: .50, [story('exit-T01')]: .48, [story('exit-T02')]: .48, [story('exit-T03')]: .47, [story('w88')]: .44,
+  [story('debut')]: .42, [story('monthly-retry')]: .55, [story('week2/video-2')]: .47, [story('w03-cover')]: .48, [story('w08-stage')]: .52,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
