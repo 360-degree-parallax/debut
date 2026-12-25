@@ -120,14 +120,14 @@ export function CompanyBook({ s }: { s: GameState }) {
         <div><span class="muted small">잔고</span><b><Money v={s.company.balance} /></b></div>
       </div>
       {list.length === 0
-        ? <p class="muted small">아직 마감한 달이 없다.</p>
+        ? <p class="muted small">첫 월말 정산을 마치면 손익이 표시돼요.</p>
         : (
           <table class="mb-table co-table">
-            <thead><tr><th>달</th><th class="num">번 돈</th><th class="num">쓴 돈</th><th class="num">손익</th></tr></thead>
+            <thead><tr><th>달</th><th class="num">수입</th><th class="num">지출</th><th class="num">손익</th></tr></thead>
             <tbody>
               {list.map((h) => (
                 <tr key={h.day}>
-                  <td>{h.month}달째{h.tier !== s.company.tier ? <span class="muted small"> ({h.tier})</span> : null}</td>
+                  <td>{h.month}개월 차{h.tier !== s.company.tier ? <span class="muted small"> ({h.tier})</span> : null}</td>
                   <td class="num"><Money v={sum(h.income, FINANCE_IN)} /></td>
                   <td class="num"><Money v={sum(h.spend)} /></td>
                   <td class={`num ${h.net < 0 ? 'neg' : 'pos'}`}><Money v={h.net} sign /></td>
@@ -136,10 +136,10 @@ export function CompanyBook({ s }: { s: GameState }) {
             </tbody>
           </table>
         )}
-      <p class="small">정산서 흑자(멤버 몫에서 공제를 다 갚은 뒤): {bp.blackMembers ? `${bp.blackMembers}/${bp.members}명` : '아직 없음'}</p>
-      {ops.loan && <p class="small">빌린 돈: 달마다 <Money v={ops.loan.perMonth} />씩, {ops.loan.left}달 남음</p>}
-      {up.to && <p class="small">{up.to} 회사가 되려면: {up.missing.length ? up.missing.map(key => GOALS.find(g => g.id === key)?.label ?? key).join(' · ') : '조건을 다 채웠다'}</p>}
-      <p class="hint">빌린 돈 · 투자금은 번 돈에 넣지 않는다. 데뷔 전에는 버는 돈이 없다.</p>
+      <p class="small">공제 후 흑자인 멤버 · {bp.members ? `${bp.blackMembers}/${bp.members}명` : '정산 대상 없음'}</p>
+      {ops.loan && <p class="small">대출 상환 · 매달 <Money v={ops.loan.perMonth} /> · {ops.loan.left}개월 남음</p>}
+      {up.to && <p class="small">{up.to} 회사가 되려면: {up.missing.length ? up.missing.map(key => GOALS.find(g => g.id === key)?.label ?? key).join(' · ') : '승급 조건 충족'}</p>}
+      <p class="hint">대출금과 투자금은 수입에서 제외해요.</p>
     </>
   );
 }
