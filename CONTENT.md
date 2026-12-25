@@ -1,6 +1,6 @@
 # DEBUT 콘텐츠 실측
 
-2026-12-25 · Claude · `scene-art-34` ([DEC-361](06-decisions/decision-log.md), 배포 전) · 새 그림 34장 교체, 4장 삭제(이야기 그림 파일 85 → 82, 프로필 사진 27 → 26). 원고 수는 그대로.
+2026-12-25 · Claude · `scene-art-34` ([DEC-361](06-decisions/decision-log.md), 2026-12-25 배포) · 새 그림 34장 교체, 4장 삭제(이야기 그림 파일 85 → 82, 프로필 사진 27 → 26). 원고 수는 그대로.
 
 2026-12-25 · Claude · `scene-art-40` ([DEC-358](06-decisions/decision-log.md), 2026-12-25 배포) · 새 그림 38장 교체, 2장 추가(`exit-T02` · `exit-T03`), 10장 삭제(PULSE 사진 파일 102 → 100, 프로필 사진 31 → 27, 만난 인물 사진 31 → 30, LINK 추가 사진 7 → 5, LINK 개인 사진 4 → 3). PULSE 대기 글 13 → 14편(D36). 원고 수는 그대로.
 2026-12-25 · Claude · `scene-art-24` ([DEC-348](06-decisions/decision-log.md), 2026-12-25 배포) · 새 그림 24장 교체(이야기 장면 5 · PULSE와 LINK 개인 사진 12 · 일정 카드 7)와 작은 판 8장 갱신. 파일 추가 · 삭제 없음. PULSE 대기 글 13편과 원고 수는 그대로.
