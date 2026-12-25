@@ -22,7 +22,7 @@ function monday(day=21,seed=3,stamina=90){
   ensureHand(s,R);prepareMissions(s,R);prepareThemes(s,R,F);
   return s;
 }
-const only=(s:GameState,...ids:string[])=>{s.studio!.mission!.cards=ids.map(id=>({id,why:'plain' as const,title:themeTitle(s,id)}));return s};
+const only=(s:GameState,...ids:string[])=>{s.studio!.mission!.cards=ids.map(id=>({id,why:'plain' as const,title:themeTitle(id)}));return s};
 /** 이번 주 개인 연습 반나절의 몫 */
 const shares=(s:GameState,w:StudioState)=>[0,1,2,3,4].flatMap(d=>dayJobs(w,d)).filter(j=>soloHalf(s,j)).map(j=>Object.fromEntries(bundle(j).filter(x=>x.task==='train_solo').map(x=>[x.members[0],x.share])));
 const plan=(s:GameState,...ids:string[])=>{let w=draft(s,R);ids.forEach((id,d)=>{const r=assignBlock(s,w,R,d,id);expect(r.error,id).toBe('');w=r.next});return w};

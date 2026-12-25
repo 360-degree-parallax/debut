@@ -2,11 +2,11 @@
 import {describe,expect,it} from 'vitest';
 import {act,F,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
-import {draft,pendingCheckIn,answerCheckIn} from '../src/core/studio';
+import {draft,pendingCheckIn,answerCheckIn,weeklyProgress} from '../src/core/studio';
 import {dayJobs,bundle} from '../src/core/week-grid';
 import {confirmMorning,morningOpen,visitRooms} from '../src/core/morning-detail';
 import {finishIntro,missionPool,prepareMissions} from '../src/core/mission-flow';
-import {currentCard,goalPlan,goTheme,planReaches,prepareThemes,startTheme,themesOpen,themeTitle,goalOf} from '../src/core/week-theme';
+import {currentCard,goalPlan,goTheme,planReaches,prepareThemes,startTheme,themesOpen,themeTitle,themeLine,goalOf,dayOptions,editWeek,planDays,planPeak} from '../src/core/week-theme';
 import {rememberRec,swapOptions,swapToday} from '../src/core/today-swap';
 import {answerEve,eveNight,eveNote,eveView,wishDay} from '../src/core/evening';
 import {weekResult} from '../src/core/week-result';
@@ -14,7 +14,9 @@ import {tutPick} from '../src/core/tutscene';
 import {needsChoice} from '../src/core/week-auto';
 import {answerWeekend,weekendInvite} from '../src/core/weekend';
 import {missions,reached} from '../src/core/weekly-missions';
-import {halfViews} from '../src/core/week-blocks';
+import {previewWeek} from '../src/core/week-preview';
+import {dayFacts,weekFacts} from '../src/ui/week-delta';
+import {assignBlock,halfViews,tripCost} from '../src/core/week-blocks';
 import {deserialize,serialize} from '../src/core/save';
 import {pendingLife} from '../src/core/life-night';
 import {closeSeenScene,pickSeen} from '../src/core/seen';
@@ -46,7 +48,7 @@ function monday(day=21,seed=3){
   return s;
 }
 /** 카드 목록을 원하는 목표로 고정(추첨과 따로 이음새만 본다) */
-const only=(s:GameState,...ids:string[])=>{s.studio!.mission!.cards=ids.map(id=>({id,why:'plain' as const,title:themeTitle(s,id)}));return s};
+const only=(s:GameState,...ids:string[])=>{s.studio!.mission!.cards=ids.map(id=>({id,why:'plain' as const,title:themeTitle(id)}));return s};
 const begin=(s:GameState,id:string)=>{
   expect(startTheme(s,R,F,id,true)).toBe('');
   if(s.studio!.mission!.intro)finishIntro(s.studio!);
@@ -80,8 +82,8 @@ describe('월요일 목표 카드',()=>{
     expect(s.studio!.mission!.cards!.map(c=>c.id)).toEqual(s.studio!.mission!.slate.ids.filter(id=>!s.studio!.mission!.blocked.includes(id)));
     expect(s.studio!.mission!.cards).toHaveLength(4);
   });
-  it('28개 목표 모두 제목 · 조건 · 까닭 · 추천 경로가 있고 판정은 실제 기록 그대로다',()=>{
-    for(const m of missions){const g=goalOf(m.id)!;expect(g,m.id).toBeTruthy();expect(g.title&&g.done&&g.why&&g.line).toBeTruthy();expect(g.route).toHaveLength(5)}
+  it('28개 목표 모두 제목 · 조건 · 하루에 하나씩 닷새가 있고 판정은 실제 기록 그대로다',()=>{
+    for(const m of missions){const g=goalOf(m.id)!;expect(g,m.id).toBeTruthy();expect(themeTitle(m.id)&&g.done&&themeLine(m.id)&&g.line).toBeTruthy();expect(g.route).toHaveLength(5);expect(g.route.flat().join()).not.toContain('+')}
   });
   it('같은 저장에서 목표가 다르면 추천 일정이 다르고, 미리보기는 저장을 바꾸지 않는다',()=>{
     const s=monday(21),before=serialize(s),w=draft(s,R);
@@ -101,6 +103,64 @@ describe('월요일 목표 카드',()=>{
     const s=monday(21);delete s.studio!.mission!.cards;s.studio!.mission!.selected='vocal';
     prepareThemes(s,R,F);expect(s.studio!.mission!.cards).toBeUndefined();expect(themesOpen(s,draft(s,R))).toBe(false);
     expect(currentCard(s.studio)).toBeUndefined();expect(weekResult(s)).toBeNull();
+  });
+});
+
+describe('주간 일정: 하루에 한 개',()=>{
+  const row=(s:GameState,id:string)=>goalPlan(s,draft(s,R),R,F,{id}).days;
+  it('모든 목표의 추천은 요일마다 하루 전체 활동 하나다',()=>{
+    const s=monday(21);
+    for(const m of missions){const w=draft(s,R),p=goalPlan(s,w,R,F,{id:m.id});if(!p.ok||!goalOf(m.id)!.route.flat().every(t=>!/^(talk|meal|mediate|\*|escort|photo|adshoot)/.test(t)))continue;
+      for(const d of p.days)if(d.act!=='lesson')expect(d.halves,m.id+' '+d.name).toBeUndefined()}
+    expect(row(s,'group-video').map(d=>d.act)).toEqual(['practice','joint','duo','dorm','live']);
+    expect(row(s,'song').map(d=>d.act)).toEqual(['practice','practice','duo','dorm','joint']);
+    expect(row(s,'rest').map(d=>d.act)).toEqual(['practice','joint','dorm','trip','free']);
+  });
+  it('단체 휴가는 넷이 여행을 다녀오면 달성이고, 60만 원을 낼 수 없으면 나오지 않는다',()=>{
+    const s=only(monday(21),'rest'),w=draft(s,R),p=goalPlan(s,w,R,F,{id:'rest'});
+    expect(themeTitle('rest')).toBe('단체 휴가');expect(p.peak).toBe(3);
+    const v=previewWeek(s,p.next,R,F);
+    expect(v.after.balance-v.now.balance).toBe(-600_000);expect(v.after.chemi).toBeGreaterThan(v.now.chemi);
+    const poor=structuredClone(s);poor.company.balance=R.support.minBalance+500_000;
+    expect(goalPlan(poor,draft(poor,R),R,F,{id:'rest'}).ok).toBe(false);
+    expect(assignBlock(poor,draft(poor,R),R,3,'trip').error).toBe(R.weekBlocks.text.money);expect(tripCost()).toBe(600_000);
+    begin(s,'rest');const money=s.company.balance;
+    for(let d=0;d<3;d++){toNight(s);toMorning(s);quiet(s)}
+    expect(weekResult(s)!.state).toBe('part');toNight(s);
+    expect(weekResult(s)!.state).toBe('done');expect(money-s.company.balance).toBeGreaterThanOrEqual(600_000);
+  });
+  it('드는 돈은 회사 자금이 실제로 줄어드는 만큼만, 그날 카드와 한 주 합계에 한 번씩 보인다',()=>{
+    const s=monday(21),money=(id:string)=>{const p=goalPlan(s,draft(s,R),R,F,{id}),v=previewWeek(s,p.next,R,F);
+      return {week:weekFacts({before:v.now,after:v.after},goalOf(id)!,id).main.filter(f=>f.key==='money').map(f=>f.value),days:v.blocks.map(b=>dayFacts(b!).find(f=>f.key==='money')?.value),max:Math.max(...v.blocks.map(b=>dayFacts(b!).length))}};
+    expect(money('rap')).toMatchObject({week:['−15만원'],days:[undefined,'−15만원',undefined,undefined,undefined]});
+    expect(money('rest')).toMatchObject({week:['−60만원'],days:[undefined,undefined,undefined,'−60만원',undefined]});
+    expect(money('group-video').week).toEqual([]);expect(money('rest').max).toBeLessThanOrEqual(4);
+  });
+  it('카드가 없는 옛 주의 「회복」은 지금처럼 숙소에서 쉰 이틀로 센다',()=>{
+    const m=missions.find(m=>m.id==='rest')!,row=(task:string,day:number)=>({day,task,parallel:{},minutes:0,id:'x',title:'',approach:'',grade:'success',members:[],note:''}) as never;
+    const w={week:3,goal:2,receipts:[row('rest_dorm',21),row('rest_dorm',22)],mission:{selected:'rest'}} as never;
+    expect(weeklyProgress(w).reached).toBe(true);
+    expect(weeklyProgress({...(w as object),mission:{selected:'rest',cards:[]}} as never).reached).toBe(false);
+    expect(reached(m,{week:3,receipts:[row('rest_out',21)],mission:{selected:'rest',cards:[]}} as never)).toBe(true);
+  });
+  it('요일을 바꾸면 그날만 바뀌고, 확정할 때 그대로 들어가며 원래 활동으로 되돌릴 수 있다',()=>{
+    const s=only(monday(21),'group-video','joint'),w=draft(s,R),p=goalPlan(s,w,R,F,{id:'group-video'}),before=serialize(s);
+    for(let b=0;b<5;b++){
+      const list=dayOptions(s,p,p.next,R,F,'group-video',b);
+      expect(list.length,String(b)).toBeGreaterThan(1);expect(list.length).toBeLessThanOrEqual(3);
+      expect(list[0]).toMatchObject({kind:'rec',on:true});expect(new Set(list.map(o=>o.id)).size).toBe(list.length);
+      for(const o of list.slice(1)){
+        const next=editWeek(s,p.next,R,F,[{b,id:o.id}]),days=planDays(s,next,R).map(d=>d.act);
+        expect(days[b]).toBe(o.id);expect(days.filter((_,i)=>i!==b)).toEqual(p.days.map(d=>d.act).filter((_,i)=>i!==b));
+        expect(dayOptions(s,p,next,R,F,'group-video',b)).toEqual(list.map(x=>({...x,on:x.id===o.id})));
+      }
+    }
+    expect(planPeak('group-video',editWeek(s,p.next,R,F,[{b:4,id:'free'}]),R)).toBe(-1);
+    expect(serialize(s)).toBe(before);
+    expect(startTheme(s,R,F,'group-video',true,undefined,[{b:1,id:'duo'},{b:1,id:'free'},{b:3,id:'letter'}])).toBe('');
+    if(s.studio!.mission!.intro)finishIntro(s.studio!);
+    expect(goTheme(s,R)).toBe(true);
+    expect([0,1,2,3,4].flatMap(d=>acts(s,d))).toEqual(['practice','practice','free','free','duo','duo','letter','letter','live','live']);
   });
 });
 
@@ -172,7 +232,7 @@ describe('금요일 결과',()=>{
   it('실제 기록으로 달성을 가리고 지나온 길에 한 번만 남는다',()=>{
     const s=week('joint'),r=weekResult(s)!;
     expect(r.state).toBe('done');expect(reached(missions.find(m=>m.id==='joint')!,s.studio!)).toBe(true);
-    toMorning(s);expect(s.goalLog).toHaveLength(1);expect(s.goalLog![0]).toMatchObject({week:3,id:'joint',state:'done',title:'둘의 박자 맞추기'});
+    toMorning(s);expect(s.goalLog).toHaveLength(1);expect(s.goalLog![0]).toMatchObject({week:3,id:'joint',state:'done',title:'둘의 합'});
   });
   it('반만 했으면 부분 진행, 하나도 없으면 미진행',()=>{
     const s=begin(only(monday(21),'practice'),'practice');toNight(s);
@@ -180,10 +240,10 @@ describe('금요일 결과',()=>{
     s.studio!.receipts=[];expect(weekResult(s)!.state).toBe('none');
   });
   it('달성한 둘의 박자 다음 주에는 넷이 잇는 목표가 나온다',()=>{
-    const s=monday(28);delete s.studio;s.goalLog=[{week:3,day:25,id:'joint',title:'둘의 박자 맞추기',state:'done',line:''}];
+    const s=monday(28);delete s.studio;s.goalLog=[{week:3,day:25,id:'joint',title:'둘의 합',state:'done',line:''}];
     prepareMissions(s,R);prepareThemes(s,R,F);
     const c=s.studio!.mission!.cards!.find(c=>c.id==='practice');
-    expect(c).toMatchObject({why:'follow',next:true,title:'네 명이 같이 해 보기'});
+    expect(c).toMatchObject({why:'follow',title:'단체 연습'});
   });
   it('추천 일정이 닿지 않으면 닿는다고 하지 않는다',()=>{const s=monday(21);expect(planReaches('rest',{...draft(s,R),jobs:[],calendar:{},afternoons:{}},R)).toBe(false)});
 });

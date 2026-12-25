@@ -7,7 +7,7 @@ import {ACTS,actFor,actOf,assignBlock,blockOptions,blockView,halfViews,type Focu
 import type {DuoPlan} from './duo-practice';
 import {keepToday} from './week-plan';
 import {morningOpen} from './morning-detail';
-import {currentCard,goalOf,lessonsLeft} from './week-theme';
+import {currentCard,goalOf,lessonsLeft,tokenAct} from './week-theme';
 import {withLead} from './week-lead';
 import {timetable,type Half} from './week-grid';
 
@@ -71,7 +71,7 @@ export function swapOptions(s:GameState,R:Rules,half:Half):SwapOption[]{
   if(first)add('rec',[first]);
   const g=goalOf(currentCard(w)?.id),cat=actOf(first??'')?.cat;
   const same=ACTS.filter(a=>a.cat===cat&&!a.care).map(a=>a.id);
-  add('other',[...new Set((g?.route.flat()??[]).map(t=>t.replace(/[:@].*$/,'')))].filter(x=>x!=='*'&&x!=='dorm'&&x!==now).concat(now===first?[]:[now],same,['practice','joint']));
+  add('other',[...new Set((g?.route.flat()??[]).map(tokenAct))].filter(x=>x!=='*'&&x!=='dorm'&&x!=='trip'&&x!==now).concat(now===first?[]:[now],same,['practice','joint']));
   add('ease',['free','dorm']);
   // 직접 고른 활동도 목록에 보이게
   if(now&&!out.some(o=>o.on)){const o=tryOne('other',now);if(o)out.splice(1,1,o)}

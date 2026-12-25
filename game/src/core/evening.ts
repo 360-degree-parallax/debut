@@ -11,7 +11,7 @@ import {absNow,ensureChat} from './chat';
 import type {ChatThread} from './chat-model';
 import {palName} from './member-practice';
 import {visitsOn} from './morning-detail';
-import {actName,currentCard,focusOf,goalOf,placeToken,planReaches} from './week-theme';
+import {actName,currentCard,focusOf,goalOf,placeToken,planReaches,tokenAct} from './week-theme';
 import {openPlan,trySwap,writeSwap,rememberRec} from './today-swap';
 import {previewBefore} from './week-preview';
 import {project} from './plan-tools';
@@ -204,7 +204,7 @@ function heal(s:GameState,R:Rules):void{
     if(r.error||!planReaches(c.id,r.next,R))continue;
     const jobs=r.next.jobs,next={...w,jobs,detail:{day:s.day,base:{}}};
     writeSwap(s,w,next,R);
-    const act=token.replace(/[:@].*$/,'');
+    const act=tokenAct(token);
     delete s.studio!.lost;
     s.studio!.note={day:s.day,act,text:render(DATA.morning.company,{활동:act==='*'?actName(s,R,jobs[0]):actOf(act)?.name??''})??''};
     return;

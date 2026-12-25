@@ -1,5 +1,5 @@
-// DEC-338 주간 운영: 월요일 목표 카드 → 시작 → 아침 바꾸기 → 밤 반응 두 답 → 다음 날 아침 → 금요일 결과 → 지나온 길을 가로 여섯 크기에서 확인.
-// 실행(game/에서): node tests/week-theme-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406,844x390 이면 그 크기만. 전체는 셋으로 나눠 동시에 돌리면 빠름)
+// DEC-338 주간 운영: 월요일 카드 고르기 → 주간 일정 → 시작 → 아침 바꾸기 → 밤 반응 두 답 → 다음 날 아침 → 금요일 결과 → 지나온 길을 가로 여섯 크기에서 확인.
+// 실행(game/에서): node tests/week-theme-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406,844x390 이면 그 크기만, ONLY=monday면 월요일 두 화면만. 전체는 셋으로 나눠 동시에 돌리면 빠름)
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -60,7 +60,7 @@ try {
       return s;
     };
     const begin = (s, id) => {
-      s.studio.mission.cards = [{ id, why: 'plain', title: themeTitle(s, id) }];
+      s.studio.mission.cards = [{ id, why: 'plain', title: themeTitle(id) }];
       const e = startTheme(s, R, F, id, true); if (e) throw new Error(id + ' ' + e);
       if (s.studio.mission.intro) finishIntro(s.studio);
       if (!goTheme(s, R)) throw new Error('확정 안 됨 ' + id);
@@ -79,7 +79,7 @@ try {
     const out = {};
     out.week2 = serialize(monday(7));
     out.monday = serialize(monday(21));
-    const g = monday(21); g.studio.mission.cards = ['group-video', 'song', 'rest'].map((id) => ({ id, why: 'plain', title: themeTitle(g, id) })); out.goals = serialize(g);
+    const g = monday(21); g.studio.mission.cards = ['group-video', 'song', 'rest'].map((id) => ({ id, why: 'plain', title: themeTitle(id) })); out.goals = serialize(g);
     const s = begin(monday(21), 'joint'); s.company.balance = 5_000_000;
     out.morning = serialize(s);
     const l = structuredClone(s); const e = swapToday(l, R, 'lesson'); if (e) throw new Error(e);
@@ -106,16 +106,17 @@ try {
       const r = box(e);
       if (r.width / k < 43.5 || r.height / k < 43.5) out.push(`작음 ${name(e)} ${(r.width / k).toFixed(0)}×${(r.height / k).toFixed(0)}`);
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('밖 ' + name(e));
-      for (const f of buttons) if (e !== f && !e.contains(f) && !f.contains(e) && e.compareDocumentPosition(f) & 4) {
+      for (const f of buttons) if (e !== f && !e.contains(f) && !f.contains(e) && e.compareDocumentPosition(f) & 4 && !(e.closest('.gw-bar') && f.closest('.gw-bar'))) { // 막대 칸은 비스듬히 맞닿아 네모끼리만 겹침(아래에서 따로 봄)
         const q = box(f); if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push(`겹침 ${name(e)} / ${name(f)}`);
       }
     }
-    for (const n of root.querySelectorAll('.gm-nums p,.gm-head p,.gm-head h2')) for (const e of buttons) { const a = box(n), b = box(e); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push(`글 위 단추 ${name(n)} / ${name(e)}`); }
+    for (const e of root.querySelectorAll('.gw-bar button')) { const r = box(e), hit = (x) => document.elementFromPoint(x, r.top + r.height / 2)?.closest('button'); if (hit(r.left + 12 * k) !== e || hit(r.right - 12 * k) !== e) out.push('막대 칸이 덮임 ' + name(e)); }
+    for (const n of root.querySelectorAll('.gw-nums span,.gw-head p,.gw-head h2:not(.gw-hide),.gw-text>*,.gw-bar p')) for (const e of buttons) { const a = box(n), b = box(e); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push(`글 위 단추 ${name(n)} / ${name(e)}`); }
     for (const e of root.querySelectorAll('p,b,small,span,h2,li')) {
       if (!e.offsetParent || !e.textContent.trim()) continue;
       const c = getComputedStyle(e);
       if (c.overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) out.push('잘림 ' + name(e));
-      const card = e.closest('.gm-card,.ms-card,.gm-plan li'); if (card && card !== e) { const a = box(e), b = box(card); if (a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.right > b.right + 1) out.push('칸 밖 ' + name(e)); }
+      const card = e.closest('.gw-tile,.ms-card,.gw-day'); if (card && card !== e) { const a = box(e), b = box(card); if (a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.right > b.right + 1) out.push('칸 밖 ' + name(e)); }
       if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(c.fontSize) < 13.4) out.push('작은 글 ' + name(e) + ' ' + c.fontSize);
     }
     return [...new Set(out)];
@@ -132,7 +133,7 @@ try {
       page = await ctx.newPage(); page.setDefaultTimeout(20000);
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(base + '?freeze', { timeout: 90000 });
-      await page.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn, .arc, .gm'), null, { timeout: 60000 });
+      await page.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn, .arc, .gw'), null, { timeout: 60000 });
       return p = await page.locator('iframe[title=DEBUT]').count() ? page.frames().find((f) => f.url().includes('gameViewport')) : page.mainFrame();
     };
     const shot = async (name, sel) => {
@@ -146,25 +147,42 @@ try {
   };
   const flow = async ({ open, shot }) => {
     let p;
-    p = await open('week2'); await p.locator('.gm').waitFor();
-    assert.equal(await p.locator('.gm').getAttribute('data-goals'), '4');
-    await shot('01-week2', '.gm'); await p.locator('[data-more]').click(); await shot('01b-week2-more', '.gm');
-    assert.equal(await p.locator('.gm-card').count(), 1);
-    p = await open('monday'); await p.locator('.gm').waitFor();
-    const read = () => p.locator('.gm-plan li').evaluateAll((x) => x.map((e) => e.dataset.act).join());
-    const a = await read(); await shot('02-monday-a', '.gm');
-    await p.locator('.gm-card').nth(1).click(); const b = await read(); await shot('03-monday-b', '.gm');
-    assert.notEqual(a, b, '목표를 바꿔도 일정이 같음');
-    assert.ok(await p.locator('.gm-plan li.is-new').count(), '바뀐 칸 표시 없음');
-    // 능력치 숫자와 집중해서 키울 사람은 월요일에 정한다. 고른 사람이 바뀌면 수도 바뀌고, 그대로 확정된다
-    p = await open('goals'); await p.locator('.gm').waitFor();
-    assert.equal(await p.locator('.gm-card em').count(), 3); assert.equal(await p.locator('.gm-plan li.is-peak').count(), 1);
-    const nums = () => p.locator('.gm-nums b').allInnerTexts(), even = await nums(); assert.ok(even.length >= 2); await shot('03b-goals', '.gm');
-    await p.locator('[data-lead-open]').click(); assert.equal(await p.locator('[data-lead]').count(), 5); await shot('03c-lead', '.gm');
-    await p.locator('[data-lead=T02]').click(); assert.notDeepEqual(await nums(), even, '집중할 사람을 골라도 수가 같음'); await shot('03d-lead-on', '.gm');
-    for (const n of [1, 2]) { await p.locator('.gm-card').nth(n).click(); await shot('03e-goal-' + n, '.gm'); }
-    await p.locator('.gm-card').first().click(); await p.locator('[data-start]').click(); await p.locator('.gm').waitFor({ state: 'detached' });
-    assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('debut-save')).studio?.lead ?? JSON.parse(localStorage.getItem('debut-save')).state?.studio?.lead), 'T02');
+    const save = () => p.evaluate(() => { const x = JSON.parse(localStorage.getItem('debut-save')); return (x.studio ?? x.state?.studio); });
+    // ① 카드 고르기: 포스터 하나 + 나머지는 옆 카드. 누르면 그 자리에서 자리를 바꾼다
+    p = await open('week2'); await p.locator('.gw').waitFor();
+    assert.equal(await p.locator('.gw').getAttribute('data-goals'), '4'); assert.equal(await p.locator('.gw-tile').count(), 3);
+    await shot('01-week2', '.gw');
+    p = await open('monday'); await p.locator('.gw').waitFor(); await shot('02-monday', '.gw');
+    p = await open('goals'); await p.locator('.gw').waitFor();
+    const on = () => p.locator('[data-on]').getAttribute('data-on');
+    assert.equal(await on(), 'group-video'); await shot('03a-goals', '.gw');
+    await p.locator('.gw-tile[data-goal=rest]').click(); assert.equal(await on(), 'rest');
+    assert.deepEqual(await p.locator('.gw-tile').evaluateAll((x) => x.map((e) => e.dataset.goal)), ['song', 'group-video']);
+    assert.match(await p.locator('.gw-text [data-fact=money]').innerText(), /지출 −60만원/); await shot('03b-goals-rest', '.gw');
+    // ② 주간 일정: 하루에 하나. 집중할 사람은 눌러도 칸 크기가 그대로고, 다시 누르면 넷이 고르게
+    await p.locator('[data-pick-go]').click(); await p.locator('.gw[data-page=week]').waitFor();
+    const acts = () => p.locator('[data-day]').evaluateAll((x) => x.map((e) => e.dataset.act).join());
+    const nums = () => p.locator('.gw-head [data-fact]').allInnerTexts(), wide = () => p.locator('[data-lead]').evaluateAll((x) => x.map((e) => Math.round(e.getBoundingClientRect().width)));
+    assert.equal(await acts(), 'practice,joint,dorm,trip,free'); assert.equal(await p.locator('[data-peak]').getAttribute('data-day'), '3');
+    const even = await nums(), size0 = await wide(); await shot('03c-week-rest', '.gw');
+    await p.locator('[data-lead=T02]').click(); assert.notDeepEqual(await nums(), even, '집중할 사람을 골라도 수가 같음'); assert.deepEqual(await wide(), size0); await shot('03d-week-lead', '.gw');
+    assert.match(await p.locator('.gw-bar').innerText(), /진태건 집중/);
+    await p.locator('[data-lead=T02]').click(); assert.deepEqual(await nums(), even);
+    // 요일을 누르면 아래에서 바꾸고, 같은 요일을 다시 누르면 멤버로 돌아온다
+    await p.locator('[data-day="1"] button').click(); const opts = await p.locator('[data-day-act]').count(); assert.ok(opts >= 2 && opts <= 3); await shot('03e-week-day', '.gw');
+    await p.locator('[data-day-act]').nth(1).click(); assert.notEqual(await acts(), 'practice,joint,dorm,trip,free'); await shot('03f-week-day-on', '.gw');
+    await p.locator('[data-day-act]').first().click(); assert.equal(await acts(), 'practice,joint,dorm,trip,free');
+    await p.locator('[data-day-all]').click(); await p.locator('.wkd-pick').waitFor(); assert.equal(await p.locator('.wkd-span').count(), 0); await shot('03g-week-all');
+    await p.locator('.wb-back').click(); await p.locator('[data-day="3"] button').click(); await p.locator('[data-day-act]').nth(1).click();
+    assert.equal(await p.locator('[data-missed]').count(), 1); await shot('03h-week-missed', '.gw');
+    await p.locator('[data-day="3"] button').click(); assert.equal(await p.locator('[data-lead]').count(), 4);
+    await p.locator('.gw-back').click(); await p.locator('.gw-tile[data-goal=group-video]').click(); await shot('03i-video', '.gw');
+    await p.locator('.gw-tile[data-goal=song]').click(); await shot('03j-song', '.gw');
+    await p.locator('[data-pick-go]').click(); await shot('03k-song-week', '.gw'); await p.locator('.gw-back').click();
+    await p.locator('.gw-tile[data-goal=group-video]').click(); await p.locator('[data-pick-go]').click(); await p.locator('[data-lead=T02]').click(); await shot('03l-video-week', '.gw');
+    const last = await acts(); await p.locator('[data-start]').click(); await p.locator('.gw').waitFor({ state: 'detached' });
+    const st = await save(); assert.equal(st.lead, 'T02'); assert.equal(st.mission.selected, 'group-video'); assert.ok(st.plan); assert.match(last, /live$/);
+    if (process.env.ONLY === 'monday') return;
     p = await open('morning'); await p.locator('[data-morning]').waitFor(); await shot('04-morning', '[data-morning]');
     await p.locator('[data-swap-open]').first().click(); await p.locator('.ms-sheet').waitFor(); await shot('05-morning-swap', '.ms-sheet');
     const n = await p.locator('.ms-card').count(); assert.ok(n >= 2 && n <= 3);
@@ -183,7 +201,7 @@ try {
     for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
     p = await open('friday'); await p.locator('.df-go').waitFor(); await shot('13-friday');
     p = await open('lights'); await p.locator('[data-week-result]').waitFor();
-    assert.match(await p.locator('[data-week-result]').innerText(), /둘의 박자 맞추기\s*달성/); await shot('14-friday-result', '.fb');
+    assert.match(await p.locator('[data-week-result]').innerText(), /둘의 합\s*달성/); await shot('14-friday-result', '.fb');
     p = await open('road');
     await p.locator('body').evaluate((b) => b.querySelectorAll('dialog[open]').forEach((d) => { d.close(); d.remove(); }));
     await p.locator('.mtabs button', { hasText: 'TEAM' }).click();

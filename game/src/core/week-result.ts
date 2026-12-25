@@ -11,7 +11,7 @@ import {applyEvent} from './events';
 /** 조건을 다 채우지는 못했지만 목표 쪽으로 끝낸 일이 있는가 */
 function started(w:StudioState,id:string):boolean{
   const m=missions.find(x=>x.id===id)!,rows=w.receipts.filter(r=>Math.floor(r.day/7)===w.week);
-  if(id==='rest')return rows.some(r=>r.task==='rest_dorm');
+  if(id==='rest')return rows.some(r=>r.task==='rest_dorm'||r.task==='rest_out');
   if(id==='song')return rows.some(r=>r.task==='train_solo'&&r.approach==='vocal'||r.task==='practice_group'||r.task==='train_team4');
   if(id==='group-video')return rows.some(r=>r.task==='practice_group'||['준희가 잘린 영상','세 명 연습본'].includes(r.note));
   if(id==='joint')return rows.some(r=>!!r.duo);
@@ -22,7 +22,7 @@ export function weekResult(s:GameState):WeekResult|null{
   const w=s.studio,m=w&&currentMission(w),c=currentCard(w);
   if(!w||!m||!c)return null;
   const state=reached(m,w)?'done':started(w,m.id)?'part':'none';
-  return {id:m.id,title:c.title??themeTitle(s,m.id,c.next),state,label:THEME_TEXT.result[state],line:state==='none'?goalOf(m.id)?.done??'':missionEvidence(w).replace(/　/g,' ')};
+  return {id:m.id,title:c.title??themeTitle(m.id),state,label:THEME_TEXT.result[state],line:state==='none'?goalOf(m.id)?.done??'':missionEvidence(w).replace(/　/g,' ')};
 }
 /** 그 주의 보고서(DEC-338): 금요일 결과를 보면 낸 것으로 친다. 회사 신임이 오르고, 결재 때 「최근 보고서」로 세어진다(budget.ts recentSupport) */
 function fileReport(s:GameState,R:Rules):void{

@@ -147,7 +147,7 @@ export function weeklyProgress(w:StudioState){
   }
   const ready=rehearsed||together||!!w.groupOnly&&groups.size>=2;
   const m=currentMission(w);
-  return {vocals,rehearsed,reached:m?.task?reached(m,w):!![video,field,rests.size>=2,ready][w.goal]};
+  return {vocals,rehearsed,reached:m&&(m.task||m.id==='rest'&&w.mission?.cards)?reached(m,w):!![video,field,rests.size>=2,ready][w.goal]};
 }
 export function weekHint(s:GameState,w:StudioState,R:Rules){
   const t=ST.weekly,p=weeklyProgress(w);

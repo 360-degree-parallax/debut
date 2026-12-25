@@ -6,10 +6,14 @@ import {weeklyProgress, type StudioState} from './studio';
 export const missions = data;
 export type Mission = typeof missions[number];
 
+/** 「근교 여행」 업무(week-blocks.ts trip) */
+export const TRIP = 'rest_out';
 /** 둘이 연습(DEC-210)도 「둘의 합」으로 센다(DEC-338). 듀엣 영상은 아님 */
 export const pairWork=(r:StudioState['receipts'][number])=>!!r.duo&&!r.duo.video;
 export function reached(m: Mission, w: StudioState):boolean {
   const receipts = w.receipts.filter(r => Math.floor(r.day / 7) === w.week);
+  // 월요일 카드의 「단체 휴가」는 넷이 다녀온 여행으로 센다(DEC-338). 카드가 없는 주(옛 저장)의 「회복」은 지금처럼 숙소에서 쉰 이틀
+  if (m.id === 'rest' && w.mission?.cards) return receipts.some(r => r.task === TRIP);
   if (m.legacy !== undefined) {
     // 기존 판정은 goal, receipts, groupOnly만 참조한다.
     return weeklyProgress({...w, mission:undefined, receipts, goal: m.legacy}).reached;
