@@ -2,7 +2,7 @@
 // 고른 길은 편성기에서 플레이어가 직접 넣어야 남고, 그 종목을 정말 마친 날에만 뒤가 열린다. 성장 · 관계 · 비용은 건드리지 않는다.
 // 난수와 화면을 쓰지 않는다. 숨김 값은 읽지 않는다.
 import type {GameState,TaskOrder} from './model';
-import type {Rules} from './config';
+import {RULES,type Rules} from './config';
 import type {StudioState} from './studio';
 import {draft} from './studio';
 import {BLOCKS,FOCUS_LABEL,assignBlock,blockView,practiceFocus,type Focus} from './week-blocks';
@@ -27,6 +27,8 @@ export interface PracticeOffer{
   done?:number;
   /** 그날 밤 연락을 보냈거나 현장에서 봤음 */
   told?:true;
+  /** 얼마 전에 한 말이라 이번에는 이름과 종목만 보임 */
+  short?:true;
 }
 export interface PracticeMark{day:number;focus:Focus;with?:string}
 export interface MemberPractice{
@@ -36,6 +38,8 @@ export interface MemberPractice{
   carry?:{week:number;who:string;focus:Focus;with?:string};
   asked:Record<string,{week:number;basis:[number,number]}>;
   last:Record<string,PracticeMark[]>;
+  /** 같은 대사를 마지막으로 보여 준 날. 연습은 되풀이해도 같은 말은 한동안 다시 나오지 않음 */
+  heard?:Record<string,number>;
 }
 type Line={focus:Focus;ask:string;solo:string[];seen:string;seenWith?:Record<string,string>;missed:string[]};
 const LINES=TEXT.members as Record<string,Line>;
@@ -43,6 +47,12 @@ const FOCUS_OF:Record<string,Focus>={vocal:'vocal',dance:'dance',rap:'rap',charm
 const LAST=8;
 const weekOf=(day:number)=>Math.floor(day/7);
 const stateOf=(s:GameState):MemberPractice=>(s.memberPractice??={log:[],asked:{},last:{}});
+/** 이 대사를 지금 보여도 되는가(처음이거나, 오늘 밤 다시 그리는 중이거나, lineDays가 지남) */
+export const fresh=(s:GameState,key:string,R:Rules=RULES)=>{
+  const at=s.memberPractice?.heard?.[key];
+  return at===undefined||at===s.day||s.day-at>=R.memberPractice.lineDays;
+};
+export const hear=(s:GameState,key:string)=>{(stateOf(s).heard??={})[key]=s.day};
 const nameOf=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name??'';
 export const givenOf=(s:GameState,id:string)=>nameOf(s,id).slice(1);
 
@@ -111,7 +121,9 @@ export function practiceMonday(s:GameState,R:Rules):void{
   if(s.day<R.memberPractice.fromDay||s.studio?.requests?.at(-1)&&s.studio.requests.at(-1)!.end===undefined)return;
   const top=pickOffer(s,R);
   if(!top)return;
-  p.offer={week,...top};
+  const said=top.who+':ask';
+  p.offer={week,...top,...(fresh(s,said,R)?{}:{short:true as const})};
+  if(!p.offer.short)hear(s,said);
   p.asked[top.who]={week,basis:top.basis};
 }
 
@@ -145,7 +157,7 @@ export function offerLine(s:GameState,w:StudioState,R:Rules):{who:string;text:st
   if(!o||o.week!==w.week||o.week!==weekOf(s.day)||s.phase!=='morning'||w.plan||o.choice==='keep'||!LINES[o.who])return null;
   if((o.choice==='solo'||o.choice==='pair')&&planned(s,w,{...o,way:o.choice}))return null;
   const base={who:o.who,focus:o.focus},solo=targetOf(s,w,R,base,'solo'),pair=targetOf(s,w,R,base,'pair');
-  return solo||pair?{who:o.who,text:LINES[o.who]!.ask,ways:{...(solo?{solo}:{}),...(pair?{pair}:{})}}:null;
+  return solo||pair?{who:o.who,text:o.short?FOCUS_LABEL[o.focus]:LINES[o.who]!.ask,ways:{...(solo?{solo}:{}),...(pair?{pair}:{})}}:null;
 }
 /** 지난주에 마친 연습을 다시 불러오는 길(짝이면 같은 짝 · 종목) */
 export function carryLine(s:GameState,w:StudioState,R:Rules):{label:string;to:Preset}|null{
@@ -197,7 +209,10 @@ export function practiceNight(s:GameState):void{
   const o=s.memberPractice?.offer;
   if(!o||o.done!==s.day||o.told||s.phase!=='night'||!s.members.some(m=>m.id===o.who))return;
   o.told=true;
-  if(o.with&&sawIt(s,o))return;
+  const key=o.who+(o.with?sawIt(s,o)?':seen':':missed':':solo');
+  if(!fresh(s,key))return;
+  hear(s,key);
+  if(key.endsWith(':seen'))return;
   const line=LINES[o.who]!,lines=o.with?line.missed.map(t=>render(t,{이름:palName(s,o.who,o.with!)})??''):line.solo;
   const ch=ensureChat(s),at=Math.max(absNow(s),s.day*1440+21*60),tpl='practice:'+o.who;
   ch.threads.push({id:`c${s.day}.${ch.seq++}:${tpl}`,kind:'member',room:o.who,tpl,members:[o.who],at,
@@ -206,7 +221,7 @@ export function practiceNight(s:GameState):void{
 /** 둘이 맞춘 자리에 함께 있던 날 밤, 그날 본 한 장면 */
 export function practiceMoment(s:GameState):{title:string;text:string}|undefined{
   const o=s.memberPractice?.offer;
-  if(s.phase!=='night'||!o?.with||o.done!==s.day||!sawIt(s,o))return;
+  if(s.phase!=='night'||!o?.with||o.done!==s.day||!sawIt(s,o)||!fresh(s,o.who+':seen'))return;
   const line=LINES[o.who]!,text=line.seenWith?.[o.with]??render(line.seen,{이름:palName(s,o.who,o.with)});
   return text?{title:givenOf(s,o.who)+' · '+givenOf(s,o.with)+' '+FOCUS_LABEL[o.focus],text:givenOf(s,o.who)+' “'+text+'”'}:undefined;
 }
