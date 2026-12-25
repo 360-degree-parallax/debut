@@ -1,0 +1,133 @@
+/* 콘서트 · 운동 대회(DEC-299). 판 1040×480: --u = 시안 1px. 모양은 px-btn.css 값(네모 · 외곽선 상자 없음, 사진만 흰 1px). */
+.bs.cc .bs-stage { --u: min(calc(100cqw / 1040), calc(100cqh / 480)); left: calc(50% - var(--u) * 520); top: calc(50% - var(--u) * 240); width: calc(var(--u) * 1040); height: calc(var(--u) * 480); font-family: var(--px-ui-font); letter-spacing: var(--px-track); font-weight: var(--px-w-text); }
+.bs.cc .bs-stage :is(p, h2) { margin: 0; line-height: 1.4; }
+.bs.cc .cc-t { text-shadow: 0 2px 10px #000c; }
+.bs.cc .cc-t.strong, .bs.cc b { font-weight: var(--px-w-strong); }
+.bs.cc .cc-t.soft { color: #d5c9ea; }
+.bs.cc .cc-t.warn, .bs.cc .cc-t.pink { color: #ffc4f0; }
+.bs.cc .cc-t.bad { color: #ffb3b3; }
+.bs-stage > .cc-t.over { z-index: 3; }
+
+/* 그림 · 빛 */
+.bs.cc img.cc-crop { position: absolute; max-width: none; height: auto; pointer-events: none; }
+.bs-stage > .cc-glow { left: calc((var(--u) * 1040 - 100cqw) / 2); bottom: calc((var(--u) * 480 - 100cqh) / 2); width: 100cqw; pointer-events: none; }
+.bs.cc .cc-band { overflow: hidden; -webkit-mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000), linear-gradient(#000 62%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000), linear-gradient(#000 62%, #0000); mask-composite: intersect; }
+.cc-stagers { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(#000 58%, #0000 96%); mask-image: linear-gradient(#000 58%, #0000 96%); }
+.cc-stagers.mid { filter: brightness(.86); }
+.cc-stagers.low { filter: brightness(.62) saturate(.8); }
+.bs-stage > .cc-seats { pointer-events: none; }
+.bs-stage > .cc-hole { background: radial-gradient(50% 50% at 50% 50%, #120c24f4 45%, #120c2400); pointer-events: none; }
+.bs-stage > .cc-floor { left: calc((var(--u) * 1040 - 100cqw) / 2); bottom: calc((var(--u) * 480 - 100cqh) / 2); width: 100cqw; height: calc(var(--u) * 200 + (100cqh - var(--u) * 480) / 2); background: linear-gradient(#120c2400, #120c24f0 80%); }
+.bs.cc img.cc-crop.back { filter: brightness(.7); }
+.bs.cc img.cc-crop.last { filter: brightness(.62) saturate(.7); }
+.bs.cc img.cc-crop.hurt { filter: brightness(.75); transform: rotate(9deg); }
+
+/* 단추 · 고르기: px-btn.css 값 */
+.bs.cc button.cc-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 44px; min-height: 44px; margin: 0; padding: 0 10px; border: 0; border-radius: 0; box-shadow: none; background: var(--px-btn-main); color: #fff; font-weight: var(--px-w-strong); line-height: 1.2; text-shadow: var(--px-ui-shadow); cursor: pointer; }
+.bs.cc button.cc-b.sub { background: var(--px-btn-art); font-weight: var(--px-w-text); }
+.bs.cc button.cc-b.no { background: var(--px-btn-no); color: #ffb3b3; font-weight: var(--px-w-text); }
+.bs.cc button.cc-b.opt { background: var(--px-opt-bg); color: #e6dcf7; font-weight: var(--px-w-text); }
+.bs.cc button.cc-b.opt[aria-pressed=true] { background: var(--px-opt-on); color: #fff; font-weight: var(--px-w-strong); }
+.bs.cc button.cc-b.main:active:not(:disabled) { background: var(--px-btn-press); translate: 0 1px; }
+.bs.cc button.cc-b:disabled { background: var(--px-btn-off); color: #8577a6; opacity: 1; cursor: default; }
+.bs.cc button.cc-b small { color: #c9b2ff; font-size: max(.72em, 11.5px); font-weight: var(--px-w-text); }
+.bs.cc button.cc-b:disabled small { color: inherit; }
+.bs-stage > button.cc-b { position: absolute; }
+.bs.cc .cc-acts { display: flex; flex-wrap: nowrap; margin: 0; }
+.bs.cc .cc-acts button.cc-b { flex: 1; width: 100%; height: 100%; }
+
+/* 사진 카드: 흰 1px 선 + 기울임 */
+.bs.cc .cc-card { position: absolute; display: block; min-height: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #ffffff66; border-radius: 0; background: linear-gradient(150deg, var(--c), color-mix(in srgb, var(--c) 45%, #120c24)); box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 30) #0d0819; color: #fff; text-align: left; }
+.bs.cc button.cc-card { cursor: pointer; transition: top .2s, filter .2s; }
+.bs.cc .cc-card.on { border: 2px solid #fff; box-shadow: 0 0 calc(var(--u) * 34) #8a55f2; z-index: 2; }
+.bs.cc .cc-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: calc(var(--u) * 34) calc(var(--u) * 12) calc(var(--u) * 9); background: linear-gradient(transparent, #120c24f0 62%); font-weight: var(--px-w-strong); line-height: 1.25; word-break: keep-all; }
+.bs.cc .cc-song .cc-cap { display: block; }
+.bs.cc .cc-cap small { color: #d5c9ea; font-weight: var(--px-w-text); }
+.cc-cells { display: flex; gap: 2px; }
+.cc-cells i { flex: 1; height: max(6px, calc(var(--u) * 8)); background: #ffffff2a; }
+.cc-cells i.on { background: var(--c); }
+.bs.cc .bsp-chip:not(.on) { filter: brightness(.8); }
+
+/* 곡 순서 */
+.bs-stage > .cc-hand { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.cc-hand > div { position: relative; height: 100%; }
+.bs.cc .cc-song { touch-action: pan-x; }
+.bs.cc .cc-tag { position: absolute; top: 8px; left: 8px; padding: 1px 8px; background: var(--px-opt-on), #2a1b55; font-weight: var(--px-w-strong); }
+.bs.cc .cc-empty { position: absolute; text-align: center; color: #d5c9ea; }
+.bs-stage > .cc-tray { display: flex; gap: 8px; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.bs.cc .cc-tray button.cc-b { flex: 0 0 auto; padding: 0 16px; white-space: nowrap; touch-action: pan-x; }
+.bs-stage > .cc-ghost { z-index: 9; opacity: .9; pointer-events: none; }
+.bs-stage > .cc-panel { z-index: 8; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; overflow: auto; background: linear-gradient(90deg, #120c2400, #120c24 7%); }
+.bs.cc .bc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bs.cc .bc-who { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.bs.cc .bc-who button.cc-b { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; justify-items: start; padding: 2px 8px; }
+.bc-who img { grid-row: 1 / 3; width: 36px; height: 36px; border-bottom: 2px solid var(--c); opacity: .5; }
+.bc-who [aria-pressed=true] img { opacity: 1; }
+.bs.cc .bc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cc-panel label { display: flex; align-items: center; gap: 8px; }
+.cc-panel select { flex: 1; min-height: 44px; border: 0; border-bottom: 1px solid #8570c4; border-radius: 0; background: #1d133a; color: #fff; }
+
+/* 공연장 고르기 · 예매 */
+.bs.cc .cc-money { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 16px; background: linear-gradient(90deg, #120c2400, #120c24e6 8% 92%, #120c2400); }
+.cc-money p { display: flex; flex-direction: column; text-align: center; white-space: nowrap; }
+.cc-money small { color: #d5c9ea; font-size: .82em; }
+.bs.cc .cc-seatn { text-align: center; color: #e9e0ff; }
+.bs.cc .cc-seatn.left { text-align: left; }
+.cc-seatn b { color: #fff; letter-spacing: -.03em; line-height: 1.1; }
+.bs-stage > .cc-ask { z-index: 10; inset: calc((var(--u) * 480 - 100cqh) / 2) calc((var(--u) * 1040 - 100cqw) / 2); display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 24px; background: #120c24ee; text-align: center; font-weight: var(--px-w-strong); }
+.cc-ask div { display: flex; gap: 12px; justify-content: center; }
+.bs.cc .cc-ask button.cc-b { min-width: 160px; }
+/* 객석 불빛 위에 놓인 단추는 뒤를 어둡게 */
+.bs.cc.bc-book button.cc-b.main { background: var(--px-btn-main), #1a1036f0; }
+.bs.cc.bc-book button.cc-b.no { background: var(--px-btn-no), #1a1036f0; }
+
+/* 앙코르 · 마지막 인사 */
+.bs.cc .cc-stamina { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; white-space: nowrap; }
+.cc-stamina > span { display: flex; align-items: center; gap: 6px; }
+.cc-stamina small { color: #d5c9ea; }
+.bs.cc button.cc-col { position: absolute; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #d5c9ea; opacity: 1; cursor: pointer; top: calc((var(--u) * 480 - 100cqh) / 2) !important; height: 100cqh !important; overflow: hidden; }
+.cc-col::before { content: ''; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--c) 30%, transparent), transparent 60%); }
+.cc-col.on::before { background: linear-gradient(color-mix(in srgb, var(--c) 82%, transparent), color-mix(in srgb, var(--c) 36%, transparent) 60%, transparent); }
+.cc-colin { position: absolute; left: 0; right: 0; top: calc((100cqh - var(--u) * 480) / 2); height: calc(var(--u) * 480); -webkit-mask-image: linear-gradient(#000 62%, #0000 94%); mask-image: linear-gradient(#000 62%, #0000 94%); }
+.picked .cc-col:not(.on) img.cc-crop { filter: brightness(.6); }
+.decided .cc-col:not(.on) img.cc-crop { filter: brightness(.4); }
+.cc-col > b { position: absolute; left: 0; right: 0; margin-top: calc((100cqh - var(--u) * 480) / 2); text-shadow: 0 2px 10px #000; }
+.cc-col.on > b { color: #fff; }
+.bs.cc .cc-up { z-index: 3; text-align: center; color: #fff; font-weight: var(--px-w-strong); animation: cc-up .9s ease-out both; }
+@keyframes cc-up { from { opacity: 0; translate: 0 calc(var(--u) * 40); } }
+
+/* 티켓(결산 · 지난 공연) */
+.bs.cc .bc-ticketlist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: start; overflow: auto; }
+.bs.cc .bc-ticketlist.one { grid-template-columns: 1fr; }
+.bs.cc .od-ticket { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border: 0; border-bottom: 1px solid #8570c4; border-radius: 0; background: linear-gradient(90deg, #2a1c52f2, #2a1c5280); color: #fff; font-size: 15px; box-shadow: none; }
+.bs.cc .od-ticket summary { min-height: 44px; display: flex; align-items: center; color: #c9b2ff; }
+
+/* 운동 대회 */
+.bs.cc .cc-clock { display: flex; justify-content: flex-end; gap: 8px; white-space: nowrap; text-shadow: 0 2px 8px #000; }
+.bs-stage > .cc-line { background: linear-gradient(90deg, #fff var(--p), #ffffff40 var(--p)); }
+.bs.cc .cc-ev { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; white-space: nowrap; text-shadow: 0 2px 8px #000; }
+.cc-ev > i { width: max(10px, calc(var(--u) * 14)); height: max(10px, calc(var(--u) * 14)); margin: calc(var(--u) * 5) 0; border-radius: 50%; background: #ffffffd0; box-shadow: 0 0 12px #fff; }
+.cc-ev.on > i { width: calc(var(--u) * 24); height: calc(var(--u) * 24); margin: 0 0 0 calc(var(--u) * -5); background: #fff; box-shadow: 0 0 0 4px #ffffff40, 0 0 26px #fff; }
+.cc-ev small { color: #d5c9ea; }
+.cc-ev.wait { opacity: .65; }
+.bs.cc .bsp-medal.gold { color: #ffe08a; }
+.bs.cc .bsp-medal.silver { color: #dfe7ff; }
+.bs.cc .bsp-medal.bronze { color: #ffc29b; }
+.bs.cc .bsp-medal.last { color: #d5c9ea; }
+.bs.cc .bsp-lines { overflow: auto; line-height: 1.45; text-shadow: 0 2px 8px #000; }
+.bsp-lines .warn { color: #ffc4f0; }
+
+/* 568×320: 글은 12.5px 아래로 줄지 않음 → 겹치는 줄을 벌림 */
+@container (max-width: 760px) {
+  .bs.cc button.cc-b { padding: 0 4px; }
+  .bs-stage > .cc-panel { left: calc(var(--u) * 560) !important; width: calc(var(--u) * 480 + (100cqw - var(--u) * 1040) / 2) !important; top: calc((var(--u) * 480 - 100cqh) / 2) !important; height: 100cqh !important; gap: 4px; padding: 6px 8px 6px 14px; }
+  .bs.cc .bc-who, .bs.cc .bc-row { gap: 4px; }
+  .bs.cc .bc-who button.cc-b { column-gap: 4px; white-space: nowrap; }
+  .bc-who img { width: 26px; height: 26px; }
+  .bs.cc .cc-cap { padding-inline: calc(var(--u) * 8); }
+  .bs.cc .bsp-chip { margin-top: calc(var(--u) * 32); height: calc(var(--u) * 218) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs.cc button.cc-card { transition: none; }
+  .bs.cc .cc-up { animation: none; }
+}

@@ -233,6 +233,8 @@ type Range = [number, number];
 export interface ActivityRules {
   /** DEC-220 팬사인회 쪽지를 건넨 멤버 의욕(가안) */
   fansignNote: { match: number; other: number };
+  /** DEC-351 공개 전 라이브의 시청자 · 하트(보여 주기만) */
+  newsong: { base: number; perFandom: number; grow: number[]; heartRate: number[] };
   /** 음악방송 날(DEC-204, 가안). 엔진은 stage-day.ts. */
   stageDay: {
     pickMotivation: number; firstPickMotivation: number; pubShare: number;
