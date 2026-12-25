@@ -12,6 +12,7 @@ import { assignmentAt } from '../core/personal-settlement';
 import {extras,shortIntro} from '../core/tutorial-b';
 import {useState} from 'preact/hooks';
 import {R} from '../game';
+import {points} from '../core/points';
 import type {GameState} from '../core/model';
 import {reviewHistory} from '../core/wordReview';
 import {knownSources,dueToday,pastScenes} from '../core/book-pages';
@@ -72,7 +73,7 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
       {w?.week?<small>{done?'달성 완료':(missionHint(w)||ST.brief[w.goal])}</small>:<small>{goal.done?'달성 완료':goal.left+'일 남음'}</small>}
     </div>
     <div class="bk-goal"><header><b>데뷔 준비도</b><small>{goal.name}</small></header>
-      {targets?<><header><small>본업 평균</small><em>{Math.round(goal.avg!*10)/10} / {goal.target}</em></header>
+      {targets?<><header><small>본업 평균</small><em>{points(goal.avg!,R).toLocaleString('ko-KR')} / {points(goal.target!,R).toLocaleString('ko-KR')}</em></header>
         <progress max={goal.target!} value={goal.avg!} aria-label="본업 평균"/>
         {goal.popTarget!==null&&<><header><small>{goal.popLater?PRESSURE_TEXT.evalStage.later:PRESSURE_TEXT.evalStage.label}</small><em>{goal.pop} / {goal.popTarget}</em></header><progress max={goal.popTarget} value={goal.pop??0} aria-label="인기"/>
           {(goal.pop??0)<goal.popTarget&&PRESSURE_TEXT.evalStage.how&&<small>{PRESSURE_TEXT.evalStage.how}</small>}</>}</>:<small>{goal.done?'평가 완료':'평가 기준 공개 전'}</small>}
