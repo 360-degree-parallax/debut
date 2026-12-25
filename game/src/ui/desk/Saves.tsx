@@ -5,11 +5,13 @@ import { closedFlowError } from '../../core/opening';
 import { resumePoint, saveMeta } from '../../core/save-slots';
 import { dayCard, DAY_ART, REST_ART } from '../../core/team-record';
 import { fixedFour } from './four';
+import { Pic } from '../NotebookPic';
 import type { GameState } from '../../core/model';
 import { F, R } from '../../game';
 import { weekday, calOf } from '../../core/calendar';
 import { art, at, Btn, fs, Txt } from '../act/kit';
 import { saveStore, slotStore } from '../save-store';
+import '../notebook-desk.css';
 import { SaveBox } from '../SaveBox';
 import { Sheet } from '../kit';
 import { Confirm, Full } from './shell';
@@ -79,28 +81,28 @@ export function Saves({ s, dev = false, load }: { s?: GameState; dev?: boolean; 
     <Txt x={40} y={26} size={34}>{T.title}</Txt>
     {(!msg || picking) && <Txt x={42} y={74} size={17} soft>{picking ? T.pickOver : now ? `${T.sub}　(${T.nowAt} ${now.title})` : T.sub}</Txt>}
     {slots.map(({ item, saved }, n) => {
-      const i = item.index, x = 56 + n * 280, tilt = [-4, 2, -2][n] ?? 0;
+      const i = item.index, x = 34 + n * 268, tilt = [-4, 2, -2][n] ?? 0;
       const g = saved?.state, c = g && card(g);
       return <div key={i} class="dk-slot" data-slot={i} style={{ position: 'static' }}>
-        {c ? <button type="button" class="dk-pol" style={{ ...at(x, 112 + (n === 1 ? -6 : 0), 232, 266), rotate: tilt + 'deg' }}
+        {c ? <button type="button" class="dk-pol" style={{ ...at(x, 118 + (n === 1 ? -6 : 0), 240, 262), rotate: tilt + 'deg' }}
           onClick={() => setAsk({ kind: picking ? 'over' : 'load', i })}>
-          <i style={{ ...art(c.pic, '50% 25%') }} />
+          <Pic s={g!} path={c.pic} />
           <b style={fs(20)}>{c.title}</b>
           <span style={fs(14.5)}>{c.sub}</span>
           <span style={fs(13)} class="dk-who">{c.who}{item.status === 'ok' && item.edited ? ' · ' + T.edited : ''}</span>
         </button>
-          : <button type="button" class="dk-pol empty" style={{ ...at(x + 4, 116, 232, 266), rotate: tilt + 'deg' }} disabled={!s || item.status !== 'empty'} onClick={() => write(i)}>
+          : <button type="button" class="dk-pol empty" style={{ ...at(x, 118, 240, 262), rotate: tilt + 'deg' }} disabled={!s || item.status !== 'empty'} onClick={() => write(i)}>
             <b style={fs(40)}>＋</b>
             <span style={fs(18)}>{item.status === 'empty' ? T.empty : item.status === 'newer' ? T.newer : T.broken}</span>
           </button>}
-        {s && item.status !== 'empty' && item.status !== 'newer' && <div class="dk-slot-acts" style={at(x, 390, 232, 44)}>
+        {s && item.status !== 'empty' && item.status !== 'newer' && <div class="dk-slot-acts" style={at(x, 392, 240, 44)}>
           <button type="button" style={fs(16)} onClick={() => setAsk({ kind: 'over', i })}>{T.over}</button>
           <button type="button" style={fs(16)} onClick={() => setAsk({ kind: 'erase', i })}>{T.erase}</button>
         </div>}
       </div>;
     })}
-    {s && <Btn cls="dk-file" x={440} y={20} w={180} h={48} on={false} onClick={() => setFiles(true)}>{T.file}</Btn>}
-    {s && <Btn cls="dk-keep" x={full ? 632 : 640} y={full ? 20 : 388} w={full ? 224 : 232} h={full ? 48 : 52} onClick={() => { if (free) write(free.item.index); else setPicking(true); }}>{T.keep}</Btn>}
+    {s && <Btn cls="dk-file" x={full ? 424 : 650} y={20} w={170} h={48} on={false} onClick={() => setFiles(true)}>{T.file}</Btn>}
+    {s && <Btn cls="dk-keep" x={full ? 604 : 570} y={full ? 20 : 390} w={full ? 224 : 240} h={full ? 48 : 52} onClick={() => { if (free) write(free.item.index); else setPicking(true); }}>{T.keep}</Btn>}
     <p class="dk-note" role="status" style={{ ...at(42, 74, 380, 32), ...fs(15), margin: 0, overflow: "auto" }}>{picking ? '' : msg}</p>
     {ask && <Confirm danger={ask.kind === 'erase'} title={num(ask.kind === 'over' ? T.overAsk : ask.kind === 'erase' ? T.eraseAsk : T.loadAsk, ask.i)}
       note={ask.kind === 'load' ? T.loadNote : ask.kind === 'erase' ? T.eraseNote : T.overNote}

@@ -163,7 +163,7 @@
 /* 주간 진행과 마감 */
 .wf-strip,.wf-sheet,.wf-focus{--accent:#df2436;--hair:rgb(24 24 28 / 12%);color:#17171b;background:#fff;letter-spacing:-.025em}
 .wf-strip{display:flex;align-items:center;justify-content:space-between;gap:2px;min-height:44px;width:100%;border:1px solid var(--hair);padding:6px 10px;border-radius:12px;font-size:12px;margin:4px 0}
-.wf-strip strong,.wf-sheet .wf-label,.wf-focus small{font:600 13px 'IBM Plex Mono',monospace;letter-spacing:.04em}
+.wf-strip strong,.wf-sheet .wf-label,.wf-focus small{font:600 13px var(--font-num);letter-spacing:.04em}
 .wf-strip span{width:clamp(19px,5vw,26px);line-height:24px;color:#63636a}
 .wf-strip [aria-current]{background:#17171b;border-radius:7px;color:white}
 .wf-strip b,.wf-sheet .wf-label b,.wf-sheet em,.wf-focus small{color:var(--accent);font-style:normal}
