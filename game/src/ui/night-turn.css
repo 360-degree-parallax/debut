@@ -1,0 +1,15 @@
+/* DEC-269 화면 이동 ③ 하루 넘김(night-turn.tsx) */
+.night-turn { position: fixed; inset: 0; z-index: 900; overflow: hidden; background: linear-gradient(#1b1038, #120c24 70%); color: #fff; font-family: var(--px-ui-font); cursor: pointer; }
+.night-turn .nt-sun { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(#fff6d8 0 30%, #ffc56b 60%, #ff8a5b00 72%); }
+.night-turn .nt-star { position: absolute; width: 3px; height: 3px; background: #baaaeb; border-radius: 50%; }
+.night-turn .nt-day { position: absolute; left: 0; right: 0; top: 17%; margin: 0; text-align: center; font-size: clamp(34px, 9.4vh, 60px); font-weight: var(--px-w-strong); letter-spacing: var(--px-track); }
+.night-turn .nt-faces { position: absolute; left: 0; right: 0; top: 42%; }
+.nt-faces { display: flex; justify-content: center; gap: clamp(16px, 5vw, 36px); margin: 0; padding: 0; list-style: none; }
+.nt-faces li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wrap.app .nt-faces .px-face, .nt-faces .px-face { --px-face: 72px; }
+.night-turn .nt-faces { --nf: clamp(80px, 20vh, 132px); }
+.night-turn .nt-faces .px-face { --px-face: var(--nf); }
+.night-turn .nt-faces .px-cells { width: var(--nf); height: auto; }
+.nt-cells { position: relative; display: block; line-height: 0; }
+.nt-fill { position: absolute; inset: 0; }
+.chapter-turn .nt-card { margin-top: 24px; }

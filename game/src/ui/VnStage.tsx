@@ -38,6 +38,7 @@ import { play } from './sfx';
 import { speakLine, stopVoice, warmLine } from './voice';
 import { autoDelay, buildRows, camZoom, emoteOf, groupSteps, sceneHeader, readingBlocks, skipTarget } from './script-log';
 import { vnBust, vnImage } from './vn-art';
+import { storyEnter } from './story-enter';
 import { lineBust, lineMood } from './vn-expression';
 import { SpeakerSign } from './SpeakerSign';
 import { stripSpeaker, type VnLine } from './vn-logic';
@@ -64,6 +65,8 @@ export interface VnStageProps {
   picture?: string | null;
   /** 배경 그림 위 · 인물 아래에 덧그리는 장면(DEC-222 객석). 멤버는 그 장면 속 무대에 있으므로 앞에 따로 세우지 않음 */
   scenery?: ComponentChildren;
+  /** HOME에서 여는 이야기: 들어가는 옮김을 보임(story-enter.ts) */
+  enter?: boolean;
   /** 장면 키(예: scene/day1-intake). data/vn-art.json 규칙으로 장소 그림을 찾음 */
   art?: string;
   cast?: VnCast[];
@@ -175,6 +178,8 @@ export function VnStage(p: VnStageProps) {
   const still = useStillArt();
 
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, []); // 열릴 때 초점(키보드로 바로 넘김)
+  // DEC-269: HOME에서 이야기로 들어갈 때의 옮김(보이기만)
+  useLayoutEffect(() => (p.enter && root.current ? storyEnter(root.current) : undefined), []);
   // DEC-289: 이 장면에 나오는 멤버의 새 상반신을 미리 받음. 표정이 달라도 같은 파일이라 다시 받지 않음
   useEffect(() => {
     for (const id of new Set([...cast.map((c) => c.id), ...p.lines.map((l) => l.who)])) {

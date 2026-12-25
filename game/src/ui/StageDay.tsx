@@ -32,6 +32,7 @@ import { calOf, weekday as weekdayOf } from '../core/calendar';
 import { liveView } from '../core/newsong-live';
 import { NewSong } from './act/NewSong';
 import { Article, Showcase } from './road/Showcase';
+import { LastLook } from './LastLook';
 import { sceneArt } from './scene-art';
 import { PlaceShot } from './PlaceShot';
 
@@ -277,7 +278,7 @@ function Backstage({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   const after = script?.answers.find((a) => a.id === t.locker!.answer)?.after ?? (t.locker!.answer === 'solo' ? T.duoDropped : T.duoKept);
   return (
     <Screen kind="backstage" label={T.strip[2]!}>
-      <Bg path="scene/home-stage.webp" pos="50% 66%" shade="linear-gradient(#120c2499,#120c2400 34%,#120c2400 58%,#120c24d9)" />
+      <Bg path="art/story/rival_debut.webp" pos="50% 50%" shade="linear-gradient(#120c2499,#120c2400 34%,#120c2400 58%,#120c24d9)" />
       <Strip t={t} at={2} />
       <div class="sd-msg" style={{ '--c': color(id) } as never}>
         <i style={who(`roster/pixel/vn-1221/${id}.png`, 'face')} />
@@ -538,6 +539,7 @@ export function ShowOverlay({ s, run }: { s: GameState; run: Run }) {
   if (t.step === 'live') return <Stage s={s} t={t} label={showName(t.show)} next={() => run((x) => afterStage(x, R))} quick={t.kind === 'showcase' ? undefined : () => run((x) => afterStage(x, R, true))} />;
   if (t.step === 'pick') return <Pick s={s} run={run} />;
   if (t.step === 'cut') return <Cut s={s} t={t} run={run} />;
+  if (t.step === 'lookAsk' || t.step === 'lookReplay' || t.step === 'lookLater') return <LastLook t={t} step={t.step} run={run} />;
   const b = weekBoard(s, R);
   if (!b) return null;
   return <WeekBoard b={b} s={s} close={() => run(closeShow)} />;

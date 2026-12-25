@@ -59,7 +59,7 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
   });
   const name = BOND_NAMES[v.member] ?? '';
   return (
-    <VnStage state={s}
+    <VnStage enter state={s}
       label={v.title}
       modal="wide"
       art={`bond/${v.id}`}
@@ -90,7 +90,7 @@ function SeenScene({ s, run }: { s: GameState; run: Run }) {
   const v = seenView(s);
   if (!v) return null;
   return (
-    <VnStage state={s}
+    <VnStage enter state={s}
       label={v.title}
       modal="wide"
       bg={SEEN_BG[v.place]}

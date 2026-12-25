@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { holdForBirthday } from './birthday-gate';
 import { turnPage } from './chapter';
+import { nightBefore, nightTurn } from './night-turn';
 import { closeBlocked, isBlocked, onBlocked, tryStartDay } from './edition-store';
 import { Purchase } from './Purchase';
 
@@ -20,7 +21,9 @@ export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, 
   if (holdForBirthday(s, run, () => gateDay(s, run, f))) return; // DEC-232: 자정 톡 · 저녁 케이크가 먼저(회차 제목 암전보다 앞)
   const advance=()=>run(x=>{
     if(x.day!==day || !tryStartDay(day+1))return;
+    const before=nightBefore(x);
     f(x);
+    nightTurn(x,before); // DEC-269 ③: 보이기만
   });
   if (s.opening?.flow === 'fixed4') turnPage(day,advance,!!s.firstWeek08?.free);
   else advance();

@@ -194,6 +194,12 @@
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls{left:auto;right:var(--px-side);bottom:var(--px-foot)}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button{padding:0 8px}
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled:not(.vn-prev){display:none}
+  /* 답이 다섯 개 이상: 줄 높이 44px를 지키며 다섯 줄이 넘치지 않게 — 위 날짜 · 부제 자리까지 씀 */
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick.vn-pick:has(.vn-choices :is(li:nth-child(5),button:nth-child(5))){--px-row-w:58vw;--px-gap:0px;--px-over:0px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick.vn-pick[data-fit]:has(.vn-choices :is(li:nth-child(5),button:nth-child(5))) .sl-base .sl-col .sl-reading{--px-lh:19px;padding-top:0;padding-bottom:2px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick.vn-pick:has(.vn-choices :is(li:nth-child(5),button:nth-child(5))) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 9px)}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick.vn-pick:has(.vn-choices :is(li:nth-child(5),button:nth-child(5))) .sl-base .vn-chwrap .vn-choices button{padding-top:2px;padding-bottom:2px}
+  .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick.vn-pick:has(.vn-choices :is(li:nth-child(5),button:nth-child(5))) :is(.sl-clock,.sl-subtitle){visibility:hidden}
 }
 
 /* VN에서 보이는 그림(DEC-301 · 348, 비율 --scene-ar = vn-picture.ts): 키우지 않고 화면 높이에 맞춰 통째로 가운데에. 화면보다 넓은 그림은 너비에 맞춤.

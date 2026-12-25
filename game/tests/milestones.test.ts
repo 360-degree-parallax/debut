@@ -55,4 +55,9 @@ it('정산 확정 후만 개인을 보여주고 마지막 달은 전원과 기�
   for (const x of scenes.slice(0,3)) expect(x.cast[0]?.dm).toBeTruthy();
   expect(scenes[3]?.cast.every(m=>!m.dm)).toBe(true);
   expect(scenes[3]?.message).toBeTruthy();
+  // DEC-322: 금액은 그달에 처음 받은 사람만, 각자의 장에 쓸 톡과 단체 톡의 보낸 사람이 있음
+  for (const x of scenes.slice(0,3)) expect(x.cast[0]?.amount).toBeGreaterThan(0);
+  expect(scenes[3]?.cast.filter(m=>m.amount!==undefined).length).toBeGreaterThan(0);
+  expect(scenes.every(x=>x.cast.every(m=>m.chat))).toBe(true);
+  expect(ids).toContain(scenes[3]?.from);
 });
