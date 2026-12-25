@@ -2,7 +2,7 @@
 // 말풍선 옆 작은 얼굴은 SD 얼굴(PxFace). face = SD 얼굴을 쓰지 않는 인장, big = 목록 네 칸 · 방 왼쪽(원화 그대로, x = 얼굴이 가운데 오는 자리 %).
 // 단톡 사진은 tools/link-photo.py가 원화에서 자른다.
 const portraits = new Map([
-  ['T01', { face: 'art/link-pfp/ma-seungjae-shot-by-other', big: 'art/pulse/personal/S45-1', x: 42, detail: 'T01-1' }], // 돌아보는 승재 · 작업실 셀카 · 필름 카메라
+  ['T01', { face: 'art/link-pfp/ma-seungjae-shot-by-other', big: 'art/pulse/personal/S39-1', x: 51, detail: 'T01-1' }], // 돌아보는 승재 · 노란 벽과 헤드폰 · 필름 카메라
   ['T02', { face: 'art/link-live/T02', big: 'art/pulse/personal/T04-1', x: 50, detail: 'T02-0' }], // 연습 직후 태건 · 운동 뒤 수건 · 러닝 기록
   ['T03', { face: 'art/link-live/T03', big: 'art/pulse/D05-1', x: 49, detail: 'T03-1' }], // 거울을 보는 도하 · 밤 카페 · 수경
   ['T20', { face: 'art/link-live/T20', big: 'art/pulse/personal/J26-1', x: 51, detail: 'T20-1' }], // 마이크를 든 준희 · 하늘색 비니 · 일기
