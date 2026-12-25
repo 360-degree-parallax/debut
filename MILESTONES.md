@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Codex · [경쟁 그룹과 연습생 20인](04-scenario/rival-cast-bible.md) · codex/rival-cast-5432 · 기획만 반영. 플레이 판정과 합계 유지. 구현 후 편성·피드 검수.
 2026-12-25 · Claude · 11일째 밤 단톡도 LINK 단톡방에서([DEC-355](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)). 합계는 그대로.
