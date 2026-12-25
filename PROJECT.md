@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · `claude/last-look` · 첫 방송을 본 날 「한 번 더 보기」 구현([DEC-335](06-decisions/decision-log.md), [기획서](07-ideation/last-look/README.md), 병합 전) · 화면 세 단계와 네 멤버 그림 표를 연결했다. 병합 전이라 제작 완료 수는 그대로다. 남은 일은 새 글 검수, 진태건과 남도하의 엔딩 그림(`ending-T02` · `ending-T03`), 실기기 확인.
+
 2026-12-25 · Claude · `scene-art-22` · 새로 고른 그림 22장면을 반영([DEC-321](06-decisions/decision-log.md), 2026-12-25 배포). 다시 그릴 그림 22 → 9장, 1인 장면 새 그림 **58 → 60/63**. 전화 화면의 도하 · 태건 그림 자리를 새 그림에 맞춤. 이어질 일은 [백로그 P1-C11](BACKLOG.md). 제작 완료 수 · 분모 · 합계는 유지.
 
 2026-12-25 · Claude · `claude/seen-schedule-1225`(인계 [#367](https://github.com/360-degree-parallax/debut/pull/367) 구현, 배포) · 월요일은 큰 일정, 매일 아침은 세부 ([DEC-319 · 340 · 345](06-decisions/decision-log.md)) · 아침에 「넷이 고르게」나 한 사람, 짝마다 종목, 첫 4주에는 찾아갈 방을 고른다. 회사 일정이 있는 주도 월요일 주간표로 짠다. 저장 형식 34. 기존 기능을 바꾼 것이라 산출물 87/99 · 27/33은 그대로.
