@@ -43,6 +43,26 @@ export function teamSoFar(e: Pick<EvalScene, 'avg' | 'month'>, done: number): nu
     .reduce((a, id) => a + coreAverage(m.members.find((x) => x.id === id)!.now), 0) / m.members.length;
 }
 
+/** 마지막 차례의 팀 막대는 앞 멤버까지의 값에서 멈춤 — 결과 화면보다 먼저 기준선을 넘는 것이 보이지 않게. t = 0~1 */
+export function growTeam(e: Pick<EvalScene, 'avg' | 'month'>, at: number, t: number): number {
+  const prior = teamSoFar(e, at);
+  return at >= e.month!.members.length - 1 ? prior : prior + (teamSoFar(e, at + 1) - prior) * t;
+}
+
+/** 결과 화면에 나오는 한 사람. 통과 = 처음 나간 멤버, 미달 = 이번 달 가장 많이 큰 멤버.
+ *  처음 나간 멤버가 기록에 없으면 통과에도 가장 많이 큰 멤버, 아무도 안 컸으면 순서 첫 멤버(grew = false). */
+export function resultFace(m: MonthEval, pass: boolean): { id: string; grew: boolean } {
+  const ids = m.members.map((x) => x.id);
+  if (pass && m.first && ids.includes(m.first)) return { id: m.first, grew: false };
+  let top = '', most = 0;
+  for (const id of lineup(m)) {
+    const x = m.members.find((y) => y.id === id)!;
+    const d = coreAverage(x.now) - coreAverage(x.from);
+    if (d > most) { top = id; most = d; }
+  }
+  return top ? { id: top, grew: true } : { id: turnOrder(m).find((id) => ids.includes(id)) ?? '', grew: false };
+}
+
 const open = (st: GameState): MonthEval | null => st.opening?.evals?.find((e) => !e.seen)?.month ?? null;
 
 /** 첫 화면(첫날과 오늘) → 순서 고르기 */
