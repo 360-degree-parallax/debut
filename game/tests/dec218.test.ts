@@ -123,3 +123,17 @@ describe('팬덤 이름(PULSE)', () => {
     expect(JSON.stringify([st.group, st.company, st.members])).toBe(before);
   });
 });
+
+// DEC-294 회의실 새 모양: 포스터에 세울 사람 표가 콘셉트 · 타이틀 · 데뷔곡을 모두 덮는지
+describe('DEC-294 회의실 포스터 표', () => {
+  it('콘셉트 · 타이틀 · 데뷔곡마다 색과 사람이 있다', async () => {
+    const { CONCEPT_DATA } = await import('../src/core/team');
+    const songs = (await import('../data/songs.json')).default.songs;
+    const concept = room.art.concept as Record<string, { who: string[]; bg: string }>;
+    const poster = room.art.poster as Record<string, { who?: string[]; bg: string }>;
+    for (const c of CONCEPT_DATA.concepts) expect(concept[c.id]?.who.length, c.id).toBeGreaterThan(0);
+    for (const t of CONCEPT_DATA.titles) expect(poster[t.id]?.who?.length, t.id).toBeGreaterThan(0);
+    for (const x of songs) expect(poster[x.id]?.who?.length, x.id).toBeGreaterThan(0);
+    for (const k of ['original', 'revised']) expect(poster[k]?.bg).toBeTruthy();
+  });
+});
