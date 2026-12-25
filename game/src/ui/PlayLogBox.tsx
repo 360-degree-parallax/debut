@@ -16,11 +16,11 @@ export function PlayLogBox({ s, dev }: { s: GameState; dev: boolean }) {
     const a = document.createElement('a');
     a.href = url; a.download = `debut-playlog-day${s.day + 1}${withDev ? '-dev' : ''}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMsg({ text: '플레이 기록 파일을 받았다.' });
+    setMsg({ text: '플레이 기록 다운로드를 시작했어요.' });
   };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(playLogText()); setMsg({ text: '플레이 기록 글을 복사했다.' }); }
-    catch { setPaste(playLogText()); setMsg({ text: '복사가 막혀 있다. 아래 칸의 글을 직접 골라 복사해 주세요.', bad: true }); }
+    try { await navigator.clipboard.writeText(playLogText()); setMsg({ text: '플레이 기록을 복사했어요.' }); }
+    catch { setPaste(playLogText()); setMsg({ text: '자동으로 복사하지 못했어요. 아래 글을 선택해 복사해 주세요.', bad: true }); }
   };
   return (
     <section class="logbox">
