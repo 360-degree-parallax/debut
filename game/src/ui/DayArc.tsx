@@ -48,6 +48,7 @@ import type { CardRow } from './CardBoard';
 import {
   ARC_TEXT as T, H, W, askSlots, ay, clockOf, dome, hourOf, px, py, runHour, showOf, skyOf, slotTime, topLine, tx, cutPath, roadPath, type Sky,
 } from './day-arc-view';
+import { handSlotName } from '../core/home-slots';
 import './day-arc.css';
 import './day-px.css';
 
@@ -324,7 +325,7 @@ export function ArcHome(p: ArcHomeProps) {
     const isFixed = fixed?.type === 'fixed';
     const show = showOf(s, id);
     const card = fixed?.type === 'card' ? s.hand!.cards.find((c) => c.uid === fixed.card) : undefined;
-    const name = show?.name ?? (isFixed ? fixed.label : card ? cardTitle(card) : taskDef(o.task)?.name ?? o.task);
+    const name = handSlotName(s, id, o.task);
     const gain = gainOf(s, previewOrder(s, { task: o.task, approach: o.approach, members: o.members }, R, id), o.task, o.members);
     const canWay = isFixed ? ways(o.task) > 1 : !!p.links.find((l) => l.key === `ap-${id}`);
     const right = id === 'pm' && !mirrored && !solo; // 오른쪽 아래는 시작 버튼 자리

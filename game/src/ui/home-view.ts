@@ -5,6 +5,7 @@ import { linkAsks, urgentCardsHere, urgentChipAsks, urgentDay, urgentDayName } f
 import { durationText } from '../core/offer-card';
 import { taskMinutes } from '../core/tasks';
 import {jobName} from '../core/week-grid';
+import { hhmm, jobRows } from '../core/home-slots';
 // 홈 A(스케줄 홈) 화면 값 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만. 숨김 값은 읽지 않는다.
 // 입력은 실제 게임 상태뿐(시안의 예시 일자 · 금액 · 수치 · 대사는 쓰지 않음). 글은 data/home-a.json(Claude 초안, Codex 몫 표시).
 import type { Rules } from '../core/config';
@@ -28,7 +29,6 @@ export const HT = homeText;
 const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
 const clip = (t: string, n = 40) => { const f = t.trim().split(/(?<=[.!?])\s/)[0] ?? ''; return f.length > n ? `${f.slice(0, n - 1)}…` : f; };
 const abs = (s: GameState) => s.day * 1440 + s.minute;
-const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? (id === 'system' ? '알림' : id);
 
 /** 소식 시각 글: 오늘이면 HH:MM, 어제면 「어제」, 그 전은 DAY n. */
@@ -71,18 +71,13 @@ const slotStarts = (R: Rules) => ({ am: R.dayStartMinute, pm: R.dayStartMinute +
 export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j: Job) => number): SchedSlot[] {
   const st = slotStarts(R);
   const out: SchedSlot[] = [emptySlot('am', hhmm(st.am)), emptySlot('pm', hhmm(st.pm))];
-  let elapsed = 0;
-  for (const j of jobs) {
-    if(j.half==='pm')elapsed=Math.max(elapsed,R.hand.slotMinutes.am);
-    const slot: 'am' | 'pm' = elapsed < R.hand.slotMinutes.am ? 'am' : 'pm';
+  for (const { job: j, slot, start, minutes: duration } of jobRows(s, R, jobs, minutesOf)) {
     const cell = out[slot === 'am' ? 0 : 1]!;
     const ids = participants(s, j);
-    const duration=minutesOf(j);
-    (cell.entries??=[]).push({title:jobName(j),time:hhmm(s.minute+elapsed)+' – '+hhmm(s.minute+elapsed+duration),who:whoOf(s,ids)||'매니저'});
+    (cell.entries??=[]).push({title:jobName(j),time:hhmm(start)+' – '+hhmm(start+duration),who:whoOf(s,ids)||'매니저'});
     if (cell.title === null) {
-      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids), job: j });
+      Object.assign(cell, { time: hhmm(start), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids), job: j });
     }
-    elapsed += duration;
   }
   return out;
 }

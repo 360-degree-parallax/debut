@@ -29,8 +29,7 @@ export interface DayFlow{
   shown:string[];
 }
 
-/** 하루씩 진행을 쓰는 날. DEC-237: 자유 편성으로 시작한 판은 1주차도(옛 흐름의 첫 주만 그대로) */
-export const dailyFrom=(s:GameState)=>s.day>=7||!!s.firstWeek08?.free;
+export {dailyFrom} from './week-grid';
 /** 이번 주 평일을 확정해 하루씩 보는 중 */
 export const dailyWeek=(s:GameState)=>!!s.studio?.plan?.daily&&s.studio.week===Math.floor(s.day/7);
 

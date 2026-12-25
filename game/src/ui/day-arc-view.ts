@@ -5,8 +5,10 @@ import type { GameState, SlotId } from '../core/model';
 import type { Rules } from '../core/config';
 import { activityView, ACT_DATA, SHOWS } from '../core/activity';
 import { drillOn } from '../core/opening';
+import { slotTime } from '../core/home-slots';
 import { resView } from './home-view';
 
+export { slotTime, showOf } from '../core/home-slots';
 export const ARC_TEXT = text;
 export const W = 993, H = 459;
 const YE = 172, YC = -44;
@@ -33,12 +35,6 @@ export const skyOf = (hour: number): Sky => hour < 7 ? 'dawn' : hour < 11 ? 'mor
 export const hourOf = (hhmm: string): number => { const m = /^(\d{1,2}):(\d{2})/.exec(hhmm); return m ? +m[1]! + +m[2]! / 60 : 8; };
 export const clockOf = (hour: number): string => { const m = Math.round(hour * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
-/** 칸의 시각: 고정 일정은 일정 글의 앞 시각, 아니면 칸 시작 시각. */
-export function slotTime(s: GameState, R: Rules, slot: SlotId): string {
-  const p = s.hand?.day === s.day ? s.hand.slots[slot] : null;
-  const fixed = p?.type === 'fixed' ? /^(\d{2}:\d{2})/.exec(p.time)?.[1] : undefined;
-  return fixed ?? clockOf((R.dayStartMinute + (slot === 'pm' ? R.hand.slotMinutes.am : 0)) / 60); // home-view slotStarts와 같은 값
-}
 /** 회사가 오전 · 오후 칸을 잠근 날(컴백 준비 · 활동 · 특별 훈련 · 공백기 일정). */
 export function companyDay(s: GameState): boolean {
   const h = s.hand?.day === s.day ? s.hand.slots : null;
@@ -59,15 +55,6 @@ export function topLine(s: GameState, R: Rules): { head: string; n: string; unit
   if (d.kind === 'year') return { head: `${d.year}년차`, n: '', unit: '' };
   if (d.kind === 'debut') return { head: '데뷔까지', n: String(d.n), unit: '일' };
   return d.done || d.n <= 0 ? { head: d.name, n: '', unit: '' } : { head: `${d.name}까지`, n: String(d.n), unit: '일' };
-}
-/** 음악방송 일정이면 프로그램 이름과 지난주 순위(있을 때만). */
-export function showOf(s: GameState, slot: SlotId): { name: string; lastRank: number | null } | null {
-  const a = s.activity;
-  const it = a?.sched[s.day]?.[slot];
-  if (!a || !it?.show || !/^act_(prerec|live)$/.test(it.task)) return null;
-  const name = SHOWS.find((x) => x.id === it.show)?.name ?? ACT_DATA.lines.gap!;
-  const last = a.ranks.filter((r) => r.cycle === a.cycle && r.day < s.day).at(-1);
-  return { name, lastRank: last?.rank ?? null };
 }
 /** 오늘 발표된 순위(있는 날만)와 지난주와의 차이. */
 export function rankToday(s: GameState): { show: string; rank: number; diff: number | null } | null {
