@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 사진첩 · 성장 기록 · 목표 목록을 겹치는 화면에 합치기로 확정([DEC-370](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「관계」 지도 다듬기와 「두 사람 상세」 새 화면, 들어가는 길 두 개를 확정([DEC-369](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 「선물하기」 메뉴와 데뷔 때 그룹 이름 투표를 빼기로 확정([DEC-368](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 대표 이야기를 월말 대표실과 LINK 대표 방으로 모으는 시안 확정([DEC-367](06-decisions/decision-log.md)), 개발은 PR #399 뒤.
