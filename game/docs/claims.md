@@ -4,7 +4,7 @@ Claude · Codex가 지금 고치는 파일을 적는다. 끝나면 줄을 지운
 
 | 누가 | 기능 | 파일 | 시작 |
 |---|---|---|---|
-| Claude · `claude/sleepy-dirac-92v60b` | 칸별 편집 없애고 요일 고르기 「챙기기」 · 아침 「사무실에 남기」로 옮기기(DEC-318, [기획서](../../09-handoff/seen-moments/README.md#구현-순서) 1 ~ 3단계) | `core/studio.ts` · `core/week-ac.ts` · `core/week-blocks.ts` · `core/week-repeat.ts` · `ui/WeekAC.tsx` · `ui/WeekGrid.tsx` · `ui/WeekBlocks.tsx` · `ui/WeekPick.tsx` · `ui/DayLights.tsx` · `ui/week-*.css` · 관련 검사 | 2026-12-25 |
+| Claude · `claude/seen-schedule-1225`(앞서 `claude/sleepy-dirac-92v60b`를 이어받음) | 칸별 편집 없애기 · 월요일은 큰 일정, 아침은 세부(DEC-318 · 319 · 320, 인계 #367) | `core/studio.ts` · `core/week-*.ts` · `core/company-slots.ts` · `core/morning-detail.ts` · `core/plan-tools.ts` · `ui/MorningDetail.tsx` · `ui/WeekAC.tsx` · `ui/WeekBlocks.tsx` · `ui/WeekPick.tsx` · `ui/DayLights.tsx` · `ui/HomeStudio.tsx` · 관련 CSS와 검사 | 2026-12-25 |
 | — | 이 표에 남아 있던 두 점유 항목은 병합 완료 | 열린 PR의 점유는 각 PR의 「맡은 범위」 참고 | — |
 
 완료 근거: [#230](https://github.com/360-degree-parallax/debut/pull/230) · [#242](https://github.com/360-degree-parallax/debut/pull/242). 이 정리는 다른 열린 PR의 점유를 해제하지 않는다.
