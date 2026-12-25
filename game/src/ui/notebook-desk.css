@@ -152,3 +152,40 @@
 .dk-book2 .nb-relbook .nb-mapbox .nb-ceo { top: 8px; }
 /* 장면 속 본 이야기: 왼쪽 쪽 안에만 */
 .dk-book2 .nb-script:not(.nb-two) { width: calc(50% - var(--u) * 15); }
+
+/* ── BX(px-btn.css): 네모난 모서리 · 테두리 · 채운 보라 없음. 고른 것은 왼쪽에서 시작해 사라지는 띠 + 얇은 밑줄 ── */
+.axs:is(.ax-dk-book, .ax-dk-save, .ax-dk-gift) :is(.dk-panel, .dk-panel :is(div, section, article, header, ul, ol, li, table, tr, td, th, details, summary, p, span, small, b, em, label, button, select, input):not(.px-face, .px-face *, .npc-face, .fcrop, .roster-pixel-frame)) { border-radius: 0 !important; box-shadow: none !important; }
+.axs .dk-panel :is(article, .nb-leaf, .nb-relbox, .rec-due, li.nb-rec, .chip, .badge, .concept-chip, .nb-tag) { border: 0 !important; background-color: transparent !important; }
+.axs .dk-panel :is(article, .nb-leaf, li.nb-rec, .rec-due) { border-bottom: 1px solid #8570c455 !important; }
+.axs .dk-panel :is(.chip, .badge, .concept-chip, .nb-tag) { padding-inline: 0; margin-inline: 0 8px; color: #ffc4f0 !important; }
+.axs .dk-panel.dk-wide, .axs .dk-panel.dk-wide.nb { border: 0; border-radius: 0; background: linear-gradient(#261a4af4 0 78%, #261a4a00) !important; box-shadow: none; }
+/* 두 쪽: 아래로 사라지는 어둠, 사이에 얇은 선 */
+.axs .dk-page, .axs .dk-page.left, .axs .dk-page.right { border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#261a4a00, #261a4af2 5%, #21163feb 82%, #21163f00); }
+.axs .dk-page.right { border-left: 1px solid #8570c466; }
+/* 오른쪽 갈피 · 기록 왼쪽 갈래: 띠 */
+.axs .dk-tabs button, .axs .dk-tabs button:not([aria-selected="true"]) { border: 0; border-radius: 0; box-shadow: none; background: var(--px-opt-bg); }
+.axs .dk-tabs button[aria-selected="true"] { border: 0; box-shadow: none; background: var(--px-opt-on); }
+.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button:not([aria-selected="true"]) { background: var(--px-opt-bg) !important; }
+.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button[aria-selected="true"] { background: var(--px-opt-on) !important; box-shadow: none !important; }
+.axs .dk-panel .sl-quote { border: 0 !important; background: var(--px-opt-bg) !important; }
+.axs .dk-panel .sl-quote[aria-current="true"] { background: var(--px-opt-on) !important; box-shadow: none !important; }
+.axs .dk-panel.dk-book2 .nb-me { z-index: 3; border: 0 !important; background: var(--px-btn-main), linear-gradient(#2e1d62, #2e1d62) !important; }
+.axs .dk-panel.dk-book2 .px-face.on { box-shadow: none; }
+.axs button.dk-memo { border-radius: 0; box-shadow: none; background: var(--px-btn-art); font-weight: var(--px-w-strong); }
+.axs button.dk-member:is(:hover, :focus-visible) { box-shadow: none; }
+.axs button.dk-member:focus-visible { border-bottom: 2px solid #fff; }
+.axs .dk-who-art { border-radius: 0; }
+/* 사진: 얇은 흰 선 1px */
+.axs .dk-photo, .axs .dk-photo.on, .axs button.dk-pol, .axs button.dk-pol:is(:hover, :focus-visible):enabled { border-radius: 0; box-shadow: 0 0 0 1px #fff, 0 18px 34px #000b; }
+.axs .dk-panel .nb-recent-pic { border: 1px solid #fff !important; border-radius: 0 !important; box-shadow: 0 16px 30px #000b !important; }
+.axs .dk-panel .nb-sface { border-radius: 0; }
+.axs button.dk-pol.empty, .axs button.dk-pol.empty:is(:hover, :focus-visible):enabled { border: 0; border-bottom: 1px solid #8570c4; box-shadow: none; background: linear-gradient(0deg, #2a1b55, #1b123500); }
+/* 선물 */
+.wrap.app .axs button.dk-item, .axs button.dk-item { border: 0; border-radius: 0; box-shadow: 0 0 0 1px #ffffff55, 0 14px 26px #000a; }
+.wrap.app .axs button.dk-item.word, .axs button.dk-item.word { background: linear-gradient(#2a1d56, #1d133a) !important; }
+.wrap.app .axs button.dk-item.on, .axs button.dk-item.on { box-shadow: 0 0 0 1px #fff, 0 0 34px #8a55f2; }
+.wrap.app .axs button.dk-item.on::after, .axs button.dk-item.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--px-line); }
+.dk-heard { border-radius: 0; }
+/* 저장 파일 · 확인 창 */
+.wrap.app dialog.ds-sheet:is(.dk-confirm, .dk-files), dialog.ds-sheet:is(.dk-confirm, .dk-files) { border-radius: 0; box-shadow: none; background: linear-gradient(#261a4a, #160e2e); }
+.dk-files textarea { border: 0; border-bottom: 1px solid #8570c4; border-radius: 0; }
