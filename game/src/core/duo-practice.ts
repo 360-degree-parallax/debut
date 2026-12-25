@@ -113,6 +113,17 @@ const pairScore=(s:GameState,R:Rules,a:string,b:string,f:RecFocus)=>[a,b].reduce
 export function pairFocus(s:GameState,R:Rules,a:string,b:string):RecFocus{
   return REC_FOCI.reduce<RecFocus>((x,y)=>pairScore(s,R,a,b,y)>pairScore(s,R,a,b,x)?y:x,'vocal');
 }
+/** 한 사람의 종목을 정해 둔 나누기(DEC-210 추천과 같은 점수). pal이 있으면 그 짝 그대로. 다른 짝은 추천 종목 */
+export function planWith(s:GameState,R:Rules,who:string,focus:Focus,pal?:string):DuoPlan|null{
+  let best:{plan:DuoPlan;gain:number;sync:number}|null=null;
+  duoSplits(s).forEach((pairs,split)=>{
+    if(pal&&!pairs.some(p=>p.includes(who)&&p.includes(pal)))return;
+    const chosen=pairs.map(([a,b])=>a===who||b===who?focus:pairFocus(s,R,a,b)) as [Focus,Focus];
+    const gain=pairs.reduce((n,[a,b],i)=>n+pairScore(s,R,a,b,chosen[i] as RecFocus),0),sync=pairs.reduce((n,[a,b])=>n+syncOf(s,R,a,b),0);
+    if(!best||gain>best.gain+1e-9||Math.abs(gain-best.gain)<=1e-9&&sync>best.sync)best={plan:{split,focus:chosen},gain,sync};
+  });
+  return (best as {plan:DuoPlan}|null)?.plan??null;
+}
 const soloJob=(id:string,f:Focus,other:string):Job=>({task:'train_solo',approach:f,members:[id],duoSync:{with:other}});
 const bundled=([main,...rest]:Job[]):Job=>({...main!,alongside:rest});
 /** 고른 나누기 · 종목으로 한 칸의 일을 만듦. */

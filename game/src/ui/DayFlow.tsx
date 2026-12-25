@@ -46,6 +46,7 @@ import {byeActive,byeDue,byeFriday,startBye,finishBye} from '../core/friday-bye'
 import {FridayBye} from './FridayBye';
 import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
 import {busyForExtras,quietMoment} from '../core/daily-rhythm';
+import {practiceMoment} from '../core/member-practice';
 import {selectEvening,tonight} from '../core/studio-events';
 import {dueReviews} from '../core/wordReview';
 import {requestShell,useShellRequest} from './shell-nav';
@@ -147,7 +148,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
   const story=tonight(s)??(!duplicate&&candidate);
   const after=!story&&!blocked&&!dueReviews(s).length?dailyAfter(s):undefined; // 방송 뒤 장면(#350)
-  const moment=!story&&!blocked&&!after?quietMoment(s):undefined;
+  const moment=!story&&!blocked&&!after?practiceMoment(s)??quietMoment(s):undefined;
   // 남은 일이 있으면 「하루를 마칠까요?」 한 장. 목록은 「답할 일」 얼굴과 같은 것(DEC-213)
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
