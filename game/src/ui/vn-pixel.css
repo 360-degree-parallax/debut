@@ -196,7 +196,7 @@
   .vn.sl.vn-cinema.vn-panel.vn-pick.vn-pick .sl-base .sl-controls button:disabled:not(.vn-prev){display:none}
 }
 
-/* VN에서 보이는 그림(DEC-301 · 349, 비율 --scene-ar = vn-picture.ts): 키우지 않고 화면 높이에 맞춰 통째로 가운데에. 화면보다 넓은 그림은 너비에 맞춤.
+/* VN에서 보이는 그림(DEC-301 · 348, 비율 --scene-ar = vn-picture.ts): 키우지 않고 화면 높이에 맞춰 통째로 가운데에. 화면보다 넓은 그림은 너비에 맞춤.
    좌우 가장자리는 어두운 바탕으로 부드럽게(화면보다 낮게 놓이면 아래 가장자리도). 답 줄 화면에서는 오른쪽 끝에 붙여 얼굴이 답과 겹치지 않게 함. */
 .vn.sl.vn-cinema .sl-stage[data-scene-art][data-cut]{mask-image:none;background:var(--px-night)}
 .vn.sl.vn-cinema.vn-panel.vn-panel.vn-panel .sl-stage[data-scene-art][data-cut] .sl-insert{

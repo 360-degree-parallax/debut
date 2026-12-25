@@ -1,4 +1,4 @@
-// VN에서 보이는 그림(DEC-301 · 349): 키우거나 자르지 않고 통째로. 화면 높이에 맞춰 가운데, 넓은 그림은 너비에 맞춤. 답을 고를 때는 오른쪽 끝. 장소 배경은 그대로 화면을 채움.
+// VN에서 보이는 그림(DEC-301 · 348): 키우거나 자르지 않고 통째로. 화면 높이에 맞춰 가운데, 넓은 그림은 너비에 맞춤. 답을 고를 때는 오른쪽 끝. 장소 배경은 그대로 화면을 채움.
 // 실행(game/에서): node tests/vn-picture.mjs  (SHOT=폴더 를 주면 그림을 남김)
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
