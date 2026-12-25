@@ -16,7 +16,6 @@ import { PRACTICE_BG } from './new-art';
 
 const span=(lo:number,hi:number)=>lo===hi?String(lo):lo+'~'+hi;
 const signed=(n:number)=>n>0?'+'+n:String(n);
-const days=[...'월화수목금'];
 
 // 개인 능력치 예측은 엔진의 실제 성장 범위와 등급 기준을 그대로 사용한다.
 export function SoloPractice({s,j,choose,day,half,board,children,openAll,goalControl}:{
@@ -45,30 +44,6 @@ export function SoloPractice({s,j,choose,day,half,board,children,openAll,goalCon
    <small>{!rank.next?'최고 등급':result.max>=rank.end?<><Grade g={rank.next}/> 진입 가능</>:<><Grade g={rank.next}/>까지 {rank.end-result.now}점</>}</small>
   </section>:<section class="wk-forecast"><span>약점 보완 · 연습 후 성장 확인</span></section>}
  </div>;
-}
-
-// 5일 × 오전/오후. 호출부에서 엔진의 빈칸/잠금 판정을 전달한다.
-export type RepeatTile={day:number;half:Half;selected:boolean;disabled:boolean;title:string;fixed?:boolean;onClick:()=>void};
-export function WeekRepeatView({tiles,title,person,count,price,detail,error,back,apply,legacyClass}:{
- tiles:RepeatTile[];title:string;person?:{id:string;name:string};count:number;price:string;detail?:string;error?:string;
- back:()=>void;apply:()=>void;legacyClass?:string;
-}){
- return <>
-  <header class="wk-flow-head"><button onClick={back}>‹　반복 편성</button><small>{person?.name??''} {title}</small></header>
-  <div class="wk-repeat-content">
-   <div class="wk-repeat-intro">{person&&<FaceCrop id={person.id} round size={32}/>}<div><b>{person?.name?person.name+' · ':''}{title}</b><small>배정할 빈칸을 눌러 선택</small></div><span>{count}칸 선택</span></div>
-   <div class="wk-repeat-grid" aria-label="반복 편성 시간표">
-    <span/>{days.map(d=><b key={d}>{d}</b>)}
-    {(['am','pm'] as const).flatMap(h=>[<small key={h}>{h==='am'?'오전':'오후'}</small>,...days.map((d,i)=>{
-      const tile=tiles.find(v=>v.day===i&&v.half===h)!;
-      return <button key={d+h} class={tile.fixed?'fixed':''} aria-pressed={tile.selected} aria-label={d+'요일 '+(h==='am'?'오전':'오후')+' '+tile.title} disabled={tile.disabled} onClick={tile.onClick}>
-       {tile.selected?'✓　':''}{tile.title}
-      </button>;
-    })])}
-   </div>
-  </div>
-  <footer class="wk-flow-foot"><div><b>{count}회 · {price}</b><small role="status">{error||detail||'기존 일정 유지'}</small></div><button onClick={back}>이전</button><button class={legacyClass??'wg-cta'} disabled={!!error||!count} onClick={apply}>{count}칸 적용　›</button></footer>
- </>;
 }
 
 export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:boolean}){

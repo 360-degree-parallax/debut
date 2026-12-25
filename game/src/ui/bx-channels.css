@@ -10,12 +10,6 @@
 .wrap.app .studio .week-a-overview button.wa-primary:disabled{
  color:var(--fl-disabled-ink);background:var(--fl-disabled-bg);border-color:var(--fl-line);box-shadow:none;opacity:1
 }
-.wrap.app .studio .bx-week-remaining{
- margin:0;color:var(--fl-plum-2);font-size:clamp(11px,1.38cqw,13px);line-height:1.35
-}
-.wrap.app .studio .bx-week-remaining b{color:var(--fl-plum)}
-.wrap.app .studio .wa-actions>.bx-week-remaining{max-width:250px;margin-right:4px}
-.bx-week-detail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap.app .group-board.tm-overview{display:block;background:#f7f7fb;padding:1.2%;overflow:visible}
 .wrap.app .group-board .group-stage{position:static;display:block;background:none;height:auto;padding:0;color:#242039}
 .wrap.app .group-board .group-stage>div:first-child{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:14px;margin-bottom:8px}

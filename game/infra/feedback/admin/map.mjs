@@ -10,7 +10,7 @@ export const pages = Object.freeze([
   r('weekly-planner','주간표','home','weekly-planner',null,'Today → WeekBlocks'),
   r('weekly-blocks','블록 편성','weekly-planner','weekly-planner','blocks','WeekBlocks'),
   r('weekly-activity','활동 고르기','weekly-planner','weekly-planner','activity','WeekBlocks → 활동 선택'),
-  r('weekly-grid','칸별 편집','weekly-planner','weekly-planner','grid','WeekBlocks → 주간 일정 상세'),
+  r('weekly-grid','예상 성적표 · 첫날 주간표','weekly-planner','weekly-planner','grid','WeekBlocks → ☰ · 첫날 WeekOverview'),
   r('weekend','주말 일정','home','weekend',null,'Today → PersonalWeekend'),
   r('weekend-room','주말 일정 메인','weekend','weekend','room','PersonalWeekend'),
   r('weekend-activity','주말 일정 상세','weekend','weekend','activity','PersonalWeekend → 활동'),

@@ -1,4 +1,4 @@
-/* 남은 흰 화면(칸별 편집 · 예상 성적표 · 하단 메뉴 · 플레이 기록 · 무료판 STORE)을 어둡게(DEC-223). 구조 · 글은 그대로, 색만. */
+/* 남은 흰 화면(첫날 주간표 · 예상 성적표 · 하단 메뉴 · 플레이 기록 · 무료판 STORE)을 어둡게(DEC-223). 구조 · 글은 그대로, 색만. */
 .wrap.app:has(:is(.week-a-overview, .wk-flow)) {
   --t-bg: #120c24; --t-surface: #1b1235; --t-text: #f2ecff; --t-text-2: #d5c9ea; --t-text-3: #a89cc4; --t-muted: #a89cc4;
   --t-line: #ffffff2e; --t-line-strong: #ffffff50; --fl-line: #ffffff2e; --fl-plum: #f2ecff; --fl-plum-2: #d5c9ea; --fl-violet: #c3a9ff; --t-accent-soft: #2a1d4a;
@@ -19,17 +19,15 @@
 .wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-foot, .wa-footer, .wa-head) small { color: #d5c9ea !important; }
 .wrap.app .studio .wg:is(.wac, .wk-flow) em, .wrap.app .studio .wg:is(.wac, .wk-flow) .wk-forecast em { color: var(--fl-mint) !important; }
 /* 판 */
-.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-member-list, .wk-activity-panel, .wk-change-scroll, .ac-check > div) { background: #1b1235 !important; border-color: #ffffff2e !important; }
-.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-forecast, .wk-selected-context, .wk-partner) { background: #241747 !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-member-list,.wk-activity-panel,.wk-change-scroll) { background: #1b1235 !important; border-color: #ffffff2e !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-forecast,.wk-selected-context) { background: #241747 !important; }
 .wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-head, .wk-flow-foot, .wa-footer, .wg-label, .wg-row) { border-color: #ffffff1f !important; }
-.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-head, .wk-flow-foot, .wa-footer, .wa-head, .wk-subtypes, .wk-editor-body, .wg-label, .wg-row) { background-color: transparent !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-head,.wk-flow-foot,.wa-footer,.wa-head,.wk-editor-body,.wg-label,.wg-row) { background-color: transparent !important; }
 /* 버튼: 테두리가 보이게, 고른 것은 보라 + 민트 선 */
-.wrap.app .studio .wg:is(.wac, .wk-flow) button:not(.wa-slot, .wk-detail-link, .wk-subtypes button, .wk-flow-head button, .wa-quiet, .wa-primary, .ac-go) { background-color: #241747 !important; border-color: #ffffff40 !important; }
-.wrap.app .studio .wg:is(.wac, .wk-flow) button[aria-pressed=true]:not(.wa-slot, .wk-subtypes button) { background: linear-gradient(100deg, #7142ca, #9a5cf0) !important; border-color: var(--fl-mint) !important; box-shadow: none !important; }
-.wrap.app .studio .wg:is(.wac, .wk-flow) .wk-subtypes button { background: transparent !important; }
-.wrap.app .studio .wg:is(.wac, .wk-flow) .wk-subtypes button[aria-pressed=true] { color: var(--fl-mint) !important; border-color: var(--fl-mint) !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) button:not(.wa-slot, .wk-flow-head button, .wa-quiet, .wa-primary, .ac-go) { background-color: #241747 !important; border-color: #ffffff40 !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) button[aria-pressed=true]:not(.wa-slot) { background: linear-gradient(100deg, #7142ca, #9a5cf0) !important; border-color: var(--fl-mint) !important; box-shadow: none !important; }
 .wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wa-primary, .ac-go) { background: var(--fl-action) !important; border-color: var(--fl-mint) !important; }
-.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wa-quiet, .wk-detail-link, .wk-flow-head button) { background: transparent !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wa-quiet,.wk-flow-head button) { background: transparent !important; }
 .wrap.app .studio .wg:is(.wac, .wk-flow) button:disabled { opacity: .5; }
 /* 빈칸 · 채운 칸 */
 .wrap.app .studio .wg:is(.wac, .wk-flow) .wg-row button.wa-slot.empty { background: #1b1235 !important; border: 1px dashed #ffffff55 !important; }
