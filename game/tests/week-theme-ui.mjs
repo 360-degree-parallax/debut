@@ -1,5 +1,5 @@
 // DEC-338 주간 운영: 월요일 카드 고르기 → 주간 일정 → 시작 → 아침 바꾸기 → 밤 반응 두 답 → 다음 날 아침 → 금요일 결과 → 지나온 길을 가로 여섯 크기에서 확인.
-// 실행(game/에서): node tests/week-theme-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406,844x390 이면 그 크기만, ONLY=monday면 월요일 두 화면만. 전체는 셋으로 나눠 동시에 돌리면 빠름)
+// 실행(game/에서): node tests/week-theme-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406,844x390 이면 그 크기만, ONLY=monday면 월요일 두 화면만, ONLY=lesson이면 밤 레슨 답만. 전체는 셋으로 나눠 동시에 돌리면 빠름)
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -85,6 +85,8 @@ try {
     const l = structuredClone(s); const e = swapToday(l, R, 'lesson'); if (e) throw new Error(e);
     out.lesson = serialize(l);
     next(night(s)); out.rooms = serialize(s);
+    const ln = structuredClone(s); const e2 = swapToday(ln, R, 'lesson'); if (e2) throw new Error(e2);
+    out.lessonNight = serialize(night(ln));
     night(s); out.night = serialize(s);
     for (const to of ['joint', 'duo']) {
       const x = structuredClone(s); const e = answerEve(x, R, F, to); if (e) throw new Error(e);
@@ -148,6 +150,13 @@ try {
   const flow = async ({ open, shot }) => {
     let p;
     const save = () => p.evaluate(() => { const x = JSON.parse(localStorage.getItem('debut-save')); return (x.studio ?? x.state?.studio); });
+    // 밤에 레슨을 약속하는 답에는 드는 돈이 보인다
+    const lessonNight = async () => {
+      p = await open('lessonNight'); await p.locator('[data-chip=eve]').click(); await p.locator('.ev-sheet').waitFor();
+      assert.match(await p.locator('[data-eve=lesson] small').innerText(), /^[−-]\d+만원$/); assert.equal(await p.locator('[data-eve=none] small').count(), 0);
+      await shot('09b-night-lesson', '.ev-sheet');
+    };
+    if (process.env.ONLY === 'lesson') return lessonNight();
     // ① 카드 고르기: 포스터 하나 + 나머지는 옆 카드. 누르면 그 자리에서 자리를 바꾼다
     p = await open('week2'); await p.locator('.gw').waitFor();
     assert.equal(await p.locator('.gw').getAttribute('data-goals'), '4'); assert.equal(await p.locator('.gw-tile').count(), 3);
@@ -191,6 +200,7 @@ try {
     const other = p.locator('[data-pupil][aria-checked=false]').first(), who = await other.getAttribute('data-pupil');
     await other.click(); assert.equal(await p.locator('[data-pupil][aria-checked=true]').getAttribute('data-pupil'), who);
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');
+    await lessonNight();
     p = await open('night'); await p.locator('[data-chip=eve]').waitFor(); await shot('09-night');
     await p.locator('[data-chip=eve]').click(); await p.locator('.ev-sheet').waitFor(); await shot('10-night-ask', '.ev-sheet');
     for (const to of ['joint', 'duo']) {
