@@ -150,7 +150,7 @@ export interface Rules {
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
   weekDaily: { focusShare: { lead: number; rest: number }; visitWeeks: number; recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** 멤버가 고른 연습(T1, 가안). 엔진은 member-practice.ts. */
-  memberPractice: { fromDay: number; windowDays: number; needDays: number; overdueDays: number; keepDays: number; pairDays: number };
+  memberPractice: { fromDay: number; windowDays: number; needDays: number; overdueDays: number; keepDays: number; pairDays: number; lineDays: number };
   fridayBye: { stayEvery: number; rel: number; recentWeeks: number };
   /** DEC-222 마무리 화면(가안). 엔진은 finale.ts. */
   finale: { screenFans: { street: number; poster: number }; roadPhotos: number };

@@ -199,6 +199,21 @@ describe('다음 주',()=>{
     expect(pairLine(s,w,R)).toBeNull();
     next(s,49);expect(line(s)?.kind).not.toBe('load');
   });
+  it('몇 주를 되풀이해도 같은 말은 한 시즌에 한 번: 맡긴 날 → 다시 만난 말 → 대사 없는 밤. 못 본 날 LINK도 한 통뿐',()=>{
+    const key=pairKey('T01','T20'),round=(old:GameState|null,day:number,see:boolean)=>{
+      const s=base(day),kept=structuredClone(old?.memberPractice)??{log:[],asked:{},last:{}};
+      if(kept.pairs){delete kept.pairs.offer;delete kept.pairs.load}
+      kept.log=[...both(day-6,'T01','T20','dance'),...both(day-4,'T01','T20','dance')];s.memberPractice=kept;wake(s);
+      expect(line(s)?.kind,String(day)).toBe('offer');
+      put(s);confirm(s);setPairWay(s,R,'own');if(see)go(s,key);else other(s,key);toNight(s);return s;
+    };
+    const one=round(null,35,true),two=round(one,49,true),three=round(two,63,true),later=round(three,35+R.memberPractice.lineDays,true);
+    expect([one,two,three,later].map(s=>pairMoment(s,R)?.text.split('\n')[0])).toEqual(['준희 “형, 뒤에서 보니까 어디가 제일 걸려요?”','승재 “오늘도 뒤로 가면 돼?”',undefined,'준희 “형, 뒤에서 보니까 어디가 제일 걸려요?”']);
+    expect([two,three].map(s=>pairSeen(s))).toEqual([true,false]); // 보여 줄 말이 없으면 새 이야기를 미루지 않는다
+    expect(three.memberPractice!.pairs!.offer!.done).toBe(63);
+    const a=round(null,35,false),b=round(a,49,false);
+    expect([a,b].map(s=>links(s).length)).toEqual([1,0]);
+  });
   it('짚어 준 곳은 다른 짝과 같은 종목을 할 때 한 번 이어진다',()=>{
     const s=done('check');
     s.day=44;

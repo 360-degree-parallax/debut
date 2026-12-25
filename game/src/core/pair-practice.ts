@@ -3,11 +3,11 @@
 // 난수와 화면을 쓰지 않는다. 숨은 콤비 · 관계 단계는 읽지 않는다.
 import type {GameState} from './model';
 import {pairKey} from './model';
-import type {Rules} from './config';
+import {RULES,type Rules} from './config';
 import type {StudioState} from './studio';
 import {draft} from './studio';
 import {FOCUS_LABEL,blockView,type Focus} from './week-blocks';
-import {givenOf,planned,practiceMoment,targetOf,type PairPractice,type Preset} from './member-practice';
+import {fresh,givenOf,hear,planned,practiceMoment,targetOf,type PairPractice,type Preset} from './member-practice';
 import {morningOpen,roomsOf,visitOn} from './morning-detail';
 import {absNow,ensureChat} from './chat';
 import {render} from '../text/josa';
@@ -153,8 +153,17 @@ function tonight(s:GameState):{row:Row;how:'own'|'check'|'again';seen:boolean}|n
   if(!p||!x||!row||!here(s,row))return null;
   return {row,how:x===p.offer?p.offer!.how??'own':'again',seen:saw(s,row.ids)};
 }
-/** 오늘 고른 대로 마친 둘을 곁에서 봤는지 */
-export const pairSeen=(s:GameState)=>s.phase==='night'&&!!tonight(s)?.seen;
+/** 곁에서 본 밤의 대사. 같은 말은 한 시즌(lineDays)에 한 번: 맡긴 날의 말을 이미 들었으면 다시 만난 말로, 그것도 들었으면 대사 없이 지나간다. 짚어 준 날은 메모 이름만 */
+function sceneOf(s:GameState,R:Rules,{row,how}:{row:Row;how:'own'|'check'|'again'}):{said?:string;lines:Said[]}|null{
+  if(how==='check')return {lines:[]};
+  const p=s.memberPractice!.pairs!,key=keyOf(row),first=p.seen[key];
+  const rows:[string,Said[]|undefined][]=how==='again'?[['again',row.again]]:[['checked',p.offer!.checked?row.ownChecked:undefined],
+    ['own',first!==undefined&&first<s.day&&row.ownSeen?row.ownSeen:row.own],['again',row.again]];
+  const hit=rows.find(([k,x])=>x&&fresh(s,key+':'+k,R));
+  return hit?{said:key+':'+hit[0],lines:hit[1]!}:null;
+}
+/** 오늘 고른 대로 마친 둘을 곁에서 봤고, 보여 줄 장면이 있는지 */
+export const pairSeen=(s:GameState,R:Rules=RULES)=>{const t=s.phase==='night'?tonight(s):null;return !!t?.seen&&!!sceneOf(s,R,t)};
 /** 밤에 한 번: 못 본 날은 한 사람이 LINK로 사실만. 본 날의 첫 대화는 다시 나오지 않게 적어 둔다. */
 export function pairNight(s:GameState,R:Rules):void{
   if(s.phase!=='night')return;
@@ -163,13 +172,18 @@ export function pairNight(s:GameState,R:Rules):void{
     const p=s.memberPractice!.pairs!;
     if(p.told===s.day)return;
     p.told=s.day;
-    if(t.seen||t.how==='again')return;
+    const scene=t.seen?sceneOf(s,R,t):null,sent=keyOf(t.row)+':missed-'+t.how;
+    if(scene?.said)hear(s,scene.said);
+    if(t.seen||t.how==='again'||!fresh(s,sent,R))return;
+    hear(s,sent);
     const [who,...lines]=t.how==='check'?t.row.missedCheck:t.row.missedOwn;
     const ch=ensureChat(s),at=Math.max(absNow(s),s.day*1440+21*60),tpl='pair:'+keyOf(t.row);
     ch.threads.push({id:`c${s.day}.${ch.seq++}:${tpl}`,kind:'member',room:who!,tpl,members:[who!],at,
       lines:lines.map(text=>({at,from:who!,text})),turn:-1,status:'read',read:false,chosen:[],vars:{}});
     return;
   }
+  const m=s.memberPractice?.pairs?.memo;
+  if(m?.done===s.day&&m.with&&!practiceMoment(s)&&saw(s,[m.who,m.with])&&fresh(s,m.key+':memo',R))hear(s,m.key+':memo');
   const first=!practiceMoment(s)&&firstSeen(s,R);
   if(first)stateOf(s).seen[keyOf(first)]??=s.day;
 }
@@ -179,15 +193,14 @@ export function pairMoment(s:GameState,R:Rules):{title:string;text:string}|undef
   const say=(ids:readonly string[],focus:Focus,lines:Said[])=>({title:pairName(s,ids)+' '+FOCUS_LABEL[focus],text:lines.map(([who,text])=>givenOf(s,who)+' “'+text+'”').join('\n')});
   const t=tonight(s),p=s.memberPractice?.pairs;
   if(t?.seen){
-    const {row}=t,first=p!.seen[keyOf(row)];
-    if(t.how==='check')return {title:pairName(s,row.ids)+' '+FOCUS_LABEL[row.focus],text:row.memo.name};
-    return say(row.ids,row.focus,t.how==='again'?row.again:p!.offer!.checked&&row.ownChecked?row.ownChecked:first!==undefined&&first<s.day&&row.ownSeen?row.ownSeen:row.own);
+    const {row}=t,scene=sceneOf(s,R,t);
+    return t.how==='check'?{title:pairName(s,row.ids)+' '+FOCUS_LABEL[row.focus],text:row.memo.name}:scene?say(row.ids,row.focus,scene.lines):undefined;
   }
   const mine=practiceMoment(s);
   if(mine)return mine;
   if(t)return;
   const m=p?.memo;
-  if(m?.done===s.day&&m.with&&saw(s,[m.who,m.with])){
+  if(m?.done===s.day&&m.with&&saw(s,[m.who,m.with])&&fresh(s,m.key+':memo',R)){
     const {memo}=rowOf(m.key)!;
     return say([m.who,m.with],m.focus,[[m.who,memo.to?.[m.with]??memo.say]]);
   }

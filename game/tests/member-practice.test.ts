@@ -215,6 +215,19 @@ describe('끝낸 날에만 뒤가 열린다',()=>{
     s.day=49;practiceMonday(s,R);
     expect(s.memberPractice!.carry).toBeUndefined();
   });
+  it('같은 연습을 되풀이해도 같은 말은 한 시즌에 한 번. 제안과 기록은 그대로 이어진다',()=>{
+    const s=plays('solo');confirmMorning(s,R);toNight(s);practiceNight(s);
+    const again=(day:number)=>{
+      const n=structuredClone(s);n.day=day;n.phase='morning';n.studio=null as never;n.hand=null;n.minute=R.dayStartMinute;ensureHand(n,R);quiet(n);
+      n.chat!.threads=[];n.memberPractice!.log.push(done(day-6,'T20','vocal'),done(day-4,'T20','vocal'));
+      delete n.memberPractice!.offer;practiceMonday(n,R);
+      const o=offerLine(n,draft(n,R),R)!;
+      put(n,o.ways.solo!);confirm(n);confirmMorning(n,R);toNight(n);practiceNight(n);
+      return {text:o.text,sent:thread(n).length,last:recentPractice(n,'T20')?.day};
+    };
+    expect(again(49)).toEqual({text:'보컬',sent:0,last:49});
+    expect(again(35+R.memberPractice.lineDays)).toEqual({text:'저 들어가는 데만 다시 해도 돼요? 누가 세 주면 맞는데 혼자 하면 빨라요.',sent:1,last:35+R.memberPractice.lineDays});
+  });
 });
 
 describe('성장 · 비용은 손으로 넣은 것과 같고, 옛 저장은 빈 기록에서 시작한다',()=>{
