@@ -2,7 +2,17 @@ import {WeekendRoomEvidence} from './WeekendRoomEvidence';
 import {dailyFrom} from '../core/day-flow';
 import {planOf,question,questionId,workLine,workAction} from '../core/call-work';
 import {WeeklyAgenda} from './WeeklyAgenda';
-import {Dash,ScriptIndex} from './BookPages';
+import {Dash} from './BookPages';
+import {pastScenes} from '../core/book-pages';
+import {extras,shortIntro} from '../core/tutorial-b';
+import {episode} from '../core/weekly-prologue';
+import {dayTitle} from './chapter';
+import {Pic} from './NotebookPic';
+import {MemberFace} from './Face';
+import {RosterPixel} from './RosterPixel';
+import {memberColor} from './vn-logic';
+import {photoOf} from './desk/Saves';
+import desk from '../../data/desk.json';
 import {sceneName} from './chapter';
 import { availableSources, recorded } from '../core/wordReview';
 // 수첩 업무 · 대본 탭과 장면 속 장 카드(DEC-153 N2). 글은 data/notebook-pages.json, 값은 core/book.ts.
@@ -105,8 +115,23 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   }
   const sc = replay ? tutScene(replay) : undefined;
   const U = BOOK_UI.replay;
+  const past = scene ? [] : pastScenes(s, R);
+  const last = past[0];
+  const sceneFace = (id: string) => s.members.find((m) => m.name === past.find((x) => x.id === id)?.who)?.id;
+  const bonus = !scene && shortIntro(s) ? extras.filter((p) => p.id !== 'b.drama' && s.day >= p.day) : [];
+  const pic = last && photoOf(s, last.day);
   return (
-    <div class="nb-script">
+    <div class={'nb-script' + (last ? ' nb-two' : '')}>
+      {last && <div class="nb-col nb-recent">
+        <div class="nb-recent-pic">
+          <Pic s={s} path={pic!} />
+          <small>최근에 읽은 장면</small>
+          <b>{dayTitle(episode(last.id)) ?? last.title}</b>
+          {last.quote && <span>{last.quote}</span>}
+        </div>
+        <button type="button" class="nb-again" data-replay={last.id} onClick={() => setReplay(last.id)}>{desk.book.again}</button>
+      </div>}
+      <div class="nb-col">
       {scene && <>
         <h3 class="nb-sh">{U.now}</h3>
         {scene.quotes.map((q, i) => (q.text || q.name) && (
@@ -115,18 +140,21 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
           </button>
         ))}
       </>}
-      {!scene&&<ScriptIndex s={s} select={setReplay}/>}
-      <h3 class="nb-sh">{U.head}</h3>
+      {!!bonus.length && <section class="nb-seen"><h4><em>첫 주 번외</em></h4><ul>
+        {bonus.map((p) => <li key={p.id}><button class="nb-replay-btn" onClick={() => setReplay(p.id)}>{p.title}</button></li>)}
+      </ul></section>}
+      {scene && <h3 class="nb-sh">{U.head}</h3>}
       {weeks.length ? [...weeks].reverse().map((d) => (
         <section key={d.week} class="nb-seen" data-week={d.week}>
           <h4><em>{d.week}주차</em></h4>
           <ul>
             {d.ids.map((id) => (
-              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{sceneName(id)}</button></li>
+              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{!scene && sceneFace(id) && <i class="nb-sface" style={{ '--c': memberColor(sceneFace(id)!)?.bg } as never}><RosterPixel id={sceneFace(id)!} kind="portrait" fallback={<MemberFace id={sceneFace(id)!} size={32} />} /></i>}{sceneName(id)}</button></li>
             ))}
           </ul>
         </section>
       )) : <p class="muted">{U.empty}</p>}
+      </div>
       {sc && <TutScene s={s} v={tutView(s, R, sc)} run={noop} replay={() => setReplay(null)} modal />}
     </div>
   );
