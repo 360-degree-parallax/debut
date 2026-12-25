@@ -1,4 +1,4 @@
-// 매니저 자리(DEC-318): 매니저는 하루에 한 곳에만 있을 수 있다. 챙기기(한 사람 곁에)와 사무실에 남기의 공용 규칙.
+// 매니저 자리(DEC-340): 매니저는 하루에 한 곳에만 있을 수 있다. 챙기기(한 사람 곁에)와 사무실에 남기의 공용 규칙.
 // 값 · 비용 · 열리는 때는 업무 정의(tasks.json · rules support) 그대로 쓴다. 난수 · 화면을 쓰지 않는다.
 import type {Job} from './studio';
 import {taskMinutes} from './tasks';
