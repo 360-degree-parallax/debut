@@ -470,7 +470,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
         else if(manualReply&&typing)setTyping(typing.hide>1?{...typing,hide:typing.hide-1}:null);
       }}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
-        {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
+        {out.length === 0 && <p class="muted small">아직 나눈 대화가 없어요.</p>}
         {out.map((b, i, all) => {
           // 반응이 남은 답 뒤의 결과 줄은 같은 말을 두 번 하는 것이라 감춤
           if (b.kind === 'result' && b.thread?.lines.slice(0, b.lineIndex).reverse().find((l) => l.from === 'manager')?.fx) return null;

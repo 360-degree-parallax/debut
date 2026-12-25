@@ -87,7 +87,7 @@
 .wrap.app .st-settings .st-restart > summary { color: #ffb3b3; }
 .st-restart { margin-left: auto !important; }
 .wrap.app .st-settings .st-credits :is(p, a) { color: #d9ceee; font-size: 12.5px; }
-.wrap.app .st-settings .st-credits a { text-decoration: underline; }
+.wrap.app .music-credits a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding-inline: 6px; min-height: 44px; text-decoration: underline; }
 .st-reset p { margin: 0 0 6px; font-size: 13px; color: #d9ceee; }
 .st-reset .st-row { display: flex; gap: 6px; justify-content: flex-end; }
 .wrap.app .st-settings .st-reset button.danger { background: #8e2a3c; color: #fff; }
