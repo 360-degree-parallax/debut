@@ -17,3 +17,9 @@ python3 tools/member-art.py --screens home,team,week   # 새 그림이 있는 �
 ## 대표
 
 원본은 `next/ceo/A0.png`(1024×1536, 투명 배경). 바꾼 뒤 `cd game && python3 tools/ceo-art.py`를 돌리면 게임용 반신과 작은 얼굴이 만들어짐(DEC-304). 자르는 자리는 `game/src/ui/ceo-art.ts`.
+
+## 연습생 20명
+
+`next/trainees/T04~T24.webp`(1024×1536, 무손실, 흰 선 없음)는 투명 처리를 다시 한 반신 원본(DEC-313). 게임에는 작은 얼굴 `game/public/roster/pixel/portrait/`만 쓰며, 흰 선 4칸을 두른 뒤 맨 위에서 540×540을 잘라 440×440으로 줄인 것. 자르는 왼쪽 자리는 242, T04 293 · T11 207 · T17 52 · T24 297.
+
+배경을 지울 때 흰색을 통째로 빼지 않기. 머리카락의 흰 빛 · 흰 머리 · 흰 옷까지 뚫림. 바깥에서 이어진 흰 곳만 지우고, 머리카락 사이 막힌 틈은 하나씩 보고 고르기.

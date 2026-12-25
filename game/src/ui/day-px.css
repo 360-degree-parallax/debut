@@ -1,0 +1,200 @@
+/* 낮과 밤 하루(DEC-272). 해 · 흰 선 · 점 띠 · 글꼴은 home-px.css, 단추 밑줄은 px-btn.css. 여기는 진행 줄 · 얼굴 줄 · 자란 칸 · 일정 앞 고르기. */
+.wrap.app .df.arc-running{padding:0;gap:0;display:block;background:var(--fl-night)}
+/* 회사 일정 없는 날은 윗줄에 자금 · D-day가 있어 알림 칩은 그 아래 */
+.wrap.app .arc.df-running .arc-news{top:58px;right:2.2%}
+.wrap.app .arc .arc-call{top:3%;max-height:84%}
+
+/* 진행: 시간 칸 + 남은 시간 */
+.wrap.app .arc .arc-now{position:absolute;z-index:8;display:grid;justify-items:start;gap:calc(8 * var(--u))}
+.wrap.app .arc .arc-now>:is(.arc-seq,.arc-time){position:static}
+.wrap.app .arc .arc-time{display:flex;align-items:center;gap:calc(14 * var(--u))}
+.wrap.app .arc .arc-time .arc-progress{position:static;width:auto;height:auto;opacity:1;overflow:visible;background:none;display:flex}
+.arc-time .px-cells{width:max(150px,calc(250 * var(--u)));height:auto}
+.wrap.app .arc .arc-time .arc-left{position:static;color:#fff;font-weight:var(--px-w-strong);white-space:nowrap}
+.wrap.app .arc .arc-next{max-width:calc(140 * var(--u))}
+.wrap.app .arc .arc-next b{font-size:max(var(--min),calc(23 * var(--u)));line-height:1.2}
+.arc-next .got{display:block;font-size:max(14px,calc(17 * var(--u)))}
+.arc-next .got em{font-style:normal;font-weight:var(--px-w-strong);color:var(--fl-mint);white-space:nowrap}
+
+/* 얼굴 줄: 진행 · 회사 일정 밤은 글 왼쪽 줄에 맞춤(회사 일정 밤은 .sun 밖이라 모양을 여기서도 줌) */
+.wrap.app .arc .run-row .sun-faces{position:absolute;z-index:11;left:var(--x);bottom:13.3%;margin:0;padding:0;list-style:none;display:flex;gap:max(2px,calc(7 * var(--u)))}
+.wrap.app .arc .run-row .sun-faces button{display:grid;justify-items:center;align-content:start;width:54px;height:70px;min-width:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.wrap.app .arc .run-row .sun-faces button:focus-visible{outline:2px solid var(--fl-mint)}
+.wrap.app .arc .run-row .sun-faces .px-face{--px-face:54px}
+.wrap.app .arc .run-row .sun-faces .px-cells{margin-top:2px}
+@container (max-width:900px){.wrap.app .arc .run-row .sun-faces button{width:48px;height:64px}.wrap.app .arc .run-row .sun-faces .px-face{--px-face:48px}.wrap.app .arc .run-row .sun-faces .px-cells{width:48px;height:auto}}
+@container (max-height:300px){.wrap.app .arc .run-row .sun-faces button{width:44px;height:56px}.wrap.app .arc .run-row .sun-faces .px-face{--px-face:40px}.wrap.app .arc .run-row .sun-faces .px-cells{width:44px;height:auto}}
+.wrap.app .arc .sun-faces li{position:relative}
+.wrap.app .arc .sun-faces li>.up{position:absolute;left:50%;bottom:100%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;pointer-events:none;padding-bottom:1px}
+.sun-faces .up>b{font-size:var(--pxm,16px);font-weight:var(--px-w-strong);color:var(--fl-mint)}
+.day-grow{display:grid;justify-items:center;gap:1px}
+.day-grow .t{display:grid;justify-items:center}
+.wrap.app .arc .sun-faces li>.up{gap:3px}
+.wrap.app .arc .day-grow .t{font-size:15.5px;line-height:1.15;font-weight:var(--px-w-text);color:#fff}
+.wrap.app .arc .day-grow .t b{color:var(--fl-mint);font-weight:var(--px-w-strong)}
+.day-grow .c{display:flex;gap:1px;padding:1px;background:#0d0819}
+.day-grow .c i{position:relative;width:9px;height:6px;background:linear-gradient(90deg,#bafffc var(--a),#463a68 var(--a))}
+.day-grow .c u{position:absolute;top:0;bottom:0;background:#fff;text-decoration:none;box-shadow:0 0 5px #bafffc;animation:day-lit .5s steps(3) both}
+@keyframes day-lit{from{opacity:0}60%{opacity:1;background:#fff}to{opacity:1;background:#bafffc}}
+
+/* 회사 일정이 없는 밤: 자란 칸이 얼굴 위에 서므로 칸 글을 올리고 알림 줄은 윗줄 아래로 */
+@container (min-height:301px){
+  .wrap.app .df.sun-night:has(.day-grow) .sun-seq.am,.wrap.app .df.sun-night:has(.day-grow) .sun-seq.pm{top:46%}
+  .wrap.app .df.sun-night:has(.day-grow)>.df-todo.sun-todo{top:58px;bottom:auto}
+  .wrap.app .df.sun-night:has(.day-grow)>.df-todo.sun-todo>li>button{background:var(--px-btn-hot),var(--px-btn-art)}
+}
+
+/* 일정 고른 뒤의 값 칩: 값은 자르지 않고 길면 두 줄 */
+
+/* 일정 방식 고르기 창도 밤 바탕 */
+.wrap.app :is(.pane-today,.wf2):has(.wf-sub),.wrap.app .wf-sub .wf-pad{background:var(--px-night,#120c24)}
+.wrap.app .wf2 .wf-sub{background:var(--px-night,#120c24);color:#fff;flex:1;min-height:0}
+.wrap.app .wf2 .wf-sub :is(h2,h3,header,button.pickback){color:#fff;background:none;border-color:#ffffff22}
+.wrap.app .wf-sub .choices button.choice :is(.c-no,.c-meta,.c-sub,.c-note,.c-who,.c-who em,.fx,.prev,small,em,span){color:#d5c9ea}
+.wrap.app .wf-sub .choices button.choice .c-label{color:#fff}
+
+.wrap.app .wf-sub .choices li{background:none;border:0;box-shadow:none}
+.wrap.app .wf-sub .choices button.choice{border-radius:0!important}
+.wrap.app .wf-sub .choices button.choice :is(.c-meta,.c-body,.c-body *){font-family:var(--px-ui-font)}
+
+/* 일정 앞 · 일정 중의 고르기: VN 대화 창의 보라 띠 + 밑줄(.opt) */
+.wrap.app .arc .arc-call .st-call{border-radius:0;box-shadow:none;background:#120c24f2;font-family:var(--px-ui-font)}
+.wrap.app .arc .arc-call .st-call>div{display:flex;flex-direction:column;gap:6px;margin:0}
+.wrap.app .arc .arc-call button,.wrap.app .wf-sub .choices button.choice{border:0!important;border-radius:0;box-shadow:none;background:var(--px-opt-bg);color:#fff;font-family:var(--px-ui-font)}
+.wrap.app .arc .arc-call button:is(:hover,:focus-visible):enabled,.wrap.app .arc .arc-call button:active:enabled,
+.wrap.app .wf-sub .choices button.choice:is(:hover,:focus-visible,:active):enabled{background:var(--px-opt-on);outline:0}
+.wrap.app .arc .arc-call button:disabled,.wrap.app .wf-sub .choices button.choice:disabled{background:var(--px-opt-off);color:#9d90bd;opacity:1}
+.wrap.app .wf-sub .choices .choice :is(.c-label,.c-who,.c-sub,.c-note){font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
+.wrap.app .wf-sub .choices .choice .c-label{font-weight:var(--px-w-strong)}
+/* 출발(방식 고르기): 칸 전체가 누르는 자리, 띠는 글 뒤에 */
+.wrap.app .arc button.arc-way{isolation:isolate}
+.wrap.app .arc button.arc-way::before{content:'';position:absolute;z-index:-1;left:0;right:6px;top:calc(96 * var(--u));height:calc(116 * var(--u));background:var(--px-opt-bg);opacity:.92}
+.wrap.app .arc button.arc-way:is(:hover,:focus-visible,:active):enabled::before{background:var(--px-opt-on)}
+.wrap.app .arc button.arc-way:focus-visible{outline:0}
+.wrap.app .arc button.arc-way:disabled::before{background:var(--px-opt-off)}
+.wrap.app .arc button.arc-way :is(b,em,span){padding-left:8px}
+
+/* 해 둘레 점 빛은 하늘에만 */
+.arc-skyclip{position:absolute;inset:0;pointer-events:none}
+/* 답을 기다리는 점은 말 바로 뒤에(밑줄 모양이라 모서리에 두면 떠 보임) */
+.wrap.app .sun .sun-bubble:has(>.sun-dot){display:flex;align-items:center;justify-content:center;gap:8px}
+.wrap.app .sun .sun-bubble>.sun-dot{position:static;flex:none}
+.wrap.app .sun .sun-bubble:has(>.sun-dot)>span{min-width:0}
+
+/* 좁은 화면(568): 글은 화면에서 13px 아래로 안 내려가게 키우고, 실력은 한 줄만 */
+@container (max-width:800px){
+  .wrap.app .arc .day-grow .t{font-size:16.5px;line-height:1.05}
+  .wrap.app .df.sun-night:has(.day-grow) .sun-seq.am,.wrap.app .df.sun-night:has(.day-grow) .sun-seq.pm{top:41%}
+}
+
+.wrap.app .arc .sun-faces:has(.day-grow){column-gap:max(16px,16 * var(--u))}
+
+/* 아주 낮은 화면(568×320) */
+@container (max-height:300px){
+  .day-grow .c i{width:7px}
+}
+
+/* 하루 안의 고르기 화면(카드 고르기 · 방식 바꾸기): 윗줄 · 안내 띠까지 밤 바탕 */
+.wrap.app.tab-today:has(.wf-cards,.wf-sub)>header.hm-head.ux-head{background:#140b22;color:#f2ecff;border-color:#ffffff1f}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub)>header.hm-head.ux-head :is(.hm-top,.hm-stats){background:transparent;border-color:#ffffff1f;box-shadow:none}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub)>header.hm-head.ux-head :is(button,button *,.hm-day b,.hm-day strong,span,strong){color:#f2ecff}
+.wrap.app:has(.wf-cards,.wf-sub) :is(main.tabbed,.pane-today,.scene.wf2,.wf-cards,.wf-sub,.wf-pad,.mainbar){background:var(--px-night,#120c24);color:#fff}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub) .wf-pad>.act-head{background:#1b1235!important;border-color:#ffffff1f;box-shadow:none;color:#fff}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub) .wf-pad>.act-head :is(p,span,b){color:#f2ecff!important}
+.wrap.app.tab-today:has(.wf-cards,.wf-sub) .wf-pad>.act-head .act-phase{background:#2b1a58;border-color:var(--fl-mint)}
+.wrap.app:has(.wf-cards) .pickhead{background:transparent;border-color:#ffffff22}
+.wrap.app:has(.wf-cards) .pickhead :is(h2,.pickback){color:#fff;background:none;border-color:#ffffff22}
+/* 진행 화면의 순위 보기도 밑줄 단추 */
+.wrap.app .arc .sd-open{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff;font-family:var(--px-ui-font);font-size:15.5px}
+/* 작은 글 단추도 844에서 13px 이상 */
+.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:max(15.5px,calc(13 * var(--u)))}
+@container (max-width:800px){.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:16.5px}}
+@media (max-width:800px){.wrap.app .df.sun-night .sun-front-open,.wrap.app .df.sun-night .sun-front-open *{font-size:16.5px}}
+@media (max-width:800px){.wrap.app .arc .sd-open{font-size:16.5px}}
+
+/* ── DEC-308 오늘 할 일 고르기: 카드 세 장 ── */
+.wrap.app .arc button.arc-card{border-radius:0;background:#1d1440;box-shadow:0 0 0 1px #8f7bb8,0 16px 36px #0d0819}
+.wrap.app .arc button.arc-card.on{box-shadow:0 0 0 2px #fff,0 0 46px #8a55f2}
+.wrap.app .arc button.arc-card:focus-visible{outline:2px solid var(--fl-mint);outline-offset:3px}
+.arc-card>.pick-pic{position:absolute;inset:0;background-repeat:no-repeat;overflow:hidden}
+.arc-card>.pick-pic::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#120c24f5 26%,#120c2400 64%)}
+.wrap.app .arc .arc-card .t{top:auto;justify-content:flex-end;gap:calc(2 * var(--u));padding-bottom:calc(10 * var(--u));overflow:visible}
+.wrap.app .arc .arc-card .n{font-size:max(var(--min),calc(18 * var(--u)));line-height:1.25}
+.wrap.app .arc .arc-card .who{font-size:max(var(--min),calc(15 * var(--u)));color:#e6dcf7;font-weight:600;max-width:100%}
+.wrap.app .arc .arc-card .g{font-size:max(var(--min),calc(18 * var(--u)))}
+.arc-pickq{position:absolute;z-index:8;display:grid;gap:calc(8 * var(--u));justify-items:start;color:#fff;text-shadow:0 2px 12px #120c24,0 0 6px #120c24}
+.wrap.app .arc .arc-pickq .arc-ask{position:static;width:auto;white-space:normal;word-break:keep-all;font-size:max(var(--min),calc(25 * var(--u)))}
+.arc-pickq .arc-why{margin:0;font-size:max(var(--min),calc(16 * var(--u)));line-height:1.45;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arc-pickacts{position:absolute;z-index:10;display:flex;gap:max(12px,calc(12 * var(--u)));align-items:stretch}
+.wrap.app .arc .arc-pickacts>button,.wrap.app .arc button.arc-chip.arc-start{min-width:44px;min-height:44px;white-space:nowrap;letter-spacing:-.5px;font-size:max(var(--min),calc(16 * var(--u)))}
+.wrap.app .arc .arc-pickacts>button{position:static;padding-inline:calc(6 * var(--u))}
+.wrap.app .arc .arc-pickacts>.arc-go{min-width:0;flex:0 1 auto;padding-inline:calc(10 * var(--u))}
+.wrap.app .arc .arc-pickacts>.arc-chip,.wrap.app .arc button.arc-chip.arc-start{background:var(--px-btn-art);color:#fff;border:0;border-radius:0}
+.wrap.app .arc button.arc-chip.arc-start{position:absolute;z-index:10;right:calc(20 * var(--u));left:auto;padding-inline:calc(4 * var(--u))}
+.wrap.app .arc.picking .arc-side .arc-chips{gap:calc(6 * var(--u))}
+.wrap.app .arc button.arc-empty.small{display:flex;gap:8px;align-items:center}
+.wrap.app .arc .arc-empty.small time{font-size:max(var(--min),calc(16 * var(--u)))}
+.wrap.app .arc .arc-empty.small b{font-size:max(var(--min),calc(17 * var(--u)));border-bottom-width:1px}
+
+/* ── DEC-308 전체 목록 ── */
+.wrap.app.tab-today:has(.wf-cards)>header.hm-head,.wrap.app:has(.wf-cards) .wf-pad:has(>.act-head),.wrap.app:has(.wf-cards) .mtabs{display:none}
+.wrap.app:has(.wf-cards) :is(main.tabbed,.pane-today,.scene.wf2){padding:0;margin:0;height:100dvh;max-height:100dvh;overflow:hidden;background:#140c2a}
+.wrap.app .wf-cards{position:relative;display:flex;flex-direction:column;height:100dvh;padding:0;font-family:var(--px-ui-font);color:#fff;
+  background:radial-gradient(70% 45% at 50% 0,#5b3d9a,transparent),radial-gradient(40% 40% at 90% 4%,#57285c,transparent),linear-gradient(#2a1b52,#140c2a 70%)}
+.wrap.app .wf-cards>.pickhead{flex:none;margin:0;padding:6px 16px;min-height:56px;background:none;border:0}
+.wrap.app .wf-cards>.pickhead :is(h2,.pickback){color:#fff;background:none;border:0;font-size:max(17px,2.4vw)}
+.wrap.app .wf-cards>.wf-pad{flex:1;min-height:0;overflow-y:auto;background:none;padding:4px 3.1% 8px;display:block}
+.wrap.app .wf-cards .fchips{position:absolute;top:8px;right:16px;margin:0;gap:14px;z-index:2}
+.wrap.app .wf-cards .fchip{min-width:44px}
+.wrap.app .wf-cards .fchip span{border:0;border-radius:0;background:none;color:#b9a9dd;padding:6px 2px;font-size:max(15px,1.6vw)}
+.wrap.app .wf-cards .fchip.on span{color:#fff;font-weight:var(--px-w-strong);box-shadow:inset 0 -2px 0 #b9a2f0}
+.wrap.app .wf-cards .cboard{margin:0;gap:6px}
+.wrap.app .wf-cards .cboard .wcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:8px 12px;margin:0;padding:0;list-style:none;overflow:visible}
+.wrap.app .wf-cards .cboard .wcard{display:flex;flex-direction:row;align-items:stretch;gap:0;width:100%;height:100%;min-height:80px;padding:0;border:0;border-radius:0;overflow:hidden;text-align:left;color:#fff;filter:none;opacity:1;
+  background:linear-gradient(90deg,#2b1f58c0,#2b1f5840);box-shadow:inset 0 -1px 0 #6d59a8}
+.wrap.app .wf-cards .cboard .wcard.on{background:linear-gradient(90deg,#8a50f0d0,#7a3fe070 60%,#7a3fe020);box-shadow:inset 0 -2px 0 #fff}
+.wrap.app .wf-cards .cboard .wcard::after{display:none}
+.wrap.app .wf-cards .wc-top{position:relative;flex:none;width:clamp(104px,15vw,150px);height:auto;min-height:80px}
+.wrap.app .wf-cards .wc-top .pick-pic{position:absolute;inset:0;background-repeat:no-repeat;overflow:hidden;container-type:size}
+.wrap.app .wf-cards .wc-body{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;flex:1;padding:6px 12px}
+.wrap.app .wf-cards .wc-head{display:flex;gap:6px;align-items:center;min-width:0}
+.wrap.app .wf-cards .wc-title{font-size:max(15.5px,1.8vw);line-height:1.25;min-height:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.app .wf-cards .wc-why{font-size:max(15.5px,1.5vw);color:#d5c9ea;line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wrap.app .wf-cards .wcard.on .wc-why{color:#fff}
+.wrap.app .wf-cards .wc-big{display:flex;flex-direction:row;flex-wrap:wrap;gap:0 10px;align-items:center;font-size:max(15.5px,1.6vw);line-height:1.3;padding:0;min-height:0}
+.wrap.app .wf-cards .wc-num{font-size:inherit;color:var(--fl-mint);font-weight:var(--px-w-strong)}
+.wrap.app .wf-cards .wc-num.pink{color:var(--fl-pink)}
+.wrap.app .wf-cards .wc-gut{padding:0;font-size:max(15.5px,1.3vw)}
+.wrap.app .wf-cards .wc-gut *{color:#d5c9ea}
+.wrap.app .wf-cards .wc-detail{position:absolute;left:3.1%;right:3.1%;bottom:70px;z-index:6;max-height:65%;overflow:auto;margin:0;border:0;border-radius:0;background:#1b1235f8;box-shadow:inset 0 -2px 0 #b9a2f0,0 12px 40px #000c;color:#fff}
+.wrap.app .wf-cards .wc-detail *{color:inherit}
+.wrap.app .wf-cards .wc-dclose{min-height:44px;border:0;border-radius:0;background:var(--px-btn-art)}
+.wrap.app .wf-cards .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:8px 0 0;padding:0}
+.wrap.app .wf-cards .choices li{background:none;border:0;box-shadow:none;margin:0}
+.wrap.app .wf-cards .choices button.choice{width:100%;height:100%;min-height:52px;border:0;border-radius:0!important;box-shadow:inset 0 -1px 0 #6d59a8;background:linear-gradient(90deg,#2b1f58c0,#2b1f5840);color:#fff}
+.wrap.app .wf-cards .choices button.choice:disabled{opacity:.6}
+.wrap.app .wf-cards .choices button.choice *{color:#d5c9ea}
+.wrap.app .wf-cards .choices button.choice .c-label{color:#fff}
+.wrap.app .wf-cards>.mainbar{flex:none;position:static;margin:0;padding:4px 3.1% max(4px,env(safe-area-inset-bottom));display:flex;justify-content:flex-end;background:none}
+.wrap.app .wf-cards>.mainbar button.mainbtn{width:min(300px,100%);height:56px;min-height:56px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
+.wrap.app .wf-cards .wc-detail :is(span,p,b){font-size:max(15.5px,1.4vw)}
+.wrap.app .wf-cards .wc-detail :is(li,[class*=chip]){background:#33256a;border-color:#8570c4}
+.wrap.app .wf-cards .choices *{border-radius:0!important}
+
+/* 밤: 앞에 선 사람의 말은 가르는 선 왼쪽 안에서 두세 줄로 */
+.wrap.app .df.sun-night .sun-bubble{display:block;min-width:0;max-width:19%;width:max-content;left:31.5%;word-break:keep-all;line-height:1.35}
+.wrap.app .df.sun-night .sun-bubble>span{display:inline;white-space:normal;overflow:visible}
+.wrap.app .df.sun-night .sun-bubble>.sun-dot{display:inline-block;margin-left:7px;vertical-align:middle}
+/* 밤: 얼굴 위에 자란 칸이 있으면 말 · 칸 글을 올려 10px 넘게 띄움 */
+.wrap.app .df.sun-night:has(.day-grow) .sun-bubble{bottom:62%}
+@media (min-width:801px){.wrap.app .df.sun-night:has(.day-grow) .sun-seq.am,.wrap.app .df.sun-night:has(.day-grow) .sun-seq.pm,.wrap.app .df.sun-night.has-line:has(.day-grow) .sun-seq.pm{top:40%}}
+/* 고르는 중의 체력 줄은 작게(글 아래 · 단추 위) */
+.wrap.app .arc.picking .arc-stamina{gap:calc(12 * var(--u))}
+.wrap.app .arc.picking .arc-stamina .px-face{--px-face:24px}
+.wrap.app .arc.picking .arc-stamina .px-cells{display:none}
+.wrap.app .arc.picking .arc-stamina li{gap:0}
+.wrap.app .df .df-toast>.fcrop{flex:none}
+.wrap.app .arc.picking .arc-card .n{-webkit-line-clamp:3}
+/* 자세히: 뒤의 칸은 어둡게, 창은 불투명 */
+.wrap.app .wf-cards .wc-detail{background:#1b1235!important;opacity:1}
+.wrap.app .wf-cards:has(.wc-detail) :is(.wcards,.choices){filter:brightness(.28)}
