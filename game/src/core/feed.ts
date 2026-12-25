@@ -433,7 +433,9 @@ function officialPlan(st: GameState, R: Rules, photo: string, tone: ToneId) {
   const kind = tiredOne ? (tone === 'bright' ? 'official_tired' : tone === 'update' ? 'official_honest' : 'official_good') : 'official_good';
   const who = tiredOne?.id ?? mo.member ?? null;
   const v = vars(st, who);
-  const caption = intro ? introCopy(st) : fill(hpick(D.official[tone], `${seedKey(st)}|off|${st.day}`), v);
+  // 영상 공개본에는 사진을 말하는 문구(「사진으로 남겨요」 · 「한 장」)를 쓰지 않음. 사진 글의 문구 고르기는 그대로
+  const captions = filmVer(photo) ? D.official[tone].filter((x) => !/사진|한 장/.test(x)) : D.official[tone];
+  const caption = intro ? introCopy(st) : fill(hpick(captions, `${seedKey(st)}|off|${st.day}`), v);
   const text = photo.startsWith('clip:') ? mo.label+' · 촬영 표승재\n'+caption : filmVer(photo) ? mo.label+'\n'+caption : caption;
   // 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · (공식 글은 쓴 사람 없음). 단체 사진은 지친 한 명이 단체를 대신하지 않게 scope를 따로 둠.
   const worry = kind === 'official_tired' || kind === 'official_honest';

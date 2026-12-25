@@ -28,6 +28,9 @@ it('F0 합동 촬영 영수증이 있어야 전신 · 가까이 두 공개본이
   shoot(s);
   expect(films(s)).toEqual(['film:full','film:close']);
   expect(officialPreview(s,R,'film:full','plain')).toContain('네 명 합동 영상 · 전신');
+  // 영상에 「사진으로 남겨요」 · 「한 장」이 붙지 않는다
+  for(let day=s.day;day<s.day+12;day++)for(const tone of ['bright','plain','update'] as const)
+    expect(officialPreview({...s,day},R,'film:close',tone)??'').not.toMatch(/사진|한 장/);
   const before=debuted();before.company.debutDay=null;shoot(before);
   expect(films(before)).toEqual([]);
 });
