@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Claude · 그만두겠다는 밤 「출입증」([DEC-334](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 첫 입금 「알림이 울리는 순간」([DEC-322](06-decisions/decision-log.md)), 남은 옛 그림 여덟 자리를 새 그림으로. 합계는 그대로.
 2026-12-25 · Claude · 첫 방송을 본 날 「한 번 더 보기」([DEC-335](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 첫날 수첩([DEC-352](06-decisions/decision-log.md)). 합계는 그대로.
