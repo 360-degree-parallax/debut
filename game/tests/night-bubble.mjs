@@ -62,11 +62,14 @@ try {
     return JSON.stringify(json);
   };
   const bad=[];let seen=0;
-  for(const [w,h] of SIZES)for(const touch of [false,true])for(const grow of [true,false])for(const [rows,say] of LINES){
+  // 화면 크기마다 컨텍스트 하나를 두고 탭만 새로 열어 받은 파일을 다시 씀. 세 크기씩 함께 봄
+  const queue=SIZES.flatMap(([w,h])=>[false,true].map(touch=>({w,h,touch})));
+  const view=async({w,h,touch})=>{
+  const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
+  for(const grow of [true,false])for(const [rows,say] of LINES){
     const text=say(!touch||w===932);
-    const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'});
-    await ctx.addInitScript(x=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('debut-save',x)}},saveWith(text,grow));
     const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+    await p.addInitScript(x=>{if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('debut-save',x)}},saveWith(text,grow));
     await p.goto(base+'?freeze',{timeout:90000});
     const outer=p.locator('iframe[title="DEBUT"]');await outer.waitFor({timeout:60000});
     const g=await (await outer.elementHandle()).contentFrame();
@@ -95,8 +98,12 @@ try {
     if(r.bubble)for(const q of r.seqs)if(hit(r.bubble,q))bad.push(`${at}: 말풍선이 「${q.name}」과 ${(r.bubble.b-q.t).toFixed(1)}px 겹침`);
     if(r.bubble&&r.head.some(x=>hit(r.bubble,x)))bad.push(`${at}: 말풍선이 윗줄과 겹침`);
     for(const q of r.seqs)if(r.below.some(x=>hit(q,x)))bad.push(`${at}: 「${q.name}」이 아래 얼굴 · 단추와 겹침`);
-    await ctx.close();
+    await p.close();
   }
+  await ctx.close();
+  };
+  await Promise.all([0,1,2].map(async()=>{for(let v;(v=queue.shift());)await view(v);}));
+  assert.equal(seen,SIZES.length*2*2*LINES.length,'본 화면 수');
   assert.deepEqual(bad,[],'밤 HOME 말풍선');
   console.log('night-bubble ok: '+seen);
 } finally {await browser?.close();await server.close();}
