@@ -144,6 +144,8 @@ export interface ActivityState {
   boardWeek?: { week: string; n: number };
   /** DEC-219 첫 기사 사진(데뷔 쇼케이스 뒤 한 번) · post = PULSE 글 id */
   article?: { day: number; art: string; post: string };
+  /** DEC-351 공개 전 라이브에서 고른 것(보여 주기만) */
+  newsong?: import('./newsong-live').NewSongState;
 }
 
 const A = (R: Rules) => R.activity;

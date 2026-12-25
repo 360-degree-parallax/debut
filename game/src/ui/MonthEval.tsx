@@ -1,4 +1,4 @@
-// 첫째 · 둘째 월말 평가 화면(DEC-205): 첫날과 오늘 → 누가 먼저 → 한 명씩 성장 → 결과. 가로 전용(DEC-193).
+// 첫째 · 둘째 월말 평가 화면(DEC-205): 첫날과 오늘 → 누가 먼저 → 한 명씩 성장 → (첫 평가만, DEC-343) 마지막 장면 → 결과. 가로 전용(DEC-193).
 // 판정 · 값 · 진행 단계는 저장(EvalScene.month)에서 읽기만 하고, 화면은 보여 주기만 한다. 데뷔 평가는 EvalScene.tsx의 기존 화면.
 import { geomOf, halfFile } from './member-art';
 import './month-px.css';
@@ -7,7 +7,8 @@ import ST from '../../data/studio.json';
 import { MORNING, evalView } from '../core/morning';
 import { points } from '../core/points';
 import { PRESSURE_TEXT } from '../core/pressure-state';
-import { EVAL_CORE, lineup, teamSoFar, turnOrder } from '../core/month-eval';
+import { EVAL_CORE, growTeam, lineup, resultFace, teamSoFar, turnOrder } from '../core/month-eval';
+import { placeArt, resultArt } from './month-result';
 import { openEval, stageNeed } from '../core/opening';
 import { FW } from '../core/firstweek';
 import type { EvalScene as EvalEvent, GameState, MonthEval as Month, MonthEvalSkills } from '../core/model';
@@ -21,6 +22,7 @@ import { playJingle } from './jingle';
 import { evalJingle } from './jingle-map';
 import { useTension } from './tension';
 import { PRACTICE_BG } from './new-art';
+import { StageKept, StageLast, StageOrder, StageStill } from './MonthStage';
 
 
 const T = MORNING.eval.month;
@@ -32,22 +34,36 @@ const FILL_MS = 900, TURN_MS = 1550, LOCK_MS = 300;
 type Run = (f: (s: GameState) => unknown) => void;
 type Props = { s: GameState; e: EvalEvent & { month: Month }; run: Run };
 
-/** 설계 크기(993×459, 좁으면 720×406)로 그리고 창에 맞춰 통째로 줄이거나 키움. 남는 쪽은 폭 · 높이를 늘림. */
-function useFrame() {
-  const read = () => {
-    const vw = typeof window === 'undefined' ? 993 : window.innerWidth, vh = typeof window === 'undefined' ? 459 : window.innerHeight;
-    const small = vw < 900;
-    const [w, h] = small ? [720, 406] : [993, 459];
-    const k = Math.min(vw / w, vh / h);
-    return { small, k, w: vw / k, h: vh / k };
-  };
-  const [v, set] = useState(read);
+/** 설계 크기로 그리고 창에 맞춰 통째로 줄이거나 키움. 남는 쪽은 폭 · 높이를 늘림.
+ *  993×459(좁으면 720×406). 결과 화면은 844×390(작은 폰은 720×406). */
+function useFrame(result: boolean) {
+  const read = () => (typeof window === 'undefined' ? [993, 459] : [window.innerWidth, window.innerHeight]);
+  const [[vw, vh], set] = useState(read);
   useEffect(() => {
     const on = () => set(read());
     window.addEventListener('resize', on);
     return () => window.removeEventListener('resize', on);
   }, []);
-  return v;
+  const small = vw! < (result ? 800 : 900);
+  const [w, h] = small ? [720, 406] : result ? [844, 390] : [993, 459];
+  const k = Math.min(vw! / w!, vh! / h!);
+  return { small, k, w: vw! / k, h: vh! / k };
+}
+
+/** 결과 화면의 차례: 숫자(0.9초) → 멈춤(0.4초) → 결과 → 한마디(0.3초 뒤). 누르거나 「움직임 줄이기」면 바로 done. */
+type Beat = 'count' | 'hold' | 'reveal' | 'done';
+const HOLD_MS = 400, SAY_MS = 300;
+function useBeat(on: boolean) {
+  const [beat, set] = useState<Beat>(() => (calm() ? 'done' : 'count'));
+  useEffect(() => {
+    if (!on) return;
+    if (calm()) { set('done'); return; }
+    if (beat === 'done') return;
+    const [ms, next] = beat === 'count' ? [FILL_MS, 'hold'] as const : beat === 'hold' ? [HOLD_MS, 'reveal'] as const : [SAY_MS, 'done'] as const;
+    const timer = setTimeout(() => set(next), ms);
+    return () => clearTimeout(timer);
+  }, [on, beat]);
+  return [beat, () => set('done')] as const;
 }
 
 const names = (s: GameState, id: string) => {
@@ -57,7 +73,7 @@ const names = (s: GameState, id: string) => {
 const color = (id: string) => memberColor(id)?.bg ?? '#7142ca';
 const url = (p: string) => `url("${portraitUrl(p)}")`;
 /** DEC-275: 장소 그림(사람 없음) + 새 그림 멤버. 옛 화풍의 단체 원화(monthly-* · w104 · w1-01)는 쓰지 않음 */
-const PLACE = { stage: 'scene/portrait/monthly-stage.webp', room: PRACTICE_BG, night: 'scene/portrait/practice-small-night.webp' };
+const PLACE = { stage: 'scene/portrait/monthly-stage.webp', room: PRACTICE_BG };
 const half = (id: string) => halfFile(id, 'base', 'A0');
 type Spot = { x: number; head: number; face: number };
 /** 새 반신 한 명. x = 얼굴 가운데, head = 머리끝, face = 머리끝~턱(px) */
@@ -85,13 +101,16 @@ function Cells({ n, max, to, tone }: { n: number; max: number; to: number; tone:
 export function MonthEval({ s, e, run }: Props) {
   const m = e.month;
   const v = evalView(e);
-  const frame = useFrame();
+  const frame = useFrame(m.stage === 'result');
+  const [beat, finish] = useBeat(m.stage === 'result');
   const root = useRef<HTMLDivElement>(null);
   const locked = useRef(0);
   const again = !!m.prev;
-  useTension(m.stage === 'grow' && m.at >= m.members.length - 1 ? 'build' : null, TURN_MS); // 마지막 멤버가 끝나면 결과
+  // 마지막 멤버부터 숫자가 오르는 동안 두근, 멈추면 정적, 결과가 드러나면 풀림
+  useTension(m.stage === 'grow' && m.at >= m.members.length - 1 ? 'build'
+    : m.stage !== 'result' ? null : beat === 'count' ? 'build' : beat === 'hold' ? 'hush' : null, TURN_MS);
   // 화면이 바뀐 직후의 누름은 버림(연타가 다음 화면까지 넘기지 않게)
-  useLayoutEffect(() => { locked.current = performance.now() + LOCK_MS; }, [m.stage, m.at]);
+  useLayoutEffect(() => { locked.current = performance.now() + LOCK_MS; }, [m.stage, m.at, beat === 'done']);
   useEffect(() => { root.current?.focus({ preventScroll: true }); }, [m.stage]);
   const tap = (f: (x: GameState) => unknown) => () => {
     if (performance.now() < locked.current) return;
@@ -100,13 +119,18 @@ export function MonthEval({ s, e, run }: Props) {
   return (
     <div class="mev-root modal" role="dialog" aria-modal="true" aria-label={e.name} data-monthly={String(e.step)} data-eval-phase={m.stage}>
       <div ref={root} tabIndex={-1} onKeyDown={(ev) => {
-        // 글쇠만 쓰는 경우: 화면 자체에서 Enter · 스페이스 = 화면 누름
-        if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.currentTarget.querySelector<HTMLElement>('.mev-screen')?.click(); }
+        // 글쇠만 쓰는 경우: 화면 자체에서 Enter · 스페이스 = 화면 누름(결과가 다 나온 뒤에는 「다음 달로」). 누르고 있는 글쇠는 버림
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        if (ev.repeat) { ev.preventDefault(); return; }
+        if (ev.target === ev.currentTarget) { ev.preventDefault(); ev.currentTarget.querySelector<HTMLElement>(m.stage === 'result' && beat === 'done' ? '.evs-primary' : '.mev-screen')?.click(); }
       }} class={`mev-frame${frame.small ? ' is-small' : ''}`} style={{ width: `${frame.w}px`, height: `${frame.h}px`, transform: `scale(${frame.k})` }}>
-        {m.stage === 'compare' ? <Compare e={e} w={frame.small ? frame.w * .91 : frame.w} again={again} go={tap(act.evalStart)} />
+        {m.stage === 'compare' ? <Compare s={s} e={e} w={frame.small ? frame.w * .91 : frame.w} again={again} go={tap(act.evalStart)} />
+          : m.stage === 'order' && m.staged ? <StageOrder s={s} m={m} choose={(id) => tap((x) => act.evalFirst(x, id))()} photo={(day) => tap((x) => act.evalPhoto(x, day))()} go={tap(act.evalGo)} />
           : m.stage === 'order' ? <Order s={s} e={e} w={frame.w} small={frame.small} choose={(id) => tap((x) => act.evalFirst(x, id))()} />
           : m.stage === 'grow' ? <Grow key={m.at} s={s} e={e} w={frame.w} small={frame.small} next={tap((x) => act.evalNext(x, m.at))} skip={tap(act.evalSkip)} />
-          : <Result s={s} e={e} v={v} w={frame.w} small={frame.small} close={tap(act.closeEval)} />}
+          : m.stage === 'cut' ? <StageLast s={s} m={m} done={tap(act.evalCut)} skip={tap(act.evalSkip)} />
+          : <Result s={s} e={e} v={v} w={frame.w} h={frame.h} small={frame.small} beat={beat}
+            still={beat === 'done' ? <StageStill s={s} m={m} /> : null} skip={() => { if (performance.now() >= locked.current) finish(); }} close={tap(act.closeEval)} />}
       </div>
     </div>
   );
@@ -119,7 +143,7 @@ function Photo({ ids, bg, w }: { ids: string[]; bg: string; w: number }) {
   </div>;
 }
 
-function Compare({ e, w, again, go }: { e: Props['e']; w: number; again: boolean; go: () => void }) {
+function Compare({ s, e, w, again, go }: { s: GameState; e: Props['e']; w: number; again: boolean; go: () => void }) {
   const ids = lineup(e.month);
   return (
     <div class="mev-screen mev-compare" onClick={go}>
@@ -132,7 +156,8 @@ function Compare({ e, w, again, go }: { e: Props['e']; w: number; again: boolean
         <Photo ids={ids} bg={PLACE.stage} w={w * .48} />
         <figcaption>{T.today}</figcaption>
       </figure>
-      <button type="button" class="mev-btn mev-day is-now px-btn-main evs-primary">{T.start}</button>
+      <StageKept s={s} m={e.month} />
+      <button type="button" class="mev-btn mev-day is-now px-btn-main evs-primary">{e.month.staged ? T.order : T.start}</button>
     </div>
   );
 }
@@ -195,7 +220,7 @@ function Skill({ label, from, now, t }: { label: string; from: number; now: numb
   );
 }
 
-function TeamBar({ value, target, short }: { value: number; target: number; short?: boolean }) {
+function TeamBar({ value, target }: { value: number; target: number }) {
   const v = points(value, R), line = points(target, R);
   const max = Math.max(line * 1.3, v * 1.05);
   return (
@@ -204,7 +229,6 @@ function TeamBar({ value, target, short }: { value: number; target: number; shor
       <div class="mev-gauge">
         <Cells n={44} max={max} to={v} tone={(x) => x > line ? '#bafffc' : '#9b7bf0'} />
         <u style={{ left: `${(line / max) * 100}%` }} /><s style={{ left: `${(line / max) * 100}%` }}>{T.line.replace('{n}', num(line))}</s>
-        {short && line > v ? <strong style={{ right: `${100 - (v / max) * 100}%` }}>{T.short.replace('{n}', num(line - v))}</strong> : null}
       </div>
     </div>
   );
@@ -223,7 +247,6 @@ function Grow({ s, e, w, small, next, skip }: { s: GameState; e: Props['e']; w: 
     const timer = setTimeout(() => go.current(), TURN_MS);
     return () => clearTimeout(timer);
   }, []);
-  const prior = teamSoFar(e, m.at), after = teamSoFar(e, m.at + 1);
   const boostShown = m.boost > 0 && (m.at > 0 || t === 1);
   return (
     <div class="mev-screen mev-grow" onClick={next}>
@@ -231,6 +254,7 @@ function Grow({ s, e, w, small, next, skip }: { s: GameState; e: Props['e']; w: 
       <div class="mev-spot" />
       <Man id={id} at={{ x: w * .24, head: small ? 80 : 90, face: small ? 108 : 128 }} />
       <div class="mev-fade" />
+      <StageKept s={s} m={m} id={id} />
       <div class="mev-turns">
         {order.map((x, i) => (
           <span key={x} class={i === m.at ? 'is-on' : i < m.at ? 'is-done' : ''} style={{ '--c': color(x) } as never}>
@@ -245,57 +269,81 @@ function Grow({ s, e, w, small, next, skip }: { s: GameState; e: Props['e']; w: 
         {EVAL_CORE.map((k) => <Skill key={k} label={T[k]} from={row.from[k]} now={row.now[k]} t={t} />)}
       </div>
       <button type="button" class="mev-btn is-skip px-btn evs-primary" onClick={(ev) => { ev.stopPropagation(); skip(); }}>{T.skip}</button>
-      <TeamBar value={prior + (after - prior) * t} target={e.target} />
+      <TeamBar value={growTeam(e, m.at, t)} target={e.target} />
     </div>
   );
 }
 
-const Say = ({ id, name, text }: { id: string; name: string; text: string }) => (
-  <div class="mev-say" style={{ '--c': color(id) } as never}><PxFace id={id} /><div><b>{name}</b><p>{text.replace(/^“|”$/g, '')}</p></div></div>
-);
+/** 대사는 문장마다 끊어 줄바꿈(한 문장이 넘칠 때만 문장 안에서) */
+const Line = ({ text }: { text: string }) => <p>{(text.replace(/^“|”$/g, '').match(/[^.?!]+[.?!]*/g) ?? []).map((x, i) => <span key={i}>{x.trim()} </span>)}</p>;
 
-function Result({ s, e, v, w, small, close }: { s: GameState; e: Props['e']; v: ReturnType<typeof evalView>; w: number; small: boolean; close: () => void }) {
+function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameState; e: Props['e']; v: ReturnType<typeof evalView>; w: number; h: number; small: boolean; beat: Beat; still: preact.ComponentChildren; skip: () => void; close: () => void }) {
   const m = e.month;
-  // 배치는 판정(통과 · 미달)이 먼저, 통과 가운데 아슬아슬만 따로. 대표 말은 ceoLine 그대로.
-  const kind: 'pass' | 'close' | 'fail' = !e.pass ? 'fail' : v.ceoLine.kind === 'close' ? 'close' : 'pass';
-  const bg = kind === 'pass' ? PLACE.stage : kind === 'close' ? PLACE.room : PLACE.night;
+  const t = useProgress(FILL_MS);
+  const shown = beat === 'reveal' || beat === 'done', done = beat === 'done';
   const [later, showLater] = useState(false);
+  const [spoken, speak] = useState('');
   const need = s.company.debutDay == null ? stageNeed(s, R) : null;
-  const done = useRef(false);
   useEffect(() => {
-    // 도장이 찍히는 순간에 맞춤
-    const timer = setTimeout(() => { if (!playJingle(evalJingle(e.pass))) play(e.pass ? 'great' : 'fail'); }, calm() ? 0 : 260);
-    return () => clearTimeout(timer);
-  }, []);
-  // 한마디(있는 글 그대로): 통과는 셋(첫 순서 멤버 포함), 아슬아슬 · 미달은 첫 순서 멤버 하나
-  const talk = turnOrder(m).map((id) => ({ id, line: ST.exam.find((x) => x.id === id)?.[e.pass ? 'pass' : 'fail'] }))
-    .filter((x): x is { id: string; line: string } => !!x.line).slice(0, kind === 'pass' ? 3 : 1);
-  const grown = m.members
-    .map((x) => ({ ...x, sum: EVAL_CORE.reduce((a, k) => a + x.now[k] - x.from[k], 0) }))
-    .sort((a, b) => b.sum - a.sum)[0]!;
-  const up = kind === 'fail' && grown.sum > 0 ? best(grown) : null;
+    if (shown && !playJingle(evalJingle(e.pass))) play(e.pass ? 'great' : 'fail');
+  }, [shown]);
+
+  const who = resultFace(m, e.pass);
+  const art = resultArt(e.pass, who.id, hasArt);
+  const four = !!art?.four;
+  const left = four ? (small ? 230 : 262) : (small ? 196 : 262);
+  const line = four ? v.ceoLine.text : ST.exam.find((x) => x.id === who.id)?.[e.pass ? 'pass' : 'fail'];
+  const name = names(s, who.id).full;
+  const speaker = four ? FW.roles.ceo : name;
+  const tag = !e.pass && who.grew && !four ? T.grew : '';
+  // 4인 그림의 미달: 대표 말 아래에 가장 많이 큰 멤버 이름 한 줄
+  const top = four && !e.pass && who.grew ? `${T.top} · ${name}` : '';
+  const gap = points(e.avg, R) - points(e.target, R);
+  const diff = e.pass ? T.over.replace('{n}', num(gap)) : T.short.replace('{n}', num(-gap));
+  const drill = !e.pass ? v.drill?.text : undefined;
+  // 읽어 주기는 결과가 다 나온 뒤 한 번만(오르는 숫자는 읽지 않음)
+  useEffect(() => {
+    if (done) speak([v.stamp, `${T.team} ${fmt(e.avg)}, ${diff}`, [speaker, tag].filter(Boolean).join(', '), line?.replace(/^“|”$/g, ''), top, drill]
+      .filter(Boolean).map((x) => (/[.?!]$/.test(x!) ? x : `${x}.`)).join(' '));
+  }, [done]);
+  const from = teamSoFar(e, m.members.length - 1);
+  // 844×390 기준 배치. 더 높은 화면은 글 묶음을 가운데로.
+  const dy = small ? 14 + (h - 406) / 2 : (h - 390) / 2;
+  const score = <>{T.team} {fmt(e.avg)} <em>{diff}</em></>;
   return (
-    <div class={`mev-screen mev-result is-${kind}`} onClick={() => showLater(true)}>
-      <div class="mev-bg" style={{ backgroundImage: url(bg) }} />
-      {/* 도장 자리(왼쪽 위)는 비우고 한 줄로. 미달은 가장 많이 큰 멤버만 밝게 */}
-      <div class="mev-men">{row(lineup(m), small ? 126 : 172, w - 16, kind === 'pass' ? 30 : 40, kind === 'pass' ? (small ? 96 : 122) : (small ? 72 : 92)).map((p) => <Man key={p.id} {...p} cls={up && p.id === grown.id ? 'is-lit' : kind === 'fail' ? 'is-dim' : ''} />)}</div>
-      <div class={`mev-stamp${e.pass ? '' : ' is-fail'}`} role="status">{v.stamp}</div>
-      <div class="mev-says">{talk.map((x) => <Say key={x.id} id={x.id} name={names(s, x.id).full} text={x.line} />)}</div>
-      {kind === 'fail' ? (
-        <div class="mev-after">
-          {up ? (
-            <>
-              <div class="mev-top" style={{ '--c': color(grown.id) } as never}><PxFace id={grown.id} /><div><small>{T.top}</small>{names(s, grown.id).full}</div></div>
-              <Skill label={T[up.k]} from={grown.from[up.k]} now={grown.now[up.k]} t={1} />
-            </>
-          ) : null}
-          {v.drill ? <p class="mev-drill"><small>{v.drill.head}</small>{v.drill.text}</p> : null}
+    <div class={`mev-screen mev-result is-${e.pass ? 'pass' : 'fail'}${four ? ' is-four' : ''} is-${beat}`} style={{ '--dy': `${dy}px`, '--box': `${left}px` } as never} onClick={skip}>
+      <div class="mev-art" style={{ left: `${left}px` }}>
+        {art ? <img alt="" aria-hidden="true" draggable={false} data-man={four ? undefined : who.id} src={portraitUrl(art.src)}
+          style={Object.fromEntries(Object.entries(placeArt(art, w - left, h)).map(([k, x]) => [k, `${x}px`]))} />
+          : <Man id={who.id} at={{ x: (w - left) / 2, head: h * .14, face: 140 }} />}
+      </div>
+      <div class="mev-veil" />
+      <div class="mev-shade" />
+      {!shown ? (
+        <div class="mev-count" aria-hidden="true">
+          <span>{T.team}</span>
+          <b>{num(Math.round(points(from, R) + (points(e.avg, R) - points(from, R)) * (beat === 'count' ? t : 1)))}</b>
+          <small>{T.line.replace('{n}', fmt(e.target))}</small>
         </div>
+      ) : <p class="mev-word">{v.stamp}</p>}
+      {done ? (
+        <>
+          {need ? <button type="button" class="mev-score" aria-expanded={later} onClick={(ev) => { ev.stopPropagation(); showLater(true); }}>{score}</button>
+            : <p class="mev-score">{score}</p>}
+          {line ? (
+            <div class="mev-say" style={four ? undefined : { '--c': color(who.id) } as never}>
+              <p class="mev-name"><b>{speaker}</b>{tag ? <small>{tag}</small> : null}</p>
+              <Line text={line} />
+              {top ? <p class="mev-grown">{top}</p> : null}
+            </div>
+          ) : null}
+          <button type="button" class="mev-btn px-btn-main evs-primary" onClick={(ev) => { ev.stopPropagation(); close(); }}>{T.next}</button>
+          {drill ? <p class="mev-drill">{drill}</p> : null}
+          {later && need ? <p class="mev-later">{PRESSURE_TEXT.evalStage.later} {need.value} / {need.target}</p> : null}
+        </>
       ) : null}
-      <div class="mev-ceo"><b>{FW.roles.ceo}<small>{e.name}</small></b><p>{v.ceoLine.text}</p></div>
-      {kind !== 'pass' ? <TeamBar value={e.avg} target={e.target} short={!e.pass} /> : null}
-      {later && need ? <p class="mev-later">{PRESSURE_TEXT.evalStage.later} {need.value} / {need.target}</p> : null}
-      <button type="button" class="mev-btn px-btn-main evs-primary" onClick={(ev) => { ev.stopPropagation(); if (!done.current) { done.current = true; close(); setTimeout(() => { done.current = false; }, LOCK_MS); } }}>{T.next}</button>
+      {still}
+      <p class="mev-sr" role="status">{spoken}</p>
     </div>
   );
 }

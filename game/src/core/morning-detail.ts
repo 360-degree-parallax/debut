@@ -1,7 +1,7 @@
 // 아침 세부(DEC-319 「월요일은 큰 일정, 아침은 세부」): 월요일에 잠근 활동은 그대로 두고, 그날 아침에 종목 · 집중할 한 명 · 찾아갈 방만 정한다.
 // 추천이 이미 들어 있어 아무것도 안 바꾸면 월요일에 본 성장 그대로다. 바꾼 횟수 · 위약금 · 의욕은 건드리지 않는다(week-plan.ts keepToday).
 // 난수 · 화면을 쓰지 않는다.
-import type {GameState} from './model';
+import {pairKey,type GameState} from './model';
 import type {Rules,Fixture} from './config';
 import type {Job,StudioState} from './studio';
 import {draft,issue} from './studio';
@@ -153,11 +153,17 @@ export function roomsOf(s:GameState,w:StudioState,R:Rules):Room[]{
   }
   return out;
 }
+/** 둘이 정한 연습(T2)을 하기로 한 날: 그 짝을 보러 갈지 고른다. 종목을 바꾸면 평소 날 */
+const pairDay=(s:GameState,rooms:Room[])=>{
+  const o=s.memberPractice?.pairs?.offer;
+  return !!o&&o.choice==='see'&&o.week===Math.floor(s.day/7)&&(o.done??s.day)===s.day&&rooms.some(r=>pairKey(...r.ids)===o.key&&r.focus===o.focus);
+};
 /** 데뷔 전 첫 네 주 동안만 방을 고른다(rules weekDaily.visitWeeks, #367). 동행 · 사무실 · 회사 일정이 있으면 묻지 않는다. */
 export function visitRooms(s:GameState,w:StudioState,R:Rules):Room[]{
-  if(Math.floor(s.day/7)>=R.weekDaily.visitWeeks||s.company.debutDay!=null||s.day%7>4)return [];
+  if(s.day%7>4)return [];
   if(w.jobs.some(j=>j.company||managerAway(j))||deskNow(w))return [];
   const rooms=roomsOf(s,w,R);
+  if((Math.floor(s.day/7)>=R.weekDaily.visitWeeks||s.company.debutDay!=null)&&!pairDay(s,rooms))return [];
   return rooms.length===2?rooms:[];
 }
 export interface Visit{

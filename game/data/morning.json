@@ -28,9 +28,9 @@
     "month": {
       "_todo": "codex — 월말 평가 화면(DEC-205) 이름표 자리글. 승인 시안의 글을 옮긴 초안",
       "title": "첫날과 4주 뒤", "titleAgain": "지난 평가와 오늘", "day1": "DAY 1", "last": "지난 평가", "today": "오늘", "start": "평가 시작",
-      "who": "누가 먼저 평가받을까요?", "since": "DAY 1부터 오늘까지", "sinceAgain": "지난 평가부터 오늘까지",
+      "order": "순서 정하기", "who": "누가 먼저 평가받을까요?", "since": "DAY 1부터 오늘까지", "sinceAgain": "지난 평가부터 오늘까지",
       "vocal": "보컬", "dance": "댄스", "rap": "래핑", "team": "팀 평균", "line": "기준 {n}점", "short": "{n}점 부족",
-      "motivation": "의욕 +{n}", "skip": "결과만 보기", "next": "다음 달로", "top": "이번 달 가장 많이 성장한 멤버"
+      "motivation": "의욕 +{n}", "lastCut": "마지막 장면", "four": "넷을 한 화면에", "skip": "결과만 보기", "next": "다음 달로", "top": "이번 달 가장 많이 성장한 멤버", "over": "기준보다 +{n}점", "grew": "이번 달 가장 많이 성장했어요"
     },
     "ceo": {
       "pass": "좋네. 자, 다음 일정 가져와 봐.",

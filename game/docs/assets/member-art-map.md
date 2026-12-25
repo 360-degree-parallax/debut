@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 290
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 286
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -198,7 +198,7 @@
 | ⬜ | `art/story/dorm/H13-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H17-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H17-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/dorm/H19-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
+| ⬜ | `art/story/dorm/H19-0.webp` | 진태건 · 안준희 | 눈으로: 새 그림 확인 |
 | ⬜ | `art/story/dorm/H19-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H19-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/W16-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -235,7 +235,7 @@
 | ⬜ | `art/story/w13.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w17.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w34.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/w88.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
+| ⬜ | `art/story/w88.webp` | 표승재 | 눈으로: 새 그림 확인 |
 | ⬜ | `art/story/week2/field-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/week2/field-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/week2/rest-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -371,20 +371,16 @@
 | ⬜ | `art/pulse/personal/T26-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T27-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T32-1.webp` | 진태건 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/T42-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T46-1.webp` | 진태건 · 남도하 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T47-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T50-1.webp` | 진태건 · 남도하 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/portrait-1.webp` | 표승재 | src/ui/pulse/PersonalPulse.tsx 그림 설명 |
 | ⬜ | `art/link-extra/habit-T01.webp` | 표승재 | 파일 이름 |
-| ⬜ | `art/link-extra/habit-T02.webp` | 진태건 | 파일 이름 |
 | ⬜ | `art/link-extra/habit-T03.webp` | 남도하 | 파일 이름 |
-| ⬜ | `art/link-extra/habit-T20.webp` | 안준희 | 파일 이름 |
 | ⬜ | `art/link-extra/lf_capture.webp` | 확인 필요 | 눈으로: 사람이 작게 나옴 |
 | ⬜ | `art/link-personal/D33-1.webp` | 남도하 | 파일 이름 앞글자(data/personal-pulse.json 규칙) |
 | ⬜ | `art/link-personal/S41-2.webp` | 표승재 | 파일 이름 앞글자(data/personal-pulse.json 규칙) |
 | ⬜ | `art/link-personal/S41-3.webp` | 표승재 | 파일 이름 앞글자(data/personal-pulse.json 규칙) |
-| ⬜ | `art/link-personal/T39-1.webp` | 진태건 | 파일 이름 앞글자(data/personal-pulse.json 규칙) |
 | ⬜ | `activity-cards/A01.webp` | 표승재 · 진태건 | data/home-day.json |
 | ⬜ | `activity-cards/A02.webp` | 표승재 · 안준희 | data/home-day.json |
 | ⬜ | `activity-cards/A03.webp` | 남도하 | data/home-day.json |

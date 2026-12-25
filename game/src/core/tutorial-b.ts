@@ -21,6 +21,15 @@ export function firstContact(s:GameState){
   return !!s.firstWeek08&&s.day===0&&s.phase==='night'&&!!flags?.['s:d1.leave']&&!flags['s:d1.group'];
 }
 
+// 본편 자유 편성은 같은 두 대화를 8일째 아침에 이어 읽는다(WEEK 02 인수인계). 이때도 따로 창을 띄우지 않고 LINK 탭 안에서 읽는다(DEC-354).
+// firstContact와 달리 이미 받은 다른 대화를 감추거나 날짜를 막지 않는다.
+export function contactScene(s:GameState){
+  if(firstContact(s))return true;
+  const flags=s.opening?.t4?.flags;
+  return !!s.firstWeek08?.free&&s.day===7&&(s.phase==='morning'||s.phase==='queue')
+    &&!!flags?.['s:d1.leave']&&!flags['s:d1.group'];
+}
+
 export const extras = [
   {id:'b.age',title:'첫날 점심 · 몇 살 같냐?',source:'d1.meet',from:51,until:65,day:1},
   {id:'b.handover',title:'태건 · 인수인계 폴더',source:'d2.office',from:0,until:61,day:1},

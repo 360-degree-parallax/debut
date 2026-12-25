@@ -20,19 +20,14 @@ import { postChecks as checks, pending, stories } from '../core/personal-pulse';
 import { decidePersonal } from '../core/feed';
 import { question, questionId, planOf, sameCallDay, workAction, workLine } from '../core/call-work';
 import { LinkMailPrompt } from './LinkShare';
-import { PxFace, dotTile } from './pixel';
+import { PxFace } from './pixel';
 import { portraitUrl } from './Face';
 import { M, OfferThread, daysLeft, fill, tone } from './post-thread';
+import { declineText, fitOpen } from '../core/offer-fit';
+import { OfferFit } from './OfferFit';
 import './post.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-// 큰 그림 가장자리: 점이 촘촘해지며 바탕으로 사라짐(DEC-267). 무늬는 한 번만 만듦
-const NIGHT = '#150d28';
-const FADES = {
-  '--mx-fade-l': dotTile(28, 4, NIGHT, (x) => (28 - x) / 28),
-  '--mx-fade-r': dotTile(36, 4, NIGHT, (x) => (x + 1) / 36),
-  '--mx-fade-t': dotTile(4, 26, NIGHT, (_, y) => 1.1 - y / 24),
-};
 /** 보낸 이 네모 칸: 첫 팀은 SD 얼굴, 그 밖은 글자. */
 const Sender = ({ row }: { row: Pick<PostRow, 'face' | 'senderName'> }) => row.face ? <PxFace id={row.face} />
   : <i class="mx-av" aria-hidden="true" style={{ '--c': tone(row.senderName) }}>{row.senderName.slice(0, 1)}</i>;
@@ -66,6 +61,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
   const [picked, pick] = useState('');
   const [stamp, setStamp] = useState('');
   const [sure, setSure] = useState('');
+  const [fitting, setFitting] = useState('');
   const current = rows.find((r) => r.id === picked) ?? rows[0];
   // 처음 고른 메일은 확정 · 거절로 순서가 바뀌어도 그대로 보여 줌
   useEffect(() => { if (current && current.id !== picked) pick(current.id); });
@@ -87,7 +83,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
   const reply = (kind: 'hold' | 'decline') => {
     if (!d) return;
     if (kind === 'decline' && sure !== d.uid) return setSure(d.uid);
-    run((x) => { sendReply(x, R, d.uid, { kind }, dn); });
+    run((x) => { sendReply(x, R, d.uid, kind === 'decline' ? { kind, text: declineText(x, R, d.uid) } : { kind }, dn); });
     setSure('');
     next();
   };
@@ -95,7 +91,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
   const art = mailArt(s, current);
 
   return (
-    <section class="pane pane-news post mx" data-post="list" style={FADES}>
+    <section class="pane pane-news post mx" data-post="list">
       <img class="mx-art" key={art} src={portraitUrl(art)} data-art={art.slice(art.lastIndexOf('/') + 1).replace('.webp', '')} alt="" />
       {current && (stamp === current.id || d?.state === 'booked') && <strong class="mx-stamp" aria-hidden="true">{M.stamp}</strong>}
       <header class="po-top">
@@ -120,7 +116,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
       </ul>
       <div class="mx-thread" data-post-thread={current?.id} onClickCapture={() => { if (current?.unread) run((x) => markRowRead(x, current)); }}>
         {!current ? null
-          : d ? <OfferThread key={d.uid} s={s} run={run} d={d} onDone={() => { setStamp(d.uid); hold({ id: d.uid, at: rows.findIndex((r) => r.id === d.uid) }); }} onNext={next} />
+          : d ? <OfferThread key={d.uid} s={s} run={run} d={d} onDone={() => { setStamp(d.uid); hold({ id: d.uid, at: rows.findIndex((r) => r.id === d.uid) }); }} onNext={next} onFit={fitOpen(s, R, d.uid) ? () => setFitting(d.uid) : undefined} />
           : w ? <article class="mx-card op-book"><div class="mx-body">
               <small>남도하　/　촬영 질문지</small><h3>{workLine(s, w)}</h3>
               <p>받는 사람 · 방송 작가</p><p>질문지 마지막 장에 있는 팀 소개를 도하의 재연 앞으로 옮길 수 있을까요?</p>
@@ -137,6 +133,8 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
           : <article class="mx-card" key={current.id}><header class="mx-head"><Sender row={current} /><span><h2>{current.title}</h2><small>{fill(M.to, { 이름: current.senderName })}</small></span></header>
               <div class="mx-body"><MailDetail run={run} s={s} row={current} item={item} /></div></article>}
       </div>
+      {answerable && fitting === d.uid && fitOpen(s, R, d.uid) && <OfferFit key={d.uid} s={s} run={run} uid={d.uid} dn={dn} onBack={() => setFitting('')}
+        onDone={() => { setFitting(''); setStamp(d.uid); hold({ id: d.uid, at: rows.findIndex((r) => r.id === d.uid) }); }} />}
     </section>
   );
 }
