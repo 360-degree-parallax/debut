@@ -1,15 +1,15 @@
-/* DEC-239 회사 통장 · 돈의 흐름(겉모양 DEC-280) + 회사 장부(DEC-288). 자리 = 시안 993×459(--x · --y), 글자 = --u(최소 13px). 노치는 시안 여백(72)보다 넓을 때만 안쪽으로.
+/* DEC-239 회사 통장 · 돈의 흐름(겉모양 DEC-280) + 회사 장부(DEC-288). 자리 = 시안 993×459(--x · --y), 글자 = --u(최소 13px). 좌우 여백은 장부와 같은 30, 노치가 더 넓으면 그만큼.
    글꼴 · 단추 선은 px-btn.css의 값(--px-*)을 씀. 판과 선은 얇고 매끈하게, 고른 것은 보라. */
 /* 노치 여백을 스스로 두는 화면이라 팀 기록 공통 여백(record.css)은 쓰지 않음 */
 .tr-page.mn{--sl:0px;--sr:0px;--sb:0px;--y:calc(100dvh / 459);--u:min(100vw / 993,100dvh / 459);inset:0;overflow:hidden}
 .wrap.app .tr :is(.mn,.mn-books,.mn-days),.wrap.app .tr :is(.mn,.mn-books,.mn-days) :is(h2,h3,h4,p,b,small,span,em,li,button,summary){font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
 .wrap.app .tr .mn .tr-backdrop{filter:blur(5px);transform:scale(1.04)}
-.mn .mn-stage{--il:max(0px,calc(env(safe-area-inset-left) - 100vw * 60 / 993));--ir:max(0px,calc(env(safe-area-inset-right) - 100vw * 60 / 993));
+.mn .mn-stage{--il:max(0px,calc(env(safe-area-inset-left) - 100vw * 30 / 993));--ir:max(0px,calc(env(safe-area-inset-right) - 100vw * 30 / 993));
   --x:calc((100vw - var(--il) - var(--ir)) / 993);position:absolute;inset:0;left:var(--il);right:var(--ir);z-index:1;text-shadow:var(--px-ui-shadow)}
 .mn .mn-stage>:is(p,button,div,span){position:absolute}
 .wrap.app .tr .mn p{margin:0}
 .mn .is-up{color:var(--fl-mint)}.mn .is-down{color:#ffb3b3}
-.mn-head{left:calc(var(--x)*58);top:calc(var(--y)*14);display:flex;align-items:center;gap:6px}
+.mn-head{left:calc(var(--x)*30 - 14px);top:calc(var(--y)*14);display:flex;align-items:center;gap:6px}
 .wrap.app .tr .mn .mn-head .tr-back{color:#c9b2ff}
 .wrap.app .tr .mn-head h2{font-size:max(18px,calc(var(--u)*24));font-weight:600;white-space:nowrap}
 .mn-period{text-align:right;font-size:max(13px,calc(var(--u)*16));font-weight:500;color:#d5c9ea}
@@ -27,7 +27,7 @@
 .mn-color{left:0;right:0;bottom:0;overflow:hidden;container-type:normal}
 .mn-color.is-line{border-top:2px solid #c9a8ff;box-shadow:0 -5px 18px #a673ff50}
 /* 색 그림은 칸 전체 크기 그대로(아래 맞춤) */
-.mn-color>i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--y)*242)}
+.mn-color>i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--y)*246)}
 .mn-scrim{inset:40% 0 0;background:linear-gradient(transparent,#120c24f4 66%)}
 /* 글 뒤는 어둡게 비워 채움 선이 글자를 가로지르지 않게 함 */
 .mn-name,.mn-price,.mn-more{position:absolute;white-space:nowrap;background:#150d29;box-shadow:0 0 5px 4px #150d29}
@@ -45,15 +45,15 @@
 .wrap.app .tr button.mn-open:active{background:var(--px-btn-press),#1b1235d0;transform:translateY(1px)}
 .wrap.app .tr .mn .mn-fixed{font-size:max(13px,calc(var(--u)*16));font-weight:500;color:#d5c9ea;white-space:nowrap;line-height:1.36}
 .mn .mn-fixed b{margin-left:calc(var(--u)*14);font-size:max(14px,calc(var(--u)*20));font-weight:600}.mn .mn-fixed b:first-child{margin:0}
-.wrap.app .tr .mn button.mn-link{position:absolute;padding:0 10px;text-align:right;white-space:nowrap;font-size:max(13px,calc(var(--u)*17));font-weight:600;background:var(--px-btn-sub)}
-.wrap.app .tr .mn button.mn-link[data-money-flow],.wrap.app .tr .mn button.mn-link[data-money-dated]{left:auto!important;width:auto!important;right:calc(var(--x)*72)}
+.wrap.app .tr .mn button.mn-link{top:min(calc(var(--y)*397),calc(100% - 45px))!important;position:absolute;padding:0 10px;text-align:right;white-space:nowrap;font-size:max(13px,calc(var(--u)*17));font-weight:600;background:var(--px-btn-sub)}
+.wrap.app .tr .mn button.mn-link[data-money-flow],.wrap.app .tr .mn button.mn-link[data-money-dated]{left:auto!important;width:auto!important;right:calc(var(--x)*30)}
 .wrap.app .tr .mn button.mn-link:active{background:var(--px-btn-press)}
 
 .mn-views{left:calc(var(--x)*420);transform:translateX(-30%);top:calc(var(--y)*14);display:flex}
 .wrap.app .tr .mn-views button{min-width:64px;padding:0;color:#fff}
 .mn-views span{display:grid;place-items:center;height:44px;padding:0 12px;background:var(--px-btn-sub);color:#c3b5de;font-size:max(13px,calc(var(--u)*15));font-weight:500;white-space:nowrap}
 .mn-views button[aria-pressed=true] span{background:var(--px-btn-main);color:#fff;font-weight:600}
-.mn-months{right:calc(var(--x)*58);top:calc(var(--y)*14);display:flex;align-items:center;gap:4px}
+.mn-months{right:calc(var(--x)*30);top:calc(var(--y)*14);display:flex;align-items:center;gap:4px}
 .mn-months b{display:flex;flex-direction:column;align-items:center;font-weight:600;font-size:max(14px,calc(var(--u)*18));white-space:nowrap;line-height:1.25}
 .mn-months small{font-size:13px;font-weight:600;color:var(--fl-ink-night-2)}
 .wrap.app .tr .mn-months button{width:44px;min-width:44px;font-size:22px;color:#c9b2ff}
@@ -71,7 +71,7 @@
 .wrap.app .tr .mn .mn-nothing{text-align:center;font-size:max(13px,calc(var(--u)*17));color:var(--fl-ink-night-2)}
 
 .mn-days{--y:calc(100dvh / 459);--x:calc(100vw / 993);--u:min(100vw / 993,100dvh / 459);position:absolute;inset:0;z-index:8;background:radial-gradient(80% 90% at 60% 0,#33206c,#1a1038 55%,#120c24);display:flex;flex-direction:column;
-  padding:calc(var(--y)*14) max(calc(var(--x)*72),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(calc(var(--x)*72),env(safe-area-inset-left))}
+  padding:calc(var(--y)*14) max(calc(var(--x)*30),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(calc(var(--x)*30),env(safe-area-inset-left))}
 .mn-days-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
 .wrap.app .tr .mn-days h3{font-size:max(17px,calc(var(--u)*22));font-weight:600}
 .wrap.app .tr .mn-days .mn-close{min-width:64px;background:var(--px-btn-sub);color:#e6dcf7;font-weight:500}
