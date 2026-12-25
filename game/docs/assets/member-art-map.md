@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 286
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 284
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -148,9 +148,9 @@
 | TEAM | `src/ui/team-view.ts` | art/link-live/T0x.webp · vn-1221/T0x.png · portrait/T0x.webp | TEAM · 팔짱까지 |
 | TEAM 관계 | `src/ui/TeamRel.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | 동그라미 · 작은 칸 |
 | 일정과 보고(색이 차는 네 사람) | `src/ui/record/Plan.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| LINK 대화방 왼쪽 · 관계 오름 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | HOME · 가슴 |
-| LINK 단톡 사건 얼굴 네 칸 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
-| LINK 목록의 멤버 네 칸 | `src/ui/LinkFaces.tsx` | art/link-live/T0x.webp | 의상 · 허리 아래 |
+| LINK 대화방 왼쪽 · 관계 오름(고른 사진이 없을 때, DEC-360) | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | HOME · 가슴 |
+| LINK 단톡 사건 얼굴 네 칸(단톡 사진이 없을 때, DEC-360) | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
+| LINK 목록의 멤버 네 칸(고른 사진이 없을 때, DEC-360) | `src/ui/LinkFaces.tsx` | art/link-live/T0x.webp | 의상 · 허리 아래 |
 | 주간 빛 | `src/ui/week-lights.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 하루 손패 · 결과 | `src/ui/WorkSummary.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 결과 | `src/ui/WeekResult.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
@@ -171,6 +171,7 @@
 | TEAM 나란히 비교 | `src/ui/TeamStar.tsx` | vn-1221 · vn-v21(웃음) | HOME · 가슴 |
 | 결재 화면 값(대표) | `data/report-ui.json` | vn-v21/ceo — 대표는 안 바꿈 | 대화 · 가슴까지 |
 | 회의실 값(대표) | `data/meeting-room.json` | vn-1221/ceo.png — 대표는 안 바꿈 | 대화 · 가슴까지 |
+| 첫 방송 「한 번 더 보기」(표에 없는 멤버) | `src/ui/LastLook.tsx` | vn-1221/T0x.png | LINK 목록 · 얼굴 크게 |
 
 ## 장면 그림
 
@@ -315,12 +316,10 @@
 | ⬜ | `art/pulse/personal/J16-1.webp` | 남도하 · 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J20-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J21-1.webp` | 진태건 · 안준희 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/J22-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J23-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J26-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J27-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J28-1.webp` | 안준희 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/J29-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J30-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J31-1.webp` | 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/J32-1.webp` | 안준희 | data/personal-pulse.json |
