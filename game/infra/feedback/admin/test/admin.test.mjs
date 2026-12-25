@@ -70,7 +70,7 @@ test('reports, category, page counts, and authored paths use the same filters an
   assert.deepEqual(reportRoute('pulse','compare').trail,['PULSE','글 검수','단서 대조']);
   const a=await result(await get('/api/reports?node=home&category=layout&q=iPhone',f.env));
   assert.equal(a.total,1);assert.equal(a.pageCounts['weekly-grid'],1);
-  assert.deepEqual(a.items[0].route.trail,['HOME','주간표','칸별 편집']);
+  assert.deepEqual(a.items[0].route.trail,['HOME','주간표','예상 성적표 · 첫날 주간표']);
   const b=await result(await get('/api/reports?node=pulse-review',f.env));
   assert.equal(b.total,1);assert.equal(b.items[0].id,fixtureId(4));assert.equal(b.pageCounts['pulse-compare'],1);
   const c=await result(await get('/api/reports?node=link',f.env));
