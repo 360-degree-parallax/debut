@@ -23,6 +23,7 @@ import {isCare} from '../core/care';
 import {PxFace} from './pixel';
 import {DeskStay,canStay} from './DeskStay';
 import {previewWeek,evalAverage} from '../core/week-preview';
+import {withLead} from '../core/week-lead';
 import {forecast} from '../core/week-forecast';
 import {todayGoal,memberChips,evalClock} from '../core/today';
 import {points} from '../core/points';
@@ -123,7 +124,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
   const fillable=views.some(v=>open(v)&&v.empty>0);
   const fill=()=>{const r=recommendWeek(s,w,R,F);setError(r.error);if(r.filled){setPlaced(-2);put(r.next)}};
-  const preview=previewWeek(s,w,R,F);
+  const preview=previewWeek(s,w.lead?withLead(s,w,w.lead):w,R,F);
   const goal=todayGoal(s,R);
   const clock=evalClock(s,R,goal);
   const showSkill=goal.target!=null&&!goal.done;

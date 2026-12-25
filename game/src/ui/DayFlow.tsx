@@ -86,7 +86,7 @@ const firstSentence=(t='')=>{const f=t.trim().split(/(?<=[.!?])\s/)[0]??'';retur
 function artOfWeek(s:GameState,w:StudioState){
   const monday=w.week*7;
   return weekArt(Array.from({length:5},(_,d)=>{const job=(w.actual?.[d]??dayJobs(w,d))[0];
-    return job&&{task:job.task,approach:job.approach,shoot:shootDay(s,w,monday+d)}}),hasArt)
+    return job&&{task:job.task,approach:job.approach,shoot:shootDay(s,w,monday+d,R)}}),hasArt)
     .map(p=>p||'scene/portrait/practice-room.webp').concat('weekend/room.webp','weekend/room.webp'); // DEC-203
 }
 export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{s:GameState;run:Run;onPick:(id:string)=>void;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;

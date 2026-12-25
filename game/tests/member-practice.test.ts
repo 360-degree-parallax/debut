@@ -9,7 +9,7 @@ import {needsChoice} from '../src/core/week-auto';
 import {endDay,completeOrder} from '../src/core/day';
 import {serialize,deserialize} from '../src/core/save';
 import {tutPick} from '../src/core/tutscene';
-import {confirmMorning,morningOpen,setPair,setSolo} from '../src/core/morning-detail';
+import {confirmMorning,morningOpen,roomsOf,setPair,setSolo} from '../src/core/morning-detail';
 import {bundle,timetable} from '../src/core/week-grid';
 import {carryLine,choosePractice,keepWeek,morningNote,offerLine,palName,pickOffer,planned,practiceMoment,practiceMonday,practiceNight,recentPractice,recordPractice,targetOf,type PracticeDone,type Preset} from '../src/core/member-practice';
 import {weeklyAsks} from '../src/core/raising';
@@ -238,7 +238,7 @@ describe('성장 · 비용은 손으로 넣은 것과 같고, 옛 저장은 빈 
       delete b.memberPractice;
       const r=way==='pair'?assignBlock(b,draft(b,R),R,to.block,'duo',undefined,to.plan):assignBlock(b,draft(b,R),R,to.block,'practice',undefined,undefined,to.foci);
       b.studio=r.next;
-      for(const s of [a,b]){confirm(s);confirmMorning(s,R,way==='pair'?0:{am:'T01',pm:'T01'});toNight(s)} // 같은 곳에 가야 호흡도 같다(DEC-338 포토카드)
+      for(const s of [a,b]){confirm(s);const go=way==='pair'?roomsOf(s,draft(s,R),R)[0]!.ids.join('|'):'T01';expect(confirmMorning(s,R,{am:go,pm:go})).toBe('');toNight(s)} // 같은 곳에 가야 호흡도 같다(DEC-338 포토카드)
       expect(a.members,way).toEqual(b.members);
       expect(a.company).toEqual(b.company);
       expect(a.raising).toEqual(b.raising);

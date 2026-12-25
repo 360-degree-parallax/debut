@@ -93,7 +93,7 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
       <Scene L={L} list={list} whole={whole}/>
       <Strip s={s}/>
       <div class="md-top">{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
-      {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
+      {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
       {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
         choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
       <button type="button" class="md-go" data-morning-start onClick={start}>{T.start}</button>

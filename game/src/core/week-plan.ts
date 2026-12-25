@@ -1,3 +1,4 @@
+import {withLead} from './week-lead';
 import {weekRanges} from './week-growth';
 import {missionPending} from './mission-flow';
 import {modeOn, weekday} from './calendar';
@@ -90,9 +91,8 @@ const unchanged = (w:StudioState,v:StudioState,R:Rules) =>
 
 export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boolean}={}) {
   if(missionPending(w) || (s.studio && missionPending(s.studio)) || (!w.week&&!s.firstWeek08?.free) || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
-  const original=structuredClone(slots(w,R));
+  const next=structuredClone(w.lead?withLead(s,w,w.lead):w),original=structuredClone(slots(next,R));
   if(!Object.keys(original).length)return false;
-  const next=structuredClone(w);
   const weekdaysOnly=true;
   next.plan={weekdaysOnly,original,edits:[],excluded:{},completed:[],...(opts.daily?{daily:true}:{})};
   const count=10;

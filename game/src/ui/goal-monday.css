@@ -22,21 +22,38 @@
 .wrap.app .gm-card small{font-size:13.5px;font-weight:700;color:var(--fl-mint)}
 .wrap.app .gm-card b{font-size:clamp(17px,4.7cqh,23px);font-weight:800;line-height:1.25;word-break:keep-all}
 .wrap.app .gm-card span{font-size:clamp(14px,3.6cqh,16px);font-weight:500;line-height:1.4;color:#efe7ff;word-break:keep-all}
+.wrap.app .gm .gm-head .gm-sub{min-height:44px;padding:0 10px;border-bottom-color:#ffffff66;background:none;font-size:14.5px}
 .gm-plan{display:grid;gap:clamp(6px,1.8cqh,12px);min-width:0}
 .gm-plan ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.9cqw,10px);margin:0;padding:0;list-style:none}
-.gm-plan li{position:relative;display:flex;align-items:center;gap:7px;min-width:0;height:clamp(44px,12cqh,64px);padding:0 10px 0 0;border:1px solid #5b4a92;border-radius:var(--panel-r);background:#160e2ef2;overflow:hidden}
-.gm-plan li i{flex:none;align-self:stretch;width:clamp(34px,5.6cqw,72px);background-size:cover;background-position:50% 20%}
+.gm-plan li{position:relative;display:flex;align-items:center;gap:7px;min-width:0;height:clamp(46px,12cqh,64px);padding:0 6px 0 0;border:1px solid #5b4a92;border-radius:var(--panel-r);background:#160e2ef2;overflow:hidden}
+.gm-plan li i{flex:none;align-self:stretch;width:clamp(30px,calc(9cqw - 44px),72px);background-size:cover;background-position:50% 20%}
 .gm-plan li:not(:has(i)){padding-left:10px}
 .gm-plan li small{flex:none;font-size:13.5px;font-weight:700;color:#cfc3e6}
 .gm-plan li b{min-width:0;font-size:clamp(13.5px,1.9cqw,16px);font-weight:700;line-height:1.2;word-break:keep-all}
+.gm-plan li b span{display:block;white-space:nowrap}
 .gm-plan li.is-new{border-color:var(--fl-mint);background:#2a1d55}
 .gm-plan li.is-new b{color:var(--fl-mint)}
 .gm-plan li.is-fixed small::after{content:' 고정';font-weight:600}
+.gm-plan li.is-peak{border-color:var(--fl-pink)}
+.gm-plan li.is-peak b{color:var(--fl-pink)}
+.gm-lead{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.9cqw,10px)}
+.wrap.app .gm .gm-lead button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:clamp(44px,12cqh,64px);margin:0;padding:0 8px;border:1px solid #5b4a92;border-radius:var(--panel-r);background:#160e2ef2;box-shadow:none;color:#fff;font-family:inherit;text-align:left}
+.wrap.app .gm .gm-lead button[aria-checked=true]{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint)}
+.wrap.app .gm .gm-lead button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.gm-lead .wl-face{--s:34px;flex:none}
+.gm-lead span:not(.wl-face){display:grid;gap:1px;min-width:0;line-height:1.2;white-space:nowrap}
+.wrap.app .gm-lead b{font-size:15px;font-weight:700}
+.wrap.app .gm-lead small{font-size:13.5px;font-weight:600;color:var(--fl-mint)}
 .gm-foot{display:flex;align-items:center;gap:clamp(8px,1.4cqw,16px)}
-.gm-foot>p{flex:1;min-width:0;margin:0;font-size:14.5px;line-height:1.35;word-break:keep-all}
-.gm-foot>p span{color:#cfc3e6}
-.gm-foot>p b{font-weight:700}
-.gm-foot>p small{display:block;font-size:13.5px;color:#cfc3e6}
+.wrap.app .gm-nums{flex:1;min-width:0;display:flex;align-items:center;gap:clamp(12px,2cqw,26px);margin:0;padding:0;border:0;background:none}
+.gm-nums em{flex:none;width:5.2em;font-style:normal;font-size:14px;line-height:1.3;color:#cfc3e6;word-break:keep-all}
+.wrap.app .gm-nums p{flex:none;display:grid;gap:1px;margin:0;white-space:nowrap}
+.wrap.app .gm-nums small{font-size:13.5px;line-height:1.25;color:#cfc3e6}
+.wrap.app .gm-nums b{font-size:clamp(17px,2.2cqw,21px);font-weight:800;line-height:1.2;color:var(--fl-mint)}
+.wrap.app .gm-nums [data-tone=pink] b,.wrap.app .gm-card em[data-tone=pink]{color:var(--fl-pink)}
+.wrap.app .gm-nums [data-tone=cost] b{color:#fff}
+.wrap.app .gm-card small{display:flex;justify-content:space-between;align-self:stretch;gap:8px;color:#d5c9ea}
+.gm-card em{font-style:normal;font-weight:800;font-size:clamp(14px,3.6cqh,17px);color:var(--fl-mint)}
 .wrap.app .gm .gm-sub{flex:none;min-height:46px;margin:0;padding:0 14px;border:0;border-bottom:1px solid #8a6bd0;border-radius:0;background:#140c2a90;box-shadow:none;color:#efe7ff;font:600 15px var(--px-ui-font);white-space:nowrap}
 .wrap.app .wkd.gm .gm-go{flex:none;min-height:46px;min-width:clamp(150px,20cqw,230px);padding:0 18px;font-size:16px}
 .wrap.app .gm-foot .gm-error{flex:none;color:#ffb3b3;font-weight:700}

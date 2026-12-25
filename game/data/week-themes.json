@@ -1,10 +1,10 @@
 {
-  "_about": "월요일 목표 카드(주간 운영 개편). 목표 id = data/weekly-missions.json. line = 8 계열, title = 카드 제목, post = 데뷔 뒤 제목, done = 실제 달성 조건(core/weekly-missions.ts reached와 같은 뜻), why = 따로 내세울 사정이 없을 때의 까닭, route = 월~금 추천 활동 후보(앞부터 되는 것). 활동 id는 core/week-blocks.ts ACTS. ':보컬' 같은 종목은 vocal · dance · rap, '@n'은 챙길 멤버 순서, '*'는 목표가 요구하는 업무를 그대로 넣음.",
+  "_about": "월요일 목표 카드(주간 운영 개편). 목표 id = data/weekly-missions.json. line = 8 계열, title = 카드 제목, post = 데뷔 뒤 제목, done = 실제 달성 조건(core/weekly-missions.ts reached와 같은 뜻), why = 따로 내세울 사정이 없을 때의 까닭, route = 월~금 추천 활동 후보(앞부터 되는 것). 활동 id는 core/week-blocks.ts ACTS. ':보컬' 같은 종목은 vocal · dance · rap, '@n'은 챙길 멤버 순서, '*'는 목표가 요구하는 업무를 그대로 넣음. 'a+b'는 오전 a · 오후 b. alt = 첫 길로 달성할 수 없는 주의 다른 길.",
   "_todo": "title · done · why · reason · eve 문구는 초안. 문체 검수 전.",
   "status": "가안",
   "source": "2026-12-25 사용자 전달 「DEBUT 주간 운영 개편」 기획안",
   "goals": {
-    "group-video": {"line": "인지도", "title": "넷이 나오는 영상 찍기", "done": "수요일에 넷이 라이브 연습을 찍기", "why": "네 명이 한 화면에 나온 영상이 필요해요.", "art": "C03", "route": [["duo"], ["practice"], ["live"], ["joint"], ["letter"]]},
+    "group-video": {"line": "인지도", "title": "넷이 나오는 영상 찍기", "done": "수요일이나 금요일 오후에 넷이 라이브 연습을 찍기", "why": "네 명이 한 화면에 나온 영상이 필요해요.", "art": "C03", "route": [["practice+choreo"], ["practice+joint"], ["duo"], ["live+dorm"], ["joint+live"]], "alt": [["duo"], ["practice"], ["live"], ["joint"], ["letter"]]},
     "shoot": {"line": "인지도", "title": "단체 촬영 해내기", "done": "단체 촬영 한 번 마치기", "why": "네 명을 한 번에 보여 줄 자리예요.", "art": "A05", "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "camera": {"line": "인지도", "title": "우리 팀 알리기", "done": "숏폼 촬영 한 번 마치기", "why": "데뷔 전에도 숏폼으로 인기를 올릴 수 있어요.", "art": "C02", "route": [["camera"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "variety": {"line": "인지도", "title": "예능 순발력 키우기", "done": "예능 순발력 훈련 한 번 마치기", "why": "예능에 나가기 전에 말문을 틔워요.", "art": "C12", "route": [["*"], ["rec"], ["camera"], ["rec"], ["rec"]]},
@@ -12,7 +12,7 @@
     "escort": {"line": "관계", "title": "현장에 같이 가기", "done": "멤버 한 명의 현장에 동행하기", "why": "혼자 나가는 멤버 곁에 있어 줄 수 있어요.", "art": "A10", "route": [["escort"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "meeting": {"line": "사업", "title": "섭외 담당자 만나기", "done": "섭외 담당자와 미팅 마치기", "why": "다음 일정을 물어볼 수 있는 자리예요.", "art": "M10", "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "solo-show": {"line": "인지도", "title": "단독 예능 나가기", "done": "단독 예능 한 건 마치기", "why": "한 명을 오래 보여 줄 수 있는 방송이에요.", "art": "A13", "route": [["*"], ["rec"], ["rec"], ["fanlive", "letter"], ["rec"]]},
-    "rest": {"line": "건강", "title": "무리한 일정에서 회복하기", "post": "다음 활동을 위해 쉬어 가기", "done": "이틀은 넷이 숙소에서 쉬기", "why": "연습을 줄이고 체력을 채우는 주예요.", "art": "H04", "route": [["dorm"], ["rec"], ["rec"], ["dorm"], ["rec"]]},
+    "rest": {"line": "건강", "title": "무리한 일정에서 회복하기", "post": "다음 활동을 위해 쉬어 가기", "done": "이틀은 넷이 숙소에서 쉬기", "why": "연습을 줄이고 체력을 채우는 주예요.", "art": "H04", "route": [["dorm"], ["practice"], ["letter"], ["dorm"], ["joint+free"]], "alt": [["dorm"], ["rec"], ["rec"], ["dorm"], ["rec"]]},
     "listen": {"line": "관계", "title": "멤버들의 속마음 듣기", "done": "두 명의 이야기를 따로 듣기", "why": "한 명씩 따로 앉아 이야기할 시간을 내요.", "art": "H01", "route": [["talk@0"], ["rec"], ["rec"], ["talk@1"], ["rec"]]},
     "meal": {"line": "관계", "title": "둘과 밥 한 끼 하기", "done": "멤버 둘과 식사 자리 갖기", "why": "연습 이야기 말고 밥부터 먹어요.", "art": "H02", "route": [["rec"], ["meal"], ["rec"], ["rec"], ["rec"]]},
     "mediate": {"line": "관계", "title": "어색해진 둘 챙기기", "done": "갈등 중재 한 번 마치기", "why": "다툰 둘이 아직 말을 안 해요.", "art": "H07", "route": [["mediate"], ["rec"], ["rec"], ["rec"], ["rec"]]},
@@ -24,7 +24,7 @@
     "fan-talk": {"line": "팬덤", "title": "팬들과 가까워지기", "post": "기다리는 팬들에게 답하기", "done": "자체 콘텐츠나 라이브 방송 한 번 마치기", "why": "팬에게 직접 말을 거는 주예요.", "art": "C01", "route": [["fanlive", "letter"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "fan-stage": {"line": "팬덤", "title": "팬미팅 열기", "done": "팬미팅 한 번 마치기", "why": "팬을 직접 만날 수 있어요.", "art": "C11", "route": [["*"], ["rec"], ["rec"], ["live"], ["rec"]]},
     "speech": {"line": "팬덤", "title": "팬에게 건넬 말 연습하기", "done": "팬들에게 건넬 인사 연습하기", "why": "무대에서 할 말을 미리 맞춰 봐요.", "art": "S11", "route": [["*"], ["rec"], ["fanlive", "letter"], ["rec"], ["rec"]]},
-    "song": {"line": "제작", "title": "데뷔곡 완성하기", "done": "두 명이 보컬 연습한 뒤 넷이 맞추기", "why": "따로 부른 파트를 하나로 이어 봐요.", "art": "A01", "route": [["practice:vocal"], ["duo"], ["rec"], ["joint"], ["live"]]},
+    "song": {"line": "제작", "title": "데뷔곡 완성하기", "done": "두 명이 보컬 연습한 뒤 넷이 맞추기", "why": "따로 부른 파트를 하나로 이어 봐요.", "art": "A01", "route": [["joint+practice:vocal"], ["practice:vocal"], ["duo"], ["joint+dorm"], ["joint+live"]], "alt": [["practice:vocal"], ["duo"], ["rec"], ["joint"], ["live"]]},
     "rehearsal": {"line": "제작", "title": "고친 데뷔곡 맞춰 보기", "done": "수정안으로 리허설 마치기", "why": "고친 곡을 넷이 불러 볼 수 있어요.", "art": "T14", "route": [["rehearsal"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "concept": {"line": "제작", "title": "콘셉트 표정 찾기", "done": "콘셉트에 맞는 표정 연습하기", "why": "노래에 어울리는 얼굴을 정해 봐요.", "art": "T04", "route": [["*"], ["rec"], ["camera"], ["rec"], ["rec"]]},
     "practice": {"line": "팀워크", "title": "네 명의 무대 완성하기", "next": "네 명이 같이 해 보기", "done": "이틀은 넷이 라이브 연습하기", "why": "넷이 처음부터 끝까지 불러 봐요.", "art": "T11", "route": [["live"], ["duo"], ["rec"], ["live"], ["rec"]]},
@@ -46,10 +46,9 @@
     "again": "지난주에 다 못 한 목표예요."
   },
   "ui": {
-    "title": "이번 주엔 뭘 해 볼까요?", "week": "{n}주차", "clock": "{평가}까지 {n}일", "fixed": "{날} {일정}", "noFixed": "정해진 일정이 없어요",
-    "done": "달성 조건", "cost": "이번 주 예상 지출", "start": "이 목표로 시작", "change": "이 목표로 바꾸기", "direct": "직접 편성", "back": "취소", "more": "다른 이야기 1개", "less": "처음 세 가지",
+    "title": "이번 주엔 뭘 해 볼까요?", "week": "{n}주차", "clock": "{평가}까지 {n}일", "fixed": "{날} {일정}", "cost": "예상 지출", "start": "이 목표로 시작", "change": "이 목표로 바꾸기", "direct": "직접 편성", "back": "취소", "more": "다른 이야기 1개", "less": "처음 세 가지",
     "days": "추천 일정", "blank": "여유", "none": "이번 주에 할 수 있는 일정이 없어요",
-    "swap": "바꾸기", "sheet": "{날}요일 {칸}", "whole": "하루", "rec": "추천", "other": "다른 방법", "ease": "여유 두기", "all": "전체 활동", "close": "닫기", "wholeNote": "하루 내내 해요", "lesson": "이번 주 {n}번 남음",
+    "swap": "바꾸기", "gains": "이번 주에 오르는 것", "even": "넷이 고르게", "lead": "집중해서 키울 멤버", "leadOn": "{이름} 집중", "sheet": "{날}요일 {칸}", "whole": "하루", "rec": "추천", "other": "다른 방법", "ease": "여유 두기", "all": "전체 활동", "close": "닫기", "wholeNote": "하루 내내 해요", "lesson": "이번 주 {n}번 남음",
     "result": {"done": "달성", "part": "부분 진행", "none": "미진행"}, "nextTime": "다음 주에 이어서 할 수 있어요.",
     "tomorrow": "내일 {활동:으로/로} 바꿨어요", "later": "{날}요일 {활동:으로/로} 바꿨어요"
   },

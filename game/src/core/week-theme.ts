@@ -10,7 +10,8 @@ import {missions,reached} from './weekly-missions';
 import {assignBlock,actFor,actOf,blockView,halfViews,practiceFocus,BLOCKS,FOCUS_LABEL,FOCUS_SKILL,type Focus} from './week-blocks';
 import {dayStart} from './week-recommend';
 import {planWith,videoPairs,duoSplits,syncOf,type DuoPlan} from './duo-practice';
-import {bundle,dayJobs,replaceJob,timetable} from './week-grid';
+import {bundle,dayJobs,replaceJob,timetable,type Half} from './week-grid';
+import {withLead} from './week-lead';
 import {programsFor,lessonsUsed} from './hand';
 import {taskDef} from './tasks';
 import {board,scheduleName} from './week-ac';
@@ -28,7 +29,7 @@ export type Why='eval'|'pop'|'ask'|'pair'|'sync'|'offer'|'tired'|'follow'|'again
 export interface ThemeCard{id:string;/** 고른 순간의 제목 */title?:string;why:Why;vars?:Record<string,string>;/** 부탁한 멤버 · 짝의 연습 */ask?:{who:string;focus:Focus;with?:string};next?:true}
 /** 지난 주들의 결과(week-result.ts가 금요일에 한 번 적음) */
 export interface GoalLog{week:number;day:number;id:string;title:string;state:'done'|'part'|'none';line:string}
-interface Goal{line:string;title:string;post?:string;next?:string;done:string;why:string;art:string;route:string[][]}
+interface Goal{line:string;title:string;post?:string;next?:string;done:string;why:string;art:string;route:string[][];/** 첫 길로 달성할 수 없는 주(고정 일정 · 지친 멤버)의 다른 길 */alt?:string[][]}
 const GOALS=DATA.goals as Record<string,Goal>;
 export const goalOf=(id?:string):Goal|undefined=>id?GOALS[id]:undefined;
 const FOLLOW=DATA.follow as Record<string,string>;
@@ -68,7 +69,13 @@ function placeTask(s:GameState,w:StudioState,R:Rules,b:number,id:string):Built{
   return no;
 }
 /** 「활동:종목@순서」 하나를 그날에 넣어 봄 */
-export function placeToken(s:GameState,w:StudioState,R:Rules,b:number,token:string,opts:{id?:string;at?:GameState;focus?:Record<string,Focus>;duo?:DuoPlan;who?:string[];ask?:ThemeCard['ask']}={}):Built{
+export function placeToken(s:GameState,w:StudioState,R:Rules,b:number,token:string,opts:{id?:string;at?:GameState;focus?:Record<string,Focus>;duo?:DuoPlan;who?:string[];half?:Half;ask?:ThemeCard['ask']}={}):Built{
+  // 「오전+오후」: 반나절씩 차례로. 한쪽이라도 못 넣으면 그날 후보에서 뺀다
+  const [am,pm]=token.split('+');
+  if(pm){
+    const first=placeToken(s,w,R,b,am!,{...opts,half:'am'});
+    return first.error?first:placeToken(s,first.next,R,b,pm,{...opts,half:'pm',ask:undefined});
+  }
   const [,act='',f,n]=token.match(/^([a-z*]+)(?::([a-z]+))?(?:@(\d))?$/)??[],at=opts.at??s;
   if(act==='*')return placeTask(s,w,R,b,opts.id??'');
   const focus={...(opts.focus??practiceFocus(at,R))};
@@ -77,32 +84,39 @@ export function placeToken(s:GameState,w:StudioState,R:Rules,b:number,token:stri
   let duo=opts.duo;
   if(act==='duo'&&opts.ask)duo=planWith(at,R,opts.ask.who,opts.ask.focus,opts.ask.with)??duo;
   const who=opts.who??(act==='lesson'&&f?weakest(at,f as Focus,1):n!==undefined?[[...s.members].sort((a,b)=>a.state.stamina-b.state.stamina)[+n]?.id??''].filter(Boolean):undefined);
-  return assignBlock(s,w,R,b,act,undefined,duo,focus,who?.length?{who}:{});
+  return assignBlock(s,w,R,b,act,undefined,duo,focus,{...(who?.length?{who}:{}),...(opts.half?{half:opts.half}:{})});
 }
 /** 이 주간표를 그대로 마치면 목표가 달성되는가. 판정은 실제와 같은 reached에 맡긴다. */
-export function planReaches(id:string,w:StudioState,R:Rules):boolean{
+export const planReaches=(id:string,w:StudioState,R:Rules)=>planPeak(id,w,R)>=0;
+/** 이대로 마치면 목표가 이루어지는 날(월 = 0). 닿지 않으면 -1 */
+export function planPeak(id:string,w:StudioState,R:Rules):number{
   const m=missionById(id);
-  if(!m)return false;
+  if(!m)return -1;
+  if(reached(m,w))return Math.max(0,...w.receipts.map(r=>r.day%7));
   const receipts=[...w.receipts];
   for(let d=0;d<5;d++){
     const day=w.week*7+d;
     if(receipts.some(r=>r.day===day))continue;
-    for(const {job} of timetable(dayJobs(w,d),R))for(const j of bundle(job))
+    for(const {job,half} of timetable(dayJobs(w,d),R))for(const j of bundle(job))
       receipts.push({parallel:{},minutes:0,id:'plan',day,title:'',approach:j.approach,grade:'success',task:j.task,members:j.members,
-        note:id==='group-video'&&d===2&&j.task==='practice_group'?'네 명 합동 촬영 완료':'',...(j.duoSync?{duo:{with:j.duoSync.with,...(j.duoSync.video?{video:true as const}:{})}}:{})});
+        note:id==='group-video'&&(d===2||d===4&&half==='pm')&&j.task==='practice_group'?'네 명 합동 촬영 완료':'',...(j.duoSync?{duo:{with:j.duoSync.with,...(j.duoSync.video?{video:true as const}:{})}}:{})});
+    if(reached(m,{...w,receipts}))return d;
   }
-  return reached(m,{...w,receipts});
+  return -1;
 }
-export interface GoalPlan{next:StudioState;/** 이대로 마치면 달성되는가 */ok:boolean;days:{act:string;name:string;fixed:boolean;past:boolean}[]}
+export interface GoalPlan{next:StudioState;/** 이대로 마치면 달성되는가 */ok:boolean;/** 목표가 이루어지는 날 */peak:number;/** halves = 오전 · 오후가 다를 때 그 이름들 */days:{act:string;name:string;fixed:boolean;past:boolean;halves?:string[]}[]}
 export const planDays=(s:GameState,w:StudioState,R:Rules):GoalPlan['days']=>BLOCKS.map((_,b)=>{
   const v=blockView(s,w,R,b);
   // 반나절만 다른 날은 그날을 대표하는 일(각자 연습이 아닌 쪽)의 이름
-  const main=v.mixed?halfViews(s,w,R,b).find(h=>h.name&&h.act!=='practice'):undefined;
-  return {act:main?.act||v.act,name:main?.name||actOf(v.act)?.name||(v.job?scheduleName(v.job):''),fixed:v.fixed,past:v.past};
+  const rows=v.mixed?halfViews(s,w,R,b).filter(h=>h.name):[],main=rows.find(h=>h.act!=='practice');
+  return {act:main?.act||v.act,name:main?.name||actOf(v.act)?.name||(v.job?scheduleName(v.job):''),fixed:v.fixed,past:v.past,...(rows.length>1?{halves:rows.map(h=>h.name)}:{})};
 });
 /** 이 목표로 시작했을 때의 월~금. 고정된 칸은 그대로 두고, 체력이 낮은 날은 쉰다. 저장을 바꾸지 않는다. */
 export function goalPlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'|'ask'>):GoalPlan{
-  const g=goalOf(c.id);
+  const g=goalOf(c.id),plan=routePlan(s,w,R,F,c,g?.route);
+  return plan.ok||!g?.alt?plan:routePlan(s,w,R,F,c,g.alt);
+}
+function routePlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'|'ask'>,g?:string[][]):GoalPlan{
   let next=structuredClone(w),asked=!c.ask,filmed=false;
   if(g)BLOCKS.forEach((_,b)=>{
     const v=blockView(s,next,R,b);
@@ -110,10 +124,10 @@ export function goalPlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCar
     const {at,focus,duo}=dayStart(s,next,R,F,b);
     const low=at.members.some(m=>m.state.stamina<R.studio.lowStamina);
     // 목표에 필요한 날만 바꾸고, 나머지(rec)는 지금 추천(week-recommend) 그대로. 레슨은 잔고가 낮아지지 않을 때만
-    const own=(g.route[b]??[]).filter(x=>!x.startsWith('lesson')||s.company.balance-lessonSpend(next,R)-R.support.lesson.cost>=LOW(R)),free=own[0]==='rec';
+    const own=(g[b]??[]).filter(x=>!x.startsWith('lesson')||s.company.balance-lessonSpend(next,R)-R.support.lesson.cost>=LOW(R)),free=own[0]==='rec';
     const day=[R.weekDaily.recommend[b]??'practice'],want=free?day:own,spare=free?[]:day;
     // 듀엣 영상이 열려 있으면 자체 콘텐츠 자리에
-    const list=low&&!want.some(x=>/^(dorm|talk|meal|mediate|\*)/.test(x))?['dorm','practice']
+    const list=low&&!want.some(x=>/^(dorm|talk|meal|mediate|\*)|\+live$/.test(x))?['dorm','practice']
       :[...(!filmed&&videoPairs(at).length&&free?['duovideo']:[]),...want,...spare,'practice','dorm'];
     for(const token of list){
       const ask=!asked&&(c.ask!.with?token==='duo':token.startsWith('practice'))?c.ask:undefined;
@@ -123,7 +137,8 @@ export function goalPlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCar
       break;
     }
   });
-  return {next,ok:!!g&&asked&&planReaches(c.id,next,R),days:planDays(s,next,R)};
+  const peak=planPeak(c.id,next,R);
+  return {next,ok:!!g&&asked&&peak>=0,peak,days:planDays(s,next,R)};
 }
 const LOW=(R:Rules)=>R.hand.view?.lowBalance??1_000_000;
 /** 이번 주 예정 레슨비(월요일에는 보여 주기만 하고 받지 않는다) */
@@ -198,7 +213,7 @@ export function prepareThemes(s:GameState,R:Rules,F:Rec):void{
 export const themesOpen=(s:GameState,w:StudioState)=>!!w.mission?.cards?.length&&(!w.mission.selected||!!w.mission.editing)&&!w.plan&&!w.receipts.length&&
   s.day%7===0&&s.phase==='morning'&&!w.mission.intro;
 /** 목표를 정하고 추천 일정을 채운다. go면 이어서 한 주를 확정한다(이야기가 붙은 목표는 이야기를 본 뒤 goTheme). */
-export function startTheme(s:GameState,R:Rules,F:Rec,id:string,go:boolean):string{
+export function startTheme(s:GameState,R:Rules,F:Rec,id:string,go:boolean,lead?:string):string{
   const w=draft(s,R),c=w.mission?.cards?.find(x=>x.id===id);
   if(!c||!themesOpen(s,w))return '일정이 바뀌었어요. 다시 확인해 주세요.';
   const plan=goalPlan(s,w,R,F,c);
@@ -206,7 +221,7 @@ export function startTheme(s:GameState,R:Rules,F:Rec,id:string,go:boolean):strin
   if(!chooseMission(s,id,R))return THEME_TEXT.none;
   const x=draft(s,R);
   x.jobs=plan.next.jobs;x.calendar=plan.next.calendar;x.afternoons=plan.next.afternoons;
-  s.studio=x;
+  s.studio=withLead(s,x,lead);
   if(c.ask?.with)choosePair(s,x);
   else if(c.ask)BLOCKS.some((_,b)=>{choosePractice(s,x,b);return !!s.memberPractice?.offer?.choice});
   if(go)x.mission!.go=true;

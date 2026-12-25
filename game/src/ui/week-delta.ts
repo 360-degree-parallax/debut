@@ -44,3 +44,14 @@ export function headline(d:Delta,cat:number):Headline|null{
   const t=topSkill(d);
   return t?{label:SKILL_LABEL[t.k],value:signed(t.by),tone:'mint'}:stamina;
 }
+
+/** 한 주에 오르는 것(월요일 목표 카드 · 아래 줄): 그 목표가 노리는 값을 맨 앞에, 나머지 능력은 큰 셋을 늘 같은 차례로. 오르지 않는 것은 빼고 센다 */
+export function weekGains(d:Delta,goal:{line:string},id:string):Headline[]{
+  const n=Math.max(1,d.after.members.length),pop=popGain(d),fan=fandomGain(d);
+  const skills=SKILLS.map(k=>({k,by:Math.round(d.after.members.reduce((a,_,i)=>a+memberGain(d,i,k),0)/n)})).filter(x=>x.by>0)
+    .sort((a,b)=>Number(b.k===id)-Number(a.k===id)||b.by-a.by).slice(0,3).sort((a,b)=>Number(b.k===id)-Number(a.k===id)||SKILLS.indexOf(a.k)-SKILLS.indexOf(b.k)).map((x):Headline=>({label:SKILL_LABEL[x.k],value:signed(x.by),tone:'mint'}));
+  const crowd=[...(pop>0?[{label:'인기',value:signed(pop),tone:'pink'} as Headline]:[]),...(fan>0?[{label:'팬덤',value:signed(fan),tone:'pink'} as Headline]:[])];
+  if(goal.line==='팬덤')crowd.reverse();
+  const st=staminaGain(d),rest:Headline[]=goal.line==='건강'&&st>0?[{label:'체력',value:signed(st),tone:'mint'}]:[];
+  return [...rest,...(['인지도','사업','팬덤'].includes(goal.line)?[...crowd,...skills]:[...skills,...crowd])];
+}

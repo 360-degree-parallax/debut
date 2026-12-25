@@ -67,6 +67,7 @@ export type StudioState = {
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   stories?:import("./studio-events").Entry[];
   moments?:{day:number;index:number}[];
+  /** 이번 주에 집중해서 키울 한 사람(week-lead.ts). 없으면 넷이 고르게 */ lead?:string;
   mission?:MissionWeek; priorSlate?:string[]; seenRequests?:number[];
   groupOnly?:boolean; week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];
   duties:Record<string,Mode>; receipts:Receipt[]; archive:string[]; started?:number; requests?:Request[];

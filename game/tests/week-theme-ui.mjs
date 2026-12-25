@@ -79,6 +79,7 @@ try {
     const out = {};
     out.week2 = serialize(monday(7));
     out.monday = serialize(monday(21));
+    const g = monday(21); g.studio.mission.cards = ['group-video', 'song', 'rest'].map((id) => ({ id, why: 'plain', title: themeTitle(g, id) })); out.goals = serialize(g);
     const s = begin(monday(21), 'joint'); s.company.balance = 5_000_000;
     out.morning = serialize(s);
     const l = structuredClone(s); const e = swapToday(l, R, 'lesson'); if (e) throw new Error(e);
@@ -105,10 +106,11 @@ try {
       const r = box(e);
       if (r.width / k < 43.5 || r.height / k < 43.5) out.push(`작음 ${name(e)} ${(r.width / k).toFixed(0)}×${(r.height / k).toFixed(0)}`);
       if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('밖 ' + name(e));
-      for (const f of buttons) if (e !== f && !e.matches('.md-visit') && !f.matches('.md-visit') && !e.contains(f) && !f.contains(e) && e.compareDocumentPosition(f) & 4) {
+      for (const f of buttons) if (e !== f && !e.contains(f) && !f.contains(e) && e.compareDocumentPosition(f) & 4) {
         const q = box(f); if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push(`겹침 ${name(e)} / ${name(f)}`);
       }
     }
+    for (const n of root.querySelectorAll('.gm-nums p,.gm-head p,.gm-head h2')) for (const e of buttons) { const a = box(n), b = box(e); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push(`글 위 단추 ${name(n)} / ${name(e)}`); }
     for (const e of root.querySelectorAll('p,b,small,span,h2,li')) {
       if (!e.offsetParent || !e.textContent.trim()) continue;
       const c = getComputedStyle(e);
@@ -154,11 +156,20 @@ try {
     await p.locator('.gm-card').nth(1).click(); const b = await read(); await shot('03-monday-b', '.gm');
     assert.notEqual(a, b, '목표를 바꿔도 일정이 같음');
     assert.ok(await p.locator('.gm-plan li.is-new').count(), '바뀐 칸 표시 없음');
+    // 능력치 숫자와 집중해서 키울 사람은 월요일에 정한다. 고른 사람이 바뀌면 수도 바뀌고, 그대로 확정된다
+    p = await open('goals'); await p.locator('.gm').waitFor();
+    assert.equal(await p.locator('.gm-card em').count(), 3); assert.equal(await p.locator('.gm-plan li.is-peak').count(), 1);
+    const nums = () => p.locator('.gm-nums b').allInnerTexts(), even = await nums(); assert.ok(even.length >= 2); await shot('03b-goals', '.gm');
+    await p.locator('[data-lead-open]').click(); assert.equal(await p.locator('[data-lead]').count(), 5); await shot('03c-lead', '.gm');
+    await p.locator('[data-lead=T02]').click(); assert.notDeepEqual(await nums(), even, '집중할 사람을 골라도 수가 같음'); await shot('03d-lead-on', '.gm');
+    for (const n of [1, 2]) { await p.locator('.gm-card').nth(n).click(); await shot('03e-goal-' + n, '.gm'); }
+    await p.locator('.gm-card').first().click(); await p.locator('[data-start]').click(); await p.locator('.gm').waitFor({ state: 'detached' });
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('debut-save')).studio?.lead ?? JSON.parse(localStorage.getItem('debut-save')).state?.studio?.lead), 'T02');
     p = await open('morning'); await p.locator('[data-morning]').waitFor(); await shot('04-morning', '[data-morning]');
     await p.locator('[data-swap-open]').first().click(); await p.locator('.ms-sheet').waitFor(); await shot('05-morning-swap', '.ms-sheet');
     const n = await p.locator('.ms-card').count(); assert.ok(n >= 2 && n <= 3);
     await p.locator('[data-swap-all]').click(); await p.locator('.wkd-pick').waitFor(); await shot('06-morning-all');
-    p = await open('lesson'); await p.locator('[data-pupil]').first().waitFor(); await shot('07-morning-lesson', '[data-morning]');
+    p = await open('lesson'); await p.locator('[data-swap-open]').first().click(); await p.locator('[data-pupil]').first().waitFor(); await shot('07-morning-lesson', '.ms-sheet');
     const other = p.locator('[data-pupil][aria-checked=false]').first(), who = await other.getAttribute('data-pupil');
     await other.click(); assert.equal(await p.locator('[data-pupil][aria-checked=true]').getAttribute('data-pupil'), who);
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');
@@ -169,7 +180,7 @@ try {
       await p.locator(`[data-eve=${to}]`).click(); await p.locator('[data-eve-to]').waitFor(); await shot('11-night-' + to, '.ev-sheet');
       assert.equal(await p.locator('[data-eve]').count(), 0, '두 번 답할 수 있음');
     }
-    for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('[data-promise]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
+    for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
     p = await open('friday'); await p.locator('.df-go').waitFor(); await shot('13-friday');
     p = await open('lights'); await p.locator('[data-week-result]').waitFor();
     assert.match(await p.locator('[data-week-result]').innerText(), /둘의 박자 맞추기\s*달성/); await shot('14-friday-result', '.fb');

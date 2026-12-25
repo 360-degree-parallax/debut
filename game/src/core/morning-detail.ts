@@ -12,6 +12,7 @@ import {duoActOf} from './duo-practice';
 import {deskNow,keepToday} from './week-plan';
 import {isCare,isDesk,managerAway} from './care';
 import {approachOpen,taskDef,taskMinutes} from './tasks';
+import {patchJob as patch,soloHalf} from './week-lead';
 import {previewToday} from './week-preview';
 import {gain} from './points';
 import {cardVisits,dayCards,defaultPicks,hearCards,settleVisit,type Axis,type HalfCards,type Picks} from './morning-card';
@@ -40,11 +41,6 @@ export function morningOpen(s:GameState,R:Rules):boolean{
 }
 const FOCUS_OF:Record<string,Focus>={vocal:'vocal',dance:'dance',rap:'rap',charm:'charm',allure:'charm'};
 const jobOn=(w:StudioState,R:Rules,half:Half)=>timetable(w.jobs,R).find(r=>r.half===half)?.job;
-const solos=(s:GameState,j:Job)=>{
-  const parts=bundle(j);
-  return !j.card&&!duoActOf(j)&&parts.filter(x=>!isDesk(x)).length===s.members.length&&
-    parts.every(x=>isDesk(x)||x.task==='train_solo'&&!x.duoSync&&!x.ending&&x.approach in FOCUS_OF);
-};
 function kindOf(s:GameState,j?:Job):DetailKind{
   if(!j)return 'none';
   if(j.company)return 'company';
@@ -52,7 +48,7 @@ function kindOf(s:GameState,j?:Job):DetailKind{
   if(j.task.startsWith('rest_')||j.task==='sched_rest'||j.task==='care_dinner')return 'rest';
   if(duoActOf(j)==='duo')return 'duo';
   if(j.task==='lesson_ext'&&FOCUS_OF[j.approach])return 'lesson';
-  if(solos(s,j))return 'solo';
+  if(soloHalf(s,j))return 'solo';
   return /^(train_team4|train_drill|practice_|song_|train_open)/.test(j.task)?'team':'content';
 }
 export function halfDetail(s:GameState,w:StudioState,R:Rules,half:Half):HalfDetail{
@@ -89,10 +85,6 @@ function change(s:GameState,R:Rules,halves:Half[],f:(j:Job,half:Half)=>Job|null)
   keepToday(s,w,next,R);
   return '';
 }
-const patch=(j:Job,f:(x:Job)=>Job):Job=>{
-  const {alongside,...main}=j;
-  return {...f(main as Job),...(alongside?{alongside:alongside.map(x=>isDesk(x as Job)?x:f(x as Job))}:{})} as Job;
-};
 /** 개인 연습 반나절. lead 없음 = 넷이 고르게. foci를 주지 않으면 추천 종목으로 */
 export function soloWith(job:Job,base:Job,lead:string|null,foci?:Record<string,Focus>):Job{
   const rec=Object.fromEntries(bundle(base).map(x=>[x.members[0],x.approach]));
