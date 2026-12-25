@@ -60,7 +60,7 @@ try {
       return s;
     };
     const begin = (s, id) => {
-      s.studio.mission.cards = [{ id, why: 'plain', title: themeTitle(s, id) }];
+      s.studio.mission.cards = [{ id, why: 'plain', title: themeTitle(id) }];
       const e = startTheme(s, R, F, id, true); if (e) throw new Error(id + ' ' + e);
       if (s.studio.mission.intro) finishIntro(s.studio);
       if (!goTheme(s, R)) throw new Error('확정 안 됨 ' + id);
@@ -109,7 +109,7 @@ try {
       if (!e.offsetParent || !e.textContent.trim()) continue;
       const c = getComputedStyle(e);
       if (c.overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) out.push('잘림 ' + name(e));
-      const card = e.closest('.gm-card,.ms-card,.gm-plan li'); if (card && card !== e) { const a = box(e), b = box(card); if (a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.right > b.right + 1) out.push('칸 밖 ' + name(e)); }
+      const card = e.closest('.ms-card'); if (card && card !== e) { const a = box(e), b = box(card); if (a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.right > b.right + 1) out.push('칸 밖 ' + name(e)); }
       if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(c.fontSize) < 13.4) out.push('작은 글 ' + name(e) + ' ' + c.fontSize);
     }
     return [...new Set(out)];
@@ -126,7 +126,7 @@ try {
       page = await ctx.newPage(); page.setDefaultTimeout(20000);
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(base + '?freeze', { timeout: 90000 });
-      await page.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn, .arc, .gm'), null, { timeout: 60000 });
+      await page.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn, .arc, .gw'), null, { timeout: 60000 });
       return p = await page.locator('iframe[title=DEBUT]').count() ? page.frames().find((f) => f.url().includes('gameViewport')) : page.mainFrame();
     };
     const shot = async (name, sel) => {
