@@ -574,6 +574,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.wb-overview').waitFor();
   }
   if(halves!==10) errs.push('첫 주 평일 10칸 편성 불가 ' + halves);
+  // 확정하기 전 월요일은 HOME이 곧 주간표라, 전체 메뉴는 ☰ 「예상 성적표」 화면에서 연다(전에는 칸별 편집).
+  await page.locator('.wb-overview .wkd-menu summary').click();
+  await page.locator('.wb-overview .wb-report').click();
+  await page.locator('.wg').first().waitFor();
+  await rec('첫 주 예상 성적표');
   await homeBack(page);
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {

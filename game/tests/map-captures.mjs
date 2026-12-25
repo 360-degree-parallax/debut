@@ -146,7 +146,7 @@ try {
   // ── HOME · 주간표 ──
   await start('day');
   await attempt('home', () => shot('home'));
-  await attempt('weekly-blocks', async () => { await button('주간표'); await shot('weekly-blocks'); });
+  await attempt('weekly-blocks', async () => { if (!(await p.locator('.wb-overview').isVisible())) await button('주간표'); await shot('weekly-blocks'); }); // 확정 전 월요일은 HOME이 곧 주간표
   await attempt('weekly-activity', async () => { await p.locator('.wb-card.week-art.is-empty').first().click(); await shot('weekly-activity'); await p.locator('.wb-back').click(); });
   await attempt('weekly-grid', async () => { await p.locator('.wkd-menu summary').click(); await p.locator('.wb-report').click(); await shot('weekly-grid'); });
 
