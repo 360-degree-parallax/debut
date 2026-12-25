@@ -2,6 +2,7 @@ import {useRef,useState} from 'preact/hooks';
 import {memberColor} from './vn-logic';
 import type {GameState} from '../core/model';
 import {checkProduction, setPartShares, type AlbumTrack} from '../core/album-producing';
+import {useSpots} from './TrackSpots';
 import type {CostumeProduct} from '../core/costumes';
 import {R} from '../game';
 
@@ -52,6 +53,8 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
   const [id,select]=useState('');
   const [draft,change]=useState<Record<string,string>>({});
   const [notice,say]=useState('');
+  const [picked,pickTrack]=useState('t1');
+  const spots=useSpots(s,run,comeback,picked);
   const p=s.producing?.[String(comeback)];
   if(!p) return null;
   const locked=p.locked || s.day>=comeback;
@@ -70,13 +73,16 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
   });
   return <div class="tm-release-block rd-parts"><h3>곡별 파트</h3>
     {p.tracks.map((t,i)=><div key={t.id} class="rd-track">
-      <div class="rd-row"><b>{trackName(t,i)}</b>
+      <div class="rd-row"><button type="button" class="as-name" data-track={t.id} aria-pressed={t.id===picked} disabled={!!track}
+        onClick={()=>{pickTrack(t.id);spots.reset();say('')}}><b>{trackName(t,i)}</b></button>
         {!locked&&!track&&<button type="button" aria-label={trackName(t,i)+' 파트 편집'} onClick={()=>{
           change(Object.fromEntries(Object.entries(t.parts).map(([k,n])=>[k,String(n)])));
+          if(t.id!==picked){pickTrack(t.id);spots.reset()}
           select(t.id);say('');onEdit(true);
         }}>파트 편집</button>}
       </div>
-      {t!==track?<Shares s={s} track={t}/>:<>
+      {t.id===picked&&spots.view}
+      {t.id===picked&&spots.open?null:t!==track?<Shares s={s} track={t}/>:<>
         <p>멤버별 최소 {rules.minShare}% · 센터 최소 {rules.centerMinShare}%</p>
         <Blocks s={s} center={t.center} draft={draft} change={change}/>
         <div class="rd-row"><strong aria-live="polite">합계 {total}% / {rules.partTotal}%</strong>
