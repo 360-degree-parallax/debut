@@ -34,6 +34,9 @@ export interface LineupProps {
   submit: (r: LineupResult) => void;
   attrs: Record<string, string>;
   kind: string;
+  /** 확정 버튼 위에 두는 것(#378 칩) · 화면 전체를 덮는 시트 */
+  aside?: ComponentChildren;
+  sheet?: ComponentChildren;
 }
 
 const SONG_KEYS: Song[] = ['firstVerse', 'ending', 'extra'];
@@ -194,6 +197,7 @@ export function Lineup(p: LineupProps) {
       <div class="ln-end">
         {p.note && <p class="ln-note">{mode === 'center' && !redo ? '' : p.note}</p>}
         {(p.err || missing.length > 0) && <p class={'ln-miss' + (p.err ? ' err' : '')} role={p.err ? 'alert' : 'status'}>{p.err ?? `아직 정할 것: ${missing.join(' · ')}`}</p>}
+        {p.aside}
         <button type="button" class="m-go ln-ok" disabled={!ready}
           onClick={() => p.submit({ leader, center, parts, redo, song: { firstVerse: song ? songVal('firstVerse') : null, ending: song ? songVal('ending') : null, extra: song?.needsExtra ? songVal('extra') : null } })}>{p.ok}</button>
       </div>
@@ -209,6 +213,7 @@ export function Lineup(p: LineupProps) {
           ))}
         </div>
       )}
+      {p.sheet}
     </Stage>
   );
 }

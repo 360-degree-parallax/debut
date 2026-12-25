@@ -1,3 +1,4 @@
+import { validAim } from './album-aim';
 import { startProduction } from './album-producing';
 import { startTeaserPlan } from './teaser-plan';
 import { bSideCandidates } from './member-work';
@@ -266,7 +267,8 @@ export function pickTitle(st: GameState, title: TitleId, R: Rules): string | nul
   const tired = (band === 'low' ? C.lowFitStamina : 0) + c.stamina;
   if (tired) for (const m of st.members) deltas.push({ kind: 'state', member: m.id, stat: 'stamina', by: -tired });
   apply(st, `team:title:${mt.comeback}`, deltas, R);
-  t.plans.push({ ...(album?{album:{...album}}:{}), comeback: mt.comeback, day: st.day, concept: c.id, title, fit, repeat, wanted: wantedBy.length > 0, how: mt.how ?? 'ceo', ...(budget ? { budget } : {}) });
+  const aim = validAim(st, mt.aim);
+  t.plans.push({ ...(aim ? { aim } : {}), ...(album?{album:{...album}}:{}), comeback: mt.comeback, day: st.day, concept: c.id, title, fit, repeat, wanted: wantedBy.length > 0, how: mt.how ?? 'ceo', ...(budget ? { budget } : {}) });
   if (t.plans.length > 8) t.plans.splice(0, t.plans.length - 8);
   mt.title = title;
   startProduction(st, mt.comeback, R);

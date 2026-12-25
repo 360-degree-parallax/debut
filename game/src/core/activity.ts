@@ -27,6 +27,7 @@ import { addSignal, feedOpen } from './feed';
 import { finishShowDay, openShow, roundParts, winReward, type EndingPick, type ShowDay, type ShowKind } from './stage-day';
 import { recordAlbum, registerRelease } from './album-shelf';
 import { publishTeasers } from './feed';
+import { settleLine } from './album-aim';
 import { lockReleased } from './album-producing';
 import { canRelinkComeback, relinkComeback } from './teaser-plan';
 import { centerId, conceptEffect, conceptReview, planFor, stageCore } from './team';
@@ -97,6 +98,8 @@ export interface CycleRecord {
   /** 「이번 콘셉트 평」(DEC-095, 콘셉트를 정한 순환만) */
   albumPlan?: import('./album-board').Album;
   concept?: { name: string; title: string; text: string };
+  /** #378 보여 주려던 장면과 영상 티저에 나간 장면 한 줄(결산 때 한 번 적음) */
+  aimLine?: string;
 }
 export interface AwardResult {
   year: number; day: number; award: string; prize: string | null; seen: boolean;
@@ -659,6 +662,8 @@ function settleCycle(st: GameState, a: ActivityState, R: Rules, F: Fixture): Cyc
   const albumPlan=planFor(st,a.comeback)?.album;
   if(albumPlan)rec.albumPlan={...albumPlan};
   budgetResult(st, a, rec, R); // DEC-129 ② 결재받은 큰 지출의 결과 → 대표 신임
+  const aimLine = settleLine(st, a.comeback!, a.production);
+  if (aimLine) rec.aimLine = aimLine;
   a.records.push(rec);
   recordAlbum(st, rec, R); // 24 앨범 컬렉션: 결산 성적 갱신(기록만, 다른 값은 바뀌지 않음)
   if (a.records.length > 8) a.records.splice(0, a.records.length - 8);
