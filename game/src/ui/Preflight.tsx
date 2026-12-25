@@ -64,8 +64,8 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
             })}
           </div>
         </section>
-        <section class="pf-checks" aria-label="실행 전 확인">
-          <div class="pf-panel-head">실행 전 확인</div>
+        <section class="pf-checks" aria-label="시작 전 확인">
+          <div class="pf-panel-head">시작 전 확인</div>
           <div class="pf-totals">
             <div>예상 지출<b>{plan.cost?money(plan.cost):'0원'}</b></div>
           </div>
@@ -74,10 +74,10 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
               {plan.off&&<FaceCrop id={plan.off} size={24} round/>}
               <span>{plan.off?short(plan.off)+josa(short(plan.off),'은/는')+' 오늘 휴가예요':plan.reason}<small>{plan.off?half+' 연습 멤버를 바꿔 주세요.':half+' 일정을 확인해 주세요.'}</small></span>›</button>:
               plan.low.map(m=><button key={m.id} class="pf-warn" onClick={()=>show(m.id)}><FaceCrop id={m.id} size={24} round/><span>{short(m.id)}의 체력이 낮아요<small>체력 {Math.round(s.members.find(x=>x.id===m.id)!.state.stamina)}　·　멤버 수첩</small></span>›</button>)}
-            {!blocked&&plan.repeat&&<p class="pf-warn-text">같은 연습이 이어져서 평소보다 덜 늘어요.</p>}
+            {!blocked&&plan.repeat&&<p class="pf-warn-text">같은 연습을 이어 하면 실력이 평소보다 적게 늘어요.</p>}
             {week?.warnings.map((a,i)=><button key={i} type="button" class="pf-warn pf-week-warn" onClick={()=>edit(a)}><span>{a.text}</span>›</button>)}
             {week&&<section class="pf-week-forecast">
-              <div><strong>이번 주 남은 편성</strong><span>{week.objective}</span></div>
+              <div><strong>이번 주 남은 일정</strong><span>{week.objective}</span></div>
               <dl><dt>예정 지출</dt><dd>{week.cost.toLocaleString('ko-KR')}원</dd>
                 <dt>지출 후 잔고</dt><dd>{week.balance.toLocaleString('ko-KR')}원</dd></dl>
               <small>등록한 평일 업무 기준 · 변동 수입 제외</small>

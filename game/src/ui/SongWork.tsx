@@ -4,8 +4,9 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import bgmList from 'virtual:bgm';
-import { Stage, W, low, top } from './meet/Stage';
-import { Split, Wave, type Side } from './meet/Split';
+import { ROOM, Stage, W, art } from './meet/Stage';
+import { Wave } from './meet/Split';
+import { Posters, type PosterSide } from './meet/Poster';
 import { Lineup } from './meet/Lineup';
 import { TakeScreen } from './road/Take';
 import { songView, SONG_TEXT as T, type SongDef, type SongView } from '../core/song';
@@ -43,9 +44,13 @@ function talkLines(s: GameState, d: SongDef): { lines: VnLine[]; cast: VnCast[] 
   return { lines, cast };
 }
 
-/** 사선으로 나눈 두 곡(시안 YA1x): 누르거나 밀어 고름. 소리 파일이 있을 때만 재생 버튼. */
-function SongSplit({ sides, audio, once, go, onGo, kind, step, label }: {
-  sides: (Side & { more: ComponentChildren })[]; audio?: (string | null | undefined)[]; once?: string; go: (i: number) => string; onGo: (i: number) => void; kind: string; step: string; label: string;
+/** 포스터에 그릴 사람 · 색(data/meeting-room.json art.poster). 편곡의 원안 · 수정안은 그 곡의 사람. */
+const POSTER = ROOM.art.poster as Record<string, { who?: string[]; bg: string }>;
+const whoOf = (s: GameState, song: string) => POSTER[song]?.who ?? s.members.map((m) => m.id);
+
+/** 무대 위 포스터 두 장(DEC-294): 누르거나 밀어 고름. 소리 파일이 있을 때만 재생 버튼. */
+function SongPosters({ sides, audio, once, go, onGo, kind, step, label }: {
+  sides: (PosterSide & { big: ComponentChildren; more: ComponentChildren })[]; audio?: (string | null | undefined)[]; once?: string; go: (i: number) => string; onGo: (i: number) => void; kind: string; step: string; label: string;
 }) {
   const [on, set] = useState(0);
   const [asking, setAsking] = useState(false);
@@ -63,14 +68,16 @@ function SongSplit({ sides, audio, once, go, onGo, kind, step, label }: {
     setPlaying(true);
   };
   return (
-    <Stage label={label} kind={kind} attrs={{ 'data-step': step }} full={<>
-      <Split on={on} pick={(i) => { stop(); setOpen(false); set(i); }} sides={sides.map((x, i) => ({ ...x, big: <>{x.big}
+    <Stage room label={label} kind={kind} attrs={{ 'data-step': step }} bg={`linear-gradient(0deg, #120c24 8%, #120c2400 60%), linear-gradient(#22144ae6, #180f36b8), ${art(ROOM.art.stage)} 50% 34% / cover`}>
+      <Posters sides={sides} on={on} pick={(i) => { stop(); setOpen(false); set(i); }} />
+      <div class="mr-panel" data-on={sides[on]!.id}>
+        <div class="po-text">{sides[on]!.big}</div>
+        <span class="sp-sound">{file && <button type="button" class="sp-play" aria-label={W.listen} onClick={toggle}>{playing ? '■' : '▶'}</button>}<Wave n={34} seed={1.3 + on * .9} playing={playing} /></span>
         <span class="sp-more"><button type="button" class="m-chip" data-more aria-expanded={open} onClick={() => setOpen(!open)}>{W.more}</button></span>
-        <span class="sp-sound">{file && <button type="button" class="sp-play" aria-label={W.listen} onClick={toggle}>{playing ? '■' : '▶'}</button>}<Wave seed={1.3 + i * .9} playing={playing} /></span></> }))} />
-    </>}>
-      {open && <div class="sp-detail" style={top(500, 20, 462)} data-detail>
+        <button type="button" class="m-go song-ok" data-pick={sides[on]!.id} disabled={!go(on)} onClick={() => (once ? setAsking(true) : onGo(on))}>{go(on) || sides[on]!.name}</button>
+      </div>
+      {open && <div class="sp-detail" data-detail>
         <button type="button" class="m-chip" data-close onClick={() => setOpen(false)}>{W.close}</button>{sides[on]!.more}</div>}
-      <button type="button" class="m-go song-ok" data-pick={sides[on]!.id} disabled={!go(on)} style={low(752, 376, 56, 210)} onClick={() => (once ? setAsking(true) : onGo(on))}>{go(on) || sides[on]!.name}</button>
       {asking && <div class="sp-ask" role="alertdialog" aria-label={once} data-ask>
         <p><b>{sides[on]!.name}</b><br />{once}</p>
         <span><button type="button" class="m-chip" data-back onClick={() => setAsking(false)}>{W.back}</button>
@@ -99,13 +106,12 @@ function Demo({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
     />
   );
   return (
-    <SongSplit kind="song" step="demo" label={D.head} once={D.intro.at(-1)} audio={v.cands.map((c) => c.audio)}
+    <SongPosters kind="song" step="demo" label={D.head} once={D.intro.at(-1)} audio={v.cands.map((c) => c.audio)}
       go={() => D.pick} onGo={(i) => run((x) => act.song.demo(x, v.cands[i]!.id))}
       sides={v.cands.map((c) => ({
-        id: c.id, name: c.title, art: c.art ?? 'song/demo',
+        id: c.id, name: c.title, who: whoOf(s, c.id), bg: POSTER[c.id]?.bg ?? POSTER.original!.bg,
         big: <><h2>{c.title}</h2><p class="sp-line">{c.line}</p></>,
         more: <><p>{c.line}</p><p><b>{D.goodHead}</b>　{c.good}</p><p class="warn"><b>{D.burdenHead}</b>　{c.caution}</p></>,
-        small: <><h3>{c.title}</h3><p>{c.line}</p></>,
       }))} />
   );
 }
@@ -131,19 +137,18 @@ function Arrange({ s, v, run }: { s: GameState; v: SongView; run: Run }) {
       onFinish={() => setHeard(true)}
     />
   );
-  const side = (id: 'original' | 'revised', head: string, art: string, note: string, what?: string, locked?: string) => ({
-    id, name: head, art,
+  const side = (id: 'original' | 'revised', head: string, note: string, what?: string, locked?: string) => ({
+    id, name: head, who: whoOf(s, d.id), bg: POSTER[id]!.bg, note: locked,
     big: <><p class="sp-good">{d.title}</p><h2>{head}</h2><p class="sp-line">{note}</p>{locked && <p class="sp-warn">{locked}</p>}{err && <p class="sp-warn" role="alert">{err}</p>}</>,
     more: <><p>{note}</p>{what && <p>{what}</p>}</>,
-    small: <><h3>{head}</h3><p>{id === 'revised' && v.locked ? A.locked : note}</p></>,
   });
   const ids = ['original', 'revised'] as const;
   return (
-    <SongSplit kind="song" step="arrange" label={A.head} audio={[d.audio, null]}
+    <SongPosters kind="song" step="arrange" label={A.head} audio={[d.audio, null]}
       go={(i) => (i === 1 ? (v.locked ? '' : A.pickRevise) : A.pickOriginal)} onGo={(i) => run((x) => setErr(act.song.arrange(x, ids[i]!)))}
       sides={[
-        side('original', A.originalHead, d.art ?? 'song/arrange', d.originalNote, A.originalWhat),
-        side('revised', A.reviseHead, d.artRevised ?? 'song/arrange', d.reviseNote, undefined, v.locked ? A.locked : undefined),
+        side('original', A.originalHead, d.originalNote, A.originalWhat),
+        side('revised', A.reviseHead, d.reviseNote, undefined, v.locked ? A.locked : undefined),
       ]} />
   );
 }

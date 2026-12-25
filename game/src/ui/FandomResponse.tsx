@@ -41,9 +41,9 @@ export function FandomResponse({scene,s,run}:Props) {
     </div> : <div class="rv-intervene pu-cards" role="group" aria-label="매니저 대응 선택">
       {actions.map(a=><button key={a} disabled={!scene.open && (a==='notice'||a==='team')}
         onClick={()=>run(s=>respond(s,key,a))}>
-        {copy.actions[a].label}<small>{UI.response.desc[a]}</small>
+        {copy.actions[a].label}<small>{(a==='notice'||a==='team') && <>{copy.actions[a].hint}<br /></>}{UI.response.desc[a]}</small>
       </button>)}
-      <details class="rv-story"><summary>공식 계정에 올릴 글 미리 보기</summary>
+      <details class="rv-story"><summary>공식 게시물 미리 보기</summary>
         <b>회사 입장</b><p>{scene.notice}</p>
         <b>단체 사진</b><p>{copy.team.text}</p>
       </details>
