@@ -62,9 +62,6 @@
 .ax-polaroid span { position: relative; }
 .ax-polaroid { display: flex; align-items: flex-end; padding: .5em; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1.4px #ffffff50, 0 14px 30px #000c; font-weight: 800; text-shadow: 0 1px 8px #000; }
 .ax-chart { inset: 0; pointer-events: none; }
-.ax-dot { width: 14px; height: 14px; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 0 18px 5px #bafffc; }
-.ax-rank { translate: -50% -100%; font-weight: 800; white-space: nowrap; text-shadow: 0 2px 14px #120c24; font-family: 'Space Grotesk Variable', 'Noto Sans KR Variable', sans-serif; }
-.ax-rank.best { color: #bafffc; }
 .ax-sheet { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: 8px; padding: 12px max(16px, 6vw); background: #120c24fa; }
 .ax-sheet > div { flex: 1; min-height: 0; overflow-y: auto; }
 .ax-sheet table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -81,3 +78,34 @@
 .axs .ms-again { display: none; }
 @media (prefers-reduced-motion: reduce) { .ax-flash { animation: none; opacity: 0; } }
 .axs .ax-bubble small { display: block; margin-top: 6px; font-size: .82em; opacity: .85; }
+
+/* DEC-286 글꼴 · 단추 · 판(px-btn.css). 활동 화면(.act-px)에만: 네모, 바깥 테두리 · 고리 그림자 없음, 배치는 그대로. */
+.axs.act-px { font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track); }
+.axs.act-px button.ax-btn { border: 0 !important; border-radius: 0; box-shadow: none !important; font-weight: var(--px-w-text); background: var(--px-btn-art) !important; color: #e6dcf7; text-shadow: var(--px-ui-shadow); letter-spacing: inherit; }
+.axs.act-px button.ax-btn.on { background: var(--px-btn-main) !important; font-weight: var(--px-w-strong); color: #fff; }
+.axs.act-px button.ax-btn.on:active:enabled { background: var(--px-btn-press) !important; }
+.axs.act-px button.ax-btn small { font-weight: var(--px-w-text); }
+.axs.act-px button:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 4px; }
+.axs.act-px .ax-t { font-weight: var(--px-w-strong); letter-spacing: inherit; }
+.axs.act-px .ax-t.soft, .axs.act-px .ax-num span { font-weight: var(--px-w-text); }
+.axs.act-px .ax-num b { font-family: inherit; font-weight: var(--px-w-strong); }
+.axs.act-px .ax-bubble { border-radius: 0; box-shadow: none; padding: .55em 1.4em .55em .9em; background: linear-gradient(90deg, #170f2ef5, #170f2ed8 72%, #170f2e40); font-weight: var(--px-w-text); }
+.axs.act-px .ax-bubble.on, .axs.act-px .ax-bubble.me { box-shadow: none; background: var(--px-opt-on); }
+.axs.act-px .ax-bubble b { font-weight: var(--px-w-strong); color: #c9b2ff; }
+.axs.act-px button.ax-note { border-radius: 0; box-shadow: 0 24px 44px #000c !important; font-weight: var(--px-w-text); }
+.axs.act-px button.ax-member { border: 1px solid #ffffffb0; border-radius: 0; box-shadow: 0 18px 38px #000c !important; }
+.axs.act-px button.ax-member:is(.on, .over, :hover, :active, :focus-visible):not(:disabled), .axs.act-px button.ax-member.on { border-color: #fff; box-shadow: 0 0 34px #8a55f2b0 !important; }
+.axs.act-px .ax-member span { font-weight: var(--px-w-strong); }
+.axs.act-px .ax-page { border-radius: 0; box-shadow: none; background: linear-gradient(175deg, #241752f5, #1a1038f0 70%, #160f33b0); font-weight: var(--px-w-text); }
+.axs.act-px .ax-page b { color: #c9b2ff; }
+.axs.act-px .ax-stage > .ax-shutter-name { font-weight: var(--px-w-strong); }
+.axs.act-px button.ax-shutter { font-weight: var(--px-w-strong); box-shadow: 0 0 0 5px #120c24, 0 0 0 7px #fff, 0 0 40px #8a55f2b0 !important; }
+.axs.act-px .ax-photo { border: 1px solid #fff; }
+.axs.act-px .ax-screen-frame { border: 1px solid #fff; border-radius: 0; box-shadow: 0 18px 40px #000c, 0 0 70px #8a55f270; }
+.axs.act-px .ax-polaroid { border: 1px solid #fff; border-radius: 0; box-shadow: 0 14px 30px #000c; font-weight: var(--px-w-strong); }
+.axs.act-px .ax-sheet button { border-radius: 0; font-weight: var(--px-w-strong); background: var(--px-btn-main); }
+/* 4주 결산(.act-settle): 선과 네모 점 */
+.ax-dot { position: absolute; translate: -50% -50%; background: #fff; }
+.ax-rank, .ax-week { position: absolute; white-space: nowrap; text-shadow: 0 1px 8px #120c24; }
+.ax-rank { translate: -50% -100%; font-weight: var(--px-w-strong); }
+.ax-week { translate: -50% 0; font-weight: var(--px-w-text); color: #d5c9ea; }
