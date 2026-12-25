@@ -90,9 +90,14 @@ try{
     await p.evaluate(async()=>{const {tryStartDay}=await import('/src/ui/edition-store.ts');if(tryStartDay(28))throw new Error('사지 않았는데 28일이 열림')});
     await p.locator('[data-buy]').click();
     await p.locator('[data-buy-trial]').click();
-    // 산 직후: 여섯 칸 → 「모두 열렸어요」 → 다음 주차 이어 하기
+    // 산 직후: 같은 화면에서 불이 켜지고 제목 · 한 줄 · 단추가 바뀜
     await p.locator('[data-buy-resume]').waitFor();
-    assert.equal(await p.locator('.buy-tiles li').count(),6);
+    assert.equal(await p.locator('[data-unlocked]').count(),1);
+    assert.match(await p.locator('.buy h2').innerText(),/^네,\s+다음 주에 봬요$/);
+    assert.match(await p.locator('.buy-sub').innerText(),/모두 열렸어요/);
+    assert.match(await p.locator('.buy-line').innerText(),/지금 저장 그대로 이어져요/);
+    assert.equal(await p.locator('.buy-art .buy-day').first().evaluate(e=>getComputedStyle(e).opacity),'1');
+    assert.equal(await p.locator('[data-buy-later], [data-buy-restore]').count(),0);
     assert.match(await p.locator('[data-buy-resume]').innerText(),/^5주차 이어 하기$/);
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/flow-unlocked.png'});
     await p.locator('[data-buy-resume]').click();
@@ -106,7 +111,8 @@ try{
     const {p,errors}=await open(true);
     await closeReport(p);
     await p.locator('[data-buy]:enabled').waitFor();
-    assert.match(await p.locator('.buy-price').innerText(),/₩9,800/);
+    assert.match(await p.locator('[data-buy]').innerText(),/^₩9,800에 이어 하기$/);
+    assert.equal(await p.locator('.buy-full').count(),0,'판매처 가격에는 줄 그은 가격을 붙이지 않음');
     assert.equal(await p.locator('[data-buy-trial]').count(),0);
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/flow-store.png'});
     await p.locator('[data-buy]').click();
@@ -153,24 +159,28 @@ try{
     console.log('이미 산 상태 → 바로 닫힘 OK');
     await p.close();
   }
-  // 예고: 저절로 넘어감 → 작은 그림을 누르면 멈춤. 움직임 줄이기에서는 넘어가지 않음. 평가 통과 · 미통과 문장
+  // 첫 화면: 제목 · 숫자 셋 · 네 사람 · 가격 · 나중에. 평가 통과 · 미통과는 같은 화면. 움직임은 누르면 끝, 줄이기에서는 없음
   for(const [motion,pass] of [['no-preference',true],['reduce',false]]){
     const {p,errors}=await open(false,motion,pass);
     await closeReport(p);
-    await p.locator('.buy-reel').waitFor();
-    const scene=()=>p.locator('.buy-reel').getAttribute('data-scene');
-    assert.equal(await scene(),'debut');
-    assert.match(await p.locator('.buy-result').innerText(),pass?/통과/:/마쳤어요/);
-    await p.waitForTimeout(3100);
-    if(motion==='reduce'){assert.equal(await scene(),'debut');assert.equal(await p.locator('.buy-reel').getAttribute('data-auto'),'off')}
+    await p.locator('.buy-words').waitFor();
+    assert.match(await p.locator('.buy h2').innerText(),/^다음 주에도\s+나오세요\?$/);
+    assert.deepEqual((await p.locator('.buy-stats li').allInnerTexts()).map(t=>t.replace(/\s+/g,'')),['104주이야기','40장CG','6가지새활동']);
+    assert.deepEqual(await p.locator('.buy-cast img').evaluateAll(a=>a.map(e=>e.dataset.member+(e.complete&&e.naturalWidth?'':' 안 뜸'))),['T01','T02','T03','T20']);
+    assert.match(await p.locator('.buy-line').innerText(),/한 번만 결제, 광고 없음/);
+    assert.equal(await p.locator('.buy-full').innerText(),'12,800원');
+    assert.equal(await p.locator('[data-buy]').innerText(),'9,800원에 이어 하기');
+    assert.ok(!/평가|팀 평균/.test(await p.locator('[data-purchase]').innerText()),'평가 결과 한 줄은 없음');
+    assert.equal(await p.locator('[data-buy-restore]').count(),0,'판매처가 없으면 복원은 없음');
+    const moving=()=>p.locator('.buy-words').evaluate(e=>getComputedStyle(e).animationName);
+    if(motion==='reduce')assert.equal(await moving(),'none');
     else{
-      assert.equal(await scene(),'album');
-      await p.locator('[data-thumb=anniversary]').click();
-      await p.waitForTimeout(3100);
-      assert.equal(await scene(),'anniversary','누른 뒤에는 멈춰야 함');
+      assert.equal(await moving(),'buy-in');
+      await p.mouse.click(600,100);
+      assert.equal(await moving(),'none','누르면 바로 끝난 상태');
     }
     assert.deepEqual(errors,[]);
-    console.log('예고',motion,'· 평가',pass?'통과':'미통과','OK');
+    console.log('첫 화면',motion,'· 평가',pass?'통과':'미통과','OK');
     await p.close();
   }
   // 설정(DEC-202): 두 탭의 기능이 모두 있고, 「전체 이용」에서 구매 화면 · 복원이 열림
