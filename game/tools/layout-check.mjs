@@ -212,7 +212,9 @@ async function openRes(page) { await page.locator('[data-home-res]>:first-child:
 // DEC-225: 재화 · 능력치는 「팀 기록」의 통장, 목표 줄은 일정
 async function closeRes(page) { for (let i = 0; i < 4 && await page.locator('dialog.tr[open]').count(); i++) { await page.locator('dialog.tr .tr-sheet-head>button:visible, dialog.tr .tr-back:visible, dialog.tr .mn-close:visible').last().click(); await page.waitForTimeout(60); } }
 async function openPlan(page) {
-  await page.locator('[data-home-menu]:visible,[aria-label="전체 메뉴"]:visible').first().click();
+  // 월요일 주간표(고르는 화면)가 떠 있으면 전체 메뉴 단추가 가려져 있어 직접 부름(칸별 편집을 없앤 뒤, DEC-318)
+  if (await page.locator('.wb-overview:visible').count()) await page.locator('[data-home-menu]').first().dispatchEvent('click');
+  else await page.locator('[data-home-menu]:visible,[aria-label="전체 메뉴"]:visible').first().click();
   await page.locator('[data-full-menu] [data-menu=record]').click();
   await page.locator('dialog.tr [data-lane=plan]').click(); await page.waitForTimeout(80);
 }

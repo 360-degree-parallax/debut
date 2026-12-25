@@ -72,3 +72,5 @@
 .wrap.app .md-sheet button.md-lead[aria-pressed=true]{color:var(--fl-mint);border-color:var(--fl-mint)}
 @container (max-width:640px){.md-sheet .md-lead{flex:1 0 100%}}
 @media (prefers-reduced-motion:reduce){.wrap.app .md *{animation:none!important;transition:none!important}}
+.wrap.app .arc .md-sheet .md-four .md-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.wrap.app .arc .md-sheet .md-four .md-chips button{width:100%;min-width:0;padding:0 2px}
