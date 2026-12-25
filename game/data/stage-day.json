@@ -44,6 +44,7 @@
     "people": "+{n}명",
     "encore": "앵콜 무대 보기",
     "close": "닫기",
+    "encoreTitle": "{그룹} · 앵콜",
     "lastRank": "지난주 {n}위에서",
     "firstWeek": "활동 첫 주",
     "thisRank": "이번 주 {n}위",
