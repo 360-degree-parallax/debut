@@ -52,6 +52,14 @@
 .md-name small{font-size:14.5px;font-weight:600;color:#d9cdf2}
 .md-name b{font-size:max(19px,calc(23 * var(--u)));font-weight:800}
 .md-room>.md-chips{position:absolute;z-index:3;left:5.4%;right:22%;bottom:max(8px,4%);grid-template-columns:repeat(4,minmax(0,1fr))}
+.md-vow{position:absolute;z-index:3;left:5.4%;bottom:calc(max(68px,20%) + max(54px,calc(62 * var(--u))));display:grid;gap:4px;justify-items:start;pointer-events:none;text-shadow:0 1px 12px #120c24}
+.md-vow.is-change{display:flex;flex-direction:row-reverse;align-items:center;gap:8px;white-space:nowrap}
+
+.wrap.app .md .md-vow p{margin:0;font-size:14.5px;font-weight:600;color:#efe7ff}
+.wrap.app .md .md-vow p.is-on{color:var(--fl-mint);font-weight:700}
+.wrap.app .md .md-vow.is-change p{font-size:13.5px}
+.wrap.app .md .md-vow button{pointer-events:auto;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--fl-mint);border-radius:6px;background:#140c2ae0;box-shadow:none;color:#fff;font-size:15px;font-weight:700}
+.wrap.app .md-week li[data-promise-day] span{color:var(--fl-mint);font-weight:700}
 .md-ask{position:absolute;z-index:4;left:30%;right:30%;top:2.6%;text-align:center;pointer-events:none;text-shadow:0 1px 12px #120c24}
 .md-ask small{font-size:14.5px;font-weight:600}
 .wrap.app .md-ask h2{margin:2px 0 0;font-size:max(19px,calc(25 * var(--u)));font-weight:800;color:#fff}
