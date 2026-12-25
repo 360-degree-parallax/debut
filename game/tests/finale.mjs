@@ -43,7 +43,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 const bad=[];
 let shot=0;
 async function open(s,width,height){
-  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:SHOTS?2:1});
+  const p=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:'reduce',deviceScaleFactor:SHOTS&&width<1000?2:1});
   p.setDefaultTimeout(12000);
   p.on('pageerror',e=>bad.push(e.message+' '+(e.stack??'').slice(0,600)));
   p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url())});
@@ -94,6 +94,8 @@ try{
       const ids=s.members.map(m=>m.id);
       assert.equal(await f.locator('[data-face]').count(),ids.length);
       await tap(`[data-face=${ids[0]}]`);
+      assert.equal(await f.locator('.fn-half.today img').count(),1,'한 명만 크게');
+      if(SHOTS){await p.waitForTimeout(300);await p.screenshot({path:`${SHOTS}/year-${name}-one-${width}.png`})}
       const handle=f.locator('.fn-handle'),value=async()=>Number(await handle.getAttribute('aria-valuenow'));
       await handle.focus();await handle.press('ArrowRight');assert.equal(await value(),60);
       await handle.press('Enter');assert.equal(await value(),15);
@@ -101,6 +103,8 @@ try{
       await f.locator('.fn-compare').tap({position:{x:(await f.locator('.fn-compare').boundingBox()).width*.3,y:40}});
       assert.ok(Math.abs(await value()-30)<4,'누른 자리로 '+await value());
       await handle.press('Enter');await handle.press('Enter');
+      await tap('[data-finale=days] [data-all]');
+      assert.equal(await f.locator('.fn-half.today img').count(),ids.length,'다 같이');
       await tap('[data-finale=days] .fn-cta');
       await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).annual.read);
       assert.equal(await f.locator('[data-finale]').count(),0);
@@ -143,10 +147,10 @@ try{
         await f.locator('.one-song .sl-text').tap();
       }else{
         await see('stage');
-        await tap('[data-finale=stage] .fn-ghost');
+        await tap('[data-finale=stage] .fn-cta');
       }
       await see('photo');
-      assert.equal(await f.locator('[data-finale=photo] .fn-busts img').count(),four?0:s.members.length);
+      assert.equal(await f.locator('[data-finale=photo] .fn-print img[data-member]').count(),s.members.length);
       await p.reload();
       const pick=name==='few'?'shoot':'together';
       await see('photo');
