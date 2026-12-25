@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · `claude/album-identity-1225`(기획 인계 [#378](https://github.com/360-degree-parallax/debut/pull/378)) · 「이번 앨범에서 보여 줄 장면」 구현([DEC-336](06-decisions/decision-log.md), 병합 전) · 컴백 회의, 영상 티저, 결산, 앨범 기록을 한 줄로 이었다. 병합 전이라 제작 완료 수는 그대로다. 남은 일은 새 글 검수, 멤버가 만든 수록곡 소개, 실기기 확인.
 2026-12-25 · Claude · `claude/week-theme-1225` · PR #399 진행(미병합 · [DEC-338](06-decisions/decision-log.md)) · 주간 운영 개편. 월요일 카드 고르기 → 주간 일정(하루에 하나, 집중해서 키울 멤버) → 매일 아침 포토카드로 매니저가 갈 곳 → 밤 LINK → 금요일 결과. 「회복」 카드는 「단체 휴가」(60만 원). 「사무실에 남기」는 없앰. 팬층 첫 조각(DEC-339)은 따로 올림. 목표 「반응 살피기」는 팬층 수첩이 들어올 때까지 후보로 내지 않음. 직접 플레이와 밸런스 시험에서 나온 오류 27건을 고치고, 값 넷을 조정함. 밤 답은 쉬는 날과 목표 날을 덮지 않음([수정 전후](05-validation/week-theme-1225.md) · [밸런스](05-validation/week-balance-1225.md)). 남은 일은 밤 답이 목표 날을 덮어도 되는지 결정, 포스터의 사람 · 장소와 문구 검수, 밤 LINK 원고 추가. 병합 전이므로 제작 완료 수 · 분모 · 합계는 유지.
 2026-12-25 · Claude · 화면 이동 세 가지와 밤사이 체력([DEC-269](06-decisions/decision-log.md)), PULSE 카드 · POST 판 · 잠시 멈춤 창의 둥근 테두리 정리.
 2026-12-25 · Claude · 그만두겠다는 밤 「출입증」([DEC-334](06-decisions/decision-log.md)).

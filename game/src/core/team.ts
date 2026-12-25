@@ -92,6 +92,8 @@ export interface ConceptMeeting {
   pushed: string | null; // 매니저가 민 카드(멤버 뜻이면 멤버 다수 카드)
   chosen: string | null; // 대표가 정한 카드
   title: string | null;
+  /** #378 「이번에 보여 줄 장면」(album-aim.ts). 선택 칸 — 없으면 직접 정함 */
+  aim?: import('./album-aim').Aim;
   lines: string[]; // 회의 결과 글(대표 말 · 프로듀서 한 줄 · 반응)
   /** 데뷔곡 첫 결산 keep이 이 회의로 이어졌으면 그 id · 추천 카드 id(DEC-125 ③, 선택 칸 — 옛 저장은 없음) */
   keep?: string;
@@ -110,6 +112,8 @@ export interface ConceptPlan {
   comeback: number; day: number; concept: string; title: TitleId; fit: number; repeat: boolean; wanted: boolean; how: 'push' | 'members' | 'ceo';
   /** DEC-129 ② 제작 예산(옛 저장은 없음 = 기본) */
   budget?: BudgetPick;
+  /** #378 타이틀을 확정할 때 회의의 목표를 옮겨 적음 */
+  aim?: import('./album-aim').Aim;
 }
 export interface TeamState {
   roles: Record<string, TeamRole>;

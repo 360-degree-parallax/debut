@@ -37,6 +37,7 @@ export function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; clos
       </li>)}
     </ol>
     {!pts.length && <Txt x={60} y={220} size={22} soft>순위 없음</Txt>}
+    {rec.aimLine && <Txt x={32} y={352} w={700} size={16}>{rec.aimLine}</Txt>}
     <Num x={32} y={384} size={21} label={T.fans} value={signed(fans)} />
     <Num x={190} y={384} size={21} label={T.album} value={rec.albumSales.toLocaleString('ko-KR') + '장'} />
     <Num x={348} y={384} size={21} label={T.money} value={won(net)} />
