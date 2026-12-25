@@ -49,5 +49,5 @@ export function weeklyCopy(sc:TutScene):TutScene{
   return {...sc,chapter:[weekLabel(episode(sc.id)),place].filter(Boolean).join(' · '),
     lines:(sc.id==='d1.meet'&&sc.lines.length===65?sc.lines.slice(0,26).concat(sc.lines.slice(51)):sc.lines).map(adjust),after:[...(sc.after??[]).map(adjust),...(sc.id==='d7.exit'?plan.refusal:[])],
     choice:sc.choice&&{...sc.choice,options:sc.choice.options.map(o=>({...o,label:adjust({who:'manager',text:o.label}).text,lines:o.lines?.map(adjust)}))},
-    end:episode(sc.id)===1||sc.id==='d5.office'||sc.id==='d4.morning'?sc.end:undefined};
+    end:episode(sc.id)===1||sc.id==='d5.office'||sc.id==='d4.morning'||sc.id==='w02.office'?sc.end:undefined};
 }
