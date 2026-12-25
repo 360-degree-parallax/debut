@@ -6,6 +6,7 @@ import { portraitUrl } from '../Face';
 import cfg from '../../../data/meeting-room.json';
 import '@fontsource-variable/noto-sans-kr';
 import './meet.css';
+import './room.css';
 
 export const ROOM = cfg;
 export const W = cfg.text;
@@ -14,12 +15,14 @@ export const px = (n: number) => `calc(var(--k) * ${n})`;
 export const top = (x: number, y: number, w?: number, h?: number) => ({ left: px(x), top: px(y), ...(w != null ? { width: px(w) } : {}), ...(h != null ? { height: px(h) } : {}) });
 export const low = (x: number, y: number, h: number, w?: number) => ({ left: px(x), bottom: px(459 - y - h), ...(w != null ? { width: px(w) } : {}) });
 
-export function Stage({ label, kind, attrs, bg, full, children }: {
+export function Stage({ label, kind, attrs, bg, full, room, children }: {
   label: string; kind: string; attrs?: Record<string, string>;
   /** 화면 전체 배경(CSS background) */
   bg?: string;
   /** 화면 전체를 쓰는 것(사선 화면) — 시안 좌표판 밖 */
   full?: ComponentChildren;
+  /** 회의실 새 모양(DEC-294): 시안 좌표판 대신 화면 전체를 씀(room.css) */
+  room?: boolean | 'fixed';
   children?: ComponentChildren;
 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -30,11 +33,11 @@ export function Stage({ label, kind, attrs, bg, full, children }: {
     return () => document.documentElement.classList.remove('in-meeting');
   }, [hold.paused]);
   return (
-    <div ref={root} class={`${hold.paused ? 'ms-held' : 'modal wide'} meet meet-${kind}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={label} {...(attrs ?? {})}>
+    <div ref={root} class={`${hold.paused ? 'ms-held' : 'modal wide'} meet meet-${kind}${room ? ' mroom' : ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={label} {...(attrs ?? {})}>
       {!hold.paused && <div class="meet-in">
         {bg && <div class="meet-bg" style={{ background: bg }} aria-hidden="true" />}
         {full}
-        <div class="meet-cv">{children}</div>
+        <div class={room === true ? 'mr' : 'meet-cv'}>{children}</div>
       </div>}
       {hold.panel}
       {hold.dialog}
