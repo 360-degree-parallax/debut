@@ -26,7 +26,7 @@ export function FanSign({ s, run }: { s: GameState; run: Run }) {
   const [drag, setDrag] = useState<{ x: number; y: number; from: [number, number]; grab: string }>();
   const [over, setOver] = useState<string>(); // 쪽지를 끌고 있는 카드
   if (!scene) return null;
-  const bg = { bg: 'art/story/w96.webp', shade: 'linear-gradient(#120c24c0,#120c24ee)', pos: '50% 50%' };
+  const bg = { bg: 'art/story/eval1_done.webp', shade: 'linear-gradient(#120c24c0,#120c24ee)', pos: '50% 50%' };
   if (!picked && !scene.given) {
     const go = (a: SignApproach) => { run((x) => setFansignApproach(x, a)); setPicked(true); };
     return <Stage kind="sign" label={F.title} {...bg}>
