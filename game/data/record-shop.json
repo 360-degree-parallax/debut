@@ -1,5 +1,5 @@
 {
-  "_about": "컬렉션 「넷의 색이 섞인 판」(DEC-229, src/ui/RecordShop.tsx) 화면 글과 그림 표. 글은 짧은 초안. 그림은 있는 activity-cards 번호(진짜 재킷이 생기면 jackets만 갈아 끼움).",
+  "_about": "컬렉션 「넷의 색이 섞인 판」(DEC-229, src/ui/RecordShop.tsx) 화면 글과 그림 표. 글은 짧은 초안. art: jackets = 재킷에 서는 멤버(진짜 재킷이 생기면 갈아 끼움), days = 날 종류별 배경(DEC-298).",
   "_todo": "codex",
   "ui": {
     "title": "우리가 만든 노래",
@@ -79,13 +79,8 @@
     "noWear": "최근 착용 기록이 없어요."
   },
   "art": {
-    "jackets": [["A07", "40% 30%"], ["H08", "42% 30%"], ["C05", "44% 24%"], ["T03", "46% 20%"], ["T01", "52% 20%"], ["A06", "74% 20%"], ["T14", "60% 30%"], ["A09", "50% 25%"]],
-    "solo": { "T01": ["A06", "74% 20%"], "T02": ["T01", "52% 20%"], "T03": ["C05", "44% 24%"], "T20": ["T03", "46% 20%"], "_": ["A07", "40% 30%"] },
-    "stage": { "T01": ["C13", "40% 16%"], "T02": ["A10", "70% 16%"], "T03": ["S05", "92% 16%"], "T20": ["A11", "56% 16%"], "_": ["A09", "50% 25%"] },
-    "show": [["A09", "50% 30%"], ["A10", "60% 20%"], ["A11", "56% 20%"], ["C13", "50% 20%"]],
-    "fansign": ["C11", "50% 25%"],
-    "win": ["A09", "50% 30%"],
-    "award": ["S10", "50% 25%"],
-    "practice": [["A07", "40% 30%"], ["T11", "50% 30%"], ["T07", "50% 30%"]]
+    "jackets": ["T20", "T01", "T03", "T02"],
+    "days": {"release": "scene/portrait/recording-booth.webp", "show": "art/story/rival_debut.webp", "win": "art/story/rival_debut.webp", "fansign": "scene/portrait/practice-room.webp", "award": "scene/portrait/backstage.webp"},
+    "practice": ["scene/portrait/practice-room.webp", "scene/portrait/practice-small-night.webp", "scene/portrait/recording-booth.webp"]
   }
 }

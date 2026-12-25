@@ -14,8 +14,7 @@ import { cssUrl, portraitUrl } from './Face';
 import './manager-sky.css';
 
 const T = TEAM.sky;
-/** 케어 물병 그림은 새 그림에서 빠져 케어력은 그림 없이 그림 */
-const PROP: Record<string, string> = { schedule: 'cue', train: 'player', external: 'card', insight: 'notes' };
+const PROP: Record<string, string> = { schedule: 'cue', care: 'shoes', train: 'player', external: 'card', insight: 'notes' };
 const prop = (area: string) => PROP[area] && portraitUrl(`art/story/prop-${PROP[area]}.webp`);
 const stepName = (x: Star) => fill(T.step, { name: SKILL_NAME[x.skill]!, n: x.n });
 /** 별 한 줄 이름: 열리는 답 → 더 잘 풀리는 업무 → 효과 없음 */
@@ -96,7 +95,7 @@ export function ManagerSky({ s, nav }: { s: GameState; nav: TeamNav }) {
     return { x: X(sh.at[0] + p[0] * sh.at[2]), y: Y(sh.at[1] + p[1] * sh.at[3]), area };
   };
   const call = pick && posOf(pick);
-  const callW = Math.min(220, Math.max(160, X(200)));
+  const callW = Math.min(200, Math.max(150, X(160)));
   const right = call ? call.x < w * .6 : true;
   const callX = call ? Math.max(8, Math.min(w - callW - 8, right ? call.x + X(92) * (w < 760 ? .5 : 1) : call.x - X(92) * (w < 760 ? .5 : 1) - callW)) : 0;
   const callY = call ? Math.max(56, call.y - 26) : 0;
