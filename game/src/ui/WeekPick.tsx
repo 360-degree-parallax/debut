@@ -24,7 +24,7 @@ const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.
 /** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 챙기기(활동 카드, DEC-318) */
 const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
 type Span='day'|'am'|'pm';
-export function WeekPick({s,w,b,back,assign,clear,start,want,held}:{/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-318). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
+export function WeekPick({s,w,b,back,assign,clear,start,want,held}:{/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-318). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「일정 편집」가 미리 골라 둔 활동 */want?:string}){
   const label=BLOCKS[b]!.label;
   const view=blockView(s,w,R,b),halves=halfViews(s,w,R,b);
   // 나뉜 날을 다시 열면 챙기기가 든 칸(없으면 오후)부터
