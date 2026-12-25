@@ -69,12 +69,14 @@ export interface TutSceneProps {
   children?: ComponentChildren;
   /** 지난 장면 다시 읽기(DEC-153 N6): 읽기만 — 고르기 · 봤음 저장 · 수첩 없이 줄만, 끝에서 한 번 더 누르면 이 함수(닫기) */
   replay?: () => void;
+  /** 이어 읽는 중에 닫기(없으면 replay와 같음) */
+  stopReplay?: () => void;
   /** 소개 화면의 덧붙이는 클래스 · 단계(검사 선택자용) */
   cls?: string;
   step?: string;
 }
 
-export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step, replay }: TutSceneProps) {
+export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step, replay, stopReplay }: TutSceneProps) {
   const cue = introCue(v.id);
   // 곡: 첫날 장면은 정해 둔 곡(cue), 그 밖에 멤버 한 명이 이끄는 장면은 그 멤버의 테마(없으면 원래 곡), 끝나면 앞 곡으로
   const lead = cue ? undefined : leadMember(tutCast(v, s).filter((c) => c.kind === 'member').map((c) => c.id));
@@ -127,7 +129,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
       controls={v.id.startsWith('d1.') || controls}
       onSkip={skip}
       book={!replay}
-      onClose={replay}
+      onClose={stopReplay ?? replay}
       onFinish={tapEnd ? finish : undefined}
       skipClass="fw-skip"
       choices={waiting ? (
