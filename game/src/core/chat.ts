@@ -854,7 +854,7 @@ function finishThread(st: GameState, t: ChatThread, R: Rules): void {
 
 // ── 읽음 · 읽씹 ─────────────────────────────────────
 // 예전 직접 시작 모드에는 초대 장면이 없다. 대본 판은 초대 수락 전까지 수신과 만료를 함께 보류한다.
-const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.script && !linkOpen(st,RULES));
+export const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.script && !linkOpen(st,RULES));
 export const arrived = (st: GameState, t: { at: number; heldForReply?: true }) => !t.heldForReply && !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
   || (st.firstWeek08 && st.day===2 && t.at===st.day*1440+543 && st.chat?.threads.some(x=>x.id==='intro:d3.time-a'))===true);
 // 답을 요구하지 않는 생활 선톡만 뒤로 미룬다. 업무·사연·전화·다른 방에는 손대지 않는다.
@@ -1143,6 +1143,8 @@ export function redialOpen(st:GameState,c:ChatCall,R:Rules):boolean{
   const last=dayOf(c.at)+R.chat.redial.days;
   return st.day<last||(st.day===last&&(st.phase==='morning'||st.phase==='queue'));
 }
+/** 대화방 안에서 다시 걸어 받은 통화(DEC-350): 통화 창 · 아침 창을 띄우지 않음 */
+export const inRoomCall = (st: GameState): boolean => { const c = liveCall(st); return !!c && !!st.chat!.threads.find((t) => t.id === c.thread)?.vars._redial; };
 /** 받기: 도트 얼굴 + 4~8줄이 대화에 들어가고 선택이 남음. later면 '나중에 걸기'를 다시 거는 것. */
 export function activeScript(c:ChatCall){
   const base=CHAT.calls.find(d=>d.id===c.script);

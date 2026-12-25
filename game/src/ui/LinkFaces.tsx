@@ -8,6 +8,9 @@ import type { GameState } from '../core/model';
 import { portraitUrl } from './Face';
 import { bigPhoto, GroupPhoto, placeStyle } from './LinkSide';
 import { PixelIcon } from './pixel';
+import { redialOpen } from '../core/chat';
+import { R } from '../game';
+import './link-call.css';
 import { linkLists, unreadLinkMessages, type RoomItem } from './link-rooms';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
@@ -43,12 +46,13 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
         {s.members.map((m) => {
           const r = known.get(m.id);
           const n = r ? count(r) : 0;
+          const missed = s.chat?.callbacks?.filter((c) => c.member === m.id && redialOpen(s, c, R)).length ?? 0;
           return (
             <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6', '--lk-name': NAME_INK[m.id] ?? '#fff', ...placeStyle(m.id) } as Record<string, string>}>
               <button type="button" class={'chat-room lkx-facecard' + (n ? ' has-new' : '')} data-room={m.id} disabled={!r} onClick={() => open(m.id)}>
                 <img {...bigPhoto(m.id, 'big', 0.47)} alt="" decoding="async" />
                 <span class="lkx-facetext">
-                  <b>{m.name.slice(1)}{badge(n)}</b>
+                  <b>{m.name.slice(1)}{badge(n)}{missed > 0 && <i class="lk-missed-n">부재중 {missed}</i>}</b>
                   {r && <span class="chat-prev">{r.preview}</span>}
                   {r && <time>{stamp(s, r.last)}</time>}
                 </span>
@@ -65,7 +69,7 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
       </ul>
       {meet && <div class="lkx-meetbar">
         <button type="button" class="lkx-pill" data-lk-others aria-expanded={more} onClick={() => openMore(!more)}>{TEXT.others}
-          {badge(others.reduce((n, r) => n + count(r), 0) + (s.chat?.callbacks?.length ?? 0) + (s.chat?.call?.status === 'later' ? 1 : 0))}</button>
+          {badge(others.reduce((n, r) => n + count(r), 0) + (s.chat?.call?.status === 'later' ? 1 : 0))}</button>
         <button type="button" class="lkx-pill" data-lk-album onClick={album}>사진첩</button>
       </div>}
       <div class="lkx-others">
