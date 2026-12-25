@@ -364,7 +364,7 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
         <p class="dn-line">{say(v.lines.at(-1) ?? '')}</p>
         <button type="button" class="m-chip" data-records onClick={() => setLog(true)}>{W.records}</button>
       </div>
-      <div class="dn-panel" style={top(24, 196, 945, 200)} aria-hidden="true" />
+      <div class="dn-panel" style={top(24, 196, 945, 188)} aria-hidden="true" />
       {plan && <>
         <p class="cc-kicker" style={top(40, 200, 600)}>공개 계획 · 컴백 DAY {comeback + 1}</p>
         <div class="dn-dots" style={top(38, 236, 917, 156)}>

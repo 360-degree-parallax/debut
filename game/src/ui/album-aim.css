@@ -9,6 +9,8 @@
 .meet.meet .aa-sheet .aa-opt.on, .wrap.app dialog.ds-sheet.aa-home .aa-list .aa-opt.on { background: #7142ca; box-shadow: 0 0 0 1.5px var(--fl-mint, #bafffc); }
 .meet .aa-sheet .aa-recall { margin: 0 0 8px; color: #d5c9ea; }
 .aa-sheet details summary { min-height: 44px; padding: 10px 0; box-sizing: border-box; cursor: pointer; }
+/* 사람을 고르는 동안은 지난 대화를 접어 한 화면에 */
+.aa-sheet:has(.aa-people) details { display: none; }
 .aa-sheet .aa-people > p, .aa-home .aa-people > p, .aa-home .aa-now { margin: 0 0 8px; font-size: 16.5px; }
 .aa-home .aa-now { color: var(--fl-mint, #bafffc); }
 .meet.meet .m-chip.aa-chip { white-space: normal; line-height: 1.25; }
