@@ -66,6 +66,7 @@
   },
   "scenes": {
     "show-seat": "field", "show-locker": "tense", "show-backstage": "evaluation", "show-live": "stage", "show-pick": "stage", "show-cut": "stage", "show-board": "report", "show-article": "title", "show-done": "report",
+    "show-lookAsk": "report", "show-lookReplay": "stage", "show-lookLater": "report",
     "rank-draw": "evaluation", "rank-win": "title", "rank-encore": "stage", "rank-lose": "report",
     "act-settle": "report", "act-award": "stage", "act-release": "title", "act-fansign": "rest",
     "concert-song": "stage", "concert-call": "evaluation", "concert-greet": "title", "concert-high": "title", "concert-mid": "night", "concert-low": "night", "concert-cancelled": "tense",
