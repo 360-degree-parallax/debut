@@ -37,16 +37,16 @@ describe('상태 변화 → 연출 · 진동', () => {
     const both = clone(a); both.base.day += 1; both.base.weekday = 2; both.incs = ['y'];
     expect(kinds(a, both)).toEqual(['incident']); // 사건이 먼저
   });
-  it('S 카드: 데뷔 > 첫 1위 > 탈퇴(탈퇴는 진동 없음), 혼자 나옴', () => {
+  it('S 카드: 데뷔 > 탈퇴(탈퇴는 진동 없음), 혼자 나옴. 1위는 순위 화면이 알림(DEC-333)', () => {
     const a = base(); a.base.debuted = false; a.wins = 0; a.exits = 0;
     const deb = clone(a); deb.base.debuted = true; deb.group = '그룹';
     const r = momentsForChange(a, deb);
     expect(r.fx).toEqual([{ kind: 'card', card: 'debut', ids: a.ids, title: '그룹', day: a.base.day }]);
     expect(r.haptic).toBe('celebrate');
     const win = clone(a); win.wins = 1;
-    expect(kinds(a, win)).toEqual(['card:win']);
+    expect(momentsForChange(a, win)).toEqual({ fx: [], haptic: null });
     const win2 = clone(win); win2.wins = 2;
-    expect(kinds(win, win2)).toEqual([]); // 첫 1위만
+    expect(kinds(win, win2)).toEqual([]);
     const ex = clone(a); ex.exits = 1; ex.exitName = '이름';
     const e = momentsForChange(a, ex);
     expect(e.fx[0]).toMatchObject({ kind: 'card', card: 'exit', ids: [], title: '이름' });
@@ -142,7 +142,7 @@ describe('연출 계획 · 움직임 줄이기', () => {
   const evs: FxEvent[] = [
     { kind: 'float', items: [{ text: '+1', up: true }] }, { kind: 'stamp' },
     ...(['morning', 'night', 'week', 'incident', 'memory'] as const).map((t) => ({ kind: 'transition', t }) as FxEvent),
-    ...(['debut', 'win', 'exit'] as const).map((card) => ({ kind: 'card', card, ids: [], title: '', day: 0 }) as FxEvent),
+    ...(['debut', 'exit'] as const).map((card) => ({ kind: 'card', card, ids: [], title: '', day: 0 }) as FxEvent),
   ];
   it('어떤 연출도 2.5초를 넘지 않음', () => {
     for (const e of evs) for (const r of [false, true]) { const p = fxPlan(e, r); if (p) { expect(p.ms).toBeGreaterThan(0); expect(p.ms).toBeLessThanOrEqual(MAX_MS); } }
@@ -154,9 +154,8 @@ describe('연출 계획 · 움직임 줄이기', () => {
     for (const t of ['morning', 'night', 'week', 'incident', 'memory'] as const) expect(fxPlan({ kind: 'transition', t }, true)).toBeNull();
     for (const e of evs.filter((x) => x.kind !== 'transition')) { const p = fxPlan(e, true)!; expect(p.animate).toBe(false); expect(p.confetti).toBe(false); }
   });
-  it('색종이는 데뷔 · 1위 카드에만(탈퇴 무광은 없음), S 카드만 화면을 가림', () => {
+  it('색종이는 데뷔 카드에만(탈퇴 무광은 없음), S 카드만 화면을 가림', () => {
     expect(fxPlan({ kind: 'card', card: 'debut', ids: [], title: '', day: 0 }, false)).toMatchObject({ confetti: true, blocking: true, animate: true });
-    expect(fxPlan({ kind: 'card', card: 'win', ids: [], title: '', day: 0 }, false)!.confetti).toBe(true);
     expect(fxPlan({ kind: 'card', card: 'exit', ids: [], title: '', day: 0 }, false)!.confetti).toBe(false);
     for (const e of evs.filter((x) => x.kind !== 'card')) expect(fxPlan(e, false)?.blocking ?? false).toBe(false);
   });

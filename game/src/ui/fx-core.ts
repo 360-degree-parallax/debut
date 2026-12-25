@@ -4,7 +4,7 @@ import colorsJson from '../../data/member-colors.json';
 import { memberColor, type MemberColors } from './vn-logic';
 
 export type Transition = 'morning' | 'night' | 'week' | 'incident' | 'memory';
-export type CardKind = 'debut' | 'win' | 'exit';
+export type CardKind = 'debut' | 'exit';
 export interface FloatItem { text: string; up: boolean }
 export type FxEvent =
   | { kind: 'float'; items: FloatItem[] }
@@ -24,7 +24,7 @@ export interface FxPlan {
 export const MAX_MS = 2500;
 export const CONFETTI_MS = 1200;
 
-const MS: Record<string, number> = { float: 700, stamp: 800, morning: 600, night: 600, week: 500, incident: 500, memory: 500, debut: 2500, win: 2500, exit: 2000 };
+const MS: Record<string, number> = { float: 700, stamp: 800, morning: 600, night: 600, week: 500, incident: 500, memory: 500, debut: 2500, exit: 2000 };
 
 /** 연출 → 계획. 움직임 줄이기: 장면 전환은 건너뜀(끝 모습 = 아무것도 안 덮음), 나머지는 움직임 없이 잠깐 보이고, 색종이 없음. */
 export function fxPlan(ev: FxEvent, reduced: boolean): FxPlan | null {

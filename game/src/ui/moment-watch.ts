@@ -81,7 +81,6 @@ export function momentsForChange(prev: MomentSnap | null | undefined, next: Mome
   // S 카드
   let card: FxEvent | null = null;
   if (b.debuted && !a.debuted) card = { kind: 'card', card: 'debut', ids: next.ids, title: next.group, day: b.day };
-  else if (next.wins > prev.wins && prev.wins === 0) card = { kind: 'card', card: 'win', ids: next.ids, title: next.group, day: b.day };
   else if (next.exits > prev.exits) card = { kind: 'card', card: 'exit', ids: [], title: next.exitName, day: b.day };
 
   // A 도장
@@ -96,7 +95,7 @@ export function momentsForChange(prev: MomentSnap | null | undefined, next: Mome
   const float: FxEvent | null = newResult && next.floats.length ? { kind: 'float', items: next.floats } : null;
   const fx: FxEvent[] = card ? [card] : stamp ? (float ? [{ kind: 'stamp' }, float] : [{ kind: 'stamp' }]) : tr ? [tr] : float ? [float] : [];
 
-  // 진동: 전화 > S(데뷔 · 1위) > 사건 · 결과 실패 > 결과 성공 · 도장 > 소리 규칙
+  // 진동: 전화 > S(데뷔) > 사건 · 결과 실패 > 결과 성공 · 도장 > 소리 규칙
   let h: HapticName | null = null;
   if (sfx === 'ring') h = 'phone';
   else if (card) h = card.kind === 'card' && card.card !== 'exit' ? 'celebrate' : null;

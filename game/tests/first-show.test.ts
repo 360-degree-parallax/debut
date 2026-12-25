@@ -60,7 +60,9 @@ it('첫 승리 당시 후보와 가산 점수를 저장하고 이후 승리에 �
   });
   expect(win.parts.reduce((x, y) => x + y)).toBeCloseTo(win.total, 10);
   const after = momentSnapOf(s);
-  expect(momentsForChange(before, after).fx).toMatchObject([{ card: 'win' }]);
+  // DEC-333: 첫 1위는 순위 화면(StageDay)이 처음 알림. 그 앞에 결과를 말하는 연출 · 축하 진동 없음
+  expect(momentsForChange(before, after).fx.some((e) => e.kind === 'card')).toBe(false);
+  expect(momentsForChange(before, after).haptic).not.toBe('celebrate');
   const saved = deserialize(serialize(s));
   saved.day += 7;
   saved.group.name = '새 이름';

@@ -15,7 +15,7 @@ export function Release({ s, run }: { s: GameState; run: Run }) {
   const [x, y, w, h] = SIZE[r.tier];
   const image = jobCard(r.job, r.member);
   const see = () => run((g) => seeRelease(g, r.key));
-  return <Stage kind={'release tier-' + r.tier} label={R.title[r.job]} bg={sceneArt('art/story/w10.webp')} shade="linear-gradient(#120c24b0,#120c24ec)" pos="50% 40%">
+  return <Stage kind={'release act-px tier-' + r.tier} label={R.title[r.job]} bg={sceneArt('art/story/w10.webp')} shade="linear-gradient(#120c24b0,#120c24ec)" pos="50% 40%">
     <Txt x={36} y={34} w={250} size={36}>{R.title[r.job]}</Txt>
     <Txt x={38} y={178} w={240} size={18} soft>{r.name}</Txt>
     <div class="ax-screen-frame" role="img" aria-label={r.name} style={{ ...at(x, y, w, h, r.tier === 'quiet' ? 2 : -1.5), ...art(image, '50% 16%') }} />
