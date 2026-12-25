@@ -19,7 +19,7 @@ const failure = {
   offline: '연결이 끊겼어요. 작성한 내용은 그대로 있으니 연결을 확인하고 다시 보내 주세요.',
   attachment: '화면을 첨부한 제보가 접수되지 않았어요. 글만 보내려면 화면 첨부를 해제하고 다시 보내 주세요.',
   invalid: '내용을 받지 못했어요. 글자 수나 기종을 확인하고 다시 보내 주세요.',
-  unconfirmed: '접수됐는지 확인하지 못했어요. 작성한 내용은 그대로 있으니 다시 시도해 주세요.',
+  unconfirmed: '접수 여부를 확인하지 못했어요. 작성한 글은 남아 있어요.',
 };
 const unknown: ReportDevice = { model: null, source: 'unavailable' };
 
@@ -244,7 +244,7 @@ export function Feedback() {
               localBusy.current = true;
               setBatchBusy(true);
               try { saveFeedbackPng(await batchPng(chosen), 'DEBUT-제보-합본.png'); }
-              catch { setBatchStatus('합본 PNG를 만들지 못했어요. 각 행에서 PNG를 따로 저장해 주세요.'); }
+              catch { setBatchStatus('한 장으로 합치지 못했어요. 제보별로 PNG를 저장해 주세요.'); }
               finally { localBusy.current = false; setBatchBusy(false); }
             }}>합본 PNG</button>}
             <button type="button" disabled={!chosen.length || batchBusy} onClick={async () => {
@@ -294,7 +294,7 @@ export function Feedback() {
                 {context.build && <div><dt>빌드</dt><dd>{context.build.slice(0, 12)}</dd></div>}
               </dl>
               <label class="feedback-model"><span>기종 (선택)</span><input type="text" value={model} maxLength={DEVICE_MAX}
-                placeholder={device.model ?? '자동 확인 안 됨 · 직접 입력'} disabled={result === 'sending' || batchBusy}
+                placeholder={device.model ?? '기종을 직접 입력해 주세요.'} disabled={result === 'sending' || batchBusy}
                 onInput={e => {setModel(e.currentTarget.value);copy(false)}}/></label>
               {preview ? <label class="feedback-shot">
                 <img src={preview} alt="제보 직전 게임 화면"/>
@@ -310,7 +310,7 @@ export function Feedback() {
               try{await navigator.clipboard.writeText(message);copy(true)}
               catch{setError('복사하지 못했어요. 내용을 선택해 복사해 주세요.')}
             }}>{copied?'복사됨':'요청 복사'}</button>}
-            <button type="submit" disabled={(!endpoint&&!github) || text.length>limit || !text.trim() || result === 'sending' || batchBusy}>{github?'담기':result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
+            <button type="submit" disabled={(!endpoint&&!github) || text.length>limit || !text.trim() || result === 'sending' || batchBusy}>{github?'보관함에 담기':result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
           </footer>
         </>}
       </form>
