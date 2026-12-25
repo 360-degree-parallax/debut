@@ -4,6 +4,7 @@
 // (참여 멤버 · 발매일 · 센터 · 파트)은 그대로 둔다. 두 훅 모두 GameState.albumShelf 말고는 아무 값도 바꾸지 않음(프로듀싱 기록도 만들지 않음).
 import type { CycleRecord } from './activity';
 import { publishedScene, type Aim, type Scene } from './album-aim';
+import { trackSpots, type Spots } from './album-spots';
 import type { Rules } from './config';
 import type { GameState } from './model';
 import { albumParts, defaultTracks, positionSnapshot } from './album-producing';
@@ -23,6 +24,8 @@ export interface AlbumEntry {
   kind?: 'member'; credit?: string;
   /** #378 회의에서 고른 목표와 영상 티저에 실제로 나간 장면(선택 칸 — 없으면 기록 없음) */
   aim?: Aim; shown?: Scene;
+  /** #379 발매 때의 곡별 첫 소절 · 후렴 직전(곡 id → 두 자리, 선택 칸 — tracks의 곡). 발매 뒤에는 바뀌지 않음 */
+  spots?: Record<string, Spots>;
   /** 그 활동의 실제 날(결산 때 옮겨 적음 — 활동 순환이 바뀌면 원본이 비워짐) · 음악방송 · 팬사인회 횟수. 옛 기록은 없음 */
   days?: AlbumDay[]; shows?: number; fansigns?: number;
 }
@@ -47,6 +50,8 @@ function snapshotEntry(s: GameState, cycle: number, comeback: number, album: { n
   const prod = s.producing?.[String(comeback)];
   const snap = prod?.snapshot ?? positionSnapshot(s);
   const tracks = (prod?.tracks ?? defaultTracks(s, R, snap)).map((t) => ({ id: t.id, kind: t.kind, center: t.center, parts: { ...t.parts } }));
+  // 곡 기록이 없던 옛 판은 두 자리를 만들어 적지 않음
+  const spots = Object.fromEntries((prod?.tracks ?? []).flatMap((t) => { const x = trackSpots(s, comeback, t.id); return x ? [[t.id, x]] : []; }));
   const aim = planFor(s, comeback)?.aim, shown = publishedScene(s, comeback);
   return {
     cycle, day: comeback, name: album.name, theme: album.theme, visual: album.visual, sound: album.sound,
@@ -54,6 +59,7 @@ function snapshotEntry(s: GameState, cycle: number, comeback: number, album: { n
     members: s.members.map((m) => m.id),
     ...(snap.center ? { center: snap.center } : {}),
     parts: albumParts(tracks), tracks,
+    ...(prod ? { spots } : {}),
     ...(aim ? { aim: structuredClone(aim) } : {}), ...(shown ? { shown: structuredClone(shown) } : {}),
   };
 }
