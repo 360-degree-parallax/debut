@@ -579,7 +579,6 @@ export function personalAttachments(tpl:string|undefined,from:string,text:string
     frame('S41-3','승재만 남긴 정사각형 사진'),
   ];
   if(text.startsWith('사진 · ')){
-    if(tpl==='personal:T39')return [frame('T39-1','태건 옆에서 웃다가 고개를 숙인 매니저')];
     if(tpl==='personal:D33')return [frame('D33-1','눈을 살짝 감은 도하')];
   }
   return [];
