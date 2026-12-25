@@ -34,7 +34,6 @@ export function practiceRange(s:GameState,j:Job,id:string,R:Rules,requested?:Ski
    if(d.kind==='skill'&&d.skill===axis&&d.member===id)gain+=d.by*mult;
    if(d.kind==='state'&&d.stat==='stamina'&&d.member===id)drain-=d.by;
   }
-  if(j.watch&&gain>0)gain+=R.weekPlan.watchPoints/R.studio.pointScale;
   return {gain,drain:Math.round(drain)};
  });
  const lo=Math.min(...results.map(v=>v.gain)),hi=Math.max(...results.map(v=>v.gain));
