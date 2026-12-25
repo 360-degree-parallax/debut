@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-25 · Claude · `claude/week-theme-1225` ([DEC-338](06-decisions/decision-log.md), 병합 전) · `game/data/week-themes.json`(목표 28개의 카드 글 · 월~금 일정 · 밤 LINK 원고 7종 × 네 사람)과 `game/data/morning-card.json`(아침 포토카드 말풍선 혼자 4줄 · 둘이 6줄) 추가. 새 그림 파일은 없다. 관계 장면 · 게시물 · 사건 원고 수는 그대로.
+
 2026-12-25 · Claude · `scene-art-24` ([DEC-348](06-decisions/decision-log.md), 2026-12-25 배포) · 새 그림 24장 교체(이야기 장면 5 · PULSE와 LINK 개인 사진 12 · 일정 카드 7)와 작은 판 8장 갱신. 파일 추가 · 삭제 없음. PULSE 대기 글 13편과 원고 수는 그대로.
 
 2026-12-25 · Claude · `scene-art-53` ([DEC-348](06-decisions/decision-log.md), 2026-12-25 배포) · 새 그림 54장 교체(이야기 장면 6 · PULSE와 LINK 개인 사진 18(T42는 음식만 찍은 사진) · 일정 카드 2 · 사물과 장소 배경 28), 배경이 바뀌어 장소 + 멤버 그림 19장을 다시 만듦. 파일 추가 · 삭제 없음(작은 판 1개 새로 생김). PULSE 대기 글 13편, 1인 장면 새 그림 62/63, 원고 수는 그대로. 자리가 없는 5장은 넣지 않음.
