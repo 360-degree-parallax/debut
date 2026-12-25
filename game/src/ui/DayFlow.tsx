@@ -194,8 +194,10 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const chipRow=(c:(typeof chips)[number])=>({key:c.key,chip:c.kind as string|undefined,text:c.label+'　›',on:shut(c.open)});
   const talks=chips.filter(c=>c.kind==='talk'&&!(asking&&c.key.startsWith('talk:'))); // 앞에 선 사람(밤) · 말풍선 단추(회사 일정 날)가 대신
   const showTrace=!!trace&&!trace.plain&&(asks||!story&&!after&&!moment);
+  // LINK로 온 말은 LINK 방에서 읽고 답한다. 숙소 · PULSE처럼 방이 없는 반응만 작은 창으로
+  const openTrace=()=>trace?.place==='link'&&trace.who?setTalk(trace.who):setEve(true);
   const rows=[
-    ...(showTrace&&trace!.pick===undefined&&asks?[{key:'eve',chip:'eve' as string|undefined,text:eveChip(s,trace!)+'　›',on:shut(()=>setEve(true))}]:[]),
+    ...(showTrace&&trace!.pick===undefined&&asks?[{key:'eve',chip:'eve' as string|undefined,text:eveChip(s,trace!)+'　›',on:shut(openTrace)}]:[]),
     ...talks.map(chipRow),
     ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
     ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
@@ -204,7 +206,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     ...chips.filter(c=>c.kind!=='talk').map(chipRow),
     ...(link?[{key:'link',chip:undefined,text:link.name+' · LINK '+link.open+'　›',on:shut(()=>{let room='';run(x=>{room=(act.t4.openLink(x) as string|null)??''});if(room)setTalk(room)})}]:[]),
     ...((blocked||!daily)&&todo?todo.map(t=>({key:t.key,chip:undefined,text:t.text+'　›',on:shut(t.on)})):[]),
-    ...(showTrace&&!(trace!.pick===undefined&&asks)?[{key:'eve',chip:undefined,text:eveChip(s,trace!)+'　›',on:shut(()=>setEve(true))}]:[]),
+    ...(showTrace&&!(trace!.pick===undefined&&asks)?[{key:'eve',chip:undefined,text:eveChip(s,trace!)+'　›',on:shut(openTrace)}]:[]),
     ...(story||after||moment?[{key:'extra',chip:undefined,text:(story?story.title:after?afterTitle(after):moment!.title)+'　›',on:shut(openExtra)}]:[]),
   ];
   const count=rows.length+(faces.length?1:0);

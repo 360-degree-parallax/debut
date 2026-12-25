@@ -131,7 +131,6 @@
 .wrap.app .ev-talk .ev-to{justify-self:center;margin-top:4px;font-size:15px;font-weight:700;color:var(--fl-mint)}
 .ev-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .wrap.app .arc dialog.ev-sheet.sun-sheet .ev-picks button{min-height:48px;width:100%;padding:0 10px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:700}
-.wrap.app .arc dialog.ev-sheet.sun-sheet .ev-picks button small{margin-left:8px;color:#ffddb0;font-size:14px;font-weight:700}
 
 /* 창 안의 흰 구역 재질(.wrap.app section)을 쓰지 않음 */
 .wrap.app .arc .ms-sheet .ms-list,.wrap.app .ev-sheet :is(.ev-talk,.ev-picks){padding:0;border:0;border-radius:0;background:none;box-shadow:none}

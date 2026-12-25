@@ -2,7 +2,6 @@
 import {F,R} from '../game';
 import type {GameState} from '../core/model';
 import {answerEve,EVE_TEXT,type EveView} from '../core/evening';
-import {signed as signedWon} from '../core/settle-fmt';
 import {Sheet} from './kit';
 import {Face,given} from './week-lights';
 import './goal-monday.css';
@@ -19,6 +18,6 @@ export function EveTrace({s,v,run,close}:{s:GameState;v:EveView;run:(f:(x:GameSt
       {v.reply&&<p class="ev-line">{v.reply}</p>}
       {v.to&&<p class="ev-to" role="status" data-eve-to>{v.to}</p>}</section>
     {v.pick===undefined&&v.options.length>0&&<section class="ev-picks">{v.options.map(o=>
-      <button key={o.act} type="button" data-eve={o.act||'none'} onClick={()=>run(x=>{answerEve(x,R,F,o.act)})}>{o.label}{!!o.cost&&<small>{signedWon(-o.cost)}</small>}</button>)}</section>}
+      <button key={o.act} type="button" data-eve={o.act||'none'} onClick={()=>run(x=>{answerEve(x,R,F,o.act)})}>{o.label}</button>)}</section>}
   </Sheet>;
 }

@@ -157,10 +157,10 @@ export function answerEve(s:GameState,R:Rules,F:Rec,act:string):string{
     const x=wishOf(e,act),d=wishDay(s,w,R,F,x);
     if(d!==undefined){w.wish={...x,day:d,from:s.day};e.to=d}
   }
-  const t=s.chat?.threads.find(t=>t.id===e.chat),reply=eveView(s,R,F)?.reply;
+  const t=s.chat?.threads.find(t=>t.id===e.chat),{reply,to}=eveView(s,R,F)??{};
   if(t){
     const at=Math.max(absNow(s),t.at);
-    t.lines.push({at,from:'manager',text:CHOICE[e.act]![i]!.label},...(reply?[{at,from:e.who!,text:reply}]:[]));
+    t.lines.push({at,from:'manager',text:CHOICE[e.act]![i]!.label},...(reply?[{at,from:e.who!,text:reply}]:[]),...(to?[{at,from:'system',text:to,kind:'result' as const}]:[]));
     t.read=true;
   }
   return '';

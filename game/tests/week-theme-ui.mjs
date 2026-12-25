@@ -150,11 +150,25 @@ try {
   const flow = async ({ open, shot }) => {
     let p;
     const save = () => p.evaluate(() => { const x = JSON.parse(localStorage.getItem('debut-save')); return (x.studio ?? x.state?.studio); });
-    // 밤에 레슨을 약속하는 답에는 드는 돈이 보인다
+    // 밤에 온 물음은 LINK 방에서 읽고 답한다(따로 뜨는 창 없음). 레슨을 약속하는 답에는 드는 돈이 작게 붙는다
+    const say = (to) => p.locator(`.lkx-room [data-chip="eve:${to}"]`);
+    const ask = async (to) => {
+      await p.locator('.lkx-room').waitFor(); assert.equal(await p.locator('.ev-sheet').count(), 0, '따로 뜨는 창이 열림');
+      for (let i = 0; i < 12 && !await say(to).count(); i++) { await p.locator('.chat-log[data-step=manual]').click({ position: { x: 20, y: 8 }, timeout: 800 }).catch(() => {}); await p.waitForTimeout(120); }
+      await say(to).waitFor();
+    };
+    const done = async () => {
+      const line = p.locator('.lkx-room .chat-result').last(); await line.waitFor(); assert.match(await line.innerText(), /바꿨어요|넣었어요/);
+      assert.ok(await line.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)) >= 13.4); assert.equal(await p.locator('[data-chip^="eve:"]').count(), 0, '두 번 답할 수 있음');
+    };
     const lessonNight = async () => {
-      p = await open('lessonNight'); await p.locator('[data-chip=eve]').click(); await p.locator('.ev-sheet').waitFor();
-      assert.match(await p.locator('[data-eve=lesson] small').innerText(), /^[−-]\d+만원$/); assert.equal(await p.locator('[data-eve=none] small').count(), 0);
-      await shot('09b-night-lesson', '.ev-sheet');
+      p = await open('lessonNight'); await p.locator('[data-chip=eve]').click(); await ask('lesson');
+      assert.match(await say('lesson').locator('.lk-cost').innerText(), /^[−-]\d+만원$/); assert.equal(await say('none').locator('.lk-cost').count(), 0);
+      await shot('09b-night-lesson', '.lkx-answers');
+      // LINK 탭으로 들어가도 같은 물음에 같은 답이 있다
+      const who = (await save()).eve.who; p = await open('lessonNight'); await p.locator('.mtabs button', { hasText: 'LINK' }).click(); await p.locator(`[data-room="${who}"]`).first().click();
+      await ask('lesson'); await shot('09c-night-lesson-link', '.lkx-answers'); await say('lesson').click();
+      await done(); await shot('09d-night-lesson-done');
     };
     if (process.env.ONLY === 'lesson') return lessonNight();
     // ① 카드 고르기: 포스터 하나 + 나머지는 옆 카드. 누르면 그 자리에서 자리를 바꾼다
@@ -202,11 +216,10 @@ try {
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');
     await lessonNight();
     p = await open('night'); await p.locator('[data-chip=eve]').waitFor(); await shot('09-night');
-    await p.locator('[data-chip=eve]').click(); await p.locator('.ev-sheet').waitFor(); await shot('10-night-ask', '.ev-sheet');
+    await p.locator('[data-chip=eve]').click(); await ask('joint'); await shot('10-night-ask', '.lkx-answers');
     for (const to of ['joint', 'duo']) {
-      if (to === 'duo') { p = await open('night'); await p.locator('[data-chip=eve]').click(); }
-      await p.locator(`[data-eve=${to}]`).click(); await p.locator('[data-eve-to]').waitFor(); await shot('11-night-' + to, '.ev-sheet');
-      assert.equal(await p.locator('[data-eve]').count(), 0, '두 번 답할 수 있음');
+      if (to === 'duo') { p = await open('night'); await p.locator('[data-chip=eve]').click(); await ask('duo'); }
+      await say(to).click(); await done(); await shot('11-night-' + to);
     }
     for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }
     p = await open('friday'); await p.locator('.df-go').waitFor(); await shot('13-friday');
