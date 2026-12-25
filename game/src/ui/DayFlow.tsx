@@ -44,10 +44,9 @@ import {endDayItems} from '../core/end-day';
 import {justAnswered} from './incident-done';
 import {byeActive,byeDue,byeFriday,startBye,finishBye} from '../core/friday-bye';
 import {FridayBye} from './FridayBye';
-import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
-import {busyForExtras,quietMoment} from '../core/daily-rhythm';
-import {selectEvening,tonight} from '../core/studio-events';
-import {dueReviews} from '../core/wordReview';
+import {readAfter,afterTitle} from '../core/after-broadcast';
+import {nightExtra} from '../core/night-rhythm';
+import {openEvening} from '../core/studio-events';
 import {requestShell,useShellRequest} from './shell-nav';
 import {gateDay} from './PurchaseGate';
 import {tryStartDay} from './edition-store';
@@ -143,11 +142,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const waiting=openIncidents(s).filter(i=>!i.blocking);
   const answering=answer?s.inbox.find(m=>m.incident===answer):undefined;
   // 퇴근 전 생활 장면(#349 · 2026-12-22): 고를 것이 있는 이야기가 먼저, 없으면 짧은 관찰. 옛 밤 화면과 같은 조건.
-  const candidate=!dueReviews(s).length&&!busyForExtras(s)?selectEvening(s,R):undefined;
-  const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
-  const story=tonight(s)??(!duplicate&&candidate);
-  const after=!story&&!blocked&&!dueReviews(s).length?dailyAfter(s):undefined; // 방송 뒤 장면(#350)
-  const moment=!story&&!blocked&&!after?quietMoment(s):undefined;
+  const {story,after,moment,resume}=nightExtra(s,R,blocked);
   // 남은 일이 있으면 「하루를 마칠까요?」 한 장. 목록은 「답할 일」 얼굴과 같은 것(DEC-213)
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
@@ -173,8 +168,14 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const fill=(t:string,n:number)=>t.replace('{n}',String(n));
   const rankText=rank?[`${rank.show} ${rank.rank}${ARC_TEXT.rankUnit}`,rank.diff==null?'':rank.diff>0?fill(ARC_TEXT.rankUp,rank.diff):rank.diff<0?fill(ARC_TEXT.rankDown,-rank.diff):ARC_TEXT.rankSame].filter(Boolean).join(' · '):STAGE_TEXT.ui.rankOpen;
   const fandomToday=cards.reduce((n,c)=>n+c.changes.reduce((k,ch)=>k+(ch.by>0&&ch.label.endsWith(ARC_TEXT.fandom)&&!s.members.some(m=>ch.label.startsWith(m.name+' '))?displayChange(ch,R):0),0),0);
-  const openExtra=()=>{setToast(undefined);if(story)setExtra('story');else if(after){run(readAfter);setExtra('after')}else setExtra('moment')};
-  const extraChip=(story||after||moment)&&<button class="arc-chip" onClick={openExtra}>{story?story.title:after?afterTitle(after):moment!.title}　›</button>;
+  const openExtra=()=>{
+    setToast(undefined);
+    if(story){
+      if(!w.stories?.some(e=>e.day===s.day))run(x=>openEvening(x,R));
+      setExtra('story');
+    }else if(after){run(readAfter);setExtra('after')}
+    else if(moment)setExtra('moment');
+  };
   const contactLabel=yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':'';
   const faceRow=faces.map(c=><button key={c.room} data-room={c.room} class={c.read?'is-read':''} style={{'--c':colorOf(c.room)}}
     aria-label={roomName(s,c.room)+(c.read?' 읽은 연락':' 새 연락')} onClick={()=>{setNotes(false);setToast(undefined);setTalk(c.room)}}>
@@ -184,16 +185,21 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const link=guide?linkPrompt(s):null;
   const chipRow=(c:(typeof chips)[number])=>({key:c.key,chip:c.kind as string|undefined,text:c.label+'　›',on:shut(c.open)});
   const talks=chips.filter(c=>c.kind==='talk'&&!(asking&&c.key.startsWith('talk:'))); // 앞에 선 사람(밤) · 말풍선 단추(회사 일정 날)가 대신
+  const extraTitle=story?.title??(after?afterTitle(after):moment?.title);
+  const extraRow=extraTitle?[{key:'extra',chip:undefined,
+    text:(resume?'이어서 보기 · ':'')+extraTitle+'　›',on:shut(openExtra)}]:[];
   const rows=[
     ...talks.map(chipRow),
-    ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
-    ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
     ...approvals.map(a=>({key:'a'+a.id,chip:undefined,text:'오늘 마감 · '+a.title+' 검수　›',on:shut(()=>setReview(a.id))})),
     ...waiting.map(i=>({key:i.uid,chip:undefined,text:'답할 일 · '+incidentDef(i.id)?.title+'　›',on:shut(()=>setAnswer(i.uid))})),
-    ...chips.filter(c=>c.kind!=='talk').map(chipRow),
+    ...chips.filter(c=>c.dueToday).map(chipRow),
+    ...(resume?extraRow:[]),
+    ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
+    ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
+    ...chips.filter(c=>c.kind!=='talk'&&!c.dueToday).map(chipRow),
     ...(link?[{key:'link',chip:undefined,text:link.name+' · LINK '+link.open+'　›',on:shut(()=>{let room='';run(x=>{room=(act.t4.openLink(x) as string|null)??''});if(room)setTalk(room)})}]:[]),
     ...((blocked||!daily)&&todo?todo.map(t=>({key:t.key,chip:undefined,text:t.text+'　›',on:shut(t.on)})):[]),
-    ...(story||after||moment?[{key:'extra',chip:undefined,text:(story?story.title:after?afterTitle(after):moment!.title)+'　›',on:shut(openExtra)}]:[]),
+    ...(!resume?extraRow:[]),
   ];
   const count=rows.length+(faces.length?1:0);
   const nightLine=(count>0||!!half)&&<ul class="df-todo sun-todo">
@@ -241,7 +247,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
       <div class="df-extra-body"><section class="se-card">{mailItem?.(answering)}</section></div>
       <button class="df-later" onClick={()=>setAnswer('')}>닫기</button>
     </aside>}
-    {extra&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
+    {((extra==='story'&&story)||(extra==='after'&&after)||(extra==='moment'&&moment))&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
       <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:extra==='after'?after&&<AfterMoment after={after} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong><p>{moment.text}</p></section>}</div>
       <button class="df-later" onClick={()=>setExtra('')}>닫기</button>
     </aside>}
