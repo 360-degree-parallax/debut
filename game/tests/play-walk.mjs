@@ -155,6 +155,10 @@ try {
       await p.fill('#hire-name', '새벽넷'); note('그룹 이름 입력(새벽넷)');
       if (await click(visible('.start-go'), '시작하기 →')) return true;
     }
+    // 0b. 아침 세부(DEC-319): 첫 4주는 갈 방, 그 뒤와 방이 없는 날은 「하루 시작」 · 금요일 사진(DEC-343)
+    if (await click(visible('[data-visit]:not([disabled])'), '아침: 갈 방 고르기', { max: 30 })) return true;
+    if (await click(visible('[data-morning-start]:not([disabled])'), '아침 「하루 시작」', { max: 30 })) return true;
+    if (await click(visible('.fb-go'), '금요일 「' + (await label(visible('.fb-go'))) + '」', { max: 20 })) return true;
     // 1. 회차 제목 카드
     if (await click(visible('.chapter-turn button'), '회차 제목 건너뛰기')) return true;
     // 2. 주말 장면 끝
