@@ -398,6 +398,8 @@
 
 ## M4 · 첫 앨범 → 활동 → 공백기 → 컴백
 
+> 2026-12-25 · Codex · [T1 네 사람이 팀이 되는 과정 ① · 멤버가 고른 연습](09-handoff/work-and-team/T1-growth.md) 기획 인계. 구현 전으로 제작 집계·플레이 판정 유지. 다음 검수는 연습 완료와 후속.
+
 **첫 앨범의 선택이 다음 앨범에 무엇을 남기는가?**  
 [활동](PROJECT.md#area-3) · [경제](PROJECT.md#area-2) · [서사](PROJECT.md#area-4) · [SNS](PROJECT.md#area-5) · [아트](PROJECT.md#area-8) · [사운드](PROJECT.md#area-9) · [엔진](PROJECT.md#area-10)
 
