@@ -46,19 +46,19 @@ import {endDayItems} from '../core/end-day';
 import {justAnswered} from './incident-done';
 import {byeActive,byeDue,byeFriday,startBye,finishBye} from '../core/friday-bye';
 import {FridayBye} from './FridayBye';
-import {dailyAfter,readAfter,afterTitle} from '../core/after-broadcast';
-import {busyForExtras,quietMoment} from '../core/daily-rhythm';
-import {pairMoment,pairSeen} from '../core/pair-practice';
+import {readAfter,afterTitle} from '../core/after-broadcast';
+import {nightExtra} from '../core/night-rhythm';
 import {eveView} from '../core/evening';
 import {EveTrace,eveChip} from './EveTrace';
-import {selectEvening,tonight} from '../core/studio-events';
-import {dueReviews} from '../core/wordReview';
+import {openEvening,tonight} from '../core/studio-events';
 import {requestShell,useShellRequest} from './shell-nav';
 import {gateDay} from './PurchaseGate';
 import {tryStartDay} from './edition-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
 import {colorOf} from './WeekBlocks';
 import './day-flow.css';
+import {AIM_TEXT,teaserAsk} from '../core/album-aim';
+import {TeaserSheet} from './AlbumScene';
 import {PxFace} from './pixel';
 import {companyDay,rankToday,ARC_TEXT} from './day-arc-view';
 
@@ -105,6 +105,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const [extra,setExtra]=useState<''|'story'|'after'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   const [boardOpen,setBoard]=useState(false);
+  const [sceneFor,setScene]=useState<number|null>(null); // #378 영상 티저에 담을 장면
   useShellRequest(['weekly'],()=>setWeek(true));
   const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)},run),half=urgentLine(s);
   const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로
@@ -149,14 +150,9 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const waiting=openIncidents(s).filter(i=>!i.blocking);
   const answering=answer?s.inbox.find(m=>m.incident===answer):undefined;
   // 퇴근 전 생활 장면(#349 · 2026-12-22): 고를 것이 있는 이야기가 먼저, 없으면 짧은 관찰. 옛 밤 화면과 같은 조건.
-  const candidate=!dueReviews(s).length&&!busyForExtras(s)?selectEvening(s,R):undefined;
-  const duplicate=candidate&&s.chat?.threads.some(t=>t.vars?.source===candidate.source||t.vars?._fu===candidate.source);
-  // 고른 대로 마친 둘의 장면은 그날만 볼 수 있다. 아직 열지 않은 첫 이야기는 다음 밤으로 미루고, 이어지는 이야기 · 이미 연 이야기는 그대로 먼저
-  // DEC-338 저녁 반응은 하룻밤에 하나: 내일이 바뀌는 반응이 이미 연 이야기 다음으로 먼저
+  // DEC-338 저녁 반응은 하룻밤에 하나: 내일이 바뀌는 반응이 이미 연 이야기 다음으로 먼저. 나머지 순서는 night-rhythm.ts
   const trace=blocked?null:eveView(s,R,F),asks=!!trace?.options.length&&!tonight(s);
-  const story=tonight(s)??(!asks&&!duplicate&&!(candidate&&!candidate.parent&&pairSeen(s))&&candidate);
-  const after=!story&&!blocked&&!dueReviews(s).length?dailyAfter(s):undefined; // 방송 뒤 장면(#350)
-  const moment=!story&&!blocked&&!after?pairMoment(s,R)??(asks?undefined:quietMoment(s)):undefined;
+  const {story,after,moment,resume}=nightExtra(s,R,blocked,asks);
   // 남은 일이 있으면 「하루를 마칠까요?」 한 장. 목록은 「답할 일」 얼굴과 같은 것(DEC-213)
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
@@ -182,8 +178,14 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const fill=(t:string,n:number)=>t.replace('{n}',String(n));
   const rankText=rank?[`${rank.show} ${rank.rank}${ARC_TEXT.rankUnit}`,rank.diff==null?'':rank.diff>0?fill(ARC_TEXT.rankUp,rank.diff):rank.diff<0?fill(ARC_TEXT.rankDown,-rank.diff):ARC_TEXT.rankSame].filter(Boolean).join(' · '):STAGE_TEXT.ui.rankOpen;
   const fandomToday=cards.reduce((n,c)=>n+c.changes.reduce((k,ch)=>k+(ch.by>0&&ch.label.endsWith(ARC_TEXT.fandom)&&!s.members.some(m=>ch.label.startsWith(m.name+' '))?displayChange(ch,R):0),0),0);
-  const openExtra=()=>{setToast(undefined);if(story)setExtra('story');else if(after){run(readAfter);setExtra('after')}else setExtra('moment')};
-  const extraChip=(story||after||moment)&&<button class="arc-chip" onClick={openExtra}>{story?story.title:after?afterTitle(after):moment!.title}　›</button>;
+  const openExtra=()=>{
+    setToast(undefined);
+    if(story){
+      if(!w.stories?.some(e=>e.day===s.day))run(x=>openEvening(x,R));
+      setExtra('story');
+    }else if(after){run(readAfter);setExtra('after')}
+    else if(moment)setExtra('moment');
+  };
   const contactLabel=yesterday?'어제 못 본 연락 '+yesterday:due?'오늘까지 답할 연락 '+due:unread?'넘기기 전에 볼 수 있어요':'';
   const faceRow=faces.map(c=><button key={c.room} data-room={c.room} class={c.read?'is-read':''} style={{'--c':colorOf(c.room)}}
     aria-label={roomName(s,c.room)+(c.read?' 읽은 연락':' 새 연락')} onClick={()=>{setNotes(false);setToast(undefined);setTalk(c.room)}}>
@@ -197,18 +199,24 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   // LINK로 온 말은 LINK 방에서 읽고 답한다. 숙소 · PULSE처럼 방이 없는 반응만 작은 창으로
   const eveAnswered=(room:string)=>trace?.place==='link'&&trace.who===room&&trace.pick!==undefined&&!s.chat?.threads.some(t=>t.room===room&&t.status==='wait');
   const openTrace=()=>trace?.place==='link'&&trace.who?setTalk(trace.who):setEve(true);
+  const extraTitle=story?.title??(after?afterTitle(after):moment?.title);
+  const extraRow=extraTitle?[{key:'extra',chip:undefined,
+    text:(resume?'이어서 보기 · ':'')+extraTitle+'　›',on:shut(openExtra)}]:[];
   const rows=[
     ...(showTrace&&trace!.pick===undefined&&asks?[{key:'eve',chip:'eve' as string|undefined,text:eveChip(s,trace!)+'　›',on:shut(openTrace)}]:[]),
     ...talks.map(chipRow),
-    ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
-    ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
     ...approvals.map(a=>({key:'a'+a.id,chip:undefined,text:'오늘 마감 · '+a.title+' 검수　›',on:shut(()=>setReview(a.id))})),
     ...waiting.map(i=>({key:i.uid,chip:undefined,text:'답할 일 · '+incidentDef(i.id)?.title+'　›',on:shut(()=>setAnswer(i.uid))})),
-    ...chips.filter(c=>c.kind!=='talk').map(chipRow),
+    ...chips.filter(c=>c.dueToday).map(chipRow),
+    ...(resume?extraRow:[]),
+    ...(teaserAsk(s)!==null?[{key:'scene',chip:undefined,text:AIM_TEXT.teaser.title+'　›',on:shut(()=>setScene(teaserAsk(s)))}]:[]),
+    ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
+    ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
+    ...chips.filter(c=>c.kind!=='talk'&&!c.dueToday).map(chipRow),
     ...(link?[{key:'link',chip:undefined,text:link.name+' · LINK '+link.open+'　›',on:shut(()=>{let room='';run(x=>{room=(act.t4.openLink(x) as string|null)??''});if(room)setTalk(room)})}]:[]),
     ...((blocked||!daily)&&todo?todo.map(t=>({key:t.key,chip:undefined,text:t.text+'　›',on:shut(t.on)})):[]),
     ...(showTrace&&!(trace!.pick===undefined&&asks)?[{key:'eve',chip:undefined,text:eveChip(s,trace!)+'　›',on:shut(openTrace)}]:[]),
-    ...(story||after||moment?[{key:'extra',chip:undefined,text:(story?story.title:after?afterTitle(after):moment!.title)+'　›',on:shut(openExtra)}]:[]),
+    ...(!resume?extraRow:[]),
   ];
   const count=rows.length+(faces.length?1:0);
   const nightLine=(count>0||!!half)&&<ul class="df-todo sun-todo">
@@ -223,6 +231,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     <SunNight s={s} run={run} w={w} goRoom={room=>{setToast(undefined);setTalk(room)}} tools={<>
       <button class="sun-front-open" data-sun-record onClick={()=>setRecord(true)}>{SUN_TEXT.record}　›</button>
     </>}/>
+    {sceneFor!==null&&<TeaserSheet s={s} run={run} comeback={sceneFor} close={()=>setScene(null)}/>}
     {board&&<WeekBoard b={board} s={s} close={()=>setBoard(false)}/>}
     {record&&<Sheet class="sun-sheet sun-record" label={SUN_TEXT.record} onDismiss={()=>setRecord(false)}>
       <header><b>{DAY_KO[day]}요일 · {SUN_TEXT.record}</b><button type="button" onClick={()=>setRecord(false)}>닫기</button></header>
@@ -258,7 +267,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
       <div class="df-extra-body"><section class="se-card">{mailItem?.(answering)}</section></div>
       <button class="df-later" onClick={()=>setAnswer('')}>닫기</button>
     </aside>}
-    {extra&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
+    {((extra==='story'&&story)||(extra==='after'&&after)||(extra==='moment'&&moment))&&<aside class="df-talk" aria-label="퇴근 전 한 장면">
       <div class="df-extra-body">{extra==='story'?<StudioEvent s={s} run={run}/>:extra==='after'?after&&<AfterMoment after={after} run={run}/>:moment&&<section class="se-card"><strong>{moment.title}</strong>{(moment.text??'').split('\n').map(t=><p key={t}>{t}</p>)}</section>}</div>
       <button class="df-later" onClick={()=>setExtra('')}>닫기</button>
     </aside>}
