@@ -34,7 +34,7 @@ export function Screen({ bg, cls, label, design, children }: { bg?: ComponentChi
   return <section class={'rp-screen ' + cls} aria-label={label}>{bg}<div class="rp-stage" style={{ '--dw': w, '--dh': h } as CSSProperties}>{children}</div></section>;
 }
 export const Desk = () => <div class="rp-desk" style={{ backgroundImage: `linear-gradient(#24164ea0,#120c24d0),${img(ui.desk)}` }} />;
-export const Office = () => <div class="rp-office" style={{ backgroundImage: `linear-gradient(0deg,#120c24 4%,#120c2400 52%),linear-gradient(#120c2470,#120c2470),${img(ui.office)}` }} />;
+export const Office = () => <div class="rp-office" style={{ backgroundImage: `linear-gradient(0deg,#120c24 6%,#120c2400 56%),linear-gradient(90deg,#120c24d9 8%,#120c2466 36%,#120c2400 60%),linear-gradient(#1a0f3a8c,#1a0f3a8c),${img(ui.office)}` }} />;
 
 /** 꼭지 사진 한 장의 표(DEC-293): 사람이 나오지 않는 물건 · 장소 그림만. */
 export const topicPic = (kind: string, tone: string) => {

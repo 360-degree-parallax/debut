@@ -33,44 +33,44 @@
   "card": "art/story/prop-card.webp",
   "art": {
     "money": {
-      "good": ["art/story/ceo-pay.webp", "50% 60%"],
-      "flat": ["art/story/ceo-pay.webp", "50% 60%"],
-      "bad": ["art/story/ceo-report.webp", "50% 60%"]
+      "good": ["art/story/ceo-report.webp", "60% 55%"],
+      "flat": ["art/story/ceo-report.webp", "60% 55%"],
+      "bad": ["art/story/ceo-report.webp", "60% 55%"]
     },
     "practice": {
-      "good": ["art/story/prop-shoes.webp", "50% 50%"],
-      "flat": ["art/story/prop-shoes.webp", "50% 50%"],
-      "bad": ["art/story/prop-shoes.webp", "50% 50%"]
+      "good": ["art/story/prop-shoes.webp", "50% 40%"],
+      "flat": ["art/story/prop-shoes.webp", "50% 40%"],
+      "bad": ["art/story/prop-shoes.webp", "50% 40%"]
     },
     "member": {
-      "good": ["art/story/prop-bottle.webp", "50% 50%"],
-      "flat": ["art/story/prop-bottle.webp", "50% 50%"],
-      "bad": ["art/story/prop-bottle.webp", "50% 50%"]
+      "good": ["art/story/pr_combi_photo.webp", "50% 60%"],
+      "flat": ["art/story/pr_combi_photo.webp", "50% 60%"],
+      "bad": ["art/story/pr_combi_photo.webp", "50% 60%"]
     },
     "fan": {
-      "good": ["art/story/prop-phone.webp", "50% 50%"],
-      "flat": ["art/story/prop-phone.webp", "50% 50%"],
-      "bad": ["art/story/prop-phone.webp", "50% 50%"]
+      "good": ["art/story/prop-phone.webp", "50% 40%"],
+      "flat": ["art/story/prop-phone.webp", "50% 40%"],
+      "bad": ["art/story/prop-phone.webp", "50% 40%"]
     },
     "incident": {
-      "good": ["art/story/w1-36.webp", "50% 60%"],
-      "flat": ["art/story/w1-36.webp", "50% 60%"],
-      "bad": ["art/story/w1-36.webp", "50% 60%"]
+      "good": ["art/story/w1-36.webp", "45% 60%"],
+      "flat": ["art/story/w1-36.webp", "45% 60%"],
+      "bad": ["art/story/w1-36.webp", "45% 60%"]
     },
     "activity": {
-      "good": ["art/story/w54.webp", "50% 50%"],
-      "flat": ["art/story/w54.webp", "50% 50%"],
-      "bad": ["art/story/w54.webp", "50% 50%"]
+      "good": ["art/story/w54.webp", "52% 50%"],
+      "flat": ["art/story/w54.webp", "52% 50%"],
+      "bad": ["art/story/w54.webp", "52% 50%"]
     },
     "goal": {
       "good": ["art/story/w96.webp", "55% 50%"],
       "flat": ["art/story/w96.webp", "55% 50%"],
-      "bad": ["art/story/eval1_before.webp", "55% 50%"]
+      "bad": ["art/story/eval1_done.webp", "40% 50%"]
     },
     "growth": {
-      "good": ["art/story/prop-player.webp", "50% 50%"],
-      "flat": ["art/story/prop-player.webp", "50% 50%"],
-      "bad": ["art/story/prop-player.webp", "50% 50%"]
+      "good": ["art/story/prop-player.webp", "50% 45%"],
+      "flat": ["art/story/prop-player.webp", "50% 45%"],
+      "bad": ["art/story/prop-player.webp", "50% 45%"]
     }
   }
 }

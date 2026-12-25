@@ -34,7 +34,7 @@ export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthRe
   // 처음 입금한 사람이 나오는 첫 장에 대표 그림을 한 번
   const ceoAt = list.findIndex((x) => x.first);
   const inset: string[] = [];
-  if (story?.first && i === ceoAt) inset.push(storyPath('ceo-pay'));
+  if (story?.first && i === ceoAt) inset.push(storyPath('ceo-report'));
   const cols = story?.members ?? [];
   return (
     <Screen design={[993, 459]} cls={`rp-news k-${story?.kind ?? 'none'}`} label={RT.deposit} bg={<>

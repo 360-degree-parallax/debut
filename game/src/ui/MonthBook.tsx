@@ -106,7 +106,7 @@ function Pick({ s, rep, topics, count, picks, setPicks, chip, go }: PickProps) {
   };
   const setWay = (kind: TopicKind, way: ReportWay) => setPicks(picks.map((p) => (p.kind === kind ? { ...p, way } : p)));
   const n = topics.length;
-  const L = small ? { W: 720, w: 128, h: 194, step: 112, y: 110, up: 24, bend: 4, ways: 150 } : { W: 1040, w: 176, h: 232, step: 146, y: 122, up: 32, bend: 5, ways: 164 };
+  const L = small ? { W: 720, w: 130, h: 218, step: 116, y: 94, up: 24, bend: 4, ways: 168 } : { W: 1040, w: 176, h: 232, step: 146, y: 122, up: 32, bend: 5, ways: 164 };
   const x0 = (L.W - ((n - 1) * L.step + L.w)) / 2;
   const spot = (i: number, on: boolean) => {
     const d = i - (n - 1) / 2;
