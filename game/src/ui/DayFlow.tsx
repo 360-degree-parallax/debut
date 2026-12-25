@@ -1,5 +1,7 @@
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
+import {CARD_TEXT,gainsOn} from '../core/morning-card';
+import {REL_LABEL} from '../core/labels';
 import { Sheet } from './kit';
 import { SunNight } from './SunHome';
 import { SUN_TEXT } from './sun-home-view';
@@ -226,6 +228,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
         {weekGains&&<p class="nums"><b>이번 주 실력 {plus(gain(evalAverage(s,R)-weekGains.skill,evalAverage(s,R)))||'0'}</b><b>인기 {plus(weekGains.popularity,pop)||'0'}</b></p>}
       </>:<>
         {(cards.filter(c=>c.text).length?cards.filter(c=>c.text).map(c=><p key={c.id}>{firstSentence(c.text)}</p>):<p>{line}</p>)}
+        {gainsOn(s,s.day).length>0&&<p class="nums" data-visit-gains>{gainsOn(s,s.day).map((g,i)=><b key={i}>{g.who.map(id=>s.members.find(m=>m.id===id)?.name.slice(1)).join(' · ')} {g.rel==='sync'?CARD_TEXT.sync:REL_LABEL[g.rel]} +{g.rel==='sync'?R.morningCard.sync:R.morningCard.by}</b>)}</p>}
         <p class="nums">{!!fandomToday&&<b>{ARC_TEXT.fandom} +{(Math.round(fandomToday*10)/10).toLocaleString('ko-KR')}</b>}{!!skillToday&&<b>실력 {plus(skillToday)}</b>}{!!gains?.popularity&&<b>인기 {plus(gains.popularity,pop)}</b>}{tired.map(m=><b key={m.id}>{m.name.slice(1)} 체력 {m.stamina}</b>)}</p>
       </>}
     </Sheet>}
