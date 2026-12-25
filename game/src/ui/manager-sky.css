@@ -36,7 +36,7 @@
 .wrap.app:not(#_) .sk-lead {position:absolute;left:0;top:0;z-index:4;pointer-events:none}
 .wrap.app:not(#_) .sk-lead line {stroke:#c9b2ff;stroke-width:1.2}
 .wrap.app:not(#_) .sk .sk-call {position:absolute;z-index:5;display:block;min-height:50px;height:auto;padding:6px 14px 7px;border-radius:12px;border:1px solid #c9b2ff;background:linear-gradient(#8a55f2,#4d25a6);color:#fff;text-align:left}
-.wrap.app:not(#_) .sk-call b {display:block;font-size:15px;font-weight:var(--px-w-strong);line-height:1.3}
+.wrap.app:not(#_) .sk-call b {display:block;text-wrap:balance;word-break:keep-all;font-size:15px;font-weight:var(--px-w-strong);line-height:1.3}
 .wrap.app:not(#_) .sk-call small {display:block;margin-top:2px;font-size:14px;font-weight:var(--px-w-text);color:#efe2ff}
 
 /* 길 */
@@ -200,3 +200,5 @@
   .wrap.app:not(#_) .sk-badge span {font-size:14px}
 }
 .to-dot {position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:50%;background:#c9a8ff;box-shadow:0 0 0 2px #170f2e,0 0 12px #8a55f2}
+
+.wrap.app:not(#_) .sk :is(.sk-panel h3,.sk-node span) {text-wrap:balance}

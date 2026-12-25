@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Claude · 내 책상 새 모양 ([DEC-281](06-decisions/decision-log.md)) · 네 화면. 합계는 그대로.
+
 2026-12-25 · Claude · 데뷔까지 가는 길 새 모양 ([DEC-276](06-decisions/decision-log.md)) · 여덟 장면. 데뷔 평가 진행 자체와 합계는 그대로.
 
 2026-12-25 · Claude · 마지막 무대와 엔딩 새 모양 ([DEC-302](06-decisions/decision-log.md)) · 1주년 아침 · 첫날과 오늘 · 걸어온 2년 · 마지막 무대 · 마지막 사진 · 퇴사 예정일.
