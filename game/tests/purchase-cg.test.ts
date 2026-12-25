@@ -1,4 +1,4 @@
-// 구매 화면의 「CG 39장」(07-ideation/purchase-screen 6절): 무료 8주(DEC-359) 뒤에 나오는 연결된 그림 수와 다르면 실패.
+// 구매 화면의 「CG 38장」(07-ideation/purchase-screen 6절): 무료 8주(DEC-359) 뒤에 나오는 연결된 그림 수와 다르면 실패.
 import { describe, expect, it } from 'vitest';
 import T from '../data/edition-ui.json';
 import { GALLERY } from '../src/ui/gallery-defs';
@@ -15,8 +15,8 @@ describe('구매 화면의 CG 수', () => {
   const bond = images((d) => d.id.startsWith('bond:'));
   const birthday = images((d) => d.id.startsWith('bday:') && d.id.endsWith(':evening'));
 
-  it('본편 11 + 관계 장면 24 + 생일 4 = 화면의 숫자', () => {
-    expect([main.length, bond.length, birthday.length]).toEqual([11, 24, 4]);
+  it('본편 10 + 관계 장면 24 + 생일 4 = 화면의 숫자', () => {
+    expect([main.length, bond.length, birthday.length]).toEqual([10, 24, 4]);
     expect(T.stats.cg.n).toBe(new Set([...main, ...bond, ...birthday]).size);
   });
 

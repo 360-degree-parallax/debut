@@ -16,7 +16,7 @@ function Bookmark({root,resume,home}:{root:HTMLElement|null;resume:()=>void;home
   const who=root?.querySelector('.sl-name > span')?.textContent?.trim();
   const c=who?who.charCodeAt(who.length-1)-0xac00:-1;
   const sub=who?T.with.replace('{name}',who).replace('와(과)',c>=0&&c%28?'과':'와'):T.plain;
-  return <Stage kind="dk ax-dk-pause" label="잠시 멈춤" bg="art/story/w96.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
+  return <Stage kind="dk ax-dk-pause" label="잠시 멈춤" bg="art/story/eval1_done.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
     <span class="dk-shot" style={{...at(70,56,500,330),rotate:'-3deg'}} aria-hidden="true">
       <i style={bg?{backgroundImage:'url("'+bg+'")',backgroundPosition:'50% 40%'}:art('art/story/w88.webp','50% 40%')}/>
       {bust&&<img alt="" src={bust}/>}

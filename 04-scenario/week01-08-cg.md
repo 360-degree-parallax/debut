@@ -21,7 +21,7 @@
 ### 별도 화면과 이전 경로
 
 - **첫 연습 기록**에서 해당 문장을 열었을 때만 그림이 붙는다. [StoryStill](../game/src/ui/StoryStill.tsx)의 첫날은 `day1-practice.json`의 `opening[0].lines[5]`와 `[11]`에 각각 `w1-02`, `w1-16`, `opening[2].lines[0]`에 `prop-phone`, `opening[3].lines[9]`에 `prop-player`, `morning[0].lines[3]`에 `prop-shoes`다. 둘째 날은 `day2-practice.json`의 `start[1].lines[9]`에 `w1-09`다. 둘째 날과 2주차는 구별한다.
-- **이전 연습 장면** `d1.rehearsal` 또는 `b.mirror`에서 “나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.” 한 줄에 `w1-08`이 연결돼 있다. 현재 첫 연습 전체에 깔지 않는다.
+- **삭제된 첫 연습 컷** `d1.rehearsal`과 `b.mirror`의 “나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.”에 쓰던 `w1-08`은 DEC-361에서 그림과 연결을 함께 제거했다.
 - **7주 보고서** `d7.report`의 “내 것을 같이 봤다.”는 기존 `ceo-report` 키다. 주간 편성에서는 [주간 보고 메일](../game/src/core/story-channels.ts)로 읽는다. 경쟁 팀 데뷔 기사의 `rival_debut.webp`는 해당 기사를 열 때의 삽화다.
 
 ## 추가 후보 · 아직 미연결
