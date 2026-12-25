@@ -1552,7 +1552,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await logBox.locator('button', { hasText: '기록 지우기' }).click();
     await page.waitForTimeout(60);
     await rec(await logBox.locator('.sv-confirm').count() ? '나 플레이 기록(지우기 확인)' : '나 플레이 기록(확인 안 열림)');
-    await logBox.locator('.sv-confirm button', { hasText: '그만두기' }).click();
+    await logBox.locator('.sv-confirm button', { hasText: '취소' }).click();
     await logBox.locator('.theme-seg button', { hasText: '끔' }).click();
     await logBox.locator('.theme-seg button', { hasText: '켬' }).click();
   }
