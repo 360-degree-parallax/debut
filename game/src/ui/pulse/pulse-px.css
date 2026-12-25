@@ -52,8 +52,8 @@
   & .pu-cols.pu-cols>aside.pu-trends{grid-column:2;grid-row:1}
   & .pu-cols.pu-cols>:only-child{grid-column:1/-1}
   & .pu-stream{display:flex;flex-direction:column;gap:calc(var(--c) * 4);box-sizing:border-box;margin-top:var(--ph);height:min(calc(var(--c) * 180),100% - var(--ph));min-height:0;overflow:auto;scrollbar-width:none;background:none;scroll-snap-type:y proximity}
-  /* 태블릿처럼 세로가 넉넉하면 글 두 개에서 멈추지 않고 아래까지 채운다 */
-  @media (max-aspect-ratio:8/5){& .pu-stream{height:calc(100% - var(--ph))}}
+  /* 작은 폰 · 태블릿처럼 세로가 넉넉하면 글 두 개에서 멈추지 않고 아래까지 채운다 */
+  @media (max-aspect-ratio:9/5){& .pu-stream{height:calc(100% - var(--ph))}}
   & .pu-stream>*{flex:none}
   & .pu-stream>:not(.pu-list){scroll-snap-align:start}
   & .pu-list{display:flex;flex-direction:column;gap:calc(var(--c) * 4);margin:0;padding:0;list-style:none;background:none;overflow:visible}
@@ -85,7 +85,7 @@
 
   & .pu-cols>aside.pu-trends{display:flex;flex-direction:column;min-height:0;overflow:auto;gap:0;margin:0;padding:0;border:0;scrollbar-width:none;background:none}
   & .pu-trends h3{flex:none;display:flex;align-items:center;height:var(--ph);margin:0;padding:0 calc(var(--c) * 3);font-size:max(13px,calc(var(--c) * 7.4));font-weight:var(--px-w-strong);color:#d5c9ea;text-shadow:var(--px-ui-shadow)}
-  & .pu-trends ol.pu-tl{flex:none;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));box-sizing:border-box;height:max(228px,min(calc(var(--c) * 180),100% - var(--ph)));margin:0;padding:0;list-style:none;border:var(--panel-line) solid #4a3b7c;border-radius:var(--panel-r);clip-path:var(--panel-clip);background:var(--pp-panel)}
+  & .pu-trends ol.pu-tl{flex:none;display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));box-sizing:border-box;height:calc(max(228px,min(calc(var(--c) * 180),100% - var(--ph))) * var(--rows) / 5);margin:0;padding:0;list-style:none;border:var(--panel-line) solid #4a3b7c;border-radius:var(--panel-r);clip-path:var(--panel-clip);background:var(--pp-panel)}
   & .pu-trends li{display:flex;min-height:0;margin:0;padding:0 calc(var(--c) * 3)}
   & .pu-trends li+li{border-top:1px solid #ffffff1f}
   & .pu-trends li>button{display:grid;grid-template-columns:calc(var(--c) * 14) minmax(0,1fr) auto;align-items:center;gap:calc(var(--c) * 3);width:100%;min-width:0;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;text-align:left}

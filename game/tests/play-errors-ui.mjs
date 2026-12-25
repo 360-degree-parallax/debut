@@ -72,6 +72,8 @@ try {
     if (!goTheme(m, R)) throw new Error('확정 안 됨');
     out.morning = serialize(m);
     const sick = structuredClone(m); sick.incidents = []; forceIncident(sick, 'sick', ['T02']); out.sick = serialize(sick);
+    // 바로 답해야 하는 기사
+    const press = structuredClone(m); press.incidents = []; forceIncident(press, 'opinion_drop', ['T01']); out.press = serialize(press);
     // 확정하기 전 월요일에 온 메일
     const mail = monday(); mail.incidents = [];
     const id = ['budget_cut', 'studio_cut', 'cost_cut'].concat(Object.keys({})).find((x) => { try { return !!forceIncident(mail, x); } catch { return false; } });
@@ -128,8 +130,13 @@ try {
       await page.waitForTimeout(450); await p.locator('.inc-talk .opt').first().click(); await p.locator('[data-inc-done]:not([data-inc-done=open])').waitFor(); await shot('02-talk-done');
       // 12 · 22 PULSE: 빈 트렌드 칸이 없고, 세로가 넉넉한 화면에서는 글 목록이 아래까지 간다
       p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.mtabs button', { hasText: 'PULSE' }).click(); await p.locator('.pu-stream .pu-row').first().waitFor(); await shot('05-pulse');
-      const pulse = await p.evaluate(() => { const e = document.querySelector('.pu-stream'), r = e.getBoundingClientRect(), n = document.querySelector('.mtabs').getBoundingClientRect(); return { empty: [...document.querySelectorAll('.pu-trends li')].filter((x) => !x.textContent.trim()).length === document.querySelectorAll('.pu-trends li').length && !!document.querySelector('.pu-trends'), gap: (n.top - r.bottom) / n.top, more: e.scrollHeight > e.clientHeight + 4 }; });
+      const pulse = await p.evaluate(() => { const e = document.querySelector('.pu-stream'), r = e.getBoundingClientRect(), n = document.querySelector('.mtabs').getBoundingClientRect(); return { empty: [...document.querySelectorAll('.pu-trends li')].some((x) => !x.textContent.trim()) || !!document.querySelector('.pu-trends') && !document.querySelector('.pu-trends li'), gap: (n.top - r.bottom) / n.top, more: e.scrollHeight > e.clientHeight + 4 }; });
       assert.equal(pulse.empty, false, '빈 트렌드 칸'); assert.ok(!pulse.more || pulse.gap < .12, 'PULSE 목록 아래가 빔 ' + pulse.gap);
+      // 24 기사에 답한 뒤에는 「다음」으로 나간다
+      p = await open('press'); await p.locator('.pp-urgent .pu-choice').first().waitFor({ timeout: 60000 });
+      await p.locator('.pu-choice[data-opt=wait]').click(); const next = p.locator('.pp-next'); await next.waitFor(); await page.waitForTimeout(900); await shot('06-press-done');
+      const seat = await p.evaluate(() => { const b = document.querySelector('.pp-next').getBoundingClientRect(), n = document.querySelector('.mtabs')?.getBoundingClientRect().top ?? innerHeight, k = document.querySelector('.pu-kept-row').getBoundingClientRect(); return [b.height >= 43.5, b.bottom <= n + 1, b.top >= k.bottom - 1]; });
+      assert.deepEqual(seat, [true, true, true], '「다음」 자리'); await next.click(); await p.locator('.pp-urgent').waitFor({ state: 'detached' });
       // 2 금요일: 남은 답을 확인하고 마치면, 팬 반응 뒤에 다시 묻지 않는다
       p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.df-go').click();
       await p.locator('.end-day').waitFor(); await shot('03-end-day'); await p.locator('.end-go').click();
