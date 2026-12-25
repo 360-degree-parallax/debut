@@ -28,7 +28,8 @@ describe('새 장면 그림', () => {
   it('좁은 칸은 가로 자리, 넓은 칸은 위에 맞춤, 다른 그림은 그대로', () => {
     expect(scenePos('art/bond/B01.webp', 2.16)).toBe('50% 0%');
     expect(scenePos('art/story/dorm/H13-2.webp', 1)).toBe('63% 0%');
-    expect(scenePos('art/story/bday-T03.webp', 1)).toBe('0% 0%');
+    expect(scenePos('art/story/bday-T03.webp', 1)).toBe('47% 0%'); // 새 그림은 얼굴이 가운데
+    expect(scenePos('art/story/settle-T02.webp', 1.4)).toBe('0% 0%'); // 왼쪽 끝에서 멈춤
     expect(isScene('art/story/w12.webp')).toBe(false);
     expect(scenePos('art/story/w12.webp', 1, '50% 30%')).toBe('50% 30%');
   });
