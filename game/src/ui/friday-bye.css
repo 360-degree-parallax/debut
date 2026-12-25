@@ -109,3 +109,14 @@
 @media (prefers-reduced-motion:reduce){.fb *,.fb *::after{animation:none!important;transition:none!important}}
 /* DEC-237 퇴근길 끝의 단체 사진 버튼(팝업 dialog.fw1 밖이라 따로 둠) */
 .wrap.app .fb .fb-photo button.fw1-go,.fb .fb-photo button.fw1-go{position:absolute;z-index:5;right:max(2.7%,env(safe-area-inset-right));bottom:5.5%;box-sizing:border-box;width:clamp(160px,28vw,340px);height:clamp(44px,13dvh,62px);min-height:0;margin:0;padding:0 14px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-family:var(--px-ui-font);font-size:clamp(15px,1.8vw,19px);font-weight:var(--px-w-strong);white-space:nowrap;cursor:pointer}
+/* 이번 주 사진도 새 모양으로(DEC-277 · 283): 둥근 테두리 상자 대신 얇은 흰 선 사진, 고른 것은 보라 띠 */
+.wrap.app .fb .fb-shot,.fb .fb-shot{padding:0;border-radius:0;background:none;box-shadow:none}
+.wrap.app .fb .fb-shot[aria-pressed=true],.fb .fb-shot[aria-pressed=true]{background:none;box-shadow:none}
+.fb-shot i{border-radius:0;outline:1px solid #ffffff80;outline-offset:-1px;filter:brightness(.62)}
+.fb-shot[aria-pressed=true] i{outline-color:#fff;filter:none;box-shadow:0 10px 30px #0d0819}
+.fb-shot b{margin:0;padding:0 .6em;font-weight:500;color:#d5c9ea;border-bottom:1px solid var(--px-line,#6a55a8)}
+.fb-shot[aria-pressed=true] b{font-weight:600;color:#fff;background:var(--px-opt-on,linear-gradient(90deg,#8a55f2,#4d25a6));border-bottom:2px solid #fff}
+.fb .fb-cut p{color:#d5c9ea;font-weight:500}
+.fb-cut b{font-weight:600}
+.fb-kept{padding:0;background:#120c24;color:#fff;outline:1px solid #fff}
+.fb-kept figcaption{position:absolute;inset:auto 0 0;padding:1.6em .7em .5em;font-weight:600;text-shadow:0 1px 6px #0d0819;background:linear-gradient(transparent,#120c24e0)}
