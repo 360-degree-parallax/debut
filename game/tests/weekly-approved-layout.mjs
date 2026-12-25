@@ -132,7 +132,7 @@ async function checkGap(page,tag){
  await half();
  await pick.locator('.wkd-put .wb-cta').click();
  await root.locator('.wkd-go[data-state=start]:enabled').waitFor();
- // 다 채우면 이번 주 목표가 채워지는지 한 줄(촬영 결과에 달린 합동 영상만 말하지 않음). 추천은 목표를 채우도록 짬
+ // 다 채우면 이번 주 목표가 채워지는지 한 줄(촬영 결과에 달린 합동 영상만 말하지 않음). 추천은 고른 목표를 보지 않으므로 「안 채워져요」도 나올 수 있음
  const goal=root.locator('.wkv-mission');
  if(await goal.count()&&!/합동 영상/.test(await goal.innerText())){
   assert.match(await goal.locator('em').innerText(),/채워져요|채웠어요/,tag+' goal outlook');
