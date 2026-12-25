@@ -60,7 +60,7 @@ const teaserText = (s: GameState, comeback: number) => {
   return scene ? chipName(scene, s.members.length) : T.teaser.none;
 };
 const TeaserChoices = ({ s, run, comeback, done }: { s: GameState; run: Run; comeback: number; done: () => void }) =>
-  <Choices s={s} options={teaserOptions(s)} none={T.teaser.none} chosen={teaserScene(s, comeback)?.kind}
+  <Choices s={s} options={teaserOptions(s, comeback)} none={T.teaser.none} chosen={teaserScene(s, comeback)?.kind}
     pick={(p) => { run((x) => setTeaserScene(x, comeback, p)); done(); }} />;
 
 /** 회의 결과 화면의 「티저에 담을 장면」 한 줄. 일정이 없으면 아무것도 없음. */
