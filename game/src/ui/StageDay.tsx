@@ -24,6 +24,8 @@ import { skillGains } from './team-view';
 import { VnStage } from './VnStage';
 import { SKILL_LABEL } from '../core/labels';
 import { calOf, weekday as weekdayOf } from '../core/calendar';
+import { liveView } from '../core/newsong-live';
+import { NewSong } from './act/NewSong';
 import { Article, Showcase } from './road/Showcase';
 import { sceneArt } from './scene-art';
 
@@ -381,6 +383,8 @@ export function ShowOverlay({ s, run }: { s: GameState; run: Run }) {
   useSceneMusic(`show-${t.step}`);
   // DEC-219 쇼케이스는 전용 화면, 데뷔 쇼케이스 뒤에는 첫 기사 사진
   if (t.step === 'article') return <Article s={s} t={t} run={run} ok={T.leave} />;
+  // DEC-351 결과 화면 앞에 한 번: 공개 전 라이브
+  if (liveView(s)) return <NewSong s={s} run={run} />;
   if (t.kind === 'showcase' && (t.step === 'live' || t.step === 'cut')) return <Showcase s={s} t={t} run={run} label={T.showcase} ok={T.leave} />;
   if (t.step === 'seat') return <Seat s={s} t={t} run={run} />;
   if (t.step === 'locker') return <Locker s={s} t={t} run={run} />;

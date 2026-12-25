@@ -1647,6 +1647,7 @@
   },
   "activity": {
     "_about": "활동기(DEC-085 · DEC-090): 공백 → 대표가 컴백 날짜 → 준비 6주 → 쇼케이스 → 활동 4주 → 결산 → 공백. 엔진은 src/core/activity.ts, 글 · 일정 업무 · 가상 방송 이름은 data/activity.json. 숨은 값(멤버별 대중 인지 · 코어팬 · 앨범 완성도)은 화면에 숫자로 나가지 않음. 모두 가안.",
+    "newsong": {"value": {"base": 400, "perFandom": 30, "grow": [1, 1.5, 2, 3], "heartRate": [0.68, 0.74, 0.76, 0.78]}, "status": "가안", "source": "DEC-351 2026-12-25 공개 전 라이브의 시청자 · 하트 수. 팬덤에서 계산해 보여 주기만(게임 값 아님). grow · heartRate = 고르기 전 · 첫 답 · 둘째 답 · 공개"},
     "fansignNote": {"value": {"match": 2, "other": 1}, "status": "가안", "source": "DEC-220 2026-12-23 팬사인회 쪽지: 건넨 멤버 의욕 +1, 쪽지와 맞으면 +2. 안 맞아도 벌 없음"},
     "stageDay": {
       "value": {
