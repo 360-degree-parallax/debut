@@ -220,9 +220,9 @@ flowchart LR
 
 <a id="view-weekly-grid"></a>
 
-**칸별 편집** · `weekly-grid` · 주간표 → 칸별 편집
+**예상 성적표 · 첫날 주간표** · `weekly-grid` · 주간표 → ☰ → 예상 성적표
 
-[![칸별 편집 · weekly-grid](screens/weekly-grid.webp)](screens/weekly-grid.webp)
+[![예상 성적표 · 첫날 주간표 · weekly-grid](screens/weekly-grid.webp)](screens/weekly-grid.webp)
 
 <a id="view-weekend"></a>
 

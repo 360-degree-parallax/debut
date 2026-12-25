@@ -2,6 +2,7 @@
 // 아침(SunHome)과 하루가 끝난 밤(SunNight)이 같은 장면(SunScene)을 쓴다. 하늘 · 길 · 비스듬한 칸은 회사 일정 HOME(DayArc)의 것.
 // 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수는 그대로). 숨김 값은 받지도 내지도 않는다.
 import type { ComponentChildren } from 'preact';
+import { DeskStay, canStay } from './DeskStay';
 import { useState } from 'preact/hooks';
 import { dayJobs, jobName } from '../core/week-grid';
 import { participants, type Job, type StudioState } from '../core/studio';
@@ -203,7 +204,8 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
   const items: SunChip[] = [...(say?.ask ? chips.filter((c) => !c.key.startsWith('talk:')) : chips), // 앞에 선 사람이 물으면 톡 칩은 빼고 나머지 수는 LINK 숫자
     ...(v?.phase === 'live' ? [{ key: 'rank', label: STAGE_TEXT.ui.rankOpen, open: () => setMore('rank') }] : []),
     ...(mine.length ? [{ key: 'personal', label: mine[0]! + (mine.length > 1 ? ` 외 ${mine.length - 1}` : ''), open: () => setMore('personal') }] : [])];
-  const line = !!half || items.length > 0;
+  const desk = canStay(s);
+  const line = !!half || items.length > 0 || desk;
   return <MemberScreen.Provider value="home"><section class={`arc sun sun-home ${line ? 'has-line' : ''}`} data-sun="home">
     <div class="arc-canvas">
       <Back sky={skyOf(hour)} stars={skyOf(hour) === 'night'} moon={skyOf(hour) === 'night'} orb={sun} ray white={sun} mint={[sun, 900]} node={{ x: CUT, on: true }} cuts={[CUT]}
@@ -230,6 +232,7 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
           <button type="button" data-chip={items[0]!.kind} onClick={items[0]!.open}>{items[0]!.label}　›</button>
           {items.length > 1 && <button type="button" class="more" data-chip-more onClick={() => setAll(true)}>+{items.length - 1}</button>}
         </div>}
+        <DeskStay s={s} run={run} />
       </div>}
       <Faces s={s} front={front} onPick={setPick} />
       <button type="button" class="arc-go sun-go" data-sun-go disabled={disabled} onClick={proceed}>{label}</button>

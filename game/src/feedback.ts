@@ -97,7 +97,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     const el = containing(selector);
     if (!el) continue;
     if (page === 'weekly-planner') {
-      return { page, scene: containing('.wb-pick, .wb-focus-edit, .wk-activity-editor, .wk-repeat-screen, .ac-check')
+      return { page, scene: containing('.wb-pick, .wb-focus-edit, .wk-activity-editor')
         ? 'activity' : containing('.wg') ? 'grid' : 'blocks' };
     }
     if (page === 'evaluation') {
