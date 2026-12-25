@@ -117,6 +117,7 @@ try {
     {
       const { ctx, g, state, shot, errors } = await open(width, height, next);
       await g.locator('.mtabs button').filter({ hasText: 'POST' }).click();
+      await g.locator('.mtabs [data-tab=mail][aria-current=page]').waitFor();
       await g.locator('[data-case=o2]').click();
       assert.match(await g.locator('[data-post-thread=o2]').innerText(), /지난번에 두 분씩 찍은 사진은/);
       const pick = g.locator('[data-shoot-prep=pair] button');
