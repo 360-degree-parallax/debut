@@ -1,12 +1,11 @@
-import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GameState, MonthReport } from '../core/model';
 import { R } from '../game';
 import { fanNotice, fanTotal, firstDepositScene } from './milestones';
 import { prefersReduced } from './fx-core';
 import './milestones.css';
-import { depositArt } from './StoryArt';
-import { isScene, scenePos } from './scene-focus';
+import { portraitUrl } from './Face';
+import { PxFace } from './pixel';
 
 export function useFanNotice(start:GameState) {
   const [initial] = useState(()=>fanTotal(start,R));
@@ -49,57 +48,87 @@ export function FanBanner({group,total,end}:{group:string;total:number;end:()=>v
   </div>;
 }
 
-function Stage({label,children,close,still}:{label:string;children:ComponentChildren;close:()=>void;still:boolean}) {
-  const ref=useRef<HTMLDialogElement>(null);
-  useLayoutEffect(()=>{
-    const dialog=ref.current!;
-    dialog.showModal();
-    dialog.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
-    return ()=>dialog.close();
-  },[]);
-  return <dialog ref={ref} aria-label={label} class={'ms-stage'+(still?' ms-still':'')} onClose={close}>
-    {children}
-    <button type="button" class="ms-x" aria-label="닫기" onClick={close}>×</button>
-  </dialog>;
-}
-
 type Scene=NonNullable<ReturnType<typeof firstDepositScene>>;
 const presented = new WeakSet<MonthReport>();
-export function DepositStage({scene,rep,group}:{scene:Scene;rep:MonthReport;group:string}) {
+export function DepositStage({scene,rep}:{scene:Scene;rep:MonthReport}) {
   const [open,set]=useState(()=>!presented.has(rep));
   useEffect(()=>{presented.add(rep)},[rep]);
-  return open ? <Closeup {...scene} group={group} close={()=>set(false)}/> :
+  return open ? <Closeup {...scene} close={()=>set(false)}/> :
     <button class="ms-again" onClick={()=>set(true)}>첫 정산 다시 보기</button>;
 }
 
-function Closeup({cast,message,group,close}:Scene & {group:string;close:()=>void}) {
+/** 새 그림(paid-T0x, 1216×832) 속 얼굴 가운데와 이름 색. */
+const FACE:Record<string,[number,number]> = {T01:[.48,.31],T02:[.5,.33],T03:[.49,.35],T20:[.5,.4]};
+const TONE:Record<string,string> = {T01:'#dccfff',T02:'#a5f0b8',T03:'#bcd8ff',T20:'#ffe3a6'};
+const TILT = [-4,-1.4,1.4,4];
+const TEAM_TALK = '단체 대화'; // _todo codex
+const NOTI = 350, COUNT = 700;
+const faceVars = (id:string) => ({'--fx':FACE[id]?.[0] ?? .5,'--fy':FACE[id]?.[1] ?? .33,'--tone':TONE[id] ?? '#dccfff'}) as never;
+const money = (n:number) => '+' + n.toLocaleString('ko-KR');
+
+function Noti({id,name,where,text}:{id:string;name:string;where:string;text:string}) {
+  return <div class="ms-noti" style={faceVars(id)}>
+    <PxFace id={id} />
+    <p><b>{name}</b><small>{where}</small><span>{text}</span></p>
+  </div>;
+}
+
+/** 첫 입금: 알림이 울리는 순간. 처음 받은 사람을 한 명씩, 전원이 받은 달은 마지막에 네 장과 단체 톡. */
+function Closeup({cast,message,from,close}:Scene & {close:()=>void}) {
+  const ref=useRef<HTMLDialogElement>(null);
+  const next=useRef<HTMLButtonElement>(null);
   const [still]=useState(prefersReduced);
-  const [index,set]=useState(still ? cast.length-1 : 0);
-  const [picked,pick]=useState(false);
-  const [showLink,show]=useState(still);
+  const solo=cast.filter(m=>m.amount!==undefined);
+  const pages=solo.length+(message?1:0);
+  const [page,set]=useState(0);
+  const [done,finish]=useState(still);
+  const [count,tick]=useState(0);
+  const who=solo[page];
+  useLayoutEffect(()=>{
+    const dialog=ref.current!;
+    dialog.showModal();
+    next.current?.focus({preventScroll:true});
+    return ()=>dialog.close();
+  },[]);
   useEffect(()=>{
-    if(still || picked) return;
-    const timers=cast.slice(1).map((_,i)=>setTimeout(()=>set(i+1),930*(i+1)));
-    if(message) timers.push(setTimeout(()=>show(true),930*(cast.length-1)+390));
-    return ()=>timers.forEach(t=>clearTimeout(t));
-  },[picked,still]);
-  const current=cast[index]!;
-  const text=message?.replace('. ','.\n') ?? current.dm;
-  const title=message?'멤버 전원 첫 정산':'첫 입금';
-  return <Stage label={title} close={close} still={still}>
-    <div class="ms-photo">
-      {cast.map((m,i)=>m.src && <img key={m.id} src={m.src} alt="" class={i===index?'is-on':''} style={isScene(depositArt(m.id,'paid'))?{objectPosition:scenePos(depositArt(m.id,'paid'),1.15)}:undefined}/>)}
-      <div><small>0{index+1}　/　0{cast.length}</small><strong>{current.name}<i>✓</i></strong></div>
+    if(done) return;
+    const start=performance.now(), length=who ? NOTI+COUNT : 1400;
+    let frame=0;
+    const run=(now:number)=>{
+      const t=now-start;
+      if(who) tick(Math.round(who.amount!*(1-(1-Math.max(0,Math.min(1,(t-NOTI)/COUNT)))**3)));
+      if(t<length) frame=requestAnimationFrame(run); else finish(true);
+    };
+    frame=requestAnimationFrame(run);
+    return ()=>cancelAnimationFrame(frame);
+  },[page,done]);
+  // 움직이는 중에 누르면 먼저 끝까지, 다 된 뒤에 누르면 다음 장
+  const step=()=>{
+    if(!done) return finish(true);
+    if(page>=pages-1) return close();
+    tick(0); finish(still); set(page+1);
+  };
+  const talk=who ? who.dm ?? who.chat : message;
+  const speaker=cast.find(m=>m.id===from) ?? cast[0]!;
+  const spoken=who ? [`${who.name} 첫 입금 ${money(who.amount!)}원.`,talk].filter(Boolean).join(' ')
+    : [...cast.map(m=>m.amount===undefined ? m.name : `${m.name} ${money(m.amount)}원`),`${speaker.name}: ${message}`].join('. ');
+  return <dialog ref={ref} aria-label={who ? '첫 입금' : '멤버 전원 첫 정산'} class={'ms-stage '+(who?'is-solo':'is-team')+(done?' is-done':'')+(still?' ms-still':'')} onClose={close} onClick={step}>
+    <div class="ms-scene" key={page} aria-hidden="true">
+      {who ? <>
+        {who.src && <div class="ms-fp-pic"><img src={portraitUrl(who.src)} alt="" draggable={false} style={faceVars(who.id)} /></div>}
+        <i class="ms-fp-shade" />
+        {talk && <Noti id={who.id} name={who.name} where="LINK" text={talk} />}
+        <div class="ms-sum"><span>{who.name} · 첫 입금</span><strong>{money(done ? who.amount! : count)}<small>원</small></strong></div>
+      </> : <>
+        <ul class="ms-cards">{cast.map((m,i)=>
+          <li key={m.id} style={{'--i':i,'--r':(TILT[i+(cast.length<3?1:0)] ?? 0)+'deg'} as never}>
+            <span style={faceVars(m.id)}>{m.src && <img src={portraitUrl(m.src)} alt="" draggable={false} />}</span>
+            <p style={faceVars(m.id)}><b>{m.name}</b>{m.amount!==undefined && <em>{money(m.amount)}원</em>}</p>
+          </li>)}</ul>
+        <Noti id={speaker.id} name={speaker.name} where={TEAM_TALK} text={message!} />
+      </>}
     </div>
-    <div class="ms-pay">
-      <small>MONTHLY　SETTLEMENT</small><strong>{title}</strong>
-      <div class="ms-people">{cast.map((m,i)=>
-        <button type="button" key={m.id} aria-pressed={i===index} onClick={()=>{pick(true);set(i);show(true)}}>
-          {m.src && <img src={m.src} alt="" style={isScene(depositArt(m.id,'paid'))?{objectPosition:scenePos(depositArt(m.id,'paid'),1)}:undefined}/>}{m.name}
-        </button>)}</div>
-      {text && (!message || showLink) && <div class={'ms-link'+(message?'':' ms-dm')} key={message?'group':current.id}>
-        LINK　·　{message ? group : current.name}<p>{text}</p>
-      </div>}
-    </div>
-  </Stage>;
+    <p class="ms-sr" role="status">{spoken}</p>
+    <button type="button" ref={next} class="ms-next px-btn-main">다음</button>
+  </dialog>;
 }
