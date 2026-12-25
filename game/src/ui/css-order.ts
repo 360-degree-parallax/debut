@@ -181,3 +181,4 @@ import './report-wall.css';
 import './px-btn.css';
 import './story-enter.css';
 import './night-turn.css';
+import './bx-flat.css';
