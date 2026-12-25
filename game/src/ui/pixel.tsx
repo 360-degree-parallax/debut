@@ -71,6 +71,12 @@ export function PxFace({ id, on }: { id: string; on?: boolean }) {
   </span>;
 }
 
+/** 칸 없는 SD 얼굴(LINK 말풍선 옆과 같은 모양, DEC-356). SD 그림이 없는 사람은 둥근 그림 얼굴 */
+export function SdFace({ id, size }: { id: string; size: number }) {
+  if (!PX_FACES.includes(id)) return <FaceCrop id={id} size={size} round />;
+  return <span class="sd-face" data-face-of={id} style={{ '--sd': size + 'px' } as Record<string, string>} aria-hidden="true"><img src={`${import.meta.env.BASE_URL}ui/px-face-${id}.webp`} alt="" /></span>;
+}
+
 /** 0~1 값을 칸으로. 걸친 칸은 점으로 섞음 */
 export function PxCells({ v, n = 5, w = 5, h = 4, low, tone = 'mint', color }: { v: number; n?: number; w?: number; h?: number; low?: boolean; tone?: 'mint' | 'white'; /** 칸 색(멤버 색). low가 먼저 */ color?: string }) {
   const vw = n * (w + 1) + 3, vh = h + 4;

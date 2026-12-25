@@ -37,6 +37,7 @@ export interface DecayRule { graceDays: number; perDay: number; floor: number }
 
 type RelPts = { c?: number; r?: number; g?: number };
 export interface Rules {
+  fanWatch: { on: boolean; windowDays: number; candidateDays: number; experimentAccounts: number; repeatSources: number; repeatAccounts: number; repeatEvidence: number; lines: number; keep: number };
   managerAge: number;
   decay: Partial<Record<'rapport' | 'chemi' | 'combi' | 'battle', DecayRule>>;
   hiLo: { first: number; up: number; down: number };
@@ -148,8 +149,10 @@ export interface Rules {
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
   /** DEC-216 전화 카드(가안). 엔진은 call-cards.ts. */
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
-  weekDaily: { focusShare: { lead: number; rest: number }; visitWeeks: number; recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
+  weekDaily: { report: { trust: number }; focusShare: { lead: number; rest: number }; visitWeeks: number; recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
   /** 멤버가 고른 연습(T1, 가안). 엔진은 member-practice.ts. */
+  /** 아침 포토카드(DEC-338, morning-card.ts): 한 칸에 보이는 카드 수 · 한 번에 오르는 양(신뢰도 · 호감도) · 호흡 칸 · 한 사람 일주일 횟수 */
+  morningCard: { cards: number; by: number; sync: number; perWeek: number };
   memberPractice: { fromDay: number; windowDays: number; needDays: number; overdueDays: number; keepDays: number; pairDays: number; lineDays: number };
   fridayBye: { stayEvery: number; rel: number; recentWeeks: number };
   /** DEC-222 마무리 화면(가안). 엔진은 finale.ts. */
@@ -459,6 +462,8 @@ export const RULES: Rules = {
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
+  fanWatch: v<Rules['fanWatch']>(r.fanWatch),
+  morningCard: Object.fromEntries(Object.entries(r.morningCard).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['morningCard'],
   teamRecord: { floor: v<number>(r.teamRecord.floor) },
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],

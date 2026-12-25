@@ -137,14 +137,16 @@ try {
       assert.equal((await state()).memberPractice.pairs.offer.choice, 'see', at);
       await end();
     }
-    { // 아침: 두 방과 두 단추. 바꿔도 하루는 시작되지 않음
+    { // 아침(DEC-338 포토카드): 오전 · 오후마다 두 짝의 카드, 둘이 정한 짝이 먼저 골라져 있고 두 단추가 붙음. 바꿔도 하루는 시작되지 않음
       const { g, state, shot, end } = await open(saves.morning);
-      await g.locator('[data-morning=rooms] [data-visit]').first().waitFor();
-      assert.equal(await g.locator('[data-visit]').count(), 2, at);
+      await g.locator('[data-morning=cards] [data-card]').first().waitFor();
+      assert.equal(await g.locator('[data-half=am] [data-card]').count(), 2, at);
+      assert.equal(await g.locator('[data-half=pm] [data-card]').count(), 2, at);
+      assert.deepEqual(await g.locator('[data-card][aria-checked=true]').evaluateAll((x) => x.map((e) => e.dataset.card.split('|').sort().join())), ['T01,T20', 'T01,T20'], at);
       const way = g.locator('.md-way');
       assert.equal(await way.locator('[data-pair-way=own]').getAttribute('aria-checked'), 'true', at);
       await shot('3-아침');
-      const others = [['이름', '.md-name'], ['종목', '.md-chips'], ['물음', '.md-ask'], ['모서리', '.md-corner'], ['말 걸기', '.md-talk > *']];
+      const others = [['카드', '.md-card'], ['말풍선', '.md-bub'], ['오전 · 오후 이름', '.md-act'], ['하루 시작', '.md-go'], ['한 줄', '.md-line'], ['요일', '.md-week li'], ['위 단추', '.md-top > *']];
       assert.deepEqual(await measure(g, '.md-way', others), [], at);
       await way.locator('[data-pair-way=check]').click();
       await way.locator('[data-pair-way=check][aria-checked=true]').waitFor();
@@ -176,13 +178,17 @@ try {
       assert.deepEqual(await measure(g, '.mp-line', STRIP), [], at);
       await end();
     }
-    { // 짚어 준 곳은 다음 주 아침, 그 멤버가 같은 종목을 하는 방에
+    { // 짚어 준 곳은 다음 주 아침, 그 멤버가 같은 종목을 하는 카드에
       const { g, shot, end } = await open(saves.memo);
-      const memo = g.locator('[data-morning=rooms] [data-memo]');
+      // 메모는 고른 카드에만 붙는다: 준희가 나오는 카드를 고르면 보임
+      const mine = g.locator('[data-half=am] [data-card*=T20]');
+      await mine.first().waitFor();
+      if (await mine.first().getAttribute('aria-checked') !== 'true') await mine.first().click();
+      const memo = g.locator('[data-half=am] [data-card][aria-checked=true] [data-memo]');
       await memo.first().waitFor();
-      assert.deepEqual((await memo.allInnerTexts()).map((t) => t.trim()), ['· 두 번째 발 바꾸기'], at);
+      assert.deepEqual((await memo.allInnerTexts()).map((t) => t.trim()), ['두 번째 발 바꾸기'], at);
       await shot('7-메모');
-      const cut = await memo.first().evaluate((e) => { const r = e.getBoundingClientRect(), p = e.closest('.md-room').getBoundingClientRect(), n = e.closest('.md-name').querySelector('b').getBoundingClientRect(); return r.right > p.right || r.bottom > n.top + 3; });
+      const cut = await memo.first().evaluate((e) => { const r = e.getBoundingClientRect(), p = e.closest('.md-card').getBoundingClientRect(), n = e.nextElementSibling.getBoundingClientRect(); return r.right > p.right || r.left < p.left || r.bottom > n.top + 1 || e.scrollWidth > e.clientWidth + 1; });
       assert.equal(cut, false, at + ' 메모가 잘리거나 이름과 겹침');
       await end();
     }
