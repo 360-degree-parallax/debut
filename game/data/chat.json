@@ -6953,7 +6953,6 @@
    "plain-mic": { "pool": "plain", "label": "마이크", "sample": "scene/portrait/recording-booth.webp", "samplePos": "50% 50%" },
    "plain-window": { "pool": "plain", "label": "숙소 창문", "sample": "art/story/dorm-pm.webp", "samplePos": "80% 30%" },
    "tired-pillow": { "pool": "tired", "label": "베개", "sample": "art/story/dorm-pm.webp", "samplePos": "30% 70%" },
-   "tired-dark-room": { "pool": "tired", "label": "불 꺼진 방", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "50% 60%" },
    "tired-blanket": { "pool": "tired", "label": "이불", "sample": "art/story/dorm-pm.webp", "samplePos": "25% 75%" },
    "down-chair": { "pool": "down", "label": "빈 의자", "sample": "scene/portrait/ceo-office.webp", "samplePos": "40% 70%" },
    "down-rain": { "pool": "down", "label": "빗방울", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "85% 30%" },

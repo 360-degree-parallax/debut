@@ -1,3 +1,4 @@
+import firstCast from '../../data/first-cast.json';
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
 import { SAVE_VERSION, type GameState } from './model';
 import roster from '../../data/roster-seeds.json';
@@ -158,6 +159,13 @@ export function deserialize(text: string): GameState {
   if (Array.isArray(s.members)) s.members.forEach(fillAge);
   for (const pool of [s.opening?.offers, s.opening?.select?.cands]) {
     if (Array.isArray(pool)) for (const c of pool) fillAge(c?.member);
+  }
+  // 이미 합류했거나 제안한 사람은 유지하고, 앞으로 뽑을 후보에서만 경쟁 팀을 제외한다.
+  if (s.opening?.flow === 'fixed4' && isObj(s.opening.pools)) {
+    const reserved = new Set(firstCast.rivalPlan.groups.flatMap(group => group.members));
+    for (const [route, ids] of Object.entries(s.opening.pools)) {
+      if (Array.isArray(ids)) s.opening.pools[route] = ids.filter(id => !reserved.has(id));
+    }
   }
   return s as GameState;
 }

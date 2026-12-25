@@ -30,7 +30,7 @@ export function photoOf(g: GameState, day: number): string {
     const c = dayCard(g, R, day);
     if (c.art && c.art !== DAY_ART && c.art !== REST_ART) return c.art;
   } catch { /* 그림 표에 없는 날 */ }
-  return fixedFour(g) ? PLAIN[(Math.floor(day / 7) + day) % PLAIN.length]! : 'art/story/w96.webp';
+  return fixedFour(g) ? PLAIN[(Math.floor(day / 7) + day) % PLAIN.length]! : 'art/story/eval1_done.webp';
 }
 
 /** 사진 칸의 글 · 그림. */
@@ -116,7 +116,7 @@ export function Saves({ s, dev = false, load }: { s?: GameState; dev?: boolean; 
 
 /** 시작 화면 · 설정에서 저장 화면만 따로. */
 export function SavesScreen({ s, dev, load, close }: { s?: GameState; dev?: boolean; load?: (g: GameState, manual?: boolean) => void; close: () => void }) {
-  return <Full kind="save" label={T.title} onCancel={close} bg="art/story/w96.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
+  return <Full kind="save" label={T.title} onCancel={close} bg="art/story/eval1_done.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
     <Saves s={s} dev={dev} load={load} />
     <Btn cls="dk-x" x={880} y={12} w={96} h={48} on={false} onClick={close}>{text.book.close}</Btn>
   </Full>;

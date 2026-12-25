@@ -102,7 +102,14 @@ export function newOpeningGame(seed: number, R: Rules, F: Fixture, flow: Opening
   const S = R.opening.select;
   const fixed = flow === 'fixed4';
   const { cands, pools } = withRng(st, (rng) => {
-    if (fixed) return { cands: [] as SelectCand[], pools: splitPools(shuffled(rng, ROSTER.map((x) => x.id).filter((id) => !FIXED_TEAM.includes(id))), R) }; // 첫 팀 네 명은 보충 후보에서 뺌
+    if (fixed) {
+      // 같은 시드의 첫 팀 능력치가 바뀌지 않게 기존 순서로 섞은 뒤 여섯 명만 배분한다.
+      const shuffledIds = shuffled(rng, ROSTER.map(x => x.id).filter(id => !FIXED_TEAM.includes(id)));
+      const available = shuffledIds.filter(id => firstCastJson.rivalPlan.trainees.includes(id));
+      const routes = Object.fromEntries(CAST_ROUTES.map((route, index) =>
+        [route, available.filter((_, i) => i % CAST_ROUTES.length === index)])) as Record<CastRoute, string[]>;
+      return { cands: [] as SelectCand[], pools: routes };
+    }
     const ids = shuffled(rng, ROSTER.map((x) => x.id));
     const pick = ids.slice(0, S.count);
     return { cands: pick.map((id) => makeSelectCand(id, rng, R, F)), pools: splitPools(ids.slice(S.count), R) };

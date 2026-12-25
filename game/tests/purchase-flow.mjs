@@ -220,7 +220,7 @@ try{
     await closeReport(p);
     await p.locator('.buy-words').waitFor();
     assert.match(await p.locator('.buy h2').innerText(),/^다음 주에도\s+나오세요\?$/);
-    assert.deepEqual((await p.locator('.buy-stats li').allInnerTexts()).map(t=>t.replace(/\s+/g,'')),['100주이야기','39장CG','6가지새활동']);
+    assert.deepEqual((await p.locator('.buy-stats li').allInnerTexts()).map(t=>t.replace(/\s+/g,'')),['100주이야기','38장CG','6가지새활동']);
     await p.waitForFunction(()=>[...document.querySelectorAll('.buy-cast img')].every(e=>e.complete&&e.naturalWidth));
     assert.deepEqual(await p.locator('.buy-cast img').evaluateAll(a=>a.map(e=>e.dataset.member)),['T01','T02','T03','T20']);
     assert.match(await p.locator('.buy-line').innerText(),/한 번만 결제, 광고 없음/);

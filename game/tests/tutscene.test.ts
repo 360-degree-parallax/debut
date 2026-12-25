@@ -717,7 +717,7 @@ describe('DAY 6 피로 확인 · 동의 확인 · 자료 조건', () => {
     };
     expect(run('T01', '1', false)).toContain('여기서 끊지 마시고요');
     expect(run('T01', '2', false)).toContain('웃는 데부터요');
-    expect(run('T01', null, false)).toContain('저도 한번만 보고 고를게요.');
+    expect(run('T01', null, false)).toContain('저도 한 번만 보고 고를게요.');
     const none = run('T03', null, true);
     expect(none).not.toContain('제 건 어디 있어요?');
     expect(none).toContain('문이 열리기 딱 한 칸 전');

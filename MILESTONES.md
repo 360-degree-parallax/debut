@@ -1,6 +1,8 @@
 # DEBUT 본편 마일스톤
 
 2026-12-25 · Claude · `claude/week-theme-1225` · 주간 운영 개편([DEC-338](06-decisions/decision-log.md), 미병합) · 영향 M2~M5의 월요일 편성 · 아침 · 밤 · 금요일 결과. 저장 37판(새 칸은 모두 선택, 진행 중인 옛 주는 예전 규칙으로 끝냄). 자동 검사와 화면 사진은 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 2주차 월요일부터 금요일 결과까지.
+2026-12-25 · Codex · codex/free-rivals-w8 · PR #398 · [매체별 집필 기준](00-bible/03-scenario.md#medium-voice) 추가 · [앞 팀과 뒤 팀](04-scenario/free-rivals-w8.md) · M1~3 · 고정 팀 후보 분리와 기존 주차 분기, 선택 복귀, 메모 열람에 따른 금요일 인사 대사 확인. 대면·통화와 문자 표기를 분리했다. 전체 플레이 판정 유지. [무료 1~8주 CG 위치표](04-scenario/week01-08-cg.md) · 첫 출근부터 첫 월급까지 기존 대본 교정. 5주 대표의 사진 부탁과 8주 입금 장면에 분기·축약 회귀 검사 추가. 새 CG 제작은 미포함. 다음 검수는 7주 일요일 회상과 8주 월요일 입금 장면의 실제 화면 전환.
+2026-12-25 · Claude · `scene-art-34` · 그림 34장 교체 · 4장 뺌([DEC-361](06-decisions/decision-log.md), 2026-12-25 배포) · 영향 M1의 첫날 리허설(의자 위 노트 그림 없음), M1~M5의 일정 카드 · 저장 · 책 · 팬사인회 배경 · LINK · PULSE 그림. 진행 · 저장 규칙은 그대로다. 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 저장 화면과 팬사인회 화면의 글이 새 배경 위에서 읽히는지.
 2026-12-25 · Claude · 구매 화면 「다음 주에도 나오세요?」([DEC-330](06-decisions/decision-log.md))와 월말 평가 결과 한 사람의 얼굴([DEC-332](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 무료 구간을 8주차 둘째 월말 평가까지로([DEC-359](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · LINK 사진을 고른 원화로([DEC-360](06-decisions/decision-log.md)), 며칠 만에 돌아오면 온 연락의 LINK 방에서 시작([DEC-310](06-decisions/decision-log.md)). 합계는 그대로.
