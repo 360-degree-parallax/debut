@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 297
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 292
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -343,14 +343,10 @@
 | ⬜ | `art/pulse/personal/S17-1.webp` | 표승재 · 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S17-2.webp` | 표승재 · 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S18-1.webp` | 표승재 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/S19-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S20-1.webp` | 표승재 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/S21-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S22-1.webp` | 표승재 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/S23-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S24-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S26-1.webp` | 표승재 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/S27-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S30-1.webp` | 표승재 · 진태건 · 남도하 · 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S38-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S38-2.webp` | 표승재 | data/personal-pulse.json |
@@ -468,7 +464,6 @@
 | ⬜ | `art/link-pfp/ma-seungjae-shot-by-junhee.webp` | 표승재 | 파일 이름 |
 | ⬜ | `art/link-pfp/ma-seungjae-shot-by-mgr.webp` | 표승재 | 파일 이름 |
 | ⬜ | `art/link-pfp/ma-seungjae-shot-by-other.webp` | 표승재 | 파일 이름 |
-| ⬜ | `art/link-pfp/ma-seungjae-sneakers.webp` | 표승재 | 파일 이름 |
 | ⬜ | `scene/home-stage.webp` | 확인 필요 | 눈으로: 뒷모습 네 명 |
 | ⬜ | `first-takes/T01.webp` | 표승재 | 파일 이름 |
 | ⬜ | `first-takes/T02.webp` | 진태건 | 파일 이름 |

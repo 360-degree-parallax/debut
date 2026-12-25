@@ -46,6 +46,7 @@ import './monthreport.css';
 import './meeting-scene.css';
 import './stamp.css';
 import './meet/meet.css';
+import './meet/room.css';
 import './signpost.css';
 import './offer-card.css';
 import './studio.css';
