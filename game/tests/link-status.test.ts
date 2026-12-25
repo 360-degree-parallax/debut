@@ -126,7 +126,7 @@ describe('멤버 사연 · 시작과 단계 시간', () => {
     expect(ensureChat(st).profiles['T20']!.photo).toBe('ma-junhee-outside-wait');
     const st2 = started(7, { 'junhee.ans': 'front' });
     toDay(st2, 5);
-    expect(ensureChat(st2).profiles['T20']!.photo).toBe('ma-junhee-door-wedge');
+    expect(ensureChat(st2).profiles['T20']!.photo).toBe('ma-junhee-outside-wait'); // 운동화 사진을 뺀 뒤 두 갈래가 같은 사진(DEC-318)
     expect(maKeys(st2, MA_DEFS.find((d) => d.member === 'T20')!)).toEqual(['ans:front']);
   });
   it('사연 단계마다 상태가 바뀌고 지난 상태는 프로필 기록에 남음(도하: 지워진 상태도 기록에)', () => {
