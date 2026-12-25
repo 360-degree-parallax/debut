@@ -63,9 +63,9 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
   const finish=()=>{select('');onEdit(false)};
   const apply=()=>run(st=>{
     if(!track||bad||st.day>=comeback||setPartShares(st,comeback,parts,R,track.id)){
-      say('배분을 적용할 수 없어요. 입력한 비율을 다시 확인해 주세요.');return;
+      say('파트 배분을 저장하지 못했어요. 멤버별 비율과 합계를 확인해 주세요.');return;
     }
-    say(trackName(track,p.tracks.indexOf(track))+' 파트를 저장했어요.');
+    say(trackName(track,p.tracks.indexOf(track))+' 파트 배분을 저장했어요.');
     finish();
   });
   return <div class="tm-release-block rd-parts"><h3>곡별 파트</h3>
@@ -83,7 +83,7 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
           <button type="button" onClick={()=>{finish();say('')}}>취소</button>
           <button type="button" class="rd-main" disabled={bad||locked} onClick={apply}>배분 적용</button>
         </div>
-        {bad&&<small>최소 비율을 지키고 합계가 {rules.partTotal}%가 되도록 정수로 입력해 주세요.</small>}
+        {bad&&<small>멤버별 최소 비율을 지켜 주세요. 합계는 {rules.partTotal}%여야 해요.</small>}
       </>}
     </div>)}
     <div role="status">{notice}</div>
