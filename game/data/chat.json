@@ -6974,7 +6974,6 @@
    "ma-doha-lane": {"pool": "ma", "label": "도하 1단계: 수영장 레인(드라마 장면이 연상되는 물건, 직접 장면은 아님)", "sample": "scene/portrait/practice-room.webp", "samplePos": "20% 60%"},
    "ma-doha-alley": {"pool": "ma", "label": "도하 2~3단계: 동네 골목(현수막 자리)", "sample": "scene/portrait/practice-room.webp", "samplePos": "80% 80%"},
    "ma-doha-four-hands": {"pool": "ma", "label": "도하 4단계: 멤버 넷의 손 · 발만", "sample": "art/story/dorm-pm.webp", "samplePos": "50% 80%"},
-   "ma-junhee-door-wedge": {"pool": "ma", "label": "준희 1~2단계: 운동화로 받친 연습실 문", "sample": "scene/portrait/practice-room.webp", "samplePos": "5% 70%"},
    "ma-junhee-outside-wait": {"pool": "ma", "label": "준희 1단계(약속 못 지킨 갈래): 문 밖에서 기다린 복도", "sample": "scene/portrait/ceo-office.webp", "samplePos": "95% 60%"},
    "ma-junhee-shaky-zoom": {"pool": "ma", "label": "준희 3단계: 흔들린 줌 화면(실패본 느낌)", "sample": "scene/portrait/recording-booth.webp", "samplePos": "10% 20%"},
    "ma-junhee-shot-seungjae": {"pool": "ma", "label": "준희 4단계(같이 풀림): 자기가 찍은 승재", "sample": "scene/portrait/backstage.webp", "samplePos": "30% 40%"},
@@ -7353,7 +7352,7 @@
     "stages": [
      {
       "status": {"text": "1등", "_hint": "상태 1단계(§7-4): 이른 시각 · 「1등」류(태건보다 늦으면 「2」), 늘 첫 번째"},
-      "photo": "ma-junhee-door-wedge",
+      "photo": "ma-junhee-outside-wait",
       "push": {"text": "저 오늘도 1등이요|태건이 형은 빼고 세는 거예요 ㅋㅋ", "_hint": "1단계 선톡: 큰소리 농담 톡, 짧게 여러 개"},
       "ask": [{"text": "아 그거 ㅋㅋ|그냥 일찍 깼어요|눈이 떠지는데 어떡해요", "_hint": "묻기 1단계: 「그냥 일찍 일어났어요」라고 농담으로 넘김"}],
       "by": {
@@ -7365,7 +7364,7 @@
      {
       "status": {"text": "오늘 소리 제일 큼 ㅋㅋ", "_hint": "상태 2단계(낮): 농담 한 줄. 아침엔 다시 농담으로 돌아옴"},
       "statusNight": {"text": "다시 듣는 중", "_hint": "상태 2단계(밤에만): 「다시 듣는 중」류, 낮의 농담과 다른 조용한 글"},
-      "photo": "ma-junhee-door-wedge",
+      "photo": "ma-junhee-outside-wait",
       "push": {"text": "저기요", "_hint": "2단계 선톡: 밤 늦게 온 짧은 한 단어"},
       "ask": [{"text": "그거 밤에만 바꾸는 건데 ㅋㅋ|녹음한 거 다시 듣고 있어요|제 거만요", "_hint": "묻기 2단계: 혼자 테이크를 다시 듣는다는 걸 일부 말함"}]
      },

@@ -30,7 +30,7 @@ const CARD_BGS: Record<string, string[]> = {
   T01: ['link-pfp/plain-sky', 'link-pfp/plain-mic', 'story/header-T01', 'link-pfp/plain-window', 'link-pfp/plain-sneakers'],
   T02: ['link-pfp/plain-sneakers', 'story/header-T02', 'link-pfp/plain-window', 'link-pfp/plain-sky', 'link-pfp/ma-taegun-empty-desk'],
   T03: ['link-pfp/plain-mirror', 'link-pfp/ma-doha-alley', 'link-pfp/ma-doha-lane', 'story/header-T03', 'link-pfp/plain-sky'],
-  T20: ['link-pfp/plain-window', 'link-pfp/down-rain', 'story/header-T20', 'link-pfp/ma-junhee-door-wedge', 'link-pfp/ma-junhee-outside-wait'],
+  T20: ['link-pfp/plain-window', 'link-pfp/down-rain', 'story/header-T20', 'link-pfp/ma-junhee-outside-wait'],
 };
 /** 지금 프사가 사람 없는 그림이면 지금 단계 카드에 씀 */
 const NO_PERSON = /^(plain-|mem-|tired-|down-|fired-)/;

@@ -28,7 +28,7 @@ export interface FanRules {
 type Verdict3 = 'approve' | 'hold' | 'reject';
 export const DORM_TEXT = dormJson as unknown as {
   dorm: {
-    head: string; intro: string; now: string; upkeepLine: string; max: string; closed: string; sendLabel: string; nextHead: string; feeLine: string; held: string; noMoney: string;
+    head: string; intro: string; now: string; upkeepLine: string; max: string; closed: string; sendLabel: string; directLabel: string; nextHead: string; feeLine: string; held: string; noMoney: string;
     levels: { name: string; what: string }[];
     ceo: Record<Verdict3, Record<DormStyle, string>>;
     done: string; upMorning: string[]; drop: { note: string; ceo: string[] }; result: { good: string; bad: string };

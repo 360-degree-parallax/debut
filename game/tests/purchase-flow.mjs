@@ -56,7 +56,9 @@ try{
   async function closeReport(p){
     await p.locator('.mbook').waitFor();
     for(let i=0;i<20&&await p.locator('.mbook').count();i++){
-      const card=p.locator('.mr-card-btn[aria-pressed=false]:enabled');
+      const card=await p.locator('.rp-ask').count()
+        ?p.locator('.rp-ask:not(:has(.rp-ans[aria-pressed=true])) .rp-ans:enabled') // 대표의 질문: 한 장 고르고 「건네기」
+        :p.locator('.mr-card-btn[aria-pressed=false]:enabled');
       await (await card.count()?card.first():p.locator('.mr-act button:enabled')).click();
       await p.waitForTimeout(120);
     }
@@ -200,7 +202,8 @@ try{
     for(const name of ['음악 제작진과 라이선스','처음부터 다시'])assert.equal(await p.locator('.st-settings summary',{hasText:name}).count(),1,name);
     await p.locator('.st-settings summary',{hasText:'처음부터 다시'}).click();
     await p.getByRole('button',{name:'초기화',exact:true}).click();
-    await p.getByRole('button',{name:'그만두기'}).click();
+    await p.locator('.st-reset').getByRole('button',{name:'취소',exact:true}).click();
+    await p.locator('.st-reset').getByRole('button',{name:'초기화',exact:true}).waitFor();
     await p.locator('.st-settings [data-open-purchase]').click();
     await p.locator('[data-purchase]').waitFor();
     await p.locator('[data-buy-later]').click();
