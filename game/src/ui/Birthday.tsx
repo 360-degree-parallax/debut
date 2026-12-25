@@ -181,9 +181,9 @@ export function Birthday({ s, run }: { s: GameState; run: Run }) {
   const night = open === 'eve';
   const fans = debuted(s);
   return <Full kind="birthday" label={fill(open === 'eve' ? UI.until : UI.day, { 이름: nameOf(s, p.id) })}
-    bg={night ? DORM : open === 'noon' ? (fans ? ROOF : ROOM) : cake(p.id)} pos={night ? '50% 20%' : open === 'evening' ? scenePos(cake(p.id), 2, '50% 40%') : '50% 40%'}
+    bg={night ? DORM : open === 'noon' ? (fans ? ROOF : ROOM) : undefined} pos={night ? '50% 20%' : '50% 40%'}
     shade={night ? (p.sent ? 'linear-gradient(90deg,#120c2420,#120c2460 50%,#120c24d8),linear-gradient(#5b3fb866,#5b3fb866)' : 'linear-gradient(#120c24a0,#1a124070 40%,#120c24f0),linear-gradient(#5b3fb866,#5b3fb866)')
-      : open === 'noon' ? 'linear-gradient(#120c2470,#1a124070 40%,#120c24f0)' : '#120c24c8'}
+      : open === 'noon' ? 'linear-gradient(#120c2470,#1a124070 40%,#120c24f0)' : 'linear-gradient(90deg,#1d1140,#120c24)'}
     over={<>
       {night && p.sent && <i class="bd-light" aria-hidden="true" style={{ '--c': color(p.id) }} />}
       {night && p.sent && !!bust(p.id) && <img class="bd-bust" alt="" {...memberImg(src(bust(p.id)!), 'arms', NEW_ART)} style={{ ...memberImg(src(bust(p.id)!), 'arms', NEW_ART).style, '--c': color(p.id) } as never} />}
