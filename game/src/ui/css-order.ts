@@ -144,6 +144,7 @@ import './link-px.css';
 import './link-pt.css';
 import './urgent-say.css';
 import './post.css';
+import './offer-fit.css';
 import './night-result.css';
 import './incident-done.css';
 import './modal-dark.css';
