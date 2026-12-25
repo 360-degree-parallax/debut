@@ -13,6 +13,7 @@ import {duoSplits,planWith} from '../src/core/duo-practice';
 import {confirmMorning,setPair,visitRooms} from '../src/core/morning-detail';
 import {offerLine,planned,practiceMonday,recentPractice,recordPractice} from '../src/core/member-practice';
 import {PAIR_TEXT,choosePair,loadLabel,memoOf,minePair,pairLine,pairMoment,pairMonday,pairMorning,pairNight,pairSeen,recordPair,setPairWay} from '../src/core/pair-practice';
+import {nightExtra} from '../src/core/night-rhythm';
 import {pairKey,type GameState} from '../src/core/model';
 import type {Focus} from '../src/core/week-blocks';
 
@@ -123,6 +124,9 @@ describe('맡기기 · 짚어 주기',()=>{
     for(const s of [a,b]){go(s);toNight(s)}
     expect(a.members).toEqual(b.members);expect(a.duoSync).toEqual(b.duoSync);
     expect(pairMoment(a,R)!.text).toBe('준희 “형, 뒤에서 보니까 어디가 제일 걸려요?”');
+    // UX1과 함께: 다른 연락이 온 밤에도 그날만 볼 수 있는 둘의 장면은 남는다
+    const busy=structuredClone(a);busy.chat!.used['scene:day']=busy.day;
+    expect(nightExtra(busy,R,false).moment?.text).toBe(pairMoment(a,R)!.text);
     expect(pairMoment(b,R)!.text).toBe('두 번째 발 바꾸기');
     for(const s of [a,b])next(s,42);
     expect(loadLabel(a,line(a)!)).toBe('승재 · 준희 댄스 넣기');

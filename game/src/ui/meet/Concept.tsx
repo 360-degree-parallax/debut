@@ -15,6 +15,7 @@ import { memberColor } from '../vn-logic';
 import { Half } from './Half';
 import { PartEditor } from '../ReleaseDesk';
 import { Stamp, type StampKind } from '../Stamp';
+import { useAim, useTeaserScene } from '../AlbumScene';
 import { Lineup } from './Lineup';
 import { Posters } from './Poster';
 import { ROOM, Stage, W, art, low, px, top } from './Stage';
@@ -44,25 +45,27 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
   const [err, setErr] = useState<string | null>(null);
   const [clash, setClash] = useState<Clash | null>(null);
   const [stamp, setStamp] = useState<{ kind: StampKind; lines: string[] } | null>(null);
+  const aim = useAim(s, run);
   if (!v) return null;
   const call: Call = (f) => run((x) => setErr(f(x)));
   const mt = s.team!.meeting!;
   if (clash) return <Conflict s={s} v={v} run={run} clash={clash} set={setClash} err={err} setErr={setErr} />;
   if (stamp) return <Stamped stamp={stamp} close={() => setStamp(null)} />;
   if (v.step === 'center') return (
-    <Lineup s={s} mode="center" kind="concept-center" label="콘셉트 회의" attrs={{ 'data-step': 'center' }} err={err} ok="센터 확정"
+    <Lineup s={s} mode="center" kind="concept-center" aside={aim.chip} sheet={aim.sheet} label="콘셉트 회의" attrs={{ 'data-step': 'center' }} err={err} ok="센터 확정"
       say={`${FW.roles.ceo}　센터는 곡마다 다시 정한다.${v.center ? ` 지금 센터는 ${v.center}.` : ''}`}
       note="내려간 멤버는 서운해하고, 올라간 멤버는 부담을 느낀다."
       submit={(r) => call((x) => act.team.center(x, r.center!, r.redo ? r.parts : null))} />
   );
-  if (v.step === 'concept') return <Cards s={s} v={v} call={call} err={err} clash={(card) => { setErr(null); setClash({ card }); }} />;
+  if (v.step === 'concept') return <Cards s={s} v={v} call={call} err={err} aim={aim} clash={(card) => { setErr(null); setClash({ card }); }} />;
   if (v.step === 'budget') return <Budget s={s} v={v} run={run} err={err} setErr={setErr} stamped={setStamp} />;
-  if (v.step === 'title') return <Titles s={s} v={v} call={call} err={err} />;
+  if (v.step === 'title') return <Titles s={s} v={v} call={call} err={err} aim={aim} />;
   return <Done s={s} v={v} run={run} comeback={mt.comeback} />;
 }
 
 // ── ② 콘셉트 ─────────────────────────────────────────
-function Cards({ s, v, call, err, clash }: { s: GameState; v: ConceptMeetingView; call: Call; err: string | null; clash: (card: string) => void }) {
+type AimUi = ReturnType<typeof useAim>;
+function Cards({ s, v, call, err, clash, aim }: { s: GameState; v: ConceptMeetingView; call: Call; err: string | null; clash: (card: string) => void; aim: AimUi }) {
   const mt = s.team!.meeting!;
   const b = mt.board;
   const shown = v.cards.filter((c) => !(c.extra && v.extraClosed));
@@ -122,10 +125,12 @@ function Cards({ s, v, call, err, clash }: { s: GameState; v: ConceptMeetingView
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" /></svg>
           </button>
           {menu && <button type="button" class="m-chip cc-log" data-records onClick={() => { setMenu(false); setSheet('records'); }}>{W.records}</button>}
+          {menu && aim.chip}
           {b && <button type="button" class="m-chip" data-edit onClick={() => { setMenu(false); setSheet('edit'); }}>수정하기</button>}
           <button type="button" class="m-go" data-go disabled={locked} onClick={go}>{W.confirm}</button>
         </div>
       </div>
+      {aim.sheet}
       {sheet === 'records' && <Records s={s} v={v} card={card} close={() => setSheet(null)} />}
       {sheet === 'edit' && b && base && saved && <Editor key={id} letter={String.fromCharCode(65 + i)} base={base} saved={saved} close={() => setSheet(null)}
         save={(a) => call((x) => { const e = act.team.editAlbum(x, id, a); if (!e) setSheet(null); return e; })} err={err} />}
@@ -312,7 +317,7 @@ function Budget({ s, v, run, err, setErr, stamped }: { s: GameState; v: ConceptM
 }
 
 // ── ③ 타이틀(세 쪽 사선) ─────────────────────────────
-function Titles({ s, v, call, err }: { s: GameState; v: ConceptMeetingView; call: Call; err: string | null }) {
+function Titles({ s, v, call, err, aim }: { s: GameState; v: ConceptMeetingView; call: Call; err: string | null; aim: AimUi }) {
   const [on, set] = useState(0);
   const mt = s.team!.meeting!;
   const ab = mt.board && mt.chosen ? (mt.how === 'push' && !mt.board.rejected && mt.chosen === mt.pushed ? mt.board.drafts[mt.chosen] : undefined) ?? mt.board.originals[mt.chosen] : undefined;
@@ -328,8 +333,10 @@ function Titles({ s, v, call, err }: { s: GameState; v: ConceptMeetingView; call
           <p class="sp-line">{t.line}</p>
           {err && <p class="sp-warn" role="alert">{err}</p>}
         </div>
+        {aim.chip}
         <button type="button" class="m-go" data-title={t.id} onClick={() => call((x) => act.team.title(x, t.id))}>타이틀곡 선택</button>
       </div>
+      {aim.sheet}
     </Stage>
   );
 }
@@ -342,6 +349,7 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
   const [editing, setEditing] = useState(false);
   const [log, setLog] = useState(false);
   const [notice, setNotice] = useState('');
+  const scene = useTeaserScene(s, run, comeback, low(236, 388, 50, 508));
   const mt = s.team!.meeting!;
   const plan = s.teasers?.[String(comeback)];
   const production = s.producing?.[String(comeback)];
@@ -356,7 +364,7 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
         <p class="dn-line">{say(v.lines.at(-1) ?? '')}</p>
         <button type="button" class="m-chip" data-records onClick={() => setLog(true)}>{W.records}</button>
       </div>
-      <div class="dn-panel" style={top(24, 196, 945, 200)} aria-hidden="true" />
+      <div class="dn-panel" style={top(24, 196, 945, 188)} aria-hidden="true" />
       {plan && <>
         <p class="cc-kicker" style={top(40, 200, 600)}>공개 계획 · 컴백 DAY {comeback + 1}</p>
         <div class="dn-dots" style={top(38, 236, 917, 156)}>
@@ -374,9 +382,11 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
           ))}
         </div>
       </>}
-      <p class="dn-status" role="status" style={low(234, 398, 40, 512)}>{notice || (!plan ? '공개 일정을 잡을 수 있는 날짜가 부족해요.' : plan.items.some((it, i) => it.day === plan.items[i - 1]?.day) ? '트랙리스트와 영상 티저를 같은 날 공개해요.' : '')}</p>
+      <p class="dn-status" role="status" style={low(40, 150, 40, 913)}>{notice || (!plan ? '공개 일정을 잡을 수 있는 날짜가 부족해요.' : plan.items.some((it, i) => it.day === plan.items[i - 1]?.day) ? '트랙리스트와 영상 티저를 같은 날 공개해요.' : '')}</p>
       {production && <button type="button" class="m-go off" data-parts style={low(38, 388, 50, 190)} onClick={() => setSheet(true)}>{W.parts}</button>}
       <button type="button" class="m-go tm-ok" data-close-meeting style={low(752, 388, 50, 210)} onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
+      {scene.chip}
+      {scene.sheet}
       {log && <div class="dn-sheet" data-sheet="records">
         <button type="button" class="m-chip dn-close" data-close onClick={() => setLog(false)}>{W.close}</button>
         <h3>{W.records}</h3>

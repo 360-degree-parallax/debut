@@ -3,13 +3,13 @@ import { useContext } from 'preact/hooks';
 import TEXT from '../../data/home-a.json';
 import { cardTitle } from '../core/hand';
 import type { GameState } from '../core/model';
-import { offerCards, offerState } from '../core/post';
-import { acceptUrgent, urgentCardsHere, urgentChipAsks, urgentTodayLine, inPlan } from '../core/urgent-link';
+import { actionableOffers } from '../core/night-rhythm';
+import { acceptUrgent, urgentCardsHere, urgentChipAsks, urgentTodayLine } from '../core/urgent-link';
 import { R } from '../game';
 type Run = (f: (s: GameState) => unknown) => void;
 import { WeekPost } from './WeekBlocks';
 
-export interface HomeChip { key: string; kind: 'talk' | 'post' | 'card'; label: string; /** 해가 지나가는 화면의 좁은 윗줄용 */ short: string; room?: string; open: () => void }
+export interface HomeChip { key: string; kind: 'talk' | 'post' | 'card'; label: string; /** 해가 지나가는 화면의 좁은 윗줄용 */ short: string; room?: string; dueToday?: boolean; open: () => void }
 
 /** DEC-235 하루 화면의 작은 한 줄(오늘 일정 전 30분). 없으면 ''. */
 export const urgentLine = (s: GameState) => urgentTodayLine(s, R);
@@ -23,12 +23,14 @@ export function useHomeChips(s: GameState, goRoom: (room: string) => void, run?:
       label: TEXT.urgent.chipTalk.replace('{이름}', who), short: TEXT.urgent.chipTalkShort.replace('{이름}', who) };
   });
   // 바깥 제안은 몇 개든 칩 하나: 누르면 기한이 가장 가까운 제안 메일
-  const offers = !openPost ? [] : offerCards(s)
-    .filter((c) => !inPlan(s, c.uid) && offerState(s, { uid: c.uid, expires: c.expires, rec: s.post?.cases[c.uid], card: c }) === 'need')
-    .sort((a, b) => a.expires - b.expires);
+  const offers = openPost ? actionableOffers(s) : [];
   const first = offers[0];
-  const posts: HomeChip[] = first ? [{ key: 'post', kind: 'post', open: () => openPost!(first.uid), short: TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)),
-    label: offers.length === 1 ? TEXT.urgent.chipPost.replace('{제목}', cardTitle(first)) : TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)) }] : [];
+  const due = offers.filter(c=>c.expires===s.day).length;
+  const deadline = due ? '오늘까지 답할 제안 '+due+'건' : '';
+  const posts: HomeChip[] = first ? [{ key: 'post', kind: 'post', dueToday: !!due,
+    open: () => openPost!(first.uid),
+    short: deadline || TEXT.urgent.chipPostMany.replace('{n}', String(offers.length)),
+    label: deadline || (offers.length === 1 ? TEXT.urgent.chipPost.replace('{제목}', cardTitle(first)) : TEXT.urgent.chipPostMany.replace('{n}', String(offers.length))) }] : [];
   const cards: HomeChip[] = !run ? [] : urgentCardsHere(s, R).slice(0, 2).map((c) => {
     const label = TEXT.urgent.listenChip.replace('{제목}', cardTitle(c));
     return { key: 'card:' + c.uid, kind: 'card', label, short: label, open: () => run((x) => { acceptUrgent(x, R, c.uid); }) };

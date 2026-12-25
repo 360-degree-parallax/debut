@@ -65,3 +65,27 @@ export function quietMoment(s:GameState){
  const [title,text]=pool[(Math.floor(s.day/7)+s.day%7)%pool.length]!;
  return {title,text};
 }
+
+// UX1: only *new, unsolicited* stops compete. Existing obligations, browsing
+// and the original effects of the job never pass through this selector.
+const promptOrder=['field','production','pair','individual'] as const;
+type PromptKind=typeof promptOrder[number];
+export interface OptionalPrompt {kind:PromptKind; id:string; day:number}
+const weekKey=(day:number)=>'ux1:prompt:'+Math.floor(day/7)+':';
+
+export function nextPrompt(s:GameState,candidates:readonly OptionalPrompt[]){
+  if(busyForExtras(s)||s.processed.some(key=>key.startsWith(weekKey(s.day))))return;
+  for(const kind of promptOrder){
+    const first=candidates.find(p=>p.day===s.day&&p.kind===kind&&p.id);
+    if(first)return first;
+  }
+}
+
+// Commit only when the choice actually resolves. Never charge for a preview
+// or a cancelled assignment. One weekly key also enforces the daily limit.
+export function recordPrompt(s:GameState,prompt:OptionalPrompt){
+  const prefix=weekKey(s.day);
+  if(prompt.day!==s.day||!prompt.id||s.processed.some(k=>k.startsWith(prefix)))return false;
+  s.processed.push(prefix+prompt.day+':'+prompt.kind+':'+prompt.id);
+  return true;
+}
