@@ -1,4 +1,4 @@
-// 첫 출시 판(DEC-189 · 190): 한 번 사는 유료판. 무료 구간은 첫 월말 평가 결과를 본 날까지, 산 뒤에는 추가 결제 없음.
+// 첫 출시 판(DEC-189 · 190): 한 번 사는 유료판. 무료 구간은 둘째 월말 평가 결과를 본 날까지(DEC-359), 산 뒤에는 추가 결제 없음.
 // 화면 · 시계 · 브라우저 API 없음. 소유는 계정 단위(지갑 unlocks)라 새 판을 시작해도 남는다.
 import type { GameState } from './model';
 import { canSpeedUp, hasUnlock, type Wallet, type WalletRules } from './wallet';
@@ -31,14 +31,14 @@ export const freeWeeks = (r: ReleaseRules) => Math.floor((r.freeThroughDay + 1) 
 /** 다음에 이어 할 주차(1부터). 밤이면 다음 날 기준. */
 export const resumeWeek = (s: Pick<GameState, 'day' | 'phase'>) => Math.floor((s.day + (s.phase === 'night' ? 1 : 0)) / 7) + 1;
 
-/** 첫 월말 평가와 정산을 모두 닫았는가 = 무료 체험이 끝난 때(#329). 이때 구매 화면을 한 번 보여 줌. */
-export function trialComplete(s:GameState):boolean{
+/** end = 달의 마지막 날(27 · 55 …). 그 달의 월말 평가와 정산을 모두 닫았는가. 무료 마지막 날이면 이때 구매 화면을 한 번 보여 줌(#329). */
+export function monthClosed(s:GameState,end:number):boolean{
   if(s.opening?.flow!=='fixed4'||!s.firstWeek08?.free)return false;
-  const first=s.reports?.find(r=>r.month===1);
-  if(first&&!first.closed)return false;
-  if(s.opening.evals?.some(e=>e.day===27&&!e.seen))return false;
+  const report=s.reports?.find(r=>r.month===(end+1)/28);
+  if(report&&!report.closed)return false;
+  if(s.opening.evals?.some(e=>e.day===end&&!e.seen))return false;
   // Older saves keep only the last few reports.
-  return first?.closed===true||s.day>=28;
+  return report?.closed===true||s.day>end;
 }
 
 /** 실제 판매처 연결 계약(#329). 앱 · 웹이 게임을 열기 전에 window.debutStoryStore로 줌. */

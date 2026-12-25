@@ -78,6 +78,11 @@ const scenes = {
   ], reveal: 2 },
 };
 
+/** 글만 나오는 주(DEC-361) */
+const TEXT_ONLY: readonly string[] = ['w96'];
+/** 게임에 연결된 본편 CG(art/story/<키>.webp). 구매 화면의 CG 수 검사가 씀. */
+export const WEEKLY_STILL_KEYS = Object.keys(scenes).filter((key) => !TEXT_ONLY.includes(key));
+
 export function weeklyStill(s: GameState) {
   const o = s.opening;
   if (!s.firstWeek08?.free || o?.flow !== 'fixed4' || !o.t4) return;
@@ -94,7 +99,7 @@ export function weeklyStill(s: GameState) {
     ? [text[0]!, '첫 출입증을 넣어 둔 봉투가 구겨질까 봐, 태건이는 한 치수 큰 파일을 골랐다.']
     : text;
   return {key,title,lines:lines.map((line,i)=>({
-    who: '', text: line, storyCut: i >= reveal && key !== 'w96' ? key : undefined, // w96은 그림 없이 글만(DEC-361)
+    who: '', text: line, storyCut: i >= reveal && !TEXT_ONLY.includes(key) ? key : undefined,
   }))};
 }
 

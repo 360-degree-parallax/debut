@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf8><title>구매 화면 · 시안</title>
+<!-- 기획 시안. 저장소 맨 위에서 python3 -m http.server 를 켜고 mock.html#1 ~ #4 로 봄(글꼴은 game/에서 npm ci 뒤). 게임 코드가 아님. -->
+<link rel=stylesheet href="../../game/node_modules/pretendard/dist/web/variable/pretendardvariable.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--night:#120c24;--ink:#0d0819;--mint:#bafffc;--pink:#ffc4f0;--lilac:#dbb6ff;--sub:#d5c9ea;--line:linear-gradient(90deg,#fff,#a673ff);
+--T01:#9b7bf0;--T02:#3fae63;--T03:#4c8df0;--T20:#f5a524;--d1:#34227a;--d2:#14472c;--d3:#1c3a78;--d20:#6e3d08}
+body{width:844px;height:390px;overflow:hidden;background:var(--night);color:#fff;font:500 16px/1.4 'Pretendard Variable';letter-spacing:-.02em;word-break:keep-all;text-shadow:0 1px 6px #0d0819cc,0 0 2px #0d081999}body.n{width:720px;height:406px}
+section{position:absolute;inset:0;overflow:hidden;display:none}section.on{display:block}
+.a{position:absolute}.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+b,h1,h2{font-weight:600}h1{font-size:25px;line-height:1.3}h2{font-size:20px;line-height:1.35}.s{font-size:14px;color:var(--sub)}
+canvas{position:absolute;image-rendering:pixelated;pointer-events:none}
+.st{position:absolute;pointer-events:none}
+.btn{position:absolute;height:46px;padding:0 22px;display:grid;place-items:center;font-weight:600;font-size:17px;background:var(--line) left bottom/100% 2px no-repeat,linear-gradient(0deg,#8f58f5b8,#7a42e066 38%,#7a3fe000 96%)}
+.btn.sub{background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat;color:#e6dcf7;font-weight:500}
+.btn.off{background:linear-gradient(#4a3c78,#4a3c78) left bottom/100% 1px no-repeat;color:#a99cc8}
+.face{display:inline-block;position:relative;width:34px;height:34px;border:2px solid var(--ink);outline:2px solid #8f7bb8;overflow:hidden;flex:none}
+.face img{position:absolute;left:50%;bottom:-2px;width:118%;transform:translateX(-50%)}
+.f1{background:var(--T01)}.f2{background:var(--T02)}.f3{background:var(--T03)}.f20{background:var(--T20)}
+.ic{display:inline-block;vertical-align:-3px;width:18px;height:18px}
+.fade{position:absolute;left:0;right:0;bottom:0}
+.kind{display:inline-flex;gap:5px;align-items:center;font-size:14px;color:#fff}
+</style>
+<body>
+<script>
+const P='../../game/public/',st=id=>P+`roster/pixel/member/${id}-base-A0.webp`,face=(id,sz=34)=>`<span class="face f${+id.slice(1)}" style="width:${sz}px;height:${sz}px"><img src="${P}ui/px-face-${id}.webp"></span>`;
+const S=(id,x,y,h,z=1)=>`<img class=st src="${st(id)}" style="left:${x}px;top:${y}px;height:${h}px;z-index:${z}">`;
+const studio=n=>P+`studio/${n}.webp`;
+const num=(n,u,l)=>`<div><div style="line-height:1"><b style="font-size:34px;letter-spacing:-.05em">${n}</b><b style="font-size:18px;margin-left:2px">${u}</b></div><div style="font-size:15px;color:#e6dcf7;margin-top:5px;white-space:nowrap">${l}</div></div>`;
+const cast=(x)=>x<300?S('T01',298,34,400,3)+S('T03',446,30,400,3)+S('T02',386,56,404,4)+S('T20',528,58,392,5):S('T01',x,22,420,3)+S('T03',x+182,18,420,3)+S('T02',x+110,44,430,4)+S('T20',x+292,46,420,5);
+const link=(t,x)=>`<div class=a style="left:${x}px;top:338px;height:44px;display:grid;place-items:center;z-index:9;color:#e6dcf7;font-size:16px">${t}</div>`;
+const scene=({bg='night',shade,x=334,head,sub,note,btn,links,off})=>`<img class=bg src="${studio(bg)}"><div class=a style="inset:0;background:${shade}"></div>${cast(x)}
+ <div class=a style="left:0;right:0;bottom:0;height:110px;z-index:6;background:linear-gradient(0deg,rgb(11 7 24/.86),rgb(11 7 24/0))"></div>
+ <div class=a style="left:36px;top:22px;z-index:8"><h1 style="font-size:42px;line-height:1.2;letter-spacing:-.045em">${head}</h1><div style="font-size:17px;margin-top:9px;color:#e6dcf7">${sub}</div></div>
+ <div class=a style="left:36px;top:178px;z-index:8;display:flex;gap:30px">${num('104','주','이야기')}${num('40','장','CG')}${num('6','가지','새 활동')}</div>
+ <div class=a style="left:36px;top:251px;z-index:9;font-size:15px;color:#e6dcf7;white-space:nowrap">${note}</div>
+ <div class="btn ${off||''}" style="left:36px;width:240px;top:282px;height:52px;font-size:19px;z-index:9">${btn}</div>${links}`;
+const dark="linear-gradient(90deg,rgb(13 8 25/.98) 30%,rgb(18 12 36/.84) 50%,rgb(27 18 53/.62) 100%)";
+const lit="linear-gradient(90deg,rgb(13 8 25/.97) 26%,rgb(18 12 36/.72) 44%,rgb(27 18 53/0) 74%)";
+const both=link('나중에',36)+link('구매 복원',112);
+const ask={shade:dark,head:'다음 주에도<br>나오세요?',sub:'네 사람의 2주년까지 함께해요',note:'한 번만 결제, 광고 없음 <s style="margin-left:8px;color:var(--sub)">12,800원</s>',btn:'9,800원에 이어 하기',links:both};
+const SC={
+1:scene(ask),
+2:scene({...ask,x:262}),
+3:scene({...ask,note:'<span style="color:#ffc4f0">구매가 완료되지 않았어요.</span>'}),
+4:scene({bg:'day',shade:lit,head:'네,<br>다음 주에 봬요',sub:'2주년까지 모두 열렸어요',note:'지금 저장 그대로 이어져요',btn:'5주차 이어 하기',links:''})
+};
+for(const k in SC)document.body.insertAdjacentHTML('beforeend',`<section id=s${k}>${SC[k]}</section>`);
+if(location.hash=='#2')document.body.className='n';document.getElementById('s'+(location.hash.slice(1)||1)).className='on';
+</script>
