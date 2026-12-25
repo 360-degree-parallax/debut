@@ -165,7 +165,7 @@ try {
     const card = p.locator('.vn input:visible'), tell = visible('.vn button.primary');
     if (await card.count() && await tell.count()) {
       const t = await label(tell), team = t.startsWith('팀 등록');
-      if (team || t.startsWith('이름 알려주기')) {
+      if (team || t.startsWith('이름 알려 주기')) {
         await card.first().fill(team ? '새벽넷' : '새벽'); note(team ? '그룹 이름 입력(새벽넷)' : '매니저 이름 입력(새벽)');
         if (await click(tell, '「' + t + '」')) return true;
       }

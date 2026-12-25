@@ -5,6 +5,7 @@ import { GoPlace, IncidentTalk, optionNote } from './incident-place';
 import { ReportTab } from './ReportTab';
 import {storyPages} from './short-story';
 import {finalChapter,finishChapter} from './FinalChapter';
+import {LastDay} from './LastDay';
 import {WeekPost} from './WeekBlocks';
 import {retainSeries} from '../core/series';
 import { useFanNotice } from './Milestones';
@@ -267,6 +268,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     dirty.current = issue === failed;
     if (!issue) muted.current = false;
     setWarning(issue === limited && muted.current ? '' : issue);
+    return issue;
   };
   const redraw = (now = true) => {
     retainSeries(st.current);
@@ -570,7 +572,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openShop:id=>openShop(id),
         invest:()=>{setRecord(undefined);run(invite)},
       }}/>}
-      {chapter && chapterPages && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
+      {chapter?.key==='preview' && <LastDay s={s} label={chapter.title} lines={chapter.lines} done={()=>finish()} />}
+      {chapter && chapterPages && chapter.key!=='preview' && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?PRACTICE_BG:OFFICE_BG}
         lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
         onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(chapterPages.save(step));dirty.current=true}}
@@ -818,14 +821,14 @@ function Today({ s, run, choose, goChat, goFw, goRoom, todo, home }: { s: GameSt
       {s.phase === 'night' && (
         <>
           <h2>밤 정산</h2>
-          {open.length > 0 && <p class="hint">답하지 않은 연락은 밤에 멤버가 알아서 정한다.</p>}
+          {open.length > 0 && <p class="hint">밤까지 답하지 않으면 멤버가 직접 결정해요.</p>}
           <button class="primary" onClick={() => gateDay(s, run, (x) => act.endDay(x))}>하루 마치기</button>
         </>
       )}
       {showResults && (
         <>
           <h2>오늘 결과 <span class="muted">{today.length}건</span></h2>
-          {today.length === 0 ? <p class="muted">아직 끝난 업무가 없다.</p> : today.map((c) => <Card key={c.id} c={c} s={s} />)}
+          {today.length === 0 ? <p class="muted">오늘 완료한 업무가 없어요.</p> : today.map((c) => <Card key={c.id} c={c} s={s} />)}
         </>
       )}
     </section>

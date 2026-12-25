@@ -39,6 +39,7 @@
 .nb-hero-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; padding-bottom: 4px; }
 .nb-detail > .nb-sbars { margin: 6px 0; }
 .nb-detail h3 { margin: var(--sp-5) 0 var(--sp-2); padding-top: 8px; border-top: 1px solid var(--line); }
+.nb-detail > details > summary { min-height: 44px; align-content: center; cursor: pointer; }
 .nb-detail .pf-facts { margin-top: 4px; }
 .nb-detail .pf-acts, .nb-detail .pf-gift, .nb-detail .pf-res { margin-top: 8px; }
 .nb-obs { color: var(--p-text-2); margin: 6px 0; }

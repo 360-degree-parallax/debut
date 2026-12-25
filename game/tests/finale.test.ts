@@ -7,11 +7,9 @@ import {careerCalendar,gameYearDays} from '../src/core/calendar';
 import {bookmark,songLines} from '../src/core/one-song';
 import {timeline} from '../src/core/career-history';
 import {compareRows,dateBubbles,dateSeen,FINALE,fullTeam,gradStep,roadEvents,stayBlank,takePhoto,toPhoto,toStage,yearShown,yearView} from '../src/core/finale';
-import {takeArt} from '../src/ui/new-art';
 import bye from '../data/friday-bye.json';
-import day from '../data/home-day.json';
 
-const files=Object.keys(import.meta.glob('../public/{activity-cards,art,first-takes,scene,weekend}/**/*.webp'));
+const files=Object.keys(import.meta.glob('../public/{activity-cards,art,first-takes,scene,weekend,roster/pixel/member}/**/*.webp'));
 const exists=(p:string)=>files.includes('../public/'+p);
 const cast=(ids=['T01','T02','T03','T20'])=>{const s=newGame(12345,ids,R,F);s.company.debutDay=0;s.day=2*gameYearDays(R);return s};
 /** 화면에서 누르는 것과 같은 차례로 끝까지. */
@@ -121,13 +119,11 @@ describe('기록 · 말풍선 · 그림',()=>{
     for(const r of rows)expect(JSON.stringify(bye.bye[r.id as 'T01'])).toContain(r.line);
   });
   it('그림 표의 파일이 있고 사람이 맞다',()=>{
-    for(const p of Object.values(FINALE.art))expect(exists(p),p).toBe(true);
-    const people=day.cards.people as Record<string,string>,who=day.cards.cast as Record<string,string>;
+    const files=(o:object)=>Object.entries(o).filter(([k,v])=>k!=='_about'&&v!=null).map(([,v])=>v as string);
+    for(const p of [...files(FINALE.art),...files(FINALE.place)])expect(exists(p),p).toBe(true);
     for(const [id,a] of Object.entries(FINALE.compare)){
-      expect(exists(takeArt(id)),id).toBe(true);
-      const card=/activity-cards\/(\w+)/.exec(a.today)![1]!;
-      expect(people[card]!.split(' '),card).toContain(who[id]);
+      if(typeof a==='string')continue;
+      for(const p of [a.first,a.today]){expect(p,id).toContain('/member/'+id+'-');expect(exists(p),p).toBe(true)}
     }
-    for(const k of ['stage','dinner'] as const)expect(people[/(\w+)\.webp/.exec(FINALE.art[k])![1]!]!.split(' ')).toHaveLength(4);
   });
 });

@@ -8,6 +8,7 @@ import { standArt } from '../new-art';
 import { vnBust } from '../vn-art';
 import { portraitUrl } from '../Face';
 import { memberColor } from '../vn-logic';
+import { blocked, failed, limited } from '../save-store';
 import './desk.css';
 
 const COLOR = FOUR.map((id) => memberColor(id)?.bg ?? '#9B7BF0');
@@ -38,19 +39,23 @@ export function Halt({ title, sub, kind, children, label }: { title: string; sub
 }
 
 /** 게임 중 인터넷이 끊기면: 먼저 저장하고 알림. 다시 연결되면 스스로 닫힘. */
-export function Offline({ save }: { save: () => void }) {
+export function Offline({ save }: { save: () => string }) {
   const [off, set] = useState(false);
+  const [issue, setIssue] = useState('');
+  const [checked, setChecked] = useState(false);
   useEffect(() => {
     new Image().src = portraitUrl(text.offline.art); // 끊긴 뒤에도 그림이 보이게 미리 받아 둠
-    const down = () => { save(); set(true); }, up = () => set(false);
+    const down = () => { setIssue(save()); setChecked(false); set(true); }, up = () => set(false);
     addEventListener('offline', down); addEventListener('online', up);
     return () => { removeEventListener('offline', down); removeEventListener('online', up); };
   }, []);
   if (!off) return null;
   const O = text.offline;
-  return <Halt kind="offline" title={O.title} sub={O.sub}>
-    <span class="dk-chip" style={{ ...at(42, 398), ...fs(15) }}>{O.saved}</span>
-    <Btn x={716} y={372} w={238} h={58} onClick={() => { if (navigator.onLine !== false) set(false); }}>{O.go}</Btn>
+  const note = issue === '' ? O.saved : issue === limited ? O.limited :
+    issue === blocked ? O.blocked : issue === failed ? O.failed : null;
+  return <Halt kind="offline" title={O.title} sub={checked ? O.still : O.sub}>
+    {note && <span class="dk-chip" style={{ ...at(42, 398), ...fs(15) }}>{note}</span>}
+    <Btn x={716} y={372} w={238} h={58} onClick={() => { if (navigator.onLine) set(false); else setChecked(true); }}>{O.go}</Btn>
   </Halt>;
 }
 

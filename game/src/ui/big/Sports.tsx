@@ -2,8 +2,9 @@
 // 「지금!」 단추는 응원 연출: 누르면 다음 경기로 넘어가고 결과는 바뀌지 않는다.
 import { useState } from 'preact/hooks';
 import { useSceneMusic } from '../scene-music';
-import { annualView, type AnnualScene } from '../../core/annual';
+import { annualView, type PickError, type AnnualScene } from '../../core/annual';
 import { given } from '../../core/talk';
+import { pickNote } from './annual-pick';
 import { act, R } from '../../game';
 import type { GameState } from '../../core/model';
 import life from '../../../data/life.json';
@@ -22,12 +23,15 @@ const name = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.n
 export function SportsPick({ s, sc, run }: { s: GameState; sc: Sports; run: Run }) {
   const v = annualView(s, sc, R);
   const [pick, set] = useState<string[]>([]);
-  const [err, fail] = useState(false);
+  const [err, fail] = useState<PickError | null>(null);
   const max = v.pick!.max;
   useSceneMusic('sports-invite');
   const left = Math.max(0, sc.e.day - s.day);
-  const toggle = (id: string) => set((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-max)));
-  const answer = (ids: string[]) => run((x) => fail(!!act.life.sports(x, sc.e.key, ids)));
+  const toggle = (id: string) => {
+    fail(null);
+    set((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-max)));
+  };
+  const answer = (ids: string[]) => run((x) => fail(act.life.sports(x, sc.e.key, ids)));
   const members = v.pick!.members;
   const step = Math.min(188, 752 / Math.max(1, members.length));
   const [date, ...time] = vnClock(s).split(' · ');
@@ -47,7 +51,7 @@ export function SportsPick({ s, sc, run }: { s: GameState; sc: Sports; run: Run 
           <b>{m.name}</b><Bar x={0} y={0} w={90} v={stamina / 100} c={c} /><small>{m.note}</small>
         </button>;
       })}
-      {err && <T x={796} y={284} size={15} color="#FFB3B3">지금은 고를 수 없다.</T>}
+      <T x={42} y={284} w={710} size={15} color={err ? '#FFB3B3' : '#E9E0FF'}>{pickNote(err, max, pick.length === max && members.length > max)}</T>
       <div class="life-acts bsp-acts" style={at(794, 312, 172, 132)}>
         <button type="button" class="bs-btn" style={{ fontSize: fs(17) }} disabled={!pick.length} onClick={() => answer(pick)}>{v.choices[0]!.label}</button>
         <button type="button" class="bs-btn ghost" style={{ fontSize: fs(17) }} onClick={() => answer([])}>{v.choices[1]!.label}</button>
