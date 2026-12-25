@@ -15,11 +15,13 @@ import {dayJobs,bundle,timetable} from './week-grid';
 import {BLOCKS} from './week-blocks';
 import type {StudioState} from './studio';
 
-export interface PreviewMember{id:string;skills:Record<SkillId,number>;stamina:number}
+export interface PreviewMember{id:string;skills:Record<SkillId,number>;stamina:number;mental:number;motivation:number}
 export interface PreviewSnap{
   /** 평가가 실제로 쓰는 본업 평균(원래 단위) */
   average:number;
   popularity:number;fandom:number;opinion:number;
+  /** 매니저와의 호감도 평균 · 회사 자금 */
+  chemi:number;balance:number;
   members:PreviewMember[];
 }
 export interface WeekPreview{
@@ -39,8 +41,9 @@ export function evalAverage(s:GameState,R:Rules):number{
 }
 
 export function snapOf(s:GameState,R:Rules):PreviewSnap{
-  return {average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,
-    members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina}))};
+  const near=s.members.map(m=>s.rel.mgr[m.id]?.chemi??0);
+  return {average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
+    members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina,mental:m.state.mental,motivation:m.state.motivation}))};
 }
 
 // 예상은 판정을 하지 않으므로 난수가 필요 없다. 실수로 쓰면 바로 알 수 있게 막는다.

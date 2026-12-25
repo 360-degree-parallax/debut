@@ -128,7 +128,7 @@ function Album({s,b,run,done}:{s:GameState;b:FridayByeState;run:Run;done:()=>voi
       <h2 class="fb-t fb-album-head" style={at(48,44)}>이번 주에 남길 사진</h2>
       <div class="fb-shots" style={at(48,92)} role="group" aria-label="이번 주에 남길 사진">
         {b.shots!.map(p=><button key={p.day} type="button" class="fb-shot" data-day={p.day} aria-pressed={p.day===on.day} aria-label={shotDay(p)+' '+shotName(s,p)} onClick={()=>run(x=>pickShot(x,p.day))}>
-          <i><Snap p={p}/></i><b>{shotName(s,p)}</b></button>)}
+          <i><Snap p={p} square/></i><b>{shotName(s,p)}</b></button>)}
       </div>
       <div class="fb-cut" style={at(48,318)} aria-live="polite"><p>{shotDay(on)} · 월말에 담을 동작</p><b>{shotCut(s,on)}</b></div>
       <button type="button" class="fb-go" onClick={()=>{if(!gate.ready())return;gate.shut();done()}}>다음</button>
@@ -172,6 +172,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
       <h2 class="fb-t fb-done" style={at(52,44)}>이번 주도<br/>잘 끝났다.</h2>
       {stat('실력',sum.skill,skill,50,'is-skill')}
       {stat('인기',sum.popularity,pop,314,'is-pop',1)}
+      {sum.result&&<p class="fb-t fb-mission" data-week-result style={at(54,284)}><b>{sum.result.title}</b><br/>{sum.result.line}</p>}
       {sum.mission&&<p class="fb-t fb-mission" style={at(54,294)}>{sum.mission}</p>}
       <button type="button" class="fb-slide" style={at(52,342)} role="slider" aria-label="밀어서 불 끄기" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p*100)}
         data-sfx="tap"

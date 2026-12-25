@@ -140,17 +140,18 @@ try {
   await tap('.wb-pick .wb-cta:enabled');
   await game.locator('.wb-overview .wb-cta[data-state=start]:enabled').waitFor();
   await confirmWeek.tap();
-  // DEC-319: 확정하면 불이 켜지는 장면 뒤에 오늘 아침이 바로 열린다. 첫 주 추천은 둘이 연습이라 갈 방을 고르는 화면이다.
-  await game.locator('[data-morning="rooms"] [data-visit]').first().waitFor();
+  // DEC-319: 확정하면 불이 켜지는 장면 뒤에 오늘 아침이 바로 열린다. 첫 주 추천은 둘이 연습이라 오전 · 오후마다 두 짝의 카드가 놓인다(DEC-338).
+  await game.locator('[data-morning="cards"] [data-card]').first().waitFor();
   await game.locator('dialog.fw1').waitFor({state:'hidden'});
-  assert.equal(await game.locator('[data-visit]').count(),2);
+  assert.equal(await game.locator('[data-card]').count(),4);
+  assert.equal(await game.locator('[data-card][aria-checked=true]').count(),2);
   const morning=await game.locator('body').evaluate(body=>{
     const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
     const x=saved.state??saved;
     return [x.day,x.phase,!!x.studio?.plan,x.studio?.started===0];
   });
   assert.deepEqual(morning,[0,'morning',true,false]);
-  await game.locator('[data-visit="0"]').tap();
+  await game.locator('[data-morning-start]').tap();
   await game.locator('body').evaluate(async body=>{
     const deadline=Date.now()+6000;
     while(Date.now()<deadline){

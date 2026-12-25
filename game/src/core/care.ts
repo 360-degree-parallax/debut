@@ -16,7 +16,7 @@ export type CareId=keyof typeof CARE;
 export const careId=(task:string)=>(Object.keys(CARE) as CareId[]).find(id=>CARE[id].task===task);
 export const isCare=(task:string)=>!!careId(task);
 
-/** 「사무실에 남기」로 하는 두 가지 일 */
+/** 매니저가 사무실에서 하던 두 가지 일. 「사무실에 남기」는 없앴고(DEC-338) 옛 저장에 남은 일을 알아보는 데만 쓴다 */
 export const DESK=[{task:'co_report',approach:'plain'},{task:'pr_monitor',approach:'quick'}] as const;
 export const isDesk=(j:Pick<Job,'task'|'approach'>)=>DESK.some(d=>d.task===j.task&&d.approach===j.approach);
 

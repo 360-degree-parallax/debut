@@ -339,8 +339,10 @@ export const openIncidents = (st: GameState) => st.incidents.filter((i) => i.sta
  */
 export const dayHeld = (st: GameState) => !!st.studio?.plan?.daily && st.studio.week === Math.floor(st.day / 7);
 const waitsDay = (st: GameState, i: Incident) => !i.blocking && dayHeld(st);
+/** 지난주를 하루씩 보낸 판의 월요일, 일정을 확정하기 전. 확정하면 바로 dayHeld가 되므로 보이는 기한도 미리 같게 */
+const heldSoon = (st: GameState, i: Incident) => !i.blocking && st.day % 7 === 0 && !!st.studio?.plan?.daily && st.studio.week === Math.floor(st.day / 7) - 1;
 /** 화면에 보여 줄 기한(분, 절대). 그날 끝까지 기다리는 사건은 그날 23:59 */
-export const dueOf = (st: GameState, i: Incident) => waitsDay(st, i) ? absMin(st.day, 1439) : i.deadline;
+export const dueOf = (st: GameState, i: Incident) => waitsDay(st, i) || heldSoon(st, i) ? absMin(st.day, 1439) : i.deadline;
 /** 평일 하루 진행을 멈추는 사건(SPEC-flow §3 「일이 있는 날」): 오늘 첫 사건이 아직 열려 있을 때. 한 날에 하나뿐 */
 export function dayStop(st: GameState): Incident | undefined {
   if (st.day % 7 >= 5 || !dayHeld(st)) return;

@@ -48,7 +48,7 @@ describe('회사 일정이 있는 주',()=>{
     s=deserialize(serialize(s));
     expect(kinds(s)[0]).toEqual(['am',R.opening.drill.task,expect.any(String)]);
     expect(bundle(timetable(draft(s,R).jobs,R).find(r=>r.half==='pm')!.job).map(j=>j.share)).toContain('lead');
-    expect(visitPlan(s,draft(s,R),R)).toMatchObject({place:'company'}); // 회사 일정이 먼저, 이유 없이 연습실로 바뀌지 않음
+    expect(visitPlan(s,draft(s,R),R).map(v=>[v.half,v.place])).toEqual([['am','company'],['pm','practice']]); // 회사 일정 칸은 그대로 회사, 오후만 연습실(DEC-338 하루 두 곳)
     expect(confirmMorning(s,R)).toBe('');
     expect(visitOn(s,70)).toMatchObject({half:'am',place:'company',source:'plan'});
   });

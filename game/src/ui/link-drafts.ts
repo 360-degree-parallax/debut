@@ -1,6 +1,6 @@
 // LINK 방별 답장 초안(화면 상태, 저장하지 않음). 추천 답을 누르면 초안만 바뀌고, 「보내기」를 눌러야 한 번 처리됨.
 // 고른 답의 효과는 그 답의 선택 id(키)에만 붙는다 — 초안 글이 달라지는 자유 입력에는 효과를 주지 않으므로 초안 글은 고칠 수 없다.
-export interface Choice { key: string; label: string; run: () => void }
+export interface Choice { key: string; label: string; /** 답 옆에 작게 붙는 드는 돈 */ note?: string; run: () => void }
 interface Draft { key: string; text: string }
 
 const drafts = new Map<string, Draft>();
