@@ -119,7 +119,7 @@ export function withdraw(s:GameState,src:string,why:'private'|'deleted'){
 }
 
 // ── F1 팬층: 무엇이 몇 곳에서 누구에게 ────────────────────
-type Obs=FanWatch['obs'][number];
+export type Obs=FanWatch['obs'][number];
 export const dayOf=(at:number)=>Math.floor(at/DAY);
 /** 정정된 건은 대상이 특정된 시각이 근거의 시각 */
 export const seenAt=(o:Obs)=>o.fixedAt??o.at;
@@ -173,7 +173,7 @@ export function moves(obs:readonly Obs[]){
 
 // ── F2 · F3 수첩 「반응 살피기」: 근거가 있는 것만 최대 두 줄 ─────
 const L=DATA.ui.lines;
-const say=(t:string,v:Record<string,string|number>)=>render(t,Object.fromEntries(Object.entries(v).map(([k,x])=>[k,String(x)])))??'';
+export const say=(t:string,v:Record<string,string|number>)=>render(t,Object.fromEntries(Object.entries(v).map(([k,x])=>[k,String(x)])))??'';
 /** 성을 뗀 이름(준희) */
 export const given=(s:GameState,id:string)=>{const n=s.members.find(m=>m.id===id)?.name??'';return n.length===3?n.slice(1):n};
 /** 근거가 본 버전에 따라 달라지는 구간 이름 */
