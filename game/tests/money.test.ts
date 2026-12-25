@@ -9,7 +9,8 @@ import {SAVE_VERSION,type GameState} from '../src/core/model';
 import {daySpent} from '../src/core/team-record';
 import {cashFlow} from '../src/core/cash-flow';
 import {firstMonth,lines,monthFlow,recentFlow,shopCandidates,shopCards} from '../src/ui/record/money-view';
-import {fixedPerMonth,nextTier} from '../src/core/company';
+import {ensureOps,fixedPerMonth,nextTier,tierUpCheck,tierUpConditions} from '../src/core/company';
+import {barScale} from '../src/ui/record/Books';
 import {buyFacility} from '../src/core/company-growth';
 import {bands} from '../src/ui/record/Money';
 import rules from '../config/rules.json';
@@ -165,6 +166,39 @@ describe('통장 칸',()=>{
       expect(cards.filter(c=>c.state==='open').length).toBe(Math.min(open,all.some(c=>c.id==='company')?3:4));
       const i=cards.findIndex(c=>c.id==='company');
       if(i>=0)expect(i).toBe(cards.length-1);
+    }
+  });
+});
+
+describe('회사 장부',()=>{
+  it('다음 체급 조건 전체 = 채운 것 + 남은 것, 남은 것은 판정의 missing과 같은 집합. 목표가 맨 위',()=>{
+    const s=newTestGame(),ops=ensureOps(s);
+    const done=new Set<string>();
+    const rule=R.company.tierUp.find(x=>x.to===nextTier(s.company.tier,R.company))!;
+    const check=()=>{
+      const up=tierUpCheck(s,ops,done,R),all=tierUpConditions(s,ops,done,R);
+      expect(all.filter(c=>!c.ok).map(c=>c.key).sort()).toEqual([...up.missing].sort());
+      expect(all.slice(0,rule.goals.length).map(c=>c.key)).toEqual(rule.goals);
+      return all;
+    };
+    s.company.balance=0;
+    const first=check();
+    expect(first.length).toBeGreaterThan(1);
+    s.company.balance=1e12;rule.goals.forEach(g=>done.add(g));
+    ops.history=Array.from({length:12},(_,i)=>({month:i+1,day:i,income:{},spend:{},net:1,tier:s.company.tier,opinion:100}));
+    const all=check();
+    expect(all).toHaveLength(first.length);
+    expect(all.every(c=>c.ok)).toBe(true);
+    s.company.tier=R.company.tiers.at(-1)!;
+    expect(tierUpConditions(s,ops,done,R)).toEqual([]);
+  });
+  it('막대: 흑자 · 적자 · 모두 적자에서도 칸 안에 듦',()=>{
+    for(const nets of [[-420,1560],[-900,100],[-5,-9],[7],[0]]){
+      const months=nets.map(net=>({net})),{base,per}=barScale(months);
+      for(const n of nets){
+        expect(n*per).toBeLessThanOrEqual(base+1e-9);
+        expect(-n*per).toBeLessThanOrEqual(1-base+1e-9);
+      }
     }
   });
 });
