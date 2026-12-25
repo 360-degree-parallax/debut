@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-25 · Claude · `claude/seen-stage-1225` ([DEC-343](06-decisions/decision-log.md), 2026-12-25 배포) · `game/data/seen-moments.json`에 사진 이름과 마지막 장면 설명 13종, 첫 단체 사진 대화 4줄, 첫 월말 평가 날 밤 LINK 네 사람분(표승재는 짝 사진이 있을 때 한 벌 더) 추가. 한 판에서 사진은 최대 네 장, 밤 연락은 한 사람만 본다. 아래 집계는 다시 돌리지 않음.
+
 2026-12-25 · Claude · `claude/seen-stories-1225` ([DEC-341](06-decisions/decision-log.md), 2026-12-25 배포) · `game/data/seen-moments.json` 추가. 2 ~ 4주차 짧은 장면 네 사람 × 첫 만남 1편과 다시 만난 날(답에 따라 1 ~ 2편), LINK 6종(약속 제안 · 다른 방에 간 날 · 회사 일정 · 가지 않은 방 소식 3종), 약속 표시 문구 4줄. 한 판에서 장면은 한 주 두 편까지라 전부 보지는 못한다. 아래 집계는 다시 돌리지 않음.
 
 2026-12-25 · Claude · `scene-art-45` ([DEC-347](06-decisions/decision-log.md), 2026-12-25 배포) · 새 그림 44장 교체(이야기 12 · PULSE와 LINK 개인 사진 20 · 활동 카드 5 · 대표 1 · 조연 6), 1장 추가(`exit-stay-T02`), PULSE 사진 파일 1장 삭제(103 → 102), 대기 글 12 → 13편. 1인 장면 새 그림 62/63 유지. 원고 수는 그대로.

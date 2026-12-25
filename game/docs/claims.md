@@ -4,6 +4,7 @@ Claude · Codex가 지금 고치는 파일을 적는다. 끝나면 줄을 지운
 
 | 누가 | 기능 | 파일 | 시작 |
 |---|---|---|---|
+| Claude · `claude/seen-stage-1225`(`claude/seen-stories-1225` 위) | 금요일 사진 · 첫 월말 평가의 마지막 장면(DEC-343 · 344, 인계 #369) | `core/album.ts` · `core/friday-bye.ts` · `core/month-eval.ts` · `core/seen-night.ts` · `ui/Snap.tsx` · `ui/MonthStage.tsx` · `ui/MonthEval.tsx` · `ui/FridayBye.tsx` · `ui/FirstWeekPhoto.tsx` · 관련 CSS와 검사 | 2026-12-25 |
 | Claude · `claude/seen-stories-1225`(`claude/seen-schedule-1225` 위) | 직접 본 장면 · LINK 방문 약속(DEC-341 · 342, 인계 #368) | `data/seen-moments.json` · `core/seen.ts` · `core/seen-night.ts` · `core/life-night.ts` · `core/link-life.ts` · `ui/Life.tsx` · `ui/MorningDetail.tsx` · 저장 형식 35 | 2026-12-25 |
 | — | 이 표에 남아 있던 두 점유 항목은 병합 완료 | 열린 PR의 점유는 각 PR의 「맡은 범위」 참고 | — |
 
