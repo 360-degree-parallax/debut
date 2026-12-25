@@ -33,6 +33,8 @@ import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {artOf} from './StudioWeek';
 import {WeekPick} from './WeekPick';
+import {PracticeLine} from './PracticeLine';
+import {choosePractice,type Preset} from '../core/member-practice';
 import {WEEK_PICK_EVENT,takeWeekPick} from './shell-nav';
 import {headline,num} from './week-delta';
 import './week-blocks.css';
@@ -83,7 +85,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const [error,setError]=useState('');
   const [help,setHelp]=useState(false);
   // 다른 화면이 고를 칸을 미리 정해 열 때(DEC-219 열흘 전 = 탭, DEC-225 팀 기록 = 날과 활동)
-  const [start,setStart]=useState<number>(),[want,setWant]=useState<string>();
+  const [start,setStart]=useState<number>(),[want,setWant]=useState<string>(),[preset,setPreset]=useState<Preset>();
   useEffect(()=>{
     const take=()=>{
       const k=takeWeekPick();
@@ -99,7 +101,7 @@ export function WeekBlocks(p:WeekBlocksProps){
     return ()=>removeEventListener(WEEK_PICK_EVENT,take);
   },[s,w]);
   useBack('today',block>=0?()=>openBlock(-1):undefined,3);
-  const closeBlock=()=>{setStart(undefined);setWant(undefined);openBlock(-1)};
+  const closeBlock=()=>{setStart(undefined);setWant(undefined);setPreset(undefined);openBlock(-1)};
   /** 요일 카드의 이름 · 그림. 업무 없이 잠긴 날은 무슨 날인지 보여 줌(녹화 시간 변경 · 첫 합동 연습) */
   const lookOf=(v:BlockView,b:number)=>{
     const days=BLOCKS[b]!.days as readonly number[],act=actOf(v.act);
@@ -111,9 +113,9 @@ export function WeekBlocks(p:WeekBlocksProps){
       title:v.past?(names[0]??'종료'):act?.name??(v.job?jobName(v.job):fix?.name??(v.fixed?'고정 일정':''))};
   };
   const picked=block>=0?blockView(s,w,R,block):undefined;
-  if(block>=0)return <WeekPick s={s} held={picked!.fixed?lookOf(picked!,block):undefined} w={w} b={block} start={start} want={want} back={closeBlock}
+  if(block>=0)return <WeekPick s={s} held={picked!.fixed?lookOf(picked!,block):undefined} w={w} b={block} start={start} want={want} preset={preset} back={closeBlock}
     clear={half=>{const r=clearBlock(s,w,R,block,half);if(r.error)return r.error;setError('');setPlaced(-1);put(r.next);closeBlock();return ''}}
-    assign={(id,duo,focus,opts)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus,opts);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);closeBlock();return ''}}/>;
+    assign={(id,duo,focus,opts)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus,opts);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);if(preset)p.run?.(x=>choosePractice(x,r.next,block));closeBlock();return ''}}/>;
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
@@ -190,6 +192,8 @@ export function WeekBlocks(p:WeekBlocksProps){
       </details>}
       {help&&<p class="wkd-help" role="status">이번 주에 넣은 일정을 평소대로(성공) 마쳤을 때의 값이에요. 밝은 부분이 늘어날 몫이고, 대성공 · 실패면 달라져요.</p>}
     </header>
+
+    {!locked&&!p.sealed&&p.run&&<PracticeLine s={s} w={w} run={p.run} open={x=>{setPreset(x);openBlock(x.block)}}/>}
 
     <div class="wkv-bottom">
     <div class="wkd-week" role="group" aria-label="요일">

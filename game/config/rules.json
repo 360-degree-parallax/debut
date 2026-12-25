@@ -3855,6 +3855,14 @@
     "roadPhotos": {"value": 5, "status": "가안", "source": "DEC-222 시안 QB2 — 길 위 사진은 오늘까지 다섯 장"}
   },
   "fridayBye": {"_about": "DEC-226 금요일 퇴근길(2주차부터 하루씩 넘기는 주). 고르는 규칙은 src/core/friday-bye.ts, 글은 data/friday-bye.json.", "stayEvery": {"value": 3, "status": "가안", "source": "DEC-226 — 남는 장면은 3주에 한 번쯤, 멤버는 돌아가며"}, "rel": {"value": 2, "status": "가안", "source": "DEC-226 — 남는 장면에서 고른 답의 호감도 또는 신뢰도. LINK 답장 하나(talk.pointsPerChoice)와 같은 크기"}, "recentWeeks": {"value": 4, "status": "가안", "source": "DEC-226 — 최근 4주에 나온 인사는 다시 고르지 않음"}},
+  "memberPractice": {
+    "_about": "멤버가 고른 연습(T1 · 09-handoff/work-and-team/T1-growth.md). 엔진은 src/core/member-practice.ts, 글은 data/member-practice.json.",
+    "fromDay": { "value": 28, "status": "가안", "source": "T1 인계 — 첫 4주에는 새 제안을 넣지 않음. 5주차 월요일(내부 day 28)부터" },
+    "windowDays": { "value": 14, "status": "가안", "source": "T1 인계 시범값 — 월요일 기준 지난 14일 안에 끝낸 연습만 근거로 봄. 익숙함(raising.familiarity)과 따로 셈" },
+    "needDays": { "value": 2, "status": "가안", "source": "T1 인계 시범값 — 같은 종목을 마친 서로 다른 날 수. 같은 날 오전 · 오후는 하루" },
+    "overdueDays": { "value": 28, "status": "가안", "source": "T1 인계 시범값 — 이만큼 제안이 없던 멤버는 먼저 고름(차례만 앞당기고 기록은 만들지 않음)" },
+    "keepDays": { "value": 35, "status": "가안", "source": "끝낸 연습 기록을 저장에 두는 날 수. T2의 28일 창에 한 주를 더함" }
+  },
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
     "goalPick": { "value": ["song", "practice", "vocal", "dance", "rap", "joint", "rehearsal", "concept"], "status": "가안", "source": "DEC-210 — 주초에 골라 두는 추천 목표(앞부터). 체력이 낮은 멤버가 있으면 회복이 먼저" },

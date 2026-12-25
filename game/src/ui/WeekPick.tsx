@@ -13,6 +13,7 @@ import {previewBefore,previewWeek} from '../core/week-preview';
 import {CareSide} from './CarePick';
 import {art,colorOf,roomBg} from './WeekBlocks';
 import {DayLights,type Pick} from './DayLights';
+import type {Preset} from '../core/member-practice';
 import {Back,UI,say} from './week-lights';
 import {DUO_PRACTICE_TEXT,burstToday,duoSplits} from '../core/duo-practice';
 import {dayStart} from '../core/week-recommend';
@@ -24,11 +25,11 @@ const risky=(j:Job|null)=>!!j&&bundle(j).some(x=>((taskDef(x.task)?.fail['group.
 /** DEC-210 고르기 탭 여섯: 혼자 · 둘이 · 넷이(불빛 화면) · 콘텐츠 · 밖에서 · 챙기기(활동 카드, DEC-318) */
 const tabOf=(cat:number,id:string)=>cat===0?0:cat===1?(id==='duo'?1:2):cat+1;
 type Span='day'|'am'|'pm';
-export function WeekPick({s,w,b,back,assign,clear,start,want,held}:{/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-318). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
+export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset}:{/** 멤버가 고른 연습에서 열었을 때 미리 놓아 둘 것(T1) */preset?:Preset;/** 정해진 날: 이름과 그림(고를 것이 없음) */held?:{title:string;image?:string};s:GameState;w:StudioState;b:number;back:()=>void;assign:Pick;/** 「비우기」(DEC-318). 이유가 있으면 그 글 */clear:(half?:'am'|'pm')=>string;/** 처음 열 탭 번호(DEC-219) */start?:number;/** 팀 기록 「이대로 넣기」가 미리 골라 둔 활동 */want?:string}){
   const label=BLOCKS[b]!.label;
   const view=blockView(s,w,R,b),halves=halfViews(s,w,R,b);
   // 나뉜 날을 다시 열면 챙기기가 든 칸(없으면 오후)부터
-  const [span,setSpan]=useState<Span>(()=>view.mixed?(halves.find(h=>h.job&&actOf(h.act)?.care)??halves[1]!).half:'day');
+  const [span,setSpan]=useState<Span>(()=>preset?'day':view.mixed?(halves.find(h=>h.job&&actOf(h.act)?.care)??halves[1]!).half:'day');
   const half=span==='day'?undefined:span;
   const at=half&&halves.find(h=>h.half===half);
   const options=blockOptions(s,w,R,b,undefined,{half});
@@ -36,6 +37,7 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held}:{/** 정해�
   // 반만 찬 날(미리 잡힌 오전)은 아직 안 고른 날로 봄 → 둘이부터
   const current=want&&options.some(o=>o.act.id===want&&!o.error)?want:(at?!!at.job:!view.empty)&&options.some(o=>o.act.id===prev&&!o.error)?prev:'';
   const [tab,setTab]=useState(()=>{
+    if(preset)return preset.way==='pair'?1:0;
     if(start!==undefined&&(start<3||options.some(o=>o.act.cat===start-1)))return start;
     const at=options.find(o=>o.act.id===current);
     return at?tabOf(at.act.cat,at.act.id):options.some(o=>o.act.id==='duo'&&!o.error)?1:0;
@@ -111,7 +113,7 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held}:{/** 정해�
       <div class="wkd-tabs wb-tabs" role="tablist">{UI.tabs.map((c,i)=><button key={c} role="tab" aria-selected={tab===i} disabled={i>2&&!options.some(o=>o.act.cat===i-1)}
         aria-disabled={i===1&&!!half} onClick={()=>i===1&&half?setNote(DUO_PRACTICE_TEXT.lock.half):open(i)}>{c}{i===1&&duoHot&&!half&&<mark>{UI.boostShort}</mark>}</button>)}</div></>}
     </header>
-    {held?<div class="wkc-held"><i class="wkd-opt" style={held.image?{'--wb-art':art(held.image)}:undefined}/><h3>{held.title}</h3><p>{UI.fixedDay}</p></div>:tab<3?<DayLights want={want} key={tab} s={s} w={w} b={b} mode={tab as 0|1|2} assign={assign} half={half} putLabel={putLabel} clear={doClear} note={note}/>:
+    {held?<div class="wkc-held"><i class="wkd-opt" style={held.image?{'--wb-art':art(held.image)}:undefined}/><h3>{held.title}</h3><p>{UI.fixedDay}</p></div>:tab<3?<DayLights want={preset?.way==='solo'?'practice':want} preset={preset} key={tab} s={s} w={w} b={b} mode={tab as 0|1|2} assign={assign} half={half} putLabel={putLabel} clear={doClear} note={note}/>:
     <div class="wkd-body">
       {tab===5?<div class="wkc-grid">{([[UI.care.one,rows.filter(o=>o.act.care)],[UI.care.all,rows.filter(o=>!o.act.care)]] as const).filter(([,list])=>list.length).map(([title,list])=><div class="wkc-row" key={title} role="group" aria-label={title}>
           <h4>{title}</h4><div style={{'--n':Math.max(4,list.length)}}>{list.map(o=><button key={o.act.id} class={'wkd-opt wb-row'+(o.error?' is-locked':'')} aria-pressed={pick?.act.id===o.act.id} style={{'--wb-art':art(actArt(o.act,s,R))}}
