@@ -2,24 +2,35 @@
   "_about": "DEC-222 마무리 화면(1주년 → 졸업 날 → 마지막 무대 → 끝). 화면은 src/ui/Finale.tsx, 순서는 src/core/finale.ts. 멤버 대사는 여기에 새로 쓰지 않음(data/friday-bye.json 줄을 가리킴). art는 그림 속 사람이 확인된 것만.",
   "_todo": "codex 검수(초안, DEC-222)",
   "art": {
-    "screen": "art/story/w10.webp",
-    "debut": "art/story/debut.webp",
-    "stage": "activity-cards/A09.webp",
-    "win": "activity-cards/A11.webp",
-    "prize": "activity-cards/C13.webp",
-    "dinner": "activity-cards/H03.webp",
+    "_about": "「지나온 길」 벽(road-wall-items)의 마지막 사진 그림",
     "photo": "art/story/monthly-great.webp",
-    "road": "art/story/rival_debut.webp",
+    "room": "scene/portrait/practice-room.webp"
+  },
+  "place": {
+    "_about": "DEC-302 배경 장소. 사람은 그림 위에 새 멤버 그림을 세움. together = 넷이 어깨동무하고 웃는 새 그림이 오면 경로를 넣음(마지막 사진 · 퇴사 예정일이 그 한 장을 씀, 4인일 때만)",
+    "street": "scene/portrait/sky-dusk.webp",
+    "poster": "scene/portrait/sky-night.webp",
+    "cup": "scene/ceo/cafe.webp",
+    "stage": "art/story/rival_debut.webp",
+    "first": "scene/portrait/practice-room.webp",
     "room": "scene/portrait/practice-room.webp",
     "backstage": "scene/portrait/backstage.webp",
-    "desk": "art/story/w96.webp",
-    "cafe": "scene/ceo/cafe.webp"
+    "road": "scene/portrait/sky-night.webp",
+    "week": "scene/portrait/practice-room.webp",
+    "debut": "art/story/rival_debut.webp",
+    "win": "art/story/rival_debut.webp",
+    "prize": "scene/portrait/backstage.webp",
+    "dinner": "scene/portrait/sky-dusk.webp",
+    "annual": "scene/portrait/sky-night.webp",
+    "today": "art/story/rival_debut.webp",
+    "together": null
   },
   "compare": {
-    "T01": { "faceFirst": 62, "faceToday": 55, "today": "activity-cards/C13.webp" },
-    "T02": { "faceFirst": 66, "faceToday": 53, "today": "activity-cards/A10.webp" },
-    "T03": { "faceFirst": 62, "faceToday": 45, "today": "activity-cards/A08.webp" },
-    "T20": { "faceFirst": 48, "faceToday": 64, "today": "activity-cards/A11.webp" }
+    "_about": "첫날과 오늘. 첫날 그림이 오면 first만 갈아 끼움(지금은 같은 새 그림에 흑백 필터)",
+    "T01": { "first": "roster/pixel/member/T01-base-A0.webp", "today": "roster/pixel/member/T01-base-A0.webp" },
+    "T02": { "first": "roster/pixel/member/T02-base-A0.webp", "today": "roster/pixel/member/T02-base-A0.webp" },
+    "T03": { "first": "roster/pixel/member/T03-base-A0.webp", "today": "roster/pixel/member/T03-base-A0.webp" },
+    "T20": { "first": "roster/pixel/member/T20-base-A0.webp", "today": "roster/pixel/member/T20-base-A0.webp" }
   },
   "year": {
     "title": "데뷔 1주년 아침",
@@ -30,6 +41,9 @@
     "show": "멤버들에게 보여 주기",
     "daysTitle": "데뷔 1주년",
     "first": "첫날의 {name}",
+    "firstAll": "첫날",
+    "todayAll": "오늘",
+    "all": "다 같이",
     "today": "오늘의 {name}",
     "handle": "첫날과 오늘 밀어서 비교",
     "done": "일정으로 돌아가기"

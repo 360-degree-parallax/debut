@@ -5,6 +5,7 @@ import type {GameState} from '../../core/model';
 import { Snapshot } from './PostMedia';
 import { portraitUrl } from '../Face';
 import {personalPath} from './PersonalPulse';
+import { articleShown } from '../../core/road';
 
 const art=import.meta.glob<string>('../../../../04-scenario/pulse-art/*.svg',{eager:true,import:'default',query:'?url'});
 export function fanArt(id:string,part:'icon'|'cover') {
@@ -30,7 +31,7 @@ export function OfficialPhoto({ids,label,material}:{ids:string[];label:string;ma
   if(material==='group'&&ids.length===4&&['T01','T02','T03','T20'].every(id=>ids.includes(id))) {
     return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath('S47',0))} alt={label}/>;
   }
-  if(material.startsWith('article:'))return <img class="pu-snapshot ot-photo" src={portraitUrl(material.slice(8))} alt={label}/>;
+  if(material.startsWith('article:'))return <img class="pu-snapshot ot-photo" src={portraitUrl(articleShown(material.slice(8)))} alt={label}/>;
   const photo=stills[material];
   if(photo&&ids.length===1&&material==='m:'+ids[0]&&!label.includes(' — ')){
     return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath(photo,0))} alt={label}/>;

@@ -52,6 +52,9 @@ export function sitBackstage(st: GameState, id: string, R: Rules): boolean {
 /** 첫 기사 사진 후보: 안 좋은 결과에는 웃는 그림을 쓰지 않음. */
 export const articlePhotos = (grade: Grade): string[] => (grade === 'great' || grade === 'success' ? ROAD.art.article.good : ROAD.art.article.low);
 
+/** 고른 기사 사진(저장 값)에 보일 그림. 기사 · PULSE 글 · 앨범이 같이 씀. */
+export const articleShown = (art: string): string => (ROAD.art.photo as Record<string, string>)[art] ?? art;
+
 /** 쇼케이스 화면을 닫음. 데뷔 쇼케이스면 첫 기사 사진으로, 그 밖에는 끝. 한 번만. */
 export function closeShowcase(st: GameState, R: Rules): void {
   const a = st.activity, t = a?.today;

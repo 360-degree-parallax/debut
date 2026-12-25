@@ -10,8 +10,6 @@ export const personalPhotos:Record<string,string[]> = {
   S46:['벚꽃 핀 날 남색 모자를 쓰고 턱을 괸 승재'],
   S47:['하늘을 배경으로 네 명이 둥글게 모여 찍은 인화 사진 앞면'],
   portrait:['노을이 지는 옥상에서 카메라를 정면으로 본 승재'],
-  T02:['밥솥 두 대 앞에서 돼지고기 세 팩을 늘어놓은 태건'],
-  T16:['손바닥에 옷핀을 한 움큼 올려놓은 태건'],
   T32:['공연이 끝난 뒤 객석 맨 뒷줄에서 내려다본 무대'],
   T42:['밥과 반찬을 차려 놓고 고기를 한 점 집은 태건'],
   T45:['메모지를 뒤집어 놓고 찍은 도시락'],
@@ -57,7 +55,6 @@ export const personalPhotos:Record<string,string[]> = {
   S18:['왼쪽 끝 승재 쪽으로 빛이 번진 강변 단체사진'],
   S22:['파란 하늘 아래 카메라를 내려다보는 네 사람'],
   S51:['승재가 타이머를 맞추는 동안 태건 옆 한 자리를 비워 둔 세 사람'],
-  S52:['태건 왼쪽이 비어 있는 시험 사진','화면 왼쪽에 흔들린 소매와 아래쪽에 검은 끈을 묶은 운동화가 걸렸다.'],
   D19:['도하의 눈만 화면 아래에 걸리고 뒤로 세 사람이 얼굴을 내밀었다.'],
   J16:['준희 옆에서 만두 두 개를 덜어 간 도하'],
   J17:['냉장고 선반에 준희 이름을 붙인 간식 세 봉지'],
@@ -72,7 +69,6 @@ export const personalPhotos:Record<string,string[]> = {
   S17:['승재가 찍은 노을 진 골목의 태건','같은 골목에서 태건이 찍어 준 승재'],
   S50:['준희가 포착한 승재의 웃음. 오른쪽 눈이 먼저 감겼다.'],
   S53:['보랏빛 객석을 배경으로 도하가 찍어 준 승재'],
-  T25:['태건이 뻗은 팔을 아래에서 받쳐 주는 준희의 손'],
   T26:['야외 무대에서 모자 챙을 들어 올린 태건'],
   D15:['도하 얼굴 너머 파란 수국에 초점이 맞은 사진'],
   D16:['의자에 웅크리고 과자 봉지를 뜯으며 웃는 도하'],
@@ -93,9 +89,7 @@ export const personalPhotos:Record<string,string[]> = {
 // The original and Junhee’s later quote show the same pair in the same order.
 personalPhotos.recordShop=personalPhotos.J32!;
 
-// Reuse the timer test frame in the follow-up only. The original cannot reveal the result.
 export function personalFrame(id:string,index:number){
-  if(id==='S52'&&index===0)return 'S51-1';
   return (id==='recordShop'?'J32':id)+'-'+(index+1);
 }
 

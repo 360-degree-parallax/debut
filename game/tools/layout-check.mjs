@@ -61,7 +61,7 @@ if (process.env.CI && !process.env.LAYOUT_SIZE) {
 }
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-menu, .hm-menu-list button, .hm-res, .hm-hero, .hm-sechead button, .arc-go, .arc-note, .arc-card, .arc-way, button.arc-chip, .evs-primary, .evs-secondary';
+const STRICT = '.music-credits a, .nb-detail > details > summary, button.wkv-mission, .tr-plan .fc-tag, .mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-menu, .hm-menu-list button, .hm-res, .hm-hero, .hm-sechead button, .arc-go, .arc-note, .arc-card, .arc-way, button.arc-chip, .evs-primary, .evs-secondary';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -1384,6 +1384,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
+  // 접힌 상태에서는 링크의 실제 크기를 검사할 수 없다. 외부 링크는 열지 않는다.
+  const credits = page.locator('.st-credits .music-credits');
+  await credits.locator('summary').click();
+  await inView('CC0 라이선스', '.st-credits .music-credits a');
+  await rec('음악 제작진과 라이선스');
+  await credits.locator('summary').click();
   await page.locator('.st-saves').click(); // DEC-223: 저장은 저장 화면 하나로
   await rec('저장 화면');
   await page.locator('.dk-file').click();
@@ -1569,7 +1575,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await logBox.locator('button', { hasText: '기록 지우기' }).click();
     await page.waitForTimeout(60);
     await rec(await logBox.locator('.sv-confirm').count() ? '나 플레이 기록(지우기 확인)' : '나 플레이 기록(확인 안 열림)');
-    await logBox.locator('.sv-confirm button', { hasText: '그만두기' }).click();
+    await logBox.locator('.sv-confirm button', { hasText: '취소' }).click();
     await logBox.locator('.theme-seg button', { hasText: '끔' }).click();
     await logBox.locator('.theme-seg button', { hasText: '켬' }).click();
   }

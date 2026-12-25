@@ -6,7 +6,7 @@ import { R } from '../game';
 import { won } from '../core/ledger';
 import rules from '../../config/rules.json';
 import { outcomes, ranks } from './OfficeDesk';
-import { useBox } from './ManagerSky';
+import { NightSky, pixelStar, useBox } from './ManagerSky';
 import { TEAM, fill, type TeamNav } from './team-view';
 import { portraitUrl } from './Face';
 import './manager-sky.css';
@@ -44,12 +44,12 @@ export function ManagerCard({ s, run, nav }: { s: GameState; run: (f: (x: GameSt
   const at = RANKS.indexOf(c.rank);
   const bw = Math.min(X(224), Y(318) / 1.42);
   return <div class="sk sk-full" data-manager="card"><div class="sk-stage" ref={ref}>
-    <div class="sk-idbg" aria-hidden="true" />
+    <NightSky at="25% 50%" />
     <header class="sk-head" style={{ left: X(72) + 'px' }}>
       <button class="sk-back" aria-label={TEAM.common.back} onClick={nav.back}><span aria-hidden="true">‹</span><b>{T.title}</b></button>
     </header>
     <div class="sk-badge" style={{ left: X(92) + 'px', top: Y(84) + 'px', width: bw + 'px', height: bw * 1.42 + 'px' }}>
-      <img alt="" src={portraitUrl('art/manager-id.png')} /><i />
+      <img alt="" src={portraitUrl('art/manager-id.png')} />
       <div><b>{name}</b><span>{ranks[c.rank]}</span></div>
     </div>
     <div class="sk-id" style={{ left: X(380) + 'px', width: X(921) - X(380) + 'px', top: Y(68) + 'px' }}>
@@ -57,7 +57,7 @@ export function ManagerCard({ s, run, nav }: { s: GameState; run: (f: (x: GameSt
       <p>{fill(T.pay, { target: won(c.salary), n: s.day + 1 })}</p>
       <p class="sk-extra">{fill(T.extra, { target: won(c.salary * 12), name: PULL[influenceBand(view)]! })}</p>
       <ol class="sk-ladder">{RANKS.map((r, i) => <li key={r} class={i < at ? 'done' : i === at ? 'on' : i === at + 1 ? 'next' : 'later'}>
-        <i aria-hidden="true" /><b>{ranks[r]}</b><small>{i === at ? T.current : fill(T.salary, { target: won(rules.managerCareer.salary.value[r]) })}</small></li>)}</ol>
+        <svg viewBox="0 0 28 28" aria-hidden="true">{i === at ? <path class="sk-on" d={pixelStar(14, 14, 13)} /> : <rect class="sk-off" x="9" y="9" width="10" height="10" />}</svg><b>{ranks[r]}</b><small>{i === at ? T.current : fill(T.salary, { target: won(rules.managerCareer.salary.value[r]) })}</small></li>)}</ol>
       {review && !review.promoted
         ? <button class="sk-accept" data-promote disabled={!next.ok} onClick={() => run((x) => tell(promote(x) ? T.accepted : T.recheck))}>{fill(T.accept, { name: ranks[review.to] })}</button>
         : review?.promoted && canNegotiate(s)
