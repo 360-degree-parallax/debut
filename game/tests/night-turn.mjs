@@ -44,7 +44,7 @@ try {
       const finish = async () => {
         await p.goto(url, { timeout: 120000 });
         const go = p.locator('.df-go:visible').first();
-        await go.waitFor({ timeout: 60000 }).catch(async (e) => { await p.screenshot({ path: '/tmp/claude-0/s/046933726883/scratchpad/vnpix/move/fail.png' }); console.log(await p.evaluate(() => document.body.innerText.slice(0, 600) + ' || ' + [...document.querySelectorAll('button')].map((b) => b.className + ':' + b.textContent).join(' / ').slice(0, 1500))); throw e; });
+        await go.waitFor({ timeout: 60000 });
         await p.waitForTimeout(800);
         await go.click();
         const more = p.locator('.sheet button:visible, [role="dialog"] button:visible', { hasText: /마치기|퇴근|넘기기/ }).first();
