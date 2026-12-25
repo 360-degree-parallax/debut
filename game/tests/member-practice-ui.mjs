@@ -92,7 +92,7 @@ try {
     assert.equal((await state()).memberPractice.offer.choice, undefined, at);
     // 혼자 다듬기를 넣으면 줄이 사라짐
     await line.locator('[data-way=solo]').click();
-    await g.locator('.wl-pick.is-mode0').waitFor();
+    await g.locator('.wl-pick.is-mode0 .wl-tag').first().waitFor(); // .wl-pick 자체는 자리만 잡는 높이 0 상자
     await g.locator('.wkd-put .wb-cta').click();
     await week.waitFor();
     assert.equal(await line.count(), 0, at + ' 넣은 뒤에는 숨음');
