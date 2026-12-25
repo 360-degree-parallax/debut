@@ -1863,8 +1863,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.act-head .act-sched').count() ? '활동 하루' : '활동 하루(일정 없음)');
   await dev(page, '활동 한 주 넘기기'); await closeLife();
   await rec(await page.locator('.sd-draw, .sd-win, .sd-lose').count() ? '순위 발표' : '순위 발표(안 열림)');
-  if (await page.locator('.sd-draw').count()) { await page.locator('.sd-draw').click(); await page.locator('.sd-draw').click(); await rec('순위 발표 결과'); }
-  if (await page.locator('.sd-win, .sd-lose').count()) await page.locator('.sd-win .sd-skip, .sd-lose .sd-go').click();
+  if (await page.locator('.sd-draw').count()) { await page.locator('.sd-draw').click(); await page.locator('.sd-draw').click(); if (await page.locator('.sd-win').count()) await page.locator('.sd-win-go:focus').waitFor(); await rec('순위 발표 결과'); }
+  if (await page.locator('.sd-win, .sd-lose').count()) await page.locator('.sd-win .sd-win-close, .sd-lose .sd-go').click();
   await dev(page, '활동 끝까지(결산)'); await closeLife();
   // DEC-221: 월말을 지나며 회사 제안(살림 · 투자 · 이사)이 뜨면 모든 창보다 앞 → 고르고 도장이 끝나 닫히길 기다림
   if (await page.locator('.modal .co-scene').count()) {
