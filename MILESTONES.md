@@ -382,6 +382,8 @@
 
 ## M3 · 월말 보고 → 평가 → 데뷔
 
+> 2026-12-25 · Codex · [첫 4주 C · 금요일 사진·첫 월말 연출과 공개 반응](09-handoff/seen-moments-v2/C-stage.md) 구현 인계 초안. 게임 변경과 실기 검수 없이 제작 집계 및 플레이 판정 유지. 다음 검수는 첫 평가와 공개 범위.
+
 **평가 결과를 보고 다음 주에 바꿀 행동을 알 수 있는가?**  
 [기획](PROJECT.md#area-1) · [경제](PROJECT.md#area-2) · [UX](PROJECT.md#area-6) · [BX](PROJECT.md#area-7) · [엔진](PROJECT.md#area-10)
 
