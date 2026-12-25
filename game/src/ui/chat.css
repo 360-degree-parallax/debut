@@ -118,7 +118,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-date { align-self: center; margin: 6px 0 2px; }
 .chat-date span { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--t-surface-2); color: var(--t-text-2); font-family: var(--font-num); font-size: var(--fs-2xs); letter-spacing: var(--ls-label); }
 .bub.me .txt { background: var(--t-accent); color: var(--t-accent-ink); border: 0; }
-.brow > .t, .bub .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); }
+.brow > .t, .bub .t { font-family: var(--font-num); font-size: 13.4px; color: var(--t-muted); }
 .chat-wait { flex: none; margin: 0; padding: 6px 2px 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); }
 .chat-wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--t-accent); animation: chat-wait 1.2s ease-in-out infinite; }
 @keyframes chat-wait { 50% { opacity: .25; } }

@@ -52,6 +52,21 @@ describe('금요일 후보',()=>{
     expect(list.map(p=>[p.day,p.key])).toEqual([[16,'t02.timer'],[17,'solo']]);
     expect(defaultShot(list)).toBe(16);
   });
+  it('오전 · 오후에 다른 사람을 보고 와도 하루에 한 장이라, 고른 사진이 그대로 남는다(DEC-338)',()=>{
+    const s=friday([]),put=(day:number,half:string,ids:string[],who=ids,task='train_solo')=>s.visits!.push({day,half,place:'practice',ids,who,task,source:'chosen',focus:'rap',done:true} as never);
+    put(14,'am',['T02']);put(14,'pm',['T01']);         // 둘 다 처음 → 나중에 본 사람
+    put(15,'am',['T03']);put(15,'pm',['T01']);         // 덜 찍힌 사람
+    put(16,'am',['T20']);put(16,'pm',['T02','T20']);   // 직접 본 장면이 먼저
+    shot(s,'t02.timer',16,'T02','T20');
+    put(17,'am',ALL,['T01','T03'],'practice_group');put(17,'pm',ALL,['T02','T20'],'practice_group'); // 넷이 함께한 날은 넷의 사진
+    const list=weekShots(s,R);
+    expect(list.map(p=>[p.day,p.key,p.who])).toEqual([[14,'solo','T01'],[15,'solo','T03'],[16,'t02.timer','T02'],[17,'team',undefined]]);
+    expect(new Set(list.map(p=>p.day)).size).toBe(list.length);
+    startBye(s,R);
+    while(byeScenes(s.fridayBye!)[s.fridayBye!.at]?.kind!=='album')advanceBye(s,s.fridayBye!.at);
+    pickShot(s,15);expect(keptShot(s.fridayBye!)?.who).toBe('T03');
+    advanceBye(s,s.fridayBye!.at);expect(s.seen!.album!.map(p=>[p.day,p.who])).toEqual([[15,'T03']]);
+  });
   it('첫 주 · 다섯째 주부터 · 데뷔 뒤에는 묻지 않는다',()=>{
     for(const day of [4,32])expect(weekShots(game(day,[[day,['T01']],[day-1,['T02']]]),R)).toEqual([]);
     const s=game(18,[[14,['T01']]]);s.company.debutDay=10;expect(weekShots(s,R)).toEqual([]);

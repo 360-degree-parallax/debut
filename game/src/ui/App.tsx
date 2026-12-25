@@ -17,6 +17,7 @@ import {GradFinale,YearFinale} from './Finale';
 import {gradStep} from '../core/finale';
 import { ringing, liveCall } from '../core/chat';
 import { useNavigation } from './navigation';
+import { calOf, weekday } from '../core/calendar';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {currentRepair} from '../core/fandom-repair';
 import {FandomRepair} from './FandomRepair';
@@ -51,7 +52,7 @@ import { SKILL_NAME, needText, skillLevel } from '../core/manager';
 import { type GameState, type Incident, type Message, type ResultCard } from '../core/model';
 import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
-import { act, enterMain, newStoryGame, newTestGame, R } from '../game';
+import { act, enterMain, newStoryGame, newTestGame, R, F } from '../game';
 import {beforeReply,dueLink} from '../core/link-follow';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError, openEval } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
@@ -168,9 +169,9 @@ import { OFFICE_BG, PRACTICE_BG } from './new-art';
 /** 개발 전용 `?freeze`: 시계를 멈춤(화면 검사용). 직접 `window.__debutClock.step(분)`으로만 흘림. 배포판엔 없음. */
 const FREEZE = import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('freeze');
 const DEV = import.meta.env.MODE !== 'release' && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev');
-const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const WEEK = ['월', '화', '수', '목', '금', '토', '일'];
 
-export const fmtDay = (d: number) => `DAY ${d + 1} (${WEEK[(d + 4) % 7]})`;
+export const fmtDay = (s: GameState, d: number) => `DAY ${d + 1} (${WEEK[weekday(d, calOf(s, F))]})`;
 export { fmtMan } from './num';
 /** 움직임 줄이기 설정이면 연출 없이 바로. */
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -719,7 +720,7 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
   const hint=inc && selected ? pressHint(s,inc.id,R) : null;
   return (
     <>
-      <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} <Clock min={m.minute} /></span></div>
+      <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(s, m.day)} <Clock min={m.minute} /></span></div>
       <div class="bubble">{m.text}</div>
       {(mm.record || mm.answer || mm.src) && (
         <div class="rel">
@@ -728,7 +729,7 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           {mm.answer === 'need' && <span class="chip need">답 필요</span>}
           {mm.answer === 'done' && <span class="chip">답함</span>}
           {mm.answer === 'expired' && <span class="chip">시한 지남</span>}
-          {mm.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
+          {mm.deadline !== null && <span class="chip">기한 {fmtDay(s, Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
         </div>
       )}
       {inc && incidentDef(inc.id)?.channel === 'system' ? <>

@@ -54,7 +54,9 @@ import { FirstPanel, type Flight } from './FirstPanel';
 import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
-import { act, R } from '../game';
+import { act, F, R } from '../game';
+import { answerEve, eveView } from '../core/evening';
+import { signed as signedWon } from '../core/settle-fmt';
 import { memberColor } from './vn-logic';
 import { PixelIcon, PxFace } from './pixel';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
@@ -149,7 +151,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   if(introEl)return introEl;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink active={active} session={fan} run={run} page={fan.chosen.length} back={leave}/>;
-  if (room === INVITE_ROOM) return <InviteTalk s={s} run={run} back={leave} />;
+  if (room === INVITE_ROOM) return <InviteTalk key={s.day} s={s} run={run} back={leave} />; // 방을 안 닫고 지난 주의 대화가 남지 않게 날마다 새로
   if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} active={active} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} openAlbum={() => setAlbum({ who: room })} album={album?.who === room} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
   if (album) return (
     <section class="phone pane pane-chat chat lkx lkx-album" data-lk-section="gallery">
@@ -415,10 +417,22 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
   };
   const opts = waiting && !typing ? threadOptions(s, waiting) : [];
+  // DEC-338 밤에 온 물음: 답은 그 사람의 이 방에서 한다. 답하면 말풍선으로 남고, 바뀐 내일이 한 줄 붙는다
+  const eve = s.phase === 'night' && s.studio?.eve?.who === room && !waiting && !plan && !incs.length && !personal ? eveView(s, R, F) : null;
+  const asked = eve?.place === 'link' && eve.pick === undefined && eve.options.length > 0 && threads.some((t) => t.id === s.studio?.eve?.chat) ? eve : null;
+  const answerAsked = (option: string) => {
+    const t = threads.find((x) => x.id === s.studio?.eve?.chat)!, before = t.lines.length;
+    play('send');
+    run((x) => { answerEve(x, R, F, option); });
+    const after = s.chat?.threads.find((x) => x.id === t.id), added = after ? heldLines(after.lines, before) : 0;
+    if (added) setTyping({ id: t.id, hide: added, answer: true });
+    setTypeKey(after && after.lines.length > before && typingOn() ? `${t.id}#${before}` : null);
+  };
   // 답장 칩: 누르면 초안만 바뀜. 보내기는 따로(한 번만). 효과는 기존 선택 id에만 연결.
   const choices: Choice[] = [];
   if (!seq.more && !inTicket && !talk) {
-    if(room==='T02'&&!personal&&!typing&&!waiting&&!plan&&!incs.length){
+    if (asked && !typing) for (const o of asked.options) choices.push({ key: `eve:${o.act || 'none'}`, label: o.label, note: o.cost ? signedWon(-o.cost) : undefined, run: () => answerAsked(o.act) });
+    if(room==='T02'&&!asked&&!personal&&!typing&&!waiting&&!plan&&!incs.length){
       for(const o of taegunOptions(s,R))choices.push({key:'w09:'+o.id,label:o.label,run:()=>{play('send');mark(x=>{answerTaegun(x,R,o.id)});}});
     }
     if (personal && !typing && !waiting && !plan && !incs.length) personalOptions[personal]?.forEach(([line], i) => choices.push({ key: `p:${i}`, label: line, run: () => { play('send'); mark(x => { personalReply(x, personal, i); }); } }));
@@ -544,7 +558,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
-      {!seq.more&&(personal||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':'태건의 질문 · 다음 주 촬영 전까지 답장'}>
+      {!seq.more&&(personal||asked||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':asked?undefined:'태건의 질문 · 다음 주 촬영 전까지 답장'}>
         {choices.map(c=><ChipBtn key={c.key} c={c} pick={pick}/>)}
       </Answers>}
       {!seq.more&&plan&&!typing&&<div class="chat-opts">

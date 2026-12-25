@@ -12,7 +12,7 @@ import type { AlumniState } from './alumni';
 import type { FollowState } from './followup';
 import type { SeungjaeState } from './seungjae';
 
-export const SAVE_VERSION = 36; // 36: 멤버가 고른 연습(GameState.memberPractice, 선택 칸 — 35판은 save.ts에서 번호만 올려 이어 씀). // 35: 첫 네 주 직접 본 장면 · LINK 약속(GameState.seen, DEC-341, 선택 칸). // 34: 아침 세부(StudioState.detail · TaskOrder.share) · 회사가 잡은 칸(Job.company) · 매니저가 간 곳(GameState.visits), 모두 선택 칸(DEC-319 · 345, 33판은 save.ts에서 번호만 올려 이어 씀). // 33: 회사 거래를 4주(달)마다 닫아 저장(cashMonths · cashLabels · cashFrom, DEC-239, save.ts 32 → 33에서 남은 cashHistory의 지난 달을 닫음). // 32: 금요일 퇴근길(GameState.fridayBye, DEC-226, 선택 칸). // 31: 팀 기록 포스터(DEC-225, 사진첩 poster:*). 옛 저장에서 이미 넘은 단계는 창 없이 받은 것으로. // 30: 첫 주 배우기(GameState.lights, DEC-214) · 전화 답 카드(DEC-216), 모두 선택 칸(29판은 save.ts에서 번호만 올려 이어 씀). // 29: 받은 곳에서 끝냄(Incident.card · answeredAt, 결과 창 · 오늘의 정산 없앰, DEC-213, 저장 호환은 배포 전까지 풀어 둠). // 28: 둘이 연습 호흡(GameState.duoSync, DEC-210, 선택 칸). // 27: 월말 평가 화면 기록(EvalScene.month, DEC-205, 선택 칸). // 26: 하루 화면 상태 · 주말 방(GameState.dayFlow · weekendRoom, DEC-197 · 203, 저장 호환은 배포 전까지 풀어 둠). // 25: 음악방송 날 화면 상태 · 엔딩 기록 · 순위 점수(ActivityState.today · endings · WeekRank, DEC-204, 저장 호환은 배포 전까지 풀어 둠). // 24: 주말 첫 답과 재회 기록. // 23: 생활·방송국 장면과 공개 방송 기록.  22: 인기 눈금 제안 기록(HandState.milestones · HandCard.milestone, DEC-196) · 숏폼 촬영 표시(TaskOrder.shortform). // 21: LINK 생활 대화 · 공유와 반응. // 20: 확인 전 결과 창 · 주말 장면(pendingResult · pendingFees · pendingScene, 저장 호환은 배포 전까지 풀어 둠). 19: 실력 표시 기록 10,000점 환산. // 18: 공백기 주간 화면(GameState.week) 삭제 — 공백기도 하루 모드 주간표로 돈다(PR #237, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
+export const SAVE_VERSION = 37; // 37: 월요일 목표 카드(MissionWeek.cards) · 저녁 반응(StudioState.eve · wish · note) · 주간 결과(GameState.goalLog), 모두 선택 칸(DEC-338, 36판은 save.ts에서 번호만 올려 이어 씀). // 36: 멤버가 고른 연습(GameState.memberPractice, 선택 칸 — 35판은 save.ts에서 번호만 올려 이어 씀). // 35: 첫 네 주 직접 본 장면 · LINK 약속(GameState.seen, DEC-341, 선택 칸). // 34: 아침 세부(StudioState.detail · TaskOrder.share) · 회사가 잡은 칸(Job.company) · 매니저가 간 곳(GameState.visits), 모두 선택 칸(DEC-319 · 345, 33판은 save.ts에서 번호만 올려 이어 씀). // 33: 회사 거래를 4주(달)마다 닫아 저장(cashMonths · cashLabels · cashFrom, DEC-239, save.ts 32 → 33에서 남은 cashHistory의 지난 달을 닫음). // 32: 금요일 퇴근길(GameState.fridayBye, DEC-226, 선택 칸). // 31: 팀 기록 포스터(DEC-225, 사진첩 poster:*). 옛 저장에서 이미 넘은 단계는 창 없이 받은 것으로. // 30: 첫 주 배우기(GameState.lights, DEC-214) · 전화 답 카드(DEC-216), 모두 선택 칸(29판은 save.ts에서 번호만 올려 이어 씀). // 29: 받은 곳에서 끝냄(Incident.card · answeredAt, 결과 창 · 오늘의 정산 없앰, DEC-213, 저장 호환은 배포 전까지 풀어 둠). // 28: 둘이 연습 호흡(GameState.duoSync, DEC-210, 선택 칸). // 27: 월말 평가 화면 기록(EvalScene.month, DEC-205, 선택 칸). // 26: 하루 화면 상태 · 주말 방(GameState.dayFlow · weekendRoom, DEC-197 · 203, 저장 호환은 배포 전까지 풀어 둠). // 25: 음악방송 날 화면 상태 · 엔딩 기록 · 순위 점수(ActivityState.today · endings · WeekRank, DEC-204, 저장 호환은 배포 전까지 풀어 둠). // 24: 주말 첫 답과 재회 기록. // 23: 생활·방송국 장면과 공개 방송 기록.  22: 인기 눈금 제안 기록(HandState.milestones · HandCard.milestone, DEC-196) · 숏폼 촬영 표시(TaskOrder.shortform). // 21: LINK 생활 대화 · 공유와 반응. // 20: 확인 전 결과 창 · 주말 장면(pendingResult · pendingFees · pendingScene, 저장 호환은 배포 전까지 풀어 둠). 19: 실력 표시 기록 10,000점 환산. // 18: 공백기 주간 화면(GameState.week) 삭제 — 공백기도 하루 모드 주간표로 돈다(PR #237, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 17: 매니저 기력 폐지로 효과가 없어진 공백기 휴식 · 가족 행동, 스태프 채용, 업무 맡기기 삭제(2026-12-17, save.ts 16 → 17에서 옛 값 버림). 16: 주간 일정 A+B — 개인 연습 종목(GameState.practiceFocus) · 평일 자동 진행 기록(StudioState.runLog)(저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 15: 매니저 개인 기력 필드 제거(2026-12-17 사용자 확정, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 14: 후속 과제 엔진 선택 칸(앨범 프로듀싱 · 티저 · 앨범 컬렉션 · 콘서트 · 의상 · 개인 활동 · 매니저 커리어 · 시설, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 13: LINK 사진첩(GameState.gallery: 최초 획득 시점 · 하트, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 12: 쓸 곳 알림 기록(SignpostState.rich · spendDay, DEC-165 A3, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 11: 경계 상승 날(MgrRel.guardUpDay, DEC-164, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 10: 10: POST 제안 기록(GameState.post, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 9: 예약 공식 글 반응 보류 · 글 주인(FeedPost.sigId · lineIds · rx, FeedSignal.subjects, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 8: 프로필 기록 · 관계 단계(ChatProfile.history · stage, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 7: 톡 보상 · 관계 세 값 공개(DEC-138, GameState.talk · ChatLine kind result, 저장 호환은 배포 전까지 풀어 둠 — 옛 판 변환 없음). 6: LINK 채팅 선연락(DEC-084 · 086 · 088, GameState.chat). 3: 실력 7축(DEC-074). 4: 월말 노트북 + 창업 시작 흐름(DEC-076 · 077). 5: 데뷔조 셀렉(DEC-081, 끝의 데뷔조 고르기 없앰). 옛 판은 변환해서 이어 씀(save.ts)
 
 // 실력 7축(DEC-074): 본업 보컬 · 댄스 · 래핑 / 현장력 장악 · 예능 / 스타성 매혹 · 소통
 export type SkillId = 'vocal' | 'dance' | 'rap' | 'stage' | 'variety' | 'allure' | 'comm';
@@ -271,6 +271,8 @@ export interface BookState {
 }
 
 export interface GameState {
+  /** F0~F5 팬 관찰 기록(선택 칸, 없으면 빈 기록). core/fan-watch.ts */
+  fanWatch?: FanWatch;
   afterBroadcast?: import('./after-broadcast').AfterBroadcast;
   weekendStories?: Record<string,{choice:0|1;day:number;again?:number}>;
   pendingScene?: { stage?:'intro'|'response'|'again'; kind: 'weekend'; id: string; day: number; hint: string; result: string };
@@ -381,6 +383,8 @@ export interface GameState {
   visits?: import('./morning-detail').Visit[];
   /** 첫 네 주 직접 본 장면 · LINK 방문 약속(DEC-341, core/seen.ts). 옛 저장에는 없고 지난 날을 소급하지 않음 */
   seen?: import('./seen').SeenState;
+  /** 주간 목표 결과(금요일에 한 번, week-theme.ts, DEC-338) */
+  goalLog?: import('./week-theme').GoalLog[];
   /** 끝낸 연습 기록과 멤버가 고른 연습(T1, member-practice.ts) */
   memberPractice?: import('./member-practice').MemberPractice;
   /** DEC-210 짝별 호흡(공개 값, 키 = pairKey). 숨김 콤비와 다른 값 */
@@ -757,7 +761,27 @@ export interface FeedPost {
   quote?: string;
   /** 예약한 공식 글의 반응 계획. pending이 참인 동안은 공개 전이라 신호 · BUZZ · 여론 · 좋아요가 없다(feedRelease가 한 번만 풀음). */
   rx?: { pending: boolean; kind: string; who: string[]; mult: number; subjects: PostSubjects };
+  /** F0 팬 관찰: 이 공식 글이 담은 합동 영상 원본(촬영 영수증)과 버전. notes = lines와 같은 순서의 관찰 정보(공개할 때 채움) */
+  film?: { src: string; day: number; seg: string; ver: FilmVer; notes?: (FanNote | null)[] };
 }
+export type FilmVer = 'full' | 'close';
+export type FanReason = 'visual' | 'skill' | 'growth' | 'character' | 'relation' | 'talk' | 'create' | 'group';
+export type FanTarget = { kind: 'member' | 'pair' | 'group' | 'unknown'; id: string };
+export type FanObsKind = 'question' | 'positive' | 'critic' | 'correction';
+/** 댓글 한 줄의 뜻: 관찰(target) 또는 이름을 알려 주는 답글(names · of = 물은 계정) */
+export interface FanNote { fan: string; target?: FanTarget; reason?: FanReason; sub?: FanReason; act?: string; kind?: FanObsKind; from?: string; to?: string; names?: string; of?: string }
+/** 화면에 실제로 보인 반응 한 건. 피드에서 글이 밀려나도 남는다 */
+export interface FanObs {
+  id: string; src: string; seg: string; ver: FilmVer; post: string; line: number;
+  /** null = 익명(계정 수에 넣지 않음) */
+  account: string | null;
+  target: FanTarget; reason: FanReason; sub?: FanReason; act: string; kind: FanObsKind; from?: string; to?: string; text: string; at: number;
+  /** 대상이 나중에 특정된 시각(정정). 두 건으로 세지 않는다 */
+  fixedAt?: number;
+}
+export interface FanSource { id: string; day: number; seg: string; posts: { id: string; ver: FilmVer; at: number }[]; gone?: 'private' | 'deleted' }
+export interface FanAnswer { sig: string; week: number; answer: 'front' | 'swap' | 'keep'; pair: string; sources: string[] }
+export interface FanWatch { sources: FanSource[]; obs: FanObs[]; /** 이미 처리한 댓글 줄(글 id:줄) */ done: string[]; answers: FanAnswer[] }
 /** 글이 가리키는 사람: 사진 속 · 걱정 댓글이 지목한 · 쓴 사람을 따로 둠. 단체 사진이면 scope 'group'(지친 한 명이 단체를 대신하지 않음). */
 export interface PostSubjects { photo: string[]; pointed: string[]; author: string | null; scope: 'member' | 'group' }
 export interface BuzzPost { read?: boolean; template?: string; excerpt?: string[]; id: string; at: number; tag: BuzzTag; title: string; up: number; signal: string | null }

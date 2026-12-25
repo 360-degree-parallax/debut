@@ -5,7 +5,7 @@ import type {GameState} from './model';
 import {absNow,chatOpen,ensureChat,isClosed,linkOpen,roomTail} from './chat';
 import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import {draft} from './studio';
-import {roomsOf,visitOn,visitRooms,type Room,type Visit} from './morning-detail';
+import {roomsOf,visitsOn,visitRooms,type Room,type Visit} from './morning-detail';
 import {fillSeen,freshSeen,isSeenThread,JUNHEE,SEEN,SHOOT,TEAM,TEAMWORK,WEEK_LIMIT,weekOf,type SeenState,type SeenStory} from './seen';
 import {peopleIn,photos,showsFour} from './album';
 import {tutPick} from './tutscene';
@@ -33,14 +33,16 @@ export function sceneWith(v:Visit|undefined,id:string):string{
 const nextFits=(id:string,st:SeenStory,with_:string)=>!(id==='T02'&&st.pick===1||id===JUNHEE&&st.pick===1&&st.with)||st.with===with_;
 
 interface Found{member:string;step:'start'|'next';with:string}
-function candidates(s:GameState,z:SeenState,v:Visit|undefined):Found[]{
+/** 오전 · 오후에 간 곳 가운데 이 멤버의 장면이 되는 곳에 함께 있던 사람 */
+const sceneAmong=(vs:readonly Visit[],id:string)=>vs.map(v=>sceneWith(v,id)).find(Boolean)??'';
+function candidates(s:GameState,z:SeenState,vs:readonly Visit[]):Found[]{
   const met=(id:string)=>Math.max(-1,...(s.visits??[]).filter(x=>x.done&&x.day<s.day&&x.place!=='office'&&x.ids.includes(id)).map(x=>x.day));
   const count=(id:string)=>Number(z.stories[id]?.day!==undefined)+Number(z.stories[id]?.next!==undefined);
   const order=(id:string)=>s.members.findIndex(m=>m.id===id);
   // 이미 시작한 이야기가 먼저. 약속을 놓친 준희의 「1번부터 듣자」도 시작한 이야기로 친다
   const begun=(x:Found)=>x.step==='next'||x.member===JUNHEE&&!!z.promise;
   return TEAM.flatMap((id):Found[]=>{
-    const with_=sceneWith(v,id),st=z.stories[id];
+    const with_=sceneAmong(vs,id),st=z.stories[id];
     if(!with_||st?.next!==undefined)return [];
     if(st&&(st.day!==undefined||st.pick!==undefined))return (st.day??0)<s.day&&nextFits(id,st,with_)?[{member:id,step:'next',with:with_}]:[];
     return s.day>=(st?.from??0)?[{member:id,step:'start',with:with_}]:[];
@@ -87,12 +89,12 @@ export function morningPromise(s:GameState,R:Rules):MorningPromise|null{
   return {room:i,...(rooms[i]!.focus!=='vocal'?{change:true as const}:{})};
 }
 
-function settlePromise(s:GameState,R:Rules,z:SeenState,v:Visit|undefined):void{
+function settlePromise(s:GameState,R:Rules,z:SeenState,vs:readonly Visit[]):void{
   const p=z.promise;
   if(!p||p.state!=='set'||p.day>s.day)return;
-  if(v?.done&&sceneWith(v,JUNHEE)&&p.day===s.day){p.state='kept';return}
+  if(sceneAmong(vs,JUNHEE)&&p.day===s.day){p.state='kept';return}
   const company=draft(s,R).jobs.some(j=>j.company);
-  const cut=v?.source==='chosen'&&v.place==='practice'&&v.ids.includes(JUNHEE)&&v.focus==='vocal'&&!v.done; // 갔지만 그 연습이 열리지 않음
+  const cut=vs.some(v=>v.source==='chosen'&&v.place==='practice'&&v.ids.includes(JUNHEE)&&v.focus==='vocal'&&!v.done); // 갔지만 그 연습이 열리지 않음
   if(!company&&!cut){p.state='other';return}
   // 회사 일정 · 필수 사건: 같은 주에 한 번만 옮긴다. 없으면 파일로 받는다
   if(!p.moved)for(let day=s.day+1;day%7>0&&day%7<=4;day++){
@@ -112,9 +114,10 @@ function send(s:GameState,z:SeenState,key:string,who:string):void{
 }
 const canSend=(s:GameState,R:Rules,key:string)=>chatOpen(s,R)&&linkOpen(s,R)&&!isClosed(s,SEEN.links[key]!.room)&&s.seen?.links[key]===undefined;
 /** 가지 않은 방의 소식. 이야기가 시작된 사람 것만 보내 먼저 본 장면과 어긋나지 않게 한다 */
-function missedRoom(s:GameState,R:Rules,z:SeenState,v:Visit|undefined):{key:string;with:string}|undefined{
-  if(v?.source!=='chosen'||v.place!=='practice'||v.ids.length!==2||!v.done)return;
-  const room=roomsOf(s,draft(s,R),R).find(r=>!r.ids.some(x=>v.ids.includes(x)));
+function missedRoom(s:GameState,R:Rules,z:SeenState,vs:readonly Visit[]):{key:string;with:string}|undefined{
+  const went=vs.filter(v=>v.source==='chosen'&&v.place==='practice'&&v.ids.length===2&&v.done);
+  if(!went.length)return;
+  const room=roomsOf(s,draft(s,R),R).find(r=>!went.some(v=>r.ids.some(x=>v.ids.includes(x))));
   if(!room)return;
   const has=(id:string)=>room.ids.includes(id),mate=(id:string)=>room.ids.find(x=>x!==id)!;
   const list:{key:string;with:string;member:string}[]=[];
@@ -175,7 +178,7 @@ export function seenNight(s:GameState,R:Rules):void{
     if(wait)(s.seen??=freshSeen()).hold=s.day;
     return;
   }
-  const z=(s.seen??=freshSeen()),v=visitOn(s,s.day);
+  const z=(s.seen??=freshSeen()),v=visitsOn(s,s.day);
   delete z.hold; // 여기부터는 실제로 온 연락만 센다
   z.judged=s.day;
   const was=z.promise?.state;

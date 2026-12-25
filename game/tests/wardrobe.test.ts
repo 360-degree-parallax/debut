@@ -158,16 +158,17 @@ it('상반신을 고르는 곳에서 표정까지 같은 옷, 없는 표정은 A
   const s = dressed();
   wearFrom(s);
   const plain = lineBust('T01', 'smile')!.src;
-  expect(plain).toBe('roster/pixel/vn-v21/sj-A1.webp');
+  expect(plain).toBe('roster/pixel/member/T01-base-A0.webp');
   putOn(s, 'T01', 'home');
   expect(lineBust('T01', 'smile')!.src).toBe('roster/pixel/vn-wear/T01-home-A1.webp');
   expect(bustArt('T01')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
   expect(standArt('T01')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
   expect(vnBust('T01')!.src).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
-  expect(dress('roster/pixel/vn-v21/sj-C3.webp')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
-  expect(outfitArt('T01', 'home', 'A0', () => false)).toBe('roster/pixel/vn-v21/sj-A0.webp');
+  expect(dress('roster/pixel/member/T01-base-C3.webp')).toBe('roster/pixel/vn-wear/T01-home-A0.webp');
+  expect(outfitArt('T01', 'home', 'A0', () => false)).toBe('roster/pixel/member/T01-base-A0.webp');
   expect(bustArt('T02')).toBe('roster/pixel/vn-1221/T02.png');
-  expect(dress('roster/pixel/vn-v21/ceo-A0.webp')).toBe('roster/pixel/vn-v21/ceo-A0.webp');
+  expect(dress('roster/pixel/npc/ceo-half.webp')).toBe('roster/pixel/npc/ceo-half.webp');
+  expect(lineBust('ceo', 'smile')!.src).toBe('roster/pixel/npc/ceo-half.webp');
   for (const scene of wardrobe.fixed) {
     expect(bustArt('T01', scene), scene).toBe('roster/pixel/vn-1221/T01.png');
     expect(lineBust('T01', 'smile', scene)!.src, scene).toBe(plain);

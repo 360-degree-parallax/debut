@@ -203,6 +203,8 @@ async function closePlace(page) {
     return true;
   }
   if (await click('[data-inc-place] .inc-close')) return true;
+  // 톡 답은 뜬 지 0.4초가 지나야 받음(앞 화면을 두 번 눌러도 답으로 안 들어가게, incident-place.tsx)
+  if (await page.locator('[data-inc-place] .chat-opt.opt').count()) await page.waitForTimeout(450);
   if (await click('[data-inc-place] :is(.opt, .chat-opt, .pu-choice):not([disabled])', true)) { await click('[data-inc-place] .pu-confirm'); return true; }
   // 답한 뒤: 현장 장면은 화면을 눌러 넘기고, 기사는 뒤로
   // 급한 기사는 PULSE로 옮겨 가므로, 나온 뒤 HOME으로 돌아가야 하루 화면을 볼 수 있음

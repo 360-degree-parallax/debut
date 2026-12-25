@@ -2,6 +2,7 @@
 // 판단은 core/first-week-lights.ts. 단체 사진은 금요일 퇴근길 마지막(FridayBye), 놓쳤으면 여기서 늦게 봄.
 import { useEffect, useRef } from 'preact/hooks';
 import type { GameState } from '../core/model';
+import { portraitUrl } from './Face';
 import { memberImg } from './member-art';
 import { claimLights, LIGHTS, lightsDirty, lightsView, markLitSeen, seedFirstDuo, seedDue, syncLights } from '../core/first-week-lights';
 import { R } from '../game';
@@ -55,7 +56,7 @@ export function FirstWeekLights({ s, run }: { s: GameState; run: (f: (x: GameSta
       {ORDER.map((id, i) => (
         <div key={id} class="fw1-man" data-state={state(id)} style={{ '--i': i, '--c': colors[id] }}>
           <i class="fw1-cone" aria-hidden="true" />
-          <img {...memberImg(bustArt(id), 'chest')} alt={nameOf(id)} />
+          <img {...memberImg(portraitUrl(bustArt(id)), 'chest')} alt={nameOf(id)} />
         </div>
       ))}
       <div class="fw1-floor" aria-hidden="true" />

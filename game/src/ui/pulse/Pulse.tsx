@@ -166,12 +166,11 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
               {!stream.length && readable && !intro && <li class="pu-empty">{P.empty.feed}</li>}
             </ul>
           </div>
-          {open && <aside class="pu-trends" aria-label={UI.trends}>
+          {open && trends.length > 0 && <aside class="pu-trends" aria-label={UI.trends}>
             <h3>{UI.trends}</h3>
-            <ol class="pu-tl">{Array.from({ length: 5 }, (_, i) => { const t = trends[i];
-              return <li key={t?.word ?? i}>{t ? <button onClick={() => push({ t: 'trend', word: t.word })}>
+            <ol class="pu-tl" style={{ '--rows': Math.min(5, trends.length) } as Record<string, number>}>{trends.slice(0, 5).map((t, i) => <li key={t.word}><button onClick={() => push({ t: 'trend', word: t.word })}>
                 <em>{i + 1}</em><span><b>{shortIn(t.word, s.members)}</b><small>{trendCount(t)}</small></span><FaceSlot ids={s.members.filter((m) => t.members.includes(m.name)).map((m) => m.id)} />
-              </button> : <span class="pu-tl-none" aria-hidden="true" />}</li>; })}</ol>
+              </button></li>)}</ol>
           </aside>}
         </div>
       </div>
@@ -365,6 +364,7 @@ function ArticleScreen({ s, run, id, choose, back, open, held }: { s: GameState;
       <article class="pp-news">{paper}<div class="pp-title"><h2>{a.title}</h2>
         <button class="pp-mark" aria-pressed={saved} aria-label={saved ? UI.article.saved : UI.article.save} onClick={() => run((x) => toggleSavedNews(x, id))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg></button></div>{a.body && <p>{a.body}</p>}</article>
       <IncidentCards s={s} inc={inc!} choose={choose} />
+      {inc!.status !== 'open' && <button type="button" class="px-btn-main pp-next" onClick={back}>다음</button>}
     </div> : <div class="pp-post">
       <figure class="pp-shot">{newsArt(a)}<figcaption class="pd-cap"><b>{a.byline ?? 'SCOOP'} <small class="pu-at">@{newsHandle}</small></b><span>{a.title}</span></figcaption></figure>
       <div class="pp-side">
@@ -584,7 +584,7 @@ function PostMedia({p, nav}:{p:PostView; nav:Nav}){
   // 첫 인사 게시물은 당시 네 명을 유지한다. 게시 후 구성원이 달라져도 사진은 같다.
   return <div class={'pu-debut-media '+(video?'pu-rehearsal':'pu-profiles')}
     style={video?{backgroundImage:'url('+portraitUrl('scene/portrait/practice-room.webp')+')'}:undefined}>
-    {firstProfiles.map(([id])=><img key={id} {...memberImg(portraitUrl(bustArt(id,'photo')), 'chest')} alt=""/>)}
+    {firstProfiles.map(([id])=><img key={id} {...memberImg(portraitUrl(bustArt(id,'photo')), 'chest', { aspect: .6 })} alt=""/>)}
     <span>{p.photo}</span>
   </div>;
 }
