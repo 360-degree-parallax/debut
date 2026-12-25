@@ -32,6 +32,10 @@
 .wrap.app .lkc.lkp .lkc-bf{display:block;height:100%;border-radius:0;background:var(--mc,#9b7bf0)}
 .wrap.app .lkc.lkp [data-rel=guard] .lkc-bf{background:#ffb3b3}
 .lkp-cap{position:absolute;left:69%;right:3%;bottom:17%;pointer-events:none}
+/* 이름 왼쪽에 지금 프로필 사진(DEC-356) */
+.lkp-cap{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:end;column-gap:calc(12 * var(--k))}
+.wrap.app .lkc.lkp .lkp-cap .pfp{--pfp:max(44px,calc(64 * var(--k)))!important;grid-row:1/3;align-self:center;box-shadow:0 0 0 2px #fff,0 0 16px #0d0819}
+.wrap.app .lkc.lkp .lkp-cap .pfp::after{display:none}
 .wrap.app .lkc.lkp .lkc-name{display:block;margin:0;font-size:max(19px,calc(31 * var(--k)));line-height:1.25;color:#fff}
 .wrap.app .lkc.lkp .lkc-status{margin:2px 0 0;font-size:max(13px,calc(18 * var(--k)));line-height:1.35;color:#fff;word-break:keep-all}
 .wrap.app .lkc.lkp .lkc-status.empty{color:#b9a5dd}

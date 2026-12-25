@@ -579,7 +579,6 @@ export function personalAttachments(tpl:string|undefined,from:string,text:string
     frame('S41-3','승재만 남긴 정사각형 사진'),
   ];
   if(text.startsWith('사진 · ')){
-    if(tpl==='personal:T39')return [frame('T39-1','태건 옆에서 웃다가 고개를 숙인 매니저')];
     if(tpl==='personal:D33')return [frame('D33-1','눈을 살짝 감은 도하')];
   }
   return [];
@@ -700,7 +699,7 @@ function FridayLink({session,run,page,back,active}:{active:boolean;session:objec
       {lines.slice(0,seq.count).map((l,i)=>!l.who
         ? <p key={i} class="friday-inner">{l.text}</p>
         : <div key={i} class={l.who==='manager'?'brow me':'brow them head'}>
-          {l.who!=='manager'&&<span class="bav"><Pfp link who={l.who} size={40}/></span>}
+          {l.who!=='manager'&&<span class="bav"><PxFace id={l.who}/></span>}
           <div class={l.who==='manager'?'bub me':'bub them'}>
             {l.capture&&<FridayCapture sent/>}
             <span class="txt">{l.text}</span>

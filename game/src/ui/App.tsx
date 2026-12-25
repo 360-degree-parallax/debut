@@ -91,7 +91,6 @@ import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
 import { followBadge } from './badges';
 import { useRealtimeDm, rtReturn } from './rt-store';
-import { ReturnTalk } from './ReturnTalk';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
 import { mailMeta } from '../core/feed';
 import { BadgeMark } from './BadgeMark';
@@ -204,10 +203,7 @@ class Keep extends Component<{ active: boolean; kind?: string; children?: Compon
 export function App() {
   const [store] = useState(() => saveStore());
   const [initial] = useState(() => store.read(g => DEV || !closedFlowError(g, R)));
-  // DEC-310: 오래 비운 사이 온 연락이 있으면 게임을 그리기 전에 그 화면 먼저(일정 · 장면은 그동안 시작하지 않음)
-  const [back, setBack] = useState(() => { const x = initial.state && rtReturn(initial.state); if (x) store.write(initial.state!); return x || null; });
   if (initial.note === blocked) return <Broken store={store} />;
-  if (back) return <ReturnTalk s={initial.state!} thread={back.thread} at={back.at} save={() => store.write(initial.state!)} done={() => setBack(null)} />;
   return <Game store={store} initial={initial} />;
 }
 
@@ -259,10 +255,12 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const [, setN] = useState(0);
   const [epoch, setEpoch] = useState(0); // 저장을 불러오면 화면을 새로 그림
   const [speed, setSpeed] = useState(1);
-  const [requestedTab, setTab] = useState<Tab>('today');
+  // DEC-310: 오래 비운 사이 온 연락이 있으면 그 LINK 대화방에서 시작(뒤로 = HOME). 따로 만든 화면은 없음
+  const [backRoom] = useState(() => { const room = initial.state && rtReturn(st.current); if (room) store.write(st.current); return room || null; });
+  const [requestedTab, setTab] = useState<Tab>(backRoom ? 'chat' : 'today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
   const [teamWant, setTeamWant] = useState<TeamWant | null>(null); // 다른 화면에서 TEAM의 한 화면을 여는 요청(LINK 「프로필 보기」 등)
-  const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | {gallery:true;n:number} | null>(null);
+  const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | {gallery:true;n:number} | null>(backRoom ? { room: backRoom, n: 1, home: true } : null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
   const askShown = useRef(false); // 아침 창에 지난주 요청 결과 한 줄을 보여 줬나(DEC-122)

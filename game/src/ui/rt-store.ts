@@ -4,7 +4,6 @@ import { useEffect } from 'preact/hooks';
 import { RULES } from '../core/config';
 import { backCheck, deliverDm, markDelivered, parseRt, planLeave, rtAfterReply, type RtRecord } from '../core/realtime-dm';
 import type { GameState } from '../core/model';
-import type { ChatThread } from '../core/chat-model';
 import { todayStr as localDate } from './wallet-store';
 
 const KEY = 'debut-rt';
@@ -33,16 +32,13 @@ export function rtBack(st: GameState): boolean {
   return true;
 }
 
-/**
- * 게임을 열 때 한 번(DEC-310): 오래(awayHours 이상) 비웠고 그사이 온 선톡이 있으면 LINK에 넣고 그 연락을 돌려줌. 없으면 null(기록은 rtBack이 정리).
- */
-export function rtReturn(st: GameState): { thread: ChatThread; at: number } | null {
+/** 게임을 열 때 한 번(DEC-310): 오래(awayHours 이상) 비웠고 그사이 온 선톡이 있으면 LINK에 넣고 그 방을 돌려줌. 없으면 null(기록은 rtBack이 정리). */
+export function rtReturn(st: GameState): string | null {
   const plan = read().plan;
   if (!plan || Date.now() - plan.leftAt < RULES.returnLoop.awayHours * 3600000) return null;
   const before = new Set(st.chat?.threads.map((t) => t.id));
   if (!rtBack(st)) return null;
-  const thread = st.chat?.threads.find((t) => !before.has(t.id) && t.rt && t.status === 'wait');
-  return thread ? { thread, at: plan.dueAt } : null;
+  return st.chat?.threads.find((t) => !before.has(t.id) && t.rt && t.status === 'wait')?.room ?? null;
 }
 
 /** 답한 뒤: 빨리 답했으면 호감도 +1(엔진이 따짐). */

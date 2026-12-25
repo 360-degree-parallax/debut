@@ -23,7 +23,7 @@ export interface ReturnLoopRules {
   fastReplyHours: number;
   fastBonusChemi: number;
   tutorialDays: number;
-  /** DEC-310 이 시간 넘게 비우고 열었을 때 온 연락을 첫 화면으로(가안) */
+  /** DEC-310 이 시간 넘게 비우고 열었을 때 그 연락의 LINK 방에서 시작(가안) */
   awayHours: number;
 }
 
