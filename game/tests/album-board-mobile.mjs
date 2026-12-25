@@ -21,7 +21,7 @@ try{
 const browser=await playwright().chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 const server=await preview({preview:{host:'127.0.0.1',port:5536}});
 try{
- for(const [width,height] of [[568,320],[667,375],[844,390],[1363,800]]){
+ for(const [width,height] of [[568,320],[667,375],[844,390],[932,430],[1024,768],[1363,800]]){
   const p=await browser.newPage({viewport:{width,height}});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
@@ -37,7 +37,9 @@ try{
   const check=async()=>{
     const ok=await board.evaluate(b=>{
       const r=b.querySelector('[data-go]').getBoundingClientRect();
-      return r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+1;
+      const head=b.querySelector('.cc-head').getBoundingClientRect();
+      const cards=Array.from(b.querySelectorAll('.cc-thumb'),c=>c.getBoundingClientRect());
+      return cards.every(c=>c.top>=head.bottom-1) && r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+1;
     });
     assert(ok,'layout '+width);
   };

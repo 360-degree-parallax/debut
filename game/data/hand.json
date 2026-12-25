@@ -42,7 +42,7 @@
   "rest": [
     { "id": "dorm", "task": "rest_dorm", "label": "숙소에서 쉬기", "who": "다 같이", "note": "무료 · 체력과 멘탈 회복" },
     { "id": "one", "task": "rest_one", "label": "한 명만 쉬기", "who": "한 명", "note": "한 명은 푹 쉬고 나머지는 의욕 감소" },
-    { "id": "out", "task": "rest_out", "label": "다 같이 외출", "who": "다 같이", "note": "멘탈과 의욕 회복 · 비용 발생 · 데뷔 후 목격담 주의" }
+    { "id": "out", "task": "rest_out", "label": "다 같이 외출", "who": "다 같이", "note": "멘탈·의욕 회복 · 외출비 발생 · 데뷔 후 목격담 주의" }
   ],
   "urgent": [
     { "id": "stamina", "incident": "sick", "metric": "stamina", "dir": "low", "task": "sched_rest", "approach": "half", "days": 1,

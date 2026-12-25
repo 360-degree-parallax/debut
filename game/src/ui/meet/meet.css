@@ -83,6 +83,10 @@ html.in-meeting .wrap.app .modal.meet, .modal.meet, .modal.wide.meet { position:
 .ln-note:not(:empty) + .ln-miss { display: none; }
 
 /* 콘셉트 */
+/* 긴 콘셉트 설명과 위험 안내가 아래 선택 카드 뒤로 넘어가지 않게 한다. */
+.meet-concept .cc-head { max-height: calc(100% - var(--k) * 190); overflow-y: auto; padding: 2px; }
+.meet-concept .cc-head > * { flex-shrink: 0; }
+.meet-concept .cc-title { margin: 0; }
 .cc-title { font-size: calc(var(--k) * 54); font-weight: 800; line-height: 1.2; color: #fff; }
 .cc-head { display: flex; flex-direction: column; gap: calc(var(--k) * 6); }
 .cc-kicker { font-size: max(16.5px, calc(var(--k) * 16)); color: var(--fl-mint, #bafffc); font-weight: 700; }

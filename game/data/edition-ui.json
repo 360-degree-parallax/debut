@@ -152,9 +152,9 @@
     },
     "log": "테스트 기록",
     "restart": "처음부터 다시",
-    "restartNote": "지금까지의 진행 기록이 삭제돼요. 보관하려면 먼저 파일을 받아 주세요.",
+    "restartNote": "진행 기록이 삭제돼요. 보관하려면 먼저 ‘파일로 받기’를 눌러 주세요.",
     "restartAsk": "초기화",
     "restartYes": "지우고 새로 시작",
-    "restartNo": "그만두기"
+    "restartNo": "취소"
   }
 }

@@ -202,7 +202,8 @@ try{
     for(const name of ['음악 제작진과 라이선스','처음부터 다시'])assert.equal(await p.locator('.st-settings summary',{hasText:name}).count(),1,name);
     await p.locator('.st-settings summary',{hasText:'처음부터 다시'}).click();
     await p.getByRole('button',{name:'초기화',exact:true}).click();
-    await p.getByRole('button',{name:'그만두기'}).click();
+    await p.locator('.st-reset').getByRole('button',{name:'취소',exact:true}).click();
+    await p.locator('.st-reset').getByRole('button',{name:'초기화',exact:true}).waitFor();
     await p.locator('.st-settings [data-open-purchase]').click();
     await p.locator('[data-purchase]').waitFor();
     await p.locator('[data-buy-later]').click();

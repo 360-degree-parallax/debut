@@ -69,7 +69,7 @@
     "go": "PULSE에서 보기",
     "close": "확인"
   },
-  "settle": { "title": "4주 만에 여기까지", "fans": "새로 생긴 팬", "album": "팔린 앨범", "money": "회사에 남은 돈", "more": "자세히", "back": "돌아가기", "next": "다음으로" },
+  "settle": { "title": "4주 만에 여기까지", "fans": "팬 수 변화", "album": "앨범 판매량", "money": "수입 − 제작비", "more": "자세히", "back": "돌아가기", "next": "다음으로" },
   "award": {
     "title": "{상}",
     "open": "봉투를 옆으로 밀어 열어요",
