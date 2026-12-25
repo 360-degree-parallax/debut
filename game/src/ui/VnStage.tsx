@@ -1,7 +1,7 @@
 import { ceoImg, CEO_HALF } from './ceo-art';
 import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from './member-art';
 import { bondPath, storyPath } from './StoryArt';
-import { isScene, SCENE_FOCUS } from './scene-focus';
+import { pictureRatio } from './vn-picture';
 import { sceneArt } from './scene-art';
 import { sceneShot } from './scene-stand';
 import { MonthlyLights, RoomLight } from './AssetMotion';
@@ -60,6 +60,8 @@ export interface VnStageProps {
   label: string;
   /** 배경 그림 경로(없으면 테마 색 그라데이션) — 장소 그림(vn-art)이 없을 때만 보임 */
   bg?: string | null;
+  /** 장소가 아니라 사람이 그려진 그림: 배경으로 채우지 않고 통째로 보임(DEC-348) */
+  picture?: string | null;
   /** 배경 그림 위 · 인물 아래에 덧그리는 장면(DEC-222 객석). 멤버는 그 장면 속 무대에 있으므로 앞에 따로 세우지 않음 */
   scenery?: ComponentChildren;
   /** 장면 키(예: scene/day1-intake). data/vn-art.json 규칙으로 장소 그림을 찾음 */
@@ -468,9 +470,11 @@ export function VnStage(p: VnStageProps) {
   const cut = story || stand ? undefined : cur?.ceoCut;
   const [failed, setFailed] = useState<string[]>([]);
   const available = (path: string) => hasArt(path) && !failed.includes(path);
-  const shot = sceneArt(drawn?.kind === 'art' ? drawn.src : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : '');
-  const showShot = shot && (story ? !failed.includes(shot) : available(shot));
-  const insert = !!story || cut === '01-phone' || cut === '03-cafe' || cut === '04-tape';
+  const shot = sceneArt(drawn?.kind === 'art' ? drawn.src : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : p.picture ?? '');
+  // 주말 그림(weekend/)은 그림 목록에 없어 이야기 컷처럼 읽기 실패만 봄
+  const showShot = shot && (story || shot === p.picture ? !failed.includes(shot) : available(shot));
+  const insert = !!story || cut === '01-phone' || cut === '03-cafe' || cut === '04-tape' || (!!shot && shot === p.picture);
+  const ratio = showShot ? pictureRatio(shot, story, cut, p.picture ?? undefined) : undefined;
   const stage = useRef<HTMLDivElement>(null);
   const running = useRef<Animation[]>([]);
   const beat = standingBeat(flat, front);
@@ -539,14 +543,14 @@ export function VnStage(p: VnStageProps) {
   return (<MemberScreen.Provider value="story">
     <div ref={root} class={`${hold.paused ? 'vn-held' : modalCls} vn sl vn-cinema ${steps.length ? '' : 'vn-nolines'} ${hasChoices ? `vn-has-ch ${layout}` : ''} ${panel ? 'vn-panel' : ''} ${p.class ?? ''}`} style={hold.style} role={hold.paused ? 'region' : 'dialog'} aria-modal={hold.paused ? undefined : 'true'} aria-label={p.label} tabIndex={-1} onKeyDown={key} onClickCapture={answer} {...(p.attrs ?? {})}>
       <div class="sl-base" inert={tab !== null || artOnly}>
-        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={showShot&&isScene(shot)?'':undefined} data-wide-story={showShot&&isScene(shot)?undefined:story&&/^w\d{2,3}$/.test(story)?'true':showShot&&/art\/(new\/)?bond\//.test(shot)?'bond':undefined} data-standing={motion} data-crowd={crowd.length > 1 || undefined} data-cut={showShot ? story ?? cut : undefined} aria-hidden="true">
+        <div ref={stage} class={`sl-stage${now && !staticArt && !artOnly ? ' fit-dialogue' : ''}`} data-scene-art={ratio?'':undefined} style={ratio?{'--scene-ar':ratio}:undefined} data-standing={motion} data-crowd={crowd.length > 1 || undefined} data-cut={showShot ? story ?? cut ?? 'picture' : undefined} aria-hidden="true">
           {(bgSrc || p.bg) && <img class="sl-bgimg" src={portraitUrl(bgSrc || p.bg!)} onError={bgSrc === cafe ? () => setFailed(prev => [...prev, cafe]) : undefined} alt=""/>}
           {p.scenery}
           {!still && !staticArt && !insert && !hasChoices && <RoomLight src={bgSrc || p.bg || ""}/>}
           <div class="sl-world" style={staticArt ? {transitionProperty: 'translate'} : {transform: `scale(${zoom})`}}>
             {showShot ? (
               <div class={insert ? 'sl-insert' : 'sl-fig front'}>
-                <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0, '--scene-x': SCENE_FOCUS[shot] }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
+                <img key={shot} class="sl-bust" style={{ '--px-up': VN_FACE_UP[story ?? ''] ?? 0 }} src={portraitUrl(shot)} alt="" onError={() => setFailed(prev => [...prev, shot])}/>
               </div>
             ) : crowd.length > 1 ? crowd.map((id, i) => <Fig key={id} fixedOutfit={p.fixedOutfit} line={idx} speech="" animateFace={false} who={id} cast={castOf(id)} at={13 + i * 74 / (crowd.length - 1)} front emote={null} />)
             : cut !== 'stairs' && front && img?.kind !== 'cg' && !(p.scenery && /^T\d/.test(front)) && <Fig fixedOutfit={p.fixedOutfit} line={idx} speech={speechOf(cur, front)} animateFace={!!motion && motion !== 'freeze' && tab === null} who={front} mood={mood} cast={castOf(front)} at={50} front emote={emoteOf(cur)} />}
