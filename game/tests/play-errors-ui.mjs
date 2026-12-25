@@ -110,7 +110,7 @@ try {
     };
     const open = async (key) => {
       await ctx?.close();
-      ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', deviceScaleFactor: dir ? 2 : 1, ...(h <= 430 ? { hasTouch: true, isMobile: true } : {}) });
+      ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', deviceScaleFactor: dir ? 2 : 1, ...(w < 1200 ? { hasTouch: true, isMobile: true } : {}) });
       await ctx.addInitScript((x) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('debut-save', x); } }, saves[key]);
       page = await ctx.newPage(); page.setDefaultTimeout(20000);
       page.on('pageerror', (e) => errors.push(e.message));
@@ -126,6 +126,10 @@ try {
       const talk = await p.locator('main.tabbed').evaluate((e) => { e.scrollTop = 500; return [e.scrollTop, [...e.querySelectorAll('.pane-chat')].filter((x) => x.offsetParent).length]; });
       assert.deepEqual(talk, [0, 1], '사건 톡이 밀림'); await shot('01-talk');
       await page.waitForTimeout(450); await p.locator('.inc-talk .opt').first().click(); await p.locator('[data-inc-done]:not([data-inc-done=open])').waitFor(); await shot('02-talk-done');
+      // 12 · 22 PULSE: 빈 트렌드 칸이 없고, 세로가 넉넉한 화면에서는 글 목록이 아래까지 간다
+      p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.mtabs button', { hasText: 'PULSE' }).click(); await p.locator('.pu-stream .pu-row').first().waitFor(); await shot('05-pulse');
+      const pulse = await p.evaluate(() => { const e = document.querySelector('.pu-stream'), r = e.getBoundingClientRect(), n = document.querySelector('.mtabs').getBoundingClientRect(); return { empty: [...document.querySelectorAll('.pu-trends li')].filter((x) => !x.textContent.trim()).length === document.querySelectorAll('.pu-trends li').length && !!document.querySelector('.pu-trends'), gap: (n.top - r.bottom) / n.top, more: e.scrollHeight > e.clientHeight + 4 }; });
+      assert.equal(pulse.empty, false, '빈 트렌드 칸'); assert.ok(!pulse.more || pulse.gap < .12, 'PULSE 목록 아래가 빔 ' + pulse.gap);
       // 2 금요일: 남은 답을 확인하고 마치면, 팬 반응 뒤에 다시 묻지 않는다
       p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.df-go').click();
       await p.locator('.end-day').waitFor(); await shot('03-end-day'); await p.locator('.end-go').click();
