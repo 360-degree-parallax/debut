@@ -12,7 +12,7 @@ import { bigArt } from './team-view';
 import { cssUrl, portraitUrl } from './Face';
 import { OFFICE_BG } from './new-art';
 import { linkContact } from './link-contacts';
-import { linkBig, linkGroup, linkSelfie } from './link-portraits';
+import { linkBig, linkGroup } from './link-portraits';
 import { Pfp } from './Pfp';
 import { PxFace } from './pixel';
 import { memberColor } from './vn-logic';
@@ -24,16 +24,11 @@ export const bigPhoto = (id: string, cut: Parameters<typeof memberImg>[1], aspec
   const p = linkBig(id);
   return p ? { src: portraitUrl(p.src), style: { objectPosition: p.at }, 'data-lk-photo': id } : memberImg(portraitUrl(faceArt(id)), cut, { aspect, screen: 'link' });
 };
-/** 말풍선 옆 · 목록의 작은 얼굴. 고른 사진이 없는 멤버는 SD 얼굴. */
-export function LinkFace({ id }: { id: string }) {
-  const src = linkSelfie(id);
-  return src ? <span class="px-face lk-photo" data-face-of={id} aria-hidden="true"><img src={portraitUrl(src)} alt="" decoding="async" /></span> : <PxFace id={id} />;
-}
 /** 단톡 사진 한 장. 첫 팀이 아니면 네 얼굴을 나눠 그림. */
 export const GroupPhoto = ({ ids, small }: { ids: string[]; small?: boolean }) => {
   const src = linkGroup(ids);
   if (src) return <img class={small ? 'lkx-gphoto' : 'lkx-face'} src={portraitUrl(src)} data-lk-group alt="" decoding="async" />;
-  return small ? <span class="lkx-grid4" aria-hidden="true">{ids.slice(0, 4).map((id) => <LinkFace key={id} id={id} />)}</span>
+  return small ? <span class="lkx-grid4" aria-hidden="true">{ids.slice(0, 4).map((id) => <PxFace key={id} id={id} />)}</span>
     : <div class="lkx-quad">{ids.map((id) => <img key={id} {...memberImg(portraitUrl(faceArt(id)), 'face', { screen: 'link' })} alt="" decoding="async" />)}</div>;
 };
 /** LINK의 첫 팀 얼굴 뒤에 까는 장소 그림(DEC-264 · game/docs/assets/member-art-map.md). 앨범에 아직 없는 컷은 쓰지 않음. */

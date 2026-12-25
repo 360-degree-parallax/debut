@@ -5,11 +5,11 @@ import { weekendLines } from '../src/ui/first-night';
 import { saturday } from '../src/core/day6';
 import { sunday } from '../src/core/day7';
 
-const files=import.meta.glob(['../public/art/{link-live,link-team,pulse,pulse/personal}/*.webp','../public/art/story/*.webp']);
+const files=import.meta.glob(['../public/art/{link-live,link-pfp,link-team,pulse,pulse/personal}/*.webp','../public/art/story/*.webp']);
 it('첫 팀은 본인 사진와 취미 사진을 사용하고 별도 사건의 표지를 덮지 않는다',()=>{
   const faces = {
-    T01:'art/link-team/T01', T02:'art/link-team/T02',
-    T03:'art/link-team/T03', T20:'art/link-team/T20',
+    T01:'art/link-pfp/ma-seungjae-shot-by-other', T02:'art/link-live/T02',
+    T03:'art/link-live/T03', T20:'art/link-live/T20',
   };
   for(const [id,face] of Object.entries(faces)){
     expect(linkSelfie(id)).toBe(face+'.webp');

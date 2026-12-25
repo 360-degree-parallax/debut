@@ -178,10 +178,8 @@
 /* 「개인 대화」 단추: 오른쪽 위 사진첩 단추와 겹치지 않게 자리를 비움 */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-others .sr-door{margin-right:44px;padding:0 4px;border:0;border-bottom:1px solid #ffffff2e;border-radius:0;background:none;white-space:nowrap;font-size:14px}
 
-/* ── 고른 사진(DEC-356): 큰 얼굴은 칸을 꽉 채우고, 작은 얼굴 · 단톡은 매끈한 네모 ── */
+/* ── 고른 사진(DEC-356): 큰 얼굴은 칸을 꽉 채우고, 단톡은 한 장 ── */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard>img[data-lk-photo]{inset:0;height:100%}
-.px-face.lk-photo{border:0;outline:0;overflow:hidden;box-shadow:0 0 0 1px #ffffff59}
-.px-face.lk-photo>img{position:absolute;inset:0!important;width:100%;height:100%!important;translate:none;object-fit:cover}
 .wrap.app .lkx-row .lkx-gphoto{width:48px;height:48px;flex:none;margin-left:4px;object-fit:cover;box-shadow:0 0 0 1px #ffffff66}
 .wrap.app .lkx-side.work .lkx-face[data-lk-group]{inset:0;translate:none;width:100%;height:100%;aspect-ratio:auto;object-position:50% 0;box-shadow:none;-webkit-mask:var(--lk-side);mask:var(--lk-side)}
 .lkx-side:has(>[data-lk-photo])>.lkx-facebg{display:none}

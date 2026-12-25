@@ -10,7 +10,7 @@ import {requestShell} from './shell-nav';
 import { galleryItems, syncGallery, type GalleryItem } from './gallery-defs';
 import './link-gallery.css';
 import './link-pt.css';
-import { LinkFace } from './LinkSide';
+import { PxFace } from './pixel';
 import { isScene, scenePos } from './scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -121,7 +121,7 @@ function Viewer({ it, prev, next, at, n, go, close, failed, fail, children }: { 
         {side(next, 1, 'next', UI.galleryNext!)}
       </div>
       <footer>
-        <p class="gl-who">{it.who.startsWith('T') && <LinkFace id={it.who} />}<span><b>{it.title}</b><small class="gl-meta">{it.name} · {dayName(it)}</small></span></p>
+        <p class="gl-who">{it.who.startsWith('T') && <PxFace id={it.who} />}<span><b>{it.title}</b><small class="gl-meta">{it.name} · {dayName(it)}</small></span></p>
         <small class="gl-meta">{it.source} · {at + 1} / {n}</small>
         {children}
       </footer>

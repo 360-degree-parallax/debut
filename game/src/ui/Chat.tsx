@@ -15,7 +15,7 @@ import { AnswerMark, answerLabel } from './incident-done';
 import { readResultLines } from './result-pref';
 import { LinkAlbum } from './LinkGallery';
 import { LinkFaces, nextUnread } from './LinkFaces';
-import { ReplyMark, RoomSide, StageUp, LinkFace } from './LinkSide';
+import { ReplyMark, RoomSide, StageUp } from './LinkSide';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
 import { firstNightContacts, nightFrame, lineDelay, nightCount, spoken, useAuto, useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
@@ -54,7 +54,7 @@ import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
 import { act, R } from '../game';
 import { memberColor } from './vn-logic';
-import { PixelIcon } from './pixel';
+import { PixelIcon, PxFace } from './pixel';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
 import './chat.css';
 import { Clock } from './num';
@@ -536,7 +536,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
         </Answers>
       )}
       {next && openRoom && !seq.more && !typing && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
-        {isMember(s, next.id) ? <LinkFace id={next.id} /> : <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />}다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
+        {isMember(s, next.id) ? <PxFace id={next.id} /> : <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />}다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
       </button>}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
       </>}
@@ -586,7 +586,7 @@ export function personalAttachments(tpl:string|undefined,from:string,text:string
 }
 
 function ChatAvatar({s,id,size}:{s:GameState;id:string;size:number}){
-  if (isMember(s,id)) return <LinkFace id={id}/>;
+  if (isMember(s,id)) return <PxFace id={id}/>;
   const kind = (id==='group'||id==='oldgroup') ? 'group' : id==='junk' ? 'junk' : 'outsider';
   return <Pfp link who={id} kind={kind} size={size}/>;
 }
