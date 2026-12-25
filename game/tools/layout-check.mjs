@@ -1751,6 +1751,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('.modal .rcard').count()) { await rc.first().click({ timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150); continue; }
     await closeUrgent(); await closeLife();
     if (await closeResult()) continue;
+    // 답한 뒤 방이 닫히면(「이 방엔 더 답이 오지 않는다」) 여기엔 ＋가 없음 → 아래 「다음 연락」으로 다른 방
+    const other = page.locator('button', { hasText: '다음 연락:' });
+    if (await page.getByText('이 방엔 더 답이 오지 않는다').count() && await other.count()) { await other.first().click().catch(() => {}); await chatIdle(page); continue; }
     const o = page.locator('.chat-opts:not(.chat-first) .chat-opt:not([disabled])');
     if (await o.count()) { await o.first().click(); await chatIdle(page); } else await page.waitForTimeout(500);
   }
