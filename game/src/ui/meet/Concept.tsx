@@ -50,7 +50,7 @@ export function ConceptMeeting({ s, run }: { s: GameState; run: Run }) {
   if (clash) return <Conflict s={s} v={v} run={run} clash={clash} set={setClash} err={err} setErr={setErr} />;
   if (stamp) return <Stamped stamp={stamp} close={() => setStamp(null)} />;
   if (v.step === 'center') return (
-    <Lineup s={s} mode="center" kind="concept-center" label="콘셉트 회의" attrs={{ 'data-step': 'center' }} err={err} ok="이렇게 간다"
+    <Lineup s={s} mode="center" kind="concept-center" label="콘셉트 회의" attrs={{ 'data-step': 'center' }} err={err} ok="센터 확정"
       say={`${FW.roles.ceo}　센터는 곡마다 다시 정한다.${v.center ? ` 지금 센터는 ${v.center}.` : ''}`}
       note="내려간 멤버는 서운해하고, 올라간 멤버는 부담을 느낀다."
       submit={(r) => call((x) => act.team.center(x, r.center!, r.redo ? r.parts : null))} />
@@ -111,11 +111,11 @@ function Cards({ s, v, call, err, clash }: { s: GameState; v: ConceptMeetingView
         const a = b?.drafts[c.id] ?? b?.originals[c.id];
         return (
           <button key={c.id} type="button" class={'cc-thumb' + (c.id === id ? ' on' : '')} data-card={c.id} aria-pressed={c.id === id}
-            style={{ ...top(thumb.x[n]!, thumb.y[n]!, thumb.w, 112), transform: `rotate(${thumb.r[n]}deg)`, backgroundImage: `linear-gradient(transparent 50%, #120c24e8), ${art(artOf[a ? look(a).family : c.id]!)}` }}
+            style={{ ...low(thumb.x[n]!, thumb.y[n]!, 112, thumb.w), height: px(112), transform: `rotate(${thumb.r[n]}deg)`, backgroundImage: `linear-gradient(transparent 50%, #120c24e8), ${art(artOf[a ? look(a).family : c.id]!)}` }}
             onClick={() => select(c.id)}>{c.extra && <small aria-hidden="true">＋</small>}<span>{c.name}</span></button>
         );
       })}
-      {card.wantedIds.length > 0 && <div class="cc-want" style={top(four ? 604 : 540, 346, 140)}>
+      {card.wantedIds.length > 0 && <div class="cc-want" style={low(four ? 604 : 540, 346, 90, 140)}>
         <span class="cc-faces">{card.wantedIds.map((m) => <Face key={m} id={m} />)}</span>{W.want}
       </div>}
       <button type="button" class="m-go" data-go style={low(752, 376, 56, 210)} disabled={locked} onClick={go}>{W.confirm}</button>
@@ -301,7 +301,7 @@ function Budget({ s, v, run, err, setErr, stamped }: { s: GameState; v: ConceptM
         <p>{b.reportHint}</p>
         {err && <p class="held" role="alert">{err}</p>}
       </div>
-      <button type="button" class="m-go tm-ok" data-go style={low(736, 376, 56, 224)} onClick={send}>{lv.approval ? b.sendLabel : '이렇게 간다'}</button>
+      <button type="button" class="m-go tm-ok" data-go style={low(736, 376, 56, 224)} onClick={send}>{lv.approval ? b.sendLabel : '기본 예산 확정'}</button>
     </Stage>
   );
 }
@@ -324,7 +324,7 @@ function Titles({ s, v, call, err }: { s: GameState; v: ConceptMeetingView; call
         {v.lines.filter((l) => l.startsWith('대표:')).slice(0, 1).map((l, i) => <p key={i} class="cc-risk" style={{ color: '#fff' }}>{l}</p>)}
         {err && <p class="cc-risk" role="alert">{err}</p>}
       </div>
-      <button type="button" class="m-go" data-title={t.id} style={low(752, 390, 56, 210)} onClick={() => call((x) => act.team.title(x, t.id))}>이렇게 간다</button>
+      <button type="button" class="m-go" data-title={t.id} style={low(752, 390, 56, 210)} onClick={() => call((x) => act.team.title(x, t.id))}>타이틀곡 선택</button>
     </Stage>
   );
 }
@@ -369,7 +369,7 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
           ))}
         </div>
       </>}
-      <p class="dn-status" role="status" style={low(250, 396, 40, 440)}>{notice || (!plan ? '공개 일정을 잡을 수 있는 날짜가 부족해요.' : plan.items.some((it, i) => it.day === plan.items[i - 1]?.day) ? '트랙리스트와 영상 티저를 함께 공개합니다.' : '')}</p>
+      <p class="dn-status" role="status" style={low(250, 396, 40, 440)}>{notice || (!plan ? '공개 일정을 잡을 수 있는 날짜가 부족해요.' : plan.items.some((it, i) => it.day === plan.items[i - 1]?.day) ? '트랙리스트와 영상 티저를 같은 날 공개해요.' : '')}</p>
       {production && <button type="button" class="m-go off" data-parts style={low(38, 388, 50, 190)} onClick={() => setSheet(true)}>{W.parts}</button>}
       <button type="button" class="m-go tm-ok" data-close-meeting style={low(752, 388, 50, 210)} onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
       {log && <div class="dn-sheet" data-sheet="records">

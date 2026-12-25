@@ -14,12 +14,12 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 54장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(54);
+  it('표의 56장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(56);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
-    for (const id of ['T01', 'T03']) expect(size(`first-takes/${id}.sm.webp`)).toEqual([SCENE_W / 2, SCENE_H / 2]);
+    for (const id of ['T01', 'T02', 'T03']) expect(size(`first-takes/${id}.sm.webp`)).toEqual([SCENE_W / 2, SCENE_H / 2]);
   });
   it('옛 그림용 위로 올림 값이 새 그림에 남지 않음', () => {
     for (const p of Object.keys(SCENE_FOCUS)) expect(VN_FACE_UP[p.replace(/^art\/(story\/)?/, '').replace(/\.webp$/, '')]).toBeUndefined();

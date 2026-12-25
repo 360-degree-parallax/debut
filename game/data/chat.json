@@ -1416,8 +1416,6 @@
    "when": {
     "mem": "생일_챙김"
    },
-   "fmt": "photo",
-   "meta": "IMG_0715",
    "open": {
     "f": "케이크가 아직 냉장고에 있습니다.",
     "d": "케이크 아직 냉장고에 있어요.",
@@ -6966,7 +6964,6 @@
    "mem-cake": { "pool": "mem", "label": "케이크 조각", "sample": "scene/portrait/backstage.webp", "samplePos": "40% 60%" },
    "mem-gukbap": { "pool": "mem", "label": "국밥 한 그릇", "sample": "art/story/dorm-pm.webp", "samplePos": "70% 60%" },
    "mem-letter": { "pool": "mem", "label": "손편지", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "20% 40%" },
-   "arc-back": { "pool": "arc", "label": "뒷모습", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "20% 80%" },
    "arc-night-street": { "pool": "arc", "label": "창밖 밤길", "sample": "scene/portrait/practice-room.webp", "samplePos": "90% 50%" },
    "arc-closed-door": { "pool": "arc", "label": "닫힌 문", "sample": "scene/portrait/ceo-office.webp", "samplePos": "90% 50%" },
    "ma-seungjae-group-shot": {"pool": "ma", "label": "승재 1단계: 단체 사진(찍은 사람은 사진에 없음)", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 50%"},
@@ -6974,7 +6971,6 @@
    "ma-seungjae-shot-by-other": {"pool": "ma", "label": "승재 4단계: 남이 찍어 준 자기 사진", "sample": "scene/portrait/recording-booth.webp", "samplePos": "40% 50%"},
    "ma-seungjae-shot-by-mgr": {"pool": "ma", "label": "승재 4단계(매니저가 찍음): 매니저가 찍어 준 자기 사진", "sample": "scene/portrait/recording-booth.webp", "samplePos": "60% 50%"},
    "ma-seungjae-shot-by-junhee": {"pool": "ma", "label": "승재 4단계(준희가 찍음): 준희가 다시 찍어 준 자기 사진", "sample": "scene/portrait/backstage.webp", "samplePos": "50% 50%"},
-   "ma-taegun-door-memo": {"pool": "ma", "label": "태건 1단계: 연습실 문과 비밀번호 메모", "sample": "scene/portrait/practice-room.webp", "samplePos": "90% 40%"},
    "ma-taegun-empty-desk": {"pool": "ma", "label": "태건 2~3단계: 넘겨준 빈 책상", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "50% 70%"},
    "ma-taegun-eggroll": {"pool": "ma", "label": "태건 4단계: 계란말이 밥상", "sample": "art/story/dorm-pm.webp", "samplePos": "70% 70%"},
    "ma-doha-lane": {"pool": "ma", "label": "도하 1단계: 수영장 레인(드라마 장면이 연상되는 물건, 직접 장면은 아님)", "sample": "scene/portrait/practice-room.webp", "samplePos": "20% 60%"},
@@ -7218,7 +7214,7 @@
        {"text": "07:04", "_hint": "상태 1단계 둘째 날: 더 이른 아침 시각"},
        {"text": "06:51", "_hint": "상태 1단계 셋째 날: 더더 이른 아침 시각"}
       ],
-      "photo": "ma-taegun-door-memo",
+      "photo": "ma-taegun-empty-desk",
       "push": {"text": "연습실 열어 놨어요|저도 방금 왔어요", "_hint": "1단계 선톡: 일정 안내 톡, 일찍 왔다는 걸 숨기는 말투"},
       "ask": [{"text": "아 그거 버스 시간이에요|오늘은 좀 늦게 왔어요", "_hint": "묻기 1단계: 「오늘은 좀 늦게 왔어요」라고 우김"}]
      },

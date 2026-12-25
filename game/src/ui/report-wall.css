@@ -1,0 +1,15 @@
+/* 「지나온 길」 월말 보고(DEC-293): 보고 화면과 같은 사진 카드 */
+.wrap.app .rp-wall { --u: .55px; position: absolute; inset: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 14px; background: linear-gradient(#2a1650, #120c24); color: #fff; font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track); word-break: keep-all; text-align: left; }
+.wrap.app .rp-wall-photos { display: flex; justify-content: center; gap: 10px; padding: 2px 0 6px; }
+.wrap.app .rp-wall figure { position: relative; flex: 1 1 0; min-width: 0; max-width: 170px; height: 170px; margin: 0; overflow: hidden; border-radius: 6px; rotate: -2deg; box-shadow: 0 0 0 1px #8f7bb8, 0 10px 22px #0d0819c0; }
+.wrap.app .rp-wall figure:nth-child(3) { rotate: 2deg; }
+.wrap.app .rp-wall figure.first { rotate: 0deg; box-shadow: 0 0 0 2px #fff, 0 0 20px #8a55f2; }
+.rp-wall figure > i { position: absolute; inset: 0; background-size: cover; }
+.rp-wall figure > i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #120c24f5 10%, #120c2499 42%, #120c2400 70%); }
+.wrap.app .rp-wall figcaption { position: absolute; left: 8px; right: 8px; bottom: 7px; font-size: 13px; line-height: 1.3; color: #fff; text-shadow: var(--px-ui-shadow); }
+.rp-wall figcaption b { display: block; font-weight: var(--px-w-strong); color: var(--fl-mint); }
+.wrap.app .rp-wall-memo { display: flex; align-items: center; gap: 14px; margin: 8px 0; font-size: 15px; line-height: 1.45; color: #fff; }
+.wrap.app .rp-wall-memo .fl-stamp { --su: .42px; flex: none; width: 62px; height: 62px; font-size: 17px; font-weight: var(--px-w-strong); animation: none; rotate: -9deg; transform: none; }
+.wrap.app .rp-wall .career-log { border: 0; margin: 0; padding: 0; background: none; color: #d9ceee; font-size: 14px; }
+.wrap.app .rp-wall .career-log :is(b, p, small, div) { color: inherit; }
+@media (max-height: 420px) { .wrap.app .rp-wall figure { height: 118px; } .wrap.app .rp-wall { padding: 10px; } }

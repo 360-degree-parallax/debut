@@ -96,6 +96,12 @@ describe('열림 · 옛 저장', () => {
 });
 
 describe('숙소 올리기 · 대표 품의', () => {
+  it('숙소 개선 버튼은 대표 결재 여부에 맞는 행동을 보여 준다', () => {
+    const st = rich();
+    expect(dormView(st, R).next).toMatchObject({ approval: true, sendLabel: '대표 결재 요청' });
+    const direct = { ...R, dorm: { ...R.dorm, approvalFrom: Number.MAX_SAFE_INTEGER } };
+    expect(dormView(st, direct).next).toMatchObject({ approval: false, sendLabel: '숙소 개선' });
+  });
   it('결재: 구입비가 나가고 한 단계 오름 + 대표 말 한 줄, 유지비가 생김', () => {
     const st = rich();
     const fee = dormFee(st, 1, R);

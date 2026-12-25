@@ -84,7 +84,7 @@ function CompactGains({rows,progress,heading,live=false}:{rows:Row[];progress:nu
         const change=m.score-before;
         const grade=m.start!==m.grade?m.start+' → '+m.grade:m.grade;
         const letters=<>{m.start!==m.grade&&<><Grade g={m.start}/> → </>}<Grade g={m.grade}/></>;
-        const next=m.next?m.next+'까지 '+m.left:'최고 등급';
+        const next=m.next?m.next+'등급까지 '+m.left+'점':'최고 등급';
         return <div class="live-row compact-gain" key={id} data-up={m.start!==m.grade}
           aria-label={name+' '+top.label+' '+grade+' +'+change+' · '+next} title={next}>
           <FaceCrop id={id} round size={17}/><b class="gain-name">{name}</b>
@@ -111,7 +111,7 @@ export function PracticeGains({s,live=false,compact=false}:{s:GameState;live?:bo
           <span>{name}　{top.label}</span>
           <b>{m.start!==m.grade&&<><Grade g={m.start}/> → </>}<Grade g={m.grade}/></b>
           <span class="brief-track" key={m.grade} data-grade={m.grade} data-from={m.start!==m.grade?m.start:undefined} style={{'--from':`var(--grade-${m.start.toLowerCase()})`}} aria-hidden="true"><i style={{width:m.base+'%'}}/><b style={{width:(m.width-m.base)+'%'}}/></span>
-          <span>{m.next?<><Grade g={m.next}/>까지 {m.left}</>:'최고 등급'}</span>
+          <span>{m.next?<><Grade g={m.next}/>까지 {m.left}점</>:'최고 등급'}</span>
           <strong>+{m.score-before}</strong>
         </div>;
       })}

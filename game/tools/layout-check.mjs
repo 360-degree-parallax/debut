@@ -1857,6 +1857,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.locator('.mr-act .primary').click({ timeout: 5000 });
     await rec('대표에게 보고(대표의 질문)');
     await page.locator('.rp-ans').first().click({ timeout: 5000 });
+    await page.locator('.mr-act .primary').click({ timeout: 5000 });
     await page.waitForTimeout(900);
     await rec(await page.locator('.mr-stamp').count() && await page.locator('.mr-memo').count() ? '대표에게 보고(도장 · 메모)' : '대표에게 보고(도장 안 보임)');
     await page.locator('.rp-chip').click({ timeout: 5000 });

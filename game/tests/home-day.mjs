@@ -135,7 +135,7 @@ try {
       await ctx.close();
     }
   }
-  // 손패가 0장: 기울어진 카드 없이 「다른 방법 보기」로 카드 고르기 화면(연습 맡기기 · 직접 일정 · 쉬기)이 열림
+  // 손패가 0장: 기울어진 카드 없이 「다른 선택지 보기」로 카드 고르기 화면(연습 맡기기 · 직접 일정 · 쉬기)이 열림
   {
     const ctx = await browser.newContext({ viewport: { width: 568, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const p = await ctx.newPage();

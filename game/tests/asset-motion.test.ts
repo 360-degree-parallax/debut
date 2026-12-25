@@ -13,9 +13,9 @@ it('배경 12개 효과와 4명의 첫 기록 사진이 실제 원화를 쓴다'
   for(const id of ['T01','T02','T03','T20'])expect(hasArt('first-takes/'+id+'.webp')).toBe(true);
   expect(hasArt('scene/portrait/monthly-stage.webp')).toBe(true);
 });
-it('무료 연속 사진 8장이 원고·작성자와 일치하고 무료만 있는 동안 순서가 막히지 않는다',()=>{
+it('무료 연속 사진 7장이 원고·작성자와 일치하고 무료만 있는 동안 순서가 막히지 않는다',()=>{
   const live=cuts.filter(c=>c.frames);
-  expect(live.flatMap(c=>c.frames)).toHaveLength(8);
+  expect(live.flatMap(c=>c.frames)).toHaveLength(7);
   const history:string[]=[];
   for(const c of live){
     expect(c.paid).toBe(false);

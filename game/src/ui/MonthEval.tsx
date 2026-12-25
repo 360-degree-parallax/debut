@@ -15,7 +15,6 @@ import { act, R } from '../game';
 import { hasArt } from '../art';
 import { MemberFace, portraitUrl } from './Face';
 import { memberColor } from './vn-logic';
-import { storyPath } from './StoryArt';
 import { PxFace } from './pixel';
 import { play } from './sfx';
 import { playJingle } from './jingle';

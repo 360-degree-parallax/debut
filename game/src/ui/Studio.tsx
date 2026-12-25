@@ -200,7 +200,7 @@ export function Studio({s,run,onPick,initialHalf,initialIndex,initialDay,review:
         const planned=jobs.some(o=>o.task===j.task&&o.approach===j.approach&&o.members.includes(request.id));
         const reason=issue(s,next,R);
         return <button disabled={planned||!!reason} title={reason} onClick={()=>put(next)}>{j.task==='care_talk'?'면담':request.mode==='dance'?'안무 연습':'보컬 연습'} · {planned?'예약됨':taskMinutes(j)+'분'}</button>
-      })}</div><small>오늘 일정에 추가할 수 있어요. 시간이 모자라면 아래 일정을 먼저 빼 주세요.</small></div>}
+      })}</div><small>시간이 부족하면 아래 일정 중 하나를 먼저 제외해 주세요.</small></div>}
     {joint&&<div class="st-box">
       <b>트레이너 · {joint.title}</b>
       {fixedMorning(s,R)?.lines.filter(l=>l.who!=='narr').map(l=><span>{l.text}</span>)}
