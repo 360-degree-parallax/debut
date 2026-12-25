@@ -15,7 +15,7 @@
     "check-layout": "npm run build && npm run check-layout:built",
     "check-all": "npm run check && npm run build:assets && npm run check-layout:built",
     "build:assets": "vite build",
-    "check-layout:built": "node tools/check-layout.mjs && node tests/feedback-routes.mjs && node tests/readable.mjs && node tests/purchase-flow.mjs && node tests/scene-resume.mjs && node tests/offseason-studio.mjs && node tests/vn-answer.mjs && node tests/rel-fx.mjs && node tests/week1-night.mjs && node tests/urgent-link.mjs && node tests/offer-fit-ui.mjs && node tests/member-practice-ui.mjs && node tests/pair-practice-ui.mjs && node tests/week-theme-ui.mjs && node tests/morning-card-ui.mjs"
+    "check-layout:built": "node tools/check-layout.mjs && node tests/feedback-routes.mjs && node tests/readable.mjs && node tests/purchase-flow.mjs && node tests/scene-resume.mjs && node tests/offseason-studio.mjs && node tests/vn-answer.mjs && node tests/rel-fx.mjs && node tests/week1-night.mjs && node tests/urgent-link.mjs && node tests/offer-fit-ui.mjs && node tests/shoot-partner-ui.mjs && node tests/member-practice-ui.mjs && node tests/pair-practice-ui.mjs && node tests/week-theme-ui.mjs && node tests/morning-card-ui.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-kr": "^5.3.2",

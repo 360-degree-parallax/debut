@@ -85,10 +85,11 @@ const all = ['field_shoot','practice_group','rest_dorm','rest_out','care_dinner'
 export const participants = (s:GameState,j:Job) => all.includes(j.task)?group(s):j.members;
 export const elapsed = (jobs:Job[]) => jobs.reduce((n,j)=>n+taskMinutes(j),0);
 export const capacity = (s:GameState,R:Rules) => Math.max(0,Math.min(R.workdayMinutes,R.hand.slotMinutes.am+R.hand.slotMinutes.pm)-(s.minute-R.dayStartMinute));
+import { prepCost } from './shoot-partner';
 export function jobCost(s:GameState,j:Job,R:Rules){
   const t=taskDef(j.task);
   if(j.task===FAN_TASK&&FAN_IDS.includes(j.approach as FanId))return fanCost(s,j.approach as FanId,R); // A1: 팬 행사 값은 rules fanEvent(DEC-129 ④)
-  return Math.max(taskCost(j.task,R),t?-(approachOf(t,j.approach)?.always?.['co.balance']??0):0);
+  return Math.max(taskCost(j.task,R),t?-(approachOf(t,j.approach)?.always?.['co.balance']??0):0)+(j.card?prepCost(s,j.card):0);
 }
 /** 첫 주 홍보 일을 주간표에서 직접 잡을 수 있나(DAY 5~7 · 새 저장). */
 const promoJob=(s:GameState,j:Job,R:Rules)=>{

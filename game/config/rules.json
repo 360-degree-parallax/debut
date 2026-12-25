@@ -3386,6 +3386,11 @@
       "value": { "firstDay": 28, "tasks": ["field_shoot"] },
       "status": "가안",
       "source": "기획 #370 M1 — 「이번 주에 넣어 보기」를 붙이는 첫 날(다섯째 주 월요일 = 28)과 업무. 첫 4주에는 새 비교를 넣지 않고, 첫 적용은 실제로 들어온 단체 촬영 한 종류만"
+    },
+    "partner": {
+      "value": { "firstDay": 28, "before": 20, "extendMinutes": 20, "closes": 1260 },
+      "status": "가안",
+      "source": "기획 #371 M2 — 같은 제작팀 화보 촬영의 현장 사건. firstDay 다섯째 주 월요일, before 끝나기 몇 분 전에 여는지, extendMinutes 연장 분(연장료는 data/incidents.json shoot_two_left의 solo), closes 스튜디오 대관이 끝나는 시각(분, 21시)"
     }
   },
   "sound": {

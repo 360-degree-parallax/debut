@@ -182,6 +182,8 @@ export interface Incident {
   /** 결과 카드 id와 답한 시각(DEC-213: 받은 곳에 결과를 남김) */
   card?: string;
   answeredAt?: number;
+  /** 기획 #371: 이 사건이 열린 촬영 제안(POST 건 ID). 선택 칸 */
+  offer?: string;
 }
 
 /** 아이돌 유형(DEC-074). 프로필에 보이는 것은 profile만. id는 data/idol-types.json. */
@@ -520,6 +522,8 @@ export interface HandCard {
   title?: string;
   /** 데뷔곡 수정안 리허설 카드(DEC-125, song.ts): 다시 뽑기 · 꽉 참으로 안 밀림(선택 칸) */
   song?: boolean;
+  /** 기획 #371: 제작팀 id. 카드가 처음 만들어질 때만 붙음(선택 칸) */
+  partner?: string;
 }
 /** 칸에 넣은 것: 손패 카드 · 연습 맡기기 · 쉬게 하기(방식 dorm | one | out) · 직접 일정 잡기의 기본 프로그램(DEC-101). */
 export type SlotPick =
@@ -852,5 +856,11 @@ export interface PostCase {
   moved?: { task: string; name: string; day: number } | null;
   /** DEC-200: 수락하며 잡은 날(절대 날 번호)과 방식. 그 주 일정표를 만들 때 칸에 들어감 */
   slot?: { day: number; approach: string } | null;
+  /** 기획 #371: 제작팀 id(카드에서 옮겨 옴) · 이 촬영에서 보낸 사진 · 지난 납품을 이어 쓰는 준비. 모두 선택 칸 */
+  partner?: string;
+  shoot?: { format: 'pair' | 'solo' | 'group'; by: 'manager' | 'auto'; fee?: number; /** 촬영이 끝난 날 */ done?: number; /** 이 기록을 이어 쓴 제안 uid */ usedBy?: string };
+  /** 메일에 적힌 지난 사진(글이 회신 뒤에도 그대로 남게) */
+  ask?: 'pair' | 'solo' | 'group';
+  prep?: { from: string; pick: string; /** 촬영이 시작되며 실제로 씀 */ used?: true };
 }
 export interface PostState { cases: Record<string, PostCase> }

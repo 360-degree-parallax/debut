@@ -8,27 +8,14 @@
 @container (max-height:300px){.wrap.app .arc-canvas{--pxl:18px;--pxm:16px;--pxx:21px}}
 .wrap.app .arc :is(b,strong,p,span,small,time,h2,em,li,button){text-shadow:var(--px-ui-shadow)!important}
 
-/* 하늘 · 구름 · 별 · 해 · 길 */
-.arc-back:is(.sky-dawn,.sky-morn,.sky-noon,.sky-dusk,.sky-night){background:0 0/100% 100% no-repeat;image-rendering:pixelated}
-.arc-back.sky-dawn{background-image:url('/ui/px-sky-dawn.webp')}
-.arc-back.sky-morn{background-image:url('/ui/px-sky-morn.webp')}
-.arc-back.sky-noon{background-image:url('/ui/px-sky-noon.webp')}
-.arc-back.sky-dusk{background-image:url('/ui/px-sky-dusk.webp')}
-.arc-back.sky-night{background-image:url('/ui/px-sky-night.webp')}
-.arc-back::before,.wrap.app .sun .arc-back::after{display:none}
-.arc-cloud,.arc-star{position:absolute;display:block;background:0 0/100% 100% no-repeat;image-rendering:pixelated;opacity:.75}
-.arc-star{width:4px;height:4px;background:#fff}
-.arc-ray{inset:auto;left:var(--x);top:var(--y);width:264px;height:264px;translate:-50% -50%;background:var(--px-ray) 0 0/100% 100% no-repeat;mix-blend-mode:normal;opacity:1;image-rendering:pixelated}
-.sky-dawn .arc-ray,.sky-night .arc-ray{background:var(--px-ray) 0 0/100% 100% no-repeat;opacity:1}
-.sky-night .arc-ray{filter:hue-rotate(225deg)}
+/* 하늘 · 해 · 달은 day-arc.css의 매끈한 그러데이션 그대로(DEC-353). 구름은 옅은 빛, 별은 작은 점 */
+.wrap.app .sun .arc-back::after{display:none}
+.arc-cloud,.arc-star{position:absolute;display:block}
+.arc-cloud{background:radial-gradient(closest-side,var(--cl),transparent);opacity:.5}
+.arc-star{width:3px;height:3px;border-radius:50%;background:#fff}
 .arc-beam{display:none}
-.wrap.app .arc .arc-orb,.wrap.app .sun .arc-orb{width:calc(48 * var(--u));border-radius:0;box-shadow:none;background:url('/ui/px-orb-day.webp') center/100% 100% no-repeat;image-rendering:pixelated}
-.wrap.app .arc .arc-orb.o-dawn{background-image:url('/ui/px-orb-dawn.webp')}
-.wrap.app .arc .arc-orb.moon{width:calc(44 * var(--u));background-image:url('/ui/px-orb-moon.webp')}
-.arc-node{border-radius:0;width:calc(8 * var(--u));min-width:6px;box-shadow:0 0 6px #ffffff80}
+.arc-node{width:calc(8 * var(--u));min-width:6px;box-shadow:0 0 6px #ffffff80}
 .arc-node.on{background:var(--fl-mint)}
-/* 칸 그림 아래의 점 띠 */
-.arc-dome:is(.sh-bot,.sh-room,.sh-night,.sh-night2)::after{content:'';position:absolute;left:0;right:0;top:42%;height:30%;background:var(--px-band) 0 0/16px 100% repeat-x;image-rendering:pixelated;pointer-events:none}
 
 /* 메뉴 · 머리 줄 */
 .arc-menu i{border-radius:0;box-shadow:0 2px 0 var(--px-ink)}

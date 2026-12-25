@@ -23,7 +23,8 @@ import { lifeNight } from './life-night';
 import { teamNight } from './concept';
 import { memberWorkNight } from './member-work';
 import { modeFor } from './calendar';
-import type { Fixture, Rules } from './config';
+import { RULES, type Fixture, type Rules } from './config';
+import { finishShoot, openShoot, shootStop, startShoot } from './shoot-partner';
 import { applyEvent, type GameEvent } from './events';
 import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, dayStop, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
@@ -89,13 +90,13 @@ export function dequeue(st: GameState, uid: string): void {
   if (st.queue.length === 0) st.phase = 'morning';
 }
 
-export function startRun(st: GameState): void {
+export function startRun(st: GameState, R: Rules = RULES): void {
   if (st.phase !== 'queue' && st.phase !== 'morning') return;
   st.phase = 'running';
-  startNext(st);
+  startNext(st, R);
 }
 
-function startNext(st: GameState): void {
+function startNext(st: GameState, R: Rules): void {
   const next = st.queue.shift();
   if (!next) {
     st.running=null;
@@ -110,6 +111,7 @@ function startNext(st: GameState): void {
   }
   const start=st.studio?.started===st.day?Math.max(st.minute,st.studio.starts?.[next.uid]??0):st.minute;
   st.running = { order: next, startedAt:start, endsAt:start+taskMinutes(next) };
+  startShoot(st, R);
 }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
@@ -166,6 +168,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   duoDone(st, R, res.order); // DEC-210 호흡
   recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
   recordPair(st, res.order.members[0]); // 둘이 정한 연습(T2)
+  finishShoot(st, res.order); // 기획 #371 실제로 보낸 사진
   recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
   recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
   recordAfterBroadcast(st,R,res.order);
@@ -207,7 +210,8 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     const c=st.studio?.checkIn;
     const stop=c&&c.day===st.day&&!c.answer?c.at:Infinity;
     if(st.minute>=stop)break;
-    const target = Math.min(endAbs, dl ?? Infinity, st.day*1440+stop);
+    const shoot=shootStop(st,R); // 기획 #371 촬영이 끝나기 20분 전
+    const target = Math.min(endAbs, dl ?? Infinity, st.day*1440+stop, st.day*1440+shoot);
     const step = Math.max(0, Math.min(target - nowAbs(st), left));
     st.minute += step;
     left -= step;
@@ -217,12 +221,13 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       delete c.cameraPlan;
       if(!answerCheckIn(st,R,answer))break;
     }
+    if(st.minute>=shoot&&openShoot(st))break;
     if (st.minute >= st.running.endsAt) {
       const main=st.running.order;
       const orders=[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))];
       for(const order of orders)out.push(completeOrder(st, order, R, hooks));
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
-      startNext(st);
+      startNext(st, R);
     }
   }
   return out;

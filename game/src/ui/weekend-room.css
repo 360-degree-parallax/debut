@@ -3,11 +3,6 @@
 .vn.sl.vn-cinema.wk-vn{z-index:49}
 .wk-scenery{position:absolute;inset:0;overflow:hidden;container-type:size}
 .wk-scenery i{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100cqw,150cqh);aspect-ratio:3/2;background-size:200% 200%;image-rendering:pixelated}
-/* 사람 그림: 얼굴이 글 위에. 낮은 창은 더 올리고, 답을 고를 때는 오른쪽으로 비켜섬 */
-.vn.sl.vn-cinema.wk-vn.wk-person .sl-stage .sl-bgimg{object-position:50% 56%}
-@media (max-height:380px){.vn.sl.vn-cinema.wk-vn.wk-person .sl-stage .sl-bgimg{object-position:50% 62%}}
-.vn.sl.vn-cinema.wk-vn.wk-person.vn-pick .sl-stage{background:#120c24}
-.vn.sl.vn-cinema.wk-vn.wk-person.vn-pick .sl-stage .sl-bgimg{translate:22vw 0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 18%);mask-image:linear-gradient(90deg,#0000,#000 18%)}
 /* 마지막 화면: 오른 값은 아래 왼쪽(조작 줄 자리), 단추는 오른쪽 */
 .vn.wk-vn:has(.wk-end) .sl-controls{visibility:hidden}
 .vn.sl.vn-cinema.wk-vn .vn-choices .wk-end>p.wkr-gain{position:fixed;left:calc(var(--px-side) + var(--px-indent));top:auto;right:auto;bottom:calc(var(--px-foot) + 8px);max-width:none;height:28px;display:flex;align-items:center;gap:10px;margin:0;padding:0;background:none;border:0;border-radius:0;font:var(--px-w-strong) var(--px-ui)/28px var(--px-ui-font);color:#ddd2f2;text-shadow:var(--px-ui-shadow);animation:wkr-rise .6s ease-out both}

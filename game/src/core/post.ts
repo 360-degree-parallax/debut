@@ -13,6 +13,7 @@ import { incidentDef } from './incidents';
 import type { GameState, HandCard, Message, PostCase, PostReply } from './model';
 import { settleOf } from './offer-card';
 import { ensurePost, noteCard } from './post-state';
+import { markAsk } from './shoot-partner';
 import { signed, signedRange, type Settle } from './settle-fmt';
 import { available, dilemma, draft, issue, participants, proposals, route, studioDay, type Job, type StudioState } from './studio';
 import { taskDef, taskMinutes } from './tasks';
@@ -232,6 +233,7 @@ export function syncPost(s: GameState): boolean {
   if (!needsSync(s)) return false;
   const booked = bookedUids(s);
   for (const c of offerCards(s)) noteCard(s, c, cardTitle(c));
+  markAsk(s);
   const live = new Set(offerCards(s).map((c) => c.uid));
   for (const r of Object.values(ensurePost(s).cases)) {
     if (r.status !== 'open' && r.status !== 'hold') continue;
