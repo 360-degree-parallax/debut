@@ -1,4 +1,4 @@
-// 직접 본 장면과 방문 약속을 밤마다 한 번 정한다(DEC-321, 기록 · 화면은 core/seen.ts).
+// 직접 본 장면과 방문 약속을 밤마다 한 번 정한다(DEC-341, 기록 · 화면은 core/seen.ts).
 // 오늘 실제로 간 곳(s.visits)에서 장면 하나를 고르고, 약속이 어떻게 됐는지 정하고, LINK를 한 통까지 보낸다. 난수 · 화면을 쓰지 않는다.
 import type {Rules} from './config';
 import type {GameState} from './model';

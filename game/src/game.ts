@@ -98,7 +98,7 @@ import { runWeekdays, nextDay, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
-/** 밤이 되면 오늘 직접 본 장면 · 방문 약속(DEC-321)을 먼저 정하고 나머지 LINK를 보냄 */
+/** 밤이 되면 오늘 직접 본 장면 · 방문 약속(DEC-341)을 먼저 정하고 나머지 LINK를 보냄 */
 const chatPulse = (st: GameState, rules: typeof R) => { seenNight(st, rules); pulseChat(st, rules); };
 
 export function newTestGame(seed = 20261211, ids: string[] = F.memberIds): GameState {

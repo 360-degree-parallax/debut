@@ -1,4 +1,4 @@
-// 첫 네 주 「직접 본 장면」과 LINK 방문 약속(DEC-321, #368 · 09-handoff/seen-moments-v2/B-stories.md). 글은 data/seen-moments.json.
+// 첫 네 주 「직접 본 장면」과 LINK 방문 약속(DEC-341, #368 · 09-handoff/seen-moments-v2/B-stories.md). 글은 data/seen-moments.json.
 // 이 파일은 기록의 모양 · 답장 · 장면 화면만(다른 파일이 가볍게 불러 씀). 밤마다 고르는 일은 core/seen-night.ts.
 // 실력 · 체력 · 관계 · 평가는 하나도 바꾸지 않는다. 난수 · 화면을 쓰지 않는다. 읽지 않은 글은 매니저가 아는 일로 쓰지 않는다.
 import data from '../../data/seen-moments.json';

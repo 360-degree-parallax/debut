@@ -1,4 +1,4 @@
-// DEC-321 직접 본 장면 · LINK 방문 약속: 같은 판에서 약속 이행 · 다른 방 · 회사 일정 · 읽지 않음을 견주고, 두 번째는 이어지고 세 번째는 없는지 본다.
+// DEC-341 직접 본 장면 · LINK 방문 약속: 같은 판에서 약속 이행 · 다른 방 · 회사 일정 · 읽지 않음을 견주고, 두 번째는 이어지고 세 번째는 없는지 본다.
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';

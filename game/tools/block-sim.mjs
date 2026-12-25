@@ -85,7 +85,7 @@ const { bundle } = await load('/src/core/week-grid.ts');
 const { openTasks, reviewPlan, reviewDraft, privateDraft } = await load('/src/core/feed.ts');
 // DAILY=1이면 화면의 「하루씩」 길(DEC-197): 확정 뒤 하루 마감 직전에서 멈추고 nextDay로 넘김. 사건은 화면에서 답할 수 있는 때에만 답함.
 const DAILY = process.env.DAILY === '1';
-// MORNING=lead: 아침마다 각자 연습 반나절에 실력 평균이 가장 낮은 한 사람을 앞에 세움(DEC-319 1.3 · 0.9배). best = 가장 높은 사람. visit = 추천 그대로 두고 방만 고름(약속한 방 먼저, 없으면 번갈아), 직접 본 장면 LINK에 첫 답(DEC-321)
+// MORNING=lead: 아침마다 각자 연습 반나절에 실력 평균이 가장 낮은 한 사람을 앞에 세움(DEC-319 1.3 · 0.9배). best = 가장 높은 사람. visit = 추천 그대로 두고 방만 고름(약속한 방 먼저, 없으면 번갈아), 직접 본 장면 LINK에 첫 답(DEC-341)
 const MORNING = process.env.MORNING;
 const { halfDetail, HALVES, setPair, setSolo, morningOpen, confirmMorning, visitRooms } = await load('/src/core/morning-detail.ts');
 const pickLead = (s) => {
@@ -179,7 +179,7 @@ function run(seed) {
         act.life.bondClose(s);
         continue;
       }
-      if (sc.kind === 'seen') { if (!seenView(s).done) act.life.seenPick(s, seed % 2); act.life.seenClose(s); continue; } // 직접 본 장면(DEC-321)
+      if (sc.kind === 'seen') { if (!seenView(s).done) act.life.seenPick(s, seed % 2); act.life.seenClose(s); continue; } // 직접 본 장면(DEC-341)
       if (sc.kind === 'exit') {
         // 「할 얘기 있어요」: 첫 이유에 맞는 답 → 실패하면 가장 싼 계약 조건 → 못 걸면 보냄. 실제 화면에서는 주간 진행이 여기서 멈춘다.
         const ex = s.life.exit, T = LIFE_TEXT.exit;
@@ -427,7 +427,7 @@ function run(seed) {
       if (s.phase === 'morning' && (!s.studio?.plan || s.studio.week !== Math.floor(s.day / 7))) planWeek();
       const from = s.day;
       let guard = 0, r, fixes = 0;
-      const dayHooks = MORNING ? { ...hooks, morning: true } : hooks; // 화요일부터의 아침에도 고르게(DEC-321에서 고침 — 전에는 월요일만)
+      const dayHooks = MORNING ? { ...hooks, morning: true } : hooks; // 화요일부터의 아침에도 고르게(DEC-341에서 고침 — 전에는 월요일만)
       // (DAILY) 하루마다 한 바퀴
       do {
         r = (DAILY && r?.stop === 'day' && s.phase === 'night' && nextDay(s, R, dayHooks, s.day)) || runWeekdays(s, R, dayHooks);

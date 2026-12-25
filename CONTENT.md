@@ -1,6 +1,6 @@
 # DEBUT 콘텐츠 실측
 
-2026-12-25 · Claude · `claude/seen-stories-1225` ([DEC-321](06-decisions/decision-log.md), 병합 전) · `game/data/seen-moments.json` 추가. 2 ~ 4주차 짧은 장면 네 사람 × 첫 만남 1편과 다시 만난 날(답에 따라 1 ~ 2편), LINK 6종(약속 제안 · 다른 방에 간 날 · 회사 일정 · 가지 않은 방 소식 3종), 약속 표시 문구 4줄. 한 판에서 장면은 한 주 두 편까지라 전부 보지는 못한다. 아래 집계는 다시 돌리지 않음.
+2026-12-25 · Claude · `claude/seen-stories-1225` ([DEC-341](06-decisions/decision-log.md), 병합 전) · `game/data/seen-moments.json` 추가. 2 ~ 4주차 짧은 장면 네 사람 × 첫 만남 1편과 다시 만난 날(답에 따라 1 ~ 2편), LINK 6종(약속 제안 · 다른 방에 간 날 · 회사 일정 · 가지 않은 방 소식 3종), 약속 표시 문구 4줄. 한 판에서 장면은 한 주 두 편까지라 전부 보지는 못한다. 아래 집계는 다시 돌리지 않음.
 
 2026-12-25 · Claude · `cg-drop-23` ([DEC-317](06-decisions/decision-log.md), 2026-12-25 배포) · 그림 파일 24장 삭제(뺀 23장 + PULSE S02 첫 장), 58장 교체. `art/story` 최상위 86 → 81 · 숙소 18 → 15 · LINK 프로필 사진 36 → 34 · PULSE 무료 연속 사진 8 → 7. 1인 장면 새 그림 54 → 56장. PULSE 원고 수는 그대로지만 S34 · T30 · T36과 팬 글 F17은 노출 대기.
 

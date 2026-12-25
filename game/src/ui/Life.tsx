@@ -85,7 +85,7 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
 }
 
 const SEEN_BG = { practice: PRACTICE_BG, studio: 'scene/portrait/recording-booth.webp', field: 'scene/portrait/backstage.webp' } as const;
-/** 오늘 직접 본 장면(DEC-321, core/seen.ts): 매니저가 간 방에서 있었던 일. 수치는 바뀌지 않아 보여 줄 값도 없음 */
+/** 오늘 직접 본 장면(DEC-341, core/seen.ts): 매니저가 간 방에서 있었던 일. 수치는 바뀌지 않아 보여 줄 값도 없음 */
 function SeenScene({ s, run }: { s: GameState; run: Run }) {
   const v = seenView(s);
   if (!v) return null;
