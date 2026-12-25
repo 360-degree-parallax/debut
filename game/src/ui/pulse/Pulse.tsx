@@ -1,5 +1,5 @@
 import { memberImg } from '../member-art';
-import { AnswerMark, cardOf as doneCardOf, justAnswered, replyOf, valueRows } from '../incident-done';
+import { AnswerMark, answerLabel, cardOf as doneCardOf, justAnswered, replyOf, valueRows } from '../incident-done';
 import { EmptyPreview } from '../EmptyPreview';
 import { LinkShare } from '../LinkShare';
 import { shortIn, shortName } from './short-name';
@@ -370,12 +370,22 @@ function ArticleScreen({ s, run, id, choose, back, open, held }: { s: GameState;
       <div class="pp-side">
         {paper}
         {a.body && <p class="pp-box">{a.body}</p>}
-        {inc && <div class="pp-box"><IncidentCards s={s} inc={inc} choose={choose} /></div>}
+        {inc && <Answered s={s} inc={inc} />}
         <div class="pp-acts">{save}{!inc && <LinkShare s={s} run={run} share={{ kind: 'news', id }} title={a.title} />}</div>
         {related.map((item) => <Card key={item.kind + item.id} {...cardOf(s, item)} open={() => open(item)} />)}
       </div>
     </div>}
   </Screen>;
+}
+/** 나중에 다시 연 기사: 내가 고른 답과 멤버 답장만. 바뀐 값은 고른 순간에만 보이고 여기 남기지 않음 */
+function Answered({ s, inc }: { s: GameState; inc: GameState['incidents'][number] }) {
+  const reply = replyOf(s, inc), label = answerLabel(inc).split(' — ').at(-1)!;
+  if (!label && !reply) return null;
+  return <div class="pp-said" data-inc-done={inc.status}>
+    {label && <p class="pp-said-me">{label}</p>}
+    {inc.status === 'expired' && <small>시한 지나 멤버가 정함</small>}
+    {reply && <p class="pp-said-re"><b>{s.members.find((m) => m.id === reply.from)?.name}</b>{reply.text}</p>}
+  </div>;
 }
 /** 답한 뒤(DEC-213): 고른 카드는 모양 그대로 남고 나머지는 아래로 물러남. 바뀐 값은 옆에 크게. */
 function Kept({ s, inc, options }: { s: GameState; inc: GameState['incidents'][number]; options: { id: string; face: ComponentChildren }[] }) {
