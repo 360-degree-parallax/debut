@@ -15,6 +15,8 @@ import { art, at, Btn, fs, Num, Txt } from '../act/kit';
 import { giftBlockText as BLOCK } from '../gift-block-text';
 import { Full } from './shell';
 import { scenePos } from '../scene-focus';
+import { memberColor } from '../vn-logic';
+import '../notebook-desk.css';
 
 const T = text.gift;
 const ART = T.art as Record<string, string>;
@@ -45,7 +47,7 @@ export function GiftScreen({ s, id, run, close }: { s: GameState; id: string; ru
   });
   return <Full kind="gift" label={fill(T.title, { name })} onCancel={close} bg="art/story/w13.webp" shade="linear-gradient(#120c24c4,#120c24ea)">
     {done ? <Reaction d={done} id={id} name={name} close={close} /> : <>
-      <i class="dk-bust" style={{ ...at(664, 40, 330, 330), ...art(vnBust(id)?.src ?? standArt(id), '50% 100%') }} />
+      <i class="dk-bust" style={{ ...at(664, 40, 330, 419), '--c': memberColor(id)?.bg, ...art(vnBust(id)?.src ?? standArt(id), '50% 100%'), ...memberBg(vnBust(id)?.src ?? standArt(id), 'arms', { screen: 'team', aspect: 330 / 419 }) }} />
       <Txt x={40} y={28} w={640} size={34}>{fill(T.title, { name })}</Txt>
       {heard && <p class="dk-heard" style={{ ...at(42, 82, 560), ...fs(17) }}><b>{T.heard}</b>“{heard}”</p>}
       <div class="pf-tags dk-gifts" role="group" aria-label={T.pick} style={at(24, 140, 628, 222)}>
@@ -71,7 +73,7 @@ function Reaction({ d, id, name, close }: { d: Done; id: string; name: string; c
   const known = d.r.r !== 0;
   const sign = (n: number) => (n > 0 ? '+' : '−') + Math.abs(Math.round(n * 10) / 10);
   return <div class="dk-react" role="status">
-    <i class={"dk-react-pic dk-bleed-l" + (pic ? "" : " dk-cut")} style={{ ...at(0, 0, 560, 459), ...(pic ? art(pic, scenePos(pic, 560 / 459, '50% 30%')) : { ...art(bust!, '50% 100%'), backgroundSize: 'contain', ...memberBg(bust!, 'arms') }) }} />
+    <i class={"dk-react-pic dk-bleed-l" + (pic ? "" : " dk-cut")} style={{ ...at(0, 0, 560, 459), ...(pic ? art(pic, scenePos(pic, 560 / 459, '50% 30%')) : { ...art(bust!, '50% 100%'), backgroundSize: 'contain', ...memberBg(bust!, 'arms', { screen: 'team' }) }) }} />
     <h2 class="dk-react-t pf-res" style={{ ...at(590, 40, 370), ...fs(title.length > 20 ? 28 : 40) }}>{title}</h2>
     {sub && <p class="dk-react-s" style={{ ...at(592, 188, 370), ...fs(18) }}>{sub}</p>}
     {(known || d.r.learned) && <div class="dk-learn" style={at(590, 232, 363, 92)}>

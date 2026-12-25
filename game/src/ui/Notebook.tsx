@@ -26,6 +26,7 @@ import {
 import {dueToday,knownSources} from '../core/book-pages';
 import {scraps} from './pulse/Stories';
 import { NoteList } from './NotebookBook';
+import desk from '../../data/desk.json';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -190,46 +191,94 @@ function Tags({ tags }: { tags: RelDetail['tags'] }) {
 
 export function RelTab({ s }: { s: GameState }) {
   const [group, setGroup] = useState<RelGroup>('pair');
-  const [sel, setSel] = useState<string | null>(null); // 쌍 키 · 멤버 id
-  const [focus, setFocus] = useState<string | null>(null); // 지도에서 얼굴을 눌러 고른 멤버
+  const [sel, setSel] = useState<string | null>(null); // 쌍 키 · 멤버 id(비면 고른 멤버와 나)
+  const [who, setWho] = useState<string | null>(null); // 지도에서 얼굴을 눌러 고른 멤버
   const [co, setCo] = useState(false); // 회사 칸 열림
   const sheetRef = useRef<HTMLDivElement>(null);
-  const opened = sel !== null;
-  useEffect(() => { if (opened) sheetRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [group, sel]);
+  useEffect(() => { if (sheetRef.current) sheetRef.current.scrollTop = 0; }, [group, sel, who, co]);
   if (!featureOpen(s, 'social', R)) return <p class="muted">{nbText('rel', 'locked')}</p>;
+  const me = s.members.find((m) => m.id === who) ?? s.members[0];
   const detail: RelDetail | null = !sel ? null
     : group === 'pair' ? (() => { const [a, b] = sel.split('|'); return a && b ? pairDetail(s, a, b, R) : null; })()
     : group === 'mgr' ? managerDetail(s, sel, R)
     : companyDetail(s, sel, R);
   const pickGroup = (g: RelGroup) => { setGroup(g); setSel(null); };
-  const openEdge = (e: MapEdge) => { setGroup(e.group); setSel(e.sel); };
+  const openEdge = (e: MapEdge) => {
+    setCo(false);
+    if (e.group === 'mgr') { setWho(e.sel); setSel(null); } else { setGroup(e.group); setSel(e.sel); }
+  };
   const map = relMapView(s, R);
-  const list = <RelList s={s} group={group} sel={sel} pickGroup={pickGroup} setSel={setSel} />;
+  const mine = me && managerDetail(s, me.id, R);
+  const bars = me && memberRel(s, me.id);
+  const pairs = me ? pairCells(s, R).filter((c) => c.key.split('|').includes(me.id)) : [];
   return (
-    <>
-      <RelMap map={map} focus={focus} setFocus={setFocus} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} />
-      {!co && <DuoBook s={s} focus={focus}/> }
-      {co && (
-        <section class="nb-copanel" aria-label={RELMAP_TEXT.companyHead}>
-          <h3>{RELMAP_TEXT.companyHead}</h3>
-          <ul class="nb-pairs nb-show">
-            {companyRows(s, R).map((r) => (
-              <li key={r.id}>
-                <button class={`nb-row ${group === 'co' && sel === r.id ? 'on' : ''}`} aria-pressed={group === 'co' && sel === r.id} onClick={() => { setGroup('co'); setSel(r.id); }}>
-                  <span class="nb-rname">{r.name} → 회사</span>
-                  <span class="nb-rlabel">{r.label ?? '—'}</span>
-                </button>
+    <div class="nb-two nb-relbook">
+      <div class="nb-col">
+        <RelMap map={map} focus={co ? null : me?.id ?? null} setFocus={(id) => { if (id) setWho(id); setSel(null); setCo(false); }} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} />
+      </div>
+      <div class="nb-col" ref={sheetRef}>
+        {co && (
+          <section class="nb-copanel" aria-label={RELMAP_TEXT.companyHead}>
+            <h3>{RELMAP_TEXT.companyHead}</h3>
+            <ul class="nb-pairs nb-show">
+              {companyRows(s, R).map((r) => (
+                <li key={r.id}>
+                  <button class={`nb-row ${group === 'co' && sel === r.id ? 'on' : ''}`} aria-pressed={group === 'co' && sel === r.id} onClick={() => { setGroup('co'); setSel(r.id); }}>
+                    <span class="nb-rname">{r.name} → 회사</span>
+                    <span class="nb-rlabel">{r.label ?? '—'}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {detail && <RelBox s={s} pair={group === 'pair' ? sel : null} d={detail} onClose={() => setSel(null)} />}
+        {!co && !detail && me && mine && <>
+          <h2 class="nb-relt">{josa(desk.book.relMine.replace('{name}', me.name))}</h2>
+          <p class="nb-rellabel">{mine.label ?? <span class="muted">{nbText('rel', 'noLabel')}</span>} <Tags tags={mine.tags} /></p>
+          {bars && <ul class="nb-rbars" aria-label={bars.head}>
+            {bars.bars.map((b) => (
+              <li key={b.key} class={`nb-rb ${b.openLower ? 'guard' : ''}`} data-rel={b.key}>
+                <span class="nb-rb-l">{b.label}</span><b class="nb-rb-v num">{b.value}</b>
+                <span class="nb-rb-t" role="img" aria-label={`${b.label} ${b.value} / 100`}><span class="nb-rb-f" style={{ width: `${b.pct}%` }} /></span>
               </li>
             ))}
+          </ul>}
+          {bars && <p class="muted small">{bars.guardLegend}</p>}
+          {bars && <p class="small"><span class="muted">{bars.recentHead}</span> {bars.recent}</p>}
+          <ul class="nb-pairs nb-show">
+            {pairs.map((c) => {
+              const other = c.key.split('|').find((id) => id !== me.id);
+              return <li key={c.key}>
+                <button class="nb-row" onClick={() => { setGroup('pair'); setSel(c.key); }}>
+                  <span class="nb-rname">{josa(desk.book.relPair.replace('{A}', me.name).replace('{B}', s.members.find((m) => m.id === other)?.name ?? ''))}</span>
+                  <span class="nb-rlabel">{c.label ?? '—'}</span>
+                </button>
+              </li>;
+            })}
           </ul>
-        </section>
-      )}
-      <div ref={sheetRef}>{detail && <RelBox s={s} pair={group==='pair'?sel:null} d={detail} onClose={() => setSel(null)} />}</div>
-      <details class="nb-maplist">
-        <summary>{RELMAP_TEXT.listOpen}</summary>
-        {list}
-      </details>
-    </>
+          <p class="nb-line">{mine.oneLiner ?? <span class="muted small">{nbText('rel', 'noLine')}</span>}</p>
+          <h3>있었던 일</h3>
+          <Causes causes={mine.causes} />
+          <DuoBook s={s} focus={me.id} />
+          <SharedScenes key={me.id} s={s} pair={me.id} />
+        </>}
+        <details class="nb-maplist">
+          <summary>{RELMAP_TEXT.listOpen}</summary>
+          <RelList s={s} group={group} sel={sel} pickGroup={pickGroup} setSel={(k) => { setCo(false); setSel(k); }} />
+        </details>
+      </div>
+    </div>
+  );
+}
+
+const josa = (t: string) => t.replace(/([가-힣])와\(과\)/g, (_, c: string) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와'));
+
+function Causes({ causes }: { causes: RelDetail['causes'] }) {
+  return causes.length === 0 ? <p class="muted small">{nbText('rel', 'noCause')}</p> : (
+    <ul class="nb-list small">
+      {causes.map((c, i) => <li key={i}><span class="muted">{dayText(c.day)}</span> {c.from} → {c.to} · {c.text} <span class={`chip nb-st ${c.status === '미해결' ? 'open' : ''}`}>{c.status}</span></li>)}
+    </ul>
   );
 }
 
@@ -397,11 +446,7 @@ export function RelBox({ d, onClose,s,pair }: { s:GameState;pair:string|null; d:
       <p class="nb-line">{d.oneLiner ?? <span class="muted small">{nbText('rel', 'noLine')}</span>}</p>
       {pair&&<div class="bk-pair">{pair.split('|').map(id=><span key={id}><FaceCrop id={id} size={54} round/>{s.members.find(m=>m.id===id)?.name}</span>)}</div>}
       <h3>있었던 일</h3>
-      {d.causes.length === 0 ? <p class="muted small">{nbText('rel', 'noCause')}</p> : (
-        <ul class="nb-list small">
-          {d.causes.map((c, i) => <li key={i}><span class="muted">{dayText(c.day)}</span> {c.from} → {c.to} · {c.text} <span class={`chip nb-st ${c.status === '미해결' ? 'open' : ''}`}>{c.status}</span></li>)}
-        </ul>
-      )}
+      <Causes causes={d.causes} />
       {pair&&<SharedScenes key={pair} s={s} pair={pair}/>}
     </div>
   );
