@@ -209,6 +209,8 @@ export interface ChatRules {
   ignore: { halfDayMinutes: number; rapport: number; readOkRapport: number; repeatDays: number; repeatCount: number };
   bond: { ignoreStrain: number; hurtStrain: number; warmRelief: number; nightRelief: number; warn1: number; warn2: number; close: number; reopenRapport: number };
   call: { perDay: number; nightFrom: number; p: number; mentalLow: number; urgentMental: number; fromDay: number };
+  /** DEC-350 놓친 전화를 다시 걸 수 있는 날 수(놓친 날 뒤로, 그날 일정 시작 전까지) */
+  redial: { days: number };
   typing: { baseMs: number; perStage: number; perWarn: number; minMs: number };
   keepDays: number;
   effectScale: number;
@@ -231,6 +233,8 @@ type Range = [number, number];
 export interface ActivityRules {
   /** DEC-220 팬사인회 쪽지를 건넨 멤버 의욕(가안) */
   fansignNote: { match: number; other: number };
+  /** DEC-351 공개 전 라이브의 시청자 · 하트(보여 주기만) */
+  newsong: { base: number; perFandom: number; grow: number[]; heartRate: number[] };
   /** 음악방송 날(DEC-204, 가안). 엔진은 stage-day.ts. */
   stageDay: {
     pickMotivation: number; firstPickMotivation: number; pubShare: number;

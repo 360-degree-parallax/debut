@@ -2,7 +2,7 @@ import { linkContact } from './link-contacts';
 import {useLayoutEffect,useRef,useState,useEffect} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {play} from './sfx';
-import {activeScript,callOptions,liveCall,ringing,roomName,type ChatCall} from '../core/chat';
+import {activeScript,callOptions,inRoomCall,liveCall,ringing,roomName,type ChatCall} from '../core/chat';
 import {callCards,CARD_TEXT,type CallCard} from '../core/call-cards';
 import {given} from '../core/talk';
 import {actFor,actOf} from '../core/week-blocks';
@@ -168,7 +168,9 @@ function Intro({card,label,done,stage}:{card:Act;label:string;done:()=>void;stag
  </button>;
 }
 export function IncomingCall(props:Props){
- const s=props.s, c=ringing(s)??liveCall(s)??(s.chat?.call?.receipt?s.chat.call:null);
+ const s=props.s;
+ // 대화방 안에서 다시 건 통화는 통화 창을 띄우지 않음(DEC-350, Chat.tsx)
+ const c=inRoomCall(s)?null:ringing(s)??liveCall(s)??(s.chat?.call?.receipt?s.chat.call:null);
  return c?<Phone key={c.id} {...props} c={c}/>:null;
 }
 function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){

@@ -29,7 +29,7 @@ export function FanSign({ s, run }: { s: GameState; run: Run }) {
   const bg = { bg: 'art/story/eval1_done.webp', shade: 'linear-gradient(#120c24c0,#120c24ee)', pos: '50% 50%' };
   if (!picked && !scene.given) {
     const go = (a: SignApproach) => { run((x) => setFansignApproach(x, a)); setPicked(true); };
-    return <Stage kind="sign" label={F.title} {...bg}>
+    return <Stage kind="sign act-px" label={F.title} {...bg}>
       <Txt x={0} y={88} w={993} size={38} center>{F.title}</Txt>
       {(['face', 'video'] as const).map((a, i) => <Btn key={a} x={236 + i * 271} y={220} w={250} h={96} on={scene.approach === a} onClick={() => go(a)}>
         {F[a]}<small>{F[`${a}Note`]}</small></Btn>)}
@@ -45,7 +45,7 @@ export function FanSign({ s, run }: { s: GameState; run: Run }) {
     run((x) => { const r = giveNote(x, id); if (r) setLast({ n: scene.given, member: id, line: r.line }); });
   };
   const cardAt = (e: PointerEvent) => (e.currentTarget as Element).ownerDocument.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-give]')?.dataset.give;
-  return <Stage kind="sign" label={F.title} {...bg}>
+  return <Stage kind="sign act-px" label={F.title} {...bg}>
     {!done && <button type="button" class={'ax-note' + (drag ? ' dragging' : '')} data-note={note.index}
       style={{ ...at(58, 56, 300, 232), ...fs(21), ...(drag ? { translate: `${drag.x}px ${drag.y}px`, transformOrigin: drag.grab, pointerEvents: 'none' } : {}) }}
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ x: 0, y: 0, from: [e.clientX, e.clientY], grab: `${e.offsetX}px ${e.offsetY}px` }); }}

@@ -3,8 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { GameState, MonthReport } from '../core/model';
 import { R } from '../game';
 import { fanNotice, fanTotal, firstDepositScene } from './milestones';
-import { storyPath } from './StoryArt';
-import { sceneArt } from './scene-art';
 import { prefersReduced } from './fx-core';
 import './milestones.css';
 import { depositArt } from './StoryArt';
@@ -63,39 +61,6 @@ function Stage({label,children,close,still}:{label:string;children:ComponentChil
     {children}
     <button type="button" class="ms-x" aria-label="닫기" onClick={close}>×</button>
   </dialog>;
-}
-
-function Emblem() {
-  return <svg class="ms-v" viewBox="-173 -125 346 240" aria-hidden="true">
-    <defs><linearGradient id="ms-gold" x2="1" y2=".3">
-      {['#c88641','#fff6d1','#d3994e','#ffefb2','#b37630'].map((color,i)=><stop offset={i/4} stop-color={color}/>)}
-    </linearGradient></defs>
-    <g fill="url(#ms-gold)">
-      {[-1,1].map(k=><g transform={'scale('+k+' 1)'}>{Array.from({length:11},(_,i)=>{
-        const t=i*Math.PI/20;
-        return <path transform={`translate(${32+108*Math.sin(t)} ${94-110*(1-Math.cos(t))}) rotate(${-9*i})`}
-          d="M0 0Q6 -24 28 -27Q24 -5 0 0M4 1Q25 1 37 14Q14 18 4 1"/>;
-      })}</g>)}
-      <path d="M-100 -78H-40L5 25L57 -78H97L17 85H-16Z" stroke="#fff6d4"/>
-    </g>
-    <path fill="#fff3b655" d="M-100 -78L-16 85L-22 -9Z M17 85L57 -78H97Z"/>
-    <path class="ms-star" fill="white" d="M6 -114l6 37 36 6-36 6-6 36-6-36-36-6 36-6z"/>
-  </svg>;
-}
-
-export function RookieStage({award,prize,group}:{award:string;prize:string;group:string}) {
-  const [open,set]=useState(true);
-  const [still]=useState(prefersReduced);
-  if(!open) return <button class="ms-again" onClick={()=>set(true)}>{prize} 다시 보기</button>;
-  return <Stage label={prize} close={()=>set(false)} still={still}>
-    <div class="ms-bow"><img src={sceneArt(storyPath('monthly-pass'))} alt="무대에 선 멤버들"/></div>
-    <div class="ms-honour">
-      <Emblem/>
-      <div><span>{award}</span><strong>{prize}</strong><b>{group}</b></div>
-    </div>
-    {!still && <div class="ms-dust" aria-hidden="true">{Array.from({length:48},(_,i)=>
-      <i style={{left:(i*37%101)+'%',animationDelay:-(i*17%60)/10+'s',animationDuration:5+i%4+'s'}}/>)}</div>}
-  </Stage>;
 }
 
 type Scene=NonNullable<ReturnType<typeof firstDepositScene>>;

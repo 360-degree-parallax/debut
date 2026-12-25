@@ -1,5 +1,10 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 첫날 수첩([DEC-352](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 데뷔 뒤 활동 화면([DEC-286](06-decisions/decision-log.md)), 음악방송 1위 「네 얼굴」([DEC-333](06-decisions/decision-log.md)), 시상식([DEC-323](06-decisions/decision-log.md)) 새 모양.
+2026-12-25 · Claude · 놓친 전화를 LINK 방 안에서 다시 걸기([DEC-350](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 콘서트와 운동 대회 새 모양([DEC-299](06-decisions/decision-log.md)), 신곡이 공개되는 날의 라이브([DEC-351](06-decisions/decision-log.md)).
+
 2026-12-25 · Codex · codex/free-rivals-w8 · PR #398 · [매체별 집필 기준](00-bible/03-scenario.md#medium-voice) 추가 · [앞 팀과 뒤 팀](04-scenario/free-rivals-w8.md) · 기존 데뷔조 편성과 보충 후보 분리. 2~8주 밤 장면 11편의 대면·통화 대사를 점검하고 여준서, 윤진혁, NHF 장면을 개정했다. 2주 모니터링과 3주 커버를 읽은 기록으로 마지막 대사를 나눴다. 기존 산출물 보완으로 제작 집계 유지. [무료 1~8주 CG 위치표](04-scenario/week01-08-cg.md) · 1~8주 대면·통화와 LINK 말높이, 일지와 본편을 나눈 뒤의 연결을 교정했다. 다음 검수는 5주 게시 이력 양쪽과 6주 이력 소개 선택, 8주 입금 컷 실기 확인.
 2026-12-25 · Claude · `scene-art-3` · 새 그림 3장(회사 사무실 밤 · 주말 만남 상대 · 차소영과 연인의 바닷가) 교체, 프로필 사진 「연습실 거울」을 자리째 뺌([DEC-362](06-decisions/decision-log.md), 배포 전). 남도하 LINK 카드의 첫 배경은 숙소 창문 그림으로 이어짐. 제작 완료 수 · 분모 · 합계는 유지.
 2026-12-25 · Claude · `scene-art-34` · 고른 새 그림 34장을 반영하고 4장을 자리째 뺌([DEC-361](06-decisions/decision-log.md), 2026-12-25 배포). 일정 카드 6 · PULSE 5 · LINK 프로필과 대화 사진 4 · 만난 인물 3 · 이야기와 소품 16. 네 명이 서명한 사진 뒷면은 글자를 각자의 한글 서명으로 고침. 뺀 그림이 뒤 배경이던 책 · 저장 · 잠시 멈춤 · 팬사인회 · 주간 보고는 새 책상 그림으로 바꿈. 구매 화면의 CG 수는 39 → 38장. 첫 주 새 장면 5장(준희 · 태건 2 · 도하 · 승재)은 제작 중. 제작 완료 수 · 분모 · 합계는 유지.
