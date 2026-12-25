@@ -42,7 +42,7 @@ function walk(to: HTMLImageElement, a: Rect, b: Rect): Keyframe {
 export function storyEnter(root: HTMLElement): () => void {
   const leave = () => { leftAt = performance.now(); };
   const home = document.querySelector('.wrap.app.tab-today .pane-today');
-  if (!home || !shown(home) || reduced() || !root.animate || performance.now() - leftAt < CHAIN_MS) return leave;
+  if (!home || !shown(home) || reduced() || !root.animate || performance.now() - leftAt < CHAIN_MS || document.querySelector('.night-turn')) return leave;
 
   // 앞에 선 사람이 없는 HOME(주간표)이면 장소가 퍼지고 말하는 사람이 옆에서 들어옴
   const bust = [...home.querySelectorAll<HTMLImageElement>('.sun-home .sun-bust img')].find(shown);
