@@ -1,0 +1,94 @@
+/* 가면 노래 대결(DEC-287). 판 1040×480: --u = 시안 1px. 모양은 px-btn.css 값(네모 · 외곽선 상자 없음). */
+.bs.mk .bs-stage { --u: min(calc(100cqw / 1040), calc(100cqh / 480)); left: calc(50% - var(--u) * 520); top: calc(50% - var(--u) * 240); width: calc(var(--u) * 1040); height: calc(var(--u) * 480); font-family: var(--px-ui-font); letter-spacing: var(--px-track); font-weight: var(--px-w-text); }
+.bs.mk .bs-stage :is(h2, ol) { margin: 0; padding: 0; line-height: 1.35; }
+.bs.mk .bs-stage p { margin: 0; line-height: 1.45; }
+.bs.mk h2, .mk b { color: #fff; font-weight: var(--px-w-strong); }
+.bs.mk .mk-head small { color: #d5c9ea; }
+
+/* 그림 · 가면 · 빛 */
+.bs.mk img.mk-half { position: absolute; max-width: none; height: auto; pointer-events: none; }
+.bs.mk img.mk-half.fade { -webkit-mask-image: linear-gradient(#000 var(--a), #0000 var(--b)); mask-image: linear-gradient(#000 var(--a), #0000 var(--b)); }
+.mk img.mk-half.shadow { filter: brightness(0) drop-shadow(0 0 1px #c9a8ff) drop-shadow(0 0 12px #8a55f2); }
+.mk img.mk-half.known { filter: brightness(.82); }
+.mk img.mk-half.reveal { animation: mk-reveal .6s ease-out both; }
+.bs.mk .mk-mask { position: absolute; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 14px #a673ffb0); }
+.mk .mk-mask.fall { translate: calc(var(--u) * 150) calc(var(--u) * 96); rotate: 22deg; animation: mk-fall .6s ease-in both; }
+.bs.mk .mk-beam { position: absolute; top: calc((var(--u) * 480 - 100cqh) / 2) !important; height: 100cqh; background: linear-gradient(#d9c6ff, color-mix(in srgb, var(--c) 30%, transparent) 75%, transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); opacity: .45; pointer-events: none; }
+@keyframes mk-reveal { from { filter: brightness(0); } to { filter: brightness(1); } }
+@keyframes mk-fall { from { translate: 0 0; rotate: 0deg; } to { translate: calc(var(--u) * 150) calc(var(--u) * 96); rotate: 22deg; } }
+
+/* 단추 · 답 · 탭: px-btn.css 값 */
+.bs.mk .life-acts { display: flex; flex-wrap: nowrap; margin: 0; }
+.bs.mk .mk-acts { align-items: flex-end; z-index: 2; }
+.bs.mk button.mk-b { flex: 1; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 0; box-shadow: none; background: var(--px-btn-main); color: #fff; font-weight: var(--px-w-strong); line-height: 1.2; text-shadow: var(--px-ui-shadow); white-space: nowrap; cursor: pointer; }
+.bs.mk button.mk-b.no { background: var(--px-btn-no); color: #ffb3b3; font-weight: var(--px-w-text); }
+.bs.mk button.mk-b.main:active:not(:disabled) { background: var(--px-btn-press); translate: 0 1px; }
+.bs.mk button.mk-b:disabled { background: var(--px-btn-off); color: #8577a6; opacity: 1; cursor: default; }
+.bs.mk .mk-opts { flex-direction: column; gap: calc(var(--u) * 10); }
+.bs.mk button.mk-opt { flex: none; width: 100%; min-height: max(44px, calc(var(--u) * 56)); padding: 6px calc(var(--u) * 20); border: 0; border-radius: 0; box-shadow: none; background: var(--px-opt-bg); color: #e6dcf7; text-align: left; font-weight: var(--px-w-text); line-height: 1.35; cursor: pointer; }
+.bs.mk button.mk-opt:is(:active, :focus-visible) { background: var(--px-opt-on); color: #fff; font-weight: var(--px-w-strong); }
+.bs.mk .mk-rail { display: flex; list-style: none; }
+.bs.mk .mk-rail li { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; background: var(--px-btn-sub); color: #c3b5de; white-space: nowrap; }
+.bs.mk .mk-rail li.past { color: #fff; }
+.bs.mk .mk-rail li.on { background: var(--px-btn-main); color: #fff; font-weight: var(--px-w-strong); }
+
+/* 글 */
+.mk-head { text-shadow: 0 2px 12px #000; white-space: nowrap; z-index: 1; }
+.mk .mk-head small { margin-left: 8px; font-weight: var(--px-w-text); }
+.bs.mk .mk-intro { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-shadow: 0 2px 10px #000; }
+.bs.mk .mk-intro p { color: #e9e0ff; }
+.bs.mk .mk-intro p.life-hint { margin: 0; color: #d5c9ea; }
+.bs.mk .mk-note { text-align: center; color: #e9e0ff; }
+.bs.mk .mk-note.bad { color: #ffb3b3; }
+.bs.mk .mk-note.left { text-align: left; color: #d5c9ea; }
+.mk-say { padding: .45em .9em; background: linear-gradient(90deg, #2b1f58e6, #2b1f5890); white-space: nowrap; animation: fade-in .3s both; }
+.mk-result { text-align: center; text-shadow: 0 2px 12px #000; }
+.bs.mk .mk-result p:first-child { font-weight: var(--px-w-strong); }
+.bs.mk .mk-result p + p { color: #d5c9ea; }
+.mk-keep, .mk-reveal { text-shadow: 0 2px 10px #000; }
+.bs.mk .mk-keep p:first-child { font-weight: var(--px-w-strong); }
+.bs.mk .mk-keep p + p, .bs.mk .mk-reveal small { color: #d5c9ea; }
+.mk .mk-buzz small { display: block; color: #ffc4f0; }
+.bs.mk .mk-buzz p { margin-top: calc(var(--u) * 6); font-weight: var(--px-w-strong); }
+.mk-reveal { display: flex; flex-direction: column; z-index: 1; }
+.bs.mk .mk-reveal p.mk-name { margin: calc(var(--u) * 4) 0 calc(var(--u) * 12); font-weight: var(--px-w-strong); line-height: 1.3; }
+.bs.mk .mk-reveal p.mk-own { margin-top: calc(var(--u) * 10); color: #d5c9ea; max-width: calc(var(--u) * 320); }
+
+/* 고르기 카드: 사진이라 흰 1px 선 + 기울임 */
+.bs.mk button.mk-card { position: absolute; display: block; min-height: 0; padding: 0; overflow: hidden; border: 1px solid #ffffffb0; border-radius: 0; background: linear-gradient(#4a2f94, #1d1440); box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 30) #000a; color: #fff; cursor: pointer; transition: top .25s; }
+.bs.mk button.mk-card.on { border-color: #fff; box-shadow: 0 0 calc(var(--u) * 36) #8a55f2; }
+.bs.mk .mk-card img.mk-half { transition: filter .25s; }
+.bs.mk .mk-card.on img.mk-half { filter: brightness(0) drop-shadow(0 0 1px #c9a8ff) drop-shadow(0 0 10px #8a55f2); }
+.mk-card > b { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px calc(var(--u) * 14) calc(var(--u) * 10); background: linear-gradient(transparent, #120c24f2 70%); text-align: left; }
+
+/* 공개: 빛줄기가 가운데로 와 가르고(0.6초) 잠깐 멈춘 뒤 가면 쪽으로 밀림(0.5초) */
+.bs-stage > .mk-air { inset: 0; }
+.mk-air > * { position: absolute; }
+.mk-air > .mk-cover { inset: 0; height: calc(var(--u) * 560); animation: mk-cover 1.7s linear both; }
+.mk-split { background: #f1e6ff; box-shadow: 0 0 calc(var(--u) * 14) calc(var(--u) * 5) #a673ff80; rotate: 10.85deg; opacity: 0; animation: mk-split 1.7s linear both; }
+.bs.mk .mk-mask.dropped { animation: mk-show .3s 1.55s both; }
+.mk-air.done > :is(.mk-cover, .mk-split) { display: none; }
+.bs.mk .mk-air.done .mk-mask.dropped { animation: none; }
+@keyframes mk-cover {
+  0%, 34% { clip-path: polygon(0 0, calc(var(--u) * 1300) 0, calc(var(--u) * 1193) 100%, 0 100%); }
+  40%, 66% { clip-path: polygon(0 0, calc(var(--u) * 706) 0, calc(var(--u) * 599) 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, calc(var(--u) * 250) 0, calc(var(--u) * 143) 100%, 0 100%); }
+}
+@keyframes mk-split {
+  0% { translate: calc(var(--u) * -660) 0; opacity: 1; }
+  35%, 66% { translate: 0 0; opacity: 1; }
+  96% { opacity: 1; }
+  100% { translate: calc(var(--u) * -430) 0; opacity: 0; }
+}
+@keyframes mk-show { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mk img.mk-half.reveal, .mk .mk-mask.fall, .bs.mk .mk-mask.dropped, .mk-say { animation: none; }
+  .bs.mk button.mk-card, .bs.mk .mk-card img.mk-half { transition: none; }
+  .mk-air > :is(.mk-cover, .mk-split) { display: none; }
+}
+/* 568×320: 글은 12.5px 아래로 줄지 않아 차지하는 자리가 커짐 → 답 · 결과 글을 올려 단추와 떼어 놓음 */
+@container (max-width: 640px) {
+  .bs.mk .mk-opts { top: calc(var(--u) * 150) !important; }
+  .bs.mk .mk-reveal { top: calc(var(--u) * 76) !important; }
+  .bs.mk .mk-reveal p.mk-own { max-width: none; }
+}

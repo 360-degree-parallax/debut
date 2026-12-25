@@ -7,21 +7,21 @@ const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/st
 // 첫 장면 그림은 「함께한 사진」(big/Exit.tsx)에서만 불림
 const take = (id: string) => `first-takes/${id}.webp`;
 export const SCENE_FOCUS: Readonly<Record<string, number>> = {
-  [take('T01')]: .50, [take('T02')]: .46, [take('T03')]: .47, [take('T20')]: .50,
-  [bond('B01')]: .50, [bond('B02')]: .42, [bond('B04')]: .49, [bond('B05')]: .50, [bond('B07')]: .51, [bond('B08')]: .52,
-  [bond('B09')]: .44, [bond('B12')]: .50, [bond('B13')]: .55, [bond('B17-T01')]: .46, [bond('B17-T02')]: .40, [bond('B17-T03')]: .43, [bond('B18-T02')]: .47, [bond('B18-T03')]: .50,
-  [story('bday-T01')]: .50, [story('bday-T03')]: .30, [story('bday-T20')]: .50,
-  [story('settle-T01')]: .37, [story('settle-T02')]: .40, [story('settle-T03')]: .48,
+  [take('T01')]: .50, [take('T02')]: .42, [take('T03')]: .47, [take('T20')]: .50,
+  [bond('B01')]: .50, [bond('B02')]: .42, [bond('B04')]: .49, [bond('B05')]: .50, [bond('B07')]: .42, [bond('B08')]: .52,
+  [bond('B09')]: .55, [bond('B12')]: .50, [bond('B13')]: .55, [bond('B17-T01')]: .46, [bond('B17-T02')]: .40, [bond('B17-T03')]: .43, [bond('B18-T02')]: .52, [bond('B18-T03')]: .50,
+  [story('bday-T01')]: .50, [story('bday-T03')]: .49, [story('bday-T20')]: .50,
+  [story('settle-T01')]: .50, [story('settle-T02')]: .36, [story('settle-T03')]: .48,
   [story('paid-T02')]: .48, [story('paid-T03')]: .54,
-  [story('T01-0')]: .44, [story('T20-0')]: .52, [story('w17')]: .45,
-  [story('dorm/H04-1')]: .50, [story('dorm/H07-2')]: .47, [story('dorm/H13-0')]: .50, [story('dorm/H19-2')]: .48,
-  [story('week2/song-1')]: .50, [story('week2/song-2')]: .50, [story('week2/rest-2')]: .50, [story('week2/video-1')]: .50,
-  [bond('B03')]: .42, [bond('B10')]: .49, [bond('B11')]: .50, [bond('B14')]: .48, [bond('B15')]: .50, [bond('B16-drinks')]: .50, [bond('B16-water')]: .53,
-  [bond('B18-T01')]: .42, [bond('B18-T20')]: .58,
+  [story('T01-0')]: .48, [story('T20-0')]: .47, [story('w17')]: .45,
+  [story('dorm/H04-1')]: .52, [story('dorm/H07-2')]: .50, [story('dorm/H13-0')]: .51, [story('dorm/H19-2')]: .55,
+  [story('week2/song-1')]: .48, [story('week2/song-2')]: .46, [story('week2/rest-2')]: .50, [story('week2/video-1')]: .50,
+  [bond('B03')]: .42, [bond('B10')]: .49, [bond('B11')]: .50, [bond('B14')]: .48, [bond('B15')]: .50, [bond('B16-drinks')]: .50, [bond('B16-water')]: .60,
+  [bond('B18-T01')]: .48, [bond('B18-T20')]: .49,
   [story('bday-T02')]: .50, [story('paid-T01')]: .50, [story('paid-T20')]: .55, [story('settle-T20')]: .42,
-  [story('T02-0')]: .46, [story('T02-1')]: .49, [story('T03-0')]: .50, [story('T03-1')]: .51, [story('T20-1')]: .50, [story('w34')]: .47,
+  [story('T02-0')]: .46, [story('T02-1')]: .49, [story('T03-0')]: .50, [story('T03-1')]: .51, [story('T20-1')]: .50, [story('w34')]: .52,
   [story('dorm/H13-1')]: .43, [story('dorm/W16-2')]: .50, [story('week2/rest-1')]: .45, [story('week2/field-2')]: .45,
-  [story('dorm/H13-2')]: .54, [story('week2/field-1')]: .47,
+  [story('dorm/H13-2')]: .54, [story('week2/field-1')]: .47, [story('exit-stay-T02')]: .50,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);

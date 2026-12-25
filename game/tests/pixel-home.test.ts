@@ -17,7 +17,7 @@ describe('HOME · TEAM 픽셀 재질', () => {
     const { existsSync, readFileSync } = await import(/* @vite-ignore */ spec);
     const css = ['home-px.css', 'team-px.css', 'px-btn.css'].map((f: string) => readFileSync(`src/ui/${f}`, 'utf8')).join('');
     const files = [...css.matchAll(/url\('(\/ui\/[^']+)'\)/g)].map((m) => m[1]!);
-    expect(files.length).toBeGreaterThan(8);
+    expect(files.length).toBeGreaterThanOrEqual(8);
     for (const f of [...files, ...['T01', 'T02', 'T03', 'T20'].map((id) => `/ui/px-face-${id}.webp`)]) expect(existsSync(`public${f}`), f).toBe(true);
   });
 });

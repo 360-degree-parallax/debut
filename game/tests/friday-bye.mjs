@@ -113,8 +113,12 @@ try {
       }
       // 답해야 하는 사건 대화: 첫 답 → 닫기
       if(await click('.inc-talk .inc-close')||await click('.inc-talk .opt:not([disabled])')){await p.waitForTimeout(700);continue}
+      // 금요일 주말 약속 대화가 열려 있으면 HOME으로 나가기 전에 답함
+      if(await click('.ivt-later')){await p.waitForTimeout(900);continue}
       // 사건 뒤 메신저에 남아 있으면 HOME으로
       if(!await p.locator('section.df:visible').count()&&!await fb.count()){await p.locator('.mtabs button',{hasText:'HOME'}).first().click({timeout:3000}).catch(()=>{});await p.waitForTimeout(700);if(await p.locator('section.df:visible').count())continue}
+      // 저녁 전화가 와 있으면 뒤 화면이 가려지므로 먼저 넘김
+      if(await click('[data-phone=decline]')){await p.waitForTimeout(700);continue}
       if(await click('.rc-ok:not([disabled])')){await p.waitForTimeout(900);continue} // PULSE 검수
       if(await p.getByText('화면을 누르면 넘어가요').first().isVisible().catch(()=>false)){await p.mouse.click(500,230);await p.waitForTimeout(700);continue} // 게시 뒤 팬 반응
       // 금요일 아침 주말 약속(LINK 대화, DEC-238) · 멈춘 주 이어 가기
@@ -160,8 +164,9 @@ try {
         assert.equal(await p.locator('.fb-one').getAttribute('data-member'),member);
       }
       // 연타: 한 칸만
-      await p.locator('.fb-one').click({position:{x:300,y:200}});
-      await p.mouse.click(300,200);await p.mouse.click(300,200);
+      await p.evaluate(()=>{const tap=()=>document.elementFromPoint(300,200)?.click();const t0=performance.now();tap();tap();
+        return new Promise(r=>{const again=()=>{if(performance.now()-t0<200)tap();r(null)};setTimeout(again,60)})});
+      // 나머지 연타는 화면 안에서 바로 누름: 기계가 바쁘면 바깥에서 보내는 누름이 잠금 시간(250ms)보다 늦어져 연타가 아니게 됨
       await p.waitForTimeout(500);
       assert.equal((await saved()).fridayBye.at,i+1,'연타는 한 칸');
     }

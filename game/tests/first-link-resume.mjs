@@ -48,11 +48,12 @@ try {
     await p.reload();
     p.setDefaultTimeout(8000);
     const click=async name=>p.getByRole('button',{name}).first().click();
-    const log=p.locator('.chat-log[data-step], .chat-in[data-scene] .chat-log').first();
+    const log=p.locator('.chat-in[data-scene] .chat-log').first();
+    const tap=()=>log.click({position:{x:30,y:30},timeout:1500}).catch(()=>{}); // 대화를 누르면 바로 다음 줄
     const mark=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).opening.t4.reading);
     try {
       await log.waitFor();
-      for(let i=0;i<4;i++) await click(/다음 메시지 바로 보기/);
+      for(let i=0;i<4;i++) await tap();
       const before=await mark();
       assert.equal(before.scene,'d1.dm');
       const prefix=await log.innerText();
@@ -71,14 +72,14 @@ try {
       await group.waitFor({timeout:30000});
       assert.equal((await log.innerText()).split(reply).length,2);
       await group.click();
-      await click(/다음 메시지 보기/);
+      await p.waitForTimeout(300);await tap();
       const text=await log.innerText();
       assert.equal((await mark()).scene,'d1.group');
       await p.reload();
       await log.waitFor();
-      assert.equal(await log.innerText(),text);
-      const next=p.getByRole('button',{name:'다음 메시지 보기',exact:false});
-      for(let i=0;i<40&&await next.count();i++)await next.first().click();
+      assert.ok((await log.innerText()).startsWith(text)); // 새로고침한 뒤에도 저절로 이어짐(DEC-354)
+      const end=p.getByRole('button',{name:/휴대폰 내려놓기/});
+      for(let i=0;i<40&&!(await end.count());i++){await tap();await p.waitForTimeout(100)}
       await click(/휴대폰 내려놓기/);
       assert.deepEqual(errors,[]);
       console.log(width,height,'첫 LINK 복원 통과');

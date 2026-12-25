@@ -35,9 +35,9 @@
       "tab": "데뷔",
       "title": "드디어 데뷔해요",
       "sub": "계약서에 이름을 쓰고, 네 명이 한 팀이 돼요",
-      "art": "art/story/debut.webp",
-      "pos": "30% 26%",
-      "whole": true
+      "place": "scene/portrait/ceo-office.webp",
+      "who": ["T01", "T02", "T03", "T20"],
+      "pos": "50% 50%"
     },
     {
       "id": "album",
@@ -60,19 +60,37 @@
       "tab": "팬사인회",
       "title": "팬들을 직접 만나요",
       "sub": "처음 이름을 불러 주는 팬이 생겨요",
-      "art": "activity-cards/A12.webp",
-      "pos": "50% 24%"
+      "place": "scene/ceo/cafe.webp",
+      "who": ["T01"],
+      "pos": "50% 50%"
     },
     {
       "id": "anniversary",
       "tab": "2주년",
       "title": "2주년 무대에 서요",
       "sub": "네 명과 함께 달려온 2년의 무대",
-      "art": "activity-cards/A09.webp",
-      "pos": "50% 24%",
-      "whole": true
+      "place": "art/story/rival_debut.webp",
+      "who": ["T01", "T02", "T03", "T20"],
+      "pos": "50% 50%"
     }
   ],
+  "lastDay": {
+    "_about": "DEC-307 무료 마지막 날: 사진 두 장 → 5주차 사진 뒤집기 → 구매 화면. 태건 그림은 17주차 것을 임시로 씀(5주차 새 그림이 오면 art만 바꿈). room · stage · fail은 월말 평가 첫 화면 · 결과와 같은 장소",
+    "_todo": "codex",
+    "art": "art/story/w17.webp",
+    "pos": "50% 22%",
+    "member": "T02",
+    "room": "scene/portrait/practice-room.webp",
+    "stage": "scene/portrait/monthly-stage.webp",
+    "fail": "scene/portrait/practice-small-night.webp",
+    "tab": "5주차",
+    "sub": "다음 주 이야기부터 이어져요",
+    "caption": "5주차 · {name}",
+    "day1": "DAY 1",
+    "today": "오늘",
+    "flip": "사진 뒤집기",
+    "next": "이어서 보기"
+  },
   "unlocked": {
     "head": "모두 열렸어요",
     "start": "{n}주",
@@ -82,8 +100,9 @@
       {
         "title": "데뷔부터 2주년 공연까지",
         "sub": "새 이야기 {n}주",
-        "art": "activity-cards/A09.webp",
-        "pos": "50% 24%"
+        "place": "art/story/rival_debut.webp",
+        "who": ["T01", "T02", "T03", "T20"],
+        "pos": "50% 50%"
       },
       {
         "title": "앨범 만들기",
@@ -100,21 +119,22 @@
       {
         "title": "팬사인회",
         "sub": "팬과 직접 만나기",
-        "art": "activity-cards/A12.webp",
-        "pos": "60% 20%"
+        "place": "scene/ceo/cafe.webp",
+        "who": ["T01"],
+        "pos": "50% 50%"
       },
       {
         "title": "멤버 이야기",
         "sub": "생일과 둘만의 대화",
         "art": "art/story/bday-T03.webp",
-        "pos": "50% 0%",
-        "whole": true
+        "pos": "50% 0%"
       },
       {
         "title": "더 큰 활동",
         "sub": "광고, 예능, 해외",
-        "art": "activity-cards/C14.webp",
-        "pos": "40% 20%"
+        "place": "scene/portrait/sky-dusk.webp",
+        "who": ["T03", "T02"],
+        "pos": "50% 50%"
       }
     ]
   },
@@ -132,12 +152,12 @@
     "data": "저장과 구매",
     "preview": {
       "member": "T03",
-      "art": "art/link-live/T03.webp",
+      "place": "scene/portrait/recording-booth.webp",
       "line": "어디가 그렇게 좋아요?",
       "rel": "호감도 +2",
       "hint": "바꾸면 여기서 바로 보여요"
     },
-    "saveArt": "art/story/w10.webp",
+    "saveArt": { "place": "scene/portrait/practice-room.webp", "who": ["T01", "T02", "T03", "T20"] },
     "saved": "자동 저장됨",
     "when": "{n}주차 {날}요일",
     "move": "다른 기기로 옮기기",

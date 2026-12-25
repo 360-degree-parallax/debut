@@ -3,6 +3,7 @@
 import type { Rules } from './config';
 import type { EvalScene, GameState, MonthEval, MonthEvalSkills } from './model';
 import { clamp } from './model';
+import { defaultCut, photos } from './album';
 
 export const EVAL_CORE = ['vocal', 'dance', 'rap'] as const;
 /** 첫 순서 다음에 이어지는 순서(그 밖의 멤버는 팀에 있는 순서로 뒤에) */
@@ -25,7 +26,7 @@ export function monthEvalRecord(st: GameState): MonthEval {
     members,
     fromAvg: prior ? prior.avg : Math.round(mean * 10) / 10,
     prev: prior ? { pass: prior.pass } : null,
-    first: null, boost: 0, stage: 'compare', at: 0,
+    first: null, boost: 0, stage: 'compare', at: 0, ...(o.step === 0 && !prior ? { staged: true as const } : {}),
   };
 }
 
@@ -53,19 +54,40 @@ export function monthEvalStart(st: GameState): boolean {
   return true;
 }
 
-/** 누가 먼저 나갈지 고름. 의욕은 이때 한 번만 오름(rules opening.evalFirst, 가안). 평가 점수는 바뀌지 않음. */
-export function monthEvalFirst(st: GameState, id: string, R: Rules): boolean {
-  const m = open(st);
-  if (!m || m.first || m.stage !== 'order' || !m.members.some((x) => x.id === id)) return false;
-  const member = st.members.find((x) => x.id === id);
+/** 순서를 굳히고 한 명씩 보여 주기 시작. 의욕은 이때 한 번만 오름(rules opening.evalFirst, 가안). 평가 점수는 바뀌지 않음. */
+function begin(st: GameState, m: MonthEval, R: Rules): void {
+  const member = st.members.find((x) => x.id === m.first);
   if (member) {
     const before = member.state.motivation;
     member.state.motivation = clamp(before + R.opening.evalFirst.motivation);
     m.boost = member.state.motivation - before;
   }
-  m.first = id;
   m.stage = 'grow';
   m.at = 0;
+}
+/** 누가 먼저 나갈지 고름. 첫 평가는 시작 전까지 바꿀 수 있고(DEC-343), 둘째 평가는 누르는 순간 시작. */
+export function monthEvalFirst(st: GameState, id: string, R: Rules): boolean {
+  const m = open(st);
+  if (!m || m.stage !== 'order' || !m.members.some((x) => x.id === id) || (m.first && !m.staged)) return false;
+  m.first = id;
+  if (!m.staged) begin(st, m, R);
+  return true;
+}
+/** 마지막에 담을 사진. null = 「넷을 한 화면에」 */
+export function monthEvalPhoto(st: GameState, day: number | null): boolean {
+  const m = open(st);
+  if (!m?.staged || m.stage !== 'order' || (day !== null && !photos(st).some((p) => p.day === day))) return false;
+  if (day === null) delete m.photo; else m.photo = day;
+  return true;
+}
+/** 지금 고른 대로면 나올 마지막 장면 */
+export const cutOf = (st: GameState, m: MonthEval): NonNullable<MonthEval['cut']> => m.cut ?? photos(st).find((p) => p.day === m.photo) ?? defaultCut(st);
+/** 「평가 시작」: 순서와 마지막 장면을 굳힘. 다시 눌러도 한 번 */
+export function monthEvalGo(st: GameState, R: Rules): boolean {
+  const m = open(st);
+  if (!m?.staged || m.stage !== 'order' || !m.first) return false;
+  m.cut = structuredClone(cutOf(st, m));
+  begin(st, m, R);
   return true;
 }
 
@@ -74,14 +96,22 @@ export function monthEvalNext(st: GameState, at: number): boolean {
   const m = open(st);
   if (!m || m.stage !== 'grow' || m.at !== at) return false;
   if (at + 1 < m.members.length) m.at = at + 1;
-  else m.stage = 'result';
+  else m.stage = m.cut ? 'cut' : 'result';
+  return true;
+}
+
+/** 마지막 장면이 끝남 → 결과 */
+export function monthEvalCut(st: GameState): boolean {
+  const m = open(st);
+  if (!m || m.stage !== 'cut') return false;
+  m.stage = 'result';
   return true;
 }
 
 /** 「결과만 보기」 */
 export function monthEvalSkip(st: GameState): boolean {
   const m = open(st);
-  if (!m || m.stage !== 'grow') return false;
+  if (!m || (m.stage !== 'grow' && m.stage !== 'cut')) return false;
   m.stage = 'result';
   return true;
 }

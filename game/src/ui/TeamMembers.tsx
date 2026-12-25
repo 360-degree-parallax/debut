@@ -4,6 +4,8 @@ import { SKILLS, type GameState, type Member, type SkillId } from '../core/model
 import { R } from '../game';
 import { SKILL_LABEL, STATE_LABEL } from '../core/labels';
 import { growth } from '../core/team-growth';
+import { dayLabel } from '../core/calendar';
+import { PRACTICE_TEXT, recentPractice } from '../core/member-practice';
 import { memberDetail, memberRel } from './notebook-view';
 import { memberColor } from './vn-logic';
 import { cssUrl, portraitUrl } from './Face';
@@ -132,6 +134,7 @@ function SkillSheet({ s, m, k, run, close, scenes }: { s: GameState; m: Member; 
   const since = s.opening?.baseline;
   const old = since && since.day < s.day ? since.skills[m.id]?.[k] : undefined;
   const then = old === undefined ? null : skillDetail(old);
+  const recent = recentPractice(s, m.id); // 멤버가 고른 연습을 마지막으로 마친 방법과 날(T1)
   return (
     <dialog ref={ref} class="t1-sheet" onClose={close}>
       <div class="t1-sheethead"><b>{fill(TEAM.skill.title, { name: m.name, 실력: SKILL_LABEL[k] })}</b>
@@ -140,6 +143,7 @@ function SkillSheet({ s, m, k, run, close, scenes }: { s: GameState; m: Member; 
         <span>{d.next ? fill(TEAM.skill.toNext, { n: d.gap! }) : M.top}</span></p>
       <Meter now={d.score} before={d.score - Math.max(0, d.gain)} max={10000} grade={d.grade} />
       {then && <p class="t1-since">{fill(TEAM.skill.since, { n: since!.day + 1 })}　{then.score} → {d.score}<em>{d.score - then.score > 0 ? '+' : ''}{d.score - then.score}</em></p>}
+      {recent && <p class="t1-since" data-recent-practice>{PRACTICE_TEXT.ui.recent}　{recent.text}<em>{dayLabel(recent.day)}</em></p>}
       <TeamGrowth key={m.id + k} s={s} k={k} id={m.id} run={run} />
       <button class="t1-row" data-team-scenes onClick={() => { ref.current?.close(); scenes(); }}>{TEAM.skill.scenes}<span aria-hidden="true">›</span></button>
     </dialog>

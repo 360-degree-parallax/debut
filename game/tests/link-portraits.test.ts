@@ -27,9 +27,9 @@ it('첫 팀은 본인 사진와 취미 사진을 사용하고 별도 사건의 �
 it('토요일 투표와 일요일 정기권 앞뒤 지문도 한 번에 한 줄씩 순서에 포함한다',()=>{
   const lunch=[...saturday.before,{text:saturday.question},saturday.after];
   const poll=weekendLines(lunch,new Map([[lunch.length-1,saturday.inner]]));
-  expect(poll.text.slice(lunch.length)).toEqual(saturday.inner);
+  expect(poll.text.slice(lunch.length).map(l=>l.text)).toEqual(saturday.inner);
   const dm=[{text:sunday.question},...sunday.intro,{text:sunday.photo}];
   const ticket=weekendLines(dm,new Map([[0,[sunday.thought]],[dm.length-1,sunday.after]]));
-  expect(ticket.text).toEqual([sunday.question,sunday.thought,...sunday.intro.map(l=>l.text),sunday.photo,...sunday.after]);
+  expect(ticket.text.map(l=>l.text)).toEqual([sunday.question,sunday.thought,...sunday.intro.map(l=>l.text),sunday.photo,...sunday.after]);
   expect(ticket.positions.at(-1)).toBe(dm.length);
 });

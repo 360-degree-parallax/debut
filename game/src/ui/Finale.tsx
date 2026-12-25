@@ -60,7 +60,7 @@ const Scene=({ids,w,y,step}:{ids:string[];w:number;y:number;step:number})=><Crew
 /** 사진 한 장 속 자리. vis = 옆 사진에 가리지 않는 왼쪽 몫. */
 const CARD_X:number[][]=[[],[.5],[.3,.7],[.2,.5,.8],[.14,.38,.62,.86]];
 function Shot({ids,place,z=.62,vis=1}:{ids:string[];place:Place;z?:number;vis?:number}){
-  return <span class="fn-photo"><Bg place={place}/><Crew ids={ids} xs={(CARD_X[ids.length]??[]).map(x=>x*vis)} y={.4} iw={(ids.length>=3?z:Math.max(z,.62))*1.5}/><i class="fn-shade card"/></span>;
+  return <span class="fn-photo"><Bg place={place}/><Crew ids={ids} xs={(CARD_X[ids.length]??[]).map(x=>x*vis)} y={.4} iw={(ids.length>=3||vis<1?z:Math.max(z,.62))*1.5}/><i class="fn-shade card"/></span>;
 }
 /** 마지막 사진: 4인이고 새 단체 그림이 있으면 그 한 장 */
 function LastShot({s}:{s:GameState}){
@@ -160,6 +160,9 @@ interface Card {key:string;label:string;place:Place;day:number;note:string;scene
 const SLOTS=[[30,190,200,190,-9],[180,156,214,204,-6],[338,130,222,212,-3],[500,108,230,220,0]] as const;
 const TODAY=[660,66,348,290,3] as const;
 const PICK:number[][]=[[],[3],[1,3],[1,2,3],[0,1,2,3]];
+/** 사진마다 나오는 사람(4인 기준 자리). 작은 사진은 한두 명만 크게 세워 옆 사진에 얼굴이 가리지 않게 함 */
+const WHO:Record<string,number[]>={week:[1],dinner:[2,3],win:[0],prize:[0],annual:[3]};
+const whoIn=(ids:string[],place:string)=>{const w=(WHO[place]??[]).map(i=>ids[i]).filter((x):x is string=>!!x);return w.length?w:ids};
 function roadCardsOf(s:GameState):Card[]{
   const cards:Card[]=[];
   const first=roadGroups(s)[0];
@@ -187,7 +190,7 @@ function Road({s,run}:{s:GameState;run:Run}){
       </div>
       {cards.map((k,i)=>{const slot=slots[i]!,next=slots[i+1]??TODAY,vis=Math.min(1,(next[0]-slot[0])/slot[2]);
         return <button type="button" key={k.key} class="fn-p fn-shot" data-road={k.key} style={pos(slot)} onClick={()=>set(k)}>
-          <Shot ids={ids} place={k.place} z={vis*slot[2]/slot[3]*.53} vis={vis}/><span>{k.label}</span></button>})}
+          <Shot ids={whoIn(ids,k.place)} place={k.place} z={vis*slot[2]/slot[3]*(whoIn(ids,k.place).length>2?.5:.8)} vis={vis*.95}/><span>{k.label}</span></button>})}
       <button type="button" class="fn-p fn-shot is-today" data-road="today" style={pos(TODAY)} onClick={()=>set({key:'today',label:T.road.today,place:'today',day:s.day,note:s.group.name,today:true})}>
         <Shot ids={ids} place="today"/><span>{T.road.today}</span></button>
       <button type="button" class="fn-p fn-cta" style={at(788,408,220,44)} onClick={go(()=>run(x=>toStage(x,R)))}>{T.road.next}</button>

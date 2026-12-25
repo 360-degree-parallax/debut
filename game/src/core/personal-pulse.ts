@@ -62,8 +62,8 @@ const prompts:Record<string,string[]>={
 };
 const immediate:Record<string,string>={recordShop:'J32',poll:'J19',J13:'J14',J18:'J40',J26:'J27',J33:'J47',J34:'J42',J25:'J49',T20:'J21',T31:'T35',T23:'T36',S16:'S38',D24:'D30',J19:'J43'};
 const delayed=new Set(['F09','F10','F12']);
-/** 사진 없이는 뜻이 통하지 않는 글과, 그 글을 받는 글(D19)(DEC-317 · DEC-318 · DEC-346). 새 사진을 정할 때까지 올리지 않는다. 이미 올라온 글은 그대로 둔다. */
-export const waiting:ReadonlySet<string>=new Set(['S19','S23','S34','S52','T16','T25','T30','T36','T44','D18','D19','D20']);
+/** 사진 없이는 뜻이 통하지 않는 글과, 그 글을 받는 글(D19)(DEC-317 · DEC-318 · DEC-346 · DEC-347). 새 사진을 정할 때까지 올리지 않는다. 이미 올라온 글은 그대로 둔다. */
+export const waiting:ReadonlySet<string>=new Set(['S19','S23','S34','S52','T16','T25','T30','T36','T44','D18','D19','D20','J17']);
 const pack=(s:GameState,x:string)=>x.replaceAll('{그룹}',s.group.name||'우리 팀').replaceAll('{약칭}',s.group.name.replace(/\s/g,'').slice(0,4)||'team');
 function append(p:FeedPost,text:string,at:number){
   p.replyAt??=p.lines.map(()=>p.at);

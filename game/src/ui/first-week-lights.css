@@ -46,6 +46,10 @@ dialog.fw1 button.fw1-later { position:absolute; z-index:5; left:max(3.2%,env(sa
 .fw1-title h2 { margin:0; color:#fff; font-size:clamp(21px,3.3vw,36px); font-weight:900; letter-spacing:-1.3px; line-height:1.3; white-space:nowrap; }
 .fw1-fans { right:32.8%; bottom:8%; z-index:2; font-size:clamp(13px,1.6vw,17px); font-weight:800; color:#ffc2e6; white-space:nowrap; }
 dialog.fw1.fw1-final button.fw1-go { left:auto; right:max(2.7%,env(safe-area-inset-right)); bottom:5.5%; translate:none; width:clamp(160px,28vw,340px); }
+/* 사진을 간직한 뒤의 네 마디(DEC-343) */
+.fw1-talk { position:absolute; z-index:2; left:max(3.2%,env(safe-area-inset-left)); bottom:5%; display:grid; gap:.3em; color:#fff; font-size:clamp(15px,1.9vw,20px); font-weight:600; line-height:1.35; text-shadow:0 1px 8px #120c24,0 0 3px #120c24; }
+.fw1-talk p { display:grid; grid-template-columns:3.6em auto; margin:0; }
+.fw1-talk b { font-weight:700; color:var(--fl-mint); }
 @media (max-width:720px) { .fw1-fans { right:max(3%,env(safe-area-inset-right)); bottom:calc(5.5% + clamp(44px,13dvh,62px) + 8px); } }
 @media (prefers-reduced-motion:reduce) { .fw1 * { animation:none !important; } }
 

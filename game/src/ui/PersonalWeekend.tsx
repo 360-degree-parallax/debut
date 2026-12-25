@@ -15,7 +15,7 @@ export function WeekendScene({s,run}:{s:GameState;run:(f:(x:GameState)=>void)=>v
   useLayoutEffect(()=>{if(!v&&s.pendingScene)run(closeScene)},[!v]);
   if(!v)return null;
   const id=v.a.id,day=s.day,stage=s.pendingScene?.stage;
-  return <VnStage key={day+id+(stage??'legacy')} state={s} label={v.title} modal="wide" bg={v.a.tab===2?'weekend/meeting-'+v.a.image+'.webp':'weekend/room.webp'} chapter={v.title} clock={vnClock(s)}
+  return <VnStage key={day+id+(stage??'legacy')} state={s} label={v.title} modal="wide" bg={v.a.tab===2?null:'weekend/room.webp'} picture={v.a.tab===2?'weekend/meeting-'+v.a.image+'.webp':null} chapter={v.title} clock={vnClock(s)}
     cast={[]} lines={v.lines} attrs={{'data-weekend-scene':v.a.id}}
     choices={v.answers?<div class="choices weekend-answers">{v.answers.map((label,index)=>
       <button class="choice" key={index} onClick={()=>run(x=>{answerWeekendStory(x,id,day,index)})}>{label}</button>)}</div>:

@@ -28,7 +28,7 @@ export function bookedCalendar(s: GameState, week: number) {
 export function noteCard(s: GameState, c: HandCard, title: string): boolean {
   const st = ensurePost(s);
   if (st.cases[c.uid]) return false;
-  st.cases[c.uid] = { uid: c.uid, task: c.task, title, members: [...c.members], reason: c.reason, day: c.day, expires: c.expires, read: false, status: 'open', replies: [], moved: null };
+  st.cases[c.uid] = { uid: c.uid, task: c.task, title, members: [...c.members], reason: c.reason, day: c.day, expires: c.expires, read: false, status: 'open', replies: [], moved: null, ...(c.partner ? { partner: c.partner } : {}) };
   return true;
 }
 
