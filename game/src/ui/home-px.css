@@ -63,10 +63,14 @@
 .wrap.app .arc dialog.sun-sheet,.wrap.app .arc .arc-talk,.wrap.app .arc .sun-sheet button{border-radius:0}
 .sun-auto{border-radius:0}
 
+/* 낮 HOME 말풍선: 밝은 창 위에서도 읽히게 급한 톡(.ask)과 같은 바탕 */
+.wrap.app .sun-home .sun-bubble:not(.ask){border:2px solid #8f7bb8;border-radius:4px;background:#160e2ef2}
+
 /* 좁은 가로폰(844 · 720): 일정 글은 칩 위에, 얼굴 줄은 시작 버튼 왼쪽에 */
 @container (max-width:900px) and (min-height:301px){
   .wrap.app .sun .sun-seq.am,.wrap.app .sun .sun-seq.pm,.wrap.app .sun.has-line .sun-seq.pm{top:39%}
   .wrap.app .sun .sun-seq.am{max-width:none}
+  .wrap.app .sun .sun-bubble{bottom:62.5%}
   .wrap.app .sun .sun-line{bottom:28.5%}
   .wrap.app .arc .arc-card .w{-webkit-line-clamp:1}
   .wrap.app .arc .arc-chip.arc-more{font-size:16px;padding:0 6px}

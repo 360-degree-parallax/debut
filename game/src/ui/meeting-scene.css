@@ -13,11 +13,11 @@
 .ms-name { display: inline-block; margin-bottom: 4px; padding: 2px 10px; border-radius: 6px; background: var(--t-accent, #fff); color: var(--t-accent-ink, #111); font-size: var(--fs-sm); text-shadow: none; }
 .ms-line { margin: 0; font-size: var(--fs-md); line-height: 1.5; }
 .ms-card.modal-card { flex: 1; min-height: 0; width: 100%; max-height: none; overflow: auto; border-radius: 16px 16px 0 0; margin-top: -12px; position: relative; z-index: 1; background: var(--t-surface, #17171b); color: var(--t-text, #fff); padding-bottom: env(safe-area-inset-bottom); animation: none; box-shadow: 0 -6px 18px rgb(0 0 0 / .4); }
-.ms-card .tm-card, .ms-card .nm-card, .ms-card .co-scene { padding-top: 14px; }
+.ms-card .tm-card, .ms-card .co-scene { padding-top: 14px; }
 /* 선택 카드는 어두운 바탕 · 누르는 칸 44px 이상 */
 .ms-card button { min-height: 44px; }
 .ms-card .tm-chip { min-height: 44px; }
-.ms-card .tm-concept-card, .ms-card .tm-lvl, .ms-card .nm-cand, .ms-card .song-opt, .ms-card .co-choice { background: var(--t-surface-2, #202026); border-color: var(--t-line, rgb(255 255 255 / .2)); }
+.ms-card .tm-concept-card, .ms-card .tm-lvl, .ms-card .song-opt, .ms-card .co-choice { background: var(--t-surface-2, #202026); border-color: var(--t-line, rgb(255 255 255 / .2)); }
 .ms-card .tm-lvl.on, .ms-card .song-opt.on { border-color: var(--t-accent, #fff); }
 @media (max-height: 640px) { .ms-stage { height: clamp(110px, 22dvh, 150px); } .ms-line { font-size: var(--fs-sm); } }
 @media (min-width: 768px) { .ms-card.modal-card { width: min(640px, 100%); margin-left: auto; margin-right: auto; } }

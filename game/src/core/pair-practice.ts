@@ -8,7 +8,7 @@ import type {StudioState} from './studio';
 import {draft} from './studio';
 import {FOCUS_LABEL,blockView,type Focus} from './week-blocks';
 import {fresh,givenOf,hear,planned,practiceMoment,targetOf,type PairPractice,type Preset} from './member-practice';
-import {morningOpen,roomsOf,visitOn} from './morning-detail';
+import {morningOpen,roomsOf,visitsOn} from './morning-detail';
 import {absNow,ensureChat} from './chat';
 import {render} from '../text/josa';
 import MP from '../../data/member-practice.json';
@@ -136,10 +136,7 @@ export function recordPair(s:GameState,who:string|undefined):void{
     if(hit){m.done=s.day;m.with=hit.with!}
   }
 }
-const saw=(s:GameState,ids:readonly string[])=>{
-  const v=visitOn(s,s.day);
-  return !!v?.done&&v.place==='practice'&&ids.every(id=>v.ids.includes(id));
-};
+const saw=(s:GameState,ids:readonly string[])=>visitsOn(s,s.day).some(v=>v.done&&v.place==='practice'&&ids.every(id=>v.ids.includes(id)));
 /** 오늘 처음으로 곁에서 본 짝(종목별 한 번, 하루 한 짝) */
 function firstSeen(s:GameState,R:Rules):Row|undefined{
   if(s.day<R.memberPractice.fromDay||s.day%7>4||s.duo?.some(x=>x.day===s.day))return; // 정해진 둘의 장면이 있던 날은 그것이 먼저

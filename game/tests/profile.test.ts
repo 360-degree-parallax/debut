@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONCEPT_MAX, GIFT_TAGS, PROFILES, birthdaysOn, giftReaction, checkProfile, profileOf, snsHandle, type MemberProfile } from '../src/core/profile';
+import { CONCEPT_MAX, GIFT_TAGS, PROFILES, birthdaysOn, checkProfile, profileOf, snsHandle, type MemberProfile } from '../src/core/profile';
 import { ROSTER } from '../src/core/setup';
 
 describe('멤버 프로필 사실 값(DEC-092)', () => {
@@ -31,12 +31,8 @@ describe('멤버 프로필 사실 값(DEC-092)', () => {
     expect(checkProfile({ ...p, concept: ['가나다라마바사아자차카', '리더'] }).length).toBe(1);
     expect(checkProfile({ ...p, concept: ['하나'] as unknown as [string, string] }).length).toBe(1);
   });
-  it('선물 반응', () => {
-    const p = profileOf('T01')!;
+  it('좋아함 · 싫어함 낱말 목록', () => {
     expect(GIFT_TAGS).toContain('커피');
-    expect(giftReaction(p, '커피')).toBe(1);
-    expect(giftReaction(p, '향수')).toBe(-1);
-    expect(giftReaction(p, '책')).toBe(0);
   });
   it('생일 찾기 · SNS 핸들 · 잘못된 값 잡기', () => {
     const p: MemberProfile = { ...profileOf('T01')!, stageName: 'Jae' };

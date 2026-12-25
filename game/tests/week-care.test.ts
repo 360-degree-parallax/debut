@@ -5,12 +5,12 @@ import {ensureHand} from '../src/core/hand';
 import {draft,issue,launch,rest,solo,weeklyBasics,type Job,type StudioState} from '../src/core/studio';
 import {assignBlock,blockOptions,blockView,clearBlock,halfViews,practiceFocus,FOCUS_SKILL} from '../src/core/week-blocks';
 import {bundle,dayJobs} from '../src/core/week-grid';
-import {confirmWeek,deskNow,deskOptions,editCost,saveEdit,stayAtDesk} from '../src/core/week-plan';
+import {confirmWeek,deskNow,editCost,keepToday,saveEdit} from '../src/core/week-plan';
 import {previewWeek} from '../src/core/week-preview';
 import {fitMinutes} from '../src/core/care';
 import {board} from '../src/core/week-ac';
 import {taskMinutes} from '../src/core/tasks';
-import {missionHint} from '../src/core/mission-flow';
+import {missionHint,missionPool} from '../src/core/mission-flow';
 import {weeklyProgress} from '../src/core/studio';
 import {serialize,deserialize} from '../src/core/save';
 import type {GameState} from '../src/core/model';
@@ -178,7 +178,13 @@ describe('하루 · 오전 · 오후 · 비우기',()=>{
   });
 });
 
-describe('사무실에 남기',()=>{
+// DEC-338에서 「사무실에 남기」를 없앴다. 그전에 남기로 해 둔 저장은 그날까지 그대로 돌아야 한다.
+const oldDesk=(s:GameState,task:'co_report'|'pr_monitor')=>{
+  const w=draft(s,R),approach=task==='co_report'?'plain':'quick';
+  keepToday(s,w,{...w,jobs:w.jobs.map((j,i)=>i?j:fitMinutes({...j,alongside:[...(j.alongside??[]),{task,approach,members:[]}]}))},R);
+  expect(issue(s,draft(s,R),R)).toBe('');
+};
+describe('옛 저장: 사무실에 남기로 해 둔 날',()=>{
   const sealed=(id:string,seed=3)=>{
     const s=setup(14,seed);let w=draft(s,R);
     for(let b=0;b<5;b++)w=put(s,w,b,b?'practice':id);
@@ -187,9 +193,9 @@ describe('사무실에 남기',()=>{
   };
   it('확정한 주를 풀지 않고, 바꾼 횟수와 지킨 칸도 그대로다',()=>{
     const s=sealed('duo');
-    expect(deskOptions(s,draft(s,R),R)).toEqual(['co_report','pr_monitor']);
-    expect(stayAtDesk(s,R,'pr_monitor')).toBe('');
-    expect(deskNow(draft(s,R))).toBe('pr_monitor');
+    expect(deskNow(draft(s,R))).toBe(false);
+    oldDesk(s,'pr_monitor');
+    expect(deskNow(draft(s,R))).toBe(true);
     expect(s.studio!.plan!.edits).toEqual([]);
     const w=draft(s,R);
     expect(editCost(s,w,clearBlock(s,{...w,plan:undefined} as StudioState,R,0).next,R).error).toBeTruthy(); // 잠금은 그대로
@@ -199,41 +205,24 @@ describe('사무실에 남기',()=>{
   });
   it('둘이 연습 날에 남아도 연습의 예상과 호흡이 남지 않은 날과 같다',()=>{
     const a=sealed('duo'),b=sealed('duo');
-    expect(stayAtDesk(b,R,'co_report')).toBe('');
+    oldDesk(b,'co_report');
     const view=(s:GameState)=>previewWeek(s,draft(s,R),R,F).after.members.map(m=>m.skills);
     expect(view(b)).toEqual(view(a));
     expect(bundle(draft(b,R).jobs[0]!).filter(x=>x.duoSync)).toHaveLength(4);
     for(const s of [a,b]){expect(launch(s,draft(s,R),R)).toBe(true);finish(s)}
     expect(b.duoSync).toEqual(a.duoSync);
   });
-  it('다시 누르면 그만두고, 둘을 함께 할 수는 없다',()=>{
-    const s=sealed('joint');
-    stayAtDesk(s,R,'co_report');stayAtDesk(s,R,'pr_monitor');
-    expect(draft(s,R).jobs.flatMap(j=>j.alongside??[]).filter(x=>!x.members.length)).toHaveLength(1);
-    expect(stayAtDesk(s,R,null)).toBe('');
-    expect(deskNow(draft(s,R))).toBeUndefined();
-    expect(draft(s,R).jobs.some(j=>j.minutes!==undefined)).toBe(false);
-  });
-  it('매니저가 따로 가는 날에는 없고, 휴가인 날에는 있다',()=>{
-    for(const id of ['talk','clinic','meal','dinner','trip'])expect(deskOptions(sealed(id),draft(sealed(id),R),R)).toEqual([]);
-    expect(deskOptions(sealed('leave'),draft(sealed('leave'),R),R)).toHaveLength(2);
-  });
-  it('모든 활동에 붙일 수 있고 끝까지 돈다(짧은 일은 보고서 시간에 맞춤)',()=>{
+  it('모든 활동에서 저장을 다시 열어도 끝까지 돈다(짧은 일은 보고서 시간에 맞춤)',()=>{
     for(const id of ['practice','lesson','specialty','joint','choreo','live','letter','camera','fanlive','dorm','free','leave']){
-      const s=sealed(id);
-      expect([id,stayAtDesk(s,R,'co_report')]).toEqual([id,'']);
+      let s=sealed(id);oldDesk(s,'co_report');s=deserialize(serialize(s)) as GameState;
       expect(launch(s,draft(s,R),R)).toBe(true);finish(s);
       expect([id,s.studio!.receipts.filter(r=>r.task==='co_report').length]).toEqual([id,1]);
     }
   });
-  it('첫 주에는 나오지 않는다',()=>{
-    const s=setup(4);
-    expect(deskOptions(s,draft(s,R),R)).toEqual([]);
-  });
 });
 
-describe('이번 주 목표를 요일 고르기와 사무실만으로 채운다',()=>{
-  const week=(mission:string,day:(b:number)=>[string,{who?:string[]}?],desk?:boolean)=>{
+describe('이번 주 목표를 요일 고르기만으로 채운다',()=>{
+  const week=(mission:string,day:(b:number)=>[string,{who?:string[]}?])=>{
     const s=setup();s.studio=draft(s,R);
     s.studio.mission={...(s.studio.mission??{}),selected:mission,blocked:[],slate:{ids:[mission]}} as never;
     let w=draft(s,R);
@@ -241,7 +230,6 @@ describe('이번 주 목표를 요일 고르기와 사무실만으로 채운다'
     s.studio=w;expect(confirmWeek(s,w,R,{daily:true})).toBe(true);
     for(let b=0;b<5;b++){
       if(b){s.day=14+b;s.phase='morning';s.minute=R.dayStartMinute;s.queue=[];s.running=null as never;s.hand=null;s.incidents=[] as never;ensureHand(s,R)}
-      if(desk)expect(stayAtDesk(s,R,'pr_monitor')).toBe('');
       expect([b,issue(s,draft(s,R),R)]).toEqual([b,'']);
       expect(launch(s,draft(s,R),R)).toBe(true);finish(s);
     }
@@ -254,7 +242,15 @@ describe('이번 주 목표를 요일 고르기와 사무실만으로 채운다'
     expect(missionHint(s.studio!)).toBe('달성 완료');
   });
   it('같이 먹는 한 끼',()=>{expect(weeklyProgress(week('meal',b=>[b===2?'meal':'practice']).studio!).reached).toBe(true)});
-  it('반응 살피기',()=>{expect(weeklyProgress(week('monitor',()=>['practice'],true).studio!).reached).toBe(true)});
+  it('반응 살피기: 옛 저장의 모니터링 기록은 그대로 세고, 새 목표로는 내지 않는다',()=>{
+    const s=week('monitor',()=>['practice']);
+    expect(weeklyProgress(s.studio!).reached).toBe(false);
+    s.studio!.receipts.push({...s.studio!.receipts[0]!,id:'old',task:'pr_monitor',approach:'quick',members:[]});
+    expect(weeklyProgress(s.studio!).reached).toBe(true);
+    expect(missionHint(s.studio!)).toBe('달성 완료');
+    const next=setup();next.feed={...(next.feed??{}),posts:[{id:'p',at:0,kind:'official'}]} as never;
+    expect(missionPool(next,draft(next,R),R).feasible.has('monitor')).toBe(false);
+  });
 });
 
 describe('옛 저장',()=>{

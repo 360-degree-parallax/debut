@@ -1,3 +1,4 @@
+import { eveMorning } from './core/evening';
 import { finishPersonalDay } from './core/week-plan';
 import { withRelDelta } from './core/rel-delta';
 import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy, settleRoom, drillSaturday } from './core/weekend-room';
@@ -59,8 +60,8 @@ import {
 } from './core/chat';
 import { noteCardOpen } from './core/link-status';
 import { memberMessages, resultText } from './text/lines';
-import { birthdayMorning, discoverFromChat, giveGift } from './core/bonds';
-import { groupVoteDue, nameCompany, nameGroup, openGroupVote, startNaming } from './core/naming';
+import { birthdayMorning, discoverFromChat } from './core/bonds';
+import { nameCompany, nameGroup, startNaming } from './core/naming';
 import { argText } from './core/playlog';
 import { closeExit, exitMoney, exitTalk } from './core/exit';
 import { pressOnIncident } from './core/press';
@@ -70,7 +71,7 @@ import { bondClose, bondPick } from './core/bond-scenes';
 import { closeSeenScene, pickSeen } from './core/seen';
 import { seenNight } from './core/seen-night';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
-import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
+import { ensureTeam, openRoleMeeting, roleMeetingDue, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import type { BudgetLevel } from './core/budget';
 import ROOM_TEXT from '../data/meeting-room.json';
 import { feedFandom } from './core/feed';
@@ -471,19 +472,16 @@ export const act = logged({
     endDayWithBriefing(st);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
     handMorning(st); beginCameraDay(st,R); chatPulse(st, R);
-    // 데뷔 평가 통과 → 1일 아침 역할 회의 → 2일 아침 단톡 그룹명 투표(DEC-091 · DEC-095, con-05-debut-album §1-1)
-    if (groupVoteDue(st) && rolesDoneBefore(st)) openGroupVote(st, R);
+    eveMorning(st, R, F); // DEC-338 어젯밤 답이 바꾼 오늘 일정(오늘 손패가 정해진 뒤)
     teamMorning(st); // 역할 회의 · 콘셉트 회의(DEC-095)
   },
-  // ── 프로필 · 선물(DEC-092) · 이름 짓기(DEC-091) ──
-  gift: (st: GameState, member: string, tag: string) => giveGift(st, member, tag, R),
+  // ── 이름 짓기(DEC-091) ──
   nameCompany: (st: GameState, name: string) => nameCompany(st, name, R),
-  nameGroup: (st: GameState, pick: number | string) => {
-    const error = nameGroup(st, pick, R);
+  nameGroup: (st: GameState, name: string) => {
+    const error = nameGroup(st, name, R);
     if (!error) openingSocial(st,R);
     return error;
   },
-  openGroupVote: (st: GameState) => openGroupVote(st, R),
   // ── 숙소 개선 · 팬 이벤트(DEC-129 ④, core/dorm.ts): 큰돈은 대표 결재(품의) ──
   dorm: {
     upgrade: (st: GameState) => upgradeDorm(st, R),

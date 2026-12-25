@@ -154,8 +154,8 @@ describe('프로필 사진 id', () => {
     }
   });
   it('그림 파일이 없으면 null(멤버 색 면) · 있으면 art/link-pfp/<id>.webp', () => {
-    expect(pfpPath('plain-mirror', () => false)).toBeNull();
-    expect(pfpPath('plain-mirror', (p) => p === 'art/link-pfp/plain-mirror.webp')).toBe('art/link-pfp/plain-mirror.webp');
+    expect(pfpPath('plain-sky', () => false)).toBeNull();
+    expect(pfpPath('plain-sky', (p) => p === 'art/link-pfp/plain-sky.webp')).toBe('art/link-pfp/plain-sky.webp');
     expect(pfpPath('', () => true)).toBeNull();
   });
 });

@@ -17,6 +17,7 @@ import {GradFinale,YearFinale} from './Finale';
 import {gradStep} from '../core/finale';
 import { ringing, liveCall } from '../core/chat';
 import { useNavigation } from './navigation';
+import { calOf, weekday } from '../core/calendar';
 import './perf'; // 큰 그림 지연 로딩 · 탭 가림 · 데이터 절약 클래스(한 번)
 import {currentRepair} from '../core/fandom-repair';
 import {FandomRepair} from './FandomRepair';
@@ -51,7 +52,7 @@ import { SKILL_NAME, needText, skillLevel } from '../core/manager';
 import { type GameState, type Incident, type Message, type ResultCard } from '../core/model';
 import { saveStore, blocked, failed, limited } from './save-store';
 import { AREAS, TASKS, approachLock, approachOpen, taskChance, taskDef, taskMinutes, type TaskDef } from '../core/tasks';
-import { act, enterMain, newStoryGame, newTestGame, R } from '../game';
+import { act, enterMain, newStoryGame, newTestGame, R, F } from '../game';
 import {beforeReply,dueLink} from '../core/link-follow';
 import { castStage, featureOpen, inOpening, openWeekReport, tipsLeft, unlockDay, isFixed4, closedFlowError, openEval } from '../core/opening';
 import { MORNING, morningAskLine, morningKinds, pickMorning, type MorningKind } from '../core/morning';
@@ -101,7 +102,6 @@ import { linkTabBadge } from './link-rooms';
 import { TutorialLock } from './TutorialLock';
 import { Coach, LightsCoach } from './Coach';
 import { FirstWeekLights } from './FirstWeekLights';
-import { groupVoteOpen } from '../core/naming';
 import { pendingLife } from '../core/life-night';
 import { songMeetingOpen } from '../core/song';
 import { roleMeetingOpen } from '../core/team';
@@ -148,7 +148,6 @@ const Confirm = lazyComp(() => import('./desk/shell').then((m) => m.Confirm), 0)
 const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
 const CompanyScene = lazyComp(() => import('./Company').then((m) => m.CompanyScene));
-const GroupVoteScene = lazyComp(() => import('./Naming').then((m) => m.GroupVoteScene));
 const ConcertHost = lazyComp(() => import('./big/ConcertDesk').then((m) => m.ConcertHost));
 const ConcertLive = lazyComp(() => import('./big/ConcertShow').then((m) => m.ConcertLive));
 const ConcertRecap = lazyComp(() => import('./big/ConcertShow').then((m) => m.ConcertRecap));
@@ -169,9 +168,9 @@ import { OFFICE_BG, PRACTICE_BG } from './new-art';
 /** 개발 전용 `?freeze`: 시계를 멈춤(화면 검사용). 직접 `window.__debutClock.step(분)`으로만 흘림. 배포판엔 없음. */
 const FREEZE = import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('freeze');
 const DEV = import.meta.env.MODE !== 'release' && (new URLSearchParams(location.search).has('dev') || location.hash === '#dev');
-const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const WEEK = ['월', '화', '수', '목', '금', '토', '일'];
 
-export const fmtDay = (d: number) => `DAY ${d + 1} (${WEEK[(d + 4) % 7]})`;
+export const fmtDay = (s: GameState, d: number) => `DAY ${d + 1} (${WEEK[weekday(d, calOf(s, F))]})`;
 export { fmtMan } from './num';
 /** 움직임 줄이기 설정이면 연출 없이 바로. */
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -504,7 +503,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   // DEC-221 공연 당일 화면(한 번)
   const gig = s.concert?.plan;
   const concertDay = !!gig && gig.day === s.day && !gig.live && gig.rescue !== 'cancel';
-  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || pendingScene(s) || concertDay || isBlocked());
+  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || pendingScene(s) || concertDay || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) || pendingScene(s) ? <ActivityOverlay s={s} run={run} /> : null;
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
   // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
@@ -554,7 +553,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
-    : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
+    : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
     // LINK 답장 마감 직전이라 시계가 선 경우(blocking이 아니라 아침 창 목록엔 없음): 사건 카드를 띄워야 답하고 하루가 이어짐. 없으면 시계만 멈춘 채 아무 안내가 없음
     : urgent && !urgent.blocking ? placeView(urgent)
     : lifeAct ?? fieldModal;
@@ -651,8 +650,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         ? <RoleMeeting s={s} run={run} />
         : songMeetingOpen(s)
         ? <SongWork s={s} run={run} />
-        : groupVoteOpen(s)
-        ? <GroupVoteScene s={s} run={run} />
         : conceptMeetingOpen(s)
         ? <ConceptMeeting s={s} run={run} />
         : companyOffer(s)
@@ -720,7 +717,7 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
   const hint=inc && selected ? pressHint(s,inc.id,R) : null;
   return (
     <>
-      <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(m.day)} <Clock min={m.minute} /></span></div>
+      <div class="who">{nameOf(s, m.from)} <span class="muted">{fmtDay(s, m.day)} <Clock min={m.minute} /></span></div>
       <div class="bubble">{m.text}</div>
       {(mm.record || mm.answer || mm.src) && (
         <div class="rel">
@@ -729,7 +726,7 @@ export function MailItem({ s, m, choose, meta }: { s: GameState; m: Message; cho
           {mm.answer === 'need' && <span class="chip need">답 필요</span>}
           {mm.answer === 'done' && <span class="chip">답함</span>}
           {mm.answer === 'expired' && <span class="chip">시한 지남</span>}
-          {mm.deadline !== null && <span class="chip">기한 {fmtDay(Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
+          {mm.deadline !== null && <span class="chip">기한 {fmtDay(s, Math.floor(mm.deadline / 1440))} <Clock min={mm.deadline % 1440} /></span>}
         </div>
       )}
       {inc && incidentDef(inc.id)?.channel === 'system' ? <>

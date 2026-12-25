@@ -38,7 +38,7 @@ dialog.np .np-field input::placeholder { color:#a99cc4; opacity:1; font-size:max
 .np[data-done] .np-preview { transform:scale(1.08); color:#c9b2ff; font-weight:var(--px-w-strong); }
 .np-list { list-style:none; width:100%; margin:calc(4 * var(--k)) 0 0; padding:0; min-height:0; }
 .np-list li { display:flex; align-items:center; gap:calc(12 * var(--k)); margin-bottom:calc(13 * var(--k)); height:calc(40 * var(--k)); font-size:max(13px,calc(17 * var(--k))); white-space:nowrap; }
-.np-list li > span:last-child { overflow:hidden; text-overflow:ellipsis; }
+.np-list li > span:last-child { white-space:normal; word-break:keep-all; overflow-wrap:anywhere; line-height:1.2; }
 .np-face { flex:none; display:block; width:calc(40 * var(--k)); height:calc(40 * var(--k)); overflow:hidden; background:#d9cdf5; }
 .np-list .px-face { --px-face:calc(40 * var(--k)); flex:none; border:0; outline:0; overflow:hidden; }
 .np[data-done] .np-list li { animation:np-light .12s both; }

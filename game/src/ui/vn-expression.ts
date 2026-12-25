@@ -1,10 +1,11 @@
 import { hasArt } from '../art';
 import { guessMood } from './illust';
 import { vnBust, type VnBust } from './vn-art';
-import { dress } from './wear';
+import { CEO_HALF } from './ceo-art';
+import { wornArt } from './wear';
 
-// V2.1 시트의 행 우선 순서. 공용 프로필과 전화는 기존 그림 유지.
-const cast: Record<string,string> = { T01:'sj', T02:'tg', T03:'dh', T20:'jh', ceo:'ceo' };
+// 표정 → 칸. 새 그림에 그 칸이 없으면 대신 표정이나 기본(A0)이 보이고, 파일이 들어오면 그 표정만 켜짐(DEC-289). 대표는 아직 기본 하나(DEC-304).
+const DRAWN = ['T01', 'T02', 'T03', 'T20', 'ceo'];
 const shared: Record<string,string> = {
   neutral:'A0', smile:'A1', ok:'A1', grin:'A2', laugh:'A2', playful:'A1',
   shy:'A3', embarrassed:'A3', uncertain:'A3', surprise:'B0', surprised:'B0',
@@ -110,11 +111,8 @@ export function lineMood(who:string, text:string, authored?:string) {
   if (/당황|부끄|민망|쑥스|아, 아니|그게 아니라/.test(text)) return 'shy';
   return guessMood(text);
 }
+export const moodSlot = (who:string, mood:string): string => special[who]?.[mood] ?? shared[mood] ?? 'A0';
 export function lineBust(who:string, mood = 'neutral', scene?: string): VnBust | null {
-  const key = special[who]?.[mood] ?? shared[mood] ?? 'A0';
-  const path = (slot:string) => 'roster/pixel/vn-v21/' + cast[who] + '-' + slot + '.webp';
-  if (cast[who]) {
-    for (const src of [path(key), path('A0')]) if (hasArt(src)) return { src: dress(src, scene), pixel:true };
-  }
+  if (DRAWN.includes(who)) return { src: who === 'ceo' ? CEO_HALF : wornArt(who, moodSlot(who, mood), scene), pixel:true };
   return vnBust(who, mood, hasArt, undefined, scene);
 }

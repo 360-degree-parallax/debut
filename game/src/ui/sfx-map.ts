@@ -30,7 +30,7 @@ export const CLICK_RULES: ReadonlyArray<readonly [string, SfxName]> = [
   ['.mtabs button', 'page'],
   ['[role="tab"], .nb-tabs button, .wg-tabs button, .tabs button, .areas button', 'tap'],
   // 고르기(사람 · 접근 · 카드 · 후보)
-  ['button[aria-pressed], .task, .nm-cand, .sel-pick', 'select'],
+  ['button[aria-pressed], .task, .sel-pick', 'select'],
   // 시트 · 상세 열기
   ['.hm-res, .hm-note, .hm-brief, .hm-shop, .hm-hero, .me-entry, .me-area, .po-row, .lk-friend, .ft-skill, .nb-mcard', 'open'],
 ];

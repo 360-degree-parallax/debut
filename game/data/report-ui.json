@@ -1,5 +1,5 @@
 {
-  "_about": "DEC-217 「대표에게 보고」 화면(사진 세 장 · 대표의 질문 · 도장 · 정산서 · 새 사원증)의 화면 틀 글과 그림 표. _todo 는 Codex가 다듬을 새 글(시안 글 또는 자리글 초안). art = 꼭지 종류 × 결과 톤 → public 기준 그림(DEC-293: 사람이 나오지 않는 물건 · 장소 그림. 좋고 나쁨은 글로 구분). ceo = 대표 표정(V2.1): 질문 = 보통 A0 · 승인 = 옅은 웃음 A1 · 보류 = 눈 내리깔고 생각 B3 · 반려 = 굳은 얼굴 B2.",
+  "_about": "DEC-217 「대표에게 보고」 화면(사진 세 장 · 대표의 질문 · 도장 · 정산서 · 새 사원증)의 화면 틀 글과 그림 표. _todo 는 Codex가 다듬을 새 글(시안 글 또는 자리글 초안). art = 꼭지 종류 × 결과 톤 → public 기준 그림(DEC-293: 사람이 나오지 않는 물건 · 장소 그림. 좋고 나쁨은 글로 구분). 대표 상반신은 화면이 ceo-art.ts의 그림 하나를 씀(DEC-304).",
   "_todo": "codex",
   "status": "가안",
   "text": {
@@ -21,12 +21,6 @@
     "give": "건네기",
     "answer": "답하기",
     "settle": "정산서"
-  },
-  "ceo": {
-    "ask": "roster/pixel/vn-v21/ceo-A0.webp",
-    "ok": "roster/pixel/vn-v21/ceo-A1.webp",
-    "hold": "roster/pixel/vn-v21/ceo-B3.webp",
-    "no": "roster/pixel/vn-v21/ceo-B2.webp"
   },
   "desk": "art/story/eval1_done.webp",
   "office": "scene/portrait/ceo-office.webp",

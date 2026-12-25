@@ -2,15 +2,14 @@ import {WeekendRoomEvidence} from './WeekendRoomEvidence';
 import {dailyFrom} from '../core/day-flow';
 import {planOf,question,questionId,workLine,workAction} from '../core/call-work';
 import {WeeklyAgenda} from './WeeklyAgenda';
+import {FanWatchNotes} from './FanWatch';
 import {Dash} from './BookPages';
 import {pastScenes} from '../core/book-pages';
 import {extras,shortIntro} from '../core/tutorial-b';
 import {episode} from '../core/weekly-prologue';
 import {dayTitle} from './chapter';
 import {Pic} from './NotebookPic';
-import {MemberFace} from './Face';
-import {RosterPixel} from './RosterPixel';
-import {memberColor} from './vn-logic';
+import {SdFace} from './pixel';
 import {photoOf} from './desk/Saves';
 import {MeetShot,NOTE,dayLabel,meetScene} from './desk/FirstPage';
 import { foldIntoFirstWeek, noteRows } from './desk/rows';
@@ -67,6 +66,7 @@ export function TaskTab({ s, scene, pick, open, run }: { run?:(f:(x:GameState)=>
     <div class="nb-task">
       {!scene&&w?.rehearsed==null&&call}
       {!scene&&<Dash s={s} pick={pick} open={open}/>}
+      {!scene&&<FanWatchNotes s={s}/>}
       {scene&&today && (
         <article class="nb-leaf" data-leaf="today" style={{ '--ink': BOOK_UI.defaultColor } as never}>
           <small>{BOOK_UI.todayTitle}</small>
@@ -163,7 +163,7 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
           <h4><em>{d.week}주차</em></h4>
           <ul>
             {rowsOf(d.week, d.ids).map(({ ids: [id = '', ...more], label, when }) => (
-              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setQueue([id, ...more])}>{week1 && <i class="nb-thumb">{id === meet ? <MeetShot s={s} /> : <Pic s={s} path={photoOf(s, dayOf(id))} frame={1.5} />}</i>}{!week1 && !scene && sceneFace(id) && <i class="nb-sface" style={{ '--c': memberColor(sceneFace(id)!)?.bg } as never}><RosterPixel id={sceneFace(id)!} kind="portrait" fallback={<MemberFace id={sceneFace(id)!} size={32} />} /></i>}{when ? <span>{label}<small class="nb-when">{when}</small></span> : label}</button></li>
+              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setQueue([id, ...more])}>{week1 && <i class="nb-thumb">{id === meet ? <MeetShot s={s} /> : <Pic s={s} path={photoOf(s, dayOf(id))} frame={1.5} />}</i>}{!week1 && !scene && sceneFace(id) && <SdFace id={sceneFace(id)!} size={34} />}{when ? <span>{label}<small class="nb-when">{when}</small></span> : label}</button></li>
             ))}
           </ul>
         </section>

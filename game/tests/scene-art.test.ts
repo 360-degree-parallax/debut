@@ -5,23 +5,23 @@ import { weekTwoCut } from '../src/ui/WeekTwoArt';
 import { Still } from '../src/ui/StoryStill';
 import { galleryDef } from '../src/ui/gallery-defs';
 
-// 두 명 이상 장면 원화 33장(DEC-306). 새 그림이 들어온 장은 data/scene-stand.json의 stills와 여기에서 함께 지운다.
+// 두 명 이상 장면 원화 31장(DEC-306). 새 그림이 들어온 장은 data/scene-stand.json의 stills와 여기에서 함께 지운다.
 const story = (names: string) => names.split(' ').map(storyPath);
 const GROUP = [
   'art/bond/B17-T20.webp',
   ...story('debut delay extend monthly-close-pass monthly-great monthly-pass monthly-retry'),
   ...story('dorm/H04-2 dorm/H17-0 dorm/H17-1 dorm/H19-1 dorm/W16-1'),
-  ...story('pair-01-02 pair-01-03 pair-01-20 pair-02-03 pair-02-20 pair-03-20'),
+  ...story('pair-01-03 pair-01-20 pair-02-20 pair-03-20'),
   ...story('w1-01 w1-02 w1-10-vn w1-10 w1-11 w1-16 w10 w104 w108 w13 week2/video-2 weekly-great weekly-pass weekly-retry'),
 ];
 const files = import.meta.glob('../public/art/**/*.webp', { query: '?url' });
 const team = ['T01', 'T02', 'T03', 'T20'];
 
-it('여러 명 장면 33장은 모두 새 멤버 그림과 짝이고 원본도 남아 있음', () => {
-  expect(GROUP).toHaveLength(33);
+it('여러 명 장면 31장은 모두 새 멤버 그림과 짝이고 원본도 남아 있음', () => {
+  expect(GROUP).toHaveLength(31);
   expect(Object.keys(STILLS).sort()).toEqual([...GROUP].sort());
   for (const p of GROUP) for (const q of [p, sceneArt(p)]) expect(files['../public/' + q], q).toBeDefined();
-  expect(sceneArt(storyPath('pair-01-02'))).toBe('art/stand/sq-01-02.webp');
+  expect(sceneArt(storyPath('pair-01-03'))).toBe('art/stand/sq-01-03.webp');
 });
 
 it('여러 명 장면의 큐는 새 멤버 그림으로 풀림', () => {
@@ -31,7 +31,7 @@ it('여러 명 장면의 큐는 새 멤버 그림으로 풀림', () => {
     expect(sceneArt(storyPath(key)), key).toMatch(/^art\/stand\//);
   expect((Still({ src: storyPath('w1-02') }) as { props: { src: string } }).props.src).toContain('art/stand/');
   // 새로 그린 둘 장면(2026-12-24)은 원래 경로의 새 그림
-  for (const k of ['w1-09', 'w88', 'dorm/H04-0', 'dorm/H19-0', 'dorm/W16-0']) expect(sceneArt(storyPath(k))).toBe(storyPath(k));
+  for (const k of ['w1-09', 'w88', 'dorm/H04-0', 'dorm/H19-0', 'dorm/W16-0', 'pair-01-02', 'pair-02-03']) expect(sceneArt(storyPath(k))).toBe(storyPath(k));
 });
 
 it('한 명 장면은 원본 그대로', () => {

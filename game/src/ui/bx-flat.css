@@ -1,0 +1,40 @@
+/* 마지막 BX 정리: 회의 창 · 회사 제안 · 전화 · 확인 시트의 둥근 테두리와 알약을 네모 띠 + 밑줄로 (값은 px-btn.css).
+   모양만 바꿈 — 크기 · 배치는 그대로라 테두리는 폭을 두고 색만 지움. PULSE는 pulse/pulse-px.css에서 고침. */
+
+/* 데뷔곡 첫 결산 창과 답 칸(어두운 창). */
+.wrap.app .modal.meeting-scene .ms-card.modal-card{border-color:transparent;border-radius:0;box-shadow:none;background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat,linear-gradient(180deg,#140d28d9,#140d28f7 24px)}
+.wrap.app .modal.meeting-scene .ms-card.modal-card .song-opt:not(.rd-card){border-color:transparent;border-radius:0;box-shadow:none;background:var(--px-opt-bg);background-origin:border-box}
+.wrap.app .modal.meeting-scene .ms-card.modal-card .song-opt.on:not(.rd-card){border-color:transparent;background:var(--px-opt-on);background-origin:border-box}
+
+/* 콘셉트 회의 수정 입력 칸 */
+.wrap.app .ab-editor :is(input:not([type=range]),select){border-color:transparent;border-radius:0;box-shadow:none;background:var(--px-opt-bg);background-origin:border-box;color:#fff}
+.wrap.app .ab-editor select option{background:#1d133a}
+.wrap.app .ab-editor :is(input,select):focus-visible{background:var(--px-opt-on);outline:0}
+
+/* 첫 주 대표 보고 · 대표 보고 첨부 */
+.wrap.app .modal-card .mb-foot button.primary.wide{border-color:transparent;border-radius:0;box-shadow:none;background:var(--px-btn-main);background-origin:border-box;color:#fff;font-weight:var(--px-w-strong)}
+.wrap.app .done>span.chip{border-color:transparent;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#8a50f08c,#8a50f000);color:#e6dcf7}
+
+/* 회사 제안: 카드는 사진(1px 흰 선), 고른 것은 보라 */
+.wrap.app .bs .co-choice.bk-card{border-radius:0;clip-path:none;box-shadow:0 18px 34px #000c;outline:1px solid #ffffffb0;outline-offset:-1px}
+.wrap.app .bs .co-choice.bk-card.on{box-shadow:0 18px 34px #000c;outline:3px solid #a673ff;outline-offset:-3px}
+.wrap.app .bs .co-choice.bk-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wrap.app .bs .bs-chip{border-radius:0;box-shadow:none;background:linear-gradient(90deg,#120c24f2,#120c24c0 70%,#120c2400)}
+
+/* 전화 창: 나중에 걸기 · 말 카드 */
+.wrap.app .ph-phone .ph-later{border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#e6dcf7}
+.wrap.app .ph-phone .ph-card{border-radius:0;box-shadow:0 18px 36px #000b;background:linear-gradient(#b9a2f0,#b9a2f0) left bottom/100% 2px no-repeat,linear-gradient(155deg,#3f2a72,#21153f)}
+.wrap.app .ph-phone .ph-card.activity{box-shadow:0 18px 36px #000b;background:linear-gradient(#ffc4f0,#ffc4f0) left bottom/100% 3px no-repeat,linear-gradient(155deg,#3f2a72,#21153f)}
+.wrap.app .ph-phone .ph-card.ability{box-shadow:0 18px 36px #000b;background:var(--px-line) left bottom/100% 3px no-repeat,linear-gradient(155deg,#8a50f0,#4a2a90)}
+.wrap.app .ph-phone .ph-card.locked{box-shadow:0 18px 36px #000b;background:linear-gradient(#4a3c78,#4a3c78) left bottom/100% 1px no-repeat,linear-gradient(155deg,#221742,#1a1036)}
+.wrap.app .ph-phone .ph-card .ph-art{background:linear-gradient(transparent 50%,#2f1f58),var(--art) 46% 60%/auto 128% no-repeat}
+.wrap.app .ph-phone .ph-card .ph-tag{border-radius:0;background:linear-gradient(90deg,#120c24e6,#120c2466)}
+
+/* 급한 일 카드 확인 시트 */
+.wrap.app .hm-confirm-acts button.btn-primary{border-color:transparent!important;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-main)!important;background-origin:border-box!important;color:#fff!important;font-weight:var(--px-w-strong)}
+.wrap.app .hm-confirm-acts button.btn-secondary{border-color:transparent!important;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-art)!important;background-origin:border-box!important;color:#fff!important}
+
+
+/* 직접 일정 잡기의 국면 표시 */
+.wrap.app .act-line>.act-phase.act-phase{border-color:transparent!important;border-radius:0!important;background:linear-gradient(90deg,#8a50f08c,#8a50f000)!important}
+

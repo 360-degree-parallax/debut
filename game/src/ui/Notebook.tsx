@@ -1,11 +1,10 @@
 import {DuoBook} from './Duo';
 import {Sources,SharedScenes,padDay} from './BookPages';
-import {FaceCrop} from './DayParts';
 import {noteViews} from '../core/notes';
 import { points } from '../core/points';
 import { CHAT, profileOf } from '../core/chat';
 // 멤버 상세 · 관계 · 기록 조각(수첩 ui/desk/Desk.tsx와 TEAM이 같이 씀). 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
-// 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
+// 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 프로필 칸은 Profile.tsx 그대로.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
@@ -26,7 +25,7 @@ import {dueToday,knownSources} from '../core/book-pages';
 import {scraps} from './pulse/Stories';
 import { NoteList } from './NotebookBook';
 import desk from '../../data/desk.json';
-import { PxFace } from './pixel';
+import { PxFace, SdFace } from './pixel';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -113,7 +112,7 @@ export function MemberPage({ s, id, run, ro, back, backLabel, goRoom }: { s: Gam
         <button class="nb-back" onClick={back}>{backLabel??(ro?"돌아가기":"멤버 목록")}</button>
       </div>
       <article class="bk-paper"><header><b>멤버 정보</b><small>{card.position}</small></header>
-        <div class="bk-row"><FaceCrop id={id} size={58} round/><span><b>{card.name}</b><small>{noteViews(s,id).at(-1)?.text??d.observation??card.profileLine}</small></span></div>
+        <div class="bk-row"><SdFace id={id} size={60}/><span><b>{card.name}</b><small>{noteViews(s,id).at(-1)?.text??d.observation??card.profileLine}</small></span></div>
         <StateBars bars={card.bars}/>
       </article>
       <h3>실력</h3>
@@ -131,7 +130,7 @@ export function MemberPage({ s, id, run, ro, back, backLabel, goRoom }: { s: Gam
       <RelBars s={s} id={id}/>
       <details open={!ro}><summary>프로필</summary>
         <TypeBadges c={card} />
-        <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
+        <ProfileBody s={s} id={id} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
         <KnownLine s={s} id={id} />
       </details>
       <StatusPast s={s} id={id} />
@@ -439,7 +438,7 @@ export function RelBox({ d, onClose,s,pair }: { s:GameState;pair:string|null; d:
         <Tags tags={d.tags} />
       </div>
       <p class="nb-line">{d.oneLiner ?? <span class="muted small">{nbText('rel', 'noLine')}</span>}</p>
-      {pair&&<div class="bk-pair">{pair.split('|').map(id=><span key={id}><FaceCrop id={id} size={54} round/>{s.members.find(m=>m.id===id)?.name}</span>)}</div>}
+      {pair&&<div class="bk-pair">{pair.split('|').map(id=><span key={id}><SdFace id={id} size={56}/>{s.members.find(m=>m.id===id)?.name}</span>)}</div>}
       <h3>있었던 일</h3>
       <Causes causes={d.causes} />
       {pair&&<SharedScenes key={pair} s={s} pair={pair}/>}

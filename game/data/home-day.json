@@ -54,7 +54,7 @@
   },
   "wayArt": { "greet": "S11", "quick": "T15", "avoid": "S09", "script": "A13", "free": "S11", "order": "T15", "free_drill": "T11" },
   "cards": {
-    "_about": "그림 속 사람이 일정의 멤버와 같아야 함. people = activity-cards 그림마다 나오는 사람(눈으로 확인). alt = 같은 일을 다른 사람이 하는 그림. 맞는 그림이 없으면 상반신(vn-v21) + 배경. group = 넷일 때 쓰는 단체 그림. stage = 음악방송은 늘 네 명 무대.",
+    "_about": "그림 속 사람이 일정의 멤버와 같아야 함. people = activity-cards 그림마다 나오는 사람(눈으로 확인). alt = 같은 일을 다른 사람이 하는 그림. 맞는 그림이 없으면 상반신(member) + 배경. group = 넷일 때 쓰는 단체 그림. stage = 음악방송은 늘 네 명 무대.",
     "cast": { "T01": "sj", "T02": "tg", "T03": "dh", "T20": "jh" },
     "people": {
       "A01": "sj tg", "A02": "sj jh", "A03": "dh", "A04": "tg jh", "A05": "dh jh", "A06": "sj", "A07": "jh dh", "A08": "dh", "A09": "sj tg dh jh", "A10": "tg", "A11": "jh", "A12": "sj", "A13": "dh tg",

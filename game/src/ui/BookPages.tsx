@@ -12,6 +12,7 @@ import { assignmentAt } from '../core/personal-settlement';
 import {extras,shortIntro} from '../core/tutorial-b';
 import {useState} from 'preact/hooks';
 import {R} from '../game';
+import {points} from '../core/points';
 import type {GameState} from '../core/model';
 import {reviewHistory} from '../core/wordReview';
 import {knownSources,dueToday,pastScenes} from '../core/book-pages';
@@ -23,7 +24,7 @@ import {draft,ST,weekNo,weeklyProgress,participants,available} from '../core/stu
 import {tutScene,tutView} from '../core/tutscene';
 import {TutScene} from './TutScene';
 import {dayTitle,seenWeek} from './chapter';
-import {FaceCrop} from './DayParts';
+import {SdFace} from './pixel';
 import {portraitUrl} from './Face';
 import {memberDetail} from './notebook-view';
 import {SKILL_GROUPS} from '../core/model';
@@ -49,7 +50,7 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
       const fixed=s.activity?.sched[day];
       return <Fragment key={day}><div class={'bk-wrow '+(day===s.day?'now':'')}><b>{String(day+1).padStart(2,'0')}{day===s.day&&<small>오늘</small>}</b>
       {(['am','pm'] as const).map(h=><div key={h}>{!w&&fixed?.[h]?.label}{rows.filter(x=>x.half===h).map(({job,index})=><div key={index}>
-        <span>{participants(s,job).map(id=><FaceCrop key={id} id={id} size={21} round/>)}</span>{jobName(job)}</div>)}</div>)}</div><PersonalSchedule s={s} days={[day]}/></Fragment>
+        <span>{participants(s,job).map(id=><SdFace key={id} id={id} size={24}/>)}</span>{jobName(job)}</div>)}</div>)}</div><PersonalSchedule s={s} days={[day]}/></Fragment>
     })}
     <button class="bk-cta" onClick={()=>show(false)}>오늘 일정으로 돌아가기　›</button>
   </div>;
@@ -59,20 +60,20 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
     <article class="nb-leaf bk-paper" data-leaf="today"><header><b><em>01</em>　오늘 마감</b><small>미처리 {due.length}건</small></header>
       {!due.length&&<p>오늘 마감할 업무가 없어요.</p>}
       {due.map(row=><button class="bk-row" key={row.id} onClick={()=>open?.(row.id)} disabled={!open}>
-        {row.face?<FaceCrop id={row.face} size={32} round/>:<em>{row.deadline!%1440===1439?'오늘':String(Math.floor(row.deadline!%1440/60)).padStart(2,'0')+':'+String(row.deadline!%60).padStart(2,'0')}</em>}
+        {row.face?<SdFace id={row.face} size={36}/>:<em>{row.deadline!%1440===1439?'오늘':String(Math.floor(row.deadline!%1440/60)).padStart(2,'0')+':'+String(row.deadline!%60).padStart(2,'0')}</em>}
         <span>{row.title}<small>{row.senderName}　·　{row.id.startsWith('rv:')?'PULSE':'POST'}</small></span>›</button>)}
     </article>
     <header><b>멤버 컨디션</b><small>체력</small></header>
     <div class="bk-crew" style={{backgroundImage:'url('+portraitUrl(PRACTICE_BG)+')'}}>
       {s.members.map(m=><button key={m.id} onClick={()=>pick(m.id)} class={m.state.stamina<R.notebook.lowBar?'low':''}>
-        <FaceCrop id={m.id} size={48} round/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
+        <SdFace id={m.id} size={52}/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
         <progress max={100} value={m.state.stamina} aria-label={m.name+' 체력'}/></button>)}
     </div>
     <div class="bk-goal"><header><b>이번 주 목표</b><span>{w?.week?missionName(w):goal.name}</span></header>
       {w?.week?<small>{done?'달성 완료':(missionHint(w)||ST.brief[w.goal])}</small>:<small>{goal.done?'달성 완료':goal.left+'일 남음'}</small>}
     </div>
     <div class="bk-goal"><header><b>데뷔 준비도</b><small>{goal.name}</small></header>
-      {targets?<><header><small>본업 평균</small><em>{Math.round(goal.avg!*10)/10} / {goal.target}</em></header>
+      {targets?<><header><small>본업 평균</small><em>{points(goal.avg!,R).toLocaleString('ko-KR')} / {points(goal.target!,R).toLocaleString('ko-KR')}</em></header>
         <progress max={goal.target!} value={goal.avg!} aria-label="본업 평균"/>
         {goal.popTarget!==null&&<><header><small>{goal.popLater?PRESSURE_TEXT.evalStage.later:PRESSURE_TEXT.evalStage.label}</small><em>{goal.pop} / {goal.popTarget}</em></header><progress max={goal.popTarget} value={goal.pop??0} aria-label="인기"/>
           {(goal.pop??0)<goal.popTarget&&PRESSURE_TEXT.evalStage.how&&<small>{PRESSURE_TEXT.evalStage.how}</small>}</>}</>:<small>{goal.done?'평가 완료':'평가 기준 공개 전'}</small>}

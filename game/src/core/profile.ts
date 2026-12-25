@@ -33,14 +33,14 @@ export interface MemberProfile {
   concept: [string, string]; // 컨셉 칩 2개: [방송 이미지, 회사 포지션]. 짧은 낱말(8자 안팎), 화면에 그대로 보임
   specialty: string | null; // 특기(무대 실력 말고). 예능 카드 · 개인기 재료
   origin: Origin | null; // 등장 경로
-  likes: string[]; // 좋아하는 것. 선물 · 위로 카드가 맞으면 효과 ↑(가안)
+  likes: string[]; // 좋아하는 것. 위로 카드가 맞으면 효과 ↑(가안)
   dislikes: string[]; // 싫어하는 것. 잘못 고르면 효과 ↓(가안)
   portrait: string | null; // 도트 그림 키. 그림이 없으면 이름 첫 글자
 }
 
 const DATA = profileJson as unknown as { members: MemberProfile[]; giftTags: string[] };
 const RAW = DATA.members;
-/** 선물 · 좋아함 · 싫어함이 쓰는 낱말 목록. 선물 카드가 같은 낱말을 씀. */
+/** 좋아함 · 싫어함이 쓰는 낱말 목록. */
 export const GIFT_TAGS: readonly string[] = DATA.giftTags;
 const BY_ID = new Map(RAW.map((p) => [p.id, p]));
 export const PROFILES: readonly MemberProfile[] = RAW;
@@ -77,15 +77,8 @@ export function checkProfile(p: MemberProfile): string[] {
     if (!w || !w.trim()) err.push(`${p.id} 컨셉 낱말이 빔`);
     else if ([...w].length > CONCEPT_MAX) err.push(`${p.id} 컨셉 낱말 ${CONCEPT_MAX}자 이내: ${w}`);
   }
-  for (const t of [...p.likes, ...p.dislikes]) if (!GIFT_TAGS.includes(t)) err.push(`${p.id} 선물 낱말 밖: ${t}`);
+  for (const t of [...p.likes, ...p.dislikes]) if (!GIFT_TAGS.includes(t)) err.push(`${p.id} 낱말 목록 밖: ${t}`);
   const overlap = p.likes.filter((x) => p.dislikes.includes(x));
   if (overlap.length) err.push(`${p.id} 좋아함 · 싫어함 겹침`);
   return err;
-}
-
-/** 선물 반응(가안): 좋아함 +1 · 싫어함 -1 · 나머지 0. 숫자 효과는 rules에서 곱한다. */
-export function giftReaction(p: MemberProfile, tag: string): -1 | 0 | 1 {
-  if (p.likes.includes(tag)) return 1;
-  if (p.dislikes.includes(tag)) return -1;
-  return 0;
 }

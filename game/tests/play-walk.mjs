@@ -153,6 +153,7 @@ try {
   }
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
+  let swapped = false; // 오늘 아침 카드를 바꿔 봤나
   async function step(k) {
     // 첫 주 배우기(DEC-214): 불 켜지는 화면은 눌러 넘김 · 금요일 밤 단체 사진은 간직하기.
     if (await click(visible('dialog.fw1 .fw1-go'), '첫 주 배우기 「' + (await label(visible('dialog.fw1 .fw1-go'))) + '」')) return true;
@@ -164,9 +165,9 @@ try {
     }
     // 0a. 모두 돌아간 밤(이탈 위기): 앉아서 듣고 첫 답
     if (await click(visible('.life-ok, .bs-btn.opt:not([disabled])'), '이탈 위기 답하기', { max: 12, wait: 400 })) return true;
-    // 0b. 아침 세부(DEC-319): 첫 4주는 갈 방, 그 뒤와 방이 없는 날은 「하루 시작」 · 금요일 사진(DEC-343)
-    if (await click(visible('[data-visit]:not([disabled])'), '아침: 갈 방 고르기', { max: 30 })) return true;
-    if (await click(visible('[data-morning-start]:not([disabled])'), '아침 「하루 시작」', { max: 30 })) return true;
+    // 0b. 아침 포토카드(DEC-338): 날마다 한 번은 다른 카드로 바꿔 보고 「하루 시작」 · 금요일 사진(DEC-343)
+    if (!swapped && await click(visible('[data-card][aria-checked=false]').last(), '아침: 갈 카드 바꾸기', { max: 60 })) return swapped = true;
+    if (await click(visible('[data-morning-start]:not([disabled])'), '아침 「하루 시작」', { max: 30 })) { swapped = false; return true; }
     if (await click(visible('.fb-one, .fb-stay.is-answered'), '금요일 퇴근길 넘기기', { max: 80, wait: 450 })) return true;
     if (await click(visible('.fb-slide'), '금요일 불 끄기', { max: 20, wait: 600 })) return true;
     if (await click(visible('.fb-go, .fw1-go'), '금요일 「' + (await label(visible('.fb-go, .fw1-go'))) + '」', { max: 20 })) return true;

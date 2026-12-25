@@ -19,7 +19,6 @@ import type { GameState } from './model';
 import { approachOf, taskDef } from './tasks';
 import { conceptMeetingOpen } from './concept';
 import { lkCallEff, lkReward } from './link-events';
-import { groupNameEffects, groupVoteOpen } from './naming';
 import { hashStr } from './rng';
 import { josa } from '../text/josa';
 
@@ -231,14 +230,6 @@ export function conceptHint(st: GameState, how: 'push' | 'members' | 'ceo', card
   if (!card || card === mt.ceoPick) return '';
   const wanted = st.members.filter((m) => mt.wants[m.id] === card).map((m) => m.id);
   return effectHint(st, { ...(wanted.length ? { 'm.rapport': C.rapport.pushWanted } : {}), 'co.trust': C.trust.push }, R, { members: wanted, name: true });
-}
-
-/** 그룹명 투표 후보 i. */
-export function groupNameHint(st: GameState, cand: number, R: Rules): string {
-  const v = groupVoteOpen(st);
-  if (!v) return '';
-  const { eff, members } = groupNameEffects(v, cand, R);
-  return effectHint(st, eff, R, { members, name: true });
 }
 
 /** 복면 예능 비밀 유지(입단속 · 모른 척 · 먼저 흘리기). */

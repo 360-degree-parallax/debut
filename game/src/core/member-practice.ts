@@ -8,7 +8,7 @@ import {draft} from './studio';
 import {BLOCKS,FOCUS_LABEL,assignBlock,blockView,practiceFocus,type Focus} from './week-blocks';
 import {bundle,dayJobs,timetable} from './week-grid';
 import {planWith,type DuoPlan} from './duo-practice';
-import {baseOf,visitOn} from './morning-detail';
+import {baseOf,visitsOn} from './morning-detail';
 import {weeklyAsks} from './raising';
 import {absNow,ensureChat} from './chat';
 import {render} from '../text/josa';
@@ -215,8 +215,7 @@ export function morningNote(s:GameState,R:Rules):string{
 }
 /** 오늘 마친 제안의 두 사람 곁에 매니저가 있었는가 */
 function sawIt(s:GameState,o:PracticeOffer):boolean{
-  const v=visitOn(s,s.day);
-  return !!v?.done&&v.place==='practice'&&[o.who,...(o.with?[o.with]:[])].every(id=>v.ids.includes(id));
+  return visitsOn(s,s.day).some(v=>v.done&&v.place==='practice'&&[o.who,...(o.with?[o.with]:[])].every(id=>v.ids.includes(id)));
 }
 /** 밤에 한 번: 혼자 다듬은 날은 본인 LINK, 둘이 맞춘 날은 못 갔을 때만 사실 한 줄. 몇 번을 불러도 한 통이다. */
 export function practiceNight(s:GameState):void{
