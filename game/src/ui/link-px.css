@@ -141,6 +141,7 @@
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-row{min-height:46px;gap:8px;padding:2px 0}
   .wrap.app .lkx-row .pfp,.wrap.app .lkx-row .lkx-grid4{--pfp:34px!important;width:34px;height:34px}
   .wrap.app .lkx-row .lkx-grid4 .px-face{--px-face:17px;width:17px;height:17px}
+  .wrap.app .lkx-row .lkx-gphoto{width:34px!important;height:34px!important}
   .wrap.app .lkx-row .chat-name{font-size:13px}
   .wrap.app.tab-chat main.tabbed .pane-chat.chat.lkx-room{grid-template-columns:clamp(176px,37%,280px) minmax(0,1fr)}
   .wrap.app .lkx-gauges{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
@@ -176,3 +177,10 @@
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard .lkx-facetext{z-index:2}
 /* 「개인 대화」 단추: 오른쪽 위 사진첩 단추와 겹치지 않게 자리를 비움 */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-others .sr-door{margin-right:44px;padding:0 4px;border:0;border-bottom:1px solid #ffffff2e;border-radius:0;background:none;white-space:nowrap;font-size:14px}
+
+/* ── 고른 사진(DEC-356): 큰 얼굴은 칸을 꽉 채우고, 단톡은 한 장 ── */
+.wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-facecard>img[data-lk-photo]{inset:0;height:100%}
+.wrap.app .lkx-row .lkx-gphoto{width:48px;height:48px;flex:none;margin-left:4px;object-fit:cover;box-shadow:0 0 0 1px #ffffff66}
+.wrap.app .lkx-side.work .lkx-face[data-lk-group]{inset:0;translate:none;width:100%;height:100%;aspect-ratio:auto;object-position:50% 0;box-shadow:none;-webkit-mask:var(--lk-side);mask:var(--lk-side)}
+.lkx-side:has(>[data-lk-photo])>.lkx-facebg{display:none}
+.lkx-side:has(>[data-lk-photo],>[data-lk-group])::after{content:'';position:absolute;left:0;top:0;width:220px;height:90px;pointer-events:none;background:radial-gradient(ellipse at 0 0,#120c24cc,#120c2480 45%,#120c2400 72%)}
