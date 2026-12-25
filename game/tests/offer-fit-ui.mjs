@@ -82,6 +82,7 @@ try {
           return out;
         });
         assert.deepEqual(bad, [], `${width}x${height}`);
+        assert.equal(await g.locator('.of-top').evaluate((e) => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)', '제목 줄은 판 바탕 그대로(흰 글자가 묻히지 않게)');
       };
       if (k === 0) {
         assert.match(await g.locator('[data-side=after] .of-put').innerText(), /금요일 오전에 촬영을 넣어요/);
