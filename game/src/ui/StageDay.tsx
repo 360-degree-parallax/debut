@@ -21,6 +21,7 @@ import { F, R } from '../game';
 import { MemberFace, portraitUrl } from './Face';
 import { bustArt } from './new-art';
 import { prefersReduced } from './fx-core';
+import { haptic } from './haptic';
 import { WIN_MS, winArt, winBeats, type WinArt } from './win-screen';
 import WIN_ART from '../../data/win-art.json';
 import { memberColor, vnClock } from './vn-logic';
@@ -377,6 +378,7 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
     if (step !== 'result' || (r.win && !word) || sounded.current) return;
     sounded.current = true;
     if (candidate) play(r.win ? 'trophy' : 'notify');
+    if (r.first) haptic('celebrate');
   }, [step, word]);
   // 읽어 주기는 마지막 모습에서 한 번
   const [spoken, speak] = useState('');
