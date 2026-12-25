@@ -76,13 +76,13 @@ function Countdown({ s, p, run, send }: { s: GameState; p: PartyState; run: Run;
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
   return <>
-    <p class="bd-until" style={{ ...at(0, 28, 993), ...fs(22) }}>{fill(UI.until, { 이름: nameOf(s, p.id) })}</p>
+    <p class="bd-until" style={{ ...at(0, 28, 993), ...fs(22) }}>{fill(UI.until, { 이름: nameOf(s, p.id) })}{!still && !rang && ' · ' + UI.timing}</p>
     <p class="bd-clock mid" role="timer" style={{ ...at(0, 60, 993), ...fs(150) }}>{rang ? '00:00' : '23:59'}</p>
     {!still && <i class="bd-bar" aria-hidden="true" style={at(300, 226, 393, 12)}><i style={{ animationDuration: M.countMs + 'ms' }} /></i>}
     <div class="bd-pills" style={at(20, 262, 953)}>{here(s, m.pills).map(([id, t]) => <Pill key={id} id={id} text={t} />)}</div>
     <p class="bd-draft" style={{ ...at(60, 344, 640, 62), ...fs(21) }}>{m.draft}<i aria-hidden="true" /></p>
-    <Go x={722} y={336} w={232} h={58} focus sfx="send" onClick={() => send(still ? 0 : performance.now() - zero.current)}>{UI.send}</Go>
-    <Go x={788} y={416} w={166} h={40} on={false} onClick={() => { run(sleepBirthday); }}>{UI.sleep}</Go>
+    <Go x={722} y={326} w={232} h={58} focus sfx="send" onClick={() => send(still ? 0 : performance.now() - zero.current)}>{UI.send}</Go>
+    <Go x={788} y={392} w={166} h={54} on={false} onClick={() => { run(sleepBirthday); }}>{UI.sleep}</Go>
   </>;
 }
 
