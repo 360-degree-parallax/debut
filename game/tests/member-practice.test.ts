@@ -238,7 +238,7 @@ describe('성장 · 비용은 손으로 넣은 것과 같고, 옛 저장은 빈 
       delete b.memberPractice;
       const r=way==='pair'?assignBlock(b,draft(b,R),R,to.block,'duo',undefined,to.plan):assignBlock(b,draft(b,R),R,to.block,'practice',undefined,undefined,to.foci);
       b.studio=r.next;
-      for(const s of [a,b]){confirm(s);confirmMorning(s,R);toNight(s)}
+      for(const s of [a,b]){confirm(s);confirmMorning(s,R,way==='pair'?0:{am:'T01',pm:'T01'});toNight(s)} // 같은 곳에 가야 호흡도 같다(DEC-338 포토카드)
       expect(a.members,way).toEqual(b.members);
       expect(a.company).toEqual(b.company);
       expect(a.raising).toEqual(b.raising);

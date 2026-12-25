@@ -1,183 +1,201 @@
-// 아침 세부(DEC-319, 09-handoff/seen-moments 시안 14 · 15 · 16): 월요일에 정한 활동은 그대로 두고 종목 · 집중할 한 명 · 찾아갈 방만 고른다.
-// 추천이 이미 골라져 있어 「하루 시작」 한 번이면 된다. 규칙은 core/morning-detail.ts, 하늘 · 길 · 사람은 하루 화면(DayArc)의 것.
-import {useMemo,useRef,useState} from 'preact/hooks';
-import {F,R} from '../game';
-import type {GameState} from '../core/model';
-import {draft,participants} from '../core/studio';
+// 아침 포토카드(DEC-338, 2026-12-25 사용자 승인 시안): 고른 카드 = 매니저가 가는 곳. 오전 한 곳 · 오후 한 곳을 고르고 「하루 시작」.
+// 처음부터 한 장씩 골라져 있어 한 번이면 된다. 능력치 숫자는 월요일에만 있고 여기서는 관계(신뢰도 · 호감도 · 호흡)만 보인다.
+// 규칙은 core/morning-card.ts · morning-detail.ts. 자리는 화면 크기를 재서 정한다(cardLayout).
+import {useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks';
+import {R} from '../game';
+import {pairKey,type GameState} from '../core/model';
+import {draft} from '../core/studio';
 import {lights} from '../core/day-flow';
 import {FOCI,FOCUS_LABEL,type Focus} from '../core/week-blocks';
-import {dayDetail,roomsOf,rowLabel,setLesson,setPair,setSolo,setWay,soloRows,visitRooms,type HalfDetail,type Room} from '../core/morning-detail';
+import {picksNow,setPair,setLesson,setPick,setSolo,setWay,visitRooms,type HalfDetail} from '../core/morning-detail';
+import {CARD_TEXT,dayCards,type HalfCards,type PhotoCard} from '../core/morning-card';
+import {REL_LABEL} from '../core/labels';
 import {PAIR_TEXT,memoOf,pairMorning,setPairWay} from '../core/pair-practice';
-import {pairKey} from '../core/model';
 import {promiseDay,SEEN} from '../core/seen';
-import {morningPromise,type MorningPromise} from '../core/seen-night';
-import {timetable,type Half} from '../core/week-grid';
+import {morningPromise} from '../core/seen-night';
+import {dayJobs,timetable,type Half} from '../core/week-grid';
 import {MemberScreen,standing,type Standing} from './member-art';
-import {Back,Men,Panel,bustArt,codeArt,placeArt} from './DayArc';
-import {bustsOf,pickArt} from './day-arc-art';
-import type {Spot} from './day-arc-stand';
-import {People} from './People';
-import {H,W,clockOf,px,skyOf,tx} from './day-arc-view';
-import {hasArt} from '../art';
-import {cssUrl} from './Face';
+import {portraitUrl,cssUrl} from './Face';
+import {placeArt} from './DayArc';
+import {bustsOf} from './day-arc-art';
+import {clockOf} from './day-arc-view';
 import {MenuButton} from './SunHome';
-import {SwapAll,SwapSheet,lessonNow} from './MorningSwap';
-import {swapToday} from '../core/today-swap';
+import {SwapAll,SwapSheet} from './MorningSwap';
 import {THEME_TEXT} from '../core/week-theme';
-import {DeskStay} from './DeskStay';
 import {Sheet} from './kit';
 import {Face,UI,given,say} from './week-lights';
-import {signed} from './week-delta';
 import {startMorning} from './week-run';
 import {useHomeChips} from './home-chips';
+import {arcOf,cardLayout,type Box,type Layout} from './morning-card-layout';
 import './day-arc.css';
 import './morning-detail.css';
 
 type Run=(f:(x:GameState)=>void)=>void;
-const T=UI.morning,CUT=535,SLANT=74,DAY='월화수목금토일';
-const PLACE={practice:'scene/portrait/practice-room.webp',studio:'scene/portrait/recording-booth.webp',small:'scene/portrait/practice-small.webp'} as const;
-type Place=keyof typeof PLACE;
-/** 춤이 있는 짝이 연습실, 다른 짝이 녹음실. 둘 다 춤이면 연습실 둘 */
-export const placesOf=(rooms:Room[]):Place[]=>{
-  const body=(f:Focus)=>f==='dance';
-  if(rooms.length<2)return rooms.map(r=>body(r.focus)?'practice':'studio');
-  const [a,b]=rooms.map(r=>body(r.focus));
-  return a&&b?['practice','small']:b?['studio','practice']:['practice','studio'];
+type Set=(f:(x:GameState)=>string)=>void;
+const T=UI.morning;
+/** 연습 칸의 방: 오전은 연습실, 오후는 작은 연습실. 둘이 부르는 짝은 녹음실 */
+const ROOM={am:'scene/portrait/practice-room.webp',pm:'scene/portrait/practice-small.webp',sing:'scene/portrait/recording-booth.webp'} as const;
+const roomOf=(h:HalfCards|undefined,c?:PhotoCard):string=>{
+  const d=h?.detail,j=d?.job;
+  if(!h||!j||h.place!=='practice'||h.kind==='none'||d.kind==='content')return placeArt(j?.task,j?.approach).img;
+  return cssUrl(d.kind==='duo'&&(c?.focus==='vocal'||c?.focus==='rap')?ROOM.sing:ROOM[h.half]);
 };
-const busts=(ids:string[])=>(bustsOf(ids)??[]).map(b=>standing(b,'home')).filter((x):x is Standing=>!!x);
-
-/** 오른쪽 줄 옆에 서는 자리. 글과 단추가 왼쪽에 있어 그 오른쪽만 쓴다 */
-const SPOTS:Record<Half,Spot[][]>={
-  am:[[],[{x:372,head:132,face:112}],[{x:305,head:150,face:82},{x:425,head:138,face:82}],[{x:285,head:146,face:66},{x:362,head:178,face:66},{x:452,head:140,face:66}],
-    [{x:277,head:142,face:58},{x:341,head:190,face:58},{x:422,head:180,face:58},{x:474,head:140,face:58}]],
-  pm:[[],[{x:862,head:130,face:112}],[{x:800,head:150,face:82},{x:915,head:150,face:82}],[{x:792,head:148,face:64},{x:866,head:184,face:64},{x:940,head:156,face:64}],
-    [{x:782,head:146,face:56},{x:838,head:190,face:56},{x:898,head:178,face:56},{x:951,head:160,face:56}]],
-};
+const busts=(ids:readonly string[])=>(bustsOf([...ids])??[]).map(b=>standing(b,'home')).filter((x):x is Standing=>!!x);
 
 function Strip({s}:{s:GameState}){
   const meet=promiseDay(s); // LINK에서 잡은 약속(#368). 추천은 그대로 두고 표시만 한다
-  return <ol class="md-week" aria-label={T.week}>{lights(s,R,draft(s,R)).map((d,i)=><li key={d.label} class={'is-'+d.state} data-promise-day={i===meet?'':undefined} aria-current={d.state==='today'?'date':undefined}><b>{d.label}</b> <span>{i===meet?SEEN.promise.mark:d.name}</span></li>)}</ol>;
+  const w=draft(s,R),fixed=(d:number)=>dayJobs(w,d).some(j=>j.company||j.card); // 회사 일정 · 잡힌 약속이 있는 날만 이름까지
+  return <ol class="md-week" aria-label={T.week}>{lights(s,R,w).map((d,i)=><li key={d.label} class={'is-'+d.state+(fixed(i)&&d.state==='next'?' is-company':'')} data-promise-day={i===meet?'':undefined} aria-current={d.state==='today'?'date':undefined}><b>{d.label}</b> <span>{i===meet?SEEN.promise.mark:d.name}</span></li>)}</ol>;
 }
+/** 화면 안의 실제 크기(게임 안쪽 px) */
+function useBox(){
+  const ref=useRef<HTMLElement>(null),[box,setBox]=useState<{w:number;h:number}|null>(null);
+  useLayoutEffect(()=>{
+    const el=ref.current;
+    if(!el)return;
+    const read=()=>setBox(b=>b?.w===el.clientWidth&&b.h===el.clientHeight?b:{w:el.clientWidth,h:el.clientHeight});
+    read();
+    const o=new ResizeObserver(read);
+    o.observe(el);
+    return ()=>o.disconnect();
+  },[]);
+  return {ref,box};
+}
+
 export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(room:string)=>void;/** 어젯밤 답 · 바꾼 연습에서 온 한 줄. 약속이 있으면 약속이 먼저 */note?:string}){
   const [error,setError]=useState('');
-  const [more,setMore]=useState<Half|null>(null);
-  const [swap,setSwap]=useState<Half|null>(null),[all,setAll]=useState(false);
-  const once=useRef(0);
-  const w=draft(s,R),rooms=visitRooms(s,w,R),pairs=roomsOf(s,w,R);
-  const promise=morningPromise(s,R),line=promise?.line??note;
-  const set=(f:(x:GameState)=>string)=>{let e='';run(x=>{e=f(x)});setError(e)};
-  const start=(room?:number)=>{
+  const [swap,setSwap]=useState<Half|null>(null),[all,setAll]=useState(false),[each,setEach]=useState<Half|null>(null);
+  const once=useRef(0),{ref,box}=useBox();
+  const w=draft(s,R),promise=morningPromise(s,R);
+  const vow=promise?.room===undefined?undefined:visitRooms(s,w,R)[promise.room]?.ids;
+  const key=s.day+JSON.stringify([w.jobs,w.detail,vow]);
+  const {list,picks}=useMemo(()=>{
+    const first=dayCards(s,w,R),picks=picksNow(s,w,R,first,vow);
+    return {list:dayCards(s,w,R,picks),picks};
+  },[key]);
+  const set:Set=f=>{let e='';run(x=>{e=f(x)});setError(e)};
+  const start=()=>{
     if(once.current===s.day+1)return; // 같은 날 두 번 누름
     once.current=s.day+1;setError('');
-    startMorning(run,room,e=>{once.current=0;setError(e)});
+    startMorning(run,picks,e=>{once.current=0;setError(e)});
   };
-  const key=s.day+JSON.stringify([w.jobs,w.detail]);
-  const details=useMemo(()=>dayDetail(s,w,R),[key]);
   const chips=useHomeChips(s,goRoom,run).slice(0,1);
-  const whole=details.every(d=>d.kind==='duo')&&pairs.length===2;
-  const change=swap&&<SwapSheet s={s} half={swap} set={set} all={()=>{setSwap(null);setAll(true)}} close={()=>setSwap(null)}/>;
   if(all)return <SwapAll s={s} set={set} back={()=>setAll(false)}/>;
-  const talk=chips.map(c=><button key={c.key} type="button" class="arc-chip md-chip" data-chip={c.kind} onClick={c.open}>{c.short}</button>);
-  if(whole)return <Rooms s={s} run={run} rooms={pairs} visit={rooms.length===2} start={start} set={set} error={error} promise={promise} line={line} talk={talk} swap={()=>setSwap('am')} change={change}/>;
-
-  const at=timetable(w.jobs,R),hour=(half:Half)=>{const r=at.find(x=>x.half===half);const c=r?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60};
-  const orb=Math.min(tx(hour('am')),CUT-60);
-  const art=(d:HalfDetail)=>{
-    const job=d.job;
-    if(!job)return {src:placeArt(undefined),men:[] as Standing[]};
-    const ids=d.kind==='solo'?d.lead?[d.lead]:s.members.map(m=>m.id):job.members.length?job.members:participants(s,job);
-    const pick=d.kind==='company'?pickArt(job.task,job.approach,ids,s.members.length,hasArt):null;
-    const men=busts(ids);
-    if(men.length!==ids.length&&pick?.code)return {src:codeArt(pick.code),men:[]};
-    return {src:placeArt(d.kind==='solo'?'train_team4':job.task,job.approach),men:men.length?men:bustArt([],PLACE.practice).people??[]};
-  };
-  const cells=details.map(d=>({d,...art(d)}));
-  return <MemberScreen.Provider value="home"><section class="arc md" data-morning="detail">
-    <div class="arc-canvas">
-      <Back sky={skyOf(hour('am'))} orb={orb} ray white={orb} node={{x:CUT,on:true}} cuts={[CUT]} slant={SLANT}
-        men={cells.map(({d,men})=>men.length>0&&<Men key={d.half+(d.lead??'')} a={d.half==='am'?0:CUT} b={d.half==='am'?CUT:W} slant={SLANT} list={men} at={{spots:SPOTS[d.half][men.length]??[]}}/>)}>
-        {cells.map(({d,src})=><Panel key={d.half} a={d.half==='am'?0:CUT} b={d.half==='am'?CUT:W} slant={SLANT} src={src} shade="bot"/>)}
-      </Back>
+  const at=timetable(w.jobs,R),clock=(half:Half)=>clockOf((()=>{const c=at.find(x=>x.half===half)?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60})());
+  // 약속한 방에 오전에도 오후에도 가지 않으면 알려 준다
+  const away=!!vow&&!Object.values(picks).includes(vow.join('|')),line=away?SEEN.promise.miss:promise?.line??note;
+  const L=box&&cardLayout(box.w,box.h);
+  // 하루짜리 일정은 같은 카드를 두 번 놓지 않고 한 장으로
+  const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name,shown=whole?[am]:list;
+  const find=(half:Half)=>list.find(h=>h.half===half)?.detail;
+  return <MemberScreen.Provider value="home"><section ref={ref} class="arc md" data-morning="cards" style={L?{'--k':L.k}:undefined}>
+    {L&&<>
+      <Scene L={L} list={list} whole={whole}/>
       <Strip s={s}/>
-      {line&&<p class="md-line" data-promise>{line}</p>}
-      {talk.length>0&&<div class="md-talk">{talk}</div>}
-      <MenuButton s={s}/>
-      {cells.map(({d})=><Side key={d.half} s={s} d={d} time={clockOf(hour(d.half))} pairs={pairs} set={set} more={()=>setMore(d.half)} swap={()=>setSwap(d.half)}/>)}
-      <div class="md-foot">
-        <DeskStay s={s} run={run}/>
-        <button type="button" class="arc-go md-go" data-morning-start onClick={()=>start()}>{T.start}</button>
-      </div>
-      {error&&<p class="md-error" role="alert">{error}</p>}
-    </div>
-    {more&&details.find(d=>d.half===more)?.kind==='solo'&&<Each s={s} d={details.find(d=>d.half===more)!} set={set} close={()=>setMore(null)}/>}
-    {change}
+      <div class="md-top">{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
+      {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
+      {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
+        choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
+      <button type="button" class="md-go" data-morning-start onClick={start}>{T.start}</button>
+    </>}
+    {swap&&!each&&<SwapSheet s={s} half={swap} set={set} all={()=>{setSwap(null);setAll(true)}} close={()=>setSwap(null)} detail={find(swap)} focus={()=>setEach(swap)} way={id=>set(x=>setWay(x,R,swap,id))}/>}
+    {each&&<FocusSheet s={s} d={find(each)} half={each} set={set} close={()=>{setEach(null);setSwap(null)}}/>}
   </section></MemberScreen.Provider>;
+}
+
+/** 하늘 · 해가 지나는 길 · 오전과 오후의 방 */
+function Scene({L,list,whole}:{L:Layout;list:HalfCards[];whole:boolean}){
+  const a=arcOf(L.w,L.h),mid=whole?L.w:L.mid;
+  const room=(half:Half)=>roomOf(list.find(x=>x.half===half));
+  return <div class="md-scene" aria-hidden="true">
+    {(whole?['am'] as const:['am','pm'] as const).map(half=>{const x=half==='am'?0:mid-L.slant,to=half==='am'?mid:L.w;
+      return <i key={half} class="md-dome" style={{left:x+'px',width:to-x+'px',clipPath:a.clip(half==='am'?0:mid,to,x,L.slant),backgroundImage:`linear-gradient(#120c2400 30%,#120c2470 52%,#120c24d9 78%,#120c24),${room(half)}`}}/>})}
+    <svg viewBox={`0 0 ${L.w} ${L.h}`}><path d={a.road} stroke-opacity=".6"/>{!whole&&<path d={`M${mid} ${a.y(mid)}L${mid-L.slant} ${L.h}`} stroke-opacity=".8"/>}</svg>
+    <i class="md-sun" style={{left:L.w*.2+'px',top:a.y(L.w*.2)+'px'}}/>
+  </div>;
+}
+
+function HalfView({s,h,at,L,time,pick,vow,change,choose,set,swap}:{s:GameState;h:HalfCards;at:Box;L:Layout;time:string;pick?:string;vow?:readonly string[];change:boolean;choose:(id:string)=>void;set:Set;swap:()=>void}){
+  const own=pairMorning(s,R),P=PAIR_TEXT.ui,fixed=h.detail.kind==='company';
+  // 쉬는 칸도 그날의 사람을 한 장으로 보여 준다. 매니저는 가지 않는다
+  const rest:PhotoCard|undefined=h.cards.length||!h.detail.job?undefined:{id:'',who:s.members.map(m=>m.id),room:[],name:h.name,task:h.detail.job.task,gain:false,from:0,to:0};
+  const cards=rest?[rest]:h.cards,on=h.kind==='pick'?Math.max(0,cards.findIndex(c=>c.id===pick)):0,now=cards[on];
+  const ways=h.half==='am'&&own&&now&&own.key===pairKey(now.who[0]!,now.who[1]!)&&h.detail.kind==='duo';
+  const boxes=L.cards(at,cards.length,on,h.kind==='pick',ways?1:0),me=boxes[on];
+  const vowed=!!vow&&now?.id===vow.join('|')&&h.kind==='pick';
+  const bubble=me&&(vowed&&change?undefined:now?.say?.text),left=!!me&&cards.length>1&&on===cards.length-1&&!ways;
+  const note=L.bubble(at,boxes,on,left);
+  return <div class={'md-half is-'+h.half} data-half={h.half} data-kind={h.detail.kind}>
+    <div role={h.kind==='pick'?'radiogroup':undefined} aria-label={`${T.half[h.half]} ${h.name}`}>
+      {cards.map((c,i)=><Card key={c.id} s={s} c={c} b={boxes[i]!} L={L} on={i===on} kind={rest?'rest':h.kind} art={roomOf(h,c)} vowed={!!vow&&c.id===vow.join('|')} choose={()=>{if(i!==on)choose(c.id)}}/>)}
+    </div>
+    {bubble&&<p class={'md-bub '+(left?'er':'el')} data-say={now!.say!.who} style={note}>{bubble}</p>}
+    {vowed&&change&&<button type="button" class="md-bub md-change" data-promise-change style={note} onClick={()=>set(x=>setPair(x,R,now!.who as [string,string],'vocal'))}>{SEEN.promise.change}</button>}
+    {ways&&<div class="md-way" role="radiogroup" aria-label={P.label} style={L.extra(at,boxes)}>{(['own','check'] as const).map(k=>
+      <button key={k} type="button" role="radio" aria-checked={own!.how===k} data-pair-way={k} aria-label={k==='own'?P.own:P.check+' · '+own!.memo} onClick={()=>{if(own!.how!==k)set(x=>setPairWay(x,R,k))}}>{k==='own'?P.own:own!.how==='check'?own!.memo:P.check}</button>)}</div>}
+    {fixed||!h.name?<p class="md-act" style={{left:at.x+'px'}}><time>{T.half[h.half]} {time}</time><b>{h.name||T.none}</b></p>
+      :<button type="button" class="md-act" data-swap-open={h.half} aria-haspopup="dialog" aria-label={`${T.half[h.half]} ${h.name} ${THEME_TEXT.swap}`} style={{left:at.x+'px'}} onClick={swap}><time>{T.half[h.half]} {time}</time><b>{h.name}<i aria-hidden="true"/></b></button>}
+  </div>;
+}
+
+const ICON={chemi:'M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z',rapport:'M12 3.5 19 6v5.5c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6z',
+  sync:'M9.5 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM14.5 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'};
+const relName=(c:PhotoCard)=>c.rel==='sync'?CARD_TEXT.sync:REL_LABEL[c.rel!];
+/** 다녀오면 오르는 것 하나: 이름 · 지금 값 · 오르면 화살표 */
+function Rel({c,on}:{c:PhotoCard;on:boolean}){
+  if(!c.rel)return null;
+  const sync=c.rel==='sync';
+  return <span class={'md-rel is-'+c.rel} data-rel={c.rel} data-gain={c.gain?'':undefined}>
+    {(!sync||on)&&<svg viewBox="0 0 24 24" fill={sync?'none':'currentColor'}><path d={ICON[c.rel]}/></svg>}
+    <em>{relName(c)}</em>
+    {sync?<span class="md-dots">{Array.from({length:R.duoPractice.max},(_,i)=><i key={i} class={i<c.from?'f':on&&i<c.to?'n':''}/>)}</span>
+      :on&&<span class="md-bar"><i style={{width:c.from+'%'}}/>{c.gain&&<u style={{left:Math.min(c.to,95)+'%'}}/>}</span>}
+    {c.gain&&(on||!sync)&&<svg class="ar" viewBox="0 0 10 12" fill="none"><path d="M5 10.5V2M1.5 5.3 5 1.7l3.5 3.6"/></svg>}
+  </span>;
+}
+/** 카드 속 사람. 그림은 자르거나 덧칠하지 않고 자리만 정한다 */
+function Faces({list,b,on}:{list:Standing[];b:Box;on:boolean}){
+  return <>{list.map((p,i)=>{
+    const f=faceAt(list.length,i,b,on),k=f.face/(p.g.chin-p.g.top);
+    const short=on&&f.head+(p.g.h-p.g.top)*k<b.h||!p.fresh; // 그림 아래 끝이 카드 안에서 끝나면 옅게
+    return <img key={p.id} class={short?'short':undefined} data-man={p.id} alt="" draggable={false} src={portraitUrl(p.src)} style={{height:p.g.h*k+'px',left:f.x-p.g.cx*k+'px',top:f.head-p.g.top*k+'px',zIndex:i}}/>;
+  })}</>;
+}
+const faceAt=(n:number,i:number,b:Box,on:boolean)=>{
+  const base=n===2?b.face*1.02:b.face,top=on?-b.pop:b.h*.09;
+  if(n===1)return {x:b.w*.5,head:top,face:base};
+  if(n===2)return {x:b.w*(i?.73:.3),head:top+(i?base*.14:0),face:base*(i?.78:.76)};
+  // 셋 · 넷: 가로로 고르게, 가운데 사람이 조금 뒤
+  return {x:b.w*(i+.5)/n*.94+b.w*.03,head:top+(i%2?base*.2:0),face:base*(n===3?.7:.62)};
+};
+function Card({s,c,b,L,on,kind,art,vowed,choose}:{s:GameState;c:PhotoCard;b:Box;L:Layout;on:boolean;kind:HalfCards['kind']|'rest';art:string;vowed:boolean;choose:()=>void}){
+  const men=busts(c.who),names=c.who.length===s.members.length&&c.who.length>2?CARD_TEXT.four:c.who.map(id=>given(s,id)).join(' · '),pick=kind==='pick';
+  const memo=on&&c.focus&&c.rel==='sync'&&c.who.map(id=>memoOf(s,id,c.focus!,draft(s,R))).find(Boolean); // 지난주에 짚어 준 곳
+  const body=<>
+    <span class="md-photo"><i class="md-bg" style={{backgroundImage:art}}/><Faces list={men} b={b} on={on}/><i class="md-veil"/></span>
+    {on&&b.pop>0&&<span class="md-pop"><Faces list={men} b={b} on/></span>}
+    <span class="md-label">
+      {on&&kind!=='rest'&&<span class="md-mg"><svg viewBox="0 0 16 18" fill="none"><path d="M2 5h12v12H2zM6 5V1.5h4V5"/><path d="M5.5 13.5c.3-1.5 1.2-2.2 2.5-2.2s2.2.7 2.5 2.2M8 9.6v-.1"/></svg>{CARD_TEXT.manager}</span>}
+      {vowed&&!on&&<small class="is-vow">{SEEN.promise.mark}</small>}
+      {memo&&<small class="is-memo" data-memo>{memo}</small>}<small>{names}</small><b>{c.name}</b><Rel c={c} on={on}/></span></>;
+  const style={left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px',zIndex:on?6:5},cls=`md-card${on?' is-on':''} k-${kind}`;
+  if(!pick)return <div class={cls} style={style} data-card={c.id} data-fixed="">{body}</div>;
+  const spoken=[names,c.name,c.rel&&relName(c)+(c.gain?' ↑':''),vowed&&SEEN.promise.mark].filter(Boolean).join(' · ');
+  return <button type="button" class={cls} style={style} role="radio" aria-checked={on} aria-label={spoken} data-card={c.id} data-promise-room={vowed?'':undefined} onClick={choose}>{body}</button>;
 }
 
 function Chips({label,now,pick}:{label:string;now?:Focus;pick:(f:Focus)=>void}){
   return <div class="md-chips" role="radiogroup" aria-label={label}>{FOCI.map(f=><button key={f} type="button" role="radio" aria-checked={now===f} data-focus={f} onClick={()=>{if(now!==f)pick(f)}}>{FOCUS_LABEL[f]}</button>)}</div>;
 }
-/** 반나절 한 칸: 시각 · 이름, 그 아래 고를 것(없으면 이름만) */
-function Side({s,d,time,pairs,set,more,swap}:{s:GameState;d:HalfDetail;time:string;pairs:Room[];set:(f:(x:GameState)=>string)=>void;more:()=>void;swap:()=>void}){
-  const fee=d.kind==='lesson'?lessonNow(s,d.half):'';
-  const rows=useMemo(()=>d.kind==='solo'?soloRows(s,R,F,d.half):[],[s.day,d.half,JSON.stringify([s.studio?.jobs,s.studio?.detail])]);
-  const pupil=d.lead?given(s,d.lead):'';
-  return <div class={`md-side is-${d.half} k-${d.kind}`} data-half={d.half} data-kind={d.kind}>
-    <time>{time}</time>
-    <h2>{d.kind==='company'?d.name:d.kind==='solo'?`${T.half[d.half]} ${T.practice}`:`${T.half[d.half]} ${d.name||T.none}`}</h2>
-    {rows.length>0&&<button type="button" class="md-more" data-more={d.half} aria-haspopup="dialog" onClick={more}>{T.more}</button>}
-    {d.kind!=='company'&&<button type="button" class={'md-swap'+(rows.length?' is-under':'')} data-swap-open={d.half} aria-haspopup="dialog" aria-label={`${T.half[d.half]} ${THEME_TEXT.swap}`} onClick={swap}>{THEME_TEXT.swap}</button>}
-    {rows.length>0&&<div class="md-rows" role="radiogroup" aria-label={`${T.half[d.half]} ${T.practice}`}>{rows.map(r=>
-      <button key={r.lead??'even'} type="button" role="radio" aria-checked={r.on} data-lead={r.lead??''} onClick={()=>{if(!r.on)set(x=>setSolo(x,R,d.half,r.lead))}}>
-        <span>{r.lead?rowLabel(s,r):T.even}</span><b>{signed(r.by)}</b></button>)}</div>}
-    {d.kind==='lesson'&&d.lead&&<><div class="md-pupils" role="radiogroup" aria-label={d.name}>{s.members.map(m=><button key={m.id} type="button" role="radio" aria-checked={d.lead===m.id} aria-label={given(s,m.id)} data-pupil={m.id} onClick={()=>{if(d.lead!==m.id)set(x=>swapToday(x,R,'lesson',undefined,undefined,{half:d.half,who:[m.id]}))}}><Face id={m.id}/></button>)}</div><Chips label={`${pupil} ${T.focus}`} now={d.foci[d.lead]} pick={f=>set(x=>setLesson(x,R,d.half,f))}/>{fee&&<p class="md-fee">{fee}</p>}</>}
-    {d.kind==='duo'&&pairs.map(r=><div key={r.ids.join()} class="md-pair"><p>{r.ids.map(id=>given(s,id)).join(' · ')}</p><Chips label={r.ids.map(id=>given(s,id)).join(' · ')} now={r.focus} pick={f=>set(x=>setPair(x,R,r.ids,f))}/></div>)}
-    {d.ways.length>0&&<div class="md-rows" role="radiogroup" aria-label={T.way}>{d.ways.map(a=>
-      <button key={a.id} type="button" role="radio" aria-checked={d.way===a.id} data-way={a.id} onClick={()=>{if(d.way!==a.id)set(x=>setWay(x,R,d.half,a.id))}}><span>{a.label}</span></button>)}</div>}
-  </div>;
-}
-/** 「더 보기」: 네 명의 종목과 더 봐줄 한 사람 */
-function Each({s,d,set,close}:{s:GameState;d:HalfDetail;set:(f:(x:GameState)=>string)=>void;close:()=>void}){
-  return <Sheet class="sun-sheet md-sheet" label={`${T.half[d.half]} ${T.practice}`} onDismiss={close}>
-    <header><b>{T.half[d.half]} {T.practice}</b><button type="button" onClick={()=>set(x=>setSolo(x,R,d.half,null))}>{T.reset}</button><button type="button" data-close onClick={close}>{T.close}</button></header>
-    <div class="md-four">{s.members.map(m=><section key={m.id} class={d.lead===m.id?'is-lead':''} aria-label={m.name}>
-      <p><Face id={m.id}/><b>{given(s,m.id)}</b>
-        <button type="button" class="md-lead" aria-pressed={d.lead===m.id} data-lead-of={m.id} onClick={()=>set(x=>setSolo(x,R,d.half,d.lead===m.id?null:m.id,d.foci))}>{T.lead}</button></p>
-      <Chips label={`${given(s,m.id)} ${T.focus}`} now={d.foci[m.id]} pick={f=>set(x=>setSolo(x,R,d.half,d.lead??null,{...d.foci,[m.id]:f}))}/>
+/** 「바꾸기」 안의 종목: 각자 연습은 네 사람, 둘이 연습은 두 짝 */
+function FocusSheet({s,d,half,set,close}:{s:GameState;d?:HalfDetail;half:Half;set:Set;close:()=>void}){
+  if(!d)return null;
+  const rows=d.kind==='duo'?dayCards(s,draft(s,R),R).find(h=>h.half===half)?.cards.map(c=>({ids:c.who,focus:c.focus}))??[]:(d.kind==='lesson'?s.members.filter(m=>m.id===d.lead):s.members).map(m=>({ids:[m.id],focus:d.foci[m.id]}));
+  return <Sheet class="sun-sheet md-sheet" label={`${T.half[half]} ${T.focus}`} onDismiss={close}>
+    <header><b>{T.half[half]} {T.focus}</b>{d.kind==='solo'&&<button type="button" onClick={()=>set(x=>setSolo(x,R,half,null))}>{T.reset}</button>}<button type="button" data-close onClick={close}>{T.close}</button></header>
+    <div class="md-four">{rows.map(r=><section key={r.ids.join()} data-focus-of={r.ids.join('|')} aria-label={r.ids.map(id=>given(s,id)).join(' · ')}>
+      <p>{r.ids.map(id=><Face key={id} id={id}/>)}<b>{r.ids.map(id=>given(s,id)).join(' · ')}</b></p>
+      <Chips label={`${r.ids.map(id=>given(s,id)).join(' · ')} ${T.focus}`} now={r.focus} pick={f=>set(x=>d.kind==='duo'?setPair(x,R,r.ids as [string,string],f):d.kind==='lesson'?setLesson(x,R,half,f):setSolo(x,R,half,d.lead??null,{...d.foci,[r.ids[0]!]:f}))}/>
     </section>)}</div>
   </Sheet>;
-}
-
-/** 두 방으로 나뉘는 날. 종목 단추는 종목만 바꾸고, 그림 · 이름을 눌러야 그 방으로 가며 하루가 시작된다. */
-function Rooms({s,run,rooms,visit,start,set,error,promise,line,talk,swap,change}:{s:GameState;run:Run;rooms:Room[];visit:boolean;start:(room?:number)=>void;set:(f:(x:GameState)=>string)=>void;error:string;promise:MorningPromise|null;line?:string;talk:unknown;swap:()=>void;change:unknown}){
-  const places=placesOf(rooms),half=W/2,own=pairMorning(s,R),P=PAIR_TEXT.ui;
-  const name=(r:Room)=>r.ids.map(id=>given(s,id)).join(' · ');
-  return <MemberScreen.Provider value="home"><section class={'arc md md-rooms'+(visit?' is-visit':'')} data-morning="rooms">
-    <div class="arc-canvas">
-      {rooms.map((r,i)=>{
-        const memo=r.ids.map(id=>memoOf(s,id,r.focus,draft(s,R))).find(Boolean); // 지난주에 짚어 준 곳
-        const inner=<>
-          <i class="md-bg" style={{backgroundImage:cssUrl(PLACE[places[i]!])}}/>
-          <span class="md-men" aria-hidden="true"><People list={busts(r.ids)} w={half} h={H} spots={[{x:145,head:118,face:104},{x:345,head:112,face:104}]}/></span>
-          <span class="md-name"><small>{T.room[places[i]!]}{memo&&<i data-memo> · {memo}</i>}</small><b>{name(r)}</b></span></>;
-        return <div key={r.ids.join()} class="md-room" data-room={i} style={{left:px(half*i),width:px(half)}}>
-          {visit?<button type="button" class="md-visit" data-visit={i} aria-label={`${T.room[places[i]!]} ${name(r)} · ${T.start}`} onClick={()=>start(i)}>{inner}</button>:<div class="md-visit">{inner}</div>}
-          {visit&&promise?.room!==undefined&&<div class={'md-vow'+(promise.room===i&&promise.change?' is-change':'')}>
-            {(promise.room!==i||promise.change)&&<p data-promise-miss>{SEEN.promise.miss}</p>}
-            {promise.room===i&&(promise.change
-              ?<button type="button" data-promise-change onClick={()=>{let e='';run(x=>{e=setPair(x,R,r.ids,'vocal')});if(!e)start(i)}}>{SEEN.promise.change}</button>
-              :<p class="is-on" data-promise-room>{SEEN.promise.mark}</p>)}
-          </div>}
-          {own&&own.key===pairKey(...r.ids)&&<div class="md-way" role="radiogroup" aria-label={P.label}>{(['own','check'] as const).map(h=>
-            <button key={h} type="button" role="radio" aria-checked={own.how===h} data-pair-way={h} aria-label={h==='own'?P.own:P.check+' · '+own.memo} onClick={()=>{if(own.how!==h)set(x=>setPairWay(x,R,h))}}>{h==='own'?P.own:own.how==='check'?own.memo:P.check}</button>)}</div>}
-          <Chips label={`${name(r)} ${T.focus}`} now={r.focus} pick={f=>set(x=>setPair(x,R,r.ids,f))}/>
-        </div>})}
-      <div class="md-ask"><small>{say(T.date,{n:Math.floor(s.day/7)+1,날:DAY[s.day%7]!})}</small>{visit?<h2>{T.ask}</h2>:<h2>{lights(s,R,draft(s,R))[s.day%7]?.name}</h2>}{line&&<p data-promise>{line}</p>}</div>
-      <div class="md-talk">{talk as never}</div>
-      <div class="md-corner"><button type="button" class="md-swap" data-swap-open="day" aria-haspopup="dialog" onClick={swap}>{THEME_TEXT.swap}</button><DeskStay s={s} run={run}/><MenuButton s={s}/></div>
-      {!visit&&<div class="md-foot"><button type="button" class="arc-go md-go" data-morning-start onClick={()=>start()}>{T.start}</button></div>}
-      {error&&<p class="md-error" role="alert">{error}</p>}
-    </div>
-    {change as never}
-  </section></MemberScreen.Provider>;
 }

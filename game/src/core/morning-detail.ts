@@ -1,7 +1,7 @@
 // 아침 세부(DEC-319 「월요일은 큰 일정, 아침은 세부」): 월요일에 잠근 활동은 그대로 두고, 그날 아침에 종목 · 집중할 한 명 · 찾아갈 방만 정한다.
 // 추천이 이미 들어 있어 아무것도 안 바꾸면 월요일에 본 성장 그대로다. 바꾼 횟수 · 위약금 · 의욕은 건드리지 않는다(week-plan.ts keepToday).
 // 난수 · 화면을 쓰지 않는다.
-import {pairKey,type GameState} from './model';
+import {pairKey,type GameState,type TaskOrder} from './model';
 import type {Rules,Fixture} from './config';
 import type {Job,StudioState} from './studio';
 import {draft,issue} from './studio';
@@ -11,13 +11,14 @@ import {bundle,timetable,type Half} from './week-grid';
 import {duoActOf} from './duo-practice';
 import {deskNow,keepToday} from './week-plan';
 import {isCare,isDesk,managerAway} from './care';
-import {approachOpen,taskDef} from './tasks';
+import {approachOpen,taskDef,taskMinutes} from './tasks';
 import {previewToday} from './week-preview';
 import {gain} from './points';
+import {cardVisits,dayCards,defaultPicks,hearCards,settleVisit,type Axis,type HalfCards,type Picks} from './morning-card';
 
 export const HALVES:Half[]=['am','pm'];
-/** base = 손대기 전(추천) 일. 「넷이 고르게」를 누르면 언제나 여기로 돌아온다. room = 고른 방, ok = 오늘 「하루 시작」을 눌렀음 */
-export interface Detail{day:number;base:Partial<Record<Half,Job>>;room?:number;ok?:true}
+/** base = 손대기 전(추천) 일. 「넷이 고르게」를 누르면 언제나 여기로 돌아온다. room = 옛 저장의 고른 방, ok = 오늘 「하루 시작」을 눌렀음 */
+export interface Detail{day:number;base:Partial<Record<Half,Job>>;room?:number;/** 고른 포토카드 */picks?:Picks;ok?:true}
 export type DetailKind='solo'|'lesson'|'duo'|'team'|'content'|'care'|'rest'|'company'|'none';
 export interface HalfDetail{
   half:Half;kind:DetailKind;name:string;job?:Job;
@@ -167,50 +168,59 @@ export function visitRooms(s:GameState,w:StudioState,R:Rules):Room[]{
   return rooms.length===2?rooms:[];
 }
 export interface Visit{
-  day:number;half:Half|'day';
-  /** practice = 연습실 · company = 회사 일정 · field = 현장 동행 · care = 한 사람 곁 · office = 사무실 */
+  day:number;/** day = 하루에 한 곳만 가던 때의 옛 기록 */half:Half|'day';
+  /** practice = 연습실 · company = 회사 일정 · field = 현장 동행 · care = 한 사람 곁 · office = 사무실(옛 기록) */
   place:'practice'|'company'|'field'|'care'|'office';
+  /** 그 방에 있던 사람 */
   ids:string[];task:string;focus?:Focus;
-  /** chosen = 두 방 가운데 고름, plan = 월요일에 잡힌 일, usual = 묻지 않은 평소 연습 */
+  /** 넷이 한 방에 있어도 곁에서 본 사람(포토카드의 두 사람). 없으면 ids와 같음 */
+  who?:string[];
+  /** chosen = 카드를 고름, plan = 월요일에 잡힌 일, usual = 갈 곳이 하나뿐인 연습 · 촬영 */
   source:'chosen'|'plan'|'usual';
+  /** 다녀오면 오르는 것 · 실제로 올랐는가(끝난 뒤에만 있음) */
+  rel?:Axis;gain?:boolean;
   /** 그 일정이 실제로 끝났는가. 시작만 하고 취소되면 비어 있다 */
   done?:true;
 }
-const KEEP=56;
-/** 오늘 매니저가 있을 곳 하나. 전일 회사 업무 → 확정한 현장 · 동행 → 사무실 → 고른 방 → 평소 연습 순서 */
-export function visitPlan(s:GameState,w:StudioState,R:Rules,room?:number):Visit|null{
-  const rows=timetable(w.jobs,R);
-  if(!rows.length)return null;
-  const everyone=(j:Job)=>[...new Set(bundle(j).filter(x=>!isDesk(x)).flatMap(x=>x.members))];
-  const at=(half:Visit['half'],place:Visit['place'],j:Job,ids:string[],source:Visit['source']):Visit=>({day:s.day,half,place,ids,task:j.task,source});
-  const all=s.members.map(m=>m.id),company=rows.filter(r=>r.job.company);
-  if(company.length&&company.length===rows.length)return at(company.length>1?'day':company[0]!.half,'company',company[0]!.job,company[0]!.job.members.length?company[0]!.job.members:all,'plan');
-  const away=rows.find(r=>managerAway(r.job));
-  if(away)return at(away.half,isCare(away.job.task)?'care':'field',away.job,away.job.members.length?away.job.members:all,'plan');
-  if(company.length)return at(company[0]!.half,'company',company[0]!.job,company[0]!.job.members.length?company[0]!.job.members:all,'plan');
-  if(deskNow(w))return at('day','office',{task:deskNow(w)!,approach:'',members:[]},[],'chosen');
-  const picked=room===undefined?undefined:visitRooms(s,w,R)[room];
-  if(picked)return {...at('day','practice',rows[0]!.job,[...picked.ids],'chosen'),focus:picked.focus};
-  const work=rows.find(r=>kindOf(s,r.job)!=='rest')??rows[0]!;
-  const ids=everyone(work.job);
-  return at(work.half,'practice',work.job,ids.length?ids:all,'usual');
-}
-/** 「하루 시작」 · 방 고르기. 오늘 한 번만 기록된다. 방을 물어야 하는 날에 방 없이 부르면 이유를 돌려준다. */
-export function confirmMorning(s:GameState,R:Rules,room?:number):string{
+/** 하루 두 곳씩 여덟 주 남짓 */
+const KEEP=112;
+/** 오늘 매니저가 갈 곳(오전 · 오후). 회사 일정 · 현장 · 한 사람 곁은 정해져 있고, 연습은 고른 카드대로 */
+export const visitPlan=(s:GameState,w:StudioState,R:Rules,picks:Picks=defaultPicks(s,dayCards(s,w,R))):Visit[]=>cardVisits(s,w,R,picks);
+/** 「하루 시작」. 오늘 한 번만 기록된다. 숫자는 두 방 가운데 하나에 온종일 있기. 첫 네 주의 둘이 연습 날에 고르지 않고 부르면 이유를 돌려준다. */
+export function confirmMorning(s:GameState,R:Rules,pick?:number|Picks):string{
   if(!morningOpen(s,R))return STALE;
-  const w=draft(s,R),rooms=visitRooms(s,w,R);
-  if(rooms.length&&(room===undefined||!rooms[room]))return '찾아갈 방을 골라 주세요.';
+  const w=draft(s,R),rooms=visitRooms(s,w,R),room=typeof pick==='number'?rooms[pick]:undefined;
+  if(rooms.length&&!room&&typeof pick!=='object')return '찾아갈 방을 골라 주세요.';
+  const list=dayCards(s,w,R),picks:Picks=typeof pick==='object'?pick:room?{am:room.ids.join('|'),pm:room.ids.join('|')}:defaultPicks(s,list);
+  if(list.some(h=>h.kind==='pick'&&!h.cards.some(c=>c.id===picks[h.half])))return STALE;
   const e=issue(s,w,R);
   if(e)return e;
-  s.studio={...w,detail:{base:{},...(w.detail?.day===s.day?w.detail:{}),day:s.day,...(rooms.length?{room}:{}),ok:true}};
-  const v=visitPlan(s,w,R,rooms.length?room:undefined);
-  s.visits=[...(s.visits??[]).filter(x=>x.day!==s.day),...(v?[v]:[])].slice(-KEEP);
+  const visits=cardVisits(s,w,R,picks);
+  hearCards(s,w,R,picks);
+  s.studio={...w,detail:{base:{},...(w.detail?.day===s.day?w.detail:{}),day:s.day,picks:{...picks},ok:true}};
+  s.visits=[...(s.visits??[]).filter(x=>x.day!==s.day),...visits].slice(-KEEP);
   return '';
 }
-/** 업무 하나가 끝날 때(recordStudio): 오늘 찾아간 곳의 일이 실제로 일어났는지 남긴다. */
-export function visitDone(s:GameState,task:string,members:string[]){
-  const v=s.visits?.find(x=>x.day===s.day);
-  if(!v||v.done)return;
-  if(v.place==='office'||v.task===task&&(!members.length||members.some(id=>v.ids.includes(id))))v.done=true;
+/** 카드 하나를 고른다. 시작하기 전까지 몇 번이든, 다른 화면에 다녀와도 남는다 */
+export function setPick(s:GameState,R:Rules,half:Half,id:string):string{
+  if(!morningOpen(s,R))return STALE;
+  const w=draft(s,R),was:Omit<Detail,'day'>=w.detail?.day===s.day?w.detail:{base:{}};
+  s.studio={...w,detail:{...was,day:s.day,picks:{...was.picks,[half]:id}}};
+  return '';
 }
+/** 지금 골라 둔 카드. 활동을 바꿔 그 카드가 없어졌으면 처음 골라 두는 카드로 */
+export function picksNow(s:GameState,w:StudioState,R:Rules,list:HalfCards[],promised?:readonly string[]):Picks{
+  const kept=w.detail?.day===s.day?w.detail.picks:undefined,first=defaultPicks(s,list,promised);
+  return Object.fromEntries(list.flatMap(h=>{const id=h.cards.find(c=>c.id===kept?.[h.half])?.id??first[h.half];return id?[[h.half,id]]:[]}));
+}
+/** 업무 하나가 끝날 때(recordStudio): 오늘 찾아간 곳의 일이 실제로 일어났는지 남기고, 다녀온 만큼 관계를 올린다. members = 함께 끝난 사람들 */
+export function visitDone(s:GameState,R:Rules,order:TaskOrder,members:string[]){
+  const half:Half=s.minute-taskMinutes(order)<R.dayStartMinute+R.hand.slotMinutes.am?'am':'pm';
+  for(const v of visitsOn(s,s.day)){
+    if(v.half!=='day'&&v.half!==half)continue;
+    if(v.place==='office'||v.task===order.task&&(!members.length||members.some(id=>v.ids.includes(id))))v.done=true;
+    if(v.done)settleVisit(s,R,v,order);
+  }
+}
+export const visitsOn=(s:GameState,day:number):Visit[]=>(s.visits??[]).filter(x=>x.day===day);
 export const visitOn=(s:GameState,day:number)=>s.visits?.find(x=>x.day===day);

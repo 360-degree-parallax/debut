@@ -561,7 +561,7 @@ export function recordStudio(s:GameState,r:TaskResult,R:Rules){
   const cue=rehearsal(s,r.order.task);
   if(cue&&!note)note=cue; // 기존 미션 판정용 영수증 문구는 보존
   w.receipts.push({parallel,minutes:taskMinutes(r.order),id:r.event.id,day:s.day,title:r.def.name,approach:r.order.approach,grade:r.roll.grade,task:r.order.task,members:r.order.members,note,...(r.order.duoSync?{duo:{with:r.order.duoSync.with,...(r.order.duoSync.video?{video:true as const}:{})}}:{})});
-  visitDone(s,r.order.task,bundle(r.order).flatMap(x=>x.members));
+  visitDone(s,R,r.order,bundle(r.order).flatMap(x=>x.members));
   collectPractice(s,r.order.task,s.day*1440+s.minute);
   if(r.order.task===R.seungjae.shoot.task)sjOnShootPlaced(s,R); // 표승재 촬영 이벤트: 손패 칸 배치(game.ts hand.place)와 같은 조건 · 이벤트는 저장 한 판에 한 번(seungjae.ts)
   settle(s,w,R);

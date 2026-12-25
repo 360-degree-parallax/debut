@@ -10,6 +10,7 @@ import {duoActOf,planWith} from './duo-practice';
 import {absNow,ensureChat} from './chat';
 import type {ChatThread} from './chat-model';
 import {palName} from './member-practice';
+import {visitsOn} from './morning-detail';
 import {actName,currentCard,focusOf,goalOf,placeToken,planReaches} from './week-theme';
 import {openPlan,trySwap,writeSwap,rememberRec} from './today-swap';
 import {previewBefore} from './week-preview';
@@ -33,6 +34,8 @@ export interface Wish{act:string;day:number;from:number;who?:string;with?:string
 const given=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name.slice(1)??'';
 const ORDER=['duovideo','duo','lesson','photo','adshoot','escort','open','fanlive','studio','joint','choreo','live','rehearsal','camera','letter','dinner','trip','mediate','clinic','talk','meal','leave','free','dorm','mock','specialty','practice'];
 
+/** 오늘 매니저가 곁에서 본 사람 */
+const seenToday=(s:GameState)=>visitsOn(s,s.day).filter(v=>v.done).flatMap(v=>v.who??v.ids);
 /** 오늘 실제로 끝난 일 가운데 하나. 끝난 기록(receipts)이 없는 활동은 고르지 않는다. */
 export function todayAct(s:GameState,w:StudioState,R:Rules):{act:string;name:string;lead?:string;pair?:[string,string];focus?:Focus}|null{
   const done=w.receipts.filter(r=>r.day===s.day&&!r.urgentHalf);
@@ -49,7 +52,9 @@ export function todayAct(s:GameState,w:StudioState,R:Rules):{act:string;name:str
     // 두 사람이 모두 마친 짝만
     if(a&&b&&!pairs.some(p=>p.ids.includes(a))&&[a,b].every(id=>done.some(r=>r.duo&&r.members.includes(id))))pairs.push({ids:[a,b],focus:focusOf(x.approach)});
   }
-  const p=pairs[(w.week+s.day)%Math.max(1,pairs.length)];
+  // 매니저가 가지 않은 짝이 먼저 이야기한다(아침 포토카드)
+  const met=seenToday(s),away=pairs.filter(p=>!p.ids.some(id=>met.includes(id))),from=away.length?away:pairs;
+  const p=from[(w.week+s.day)%Math.max(1,from.length)];
   return p?{...base,pair:p.ids,lead:p.ids[0],focus:p.focus}:null;
 }
 /** 이 답을 넣을 수 있는 이번 주의 가장 가까운 날. 회사 일정 · 잡힌 약속이 있는 날은 건너뛴다. */
@@ -78,9 +83,9 @@ const speakerOf=(s:GameState,w:StudioState,x:NonNullable<ReturnType<typeof today
   const ids=s.members.map(m=>m.id);
   if(x.pair){const flip=(s.day+w.week)%2;return {who:x.pair[flip],with:x.pair[1-flip],focus:x.focus}}
   if(x.act==='lesson'){
-    // 레슨을 받지 않은 사람 가운데 그 종목이 가장 약한 사람이 차례를 묻는다
+    // 레슨을 받지 않은 사람 가운데 매니저가 못 보러 간 사람, 그중 그 종목이 가장 약한 사람이 차례를 묻는다
     const f=x.focus??'vocal',had=w.receipts.filter(r=>r.task==='lesson_ext').flatMap(r=>r.members);
-    const next=s.members.filter(m=>!had.includes(m.id)).sort((a,b)=>a.skills[FOCUS_SKILL[f]]-b.skills[FOCUS_SKILL[f]])[0];
+    const met=seenToday(s),next=s.members.filter(m=>!had.includes(m.id)).sort((a,b)=>Number(met.includes(a.id))-Number(met.includes(b.id))||a.skills[FOCUS_SKILL[f]]-b.skills[FOCUS_SKILL[f]])[0];
     return {who:next?.id,with:x.lead,focus:f};
   }
   if(x.act==='studio'||x.act==='photo')return {who:x.lead};

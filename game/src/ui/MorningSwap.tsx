@@ -10,15 +10,15 @@ import type {Half} from '../core/week-grid';
 import {Sheet} from './kit';
 import {WeekPick} from './WeekPick';
 import {art} from './WeekBlocks';
-import {UI,given,say} from './week-lights';
+import {Face,UI,given,say} from './week-lights';
+import type {HalfDetail} from '../core/morning-detail';
 import {useBack} from './navigation';
 import './goal-monday.css';
 
 type Set=(f:(x:GameState)=>string)=>void;
 const lessonLine=(s:GameState,o:{cost:string;lesson?:{who:string;left:number}})=>o.lesson?[given(s,o.lesson.who),o.cost,say(T.lesson,{n:o.lesson.left})].join(' · '):'';
-/** 레슨 칸의 대상 · 비용 · 남은 횟수 한 줄 */
-export const lessonNow=(s:GameState,half:Half)=>{const o=swapOptions(s,R,half).find(o=>o.on&&o.lesson);return o?lessonLine(s,o):''};
-export function SwapSheet({s,half,set,all,close}:{s:GameState;half:Half;set:Set;all:()=>void;close:()=>void}){
+/** detail = 지금 활동의 세부(레슨 받을 사람 · 연습 방법), focus = 종목 고르기를 연다 */
+export function SwapSheet({s,half,set,all,close,detail:d,focus,way}:{s:GameState;half:Half;set:Set;all:()=>void;close:()=>void;detail?:HalfDetail;focus?:()=>void;way?:(id:string)=>void}){
   const list=useMemo(()=>swapOptions(s,R,half),[s.day,half,JSON.stringify(s.studio?.jobs)]);
   const title=say(T.sheet,{날:'월화수목금'[s.day%7]!,칸:UI.half[half]});
   return <Sheet class="sun-sheet md-sheet ms-sheet" label={title+' '+T.swap} onDismiss={close}>
@@ -27,7 +27,13 @@ export function SwapSheet({s,half,set,all,close}:{s:GameState;half:Half;set:Set;
       onClick={()=>{if(!o.on)set(x=>swapToday(x,R,o.id,undefined,undefined,o.whole?{}:{half}));close()}}>
       <i aria-hidden="true" style={{backgroundImage:art(actArt(actOf(o.id)!,s,R))}}/>
       <small>{T[o.kind]}</small><b>{o.name}</b><span>{lessonLine(s,o)||[o.whole?T.wholeNote:'',o.cost].filter(Boolean).join(' · ')}</span></button>)}</section>
-    <button type="button" class="ms-all" data-swap-all onClick={all}>{T.all}　›</button>
+    <div class="ms-foot">
+      {d?.kind==='lesson'&&d.lead&&<div class="md-pupils" role="radiogroup" aria-label={d.name}>{s.members.map(m=><button key={m.id} type="button" role="radio" aria-checked={d.lead===m.id} aria-label={given(s,m.id)} data-pupil={m.id}
+        onClick={()=>{if(d.lead!==m.id)set(x=>swapToday(x,R,'lesson',undefined,undefined,{half,who:[m.id]}))}}><Face id={m.id}/></button>)}</div>}
+      {!!d?.ways.length&&<div class="md-ways" role="radiogroup" aria-label={UI.morning.way}>{d.ways.map(a=><button key={a.id} type="button" role="radio" aria-checked={d.way===a.id} data-way={a.id} onClick={()=>{if(d.way!==a.id)way?.(a.id)}}>{a.label}</button>)}</div>}
+      {d&&(d.kind==='solo'||d.kind==='duo'||d.kind==='lesson')&&<button type="button" class="ms-all" data-focus-open aria-haspopup="dialog" onClick={focus}>{UI.morning.focus}　›</button>}
+      <button type="button" class="ms-all" data-swap-all onClick={all}>{T.all}　›</button>
+    </div>
   </Sheet>;
 }
 /** 「전체 활동」: 주간 화면의 활동 고르기를 오늘 칸에 그대로 씀 */

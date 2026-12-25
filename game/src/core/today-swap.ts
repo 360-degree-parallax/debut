@@ -20,7 +20,7 @@ export function trySwap(s:GameState,w:StudioState,R:Rules,id:string,duo?:DuoPlan
   const r=assignBlock(s,openPlan(w),R,s.day%7,id,undefined,duo,focus,opts);
   if(r.error)return {next:w,error:r.error};
   // 오늘 일만 가져온다. 활동이 바뀌면 전에 고른 세부(종목 · 집중할 한 명)는 새 추천에서 다시 시작
-  const next:StudioState={...structuredClone(w),jobs:r.next.jobs,detail:{day:s.day,base:{}}};
+  const next:StudioState={...structuredClone(w),jobs:r.next.jobs,detail:{day:s.day,base:{},...(w.detail?.day===s.day&&w.detail.picks?{picks:w.detail.picks}:{})}};
   const e=issue(s,next,R);
   return e?{next:w,error:e}:{next,error:''};
 }

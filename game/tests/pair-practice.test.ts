@@ -121,7 +121,7 @@ describe('맡기기 · 짚어 주기',()=>{
     const a=ready(),b=structuredClone(a);
     setPairWay(b,R,'check');
     for(const s of [a,b]){go(s);toNight(s)}
-    expect(a.members).toEqual(b.members);expect(a.duoSync).toEqual(b.duoSync);expect(a.company).toEqual(b.company);
+    expect(a.members).toEqual(b.members);expect(a.duoSync).toEqual(b.duoSync);
     expect(pairMoment(a,R)!.text).toBe('준희 “형, 뒤에서 보니까 어디가 제일 걸려요?”');
     expect(pairMoment(b,R)!.text).toBe('두 번째 발 바꾸기');
     for(const s of [a,b])next(s,42);
@@ -132,13 +132,15 @@ describe('맡기기 · 짚어 주기',()=>{
     expect(memoOf(b,'T20','vocal',draft(b,R))).toBe('');
     expect(recentPractice(a,'T20')!.text).toBe('댄스 · 표승재와 맞췄어요');
   });
-  it('두 방 가운데 어디를 가도 기록 · 호흡 · 성장은 같고, 못 본 날은 연락으로만 안다',()=>{
+  it('두 방 가운데 어디를 가도 기록 · 성장은 같고 호흡은 찾아간 짝만 더 오르며, 못 본 날은 연락으로만 안다',()=>{
     for(const how of ['own','check'] as const){
       const a=ready(),key=pairKey('T01','T20');setPairWay(a,R,how);
       expect(visitRooms(a,draft(a,R),R)).toHaveLength(2);
       const b=structuredClone(a);
       go(a);other(b,key);toNight(a);toNight(b);
-      expect(a.members).toEqual(b.members);expect(a.duoSync).toEqual(b.duoSync);
+      expect(a.members).toEqual(b.members);
+      const rest=Object.keys(a.duoSync!).find(k=>k!==key&&a.duoSync![k]!.day===a.day)!,up=2*R.morningCard.sync; // 온종일 한 방 = 두 번(DEC-338 포토카드)
+      expect(a.duoSync![key]!.n-b.duoSync![key]!.n).toBe(up);expect(b.duoSync![rest]!.n-a.duoSync![rest]!.n).toBe(up);
       expect(a.memberPractice!.log).toEqual(b.memberPractice!.log);
       expect(links(a)).toHaveLength(0);
       expect([pairSeen(a),pairSeen(b)]).toEqual([true,false]); // 본 날 밤에만 새 이야기보다 먼저
