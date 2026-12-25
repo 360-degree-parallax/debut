@@ -25,7 +25,7 @@ export function rtBack(st: GameState): boolean {
   const res = backCheck(r, now, date, st.day, RULES);
   if (res === 'none' || res === 'wait') return false;
   if (res === 'drop') { r.plan = null; write(r); return false; }
-  const t = deliverDm(st, r.plan!, RULES);
+  const t = deliverDm(st, r.plan!, RULES, now);
   if (!t) return false; // LINK가 아직 안 열렸거나 방이 닫힘 — 기록을 두고 다음에 다시
   markDelivered(r, date);
   write(r);

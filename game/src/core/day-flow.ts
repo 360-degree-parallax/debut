@@ -29,10 +29,7 @@ export interface DayFlow{
   shown:string[];
 }
 
-/** 하루씩 진행을 쓰는 날. DEC-237: 자유 편성으로 시작한 판은 1주차도(옛 흐름의 첫 주만 그대로) */
-export const dailyFrom=(s:GameState)=>s.day>=7||!!s.firstWeek08?.free;
-/** 이번 주 평일을 확정해 하루씩 보는 중 */
-export const dailyWeek=(s:GameState)=>!!s.studio?.plan?.daily&&s.studio.week===Math.floor(s.day/7);
+export {dailyFrom,dailyWeek} from './week-grid';
 
 /** 오늘 업무를 시작하기 직전에 부름(week-auto). 같은 날 두 번 불러도 처음 값을 지킴. */
 export function openDay(s:GameState){

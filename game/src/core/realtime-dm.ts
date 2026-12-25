@@ -15,6 +15,7 @@ import { REL_LABEL } from './labels';
 import type { GameState } from './model';
 import { hashStr } from './rng';
 import { phaseFits } from './story-phase';
+import { returnLine } from './return-line';
 
 export interface ReturnLoopRules {
   dmPerDay: number;
@@ -23,6 +24,8 @@ export interface ReturnLoopRules {
   fastReplyHours: number;
   fastBonusChemi: number;
   tutorialDays: number;
+  /** 마지막으로 나간 뒤 이 날 수(실제 시간) 이상이면 그날 한 통이 상황 문자(return-line.ts) */
+  longAwayDays: number;
 }
 
 export interface Slot { text: string; _todo?: string }
@@ -31,6 +34,7 @@ const D = rlJson as unknown as { dm: { pools: Record<string, PoolItem[]> } };
 
 const HOUR = 3600000;
 const MIN = 60000;
+const DAY = 24 * HOUR;
 
 /** 기기에 남기는 기록. plan = 마지막으로 나간 시각과 선톡이 올 시각(없으면 대기 없음). lastDate = 마지막으로 선톡을 건넨 날(로컬 YYYY-MM-DD). */
 export interface RtRecord {
@@ -109,9 +113,15 @@ const rtOf = (t: ChatThread): { arrivedMs: number; bonus: boolean } | undefined 
 /**
  * 선톡 한 통을 LINK에 넣음(읽지 않음 · 답 기다림). 방이 닫혔거나 LINK가 아직 안 열렸으면 null.
  * 게임 시계는 따로 가므로 도착 시각(at)은 「지금 게임 시각」, 실제 도착 시각은 thread.rt.arrivedMs에 둠.
+ * nowMs = 지금(실제 시간). 나간 지 longAwayDays 이상이면 상황 문자를 먼저 시도하고, 안 맞으면 일상 문자.
  */
-export function deliverDm(st: GameState, plan: { leftAt: number; dueAt: number }, R: Rules): ChatThread | null {
+export function deliverDm(st: GameState, plan: { leftAt: number; dueAt: number }, R: Rules, nowMs: number = plan.dueAt): ChatThread | null {
   if (!linkOpen(st, R)) return null;
+  if (nowMs - plan.leftAt >= R.returnLoop.longAwayDays * DAY) {
+    if (st.chat?.threads.some((t) => t.vars.returnAt === String(plan.leftAt))) return null;
+    const line = returnLine(st, R, String(plan.leftAt));
+    if (line) return awayDm(st, plan, line);
+  }
   const who = dmMember(st, plan.leftAt, R);
   const m = who ? st.members.find((x) => x.id === who) : undefined;
   if (!who || !m) return null;
@@ -148,6 +158,17 @@ export function deliverDm(st: GameState, plan: { leftAt: number; dueAt: number }
   const lines: ChatLine[] = voice(st, who, pool[idx]!.open.text, { 이름: m.name }, id, R).map((text, i) => ({ at: at + i, from: who, text }));
   if (!lines.length) return null;
   const t: ChatThread = { id, kind: 'member', room: who, tpl: `rt:${who}:${idx}`, members: [who], at, lines, turn: 0, status: 'wait', read: false, chosen: [], vars: { 이름: m.name }, rt: { arrivedMs: plan.dueAt, bonus: false } };
+  ch.threads.push(t);
+  return t;
+}
+
+/** 상황 문자를 넣음. HOME 머리 위에 세 번째 말풍선이 바로 뜨도록 세 통의 게임 시각이 같고, 말수에 따라 줄이지 않음. */
+function awayDm(st: GameState, plan: { leftAt: number; dueAt: number }, line: { who: string; lines: string[]; reply: string; say: string }): ChatThread {
+  const ch = ensureChat(st), at = absNow(st), who = line.who;
+  const tpl = `rt:${who}:away`;
+  const t: ChatThread = { id: `c${st.day}.${ch.seq++}:${tpl}`, kind: 'member', room: who, tpl, members: [who], at,
+    lines: line.lines.map((text) => ({ at, from: who, text })), turn: 0, status: 'wait', read: false, chosen: [],
+    vars: { returnAt: String(plan.leftAt), answers: JSON.stringify([{ id: 'a', label: line.reply, say: line.say }]) }, rt: { arrivedMs: plan.dueAt, bonus: false } };
   ch.threads.push(t);
   return t;
 }

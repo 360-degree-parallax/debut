@@ -5,6 +5,10 @@ import type {Job,StudioState} from './studio';
 import {taskDef,taskMinutes} from './tasks';
 
 export type Half='am'|'pm';
+/** 하루씩 진행을 쓰는 날. DEC-237: 자유 편성으로 시작한 판은 1주차도(옛 흐름의 첫 주만 그대로) */
+export const dailyFrom=(s:GameState)=>s.day>=7||!!s.firstWeek08?.free;
+/** 이번 주 평일을 확정해 하루씩 보는 중 */
+export const dailyWeek=(s:GameState)=>!!s.studio?.plan?.daily&&s.studio.week===Math.floor(s.day/7);
 export const sideUid=(uid:string,index:number)=>uid+"-"+index;
 export function bundle(j:Job):Job[]{
   return [j,...(j.alongside??[]).map(x=>({...x,watch:j.watch,concurrent:true}))];
