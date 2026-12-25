@@ -7,7 +7,8 @@ import { owned } from '../core/edition';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
 import { paidMode } from './edition-store';
-import { portraitUrl } from './Face';
+import { PlaceShot } from './PlaceShot';
+import { memberColor } from './vn-logic';
 import { useTabs } from './kit';
 import { PlayLogBox } from './PlayLogBox';
 import { Purchase } from './Purchase';
@@ -43,9 +44,9 @@ function Preview({ s }: { s: GameState }) {
   const name = s.members.find((m) => m.id === S.preview.member)?.name ?? '';
   return (
     <div class={'st-preview' + (still ? ' still' : '')} data-preview data-typing={typing ? 'on' : 'off'}>
-      <img src={portraitUrl(S.preview.art, 0.6)} alt="" />
+      <PlaceShot pic={{ place: S.preview.place, who: [S.preview.member] }} y={.3} iw={1} cap={.9} />
       <div class="st-say">
-        <small>{name}</small>
+        <small style={{ color: memberColor(S.preview.member)?.bg }}>{name}</small>
         <p aria-label={S.preview.line}>{all.slice(0, n).join('') || ' '}</p>
         {rel && <span class="st-rel">{S.preview.rel}</span>}
         {paidMode() && <span class="st-pace" aria-hidden="true"><i key={speed} style={{ animationDuration: 6 / speed + 's' }} /></span>}
@@ -106,7 +107,7 @@ export function Settings({ s, load, dev, reset, close, tab, select }: {
         <div class="st-body st-data" {...tabs.panel()}>
           <div class="st-save">
             <figure>
-              <img src={portraitUrl(S.saveArt, 0.4)} alt="" />
+              <PlaceShot pic={S.saveArt} y={.38} />
               <figcaption><small>{S.saved}</small><b>{when}</b></figcaption>
             </figure>
           </div>

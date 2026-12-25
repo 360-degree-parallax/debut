@@ -8,7 +8,8 @@ import { freeWeeks, resolveStory, resumeWeek, salePrice, type StoryStore } from 
 import type { GameState } from '../core/model';
 import { points } from '../core/points';
 import { R } from '../game';
-import { portraitUrl } from './Face';
+import { PlaceShot, type Pic } from './PlaceShot';
+import { dayTitle } from './chapter';
 import { grantBought, grantTrial, release } from './edition-store';
 import { useBack } from './navigation';
 import { play } from './sfx';
@@ -31,7 +32,11 @@ function resultLine(s: GameState): string {
 }
 
 /** 예고 다섯 장면. 저절로 넘어가고, 작은 그림을 누르면 거기서 멈춤. 화면이 숨으면 쉼. */
-function Reel() {
+function Reel({ preview }: { preview: boolean }) {
+  const L = T.lastDay;
+  const scenes: (Pic & { id: string; tab: string; title: string; sub: string })[] = preview
+    ? [{ id: 'week5', tab: L.tab, title: dayTitle(5)!, sub: L.sub, art: L.art, pos: L.pos }, ...T.scenes]
+    : T.scenes;
   const [at, setAt] = useState(0);
   const [auto, setAuto] = useState(() => !still());
   useEffect(() => {
@@ -39,24 +44,24 @@ function Reel() {
     let timer: ReturnType<typeof setInterval> | undefined;
     const run = () => {
       clearInterval(timer);
-      if (!document.hidden) timer = setInterval(() => setAt((i) => (i + 1) % T.scenes.length), SCENE_MS);
+      if (!document.hidden) timer = setInterval(() => setAt((i) => (i + 1) % scenes.length), SCENE_MS);
     };
     run();
     document.addEventListener('visibilitychange', run);
     return () => { clearInterval(timer); document.removeEventListener('visibilitychange', run); };
   }, [auto]);
   return (
-    <div class="buy-reel" data-scene={T.scenes[at]!.id} data-auto={auto ? 'on' : 'off'}>
-      {T.scenes.map((c, i) => (
-        <div key={c.id} class={'buy-scene' + (i === at ? ' on' : '') + ('whole' in c && c.whole ? ' whole' : '')} aria-hidden={i !== at}>
-          <img src={portraitUrl(c.art, 0.66)} style={{ objectPosition: c.pos }} alt="" />
+    <div class="buy-reel" data-scene={scenes[at]!.id} data-auto={auto ? 'on' : 'off'}>
+      {scenes.map((c, i) => (
+        <div key={c.id} class={'buy-scene' + (i === at ? ' on' : '')} aria-hidden={i !== at}>
+          <PlaceShot pic={c} y={.34} />
           <div class="buy-caption"><b>{c.title}</b><span>{c.sub}</span></div>
         </div>
       ))}
-      <div class="buy-thumbs" role="group" aria-label={T.alt}>
-        {T.scenes.map((c, i) => (
+      <div class="buy-thumbs" role="group" aria-label={T.alt} style={{ '--n': scenes.length }}>
+        {scenes.map((c, i) => (
           <button key={c.id} type="button" data-thumb={c.id} aria-pressed={i === at} onClick={() => { setAuto(false); setAt(i); }}>
-            <img src={portraitUrl(c.art, 0.12)} style={{ objectPosition: c.pos }} alt="" /><span>{c.tab}</span>
+            <PlaceShot pic={c} y={.36} size={.12} /><span>{c.tab}</span>
           </button>
         ))}
       </div>
@@ -86,7 +91,7 @@ function Unlocked({ s, onClose }: { s: GameState; onClose: () => void }) {
       <ul class="buy-tiles">
         {U.tiles.map((t, i) => (
           <li key={t.title} style={{ '--i': i } as never}>
-            <img src={portraitUrl(t.art, i ? 0.25 : 0.33)} style={{ objectPosition: t.pos }} alt="" />
+            <PlaceShot pic={t as Pic} y={.36} size={i ? 0.25 : 0.33} />
             <b>{t.title}</b><span>{fill(t.sub, ahead)}</span>
           </li>
         ))}
@@ -101,7 +106,7 @@ function Unlocked({ s, onClose }: { s: GameState; onClose: () => void }) {
   );
 }
 
-export function Purchase({ s, onClose, restore = false }: { s: GameState; onClose: () => void; restore?: boolean }) {
+export function Purchase({ s, onClose, restore = false, preview = false }: { s: GameState; onClose: () => void; restore?: boolean; preview?: boolean }) {
   const [asked, setAsked] = useState(false);
   const [done, setDone] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
@@ -135,7 +140,7 @@ export function Purchase({ s, onClose, restore = false }: { s: GameState; onClos
     <dialog class="buy" ref={ref} aria-label={(done ? T.unlocked.head : T.head).replace('\n', ' ')} data-purchase onCancel={(e) => { e.preventDefault(); onClose(); }}>
       {done ? <Unlocked s={s} onClose={onClose} /> : (
         <div class="buy-offer">
-          <Reel />
+          <Reel preview={preview} />
           <div class="buy-side">
             {line && <p class="buy-result">{line}</p>}
             <h2 tabIndex={-1}>{T.head}</h2>
