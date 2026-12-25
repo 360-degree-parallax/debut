@@ -25,11 +25,14 @@ type View = NonNullable<ReturnType<typeof exitView>>;
 const X = BIG.exit;
 /** 혼자 남은 밤 그림(웃지 않는 것). 없으면 정면 상반신. */
 const NIGHT: Record<string, { art: string; pos: string }> = {
-  T01: { art: 'art/story/exit-T01.webp', pos: scenePos('art/story/exit-T01.webp', 610 / 459) },
-  T02: { art: card('M08'), pos: '50% 30%' },
+  ...Object.fromEntries(['T01', 'T02'].map((id) => [id, { art: `art/story/exit-${id}.webp`, pos: scenePos(`art/story/exit-${id}.webp`, 610 / 459) }])),
   T03: { art: card('T10'), pos: '50% 30%' },
   T20: { art: card('T12'), pos: '50% 30%' },
 };
+/** 밝은 그림 위에서도 왼쪽 제목이 읽히게 풀어 주는 어둠. */
+const NIGHT_FADE = 'linear-gradient(90deg,#120c24 0,#120c24d9 14%,#120c2499 28%,transparent 46%),';
+/** 짐을 챙겨 떠나는 날의 그림(낮). 없는 사람은 빈 방. */
+const GONE: Record<string, string> = { T03: 'art/story/exit-T03.webp' };
 const ROOF = 'scene/portrait/dorm-rooftop.webp';
 /** 「{이름}: 「…」」에서 말만. */
 const said = (t: string) => { const i = t.indexOf('「'); return i >= 0 ? t.slice(i + 1, t.lastIndexOf('」')) : t; };
@@ -50,7 +53,7 @@ function Night({ v, id, sit }: { v: View; id: string; sit: () => void }) {
   const art = NIGHT[id];
   return (
     <Big cls="bx life-exit" label={v.title} bg={{ art: ROOF, shade: 'linear-gradient(#120c24c0,#120c24e8)' }}>
-      <i class="bx-art from-left" style={{ ...at(150, 0, 843, 459), backgroundImage: 'linear-gradient(transparent 62%,#120c24d0),' + cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: 'center,' + (art?.pos ?? '50% 20%'), backgroundSize: art ? 'cover' : 'cover,contain', ...(!art && memberArtOn() ? exitLook(vn(id, 'A0')) : {}) }} aria-hidden="true" />
+      <i class="bx-art from-left" style={{ ...at(150, 0, 843, 459), backgroundImage: (art ? NIGHT_FADE : '') + 'linear-gradient(transparent 62%,#120c24d0),' + cssUrl(art?.art ?? vn(id, 'A0')), backgroundPosition: (art ? 'center,' : '') + 'center,' + (art?.pos ?? '50% 20%'), backgroundSize: art ? 'cover' : 'cover,contain', ...(!art && memberArtOn() ? exitLook(vn(id, 'A0')) : {}) }} aria-hidden="true" />
       <T x={40} y={34} size={38} w={520}>{X.night}<br />{fill(X.only, { 이름: given(v.name) })}</T>
       <p class="bs-say" style={{ ...at(40, 168, 330), fontSize: fs(18) }}>{said(v.open)}</p>
       <button type="button" class="bs-btn opt" style={{ ...at(40, 302, 300, 64), fontSize: fs(20) }} onClick={sit}>{X.sit}</button>
@@ -112,10 +115,10 @@ function Stayed({ s, v, id, run }: { s: GameState; v: View; id: string; run: Run
   );
 }
 
-function Gone({ s, v, run }: { s: GameState; v: View; run: Run; id: string }) {
+function Gone({ s, v, run, id }: { s: GameState; v: View; run: Run; id: string }) {
   const quiet = [incidents.incidents.find((i) => i.id === 'exit_after')?.text, feed.link.exit_leave].filter(Boolean) as string[];
   return (
-    <Big cls="bx bx-gone life-exit" label={X.gone} bg={{ art: 'art/story/w54.webp', pos: '50% 40%', shade: 'linear-gradient(90deg,#120c24f0,#120c2460 60%,#120c2430),linear-gradient(transparent 50%,#120c24f0)' }}>
+    <Big cls="bx bx-gone life-exit" label={X.gone} bg={{ art: GONE[id] ?? 'art/story/w54.webp', pos: GONE[id] ? '50% 0%' : '50% 40%', shade: 'linear-gradient(90deg,#120c24f0,#120c2460 60%,#120c2430),linear-gradient(transparent 50%,#120c24f0)' }}>
       <T x={40} y={30} size={36}>{X.gone}</T>
       <div class="bx-lines" style={{ ...at(42, 90, 480, 190), fontSize: fs(17) }}>{v.lines.map((l, i) => <p key={i}>{l}</p>)}</div>
       <T x={42} y={296} size={14} color="#D5C9EA" weight={700}>{X.goneSub}</T>
