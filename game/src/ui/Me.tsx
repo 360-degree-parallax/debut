@@ -15,38 +15,24 @@ import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
 import { MemberScreen } from './member-art';
 import { MemberCards, MemberBig, TeamWear, TeamTakes } from './TeamMembers';
-import { TeamRelMap, TeamPair, TeamMgr, TeamCo, TeamRelList } from './TeamRel';
+import { TeamRelMap, TeamPair, TeamMgr, TeamCo } from './TeamRel';
 import { RoadWall } from './RoadWall';
 import { ManagerSky, ManagerRoad } from './ManagerSky';
 import { ManagerCard } from './ManagerCard';
 import { Office, Growth, Facility, Dorm } from './TeamOffice';
 import { clearReturn, takeReturn } from './return-nav';
 import { COMPARE_START, TeamStar, type CompareView } from './TeamStar';
-import { TEAM, type TeamNav, type TeamPage, type TeamView, type TeamWant } from './team-view';
+import { TEAM, type TeamNav, type TeamPage, type TeamView, type TeamWant, rootView as root, stackFor } from './team-view';
 import './notebook.css';
 import './team-board.css';
 import './office.css';
 import './team-one.css';
+import './team-rel.css';
 import './team-band.css';
 import { ROOM_ART } from './new-art';
 
 type Run = (f:(s:GameState)=>void)=>void;
 const PAGES: TeamPage[] = ['members', 'rel', 'road', 'company'];
-const root = (page: TeamPage): TeamView => ({ page, k: 'root' });
-/** 밖에서 온 요청 → 화면 더미(맨 아래는 늘 그 갈래의 첫 화면) */
-function stackFor(w: TeamWant): TeamView[] {
-  const at = (page: TeamPage, k?: string, id?: string) => k ? [root(page), { page, k, id }] : [root(page)];
-  switch (w.to) {
-    case 'member': return at('members', w.id ? 'big' : undefined, w.id);
-    case 'rel': return at('rel');
-    case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
-    case 'manager': return at('company', 'desk');
-    case 'company': return at('company');
-    case 'facility': case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」
-    default: return at('members');
-  }
-}
-
 export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openNote:(member?:string)=>void;openOfficeWeek:()=>void;openBank:()=>void;openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
   const [settings,show]=useState(false);
@@ -56,6 +42,7 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   const [compare,setCompare]=useState<CompareView>(COMPARE_START);
   useShellRequest(['settings'],()=>{chooseSection('data');show(true)});
   const view=stack[stack.length-1]!;
+  const [moment,setMoment]=useState(''); // 두 사람 상세에서 고른 함께한 순간(DEC-369). 뒤로 가면 먼저 풀림
   const big=view.page==='members'&&view.k==='big'; // 크게 보기는 이름 줄을 화면 안에서 그림
   useLayoutEffect(()=>{if(view.page==='members'&&view.id)look(view.id)},[view.page,view.id]);
   const frame=useRef<HTMLDivElement>(null);
@@ -75,22 +62,24 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   const go=(k:string,id?:string,page:TeamPage=view.page)=>{
     if(k==='goals'){openPlan();return} // DEC-225 「이번 달 목표」는 팀 기록의 일정으로
     if(k==='note'){openNote(id);return} // DEC-240 옛 프로필의 글은 수첩 멤버 쪽
+    if(k==='pair')clearReturn(); // 장면에서 온 길은 TEAM 안에서 다시 고르면 끝
     remember();
-    show(false);
+    show(false);setMoment('');
     setStack(page===view.page?[...stack,{page,k,id}]:[root(page),{page,k,id}]);
   };
   const back=()=>{
+    if(view.k==='pair'&&moment){setMoment('');return}
     if(takeReturn(view.page+':'+view.k)){setStack([root(view.page)]);return}
     restore.current=true;
     setStack(stack.length>1?stack.slice(0,-1):[root(view.page)]);
   };
   const replace=(id:string)=>setStack([...stack.slice(0,-1),{...view,id}]);
   const nav:TeamNav={go,back};
-  const change=(page:TeamPage)=>{clearReturn();remember();show(false);setStack([root(page)])};
+  const change=(page:TeamPage)=>{clearReturn();setMoment('');remember();show(false);setStack([root(page)])};
   const tabs=useTabs<TeamPage>(PAGES,view.page,change);
   useLayoutEffect(()=>{
     if(!want)return;
-    show(false);setStack(stackFor(want));
+    show(false);setMoment('');setStack(stackFor(want));
   },[want?.n]);
   const deep=stack.length>1||view.k!=='root';
   useBack('me', settings ? ()=>show(false) : deep ? back : goHome);
@@ -103,12 +92,11 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
       case 'members:wear': return <TeamWear s={s} id={id} run={run} nav={nav}/>;
       case 'members:takes': return <TeamTakes s={s} id={id} nav={nav} pick={replace} home={goHome}/>;
       case 'members:compare': return <TeamStar s={s} nav={nav} view={compare} set={setCompare}/>;
-      case 'rel:root': return <TeamRelMap s={s} nav={nav} openCompany={()=>go('co')}/>;
-      case 'rel:pair': return <TeamPair key={id} s={s} id={id} openWeek={openWeek}/>;
+      case 'rel:root': return <TeamRelMap s={s} nav={nav}/>;
+      case 'rel:pair': return <TeamPair key={id} s={s} id={id} openWeek={openWeek} moment={moment} pick={setMoment}/>;
       case 'rel:mgr': return <TeamMgr s={s} id={id} nav={nav}/>;
-      case 'rel:co': return <TeamCo s={s}/>;
-      case 'rel:list': return <TeamRelList s={s} nav={nav}/>;
       case 'road:root': return <RoadWall s={s} run={run} nav={nav} openWeek={openWeek} openPost={openPost} home={goHome}/>;
+      case 'company:rel': return <TeamCo s={s}/>; // DEC-369 「회사와의 관계」
       case 'company:desk': return <ManagerSky s={s} nav={nav}/>;
       case 'company:stars': return <ManagerRoad key={id} s={s} id={id} nav={nav} goHome={goHome}/>;
       case 'company:career': return <ManagerCard s={s} run={run} nav={nav}/>;

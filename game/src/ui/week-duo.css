@@ -269,3 +269,4 @@
   .wrap.app .wkd .wl-pick:has(>.wl-hint)>.wl-variants button{min-height:28px}
   .wkd .wl-hint{bottom:2px}
 }
+.wrap.app .duo-full .duo-full-see{flex:none;min-height:44px;margin:0;cursor:pointer;font:600 15px var(--px-ui-font)}

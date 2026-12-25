@@ -1083,7 +1083,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   } else await seen('.tr-plan [data-plan-goal]', '팀 기록 일정 화면의 이룬 목표');
   await closeRes(page);
 
-  // 관계: 지도(얼굴 · 선 · 단계) → 두 사람 / 매니저 선 → 얼굴 → 선 목록 → 회사 → 목록
+  // 관계: 지도(얼굴 · 선 · 단계) → 두 사람 / 매니저 선 → 얼굴 → 선 목록 · 회사는 「나와 회사」 탭
   await openTeam(page, '관계');
   const nFaces = await page.locator('.t1-node').count();
   await rec(nFaces >= 3 && await page.locator('.t1-hit').count() === nFaces + (nFaces * (nFaces - 1)) / 2 ? `TEAM 관계(지도 · 멤버 ${nFaces})` : `TEAM 관계(지도 안 맞음 · 얼굴 ${nFaces})`);
@@ -1128,23 +1128,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await press('.t1-focus .nb-row');
   if (!(await page.locator('.t1-pair').count())) errs.push('TEAM 관계: 얼굴 → 선 목록 줄이 상세를 못 엶');
   await teamBack();
+  await openTeam(page, '나와 회사');
   await press('[data-team-company]');
+  await seen('.t1-co', 'TEAM 회사와의 관계(나와 회사)');
   await press('.t1-co .nb-row');
   await seen('.nb-relbox', 'TEAM 관계(회사 → 상세)');
-  await openTeam(page, '관계');
-  await press('[data-team-rellist]');
-  await page.locator('.nb-seg button', { hasText: '멤버 조합' }).click();
-  await rec(await page.locator('.nb-seg button').count() === 3 ? 'TEAM 관계(목록 · 멤버 조합)' : 'TEAM 관계(목록 묶음 안 맞음)');
-  await tap44('TEAM 관계 목록');
-  if (w >= 640) await press('.nb-cell'); else await press('.nb-pairs:not(.nb-show) .nb-row');
-  await seen('.t1-pair', 'TEAM 관계(목록 칸 → 두 사람)');
-  for (const g of ['매니저', '회사']) {
-    await openTeam(page, '관계');
-    await press('[data-team-rellist]');
-    await page.locator('.nb-seg button', { hasText: g }).click();
-    await press('.t1-scroll .nb-pairs .nb-row');
-    await seen(g === '회사' ? '.t1-co' : '.t1-pair', `TEAM 관계(목록 ${g})`);
-  }
 
   // 지나온 길 사진 벽(DEC-249) → 장면 크게 → 다시 보기 · 그 주의 기록 · 남은 일 · 컬렉션
   await openTeam(page, '지나온 길');
