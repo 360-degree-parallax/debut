@@ -454,7 +454,7 @@ export function RecordsTab({ s,run,openWeek,archive,open }: { archive:import("pr
       {(f==='keywords'||f==='scraps')&&<Sources s={s} openWeek={openWeek} run={run} all only={f}/>}
       {(f==='all'||f==='open')&&due.map(x=><button key={x.id} class="rec-due" disabled={!open} onClick={()=>open?.(x.id)}>{x.title}<small>오늘 마감　·　{x.id.startsWith('rv:')?'PULSE':'POST'} ›</small></button>)}
       {(f==='open'||f==='done'||f==='all')&&<>
-      {rows.length === 0 ? (f==='open'||f==='all')&&due.length?null:<p class="muted">{f==='open'?'지금 처리할 일이 없어요.':nbText('records', 'empty')}</p> : (
+      {rows.length === 0 ? (f==='open'||f==='all')&&due.length?null:<p class="muted">{f==='open'?'지금 처리할 일이 없어요.':nbText('records', f==='done'?'doneEmpty':'empty')}</p> : (
         <ul class="nb-recs">
           {rows.map((r,i) => (
             <li key={r.key} class={`nb-rec ${r.kind}`}>
