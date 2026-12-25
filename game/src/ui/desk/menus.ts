@@ -41,3 +41,7 @@ export function menuStates(s: GameState, has: Record<Menu, boolean>, picked: str
   }
   return next.length > 0;
 }
+
+/** 탭을 보일지: 내용이 있거나, 한 번 나타난 적이 있거나, 지금 보고 있으면. 그 밖의 탭은 늘 보임. */
+export const menuShown = (t: string, has: Record<Menu, boolean>, menus: Partial<Record<Menu, string>> | undefined, picked: string): boolean =>
+  !(MENUS as readonly string[]).includes(t) || t === picked || has[t as Menu] || !!menus?.[t as Menu];

@@ -26,7 +26,7 @@ import { photoOf, Saves } from './Saves';
 import { Full } from './shell';
 import { loadGame } from './loader';
 import { Pic } from '../NotebookPic';
-import { MENUS, menuContent, menuStates } from './menus';
+import { MENUS, menuContent, menuStates, menuShown } from './menus';
 import { FirstHead, FirstPhotos, FirstGoal } from './FirstPage';
 import '../notebook-desk.css';
 import { scenePos } from '../scene-focus';
@@ -56,7 +56,7 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
   // DEC-352: 관계 · 기록 · 본 이야기는 보여 줄 것이 생긴 뒤에 나타나고, 한 번 나타나면 남음
   const has = menuContent(s, scene);
   const menus = s.book?.menus;
-  const shown = (t: DeskTab) => !MENUS.includes(t as never) || t === tab || has[t as keyof typeof has] || !!menus?.[t as keyof typeof has];
+  const shown = (t: DeskTab) => menuShown(t, has, menus, tab);
   const key = MENUS.map((t) => `${has[t]}${menus?.[t] ?? ''}`).join() + tab;
   useEffect(() => {
     if (!run || scene) return;

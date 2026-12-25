@@ -202,7 +202,22 @@
     "stage": "첫 무대",
     "show": "함께 선 공연",
     "gone": "빈자리",
-    "goneSub": "남은 사람들"
+    "goneSub": "남은 사람들",
+    "_todo": "codex. returnLines · returnSub · pass · monthly · term · short · hang · give는 초안(07-ideation/exit-pass §3)",
+    "returnLines": {
+      "T01": "매니저님 지금 오 분만 돼요? 이거부터 받아 주시고요.",
+      "T02": "이거 먼저 받으세요. 안 그러면 도로 들고 가요.",
+      "T03": "책상에 두면 내일 보실 것 같아서요.",
+      "T20": "두고만 가려고 했는데 아직 계셨네요.",
+      "etc": "저, 이거 돌려드리려고요."
+    },
+    "returnSub": "먼저 반납하려던 건 내 것이었는데.",
+    "pass": "출입증",
+    "monthly": "매달",
+    "term": "{n}개월",
+    "short": "잔고 부족",
+    "hang": "출입증 걸어 주기",
+    "give": "출입증 돌려주기"
   },
   "company": {
     "ok": "결재",
