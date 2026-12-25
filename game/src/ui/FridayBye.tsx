@@ -174,7 +174,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
 }
 
 // ── 4 · 다음 주 메모 ────────────────────────────────────
-const FACE_SHIFT:Record<string,number>={T01:14,T03:20,T20:10};
+const FACE_SHIFT:Record<string,number>={T01:14,T02:14,T03:20,T20:10};
 function Memo({s,go,next}:{s:GameState;go:()=>void;next?:()=>void}){
   const memo=nextWeekMemo(s,R);
   // 멤버가 오른쪽에 크게: 얼굴이 왼쪽에 있는 그림은 그만큼 오른쪽으로 밂

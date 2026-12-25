@@ -38,7 +38,7 @@ try {
   {
     const p=await open('?r=2&from=1&to=1'); await pick(p);
     assert.equal(await p.locator('.vn-relfx.small.up h3').innerText(),'한 걸음 가까워졌어요');
-    assert.equal(await p.locator('.rf-five i.on').count(),2);
+    assert.equal(await p.locator('.rf-five').count(),0,'작은 변화에는 다섯 칸 없음(DEC-309)');
     assert.equal(await fx(p).evaluate(e=>getComputedStyle(e).pointerEvents),'none');
     assert.equal(await p.locator('.sl-result').evaluate(e=>getComputedStyle(e).opacity),'0');
     await p.locator('.vn-next').click();
@@ -70,7 +70,7 @@ try {
   for(const [width,height] of [[993,459],[568,320]]){
     const p=await open('?long&r=2&from=1&to=1',{width,height,reducedMotion:'reduce'}); await pick(p);
     await p.locator('.rf-msg.aside').waitFor();
-    await inside(p,'.rf-msg, .rf-msg h3, .rf-msg .rf-five',width,height);
+    await inside(p,'.rf-msg, .rf-msg h3, .rf-msg .rf-row',width,height);
     const b=await p.locator('.rf-msg').boundingBox(), read=await p.locator('.sl-reading').boundingBox();
     assert.ok(b.x+b.width<=width*.4,width+' 연출 글이 얼굴 쪽으로 넘어감 '+JSON.stringify(b));
     assert.ok(b.y+b.height<=read.y,width+' 연출 글이 대사와 겹침');
@@ -139,7 +139,6 @@ try {
     p=await open('?r=2&from=0&to=1&was=a&now=b',{reducedMotion:'reduce'}); await pick(p);
     assert.equal(await p.locator('.vn-relfx.big').count(),1);
     assert.equal(await p.evaluate(()=>document.getAnimations().filter(a=>a.effect.target?.closest('.vn-relfx')).length),0,'움직임 없음');
-    assert.equal(await p.locator('.rf-bits').first().evaluate(e=>getComputedStyle(e).display),'none');
     await p.close();
   }
   // ⑤ 실제 대본(DAY 2 도하): 고른 자리에서 한 번, 새로고침 뒤 이어 보면 다시 안 함. 숨김 값 이름은 DOM에 없음
