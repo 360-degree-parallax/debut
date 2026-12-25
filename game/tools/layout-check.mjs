@@ -2015,7 +2015,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.waitForTimeout(250);
     await dev(page, '하루 넘기기'); await closeUrgent(); await closeLife();
     const home = async () => { await page.locator('.mtabs button', { hasText: 'HOME' }).click(); await page.waitForTimeout(100); await homeBack(page); };
-    const need = async (sel, what) => { const ok = await page.locator(sel).first().waitFor({ timeout: 4000 }).then(() => true, () => false); if (!ok) errs.push(`급한 일(DEC-227): ${what}`); return ok; };
+    const need = async (sel, what, ms = 4000) => { const ok = await page.locator(sel).first().waitFor({ timeout: ms }).then(() => true, () => false); if (!ok) errs.push(`급한 일(DEC-227): ${what}`); return ok; };
     await home();
     if (await need('[data-chip=post]', 'HOME에 「제안」 칩이 없음')) {
       await rec('급한 일 HOME 칩');
@@ -2034,7 +2034,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (await page.locator('.lkx .lkx-answer-row button').count() !== 2) errs.push('급한 일(DEC-227): 답이 두 개가 아님');
         await rec('급한 일 LINK 방(답 고르기)');
         await page.locator('.lkx .lkx-answer-row button').first().click();
-        await need('.lkx .chat-note', '답한 뒤 일정 한 줄이 없음');
+        await need('.lkx .chat-note', '답한 뒤 일정 한 줄이 없음', 20000); // 대답이 한 줄씩 다 나온 뒤에 옴(DEC-354)
         await rec('급한 일 LINK 방(답한 뒤)');
       }
       await chatBack(page);
