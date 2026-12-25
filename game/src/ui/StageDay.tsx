@@ -2,7 +2,7 @@
 // 규칙 · 판정은 core/stage-day.ts. 여기서는 저장된 결과를 순서대로 그리기만 하고, 숨김 값은 쓰지 않는다.
 import { memberBg } from './member-art';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, Ref } from 'preact';
 import { useSceneMusic } from './scene-music';
 import { useCrowd } from './crowd';
 import { showCrowd } from './crowd-map';
@@ -18,7 +18,12 @@ import { roleOf } from '../core/team';
 import { render } from '../text/josa';
 import { hasArt } from '../art';
 import { F, R } from '../game';
-import { portraitUrl } from './Face';
+import { MemberFace, portraitUrl } from './Face';
+import { bustArt } from './new-art';
+import { prefersReduced } from './fx-core';
+import { haptic } from './haptic';
+import { WIN_MS, winArt, winBeats, type WinArt } from './win-screen';
+import WIN_ART from '../../data/win-art.json';
 import { memberColor, vnClock } from './vn-logic';
 import { skillGains } from './team-view';
 import { VnStage } from './VnStage';
@@ -45,7 +50,7 @@ const showName = (id: string | null) => SHOWS.find((x) => x.id === id)?.name ?? 
 const skillName = (k: SkillId): string => (SKILL_LABEL as Record<string, string>)[k] ?? k;
 const num = (v: number) => v.toLocaleString('ko-KR');
 
-const Screen = ({ kind, children, onClick, label }: { kind: string; children: ComponentChildren; onClick?: () => void; label: string }) => (
+const Screen = ({ kind, children, onClick, label }: { kind: string; children: ComponentChildren; onClick?: (e: Event) => void; label: string }) => (
   <div class={`sd sd-${kind}`} role="dialog" aria-modal="true" aria-label={label} onClick={onClick}>{children}</div>
 );
 const Bg = ({ path, pos = '50% 20%', shade }: { path: string; pos?: string; shade?: string }) => (
@@ -90,18 +95,17 @@ function partRows(s: GameState) {
   return rows.sort((a, b) => b.weight - a.weight || b.gain - a.gain).slice(0, 3);
 }
 
-/** A1. encore = 1위 뒤 다시 보기(색종이, 판정 없음). */
-function Stage({ s, t, label, next, quick, encore }: { s: GameState; t?: ShowDay; label: string; next: () => void; quick?: () => void; encore?: boolean }) {
+/** A1. */
+function Stage({ s, t, label, next, quick }: { s: GameState; t: ShowDay; label: string; next: () => void; quick?: () => void }) {
   const fans = s.activity ? fansOf(s.activity, s, R) : { core: 0, light: 0 };
   useCrowd(showCrowd(fans.core + fans.light), label);
   const chat = STAGE_TEXT.liveChat as { name: string; text: string }[];
   return (
     <Screen kind="stage" label={label} onClick={next}>
-      <Bg path="activity-cards/A09.webp" pos="50% 16%" shade="linear-gradient(#120c2466,#120c2400 26%,#120c2400 50%,#120c24e6 92%)" />
+      <Bg path={GROUP} pos="50% 20%" shade="linear-gradient(#120c2466,#120c2400 26%,#120c2400 50%,#120c24e6 92%)" />
       <Live text={label} />
       {chat.slice(0, 2).map((c, i) => <div class={`sd-chat n${i}`} key={c.name}><Say who={c.name} text={c.text} /></div>)}
       <Sticks fans={fans.core + fans.light} />
-      {encore && <Confetti />}
       <ol class="sd-parts">
         {partRows(s).map((p, i) => (
           <li key={p.id} style={{ '--c': color(p.id), animationDelay: `${i * 2.4}s` } as never} class={i === 0 ? 'first' : ''}>
@@ -111,8 +115,8 @@ function Stage({ s, t, label, next, quick, encore }: { s: GameState; t?: ShowDay
         ))}
       </ol>
       <div class="sd-foot">
-        {quick && t && <button class="sd-skip" onClick={(e) => { e.stopPropagation(); quick(); }}>{T.quick}</button>}
-        <Go onClick={next}>{encore ? T.close : T.tapNext}</Go>
+        {quick && <button class="sd-skip" onClick={(e) => { e.stopPropagation(); quick(); }}>{T.quick}</button>}
+        <Go onClick={next}>{T.tapNext}</Go>
       </div>
     </Screen>
   );
@@ -126,7 +130,7 @@ function Pick({ s, run }: { s: GameState; run: Run }) {
   const cards = endingCards(s, R, grew);
   return (
     <Screen kind="pick" label={T.pickTitle}>
-      <Bg path="activity-cards/A09.webp" pos="50% 30%" shade="linear-gradient(#120c24cc,#120c24cc)" />
+      <Bg path={GROUP} pos="50% 20%" shade="linear-gradient(#120c24cc,#120c24cc)" />
       <Live text={T.soon} />
       <h2 class="sd-head">{T.pickTitle}</h2>
       <div class={`sd-cams n${cards.length}`}>
@@ -142,17 +146,39 @@ function Pick({ s, run }: { s: GameState; run: Run }) {
 }
 
 const PLACE = 'scene/portrait/backstage.webp';
+const GROUP = 'art/stand/four-stage.webp';
+/** 새 그림 한 장이 있는 사람. 태건은 반신을 장소 위에 세움 */
+const CARD: Record<string, { path: string; pos: string }> = {
+  T01: { path: 'activity-cards/C13.webp', pos: '50% 20%' },
+  T02: { path: 'art/story/settle-T02.webp', pos: '46% 20%' },
+  T03: { path: 'activity-cards/C05.webp', pos: '48% 20%' },
+  T20: { path: 'activity-cards/A11.webp', pos: '50% 22%' },
+};
+type Pic = { path: string; solo?: string; pos: string };
 
-/** 엔딩 큰 그림. 새 그림(E01 · E03)이 생기면 자동으로 씀. 그 전에는 장소 위에 새 멤버(옛 얼굴 그림은 쓰지 않음). */
-function endingArt(id: string | undefined): { path: string; solo?: string; pos: string } {
-  // 두 사람: 큰 컷은 두 사람의 있는 그림을 나란히(Cut). 작은 카드에는 준희 그림. V 컷은 결과 카드 · BUZZ에 그대로
-  if (id === 'T20' || id === 'duo') return { path: 'activity-cards/A11.webp', pos: '50% 22%' };
-  if (id === 'T02') return { path: 'activity-cards/A10.webp', pos: '55% 28%' };
-  if (id === 'T01' || id === 'T03') {
+/** 엔딩 큰 그림. 새 그림(E01 · E03)이 생기면 자동으로 씀. 그 전에는 장소 위에 새 멤버(옛 그림은 쓰지 않음). */
+function endingArt(id: string | undefined): Pic {
+  // 두 사람: 큰 컷은 두 사람 그림을 나란히(Cut)
+  if (id === 'T20' || id === 'duo') return CARD.T20!;
+  if (id === 'T01' || id === 'T02' || id === 'T03') {
     const own = `activity-cards/E${id.slice(1)}.webp`;
     return hasArt(own) ? { path: own, pos: '50% 22%' } : { path: PLACE, solo: id, pos: '50% 40%' };
   }
-  return { path: 'activity-cards/A09.webp', pos: '50% 16%' };
+  return { path: GROUP, pos: '50% 20%' };
+}
+
+/** 이번 주 무대 카드: 카드마다 다른 그림. 같은 그림이 겹치면 반신(단체는 돌아가며 한 사람)으로. */
+function ticketArt(picks: (string | undefined)[], ids: string[]): Pic[] {
+  const used = new Set<string>();
+  const solo = (id: string): Pic => ({ path: PLACE, solo: id, pos: '50% 40%' });
+  return picks.map((pick) => {
+    const id = pick === 'duo' ? 'T20' : pick;
+    const own = id ? CARD[id] : undefined;
+    let pic: Pic = own ?? { path: GROUP, pos: '50% 20%' };
+    if (used.has(pic.path)) pic = solo(own && id ? id : ids.find((x) => !used.has(x)) ?? ids[0]!);
+    used.add(pic.solo ?? pic.path);
+    return pic;
+  });
 }
 
 function Cut({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
@@ -167,8 +193,9 @@ function Cut({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   return (
     <Screen kind="cut" label={head}>
       {id === 'duo'
-        ? <><i class="sd-half l" style={art('activity-cards/A11.webp')} /><i class="sd-half r" style={art('activity-cards/A10.webp')} /></>
+        ? <><i class="sd-half l" style={art(CARD.T20!.path)} /><i class="sd-half r" style={art(CARD.T02!.path)} /></>
         : pic.solo ? <PlaceShot pic={{ place: pic.path, who: [pic.solo], pos: pic.pos }} y={.36} iw={.62} cls="sd-over" />
+        : pic.path === GROUP ? <i class="sd-bg sd-group" style={art(GROUP)} />
         : <Bg path={pic.path} pos={pic.pos} />}
       <i class="sd-bg sd-cut-shade" />
       <h2 class="sd-title"><small>{head}</small>{name}</h2>
@@ -198,16 +225,19 @@ function note(s: GameState, t: ShowDay, id: string): string {
   return (t.locker && lockerScript(t.locker.reason, id)?.note) || T.beforeStage;
 }
 
+const SEAT_BG = 'art/story/w13.webp';
+
 /** 그림 속 자리 순서대로. 자리가 없는 멤버는 고른 간격. */
 function seated(s: GameState) {
-  const at = (id: string, i: number) => (STAGE_TEXT.seats.find((x) => x[0] === id)?.[1] as number | undefined) ?? ((i + 0.5) / s.members.length) * 100;
+  const seats = sceneArt(SEAT_BG) === SEAT_BG ? STAGE_TEXT.seats : STAGE_TEXT.seatsStand;
+  const at = (id: string, i: number) => (seats.find((x) => x[0] === id)?.[1] as number | undefined) ?? ((i + 0.5) / s.members.length) * 100;
   return s.members.map((m, i) => ({ m, x: at(m.id, i) })).sort((a, b) => a.x - b.x);
 }
 
 function Seat({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   return (
     <Screen kind="seat" label={T.seatTitle}>
-      <Bg path="art/story/w13.webp" pos="50% 26%" shade="linear-gradient(#120c24b8,#120c2411 26%,#120c2400 50%,#120c24d9)" />
+      <Bg path={SEAT_BG} pos="50% 26%" shade="linear-gradient(#120c24b8,#120c2411 26%,#120c2400 50%,#120c24d9)" />
       <Strip t={t} at={1} />
       <div class="sd-seats">
         {seated(s).map(({ m, x: at }) => {
@@ -236,7 +266,7 @@ function Locker({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
     : [{ id: 'duo', label: T.duoBoth }, { id: 'solo', label: T.duoSolo }];
   return (
     <VnStage state={s} fixedOutfit="stage-day" key={`locker-${t.day}`} label={T.strip[1]!} chapter={T.strip[1]!} clock={vnClock({ day: s.day, minute: Number(STAGE_TEXT.times[t.kind === 'prerec' ? 'prerec' : 'live'][1]!.slice(0, 2)) * 60 })} modal="wide" class="sd-vn" book={false}
-      bg="activity-cards/A10.webp" cast={[{ id, kind: 'member' as const }]} lines={[line]}
+      bg={PLACE} cast={[{ id, kind: 'member' as const }]} lines={[line]}
       choices={<div class="choices">{choices.map((c) => <button key={c.id} class="choice" onClick={() => run((x) => answerLocker(x, c.id))}><span class="c-label">{c.label}</span></button>)}</div>} />
   );
 }
@@ -276,14 +306,15 @@ function Cells({ v, max, n, parts, one }: { v: number; max: number; n: number; p
 export function WeekBoard({ b, s, close }: { b: Board; s: GameState; close: () => void }) {
   const max = Math.max(1, ...b.teams.map((t) => t.score)) * 1.08;
   const title = b.count ? fill(T.boardTitle, { n: b.count }) : T.boardTitleNone;
+  const pics = ticketArt(b.shows.map((x) => (x.done ? x.pick ?? undefined : undefined)), s.members.map((m) => m.id));
   return (
     <Screen kind="board" label={title}>
       <h2 class="sd-board-head">{title}</h2>
       <ol class="sd-tickets">
-        {b.shows.map((x) => {
-          const pic = endingArt(x.pick ?? undefined);
+        {b.shows.map((x, i) => {
+          const pic = pics[i]!;
           return (
-            <li key={x.day} class={`${x.done ? '' : 'no'} ${x.day === s.day ? 'on' : ''}`} style={x.done && !pic.solo ? art(pic.path) : undefined}>
+            <li key={x.day} class={`${x.done ? '' : 'no'} ${x.day === s.day ? 'on' : ''}`} style={x.done && !pic.solo ? { ...art(pic.path), backgroundPosition: pic.pos } : undefined}>
               {x.done && pic.solo && <PlaceShot pic={{ place: pic.path, who: [pic.solo] }} y={.36} iw={1.05} cap={1.4} />}
               <span><small>{weekday(s, x.day)}{x.done && <em>+{num(x.score)}</em>}</small>{x.name}</span>
             </li>
@@ -308,9 +339,37 @@ export function WeekBoard({ b, s, close }: { b: Board; s: GameState; close: () =
 }
 const weekday = (s: GameState, day: number) => T.weekday[weekdayOf(day, calOf(s, F))];
 
-const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function Confetti() {
-  return <div class="sd-confetti" aria-hidden="true">{Array.from({ length: 40 }, (_, i) => <i key={i} class={`c${i % 4}`} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 70}%`, animationDelay: `${(i % 10) / 8}s` }} />)}</div>;
+/** 1위 화면의 네 칸. 4인 그림이면 한 장 위에 덮개만 칸으로 나눔. lit = 왼쪽부터 켜진 칸 수 */
+function Panels({ art: a, lit }: { art: WinArt; lit: number }) {
+  return (
+    <div class="sd-panels" aria-hidden="true">
+      {a.four && <img class="sd-four" alt="" draggable={false} src={portraitUrl(a.four)} />}
+      {a.panels.map(({ id, art: card }, i) => (
+        <div key={id} class={`sd-panel ${i < lit ? 'on' : ''}`} data-man={id} style={{ '--i': i, '--n': a.panels.length } as never}>
+          {a.four ? null : card
+            ? <img alt="" draggable={false} src={portraitUrl(card.src)} style={{ '--fx': card.face[0], '--fy': card.face[1], '--z': card.zoom } as never} />
+            : hasArt(bustArt(id)) ? <i class="sd-panel-half" style={who(bustArt(id), 'chest')} /> : <span class="sd-panel-face"><MemberFace id={id} size={120} /></span>}
+          <b />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** 1위 뒤 앵콜: 판정 없는 축하 무대. 네 사람 그림 · 응원봉 · 닫기. */
+function Encore({ s, a, close, btn }: { s: GameState; a: WinArt; close: (e: Event) => void; btn: Ref<HTMLButtonElement> }) {
+  const fans = s.activity ? fansOf(s.activity, s, R) : { core: 0, light: 0 };
+  const title = fill(T.encoreTitle, { 그룹: s.group.name });
+  useCrowd(showCrowd(fans.core + fans.light), title);
+  return (
+    <Screen kind="encore" label={title} onClick={close}>
+      {a.full ? <Bg path={WIN_ART.encore} pos="50% 30%" /> : <Panels art={a} lit={a.panels.length} />}
+      <i class="sd-bg sd-encore-shade" />
+      <Sticks fans={fans.core + fans.light} />
+      <h2 class="sd-encore-title">{title}</h2>
+      <button type="button" ref={btn} class="sd-encore-close px-btn-main" onClick={close}>{T.close}</button>
+    </Screen>
+  );
 }
 
 /** C2 → C3(1위) / C4. 후보가 아니면 C4만. */
@@ -319,10 +378,10 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
   const [step, setStep] = useState<'draw' | 'result' | 'encore'>(candidate ? 'draw' : 'result');
   const [done, setDone] = useState(false);
   // 막대가 차는 정도(0~1). 2.4초에 다 참. 누르면 끝까지.
-  const [fillAt, setFill] = useState(() => (still() ? 1 : 0));
+  const [fillAt, setFill] = useState(() => (prefersReduced() ? 1 : 0));
   useEffect(() => {
     if (step !== 'draw') return;
-    if (done || still()) { setFill(1); setDone(true); return; }
+    if (done || prefersReduced()) { setFill(1); setDone(true); return; }
     const t0 = performance.now();
     const tick = setInterval(() => {
       const p = Math.min(1, (performance.now() - t0) / 2400);
@@ -331,17 +390,63 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
     }, 60);
     return () => clearInterval(tick);
   }, [step, done]);
+  const winning = r.win && step === 'result';
+  const cast = winArt(s.members.map((m) => m.id), hasArt);
+  // 첫 1위 화면의 박자. 「움직임 줄이기」면 마지막부터
+  const beats = winBeats(!!r.first, cast.panels.length);
+  const [at, setAt] = useState(() => (prefersReduced() ? beats.length - 1 : 0));
+  const beat = beats[Math.min(at, beats.length - 1)]!;
+  const word = winning && beat.word;
+  useEffect(() => {
+    if (!winning || beat.done) return;
+    const id = setTimeout(() => setAt(at + 1), beat.ms);
+    return () => clearTimeout(id);
+  }, [winning, at]);
+  // 마지막 모습이 된 직후(앵콜은 뜬 직후)에는 연타가 버튼까지 가지 않게 잠깐 막음
+  const ready = winning && beat.done ? 'win' : step === 'encore' ? 'encore' : '';
+  const armed = useRef('');
+  const main = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    armed.current = '';
+    if (!ready) return;
+    const id = setTimeout(() => { armed.current = ready; main.current?.focus({ preventScroll: true }); }, WIN_MS.guard);
+    return () => clearTimeout(id);
+  }, [ready]);
+  const press = (f: () => void) => (e: Event) => { e.stopPropagation(); if (armed.current === ready) f(); };
+  const skip = () => setAt(beats.length - 1);
+  useEffect(() => {
+    if (!winning && step !== 'encore') return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.repeat) e.preventDefault(); // 누르고 있는 키가 다음 화면까지 넘기지 않게
+      else if (winning && !beat.done) { e.preventDefault(); skip(); }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [winning, step, beat.done]);
   const prev = lastRank(s, r);
   const show = rankShowName(s, r);
-  useSceneMusic(step === 'draw' ? 'rank-draw' : step === 'encore' ? 'rank-encore' : r.win ? 'rank-win' : 'rank-lose');
-  useTension(step !== 'draw' ? null : done ? 'hush' : 'build');
-  useCrowd(step === 'result' ? (r.win ? 'win' : candidate ? 'warm' : null) : null, step, 120);
-  const shown = useRef(false); // 앙코르를 보고 돌아왔을 때는 다시 울리지 않음
+  // 1위 음악 · 효과음 · 함성은 글자가 뜨는 순간. 그 전까지는 조용히
+  const quiet = winning && !beat.word;
+  useSceneMusic(step === 'draw' || quiet ? 'rank-draw' : step === 'encore' ? 'rank-encore' : r.win ? 'rank-win' : 'rank-lose');
+  useTension(step === 'draw' ? (done ? 'hush' : 'build') : quiet ? 'hush' : null);
+  useCrowd(step !== 'result' ? null : r.win ? (word ? 'win' : null) : candidate ? 'warm' : null, step, r.win ? 0 : 120);
+  const sounded = useRef(false);
   useEffect(() => {
-    if (step !== 'result' || shown.current) return;
-    shown.current = true;
+    if (step !== 'result' || (r.win && !word) || sounded.current) return;
+    sounded.current = true;
     if (candidate) play(r.win ? 'trophy' : 'notify');
-  }, [step]);
+    if (r.first) haptic('celebrate');
+  }, [step, word]);
+  // 읽어 주기는 마지막 모습에서 한 번
+  const [spoken, speak] = useState('');
+  const fans = (r.fans ?? 0) - (prev?.fans ?? ((s.activity?.startFans.core ?? 0) + (s.activity?.startFans.light ?? 0)));
+  const sub = fill(T.winSub, { 그룹: s.group.name, n: Math.floor((r.day - (s.company.debutDay ?? r.day)) / 7) + 1 });
+  const headline = r.first ? T.firstWin : T.win;
+  const gained = fans > 0 ? fill(T.people, { n: num(fans) }) : '';
+  useEffect(() => {
+    if (ready === 'win') speak([headline, sub, gained && `${T.newFans} ${gained}`].filter(Boolean).map((x) => `${x}.`).join(' '));
+  }, [ready]);
   if (step === 'draw') {
     const mine = { name: s.group.name, pts: r.total!, us: true };
     const teams = r.podium!.some((t) => t.us) ? r.podium! : [...r.podium!.slice(0, 2), mine];
@@ -356,7 +461,7 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
     const parts = (r.parts ?? []).map((v) => { const x = Math.max(0, Math.min(v, left)); left -= x; return x; });
     return (
       <Screen kind="draw" label={T.rankHead} onClick={() => (done ? setStep('result') : setDone(true))}>
-        <Bg path="activity-cards/A09.webp" pos="30% 30%" shade="linear-gradient(90deg,#120c2400 24%,#120c24e6 56%,#120c24),linear-gradient(#120c24b0,#120c2400 22%)" />
+        <Bg path={GROUP} pos="50% 20%" shade="linear-gradient(#120c24e0,#120c2400 26%)" />
         <h2 class="sd-draw-head">{show || T.rankHead}{show && <small>{T.rankHead}</small>}</h2>
         <ol class={`sd-ranks ${done ? 'done' : ''}`}>
           {teams.map((t, i) => (
@@ -371,19 +476,27 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
       </Screen>
     );
   }
-  if (step === 'encore') return <Stage s={s} label={show || T.win} next={() => setStep('result')} encore />;
+  if (step === 'encore') return <Encore s={s} a={cast} close={press(close)} btn={main} />;
   if (r.win) {
-    const fans = (r.fans ?? 0) - (prev?.fans ?? ((s.activity?.startFans.core ?? 0) + (s.activity?.startFans.light ?? 0)));
-    const weeks = Math.floor((r.day - (s.company.debutDay ?? r.day)) / 7) + 1;
+    const lead = headline.endsWith(T.win) ? headline.slice(0, -T.win.length) : '';
     return (
-      <Screen kind={`win ${r.first ? 'first' : ''}`} label={r.first ? T.firstWin : T.win}>
-        <Bg path="art/story/monthly-great.webp" pos="50% 22%" shade="linear-gradient(0deg,#120c24 4%,#120c24c0 26%,#120c2400 52%)" />
-        {r.first && <Confetti />}
-        <div class="sd-title big">
-          <h2><small>{fill(T.winSub, { 그룹: s.group.name, n: weeks })}</small>{r.first ? T.firstWin : T.win}</h2>
-          {fans > 0 && <p>{T.newFans}<em>{fill(T.people, { n: num(fans) })}</em></p>}
+      <Screen kind={`win ${r.first ? 'first' : ''} ${beat.dark ? 'dark' : ''} ${beat.word ? 'word' : ''} ${beat.done ? 'done' : ''}`} label={headline} onClick={skip}>
+        <Panels art={cast} lit={beat.lit} />
+        <i class="sd-bg sd-win-shade" />
+        <div class="sd-win-foot">
+          <h2 class="sd-win-word">{lead}<em>{headline.slice(lead.length)}</em></h2>
+          {beat.done && (
+            <>
+              <div class="sd-win-lines">
+                <p>{sub}</p>
+                {gained && <p class="sd-win-fans">{T.newFans} <b>{gained}</b></p>}
+              </div>
+              <button type="button" ref={main} class="sd-win-go px-btn-main" onClick={press(() => setStep('encore'))}>{T.encore}</button>
+            </>
+          )}
         </div>
-        <div class="sd-foot"><button class="sd-skip" onClick={close}>{T.close}</button><Go onClick={() => setStep('encore')}>{T.encore}</Go></div>
+        {beat.done && <button type="button" class="sd-win-close" onClick={press(close)}>{T.close}</button>}
+        <p class="sd-sr" role="status">{spoken}</p>
       </Screen>
     );
   }
@@ -391,7 +504,7 @@ export function RankShow({ s, r, close }: { s: GameState; r: WeekRank; close: ()
   const max = Math.max(1, ...(r.parts ?? []), ...(prev?.parts ?? [])) * 1.3;
   return (
     <Screen kind="lose" label={fill(T.thisRank, { n: r.rank })}>
-      <Bg path="art/story/w104.webp" pos="18% 20%" shade="linear-gradient(90deg,#120c2400 34%,#150e2ae6 62%,#150e2a),linear-gradient(#120c2400 52%,#120c24e6)" />
+      <Bg path={GROUP} pos="30% 20%" shade="linear-gradient(#120c24e0,#120c2400 26%,#120c2400 52%,#120c24e6)" />
       <h2 class="sd-title big"><small>{prev ? fill(T.lastRank, { n: prev.rank }) : T.firstWeek}</small>{fill(T.thisRank, { n: r.rank })}</h2>
       <div class="sd-side">
         {top && r.total != null && <p class="sd-gap">{fill(T.gapTo, { 상대: top.name, n: num(Math.max(1, top.pts - r.total)) })}</p>}

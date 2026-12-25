@@ -16,13 +16,13 @@ export function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; clos
     x: ranks.length === 1 ? 250 : 68 + (i * 364) / (ranks.length - 1),
     y: 130 + ((r.rank - 1) / (worst - 1)) * 190, rank: r.rank, win: r.win,
   }));
-  const card = rec.win ? 'A11' : rec.nominee ? 'A10' : 'A09';
+  const card = rec.win ? 'activity-cards/A11.webp' : 'art/stand/four-stage.webp';
   const net = rec.revenue - rec.production;
   const fans = rec.liveChange ? rec.liveChange.core + rec.liveChange.light : rec.gain.core + rec.gain.light;
   const sheet = more && <div class="ax-sheet"><div><Rows s={s} rec={rec} /></div><button type="button" onClick={() => setMore(false)}>{T.back}</button></div>;
   const line = pts.map((p) => p.x + ',' + p.y).join(' ');
-  return <Stage kind="settle act-settle act-px" label={`${rec.debut ? '데뷔 활동' : '컴백 활동'} 결산`} bg={'activity-cards/' + card + '.webp'} pos="70% 20%"
-    shade="linear-gradient(90deg,#120c24 34%,#120c24c0 52%,transparent 84%),linear-gradient(transparent 60%,#120c24)" over={sheet}>
+  return <Stage kind="settle act-settle act-px" label={`${rec.debut ? '데뷔 활동' : '컴백 활동'} 결산`} bg={card} pos="50% 20%"
+    shade="linear-gradient(90deg,#120c24 36%,#120c2400 58%),linear-gradient(transparent 68%,#120c24)" over={sheet}>
     <Txt x={32} y={20} size={24}>{T.title}</Txt>
     <Txt x={32} y={54} size={16} soft>{rec.debut ? '데뷔 활동' : `${rec.cycle}번째 앨범`} · DAY {rec.comeback + 1} ~ {rec.end + 1}</Txt>
     <svg class="ax-chart" viewBox="0 0 993 459" style={at(0, 0, 993, 459)} aria-hidden="true">

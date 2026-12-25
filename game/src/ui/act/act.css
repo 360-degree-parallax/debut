@@ -102,3 +102,5 @@
 .ax-rank, .ax-week { position: absolute; white-space: nowrap; text-shadow: 0 1px 8px #120c24; }
 .ax-rank { translate: -50% -100%; font-weight: var(--px-w-strong); }
 .ax-week { translate: -50% 0; font-weight: var(--px-w-text); color: #d5c9ea; }
+/* 결산 그림은 오른쪽에만: 순위 선이 얼굴에 걸리지 않게 */
+.axs.act-settle > .ax-bg:first-child { left: 45%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%); mask-image: linear-gradient(90deg, transparent, #000 12%); }
