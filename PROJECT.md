@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · `claude/album-parts-1225`(기획 인계 [#379](https://github.com/360-degree-parallax/debut/pull/379)) · 곡별 첫 소절과 후렴 직전 구현([DEC-337](06-decisions/decision-log.md), 병합 전) · 회의 결과, 영상 티저, 앨범 기록이 같은 두 자리를 읽는다. 병합 전이라 제작 완료 수는 그대로다. 남은 일은 대화 초안 검수와 실기기 확인, 녹음실 · 안무실(#381) 연결.
+
 2026-12-25 · Claude · `claude/album-identity-1225`(기획 인계 [#378](https://github.com/360-degree-parallax/debut/pull/378)) · 「이번 앨범에서 보여 줄 장면」 구현([DEC-336](06-decisions/decision-log.md), 병합 전) · 컴백 회의, 영상 티저, 결산, 앨범 기록을 한 줄로 이었다. 병합 전이라 제작 완료 수는 그대로다. 남은 일은 새 글 검수, 멤버가 만든 수록곡 소개, 실기기 확인.
 
 2026-12-25 · Claude · 데뷔까지 가는 길 새 모양 ([DEC-276](06-decisions/decision-log.md)) · 열흘 전 · 녹음 · 데뷔 평가 · 첫 무대 · 무대 5분 전 · 첫 기사 사진 · 미달과 통과. 새 멤버 그림과 객석 응원봉. 판정 · 효과 · 저장은 그대로.
