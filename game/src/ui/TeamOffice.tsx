@@ -76,7 +76,7 @@ export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: Te
     {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked', debuted ? undefined : shake)}
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
     <div class="to-foot">
-      <span class="to-res" data-office-money><b>{won(s.company.balance)}</b></span>
+      <span class="to-res" data-office-money><small>{T.balance}</small><b>{won(s.company.balance)}</b></span>
       <button class="to-work" data-office={week ? 'week' : 'note'} onClick={week ?? note}>{week ? T.week : T.note}</button>
     </div>
   </div>;

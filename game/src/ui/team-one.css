@@ -70,7 +70,7 @@
 .t1-edge {filter:drop-shadow(0 0 4px currentColor);opacity:.92}
 .t1-edge.dim,.t1-stage.dim {opacity:.18}
 .t1-hit {stroke:transparent;stroke-width:22px;pointer-events:stroke;cursor:pointer}
-.wrap.app main.tabbed .pane-me.t1 .t1-stage {position:absolute;z-index:2;transform:translate(-50%,-50%);min-width:44px;min-height:44px;width:auto;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;box-shadow:none;font:700 11px var(--font-ko);white-space:nowrap}
+.wrap.app main.tabbed .pane-me.t1 .t1-stage {position:absolute;z-index:2;transform:translate(-50%,-50%);min-width:44px;min-height:44px;width:auto;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;box-shadow:none;font:700 12px var(--font-ko);white-space:nowrap}
 .t1-stage span {padding:4px 9px;border-radius:20px;border:1px solid var(--k);background:#1a1430f2;box-shadow:0 0 10px color-mix(in srgb,var(--k) 45%,transparent)}
 .t1-stage b {margin-left:3px;color:var(--mint)}
 .t1-me {position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#f6f1ff;color:#241a3f;font-weight:800;box-shadow:0 0 22px #cdb0ff;z-index:1}
@@ -89,14 +89,14 @@
 .wrap.app main.tabbed .pane-me.t1 .t1-relfoot .t1-chip {flex:1;padding:0 6px}
 .t1-focus {font-size:13px}
 .t1-relnums {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0}
-.t1-relnums span {display:flex;flex-direction:column;align-items:center;padding:3px;border-radius:10px;background:var(--card);font-size:11px;color:var(--sub)}
+.t1-relnums span {display:flex;flex-direction:column;align-items:center;padding:3px;border-radius:var(--panel-r);background:var(--card);font-size:12px;color:var(--sub)}
 .t1-relnums b {font:700 15px var(--font-time);color:var(--ink)}
-.wrap.app main.tabbed .pane-me.t1 .t1-photo {position:relative;display:block;width:100%;padding:0;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#261f3d center 30%/cover;box-shadow:none;text-align:left;color:#fff}
+.wrap.app main.tabbed .pane-me.t1 .t1-photo {position:relative;display:block;width:100%;padding:0;overflow:hidden;border-radius:var(--panel-r);border:1px solid var(--line);background:#261f3d center 30%/cover;box-shadow:none;text-align:left;color:#fff}
 .wrap.app main.tabbed .pane-me.t1 .t1-photo>span {position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:18px 10px 6px;background:linear-gradient(transparent,#0b0814ee);font-size:13px;font-weight:700;line-height:1.35}
-.wrap.app main.tabbed .pane-me.t1 .t1-photo>span small {color:var(--mint);font-size:11px}
+.wrap.app main.tabbed .pane-me.t1 .t1-photo>span small {color:var(--mint);font-size:12px}
 .wrap.app main.tabbed .pane-me.t1 .t1-photo.down>span small {color:var(--coral)}
 .t1-pair {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:14px}
-.t1-pairart {grid-row:1/3;border-radius:16px;background:#261f3d center/cover;display:flex;align-items:center;justify-content:center;gap:12px}
+.t1-pairart {grid-row:1/3;border-radius:var(--panel-r);background:#261f3d center/cover;display:flex;align-items:center;justify-content:center;gap:12px}
 .t1-pairart.face {background-position:center 32%}
 .t1-pair>.t1-scroll {grid-column:2}
 .wrap.app main.tabbed .pane-me.t1 .t1-pair>.t1-cta {grid-column:2;margin-top:6px}
@@ -104,8 +104,11 @@
 .t1-link>span:nth-child(2) {flex:1;display:flex;justify-content:center;background:linear-gradient(90deg,var(--a),var(--k,var(--b)),var(--b)) center/100% 4px no-repeat}
 .t1-link .t1-orb {--c:var(--a)}
 .t1-link .t1-orb:last-child {--c:var(--b)}
-.t1-bigstage {padding:4px 14px;border-radius:20px;background:#241c3d;border:1px solid var(--line);font-size:14px}
+.t1-bigstage {padding:4px 14px;border-radius:var(--panel-r);background:#241c3d;border:1px solid var(--line);font-size:14px}
 .t1-bigstage.solo {display:inline-block}
+.t1-pair .t1-tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:360px;margin:8px 0}
+.t1-pair .t1-tiles>div {display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 3px;border-radius:var(--panel-r);background:var(--card);font-size:12px;line-height:1.4;color:var(--sub)}
+.t1-pair .t1-tiles b {font-size:16px;color:var(--ink)}
 .t1-tags {display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .t1-oneline {margin:6px 0}
 .t1-causes {margin:0;padding-left:0;list-style:none}
@@ -163,7 +166,6 @@
   .wrap.app main.tabbed .pane-me.t1 .t1-name {background:#120e1fcc;border-radius:10px;padding:0 8px}
   .t1-rel {grid-template-columns:minmax(0,1fr) 150px;gap:6px}
   .wrap.app main.tabbed .pane-me.t1 .t1-stage[data-edge^="mgr:"] {display:none}
-  .wrap.app main.tabbed .pane-me.t1 .t1-stage {font-size:10px}
   .t1-stage span {padding:1px 6px}
   .wrap.app main.tabbed .pane-me.t1 .t1-node {transform:translate(-50%,-19px);min-height:52px}
   .t1-node .t1-orb {width:38px;height:38px}
@@ -291,7 +293,6 @@
 /* 개발자 서랍(시험용): TEAM은 위 상태 줄이 없어 오른쪽 단추를 가리므로 머리 줄 빈 곳으로 */
 /* 좁은 지도: 단계 이름 칩을 조금 작게 */
 @container (max-width:580px) {
-  .wrap.app main.tabbed .pane-me.t1 .t1-stage {font-size:10px}
   .t1-stage span {padding:1px 5px}
 }
 /* 끌어 옮긴 자리는 그대로(끌면 inline 값이 이김) */

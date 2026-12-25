@@ -154,7 +154,7 @@ dialog.ds-sheet:is(.dk-confirm, .dk-files)::backdrop { background: #0d0819c8; }
 .axs label.dk-filebtn { position: absolute; display: grid; place-content: center; border-radius: 16px; font-weight: 800; cursor: pointer; background: linear-gradient(100deg, #7142ca, #9a5cf0); box-shadow: 0 0 0 1.5px #bafffc; }
 .dk-filebtn input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .axs .dk-panel :is(.bk-paper, .nb-leaf, .bk-row)::before, .axs .dk-panel :is(.bk-paper, .nb-leaf)::after { display: none; }
-.wrap.app .st-move .st-saves { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: linear-gradient(100deg, #7142ca, #9a5cf0); box-shadow: 0 0 0 1.5px #bafffc; color: #fff; font-weight: 800; cursor: pointer; }
+.wrap.app .st-move .st-saves { min-height: 48px; padding: 0 20px; border: 0; border-radius: 0; background: var(--px-btn-main); box-shadow: none; color: #fff; font-weight: var(--px-w-strong); cursor: pointer; }
 .dk-react { display: contents; }
 .dk-react > * { position: absolute; box-sizing: border-box; margin: 0; }
 /* 낮은 화면: 닫기 + 갈피 6개를 화면 높이에 나눠 누를 자리를 지킴 */
