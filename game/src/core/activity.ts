@@ -142,6 +142,8 @@ export interface ActivityState {
   endings?: EndingPick[];
   lockerWeek?: string;
   boardWeek?: { week: string; n: number };
+  /** 첫 방송 「한 번 더 보기」를 띄운 날(한 번만). 옛 저장은 없음. */
+  lastLook?: number;
   /** DEC-219 첫 기사 사진(데뷔 쇼케이스 뒤 한 번) · post = PULSE 글 id */
   article?: { day: number; art: string; post: string };
 }

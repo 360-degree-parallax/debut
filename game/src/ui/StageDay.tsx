@@ -25,6 +25,7 @@ import { VnStage } from './VnStage';
 import { SKILL_LABEL } from '../core/labels';
 import { calOf, weekday as weekdayOf } from '../core/calendar';
 import { Article, Showcase } from './road/Showcase';
+import { LastLook } from './LastLook';
 import { sceneArt } from './scene-art';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -388,6 +389,7 @@ export function ShowOverlay({ s, run }: { s: GameState; run: Run }) {
   if (t.step === 'live') return <Stage s={s} t={t} label={showName(t.show)} next={() => run((x) => afterStage(x, R))} quick={t.kind === 'showcase' ? undefined : () => run((x) => afterStage(x, R, true))} />;
   if (t.step === 'pick') return <Pick s={s} run={run} />;
   if (t.step === 'cut') return <Cut s={s} t={t} run={run} />;
+  if (t.step === 'lookAsk' || t.step === 'lookReplay' || t.step === 'lookLater') return <LastLook t={t} step={t.step} run={run} />;
   const b = weekBoard(s, R);
   if (!b) return null;
   return <WeekBoard b={b} s={s} close={() => run(closeShow)} />;

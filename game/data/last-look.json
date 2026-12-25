@@ -1,0 +1,19 @@
+{
+  "_about": "첫 방송을 본 날 「한 번 더 보기」 화면(src/ui/LastLook.tsx). 칸 이름 「퇴사 예정일」은 finale.json date.title. art: 엔딩에 잡은 멤버별 그림. fx = 그림 속 얼굴 가운데의 가로 위치(0~1). next는 그 파일이 들어오면 저절로 씀.",
+  "_todo": "codex 검수(새 초안: empty · lines · again · later · home · replay · skip). 새 그림 ending-T02 · T03이 오면 nextFx를 얼굴 위치에 맞춤(지금은 가운데 가정). ③은 12주 이야기 끝 줄을 받으므로 그 줄을 고치면 함께 봄",
+  "empty": "비어 있음",
+  "lines": ["첫 방송은 봤다.", "이제 쓰면 된다."],
+  "again": "한 번 더 보기",
+  "replay": "다시 보기",
+  "skip": "누르면 바로 넘어가기",
+  "later": ["퇴사 예정일은", "한 번만 더 보고", "쓰기로 했다."],
+  "home": "집에 가기",
+  "replayMs": 3000,
+  "art": {
+    "T20": { "path": "activity-cards/A11.webp", "fx": 0.53 },
+    "T01": { "path": "activity-cards/C13.webp", "fx": 0.545 },
+    "T02": { "next": "art/story/ending-T02.webp", "nextFx": 0.5, "path": "activity-cards/A10.webp", "fx": 0.53 },
+    "T03": { "next": "art/story/ending-T03.webp", "nextFx": 0.5, "path": "activity-cards/C05.webp", "fx": 0.48 }
+  },
+  "fallback": { "path": "activity-cards/A09.webp", "fx": 0.5 }
+}
