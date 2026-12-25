@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 11일째 밤 단톡도 LINK 단톡방에서([DEC-355](06-decisions/decision-log.md)).
 2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)).
 2026-12-25 · Claude · HOME 하늘 · LINK · PULSE · POST를 점 무늬 없이 매끈하게, 답한 기사에서 바뀐 값 뺌([DEC-353](06-decisions/decision-log.md)).
