@@ -78,6 +78,9 @@ const scenes = {
   ], reveal: 2 },
 };
 
+/** 게임에 연결된 본편 CG(art/story/<키>.webp). 구매 화면의 CG 수 검사가 씀. */
+export const WEEKLY_STILL_KEYS = Object.keys(scenes);
+
 export function weeklyStill(s: GameState) {
   const o = s.opening;
   if (!s.firstWeek08?.free || o?.flow !== 'fixed4' || !o.t4) return;

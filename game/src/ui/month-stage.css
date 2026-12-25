@@ -36,12 +36,12 @@
 .mev-frame .mst-last button.mev-btn { bottom: 24px; }
 
 /* 작은 사진: 결과 · 성장 · 첫날과 오늘 */
-.mst-card { width: 132px; padding: 5px 5px 0; background: #f4effc; color: #4a3290; box-shadow: 0 8px 20px #0009; pointer-events: none; }
+.mst-card { text-shadow: none; width: 132px; padding: 5px 5px 0; background: #f4effc; color: #4a3290; box-shadow: 0 8px 20px #0009; pointer-events: none; }
 .mst-card > div { height: 72px; overflow: hidden; }
 .mst-card figcaption { padding: 3px 2px 5px; line-height: 1.25; }
 .mst-card :is(b, time) { display: block; font-size: 13px; }
 .mst-card b { font-weight: var(--px-w-strong); }
-.mst-still { position: absolute; z-index: 7; left: 24px; top: 104px; rotate: -3deg; pointer-events: none; }
+.mst-still { position: absolute; z-index: 7; right: 20px; bottom: 18px; rotate: 3deg; pointer-events: none; }
 .mst-kept { position: absolute; z-index: 4; display: flex; gap: 12px; }
 .mst-kept.is-one { left: calc(38% - 20px); bottom: 74px; flex-direction: column; }
 .mst-kept.is-one:has(> :nth-child(3)) .mst-card > div { height: 40px; }
@@ -55,6 +55,6 @@
 .is-small .mst-preview p { font-size: 18px; }
 .is-small .mst-card { width: 104px; }
 .is-small .mst-card > div { height: 56px; }
-.is-small .mst-still { left: 12px; top: 72px; }
+.is-small .mst-still { right: 14px; bottom: 14px; }
 .mst-still .mst-card > div { height: 57px; }
 .is-small .mst-still .mst-card > div { height: 44px; }

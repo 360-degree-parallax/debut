@@ -1,5 +1,4 @@
 // LINK 첫 화면(DEC-198): 멤버 네 명 얼굴이 곧 대화 목록. 오른쪽 줄에 사진첩 · 단체방 · 업무 연락.
-import { memberImg } from './member-art';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import TEXT from '../../data/invite-talk.json';
@@ -7,8 +6,8 @@ import type { Activity } from '../core/weekend';
 import { INVITE_ROOM, meetingArt } from './InviteTalk';
 import type { GameState } from '../core/model';
 import { portraitUrl } from './Face';
-import { faceArt, placeStyle } from './LinkSide';
-import { PixelIcon, PxFace } from './pixel';
+import { bigPhoto, GroupPhoto, placeStyle } from './LinkSide';
+import { PixelIcon } from './pixel';
 import { linkLists, unreadLinkMessages, type RoomItem } from './link-rooms';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
@@ -47,7 +46,7 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
           return (
             <li key={m.id} style={{ '--mc': memberColor(m.id)?.bg ?? '#cdbfe6', '--lk-name': NAME_INK[m.id] ?? '#fff', ...placeStyle(m.id) } as Record<string, string>}>
               <button type="button" class={'chat-room lkx-facecard' + (n ? ' has-new' : '')} data-room={m.id} disabled={!r} onClick={() => open(m.id)}>
-                <img {...memberImg(portraitUrl(faceArt(m.id)), 'big', { aspect: 0.47, screen: 'link' })} alt="" decoding="async" />
+                <img {...bigPhoto(m.id, 'big', 0.47)} alt="" decoding="async" />
                 <span class="lkx-facetext">
                   <b>{m.name.slice(1)}{badge(n)}</b>
                   {r && <span class="chat-prev">{r.preview}</span>}
@@ -86,7 +85,7 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
           {groupLock}
           {others.map((r) => <li key={r.id}>
             <button type="button" class={'chat-room lkx-row' + (count(r) ? ' has-new' : '')} data-room={r.id} onClick={() => open(r.id)}>
-              {r.kind === 'group' ? <span class="lkx-grid4" aria-hidden="true">{s.members.slice(0, 4).map((m) => <PxFace key={m.id} id={m.id} />)}</span>
+              {r.kind === 'group' ? <GroupPhoto small ids={s.members.map((m) => m.id)} />
                 : <Pfp link who={r.id} photo={r.photo} kind={r.kind} name={r.name} />}
               <span class="chat-meta"><span class="chat-name">{r.name}</span><span class="chat-prev">{r.preview || ' '}</span></span>
               {badge(count(r))}

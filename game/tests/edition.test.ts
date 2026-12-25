@@ -41,28 +41,28 @@ async function ui(search = '') {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('유료판 규칙', () => {
-  it('값: 무료 구간 끝 = 첫 월말 평가 날, 정가 12,800 · 출시 9,800', () => {
+  it('값: 무료 구간 끝 = 둘째 월말 평가 날(DEC-359), 정가 12,800 · 출시 9,800', () => {
     expect(rel.mode).toBe('paid');
-    expect(rel.freeThroughDay).toBe(R.opening.checkpoints[0]!.day);
+    expect(rel.freeThroughDay).toBe(R.opening.checkpoints[1]!.day);
     expect(rel.price).toBe(12800);
     expect(salePrice(rel)).toBe(9800);
     expect(salePrice({ ...rel, launchActive: false })).toBe(12800);
   });
-  it('무료 4주 · 전체 108주(가안), 이어 할 주차는 저장에서', () => {
-    expect(freeWeeks(rel)).toBe(4);
+  it('무료 8주 · 전체 108주(가안), 이어 할 주차는 저장에서', () => {
+    expect(freeWeeks(rel)).toBe(8);
     expect(rel.totalWeeks).toBe(108);
-    expect(resumeWeek({ day: 27, phase: 'night' })).toBe(5);
-    expect(resumeWeek({ day: 28, phase: 'morning' })).toBe(5);
+    expect(resumeWeek({ day: 55, phase: 'night' })).toBe(9);
+    expect(resumeWeek({ day: 56, phase: 'morning' })).toBe(9);
     expect(resumeWeek({ day: 9, phase: 'morning' })).toBe(2);
   });
-  it('day 27은 무료, day 28부터 구매 필요, 산 계정은 통과', () => {
+  it('day 55는 무료, day 56부터 구매 필요, 산 계정은 통과', () => {
     const w = newWallet();
-    expect(needsPurchase(27, w, rel)).toBe(false);
-    expect(needsPurchase(28, w, rel)).toBe(true);
+    expect(needsPurchase(55, w, rel)).toBe(false);
+    expect(needsPurchase(56, w, rel)).toBe(true);
     expect(needsPurchase(100, w, rel)).toBe(true);
     expect(owned(full())).toBe(true);
-    expect(needsPurchase(28, full(), rel)).toBe(false);
-    expect(needsPurchase(28, w, free)).toBe(false);
+    expect(needsPurchase(56, full(), rel)).toBe(false);
+    expect(needsPurchase(56, w, free)).toBe(false);
   });
   it('배속: 유료판은 누구나, 무료판은 영구 해금만', () => {
     expect(canChooseSpeed(newWallet(), rel, R.wallet)).toBe(true);
@@ -85,44 +85,44 @@ describe('유료판 규칙', () => {
 describe('유료판 화면 저장', () => {
   it('무료 구간은 막지 않고, 뒤 다음 날만 막음. 시험판 이어 하기 뒤에는 통과', async () => {
     const { edition, wallet } = await ui();
-    for (const day of [7, 14, 21, 27]) expect(edition.tryStartDay(day)).toBe(true);
+    for (const day of [7, 21, 28, 55]) expect(edition.tryStartDay(day)).toBe(true);
     expect(edition.isBlocked()).toBe(false);
-    expect(edition.tryStartDay(28)).toBe(false);
+    expect(edition.tryStartDay(56)).toBe(false);
     expect(edition.isBlocked()).toBe(true);
     edition.closeBlocked();
     expect(edition.isBlocked()).toBe(false);
-    expect(edition.tryStartDay(28)).toBe(false); // 나중에 → 다시 시작하면 다시 막힘
+    expect(edition.tryStartDay(56)).toBe(false); // 나중에 → 다시 시작하면 다시 막힘
     edition.grantTrial();
     expect(wallet.getWallet().unlocks).toContain(FULL_EDITION);
-    expect(edition.tryStartDay(28)).toBe(true);
+    expect(edition.tryStartDay(56)).toBe(true);
     expect(edition.tryStartDay(200)).toBe(true);
   });
-  it('첫 월말 평가를 닫은 직후 안 산 계정에는 구매 화면을 먼저 보여 줌', async () => {
+  it('무료 마지막 날의 월말 평가를 닫은 직후 안 산 계정에는 구매 화면을 먼저 보여 줌', async () => {
     const { edition } = await ui();
     edition.offerPurchase();
     expect(edition.isBlocked()).toBe(true);
   });
   it('이미 경계를 넘은 저장: 그날 업무는 진행되고 다음 날에서 멈춤. 저장은 그대로', async () => {
     const { edition } = await ui();
-    const pending = planned(28);
+    const pending = planned(56);
     expect(act.week.run(pending, (d) => edition.tryStartDay(d)).stop).toBe('choice');
     expect(edition.isBlocked()).toBe(false);
-    const s = planned(28, 2); // Use an uninterrupted day so the run reaches the purchase check.
+    const s = planned(56, 2); // Use an uninterrupted day so the run reaches the purchase check.
     act.week.run(s, (d) => edition.tryStartDay(d));
-    expect(s.day).toBe(28);
+    expect(s.day).toBe(56);
     expect(edition.isBlocked()).toBe(true);
-    expect(deserialize(serialize(s)).day).toBe(28);
+    expect(deserialize(serialize(s)).day).toBe(56);
   });
   it('무료판(free)은 구매 경계가 없음', async () => {
     const { edition } = await ui('?edition=free');
     expect(edition.paidMode()).toBe(false);
-    expect(edition.tryStartDay(28)).toBe(true);
+    expect(edition.tryStartDay(56)).toBe(true);
     expect(edition.isBlocked()).toBe(false);
   });
   it('자동 검사 브라우저는 안 막고, ?editiongate를 붙이면 막음', async () => {
     vi.stubGlobal('navigator', { webdriver: true });
-    expect((await ui()).edition.purchaseNeeded(28)).toBe(false);
-    expect((await ui('?editiongate')).edition.purchaseNeeded(28)).toBe(true);
+    expect((await ui()).edition.purchaseNeeded(56)).toBe(false);
+    expect((await ui('?editiongate')).edition.purchaseNeeded(56)).toBe(true);
   });
   it('공개 주소의 배포 빌드에서는 개발용 주소 값을 무시', async () => {
     vi.resetModules();

@@ -3,6 +3,7 @@ import {it,expect} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
 import {buildMonthReport} from '../src/core/notebook';
 import {serialize,deserialize} from '../src/core/save';
+import weekly from '../data/weekly-scripts.json';
 import {finalChapter,finishChapter} from '../src/ui/FinalChapter';
 import {weeklyStill} from '../src/ui/WeeklyStill';
 import {tutScene,tutView} from '../src/core/tutscene';
@@ -18,7 +19,7 @@ function game(day:number){
 function evaluation(day:number,pass:boolean){
  return {day,seen:true,debut:true,pass} as NonNullable<NonNullable<ReturnType<typeof game>['opening']>['evals']>[number];
 }
-it('정산이 닫혀야 두 사진과 예고가 한 번만 나오고 5주차 저장은 건드리지 않는다',()=>{
+it('정산이 닫혀야 4주차 두 사진이 한 번 나오고, 예고는 무료 마지막 날(8주차)에 한 번만 나온다',()=>{
  const s=game(27);
  buildMonthReport(s,R,[]);
  expect(finalChapter(s)).toBeUndefined();
@@ -37,7 +38,16 @@ it('정산이 닫혀야 두 사진과 예고가 한 번만 나오고 5주차 저
  expect(finalChapter(copy)?.step).toBe(13);
  finishChapter(copy,'month');
  expect(copy.chat?.threads.find(t=>t.id==='intro:month.photos')?.lines.some(l=>l.text.includes('댓글 달리나요'))).toBe(true);
+ expect(finalChapter(copy)).toBeUndefined();
+ copy.day=R.release.freeThroughDay;
+ buildMonthReport(copy,R,[]);
+ expect(finalChapter(copy)).toBeUndefined();
+ act.closeNotebook(copy);
  expect(finalChapter(copy)?.key).toBe('preview');
+ // 예고 두 줄은 9주차 확정 원고 그대로
+ const after=weekly.w09.after.map(x=>typeof x==='string'?x:'');
+ expect(finalChapter(copy)!.lines.map(l=>l.text)).toEqual(['“'+after[3]!.slice(2)+'”',after[4]]);
+ expect(finalChapter(copy)!.title).toContain(weekly.w09.title);
  finishChapter(copy,'preview');
  expect(finalChapter(copy)).toBeUndefined();
  s.day=28;expect(finalChapter(s)).toBeUndefined();

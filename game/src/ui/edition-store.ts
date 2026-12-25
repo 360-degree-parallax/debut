@@ -38,10 +38,7 @@ const subs = new Set<() => void>();
 const emit = () => subs.forEach((fn) => fn());
 export const isBlocked = (): boolean => blocked;
 export const openBlocked = (): void => { blocked = true; emit(); };
-/** 무료 마지막 날의 예고에서 바로 온 구매 화면인지(DEC-307: 5주차 그림을 맨 앞에). 닫으면 잊음 */
-let preview = false;
-export const fromPreview = (): boolean => preview;
-export const closeBlocked = (): void => { blocked = preview = false; emit(); };
+export const closeBlocked = (): void => { blocked = false; emit(); };
 export const onBlocked = (fn: () => void): (() => void) => { subs.add(fn); return () => { subs.delete(fn); }; };
 /** nextDay를 시작해도 되는가. 무료 구간 뒤 안 산 계정이면 구매 화면을 열고 false. */
 export function tryStartDay(nextDay: number): boolean {
@@ -49,5 +46,5 @@ export function tryStartDay(nextDay: number): boolean {
   openBlocked();
   return false;
 }
-/** 첫 월말 평가와 정산을 닫은 직후: 다음 날이 막힐 계정에 구매 화면을 먼저 보여 줌(나중에 = 그날은 그대로 진행). */
-export const offerPurchase = (): void => { if (paidMode() && purchaseNeeded(release().freeThroughDay + 1)) { preview = true; openBlocked(); } };
+/** 무료 마지막 날의 월말 평가와 정산을 닫은 직후: 다음 날이 막힐 계정에 구매 화면을 먼저 보여 줌(나중에 = 그날은 그대로 진행). */
+export const offerPurchase = (): void => { if (paidMode() && purchaseNeeded(release().freeThroughDay + 1)) openBlocked(); };
