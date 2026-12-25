@@ -7,7 +7,7 @@ import {draft,participants} from '../core/studio';
 import {lights} from '../core/day-flow';
 import {FOCI,FOCUS_LABEL,type Focus} from '../core/week-blocks';
 import {dayDetail,roomsOf,rowLabel,setLesson,setPair,setSolo,setWay,soloRows,visitRooms,type HalfDetail,type Room} from '../core/morning-detail';
-import {PAIR_TEXT,pairMorning,setPairWay} from '../core/pair-practice';
+import {PAIR_TEXT,memoOf,pairMorning,setPairWay} from '../core/pair-practice';
 import {pairKey} from '../core/model';
 import {timetable,type Half} from '../core/week-grid';
 import {MemberScreen,standing,type Standing} from './member-art';
@@ -142,10 +142,11 @@ function Rooms({s,run,rooms,visit,start,set,error,line,talk}:{s:GameState;run:Ru
   return <MemberScreen.Provider value="home"><section class={'arc md md-rooms'+(visit?' is-visit':'')} data-morning="rooms">
     <div class="arc-canvas">
       {rooms.map((r,i)=>{
+        const memo=r.ids.map(id=>memoOf(s,id,r.focus,draft(s,R))).find(Boolean); // 지난주에 짚어 준 곳
         const inner=<>
           <i class="md-bg" style={{backgroundImage:cssUrl(PLACE[places[i]!])}}/>
           <span class="md-men" aria-hidden="true"><People list={busts(r.ids)} w={half} h={H} spots={[{x:145,head:118,face:104},{x:345,head:112,face:104}]}/></span>
-          <span class="md-name"><small>{T.room[places[i]!]}</small><b>{name(r)}</b></span></>;
+          <span class="md-name"><small>{T.room[places[i]!]}{memo&&<i data-memo> · {memo}</i>}</small><b>{name(r)}</b></span></>;
         return <div key={r.ids.join()} class="md-room" data-room={i} style={{left:px(half*i),width:px(half)}}>
           {visit?<button type="button" class="md-visit" data-visit={i} aria-label={`${T.room[places[i]!]} ${name(r)} · ${T.start}`} onClick={()=>start(i)}>{inner}</button>:<div class="md-visit">{inner}</div>}
           {own&&own.key===pairKey(...r.ids)&&<div class="md-way" role="radiogroup" aria-label={P.label}>{(['own','check'] as const).map(h=>

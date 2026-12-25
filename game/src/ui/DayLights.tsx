@@ -108,7 +108,7 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,preset,want,h
         </section>})}
       {mode===0&&s.members.map(m=><section key={m.id} class="wl-panel wl-one" aria-label={m.name}>
         <p><Face id={m.id}/><b>{m.name.slice(1)}</b></p>
-        <small>{gainOf(m.id)}</small>{act==='practice'&&memoOf(s,m.id,focus[m.id]!,w)&&<i class="wl-memo" data-memo>{memoOf(s,m.id,focus[m.id]!,w)}</i>}
+        <small>{gainOf(m.id)}</small>
       </section>)}
       {mode===2&&<section class="wl-panel wl-team">{variants}
         {!r.error&&<p><span class="wl-four">{s.members.map(m=><Face key={m.id} id={m.id}/>)}</span><b>{UI.team}</b><em class={teamwork?'is-team':''}>{teamwork?UI.teamwork:effectOf(s,R,job).gain}</em></p>}</section>}

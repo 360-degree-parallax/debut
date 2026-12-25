@@ -24,18 +24,19 @@ try {
     const { act, newStoryGame, R } = await import('/src/game.ts');
     const { serialize } = await import('/src/core/save.ts');
     const { ensureHand } = await import('/src/core/hand.ts');
-    const { draft } = await import('/src/core/studio.ts');
+    const { draft, pendingCheckIn, answerCheckIn } = await import('/src/core/studio.ts');
     const { tutPick } = await import('/src/core/tutscene.ts');
     const { needsChoice } = await import('/src/core/week-auto.ts');
     const { assignBlock } = await import('/src/core/week-blocks.ts');
     const { confirmWeek } = await import('/src/core/week-plan.ts');
     const { confirmMorning, visitRooms } = await import('/src/core/morning-detail.ts');
     const { prepareMissions, chooseMission } = await import('/src/core/mission-flow.ts');
-    const { pairMonday, pairLine, pairNight, pairMorning, choosePair } = await import('/src/core/pair-practice.ts');
+    const { pairMonday, pairLine, pairNight, pairMorning, choosePair, setPairWay } = await import('/src/core/pair-practice.ts');
     const quiet = (s) => {
       s.incidents = s.incidents.filter((i) => i.status !== 'open');
       for (let i = 0; i < 40; i++) { const t = tutPick(s, R, s.phase === 'night' ? 'night' : 'morning'); if (!t) break; act.tut.done(s, t.id); }
       if (needsChoice(s, R) === 'morning' || s.chat?.call) act.chat.decline(s);
+      if (pendingCheckIn(s)) answerCheckIn(s, R, false); // 하루 중간에 멈춰 묻는 일은 넘기기
     };
     const mission = (s) => { prepareMissions(s, R); if (s.studio?.mission?.slate) { chooseMission(s, s.studio.mission.slate.ids[0], R); s.studio.mission.intro = null; } };
     const s = newStoryGame(3), out = {};
@@ -55,12 +56,25 @@ try {
     if (!confirmWeek(s, draft(s, R), R, { daily: true })) throw new Error('확정 안 됨');
     if (!pairMorning(s, R)) throw new Error('아침 고르기가 안 열림');
     out.morning = serialize(s);
-    const rooms = visitRooms(s, draft(s, R), R), at = rooms.findIndex((r) => r.ids.includes('T01'));
-    if (confirmMorning(s, R, at)) throw new Error('방에 못 감');
-    for (let i = 0; i < 10 && s.phase !== 'night'; i++) { quiet(s); act.week.run(s, () => true, { morning: true }); }
-    quiet(s); pairNight(s, R);
+    // 짚어 준 판의 다음 주: 준희의 메모가 종목 옆에 붙음
+    const finish = (s, how) => {
+      if (setPairWay(s, R, how)) throw new Error('아침 고르기 실패');
+      const rooms = visitRooms(s, draft(s, R), R), at = rooms.findIndex((r) => r.ids.includes('T01'));
+      if (confirmMorning(s, R, at)) throw new Error('방에 못 감');
+      for (let i = 0; i < 10 && s.phase !== 'night'; i++) { quiet(s); act.week.run(s, () => true, { morning: true }); }
+      quiet(s); pairNight(s, R);
+    };
+    const nextWeek = (s) => { s.day = 42; s.phase = 'morning'; s.studio = null; s.hand = null; s.minute = R.dayStartMinute; ensureHand(s, R); mission(s); quiet(s); pairMonday(s, R); };
+    const c = structuredClone(s);
+    finish(c, 'check'); nextWeek(c);
+    if (c.memberPractice.pairs.memo?.who !== 'T20') throw new Error('메모가 안 이어짐');
+    const { planWith } = await import('/src/core/duo-practice.ts');
+    c.studio = assignBlock(c, draft(c, R), R, 0, 'duo', undefined, planWith(c, R, 'T20', 'dance', 'T03')).next;
+    if (!confirmWeek(c, draft(c, R), R, { daily: true })) throw new Error('다음 주 확정 안 됨');
+    out.memo = serialize(c);
+    finish(s, 'own');
     out.night = serialize(s);
-    s.day = 42; s.phase = 'morning'; s.studio = null; s.minute = R.dayStartMinute; mission(s); quiet(s); pairMonday(s, R);
+    nextWeek(s);
     if (pairLine(s, draft(s, R), R)?.kind !== 'load') throw new Error('불러오기 줄이 안 열림');
     out.load = serialize(s);
     return out;
@@ -160,6 +174,16 @@ try {
       assert.match(await line.innerText(), /승재 · 준희 댄스 넣기/, at);
       await shot('6-다음주');
       assert.deepEqual(await measure(g, '.mp-line', STRIP), [], at);
+      await end();
+    }
+    { // 짚어 준 곳은 다음 주 아침, 그 멤버가 같은 종목을 하는 방에
+      const { g, shot, end } = await open(saves.memo);
+      const memo = g.locator('[data-morning=rooms] [data-memo]');
+      await memo.first().waitFor();
+      assert.deepEqual(await memo.allInnerTexts(), ['· 두 번째 발 바꾸기'], at);
+      await shot('7-메모');
+      const cut = await memo.first().evaluate((e) => { const r = e.getBoundingClientRect(), p = e.closest('.md-room').getBoundingClientRect(), n = e.closest('.md-name').querySelector('b').getBoundingClientRect(); return r.right > p.right || r.bottom > n.top + 3; });
+      assert.equal(cut, false, at + ' 메모가 잘리거나 이름과 겹침');
       await end();
     }
     console.log(at, '월요일 제안 · 아침 두 단추 · 밤 장면 · 다음 주 불러오기 통과');
