@@ -1718,12 +1718,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await clockPause(page); // 방 안 ＋ 확인까지 시계를 멈춤(시간이 흘러 답할 톡 · 사건이 새로 생기지 않게)
   await openLink(page, '.chat-room[data-room^="T"]');
   // 멤버 1:1 방만 고름(＋ 먼저 보내기는 단톡 · 대표 · 졸업 방에 없음). 목록 맨 위 방은 시간 · 안 읽음에 따라 바뀜(새 연락 묶음은 미리보기라 제외)
-  // 더 답이 오지 않는 방(먼저 연락하기 · 답장이 없음)은 건너뜀
+  // 더 답이 오지 않는 방만 건너뜀. 안 읽은 말이 한 줄씩 나오는 동안에는 「먼저 연락하기」가 잠깐 꺼져 있으므로(DEC-354) 그 단추가 아니라 방의 안내 한 줄로 가린다
   const tRooms = await page.locator('.chat-room[data-room^="T"]:not([disabled])').count();
   for (let i = 0; i < tRooms; i++) {
     await page.locator('.chat-room[data-room^="T"]:not([disabled])').nth(i).click();
     await page.waitForTimeout(120);
-    if (await page.locator('[data-lk-first]:enabled, .chat-opts:not(.chat-first) .chat-opt').count() || i === tRooms - 1) break;
+    if (!(await page.locator('.chat-note', { hasText: '더 답이 오지 않는다' }).count()) || i === tRooms - 1) break;
     await chatBack(page);
   }
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
@@ -2030,6 +2030,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
         if (await page.locator('.lkx .lkx-answer-row button').count() !== 2) errs.push('급한 일(DEC-227): 답이 두 개가 아님');
         await rec('급한 일 LINK 방(답 고르기)');
         await page.locator('.lkx .lkx-answer-row button').first().click();
+        // 답장도 한 줄씩 옴: 일정 한 줄이 나올 때까지 대화를 눌러 넘김
+        for (let i = 0; i < 20 && !(await page.locator('.lkx .chat-note').count()); i++) {
+          await page.locator('.chat-log[data-step=manual]').first().click({ position: { x: 40, y: 40 }, timeout: 500 }).catch(() => {});
+          await page.waitForTimeout(300);
+        }
         await need('.lkx .chat-note', '답한 뒤 일정 한 줄이 없음');
         await rec('급한 일 LINK 방(답한 뒤)');
       }
