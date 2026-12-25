@@ -66,6 +66,8 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const go=<button class="wkr-go" onClick={()=>{play('tap');leave()}}>{toSunday?'일요일로':'월요일로'}</button>;
   const person=a?.tab===2;
   const bg=practice?'scene/portrait/practice-small.webp':sunday||!a?'weekend/room.webp':person?'weekend/meeting-'+a.image+'.webp':a.tab===1?'activity-cards/'+STUDY_ART[a.id]+'.webp':null;
+  // 사람이 그려진 그림(사람을 만남 · 배우기 카드)은 통째로, 나머지 장소는 화면을 채움(DEC-348)
+  const picture=!practice&&!sunday&&!!a&&a.tab>0?bg:null;
   const scenery=!practice&&!sunday&&a?.tab===0?<div class="wk-scenery"><i style={{backgroundImage:cssUrl('weekend/places.webp'),backgroundPosition:PLACE[a.image!]!}}/></div>:undefined;
   // 점심 투표(단체 LINK, 안 해도 넘어감)와 일요일 정기권은 LINK 알림으로
   const lunch=!sunday&&saturdayMorning(s)&&!lunchThread(s)?.chosen.length;
@@ -114,7 +116,7 @@ export function WeekendRoom({s,run,openRoom}:{s:GameState;run:Run;openRoom?:(roo
   const kind=sunday?'sunday':practice?'practice':drill?'choose':'event';
   const title=(sunday?'일요일':'토요일')+(practice?' | 보충 연습':a&&!sunday?' | '+a.name:'');
   return <VnStage key={s.day+kind} state={s} label={title} chapter={title} class={'wk-vn'+(person&&!sunday&&!practice?' wk-person':'')}
-    bg={bg} scenery={scenery} banner={banner} cast={[]} lines={lines} choices={choices}
+    bg={picture?null:bg} picture={picture} scenery={scenery} banner={banner} cast={[]} lines={lines} choices={choices}
     // 이미 다녀온 일을 다시 열면 마지막 줄부터
     initialStep={done?lines.length-1:0} initialSeen={done?lines.length-1:0}
     attrs={{'data-weekend':kind,'data-pick':now.pick}}/>;
