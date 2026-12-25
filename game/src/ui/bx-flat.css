@@ -1,12 +1,10 @@
-/* 마지막 BX 정리: 회의 창 · 회사 제안 · 전화 · 확인 시트 · 선물 반응의 둥근 테두리와 알약을 네모 띠 + 밑줄로 (값은 px-btn.css).
+/* 마지막 BX 정리: 회의 창 · 회사 제안 · 전화 · 확인 시트의 둥근 테두리와 알약을 네모 띠 + 밑줄로 (값은 px-btn.css).
    모양만 바꿈 — 크기 · 배치는 그대로라 테두리는 폭을 두고 색만 지움. PULSE는 pulse/pulse-px.css에서 고침. */
 
-/* 데뷔곡 첫 결산 창과 답 칸(어두운 창). 이름 투표 창은 밝은 종이라 창은 두고 답 칸만 고침 */
-.wrap.app .modal.meeting-scene .ms-card.modal-card:not(:has(.nm-log)){border-color:transparent;border-radius:0;box-shadow:none;background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat,linear-gradient(180deg,#140d28d9,#140d28f7 24px)}
+/* 데뷔곡 첫 결산 창과 답 칸(어두운 창). */
+.wrap.app .modal.meeting-scene .ms-card.modal-card{border-color:transparent;border-radius:0;box-shadow:none;background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat,linear-gradient(180deg,#140d28d9,#140d28f7 24px)}
 .wrap.app .modal.meeting-scene .ms-card.modal-card .song-opt:not(.rd-card){border-color:transparent;border-radius:0;box-shadow:none;background:var(--px-opt-bg);background-origin:border-box}
 .wrap.app .modal.meeting-scene .ms-card.modal-card .song-opt.on:not(.rd-card){border-color:transparent;background:var(--px-opt-on);background-origin:border-box}
-.wrap.app .modal.meeting-scene .ms-card.modal-card .nm-cand{border-color:transparent;border-radius:0;box-shadow:none;background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat,linear-gradient(90deg,#a673ff2e,#a673ff00);background-origin:border-box}
-.wrap.app .modal.meeting-scene .ms-card.modal-card .nm-cand:is(:active,:focus-visible){background:var(--px-line) left bottom/100% 2px no-repeat,linear-gradient(90deg,#a673ff66,#a673ff14);background-origin:border-box}
 
 /* 콘셉트 회의 수정 입력 칸 */
 .wrap.app .ab-editor :is(input:not([type=range]),select){border-color:transparent;border-radius:0;box-shadow:none;background:var(--px-opt-bg);background-origin:border-box;color:#fff}
@@ -36,12 +34,7 @@
 .wrap.app .hm-confirm-acts button.btn-primary{border-color:transparent!important;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-main)!important;background-origin:border-box!important;color:#fff!important;font-weight:var(--px-w-strong)}
 .wrap.app .hm-confirm-acts button.btn-secondary{border-color:transparent!important;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-art)!important;background-origin:border-box!important;color:#fff!important}
 
-/* 선물 반응 「새로 알게 됐어요」 */
-.wrap.app .dk-learn,.dk-react>.dk-learn{border-radius:0;box-shadow:none;background:var(--px-opt-bg)}
 
 /* 직접 일정 잡기의 국면 표시 */
 .wrap.app .act-line>.act-phase.act-phase{border-color:transparent!important;border-radius:0!important;background:linear-gradient(90deg,#8a50f08c,#8a50f000)!important}
 
-/* 이름 투표의 직접 쓰기 칸(밝은 창) */
-.wrap.app .modal.meeting-scene .ms-card.modal-card .nm-row :is(input,button){border-color:transparent;border-radius:0;box-shadow:none;background:linear-gradient(#8570c4,#8570c4) left bottom/100% 1px no-repeat,linear-gradient(0deg,#a673ff2e,#a673ff0a);background-origin:border-box}
-.wrap.app .modal.meeting-scene .ms-card.modal-card .nm-row input:focus-visible{background:var(--px-line) left bottom/100% 2px no-repeat,linear-gradient(0deg,#a673ff4d,#a673ff0a);background-origin:border-box;outline:0}
