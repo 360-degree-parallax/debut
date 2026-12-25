@@ -219,6 +219,7 @@
 | ⬜ | `art/story/pair-02-20.webp` | 진태건 · 안준희 | 파일 이름 |
 | ⬜ | `art/story/pair-03-20.webp` | 남도하 · 안준희 | 파일 이름 |
 | ⬜ | `art/story/settle-T01.webp` | 표승재 | 파일 이름 |
+| ⬜ | `art/story/exit-stay-T02.webp` | 진태건 | 파일 이름 |
 | ⬜ | `art/story/settle-T02.webp` | 진태건 | 파일 이름 |
 | ⬜ | `art/story/settle-T03.webp` | 남도하 | 파일 이름 |
 | ⬜ | `art/story/settle-T20.webp` | 안준희 | 파일 이름 |
@@ -370,7 +371,6 @@
 | ⬜ | `art/pulse/personal/T26-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T27-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T32-1.webp` | 진태건 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/T42-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T46-1.webp` | 진태건 · 남도하 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T47-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T50-1.webp` | 진태건 · 남도하 | data/personal-pulse.json |

@@ -164,8 +164,9 @@ try {
         assert.equal(await p.locator('.fb-one').getAttribute('data-member'),member);
       }
       // 연타: 한 칸만
-      await p.locator('.fb-one').click({position:{x:300,y:200}});
-      await p.mouse.click(300,200);await p.mouse.click(300,200);
+      await p.evaluate(()=>{const tap=()=>document.elementFromPoint(300,200)?.click();const t0=performance.now();tap();tap();
+        return new Promise(r=>{const again=()=>{if(performance.now()-t0<200)tap();r(null)};setTimeout(again,60)})});
+      // 나머지 연타는 화면 안에서 바로 누름: 기계가 바쁘면 바깥에서 보내는 누름이 잠금 시간(250ms)보다 늦어져 연타가 아니게 됨
       await p.waitForTimeout(500);
       assert.equal((await saved()).fridayBye.at,i+1,'연타는 한 칸');
     }

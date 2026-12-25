@@ -12,7 +12,7 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
   const url=new URL('?dev&layoutProbe&freeze&seed=12345&editiongate',server.resolvedUrls.local[0]).href;
-  async function open(store,motion='reduce',pass,withEval=false){
+  async function open(store,motion='reduce',pass,withEval=false,weekend=false){
     const p=await browser.newPage({viewport:{width:844,height:390},reducedMotion:motion});
     p.setDefaultTimeout(10000);
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -25,7 +25,7 @@ try{
     },store);
     await p.goto(url,{timeout:60000});
     await p.locator('.start-photo').waitFor({timeout:60000});
-    await p.evaluate(async({pass,withEval})=>{
+    await p.evaluate(async({pass,withEval,weekend})=>{
       localStorage.clear();
       const {act,newStoryGame,enterMain,R}=await import('/src/game.ts');
       const {serialize}=await import('/src/core/save.ts');
@@ -43,10 +43,15 @@ try{
         openingNight(s,R,TEST_FIXTURE);
         if(!openEval(s)?.month)throw new Error('첫 월말 평가 화면 기록 없음');
       }
+      // 토요일에 사람을 만난 주말의 일요일: 주말 장면이 열린 채 정산이 뜸
+      if(weekend){
+        s.phase='morning';s.minute=480;
+        s.weekendRoom={turn:0,visits:{'meet-2':1},items:[],now:{week:3,pick:'meet-2',stage:'night',story:'intro',answer:0,gain:{skill:'coord',by:.6}}};
+      }
       // 첫 월말 평가의 공개 결과(통과 / 미통과) 문장 확인용
       if(pass!==undefined)s.opening.evals=[{step:0,day:27,debut:false,seen:true,pass,avg:pass?40:20,target:30}];
       localStorage.setItem('debut-save',serialize(s));
-    },{pass,withEval});
+    },{pass,withEval,weekend});
     await p.goto(url,{timeout:60000});
     await p.addStyleTag({content:'.devdock{display:none!important}'});
     return {p,errors};
@@ -123,6 +128,15 @@ try{
     await p.reload();
     assert.equal(await p.evaluate(async()=>(await import('/src/ui/edition-store.ts')).tryStartDay(28)),true);
     console.log('막힘 → 시험판 → 새로고침 뒤 소유 OK');
+    await p.close();
+  }
+  {
+    // 월말 정산이 토요일 만남 장면(전체 화면)보다 위에 떠야 눌러서 넘어감
+    const {p,errors}=await open(false,'reduce',undefined,false,true);
+    await p.locator('.wk-vn.wk-person').waitFor({state:'attached'});
+    await closeReport(p);
+    assert.deepEqual(errors,[]);
+    console.log('토요일 만남이 있던 주말의 월말 정산 OK');
     await p.close();
   }
   {
@@ -268,7 +282,12 @@ try{
       await p.waitForTimeout(400); // 화면 바뀐 직후 300ms는 입력을 받지 않음
       await p.locator('.mev-day.is-now').click();
       await p.waitForTimeout(400);
-      await p.locator('.mev-card').first().click();
+      // DEC-343 첫 평가: 순서를 골라야 시작할 수 있고, 시작 전에는 몇 번이든 바꿈
+      assert.equal(await p.locator('.mst-go').isDisabled(),true,'순서를 고르기 전에는 시작 단추가 잠겨야 함');
+      await p.locator('.mst-face').last().click();
+      await p.locator('.mst-face').first().click();
+      assert.equal(await p.locator('.mst-face[aria-pressed=true]').count(),1);
+      await p.locator('.mst-go').click();
       await p.waitForTimeout(400);
       await p.locator('.mev-frame button.is-skip').click();
       await p.waitForTimeout(400);

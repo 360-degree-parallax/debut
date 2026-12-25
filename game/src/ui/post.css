@@ -1,5 +1,5 @@
 /* POST 「메일 + 큰 그림」(DEC-200): 왼쪽 목록 · 가운데 그림 · 오른쪽 주고받은 메일. 어두운 톤.
-   픽셀 재질(DEC-267 · 1번 시안): 각진 판 · 점으로 사라지는 그림 · 네모 보낸 이 칸 · 밑줄 단추(DEC-283) · 프리텐다드(DEC-284). 고른 것은 보라. */
+   픽셀 재질(DEC-267 · 1번 시안): 각진 판 · 매끈하게 사라지는 그림 · 네모 보낸 이 칸 · 밑줄 단추(DEC-283) · 프리텐다드(DEC-284). 고른 것은 보라. */
 .wrap.app.tab-mail{background:#150d28}
 .wrap.app.tab-mail>.sbar,.wrap.app.tab-mail>.sbar.hm-head.ux-head{display:none}
 .wrap.app.tab-mail>nav.mtabs{background:#0e0920;border-color:#ffffff1f}
@@ -7,10 +7,10 @@
 .wrap.app.tab-mail>nav.mtabs button:is(.on,[aria-current=page]){color:var(--fl-mint);background:transparent;box-shadow:none}
 .wrap.app.tab-mail main.tabbed{padding:0;margin:0;max-width:none;background:#150d28}
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx{position:relative;display:grid;--mx-list:calc(clamp(150px,25%,236px) + 12px);--mx-thread:clamp(264px,44%,430px);--mx-edge:#5b4a92;--font-ko:var(--px-ui-font);font-family:var(--px-ui-font);letter-spacing:var(--px-track);grid-template-columns:clamp(150px,25%,236px) minmax(0,1fr) var(--mx-thread);grid-template-rows:auto minmax(0,1fr);column-gap:8px;height:100%;min-height:0;margin:0;padding:0 8px 6px;overflow:hidden;background:#150d28;color:#f6f1ff;border:0;border-radius:0}
-/* 가운데 그림: 목록과 메일 사이에 가운데를 맞춤. 양옆 · 위는 점으로 사라짐 */
+/* 가운데 그림: 목록과 메일 사이에 가운데를 맞춤. 양옆 · 위는 매끈하게 사라짐 */
 .wrap.app .post.mx .mx-art{position:absolute;bottom:0;left:var(--mx-list);width:calc(100% - var(--mx-list) - var(--mx-thread) + var(--mx-over,88px));height:var(--mx-h,100%);object-fit:cover;object-position:50% 30%;pointer-events:none}
 .wrap.app .post.mx::before{content:'';position:absolute;top:calc(100% - var(--mx-h,100%));bottom:0;left:var(--mx-list);width:calc(100% - var(--mx-list) - var(--mx-thread) + var(--mx-over,88px));z-index:1;pointer-events:none;
-  background:var(--mx-fade-t) left top/8px 52px repeat-x,var(--mx-fade-l) left top/56px 8px repeat-y,var(--mx-fade-r) right top/72px 8px repeat-y}
+  background:linear-gradient(#150d28,rgb(21 13 40/.82) 24px,rgb(21 13 40/.4) 60px,rgb(21 13 40/.12) 92px,rgb(21 13 40/0) 120px),linear-gradient(90deg,#150d28,rgb(21 13 40/.82) 30px,rgb(21 13 40/.4) 74px,rgb(21 13 40/.12) 112px,rgb(21 13 40/0) 146px),linear-gradient(270deg,#150d28,rgb(21 13 40/.5) 46px,rgb(21 13 40/0) 104px)}
 
 /* 얼굴이 보이게: 오른쪽에 치우친 그림은 옮기고, 둘이 나오는 그림은 조금 작게 */
 .wrap.app .post.mx .mx-art[data-art=C02]{object-position:90% 30%}
@@ -46,7 +46,7 @@
 .post.mx .po-dot{position:absolute;left:41px;top:calc(50% - 22px);width:8px;height:8px;border:1px solid #150d28;border-radius:0;background:var(--fl-mint)}
 .post.mx :is(.mx-av,.px-face){--px-face:36px;flex:none;width:36px;height:36px}
 .post.mx .mx-av{position:relative;isolation:isolate;display:grid;place-items:center;border-radius:0;clip-path:var(--px-step);background:var(--c,#7142ca);color:#fff;font:var(--px-w-strong) 15px var(--px-ui-font);font-style:normal;text-shadow:var(--px-ui-shadow)}
-.post.mx .mx-av::after{content:'';position:absolute;inset:0;z-index:-1;background:conic-gradient(#120c24 25%,#0000 0 50%,#120c24 0 75%,#0000 0) 0 0/4px 4px;-webkit-mask-image:linear-gradient(#0000 40%,#000);mask-image:linear-gradient(#0000 40%,#000);opacity:.7}
+.post.mx .mx-av::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#120c2400 35%,#120c2499)}
 .post.mx .po-empty{padding:12px;font-size:13px;color:#cdbfe6}
 
 /* 오른쪽 메일: 각진 판 */
@@ -67,6 +67,7 @@
 .post.mx .mx-days{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
 .post.mx .mx-days>p{margin:0}
 .post.mx .mx-week{flex:var(--n) 1 calc(var(--n)*46px);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.post.mx .mx-prep{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}.post.mx .mx-prep small{flex-basis:100%;font-size:12px}
 .post.mx .mx-week small{grid-column:1/-1;font-size:12px;font-weight:var(--px-w-strong);color:#a99cc4;white-space:nowrap}
 .wrap.app .post.mx .mx-days button{min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:var(--px-btn-sub),#1b1235;color:#f6f1ff;font:var(--px-w-strong) 15px var(--px-ui-font);box-shadow:none}
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx .mx-days button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff}

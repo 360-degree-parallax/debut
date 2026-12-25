@@ -20,7 +20,8 @@ import {editCost} from './week-plan';
 import {issue,jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
 import {preDebutKey} from './effects';
 import {CARE,careId,fitMinutes,isCare,type CareId} from './care';
-import {DUO_PRACTICE_TEXT,duoActOf,duoJob,duoLock,recommendDuo,videoJob,videoPairs,type DuoPlan} from './duo-practice';
+import DUO_PRACTICE_TEXT from '../../data/duo-practice.json'; // 서로 부르는 파일이 많아, 글은 파일에서 바로 읽음(불러오는 순서와 무관하게)
+import {duoActOf,duoJob,duoLock,recommendDuo,videoJob,videoPairs,type DuoPlan} from './duo-practice';
 
 export type Focus='vocal'|'dance'|'rap'|'charm';
 export const FOCI:Focus[]=['vocal','dance','rap','charm'];

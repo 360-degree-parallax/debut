@@ -149,6 +149,8 @@ export interface Rules {
   /** DEC-216 전화 카드(가안). 엔진은 call-cards.ts. */
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
   weekDaily: { focusShare: { lead: number; rest: number }; visitWeeks: number; recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
+  /** 멤버가 고른 연습(T1, 가안). 엔진은 member-practice.ts. */
+  memberPractice: { fromDay: number; windowDays: number; needDays: number; overdueDays: number; keepDays: number; pairDays: number; lineDays: number };
   fridayBye: { stayEvery: number; rel: number; recentWeeks: number };
   /** DEC-222 마무리 화면(가안). 엔진은 finale.ts. */
   finale: { screenFans: { street: number; poster: number }; roadPhotos: number };
@@ -167,7 +169,7 @@ export interface Rules {
   /** DEC-129 ④ 팬 이벤트(가안). 엔진은 dorm.ts. */
   fanEvent: FanRules;
   /** POST(메일) 화면 값(가안). 엔진은 post.ts. */
-  post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number };
+  post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number; fit: { firstDay: number; tasks: string[] }; partner: { firstDay: number; before: number; extendMinutes: number; closes: number } };
   /** 징글 값(가안). 화면 전용(src/ui/jingle.ts), 엔진은 읽지 않음. */
   concert: ConcertRules;
   costumes: CostumeRules;
@@ -448,6 +450,7 @@ export const RULES: Rules = {
   fridayBye: Object.fromEntries(Object.entries(r.fridayBye).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['fridayBye'],
   finale: { screenFans: v<{street:number;poster:number}>(r.finale.screenFans), roadPhotos: v<number>(r.finale.roadPhotos) },
   weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
+  memberPractice: Object.fromEntries(Object.entries(r.memberPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['memberPractice'],
   weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp), firstXp: v<{outing:number;meeting:number}>(r.weekendRoom.firstXp) },
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
