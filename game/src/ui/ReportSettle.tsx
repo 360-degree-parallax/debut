@@ -8,18 +8,18 @@ import { projectsFor } from '../core/personal-settlement';
 import { pendingSheets } from '../core/notebook';
 import scenes from '../../data/review.json';
 import { ChipBtn } from './LinkReply';
-import { Pfp } from './Pfp';
-import { MemberFace } from './Face';
-import { depositArt } from './StoryArt';
+import { halfFile } from './member-art';
+import { hasArt } from '../art';
+import { MemberFace, portraitUrl } from './Face';
+import { PxFace } from './pixel';
 import { memberColor } from './vn-logic';
 import { relFxPlan, type RelFxPlan } from './rel-fx';
 import { RelLights } from './ResultRel';
 import { given } from '../core/talk';
 import { money, Money, SettleMoney } from './num';
-import { RT, fs, img, man, u } from './report-bits';
+import { RT, Screen, at, fs, man, u, useSmall } from './report-bits';
 import { BlackLine } from './ReportAttach';
 import { play } from './sfx';
-import { isScene, scenePos } from './scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?.name ?? id;
@@ -27,40 +27,51 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 /** 멤버에게 지금 있는 물음: 적자면 있는 장면의 말(review.json), 아니면 화면 글 자리(report-ui.json _todo). */
 export const askLineOf = (sh: SettleSheet) => (sh.result < 0 ? scenes.minus[1]!.replace(/^“|”$/g, '') : RT.askSettle);
 
+/** 새 그림에서 눈의 자리(1024 너비 기준). 카드마다 눈높이를 맞춤. */
+const EYE: Record<string, [number, number]> = { T01: [512, 318], T02: [535, 268], T03: [545, 300], T20: [478, 322] };
+
 export function ReportSettle({ s, rep, run, chip, foot }: { s: GameState; rep: MonthReport; run: Run; chip: preact.ComponentChildren; foot: (cls?: string, blocked?: () => void) => preact.ComponentChildren }) {
+  const small = useSmall();
   const rows = rep.sheets ?? [];
   const pending = pendingSheets(rep);
   const [open, setOpen] = useState<{ id: string; ask: boolean }>();
-  // 말풍선은 아직 답하지 않은 첫 사람 한 명만(네 명이 같은 말을 동시에 하지 않게). 나머지는 테두리 빛
-  const speaker = rows.find((r) => !r.done)?.member;
-  const [flash, setFlash] = useState(0);
-  const point = () => { play('tap'); setFlash((n) => n + 1); };
-  // 반짝임은 한 번만: 움직임 줄이기(애니메이션 없음)에서도 잠깐 보였다가 걷히게 시간으로 지움
-  useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(0), 700); return () => clearTimeout(id); }, [flash]);
+  // 물음은 아직 답하지 않은 첫 사람 한 명만 아래 줄에. 나머지는 카드가 올라와 있음
+  const speaker = rows.find((r) => !r.done);
   const paid = rows.some((r) => r.done && r.paid > 0);
   useEffect(() => { if (!paid) return; const id = setTimeout(() => play('coin'), 260); return () => clearTimeout(id); }, [paid]);
   const sh = rows.find((r) => r.member === open?.id);
+  const L = small ? { W: 720, w: 160, h: 264, step: 172, y: 70, art: 270, eye: 92, up: 12, row: 352 }
+    : { W: 1040, w: 218, h: 312, step: 238, y: 84, art: 350, eye: 118, up: 14, row: 416 };
+  // 넷이 넘으면 같은 폭 안에 좁혀 놓음
+  const step = rows.length > 1 ? Math.min(L.step, (L.W - 40 - L.w) / (rows.length - 1)) : L.step;
+  const x0 = (L.W - ((rows.length - 1) * step + L.w)) / 2;
+  const see = (id: string, ask: boolean) => { play('tap'); setOpen({ id, ask }); };
   return (
-    <section class={`rp-screen rp-settle${pending ? ' asking' : ''}`} aria-label="멤버 정산">
-      <div class="rp-cols" style={{ gridTemplateColumns: `repeat(${rows.length},minmax(0,1fr))` }}>
-        {rows.map((r) => {
-          const src = depositArt(r.member, 'paid'), color = memberColor(r.member)?.bg ?? '#7142ca';
-          const wait = !r.done;
-          const value = r.done ? (r.paid > 0 ? man(r.paid, true) : RT.carried) : r.result > 0 ? man(r.result, true) : RT.carried;
-          return <button key={r.member} class={`rp-btn rp-col${wait ? ' pending' : ''}`} data-member={r.member} onClick={() => { play('tap'); setOpen({ id: r.member, ask: wait }); }}
-            style={{ backgroundImage: `linear-gradient(transparent 46%,${color}66 70%,#120c24f7 94%)${src ? ',' + img(src) : ''}`, ...(isScene(src) && { backgroundPosition: 'center,' + scenePos(src, 993 / rows.length / 477) }) }}>
-            {!src && <span class="rp-noart"><MemberFace id={r.member} size={120} /></span>}
-            {wait && flash > 0 && <span key={flash} class="rp-flash" aria-hidden="true" />}
-            {r.member === speaker && <span class="rp-bubble" style={{ fontSize: fs(17) }}>{askLineOf(r)}</span>}
-            <span class="rp-who" style={{ fontSize: fs(20) }}>{nameOf(s, r.member)}{wait && r.result > 0 && <small>{RT.expected}</small>}</span>
-            <span class={`rp-money${value === RT.carried ? ' later' : ''}`} style={{ fontSize: fs(value === RT.carried ? 27 : 34) }}>{value}</span>
-          </button>;
-        })}
-      </div>
-      <div class="rp-corner">{chip}</div>
-      {foot('rp-next', pending > 0 ? point : undefined)}
+    <Screen cls={`rp-settle${pending ? ' asking' : ''}`} label="멤버 정산" bg={<div class="rp-violet" />}>
+      <h2 class="rp-title" style={{ ...at(small ? 18 : 32, small ? 14 : 20), fontSize: fs(24) }}>{RT.settle}</h2>
+      <div class="rp-place" style={{ ...at(small ? 634 : 940, small ? 8 : 12, small ? 74 : 80), height: 'max(calc(var(--u) * 44), 44px)' }}>{chip}</div>
+      {rows.map((r, i) => {
+        const wait = !r.done, color = memberColor(r.member)?.bg ?? '#7142ca';
+        const value = r.done ? (r.paid > 0 ? man(r.paid, true) : RT.carried) : r.result > 0 ? man(r.result, true) : RT.carried;
+        const file = halfFile(r.member, 'base', 'A0'), [ex, ey] = EYE[r.member] ?? [512, 310];
+        const d = i - (rows.length - 1) / 2;
+        return <button key={r.member} class={`rp-btn rp-col${wait ? ' pending' : ''}`} data-member={r.member} onClick={() => see(r.member, wait)}
+          style={{ ...at(x0 + i * step, L.y - (wait ? L.up : 0), L.w, L.h, d * 1.6), background: `linear-gradient(${color},#1d1440)` }}>
+          {hasArt(file) ? <img src={portraitUrl(file)} alt="" draggable={false} style={{ width: u(L.art), left: u(L.w / 2 - (ex * L.art) / 1024), top: u(L.eye - (ey * L.art) / 1024) }} />
+            : <span class="rp-noart"><MemberFace id={r.member} size={120} /></span>}
+          <i class="rp-shade" />
+          <span class="rp-who" style={{ fontSize: fs(18) }}><span>{nameOf(s, r.member)}{wait && r.result > 0 && <small>{RT.expected}</small>}</span>
+            <b class={`rp-money${value === RT.carried ? ' later' : ''}`} style={{ fontSize: fs(value === RT.carried ? 22 : 26) }}>{value}</b></span>
+        </button>;
+      })}
+      {speaker ? <>
+        <div class="rp-say" style={{ ...at(small ? 14 : 32, L.row, small ? 540 : 780), height: 'max(calc(var(--u) * 44), 44px)', fontSize: fs(18) }} role="status">
+          <PxFace id={speaker.member} /><p>{askLineOf(speaker)}</p></div>
+        <div class="rp-act mr-act rp-place" style={{ ...at(small ? 564 : 848, L.row, small ? 144 : 160), height: 'max(calc(var(--u) * 46), 44px)' }}>
+          <button class="rp-btn rp-main primary wide" onClick={() => see(speaker.member, true)}>{RT.answer}</button></div>
+      </> : foot('rp-next')}
       {sh && <Sheet key={sh.member} s={s} rep={rep} sh={sh} run={run} ask={open!.ask} close={() => setOpen(undefined)} />}
-    </section>
+    </Screen>
   );
 }
 
@@ -86,7 +97,7 @@ function Sheet({ s, rep, sh, run, ask, close }: { s: GameState; rep: MonthReport
     setFx(plan);
   };
   const me = (text: string) => <div class="brow me"><div class="bub me"><span class="txt">{text}</span></div></div>;
-  const them = (text: preact.ComponentChildren) => <div class="brow them head"><span class="bav" aria-hidden="true"><Pfp link who={sh.member} size={40} /></span><div class="bub them"><span class="chat-who">{name}</span><span class="txt">{text}</span></div></div>;
+  const them = (text: preact.ComponentChildren) => <div class="brow them head"><span class="bav" aria-hidden="true"><PxFace id={sh.member} /></span><div class="bub them"><span class="chat-who">{name}</span><span class="txt">{text}</span></div></div>;
   return (
     <div class="rp-layer" role="dialog" aria-label={name + ' 정산'}>
       {fx && <RelLights plan={fx} onDone={() => setFx(null)} />}

@@ -6,12 +6,14 @@ import type { GameState, MonthReport } from '../core/model';
 import { settleStories } from '../core/review';
 import { firstDepositScene } from './milestones';
 import { DepositStage } from './Milestones';
-import { depositArt, storyPath } from './StoryArt';
-import { sceneArt } from './scene-art';
+import { depositArt } from './StoryArt';
+import { halfFile } from './member-art';
+import { hasArt } from '../art';
+import { portraitUrl } from './Face';
+import { PxFace } from './pixel';
 import { memberColor } from './vn-logic';
 import { RT, Screen, at, fs, img } from './report-bits';
 import { play } from './sfx';
-import { isScene, scenePos } from './scene-focus';
 
 type Run = (f: (s: GameState) => unknown) => void;
 
@@ -25,17 +27,15 @@ export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthRe
   const last = i >= list.length - 1;
   const done = rows.filter((r) => r.done).length;
   const go = (d: number) => { play('page'); setI(i + d); };
-  // 처음 입금한 사람이 나오는 첫 장에 대표 그림을 한 번
-  const ceoAt = list.findIndex((x) => x.first);
-  const inset: string[] = [];
-  if (story?.first) { if (i === ceoAt) inset.push(storyPath('ceo-pay')); const src = depositArt(story.members[0]!, 'settle'); if (src) inset.push(src); }
-  if (story?.pair) inset.push(sceneArt(storyPath('pair-' + story.pair.replaceAll('T', '').replace('+', '-'))));
+  // 처음 입금된 멤버는 그 멤버의 정산 그림(새 그림)이 오른쪽을 채움
+  const shot = story?.first ? depositArt(story.members[0]!, 'settle') : undefined;
   const cols = story?.members ?? [];
   return (
-    <Screen cls={`rp-news k-${story?.kind ?? 'none'}`} label={RT.deposit} bg={<>
-      <div key={'bg' + i} class={'rp-news-bg' + (cols.length === 1 ? ' solo' : '')} aria-hidden="true" style={{ gridTemplateColumns: `repeat(${cols.length || 1},minmax(0,1fr))` }}>
-        {cols.map((id) => { const src = depositArt(id, 'paid'), color = memberColor(id)?.bg ?? '#7142ca';
-          return <i key={id} style={{ backgroundImage: `linear-gradient(transparent 46%,${color}66 72%,#120c24f2 96%)${src ? ',' + img(src) : ''}`, ...(isScene(src) && { backgroundPosition: 'center,' + scenePos(src, cols.length === 1 ? 556 / 459 : 993 / cols.length / 477) }) }} />; })}
+    <Screen design={[993, 459]} cls={`rp-news k-${story?.kind ?? 'none'}`} label={RT.deposit} bg={<>
+      <div key={'bg' + i} class={'rp-news-bg' + (shot ? ' is-shot' : cols.length === 1 ? ' solo' : '')} aria-hidden="true"
+        style={shot ? { backgroundImage: img(shot) } : { gridTemplateColumns: `repeat(${cols.length || 1},minmax(0,1fr))` }}>
+        {!shot && cols.map((id) => { const file = halfFile(id, 'base', 'A0'), color = memberColor(id)?.bg ?? '#7142ca';
+          return <i key={id} style={{ background: `linear-gradient(${color}b0,#1d1440 92%)` }}>{hasArt(file) && <img src={portraitUrl(file)} alt="" />}</i>; })}
       </div>
       {/* 첫 정산 사진(자동으로 한 번 뜸) · 다시 보기: 판 밖에 둬야 창 크기 값이 섞이지 않음 */}
       {scene && <div class="rp-news-again"><DepositStage key={rep.month} scene={scene} rep={rep} group={s.group.name} /></div>}
@@ -45,16 +45,15 @@ export function ReportNews({ s, rep, next, label }: { s: GameState; rep: MonthRe
         {rows.length > 0 && <span style={{ fontSize: fs(14) }}>정산 완료 {done} / {rows.length}</span>}
         <p class="rp-dots" aria-label={`${i + 1} / ${list.length}`}>{list.length > 1 && list.map((x, n) => <i key={x.key + n} class={n === i ? 'on' : ''} />)}</p>
       </div>
-      {story && <article key={i} class="rp-story" style={at(40, 76, 560, 300)} aria-live="polite">
+      {story && <article key={i} class="rp-story" style={at(40, 76, 440, 300)} aria-live="polite">
         {story.name && <p class="rp-story-who" style={{ fontSize: fs(15) }}>{story.name}{story.amount ? <span>첫 입금 {story.amount.toLocaleString('ko-KR')}원</span> : null}</p>}
         <h2 style={{ fontSize: fs(30) }}>{story.lines[0]}</h2>
         <div class="rp-story-text" tabIndex={0} style={{ fontSize: fs(18) }}>{story.lines.slice(1).map((l, n) => <p key={n}>{l}</p>)}</div>
       </article>}
-      {inset.map((src, n) => <div key={i + src} class="rp-photo rp-inset" aria-hidden="true"
-        style={{ ...at(inset.length > 1 && !n ? 640 : 752, inset.length > 1 && !n ? 96 : 176, 200, 200, inset.length > 1 && !n ? -5 : 4), backgroundImage: img(src), backgroundPosition: scenePos(src, 1, '50% 42%') }} />)}
+      {story?.pair && <div class="rp-pair" style={at(820, 300)} aria-hidden="true">{story.pair.split('+').map((id) => <PxFace key={id} id={id} />)}</div>}
       {i > 0 && <div class="rp-place" style={at(40, 388, 110, 56)}><button class="rp-btn rp-ghost" onClick={() => go(-1)}>{RT.prev}</button></div>}
       <div class="rp-act mr-act rp-place" style={at(752, 388, 214, 56)}>
-        <button class="rp-btn primary wide" onClick={last ? next : () => go(1)}>{last ? label : RT.next}</button>
+        <button class="rp-btn rp-main primary wide" onClick={last ? next : () => go(1)}>{last ? label : RT.next}</button>
       </div>
     </Screen>
   );

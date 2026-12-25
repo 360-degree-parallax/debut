@@ -2,13 +2,13 @@ import {catalog,type Entry} from '../core/studio-events';
 import {storyPath} from './StoryArt';
 import {Still} from './StoryStill';
 
-// The first scene and each reunion have their own reveal paragraph.
-const cues:Partial<Record<string,readonly [string,string,string]>>={
+// The first scene and each reunion have their own reveal paragraph. null = 그림 없이 글만(DEC-317).
+const cues:Partial<Record<string,readonly (string|null)[]>>={
   W16:['이불까지 펴 놓고','고개만 저으라고','우산을 씌워'],
   H04:['식탁을 아예 가로로','비닐도 안 벗긴','방석을 베고'],
-  H07:['두 사진을 번갈아','승재 손이 나란히','베개 커버를 하나'],
+  H07:[null,null,'베개 커버를 하나'],
   H13:['운동화 한 짝에만','오른손까지 꺼내서','신발장이 덜컹거렸다'],
-  H17:['핀을 꽂고','아침에 형 서랍에서','딱 한 번 접혔다'],
+  H17:['핀을 꽂고','아침에 형 서랍에서',null],
   H19:['준희가 휴대폰을 내밀었다','카드를 다 내려놨다','서점 앞에 와 있는데'],
 };
 
@@ -28,8 +28,10 @@ export function dormIllustration(e:Entry,log:readonly Entry[]){
     if(!option || option.later!==e.body || e.day<=prior.day || e.day-prior.day<(option.delay??0))return;
     index=answer+1;
   }
+  const beat=beats[index];
+  if(!beat)return;
   const lines=e.body.split('\n');
-  const at=lines.findIndex(line=>line.includes(beats[index]!));
+  const at=lines.findIndex(line=>line.includes(beat));
   if(at<0)return;
   return {src:storyPath('dorm/'+id+'-'+index),before:lines.slice(0,at+1).join('\n'),after:lines.slice(at+1).join('\n')};
 }

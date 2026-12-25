@@ -30,16 +30,16 @@ it('공개 현장 신호와 실제 업무 출처가 모두 필요하다',()=>{
 it('예약·작성자 불일치·원글 소실·48시간 경과 시 연속 사진을 노출하지 않는다',()=>{
   const s=newTestGame();
   const fs=ensureFeed(s,R);
-  const sig=addSignal(s,R,'draft_ok',['T01'])!;
+  const sig=addSignal(s,R,'draft_ok',['T20'])!;
   const b=fs.buzz.find(x=>x.signal===sig.id)!;
   expect(publicClip(s,b.id)).toBeUndefined();
-  fs.posts.push({id:'p',kind:'member',author:'T01',at:b.at,text:'',photo:null,likes:0,comments:0,lines:[],signal:sig.kind,sigId:sig.id,cutId:'PULSE-V1-S02'});
+  fs.posts.push({id:'p',kind:'member',author:'T20',at:b.at,text:'',photo:null,likes:0,comments:0,lines:[],signal:sig.kind,sigId:sig.id,cutId:'PULSE-V1-J01'});
   const p=fs.posts[fs.posts.length-1]!;
   expect(publicClip(s,b.id)?.kind).toBe('burst');
   p.author='T02';
   expect(publicClip(s,b.id)).toBeUndefined();
-  p.author='T01';
-  p.rx={pending:true,kind:'draft_ok',who:[],mult:1,subjects:{photo:[],pointed:[],author:'T01',scope:'member'}};
+  p.author='T20';
+  p.rx={pending:true,kind:'draft_ok',who:[],mult:1,subjects:{photo:[],pointed:[],author:'T20',scope:'member'}};
   expect(publicClip(s,b.id)).toBeUndefined();
   delete p.rx;
   s.day+=2;

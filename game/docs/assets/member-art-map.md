@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　작은 얼굴: 모든 화면　·　반신 4 / 141　·　장면 0 / 306
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 297
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -87,6 +87,8 @@
 | arms | TEAM · 팔짱까지 | -0.1 | 2.9 |
 | half | 의상 · 허리 아래 | -0.1 | 3.7 |
 | cloth | 옷 칸(몸통) | 0.95 | 1.7 |
+| big | LINK 목록 · 얼굴 크게 | -0.06 | 1.55 |
+| close | LINK 방 왼쪽 · 얼굴 크게 | -0.06 | 1.5 |
 
 ## 어느 화면에 쓰이나
 
@@ -119,7 +121,7 @@
 | 둘이서 | `src/ui/Duo.tsx` | vn-1221/T0x.png · portrait/T0x.webp | HOME · 가슴 |
 | 하루 흐름 상태 보기 | `src/ui/DayFlow.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 새 게임 고르기 | `src/ui/Opening.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| LINK 프로필 (DEC-295) | `src/ui/LinkCard.tsx` | 새 반신 A0 | 가슴. 단계 카드 배경은 같은 파일 `CARD_BGS`(사람 없는 그림) |
+| LINK 프로필 「그 사람 폰」 | `src/ui/LinkCard.tsx` | vn-v21/(sj·tg·dh·jh)-A0 | 의상 · 허리 아래 |
 | 금요일 퇴근길 | `src/ui/FridayBye.tsx` | vn-v21/(sj·tg·dh·jh)-표정 | HOME · 가슴 |
 | 곡 티켓 | `src/ui/SongTicket.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | 동그라미 · 작은 칸 |
 | 데뷔 결산 · 1년 | `src/ui/Finale.tsx` | vn-v21/(sj·tg·dh·jh)-A1 | HOME · 가슴 |
@@ -147,9 +149,9 @@
 | TEAM | `src/ui/team-view.ts` | art/link-live/T0x.webp · vn-1221/T0x.png · portrait/T0x.webp | TEAM · 팔짱까지 |
 | TEAM 관계 | `src/ui/TeamRel.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | 동그라미 · 작은 칸 |
 | 일정과 보고(색이 차는 네 사람) | `src/ui/record/Plan.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| LINK 대화방 왼쪽 · 관계 오름 | `src/ui/LinkSide.tsx` | 새 반신 A0 + 장소 그림 | 얼굴 크게(close) · 관계 오름은 가슴 |
-| LINK 단톡 사건 얼굴 네 칸 | `src/ui/LinkSide.tsx` | 새 작은 얼굴 | 동그라미 · 작은 칸 |
-| LINK 목록의 멤버 네 칸 | `src/ui/LinkFaces.tsx` | 새 반신 A0 + 장소 그림 | 얼굴 크게(big) |
+| LINK 대화방 왼쪽 · 관계 오름 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | HOME · 가슴 |
+| LINK 단톡 사건 얼굴 네 칸 | `src/ui/LinkSide.tsx` | art/link-live/T0x.webp | 동그라미 · 작은 칸 |
+| LINK 목록의 멤버 네 칸 | `src/ui/LinkFaces.tsx` | art/link-live/T0x.webp | 의상 · 허리 아래 |
 | 주간 빛 | `src/ui/week-lights.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 하루 손패 · 결과 | `src/ui/WorkSummary.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 결과 | `src/ui/WeekResult.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
@@ -171,17 +173,6 @@
 | 결재 화면 값(대표) | `data/report-ui.json` | vn-v21/ceo — 대표는 안 바꿈 | 대화 · 가슴까지 |
 | 회의실 값(대표) | `data/meeting-room.json` | vn-1221/ceo.png — 대표는 안 바꿈 | 대화 · 가슴까지 |
 
-## LINK 장소 그림 (DEC-264)
-
-첫 팀 네 명의 뒤에 까는 그림. 한 곳(`src/ui/LinkSide.tsx`의 `PLACES`)에서 고른다. 관계 장면 원화(`art/bond`)는 앨범에서 아직 못 모은 컷이라 쓰지 않는다.
-
-| 멤버 | 그림(`scene/portrait/`) |
-|---|---|
-| T01 승재 | practice-room |
-| T02 태건 | recording-booth |
-| T03 도하 | dorm-rooftop |
-| T20 준희 | backstage |
-
 ## 장면 그림
 
 | 상태 | 파일(public 아래) | 나오는 사람 | 근거 |
@@ -199,22 +190,17 @@
 | ⬜ | `art/story/bday-T20.webp` | 안준희 | 파일 이름 |
 | ⬜ | `art/story/debut.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/delay.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/dorm/H04-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H04-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H04-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/dorm/H07-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/dorm/H07-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H07-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H13-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H13-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H13-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H17-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H17-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/dorm/H17-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H19-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H19-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H19-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/dorm/W16-0.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/W16-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/W16-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/extend.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -238,7 +224,6 @@
 | ⬜ | `art/story/settle-T20.webp` | 안준희 | 파일 이름 |
 | ⬜ | `art/story/w1-01.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w1-02.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/w1-09.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w1-10-vn.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w1-10.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w1-11.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -295,7 +280,6 @@
 | ⬜ | `art/pulse/J01-1.webp` | 안준희 | data/pulse-photos.json |
 | ⬜ | `art/pulse/J01-2.webp` | 안준희 | data/pulse-photos.json |
 | ⬜ | `art/pulse/J01-3.webp` | 안준희 | data/pulse-photos.json |
-| ⬜ | `art/pulse/S02-1.webp` | 표승재 | data/pulse-photos.json |
 | ⬜ | `art/pulse/S02-2.webp` | 표승재 | data/pulse-photos.json |
 | ⬜ | `art/pulse/T03-1.webp` | 진태건 | data/pulse-photos.json |
 | ⬜ | `art/pulse/personal/D01-1.webp` | 남도하 | src/ui/pulse/PersonalPulse.tsx 그림 설명 |
@@ -362,7 +346,6 @@
 | ⬜ | `art/pulse/personal/S19-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S20-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S21-1.webp` | 표승재 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/S21-2.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S22-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S23-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S24-1.webp` | 표승재 | data/personal-pulse.json |
@@ -394,7 +377,6 @@
 | ⬜ | `art/pulse/personal/T26-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T27-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T32-1.webp` | 진태건 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/T33-1.webp` | 진태건 · 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T42-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T46-1.webp` | 진태건 · 남도하 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T47-1.webp` | 진태건 | data/personal-pulse.json |

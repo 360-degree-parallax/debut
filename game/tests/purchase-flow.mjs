@@ -56,7 +56,9 @@ try{
   async function closeReport(p){
     await p.locator('.mbook').waitFor();
     for(let i=0;i<20&&await p.locator('.mbook').count();i++){
-      const card=p.locator('.mr-card-btn[aria-pressed=false]:enabled');
+      const card=await p.locator('.rp-ask').count()
+        ?p.locator('.rp-ask:not(:has(.rp-ans[aria-pressed=true])) .rp-ans:enabled') // 대표의 질문: 한 장 고르고 「건네기」
+        :p.locator('.mr-card-btn[aria-pressed=false]:enabled');
       await (await card.count()?card.first():p.locator('.mr-act button:enabled')).click();
       await p.waitForTimeout(120);
     }

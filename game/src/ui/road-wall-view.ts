@@ -9,7 +9,7 @@ const NARROW = [238, 188, 224];
 export const WIDE_COL = 330;
 
 /** 가로 원화(2:1) */
-const WIDE = /art\/story\/(debut|delay|extend|concept_reveal|eval1_before|eval1_done|first_video|home|rival_debut|header-T\d\d|w\d+|w1-(01|09|10-vn|11)|monthly-(close-pass|great|retry))\.webp$/;
+const WIDE = /art\/story\/(debut|delay|extend|concept_reveal|eval1_done|first_video|home|rival_debut|header-T\d\d|w\d+|w1-(01|09|10-vn|11)|monthly-(close-pass|great|retry))\.webp$/;
 export const isWide = (image?: string) => !!image && WIDE.test(image);
 
 /** 원본의 긴 쪽이 작은 그림: 1.3배 넘게 키우지 않는다 */

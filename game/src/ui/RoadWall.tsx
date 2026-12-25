@@ -16,7 +16,8 @@ import { TutScene } from './TutScene';
 import { Grade } from './pixel';
 import { StoryReader } from './Series';
 import { OneSong } from './OneSong';
-import { MonthRecap, YearRecap } from './CareerHistory';
+import { YearRecap } from './CareerHistory';
+import { ReportWall } from './ReportWall';
 import { PostViewer } from './pulse/Album';
 import { BuzzClip } from './PublicMotion';
 import { BadgeMark } from './BadgeMark';
@@ -196,7 +197,7 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
           onPointerDown={(e) => { swipe.current = e.clientX; }}
           onPointerUp={(e) => { const d = swipe.current === null ? 0 : e.clientX - swipe.current; swipe.current = null; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1); }}>
           {image ? <img src={portraitUrl(image)} alt="" draggable={false} style={{ objectPosition: artPosition(image) }} />
-            : tile?.kind === 'report' ? <MonthRecap rep={tile.report} archive />
+            : tile?.kind === 'report' ? <ReportWall rep={tile.report} />
             : tile?.kind === 'annual' && s.annual ? <YearRecap year={s.annual} />
             : tile?.kind === 'song' ? <OneSong s={s} run={run} />
             : tile?.kind === 'keep' ? <p class="rw-keep">{tile.line}</p>
