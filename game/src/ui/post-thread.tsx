@@ -31,7 +31,7 @@ export function Gain({ d }: { d: Pick<ReplyDraft, 'money' | 'popularity'> }) {
 export interface Flight { uid: string; slot: SlotId; draft: ReplyDraft; step: 'sent' | 'typing' | 'done' }
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: Run; d: OfferDetail; onDone: (done: boolean) => void; onNext: () => void }) {
+export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState; run: Run; d: OfferDetail; onDone: (done: boolean) => void; onNext: () => void; onFit?: (() => void) | undefined }) {
   const [slot, setSlot] = useState<SlotId | null>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [error, setError] = useState('');
@@ -122,6 +122,7 @@ export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: 
           </div>)}
           {!slots.length && <p class="mx-state">{M.noDay}</p>}
         </div>
+        {onFit && <button type="button" data-fit-open onClick={onFit}>{PT.fit.open}</button>}
       </div>
     </article>
     {error && <p class="mx-error" role="alert">{error}</p>}
