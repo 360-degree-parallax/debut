@@ -10,6 +10,7 @@ import './duo.css';
 import './roster-pixel.css';
 import './num.css';
 import './activity.css';
+import './last-look.css';
 import './act/act.css';
 import './milestones.css';
 import './chat.css';
