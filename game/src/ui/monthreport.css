@@ -73,6 +73,7 @@ article.rp-photo.big { z-index: 5; }
 /* 도장 · 대표의 말 */
 .wrap.app .modal-card .mbook.rp .mr-stamp { z-index: 8; transform: rotate(-9deg); font-weight: var(--px-w-strong); background: #120c24d9; box-shadow: 0 0 0 3px currentColor, inset 0 0 0 5px #120c24, inset 0 0 0 6px currentColor, 0 0 40px color-mix(in srgb, currentColor 40%, transparent); }
 .rp-stage > .rp-memo { z-index: 6; display: flex; flex-direction: column; justify-content: flex-end; gap: calc(var(--u) * 8); overflow-y: auto; font-weight: var(--px-w-strong); line-height: 1.45; text-shadow: var(--px-ui-shadow), 0 0 18px #120c24; }
+.rp-stampview .rp-stage::after { content: ''; position: absolute; z-index: 5; left: 50%; right: -50vw; top: 40%; bottom: -50vh; pointer-events: none; background: linear-gradient(#120c2400, #120c24d9 24vh, #120c24 48vh); -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px); mask-image: linear-gradient(90deg, transparent, #000 90px); }
 .rp-carry { color: var(--fl-coral); }
 .rp-ceolines { z-index: 6; list-style: none; display: grid; gap: calc(var(--u) * 14); line-height: 1.45; }
 .rp-ceolines b { display: block; font-weight: var(--px-w-strong); color: var(--fl-mint); }
@@ -93,7 +94,7 @@ article.rp-photo.big { z-index: 5; }
 .rp-say .px-face { flex: none; }
 
 /* 새 사원증 */
-.rp-idcard { z-index: 2; border-radius: 6px; background-size: cover; background-position: 50% 55%; box-shadow: 0 0 0 1px #c9b2ff, 0 16px 40px #0d0819; }
+.rp-idcard { z-index: 2; background-color: #a58fd0; background-blend-mode: multiply; border-radius: 6px; background-size: cover; background-position: 50% 55%; box-shadow: 0 0 0 1px #c9b2ff, 0 16px 40px #0d0819; }
 .rp-idcard p { position: absolute; left: 24%; right: 24%; top: 5%; margin: 0; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; text-align: center; background: #120c24e6; line-height: 1.3; }
 .wrap.app .modal-card .mbook.rp .rp-idcard p :is(b, span) { color: #fff; }
 .rp-idcard b { font-size: max(calc(var(--u) * 20), var(--rp-min)); font-weight: var(--px-w-strong); }
@@ -137,12 +138,13 @@ article.rp-photo.big { z-index: 5; }
 
 /* ── 정산 후 이야기: 정산 화면의 멤버 그림 위에 한 장씩 ── */
 .rp-news { background: #120c24; }
-.rp-news-bg { position: absolute; inset: 0; display: grid; gap: 2px; animation: rp-turn .25s ease-out; }
+.rp-news-bg { position: absolute; inset: 0 0 0 50%; display: grid; gap: 2px; animation: rp-turn .25s ease-out; }
 .rp-news-bg i { position: relative; overflow: hidden; }
 .rp-news-bg i > img { position: absolute; left: 50%; bottom: 0; height: 92%; max-width: none; transform: translateX(-50%); }
 .rp-news-bg.solo { left: 44%; }
+.rp-news-bg.is-shot { left: 38%; background-size: cover; background-position: 50% 20%; }
 .rp-news-bg.solo i > img { height: 112%; bottom: -12%; }
-.rp-news::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #120c24e8 0, #120c24d0 46%, #120c2466 68%, #120c2400 92%); pointer-events: none; }
+.rp-news::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, #120c24 0, #120c24 38%, #120c24b0 50%, #120c2400 64%); pointer-events: none; }
 .rp-news .rp-stage { z-index: 2; }
 .rp-news-head { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .rp-news-head > b { color: var(--fl-mint); font-weight: var(--px-w-strong); }

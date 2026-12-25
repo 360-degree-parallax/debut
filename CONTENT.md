@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-25 · Claude · `cg-drop-23` ([DEC-317](06-decisions/decision-log.md), 2026-12-25 배포) · 그림 파일 24장 삭제(뺀 23장 + PULSE S02 첫 장), 58장 교체. `art/story` 최상위 86 → 81 · 숙소 18 → 15 · LINK 프로필 사진 36 → 34 · PULSE 무료 연속 사진 8 → 7. 1인 장면 새 그림 54 → 56장. PULSE 원고 수는 그대로지만 S34 · T30 · T36과 팬 글 F17은 노출 대기.
+
 2026-12-24 · Claude · `scene-art-270` (2026-12-25 배포, [DEC-314](06-decisions/decision-log.md)) · 그림 270장을 같은 경로로 교체, 새 파일은 배경의 작은 판뿐. 1인 장면 새 그림 33 → 54장. 여러 명 장면 중 `w1-09` · `dorm/H04-0` · `dorm/W16-0`은 원래 경로의 새 그림이 다시 보임(대신 세우던 장면 39 → 36장). 원고 수량은 그대로.
 
 2026-12-24 · Claude · `trainee-faces` (2026-12-24 배포, [DEC-300](06-decisions/decision-log.md)) · `roster/pixel/portrait` 연습생 20장을 440×440 새 얼굴로 교체, 옛 표정 초상 4장 삭제(28 → 24장). 원고 수량은 그대로.
