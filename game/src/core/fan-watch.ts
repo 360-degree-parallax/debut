@@ -236,3 +236,9 @@ export function compareLine(list:readonly FanOriginal[]){
   if(!a||!b||a.day===b.day)return '';
   return say(a.ver===b.ver?DATA.ui.same:DATA.ui.compare,{전:DATA.ui.ver[a.ver],후:DATA.ui.ver[b.ver]});
 }
+
+/** F3 노출 반복 방지: 마지막 두 번의 편성 제안이 같은 짝이면 세 번째에는 다른 유효 후보를 먼저. 대안이 없으면 수첩에만 */
+export function pairWorn(fw:FanWatch,pair:string){
+  const last=fw.answers.slice(-2);
+  return last.length===2&&last.every(a=>a.pair===pair);
+}

@@ -2,7 +2,7 @@
 import {expect,it} from 'vitest';
 import {act,R} from '../src/game';
 import {feedRelease,moments,officialPreview,visibleLines} from '../src/core/feed';
-import {watchOf,withdraw,emptyWatch,record,correct,fresh,tally,levelOf,groups,moves,watchLines,originals,compareLine,repeats} from '../src/core/fan-watch';
+import {watchOf,withdraw,emptyWatch,record,correct,fresh,tally,levelOf,groups,moves,watchLines,originals,compareLine,repeats,pairWorn} from '../src/core/fan-watch';
 import {serialize,deserialize} from '../src/core/save';
 import {SAVE_VERSION,type FanObs,type FanReason} from '../src/core/model';
 import {debuted,shoot} from './fan-watch-fixture';
@@ -229,8 +229,11 @@ it('F3 같은 화면에 선 것만으로는 조합이 없고, 둘 사이 행동�
   const close=debuted();shoot(close);publish(close,'close');
   const pair=watchOf(close).obs.filter(o=>o.target.kind==='pair');
   expect(pair.map(o=>[o.target.id,o.from,o.to,o.reason])).toEqual([['T03|T20','T03','T20','relation']]);
-  expect(close.duoSync).toEqual(debuted().duoSync);
-  expect(close.rel).toEqual(debuted().rel);
+  // 조합 관심이 생겨도 호흡 · 관계 값은 단체 사진을 올린 판과 같다
+  const plain=debuted();shoot(plain);
+  expect(act.feed.post(plain,'group','plain','night')).toBeNull();
+  feedRelease(plain,R,(plain.day+1)*DAY-1);
+  expect([close.duoSync,close.rel]).toEqual([plain.duoSync,plain.rel]);
 });
 
 it('F3 여섯 짝 모두 같은 집계를 탄다',()=>{
@@ -242,4 +245,14 @@ it('F3 여섯 짝 모두 같은 집계를 탄다',()=>{
     record(fw,o('A','X',1));record(fw,o('B','X',1));record(fw,o('A','Y',2));
     expect(repeats(fw.obs,R).map(x=>x[0]!.target.id)).toEqual([id]);
   }
+});
+
+it('F3 같은 짝을 두 번 연달아 제안했으면 쉬고, 다른 짝이 끼면 다시 본다',()=>{
+  const fw=emptyWatch(),a=(pair:string)=>({sig:pair,week:1,answer:'keep' as const,pair,sources:[]});
+  fw.answers.push(a('T03|T20'));
+  expect(pairWorn(fw,'T03|T20')).toBe(false);
+  fw.answers.push(a('T03|T20'));
+  expect(pairWorn(fw,'T03|T20')).toBe(true);
+  fw.answers.push(a('T01|T02'));
+  expect(pairWorn(fw,'T03|T20')).toBe(false);
 });
