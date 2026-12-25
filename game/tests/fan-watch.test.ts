@@ -2,9 +2,9 @@
 import {expect,it} from 'vitest';
 import {act,R} from '../src/game';
 import {feedRelease,moments,officialPreview,visibleLines} from '../src/core/feed';
-import {watchOf,withdraw} from '../src/core/fan-watch';
+import {watchOf,withdraw,emptyWatch,record,correct,fresh,tally,levelOf,groups,moves} from '../src/core/fan-watch';
 import {serialize,deserialize} from '../src/core/save';
-import {SAVE_VERSION} from '../src/core/model';
+import {SAVE_VERSION,type FanObs,type FanReason} from '../src/core/model';
 import {debuted,shoot} from './fan-watch-fixture';
 
 const DAY=1440;
@@ -108,4 +108,82 @@ it('F0 같은 영수증의 두 버전은 한 원본, 다른 촬영은 새 원본
   expect(watchOf(s).obs).toHaveLength(n);
   withdraw(s,watchOf(s).sources[0]!.id,'private');
   expect(watchOf(s).sources[0]!.gone).toBe('private');
+});
+
+const obs=(account:string|null,src:string,day:number,target='T20',reason:FanReason='skill',n=''):FanObs=>({id:src+account+target+reason+day+n,src,seg:'swap-doha-junhee',ver:'full',post:src,line:0,account,
+  target:target?{kind:'member',id:target}:{kind:'unknown',id:''},reason,act:'feet',kind:'positive',text:'',at:day*DAY});
+
+it('F1 판정 예시 다섯 날: 원본 수 / 작성자 수 / 유효 건수',()=>{
+  const fw=emptyWatch();
+  const at=(day:number)=>{const x=groups(fresh(fw,R,day))[0]??[];const t=tally(x);return [t.sources,t.accounts,t.count,levelOf(x,R)]};
+  fw.sources.push({id:'X',day:1,seg:'swap-doha-junhee',posts:[]},{id:'Y',day:8,seg:'swap-doha-junhee',posts:[]});
+  expect(record(fw,obs('A','X',1))).toBe(true);
+  expect(at(1)).toEqual([1,1,1,'first']);
+  expect(record(fw,obs('A','X',2))).toBe(false); // 잘라 재인용
+  expect(at(2)).toEqual([1,1,1,'first']);
+  record(fw,obs('B','X',3));
+  expect(at(3)).toEqual([1,2,2,'two']);
+  record(fw,obs('A','Y',8));
+  expect(at(8)).toEqual([2,2,3,'repeat']);
+  fw.sources[0]!.gone='private';
+  expect(at(9)).toEqual([1,1,1,'first']);
+});
+
+it('F1 28일 창은 오늘과 지난 27일. 익명은 계정 수에 넣지 않고, 한 계정 반복은 「다시 찾음」까지다',()=>{
+  const fw=emptyWatch();
+  record(fw,obs('A','X',1));
+  expect(fresh(fw,R,28)).toHaveLength(1);
+  expect(fresh(fw,R,29)).toHaveLength(0);
+  expect(fw.obs).toHaveLength(1);
+  record(fw,obs('A','Y',2));record(fw,obs(null,'Y',2,'T20','skill','anon'));
+  expect(tally(fresh(fw,R,3))).toEqual({sources:2,accounts:1,count:3});
+  expect(levelOf(fresh(fw,R,3),R)).toBe('again');
+});
+
+it('F1 이유 8종이 같은 규칙을 탄다. 대상이나 이유가 다르면 합치지 않는다',()=>{
+  const reasons:FanReason[]=['visual','skill','growth','character','relation','talk','create','group'];
+  for(const reason of reasons){
+    const fw=emptyWatch();
+    record(fw,obs('A','X',1,'T03',reason));record(fw,obs('B','X',1,'T03',reason));record(fw,obs('A','Y',2,'T03',reason));
+    expect(levelOf(groups(fw.obs)[0]!,R)).toBe('repeat');
+  }
+  const fw=emptyWatch();
+  record(fw,obs('A','X',1,'T03','skill'));record(fw,obs('B','X',1,'T03','visual'));record(fw,obs('C','X',1,'T20','skill'));
+  expect(groups(fw.obs)).toHaveLength(3);
+});
+
+it('F1 이름 미상은 대상에 넣지 않고, 정정하면 한 건 그대로 옮긴다',()=>{
+  const fw=emptyWatch();
+  record(fw,obs('A','X',1,''));
+  expect(groups(fw.obs)).toEqual([]);
+  correct(fw,fw.obs[0]!.id,{kind:'member',id:'T20'},2*DAY);
+  expect(fw.obs).toHaveLength(1);
+  expect(groups(fw.obs)[0]![0]!.fixedAt).toBe(2*DAY);
+});
+
+it('F1 다른 멤버로 이어짐은 같은 계정의 앞선 기록이 있을 때만. 앞 관심은 남는다',()=>{
+  const fw=emptyWatch();
+  record(fw,obs('A','X',1,'T03'));record(fw,obs('B','Y',2,'T20'));
+  expect(moves(fw.obs)).toEqual([]);
+  record(fw,obs('A','Y',2,'T20'));
+  expect(moves(fw.obs).map(x=>[x.account,x.from,x.to])).toEqual([['A','T03','T20']]);
+  expect(fw.obs.filter(o=>o.account==='A')).toHaveLength(2);
+});
+
+it('F1 실제 두 번의 전신 공개: 같은 두 계정이 다시 짚으면 반복이 되고, 「이번에도」를 말한다',()=>{
+  const s=debuted();shoot(s);publish(s,'full');
+  s.day+=2;shoot(s);
+  const p=publish(s,'full');
+  expect(p.lines.join(' ')).toContain('이번에도 준희 발이 먼저예요');
+  const g=groups(fresh(watchOf(s),R,s.day)).find(x=>x[0]!.target.id==='T20')!;
+  expect([tally(g),levelOf(g,R)]).toEqual([{sources:2,accounts:2,count:4},'repeat']);
+});
+
+it('F1 팬덤 · 인기 · 여론은 단체 사진을 올렸을 때와 같다(팬 수를 더하지 않음)',()=>{
+  const a=debuted(),b=debuted();shoot(a);shoot(b);
+  expect(act.feed.post(a,'group','plain','night')).toBeNull();
+  feedRelease(a,R,(a.day+1)*DAY-1);
+  publish(b,'full');
+  expect([b.group,b.company,b.members,b.rng]).toEqual([a.group,a.company,a.members,a.rng]);
+  expect(b.feed!.posts.at(-1)!.likes).toBe(a.feed!.posts.at(-1)!.likes);
 });

@@ -115,3 +115,56 @@ export function withdraw(s:GameState,src:string,why:'private'|'deleted'){
   const x=s.fanWatch?.sources.find(x=>x.id===src);
   if(x)x.gone=why;
 }
+
+// ── F1 팬층: 무엇이 몇 곳에서 누구에게 ────────────────────
+type Obs=FanWatch['obs'][number];
+export const dayOf=(at:number)=>Math.floor(at/DAY);
+/** 정정된 건은 대상이 특정된 시각이 근거의 시각 */
+export const seenAt=(o:Obs)=>o.fixedAt??o.at;
+/** 오늘과 지난 windowDays-1일, 원본이 살아 있는 관찰만. 기간 밖 기록은 지우지 않고 세지 않는다 */
+export function fresh(fw:FanWatch,R:Rules,day:number):Obs[]{
+  const gone=new Set(fw.sources.filter(x=>x.gone).map(x=>x.id));
+  return fw.obs.filter(o=>!gone.has(o.src)&&dayOf(o.at)<=day&&dayOf(o.at)>day-R.fanWatch.windowDays);
+}
+/** 원본 수 · 계정 수(익명 제외) · 유효 건수 */
+export function tally(obs:readonly Obs[]){
+  return {sources:new Set(obs.map(o=>o.src)).size,accounts:new Set(obs.flatMap(o=>o.account??[])).size,count:obs.length};
+}
+export type Level='none'|'first'|'again'|'two'|'repeat';
+/**
+ * 같은 대상 · 같은 이유의 관찰 묶음이 어디까지 왔나.
+ * first 첫 발견 · again 한 계정이 원본 두 곳에서 · two 두 계정 · repeat 여러 공개물에서 반복
+ */
+export function levelOf(obs:readonly Obs[],R:Rules):Level{
+  const t=tally(obs),F=R.fanWatch;
+  if(t.sources>=F.repeatSources&&t.accounts>=F.repeatAccounts&&t.count>=F.repeatEvidence)return 'repeat';
+  if(t.accounts>=2)return 'two';
+  if(t.accounts===1&&t.sources>=2)return 'again';
+  return t.count?'first':'none';
+}
+/** 대상 · 이유별 묶음. 「대상 미확인」은 대상 묶음에 넣지 않는다 */
+export function groups(obs:readonly Obs[]):Obs[][]{
+  const out=new Map<string,Obs[]>();
+  for(const o of obs){
+    if(o.target.kind==='unknown')continue;
+    const key=o.target.kind+':'+o.target.id+':'+o.reason;
+    out.set(key,[...(out.get(key)??[]),o]);
+  }
+  return [...out.values()];
+}
+export const targetIds=(t:Obs['target'])=>t.kind==='pair'?t.id.split('|'):t.kind==='member'?[t.id]:[];
+/**
+ * 다른 멤버로 이어짐: 같은 계정이 앞서 A를 찾았고, 그 뒤 다른 공개물에서 B를 특정해 짚었다.
+ * A에 대한 관심은 빼지 않는다. 계정이 다르면 잇지 않는다.
+ */
+export function moves(obs:readonly Obs[]){
+  const out:{account:string;from:string;to:string;obs:Obs}[]=[];
+  for(const o of obs){
+    if(!o.account||o.target.kind!=='member')continue;
+    const before=obs.filter(x=>x.account===o.account&&x.src!==o.src&&x.at<o.at&&x.target.kind==='member');
+    if(before.some(x=>x.target.id===o.target.id))continue;
+    const from=before.at(-1);
+    if(from&&!out.some(x=>x.account===o.account&&x.to===o.target.id))out.push({account:o.account,from:from.target.id,to:o.target.id,obs:o});
+  }
+  return out;
+}
