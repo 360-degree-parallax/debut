@@ -54,7 +54,7 @@
 .gw-photo>u{position:absolute;inset:0;z-index:8}
 .gw-tile .gw-photo>u{background:linear-gradient(90deg,#120c2400 26%,#1b1040d9 46%,#1b1040f5)}
 .gw-lb{position:absolute;z-index:11;left:10px;right:4px}
-.gw-tile .gw-lb{left:auto;right:4px;bottom:9px;width:148px}
+.gw-tile .gw-lb{left:auto;right:9px;bottom:9px;width:148px}
 .gw-tile.is-small .gw-lb{bottom:5px}
 .wrap.app .gw .gw-lb small{display:block;font-size:13.5px;font-weight:700;line-height:17px;color:var(--fl-mint)}
 .wrap.app .gw .gw-lb b{display:block;font-size:16px;font-weight:800;line-height:20px;letter-spacing:-.04em;color:#fff}

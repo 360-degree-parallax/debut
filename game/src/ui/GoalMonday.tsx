@@ -39,6 +39,8 @@ let kept:Kept|null=null;
 
 const comma=(n:number)=>n.toLocaleString('ko-KR');
 const room=(id:string)=>cssUrl(`scene/portrait/${id}.webp`);
+/** 녹음실 그림은 가운데에 마이크가 서 있다. 사람은 그 왼쪽에 선다 */
+const booth=(id:string)=>goalOf(id)!.bg==='recording-booth';
 const Next=()=><svg viewBox="0 0 8 13" width="8" height="13" fill="none" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5l-5 5"/></svg>;
 const Facts=({list,cls=''}:{list:Fact[];cls?:string})=>list.length?<p class={'gw-nums '+cls}>{list.map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <b>{f.value}</b></span>)}</p>:null;
 
@@ -53,10 +55,10 @@ function People({ids,at}:{ids:readonly string[];at:(n:number)=>Seat[]}){
   })}</>;
 }
 /** 왼쪽 포스터: 방 · 사람 · 어두운 막이 저마다 조금씩 다른 자리에서 배경으로 스며든다 */
-function PosterArt({p,bg,big,children}:{p:Poster;bg:string;big:boolean;children:ComponentChildren}){
+function PosterArt({p,bg,big,at,children}:{p:Poster;bg:string;big:boolean;/** 배경 그림의 자리(소품이 머리 뒤에 오지 않게) */at?:string;children:ComponentChildren}){
   const mask=(a:number,b:number)=>{const m=fadeMask(a,b);return {WebkitMaskImage:m,maskImage:m}},w=p.w+p.fade+60+'px',[a,b,c,d]=p.veil;
   return <div class="gw-poster" aria-hidden="true">
-    <div style={mask(p.w-p.fade*.6,p.w+p.fade)}><i style={{width:w,backgroundImage:bg}}/></div>
+    <div style={mask(p.w-p.fade*.6,p.w+p.fade)}><i style={{width:w,backgroundImage:bg,backgroundPosition:at}}/></div>
     <div style={mask(p.w-(big?0:26),p.w+p.fade*(big?.5:.42))}>{children}</div>
     <div style={mask(p.w-p.fade*.45,p.w+p.fade*.9)}><i style={{width:w,background:`linear-gradient(#120c24b8,#120c2400 ${a}px,#120c2400 ${b}px,#120c24${big?'c4':'d0'} ${c}px,#120c24f5 ${d}px)`}}/></div>
   </div>;
@@ -121,7 +123,7 @@ function Cards({s,L,card,plan,next,now,facts,order,cards,others,swap,go,cancel}:
   const who=castOf(s,card,next,plan.peak),space=text-60;
   const f=who.length>2?Math.min(space*.64,poster.w*.175):who.length===2?Math.min(space*.75,poster.w*.23):Math.min(space*.9,poster.w*.3),top=60+Math.max(0,space-f*1.4)*.45;
   return <>
-    <PosterArt key={card.id} p={poster} bg={room(goalOf(card.id)!.bg)} big><People ids={who} at={n=>seats(n,poster.w/2-14,poster.w*.9,top,f)}/></PosterArt>
+    <PosterArt key={card.id} p={poster} bg={room(goalOf(card.id)!.bg)} big><People ids={who} at={n=>seats(n,poster.w*(n===2&&booth(card.id)?.36:.5)-14,poster.w*.9,top,f)}/></PosterArt>
     <header class="gw-head"><em>{say(T.week,{n:s.studio!.week+1})}</em><h2>{T.title}</h2>
       {!view.done&&view.target!=null&&<p>{say(T.clock,{평가:clock.skillDebut?'데뷔 평가':'월말 평가',n:clock.skillLeft})}</p>}<MenuButton s={s}/></header>
     <div class="gw-text" data-on={card.id} aria-live="polite" style={{left:SIDE+'px',width:poster.w-SIDE+'px'}}>
@@ -138,7 +140,7 @@ function Tile({s,c,b,facts,small,choose}:{s:GameState;c:ThemeCard;b:Rect;facts:{
   // 드는 돈은 늘 보이게. 남는 자리에는 체력
   const money=facts.main.filter(x=>x.key==='money'),max=small?2:4,list=[...facts.main.filter(x=>x.key!=='money').slice(0,max-money.length),...money];
   if(list.length<max)list.push(...facts.more.filter(x=>x.key==='stamina'),...facts.more.filter(x=>x.key!=='stamina'));
-  const pic=b.w-156,grow=Math.min(1.5,Math.max(.7,b.h/94));
+  const pic=b.w-160,grow=Math.min(1.5,Math.max(.7,b.h/94));
   const at=(n:number):Seat[]=>n>2?seats(n,pic*.5,pic*.96,b.h*.19,Math.min(23*grow,pic*.27)):n===2?[{x:pic*.315,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1},{x:pic*.75,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1}]:[{x:pic*.61,y:b.h*.15,f:Math.min(64*grow,pic*.74),z:1}];
   return <button type="button" class={'gw-tile'+(small?' is-small':'')} data-goal={c.id} aria-label={[cat,name,...list.slice(0,max).map(x=>x.label+' '+x.value)].join(' ')} style={{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'}} onClick={choose}>
     <span class="gw-photo"><i style={{backgroundImage:room(goalOf(c.id)!.bg)}}/><People ids={who} at={at}/><u/></span>
@@ -163,7 +165,7 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
   const y=L.week.day(0).y,mid=(i:number)=>L.week.day(i).x+17,opts=day===null?[]:dayOptions(s,plan,next,R,F,card.id,day);
   const f=Math.min(94,poster.w*.45);
   return <>
-    <PosterArt p={poster} bg={room(goal.bg)} big={false}><People ids={cast.length>1?[cast.at(-1)!,cast.at(-2)!]:cast} at={n=>n>1?[{x:poster.w*.7,y:72,f:f*.81,z:1},{x:poster.w*.3,y:72,f:f*.81,z:1}]:[{x:poster.w*.5,y:72,f,z:1}]}/></PosterArt>
+    <PosterArt p={poster} bg={room(goal.bg)} big={false} at={booth(card.id)?'8% 30%':undefined}><People ids={cast.length>1?[cast.at(-1)!,cast.at(-2)!]:cast} at={n=>n>1?[{x:poster.w*.7,y:72,f:f*.81,z:1},{x:poster.w*.3,y:72,f:f*.81,z:1}]:[{x:poster.w*.5,y:72,f,z:1}]}/></PosterArt>
     <header class="gw-head is-week"><button type="button" class="gw-back" aria-label={T.title} onClick={back}><svg viewBox="0 0 11 18" width="11" height="18" fill="none"><path d="M9 2 2 9l7 7"/></svg></button><h2 class="gw-hide">{T.days}</h2>
       <Facts list={[...top,...money]}/><MenuButton s={s}/></header>
     <div class="gw-text is-week" style={{left:SIDE+'px',width:x-SIDE-12+'px'}}><small>{missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span class={missed?'is-missed':undefined} data-missed={missed?'':undefined}>{missed?goal.done:themeLine(card.id)}</span></div>
