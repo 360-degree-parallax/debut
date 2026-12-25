@@ -16,6 +16,8 @@ import type {Rules} from '../../core/config';
 import type {GameState} from '../../core/model';
 
 const M=TEXT.money;
+/** 만원 단위 글(1,080 · 12.5 · −50) */
+export const man=(v:number)=>(v<0?'−':'')+(Math.abs(v)/10000).toLocaleString('ko-KR',{maximumFractionDigits:1});
 export type ShopId='lesson'|'booth'|'practice'|'concert'|'dorm'|'company';
 export type ShopState='open'|'short'|'owned'|'met';
 export interface ShopCard{
