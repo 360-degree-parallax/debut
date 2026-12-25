@@ -69,6 +69,7 @@
   "seats": [["T02", 18], ["T01", 39], ["T03", 56], ["T20", 81]],
   "crowd": [[0, 16], [3000, 30], [15000, 48], [60000, 70]],
   "liveChat": [],
+  "_todoClimbed": "codex: ui.climbed 순위 발표에서 1위로 한 칸 올라갔을 때 한 줄(지금은 예시 글, DEC-286)",
   "_todoLiveChat": "codex: 생중계 화면에 뜨는 팬 글 2~3줄씩({ name, text }). 무대 결과와 상관없는 현장 반응",
   "reactions": {
     "_todo": "codex: 엔딩에 잡힌 멤버별 PULSE 반응. 멤버마다 { title(제목 한 줄), lines(팬 글 2줄) }. 준희 · 두 사람 글은 core/feed.ts airEnding에 있음",
