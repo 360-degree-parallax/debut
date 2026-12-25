@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)). 합계는 그대로.
 
 2026-12-25 · Claude · `scene-art-24` · 그림 24장 교체([DEC-348](06-decisions/decision-log.md), 2026-12-25 배포) · 영향 M1~M5의 이야기 장면 · PULSE · LINK · 일정 카드 그림. 진행 · 저장 규칙은 그대로이고 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 첫 주 태건 장면.

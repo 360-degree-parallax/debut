@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)).
 
 2026-12-25 · Claude · `scene-art-24` · 이어서 고른 새 그림 24장을 반영함([DEC-348](06-decisions/decision-log.md), 2026-12-25 배포). 이야기 장면 5 · PULSE와 LINK 개인 사진 12 · 일정 카드 7. 이야기 장면 5장은 얼굴과 소품이 잘리지 않게 자리 값을 다시 잼. 남은 그림은 [백로그 P1-C11](BACKLOG.md). 제작 완료 수 · 분모 · 합계는 유지.
