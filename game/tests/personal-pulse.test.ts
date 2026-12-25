@@ -150,7 +150,7 @@ it('LINK 사진은 전달된 줄에만 붙고 승재 정면만 선택에 따라 
        const frames=()=>t.lines.flatMap(l=>personalAttachments(t.tpl,l.from,l.text));
        expect(frames()).toHaveLength(id==='S41'?3:0);
        respond(s,id,index);
-       expect(frames()).toHaveLength(id==='S41'?3:index===0?1:0);
+       expect(frames()).toHaveLength(id==='S41'?3:index===0&&id==='D33'?1:0);
        for(const f of frames())if(f.src.startsWith('art/link-personal/'))files.add('../public/'+f.src);
      }
    }
