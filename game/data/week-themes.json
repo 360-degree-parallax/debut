@@ -20,7 +20,7 @@
     "dance": {"line": "실력", "done": "댄스 연습 한 번 마치기", "art": "T08", "bg": "practice-room", "who": ["T20"], "route": [["practice:dance"], ["lesson:dance", "practice:dance"], ["rec"], ["choreo"], ["rec"]]},
     "rap": {"line": "실력", "done": "랩 연습 한 번 마치기", "art": "T03", "bg": "recording-booth", "who": ["T03"], "route": [["rec"], ["lesson:rap", "practice:rap"], ["rec"], ["rec"], ["practice:rap"]]},
     "joint": {"line": "팀워크", "done": "둘이 연습 한 번 마치기", "art": "T07", "bg": "practice-small", "who": ["T01", "T20"], "route": [["practice"], ["duo"], ["rec"], ["joint"], ["rec"]]},
-    "monitor": {"line": "인지도", "done": "수첩의 「반응 살피기」에서 원문 보기", "art": "C08", "bg": "ilshin-office", "who": ["T02", "T20"], "route": [["rec"], ["camera"], ["rec"], ["rec"], ["rec"]]},
+    "monitor": {"line": "인지도", "done": "팬 반응 모니터링 정리하기", "art": "C08", "bg": "ilshin-office", "who": ["T02", "T20"], "route": [["rec"], ["camera"], ["rec"], ["rec"], ["rec"]]},
     "fan-talk": {"line": "팬덤", "done": "자체 콘텐츠나 라이브 방송 한 번 마치기", "art": "C01", "bg": "ilshin-office", "who": ["T03"], "route": [["fanlive", "letter"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "fan-stage": {"line": "팬덤", "done": "팬미팅 한 번 마치기", "art": "C11", "bg": "backstage", "who": ["T03", "T01", "T02", "T20"], "route": [["*"], ["rec"], ["rec"], ["live"], ["rec"]]},
     "speech": {"line": "팬덤", "done": "팬들에게 건넬 인사 연습하기", "art": "S11", "bg": "backstage", "who": ["T03"], "route": [["*"], ["rec"], ["fanlive", "letter"], ["rec"], ["rec"]]},

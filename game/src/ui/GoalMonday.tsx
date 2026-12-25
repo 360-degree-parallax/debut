@@ -162,7 +162,7 @@ const Pairs=({list}:{list:Fact[]})=><span class="gw-pairs">{list.map(f=><span ke
 function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setEdits,back,start,editing}:Shared&{who?:string;canLead:boolean;edits:DayEdit[];setLead:(id?:string)=>void;setEdits:(e:DayEdit[])=>void;back:()=>void;start:()=>void;editing:boolean}){
   const [day,setDay]=useState<number|null>(null),[all,setAll]=useState(false),[why,setWhy]=useState('');
   const days=useMemo(()=>planDays(s,next,R),[next]),peak=useMemo(()=>planPeak(card.id,next,R),[next]);
-  const goal=goalOf(card.id)!,{poster,x,label,bar}=L.week,cast=castOf(s,card,plan.next,plan.peak),missed=peak<0&&card.id!=='monitor';
+  const goal=goalOf(card.id)!,{poster,x,label,bar}=L.week,cast=castOf(s,card,plan.next,plan.peak),missed=peak<0;
   const put=(e:DayEdit)=>{
     const bad=tryDay(s,next,R,F,e);
     if(!bad){setEdits([...edits.filter(o=>o.b!==e.b),...(plan.days[e.b]!.act===e.id&&!e.duo&&!e.focus&&!e.opts?[]:[e])]);setWhy('')}else setWhy(bad);

@@ -23,12 +23,11 @@ export function slotArt(job?:Job){
 
 // HOME 첫 화면. 주차별 편성 규칙은 호출부에 두고 화면 구조는 공유한다.
 export function WeekOverview({s,w,viewRef,assignedCount,fixedCount,weekForecast,who,select,goalControl,
- tools,toolsLabel,slot,blocked,report,start,disabled,first,hint,startLabel='오늘 일정 시작',reportDisabled,notice}:{
+ tools,toolsLabel,slot,blocked,report,start,disabled,first,hint,startLabel='오늘 일정 시작',reportDisabled}:{
  s:GameState;w:StudioState;viewRef:import('preact').Ref<HTMLDivElement>;assignedCount:number;fixedCount:number;
  weekForecast:ReturnType<typeof forecast>;who?:string;select:(id:string)=>void;goalControl?:ComponentChildren;
  tools:()=>void;toolsLabel?:string;slot:(day:number,half:Half)=>ComponentChildren;blocked:string;report:()=>void;start:()=>void;
  disabled:boolean;first?:boolean;hint?:string;startLabel?:string;reportDisabled?:boolean;
- /** 머리 줄과 시간표 사이 한 줄(F5 팬 반응 제안) */ notice?:ComponentChildren;
 }){
  return <div class="wg wac week-a-overview" ref={viewRef} data-first={first||undefined}>
   <div class="wa-head"><span class="wa-count"><b>{w.week+1}주차</b>　<strong>{assignedCount}<small>/10</small></strong><ForecastTag s={s}/></span>
@@ -37,7 +36,6 @@ export function WeekOverview({s,w,viewRef,assignedCount,fixedCount,weekForecast,
    <details class="wa-castmenu"><summary>멤버 체력</summary><div class="wk-cast" aria-label="멤버별 체력">{s.members.map(p=><button key={p.id} aria-pressed={who===p.id} onClick={()=>select(p.id)}><PxFace id={p.id}/><span>{p.name} <b>{Math.floor(p.state.stamina)}</b></span></button>)}</div></details>
    {toolsLabel&&<button class="wa-quiet" onClick={()=>tools()}>{toolsLabel}　›</button>}</div>
   </div>
-  {notice}
   <div class="wa-grid wk-grid" aria-label="이번 주 시간표">
    <div class="wg-row wg-label"><span/><span class="wa-time">오전</span><span class="wa-time">오후</span></div>
    {[...'월화수목금'].map((n,d)=><div class={'wg-row '+(s.day%7===d?'current':'')} data-col={d} key={d}>

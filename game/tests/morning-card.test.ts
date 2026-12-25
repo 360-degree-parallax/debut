@@ -13,7 +13,6 @@ import {syncOf} from '../src/core/duo-practice';
 import {eveNight} from '../src/core/evening';
 import {cardVisits,dayCards,defaultPicks,gainsOn,gainsThisWeek,settleVisit} from '../src/core/morning-card';
 import {confirmMorning,morningOpen,picksNow,setPick,visitsOn,type Visit} from '../src/core/morning-detail';
-import {readOriginals,watchLines} from '../src/core/fan-watch';
 import {recentSupport} from '../src/core/budget';
 import {recordWeekGoal} from '../src/core/week-result';
 import type {GameState} from '../src/core/model';
@@ -166,13 +165,5 @@ describe('사무실 일이 옮겨 간 곳',()=>{
     const before=s.company!.trust;
     for(const day of [71,74]){s.day=day;recordWeekGoal(s,R)}
     expect(s.company!.trust).toBe(before);
-  });
-  it('원문을 읽은 날은 그 주에만 남고 다른 값은 그대로다',()=>{
-    const s=week(70,FIVE),before=structuredClone(s);
-    readOriginals(s);expect(s.studio!.watched).toBe(70);
-    s.day=72;readOriginals(s);expect(s.studio!.watched).toBe(70);
-    s.day=70;delete s.studio!.watched;expect(s).toEqual(before);
-    s.day=77;readOriginals(s);expect(s.studio!.watched).toBeUndefined();
-    expect(watchLines(newStoryGame(3),R)).toEqual([]); // 데뷔 전에는 살펴볼 것이 없음
   });
 });

@@ -7,11 +7,10 @@ import {assignBlock,blockOptions,blockView,clearBlock,halfViews,practiceFocus,FO
 import {bundle,dayJobs} from '../src/core/week-grid';
 import {confirmWeek,deskNow,editCost,keepToday,saveEdit} from '../src/core/week-plan';
 import {previewWeek} from '../src/core/week-preview';
-import {readOriginals} from '../src/core/fan-watch';
 import {fitMinutes} from '../src/core/care';
 import {board} from '../src/core/week-ac';
 import {taskMinutes} from '../src/core/tasks';
-import {missionHint} from '../src/core/mission-flow';
+import {missionHint,missionPool} from '../src/core/mission-flow';
 import {weeklyProgress} from '../src/core/studio';
 import {serialize,deserialize} from '../src/core/save';
 import type {GameState} from '../src/core/model';
@@ -243,15 +242,14 @@ describe('이번 주 목표를 요일 고르기만으로 채운다',()=>{
     expect(missionHint(s.studio!)).toBe('달성 완료');
   });
   it('같이 먹는 한 끼',()=>{expect(weeklyProgress(week('meal',b=>[b===2?'meal':'practice']).studio!).reached).toBe(true)});
-  it('반응 살피기: 수첩에서 댓글 원문을 읽으면 달성. 옛 저장의 모니터링 기록도 센다',()=>{
+  it('반응 살피기: 옛 저장의 모니터링 기록은 그대로 세고, 새 목표로는 내지 않는다',()=>{
     const s=week('monitor',()=>['practice']);
     expect(weeklyProgress(s.studio!).reached).toBe(false);
-    readOriginals(s);
+    s.studio!.receipts.push({...s.studio!.receipts[0]!,id:'old',task:'pr_monitor',approach:'quick',members:[]});
     expect(weeklyProgress(s.studio!).reached).toBe(true);
     expect(missionHint(s.studio!)).toBe('달성 완료');
-    const old=week('monitor',()=>['practice']);
-    old.studio!.receipts.push({...old.studio!.receipts[0]!,id:'old',task:'pr_monitor',approach:'quick',members:[]});
-    expect(weeklyProgress(old.studio!).reached).toBe(true);
+    const next=setup();next.feed={...(next.feed??{}),posts:[{id:'p',at:0,kind:'official'}]} as never;
+    expect(missionPool(next,draft(next,R),R).feasible.has('monitor')).toBe(false);
   });
 });
 

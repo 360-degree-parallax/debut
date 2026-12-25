@@ -18,8 +18,6 @@ export function reached(m: Mission, w: StudioState):boolean {
     // 기존 판정은 goal, receipts, groupOnly만 참조한다.
     return weeklyProgress({...w, mission:undefined, receipts, goal: m.legacy}).reached;
   }
-  // 수첩 「반응 살피기」에서 원문을 읽으면 달성(DEC-338). 옛 저장의 모니터링 기록도 그대로 센다
-  if (m.id === 'monitor' && w.watched !== undefined && Math.floor(w.watched / 7) === w.week) return true;
   const rows = receipts.filter(r => m.id === 'joint' && pairWork(r) || r.task === m.task && (!m.approach || r.approach === m.approach));
   if (m.distinct === 'days') return new Set(rows.map(r => r.day)).size >= 2;
   if (m.distinct === 'members') return new Set(rows.flatMap(r => r.members)).size >= 2;

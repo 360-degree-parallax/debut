@@ -36,7 +36,6 @@ import {WeekPick} from './WeekPick';
 import {PracticeLine} from './PracticeLine';
 import {choosePractice,type Preset} from '../core/member-practice';
 import {choosePair} from '../core/pair-practice';
-import {FanWatchMonday} from './FanWatch';
 import {WEEK_PICK_EVENT,takeWeekPick} from './shell-nav';
 import {headline,num} from './week-delta';
 import './week-blocks.css';
@@ -162,7 +161,6 @@ export function WeekBlocks(p:WeekBlocksProps){
     <header class="wkd-head">
       <h2>{say(UI.title,{w:w.week+1})}{locked?' · 확정':''}</h2>
       {alert?<p class="wkd-note wb-error" role="alert">{alert}</p>:w.left?.length?<p class="wkd-note" role="status">{w.left.join(' ')}</p>:null}
-      {!locked&&!p.sealed&&!p.blocked&&p.run&&<FanWatchMonday s={s} w={w} run={p.run} head/>}
       <span class="wkd-space"/>
       {incidents.length>0&&<>
         <button class="wb-event" onClick={e=>(e.currentTarget.nextElementSibling as HTMLDialogElement).showModal()}>⚡ 돌발 {incidents.length}</button>

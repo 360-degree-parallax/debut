@@ -67,7 +67,6 @@ export type StudioState = {
   history?:number[]; sharedAt?:number; photoCalled?:boolean;
   stories?:import("./studio-events").Entry[];
   moments?:{day:number;index:number}[];
-  /** 이번 주에 팬 댓글 원문을 살펴본 날(목표 「반응 살피기」) */ watched?:number;
   /** 이번 주에 집중해서 키울 한 사람(week-lead.ts). 없으면 넷이 고르게 */ lead?:string;
   mission?:MissionWeek; priorSlate?:string[]; seenRequests?:number[];
   groupOnly?:boolean; week:number; goal:number; calendar:Record<number,Job>; day:number; jobs:Job[]; routes:number[];

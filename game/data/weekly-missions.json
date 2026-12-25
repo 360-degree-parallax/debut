@@ -15,7 +15,7 @@
   {"id": "dance", "category": "실력 육성", "name": "안무 집중", "condition": "한 명과 댄스 위주로 연습하기", "gains": ["댄스", "지도 경험치"], "gate": "개인 댄스 개방", "task": "train_solo", "approach": "dance"},
   {"id": "rap", "category": "실력 육성", "name": "래핑 집중", "condition": "한 명과 랩 파트 연습하기", "gains": ["래핑", "지도 경험치"], "gate": "개인 래핑 개방", "task": "train_solo", "approach": "rap"},
   {"id": "joint", "category": "실력 육성", "name": "둘의 합", "condition": "멤버 둘이 파트 순서 맞추기", "gains": ["댄스", "지도 경험치"], "gate": "두 명 합동 개방", "task": "train_joint", "approach": "order"},
-  {"id": "monitor", "category": "팬덤", "name": "반응 살피기", "condition": "수첩에서 팬 댓글 원문 보기", "gains": [], "gate": "살펴볼 댓글이 수첩에 있음", "task": "pr_monitor"},
+  {"id": "monitor", "category": "팬덤", "name": "반응 살피기", "condition": "팬 반응 모니터링 정리하기", "gains": ["언론 경험치"], "gate": "공개 이력과 모니터링 업무", "task": "pr_monitor"},
   {"id": "fan-talk", "category": "팬덤", "name": "팬 소통", "condition": "팬 소통 방송 한 번 마치기", "gains": ["언론 경험치"], "gate": "팬 소통 방송 제안", "task": "pr_fan"},
   {"id": "fan-stage", "category": "팬덤", "name": "팬미팅", "condition": "팬미팅 한 번 진행하기", "gains": ["언론 경험치"], "gate": "데뷔 후 mid 이상, 팬미팅 제안", "task": "fan_meeting"},
   {"id": "speech", "category": "팬덤", "name": "팬 앞에서 말하기", "condition": "팬들에게 건넬 인사 연습하기", "gains": ["소통", "지도 경험치"], "gate": "팬 앞 말하기 개방", "task": "train_variety", "approach": "talk"},

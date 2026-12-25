@@ -1,4 +1,3 @@
-import {watchLines} from './fan-watch';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {programsFor} from './hand';
@@ -70,7 +69,6 @@ export function missionEvidence(w:StudioState){
     m.id==='joint'&&pairWork(r)||r.task===m.task&&(!m.approach||r.approach===m.approach));
   if(m.distinct==='days')return days(matches);
   if(m.distinct==='members')return '개인 면담 '+new Set(matches.flatMap(r=>r.members)).size+'/2명';
-  if(m.id==='monitor'&&w.watched!==undefined&&!matches.length)return day(w.watched)+' · '+m.name;
   const first=matches[0];
   if(first)return day(first.day)+' · '+(first.note||first.title);
   const partial=group.find(r=>r.note==='준희가 잘린 영상')??rows.find(r=>r.note==='세 명 연습본');
@@ -107,7 +105,8 @@ export function missionPool(s:GameState,w:StudioState,R:Rules){
       days.some(d=>d<g&&fits(d,[solo(team[0]!)])&&days.some(e=>d<e&&e<g&&fits(e,[solo(team[1]!)])))))))feasible.add('song');
   for(const m of missions){
     if(!m.task||debuted&&m.category==='데뷔 준비')continue;
-    if(m.id==='monitor'){if(watchLines(s,R).length)feasible.add(m.id);continue}
+    // 모니터링 업무는 이제 고를 수 없음(DEC-338). 수첩에서 팬 글을 살펴보는 화면(팬층 PR)이 들어오면 연다
+    if(m.id==='monitor')continue;
     if(m.distinct==='days'){if(groups.length>=2)feasible.add(m.id);continue}
     if(m.distinct==='members'){
       const talks=team.map(id=>({task:m.task!,approach:m.approach!,members:[id]}));

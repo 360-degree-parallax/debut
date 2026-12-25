@@ -181,5 +181,3 @@
 .nb-past-nav { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); }
 .nb-past-nav button { min-width: 44px; min-height: 44px; }
 .nb-past p { margin: 4px 0; overflow-wrap: anywhere; }
-/* 작은 폰: 앱 머리 줄용 sticky(style.css header)가 수첩 안 소제목에도 걸려, 내리면 앞 소제목과 겹쳤음 */
-@media (max-width: 720px) { .nb .bk-dash header { position: static; } }

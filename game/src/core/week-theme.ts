@@ -135,9 +135,8 @@ function routePlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'
       break;
     }
   });
-  // 「반응 살피기」는 일정이 아니라 수첩에서 이룬다(고를 수 있으면 언제나 가능)
   const peak=planPeak(c.id,next,R);
-  return {next,ok:!!g&&asked&&(peak>=0||c.id==='monitor'),peak,days:planDays(s,next,R)};
+  return {next,ok:!!g&&asked&&peak>=0,peak,days:planDays(s,next,R)};
 }
 /** 월요일에 요일 하나를 다른 활동으로 바꾼 것(하루 전체). 확정할 때 같은 순서로 다시 넣는다 */
 export interface DayEdit{b:number;id:string;duo?:DuoPlan;focus?:Record<string,Focus>;opts?:PickOpts}

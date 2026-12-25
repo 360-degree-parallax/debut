@@ -173,5 +173,4 @@ import './month-px.css';
 import './snap.css';
 import './month-stage.css';
 import './report-wall.css';
-import './fan-watch.css';
 import './px-btn.css';
