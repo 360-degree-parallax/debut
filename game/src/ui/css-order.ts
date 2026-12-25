@@ -150,6 +150,7 @@ import './road/road.css';
 // DEC-221 큰 무대와 위기
 import './big/door.css';
 import './big/big.css';
+import './big/masked.css';
 import './desk/desk.css';
 import './notebook-desk.css';
 import './wardrobe.css';
