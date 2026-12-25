@@ -60,7 +60,10 @@ try {
       await p.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs'), null, { timeout: 60000 });
       const g = await p.locator('iframe[title=DEBUT]').count() ? p.frames().find((f) => f.url().includes('gameViewport')) : p.mainFrame();
       const game = () => g.evaluate(() => localStorage.getItem('debut-save'));
+      // 바깥 화면이 게임 틀의 크기를 맞추기 전에 누르면 단추가 옮겨 가 헛누르므로, 맞춘 뒤 누르고 POST가 열렸는지까지 본다
+      if (await p.locator('iframe[title=DEBUT]').count()) await g.waitForFunction(() => document.documentElement.dataset.fitted === 'true');
       await g.locator('.mtabs button').filter({ hasText: 'POST' }).click();
+      await g.locator('.mtabs [data-tab=mail][aria-current=page]').waitFor();
       await g.locator('[data-case=fit1]').click();
       assert.match(await g.locator('[data-post-thread=fit1]').innerText(), /이번 호에 네 분을 한 면에/);
       const opened = await game();
