@@ -17,7 +17,7 @@ it('첫 팀은 본인 사진와 취미 사진을 사용하고 별도 사건의 �
       expect(files['../public/'+path]).toBeDefined();
     }
     expect(linkKeepsake(id)).toContain('/'+id+'-');
-    expect(linkHeader(id,'ma-taegun-eggroll')).toBeUndefined();
+    expect(linkHeader(id,'ma-taegun-empty-desk')).toBeUndefined();
   }
   expect(linkFocus('T03')).toBe('50% 50%');
   expect(linkFocus('T20')).toBe('50% 50%');
