@@ -149,3 +149,13 @@ describe('진행', () => {
     expect(ceoLineKind({ pass: false, avg: 40.9, target: 41 })).toBe('close');
   });
 });
+
+describe('월말 평가 화면 그림(DEC-275)', () => {
+  it('옛 화풍 단체 원화를 쓰지 않고, 있는 장소 그림 + 새 반신만 씀', async () => {
+    const spec = 'node:fs'; // tsconfig에 node 형식이 없어 이름을 변수로
+    const { existsSync, readFileSync } = await import(/* @vite-ignore */ spec);
+    const src: string = readFileSync('src/ui/MonthEval.tsx', 'utf8');
+    expect(src).not.toMatch(/storyPath\(|monthly-(great|close|retry|clear)|vn-1221|link-live/);
+    for (const f of ['monthly-stage', 'practice-room', 'practice-small-night']) expect(existsSync(`public/scene/portrait/${f}.webp`), f).toBe(true);
+  });
+});
