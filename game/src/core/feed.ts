@@ -20,6 +20,7 @@ import {pulseLock,firstWeekend,introReady,introCopy,materialLabel} from './first
 // - 같은 사건이 PULSE(글) · BUZZ(해석 제목) · LINK(사적 씨앗 줄)에 다르게 남음: FeedSignal. 채팅 엔진은 feedSignals()를 읽음.
 // - 숨김 값(관계 숫자 · 팬 계정 마음)은 view 함수 밖으로 나가지 않는다.
 import { dueTeasers, markPublished } from './teaser-plan';
+import { lockTeaserScene } from './album-aim';
 import { planFor } from './team';
 import threadData from '../../data/buzz-threads.json';
 import feedJson from '../../data/feed.json';
@@ -544,9 +545,11 @@ export function publishTeasers(st: GameState, R: Rules): number {
     ).join('  /  ');
     const title = step === 'tracklist' ? (combined ? '트랙리스트 · 영상 티저' : '트랙리스트')
       : step === 'teaser' ? '영상 티저' : step === 'mv' ? '뮤직비디오' : '콘셉트 포토';
-    const text = [heading, title + ' 공개', step === 'tracklist' ? list : '', '발매 DAY ' + (comeback + 1)].filter(Boolean).join(' · ');
     if (!markPublished(st, comeback, step, st.day)) continue;
-    if (combined && step === 'tracklist') markPublished(st, comeback, 'teaser', st.day);
+    const both = combined && step === 'tracklist' && markPublished(st, comeback, 'teaser', st.day);
+    // #378 영상 티저가 나가는 순간 담긴 장면을 고정하고 글에 짧게 붙임
+    const scene = step === 'teaser' || both ? lockTeaserScene(st, comeback) : '';
+    const text = [heading, title + ' 공개', scene, step === 'tracklist' ? list : '', '발매 DAY ' + (comeback + 1)].filter(Boolean).join(' · ');
     addPost(st, R, { at: abs(st), kind: 'official', author: 'official', photo: step === 'concept_photo' ? TEASER_PHOTO : null,
       text, likes: likesFor(st, R, 'official', 1), lines: [], signal: null });
     count++;

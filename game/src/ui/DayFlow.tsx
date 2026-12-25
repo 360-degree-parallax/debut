@@ -57,6 +57,8 @@ import {tryStartDay} from './edition-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
 import {colorOf} from './WeekBlocks';
 import './day-flow.css';
+import {AIM_TEXT,teaserAsk} from '../core/album-aim';
+import {TeaserSheet} from './AlbumScene';
 import {PxFace} from './pixel';
 import {companyDay,rankToday,ARC_TEXT} from './day-arc-view';
 
@@ -103,6 +105,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   const [extra,setExtra]=useState<''|'story'|'after'|'moment'>('');
   const [toast,setToast]=useState<{id:string;room:string;at:number;text:string}>();
   const [boardOpen,setBoard]=useState(false);
+  const [sceneFor,setScene]=useState<number|null>(null); // #378 영상 티저에 담을 장면
   useShellRequest(['weekly'],()=>setWeek(true));
   const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)},run),half=urgentLine(s);
   const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로
@@ -206,6 +209,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     ...waiting.map(i=>({key:i.uid,chip:undefined,text:'답할 일 · '+incidentDef(i.id)?.title+'　›',on:shut(()=>setAnswer(i.uid))})),
     ...chips.filter(c=>c.dueToday).map(chipRow),
     ...(resume?extraRow:[]),
+    ...(teaserAsk(s)!==null?[{key:'scene',chip:undefined,text:AIM_TEXT.teaser.title+'　›',on:shut(()=>setScene(teaserAsk(s)))}]:[]),
     ...(arc&&(rank||s.activity?.phase==='live')?[{key:'rank',chip:undefined,text:rankText+'　›',on:shut(()=>setBoard(true))}]:[]),
     ...(arc&&dailyFrom(s)?[{key:'week',chip:undefined,text:ARC_TEXT.week+'　›',on:shut(()=>setWeek(true))}]:[]),
     ...chips.filter(c=>c.kind!=='talk'&&!c.dueToday).map(chipRow),
@@ -227,6 +231,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
     <SunNight s={s} run={run} w={w} goRoom={room=>{setToast(undefined);setTalk(room)}} tools={<>
       <button class="sun-front-open" data-sun-record onClick={()=>setRecord(true)}>{SUN_TEXT.record}　›</button>
     </>}/>
+    {sceneFor!==null&&<TeaserSheet s={s} run={run} comeback={sceneFor} close={()=>setScene(null)}/>}
     {board&&<WeekBoard b={board} s={s} close={()=>setBoard(false)}/>}
     {record&&<Sheet class="sun-sheet sun-record" label={SUN_TEXT.record} onDismiss={()=>setRecord(false)}>
       <header><b>{DAY_KO[day]}요일 · {SUN_TEXT.record}</b><button type="button" onClick={()=>setRecord(false)}>닫기</button></header>
