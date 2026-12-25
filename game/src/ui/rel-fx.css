@@ -79,3 +79,6 @@
   .vn.sl.vn-cinema .vn-relfx,.vn.sl.vn-cinema .vn-relfx *{animation:none!important}
   .vn.sl.vn-cinema .sl-stage .sl-veil::after,.vn.sl.vn-cinema .sl-stage .sl-world::before{animation:none!important}
 }
+/* 긴 저장 이름(하트 붙음)은 마지막 글자만 떨어지지 않게 나누고, 낮은 화면에서는 날짜 줄과 떨어뜨림 */
+.rf-tx h1{text-wrap:balance;word-break:keep-all}
+@media (max-height:360px){.rf-tx{top:max(14dvh,48px)}}
