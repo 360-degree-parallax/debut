@@ -89,3 +89,18 @@ it('승재의 메모와 커버를 직접 본 경우만 두 기억을 꺼낸다',
  expect(end.lines.some(l=>l.text.includes('초인종'))).toBe(true);
  expect(end.lines.at(-1)?.text).toContain('적어 놓잖아');
 });
+
+it('대면과 통화는 발화 단위로 끝내고 문자와 댓글은 원래 표기를 쓴다',()=>{
+ for(const sc of scenes){
+   const turns=[...sc.lines,...(sc.choice?.options.flatMap(o=>o.lines)??[])];
+   for(const line of turns){
+     if(!line.who)continue;
+     if(sc.id==='w07.side-route'&&line===sc.lines.at(-1))continue;
+     if(sc.id==='w08.side-receipt'&&'when' in line&&line.when){
+       if(!line.when.endsWith('=call')||line.who==='T20')continue;
+     }
+     expect(line.text,sc.id).toMatch(/[.!?]$/);
+   }
+ }
+ expect(scenes.find(x=>x.id==='w08.side-stage')?.lines.some(l=>l.text.endsWith('ㅋㅋ〉'))).toBe(true);
+});
