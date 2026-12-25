@@ -79,7 +79,7 @@ async function calendar(page,tag){
   if(await page.locator('.wkd.wb-overview:visible').count())await checkWeek(page,tag);
  }
 }
-/** DEC-318: 칸별 편집이 하던 열 칸을 요일 고르기에서. 요일마다 오전 · 오후를 따로 고르고, 비우면 확정이 막힌다. */
+/** DEC-340: 칸별 편집이 하던 열 칸을 요일 고르기에서. 요일마다 오전 · 오후를 따로 고르고, 비우면 확정이 막힌다. */
 async function checkHalves(page,tag){
  const root=page.locator('.wkd.wb-overview:visible'),pick=page.locator('.wkd.wb-pick:visible');
  assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),5);

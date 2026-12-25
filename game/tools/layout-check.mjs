@@ -212,7 +212,7 @@ async function openRes(page) { await page.locator('[data-home-res]>:first-child:
 // DEC-225: 재화 · 능력치는 「팀 기록」의 통장, 목표 줄은 일정
 async function closeRes(page) { for (let i = 0; i < 4 && await page.locator('dialog.tr[open]').count(); i++) { await page.locator('dialog.tr .tr-sheet-head>button:visible, dialog.tr .tr-back:visible, dialog.tr .mn-close:visible').last().click(); await page.waitForTimeout(60); } }
 async function openPlan(page) {
-  // 월요일 주간표(고르는 화면)가 떠 있으면 전체 메뉴 단추가 가려져 있어 직접 부름(칸별 편집을 없앤 뒤, DEC-318)
+  // 월요일 주간표(고르는 화면)가 떠 있으면 전체 메뉴 단추가 가려져 있어 직접 부름(칸별 편집을 없앤 뒤, DEC-340)
   if (await page.locator('.wb-overview:visible').count()) await page.locator('[data-home-menu]').first().dispatchEvent('click');
   else await page.locator('[data-home-menu]:visible,[aria-label="전체 메뉴"]:visible').first().click();
   await page.locator('[data-full-menu] [data-menu=record]').click();
@@ -550,7 +550,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.sun-home').count()) await inView('본편 홈', '[data-sun-go]');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
   await openWeekly();
-  // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 열 칸은 요일마다 오전 · 오후를 따로 고를 수 있는지로 검사(DEC-318).
+  // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 열 칸은 요일마다 오전 · 오후를 따로 고를 수 있는지로 검사(DEC-340).
   await page.locator('.wb-overview').waitFor();
   await rec('첫 주 블록 편성');
   if(await page.locator('.wb-overview .wb-card[data-block]').count()!==5 || !(await page.locator('.wb-overview .wb-card[data-block]:enabled').count())) errs.push('첫 주 평일 요일 카드 다섯 장 편성 불가');

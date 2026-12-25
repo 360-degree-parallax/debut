@@ -171,7 +171,7 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules,opts
   return '';
 }
 
-// ── 사무실에 남기(DEC-318) ────────────────────────────────
+// ── 사무실에 남기(DEC-340) ────────────────────────────────
 // 멤버의 일정은 그대로 두고 매니저만 보고서나 모니터링을 한다. 그래서 확정한 주의 잠금을 풀지 않고 바꾼 횟수로도 세지 않는다.
 type DeskTask=typeof DESK[number]['task'];
 /** 오늘 이미 남기로 한 일 */

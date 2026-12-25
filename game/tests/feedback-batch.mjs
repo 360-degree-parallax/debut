@@ -24,7 +24,7 @@ try {
   const add = async (message, capture = false) => {
     await dialog.locator('.feedback-text textarea').fill(message);
     if (capture) await dialog.getByLabel('PNG 함께 담기').check({ timeout: 10000 });
-    await dialog.getByRole('button', { name: '담기', exact: true }).click();
+    await dialog.getByRole('button', { name: '보관함에 담기', exact: true }).click();
     await dialog.getByText('이 기기에 담았어요.').waitFor();
   };
   await page.goto(base, { timeout: 60000 });

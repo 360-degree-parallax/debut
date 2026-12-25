@@ -1,4 +1,4 @@
-// DEC-318 「사무실에 남기」: 매니저가 따로 갈 곳이 없는 날 아침, 하루 시작 단추 곁에 둔다. 보고서와 모니터링 중 하나.
+// DEC-340 「사무실에 남기」: 매니저가 따로 갈 곳이 없는 날 아침, 하루 시작 단추 곁에 둔다. 보고서와 모니터링 중 하나.
 // 멤버의 일정은 그대로라 확정한 주를 풀지 않는다(core/week-plan.ts stayAtDesk).
 import {useState} from 'preact/hooks';
 import {R} from '../game';

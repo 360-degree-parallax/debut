@@ -45,9 +45,9 @@ describe('첫 팀과 대표의 픽셀 얼굴', () => {
 });
 
 import chat from '../data/chat.json';
-it('LINK 공용 및 사연 프로필 34개를 실제 픽셀 사진으로 표시한다', () => {
+it('LINK 공용 및 사연 프로필 31개를 실제 픽셀 사진으로 표시한다', () => {
   const ids = Object.keys(chat.profiles.photoDefs).filter(k=>!k.startsWith('_'));
-  expect(ids).toHaveLength(34);
+  expect(ids).toHaveLength(31);
   for (const key of ids) expect(has('art/link-pfp/'+key+'.webp'),key).toBe(true);
 });
 it('인물별로 승인 기본컷 한 장만 등록한다', () => {

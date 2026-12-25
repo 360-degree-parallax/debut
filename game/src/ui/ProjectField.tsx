@@ -35,9 +35,9 @@ export function ProjectField({scene,run}:{scene:NonNullable<ReturnType<typeof cu
   const F=SCENES.field, look=(F as unknown as Record<string,{short:string[];go:string}>)[job.id]??F.advert;
   const image=jobCard(job.id,job.member);
   const hints={
-    take:canTake?'체력 소모 · 완성도 집중':'체력이 부족해요',
-    learn:canGrow?SKILL_LABEL[skill]+' 연습':'완성도 보완 · 실력 상한 도달',
-    trust:'멤버에게 결정 맡기기 · 신뢰도'
+    take:canTake?'체력 사용 · 완성도에 집중':'체력이 부족해요',
+    learn:canGrow?SKILL_LABEL[skill]+' 연습':'실력은 최고치예요. 완성도를 보완해요.',
+    trust:'멤버에게 맡기기 · 신뢰도'
   };
   // 마지막 쪽은 멤버의 말. 거기까지 읽으면 고를 말과 셔터가 나온다.
   const pages=[...fieldPages(script.lines),{who:job.name,text:lines.ask??''}];

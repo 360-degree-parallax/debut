@@ -104,7 +104,7 @@ it('예상은 성장 한계에서 끊지 않아, 한계가 드러나지 않는�
  const s=setup();
  const w=draft(s,R);
  const job={task:'train_solo',approach:'dance',members:[s.members[0]!.id]};
- // 참관 +40이 없어진 뒤(DEC-318)로 보통 연습 한 번은 한계를 넘지 못한다. 성장 속도를 키워 끊지 않는지만 본다.
+ // 참관 +40이 없어진 뒤(DEC-340)로 보통 연습 한 번은 한계를 넘지 못한다. 성장 속도를 키워 끊지 않는지만 본다.
  const fast={...R,growth:{...R.growth,basePerSlot:R.growth.basePerSlot*1000}} as typeof R;
  w.calendar={0:job};w.afternoons={};w.jobs=[job];
  for(const m of s.members)for(const k of SKILLS)m.potential.ceiling[k]=m.skills[k]+0.01;

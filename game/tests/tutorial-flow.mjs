@@ -130,7 +130,7 @@ try {
   }
   assert.equal(await confirmWeek.getAttribute('data-state'),'start');
   assert.ok(await confirmWeek.isEnabled());
-  // DEC-318: 한 칸(금요일 오후)만 비워도 확정이 막히고, 그 칸만 다시 넣으면 열림
+  // DEC-340: 한 칸(금요일 오후)만 비워도 확정이 막히고, 그 칸만 다시 넣으면 열림
   const friday=async()=>{await tap('.week-art[data-block="4"]');await game.locator('.wkd-span button').filter({hasText:/^오후/}).tap()};
   await friday();
   await tap('.wkd-clear');

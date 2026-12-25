@@ -187,7 +187,7 @@
   .wl-four{display:none}
 }
 
-/* ── 챙기기 · 하루/오전/오후 · 비우기 · 나뉜 날(DEC-318) ── */
+/* ── 챙기기 · 하루/오전/오후 · 비우기 · 나뉜 날(DEC-340) ── */
 .wrap.app .wkd.wkd-pick>.wkd-head{flex-wrap:nowrap}
 .wkd-pick .wkd-tabs{flex:none}
 .wkd-span{display:flex;gap:4px;margin-left:clamp(2px,1cqw,12px);min-width:0;flex:0 1 auto}
