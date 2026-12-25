@@ -255,7 +255,7 @@ export function annualView(st: GameState, sc: AnnualScene, R: Rules): AnnualView
       title: `${sc.e.name} ${X.show}`, kicker: `초대 · 녹화까지 ${Math.max(0, sc.e.day - st.day)}일`,
       lines: [say(st, X.invite, undefined, { 특집: sc.e.name, 대회: X.show })], hint: X.pickHint,
       pick: { max: L(R).sports.pickMax, members: st.members.map((m) => ({ id: m.id, name: m.name, note: `체력 ${band(m.state.stamina)} · 의욕 ${band(m.state.motivation)}` })) },
-      choices: [{ id: 'go', label: '이 멤버로 나간다' }, { id: 'no', label: '이번엔 쉰다' }],
+      choices: [{ id: 'go', label: '참가 신청' }, { id: 'no', label: '이번 대회 불참' }],
     };
   }
   if (sc.kind === 'sportsResult') {
@@ -269,7 +269,7 @@ export function annualView(st: GameState, sc: AnnualScene, R: Rules): AnnualView
     return {
       title: K.show, kicker: '섭외', lines: [say(st, K.offer, undefined, { 쇼: K.show })], hint: K.pickHint,
       pick: { max: L(R).masked.pickMax, members: st.members.map((m) => ({ id: m.id, name: m.name, note: '' })) },
-      choices: [{ id: 'go', label: '이 멤버를 보낸다' }, { id: 'no', label: '거절한다' }],
+      choices: [{ id: 'go', label: '출연 멤버 선택' }, { id: 'no', label: '출연 거절' }],
     };
   }
   if (sc.kind === 'maskedLeak') {
