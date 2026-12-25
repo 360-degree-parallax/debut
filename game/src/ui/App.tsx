@@ -1,5 +1,6 @@
 import {deliverStory} from '../core/story-channels';
 import './night-result.css';
+import { moveTab } from './tab-move';
 import { answerLabel, cardOf, ChangeLines, changeLines, IncidentDone, justAnswered, replyOf } from './incident-done';
 import { GoPlace, IncidentTalk, optionNote } from './incident-place';
 import { ReportTab } from './ReportTab';
@@ -576,7 +577,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         invest:()=>{setRecord(undefined);run(invite)},
       }}/>}
       {chapter?.key==='preview' && <LastDay s={s} label={chapter.title} lines={chapter.lines} done={()=>finish()} />}
-      {chapter && chapterPages && chapter.key!=='preview' && <VnStage key={chapter.key} state={s} label={chapter.title} chapter={chapter.title}
+      {chapter && chapterPages && chapter.key!=='preview' && <VnStage key={chapter.key} state={s} enter label={chapter.title} chapter={chapter.title}
         modal="wide" bg={chapter.key==='shoot'?PRACTICE_BG:OFFICE_BG}
         lines={chapterPages.lines} initialStep={chapterPages.resume(chapter.step)} initialSeen={chapterPages.resume(chapter.step)}
         onStep={step=>{(s.opening!.t4!.flags??={})['page:'+chapter.key]=String(chapterPages.save(step));dirty.current=true}}
@@ -585,7 +586,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
             <span class="c-label">{o.label}</span></button></li>)}
         </ol>}
         onFinish={chapter.options?undefined:()=>finish()} />}
-      {still && <VnStage key={still.key} state={s} label={still.title} chapter={still.title}
+      {still && <VnStage key={still.key} state={s} enter label={still.title} chapter={still.title}
         modal="wide" bg={['w10','w12'].includes(still.key)?OFFICE_BG:still.key==='w108'?'scene/portrait/backstage.webp':PRACTICE_BG}
         lines={still.lines} onFinish={finishStill} onSkip={finishStill} />}
       {reward===s&&recorded&&!anyModal&&!chatLocked&&canRecap&&<PhotoReward s={s} run={run} leave={album=>{
@@ -626,7 +627,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
           const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
             s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
           return (
-            <button key={t} data-tab={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore(); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); }}>
+            <button key={t} data-tab={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => moveTab(() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore(); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); })}>
               <PixelIcon name={TAB_ICON[t]} class="mt-ico" />{label}
               {complete ? <small class="home-complete">완료</small> : t === 'pulse' && pulseGate ? <small class="tutorial-lock">{pulseGate === 'day2' ? 'DAY 2' : '연습 후'}</small> : t === 'mail' && mailLock ? <small class="tutorial-lock">{mailLock === 'day2' ? 'DAY 2' : '배치 후'}</small> : locked && !held ? (s.opening?.t4?.script ? <small class="tutorial-lock">초대 후</small> : <TutorialLock day={unlockDay(s, 'link', R)} />) : <BadgeMark b={count[t]} />}
             </button>
