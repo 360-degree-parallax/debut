@@ -1,24 +1,21 @@
-// 월말 「대표에게 보고」(DEC-217): 책상 위 사진 세 장 → 대표의 질문 → 도장 → (정산서) → (정산 뒤 이야기 · 개인 활동) → (새 사원증).
+// 월말 「대표에게 보고」(DEC-217 · 새 모양 DEC-293): 손에 든 사진 세 장 → 대표의 질문 → 도장 → (정산서) → (정산 뒤 이야기 · 개인 활동) → (새 사원증).
 // 월말 밤에 열리고, 닫아야 다음 날로 간다. 숨김 값(대표 성향 이름 · 신임 · 관계 숫자 · 점수)은 보여 주지 않는다.
 // 꼭지 · 도장 규칙은 core/month-report.ts 그대로. 여기서는 「건넨 사진이 첫 번째(제목)」가 되게 순서만 정한다.
-import { ceoBg } from './ceo-art';
 import { Stamp as Seal } from './Stamp';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './monthreport.css';
 import type { GameState, MonthReport, ReportPick, ReportWay, TopicKind } from '../core/model';
 import { act, R } from '../game';
-import { hasArt } from '../art';
 import { REPORT_UI as U, repeatPicks, reportView, type TopicView } from '../core/month-report';
-import { handOrder, shortLine, topicArt } from '../core/report-board';
+import { handOrder, shortLine } from '../core/report-board';
 import { depositStories, reviewScenes, teamKeys } from '../core/review';
 import { firstPaid } from '../core/personal-settlement';
 import { IdolReveal } from './RevealFX';
 import { reviewQueue } from './reveal-flow';
 import { play } from './sfx';
-import { depositArt } from './StoryArt';
-import { sceneArt } from './scene-art';
+import { halfFile } from './member-art';
 import { portraitUrl } from './Face';
-import { Desk, RUI, RT, Screen, at, fs, img, u } from './report-bits';
+import { Ceo, RUI, Desk, Office, RT, Screen, at, fs, img, topicPic, u, useSmall } from './report-bits';
 import { ReportSettle } from './ReportSettle';
 import { ReportAttach } from './ReportAttach';
 import { ReportCareer } from './ReportCareer';
@@ -50,7 +47,7 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
   const close = () => run((x) => act.closeNotebook(x));
   useEffect(() => { play('page'); }, []);
   // 정산 화면 · 새 사원증 그림은 앞 화면(도장)이 떠 있는 동안 미리 받음: 늦게 와서 기둥이 빈 칸으로 보이지 않게
-  const early = [...rows.flatMap((r) => [depositArt(r.member, 'paid'), depositArt(r.member, 'settle')]),
+  const early = [...rows.map((r) => halfFile(r.member, 'base', 'A0')),
     s.career?.review?.month === rep.month ? RUI.card : undefined].filter((p): p is string => !!p).join('|');
   useEffect(() => { for (const p of early ? early.split('|') : []) { const im = new Image(); im.src = new URL(portraitUrl(p), document.baseURI).href; } }, [early]);
 
@@ -61,8 +58,8 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
   const next = () => { play('tap'); if (following) setStep(following); else if (rows.length) setTypes(true); else close(); };
   // blocked: 아직 넘어갈 수 없을 때. 버튼은 흐리게 두고, 누르면 무엇이 남았는지 화면이 알려 줌
   const foot = (cls = 'rp-next', blocked?: () => void) => <div class={'rp-act mr-act ' + cls}>
-    <button class="rp-btn primary wide" aria-disabled={blocked ? 'true' : undefined} title={blocked ? U.settleLocked : undefined} onClick={blocked ?? next}>{nextLabel}</button></div>;
-  const chip = <button class="rp-btn rp-chip" onClick={() => { play('tap'); setAttach(true); }}><span>{U.attach}{rep.notes.length > 0 && <i aria-hidden="true" />}</span></button>;
+    <button class="rp-btn rp-main primary wide" aria-disabled={blocked ? 'true' : undefined} title={blocked ? U.settleLocked : undefined} onClick={blocked ?? next}>{nextLabel}</button></div>;
+  const chip = <button class="rp-btn rp-ghost rp-chip" onClick={() => { play('tap'); setAttach(true); }}><span>{U.attach}{rep.notes.length > 0 && <i aria-hidden="true" />}</span></button>;
 
   return (
     <div class="mbook mr rp" aria-label={U.title}>
@@ -81,135 +78,143 @@ export function MonthBook({ s, rep, run }: { s: GameState; rep: MonthReport; run
 }
 
 // ── 사진 ──────────────────────────────────────────
-const artOf = (s: GameState, rep: MonthReport, kind: TopicKind) => {
-  const a = topicArt(s, rep, kind, rep.topics!.find((t) => t.kind === kind)!.tone, hasArt);
-  return { ...a, src: sceneArt(a.src) };
-};
 const toneOf = (rep: MonthReport, kind: TopicKind) => rep.topics!.find((t) => t.kind === kind)!.tone;
-const photo = (src: string, pos: string) => ({ backgroundImage: `linear-gradient(transparent 38%,#120c24e8 88%),${img(src)}`, backgroundPosition: `center, ${pos}` });
-/** 보고판 세 자리(시안 XA1x · XA2x). */
-const SLOTS = [[54, 86, 268, 318], [338, 80, 196, 138], [341, 232, 196, 166]] as const;
-const POOL_TILT = [5, -6, -4, 4, 6, -5];
+const title = (rep: MonthReport) => (rep.month === 1 ? RT.titleFirst : RT.title.replace('{n}', String(rep.month)));
+
+/** 사진 카드 속: 그림 + 아래 어둠 + 꼭지 이름 · 한 줄. */
+function Card({ rep, kind, name, text }: { rep: MonthReport; kind: TopicKind; name: string; text?: string }) {
+  const a = topicPic(kind, toneOf(rep, kind));
+  return <>
+    <i class="rp-pic" style={{ backgroundImage: img(a.src), backgroundPosition: a.pos }} />
+    <span class="rp-cap"><b>{name}</b>{text && <span>{text}</span>}</span>
+  </>;
+}
 
 interface PickProps {
   s: GameState; rep: MonthReport; topics: TopicView[]; count: number; picks: ReportPick[]; setPicks: (p: ReportPick[]) => void;
   carry: string | null; chip: preact.ComponentChildren; go: () => void;
 }
-const title = (rep: MonthReport) => (rep.month === 1 ? RT.titleFirst : RT.title.replace('{n}', String(rep.month)));
 
+/** 손에 든 사진(시안 a2): 이달 꼭지가 부채꼴로. 누르면 올라오고 다시 누르면 내려감. */
 function Pick({ s, rep, topics, count, picks, setPicks, chip, go }: PickProps) {
+  const small = useSmall();
   const full = picks.length >= count;
   const hasPrev = (s.reports ?? []).some((r) => r !== rep && r.submit);
-  const [drag, setDrag] = useState<{ kind: TopicKind; dx: number; dy: number }>();
-  const from = useRef<{ x: number; y: number; moved: boolean }>({ x: 0, y: 0, moved: false });
-  const stage = useRef<HTMLDivElement>(null);
-  const put = (kind: TopicKind) => { if (picks.length >= count || picks.some((p) => p.kind === kind)) return; play('tap'); setPicks([...picks, { kind, way: 'plain' }]); };
-  const take = (kind: TopicKind) => { play('tap'); setPicks(picks.filter((p) => p.kind !== kind)); };
+  const toggle = (kind: TopicKind) => {
+    if (picks.some((p) => p.kind === kind)) { play('tap'); setPicks(picks.filter((p) => p.kind !== kind)); return; }
+    if (!full) { play('tap'); setPicks([...picks, { kind, way: 'plain' }]); }
+  };
   const setWay = (kind: TopicKind, way: ReportWay) => setPicks(picks.map((p) => (p.kind === kind ? { ...p, way } : p)));
-  const spins = (i: number) => !!picks[i] && topics.find((t) => t.kind === picks[i]!.kind)!.spinnable;
-  // 포장할 수 있는 사진은 바로 아래에 고르개가 붙고, 그 아래 자리는 밀림
-  const boxes = SLOTS.map((b) => [...b] as [number, number, number, number]);
-  const ways: ([number, number] | null)[] = [null, null, null];
-  if (spins(0)) { boxes[0]![3] = 272; ways[0] = [85, 364]; }
-  if (spins(1)) { ways[1] = [337, 224]; boxes[2] = [343, 268, 196, 140]; }
-  if (spins(2)) { const b = boxes[2]!; b[3] = spins(1) ? 116 : 126; ways[2] = [337, b[1] + b[3] + 8]; }
-  const pool = topics.filter((t) => !picks.some((p) => p.kind === t.kind));
-  const rowsN = Math.ceil(pool.length / 2);
-  const ph = Math.min(176, (342 - (rowsN - 1) * 8) / Math.max(1, rowsN));
-  const dropped = (x: number, y: number) => { const r = stage.current!.getBoundingClientRect(); return x >= r.left && x < r.left + r.width * (560 / 993) && y >= r.top && y < r.bottom; };
+  const n = topics.length;
+  const L = small ? { W: 720, w: 128, h: 194, step: 112, y: 110, up: 24, bend: 4, ways: 150 } : { W: 1040, w: 176, h: 232, step: 146, y: 122, up: 32, bend: 5, ways: 164 };
+  const x0 = (L.W - ((n - 1) * L.step + L.w)) / 2;
+  const spot = (i: number, on: boolean) => {
+    const d = i - (n - 1) / 2;
+    return { x: x0 + i * L.step, y: L.y - (on ? L.up : 0) + d * d * L.bend, r: d * 3.4 };
+  };
+  // 포장 고르기는 고른 사진 바로 아래. 이웃끼리 겹치면 옆으로 조금 밀어냄
+  const ways = topics.flatMap((t, i) => {
+    const p = picks.find((v) => v.kind === t.kind);
+    if (!p || !t.spinnable) return [];
+    const c = spot(i, true);
+    return [{ p, x: c.x + L.w / 2 - Math.sin((c.r * Math.PI) / 180) * (L.h / 2), y: c.y + L.h + 2 }];
+  });
+  ways.forEach((w, k) => { if (k) w.x = Math.max(w.x, ways[k - 1]!.x + L.ways + 4); });
+  for (let k = ways.length - 1; k >= 0; k--) ways[k]!.x = Math.min(ways[k]!.x, k === ways.length - 1 ? L.W - L.ways / 2 - 8 : ways[k + 1]!.x - L.ways - 4);
 
   return (
     <Screen cls="rp-pick mr-pick" label={U.pickHead!} bg={<Desk />}>
-      <div ref={stage} class="rp-fill" />
-      <div class="rp-board" style={at(34, 34, 520, 398, -1.6)} />
-      <h2 class="rp-title" style={{ ...at(58, 44), fontSize: fs(23) }}>{title(rep)}</h2>
-      <p class="rp-dots" style={at(384, 52)} aria-label={`${picks.length} / ${count}`}>{Array.from({ length: count }, (_, i) => <i key={i} class={i < picks.length ? 'on' : ''} />)}</p>
-      <div style={{ ...at(452, 58, 76), height: 'max(calc(var(--u) * 44), 44px)', transform: 'translateY(-50%)' }} class="rp-place">{chip}</div>
-      {Array.from({ length: count }, (_, i) => {
-        const p = picks[i], [x, y, w, h] = boxes[i]!;
-        if (!p) return <div key={'e' + i} class="rp-slot" style={at(x, y, w, h, -1.6)} />;
-        const t = topics.find((v) => v.kind === p.kind)!, a = artOf(s, rep, p.kind), tone = toneOf(rep, p.kind);
-        const text = p.way === 'spin' ? t.spinText : t.text;
-        return <button key={p.kind} class={`rp-btn rp-photo placed mr-card-btn ${i ? 'small' : 'big'}`} aria-pressed="true" aria-label={`${t.name} ${text} 빼기`}
-          style={{ ...at(x, y, w, h, -1.6), ...photo(a.src, a.pos) }} onClick={() => take(p.kind)}>
-          <span class="rp-cap"><b>{t.name}</b><span>{i ? shortLine(text, tone, p.way === 'spin') : text}</span></span></button>;
+      <h2 class="rp-title" style={{ ...at(small ? 18 : 32, small ? 12 : 20), fontSize: fs(24) }}>{title(rep)}</h2>
+      <p class="rp-lead" style={{ ...at(small ? 18 : 32, small ? 44 : 58), fontSize: fs(16) }}>{U.pickHead}</p>
+      <div style={{ ...at(small ? 634 : 940, small ? 8 : 12, small ? 74 : 80, 44), height: 'max(calc(var(--u) * 44), 44px)' }} class="rp-place">{chip}</div>
+      {topics.map((t, i) => {
+        const p = picks.find((v) => v.kind === t.kind), c = spot(i, !!p);
+        const text = p?.way === 'spin' ? t.spinText : t.text;
+        return <button key={t.kind} class={`rp-btn rp-photo rp-hand mr-card-btn${p ? ' on' : ''}`} aria-pressed={!!p} disabled={!p && full} data-topic={t.kind}
+          style={at(c.x, c.y, L.w, L.h, c.r)} onClick={() => toggle(t.kind)}>
+          <Card rep={rep} kind={t.kind} name={t.name} text={shortLine(text, toneOf(rep, t.kind), p?.way === 'spin')} /></button>;
       })}
-      {ways.map((w, i) => w && <div key={'w' + picks[i]!.kind} class="rp-ways mr-ways" role="radiogroup" aria-label={U.wayHead} style={{ left: u(w[0] + 103), top: u(w[1]), height: u(38) }}>
-        {(['plain', 'spin'] as const).map((v) => <button key={v} class={'rp-btn ' + (picks[i]!.way === v ? 'on' : '')} role="radio" aria-checked={picks[i]!.way === v} onClick={() => setWay(picks[i]!.kind, v)}>{U[v]}</button>)}
+      {ways.map((w) => <div key={'w' + w.p.kind} class="rp-ways mr-ways" role="radiogroup" aria-label={U.wayHead} style={{ left: u(w.x), top: u(w.y), width: u(L.ways) }}>
+        {(['plain', 'spin'] as const).map((v) => <button key={v} class={'rp-btn ' + (w.p.way === v ? 'on' : '')} role="radio" aria-checked={w.p.way === v} onClick={() => setWay(w.p.kind, v)}>{U[v]}</button>)}
       </div>)}
-      {pool.map((t, i) => {
-        const a = artOf(s, rep, t.kind), d = drag?.kind === t.kind ? drag : null;
-        const col = i % 2, row = Math.floor(i / 2);
-        return <button key={t.kind} class={`rp-btn rp-photo pool mr-card-btn${d ? ' drag' : ''}`} aria-pressed="false" disabled={full}
-          style={{ ...at(568 + col * 208, 22 + row * (ph + 8), 196, ph), ...photo(a.src, a.pos), transform: `translate(${d?.dx ?? 0}px,${d?.dy ?? 0}px) rotate(${POOL_TILT[i % 6]}deg)` }}
-          onPointerDown={(e) => { if (full) return; from.current = { x: e.clientX, y: e.clientY, moved: false }; e.currentTarget.setPointerCapture(e.pointerId); }}
-          onPointerMove={(e) => {
-            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-            const dx = e.clientX - from.current.x, dy = e.clientY - from.current.y;
-            if (!from.current.moved && Math.hypot(dx, dy) < 8) return;
-            from.current.moved = true; setDrag({ kind: t.kind, dx, dy });
-          }}
-          onPointerUp={(e) => { if (from.current.moved && dropped(e.clientX, e.clientY)) put(t.kind); setDrag(undefined); }}
-          onPointerCancel={() => setDrag(undefined)}
-          onClick={(e) => { if (from.current.moved && e.detail) return; put(t.kind); }}>
-          <span class="rp-cap"><b>{t.name}</b><span>{shortLine(t.text, toneOf(rep, t.kind))}</span></span></button>;
-      })}
-      {hasPrev && <div class="rp-place" style={at(590, 384, 140, 44)}><button class="rp-btn rp-ghost" onClick={() => { play('tap'); setPicks(repeatPicks(s, rep, R)); }}>{U.repeat}</button></div>}
-      <div class="rp-act mr-act rp-place" style={at(752, 376, 214, 56)}>
-        <button class="rp-btn primary wide" disabled={picks.length !== count} onClick={go}>{RT.go}<span class="rp-count">{picks.length} / {count}</span></button>
+      {hasPrev && <div class="rp-place" style={{ ...at(small ? 12 : 28, small ? 360 : 418, small ? 120 : 140), height: 'max(calc(var(--u) * 44), 44px)' }}><button class="rp-btn rp-ghost" onClick={() => { play('tap'); setPicks(repeatPicks(s, rep, R)); }}>{U.repeat}</button></div>}
+      <div class="rp-act mr-act rp-place" style={{ ...at(small ? 478 : 768, small ? 358 : 418, small ? 230 : 240), height: 'max(calc(var(--u) * 46), 44px)' }}>
+        <button class="rp-btn rp-main primary wide" disabled={picks.length !== count} onClick={go}>{RT.go}<span class="rp-count">{picks.length} / {count}</span></button>
       </div>
     </Screen>
   );
 }
 
-// ── 대표의 질문(XB1x) ──────────────────────────────
+// ── 대표의 질문(시안 b2) ────────────────────────────
 
-function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthReport; topics: TopicView[]; picks: ReportPick[]; back: () => void; hand: (k: TopicKind) => void }) {
+/** 대표가 가운데 위, 고른 세 장이 손에. 한 장을 누르면 올라오고 「건네기」(위로 끌어도 건넴). */
+function Ask({ rep, topics, picks, back, hand }: { s: GameState; rep: MonthReport; topics: TopicView[]; picks: ReportPick[]; back: () => void; hand: (k: TopicKind) => void }) {
+  const small = useSmall();
   const [lit, setLit] = useState<TopicKind>();
+  const [sent, setSent] = useState(false);
+  const [drag, setDrag] = useState<{ kind: TopicKind; dx: number; dy: number }>();
+  const from = useRef<{ x: number; y: number; moved: boolean }>({ x: 0, y: 0, moved: false });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const give = (k: TopicKind) => { if (lit) return; setLit(k); play('tap'); timer.current = setTimeout(() => hand(k), 420); };
+  const give = (k: TopicKind) => { if (sent) return; setSent(true); setLit(k); play('tap'); timer.current = setTimeout(() => hand(k), 420); };
+  const L = small ? { ceo: [198, -10, 320], q: [16, 24, 206], w: 160, h: 180, step: 168, x0: 72, y: 214, up: 16 }
+    : { ceo: [300, -14, 440], q: [32, 40, 300], w: 188, h: 204, step: 196, x0: 236, y: 264, up: 20 };
+  const x0 = L.x0 + (3 - picks.length) * (L.step / 2);
   return (
-    <Screen cls="rp-ask" label={rep.ceo.question}
-      bg={<div class="rp-office" style={{ backgroundImage: `linear-gradient(90deg,#120c24f2 0,#120c24b8 46%,#120c2459 75%,#120c2480),linear-gradient(#1a0f3a70,#120c24b0),${img(RUI.office)}` }} />}>
-      <div class="rp-ceo" style={{ ...at(462, 10, 576, 449), ...ceoBg('talk', 576 / 449) }} role="img" aria-label="대표" />
-      <p class="rp-steps" style={at(42, 30)} aria-hidden="true"><i class="on" /><i /><i /></p>
-      <div class="rp-place" style={{ ...at(236, 12, 130), height: "max(calc(var(--u) * 46), 44px)" }}><button class="rp-btn rp-ghost" disabled={!!lit} onClick={back}>{U.clear}</button></div>
-      <h2 class="rp-q" style={{ ...at(40, 52, 520, 122), fontSize: fs(36) }}>{rep.ceo.question.split(/(?<=[?.!])\s+/).map((l) => <span key={l}>{l}</span>)}</h2>
+    <Screen cls="rp-ask" label={rep.ceo.question} bg={<Office />}>
+      <Ceo x={L.ceo[0]!} y={L.ceo[1]!} w={L.ceo[2]!} />
+      <h2 class="rp-q" style={{ ...at(L.q[0]!, L.q[1]!, L.q[2]!), fontSize: fs(26) }}>{rep.ceo.question}</h2>
       {picks.map((p, i) => {
-        const t = topics.find((v) => v.kind === p.kind)!, a = artOf(s, rep, p.kind), tone = toneOf(rep, p.kind);
+        const t = topics.find((v) => v.kind === p.kind)!, tone = toneOf(rep, p.kind), on = lit === p.kind;
         const text = p.way === 'spin' ? t.spinText : t.text;
-        return <button key={p.kind} class={`rp-btn rp-ans mr-card-btn${lit === p.kind ? ' on' : ''}${tone === 'bad' && p.way !== 'spin' ? ' bad' : ''}`} aria-pressed="false" disabled={!!lit}
-          style={at(40, 182 + i * 88, 508, 76)} onClick={() => give(p.kind)}>
-          <i style={{ backgroundImage: img(a.src), backgroundPosition: a.pos }} />
-          <span class="rp-cap"><b>{t.name}</b><span>{shortLine(text, tone, p.way === 'spin')}</span></span></button>;
+        const d = drag?.kind === p.kind ? drag : null;
+        const tilt = (i - (picks.length - 1) / 2) * 5;
+        return <button key={p.kind} class={`rp-btn rp-photo rp-ans${on ? ' on' : ''}${tone === 'bad' && p.way !== 'spin' ? ' bad' : ''}${d ? ' drag' : ''}`} aria-pressed={on} disabled={sent}
+          style={{ ...at(x0 + i * L.step, L.y - (on ? L.up : 0), L.w, L.h), transform: `translate(${d?.dx ?? 0}px,${d?.dy ?? 0}px) rotate(${tilt}deg)` }}
+          onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY, moved: false }; e.currentTarget.setPointerCapture(e.pointerId); }}
+          onPointerMove={(e) => {
+            if (sent || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const dx = e.clientX - from.current.x, dy = e.clientY - from.current.y;
+            if (!from.current.moved && Math.hypot(dx, dy) < 8) return;
+            from.current.moved = true; setDrag({ kind: p.kind, dx, dy });
+          }}
+          onPointerUp={(e) => { if (from.current.moved && e.clientY - from.current.y < -60) give(p.kind); setDrag(undefined); }}
+          onPointerCancel={() => setDrag(undefined)}
+          onClick={(e) => { if (from.current.moved && e.detail) return; if (!sent) { play('tap'); setLit(p.kind); } }}>
+          <Card rep={rep} kind={p.kind} name={t.name} text={shortLine(text, tone, p.way === 'spin')} /></button>;
       })}
+      <div class="rp-place" style={{ ...at(small ? 592 : 20, small ? 10 : 418, small ? 116 : 130), height: 'max(calc(var(--u) * 44), 44px)' }}><button class="rp-btn rp-ghost" disabled={sent} onClick={back}>{U.clear}</button></div>
+      <div class="rp-act mr-act rp-place" style={{ ...at(small ? 580 : 848, small ? 350 : 416, small ? 128 : 160), height: 'max(calc(var(--u) * 48), 44px)' }}>
+        <button class="rp-btn rp-main primary wide" disabled={!lit || sent} onClick={() => lit && give(lit)}>{RT.give}</button>
+      </div>
     </Screen>
   );
 }
 
-// ── 도장(XA2x) ────────────────────────────────────
-function Stamp({ s, rep, chip, children }: { s: GameState; rep: MonthReport; chip: preact.ComponentChildren; children: preact.ComponentChildren }) {
+// ── 도장(시안 c2) ──────────────────────────────────
+function Stamp({ rep, chip, children }: { s: GameState; rep: MonthReport; chip: preact.ComponentChildren; children: preact.ComponentChildren }) {
+  const small = useSmall();
   const view = reportView(rep, R);
   const sub = view?.submitted;
+  const L = small ? { ceo: [352, 0, 360], main: [96, 44, 220, 290], back: [[14, 104, 160, 214], [238, 104, 160, 214]], seal: [232, 42, 104], say: [412, 212, 296] }
+    : { ceo: [520, 16, 500], main: [140, 46, 300, 360], back: [[30, 130, 220, 270], [330, 130, 220, 270]], seal: [330, 64, 150], say: [590, 262, 418] };
   return (
-    <Screen cls={`rp-stampview st-${sub?.stamp ?? 'none'}`} label={(sub ? U.stamped : U.title)!} bg={<Desk />}>
-      <div class="rp-board mr-sheet" style={at(34, 34, 520, 398, -1.6)} />
-      <h2 class="rp-title" style={{ ...at(58, 44), fontSize: fs(23) }}>{title(rep)}</h2>
-      <div style={{ ...at(452, 58, 76), height: 'max(calc(var(--u) * 44), 44px)', transform: 'translateY(-50%)' }} class="rp-place">{chip}</div>
-      {sub?.lines.map((l, i) => {
-        const [x, y, w, h] = SLOTS[i]!, a = artOf(s, rep, l.kind);
-        return <article key={l.kind} class={`rp-photo placed ${i ? 'small' : 'big'}`} style={{ ...at(x, y, w, h, -1.6), ...photo(a.src, a.pos) }}>
-          <span class="rp-cap"><b>{l.name}</b><span>{i ? shortLine(l.text, toneOf(rep, l.kind), l.way === 'spin') : l.text}</span></span></article>;
+    <Screen cls={`rp-stampview st-${sub?.stamp ?? 'none'}`} label={(sub ? U.stamped : U.title)!} bg={<Office />}>
+      <Ceo x={L.ceo[0]!} y={L.ceo[1]!} w={L.ceo[2]!} />
+      {sub?.lines.slice(1).map((l, i) => {
+        const [x, y, w, h] = L.back[i]!;
+        return <article key={l.kind} class="rp-photo small" style={at(x!, y!, w!, h!, i ? 8 : -8)}><Card rep={rep} kind={l.kind} name={l.name} /></article>;
       })}
-      {!sub && <ol class="rp-ceolines" style={at(58, 96, 470)}>{rep.ceo.lines.map((l) => <li key={l.key} style={{ fontSize: fs(19) }}><b>{l.title}</b> {l.text}</li>)}</ol>}
-      {sub && <Seal kind={sub.stamp} class="mr-stamp" style={{ ...at(180, 92, 140, 140), fontSize: u(45) }} label={sub.stampLabel}>{sub.stampLabel}</Seal>}
-      <div class="rp-ceo" style={{ ...at(530, 56, 516, 403), ...ceoBg('talk', 516 / 403) }} role="img" aria-label="대표" />
-      <div class="rp-memo mr-memo" style={{ left: u(560), bottom: 0, width: u(433), paddingLeft: u(40), paddingBottom: u(44) }} role="status">
+      {sub?.lines.slice(0, 1).map((l) => <article key={l.kind} class="rp-photo big placed" style={at(L.main[0]!, L.main[1]!, L.main[2]!, L.main[3]!, -1.5)}>
+        <Card rep={rep} kind={l.kind} name={l.name} text={l.text} /></article>)}
+      {!sub && <ol class="rp-ceolines" style={at(32, 72, small ? 360 : 470)}>{rep.ceo.lines.map((l) => <li key={l.key} style={{ fontSize: fs(18) }}><b>{l.title}</b> {l.text}</li>)}</ol>}
+      {sub && <Seal kind={sub.stamp} class="mr-stamp" style={{ ...at(L.seal[0]!, L.seal[1]!, L.seal[2]!, L.seal[2]!), fontSize: u(L.seal[2]! * 0.28) }} label={sub.stampLabel}>{sub.stampLabel}</Seal>}
+      <div class="rp-memo mr-memo" style={{ left: u(L.say[0]!), bottom: u(small ? 62 : 74), width: u(L.say[2]!), maxHeight: u(small ? 250 : 280) }} role="status">
         {view?.carryHead && <p class="rp-carry" style={{ fontSize: fs(17) }}>{view.carryHead}</p>}
-        {sub ? <p style={{ fontSize: fs(33) }}>{sub.memo}</p>
-          : <><p style={{ fontSize: fs(27) }}>{rep.ceo.question}</p><p style={{ fontSize: fs(19) }}>{rep.ceo.reply}</p></>}
+        {sub ? <p style={{ fontSize: fs(small ? 20 : 26) }}>{sub.memo}</p>
+          : <><p style={{ fontSize: fs(22) }}>{rep.ceo.question}</p><p style={{ fontSize: fs(17) }}>{rep.ceo.reply}</p></>}
       </div>
+      <div class="rp-place" style={{ ...at(12, 8, 80), height: 'max(calc(var(--u) * 44), 44px)' }}>{chip}</div>
       {children}
     </Screen>
   );

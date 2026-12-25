@@ -1,5 +1,5 @@
 {
-  "_about": "DEC-217 「대표에게 보고」 화면(사진 세 장 · 대표의 질문 · 도장 · 정산서 · 새 사원증)의 화면 틀 글과 그림 표. _todo 는 Codex가 다듬을 새 글(시안 글 또는 자리글 초안). art = 꼭지 종류 × 결과 톤 → public 기준 그림(나쁨에는 웃는 얼굴을 쓰지 않음). ceo = 대표 표정(V2.1): 질문 = 보통 A0 · 승인 = 옅은 웃음 A1 · 보류 = 눈 내리깔고 생각 B3 · 반려 = 굳은 얼굴 B2.",
+  "_about": "DEC-217 「대표에게 보고」 화면(사진 세 장 · 대표의 질문 · 도장 · 정산서 · 새 사원증)의 화면 틀 글과 그림 표. _todo 는 Codex가 다듬을 새 글(시안 글 또는 자리글 초안). art = 꼭지 종류 × 결과 톤 → public 기준 그림(DEC-293: 사람이 나오지 않는 물건 · 장소 그림. 좋고 나쁨은 글로 구분). ceo = 대표 표정(V2.1): 질문 = 보통 A0 · 승인 = 옅은 웃음 A1 · 보류 = 눈 내리깔고 생각 B3 · 반려 = 굳은 얼굴 B2.",
   "_todo": "codex",
   "status": "가안",
   "text": {
@@ -17,7 +17,10 @@
     "expected": "예상",
     "askSettle": "이 공제는 제가 내는 게 맞아요?",
     "memoTab": "메모",
-    "noMemo": "이번 달 메모는 없어요."
+    "noMemo": "이번 달 메모는 없어요.",
+    "give": "건네기",
+    "answer": "답하기",
+    "settle": "정산서"
   },
   "ceo": {
     "ask": "roster/pixel/vn-v21/ceo-A0.webp",
@@ -29,13 +32,45 @@
   "office": "scene/portrait/ceo-office.webp",
   "card": "art/story/prop-card.webp",
   "art": {
-    "money": { "good": ["art/story/ceo-pay.webp", "50% 60%"], "flat": ["art/story/ceo-report.webp", "50% 70%"], "bad": ["art/story/ceo-pay.webp", "50% 60%"] },
-    "practice": { "good": ["art/story/weekly-great.webp", "50% 30%"], "flat": ["art/story/w1-16.webp", "50% 60%"], "bad": ["art/story/weekly-retry.webp", "50% 20%"] },
-    "member": { "good": ["art/story/pair-02-20.webp", "50% 40%"], "flat": ["art/story/w1-11.webp", "50% 40%"], "bad": ["art/story/w88.webp", "18% 50%"] },
-    "fan": { "good": ["art/story/w10.webp", "50% 50%"], "flat": ["art/story/w54.webp", "50% 50%"], "bad": ["art/story/w68.webp", "50% 50%"] },
-    "incident": { "good": ["art/story/w1-36.webp", "50% 60%"], "flat": ["art/story/prop-phone.webp", "50% 50%"], "bad": ["art/story/delay.webp", "50% 40%"] },
-    "activity": { "good": ["art/story/monthly-great.webp", "50% 30%"], "flat": ["activity-cards/C03.webp", "50% 30%"], "bad": ["art/story/w108.webp", "70% 40%"] },
-    "goal": { "good": ["art/story/w96.webp", "55% 50%"], "flat": ["art/story/eval1_done.webp", "50% 50%"], "bad": ["art/story/eval1_before.webp", "50% 50%"] },
-    "growth": { "good": ["activity-cards/T04.webp", "50% 30%"], "flat": ["activity-cards/T02.webp", "50% 30%"], "bad": ["art/story/weekly-retry.webp", "50% 20%"] }
+    "money": {
+      "good": ["art/story/ceo-pay.webp", "50% 60%"],
+      "flat": ["art/story/ceo-pay.webp", "50% 60%"],
+      "bad": ["art/story/ceo-report.webp", "50% 60%"]
+    },
+    "practice": {
+      "good": ["art/story/prop-shoes.webp", "50% 50%"],
+      "flat": ["art/story/prop-shoes.webp", "50% 50%"],
+      "bad": ["art/story/prop-shoes.webp", "50% 50%"]
+    },
+    "member": {
+      "good": ["art/story/prop-bottle.webp", "50% 50%"],
+      "flat": ["art/story/prop-bottle.webp", "50% 50%"],
+      "bad": ["art/story/prop-bottle.webp", "50% 50%"]
+    },
+    "fan": {
+      "good": ["art/story/prop-phone.webp", "50% 50%"],
+      "flat": ["art/story/prop-phone.webp", "50% 50%"],
+      "bad": ["art/story/prop-phone.webp", "50% 50%"]
+    },
+    "incident": {
+      "good": ["art/story/w1-36.webp", "50% 60%"],
+      "flat": ["art/story/w1-36.webp", "50% 60%"],
+      "bad": ["art/story/w1-36.webp", "50% 60%"]
+    },
+    "activity": {
+      "good": ["art/story/w54.webp", "50% 50%"],
+      "flat": ["art/story/w54.webp", "50% 50%"],
+      "bad": ["art/story/w54.webp", "50% 50%"]
+    },
+    "goal": {
+      "good": ["art/story/w96.webp", "55% 50%"],
+      "flat": ["art/story/w96.webp", "55% 50%"],
+      "bad": ["art/story/eval1_before.webp", "55% 50%"]
+    },
+    "growth": {
+      "good": ["art/story/prop-player.webp", "50% 50%"],
+      "flat": ["art/story/prop-player.webp", "50% 50%"],
+      "bad": ["art/story/prop-player.webp", "50% 50%"]
+    }
   }
 }
