@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Claude · 금요일 퇴근길 새 모양([DEC-277](06-decisions/decision-log.md)) · 오래 실패하던 퇴근길 검사 고침 · 이벤트맵 갱신. 합계는 그대로.
+
 2026-12-25 · Claude · 수첩 · 저장 · 선물, 레코드 판, 구매 · 설정, 무료 마지막 날 새 모양 ([DEC-279 · 282 · 298 · 307](06-decisions/decision-log.md)). 합계는 그대로.
 
 2026-12-25 · Claude · 내 책상 새 모양 ([DEC-281](06-decisions/decision-log.md)) · 네 화면. 합계는 그대로.
