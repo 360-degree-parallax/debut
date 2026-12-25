@@ -61,7 +61,7 @@ if (process.env.CI && !process.env.LAYOUT_SIZE) {
 }
 const TAP = 44; // 누르는 칸 작은 쪽 최소(px)
 // 44px 미달을 실패로 세는 곳: 새 화면(소식)과 메인 내비 · 선택지. 나머지는 보고만 한다.
-const STRICT = '.mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-menu, .hm-menu-list button, .hm-res, .hm-hero, .hm-sechead button, .arc-go, .arc-note, .arc-card, .arc-way, button.arc-chip, .evs-primary, .evs-secondary';
+const STRICT = '.music-credits a, .nb-detail > details > summary, button.wkv-mission, .tr-plan .fc-tag, .mtabs button, .choices .choice, .newspane button, .newspane summary, .post button, .post input, .postsheet button, .pf-choice, .modal .opt, .vn-ctl, .vn-next, .tile, .wcard, .mainbtn, .studio .st-go, .studio .st-first, .studio .st-job > button:first-child, .studio .st-job > button + button, .studio .st-days button, .st-call button, .fchip, .pickback, .hm-n, .hm-slot, .hm-note, .hm-menu, .hm-menu-list button, .hm-res, .hm-hero, .hm-sechead button, .arc-go, .arc-note, .arc-card, .arc-way, button.arc-chip, .evs-primary, .evs-secondary';
 const THEMES = (process.env.LAYOUT_THEMES ?? 'mono').split(',').map((t) => t.trim()).filter(Boolean);
 const SHOTS = process.env.LAYOUT_SHOTS;
 const SHOT_W = Number(process.env.LAYOUT_SHOT_W ?? 390); // 그림을 남길 너비(기본 390 · 작은 화면은 320)
@@ -212,7 +212,9 @@ async function openRes(page) { await page.locator('[data-home-res]>:first-child:
 // DEC-225: 재화 · 능력치는 「팀 기록」의 통장, 목표 줄은 일정
 async function closeRes(page) { for (let i = 0; i < 4 && await page.locator('dialog.tr[open]').count(); i++) { await page.locator('dialog.tr .tr-sheet-head>button:visible, dialog.tr .tr-back:visible, dialog.tr .mn-close:visible').last().click(); await page.waitForTimeout(60); } }
 async function openPlan(page) {
-  await page.locator('[data-home-menu]:visible,[aria-label="전체 메뉴"]:visible').first().click();
+  // 월요일 주간표(고르는 화면)가 떠 있으면 전체 메뉴 단추가 가려져 있어 직접 부름(칸별 편집을 없앤 뒤, DEC-340)
+  if (await page.locator('.wb-overview:visible').count()) await page.locator('[data-home-menu]').first().dispatchEvent('click');
+  else await page.locator('[data-home-menu]:visible,[aria-label="전체 메뉴"]:visible').first().click();
   await page.locator('[data-full-menu] [data-menu=record]').click();
   await page.locator('dialog.tr [data-lane=plan]').click(); await page.waitForTimeout(80);
 }
@@ -548,7 +550,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if (await page.locator('.sun-home').count()) await inView('본편 홈', '[data-sun-go]');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
   await openWeekly();
-  // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 칸별 10칸은 「칸별 편집」 뒤에 그대로 검사.
+  // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 열 칸은 요일마다 오전 · 오후를 따로 고를 수 있는지로 검사(DEC-340).
   await page.locator('.wb-overview').waitFor();
   await rec('첫 주 블록 편성');
   if(await page.locator('.wb-overview .wb-card[data-block]').count()!==5 || !(await page.locator('.wb-overview .wb-card[data-block]:enabled').count())) errs.push('첫 주 평일 요일 카드 다섯 장 편성 불가');
@@ -557,11 +559,26 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if(weekdays.some(([day,label],i)=>day!==String(i)||label!=='월화수목금'[i]) ||
      await page.locator('.wb-overview .wb-wcard').count()!==0) errs.push('첫 주 주간표는 월요일부터 금요일까지만 순서대로 보여야 함');
   if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
+  let halves = 0;
+  for (let day = 0; day < 5; day++) {
+    await page.locator(`.wb-overview .wb-card[data-day="${day}"]`).click();
+    await page.locator('.wb-pick .wkd-span').waitFor();
+    if (!day) await rec('첫 주 자유 편성');
+    for (const half of ['오전', '오후']) {
+      const b = page.locator('.wb-pick .wkd-span button').filter({ hasText: new RegExp('^' + half) });
+      if (!(await b.isEnabled())) continue;
+      await b.click();
+      if ((await b.getAttribute('aria-pressed')) === 'true' && (await page.locator('.wb-pick .wkd-put .wb-cta').innerText()).includes(half)) halves++;
+    }
+    await page.locator('.wb-pick .wb-back').click();
+    await page.locator('.wb-overview').waitFor();
+  }
+  if(halves!==10) errs.push('첫 주 평일 10칸 편성 불가 ' + halves);
+  // 확정하기 전 월요일은 HOME이 곧 주간표라, 전체 메뉴는 ☰ 「예상 성적표」 화면에서 연다(전에는 칸별 편집).
   await page.locator('.wb-overview .wkd-menu summary').click();
-  await page.locator('.wb-overview .wb-link').click();
-  await page.locator('.wa-grid').waitFor();
-  await rec('첫 주 자유 편성');
-  if(await page.locator('.wa-grid [data-half]:enabled').count()!==10) errs.push('첫 주 평일 10칸 편성 불가');
+  await page.locator('.wb-overview .wb-report').click();
+  await page.locator('.wg').first().waitFor();
+  await rec('첫 주 예상 성적표');
   await homeBack(page);
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {
@@ -1367,6 +1384,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await teamSettings(); // 위에서 다시 열었으면(DEC-152 막힘 창 확인) 안쪽 탭이 처음으로 돌아가 있음
   // 나 탭 저장 칸: 글로 불러오기 열고 틀린 글 → 오류 글
   await page.locator('.st-tabs button',{hasText:'저장과 구매'}).click();
+  // 접힌 상태에서는 링크의 실제 크기를 검사할 수 없다. 외부 링크는 열지 않는다.
+  const credits = page.locator('.st-credits .music-credits');
+  await credits.locator('summary').click();
+  await inView('CC0 라이선스', '.st-credits .music-credits a');
+  await rec('음악 제작진과 라이선스');
+  await credits.locator('summary').click();
   await page.locator('.st-saves').click(); // DEC-223: 저장은 저장 화면 하나로
   await rec('저장 화면');
   await page.locator('.dk-file').click();
@@ -1552,7 +1575,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await logBox.locator('button', { hasText: '기록 지우기' }).click();
     await page.waitForTimeout(60);
     await rec(await logBox.locator('.sv-confirm').count() ? '나 플레이 기록(지우기 확인)' : '나 플레이 기록(확인 안 열림)');
-    await logBox.locator('.sv-confirm button', { hasText: '그만두기' }).click();
+    await logBox.locator('.sv-confirm button', { hasText: '취소' }).click();
     await logBox.locator('.theme-seg button', { hasText: '끔' }).click();
     await logBox.locator('.theme-seg button', { hasText: '켬' }).click();
   }

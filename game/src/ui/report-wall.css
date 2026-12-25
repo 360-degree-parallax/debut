@@ -1,7 +1,7 @@
 /* 「지나온 길」 월말 보고(DEC-293): 보고 화면과 같은 사진 카드 */
 .wrap.app .rp-wall { --u: .55px; position: absolute; inset: 0; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; padding: 14px; background: linear-gradient(#2a1650, #120c24); color: #fff; font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track); word-break: keep-all; text-align: left; }
 .wrap.app .rp-wall-photos { display: flex; justify-content: center; gap: 10px; padding: 2px 0 6px; }
-.wrap.app .rp-wall figure { position: relative; flex: 1 1 0; min-width: 0; max-width: 170px; height: 170px; margin: 0; overflow: hidden; border-radius: 6px; rotate: -2deg; box-shadow: 0 0 0 1px #8f7bb8, 0 10px 22px #0d0819c0; }
+.wrap.app .rp-wall figure { position: relative; flex: 1 1 0; min-width: 0; max-width: 170px; height: 170px; margin: 0; overflow: hidden; border-radius: 0; rotate: -2deg; box-shadow: 0 0 0 1px #8f7bb8, 0 10px 22px #0d0819c0; }
 .wrap.app .rp-wall figure:nth-child(3) { rotate: 2deg; }
 .wrap.app .rp-wall figure.first { rotate: 0deg; box-shadow: 0 0 0 2px #fff, 0 0 20px #8a55f2; }
 .rp-wall figure > i { position: absolute; inset: 0; background-size: cover; }

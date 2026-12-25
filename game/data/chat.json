@@ -6966,17 +6966,14 @@
    "mem-letter": { "pool": "mem", "label": "손편지", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "20% 40%" },
    "arc-night-street": { "pool": "arc", "label": "창밖 밤길", "sample": "scene/portrait/practice-room.webp", "samplePos": "90% 50%" },
    "arc-closed-door": { "pool": "arc", "label": "닫힌 문", "sample": "scene/portrait/ceo-office.webp", "samplePos": "90% 50%" },
-   "ma-seungjae-group-shot": {"pool": "ma", "label": "승재 1단계: 단체 사진(찍은 사람은 사진에 없음)", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 50%"},
-   "ma-seungjae-sneakers": {"pool": "ma", "label": "승재 2~3단계: 밑창이 해진 운동화", "sample": "scene/portrait/practice-room.webp", "samplePos": "30% 92%"},
+   "ma-seungjae-group-shot": {"pool": "ma", "label": "승재 1~3단계: 단체 사진(찍은 사람은 사진에 없음)", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 50%"},
    "ma-seungjae-shot-by-other": {"pool": "ma", "label": "승재 4단계: 남이 찍어 준 자기 사진", "sample": "scene/portrait/recording-booth.webp", "samplePos": "40% 50%"},
    "ma-seungjae-shot-by-mgr": {"pool": "ma", "label": "승재 4단계(매니저가 찍음): 매니저가 찍어 준 자기 사진", "sample": "scene/portrait/recording-booth.webp", "samplePos": "60% 50%"},
    "ma-seungjae-shot-by-junhee": {"pool": "ma", "label": "승재 4단계(준희가 찍음): 준희가 다시 찍어 준 자기 사진", "sample": "scene/portrait/backstage.webp", "samplePos": "50% 50%"},
-   "ma-taegun-empty-desk": {"pool": "ma", "label": "태건 2~3단계: 넘겨준 빈 책상", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "50% 70%"},
-   "ma-taegun-eggroll": {"pool": "ma", "label": "태건 4단계: 계란말이 밥상", "sample": "art/story/dorm-pm.webp", "samplePos": "70% 70%"},
+   "ma-taegun-empty-desk": {"pool": "ma", "label": "태건 1~4단계: 넘겨준 빈 책상", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "50% 70%"},
    "ma-doha-lane": {"pool": "ma", "label": "도하 1단계: 수영장 레인(드라마 장면이 연상되는 물건, 직접 장면은 아님)", "sample": "scene/portrait/practice-room.webp", "samplePos": "20% 60%"},
    "ma-doha-alley": {"pool": "ma", "label": "도하 2~3단계: 동네 골목(현수막 자리)", "sample": "scene/portrait/practice-room.webp", "samplePos": "80% 80%"},
    "ma-doha-four-hands": {"pool": "ma", "label": "도하 4단계: 멤버 넷의 손 · 발만", "sample": "art/story/dorm-pm.webp", "samplePos": "50% 80%"},
-   "ma-junhee-door-wedge": {"pool": "ma", "label": "준희 1~2단계: 운동화로 받친 연습실 문", "sample": "scene/portrait/practice-room.webp", "samplePos": "5% 70%"},
    "ma-junhee-outside-wait": {"pool": "ma", "label": "준희 1단계(약속 못 지킨 갈래): 문 밖에서 기다린 복도", "sample": "scene/portrait/ceo-office.webp", "samplePos": "95% 60%"},
    "ma-junhee-shaky-zoom": {"pool": "ma", "label": "준희 3단계: 흔들린 줌 화면(실패본 느낌)", "sample": "scene/portrait/recording-booth.webp", "samplePos": "10% 20%"},
    "ma-junhee-shot-seungjae": {"pool": "ma", "label": "준희 4단계(같이 풀림): 자기가 찍은 승재", "sample": "scene/portrait/backstage.webp", "samplePos": "30% 40%"},
@@ -7154,13 +7151,13 @@
      },
      {
       "status": {"text": "0:47", "_hint": "상태 2단계: 몇 초 · 시간 말(「0:47」류), 자기 컷이 나오는 초를 세는 버릇"},
-      "photo": "ma-seungjae-sneakers",
+      "photo": "ma-seungjae-group-shot",
       "push": {"text": "오늘 연습 영상에 저 운동화 밑창만 나와요|밑창에 붙은 스티커 보고 찾았어요", "_hint": "2단계 선톡: 밑창이 해진 운동화 사진 + 한 줄, 영상 속 자기 시간을 세는 느낌"},
       "ask": [{"text": "그냥 정리 중이에요|연습 영상에서 저 나오는 데만 이어 붙여 봤거든요|그게 다예요", "_hint": "묻기 2단계: 돌려 말하되 영상에서 자기가 나온 초를 센 얘기가 살짝 샘"}]
      },
      {
       "status": {"text": "", "_hint": "상태 3단계: 빈칸(신호). 글을 쓰지 않음"},
-      "photo": "ma-seungjae-sneakers",
+      "photo": "ma-seungjae-group-shot",
       "push": {"text": "친구들이 또 물어봐요|매니저 있으면 너 나온 영상도 있겠네 하고요", "_hint": "3단계 선톡: 친구들 앞에서 증명할 게 없다는 짧은 한 줄(links.d2 「친구들이 안 믿는다」에 이어짐)"},
       "ask": [
        {"text": "저 나온 거 하나도 없더라고요|보내 드린 열한 개 다요", "_hint": "묻기 3단계: 「저 나온 거 하나도 없더라고요」라고 처음 말함"},
@@ -7253,7 +7250,7 @@
      },
      {
       "status": {"text": "계란말이 잘 말림", "_hint": "상태 4단계(풀림): 일정이 아닌 말 한 줄(처음으로)"},
-      "photo": "ma-taegun-eggroll",
+      "photo": "ma-taegun-empty-desk",
       "push": {"text": "밥 드셨죠?|계란말이 했어요|한 줄은 매니저님 거로 빼 놨어요", "_hint": "4단계 선톡: 계란말이 · 밥상 사진과 한 줄"},
       "ask": [{"text": "그냥 계란말이 얘기예요|일정 말고 쓸 게 생겨서요", "_hint": "묻기 4단계: 풀린 뒤 짧게 고맙다는 말(일정 말투가 아님)"}]
      }
@@ -7355,7 +7352,7 @@
     "stages": [
      {
       "status": {"text": "1등", "_hint": "상태 1단계(§7-4): 이른 시각 · 「1등」류(태건보다 늦으면 「2」), 늘 첫 번째"},
-      "photo": "ma-junhee-door-wedge",
+      "photo": "ma-junhee-outside-wait",
       "push": {"text": "저 오늘도 1등이요|태건이 형은 빼고 세는 거예요 ㅋㅋ", "_hint": "1단계 선톡: 큰소리 농담 톡, 짧게 여러 개"},
       "ask": [{"text": "아 그거 ㅋㅋ|그냥 일찍 깼어요|눈이 떠지는데 어떡해요", "_hint": "묻기 1단계: 「그냥 일찍 일어났어요」라고 농담으로 넘김"}],
       "by": {
@@ -7367,7 +7364,7 @@
      {
       "status": {"text": "오늘 소리 제일 큼 ㅋㅋ", "_hint": "상태 2단계(낮): 농담 한 줄. 아침엔 다시 농담으로 돌아옴"},
       "statusNight": {"text": "다시 듣는 중", "_hint": "상태 2단계(밤에만): 「다시 듣는 중」류, 낮의 농담과 다른 조용한 글"},
-      "photo": "ma-junhee-door-wedge",
+      "photo": "ma-junhee-outside-wait",
       "push": {"text": "저기요", "_hint": "2단계 선톡: 밤 늦게 온 짧은 한 단어"},
       "ask": [{"text": "그거 밤에만 바꾸는 건데 ㅋㅋ|녹음한 거 다시 듣고 있어요|제 거만요", "_hint": "묻기 2단계: 혼자 테이크를 다시 듣는다는 걸 일부 말함"}]
      },

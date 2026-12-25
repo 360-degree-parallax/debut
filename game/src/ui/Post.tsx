@@ -18,7 +18,7 @@ import type { GameState, Message } from '../core/model';
 import { PT, markRowRead, needsSync, offerDetail, postRows, sendReply, sortRows, syncPost, type PostRow } from '../core/post';
 import { postChecks as checks, pending, stories } from '../core/personal-pulse';
 import { decidePersonal } from '../core/feed';
-import { question, questionId, planOf, workAction, workLine } from '../core/call-work';
+import { question, questionId, planOf, sameCallDay, workAction, workLine } from '../core/call-work';
 import { LinkMailPrompt } from './LinkShare';
 import { PxFace, dotTile } from './pixel';
 import { portraitUrl } from './Face';
@@ -126,9 +126,11 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
           : d ? <OfferThread key={d.uid} s={s} run={run} d={d} onDone={() => { setStamp(d.uid); hold({ id: d.uid, at: rows.findIndex((r) => r.id === d.uid) }); }} onNext={next} onFit={fitOpen(s, R, d.uid) ? () => setFitting(d.uid) : undefined} />
           : w ? <article class="mx-card op-book"><div class="mx-body">
               <small>남도하　/　촬영 질문지</small><h3>{workLine(s, w)}</h3>
-              <p>수신 · 방송 작가</p><p>질문지 마지막 장에 있는 팀 소개를 도하의 재연 앞으로 옮길 수 있을까요?</p>
-              {planOf(s, w) === 'draft' && <p>통화 당일에 질문지 편성이 마감돼요. 이후에는 현장에서 소개 순서를 조율할 수 있어요.</p>}
-              {planOf(s, w) === 'sent' && <p>내일 답장이 올 예정이에요.</p>}
+              <p>받는 사람 · 방송 작가</p><p>질문지 마지막 장에 있는 팀 소개를 도하의 재연 앞으로 옮길 수 있을까요?</p>
+              {planOf(s, w) === 'draft' && <p>{sameCallDay(w, s.day)
+                ? '오늘 보내면 도하의 재연 전에 팀을 소개할 수 있어요.'
+                : '질문지가 마감돼 순서는 바뀌지 않아요. 요청을 보내면 내일 회신 후 현장 소개를 정할 수 있어요.'}</p>}
+              {planOf(s, w) === 'sent' && <p>내일 작가에게서 답장이 와요.</p>}
               {planOf(s, w) === 'first' && <p>변경 확정 · 단체 인사 → 도하 재연</p>}
               {planOf(s, w) === 'relay' && <p>도하 재연 → 멤버 소개</p>}
               {planOf(s, w) === 'draft' && <button type="button" class="mx-go ph-post" onClick={() => run((x) => workAction(x, 'send'))}>요청 보내기</button>}

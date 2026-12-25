@@ -76,10 +76,10 @@
   --p-good: var(--t-good);        --p-good-bg: var(--t-good-soft);
   --p-bad: var(--t-bad);          --p-bad-bg: var(--t-urgent-soft);   --p-bad-line: var(--p-urgent-line);
   --p-warn: var(--t-warn);        --p-warn-bg: var(--t-chance-soft);
-  /* 글꼴 (BX 타이포 v1, 2026-12-12) — 본문 Pretendard(main.tsx에서 부분 글꼴로 불러옴) · 숫자 IBM Plex Mono(고정폭, 비교하는 값에만) */
+  /* 글꼴 (BX 타이포 v1, 2026-12-12) — 본문 Pretendard(main.tsx에서 부분 글꼴로 불러옴) · 숫자도 같은 글꼴에 자리폭만 맞춤(tabular-nums, DEC-283) */
   --font-body: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   --font-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'Apple SD Gothic Neo', Georgia, serif;
-  --font-num: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', 'D2Coding', Menlo, Consolas, monospace;
+  --font-num: var(--font-body);
   /* 글자 크기 단계 — 화면 CSS는 이 7단만 씀(px 직접 쓰지 않음). 최소 11px */
   --fs-2xs: 11px;  /* 알림 숫자 · 이름표 · 시각 */
   --fs-xs: 12px;   /* 보조 메타 · 출처 */

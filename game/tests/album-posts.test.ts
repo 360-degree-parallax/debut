@@ -37,8 +37,8 @@ it('개인 사진은 피드에서 밀려도 보이며 재인용과 예약 글은
   fs.personal={archive:{hello:p},queue:[],day:0,public:{},private:{}};
   fs.posts=[{...p,id:'later',at:999999,personalId:'S04'}];
   expect(albumPosts(s,R).map(x=>x.image)).toEqual(['art/pulse/personal/S51-1.webp']);
-  fs.posts.push({...p,id:'again',personalId:'S52'});
-  expect(albumPosts(s,R).map(x=>x.image)).toEqual(['art/pulse/personal/S51-1.webp','art/pulse/personal/S52-2.webp']);
+  fs.posts.push({...p,id:'again',personalId:'S53'});
+  expect(albumPosts(s,R).map(x=>x.image)).toEqual(['art/pulse/personal/S53-1.webp','art/pulse/personal/S51-1.webp']);
 });
 
 it('모든 개인 원고를 공개한 사진첩에는 재사용 컷을 한 번씩만 싣는다',()=>{

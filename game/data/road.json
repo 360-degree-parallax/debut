@@ -7,8 +7,15 @@
     "takePic": "activity-cards/S03.webp",
     "backstage": "art/story/w13.webp",
     "big": { "T01": "art/story/week2/song-2.webp", "T02": "art/story/week2/rest-1.webp", "T03": "activity-cards/C05.webp", "T20": "activity-cards/S07.webp" },
-    "showcasePos": { "great": "50% 20%", "success": "fit", "fail": "50% 16%", "botch": "50% 30%" },
-    "showcase": { "great": "art/story/monthly-great.webp", "success": "activity-cards/A09.webp", "fail": "art/story/w104.webp", "botch": "art/story/delay.webp" },
+    "showcase": { "great": "art/stand/four-stage.webp", "success": "art/stand/four-stage.webp", "fail": "art/stand/four-backstage.webp", "botch": "art/stand/four-backstage.webp" },
+    "_photo": "기사 사진: article의 경로는 고른 사진의 이름(저장 값)으로만 쓰고, 화면에는 여기 적힌 새 그림을 보임. 진짜 새 사진이 오면 이 표만 바꿈.",
+    "photo": {
+      "art/story/w104.webp": "art/stand/four-practice.webp",
+      "art/story/monthly-great.webp": "art/stand/four-stage.webp",
+      "activity-cards/S10.webp": "art/stand/four-backstage.webp",
+      "art/story/w13.webp": "art/stand/four-backstage.webp",
+      "art/story/monthly-close-pass.webp": "art/stand/four-stairs.webp"
+    },
     "article": {
       "good": ["art/story/w104.webp", "art/story/monthly-great.webp", "activity-cards/S10.webp"],
       "low": ["art/story/w104.webp", "art/story/w13.webp", "art/story/monthly-close-pass.webp"]

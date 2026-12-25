@@ -41,7 +41,7 @@ import {
   OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday, closeEval,
 } from './core/opening';
-import { monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart } from './core/month-eval';
+import { monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart, monthEvalPhoto, monthEvalGo, monthEvalCut } from './core/month-eval';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
 import { forcedApproach } from './core/tasks';
@@ -55,7 +55,7 @@ import { render } from './text/josa';
 import { sitBackstage, closeShowcase, pickArticle, closeArticle } from './core/road';
 import { openingSocial, answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
-  returnCall, answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
+  returnCall, answerCall, chatAfterSlot, chatPulse as pulseChat, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
 import { noteCardOpen } from './core/link-status';
 import { memberMessages, resultText } from './text/lines';
@@ -67,6 +67,8 @@ import { pressOnIncident } from './core/press';
 import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } from './core/annual';
 import { takeLifeBrief } from './core/life';
 import { bondClose, bondPick } from './core/bond-scenes';
+import { closeSeenScene, pickSeen } from './core/seen';
+import { seenNight } from './core/seen-night';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
 import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import type { BudgetLevel } from './core/budget';
@@ -96,6 +98,8 @@ import { runWeekdays, nextDay, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
+/** 밤이 되면 오늘 직접 본 장면 · 방문 약속(DEC-341)을 먼저 정하고 나머지 LINK를 보냄 */
+const chatPulse = (st: GameState, rules: typeof R) => { seenNight(st, rules); pulseChat(st, rules); };
 
 export function newTestGame(seed = 20261211, ids: string[] = F.memberIds): GameState {
   const st = newGame(seed, ids, R, F);
@@ -391,12 +395,13 @@ export const act = logged({
   },
   week: {
     focus: (st: GameState, f: Record<string, Focus>) => savePracticeFocus(st, R, f),
-    run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => {
+    run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true, opts: { morning?: true } = {}) => {
       const from = st.day, before = snap(st);
       const r = runWeekdays(st, R, {
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
         endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        ...opts,
       });
       const w = st.studio;
       // 같은 주에 이어 가면(사건 · 연락에 답한 뒤, 이미 결과 카드를 본 뒤에도) 한 주 기록으로 이어 붙임 — 카드는 늘 이번 주 합계
@@ -409,7 +414,7 @@ export const act = logged({
       return r;
     },
     /** DEC-197: 보고 있는 날을 마감하고 다음 날 밤까지. 지난 날이면 아무것도 안 함 */
-    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true) => {
+    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true, opts: { morning?: true } = {}) => {
       const log = st.studio?.runLog, before = log?.before ?? snap(st), start = log?.from ?? from;
       const flow = st.dayFlow, done = st.day === from && flow?.day === from ? {
         day: from, title: jobLabel(st, R, st.studio ? dayJobs(st.studio, from % 7) : []),
@@ -419,6 +424,7 @@ export const act = logged({
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
         endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        ...opts,
       }, from);
       if (done && st.day !== from && st.dayFlow) st.dayFlow.cuts = [...st.dayFlow.cuts.filter((c) => c.day !== from && Math.floor(c.day / 7) === Math.floor(from / 7)), done];
       const w = st.studio;
@@ -549,6 +555,8 @@ export const act = logged({
     /** 관계 장면(B01~B18): 답 고르기 · 다 읽고 닫기(bond-scenes.ts) */
     bondPick: (st: GameState, choice: string) => bondPick(st, choice),
     bondClose: (st: GameState) => bondClose(st),
+    seenPick: (st: GameState, choice: number) => pickSeen(st, choice),
+    seenClose: (st: GameState) => closeSeenScene(st),
   },
   // ── 하루 업무 카드(DEC-078) ──
   hand: {
@@ -611,6 +619,9 @@ export const act = logged({
   /** DEC-205 월말 평가 화면 진행(month-eval.ts) */
   evalStart: (st: GameState) => monthEvalStart(st),
   evalFirst: (st: GameState, id: string) => monthEvalFirst(st, id, R),
+  evalPhoto: (st: GameState, day: number | null) => monthEvalPhoto(st, day),
+  evalGo: (st: GameState) => monthEvalGo(st, R),
+  evalCut: (st: GameState) => monthEvalCut(st),
   evalNext: (st: GameState, at: number) => monthEvalNext(st, at),
   evalSkip: (st: GameState) => monthEvalSkip(st),
   /** DEC-131 모의 평가 닫기: 본 날을 적고 모자란 쪽 추천 카드 1장 */

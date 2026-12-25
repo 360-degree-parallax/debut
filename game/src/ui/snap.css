@@ -1,0 +1,16 @@
+/* 남긴 사진 · 월말 평가의 마지막 장면(Snap.tsx, DEC-343). 움직임은 2.2초, 움직임 줄이기면 앞뒤 정지 화면(MonthStage.tsx) */
+.snap { display: block; width: 100%; height: 100%; overflow: hidden; pointer-events: none; background: #120c24; }
+.snap :is(.snap-cam, .snap-man) { transform-origin: 0 0; }
+.snap-cam { transform: var(--to); }
+.snap.is-before .snap-cam { transform: var(--from); }
+.snap.is-before .snap-man.is-move { transform: var(--from); }
+.snap-intro { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.snap.is-play .snap-cam { animation: snap-move 1.9s .15s cubic-bezier(.45, 0, .2, 1) both; }
+.snap.is-play .snap-man.is-move { animation: snap-man .9s calc(.3s + var(--wait)) cubic-bezier(.4, 0, .2, 1) both; }
+.snap.is-play .snap-man.is-bow { animation: snap-bow 1.1s 1s ease-in-out both; }
+.snap-intro.is-play { animation: snap-out .45s .75s ease-in both; }
+@keyframes snap-move { from { transform: var(--from); } to { transform: var(--to); } }
+@keyframes snap-man { from { transform: var(--from); } to { transform: none; } }
+@keyframes snap-bow { 40%, 60% { transform: translateY(34px); } }
+@keyframes snap-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .snap *, .snap, .snap-intro { animation: none !important; } }

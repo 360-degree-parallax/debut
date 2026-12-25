@@ -206,3 +206,9 @@
 @keyframes mr-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .meet.meet.mroom .split-side, .meet.meet.mroom .cc-thumb, .po-beam { transition: none; } .ln-bubble, .po-text .sp-warn { animation: none; } .meet.meet.mroom .m-go:active { transform: none; } }
 @media (max-height: 340px) { .meet.mroom .dn-move { margin-top: -6px; } }
+
+/* 판 · 말풍선: 둥근 외곽선 없이 옆으로 사라지는 어둠(px-btn.css의 단추와 같은 결) */
+.meet.mroom :is(.sp-detail, .sp-ask, .ln-back, .dn-panel) { border: 0; border-radius: 0; box-shadow: none; background: var(--px-line) left bottom/100% 1px no-repeat, #1a1136fa; }
+.meet.mroom .ln-bubble span { border: 0; border-radius: 0; background: linear-gradient(90deg, #1d133a00, #1d133aeb 14%, #1d133aeb 86%, #1d133a00); padding: 4px 28px; }
+.meet.mroom .dn-sheet .rd-shares span { border: 0; border-radius: 0; box-shadow: none; background: var(--px-opt-bg); }
+.meet.mroom .ln-slot:not(.on, .full) .ln-box { box-shadow: 0 1px 0 #8570c4; }

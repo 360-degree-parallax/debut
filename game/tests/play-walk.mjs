@@ -2,7 +2,7 @@
 // 실행(game/에서): node tests/play-walk.mjs   (환경: Chromium, Pillow 또는 sharp)
 // 결과: docs/plans/play-walk/NN-*.webp + walk.json. 저장·피드백 전송은 하지 않는다(격리 저장소).
 // 규칙: 개발 도구(.devdock)는 누르지 않는다. 화면마다 정해 둔 선택자로만 누른다("첫 버튼 누르기" 금지).
-import { mkdirSync, writeFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readdirSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync, execFileSync } from 'node:child_process';
@@ -53,6 +53,10 @@ try {
   await p.goto(url.href, { timeout: 90000 });
   await p.locator('.start-photo').waitFor({ timeout: 60000 });
 
+  if (process.env.WALK_LOAD) { // 개발용: 저장 파일에서 이어서 걷기
+    await p.addInitScript(v => { if (!sessionStorage.getItem('walk-load')) { sessionStorage.setItem('walk-load', '1'); localStorage.setItem('debut-save', v); } }, readFileSync(process.env.WALK_LOAD, 'utf8'));
+    await p.reload({ timeout: 90000 }); await p.locator('.mtabs').waitFor({ state: 'attached', timeout: 60000 });
+  }
   // ---- 읽기 도우미 ----
   const readKey = () => p.evaluate(async () => {
     const { page, scene } = (await import('/src/feedback.ts')).readReportContext();
@@ -109,6 +113,7 @@ try {
       writeFileSync(join(OUT, file), await toWebp(png));
       cur.shot = file;
     }
+    if (SAVEDIR) await p.screenshot({ path: join(SAVEDIR, String(cur.n).padStart(3, '0') + '.jpg'), type: 'jpeg', quality: 70 }).catch(() => {}); // 개발용: 화면마다 한 장
     if (SAVEDIR && /주간 일정|이번 주 목표|월말/.test(v.title) && !shotsSeen.has('save|' + v.week + v.title)) {
       shotsSeen.add('save|' + v.week + v.title);
       writeFileSync(join(SAVEDIR, `w${v.week}-${v.dow}-${cur.n}.json`), await p.evaluate(() => localStorage.getItem('debut-save') || ''));
@@ -122,9 +127,11 @@ try {
     else cur.actions[cur.actions.lastIndexOf(desc)] = desc + ' ×' + (c + 1);
   };
   const count = new Map();
+  let detail = 0;
   async function click(loc, desc, opt = {}) {
     if (!(await loc.count())) return false;
     const target = opt.nth != null ? loc.nth(opt.nth) : loc.first();
+    if (SAVEDIR && /^(금요일|평가|첫 평가|이탈)/.test(desc)) await p.screenshot({ path: join(SAVEDIR, `z${String(++detail).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
     try { await target.click({ timeout: 2500 }); } catch { return false; }
     note(desc);
     const key = (cur?.sig || '') + '|' + desc;
@@ -142,7 +149,7 @@ try {
   // ---- 시작 양식 ----
   {
     const k = await readKey(); await observe(k, await readView());
-    await p.locator('.start-go').click(); note('게임 시작 →');
+    if (!process.env.WALK_LOAD) await p.locator('.start-go').click(); note('게임 시작 →');
   }
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
@@ -155,6 +162,14 @@ try {
       await p.fill('#hire-name', '새벽넷'); note('그룹 이름 입력(새벽넷)');
       if (await click(visible('.start-go'), '시작하기 →')) return true;
     }
+    // 0a. 모두 돌아간 밤(이탈 위기): 앉아서 듣고 첫 답
+    if (await click(visible('.life-ok, .bs-btn.opt:not([disabled])'), '이탈 위기 답하기', { max: 12, wait: 400 })) return true;
+    // 0b. 아침 세부(DEC-319): 첫 4주는 갈 방, 그 뒤와 방이 없는 날은 「하루 시작」 · 금요일 사진(DEC-343)
+    if (await click(visible('[data-visit]:not([disabled])'), '아침: 갈 방 고르기', { max: 30 })) return true;
+    if (await click(visible('[data-morning-start]:not([disabled])'), '아침 「하루 시작」', { max: 30 })) return true;
+    if (await click(visible('.fb-one, .fb-stay.is-answered'), '금요일 퇴근길 넘기기', { max: 80, wait: 450 })) return true;
+    if (await click(visible('.fb-slide'), '금요일 불 끄기', { max: 20, wait: 600 })) return true;
+    if (await click(visible('.fb-go, .fw1-go'), '금요일 「' + (await label(visible('.fb-go, .fw1-go'))) + '」', { max: 20 })) return true;
     // 1. 회차 제목 카드
     if (await click(visible('.chapter-turn button'), '회차 제목 건너뛰기')) return true;
     // 2. 주말 장면 끝
@@ -165,7 +180,7 @@ try {
     const card = p.locator('.vn input:visible'), tell = visible('.vn button.primary');
     if (await card.count() && await tell.count()) {
       const t = await label(tell), team = t.startsWith('팀 등록');
-      if (team || t.startsWith('이름 알려주기')) {
+      if (team || t.startsWith('이름 알려 주기')) {
         await card.first().fill(team ? '새벽넷' : '새벽'); note(team ? '그룹 이름 입력(새벽넷)' : '매니저 이름 입력(새벽)');
         if (await click(tell, '「' + t + '」')) return true;
       }
@@ -188,6 +203,7 @@ try {
       const l = visible(sel); if (await l.count()) { if (await click(l, '데뷔까지 「' + await label(l) + '」')) return true; }
     }
     if (k.page === 'evaluation') {
+      if (!(await L('.mst-face[aria-pressed="true"]').count()) && await click(visible('.mst-face'), '첫 평가: 먼저 나갈 멤버', { max: 4 })) return true;
       for (const sel of ['.evs-primary', '.evs button.primary', '.mev-card']) {
         const l = visible(sel); if (await l.count()) { if (await click(l, '평가 「' + await label(l) + '」')) return true; }
       }
@@ -313,7 +329,7 @@ try {
     if (did) { idle = 0; idleSince = Date.now(); clockSteps = 0; }
     else {
       idle++;
-      if (Date.now() - idleSince > 25000 || clockSteps > 120) {
+      if (Date.now() - idleSince > 25000 || clockSteps > 60) {
         const btns = await p.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetWidth && !b.closest('.devdock')).map(b => (b.className || '-') + ' | ' + b.textContent.trim().slice(0, 24)).slice(0, 30));
         if (SAVEDIR) { writeFileSync(join(SAVEDIR, 'stuck.json'), await p.evaluate(() => localStorage.getItem('debut-save') || '')); writeFileSync(join(SAVEDIR, 'stuck.png'), await p.screenshot()); }
         log.stop = { reason: '막힘: 알려진 동작이 없음', page: k.page, scene: k.scene, title: v.title, buttons: btns };

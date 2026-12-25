@@ -8,7 +8,8 @@ import {project} from './plan-tools';
 import {editCost} from './week-plan';
 import {blockOfferTask,programsFor} from './hand';
 import {taskDef,approachOpen} from './tasks';
-import {weeklyPrograms,offerList,fanOffers,issue,firstJoint,dilemma,route,jobCost,rest,routine,type StudioState,type Job} from './studio';
+import {isCare} from './care';
+import {weeklyPrograms,offerList,fanOffers,issue,firstJoint,dilemma,route,jobCost,type StudioState,type Job} from './studio';
 
 export const periods=Array.from({length:10},(_,key)=>{
  const day=key%5,half:Half=key<5?'am':'pm';
@@ -19,14 +20,13 @@ export function board(s:GameState,w:StudioState,R:Rules){
   const {day,half}=p,t=project(s,day,R),past=t.day<s.day;
   const jobs=past?w.actual?.[day]??[]:dayJobs(w,day);
   const rows=timetable(jobs,R).filter(x=>x.half===half),job=rows[0]?.job;
-  const fixed=past||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
-    !!w.pinned?.includes(day+'-'+half)||rows.length>1||jobs.some(x=>x.task==='care_leave')||
-    !!job&&(job.card?!blockOfferTask(R,job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out'].includes(job.task)||
+  const fixed=past||!!job?.company||!!job?.card&&s.post?.cases[job.card]?.status==='booked'||!!firstJoint(t,R)||dilemma(t,w,R)||day===3&&route(w)===0||
+    !!w.pinned?.includes(day+'-'+half)||rows.length>1||
+    !!job&&(job.card?!blockOfferTask(R,job.task)&&!isCare(job.task):!job.ending&&!['practice_group','rest_dorm','train_solo','co_report','care_talk','rel_meal','pr_fan','train_variety','sched_rest','pr_monitor','care_clinic','lesson_ext','care_dinner','train_team4','train_open','song_rehearsal','rest_out','care_leave','rel_mediate'].includes(job.task)||
     job.task==='co_report'&&job.approach!=='plain'||job.approach==='weak');
   return {...p,job,index:rows[0]?.index??-1,fixed,past};
  });
 }
-export type Choice='dance'|'vocal'|'rap'|'group'|'rest'|'watch'|'report'|'clear';
 export const categories=['연습','콘텐츠','케어','매니저'] as const;
 export function category(j:Job){
  if(/^(train|lesson|practice|song)/.test(j.task))return 0;
@@ -34,6 +34,7 @@ export function category(j:Job){
  return /^(field|fan|concert|variety|pr_fan|ad_small|overseas)/.test(j.task)?1:3;
 }
 export function scheduleName(j:Job){
+ if(j.company)return j.company.label;
  if(j.ending)return prepName[j.ending.kind];
  if(j.task==='sched_rest'&&j.approach==='half')return '개인 휴식';
  if(j.task==='train_variety'&&j.approach==='camera')return '카메라 연습';
@@ -55,45 +56,22 @@ export function scheduleOptions(s:GameState,day:number,R:Rules):Job[]{
 export function describe(s:GameState,j?:Job){
  return j?bundle(j).map(x=>[s.members.find(m=>m.id===x.members[0])?.name,scheduleName(x)].filter(Boolean).join(' ')).join(' · ')+(j.watch?' · 참관':''):'빈칸';
 }
-function compose(old:Job|undefined,who:string,choice:Choice,pair:boolean):Job|null|string{
- if(who==='all')return choice==='group'?routine():choice==='rest'?rest():null;
- const manager=who==='manager';
- if(old&&['practice_group','rest_dorm'].includes(old.task)&&(manager||choice==='clear'))return '전체에서 단체 일정을 먼저 변경해 주세요.';
- if(old&&!['train_solo','co_report','practice_group','rest_dorm'].includes(old.task)){
-  if(manager&&choice==='watch')return '참관할 개인 연습이 필요해요.';
-  if(choice==='clear')return old.members.includes(who)||manager&&!old.members.length?null:'선택한 인물의 배정이 없어요.';
- }
- const jobs=(old?bundle(old):[]).filter(x=>x.task==='train_solo'||x.task==='co_report')
-   .map(({task,approach,members})=>({task,approach,members}));
- const personal=jobs.filter(j=>j.task==='train_solo'&&!(choice==='clear'&&j.members.includes(who)));
- if(!manager&&choice!=='clear'){
-  const assigned=personal.find(j=>j.members.includes(who));
-  if(assigned)assigned.approach=choice;
-  else personal.push({task:'train_solo',approach:choice,members:[who]});
- }
- const watch=manager?choice==='watch':pair||!!old?.watch;
- if(manager&&watch&&!personal.length)return '참관할 개인 연습이 필요해요.';
- if(manager?choice==='report':!watch&&jobs.some(j=>j.task==='co_report'))personal.push({task:'co_report',approach:'plain',members:[]});
- const [main,...alongside]=personal;
- return main?{...main,...(alongside.length?{alongside}:{}),...(watch?{watch:true}:{})}:null;
-}
-export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],who:string,choice:Choice|Job,pair=false){
+/** 고른 칸에 일 하나를 넣는다(null이면 비움). 고정 칸은 건너뛰고, 비용 · 잔고 · 겹침을 함께 본다. */
+export function arrange(s:GameState,w:StudioState,R:Rules,keys:number[],j:Job|null){
  let next=w;
  const edits:string[]=[],skipped:string[]=[];
  const fail=(error:string)=>({next:w,edits,skipped,error,cost:''});
- if(typeof choice!=='string'&&choice.ending){
-  const e=choice.ending;
+ if(j?.ending){
+  const e=j.ending;
   if(keys.length!==1||board(s,w,R).some(c=>c.key!==keys[0]&&c.job?.ending&&sameAir(c.job.ending,e)))
     return fail('같은 방송에는 한 번만 준비할 수 있어요.');
  }
  // 제안 카드는 한 칸에만. 보통은 오늘 칸만, 블록용 제안(DEC-178)은 이번 주 남은 날 칸에도 넣을 수 있다.
- if(typeof choice!=='string'&&choice.card&&(keys.length!==1||(blockOfferTask(R,choice.task)?keys[0]!%5<s.day%7:keys[0]!%5!==s.day%7)))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
+ if(j?.card&&(keys.length!==1||(blockOfferTask(R,j.task)?keys[0]!%5<s.day%7:keys[0]!%5!==s.day%7)))return fail('제안 카드는 오늘 한 칸에만 넣을 수 있어요.');
  for(const cell of board(s,w,R)){
   const {day,half,job,label}=cell;
   if(!keys.includes(cell.key))continue;
   if(cell.fixed){skipped.push(label+' 고정');continue}
-  const j=typeof choice==="string"?compose(job,who,choice,pair):choice;
-  if(typeof j==='string'){skipped.push(label+' '+j);continue}
   const from=describe(s,job),to=describe(s,j??undefined);
   if(from===to&&job?.card===j?.card&&job?.approach===j?.approach&&!!job?.shortform===!!j?.shortform&&duoSig(job)===duoSig(j)){skipped.push(label+' 동일');continue}
   const i=timetable(dayJobs(next,day),R).find(r=>r.half===half)?.index??-1;
@@ -133,7 +111,7 @@ export function prepOptions(s:GameState,w:StudioState,R:Rules,air:Air,kind:Prep[
  return cells.flatMap(c=>{
    if(c.fixed||c.job?.alongside?.length||c.job?.watch||w.week*7+c.day>=air.day||
      scheduled&&scheduled.key!==c.key||c.job?.ending&&!sameAir(c.job.ending,air))return [];
-   const result=arrange(s,w,R,[c.key],'all',job,false);
+   const result=arrange(s,w,R,[c.key],job);
    if(result.error)return [];
    const day=dayJobs(result.next,c.day);
    if(!timetable(day,R).some(x=>x.job.ending&&sameAir(x.job.ending,air)&&x.half===c.half))return [];

@@ -1,0 +1,6 @@
+/* PlaceShot: 사진 한 칸. 부모가 크기를 정함 */
+.ps { position: absolute; inset: 0; display: block; overflow: hidden; }
+.ps > i { position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; }
+.ps > img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.ps-crew { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+.ps-crew img { --s: min(100cqh, 100cqw * var(--cap)); position: absolute; display: block; width: calc(var(--iw) * var(--s)); height: auto; max-width: none; max-height: none; left: calc(var(--cx) * 100cqw - var(--ix) * var(--iw) * var(--s)); top: calc(var(--cy) * 100cqh - var(--iy) * var(--iw) * var(--s)); }
