@@ -12,6 +12,7 @@ Codex ↔ Claude 인계 · 지시서 중 아직 열려 있는 것. 끝나면 지
 
 ## 그 밖의 인계
 
+- [첫 목표](first-goal/README.md) — 첫 월요일에 목표와 다음 행동을 스스로 찾게 하는 화면 기획서와 시안(M1.1). **제안, 개발 전** (2026-12-25)
 - [본 순간이 팀이 된다](seen-moments/README.md) — 첫 4주 화면 기획서와 시안 13장. 칸별 편집을 없애고 요일 고르기의 「챙기기」와 아침 방 고르기로 옮기는 기획을 합침. **구현 1 ~ 3단계(칸별 편집 없애기)는 개발 진행 중**(DEC-318, Claude). 4 · 5단계는 제안이며 사용자 결정 3개 필요 (2026-12-25)
 - [weekend-stories-draft.md](weekend-stories-draft.md) — 주말 「매니저의 방」 이야기 8편 초안 · Codex 재집필 8편 · 선택 16갈래와 재회 16갈래(게임 연결, 배포 시 적용, 2026-12-22)
 - [asset-mailbox-claude-code.md](asset-mailbox-claude-code.md) — 에셋 우편함(이슈 #259 · #260) Claude Code 예약 답장 인계 (2026-12-18)
