@@ -1,6 +1,6 @@
 # DEBUT 콘텐츠 실측
 
-2026-12-25 · Codex · codex/free-rivals-w8 · [앞 팀과 뒤 팀](04-scenario/free-rivals-w8.md) · rival-week8.json 11장면, 선택 3곳·답 6개, 조건·답변 포함 대사와 지문 154줄. 기존 앵콜 조합 1건 삭제, 피드·게시판 글 교체. 실측은 신규 파일의 lines 및 choice.options[].lines 합계. 문장 5원칙 검수에서 감정 해설 대신 녹화 버튼을 누르고 다시 두드리는 동작으로 마무리했다.
+2026-12-25 · Codex · codex/free-rivals-w8 · [앞 팀과 뒤 팀](04-scenario/free-rivals-w8.md) · rival-week8.json 11장면, 선택 3곳·답 6개, 조건·답변 포함 대사와 지문 301줄. 기존 앵콜 조합 1건 삭제, 피드·게시판 글 교체. 실측은 신규 파일의 lines 및 choice.options[].lines 합계. 문장 5원칙 검수에서 반복되던 농담을 걷어 내고 승재의 메모 습관이 마지막에 매니저의 말로 돌아오도록 했다.
 
 2026-12-25 · Claude · `scene-art-24` ([DEC-348](06-decisions/decision-log.md), 2026-12-25 배포) · 새 그림 24장 교체(이야기 장면 5 · PULSE와 LINK 개인 사진 12 · 일정 카드 7)와 작은 판 8장 갱신. 파일 추가 · 삭제 없음. PULSE 대기 글 13편과 원고 수는 그대로.
 

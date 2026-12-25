@@ -60,7 +60,9 @@ it('금요일은 공개하지 않고 네 명이 다시 인사한다',()=>{
  const s=start();s.day=53;
  const v=tutPick(s,R,'night')!;
  expect(v.lines.some(l=>l.text.includes('여름소년'))).toBe(true);
- expect(v.lines.some(l=>l.text.includes('위에 집'))).toBe(false);
+ expect(v.lines.some(l=>l.text.includes('초인종'))).toBe(false);
+ expect(v.lines.some(l=>l.text.includes('면접 메일'))).toBe(false);
+ expect(v.lines.at(-1)?.text).toContain('살려 봐');
  expect(act.tut.done(s,v.id)).toBe(true);
  expect(tutPick(deserialize(serialize(s)),R,'night')).toBeNull();
 });
@@ -72,4 +74,18 @@ it('보충 후보에 경쟁 팀이 섞이지 않고 기존 고정 팀 저장에�
  expect(Object.values(p).flat().sort()).toEqual(six);
  p.street.push('T06','T08','T18','T13');
  expect(Object.values(deserialize(serialize(s)).opening!.pools).flat().sort()).toEqual(six);
+});
+
+it('승재의 메모와 커버를 직접 본 경우만 두 기억을 꺼낸다',()=>{
+ const s=start();
+ s.day=10;s.phase='morning';
+ expect(act.tut.done(s,'w02.monitor')).toBe(true);
+ s.day=14;expect(act.tut.done(s,'d3.files')).toBe(true);
+ s.day=15;s.phase='night';
+ expect(tutPick(s,R,'night')?.id).toBe('w03.side-cover');
+ expect(act.tut.done(s,'w03.side-cover')).toBe(true);
+ s.day=53;
+ const end=tutPick(deserialize(serialize(s)),R,'night')!;
+ expect(end.lines.some(l=>l.text.includes('초인종'))).toBe(true);
+ expect(end.lines.at(-1)?.text).toContain('적어 놓잖아');
 });
