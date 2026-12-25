@@ -82,7 +82,6 @@
   {"screen": "촬영 현장", "code": "src/ui/act/kit.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},
   {"screen": "매니저 책상", "code": "src/ui/desk/Desk.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
   {"screen": "책상 상태", "code": "src/ui/desk/Status.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
-  {"screen": "선물", "code": "src/ui/desk/Gift.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},
   {"screen": "회의실", "code": "src/ui/MeetingScene.tsx", "now": "vn-1221/T0x.png", "cut": "talk"},
   {"screen": "회의 · 줄 세우기", "code": "src/ui/meet/Lineup.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
   {"screen": "회의 · 콘셉트", "code": "src/ui/meet/Concept.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},

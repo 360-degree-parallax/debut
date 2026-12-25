@@ -239,14 +239,14 @@ game/
 ## 19. 멤버 프로필 놀이 · 이름 짓기 — `src/core/bonds.ts` · `src/core/naming.ts` (DEC-092 · DEC-091)
 | 항목 | 내용 |
 |---|---|
-| 프로필 사실 값 | `data/roster-profile.json`(24인 가안) · `profile.ts`(`profileOf` · `birthdaysOn` · `giftReaction` · `GIFT_TAGS`). 판정에 안 씀 |
+| 프로필 사실 값 | `data/roster-profile.json`(24인 가안) · `profile.ts`(`profileOf` · `birthdaysOn` · `GIFT_TAGS`). 판정에 안 씀 |
 | 달력(가안) | 게임 날짜에 실제 날짜가 없어 rules `profile.calendar`로 정함: 0일째 = 1월 1일(화면 요일 목요일과 맞음), 한 해 364일(활동기 시상식 해와 같게, 해 끝 12-31은 건너뜀). `dateOf(day)` |
 | 생일 사건 | 아침(`act.endDay`)에 `birthdayMorning`: 오늘 생일인 멤버마다 브리핑 한 줄 + 단톡 사건 `birthday`(깜짝 파티 준비 · 축하 톡만 · 바빠서 못 챙김, `forceIncident`). 한 해 한 번(`st.bonds.birthdays`). 못 챙기면(시한 지남 포함) 기억 태그 `생일_잊음` → 채팅 `mem_bday_forgot`이 나중에 꺼냄. 데뷔 뒤엔 팬 생일 카페(`feedBirthday`: BUZZ 신호 + 팬 PULSE 글). 무작위 발생은 없앰(조건 함수는 주사위만 굴리고 버림 — 난수 흐름 유지) |
 | 프로필 화면 | 수첩 멤버 이름을 누르면 카드: 도트 얼굴 · 이름 · 나이(있으면) · 생일 · 고향 · 할 줄 아는 말 · 키 · 취미 · 특기 · 처음 만난 길 · 알아낸 좋아함/싫어함 · 팀 역할(DEC-095 역할 회의로 정함: 리더 · 센터 · 메인보컬 등, §23). 값은 `profileView`만 — 숨김 값 · 모르는 좋아함/싫어함 없음(시험이 막음) |
-| 선물 | 프로필 카드 「선물하기」(`giveGift`): 낱말 16개 중 하나, 3만원 · 하루 1번 · 같은 멤버 7일 뒤(rules `profile.gift`). 반응 +1 라포 · 멘탈 ↑ / 0 조금 / −1 ↓. +1 · −1이면 그 낱말을 알아냄(`st.bonds.known`) → 프로필 · 수첩 한 줄 |
+| 선물 | 선물 메뉴(프로필 카드 「선물하기」)는 **DEC-368로 뺌(2026-12-25).** 좋아함 · 싫어함은 채팅 힌트로만 알아냄(`st.bonds.known`) → 프로필 · 수첩 한 줄 |
 | 채팅 끼움 칸 | `chat.ts` 멤버 조건이 `profileVars`를 붙임: {취미}(날마다 하나) · {특기} · {고향} · {좋아함} · {싫어함}(아직 모르는 것 먼저). 새 틀: `lf_hobby` · `lf_hobby_photo` · `lf_specialty` · `lf_home_food` · 힌트 `lk_like` · `dk_dislike`(방을 읽으면 알아냄, `discoverFromChat`) · `mem_bday_forgot` |
 | 회사 이름 | 창업 판은 짓기 전 말(rules `naming.placeholder`). 프롤로그 셋째 장면: 대표 「아직 못 정했어」 → 보기 3(world-baseline 가안) + 직접 쓰기 → `company.name` |
-| 그룹 이름 | 데뷔 평가 통과 다음 아침 `openGroupVote`: 대표 1 + 멤버 2가 후보(`data/naming.json` pool 가안), 멤버마다 한 표(시드로 갈림) → 단톡에 말풍선 + 답해야 닫히는 장면. 고르거나 직접 씀(`nameGroup`) → `group.name`. 낸 멤버 라포 +1 · 대표 후보면 신임 +1 · 최다표면 전원 의욕 +1(가안). 팬덤명은 나중 |
+| 그룹 이름 | DAY 1에 매니저가 직접 씀(`nameGroup` → `group.name`). 데뷔 뒤 단톡 그룹명 투표는 **DEC-368로 뺌(2026-12-25).** 팬덤명은 나중 |
 | 이름 검사 | `cleanName`: 앞뒤 공백 빼고 가운데 공백은 하나, 1~12글자. 꺾쇠 · 중괄호 · 대괄호 · 세로줄 · 역슬래시 · 백틱 · 제어 문자 · 주소는 막음(글 칸 `{}` · 말풍선 나눔 기호와 겹치지 않게) |
 | 글 칸 | `{회사}` = `company.name`, `{그룹}` = `group.name`(채팅 · 소식 · 사건 · 활동기가 이미 읽음) |
 | 저장 | `st.bonds` · `st.naming` 선택 칸(판 번호 6 그대로, 없으면 처음 쓸 때 만듦) |
@@ -287,10 +287,10 @@ game/
 - 하지 않음: 방출 버튼 · 리듬 입력 미니게임 · 실제 방송 이름 · 돈으로 손해 없이 지우기. [확인 필요] 운동대회 · 복면 예능이 하루 칸(업무)을 쓰는지는 정하지 않음(지금은 장면 + 밤 판정만).
 
 ## 23. 팀 역할 · 콘셉트 회의 — `src/core/team.ts` · `concept.ts` (DEC-095)
-기준: 08-spec/systems/con-05-debut-album.md(확정 DEC-095, 2026-12-12). 값: `config/rules.json` team · 글: `data/concepts.json`(모두 가안). 상태: `GameState.team`(선택 칸 — 저장 판 6 그대로). 자동으로 열리는 건 창업 판만(그룹명 투표와 같음), 빠른 시작 판은 개발자 도구로.
+기준: 08-spec/systems/con-05-debut-album.md(확정 DEC-095, 2026-12-12). 값: `config/rules.json` team · 글: `data/concepts.json`(모두 가안). 상태: `GameState.team`(선택 칸 — 저장 판 6 그대로). 자동으로 열리는 건 창업 판만, 빠른 시작 판은 개발자 도구로.
 | 항목 | 내용 |
 |---|---|
-| 날짜 | con-05-debut-album §1-1대로: 데뷔 평가 통과 → **1일 아침 역할 회의** → 역할을 정한 다음 날(**2일 아침**) 단톡 그룹명 투표(`game.ts endDay`: `groupVoteDue` + `rolesDoneBefore` = 역할을 어제까지 정함, 날이 없는 옛 저장은 정한 것으로 봄). 모달 줄은 그대로(역할 회의가 투표보다 먼저) |
+| 날짜 | 데뷔 평가 통과 → **1일 아침 역할 회의**. 그다음 아침의 단톡 그룹명 투표는 **DEC-368로 뺌(2026-12-25).** |
 | 역할 회의 | 데뷔 평가를 통과한 다음 아침(`game.ts teamMorning` → `roleMeetingDue` → `openRoleMeeting`). 매니저 혼자: 리더 1 · 센터 1 · 보컬/댄스/랩 축마다 메인 1 · 리드 0~2 · 나머지 서브(`checkDraft` · `setRoles`). 힌트 = `roleHints`: 축마다 그 축 실력이 가장 높은 멤버, 센터 = 매혹 + 장악, 리더 = 근성 + 콤비 — 이름만, 숫자 없음 |
 | 리더 | 짐: `incidents.ts openOne` → `leaderOnIncident`: 묶음 「대표 지시」 사건이 열리면 리더 멘탈 −2(기복 배율) + 리더 개인 톡 한 줄. 이득: `incidents.ts settle` → `teamOnResolve`: 팀 갈등 사건(rules `team.leaderConflict.ids` = 단톡이 조용하다 · 파트 분배 신경전)을 매니저가 직접 풀어 크랙이 줄면, 리더가 당사자가 아닐 때 크랙 감소 × (1 + 0.2 × k). k(0~1, 숨김) = 0.5 + (리더 ↔ 당사자 콤비 평균 − 크랙 평균) ÷ 60 → 관계가 차가운 리더는 도움 없음. 보이는 건 결과 카드 한 줄(「리더 OO가 먼저 둘 사이에서 말을 꺼내 줬다.」, `IncidentResult.note`) — 숫자 없음. 시한이 지나 멤버가 알아서 처리하면 없음. 리더 바꾸기는 없음 |
 | 센터 | `activity.ts centerOf`가 정한 센터를 씀 → 대중 인지 보너스(`fans.centerBonus`) · 세 겹 「센터」 팬덤 이미지. 질투 씨앗 `centerSeed`: 센터보다 매혹 + 장악이 높은 멤버와 크랙 +3(없으면 고집이 가장 센 멤버와 +1.5) |
@@ -304,7 +304,7 @@ game/
 | ③ 타이틀곡 | `pickTitle`: 대중형 · 실력형 · 팬형(`team.title` 배율). 숨은 맞음 `conceptFit`(0~1) = 0.6 × 실력(콘셉트 축 평균 − 전체 실력 평균, ÷30, 0.5 중심) + 0.25 × 분위기(콤비 − 크랙 · 의욕) + 0.15 × 최근 7일 BUZZ 신호 중 콘셉트 `buzz` 종류 비율. 앨범 완성도 × (0.85 ~ 1.15) 바로 · 그 뒤 앨범이 쌓일 때마다도 같은 배율. 원한 멤버 의욕 +3, 맞음 낮으면 전원 체력 −4(+ 콘셉트 `stamina`) |
 | 보이는 것 | 프로듀서 한 줄(맞음 낮음 · 보통 · 높음) · 티저 PULSE 공식 글(`feed.ts feedTeaser`, 좋아요 × 0.7~1.3, 연달아면 × 0.8) + BUZZ 한 글 · 결산 「이번 콘셉트 평」(`CycleRecord.concept`, `conceptReview`) |
 | 활동 배율 | `conceptEffect`(`activity.ts noteAct`): 앨범 쌓임 × 맞음 배율 × 타이틀 · 대중 인지 × 콘셉트 pub × 타이틀 × (같은 콘셉트 연달아면 0.8) · 코어팬 × 콘셉트 core × 타이틀. 안 정했으면 모두 1(예전 결과 그대로) |
-| 화면 | `src/ui/Team.tsx` `RoleMeeting` · `ConceptMeeting`(App 모달 줄: 첫 주 보고 → 역할 회의 → 그룹명 투표 → 콘셉트 회의 → 회사 제안). 글은 `roleMeetingView` · `conceptMeetingView`만(숫자 · 숨김 값 이름 없음, `tests/team.test.ts`). 라이브 실수 글 · 리더 도움 한 줄 · 파트 바꿈 한 줄도 같은 누출 검사. 프로필 카드 「팀 역할」 = `roleWords` |
+| 화면 | `src/ui/Team.tsx` `RoleMeeting` · `ConceptMeeting`(App 모달 줄: 첫 주 보고 → 역할 회의 → 콘셉트 회의 → 회사 제안. 그룹명 투표는 DEC-368로 뺌(2026-12-25)). 글은 `roleMeetingView` · `conceptMeetingView`만(숫자 · 숨김 값 이름 없음, `tests/team.test.ts`). 라이브 실수 글 · 리더 도움 한 줄 · 파트 바꿈 한 줄도 같은 누출 검사. 프로필 카드 「팀 역할」 = `roleWords` |
 | 개발용 | DEV 서랍 「역할 회의 시험」 · 「콘셉트 회의 시험」(`devConceptMeeting`: 지금 컴백으로 다시 엶) · 「라이브 실수 시험」(멤버1 보컬 실수 창, `tools/layout-check.mjs`도 이 창을 잼), 숨김 줄(콘셉트 맞음) |
 - 하지 않음(사용자 고르기): 콘셉트가 열리는 길(사연 · 1위 · 논란으로 새 카드) · 「보여 줄 얼굴」 · 리더 바꾸기 · 매니저가 대표를 이기기.
 
@@ -330,7 +330,7 @@ game/
 | 만드는 법 | `effectHint(st, effects, R, opts)`: 효과 키 · 부호 · 크기 띠(`hint.bands`, \|값\| < small = 「조금」, ≥ big = 「꽤」)로 조각을 고름. 앞 문장(멤버 · 쌍 · 팬 · 대표, 짐작 「~것 같다」)은 큰 것부터 `maxClauses`(2)개, 뒤 문장(나 · 돈, 사실 꼴)도 2개까지. 주어(이름 · 멤버들 · 대표 · 나)는 바뀔 때만. 기억 태그 · 모르는 키 · 효과 없음 → 빈 글(줄 안 그림) |
 | 덧붙임 | 판정 → 성공 쪽만 + 앞에 「잘되면 」 · 매니저 기술 필요 → 「 · 필요: 협상」(이름만) · 먼저 보내기 연달아 → 「어제도 보내서 덜 …」 · 전화 걸기 → 「 · 밤에만」 |
 | 숨김 규칙 | 숫자 · 숨김 값 이름(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐) 없음. 관계는 느낌말(가까워진다 · 마음을 연다 · 벽이 생긴다), 실력은 축 느낌말(예능 감이 붙는다). 반응 차이(가드가 높으면 반쯤) · 기질 배율 같은 숨은 보정은 반영하지 않음 |
-| 쓰는 곳 | `optionHint`(사건 · 공백기 사건: `App.tsx` 카드 · 메일 · 급한 창, `Chat.tsx` 방 안 사건) · `replyHint` · `callReplyHint`(채팅 답 · 단톡 끼어들기 · 통화 중) · `firstChoices` · `firstHint`(멤버 방 안 먼저 보내기) · `taskHint`(`DayHand.tsx` 손패 카드 · 방식 · 활동 고정 일정 방식, 성공 효과 × 방식 배율 + 늘 붙는 효과 + 기력) · `conceptHint`(`Team.tsx`) · `groupNameHint`(`Naming.tsx`, 효과는 `naming.ts groupNameEffects`와 같은 식) · `leakHint`(`Life.tsx` 비밀 유지) · `shiftHint`(`Activity.tsx` 컴백 날짜, 예전 「신임 −n」 대신) |
+| 쓰는 곳 | `optionHint`(사건 · 공백기 사건: `App.tsx` 카드 · 메일 · 급한 창, `Chat.tsx` 방 안 사건) · `replyHint` · `callReplyHint`(채팅 답 · 단톡 끼어들기 · 통화 중) · `firstChoices` · `firstHint`(멤버 방 안 먼저 보내기) · `taskHint`(`DayHand.tsx` 손패 카드 · 방식 · 활동 고정 일정 방식, 성공 효과 × 방식 배율 + 늘 붙는 효과 + 기력) · `conceptHint`(`Team.tsx`) (그룹명 투표 힌트는 DEC-368로 뺌, 2026-12-25) · `leakHint`(`Life.tsx` 비밀 유지) · `shiftHint`(`Activity.tsx` 컴백 날짜, 예전 「신임 −n」 대신) |
 | 화면 | `src/ui/Fx.tsx` → `<span class="fx">`(style.css: `--fs-xs` · `--t-muted` · 굵기 보통, 두 테마 같은 토큰). 손패 선택지에서 낮은 화면(≤760px)은 한 줄로 자름 |
 | 먼저 보내기 자리 | 방 목록의 버튼 · 시트를 없앰 → 목록 위 흐린 줄 「먼저 보내기 · 오늘 남은 n번」. 멤버 방 안에서 답할 톡 · 사건이 없고 · 남은 횟수가 있고 · 방이 안 닫혔으면 종류 다섯이 선택지(효과 한 줄)로(`firstChoices`). 전화 걸기는 `callOpen`이고 오늘 안 걸었고 다른 통화가 없을 때만 누를 수 있음. 보내면 답 줄은 입력 중 연출 뒤 보임. 엔진 `sendFirst`는 그대로(연달아 반감은 `firstStreak`로 따로 뺌) |
 | 시험 | `tests/hint.test.ts`: 예시 문장 · 덜 · 밤에만 · 빈 글 · 결정성, 훑기(모든 사건 · 공백기 사건 · 채팅 틀 답 · 통화 · 단톡 · 먼저 보내기 · 업무 방식에 숫자 · 숨김 이름 없음, 데이터의 효과 키 · 부호마다 조각 있음), 방 안 먼저 보내기 흐름(보이기 · 줄기 · 닫힘 · 다 씀 · 전화 막힘). 화면 검사 `tools/layout-check.mjs`: 채팅 방 안 먼저 보내기 · 보낸 뒤 · 사건 창(효과 한 줄), 모든 화면의 `.fx`에 숫자가 있으면 오류 |

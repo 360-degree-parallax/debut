@@ -134,7 +134,6 @@
 | 촬영 현장 | `src/ui/act/kit.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | 매니저 책상 | `src/ui/desk/Desk.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 책상 상태 | `src/ui/desk/Status.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| 선물 | `src/ui/desk/Gift.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | 회의실 | `src/ui/MeetingScene.tsx` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 회의 · 줄 세우기 | `src/ui/meet/Lineup.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 회의 · 콘셉트 | `src/ui/meet/Concept.tsx` | vn-1221/T0x.png | HOME · 가슴 |

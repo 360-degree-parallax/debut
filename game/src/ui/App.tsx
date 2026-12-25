@@ -101,7 +101,6 @@ import { linkTabBadge } from './link-rooms';
 import { TutorialLock } from './TutorialLock';
 import { Coach, LightsCoach } from './Coach';
 import { FirstWeekLights } from './FirstWeekLights';
-import { groupVoteOpen } from '../core/naming';
 import { pendingLife } from '../core/life-night';
 import { songMeetingOpen } from '../core/song';
 import { roleMeetingOpen } from '../core/team';
@@ -148,7 +147,6 @@ const Confirm = lazyComp(() => import('./desk/shell').then((m) => m.Confirm), 0)
 const MonthBook = lazyComp(() => import('./MonthBook').then((m) => m.MonthBook));
 const ActivityOverlay = lazyComp(() => import('./Activity').then((m) => m.ActivityOverlay));
 const CompanyScene = lazyComp(() => import('./Company').then((m) => m.CompanyScene));
-const GroupVoteScene = lazyComp(() => import('./Naming').then((m) => m.GroupVoteScene));
 const ConcertHost = lazyComp(() => import('./big/ConcertDesk').then((m) => m.ConcertHost));
 const ConcertLive = lazyComp(() => import('./big/ConcertShow').then((m) => m.ConcertLive));
 const ConcertRecap = lazyComp(() => import('./big/ConcertShow').then((m) => m.ConcertRecap));
@@ -504,7 +502,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   // DEC-221 공연 당일 화면(한 번)
   const gig = s.concert?.plan;
   const concertDay = !!gig && gig.day === s.day && !gig.live && gig.rescue !== 'cancel';
-  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || groupVoteOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || pendingScene(s) || concertDay || isBlocked());
+  const anyModal = !!(s.encoreOpen || year || graduation || fieldModal || pick?.modal || report || week1 || roleMeetingOpen(s) || songMeetingOpen(s) || conceptMeetingOpen(s) || companyOffer(s) || placeDone || urgent || pendingLife(s) || pendingActivity(s) || pendingScene(s) || concertDay || isBlocked());
   const lifeAct = pendingLife(s) ? <LifeOverlay s={s} run={run} /> : pendingActivity(s) || pendingScene(s) ? <ActivityOverlay s={s} run={run} /> : null;
   // DEC-122 ①: 아침 창이 떠 있는 동안 지난주 요청 결과를 그 창 위에 한 줄로. 창이 닫히면 「봤음」(카드 판 띠도 같이 접힘)
   // DEC-205: 전체 화면인 월말 평가 위에는 띄우지 않음(다음 아침 창에서 보임)
@@ -554,7 +552,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : pick.modal === 'report' && week1 ? (fwPick(s, R)?.modal ? <FirstWeek s={s} run={run} go={goFw} modal /> : tutPick(s, R, 'report') ? <TutPlay s={s} run={run} go={goFw} slot="report" modal /> : <Modal wide><WeekBook s={s} rep={week1} run={run} /></Modal>)
     : pick.modal === 'ledger' && report ? <Modal wide><MonthBook s={s} rep={report} run={run} /></Modal>
     : pick.modal === 'offer' ? <CompanyScene s={s} run={run} />
-    : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : groupVoteOpen(s) ? <GroupVoteScene s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
+    : pick.modal === 'meeting' ? (roleMeetingOpen(s) ? <RoleMeeting s={s} run={run} /> : songMeetingOpen(s) ? <SongWork s={s} run={run} /> : <ConceptMeeting s={s} run={run} />)
     // LINK 답장 마감 직전이라 시계가 선 경우(blocking이 아니라 아침 창 목록엔 없음): 사건 카드를 띄워야 답하고 하루가 이어짐. 없으면 시계만 멈춘 채 아무 안내가 없음
     : urgent && !urgent.blocking ? placeView(urgent)
     : lifeAct ?? fieldModal;
@@ -651,8 +649,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         ? <RoleMeeting s={s} run={run} />
         : songMeetingOpen(s)
         ? <SongWork s={s} run={run} />
-        : groupVoteOpen(s)
-        ? <GroupVoteScene s={s} run={run} />
         : conceptMeetingOpen(s)
         ? <ConceptMeeting s={s} run={run} />
         : companyOffer(s)

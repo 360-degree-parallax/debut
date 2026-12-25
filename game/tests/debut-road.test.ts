@@ -18,7 +18,6 @@ function base(extra: string | null = null): GameState {
   Object.assign(s.song!, { stage: 'ready', firstVerse: 'T01', ending: 'T03', extra });
   const P = (vocal = '서브', dance = '서브', rap = '서브') => ({ vocal, dance, rap });
   Object.assign(ensureTeam(s), { roles: { T01: { leader: true, parts: P('리드') }, T02: { parts: P('서브', '메인') }, T20: { parts: P('서브', '서브', '메인') }, T03: { center: true, parts: P('메인') } }, set: true, roleOpen: false, setDay: 0, meeting: null });
-  if (s.naming) s.naming.vote = null;
   s.opening!.step = R.opening.checkpoints.length - 1;
   s.checkpoint = { day: 83, name: '데뷔 평가', done: false, result: null };
   return s;

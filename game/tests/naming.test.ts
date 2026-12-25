@@ -1,9 +1,11 @@
-// 회사명 · 그룹명 짓기(DEC-091): 이름 검사 · 프롤로그 회사 이름 · 데뷔 단톡 그룹명 투표 · 글 칸 {회사} · {그룹}이 지은 이름으로 채워짐 · 저장.
+// 회사명 · 그룹명 짓기(DEC-091): 이름 검사 · 프롤로그 회사 이름 · 그룹 이름 · 데뷔 뒤 회의 흐름 · 글 칸 {회사} · {그룹}이 지은 이름으로 채워짐 · 저장.
 import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import { fillText } from '../src/core/incidents';
 import type { GameState } from '../src/core/model';
-import { NAMING_TEXT, cleanName, groupVoteDue, groupVoteOpen, openGroupVote, voteCounts } from '../src/core/naming';
+import { conceptMeetingOpen } from '../src/core/concept';
+import { morningKinds } from '../src/core/morning';
+import { NAMING_TEXT, cleanName } from '../src/core/naming';
 import { deserialize, serialize } from '../src/core/save';
 import { PART_AXES, partsOf, roleMeetingOpen } from '../src/core/team';
 import { act, newStoryGame, newTestGame } from '../src/game';
@@ -45,70 +47,36 @@ describe('회사 이름(프롤로그)', () => {
   });
 });
 
-/** 데뷔 → 1일 아침(역할 회의만, 투표는 아직) → 역할을 정함 → 2일 아침(투표). con-05-debut-album §1-1. */
-function debutTwoMornings(st: GameState): void {
-  st.company.debutDay = st.day;
-  st.opening!.stage = 'done';
-  st.phase = 'night';
-  act.endDay(st);
-  expect(roleMeetingOpen(st)).toBe(true);
-  expect(groupVoteOpen(st)).toBeNull();
-  const parts = partsOf(st);
-  for (const ax of PART_AXES) parts[ax][st.members[0]!.id] = '메인';
-  expect(act.team.roles(st, { leader: st.members[0]!.id, center: st.members[1]!.id, parts })).toBeNull();
-  expect(groupVoteOpen(st)).toBeNull(); // 같은 날엔 안 열림
-  st.phase = 'night';
-  act.endDay(st);
-  expect(roleMeetingOpen(st)).toBe(false);
-}
-
-describe('그룹 이름(데뷔 단톡 투표)', () => {
-  it('데뷔 1일 아침은 역할 회의, 2일 아침에 투표가 열리고 단톡에 대표 · 멤버 말풍선이 남음', () => {
-    const st = story(6);
-    expect(groupVoteDue(st)).toBe(false); // 데뷔 전
-    debutTwoMornings(st);
-    const v = groupVoteOpen(st)!;
-    expect(v).not.toBeNull();
-    expect(v.cands).toHaveLength(R.naming.vote.members);
-    expect(v.cands[0]!.by).toBe('ceo');
-    expect(new Set(v.cands.map((c) => c.name)).size).toBe(v.cands.length);
-    for (const c of v.cands) expect(NAMING_TEXT.group.pool).toContain(c.name);
-    expect(Object.keys(v.votes).sort()).toEqual(st.members.map((m) => m.id).sort());
-    expect(voteCounts(v).reduce((a, b) => a + b, 0)).toBe(st.members.length);
-    const t = st.chat!.threads.find((x) => x.id === v.thread)!;
-    expect(t.room).toBe('group');
-    expect(t.lines.some((l) => l.from === 'ceo')).toBe(true);
-    expect(t.lines.filter((l) => st.members.some((m) => m.id === l.from)).length).toBe(st.members.length);
-    for (const l of t.lines) expect(l.text).not.toMatch(/[{}]|undefined/);
-    // 같은 판 = 같은 후보 · 같은 표
-    const st2 = story(6);
-    debutTwoMornings(st2);
-    expect(groupVoteOpen(st2)).toEqual(v);
-    // 하루 더 넘겨도 투표는 하나
-    expect(openGroupVote(st, R)).toBe(v);
-  });
-  it('후보를 고르면 그룹 이름 · 낸 멤버에게 작은 효과 · 투표 닫힘 · 단톡에 반응', () => {
-    const st = newTestGame(21);
-    const v = openGroupVote(st, R);
-    const i = v.cands.findIndex((c) => c.by !== 'ceo');
-    const by = v.cands[i]!.by;
-    const r0 = st.rel.mgr[by]!.rapport;
-    expect(act.nameGroup(st, i)).toBeNull();
-    expect(st.group.name).toBe(v.cands[i]!.name);
-    expect(st.rel.mgr[by]!.rapport).toBeGreaterThan(r0);
-    expect(groupVoteOpen(st)).toBeNull();
-    expect(st.naming!.group).toBe(true);
-    const t = st.chat!.threads.find((x) => x.id === v.thread)!;
-    expect(t.lines.some((l) => l.from === 'manager' && l.text.includes(st.group.name))).toBe(true);
-    expect(st.briefing.at(-1)).toContain(st.group.name);
-  });
-  it('직접 쓰기: 검사를 거치고, 잘못되면 그대로 열려 있음', () => {
+describe('그룹 이름 직접 짓기', () => {
+  it('검사를 거쳐 이름 칸에 들어가고 브리핑에 남음', () => {
     const st = newTestGame(22);
-    openGroupVote(st, R);
+    const before = st.group.name;
     expect(act.nameGroup(st, '{그룹}')).toBe(NAMING_TEXT.errors.mark);
-    expect(groupVoteOpen(st)).not.toBeNull();
+    expect(st.group.name).toBe(before);
     expect(act.nameGroup(st, '  새 별  ')).toBeNull();
     expect(st.group.name).toBe('새 별');
+    expect(st.naming!.group).toBe(true);
+    expect(st.briefing.at(-1)).toContain('새 별');
+  });
+});
+
+describe('데뷔 뒤 흐름(DEC-368: 그룹명 투표 없음)', () => {
+  it('팀 이름이 비어 있어도 1일 아침 역할 회의 → 다음 아침 콘셉트(곡) 회의', () => {
+    const st = story(6);
+    st.company.debutDay = st.day;
+    st.opening!.stage = 'done';
+    st.phase = 'night';
+    act.endDay(st);
+    expect(roleMeetingOpen(st)).toBe(true);
+    const parts = partsOf(st);
+    for (const ax of PART_AXES) parts[ax][st.members[0]!.id] = '메인';
+    expect(act.team.roles(st, { leader: st.members[0]!.id, center: st.members[1]!.id, parts })).toBeNull();
+    expect(morningKinds(st, true)).not.toContain('meeting');
+    st.phase = 'night';
+    act.endDay(st);
+    // 투표가 있던 2일 아침엔 곧바로 다음 회의(콘셉트 · 곡)
+    expect(conceptMeetingOpen(st)?.step).toBe('center');
+    expect(st.group.name).toBe(R.naming.placeholder.group);
   });
 });
 
@@ -116,7 +84,6 @@ describe('글 칸 {회사} · {그룹}이 지은 이름으로', () => {
   it('사건 · 단톡 · 소식(기사 · 팬 글)에 지은 이름이 나오고 예전 이름은 안 나옴', () => {
     const st = newTestGame(23);
     act.nameCompany(st, '작은별 컴퍼니');
-    openGroupVote(st, R);
     act.nameGroup(st, '새별');
     expect(fillText(st, '{그룹:은/는} 오늘도 연습', [])).toBe('새별은 오늘도 연습');
     // 소식: 악플 법적 대응 기사(틀 「[{기자}] {회사}, {그룹} 관련 …」)
@@ -136,16 +103,19 @@ describe('글 칸 {회사} · {그룹}이 지은 이름으로', () => {
     for (const t of texts) { expect(t).not.toContain('시험조'); expect(t).not.toContain('시험 회사'); expect(t).not.toContain(R.naming.placeholder.group); }
     expect(texts.some((t) => t.includes('새별'))).toBe(true);
   });
-  it('이름 · 투표 상태는 저장 · 불러오기 뒤에도 남음(판 번호 그대로)', () => {
+  it('이름은 저장 · 불러오기 뒤에도 남고, 옛 저장의 투표 · 선물 칸이 있어도 열림(판 번호 그대로)', () => {
     const st = newTestGame(24);
     act.nameCompany(st, '온결엔터');
-    const v = openGroupVote(st, R);
+    act.nameGroup(st, '새별');
     const back = deserialize(serialize(st));
     expect(back.company.name).toBe('온결엔터');
-    expect(groupVoteOpen(back)).toEqual(v);
-    act.nameGroup(back, 0);
-    const b2 = deserialize(serialize(back));
-    expect(b2.group.name).toBe(v.cands[0]!.name);
-    expect(b2.naming).toEqual({ company: true, group: true, vote: null });
+    expect(back.group.name).toBe('새별');
+    expect(back.naming).toEqual({ company: true, group: true });
+    const old = JSON.parse(serialize(st));
+    old.naming.vote = { day: 1, cands: [{ name: '늘봄', by: 'ceo' }], votes: {}, thread: null };
+    old.bonds = { known: {}, birthdays: {}, gifts: [{ day: 1, member: 'T06', tag: '운동화', r: 1 }] };
+    const o = deserialize(JSON.stringify(old));
+    expect(o.version).toBe(st.version);
+    expect(morningKinds(o, true)).not.toContain('meeting');
   });
 });

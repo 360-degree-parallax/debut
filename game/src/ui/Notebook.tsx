@@ -5,7 +5,7 @@ import {noteViews} from '../core/notes';
 import { points } from '../core/points';
 import { CHAT, profileOf } from '../core/chat';
 // 멤버 상세 · 관계 · 기록 조각(수첩 ui/desk/Desk.tsx와 TEAM이 같이 씀). 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
-// 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 선물은 Profile.tsx 그대로.
+// 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 프로필 칸은 Profile.tsx 그대로.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
@@ -131,7 +131,7 @@ export function MemberPage({ s, id, run, ro, back, backLabel, goRoom }: { s: Gam
       <RelBars s={s} id={id}/>
       <details open={!ro}><summary>프로필</summary>
         <TypeBadges c={card} />
-        <ProfileBody s={s} id={id} run={run} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
+        <ProfileBody s={s} id={id} ro={ro} talk={goRoom && !ro ? () => goRoom(id) : undefined} />
         <KnownLine s={s} id={id} />
       </details>
       <StatusPast s={s} id={id} />
