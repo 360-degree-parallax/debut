@@ -40,14 +40,14 @@ describe('resView: 윗줄 재화는 실제 상태', () => {
 });
 
 describe('오늘의 일정 두 칸', () => {
-  it('일정이 없으면 오전 · 오후 모두 비고, 버튼은 「오늘 일정 시작하기」', () => {
+  it('일정이 없으면 오전 · 오후 모두 비고, 버튼은 「오늘 일정 시작」', () => {
     const s = setup(7);
     const slots = slotsFromJobs(s, R, [], taskMinutes);
     expect(slots.map((x) => x.slot)).toEqual(['am', 'pm']);
     expect(slots.every((x) => x.title === null)).toBe(true);
     expect(ctaLabel(slots)).toBe(HT.sched.startDay);
   });
-  it('주간표의 오늘 일정이 오전 칸부터 채워지고 버튼이 「오전 일정 시작하기」', () => {
+  it('주간표의 오늘 일정이 오전 칸부터 채워지고 버튼이 「오전 일정 시작」', () => {
     const s = setup(7);
     const w = draft(s, R);
     const o = offerList(s, R)[0];

@@ -47,7 +47,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 
 ## 게임 코드에서 지킬 것
 
-수정 전 [개발·저장·검사 절차](AGENT-WORKFLOWS.md#game-dev)를 따른다. 기존 검사를 지우거나 완화하지 않는다. 코드 커밋 전 `cd game && npm run check`. 게임 문구는 [문장 5원칙](AGENT-WORKFLOWS.md#polish5-check)까지 검수한다.
+수정 전 [개발·저장·검사 절차](AGENT-WORKFLOWS.md#game-dev)를 따른다. 기존 검사를 지우거나 완화하지 않는다. 코드 커밋 전 `cd game && npm run check`. 게임 문구는 [DEBUT UI 문구 기준](game/docs/ui-copy.md)과 [문장 5원칙](AGENT-WORKFLOWS.md#polish5-check)까지 검수한다.
 
 결과는 [작업별 완료 기준](AGENT-WORKFLOWS.md#finish)으로 확인하고 [검증 범위와 남은 일](AGENT-WORKFLOWS.md#reporting)을 보고한다.
 
