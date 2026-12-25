@@ -1,0 +1,22 @@
+/* #378 「이번 앨범에서 보여 줄 장면」. 색은 회의 · 밤 HOME의 것을 그대로 씀. */
+.aa-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.aa-sheet .aa-list, .aa-home .aa-list { max-width: 720px; }
+/* 밤 시트: 얼굴 고르기용 공통 모양(.sun-sheet>div)보다 앞섬 */
+.wrap.app dialog.ds-sheet.aa-home > div.aa-list { display: grid; width: min(560px, 100%); margin: 0 auto; }
+.wrap.app dialog.ds-sheet.aa-home > div.aa-people { display: block; }
+.wrap.app dialog.ds-sheet.aa-home div.aa-list > button.aa-opt { display: block; width: auto; min-height: 48px; }
+.meet.meet .aa-sheet .aa-opt, .wrap.app dialog.ds-sheet.aa-home .aa-list .aa-opt { min-height: 48px; padding: 6px 12px; border: 0; border-radius: 12px; background: #1b1235; box-shadow: 0 0 0 1.5px #ffffff50; color: #fff; font: 700 16.5px/1.3 'Noto Sans KR Variable', var(--font-ko); word-break: keep-all; }
+.meet.meet .aa-sheet .aa-opt.on, .wrap.app dialog.ds-sheet.aa-home .aa-list .aa-opt.on { background: #7142ca; box-shadow: 0 0 0 1.5px var(--fl-mint, #bafffc); }
+.meet .aa-sheet .aa-recall { margin: 0 0 8px; color: #d5c9ea; }
+.aa-sheet details summary { min-height: 44px; padding: 10px 0; box-sizing: border-box; cursor: pointer; }
+/* 사람을 고르는 동안은 지난 대화를 접어 한 화면에 */
+.aa-sheet:has(.aa-people) details { display: none; }
+.aa-sheet .aa-people > p, .aa-home .aa-people > p, .aa-home .aa-now { margin: 0 0 8px; font-size: 16.5px; }
+.aa-home .aa-now { color: var(--fl-mint, #bafffc); }
+.meet.meet .m-chip.aa-chip { white-space: normal; line-height: 1.25; }
+.meet.meet .m-chip.aa-teaser { padding-top: 2px; padding-bottom: 2px; }
+.meet.meet .m-chip.aa-teaser small { font-size: inherit; color: #d5c9ea; font-weight: 600; }
+.rk-looks { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; }
+.rk.rk .rk-looks h4 { margin: 8px 0 0; font-size: 16.5px; color: var(--fl-mint, #bafffc); }
+.rk-look { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rk-look span { flex: 1 0 100%; }
