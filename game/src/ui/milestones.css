@@ -25,7 +25,7 @@ dialog.ms-stage {
 dialog.ms-stage[open] {display:grid;grid-template-columns:55% 45%}
 .ms-stage::backdrop {background:#100d19}
 .ms-stage button {margin:0;padding:0;border:0;background:transparent;color:inherit;box-shadow:none;min-width:0;min-height:0;height:auto}
-.ms-stage .ms-x {position:absolute;top:1.5%;right:1%;width:clamp(40px,6vh,54px);height:clamp(40px,6vh,54px);border-radius:50%;font-size:24px;background:#100c224d;z-index:2}
+.ms-stage .ms-x {position:absolute;top:1.5%;right:1%;width:clamp(44px,6vh,54px);height:clamp(44px,6vh,54px);border-radius:50%;font-size:24px;background:#100c224d;z-index:2}
 .ms-stage button:focus-visible {outline:2px solid white;outline-offset:2px}
 .ms-again {margin:.4em auto;display:block}
 .ms-photo,.ms-bow {position:relative;overflow:hidden}
