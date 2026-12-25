@@ -13,6 +13,7 @@ import {RosterPixel} from './RosterPixel';
 import {memberColor} from './vn-logic';
 import {photoOf} from './desk/Saves';
 import {MeetShot,NOTE,dayLabel,meetScene} from './desk/FirstPage';
+import { noteRows } from './desk/rows';
 import desk from '../../data/desk.json';
 import {sceneName} from './chapter';
 import { availableSources, recorded } from '../core/wordReview';
@@ -129,17 +130,7 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   const meet = week1 ? meetScene(s) : undefined;
   const dayOf = (id: string) => seenByDay(s).find((d) => d.ids.includes(id))?.day ?? 0;
   // 1주차 목록: 같은 날의 같은 제목은 한 줄(차례로 이어 읽음). 다른 날에 또 나오는 제목은 아래에 요일을 붙임
-  const rowsOf = (week: number, ids: string[]) => {
-    const rows: { ids: string[]; label: string; day: number; when?: string }[] = [];
-    for (const id of ids) {
-      const day = dayOf(id), label = id === meet ? NOTE.meet : sceneName(id);
-      const same = week === 1 && !scene ? rows.find((r) => r.day === day && r.label === label) : undefined;
-      if (same) same.ids.push(id);
-      else rows.push({ ids: [id], label, day });
-    }
-    if (week === 1 && !scene) for (const r of rows) if (rows.some((x) => x !== r && x.label === r.label)) r.when = dayLabel(r.day);
-    return rows;
-  };
+  const rowsOf = (week: number, ids: string[]) => noteRows(ids, dayOf, (id) => (id === meet ? NOTE.meet : sceneName(id)), dayLabel, week === 1 && !scene);
   return (
     <div class={'nb-script' + (last ? ' nb-two' : '')}>
       {last && <div class={'nb-col nb-recent' + (week1 ? ' first' : '')}>
