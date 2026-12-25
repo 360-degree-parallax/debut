@@ -547,7 +547,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
       {!seq.more&&(personal||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':'태건의 질문 · 다음 주 촬영 전까지 답장'}>
         {choices.map(c=><ChipBtn key={c.key} c={c} pick={pick}/>)}
       </Answers>}
-      {!seq.more&&plan&&!typing&&<div class="chat-opts">
+      {!seq.more&&plan&&!typing&&<div class={'chat-opts'+(ticket?' lkx-plan':'')}>
         {!ticket?<button class="chat-opt" onClick={()=>{showPlanError('');reviewTicket(plan.token)}}>금요일 오전 일정 확인　›</button>:<>
           <small>DAY {plan.day+1}　{plan.from} → 승재 보컬 연습</small>
           {plan.cost.text&&<small>{plan.cost.text}</small>}
@@ -571,7 +571,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
       {answerable && !typing && <div class="lk-call-opts" role="group" aria-label="통화 답">
         {callOptions(s, R).map((o) => <button type="button" key={o.id} class="lk-call-opt" data-lk-call-opt={o.id} onClick={() => answerCallWith(o.id)}>{o.label}</button>)}
       </div>}
-      {next && openRoom && !seq.more && !typing && !talk && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
+      {next && openRoom && !seq.more && !typing && !talk && !(plan && ticket) && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
         {isMember(s, next.id) ? <PxFace id={next.id} /> : <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />}다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
       </button>}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
