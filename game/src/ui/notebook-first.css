@@ -1,0 +1,31 @@
+/* DEC-352 첫날 수첩: 1주차 첫 장의 머리 · 이번 주 목표, 빈 사진 자리, 새 메뉴 점. */
+.dk-firsthead { margin: 2px 4px 12px; }
+.dk-firsthead small { display: block; color: #d5c9ea; }
+.axs .dk-panel .dk-firsthead h2 { margin: 0; font-size: 2em; line-height: 1.25; letter-spacing: -.04em; font-weight: var(--px-w-strong); word-break: keep-all; }
+.axs .dk-first .dk-goalhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.axs .dk-first .dk-goalhead h2 { margin: 0; font-size: 1.1em; }
+.axs .dk-first .dk-goalhead em { margin: 0; font-size: 1.1em; color: #fff !important; }
+.axs .dk-first .dk-goalhead > :is(.dk-gauge, small) { flex: 0 0 100%; }
+.dk-firstgoal { margin: 0 4px 16px; }
+.dk-firstgoal p { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 4px; font-weight: var(--px-w-strong); }
+.dk-firstgoal small { display: block; color: #d5c9ea; line-height: 1.5; word-break: keep-all; }
+.axs .dk-first .bk-goal { display: none; }
+.dk-slot { position: absolute; background: #ffffff0a; }
+.dk-slot::before, .dk-slot::after { content: ''; position: absolute; inset: 0; --m: #8d7cc4; pointer-events: none;
+  background: linear-gradient(var(--m), var(--m)) 0 0/18px 2px, linear-gradient(var(--m), var(--m)) 0 0/2px 18px, linear-gradient(var(--m), var(--m)) 100% 100%/18px 2px, linear-gradient(var(--m), var(--m)) 100% 100%/2px 18px; background-repeat: no-repeat; }
+.dk-slot::after { scale: -1 1; }
+.dk-slot b { position: absolute; left: 12px; right: 12px; bottom: 10px; color: #c9b2ff; font-weight: var(--px-w-text); word-break: keep-all; }
+.dk-slot.dk-meet b { top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
+.axs .dk-photo.dk-meet b { text-align: left; }
+.axs .dk-tabs button[hidden] { display: none !important; }
+.dk-tabs .dk-new { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: #ffc4f0; box-shadow: 0 0 10px #ffc4f0; animation: dk-new .7s ease-in-out 3; }
+@keyframes dk-new { 50% { box-shadow: 0 0 22px 6px #ffc4f0; } }
+@media (max-height: 420px) { .axs .dk-rail .dk-tabs button { position: relative !important; left: auto !important; top: auto !important; } .dk-tabs .dk-new { top: 4px; right: 4px; } }
+@media (prefers-reduced-motion: reduce) { .dk-tabs .dk-new { animation: none; } }
+/* 본 이야기(1주차): 방금 본 장면 사진 · 목록의 작은 사진 */
+.axs .nb-recent-pic :is(.ps, .ps-crew) { display: block; position: absolute; inset: 0; -webkit-line-clamp: none; }
+.axs .nb-recent-pic > .ps { z-index: -2; }
+.nb-first-note p { margin: 2px 4px; }
+.nb-first-note small { color: #d5c9ea; }
+.nb-thumb { position: relative; flex: 0 0 auto; width: 64px; height: 42px; overflow: hidden; border: 1px solid #ffffffb0; }
+.nb-thumb > .nb-pic { position: absolute; inset: 0; }

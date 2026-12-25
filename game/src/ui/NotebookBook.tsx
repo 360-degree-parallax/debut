@@ -12,6 +12,7 @@ import {MemberFace} from './Face';
 import {RosterPixel} from './RosterPixel';
 import {memberColor} from './vn-logic';
 import {photoOf} from './desk/Saves';
+import {MeetShot,NOTE,dayLabel,meetScene} from './desk/FirstPage';
 import desk from '../../data/desk.json';
 import {sceneName} from './chapter';
 import { availableSources, recorded } from '../core/wordReview';
@@ -120,15 +121,20 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   const sceneFace = (id: string) => s.members.find((m) => m.name === past.find((x) => x.id === id)?.who)?.id;
   const bonus = !scene && shortIntro(s) ? extras.filter((p) => p.id !== 'b.drama' && s.day >= p.day) : [];
   const pic = last && photoOf(s, last.day);
+  // DEC-352: 1주차는 사진이 붙는 모양(첫 만남은 연습실 + 새 멤버 넷, 목록에 작은 사진)
+  const week1 = !scene && s.day < 7;
+  const meet = week1 ? meetScene(s) : undefined;
+  const dayOf = (id: string) => seenByDay(s).find((d) => d.ids.includes(id))?.day ?? 0;
   return (
     <div class={'nb-script' + (last ? ' nb-two' : '')}>
       {last && <div class="nb-col nb-recent">
         <div class="nb-recent-pic">
-          <Pic s={s} path={pic!} />
-          <small>최근에 읽은 장면</small>
-          <b>{dayTitle(episode(last.id)) ?? last.title}</b>
-          {last.quote && <span>{last.quote}</span>}
+          {meet === last.id ? <MeetShot s={s} /> : <Pic s={s} path={pic!} />}
+          {!week1 && <small>최근에 읽은 장면</small>}
+          <b>{meet === last.id ? NOTE.meet : dayTitle(episode(last.id)) ?? last.title}</b>
+          {!week1 && last.quote && <span>{last.quote}</span>}
         </div>
+        {week1 && <div class="nb-first-note"><p><small>{dayLabel(last.day)}</small></p>{last.day === s.day && <p>{NOTE.stuck}</p>}</div>}
         <button type="button" class="nb-again" data-replay={last.id} onClick={() => setReplay(last.id)}>{desk.book.again}</button>
       </div>}
       <div class="nb-col">
@@ -149,7 +155,7 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
           <h4><em>{d.week}주차</em></h4>
           <ul>
             {d.ids.map((id) => (
-              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{!scene && sceneFace(id) && <i class="nb-sface" style={{ '--c': memberColor(sceneFace(id)!)?.bg } as never}><RosterPixel id={sceneFace(id)!} kind="portrait" fallback={<MemberFace id={sceneFace(id)!} size={32} />} /></i>}{sceneName(id)}</button></li>
+              <li key={id}><button class="nb-replay-btn" data-replay={id} onClick={() => setReplay(id)}>{week1 && <i class="nb-thumb">{id === meet ? <MeetShot s={s} /> : <Pic s={s} path={photoOf(s, dayOf(id))} frame={1.5} />}</i>}{!week1 && !scene && sceneFace(id) && <i class="nb-sface" style={{ '--c': memberColor(sceneFace(id)!)?.bg } as never}><RosterPixel id={sceneFace(id)!} kind="portrait" fallback={<MemberFace id={sceneFace(id)!} size={32} />} /></i>}{id === meet ? NOTE.meet : sceneName(id)}</button></li>
             ))}
           </ul>
         </section>
