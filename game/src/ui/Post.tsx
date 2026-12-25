@@ -20,7 +20,7 @@ import { postChecks as checks, pending, stories } from '../core/personal-pulse';
 import { decidePersonal } from '../core/feed';
 import { question, questionId, planOf, sameCallDay, workAction, workLine } from '../core/call-work';
 import { LinkMailPrompt } from './LinkShare';
-import { PxFace, dotTile } from './pixel';
+import { PxFace } from './pixel';
 import { portraitUrl } from './Face';
 import { M, OfferThread, daysLeft, fill, tone } from './post-thread';
 import { declineText, fitOpen } from '../core/offer-fit';
@@ -28,13 +28,6 @@ import { OfferFit } from './OfferFit';
 import './post.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-// 큰 그림 가장자리: 점이 촘촘해지며 바탕으로 사라짐(DEC-267). 무늬는 한 번만 만듦
-const NIGHT = '#150d28';
-const FADES = {
-  '--mx-fade-l': dotTile(28, 4, NIGHT, (x) => (28 - x) / 28),
-  '--mx-fade-r': dotTile(36, 4, NIGHT, (x) => (x + 1) / 36),
-  '--mx-fade-t': dotTile(4, 26, NIGHT, (_, y) => 1.1 - y / 24),
-};
 /** 보낸 이 네모 칸: 첫 팀은 SD 얼굴, 그 밖은 글자. */
 const Sender = ({ row }: { row: Pick<PostRow, 'face' | 'senderName'> }) => row.face ? <PxFace id={row.face} />
   : <i class="mx-av" aria-hidden="true" style={{ '--c': tone(row.senderName) }}>{row.senderName.slice(0, 1)}</i>;
@@ -98,7 +91,7 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
   const art = mailArt(s, current);
 
   return (
-    <section class="pane pane-news post mx" data-post="list" style={FADES}>
+    <section class="pane pane-news post mx" data-post="list">
       <img class="mx-art" key={art} src={portraitUrl(art)} data-art={art.slice(art.lastIndexOf('/') + 1).replace('.webp', '')} alt="" />
       {current && (stamp === current.id || d?.state === 'booked') && <strong class="mx-stamp" aria-hidden="true">{M.stamp}</strong>}
       <header class="po-top">
