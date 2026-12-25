@@ -26,7 +26,8 @@ const extra:Record<string,TutScene>={
  'w02.lyrics':scene('w02.lyrics','나름대로 최선을 다했어',[
    ...practice(one.morning.slice(0,3)),...read(additions.lyrics),...practice(one.morning.slice(3))]),
  'w02.monitor':scene('w02.monitor','저는 세 개면 돼요',practice(one.noon)),
- 'w02.office':scene('w02.office','당사 담당자',read(additions.office),'tut/office'),
+ // 퇴근 장면 끝에서 단톡으로 넘어간다. 단톡은 LINK 방에서 한 줄씩 읽는다(DEC-355).
+ 'w02.office':{...scene('w02.office','당사 담당자',read(additions.office),'tut/office'),end:{go:'group',label:'LINK 열기'}},
  'w02.link':scene('w02.link','LINK · {그룹}',read(additions.group),'tut/office')
 };
 for(const key of ['w08','w09','w10'] as const){

@@ -4,8 +4,9 @@
 
 2026-12-25 · Claude · `link-photo` · LINK 말풍선 얼굴과 프로필 사진([DEC-356](06-decisions/decision-log.md), 2026-12-25 배포) · 영향 LINK 대화방과 프로필 카드 표시뿐이고 진행 · 저장 규칙은 그대로라 M1~M5 판정 유지. 다음 검수는 배포 뒤 폰에서 대화방과 카드 확인.
 
-2026-12-25 · Claude · `member-height` · 첫 팀 키 순서 변경([DEC-355](06-decisions/decision-log.md), 2026-12-25 배포) · 영향 프로필 표시 수치뿐이고 진행 · 저장 규칙은 그대로라 M1~M5 판정 유지. 단체 촬영 장면의 대사 상대도 새 키에 맞춤. 다음 검수는 배포 뒤 그 장면 한 곳.
+2026-12-25 · Claude · `member-height` · 첫 팀 키 순서 변경([DEC-357](06-decisions/decision-log.md), 2026-12-25 배포) · 영향 프로필 표시 수치뿐이고 진행 · 저장 규칙은 그대로라 M1~M5 판정 유지. 단체 촬영 장면의 대사 상대도 새 키에 맞춤. 다음 검수는 배포 뒤 그 장면 한 곳.
 
+2026-12-25 · Claude · 11일째 밤 단톡도 LINK 단톡방에서([DEC-355](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · LINK 말이 한 줄씩 저절로, 8일째 준희 톡도 LINK 안에서([DEC-354](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 생일 하루 새 모양([DEC-278](06-decisions/decision-log.md)). 합계는 그대로.
 

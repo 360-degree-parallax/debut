@@ -458,7 +458,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
     <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp'), '--mc': memberColor(room)?.bg ?? '#9b7bf0', '--mc-deep': ANSWER_ON[room] ?? '#5436aa' } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '') + (sheetOn ? ' first-on' : '')} aria-label={name} data-lk-room={room}>
-      {!embedded && <RoomSide s={s} id={room} live={liveNow} openCard={openCard} calm={sheetOn ? prof?.status ?? '' : undefined} />}
+      {!embedded && <RoomSide s={s} id={room} quad={room==='group'} live={liveNow} openCard={openCard} calm={sheetOn ? prof?.status ?? '' : undefined} />}
       <div class="chat-bar lkx-bar">
         <button type="button" class="chat-back lkx-back" onClick={sheetOn ? closeFirst : back} aria-label={sheetOn ? '먼저 연락하기 닫기' : embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
         <span class="lkx-tools">
@@ -599,7 +599,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
     </details>;
   }
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
-  if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
+  if (isNote(b)) return <p class="chat-note">{b.text}{!(isNote(prev) && prev!.at === b.at) && <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>}</p>; // 이어진 지문은 첫 줄에만 시각
   const frames=personalAttachments(b.thread?.tpl,b.from,b.text);
   const pass=b.kind==='photo'&&b.thread?.id===ticketId;
   const captured = b.kind==='photo' && b.thread?.id==='intro:d5.taegun';

@@ -568,6 +568,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
     const room=id==='w08.link'?'T01':'T02';
     introLog(st,'intro:'+id,room,view.lines.filter(l=>l.who==='manager'||l.who===room).map(l=>[l.who,l.text]));
   }
+  if(weekly(st)&&id==='w02.office')tutDone(st,R,'w02.link'); // 단톡은 따로 장면을 띄우지 않고 LINK로 도착(DEC-355)
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
   if(weekly(st)&&id==='d1.greet'&&st.firstWeek08)st.firstWeek08.video=true;
   if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[],after:view.after.slice(0,week08.morning.after.length)}, st.day*1440+543);
