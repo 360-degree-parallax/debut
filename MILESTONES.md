@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-25 · Codex · [주간 목표와 오전·오후 세부 편성 v4](09-handoff/weekly-ux/weekly-detail-v4.md) · `codex/weekly-detail-v4-1225` · 주간 편성 기획만 추가. 플레이 판정과 합계 유지. 구현 후 같은 편성의 목표별 추천과 무조작 진행을 비교한다.
+
 2026-12-25 · Claude · 내 책상 새 모양 ([DEC-281](06-decisions/decision-log.md)) · 네 화면. 합계는 그대로.
 
 2026-12-25 · Claude · `scene-art-71` · 그림 71장 교체 · PULSE 사진 4장 뺌([DEC-346](06-decisions/decision-log.md), 2026-12-25 배포) · 영향 M1~M5의 이야기 · PULSE · LINK · 활동 카드 · 첫 장면 · 전화 그림. PULSE 글 3편(S52 · T16 · T25)이 사진을 기다리느라 올라오지 않는 것 말고는 진행 · 저장 규칙이 그대로다. 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 전화 화면 네 명과 생일 장면.
