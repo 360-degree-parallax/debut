@@ -16,8 +16,10 @@ export function lazyComp<P>(load: () => Promise<ComponentType<P>>, tier: Tier = 
   return function Lazy(props: P) {
     const [, set] = useState(0);
     const [failed, fail] = useState(false);
+    // 그린 뒤 효과가 돌기 전에 미리 받기가 끝날 수 있으므로, 지금 값이 아니라 그릴 때 있었는지로 정함(아니면 기다림 화면에 멈춤)
+    const drawn = !!C;
     useEffect(() => {
-      if (!C) go().then(() => set((n) => n + 1), () => fail(true));
+      if (!drawn) go().then(() => set((n) => n + 1), () => fail(true));
     }, []);
     return C ? <C {...(props as P & object)} /> : tier === 0 ? null : failed ? <Crash /> : <Waiting />;
   } as ComponentType<P>;
