@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { R } from '../game';
 import type { GameState } from '../core/model';
 import { bookOffer, bookSlots, bookedView, replyDrafts, type ReplyDraft, type SlotId } from '../core/post-book';
+import { offerMail } from '../core/offer-fit';
 import { PT, minutesText, type OfferDetail } from '../core/post';
 import { signed } from '../core/settle-fmt';
 import { render } from '../text/josa';
@@ -31,7 +32,7 @@ export function Gain({ d }: { d: Pick<ReplyDraft, 'money' | 'popularity'> }) {
 export interface Flight { uid: string; slot: SlotId; draft: ReplyDraft; step: 'sent' | 'typing' | 'done' }
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: Run; d: OfferDetail; onDone: (done: boolean) => void; onNext: () => void }) {
+export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState; run: Run; d: OfferDetail; onDone: (done: boolean) => void; onNext: () => void; onFit?: (() => void) | undefined }) {
   const [slot, setSlot] = useState<SlotId | null>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [error, setError] = useState('');
@@ -40,6 +41,7 @@ export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: 
   const slots = open ? bookSlots(s, R, d.uid) : [];
   const drafts = open && slot ? replyDrafts(s, R, d.uid) : [];
   const name = d.senderName;
+  const body = offerMail(s, R, d.uid, d.reason) ?? d.reason;
 
   const commit = (f: Flight) => {
     if (committed.current) return;
@@ -107,13 +109,13 @@ export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: 
   }
 
   if (!open) return <><article class="mx-card">{head}
-    <div class="mx-body"><p>{d.reason}</p><p class="mx-state">{(PT.state as Record<string, string>)[d.state]}</p>
+    <div class="mx-body"><p>{body}</p><p class="mx-state">{(PT.state as Record<string, string>)[d.state]}</p>
       <ol class="mx-hist">{d.history.slice(1).map((h, i) => <li key={i}>{h.text}</li>)}</ol></div></article></>;
 
   return <>
     <article class="mx-card">{head}
       <div class="mx-body">
-        <p>{d.reason}</p>
+        <p>{body}</p>
         {meta && <p class="mx-when">{meta}</p>}
         <div class="mx-days" role="group" aria-label={M.days}>
           {[...weeks].map(([week, list]) => <div class="mx-week" key={week} style={{ '--n': list.length }}>
@@ -122,6 +124,7 @@ export function OfferThread({ s, run, d, onDone, onNext }: { s: GameState; run: 
           </div>)}
           {!slots.length && <p class="mx-state">{M.noDay}</p>}
         </div>
+        {onFit && <button type="button" data-fit-open onClick={onFit}>{PT.fit.open}</button>}
       </div>
     </article>
     {error && <p class="mx-error" role="alert">{error}</p>}

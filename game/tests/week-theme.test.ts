@@ -17,6 +17,7 @@ import {missions,reached} from '../src/core/weekly-missions';
 import {halfViews} from '../src/core/week-blocks';
 import {deserialize,serialize} from '../src/core/save';
 import {pendingLife} from '../src/core/life-night';
+import {closeSeenScene,pickSeen} from '../src/core/seen';
 import {bondView} from '../src/core/bond-scenes';
 import {markSeen,pendingActivity} from '../src/core/activity';
 import {finishShowDay} from '../src/core/stage-day';
@@ -31,6 +32,7 @@ const quiet=(s:GameState)=>{
   for(let i=0,a;i<6&&(a=pendingActivity(s));i++)a.kind==='show'?finishShowDay(s,R):markSeen(s,a.kind);
   for(let i=0,l;i<6&&(l=pendingLife(s));i++){
     if(l.kind==='bond'){const v=bondView(s)!;if(!v.done)act.life.bondPick(s,v.choices[0]!.id);act.life.bondClose(s)}
+    else if(l.kind==='seen'){if(!s.seen!.night)break;pickSeen(s,0);closeSeenScene(s)}
     else if(l.kind!=='exit')act.life.seen(s,l);
   }
   if(weekendInvite(s,R))answerWeekend(s,R,s.day,false);

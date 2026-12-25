@@ -75,7 +75,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   // DEC-210: 2주차부터 월요일은 하루씩 고르는 일주일 화면. 주간 목표는 그 화면 메뉴에서.
   if(dailyFrom(s)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayWeek s={s} run={run}/>;
   // DEC-319: 확정한 주의 평일 아침은 그날 세부를 정하는 화면. 먼저 답할 일이 있으면 지금 HOME에서.
-  if(morningOpen(s,R)&&!autoReason(s,R)&&!needsChoice(s,R))return <MorningDetail s={s} run={run} goRoom={c.goRoom} line={eveNote(s,R)||morningNote(s,R)||undefined}/>;
+  if(morningOpen(s,R)&&!autoReason(s,R)&&!needsChoice(s,R))return <MorningDetail s={s} run={run} goRoom={c.goRoom} note={eveNote(s,R)||morningNote(s,R)||undefined}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});

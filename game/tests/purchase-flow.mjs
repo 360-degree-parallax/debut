@@ -12,7 +12,7 @@ let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
   const url=new URL('?dev&layoutProbe&freeze&seed=12345&editiongate',server.resolvedUrls.local[0]).href;
-  async function open(store,motion='reduce',pass,withEval=false){
+  async function open(store,motion='reduce',pass,withEval=false,weekend=false){
     const p=await browser.newPage({viewport:{width:844,height:390},reducedMotion:motion});
     p.setDefaultTimeout(10000);
     const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -25,7 +25,7 @@ try{
     },store);
     await p.goto(url,{timeout:60000});
     await p.locator('.start-photo').waitFor({timeout:60000});
-    await p.evaluate(async({pass,withEval})=>{
+    await p.evaluate(async({pass,withEval,weekend})=>{
       localStorage.clear();
       const {act,newStoryGame,enterMain,R}=await import('/src/game.ts');
       const {serialize}=await import('/src/core/save.ts');
@@ -43,17 +43,22 @@ try{
         openingNight(s,R,TEST_FIXTURE);
         if(!openEval(s)?.month)throw new Error('첫 월말 평가 화면 기록 없음');
       }
+      // 토요일에 사람을 만난 주말의 일요일: 주말 장면이 열린 채 정산이 뜸
+      if(weekend){
+        s.phase='morning';s.minute=480;
+        s.weekendRoom={turn:0,visits:{'meet-2':1},items:[],now:{week:3,pick:'meet-2',stage:'night',story:'intro',answer:0,gain:{skill:'coord',by:.6}}};
+      }
       // 첫 월말 평가의 공개 결과(통과 / 미통과) 문장 확인용
       if(pass!==undefined)s.opening.evals=[{step:0,day:27,debut:false,seen:true,pass,avg:pass?40:20,target:30}];
       localStorage.setItem('debut-save',serialize(s));
-    },{pass,withEval});
+    },{pass,withEval,weekend});
     await p.goto(url,{timeout:60000});
     await p.addStyleTag({content:'.devdock{display:none!important}'});
     return {p,errors};
   }
   const day=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).state?.day??JSON.parse(localStorage.getItem('debut-save')).day);
   // 정산 노트북을 끝까지 넘겨 닫음
-  async function closeReport(p){
+  async function closeReport(p,quit=false){
     await p.locator('.mbook').waitFor();
     for(let i=0;i<20&&await p.locator('.mbook').count();i++){
       const card=await p.locator('.rp-ask').count()
@@ -62,19 +67,35 @@ try{
       await (await card.count()?card.first():p.locator('.mr-act button:enabled')).click();
       await p.waitForTimeout(120);
     }
-    for(const [label,last] of [
-      ['WEEK 04 · 한 달','표승재가 눈을 감은 사진도 저장했다.'],
-      ['다음 이야기 · 태건아 너 벌써 팬 생겼다','자기 얼굴은 절대 나오지 않게 해 달라고.']
-    ]){
-      const scene=p.getByRole('dialog',{name:label,exact:true});
-      await scene.waitFor();
-      assert.equal(await p.locator('[data-purchase]').count(),0);
-      await scene.locator('.vn-skip').click();
-      await scene.locator('[data-vn-end]').waitFor();
-      assert.ok((await scene.locator('.sl-text').innerText()).includes(last));
-      assert.equal(await p.locator('[data-purchase]').count(),0);
-      await scene.locator('[data-vn-end]').click();
+    const month=p.getByRole('dialog',{name:'WEEK 04 · 한 달',exact:true});
+    await month.waitFor();
+    assert.equal(await p.locator('[data-purchase]').count(),0);
+    await month.locator('.vn-skip').click();
+    await month.locator('[data-vn-end]').waitFor();
+    assert.ok((await month.locator('.sl-text').innerText()).includes('표승재가 눈을 감은 사진도 저장했다.'));
+    await month.locator('[data-vn-end]').click();
+    // DEC-307: 사진 두 장 + 5주차 뒷면 → 뒤집기 → 이어서 보기
+    if(quit){ // 저장 도중 끄고 다시 들어오면 예고부터
+      await p.locator('[data-lastday=cover]').waitFor();
+      await p.waitForTimeout(450);
+      await p.locator('[data-flip]').click();
+      await p.waitForTimeout(900);
+      await p.reload();await p.addStyleTag({content:'.devdock{display:none!important}'});
+      await p.locator('[data-lastday=cover]').waitFor();
     }
+    await preview(p);
+  }
+  async function preview(p){
+    const scene=p.getByRole('dialog',{name:'다음 이야기 · 태건아 너 벌써 팬 생겼다',exact:true});
+    await scene.waitFor();
+    assert.equal(await p.locator('[data-purchase]').count(),0);
+    await p.waitForTimeout(450);
+    await scene.locator('[data-flip]').click();
+    assert.ok((await scene.locator('.ld-text').innerText()).includes('자기 얼굴은 절대 나오지 않게 해 달라고.'));
+    assert.equal(await p.locator('[data-purchase]').count(),0);
+    await p.waitForTimeout(450);
+    await scene.locator('[data-lastday-next]').click();
+    await scene.waitFor({state:'detached'});
   }
   {
     const {p,errors}=await open(false);
@@ -83,6 +104,8 @@ try{
     assert.equal(await p.locator('[data-purchase]').count(),0,'정산을 닫기 전에는 구매 화면이 없어야 함');
     await closeReport(p);
     await p.locator('[data-purchase]').waitFor();
+    assert.equal(await p.locator('.buy-reel').getAttribute('data-scene'),'week5');
+    assert.equal(await p.locator('.buy-thumbs button').count(),6);
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/flow-buy.png'});
     await p.locator('[data-buy-later]').click();
     assert.equal(await p.locator('[data-purchase]').count(),0);
@@ -90,6 +113,9 @@ try{
     console.log('안내 → 나중에 OK');
     assert.deepEqual(errors,[]);
     await p.evaluate(async()=>{const {tryStartDay}=await import('/src/ui/edition-store.ts');if(tryStartDay(28))throw new Error('사지 않았는데 28일이 열림')});
+    await p.locator('.buy-reel').waitFor();
+    assert.equal(await p.locator('.buy-thumbs button').count(),5,'다시 막힌 구매 화면은 예고 없이 그대로');
+    assert.equal(await p.locator('[data-lastday]').count(),0);
     await p.locator('[data-buy]').click();
     await p.locator('[data-buy-trial]').click();
     // 산 직후: 여섯 칸 → 「모두 열렸어요」 → 다음 주차 이어 하기
@@ -102,6 +128,15 @@ try{
     await p.reload();
     assert.equal(await p.evaluate(async()=>(await import('/src/ui/edition-store.ts')).tryStartDay(28)),true);
     console.log('막힘 → 시험판 → 새로고침 뒤 소유 OK');
+    await p.close();
+  }
+  {
+    // 월말 정산이 토요일 만남 장면(전체 화면)보다 위에 떠야 눌러서 넘어감
+    const {p,errors}=await open(false,'reduce',undefined,false,true);
+    await p.locator('.wk-vn.wk-person').waitFor({state:'attached'});
+    await closeReport(p);
+    assert.deepEqual(errors,[]);
+    console.log('토요일 만남이 있던 주말의 월말 정산 OK');
     await p.close();
   }
   {
@@ -119,6 +154,16 @@ try{
     await p.locator('[data-purchase]').waitFor({state:'detached'});
     assert.deepEqual(errors,[]);
     console.log('판매처 연결 · 미확인 구매 거절 · 복원 → 열림 화면 OK');
+    await p.close();
+  }
+  { // 예고 도중 새로고침 → 예고부터. 이미 산 사람도 예고 두 화면은 보고 구매 화면 없이 넘어감
+    const {p,errors}=await open('owned');
+    await closeReport(p,true);
+    await p.waitForTimeout(600);
+    assert.equal(await p.locator('[data-purchase]').count(),0);
+    assert.equal(await day(p),27);
+    assert.deepEqual(errors,[]);
+    console.log('예고 도중 새로고침 · 이미 산 사람 OK');
     await p.close();
   }
   // 판매처 실패 · 복원할 기록 없음: 화면에 남고 안내만
@@ -161,12 +206,12 @@ try{
     await closeReport(p);
     await p.locator('.buy-reel').waitFor();
     const scene=()=>p.locator('.buy-reel').getAttribute('data-scene');
-    assert.equal(await scene(),'debut');
+    assert.equal(await scene(),'week5');
     assert.match(await p.locator('.buy-result').innerText(),pass?/통과/:/마쳤어요/);
     await p.waitForTimeout(3100);
-    if(motion==='reduce'){assert.equal(await scene(),'debut');assert.equal(await p.locator('.buy-reel').getAttribute('data-auto'),'off')}
+    if(motion==='reduce'){assert.equal(await scene(),'week5');assert.equal(await p.locator('.buy-reel').getAttribute('data-auto'),'off')}
     else{
-      assert.equal(await scene(),'album');
+      assert.equal(await scene(),'debut');
       await p.locator('[data-thumb=anniversary]').click();
       await p.waitForTimeout(3100);
       assert.equal(await scene(),'anniversary','누른 뒤에는 멈춰야 함');
@@ -237,7 +282,12 @@ try{
       await p.waitForTimeout(400); // 화면 바뀐 직후 300ms는 입력을 받지 않음
       await p.locator('.mev-day.is-now').click();
       await p.waitForTimeout(400);
-      await p.locator('.mev-card').first().click();
+      // DEC-343 첫 평가: 순서를 골라야 시작할 수 있고, 시작 전에는 몇 번이든 바꿈
+      assert.equal(await p.locator('.mst-go').isDisabled(),true,'순서를 고르기 전에는 시작 단추가 잠겨야 함');
+      await p.locator('.mst-face').last().click();
+      await p.locator('.mst-face').first().click();
+      assert.equal(await p.locator('.mst-face[aria-pressed=true]').count(),1);
+      await p.locator('.mst-go').click();
       await p.waitForTimeout(400);
       await p.locator('.mev-frame button.is-skip').click();
       await p.waitForTimeout(400);

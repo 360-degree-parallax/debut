@@ -1,0 +1,43 @@
+/* 무료 마지막 날(DEC-307). 시안 lastday(993×459 비율). 가로 화면 · 어두운 면 */
+.ld.modal, .ld { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; text-align: left; word-break: keep-all; color: #fff;
+  font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track);
+  background: radial-gradient(60% 55% at 50% 0, #7c4fd07a, transparent), radial-gradient(40% 45% at 90% 6%, #b0508a55, transparent), linear-gradient(#3a2270, #1a1036 55%, #130d2a); }
+.ld figure, .ld h2, .ld p { margin: 0; padding: 0; }
+/* 사진: 흰 선 1px과 기울기. 이름 · 점수는 사진 아래쪽 어둠 위에 */
+.ld-photo, .ld-front { position: absolute; box-sizing: border-box; border: 1px solid #fff; background: #1d1242; color: #fff; font-weight: var(--px-w-strong); font-size: clamp(14px, 3.8vh, 19px); }
+.ld-photo > div, .ld-front > div { position: relative; overflow: hidden; }
+.ld figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; min-height: 12vh; box-sizing: border-box; padding: 0 12px 8px; background: linear-gradient(#120c2400, #120c24f2); text-shadow: var(--px-ui-shadow); }
+.ld figcaption b { font-weight: var(--px-w-strong); font-variant-numeric: tabular-nums; }
+.ld-photo.is-old { left: 2.6%; top: 27%; width: 27%; rotate: -6deg; }
+.ld-photo.is-old > div { aspect-ratio: 1.78; filter: grayscale(1) brightness(.92); }
+.ld-photo.is-now { left: 32%; top: 17%; width: 33.5%; rotate: 2.5deg; }
+.ld-photo.is-now > div { aspect-ratio: 1.66; }
+.ld-back { position: absolute; left: 67.5%; top: 13%; width: 28.5%; height: 62%; box-sizing: border-box; padding: 4.5vh 2vw; rotate: -3deg; border: 1px solid #fff; background: linear-gradient(160deg, #3a247a, #1d1242); cursor: pointer; }
+.ld-back small { display: block; font-size: clamp(14px, 3.4vh, 16px); color: #c9b9ee; }
+.ld-back b { display: block; margin-top: 15vh; white-space: pre-line; font-size: clamp(18px, 5.6vh, 27px); font-weight: var(--px-w-strong); line-height: 1.4; }
+.ld button.ld-go { position: absolute; left: 67.5%; right: 4%; bottom: max(5%, env(safe-area-inset-bottom)); width: auto; min-height: 48px; margin: 0; padding: 0 10px; border: 0; border-radius: 0; background: var(--px-btn-main); box-shadow: none; color: #fff; font: var(--px-w-strong) clamp(16px, 4vh, 19px) var(--px-ui-font); letter-spacing: var(--px-track); cursor: pointer; }
+.ld button.ld-go:active { background: var(--px-btn-press); }
+.ld button:focus-visible { outline: 2px solid var(--fl-mint); outline-offset: 2px; }
+
+/* 뒤집은 뒤 */
+.ld.is-open .ld-photo { opacity: .5; filter: brightness(.8); }
+.ld.is-open .ld-photo.is-old { left: -10%; top: 30%; }
+.ld.is-open .ld-photo.is-now { left: -12%; top: 53%; rotate: 5deg; }
+.ld-front { left: 18%; top: 5%; width: 48%; height: 88%; rotate: -1.5deg; }
+.ld-front > div { position: absolute; inset: 0; }
+.ld-front figcaption { justify-content: flex-start; }
+.ld-text { position: absolute; left: 69.5%; right: 3%; top: 12%; bottom: 20%; overflow-y: auto; text-shadow: var(--px-ui-shadow); }
+.ld-text h2 { white-space: pre-line; font-size: clamp(19px, 5.6vh, 27px); font-weight: var(--px-w-strong); line-height: 1.4; color: #fff; }
+.ld-text p { margin-top: 3.4vh; font-size: clamp(14px, 3.6vh, 17px); line-height: 1.65; }
+.ld-text p + p { margin-top: 2vh; font-weight: var(--px-w-strong); }
+.ld.is-open button.ld-go { left: 69.5%; right: 3%; }
+@media (max-height: 420px) {
+  .ld-text { top: 7%; }
+  .ld-text p { margin-top: 2vh; line-height: 1.5; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ld-front { animation: ld-flip .55s cubic-bezier(.25,.9,.3,1) both; }
+  .ld-text { animation: ld-fade .4s .35s both; }
+}
+@keyframes ld-flip { from { transform: translateX(72%) scale(.6) perspective(900px) rotateY(-90deg); } }
+@keyframes ld-fade { from { opacity: 0; } }

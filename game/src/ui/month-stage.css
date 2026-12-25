@@ -1,0 +1,60 @@
+/* 첫 월말 평가: 순서 · 사진 고르기와 마지막 장면(MonthStage.tsx, DEC-343). px은 월말 평가 틀의 설계 단위(month-px.css) */
+.mst-order { --gap: 10px; box-sizing: border-box; display: grid; grid-template: 32px minmax(0, 1.05fr) minmax(0, 1.35fr) minmax(0, 1.2fr) 48px / 100%; gap: var(--gap); padding: 14px 24px 16px; }
+.mst-order > * { position: relative; }
+.mst-order > .mev-bg { position: absolute; }
+.mst-order > .mev-bg::after { content: ""; position: absolute; inset: 0; background: #120c24d9; }
+.mst-order:not(:has(.mst-photos)) { grid-template-rows: 32px minmax(0, 1fr) minmax(0, 2.2fr) 48px; }
+.mev-frame .mst-title { margin: 0; color: #fff; font-size: 22px; line-height: 32px; font-weight: var(--px-w-strong); }
+.mst-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.mev-frame button.mst-face { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 6px 10px; border: 1px solid #ffffff38; border-radius: 6px; background: #1b1235; color: #fff; text-align: left; }
+.mst-face > :first-child { flex: none; width: auto; height: 100%; max-height: 72px; aspect-ratio: 1; border-radius: 6px; object-fit: cover; }
+.mst-face span { min-width: 0; }
+.mst-face b { display: block; font-size: 18px; font-weight: var(--px-w-strong); white-space: nowrap; }
+.mst-face small { display: block; margin-top: 2px; font-size: 15px; color: #d9ceee; white-space: nowrap; }
+.mst-face em { font-style: normal; font-weight: var(--px-w-strong); color: var(--fl-mint); font-variant-numeric: tabular-nums; }
+.mev-frame :is(button.mst-face, button.mst-photo)[aria-pressed="true"] { border-color: var(--fl-mint); background: #3a2470; box-shadow: 0 0 0 1px var(--fl-mint); }
+.mst-preview { display: flex; align-items: center; gap: 20px; min-width: 0; min-height: 0; }
+.mst-frame { position: relative; flex: none; height: 100%; max-width: 66%; aspect-ratio: 1000 / 462; border: 1px solid #ffffff38; border-radius: 6px; overflow: hidden; }
+.mst-preview small { font-size: 15px; color: #d9ceee; }
+.mst-preview time { margin-left: 10px; color: var(--fl-mint); }
+.mst-preview p { margin: 4px 0 0; font-size: 21px; line-height: 1.4; font-weight: var(--px-w-strong); color: #fff; text-wrap: balance; }
+.mst-photos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); }
+.mev-frame button.mst-photo { position: relative; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #ffffff38; border-radius: 6px; background: #1b1235; color: #fff; }
+.mst-photo > :first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mst-photo > .snap-box { height: 74%; }
+.mst-photo::after { content: ""; position: absolute; inset: 38% 0 0; background: linear-gradient(#120c2400, #120c24f2 62%); }
+.mst-photo b { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 6px; font-size: 15px; line-height: 1.25; font-weight: var(--px-w-strong); text-align: left; }
+.mev-frame button.mst-go { justify-self: end; width: 200px; height: 48px; min-height: 0; margin: 0; padding: 0 20px; font-size: 18px; color: #fff; }
+.mev-frame button.mst-go:disabled { opacity: .45; cursor: default; }
+
+/* 마지막 장면 */
+.mst-last { cursor: pointer; background: #120c24; }
+.mst-last > .snap { position: absolute; inset: 0; }
+.mst-last::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(#120c2400, #120c24e6 70%); pointer-events: none; }
+.mev-frame .mst-line { position: absolute; z-index: 2; left: 24px; right: 200px; bottom: 26px; font-size: 21px; line-height: 1.4; font-weight: var(--px-w-strong); color: #fff; text-shadow: var(--px-ui-shadow); }
+.mst-line time { display: block; font-size: 15px; font-weight: var(--px-w-text); color: var(--fl-mint); }
+.mev-frame .mst-last button.mev-btn { bottom: 24px; }
+
+/* 작은 사진: 결과 · 성장 · 첫날과 오늘 */
+.mst-card { width: 132px; padding: 5px 5px 0; background: #f4effc; color: #4a3290; box-shadow: 0 8px 20px #0009; pointer-events: none; }
+.mst-card > div { height: 72px; overflow: hidden; }
+.mst-card figcaption { padding: 3px 2px 5px; line-height: 1.25; }
+.mst-card :is(b, time) { display: block; font-size: 13px; }
+.mst-card b { font-weight: var(--px-w-strong); }
+.mst-still { position: absolute; z-index: 7; left: 24px; top: 104px; rotate: -3deg; pointer-events: none; }
+.mst-kept { position: absolute; z-index: 4; display: flex; gap: 12px; }
+.mst-kept.is-one { left: calc(38% - 20px); bottom: 74px; flex-direction: column; }
+.mst-kept.is-one:has(> :nth-child(3)) .mst-card > div { height: 40px; }
+.mst-kept:not(.is-one) { left: 160px; top: 6px; }
+.mst-kept:not(.is-one) .mst-card { width: 104px; }
+.mst-kept:not(.is-one) .mst-card > div { height: 56px; }
+.mst-kept:not(.is-one):has(> :nth-child(3)) .mst-card + .mst-card { margin-left: -76px; }
+.is-small .mst-order { --gap: 8px; padding: 6px 20px 10px; }
+.is-small .mst-face b { font-size: 17px; }
+.is-small :is(.mst-photo b, .mst-face small, .mst-preview small) { font-size: 14px; }
+.is-small .mst-preview p { font-size: 18px; }
+.is-small .mst-card { width: 104px; }
+.is-small .mst-card > div { height: 56px; }
+.is-small .mst-still { left: 12px; top: 72px; }
+.mst-still .mst-card > div { height: 57px; }
+.is-small .mst-still .mst-card > div { height: 44px; }
