@@ -305,6 +305,7 @@
 }
 .sd-cut > .sd-group { left: -4%; width: 72%; }
 @media (max-width: 760px) { .sd-lose > .sd-bg:first-child { width: 57%; } } /* 점수 이름이 준희 어깨에 걸리지 않게 */
+@media (max-width: 760px) { .sd-draw > .sd-bg:first-child { width: 49%; } } /* 순위 글에 겹치지 않게 */
 .sd-lose .sd-title.big { flex-direction: column; align-items: flex-start; gap: 2px; }
 /* 1위 · 앵콜 단추는 뜨면 초점을 받음: 밑줄 글자 대신 밝기로 */
 .sd button:is(.sd-win-go, .sd-encore-close):focus-visible { text-decoration: none; filter: brightness(1.2); }
