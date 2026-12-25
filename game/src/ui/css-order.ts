@@ -153,6 +153,7 @@ import './road/road.css';
 import './big/door.css';
 import './big/big.css';
 import './big/masked.css';
+import './big/stage.css';
 import './desk/desk.css';
 import './notebook-desk.css';
 import './wardrobe.css';

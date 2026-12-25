@@ -1,5 +1,5 @@
 // 콘서트 준비(DEC-221 UA1x · UB1x): 공연장 한 장 → 곡 순서(끌기 · 누르기) → 예매 중 객석.
-// 값 · 판정은 core/concert · core/shows 그대로. 여기는 같은 함수를 다른 모양으로 부를 뿐이다.
+// 값 · 판정은 core/concert · core/shows 그대로. 여기는 같은 함수를 다른 모양으로 부를 뿐이다. 모양 DEC-299(stage.css).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { R } from '../../game';
 import type { GameState } from '../../core/model';
@@ -12,15 +12,12 @@ import { eligibleProducts, ownsCostume } from '../../core/costumes';
 import products from '../../../data/costume-products.json';
 import { won } from '../../core/ledger';
 import { Ticket } from '../ShowDesk';
-import { cssUrl } from '../Face';
-import { artOf } from './art';
 import { BIG, C, band, fill, hall, songName } from './concert-text';
-import { at, Big, Btn, color, fs, Head, Pic, T } from './BigStage';
+import { at, Big, color, fs } from './BigStage';
+import { B, Crop, dim, faceSrc, Glow, STAGE, tone, X } from './stage';
 import { closeConcertDesk, useConcertDesk } from './concert-nav';
-import { FOUR } from '../desk/four';
 
 type Run = (f: (x: GameState) => unknown) => void;
-const STAGE = 'art/story/rival_debut.webp';
 const kindName = (k: ConcertPlan['kind']) => C.kind[k];
 
 export function ConcertHost({ s, run }: { s: GameState; run: Run }) {
@@ -67,51 +64,36 @@ function Venue({ s, d, plan, dates, change, next, tickets }: {
     [C.stamina, String(est.stamina).replace('-', '−')], [C.record, d.list.length ? recordMinutes(s, d.list.length) + '분' : fill(C.perSong, { n: recordMinutes(s, 1) })],
   ];
   return (
-    <Big cls="bc bc-venue" label={C.venueTitle} bg={{ art: STAGE, shade: 'linear-gradient(#120c24b8,#120c24f4)' }} onClose={closeConcertDesk}>
-      <T x={40} y={24} size={30}>{C.venueTitle}</T>
-      <Btn x={884} y={16} w={70} h={48} ghost size={16} onClick={closeConcertDesk}>{BIG.common.close}</Btn>
+    <Big cls="cc life-concert bc-venue" label={C.venueTitle} bg={{ art: STAGE, shade: 'linear-gradient(#120c2490,#120c24f0)' }} onClose={closeConcertDesk}>
+      <X x={32} y={20} size={27} cls="strong">{C.venueTitle}</X>
+      <B x={928} y={16} w={80} kind="sub" size={16} onClick={closeConcertDesk}>{BIG.common.close}</B>
       {R.concert.tiers.map((t, i) => {
         const miss = missingFor(s, R, i + 1);
-        return <Btn key={i} x={40 + i * 184} y={82} w={174} h={96} r={[-2, 1.4, -1, 2, -1.6][i]} ghost on={d.tier === i + 1} size={19} aria-pressed={d.tier === i + 1}
+        return <B key={i} x={32 + i * 196} y={84} w={190} h={88} kind="opt" size={19} aria-pressed={d.tier === i + 1}
           onClick={() => change({ tier: i + 1, day: 0, ...(i + 1 > R.concert.fanmeet.maxTier ? { kind: 'concert' as const } : {}) })}>
           {hall(i + 1)}<small>{t.seats ? t.seats.toLocaleString() + '석' : C.tour} · {fill(C.weeks, { n: t.prepWeeks })}{miss.length ? ' · ' + C.locked : ''}</small>
-        </Btn>;
+        </B>;
       })}
-      {(['fanmeet', 'concert'] as const).map((k, i) => <Btn key={k} x={40 + i * 122} y={198} w={114} h={50} ghost on={d.kind === k} size={17} aria-pressed={d.kind === k}
-        disabled={k === 'fanmeet' && d.tier > R.concert.fanmeet.maxTier} onClick={() => change({ kind: k })}>{kindName(k)}</Btn>)}
-      {dates.map((day, i) => <Btn key={day} x={300 + i * 164} y={198} w={154} h={50} ghost on={plan.day === day} size={16} aria-pressed={plan.day === day} onClick={() => change({ day })}>DAY {day + 1} · D−{day - s.day}</Btn>)}
-      {(Object.keys(C.price) as PriceId[]).map((k, i) => <Btn key={k} x={40 + i * 122} y={262} w={114} h={50} ghost on={d.price === k} size={17} aria-pressed={d.price === k} onClick={() => change({ price: k })}>{C.price[k]}</Btn>)}
-      <div class="bc-money" style={{ ...at(420, 262, 533, 78), fontSize: fs(16) }}>
+      {(['fanmeet', 'concert'] as const).map((k, i) => <B key={k} x={32 + i * 122} y={188} w={116} kind="opt" size={17} aria-pressed={d.kind === k}
+        disabled={k === 'fanmeet' && d.tier > R.concert.fanmeet.maxTier} onClick={() => change({ kind: k })}>{kindName(k)}</B>)}
+      {dates.map((day, i) => <B key={day} x={298 + i * 176} y={188} w={170} kind="opt" size={16} aria-pressed={plan.day === day} onClick={() => change({ day })}>DAY {day + 1} · D−{day - s.day}</B>)}
+      {(Object.keys(C.price) as PriceId[]).map((k, i) => <B key={k} x={32 + i * 122} y={272} w={116} kind="opt" size={17} aria-pressed={d.price === k} onClick={() => change({ price: k })}>{C.price[k]}</B>)}
+      <div class="cc-money" style={{ ...at(410, 268, 598, 60), fontSize: fs(16) }}>
         {money.map(([k, v]) => <p key={k}><small>{k}</small><b>{v}</b></p>)}
       </div>
-      {s.company.balance < est.cost.total && <T x={420} y={346} size={16} color="#FFB3B3">{C.short}</T>}
-      {problem && <T x={40} y={340} size={17} color="#FFC4F0">{problem}</T>}
-      {!!s.concert?.history.length && <Btn x={40} y={384} w={160} h={52} ghost size={17} onClick={tickets}>{C.tickets}</Btn>}
-      {again && <Btn x={214} y={384} w={200} h={52} ghost size={17} onClick={() => {
+      {s.company.balance < est.cost.total && <X x={412} y={340} size={16} cls="bad">{C.short}</X>}
+      {problem && <X x={32} y={356} w={360} size={17} cls="warn">{problem}</X>}
+      {!!s.concert?.history.length && <B x={32} y={412} w={150} kind="sub" size={17} onClick={tickets}>{C.tickets}</B>}
+      {again && <B x={196} y={412} w={220} kind="sub" size={17} onClick={() => {
         change({ tier: last!.tier, day: 0, kind: last!.kind, price: last!.price, list: last!.program!.map((t) => ({ ...t, members: [...t.members] })), encore: last!.encore ?? '' });
-      }}>{C.repeat}</Btn>}
-      <Btn x={736} y={376} w={218} disabled={!!problem} onClick={next}>{C.toList}</Btn>
+      }}>{C.repeat}</B>}
+      <B x={778} y={412} w={230} disabled={!!problem} onClick={next}>{C.toList}</B>
     </Big>
   );
 }
 
-/** 시안의 곡선(가운데 점). */
-const CURVE: [number, number][] = [[52, 244], [136, 238], [366, 170], [592, 208], [858, 110], [940, 104]];
-const curveY = (x: number) => {
-  const i = CURVE.findIndex(([px]) => px >= x);
-  if (i <= 0) return (i === 0 ? CURVE[0]! : CURVE.at(-1)!)[1];
-  const [a, b] = [CURVE[i - 1]!, CURVE[i]!];
-  return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
-};
-const FIXED: [number, number, number][] = [[52, 186, -3], [282, 118, 2], [508, 156, -2]];
-const slotAt = (i: number, total: number) => {
-  if (total <= 4) {
-    const f = FIXED[i];
-    return f ? { x: f[0], y: f[1], r: f[2], w: 168, h: 104 } : { x: 770, y: 54, r: 0, w: 176, h: 112 };
-  }
-  const step = 900 / total, w = Math.min(168, step - 8), x = 46 + i * step;
-  return { x, y: curveY(x + w / 2) - 52, r: i % 2 ? 2 : -2, w, h: 104 };
-};
+/** 손에 든 카드 한 장의 너비 · 간격(겹치지 않아 제목이 안 가림). 다 안 들어가면 옆으로 밂. */
+const CARD = 168, STEP = 174;
 
 function Songs({ s, run, d, plan, dates, change, back }: {
   s: GameState; run: Run; d: Draft; plan: ConcertPlan; dates: number[]; change: (m: Partial<Draft>) => void; back: () => void;
@@ -120,10 +102,9 @@ function Songs({ s, run, d, plan, dates, change, back }: {
   const [msg, tell] = useState('');
   const [drag, move] = useState<{ song: string; x: number; y: number } | null>(null);
   const skip = useRef(false);
+  const hand = useRef<HTMLDivElement>(null);
   const songs = ownedSongs(s);
   const list = d.list;
-  const ids = songs.map((t) => t.id);
-  const total = list.length + 1;
   const add = (id: string, to = list.length) => {
     const a = list.filter((t) => t.song !== id);
     const item = list.find((t) => t.song === id) ?? { song: id, members: s.members.map((m) => m.id) };
@@ -131,11 +112,11 @@ function Songs({ s, run, d, plan, dates, change, back }: {
     change({ list: a });
   };
   const remove = (id: string) => { change({ list: list.filter((t) => t.song !== id), ...(d.encore === id ? { encore: '' } : {}) }); show(null); };
-  /** 끌기: 판 좌표(993×459)로 바꿔 놓은 자리를 정함. */
+  /** 끌기: 판 좌표(1040×480)로 바꿔 놓은 자리를 정함. 아래 곡 줄에 놓으면 뺌. */
   const down = (id: string) => (e: PointerEvent) => {
     if (e.button > 0) return;
     const stage = (e.currentTarget as HTMLElement).closest('.bs-stage') as HTMLElement;
-    const box = stage.getBoundingClientRect(), k = 993 / box.width;
+    const box = stage.getBoundingClientRect(), k = 1040 / box.width;
     const sx = e.clientX, sy = e.clientY;
     let moved = false;
     const pos = (v: PointerEvent) => ({ x: (v.clientX - box.left) * k, y: (v.clientY - box.top) * k });
@@ -149,10 +130,10 @@ function Songs({ s, run, d, plan, dates, change, back }: {
       move(null);
       if (!moved || v.type === 'pointercancel') return;
       skip.current = true; setTimeout(() => { skip.current = false; }, 50);
-      const p = pos(v);
-      if (p.y > 318) { if (list.some((t) => t.song === id)) remove(id); return; }
-      const rest = list.filter((t) => t.song !== id);
-      add(id, rest.filter((_, i) => { const a = slotAt(i, rest.length + 1); return a.x + a.w / 2 < p.x; }).length);
+      if (pos(v).y > 372) { if (list.some((t) => t.song === id)) remove(id); return; }
+      const before = [...(hand.current?.querySelectorAll<HTMLElement>('[data-song]') ?? [])]
+        .filter((el) => el.dataset.song !== id && el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2 < v.clientX);
+      add(id, before.length);
     };
     addEventListener('pointermove', onMove); addEventListener('pointerup', end); addEventListener('pointercancel', end);
   };
@@ -162,55 +143,65 @@ function Songs({ s, run, d, plan, dates, change, back }: {
   const ratio = stageShares(s, plan);
   const problem = problemOf(s, d, dates) || (!list.length ? C.problem.empty : list.some((t) => !t.members.length) ? C.problem.noMember : '');
   const free = songs.filter((t) => !list.some((a) => a.song === t.id));
-  const slot = slotAt(list.length, total);
   const picked = list.find((t) => t.song === panel);
   const at_ = picked ? list.indexOf(picked) : -1;
   const wear = eligibleProducts(products.products).filter((x) => ownsCostume(s, x.id));
-  const art = (t: { song: string; members: string[] }) => artOf(t.members, ids.indexOf(t.song));
+  const view = picked ? 640 : 1040;
+  const inner = Math.max(view, list.length * STEP + 24);
+  const x0 = (inner - (list.length * STEP - (STEP - CARD))) / 2;
+  /** 카드의 얼굴: 그 곡에 서는 멤버를 자리마다 돌아가며. */
+  const faceOf = (t: SetlistItem, i: number) => (t.members.length ? t.members[i % t.members.length]! : s.members[0]!.id);
+  useEffect(() => {
+    const h = hand.current, el = panel ? h?.querySelector<HTMLElement>(`[data-song="${panel}"]`) : null;
+    if (h && el) h.scrollLeft = el.offsetLeft - (h.clientWidth - el.offsetWidth) / 2;
+  }, [panel]);
+  const dragged = drag && (list.find((t) => t.song === drag.song) ?? { song: drag.song, members: s.members.map((m) => m.id) });
   return (
-    <Big cls="bc bc-list" label={C.listTitle} bg={{ art: STAGE, shade: 'linear-gradient(#120c24a0,#120c24e8)' }} onClose={back}>
-      <T x={40} y={26} size={32}>{C.listTitle}</T>
-      <T x={42} y={70} size={15} color="#D5C9EA" weight={600}>{hall(d.tier)} · {kindName(d.kind)} · DAY {plan.day + 1} · {C.price[d.price]}</T>
-      <Btn x={884} y={16} w={70} h={48} ghost size={16} onClick={back}>{BIG.common.back}</Btn>
-      <svg class="bc-curve" viewBox="0 0 993 459" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="bc-g" x1="0" x2="1"><stop stop-color="#7142ca" /><stop offset=".55" stop-color="#ffc4f0" /><stop offset="1" stop-color="#bafffc" /></linearGradient></defs>
-        <path d="M70 238C170 214 230 176 330 170S500 236 590 206 760 96 900 104" fill="none" stroke="url(#bc-g)" stroke-width="7" stroke-linecap="round" />
-      </svg>
-      {list.map((t, i) => {
-        const a = slotAt(i, total);
-        return <div key={t.song} class="bc-song" style={at(a.x, a.y, a.w, a.h, a.r)} onPointerDown={down(t.song)}>
-          <Pic art={art(t)} x={0} y={0} w={a.w} h={a.h} on={panel === t.song || d.encore === t.song} label={`${i + 1} · ${songName(s, t.song)}`} cap={`${i + 1}. ${songName(s, t.song)}`} onClick={tap(() => show(t.song))}>
-            {d.encore === t.song && <span class="bc-tag" style={{ fontSize: fs(13) }}>{C.encore}</span>}
-          </Pic>
-        </div>;
-      })}
-      {!!free.length && <div class="bc-slot" style={{ ...at(slot.x, slot.y, slot.w, slot.h), fontSize: fs(17) }}>{list.length ? (free.length === 1 ? C.lastSlot : C.nextSlot) : C.nextSlot}</div>}
-      <T x={40} y={322} size={16} color="#D5C9EA" weight={600}>{C.moodLabel}</T>
-      <T x={40} y={348} size={22} w={270}>{mood}</T>
-      {problem && <T x={40} y={410} size={15} w={270} color="#FFC4F0" weight={700}>{problem}</T>}
-      <div class="bc-tray" style={at(312, 322, 430, 132)}>
-        {free.map((t, i) => <div key={t.id} class="bc-free" style={{ rotate: i % 2 ? '3deg' : '-4deg' }} onPointerDown={down(t.id)}>
-          <button type="button" class="bs-pic" aria-label={'＋ ' + songName(s, t.id)} style={{ backgroundImage: cssUrl(artOf(s.members.map((m) => m.id), ids.indexOf(t.id))), backgroundPosition: '50% 30%' }} onClick={tap(() => add(t.id))}>
-            <span class="bs-cap" style={{ fontSize: fs(16) }}>＋ {songName(s, t.id)}</span>
-          </button>
-        </div>)}
+    <Big cls="cc life-concert bc-list" label={C.listTitle} bg={{ art: STAGE, shade: 'linear-gradient(#120c2470,#120c2420 30%,#120c24f4 86%)' }} onClose={back}>
+      <Glow ids={s.members.map((m) => m.id)} o={0.25} h={90} />
+      <X x={32} y={20} size={27} cls="strong">{C.listTitle}</X>
+      <X x={32} y={62} size={17} cls="soft">{hall(d.tier)} · {kindName(d.kind)} · DAY {plan.day + 1} · {C.price[d.price]}</X>
+      <B x={928} y={16} w={80} kind="sub" size={16} onClick={back}>{BIG.common.back}</B>
+      <div ref={hand} class="cc-hand" style={at(0, 92, view, 272)}>
+        <div style={{ width: `calc(var(--u) * ${inner})` }}>
+          {list.map((t, i) => {
+            const t0 = list.length > 1 ? (i - (list.length - 1) / 2) / ((list.length - 1) / 2) : 0;
+            const front = picked ? picked === t : d.encore === t.song;
+            const who = faceOf(t, i);
+            const label = `${i + 1} · ${songName(s, t.song)}`;
+            return <button key={t.song} type="button" data-song={t.song} class={'cc-card cc-song' + (front ? ' on' : '')} aria-label={label} aria-pressed={picked === t}
+              style={{ ...at(x0 + i * STEP, front ? 24 : 44 + Math.abs(t0) * 24, CARD, 200, list.length > 5 ? t0 * 3 : t0 * 7), ...tone(who) }} onPointerDown={down(t.song)} onClick={tap(() => show(t.song))}>
+              <Crop id={who} w={CARD * 1.6} cx={CARD * 0.54} cy={CARD * 0.44} />
+              <span class="cc-cap" style={{ fontSize: fs(17) }}><small>{i + 1}</small> {songName(s, t.song)}</span>
+              {d.encore === t.song && <span class="cc-tag" style={{ fontSize: fs(14) }}>{C.encore}</span>}
+            </button>;
+          })}
+          {!list.length && <p class="cc-empty" style={{ ...at(view / 2 - 130, 110, 260), fontSize: fs(20) }}>{C.nextSlot}</p>}
+        </div>
       </div>
-      <Btn x={752} y={376} w={206} disabled={!!problem} onClick={() => run((x) => {
+      <X x={32} y={390} size={15} cls="soft">{C.moodLabel}</X>
+      <X x={32} y={414} w={250} size={18} cls="strong">{mood}</X>
+      {problem && <X x={32} y={444} w={260} size={14} cls="warn">{problem}</X>}
+      <div class="cc-tray" style={at(292, 408, 466, 48)}>
+        {free.map((t) => <button key={t.id} type="button" class="cc-b opt bc-free" style={{ fontSize: fs(16) }} aria-label={'＋ ' + songName(s, t.id)} onPointerDown={down(t.id)} onClick={tap(() => add(t.id))}>＋ {songName(s, t.id)}</button>)}
+      </div>
+      <B x={778} y={408} w={230} disabled={!!problem} onClick={() => run((x) => {
         if (!reserveShow(x, R, plan)) { tell(C.problem.fail); return; }
         tell('');
-      })}>{fill(C.reserve, { 날: plan.day + 1 })}</Btn>
-      {msg && <T x={752} y={436} size={14} color="#FFB3B3">{msg}</T>}
-      {drag && <div class="bc-ghost" style={{ ...at(drag.x - 70, drag.y - 44, 140, 88), backgroundImage: cssUrl(art(list.find((t) => t.song === drag.song) ?? { song: drag.song, members: s.members.map((m) => m.id) })) }} />}
-      {picked && <div class="bc-panel" role="group" aria-label={songName(s, picked.song)} style={{ ...at(586, 12, 395, 436), fontSize: fs(16) }}>
-        <div class="bc-head"><b>{at_ + 1}. {songName(s, picked.song)}</b><button type="button" class="bc-x" onClick={() => show(null)}>{BIG.common.close}</button></div>
-        <div class="bc-who">{s.members.map((m) => <button key={m.id} type="button" aria-pressed={picked.members.includes(m.id)} style={{ '--c': color(m.id) } as never}
+      })}>{fill(C.reserve, { 날: plan.day + 1 })}</B>
+      {msg && <X x={700} y={456} w={308} size={14} align="right" cls="bad">{msg}</X>}
+      {dragged && <div class="cc-card cc-ghost" style={{ ...at(drag!.x - 60, drag!.y - 70, 120, 144), ...tone(faceOf(dragged, Math.max(0, list.indexOf(dragged as SetlistItem)))) }}>
+        <Crop id={faceOf(dragged, Math.max(0, list.indexOf(dragged as SetlistItem)))} w={192} cx={65} cy={53} /></div>}
+      {picked && <div class="bc-panel cc-panel" role="group" aria-label={songName(s, picked.song)} style={{ ...at(640, 0, 400, 480), fontSize: fs(16) }}>
+        <div class="bc-head"><b>{at_ + 1}. {songName(s, picked.song)}</b><button type="button" class="cc-b sub bc-x" onClick={() => show(null)}>{BIG.common.close}</button></div>
+        <div class="bc-who">{s.members.map((m) => <button key={m.id} type="button" class="cc-b opt" aria-pressed={picked.members.includes(m.id)} style={tone(m.id)}
           onClick={() => change({ list: list.map((a) => a !== picked ? a : { ...a, members: a.members.includes(m.id) ? a.members.filter((id) => id !== m.id) : [...a.members, m.id] }) })}>
-          <Head id={m.id} x={0} y={0} s={36} /><b>{m.name}</b><small>{C.share} {Math.round(100 * (ratio[m.id] ?? 0))}%</small></button>)}</div>
+          <img src={faceSrc(m.id)} alt="" /><b>{m.name}</b><small>{C.share} {Math.round(100 * (ratio[m.id] ?? 0))}%</small></button>)}</div>
         <div class="bc-row">
-          <button type="button" disabled={!at_} onClick={() => add(picked.song, at_ - 1)}>← {C.earlier}</button>
-          <button type="button" disabled={at_ === list.length - 1} onClick={() => add(picked.song, at_ + 1)}>{C.later} →</button>
-          <button type="button" aria-pressed={d.encore === picked.song} onClick={() => change({ encore: d.encore === picked.song ? '' : picked.song })}>{C.encoreSet}</button>
-          <button type="button" onClick={() => remove(picked.song)}>{C.remove}</button>
+          <button type="button" class="cc-b sub" disabled={!at_} onClick={() => add(picked.song, at_ - 1)}>← {C.earlier}</button>
+          <button type="button" class="cc-b sub" disabled={at_ === list.length - 1} onClick={() => add(picked.song, at_ + 1)}>{C.later} →</button>
+          <button type="button" class="cc-b opt" aria-pressed={d.encore === picked.song} onClick={() => change({ encore: d.encore === picked.song ? '' : picked.song })}>{C.encoreSet}</button>
+          <button type="button" class="cc-b no" onClick={() => remove(picked.song)}>{C.remove}</button>
         </div>
         <label>{C.costume}<select value={d.costume} onChange={(e) => change({ costume: e.currentTarget.value })}><option value="">{C.basicCostume}</option>{wear.map((w) => <option key={w.id} value={w.id}>{w.name || w.id}</option>)}</select></label>
       </div>}
@@ -218,19 +209,30 @@ function Songs({ s, run, d, plan, dates, change, back }: {
   );
 }
 
-/** 객석 점(시안 UB1x). 켜지는 자리는 고정 순서. */
-function Seats({ ratio }: { ratio: number }) {
-  const dots = [];
-  for (let r = 0; r < 8; r++) {
-    const n = 22 + r * 3, w = 430 + r * 40;
-    for (let i = 0; i < n; i++) {
-      const a = i / (n - 1) - 0.5, k = ((r * 131 + i * 73 + 7) % 997) / 997;
-      const lit = k < ratio;
-      const c = color(FOUR[(r * 5 + i * 3) % 4]!);
-      dots.push(<circle key={`${r}.${i}`} cx={660 + a * w * 0.92} cy={240 + r * 24 - a * a * 60} r={5.6} fill={lit ? c : '#fff'} opacity={lit ? 1 : 0.16} class={lit ? 'lit' : ''} />);
+/** 객석 불빛: 그림 한 장(canvas). 켜지는 자리는 고정 순서, 켜진 비율 = 팔린 비율. */
+function Seats({ ratio, ids }: { ratio: number; ids: string[] }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const g = ref.current?.getContext('2d');
+    if (!g) return;
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    g.clearRect(0, 0, 1040, 480);
+    const rows = 7;
+    for (let r = 0; r < rows; r++) {
+      const n = 30 + r * 3, size = 5 + r, span = 1040 * (0.62 + (0.38 * (r + 1)) / rows), left = 520 - span / 2;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n, lit = ((r * 131 + i * 73 + 7) % 997) / 997 < ratio;
+        const c = color(ids[(r * 5 + i * 3) % ids.length]!);
+        g.beginPath();
+        g.arc(left + u * span + ((r * 17 + i * 11) % 7) - 3, 238 + 25 * r + 30 * (2 * u - 1) ** 2 + ((r * 7 + i * 5) % 5) - 2, size / 2, 0, Math.PI * 2);
+        g.fillStyle = lit ? c : 'rgba(255,255,255,.14)';
+        g.shadowColor = c; g.shadowBlur = lit ? size * 3 : 0;
+        g.globalAlpha = 0.85;
+        g.fill();
+      }
     }
-  }
-  return <svg class="bc-seats" viewBox="0 0 993 459" preserveAspectRatio="none" aria-hidden="true">{dots}</svg>;
+  }, [ratio, ids.join()]);
+  return <canvas ref={ref} class="cc-seats" width={2080} height={960} style={at(0, 0, 1040, 480)} aria-hidden="true" data-ratio={ratio.toFixed(3)} />;
 }
 
 function Booking({ s, run, p, tickets }: { s: GameState; run: Run; p: ConcertPlan; tickets: () => void }) {
@@ -240,30 +242,34 @@ function Booking({ s, run, p, tickets }: { s: GameState; run: Run; p: ConcertPla
   const flop = isFlop(s, R, p) && !p.rescue && s.day <= p.day;
   const invited = p.rescue === 'invite' ? Math.round(r.seats * r.sell) - r.seatsSold : 0;
   const cancelled = p.rescue === 'cancel';
+  const ids = s.members.map((m) => m.id);
   return (
-    <Big cls="bc bc-book" label={fill(C.booking, { 유형: kindName(p.kind) })} bg={{ art: STAGE, shade: 'linear-gradient(90deg,#120c24 34%,#120c2466 62%,#120c2466),linear-gradient(#120c2420,#120c24c0)' }} onClose={closeConcertDesk}>
-      <Seats ratio={cancelled ? 0 : r.seats ? r.seatsSold / r.seats : 0} />
-      <Pic art={artOf(s.members.map((m) => m.id), p.tier)} x={540} y={24} w={200} h={110} edge="#baffFC" />
-      <T x={40} y={30} size={42}>{hall(p.tier)}</T>
-      <T x={42} y={92} size={19} color="#D5C9EA" weight={600}>{fill(C.booking, { 유형: kindName(p.kind) })} · DAY {p.day + 1}{p.day > s.day ? ` · D−${p.day - s.day}` : ''}</T>
-      <T x={38} y={130} size={72} color="#BAFFFC" cls="bs-num">{r.seatsSold.toLocaleString()}</T>
-      <T x={42} y={218} size={18} color="#E9E0FF" weight={600}>{fill(C.seatsOf, { n: r.seats.toLocaleString() })}{invited ? ' · ' + fill(C.invited, { n: invited }) : ''}</T>
-      <p class="bs-chip" style={{ ...at(40, 256), fontSize: fs(16) }}>{C.cheer[band(r.sell)]}</p>
-      <T x={42} y={302} size={15} color="#D5C9EA" weight={600} w={300}>{C.expect} {won(r.companyNet, true)} · {fill(C.recordLeft, { n: p.recording ?? 0 })}{p.encore ? ' · ' + fill(C.encoreSong, { 곡: songName(s, p.encore) }) : ''}</T>
-      <T x={42} y={412} size={16} color="#FFC4F0" weight={700}>{r.seatsSold >= r.seats ? C.soldOut : fill(C.seatsLeft, { n: (r.seats - r.seatsSold).toLocaleString() })}</T>
-      <Btn x={884} y={16} w={70} h={48} ghost size={16} onClick={closeConcertDesk}>{BIG.common.close}</Btn>
-      {offer && <Btn x={40} y={348} w={300} h={54} size={16} disabled={!!p.goods} onClick={() => run((x) => { if (x.concert?.plan) x.concert.plan.goods = true; })}>
-        {p.goods ? C.goodsDone : `${fill(C.goods, { n: offer.quantity })} · ${won(offer.cost)}`}</Btn>}
-      {!!s.concert?.history.length && !offer && <Btn x={40} y={348} w={170} h={52} ghost size={16} onClick={tickets}>{C.tickets}</Btn>}
+    <Big cls="cc life-concert bc-book" label={fill(C.booking, { 유형: kindName(p.kind) })} bg={{ art: STAGE, shade: 'linear-gradient(#120c2400 34%,#120c24d0 52%),' + dim(0.2) }} onClose={closeConcertDesk}>
+      <div class="cc-band" style={at(300, 16, 440, 200)} aria-hidden="true">{ids.map((id, i) => <Crop key={id} id={id} w={250} cx={220 + (i - (ids.length - 1) / 2) * 110} cy={76} />)}</div>
+      <Glow ids={ids} o={0.22} h={250} />
+      <Seats ratio={cancelled ? 0 : r.seats ? r.seatsSold / r.seats : 0} ids={ids} />
+      <i class="cc-hole" style={at(230, 236, 580, 180)} aria-hidden="true" />
+      <X x={32} y={20} size={27} cls="strong">{hall(p.tier)}</X>
+      <X x={32} y={62} size={17} cls="soft">{fill(C.booking, { 유형: kindName(p.kind) })} · DAY {p.day + 1}{p.day > s.day ? ` · D−${p.day - s.day}` : ''}</X>
+      <X x={32} y={92} w={270} size={15} cls="soft">{fill(C.recordLeft, { n: p.recording ?? 0 })}{p.encore ? ' · ' + fill(C.encoreSong, { 곡: songName(s, p.encore) }) : ''}</X>
+      <B x={928} y={16} w={80} kind="sub" size={16} onClick={closeConcertDesk}>{BIG.common.close}</B>
+      <X x={758} y={72} w={250} size={16} align="right" cls="soft">{C.expect}</X>
+      <X x={758} y={96} w={250} size={21} align="right" cls="strong">{won(r.companyNet, true)}</X>
+      <p class="cc-t cc-seatn" style={{ ...at(0, flop ? 222 : 262, 1040), fontSize: fs(18) }}><b style={{ fontSize: fs(58) }}>{r.seatsSold.toLocaleString()}</b> {fill(C.seatsOf, { n: r.seats.toLocaleString() })}{invited ? ' · ' + fill(C.invited, { n: invited }) : ''}</p>
+      <X x={0} y={flop ? 298 : 340} w={1040} size={18} align="center">{C.cheer[band(r.sell)]}</X>
+      <X x={0} y={flop ? 326 : 370} w={1040} size={15} align="center" cls="pink">{r.seatsSold >= r.seats ? C.soldOut : fill(C.seatsLeft, { n: (r.seats - r.seatsSold).toLocaleString() })}</X>
+      {offer && <B x={370} y={412} w={300} size={17} disabled={!!p.goods} onClick={() => run((x) => { if (x.concert?.plan) x.concert.plan.goods = true; })}>
+        {p.goods ? C.goodsDone : `${fill(C.goods, { n: offer.quantity })} · ${won(offer.cost)}`}</B>}
+      {!!s.concert?.history.length && !offer && <B x={32} y={412} w={160} kind="sub" size={16} onClick={tickets}>{C.tickets}</B>}
       {flop && <>
-        <T x={372} y={330} size={17} w={590} color="#FFC4F0">{C.flop}</T>
-        {(['discount', 'invite', 'cancel'] as const).map((k, i) => <Btn key={k} x={372 + i * 198} y={368} w={186} h={66} ghost={k === 'cancel'} size={18} onClick={() => set(k)}>
-          {C.rescue[k]}<small>{C.expect} {won(settleConcert(s, R, { ...p, rescue: k }).companyNet, true)}</small></Btn>)}
+        <X x={0} y={352} w={1040} size={16} align="center" cls="warn">{C.flop}</X>
+        {(['discount', 'invite', 'cancel'] as const).map((k, i) => <B key={k} x={214 + i * 208} y={392} w={196} h={70} kind={k === 'cancel' ? 'no' : 'main'} size={18} onClick={() => set(k)}>
+          {C.rescue[k]}<small>{C.expect} {won(settleConcert(s, R, { ...p, rescue: k }).companyNet, true)}</small></B>)}
       </>}
-      {ask && <div class="bc-ask" role="alertdialog" aria-label={C.rescue[ask]} style={{ fontSize: fs(20) }}>
+      {ask && <div class="bc-ask cc-ask" role="alertdialog" aria-label={C.rescue[ask]} style={{ fontSize: fs(20) }}>
         <p>{C.rescue[ask]} · {C.confirm}</p>
-        <div><button type="button" class="yes" onClick={() => { const k = ask; set(null); run((x) => { rescueShow(x, R, k); }); if (k === 'cancel') closeConcertDesk(); }}>{BIG.common.yes}</button>
-          <button type="button" onClick={() => set(null)}>{BIG.common.no}</button></div>
+        <div><button type="button" class="cc-b main yes" onClick={() => { const k = ask; set(null); run((x) => { rescueShow(x, R, k); }); if (k === 'cancel') closeConcertDesk(); }}>{BIG.common.yes}</button>
+          <button type="button" class="cc-b sub" onClick={() => set(null)}>{BIG.common.no}</button></div>
       </div>}
     </Big>
   );
@@ -271,10 +277,10 @@ function Booking({ s, run, p, tickets }: { s: GameState; run: Run; p: ConcertPla
 
 function Tickets({ s, back }: { s: GameState; back: () => void }) {
   return (
-    <Big cls="bc bc-tickets" label={C.tickets} bg={{ art: STAGE, shade: 'linear-gradient(#120c24d0,#120c24f4)' }} onClose={back}>
-      <T x={40} y={24} size={30}>{C.tickets}</T>
-      <Btn x={884} y={16} w={70} h={48} ghost size={16} onClick={back}>{BIG.common.back}</Btn>
-      <div class="bc-ticketlist" style={at(40, 80, 913, 364)}>{(s.concert?.history ?? []).slice().reverse().map((r, i) => <Ticket key={i} s={s} r={r} />)}</div>
+    <Big cls="cc life-concert bc-tickets" label={C.tickets} bg={{ art: STAGE, shade: 'linear-gradient(#120c24d0,#120c24f4)' }} onClose={back}>
+      <X x={32} y={20} size={27} cls="strong">{C.tickets}</X>
+      <B x={928} y={16} w={80} kind="sub" size={16} onClick={back}>{BIG.common.back}</B>
+      <div class="bc-ticketlist" style={at(32, 80, 976, 384)}>{(s.concert?.history ?? []).slice().reverse().map((r, i) => <Ticket key={i} s={s} r={r} />)}</div>
     </Big>
   );
 }
