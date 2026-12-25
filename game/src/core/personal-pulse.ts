@@ -19,7 +19,7 @@ for(const b of first.bible){
   const id=b.id.replace(/^PULSE-V1-/,'');
   if(originals.has(id)){
     stories[id]={text:b.text,category:'일상',member:b.member};
-    media[id]=b.media;
+    if(id!=='T02')media[id]=b.media; // 사진을 뺀 글(DEC-346)은 글만
   }
 }
 export interface PersonalState {
@@ -40,7 +40,7 @@ const setup:Record<string,[string,string,string?]>={
  S13:['jacket','이거 정리하다가 주머니에서 영화표가 나왔어요','옷걸이에 걸린 재킷'],
 };
 const parents:Record<string,string>={
- S21:'S13',S25:'T19',S30:'S22',S36:'S17',S37:'S02',S38:'S16',S39:'S16',S40:'S05',S44:'S27',S51:'S50',S52:'S51',S53:'S52',
+ S21:'S13',S25:'T19',S30:'S22',S36:'S17',S37:'S02',S38:'S16',S39:'S16',S40:'S05',S44:'S27',S51:'S50',S52:'S51',S53:'S51',
  T33:'T13',T34:'T46',T35:'T31',T36:'T23',T37:'T05',T41:'J21',T46:'X01',T47:'T46',T48:'T47',T49:'T48',T50:'T49',
  D14:'D23',D17:'D13',D19:'D18',D29:'D15',D30:'D24',D31:'D40',D32:'D26',D35:'D23',D40:'D26',D41:'D40',D42:'D41',D43:'D42',D44:'D43',
  J14:'J13',J18:'J13',J21:'T20',J24:'J44',J27:'J26',J31:'J29',J40:'J18',J41:'J15',J42:'J34',J43:'J19',J44:'J01',J45:'J14',J46:'J22',J47:'J33',J48:'J14',J49:'J25',J51:'J15',J52:'J58',J59:'J58',J60:'J58',
@@ -62,8 +62,8 @@ const prompts:Record<string,string[]>={
 };
 const immediate:Record<string,string>={recordShop:'J32',poll:'J19',J13:'J14',J18:'J40',J26:'J27',J33:'J47',J34:'J42',J25:'J49',T20:'J21',T31:'T35',T23:'T36',S16:'S38',D24:'D30',J19:'J43'};
 const delayed=new Set(['F09','F10','F12']);
-/** 사진 없이는 뜻이 통하지 않는 글과, 그 글을 받는 글(D19)(DEC-317 · DEC-318). 새 사진을 정할 때까지 올리지 않는다. 이미 올라온 글은 그대로 둔다. */
-export const waiting:ReadonlySet<string>=new Set(['S19','S23','S34','T30','T36','T44','D18','D19','D20']);
+/** 사진 없이는 뜻이 통하지 않는 글과, 그 글을 받는 글(D19)(DEC-317 · DEC-318 · DEC-346). 새 사진을 정할 때까지 올리지 않는다. 이미 올라온 글은 그대로 둔다. */
+export const waiting:ReadonlySet<string>=new Set(['S19','S23','S34','S52','T16','T25','T30','T36','T44','D18','D19','D20']);
 const pack=(s:GameState,x:string)=>x.replaceAll('{그룹}',s.group.name||'우리 팀').replaceAll('{약칭}',s.group.name.replace(/\s/g,'').slice(0,4)||'team');
 function append(p:FeedPost,text:string,at:number){
   p.replyAt??=p.lines.map(()=>p.at);
