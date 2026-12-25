@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { R } from '../game';
 import type { GameState } from '../core/model';
 import { bookOffer, bookSlots, bookedView, replyDrafts, type ReplyDraft, type SlotId } from '../core/post-book';
+import { offerMail } from '../core/offer-fit';
 import { PT, minutesText, type OfferDetail } from '../core/post';
 import { signed } from '../core/settle-fmt';
 import { render } from '../text/josa';
@@ -40,6 +41,7 @@ export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState
   const slots = open ? bookSlots(s, R, d.uid) : [];
   const drafts = open && slot ? replyDrafts(s, R, d.uid) : [];
   const name = d.senderName;
+  const body = offerMail(s, R, d.uid, d.reason) ?? d.reason;
 
   const commit = (f: Flight) => {
     if (committed.current) return;
@@ -107,13 +109,13 @@ export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState
   }
 
   if (!open) return <><article class="mx-card">{head}
-    <div class="mx-body"><p>{d.reason}</p><p class="mx-state">{(PT.state as Record<string, string>)[d.state]}</p>
+    <div class="mx-body"><p>{body}</p><p class="mx-state">{(PT.state as Record<string, string>)[d.state]}</p>
       <ol class="mx-hist">{d.history.slice(1).map((h, i) => <li key={i}>{h.text}</li>)}</ol></div></article></>;
 
   return <>
     <article class="mx-card">{head}
       <div class="mx-body">
-        <p>{d.reason}</p>
+        <p>{body}</p>
         {meta && <p class="mx-when">{meta}</p>}
         <div class="mx-days" role="group" aria-label={M.days}>
           {[...weeks].map(([week, list]) => <div class="mx-week" key={week} style={{ '--n': list.length }}>

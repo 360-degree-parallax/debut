@@ -5,7 +5,7 @@ import { draft, type Job } from '../src/core/studio';
 import { ensureHand } from '../src/core/hand';
 import { sendReply, syncPost, PT } from '../src/core/post';
 import { bookOffer } from '../src/core/post-book';
-import { confirmFit, fitOffer, fitOpen, type FitOption } from '../src/core/offer-fit';
+import { confirmFit, declineText, fitOffer, fitOpen, offerMail, type FitOption } from '../src/core/offer-fit';
 import { deserialize, serialize } from '../src/core/save';
 import { WEEK_LOCKED } from '../src/core/week-plan';
 import { cashFlow } from '../src/core/cash-flow';
@@ -91,9 +91,30 @@ describe('기획 #370 이번 주에 넣어 보기', () => {
     const s = game([solo, four]), k = of(s, 'move')!.key;
     s.studio!.calendar[1] = { ...four2 };
     const before = serialize(s);
-    expect(confirmFit(s, R, 'o1', k, 'x')).toEqual({ ok: false, error: PT.fit.changed });
+    expect(confirmFit(s, R, 'o1', k, 'x')).toEqual({ ok: false, error: PT.fit.taken });
     expect(serialize(s)).toBe(before);
     expect(of(s, 'move')!.moved?.to).toBe(MON + 2);
+  });
+  it('자리는 그대로고 돈만 바뀌었으면 바뀜 안내, 그 사이 이번 주가 다 찼으면 빈 시간 없음', () => {
+    const s = game([solo, four]), k = of(s, 'empty')!.key;
+    s.company.balance -= 10000;
+    expect(confirmFit(s, R, 'o1', k, 'x')).toEqual({ ok: false, error: PT.fit.changed });
+    const full = fill4(game([solo, four])), f = fitOffer(full, R, 'o1')!;
+    if (!f.options.length) expect(confirmFit(full, R, 'o1', k, 'x')).toEqual({ ok: false, error: f.blocked!.text });
+  });
+  it('메일과 거절 글: 다섯째 주부터의 화보 제안만. 이번 주에 자리가 없었을 때와 그 밖을 나눔', () => {
+    const s = game([solo, four]), why = '화보 촬영 스튜디오가 하루 비었다.';
+    expect(offerMail(s, R, 'o1', why)).toBe(PT.fit.mail);
+    expect(offerMail(s, R, 'o1', '자체 콘텐츠 촬영 날짜가 비었다.')).toBeNull();
+    const early = game([solo], 21); early.hand!.cards = [card('o1', { day: 21, expires: 27 })];
+    expect([offerMail(early, R, 'o1', why), declineText(early, R, 'o1')]).toEqual([null, undefined]);
+    expect(declineText(s, R, 'o1')).toBe(PT.fit.decline);
+    const full = game([solo, four]); full.studio!.plan = { daily: true, edits: [] } as never; full.studio!.calendar[4] = { ...four2 };
+    const text = declineText(full, R, 'o1');
+    expect(text).toBe(PT.fit.declineFull);
+    sendReply(full, R, 'o1', { kind: 'decline', text });
+    expect(full.post!.cases.o1!.replies.at(-1)).toMatchObject({ kind: 'decline', text: PT.fit.declineFull });
+    expect(offerMail(full, R, 'o1', why)).toBe(PT.fit.mail);
   });
   it('다른 주에 이미 잡은 같은 제안은 막고, 이어서 온 다른 제안은 따로 계산', () => {
     const s = game([solo, four]);
