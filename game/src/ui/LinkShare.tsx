@@ -16,7 +16,7 @@ export function LinkShare({ s, run, share, title }: { s: GameState; run: Run; sh
 
 export function LinkMailPrompt({ s, run }: { s: GameState; run: Run }) {
   return <LinkRecipients run={run} rooms={linkLifeMailRooms(s,R).map(id => ({ id, name: roomName(s,id) }))}
-    kind="mail" label="일 얘기 꺼내기" title="업무 이야기를 꺼낼 대화를 골라 주세요."
+    kind="mail" label="일 얘기 꺼내기" title="대화방을 누르면 바로 업무 이야기를 시작해요."
     action={(state,room)=>startLinkLifeMail(state,R,room)} />;
 }
 
@@ -37,13 +37,14 @@ function LinkRecipients({ run, rooms, kind, label, title, action }: {
     }}>{label}</button>}
     {open && <Sheet label={label} class="lk-life-sheet" onDismiss={close}>
       <header><div><h2>{label}</h2><p>{title}</p></div><button type="button" aria-label="닫기" onClick={close}>×</button></header>
+      {!mail && <p>대화방을 누르면 바로 보내요.</p>}
       <div class="lk-life-recipients" aria-label="받는 대화">
         {rooms.map(({id,name}) => <button key={id} type="button" onClick={() => run(x => {
           if (action(x,id)) {
             setOpen(false);
             setSentRoom(id);
             setNote(mail ? name + ' 대화에서 이야기를 골라 주세요.' : name + ' 대화에 보냈어요.');
-          } else setNote(mail ? '아직 이야기를 꺼낼 수 없어요.' : '보내지 못했어요. 다른 대화를 골라 주세요.');
+          } else setNote(mail ? '아직 이야기를 꺼낼 수 없어요.' : '보내지 못했어요. 다른 대화방을 골라 주세요.');
         })}>{name}</button>)}
       </div>
       {note && <p role="status">{note}</p>}
