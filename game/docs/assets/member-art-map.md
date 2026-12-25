@@ -2,7 +2,7 @@
 
 # 멤버 새 그림 지도 (DEC-253)
 
-스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 292
+스위치: **꺼짐**　·　먼저 켠 화면: home · team · week · story · link　·　반신 4 / 141　·　장면 0 / 289
 
 - 반신: `04-scenario/character-art/next/half/{멤버}-{옷}-{칸}.png` (투명 배경, A0와 같은 크기 · 같은 얼굴 위치)
 - 장면: `04-scenario/character-art/next/scenes/<public 아래 경로 그대로>`
@@ -358,18 +358,15 @@
 | ⬜ | `art/pulse/personal/S51-1.webp` | 표승재 · 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S53-1.webp` | 표승재 · 남도하 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T01-1.webp` | 진태건 | src/ui/pulse/PersonalPulse.tsx 그림 설명 |
-| ⬜ | `art/pulse/personal/T02-1.webp` | 진태건 | src/ui/pulse/PersonalPulse.tsx 그림 설명 |
 | ⬜ | `art/pulse/personal/T04-1.webp` | 진태건 | src/ui/pulse/PersonalPulse.tsx 그림 설명 |
 | ⬜ | `art/pulse/personal/T13-1.webp` | 진태건 · 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T14-1.webp` | 표승재 · 진태건 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/T16-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T17-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T21-1.webp` | 진태건 · 남도하 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T23-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T23-2.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T24-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T24-2.webp` | 진태건 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/T25-1.webp` | 진태건 · 안준희 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T26-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T27-1.webp` | 진태건 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T32-1.webp` | 진태건 | data/personal-pulse.json |
