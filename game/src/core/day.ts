@@ -155,9 +155,6 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   const res = withRng(st, (rng) => resolveOrder(st, order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
   shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
   if(order.noXp)res.event.deltas=res.event.deltas.filter(d=>d.kind!=='xp'); // DEC-236
-  if(order.watch){
-    for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
-  }
   boostOpportunity(st,res,R);
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);

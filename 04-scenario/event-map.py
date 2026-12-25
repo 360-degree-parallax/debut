@@ -165,11 +165,14 @@ offer_acts=wb['offers']['value']['acts']
 blocks={}
 acts=(game/core('week-blocks')).read_text().split('export const ACTS')[1].split('\n];')[0]
 acts=acts.replace('name:MW_TEXT.card.name', "name:'"+read('member-work')['card']['name']+"'")
-for act,name,body in (re.match(r"(\w+)',cat:\d,name:'([^']+)',art:'[^']+',(.*)",x,re.S).groups() for x in re.split(r"\n\s*\{id:'",acts)[1:]):
+for act,name,body in (re.match(r"(\w+)',cat:\d,(?:care:\d,)?name:'([^']+)',art:'[^']+',(.*)",x,re.S).groups() for x in re.split(r"\n\s*\{id:'",acts)[1:]):
     show=re.search(r"show:(.*?),(?:lock|\n|build)",body)
     if not show:continue
     show=show.group(1).strip()
-    if m:=re.fullmatch(r"fromDay\('(\w+)'\)",show):when=day(wb['fromDay']['value'][m.group(1)])+'부터'
+    care=re.fullmatch(r"careShow\('(\w+)'\)",show)
+    if care and act=='mediate':when='중재 제안이 들어왔을 때'
+    elif care:when='일정이 열린 뒤'
+    elif m:=re.fullmatch(r"fromDay\('(\w+)'\)",show):when=day(wb['fromDay']['value'][m.group(1)])+'부터'
     elif show=='workCardShown':when='공백기 · 작업 중인 곡이 있을 때'
     elif show=='()=>false':when='목록에서 숨김'
     elif show=='s=>videoPairs(s).length>0':when='둘이 호흡이 처음 가득 찬 뒤'
@@ -179,6 +182,7 @@ for act,name,body in (re.match(r"(\w+)',cat:\d,name:'([^']+)',art:'[^']+',(.*)",
     jobs=[(a or c,b or d) for a,b,c,d in jobs]
     if act=='studio' and show=='workCardShown':
         jobs=[('prod_session',a['id']) for a in next(t for t in read('tasks')['tasks'] if t['id']=='prod_session')['approaches']]
+    if care:jobs=[re.search(r"\n  "+care.group(1)+r":\{task:'(\w+)',approach:'(\w+)'",(game/core('care')).read_text()).groups()]
     if act in offer_acts:jobs=[(offer_acts[act],'')]
     for task,approach in jobs:
         text='주간 블록 '+name+(f'({approach})' if approach else '')+' · '+when+(' · 들어온 제안으로 열림' if act in offer_acts else '')

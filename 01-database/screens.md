@@ -14,7 +14,7 @@
 | [weekly-planner](../game/docs/plans/user-flow.md#view-weekly-planner) | 주간표 | home | weekly-planner / — | — | 대표 연결 | Today → WeekBlocks |
 | [weekly-blocks](../game/docs/plans/user-flow.md#view-weekly-blocks) | 블록 편성 | weekly-planner | weekly-planner / blocks | weekly-planner / blocks | 일치 | WeekBlocks |
 | [weekly-activity](../game/docs/plans/user-flow.md#view-weekly-activity) | 활동 고르기 | weekly-planner | weekly-planner / activity | weekly-planner / activity | 일치 | WeekBlocks → 활동 선택 |
-| [weekly-grid](../game/docs/plans/user-flow.md#view-weekly-grid) | 칸별 편집 | weekly-planner | weekly-planner / grid | weekly-planner / grid | 일치 | WeekBlocks → 주간 일정 상세 |
+| [weekly-grid](../game/docs/plans/user-flow.md#view-weekly-grid) | 예상 성적표 · 첫날 주간표 | weekly-planner | weekly-planner / grid | weekly-planner / grid | 일치 | WeekBlocks → ☰ · 첫날 WeekOverview |
 | [weekend](../game/docs/plans/user-flow.md#view-weekend) | 주말 일정 | home | weekend / — | — | 대표 연결 | Today → PersonalWeekend |
 | [weekend-room](../game/docs/plans/user-flow.md#view-weekend-room) | 주말 일정 메인 | weekend | weekend / room | weekend / room | 일치 | PersonalWeekend |
 | [weekend-activity](../game/docs/plans/user-flow.md#view-weekend-activity) | 주말 일정 상세 | weekend | weekend / activity | weekend / activity | 일치 | PersonalWeekend → 활동 |
