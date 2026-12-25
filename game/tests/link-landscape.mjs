@@ -56,6 +56,14 @@ try {
     await inside('.lkx-answer-row .lk-chip');
     assert.ok(await page.locator('.lkx-answer-row .lk-chip').evaluateAll(xs=>xs.every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1)));
     await page.evaluate(()=>document.querySelector('[data-probe]')?.remove());
+    // 프로필 카드: 이름 왼쪽에 지금 프로필 사진(DEC-356)
+    await click('[data-lk-open-card]');
+    await inside('.lkp-cap .pfp');
+    const photo=page.locator('.lkp-cap .pfp > img');
+    await photo.evaluate(img=>img.decode());
+    const want=await page.evaluate(id=>JSON.parse(localStorage.getItem('debut-save')).chat.profiles[id].photo,await page.locator('[data-lk-card]').getAttribute('data-lk-card'));
+    if(want)assert.ok((await photo.getAttribute('src')).includes('link-pfp/'+want),'프로필 사진 '+want);
+    await click('.lkc-x');
     await click('.lkx-back');
     // 사진첩: 줄에 걸린 사진, 크게 보기는 원본 비율, 하트 · 멤버 거르기
     await click('[data-lk-album]');

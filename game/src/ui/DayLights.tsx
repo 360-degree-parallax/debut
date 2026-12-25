@@ -17,6 +17,7 @@ import {CORE_SKILLS} from '../core/model';
 import {colorOf} from './WeekBlocks';
 import {Face,Lines,Stage,UI,given,say,type Tag} from './week-lights';
 import type {Preset} from '../core/member-practice';
+import {memoOf} from '../core/pair-practice';
 import {memberRow,skillGain,staminaGain,signed,type Delta} from './week-delta';
 
 export type Pick=(id:string,duo?:DuoPlan,focus?:Record<string,Focus>,opts?:PickOpts)=>string;
@@ -45,7 +46,11 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,preset,want,h
     return {act:at?at.act:view.empty?'':view.act,focus,duo,lesson:jobs.find(j=>j.task==='lesson_ext')?.members[0]};
   },[b,half]);
   const [act,setAct]=useState(()=>{const list=mode===2?TEAM:SOLO;return want&&list.includes(want)?want:list.includes(saved.act)?saved.act:list[0]!});
-  const [plan,setPlan]=useState<DuoPlan|undefined>(()=>preset?.plan??saved.duo??firstPlan??start.duo);
+  const [plan,setPlan]=useState<DuoPlan|undefined>(()=>{
+    // 불러온 짝 말고 다른 짝의 종목은 이미 고른 것을 그대로 둔다
+    const to=preset?.plan,kept=saved.duo;
+    return to&&kept?.split===to.split?{split:to.split,focus:duoSplits(s)[to.split]!.map((p,i)=>p.includes(preset!.who)?to.focus[i]:kept.focus[i]) as [Focus,Focus]}:to??kept??firstPlan??start.duo;
+  });
   const [focus]=useState<Record<string,Focus>>(()=>({...start.focus,...saved.focus,...(preset?.way==='solo'?{[preset.who]:preset.focus}:{})}));
   const [first,setFirst]=useState('');
   const [pupil,setPupil]=useState(saved.lesson);
@@ -99,7 +104,7 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,preset,want,h
           {/* 종목은 그날 아침에 고름(DEC-319). 아침 화면이 없는 첫 주 수요일만 여기서 */}
           {apply?<span class="wl-chips" role="radiogroup" aria-label={given(s,a)+' · '+given(s,c)}>{FOCI.map(f=><button key={f} role="radio" aria-checked={plan!.focus[i]===f}
             onClick={()=>{const next=[...plan!.focus] as [Focus,Focus];next[i]=f;setPlan({split:plan!.split,focus:next});setError('')}}>{FOCUS_LABEL[f]}</button>)}</span>
-            :<small class="wl-chips wl-rec">{FOCUS_LABEL[plan!.focus[i]!]}</small>}
+            :<small class="wl-chips wl-rec">{FOCUS_LABEL[plan!.focus[i]!]}{[a,c].map(x=>memoOf(s,x,plan!.focus[i]!,w)).filter(Boolean).map(t=><i key={t} class="wl-memo" data-memo>{t}</i>)}</small>}
         </section>})}
       {mode===0&&s.members.map(m=><section key={m.id} class="wl-panel wl-one" aria-label={m.name}>
         <p><Face id={m.id}/><b>{m.name.slice(1)}</b></p>

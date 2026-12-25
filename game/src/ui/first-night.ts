@@ -1,5 +1,8 @@
-import { useLayoutEffect, useState } from 'preact/hooks';
-import type { TutView } from '../core/tutscene';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { tutScene, type TutView } from '../core/tutscene';
+
+// 단체방 이름. 8일째에 이어 읽을 때는 장면 제목(chapter)이 주차 이름으로 바뀌므로 원문에서 읽는다.
+const GROUP_ROOM = tutScene('d1.group')!.chapter!;
 
 // 본편 VN과 같은 저장 책갈피를 쓴다. page는 0부터, 화면의 count는 1부터 센다.
 export function nightCount(v: TutView, mark?: { scene: string; page: number }) {
@@ -19,7 +22,7 @@ export function nightFrame(v: TutView, count: number) {
   const pending = messages[count];
   const incoming = !!pending?.who && pending.who !== 'system' && pending.who !== 'manager';
   const registered = shown.some(l => l.who === 'system' && l.text.includes('연락처에 추가'));
-  const title = v.id === 'd1.group' ? v.chapter : registered ? '안준희' : '알 수 없는 번호';
+  const title = v.id === 'd1.group' ? GROUP_ROOM : registered ? '안준희' : '알 수 없는 번호';
   return { shown, title, answer, incoming, pending, last: !pending };
 }
 
@@ -35,23 +38,42 @@ export function firstNightContacts(frame: ReturnType<typeof nightFrame>): string
   return [...received];
 }
 
-// 한 문장씩 드러내되 긴 기다림을 피한다. 연락처 연달아 보내기와 삭제 개그는 짧은 호흡을 쓴다.
+export type Said={who:string;text:string};
+export const spoken=(l:Said)=>!!l.who&&l.who!=='system'&&l.who!=='manager';
+/** 다음 줄이 나올 때까지 기다리는 시간(DEC-354). 앞말을 읽는 시간 + 다음 말을 쓰는 시간. LINK의 모든 대화가 같은 빠르기를 쓴다. */
+export function lineDelay(previous:Said|undefined, next:Said, showTyping=true): number {
+  const read = Math.min(520, (previous?.text.length ?? 0) * 16);
+  if (!next.who || next.who === 'system') return 850 + read; // 지문 · 알림
+  if (next.who === 'manager') return 750 + read;
+  if (!showTyping) return 650 + read;
+  // 연락처를 연달아 보내는 대목과 짧은 대답은 조금 빠르게
+  const brief = next.text.startsWith('연락처 ·') || next.text.length <= 5;
+  return (brief ? 620 : 850) + Math.min(520, next.text.length * 18) + read;
+}
+// 첫 개인톡과 단체톡 초대. 유저 답장과 마지막 버튼은 자동 실행하지 않는다.
 export function firstDmDelay(v: TutView, count: number, showTyping: boolean): number | null {
-  if (v.id !== 'd1.dm') return null;
-  const { pending, incoming, shown } = nightFrame(v, count);
-  if (!pending) return null; // 유저 답장/단체 톡 열기는 자동 실행하지 않는다.
-  const previous = shown.at(-1);
-  const read = Math.min(180, (previous?.text.length ?? 0) * 5);
-  if (!incoming) return pending.who === 'manager' ? 240 + read : 280 + read;
-  if (!showTyping) return 180 + read;
-  const brief = pending.text.startsWith('연락처 ·') || pending.text.length <= 5;
-  return (brief ? 260 : 440) + Math.min(140, pending.text.length * 5) + read;
+  const { pending, shown } = nightFrame(v, count);
+  return pending ? lineDelay(shown.at(-1), pending, showTyping) : null;
+}
+/** 화면이 보이는 동안만 ms 뒤에 한 번 실행한다. ms가 null이면 멈춤. key가 바뀌면 다시 잰다. */
+export function useAuto(ms:number|null, run:()=>void, key:unknown) {
+  useEffect(() => {
+    if (ms === null) return;
+    let timer:number|undefined;
+    const arm = () => {
+      window.clearTimeout(timer);
+      if (!document.hidden) timer=window.setTimeout(run,ms);
+    };
+    arm();
+    document.addEventListener('visibilitychange',arm);
+    return () => {window.clearTimeout(timer);document.removeEventListener('visibilitychange',arm)};
+  }, [key, ms]);
 }
 
 // 첫 주 LINK의 이미 도착한 대화와 이번에 읽을 대화를 분리한다.
 // 진행 위치는 대화 객체에 연결하고, 저장된 선택이나 보상은 변경하지 않는다.
 const readLines = new WeakMap<object,number>();
-export function useLinkLines(owner:object|undefined, lines:string[], initial:number) {
+export function useLinkLines(owner:object|undefined, lines:readonly Said[], initial:number, active=true) {
 
   const [,refresh]=useState(0);
   const count=owner ? readLines.get(owner) ?? initial : lines.length;
@@ -62,20 +84,21 @@ export function useLinkLines(owner:object|undefined, lines:string[], initial:num
     refresh(n=>n+1);
   };
   useLayoutEffect(()=>{if(owner)readLines.set(owner,count)},[owner,count]);
+  useAuto(active&&more ? lineDelay(lines[count-1],lines[count]!) : null, next, count);
   // 금요일은 매니저가 메시지를 읽거나 보내는 버튼을 누른 순간 첫 줄을 표시한다.
   const beginPage=()=>{
     if(owner && !more)readLines.set(owner,count+1);
   };
-  return {count,more,next,beginPage};
+  return {count,more,next,beginPage,incoming:more&&spoken(lines[count]!)};
 }
 
 // 지문도 한 번에 하나씩 보이고, 사진에 딸린 선택지는 마지막 지문 뒤에 연다.
-export function weekendLines(lines:readonly {text:string}[], notes:Map<number,string[]>) {
+export function weekendLines(lines:readonly {from?:string;text:string}[], notes:Map<number,string[]>) {
   const positions:number[]=[];
-  const text:string[]=[];
+  const text:Said[]=[];
   lines.forEach((line,i)=>{
     positions.push(text.length);
-    text.push(line.text,...(notes.get(i)??[]));
+    text.push({who:line.from??'',text:line.text},...(notes.get(i)??[]).map(text=>({who:'',text})));
   });
   return {text,positions};
 }

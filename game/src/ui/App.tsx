@@ -598,7 +598,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <main class="tabbed">
         {talk && <IncidentTalk key={talk.uid} s={s} inc={talk} choose={(i, o) => { setPlace(i.uid); choose(i, o); }} close={endTalk}
           goRoom={chatLocked ? undefined : (room) => goFw({ tab: 'chat', room, focus: null })} />}
-        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => setDesk(id)} /></Keep>}
+        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk && !anyModal} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => setDesk(id)} /></Keep>}
         {(!pulseGate || tab === 'mail' || placeTab === 'pulse') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
