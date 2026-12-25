@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-25 · Claude · 실제 팬사인회 현장 조사 ([RES-106](01-market-research/res-106-fansign-scene.md)) · 현장 순서 · 시간 · 포스트잇 규칙 · 매니저 역할 30줄. 화면은 아직 안 바꿈.
+
 2026-12-25 · Claude · 대표에게 보고 새 모양 ([DEC-293](06-decisions/decision-log.md)) · 손에 든 사진 다섯 장면. 규칙 · 글 · 저장은 그대로. 사진은 새 그림.
 
 2026-12-25 · Claude · `cg-drop-23` · 그림 23장을 빼고 자리를 정리, 고른 새 그림 58장을 넣음([DEC-317](06-decisions/decision-log.md), 2026-12-25 배포). 1인 장면 **56/63**. 뺀 자리는 [다시 기획할 목록](04-scenario/cg-replan-1225.md)과 [백로그 P1-C11](BACKLOG.md)에서 잇는다. 그림이 다 차지 않아 제작 완료 수 · 분모 · 합계는 유지.
