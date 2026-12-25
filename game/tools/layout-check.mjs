@@ -1723,7 +1723,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   for (let i = 0; i < tRooms; i++) {
     await page.locator('.chat-room[data-room^="T"]:not([disabled])').nth(i).click();
     await page.waitForTimeout(120);
-    if (await page.locator('[data-lk-first]:enabled, .chat-opts:not(.chat-first) .chat-opt').count() || i === tRooms - 1) break;
+    if (i === tRooms - 1) break;
+    // 말이 한 줄씩 나오는 중이면 답 줄이 아직 없음 — 끝난 방이 아니면 잠시 기다려 보고 고름(DEC-354)
+    const open = page.locator('[data-lk-first]:enabled, .chat-opts:not(.chat-first) .chat-opt').first();
+    if (await open.count()) break;
+    if (!(await page.getByText('이 방엔 더 답이 오지 않는다').count()) && await open.waitFor({ timeout: 8000 }).then(() => true, () => false)) break;
     await chatBack(page);
   }
   await rec(await page.locator('.chat-log').count() ? '채팅 방' : '채팅 방(안 열림)');
