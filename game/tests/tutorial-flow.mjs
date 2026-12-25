@@ -140,26 +140,17 @@ try {
   await tap('.wb-pick .wb-cta:enabled');
   await game.locator('.wb-overview .wb-cta[data-state=start]:enabled').waitFor();
   await confirmWeek.tap();
-  // DEC-237: 확정하면 태건에게 불이 켜지고 해 화면으로. 확정한 주는 다음 월요일까지 잠겨 요일 카드도 ☰도 없다.
-  const homeStart=game.locator('[data-sun-go]');
-  await homeStart.waitFor();
+  // DEC-319: 확정하면 불이 켜지는 장면 뒤에 오늘 아침이 바로 열린다. 첫 주 추천은 둘이 연습이라 갈 방을 고르는 화면이다.
+  await game.locator('[data-morning="rooms"] [data-visit]').first().waitFor();
   await game.locator('dialog.fw1').waitFor({state:'hidden'});
-  assert.equal((await homeStart.innerText()).trim(),'오늘 일정 시작');
-  await game.locator('[data-home-weekly]').first().tap();
-  await confirmWeek.waitFor();
-  assert.match(await confirmWeek.innerText(),/오늘 일정 시작/);
-  assert.equal(await game.locator('.week-art[data-day]').count(),5);
-  assert.equal(await game.locator('button.week-art[data-day]:enabled').count(),0);
-  assert.equal(await game.getByRole('button',{name:'편성 수정',exact:true}).count(),0);
+  assert.equal(await game.locator('[data-visit]').count(),2);
   const morning=await game.locator('body').evaluate(body=>{
     const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
     const x=saved.state??saved;
     return [x.day,x.phase,!!x.studio?.plan,x.studio?.started===0];
   });
   assert.deepEqual(morning,[0,'morning',true,false]);
-  await confirmWeek.tap();
-  const go=game.locator('.pf-start:visible');
-  if(await go.count())await go.tap();
+  await game.locator('[data-visit="0"]').tap();
   await game.locator('body').evaluate(async body=>{
     const deadline=Date.now()+6000;
     while(Date.now()<deadline){
