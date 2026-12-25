@@ -67,6 +67,7 @@
 .post.mx .mx-days{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
 .post.mx .mx-days>p{margin:0}
 .post.mx .mx-week{flex:var(--n) 1 calc(var(--n)*46px);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.post.mx .mx-prep{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}.post.mx .mx-prep small{flex-basis:100%;font-size:12px}
 .post.mx .mx-week small{grid-column:1/-1;font-size:12px;font-weight:var(--px-w-strong);color:#a99cc4;white-space:nowrap}
 .wrap.app .post.mx .mx-days button{min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:var(--px-btn-sub),#1b1235;color:#f6f1ff;font:var(--px-w-strong) 15px var(--px-ui-font);box-shadow:none}
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx .mx-days button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff}
