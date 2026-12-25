@@ -42,6 +42,8 @@ import { dormNotice } from './dorm-night';
 import { dormRecovery } from './dorm-state';
 import { signpostNight } from './signpost';
 import { pairMonday, pairNight, recordPair } from './pair-practice';
+import { eveNight } from './evening';
+import { recordWeekGoal } from './week-result';
 import { practiceMonday, practiceNight, recordPractice } from './member-practice';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
@@ -269,6 +271,8 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
   pairNight(st, R);
   practiceNight(st); // 화면이 밤을 거치지 않고 넘어간 날
+  eveNight(st, R);
+  recordWeekGoal(st, R); // DEC-338 금요일의 주간 목표 결과
   if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
   runUrgent(st,R,hooks); // DEC-235 일정을 시작하지 않은 날에도 그날 것은 처리
   deliverStory(st,R);

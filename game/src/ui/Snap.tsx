@@ -90,8 +90,10 @@ export function photoMen(p: AlbumPhoto): string[] {
   if (!p.who || p.key.startsWith('t03.')) return [...TEAM];
   return p.with && ['t20.look', 't01.cut', 't02.timer'].includes(p.key) ? [p.who, p.with] : [p.who];
 }
-export function Snap({ p, cls }: { p: AlbumPhoto; cls?: string }) {
-  const ids = photoMen(p), at = ids.length === 1 ? ONE : ids.length === 2 ? TWO : FOUR;
+/** 정사각에 가까운 칸: 가운데 300만 보이므로 넷이 그 안에 붙어 선다 */
+const NEAR: At[] = [139, 213, 287, 361].map((x) => ({ x, head: 96, f: 54 }));
+export function Snap({ p, cls, square }: { p: AlbumPhoto; cls?: string; square?: boolean }) {
+  const ids = photoMen(p), at = ids.length === 1 ? ONE : ids.length === 2 ? TWO : square ? NEAR : FOUR;
   return <svg class={`snap ${cls ?? ''}`} viewBox="0 0 500 300" preserveAspectRatio="xMidYMid slice" data-photo={p.key} aria-hidden="true">
     {p.key === 'first'
       ? <image href={portraitUrl(FIRST)} width="500" height="300" preserveAspectRatio="xMidYMin slice" />

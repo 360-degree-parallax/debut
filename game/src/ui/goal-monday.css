@@ -1,0 +1,138 @@
+/* 월요일 카드 고르기 · 주간 일정(DEC-338 확정 시안 「포스터」). 가로 전용. 자리 · 크기는 goal-monday-layout.ts가 px로 정하고, 여기는 재질과 글만.
+   요일 불빛 화면(.wkd)의 얇은 선 판을 쓰지 않는다 */
+.wrap.app.tab-today:has(.gw)>header.hm-head.ux-head{display:none}
+.wrap.app.tab-today:has(.gw) :is(main.tabbed,.pane-today,.wf2,.home-a){padding:0;margin:0;gap:0;border:0;border-radius:0;max-width:none;width:100%}
+.wrap.app.tab-today:has(.gw) .home-a{height:100%}
+.wrap.app .gw{position:relative;width:100%;height:100%;overflow:hidden;color:#fff;font-family:var(--px-ui-font);word-break:keep-all;background:linear-gradient(95deg,#e79a8c 0,#b46d9e 28%,#7550ae 58%,#43348c)}
+.gw-stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.gw-all{position:absolute;inset:0;z-index:20;container-type:size}
+.wrap.app .gw :is(b,em,i,u){font-style:normal;text-decoration:none;text-shadow:none}
+.wrap.app .gw button{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-family:inherit;min-width:0;min-height:0}
+.wrap.app .gw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* 포스터 */
+.gw-poster>div{position:absolute;inset:0}
+.gw-poster>div:nth-child(2){z-index:2}
+.gw-poster>div:nth-child(3){z-index:3}
+.gw-poster i{position:absolute;left:0;top:0;height:100%;background-size:cover;background-position:50% 30%}
+.gw :is(.gw-poster,.gw-photo) img{position:absolute;max-width:none;-webkit-mask-image:linear-gradient(#000 60%,transparent 96%);mask-image:linear-gradient(#000 60%,transparent 96%)}
+/* 윗줄 */
+.wrap.app .gw .gw-head{position:absolute;z-index:12;left:24px;right:10px;top:6px;height:44px;display:flex;align-items:center;gap:10px;margin:0;padding:0;border:0;background:none;white-space:nowrap;text-shadow:0 1px 6px #1a0f33aa}
+.wrap.app .gw-head>em{font-size:13.5px;font-weight:700}
+.wrap.app .gw .gw-head h2{flex:1;margin:0;padding:0;border:0;background:none;font-size:18px;font-weight:800;line-height:1.2;letter-spacing:-.02em;color:#fff}
+.wrap.app .gw .gw-head h2.gw-hide{position:absolute;left:44px;opacity:0;pointer-events:none}
+.wrap.app .gw-head>p{margin:0;font-size:13.5px;font-weight:700;color:#fff}
+.wrap.app .gw .gw-head button.arc-menu{position:static;flex:none;width:44px;height:44px;display:grid;align-content:center;justify-items:center;gap:5px}
+.wrap.app .gw .gw-head .arc-menu i{width:20px;height:2px;border-radius:0;box-shadow:none}
+.wrap.app .gw .gw-back{flex:none;width:44px;height:44px;margin-left:-14px;display:grid;place-items:center}
+.gw-back svg,.gw-go svg{stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* 수 */
+.wrap.app .gw .gw-nums{display:flex;gap:13px;margin:0;padding:0;font-size:13.5px;font-weight:600;line-height:20px;color:#e4daf5;white-space:nowrap}
+.wrap.app .gw .gw-nums b{font-size:15.5px;font-weight:800;color:var(--fl-mint);font-variant-numeric:tabular-nums}
+.wrap.app .gw .gw-nums.is-more b{font-size:14px}
+.wrap.app .gw .gw-nums .dn b,.wrap.app .gw .dn em{color:#ffddb0}
+.wrap.app .gw .gw-nums.is-eval{color:#fff}
+.wrap.app .gw .gw-head .gw-nums{margin-left:auto;gap:14px;color:#fff}
+.wrap.app .gw .gw-head .gw-nums b{font-size:15px}
+.wrap.app .gw .is-narrow .gw-nums{gap:10px}
+/* 포스터의 글 */
+.gw-text{position:absolute;z-index:8;bottom:16px}
+.wrap.app .gw .gw-text>small{display:block;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--fl-mint)}
+.wrap.app .gw .gw-text>b{display:block;font-size:32px;font-weight:900;line-height:1.2;letter-spacing:-.05em;color:#fff}
+.wrap.app .gw .gw-text>span{display:block;margin:1px 0 9px;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.02em;color:#fff}
+.gw-text .gw-nums+.gw-nums{margin-top:2px}
+.wrap.app .gw .gw-text.is-week>b{font-size:25px}
+.wrap.app .gw .gw-text.is-week>span{margin-bottom:0;font-size:13.5px}
+.wrap.app .gw .gw-text.is-week>span.is-missed{color:#ffddb0}
+/* 카드 재질: 고를 수 있는 목표 · 요일 */
+.wrap.app .gw :is(.gw-tile,.gw-day){position:absolute;z-index:6;display:block;border-radius:9px;text-align:left;filter:drop-shadow(0 6px 14px #07031599)}
+.gw :is(.gw-tile,.gw-day)::after{content:'';position:absolute;inset:0;z-index:12;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff66;pointer-events:none}
+.gw .gw-day.is-peak::after{box-shadow:inset 0 0 0 2px var(--fl-pink)}
+.gw .gw-day.is-on::after{box-shadow:inset 0 0 0 2px var(--fl-mint)}
+.gw-photo{position:absolute;inset:0;overflow:hidden;border-radius:9px;background:#1b1235}
+.gw-photo>i{position:absolute;inset:0;background-size:cover;background-position:50% 30%}
+.gw-photo.is-photo>i{background-repeat:no-repeat;background-position:50% 0}
+.gw-photo>u{position:absolute;inset:0;z-index:8}
+.gw-tile .gw-photo>u{background:linear-gradient(90deg,#120c2400 22%,#1b1040d9 41%,#1b1040f5)}
+.gw-lb{position:absolute;z-index:11;left:10px;right:4px}
+.gw-tile .gw-lb{left:auto;right:6px;bottom:9px;width:159px}
+.gw-tile.is-small .gw-lb{bottom:5px}
+.wrap.app .gw .gw-lb small{display:block;font-size:13.5px;font-weight:700;line-height:17px;color:var(--fl-mint)}
+.wrap.app .gw .gw-lb b{display:block;font-size:16px;font-weight:800;line-height:20px;letter-spacing:-.04em;color:#fff}
+.wrap.app .gw .is-peak .gw-lb b{color:var(--fl-pink)}
+.gw-pairs{display:grid;grid-template-columns:minmax(72px,auto) minmax(0,1fr);gap:0 7px;margin-top:4px}
+.gw-tile.is-small .gw-pairs{margin-top:0}
+.wrap.app .gw :is(.gw-pairs,.gw-col) span{display:block;font-size:13.5px;font-weight:600;line-height:17px;letter-spacing:-.045em;color:#e4daf5;white-space:nowrap}
+.wrap.app .gw :is(.gw-pairs,.gw-col) em{font-weight:800;color:var(--fl-mint);font-variant-numeric:tabular-nums}
+.wrap.app .gw .gw-col span{line-height:16px;letter-spacing:-.03em}
+.wrap.app .gw :is(.gw-pairs,.gw-col) .dn em{color:#ffddb0}
+.wrap.app .gw .is-narrow .gw-day .gw-lb{left:8px;right:2px}
+.wrap.app .gw .is-narrow .gw-day .gw-lb b{font-size:15px}
+.wrap.app .gw .is-narrow .gw-col span{letter-spacing:-.05em}
+/* 요일 */
+.wrap.app .gw .gw-days{margin:0;padding:0;list-style:none}
+.gw-days>li{display:contents}
+.gw-line{position:absolute;left:0;top:0;z-index:4;fill:none;pointer-events:none}
+.wrap.app .gw .gw-when{position:absolute;z-index:7;width:0;display:grid;justify-items:center;font-size:14px;font-weight:800;line-height:14px;color:#fff;white-space:nowrap}
+.wrap.app .gw .gw-when i{width:10px;height:10px;margin-top:3px;border-radius:50%;background:#fff}
+.wrap.app .gw .gw-when.is-first i{box-shadow:0 0 12px 5px #ffd9a8}
+.wrap.app .gw .gw-when.is-peak{color:var(--fl-pink)}
+.wrap.app .gw .gw-when.is-peak i{background:var(--fl-pink);box-shadow:0 0 10px 3px #ffc4f099}
+/* 아랫줄 */
+.gw-foot{position:absolute;z-index:9;right:24px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.gw-foot.is-week{bottom:9px}
+.wrap.app .gw .gw-go{display:flex;align-items:center;gap:9px;height:44px;padding-left:12px;font-size:15px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.wrap.app .gw .gw-go.is-back{color:#e4daf5;font-weight:600}
+.gw-end{display:grid;justify-items:end}
+.wrap.app .gw-end p{margin:0;max-width:190px;font-size:13.5px;font-weight:700;line-height:1.3;text-align:right;color:#ffddb0}
+/* 나눔 막대: 집중해서 키울 멤버 · 요일 바꾸기 */
+.wrap.app .gw .gw-bar>p{margin:0;font-size:13.5px;font-weight:600;line-height:18px;letter-spacing:-.02em;color:#f0e8fb;white-space:nowrap}
+.wrap.app .gw .gw-bar>p em{margin-left:9px;font-weight:800;color:var(--fl-mint)}
+.wrap.app .gw .gw-bar>p em.is-bad{color:#ffddb0}
+.gw-bar>div{position:relative;height:44px;margin-top:7px;border-radius:9px;overflow:hidden;background:#120c2480}
+.gw-bar>div::after{content:'';position:absolute;inset:0;z-index:4;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff52;pointer-events:none}
+.gw-bar svg{position:absolute;inset:0;z-index:3;stroke:#fff;stroke-opacity:.55;pointer-events:none}
+.wrap.app .gw .gw-bar button{position:absolute;top:0;height:44px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px}
+.wrap.app .gw .gw-bar button:focus-visible{outline-offset:-3px}
+.wrap.app .gw .gw-bar button span{font-size:14px;font-weight:700;letter-spacing:-.045em;white-space:nowrap}
+.gw-bar button i{flex:none;width:26px;height:26px;border-radius:50%;background:#2a1c55 center/cover}
+.gw-bar button[aria-pressed=true] i{box-shadow:0 0 0 1.5px var(--fl-mint)}
+.wrap.app .gw .gw-bar button[aria-pressed=true]{background:linear-gradient(100deg,#4d2a9e,#7a48dc)}
+.wrap.app .gw .gw-bar button[aria-pressed=true] span{font-weight:800;color:var(--fl-mint)}
+.gw-bar .is-off>*{opacity:.62}
+@media (prefers-reduced-motion:no-preference){.gw-poster>div:nth-child(2){animation:gw-in .32s ease-out}}
+@keyframes gw-in{from{opacity:0}}
+
+/* 아침 「바꾸기」 */
+.ms-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 12px;margin-top:10px}
+.md-pupils,.md-ways{display:flex;gap:6px;margin-right:auto}
+.wrap.app .arc .ms-foot :is(.md-pupils,.md-ways) button{min-width:46px;min-height:44px;margin:0;padding:2px;display:grid;place-items:center;border:1px solid #8a6bd0a8;border-radius:6px;background:#140c2ae0;box-shadow:none;color:#fff;font-size:15px;font-weight:600}
+.wrap.app .arc .ms-foot .md-ways button{padding:0 12px}
+.wrap.app .arc .ms-foot :is(.md-pupils,.md-ways) button[aria-checked=true]{border-color:var(--fl-mint);background:linear-gradient(90deg,#7a45d8,#4d2c96)}
+.wrap.app .arc .ms-sheet .ms-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wrap.app .arc .ms-sheet button.ms-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;width:100%;min-width:0;height:clamp(150px,44cqh,240px);min-height:150px;margin:0;padding:10px 12px;border:1px solid #5b4a92;border-radius:6px;background:#1b1235;color:#fff;text-align:left;overflow:hidden}
+.wrap.app .arc .ms-sheet button.ms-card[aria-pressed=true]{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint);background:#1b1235}
+.ms-card i{position:absolute;inset:0;background-size:cover;background-position:50% 20%}
+.ms-card i::after{content:'';position:absolute;inset:0;background:linear-gradient(#120c2400 26%,#120c24d9 60%,#120c24)}
+.ms-card>:not(i){position:relative}
+.ms-card small{font-size:13.5px;font-weight:700;color:var(--fl-mint)}
+.ms-card b{font-size:18px;font-weight:800;line-height:1.25;word-break:keep-all}
+.ms-card span{min-height:1.35em;font-size:14px;font-weight:500;line-height:1.35;color:#efe7ff;word-break:keep-all}
+.wrap.app .arc .ms-sheet button.ms-all{display:block;width:auto;min-height:44px;margin:0;padding:0 12px;border-bottom:1px solid #8a6bd0;background:none}
+
+/* 저녁 반응 */
+.wrap.app .df dialog.ev-sheet{width:min(92%,560px)}
+.wrap.app .ev-sheet header b{font-size:18px}
+.wrap.app .ev-sheet header small{margin-left:8px;font-size:14px;font-weight:600;color:#cfc3e6}
+.ev-talk{display:grid;gap:6px;justify-items:start}
+.wrap.app .ev-talk p{margin:0;font-size:16px;line-height:1.45;word-break:keep-all}
+.wrap.app .ev-talk .ev-who{display:flex;align-items:center;gap:8px;font-size:15px}
+.wrap.app .ev-talk .ev-line{max-width:82%;padding:8px 12px;border-radius:6px;background:#2a1d55}
+.wrap.app .ev-talk .ev-line.is-me{justify-self:end;background:#4d2c96}
+.wrap.app .ev-talk .ev-to{justify-self:center;margin-top:4px;font-size:15px;font-weight:700;color:var(--fl-mint)}
+.ev-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.wrap.app .arc dialog.ev-sheet.sun-sheet .ev-picks button{min-height:48px;width:100%;padding:0 10px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:700}
+
+/* 창 안의 흰 구역 재질(.wrap.app section)을 쓰지 않음 */
+.wrap.app .arc .ms-sheet .ms-list,.wrap.app .ev-sheet :is(.ev-talk,.ev-picks){padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.wrap.app .ev-sheet .ev-talk p,.wrap.app .ev-sheet .ev-talk b{color:#fff;text-shadow:none}
+.wrap.app .ev-sheet .ev-talk .ev-to{color:var(--fl-mint)}

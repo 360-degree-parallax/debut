@@ -264,11 +264,11 @@ try{
    assert.ok(rowBounds.every(b=>b.row<=b.panel+2),'all four member rows fit '+JSON.stringify(rowBounds));
    await page.getByRole('button',{name:'편성으로',exact:true}).click();
    await page.locator('.wkd.wb-overview:visible .wkd-go[data-state=start]:enabled').click();
-   // DEC-197 · 319: 확인 창(.pf42) 없이 오늘 아침(세부 고르기)이 열리고, 「하루 시작」이나 방을 누르면 그날이 돈다
+   // DEC-197 · 319: 확인 창(.pf42) 없이 오늘 아침(세부 고르기)이 열리고, 「하루 시작」을 누르면 그날이 돈다
    const morning=page.locator('[data-morning]'),started=page.locator('.df.df-running,.df.df-day');
    await morning.waitFor();
-   const open=morning.locator('[data-visit="0"],[data-morning-start]').first();
-   await reachable(morning.locator('[data-visit],[data-morning-start]'),tag+' morning start');
+   const open=morning.locator('[data-morning-start]');
+   await reachable(morning.locator('[data-card],[data-morning-start]'),tag+' morning start');
    await open.click();
    await started.first().waitFor();
    assert.equal(await page.locator('.pf42').count(),0,tag+' no preflight in daily week');

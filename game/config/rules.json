@@ -3875,6 +3875,13 @@
     "roadPhotos": {"value": 5, "status": "가안", "source": "DEC-222 시안 QB2 — 길 위 사진은 오늘까지 다섯 장"}
   },
   "fridayBye": {"_about": "DEC-226 금요일 퇴근길(2주차부터 하루씩 넘기는 주). 고르는 규칙은 src/core/friday-bye.ts, 글은 data/friday-bye.json.", "stayEvery": {"value": 3, "status": "가안", "source": "DEC-226 — 남는 장면은 3주에 한 번쯤, 멤버는 돌아가며"}, "rel": {"value": 2, "status": "가안", "source": "DEC-226 — 남는 장면에서 고른 답의 호감도 또는 신뢰도. LINK 답장 하나(talk.pointsPerChoice)와 같은 크기"}, "recentWeeks": {"value": 4, "status": "가안", "source": "DEC-226 — 최근 4주에 나온 인사는 다시 고르지 않음"}},
+  "morningCard": {
+    "_about": "아침 포토카드(DEC-338). 고른 카드 = 매니저가 가는 곳. 엔진은 src/core/morning-card.ts, 이름 · 말풍선은 data/morning-card.json.",
+    "cards": { "value": 3, "status": "확정", "source": "2026-12-25 사용자 — 「방식은 3개로」" },
+    "by": { "value": 1, "status": "가안", "source": "DEC-338 — 혼자 하는 연습에 찾아갔을 때 오르는 신뢰도 · 호감도(둘이 같은 양). 신뢰도는 높을수록 덜 오르는 규칙(DEC-159)을 그대로 지남" },
+    "sync": { "value": 1, "status": "가안", "source": "DEC-338 — 두 사람에게 찾아갔을 때 오르는 호흡 칸. 마지막 한 칸은 둘이 연습으로만 참" },
+    "perWeek": { "value": 2, "status": "가안", "source": "DEC-338 — 한 사람에게서 일주일(월~금)에 오르는 횟수. 짝은 두 사람 모두에게 한 번씩 셈" }
+  },
   "memberPractice": {
     "_about": "멤버가 고른 연습(T1 · 09-handoff/work-and-team/T1-growth.md). 엔진은 src/core/member-practice.ts, 글은 data/member-practice.json.",
     "fromDay": { "value": 28, "status": "가안", "source": "T1 인계 — 첫 4주에는 새 제안을 넣지 않음. 5주차 월요일(내부 day 28)부터" },
@@ -3887,6 +3894,7 @@
   },
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
+    "report": { "value": { "trust": 1 }, "status": "가안", "source": "DEC-338 — 「사무실에 남기」를 없애고, 금요일 주간 결과를 보면 보고서를 낸 것으로 친다. 신임 1(2026-12-25 밸런스, 05-validation/week-balance-1225): 3이면 누구나 매주 받아 1년 8판에서 DAY 112 신임 중앙 100(개편 전 53). 1이면 75, 잔고 · 상은 같음. 보고서 작성(tasks.json co_report) 성공 값 3은 그대로" },
     "goalPick": { "value": ["song", "practice", "vocal", "dance", "rap", "joint", "rehearsal", "concept"], "status": "가안", "source": "DEC-210 — 주초에 골라 두는 추천 목표(앞부터). 체력이 낮은 멤버가 있으면 회복이 먼저" },
     "recommend": { "value": ["duo", "practice", "letter", "joint", "duo"], "status": "가안", "source": "DEC-210 — 「추천으로 채우기」가 월~금에 넣는 기본 순서. 체력이 낮은 멤버가 있으면 그날은 숙소 휴식" },
     "goalBlocks": {

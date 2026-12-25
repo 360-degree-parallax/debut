@@ -8,6 +8,7 @@ import { seenByDay } from '../../core/replay';
 import { tutScene, tutView } from '../../core/tutscene';
 import type { GameState } from '../../core/model';
 import { R } from '../../game';
+import { points } from '../../core/points';
 import { art, at, fs, Txt } from '../act/kit';
 import { standArt } from '../new-art';
 import { vnBust } from '../vn-art';
@@ -117,7 +118,7 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
 function GoalHead({ s }: { s: GameState }) {
   const g = todayGoal(s, R);
   const gauge = (label: string, v: number, need: number, kind: string) => <div class={'dk-gauge ' + kind}>
-    <p><span>{label}</span><b>{Math.round(v * 10) / 10} / {need}</b></p>
+    <p><span>{label}</span><b>{(kind === 'skill' ? [v, need].map((x) => points(x, R).toLocaleString('ko-KR')) : [Math.round(v * 10) / 10, need]).join(' / ')}</b></p>
     <i role="progressbar" aria-label={label} aria-valuenow={v} aria-valuemax={need} style={{ '--v': Math.max(0, Math.min(1, v / need)) * 100 + '%' } as never} />
   </div>;
   return <div class="dk-goalhead">

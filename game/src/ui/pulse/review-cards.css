@@ -1,5 +1,6 @@
 /* DEC-199 카드 검수 · 결과 화면(시안 PD, 993×459). --k = 시안 1px. */
 .wrap.app .wr.wr.rc { position:relative; display:block; width:100%; height:100%; min-height:0; margin:0; padding:0; overflow:hidden; color:#fff; font-family:var(--font-ko); word-break:keep-all; touch-action:manipulation; border:0; border-radius:0; background:var(--fl-scrim), var(--pu-art, none) center/cover var(--fl-night); }
+.wrap.app.tab-today .wr.wr.rc { position:fixed; inset:0; z-index:120; height:auto; }
 .wrap.app .wr.rc button { font-family:inherit; box-shadow:none; }
 .rc-sr { position:absolute !important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .wrap.app .wr.rc .rc-top { position:absolute; left:calc(var(--k) * 14); right:calc(var(--k) * 14); top:2px; display:flex; justify-content:space-between; z-index:3; }

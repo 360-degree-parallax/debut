@@ -44,5 +44,6 @@ export function endDayItems(s:GameState,reviewRequired:boolean):EndDayItem[]{
     out.push({kind:'incident',key:i.uid,title:(incidentDef(i.id)?.title??'답변 요청')+(who?' · '+who:''),
       note:who?'그대로 두면 멤버가 알아서 정해요':'그대로 두면 알아서 정해져요'});
   }
-  return out;
+  // 꼭 해야 하루를 마칠 수 있는 것이 맨 위
+  return out.sort((a,b)=>+!!b.must-+!!a.must);
 }

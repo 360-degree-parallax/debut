@@ -1,3 +1,4 @@
+import { eveMorning } from './core/evening';
 import { finishPersonalDay } from './core/week-plan';
 import { withRelDelta } from './core/rel-delta';
 import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy, settleRoom, drillSaturday } from './core/weekend-room';
@@ -471,6 +472,7 @@ export const act = logged({
     endDayWithBriefing(st);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
     handMorning(st); beginCameraDay(st,R); chatPulse(st, R);
+    eveMorning(st, R, F); // DEC-338 어젯밤 답이 바꾼 오늘 일정(오늘 손패가 정해진 뒤)
     // 데뷔 평가 통과 → 1일 아침 역할 회의 → 2일 아침 단톡 그룹명 투표(DEC-091 · DEC-095, con-05-debut-album §1-1)
     if (groupVoteDue(st) && rolesDoneBefore(st)) openGroupVote(st, R);
     teamMorning(st); // 역할 회의 · 콘셉트 회의(DEC-095)

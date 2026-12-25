@@ -1,5 +1,7 @@
 // DEC-226 금요일 퇴근길: 무엇을 보일지 고르는 규칙과 저장 상태. 화면 · 브라우저 API를 쓰지 않는다. 난수를 쓰지 않는다(주 · 사람 해시).
 // 대사는 그 주에 실제로 남은 기록(업무 영수증 · 실력 변화 · 체력)에 맞는 것만 고른다. 숨김 값은 읽지 않는다.
+import { weekResult } from './week-result';
+import { THEME_TEXT } from './week-theme';
 import data from '../../data/friday-bye.json';
 import handJson from '../../data/hand.json';
 import { SKILLS, type GameState, type SkillId } from './model';
@@ -218,11 +220,13 @@ export function weekSummary(s: GameState, R: Rules) {
   const flow = s.dayFlow?.week === weekOf(s.day) ? s.dayFlow : undefined;
   const g = flow && gainsSince(s, R, flow.start);
   const w = s.studio;
-  const evidence = w && missionEvidence(w);
+  const evidence = w && missionEvidence(w), r = weekResult(s);
   return {
     skill: g ? points(evalAverage(s, R), R) - points(evalAverage(s, R) - g.skill, R) : 0,
     popularity: Math.round((g?.popularity ?? 0) * 10) / 10,
-    mission: evidence ? missionName(w!) + '　' + evidence : '',
+    /** 카드로 고른 주(DEC-338): 달성 · 부분 진행 · 미진행과 다음 기회 */
+    result: r && { title: r.title + '　' + r.label, line: [r.line, r.state === 'done' ? '' : THEME_TEXT.nextTime].filter(Boolean).join(' · ') },
+    mission: r ? '' : evidence ? missionName(w!) + '　' + evidence : '',
   };
 }
 

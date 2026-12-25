@@ -21,8 +21,8 @@ import {bundle,dayJobs,jobName} from '../core/week-grid';
 import {assignmentAt} from '../core/personal-settlement';
 import {isCare} from '../core/care';
 import {PxFace} from './pixel';
-import {DeskStay,canStay} from './DeskStay';
 import {previewWeek,evalAverage} from '../core/week-preview';
+import {withLead} from '../core/week-lead';
 import {forecast} from '../core/week-forecast';
 import {todayGoal,memberChips,evalClock} from '../core/today';
 import {points} from '../core/points';
@@ -123,7 +123,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
   const fillable=views.some(v=>open(v)&&v.empty>0);
   const fill=()=>{const r=recommendWeek(s,w,R,F);setError(r.error);if(r.filled){setPlaced(-2);put(r.next)}};
-  const preview=previewWeek(s,w,R,F);
+  const preview=previewWeek(s,w.lead?withLead(s,w,w.lead):w,R,F);
   const goal=todayGoal(s,R);
   const clock=evalClock(s,R,goal);
   const showSkill=goal.target!=null&&!goal.done;
@@ -139,7 +139,6 @@ export function WeekBlocks(p:WeekBlocksProps){
   const spare=(b:number)=>locked&&(BLOCKS[b]!.days as readonly number[]).join()==='4'&&s.day%7<4&&blockView(s,w,R,b).empty>0;
   const alert=locked?'':error||p.blocked;
 
-  const desk=locked&&!!p.run&&canStay(s);
   const nextPick=next>=0&&!p.blocked;
   // 고르기 전에 알 것: 오늘 가장 앞의 빈 날에 호흡이 가득 차는 짝
   const look=next>=0?next:0,pairsNow=duoSplits(s).flat();
@@ -239,12 +238,11 @@ export function WeekBlocks(p:WeekBlocksProps){
         </div>;
       })}
     </div>
-      <div class={'wkv-side'+(desk?' has-desk':'')}>
+      <div class="wkv-side">
         <p>{note.map(t=><span key={t}>{t}</span>)}</p>
         {goalName&&(missionOpen&&p.run
           ?<button class={'wkv-mission'+(note.length?' is-after':'')} onClick={editMission}><small>{UI.mission}</small><b>{goalName} ›</b></button>
           :<p class={'wkv-mission'+(note.length?' is-after':'')}><small>{UI.mission}</small><b>{goalName}</b></p>)}
-        {desk&&<DeskStay s={s} run={p.run!}/>}
         {locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(nextPick
           ?<button class="wb-cta wkd-go" data-state="pick" onClick={()=>openBlock(next)}>{say(UI.pickDay,{날:BLOCKS[next]!.label})}</button>
           :<button class="wb-cta wkd-go" data-state="start" disabled={!!p.blocked||next>=0} title={p.blocked} onClick={p.confirm}>{p.confirmLabel}</button>)}

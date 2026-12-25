@@ -111,7 +111,7 @@
 .wrap.app .mtabs button:disabled {position:relative}
 .wrap.app .mtabs button:disabled .tutorial-lock {
   position:absolute;bottom:1px;left:50%;transform:translateX(-50%);margin:0;
-  color:var(--fl-plum-2);font-size:9px;line-height:10px;letter-spacing:-.02em;
+  color:var(--fl-plum-2);font-size:13.4px;line-height:14px;white-space:nowrap;letter-spacing:-.02em;
 }
 
 .wrap.app .hm-hero.hm-camera {height:auto;gap:6px;background:linear-gradient(130deg,#34251f,#19181d);line-height:1.45;word-break:keep-all}
