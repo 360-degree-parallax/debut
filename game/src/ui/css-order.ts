@@ -11,6 +11,7 @@ import './roster-pixel.css';
 import './num.css';
 import './activity.css';
 import './act/act.css';
+import './act/award.css';
 import './milestones.css';
 import './chat.css';
 import './link.css';

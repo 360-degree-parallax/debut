@@ -28,11 +28,11 @@ dialog.ms-stage[open] {display:grid;grid-template-columns:55% 45%}
 .ms-stage .ms-x {position:absolute;top:1.5%;right:1%;width:clamp(44px,6vh,54px);height:clamp(44px,6vh,54px);border-radius:50%;font-size:24px;background:#100c224d;z-index:2}
 .ms-stage button:focus-visible {outline:2px solid white;outline-offset:2px}
 .ms-again {margin:.4em auto;display:block}
-.ms-photo,.ms-bow {position:relative;overflow:hidden}
-.ms-photo>img,.ms-bow>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none;border-radius:0}
+.ms-photo {position:relative;overflow:hidden}
+.ms-photo>img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-height:none;border-radius:0}
 .ms-photo>img {opacity:0;transition:opacity .22s}
 .ms-photo>img.is-on {opacity:1;z-index:1}
-.ms-photo::after,.ms-bow::after {content:'';position:absolute;inset:0;background:linear-gradient(transparent 57%,#120e20ec);z-index:1}
+.ms-photo::after {content:'';position:absolute;inset:0;background:linear-gradient(transparent 57%,#120e20ec);z-index:1}
 .ms-photo>div {position:absolute;bottom:9%;left:7%;z-index:2}
 .ms-photo small,.ms-pay small {font-size:max(10px,20 * var(--u));letter-spacing:.12em;font-weight:700;color:#9af5df}
 .ms-photo strong {display:flex;align-items:center;gap:.35em;font-size:calc(61 * var(--u));margin-top:.25em}
@@ -48,31 +48,15 @@ dialog.ms-stage[open] {display:grid;grid-template-columns:55% 45%}
 .ms-people [aria-pressed=true] img {outline:max(2px,4 * var(--u)) solid var(--tone);opacity:1}
 .ms-link {margin-top:min(6%,4vh);font-size:max(11px,23 * var(--u));color:#d9c2ff;font-weight:700;animation:ms-up .42s both}
 .ms-link p {margin:.55em 0 0;white-space:pre-line;padding:min(4%,2.4vh) 5%;background:#ede9ff;border-radius:.8em;color:#201930;font-size:max(13px,29 * var(--u));line-height:1.45;word-break:keep-all}
-.ms-stage:has(.ms-bow) {background:radial-gradient(circle at 78% 26%,#b8843f50,transparent 30%),linear-gradient(#13101d,#2d1a35,#110d1f)}
-.ms-bow {animation:ms-in .88s .32s both}
-.ms-bow::after {background:linear-gradient(90deg,transparent 88%,#241629),linear-gradient(#1a0f2688,transparent 30%,transparent 70%,#140f22b0)}
-.ms-honour {display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:4%;padding-bottom:2%}
-.ms-v {width:calc(346 * var(--u));filter:drop-shadow(0 0 14px #e5994645);animation:ms-scale .85s both}
-.ms-star {transform-origin:6px -71px;animation:ms-beat 1.52s infinite}
-.ms-honour div {animation:ms-up .56s .75s both;max-width:94%;color:#ffde9f}
-.ms-honour span {font-size:calc(29 * var(--u));letter-spacing:.18em;font-weight:700}
-.ms-honour strong {display:block;color:#fff6dd;font-size:calc(84 * var(--u));margin:.38em 0 .25em}
-.ms-honour strong::after {content:'✦';display:block;font-size:.22em;color:#ffde9f;margin:1.25em auto 0;width:18em;background:linear-gradient(#efd39c88,#efd39c88) center / 100% 1px no-repeat}
-.ms-honour b {display:block;color:white;font-size:calc(47 * var(--u));overflow-wrap:anywhere}
-.ms-dust {position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(black,transparent 34%,transparent 78%,black)}
-.ms-dust i {position:absolute;width:.48vw;height:.24vw;background:#ffe4a1;animation:ms-fall 6s linear infinite}
 @keyframes ms-toast {0%,100%{transform:translate(-50%,-180%);opacity:0}15%,92%{transform:translate(-50%,0);opacity:1}}
 @keyframes ms-beat {50%{transform:scale(1.15)}}
 @keyframes ms-spark {from{opacity:0}20%{opacity:1}to{transform:translateY(-150%) scale(0);opacity:0}}
 @keyframes ms-up {from{opacity:0;transform:translateY(2.5vh)}}
 @keyframes ms-in {from{opacity:0}}
-@keyframes ms-scale {from{transform:scale(0)}}
-@keyframes ms-fall {to{transform:translateY(105vh) rotate(700deg)}}
 .ms-still,.ms-still *,.ms-still::before,.ms-still::after {animation:none!important;transition:none!important}
 
 .ms-link.ms-dm p {font-size:max(12px,25 * var(--u));line-height:1.32}
 @media (max-aspect-ratio: 5/3) {
-  .ms-bow img {object-fit:contain}
   .ms-pay {justify-content:center}
 }
 @media (min-aspect-ratio: 5/2) {
