@@ -7,7 +7,8 @@ import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
 import {WeekendRoom} from './WeekendRoom';
 import {roomDay,busyNight} from '../core/weekend-room';
-import {DayScreen,DayRunning,CheckInCard,checkInReaction} from './DayFlow';
+import {DayScreen,CheckInCard,checkInReaction} from './DayFlow';
+import { RunHead } from './SunHome';
 import { ArcHome, ArcRunning } from './DayArc';
 import { companyDay } from './day-arc-view';
 import {dailyWeek} from '../core/day-flow';
@@ -55,6 +56,7 @@ import './dayhand.css';
 import { Num, money } from './num';
 import { play } from './sfx';
 import { gateDay } from './PurchaseGate';
+import { ARC_TEXT } from './day-arc-view';
 import { CardBoard, type CardRow } from './CardBoard';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -180,7 +182,7 @@ function TodoRows({ rows }: { rows?: TodoRow[] }) {
 }
 
 /** ② 업무 카드 판(DEC-120): 거르기 칩 + 2×2 카드 판(CardBoard). 숫자 키 1~9 = 지금 보이는 카드 순서대로 고르기. */
-function PickCards({ s, rows, sel, setSel, filter, setFilter, am, run }: { s: GameState; rows: CardRow[]; sel: string | null; setSel: (uid: string) => void; filter: string; setFilter: (f: string) => void; am: { task: string; approach: string | null } | null; run: Run }) {
+function PickCards({ s, rows, sel, setSel, filter, setFilter, am, run, slot }: { s: GameState; rows: CardRow[]; sel: string | null; setSel: (uid: string) => void; filter: string; setFilter: (f: string) => void; am: { task: string; approach: string | null } | null; run: Run; slot: SlotId }) {
   const cats = [...new Map(rows.map((r) => [r.catId, r.cat])).entries()];
   const shown = filter === 'all' ? rows : rows.filter((r) => r.catId === filter);
   useEffect(() => {
@@ -202,7 +204,7 @@ function PickCards({ s, rows, sel, setSel, filter, setFilter, am, run }: { s: Ga
           ))}
         </ul>
       )}
-      <CardBoard s={s} rows={shown} sel={sel} setSel={setSel} filterKey={filter} am={am} run={run} />
+      <CardBoard s={s} rows={shown} sel={sel} setSel={setSel} filterKey={filter} am={am} run={run} slot={slot} />
     </>
   );
 }
@@ -513,7 +515,13 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     setCatF('all');
     setTarget(p.slot);
   };
-  const placeSel = (slot: SlotId, uid: string) => { play('select'); run((x) => act.hand.place(x, slot, uid)); setTarget(null); setPickUid(null); if (apprOpen) setSub({ slot, step: 'approach' }); };
+  const placeSel = (slot: SlotId, uid: string) => {
+    play('select');
+    const prog = uid.startsWith('prog:') ? uid.slice(5) : null;
+    run((x) => (prog ? act.hand.program(x, slot, prog) : act.hand.place(x, slot, uid)));
+    setTarget(null); setPickUid(null);
+    if (prog ? prog === 'rest' : apprOpen) setSub({ slot, step: 'approach' });
+  };
 
   const guide = planning ? guideToday(s) : [];
   const handPlan = !!(planning && h);
@@ -561,15 +569,25 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
       </div>
     );
   } else if (cardView && cur) {
-    const shownRows = catF === 'all' ? pickRows : pickRows.filter((r) => r.catId === catF);
+    // DEC-308: 연습 맡기기 · 쉬게 하기도 같은 모양으로 한 목록에(직접 일정 잡기의 대상 없는 두 줄)
+    const basics: CardRow[] = programsFor(s, R, cur).filter((d) => d.ok && (d.task === PRACTICE_TASK || d.task === 'rest_dorm')).map((d) => {
+      const approach = defaultApproach(s, d.task, d.approach, R) ?? d.approach;
+      const pv = previewOrder(s, { task: d.task, approach, members: [] }, R, cur);
+      const ids = whoIds(s, d.task, []);
+      return { uid: `prog:${d.id}`, kind: 'program', task: d.task, approach, members: [], pv, cat: CAT_NAME[d.cat], catId: d.cat, origin: '', left: '', title: d.name,
+        ids, who: whoText(s, ids), chance: null, line: valueLine(pv, R, H.line), chips: chipFx(pv), reason: HAND_DATA.programNote[d.id], fx: taskHint(s, d.task, approach, [], R), note: null };
+    });
+    const allRows = [...pickRows, ...basics];
+    const shownRows = catF === 'all' ? allRows : allRows.filter((r) => r.catId === catF);
     const sel = shownRows.find((r) => r.uid === pickUid)?.uid ?? shownRows[0]?.uid ?? null;
     const amO = cur === 'pm' && h?.slots.am ? slotOrder(s, 'am', R) : null; // 오전이 정해졌으면 오후 카드에 조합 배지
     const amRef = amO ? { task: amO.task, approach: amO.approach } : null;
     body = (
       <div class="wf-cards" data-auto-pick={sel && sel !== pickUid ? "yes" : "no"}>
-        <PickHead title={fmt(H.pickHead, { 칸: SLOT_NAME[cur] })} back={H.back} onBack={() => setTarget(null)} />
+        <PickHead title={fmt(ARC_TEXT.choose, { 칸: SLOT_NAME[cur] })} back={H.back} onBack={() => setTarget(null)} />
         <div class="wf-pad">
-          {pickRows.length > 0 ? <PickCards s={s} rows={pickRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} am={amRef} run={run} /> : <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
+          {!pickRows.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
+          {allRows.length > 0 && <PickCards s={s} rows={allRows} sel={sel} setSel={setPickUid} filter={catF} setFilter={setCatF} am={amRef} run={run} slot={cur} />}
           <Choices list={extras} keys={false} numbered={false} />
         </div>
         <MainBar label={fmt(H.putIn, { 칸: SLOT_NAME[cur] })} disabled={!sel} onClick={() => sel && placeSel(cur!, sel)} />
@@ -583,7 +601,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body = <WeekendRoom s={s} run={run} openRoom={home.goRoom}/>;
   } else if (s.phase === 'night' && dailyWeek(s)) {
     // DEC-197: 확정한 주는 하루 한 장면. 「○요일로」를 눌러야 날짜가 넘어감
-    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem}/>;
+    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{
@@ -617,14 +635,14 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     const studio = s.studio?.started===s.day;
     const skip = studio?undefined:{ label: H.skip!, on: () => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x,beforeReply(x,Math.max(1, rr.endsAt - x.minute))); }); } };
     const toRoom = (room: string) => room&&goRoom?goRoom(room):goChat();
-    body = companyDay(s) // DEC-228: 회사 일정이 있는 날은 해가 지나가는 화면
-      ? <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
-          checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
-          studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>
-      : <DayRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}/>;
+    // DEC-228 · 272: 회사 일정이 있든 없든 같은 해가 지나가는 화면. 윗줄만 다름
+    body = <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
+      head={<RunHead s={s}/>}
+      checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
+      studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>;
   } else if (s.phase === 'night') {
     // DEC-213: 「오늘의 정산」은 없음. 첫 주 밤도 하루 화면
-    body = <DayScreen s={s} run={run} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
+    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()} after={<><NightSound s={s} />{after}</>}
       guide={linkPrompt(s)?<FixedNight s={s} run={run} goRoom={goRoom} mode="link"/>:undefined}/>;
   } else {
     body = <div class="wf-pad scene-text">{planning ? lines.map((l, i) => <p key={i}>{l}</p>) : null}</div>;

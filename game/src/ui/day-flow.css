@@ -66,8 +66,8 @@
 .df-story .df-gains{display:flex;flex-wrap:wrap;gap:0 1.6cqw;font-size:clamp(11px,1.5cqw,14px)}
 .wrap.app .df .df-toast{position:absolute;z-index:5;left:50%;top:1cqh;transform:translateX(-50%);width:min(56cqw,460px);min-height:54px;display:flex;align-items:center;gap:10px;padding:7px 14px;
   text-align:left;border-radius:18px;border:2px solid var(--c);background:#1d1233f5;animation:df-drop .26s ease-out}
-.df-toast span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:clamp(12px,1.6cqw,15px);white-space:nowrap;overflow:hidden}
-.df-toast span b{color:var(--c);font-size:.85em}
+.df-toast>span:not(.fcrop,.pfp){flex:1;min-width:0;display:flex;flex-direction:column;font-size:clamp(12px,1.6cqw,15px);white-space:nowrap;overflow:hidden}
+.df-toast>span b{color:var(--c);font-size:.85em}
 .df-toast time{font-size:11px;opacity:.7}
 @keyframes df-drop{from{transform:translate(-50%,-120%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.wrap.app .df .df-toast{animation:none}}

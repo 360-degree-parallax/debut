@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { bayer, dotTile } from '../src/ui/pixel';
-import { pxCut, pxRoad, ay } from '../src/ui/day-arc-view';
+import { cutPath, roadPath, ay } from '../src/ui/day-arc-view';
 
 describe('HOME · TEAM 픽셀 재질', () => {
-  it('길은 2칸 네모로만 그린다', () => {
-    const d = pxRoad(0, 40, 4);
-    expect(d.match(/M\d+ -?\d+h2v4h-2z/g)).toHaveLength(20);
-    expect(pxRoad(0, 48, 4, [4, 8]).match(/M/g)).toHaveLength(8);
-    expect(pxCut(560, 96).startsWith(`M560 ${Math.round(ay(560) / 2) * 2}`)).toBe(true);
+  it('해 길 · 칸 선은 매끈한 선 하나', () => {
+    const [x0, y0, cx, cy, x1, y1] = roadPath(100, 500).match(/-?[\d.]+/g)!.map(Number) as [number, number, number, number, number, number];
+    expect([x0, x1]).toEqual([100, 500]);
+    expect(y0).toBeCloseTo(ay(100), 1); expect(y1).toBeCloseTo(ay(500), 1);
+    expect(.25 * y0 + .5 * cy + .25 * y1).toBeCloseTo(ay(cx), 1); // 가운데도 길 위
+    expect(roadPath(500, 500)).toBe('');
+    expect(cutPath(560, 96)).toBe(`M560 ${+ay(560).toFixed(2)}L464 459`);
     expect(dotTile(4, 4, '#000', () => bayer(0, 0) + 1)).toContain('svg');
   });
   it('화면이 부르는 그림이 public에 있다', async () => {

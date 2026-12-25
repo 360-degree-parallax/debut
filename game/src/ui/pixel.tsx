@@ -58,7 +58,7 @@ export const vnVoice = (line?: { who?: string; name?: string; inner?: boolean })
 /** SD 얼굴 4인(사용자 확정 도장). 그 밖의 멤버는 그림 얼굴을 같은 칸에 담음 */
 const PX_FACES = ['T01', 'T02', 'T03', 'T20'];
 /** 칸 바탕: [밝은 쪽, 짙은 쪽]. 태건 칸은 어디서나 녹색 */
-const TILES: Record<string, [string, string]> = { T01: ['#5a3bb5', '#33207a'], T02: ['#3fae63', '#14472c'], T03: ['#4c8df0', '#2550a8'], T20: ['#f5a524', '#a8620f'] };
+export const TILES: Record<string, [string, string]> = { T01: ['#5a3bb5', '#33207a'], T02: ['#3fae63', '#14472c'], T03: ['#4c8df0', '#2550a8'], T20: ['#f5a524', '#a8620f'] };
 const tileDots = new Map<string, string>();
 const tileArt = (dark: string) => tileDots.get(dark) ?? tileDots.set(dark, dotTile(24, 24, dark, (_, y) => (y / 24) * 1.1 - .1)).get(dark)!;
 
