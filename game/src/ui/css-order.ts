@@ -161,4 +161,5 @@ import './week-px.css';
 import './day-px.css';
 import './pulse/pulse-px.css';
 import './month-px.css';
+import './report-wall.css';
 import './px-btn.css';

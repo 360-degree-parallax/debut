@@ -8,10 +8,9 @@
       "title": "1 아니면 2",
       "caption": "1 아니면 2\n저는 2요",
       "alt": "사진 2장 · 거의 같은 표정. 두 번째만 입꼬리가 살짝 올라가 있다.",
-      "preview": "art/pulse/S02-1.webp",
-      "original": "art/pulse/S02-1.webp",
+      "preview": "art/pulse/S02-2.webp",
+      "original": "art/pulse/S02-2.webp",
       "frames": [
-        "art/pulse/S02-1.webp",
         "art/pulse/S02-2.webp"
       ],
       "paid": false
