@@ -102,4 +102,6 @@
 /* 빈 벽(DEC-233): 머리 줄 아래 전체를 미리 보기로 */
 .wrap.app .rw>.ep-in {position:absolute;inset:0}
 .wrap.app .rw>.ep-in .ep-tag {top:auto}
+/* 낮은 가로폰: 동그란 기호가 위 탭 글자와 겹쳐서 뺌 */
+@media (max-height:339px) {.wrap.app .rw>.ep-in .ep-icon {display:none}}
 .rw-art.rw-paper .rw-keep {margin:auto 0;font-size:16px;line-height:1.7;word-break:keep-all}
