@@ -81,7 +81,7 @@
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.them.head .bub .txt::before{content:'';position:absolute;right:100%;top:8px;width:8px;height:10px;background:#43338a;clip-path:polygon(100% 0,100% 100%,0 0)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.me.head .bub .txt::after{content:'';position:absolute;left:100%;top:8px;width:8px;height:10px;background:#7a56d8;clip-path:polygon(0 0,100% 0,0 100%)}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.me{margin-right:8px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.brow>.t,.bub .t,.b-meta){font:var(--px-w-text) 13px/1.3 var(--px-ui-font);color:#a99cd0}
+.wrap.app:is(.tab-chat,.tab-today) .lkx :is(.brow>.t,.bub .t,.b-meta){font:var(--px-w-text) 13.4px/1.3 var(--px-ui-font);color:#a99cd0}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .b-unr{color:#bafffc}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .chat-date span{border-radius:3px;background:#1f1547;color:#bfb0de;font:var(--px-w-text) 13px/1.4 var(--px-ui-font)}
 /* 입력 중: 점 셋(글은 그대로 읽힘) */
@@ -159,8 +159,8 @@
   .wrap.app:is(.tab-chat,.tab-today) .lkx .bav{width:30px;height:30px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .bav :is(.px-face,.pfp){--px-face:30px;--pfp:30px!important;width:30px;height:30px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .brow.them{gap:8px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .chat-who{font-size:12px;margin:0 0 1px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .bub .txt{font-size:13px;padding:4px 9px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .chat-who{font-size:13.4px;margin:0 0 1px}
+  .wrap.app:is(.tab-chat,.tab-today) .lkx .bub .txt{font-size:13.4px;padding:4px 9px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx .lkx-answers{padding-top:4px;gap:3px}
   .wrap.app .lkx-answer-row,.wrap.app .lkx-answer-row.stack{gap:3px}
   .wrap.app:is(.tab-chat,.tab-today) .lkx :is(.lkx-answer-row .lk-chip,.lkx-answer-row.stack .lk-chip,.chat-opts>.chat-opt){font-size:13px;padding:4px 30px 4px 10px;min-width:min(180px,100%)}

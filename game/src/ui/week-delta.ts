@@ -59,12 +59,17 @@ const skillFacts=(d:Delta,first?:string)=>{
 };
 const stateFacts=(d:Delta)=>({mental:fact('mental','멘탈',mean(d,'mental')),stamina:fact('stamina','체력',mean(d,'stamina')),motivation:fact('motivation','의욕',mean(d,'motivation')),
   chemi:fact('chemi',REL_LABEL.chemi,Math.round(d.after.chemi-d.before.chemi))});
+/** 한 주 앞뒤 값. 밤마다 쉬어서 돌아오는 몫이 있어 요일 칸의 합과 다르다. 그래서 합이 아니라 「처음 → 끝」으로 보인다 */
+const spanFact=(d:Delta,key:'stamina'|'mental'|'motivation',label:string):Fact[]=>{
+  const avg=(x:PreviewSnap)=>Math.round(x.members.reduce((a,m)=>a+m[key],0)/Math.max(1,x.members.length)),from=avg(d.before),to=avg(d.after);
+  return from===to?[]:[{key,label,value:from+' → '+to,...(to<from?{down:true as const}:{})}];
+};
 const crowdFacts=(d:Delta,line='')=>{const list=[...fact('popularity','인기',popGain(d)),...fact('fandom','팬덤',fandomGain(d)),...fact('opinion','여론',opinionGain(d))];return line==='팬덤'?list.sort((a,b)=>Number(b.key==='fandom')-Number(a.key==='fandom')):list};
 /** 드는 돈 · 들어오는 돈(레슨비 · 여행비는 예상에 이미 들어 있음) */
 const moneyFacts=(d:Delta)=>{const v=Math.round(d.after.balance-d.before.balance);return fact('money',v<0?'지출':'수입',v,signedWon(v))};
 /** 한 주의 변화. main = 그 목표가 노리는 것과 드는 돈, more = 나머지 */
 export function weekFacts(d:Delta,goal:{line:string},id:string):{main:Fact[];more:Fact[]}{
-  const skills=skillFacts(d,id).slice(0,3),st=stateFacts(d),crowd=crowdFacts(d,goal.line),money=moneyFacts(d);
+  const skills=skillFacts(d,id).slice(0,3),st={...stateFacts(d),mental:spanFact(d,'mental','멘탈'),stamina:spanFact(d,'stamina','체력'),motivation:spanFact(d,'motivation','의욕')},crowd=crowdFacts(d,goal.line),money=moneyFacts(d);
   const lead=goal.line==='건강'?[...st.mental,...st.stamina,...st.chemi]:['인지도','사업','팬덤'].includes(goal.line)&&crowd.some(x=>!x.down)?[...crowd.filter(x=>!x.down),...skills].slice(0,3):skills;
   const all=[...lead,...st.stamina,...skills,...crowd,...st.mental,...st.motivation,...st.chemi],seen=new Set(lead.map(x=>x.key));
   return {main:[...lead,...money],more:all.filter(x=>!seen.has(x.key)&&!!seen.add(x.key))};

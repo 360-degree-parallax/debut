@@ -18,7 +18,7 @@ import { Confirm, Full } from './shell';
 
 const T = text.save;
 const db = slotStore();
-const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const PLACE = { reading: '첫 주 대화', oneSong: '곡 제작', meeting: '컴백 회의', pending: '활동 결과', week: '주간 운영', day: '하루 일정' } as const;
 const RANK = { manager: '매니저', senior: '선임', chief: '실장' } as const;
 const num = (s: string, n: number) => s.replace('{n}', String(n));

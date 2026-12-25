@@ -1,7 +1,7 @@
 // 아침 포토카드(DEC-338, 2026-12-25 사용자 승인 시안): 고른 카드 = 매니저가 가는 곳. 오전 한 곳 · 오후 한 곳을 고르고 「하루 시작」.
 // 처음부터 한 장씩 골라져 있어 한 번이면 된다. 능력치 숫자는 월요일에만 있고 여기서는 관계(신뢰도 · 호감도 · 호흡)만 보인다.
 // 규칙은 core/morning-card.ts · morning-detail.ts. 자리는 화면 크기를 재서 정한다(cardLayout).
-import {useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks';
+import {useMemo,useRef,useState} from 'preact/hooks';
 import {R} from '../game';
 import {pairKey,type GameState} from '../core/model';
 import {draft} from '../core/studio';
@@ -26,6 +26,7 @@ import {Sheet} from './kit';
 import {Face,UI,given,say} from './week-lights';
 import {startMorning} from './week-run';
 import {useHomeChips} from './home-chips';
+import {useBox} from './use-box';
 import {arcOf,cardLayout,type Box,type Layout} from './morning-card-layout';
 import './day-arc.css';
 import './morning-detail.css';
@@ -47,25 +48,10 @@ function Strip({s}:{s:GameState}){
   const w=draft(s,R),fixed=(d:number)=>dayJobs(w,d).some(j=>j.company||j.card); // 회사 일정 · 잡힌 약속이 있는 날만 이름까지
   return <ol class="md-week" aria-label={T.week}>{lights(s,R,w).map((d,i)=><li key={d.label} class={'is-'+d.state+(fixed(i)&&d.state==='next'?' is-company':'')} data-promise-day={i===meet?'':undefined} aria-current={d.state==='today'?'date':undefined}><b>{d.label}</b> <span>{i===meet?SEEN.promise.mark:d.name}</span></li>)}</ol>;
 }
-/** 화면 안의 실제 크기(게임 안쪽 px) */
-function useBox(){
-  const ref=useRef<HTMLElement>(null),[box,setBox]=useState<{w:number;h:number}|null>(null);
-  useLayoutEffect(()=>{
-    const el=ref.current;
-    if(!el)return;
-    const read=()=>setBox(b=>b?.w===el.clientWidth&&b.h===el.clientHeight?b:{w:el.clientWidth,h:el.clientHeight});
-    read();
-    const o=new ResizeObserver(read);
-    o.observe(el);
-    return ()=>o.disconnect();
-  },[]);
-  return {ref,box};
-}
-
 export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(room:string)=>void;/** 어젯밤 답 · 바꾼 연습에서 온 한 줄. 약속이 있으면 약속이 먼저 */note?:string}){
   const [error,setError]=useState('');
   const [swap,setSwap]=useState<Half|null>(null),[all,setAll]=useState(false),[each,setEach]=useState<Half|null>(null);
-  const once=useRef(0),{ref,box}=useBox();
+  const once=useRef(0),{ref,box}=useBox<HTMLElement>();
   const w=draft(s,R),promise=morningPromise(s,R);
   const vow=promise?.room===undefined?undefined:visitRooms(s,w,R)[promise.room]?.ids;
   const key=s.day+JSON.stringify([w.jobs,w.detail,vow]);

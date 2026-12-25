@@ -216,7 +216,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more,goRoom,onPick}:{
   </ul>;
   const board=boardOpen?weekBoard(s,R):null;
   return <section class={'df df-day arc arc-night sun sun-night'+(talk?' is-talking':'')+(nightLine?' has-line':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={arc?undefined:'night'}>
-    {reaction&&<WeekReaction s={s} next={next}/>}
+    {reaction&&<WeekReaction s={s} next={()=>next(true)}/>}
     <SunNight s={s} run={run} w={w} goRoom={room=>{setToast(undefined);setTalk(room)}} tools={<>
       <button class="sun-front-open" data-sun-record onClick={()=>setRecord(true)}>{SUN_TEXT.record}　›</button>
     </>}/>

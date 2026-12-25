@@ -166,7 +166,7 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
               {!stream.length && readable && !intro && <li class="pu-empty">{P.empty.feed}</li>}
             </ul>
           </div>
-          {open && <aside class="pu-trends" aria-label={UI.trends}>
+          {open && trends.length > 0 && <aside class="pu-trends" aria-label={UI.trends}>
             <h3>{UI.trends}</h3>
             <ol class="pu-tl">{Array.from({ length: 5 }, (_, i) => { const t = trends[i];
               return <li key={t?.word ?? i}>{t ? <button onClick={() => push({ t: 'trend', word: t.word })}>

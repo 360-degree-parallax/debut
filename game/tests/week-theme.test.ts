@@ -24,6 +24,8 @@ import {closeSeenScene,pickSeen} from '../src/core/seen';
 import {bondView} from '../src/core/bond-scenes';
 import {markSeen,pendingActivity} from '../src/core/activity';
 import {finishShowDay} from '../src/core/stage-day';
+import {dueOf,forceIncident} from '../src/core/incidents';
+import {weekday,calOf} from '../src/core/calendar';
 import type {GameState} from '../src/core/model';
 
 const quiet=(s:GameState)=>{
@@ -260,4 +262,21 @@ describe('월요일 포스터의 키',()=>{
     expect(byHeight(seats(2,100,200,40,60),[null,undefined]).map(m=>[m.y,m.z])).toEqual([[40,1],[40,1]]);
     expect(byHeight(seats(2,100,200,40,60),[150,199])[0]!.y).toBeCloseTo(40+60*.4);
   });
+});
+
+describe('직접 플레이에서 나온 오류',()=>{
+  it('한 주의 체력은 처음과 끝을 보이고, 요일 칸은 그날 값 그대로',()=>{
+    const s=monday(21),v=previewWeek(s,goalPlan(s,draft(s,R),R,F,{id:'rest'}).next,R,F),d={before:v.now,after:v.after};
+    const avg=(x:{members:{stamina:number}[]})=>Math.round(x.members.reduce((a,m)=>a+m.stamina,0)/x.members.length);
+    const f=weekFacts(d,{line:''},'rest'),st=[...f.main,...f.more].find(x=>x.key==='stamina');
+    expect(avg(d.before)).not.toBe(avg(d.after));expect(st?.value).toBe(avg(d.before)+' → '+avg(d.after));
+    expect(dayFacts(d,9).find(x=>x.key==='mental')?.value).toMatch(/^[+−]/);
+  });
+  it('일정을 확정하기 전 월요일의 톡도 그날 밤까지 기다린다고 보인다',()=>{
+    const s=begin(only(monday(21),'joint'),'joint');s.studio!.week=2;s.studio!.plan!.daily=true;s.incidents=[];
+    const i=forceIncident(s,'late_night',[s.members[0]!.id])!;
+    expect(dueOf(s,i)).toBe(s.day*1440+1439);
+    s.day+=1;expect(dueOf(s,i)).toBe(i.deadline); // 화요일부터는 확정한 주의 규칙을 따른다
+  });
+  it('이야기 판의 첫날은 월요일',()=>expect([0,4,7,21].map(d=>weekday(d,calOf(monday(21),F)))).toEqual([0,4,0,0]));
 });

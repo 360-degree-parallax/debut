@@ -64,7 +64,7 @@
 
 /* ── 혼자 · 둘이 · 넷이 ── */
 .wkd.wkd-pick.is-lights>.wkd-head{position:relative;z-index:6}
-.wkd-tabs button mark{position:absolute;top:1px;right:-6px;font-size:10px;font-weight:800;line-height:1.5;padding:0 5px;border-radius:8px;background:var(--fl-mint);color:#1b1040}
+.wkd-tabs button mark{position:absolute;top:-3px;right:-10px;font-size:13.4px;font-weight:600;line-height:1.3;padding:0 4px;border-radius:8px;background:var(--fl-mint);color:#1b1040}
 .wl-pick{position:static}
 .wl-bottom{position:absolute;left:18px;right:18px;bottom:clamp(22px,9cqh,44px);height:clamp(98px,27cqh,116px);display:flex;gap:8px;z-index:4}
 .wl-panel{flex:1 1 0;min-width:0;background:#1b1235d9;box-shadow:inset 0 0 0 1px #ffffff2e;border-radius:16px;padding:8px 10px;overflow:hidden}
@@ -81,7 +81,7 @@
 .wl-gauge i{width:clamp(10px,1.9cqw,20px);height:5px;border-radius:3px;background:#ffffff2e;flex:none}
 .wl-gauge i.is-full{background:linear-gradient(90deg,#bafffc,#dbb6ff)}
 .wl-gauge i.is-next{background:var(--fl-mint);box-shadow:0 0 10px var(--fl-mint)}
-.wl-gauge strong{font-size:11px;color:var(--fl-mint);white-space:nowrap;margin-left:2px}
+.wl-gauge strong{font-size:13.4px;color:var(--fl-mint);white-space:nowrap;margin-left:2px}
 .wl-short{display:none}
 .wl-chips{display:flex;gap:5px;min-width:0}
 .wl-pair .wl-chips{grid-area:chips}
@@ -119,6 +119,11 @@
 .wkd .wl-hint{position:absolute;left:0;right:0;bottom:clamp(3px,2.4cqh,12px);text-align:center;font-size:clamp(11.5px,3.6cqh,14px);color:#d5c9ea;font-weight:500;z-index:4;pointer-events:none}
 
 /* 무대(.wl-stage)는 머리 줄까지 덮는 좌표: 고르기 화면에서는 화면 전체가 993×459 */
+/* 짝 카드가 좁으면 짧은 말(「1.5배」) */
+@container wkd (max-width:1180px){
+  .wl-long{display:none}
+  .wl-short{display:inline}
+}
 @container wkd (max-width:760px){
   .wkv-goals{gap:10px}
   .wkd.wkv>.wkd-head>.wkd-note{display:none}
@@ -131,10 +136,9 @@
   .wl-panel{padding:6px 7px}
   .wl-pair{grid-template-areas:"two name" "two gauge" "chips chips";column-gap:6px;row-gap:3px}
   .wl-pair p{font-size:12.5px;gap:3px}
-  .wl-gauge strong{font-size:10px}
-  .wl-long{display:none}
-  .wl-short{display:inline}
-  .wrap.app .wkd .wl-chips button,.wrap.app .wkd .wl-variants button{font-size:11.5px;padding:0 5px;min-height:32px}
+  .wl-gauge strong{font-size:13.4px}
+  .wrap.app .wkd .wl-chips button,.wrap.app .wkd .wl-variants button{font-size:13.4px;padding:0 5px;min-height:32px}
+  .wrap.app .wkd .wl-pick>.wl-variants button{min-width:48px;padding:0 10px}
   .wrap.app .wkd .wl-chips button{min-width:0;padding:0 2px}
   .wrap.app .wkd .wl-one .wl-chips button{min-height:28px}
 }

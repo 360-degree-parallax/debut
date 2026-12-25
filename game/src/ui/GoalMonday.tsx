@@ -1,7 +1,7 @@
 // 월요일 두 화면(DEC-338, 2026-12-25 사용자 확정 시안 「포스터」): ① 카드 고르기 → ② 주간 일정(월~금 하루에 하나).
 // 능력치 숫자와 「집중해서 키울 멤버」는 여기서만 정하고, 그날의 오전 · 오후는 아침 화면에서 고른다. 규칙은 core/week-theme.ts, 자리는 goal-monday-layout.ts. 가로 전용.
 import type {ComponentChildren} from 'preact';
-import {useMemo,useRef,useState} from 'preact/hooks';
+import {useEffect,useMemo,useRef,useState} from 'preact/hooks';
 import {act,F,R} from '../game';
 import type {GameState} from '../core/model';
 import {draft,type Job,type StudioState} from '../core/studio';
@@ -33,10 +33,20 @@ type Run=(f:(x:GameState)=>void)=>void;
 export function runTheme(run:Run){
   run(x=>{if(goTheme(x,R))act.week.run(x,d=>tryStartDay(d),{morning:true})});
 }
-/** 확정하기 전에 다른 화면에 다녀와도 고르던 자리를 지킨다(저장에는 남기지 않음) */
-interface Kept{key:string;order:string[];page:'cards'|'week';lead?:string;edits:DayEdit[]}
+/** 확정하기 전에 다른 화면에 다녀오거나 새로고침해도 고르던 자리를 지킨다. 게임 저장이 아니라 이 기기에만 둔다. edits = 카드마다 바꾼 요일 */
+interface Kept{key:string;order:string[];page:'cards'|'week';lead?:string;edits:Record<string,DayEdit[]>}
+const KEPT='debut-week-pick';
 let kept:Kept|null=null;
+const keep=(x:Kept|null)=>{kept=x;try{if(x)localStorage.setItem(KEPT,JSON.stringify(x));else localStorage.removeItem(KEPT)}catch{/* 저장이 막힌 환경: 이번 화면에서만 지킴 */}};
+const recall=(key:string,cards:ThemeCard[]):Kept|undefined=>{
+  if(kept?.key===key)return kept;
+  try{
+    const x=JSON.parse(localStorage.getItem(KEPT)??'null') as Kept|null;
+    if(x?.key===key&&x.order.length===cards.length&&cards.every(c=>x.order.includes(c.id))&&Object.values(x.edits).every(Array.isArray))return x;
+  }catch{/* 읽지 못하면 처음부터 */}
+};
 
+const NO_EDITS:DayEdit[]=[];
 const comma=(n:number)=>n.toLocaleString('ko-KR');
 const room=(id:string)=>cssUrl(`scene/portrait/${id}.webp`);
 /** 녹음실 그림은 가운데에 마이크가 서 있다. 사람은 그 왼쪽에 선다 */
@@ -66,13 +76,14 @@ function PosterArt({p,bg,big,at,children}:{p:Poster;bg:string;big:boolean;/** �
 
 export function GoalMonday({s,run}:{s:GameState;run:Run}){
   const w=draft(s,R),m=w.mission!,cards=m.cards!,key=s.day+':'+s.rng+':'+cards.map(c=>c.id).join();
-  const first=kept?.key===key?kept:undefined;
+  const first=useMemo(()=>recall(key,cards),[key]);
   const [order,setOrder]=useState(()=>first?.order??[...cards].sort((a,b)=>Number(b.id===m.selected)-Number(a.id===m.selected)).map(c=>c.id));
   const [page,setPage]=useState<Kept['page']>(first?.page??'cards');
-  const [lead,setLead]=useState(first?first.lead:w.lead),[edits,setEdits]=useState<DayEdit[]>(first?.edits??[]);
+  const [lead,setLead]=useState(first?first.lead:w.lead),[changes,setChanges]=useState<Kept['edits']>(first?.edits??{});
   const [error,setError]=useState(''),once=useRef(false),{ref,box}=useBox<HTMLDivElement>();
-  kept={key,order,page,lead,edits};
   const card=cards.find(c=>c.id===order[0])!,goal=goalOf(card.id)!;
+  const edits=changes[card.id]??NO_EDITS,setEdits=(e:DayEdit[])=>setChanges({...changes,[card.id]:e});
+  useEffect(()=>keep({key,order,page,lead,edits:changes}),[key,order,page,lead,changes]);
   const plans=useMemo(()=>new Map(cards.map(c=>[c.id,goalPlan(s,w,R,F,c)])),[key]);
   const plan=plans.get(card.id)!,next=useMemo(()=>editWeek(s,plan.next,R,F,edits),[plan,edits]);
   // 개인 연습이 없는 주에는 집중할 사람도 없다
@@ -81,7 +92,7 @@ export function GoalMonday({s,run}:{s:GameState;run:Run}){
   const now=useMemo(()=>look(withLead(s,next,who)),[next,who]);
   const others=useMemo(()=>new Map(cards.map(c=>{const x=plans.get(c.id)!.next;return [c.id,weekFacts(look(x).d,goalOf(c.id)!,c.id)]})),[plans]);
   const facts=weekFacts(now.d,goal,card.id);
-  const swap=(id:string)=>{setOrder(order.map((x,i)=>i===0?id:x===id?order[0]!:x));setEdits([]);setError('')};
+  const swap=(id:string)=>{setOrder(order.map((x,i)=>i===0?id:x===id?order[0]!:x));setError('')};
   const back=page==='week'?()=>{setPage('cards');setError('')}:undefined;
   useBack('today',back,2);
   const start=()=>{
@@ -90,7 +101,7 @@ export function GoalMonday({s,run}:{s:GameState;run:Run}){
     const go=!m.editing;
     run(x=>{e=startTheme(x,R,F,card.id,go,who,edits)});
     if(e){once.current=false;setError(e);return}
-    kept=null;
+    keep(null);
     if(go)runTheme(run);
   };
   const L=box&&stageOf(box.w,box.h);
