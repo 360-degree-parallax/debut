@@ -61,6 +61,7 @@ try {
       const g = await p.locator('iframe[title=DEBUT]').count() ? p.frames().find((f) => f.url().includes('gameViewport')) : p.mainFrame();
       const game = () => g.evaluate(() => localStorage.getItem('debut-save'));
       await g.locator('.mtabs button').filter({ hasText: 'POST' }).click();
+      await g.locator('.mtabs [data-tab=mail][aria-current=page]').waitFor();
       await g.locator('[data-case=fit1]').click();
       assert.match(await g.locator('[data-post-thread=fit1]').innerText(), /이번 호에 네 분을 한 면에/);
       const opened = await game();
