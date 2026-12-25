@@ -8,7 +8,6 @@ import { seenByDay } from '../../core/replay';
 import { tutScene, tutView } from '../../core/tutscene';
 import type { GameState } from '../../core/model';
 import { R } from '../../game';
-import { hasArt } from '../../art';
 import { art, at, fs, Txt } from '../act/kit';
 import { standArt } from '../new-art';
 import { vnBust } from '../vn-art';
@@ -27,6 +26,7 @@ import { TutScene } from '../TutScene';
 import { photoOf, Saves } from './Saves';
 import { Full } from './shell';
 import { loadGame } from './loader';
+import { Pic } from '../NotebookPic';
 import '../notebook-desk.css';
 import { scenePos } from '../scene-focus';
 
@@ -35,6 +35,8 @@ const T = text.book;
 const WEEK = ['월', '화', '수', '목', '금', '토', '일'];
 type Run = (f: (s: GameState) => unknown) => unknown;
 const noop = () => {};
+/** 시안 좌표의 판을 화면 높이에 맞춰 늘임(위아래 남는 자리 --oy만큼). keep = 위끝은 그대로 */
+const tall = (x: number, y: number, w: number, h: number, keep = 0) => ({ ...at(x, y, w, h), top: `calc(var(--u) * ${y} - var(--oy) * ${1 - keep})`, height: `calc(var(--u) * ${h} + var(--oy) * ${2 - keep})` });
 
 export function Desk({ s, run, scene, start = 'task', member, dev = false, openPost, goRoom, close }: { s: GameState; run?: Run; scene?: SceneBook; start?: DeskTab; /** 이 멤버 쪽부터 엶. 뒤로 가면 온 화면 */ member?: string; dev?: boolean; openPost?: (id: string) => void; goRoom?: (room: string) => void; close: () => void }) {
   const [picked, setTab] = useState<DeskTab>(member ? 'member' : start);
@@ -55,9 +57,9 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
   const goalHead = !scene && photos.length > 0;
   return <Full kind="book" label={BOOK_UI.aria} onCancel={() => (who ? leaveWho() : close())} bg="art/story/w96.webp" shade="linear-gradient(#120c24b0,#120c24d8)">
     {tab === 'task' && <>
-      <i class="dk-page left" style={at(32, 38, 390, 392)} /><i class="dk-page right" style={at(424, 38, 390, 392)} />
-      {!photos.length && <Txt x={56} y={54} size={27}>{T.weekTodo}</Txt>}
-      <div class={'dk-panel nb dk-todo' + (goalHead ? ' has-goal' : '')} style={photos.length ? at(52, 52, 354, 364) : at(52, 98, 354, 318)}>
+      <i class="dk-page left" style={tall(32, 14, 390, 431)} /><i class="dk-page right" style={tall(424, 14, 390, 431)} />
+      {!photos.length && <p class="ax-t" style={{ ...at(56, 30, 340), ...fs(27), top: 'calc(var(--u) * 30 - var(--oy))' }}>{T.weekTodo}</p>}
+      <div class={'dk-panel nb dk-todo' + (goalHead ? ' has-goal' : '')} style={photos.length ? tall(52, 22, 354, 415) : tall(52, 76, 354, 361, 1)}>
         {goalHead && <GoalHead s={s} />}
         <TaskTab s={s} scene={scene} run={scene ? undefined : (run ? doRun : undefined)} pick={(id) => { setTab('member'); setWho(id); }} open={openPost} />
       </div>
@@ -67,14 +69,14 @@ export function Desk({ s, run, scene, start = 'task', member, dev = false, openP
     {members && lead.length > 0 && <button type="button" class="dk-memo" style={at(8, 8, 200, 44)} onClick={() => setMemo(!memo)}>{T.sceneMemo}</button>}
     {members && memo && <div class="dk-panel nb dk-sheet" style={at(8, 58, 420, 390)}>{lead.map((l) => <LeafCard key={l.key} leaf={l} />)}</div>}
     {tab === 'member' && who && <>
-      <i class="dk-who-art dk-bleed-l" style={{ ...at(0, 20, 320, 439), ...art(hasArt(`art/story/settle-${who}.webp`) ? `art/story/settle-${who}.webp` : standArt(who), scenePos(`art/story/settle-${who}.webp`, .75, '50% 30%')) }} />
-      <div class="dk-panel nb dk-wide" style={at(340, 8, 494, 443)}>
+      <i class="dk-who-art dk-bleed-l" style={{ ...at(0, 20, 320, 439), '--c': memberColor(who)?.bg, ...memberBg(vnBust(who)?.src ?? standArt(who), 'arms', { screen: 'team', aspect: 320 / 439 }) }} />
+      <div class="dk-panel nb dk-wide" style={tall(340, 8, 494, 443)}>
         <MemberPage s={s} id={who} run={doRun} ro={!!scene || !run} back={leaveWho} backLabel={member === who ? T.back : undefined} goRoom={goRoom} />
         <SharedScenes s={s} pair={who} />
       </div>
     </>}
-    {(tab === 'rel' || tab === 'rec' || tab === 'script') && <><i class="dk-page left" style={at(32, 38, 390, 392)} /><i class="dk-page right" style={at(424, 38, 390, 392)} /></>}
-    {(tab === 'rel' || tab === 'rec' || tab === 'script') && <div class={'dk-panel nb dk-book2 dk-tab-' + tab} key={tab} style={at(42, 46, 762, 376)}>
+    {(tab === 'rel' || tab === 'rec' || tab === 'script') && <><i class="dk-page left" style={tall(32, 14, 390, 431)} /><i class="dk-page right" style={tall(424, 14, 390, 431)} /></>}
+    {(tab === 'rel' || tab === 'rec' || tab === 'script') && <div class={'dk-panel nb dk-book2 dk-tab-' + tab} key={tab} style={tall(42, 22, 762, 415)}>
       {tab === 'rel' && <RelTab s={s} />}
       {tab === 'rec' && <RecordsTab s={s} run={run && !scene ? doRun : undefined} archive={s.annual?.read && <details class="career-log"><summary>데뷔 1주년 결산</summary><YearRecap year={s.annual} /></details>} />}
       {tab === 'script' && <ScriptTab s={s} scene={scene} />}
@@ -114,18 +116,19 @@ function GoalHead({ s }: { s: GameState }) {
 /** 오른쪽 장: 본 이야기가 있는 날의 그림 두 장. 누르면 그날 장면을 다시 봄. */
 function Photos({ s, days, open }: { s: GameState; days: ReturnType<typeof seenByDay>; open: (id: string) => void }) {
   if (!days.length) return <Txt x={456} y={200} w={326} size={17} soft>{T.noPhoto}</Txt>;
-  const spots = [{ x: 450, y: 58, w: 236, h: 150, r: -3 }, { x: 558, y: 230, w: 224, h: 142, r: 3 }];
+  // k = 화면이 4:3 쪽으로 길 때 남는 높이를 어느 쪽에 붙일지
+  const spots = [{ x: 450, y: 44, w: 236, h: 156, r: -3, k: -.6 }, { x: 558, y: 230, w: 224, h: 148, r: 3, k: .5 }];
   return <>
     {days.map((d, i) => {
       const p = spots[i]!;
       const pic = photoOf(s, d.day);
       const id = [...d.ids].reverse().find((x) => tutScene(x))!;
       const label = `${d.day === s.day ? '오늘' : WEEK[d.day % 7] + '요일'}`;
-      return <button key={d.day} type="button" class={'dk-photo' + (i === days.length - 1 ? ' on' : '')} data-day={d.day} style={{ ...at(p.x, p.y, p.w, p.h), rotate: p.r + 'deg' }} onClick={() => open(id)}>
-        <i style={art(pic, scenePos(pic, p.w / p.h, '50% 30%'))} /><b style={fs(17)}>{label}</b>
+      return <button key={d.day} type="button" class={'dk-photo' + (i === days.length - 1 ? ' on' : '')} data-day={d.day} style={{ ...at(p.x, p.y, p.w, p.h), top: `calc(var(--u) * ${p.y} + var(--oy) * ${p.k})`, rotate: p.r + 'deg' }} onClick={() => open(id)}>
+        <Pic s={s} path={pic} frame={p.w / p.h} /><b style={fs(17)}>{label}</b>
       </button>;
     })}
-    <Txt x={450} y={394} w={346} size={15} soft>{T.photoHint}</Txt>
+    <p class="ax-t soft" style={{ ...at(450, 406, 346), ...fs(15), top: 'calc(var(--u) * 406 + var(--oy) * .8)' }}>{T.photoHint}</p>
   </>;
 }
 

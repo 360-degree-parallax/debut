@@ -14,7 +14,8 @@ import { standArt } from '../new-art';
 import { art, at, Btn, fs, Num, Txt } from '../act/kit';
 import { giftBlockText as BLOCK } from '../gift-block-text';
 import { Full } from './shell';
-import { scenePos } from '../scene-focus';
+import { isScene, scenePos } from '../scene-focus';
+import { sceneArt } from '../scene-art';
 import { memberColor } from '../vn-logic';
 import '../notebook-desk.css';
 
@@ -26,9 +27,6 @@ const fill = (s: string, v: Record<string, string>) => s.replace(/\{([^}]+)\}/g,
   .replace(/([가-힣])을\(를\)/g, (_, c: string) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'))
   .replace(/([가-힣])와\(과\)/g, (_, c: string) => c + ((c.charCodeAt(0) - 0xac00) % 28 ? '과' : '와'));
 const full = (p: string) => (hasArt(p) ? p : null);
-
-/** 좋아한 반응 그림. 생일 그림의 케이크가 선물로 보이지 않게, 웃는 그림이 따로 있는 멤버는 그걸 씀(전용 그림이 오면 바꿈). */
-const GLAD: Record<string, string> = { T02: 'activity-cards/C09.webp', T03: 'activity-cards/C01.webp', T20: 'activity-cards/T03.webp' };
 
 type Done = { r: GiftResult; tag: string; rapport: number; mental: number };
 
@@ -45,8 +43,9 @@ export function GiftScreen({ s, id, run, close }: { s: GameState; id: string; ru
     if (typeof r === 'string') return;
     setDone({ r, tag: pick, rapport: (x.rel.mgr[id]?.rapport ?? 0) - before.rel, mental: (x.members.find((m) => m.id === id)?.state.mental ?? 0) - before.mental });
   });
-  return <Full kind="gift" label={fill(T.title, { name })} onCancel={close} bg="art/story/w13.webp" shade="linear-gradient(#120c24c4,#120c24ea)">
+  return <Full kind="gift" label={fill(T.title, { name })} onCancel={close} bg={sceneArt('art/story/w13.webp')} shade="linear-gradient(#120c24c4,#120c24ea)">
     {done ? <Reaction d={done} id={id} name={name} close={close} /> : <>
+      <i class="dk-glow" aria-hidden="true" style={{ ...at(590, 20, 460, 460), '--c': memberColor(id)?.bg }} />
       <i class="dk-bust" style={{ ...at(664, 40, 330, 419), '--c': memberColor(id)?.bg, ...art(vnBust(id)?.src ?? standArt(id), '50% 100%'), ...memberBg(vnBust(id)?.src ?? standArt(id), 'arms', { screen: 'team', aspect: 330 / 419 }) }} />
       <Txt x={40} y={28} w={640} size={34}>{fill(T.title, { name })}</Txt>
       {heard && <p class="dk-heard" style={{ ...at(42, 82, 560), ...fs(17) }}><b>{T.heard}</b>“{heard}”</p>}
@@ -65,7 +64,9 @@ export function GiftScreen({ s, id, run, close }: { s: GameState; id: string; ru
 
 /** 반응: 좋아함 = 상자를 든 그림, 보통 = 앉아서 보는 그림, 싫어함 = 표정. */
 function Reaction({ d, id, name, close }: { d: Done; id: string; name: string; close: () => void }) {
-  const pic = d.r.r > 0 ? full(GLAD[id] ?? `art/story/bday-${id}.webp`) : d.r.r === 0 ? full(`art/story/settle-${id}.webp`) : null;
+  // 새 그림으로 바꾼 장면만 씀(DEC-292). 나머지는 새 상반신.
+  const want = d.r.r > 0 ? `art/story/bday-${id}.webp` : d.r.r === 0 ? `art/story/settle-${id}.webp` : null;
+  const pic = want && isScene(want) ? full(want) : null;
   const bust = pic ? null : vnBust(id, d.r.r < 0 ? 'sad' : undefined)?.src ?? standArt(id);
   const q = d.r.text.match(/「([^」]+)」/);
   const title = q ? q[1]! : d.r.text;

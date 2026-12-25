@@ -5,6 +5,7 @@ import { closedFlowError } from '../../core/opening';
 import { resumePoint, saveMeta } from '../../core/save-slots';
 import { dayCard, DAY_ART, REST_ART } from '../../core/team-record';
 import { fixedFour } from './four';
+import { Pic } from '../NotebookPic';
 import type { GameState } from '../../core/model';
 import { F, R } from '../../game';
 import { weekday, calOf } from '../../core/calendar';
@@ -85,7 +86,7 @@ export function Saves({ s, dev = false, load }: { s?: GameState; dev?: boolean; 
       return <div key={i} class="dk-slot" data-slot={i} style={{ position: 'static' }}>
         {c ? <button type="button" class="dk-pol" style={{ ...at(x, 118 + (n === 1 ? -6 : 0), 240, 262), rotate: tilt + 'deg' }}
           onClick={() => setAsk({ kind: picking ? 'over' : 'load', i })}>
-          <i style={{ ...art(c.pic, '50% 25%') }} />
+          <Pic s={g!} path={c.pic} />
           <b style={fs(20)}>{c.title}</b>
           <span style={fs(14.5)}>{c.sub}</span>
           <span style={fs(13)} class="dk-who">{c.who}{item.status === 'ok' && item.edited ? ' · ' + T.edited : ''}</span>

@@ -17,7 +17,6 @@ import { MemberFace } from './Face';
 import { FeedNotes } from './Feed';
 import { NpcFace, npcHas } from './Npc';
 import { FacePh } from './DayParts';
-import { RosterPixel } from './RosterPixel';
 import { KnownLine, ProfileBody } from './Profile';
 import {
   RELMAP_TEXT, companyDetail, companyRows, managerDetail, managerRows, memberDetail, memberRel, nbText, pairCells, pairDetail, recordRows, relMapView,
@@ -27,6 +26,7 @@ import {dueToday,knownSources} from '../core/book-pages';
 import {scraps} from './pulse/Stories';
 import { NoteList } from './NotebookBook';
 import desk from '../../data/desk.json';
+import { PxFace } from './pixel';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -214,7 +214,7 @@ export function RelTab({ s }: { s: GameState }) {
   return (
     <div class="nb-two nb-relbook">
       <div class="nb-col">
-        <RelMap map={map} focus={co ? null : me?.id ?? null} setFocus={(id) => { if (id) setWho(id); setSel(null); setCo(false); }} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} />
+        <RelMap map={map} focus={co ? null : me?.id ?? null} setFocus={(id) => { if (id) setWho(id); setSel(null); setCo(false); }} co={co} setCo={(v) => { setCo(v); if (v) { setGroup('co'); setSel(null); } }} onEdge={openEdge} s={s} lit={co ? null : sel && group === 'pair' ? `pair:${sel}` : me ? `mgr:${me.id}` : null} />
       </div>
       <div class="nb-col" ref={sheetRef}>
         {co && (
@@ -371,7 +371,7 @@ function MapFace({ n, on, dim, onPick }: { n: MapNode; on: boolean; dim: boolean
   return (
     <div class={`nb-node ${on ? 'on' : ''} ${dim ? 'dim' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%`, '--mc': n.color }}>
       <button class="nb-face" aria-pressed={on} aria-label={`${n.name} ${RELMAP_TEXT.linesOf!.replace('{name}', n.name)}`} onClick={onPick}>
-        <span class="roster-pixel-frame nb-px" style={{ '--face-backdrop': `linear-gradient(180deg, color-mix(in srgb, ${n.color} 62%, white), ${n.color})` } as never}><RosterPixel id={n.id} kind="portrait" fallback={<MemberFace id={n.id} size={44} />} /></span>
+        <PxFace id={n.id} on={on} />
         <span class="nb-fname">{n.name}</span>
       </button>
       {n.nums.length > 0 && (
@@ -383,10 +383,10 @@ function MapFace({ n, on, dim, onPick }: { n: MapNode; on: boolean; dim: boolean
   );
 }
 
-function RelMap({ map, focus, setFocus, co, setCo, onEdge, s }: {
-  map: RelMapView; focus: string | null; setFocus: (id: string | null) => void; co: boolean; setCo: (v: boolean) => void; onEdge: (e: MapEdge) => void; s: GameState;
+function RelMap({ map, focus, setFocus, co, setCo, onEdge, s, lit }: {
+  map: RelMapView; focus: string | null; setFocus: (id: string | null) => void; co: boolean; setCo: (v: boolean) => void; onEdge: (e: MapEdge) => void; s: GameState; /** 밝게 둘 선 하나(나머지는 흐리게) */ lit: string | null;
 }) {
-  const edgeOn = (e: MapEdge) => !focus || e.members.includes(focus);
+  const edgeOn = (e: MapEdge) => e.id === lit;
   const focused = focus ? map.nodes.find((n) => n.id === focus) : null;
   const mine = focus ? map.edges.filter((e) => e.members.includes(focus)) : [];
   return (
@@ -403,11 +403,6 @@ function RelMap({ map, focus, setFocus, co, setCo, onEdge, s }: {
             <path key={e.id} class="nb-hit" d={e.d} data-edge={e.id} onClick={() => onEdge(e)} />
           ))}
         </svg>
-        {map.edges.filter((e) => e.chip).map((e) => (
-          <span key={e.id} class={`nb-mchip ${e.arrow ?? ''} ${edgeOn(e) ? '' : 'dim'}`} style={{ left: `${e.chip!.x}%`, top: `${e.chip!.y}%`, '--lc': e.style.color }} data-edge={e.id}>
-            {e.stage}{e.arrow && <b class="nb-arrow" aria-label={arrowText(e.arrow)}>{ARROW_MARK[e.arrow]}</b>}
-          </span>
-        ))}
         <div class="nb-node nb-me" style={{ left: `${map.center.x}%`, top: `${map.center.y}%` }} aria-hidden="true"><span>{RELMAP_TEXT.managerNode}</span></div>
         {map.nodes.map((n) => <MapFace key={n.id} n={n} on={focus === n.id} dim={!!focus && focus !== n.id} onPick={() => setFocus(focus === n.id ? null : n.id)} />)}
         <button class={`nb-ceo ${co ? 'on' : ''}`} aria-pressed={co} onClick={() => setCo(!co)}>

@@ -7,7 +7,7 @@ import {pastScenes} from '../core/book-pages';
 import {extras,shortIntro} from '../core/tutorial-b';
 import {episode} from '../core/weekly-prologue';
 import {dayTitle} from './chapter';
-import {cssUrl} from './Face';
+import {Pic} from './NotebookPic';
 import {MemberFace} from './Face';
 import {RosterPixel} from './RosterPixel';
 import {memberColor} from './vn-logic';
@@ -123,7 +123,8 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   return (
     <div class={'nb-script' + (last ? ' nb-two' : '')}>
       {last && <div class="nb-col nb-recent">
-        <div class="nb-recent-pic" style={{ '--pic': cssUrl(pic!) } as never}>
+        <div class="nb-recent-pic">
+          <Pic s={s} path={pic!} />
           <small>최근에 읽은 장면</small>
           <b>{dayTitle(episode(last.id)) ?? last.title}</b>
           {last.quote && <span>{last.quote}</span>}

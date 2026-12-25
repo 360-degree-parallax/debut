@@ -120,3 +120,35 @@
 .dk-book2 .nb-ceo .npc-face, .dk-book2 .nb-ceo .fcrop { width: 30px; height: 30px; }
 .dk-book2 .nb-me { z-index: 1; }
 .axs.ax-dk-book .dk-panel button:is(.nb-x, .pf-gift-open, .ghost), .axs.ax-dk-book .nb-detail .pf-acts button { padding-inline: 14px !important; }
+
+/* 사진: 그림 한 장 또는 장소 배경 + 새 멤버 */
+.nb-pic { position: absolute; inset: 0; display: block; overflow: hidden; background-size: cover; background-repeat: no-repeat; pointer-events: none; }
+.nb-stand { background-position: 50% 50%; }
+.axs .nb-pic img, .axs .dk-panel .nb-pic img { position: absolute; width: auto; max-width: none; }
+.dk-pol .nb-pic { height: 100%; }
+.axs .dk-panel .nb-recent-pic { position: relative; overflow: hidden; isolation: isolate; background-image: none !important; }
+.nb-recent-pic .nb-pic { z-index: -2; }
+.nb-recent-pic::after { content: ''; position: absolute; inset: 40% 0 0; z-index: -1; background: linear-gradient(transparent, #120c24ee 70%); }
+
+/* 멤버 상세 왼쪽: 새 상반신 */
+.axs .dk-who-art { background-color: var(--c, #4d25a6); box-shadow: inset 0 -120px 90px -40px #120c24; }
+
+/* 선물: 빛은 따로 둥글게, 그림 가장자리는 사방으로 흐림 */
+.dk-glow { display: block; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--c, #9b7bf0) 62%, transparent), transparent); }
+.axs .dk-bust { filter: none; -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 74%, transparent 96%), linear-gradient(90deg, transparent, #000 14%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 7%, #000 74%, transparent 96%), linear-gradient(90deg, transparent, #000 14%, #000 88%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+/* 관계 지도: 왼쪽 쪽을 꽉 채움, SD 얼굴, 고른 선 하나만 밝게 */
+.dk-book2 .nb-relbook .nb-col:first-child { overflow: hidden; }
+.dk-book2 .nb-map { height: 100%; }
+.dk-book2 .nb-relbook .nb-col:first-child { position: relative; }
+.dk-book2 .nb-mapbox { position: absolute; left: -22%; top: 2%; width: 144%; max-width: none; height: 110%; margin: 0; aspect-ratio: auto; }
+.dk-book2 .nb-face { padding: 0; }
+.dk-book2 .nb-node .px-face { --px-face: max(44px, calc(var(--u) * 72)); }
+.dk-book2 .nb-node.dim .nb-face { opacity: 1; }
+.dk-book2 .nb-edge { stroke: #9d86d8 !important; stroke-width: 3px !important; opacity: 1; }
+.dk-book2 .nb-edge.dim { opacity: .3; }
+.dk-book2 .nb-edge:not(.dim) { stroke: #e2d4ff !important; stroke-width: 6px !important; }
+.dk-book2 .px-face.on { outline-color: #c9b2ff; box-shadow: 0 0 18px #8a55f2; }
+.dk-book2 .nb-relbook .nb-mapbox .nb-ceo { top: 8px; }
+/* 장면 속 본 이야기: 왼쪽 쪽 안에만 */
+.dk-book2 .nb-script:not(.nb-two) { width: calc(50% - var(--u) * 15); }
