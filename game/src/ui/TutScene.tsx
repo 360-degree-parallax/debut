@@ -2,15 +2,18 @@ import { ChipBtn } from './LinkReply';
 import type { Choice } from './link-drafts';
 import {storyPages} from './short-story';
 import { Pfp } from './Pfp';
-import { firstDmDelay, nightFrame, nightCount } from './first-night';
+import { firstDmDelay, useAuto, nightFrame, nightCount } from './first-night';
 import { typingOn } from './typing';
 import { dialogueCut } from './StoryArt';
-import {shortIntro,firstContact} from '../core/tutorial-b';
+import {shortIntro,contactScene} from '../core/tutorial-b';
 import {pendingWork} from './work-summary';
 import {takeDohaStory} from '../core/tutscene';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { enterIntroMusic, introCue, leadMember, memberSituation } from './bgm';
 import { SignalIcon } from './SignalIcon';
+import { RoomSide, placeStyle } from './LinkSide';
+import { cssUrl } from './Face';
+import { PxFace } from './pixel';
 // 첫 7일 대본 장면(Codex DAY 1~7) 화면. 비주얼 노벨 화면(VnStage)에 대본 줄 · 고르기 · 끝 버튼을 그린다.
 // 어느 장면 · 어떤 줄은 core/tutscene.ts가 상태에서 고름. 여기는 그리고 고른 답 · 봤음만 저장 — 난수 · 효과 없음, 숨김 값은 받지도 않음.
 import type { ComponentChildren } from 'preact';
@@ -25,7 +28,7 @@ import { npcBodyHas } from './Npc';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
 import { VnStage, type VnCast, type VnLine, type VnRel } from './VnStage';
-import { firstCeoCut, vnClock } from './vn-logic';
+import { firstCeoCut, memberColor, vnClock } from './vn-logic';
 import './firstweek.css';
 import { OFFICE_BG, PRACTICE_BG } from './new-art';
 
@@ -167,7 +170,7 @@ export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep,
 /** 오늘 화면 · 보고서 앞: 이 시간대에 보일 대본 장면이 있으면 그린다(없으면 null). */
 export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; go: (t: FwTarget) => void; slot: 'morning' | 'night' | 'report'; modal?: boolean }) {
   const v = tutPick(s, R, slot);
-  const contact=firstContact(s);
+  const contact=contactScene(s)&&(v?.id==='d1.dm'||v?.id==='d1.group');
   useLayoutEffect(()=>{
     if(contact)go({tab:'chat',room:null,focus:null});
   },[contact]);
@@ -179,7 +182,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
     extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;
 }
 /** 첫날은 아직 일반 LINK가 잠겨 있다. 개인 톡과 초대는 순서대로 읽고, 선택한 대화만 보관한다. */
-export function FirstNight({ v, run, finish, inline, initial, back, active = true }: { back?:()=>void; initial: number; inline?:boolean; v: TutView; run: Run; finish: () => void; active?:boolean; }) {
+export function FirstNight({ v, run, finish, inline, initial, back, active = true }: { back?:()=>void; initial: number; /** LINK 탭 안에서 읽을 때의 게임 상태 */ inline?:GameState; v: TutView; run: Run; finish: () => void; active?:boolean; }) {
   const modal=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{
     if(inline)return;
@@ -195,7 +198,6 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
   const advancing = useRef(-1);
   const [dots] = useState(typingOn);
   const sending = useRef(false);
-  const auto = v.id === 'd1.dm';
   const delay = firstDmDelay(v, count, dots);
   const next = (sound = true) => {
     if (last || !active || advancing.current === count) return;
@@ -207,73 +209,74 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
     });
     setCount(count + 1);
   };
-  useEffect(() => {
-    if (!active || delay === null) return;
-    let timer:number|undefined;
-    const arm = () => {
-      window.clearTimeout(timer);
-      if (!document.hidden) timer=window.setTimeout(()=>next(false),delay);
-    };
-    arm();
-    document.addEventListener('visibilitychange',arm);
-    return () => {window.clearTimeout(timer);document.removeEventListener('visibilitychange',arm)};
-  }, [active, v.id, count, delay]);
+  useAuto(active ? delay : null, () => next(false), v.id + count);
   useLayoutEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [v.id, count, last]);
-  const content=<>
-        <header class="chat-bar">
-          {back&&<button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>}
-          {v.id==='d1.group'?<Pfp kind="group" who="group" size={36}/>:title==='안준희'?<Pfp link who="T20" size={36}/>:<i class="chat-glyph g-outsider"/>}
-          <span class="chat-title"><b>{title}</b></span></header>
+  const messages=(face:(l:(typeof shown)[number])=>ComponentChildren)=>
         <div class="chat-log" ref={log} aria-live="polite" data-step={!last?'manual':undefined} tabIndex={last?undefined:0}
-          aria-label={last ? title : auto ? '첫 메시지 · 자동으로 이어 읽는 중' : '대화를 누르면 한 줄씩 읽습니다'} onClick={last ? undefined : () => next()}
+          aria-label={last ? title : '자동으로 이어 읽는 중 · 누르면 바로 다음 메시지'} onClick={last ? undefined : () => next()}
           onKeyDown={e=>{if(!last&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}}}>
           {shown.map((l,i) => {
             if (!l.who || l.who === 'system') return <p key={i} class="chat-note">{l.text}</p>;
             const mine = l.who === 'manager';
             const head=shown[i-1]?.who!==l.who;
             return <div key={i} class={'brow '+(mine?'me':'them')+(head?' head':'')}>
-              {!mine&&<span class={head?'bav':'bav gap'}>{head&&(l.name==='알 수 없는 번호'
-                ? <Pfp kind="outsider" who="unknown" size={40}/>
-                : <Pfp link who={l.who} size={40}/>)}</span>}
+              {!mine&&<span class={head?'bav':'bav gap'}>{head&&face(l)}</span>}
               <div class={mine?'bub me':'bub them'}>
                 {!mine&&head&&<span class="chat-who">{l.name}</span>}
                 <span class="txt">{l.text}</span>
               </div>
             </div>;
           })}
-          {auto&&active&&dots&&incoming&&<div class="brow them night-typing">
+          {active&&dots&&incoming&&<div class="brow them night-typing">
             <span class="bav gap" aria-hidden="true"/>
-            <span class="bub them night-dots" role="status" aria-label="상대가 입력 중"><i/><i/><i/></span>
+            <div class="bub them typing" role="status" aria-label="상대가 입력 중"><span class="txt">입력 중…</span></div>
           </div>}
-        </div>
-        {!auto&&!last&&<div class="chat-opts night-auto-controls">
-          <button class="chat-opt" onClick={()=>next()}>다음 메시지 보기 ›</button>
-        </div>}
-        {auto&&!last&&<div class="chat-opts night-auto-controls">
+        </div>;
+  const answers:Choice[]=(choice?.options??[]).map(o=>({key:o.id,label:o.label,run:()=>{
+    if(sending.current)return;
+    sending.current=true;
+    play('choice');
+    run(x => act.tut.choose(x,v.id,o.id));
+    setCount(v.lines.length + 1);
+  }}));
+  const content=<>
+        <header class="chat-bar">
+          {back&&<button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>}
+          {v.id==='d1.group'?<Pfp kind="group" who="group" size={36}/>:title==='안준희'?<Pfp link who="T20" size={36}/>:<i class="chat-glyph g-outsider"/>}
+          <span class="chat-title"><b>{title}</b></span></header>
+        {messages(l=>l.name==='알 수 없는 번호'?<Pfp kind="outsider" who="unknown" size={40}/>:<Pfp link who={l.who} size={40}/>)}
+        {!last&&<div class="chat-opts night-auto-controls">
           <small>자동으로 이어 읽는 중</small>
           <button class="chat-opt" onClick={()=>next()} aria-label="다음 메시지 바로 보기">바로 보기 ›</button>
         </div>}
         {last && choice && !answer && <>
           <div class="chat-opts lk-chips" role="group" aria-label="답장 고르기">
-            {choice.options.map(o => {
-              const c:Choice={key:o.id,label:o.label,run:()=>{
-                if(sending.current)return;
-                sending.current=true;
-                play('choice');
-                run(x => act.tut.choose(x,v.id,o.id));
-                setCount(v.lines.length + 1);
-              }};
-              return <ChipBtn key={c.key} c={c} pick={x=>x.run()}/>;
-            })}
+            {answers.map(c=><ChipBtn key={c.key} c={c} pick={x=>x.run()}/>)}
           </div>
         </>}
         {last && (!choice || answer) && <div class="chat-opts">
           <button class="chat-opt" onClick={finish}>{v.end?.label}</button>
         </div>}
     </>;
-  if(inline)return <section class="phone pane pane-chat chat chat-in" data-scene={v.id}>{content}</section>;
+  // LINK 탭 안: 다른 방과 똑같은 모양(왼쪽 큰 얼굴 · 오른쪽 대화). 번호를 모를 때는 얼굴 없이 장소만. 대화를 누르면 바로 다음 줄(DEC-354)
+  if(inline){
+    const group=v.id==='d1.group', who=group?'group':'T20', known=group||title==='안준희';
+    const opts:Choice[] = !last ? [] : choice&&!answer ? answers : [{key:'end',label:v.end?.label??'다음',run:finish}];
+    return <section class="phone pane pane-chat chat chat-in lkx lkx-room" data-scene={v.id} aria-label={title}
+      style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp'), '--mc': memberColor(who)?.bg ?? '#9b7bf0' } as Record<string, string>}>
+      {known&&inline?<RoomSide s={inline} id={who} quad={group}/>
+        :<div class="lkx-side" style={placeStyle('T20')}><i class="lkx-facebg" aria-hidden="true"/><div class="lkx-info"><h2><span class="lkx-name">{title}</span></h2></div></div>}
+      <div class="chat-bar lkx-bar"><button type="button" class="chat-back lkx-back" aria-label="방 목록으로" onClick={back}>‹ <b>LINK</b></button></div>
+      <div class="lkx-main">
+        {messages((l)=>l.name==='알 수 없는 번호'?<Pfp kind="outsider" who="unknown" size={40}/>:<PxFace id={l.who}/>)}
+        {opts.length>0&&<div class="chat-opts lk-chips lkx-answers"><div class="lkx-answer-row stack" role="group" aria-label={answer||!choice?undefined:'답장 고르기'}>
+          {opts.map(c=><ChipBtn key={c.key} c={c} pick={x=>x.run()}/>)}
+        </div></div>}
+      </div>
+    </section>;
+  }
   return (
     <dialog ref={modal} onCancel={e=>e.preventDefault()} class="vn fw8-night" role="dialog" aria-modal="true" aria-label={v.chapter} data-scene={v.id}>
       <div class="chat chat-in" style={{display:'flex',width:'100%',maxWidth:520,margin:'auto',padding:'max(14px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom))',boxSizing:'border-box'}}>{content}</div>
