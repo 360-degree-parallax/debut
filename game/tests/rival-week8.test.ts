@@ -5,6 +5,8 @@ import {tutPick,tutTask,tutSeen} from '../src/core/tutscene';
 import {needsChoice} from '../src/core/week-auto';
 import {serialize,deserialize} from '../src/core/save';
 import scenes from '../data/rival-week8.json';
+import { dialogueCut, storyPath } from '../src/ui/StoryArt';
+import { isScene } from '../src/ui/scene-focus';
 
 function start(){
  const s=newStoryGame(12345);
@@ -103,4 +105,11 @@ it('대면과 통화는 발화 단위로 끝내고 문자와 댓글은 원래 �
    }
  }
  expect(scenes.find(x=>x.id==='w08.side-stage')?.lines.some(l=>l.text.endsWith('ㅋㅋ〉'))).toBe(true);
+});
+it('여준서의 커버 영상과 사무실에 온 태건은 그 대목에서만 그림이 나온다(DEC-366)',()=>{
+ const cut=(id:string)=>scenes.find(x=>x.id===id)!.lines.map(l=>dialogueCut(id,l.text));
+ const at=(id:string,key:string)=>cut(id).flatMap((x,i)=>x===key?[i]:[]);
+ expect(at('w03.side-cover','w03-cover')).toEqual([1,2,3,22,23]);
+ expect(at('w08.side-stage','w08-stage')).toEqual([18,19,20,21,22,23]);
+ for(const key of ['w03-cover','w08-stage'])expect(isScene(storyPath(key)),key).toBe(true);
 });

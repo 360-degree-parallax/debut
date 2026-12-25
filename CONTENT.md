@@ -1,5 +1,6 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-25 · Claude · `scene-art-5` ([DEC-366](06-decisions/decision-log.md)) · 이야기 그림 3장 교체, 2장 추가(이야기 원화 파일 82 → 84). 원고 수는 그대로.
 2026-12-25 · Claude · `claude/week-theme-1225` ([DEC-338](06-decisions/decision-log.md), 병합 전) · `game/data/week-themes.json`(목표 28개의 카드 글 · 월~금 일정 · 밤 LINK 원고 7종 × 네 사람)과 `game/data/morning-card.json`(아침 포토카드 말풍선 혼자 4줄 · 둘이 6줄) 추가. 새 그림 파일은 없다. 관계 장면 · 게시물 · 사건 원고 수는 그대로.
 2026-12-25 · Codex · codex/free-rivals-w8 · PR #398 · [앞 팀과 뒤 팀](04-scenario/free-rivals-w8.md) · rival-week8.json 11장면, 선택 3곳·답 6개, 조건·답변 포함 대사와 지문 376줄. 기존 앵콜 조합 1건 삭제, 피드·게시판 글 교체. 실측은 신규 파일의 lines 및 choice.options[].lines 합계. 문장 5원칙 검수에서 반복되던 농담을 걷어 내고 승재의 메모 습관이 마지막에 매니저의 말로 돌아오도록 했다. [무료 1~8주 CG 위치표](04-scenario/week01-08-cg.md) · 기존 대본 8개 파일의 문자열 49곳 교정, 주간 대관 안내 2종 추가. 장면·선택·대사 배열 길이 유지. 기존 연결과 신규 제안 10곳을 분리했다.
 2026-12-25 · Claude · `card-ceo-1`(2026-12-25 배포) · 일정 카드 M13 파일 교체. 파일 수와 원고 수는 그대로.

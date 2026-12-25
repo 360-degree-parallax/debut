@@ -7,7 +7,7 @@
   },
   "day": {
     "shoot": ["art/story/w1-16.webp", "art/story/w10.webp"],
-    "group": ["art/story/w1-10-vn.webp", "art/story/w1-11.webp", "art/story/w1-01.webp", "art/story/extend.webp", "art/story/w13.webp", "art/story/debut.webp"],
+    "group": ["art/story/w1-10-vn.webp", "art/story/w1-11.webp", "art/story/w1-01.webp", "art/story/extend.webp", "art/story/w13.webp"],
     "vocal": ["art/story/week2/song-1.webp", "art/story/w34.webp", "art/story/mo_lyric.webp"],
     "rest": ["art/story/dorm-night.webp", "art/story/dorm-pm.webp", "art/story/dorm-am.webp", "art/story/lf_room_clean.webp", "art/story/week2/rest-2.webp"],
     "field": ["art/story/w88.webp", "art/story/rival_debut.webp", "art/story/w108.webp"],
