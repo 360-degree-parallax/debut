@@ -11,9 +11,8 @@ import {takeDohaStory} from '../core/tutscene';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { enterIntroMusic, introCue, leadMember, memberSituation } from './bgm';
 import { SignalIcon } from './SignalIcon';
-import { RoomSide, placeStyle } from './LinkSide';
+import { LinkFace, RoomSide, placeStyle } from './LinkSide';
 import { cssUrl } from './Face';
-import { PxFace } from './pixel';
 // 첫 7일 대본 장면(Codex DAY 1~7) 화면. 비주얼 노벨 화면(VnStage)에 대본 줄 · 고르기 · 끝 버튼을 그린다.
 // 어느 장면 · 어떤 줄은 core/tutscene.ts가 상태에서 고름. 여기는 그리고 고른 답 · 봤음만 저장 — 난수 · 효과 없음, 숨김 값은 받지도 않음.
 import type { ComponentChildren } from 'preact';
@@ -274,7 +273,7 @@ export function FirstNight({ v, run, finish, inline, initial, back, active = tru
         :<div class="lkx-side" style={placeStyle('T20')}><i class="lkx-facebg" aria-hidden="true"/><div class="lkx-info"><h2><span class="lkx-name">{title}</span></h2></div></div>}
       <div class="chat-bar lkx-bar"><button type="button" class="chat-back lkx-back" aria-label="방 목록으로" onClick={back}>‹ <b>LINK</b></button></div>
       <div class="lkx-main">
-        {messages((l)=>l.name==='알 수 없는 번호'?<Pfp kind="outsider" who="unknown" size={40}/>:<PxFace id={l.who}/>)}
+        {messages((l)=>l.name==='알 수 없는 번호'?<Pfp kind="outsider" who="unknown" size={40}/>:<LinkFace id={l.who}/>)}
         {opts.length>0&&<div class="chat-opts lk-chips lkx-answers"><div class="lkx-answer-row stack" role="group" aria-label={answer||!choice?undefined:'답장 고르기'}>
           {opts.map(c=><ChipBtn key={c.key} c={c} pick={x=>x.run()}/>)}
         </div></div>}

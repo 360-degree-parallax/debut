@@ -12,11 +12,30 @@ import { bigArt } from './team-view';
 import { cssUrl, portraitUrl } from './Face';
 import { OFFICE_BG } from './new-art';
 import { linkContact } from './link-contacts';
+import { linkBig, linkGroup, linkSelfie } from './link-portraits';
 import { Pfp } from './Pfp';
+import { PxFace } from './pixel';
 import { memberColor } from './vn-logic';
 
 /** 방 얼굴 그림. 전용 원화가 있는 첫 팀은 원화, 나머지는 초상(TEAM과 같은 고르기). */
 export const faceArt = (id: string) => asMember(bigArt(id), 'link');
+/** LINK 큰 얼굴 칸의 <img> 값. 사용자가 고른 사진(DEC-356)이 있으면 그 사진, 없으면 원래 그림. */
+export const bigPhoto = (id: string, cut: Parameters<typeof memberImg>[1], aspect: number) => {
+  const p = linkBig(id);
+  return p ? { src: portraitUrl(p.src), style: { objectPosition: p.at }, 'data-lk-photo': id } : memberImg(portraitUrl(faceArt(id)), cut, { aspect, screen: 'link' });
+};
+/** 말풍선 옆 · 목록의 작은 얼굴. 고른 사진이 없는 멤버는 SD 얼굴. */
+export function LinkFace({ id }: { id: string }) {
+  const src = linkSelfie(id);
+  return src ? <span class="px-face lk-photo" data-face-of={id} aria-hidden="true"><img src={portraitUrl(src)} alt="" decoding="async" /></span> : <PxFace id={id} />;
+}
+/** 단톡 사진 한 장. 첫 팀이 아니면 네 얼굴을 나눠 그림. */
+export const GroupPhoto = ({ ids, small }: { ids: string[]; small?: boolean }) => {
+  const src = linkGroup(ids);
+  if (src) return <img class={small ? 'lkx-gphoto' : 'lkx-face'} src={portraitUrl(src)} data-lk-group alt="" decoding="async" />;
+  return small ? <span class="lkx-grid4" aria-hidden="true">{ids.slice(0, 4).map((id) => <LinkFace key={id} id={id} />)}</span>
+    : <div class="lkx-quad">{ids.map((id) => <img key={id} {...memberImg(portraitUrl(faceArt(id)), 'face', { screen: 'link' })} alt="" decoding="async" />)}</div>;
+};
 /** LINK의 첫 팀 얼굴 뒤에 까는 장소 그림(DEC-264 · game/docs/assets/member-art-map.md). 앨범에 아직 없는 컷은 쓰지 않음. */
 const PLACES: Record<string, string> = { T01: 'practice-room', T02: 'recording-booth', T03: 'dorm-rooftop', T20: 'backstage' };
 export const placeStyle = (id: string): Record<string, string> => (PLACES[id] ? { '--lk-place': cssUrl(`scene/portrait/${PLACES[id]}.webp`) } : {});
@@ -39,8 +58,9 @@ export function RoomSide({ s, id, live, openCard, quad, calm }: { s: GameState; 
   return (
     <div class={'lkx-side' + (m ? '' : ceo ? ' ceo' : ' work')} style={{ '--mc': memberColor(id)?.bg ?? '#cdbfe6', ...placeStyle(id) } as Record<string, string>}>
       {m && !quad && PLACES[id] && <i class="lkx-facebg" aria-hidden="true" />}
-      {quad ? <div class="lkx-quad">{s.members.map((x) => <img key={x.id} {...memberImg(portraitUrl(faceArt(x.id)), 'face', { screen: 'link' })} alt="" decoding="async" />)}</div>
+      {quad ? <GroupPhoto ids={s.members.map((x) => x.id)} />
         : ceo ? <div class="lkx-face lkx-office"><img class="bg" src={portraitUrl(OFFICE_BG)} alt="" decoding="async" /><img class="who" {...ceoImg('talk', 1.28)} alt="" /></div>
+        : m ? <img class="lkx-face" {...bigPhoto(id, 'close', 1.1)} alt="" decoding="async" />
         : art && <img class="lkx-face" {...memberImg(portraitUrl(art), 'close', { aspect: 1.1, screen: 'link' })} alt="" decoding="async" />}
       <div class="lkx-info">
         <h2>
@@ -87,7 +107,7 @@ export function ReplyMark({ s, room, fx, live, numbers }: { s: GameState; room: 
 export function StageUp({ s, up, bits, close }: { s: GameState; up: NonNullable<LineFx['up']>; bits: LineFx['bits']; close: () => void }) {
   return (
     <button type="button" class="lkx-up" data-lk-up onClick={close} style={{ '--mc': memberColor(up.id)?.bg ?? '#bafffc' } as Record<string, string>}>
-      <img {...memberImg(portraitUrl(faceArt(up.id)), 'chest', { aspect: 1, screen: 'link' })} alt="" />
+      <img {...bigPhoto(up.id, 'chest', 1)} alt="" />
       <span class="lkx-up-text">
         <strong>{roomName(s, up.id)}</strong>
         <span><s>{stageDef(up.from).name}</s> → <b>{stageDef(up.to).name}</b></span>
