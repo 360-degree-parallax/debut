@@ -92,7 +92,7 @@ try {
   // 월요일 밤부터 화면만 눌러 금요일 퇴근길까지(날짜를 옮기지 않음)
   async function week(){
     await start(false,true);
-    const seen=[];
+    const seen=[];let asked=0;
     for(let i=0;i<120&&!await fb.count();i++){
       const day=await p.locator('.df-day').count()?await p.locator('.df-day').getAttribute('data-day'):null;
       if(day!==null&&seen.at(-1)!==day)seen.push(day);
@@ -102,7 +102,10 @@ try {
       if(!await p.locator('.end-day').count()&&await p.getByText('이번 주 팬 반응').first().isVisible().catch(()=>false)){
         seen.push('reaction');await shot('week-run-reaction-993x459');
         await p.getByRole('button',{name:'다음',exact:true}).click();await p.waitForTimeout(900);
-        continue; // 남은 선택 일이 있으면 「하루를 마칠까요?」가 한 번 더 뜸(기존 흐름)
+        // 남은 일은 팬 반응 앞에서 이미 확인했으므로 「다음」에서 다시 묻지 않음
+        assert.equal(await p.locator('.end-day').count(),0,'「하루를 마칠까요?」는 한 번만 · 앞서 확인 '+asked);
+        console.log('금요일 「하루를 마칠까요?」 앞서',asked,'번 · 팬 반응 「다음」 뒤 0번');
+        continue;
       }
       // 가운데에 뜨는 장면(데뷔곡 회의 등)은 보이는 것을 눌러 넘김
       if(await p.locator('.modal').count()){
@@ -129,6 +132,7 @@ try {
       if(await p.evaluate(()=>{if(document.querySelector('.end-day,.df-go:not([disabled])'))return false;const b=[...document.querySelectorAll('button:not([disabled])')].find(x=>x.offsetParent&&!x.className&&!x.closest('.mtabs,.devdock'));b?.click();return !!b})){if(process.env.TRACE)console.log(i,'click choice');await p.waitForTimeout(900);continue}
       // 열린 연락: 답이 있으면 첫 답, 없으면 닫음
       if(await click('.df-later')){await p.waitForTimeout(900);continue}
+      if(day==='4'&&await p.locator('.end-day .end-go:not([disabled])').count())asked++;
       await click('[data-phone=decline]')||await click('.end-day .end-go:not([disabled])')||await click('.end-day [data-end=review] button')||await click('.end-day [data-end] button')||await click('.df-go:not([disabled])');
       await p.waitForTimeout(700);
       if(process.env.TRACE&&i%5===0)console.log(i,day,await p.evaluate(()=>[...document.querySelector('.wrap')?.querySelectorAll('main section, main > *, [role=dialog]')??[]].slice(0,8).map(e=>e.className).join('|')+' :: '+[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,12)).join(',')));
