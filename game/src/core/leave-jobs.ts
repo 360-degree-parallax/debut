@@ -3,6 +3,7 @@
 import type {GameState} from './model';
 import type {Job} from './studio';
 import {bundle} from './week-grid';
+import {fitMinutes} from './care';
 
 /** 바뀐 것이 없으면 그대로, 남은 사람이 없으면 null. */
 function prune(job:Job,here:Set<string>):Job|null{
@@ -10,13 +11,14 @@ function prune(job:Job,here:Set<string>):Job|null{
   const stays=parts.filter(x=>x.members.every(id=>here.has(id)));
   const alone=(x:Job)=>!!x.duoSync&&!here.has(x.duoSync.with);
   if(stays.length===parts.length&&!stays.some(alone))return job;
-  const kept=stays.map(x=>alone(x)?{...x,duoSync:undefined}:x);
+  // 짝이 빠진 둘이 연습과, 한 명이 빠진 반나절의 집중 배율(DEC-319)은 표시를 뗀다
+  const kept=stays.map(x=>alone(x)||x.share?{...x,duoSync:alone(x)?undefined:x.duoSync,share:undefined}:x);
   const [first,...rest]=kept;
   if(!first)return null;
   const alongside=rest.length?rest.map(({task,approach,members,shortform,duoSync})=>({task,approach,members,...(shortform?{shortform}:{}),...(duoSync?{duoSync}:{})})):undefined;
-  if(stays[0]===job)return {...job,alongside,duoSync:first.duoSync};
+  if(stays[0]===job)return fitMinutes({...job,alongside,duoSync:first.duoSync,share:first.share});
   // 대표 일이 빠지면 함께 하던 일 하나가 대표가 됨. 칸(오전 · 오후)과 지켜보기는 그대로.
-  return {...first,alongside,...(job.half?{half:job.half}:{}),...(job.watch?{watch:true}:{})};
+  return fitMinutes({...first,alongside,...(job.half?{half:job.half}:{}),...(job.watch?{watch:true}:{})});
 }
 
 /** w(편집본)의 오늘(from 요일)부터 남은 칸을 정리하고 비운 일의 이름을 돌려줌. */

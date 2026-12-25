@@ -85,6 +85,7 @@
 .wl-short{display:none}
 .wl-chips{display:flex;gap:5px;min-width:0}
 .wl-pair .wl-chips{grid-area:chips}
+.wl-rec{font-size:13px;font-weight:700;color:var(--fl-mint)}
 .wrap.app .wkd .wl-chips button,.wrap.app .wkd .wl-variants button{font-size:12.5px;font-weight:700;border-radius:10px;background:#ffffff14;color:#d5c9ea;white-space:nowrap;min-height:36px;padding:0 8px;text-align:center}
 .wrap.app .wkd .wl-chips button{flex:1 1 0;min-width:36px}
 /* 보이는 크기는 그대로 두고 손가락이 닿는 자리만 위아래로 넓힘 */
@@ -185,4 +186,86 @@
   .wrap.app .wkd .wkv-mission,.wkd .wkv-mission{flex-direction:column;justify-content:center;gap:0;min-height:36px;line-height:1.25}
   .wrap.app .wkd .wkv-mission.is-after,.wkd .wkv-mission.is-after{display:none}
   .wl-four{display:none}
+}
+
+/* ── 챙기기 · 하루/오전/오후 · 비우기 · 나뉜 날(DEC-340) ── */
+.wrap.app .wkd.wkd-pick>.wkd-head{flex-wrap:nowrap}
+.wkd-pick .wkd-tabs{flex:none}
+.wkd-span{display:flex;gap:4px;margin-left:clamp(2px,1cqw,12px);min-width:0;flex:0 1 auto}
+.wrap.app .wkd .wkd-span button{display:inline-flex;align-items:center;gap:5px;height:44px;padding:0 clamp(8px,1.3cqw,14px);min-width:44px;justify-content:center;font-size:clamp(13px,4cqh,15px);font-weight:var(--px-w-strong);color:#c9bde0;white-space:nowrap;border:var(--panel-line) solid var(--wkp-edge);border-radius:var(--panel-r);background:#160e2ee6}
+.wrap.app .wkd .wkd-span button{flex:none}
+.wrap.app .wkd .wkd-span button:has(small){flex:0 1 auto;min-width:60px;overflow:hidden}
+.wkd-span button small{font-size:inherit;font-weight:500;color:#a99cc8;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wrap.app .wkd .wkd-span button[aria-pressed=true]{color:#fff;border-color:var(--fl-mint);background:#3d2675}
+.wrap.app .wkd .wkd-span button:disabled{opacity:.45}
+.wrap.app .wkd .wkd-tabs button[aria-disabled=true]{opacity:.35}
+.wkc-grid{display:grid;grid-auto-rows:minmax(0,1fr);gap:clamp(4px,2cqh,10px);min-width:0;min-height:0}
+.wkc-row{display:flex;flex-direction:column;gap:clamp(3px,1cqh,6px);min-height:0}
+.wkc-grid h4{margin:0;flex:none;font:600 clamp(12.5px,3.6cqh,14px)/1.35 var(--font-ko);color:#d5c9ea}
+.wkc-row>div{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(7px,1.1cqw,11px)}
+.wrap.app .wkd .wkc-grid .wkd-opt>b{left:9px;right:6px;bottom:8px;max-width:none;font-size:clamp(13.5px,4.2cqh,17px)}
+.wrap.app .wkd .wkc-grid .wkd-opt>i{right:6px;top:6px;width:24px;height:24px}
+.wkc-who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;flex:none}
+.wrap.app .wkd .wkc-who button{display:grid;justify-items:center;gap:clamp(1px,.7cqh,4px);padding:clamp(5px,1.7cqh,9px) 0 clamp(3px,1.2cqh,6px);border:var(--panel-line) solid var(--wkp-edge);border-radius:var(--panel-r);background:#160e2ee6;font-size:clamp(13px,3.7cqh,15px);line-height:1.25;color:#e6dcf5}
+.wrap.app .wkd .wkc-who button[aria-pressed=true]{border-color:var(--fl-mint);background:#3d2675;color:#fff}
+.wrap.app .wkd .wkc-who button:disabled{opacity:.4}
+.wkc-who .px-face{--px-face:clamp(28px,9.6cqh,42px)}
+.wkc-who em{font-style:normal;color:#c9bde0}
+.wkc-who em.is-low{color:#ffb3b3}
+.wkd .wkc-gain,.wkd .wkc-change,.wkc-rest{font-size:clamp(13px,3.8cqh,15px);line-height:1.4;color:#e6dcf5;word-break:keep-all}
+.wkd .wkc-gain{margin-top:clamp(2px,1cqh,6px)}
+.wkc-gain b{color:var(--fl-mint);font-weight:var(--px-w-strong)}
+.wkc-rest{display:flex;align-items:center;gap:6px;border-top:1px solid var(--wkd-line);padding-top:clamp(5px,1.6cqh,9px)}
+.wkc-rest .px-face{--px-face:clamp(20px,6.4cqh,26px)}
+.wkc-rest span:last-child{margin-left:3px}
+.wkd .wkc-change{color:#ffdf9e}
+.wkd-put{display:flex;gap:7px;flex:none}
+.wrap.app .wkd .wkd-put>.wb-cta{flex:1 1 0;height:clamp(44px,13cqh,56px);min-height:44px;padding:0 6px;white-space:nowrap}
+.wrap.app .wkd .wkd-put>.wkd-clear{flex:none;padding:0 clamp(8px,1.4cqw,16px);min-width:52px;min-height:44px;border-radius:0;font-size:clamp(13px,3.8cqh,15px);font-weight:var(--px-w-strong);color:#e6dcf7;background:var(--px-btn-sub),#1b1235e6;white-space:nowrap}
+.wkc-held{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-bottom:5cqh;text-align:center}
+.wrap.app .wkd .wkc-held>.wkd-opt{display:block;width:min(62cqw,460px);height:46cqh}
+.wkc-held h3{font-size:clamp(18px,6cqh,22px)}
+.wkc-held p{font-size:clamp(13.5px,4cqh,16px);color:#e6dcf5}
+.wrap.app .wkd .wkd-card.is-split{background:#120c24}
+.wkd-split{position:absolute;inset:0;display:grid;grid-template-rows:1fr 1fr}
+.wkd-split>span{position:relative;overflow:hidden;background-size:cover;background-position:center 24%}
+.wkd-split>span+span{border-top:1px solid #dbb6ff80}
+.wkd-split>span::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#120c24e6,#120c2440 78%)}
+.wkd-split small,.wkd-split b{position:absolute;z-index:1;left:clamp(6px,1cqw,10px);text-shadow:0 1px 4px #0d0819;white-space:nowrap}
+.wkd-split small{top:clamp(3px,1cqh,5px);font-size:clamp(11px,2.9cqh,12.5px);color:#d5c9ea;font-weight:500}
+.wkd-split b{bottom:clamp(3px,1cqh,5px);font-size:clamp(12.5px,1.55cqw,15px);line-height:1.2;font-weight:var(--px-w-strong);color:#fff}
+.wkd-split .is-empty b{color:var(--fl-mint)}
+.wkd-split .px-face{position:absolute;z-index:1;right:5px;bottom:5px;--px-face:clamp(20px,6cqh,26px)}
+.wkd-split .px-face:has(+.px-face),.wkd-split .px-face+.px-face{bottom:auto;top:4px}
+.wkd-split .px-face+.px-face{right:calc(8px + clamp(20px,6cqh,26px))}
+.wkd-cared{position:absolute;z-index:2;right:6px;bottom:8px;display:flex;gap:4px;--px-face:clamp(20px,6cqh,26px)}
+
+/* 사무실에 남기: 하루 시작 단추 바로 위 · 조용한 단추 */
+.wrap.app .wkd .desk-stay,.wrap.app .sun .desk-stay{flex:none;min-height:44px;padding:0 12px;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub),#1b1235e6;color:#e6dcf7;font:var(--px-w-strong) clamp(12.5px,3.6cqh,14.5px) var(--px-ui-font);letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
+.wrap.app .wkd .desk-stay{width:100%;padding:0 4px}
+.wrap.app .sun .desk-stay{font-size:14px}
+.wrap.app :is(.wkd,.sun) .desk-stay[aria-pressed=true]{color:var(--fl-mint)}
+.wkv-side.has-desk{gap:4px}
+.wrap.app .wkd .has-desk>.wkv-mission,.wkd .has-desk>.wkv-mission{display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:6px;min-height:0;height:auto;padding:0;border:0;background:none;line-height:1.25;white-space:nowrap}
+.wrap.app .wkd.wkv .has-desk>.wkd-go{height:clamp(44px,12cqh,58px)}
+.wrap.app .desk-sheet ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wrap.app .desk-sheet li button{width:100%;min-height:64px;padding:10px 14px;display:grid;gap:3px;text-align:left}
+.wrap.app .desk-sheet li small{font-size:13px;font-weight:500;color:#d5c9ea}
+.wrap.app .desk-sheet p{margin:0;font-size:14px;line-height:1.5;color:#e6dcf5}
+
+/* 작은 폰: 「비우기」 옆의 「금요일 오전에 넣기」가 단추 끝에 닿지 않게 */
+@container wkd (max-width:760px){
+  .wrap.app .wkd .wkd-put:has(>.wkd-clear){gap:5px}
+  .wrap.app .wkd .wkd-put>.wkd-clear{min-width:46px;padding:0 4px}
+  .wrap.app .wkd .wkd-put:has(>.wkd-clear)>.wb-cta{font-size:15px;letter-spacing:-.03em;padding:0 4px}
+}
+
+/* 주소창이 남아 아주 낮은 가로폰(844×340): 연습 방식 줄이 아래 판에 가리지 않게 판을 내리고 줄을 판 바로 위에 붙임 */
+@container wkd (max-height:352px){
+  .wl-bottom{bottom:6px}
+  .wl-pick:has(>.wl-hint) .wl-bottom{bottom:20px}
+  .wl-pick>.wl-variants{top:auto;bottom:107px}
+  .wl-pick:has(>.wl-hint)>.wl-variants{bottom:120px}
+  .wrap.app .wkd .wl-pick:has(>.wl-hint)>.wl-variants button{min-height:28px}
+  .wkd .wl-hint{bottom:2px}
 }
