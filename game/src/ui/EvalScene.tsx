@@ -1,3 +1,4 @@
+import { crowdPoints } from '../core/crowd';
 import { evaluationCut } from './StoryArt';
 import { MonthEval } from './MonthEval';
 import { DebutEval } from './road/DebutEval';
@@ -104,7 +105,7 @@ function Evaluation({ s, e, run }: { s: GameState; e: EvalEvent; run: Run }) {
           {details && <div class="evs-details" id="eval-detail" aria-label="평가 근거">
             <dl class="evs-rows">
               {numbers.map(r => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
-              {later && <div><dt>{PRESSURE_TEXT.evalStage.later}</dt><dd>{later.value} / {later.target}</dd></div>}
+              {later && <div><dt>{PRESSURE_TEXT.evalStage.later}</dt><dd>{crowdPoints(later.value, 'popularity', R)} / {crowdPoints(later.target, 'popularity', R)}</dd></div>}
             </dl>
             {how && <p class="evs-ext">{how}</p>}
             {ext && <p class="evs-ext"><b>{ext.head}</b> {ext.days}</p>}
@@ -116,7 +117,7 @@ function Evaluation({ s, e, run }: { s: GameState; e: EvalEvent; run: Run }) {
               <b class={`evs-stamp${v.pass ? ' foil-frame' : ' is-fail'}`}>{v.stamp}</b>
               <div class="evs-values">
                 <span>팀 평균 <b>{numbers[1]?.value}</b> / 기준 <b>{numbers[0]?.value}</b></span>
-                {e.debut && e.stage && <small>인기 <b>{e.stage.value}</b> / 기준 <b>{e.stage.target}</b></small>}
+                {e.debut && e.stage && <small>인기 <b>{crowdPoints(e.stage.value, 'popularity', R)}</b> / 기준 <b>{crowdPoints(e.stage.target, 'popularity', R)}</b></small>}
                 {phase === 'extension' && ext && <small>{ext.head} · {ext.days}</small>}
               </div>
             </div>
