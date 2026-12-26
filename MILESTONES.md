@@ -1,5 +1,9 @@
 # DEBUT 본편 마일스톤
 
+2026-12-26 · Claude · 회사 통장 · 회사 성장 · 일정과 보고([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 표시와 이동만 바뀌고 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 통장의 목표 그림 → 회사 성장 → 뒤로. 합계는 그대로.
+2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)). 합계는 그대로.
+2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)). 합계는 그대로.
+2026-12-25 · Claude · 「일정과 보고」를 다음 목표 사진과 지표 한 장으로 확정([DEC-382](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-26 · Claude · `rel-map` · 관계 지도와 두 사람 상세([DEC-369](06-decisions/decision-log.md)). 표시와 이동만 바뀌고 규칙 · 수치 · 저장은 그대로. 다음 검수는 가로 실기기에서 장면 끝 → 두 사람 상세 → 돌아가기. 합계는 그대로.
 2026-12-26 · Claude · `merge-ship` · 수첩 → LINK 「나에게」 방 확정([DEC-381](06-decisions/decision-log.md)). 아직 구현 전이라 판정 유지. 합계는 그대로.
 2026-12-26 · Claude · `harness` · 검사 · 배포 도구 정리. 게임 동작에 영향이 없어 판정 유지. 합계는 그대로.
@@ -8,12 +12,6 @@
 2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 무료분 8주 공개 조건과 대화 검수 진행. CG와 주차 완료 판정 유지. 다음 검수는 트렌드 빈칸과 보관 후 재게시 화면. 팬 호칭과 영상 속 화자를 확인할 수 있는 범위를 재검수했다.
 
 2026-12-26 · Claude · TEAM 「멤버」 한 화면을 배포([DEC-373](06-decisions/decision-log.md)). 합계는 그대로.
-
-2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)). 합계는 그대로.
-
-2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)). 합계는 그대로.
-
-2026-12-25 · Claude · 「일정과 보고」를 다음 목표 사진과 지표 한 장으로 확정([DEC-382](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · TEAM 「멤버」를 일러스트 그라데이션과 실력 두 줄의 한 화면으로 확정, 실력 상세 · 성장 기록은 뺌([DEC-373](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 사진첩 · 성장 기록 · 목표 목록을 겹치는 화면에 합치기로 확정([DEC-370](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · TEAM 「관계」 지도 다듬기와 「두 사람 상세」 새 화면, 들어가는 길 두 개를 확정([DEC-369](06-decisions/decision-log.md)). 합계는 그대로.

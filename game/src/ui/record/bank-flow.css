@@ -94,8 +94,7 @@
 .wrap.app .tr .mn-days h3{font-size:max(17px,calc(var(--u)*22));font-weight:600}
 .wrap.app .tr .mn-days .mn-close{min-width:64px;background:var(--px-btn-sub);color:#e6dcf7;font-weight:500}
 .mn-days .mn-days-body{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-content:start;font-size:max(13px,calc(var(--u)*15))}
-/* 관계 화면의 .tr-line(team-rel.css, 가운데에 띄우는 한 줄)이 내역 줄까지 겹쳐 놓던 것을 되돌림 */
-.wrap.app .tr .mn-days .tr-line{position:static;translate:none;width:auto;margin:0;text-align:left;text-shadow:none;font-size:inherit;display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.wrap.app .tr .mn-days .tr-line{margin:0;gap:10px;padding:5px 0}
 .mn-days summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 /* 앱 공통 section 칸 모양을 벗김(어두운 판 위 흰 칸 방지) */
 .wrap.app main.tabbed .tr .mn-days section,.wrap.app .tr .mn-days section{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;color:#fff;min-width:0}

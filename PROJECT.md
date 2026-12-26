@@ -1,5 +1,9 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Claude · 회사 통장 「돈의 흐름」 · 회사 성장 · 일정과 보고를 배포([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 콘셉트 회의는 「앨범 재킷」으로 확정하고 개발 시작([DEC-384](06-decisions/decision-log.md)). 남은 일: 「이뤘어요」 한 번 보여 주기와 인지도 오른 만큼은 저장이 필요해 보류. 합계 유지.
+2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 「일정과 보고」를 다음 목표 사진과 지표 한 장으로 확정([DEC-382](06-decisions/decision-log.md)).
 2026-12-26 · Claude · `rel-map` · TEAM 「관계」 지도와 「두 사람 상세」 구현([DEC-369](06-decisions/decision-log.md)). 짝의 호흡이 가득 찬 장면과 새로 발견한 말에서도 상세로 들어감. 남은 일: 장면마다 맞는 그림, 자리글 다듬기(`team-pair.json`). 합계 유지.
 2026-12-26 · Claude · `merge-ship` · 수첩을 LINK 「나에게」 방으로 옮기기로 확정([DEC-381](06-decisions/decision-log.md)), 개발 전. 관계 지도 · 멤버 화면 · LINK 사진첩 · 오늘 일 바꾸기가 합쳐진 뒤 시작. 합계 유지.
 2026-12-26 · Claude · `harness` · 검사 · 배포 도구 정리. 검사 목록을 [verify.mjs](game/tools/verify.mjs) 한 곳에 모아 겹쳐 돌리고, GitHub 검사는 여섯 묶음으로 나눔. 배포([ship.mjs](game/tools/ship.mjs)) · 작업 폴더([worktree.mjs](game/tools/worktree.mjs)) 도구와 작업 전 훅 추가. 기존 검사는 모두 유지하고 CI에 없던 화면 시험 6개(store146 · home-day · road-wall · empty-preview · link-auto · friday-bye)를 더함. 게임 화면 · 수치 영향 없음, 합계 유지.
@@ -8,12 +12,6 @@
 2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 기존 첫 달 6편·둘째 달 2편과 공유 경로 유지. 팬 글·BUZZ 추가, 첫 인사 보관 후 승재 LINK 추가. 기기에서 보관 중 빈 날 간격을 확인할 것. [개정 원고 29편](04-scenario/pulse-free-dialogue.md) 추가.
 
 2026-12-26 · Claude · TEAM 「멤버」 한 화면을 배포([DEC-373](06-decisions/decision-log.md)).
-
-2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).
-
-2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)).
-
-2026-12-25 · Claude · 「일정과 보고」를 다음 목표 사진과 지표 한 장으로 확정([DEC-382](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「멤버」를 일러스트 그라데이션과 실력 두 줄의 한 화면으로 확정, 실력 상세 · 성장 기록은 뺌([DEC-373](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 사진첩 · 성장 기록 · 목표 목록을 겹치는 화면에 합치기로 확정([DEC-370](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「관계」 지도 다듬기와 「두 사람 상세」 새 화면, 들어가는 길 두 개를 확정([DEC-369](06-decisions/decision-log.md)).

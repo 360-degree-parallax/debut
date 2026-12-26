@@ -81,7 +81,7 @@ describe('승급 답과 길', () => {
   });
   it('시설로 가던 길은 「회사 성장」으로', () => {
     expect(stackFor({ n: 1, to: 'growth' }).at(-1)).toEqual({ page: 'company', k: 'growth', id: undefined });
-    expect(app).toContain("const to = id === 'dorm' ? 'dorm' : 'growth';");
+    expect(app).toMatch(/const openGrowth = [\s\S]{0,120}openTeam\('growth'\)/); // 통장의 목표 그림도 여기로(DEC-376)
     expect(app).not.toContain("'facility'");
   });
 });
