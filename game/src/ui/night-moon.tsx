@@ -1,7 +1,7 @@
 // HOME 밤 「차오르는 달」(DEC-378): 요일만큼 찬 큰 달 · 앞에 선 한 사람 · 왼쪽 이번 주 달과 네 사람 줄 · 오른쪽 「내일로 가기 전에」.
 // 창을 띄우지 않고 이 한 장에서 읽음. 계산은 night-moon-view.ts, 눌렀을 때 하는 일은 DayFlow.tsx.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import TEXT from '../../data/home-night.json';
 import type { Rules } from '../core/config';
 import type { GameState } from '../core/model';
@@ -98,15 +98,12 @@ export interface NightProps {
   act: (item: NightItem) => void;
   /** 첫 주 금요일(퇴근길 없는 한 주 정리): 이번 주 값 */
   week: boolean;
-  /** 검수가 남아 다음 날 단추를 누른 횟수(바뀌면 첫 묶음으로 가고 그 줄이 밝아짐) */
-  nudge: number;
   half?: ComponentChildren;
 }
-export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, week, nudge, half }: NightProps) {
+export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, week, half }: NightProps) {
   const [sheet, setSheet] = useFrontSheet();
   const { front, setPick, say: urgent } = useFront(s, jobIds);
   const [page, setPage] = useState(0);
-  useEffect(() => { if (nudge) setPage(0); }, [nudge]);
   const rows = memberRows(s, R, studio), line = teamLine(s, R, studio, week), list = pageItems(items, page);
   // 네 줄에 이미 적힌 일정 이름은 아래 한 줄에서 뺌
   const team = { ...line, parts: line.parts.filter((p) => !rows.some((r) => r.what === p.text)) };
@@ -132,12 +129,12 @@ export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, wee
     </div>
     {(items.length > 0 || half) && <div class="nm-todo" role="group" aria-label={TEXT.todo}>
       {items.length > 0 && <h2>{TEXT.todo}</h2>}
-      <ul>{list.rows.map((x) => <li key={x.key + (x.must ? nudge : '')}>
-        <button type="button" class={'nm-item' + (x.must && nudge ? ' flash' : '')} data-night-item={x.key} data-chip={x.chip} data-room={x.room}
+      <ul>{list.rows.map((x) => <li key={x.key}>
+        <button type="button" class="nm-item" data-night-item={x.key} data-chip={x.chip} data-room={x.room}
           data-must={x.must || undefined} aria-label={x.aria} onClick={() => act(x)}>
           <MiniFace face={x.face} />
-          <span>{x.label}{x.must && nudge > 0 && <small>{TEXT.locked}</small>}</span>
-          {x.due && <em class={x.due}>{x.due === 'today' ? TEXT.today : TEXT.later}</em>}
+          <span>{x.label}{x.must && <small>{TEXT.locked}</small>}</span>
+          {x.due && !x.must && <em class={x.due}>{x.due === 'today' ? TEXT.today : TEXT.later}</em>}
         </button></li>)}</ul>
       {list.rest > 0 && <button type="button" class="nm-more" data-chip-more onClick={() => setPage((n) => n + 1)}>{nightText(TEXT.more, { n: list.rest })}</button>}
       {half}

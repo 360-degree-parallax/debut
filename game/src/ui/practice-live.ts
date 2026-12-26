@@ -188,6 +188,10 @@ export function beats(parts: LivePart[]): Beat[] {
     return list.map((x) => { const b = { part, shot: x.shot, at, ms: x.ms + more, done: x.done }; at += b.ms; return b; });
   });
 }
+/** 오전을 다 보고 화면을 한 번 눌러야 오후로 넘어가는 때(ms). 오전 · 오후 칸이 따로 없으면 Infinity */
+export function pmGate(parts: LivePart[]): number {
+  return parts.some((p) => p.half === 'am') ? beats(parts).find((b) => parts[b.part]!.half === 'pm')?.at ?? Infinity : Infinity;
+}
 /** 점심 이야기가 끼어드는 때(ms): 오후 칸이 시작하는 자리. 온종일 한 칸이면 그 가운데에서 그림이 바뀌는 때. 오후만 있으면 0 */
 export function noonHold(parts: LivePart[]): number {
   const list = beats(parts), pm = list.find((b) => parts[b.part]!.half === 'pm');

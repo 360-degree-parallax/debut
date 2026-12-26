@@ -47,6 +47,6 @@ try {
   await game.locator('.pane-store').waitFor({state:'detached'});
   // 전체 메뉴: 직접 이동 · 윗줄 중복 입구 없음
   await game.locator('[data-home-menu]:visible').first().click();
-  for(const id of ['weekly','pulse']) await game.locator('[data-full-menu] [data-menu='+id+']').waitFor();
+  for(const id of ['weekly','save','record']) await game.locator('[data-full-menu] [data-menu='+id+']').waitFor();
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

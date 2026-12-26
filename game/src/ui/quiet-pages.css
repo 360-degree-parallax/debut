@@ -1,0 +1,110 @@
+/* DEC-403 전체 메뉴 · 할 일과 기록 · 활동 이력 · 회사와의 관계(확정 시안, 993×459). 그림이 한쪽을 채우고 글은 어두운 쪽에, 상자 없이 얇은 선만. 크기는 --u(시안 1px) */
+.wrap.app dialog.ds-sheet.qp[open],dialog.ds-sheet.qp[open]{inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#120a26;color:#fff;overflow:hidden;display:block}
+.qp-in{position:absolute;inset:0 max(env(safe-area-inset-right),var(--game-right,0px)) 0 max(env(safe-area-inset-left),var(--game-left,0px));container-type:size;overflow:hidden;font-family:var(--px-ui-font);font-weight:var(--px-w-text);letter-spacing:var(--px-track);text-align:left;word-break:keep-all}
+.qp-in>*{--u:min(calc(100cqw / 993),calc(100cqh / 459));--s:max(14px,calc(14 * var(--u)))}
+.qp :where(h1,h2,p,ul,li){margin:0;padding:0;list-style:none}
+.wrap.app .qp :is(h1,h2,b,strong,small,p,span,em){color:inherit;font-family:inherit}
+.wrap.app .qp button{box-shadow:none;border:0;border-radius:0;font-family:inherit;letter-spacing:inherit;cursor:pointer}
+.wrap.app .qp button:focus-visible{outline:2px solid #bafffc;outline-offset:-2px}
+.qp-art{position:absolute;top:0;height:100%;object-fit:cover;pointer-events:none}
+.wrap.app .qp .qp-back{position:absolute;z-index:3;left:calc(10 * var(--u));top:calc(8 * var(--u));width:44px;height:44px;min-height:44px;margin:0;padding:0;background:none;color:#fff;font-size:26px;line-height:1;text-shadow:0 0 8px #120a26,0 0 8px #120a26,0 0 3px #120a26}
+.qp-side{position:absolute;z-index:1;top:0;bottom:0;right:0;overflow:hidden auto;overscroll-behavior:contain}
+.wrap.app .qp h2{color:#cfc2ea;font-size:var(--s);font-weight:var(--px-w-text);line-height:1.35}
+
+/* 전체 메뉴 */
+.qp-menu .qp-art{left:33%;width:67%}
+.qp-menu .qp-in::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#120a26 34%,#120a2600 62%),linear-gradient(200deg,#120a26b0,#120a2600 24%)}
+.qp-menu .qp-in>:is(h1,ul,.hm-x){position:absolute;z-index:2}
+.wrap.app .qp-menu h1{left:calc(40 * var(--u));top:6.4%;color:#cfc2ea;font-size:max(15px,calc(15 * var(--u)));font-weight:var(--px-w-text)}
+.wrap.app .qp-menu .hm-x{right:calc(20 * var(--u));top:calc(14 * var(--u));width:48px;height:48px;min-height:48px;margin:0;padding:0;background:none;color:#fff;font-size:30px;font-weight:300;text-shadow:0 0 8px #120a26}
+.qp-menu ul{left:calc(40 * var(--u));top:15%;display:flex;flex-direction:column;gap:calc(14 * var(--u))}
+.wrap.app .qp-menu li button{display:flex;align-items:center;width:calc(260 * var(--u));min-height:max(52px,calc(64 * var(--u)));margin:0;padding:0;background:linear-gradient(#6b4bb0,#6b4bb0) left bottom/calc(60 * var(--u)) 1px no-repeat;color:#fff;font-size:max(24px,calc(30 * var(--u)));font-weight:700;text-align:left;white-space:nowrap}
+.wrap.app .qp-menu li button:is([data-menu=weekly],:hover,:active){background:linear-gradient(90deg,#fff,#8b5cf6) left bottom/calc(220 * var(--u)) 2px no-repeat}
+.wrap.app .qp-menu li button:disabled{opacity:.45;cursor:not-allowed}
+
+/* 활동 이력 */
+.qp-log .qp-art{left:0;width:60.4%}
+.qp-log .qp-in::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#120a2600 34%,#120a26 55%),linear-gradient(0deg,#120a26d0,#120a2600 34%)}
+.wrap.app .qp header{top:auto;flex-wrap:nowrap;align-items:stretch;gap:0;margin:0;padding:0;border:0;background:none;text-align:left}
+.wrap.app .qp-log header{display:block;padding:0;position:absolute;z-index:2;left:calc(32 * var(--u));bottom:max(calc(20 * var(--u)),var(--game-bottom,0px));width:46%}
+.wrap.app .qp-log h1{color:#fff;font-size:max(24px,calc(30 * var(--u)));font-weight:700;line-height:1.35}
+.wrap.app .qp-log header p{font-size:max(14px,calc(15 * var(--u)))}
+.qp-log .qp-side{z-index:2;left:56.4%;padding:calc(26 * var(--u)) calc(32 * var(--u)) calc(20 * var(--u)) 0}
+.qp-grown{display:grid;grid-template-columns:repeat(3,1fr);margin-top:calc(6 * var(--u))!important;margin-bottom:calc(24 * var(--u))!important}
+.wrap.app .qp-grown :is(em,b,small){display:block;font-style:normal;line-height:1.35}
+.wrap.app .qp-grown em{color:var(--c);font-size:var(--s);font-weight:var(--px-w-strong)}
+.wrap.app .qp-grown b{font-size:max(24px,calc(30 * var(--u)));font-weight:700;font-variant-numeric:tabular-nums}
+.wrap.app .qp-grown small{color:#cfc2ea;font-size:var(--s)}
+.wrap.app .qp .qp-none{margin:calc(8 * var(--u)) 0 calc(24 * var(--u));font-size:max(15px,calc(16 * var(--u)))}
+.wrap.app .qp-scenes button{display:grid;grid-template-columns:calc(max(46px,50 * var(--u))) minmax(0,1fr) auto;align-items:start;gap:calc(8 * var(--u));width:100%;min-height:max(60px,calc(74 * var(--u)));margin:0;padding:calc(13 * var(--u)) 0;background:linear-gradient(#ffffff1c,#ffffff1c) right bottom/calc(100% - 58 * var(--u)) 1px no-repeat;color:#fff;text-align:left}
+.wrap.app .qp-scenes button:active{background-color:#8b5cf62e}
+.wrap.app .qp-scenes em{padding-top:2px;color:#b98cff;font-size:var(--s);font-style:normal;font-weight:var(--px-w-strong)}
+.wrap.app .qp-scenes :is(b,small){display:block;line-height:1.4}
+.wrap.app .qp-scenes b{font-size:max(16px,calc(18 * var(--u)));font-weight:var(--px-w-strong)}
+.wrap.app .qp-scenes small{color:#cfc2ea;font-size:var(--s);font-weight:var(--px-w-text)}
+.qp-scenes i{align-self:center;color:#cfc2ea;font-size:20px;font-style:normal}
+
+/* 할 일과 기록 */
+.qp-work .qp-art{left:0;width:47.3%;filter:brightness(.8);object-position:50% 40%}
+.qp-work .qp-in::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#120a26 8%,#120a26d0 38%,#120a2600 72%),linear-gradient(90deg,#120a2600 24%,#120a26 46%)}
+.wrap.app .qp-work header{position:absolute;z-index:2;inset:0 auto 0 0;width:43%;padding-left:calc(32 * var(--u));display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.wrap.app .qp-work h1{margin:calc(8 * var(--u)) 0 0 calc(26 * var(--u));color:#fff;font-size:max(17px,calc(18 * var(--u)));font-weight:700;line-height:44px;text-shadow:0 1px 10px #000,0 0 4px #120a26}
+.qp-goal{padding-bottom:max(calc(28 * var(--u)),var(--game-bottom,0px))}
+.wrap.app .qp-goal p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 calc(16 * var(--u));margin-bottom:calc(16 * var(--u))}
+.wrap.app .qp-goal p b{font-size:max(20px,calc(24 * var(--u)));font-weight:700;line-height:1.35}
+.wrap.app .qp-goal p em{color:#c9a8ff;font-size:max(14px,calc(15 * var(--u)));font-style:normal;font-weight:var(--px-w-strong)}
+.qp-goal div{display:grid;grid-template-columns:1fr auto;margin-top:calc(10 * var(--u));font-size:var(--s)}
+.qp-goal div span:last-of-type{font-variant-numeric:tabular-nums}
+.qp-goal progress{grid-column:1/-1;display:block;width:100%;height:4px;margin-top:calc(6 * var(--u));border:0;border-radius:0;appearance:none;background:#ffffff26}
+.qp-goal progress::-webkit-progress-bar{background:#ffffff26}
+.qp-goal progress::-webkit-progress-value{background:linear-gradient(90deg,#8b5cf6,#e9ddff)}
+.qp-goal progress::-moz-progress-bar{background:linear-gradient(90deg,#8b5cf6,#e9ddff)}
+.qp-work .qp-side{z-index:2;left:47.3%;padding:0 calc(32 * var(--u)) 0 0;overflow:hidden}
+.qp-work .rec-desk{display:flex;flex-direction:column;height:100%;min-height:0}
+.qp-work .nb-seg{flex:none;display:flex;flex-wrap:nowrap;gap:calc(18 * var(--u));margin:calc(8 * var(--u)) 0 calc(6 * var(--u));overflow:auto hidden}
+.wrap.app .qp-work .nb-seg button{flex:none;min-width:44px;min-height:44px;margin:0;padding:0;background:none;color:#cfc2ea;font-size:max(14px,calc(15 * var(--u)));font-weight:var(--px-w-text);white-space:nowrap}
+.wrap.app .qp-work .nb-seg button span{margin-left:4px}
+.wrap.app .qp-work .nb-seg button.on{background:linear-gradient(90deg,#fff,#8b5cf6) left calc(100% - 6px)/100% 2px no-repeat;color:#fff;font-weight:700}
+.qp-work .rec-page{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding-bottom:calc(20 * var(--u));font-size:max(14px,calc(15 * var(--u)));line-height:1.5}
+.wrap.app .qp-work .qp-day{padding:calc(6 * var(--u)) 0;color:#cfc2ea;font-size:var(--s)}
+.wrap.app .qp-work .nb-rec{display:block;margin:0;padding:0;border:0}
+.wrap.app .qp-work .nb-rec>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(14 * var(--u));width:100%;min-height:max(60px,calc(74 * var(--u)));margin:0;padding:calc(8 * var(--u)) 0;background:linear-gradient(#ffffff1c,#ffffff1c) right bottom/calc(100% - 58 * var(--u)) 1px no-repeat;color:#fff;text-align:left}
+.qp-work .nb-rec .px-face,.qp-noface{--px-face:max(40px,calc(44 * var(--u)));width:var(--px-face)}
+.wrap.app .qp-rec>*{display:block;line-height:1.4}
+.wrap.app .qp-rec>b{font-size:max(16px,calc(18 * var(--u)));font-weight:var(--px-w-text)}
+.wrap.app .qp-rec strong{margin-right:calc(8 * var(--u));font-weight:700}
+.wrap.app .qp-rec small{color:#cfc2ea;font-size:var(--s)}
+.wrap.app .qp-work .nb-rec>button>em{color:#cbbbe8;font-size:max(14px,calc(15 * var(--u)));font-style:normal;font-weight:var(--px-w-strong);text-align:right}
+.wrap.app .qp-work .nb-rec>button>em[data-bad]{color:#ff8fa3}
+.wrap.app .qp-work .nb-rec em small{display:block;color:#cfc2ea;font-size:13px;font-weight:var(--px-w-text)}
+/* 옛 조각(할 일 · 키워드 · 스크랩 · 2년)도 상자와 흰 바탕 없이 */
+.wrap.app .qp-work .rec-page:not([data-page=open],[data-page=done]) :is(article,section,details,summary,header,div,h3,p,li,button,small,b,em,span,strong){background-color:transparent;color:#fff;border-color:#ffffff1c;border-radius:0;box-shadow:none}
+.wrap.app .qp-work .rec-page :is(article,section){margin:0;padding:calc(8 * var(--u)) 0;border:0;border-bottom:1px solid #ffffff1c}
+.wrap.app .qp-work .rec-page :is(small,.muted){color:#cfc2ea}
+.wrap.app .qp-work .rec-page small{font-size:max(13px,calc(13 * var(--u)))}
+.wrap.app .qp-work .rec-page :is(summary,article button,section button){min-height:44px;padding-inline:0;font-size:max(14px,calc(15 * var(--u)));line-height:44px;cursor:pointer}
+.wrap.app .qp-work .rec-due{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin:0;padding:0;background:var(--px-btn-sub);color:#fff;font-size:max(15px,calc(16 * var(--u)));text-align:left}
+
+/* 회사와의 관계: 네 얼굴, 누른 사람이 넓어짐 */
+.wrap.app main.tabbed .pane-me.t1 .t1-frame:has(>.t1-co){position:absolute;inset:0;margin:0;padding:0}
+.wrap.app main.tabbed .pane-me.t1 .t1-co{position:absolute;inset:0;display:flex;gap:5px;margin:0;padding:0;background:#120a26;container-type:size;z-index:0}
+.wrap.app main.tabbed .pane-me.t1:has(.t1-co)>:is(.office-brand,.nb-tabs){position:relative;z-index:2}
+.t1-co>*{--u:min(calc(100cqw / 993),calc(100cqh / 411))}
+.t1-co::before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:24%;background:linear-gradient(#120a26e6 20%,#120a2600);pointer-events:none}
+.wrap.app .t1-co>h2{position:absolute;z-index:2;left:max(calc(24 * var(--u)),env(safe-area-inset-left),var(--game-left,0px));top:52px;margin:0;color:#fff;font:700 max(16px,calc(18 * var(--u)))/1.3 var(--px-ui-font);text-shadow:0 0 8px #120a26,0 0 8px #120a26}
+.wrap.app .t1-co>button{position:relative;flex:206 1 0;min-width:0;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;overflow:hidden;text-align:left;cursor:pointer;transition:flex-grow .35s cubic-bezier(.2,.8,.2,1)}
+.wrap.app .t1-co>button[aria-pressed=true]{flex-grow:360}
+.t1-co img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;filter:brightness(.62);transition:filter .35s}
+.t1-co button[aria-pressed=true] img{filter:none}
+.t1-co>button::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#120a26 24%,#120a2600 58%)}
+.t1-co button>span{position:absolute;z-index:1;left:calc(22 * var(--u));right:calc(14 * var(--u));bottom:calc(22 * var(--u));font-family:var(--px-ui-font);word-break:keep-all}
+.wrap.app .t1-co button:first-of-type>span{left:max(calc(22 * var(--u)),env(safe-area-inset-left),var(--game-left,0px))}
+.t1-co :is(em,b){display:block;font-style:normal;line-height:1.35}
+.t1-co em{color:var(--c);font-size:max(15px,calc(18 * var(--u)));font-weight:700}
+.t1-co b{font-size:max(20px,calc(24 * var(--u)));font-weight:700}
+.t1-co-more{display:block;margin-top:calc(6 * var(--u));font-size:max(14px,calc(15 * var(--u)));font-weight:var(--px-w-text);line-height:1.45}
+.t1-co-more small{display:block;margin-top:4px;color:#cfc2ea;font-size:max(13px,calc(14 * var(--u)))}
+.wrap.app .t1-co>button:focus-visible{outline:2px solid #bafffc;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.t1-co>button,.t1-co img{transition:none!important}}
+/* 펼친 옛 조각의 책갈피 그림 */
+.qp-work .bk-paper::after,.qp-work .bk-paper::before{display:none!important}

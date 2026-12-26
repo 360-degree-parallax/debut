@@ -5,7 +5,12 @@ import { HomeHeader } from './Home';
 import { Sheet } from './kit';
 import { resView } from './home-view';
 import { useShellRequest, menuItems, type MenuId } from './shell-nav';
+import { portraitUrl } from './Face';
+import { scenePos } from './scene-focus';
 import './statusbar.css';
+import './quiet-pages.css';
+
+const MENU_ART = 'art/story/w88.webp';
 
 interface Props {
   s: GameState; resources:()=>void;
@@ -14,32 +19,20 @@ interface Props {
   go: (id: MenuId) => void;
 }
 
-const MENU_SECTIONS = [
-  { title: '오늘 운영', ids: ['weekly', 'save', 'record', 'front'] },
-  { title: '뉴스', ids: ['pulse'] },
-] as const satisfies readonly { title: string; ids: readonly MenuId[] }[];
+// PULSE는 아래 탭에 늘 있어 여기서는 뺐다.
+const MENU_IDS: readonly MenuId[] = ['weekly', 'save', 'record', 'front'];
 
 function MenuLauncher({ s, close, go }: { s: GameState; close: () => void; go: Props['go'] }) {
   const items = new Map(menuItems(s).map(m => [m.id, m]));
-  return <Sheet class="hm-sheet hm-launcher" label="전체 메뉴" onDismiss={close}>
-    <header class="hm-sheet-head"><b>전체 메뉴</b><button type="button" class="hm-x" aria-label="닫기" onClick={close}>×</button></header>
-    <div class="hm-launcher-body" data-full-menu>
-      {MENU_SECTIONS.filter(({ ids }) => ids.some(id => items.has(id))).map(({ title, ids }) => <section key={title} class="hm-launcher-group" aria-label={title}>
-        <h2>{title}</h2>
-        <ul class="hm-menu-list">
-          {ids.map(id => {
-            const m = items.get(id);
-            if (!m) return null;
-            return <li key={id}>
-              <button type="button" data-menu={id} disabled={m.locked} onClick={() => { close(); go(id); }}>
-                <span class="hm-menu-name">{m.label}</span>
-                {m.locked && <small class="tutorial-lock">{m.lockNote === 'day2' ? 'DAY 2' : '연습 후'}</small>}
-                {!m.locked && <span aria-hidden="true">›</span>}
-              </button>
-            </li>;
-          })}
-        </ul>
-      </section>)}
+  return <Sheet class="qp qp-menu" label="전체 메뉴" onDismiss={close}>
+    <div class="qp-in">
+      <img class="qp-art" src={portraitUrl(MENU_ART)} alt="" style={{ objectPosition: scenePos(MENU_ART, 663 / 459) }} />
+      <h1>전체 메뉴</h1>
+      <button type="button" class="hm-x" aria-label="닫기" onClick={close}>×</button>
+      <ul data-full-menu>{MENU_IDS.map(id => {
+        const m = items.get(id);
+        return m && <li key={id}><button type="button" data-menu={id} disabled={m.locked} onClick={() => { close(); go(id); }}><span>{m.label}</span></button></li>;
+      })}</ul>
     </div>
   </Sheet>;
 }

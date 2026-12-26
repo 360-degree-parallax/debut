@@ -156,3 +156,9 @@ dialog.ph-phone[open]{
 @keyframes ph-near-l{from{transform:translateX(-10px);opacity:.3}}
 @keyframes ph-near-r{from{transform:translateX(10px);opacity:.3}}
 .wrap.app .post .po-foot button.ph-post{color:white;background:var(--fl-violet);font-weight:700;min-height:44px;justify-content:center;flex:1}
+
+/* 통화 단추(나중에는 bx-flat.css): 다른 화면과 같은 보라 그라데이션 + 얇은 밑줄(DEC-403). 둥근 칸 · 민트 테두리 없음. 받기 · 거절 동그라미는 전화기 모양이라 그대로 */
+.ph-phone :is(.ph-hang,.ph-soft,.ph-urgent button){border:0;border-radius:0;box-shadow:none;color:#fff}
+.ph-phone :is(.ph-hang,.ph-urgent button){background:var(--px-btn-main)}
+.ph-phone .ph-soft{background:var(--px-btn-art)}
+.ph-phone :is(.ph-hang,.ph-soft,.ph-urgent button):active{background:var(--px-btn-press)}

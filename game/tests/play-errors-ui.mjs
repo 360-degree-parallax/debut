@@ -169,7 +169,7 @@ try {
       const before = await cards(); await p.locator('[data-swap-open]').first().click(); await p.locator('[data-swap-all]').click(); await p.locator('.wkd-pick').waitFor();
       await p.locator('.wb-back').click(); await p.locator('[data-morning-start]').waitFor(); assert.equal(await cards(), before, '다녀오면 아침 카드 자리가 무너짐'); await shot('09-morning-back');
       // 10 · 20 꼭 해야 하는 검수가 맨 위, 거기서 연 검수는 화면 전체
-      p = await open('review'); await p.locator('.df-go').click(); const must = p.locator('.nm-item').first(); assert.match(await must.innerText(), /검수해야/); await shot('10-end-must'); await must.click(); await p.locator('.wr.rc').waitFor();
+      p = await open('review'); assert.match(await p.locator('.df-go').innerText(), /게시물 검수하기/); const must = p.locator('.nm-item').first(); assert.match(await must.innerText(), /검수해야/); await shot('10-end-must'); await must.click(); await p.locator('.wr.rc').waitFor();
       const full = await p.locator('.wr.rc').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left <= 1, r.top <= 1, r.right >= innerWidth - 1, r.bottom >= innerHeight - 1]; }); await shot('10-review'); assert.deepEqual(full, [true, true, true, true], '검수가 화면을 다 쓰지 않음');
       // 15 HOME 말풍선은 일정 글과 겹치지 않는다
       p = await open('home'); await p.locator('.sun-home .sun-bubble').waitFor(); assert.equal(await p.locator('.vn').count(), 0); await shot('11-home');

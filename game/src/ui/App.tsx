@@ -583,7 +583,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div key={epoch} class={`wrap app tab-${tab} ${feeUp ? 'fee-rise' : ''} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <Offline save={save} />
-      {log&&<WorkLog s={s} run={run} close={()=>setLog(false)} openMember={id=>{setRecord(undefined);openTeam('member',id)}}
+      {log&&<WorkLog s={s} run={run} close={()=>setLog(false)} 
         openPost={mailLock?undefined:id=>{setRecord(undefined);setBookPost({id});setTab('mail')}}/>}
       {saves&&<SavesScreen s={s} dev={DEV} load={loadGame} reset={startOver} close={()=>setSaves(false)}/>}
       {levelUp&&<LevelUp s={s} close={()=>run(x=>markLevelSeen(x,R))}/>}

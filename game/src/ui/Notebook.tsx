@@ -1,9 +1,10 @@
-import {Sources,SharedScenes,padDay} from './BookPages';
+import {Sources,SharedScenes} from './BookPages';
 import {noteViews} from '../core/notes';
 import { points } from '../core/points';
 import { CHAT, profileOf } from '../core/chat';
 // 멤버 상세 · 관계 · 기록 조각(할 일과 기록 · TEAM · 활동 전 확인이 같이 씀). 엔진 상태를 읽어 그리기만 한다(값은 notebook-view.ts).
 // 숨김 값(관계 숫자 · 기질 · 화법 · 포텐)은 쓰지 않음. 프로필 칸은 Profile.tsx 그대로.
+import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { SKILL_GROUPS, type GameState } from '../core/model';
 import { skillGrade } from '../core/grade';
@@ -16,7 +17,8 @@ import { memberDetail, memberRel, nbText, recordRows, type MemberCardView, type 
 import {dueToday,knownSources} from '../core/book-pages';
 import {scraps} from './pulse/Stories';
 import { NoteList } from './NotebookBook';
-import { SdFace } from './pixel';
+import { PxFace, SdFace } from './pixel';
+import { given } from './week-lights';
 import './notebook.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -204,71 +206,50 @@ export function RelBox({ d, onClose,s,pair }: { s:GameState;pair:string|null; d:
 }
 
 // ── 기록 ─────────────────────────────────────────
-const TOP_CHIPS = 2;
-/** 일정 하나의 바뀐 값: 멤버 줄 × 칩. 처음엔 멤버마다 가장 큰 변화 2개만, 「모두 보기」로 전부(U6). 내려간 값은 빨강 − */
-function RecChips({ r, all, toggle }: { r: RecordRow; all: boolean; toggle: () => void }) {
-  const more = r.groups.some((g) => g.chips.length > TOP_CHIPS);
-  return (
-    <div class="nb-chg-rows" data-rec-chips={r.key}>
-      {r.groups.map((g, gi) => {
-        const keep = new Set([...g.chips.keys()].sort((a, b) => g.chips[b]!.mag - g.chips[a]!.mag || a - b).slice(0, TOP_CHIPS));
-        return (
-          <div key={gi} class="nb-chg-row">
-            {g.who && <b class="nb-chg-who">{g.who}</b>}
-            <span class="nb-chips">
-              {g.chips.map((c, ci) => (all || keep.has(ci)) && <span key={ci} class={`nb-chip ${c.neg ? 'neg' : ''}`}>{c.text}</span>)}
-            </span>
-          </div>
-        );
-      })}
-      {more && <button type="button" class="nb-chg-more" aria-expanded={all} onClick={toggle}>{nbText('records', all ? 'less' : 'more')}</button>}
-    </div>
-  );
+type RecFilter = 'todo' | 'open' | 'done' | 'all' | 'keywords' | 'scraps' | 'archive';
+
+/** 기록 한 줄(DEC-403): 얼굴 · 이름 · 한 일 · 결과. 처음엔 가장 크게 바뀐 것 하나, 누르면 바뀐 값과 있었던 일을 모두 편다. */
+function RecRow({ s, r, all }: { s: GameState; r: RecordRow; all: boolean }) {
+  const [on, set] = useState(false);
+  const face = s.members.find((m) => r.who?.split(' · ').includes(m.name)), chips = r.groups.flatMap((g) => g.chips.map((c) => ({ ...c, who: g.who })));
+  const top = [...chips].sort((a, b) => Number(!!a.neg) - Number(!!b.neg) || b.mag - a.mag)[0];
+  const title = r.title.replace(/ — .*$/, '').replace(' · ', ' ').replace('연습 배분', '연습'), many = (r.who?.split(' · ').length ?? 0) > 1;
+  return <li class={`nb-rec ${r.kind}`}><button type="button" aria-expanded={on} data-rec={r.key} onClick={() => set(!on)}>
+    {face ? <PxFace id={face.id} /> : <i class="qp-noface" aria-hidden="true" />}
+    <span class="qp-rec"><b>{r.who && <strong>{r.kind === 'memory' || many ? r.who : given(s, face?.id ?? r.who)}</strong>} {title}</b>
+      {on ? r.groups.map((g, i) => <small key={i}>{g.who && g.who !== r.who ? g.who + ' ' : ''}{g.chips.map((c) => c.text).join(' · ')}</small>) : top && <small>{top.text}</small>}
+      {on && r.notes.map((x, i) => <small key={'n' + i}>{x}</small>)}</span>
+    <em data-bad={r.grade === '대실패' ? '' : undefined}>{r.grade}{all && r.state !== 'none' && <small>{STATE_TEXT[r.state]}</small>}</em>
+  </button></li>;
 }
-type RecFilter = 'all' | 'open' | 'done' | 'keywords' | 'scraps' | 'archive';
-export function RecordsTab({ s,run,archive,open }: { archive:import("preact").ComponentChildren;open?:(id:string)=>void; s: GameState;run?:Run }) {
+
+export function RecordsTab({ s, archive, open, tasks }: { archive: ComponentChildren; tasks?: ComponentChildren; open?: (id: string) => void; s: GameState }) {
   const [f, setF] = useState<RecFilter>('open');
-  const [openAll, setOpenAll] = useState<Set<string>>(new Set()); // 칩을 모두 펼친 기록(U6)
-  const toggle = (k: string) => setOpenAll((o) => { const n = new Set(o); if (!n.delete(k)) n.add(k); return n; });
-  const all = recordRows(s);
-  const rows = all.filter((r) => f === 'all' || r.state === f);
-  const due=dueToday(s,R);
-  const FILTERS: [RecFilter,string,number?][] = [
-    ['open','미해결',due.length+all.filter(r=>r.state==='open').length],
-    ['done','해결',all.filter(r=>r.state==='done').length],
-    ['keywords','키워드',knownSources(s).length],
-    ['scraps','스크랩',scraps(s).length+(s.feed?.buzzNotes?.length??0)],
-    ['all','전체 기록'],['archive','우리의 2년']
+  const all = recordRows(s), rows = all.filter((r) => f === 'all' || r.state === f), due = dueToday(s, R);
+  const FILTERS: [RecFilter, string, number?][] = [
+    ...(tasks ? [['todo', '할 일'] as [RecFilter, string]] : []),
+    ['open', '미해결', due.length + all.filter((r) => r.state === 'open').length],
+    ['done', '해결', all.filter((r) => r.state === 'done').length],
+    ['keywords', '키워드', knownSources(s).length],
+    ['scraps', '스크랩', scraps(s).length + (s.feed?.buzzNotes?.length ?? 0)],
+    ['all', '전체 기록'], ['archive', '우리의 2년'],
   ];
   return (
-    <div class="rec-desk">
+    <div class="rec-desk nb">
       <div class="nb-seg" role="tablist" aria-label="기록 거르기">
-        {FILTERS.map(([k,label,count])=><button key={k} role="tab" aria-label={label} aria-selected={f===k} class={f===k?'on':''} onClick={()=>setF(k)}>{label}<span>{count}</span></button>)}
+        {FILTERS.map(([k, label, count]) => <button key={k} role="tab" aria-label={label} aria-selected={f === k} class={f === k ? 'on' : ''} onClick={() => setF(k)}>{label}{count !== undefined && <span>{count}</span>}</button>)}
       </div>
-      <div class="rec-page" key={f}>
-      {f==='archive'&&archive}
-      {(f==='keywords'||f==='scraps')&&<Sources s={s} all only={f}/>}
-      {(f==='all'||f==='open')&&due.map(x=><button key={x.id} class="rec-due" disabled={!open} onClick={()=>open?.(x.id)}>{x.title}<small>오늘 마감　·　{x.id.startsWith('rv:')?'PULSE':'POST'} ›</small></button>)}
-      {(f==='open'||f==='done'||f==='all')&&<>
-      {rows.length === 0 ? (f==='open'||f==='all')&&due.length?null:<p class="muted">{f==='open'?'지금 처리할 일이 없어요.':nbText('records', f==='done'?'doneEmpty':'empty')}</p> : (
-        <ul class="nb-recs">
-          {rows.map((r,i) => (
-            <li key={r.key} class={`nb-rec ${r.kind}`}>
-              {rows[i-1]?.day!==r.day&&<h3><em>{padDay(r.day)}</em>　{r.day===s.day?'오늘':r.day===s.day-1?'어제':''}</h3>}
-              <div class="nb-rhead">
-                <span class="muted small">{String(Math.floor(r.minute/60)).padStart(2,'0')}:{String(r.minute%60).padStart(2,'0')}</span>
-                <b>{r.title}</b>
-                {r.grade && <span class="chip">{r.grade}</span>}
-                {r.state !== 'none' && <span class={`chip nb-st ${r.state}`}>{STATE_TEXT[r.state]}</span>}
-              </div>
-              {r.who && <div class="small muted">{r.who}</div>}
-              {r.groups.length > 0 && <RecChips r={r} all={openAll.has(r.key)} toggle={() => toggle(r.key)} />}
-              {r.notes.map((n, i) => <div key={i} class="small">{n}</div>)}
-            </li>
-          ))}
-        </ul>
-      )}
-      {f==='all'&&<><HeardNotes s={s} /><FeedNotes s={s} /></>}</>}
+      <div class="rec-page" key={f} data-page={f}>
+        {f === 'todo' && tasks}
+        {f === 'archive' && (archive || <p class="muted">아직 모인 기록이 없어요.</p>)}
+        {(f === 'keywords' || f === 'scraps') && <Sources s={s} all only={f} />}
+        {(f === 'all' || f === 'open') && due.map((x) => <button key={x.id} class="rec-due" disabled={!open} onClick={() => open?.(x.id)}>{x.title}<small>오늘 마감　·　{x.id.startsWith('rv:') ? 'PULSE' : 'POST'} ›</small></button>)}
+        {(f === 'open' || f === 'done' || f === 'all') && <>
+          {rows.length === 0 ? (f === 'open' || f === 'all') && due.length ? null : <p class="muted">{f === 'open' ? '지금 처리할 일이 없어요.' : nbText('records', f === 'done' ? 'doneEmpty' : 'empty')}</p>
+            : <ul class="nb-recs">{rows.map((r, i) => <Fragment key={r.key}>
+              {rows[i - 1]?.day !== r.day && <li class="qp-day">DAY {r.day + 1} {r.day === s.day ? '오늘' : r.day === s.day - 1 ? '어제' : ''}</li>}
+              <RecRow s={s} r={r} all={f === 'all'} /></Fragment>)}</ul>}
+          {f === 'all' && <><HeardNotes s={s} /><FeedNotes s={s} /></>}</>}
       </div>
     </div>
   );

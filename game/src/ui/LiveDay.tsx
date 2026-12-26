@@ -5,7 +5,7 @@ import type { GameState } from '../core/model';
 import { beatStep, beatView } from '../core/tutscene';
 import { beatIds } from '../core/week1-day';
 import { R } from '../game';
-import { noonHold, type LivePart } from './practice-live';
+import { noonHold, pmGate, type LivePart } from './practice-live';
 import { PracticeLive } from './PracticeLive';
 import { TutScene } from './TutScene';
 
@@ -13,11 +13,12 @@ export function LiveDay({ s, parts, run, close }: { s: GameState; parts: LivePar
   // 0 연습 전 · 1 오전 · 2 점심 · 3 오후 · 4 연습 끝
   const [step, setStep] = useState(() => beatStep(s));
   const hold = useMemo(() => (beatIds(s, 'noon').length ? noonHold(parts) : Infinity), [parts]);
+  const gate = useMemo(() => pmGate(parts), [parts]);
   const story = step === 0 ? beatView(s, R, 'start') : step === 2 ? beatView(s, R, 'noon') : step === 4 && s.phase === 'night' ? beatView(s, R, 'end') : null;
   const film = step === 1 && hold > 0 || step === 3 && hold !== Infinity;
   const pass = !story && !film;
   useEffect(() => { if (pass) { if (step >= 4) close(); else setStep(step + 1); } }, [pass, step]);
   if (story) return <section class="today pane pane-today is-scene"><TutScene key={story.id} s={s} v={story} run={run} /></section>;
-  if (film) return <PracticeLive key={step} s={s} parts={parts} run={run} from={step === 3 ? hold : 0} hold={step === 1 ? hold : Infinity} close={() => setStep(step + 1)} />;
+  if (film) return <PracticeLive key={step} s={s} parts={parts} run={run} from={step === 3 ? hold : 0} hold={step === 1 ? hold : Infinity} gate={step === 1 ? gate : Infinity} close={() => setStep(step + 1)} />;
   return null;
 }
