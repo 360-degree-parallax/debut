@@ -27,6 +27,8 @@ const at = (step: number, skill: number, pop = 90, ext = 0, before = 3): GameSta
   st.checkpoint = { day: C[step]!.day, name: C[step]!.name, done: false, result: null };
   st.day = C[step]!.day - before;
   rig(st, skill);
+  // 기본 기준과 연장·인기만 비교하는 판에서는 무대와 컨디션을 확보한다.
+  for(const m of st.members){m.skills.stage=40;m.state.stamina=100;m.state.mental=100}
   st.group.popularity = pop;
   return st;
 };
@@ -134,8 +136,8 @@ describe('예상 준비도', () => {
     const st = at(DEBUT, debutBase / 2, need / 4);
     const before = JSON.stringify(st);
     expect(readinessAfter(st, R, snapOf(st, R))).toEqual(readiness(st, R));
-    expect(readinessAfter(st, R, { average: debutBase, popularity: need / 2 })).toMatchObject({ percent: 50, skill: 100, pop: 50, short: 'pop' });
-    expect(readinessAfter(st, R, { average: debutBase, popularity: need })).toMatchObject({ percent: 100, pass: true });
+    expect(readinessAfter(st, R, { average: debutBase, extra:0, popularity: need / 2 })).toMatchObject({ percent: 50, skill: 100, pop: 50, short: 'pop' });
+    expect(readinessAfter(st, R, { average: debutBase, extra:0, popularity: need })).toMatchObject({ percent: 100, pass: true });
     expect(JSON.stringify(st)).toBe(before);
   });
 });
@@ -166,3 +168,11 @@ describe('팀 실력', () => {
     expect(gradeStep(floors.SSS * 2, floors)).toMatchObject({ grade: 'SSS', plus: false });
   });
 });
+
+it('무대 준비가 부족하면 같은 본업으로도 데뷔를 미루고 편성 예상에 반영한다',()=>{
+ const st=at(DEBUT,debutBase,90)
+ for(const m of st.members)m.skills.stage=10
+ expect(agree(st).pass).toBe(false)
+ expect(readinessAfter(st,R,snapOf(st,R))?.pass).toBe(false)
+ expect(readinessAfter(st,R,{...snapOf(st,R),extra:0})?.pass).toBe(true)
+})

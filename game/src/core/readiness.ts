@@ -27,14 +27,15 @@ export interface TeamSkill{skill:CoreSkill;/** 표시 점수(멤버 평균) */sc
 const share=(value:number,target:number):number=>value>=target?100:Math.max(0,Math.min(99,Math.floor(100*value/target)));
 
 /** 지금 상태 또는 예상 값(평균 · 인기)으로 계산. 평균은 반올림하지 않은 원래 값 */
-function calc(s:GameState,R:Rules,after?:Pick<PreviewSnap,'average'|'popularity'>):Readiness|null{
+function calc(s:GameState,R:Rules,after?:Pick<PreviewSnap,'average'|'popularity'|'extra'>):Readiness|null{
   const o=s.opening,cp=s.checkpoint;
   if(!o||o.stage!=='play'||cp.done||s.company.debutDay!=null)return null;
   const def=R.opening.checkpoints[Math.min(o.step,R.opening.checkpoints.length-1)];
   if(!def)return null;
   const need=def.debut?teamSize(s,R):s.members.length;
   const average=after?after.average:topCoreAverage(s,need);
-  const target=def.debut?debutTarget(required(s,def.target),o.extensions,R):required(s,def.target);
+  const base=after?.extra===undefined?required(s,def.target):Math.round((def.target+after.extra)*100)/100
+  const target=def.debut?debutTarget(base,o.extensions,R):base;
   const stage=def.debut?stageNeed(after?{...s,group:{...s.group,popularity:after.popularity}}:s,R):null;
   const skill=share(average,target),pop=stage?share(stage.value,stage.target):null;
   const members=def.debut?share(s.members.length,need):100;
@@ -46,7 +47,7 @@ function calc(s:GameState,R:Rules,after?:Pick<PreviewSnap,'average'|'popularity'
 /** 지금 준비도. 평가가 없거나 끝났으면(데뷔 뒤 · 빠른 시작 판) null */
 export function readiness(s:GameState,R:Rules):Readiness|null{return calc(s,R)}
 /** 이번 주 예상(previewWeek의 after)대로 됐을 때의 준비도. 화면에서는 「약」을 붙인다 */
-export function readinessAfter(s:GameState,R:Rules,after:Pick<PreviewSnap,'average'|'popularity'>):Readiness|null{return calc(s,R,after)}
+export function readinessAfter(s:GameState,R:Rules,after:Pick<PreviewSnap,'average'|'popularity'|'extra'>):Readiness|null{return calc(s,R,after)}
 /** 멤버 평균 보컬 · 댄스 · 래핑. CORE_SKILLS 순서 */
 export function teamSkills(members:readonly {skills:Record<CoreSkill,number>}[],R:Rules):TeamSkill[]{
   if(!members.length)return [];
