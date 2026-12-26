@@ -1,6 +1,7 @@
 // 데뷔 평가 시뮬(시험 전용): 창업 판 → 셀렉 5명(DEC-081) → 손패 하루(DEC-078)로 데뷔 평가까지 자동 진행.
 // 플레이 방식 셋: 연습 위주 · 섞기 · 현장 위주(바깥일 카드 위주 = 덜 챙기는 플레이). 평가 기준 retune 근거(config/rules.json opening.checkpoints).
 // 엔진 난수(st.rng)와 플레이어 흉내 난수(policy)는 따로 → 시드가 같으면 같은 판.
+import { openTeam } from './open-team-rules';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { recordTaskPerformance } from '../src/core/activity';
 import { endDay, finishAll, runUrgent } from '../src/core/day';
@@ -69,7 +70,8 @@ export function answer(st: GameState, policy: Rng, errors: string[], all: boolea
 }
 
 /** 창업 판 하나를 데뷔 평가(첫 결과)까지. 셀렉은 policy로 8명 중 5명을 섞어 고름(면접 없이 = 운). */
-export function simulateDebut(style: Style, seed: number, maxDay = 140, keep = false): DebutRun {
+export const simulateDebut = openTeam(runDebut);
+function runDebut(style: Style, seed: number, maxDay = 140, keep = false): DebutRun {
   const st = newOpeningGame(seed, R, F);
   const policy = new Rng((seed * 2654435761) ^ 0x3c3c);
   const errors: string[] = [];

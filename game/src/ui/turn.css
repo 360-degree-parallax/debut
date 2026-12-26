@@ -1,0 +1,23 @@
+/* 세로로 든 폰의 돌리기 안내(DEC-406). 세로 게임 화면이 아니라, 게임을 멈추고 가로로 돌려 달라는 안내 하나.
+   그림 속 폰 화면은 멈춰 있는 진짜 게임(같은 iframe). 크기와 자리는 mobile-landscape.ts가 넣음 */
+#app[data-turn]{background:radial-gradient(circle at 78% 8%,#4a2a55 0,#4a2a5500 42%),radial-gradient(circle at 50% 37%,#3d2180 0,#120a26 70%)!important}
+.turn-note{display:none;color:#fff;font-family:var(--px-ui-font,'Pretendard Variable',Pretendard,sans-serif);letter-spacing:-.02em;text-align:center;word-break:keep-all}
+#app[data-turn]>.turn-note{display:block;position:absolute;inset:0;pointer-events:none}
+.turn-note .turn-say{position:absolute;left:16px;right:16px;top:var(--turn-say)}
+.turn-note b{display:block;font-size:clamp(22px,6.6vw,34px);font-weight:700;line-height:1.35}
+.turn-note b::after{content:'';display:block;width:120px;height:2px;margin:12px auto 14px;background:linear-gradient(90deg,#fff,#8b5cf6)}
+.turn-note p{margin:0;font-size:16px;font-weight:500;line-height:1.55}
+.turn-note small{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + clamp(16px,6vh,44px));color:#c3b4ea;font-size:14px;line-height:1.55}
+.turn-note small span{display:block}
+.turn-ghost{position:absolute;left:50%;top:var(--turn-mid);width:var(--turn-h);height:var(--turn-w);border:1.5px solid #d9c6ff;border-radius:22px;background:#8a55f226;transform:translate(-50%,-50%);animation:turn-ghost 4.8s infinite both}
+.turn-arc{position:absolute;left:50%;top:var(--turn-mid);width:var(--turn-w);height:var(--turn-w);transform:translate(-50%,-50%);overflow:visible;fill:none;stroke:#e9ddff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:turn-ghost 4.8s infinite both}
+.turn-arc path{stroke-dasharray:1;animation:turn-draw 4.8s infinite both}
+#app[data-turn]>.game-stage{z-index:1;box-sizing:border-box;border:7px solid #07040f;border-radius:22px;overflow:hidden;background:#07040f;box-shadow:0 0 0 1.5px #d9c6ff,0 18px 50px #000a,0 0 70px #8a55f255;pointer-events:none;will-change:transform;animation:turn-phone 4.8s cubic-bezier(.5,0,.2,1) infinite both}
+/* ① 세로로 든 폰 → ② 돌아가는 중 → 가로 → 되풀이 */
+@keyframes turn-phone{0%{transform:rotate(90deg);opacity:0}6%,26%{transform:rotate(90deg);opacity:1}64%,92%{transform:rotate(0);opacity:1}100%{transform:rotate(0);opacity:0}}
+@keyframes turn-ghost{0%,26%{opacity:0}36%,58%{opacity:.75}72%,100%{opacity:0}}
+@keyframes turn-draw{0%,26%{stroke-dashoffset:1}54%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){
+  #app[data-turn]>.game-stage{animation:none;transform:rotate(38deg)}
+  .turn-ghost,.turn-arc{animation:none;opacity:.6}.turn-arc path{animation:none}
+}

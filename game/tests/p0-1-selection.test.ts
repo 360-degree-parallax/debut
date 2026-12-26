@@ -272,7 +272,7 @@ describe('첫 주 보고: 실제 성장 · 기록 없음 · 목표', () => {
     const cp = st.checkpoint;
     expect(t.goal).toContain(cp.name);
     expect(t.goal).toContain(`${cp.day - st.day}일`);
-    expect(t.goal).toContain(String(O.checkpoints[0]!.target));
+    expect(t.goal).toContain(String(O.checkpoints[0]!.target * R.studio.pointScale));
     expect(t.goal).not.toMatch(/\{|\}/);
     closeWeekReport(st);
     expect(openWeekReport(st)).toBeNull();

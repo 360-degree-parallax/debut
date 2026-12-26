@@ -36,6 +36,9 @@ const r = rulesJson as Record<string, any>;
 export interface DecayRule { graceDays: number; perDay: number; floor: number }
 
 type RelPts = { c?: number; r?: number; g?: number };
+/** 활동 한 번에 오르는 표시 점수의 범위(DEC-408) */
+export interface GainBand { main: [number, number]; side: [number, number]; mainScale: number; sideScale: number; spread: number; mainOf: Partial<Record<string, string>> }
+
 export interface Rules {
   fanWatch: { on: boolean; windowDays: number; candidateDays: number; experimentAccounts: number; repeatSources: number; repeatAccounts: number; repeatEvidence: number; lines: number; keep: number };
   managerAge: number;
@@ -57,7 +60,7 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number; practice?: { mult: number; drillMult: number; tasks: string[]; drillTasks: string[] }; content?: { mult: number; tasks: string[]; skills: string[] } };
+  growth: { band?: GainBand; basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number; practice?: { mult: number; drillMult: number; tasks: string[]; drillTasks: string[] }; content?: { mult: number; tasks: string[]; skills: string[] } };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
   incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
@@ -355,6 +358,7 @@ export interface OpeningRules {
   debutTeamSize: number;
   /** 새 저장(fixed4, DEC-116)의 데뷔조 인원 */
   debutTeamSizeFixed4: number;
+  posterAt: { eval: number; debut: number };
   checkpoints: { day: number; name: string; target: number; debut?: boolean }[];
   /** DEC-205 월말 평가에서 먼저 나가기로 고른 멤버에게 오르는 값 */
   evalFirst: { motivation: number };
@@ -401,7 +405,7 @@ export const RULES: Rules = {
   potentialSize: v(r.member.potentialSize),
   potentialLean: v(r.member.potentialLean),
   seedSizeRule: v(r.member.seedSizeRule),
-  growth: { ...v(r.member.growth), practice: v(r.member.practiceGrowth), content: v(r.member.contentGrowth) } as Rules['growth'],
+  growth: { ...v(r.member.growth), practice: v(r.member.practiceGrowth), content: v(r.member.contentGrowth), band: v(r.member.gainBand) } as Rules['growth'],
   stateDrift: v(r.member.stateDrift),
   incidents: v(r.incidents.limits),
   contractYears: v(r.contract.years),

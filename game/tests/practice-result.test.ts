@@ -3,7 +3,7 @@ import { growthTag, practiceRows, skillDetail, practiceMeter } from '../src/ui/p
 const members = [{id:'T03',name:'남도하',skills:{vocal:31.5,dance:45,rap:60.2,stage:75,variety:90,comm:22,allure:56}}];
 const changes = [{label:'남도하 래핑',by:0.2,from:60},{label:'남도하 보컬',by:2.4,from:30},{label:'남도하 체력',by:-8}];
 it('표시 점수 기준으로 경계를 구분한다', () => {
-  expect([0,39,40,219,220].map(v=>growthTag(v).label)).toEqual(['정체','정체','성장','성장','급성장']);
+  expect([0,39,40,74,75].map(v=>growthTag(v).label)).toEqual(['정체','정체','성장','성장','급성장']);
 });
 it('연습의 최대 성장과 개인 기록을 구별하고 체력에는 태그를 붙이지 않는다',()=>{
   const row = practiceRows('d5:practice_group.routine::q0',members,changes)[0]!;

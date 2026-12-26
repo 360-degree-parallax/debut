@@ -801,6 +801,7 @@ describe('DAY 7 대관 인계 · 인계 전 직통 문자 · 전화를 못 하�
     expect(seen['d7.call']).toBeUndefined();
     expect(seen['d7.link']).toBeUndefined();
     next(st); // DAY 8 아침
+    clearUrgent(st); // 그 아침에 우연히 온 급한 일은 이 검사와 무관
     expect(st.day).toBe(7);
     const v = tutPick(st, R, 'morning')!;
     expect(v.id).toBe('d7.miss');

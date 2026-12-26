@@ -4,7 +4,7 @@
 import {pairKey,type GameState,type TaskOrder} from './model';
 import type {Rules} from './config';
 import type {StudioState} from './studio';
-import type {Focus} from './week-blocks';
+import {actFor,type Focus} from './week-blocks';
 import {applyEvent} from './events';
 import {adjustRapport} from './recognition-state';
 import {bundle,type Half} from './week-grid';
@@ -42,6 +42,12 @@ type Method={name:string;rel:string};
 const SOLO=DATA.solo as Record<Focus,Method[]>,PAIR=DATA.pair as Record<Focus,string[]>,TEAM=DATA.team as Record<string,string[]>;
 /** 혼자 하는 연습 이름의 차례(1부터). 그 종목에 없는 이름은 0 */
 export const methodNo=(focus:Focus,name?:string)=>name?SOLO[focus].findIndex(m=>m.name===name)+1:0;
+/** 넷이 함께하는 날(DEC-407)의 오전 준비 · 오후 본 일. 활동 id → 반나절 → 이름 */
+interface Together{name:string;look:Focus}
+const TOGETHER=DATA.together as unknown as Record<string,Record<Half,Together[]>|undefined>;
+const togetherOf=(act:string)=>act.startsWith('_')?undefined:TOGETHER[act];
+/** 진행 화면에서 그 일에 쓰는 그림의 종류. 함께하는 날의 일이 아니면 undefined */
+export const togetherLook=(name?:string):Focus|undefined=>name?Object.keys(TOGETHER).flatMap(k=>{const x=togetherOf(k);return x?[...x.am,...x.pm]:[]}).find(x=>x.name===name)?.look:undefined;
 const SAY=DATA.say as Record<string,Method&{focus:Focus;text:string}|undefined>;
 const SAY_PAIR=DATA.sayPair as Record<string,{focus:Focus;name:string;who:string;text:string}|undefined>;
 const weekOf=(day:number)=>Math.floor(day/7);
@@ -96,10 +102,11 @@ export function dayCards(s:GameState,w:StudioState,R:Rules,picks:Picks={}):HalfC
   const everyone=s.members.map(m=>m.id),planned:string[]=[],ahead:Record<string,number>={};let early:string[]=[];
   for(const d of details){
     const {half,job}=d,base={half,name:d.name,detail:d};
-    if(!job||d.kind==='rest'){out.push({...base,kind:'none',place:'practice',cards:[]});continue}
-    const drafts=draftsOf(s,R,d,rooms,early,used);
+    const act=job&&(d.kind==='content'||d.kind==='rest')&&!job.card?actFor(s,R,job):'',day=togetherOf(act);
+    if(!job||d.kind==='rest'&&!day){out.push({...base,kind:'none',place:'practice',cards:[]});continue}
+    const drafts=day?togetherOfHalf(s,R,d,act,used):draftsOf(s,R,d,rooms,early,used);
     if(d.kind==='solo')early=drafts.map(x=>x.who[0]!);
-    const kind=d.kind==='solo'||d.kind==='lesson'||d.kind==='duo'||d.kind==='team'?'pick' as const:'fixed' as const;
+    const kind=day||d.kind==='solo'||d.kind==='lesson'||d.kind==='duo'||d.kind==='team'?'pick' as const:'fixed' as const;
     const place:Visit['place']=d.kind==='company'?'company':managerAway(job)?isCare(job.task)?'care':'field':'practice';
     const cards=drafts.map((x):PhotoCard=>{
       const free=x.who.every(id=>gainsThisWeek(s,id,planned)<R.morningCard.perWeek),id=x.who.join('|');
@@ -118,6 +125,19 @@ export function dayCards(s:GameState,w:StudioState,R:Rules,picks:Picks={}):HalfC
     if(mine?.gain){planned.push(...mine.who);ahead[mine.rel==='sync'?mine.id:mine.id+mine.rel]=mine.to}
   }
   return out;
+  /** 짝 셋이 그 반나절에 맡은 일. 듀엣 영상 날은 찍는 짝과, 자체 콘텐츠를 만드는 나머지 둘 */
+  function togetherOfHalf(s:GameState,R:Rules,d:HalfDetail,act:string,used:Set<string>):Draft[]{
+    const job=d.job!,film=bundle(job).find(x=>x.duoSync),pair=film&&[film.members[0]!,film.duoSync!.with] as [string,string];
+    const rest=pair&&everyone.filter(id=>!pair.includes(id)) as [string,string]|undefined;
+    const list:[[string,string],string][]=pair&&rest?.length===2?[[pair,'duovideo'],[rest,'letter']]:threePairs(s,R,d.half).map(ids=>[ids,act]);
+    return list.map(([ids,act],i)=>{
+      const names=togetherOf(act)![d.half],from=turn(s.day+i,names.length);
+      const name=(names.map((_,k)=>names[turn(from+k,names.length)]!).find(x=>!used.has(x.name))??names[from]!).name;
+      used.add(name);
+      const own=bundle(job).find(x=>x.members.some(id=>ids.includes(id)))??job;
+      return {who:ids,room:pair?[...ids]:everyone,name,rel:'sync',task:own.task};
+    });
+  }
   function draftsOf(s:GameState,R:Rules,d:HalfDetail,rooms:Room[],early:string[],used:Set<string>):Draft[]{
     const job=d.job!,parts=bundle(job).filter(x=>!isDesk(x));
     if(d.kind==='duo')return rooms.map(r=>pairCard(s,r.ids,PAIR[r.focus],job.task,[...r.ids],r.focus,f=>f===r.focus,d.half,used));

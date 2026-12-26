@@ -1,3 +1,4 @@
+import { bandPoints, mainSkill } from './gain-band';
 import { contentScale, practiceScale } from './raising';
 import { careerCalendar } from './calendar';
 // 홈 개선(DEC-115 · DEC-118): 매니저 감 띠 · 멤버 표정 · 카드 미리보기 한 줄 · 팀 등급 · 긴 시계. 화면 · 브라우저 API 없음, 난수 · 상태 변경 없음.
@@ -70,17 +71,18 @@ export function growRange(taskId: string, approachId: string, R: Rules): [number
   const vals = grades.map((g) => {
     const good = g === 'great' || g === 'success';
     const f = R.gradeScale[g] * (appr.scale ?? 1);
-    let total = 0;
+    const sums = new Map<string, number>();
     const add = (eff: Record<string, number> | undefined, mul: number) => {
       for (const [k, raw] of Object.entries(eff ?? {})) {
         if (!GROW_KEY.test(k)) continue;
         const axis = k.includes('@') ? k.split('@')[1]! : appr.grow && appr.grow !== 'weakest' ? appr.grow : '';
-        total += R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice * contentScale(taskId, axis, R);
+        sums.set(axis, (sums.get(axis) ?? 0) + R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice * contentScale(taskId, axis, R));
       }
     };
     add(good ? def.success : def.fail, f);
     add(appr.always, 1);
-    return total;
+    const main = mainSkill(sums, taskId, R); // 실제로 오르는 폭과 같게(DEC-408)
+    return [...sums].reduce((n, [axis, raw]) => n + bandPoints(raw, axis === main ? 'main' : 'side', R), 0);
   });
   const lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi <= 0) return null;

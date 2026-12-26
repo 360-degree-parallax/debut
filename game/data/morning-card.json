@@ -48,5 +48,32 @@
     "T02|T03": { "focus": "vocal", "name": "주고받는 파트", "who": "T02", "text": "도하야, 나 어디서 쉬어?" },
     "T02|T20": { "focus": "vocal", "name": "서로 파트 바꾸기", "who": "T20", "text": "형, 여기 저한테 주시는 거예요?" },
     "T03|T20": { "focus": "dance", "name": "페어 안무", "who": "T03", "text": "준희야, 나 따라 웃지 말고." }
+  },
+  "together": {
+    "_about": "넷이 함께하는 날(DEC-407): 오전은 준비, 오후는 본 일. 고른 카드의 두 사람 곁에 있고 호흡이 오른다(연습 날과 같은 규칙). look = 진행 화면에 쓰는 그 사람의 연습 그림 종류. 새 그림이 오면 바꿈",
+    "letter": {
+      "am": [{"name": "대본 맞춰 보기", "look": "charm"}, {"name": "게임 규칙 정하기", "look": "charm"}, {"name": "카메라 자리 잡기", "look": "charm"}],
+      "pm": [{"name": "오프닝 찍기", "look": "charm"}, {"name": "둘이 게임하기", "look": "dance"}, {"name": "엔딩 인사 찍기", "look": "charm"}]
+    },
+    "camera": {
+      "am": [{"name": "챌린지 안무 익히기", "look": "dance"}, {"name": "첫 3초 정하기", "look": "charm"}, {"name": "노래 고르기", "look": "vocal"}],
+      "pm": [{"name": "둘이 챌린지 찍기", "look": "dance"}, {"name": "한 번에 끝까지 찍기", "look": "dance"}, {"name": "표정 챌린지 찍기", "look": "charm"}]
+    },
+    "fanlive": {
+      "am": [{"name": "질문 고르기", "look": "charm"}, {"name": "부를 노래 맞추기", "look": "vocal"}, {"name": "마이크 확인하기", "look": "vocal"}],
+      "pm": [{"name": "댓글 읽기", "look": "charm"}, {"name": "한 소절 부르기", "look": "vocal"}, {"name": "끝인사 하기", "look": "charm"}]
+    },
+    "duovideo": {
+      "am": [{"name": "파트 나누기", "look": "vocal"}, {"name": "화면 자리 맞추기", "look": "charm"}],
+      "pm": [{"name": "후렴 찍기", "look": "vocal"}, {"name": "마지막 장면 찍기", "look": "charm"}]
+    },
+    "dinner": {
+      "am": [{"name": "식당 고르기", "look": "charm"}, {"name": "메뉴 정하기", "look": "charm"}, {"name": "자리 정하기", "look": "charm"}],
+      "pm": [{"name": "고기 굽기", "look": "charm"}, {"name": "근황 이야기", "look": "charm"}, {"name": "한 곡씩 부르기", "look": "vocal"}]
+    },
+    "trip": {
+      "am": [{"name": "간식 고르기", "look": "charm"}, {"name": "사진 찍기", "look": "charm"}, {"name": "차에서 노래 듣기", "look": "vocal"}],
+      "pm": [{"name": "동네 걷기", "look": "charm"}, {"name": "바람 쐬기", "look": "charm"}, {"name": "오늘 이야기하기", "look": "charm"}]
+    }
   }
 }

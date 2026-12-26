@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-26 · Claude · [DEC-407](06-decisions/decision-log.md) · 넷이 함께하는 날의 일 이름 34개와 연습실 라이브에 나오는 매니저의 기록 22묶음(44줄)을 새로 씀. 가안. 그림은 있던 연습 그림을 빌려 씀
+
 2026-12-26 · Claude · [DEC-395](06-decisions/decision-log.md) · 새 이야기와 그림 없음. 2~8주차 POST 메모로 빼던 글을 장면으로 되돌림. 이은 문장 2개, 때를 가리키는 말 고침, 4주 밤에 먼저 연락할 멤버 고르기 4개. 원문은 `game/data/week2-8-day.json`의 `lead` · `bridge` · `edits`.
 2026-12-26 · Claude · [DEC-394](06-decisions/decision-log.md) · 새 원고와 그림 없음. #404의 계정 글은 PULSE 계정 화면의 글 탭에 보임.
 2026-12-26 · Codex · codex/fan-01-02 · 병합(#404) · [FAN-01·02](04-scenario/fan-archive.md) · 기존 중심 20 + 주변 59 + 사건 5 = 84명 유지. 프로필 전용 과거 글 84편과 후속 84편. 소개 84건, 그중 표시명 전환 19건. 주간 피드·편성 수에 중복 합산하지 않는다.

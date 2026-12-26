@@ -135,7 +135,11 @@ describe('기획 #371 촬영이 끝나기 20분 전', () => {
 });
 
 describe('기획 #371 같은 제작팀의 다음 의뢰', () => {
-  const later = (s: GameState, cards = [card('o2', MON + 14)], jobs: Job[] = [solo]) => morning(s, MON + 14, cards, jobs);
+  const later = (s: GameState, cards = [card('o2', MON + 14)], jobs: Job[] = [solo]) => {
+    for (const id of ['sick']) s.cooldown[id + ':'] = MON + 60; // 우연히 온 아픈 날이 촬영을 멈추지 않게(이 검사와 무관)
+    for (const m of s.members) { m.state.stamina = 90; s.cooldown['sick:' + m.id] = MON + 60; }
+    return morning(s, MON + 14, cards, jobs);
+  };
   it('세 납품이 서로 다른 메일과 준비로 이어지고, 고르거나 보류만 해서는 쓰지 않음', () => {
     const mails = (['pair', 'solo', 'group'] as const).map((f) => {
       const s = later(delivered(f)), v = shootView(s, R, 'o2')!;

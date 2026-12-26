@@ -158,6 +158,7 @@ import './link-pt.css';
 import './link-call.css';
 import './urgent-say.css';
 import './post.css';
+import './turn.css';
 import './offer-fit.css';
 import './night-result.css';
 import './incident-done.css';

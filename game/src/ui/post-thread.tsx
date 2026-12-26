@@ -13,15 +13,15 @@ import { render } from '../text/josa';
 type Run = (f: (s: GameState) => unknown) => void;
 export const M = PT.mail;
 export const fill = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? tpl;
-/** 보낸 이 동그라미 색(목록과 메일이 같음). */
-// 보라 · 라일락 · 파랑 · 분홍 안에서(DEC-209 어두운 톤). 정해진 담당끼리는 겹치지 않고, 그 밖의 이름은 글자로 고름
-const TONES = ['#7142CA', '#3F63C9', '#B04A86', '#8E66D9', '#2F7FB8', '#C85C9E', '#5650B8', '#9A45B5', '#4C74D9', '#A8559C', '#6C58C4', '#3A6FA8'];
-const KNOWN = [...Object.values(PT.sender.area), PT.sender.system, PT.sender.default, PT.sender.outside];
-export const tone = (name: string) => {
-  const at = KNOWN.indexOf(name);
-  return TONES[(at >= 0 ? at : [...name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 0)) % TONES.length]!;
-};
 export const daysLeft = (s: GameState, last: number) => last <= s.day ? M.lastDay : fill(M.daysLeft, { n: String(last - s.day) });
+
+/** 메일 머리: 제목 · 보낸 사람 · 나에게 · 받은 날과 시각 */
+export function MailHead({ title, from, at, due }: { title: string; from: string; at: number; due?: string | undefined }) {
+  const n = at % 1440, h = Math.floor(n / 60);
+  return <header class="mx-head"><h2>{title}</h2>
+    <p><b>{from}</b> {M.toMe}</p>
+    <small>{fill(PT.time.dayN, { n: String(Math.floor(at / 1440) + 1) })} {h < 12 ? PT.time.am : PT.time.pm} {h % 12 || 12}:{String(n % 60).padStart(2, '0')}{due && <em>{due}</em>}</small></header>;
+}
 
 export function Gain({ d }: { d: Pick<ReplyDraft, 'money' | 'popularity'> }) {
   return <span class="mx-gain">
@@ -48,7 +48,7 @@ function ShootPrep({ s, run, uid, v }: { s: GameState; run: Run; uid: string; v:
 export interface Flight { uid: string; slot: SlotId; draft: ReplyDraft; step: 'sent' | 'typing' | 'done' }
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState; run: Run; d: OfferDetail; onDone: (done: boolean) => void; onNext: () => void; onFit?: (() => void) | undefined }) {
+export function OfferThread({ s, run, d, at, onDone, onNext, onFit }: { at: number; s: GameState; run: Run; d: OfferDetail; onDone: (done: boolean) => void; onNext: () => void; onFit?: (() => void) | undefined }) {
   const [slot, setSlot] = useState<SlotId | null>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [error, setError] = useState('');
@@ -94,11 +94,7 @@ export function OfferThread({ s, run, d, onDone, onNext, onFit }: { s: GameState
   }
   const people = d.everyone ? PT.detail.everyone : d.who.join(' · ');
   const meta = !people && d.reason.includes(minutesText(d.minutes)) ? '' : [minutesText(d.minutes), people].filter(Boolean).join(' · ');
-  const head = <header class="mx-head">
-    <i class="mx-av" aria-hidden="true" style={{ '--c': tone(name) }}>{name.slice(0, 1)}</i>
-    <span><h2>{d.title}</h2><small>{fill(M.to, { 이름: name })}</small></span>
-    {open && !done && <time>{daysLeft(s, d.expires)}</time>}
-  </header>;
+  const head = <MailHead title={d.title} from={name} at={at} due={open && !done ? daysLeft(s, d.expires) : undefined} />;
 
   if (flight || done) {
     const reply = d.history.filter((h) => h.kind === 'accept').at(-1)?.text ?? (flight ? fill(PT.reply.accept,{제목:d.title,일정:M.slots[flight.slot]}) : '');

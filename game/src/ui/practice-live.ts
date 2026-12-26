@@ -5,7 +5,7 @@ import { RULES } from '../core/config';
 import { GRADE_NAME } from '../core/judge';
 import { REL_LABEL, SKILL_LABEL } from '../core/labels';
 import { displayChange, points } from '../core/points';
-import { CARD_TEXT, methodNo } from '../core/morning-card';
+import { CARD_TEXT, methodNo, togetherLook } from '../core/morning-card';
 import { visitsOn, type Visit } from '../core/morning-detail';
 import { FOCUS_SKILL, actFor, actOf, type Focus } from '../core/week-blocks';
 import type { Job, StudioState } from '../core/studio';
@@ -137,16 +137,18 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
         before:[{who,stage:'mid'}],after:[],result:[],gains:[],notes:liveLines(s,[who],[who],'','rest_dorm','',half)});
       continue;
     }
-    const cue = (id: string): Cue => ({ act, focus: visit?.focus ?? (of(id) && focusOf(of(id)!.r)), method: visit?.name });
+    // 넷이 함께하는 날: 그림은 고른 일에 맞는 종류로, 오른 값은 실제로 오른 것으로(DEC-407)
+    const look = togetherLook(visit?.name);
+    const cue = (id: string): Cue => look ? { act: act === 'trip' ? 'leave' : act, focus: look } : ({ act, focus: visit?.focus ?? (of(id) && focusOf(of(id)!.r)), method: visit?.name });
     const people = watched(all.filter((id) => of(id) && s.members.some((m) => m.id === id)), cue, has);
     const good = (id: string) => { const g = of(id)?.r.grade; return g && (g === 'great' || g === 'success'); };
     const shots = shotsOf(people, cue, (id) => good(id) || (good(id) === undefined ? undefined : false), has);
     // 새 그림이 하나도 없으면 연습일 때만 반신으로 보여 준다
     if (!people.length || !shots.before.some((x) => x.src) && !people.some((id) => cue(id).focus)) continue;
-    const cards = [...new Set(people.map((id) => of(id)!.c))], gains = people.flatMap((id) => gainOf(s, cards, id, cue(id).focus) ?? []);
+    const cards = [...new Set(people.map((id) => of(id)!.c))], gains = people.flatMap((id) => gainOf(s, cards, id, look ? undefined : cue(id).focus) ?? []);
     const lead=of(people[0]!)!.r;
-    const skill=cue(people[0]!).focus;
-    const label=skill?SKILL_LABEL[FOCUS_SKILL[skill]]:gains[0]?.label??'';
+    const skill=look?undefined:cue(people[0]!).focus;
+    const label=look?`함께:${act}:${half}`:skill?SKILL_LABEL[FOCUS_SKILL[skill]]:gains[0]?.label??'';
     const room=(visit?.ids??(lead.members.length?lead.members:all)).filter(id=>s.members.some(m=>m.id===id)&&of(id));
     const notes=liveLines(s,people,room,visit?.name??act,lead.task,label,half,
       out.flatMap(p=>p.notes.map(n=>n.text)));
