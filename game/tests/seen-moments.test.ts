@@ -162,6 +162,13 @@ describe('직접 본 장면',()=>{
     expect(sceneWith(visit({ids:[...TEAM],task:'practice_group',source:'usual'}),'T03')).toBe('T01');
     expect(sceneWith(visit({ids:[...TEAM],task:'report',place:'office'}),'T03')).toBe('');
   });
+  it('도하의 사진 장면은 연습을 본 날과 촬영을 본 날의 첫 글이 다르다',()=>{
+    for(const [step,stories] of [['start',{}],['next',{T03:{day:7,with:'T01',pick:0}}]] as const)for(const [task,place,first] of [['practice_group','practice','연습이 끝'],['train_drill','practice','연습이 끝'],['field_shoot','field','촬영이 끝']] as const){
+      const s=week(14);s.phase='night';s.seen={...freshSeen(),stories:structuredClone(stories) as never,night:{member:'T03',step,day:14,with:'T01'}};
+      s.visits=[visit({ids:[...TEAM],task,place})];s.visits[0]!.day=14;
+      expect(seenView(s)!.lines[0]!.text.startsWith(first)).toBe(true);
+    }
+  });
   it('두 번째 방문은 고른 답에서 이어지고 세 번째는 다시 나오지 않는다',()=>{
     for(const pick of [0,1]){
       const s=week(14);s.seen=freshSeen();
