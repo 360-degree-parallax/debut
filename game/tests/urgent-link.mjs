@@ -80,6 +80,9 @@ try {
     // 닫힌 방의 급한 카드(DEC-235): 하루 화면의 「들어주기」 칩
     const q=deserialize(serialize(s));
     q.hand.cards=q.hand.cards.filter(c=>c.kind!=='urgent');for(const t of q.chat.threads)if(t.status==='wait'){t.status='done';t.turn=-1}
+    const {syncContacts}=await import('/src/core/contact-queue.ts');
+    syncContacts(q);
+    if(q.chat.call?.status==='ring'&&!q.chat.call.waitingForLink)declineCall(q,R);
     q.chat.closed.T03=q.day;card(q,'stamina',['T03']);out.closed=serialize(q);
     // 첫 주 HOME의 닫힌 방 카드: 대표 카드 → 들어주기
     const h=fresh();chatPulse(h,R);h.chat??={threads:[],closed:{}};h.hand.cards=[];h.chat.closed.T01=0;card(h,'stamina',['T01']);out.hero=serialize(h);
