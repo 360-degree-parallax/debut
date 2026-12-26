@@ -48,9 +48,9 @@ describe('① 데뷔 전에만 듣는 효과(pre.<키>)', () => {
 });
 
 describe('② 연장마다 인기 기준이 0까지 내려감', () => {
-  it('18 → 12 → 6 → 0, 그 뒤로는 0', () => {
+  it('20 → 13 → 6 → 0, 그 뒤로는 0(DEC-416)', () => {
     const st = newSave();
-    expect([0, 1, 2, 3, 5].map((n) => stageNeed(st, R, n)!.target)).toEqual([18, 12, 6, 0, 0]);
+    expect([0, 1, 2, 3, 5].map((n) => stageNeed(st, R, n)!.target)).toEqual([20, 13, 6, 0, 0]);
   });
   it('기준이 0이면 인기가 0이어도 인기 기준은 통과', () => {
     const st = newSave();

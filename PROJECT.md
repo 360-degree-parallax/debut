@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Claude · [DEC-416](06-decisions/decision-log.md) 데뷔 평가 기준 조정(병합 때 적용), [LINK 새 연락 원고 수정 지시서](09-handoff/link-care-rewrite.md). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 지시서대로 원고 수정과 사용자 확정.
+
 2026-12-26 · Claude · PR #410 · #411 · #412 · 매니저 수첩을 빼고 LINK 후속으로, 월말 평가 조건, 시작 능력치 균형, 성적표 강점 비교([DEC-415](06-decisions/decision-log.md), 병합 때 적용). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 새 원고 문체 검수, 실제 폰 확인.
 
 2026-12-26 · Claude · `day-title` · 하루 제목 화면을 새 모습으로([DEC-413](06-decisions/decision-log.md), main에 병합될 때 적용). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 사용자가 본 하얀 「DAY 02」 화면은 다른 곳이며 아직 재현하지 못함.

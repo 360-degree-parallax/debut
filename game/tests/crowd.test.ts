@@ -10,7 +10,7 @@ import type { Delta } from '../src/core/events';
 const C = R.recognition.crowd!;
 describe('인기 · 팬덤 점수', () => {
   it('기준과 눈금이 딱 떨어지는 점수로 보인다', () => {
-    expect(crowdPoints(R.opening.debutStage.popularity, 'popularity', R)).toBe(450);
+    expect(crowdPoints(R.opening.debutStage.popularity, 'popularity', R)).toBe(500);
     expect(R.weekBlocks.milestones.map((m) => crowdPoints(m.at, 'popularity', R))).toEqual([150, 300]);
     expect(crowdPoints(0, 'fandom', R)).toBe(0);
   });
