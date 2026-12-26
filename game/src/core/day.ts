@@ -229,7 +229,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       const main=st.running.order;
       const orders=[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))];
       for(const order of orders)out.push(completeOrder(st, order, R, hooks));
-      if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
+      if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R,orders));
       startNext(st, R);
     }
   }
