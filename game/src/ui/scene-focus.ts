@@ -53,6 +53,10 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [story('w1-00-taegon')]: .42, [story('w1-00-seungjae')]: .50, [story('w1-00-doha')]: .52, // 첫 대면(DEC-389)
   ['scene/ceo/ceo-03-cafe.webp']: .58, [story('w02-seungjae-monitor')]: .42, [story('ceo-report')]: .55, // DEC-388
   ['scene/ceo/ceo-01-phone.webp']: .42, ['scene/ceo/ceo-04-tape.webp']: .35, [story('w05-ceo-photo')]: .52, [story('w08-seungjae-record')]: .47,
+  // 새로 고른 그림 16장(DEC-410)
+  [practice('T01-rap-good')]: .55, [practice('T02-dance-start')]: .64, [practice('T02-dance-good')]: .52, [practice('T03-dance02-bad')]: .38, [practice('T20-dance04-start')]: .56, [practice('T20-dance06-start')]: .52,
+  [practice('T01-rap06-good')]: .48, [practice('T03-rap07-start')]: .40, [practice('T01-rap05-bad')]: .38, [practice('T20-vocal04-bad')]: .50, [practice('T20-vocal06-start')]: .42, [practice('T20-vocal06-good')]: .52,
+  [practice('T02-vocal09-good')]: .40, [practice('T20-mock-bad')]: .46, [practice('T20-rap08-mid')]: .50, [practice('T03-dance-mid')]: .45,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
