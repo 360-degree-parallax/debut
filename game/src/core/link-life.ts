@@ -1,3 +1,5 @@
+import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
+import {doorShare} from './door-story';
 import { dailyPing } from './link-daily';
 import {syncDebut,debutRooms} from './contact-debut';
 import {monthRooms,publicFollow} from './contact-month';
@@ -135,6 +137,19 @@ export function shareLink(s: GameState, R: Rules, room: string, share: LinkLifeS
   const already = s.chat?.threads.some(t=>t.room===room && Math.floor(t.at/1440)===s.day &&
     t.lines.some(l=>l.share?.kind===share.kind && l.share.id===share.id));
   if (already) return false;
+  const door=room==='T03'&&share.kind==='post'&&doorShare(s,share.id);
+  if(door){
+    if(waits(s,room))return false;
+    const t=add(s,room,undefined,share);
+    t.lines.push({at:t.at,from:'manager',text:'도하야 찾았다'});
+    for(const [from,text] of [[room,'아'],[room,'저도 이거 봤어요'],['manager','벌써?'],[room,'네'],[room,'매니저님 근데 제가 저분한테 답글 달아도 돼요?'],['manager','뭐라고?'],[room,'무슨 사이였는지 물어보셔서요']] as const)
+      t.lines.push({at:t.at,from,text});
+    t.lines.push({at:t.at,from:'system',kind:'note',text:'집에 와서 씻고 누웠다가 문득 그 두 사람이 무슨 사이였는지 나도 좀 궁금해졌다. 8화 36분 12초. 어떤 친절한 사람이 적어 놓은 대로 영상을 돌렸다.'},
+      {at:t.at,from:'system',kind:'note',text:'우리 남도하가 수영장 문을 잠그고 있었다. 이번에는 뒤에 오는 애를 보는 게 보였다.'});
+    t.read=false;
+    door.shared=true;
+    return true;
+  }
   if(secondMonth(s)&&share.kind==='post'&&room==='T03'&&s.feed?.storyLog?.[logKey('actor')]===share.id){
     progress(s);
     return !!startContact(s,'actor',Math.max(absNow(s),roomTail(s,room)),share.id);
@@ -168,6 +183,7 @@ function selected(t: ChatThread, scene?: Scene) {
   return scene?.choices[Number(t.chosen[0]?.slice(1))];
 }
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
+  if (isCare(t)) return careOptions(s,t);
   if (isContact(t)) return contactOptions(t);
   if (isSeenThread(t)) return seenOptions(s,t);
   if (isPosterThread(t)) return posterOptions(t);
@@ -182,6 +198,7 @@ export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
 }
 export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean {
   const at = Math.max(absNow(s),roomTail(s,t.room));
+  if(isCare(t))return replyCare(s,t,choice.id,at);
   if(isContact(t))return answerContact(s,t,choice.id,at);
   if (isSeenThread(t)) return replySeen(s,t,choice.id,at);
   if (isPosterThread(t)) return replyPoster(t,choice.id,at);
@@ -244,6 +261,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
     for (const t of legacy) placeLifeInvite(s,t);
   }
   syncDebut(s);
+  sweepCare(s,R);
   const week = Math.floor(s.day / 7);
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
   const limit=p.pushWeek?.week===week && p.pushWeek.count>=2;
@@ -260,8 +278,10 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
       return;
     }
   }
-  if (p.pushDay===s.day || limit) return;
+  if (p.pushDay===s.day) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
+  if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-415: 이어지는 고민 · 불참 연락
+  if (limit) return;
   if (ch.call?.status!=='later' && dailyPing(s,Math.max(absNow(s),roomTail(s,'T01')))) {
     recordPush(p,s.day);
     return;
