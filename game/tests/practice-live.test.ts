@@ -8,7 +8,7 @@ import {confirmWeek} from '../src/core/week-plan';
 import {needsChoice} from '../src/core/week-auto';
 import {serialize} from '../src/core/save';
 import {tutPick} from '../src/core/tutscene';
-import {dayCards,methodNo} from '../src/core/morning-card';
+import {CARD_TEXT,dayCards,methodNo} from '../src/core/morning-card';
 import {confirmMorning,setPick,visitsOn} from '../src/core/morning-detail';
 import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,shotsOf,watched,type Cue} from '../src/ui/practice-live';
 import {points} from '../src/core/points';
@@ -44,7 +44,7 @@ function finish(s:GameState,seenIds=new Set<string>()){
 describe('그림 고르기',()=>{
   const cue=(c:Partial<Cue>):Cue=>({act:'practice',...c});
   it('받은 그림은 모두 자리표에 있고 이름이 사람 · 묶음 · 단계로 풀린다',()=>{
-    expect(files).toHaveLength(117);
+    expect(files).toHaveLength(123);
     for(const p of files){expect(p).toMatch(/^art\/practice\/T(01|02|03|20)-[a-z]+(\d\d)?-(start|mid|good|bad)\.webp$/);expect(SCENE_FOCUS[p],p).toBeDefined()}
   });
   it('고른 연습의 그림 → 그 종목 → 같은 종목의 다른 연습 차례이고, 다른 사람 그림은 쓰지 않는다',()=>{
@@ -121,6 +121,17 @@ describe('끝난 하루',()=>{
     expect(lines[1]!.text).toContain('표승재');
     expect(liveLines(s,['T02'],['T02'],'집중 레슨','lesson_ext','보컬','am').some(n=>n.text.includes('새벽'))).toBe(false);
     expect(liveLines(s,['T01'],['T01'],'대형 맞추기','train_team4','댄스','am').some(n=>n.text.includes('남도하'))).toBe(false);
+  });
+  it('호흡은 끝난 뒤의 칸을 보이고, 같은 짝이 오후에 더 올랐으면 오전에는 그만큼 뺀다(DEC-412)',()=>{
+    const s=day('practice'),label=CARD_TEXT.sync;
+    confirmMorning(s,R);finish(s);
+    const v=visitsOn(s,s.day).filter(x=>x.place!=='office');
+    expect(v.length).toBe(2);
+    for(const x of v)Object.assign(x,{gain:true,rel:'sync',ids:['T02','T20'],who:['T02','T20']});
+    const show=(n:number)=>{s.duoSync={'T02|T20':{n,day:s.day}} as never;return liveParts(s,new Set(),has).flatMap(p=>p.rel?.label===label?[p.rel.meter]:[])};
+    const max=R.duoPractice.max;
+    expect(show(4)).toEqual([{to:3,max},{to:4,max}]);
+    expect(show(1).at(-1)).toEqual({to:1,max});
   });
   it('숙소 휴식에는 연습 결과나 성장을 만들지 않고 이미 본 일정은 다시 재생하지 않는다',()=>{
     const rest=day('dorm');rest.studio=draft(rest,R);confirmMorning(rest,R);

@@ -1,5 +1,6 @@
 // 음악방송 날 화면(DEC-204): A 생중계 · 엔딩 고르기 · 컷 / B 대기실 / C 이번 주 순위 · 발표. 가로 전용 · 어두운 톤.
 // 규칙 · 판정은 core/stage-day.ts. 여기서는 저장된 결과를 순서대로 그리기만 하고, 숨김 값은 쓰지 않는다.
+import { crowdPoints } from '../core/crowd';
 import { memberBg } from './member-art';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, Ref } from 'preact';
@@ -189,7 +190,7 @@ function Cut({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
   const head = t.kind === 'showcase' ? T.showcase : fill(T.ending, { 쇼: showName(t.show) });
   const buzz = t.pick?.buzz ? s.feed?.buzz?.find((b) => b.id === t.pick!.buzz) : undefined;
   const says = buzz?.excerpt?.slice(0, 3) ?? [];
-  const pop = Math.round(t.popularity * 10) / 10, now = Math.round(s.group.popularity * 10) / 10;
+  const pop = crowdPoints(t.popularity, 'popularity', R), now = crowdPoints(s.group.popularity, 'popularity', R);
   const mot = t.pick && t.pick.motivation > 0 ? { name, by: t.pick.motivation } : null;
   return (
     <Screen kind="cut" label={head}>
@@ -204,7 +205,7 @@ function Cut({ s, t, run }: { s: GameState; t: ShowDay; run: Run }) {
         <div class="sd-says">
           {says.length ? says.map((x, i) => <Say key={i} who={T.pulse} text={x} />) : <Say who={head} text={t.line} />}
         </div>
-        {now !== pop && <p class="sd-up"><span>{T.popularity}<em>{pop} → {now}</em></span><u><i style={{ width: `${Math.min(100, now)}%` }} /></u></p>}
+        {now !== pop && <p class="sd-up"><span>{T.popularity}<em>{pop} → {now}</em></span><u><i style={{ width: `${Math.min(100, s.group.popularity)}%` }} /></u></p>}
         {now === pop && mot && <p class="sd-up"><span>{fill(T.motivation, { 이름: mot.name })}<em>+{mot.by}</em></span></p>}
         {now !== pop && mot && <p class="sd-up slim"><span>{fill(T.motivation, { 이름: mot.name })}<em>+{mot.by}</em></span></p>}
         <Go onClick={() => run((x) => afterCut(x, R))}>{T.leave}</Go>
