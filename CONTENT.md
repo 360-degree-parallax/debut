@@ -1,6 +1,6 @@
 # DEBUT 콘텐츠 실측
 
-2026-12-26 · Codex · PR #423 · game/data/link-casual.json 224편(단톡 80, 개인톡 60, 일정 40, 단톡 후속 24, 지난 답장 후속 20), 선택 답장 140갈래. 기존 오늘의 이야기 87편과 별도. game/data JSON 190개.
+2026-12-26 · Codex · PR #423 · game/data/link-casual.json 224편(단톡 80, 개인톡 60, 일정 40, 단톡 후속 24, 지난 답장 후속 20), 선택 답장 140갈래. 기존 오늘의 이야기 87편과 별도. game/data JSON 191개.
 
 2026-12-26 · Codex · codex/link-daily-team · game/data/link-daily.json 재집계 57 + 30 = 87편, 답장 174갈래. 신규 일정 9·상시 12·연결 6·상태 3편. 기존 link-events.json 28편 97비트와 따로 센다. game/data JSON 189개, 새 이미지 없음.
 
