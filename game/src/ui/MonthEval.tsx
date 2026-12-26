@@ -323,7 +323,7 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
         <div class="mev-count" aria-hidden="true">
           <span>{T.team}</span>
           <b>{num(Math.round(points(from, R) + (points(e.avg, R) - points(from, R)) * (beat === 'count' ? t : 1)))}</b>
-          <small>{T.line.replace('{n}', fmt(e.target))}</small>
+          <small>{T.line.replace('{n}', fmt(e.target))}</small>{e.reason&&<small style={{fontSize:12}}>{e.reason}</small>}
         </div>
       ) : <p class="mev-word">{v.stamp}</p>}
       {done ? (

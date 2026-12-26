@@ -157,7 +157,7 @@ export function nightItems(s: GameState, R: Rules, p: NightInput): NightItem[] {
   const rooms = new Set<string>(p.asking ? [p.asking] : []);
   const face = (id: string): NightFace => (s.members.some((m) => m.id === id) ? { member: id } : { who: id });
   const who = (room: string) => (s.members.some((m) => m.id === room) ? given(s, room) : room === 'ceo' ? TEXT.ceo : roomName(s, room));
-  const add = (x: Omit<NightItem, 'order'>, order: number = DUE_ORDER[x.due]) => out.push({ ...x, order });
+  const add = (x: Omit<NightItem, 'order'>, order: number = DUE_ORDER[x.due]) => out.push({ ...x, label:(x.must||order===0?'필수 · ':x.due==='today'?'오늘 · ':x.due?'기한 · ':'자유 · ')+x.label, order });
 
   // 막힌 단추의 까닭이 되는 아침 할 일
   for (const t of p.todo) add({ key: t.key, label: t.text, face: { icon: 'note' }, act: { type: 'todo', key: t.key }, due: p.blocked ? 'today' : '' }, p.blocked ? 0 : 41);

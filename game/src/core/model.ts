@@ -52,6 +52,7 @@ export type MgrAxis = 'rapport' | 'chemi' | 'guard';
 export type PairAxis = 'combi' | 'battle' | 'crack';
 
 export interface MgrRel {
+  story?: import('./manager-desk').History;
   rapport: number;
   chemi: number;
   guard: number;
@@ -273,6 +274,7 @@ export interface BookState {
 
 export interface GameState {
   filmBook?:import('./free-eight').FilmBook;
+  desk?: import('./manager-desk').Desk;
   /** F0~F5 팬 관찰 기록(선택 칸, 없으면 빈 기록). core/fan-watch.ts */
   fanWatch?: FanWatch;
   afterBroadcast?: import('./after-broadcast').AfterBroadcast;
@@ -646,6 +648,7 @@ export interface WeekGrowth {
 
 /** 월말 · 데뷔 평가 장면(DEC-117, fixed4만): 공개 값만 — 팀 본업 평균 · 기준 · 통과 여부. 숨김 값 없음. */
 export interface EvalScene {
+  reason?:string;
   /** rules opening.checkpoints 순서(0 시작) */
   step: number;
   /** DEC-219 무대 5분 전에 옆에 앉은 멤버(데뷔 평가만, 한 번) */
