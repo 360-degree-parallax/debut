@@ -39,6 +39,10 @@
 .px-btn-main,
 .wrap.app .arc button.arc-go:not(.ghost),.wrap.app .arc button.arc-go.sun-go{background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
 .wrap.app .arc .arc-acts button.arc-go.ghost{background:var(--px-btn-sub);color:#e6dcf7}
+/* LINK 답 고르기: 늘 보라 + 얇은 밑줄, 네모(자리 · 크기는 각 화면 CSS). 누름 · 고른 것 · 못 누름까지 */
+.wrap.app .chat-opt.chat-opt,.wrap.app .lkx .lkx-answer-row .lk-chip{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff}
+.wrap.app .chat-opt.chat-opt:not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed=true]),.wrap.app .lkx .lkx-answer-row .lk-chip:not(:disabled):is(:hover,:focus-visible,:active,[aria-pressed=true]){background:var(--px-btn-press)}
+.wrap.app .chat-opt.chat-opt:disabled,.wrap.app .lkx .lkx-answer-row .lk-chip:disabled{background:var(--px-btn-off);color:#8577a6}
 /* 누르는 순간 · 못 누름 */
 .px-btn-main:active,.wrap.app .arc button.arc-go:not(.ghost):not(:disabled):active,.wrap.app .arc button.arc-go.sun-go:not(:disabled):active{background:var(--px-btn-press);transform:translateY(1px)}
 .wrap.app .arc button.arc-go:not(.ghost):disabled,.wrap.app .arc button.arc-go.sun-go:disabled{background:var(--px-btn-off);color:#8577a6}

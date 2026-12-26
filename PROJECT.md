@@ -1,6 +1,8 @@
 # DEBUT 프로젝트 관리
 
-2026-12-26 · Claude · 1주차 일정 화면과 요일 고르기 여섯 탭을 아침 「오늘 일 바꾸기」와 같은 모습으로([DEC-389](06-decisions/decision-log.md), `claude/week-plan-look`, 배포 전). 고르는 규칙 · 글 · 값은 그대로. 합계 유지.
+2026-12-26 · Claude · 일정 다음 화면(하루 시작 · 안내 말 · 금요일 팬 반응 · 첫 주 사진)을 1주차 일정과 같은 모습으로, LINK 대화방 얼굴은 턱까지 보이게 축소([DEC-390](06-decisions/decision-log.md), `claude/week-plan-look`). 합계 유지.
+2026-12-26 · Claude · 1주차 일정 화면과 요일 고르기 여섯 탭을 아침 「오늘 일 바꾸기」와 같은 모습으로([DEC-390](06-decisions/decision-log.md), `claude/week-plan-look`, 배포 전). 고르는 규칙 · 글 · 값은 그대로. 합계 유지.
+2026-12-26 · Claude · PULSE 익명 글 상세를 「팬 글」 틀로([DEC-380](06-decisions/decision-log.md)) · LINK 답 단추를 보라 + 얇은 밑줄 네모로(`claude/doha-practice-line`, 배포 전). 글 · 규칙 · 저장은 그대로. 합계 유지.
 2026-12-26 · Claude · 도하의 사진 장면에서 연습을 본 날의 첫 글을 연습에 맞게(`claude/doha-practice-line`, 배포 전). 촬영 날의 글은 그대로. 합계 유지.
 2026-12-26 · Claude · 「직접 본 장면」을 연습실 라이브 안에서 먼저 열기([DEC-372](06-decisions/decision-log.md), 배포). 새 글과 그림 없음. 남은 일: 합동 연습 날 도하 장면의 「촬영이 끝나자」가 연습과 안 맞음(글 확인). 합계 유지.
 2026-12-26 · Claude · 수첩 화면을 없애고 LINK 「나에게」 방으로 옮겨 배포([DEC-381](06-decisions/decision-log.md)). 할 일과 기록은 일정과 보고, 활동 이력은 TEAM, 프로필은 LINK 카드, 저장은 전체 메뉴. 남은 일: 새 이름 다듬기(`me-room.json`, `desk.json`), 대사와 안내 문장에 남은 「수첩」. 합계 유지.
