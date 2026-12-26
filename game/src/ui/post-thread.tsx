@@ -97,10 +97,12 @@ export function OfferThread({ s, run, d, at, onDone, onNext, onFit }: { at: numb
   const head = <MailHead title={d.title} from={name} at={at} due={open && !done ? daysLeft(s, d.expires) : undefined} />;
 
   if (flight || done) {
-    const reply = flight?.draft.label ?? d.history.filter((h) => h.kind === 'accept').at(-1)?.text ?? '';
+    const reply = d.history.filter((h) => h.kind === 'accept').at(-1)?.text ?? (flight ? fill(PT.reply.accept,{제목:d.title,일정:M.slots[flight.slot]}) : '');
     const confirm = d.history.filter((h) => h.kind === 'confirm').at(-1)?.text ?? fill(PT.reply.confirm, { 제목: d.title });
-    const kept = flight ? null : bookedView(s, R, d.uid);
-    const when = flight ? M.slots[flight.slot] : kept ? M.slots[kept.slot] : '';
+    const day=s.post?.cases[d.uid]?.slot?.day;
+    const past=day!==undefined && (day<s.day || day===s.day && s.phase==='night');
+    const kept = flight || past ? null : bookedView(s, R, d.uid);
+    const when = day!==undefined ? 'DAY '+(day+1)+' ('+'월화수목금토일'[day%7]+')' : flight ? M.slots[flight.slot] : kept ? M.slots[kept.slot] : '';
     const gain = flight?.draft ?? kept;
     return <>
       <article class="mx-card is-past">{head}</article>
@@ -116,7 +118,7 @@ export function OfferThread({ s, run, d, at, onDone, onNext, onFit }: { at: numb
         {shoot?.done && <p data-shoot-done>{shoot.done}</p>}
         {!!shoot?.first.length && <p class="mx-when">{SP.prep.paired} {shoot.first.map((id) => s.members.find((m) => m.id === id)?.name ?? '').join(' · ')}</p>}
         {gain && !shoot?.done && <p class="mx-result"><small>{M.ifWell}</small><Gain d={gain} /></p>}
-        <p class="mx-note">{PT.detail.netNote}</p>
+        <p class="mx-note">{past ? '예약일이 지난 일정이에요.' : PT.detail.netNote}</p>
         <button type="button" class="mx-go" onClick={onNext}>{M.next}</button>
       </article>}
       {done && shoot && <ShootPrep s={s} run={run} uid={d.uid} v={shoot} />}

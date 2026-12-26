@@ -1,7 +1,7 @@
 // 아침 포토카드(DEC-338, 2026-12-25 사용자 승인 시안): 고른 카드 = 매니저가 가는 곳. 오전 한 곳 · 오후 한 곳을 고르고 「하루 시작」.
 // 처음부터 한 장씩 골라져 있어 한 번이면 된다. 능력치 숫자는 월요일에만 있고 여기서는 관계(신뢰도 · 호감도 · 호흡)만 보인다.
 // 규칙은 core/morning-card.ts · morning-detail.ts. 자리는 화면 크기를 재서 정한다(cardLayout).
-import {useMemo,useRef,useState} from 'preact/hooks';
+import {useLayoutEffect,useMemo,useRef,useState} from 'preact/hooks';
 import {R} from '../game';
 import {pairKey,type GameState} from '../core/model';
 import {draft} from '../core/studio';
@@ -15,11 +15,14 @@ import {promiseDay,SEEN} from '../core/seen';
 import {morningPromise} from '../core/seen-night';
 import {dayJobs,timetable,type Half} from '../core/week-grid';
 import {MemberScreen,standing,type Standing} from './member-art';
+import {PX_FACES,TILES} from './pixel';
+import {FaceCrop} from './DayParts';
 import {portraitUrl,cssUrl} from './Face';
 import {placeArt} from './DayArc';
 import {bustsOf} from './day-arc-art';
 import {clockOf} from './day-arc-view';
 import {MenuButton} from './SunHome';
+import {ReadyBadge} from './ReadyRing';
 import {SwapAll,SwapPage} from './MorningSwap';
 import {MorningWeek} from './MorningWeek';
 import {useShellRequest} from './shell-nav';
@@ -92,13 +95,42 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
     {L&&<>
       <Scene L={L} list={list} whole={whole}/>
       <Strip s={s}/>
-      <div class="md-top">{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
+      <div class="md-top"><ReadyBadge s={s}/>{chips.map(c=><button key={c.key} type="button" class="md-chip" data-chip={c.kind} onClick={c.open}><span>{c.short}</span></button>)}<MenuButton s={s}/></div>
       {(error||line)&&<p class="md-line" role={error?'alert':undefined} data-promise={!error&&promise?'':undefined} data-note={!error&&!promise&&note?'':undefined} data-promise-miss={away&&!error?'':undefined}>{error||line}</p>}
       {shown.map(h=><HalfView key={h.half} s={s} h={h} at={whole?L.day:L[h.half]} L={L} time={clock(h.half)} pick={picks[h.half]} vow={vow} change={!!promise?.change}
         choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
+      <Stamina s={s} L={L} key={'stamina'+L.w+':'+s.day}/>
       <button type="button" class="md-go" data-morning-start onClick={start}>{T.start}</button>
     </>}
   </section></MemberScreen.Provider>;
+}
+
+/** 오전 칸 아래 빈자리: 네 멤버의 지금 체력(270도 호 + SD 얼굴, 숫자는 원 아래). 표시만. 오전 글이 길면 간격 → 크기 순으로 줄인다 */
+function Stamina({s,L}:{s:GameState;L:Layout}){
+  const n=s.members.length,ref=useRef<HTMLUListElement>(null);
+  // 오른쪽 끝 = 가운데 사선의 아래 끝 앞
+  const end=L.mid-L.slant-8*L.k,[fit,setFit]=useState({d:41*L.k,gap:10*L.k});
+  useLayoutEffect(()=>{
+    const act=ref.current?.parentElement?.querySelector<HTMLElement>('.md-half.is-am .md-act');
+    const room=end-(act?act.offsetLeft+act.offsetWidth:L.am.x)-8*L.k,d=Math.min(41*L.k,(room-2*(n-1))/n),gap=Math.max(2,Math.min(10*L.k,(room-d*n)/Math.max(1,n-1)));
+    if(Math.abs(d-fit.d)>.5||Math.abs(gap-fit.gap)>.5)setFit({d,gap});
+  });
+  const {d,gap}=fit,k=Math.max(1,L.k),u=d/52,R2=24.4,turn=2*Math.PI*R2;
+  const arc=(v:number,stroke:string,width:number,cls?:string)=><circle class={cls} cx="26" cy="26" r={R2} stroke={stroke} stroke-width={width} stroke-dasharray={turn*.75*v+' '+turn} transform="rotate(135 26 26)"/>;
+  return <ul ref={ref} class="md-stamina" style={{right:L.w-end+'px',gap:gap+'px'}}>{s.members.map(m=>{
+    const v=Math.round(m.state.stamina),low=v<R.studio.lowStamina,[a,b]=low?['#ff9d9d','#ffb3b3']:['#8fe3ea','#bafffc'],t=(135+2.7*v)*Math.PI/180;
+    const color=TILES[m.id]?.[0]??'#5a3bb5';
+    return <li key={m.id} data-stamina={m.id} data-low={low?'':undefined} role="img" aria-label={say(CARD_TEXT.stamina,{이름:given(s,m.id),n:v})} style={{width:d+'px'}}>
+      <i aria-hidden="true" style={{left:3.4*u+'px',top:3.4*u+'px',width:45.2*u+'px',height:45.2*u+'px',background:`radial-gradient(${color},${color}73),#1b1235`}}>
+        {PX_FACES.includes(m.id)?<img alt="" draggable={false} src={`${import.meta.env.BASE_URL}ui/px-face-${m.id}.webp`} style={{left:-.9*u+'px',top:-4.4*u+'px',width:47*u+'px',height:47*u+'px'}}/>:<FaceCrop id={m.id} size={45.2*u} round/>}
+      </i>
+      <svg width={d} height={d+13*k} viewBox={`0 0 52 ${52+13*k/u}`} aria-hidden="true">
+        <defs><linearGradient id={'md-st-'+m.id} x1="0" y1="1" x2="1" y2="0"><stop stop-color={a}/><stop offset="1" stop-color={b}/></linearGradient></defs>
+        {arc(1,'#120c24',4.6)}{arc(1,'#ffffff40',2.8)}{v>0&&arc(Math.min(100,v)/100,`url(#md-st-${m.id})`,3,low?'is-low':'is-on')}
+        <circle cx={26+R2*Math.cos(t)} cy={26+R2*Math.sin(t)} r="2.6" fill="#fff"/>
+        <text x="26" y={52+10.5*k/u} font-size={12*k/u} fill={low?b:'#fff'}>{v}</text>
+      </svg></li>;
+  })}</ul>;
 }
 
 /** 하늘 · 해가 지나는 길 · 오전과 오후의 방 */

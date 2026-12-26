@@ -262,6 +262,13 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
   });
   useAuto(active && talk && !heardAll ? lineDelay({ who: room, text: voiceLines[spokeAt]!.text }, { who: room, text: voiceLines[spokeAt + 1]!.text }) : null, advance, talk ? talk.id + spokeAt : '');
   const out: Bubble[] = [];
+  // 내 전송 내역은 수신 대기열과 별개. 질문과 답장 버튼은 도착할 때만 연다.
+  for (const t of s.chat?.threads ?? []) {
+    if (t.room !== room || t.kind !== 'life' || arrived(s,t)) continue;
+    t.lines.forEach((l,i) => {
+      if (l.share && l.from === 'manager') out.push({key:t.id+'#'+i,at:l.at,from:l.from,text:l.text,share:l.share,thread:t,lineIndex:i});
+    });
+  }
   let folded = 0;
   for (const t of threads) {
     if(t.kind==='call'&&t.status==='done'&&!t.vars._redial){
@@ -540,7 +547,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
         else if(typing)showNext();
       }}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
-        {out.length === 0 && !typing && <p class="muted small">아직 나눈 대화가 없어요.</p>}
+        {out.length === 0 && folded === 0 && !typing && <p class="muted small">아직 나눈 대화가 없어요.</p>}
         {out.map((b, i, all) => {
           // 반응이 남은 답 뒤의 결과 줄은 같은 말을 두 번 하는 것이라 감춤
           if (b.kind === 'result' && b.thread?.lines.slice(0, b.lineIndex).reverse().find((l) => l.from === 'manager')?.fx) return null;
@@ -701,7 +708,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
           <LinkPhoto wide id={{src:shot.image,alt:b.meta ?? shot.title}} who={who} />
           {openShot ? <button type="button" class="lk-shot-saved" data-lk-saved onClick={()=>openShot(shot.id)}>{posterSaved} ›</button> : <small class="lk-shot-saved">{posterSaved}</small>}
         </>}
-        {pass ? <SundayTicket/> : captured ? <FridayCapture sent/> : photo ? <LinkPhoto key={typeof photo==='string'?photo:photo.src} id={photo} who={who} meta={b.meta}/> : b.kind === 'photo' && !skill && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
+        {pass ? <SundayTicket week={Math.floor(b.at/10080)+2}/> : captured ? <FridayCapture sent/> : photo ? <LinkPhoto key={typeof photo==='string'?photo:photo.src} id={photo} who={who} meta={b.from==='T01' && /^ma:push:[12]$/.test(b.thread?.tpl??'') && typeof photo!=='string'?photo.alt:b.meta}/> : b.kind === 'photo' && !skill && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
         {pass||captured||(skill&&b.kind==='photo') ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
       </div>

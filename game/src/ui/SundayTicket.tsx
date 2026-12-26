@@ -1,10 +1,28 @@
-import {useRef} from 'preact/hooks';
+import {useRef,useState,useEffect} from 'preact/hooks';
 import {sunday,answerTicket} from '../core/day7';
 import type {GameState} from '../core/model';
 
-const ticket=new URL('./day7-ticket.png',import.meta.url).href;
+const original=new URL('./day7-ticket.png',import.meta.url).href;
 
-export function SundayTicket(){
+// 정기권은 받은 날의 다음 주에 쓴다. 확대와 저장에도 같은 발행 주차를 쓴다.
+export function SundayTicket({week}:{week:number}){
+  const [ticket,setTicket]=useState(original);
+  useEffect(()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=990;canvas.height=520;
+      const g=canvas.getContext('2d');
+      if(!g)return;
+      g.drawImage(img,0,0);
+      g.fillStyle='#fff8e8';g.fillRect(301,44,74,35);
+      g.font='bold 29px monospace';g.fillStyle='#211d1e';
+      g.fillText(String(week).padStart(2,'0'),306,71);
+      setTicket(canvas.toDataURL());
+    };
+    img.src=original;
+    return ()=>{img.onload=null;};
+  },[week]);
   const ref=useRef<HTMLDialogElement>(null);
   return <>
     <button class="sunday-photo" onClick={()=>ref.current?.showModal()} aria-label="연습실 정기권 확대">

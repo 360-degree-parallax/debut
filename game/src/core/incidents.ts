@@ -77,7 +77,7 @@ export const nowAbs = (st: GameState) => absMin(st.day, st.minute);
 
 /** 후보: 대상 멤버(0~2명) + 문턱(hard)인지 가벼운 것(soft)인지. */
 export interface Candidate { members: string[]; hard: boolean }
-type Trigger = (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>) => Candidate[];
+type Trigger = (st: GameState, rng: Rng, t: NonNullable<IncidentDef['t']>, orders:Finished) => Candidate[];
 
 const pick = <T>(rng: Rng, xs: T[]): T => xs[rng.int(0, xs.length - 1)]!;
 const roll = (rng: Rng, p: number | undefined) => p !== undefined && rng.next() < p;
@@ -162,12 +162,11 @@ export function gateTrigger(st: GameState, t: NonNullable<IncidentDef['t']>): No
   return k === 1 || t.p === undefined ? t : { ...t, p: t.p * k };
 }
 
-/** 방금 끝난 업무가 현장 업무면 그 멤버(그룹 업무면 아무나). processed 끝 = 방금 반영한 업무 사건 id. */
-function lastFieldMembers(st: GameState): string[] | null {
-  const last = st.processed.at(-1);
-  const m = last && /^d(\d+):(field_[a-z_]+)\.[a-z_]+:([^:]*):/.exec(last);
-  if (!m || Number(m[1]) !== st.day) return null;
-  return m[3] ? m[3].split('+') : [];
+// 부수 효과가 남기는 마지막 로그 대신 방금 마친 동시 일정 전체를 본다.
+type Finished = readonly {task:string; members:string[]}[];
+export function stageMembers(orders:Finished):string[]|null {
+  const stage=orders.find(o=>['act_showcase','act_prerec','act_live'].includes(o.task));
+  return stage?.members ?? null;
 }
 
 // 사건 id → 발생 조건. 숫자는 data/incidents.json의 t(가안).
@@ -198,9 +197,9 @@ const TRIGGERS: Record<string, Trigger> = {
   rumor_article: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100))(st, rng, t),
   // 칭찬 반응: 장악 + 매혹이 가장 높은 멤버
   good_review: (st, rng, t) => groupToMember((s) => s.group.popularity >= (t.soft ?? 100), (s) => s.members.reduce((a, b) => (b.skills.stage + b.skills.allure > a.skills.stage + a.skills.allure ? b : a)))(st, rng, t),
-  // 현장 업무 직후에만
-  stage_mishap: (st, rng, t) => {
-    const who = lastFieldMembers(st);
+  // 실제 무대 업무 직후에만
+  stage_mishap: (st, rng, t, orders) => {
+    const who = stageMembers(orders);
     if (!who || !st.members.length || !roll(rng, t.p)) return [];
     return [{ members: [who.length ? pick(rng, who) : pick(rng, st.members).id], hard: false }];
   },
@@ -225,8 +224,8 @@ const TRIGGERS: Record<string, Trigger> = {
   // 주사위는 예전처럼 한 번 굴리고 버림(난수 흐름을 그대로 둬 옛 시드 · 밸런스 시뮬 결과가 바뀌지 않게)
   birthday: (st, rng, t) => { groupToMember(() => true)(st, rng, t); return []; },
   hair_shop: (st, rng, t) => byMember(null, (m) => m.state.stamina < (t.soft ?? 0))(st, rng, t),
-  after_stage: (st, rng, t) => {
-    const who = lastFieldMembers(st);
+  after_stage: (st, rng, t, orders) => {
+    const who = stageMembers(orders);
     if (!who || !st.members.length || !roll(rng, t.p)) return [];
     return [{ members: [who.length ? pick(rng, who) : pick(rng, st.members).id], hard: false }];
   },
@@ -286,7 +285,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
  * 같은 무리 안에서는 가중치로 뽑는다: 최근 며칠 안에 자주 열린 사건일수록 덜 뽑힘(한 사건이 몰리지 않게).
  * 하루 상한(전체 · 가벼운 것 · 같은 사건)은 config incidents(가안).
  */
-export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULES): Incident[] {
+export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULES, orders:Finished=[]): Incident[] {
   const L = R.incidents;
   const opened: Incident[] = [];
   const today = st.incidents.filter((i) => i.day === st.day);
@@ -301,7 +300,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
     if (!trig || !t || st.day < (t.day ?? 0) || familyResting(st, def)) continue;
     if (today.filter((i) => i.id === def.id).length >= L.sameIdPerDay) continue;
     if (idResting(st, def.id, R)) continue;
-    for (const c of trig(st, rng, t)) {
+    for (const c of trig(st, rng, t, orders)) {
       const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
       if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) continue;

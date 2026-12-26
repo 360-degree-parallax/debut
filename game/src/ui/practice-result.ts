@@ -2,7 +2,7 @@ import notes from '../../data/practice-notes.json';
 import { practiceTags } from '../../config/rules.json';
 import { SKILL_LABEL } from '../core/labels';
 import type { Change, GameState } from '../core/model';
-import { gradeOfScore, nextGrade } from '../core/grade';
+import { gradeOfScore, gradeStep, nextGrade } from '../core/grade';
 import { displayChange, points } from '../core/points';
 import { RULES } from '../core/config';
 
@@ -37,6 +37,9 @@ export function practiceRows(id: string, members: Pick<GameState['members'][numb
 }
 
 
+/** 화면 글의 등급(반 단계 「+」 포함). 색 · 다음 등급 · 상승 축하는 글자 등급을 쓴다. */
+export const gradeLabel = (score: number) => gradeStep(score, RULES.notebook.skillGrade).label;
+
 export function skillDetail(value: number) {
   const floors = RULES.notebook.skillGrade;
   const score = points(value, RULES);
@@ -44,7 +47,7 @@ export function skillDetail(value: number) {
   const next = nextGrade(grade);
   const target = next ? floors[next] : null;
   return {
-    score, grade, next, target,
+    score, grade, mark: gradeLabel(score), next, target,
     progress: next ? Math.max(0, (score - floors[grade]) / (floors[next] - floors[grade])) : 1,
   };
 }

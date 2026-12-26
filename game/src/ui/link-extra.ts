@@ -10,8 +10,13 @@ const titles = new Map([
 ]);
 const image = (key:string) => 'art/link-extra/'+key.replace(/:/g,'-')+'.webp';
 
+const arcShots = new Map([
+  ['ma:push:1',{id:'arc:group',src:'art/link-pfp/ma-seungjae-group-shot.webp',alt:'표승재가 찍은 단체 사진'}],
+  ['ma:push:2',{id:'arc:shoes',src:'art/link-pfp/plain-sneakers.webp',alt:'표승재의 흰 운동화'}],
+]);
 export function extraPhoto(tpl:string|undefined, from:string, meta?:string) {
   if (!tpl) return;
+  if(from==='T01' && arcShots.has(tpl))return arcShots.get(tpl);
   const key = meta && habits.get(from) === meta ? 'habit:'+from : tpl;
   const alt = key === tpl ? titles.get(key) : meta;
   if (!alt) return;
@@ -24,6 +29,7 @@ export function extraPhoto(tpl:string|undefined, from:string, meta?:string) {
 }
 
 export const extraPhotos = [
+  ...Array.from(arcShots.values(),shot=>({id:shot.id,who:'T01',image:shot.src,title:shot.alt})),
   ...Array.from(habits, ([who,title]) => ({id:'habit:'+who, who, image:image('habit:'+who), title})),
   ...Array.from(titles, ([key,title]) => (key==='lf_capture' ? senders : ['퇴소 후 근황'])
     .map(who => ({id:key==='lf_capture' ? key+':'+who : key, who, image:image(key), title}))).flat(),

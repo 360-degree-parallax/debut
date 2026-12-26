@@ -37,7 +37,7 @@ export function buildTopics(st: GameState, R: Rules, rep: MonthReport, L: Ledger
   const mk = (kind: TopicKind, tone: TopicTone, fact: string | null = null): TopicCand => ({ kind, tone, spinnable: tone !== 'good', fact });
   const found: TopicCand[] = [];
   // 일 있는 것
-  const inc = st.incidents.filter((i) => i.day >= from && (i.status === 'done' || i.status === 'expired'));
+  const inc = st.incidents.filter((i) => i.day >= from && i.day <= rep.day && (i.status === 'done' || i.status === 'expired'));
   if (inc.length) found.push(mk('incident', inc.some((i) => i.status === 'expired') ? 'bad' : 'flat'));
   const ranks = (st.activity?.ranks ?? []).filter((r) => r.day >= from && r.day <= rep.day);
   if (ranks.length) {
@@ -52,7 +52,10 @@ export function buildTopics(st: GameState, R: Rules, rep: MonthReport, L: Ledger
   const m = line('money'), p = line('people'), f = line('face');
   always.push(mk('money', toneOf(m?.score ?? 0), m?.text ?? null));
   always.push(mk('practice', (L.out['레슨'] ?? 0) > 0 ? 'good' : 'flat'));
-  always.push(mk('member', toneOf(p?.score ?? 0)));
+  const sick = inc.filter(i=>i.id==='sick').length;
+  const absences = inc.filter(i=>i.id==='skip_practice').length;
+  const events = [sick && '몸이 안 좋다는 연락 '+sick+'건', absences && '연습 불참 관련 메일 '+absences+'건'].filter(Boolean);
+  always.push(mk('member', toneOf(p?.score ?? 0),events.length ? events.join(' · ') : null));
   if (isDebuted(st)) always.push(mk('fan', toneOf(f?.score ?? 0), f?.text ?? null));
   const max = R.notebook.reportPick.candidatesMax;
   const take = [...found, ...always].slice(0, max);
@@ -136,11 +139,11 @@ export interface ReportView {
   carryHead: string | null; // 지난달 포장이 들통났을 때만
   submitted: null | { stamp: ReportStamp; stampLabel: string; memo: string; lines: { kind: TopicKind; name: string; text: string; way: ReportWay }[] };
 }
-const textOf = (c: TopicCand, way: ReportWay) => (way === 'spin' && c.spinnable ? D.topics[c.kind].spin : D.topics[c.kind][c.tone]);
+const textOf = (c: TopicCand, way: ReportWay) => (way === 'spin' && c.spinnable ? D.topics[c.kind].spin : c.kind==='member' && c.fact ? c.fact : D.topics[c.kind][c.tone]);
 
 export function reportView(rep: MonthReport, R: Rules): ReportView | null {
   if (!rep.topics) return null;
-  const topics = rep.topics.map((c) => ({ kind: c.kind, name: D.topics[c.kind].name, text: D.topics[c.kind][c.tone], spinText: textOf(c, 'spin'), spinnable: c.spinnable, fact: c.fact }));
+  const topics = rep.topics.map((c) => ({ kind: c.kind, name: D.topics[c.kind].name, text: textOf(c, 'plain'), spinText: textOf(c, 'spin'), spinnable: c.spinnable, fact: c.fact }));
   const sub = rep.submit;
   return {
     topics, count: R.notebook.reportPick.count,

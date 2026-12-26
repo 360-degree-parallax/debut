@@ -1,7 +1,7 @@
 // PULSE 계정의 팔로우 관계와 수(DEC-380). 공개 기록만 읽고, 난수 · 숨김 값은 쓰지 않는다.
 import table from '../../data/pulse-follows.json';
 import type { Rules } from './config';
-import { fansView, followers, shown } from './feed';
+import { fansView, followers, reactions } from './feed';
 import { extras, identity, lineAuthor } from './pulseStories';
 import type { GameState } from './model';
 
@@ -17,7 +17,7 @@ export function accountReach(s: GameState, R: Rules, id: string): { posts: numbe
   for (const p of s.feed?.posts ?? []) {
     if (p.at > t || p.rx?.pending || p.kind === 'fan') continue;
     if ((p.kind === 'member' ? p.author : OFFICIAL) !== id) continue;
-    posts += 1; likes += shown(p.likes, p.at, t, R);
+    posts += 1; likes += reactions(p, 'likes', t, R);
   }
   return { posts, likes };
 }

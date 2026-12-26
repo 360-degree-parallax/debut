@@ -37,6 +37,7 @@
 .wkd.wkv>.wkd-head>.wkd-note{flex:0 1 auto;max-width:30%}
 .wkv-goals{display:flex;gap:clamp(12px,2.4cqw,30px)}
 .wrap.app .wkd .wkv-goal{width:clamp(108px,19cqw,190px);height:44px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0;text-align:left;font-size:13.5px;font-weight:600;white-space:nowrap}
+.wrap.app .wkd .wkv-ready{align-self:center;font-size:13.5px;font-weight:600;white-space:nowrap;color:#fff}
 .wkv-goal b{font:700 15px var(--font-display);margin-left:5px;color:var(--fl-mint)}
 .wkv-goal.is-pop b{color:var(--wkd-pink)}
 .wkv-goal s{text-decoration:none;color:#c9bde0;font-weight:500;font-size:12px}

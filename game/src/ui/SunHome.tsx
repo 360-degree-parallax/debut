@@ -1,6 +1,7 @@
 // 데뷔 전 HOME(DEC-247 「해가 지나가는 하루 + 앞에 선 한 사람」, 확정 시안 HC1 · HC2).
 // 아침 화면. 하루가 끝난 밤은 night-moon.tsx(DEC-378, 차오르는 달). 하늘 · 길 · 비스듬한 칸은 회사 일정 HOME(DayArc)의 것.
 // 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수는 그대로). 숨김 값은 받지도 내지도 않는다.
+import { ReadyBadge } from './ReadyRing';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { jobName } from '../core/week-grid';
@@ -116,6 +117,7 @@ function TopRight({ s, month, children }: { s: GameState; month?: () => void; ch
   const day = <><span>{t.head.replace(/까지$/, '')}</span>{t.n && <b>{t.n}</b>}{t.unit && <small>{t.unit}</small>}</>;
   return <div class="sun-top">
     {children}
+    <ReadyBadge s={s} />
     <button type="button" class="sun-money" data-sun-money aria-label="회사 자금과 자원" onClick={() => requestShell('resources')}>₩{Math.round(s.company.balance).toLocaleString('ko-KR')}</button>
     {month ? <button type="button" class="sun-dday" data-sun-dday aria-label={`${t.head} ${t.n}${t.unit} · 월간 목표`} onClick={month}>{day}</button> : <p class="sun-dday">{day}</p>}
     <MenuButton s={s} />

@@ -1,5 +1,7 @@
 // DEC-382 「일정과 보고」(확정 시안 1번): 왼쪽은 다음 목표 하나의 그림 · 진행, 오른쪽은 지표 한 장.
 // 자리 값은 확정 시안(993×459)의 좌표. 데뷔 전에는 다음 평가가 목표이고 막대에 통과선을 긋는다.
+import {readiness} from '../../core/readiness';
+import {readyShort} from '../ReadyRing';
 import {ceoImg} from '../ceo-art';
 import {useEffect,useState} from 'preact/hooks';
 import ART from '../../../data/goal-art.json';
@@ -50,7 +52,7 @@ function useRise(){
 }
 
 export function Plan({s,back,openWeek,openLog,openMember}:{s:GameState;back:()=>void;openWeek:()=>void;openLog:()=>void;openMember:(id:string)=>void}){
-  const v=planView(s,R),rise=useRise();
+  const v=planView(s,R),rise=useRise(),ready=readiness(s,R);
   const [rep,openRep]=useState(false),[list,showList]=useState(false),[events,showEvents]=useState(false);
   const weekly=available(s,R)&&s.day%7<5;
   const next=v.next,key=next.kind==='goal'?next.id:next.kind,art=goalArt(key);
@@ -84,7 +86,7 @@ export function Plan({s,back,openWeek,openLog,openMember}:{s:GameState;back:()=>
             <h3>{next.kind==='done'?P.allDone:next.name}</h3>
             {next.kind==='goal'&&progress&&<b data-plan-progress>{num(rise(progress.value))} / {num(progress.target)}</b>}
           </div>
-          {next.kind==='eval'&&<p class="pl-goal-sub" data-plan-progress>{P.avg} <b>{num(rise(next.progress.value))}</b> / {P.passLine} <b data-plan-line={next.progress.target}>{num(next.progress.target)}</b></p>}
+          {next.kind==='eval'&&<p class="pl-goal-sub" data-plan-progress>{P.avg} <b>{num(rise(next.progress.value))}</b> / {P.passLine} <b data-plan-line={next.progress.target}>{num(next.progress.target)}</b>{ready&&<span data-ready={ready.percent}>　{readyShort(ready.percent)}</span>}</p>}
           {progress&&<span class="pl-bar" role="img" aria-label={P.progress+' '+num(progress.value)+' / '+num(progress.target)}>
             <i style={{width:Math.min(100,progress.target>0?100*progress.value/progress.target:0)+'%'}}/>
           </span>}

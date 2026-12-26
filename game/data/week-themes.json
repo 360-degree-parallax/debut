@@ -92,8 +92,14 @@
     "fixedDay": "고정",
     "spend": "지출",
     "income": "수입",
-    "average": "본업 평균",
-    "base": "기준"
+    "short": "{능력} 부족",
+    "prep": "{평가} 준비",
+    "about": "약 {n}%",
+    "nowAt": "지금 {n}%",
+    "popTo": "약 {n}",
+    "debutLine": "데뷔 평가 {n}",
+    "crowd": "콘서트 관객",
+    "ready": {"month": "월말 평가", "debut": "데뷔 평가", "left": "{n}일 남음", "aria": "평가 준비도 {n}%", "short": "준비 {n}%", "line": "평가"}
   },
   "morning": {
     "joint": "어젯밤 넷이 맞춰 보기로 했어요.",

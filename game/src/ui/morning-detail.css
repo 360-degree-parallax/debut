@@ -83,3 +83,13 @@
 .md-four section{padding:8px;border:1px solid #8a6bd066;border-radius:6px;background:#140c2ab0}
 .wrap.app .md-sheet .md-four p{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:#fff;font-size:15px;white-space:nowrap}
 .wrap.app .arc .md-sheet .md-four .md-chips button{width:100%;min-width:0;padding:0 2px}
+
+/* 오전 칸 아래 네 멤버 체력 */
+.wrap.app .arc.md .md-stamina{position:absolute;z-index:10;bottom:calc(3px*var(--k));display:flex;margin:0;padding:0;list-style:none;pointer-events:none}
+.md-stamina li{position:relative;display:block;margin:0;padding:0}
+.md-stamina li>i{position:absolute;display:block;overflow:hidden;border-radius:50%}
+.md-stamina li>i>img{position:absolute;max-width:none;image-rendering:auto}
+.md-stamina svg{position:relative;display:block;overflow:visible;fill:none;stroke-linecap:round}
+.md-stamina .is-on{filter:drop-shadow(0 0 2.5px #bafffc)}
+.md-stamina .is-low{filter:drop-shadow(0 0 2.5px #ffb3b3)}
+.md-stamina text{stroke:#120c24;stroke-width:4;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;font-family:var(--px-ui-font);font-weight:600;font-variant-numeric:tabular-nums}

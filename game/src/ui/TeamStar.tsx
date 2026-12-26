@@ -77,7 +77,7 @@ export function TeamStar({ s, nav, view, set }: { s: GameState; nav: TeamNav; vi
         const m = d.m, v = d.values[axis]!, c = cols[i]!;
         const lit = who === m.id, dim = !!who && !lit, high = v === best, low = cond && v < lowBar;
         const h = Math.min(240, 78 + 150 * v / (top * 0.9));
-        const grade = cond ? '' : skillDetail(m.skills[skill]).grade;
+        const grade = cond ? '' : skillDetail(m.skills[skill]).mark;
         return <button key={m.id} type="button" class={'ts-col' + (lit ? ' is-lit' : '') + (dim ? ' is-dim' : '') + (high && !dim ? ' is-best' : '') + (low ? ' is-low' : '')}
           data-member={m.id} data-height={Math.round(h)} aria-pressed={lit}
           aria-label={[m.name, label(sel), v + (grade ? ' ' + grade : ''), low ? M.low : '', d.gain > 0 ? fill(M.gain, { n: d.gain }) : '', lit ? M.detail : ''].filter(Boolean).join(' · ')}

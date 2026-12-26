@@ -56,7 +56,7 @@ export const vnVoice = (line?: { who?: string; name?: string; inner?: boolean })
   !line?.name ? 'none' : line.inner || line.who === 'manager' ? 'me' : 'person';
 
 /** SD 얼굴 4인(사용자 확정 도장). 그 밖의 멤버는 그림 얼굴을 같은 칸에 담음 */
-const PX_FACES = ['T01', 'T02', 'T03', 'T20'];
+export const PX_FACES = ['T01', 'T02', 'T03', 'T20'];
 /** 칸 바탕: [밝은 쪽, 짙은 쪽]. 태건 칸은 어디서나 녹색 */
 export const TILES: Record<string, [string, string]> = { T01: ['#5a3bb5', '#33207a'], T02: ['#3fae63', '#14472c'], T03: ['#4c8df0', '#2550a8'], T20: ['#f5a524', '#a8620f'] };
 const tileDots = new Map<string, string>();
@@ -112,7 +112,7 @@ export function PxGrade({ g }: { g: string }) {
   </svg>;
 }
 /** 글 속의 능력 등급 글자 */
-export const Grade = ({ g }: { g: string }) => <em class="g-letter" data-grade={g}>{g}</em>;
+export const Grade = ({ g }: { g: string }) => <em class="g-letter" data-grade={g.replace('+', '')}>{g}</em>;
 
 /** 값 하나를 점 테두리 칸에 쓰고 아래에 다섯 칸 */
 export function PxStat({ v, low }: { v: number; low?: boolean }) {

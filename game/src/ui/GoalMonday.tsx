@@ -13,8 +13,11 @@ import {missionById} from '../core/mission-flow';
 import {BLOCKS} from '../core/week-blocks';
 import {evalClock,todayGoal} from '../core/today';
 import {profileOf} from '../core/profile';
-import {points} from '../core/points';
-import {dayFacts,weekFacts,type Fact} from './week-delta';
+import {CORE_SKILLS,SKILLS} from '../core/model';
+import {SKILL_LABEL} from '../core/labels';
+import {readiness,readinessAfter,teamSkills,weakest} from '../core/readiness';
+import {ReadyRing,evalName} from './ReadyRing';
+import {dayFacts,popGain,fandomGain,weekFacts,signed,type Delta,type Fact} from './week-delta';
 import {tryStartDay} from './edition-store';
 import {MenuButton} from './SunHome';
 import {WeekPick} from './WeekPick';
@@ -49,7 +52,6 @@ const recall=(key:string,cards:ThemeCard[]):Kept|undefined=>{
 };
 
 const NO_EDITS:DayEdit[]=[];
-const comma=(n:number)=>n.toLocaleString('ko-KR');
 const room=(id:string)=>cssUrl(`scene/portrait/${id}.webp`);
 /** 녹음실 그림은 가운데에 마이크가 서 있다. 사람은 그 왼쪽에 선다 */
 const booth=(id:string)=>goalOf(id)!.bg==='recording-booth';
@@ -92,7 +94,7 @@ export function GoalMonday({s,run}:{s:GameState;run:Run}){
   const canLead=[0,1,2,3,4].some(d=>dayJobs(next,d).some(j=>soloHalf(s,j))),who=canLead?lead:undefined;
   const look=(x:StudioState)=>{const p=previewWeek(s,x,R,F);return {p,d:{before:p.now,after:p.after}}};
   const now=useMemo(()=>look(withLead(s,next,who)),[next,who]);
-  const others=useMemo(()=>new Map(cards.map(c=>{const x=plans.get(c.id)!.next;return [c.id,weekFacts(look(x).d,goalOf(c.id)!,c.id)]})),[plans]);
+  const others=useMemo(()=>new Map(cards.map(c=>{const x=plans.get(c.id)!.next;const {d}=look(x);return [c.id,{d,...weekFacts(d,goalOf(c.id)!,c.id)}]})),[plans]);
   const facts=weekFacts(now.d,goal,card.id);
   const swap=(id:string)=>{setOrder(order.map((x,i)=>i===0?id:x===id?order[0]!:x));setError('')};
   const back=page==='week'?()=>{setPage('cards');setError('')}:undefined;
@@ -135,7 +137,51 @@ const jobCast=(jobs:Job[],all:string[])=>{
   return ids.length?ids.filter(id=>all.includes(id)):all;
 };
 
-function Cards({s,L,card,plan,next,now,facts,order,cards,others,swap,go,cancel}:Shared&{order:string[];cards:ThemeCard[];others:Map<string,{main:Fact[];more:Fact[]}>;swap:(id:string)=>void;go:()=>void;cancel?:()=>void}){
+type Other={d:Delta;main:Fact[];more:Fact[]};
+const isCore=(k:string)=>(CORE_SKILLS as readonly string[]).includes(k);
+/** 멤버 평균 보컬 · 댄스 · 래핑의 앞뒤(반 단계 등급 · 점수) */
+function skillChange(d:Delta){
+  const from=teamSkills(d.before.members,R),to=teamSkills(d.after.members,R);
+  return from.map((a,i)=>({key:a.skill as string,label:SKILL_LABEL[a.skill],from:a.step,to:to[i]!.step,by:to[i]!.score-a.score}));
+}
+const round1=(n:number)=>Math.round(n*10)/10;
+/** 평가 준비: 원(지금 · 예상) 옆에 능력 셋. 평가가 없으면 능력만 */
+function Prep({s,d}:{s:GameState;d:Delta}){
+  const v=readiness(s,R),next=v&&readinessAfter(s,R,d.after),low=weakest(teamSkills(s.members,R));
+  const name=v&&say(T.prep,{평가:evalName(v.kind)});
+  return <div class="gw-prep">
+    {v&&next&&<ReadyRing now={v.percent} next={next.percent} size={82} width={7} font={18} text={say(T.about,{n:next.percent})} sub={say(T.nowAt,{n:v.percent})}
+      label={[name,say(T.nowAt,{n:v.percent}),say(T.about,{n:next.percent})].join(', ')}/>}
+    <div>{name&&<p class="gw-prep-name">{name}</p>}
+      <ul>{skillChange(d).map(x=><li key={x.key} data-skill={x.key} class={x.key===low?'is-low':undefined}>
+        <span>{x.key===low?say(T.short,{능력:x.label}):x.label}</span>
+        <b>{x.from.label!==x.to.label&&<><s>{x.from.label}</s> → </>}<em>{x.to.label}</em></b>
+        <small>{x.by?signed(x.by):' '}</small></li>)}</ul></div>
+  </div>;
+}
+/** 원 아래 한 줄: 체력 · 인기 · 팬덤 · 목표가 노리는 나머지 · 드는 돈 */
+function Stats({s,id,d,facts}:{s:GameState;id:string;d:Delta;facts:{main:Fact[];more:Fact[]}}){
+  const target=readiness(s,R)?todayGoal(s,R).popTarget:null;
+  const from=round1(d.before.popularity),to=round1(d.after.popularity),fans=fandomGain(d);
+  const stamina=[...facts.main,...facts.more].find(f=>f.key==='stamina');
+  // 다른 능력(소통 · 예능 …)은 목표가 그것을 노릴 때만. 나머지는 다음 화면에 있다
+  const skill=(k:string)=>(SKILLS as readonly string[]).includes(k),core=facts.main.some(f=>isCore(f.key));
+  const rest=facts.main.filter(f=>!isCore(f.key)&&!['stamina','popularity','fandom','money'].includes(f.key)&&(!skill(f.key)||f.key===id||!core)),money=facts.main.filter(f=>f.key==='money');
+  const one=(f:Fact)=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <b>{f.value}</b></span>;
+  return <p class="gw-nums is-stats">{stamina&&one(stamina)}
+    {(popGain(d)!==0||target!=null)&&<span data-fact="popularity" class={popGain(d)<0?'dn':'is-crowd'}>인기 {from}{from!==to&&<> → <b>{say(T.popTo,{n:to})}</b></>}{target!=null&&' / '+say(T.debutLine,{n:target})}</span>}
+    {fans!==0&&<span data-fact="fandom" class={fans<0?'dn':'is-crowd'}>팬덤 <b>{signed(fans)}</b>{fans>0&&' '+T.crowd}</span>}
+    {rest.map(one)}{money.map(one)}</p>;
+}
+/** 작은 카드의 핵심 변화 둘: 목표가 노리는 것부터. 실력은 등급 변화로 */
+function keyChanges(d:Delta,facts:{main:Fact[];more:Fact[]}):Fact[]{
+  const skills=skillChange(d);
+  const list=[...facts.main,...facts.more.filter(x=>x.key==='stamina'),...facts.more.filter(x=>x.key!=='stamina')].filter(x=>x.key!=='money').slice(0,2);
+  return list.map(f=>{const k=skills.find(x=>x.key===f.key);
+    return k?{...f,value:k.from.label!==k.to.label?k.from.label+' → '+k.to.label:k.to.label+' '+f.value}:f});
+}
+
+function Cards({s,L,card,plan,next,now,facts,order,cards,others,swap,go,cancel}:Shared&{order:string[];cards:ThemeCard[];others:Map<string,Other>;swap:(id:string)=>void;go:()=>void;cancel?:()=>void}){
   const view=todayGoal(s,R),clock=evalClock(s,R,view),{poster,text,tiles}=L.pick,rest=order.slice(1),at=tiles(rest.length);
   const who=castOf(s,card,next,plan.peak),space=text-60;
   const f=who.length>2?Math.min(space*.64,poster.w*.175):who.length===2?Math.min(space*.75,poster.w*.23):Math.min(space*.9,poster.w*.3),top=60+Math.max(0,space-f*1.4)*.45;
@@ -143,27 +189,30 @@ function Cards({s,L,card,plan,next,now,facts,order,cards,others,swap,go,cancel}:
     <PosterArt key={card.id} p={poster} bg={room(goalOf(card.id)!.bg)} big><People ids={who} at={n=>seats(n,poster.w*(n===2&&booth(card.id)?.36:.5)-14,poster.w*.9,top,f)}/></PosterArt>
     <header class="gw-head"><em>{say(T.week,{n:s.studio!.week+1})}</em><h2>{T.title}</h2>
       {!view.done&&view.target!=null&&<p>{say(T.clock,{평가:clock.skillDebut?'데뷔 평가':'월말 평가',n:clock.skillLeft})}</p>}<MenuButton s={s}/></header>
-    <div class="gw-text" data-on={card.id} aria-live="polite" style={{left:SIDE+'px',width:poster.w-SIDE+'px'}}>
+    <div class="gw-text" data-on={card.id} aria-live="polite" style={{left:SIDE+'px',width:L.w-SIDE*2-(at[0]?.w??0)-10+'px'}}>
       <small>{missionById(card.id)?.category}</small><b>{themeTitle(card.id)}</b><span>{whyText(card)||themeLine(card.id)}</span>
-      <Facts list={facts.main}/><Facts list={facts.more.slice(0,4)} cls="is-more"/>
-      <p class="gw-nums is-more is-eval"><span>{T.average} {comma(points(now.p.now.average,R))} → <b>{comma(points(now.p.after.average,R))}</b></span>{view.target!=null&&<span>{T.base} {comma(points(view.target,R))}</span>}</p>
+      <Prep s={s} d={now.d}/><Stats s={s} id={card.id} d={now.d} facts={facts}/>
     </div>
-    <div role="group" aria-label={T.title}>{rest.map((id,i)=><Tile key={i} s={s} c={cards.find(c=>c.id===id)!} b={at[i]!} facts={others.get(id)!} small={rest.length>2} choose={()=>swap(id)}/>)}</div>
+    <div role="group" aria-label={T.title}>{rest.map((id,i)=><Tile key={i} s={s} c={cards.find(c=>c.id===id)!} b={at[i]!} other={others.get(id)!} small={rest.length>2} choose={()=>swap(id)}/>)}</div>
     <div class="gw-foot">{cancel&&<button type="button" class="gw-go is-back" onClick={cancel}>{T.back}</button>}<button type="button" class="gw-go" data-pick-go onClick={go}>{T.start}<Next/></button></div>
   </>;
 }
-function Tile({s,c,b,facts,small,choose}:{s:GameState;c:ThemeCard;b:Rect;facts:{main:Fact[];more:Fact[]};small:boolean;choose:()=>void}){
+function Tile({s,c,b,other,small,choose}:{s:GameState;c:ThemeCard;b:Rect;other:Other;small:boolean;choose:()=>void}){
   const plan=useMemo(()=>goalPlan(s,draft(s,R),R,F,c),[s.day,c.id]),who=castOf(s,c,plan.next,plan.peak),cat=missionById(c.id)?.category??'',name=themeTitle(c.id);
-  // 드는 돈은 늘 보이게. 남는 자리에는 체력
-  const money=facts.main.filter(x=>x.key==='money'),max=small?2:4,list=[...facts.main.filter(x=>x.key!=='money').slice(0,max-money.length),...money];
-  if(list.length<max)list.push(...facts.more.filter(x=>x.key==='stamina'),...facts.more.filter(x=>x.key!=='stamina'));
+  // 드는 돈은 늘 보이게
+  const list=keyChanges(other.d,other),money=other.main.find(x=>x.key==='money');
+  const v=readiness(s,R),next=v&&readinessAfter(s,R,other.d.after);
+  const ready=v&&next?say(T.prep,{평가:evalName(v.kind)})+' '+say(T.about,{n:next.percent}):'';
   const pic=b.w-170,grow=Math.min(1.5,Math.max(.7,b.h/94));
   const at=(n:number):Seat[]=>n>2?seats(n,pic*.5,pic*.96,b.h*.19,Math.min(23*grow,pic*.27)):n===2?[{x:pic*.315,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1},{x:pic*.75,y:b.h*.16,f:Math.min(39*grow,pic*.45),z:1}]:[{x:pic*.61,y:b.h*.15,f:Math.min(64*grow,pic*.74),z:1}];
-  return <button type="button" class={'gw-tile'+(small?' is-small':'')} data-goal={c.id} aria-label={[cat,name,...list.slice(0,max).map(x=>x.label+' '+x.value)].join(' ')} style={{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'}} onClick={choose}>
+  return <button type="button" class={'gw-tile'+(small?' is-small':'')} data-goal={c.id} aria-label={[cat,name,ready,...[...list,...(money?[money]:[])].map(x=>x.label+' '+x.value)].filter(Boolean).join(' ')} style={{left:b.x+'px',top:b.y+'px',width:b.w+'px',height:b.h+'px'}} onClick={choose}>
     <span class="gw-photo"><i style={{backgroundImage:room(goalOf(c.id)!.bg)}}/><People ids={who} at={at}/><u/></span>
-    <span class="gw-lb"><small>{cat}</small><b>{name}</b><Pairs list={list.slice(0,max)}/></span></button>;
+    <span class="gw-lb"><small>{cat}{money&&<span data-fact="money" class={money.down?'dn':undefined}>{money.label} <em>{money.value}</em></span>}</small><b>{name}</b>
+      <span class="gw-key">{v&&next&&<ReadyRing now={v.percent} next={next.percent} size={small?34:40} width={4} text={next.percent+'%'} label={ready}/>}<Pairs list={list}/></span></span></button>;
 }
-const Pairs=({list}:{list:Fact[]})=><span class="gw-pairs">{list.map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <em>{f.value.replace(' → ','→')}</em></span>)}</span>;
+const Pairs=({list}:{list:Fact[]})=><span class="gw-pairs">{list.map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <Span value={f.value}/></span>)}</span>;
+/** 「E+ → D」: 앞 값은 흰색, 뒤 값은 민트 */
+const Span=({value}:{value:string})=>{const [a,b]=value.split(' → ');return b===undefined?<em>{value}</em>:<><s>{a} → </s><em>{b}</em></>};
 
 function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setEdits,back,start,editing}:Shared&{who?:string;canLead:boolean;edits:DayEdit[];setLead:(id?:string)=>void;setEdits:(e:DayEdit[])=>void;back:()=>void;start:()=>void;editing:boolean}){
   const [day,setDay]=useState<number|null>(null),[all,setAll]=useState(false),[why,setWhy]=useState('');
