@@ -1,3 +1,4 @@
+import {feature as center} from './center'
 import {feature as partners} from './partners'
 import {feature as aptitude} from './aptitude'
 import {feature as delegate} from './delegate'
@@ -7,6 +8,7 @@ export const features:Feature[]=[
  delegate,
  aptitude,
  partners,
+ center,
  // features
 ]
 export function lifeNight(s:State,R:Rules){

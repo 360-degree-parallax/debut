@@ -1,3 +1,4 @@
+import {split} from '../src/core/life/center'
 import {response} from '../src/core/life/partners'
 import {copyOpen} from '../src/core/plan-compare'
 import {draft} from '../src/core/studio'
@@ -51,4 +52,11 @@ it('경쟁과 갈등',()=>{
  const row=views(s,m.id,R).find(x=>x.title==='멤버 사이')!
  expect(row.actions.length).toBe(3)
  expect(chooseLife(s,m.id,row.actions[0]!.id,R)).toBe(true)
+})
+
+it('파트와 센터',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ for(const ids of [[m.id],s.members.slice(0,2).map(x=>x.id)])expect(split(s.members.map(x=>x.id),ids).reduce((a,x)=>a+x,0)).toBe(100)
+ expect(chooseLife(s,m.id,'lead',R)).toBe(true)
+ expect(chooseLife(s,m.id,'open',R)).toBe(false)
 })
