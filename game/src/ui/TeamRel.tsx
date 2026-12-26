@@ -19,7 +19,7 @@ import { portraitUrl } from './Face';
 import { given } from './week-lights';
 import { padDay } from './BookPages';
 import relmap from '../../data/relmap.json';
-import { TEAM, bigArt, cardArt, fill, type TeamNav } from './team-view';
+import { TEAM, bigArt, fill, type TeamNav } from './team-view';
 import { pairMoments, pairOrder, pairScreenArt, pairWords } from './team-pair-view';
 
 const T = TEAM.rel;
@@ -29,12 +29,12 @@ const nameOf = (s: GameState, id: string) => s.members.find((m) => m.id === id)?
 const rankOf = (e: MapEdge) => (e.stage ? (relmap.stages[e.kind] as Record<string, { rank: number }>)[e.stage]?.rank ?? -1 : -1);
 const colorOfMember = (id: string) => memberColor(id)?.bg ?? '#b794ff';
 /** 얼굴 사진: 첫 팀 네 명은 LINK 큰 얼굴 */
-export const faceShot = (id: string): string => (['T01', 'T02', 'T03', 'T20'].includes(id) ? `art/link-team/${id}.webp` : cardArt(id));
+export const faceShot = (id: string): string => (['T01', 'T02', 'T03', 'T20'].includes(id) ? `art/link-team/${id}.webp` : bigArt(id));
 const Face = ({ id }: { id: string }) => <span class="t1-orb" style={{ '--c': colorOfMember(id) } as never}><img src={portraitUrl(faceShot(id))} alt="" /></span>;
 const GUARD = '#ffb3b3';
 /** 호감도 · 신뢰도 · 경계심: 숫자와 픽셀 칸 열 개 */
 function Gauges({ rows, color }: { rows: { key: string; label: string; value: number }[]; color: string }) {
-  return <div class="tr-gauges">{rows.map((r) => <div key={r.key} data-rel={r.key}><span>{r.label}</span><b>{r.value}</b>
+  return <div class="tp-gauges">{rows.map((r) => <div key={r.key} data-rel={r.key}><span>{r.label}</span><b>{r.value}</b>
     <u aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={i < Math.round(r.value / 10) ? { background: r.key === 'guard' ? GUARD : color } : undefined} />)}</u></div>)}</div>;
 }
 
@@ -131,12 +131,12 @@ export function TeamRelMap({ s, nav }: { s: GameState; nav: TeamNav }) {
       <div class="t1-relside">
         <div class="t1-relscroll" data-scroll="relside">
           {node ? <div class="t1-focus" role="group" aria-label={fill(RELMAP_TEXT.linesOf!, { name: node.name })}>
-            <button type="button" class="tr-who" data-focus-member onClick={() => nav.go('big', node.id, 'members')} aria-label={fill(TEAM.members.openMember, { name: node.name })}>{node.name}<span aria-hidden="true">›</span></button>
+            <button type="button" class="tp-who" data-focus-member onClick={() => nav.go('big', node.id, 'members')} aria-label={fill(TEAM.members.openMember, { name: node.name })}>{node.name}<span aria-hidden="true">›</span></button>
             <Gauges rows={node.nums} color={node.color} />
             {mine.map((e) => { const other = e.members.find((x) => x !== node.id); return (
               <button key={e.id} class="t1-row nb-row" onClick={() => openEdge(e)}>
-                {e.kind === 'mgr' ? <><i class="tr-me" aria-hidden="true">{T.me}</i><span>{T.me}</span></> : <><Face id={other!} /><span>{given(s, other!)}</span></>}
-                <em>{e.stage ?? RELMAP_TEXT.noStage}{e.arrow && ' ' + ARROW[e.arrow]} ›</em>
+                {e.kind === 'mgr' ? <><i class="tp-me" aria-hidden="true">{T.me}</i><span>{T.me}</span></> : <><Face id={other!} /><span>{given(s, other!)}</span></>}
+                <em>{e.stage ?? RELMAP_TEXT.noStage}{e.arrow && ' ' + ARROW[e.arrow]}<span class="tp-go-mark" aria-hidden="true"> ›</span></em>
               </button>
             ); })}
           </div> : <>
@@ -176,41 +176,41 @@ export function TeamPair({ s, id, openWeek, moment, pick }: { s: GameState; id: 
   const entry = replay && on?.kind === 'duo' ? s.duo?.find((e) => e.id === on.id) : undefined;
   const image = on?.image ?? art?.file;
   const framed = !on || on.image.startsWith('activity-cards/');
-  return <div class="t1-pair tr-pair" data-pair={id} data-moment={on?.id}>
-    <div class={'tr-art' + (framed ? ' framed' : '')} aria-hidden="true">
+  return <div class="t1-pair tp-pair" data-pair={id} data-moment={on?.id}>
+    <div class={'tp-art' + (framed ? ' framed' : '')} aria-hidden="true">
       {image ? <img key={image} src={portraitUrl(image)} alt="" style={framed && art && image === art.file ? { height: art.h + '%', top: art.top + '%' } : undefined} />
-        : <div class="tr-faces"><Face id={order[0]} /><Face id={order[1]} /></div>}
+        : <div class="tp-faces"><Face id={order[0]} /><Face id={order[1]} /></div>}
     </div>
-    <div class="tr-head">
-      {hasMore ? <button type="button" class="tr-title" data-pair-more onClick={() => setMore(true)}>{head}</button> : <div class="tr-title">{head}</div>}
-      <div class="tr-sync" aria-label={`${T.sync} ${sync} / ${max}`}><span aria-hidden="true">{T.sync}</span>{Array.from({ length: max }, (_, i) => <i key={i} class={i < sync ? 'on' : ''} />)}</div>
+    <div class="tp-head">
+      {hasMore ? <button type="button" class="tp-title" data-pair-more onClick={() => setMore(true)}>{head}</button> : <div class="tp-title">{head}</div>}
+      <div class="tp-sync" aria-label={`${T.sync} ${sync} / ${max}`}><span aria-hidden="true">{T.sync}</span>{Array.from({ length: max }, (_, i) => <i key={i} class={i < sync ? 'on' : ''} />)}</div>
     </div>
-    {on ? <button type="button" class="tr-act px-btn" data-replay onClick={() => setReplay(true)}>{T.replay}</button>
-      : canPlan && !empty && <button type="button" class="tr-act px-btn" data-team-plan onClick={openWeek}>{T.schedule}</button>}
+    {on ? <button type="button" class="tp-act px-btn" data-replay onClick={() => setReplay(true)}>{T.replay}</button>
+      : canPlan && !empty && <button type="button" class="tp-act px-btn" data-team-plan onClick={openWeek}>{T.schedule}</button>}
     {order.map((who, i) => {
       const other = order[1 - i]!, w = words[who], line = on?.lines[who];
       if (on ? !line : !w) return null;
-      return <div key={who} class={'tr-side ' + (i ? 'r' : 'l')} data-word={who}>
+      return <div key={who} class={'tp-side ' + (i ? 'r' : 'l')} data-word={who}>
         {on ? <><small>{given(s, who)}</small><p>“{line}”</p></>
           : <><small>{given(s, who)} → {given(s, other)}</small><b>{w!.tag}</b><p>“{w!.quote}”</p></>}
       </div>;
     })}
-    {empty ? <div class="tr-empty"><p>{oneLine}</p>{canPlan && <button type="button" class="tr-go px-btn-main" data-team-plan onClick={openWeek}>{T.schedule}</button>}</div> : <>
-      {!on && !Object.keys(words).length && <p class="tr-line">{oneLine}</p>}
-      {moments.length > 0 && <div class="tr-moments">
-        <div class={'tr-strip' + (moments.length > 3 ? ' many' : '')} data-scroll="moments">{moments.map((m) => <button type="button" key={m.id} data-shared={m.id} aria-pressed={on?.id === m.id} aria-label={m.title}
+    {empty ? <div class="tp-empty"><p>{oneLine}</p>{canPlan && <button type="button" class="tp-go px-btn-main" data-team-plan onClick={openWeek}>{T.schedule}</button>}</div> : <>
+      {!on && !Object.keys(words).length && <p class="tp-line">{oneLine}</p>}
+      {moments.length > 0 && <div class="tp-moments">
+        <div class={'tp-strip' + (moments.length > 3 ? ' many' : '')} data-scroll="moments">{moments.map((m) => <button type="button" key={m.id} data-shared={m.id} aria-pressed={on?.id === m.id} aria-label={m.title}
           class={on ? (on.id === m.id ? 'on' : 'off') : ''} onClick={() => pick(on?.id === m.id ? '' : m.id)}><img src={portraitUrl(m.image)} alt="" /></button>)}</div>
         <p>{on?.title ?? T.moments}</p>
       </div>}
     </>}
-    {more && <Sheet class="t1-sheet tr-sheet" label={nbText('rel', 'causes') || '있었던 일'} onDismiss={() => setMore(false)}>
+    {more && <Sheet class="t1-sheet tp-sheet" label={nbText('rel', 'causes') || '있었던 일'} onDismiss={() => setMore(false)}>
       <div class="t1-sheethead"><b>{d.title}</b><button type="button" aria-label={TEAM.common.close} onClick={() => setMore(false)}>×</button></div>
       <p class="t1-oneline">{oneLine}</p>
       {d.tags.length > 0 && <p class="t1-tags">{d.tags.map((t, i) => <span key={i} class="chip">{t.from && t.to ? `${t.from} → ${t.to} ` : ''}{t.text}</span>)}</p>}
       <h3>{nbText('rel', 'causes') || '있었던 일'}</h3>
       {d.causes.length ? <Causes rows={d.causes} /> : <p class="t1-muted">{nbText('rel', 'noCause')}</p>}
     </Sheet>}
-    {entry && <Sheet class="t1-sheet tr-sheet" label={on!.title} onDismiss={() => setReplay(false)}>
+    {entry && <Sheet class="t1-sheet tp-sheet" label={on!.title} onDismiss={() => setReplay(false)}>
       <div class="t1-sheethead"><span /><button type="button" aria-label={TEAM.common.close} onClick={() => setReplay(false)}>×</button></div>
       <DuoScript entry={entry} />
     </Sheet>}
@@ -222,18 +222,18 @@ export function TeamMgr({ s, id, nav }: { s: GameState; id: string; nav: TeamNav
   const d = managerDetail(s, id, R);
   if (!d) return null;
   const rel = memberRel(s, id);
-  return <div class="t1-pair tr-mgr">
-    <div class="tr-mgrart" aria-hidden="true" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')' }} />
-    <div class="t1-scroll nb-body tr-mgrside" data-scroll="mgr">
-      <small class="tr-stage">{d.label ?? RELMAP_TEXT.noStage}{d.tags.map((t) => ' · ' + t.text)}</small>
+  return <div class="t1-pair tp-mgr">
+    <div class="tp-mgrart" aria-hidden="true" style={{ backgroundImage: 'url(' + portraitUrl(bigArt(id)) + ')' }} />
+    <div class="t1-scroll nb-body tp-mgrside" data-scroll="mgr">
+      <small class="tp-stage">{d.label ?? RELMAP_TEXT.noStage}{d.tags.map((t) => ' · ' + t.text)}</small>
       <h2>{fill(T.mine, { name: given(s, id) })}</h2>
       {rel && <Gauges rows={rel.bars} color={colorOfMember(id)} />}
-      <p class="tr-oneline">{d.oneLiner ?? <span class="t1-muted">{nbText('rel', 'noLine')}</span>}</p>
+      <p class="tp-oneline">{d.oneLiner ?? <span class="t1-muted">{nbText('rel', 'noLine')}</span>}</p>
       <h3>{T.mgrTogether}</h3>
       {d.causes.length === 0 ? <p class="t1-muted">{nbText('rel', 'noCause')}</p> : (
         <ul class="t1-causes">{d.causes.map((c, i) => <li key={i}><small>{padDay(c.day)}</small> {c.text}{c.status === '미해결' && <span class="chip">{c.status}</span>}</li>)}</ul>
       )}
-      {rel && <p class="t1-muted tr-recent">{rel.recent && <>{rel.recentHead} {rel.recent}<br /></>}{rel.guardLegend}</p>}
+      {rel && <p class="t1-muted tp-recent">{rel.recent && <>{rel.recentHead} {rel.recent}<br /></>}{rel.guardLegend}</p>}
       <button class="t1-row" onClick={() => nav.go('big', id, 'members')}>{fill(TEAM.members.openMember, { name: nameOf(s, id) })}<span aria-hidden="true">›</span></button>
     </div>
   </div>;

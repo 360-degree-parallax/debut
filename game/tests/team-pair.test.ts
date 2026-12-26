@@ -1,5 +1,4 @@
 // TEAM 「두 사람 상세」(DEC-369): 발견한 말 · 그림 좌우 · 아무 일 없는 짝 · 다시 보기 · 들어가는 길
-import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { act, newStoryGame } from '../src/game';
 import { scenes, type DuoEntry } from '../src/core/duo';
@@ -9,6 +8,8 @@ import { stackFor } from '../src/ui/team-view';
 import { pairMoments, pairOrder, pairScreenArt, pairWords } from '../src/ui/team-pair-view';
 import DATA from '../data/team-pair.json';
 
+const FILES = Object.keys(import.meta.glob(['../public/activity-cards/*.webp'], { query: '?url' }));
+const exists = (file: string) => FILES.includes('../public/' + file);
 const SPEAKER: Record<string, string> = { 승: 'T01', 태: 'T02', 도: 'T03', 준: 'T20' };
 function game() {
   const s = newStoryGame(3);
@@ -48,9 +49,9 @@ describe('두 사람 상세', () => {
     for (const [key, order] of Object.entries(want)) {
       const [a, b] = key.split('|') as [string, string];
       expect(pairOrder(b, a), key).toEqual(order);
-      expect(existsSync('public/' + pairScreenArt(a, b)!.file), key).toBe(true);
+      expect(exists(pairScreenArt(a, b)!.file), key).toBe(true);
     }
-    for (const file of Object.values(DATA.moments)) expect(existsSync('public/' + file)).toBe(true);
+    for (const file of Object.values(DATA.moments)) expect(exists(file)).toBe(true);
   });
   it('아직 아무 일도 없는 짝', () => {
     const s = game();
