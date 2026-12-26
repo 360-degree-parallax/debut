@@ -173,7 +173,7 @@
   {"file": "art/story/w1-11.webp", "who": "확인 필요", "from": "눈으로: 사람이 나옴, 데이터에 이름 없음"},
   {"file": "art/story/w1-16.webp", "who": "확인 필요", "from": "눈으로: 사람이 나옴, 데이터에 이름 없음"},
   {"file": "art/story/w10.webp", "who": ["T03"], "from": "눈으로: 2026-12-26 새 그림(DEC-375)"},
-  {"file": "art/story/w104.webp", "who": "확인 필요", "from": "눈으로: 사람이 나옴, 데이터에 이름 없음"},
+  {"file": "art/story/w104.webp", "who": ["T02"], "from": "눈으로: 2026-12-26 새 그림(DEC-385)"},
   {"file": "art/story/w108.webp", "who": "확인 필요", "from": "눈으로: 사람이 나옴, 데이터에 이름 없음"},
   {"file": "art/story/w13.webp", "who": "확인 필요", "from": "눈으로: 사람이 나옴, 데이터에 이름 없음"},
   {"file": "art/story/w17.webp", "who": "확인 필요", "from": "눈으로: 사람이 나옴, 데이터에 이름 없음"},

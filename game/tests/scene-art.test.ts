@@ -5,20 +5,20 @@ import { weekTwoCut } from '../src/ui/WeekTwoArt';
 import { Still } from '../src/ui/StoryStill';
 import { galleryDef } from '../src/ui/gallery-defs';
 
-// 두 명 이상 장면 원화 25장(DEC-306). 새 그림이 들어온 장은 data/scene-stand.json의 stills와 여기에서 함께 지운다.
+// 두 명 이상 장면 원화 24장(DEC-306). 새 그림이 들어온 장은 data/scene-stand.json의 stills와 여기에서 함께 지운다.
 const story = (names: string) => names.split(' ').map(storyPath);
 const GROUP = [
   'art/bond/B17-T20.webp',
   ...story('monthly-close-pass monthly-great monthly-pass'),
   ...story('dorm/H04-2 dorm/H17-0 dorm/H17-1 dorm/H19-1 dorm/W16-1'),
   ...story('pair-01-03 pair-01-20 pair-02-20 pair-03-20'),
-  ...story('w1-01 w1-02 w1-10-vn w1-10 w1-11 w1-16 w104 w108 w13 weekly-great weekly-pass weekly-retry'),
+  ...story('w1-01 w1-02 w1-10-vn w1-10 w1-11 w1-16 w108 w13 weekly-great weekly-pass weekly-retry'),
 ];
 const files = import.meta.glob('../public/art/**/*.webp', { query: '?url' });
 const team = ['T01', 'T02', 'T03', 'T20'];
 
-it('여러 명 장면 25장은 모두 새 멤버 그림과 짝이고 원본도 남아 있음', () => {
-  expect(GROUP).toHaveLength(25);
+it('여러 명 장면 24장은 모두 새 멤버 그림과 짝이고 원본도 남아 있음', () => {
+  expect(GROUP).toHaveLength(24);
   expect(Object.keys(STILLS).sort()).toEqual([...GROUP].sort());
   for (const p of GROUP) for (const q of [p, sceneArt(p)]) expect(files['../public/' + q], q).toBeDefined();
   expect(sceneArt(storyPath('pair-01-03'))).toBe('art/stand/sq-01-03.webp');

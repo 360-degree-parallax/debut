@@ -190,7 +190,8 @@ try {
     await compare('pulse');
     await start('night');
     await p.locator('.df-go').click(); // 검수가 남으면 넘어가지 않고 그 줄이 밝아짐(DEC-378)
-    await check('overlay');
+    await p.locator('.nm-item[data-must]').filter({hasText:'검수해야 하루를 마칠 수 있어요'}).first().waitFor();
+    await check('home'); // 창을 띄우지 않고 HOME에 머묾
     await p.locator('.nm-item[data-must]').first().click();
     await compare('home');
     await start('weekend');

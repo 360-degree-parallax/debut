@@ -2,6 +2,7 @@
 
 2026-12-26 · Claude · LINK 사진첩 하나로 · 포스터 완성은 LINK 사진으로 · PULSE 계정 중심 화면 · 콘셉트 회의 「앨범 재킷」을 배포([DEC-370](06-decisions/decision-log.md) · [DEC-377](06-decisions/decision-log.md) · [DEC-380](06-decisions/decision-log.md) · [DEC-384](06-decisions/decision-log.md)). 남은 일: 재킷 그림 열 장은 기존 그림 임시 배정(`meeting-room.json`), 자리글 다듬기. 합계 유지.
 2026-12-26 · Claude · 아침 「오늘 일 바꾸기」 한 장과 HOME 밤 「차오르는 달」, 플레이에서 찾은 오류 9건을 배포([DEC-379](06-decisions/decision-log.md) · [DEC-378](06-decisions/decision-log.md)). 옛 요일 시간표와 「하루를 마칠까요?」 창은 뺌. 합계 유지.
+2026-12-26 · Codex · codex/link-01-03-08 · 첫 팀 무료 1~8주 LINK-01·02·03·08. 태건의 30분, 승재와 태건의 랩, 도하의 프로필과 준희의 축제 영상. LINK·POST가 한 번에 한 건씩 답을 받도록 변경.
 2026-12-26 · Claude · 회사 통장 「돈의 흐름」 · 회사 성장 · 일정과 보고를 배포([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 콘셉트 회의는 「앨범 재킷」으로 확정하고 개발 시작([DEC-384](06-decisions/decision-log.md)). 남은 일: 「이뤘어요」 한 번 보여 주기와 인지도 오른 만큼은 저장이 필요해 보류. 합계 유지.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)).
@@ -9,6 +10,7 @@
 2026-12-26 · Claude · `rel-map` · TEAM 「관계」 지도와 「두 사람 상세」 구현([DEC-369](06-decisions/decision-log.md)). 짝의 호흡이 가득 찬 장면과 새로 발견한 말에서도 상세로 들어감. 남은 일: 장면마다 맞는 그림, 자리글 다듬기(`team-pair.json`). 합계 유지.
 2026-12-26 · Claude · `merge-ship` · 수첩을 LINK 「나에게」 방으로 옮기기로 확정([DEC-381](06-decisions/decision-log.md)), 개발 전. 관계 지도 · 멤버 화면 · LINK 사진첩 · 오늘 일 바꾸기가 합쳐진 뒤 시작. 합계 유지.
 2026-12-26 · Claude · `harness` · 검사 · 배포 도구 정리. 검사 목록을 [verify.mjs](game/tools/verify.mjs) 한 곳에 모아 겹쳐 돌리고, GitHub 검사는 여섯 묶음으로 나눔. 배포([ship.mjs](game/tools/ship.mjs)) · 작업 폴더([worktree.mjs](game/tools/worktree.mjs)) 도구와 작업 전 훅 추가. 기존 검사는 모두 유지하고 CI에 없던 화면 시험 6개(store146 · home-day · road-wall · empty-preview · link-auto · friday-bye)를 더함. 게임 화면 · 수치 영향 없음, 합계 유지.
+2026-12-26 · Claude · `picks-35` · 고른 새 그림 35장([DEC-385](06-decisions/decision-log.md)). 연습 그림 22장 추가 · 5장 교체, 직접 본 장면 4장 추가, 104주차 · 1화 · PULSE 사진 4장 교체. 남은 일: 승재 면담 그림이 나올 자리, 배경을 새로 잡아 다시 그리는 장면들. 제작 완료 수 · 분모 · 합계는 유지. [모아 보기](02-reference/picked-art/index.html)는 503장.
 2026-12-26 · Claude · `picks-25` · 고른 새 그림 25장([DEC-375](06-decisions/decision-log.md)). 본편 5 · 6 · 7 · 8주에 한 사람 그림 4장, 연습 그림 10장 추가, 옛 그림 11장 교체. 남은 일: 다시 그리는 장면과 연습의 시작 · 성공 · 실패. 제작 완료 수 · 분모 · 합계는 유지. 고른 그림 473장을 한 화면에서 보는 [모아 보기](02-reference/picked-art/index.html)도 추가(게임에는 영향 없음).
 2026-12-26 · Claude · `practice-live` · 「하루 시작」 뒤 「연습실 라이브」([DEC-374](06-decisions/decision-log.md)). 끝난 하루의 결과를 고른 카드의 한두 사람 그림으로 보여 주고 밤으로 넘김. 연습 그림 64장 · 1화 4장 · 직접 본 장면 7장 추가, 데뷔 연기 1장 교체. 남은 일: 1화 승재 컷, 아직 그림이 없는 연습의 시작 · 성공 · 실패. 제작 완료 수 · 분모 · 합계는 유지.
 2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 기존 첫 달 6편·둘째 달 2편과 공유 경로 유지. 팬 글·BUZZ 추가, 첫 인사 보관 후 승재 LINK 추가. 기기에서 보관 중 빈 날 간격을 확인할 것. [개정 원고 29편](04-scenario/pulse-free-dialogue.md) 추가.

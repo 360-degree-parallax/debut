@@ -90,12 +90,15 @@ describe('도착', () => {
 });
 
 describe('HOME 칩', () => {
-  test('급한 순서로 두 개까지 · 칩에 없는 방은 LINK에 그대로 남음', () => {
+  test('기한 순서대로 하나씩 · 대기 중인 카드는 먼저 답할 수 없음', () => {
     const s = game();
     card(s, 'stamina', ['T01'], 3); card(s, 'mental', ['T02'], 1); card(s, 'motivation', ['T03'], 2);
     chatPulse(s, R);
-    expect(urgentAsks(s)).toHaveLength(3);
-    expect(urgentChipAsks(s).map((t) => t.room)).toEqual(['T02', 'T03']);
+    expect(threads(s)).toHaveLength(3);
+    expect(urgentChipAsks(s).map(t=>t.room)).toEqual(['T02']);
+    expect(replyChat(s,threads(s).find(t=>t.room==='T03')!.id,'yes',R)).toBe(false);
+    expect(replyChat(s,urgentAsks(s)[0]!.id,'yes',R)).toBe(true);
+    expect(urgentAsks(s).map(t=>t.room)).toEqual(['T03']);
   });
 });
 

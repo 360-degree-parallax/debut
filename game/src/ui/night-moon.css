@@ -94,4 +94,12 @@
 .wrap.app .df.sun-night>.df-left{position:absolute;z-index:5;left:30%;top:2%;max-width:36%;margin:0}
 .wrap.app .df.sun-night>.df-talk{right:var(--game-right,0px)}
 
+/* 작은 폰(안쪽 720): 화면이 .79배로 줄어 보이므로 가장 작은 글도 16px(보이는 크기 12.6px) */
+@media (max-width:760px){
+  .wrap.app .df.night-moon :is(.nm-say b,.nm-say p,.nm-say span,button.nm-answer,.nm-head small,.nm-dday,.nm-week li,.nm-name,.nm-rows li>b,.nm-team,.nm-todo h2,.nm-todo ul button.nm-item,.nm-item>span small,.nm-item>em,.nm-todo button.nm-more,.nm-half){font-size:16px}
+  .nm-left{width:212px;top:calc(76 * var(--u))}
+  .nm-week{margin-bottom:calc(12 * var(--u))}
+  .nm-todo{width:206px;top:calc(76 * var(--u))}
+}
+
 @media (prefers-reduced-motion:reduce){.wrap.app .df.night-moon *,.wrap.app .df.night-moon *::after{animation:none!important;transition:none!important}}

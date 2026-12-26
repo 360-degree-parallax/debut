@@ -11,7 +11,7 @@ const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),exec
 const shots=process.argv[2];
 const SIZES=[[568,320],[667,375],[844,390],[932,430],[1024,768],[1363,800]];
 // 안쪽이 1040인 화면은 말풍선이 넓어 두 줄이 되려면 더 길어야 함
-const LINES=[[1,'이제 갈게요'],[2,'아 그렇구나... 알겠어요, 매니저님. 내일 다시 올게요']];
+const LINES=[[1,'이제 갈게요'],[2,'아 그렇구나... 알겠어요, 매니저님. 내일 연습 끝나고 다시 올게요']];
 const server=await createServer({server:{host:'127.0.0.1',port:5249}});
 await server.listen();
 const base=server.resolvedUrls.local[0];

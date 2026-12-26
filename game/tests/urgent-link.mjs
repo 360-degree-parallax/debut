@@ -22,6 +22,7 @@ try {
     const {serialize,deserialize}=await import('/src/core/save.ts');
     const {draft,launch,pendingCheckIn,answerCheckIn}=await import('/src/core/studio.ts');
     const {assignBlock}=await import('/src/core/week-blocks.ts');
+    const {untilContact}=await import('/tests/contact-turn.ts');
     const {confirmWeek,saveEdit}=await import('/src/core/week-plan.ts');
     const {declineCall,chatPulse}=await import('/src/core/chat.ts');
     const {tutPick}=await import('/src/core/tutscene.ts');
@@ -74,6 +75,7 @@ try {
     s.incidents.forEach(i=>i.status='done');
     s.hand.cards=s.hand.cards.filter(c=>c.kind!=='urgent');
     card(s,'mental',['T02']);chatPulse(s,R);
+    untilContact(s,s.chat.threads.find(t=>t.vars.card==='t-mental')?.id);
     out.week2=serialize(s);
     // 닫힌 방의 급한 카드(DEC-235): 하루 화면의 「들어주기」 칩
     const q=deserialize(serialize(s));
@@ -99,6 +101,7 @@ try {
     f.hand.cards=f.hand.cards.filter(c=>c.kind!=='urgent');
     for(const t of f.chat.threads)if(t.status==='wait'){t.status='done';t.turn=-1}
     card(f,'guard',['T03']);f.hand.cards.at(-1).expires=f.day;chatPulse(f,R);
+    untilContact(f,f.chat.threads.find(t=>t.vars.card==='t-guard')?.id);
     out.friday=serialize(f);
     // 회사 일정이 있는 날(DEC-228, tests/home-day.mjs와 같은 만들기): 급한 톡 둘 + 제안
     const {ensureHand}=await import('/src/core/hand.ts');
@@ -119,6 +122,7 @@ try {
     }
     if(!out.company)throw Error('회사 일정 있는 날 없음');
     s.hand.cards.push({uid:'t-post',kind:'chance',task:'field_shoot',approach:'breaks',members:[],need:null,reason:'화보 촬영 스튜디오가 하루 비었다.',day:s.day,expires:s.day+2});
+    untilContact(s,'t-post','post');
     out.post=serialize(s);
     return out;
   });
@@ -147,7 +151,7 @@ try {
   const oneLine=async(t,box)=>{
     for(const width of [720,844]){
       await t.p.setViewportSize({width,height:width===720?406:390});await t.p.waitForTimeout(400);
-      const r=await t.g.locator(box).first().evaluate(e=>{const b=[...e.querySelectorAll('button')].map(x=>x.getBoundingClientRect());
+      const r=await t.g.locator(box).first().evaluate(e=>{const b=(e.matches('button')?[e]:[...e.querySelectorAll('button')]).map(x=>x.getBoundingClientRect());
         return {tops:new Set(b.map(x=>Math.round(x.top))).size,right:Math.max(...b.map(x=>x.right)),max:innerWidth}});
       assert.equal(r.tops,1,width+' 칩 한 줄');assert.ok(r.right<=r.max,width+' 칩이 화면 밖');
       assert.ok(await t.g.locator('[data-chip=talk]').count()<=2,'톡 칩 2개까지');
@@ -163,7 +167,8 @@ try {
     assert.equal(await chip.count(),1,'칩은 하나');
     assert.match(await chip.getAttribute('aria-label'),/^답할 일 · 승재에게 온 톡/);
     assert.equal(await chip.innerText(),'답하기','앞에 선 사람의 보라 단추(DEC-274)');
-    await oneLine(t,'.sun-line');
+    assert.equal(await g.locator('[data-chip=post]').count(),0,'답하기 전에 다른 제안이 나타나지 않는다');
+    await oneLine(t,'[data-chip=talk]');
     await t.shot('1-home-chip');
     await chip.click();
     const yes=g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}),no=g.locator('.chat-opts button',{hasText:'오늘은 바로 들어가자'});
@@ -185,6 +190,7 @@ try {
     await t.p.waitForTimeout(500);
     assert.equal(await g.locator('[data-chip=talk]').count(),0,'답한 뒤 칩 없음');
     assert.match(await g.locator('[data-half-line]').first().innerText(),/^\d\d:\d\d /);
+    await oneLine(t,'.sun-line');
     await t.shot('3b-home-after');
     await t.close();
   }
@@ -268,14 +274,16 @@ try {
     assert.match(await g.locator('[data-chip=talk]').getAttribute('aria-label'),/답할 일 · .+에게 온 톡/);
     await t.shot('12-friday-chip');
     await g.locator('.df-go').click();
-    await g.getByText(/LINK 답장 대기/).first().waitFor({timeout:15000});
+    // DEC-378: 창 없이 남은 검수 줄이 밝아지고 하루가 넘어가지 않음. 급한 톡도 목록에 그대로
+    await g.locator('.nm-item[data-must]').filter({hasText:'검수해야 하루를 마칠 수 있어요'}).first().waitFor({timeout:15000});
+    assert.ok(await g.locator('[data-chip=talk]').first().isVisible(),'급한 톡이 계속 보임');
     assert.equal(await g.locator('[data-bye], .fb').count(),0,'퇴근길 전에 먼저 물음');
     await t.close();
   }
   // ⑧ 회사 일정이 있는 날: 아침 · 진행 · 밤의 윗줄. 720 · 844에서 한 줄, 다른 글과 겹치지 않음
   {
     const t=await open(saves.company),{g}=t;
-    const row=async(label,box)=>{
+    const row=async(label,box,list=false)=>{
       for(const width of [720,844]){
         await t.p.setViewportSize({width,height:width===720?406:390});await t.p.waitForTimeout(500);
         const r=await g.locator(box).first().evaluate(e=>{
@@ -286,10 +294,11 @@ try {
             const q=o.getBoundingClientRect();
             if(bs.some(b=>Math.min(b.right,q.right)-Math.max(b.left,q.left)>2&&Math.min(b.bottom,q.bottom)-Math.max(b.top,q.top)>2))hit.push(o.textContent.trim().slice(0,20));
           }
-          return {tops:new Set(bs.map(b=>Math.round(b.top))).size,left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),max:innerWidth,hit,
+          return {n:bs.length,tops:new Set(bs.map(b=>Math.round(b.top))).size,left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),max:innerWidth,hit,
             small:bs.some(b=>b.height<43)};
         });
-        assert.equal(r.tops,1,label+' '+width+' 한 줄');
+        // 밤 목록은 세로로 한 줄에 하나씩(DEC-378), 윗줄은 옆으로 한 줄
+        if(list)assert.ok(r.n>=2&&r.tops===r.n,label+' '+width+' 한 줄에 하나 '+JSON.stringify(r));else assert.equal(r.tops,1,label+' '+width+' 한 줄');
         assert.ok(r.left>=0&&r.right<=r.max,label+' '+width+' 넘침 '+JSON.stringify(r));
         assert.deepEqual(r.hit,[],label+' '+width+' 겹침');
         assert.equal(r.small,false,label+' 44px');
@@ -319,7 +328,7 @@ try {
     // 그날 얻은 사진 창이 뜨면 닫고 봄
     const photo=g.locator('dialog.dbx-stage');
     if(await photo.waitFor({timeout:5000}).then(()=>true,()=>false)){await photo.getByRole('button',{name:/닫기|×/}).first().click();await photo.waitFor({state:'detached',timeout:10000})}
-    await row('11-company-night','.df-todo');
+    await row('11-company-night','.nm-todo',true);
     await g.locator('[data-chip=talk]').first().click();
     await g.locator('.df-talk .lkx-answer-row button').first().waitFor({timeout:30000});
     await t.close();
