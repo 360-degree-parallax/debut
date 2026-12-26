@@ -2,8 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { R, act, newStoryGame } from '../src/game';
 import { SKILLS, type GameState, type SkillId } from '../src/core/model';
-import { mostGrown, skillGains, startMember, TEAM } from '../src/ui/team-view';
-import { deeper, stackFor } from '../src/ui/Me';
+import { deeper, mostGrown, skillGains, stackFor, startMember, TEAM } from '../src/ui/team-view';
 import { wallTiles, weekLeftovers } from '../src/ui/road-wall-items';
 import src from '../src/ui/TeamMembers.tsx?raw';
 import wall from '../src/ui/RoadWall.tsx?raw';

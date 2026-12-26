@@ -133,6 +133,7 @@ import './settings.css';
 import './bx-six.css';
 import './bx-utilities.css';
 import './team-one.css';
+import './team-rel.css';
 import './team-band.css';
 import './empty-preview.css';
 import './road-wall.css';

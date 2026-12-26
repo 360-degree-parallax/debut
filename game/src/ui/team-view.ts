@@ -134,8 +134,30 @@ export const cardArt = (id: string): string => (hasArt(`roster/pixel/vn-1221/${i
 
 // ── 화면 이동 ────────────────────────────────────
 export type TeamPage = 'members' | 'rel' | 'road' | 'company';
-export type TeamTo = 'members' | 'member' | 'rel' | 'road' | 'records' | 'manager' | 'company' | 'facility' | 'growth' | 'dorm';
+export type TeamTo = 'members' | 'member' | 'rel' | 'road' | 'records' | 'manager' | 'company' | 'facility' | 'growth' | 'dorm' | 'pair';
 /** 밖에서 TEAM의 한 화면을 여는 요청(n이 바뀔 때마다 새 요청) */
 export interface TeamWant { n: number; to: TeamTo; id?: string }
 export interface TeamView { page: TeamPage; k: string; id?: string }
 export interface TeamNav { go: (k: string, id?: string, page?: TeamPage) => void; back: () => void }
+export const rootView = (page: TeamPage): TeamView => ({ page, k: 'root' });
+/** 밖에서 온 요청 → 화면 더미(맨 아래는 늘 그 갈래의 첫 화면) */
+export function stackFor(w: TeamWant): TeamView[] {
+  const at = (page: TeamPage, k?: string, id?: string) => k ? [rootView(page), { page, k, id }] : [rootView(page)];
+  switch (w.to) {
+    case 'member': return [{ page: 'members', k: 'root', id: w.id }]; // DEC-373 멤버 화면이 첫 화면
+    case 'rel': return at('rel');
+    case 'pair': return at('rel', w.id ? 'pair' : undefined, w.id); // DEC-369
+    case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
+    case 'manager': return at('company', 'desk');
+    case 'company': return at('company');
+    case 'facility': case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」
+    default: return at('members');
+  }
+}
+
+/** 화면 안에서 더 들어가기. 다른 갈래에서 멤버를 부르면 그 멤버 화면이 첫 화면(DEC-373: 같은 화면이 두 겹 쌓이지 않게). */
+export function deeper(stack: TeamView[], k: string, id: string | undefined, page: TeamPage): TeamView[] {
+  const here = stack[stack.length - 1]!.page;
+  if (page === here) return [...stack, { page, k, id }];
+  return page === 'members' && k === 'big' ? [{ page, k: 'root', id }] : [rootView(page), { page, k, id }];
+}

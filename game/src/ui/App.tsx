@@ -93,6 +93,7 @@ import { INVITE_ROOM } from './InviteTalk';
 import { LINK_ROOM_EVENT, askWeekPick, menuItems, requestShell, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
+import { onPairDoor } from './pair-door';
 import { followBadge } from './badges';
 import { useRealtimeDm, rtReturn } from './rt-store';
 import { logScreen, playLogLoaded, playLogNewGame, screenOf, startPlayLog } from './playlog-store';
@@ -417,6 +418,8 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const [record,setRecord]=useState<RecordStart>();
   // DEC-240 수첩: true면 업무 쪽, 글이면 그 멤버 쪽
   const [desk,setDesk]=useState<boolean|string>(false);
+  // DEC-369 장면에서 「두 사람 상세」로. 뒤로 가면 온 탭으로
+  useEffect(() => onPairDoor((key) => { setRecord(undefined); setDesk(false); const from = tabRef.current; openTeam('pair', key); setReturn('rel:pair', () => setTab(from)); }), []);
   const goMenu = (id: MenuId) => {
     if (id === 'book') { setDesk(true); return; }
     if (id === 'record' || id === 'cash') { setRecord(id === 'cash' ? 'money' : 'posters'); return; }

@@ -36,3 +36,4 @@
 .duo-home + .hm-hero .hm-hero-foot{grid-column:1/-1;font-size:13px}
 .duo-home + .hm-hero .hm-hero-foot:has(span:empty){grid-column:auto;position:absolute;right:10px;top:calc(50% - 14px);width:auto}
 .wrap.app .duo-home + .hm-hero:has(.hm-hero-foot span:empty){padding-right:50px}
+.wrap.app .duo-found .duo-door{display:inline-flex;align-items:center;min-width:44px;min-height:44px;width:auto;margin:0;padding:0 6px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(#ffcd69,#ffcd69) left bottom 8px/100% 1px no-repeat;color:inherit;font:inherit;cursor:pointer}

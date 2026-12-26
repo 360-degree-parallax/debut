@@ -1,0 +1,24 @@
+{
+  "_about": "TEAM 「두 사람 상세」(DEC-369). art: 짝 그림과 그림 속 왼쪽 → 오른쪽 순서, 화면 높이 대비 높이(h)와 위치(top, %). moments: 장면에 맞는 그림이 있는 둘만의 장면(없으면 장소 배경). quotes: 「보는 사람|상대|발견한 말」마다 상세에 옮길 한마디. 모두 data/duo.json에 있는 실제 대사의 일부(새 글 없음). 그 장면을 본 기록이 없으면 발견한 장면의 그 사람 마지막 말.",
+  "art": {
+    "T01|T02": { "file": "activity-cards/C03.webp", "order": ["T02", "T01"], "h": 132, "top": -6 },
+    "T01|T03": { "file": "activity-cards/C11.webp", "order": ["T01", "T03"], "h": 138, "top": -8 },
+    "T01|T20": { "file": "activity-cards/T07.webp", "order": ["T01", "T20"], "h": 138, "top": -5 },
+    "T02|T03": { "file": "activity-cards/C14.webp", "order": ["T03", "T02"], "h": 136, "top": -5 },
+    "T02|T20": { "file": "activity-cards/C08.webp", "order": ["T02", "T20"], "h": 120, "top": -4 },
+    "T03|T20": { "file": "activity-cards/C06.webp", "order": ["T03", "T20"], "h": 120, "top": -3 }
+  },
+  "moments": {
+    "태08": "activity-cards/H01.webp",
+    "준05": "activity-cards/C08.webp"
+  },
+  "quotes": {
+    "T02|T20|과보호": { "scene": "태08", "text": "너 처음에 한다고 해 놨다니까?" },
+    "T20|T02|나홀로 라이벌": { "scene": "준04", "text": "저 오늘은 진짜 태건이 형보다 길게 할 수 있거든요." },
+    "T01|T02|일방적 신뢰": { "scene": "승04", "text": "형, 이어폰 한쪽만 껴 보세요. 양쪽에 다른 거 넣어 놨어요." },
+    "T03|T01|짝사랑하는 팬": { "scene": "도04", "text": "이거 보셨어요? 이날 형 목 아팠던 거 아시죠. 근데 저기서 저게 나와요." },
+    "T20|T01|동경": { "scene": "준03", "text": "이거는 제가 형 거 들으면서 한 거고요." },
+    "T20|T01|불편한 상대": { "scene": "준09", "text": "……아, 아니에요. 형 하시던 거 하세요." },
+    "T03|T20|신경 쓰이는 사람": { "scene": "도10", "text": "혹시 매니저님 차에 준희 있어요?" }
+  }
+}
