@@ -56,6 +56,15 @@ const cuts=new Map([
     .map(line=>['d1.night|'+line,'w1-04-doha-center'] as [string,string]),
   ...['매니저님, 저희 어땠어요?','응?','처음 보셨잖아요. 저희 같이 하는 거.','땀에 젖은 앞머리를 걷어 올리며 진태건이 물었다. 그 뒤로 물을 마시던 남도하도, 바닥에 주저앉아 있던 안준희도 이쪽을 보고 있었다.']
     .map(line=>['d1.night|'+line,'w1-06a-taegon-question'] as [string,string]),
+  // 5주 늦게 가도 되냐는 준희 · 6주 휴대폰을 보던 도하 · 7주 문 안쪽의 준희 · 8주 문틈의 준희(DEC-370)
+  ...['매니저님, 저 오늘 좀 늦게 가도 돼요?','얼마나?','한 사람만큼이요.']
+    .map(line=>['w05.side-train|'+line,'w05-junhee-late'] as [string,string]),
+  ...['내가 휴대폰을 뒤집어 놓자 남도하가 고개를 들었다. 아까부터 저걸 보고 있었구나.','왜? 뭐 더 보낼 거 있어?']
+    .map(line=>['d6.ask|'+line,'w06-doha-ask'] as [string,string]),
+  ...['어제 아침에도 안준희가 저렇게 문 안쪽에서 손을 흔들었다. 그때는 내가 밖에 있었다.','대관한 연습실에 애들 넷을 먼저 들여보내고 주차를 하고 왔더니, 실장님이 내 앞에서 출입문을 잠갔다.']
+    .map(line=>['d7.exit|'+line,'w07-junhee-door'] as [string,string]),
+  ...['문이 열리고 안준희가 얼굴을 내밀었다.','매니저님, 바쁘세요?']
+    .map(line=>['w08|'+line,'w08-junhee-peek'] as [string,string]),
 ]);
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');

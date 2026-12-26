@@ -10,8 +10,8 @@ import second from '../data/day2-practice.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 88장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(88);
+it('신규 원화 92장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(92);
   for(const key of ['w08','w10','w12','w13','w17','w34','w54','w68','w88','w104','w108']) exists('art/story/'+key+'.webp');
   let n=0;
   for(const id of ids){
@@ -67,7 +67,7 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
   const s=quartet();
   for(const [scene,keys] of Object.entries({
     'd1.pro-b':[],'d1.door':[],'d1.call-b':['w1-01'],
-    'b.mirror':[...Array(4).fill('w1-02-junhee-chair'),...Array(4).fill('w1-03-taegon-mark')],'d1.night':['w1-04-doha-center',...Array(4).fill('w1-06a-taegon-question')],'d7.report':['ceo-report'],'d7.exit':[],
+    'b.mirror':[...Array(4).fill('w1-02-junhee-chair'),...Array(4).fill('w1-03-taegon-mark')],'d1.night':['w1-04-doha-center',...Array(4).fill('w1-06a-taegon-question')],'d7.report':['ceo-report'],'d7.exit':[],'d6.ask':['w06-doha-ask','w06-doha-ask'],
   })){
     const v=tutView(s,R,tutScene(scene)!);
     expect(v.lines.map(l=>dialogueCut(scene,l.text)).filter(Boolean),scene).toEqual(keys);

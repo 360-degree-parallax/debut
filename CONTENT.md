@@ -1,5 +1,6 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-26 · Claude · `picks-25` ([DEC-370](06-decisions/decision-log.md)) · 연습 그림 64 → 74장, 이야기 원화 파일 88 → 92, PULSE 사진 5장 · 일정 카드 3장 · 관계 그림 1장 · 이야기 원화 2장 교체. 새 원고 없음(사진 설명 3줄만 새 그림에 맞춤).
 2026-12-26 · Claude · `practice-live` ([DEC-369](06-decisions/decision-log.md)) · 연습 그림 64장(`art/practice`), 1화 이야기 원화 4장(파일 84 → 88), 직접 본 장면 7장(`art/story/seen`) 추가, 데뷔 연기 1장 교체. 새 원고 없음(기록 문장은 기존 연습 기록 24줄을 씀).
 2026-12-25 · Claude · `scene-art-5` ([DEC-366](06-decisions/decision-log.md)) · 이야기 그림 3장 교체, 2장 추가(이야기 원화 파일 82 → 84). 원고 수는 그대로.
 2026-12-25 · Claude · `claude/week-theme-1225` ([DEC-338](06-decisions/decision-log.md), 병합 전) · `game/data/week-themes.json`(목표 28개의 카드 글 · 월~금 일정 · 밤 LINK 원고 7종 × 네 사람)과 `game/data/morning-card.json`(아침 포토카드 말풍선 혼자 4줄 · 둘이 6줄) 추가. 새 그림 파일은 없다. 관계 장면 · 게시물 · 사건 원고 수는 그대로.

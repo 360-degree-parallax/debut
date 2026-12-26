@@ -31,7 +31,7 @@ export function OfficialPhoto({ids,label,material}:{ids:string[];label:string;ma
   // 합동 영상 공개본(F0): 실제 영상 화면은 없어 네 명 사진을 쓰고, 어느 거리인지만 귀퉁이에 적음
   if(material.startsWith('film:'))return <span class="ot-film"><OfficialPhoto ids={ids} label={label} material="group"/><small>▷ {label.split('· ').at(-1)}</small></span>;
   if(material==='group'&&ids.length===4&&['T01','T02','T03','T20'].every(id=>ids.includes(id))) {
-    return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath('S47',0))} alt={label}/>;
+    return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath('S22',0))} alt={label}/>;
   }
   if(material.startsWith('article:'))return <img class="pu-snapshot ot-photo" src={portraitUrl(articleShown(material.slice(8)))} alt={label}/>;
   const photo=stills[material];

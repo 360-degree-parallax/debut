@@ -8,7 +8,7 @@ const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/st
 const take = (id: string) => `first-takes/${id}.webp`;
 export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [take('T01')]: .50, [take('T02')]: .42, [take('T03')]: .47, [take('T20')]: .50,
-  [bond('B01')]: .50, [bond('B02')]: .42, [bond('B04')]: .49, [bond('B05')]: .50, [bond('B06')]: .47, [bond('B07')]: .42, [bond('B08')]: .52,
+  [bond('B01')]: .50, [bond('B02')]: .42, [bond('B04')]: .56, [bond('B05')]: .50, [bond('B06')]: .47, [bond('B07')]: .42, [bond('B08')]: .52,
   [bond('B09')]: .55, [bond('B12')]: .50, [bond('B13')]: .55, [bond('B17-T01')]: .46, [bond('B17-T02')]: .40, [bond('B17-T03')]: .43, [bond('B18-T02')]: .52, [bond('B18-T03')]: .50,
   [story('bday-T01')]: .50, [story('bday-T03')]: .49, [story('bday-T20')]: .50,
   [story('settle-T01')]: .50, [story('settle-T02')]: .36, [story('settle-T03')]: .48,
@@ -35,6 +35,10 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T03-rehearsal-good')]: .50, [practice('T03-rehearsal-mid')]: .48, [practice('T03-vocal-bad')]: .48, [practice('T03-vocal-mid')]: .48, [practice('T03-vocal02-mid')]: .50, [practice('T03-vocal02-start')]: .46,
   [practice('T03-vocal11-mid')]: .48, [practice('T20-dance-bad')]: .55, [practice('T20-dance-good')]: .53, [practice('T20-dance-mid')]: .51, [practice('T20-dance-start')]: .52, [practice('T20-dance04-mid')]: .50,
   [practice('T20-mock-mid')]: .47, [practice('T20-vocal-bad')]: .45, [practice('T20-vocal-good')]: .48, [practice('T20-vocal-mid')]: .48, [practice('T20-vocal-start')]: .47, [practice('T20-vocal04-mid')]: .53,
+  // 새로 고른 그림(DEC-370)
+  [story('w05-junhee-late')]: .50, [story('w06-doha-ask')]: .58, [story('w07-junhee-door')]: .40, [story('w08-junhee-peek')]: .52, [story('extend')]: .42, [story('w10')]: .56,
+  [practice('T01-charm05-bad')]: .42, [practice('T01-rap06-bad')]: .42, [practice('T02-charm02-bad')]: .48, [practice('T02-rap03-good')]: .42, [practice('T02-team-bad')]: .60, [practice('T02-vocal-start')]: .46, [practice('T02-vocal09-start')]: .44,
+  [practice('T03-charm06-bad')]: .42, [practice('T03-dance09-good')]: .48, [practice('T03-vocal-good')]: .38,
   [practice('T20-vocal06-mid')]: .45, [practice('T20-vocal07-bad')]: .45, [practice('T20-vocal07-good')]: .45, [practice('T20-vocal07-mid')]: .48,
 };
 

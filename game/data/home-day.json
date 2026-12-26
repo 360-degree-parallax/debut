@@ -60,15 +60,15 @@
       "A01": "sj tg", "A02": "sj jh", "A03": "dh", "A04": "tg jh", "A05": "dh jh", "A06": "sj", "A07": "jh dh", "A08": "dh", "A09": "sj tg dh jh", "A10": "tg", "A11": "jh", "A12": "sj", "A13": "dh tg",
       "C01": "dh", "C02": "jh", "C03": "tg sj", "C04": "tg", "C05": "dh", "C06": "dh jh", "C07": "sj", "C08": "tg jh", "C09": "tg", "C10": "dh", "C11": "sj dh", "C12": "jh", "C13": "sj", "C14": "dh tg",
       "H01": "tg jh", "H02": "sj dh", "H03": "sj tg dh jh", "H04": "sj", "H05": "dh", "H06": "jh", "H07": "sj tg jh", "H08": "tg", "H09": "dh", "H10": "sj tg dh jh",
-      "M01": "ceo", "M02": "ceo", "M03": "jh", "M04": "dh", "M05": "sj tg dh jh", "M06": "ceo", "M07": "ceo", "M08": "tg", "M09": "ceo", "M10": "ceo", "M11": "jh", "M12": "sj tg dh jh", "M13": "ceo",
+      "M01": "ceo", "M02": "ceo", "M03": "jh", "M04": "dh", "M05": "sj tg dh jh", "M06": "ceo", "M07": "ceo", "M08": "tg", "M09": "ceo", "M10": "ceo", "M11": "jh", "M12": "dh", "M13": "ceo",
       "S01": "jh", "S02": "dh", "S03": "sj", "S04": "tg dh", "S05": "jh dh", "S06": "ceo tg", "S07": "jh", "S08": "ceo", "S09": "jh sj", "S10": "tg sj", "S11": "dh",
       "T01": "tg", "T02": "sj", "T03": "jh", "T04": "dh", "T05": "jh", "T06": "tg", "T07": "sj jh", "T08": "dh tg", "T09": "sj", "T10": "dh", "T11": "sj tg dh jh", "T12": "jh", "T13": "tg", "T14": "sj dh", "T15": "sj"
     },
     "alt": {
       "train_solo:vocal": ["A06", "S03", "C05", "S07"], "lesson_ext:vocal": ["A06", "S03", "C05", "S07"],
-      "train_solo:dance": ["C02", "A07"], "train_solo:charm": ["C07", "A08", "C04", "C01"], "train_variety": ["C07", "A08", "C04", "C01", "C12"],
+      "train_solo:dance": ["C02", "A07", "M12"], "train_solo:charm": ["C07", "A08", "C04", "C01"], "train_variety": ["C07", "A08", "C04", "C01", "C12"],
       "variety_solo": ["T06"], "rest_dorm": ["H05", "H08"], "rest_one": ["H04", "H05", "H08"], "rest_out": ["H05", "H08", "H04"], "sched_rest": ["H04", "H08"],
-      "pr_fan": ["C09", "C01", "S11"], "fan_meeting": ["C11"], "ad_small": ["C07"], "train_team4": ["M12"]
+      "pr_fan": ["C09", "C01", "S11"], "fan_meeting": ["C11"], "ad_small": ["C07"]
     },
     "group": { "rest_dorm": "H10", "rest_one": "H10", "rest_out": "H10", "sched_rest": "H10", "care_dinner": "H03", "pr_monitor": "M05", "_": "T11" },
     "stage": { "act_prerec": "A09", "act_live": "A09" },
