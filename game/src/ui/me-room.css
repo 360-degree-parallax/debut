@@ -3,7 +3,8 @@
 .wrap.app .lkx-me :is(button,small,b,span,p,h3,i){font-family:var(--px-ui-font);letter-spacing:-.01em}
 .me-art{position:absolute;top:0;bottom:0;right:0;width:42%;pointer-events:none}
 .me-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 46%);mask-image:linear-gradient(90deg,#0000,#000 46%)}
-.me-art img.group{width:80%;margin-left:auto;object-fit:contain;object-position:100% 50%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 22%);mask-image:linear-gradient(90deg,#0000,#000 22%)}
+.me-art img.group{width:80%;position:absolute;right:0;top:50%;translate:0 -50%;height:auto;object-fit:contain;object-position:100% 50%;-webkit-mask-image:linear-gradient(90deg,#0000,#000 22%),linear-gradient(#0000,#000 14% 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 22%),linear-gradient(#0000,#000 14% 86%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
+@media (max-width:760px){.me-art img.group{width:62%}} /* 「대화 ›」가 얼굴에 닿지 않게 */
 .me-art img.px{object-fit:contain;object-position:50% 100%;image-rendering:pixelated}
 .me-art::after{content:'';position:absolute;inset:75% 0 0;background:linear-gradient(#0000,#130d26cc)}
 .me-rooms,.me-main{position:relative;z-index:1;min-width:0;min-height:0;display:flex;flex-direction:column}
