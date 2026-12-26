@@ -1,3 +1,4 @@
+import {casualOptions,answerCasual} from '../core/link-casual';
 import {allows8} from '../core/free-eight';
 import {queued} from '../core/contact-queue';
 import { urgentHeld } from '../core/urgent-link';
@@ -235,7 +236,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
   const known = useRef(new Set<string>());
   const [, tick] = useState(0);
   for (const t of threads) {
-    if (t.read || known.current.has(t.id)) continue;
+    if (t.vars.casual || t.read || known.current.has(t.id)) continue;
     known.current.add(t.id);
     const own = t.tpl===LINK_THREAD||t.tpl===LEGACY_LINK||t.id===pollId||t.id===ticketId; // useLinkLines가 따로 한 줄씩 보여 줌
     const hide = t.lines.length - 1 - t.lines.map(l => l.from).lastIndexOf('manager');
@@ -467,6 +468,14 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
     for (const inc of incs) for (const o of incidentDef(inc.id)!.options) choices.push({ key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => { play('send'); choose(inc, o.id); } });
     if (waiting&&!incs.length) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
   }
+  if (!choices.length && !seq.more && !inTicket && !talk && !typing && !waiting && !plan && !incs.length && !personal && !asked) {
+    for (const o of casualOptions(s,room) ?? []) {
+      choices.push({key:'casual:'+o.thread+o.index,label:o.label,run:()=>{
+        play('send');
+        run(x=>{answerCasual(x,o.thread,o.index);});
+      }});
+    }
+  }
   const pick = (c: Choice) => c.run(); // 누르면 바로 보냄(DEC-198). 누르고 손을 떼야 눌린 것으로 침
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
   const [firstOpen, setFirstOpen] = useState(false); // ＋로 여는 먼저 연락하기(방 오른쪽 자리, DEC-244)
@@ -586,6 +595,9 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
+      {choices[0]?.key.startsWith('casual:') && <Answers note="답장하지 않아도 돼요">
+        {choices.map(c=><ChipBtn key={c.key} c={c} pick={pick}/>)}
+      </Answers>}
       {!seq.more&&(personal||asked||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':asked?undefined:'태건의 질문 · 다음 주 촬영 전까지 답장'}>
         {choices.map(c=><ChipBtn key={c.key} c={c} pick={pick}/>)}
       </Answers>}

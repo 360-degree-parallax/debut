@@ -1,3 +1,4 @@
+import {pulseCasual} from './link-casual';
 import { dailyChoices, dailyKey, dailyText, dailyReplies, beginDaily, finishDaily } from './link-daily';
 import {queued,syncContacts} from './contact-queue';
 import {advance,branches,freeLink,memoryTick} from './link-memory';
@@ -1458,6 +1459,7 @@ export function chatPulse(st: GameState, R: Rules): void {
   lkSync(st, R);
   if (st.phase === 'morning' || st.phase === 'night') pulseLinkLife(st,R,st.phase);
   syncContacts(st);
+  if (linkOpen(st,R) && !pendingInvite(st)) pulseCasual(st);
 }
 
 /** 칸(업무)이 끝났을 때: 칸 결과 계기로 뽑기 한 번 + 미룬 통화 정리. */

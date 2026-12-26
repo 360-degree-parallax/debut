@@ -1,0 +1,103 @@
+import bank from '../../data/link-casual.json';
+import type {GameState} from './model';
+import type {ChatThread} from './chat-model';
+import {workToday,partOf} from './link-scenes';
+import {hashStr} from './rng';
+
+type Row = {
+  id:string; room:string; lines:string[][];
+  options?:string[][]; tasks?:string[]; after?:string; days?:number;
+  aside?:string; close?:boolean;
+};
+const rows:Row[]=bank;
+const lookup=new Map(rows.map(r=>[r.id,r]));
+const cast=['T01','T02','T03','T20'];
+const prefix='casual:';
+const minute=(s:GameState)=>s.day*1440+s.minute;
+const last=(t:ChatThread)=>t.lines.at(-1)?.at??t.at;
+const busy=(s:GameState,room:string)=>s.chat!.closed[room]!==undefined||
+  s.chat!.threads.some(t=>t.room===room&&t.status==='wait')||
+  s.inbox.some(m=>(room==='group'?m.channel==='group':m.channel==='dm'&&m.from===room)&&
+    m.incident&&s.incidents.some(i=>i.uid===m.incident&&i.status==='open'));
+
+function ready(s:GameState){
+  const call=s.chat?.call;
+  return !!s.chat&&s.firstWeek08?.free&&s.day>=2&&s.day<56&&!s.pendingScene&&
+    call?.status!=='ring'&&call?.status!=='live'&&cast.every(id=>s.members.some(m=>m.id===id));
+}
+
+// A reply is a courtesy, never a 'wait' ticket. A newer conversation supersedes it.
+export function casualOptions(s:GameState,room:string){
+  if(!ready(s)||busy(s,room))return;
+  const ch=s.chat!,now=minute(s);
+  const t=ch.threads.filter(x=>x.room===room&&x.vars.casual).at(-1);
+  if(!t||t.chosen.length||t.at>now||Math.floor(t.at/1440)!==s.day)return;
+  if(ch.threads.some(x=>x!==t&&x.room===room&&last(x)>=t.at)||
+     s.inbox.some(m=>m.channel==='dm'&&m.from===room&&m.day*1440+m.minute>=t.at))return;
+  const options=lookup.get(t.vars.casual!)?.options;
+  return options?.map(([label],index)=>({thread:t.id,index,label:label!}));
+}
+
+export function answerCasual(s:GameState,id:string,index:number){
+  const t=s.chat?.threads.find(x=>x.id===id);
+  if(!t||casualOptions(s,t.room)?.[index]?.thread!==id)return false;
+  const [text,reply]=lookup.get(t.vars.casual!)!.options![index]!;
+  const at=minute(s);
+  t.lines.push({from:'manager',at,text:text!},{from:t.room,at,text:reply!});
+  t.chosen.push(String(index));
+  t.read=true;
+  return true;
+}
+
+// Each window can deliver once. No progression RNG, quota, action ticket or message sequence is consumed.
+export function pulseCasual(s:GameState){
+  if(!ready(s)||!['morning','running','night'].includes(s.phase))return;
+  const ch=s.chat!,day=s.day,start=day*1440,now=minute(s);
+  const today=ch.threads.filter(t=>t.vars.casual&&t.at>=start);
+  const jobs=workToday(s);
+  const windows=['group','personal','activity','aside','extra','evening'] as const;
+  const hours=[8,10,13,15,17,19];
+  for(const [i,slot] of windows.entries()){
+    const key=prefix+day+':'+slot;
+    const at=start+hours[i]!*60+hashStr(s.group.name+key)%30;
+    if(today.some(t=>t.id===key)||now<at&&s.phase!=='night')continue;
+    const group=slot==='group'||slot==='extra';
+    // 54 mornings + 26 extra groups. Keep the last group for DAY 56.
+    if(slot==='extra'&&(day%2!==0||day>=54))continue;
+    const blocked=new Set(['group',...cast].filter(room=>busy(s,room)));
+    const seen=(room:string)=>today.filter(t=>t.room===room).length;
+    const recent=(room:string)=>ch.used[prefix+'last:'+room]??-1;
+    const candidates=rows.filter(r=>{
+      if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||
+         r.lines.some(([who])=>ch.closed[who!]!==undefined))return false;
+      if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<48)return false;
+      if(r.room!=='group'&&seen(r.room)>=2)return false;
+      if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));
+      if(r.aside)return slot==='aside'&&today.some(t=>t.vars.casual===r.aside&&t.at+15<=now);
+      if(r.after)return slot==='evening'&&
+        !(r.after.endsWith('-08')&&ch.threads.some(t=>t.vars.daily===r.room+'-09'))&&
+        ch.threads.some(t=>t.room===r.room&&
+        (t.vars.daily===r.after?t.chosen.includes('daily-0'):t.vars.casual===r.after&&t.chosen.includes('0'))&&
+        day-Math.floor(last(t)/1440)>=(r.days??2));
+      if(group)return r.room==='group';
+      return r.room!=='group'&&(slot==='personal'||slot==='evening'&&day%8===0);
+    });
+    // Reserve the evening for promises. Prefer a member who has been quiet.
+    const rank=(r:Row)=>(r.after?0:100)+recent(r.room);
+    candidates.sort((a,b)=>rank(a)-rank(b)||hashStr(key+a.id+s.group.name)-hashStr(key+b.id+s.group.name));
+    const row=candidates[0];
+    if(!row)continue;
+    const room=row.room;
+    const time=Math.max(Math.min(now,at),...today.map(t=>t.at+15),
+      ...ch.threads.filter(t=>t.room===room&&last(t)<=now).map(t=>last(t)+1));
+    if(time>now)continue;
+    const lines=row.lines.map(([from,text])=>({from:from!,text:text!,at:time}));
+    const t:ChatThread={id:key,tpl:prefix+row.id,room,kind:room==='group'?'group':'member',
+      members:[...new Set(lines.map(l=>l.from))],lines,at:time,turn:-1,status:'read',read:false,
+      chosen:[],vars:{casual:row.id}};
+    ch.threads.push(t);
+    today.push(t);
+    ch.used[prefix+row.id]=day;
+    ch.used[prefix+'last:'+room]=day;
+  }
+}
