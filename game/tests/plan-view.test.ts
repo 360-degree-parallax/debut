@@ -1,4 +1,4 @@
-// DEC-238 「일정과 보고」 값 · 주말 약속(LINK 대화에서 답함).
+// DEC-382 「일정과 보고」 값 · 주말 약속(LINK 대화에서 답함).
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {CORE_SKILLS,type GameState} from '../src/core/model';
@@ -7,10 +7,12 @@ import {draft} from '../src/core/studio';
 import {saveEdit} from '../src/core/week-plan';
 import {points} from '../src/core/points';
 import {todayGoal} from '../src/core/today';
-import {groupDots,planView} from '../src/core/plan-view';
+import {goalProgress,planView} from '../src/core/plan-view';
+import {GOALS} from '../src/core/notebook';
+import ART from '../data/goal-art.json';
 import {scoreOf} from '../src/core/team-record';
 import {answerWeekend,inviteConflict,weekendInvite} from '../src/core/weekend';
-import {labelled} from '../src/ui/record/Plan';
+import {goalArt,monthGain} from '../src/ui/record/Plan';
 import TALK from '../data/invite-talk.json';
 
 function setup(day=4,seed=3){
@@ -24,60 +26,82 @@ const skills=(s:GameState,score:number)=>{for(const m of s.members)for(const k o
 const C=R.opening.checkpoints;
 const record=(s:GameState,step:number,day:number,pass:boolean,debut=false)=>{(s.opening!.evals??=[]).push({step,name:C[step]!.name,day,pass,avg:1,target:C[step]!.target,debut,extension:null,seen:true,...(debut?{stage:{value:8,target:18,pass:false}}:{})} as never)};
 
-describe('일정과 보고: 포스터와 선',()=>{
-  it('1주차: 통과선 = 첫 월말 기준, 평균은 HOME 목표와 같은 값, 길은 84일 · 마디 셋',()=>{
+const debutedAt=(day:number)=>{const s=setup(day);s.company.debutDay=84;s.checkpoint.done=true;s.group.popularity=23;s.group.fandom=13;return s};
+
+describe('일정과 보고: 다음 목표와 지표',()=>{
+  it('데뷔 전: 다음 평가가 목표, 통과선과 HOME과 같은 평균, 그다음은 다음 평가',()=>{
     const s=setup();skills(s,2000);
     const v=planView(s,R);
     expect(v.mode).toBe('pre');
     expect(v.line).toBe(points(C[0]!.target,R));
-    expect(v.scale).toBe(v.line);
-    expect(v.avg).toBe(points(todayGoal(s,R).avg!,R));
+    expect(v.next).toEqual({kind:'eval',name:C[0]!.name,progress:{value:points(todayGoal(s,R).avg!,R),target:v.line}});
+    expect(v.after).toBe(C[1]!.name);
     expect(v.members.map(m=>m.score)).toEqual(s.members.map(m=>scoreOf(s,m.id,R)));
-    expect([v.start,v.length]).toEqual([0,84]);
-    expect(v.nodes.map(n=>n.day)).toEqual(C.map(c=>c.day));
-    expect(v.nodes.every(n=>!n.done&&!n.report)).toBe(true);
     expect(v.debutLeft).toBe(C[2]!.day-4);
+    expect(v.done).toEqual([]);
+    expect(v.report).toBeNull();
+    // 달 첫 기준이 아직 없는 첫 화면(오른 만큼 없음)
+    s.opening!.baseline=undefined;
+    expect(v.members.map(m=>monthGain(s,m.id))).toEqual(s.members.map(()=>null));
   });
-  it('지난 평가: 통과와 미달이 남고, 보고가 없으면 누를 것이 없음',()=>{
-    const s=setup(31);record(s,0,27,false);s.opening!.step=1;s.checkpoint={day:C[1]!.day,name:C[1]!.name,done:false,result:null};
+  it('데뷔 평가가 다음이면 인기 이름이 이어지고 데뷔까지 남은 날은 없음',()=>{
+    const s=setup(60);s.opening!.step=2;s.checkpoint={day:C[2]!.day,name:C[2]!.name,done:false,result:null};
     const v=planView(s,R);
-    expect(v.nodes[0]).toMatchObject({done:true,pass:false,report:null});
-    expect(v.nodes[1]).toMatchObject({done:false,next:true});
-    expect(v.line).toBe(points(C[1]!.target,R));
-  });
-  it('연장: 길 끝이 늘고 지난 데뷔 평가는 마디로 남음, 인기 기준이 0이면 별 없음',()=>{
-    const s=setup(90);record(s,0,27,true);record(s,1,55,true);record(s,2,83,false,true);
-    s.opening!.step=2;s.opening!.extensions=1;s.checkpoint={day:111,name:'데뷔 평가(연장 1)',done:false,result:null};
-    let v=planView(s,R);
-    expect(v.length).toBe(112);
-    expect(v.nodes.filter(n=>n.type==='debut').map(n=>[n.day,n.done])).toEqual([[83,true],[111,false]]);
+    expect(v.linked).toBe('popularity');
     expect(v.debutLeft).toBeNull();
-    s.opening!.extensions=5;s.checkpoint.day=223;s.day=200;
-    v=planView(s,R);
-    expect(v.length).toBe(224);
-    expect(v.pop===null||v.pop.target>0).toBe(true);
   });
-  it('데뷔 뒤: 통과선 없이 본업 최고 눈금, 길은 이번 달 28일',()=>{
-    const s=setup(95);s.company.debutDay=84;s.checkpoint.done=true;skills(s,5600);
+  it('데뷔 뒤: 아직 못 이룬 첫 목표. 첫 사건 해결은 그다음에만, 되고 안 되는 목표는 막대 없음',()=>{
+    const s=debutedAt(95);
     const v=planView(s,R);
     expect(v.mode).toBe('post');
     expect(v.line).toBeNull();
-    expect(v.scale).toBe(points(100,R));
-    expect([v.start,v.length]).toEqual([84,R.idol.monthDays]);
+    expect(v.next).toEqual({kind:'goal',id:'music_show',name:'첫 음방 출연',progress:null});
+    expect(v.after).toBe('첫 사건 해결');
+    expect(v.done.map(g=>g.id)).toEqual(['debut']);
     expect(v.monthLeft).toBe(84+R.idol.monthDays-1-95);
-    expect(v.nodes.map(n=>n.type)).toEqual(['start','end']);
   });
-  it('가까운 점은 묶고 개수가 남음',()=>{
-    const g=groupDots([10,12,60,11,200],x=>x,20);
-    expect(g.map(x=>x.items.length)).toEqual([3,1,1]);
-    expect(g[0]!.x).toBeCloseTo(11);
+  it('셀 수 있는 목표는 지금 값과 문턱(rules)을 냄',()=>{
+    const s=debutedAt(120);
+    s.goals={debut:84,first_incident:90,music_show:91};
+    const v=planView(s,R);
+    expect(v.next).toEqual({kind:'goal',id:'fans_1',name:'팬덤이 생김',progress:{value:13,target:R.company.goalNeeds.fans_1!.fandom}});
+    expect(v.linked).toBe('fandom');
+    expect(v.after).toBe('회사 첫 월 흑자');
+    expect(v.done.find(g=>g.id==='music_show')!.day).toBe(91);
+    expect(goalProgress(s,R,'first_plus')).toBeNull();
+    expect(goalProgress(s,R,'plus_3')).toEqual({value:0,target:3});
+    expect(goalProgress(s,R,'no_breakdown')).toEqual({value:36,target:R.company.goalNeeds.no_breakdown!.days});
+    expect(goalProgress(s,R,'tier_2')).toBeNull();
   });
-  it('겹치는 마디 이름은 덜어내고 다음 평가 이름은 남음',()=>{
-    const nodes=[0,1,2,3,4].map(i=>({key:'d'+i,day:i,type:'debut',ext:i,name:'데뷔 평가',next:i===4}));
-    const shown=labelled(nodes as never,n=>100+n.day*20);
-    expect(shown.has('d4')).toBe(true);
-    expect(shown.size).toBeLessThan(nodes.length);
-    expect(labelled(nodes.slice(0,3) as never,n=>100+n.day*200).size).toBe(3);
+  it('모두 이루면 done, 옛 목표 id는 무시',()=>{
+    const s=debutedAt(200);
+    s.goals=Object.fromEntries([...GOALS.map(g=>[g.id,100]),['trainees',0]]);
+    const v=planView(s,R);
+    expect(v.next).toEqual({kind:'done'});
+    expect(v.after).toBeNull();
+    expect(v.done).toHaveLength(GOALS.length);
+  });
+  it('지난 대표 보고를 고르고, 화면 값을 읽어도 상태는 그대로',()=>{
+    const s=debutedAt(120);
+    s.reports=[{month:4,day:111,recap:{popularity:17,fandom:9},ceo:{reply:'좋아요'}} as never];
+    const before=JSON.stringify(s);
+    const v=planView(s,R);
+    expect(v.report!.month).toBe(4);
+    s.members.forEach(m=>monthGain(s,m.id));
+    expect(JSON.stringify(s)).toBe(before);
+  });
+  it('이번 달 오른 점수는 멤버 화면의 월 성장 기준과 같은 단위',()=>{
+    const s=debutedAt(120);skills(s,6000);
+    s.growthMarks=[{day:111,members:Object.fromEntries(s.members.map(m=>[m.id,Object.fromEntries(CORE_SKILLS.map(k=>[k,m.skills[k]-500/R.studio.pointScale]))]))} as never];
+    expect(monthGain(s,s.members[0]!.id)).toBe(500);
+  });
+  it('모든 목표 그림은 실제로 있는 파일',async()=>{
+    const fs='node:fs'; // tsconfig에 node 형식이 없어 이름을 변수로
+    const {existsSync}=await import(/* @vite-ignore */ fs) as {existsSync:(p:string)=>boolean};
+    for(const k of [...GOALS.map(g=>g.id),'eval','done']){
+      expect(Object.keys(ART)).toContain(k);
+      expect(existsSync('public/'+goalArt(k).src)).toBe(true);
+    }
   });
 });
 

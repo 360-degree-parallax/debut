@@ -3,6 +3,7 @@
 // 값은 config/rules.json notebook.reportPick · reportScore · reportSpin(가안), 글은 data/month-report.json(Codex).
 // 엔진: 화면 · 브라우저 API 없음. 난수는 시드 해시(checkFuses와 같은 방식) → 다른 뽑기 순서를 바꾸지 않음.
 import dataJson from '../../data/month-report.json';
+import NB from '../../data/notebook.json';
 import type { Rules } from './config';
 import { applyEvent } from './events';
 import type { IdolChange } from './idol';
@@ -43,7 +44,8 @@ export function buildTopics(st: GameState, R: Rules, rep: MonthReport, L: Ledger
     const best = ranks.reduce((a, r) => (r.rank < a.rank ? r : a));
     found.push(mk('activity', best.win || best.nominee ? 'good' : best.rank > Math.ceil(best.teams / 2) ? 'bad' : 'flat'));
   }
-  if (st.goals && Object.values(st.goals).some((d) => d >= from)) found.push(mk('goal', 'good'));
+  // 지금 장부에 없는 옛 목표 id는 무시(DEC-382)
+  if (Object.entries(st.goals ?? {}).some(([id, d]) => d >= from && NB.goals.some((g) => g.id === id))) found.push(mk('goal', 'good'));
   if (changes.some((c) => JSON.stringify(c.before) !== JSON.stringify(c.after))) found.push(mk('growth', 'good'));
   // 늘 있는 것
   const always: TopicCand[] = [];
