@@ -72,14 +72,11 @@ async function verify(width,height){
     await back();
     await visible('.tm .nb-tabs');
     await game.locator('.tm .nb-tabs button',{hasText:'멤버'}).tap(); // HOME의 자원 칸으로 들어왔던 TEAM을 멤버 첫 화면으로
-    await tap('.t1-card.on'); // 고른 줄을 한 번 더 누르면 크게 보기
-    await visible('.t1-big');
-    await tap('.t1-name');
+    await visible('.tm2'); // TEAM을 누르면 바로 멤버 화면(DEC-373)
+    await tap('[data-team-profile]');
     await visible('.nb-detail');
     await back();
-    await visible('.t1-big');
-    await back();
-    await visible('.t1-cards');
+    await visible('.tm2');
     await visible('.tab-me');
     await back(); // TEAM 첫 화면에서 뒤로 가면 HOME, 그 뒤에는 남은 층이 없음
     await visible('.tab-today');

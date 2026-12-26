@@ -109,10 +109,4 @@
 /* 옛 화면의 등급 막대에도 같은 색(배치는 그 화면 차례에) */
 .grow-bar[data-grade] i{background:linear-gradient(90deg,var(--g-d),var(--g))!important}
 .nb-sk.nb-sk[data-grade] .nb-sk-f.nb-sk-f{background:linear-gradient(90deg,var(--g-d),var(--g))!important}
-/* 실력 창 막대: 등급 색, 오른 몫은 같은 색을 밝게 */
-.wrap.app .pane-me.t1 .t1-sheet .t1-bar[data-grade]{--k:var(--g)}
-.wrap.app .pane-me.t1 .t1-sheet .t1-bar[data-grade] u{background:var(--g-t);filter:brightness(1.25);box-shadow:none}
-.wrap.app .compare-growth.compare-growth progress[data-grade]{accent-color:var(--g);color:var(--g)}
-.wrap.app .compare-growth.compare-growth progress[data-grade]::-webkit-progress-value{background:linear-gradient(90deg,var(--g-d),var(--g))}
-.wrap.app .compare-growth.compare-growth progress[data-grade]::-moz-progress-bar{background:var(--g)}
 .wk-forecast.wk-forecast progress[data-grade]{accent-color:var(--g)}

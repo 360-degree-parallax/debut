@@ -1,4 +1,4 @@
-// DEC-369 연습실 라이브: 끝난 하루의 실제 결과만, 카드의 한두 사람만, 그 사람의 그림만 쓰는지. 게임의 값은 하나도 바꾸지 않는지.
+// DEC-374 연습실 라이브: 끝난 하루의 실제 결과만, 카드의 한두 사람만, 그 사람의 그림만 쓰는지. 게임의 값은 하나도 바꾸지 않는지.
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';

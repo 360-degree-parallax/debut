@@ -57,7 +57,7 @@ export function situationOf(s: GameState, chatOpen = true, want: MorningKind | n
     case 'report': case 'ledger': return 'report';
     case 'meeting': case 'offer': return 'meeting';
   }
-  if (livePlay(s)) return 'practice'; // DEC-369 연습실 라이브
+  if (livePlay(s)) return 'practice'; // DEC-374 연습실 라이브
   if (s.phase === 'running') {
     const task = s.running?.order.task ?? '';
     if (/^(song_rehearsal|act_showcase|act_live|act_prerec)/.test(task)) return 'stage';

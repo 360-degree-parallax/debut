@@ -189,7 +189,7 @@
 | ⬜ | `art/story/bday-T03.webp` | 남도하 | 파일 이름 |
 | ⬜ | `art/story/bday-T20.webp` | 안준희 | 파일 이름 |
 | ⬜ | `art/story/debut.webp` | 표승재 | 눈으로: 2026-12-25 새 그림(DEC-366) |
-| ⬜ | `art/story/delay.webp` | 남도하 | 눈으로: 2026-12-26 새 그림(DEC-369) |
+| ⬜ | `art/story/delay.webp` | 남도하 | 눈으로: 2026-12-26 새 그림(DEC-374) |
 | ⬜ | `art/story/dorm/H04-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H04-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H07-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -203,7 +203,7 @@
 | ⬜ | `art/story/dorm/H19-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/W16-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/W16-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/extend.webp` | 진태건 | 눈으로: 2026-12-26 새 그림(DEC-370) |
+| ⬜ | `art/story/extend.webp` | 진태건 | 눈으로: 2026-12-26 새 그림(DEC-375) |
 | ⬜ | `art/story/monthly-close-pass.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/monthly-great.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/monthly-pass.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -229,7 +229,7 @@
 | ⬜ | `art/story/w1-10.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w1-11.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w1-16.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/w10.webp` | 남도하 | 눈으로: 2026-12-26 새 그림(DEC-370) |
+| ⬜ | `art/story/w10.webp` | 남도하 | 눈으로: 2026-12-26 새 그림(DEC-375) |
 | ⬜ | `art/story/w104.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w108.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/w13.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -352,9 +352,9 @@
 | ⬜ | `art/pulse/personal/S39-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S45-1.webp` | 표승재 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/S46-1.webp` | 표승재 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/S47-1.webp` | 표승재 | 눈으로: 2026-12-26 새 그림(DEC-370) |
+| ⬜ | `art/pulse/personal/S47-1.webp` | 표승재 | 눈으로: 2026-12-26 새 그림(DEC-375) |
 | ⬜ | `art/pulse/personal/S50-1.webp` | 표승재 · 안준희 | data/personal-pulse.json |
-| ⬜ | `art/pulse/personal/S51-1.webp` | 진태건 | 눈으로: 2026-12-26 새 그림(DEC-370) |
+| ⬜ | `art/pulse/personal/S51-1.webp` | 진태건 | 눈으로: 2026-12-26 새 그림(DEC-375) |
 | ⬜ | `art/pulse/personal/S53-1.webp` | 표승재 · 남도하 | data/personal-pulse.json |
 | ⬜ | `art/pulse/personal/T01-1.webp` | 진태건 | src/ui/pulse/PersonalPulse.tsx 그림 설명 |
 | ⬜ | `art/pulse/personal/T04-1.webp` | 진태건 | src/ui/pulse/PersonalPulse.tsx 그림 설명 |

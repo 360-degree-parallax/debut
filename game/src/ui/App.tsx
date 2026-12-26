@@ -559,7 +559,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     // LINK 답장 마감 직전이라 시계가 선 경우(blocking이 아니라 아침 창 목록엔 없음): 사건 카드를 띄워야 답하고 하루가 이어짐. 없으면 시계만 멈춘 채 아무 안내가 없음
     : urgent && !urgent.blocking ? placeView(urgent)
     : lifeAct ?? fieldModal;
-  // DEC-369: 「하루 시작」 뒤 연습실 라이브. 끝난 하루를 보여 주는 동안 연락 · 장면 · 알림은 그 뒤에 뜬다
+  // DEC-374: 「하루 시작」 뒤 연습실 라이브. 끝난 하루를 보여 주는 동안 연락 · 장면 · 알림은 그 뒤에 뜬다
   const film = livePlay(s);
   if (film) return <div key={'live' + epoch} class="wrap app tab-today"><Offline save={save} /><PracticeLive s={s} parts={film} close={() => run(endLive)} /></div>;
   return (

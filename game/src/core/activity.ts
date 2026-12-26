@@ -726,7 +726,7 @@ function judgeAwards(st: GameState, a: ActivityState, R: Rules): AwardResult[] {
 /** 새 저장: NHF 데뷔 날(또는 그 뒤 처음 밤)에 데뷔 소식을 한 번만(같은 id가 있으면 다시 안 냄 — 이어하기 · 다시 부르기 안전). 옛 저장은 아무것도 안 함. */
 export function rivalDebutNews(st: GameState, R: Rules): boolean {
   const fx = fixedRival(st, R);
-  if (!fx || st.day < fx.debut || st.inbox.some((m) => m.id.endsWith(':act:nova'))) return false;
+  if (!fx || st.day < fx.debut || st.inbox.some((m) => m.id.endsWith(':act:nova')||m.id.startsWith('feed:news:rival_debut:'))) return false;
   news(st, ACT_DATA.lines.novaDebut!, 'nova');
   return true;
 }
@@ -746,7 +746,7 @@ function settleActivityNight(st: GameState, R: Rules, F: Fixture = TEST_FIXTURE)
   rivalDebutNews(st, R); // 새 저장: NHF가 우리 데뷔 전에 먼저 데뷔(DEC-117)
   const a = ensureActivity(st, R, F);
   if (!a) return;
-  if (st.day === a.nova.debut) news(st, ACT_DATA.lines.novaDebut!, 'nova');
+  if (st.day === a.nova.debut && !fixedRival(st,R)) news(st, ACT_DATA.lines.novaDebut!, 'nova');
   if (a.phase === 'live' && a.comeback !== null) {
     const off = st.day - a.comeback;
     if (off % 7 === 6 && !a.ranks.some((r) => r.cycle === a.cycle && r.week === Math.floor(off / 7) + 1)) runRanking(st, a, Math.floor(off / 7), R);

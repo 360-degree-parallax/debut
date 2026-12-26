@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>픽스된 그림 전부</title>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120c24);--ink:light-dark(#170f2e,#f5f2ff);--soft:light-dark(#5d5573,#b8afd3);--field:light-dark(#efeaf9,#231a3e);--on:light-dark(#170f2e,#f5f2ff);--onink:light-dark(#fff,#170f2e);--hit:#ff3d78}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;overflow-x:clip;padding-bottom:88px}
+header{padding:24px 16px 12px;max-width:1500px;margin:auto}h1{font-size:34px;line-height:1.1;margin:0 0 6px}header p{margin:0;color:var(--soft)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+nav div{display:flex;gap:6px;overflow-x:auto;padding:4px 16px;max-width:1500px;margin:auto}
+button{font:inherit;border:0;border-radius:22px;min-height:44px;padding:0 16px;background:var(--field);color:var(--ink);cursor:pointer;white-space:nowrap;flex:none}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);font-weight:600}
+button:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+main{max-width:1500px;margin:auto;padding:4px 16px}h2{font-size:22px;margin:26px 0 10px}h2 span{color:var(--soft);font-weight:400;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 10px}
+.g button{all:unset;cursor:pointer;display:block}.g button:focus-visible{outline:3px solid var(--hit)}
+.g img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 12%;display:block;background:var(--field);border-radius:6px}
+.g .m img{box-shadow:0 0 0 4px var(--hit)}
+.g span{display:block;font-size:14px;line-height:1.35;margin-top:5px;overflow-wrap:anywhere}.g b{color:var(--soft);font-weight:500;margin-right:5px}
+@media(max-width:600px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:30px}}
+footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--field);padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;z-index:3}
+dialog{border:0;padding:0;background:#0b0718;color:#f5f2ff;width:100vw;height:100dvh;max-width:none;max-height:none}
+dialog[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}dialog img{width:100%;height:100%;object-fit:contain}
+dialog p{margin:0;flex:1 1 200px}dialog>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}dialog button{background:#2d2250;color:#fff}
+#mk[aria-pressed=true]{background:var(--hit);color:#170f2e}
+</style></head><body>
+<header><h1>픽스된 그림 전부</h1><p id="sum">불러오는 중</p></header>
+<nav aria-label="골라 보기"><div id="who"></div><div id="kind"></div></nav><main id="out"></main>
+<footer><span id="n">고칠 그림은 크게 연 뒤 표시하세요</span><button id="copy" hidden>목록 복사</button></footer>
+<dialog id="big" aria-label="크게 보기"><img id="pic" alt=""><div><p id="cap"></p><button id="mk" aria-pressed="false">고칠 그림</button><button id="pv">이전</button><button id="nx">다음</button><button id="cl">닫기</button></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),put=(im,x)=>{im.src='img/'+x.f+'.webp'},name=x=>(x.no?x.no+' ':'')+x.t;
+let L=[],V=[],w='전체',k='전체',at=0,M=new Set();try{M=new Set(JSON.parse(localStorage.getItem('fix-marks-1')||'[]'))}catch{}
+const save=()=>{try{localStorage.setItem('fix-marks-1',JSON.stringify([...M]))}catch{}};
+const chips=(id,a,cur,f)=>{$(id).replaceChildren(...a.map(t=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',t===cur);b.onclick=()=>f(t);return b}))};
+function foot(){$('n').textContent=M.size?'고칠 그림 '+M.size+'장':'고칠 그림은 크게 연 뒤 표시하세요';$('copy').hidden=!M.size;$('copy').textContent='목록 복사'}
+function draw(){
+ const P=['전체','승재','태건','도하','준희'],K=['전체',...new Set(L.map(x=>x.g))];
+ chips('who',P,w,t=>{w=t;draw()});chips('kind',K,k,t=>{k=t;draw()});
+ V=L.filter(x=>(w==='전체'||x.w.includes(w))&&(k==='전체'||x.g===k));$('sum').textContent='모두 '+L.length+'장 · 지금 '+V.length+'장 보는 중 · 색을 보정한 그림은 보정본';
+ const out=[];for(const g of new Set(V.map(x=>x.g))){const X=V.filter(x=>x.g===g),h=document.createElement('h2'),s=document.createElement('span'),d=document.createElement('div');h.textContent=g+' ';s.textContent=X.length+'장';h.append(s);d.className='g';
+  for(const x of X){const b=document.createElement('button'),i=new Image,c=document.createElement('span');b.className=M.has(name(x))?'m':'';i.decoding='async';i.loading='lazy';i.alt=x.t;put(i,x);if(x.no){const n=document.createElement('b');n.textContent=x.no;c.append(n)}c.append(x.t);b.append(i,c);b.onclick=()=>open(V.indexOf(x));d.append(b)}
+  out.push(h,d)}
+ if(!V.length){const p=document.createElement('p');p.textContent='여기에 맞는 그림이 없어요.';out.push(p)}
+ $('out').replaceChildren(...out);foot()}
+function open(i){at=(i+V.length)%V.length;const x=V[at];put($('pic'),x);$('pic').alt=x.t;$('cap').textContent=name(x)+'  ('+(at+1)+'/'+V.length+')';$('mk').setAttribute('aria-pressed',M.has(name(x)));if(!$('big').open)$('big').showModal()}
+$('pv').onclick=()=>open(at-1);$('nx').onclick=()=>open(at+1);$('cl').onclick=()=>$('big').close();$('big').addEventListener('close',draw);
+$('mk').onclick=()=>{const n=name(V[at]);M.has(n)?M.delete(n):M.add(n);save();$('mk').setAttribute('aria-pressed',M.has(n))};
+addEventListener('keydown',e=>{if($('big').open){if(e.key==='ArrowLeft')open(at-1);if(e.key==='ArrowRight')open(at+1)}});
+$('copy').onclick=()=>navigator.clipboard.writeText('[픽스된 그림 전부] 고칠 그림:\n'+[...M].join('\n')).then(()=>$('copy').textContent='복사했어요',()=>$('copy').textContent='복사하지 못했어요');
+fetch('list.json').then(r=>r.json()).then(j=>{L=j;draw()}).catch(()=>$('sum').textContent='그림 목록을 불러오지 못했어요. 새로고침해 주세요.');
+}</script></body></html>

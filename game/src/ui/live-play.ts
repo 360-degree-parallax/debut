@@ -1,4 +1,4 @@
-// 지금 보여 줄 「연습실 라이브」(DEC-369). 화면을 새로 고치면 사라지고 그날 밤으로 바로 간다 — 저장에는 아무것도 남기지 않는다.
+// 지금 보여 줄 「연습실 라이브」(DEC-374). 화면을 새로 고치면 사라지고 그날 밤으로 바로 간다 — 저장에는 아무것도 남기지 않는다.
 import type { GameState } from '../core/model';
 import { liveParts, type LivePart } from './practice-live';
 

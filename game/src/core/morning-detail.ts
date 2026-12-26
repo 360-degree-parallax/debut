@@ -167,7 +167,7 @@ export interface Visit{
   ids:string[];task:string;focus?:Focus;
   /** 넷이 한 방에 있어도 곁에서 본 사람(포토카드의 두 사람). 없으면 ids와 같음 */
   who?:string[];
-  /** 고른 포토카드의 연습 이름(진행 화면의 그림을 고름, DEC-369) */
+  /** 고른 포토카드의 연습 이름(진행 화면의 그림을 고름, DEC-374) */
   name?:string;
   /** chosen = 카드를 고름, plan = 월요일에 잡힌 일, usual = 갈 곳이 하나뿐인 연습 · 촬영 */
   source:'chosen'|'plan'|'usual';

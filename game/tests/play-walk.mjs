@@ -168,7 +168,7 @@ try {
     // 0b. 아침 포토카드(DEC-338): 날마다 한 번은 다른 카드로 바꿔 보고 「하루 시작」 · 금요일 사진(DEC-343)
     if (!swapped && await click(visible('[data-card][aria-checked=false]').last(), '아침: 갈 카드 바꾸기', { max: 60 })) return swapped = true;
     if (await click(visible('[data-morning-start]:not([disabled])'), '아침 「하루 시작」', { max: 30 })) { swapped = false; return true; }
-    if (await click(visible('[data-live-skip]'), '연습실 라이브 건너뛰기', { max: 30 })) return true; // DEC-369
+    if (await click(visible('[data-live-skip]'), '연습실 라이브 건너뛰기', { max: 30 })) return true; // DEC-374
     if (await click(visible('.fb-one, .fb-stay.is-answered'), '금요일 퇴근길 넘기기', { max: 80, wait: 450 })) return true;
     if (await click(visible('.fb-slide'), '금요일 불 끄기', { max: 20, wait: 600 })) return true;
     if (await click(visible('.fb-go, .fw1-go'), '금요일 「' + (await label(visible('.fb-go, .fw1-go'))) + '」', { max: 20 })) return true;

@@ -270,7 +270,7 @@ try{
    const open=morning.locator('[data-morning-start]');
    await reachable(morning.locator('[data-card],[data-morning-start]'),tag+' morning start');
    await open.click();
-   await page.locator('[data-live-skip]').or(started).first().waitFor(); // DEC-369: 연습실 라이브가 먼저 나오면 건너뜀
+   await page.locator('[data-live-skip]').or(started).first().waitFor(); // DEC-374: 연습실 라이브가 먼저 나오면 건너뜀
    if(await page.locator('[data-live-skip]').count())await page.locator('[data-live-skip]').click();
    await started.first().waitFor();
    assert.equal(await page.locator('.pf42').count(),0,tag+' no preflight in daily week');

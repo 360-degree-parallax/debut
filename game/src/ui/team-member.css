@@ -1,0 +1,71 @@
+/* DEC-373 TEAM 멤버 한 화면. 자리 · 크기는 시안 993×459(아래 48 = 탭바, 화면 안 = 993×411).
+   --u = 시안 1점, --ox · --oy = 남는 자리의 절반. 글은 12~14px 밑으로, 누르는 곳은 44px 밑으로 내려가지 않음. */
+.wrap.app.tab-me main.tabbed:has(.pane-me.t1[data-team=members]:is([data-view=root], [data-view=big])) { padding: 0; }
+.wrap.app.tab-me main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) { container: t1band / size; padding: 0; margin: 0; max-width: none; background: #120c24; }
+
+/* 머리 줄: ‹ TEAM · 주간표 · 갈래 탭 · 톱니 */
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand { position: absolute; z-index: 6; left: max(env(safe-area-inset-left), calc((100cqw - 993 * min(100cqw / 993, 100cqh / 411)) / 2 + 14px)); right: max(env(safe-area-inset-right), 14px); top: 8px; height: 44px; min-height: 44px; margin: 0; padding: 0; gap: 4px; pointer-events: none; }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand > * { pointer-events: auto; }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand small { display: none; }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .t1-back { width: 44px; min-width: 44px; margin: 0 -6px; font-size: 26px; }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .t1-title { font-size: max(17px, 21px); }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .team-week { margin: 0 0 0 8px; min-height: 44px; padding: 0 6px; font-size: 14px; }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .tm-gear { margin-left: auto; color: #d5c9ea; }
+.wrap.app main.tabbed .pane-me.t1.tm[data-team=members]:is([data-view=root], [data-view=big]) > .nb-tabs { position: absolute; z-index: 7; top: 8px; right: calc(max(env(safe-area-inset-right), 14px) + 52px); margin: 0; width: max-content; gap: max(14px, calc(22px * min(1, 100cqw / 993px))); }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .t1-frame { position: absolute; inset: 0; }
+
+.tm2 { position: absolute; inset: 0; overflow: hidden; container: tm2 / size; color: #fff; word-break: keep-all; background: #120c24; }
+.tm2 > * { --u: min(100cqw / 993, 100cqh / 411); --ox: calc((100cqw - 993 * var(--u)) / 2); --oy: max(0px, (100cqh - 411 * var(--u)) / 2); }
+.tm2-glow { position: absolute; inset: 0; background: radial-gradient(60% 90% at 72% 45%, color-mix(in srgb, var(--c) 24%, transparent), transparent 70%), radial-gradient(70% 90% at 24% 40%, #4a2a962e, transparent 70%); transition: background .35s; }
+
+/* 일러스트: 오른쪽에 두고 왼쪽으로 사라짐. 멤버마다 얼굴 자리 --x · --y로 맞춤(시안 1점) */
+.tm2-art { position: absolute; right: 0; top: 0; bottom: 0; width: calc(520 * var(--u)); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #00000014 8%, #00000047 18%, #0000009e 30%, #000 46%); mask-image: linear-gradient(90deg, transparent, #00000014 8%, #00000047 18%, #0000009e 30%, #000 46%); }
+.tm2-art img { position: absolute; display: block; width: calc(590 * var(--u)); height: auto; right: calc((var(--x, -34)) * var(--u)); top: calc(var(--oy) + (var(--y, -34)) * var(--u)); opacity: 0; transition: opacity .35s ease, translate .45s ease; translate: 14px 0; }
+.tm2-art img.on { opacity: 1; translate: 0 0; animation: tm2-in .4s ease both; }
+.tm2-art img.px { image-rendering: pixelated; }
+.tm2-art img[data-who=T01] { --x: -44; --y: -26; }
+.tm2-art img[data-who=T03] { --x: -40; --y: -20; }
+.tm2-art img[data-who=T20] { --x: -20; --y: -40; }
+.tm2-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#120c24e6, transparent calc(120 * var(--u))), linear-gradient(transparent calc(100% - 120 * var(--u)), #120c24); }
+
+.tm2-info { position: absolute; z-index: 2; left: max(env(safe-area-inset-left), calc(var(--ox) + 32 * var(--u))); top: calc(var(--oy) + max(52px, 60 * var(--u))); width: max(calc(452 * var(--u)), min(372px, 54cqw)); text-shadow: 0 1px 8px #000c; }
+.tm2-head { display: flex; align-items: center; min-height: 44px; margin: -3px 0 -1px; white-space: nowrap; }
+.wrap.app main.tabbed .pane-me.t1 .tm2-head h2 { margin: 0; color: #fff; font-size: max(23px, 31 * var(--u)); font-weight: 600; line-height: 1.15; }
+.wrap.app main.tabbed .pane-me.t1 button.tm2-link { flex: none; position: relative; min-width: 44px; height: 44px; margin: 0; padding: 0 5px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#8570c4, #8570c4) left 5px bottom 8px / calc(100% - 10px) 1px no-repeat; color: #d9cff0; font-size: 13px; font-weight: 500; text-shadow: 0 1px 8px #000; }
+.wrap.app main.tabbed .pane-me.t1 button.tm2-link.note { margin-left: 6px; background: none; color: #cdbfe8; }
+.tm2-acts { display: flex; gap: max(2px, 6 * var(--u)); margin-left: auto; }
+.tm2-link .wr-dot { position: absolute; right: 0; top: 10px; }
+
+.tm2-states { display: flex; gap: calc(18 * var(--u)); margin-top: 1px; font-size: max(13px, 15 * var(--u)); color: #cdbfe8; }
+.tm2-states b { margin-left: 6px; color: #fff; font-size: max(14px, 16.5 * var(--u)); font-weight: 600; }
+.tm2-states .low, .tm2-states .low b { color: #ffb3b3; }
+
+.tm2-skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: max(22px, 34 * var(--u)); row-gap: max(9px, 17 * var(--u)); margin: max(10px, 19 * var(--u)) 0 0; padding: 0; list-style: none; }
+.tm2-skills li { display: flex; flex-wrap: wrap; align-items: baseline; font-size: max(14px, 16.5 * var(--u)); font-weight: 500; line-height: 1.3; white-space: nowrap; }
+.tm2-skills em { margin-left: max(6px, 9 * var(--u)); color: var(--fl-mint); font-size: max(12px, 14 * var(--u)); font-style: normal; }
+.tm2-skills b { margin-left: auto; color: var(--g-t); font-size: max(17px, 21 * var(--u)); font-weight: 600; }
+.tm2-bar { flex: 0 0 100%; height: 4px; margin-top: max(3px, 6 * var(--u)); border-radius: 2px; background: #ffffff1f; overflow: hidden; }
+.tm2-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--g-d), var(--g)); transition: width .5s ease; animation: tm2-fill .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 40ms); }
+
+.tm2-rel { display: flex; gap: calc(26 * var(--u)); margin-top: max(9px, 14 * var(--u)); font-size: max(13px, 15 * var(--u)); color: #cdbfe8; }
+.tm2-rel b { margin-left: 7px; color: #fff; font-size: max(14px, 17 * var(--u)); font-weight: 600; }
+
+.tm2-faces { position: absolute; z-index: 3; right: max(env(safe-area-inset-right), calc(var(--ox) + 26 * var(--u))); bottom: max(6px, 13 * var(--u)); display: flex; gap: max(8px, 12 * var(--u)); }
+.wrap.app main.tabbed .pane-me.t1 .tm2-faces button { flex: none; width: max(44px, 46 * var(--u)); height: max(44px, 46 * var(--u)); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; transform: none; }
+.tm2-faces i { display: block; width: 100%; height: 100%; border-radius: 50%; background: 50% 12% / cover no-repeat; filter: brightness(.62); transition: filter .25s, box-shadow .25s; }
+.tm2-faces i.px { image-rendering: pixelated; }
+.tm2-faces [aria-pressed=true] i { filter: none; box-shadow: 0 0 0 2px #120c24, 0 0 0 4px var(--c); }
+
+.tm2-none { display: grid; place-items: center; background: radial-gradient(60% 80% at 70% 40%, #4a2a9640, transparent 70%), #120c24; }
+.tm2-none p { max-width: 32ch; margin: 0; padding: 0 24px; text-align: center; color: #cdbfe8; font-size: 15px; }
+
+/* 개발자 서랍(시험용): 왼쪽 실력 줄을 가리지 않게 머리 줄 빈 곳으로 */
+.wrap.app.tab-me:has(.pane-me.t1[data-team=members]) details.devdock[data-tools] { --dx: 34%; --dy: 2px; }
+
+@keyframes tm2-fill { from { width: 0; } }
+@keyframes tm2-in { from { opacity: 0; translate: 14px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tm2-glow, .tm2-art img, .tm2-faces i { transition: none; }
+  .tm2-art img, .tm2-art img.on { translate: 0 0; animation: none; }
+  .tm2-bar i { transition: none; animation: none; }
+}

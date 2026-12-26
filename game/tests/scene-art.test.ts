@@ -32,7 +32,7 @@ it('여러 명 장면의 큐는 새 멤버 그림으로 풀림', () => {
   expect((Still({ src: storyPath('w1-02') }) as { props: { src: string } }).props.src).toContain('art/stand/');
   // 새로 그린 장면(2026-12-24 · DEC-366)은 원래 경로의 새 그림
   expect(two).toBe('week2/video-2');
-  const late = evaluationCut(team, true, false, false)!; // 데뷔 연기: 한 사람 그림(DEC-369)
+  const late = evaluationCut(team, true, false, false)!; // 데뷔 연기: 한 사람 그림(DEC-374)
   expect(late).toBe('delay');
   for (const k of [two, late, 'debut', 'monthly-retry', 'extend', 'w10', 'w1-09', 'w88', 'dorm/H04-0', 'dorm/H19-0', 'dorm/W16-0', 'pair-01-02', 'pair-02-03']) expect(sceneArt(storyPath(k))).toBe(storyPath(k));
 });

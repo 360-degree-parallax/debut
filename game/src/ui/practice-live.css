@@ -1,4 +1,4 @@
-/* DEC-369 연습실 라이브(확정 시안 1, 993×459). 자리는 % , 크기는 --u(시안 1px). 가로 전용. 그림에는 덧칠하지 않고 글자가 놓이는 위아래 끝만 어둡게 */
+/* DEC-374 연습실 라이브(확정 시안 1, 993×459). 자리는 % , 크기는 --u(시안 1px). 가로 전용. 그림에는 덧칠하지 않고 글자가 놓이는 위아래 끝만 어둡게 */
 .plive{position:fixed;inset:0;z-index:40;overflow:hidden;container-type:size;background:#120c24;color:#fff;font-family:var(--px-ui-font);font-weight:var(--px-w-text);letter-spacing:var(--px-track);word-break:keep-all;text-align:left;user-select:none}
 .plive-safe{position:absolute;inset:0 max(env(safe-area-inset-right),var(--game-right,0px)) 0 0;container-type:size}
 .plive-safe>*{--u:min(calc(100cqw / 993),calc(100cqh / 459));--l:max(env(safe-area-inset-left),var(--game-left,0px),calc(22 * var(--u)))}

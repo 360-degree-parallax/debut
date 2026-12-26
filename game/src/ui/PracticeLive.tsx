@@ -1,4 +1,4 @@
-// DEC-369 「연습실 라이브」(확정 시안 1, 993×459): 왼쪽은 연습하는 한두 사람의 그림, 오른쪽은 그 사람들의 능력치와 아래에서 올라오는 기록.
+// DEC-374 「연습실 라이브」(확정 시안 1, 993×459): 왼쪽은 연습하는 한두 사람의 그림, 오른쪽은 그 사람들의 능력치와 아래에서 올라오는 기록.
 // 무엇을 보여 줄지는 practice-live.ts. 여기서는 시간을 흘려 순서대로 그리기만 한다.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';

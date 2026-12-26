@@ -1,4 +1,4 @@
-// DEC-369 연습실 라이브: 「하루 시작」 뒤 고른 카드의 한두 사람이 시작 → 진행 → 성공 · 실패로 나오고, 끝나거나 건너뛰면 그날 밤으로 가는지 가로 여섯 크기에서 확인.
+// DEC-374 연습실 라이브: 「하루 시작」 뒤 고른 카드의 한두 사람이 시작 → 진행 → 성공 · 실패로 나오고, 끝나거나 건너뛰면 그날 밤으로 가는지 가로 여섯 크기에서 확인.
 // 실행(game/에서): node tests/practice-live-ui.mjs   (LAYOUT_SHOTS=폴더 를 주면 화면을 남김. SIZE=720x406 이면 그 크기만)
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';

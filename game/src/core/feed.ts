@@ -1,3 +1,4 @@
+import {earlyPulse,earlyThreads,eligible,publicIntro} from './early-pulse';
 import {secondMonth} from './contact-flow';
 import {publicStories} from './contact-posts';
 import {nextFreePost,logKey} from './free-contacts';
@@ -229,6 +230,7 @@ function news(st: GameState, key: string, member: string | null, extra: Record<s
   if (!t) return;
   const id = `feed:news:${key}:d${st.day}`;
   if (st.inbox.some((m) => m.id === id)) return;
+  if(key==='rival_debut'&&st.opening?.flow==='fixed4'&&st.inbox.some(m=>m.id.endsWith(':act:nova')))return;
   st.inbox.push({ id, day: st.day, minute: st.minute, channel: 'news', from: 'system', to: 'manager', text: fill(t, vars(st, member, extra)), read: false });
 }
 
@@ -248,7 +250,17 @@ export function addSignal(st: GameState, R: Rules, kind: string, members: string
   const v = vars(st, members[0] ?? null, extra);
   const opts = D.buzz.filter((b) => b.on === kind);
   const tpl = opts.length ? hpick(opts, `${seedKey(st)}|${id}`) : null;
-  const title = tpl ? fill(tpl.title, v) : null;
+  let title = tpl ? fill(tpl.title, v) : null;
+  // 같은 제목으로 실제 사건을 덮지 않는다. 갱신되는 신호와 원글은 그대로 둔다.
+  if(kind==='found'&&earlyPulse(st))title=null;
+  if(tpl&&title&&earlyPulse(st)){
+    const log=fs.storyLog??={};
+    const topic='early-buzz:'+tpl.title;
+    const seen='early-title:'+title;
+    // 이름만 달라진 같은 글도 7일간 쉬고, 제목까지 같으면 무료 구간 내 재사용하지 않는다.
+    if(log[seen]||sDay-Number(log[topic])<7)title=null;
+    else {log[topic]=String(sDay);log[seen]=id}
+  }
   const sig: FeedSignal = { id, day: sDay, minute: sMin, kind, members: [...members], pulse, buzz: title, link: D.link[kind] && (members.length || !D.link[kind]!.includes('{이름')) ? fill(D.link[kind]!, v) : null, ...(src ? { src } : {}), ...(opt.subjects ? { subjects: opt.subjects } : {}) };
   fs.signals.push(sig);
   trim(fs.signals, R.feed.keep.signals);
@@ -279,6 +291,9 @@ const INCIDENT_SIGNAL: Record<string, string> = {
 export function feedOnTask(st: GameState, R: Rules, r: TaskResult): void {
   if (!feedOpen(st, R)) return;
   const g = r.roll.grade, id = r.def.id, who = r.order.members;
+  // 연습실 안의 일은 관객이 있는 공개 연습과 구별한다.
+  if(earlyPulse(st)&&(id.startsWith('rest')||
+    ['train_team4','train_joint','train_variety','rel_meal','rel_mediate','sched_rest','pr_monitor'].includes(id)))return;
   const extra = { 업무: r.def.name };
   const src: FeedSrc = { kind: 'task', id: r.event.id, label: r.def.name }; // 실제 근원(후속 기록 sourceEventId와 같은 id)
   if (id === 'sched_rest' || id.startsWith('rest')) { addSignal(st, R, 'rest', [], null, extra, src); return; }
@@ -304,6 +319,16 @@ function feedTeam(st: GameState, R: Rules, who: string[], extra: Record<string, 
   const fs = ensureFeed(st, R);
   const a = fs.fans.find((x) => x.stage === 'core' || x.stage === 'steady') ?? fs.fans[0];
   if (!a) return;
+  if(earlyPulse(st)){
+    const log=fs.storyLog??={};
+    if(log['early:open-class'])return;
+    const post=addPost(st,R,{at:abs(st),kind:'fan',author:a.id,photo:null,
+      text:'공개 연습 끝나고 나오면서 앞자리 분이랑 얘기하다가 버스 놓쳤어요. 혹시 여기 계시면 저 다음 거 탔어요!! 아까 자꾸 미안하다고 하셔서',
+      lines:['저예요ㅠㅠ 저도 집에 가는 길이에요','아까 보여주신 거 날짜가 언제라고 하셨죠? 메모해 둔다는 게'],
+      likes:likesFor(st,R,'fan',1.3),signal:sig.id,sigId:sig.id});
+    log['early:open-class']=post.id;
+    return;
+  }
   const v = vars(st, null, extra);
   addPost(st, R, {
     at: abs(st), kind: 'fan', author: a.id, photo: fill(D.team.photo, v), text: fill(D.team.post, v),
@@ -315,6 +340,8 @@ function feedTeam(st: GameState, R: Rules, who: string[], extra: Record<string, 
 /** 사건 답 뒤(game.ts onIncident). */
 export function feedOnIncident(st: GameState, R: Rules, incidentId: string, members: string[], uid?: string): void {
   if (!feedOpen(st, R)) return;
+  // 개인 연락, 단체방, 제안 메일은 팬이 읽을 수 없다.
+  if(earlyPulse(st)&&incidentDef(incidentId)?.channel!=='news')return;
   const kind = INCIDENT_SIGNAL[incidentId];
   if (kind) addSignal(st, R, kind, members.slice(0, 2), null, {}, uid ? { kind: 'incident', id: uid, label: incidentDef(incidentId)?.title ?? '' } : undefined);
 }
@@ -814,6 +841,34 @@ function fanNight(st: GameState, R: Rules, sigs: FeedSignal[]): string[] {
   return lines;
 }
 
+// 첫날의 빈 채널 복원과 매일 밤의 새 글은 같은 원고를 쓴다.
+function publishEarly(st:GameState,R:Rules,t:typeof earlyThreads[number],at:number){
+  const fs=ensureFeed(st,R);
+  const text=t.text.replaceAll('{그룹}',st.group.name);
+  let id:string;
+  if(t.tag){
+    const b=addBuzz(st,R,t.tag,text,null,at);
+    b.excerpt=[t.body,...t.lines];
+    id=b.id;
+  }else{
+    const a=publicName(st,t.author);
+    if(!a)return false;
+    const account=fs.fans.find(f=>f.id===a.id);
+    if(account?.stage==='quiet'||account?.stage==='away')return false;
+    if(fs.posts.some(p=>p.kind==='fan'&&identity(st,p)===a.id&&Math.floor(p.at/1440)===st.day))return false;
+    const post=addPost(st,R,{at,kind:'fan',author:a.id,byline:{name:a.nick,handle:a.handle},
+      text,photo:null,likes:likesFor(st,R,'fan',1),signal:null,lines:[...t.lines],
+      replyAt:t.lines.map((_,i)=>at+3+i*5)});
+    if(!t.lines.length)post.comments=0;
+    id=post.id;
+    if(account)account.lastDay=st.day;
+  }
+  const log=fs.storyLog??={};
+  log['early:'+t.key]=id;
+  log['early-topic:'+t.topic]=String(st.day);
+  return true;
+}
+
 /** 자유 편성 첫 주. 확정된 그룹의 소식만 채우며 활동 보상과 공식 글 횟수는 건드리지 않는다. */
 export function openingSocial(st: GameState, R: Rules) {
   if (!st.firstWeek08?.free || st.day >= 7 || !st.naming?.group || !st.group.name ||
@@ -821,6 +876,18 @@ export function openingSocial(st: GameState, R: Rules) {
   const fs = ensureFeed(st,R);
   fs.openingCovered = true;
   const at = abs(st);
+  if (!st.inbox.some(m=>m.channel==='news')) {
+    st.inbox.push({id:'opening:lineup',channel:'news',from:'system',to:'manager',
+      day:st.day,minute:st.minute,read:false,
+      text:`[${st.company.name}] ${st.members.length}인조 신인 그룹 ‘${st.group.name}’ 멤버 공개`});
+  }
+  const posts=!fs.posts.some(p=>p.at<=at&&!p.rx?.pending);
+  const board=!fs.buzz.some(b=>b.at<=at);
+  if(earlyPulse(st)){
+    if(!st.inbox.some(m=>m.id==='opening:lineup'))return;
+    for(const t of earlyThreads)if(t.day===0&&(t.tag?board:posts))publishEarly(st,R,t,at);
+    return;
+  }
   if (!fs.posts.some(p=>p.at<=at && !p.rx?.pending)) {
     for (const id of ['fan_light','fan_all']) {
       const text = fanDef(id)?.posts[0];
@@ -836,11 +903,7 @@ export function openingSocial(st: GameState, R: Rules) {
       if (tpl) addBuzz(st,R,tpl.tag,fill(title,v),null,at,title);
     }
   }
-  if (!st.inbox.some(m=>m.channel==='news')) {
-    st.inbox.push({id:'opening:lineup',channel:'news',from:'system',to:'manager',
-      day:st.day,minute:st.minute,read:false,
-      text:`[${st.company.name}] ${st.members.length}인조 신인 그룹 ‘${st.group.name}’ 멤버 공개`});
-  }
+
 }
 
 function fanPosts(st: GameState, R: Rules, n: number) {
@@ -915,13 +978,16 @@ export function feedNight(st: GameState, R: Rules): string[] {
   const todayPosts = fs.posts.filter((p) => Math.floor(p.at / 1440) === day).length;
   const want = Math.max(P.fan[0], Math.min(P.fan[1], P.fan[0] + Math.floor(st.group.fandom / 15) + (heat(st, R) >= 1.2 ? 1 : 0)));
   let count = Math.max(P.min - todayPosts, Math.min(want, P.max - todayPosts));
-  const featured=secondMonth(st)&&st.firstWeek08?.decision==='posted'
+  const intro=publicIntro(st,(day+1)*1440-1);
+  // 이전 저장은 게시 결정만 있고 원본 초안이 남지 않을 수 있다.
+  const featured=secondMonth(st)&&st.firstWeek08?.decision==='posted'&&
+    (intro||(!st.firstWeek08.draft&&!fs.posts.some(p=>p.material==='intro08')))
     ? publicStories.find(x=>day>=x.day&&day<=x.end&&!fs.storyLog?.[logKey(x.key)]) : undefined;
   const story = nextFreePost(st)??featured;
   if (story && count>0 && todayPosts<P.max) {
     const a=publicName(st,story.author);
     if (a && (featured || !fs.posts.some(p=>Math.floor(p.at/1440)===day && identity(st,p)===a.id))) {
-      const at=abs(st);
+      const at=Math.max(abs(st),featured?intro?.at??0:0);
       const post=addPost(st,R,{at,kind:'fan',author:a.id,byline:{name:a.nick,handle:a.handle},
         photo:null,text:story.text,lines:[...story.lines],replyAt:story.lines.map((_,i)=>at+(story.key==='banner'&&i>=18?38:0)),
         likes:likesFor(st,R,'fan',1),signal:null});
@@ -929,25 +995,35 @@ export function feedNight(st: GameState, R: Rules): string[] {
       count--;
     }
   }
-  fanPosts(st,R,count);
-  // BUZZ: 오늘 글이 핫게 수보다 적으면 평소 글로 채움
-  const todayBuzz = fs.buzz.filter((b) => Math.floor(b.at / 1440) === day).length;
-  // 공개 전인 소재의 후기는 평소 글로 미리 풀지 않는다.
-  const debuted = st.company.debutDay != null && st.company.debutDay <= day;
-  const teaser = fs.posts.some(p => p.kind === 'official' && p.photo === '콘셉트 티저 사진' && p.at <= abs(st));
-  const idle = D.buzz.filter(b => {
-    if (b.on !== 'idle') return false;
-    switch (threads[b.title]?.after) {
-      case 'evaluation': return debuted || !!st.opening?.evals?.length;
-      case 'teaser': return teaser;
-      case 'debut': return debuted;
-      default: return true;
+  if(earlyPulse(st)){
+    // 기존 사건과 장편 팬 글 우선. 매일 강제로 핫게를 채우지 않는다.
+    const at=Math.max(day*1440+1290,abs(st));
+    for(const t of earlyThreads){
+      if(!t.day||!eligible(st,t,at))continue;
+      if(t.tag?fs.buzz.some(b=>Math.floor(b.at/1440)===day):count<=0||story)continue;
+      if(publishEarly(st,R,t,at))break;
     }
-  });
-  for (let i = todayBuzz; i < R.feed.hot; i++) {
-    const tpl = idle[(hashStr(`${seedKey(st)}|idle|${day}`) + i) % idle.length]!;
-    const who = st.members.length ? hpick(st.members, `idle|${day}|${i}`).id : null;
-    addBuzz(st, R, tpl.tag, fill(tpl.title, vars(st, who)), null, day * 1440 + 1300 + i * 11, tpl.title);
+  }else{
+    fanPosts(st,R,count);
+    // BUZZ: 오늘 글이 핫게 수보다 적으면 평소 글로 채움
+    const todayBuzz = fs.buzz.filter((b) => Math.floor(b.at / 1440) === day).length;
+    // 공개 전인 소재의 후기는 평소 글로 미리 풀지 않는다.
+    const debuted = st.company.debutDay != null && st.company.debutDay <= day;
+    const teaser = fs.posts.some(p => p.kind === 'official' && p.photo === '콘셉트 티저 사진' && p.at <= abs(st));
+    const idle = D.buzz.filter(b => {
+      if (b.on !== 'idle') return false;
+      switch (threads[b.title]?.after) {
+        case 'evaluation': return debuted || !!st.opening?.evals?.length;
+        case 'teaser': return teaser;
+        case 'debut': return debuted;
+        default: return true;
+      }
+    });
+    for (let i = todayBuzz; i < R.feed.hot; i++) {
+      const tpl = idle[(hashStr(`${seedKey(st)}|idle|${day}`) + i) % idle.length]!;
+      const who = st.members.length ? hpick(st.members, `idle|${day}|${i}`).id : null;
+      addBuzz(st, R, tpl.tag, fill(tpl.title, vars(st, who)), null, day * 1440 + 1300 + i * 11, tpl.title);
+    }
   }
   // 내일 올 일: 멤버 글 초안 · 악플
   if (st.members.length && reviewOpen({...st,day:day+1},R)) {
