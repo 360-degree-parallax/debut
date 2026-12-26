@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-26 · Codex · codex/link-reply-hint · LINK 멤버 카드에 「답장 가능」 문구 1종을 추가했다. 일상 연락 224편과 선택지, 제작 수는 그대로다.
+
 2026-12-26 · Codex · codex/weekend-schedule-fix · HOME 확인창에 일정 추가 불가 안내와 닫기 문구를 추가했다. 기존 data/home-a.json을 사용한다. 원고 수와 이미지 수, 데이터 파일 수는 그대로다.
 
 2026-12-26 · Codex · PR #423 · game/data/link-casual.json 224편(단톡 80, 개인톡 60, 일정 40, 단톡 후속 24, 지난 답장 후속 20), 선택 답장 140갈래. 기존 오늘의 이야기 87편과 별도. game/data JSON 191개.

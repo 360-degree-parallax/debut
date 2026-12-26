@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Codex · codex/link-reply-hint · #423 후속 2차 검토 중. LINK 멤버 카드에서 오늘 답할 수 있는 일상 연락을 찾는다. [검수 경로](QA.md#link-reply-hint).
+
 2026-12-26 · Codex · codex/weekend-schedule-fix · #423 후속 1차 검토 중. HOME 일정 교체와 주말 진행을 점검했다. [QA 재현 경로](QA.md#weekend-schedule). 제작 수와 분모, 합계는 유지한다.
 
 2026-12-26 · Claude · `new-outfits` · 월~금 카드에 멤버 그림 7장, 1화 장면과 식사 카드 그림 교체([DEC-419](06-decisions/decision-log.md), 2026-12-26 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 나머지 일정과 멤버의 카드 그림, 실기기 확인.
