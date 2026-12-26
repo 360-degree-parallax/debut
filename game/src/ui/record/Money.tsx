@@ -46,7 +46,7 @@ function Bars({bars,pick}:{bars:Bar[];pick:(m:number)=>void}){
   </div>;
 }
 
-export function Money({s,back,growth,invest}:{s:GameState;back:()=>void;growth:()=>void;invest:()=>void}){
+export function Money({s,back,growth,concert,invest}:{s:GameState;back:()=>void;growth:()=>void;concert:()=>void;invest:()=>void}){
   const [pick,move]=useState<number|null>(null);
   const [days,show]=useState(false);
   const v=bankView(s,R,pick),{flow:f,goal,current,month}=v;
@@ -102,6 +102,7 @@ export function Money({s,back,growth,invest}:{s:GameState;back:()=>void;growth:(
       </p>}
       <div class="bf-tools">
         {v.invest&&<button type="button" class="bf-text" data-money-invest onClick={invest}>{M.invest}</button>}
+        {v.concert&&<button type="button" class="bf-text" data-money-concert onClick={concert}>{M.concert}</button>}
         <button type="button" class="bf-text" data-money-dated onClick={()=>show(true)}>{M.days}</button>
         <div class="bf-months">
           <button type="button" data-month-prev aria-label={M.prevMonth} disabled={month<=v.first} onClick={()=>move(month-1)}>‹</button>

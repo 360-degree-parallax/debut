@@ -5,6 +5,8 @@ import TEAM from '../../../data/team-ui.json';
 import ART from '../../../data/bank-art.json';
 import {facilityCount,type FacilityId} from '../../core/company-growth';
 import {cutOptions,ensureOps,FINANCE_IN,fixedPerMonth,nextTier} from '../../core/company';
+import {openTiers,ownedSongs} from '../../core/concert';
+import {showDates} from '../../core/shows';
 import {cashFlow} from '../../core/cash-flow';
 import {isDebuted} from '../../core/notebook';
 import {cashRows,type CashRow} from '../../core/ledger';
@@ -15,6 +17,8 @@ const M=TEXT.money;
 /** 만원 단위 글(1,080 · 12.5 · −50) */
 export const man=(v:number)=>(v<0?'−':'')+(Math.abs(v)/10000).toLocaleString('ko-KR',{maximumFractionDigits:1});
 
+/** 공연 준비로 갈 수 있을 때(열린 공연장이 있고 곡이 있을 때, 또는 준비 중) — DEC-240에서 남기기로 한 길 */
+export const canConcert=(s:GameState,R:Rules)=>!!s.concert?.plan||ownedSongs(s).length>0&&openTiers(s,R).some(t=>showDates(s,R,t).length>0);
 export const canInvite=(s:GameState)=>s.career?.rank==='chief'&&!s.ops?.invested&&!s.ops?.offer;
 /** 「외부 투자 유치 제안」: 제안을 띄움(답은 대표 장면에서) */
 export const invite=(x:GameState)=>{const ops=ensureOps(x);if(x.career?.rank==='chief'&&!ops.invested&&!ops.offer)ops.offer={kind:'invest'};};
@@ -192,6 +196,6 @@ export function bankView(s:GameState,R:Rules,pick:number|null){
     bars:bars(s,R,month),
     loan:ops?.loan??null,
     cuts:cutOptions(R).filter(c=>ops?.cuts?.[c.cat]!==undefined).map(c=>c.label),
-    invest:canInvite(s),
+    invest:canInvite(s),concert:canConcert(s,R),
   };
 }

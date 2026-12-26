@@ -8,7 +8,7 @@ import {serialize,deserialize,importSave,exportSave} from '../src/core/save';
 import {SAVE_VERSION,type GameState} from '../src/core/model';
 import {daySpent} from '../src/core/team-record';
 import {cashFlow} from '../src/core/cash-flow';
-import {bankView,bars,firstMonth,flowParts,flowShape,lines,man,monthFlow,netOf,nextGoal,runway} from '../src/ui/record/money-view';
+import {bankView,bars,canConcert,firstMonth,flowParts,flowShape,lines,man,monthFlow,netOf,nextGoal,runway} from '../src/ui/record/money-view';
 import {ensureOps,fixedPerMonth,nextTier,tierUpCheck,tierUpConditions} from '../src/core/company';
 import {buyFacility} from '../src/core/company-growth';
 import ART from '../data/bank-art.json';
@@ -266,5 +266,15 @@ describe('다음 체급 조건',()=>{
     expect(all.every(c=>c.ok)).toBe(true);
     s.company.tier=R.company.tiers.at(-1)!;
     expect(tierUpConditions(s,ops,done,R)).toEqual([]);
+  });
+});
+
+describe('공연 준비로 가는 길(DEC-240)',()=>{
+  it('첫날에는 없고, 준비 중인 공연이 있으면 통장에서 갈 수 있음',()=>{
+    const s=newTestGame();
+    expect(canConcert(s,R)).toBe(false);
+    s.concert={...s.concert,plan:{tier:1}} as never;
+    expect(canConcert(s,R)).toBe(true);
+    expect(TEXT.money.concert).toBeTruthy();
   });
 });

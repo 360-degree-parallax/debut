@@ -571,6 +571,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openMember:id=>{setRecord(undefined);openTeam('member',id)},
         openProfile:id=>{setRecord(undefined);openTeam('member',id)},
         openGrowth,
+        openConcert:()=>{const from=tab;setRecord(undefined);setReturn('concert',()=>{setTab(from);setRecord('money')});openConcertDesk()},
         invest:()=>{setRecord(undefined);run(invite)},
       }}/>}
       {chapter?.key==='preview' && <LastDay s={s} label={chapter.title} lines={chapter.lines} done={()=>finish()} />}
