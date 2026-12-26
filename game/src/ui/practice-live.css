@@ -36,12 +36,12 @@
 .plive-feed{position:absolute;left:calc(6 * var(--u));right:calc(20 * var(--u));top:calc(max(122px,138 * var(--u)));bottom:max(3%,var(--game-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask:linear-gradient(#0000,#000 44px)}
 .plive-row{flex:none;display:flex;align-items:flex-start;gap:calc(10 * var(--u));padding:calc(7 * var(--u)) 0;font-size:max(14px,calc(16 * var(--u)));line-height:1.42;animation:plive-in .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes plive-in{from{opacity:0;transform:translateY(14px)}}
-.plive-row .px-face{--px-face:max(30px,calc(32 * var(--u)));flex:none}
+.plive-row .sd-face{--sd:max(34px,calc(38 * var(--u)))!important}
 .plive-row p{flex:1;min-width:0}
 .plive-row.say b{display:block;font-size:max(13px,calc(14 * var(--u)));font-weight:var(--px-w-text);color:#b8a9d6;line-height:1.25}
 .plive-row.head{color:#d5c9ea}
 .plive-row.head time{margin-right:8px;color:#b8a9d6}
-.plive-row.end{align-items:center;margin:calc(3 * var(--u)) 0;padding:calc(6 * var(--u)) calc(8 * var(--u));background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,#120c24),#120c2400)}
+.plive-row.end{align-items:center;padding:calc(4 * var(--u)) 0}
 .plive-row.end p{line-height:1.25}
 .plive-row.end :is(p,.gain) b{font-weight:var(--px-w-strong)}
 .plive-row.end.bad p b{color:#ffb3b3}

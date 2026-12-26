@@ -17,7 +17,7 @@ import { bustsOf } from './day-arc-art';
 import { clockOf } from './day-arc-view';
 import { MemberScreen, standing, type Standing } from './member-art';
 import { People } from './People';
-import { PxFace } from './pixel';
+import { SdFace } from './pixel';
 import { cssUrl, portraitUrl } from './Face';
 import { FaceCrop } from './DayParts';
 import { takeArt } from './new-art';
@@ -95,27 +95,27 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const ratio = box ? box.w / box.h : 652 / 459;
 
   // 지금까지 나온 기록. 두 칸이면 앞 칸의 기록이 위로 밀려 올라간다
-  const rows: { key: string; at: number; body: ComponentChildren; cls: string; color?: string }[] = [];
+  const rows: { key: string; at: number; body: ComponentChildren; cls: string }[] = [];
   parts.forEach((p, i) => {
     const own = list.filter((b) => b.part === i), start = own[0]!.at, done = own.find((b) => b.done)!.at;
     rows.push({ key: i + 'head', at: start, cls: 'head', body: <p><time>{TEXT.half[p.half]}</time>{p.title}</p> });
     let when=start+300;
     p.notes.forEach((n,k)=>{
       rows.push({key:i+'note'+k,at:when,cls:n.id?'say':'tell',body:<>
-        {n.id&&<PxFace id={n.id}/>}<p>{n.id&&<b>{nameOf(n.id)}</b>}{n.text}</p></>});
+        {n.id&&<SdFace id={n.id} size={34}/>}<p>{n.id&&<b>{nameOf(n.id)}</b>}{n.text}</p></>});
       when+=lineMs(n.text);
     });
     p.result.forEach((r) => {
-      rows.push({ key: i + 'end' + r.id, at: done, cls: 'end' + (r.good ? '' : ' bad'), color: colorOf(r.id), body: <><PxFace id={r.id} /><p>{nameOf(r.id)} <b>{r.text}</b></p></> });
+      rows.push({ key: i + 'end' + r.id, at: done, cls: 'end' + (r.good ? '' : ' bad'), body: <><SdFace id={r.id} size={34} /><p>{nameOf(r.id)} <b>{r.text}</b></p></> });
     });
-    if (p.rel) rows.push({ key: i + 'rel', at: done + 700, cls: 'end', color: '#a673ff', body: <>{p.rel.who.map((id) => <PxFace key={id} id={id} />)}<p>{p.rel.label}</p><span class="gain"><b>+{p.rel.by}</b></span></> });
+    if (p.rel) rows.push({ key: i + 'rel', at: done + 700, cls: 'end', body: <>{p.rel.who.map((id) => <SdFace key={id} id={id} size={34} />)}<p>{p.rel.label}</p><span class="gain"><b>+{p.rel.by}</b></span></> });
   });
 
   const said = (list: Said, key: string) => list.map(({ who, text }, i) => <div key={key + i} class={'plive-row ' + (who === '' ? 'tell' : who === 'manager' ? 'me' : 'say')}>
-    {who && who !== 'manager' && <PxFace id={who} />}<p>{who && who !== 'manager' && <b>{nameOf(who)}</b>}{text}</p></div>);
+    {who && who !== 'manager' && <SdFace id={who} size={34} />}<p>{who && who !== 'manager' && <b>{nameOf(who)}</b>}{text}</p></div>);
   // 그 대목의 그림이 있으면 그 그림, 없으면 보던 연습 그림 그대로
   const cut = scene && storyPath('seen/' + scene.lines[Math.min(line, scene.lines.length) - 1]!.cut), cutSrc = cut && hasArt(cut) ? cut : undefined;
-  const row = (r: (typeof rows)[number]) => <div key={r.key} class={'plive-row ' + r.cls} style={r.color ? { '--c': r.color } as never : undefined}>{r.body}</div>;
+  const row = (r: (typeof rows)[number]) => <div key={r.key} class={'plive-row ' + r.cls}>{r.body}</div>;
 
   return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '')} data-live={part.half} data-seen-live={scene?.member} data-beat={at} aria-label={TEXT.title}>
     <div class="plive-safe">
