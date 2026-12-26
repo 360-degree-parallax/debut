@@ -1,4 +1,4 @@
-import {availableReplies} from './chat';
+import {availableReplies,casualTemplates} from './chat';
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 import {freeLink} from './link-memory';
@@ -68,7 +68,7 @@ export function syncContacts(s:GameState){
     busy.add(Math.floor(time/60));return q.slots[id]=time;
   }
   for(const t of ch.threads){
-    if(t.at<start||t.at>=start+1440||t.read||t.status!=='read'||t.heldForReply||!(t.kind==='junk'||t.kind==='member'&&!t.tpl.includes(':')))continue;
+    if(t.at<start||t.at>=start+1440||t.read||t.status!=='read'||t.heldForReply||!(t.kind==='junk'||t.kind==='member'&&casualTemplates.has(t.tpl)))continue;
     const shift=slot(key(t),t.at)-t.at;
     if(shift>0){t.at+=shift;for(const l of t.lines)l.at+=shift;}
   }

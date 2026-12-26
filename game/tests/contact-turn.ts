@@ -5,12 +5,12 @@ import {answerEve,eveView} from '../src/core/evening';
 import {sendReply} from '../src/core/post';
 import {F,R} from '../src/game';
 import type {GameState} from '../src/core/model';
-export function untilContact(s:GameState,id?:string){
+export function untilContact(s:GameState,id?:string,channel='link'){
   if(!id)return;
   syncContacts(s);
   for(let i=0;i<60;i++){
     const q=s.chat?.delivery;
-    if(!q?.active||!q.wait.includes('link:'+id))return;
+    if(!q?.active||!q.wait.includes(channel+':'+id))return;
     if(q.active.startsWith('post:')){
       if(!sendReply(s,R,q.active.slice(5),{kind:'hold'}).ok)return;
       continue;

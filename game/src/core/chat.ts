@@ -886,7 +886,7 @@ export const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.
 export const arrived = (st: GameState, t: { at: number; heldForReply?: true;id?:string }) => !queued(st,'link:'+t.id)&&!t.heldForReply && !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
   || (st.firstWeek08 && st.day===2 && t.at===st.day*1440+543 && st.chat?.threads.some(x=>x.id==='intro:d3.time-a'))===true);
 // 답을 요구하지 않는 생활 선톡만 뒤로 미룬다. 업무·사연·전화·다른 방에는 손대지 않는다.
-const casualTemplates = new Set(CHAT.templates.filter(t=>t.trig==='life'&&!t.turns?.length&&!t.heard).map(t=>t.id));
+export const casualTemplates = new Set(CHAT.templates.filter(t=>t.trig==='life'&&!t.turns?.length&&!t.heard).map(t=>t.id));
 export function paceCasualChat(st: GameState, fresh: readonly ChatThread[] = []): void {
   const ch=st.chat;
   if(!ch)return;

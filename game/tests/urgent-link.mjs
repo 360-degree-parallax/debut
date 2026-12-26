@@ -22,6 +22,7 @@ try {
     const {serialize,deserialize}=await import('/src/core/save.ts');
     const {draft,launch,pendingCheckIn,answerCheckIn}=await import('/src/core/studio.ts');
     const {assignBlock}=await import('/src/core/week-blocks.ts');
+    const {untilContact}=await import('/tests/contact-turn.ts');
     const {confirmWeek,saveEdit}=await import('/src/core/week-plan.ts');
     const {declineCall,chatPulse}=await import('/src/core/chat.ts');
     const {tutPick}=await import('/src/core/tutscene.ts');
@@ -74,6 +75,7 @@ try {
     s.incidents.forEach(i=>i.status='done');
     s.hand.cards=s.hand.cards.filter(c=>c.kind!=='urgent');
     card(s,'mental',['T02']);chatPulse(s,R);
+    untilContact(s,s.chat.threads.find(t=>t.vars.card==='t-mental')?.id);
     out.week2=serialize(s);
     // 닫힌 방의 급한 카드(DEC-235): 하루 화면의 「들어주기」 칩
     const q=deserialize(serialize(s));
@@ -99,6 +101,7 @@ try {
     f.hand.cards=f.hand.cards.filter(c=>c.kind!=='urgent');
     for(const t of f.chat.threads)if(t.status==='wait'){t.status='done';t.turn=-1}
     card(f,'guard',['T03']);f.hand.cards.at(-1).expires=f.day;chatPulse(f,R);
+    untilContact(f,f.chat.threads.find(t=>t.vars.card==='t-guard')?.id);
     out.friday=serialize(f);
     // 회사 일정이 있는 날(DEC-228, tests/home-day.mjs와 같은 만들기): 급한 톡 둘 + 제안
     const {ensureHand}=await import('/src/core/hand.ts');
@@ -119,6 +122,7 @@ try {
     }
     if(!out.company)throw Error('회사 일정 있는 날 없음');
     s.hand.cards.push({uid:'t-post',kind:'chance',task:'field_shoot',approach:'breaks',members:[],need:null,reason:'화보 촬영 스튜디오가 하루 비었다.',day:s.day,expires:s.day+2});
+    untilContact(s,'t-post','post');
     out.post=serialize(s);
     return out;
   });
