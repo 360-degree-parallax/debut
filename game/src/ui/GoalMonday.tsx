@@ -24,6 +24,8 @@ import {MemberScreen,faceFile,standing,type Standing} from './member-art';
 import {cssUrl,portraitUrl} from './Face';
 import {say} from './week-lights';
 import {useBack} from './navigation';
+import {useShellRequest} from './shell-nav';
+import {MorningWeek} from './MorningWeek';
 import {useBox} from './use-box';
 import {SIDE,byHeight,fadeMask,seats,stageOf,type Poster,type Rect,type Seat,type Stage} from './goal-monday-layout';
 import './goal-monday.css';
@@ -95,6 +97,9 @@ export function GoalMonday({s,run}:{s:GameState;run:Run}){
   const swap=(id:string)=>{setOrder(order.map((x,i)=>i===0?id:x===id?order[0]!:x));setError('')};
   const back=page==='week'?()=>{setPage('cards');setError('')}:undefined;
   useBack('today',back,2);
+  const [week,setWeek]=useState(false); // 전체 메뉴 「주간표」
+  useShellRequest(['weekly'],()=>setWeek(true));
+  useBack('today',week?()=>setWeek(false):undefined,3);
   const start=()=>{
     if(once.current)return;
     once.current=true;let e='';
@@ -106,6 +111,7 @@ export function GoalMonday({s,run}:{s:GameState;run:Run}){
   };
   const L=box&&stageOf(box.w,box.h);
   const props={s,L:L!,card,plan,next,now,facts,error};
+  if(week)return <MorningWeek s={s} run={run} back={()=>setWeek(false)}/>;
   return <MemberScreen.Provider value="home"><div ref={ref} class="gw" data-goals={cards.length} data-page={page}>
     {L&&<div class={'gw-stage'+(L.narrow?' is-narrow':'')} style={{width:L.w+'px',height:L.h+'px',transform:L.k===1?undefined:`scale(${L.k})`}}>
       {page==='cards'?<Cards {...props} order={order} cards={cards} others={others} swap={swap} go={()=>{setPage('week');setError('')}} cancel={m.editing?()=>run(x=>{if(x.studio?.mission)x.studio.mission.editing=false}):undefined}/>

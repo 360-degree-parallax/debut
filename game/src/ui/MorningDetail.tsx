@@ -21,14 +21,12 @@ import {bustsOf} from './day-arc-art';
 import {clockOf} from './day-arc-view';
 import {MenuButton} from './SunHome';
 import {SwapAll,SwapPage} from './MorningSwap';
-import {Studio} from './Studio';
-import {WeekReadOnly} from './WeekBlocks';
+import {MorningWeek} from './MorningWeek';
 import {useShellRequest} from './shell-nav';
 import {useBack} from './navigation';
 import {THEME_TEXT} from '../core/week-theme';
 import {Sheet} from './kit';
 import {Face,UI,given,say} from './week-lights';
-import {PickHead} from './DayParts';
 import {startMorning} from './week-run';
 import {useHomeChips} from './home-chips';
 import {useBox} from './use-box';
@@ -75,7 +73,7 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
     startMorning(run,picks,e=>{once.current=0;setError(e)});
   };
   const chips=useHomeChips(s,goRoom,run).slice(0,1);
-  if(week)return <WeekReadOnly.Provider value><div class="home-a df-week" data-home="a" data-morning-week><div class="hm-detail" data-home-detail><PickHead title="주간표" back="돌아가기" onBack={()=>setWeek(false)}/><div class="hm-detail-body"><Studio s={s} run={run}/></div></div></div></WeekReadOnly.Provider>;
+  if(week)return <MorningWeek s={s} run={run} back={()=>setWeek(false)}/>;
   if(all)return <SwapAll s={s} set={set} back={()=>setAll(false)}/>;
   const detailOf=(half:Half)=>list.find(h=>h.half===half)?.detail;
   // 「바꾸기」는 새 한 장(DEC-379). 종목 창은 그 위에 열리고 닫으면 그 장으로 돌아온다
