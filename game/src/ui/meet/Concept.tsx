@@ -1,10 +1,11 @@
 // 컴백 콘셉트 회의(DEC-218): ① 센터(노래 줄) → ② 콘셉트(시안 YA3x, 뜻이 갈리면 YB3x) → 제작 예산 + 품의 도장 → ③ 타이틀(사선) → ④ 결과 · 공개 일정.
 // 숨김 값(결재 확률 · 신임 · 대표 성향 · 맞음)은 쓰지 않음.
 import { useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { budgetView, type BudgetLevel } from '../../core/budget';
 import { BUDGET_TEXT } from '../../core/budget-state';
 import { conceptMeetingView, type ConceptMeetingView } from '../../core/concept';
-import { changed, fields, look, matches, sounds, summary, themes, visuals, type Album } from '../../core/album-board';
+import { approvedAlbum, changed, fields, look, sounds, summary, themes, visuals, type Album } from '../../core/album-board';
 import { conceptDef } from '../../core/team';
 import { checkTeaserPlan, setTeaserDay, type TeaserStep } from '../../core/teaser-plan';
 import type { GameState } from '../../core/model';
@@ -14,11 +15,12 @@ import { PxFace } from '../pixel';
 import { memberColor } from '../vn-logic';
 import { Half } from './Half';
 import { PartEditor } from '../ReleaseDesk';
+import { portraitUrl } from '../Face';
 import { Stamp, type StampKind } from '../Stamp';
 import { useAim, useTeaserScene } from '../AlbumScene';
 import { Lineup } from './Lineup';
 import { Posters } from './Poster';
-import { ROOM, Stage, W, art, low, px, top } from './Stage';
+import { ROOM, Stage, W, art } from './Stage';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Call = (f: (x: GameState) => string | null) => void;
@@ -70,8 +72,7 @@ function Cards({ s, v, call, err, clash, aim }: { s: GameState; v: ConceptMeetin
   const b = mt.board;
   const shown = v.cards.filter((c) => !(c.extra && v.extraClosed));
   const [picked, setPicked] = useState(() => (b && shown.some((c) => c.id === b.active) ? b.active : (shown.find((c) => c.recommended) ?? shown[0]!).id));
-  const [sheet, setSheet] = useState<'records' | 'edit' | null>(null);
-  const [menu, setMenu] = useState(false);
+  const [editing, setEditing] = useState(false);
   const card = shown.find((c) => c.id === picked) ?? shown[0]!;
   const id = card.id;
   const base = b?.originals[id];
@@ -87,6 +88,8 @@ function Cards({ s, v, call, err, clash, aim }: { s: GameState; v: ConceptMeetin
   const slotOf = (cid: string) => (cid === id ? 'c' : String(others.indexOf(cid)));
   const look_ = saved ? look(saved) : null;
   const shownLook = artOf[look_?.family ?? id] ?? artOf[id]!;
+  if (editing && b && base && saved) return <Editor key={id} base={base} saved={saved} close={() => setEditing(false)}
+    save={(a) => call((x) => { const e = act.team.editAlbum(x, id, a); if (!e) setEditing(false); return e; })} err={err} />;
   return (
     <Stage room label="콘셉트 회의" kind="concept" attrs={{ 'data-step': 'concept', 'data-card': id }} bg={`linear-gradient(0deg, #120c24 6%, #120c2400 62%), linear-gradient(#120c2447, #120c2447), ${shownLook.bg}`}>
       <i class="mr-dots" aria-hidden="true" />
@@ -121,19 +124,12 @@ function Cards({ s, v, call, err, clash, aim }: { s: GameState; v: ConceptMeetin
           <span class="cc-faces">{card.wantedIds.map((m) => <PxFace key={m} id={m} />)}</span>{W.want}
         </div>}
         <div class="cc-side">
-          <button type="button" class="m-chip cc-menu" data-menu aria-label={W.menu} aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" /></svg>
-          </button>
-          {menu && <button type="button" class="m-chip cc-log" data-records onClick={() => { setMenu(false); setSheet('records'); }}>{W.records}</button>}
-          {menu && aim.chip}
-          {b && <button type="button" class="m-chip" data-edit onClick={() => { setMenu(false); setSheet('edit'); }}>수정하기</button>}
+          {aim.chip}
+          {b && <button type="button" class="m-chip" data-edit onClick={() => setEditing(true)}>수정하기</button>}
           <button type="button" class="m-go" data-go disabled={locked} onClick={go}>{W.confirm}</button>
         </div>
       </div>
       {aim.sheet}
-      {sheet === 'records' && <Records s={s} v={v} card={card} close={() => setSheet(null)} />}
-      {sheet === 'edit' && b && base && saved && <Editor key={id} letter={String.fromCharCode(65 + i)} base={base} saved={saved} close={() => setSheet(null)}
-        save={(a) => call((x) => { const e = act.team.editAlbum(x, id, a); if (!e) setSheet(null); return e; })} err={err} />}
     </Stage>
   );
 }
@@ -142,63 +138,43 @@ const budgetLock = (s: GameState): string | null => {
   return view?.levels.find((l) => l.id === 'big')?.lockWhy ?? null;
 };
 
-/** 의상 · 음악 · 지난 앨범 비교 · 근거 · 단톡 · 회의 기록(옛 기획안 판의 글 그대로). */
-function Records({ s, v, card, close }: { s: GameState; v: ConceptMeetingView; card: ConceptMeetingView['cards'][number]; close: () => void }) {
-  const mt = s.team!.meeting!;
-  const b = mt.board;
-  const base = b?.originals[card.id];
-  const a = b?.drafts[card.id] ?? base;
-  const visual = a ? look(a) : null;
-  const field = a && base ? changed(a, base)[0] : undefined;
-  const previous = s.team?.plans.at(-1)?.album;
-  const rec = v.cards.findIndex((c) => c.recommended);
-  return (
-    <div class="dn-sheet" data-sheet="records">
-      <button type="button" class="m-chip dn-close" data-close onClick={close}>{W.close}</button>
-      <h3>회의 기록과 멤버 의견</h3>
-      {a && visual && <>
-        <p><b>{summary(a)}</b></p>
-        {card.id === b!.evidence && visual.family === card.id && <p>최근 PULSE 반응을 제안 근거로 첨부해요.</p>}
-        {field && <p>{labels[field]} 수정　{base![field]} → {a[field]}</p>}
-        <p>{a.theme !== visual.theme && field !== 'visual' ? a.theme + ' 테마로 장면 재구성 예정' : visual.scene}</p>
-        <p>착장　{visual.outfit}</p>
-        <p>사운드　{sounds[a.sound]}</p>
-        <p>확인　{matches(a) ? conceptDef(visual.family)!.risk : '음악과 동선이 잘 맞는지 편곡 회의에서 한 번 더 확인해야 해요.'}</p>
-        {previous && <p>전작 〈{previous.name}〉와 {previous.visual === a.visual ? '같은 이미지예요.' : '이미지가 달라요.'}</p>}
-        <p>{base!.visual} 원안 선호　{[card.ceo ? '대표' : '', ...card.wantedBy].filter(Boolean).join(' · ') || '아직 없음'}</p>
-        <p>다른 원안으로 결정되면 수정 내용은 적용되지 않아요.</p>
-      </>}
-      {rec >= 0 && <p>{v.cards[rec]!.name} · {v.recommendText}</p>}
-      {v.selfSongs.map((l, i) => <p key={'self' + i}>{l}</p>)}
-      {v.lines.map((l, i) => <p key={'l' + i}>{say(l)}</p>)}
-      {v.chat.map((l, i) => <p key={'c' + i}>{l.who && <b>{l.who}　</b>}{l.text}</p>)}
-      <p>마지막은 대표가 정한다.</p>
-    </div>
-  );
+// ── 앨범 재킷(DEC-384): 고치기와 결과가 같이 씀 ─────────
+type Visual = (typeof visuals)[number];
+/** 이미지마다 재킷에 넣을 그림(data/meeting-room.json) */
+const JACKET = ROOM.art.jacket as Record<string, { src: string; pos: string }>;
+/** 그 이미지의 색이 재킷 뒤로 번짐 */
+const glow = (v: Visual) => `radial-gradient(circle at 24% 46%, color-mix(in srgb, #${v.tint} 76%, #2a1d63), color-mix(in srgb, #${v.tint} 26%, #3a2474) 48%, #1a1036 84%)`;
+function Jacket({ v, children }: { v: Visual; children: ComponentChildren }) {
+  const j = JACKET[v.visual]!;
+  return <div class="jk-art" data-jacket={v.visual} style={{ backgroundImage: art(j.src), backgroundPosition: j.pos }}>{children}</div>;
 }
 
-function Editor({ letter, base, saved, save, close, err }: { letter: string; base: Album; saved: Album; save: (a: Album) => void; close: () => void; err: string | null }) {
+/** 테마 · 이미지 · 음악 한 줄씩. 지금 것을 맨 앞에 크게, 셋 중 하나를 바꿨으면 다른 줄은 잠김(editAlbum 규칙). */
+function Editor({ base, saved, save, close, err }: { base: Album; saved: Album; save: (a: Album) => void; close: () => void; err: string | null }) {
   const [edit, set] = useState<Album>({ ...saved });
   const field = changed(edit, base)[0];
+  const v = look(edit);
   return (
-    <div class="dn-sheet" data-sheet="edit">
-      <div class="ab-editor">
-        <h3>{letter}안 수정</h3>
-        <p>원안　{summary(base)}</p>
-        <label>앨범명<input value={edit.name} onInput={(e) => set({ ...edit, name: e.currentTarget.value })} /></label>
-        <p>앨범명은 24자까지, 아래 세 항목은 하나만 바꿀 수 있어요.</p>
-        {fields.map((k) => <label key={k}>{labels[k]}
-          <select disabled={!!field && field !== k} value={edit[k]} onChange={(e) => set({ ...edit, [k]: e.currentTarget.value })}>
-            {choices[k].map((o) => <option key={o} value={o}>{o}</option>)}
-          </select></label>)}
-        {err && <p role="alert">{err}</p>}
-        <div class="rd-row">
-          <button type="button" data-reset onClick={() => set({ ...base })}>원안 불러오기</button>
-          <button type="button" data-cancel onClick={close}>취소</button>
-          <button type="button" data-save onClick={() => save(edit)}>수정 저장</button>
+    <Stage room="fixed" label="콘셉트 회의" kind="jacket" attrs={{ 'data-step': 'edit' }} bg={glow(v)}>
+      <Jacket v={v}><input class="jk-name" aria-label="앨범명" maxLength={24} value={edit.name} onInput={(e) => set({ ...edit, name: e.currentTarget.value })} /></Jacket>
+      <div class="jk-side">
+        <h2 class="jk-title">{conceptDef(v.family)!.name}</h2>
+        <p class="jk-sub">{W.oneOfThree}</p>
+        {fields.map((k) => <div key={k} class="jk-field" data-field={k}>
+          <b>{labels[k]}</b>
+          <div class="jk-opts" role="group" aria-label={labels[k]} onWheel={(e) => { e.currentTarget.scrollLeft += e.deltaY; }}>
+            {[edit[k], ...choices[k].filter((o) => o !== edit[k])].map((o) => <button type="button" key={o} data-value={o} aria-pressed={o === edit[k]}
+              disabled={!!field && field !== k && o !== edit[k]} onClick={(e) => { e.currentTarget.parentElement!.scrollLeft = 0; set({ ...edit, [k]: o }); }}>{o}</button>)}
+          </div>
+        </div>)}
+        {err && <p class="cc-risk" role="alert">{err}</p>}
+        <div class="jk-foot">
+          <button type="button" class="m-chip" data-cancel onClick={close}>{W.back}</button>
+          {(field || edit.name !== base.name) && <button type="button" class="m-chip" data-reset onClick={() => set({ ...base })}>원안 불러오기</button>}
+          <button type="button" class="m-go jk-go" data-save onClick={() => save(edit)}>{W.decide}</button>
         </div>
       </div>
-    </div>
+    </Stage>
   );
 }
 
@@ -344,35 +320,47 @@ function Titles({ s, v, call, err, aim }: { s: GameState; v: ConceptMeetingView;
 // ── ④ 결과 · 공개 일정 ───────────────────────────────
 const releaseLabels: Record<string, string> = { concept_photo: '콘셉트 포토', tracklist: '트랙리스트', teaser: '영상 티저', mv: '뮤직비디오' };
 
+/** 새 화풍 얼굴이 있는 첫 팀은 둥근 그림, 그 밖은 도트 얼굴 */
+const Face = ({ id }: { id: string }) => (['T01', 'T02', 'T03', 'T20'].includes(id)
+  ? <img class="jk-face" src={portraitUrl(`art/link-team/${id}.webp`)} alt="" /> : <PxFace id={id} />);
+
 function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; run: Run; comeback: number }) {
   const [sheet, setSheet] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [log, setLog] = useState(false);
+  const [open, setOpen] = useState<TeaserStep | null>(null);
   const [notice, setNotice] = useState('');
-  const scene = useTeaserScene(s, run, comeback, low(236, 388, 50, 508));
+  const scene = useTeaserScene(s, run, comeback, {});
   const mt = s.team!.meeting!;
   const plan = s.teasers?.[String(comeback)];
   const production = s.producing?.[String(comeback)];
+  const parts = production?.tracks.find((t) => t.kind === 'title')?.parts;
+  const album = approvedAlbum(mt);
+  const cover = album ? look(album) : visuals.find((x) => x.family === mt.chosen)!;
+  const title = v.titles.find((t) => t.id === mt.title)?.name ?? '';
   const move = (step: TeaserStep, day: number) => run((st) => {
     const error = setTeaserDay(st, comeback, step, day, R);
     setNotice(error ? '공개 순서와 날짜를 확인해 주세요.' : releaseLabels[step] + ' · DAY ' + (day + 1) + '에 공개할 예정이에요.');
   });
+  const status = notice || (!plan ? '공개 일정을 잡을 수 있는 날짜가 부족해요.' : plan.items.some((it, i) => it.day === plan.items[i - 1]?.day) ? '트랙리스트와 영상 티저를 같은 날 공개해요.' : '');
   return (
-    <Stage room="fixed" label="콘셉트 회의" kind="done" attrs={{ 'data-step': 'done' }} bg={`linear-gradient(#120c2499, #120c24f4 92%), ${(artOf[mt.chosen!] ?? artOf[mt.ceoPick]!).bg}`}>
-      <div class="dn-panel" style={top(24, 14, 945)}>
-        <h2 class="cc-title" style={{ fontSize: `max(20px, ${px(34)})` }}>회의 결과</h2>
-        <p class="dn-line">{say(v.lines.at(-1) ?? '')}</p>
-        <button type="button" class="m-chip" data-records onClick={() => setLog(true)}>{W.records}</button>
-      </div>
-      <div class="dn-panel" style={top(24, 196, 945, 188)} aria-hidden="true" />
-      {plan && <>
-        <p class="cc-kicker" style={top(40, 200, 600)}>공개 계획 · 컴백 DAY {comeback + 1}</p>
-        <div class="dn-dots" style={top(38, 236, 917, 156)}>
+    <Stage room="fixed" label="콘셉트 회의" kind="jacket" attrs={{ 'data-step': 'done' }} bg={glow(cover)}>
+      <Jacket v={cover}><b class="jk-name">{album?.name ?? v.chosen}</b></Jacket>
+      <div class="jk-side">
+        <p class="jk-sub">{album ? [album.visual, album.theme, album.sound].join(' · ') : v.chosen}</p>
+        <h2 class="jk-title">{W.titleSong} {title}</h2>
+        {parts && <button type="button" class="jk-parts" data-parts aria-label={W.parts} onClick={() => setSheet(true)}>
+          {s.members.map((m) => <span key={m.id} class="jk-part" data-member={m.id} style={{ '--c': color(m.id) } as never}>
+            <Face id={m.id} /><span>{m.name}</span><i aria-hidden="true"><i style={{ width: `${Math.min(100, (parts[m.id] ?? 0) * 3)}%` }} /></i><em>{parts[m.id] ?? 0}%</em>
+          </span>)}
+        </button>}
+        {plan && <div class="jk-line" style={{ gridTemplateColumns: `repeat(${plan.items.length}, minmax(0, 1fr))` }}>
           {plan.items.map((item) => (
-            <div key={item.step} class="dn-dot" data-release={item.step}>
-              <b>{releaseLabels[item.step]}</b><i />
-              <span>DAY {(item.publishedDay ?? item.day) + 1}</span>
-              {item.published ? <span>공개 완료</span> : <span class="dn-move">{[-1, 1].map((delta) => {
+            <div key={item.step} class="jk-day" data-release={item.step}>
+              <button type="button" class="jk-date" disabled={item.published} aria-expanded={item.published ? undefined : open === item.step} onClick={() => setOpen(open === item.step ? null : item.step)}>
+                <b>{releaseLabels[item.step]}</b><i aria-hidden="true" />
+                <span>DAY {(item.publishedDay ?? item.day) + 1}</span>
+              </button>
+              {item.published ? <small>공개 완료</small> : open === item.step && <span class="jk-move">{[-1, 1].map((delta) => {
                 const day = item.day + delta;
                 const label = releaseLabels[item.step] + (delta < 0 ? ' 하루 앞당기기' : ' 하루 미루기');
                 const blocked = day < s.day || checkTeaserPlan({ ...plan, items: plan.items.map((t) => (t === item ? { ...t, day } : t)) }, R).length > 0;
@@ -380,18 +368,14 @@ function Done({ s, v, run, comeback }: { s: GameState; v: ConceptMeetingView; ru
               })}</span>}
             </div>
           ))}
+        </div>}
+        <p class="jk-status" role="status">{status}</p>
+        <div class="jk-foot">
+          {scene.chip}
+          <button type="button" class="m-go jk-go" data-close-meeting onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
         </div>
-      </>}
-      <p class="dn-status" role="status" style={low(40, 150, 40, 913)}>{notice || (!plan ? '공개 일정을 잡을 수 있는 날짜가 부족해요.' : plan.items.some((it, i) => it.day === plan.items[i - 1]?.day) ? '트랙리스트와 영상 티저를 같은 날 공개해요.' : '')}</p>
-      {production && <button type="button" class="m-go off" data-parts style={low(38, 388, 50, 190)} onClick={() => setSheet(true)}>{W.parts}</button>}
-      <button type="button" class="m-go tm-ok" data-close-meeting style={low(752, 388, 50, 210)} onClick={() => run((x) => act.team.close(x))}>회의 마치기</button>
-      {scene.chip}
+      </div>
       {scene.sheet}
-      {log && <div class="dn-sheet" data-sheet="records">
-        <button type="button" class="m-chip dn-close" data-close onClick={() => setLog(false)}>{W.close}</button>
-        <h3>{W.records}</h3>
-        <ul>{v.lines.map((l, i) => <li key={i}><p>{say(l)}</p></li>)}</ul>
-      </div>}
       {sheet && <div class="dn-sheet" data-sheet="parts">
         <button type="button" class="m-chip dn-close" data-close disabled={editing} onClick={() => setSheet(false)}>{editing ? '파트 편집을 마쳐 주세요' : W.close}</button>
         <PartEditor s={s} comeback={comeback} run={run} onEdit={setEditing} />

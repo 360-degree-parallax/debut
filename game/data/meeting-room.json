@@ -17,6 +17,20 @@
       "skill": { "who": ["T02"], "bg": "linear-gradient(200deg,#7ee0c0,#3f7fd0 40%,#2a2270 76%,#120c24)" },
       "fan": { "who": ["T20"], "bg": "linear-gradient(200deg,#ffb0d0,#9b6af0 40%,#33206e 76%,#120c24)" }
     },
+    "jacket": {
+      "청량": { "src": "art/practice/T03-rehearsal-good.webp", "pos": "50% 0" },
+      "하이틴": { "src": "art/practice/T20-dance-mid.webp", "pos": "50% 0" },
+      "스포티": { "src": "art/practice/T02-dance05-mid.webp", "pos": "50% 0" },
+      "유스 밴드": { "src": "art/stand/sq-03-20.webp", "pos": "50% 20%" },
+      "스트릿": { "src": "art/practice/T02-dance-mid.webp", "pos": "50% 0" },
+      "Y2K": { "src": "art/practice/T03-vocal11-mid.webp", "pos": "50% 0" },
+      "키치": { "src": "art/practice/T20-vocal06-mid.webp", "pos": "50% 0" },
+      "미니멀 시크": { "src": "art/stand/sq-dusk.webp", "pos": "50% 20%" },
+      "몽환": { "src": "art/practice/T03-charm06-mid.webp", "pos": "50% 0" },
+      "다크 판타지": { "src": "art/practice/T01-vocal-mid.webp", "pos": "50% 0" },
+      "느와르": { "src": "art/practice/T02-clinic-mid.webp", "pos": "50% 0" },
+      "사이버": { "src": "art/practice/T01-dance-mid.webp", "pos": "50% 0" }
+    },
     "stage": "scene/portrait/monthly-stage.webp",
     "booth": "scene/portrait/recording-booth.webp",
     "office": "scene/portrait/ceo-office.webp"
@@ -39,8 +53,9 @@
       "no": "반려"
     },
     "more": "자세히",
-    "records": "회의 기록",
-    "menu": "더 보기"
+    "oneOfThree": "셋 중 하나만 바꿀 수 있어요",
+    "decide": "이대로 정하기",
+    "titleSong": "타이틀곡"
   },
   "fandom": {
     "_todo": "codex",

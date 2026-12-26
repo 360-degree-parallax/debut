@@ -1478,11 +1478,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec(await page.locator('[data-step="concept"]').count() ? '콘셉트 회의(카드)' : '콘셉트 회의(카드 안 보임)');
     await page.locator('.cc-thumb').nth(1).click();
     await rec('콘셉트 회의(다른 카드)');
-    await page.locator('[data-menu]').click();
-    await page.locator('[data-records]').click();
-    await rec('콘셉트 회의(기록)');
-    await page.locator('[data-sheet] [data-close]').click();
-    await page.locator('[data-menu]').click();
+    if (await page.locator('[data-records]').count()) errs.push('콘셉트 회의: 없앤 회의 기록 단추가 남아 있음');
     await page.locator('[data-edit]').click();
     await rec('콘셉트 회의(수정)');
     await page.locator('[data-cancel]').click();
@@ -1520,6 +1516,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     if (await page.locator('[data-title]').count()) await page.locator('[data-title]').click();
     await page.waitForTimeout(60);
     await rec(await page.locator('[data-step="done"]').count() ? '콘셉트 회의(결과)' : '콘셉트 회의(결과 안 보임)');
+    if (await page.locator('.jk-date:not([disabled])').count()) {
+      await page.locator('.jk-date:not([disabled])').last().click();
+      await rec('콘셉트 회의(공개 날짜 조절)');
+      if ((await page.locator('.jk-move button').count()) !== 2) errs.push('콘셉트 회의: 날짜를 눌러도 − / + 가 안 열림');
+    }
     if (await page.locator('[data-parts]').count()) {
       await page.locator('[data-parts]').click();
       await rec('콘셉트 회의(곡별 파트)');
