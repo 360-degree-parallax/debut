@@ -1,3 +1,4 @@
+import {accountAt,profileArchive,rememberPublic} from './fan-archive';
 import {earlyPulse,earlyThreads,eligible,publicIntro} from './early-pulse';
 import {secondMonth} from './contact-flow';
 import {publicStories} from './contact-posts';
@@ -206,6 +207,10 @@ function trim<T>(arr: T[], n: number) { if (arr.length > n) arr.splice(0, arr.le
 function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>): FeedPost {
   const fs = ensureFeed(st, R);
   const post: FeedPost = { ...p, id: `p${fs.seq++}`, comments: Math.round(p.likes * R.feed.commentRate) };
+  if(post.kind==='fan'){
+    const account=accountAt(st,identity(st,post),post.at);
+    if(account)post.byline={name:account.nick,handle:account.handle};
+  }
   fs.posts.push(post);
   // Keep published personal photos from older saves when the rolling feed drops them.
   const oldest=fs.posts[0];
@@ -592,6 +597,7 @@ export function feedRelease(st: GameState, R: Rules, until = abs(st)): void {
   for (const p of due) {
     const rx = p.rx!;
     rx.pending = false;
+    rememberPublic(st,p);
     const day = Math.floor(p.at / 1440);
     // F0: 영상 공개본의 댓글은 공개하는 순간의 계정 상태로 정함. 지친 사람 걱정 댓글은 그대로 앞에 둠
     if(p.film){
@@ -816,14 +822,15 @@ function fanNight(st: GameState, R: Rules, sigs: FeedSignal[]): string[] {
     for (const s of sigs) a.mood += def.moods[s.kind] ?? 0;
     a.mood += (start - a.mood) * F.drift;
     a.mood = Math.max(0, Math.min(100, a.mood));
-    const v = { 닉: def.nick, 그룹: st.group.name || '우리 팀' };
+    const nick=accountAt(st,a.id)?.nick??def.nick;
+    const v = { 닉: nick, 그룹: st.group.name || '우리 팀' };
     // 자기 생활(독립 이유): 계정마다 해시로 정해진 날에 며칠 조용해짐
     let line: string | null = null;
     if ((a.busyUntil === null || a.busyUntil < st.day) && hashStr(`${a.id}|life|${st.day}`) % F.lifeEvery === 0 && a.stage !== 'away') {
       const [lo, hi] = F.lifeDays;
       a.busyUntil = st.day + lo + (hashStr(`${a.id}|len|${st.day}`) % (hi - lo + 1));
       a.busyWhy = hashStr(`${a.id}|why|${st.day}`) % def.life.length;
-      line = `${def.nick} 계정 — ${def.life[a.busyWhy]}.`;
+      line = `${nick} 계정 — ${def.life[a.busyWhy]}.`;
     }
     const was = a.stage;
     a.stage = stageOf(a, R, st.day + 1);
@@ -992,6 +999,7 @@ export function feedNight(st: GameState, R: Rules): string[] {
         photo:null,text:story.text,lines:[...story.lines],replyAt:story.lines.map((_,i)=>at+(story.key==='banner'&&i>=18?38:0)),
         likes:likesFor(st,R,'fan',1),signal:null});
       (fs.storyLog??={})[logKey(story.key)]=post.id;
+      rememberPublic(st,post,story.key);
       count--;
     }
   }
@@ -1148,7 +1156,8 @@ function quoteOf(st: GameState, p: FeedPost, now: number,R:Rules): QuoteView | n
     const line=visibleLines(o,now,R)[p.quoteLine]?.text;
     if(!line)return null;
     const [name,...rest]=line.split('　');
-    return {id:o.id,author:name!,text:rest.join('　'),fan:lineAuthor(st,line)?.id};
+    const fan=lineAuthor(st,line,o.replyAt?.[p.quoteLine]??o.at);
+    return {id:o.id,author:fan?.nick??name!,text:rest.join('　'),fan:fan?.id};
   }
   return { id: o.id, author:o.byline?.name??author, text: o.text, ...(o.cutId ? { cutId: o.cutId } : {}) };
 }
@@ -1290,7 +1299,8 @@ export function fansView(st: GameState, R: Rules): FanView[] {
     const def = fanDef(a.id)!;
     const last = fs.posts.slice().reverse().find((p) => p.kind==="fan" && identity(st,p)===a.id && p.at<=abs(st));
     const busy = a.busyUntil !== null && a.busyUntil >= st.day && a.stage !== 'away';
-    return { id: a.id, nick: def.nick, handle: def.handle, type: def.type, fav: a.fav, status: busy ? `조용함 · ${def.life[a.busyWhy]}` : STATUS[a.stage], last: last?.text ?? null };
+    const profile=accountAt(st,a.id)!;
+    return { id: a.id, nick: profile.nick, handle: profile.handle, type: def.type, fav: a.fav, status: busy ? `조용함 · ${def.life[a.busyWhy]}` : STATUS[a.stage], last: last?.text ?? null };
   });
   return active.concat(extras(st).map(id=>{
     const {nick,handle}=publicName(st,id)!;
@@ -1390,6 +1400,7 @@ export function reviewPlan(st: GameState, uid: string): ReviewPlan | null {
 /** 팬 계정 프로필. 첫 언급 = 이 계정이 남긴 가장 오래된 글(기록에 있을 때만, 없으면 null). 성장 지표 · 숨김 값은 없음. */
 export interface FanProfile {
   id: string; nick: string; handle: string; type: string; interest: boolean; status: string; bio: string;
+  archive: ReturnType<typeof profileArchive>;
   first: { day: number; text: string } | null; posts: PostView[];
 }
 export function fanProfile(st: GameState, R: Rules, id: string): FanProfile | null {
@@ -1400,7 +1411,8 @@ export function fanProfile(st: GameState, R: Rules, id: string): FanProfile | nu
   const first = mine[0];
   const posts = pulseView(st, R, 200).filter((p) => p.kind === 'fan' && p.authorId === id && !p.scheduled).slice(0, 8);
   return {
-    id, nick:v.nick, handle:v.handle, type:v.type, interest:v.fav, status:v.status, bio:def?.bio??publicName(st,id)?.bio??'',
+    id, nick:v.nick, handle:v.handle, type:v.type, interest:v.fav, status:v.status, bio:accountAt(st,id)?.bio??def?.bio??'',
+    archive:profileArchive(st,id),
     first: first ? { day: Math.floor(first.at / 1440), text: first.text } : null, posts,
   };
 }

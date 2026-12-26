@@ -74,6 +74,8 @@
   & .pd-history li { position:relative; padding:0 0 calc(var(--k) * 16) 18px; border-left:2px solid #bafffc55; font-size:max(13px, calc(var(--k) * 15)); font-weight:700; line-height:1.42; }
   & .pd-history li::before { content:""; position:absolute; left:-6px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--fl-mint); box-shadow:0 0 12px #bafffc; }
   & .pd-history li small { display:block; font-size:max(12px, calc(var(--k) * 13)); color:var(--fl-ink-night-2); }
+  & .pd-archive { flex:none; padding:12px; border-bottom:1px solid #bafffc44; overflow-wrap:anywhere; }
+  & .pd-archive p { margin:6px 0 0; white-space:pre-wrap; }
   & .pd-recent { display:flex; flex-direction:column; min-height:0; padding-top:calc(var(--k) * 24); }
   & .pd-recent .gp-tabs { flex:none; display:flex; gap:6px; height:auto; margin:0 0 4px; padding:0; border:0; background:none; }
 }

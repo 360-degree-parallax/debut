@@ -50,7 +50,7 @@ export function pickFanLife(s:GameState,at:number,R:Rules=RULES){
     const otherId=!prev&&row.replyFan&&row.replyFan!==row.fan?publicFans.fans[row.replyFan-1]?.id:undefined;
     const other=otherId&&publicName(s,otherId);
     const stage=fs.fans.find(a=>a.id===otherId)?.stage;
-    const lines=other&&row.replyText&&stage!=='quiet'&&stage!=='away'?[other.nick+'　'+row.replyText]:[];
+    const lines=other&&row.replyText&&stage!=='quiet'&&stage!=='away'?[publicFans.fans[row.replyFan!-1]!.nick+'　'+row.replyText]:[];
     return [{lines,replyAt:lines.length?[at+6]:undefined,quote:undefined as string|undefined,key:row.fan+(prev?':2':':1'),text:prev?row.later:row.text,author:id,
       byline:{name:fan.nick,handle:fan.handle},priority:['radio','prerec'].includes(row.source)?0:row.source==='live'?1:row.source==='stage'?2:3}];
   });

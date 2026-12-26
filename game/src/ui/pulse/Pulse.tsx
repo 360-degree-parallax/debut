@@ -678,7 +678,7 @@ function PostScreen({ s, run, id, nav, back }: { s: GameState; run:Run; id: stri
             <ul class="pu-comments">
               {p.lines.map((l, i) => {
                 // 이름이 붙은 줄은 그 계정, 이름 없는 줄은 결과 화면과 같은 순서의 팬 계정
-                const cut = l.indexOf('　'), named = lineAuthor(s, l);
+                const cut = l.indexOf('　'), named = lineAuthor(s, l, s.feed?.posts.find(row=>row.id===p.id)?.replyAt?.[i]??p.at);
                 const fan = named ?? (cut > 0 ? undefined : voices[i % Math.max(1, voices.length)]);
                 const nick = fan?.nick ?? (cut > 0 ? l.slice(0, cut) : UI.anonName);
                 // 이름이 붙은 줄이 멤버 이름이면 그 멤버, 팬이면 팬 아이디. 모르는 사람은 지어내지 않음
@@ -708,6 +708,13 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
   const cover=fanArt(f.id,'cover');
   const posts=pulseView(s,R,200).filter(p=>!p.scheduled&&(view==='답글'?p.lines.some(l=>lineAuthor(s,l)?.id===id):
     p.kind==='fan'&&p.authorId===id&&(view==='글'||(view==='인용'?p.quote:p.photo||p.cutId||p.attachment))));
+  const timeline = [
+    ...posts.map(post=>({at:post.at, node:<Card key={post.id} {...cardOf(s, { kind: 'post', id: post.id, at: post.at, post })} open={() => nav.openPost(post.id)} />})),
+    ...(view==='글'?f.archive.map(row=>({at:row.at,node:<article class="pd-archive" key={'archive'+row.at}>
+      <strong>{row.nick}</strong> <small class="pu-sub">{when(Math.floor(row.at/1440))}</small>
+      <p class="pu-text">{row.text}</p>
+    </article>})):[]),
+  ].sort((a,b)=>b.at-a.at);
   return (
     <Screen title="계정 기록" head="PULSE" back={back}>
       <div class="pu-cover" style={{ '--h': String(hue(f.id)), backgroundImage:cover ? 'url('+cover+')' : undefined }} aria-hidden="true" />
@@ -725,13 +732,14 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
           <h3>{H.history}</h3>
           <ol>
             <li><small>{H.now}</small>{f.status}</li>
+            {f.archive.length>1 && <li><small>{when(Math.floor(f.archive[0]!.at/1440))} · 프로필 변경</small>{f.nick}{f.bio && ' · '+f.bio}</li>}
             {changes.map((n, i) => <li key={i}><small>{when(n.day)}</small>{n.text}</li>)}
-            {f.first && <li><small>{H.oldest} · {when(f.first.day)}</small>{f.first.text}</li>}
+            {f.first && <li><small>첫 피드 글 · {when(f.first.day)}</small>{f.first.text}</li>}
           </ol>
         </div>
         <div class="pd-recent">
           <div class="gp-tabs">{['글','사진','인용','답글'].map(k=><button key={k} aria-pressed={view===k} onClick={()=>change(k)}><span>{k}</span></button>)}</div>
-          <div class="pd-list">{posts.length === 0 ? <p class="pu-sub">{F.recentNone}</p> : posts.map((p) => <Card key={p.id} {...cardOf(s, { kind: 'post', id: p.id, at: p.at, post: p })} open={() => nav.openPost(p.id)} />)}</div>
+          <div class="pd-list">{timeline.length ? timeline.map(row=>row.node) : <p class="pu-sub">{F.recentNone}</p>}</div>
         </div>
       </div>
     </Screen>
