@@ -1,5 +1,6 @@
 # DEBUT 검수·결함 대장
 
+2026-12-26 · Claude · [DEC-404](06-decisions/decision-log.md) · 결함(S2, 사용자 발견): 1주차 첫 등장 장면의 선이 계단처럼 깨짐. 재현: 새 게임 → 태건 · 준희 · 승재 · 도하의 첫 등장 그림. 원인은 그림이 아니라 옛 도트용 확대 설정이 새 그림에 걸린 것. 844×390(3배 화면)과 1363×800에서 수정 전후를 견주어 확인, `game/tests/vn-picture.mjs`에 검사 추가. 남은 확인: 가로 실기기.
 2026-12-26 · Claude · [DEC-395](06-decisions/decision-log.md) · 답해야 하루가 이어지는 메일이 「차례를 기다리는 연락」으로 숨어 빈 POST에 갇히던 결함 수정(4주 수요일 팬레터에서 재현). `game/tests/contact-queue.test.ts`가 확인. 이야기 순서와 옛 저장은 `game/tests/week2-8-day.test.ts`. 실기기 재검 필요.
 2026-12-26 · Claude · `fan-names` · 결함: #404 병합 전에 올라온 팬 글과 그 인용이 옛 닉네임 · 아이디로 보이고, 신곡 라이브 쪽지도 옛 닉네임을 읽음. 재현: #404 이전 저장을 열어 PULSE 글 보기. 수정 뒤 `fan-archive.test.ts` · `newsong-live.test.ts`가 확인. 실기기 재검 필요.
 2026-12-26 · Claude · [DEC-394](06-decisions/decision-log.md) · 월요일 오후 연습 전에 새로 고치면 오후 연습 없이 저녁 이야기가 나오던 결함 수정. 재현: 팀 이름 화면에서 새로 고침 → 이름 짓기. `tests/tutorial-flow.mjs`가 이 순서를 확인. 실기기 재검 필요.

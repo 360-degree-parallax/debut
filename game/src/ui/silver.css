@@ -188,6 +188,9 @@ img.dotface.portrait[src*="roster/pixel/member/"], img.roster-pixel[src*="roster
 /* 연습생 20명 새 초상(DEC-300)도 얼굴에 맞춰 잘려 있음. 네 멤버의 옛 초상만 위 확대를 씀 */
 img:is(.dotface.portrait, .roster-pixel)[src*="roster/pixel/portrait/T"]:not([src*="/T01."], [src*="/T02."], [src*="/T03."], [src*="/T20."]) { object-view-box: none; image-rendering: auto; }
 
+/* DEC-404 새 그림은 모두 큰 그림이라 화면에 맞춰 매끈하게 줄이거나 키움. 도트용 설정(pixelated)이 걸리면 선이 계단처럼 깨짐 */
+img:is([src*="/art/"], [src*="first-takes/"], [src*="activity-cards/"], [src*="weekend/"], [src*="scene/"], [src*="roster/pixel/portrait/"], [src*="roster/pixel/member/"], [src*="roster/pixel/npc/ceo"]) { image-rendering: auto !important; }
+
 /* 상태 줄: 폰 폭에서도 한 줄(360까지). 안 들어가면 글자 · 간격만 줄임 */
 @media (max-width: 480px) {
   header.sbar { flex-wrap: nowrap; gap: 0; padding: 6px 6px; }
