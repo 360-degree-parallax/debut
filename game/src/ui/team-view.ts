@@ -154,7 +154,7 @@ export function stackFor(w: TeamWant): TeamView[] {
     case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
     case 'manager': return at('company', 'desk');
     case 'company': return at('company');
-    case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」. 시설도 「회사 성장」(DEC-375)
+    case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」. 시설도 「회사 성장」(DEC-383)
     default: return at('members');
   }
 }

@@ -1,7 +1,7 @@
 # DEBUT 프로젝트 관리
 
-2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-375](06-decisions/decision-log.md)).
-2026-12-25 · Claude · 「일정과 보고」를 다음 목표 사진과 지표 한 장으로 확정([DEC-374](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 「일정과 보고」를 다음 목표 사진과 지표 한 장으로 확정([DEC-382](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「멤버」를 일러스트 그라데이션과 실력 두 줄의 한 화면으로 확정, 실력 상세 · 성장 기록은 뺌([DEC-373](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 사진첩 · 성장 기록 · 목표 목록을 겹치는 화면에 합치기로 확정([DEC-370](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「관계」 지도 다듬기와 「두 사람 상세」 새 화면, 들어가는 길 두 개를 확정([DEC-369](06-decisions/decision-log.md)).

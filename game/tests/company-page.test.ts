@@ -1,4 +1,4 @@
-// TEAM 「회사 성장」(DEC-375): 조건 막대 값 · 숨김 값 · 시설 칸 상태 · 승급 답 · 가장 큰 회사 · 옛 길 · 읽기만.
+// TEAM 「회사 성장」(DEC-383): 조건 막대 값 · 숨김 값 · 시설 칸 상태 · 승급 답 · 가장 큰 회사 · 옛 길 · 읽기만.
 import { describe, expect, it } from 'vitest';
 import { newTestGame, R } from '../src/game';
 import { answerTier, ensureOps, fixedPerMonth } from '../src/core/company';

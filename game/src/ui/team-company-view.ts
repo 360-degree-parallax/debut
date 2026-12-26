@@ -1,4 +1,4 @@
-// TEAM 「회사 성장」(DEC-375) 화면에 쓸 값. 읽기만 함: 판정은 tierUpCheck, 살 수 있는지는 buyBlock 그대로.
+// TEAM 「회사 성장」(DEC-383) 화면에 쓸 값. 읽기만 함: 판정은 tierUpCheck, 살 수 있는지는 buyBlock 그대로.
 // 바깥 평판의 숫자는 숨김이라 이뤘는지만 냄.
 import type { GameState } from '../core/model';
 import { R } from '../game';

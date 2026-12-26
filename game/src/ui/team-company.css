@@ -1,4 +1,4 @@
-/* TEAM 「회사 성장」(DEC-375): 뒤에 흐린 사무실, 왼쪽 조건과 체급 길, 오른쪽 연습실 · 녹음 부스 사진. 상자 없음. 단추 모양은 px-btn.css. */
+/* TEAM 「회사 성장」(DEC-383): 뒤에 흐린 사무실, 왼쪽 조건과 체급 길, 오른쪽 연습실 · 녹음 부스 사진. 상자 없음. 단추 모양은 px-btn.css. */
 .wrap.app main.tabbed .pane-me.t1[data-view=growth] {position:relative;isolation:isolate}
 .wrap.app main.tabbed .pane-me.t1[data-view=growth] .t1-frame {position:static}
 .wrap.app main.tabbed .pane-me.t1[data-view=growth]>.office-brand small {display:none}

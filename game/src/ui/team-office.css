@@ -1,4 +1,4 @@
-/* TEAM 「나와 회사」(DEC-201): 사무실. 「회사 성장」 화면은 team-company.css(DEC-375) */
+/* TEAM 「나와 회사」(DEC-201): 사무실. 「회사 성장」 화면은 team-company.css(DEC-383) */
 .wrap.app main.tabbed .pane-me.t1 .to-scene {position:relative;flex:1;min-height:0;border-radius:var(--panel-r);overflow:hidden;background-size:cover;background-position:50% 62%}
 .to-scene::after {content:'';position:absolute;inset:0;background:linear-gradient(#120c2444,#120c2400 30%,#120c2400 60%,#120c24c0);pointer-events:none}
 .wrap.app main.tabbed .pane-me.t1 .to-spot {position:absolute;z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:auto;max-width:31%;min-height:44px;margin:0;padding:6px 12px;border:1px solid #bafffc99;border-radius:var(--panel-r);background:#170f2ee6;box-shadow:0 6px 20px #000a;color:#f6f1ff;text-align:left;font-family:var(--font-ko)}

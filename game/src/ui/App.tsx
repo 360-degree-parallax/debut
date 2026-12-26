@@ -433,7 +433,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     setRecord(undefined);
     if (id === 'lesson') { goMenu('weekly'); setReturn('weekly', back); return; }
     if (id === 'concert') { setReturn('concert', back); openConcertDesk(); return; }
-    const to = id === 'dorm' ? 'dorm' : 'growth'; // 연습실 · 녹음 부스는 「회사 성장」 안(DEC-375)
+    const to = id === 'dorm' ? 'dorm' : 'growth'; // 연습실 · 녹음 부스는 「회사 성장」 안(DEC-383)
     openTeam(to);
     setReturn('company:' + to, back);
   };

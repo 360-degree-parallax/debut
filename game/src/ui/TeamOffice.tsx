@@ -1,4 +1,4 @@
-// TEAM 「나와 회사」(DEC-201): 첫 화면은 사무실. 물건을 누르면 별자리(ManagerSky) · 회사 성장(DEC-375, 시설 포함) · 돈 · 숙소. 읽기와 기존 명령만 — 계산 · 저장은 그대로.
+// TEAM 「나와 회사」(DEC-201): 첫 화면은 사무실. 물건을 누르면 별자리(ManagerSky) · 회사 성장(DEC-383, 시설 포함) · 돈 · 숙소. 읽기와 기존 명령만 — 계산 · 저장은 그대로.
 // 성공 확률 · 숨김 값은 안 냄(바깥 평판은 이뤘는지만).
 import { RELMAP_TEXT } from './notebook-view';
 import { featureOpen } from '../core/opening';
@@ -62,7 +62,7 @@ export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: Te
   </div>;
 }
 
-// ── 회사 성장(DEC-375): 왼쪽 다음 체급 조건, 오른쪽 전용 연습실 · 녹음 부스 ──
+// ── 회사 성장(DEC-383): 왼쪽 다음 체급 조건, 오른쪽 전용 연습실 · 녹음 부스 ──
 export function Growth({ s, run, openBank }: { s: GameState; run: Run; openBank: () => void }) {
   const tiers = R.company.tiers;
   const at = tiers.indexOf(s.company.tier);
