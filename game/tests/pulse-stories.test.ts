@@ -22,6 +22,17 @@ it('팬 명부는 79명, 20명 커버와 아이콘. 공개 전에는 8명만 보
   }
   expect(fansView(game(),R)).toHaveLength(8);
 });
+it('새로 그린 팬 프사는 제 계정에 붙고, 없는 계정은 예전 그림이나 첫 글자로 남는다',()=>{
+  const files=Object.keys(import.meta.glob('../../04-scenario/pulse-art/*-icon.webp',{query:'?url'})).map(p=>Number(p.match(/(\d\d)-icon/)![1]));
+  expect(files).toHaveLength(20);
+  const all=[...book.fans.map(f=>f.id),'bible:springbreak','bible:summer','bible:print','bible:classmate','bible:morningcall'];
+  all.forEach((id,i)=>{
+    const icon=fanArt(id,'icon');
+    if(files.includes(i+1))expect(icon,id).toMatch(new RegExp(`${String(i+1).padStart(2,'0')}-icon.*webp`));
+    else if(i<20)expect(icon,id).toMatch(/svg/);
+    else expect(icon,id).toBeUndefined();
+  });
+});
 it('기존 관심 팬이 개인 계정으로 인용한 글과 공개 시각이 지난 답글만 연결한다',()=>{
   const s=game(),f=s.feed!,at=s.day*1440+s.minute;
   setFav(s,R,'fan_all',true);
