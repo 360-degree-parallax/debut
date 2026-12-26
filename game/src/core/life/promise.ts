@@ -9,7 +9,9 @@ export const feature:Feature={title:'개인 약속',night(s,b,R){
  }
  const recall='recall'+id
  if(b.numbers[recall]!==undefined&&s.day>=val(b,recall)){
- delete b.numbers[recall];note(s,b,m.name+'가 지난번에 시간을 내 줘서 고마웠다고 전했다.')
+ delete b.numbers[recall]
+ if(b.text['secret'+id]==='비공개')change(s,R,'confidential'+id,[{kind:'mgr',member:id,axis:'rapport',by:2},{kind:'mgr',member:id,axis:'guard',by:-3}])
+ note(s,b,m.name+'가 지난번에 시간을 내 줘서 고마웠다고 전했다.')
  }
  }
 },view(s,b,m,R){

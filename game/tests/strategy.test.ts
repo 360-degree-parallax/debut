@@ -38,3 +38,12 @@ it('함께한 날과 개인 목표가 관계에 반영되고 경계가 높으면
  expect(stage({...r,guard:80},R)).toBeLessThan(2)
  expect(stage({...r,guard:50,rapport:55,promisesKept:2},R)).toBeGreaterThanOrEqual(3)
 })
+import {visitRate} from '../src/core/life/outing'
+it('방문 효과는 일주일 단위로 회복되고 다른 멤버와 분리',()=>{
+ expect(visitRate([1,2,3,4],5)).toBe(0)
+ expect(visitRate([1,2,3,4],8)).toBe(.2)
+ const s=start(),id=s.members[0]!.id
+ chooseLife(s,id,'visit',R)
+ expect(book(s).text['visitDays'+id]).toBe('29')
+ expect(book(s).text['visitDays'+s.members[1]!.id]).toBeUndefined()
+})
