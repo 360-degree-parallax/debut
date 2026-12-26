@@ -1,4 +1,4 @@
-// DEC-239 회사 통장: 거래를 모두 저장 · 달마다 흐름 · 칸(살 수 있는 것).
+// DEC-239 · 376 회사 통장: 거래를 모두 저장 · 달마다 돈의 흐름 한 장.
 import {describe,it,expect} from 'vitest';
 import {newTestGame,R} from '../src/game';
 import {F} from '../src/game';
@@ -8,14 +8,15 @@ import {serialize,deserialize,importSave,exportSave} from '../src/core/save';
 import {SAVE_VERSION,type GameState} from '../src/core/model';
 import {daySpent} from '../src/core/team-record';
 import {cashFlow} from '../src/core/cash-flow';
-import {firstMonth,lines,monthFlow,recentFlow,shopCandidates,shopCards} from '../src/ui/record/money-view';
+import {bankView,bars,canConcert,firstMonth,flowParts,flowShape,lines,man,monthFlow,netOf,nextGoal,runway} from '../src/ui/record/money-view';
 import {ensureOps,fixedPerMonth,nextTier,tierUpCheck,tierUpConditions} from '../src/core/company';
-import {barScale} from '../src/ui/record/Books';
 import {buyFacility} from '../src/core/company-growth';
-import {bands} from '../src/ui/record/Money';
+import ART from '../data/bank-art.json';
+import TEXT from '../data/team-record.json';
 import rules from '../config/rules.json';
 
 const DAYS=R.idol.monthDays;
+const CARDS=import.meta.glob('../public/activity-cards/*.webp');
 /** 거래 한 건(잔고도 같이) */
 function money(s:GameState,day:number,by:number,cat?:string){s.day=day;closeMonths(s);noteMoney(s,by,cat,'test');s.company.balance+=by;}
 /** 108주: 날마다 들어온 돈 둘 · 나간 돈 둘 */
@@ -69,16 +70,6 @@ describe('달마다 닫는 거래 저장',()=>{
     const m=s.cashMonths![0]!;
     expect(m.start+m.in.reduce((n,x)=>n+x[1],0)-m.out.reduce((n,x)=>n+x[1],0)).toBe(m.end);
   });
-  it('최근 4주가 달 경계를 걸쳐도 한 번만 셈',()=>{
-    const s=newTestGame();
-    for(const d of [DAYS-8,DAYS-1,DAYS,DAYS+9])money(s,d,-100,'활동비');
-    const f=recentFlow(s);
-    expect(f.spent).toBe(400);
-    expect(f.rows).toHaveLength(4);
-    expect(f.end).toBe(s.company.balance);
-    expect(f.start).toBe(s.company.balance+400);
-    expect(monthFlow(s,R,0).spent+monthFlow(s,R,1).spent).toBe(400);
-  });
   it('들어온 돈과 나간 돈은 상쇄하지 않음',()=>{
     const s=newTestGame();
     money(s,1,500,'행사 · 출연');money(s,1,-500,'행사 · 출연');
@@ -113,64 +104,148 @@ describe('달마다 닫는 거래 저장',()=>{
   });
 });
 
-describe('돈의 흐름',()=>{
-  it('분류별 합 = 장부, 한쪽 네 줄까지(나머지는 그 밖에)',()=>{
+const sum=(l:{value:number}[])=>l.reduce((n,x)=>n+x.value,0);
+const near=(a:number,b:number)=>expect(Math.abs(a-b)).toBeLessThan(1e-6);
+/** 화면 한 장이 그리는 모양: 두 합이 같고, 줄이 안 겹치고, 그림 안에 듦 */
+function check(s:GameState,month:number|null=null){
+  const before=JSON.stringify(s),v=bankView(s,R,month);
+  expect(JSON.stringify(s)).toBe(before);
+  expect(sum(v.sources)).toBe(sum(v.sinks));
+  const shape=flowShape(v.sources,v.sinks);
+  const t=(l:{t:number}[])=>l.reduce((n,x)=>n+x.t,0);
+  near(t(shape.left),shape.pillar.h);near(t(shape.right),shape.pillar.h);
+  for(const side of [shape.left,shape.right]){
+    for(let i=1;i<side.length;i++)expect(side[i]!.top).toBeGreaterThanOrEqual(side[i-1]!.top+side[i-1]!.slot-1e-6);
+    for(const r of side){expect(r.top).toBeGreaterThanOrEqual(56);expect(r.top+r.slot).toBeLessThanOrEqual(341);expect(r.t).toBeGreaterThanOrEqual(0);}
+  }
+  for(const r of shape.left){
+    if(r.art)expect(r.slot).toBeGreaterThanOrEqual(48);
+    // 720×406(세로 0.884배)에서 두 줄 · 한 줄 글이 겹치지 않는 사이
+    expect(r.slot).toBeGreaterThanOrEqual(34);
+  }
+  return {v,shape};
+}
+
+describe('돈의 흐름 한 장(DEC-376)',()=>{
+  it('분류별 합 = 장부, 한쪽 네 줄까지(나머지는 그 밖에), 고정비 · 개인 활동은 한 줄',()=>{
     const s=newTestGame();
     ['a','b','c','d','e','f'].forEach((c,i)=>money(s,2,-(i+1)*1000,c));
     money(s,2,9000,'행사 · 출연');
-    const f=recentFlow(s);
+    const f=monthFlow(s,R);
     expect(f.outs.map(x=>x.label)).toEqual(['f','e','d','그 밖에']);
-    expect(f.outs.reduce((n,x)=>n+x.value,0)).toBe(f.spent);
-    expect(f.ins.reduce((n,x)=>n+x.value,0)).toBe(f.income);
+    expect(sum(f.outs)).toBe(f.spent);
+    expect(sum(f.ins)).toBe(f.income);
     expect(lines([])).toEqual([]);
+    const u=newTestGame();
+    money(u,2,-10,'연습실');money(u,2,-20,'숙소');money(u,2,-30,'사무실 · 차량');
+    money(u,2,100,'개인 활동 · 예능');money(u,2,100,'개인 활동 · 화보');
+    expect(monthFlow(u,R).outs).toEqual([{label:TEXT.money.fixed,value:60}]);
+    expect(monthFlow(u,R).ins).toEqual([{label:TEXT.money.personalIn,value:200}]);
   });
-  it('거래가 없으면 줄 없음, 한쪽만 있어도 줄이 안 겹침',()=>{
-    const f=recentFlow(newTestGame());
-    expect([...f.ins,...f.outs]).toEqual([]);
-    const b=bands([],[{label:'a',value:1e9},{label:'b',value:1},{label:'c',value:1},{label:'d',value:1}]);
-    expect(b).toHaveLength(4);
-    for(let i=1;i<b.length;i++)expect(b[i]!.y-b[i-1]!.y).toBeGreaterThanOrEqual(46);
-    for(const x of b){expect(x.y).toBeGreaterThan(70);expect(x.y).toBeLessThan(390);}
+  it('첫 달: 입사 때 받은 돈에서 시작, 수입 없는 달도 나간 돈 + 남은 돈 = 가진 돈',()=>{
+    const s=newTestGame(),had=s.company.balance=3_000_000;
+    money(s,2,-445_000,'연습실');money(s,9,-150_000,'레슨');
+    const {v}=check(s);
+    expect(v.sources).toEqual([{kind:'prev',label:TEXT.money.seed,value:had}]);
+    expect(v.sinks.at(-1)).toEqual({kind:'left',label:TEXT.money.left,value:had-595_000});
+    expect(v.prevNet).toBeNull();
   });
-});
-
-describe('통장 칸',()=>{
-  const booth=rules.companyGrowth.facilities.value.booth,left=rules.companyGrowth.buyMinBalance.value;
-  const get=(s:GameState,id:string)=>shopCandidates(s,R).find(c=>c.id===id)!;
-  it('찬 비율 · 모자란 돈 · 쓰는 중 (남겨야 하는 돈까지 셈)',()=>{
+  it('거래가 하나도 없는 날 · 잔고 0에서도 그려짐',()=>{
     const s=newTestGame();
-    s.company.balance=(booth.price+left)/2;
-    expect(get(s,'booth')).toMatchObject({state:'short',ratio:.5,short:(booth.price+left)/2,price:booth.price});
-    s.company.balance=booth.price+left;
-    expect(get(s,'booth')).toMatchObject({state:'open',ratio:1,short:0});
-    expect(buyFacility(s,'booth',R)).toBe(true);
+    const {v}=check(s);
+    expect(v.sinks.map(x=>x.kind)).toEqual(['left']);
+    s.company.balance=0;
+    expect(check(s).shape.pillar.h).toBe(0);
+  });
+  it('적자 · 잔고가 0 아래인 달: 모자란 돈 · 지난달 빚으로 두 합을 맞춤',()=>{
+    const s=newTestGame();s.company.balance=1_000_000;
+    money(s,2,-3_000_000,'활동비');money(s,2,500_000,'음원');
+    let {v}=check(s);
+    expect(v.sources.map(x=>x.kind)).toEqual(['prev','in','lack']);
+    expect(v.sinks.map(x=>x.kind)).toEqual(['out']);
+    money(s,DAYS+1,-100_000,'활동비');
+    v=check(s).v;
+    expect(v.sources.map(x=>x.kind)).toEqual(['lack']);
+    expect(v.sinks.map(x=>x.kind)).toEqual(['debt','out']);
+    money(s,DAYS+2,9_000_000,'음원');
+    v=check(s).v;
+    expect(v.sinks.map(x=>x.kind)).toEqual(['debt','out','left']);
+  });
+  it('대출 · 투자가 들어온 달: 흐름에는 있고 손익에서는 뺌',()=>{
+    const s=newTestGame();s.company.balance=1_000_000;
+    money(s,2,5_000_000,'투자');money(s,3,2_000_000,'대출');money(s,4,-100_000,'대출 상환');money(s,4,300_000,'음원');
+    const {v}=check(s);
+    expect(v.sources.map(x=>x.label)).toEqual([TEXT.money.seed,'투자','대출','음원']);
+    expect(v.net).toBe(200_000);
+    expect(netOf(v.flow.rows)).toBe(200_000);
+  });
+  it('줄이 많고 금액이 크게 달라도 안 겹치고 그림 안',()=>{
+    const s=newTestGame();s.company.balance=10;
+    ['음원','행사 · 출연','굿즈','앨범','멤버 음원'].forEach((c,i)=>money(s,2,i?1:1e9,c));
+    ['a','b','c','d','e'].forEach(c=>money(s,3,-1,c));
+    check(s);
+    money(s,4,-3e9,'f');
+    const {v}=check(s);
+    expect(v.sources).toHaveLength(6);
+  });
+  it('달 바꾸기: 기록이 있는 달 안에서만, 지난 달은 그 달 끝 잔고 · 목표 없음',()=>{
+    const s=newTestGame();s.company.balance=1_000_000;
+    for(let m=0;m<7;m++)money(s,m*DAYS+1,1000*(m+1),'음원');
+    expect(check(s,-5).v.month).toBe(0);
+    expect(check(s,99).v.month).toBe(6);
+    const {v}=check(s,2);
+    expect(v.current).toBe(false);
+    expect(v.goal).toBeNull();
+    expect(v.flow.end).toBe(s.cashMonths![2]!.end);
+    expect(v.net).toBe(3000);
+    expect(v.prevNet).toBe(2000);
+    expect(bars(s,R,6).map(b=>b.month)).toEqual([2,3,4,5,6]);
+    expect(bars(s,R,1).map(b=>b.month)).toEqual([1,2,3,4,5]);
+    expect(bars(s,R,1).filter(b=>b.on).map(b=>b.month)).toEqual([1]);
+  });
+  it('닫힌 달이 없는 첫 달은 주 막대',()=>{
+    const s=newTestGame();
+    money(s,1,-295,'활동비');money(s,8,-150,'활동비');s.day=15;
+    expect(bars(s,R,0).map(b=>[b.label,b.value,b.month])).toEqual([['1주',-295,null],['2주',-150,null],['이번 주',0,null]]);
+  });
+  it('목표 차례: 녹음 부스 → 전용 연습실 → 다음 회사 → 없음',()=>{
+    const s=newTestGame();
+    const booth=rules.companyGrowth.facilities.value.booth.price,left=rules.companyGrowth.buyMinBalance.value;
+    s.company.balance=(booth+left)/2;
+    expect(nextGoal(s,R)).toMatchObject({id:'booth',price:booth,short:(booth+left)/2,ratio:.5});
+    s.company.balance=1e11;
+    expect(nextGoal(s,R)).toMatchObject({id:'booth',short:0,ratio:1});
+    buyFacility(s,'booth',R);
+    expect(nextGoal(s,R).id).toBe('practice');
+    buyFacility(s,'practice',R);
+    const need=fixedPerMonth(s.company.tier,R,s.ops?.cuts)*R.company.tierUp.find(x=>x.to===nextTier(s.company.tier,R.company))!.fixedMonths;
+    expect(nextGoal(s,R)).toMatchObject({id:'company',price:need,short:0});
+    s.company.tier=R.company.tiers.at(-1)!;
+    expect(nextGoal(s,R)).toMatchObject({id:'top',price:null});
+    expect(bankView(s,R,null).company).toBeNull();
+  });
+  it('버틸 기간 = 잔고 ÷ 주 고정비, 고정비가 없으면 숨김',()=>{
+    const s=newTestGame();
+    const week=7*Object.values(R.notebook.fixedCostPerDay[s.company.tier]!).reduce((a,b)=>a+b,0);
+    s.company.balance=week*16+1;
+    expect(runway(s,R)).toBe(16);
     s.company.balance=-1;
-    expect(get(s,'booth')).toMatchObject({state:'owned',ratio:1});
+    expect(runway(s,R)).toBe(0);
+    expect(runway(s,{...R,notebook:{...R.notebook,fixedCostPerDay:{}}})).toBeNull();
   });
-  it('다음 회사 크기는 잔고 조건 — 다 차도 산 것이 아님',()=>{
-    const s=newTestGame();
-    const to=nextTier(s.company.tier,R.company)!,rule=R.company.tierUp.find(x=>x.to===to)!;
-    const need=fixedPerMonth(s.company.tier,R,s.ops?.cuts)*rule.fixedMonths;
-    s.company.balance=need/2;
-    expect(get(s,'company')).toMatchObject({state:'short',need,ratio:.5});
-    s.company.balance=need*2;
-    expect(get(s,'company')).toMatchObject({state:'met',ratio:1});
-  });
-  it('최대 네 칸, 살 수 있는 것 먼저, 회사 크기는 끝',()=>{
-    const s=newTestGame();
-    for(const balance of [0,6_000_000,1e11]){
-      s.company.balance=balance;
-      const cards=shopCards(s,R),all=shopCandidates(s,R);
-      expect(cards.length).toBeLessThanOrEqual(4);
-      const open=all.filter(c=>c.state==='open').length;
-      expect(cards.filter(c=>c.state==='open').length).toBe(Math.min(open,all.some(c=>c.id==='company')?3:4));
-      const i=cards.findIndex(c=>c.id==='company');
-      if(i>=0)expect(i).toBe(cards.length-1);
+  it('활동 그림은 있는 새 화풍 카드만, 숨김 값 이름 없음',()=>{
+    const old='A02 A04 A05 A07 A09 H03 H07 H10 S05 S06 S09 M05 M12 T11 T14'.split(' ');
+    for(const [card] of Object.values(ART.labels as Record<string,string[]>)){
+      expect(old).not.toContain(card);
+      expect(`../public/activity-cards/${card}.webp` in CARDS).toBe(true);
     }
+    expect(JSON.stringify(TEXT.money)).not.toMatch(/여론|신임|성공 ?확률|케미|라포|가드/);
+    expect(man(12_345_000)).toBe('1,234.5');
+    expect(flowParts({month:3,ins:[{label:'그 밖에',value:1}],outs:[],start:0,end:1}).sources).toEqual([{kind:'in',label:'그 밖에',value:1}]);
   });
 });
 
-describe('회사 장부',()=>{
+describe('다음 체급 조건',()=>{
   it('다음 체급 조건 전체 = 채운 것 + 남은 것, 남은 것은 판정의 missing과 같은 집합. 목표가 맨 위',()=>{
     const s=newTestGame(),ops=ensureOps(s);
     const done=new Set<string>();
@@ -192,13 +267,14 @@ describe('회사 장부',()=>{
     s.company.tier=R.company.tiers.at(-1)!;
     expect(tierUpConditions(s,ops,done,R)).toEqual([]);
   });
-  it('막대: 흑자 · 적자 · 모두 적자에서도 칸 안에 듦',()=>{
-    for(const nets of [[-420,1560],[-900,100],[-5,-9],[7],[0]]){
-      const months=nets.map(net=>({net})),{base,per}=barScale(months);
-      for(const n of nets){
-        expect(n*per).toBeLessThanOrEqual(base+1e-9);
-        expect(-n*per).toBeLessThanOrEqual(1-base+1e-9);
-      }
-    }
+});
+
+describe('공연 준비로 가는 길(DEC-240)',()=>{
+  it('첫날에는 없고, 준비 중인 공연이 있으면 통장에서 갈 수 있음',()=>{
+    const s=newTestGame();
+    expect(canConcert(s,R)).toBe(false);
+    s.concert={...s.concert,plan:{tier:1}} as never;
+    expect(canConcert(s,R)).toBe(true);
+    expect(TEXT.money.concert).toBeTruthy();
   });
 });

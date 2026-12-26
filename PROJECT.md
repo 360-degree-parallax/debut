@@ -8,6 +8,8 @@
 2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 기존 첫 달 6편·둘째 달 2편과 공유 경로 유지. 팬 글·BUZZ 추가, 첫 인사 보관 후 승재 LINK 추가. 기기에서 보관 중 빈 날 간격을 확인할 것. [개정 원고 29편](04-scenario/pulse-free-dialogue.md) 추가.
 
 2026-12-26 · Claude · TEAM 「멤버」 한 화면을 배포([DEC-373](06-decisions/decision-log.md)).
+
+2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「멤버」를 일러스트 그라데이션과 실력 두 줄의 한 화면으로 확정, 실력 상세 · 성장 기록은 뺌([DEC-373](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 사진첩 · 성장 기록 · 목표 목록을 겹치는 화면에 합치기로 확정([DEC-370](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「관계」 지도 다듬기와 「두 사람 상세」 새 화면, 들어가는 길 두 개를 확정([DEC-369](06-decisions/decision-log.md)).
