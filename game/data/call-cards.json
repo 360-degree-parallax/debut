@@ -144,9 +144,9 @@
   "T02": [
    [
     "art/story/week2/rest-1.webp",
-    0.59,
-    0.53,
-    500
+    0.64,
+    0.342,
+    640
    ],
    [
     "art/story/week2/rest-2.webp",
@@ -155,10 +155,10 @@
     640
    ],
    [
-    "art/story/week2/rest-1.webp",
-    0.59,
-    0.53,
-    500
+    "art/story/paid-T02.webp",
+    0.52,
+    0.342,
+    640
    ]
   ],
   "T03": [
@@ -169,16 +169,16 @@
     640
    ],
    [
+    "art/story/paid-T03.webp",
+    0.47,
+    0.342,
+    640
+   ],
+   [
     "art/link-live/T03.webp",
     0.5,
     0.45,
     470
-   ],
-   [
-    "art/story/week2/field-1.webp",
-    0.47,
-    0.342,
-    640
    ]
   ],
   "T20": [

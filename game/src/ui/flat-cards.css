@@ -36,3 +36,6 @@
 dialog.fw1 button.fw1-go{border-radius:0;box-shadow:none;background:var(--px-btn-main)}
 .fw1-title p{color:#e3d6ff}
 .fw1-fans{color:#fff}
+/* LINK 대화방 큰 얼굴: 낮고 넓은 화면에서는 사진을 줄여 머리부터 턱까지 이름 위에 다 보이게 */
+.lkx-side:has(>.lkx-face[data-lk-photo]){container-type:size}
+.wrap.app .lkx-side>.lkx-face[data-lk-photo]{right:auto;width:min(100cqw,108cqh)}
