@@ -40,16 +40,13 @@ try {
       });
       await p.evaluate((v) => { localStorage.clear(); localStorage.setItem('debut-save', v); }, save);
       const cdp = await ctx.newCDPSession(p);
-      // 「퇴근」까지: 밤 화면의 마치는 단추(남은 일이 있으면 한 장 더)
+      // 「퇴근」까지: 밤 화면의 다음 날 단추 한 번(DEC-378: 확인 창 없음)
       const finish = async () => {
         await p.goto(url, { timeout: 120000 });
         const go = p.locator('.df-go:visible').first();
         await go.waitFor({ timeout: 60000 });
         await p.waitForTimeout(800);
         await go.click();
-        const more = p.locator('.sheet button:visible, [role="dialog"] button:visible', { hasText: /마치기|퇴근|넘기기/ }).first();
-        await p.waitForTimeout(200);
-        if (!(await p.locator('.night-turn, dialog.chapter-turn').count()) && await more.count()) await more.click();
       };
       const day = () => p.evaluate(() => { const x = JSON.parse(localStorage.getItem('debut-save')); return (x.state ?? x).day; });
       await p.addInitScript(() => {

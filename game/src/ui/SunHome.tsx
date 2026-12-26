@@ -1,10 +1,10 @@
 // 데뷔 전 HOME(DEC-247 「해가 지나가는 하루 + 앞에 선 한 사람」, 확정 시안 HC1 · HC2).
-// 아침(SunHome)과 하루가 끝난 밤(SunNight)이 같은 장면(SunScene)을 쓴다. 하늘 · 길 · 비스듬한 칸은 회사 일정 HOME(DayArc)의 것.
+// 아침 화면. 하루가 끝난 밤은 night-moon.tsx(DEC-378, 차오르는 달). 하늘 · 길 · 비스듬한 칸은 회사 일정 HOME(DayArc)의 것.
 // 보여 주고 있는 동작을 부를 뿐이다(규칙 · 값 · 난수는 그대로). 숨김 값은 받지도 내지도 않는다.
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { dayJobs, jobName } from '../core/week-grid';
-import { participants, type Job, type StudioState } from '../core/studio';
+import { jobName } from '../core/week-grid';
+import { participants, type Job } from '../core/studio';
 import type { GameState, SlotId } from '../core/model';
 import { wornOutfit } from '../core/wardrobe';
 import { ACT_DATA, activityView } from '../core/activity';
@@ -18,10 +18,8 @@ import { cssUrl, portraitUrl } from './Face';
 import { MemberScreen, memberBg, memberImg, standing } from './member-art';
 import { FaceCrop } from './DayParts';
 import { PxCells, PxFace } from './pixel';
-import { GrowTag, growToday, type Grow } from './day-grow';
 import { Back, Men, Panel, bustArt, placeArt, roomArt, type Art } from './DayArc';
 import { stand } from './day-arc-stand';
-import { showOf } from './day-arc-view';
 import { H, W, ay, px, roadPath, py, skyOf, topLine, tx, dome } from './day-arc-view';
 import URGENT from '../../data/home-a.json';
 import { bgOf, bustsOf } from './day-arc-art';
@@ -33,14 +31,13 @@ import { halfAt, urgentSay, type UrgentSay } from './urgent-say';
 import { ceoImg } from './ceo-art';
 import { weekTitle } from './week-header';
 import type { SchedSlot } from './home-view';
-import { SUN_TEXT as T, frontMember, frontSpeech, growLine, setFront, slotGain } from './sun-home-view';
+import { SUN_TEXT as T, frontMember, frontSpeech, growLine, setFront } from './sun-home-view';
 import './day-arc.css';
 import './sun-home.css';
 
 type Run = (f: (x: GameState) => unknown) => void;
 const CUT = 560;
 const DAY = ['월', '화', '수', '목', '금', '토', '일'];
-const DORM = 'art/story/dorm-night.webp';
 
 const flat = (src: string, pos = '50% 60%'): Art => ({ img: cssUrl(src), pos, size: 'cover', card: { pos, size: 'cover' } });
 /** 칸 그림: 장소 + 그 일을 하는 멤버(새 그림). place = 장소만. 앞에 선 사람이 그 일에 있으면(같은 사람이 크게 두 번) 장소만. */
@@ -51,7 +48,7 @@ function slotArt(s: GameState, job: Job | undefined, front: string, place = fals
   return busts ? bustArt(busts, bgOf(job.task, job.approach)) : placeArt(job.task, job.approach);
 }
 /** 앞에 설 멤버: 이 화면에서 누른 얼굴이 먼저, 아니면 저장된 고름 · 자동. */
-function useFront(s: GameState, jobIds: string[]) {
+export function useFront(s: GameState, jobIds: string[]) {
   const [pick, setPick] = useState('');
   const say = urgentSay(s); // DEC-274
   const front = s.members.some((m) => m.id === pick) ? pick : say?.id ?? frontMember(s, R, jobIds);
@@ -66,12 +63,12 @@ function shade(art: string) {
   return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => [['mask' + k, x], ['WebkitMask' + k, x]]));
 }
 
-function Bust({ s, id, night, pick }: { s: GameState; id: string; night?: boolean; pick: () => void }) {
+function Bust({ s, id, pick }: { s: GameState; id: string; pick: () => void }) {
   if (id === 'ceo') return <div key={id} class="sun-bust fresh ceo" data-front={id} aria-hidden="true"><img {...ceoImg('chest', 1)} alt="" /></div>;
   const art = outfitArt(id, wornOutfit(s, id));
   const fresh = !!standing(art, 'home')?.fresh;
   return <>
-    <div key={id} class={`sun-bust ${night ? 'night' : ''} ${fresh ? 'fresh' : ''}`} data-front={id} aria-hidden="true">
+    <div key={id} class={`sun-bust ${fresh ? 'fresh' : ''}`} data-front={id} aria-hidden="true">
       <img {...memberImg(portraitUrl(art), fresh ? 'arms' : 'chest', { screen: 'home' })} alt="" />
       {/* 새 그림은 덧칠 없이 그대로 */}
       {!fresh && <i style={{ '--m': cssUrl(art), ...shade(art) }} />}
@@ -95,12 +92,10 @@ function Bubble({ s, id, goRoom, urgent }: { s: GameState; id: string; goRoom: (
     : <p class="sun-bubble" data-sun-say aria-label={`${name}: ${say.text}`}>{body}</p>;
 }
 
-function Faces({ s, front, onPick, grows }: { s: GameState; front: string; onPick: (id: string) => void; grows?: Map<string, Grow[]> }) {
-  let order = 0;
+function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id: string) => void }) {
   return <ul class="sun-faces" aria-label={`멤버 ${T.stamina}`}>{s.members.map((m) => {
     const v = Math.round(m.state.stamina);
-    const g = grows?.get(m.id)?.[0];
-    return <li key={m.id}>{g && <span class="up"><GrowTag g={g} order={order++} /></span>}<button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
+    return <li key={m.id}><button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
       aria-pressed={m.id === front} aria-label={`${m.name} ${T.stamina} ${v}`} onClick={() => onPick(m.id)}>
       <PxFace id={m.id} on={m.id === front} /><PxCells v={v / 100} w={4} low={v < R.studio.lowStamina} /></button></li>;
   })}</ul>;
@@ -127,7 +122,7 @@ function TopRight({ s, month, children }: { s: GameState; month?: () => void; ch
   </div>;
 }
 
-function FrontSheet({ s, run, close, done }: { s: GameState; run: Run; close: () => void; done: () => void }) {
+export function FrontSheet({ s, run, close, done }: { s: GameState; run: Run; close: () => void; done: () => void }) {
   const rows = [{ id: '', name: T.auto }, ...s.members.map((m) => ({ id: m.id, name: m.name }))];
   return <Sheet class="sun-sheet" label={T.front} onDismiss={close}>
     <header><b>{T.front}</b><button type="button" onClick={close}>닫기</button></header>
@@ -138,7 +133,7 @@ function FrontSheet({ s, run, close, done }: { s: GameState; run: Run; close: ()
 }
 
 /** 앞에 설 멤버 창: 그림을 누르거나 ≡ 메뉴의 「앞에 설 멤버」. */
-function useFrontSheet() {
+export function useFrontSheet() {
   const [open, setOpen] = useState(false);
   useShellRequest(['front'], () => setOpen(true));
   return [open, setOpen] as const;
@@ -146,9 +141,9 @@ function useFrontSheet() {
 
 /**
  * 왼쪽 위: 최대 두 줄. 첫 줄 = 요일 + 단계, 둘째 줄 = 프로듀서 말(아침 HOME). 누르면 전체(안내 글 · 오늘 고정 일정 · 프로듀서).
- * D-day는 오른쪽 위에 있어 여기서는 뺌. tools = 날짜 아래 작은 글 단추(밤: 오늘 기록).
+ * D-day는 오른쪽 위에 있어 여기서는 뺌. 
  */
-function Day({ s, info, tools }: { s: GameState; info?: boolean; tools?: ComponentChildren }) {
+function Day({ s, info }: { s: GameState; info?: boolean }) {
   const [open, setOpen] = useState(false);
   const v = info ? activityView(s, R, F) : null;
   const first = v?.line.split('. ')[0]!.replace(/\.$/, '') ?? '';
@@ -159,7 +154,6 @@ function Day({ s, info, tools }: { s: GameState; info?: boolean; tools?: Compone
     {v ? <button type="button" class="sun-head-text" data-sun-detail aria-haspopup="dialog" onClick={() => setOpen(true)}>
       {day}{v.producer && <span class="sun-act">{v.producer}</span>}
     </button> : day}
-    {tools && <div class="sun-head-tools">{tools}</div>}
     {open && v && <Sheet class="sun-sheet detail" label={line} onDismiss={() => setOpen(false)}>
       <header><b>{line}</b><button type="button" onClick={() => setOpen(false)}>닫기</button></header>
       <p>{v.line}</p>{sched && <p>{sched}</p>}{v.producer && <p>{v.producer}</p>}
@@ -247,48 +241,3 @@ export function SunHome({ s, run, slots, weekly, month, goRoom, chips, proceed, 
   </section></MemberScreen.Provider>;
 }
 const hit = (a: number, b: number): Record<string, string> => { const d = dome(a, b, 96); return { left: d.left, width: d.width, clipPath: d.clip }; };
-
-/** 하루가 끝난 밤의 장면(DayScreen 안). 단추 · 알림 · 대화는 하루 화면이 그린다. */
-export function SunNight({ s, run, w, goRoom, tools }: { s: GameState; run: Run; w: StudioState; goRoom: (room: string) => void;
-  /** 날짜 줄 아래의 작은 글 단추 */ tools?: ComponentChildren }) {
-  // 회사 일정 밤도 같은 구성(DEC-272). 칸 이름 · 장소만 회사 일정에서 읽음
-  const fixedOf = (slot: SlotId) => { const h = s.hand?.day === s.day ? s.hand.slots[slot] : null; return h?.type === 'fixed' ? h : null; };
-  const d = s.day % 7;
-  const jobs = w.actual?.[d] ?? dayJobs(w, d);
-  const cards = s.results.filter((c) => c.day === s.day && (c.work || c.slot));
-  const halfOf = (c: (typeof cards)[number]): SlotId => c.slot ?? (c.minute <= R.dayStartMinute + R.hand.slotMinutes.am ? 'am' : 'pm');
-  const cell = (slot: SlotId, i: number): Cell => {
-    const card = cards.find((c) => halfOf(c) === slot);
-    const own = showOf(s, slot)?.name ?? s.activity?.sched[s.day]?.[slot]?.label ?? fixedOf(slot)?.label;
-    const title = card?.title.replace(/^(오전|오후) · /, '').split(' — ')[0];
-    const job = jobs.find((j) => card?.work?.task === j.task) ?? jobs[i];
-    const name = own ?? title ?? (job ? jobName(job) : '');
-    const g = name ? slotGain(s, R, slot) : null;
-    return { name, job, sub: g ? <>{g.label}<em>{g.value}</em></> : undefined };
-  };
-  const a = cell('am', 0), p = cell('pm', 1);
-  // 오른쪽은 오후 일의 장소(없으면 오전)
-  const at = (slot: SlotId, c: Cell) => { const x = s.activity?.sched[s.day]?.[slot] ?? fixedOf(slot); return x ? { task: x.task, approach: 'approach' in x ? x.approach : null } : c.job; };
-  const where = at('pm', p) ?? at('am', a);
-  const { front, setPick, say } = useFront(s, jobs.flatMap((j) => participants(s, j)));
-  const moon = tx(20.4);
-  const [pickOpen, setPickOpen] = useFrontSheet();
-  const grows = growToday(s);
-  return <MemberScreen.Provider value="home">
-    <div class="arc-canvas">
-      <Back sky="night" stars orb={moon} moon ray white={moon} node={{ x: CUT, on: true }} cuts={[CUT]}>
-        <Panel a={0} b={CUT} slant={96} src={flat(DORM, '50% 40%')} shade="night" cls="sun-n1" />
-        <Panel a={CUT} b={W} slant={96} src={where ? placeArt(where.task, where.approach) : roomArt()} shade="night2" cls="sun-n2" />
-      </Back>
-      <Bust s={s} id={front} night pick={() => setPickOpen(true)} />
-      <Day s={s} tools={tools} />
-      <TopRight s={s} />
-      <Bubble s={s} id={front} goRoom={goRoom} urgent={say} />
-      {a.name && <Seq side="am" cell={a} />}
-      {p.name && <Seq side="pm" cell={p} />}
-      <Faces s={s} front={front} onPick={setPick} grows={grows} />
-    </div>
-    {pickOpen && <FrontSheet s={s} run={run} close={() => setPickOpen(false)} done={() => setPick('')} />}
-  </MemberScreen.Provider>;
-}
-

@@ -43,7 +43,7 @@ try {
     for(let n=0;n<100&&!await game().locator('.sun-night').isVisible().catch(()=>false);n++)await p.waitForTimeout(100);
     const frame=game();
     await frame.addStyleTag({content:'.devdock{display:none!important}'});
-    const resume=frame.locator('.sun-todo button').filter({hasText:'이어서 보기'});
+    const resume=frame.locator('.nm-item').filter({hasText:'이어서 보기'});
     await resume.waitFor({timeout:10000}).catch(async e=>{console.error(errors,await frame.locator('body').innerText().then(t=>t.slice(0,380)));throw e});
     const box=await resume.boundingBox();
     assert.ok(box&&box.width>=44&&box.height>=44);
@@ -54,7 +54,7 @@ try {
     await p.reload();
     for(let n=0;n<100&&!await game().locator('.sun-night').isVisible().catch(()=>false);n++)await p.waitForTimeout(100);
     await game().locator('.sun-night').waitFor({timeout:4000});
-    assert.equal(await game().locator('.sun-todo button').filter({hasText:'이어서 보기'}).count(),0);
+    assert.equal(await game().locator('.nm-item').filter({hasText:'이어서 보기'}).count(),0);
     assert.deepEqual(errors,[]);
     console.log(width,height,'복귀와 응답 완료');
   }

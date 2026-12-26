@@ -218,9 +218,8 @@ try {
     await dismissReport(g);
     const chip=g.locator('[data-chip=talk]'); // 데뷔 전 밤은 앞에 선 사람의 「답하기」(DEC-274)
     await chip.waitFor({timeout:30000});
-    await oneLine(t,'.df-todo');
     await t.shot('6-week2-day-chip');
-    assert.equal(await g.locator('.df-faces button[aria-label^="강태건"]').count(),0,'칩과 얼굴 알림이 겹치지 않음');
+    assert.equal(await g.locator('.nm-item[data-room="T02"]').count(),0,'답하기 단추와 목록이 겹치지 않음');
     await chip.click();
     await g.locator('.df-talk .lkx-answer-row button').first().waitFor({timeout:30000});
     await t.close();
@@ -248,12 +247,12 @@ try {
     const t=await open(saves.post),{g}=t;
     await dismissReport(g);
     const chip=g.locator('[data-chip=post]');
-    // 밤에는 더 급한 것이 있으면 「+n」 목록 안에 있음(DEC-247)
+    // 밤에는 더 급한 것이 있으면 「그 밖 n」 다음 묶음에 있음(DEC-378)
     await g.locator('.df-day, .sun').first().waitFor({timeout:30000});
-    if(!await chip.waitFor({timeout:5000}).then(()=>true,()=>false))await g.locator('[data-chip-more]').click();
+    if(!await chip.waitFor({timeout:5000}).then(()=>true,()=>false))for(let i=0;i<5&&!await chip.count();i++)await g.locator('[data-chip-more]').click();
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'바깥 제안은 칩 하나');
-    assert.match(await chip.innerText(),/^제안 \d+건/);
+    assert.match(await chip.innerText(),/제안 \d+건/);
     await chip.click();
     await g.locator('[data-mx-slot]').first().waitFor({timeout:30000});
     await g.getByText('화보 촬영 스튜디오가 하루 비었다.').first().waitFor({timeout:15000});

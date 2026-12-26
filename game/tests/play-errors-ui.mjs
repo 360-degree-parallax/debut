@@ -137,11 +137,11 @@ try {
       await p.locator('.pu-choice[data-opt=wait]').click(); const next = p.locator('.pp-next'); await next.waitFor(); await page.waitForTimeout(900); await shot('06-press-done');
       const seat = await p.evaluate(() => { const b = document.querySelector('.pp-next').getBoundingClientRect(), n = document.querySelector('.mtabs')?.getBoundingClientRect().top ?? innerHeight, k = document.querySelector('.pu-kept-row').getBoundingClientRect(); return [b.height >= 43.5, b.bottom <= n + 1, b.top >= k.bottom - 1]; });
       assert.deepEqual(seat, [true, true, true], '「다음」 자리'); await next.click(); await p.locator('.pp-urgent').waitFor({ state: 'detached' });
-      // 2 금요일: 남은 답을 확인하고 마치면, 팬 반응 뒤에 다시 묻지 않는다
+      // 2 금요일: 남은 답이 있어도 한 번에 마치고, 팬 반응이 이어진다
       p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.df-go').click();
-      await p.locator('.end-day').waitFor(); await shot('03-end-day'); await p.locator('.end-go').click();
+      await shot('03-night');
       await p.locator('[data-week-reaction-next]').waitFor(); await shot('04-reaction'); await p.locator('[data-week-reaction-next]').click();
-      await p.locator('.wrx').waitFor({ state: 'detached' }); assert.equal(await p.locator('.end-day').count(), 0, '하루 마치기를 두 번 물음');
+      await p.locator('.wrx').waitFor({ state: 'detached' });
       // 3 메일의 요일
       p = await open('mail'); await p.locator('.mtabs button', { hasText: 'POST' }).click(); await p.locator('.pane-mail,.po,.mx-av').first().waitFor();
       const text = await p.locator('main.tabbed').innerText(); for (const [, n, d] of text.matchAll(/DAY (\d+) \((.)\)/g)) assert.equal(d, '월화수목금토일'[(n - 1) % 7], `DAY ${n} (${d})`);
@@ -169,7 +169,7 @@ try {
       const before = await cards(); await p.locator('[data-swap-open]').first().click(); await p.locator('[data-swap-all]').click(); await p.locator('.wkd-pick').waitFor();
       await p.locator('.wb-back').click(); await p.locator('[data-morning-start]').waitFor(); assert.equal(await cards(), before, '다녀오면 아침 카드 자리가 무너짐'); await shot('09-morning-back');
       // 10 · 20 꼭 해야 하는 검수가 맨 위, 거기서 연 검수는 화면 전체
-      p = await open('review'); await p.locator('.df-go').click(); assert.match(await p.locator('.end-day li,.end-day .end-row').first().innerText(), /검수해야/); await shot('10-end-must'); await p.locator('.end-day button', { hasText: '검수' }).click(); await p.locator('.wr.rc').waitFor();
+      p = await open('review'); await p.locator('.df-go').click(); const must = p.locator('.nm-item').first(); assert.match(await must.innerText(), /검수해야/); await shot('10-end-must'); await must.click(); await p.locator('.wr.rc').waitFor();
       const full = await p.locator('.wr.rc').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left <= 1, r.top <= 1, r.right >= innerWidth - 1, r.bottom >= innerHeight - 1]; }); await shot('10-review'); assert.deepEqual(full, [true, true, true, true], '검수가 화면을 다 쓰지 않음');
       // 15 HOME 말풍선은 일정 글과 겹치지 않는다
       p = await open('home'); await p.locator('.sun-home .sun-bubble').waitFor(); assert.equal(await p.locator('.vn').count(), 0); await shot('11-home');
