@@ -32,7 +32,7 @@ const oldSave = (seed = 7): GameState => {
 };
 /** 밤 → 다음 아침(게임 층 act.endDay: 손패 · 소식 포함). 아침 브리핑 줄은 lines에 모음. */
 const pass = (st: GameState, lines: string[] = []) => { st.phase = 'night'; act.endDay(st); lines.push(...st.briefing); };
-const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of CORE_SKILLS) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
+const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of [...CORE_SKILLS, 'stage'] as const) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
 const clearUrgent = (st: GameState) => { for (const i of st.incidents) if (i.status === 'open') i.status = 'done'; if (st.chat) st.chat.call = null; };
 const skipTo = (st: GameState, day: number, lines: string[] = []) => {
   for (let i = 0; st.day < day; i++) {

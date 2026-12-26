@@ -583,27 +583,49 @@
     "seungjae": {
       "value": {"fromDay": 14, "stage": 1, "stamina": 40, "follow": 2, "close": 4},
       "status": "가안",
-      "source": "DEC-415 14일째 뒤 · 관계 1단계 이상 · 체력 40 이하인 날 밤에 고민이 오고, 답한 뒤 2일 · 4일 지나 이어짐"
+      "source": "DEC-416 14일째 뒤 · 관계 1단계 이상 · 체력 40 이하인 날 밤에 고민이 오고, 답한 뒤 2일 · 4일 지나 이어짐"
     },
     "junhee": {
       "value": {"days": 7, "answers": 2, "follow": 2},
       "status": "가안",
-      "source": "DEC-415 승재 이야기가 시작된 뒤, 최근 7일 승재 LINK에 2번 넘게 답하고 준희에게는 답이 없으면"
+      "source": "DEC-416 승재 이야기가 시작된 뒤, 최근 7일 승재 LINK에 2번 넘게 답하고 준희에게는 답이 없으면"
     },
     "absent": {
       "value": {"after": 3, "until": 6, "stamina": 40, "motivation": 30},
       "status": "가안",
-      "source": "DEC-415 연습 불참에 답한 뒤 3~6일, 체력 40 이하 또는 의욕 30 이하면 그 멤버가 다시 연락"
+      "source": "DEC-416 연습 불참에 답한 뒤 3~6일, 체력 40 이하 또는 의욕 30 이하면 그 멤버가 다시 연락"
     },
     "expire": {
       "value": {"story": 3, "absent": 2},
       "status": "가안",
-      "source": "DEC-415 답하지 않으면 조용히 끝남(불참은 쉬는 쪽)"
+      "source": "DEC-416 답하지 않으면 조용히 끝남(불참은 쉬는 쪽)"
     },
     "effects": {
       "value": {"sj1.home": {"rapport": 2, "guard": -1}, "sj1.ask": {"rapport": 2, "guard": -2}, "sj2.rest": {"stamina": 8, "rapport": 1}, "sj2.watch": {"chemi": 1, "rapport": 2}, "sj3.note": {"rapport": 3, "guard": -2}, "sj3.team": {"rapport": 1, "guard": -1, "combi": 1}, "jh1.want": {"rapport": 2, "guard": -1}, "jh1.time": {"chemi": 1, "rapport": 1}, "jh2.one": {"chemi": 1, "rapport": 1}, "jh2.all": {"rapport": 2, "guard": -1}, "absent.rest": {"stamina": 12, "motivation": 3}, "absent.coach": {"motivation": 8, "rapport": 2}, "absent.silent": {"stamina": 8}},
       "status": "가안",
-      "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
+      "source": "DEC-416 선택지별 작은 변화. 화면에 미리 알리지 않음"
+    }
+  },
+  "monthExam": {
+    "weights": {
+      "value": [{ "core": 0.4, "live": 0.4, "stage": 0.2 }, { "core": 0.25, "live": 0.65, "sync": 0.1 }, { "core": 0.5, "live": 0.25, "sync": 0.05, "stage": 0.2 }],
+      "status": "가안",
+      "source": "DEC-417(사용자 2026-12-26 「데뷔확률 높은듯」 · 「나머지부분도 밸런싱」): 첫 월말 본업 1 → 본업 0.4 · 라이브 0.4 · 무대 0.2, 둘째 0.3 · 0.35 · 호흡 0.35 → 0.25 · 0.65 · 0.1, 데뷔 0.35 · 0.2 · 0.15 · 무대 0.3 → 0.5 · 0.25 · 0.05 · 0.2(호흡 값이 다른 값의 두 배라 넷이 연습만 해도 늘 통과). DEC-416 월말마다 다른 평가: 첫 월말 · 둘째 월말 · 데뷔 차례의 점수 비중. core = 본업(보컬 · 댄스 · 랩) 평균. 새 저장(fixed4)의 데뷔 전 평가만"
+    },
+    "mix": {
+      "value": { "liveVocal": 0.6, "liveStage": 0.4, "syncDance": 0.75, "syncCombi": 0.25 },
+      "status": "가안",
+      "source": "DEC-416 라이브 = 보컬 · 무대, 호흡 = 댄스 평균 · 멤버 콤비 평균"
+    },
+    "gates": {
+      "value": [{ "low": 20 }, { "live": 21, "sync": 22 }, { "stage": 19.1, "live": 24, "sync": 24 }],
+      "status": "가안",
+      "source": "DEC-416 평가 조건(원래 단위, low = 본업 평균이 가장 낮은 멤버). 연장한 데뷔 평가는 보지 않음. DEC-408 성장 폭에 맞춰 둘째 라이브 22 → 21, 데뷔 무대 21 → 19.1(시작 평균 19라 무대를 한 번도 안 하면 걸림). block-sim ROOM=1 · 14판, DEC-411 · PR #411 시작 값과 겹친 상태. 첫 월말 low 16 → 20(#411 시작 본업 평균 17.3~17.7이라 16은 아무도 안 걸림)"
+    },
+    "stamina": {
+      "value": 21,
+      "status": "가안",
+      "source": "DEC-416 모든 평가: 가장 지친 멤버의 체력 하한"
     }
   },
   "opening": {
@@ -674,25 +696,43 @@
       "status": "가안",
       "source": "DEC-117 · 07-ideation/flow-to-debut-2026-12-12.md — 새 저장(opening.flow 'fixed4')만. novaDebutDay: 라이벌 NHF가 먼저 데뷔하는 날(내부 day 48 = DAY 49, 우리 데뷔 평가 day 83보다 앞). 명단 = data/first-cast.json rivalPlan nova. offerDay: DAY 6(내부 day 5) 선배 방문과 함께 손패에 한 장 보장하는 첫 외부 섭외 제안(캐스팅 세 길은 4명이 꽉 찬 팀이라 안 씀, DEC-116). offerTask · offerApproach: 보장 카드의 업무 · 방식(작은 행사 미팅, 기존 chance 카드 ext_meeting). offerLifeDays: 카드 시한 일수(둘째 주에 받을 수 있게 8일 = day 5~12)"
     },
-    "fixed4GrowthStart": {
+    "fixed4Prev": {
       "value": {
-        "T01": { "vocal": 22, "dance": 21, "rap": 9, "stage": 26, "variety": 17, "comm": 19, "allure": 25 },
-        "T02": { "vocal": 33, "dance": 44, "rap": 7, "stage": 22, "variety": 15, "comm": 26, "allure": 18 },
-        "T03": { "vocal": 12, "dance": 27, "rap": 6, "stage": 25, "variety": 20, "comm": 15, "allure": 43 },
-        "T20": { "vocal": 9, "dance": 16, "rap": 41, "stage": 15, "variety": 20, "comm": 23, "allure": 14 }
+        "start": {
+          "T01": { "vocal": 19, "dance": 18, "rap": 6, "stage": 23, "variety": 14, "comm": 16, "allure": 22 },
+          "T02": { "vocal": 30, "dance": 41, "rap": 4, "stage": 19, "variety": 12, "comm": 23, "allure": 15 },
+          "T03": { "vocal": 9, "dance": 24, "rap": 3, "stage": 22, "variety": 17, "comm": 12, "allure": 40 },
+          "T20": { "vocal": 6, "dance": 13, "rap": 38, "stage": 12, "variety": 17, "comm": 20, "allure": 11 }
+        },
+        "growthStart": {
+          "T01": { "vocal": 22, "dance": 21, "rap": 9, "stage": 26, "variety": 17, "comm": 19, "allure": 25 },
+          "T02": { "vocal": 33, "dance": 44, "rap": 7, "stage": 22, "variety": 15, "comm": 26, "allure": 18 },
+          "T03": { "vocal": 12, "dance": 27, "rap": 6, "stage": 25, "variety": 20, "comm": 15, "allure": 43 },
+          "T20": { "vocal": 9, "dance": 16, "rap": 41, "stage": 15, "variety": 20, "comm": 23, "allure": 14 }
+        }
       },
       "status": "가안",
-      "source": "2026-12-21 · 시작 실력 조정 전 성장량을 계산하는 기준. 저장된 실제 시작값과의 차이만 반영."
+      "source": "PR #411 전의 fixed4Start · fixed4GrowthStart. 그 값으로 시작한 저장은 같은 성장량을 유지."
+    },
+    "fixed4GrowthStart": {
+      "value": {
+        "T01": { "vocal": 40, "dance": 14, "rap": 8, "stage": 26, "variety": 17, "comm": 20, "allure": 23 },
+        "T02": { "vocal": 14, "dance": 40, "rap": 8, "stage": 22, "variety": 18, "comm": 26, "allure": 20 },
+        "T03": { "vocal": 23, "dance": 29, "rap": 9, "stage": 20, "variety": 13, "comm": 13, "allure": 40 },
+        "T20": { "vocal": 9, "dance": 13, "rap": 40, "stage": 20, "variety": 19, "comm": 23, "allure": 23 }
+      },
+      "status": "가안",
+      "source": "고정 4인 새 시작값 +3. 성장 계산의 300점 보정 유지."
     },
     "fixed4Start": {
       "value": {
-        "T01": { "vocal": 19, "dance": 18, "rap": 6, "stage": 23, "variety": 14, "comm": 16, "allure": 22 },
-        "T02": { "vocal": 30, "dance": 41, "rap": 4, "stage": 19, "variety": 12, "comm": 23, "allure": 15 },
-        "T03": { "vocal": 9, "dance": 24, "rap": 3, "stage": 22, "variety": 17, "comm": 12, "allure": 40 },
-        "T20": { "vocal": 6, "dance": 13, "rap": 38, "stage": 12, "variety": 17, "comm": 20, "allure": 11 }
+        "T01": { "vocal": 37, "dance": 11, "rap": 5, "stage": 23, "variety": 14, "comm": 17, "allure": 20 },
+        "T02": { "vocal": 11, "dance": 37, "rap": 5, "stage": 19, "variety": 15, "comm": 23, "allure": 17 },
+        "T03": { "vocal": 20, "dance": 26, "rap": 6, "stage": 17, "variety": 10, "comm": 10, "allure": 37 },
+        "T20": { "vocal": 6, "dance": 10, "rap": 37, "stage": 17, "variety": 16, "comm": 20, "allure": 20 }
       },
       "status": "가안",
-      "source": "2026-12-21 · 고정 4인의 실력 7축 시작값을 300점씩 낮춤. 개인 강약점과 멤버 간 차이 유지."
+      "source": "고정 4인 총합 506, 본업 합 211 유지. 개인 총합 126~127, 본업 52~53, 각자 주특기 37."
     },
     "evalFirst": {
       "value": { "motivation": 4 },
@@ -821,22 +861,22 @@
         {
           "day": 27,
           "name": "첫 월말 평가",
-          "target": 23.5
+          "target": 22
         },
         {
           "day": 55,
           "name": "둘째 월말 평가",
-          "target": 26
+          "target": 28.2
         },
         {
           "day": 83,
           "name": "데뷔 평가",
-          "target": 30,
+          "target": 32.5,
           "debut": true
         }
       ],
       "status": "가안",
-      "source": "DEC-408(사용자 2026-12-26, 한 번에 30~100점): 성장 폭이 줄어 기준을 45 · 48 · 50 → 23.5 · 26 · 30으로(방식 4 × 12판, 첫 월말은 전처럼 어렵고 데뷔 평가는 첫 시도 통과). 전 기록: 첫 월말 평가 target 41 → 45(DEC-237 ⑤, 사용자 2026-12-24: 첫 주 성장을 2주차와 같게 하면서 통과율을 전과 비슷하게. 자유 편성 자동 진행 방식 4 × 30판: 전 58% → 성장만 72% → 45이면 60%). 데뷔 평가 target 52 → 50(DEC-170, 사용자 2026-12-15, balance-plan E3 중간값: 시드 60 현장 위주 첫 시도 67% → 87%. 48이면 93%지만 데뷔가 당겨져 1년 끝 잔고 중앙 781 → 553만으로 줄어 50으로 정함, 50이면 658만). DEC-077 ③ 창업 ~ 데뷔 3달(월말 두 번 + 데뷔 평가) · 날짜는 한 달 = 28일(idol.monthDays). 기준(target)은 본업 평균 가안 — 월말은 연습생 전원, 데뷔 평가는 본업 평균 상위 5명. 2026-12-11 다시 맞춤(DEC-081 셀렉 5명 기준): tests/debut-sim.ts 시뮬(시드 60개 × 손패 플레이 셋 · 본업 평균은 소수 한 자리, 셀렉은 무작위 5명) 첫 결과 통과율 — 옛 기준 45 · 52 · 58이면 연습 위주 85 · 82 · 70% / 섞기 55 · 48 · 37% / 현장 위주 3 · 0 · 0%. 섞기(오전 연습 · 오후 카드, 급한 일 챙김)가 70~85% 통과하게 41 · 48 · 52 → 연습 위주 98 · 98 · 98% / 섞기 80 · 77 · 78% / 현장 위주 12 · 0 · 0%. 재는 법: DEBUT_SIM=60 npx vitest run tests/debut-sim.print.test.ts --silent=false"
+      "source": "DEC-417(사용자 2026-12-26 「데뷔확률 높은듯」): 첫 월말 23.5 → 22(식이 바뀜), 둘째 26 → 28.2, 데뷔 30 → 32.5. PR #424까지 합친 상태 방식 4 × 20판의 통과 65 · 83 · 60%(데뷔는 32.3으로 돌린 점수에 32.5를 대어 셈). DEC-408(사용자 2026-12-26, 한 번에 30~100점): 성장 폭이 줄어 기준을 45 · 48 · 50 → 23.5 · 26 · 30으로(방식 4 × 12판, 첫 월말은 전처럼 어렵고 데뷔 평가는 첫 시도 통과). 전 기록: 첫 월말 평가 target 41 → 45(DEC-237 ⑤, 사용자 2026-12-24: 첫 주 성장을 2주차와 같게 하면서 통과율을 전과 비슷하게. 자유 편성 자동 진행 방식 4 × 30판: 전 58% → 성장만 72% → 45이면 60%). 데뷔 평가 target 52 → 50(DEC-170, 사용자 2026-12-15, balance-plan E3 중간값: 시드 60 현장 위주 첫 시도 67% → 87%. 48이면 93%지만 데뷔가 당겨져 1년 끝 잔고 중앙 781 → 553만으로 줄어 50으로 정함, 50이면 658만). DEC-077 ③ 창업 ~ 데뷔 3달(월말 두 번 + 데뷔 평가) · 날짜는 한 달 = 28일(idol.monthDays). 기준(target)은 본업 평균 가안 — 월말은 연습생 전원, 데뷔 평가는 본업 평균 상위 5명. 2026-12-11 다시 맞춤(DEC-081 셀렉 5명 기준): tests/debut-sim.ts 시뮬(시드 60개 × 손패 플레이 셋 · 본업 평균은 소수 한 자리, 셀렉은 무작위 5명) 첫 결과 통과율 — 옛 기준 45 · 52 · 58이면 연습 위주 85 · 82 · 70% / 섞기 55 · 48 · 37% / 현장 위주 3 · 0 · 0%. 섞기(오전 연습 · 오후 카드, 급한 일 챙김)가 70~85% 통과하게 41 · 48 · 52 → 연습 위주 98 · 98 · 98% / 섞기 80 · 77 · 78% / 현장 위주 12 · 0 · 0%. 재는 법: DEBUT_SIM=60 npx vitest run tests/debut-sim.print.test.ts --silent=false"
     },
     "posterAt": {"value": {"eval": 45, "debut": 50}, "status": "가안", "source": "DEC-408 — 멤버 한 명의 본업이 이 실력에 닿으면 실력 사진(DEC-377). 평가 기준이 내려가도 처음부터 받지 않게 전 평가 기준 값을 그대로 둠"},
     "extension": {
@@ -875,12 +915,12 @@
     },
     "debutStage": {
       "value": {
-        "popularity": 18,
+        "popularity": 16,
         "ease": 6,
-        "easeMax": 18
+        "easeMax": 16
       },
       "status": "가안",
-      "source": "DEC-180(2026-12-18 사용자, balance-plan E4): ease 3 → 6 · easeMax 12 → 18 — 연장마다 인기 기준 18 → 12 → 6 → 0. 바닥이 6이면 제안을 안 받고 연습만 하는 판(데뷔 전 인기 약 4)은 영영 연장이라 데뷔 0/30이었음. 0까지 내리면 연습만 해도 세 번째 연장 뒤(DAY 168쯤) 데뷔(30/30, 대표 신임은 거의 0). 첫 시도 기준 18은 그대로. DEC-162(2026-12-15 사용자): popularity 20 → 18 — 기회 카드 25% 플레이 통과 17% → 약 35%(측정값 재계산, balance-plan.md E1). 사용자 2026-12-14 5차: popularity 26 → 20(데뷔 준비 주간 주말 휴무로 현장 일이 줄어 데뷔 평가 때 인기 약 25% 낮아짐 — 섞기 방식 3차 통과 34 → 55/60, 현장 위주 51/60 그대로). DEC-128(2026-12-12) — 새 저장(fixed4) 데뷔 평가의 둘째 기준: 보이는 값 「인기」(group.popularity)가 popularity 이상이어야 통과(본업 평균과 둘 다). 현장 · 홍보 없이 훈련만 하면 데뷔 평가 때 인기가 0~5라 연장. 연장 한 번마다 기준 −ease(최대 −easeMax, 26 → 23 · 20 …). 월말 평가는 해당 없음. 값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」 시뮬로 맞춤"
+      "source": "DEC-417(사용자 2026-12-26 「데뷔확률 높은듯」): popularity 18 → 16, 연장마다 16 → 10 → 4 → 0. 인기 기준에는 촬영 · 동행 위주만 걸려서 낮추고 점수로 어렵게 함. DEC-180(2026-12-18 사용자, balance-plan E4): ease 3 → 6 · easeMax 12 → 18 — 연장마다 인기 기준 18 → 12 → 6 → 0. 바닥이 6이면 제안을 안 받고 연습만 하는 판(데뷔 전 인기 약 4)은 영영 연장이라 데뷔 0/30이었음. 0까지 내리면 연습만 해도 세 번째 연장 뒤(DAY 168쯤) 데뷔(30/30, 대표 신임은 거의 0). 첫 시도 기준 18은 그대로. DEC-162(2026-12-15 사용자): popularity 20 → 18 — 기회 카드 25% 플레이 통과 17% → 약 35%(측정값 재계산, balance-plan.md E1). 사용자 2026-12-14 5차: popularity 26 → 20(데뷔 준비 주간 주말 휴무로 현장 일이 줄어 데뷔 평가 때 인기 약 25% 낮아짐 — 섞기 방식 3차 통과 34 → 55/60, 현장 위주 51/60 그대로). DEC-128(2026-12-12) — 새 저장(fixed4) 데뷔 평가의 둘째 기준: 보이는 값 「인기」(group.popularity)가 popularity 이상이어야 통과(본업 평균과 둘 다). 현장 · 홍보 없이 훈련만 하면 데뷔 평가 때 인기가 0~5라 연장. 연장 한 번마다 기준 −ease(최대 −easeMax, 26 → 23 · 20 …). 월말 평가는 해당 없음. 값은 DEC-128 · 07-ideation/year-balance-sim-2026-12-12.md 「DEC-128 뒤」 시뮬로 맞춤"
     },
     "debutComebackOffset": {
       "value": 0,

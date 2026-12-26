@@ -20,6 +20,11 @@ function game(): GameState {
 /** 팀 본업을 value로 맞추고 차례 step의 평가를 판정 */
 function judge(st: GameState, step: 0 | 1, value: number) {
   for (const m of st.members) for (const k of CORE) m.skills[k] = value;
+  // 둘째 평가의 라이브와 호흡에 쓰는 무대·조합도 같은 값으로 고정한다.
+  if (step === 1) {
+    for (const m of st.members) m.skills.stage = value;
+    for (const pair of Object.values(st.rel.pairs)) pair.combi = value;
+  }
   st.day = C[step]!.day;
   st.checkpoint = { day: st.day, name: C[step]!.name, done: false, result: null };
   st.opening!.step = step;

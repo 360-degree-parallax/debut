@@ -3,6 +3,7 @@ import type { LinkCareRules } from './link-care';
 import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
 import type { CompanyRules } from './company';
+import type { MonthExamRules } from './month-exam';
 import type { FeedRules } from './feed';
 import type { ProfileRules } from './bonds';
 import type { NamingRules } from './naming';
@@ -77,6 +78,7 @@ export interface Rules {
   offseason: OffseasonRules;
   /** 월말 노트북(con-05-opening §4 · manager-company §15, 가안). */
   notebook: NotebookRules;
+  monthExam: MonthExamRules;
   linkCare: LinkCareRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
@@ -342,6 +344,8 @@ export interface OpeningRules {
   /** 첫 주 대본 미룬 분기(Codex DAY 3 · 5 · 6): 합동 카드 표식이 보이는 날 범위 · 공식 글 반응으로 칠 최소 댓글 수 */
   fixed4Tut2: { joinMarkFrom: number; joinMarkTo: number; reactMinComments: number };
   fixed4GrowthStart?: Record<string, Record<string, number>>;
+  /** PR #411 전의 시작 값(그때 시작한 저장의 성장 보정 판정용) */
+  fixed4Prev?: { start: Record<string, Record<string, number>>; growthStart: Record<string, Record<string, number>> };
   fixed4Start: Record<string, Record<string, number>>; // 새 저장 고정 4인 시작 실력(내부 단위)
   fixed4Schedule: { novaDebutDay: number; offerDay: number; offerTask: string; offerApproach: string; offerLifeDays: number };
   /** DEC-119(새 저장만): 월말 평가 미달 특별 훈련 주간(일 수 · 잠기는 칸 · 업무 · 방식 · 표시 시각) + 평가 대표 한마디 아슬아슬 폭 */
@@ -428,6 +432,7 @@ export const RULES: Rules = {
   notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   linkCare: Object.fromEntries(Object.entries(r.linkCare).map(([k, x]) => [k, v(x)])) as unknown as LinkCareRules,
+  monthExam: Object.fromEntries(Object.entries(r.monthExam).map(([k, x]) => [k, v(x)])) as unknown as MonthExamRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,

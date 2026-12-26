@@ -51,6 +51,7 @@ try {
       for (let i = 0, a; i < 6 && (a = pendingActivity(s)); i++) markSeen(s, a.kind);
       for (let i = 0, l; i < 6 && (l = pendingLife(s)); i++) {
         if (l.kind === 'bond') { const v = bondView(s); if (!v.done) act.life.bondPick(s, v.choices[0].id); act.life.bondClose(s); }
+        else if (l.kind === 'seen') { act.life.seenPick(s, 0); act.life.seenClose(s); } // 직접 본 장면도 읽고 닫음
         else if (l.kind !== 'exit') act.life.seen(s, l);
       }
       if (weekendInvite(s, R)) answerWeekend(s, R, s.day, false);

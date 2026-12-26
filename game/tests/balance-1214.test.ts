@@ -122,7 +122,8 @@ describe('지친 멤버에게 연습을 시키면 신뢰도 −1 · 경계심 +1
     s.members.find((m) => m.id === fine)!.state.stamina = 40; // 문턱 위
     const before = { t: rel(s, tired), f: rel(s, fine) };
     act.hand.fixed(s, 'am', { type: 'practice' });
-    act.hand.fixed(s, 'pm', { type: 'rest', approach: 'dorm', member: null });
+    // 오후는 체력이 넉넉한 셋째 멤버 혼자 쉼: 지친 멤버까지 쉬면 restCare(경계심 −2)가 따로 붙음(전에는 점심 사건으로 오후가 돌지 않았음)
+    act.hand.fixed(s, 'pm', { type: 'rest', approach: 'one', member: s.members[2]!.id });
     run(s);
     const after = { t: rel(s, tired), f: rel(s, fine) };
     expect(after.t.rapport - before.t.rapport).toBeCloseTo(-1, 5);

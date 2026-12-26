@@ -58,7 +58,12 @@ export function buildTopics(st: GameState, R: Rules, rep: MonthReport, L: Ledger
   always.push(mk('member', toneOf(p?.score ?? 0),events.length ? events.join(' · ') : null));
   if (isDebuted(st)) always.push(mk('fan', toneOf(f?.score ?? 0), f?.text ?? null));
   const max = R.notebook.reportPick.candidatesMax;
-  const take = [...found, ...always].slice(0, max);
+  const pool=[...found,...always]
+  if(st.opening?.flow==='fixed4'){
+    if(!pool.some(t=>t.kind==='goal'))pool.push(mk('goal','flat',(dataJson as {audit:{goal:string}}).audit.goal))
+    pool.sort((a,b)=>Number(['money','goal','practice','member','growth'].includes(b.kind))-Number(['money','goal','practice','member','growth'].includes(a.kind)))
+  }
+  const take = pool.slice(0, max);
   return take.sort((a, b) => TOPIC_KINDS.indexOf(a.kind) - TOPIC_KINDS.indexOf(b.kind));
 }
 
@@ -100,7 +105,12 @@ export function submitReport(st: GameState, R: Rules, picks: ReportPick[]): Subm
   const found = rep.carry?.found.length ? rep.carry.found : [];
   let stamp: ReportStamp = total >= C.stampOk ? 'ok' : total <= C.stampNo ? 'no' : 'hold';
   if (found.length && S.foundCapHold && stamp === 'ok') stamp = 'hold';
-  const memo = pick(found.length ? D.memo.found : D.memo[stamp], `memo:${rep.month}:${rep.day}:${stamp}:${found.length}`);
+  let memo = pick(found.length ? D.memo.found : D.memo[stamp], `memo:${rep.month}:${rep.day}:${stamp}:${found.length}`);
+  if(st.opening?.flow==='fixed4'){
+    const audit=reportAudit(rep,picks)
+    stamp=audit.ok?'ok':'no'
+    memo=audit.text
+  }
   if (spun && S.nowTrust) applyEvent(st, { id: `m${rep.month}:spinnow`, day: st.day, minute: st.minute, kind: 'ceo_report', deltas: [{ kind: 'company', key: 'trust', by: S.nowTrust * spun }], contacts: [], memories: [] }, R);
   rep.submit = { picks: picks.map((x) => ({ kind: x.kind, way: x.way })), stamp, memo };
   return { ok: true, stamp };
@@ -153,4 +163,19 @@ export function reportView(rep: MonthReport, R: Rules): ReportView | null {
       lines: sub.picks.map((pk) => { const c = rep.topics!.find((t) => t.kind === pk.kind)!; return { kind: pk.kind, name: D.topics[pk.kind].name, text: textOf(c, pk.way), way: pk.way }; }),
     } : null,
   };
+}
+
+export function reportAudit(rep:MonthReport,picks:ReportPick[]){
+ const q=rep.ceo.question
+ const kind:TopicKind=/돈|얼마|잔액|예산|수입|비용/.test(q)?'money':/몸|멤버|아이들|애들/.test(q)?'member':/목표|계획|일정/.test(q)?'goal':'growth'
+ const need=rep.topics?.some(t=>t.kind===kind)?kind:rep.topics?.some(t=>t.kind==='practice')?'practice':rep.topics?.[0]?.kind
+ const sum=(o:Record<string,number>)=>Object.values(o).reduce((a,b)=>a+b,0)
+ const out=sum(rep.book.out),income=sum(rep.book.in),left=rep.book.end
+ const gap=Math.max(0,Math.ceil(out*7/Math.max(1,rep.book.days))-left)
+ const missing=[...new Set([need,...(gap?['money','goal'] as const:[])])].filter((k):k is TopicKind=>!!k&&!!rep.topics?.some(t=>t.kind===k)&&!picks.some(p=>p.kind===k))
+ const ok=missing.length===0
+ const A=dataJson.audit,won=(n:number)=>n.toLocaleString()
+ // 화면(MonthBook)은 「 시작 」 앞까지를 메모로, 뒤 금액은 표로 보임
+ const text=(ok?A.ok:A.need.replace('{cards}',missing.map(k=>A.names[k]).join(' + ')))+(gap?A.gap.replace('{n}',won(gap)):'')+' '+([['start',rep.book.start],['in',income],['out',out],['end',left]] as const).map(([k,n])=>`${A.sum[k]} ${won(n)}`).join(' / ')+A.sum.unit
+ return {ok,text}
 }

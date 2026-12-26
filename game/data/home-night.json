@@ -12,6 +12,7 @@
   "review": "{이름} 게시물 검수",
   "reviewGo": "{이름} 게시물 검수하기",
   "reply": "{이름} 답장",
+  "stop": { "incident": "사건에 답하기", "todo": "남은 일 하기", "link": "LINK 열기", "scene": "LINK 확인하기", "invite": "주말 약속 답하기", "talk": "답장하러 가기", "other": "남은 연락 보기" },
   "offer": "제안 {n}건",
   "unseen": "{이름} 새 연락",
   "missed": "{이름} 못 본 연락",

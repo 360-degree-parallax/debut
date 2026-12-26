@@ -435,7 +435,7 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   bandGains(ev.deltas, inc.id, R);
   if (roll) ev.deltas.push({ kind: 'xp', skill: opt.check!.skill, by: roll.grade === 'great' ? 2 : 1 });
   applyEvent(st, ev, R);
-  if(!auto&&inc.id==='skip_practice'&&inc.members[0])noteAbsence(st,inc.members[0]); // DEC-415: 며칠 뒤 LINK로 다시
+  if(!auto&&inc.id==='skip_practice'&&inc.members[0])noteAbsence(st,inc.members[0]); // DEC-416: 며칠 뒤 LINK로 다시
   const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)
   inc.status = auto ? 'expired' : 'done';
   inc.chosen = opt.id;
