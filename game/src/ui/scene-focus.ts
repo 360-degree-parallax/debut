@@ -48,6 +48,8 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [story('seen/T02-again-0')]: .62, [story('seen/T20-start')]: .33, [story('w104')]: .35,
   // 1~8화 고르기(DEC-386)
   [story('w1-06b-seungjae-glance')]: .52, [story('w04-doha-phone')]: .51,
+  // 새 배경으로 다시 그린 다섯 장(DEC-387). w1-02-junhee-chair는 위에 있음
+  ['scene/ceo/ceo-01-phone.webp']: .42, ['scene/ceo/ceo-04-tape.webp']: .35, [story('w05-ceo-photo')]: .52, [story('w08-seungjae-record')]: .47,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
