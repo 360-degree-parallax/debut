@@ -1,4 +1,5 @@
 // 「할 일과 기록」(DEC-381 · 403): 왼쪽 이번 주 목표와 평가까지의 거리, 오른쪽 할 일과 기록.
+import { crowdPoints } from '../../core/crowd';
 import text from '../../../data/desk.json';
 import type { GameState } from '../../core/model';
 import { missionHint, missionName } from '../../core/mission-flow';
@@ -22,7 +23,7 @@ function Goal({ s }: { s: GameState }) {
   const done = w?.week ? !!weeklyProgress(w)?.reached : goal.done;
   const bars = goal.avg !== null && goal.target !== null ? [
     { label: T.skill, now: points(goal.avg, R), to: points(goal.target, R) },
-    ...(goal.popTarget !== null ? [{ label: goal.popLater ? PRESSURE_TEXT.evalStage.later : T.pop, now: goal.pop ?? 0, to: goal.popTarget }] : []),
+    ...(goal.popTarget !== null ? [{ label: goal.popLater ? PRESSURE_TEXT.evalStage.later : T.pop, now: crowdPoints(goal.pop ?? 0, 'popularity', R), to: crowdPoints(goal.popTarget, 'popularity', R) }] : []),
   ] : [];
   return <div class="qp-goal">
     <h2>{T.goal}</h2>

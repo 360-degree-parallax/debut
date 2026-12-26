@@ -1,4 +1,5 @@
 // DEC-219 ③ 무대 5분 전(시안 ZC3x) → ④ 데뷔 평가(시안 ZB3x). 판정은 엔진에서 끝난 값을 그대로 보여 주기만 함.
+import { crowdPoints } from '../../core/crowd';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import openingJson from '../../../data/opening.json';
 import ST from '../../../data/studio.json';
@@ -88,6 +89,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
 
   const T = ROAD.eval;
   const pt = (v: number) => points(v, R).toLocaleString('ko-KR');
+  const popPt = (v: number) => crowdPoints(v, 'popularity', R).toLocaleString('ko-KR');
   const need = pt(e.target);
   if (!over) {
     const slot = slots[at]!, m = s.members.find((x) => x.id === slot.member);
@@ -109,7 +111,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
           <p class="rd-stat"><span>{T.skill}</span><b>{pt(skill)}</b></p>
           <span class="rd-bar" style={{ '--c': '#a26bff' } as never}><span><i style={{ width: `${(skill / top1) * 100}%` }} /></span><u style={{ left: `${(e.target / top1) * 100}%` }} /></span>
           {e.stage && <>
-            <p class="rd-stat pop"><span>{T.pop}</span><b>{Math.round(pop)}</b></p>
+            <p class="rd-stat pop"><span>{T.pop}</span><b>{popPt(pop)}</b></p>
             <span class="rd-bar" style={{ '--c': '#ffc4f0' } as never}><span><i style={{ width: `${(pop / top2) * 100}%` }} /></span><u style={{ left: `${(e.stage.target / top2) * 100}%` }} /></span>
           </>}
         </div>
@@ -122,7 +124,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const ext = v.extension;
   const prev = (s.opening?.evals ?? []).filter((x) => x.debut && x.day < e.day).at(-1);
   const moved = prev && prev.target !== e.target ? render(T.moved, { n: pt(prev.target), m: need }) : null;
-  const movedPop = prev?.stage && e.stage && prev.stage.target !== e.stage.target ? `${PRESSURE_TEXT.evalStage.label} ${render(T.moved, { n: String(prev.stage.target), m: String(e.stage.target) })}` : null;
+  const movedPop = prev?.stage && e.stage && prev.stage.target !== e.stage.target ? `${PRESSURE_TEXT.evalStage.label} ${render(T.moved, { n: popPt(prev.stage.target), m: popPt(e.stage.target) })}` : null;
   const ceo = v.pass || !ext ? v.ceoLine.text : ext.short > 0 ? LINES.debutShort.replace('{n}', pt(ext.short)) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail;
   const todo = v.pass ? [] : [
     ...(weak ? [render(T.weak, { 축: slotName(s, weak.key) })!] : []),
@@ -136,7 +138,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const ratio = e.stage ? Math.min(1, e.stage.value / Math.max(1, e.stage.target)) : 1;
   const values = <>
     <span>{T.skill} <b class={skillShort ? 'bad' : ''}>{pt(e.avg)}</b> / {need}</span>
-    {e.stage && <span>{T.pop} <b class={popShort ? 'bad' : ''}>{e.stage.value}</b> / {e.stage.target}</span>}
+    {e.stage && <span>{T.pop} <b class={popShort ? 'bad' : ''}>{popPt(e.stage.value)}</b> / {popPt(e.stage.target)}</span>}
   </>;
   const movedLine = [moved, movedPop].filter(Boolean).join(' · ');
   // 통과: 월말 평가 통과처럼 네 명이 밝게 서고 도장 → 노래 줄이 차례로 켜짐. 미달: 어둡게, 멈춘 곳과 맡은 사람만 밝게
