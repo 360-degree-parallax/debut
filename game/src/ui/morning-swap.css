@@ -1,7 +1,7 @@
 /* 아침 「오늘 일 바꾸기」 한 장(DEC-379 시안 3번, 993×410). --u = 그 그림의 1px. 머리 줄은 위에, 세 칸과 단추는 아래에 붙음. */
 .wrap.app .arc.sw{--u:min(100cqw / 993,100cqh / 410);--side:max(12px,calc(50% - 462.5 * var(--u)));margin:0;padding:0;border:0;border-radius:0;background:#120c24;font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
 .sw-bg{position:absolute;inset:0;background-size:cover;background-position:50% 40%;filter:brightness(.72)}
-.sw .wl-man{pointer-events:none}
+.sw .wl-man{pointer-events:none;-webkit-mask-image:linear-gradient(#000 60%,transparent 96%);mask-image:linear-gradient(#000 60%,transparent 96%)}
 .sw-veil{position:absolute;inset:0;background:linear-gradient(#120c24d8,transparent 22%,transparent 32%,#120c24c4 70%,#120c24f4 88%);pointer-events:none}
 .sw-lines .wl-line{top:calc(262 * var(--u) - 8 * var(--u));pointer-events:none}
 .sw-lines .wl-dot{top:calc(262 * var(--u));background:#fff;border:0}

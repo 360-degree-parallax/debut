@@ -32,8 +32,8 @@
 .nm-head small{font-size:max(13px,calc(14 * var(--u)));color:#cdbfe8}
 .nm-top{position:absolute;z-index:4;right:max(calc(24 * var(--u)),var(--game-right,0px));top:calc(8 * var(--u));display:flex;align-items:center;gap:calc(12 * var(--u))}
 .nm-dday{font-size:max(13.5px,calc(14.5 * var(--u)));white-space:nowrap}
-.nm-dday small{font-size:inherit}
-.nm-dday em{margin-left:1px}
+.wrap.app .nm-dday :is(small,b,em){color:inherit;font-size:inherit;font-style:normal}
+.nm-dday b{color:#fff}
 .wrap.app .df.night-moon .nm-top button.arc-menu{position:static}
 
 /* 왼쪽: 이번 주 달 · 네 사람 */
@@ -81,7 +81,7 @@
 .nm-item>em.today{color:#ffb3b3}
 .wrap.app .df.night-moon .nm-todo ul button.nm-item.flash{background:linear-gradient(var(--fl-coral),var(--fl-coral)) left bottom/100% 2px no-repeat,linear-gradient(90deg,#8a50f0a6,#8a50f03d);animation:nm-flash .9s ease-out}
 @keyframes nm-flash{0%,45%{filter:brightness(1.9)}100%{filter:none}}
-.wrap.app .df.night-moon .nm-todo button.nm-more{min-height:44px;min-width:88px;padding:0 2px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#e6dcf7;font-size:max(13.5px,calc(14 * var(--u)))}
+.wrap.app .df.night-moon .nm-todo button.nm-more{min-height:44px;min-width:88px;padding:0 2px;text-align:left;justify-content:flex-start;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#e6dcf7;font-size:max(13.5px,calc(14 * var(--u)))}
 .nm-half{margin:6px 0 0;font-size:max(13px,calc(13.5 * var(--u)));color:#fff}
 
 /* 다음 날 */

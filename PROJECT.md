@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Claude · 아침 「오늘 일 바꾸기」 한 장과 HOME 밤 「차오르는 달」, 플레이에서 찾은 오류 9건을 배포([DEC-379](06-decisions/decision-log.md) · [DEC-378](06-decisions/decision-log.md)). 옛 요일 시간표와 「하루를 마칠까요?」 창은 뺌. 합계 유지.
 2026-12-26 · Claude · 회사 통장 「돈의 흐름」 · 회사 성장 · 일정과 보고를 배포([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 콘셉트 회의는 「앨범 재킷」으로 확정하고 개발 시작([DEC-384](06-decisions/decision-log.md)). 남은 일: 「이뤘어요」 한 번 보여 주기와 인지도 오른 만큼은 저장이 필요해 보류. 합계 유지.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)).
