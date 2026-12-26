@@ -1,3 +1,6 @@
+import {fieldAt,trainingOrders,follow8,takeAfter} from './free-eight';
+import {openEight} from './incidents';
+import {publishEight} from './feed';
 import { closeMonths } from './ledger';
 import { posterEvening } from './poster-photo';
 import {deliverStory} from './story-channels';
@@ -175,6 +178,8 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
   recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
   recordAfterBroadcast(st,R,res.order);
+  const extra=follow8(st,order);
+  if(extra)res.note=[res.note,extra].filter(Boolean).join('\n');
   hooks.onTask?.(st, res, before, work);
   return res;
 }
@@ -209,6 +214,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
   let left = minutes;
   while (st.phase === 'running' && st.running && left > 0) {
     if (hasBlocking(st) || dayStop(st) || (st.studio?.started===st.day && st.studio.paused)) break;
+    const at8=fieldAt(st);
     const dl = nextDeadline(st);
     const endAbs = st.day * 1440 + st.running.endsAt;
     // 주간표에서 연락을 받으면 건너뛰기와 앱 복귀도 같은 시점에 멈춘다.
@@ -216,7 +222,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     const stop=c&&c.day===st.day&&!c.answer?c.at:Infinity;
     if(st.minute>=stop)break;
     const shoot=shootStop(st,R); // 기획 #371 촬영이 끝나기 20분 전
-    const target = Math.min(endAbs, dl ?? Infinity, st.day*1440+stop, st.day*1440+shoot);
+    const target = Math.min(endAbs, st.day*1440+at8,dl ?? Infinity, st.day*1440+stop, st.day*1440+shoot);
     const step = Math.max(0, Math.min(target - nowAbs(st), left));
     st.minute += step;
     left -= step;
@@ -227,10 +233,20 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       if(!answerCheckIn(st,R,answer))break;
     }
     if(st.minute>=shoot&&openShoot(st))break;
+    if(st.minute>=at8){
+      if(openEight(st)||openEight(st,true))break;
+    }
     if (st.minute >= st.running.endsAt) {
       const main=st.running.order;
-      const orders=[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))];
+      const orders=trainingOrders(st,main,[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))]);
+      const before=out.length;
       for(const order of orders)out.push(completeOrder(st, order, R, hooks));
+      const take=takeAfter(st,main,out.length>before&&out.slice(before).every(x=>['success','great'].includes(x.roll.grade)));
+      if(take?.code.startsWith('L'))publishEight(st,R,take.key,'live');
+      else if(take){
+        const card=st.results.at(-1);
+        if(card?.day===st.day)card.text+='\nPULSE에서 공식 글을 쓰면 오늘 촬영본을 고를 수 있다.';
+      }
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R,orders));
       startNext(st, R);
     }

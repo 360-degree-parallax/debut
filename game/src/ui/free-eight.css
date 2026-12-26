@@ -1,0 +1,7 @@
+.desk8{overflow:auto;min-height:0;padding:14px;background:#201e34;color:#faf8ff;font-size:15px;line-height:1.65;white-space:pre-line}
+dialog.desk8{margin:auto;max-width:min(92vw,640px);max-height:84dvh;border:1px solid #9788b2;border-radius:16px}
+.desk8::backdrop{background:#101022bb}
+.desk8 article{background:#353150;padding:14px;border-radius:10px;margin:8px 0}
+.desk8 button,.source8{background:#ded7ff;color:#211b34;border-radius:8px;padding:8px 12px;margin:4px}
+.desk8 form{position:sticky;top:0;text-align:right}
+.desk8 button:disabled{opacity:.45}

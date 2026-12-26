@@ -1,8 +1,10 @@
 # DEBUT 프로젝트 관리
 
-2026-12-26 · Codex · codex/link-daily · main 병합 시 적용 · LINK 표승재 일일 대화·후속 분기와 데뷔곡·컴백 트랙명 구현. [UX 초안](game/docs/link-daily.md) · [곡명](game/docs/discography.md). 제작 완료 수와 합계 유지.
+2026-12-26 · Codex · [CONTENT-01~03](04-scenario/content-01-03-free8.md) 첫 팀 8주 · 컨디션과 복귀, PULSE 촬영본 및 라이브 원본 대조, 현장 선택 26편 구현. 본문은 game/src/core/free-eight-copy.ts.
 
 2026-12-26 · Claude · [DEC-408](06-decisions/decision-log.md): 활동 한 번에 오르는 능력치를 주 30~100 · 함께 15~30으로 줄이고 월말 · 데뷔 평가 기준을 맞춤(2026-12-26 배포). 합계 유지.
+
+2026-12-26 · Codex · codex/link-daily · #409 · main 병합 시 적용 · LINK 표승재 일일 대화·후속 분기와 데뷔곡·컴백 트랙명 구현. [UX 초안](game/docs/link-daily.md) · [곡명](game/docs/discography.md). 제작 완료 수와 합계 유지.
 
 2026-12-26 · Claude · [DEC-407](06-decisions/decision-log.md): 자체 콘텐츠 · 숏폼 · 라이브 방송 · 듀엣 영상 · 회식 · 여행 날도 오전 · 오후 카드 고르기와 연습실 라이브(2026-12-26 배포). 일 이름 34개와 매니저의 기록 22묶음은 가안, 촬영 그림은 남은 일. 합계 유지.
 

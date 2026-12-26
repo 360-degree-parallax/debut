@@ -185,7 +185,7 @@ export function seenNight(s:GameState,R:Rules):void{
   settlePromise(s,R,z,v);
   const now=was==='set'?z.promise!.state:undefined;
   // 장면: 하루 하나 · 한 주 둘. 남은 약속이나 약속할 날이 있으면 그 몫을 비워 둔다
-  const reserve=z.promise?.state==='set'||promiseAhead(s,R)?1:0,story=!!tutPick(s,R,'night');
+  const reserve=z.promise?.state==='set'||promiseAhead(s,R)?1:0,story=s.filmBook?.lowAtClose!==s.day&&!!tutPick(s,R,'night'); // 종전 퇴근 직전 병결로 비워 둔 방문 장면 순서 유지
   const found=candidates(s,z,v),kept=now==='kept'?found.find(x=>x.member===JUNHEE):undefined;
   const first=found[0],pick=kept??(!story&&first&&weekCount(z,s.day)+(first.member===JUNHEE?0:reserve)<WEEK_LIMIT?first:undefined);
   if(pick){z.night={...pick,day:s.day};z.days.push(s.day)}

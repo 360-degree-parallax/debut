@@ -1,3 +1,4 @@
+import {allows8} from '../core/free-eight';
 // DEC-213: 바로 답해야 하는 톡 · 단톡은 LINK 방 전체 화면(a659의 LinkStory). 메일 · 기사는 POST · PULSE 화면으로 감.
 import { useEffect, useRef } from 'preact/hooks';
 import type { GameState, Incident } from '../core/model';
@@ -61,16 +62,17 @@ export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; 
   const said = (from: string) => s.members.find((x) => x.id === from)?.name;
   const lines = [
     ...earlier(s, room, inc).map((l) => ({ who: l.from === 'manager' ? 'manager' : 'member', text: l.text, name: said(l.from) })),
-    ...(m ? [{ who: told ? '' : 'member', text: m.text, name: said(m.from) }] : []),
+    ...(m && inc.page8 ? m.text.split('\n').map(text=>({who:'member',text,name:full})) : m ? [{ who: told ? '' : 'member', text: m.text, name: said(m.from) }] : []),
     ...(done ? [{ who: 'manager', text: answerLabel(inc) }] : []),
+    ...(done && inc.page8?.result ? inc.page8.result.split('\n').map(text=>({who:'member',text,name:full})) : []),
     ...(done && reply ? [{ who: 'member', text: reply.text, name: said(reply.from) }] : []),
   ];
   const next = done && goRoom ? nextUnread(s, room) : null;
   return <div class="inc-talk" data-inc-place data-inc-done={inc.status}>
     <LinkStory bare s={s} id={room} name={full} label={`DAY ${s.day + 1}`} title={def.title} lines={lines}>
       {!done ? def.options.map((o) => {
-        const note = optionNote(s, inc, o);
-        return <button key={o.id} class="chat-opt lk-chip opt" disabled={!optionOpen(s, o, R)} onClick={() => { if (ready()) choose(inc, o.id); }}>{o.label}{note && <small>{note}</small>}</button>;
+        const note = inc.page8&&o.id==='endure'?'그대로 참여 · 체력 −8, 멘탈 −4':inc.page8&&o.id==='rest'?'이번 연습 제외 · 남은 인원은 개인 연습':inc.page8&&o.id==='clinic'?(allows8(s,inc,o.id,R)?'3시간 · 10만 원':'3시간 · 10만 원 필요, 중복 예약 불가'):optionNote(s, inc, o);
+        return <button key={o.id} class="chat-opt lk-chip opt" disabled={!optionOpen(s, o, R)||!allows8(s,inc,o.id,R)} onClick={() => { if (ready()) choose(inc, o.id); }}>{o.label}{note && <small>{note}</small>}</button>;
       }) : next ? <button class="chat-opt lk-chip inc-close" onClick={() => { close(); goRoom!(next.id); }}>다음 연락: {s.members.some((x) => x.id === next.id) ? shortName(next.name) : next.name} ›</button>
         : <button class="chat-opt lk-chip inc-close" onClick={close}>일정 계속하기</button>}
     </LinkStory>

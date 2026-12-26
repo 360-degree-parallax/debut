@@ -1,3 +1,5 @@
+import {allows8,draftCuts,now8,takeText} from '../../core/free-eight';
+import {cuts as sceneCuts} from '../../core/free-eight-copy';
 import { memberImg } from '../member-art';
 import { StageReference } from '../StageReference';
 import { AnswerMark, answerLabel, cardOf as doneCardOf, justAnswered, replyOf, valueRows } from '../incident-done';
@@ -129,7 +131,7 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
   return (
     <section class="pane pane-news newspane pu pl pxp" data-news="pulse" style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
       <PulseHome s={s} run={run} open={open} readable={readable} intro={intro} badge={badge} stream={stream} trends={trends}
-        canWrite={left > 0 || (open && !!(scheduledOfficial(s) || footage(s).length))}
+        canWrite={left > 0 || (open && !!(scheduledOfficial(s) || footage(s).length || draftCuts(s).length))}
         openItem={openItem} openPost={openPost} openAccount={openAccount} openFollow={openFollow}
         openTrend={(word) => push({ t: 'trend', word })} openSaved={() => setStack([{ t: 'saved' }])} write={() => setStack([{ t: 'write' }])}
         strip={<>
@@ -260,12 +262,12 @@ function ArticleScreen({ s, run, id, choose, back, held, nav }: { s: GameState; 
   const paper = <div class="pp-paper"><PulseFace who={{ kind: 'news' }} /><span><b>{a.byline ?? 'SCOOP'}</b><span class="pu-at">@{newsHandle}</span>
     <small class={inc?.status === 'open' ? 'due' : ''}>{inc?.status === 'open' ? render(UI.urgent.title, { time: untilText(s, inc!.deadline) }) : a.category + ' · ' + agoOf(s.day * 1440 + s.minute, a.message.day * 1440 + a.message.minute)}</small></span></div>;
   if (!urgent) return <ArticleDetail s={s} run={run} a={a} saved={saved} save={() => run((x) => toggleSavedNews(x, id))} back={back ?? (() => {})} nav={nav}
-    answered={inc && <Answered s={s} inc={inc} />} related={related} trendRelated={!!trend.length} />;
+    answered={inc && <><Answered s={s} inc={inc} />{inc.page8?.take&&<SourceEight s={s} inc={inc}/>}</>} related={related} trendRelated={!!trend.length} />;
   return <Screen title="기사" head="PULSE" back={back}>
     <div class="pp-urgent" data-inc-place={held ? '' : undefined}>
       <div class="pp-place" style={{ '--pp-place': cssUrl('scene/portrait/ilshin-stairs-dusk.webp') } as Record<string, string>} aria-hidden="true" />
       <article class="pp-news">{paper}<div class="pp-title"><h2>{a.title}</h2>
-        <button class="pp-mark" aria-pressed={saved} aria-label={saved ? UI.article.saved : UI.article.save} onClick={() => run((x) => toggleSavedNews(x, id))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg></button></div>{a.body && <p>{a.body}</p>}</article>
+        <button class="pp-mark" aria-pressed={saved} aria-label={saved ? UI.article.saved : UI.article.save} onClick={() => run((x) => toggleSavedNews(x, id))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg></button></div>{a.body && <p>{a.body}</p>}{inc?.page8?.take&&<SourceEight s={s} inc={inc}/>}</article>
       <IncidentCards s={s} inc={inc!} choose={choose} />
       {inc!.status !== 'open' && <button type="button" class="px-btn-main pp-next" onClick={back}>다음</button>}
     </div>
@@ -277,6 +279,7 @@ function Answered({ s, inc }: { s: GameState; inc: GameState['incidents'][number
   if (!label && !reply) return null;
   return <div class="pp-said" data-inc-done={inc.status}>
     {label && <p class="pp-said-me">{label}</p>}
+    {inc.page8?.result&&<p class="pp-said-re">{inc.page8.result}</p>}
     {inc.status === 'expired' && <small>시한 지나 멤버가 정함</small>}
     {reply && <p class="pp-said-re"><b>{s.members.find((m) => m.id === reply.from)?.name}</b>{reply.text}</p>}
   </div>;
@@ -321,17 +324,17 @@ export function IncidentCards({ s, inc, choose }: { s: GameState; inc: GameState
   return <div class="pu-choices" role="group" aria-label={UI.urgent.ask}>
     <h3>{UI.urgent.ask}</h3>
     {def.options.map((o, i) => {
-      const ok = optionOpen(s, o, R);
+      const ok = optionOpen(s, o, R)&&allows8(s,inc,o.id,R);
       const spend = (o.check ? o.success : o.effects)?.['co.balance'] ?? 0;
       const [title, ...more] = o.label.split(' — ');
       const note = !ok ? needText(o.need) : press && o.id === 'cover' ? (press.money ? '비용 ' + money(press.cost) : '인맥 소모') : spend < 0 ? '비용 ' + money(-spend) : '';
       // 돈이 드는 카드만 한 번 더 확인
-      const costs = spend < 0 || !!(press?.money && o.id === 'cover');
+      const costs = !!inc.page8&&o.id==='reveal'||spend < 0 || !!(press?.money && o.id === 'cover');
       return <button key={o.id} class="pu-choice" data-opt={o.id} style={{ '--tilt': `${(i - 1) * 4}deg` }} disabled={!ok} aria-pressed={costs ? pick === o.id : undefined} onClick={() => costs ? set(o.id) : choose(inc, o.id)}>
         <b>{title}</b>{more.length > 0 && <span>{more.join(' — ')}</span>}{note && <small>{note}</small>}
       </button>;
     })}
-    {pick && <button class="pu-confirm" onClick={() => choose(inc, pick)}>대응 확정</button>}
+    {pick && <button class="pu-confirm" onClick={() => choose(inc, pick)}>{inc.page8&&pick==='reveal'?'회사 문안으로 게시':'대응 확정'}</button>}
   </div>;
 }
 
@@ -401,3 +404,16 @@ function Screen({ title, head, sub, back, children, foot }: { title: string; hea
   );
 }
 
+
+function SourceEight({s,inc}:{s:GameState;inc:GameState['incidents'][number]}){
+ const t=s.filmBook?.takes.find(t=>t.key===inc.page8?.take);
+ const c=t&&sceneCuts[t.code],post=s.feed?.posts.find(x=>x.id===t?.source);
+ if(!t||!c)return null;
+ return <><button class="source8" onClick={e=>(e.currentTarget.nextElementSibling as HTMLDialogElement).showModal()}>원본 · 답글 보기</button>
+ <dialog class="desk8"><form method="dialog"><button>닫기</button></form>
+ <article>DAY {t.day+1} · {t.code.startsWith('L')?'라이브 다시 보기':'촬영본'}<p>{takeText(t)}</p></article>
+ {t.code.startsWith('L')&&<article>LINK · {s.members.find(m=>m.id===c.who)?.name}<p>{c.direct.replaceAll('|','\n')}</p></article>}
+ {post?.lines.map((line,j)=>(post.replyAt?.[j]??post.at)<=now8(s)&&<p key={j}>{line}</p>)}
+ {t.code.startsWith('L')&&<article>회사 문안 미리보기<p>{c.next}</p></article>}
+ {inc.page8?.result&&<p>{inc.page8.result}</p>}</dialog></>;
+}
