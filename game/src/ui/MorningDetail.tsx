@@ -15,8 +15,7 @@ import {promiseDay,SEEN} from '../core/seen';
 import {morningPromise} from '../core/seen-night';
 import {dayJobs,timetable,type Half} from '../core/week-grid';
 import {MemberScreen,standing,type Standing} from './member-art';
-import {PX_FACES,TILES} from './pixel';
-import {FaceCrop} from './DayParts';
+import {FaceRing,faceColor,ringArc,ringKnob} from './FaceRing';
 import {portraitUrl,cssUrl} from './Face';
 import {placeArt} from './DayArc';
 import {bustsOf} from './day-arc-art';
@@ -115,21 +114,16 @@ function Stamina({s,L}:{s:GameState;L:Layout}){
     const room=end-(act?act.offsetLeft+act.offsetWidth:L.am.x)-8*L.k,d=Math.min(41*L.k,(room-2*(n-1))/n),gap=Math.max(2,Math.min(10*L.k,(room-d*n)/Math.max(1,n-1)));
     if(Math.abs(d-fit.d)>.5||Math.abs(gap-fit.gap)>.5)setFit({d,gap});
   });
-  const {d,gap}=fit,k=Math.max(1,L.k),u=d/52,R2=24.4,turn=2*Math.PI*R2;
-  const arc=(v:number,stroke:string,width:number,cls?:string)=><circle class={cls} cx="26" cy="26" r={R2} stroke={stroke} stroke-width={width} stroke-dasharray={turn*.75*v+' '+turn} transform="rotate(135 26 26)"/>;
+  const {d,gap}=fit,k=Math.max(1,L.k),u=d/52;
   return <ul ref={ref} class="md-stamina" style={{right:L.w-end+'px',gap:gap+'px'}}>{s.members.map(m=>{
-    const v=Math.round(m.state.stamina),low=v<R.studio.lowStamina,[a,b]=low?['#ff9d9d','#ffb3b3']:['#8fe3ea','#bafffc'],t=(135+2.7*v)*Math.PI/180;
-    const color=TILES[m.id]?.[0]??'#5a3bb5';
-    return <li key={m.id} data-stamina={m.id} data-low={low?'':undefined} role="img" aria-label={say(CARD_TEXT.stamina,{이름:given(s,m.id),n:v})} style={{width:d+'px'}}>
-      <i aria-hidden="true" style={{left:3.4*u+'px',top:3.4*u+'px',width:45.2*u+'px',height:45.2*u+'px',background:`radial-gradient(${color},${color}73),#1b1235`}}>
-        {PX_FACES.includes(m.id)?<img alt="" draggable={false} src={`${import.meta.env.BASE_URL}ui/px-face-${m.id}.webp`} style={{left:-.9*u+'px',top:-4.4*u+'px',width:47*u+'px',height:47*u+'px'}}/>:<FaceCrop id={m.id} size={45.2*u} round/>}
-      </i>
-      <svg width={d} height={d+13*k} viewBox={`0 0 52 ${52+13*k/u}`} aria-hidden="true">
+    const v=Math.round(m.state.stamina),low=v<R.studio.lowStamina,[a,b]=low?['#ff9d9d','#ffb3b3']:['#8fe3ea','#bafffc'];
+    return <li key={m.id} class="face-ring" data-stamina={m.id} data-low={low?'':undefined} role="img" aria-label={say(CARD_TEXT.stamina,{이름:given(s,m.id),n:v})} style={{width:d+'px'}}>
+      <FaceRing id={m.id} d={d} tail={13*k} fill={`radial-gradient(${faceColor(m.id)},${faceColor(m.id)}73),#1b1235`}>
         <defs><linearGradient id={'md-st-'+m.id} x1="0" y1="1" x2="1" y2="0"><stop stop-color={a}/><stop offset="1" stop-color={b}/></linearGradient></defs>
-        {arc(1,'#120c24',4.6)}{arc(1,'#ffffff40',2.8)}{v>0&&arc(Math.min(100,v)/100,`url(#md-st-${m.id})`,3,low?'is-low':'is-on')}
-        <circle cx={26+R2*Math.cos(t)} cy={26+R2*Math.sin(t)} r="2.6" fill="#fff"/>
+        {ringArc(1,'#120c24',4.6)}{ringArc(1,'#ffffff40',2.8)}{v>0&&ringArc(Math.min(100,v)/100,`url(#md-st-${m.id})`,3,low?'is-low':'is-on')}
+        {ringKnob(v)}
         <text x="26" y={52+10.5*k/u} font-size={12*k/u} fill={low?b:'#fff'}>{v}</text>
-      </svg></li>;
+      </FaceRing></li>;
   })}</ul>;
 }
 

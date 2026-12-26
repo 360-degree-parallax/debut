@@ -1,6 +1,8 @@
 // 구매 문(DEC-189): 하루를 시작하는 단추가 지나는 곳과, 무료 구간 뒤에 뜨는 구매 화면.
 import { useEffect, useState } from 'preact/hooks';
+import { calOf } from '../core/calendar';
 import type { GameState } from '../core/model';
+import { F } from '../game';
 import { holdForBirthday } from './birthday-gate';
 import { turnPage } from './chapter';
 import { nightBefore, nightTurn } from './night-turn';
@@ -25,6 +27,6 @@ export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, 
     f(x);
     nightTurn(x,before); // DEC-269 ③: 보이기만
   });
-  if (s.opening?.flow === 'fixed4') turnPage(day,advance,!!s.firstWeek08?.free);
+  if (s.opening?.flow === 'fixed4') turnPage(day,advance,!!s.firstWeek08?.free,calOf(s,F));
   else advance();
 }

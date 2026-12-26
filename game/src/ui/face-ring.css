@@ -1,0 +1,5 @@
+/* SD 얼굴 원(FaceRing.tsx): 아침 HOME 체력 · 하루 제목 화면 */
+ul li.face-ring{position:relative;display:block;margin:0;padding:0}
+ul li.face-ring>i{position:absolute;display:block;overflow:hidden;border-radius:50%}
+ul li.face-ring>i>img{position:absolute;max-width:none;image-rendering:auto}
+ul li.face-ring>svg{position:relative;display:block;overflow:visible;fill:none;stroke-linecap:round}

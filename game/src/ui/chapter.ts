@@ -1,6 +1,8 @@
 import {episode,weekLabel} from '../core/weekly-prologue';
 import {tutScene} from '../core/tutscene';
 import ui from '../../data/script-log-ui.json';
+import {weekday,type Calendar} from '../core/calendar';
+import {STAGE_TEXT} from '../core/stage-day';
 
 const titles: Readonly<Record<string, string>> = ui.dayTitles;
 export function dayTitle(day: number) {
@@ -23,9 +25,24 @@ export function nextChapter(day: number) {
 }
 
 let active = false;
+const DEFAULT: Calendar = { comebacks: [], day0Weekday: 0 };
+
+/** 연습실 위 보라 새벽, HOME처럼 곡선을 따라 떠오르는 해. 보이기만. */
+const CURVE = 'M0 42Q50 -9.2 100 42';
+function sky() {
+  const box = document.createElement('div');
+  box.className = 'dt-sky';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<i class="dt-room"></i><i class="dt-tint"></i><i class="dt-shade"></i>'
+    + `<svg class="dt-road" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${CURVE}"/></svg>`
+    + `<svg class="dt-road dt-past" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="dt-dawn"><stop stop-color="#ff9d7a"/><stop offset="1" stop-color="#ffd7f1"/></linearGradient></defs><path d="${CURVE}"/></svg>`
+    + '<i class="dt-sun"></i>';
+  box.querySelector<HTMLElement>('.dt-room')!.style.backgroundImage = `url(${import.meta.env.BASE_URL}scene/portrait/practice-room.webp)`;
+  return box;
+}
 
 /** 하루 마치기 승인 뒤, 이전 화면이 완전히 가려진 시점에만 다음 날을 연다. */
-export function turnPage(day: number, advance: () => void, weekly=false) {
+export function turnPage(day: number, advance: () => void, weekly=false, cal: Calendar=DEFAULT) {
   if (active) return;
   const week=Math.floor(day/7)+2;
   const chapter = weekly ? (day%7===6&&week<=7?{label:weekLabel(week),title:dayTitle(week)!}:undefined) : nextChapter(day);
@@ -39,11 +56,14 @@ export function turnPage(day: number, advance: () => void, weekly=false) {
   const skip = document.createElement('button');
   skip.type = 'button';
   skip.setAttribute('aria-label', '회차 제목 건너뛰기');
+  // 넘어간 다음 날의 요일
   const label = document.createElement('span');
-  label.textContent = chapter.label;
+  const word = document.createElement('em');
+  word.textContent = STAGE_TEXT.ui.weekday[weekday(day + 1, cal)] + '요일';
+  label.append(chapter.label + ' ', word);
   const title = document.createElement('strong');
   title.textContent = chapter.title;
-  skip.append(label, title);
+  skip.append(sky(), label, title);
   dialog.append(skip);
   document.body.append(dialog);
   try { dialog.showModal(); } catch { dialog.remove(); advance(); return; }
