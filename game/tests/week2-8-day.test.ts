@@ -1,11 +1,12 @@
-// DEC-395: 2~4주차 이야기를 하루 중간중간에. 자리 · 빠지는 줄 없음 · 두 번 나오지 않음 · 옛 저장
+// DEC-395: 2~8주차 이야기를 하루 중간중간에. 자리 · 빠지는 줄 없음 · 두 번 나오지 않음 · 옛 저장
 import { expect, it } from 'vitest';
 import { act, monday, R } from './week1';
 import { beatView, tutPick, tutScene, tutSeen, tutView } from '../src/core/tutscene';
 import { nightBeats } from '../src/core/week-beats';
 import third from '../data/week03-additions.json';
 import final from '../data/first-team-final.json';
-import plan from '../data/week2-4-day.json';
+import plan from '../data/week2-8-day.json';
+import script from '../data/weekly-scripts.json';
 import type { GameState } from '../src/core/model';
 
 const text = (s: GameState, id: string) => { const v = tutView(s, R, tutScene(id)!); return [...v.lines, ...v.after].map((l) => l.text); };
@@ -55,7 +56,7 @@ it('하루 중간의 자리: 연습 전 · 점심 · 연습 끝', () => {
   const s = start();
   s.phase = 'night';
   for (const spot of ['start', 'noon', 'end'] as const) for (const [d, ids] of Object.entries(plan[spot] as Record<string, string[]>)) {
-    if (ids[0] === 'd3.front' || ids[0] === 'd2.doha') continue;
+    if (['d3.front', 'd2.doha', 'w07.side-route'].includes(ids[0]!)) continue; // 조건이 있는 장면
     s.day = Number(d);
     expect(beatView(s, R, spot)?.id).toBe(ids[0]);
     const v = tutView(s, R, tutScene(ids[0]!)!), [title, time] = (plan.titles as Record<string, string[]>)[ids[0]!]!;
@@ -115,4 +116,36 @@ it('나누기 전에 통째로 읽은 저장에는 조각이 다시 나오지 �
   // 지난 장면 다시 읽기도 예전에 읽은 그대로 한 편
   expect(text(s, 'd3.files').length).toBeGreaterThan(200);
   expect(text(s, 'd4.morning')).toHaveLength(final.morning.length);
+});
+
+it('5~8주차: 토요일 손님 뒤 이야기는 밤 · 8주 월요일은 월급 → 점심 노크 → 연습 구경', () => {
+  const s = start(), f = s.opening!.t4!.flags!;
+  const visit = morning(s, 40);
+  expect(visit).toEqual(['d6.visit', 'd6.doha', 'd6.pick']);
+  f['s:w05.side-train'] = '1'; f['c:w05.side-train.reply'] = 'ask';
+  expect(night(s, 43)).toEqual(['w07.side-route']);
+  s.day = 49;
+  const src = script.w08, text0 = text(s, 'w8.pay');
+  expect(morning(s, 49)).toEqual(['w8.pay']);
+  s.phase = 'night';
+  expect(beatView(s, R, 'noon')?.id).toBe('w08');
+  const knock = text(s, 'w08'); read(s, 'w08');
+  expect(beatView(s, R, 'noon')?.id).toBe('w8.again');
+  const watch = text(s, 'w8.again'); read(s, 'w8.again');
+  expect(beatView(s, R, 'noon')).toBeNull();
+  const plain = (rows: string[]) => rows.map((r) => r.replace(/^(나|대표|실장|표승재|진태건|남도하|안준희):/, ''));
+  expect(text0).toEqual(plain(src.lines.slice(0, 33)));
+  expect(knock).toEqual(expect.arrayContaining(plain([...src.lines.slice(33), ...src.after.slice(0, 2)])));
+  expect(watch).toEqual(plain(src.after.slice(2)));
+  expect(s.inbox.some((m) => ['story:salary', 'story:practice'].includes(m.id))).toBe(false);
+  expect(night(s, 50)).toEqual(['w08.side-stage']);
+  expect(night(s, 51)).toEqual(['w08.side-wedding']);
+});
+
+it('8주 월요일을 예전에 통째로 읽은 저장에는 조각이 다시 나오지 않는다', () => {
+  const s = start();
+  s.opening!.t4!.flags!['s:w08'] = '1';
+  expect(morning(s, 49)).toEqual([]);
+  s.phase = 'night';
+  expect(nightBeats(s).filter((id) => !tutSeen(s, id))).toEqual([]);
 });

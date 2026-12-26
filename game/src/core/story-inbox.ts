@@ -15,8 +15,6 @@ export function link(s:GameState,key:string,room:string,rows:TutLine[]){
 }
 const summaries:Record<string,string>={
   report:'다음 주 담당자 적기. 뒷장에 적을 것. 짜장 하나, 짬뽕 하나 바로 아래.',
-  salary:'대관료 두 달 치 입금 확인. 근데 나한테 온 입금 알림은…',
-  practice:'맨 앞자리에서 본 후렴. 안준희가 어디가 좋았냐는데 왜 자꾸 표승재 손만 생각나지?',
   interview:'후보는 화·수·목 오전 10시. 수요일 오후로 옮길 수 있는지 문의할 것.',
   drive:'상자 세 개, 가는 데도 세 군데. 진태건이 같이 연습하던 친구는 다음 달부터 출근이란다.',
   shoes:'촬영 인원 4명 그대로. 남도하만 개인 구두 지참. 대여 수량만 3으로 수정.',

@@ -289,7 +289,7 @@ const introMusic = new Map<string, Situation>([
   ['d1.pro-a', 'title'], ['d1.pro-b', 'home'],
   ['d1.door', 'rest'], ['d1.call', 'rest'], ['d1.call-b', 'rest'], ['d1.meet', 'rest'],
   ['d1.name', 'meeting'], ['d1.named', 'meeting'], ['d1.greet', 'meeting'],
-  ['w1.first', 'practice'], ['w2.brow', 'practice'], ['w1.fall', 'practice'], ['w1.wrong', 'practice'],   ['d1.rehearsal', 'practice'], ['d1.night', 'practice'], ['d1.leave', 'report'],
+  ['w1.first', 'practice'], ['w2.brow', 'practice'], ['w8.again', 'practice'], ['w1.fall', 'practice'], ['w1.wrong', 'practice'],   ['d1.rehearsal', 'practice'], ['d1.night', 'practice'], ['d1.leave', 'report'],
   ['d1.dm', 'night'], ['d1.group', 'night'],
 ]);
 export function introCue(scene: string): Situation | undefined {

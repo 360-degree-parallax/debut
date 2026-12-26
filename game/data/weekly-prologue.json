@@ -22,12 +22,7 @@
       "d6.fatigue",
       "d6.visit",
       "d6.doha",
-      "d6.pick",
-      "d6.chair",
-      "d6.ask",
-      "d6.meet-known",
-      "d6.meet-known-b",
-      "d6.meet-unknown"
+      "d6.pick"
     ],
     "48": [
       "d7.report",
@@ -36,7 +31,7 @@
       "d7.exit"
     ],
     "49": [
-      "w08"
+      "w8.pay"
     ],
     "56": [
       "w09"
@@ -88,6 +83,13 @@
     ],
     "63": [
       "w10.link"
+    ],
+    "40": [
+      "d6.chair",
+      "d6.ask",
+      "d6.meet-known",
+      "d6.meet-known-b",
+      "d6.meet-unknown"
     ]
   },
   "refusal": [

@@ -1,3 +1,4 @@
+import {nightBeats} from './week-beats';
 import type {GameState} from './model';
 import type {Rules} from './config';
 import {absNow} from './chat';
@@ -85,9 +86,7 @@ export function deliverStory(s:GameState,R:Rules){
     tutDone(s,R,'d7.report');
   }
   const {w08,w09,w10}=script;
-  if(s.day===49&&(t.script||s.firstWeek08?.edition)&&!tutSeen(s,'w08'))once('salary',()=>{
-    mail(s,'salary','입금 확인 요청 · 지난달 및 이번 달 대관료, 급여',w08.lines.slice(1,3).concat(w08.lines.slice(4,13)).concat(w08.lines.slice(22,28),w08.lines.slice(30,33)));
-  });
+  // DEC-395: 8주 월요일의 월급과 연습 이야기는 장면에서 다 읽는다
   if(s.day===56&&s.members.some(m=>m.id==='T02')&&!tutSeen(s,'w09'))once('question',()=>{
     const v=view('w09');
     mail(s,'interview','면접 일정 회신 요청 · 화·수·목 중 택일',[w08.link.at(-1)!,...w09.lines.slice(0,4)]);
@@ -102,10 +101,8 @@ export function deliverStory(s:GameState,R:Rules){
   if(!night)return;
   const key=s.day===49?'w08':s.day===56?'w09':s.day===63?'w10':undefined;
   if(!key||tutSeen(s,key+'.link')||!(tutSeen(s,key)||key==='w09'&&tutFlags(s)['sent:question']))return;
-  if(key==='w08'){
-    mail(s,'practice','연습 참관 메모 · 안준희 위치 확인',w08.after.slice(2,25).concat(w08.after.slice(38)));
-    mail(s,'invite','면접 요청', ['안녕하세요. 보내 주신 이력서를 보고 연락드립니다. 화·수·목 오전 10시 중 면접 가능한 날을 알려 주세요. 어려우시면 편하신 시간대를 함께 적어 주시면 됩니다.']);
-  }
+  if(key==='w08'&&nightBeats(s).some(id=>!tutSeen(s,id)))return; // 연습 구경까지 읽은 뒤에 승재 톡이 온다
+  if(key==='w08')mail(s,'invite','면접 요청', ['안녕하세요. 보내 주신 이력서를 보고 연락드립니다. 화·수·목 오전 10시 중 면접 가능한 날을 알려 주세요. 어려우시면 편하신 시간대를 함께 적어 주시면 됩니다.']);
   if(key==='w09')mail(s,'shoes','견적 수정 요청 · 구두는 세 켤레만 부탁드립니다',w09.after);
   if(key==='w10'){
     mail(s,'monitor','현장 메모 · 모니터 확인 및 촬영 순서',w10.lines.slice(66,115));

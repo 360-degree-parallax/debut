@@ -37,7 +37,7 @@ tut=read('tutorial-scenes')['scenes']
 tids={x['id'] for x in tut}
 weekly=read('weekly-prologue')
 slots={k:(int(d),slot) for slot in ('morning','night') for d,ids in weekly[slot].items() for k in ids}
-beats=read('week2-4-day') # DEC-395 하루 중간에 끼는 장면
+beats=read('week2-8-day') # DEC-395 하루 중간에 끼는 장면
 slots.update({k:(int(d),slot) for slot in ('start','noon','end') for d,ids in beats[slot].items() for k in ids})
 for x in tut:
     k=x['id']

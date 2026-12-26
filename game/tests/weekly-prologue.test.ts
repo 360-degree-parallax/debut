@@ -203,15 +203,22 @@ it.each(['A','B'])('WEEK 08~10 본문·분기 저장·야간 LINK 한 번씩 %s'
    expect(s.opening!.t4!.flags!['c:w09.reply']).toBe(option);
   }else{
   expect(needsChoice(s,R)).toBe('scene');
-  const v=tutPick(s,R,'morning')!;
+  // DEC-395: 8주 월요일은 월급(아침) → 노크 · 연습 구경(점심, 라이브가 없으면 밤)
+  const slot=key==='w08'?'night':'morning';
+  if(key==='w08'){expect(tutPick(s,R,'morning')?.id).toBe('w8.pay');expect(act.tut.done(s,'w8.pay')).toBe(true);expect(tutPick(s,R,'morning')).toBeNull();s.phase='night';deliverStory(s,R);}
+  const v=tutPick(s,R,slot)!;
   expect(v.id).toBe(key);
   expect(v.lines.length).toBeLessThan(45);
   expect(act.tut.done(s,key)).toBe(false);
   expect(act.tut.choose(s,key,option)).toBe(true);
   s=enterMain(deserialize(serialize(s)));
-  expect(tutPick(s,R,'morning')?.choice?.picked).toBe(option);
+  expect(tutPick(s,R,slot)?.choice?.picked).toBe(option);
   expect(act.tut.done(s,key)).toBe(true);
-  expect(tutPick(s,R,'morning')).toBeNull();
+  if(key==='w08'){
+   deliverStory(s,R);expect(s.chat?.threads.some(t=>t.id==='intro:w08.link')).toBe(false);
+   expect(tutPick(s,R,slot)?.id).toBe('w8.again');expect(act.tut.done(s,'w8.again')).toBe(true);
+  }
+  expect(tutPick(s,R,slot)).toBeNull();
   }
   s.phase='night';
   deliverStory(s,R);

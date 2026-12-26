@@ -1,7 +1,7 @@
 import rivalWeek from '../../data/rival-week8.json';
 import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
-import {beatCopy,partScene,partSource,WEEK4_FLAG} from './week-beats';
+import {beatCopy,partScene,partSource,WEEK4_FLAG,WEEK8_FLAG} from './week-beats';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
 import {firstRehearsal} from './first-rehearsal';
 import {beatIds,laterCopy,week1Copy,week1Day,week1Scene,WEEK1_FLAG,type Spot} from './week1-day';
@@ -596,6 +596,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
   if(weekly(st)&&id==='d4.morning')setFlag(st,WEEK4_FLAG,'1');
+  if(weekly(st)&&id==='w08')setFlag(st,WEEK8_FLAG,'1');
   setFlag(st, `s:${id}`, '1');
   markSeen(st, id);
   if(weekly(st)&&(id==='d6.visit'||id==='w08'))pulseLinkLife(st,R,'morning');

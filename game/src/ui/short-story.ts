@@ -37,10 +37,6 @@ for(const n of [70,86,87]){
  // 모니터링 뒤 태건의 가족 전화
  edits['w02.monitor/main/'+n]=omit(n,[n-14,n]);
 }
-for(const n of [33,34,35]){
- // 월급날 뒤 전 직장 회상만 생략. 좌석 선택과 사진은 유지한다.
- edits['w08/main/'+n]=omit(n,[11,13]);
-}
 
 // Store the original page number even when the live scene elides a passage.
 // Replays, logs and channel delivery keep the complete resolved text.

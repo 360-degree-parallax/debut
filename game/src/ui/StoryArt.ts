@@ -90,7 +90,7 @@ const cuts=new Map([
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');
 export function dialogueCut(scene:string,text:string){
-  if(scene==='w08'&&text==='내 통장에 들어왔다.')return 'w08';
+  if(scene==='w8.pay'&&text==='내 통장에 들어왔다.')return 'w08';
   if(scene==='w10'&&text.startsWith('대표가 견적서에서 개인 사진 네 장'))return 'w10';
   return cuts.get((scene==='b.mirror'?'d1.rehearsal':scene)+'|'+text);
 }
