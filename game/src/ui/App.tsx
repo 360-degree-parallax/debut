@@ -78,7 +78,7 @@ import { StatusBar } from './StatusBar';
 import { TeamRecord, type RecordStart } from './record/TeamRecord';
 import { clearReturn, setReturn } from './return-nav';
 import { openConcertDesk } from './big/concert-nav';
-import { PracticeLive } from './PracticeLive';
+import { LiveDay } from './LiveDay';
 import { endLive, livePlay } from './live-play';
 import { invite } from './record/money-view';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
@@ -578,7 +578,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     : lifeAct ?? fieldModal;
   // DEC-374: 「하루 시작」 뒤 연습실 라이브. 끝난 하루를 보여 주는 동안 연락 · 장면 · 알림은 그 뒤에 뜬다
   const film = livePlay(s);
-  if (film) return <div key={'live' + epoch} class="wrap app tab-today"><Offline save={save} /><PracticeLive s={s} parts={film} run={run} close={() => run(endLive)} /></div>;
+  if (film) return <div key={'live' + epoch} class="wrap app tab-today"><Offline save={save} /><LiveDay s={s} parts={film} run={run} close={() => run(endLive)} /></div>;
   return (
     <div key={epoch} class={`wrap app tab-${tab} ${feeUp ? 'fee-rise' : ''} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <Offline save={save} />

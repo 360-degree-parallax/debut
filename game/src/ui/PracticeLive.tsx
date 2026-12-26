@@ -43,15 +43,16 @@ function Pic({ shot, part, ratio, name }: { shot: Shot; part: LivePart; ratio: n
 }
 
 type Said = { who: string; text: string }[];
-export function PracticeLive({ s, parts, run, close }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void }) {
+/** from · hold: 점심 이야기 앞뒤로 나눠 틀 때 시작하는 때와 멈추는 때(ms) */
+export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Infinity }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void; from?: number; hold?: number }) {
   const list = useMemo(() => beats(parts), [parts]), last = list.at(-1)!, full = last.at + last.ms;
-  const [t, setT] = useState(0), [paused, setPaused] = useState(false), over = useRef(false);
+  const [t, setT] = useState(begin), [paused, setPaused] = useState(false), over = useRef(false);
   const { ref, box } = useBox<HTMLDivElement>();
   // 직접 본 장면: 그 칸의 끝에서 시간이 멈추고, 답까지 끝나면 이어진다
   const life = pendingLife(s), spot = life?.kind === 'seen' ? sceneSpot(parts, life) : -1;
   const [line, setLine] = useState(1), [kept, setKept] = useState<{ at: number; said: Said }>();
-  const stop = spot < 0 ? Infinity : Math.max(...list.filter((b) => b.part === spot).map((b) => b.at + b.ms)) - 1;
-  const scene = spot >= 0 && t >= stop ? seenView(s) : null, all = !!scene && line >= scene.lines.length;
+  const sceneAt = spot < 0 ? Infinity : Math.max(...list.filter((b) => b.part === spot).map((b) => b.at + b.ms)) - 1, stop = Math.min(sceneAt, hold - 1);
+  const scene = spot >= 0 && t >= sceneAt ? seenView(s) : null, all = !!scene && line >= scene.lines.length;
   const onward = () => {
     if (!scene) return;
     if (!all) setLine(line + 1);
@@ -69,7 +70,7 @@ export function PracticeLive({ s, parts, run, close }: { s: GameState; parts: Li
     return () => clearTimeout(id);
   }, [paused, scene?.key, scene?.done, line]);
   const finish = () => { if (!over.current) { over.current = true; close(); } };
-  useEffect(() => { if (t >= full + END) finish(); }, [t]);
+  useEffect(() => { if (t >= full + END || t >= hold - 1) finish(); }, [t]);
 
   const at = Math.max(0, list.filter((b) => b.at <= t).length - 1), beat = list[at]!, part = parts[beat.part]!;
   const mine = list.filter((b) => b.part === beat.part), from = mine[0]!.at, until = mine.at(-1)!.at + mine.at(-1)!.ms;

@@ -152,3 +152,11 @@ export function beats(parts: LivePart[]): Beat[] {
     return list.map((x) => { const b = { part, shot: x.shot, at, ms: x.ms + more, done: x.done }; at += b.ms; return b; });
   });
 }
+/** 점심 이야기가 끼어드는 때(ms): 오후 칸이 시작하는 자리. 온종일 한 칸이면 그 가운데에서 그림이 바뀌는 때. 오후만 있으면 0 */
+export function noonHold(parts: LivePart[]): number {
+  const list = beats(parts), pm = list.find((b) => parts[b.part]!.half === 'pm');
+  if (pm) return pm.at;
+  if (parts[0]?.half !== 'day') return Infinity;
+  const half = (list.at(-1)!.at + list.at(-1)!.ms) / 2;
+  return list.slice(1).reduce((a, b) => (Math.abs(b.at - half) < Math.abs(a - half) ? b.at : a), list[1]?.at ?? Infinity);
+}

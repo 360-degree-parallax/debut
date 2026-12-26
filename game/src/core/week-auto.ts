@@ -23,6 +23,7 @@ import {weekendInvite} from './weekend';
 import {morningDone} from './morning-detail';
 import {firstContact} from './tutorial-b';
 import {tutPick} from './tutscene';
+import {week1Day} from './week1-day';
 
 export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'gate'|'limit'|'day'|'morning';
 export interface AutoHooks{
@@ -50,7 +51,7 @@ export function needsChoice(st:GameState,R?:Rules){
     ['T01','T02','T03','T20'].every(id=>st.members.some(m=>m.id===id)))return 'scene';
   // 자유 편성 첫날도 퇴근 장면 → 준희 선톡 → 단톡 순서를 유지한다. 선택 대기이지 하루 마감이 아니다.
   if(R&&st.day===0&&st.phase==='night'&&st.firstWeek08?.free&&
-     (firstContact(st)||tutPick(st,R,'night')?.id==='d1.leave'))return 'scene';
+     (firstContact(st)||tutPick(st,R,'night')?.id==='d1.leave'||week1Day(st)&&!!tutPick(st,R,'night')))return 'scene';
   if(R&&st.day>0&&st.day<=63&&weekly(st)){
     const scene=tutPick(st,R,st.phase==='night'?'night':'morning');
     if(scene)return 'scene';
