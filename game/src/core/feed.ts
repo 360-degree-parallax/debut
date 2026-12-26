@@ -353,6 +353,8 @@ function feedTeam(st: GameState, R: Rules, who: string[], extra: Record<string, 
 
 /** 사건 답 뒤(game.ts onIncident). */
 export function feedOnIncident(st: GameState, R: Rules, incidentId: string, members: string[], uid?: string): void {
+  const linked=uid?st.incidents.find(i=>i.uid===uid):undefined;
+  if(linked?.page8){if(linked.page8.take)followArticle(st,R,linked);return;}
   if (!feedOpen(st, R)) return;
   // 개인 연락, 단체방, 제안 메일은 팬이 읽을 수 없다.
   if(earlyPulse(st)&&incidentDef(incidentId)?.channel!=='news')return;
@@ -1529,4 +1531,45 @@ export function publishEnding(s:GameState,R:Rules,air:Omit<Air,'label'>){
  take.filmBuzz=b.id;
  b.excerpt=['태건이 브이 할 때 손가락 하나씩 펴는 거 봐 ㅋㅋ','가위바위보 맨날 늦게 낼 듯'];
  return true;
+}
+
+// 직접 찍은 영상만 보관함에 두고, 게시 확인 뒤에만 원본과 팬 답글을 연결한다.
+import {draftCuts,takeText,takeLines,now8,inEight} from './free-eight';
+import {cuts as sceneCuts} from './free-eight-copy';
+export function publishEight(s:GameState,R:Rules,key:string,way:'post'|'keep'|'live'){
+ if(!inEight(s)||!feedOpen(s,R))return false;
+ const t=draftCuts(s).find(x=>x.key===key);
+ if(!t||t.code.startsWith('L')!==(way==='live'))return false;
+ if(way==='keep'){t.kept=true;return true}
+ const fs=ensureFeed(s,R);
+ if(way==='post'&&(!officialLeft(s,R)||scheduledOfficial(s)))return false;
+ const at=now8(s),lines=takeLines(t);
+ const p=addPost(s,R,{at,kind:'official',author:'official',text:(way==='live'?'라이브 다시 보기 · ':'')+takeText(t),photo:null,
+   likes:likesFor(s,R,'official',1),lines,replyAt:lines.map((_,i)=>at+3+5*i),signal:null});
+ if(way==='post')fs.officialDay=s.day;
+ t.source=p.id;t.at=at;
+ if(t.extra){
+   const source=s.incidents.find(i=>i.page8?.code===t.extra&&i.chosen==='use'&&!i.page8?.used);
+   if(source?.page8&&s.day-source.day<=7){
+     source.page8.used=true;
+     applyEvent(s,{id:'take8/'+key,kind:'good_review',day:s.day,minute:s.minute,contacts:[],memories:[],deltas:[
+      {kind:'group',key:'popularity',by:1.5},{kind:'group',key:'fandom',by:0.5},{kind:'group',key:'opinion',by:1.5},
+      {kind:'skill',member:source.members[0]!,skill:'stage',by:0.5},{kind:'state',member:source.members[0]!,stat:'motivation',by:3}
+     ]},R)
+   }
+ }
+ return true;
+}
+function followArticle(s:GameState,R:Rules,i:GameState['incidents'][number]){
+ const p=i.page8!,cut=sceneCuts[p.code];
+ if(!cut||i.status!=='done')return;
+ if(i.chosen==='reveal'){
+   addPost(s,R,{at:now8(s),kind:'official',author:'official',photo:null,text:cut.next,likes:likesFor(s,R,'official',1),signal:null,lines:[]});
+ }else if(i.chosen==='wait'||i.chosen==='skip'&&p.code==='G3'){
+   const post=s.feed?.posts.find(x=>x.id===s.filmBook?.takes.find(t=>t.key===p.take)?.source);
+   if(post?.replyAt){
+    post.lines.push(i.chosen==='skip'?'모과　제가 두 분 이름 바꿔 적었어요 지금 고쳤습니다':'앞에 몇 초 더 있어요. '+cut.tape.slice(0,5)+'부터 보세요');
+    post.replyAt.push(Math.max(now8(s)+5,(post.replyAt.at(-1)??0)+5));
+   }
+ }
 }

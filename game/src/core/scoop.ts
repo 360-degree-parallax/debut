@@ -19,8 +19,8 @@ export function scoopArticle(s: GameState, message: Message) {
   const category = entry?.[0] ?? (message.id.startsWith('alumni:') ? '근황' : message.id.includes(':act:rank') ? '차트' : '연예');
   const scene = entry?.[3] ?? (/녹음/.test(title) ? 'recording-booth' : /연습|평가/.test(title) ? 'practice-room'
     : /대응|관리/.test(title) ? 'ilshin-office' : 'backstage');
-  return {message, lineup, title, category, scene, member: name ? incident?.members[0] : undefined,
-    byline: byline?.[1], body: entry?.[2] ?? body, incident, pending: incident?.status === 'open'};
+  return {message, lineup, title:incident?.page8 ? message.text.split('\n').slice(0,2).join(' · ') : title, category, scene, member: name ? incident?.members[0] : undefined,
+    byline: byline?.[1], body: incident?.page8 ? message.text.split('\n').slice(2).join('\n') : entry?.[2] ?? body, incident, pending: incident?.status === 'open'};
 }
 
 export type Article = ReturnType<typeof scoopArticle>;
