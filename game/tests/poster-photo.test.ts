@@ -24,7 +24,7 @@ function setup(seed = 3, day = 7) {
   s.calendar ??= { comebacks: [], day0Weekday: 0 } as never; s.firstWeek08 ??= { personal: [] } as never;
   return s;
 }
-const goal = () => points(R.opening.checkpoints[0]!.target, R);
+const goal = () => points(R.opening.posterAt.eval, R);
 const raise = (s: GameState, ...ids: string[]) => { for (const m of s.members) if (ids.includes(m.id)) for (const k of CORE_SKILLS) m.skills[k] = goal() / R.studio.pointScale; };
 const sent = (s: GameState) => (s.chat?.threads ?? []).filter(isPosterThread);
 

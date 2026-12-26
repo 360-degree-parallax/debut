@@ -2,6 +2,7 @@
 // 플레이 방식 셋은 debut-sim과 같음(연습 위주 · 섞기 · 현장 위주). 하루 모드 = 손패(pickSlot). 공백기도 같은 손패 하루(PR #237).
 // 회사 제안: 승급은 받음 · 구조조정은 첫 안 · 투자는 받음 · 대출은 없음(DEC-128 뒤).
 // 돈 · 팬 · 순위 · 시상 · 멤버 바닥 · 사건 · 돈 사건을 모아 docs/balance-report (지움 — git 기록)와 회사 돈 균형 시험(tests/money-balance.test.ts)에 씀.
+import { openTeam } from './open-team-rules';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { recordTaskPerformance } from '../src/core/activity';
 import { endDay, finishAll, runUrgent } from '../src/core/day';
@@ -64,7 +65,8 @@ export function playHandDay(st: GameState, style: Style, policy: Rng, errors: st
 }
 
 /** 판 하나를 until 날까지. */
-export function simulateYear(style: Style, seed: number, until = 500): YearRun {
+export const simulateYear = openTeam(runYear);
+function runYear(style: Style, seed: number, until = 500): YearRun {
   const d = simulateDebut(style, seed, 140, true);
   const st = d.state!, policy = d.policy!;
   const run: YearRun = {

@@ -1,3 +1,4 @@
+import {bandPoints} from './gain-band';
 import data from '../../data/studio-scenes.json';
 import type {GameState} from './model';
 import type {Rules} from './config';
@@ -32,7 +33,7 @@ export function settle(s:GameState,w:StudioState,R:Rules){
     if(ratio<=0)continue;
     active[id]=mode;
     if(mode!=='rest'){
-      const by=growthAmount(s,id,mode,cfg.parallelGrowth*ratio,R)*familiarity(s,id,'train_solo',R,mode).mult;
+      const by=bandPoints(cfg.pointScale*growthAmount(s,id,mode,cfg.parallelGrowth,R)*familiarity(s,id,'train_solo',R,mode).mult,'side',R)/cfg.pointScale*ratio; // DEC-408: 두 시간치 폭을 쓴 시간만큼
       deltas.push({kind:'skill',member:id,skill:mode,by});
     }
     deltas.push({kind:'state',member:id,stat:'stamina',by:ratio*(mode==='rest'?cfg.parallelRest:-cfg.parallelFatigue)});

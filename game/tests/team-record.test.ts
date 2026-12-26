@@ -86,7 +86,7 @@ describe('포스터 기록(꾸미기 전용)', ()=>{
   it('기준에 닿으면 한 번만 받고, 실력이 떨어져도 남음. 능력치 · 돈 · 관계는 그대로',()=>{
     const s=setup();
     expect(pendingPosters(s,R)).toEqual([]);
-    raise(s,'T01',points(R.opening.checkpoints[0]!.target,R));
+    raise(s,'T01',points(R.opening.posterAt.eval,R));
     const keep=JSON.stringify([s.members,s.company,s.rel]);
     expect(grantPosters(s,R).map(e=>e.id)).toEqual([posterId('T01','eval1')]);
     expect(JSON.stringify([s.members,s.company,s.rel])).toBe(keep);
@@ -94,17 +94,17 @@ describe('포스터 기록(꾸미기 전용)', ()=>{
     raise(s,'T01',0);
     const back=deserialize(serialize(s));
     expect(back.gallery?.[posterId('T01','eval1')]).toBeTruthy();
-    raise(back,'T01',points(R.opening.checkpoints[0]!.target,R));
+    raise(back,'T01',points(R.opening.posterAt.eval,R));
     expect(pendingPosters(back,R)).toEqual([]);
   });
   it('받은 포스터는 사진첩에 들어감',()=>{
-    const s=setup();raise(s,'T01',points(R.opening.checkpoints[0]!.target,R));grantPosters(s,R);
+    const s=setup();raise(s,'T01',points(R.opening.posterAt.eval,R));grantPosters(s,R);
     const id=posterId('T01','eval1');
     expect(GALLERY.some(d=>d.id===id)).toBe(true);
     expect(s.gallery?.[id]).toBeTruthy();
   });
   it('옛 저장(30): 이미 넘은 단계는 사진 없이 받은 것으로',()=>{
-    const s=setup();raise(s,'T02',points(R.opening.checkpoints[0]!.target,R));
+    const s=setup();raise(s,'T02',points(R.opening.posterAt.eval,R));
     const raw=serialize(s).replace('"version":'+SAVE_VERSION,'"version":30');
     const back=deserialize(raw);
     expect(back.version).toBe(SAVE_VERSION);
