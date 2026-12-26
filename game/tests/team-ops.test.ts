@@ -60,3 +60,12 @@ it('파트와 센터',()=>{
  expect(chooseLife(s,m.id,'lead',R)).toBe(true)
  expect(chooseLife(s,m.id,'open',R)).toBe(false)
 })
+
+it('장기 약속과 비밀',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ chooseLife(s,m.id,'promise',R);chooseLife(s,m.id,'move',R)
+ expect(chooseLife(s,m.id,'move',R)).toBe(false)
+ const t=deserialize(serialize(s));t.day+=5;lifeNight(t,R)
+ const saved=serialize(t);lifeNight(t,R);expect(serialize(t)).toBe(saved)
+ expect(t.teamOps?.numbers['miss'+m.id]).toBe(t.day)
+})
