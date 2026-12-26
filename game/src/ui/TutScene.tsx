@@ -2,6 +2,7 @@ import { ChipBtn } from './LinkReply';
 import type { Choice } from './link-drafts';
 import {storyPages} from './short-story';
 import { Pfp } from './Pfp';
+import { NamePhone } from './NamePhone';
 import { firstDmDelay, useAuto, nightFrame, nightCount } from './first-night';
 import { typingOn } from './typing';
 import { dialogueCut } from './StoryArt';
@@ -76,7 +77,12 @@ export interface TutSceneProps {
   step?: string;
 }
 
-export function TutScene({ s, v, run, go, extra, hideEnd, endLabel, onEnd, keep, controls, modal, skip, children, cls, step, replay, stopReplay }: TutSceneProps) {
+export function TutScene({ s, v, run, go, extra: given_, hideEnd: hide, endLabel, onEnd, keep, controls, modal, skip, children, cls, step, replay, stopReplay }: TutSceneProps) {
+  // DEC-393: 팀 이름은 월요일 오후에 짓는다. 이름을 넣으면 다음 장면으로 이어진다(소개에서 부르는 옛 저장은 칸을 직접 넘긴다)
+  const naming = !replay && !given_ && v.id === 'd1.name' && !s.naming?.group;
+  const extra = naming ? <NamePhone key="team" s={s} side="team" line={v.lines.filter((l) => l.who === 'T20').at(-1)?.text ?? ''}
+    onSubmit={(name) => { let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, name); }); return e; }} /> : given_;
+  const hideEnd = hide || naming;
   const cue = introCue(v.id);
   // 곡: 첫날 장면은 정해 둔 곡(cue), 그 밖에 멤버 한 명이 이끄는 장면은 그 멤버의 테마(없으면 원래 곡), 끝나면 앞 곡으로
   const lead = cue ? undefined : leadMember(tutCast(v, s).filter((c) => c.kind === 'member').map((c) => c.id));

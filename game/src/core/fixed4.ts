@@ -13,6 +13,7 @@ import { hasBlocking } from './incidents';
 import type { ChatThread } from './chat-model';
 import type { FixedState, GameState, Grade, JointRecord } from './model';
 import { OPENING_TEXT, featureOpen, isFixed4, jointLine, unlockDay } from './opening';
+import { week1Day } from './week1-day';
 import { NAMING_TEXT, cleanName, ensureNaming, nameGroup } from './naming';
 import { render } from '../text/josa';
 import { recShown, scenesOn, tutAfterReply, tutCardGreet, tutIntroMark, tutLinkLines, tutLinkMinute, tutLinkRewards, tutLinkReplies, tutMarkNamed, tutPick } from './tutscene';
@@ -110,10 +111,10 @@ export function introDone(st: GameState, skip: boolean): boolean {
 /** 그룹 이름 짓기(새 저장 DAY 1, 'name' 단계). 잘못된 이름이면 오류 글, 되면 null. 단톡 투표 없이 이름 칸(st.group.name)에 바로 들어가 글 칸 {그룹}이 씀. */
 export function nameGroupFixed(st: GameState, raw: string, R: Rules): string | null {
   const f = fixedOf(st);
-  if (!f || f.intro !== 'name' || st.naming?.group) return NAMING_TEXT.errors.empty;
+  if (!f || f.intro !== 'name' && !week1Day(st) || st.naming?.group) return NAMING_TEXT.errors.empty;
   const err = nameGroup(st, raw, R);
   if (err) return err;
-  if(shortIntro(st))tutIntroMark(st,['d1.name']);
+  if(shortIntro(st)||week1Day(st))tutIntroMark(st,['d1.name']);
   const text = render(NAMING_TEXT.group.brief, { 그룹: st.group.name }) ?? '';
   st.results.push({ id: 't4:name', day: st.day, minute: st.minute, title: TUT.name.title, approach: null, text, roll: null, changes: [], relationNotes: [] });
   return null;

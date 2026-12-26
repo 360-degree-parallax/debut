@@ -12,7 +12,7 @@ import { NpcFace } from './Npc';
 import './coach.css';
 
 type Run = (f: (s: GameState) => unknown) => void;
-type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string; /** 말풍선을 이 요소 바로 위(그 왼쪽 끝)에 둠 */ over?: string; /** 눌러도 닫지 않는 곳(거쳐 가는 길) */ keep?: boolean };
+type Cand = Omit<CoachCand, 'id' | 'text'> & { id: string; text: string; /** 말풍선을 이 요소 바로 위(그 왼쪽 끝)에 둠 */ over?: string; /** 눌러도 닫지 않는 곳(거쳐 가는 길) */ keep?: boolean; /** 차례대로 짚는 말이면 그 이름 */ step?: string };
 interface Pos { cand: Cand; stage: string; x: number; y: number; w: number; h: number; vw: number; vh: number }
 
 const PAD = 6;
@@ -44,12 +44,12 @@ export function Coach({ s, run }: { s: GameState; run: Run }) {
 /** 첫 주 배우기의 밝히기(DEC-214): 막지 않고, 아무 데나 누르면 닫힘(누른 것은 그대로 눌림). */
 export function LightsCoach({ s, run }: { s: GameState; run: Run }) {
   const c = lightsCoach(s);
-  const step = c && { id: `lights-${c.day}`, cands: [c, ...c.way2].map((x, i) => ({ id: `lights-${i}`, target: x.target, text: x.text, over: x.over, requires: x.requires, keep: x.way, guide: x.guide as CoachGuide })) };
-  return <CoachMark step={step} soft onClose={() => run(dismissLightsCoach)} />;
+  const step = c && { id: `lights-${c.day}`, cands: [c, ...c.way2].map((x, i) => ({ id: x.id ?? `lights-${i}`, step: x.id, target: x.target, text: x.text, over: x.over, requires: x.requires, keep: x.way, guide: x.guide as CoachGuide })) };
+  return <CoachMark step={step} soft onClose={(id) => run((z) => dismissLightsCoach(z, id))} />;
 }
 
 /** soft가 아니면 text는 data/tutorial.json의 키, soft면 글 그대로. */
-function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] } | null; soft?: boolean; onClose: () => void }) {
+function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] } | null; soft?: boolean; onClose: (step?: string) => void }) {
   const stepRef = useRef(step);
   stepRef.current = step;
   const [pos, setPos] = useState<Pos | null>(null);
@@ -72,7 +72,7 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
       const k = keyOf(m?.pos ?? null);
       if (m && m.pos.cand.id !== lastId) { // 새 후보: 화면 안으로 · 키보드 포커스를 대상으로
         lastId = m.pos.cand.id;
-        m.el.scrollIntoView({ block: 'center', inline: 'nearest' });
+        if (!m.pos.cand.step) m.el.scrollIntoView({ block: 'center', inline: 'nearest' }); // 차례대로 짚는 화면은 한 화면에 다 들어와 있어 밀지 않는다
         if (!document.activeElement?.closest?.('.devdock')) m.el.focus({ preventScroll: true });
         still = 0;
       } else if (!m) lastId = '';
@@ -93,11 +93,14 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const shown = !!pos;
+  const posRef = useRef(pos);
+  posRef.current = pos;
   useEffect(() => {
     if (!soft || !shown) return;
     const done = (e: Event) => {
       if (stepRef.current?.cands.some((c) => c.keep && (e.target as Element | null)?.closest?.(c.target))) return;
-      setTimeout(() => closeRef.current(), 0);
+      const id = posRef.current?.cand.step;
+      setTimeout(() => closeRef.current(id), 0);
     };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') done(e); };
     addEventListener('click', done, true);
@@ -145,13 +148,13 @@ function CoachMark({ step, soft, onClose }: { step: { id: string; cands: Cand[] 
     <div key={k} class="coach-block" style={{ top: `${t}px`, left: `${l}px`, width: `${Math.max(0, ww)}px`, height: `${Math.max(0, hhh)}px` }} />
   );
   return (
-    <div class={soft ? 'coach soft' : 'coach'} data-stage={step.id} data-cand={cand.id} data-target={cand.target}>
+    <div class={soft ? 'coach soft' : 'coach'} data-stage={step.id} data-cand={cand.id} data-guide={cand.step} data-target={cand.target}>
       {!soft && [block('t', 0, 0, vw, y), block('b', y + h, 0, vw, vh - (y + h)), block('l', y, 0, x, h), block('r', y, x + w, vw - (x + w), h)]}
       <div class="coach-hole" style={{ top: `${hy}px`, left: `${hx}px`, width: `${hw}px`, height: `${hh}px` }} />
       <div ref={bubbleRef} class={`coach-bubble ${over ? 'over' : down ? 'down' : 'up'}`} style={bstyle} role="status" aria-live="polite">
         <span class="coach-face" aria-hidden="true">{/^T\d/.test(cand.guide) ? <img src={portraitUrl(faceArt(cand.guide))} width={48} height={48} alt="" /> : <NpcFace who={cand.guide} size={48} />}</span>
         <p class="coach-text">{coachParts(text).map((p, i) => (p.em ? <b key={i} class="coach-em">{p.t}</b> : p.t))}</p>
-        {!soft && <button ref={skipRef} type="button" class="coach-skip" onClick={onClose}>{COACH.skip}</button>}
+        {!soft && <button ref={skipRef} type="button" class="coach-skip" onClick={() => onClose()}>{COACH.skip}</button>}
       </div>
     </div>
   );

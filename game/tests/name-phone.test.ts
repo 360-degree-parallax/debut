@@ -20,7 +20,7 @@ function start() {
 }
 
 const setFlagSeen = (s: ReturnType<typeof newStoryGame>, id: string) => { s.opening!.t4!.flags![`s:${id}`] = '1'; };
-it('새 순서: 팀 이름을 첫 연습보다 먼저 짓고, 중간에 다시 열어도 그 자리에서 이어진다', () => {
+it('첫 만남 뒤 바로 첫 주 일정(DEC-393). 이름 화면에서 멈춘 옛 저장은 중간에 다시 열어도 그 자리에서 이어진다', () => {
   let s = start();
   expect(act.tut.nameManager(s, '한결')).toBeNull(); // 내 이름만 지은 상태
   s = reload(s);
@@ -30,6 +30,10 @@ it('새 순서: 팀 이름을 첫 연습보다 먼저 짓고, 중간에 다시 �
   s = reload(s);
   expect(fixedIntroView(s)?.step).toBe('greet');
   act.tut.done(s, 'd1.meet'); // 첫 인사까지 본 상태
+  expect(fixedIntroView(reload(structuredClone(s)))).toBeNull();
+  expect(reload(structuredClone(s)).firstWeek08?.free).toBe(true);
+  // DEC-393 전에 이름 화면에서 멈춘 저장
+  s.opening!.t4!.intro = 'name'; delete s.opening!.t4!.flags!['w1.day'];
   s = reload(s);
   expect(fixedIntroView(s)?.step).toBe('name');
   expect(s.firstWeek08?.free).toBeFalsy();

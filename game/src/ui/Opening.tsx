@@ -514,9 +514,9 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
             <TeamCards v={v} meet={meet} />
             <ol class="choices">
               <li><button class="choice k-go" onClick={() => run(x => {
-                if(shortIntro(x)&&!x.naming?.group) act.tut.done(x,'d1.meet');
+                if(shortIntro(x)&&!x.naming?.group) {act.tut.done(x,'d1.meet'); if(fixedOf(x)?.intro==='done') enterMain(x);}
                 else {act.t4.done(x,false); enterMain(x)}
-              })}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{shortIntro(s)?'다음':v.open}</span></span></button></li>
+              })}><span class="c-no" aria-hidden="true">1</span><span class="c-body"><span class="c-label">{v.open}</span></span></button></li>
             </ol>
           </>
         )}>

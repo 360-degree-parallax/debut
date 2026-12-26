@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Claude · 첫 주 월요일을 2주차와 같은 목표 카드 · 월~금 · 집중 멤버 화면으로, 편성을 돕는 안내 넷, 팀 이름은 월요일 오후로([DEC-393](06-decisions/decision-log.md), `claude/week1-goals`, 배포). 새 원고 없음(첫마디 한 줄만 고침). 합계 유지. 남은 일: 실제 아이폰 확인.
 2026-12-26 · Claude · 1주차 이야기 열세 대목을 하루 중간중간에 배치([DEC-391](06-decisions/decision-log.md), `claude/week1-story`, 배포). 새 원고 없음(이음 문장 셋). 합계 유지. 남은 일: 2~4주차 배치.
 2026-12-26 · Claude · 태건 SD 얼굴의 주황 피부를 LINK 사진의 구릿빛으로 보정(사용자 「태건 sd 피부색 보정해서 넣어줄래?」, `claude/taegeon-sd`). 그림 수와 합계 유지.
 2026-12-26 · Claude · 일정 다음 화면(하루 시작 · 안내 말 · 금요일 팬 반응 · 첫 주 사진)을 1주차 일정과 같은 모습으로, LINK 대화방 얼굴은 왼쪽 절반을 채우며 이마부터 턱까지 크게([DEC-390](06-decisions/decision-log.md), `claude/week-plan-look`). 합계 유지.

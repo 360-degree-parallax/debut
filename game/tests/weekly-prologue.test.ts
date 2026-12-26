@@ -113,6 +113,9 @@ it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 �
  expect(view('d1.call-b').lines[0]?.text).toContain('한결');
  act.t4.next(s);
  act.tut.done(s,'d1.meet');
+ expect(s.opening?.t4?.intro).toBe('done');
+ // DEC-393 전에 이름 화면에서 멈춘 저장(새 판은 월요일 오후에 짓는다, week1-goals.test.ts)
+ s.opening!.t4!.intro='name'; delete s.opening!.t4!.flags!['w1.day'];
  s=enterMain(deserialize(serialize(s)));
  expect(s.opening?.t4?.intro).toBe('name');
  expect(view('d1.name').lines.at(-1)?.text).toContain('와이파이');

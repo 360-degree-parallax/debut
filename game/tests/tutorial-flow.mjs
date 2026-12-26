@@ -56,6 +56,7 @@ try {
     if(await game.locator('.vn-skip:enabled').count()) await tap('.vn-skip');
     await tap('.fw-go:visible, .vn-end:visible');
   };
+  const end2=async id=>{await scene(id);await end();await game.locator('[data-scene="'+id+'"]').waitFor({state:'hidden'})};
   await end();
   await scene('d1.door');
   await tap('.vn-skip');
@@ -69,67 +70,47 @@ try {
   await scene('d1.meet');
   await tap('.vn-skip');
   await tap('.t4-intro .choice');
-  await resume('d1.name');
-  await tap('.vn-skip');
-  await game.locator('.t4-name input').fill('온새미');
-  await tap('.t4-name button');
-  await resume('d1.named');
-  assert.ok((await line()).includes('온새미'));
-  await end();
-  // DEC-391: 첫 연습은 월요일 연습 앞뒤에 나오므로 여기서는 바로 일정으로
-  await game.locator('[data-scene="d1.named"]').waitFor({state:'hidden'});
-  // DEC-237: 첫 주 월요일은 해 화면 없이 바로 주간 일정. 첫 주 배우기 창(DEC-214)이 떠 있으면 안내 단추로 닫는다.
-  await game.locator('.wb-overview').waitFor();
-  if(await game.locator('dialog.fw1[open] .fw1-go').count())await tap('dialog.fw1[open] .fw1-go');
-  const overview=game.locator('.wb-overview');
-  const confirmWeek=overview.locator('.wb-cta');
-  await confirmWeek.waitFor();
-  // DEC-196: 빈칸이 있으면 주 버튼은 시작이 아니라 「○요일 고르기」
-  assert.equal(await confirmWeek.getAttribute('data-state'),'pick');
-  assert.match(await confirmWeek.innerText(),/고르기/);
-  assert.equal(await game.locator('.wb-overview [data-state=start]').count(),0);
-  await tap('.wkd-menu summary');
-  await tap('.wb-fill');
-  // DEC-210: 「추천으로 채우기」는 월~금 다섯 날을 모두 채워 시작 버튼이 됨
-  await game.locator('.wb-overview .wb-cta[data-state=start]').waitFor();
+  // DEC-393: 첫 만남 뒤 바로 첫 주 목표 카드. 안내는 목표 → 요일 → 바꾸기 → 확정 차례로 하나씩
+  await game.locator('.gw[data-page=cards]').waitFor();
+  const guide=id=>game.locator('.coach[data-guide="'+id+'"]').waitFor();
+  await guide('goal');
+  const tiles=await game.locator('.gw-tile').count();
+  assert.ok(tiles===2||tiles===3,'목표 카드 '+(tiles+1));
+  // 다른 목표를 눌러 바꿨다가 되돌림
+  const goal=()=>game.locator('.gw-text').getAttribute('data-on');
+  const firstGoal=await goal();
+  assert.equal(firstGoal,'group-video');
+  await tap('.gw-tile');
+  assert.notEqual(await goal(),firstGoal);
+  await tap('.gw-tile[data-goal="'+firstGoal+'"]');
+  assert.equal(await goal(),firstGoal);
+  await tap('[data-pick-go]');
+  await guide('day');
+  const acts=()=>game.locator('.gw-days > li').evaluateAll(l=>l.map(x=>x.dataset.act));
+  assert.deepEqual(await game.locator('.gw-when').allTextContents(),['월','화','수','목','금']);
+  assert.equal(await game.locator('[data-lead]').count(),4); // 집중해서 키울 멤버 네 명
+  const planned=await acts();
+  assert.equal(planned.length,5);
+  await tap('[data-day="1"] button.gw-day');
+  await guide('swap');
+  await tap('[data-day-act][aria-pressed=false]');
+  const changed=await acts();
+  assert.notEqual(changed[1],planned[1]);
+  assert.deepEqual(changed.filter((_,i)=>i!==1),planned.filter((_,i)=>i!==1));
+  await tap('[data-day="1"] button.gw-day');
+  await guide('go');
   // 다른 탭에 다녀와도 짠 주가 그대로
   await game.locator('.mtabs button',{hasText:'TEAM'}).tap();
   await game.locator('.mtabs button',{hasText:'HOME'}).tap();
-  await game.locator('.wb-overview .wb-cta[data-state=start]').waitFor();
-  // DEC-210: 평일은 요일 카드 다섯 장
-  assert.deepEqual(await game.locator('.week-art .wkd-day').allTextContents(),['월','화','수','목','금']);
-  assert.equal(await game.locator('.week-art[data-day]').count(),5);
-  const titles=()=>game.locator('.week-art').evaluateAll(cards=>cards.map(c=>c.querySelector('strong:not(.wkd-pickme)')?.textContent??''));
-  for(const block of [1,3]){
-    const before=await titles();
-    await tap('.week-art[data-block="'+block+'"]');
-    await tap('.wb-pick .wb-cta:enabled');
-    await confirmWeek.waitFor();
-    const after=await titles();
-    assert.equal(after.length,5);
-    assert.deepEqual(after.filter((_,i)=>i!==block),before.filter((_,i)=>i!==block));
-  }
-  // 첫 블록에 남은 빈칸까지 채우면 시작 버튼이 됨
-  if(await confirmWeek.getAttribute('data-state')==='pick'){
-    await confirmWeek.tap();
-    await tap('.wb-pick .wb-cta:enabled');
-  }
-  assert.equal(await confirmWeek.getAttribute('data-state'),'start');
-  assert.ok(await confirmWeek.isEnabled());
-  // DEC-340: 한 칸(금요일 오후)만 비워도 확정이 막히고, 그 칸만 다시 넣으면 열림
-  const friday=async()=>{await tap('.week-art[data-block="4"]');await game.locator('.wkd-span button').filter({hasText:/^오후/}).tap()};
-  await friday();
-  await tap('.wkd-clear');
-  if(await game.locator('.wb-pick').count())await tap('.wb-pick .wb-back');
-  await game.locator('.wb-overview .wb-cta[data-state=pick]').waitFor();
-  await friday();
-  await tap('.wb-pick .wb-cta:enabled');
-  await game.locator('.wb-overview .wb-cta[data-state=start]:enabled').waitFor();
-  await confirmWeek.tap();
-  // DEC-319: 확정하면 불이 켜지는 장면 뒤에 오늘 아침이 바로 열린다. 첫 주 추천은 둘이 연습이라 오전 · 오후마다 두 짝의 카드가 놓인다(DEC-338).
+  await game.locator('.gw[data-page=week]').waitFor();
+  assert.deepEqual(await acts(),changed);
+  await tap('[data-lead="T20"]');
+  assert.equal(await game.locator('[data-lead="T20"]').getAttribute('aria-pressed'),'true');
+  await tap('[data-start]');
+  // DEC-319: 확정하면 불이 켜지는 장면 뒤에 오늘 아침이 바로 열린다. 첫 주 월요일은 넷이 라이브 연습이라 오전 · 오후마다 카드 세 장(DEC-338 · 393).
   await game.locator('[data-morning="cards"] [data-card]').first().waitFor();
   await game.locator('dialog.fw1').waitFor({state:'hidden'});
-  assert.equal(await game.locator('[data-card]').count(),4);
+  assert.equal(await game.locator('[data-card]').count(),6);
   assert.equal(await game.locator('[data-card][aria-checked=true]').count(),2);
   const morning=await game.locator('body').evaluate(body=>{
     const saved=JSON.parse(body.ownerDocument.defaultView.localStorage.getItem('debut-save')||'{}');
@@ -148,6 +129,24 @@ try {
     }
     throw Error('첫 주 편성 확정 뒤 첫날 일정이 시작되지 않았어요.');
   });
+  // DEC-393: 오전 연습을 먼저 하고 오후에 팀 이름을 짓는다. 이름 화면에서 새로 고쳐도 그 자리로 돌아온다
+  await end2('w1.first');
+  await tap('.plive button:has-text("건너뛰기")');
+  await scene('d1.first-practice');
+  await end(); // 답 고르기
+  await game.locator('.vn-skip:enabled').waitFor();
+  await end();
+  await scene('d1.name');
+  assert.match(await line(),/밥은 먹었지/);
+  await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+  await scene('d1.name');
+  await tap('.vn-skip');
+  await game.locator('.t4-name input').fill('온새미');
+  await tap('.t4-name button');
+  await scene('d1.named');
+  assert.ok((await line()).includes('온새미'));
+  await end2('d1.named');
+  await scene('d1.night');
   assert.deepEqual(errors,[]);
-  console.log('두 이름 등록, 초안 복귀, 첫 주 편성 확정과 첫날 일정 시작 완료');
+  console.log('내 이름, 첫 주 목표와 일정 확정, 오전 연습 뒤 팀 이름까지 완료');
 } finally { await browser.close(); }

@@ -38,27 +38,22 @@ export async function throughIntro(game, rotate) {
   }
   await click('d1.meet','.choice.k-go');
 
-  await click('d1.name','.vn-skip');
-  await scene('d1.name').locator('.t4-name input').fill('여름소년');
-  await click('d1.name','.t4-name button');
-  await end('d1.named');
-
-  // DEC-237: 첫 주 월요일도 2주차처럼 바로 주간 일정 → HOME 탭으로 돌아옴
-  await game.locator('.wkd-go').first().waitFor();
-  await game.locator('.mtabs button',{hasText:'HOME'}).click();
+  // DEC-393: 첫 만남 뒤 바로 첫 주 목표 카드(팀 이름은 월요일 오후, tests/tutorial-flow.mjs). 이미 HOME이고, 어디든 누르면 첫 안내가 닫히므로 누르지 않음
+  await game.locator('.gw[data-page=cards] [data-pick-go]').waitFor();
 }
 
-// DEC-237: 첫 주 월요일 HOME은 편성 화면이라, 해 화면(.sun-home)은 저장의 날짜를 화요일로 옮겨서 봄
-export async function toSunHome(page, game) {
-  await game.locator('.sun-home, .wb-overview').first().waitFor();
+// DEC-237: 첫 주 월요일 HOME은 편성 화면이라, 해 화면(.sun-home)은 저장의 날짜를 화요일로 옮겨서 봄(day=0이면 날짜는 두고 월요일 오후의 팀 이름만 지은 것으로)
+export async function toSunHome(page, game, day = 1) {
+  await game.locator('.sun-home, .wb-overview, .gw').first().waitFor();
   if (await game.locator('.sun-home').count()) return;
-  const save = await page.evaluate(() => {
+  const save = await page.evaluate((day) => {
     const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
-    g.day = 1; if (g.hand) g.hand.day = 1;
-    for (const id of ['w1.first', 'd1.first-practice', 'd1.night', 'd1.leave', 'd2.morning', 'd2.office']) g.opening.t4.flags['s:' + id] = '1'; // DEC-391: 월요일과 화요일 아침 이야기는 읽은 것으로
+    g.day = day; if (g.hand) g.hand.day = day;
+    g.group.name = '여름소년'; g.naming = { ...g.naming, group: true };
+    for (const id of ['w1.first', 'd1.first-practice', 'd1.name', 'd1.named', 'd1.night', 'd1.leave', 'd2.morning', 'd2.office']) g.opening.t4.flags['s:' + id] = '1'; // DEC-391: 월요일과 화요일 아침 이야기는 읽은 것으로
     return JSON.stringify(json);
-  });
+  }, day);
   await page.addInitScript((x) => { if (sessionStorage.getItem('dec237') !== 'used') { sessionStorage.setItem('dec237', 'used'); localStorage.setItem('debut-save', x); } }, save);
   await page.reload();
-  await game.locator('.sun-home').waitFor();
+  await game.locator(day ? '.sun-home' : '.gw').waitFor();
 }
