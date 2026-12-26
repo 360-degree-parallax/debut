@@ -22,6 +22,7 @@
 .wrap.app main.tabbed .pane-me.t1 .tc button {flex:none;width:auto;min-width:44px;min-height:44px;margin:0;padding:0 14px;font-family:var(--px-ui-font);white-space:nowrap}
 .wrap.app main.tabbed .pane-me.t1 .tc .tc-head button {padding:0 4px;font-size:13.5px}
 .tc-offer {display:flex;flex-wrap:wrap;gap:4px 14px}
+@media (min-height:421px) { .tc-head+.tc-conds {margin-top:clamp(0px,3.5cqh,24px)} }
 .tc-conds {display:flex;flex-direction:column;gap:clamp(8px,3.4cqh,22px);margin:0;padding:0;list-style:none}
 .tc-conds li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px;font:500 16px/1.35 var(--px-ui-font)}
 .tc-conds em {font-style:normal;font-size:15px;color:#cdbfe8}
