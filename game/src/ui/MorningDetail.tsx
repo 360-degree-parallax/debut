@@ -78,8 +78,9 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   const detailOf=(half:Half)=>list.find(h=>h.half===half)?.detail;
   // 「바꾸기」는 새 한 장(DEC-379). 종목 창은 그 위에 열리고 닫으면 그 장으로 돌아온다
   if(swap)return <MemberScreen.Provider value="home">
-    <SwapPage s={s} half={swap} set={set} all={()=>{setSwap(null);setAll(true)}} close={()=>setSwap(null)} detail={detailOf(swap)} focus={()=>setEach(swap)} way={id=>set(x=>setWay(x,R,swap,id))}/>
-    {each&&<FocusSheet s={s} d={detailOf(each)} half={each} set={set} close={()=>setEach(null)}/>}
+    <SwapPage s={s} half={swap} set={set} all={()=>{setSwap(null);setAll(true)}} close={()=>setSwap(null)} detail={detailOf(swap)} focus={()=>setEach(swap)} way={id=>set(x=>setWay(x,R,swap,id))}>
+      {each&&<FocusSheet s={s} d={detailOf(each)} half={each} set={set} close={()=>setEach(null)}/>}
+    </SwapPage>
   </MemberScreen.Provider>;
   const at=timetable(w.jobs,R),clock=(half:Half)=>clockOf((()=>{const c=at.find(x=>x.half===half)?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60})());
   // 약속한 방에 오전에도 오후에도 가지 않으면 알려 준다

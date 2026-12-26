@@ -1,5 +1,6 @@
 // 아침 「오늘 일 바꾸기」(DEC-379, DEC-338의 창을 한 장으로): 네 사람이 서고, 아래 세 칸을 누르면 잇는 선과 숫자가 바뀐다.
 // 오른쪽 아래 단추를 눌러야 실제로 바뀐다. 규칙은 core/today-swap.ts, 숫자는 「전체 활동」과 같은 previewWeek. 성공 확률은 내지 않는다.
+import type {ComponentChildren} from 'preact';
 import {useMemo,useState} from 'preact/hooks';
 import {R,F} from '../game';
 import type {GameState} from '../core/model';
@@ -19,7 +20,7 @@ import {useBack} from './navigation';
 import './morning-swap.css';
 
 type Set=(f:(x:GameState)=>string)=>void;
-interface Props{s:GameState;half:Half;set:Set;all:()=>void;close:()=>void;/** 지금 활동의 세부(레슨 받을 사람 · 연습 방법) */detail?:HalfDetail;/** 종목 고르기를 연다 */focus?:()=>void;way?:(id:string)=>void}
+interface Props{s:GameState;half:Half;set:Set;all:()=>void;close:()=>void;/** 지금 활동의 세부(레슨 받을 사람 · 연습 방법) */detail?:HalfDetail;/** 종목 고르기를 연다 */focus?:()=>void;way?:(id:string)=>void;/** 이 화면 위에 여는 창 */children?:ComponentChildren}
 
 /** 한 칸을 골랐을 때의 편성과 「평소대로 했을 때」 앞뒤 값. 지금 일정은 지금 편성 그대로. */
 export function swapPreview(s:GameState,w:StudioState,o:SwapOption,half:Half,who?:string){
@@ -46,7 +47,7 @@ function factsOf(id:string,d:Delta){
 const lessonLine=(s:GameState,o:SwapOption)=>o.lesson?[given(s,o.lesson.who),o.cost,say(T.lesson,{n:o.lesson.left})].filter(Boolean).join(' · '):o.cost;
 const SPANS=['day','am','pm'] as const;
 
-export function SwapPage({s,half,set,all,close,detail:d,focus,way}:Props){
+export function SwapPage({s,half,set,all,close,detail:d,focus,way,children}:Props){
   const jobs=JSON.stringify([s.studio?.jobs,s.studio?.detail]);
   const w=useMemo(()=>openPlan(draft(s,R)),[s.day,jobs]);
   const list=useMemo(()=>swapOptions(s,R,half),[s.day,half,jobs]);
@@ -103,6 +104,7 @@ export function SwapPage({s,half,set,all,close,detail:d,focus,way}:Props){
       <button type="button" class="sw-go px-btn-main" data-swap-go onClick={apply}>{changed&&pick?say(T.apply,{이름:pick.name}):T.keep}</button>
     </div>
     {error&&<p class="sw-error" role="alert">{error}</p>}
+    {children}
   </section>;
 }
 /** 「전체 활동」: 주간 화면의 활동 고르기를 오늘 칸에 그대로 씀 */
