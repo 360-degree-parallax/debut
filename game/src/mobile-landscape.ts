@@ -39,7 +39,7 @@ export function mountLandscape(root: HTMLElement): boolean {
   frame.src = url.href;
   frame.style.cssText = 'display:block;border:0;position:absolute;transform-origin:0 0';
   root.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#0a0a0a;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
-  const feedback = (githubFeedback() || !!reportEndpoint()) && (import.meta.env.MODE === 'release' || !params.has('pulseDemo'));
+  const feedback = githubFeedback() || !!reportEndpoint();
   const rail = document.createElement('div');
   rail.setAttribute('role', 'group');
   rail.className = 'feedback-rail';

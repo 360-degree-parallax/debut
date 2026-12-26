@@ -21,7 +21,7 @@ import { StoryReader } from './Series';
 import { OneSong } from './OneSong';
 import { YearRecap } from './CareerHistory';
 import { ReportWall } from './ReportWall';
-import { PostViewer } from './pulse/Album';
+import { PostViewer } from './pulse/PhotoViewers';
 import { BuzzClip } from './PublicMotion';
 import { BadgeMark } from './BadgeMark';
 import { followBadge } from './badges';

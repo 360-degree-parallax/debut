@@ -1,4 +1,5 @@
 // 「하루를 마칠까요?」 목록: 오늘 남은 일과, 그대로 두면 어떻게 되는지. 읽기만 한다(화면은 이 목록이 비면 바로 마침).
+import { isPosterThread } from './poster-photo';
 import TEXT from '../../data/home-a.json';
 import {isUrgentLink,urgentHeld} from './urgent-link';
 import type {GameState} from './model';
@@ -22,7 +23,7 @@ const name=(s:GameState,id:string)=>s.members.find(m=>m.id===id)?.name;
 /** reviewRequired = 게시물 검수를 마쳐야 하루가 끝나는 판(본편). */
 export function endDayItems(s:GameState,reviewRequired:boolean):EndDayItem[]{
   const out:EndDayItem[]=[];
-  const waits=(s.chat?.threads??[]).filter(t=>t.status==='wait'&&t.kind!=='group'&&t.kind!=='call'&&!urgentHeld(t)&&arrived(s,t));
+  const waits=(s.chat?.threads??[]).filter(t=>t.status==='wait'&&t.kind!=='group'&&t.kind!=='call'&&!isPosterThread(t)&&!urgentHeld(t)&&arrived(s,t));
   const rooms=new Set(waits.map(t=>t.room));
   for(const room of rooms){
     const who=name(s,room);

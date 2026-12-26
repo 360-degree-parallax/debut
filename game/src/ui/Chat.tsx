@@ -13,13 +13,14 @@ import { portraitUrl, cssUrl } from './Face';
 import { withReplyFx } from '../core/link-fx';
 import { AnswerMark, answerLabel } from './incident-done';
 import { readResultLines } from './result-pref';
-import { LinkAlbum } from './LinkGallery';
+import { LinkAlbum, type AlbumOpen } from './LinkGallery';
 import { LinkFaces, nextUnread } from './LinkFaces';
 import { ReplyMark, RoomSide, StageUp } from './LinkSide';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
 import { firstNightContacts, nightFrame, lineDelay, nightCount, spoken, useAuto, useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
+import { isPosterThread, posterSaved } from '../core/poster-photo';
 import { LinkPhoto } from './LinkPhoto';
 import { attachment } from './link-frames';
 import { useBack } from './navigation';
@@ -97,16 +98,16 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 export { waitingCount as chatWaiting } from '../core/chat';
 
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 첫 화면으로). */
-export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | {gallery:true;n:number} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
+export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | {gallery:true;n:number;team?:boolean;cut?:string} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
-  const [album, setAlbum] = useState<{ who?: string } | null>(null);
+  const [album, setAlbum] = useState<{ who?: string; open?: AlbumOpen; n?: number } | null>(null);
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
   useEffect(() => {
     if (!want) return;
     setCard(null);
     if ('gallery' in want) {
-      setAlbum({});
+      setAlbum({ open: { team: want.team, cut: want.cut }, n: want.n });
       setRoom(null);
       setFromHome(false);
     } else {
@@ -116,7 +117,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
     }
   }, [want?.n]);
   useEffect(() => { if (reset) { setRoom(null);setCard(null);setAlbum(null);setFromHome(false); } }, [reset]);
-  const leave = () => { setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
+  const leave = () => { setRoom(null); setAlbum(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   useEffect(()=>{
     if(saturdayMorning(s)&&!lunchThread(s))run(startLunch);
   },[s.day,reset]);
@@ -152,11 +153,11 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink active={active} session={fan} run={run} page={fan.chosen.length} back={leave}/>;
   if (room === INVITE_ROOM) return <InviteTalk key={s.day} s={s} run={run} back={leave} />; // 방을 안 닫고 지난 주의 대화가 남지 않게 날마다 새로
-  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} active={active} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} openAlbum={() => setAlbum({ who: room })} album={album?.who === room} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
+  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} active={active} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} openAlbum={(shot) => setAlbum({ who: room, open: { shot } })} album={album?.who === room} albumOpen={album?.open} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
   if (album) return (
     <section class="phone pane pane-chat chat lkx lkx-album" data-lk-section="gallery">
       <Back label="LINK" sub="사진첩" back={() => setAlbum(null)} />
-      <LinkAlbum s={s} run={run} />
+      <LinkAlbum key={album.n} s={s} run={run} open={album.open} />
     </section>
   );
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
@@ -197,7 +198,7 @@ function stepKey(e:KeyboardEvent){
 interface Bubble {
   inc?: Incident; key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; }
 
-export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, closeAlbum, embedded, active=true }: { active?: boolean; s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; openAlbum?: () => void; album?: boolean; closeAlbum?: () => void; embedded?: boolean }) {
+export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, albumOpen, closeAlbum, embedded, active=true }: { active?: boolean; s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; openAlbum?: (shot?: string) => void; album?: boolean; albumOpen?: AlbumOpen; closeAlbum?: () => void; embedded?: boolean }) {
   // 방금 누른 답의 반응 · 게이지 움직임(화면에서만). 반응 자체는 말풍선(line.fx)에 남음.
   const [live, setLive] = useState<{ line: ChatLine } | null>(null);
   const [cheer, setCheer] = useState(false);
@@ -503,14 +504,14 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
         <button type="button" class="chat-back lkx-back" onClick={sheetOn ? closeFirst : back} aria-label={sheetOn ? '먼저 연락하기 닫기' : embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
-            {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}><PixelIcon name="photo"/>사진 {photos}</button>}
+            {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={() => openAlbum()}><PixelIcon name="photo"/>사진 {photos}</button>}
             {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
             {room === 'junk' && <button type="button" class="lkx-pill" data-lk-act="delete" onClick={() => { run((x) => act.chat.dismissJunk(x)); back(); }}>지우기</button>}
           </>}
         </span>
       </div>
       <div class="lkx-main">
-      {album ? <LinkAlbum s={s} run={run} who={room} /> : <>
+      {album ? <LinkAlbum s={s} run={run} who={room} open={albumOpen} /> : <>
       <CallBand live={!!talk} start={rc?.seconds ?? 0} soft={!!rc && (rc.urgent || rc.script === 'call_fan_worry')} clock={clock} />
       <div class="chat-log" ref={logRef} tabIndex={seq.more||typing?0:undefined} onKeyDown={stepKey} data-step={seq.more||typing?'manual':undefined} onClick={e=>{
         if((e.target as Element).closest('button,dialog'))return;
@@ -540,7 +541,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
                 <MissedCard s={s} member={room} redial={redialFor(b.thread!)} busy={redialBusy} />
                 <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>
               </div> : b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
-              <><BubbleView s={s} b={b} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={!isMissed(all[i - 1]) && (chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from)} />
+              <><BubbleView s={s} b={b} openShot={openAlbum} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={!isMissed(all[i - 1]) && (chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from)} />
               {b.inc && <AnswerMark s={s} inc={b.inc} room={room} />}
               {line?.fx && b.from === 'manager' && !(fresh && typing) && <ReplyMark s={s} room={room} fx={line.fx} live={fresh} numbers={readResultLines()} />}</>}
               {b.msg && choicesFor(b.key)}
@@ -641,7 +642,7 @@ function ChatAvatar({s,id,size}:{s:GameState;id:string;size:number}){
   return <Pfp link who={id} kind={kind} size={size}/>;
 }
 
-function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {
+function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen, openShot }: { openShot?: (id: string) => void; s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {
   if(b.thread?.kind==='call'&&b.thread.status==='done'&&!b.thread.vars._redial){
     const t=b.thread;
     return <details class="ph-history"><summary><Clock min={t.at}/> 통화 기록　⌄</summary>
@@ -649,11 +650,14 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
     </details>;
   }
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
-  if (isNote(b)) return <p class="chat-note">{b.text}{!(isNote(prev) && prev!.at === b.at) && <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>}</p>; // 이어진 지문은 첫 줄에만 시각
+  // DEC-377 실력 사진: 안내 줄에는 시각을 붙이지 않고, 큰 사진 아래에 사진첩으로 가는 줄
+  const skill = !!b.thread && isPosterThread(b.thread);
+  if (isNote(b)) return <p class="chat-note">{b.text}{!skill && !(isNote(prev) && prev!.at === b.at) && <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>}</p>; // 이어진 지문은 첫 줄에만 시각
   const frames=personalAttachments(b.thread?.tpl,b.from,b.text);
   const pass=b.kind==='photo'&&b.thread?.id===ticketId;
   const captured = b.kind==='photo' && b.thread?.id==='intro:d5.taegun';
-  const photo=b.kind==='photo' ? extraPhoto(b.thread?.tpl,b.from,b.meta) ?? attachment(b.thread?.tpl,b.from) ?? storyAttachment(b.thread?.tpl,b.from,b.thread?.vars?.['취미']) : birthdayPhoto(s,b.msg);
+  const shot = skill && b.kind==='photo' ? galleryItems(s).find(it=>it.id===b.thread!.tpl) : undefined;
+  const photo=b.kind==='photo' && !skill ? extraPhoto(b.thread?.tpl,b.from,b.meta) ?? attachment(b.thread?.tpl,b.from) ?? storyAttachment(b.thread?.tpl,b.from,b.thread?.vars?.['취미']) : birthdayPhoto(s,b.msg);
   const share = b.share;
   const sharedPhoto = share?.kind==='photo' ? galleryItems(s).find(it=>it.id===share.id) : undefined;
   const reaction = onReaction && b.thread && b.lineIndex!==undefined ? linkLifeReaction(s,b.thread.id,b.lineIndex) : undefined;
@@ -673,9 +677,13 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
         {share && <small class="lk-life-content-type">{share.kind==='photo'?'공유한 사진':share.kind==='news'?'공유한 POST':'공유한 게시물'}</small>}
         {sharedPhoto && <LinkPhoto id={{src:sharedPhoto.image,alt:sharedPhoto.title}} who={who} />}
         {frames.map(frame=><LinkPhoto key={frame.src} id={frame} who={who} meta={frame.alt}/>)}
-        {pass ? <SundayTicket/> : captured ? <FridayCapture sent/> : photo ? <LinkPhoto key={typeof photo==='string'?photo:photo.src} id={photo} who={who} meta={b.meta}/> : b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
+        {shot && <>
+          <LinkPhoto wide id={{src:shot.image,alt:b.meta ?? shot.title}} who={who} />
+          {openShot ? <button type="button" class="lk-shot-saved" data-lk-saved onClick={()=>openShot(shot.id)}>{posterSaved} ›</button> : <small class="lk-shot-saved">{posterSaved}</small>}
+        </>}
+        {pass ? <SundayTicket/> : captured ? <FridayCapture sent/> : photo ? <LinkPhoto key={typeof photo==='string'?photo:photo.src} id={photo} who={who} meta={b.meta}/> : b.kind === 'photo' && !skill && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
-        {pass||captured ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
+        {pass||captured||(skill&&b.kind==='photo') ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
       </div>
       {onReaction && <div class="lk-life-reactions">
         <button type="button" class="lk-life-reaction" aria-label={currentReaction ? currentReaction.text+' 반응 변경' : '메시지에 반응'}

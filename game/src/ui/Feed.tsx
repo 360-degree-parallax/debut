@@ -20,12 +20,11 @@ import type { GameState, Message } from '../core/model';
 import { act, R } from '../game';
 import { fixedOfT, tutPostThought } from '../core/tutscene';
 import './feed.css';
-import { Album } from './pulse/Album';
 import { Money, Num } from './num';
-import { store } from './pulse/store';
-import { cutById, cuts, type Cut } from '../core/pulsePhotos';
+import { cutById, type Cut } from '../core/pulsePhotos';
 import { render } from '../text/josa';
 import { PulseApp } from './pulse/Pulse';
+import { requestLinkAlbum } from './shell-nav';
 import { PostBody, ReactIcon, Rel } from './post-body';
 export { PostBody, ReactIcon, Rel };
 
@@ -49,9 +48,8 @@ export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp
   const [chip, setChip] = useState<Chip>(chips[0]![0]);
   const [sheet, setSheet] = useState(false);
   const [fans, setFans] = useState(false);
-  const [album, setAlbum] = useState<true | Cut | null>(null);
   const [focus, setFocus] = useState<string | null>(null); // 검수 요청 메일 → 그 카드(메일 읽음과 승인은 따로)
-  useEffect(() => { setChip(chips[0]![0]); setFans(false); setAlbum(null); }, [mode]);
+  useEffect(() => { setChip(chips[0]![0]); setFans(false); }, [mode]);
   const open = feedOpen(s, R);
   const socialLocked = !featureOpen(s, 'social', R);
   const u = feedUnread(s);
@@ -71,7 +69,7 @@ export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp
   useEffect(() => {
     if (open && mode !== 'pulse' && cur === 'pulse') run((x) => act.feed.tab(x, cur));
   }, [cur, u.posts, u.buzz]);
-  const go = (c: Chip) => { setChip(c); setFans(false); setAlbum(null); };
+  const go = (c: Chip) => { setChip(c); setFans(false); };
   const toReview = (uid: string) => { if (mode === 'mail') goPulse?.(); else go('pulse'); setFocus(uid); }; // 홈 A: 메일 탭 → PULSE 탭으로 옮겨 감
   useEffect(() => {
     if (!focus || cur !== 'pulse') return;
@@ -98,7 +96,7 @@ export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp
   if (open) {
     for (const t of tasks) items.push({ key: `t:${t.uid}`, kind: 'task', at: now, unread: false, urgent: true, cls: focus === t.uid ? 'ftask-focus' : '', node: <TaskCard t={t} run={run} s={s} /> });
     for (const p of pulseView(s, R)) {
-      items.push({ key: `p:${p.id}`, kind: 'pulse', at: p.at, unread: p.unread, urgent: false, cls: `post k-${p.kind}`, node: <PostBody p={p} setAlbum={setAlbum} /> });
+      items.push({ key: `p:${p.id}`, kind: 'pulse', at: p.at, unread: p.unread, urgent: false, cls: `post k-${p.kind}`, node: <PostBody p={p} setAlbum={(c) => requestLinkAlbum(c.id)} /> });
     }
     for (const h of hotView(s, R)) {
       items.push({ key: `b:${h.id}`, kind: 'buzz', at: h.at, unread: h.unread, urgent: false, node: <BuzzCard h={h} open={() => go('buzz')} /> });
@@ -111,14 +109,12 @@ export function NewsPane({ s, run, item, choose, mode, goPulse, focus: focusProp
   const left = officialLeft(s, R);
   if (mode === 'pulse') return <PulseApp s={s} run={run} focus={focusProp ?? (focus ? { uid: focus, n: 0 } : null)} open={open} choose={choose!} article={article} />; // PULSE 승인안(2026-12-13): 피드 · 팬 계정 · 멤버 글 검수 · 공식 글
   const body = fans ? <Fans s={s} run={run} back={() => setFans(false)} />
-    : album ? <Album cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={album === true ? undefined : album} close={() => setAlbum(null)} />
     : cur === 'buzz' ? <BuzzBoard s={s} run={run} />
     : (
       <div class="pulse">
         {cur === 'pulse' && (
           <div class="feed-sub">
             <button onClick={() => { setFans(true); if (badge) run((x) => act.feed.seen(x)); }}>팬 계정{badge > 0 && <b class="cn">{badge}</b>}</button>
-            <button onClick={() => setAlbum(true)}>사진첩</button>
           </div>
         )}
         <ul class="feed-list">

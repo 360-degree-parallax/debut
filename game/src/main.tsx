@@ -14,10 +14,6 @@ import './ui/ux-small.css'; /* UX 점검(2026-12-13) 작은 개선 모음 */
 const root = document.getElementById('app')!;
 if (mountLandscape(root)) {
   // 게임은 가로 뷰포트 안에서 한 번만 시작한다.
-} else if (import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('pulseDemo')) {
-  void Promise.all([import('./ui/pulse/demo'), import('./ui/pulse/Album')]).then(([{ samples, testStore }, { Album }]) => {
-    render(<Album demo cuts={samples} store={testStore()} />, root);
-  });
 } else {
   render(<ErrorScreen><App /><Feedback /></ErrorScreen>, root);
 }

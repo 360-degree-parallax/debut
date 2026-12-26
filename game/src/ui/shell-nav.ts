@@ -12,6 +12,20 @@ export const LINK_ROOM_EVENT = 'debut:link-room';
 export const requestLinkRoom = (room: string) =>
   window.dispatchEvent(new CustomEvent<string>(LINK_ROOM_EVENT, { detail: room }));
 
+/** DEC-370 ① PULSE에서 사진첩으로 가던 길 = LINK 사진첩 「팀」 칸(cut = 바로 열 소장 컷) */
+export const LINK_ALBUM_EVENT = 'debut:link-album';
+export const requestLinkAlbum = (cut?: string) =>
+  window.dispatchEvent(new CustomEvent<string | undefined>(LINK_ALBUM_EVENT, { detail: cut }));
+/** 사진첩 「원문 보기」 → PULSE 글. 탭은 App이 옮기고 PULSE 화면이 꺼내 감(아직 없으면 잠깐 쥐고 있음). */
+export const PULSE_POST_EVENT = 'debut:pulse-post';
+let postAsk: string | null = null;
+export function requestPulsePost(id: string): void {
+  postAsk = id;
+  window.dispatchEvent(new Event(PULSE_POST_EVENT));
+  setTimeout(() => { if (postAsk === id) postAsk = null; }, 600);
+}
+export const takePulsePost = (): string | null => { const id = postAsk; postAsk = null; return id; };
+
 export type MenuId = ShellTarget | 'front' | 'record' | 'cash' | 'book';
 
 type Destination = ShellTarget | "front" | "home" | "menu" | "resources" | "settings";

@@ -15,7 +15,5 @@
     "passLine":"통과선","avg":"평균","pop":"인기","fandom":"팬덤 지수","step":"단계","debutLeft":"데뷔 평가까지 {n}일",
     "next":"다음 목표","after":"그다음","done":"이룬 것 {n}","dayNth":"{n}일째","allDone":"목표를 모두 이뤘어요","progress":"진행",
     "lastReport":"지난달 보고","reportTitle":"{n}개월 차 대표 보고","monthEnd":"이번 달 마감","monthNet":"이번 달 손익","avgSkill":"평균 실력",
-    "upcoming":"다가오는 일정 {n}","events":"이날 일정","close":"닫기"},
-  "done": {"title": "{이름}의 포스터가\n완성됐어요", "sub": "첫 월말 평가 기준까지 색을 채웠어요", "wall": "연습실 벽에 걸렸어요", "other": "다른 멤버", "go": "벽 보러 가기", "next": "다음 포스터"},
-  "wall": {"title": "연습실 벽", "empty": "아직 완성한 포스터가 없어요"}
+    "upcoming":"다가오는 일정 {n}","events":"이날 일정","close":"닫기"}
 }

@@ -2,7 +2,6 @@
 import {useEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
-import {grantPosters,pendingPosters} from '../../core/team-record';
 import {Posters} from './Posters';
 import {Member} from './Member';
 import {Day} from './Day';
@@ -10,8 +9,6 @@ import {More} from './More';
 import {Fans} from './Fans';
 import {Money} from './Money';
 import {Plan} from './Plan';
-import {Done} from './Done';
-import {Wall} from './Wall';
 import {T,type Run} from './common';
 import '@fontsource-variable/noto-sans-kr';
 import '@fontsource-variable/space-grotesk';
@@ -26,9 +23,6 @@ export interface RecordLinks{
 export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:RecordStart;links:RecordLinks}){
   const ref=useRef<HTMLDialogElement>(null);
   const [stack,setStack]=useState<View[]>(()=>start==='posters'?[{k:'posters'}]:[{k:start}]);
-  // 열 때 기준에 닿은 포스터(한 번만). 받기는 바로 저장하고, 창은 차례로 보여 줌
-  const [queue,setQueue]=useState(()=>pendingPosters(s,R));
-  useEffect(()=>{if(queue.length)run(x=>{grantPosters(x,R)})},[]);
   useEffect(()=>{const el=ref.current!;if(!el.open)el.showModal();el.focus();return()=>{if(el.open)el.close()}},[]);
   // 차오르는 움직임: 누르면 바로 끝
   const [still,setStill]=useState(false),filling=useRef(false);
@@ -39,9 +33,7 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
   const swap=(v:View)=>setStack([...stack.slice(0,-1),v]);
   const back=()=>stack.length>1?setStack(stack.slice(0,-1)):links.close();
   const nextMember=(id:string)=>{const i=s.members.findIndex(m=>m.id===id);return s.members[(i+1)%s.members.length]!.id};
-  const got=queue[0];
   const page=()=>{
-    if(got)return <Done s={s} got={got} more={queue.length>1} next={()=>setQueue(queue.slice(1))} wall={()=>{setQueue([]);go({k:'wall'})}}/>;
     switch(view.k){
       case 'posters':return <Posters s={s} back={back} open={id=>go({k:'member',id})} go={k=>go({k})}/>;
       case 'member':return <Member key={view.id} s={s} id={view.id} back={back} pick={id=>swap({k:'member',id})}
@@ -51,12 +43,11 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
       case 'fans':return <Fans s={s} back={back}/>;
       case 'money':return <Money s={s} back={back} growth={links.openGrowth} concert={links.openConcert} invest={links.invest}/>;
       case 'plan':return <Plan s={s} back={back} openWeek={links.openWeek} openMember={id=>go({k:'member',id})}/>;
-      case 'wall':return <Wall s={s} back={back}/>;
     }
   };
   return <dialog ref={ref} class={'tr'+(still?' is-still':'')} aria-label={T.title} tabIndex={-1}
     onPointerDown={()=>{filling.current=rising();setStill(true)}}
-    onClickCapture={e=>{if(filling.current&&(e.target as Element).closest('.tr-poster'))e.stopPropagation();filling.current=false}} onCancel={e=>{e.preventDefault();if(got)setQueue(queue.slice(1));else back()}}>
+    onClickCapture={e=>{if(filling.current&&(e.target as Element).closest('.tr-poster'))e.stopPropagation();filling.current=false}} onCancel={e=>{e.preventDefault();back()}}>
     {page()}
   </dialog>;
 }

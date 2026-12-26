@@ -82,7 +82,7 @@ describe('쉬는 날 · 팬 0건 · 대화', ()=>{
   });
 });
 
-describe('포스터 완성(꾸미기 전용)', ()=>{
+describe('포스터 기록(꾸미기 전용)', ()=>{
   it('기준에 닿으면 한 번만 받고, 실력이 떨어져도 남음. 능력치 · 돈 · 관계는 그대로',()=>{
     const s=setup();
     expect(pendingPosters(s,R)).toEqual([]);
@@ -103,7 +103,7 @@ describe('포스터 완성(꾸미기 전용)', ()=>{
     expect(GALLERY.some(d=>d.id===id)).toBe(true);
     expect(s.gallery?.[id]).toBeTruthy();
   });
-  it('옛 저장(30): 이미 넘은 단계는 창 없이 받은 것으로',()=>{
+  it('옛 저장(30): 이미 넘은 단계는 사진 없이 받은 것으로',()=>{
     const s=setup();raise(s,'T02',points(R.opening.checkpoints[0]!.target,R));
     const raw=serialize(s).replace('"version":'+SAVE_VERSION,'"version":30');
     const back=deserialize(raw);

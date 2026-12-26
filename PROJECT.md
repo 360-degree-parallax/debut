@@ -17,6 +17,8 @@
 2026-12-26 · Claude · 아침 「오늘 일 바꾸기」를 한 장으로 바꾸고 옛 「직접 일정 잡기」 · 「예상 성적표」는 지우기로 확정([DEC-379](06-decisions/decision-log.md)).
 2026-12-26 · Claude · HOME 밤을 「차오르는 달」 한 장으로 바꾸기로 확정([DEC-378](06-decisions/decision-log.md)).
 2026-12-26 · Claude · 포스터 완성 화면과 연습실 벽을 LINK 사진 · 사진첩으로 옮기기로 확정([DEC-377](06-decisions/decision-log.md)).
+
+2026-12-26 · Claude · `link-album` · DEC-370 ① · DEC-377 구현(병합 전) · PULSE 사진첩을 LINK 사진첩 「팀」 칸으로 합치고, 「포스터 완성」 화면과 연습실 벽을 없앰. 첫 월말 기준에 닿은 멤버가 그날 저녁 LINK로 사진을 보냄(하루 한 명, 저장 형식 그대로). 새 글은 초안([poster-photo.json](game/data/poster-photo.json), `_todo: codex`). 영향 M1~M5의 LINK · PULSE. 기존 화면을 옮긴 것이라 합계는 그대로.
 2026-12-25 · Claude · TEAM 「멤버」를 일러스트 그라데이션과 실력 두 줄의 한 화면으로 확정, 실력 상세 · 성장 기록은 뺌([DEC-373](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 사진첩 · 성장 기록 · 목표 목록을 겹치는 화면에 합치기로 확정([DEC-370](06-decisions/decision-log.md)).
 2026-12-25 · Claude · TEAM 「관계」 지도 다듬기와 「두 사람 상세」 새 화면, 들어가는 길 두 개를 확정([DEC-369](06-decisions/decision-log.md)).

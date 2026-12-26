@@ -136,7 +136,6 @@
 .ps-rule { margin: 14px 0 0; }
 
 /* 사진첩 */
-.pu-album { overflow: auto; }
 
 /* 통합(2026-12-13): PULSE 라벤더 #C2A6FF · BUZZ 민트 #9DE2CB · SCOOP #FFD077. 윗줄 한 줄 탭, 아이콘으로 프로필 · 사진첩 · 글쓰기 */
 .pu .pu-subtabs { gap: 0; padding: 0 var(--pu-pad); }

@@ -5,15 +5,16 @@ import { drawLink, photos, type Photo } from './link-frames';
 import './link-photo.css';
 type Attachment = Photo | {src:string;alt:string};
 
-export function LinkPhoto({id,who,meta}:{id:Attachment;who:string;meta?:string}) {
+/** wide = 가로 3:2 큰 사진(DEC-377 실력 사진). */
+export function LinkPhoto({id,who,meta,wide}:{id:Attachment;who:string;meta?:string;wide?:boolean}) {
   const [open,setOpen]=useState(false);
   const [failed,setFailed]=useState(false);
   const src=portraitUrl(typeof id==='string'?'art/link-live/'+id+'.webp':id.src);
   const alt=typeof id==='string'?photos[id][0]:id.alt;
   if(failed)return <span class="chat-photo" aria-label="사진"><i aria-hidden="true"/>{meta}</span>;
   return <>
-    <button class="link-thumb" type="button" aria-label={alt+' 열기'} onClick={()=>setOpen(true)}>
-      <img width="320" height="320" loading="lazy" src={src} alt={alt} onError={()=>setFailed(true)}/>
+    <button class={wide?'link-thumb wide':'link-thumb'} type="button" aria-label={alt+' 열기'} onClick={()=>setOpen(true)}>
+      <img width={wide?768:320} height={wide?512:320} loading="lazy" src={src} alt={alt} onError={()=>setFailed(true)}/>
     </button>
     {open && <Viewer id={id} src={src} who={who} close={()=>setOpen(false)}/>}
   </>;
