@@ -116,6 +116,8 @@ try {
   const measure = (p, sel) => p.evaluate((sel) => {
     const root = document.querySelector(sel); if (!root) return ['없음 ' + sel];
     const out = [], box = (e) => e.getBoundingClientRect(), k = box(root).width / root.offsetWidth || 1;
+    // 옆으로 넘기는 줄의 칸은 줄 안에 실제로 보이는 부분만
+    const seen = (e) => { const r = box(e), c = e.closest('.gw-slide'), v = c && box(c); return v ? { left: Math.max(r.left, v.left), right: Math.min(r.right, v.right), top: r.top, bottom: r.bottom } : r; };
     const name = (e) => (e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 24);
     const buttons = [...root.querySelectorAll('button')].filter((e) => e.offsetParent && !e.closest('details:not([open])'));
     for (const e of buttons) {
@@ -124,13 +126,13 @@ try {
       if (e.closest('.gw-slide')) { if (r.top < -1 || r.bottom > innerHeight + 1) out.push('밖 ' + name(e)); } // 옆으로 넘기는 칸은 아래에서 하나씩 넘겨 확인
       else if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('밖 ' + name(e));
       for (const f of buttons) if (e !== f && !e.contains(f) && !f.contains(e) && e.compareDocumentPosition(f) & 4 && !(e.closest('.gw-bar') && f.closest('.gw-bar'))) { // 막대 칸은 비스듬히 맞닿아 네모끼리만 겹침(아래에서 따로 봄)
-        const q = box(f); if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push(`겹침 ${name(e)} / ${name(f)}`);
+        const o = seen(e), q = seen(f); if (Math.min(o.right, q.right) - Math.max(o.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push(`겹침 ${name(e)} / ${name(f)}`);
       }
     }
     const slide = root.querySelector('.gw-slide'), was = slide?.scrollLeft;
     for (const e of root.querySelectorAll('.gw-bar button')) { if (slide?.contains(e)) slide.scrollLeft = e.offsetLeft - (slide.clientWidth - e.offsetWidth) / 2; const r = box(e), hit = (x) => document.elementFromPoint(x, r.top + r.height / 2)?.closest('button'); if (hit(r.left + 12 * k) !== e || hit(r.right - 12 * k) !== e) out.push('막대 칸이 덮임 ' + name(e)); }
     if (slide) slide.scrollLeft = was;
-    for (const n of root.querySelectorAll('.gw-nums span,.gw-head p,.gw-head h2:not(.gw-hide),.gw-text>*,.gw-bar p')) for (const e of buttons) { const a = box(n), b = box(e); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push(`글 위 단추 ${name(n)} / ${name(e)}`); }
+    for (const n of root.querySelectorAll('.gw-nums span,.gw-head p,.gw-head h2:not(.gw-hide),.gw-text>*,.gw-bar p')) for (const e of buttons) { const a = box(n), b = seen(e); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push(`글 위 단추 ${name(n)} / ${name(e)}`); }
     for (const e of root.querySelectorAll('p,b,small,span,h2,li')) {
       if (!e.offsetParent || !e.textContent.trim()) continue;
       const c = getComputedStyle(e);
