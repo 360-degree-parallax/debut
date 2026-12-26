@@ -101,6 +101,7 @@ export interface MemberArcState {
 }
 
 export interface ChatState {
+  delivery?:{day:number;active:string;wait:string[];last:number;slots:Record<string,number>};
   /** DEC-216 최근에 쓴 활동 카드(같은 카드가 되풀이되지 않게) */
   cardLog?: { key: string; day: number }[];
   sceneRng?:number;
