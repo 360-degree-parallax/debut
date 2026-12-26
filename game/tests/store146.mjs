@@ -1,8 +1,10 @@
 // Run against the dev server: node tests/store146.mjs http://localhost:5173 (개발용 「빠른 시작」 · edition=free가 필요해 미리보기 빌드로는 못 돌림)
 // 게임은 안쪽 화면(iframe)에서 돎(가로 전용 DEC-193, src/mobile-landscape.ts). STORE(코스튬 상점)는 무료판에만 있음(DEC-189).
 import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-const {chromium}=createRequire(import.meta.url)('playwright');
+const require=createRequire(import.meta.url);
+const {chromium}=require(require.resolve('playwright',{paths:[process.cwd(),execSync('npm root -g').toString().trim()+'/..']}));
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 try {
   const page=await browser.newPage();

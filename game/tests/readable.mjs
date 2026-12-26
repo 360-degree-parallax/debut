@@ -99,7 +99,8 @@ try {
     for(const f of await faint('.dk-todo'))bad.push([width,'수첩','업무 쪽',f].join(' '));
     await p.locator('.dk-x').click();
     await teamTab('관계');await sweep('관계');
-    await p.locator('[data-team-rellist]').click();await sweep('관계 목록');
+    // DEC-369: 「목록」 대신 얼굴을 누른 줄 목록 → 두 사람 상세 · 나와 멤버 상세를 잼
+    for(const [n,name] of [[0,'나와 멤버 상세'],[1,'두 사람 상세']]){await teamTab('관계');await p.locator('.t1-node').first().click();if(!n)await sweep('관계 얼굴');await p.locator('.t1-focus .nb-row').nth(n).click();await p.locator('.t1-pair').waitFor();await sweep(name);}
     await teamTab('지나온 길');await sweep('지나온 길');
     if(await p.locator('.rw-tile[data-kind=scene]').count()){await p.locator('.rw-tile[data-kind=scene]').last().click();await p.waitForTimeout(420);await sweep('장면 크게');if(await p.locator('.rw-more').count()){await p.locator('.rw-more').first().click();await sweep('그 주의 기록');await p.locator('.rw-sheet header button').click();}await p.locator('.rw-back').click();}
     if(await p.locator('[data-team-todo]').count()){await p.locator('[data-team-todo]').evaluate(e=>e.click());await sweep('남은 일');await p.locator('.rw-sheet header button').click();}
