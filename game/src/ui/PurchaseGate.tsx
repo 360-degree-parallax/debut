@@ -2,9 +2,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { calOf } from '../core/calendar';
 import type { GameState } from '../core/model';
-import { F } from '../game';
+import { F, R } from '../game';
 import { holdForBirthday } from './birthday-gate';
-import { turnPage } from './chapter';
+import { preloadTitleArt, turnPage } from './chapter';
+import { fixedFour } from './desk/four';
 import { nightBefore, nightTurn } from './night-turn';
 import { closeBlocked, isBlocked, onBlocked, tryStartDay } from './edition-store';
 import { Purchase } from './Purchase';
@@ -13,6 +14,8 @@ import { Purchase } from './Purchase';
 export function PurchaseGate({ s }: { s: GameState }) {
   const [, set] = useState(0);
   useEffect(() => onBlocked(() => set((n) => n + 1)), []);
+  // 제목 화면이 뜨는 날에는 그림을 미리 받아 둠
+  useEffect(() => preloadTitleArt(s.day, !!s.firstWeek08?.free, fixedFour(s)), [s.day, !!s.firstWeek08?.free]);
   return isBlocked() ? <Purchase s={s} onClose={closeBlocked} /> : null;
 }
 
@@ -27,6 +30,6 @@ export function gateDay(s: GameState, run: (f: (x: GameState) => void) => void, 
     f(x);
     nightTurn(x,before); // DEC-269 ③: 보이기만
   });
-  if (s.opening?.flow === 'fixed4') turnPage(day,advance,!!s.firstWeek08?.free,calOf(s,F));
+  if (s.opening?.flow === 'fixed4') turnPage(day,advance,!!s.firstWeek08?.free,{cal:calOf(s,F),four:fixedFour(s),checkpoints:R.opening.checkpoints});
   else advance();
 }

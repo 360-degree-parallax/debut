@@ -39,7 +39,6 @@ import './pixel.css';
 import './vn.css';
 import './rel-fx.css';
 import './chapter.css';
-import './face-ring.css';
 import './eval-scene.css';
 import './opening.css';
 import './start-form.css';

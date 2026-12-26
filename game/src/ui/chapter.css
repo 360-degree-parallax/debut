@@ -1,4 +1,4 @@
-/* 하루 제목 화면: 연습실 위 보라 새벽 · HOME과 같은 해의 길. 화면 전체가 건너뛰기 영역이다.
+/* 하루 제목 화면: 인물 그림 · 왼쪽 아래 제목 · 평가까지의 줄. 화면 전체가 건너뛰기 영역이다.
    --u = 844×390 시안의 1px. 그림이 늦게 와도 어두운 보라 바탕이 먼저 깔림. */
 dialog.chapter-turn {
   --u:clamp(.88px,min(100vw / 844,100dvh / 390),1.62px);
@@ -15,44 +15,43 @@ dialog.chapter-turn > button {
   outline:0; color:inherit; cursor:pointer; font-family:var(--px-ui-font); text-align:center;
   -webkit-tap-highlight-color:transparent; touch-action:manipulation;
 }
-.dt-sky,.dt-sky > i,.dt-road {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.dt-room {background:50% 42%/cover no-repeat;opacity:.6}
-.dt-tint {background:linear-gradient(100deg,#ff9d7a59,#a45fb84d 40%,#3a2590a6)}
-.dt-shade {background:linear-gradient(#120c2459,#120c241f 28%,#120c24c7 66%,#120c24)}
-.dt-road {overflow:visible;fill:none}
-.dt-road path {stroke:#ffffff40;stroke-width:1.6px;vector-effect:non-scaling-stroke}
-.dt-past {clip-path:inset(-10% 88% -10% 0);animation:dt-past 1600ms 300ms cubic-bezier(.3,.6,.3,1) backwards}
-.dt-past path {stroke:url(#dt-dawn);stroke-width:2.2px}
-/* 해: 곡선 y = 42 - 102.4·t(1-t) (%) 위에서 t .07 → .12 */
-.dt-sky > .dt-sun {
-  inset:auto; left:12%; top:31.19%; width:calc(42 * var(--u)); height:calc(42 * var(--u));
-  translate:-50% -50%; border-radius:50%;
-  background:radial-gradient(closest-side,#fff 0 24%,#fff1c9 30%,#ffc56b00);
-  animation:dt-rise 1600ms 300ms cubic-bezier(.3,.6,.3,1) backwards;
+.dt-back,.dt-back > i,.dt-art {position:absolute;inset:0;pointer-events:none}
+.dt-back {isolation:isolate} /* 섞는 겹을 안에 가둠: 그림이 움직일 때 PC 창의 둥근 모서리가 비지 않게 */
+/* 인물 그림: 오른쪽에 크게(시안 844 중 720), 왼쪽은 부드럽게 사라짐. 세로 자리는 data/day-title.json */
+.dt-art {
+  left:auto; width:85.3%; height:100%; object-fit:cover; opacity:0;
+  -webkit-mask:linear-gradient(90deg,#0000,#000 46%); mask:linear-gradient(90deg,#0000,#000 46%);
+  animation:dt-drift 6s ease-out backwards;
 }
-.chapter-turn button > span,.chapter-turn strong {
-  position:absolute; left:0; right:0; padding:0 calc(24 * var(--u)); text-shadow:0 1px 8px #120c24; font-style:normal;
+.dt-art.on {opacity:1}
+.dt-art.late {transition:opacity 400ms ease-out}
+.dt-tint {background:linear-gradient(90deg,#150e30f5 4%,#22164fb8 34%,#4a2c9a33 62%,#b0629f26)}
+.dt-wash {background:#5a3bb5;mix-blend-mode:soft-light;opacity:.35}
+.dt-shade {background:linear-gradient(#120c2433,#120c2400 26%,#120c2400 48%,#120c24c7 78%,#120c24f2)}
+.chapter-turn button > span,.chapter-turn strong,.dt-strip {
+  position:absolute; left:calc(48 * var(--u)); right:calc(48 * var(--u)); text-align:left; text-shadow:0 1px 8px #120c24;
 }
 .chapter-turn button > span {
-  top:40.5%; color:#e4dbff; font-size:calc(15 * var(--u)); font-weight:600; line-height:1.4;
+  top:52.8%; color:#e4dbff; font-size:max(13px,15 * var(--u)); font-weight:600; line-height:1.4;
   animation:chapter-black 280ms 400ms ease-out backwards;
 }
-.chapter-turn button > span em {margin-left:calc(4 * var(--u));font-style:normal;font-weight:400}
+.chapter-turn button > span em {margin-left:calc(5 * var(--u));font-style:normal;font-weight:400}
 .chapter-turn strong {
-  top:calc(40.5% + 27 * var(--u)); font-size:calc(23 * var(--u)); font-weight:600; line-height:1.4; word-break:keep-all;
+  top:calc(52.8% + 26 * var(--u)); font-size:calc(24 * var(--u)); font-weight:600; line-height:1.4; word-break:keep-all;
   animation:chapter-black 360ms 570ms ease-out backwards;
 }
-/* 얼굴이 안 붙는 날(첫 주 · 움직임 줄이기): 글을 해의 길 아래 가운데로 */
-.chapter-turn button:not(:has(.nt-card)) > span {top:49%}
-.chapter-turn button:not(:has(.nt-card)) > strong {top:calc(49% + 27 * var(--u))}
-.chapter-turn .nt-card {position:absolute;left:0;right:0;top:68%}
-.chapter-turn .nt-faces.nt-rings {gap:calc(22 * var(--u))}
-.chapter-turn .nt-rings li > span {display:block;margin-top:calc(2 * var(--u));font-size:calc(13 * var(--u));font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
-.chapter-turn .nt-rings .nt-knob {transform-origin:26px 26px}
+/* 평가까지의 줄: 지난 칸 보라 · 이번 칸 흰색 조금 · 남은 칸 옅게 */
+.dt-strip {top:77.4%;display:flex;gap:calc(10 * var(--u));animation:chapter-black 360ms 570ms ease-out backwards}
+.dt-strip > span {flex:1;min-width:0;color:#d9ccff;font-size:max(13px,14 * var(--u));line-height:1.4;white-space:nowrap}
+.dt-strip i {display:block;height:max(2px,3 * var(--u));margin-bottom:calc(9 * var(--u));background:#ffffff4d}
+.dt-strip .is-done i {background:#8f6bff}
+.dt-strip .is-now {color:#fff;font-weight:600}
+.dt-strip .is-now i::before {content:'';display:block;width:var(--fill);height:100%;background:#fff;animation:dt-fill 700ms 800ms ease-out backwards}
 @keyframes chapter-black {from{opacity:0}to{opacity:1}}
 @keyframes chapter-out {from{opacity:1}to{opacity:0}}
-@keyframes dt-rise {from{left:7%;top:35.33%}to{left:12%;top:31.19%}}
-@keyframes dt-past {from{clip-path:inset(-10% 93% -10% 0)}to{clip-path:inset(-10% 88% -10% 0)}}
+@keyframes dt-drift {from{transform:scale(1.045)}to{transform:none}}
+@keyframes dt-fill {from{width:0}}
 @media(prefers-reduced-motion:reduce) {
-  dialog.chapter-turn,dialog.chapter-turn.leaving,.chapter-turn button > span,.chapter-turn strong,.dt-past,.dt-sky > .dt-sun {animation:none}
+  dialog.chapter-turn,dialog.chapter-turn.leaving,.chapter-turn button > span,.chapter-turn strong,.dt-strip,.dt-strip .is-now i::before,.dt-art {animation:none}
+  .dt-art.late {transition:none}
 }

@@ -1,0 +1,12 @@
+{
+  "_about": "하루 제목 화면(src/ui/chapter.ts). art = 제목 번호별 그림과 세로 자리(object-position %, 눈과 입이 글 · 줄에 안 가리게). 처음 네 명 팀일 때만. week = 줄의 주 칸 이름",
+  "week": "{n}주",
+  "art": {
+    "02": {"src": "art/story/w1-02-junhee-chair.webp", "y": 18},
+    "03": {"src": "art/story/w02-seungjae-monitor.webp", "y": 20},
+    "04": {"src": "art/story/w1-00-doha.webp", "y": 18},
+    "05": {"src": "art/story/w1-00-taegon.webp", "y": 18},
+    "06": {"src": "art/story/w1-04-doha-center.webp", "y": 12},
+    "07": {"src": "art/story/w1-00-junhee.webp", "y": 65}
+  }
+}
