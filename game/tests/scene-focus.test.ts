@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 204장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(204);
+  it('표의 206장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(206);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -38,7 +38,8 @@ describe('새 장면 그림', () => {
 describe('VN에서 통째로 보이는 그림(DEC-348)', () => {
   it('장면 그림 · 2:1 원화 · 주말 그림은 비율이 있고, 장소 배경과 작은 사물 칸은 없음', () => {
     expect(pictureRatio('art/bond/B01.webp', 'bond/B01')).toBe(SCENE_W / SCENE_H);
-    for (const k of ['w08', 'w12', 'w108', 'w1-01', 'w1-09']) expect(pictureRatio(`art/story/${k}.webp`, k)).toBe(2);
+    for (const k of ['w08', 'w12', 'w108', 'w1-01']) expect(pictureRatio(`art/story/${k}.webp`, k)).toBe(2);
+    expect(pictureRatio('art/story/w1-09.webp', 'w1-09')).toBe(SCENE_W / SCENE_H); // 새 그림(DEC-392)
     expect(pictureRatio('scene/ceo/ceo-03-cafe.webp', undefined, '03-cafe')).toBe(SCENE_W / SCENE_H); // 새 그림(DEC-388)
     expect(pictureRatio('scene/ceo/old.webp', undefined, '03-cafe')).toBe(2);
     expect(pictureRatio('scene/ceo/ceo-01-phone.webp', undefined, '01-phone')).toBe(SCENE_W / SCENE_H); // 새 그림(DEC-387)
