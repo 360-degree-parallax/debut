@@ -1,3 +1,5 @@
+import {LifeBook} from './LifeBook'
+import './life-book.css'
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
 import { NightMoon } from './night-moon';
@@ -187,7 +189,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
     {eve&&trace&&<EveTrace s={s} v={trace} run={run} close={()=>setEve(false)}/>}
     <footer class="df-foot">
-      <div class="df-side">
+      <div class="df-side" style={{flexDirection:"row",alignItems:"center",gap:6}}><LifeBook s={s} run={run}/>
         <button class="arc-go df-go" data-next={due?'review':undefined} disabled={blocked} onClick={()=>next()}>{due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>

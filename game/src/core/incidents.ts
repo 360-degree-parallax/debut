@@ -342,6 +342,16 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
       }
       break;
     }
+    if(def.id==='fan_letter'&&st.teamOps?.numbers.delegate){
+      if(st.teamOps.numbers.letterDay!==st.day){
+        st.teamOps.numbers.letters=(st.teamOps.numbers.letters??0)+10
+        st.teamOps.numbers.letterDay=st.day
+        st.cooldown[keyOf(def.id,c.members)]=st.day+7
+        const m=st.members.find(x=>x.id===c.members[0])
+        if(m)m.state.mental=Math.min(100,m.state.mental+1)
+      }
+      break
+    }
     const inc = openOne(st, def, c.members, c.hard);
     if (!c.hard) softToday++;
     nToday++;

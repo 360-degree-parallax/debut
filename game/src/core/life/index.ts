@@ -1,0 +1,28 @@
+import {feature as delegate} from './delegate'
+import {book,type State,type Feature,type Book,selected} from './shared'
+import type {Rules} from '../config'
+export const features:Feature[]=[
+ delegate,
+ // features
+]
+export function lifeNight(s:State,R:Rules){
+ if(s.opening?.flow!=='fixed4'||!s.members.length)return
+ const b=book(s)
+ if(b.numbers.closed===s.day)return
+ b.numbers.closed=s.day
+ for(const f of features)f.night?.(s,b,R)
+}
+export function views(s:State,id:string,R:Rules){
+ const m=selected(s,id)
+ const b:Book=s.teamOps??{numbers:{},text:{},journal:[]}
+ return m?features.map(f=>({title:f.title,...f.view(s,b,m,R)})):[]
+}
+export function chooseLife(s:State,id:string,key:string,R:Rules){
+ if(s.opening?.flow!=='fixed4'||s.phase!=='night'||!selected(s,id))return false
+ const b=book(s)
+ const a=views(s,id,R).flatMap(v=>v.actions).find(x=>x.id===key)
+ if(!a||a.personal&&b.personal===s.day)return false
+ a.run()
+ if(a.personal)b.personal=s.day
+ return true
+}

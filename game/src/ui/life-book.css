@@ -1,0 +1,12 @@
+.life-open,.life-box button{background:#284863;color:#fff;border:0;border-radius:8px;font:inherit;font-size:14px;min-height:36px;padding:6px 10px;cursor:pointer}
+.life-box{margin:auto;width:min(94vw,820px);height:min(92dvh,500px);padding:12px;background:#faf7ed;color:#19334a;border:0;border-radius:16px;font:14px/1.55 sans-serif;text-align:left;white-space:normal}
+.life-box::backdrop{background:#09172cbc}
+.life-box header{display:flex;align-items:center;justify-content:space-between;padding-bottom:6px}
+.life-grid{display:grid;grid-template-columns:minmax(108px,25%) 1fr;height:calc(100% - 50px);gap:10px}
+.life-grid nav,.life-grid section{overflow:auto;min-width:0;padding:3px}
+.life-grid nav button{width:100%;text-align:left}
+.life-grid button{margin:0 3px 4px 0}
+.life-grid button[aria-pressed=true]{background:#076957;box-shadow:inset 4px 0 #f7bf64}
+.life-grid button:disabled{opacity:.5}
+.life-grid p{white-space:pre-line;margin:10px 0}
+.life-grid p[role=status]{color:#116254}

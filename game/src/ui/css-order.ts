@@ -143,6 +143,7 @@ import './team-office.css';
 import './team-company.css';
 import './manager-sky.css';
 import './day-flow.css';
+import './life-book.css';
 import './sun-home.css';
 import './night-moon.css';
 import './friday-bye.css';

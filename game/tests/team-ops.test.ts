@@ -1,0 +1,27 @@
+import {safeDraft} from '../src/core/life/delegate'
+import {it,expect} from 'vitest'
+import {act,newStoryGame,R} from '../src/game'
+import {book,val} from '../src/core/life/shared'
+import {chooseLife,lifeNight,views} from '../src/core/life/index'
+import {serialize,deserialize} from '../src/core/save'
+function start(){
+ const s=newStoryGame(7)
+ act.nameCompany(s,'온결');act.prologue(s,'한결','f','nerve')
+ act.t4.next(s);act.t4.done(s,false);act.t4.nameGroup(s,'온새미');act.t4.done(s,false)
+ s.day=29;s.phase='night';return s
+}
+
+it('위임과 수동 복귀',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ expect(chooseLife(s,m.id,'auto',R)).toBe(true)
+ expect(chooseLife(s,m.id,'auto',R)).toBe(false)
+ expect(deserialize(serialize(s)).teamOps?.numbers.delegate).toBe(1)
+ expect(chooseLife(s,m.id,'manual',R)).toBe(true)
+ expect(val(b,'delegate')).toBe(0)
+})
+it('위험 원고와 사진은 위임하지 않는다',()=>{
+ expect(safeDraft({risky:false})).toBe(true)
+ expect(safeDraft({risky:true})).toBe(false)
+ expect(safeDraft({risky:false},'photo')).toBe(false)
+ expect(safeDraft({risky:false,topic:'word:2'})).toBe(false)
+})

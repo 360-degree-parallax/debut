@@ -1,3 +1,4 @@
+import {lifeNight as operationsNight} from './life/index'
 import {fieldAt,trainingOrders,follow8,takeAfter} from './free-eight';
 import {openEight} from './incidents';
 import {publishEight} from './feed';
@@ -311,6 +312,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   if(rec?.recording)rec.recording-=studio;
   familiarNight(st, R); // DEC-120 익숙함 회복(날짜가 넘어가기 전)
   closeAudience(st,R);
+  operationsNight(st,R);
   chargeDaily(st, R); // 회사 고정비 · 레슨(월말 노트북 회사 장부)
   debtNight(st, R); // DEC-128 돈 압박: 마이너스 밤 수 · 대표 경고 · 둘째 단계
   boredomNight(st, R); // DEC-128 멤버 지루함: 연습만 한 날 수 · 의욕 − · 불만 톡
