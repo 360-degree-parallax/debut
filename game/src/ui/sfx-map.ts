@@ -13,7 +13,6 @@ export const CLICK_RULES: ReadonlyArray<readonly [string, SfxName]> = [
   // 일정 · 카드
   ['button[aria-label="일정 빼기"]', 'slotRemove'],
   ['.wcard', 'cardFlip'],
-  ['.oc-nav', 'cardFlip'],
   ['.wc-info', 'open'],
   // 큰 장면 넘어가기(하루 시작 · 연습 시작)
   ['.st-go, .start-go, .stw-go', 'whoosh'],
@@ -77,4 +76,4 @@ export function toggleSfx(target: Q | null | undefined): SfxName | null {
 export const TYPING_SEL = 'textarea, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="color"])';
 
 /** 눌러도 안 되는 비활성 버튼이지만 「잠김」 소리를 내지 않을 곳(끝에 닿은 넘김 · 건너뛰기) */
-export const LOCKED_QUIET_SEL = '.vn-skip, .wc-step, .oc-nav, .run-skip';
+export const LOCKED_QUIET_SEL = '.vn-skip, .wc-step, .run-skip';

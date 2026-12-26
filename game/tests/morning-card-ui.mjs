@@ -109,7 +109,7 @@ try {
       if (!e.offsetParent || !e.textContent.trim()) continue;
       const c = getComputedStyle(e);
       if (c.overflow !== 'visible' && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) out.push('잘림 ' + name(e));
-      const card = e.closest('.ms-card'); if (card && card !== e) { const a = box(e), b = box(card); if (a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.right > b.right + 1) out.push('칸 밖 ' + name(e)); }
+      const card = e.closest('.sw-opt'); if (card && card !== e) { const a = box(e), b = box(card); if (a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.right > b.right + 1) out.push('칸 밖 ' + name(e)); }
       if ([...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(c.fontSize) < 13.4) out.push('작은 글 ' + name(e) + ' ' + c.fontSize);
     }
     return [...new Set(out)];
@@ -158,7 +158,7 @@ try {
     const kept = await on('am').getAttribute('data-card');
     await p.locator('.mtabs button', { hasText: 'TEAM' }).click(); await p.locator('.mtabs button', { hasText: 'HOME' }).click();
     assert.equal(await on('am').getAttribute('data-card'), kept, '다른 화면에 다녀오면 고른 카드가 풀림');
-    await p.locator('[data-swap-open=am]').click(); await p.locator('.ms-sheet').waitFor(); await shot('03-swap', '.ms-sheet');
+    await p.locator('[data-swap-open=am]').click(); await p.locator('[data-swap-page]').waitFor(); await shot('03-swap', '[data-swap-page]');
     await p.locator('[data-focus-open]').click(); await p.locator('.md-four').waitFor(); await shot('04-focus', '.md-sheet');
     for (const [k, n] of [['solo', '05-solo'], ['lesson', '06-lesson'], ['duo', '07-duo'], ['rest', '08-rest'], ['camera', '09-camera'], ['dorm', '10-dorm']]) await see(k, n);
   };

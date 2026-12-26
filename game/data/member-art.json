@@ -103,7 +103,6 @@
   {"screen": "하루 손패 · 결과", "code": "src/ui/WorkSummary.tsx", "now": "portrait/T0x.webp", "cut": "face"},
   {"screen": "주간 결과", "code": "src/ui/WeekResult.tsx", "now": "portrait/T0x.webp", "cut": "face"},
   {"screen": "주간표", "code": "src/ui/WeekGrid.tsx", "now": "portrait/T0x.webp", "cut": "face"},
-  {"screen": "주간표(A·C)", "code": "src/ui/WeekAC.tsx", "now": "portrait/T0x.webp", "cut": "face"},
   {"screen": "주간 미션", "code": "src/ui/WeeklyMission.tsx", "now": "portrait/T0x.webp", "cut": "face"},
   {"screen": "안내 코치", "code": "src/ui/Coach.tsx", "now": "portrait/T0x.webp", "cut": "face"},
   {"screen": "사진 칸(얼굴 확대)", "code": "src/ui/Illust.tsx", "now": "vn-1221/T0x.png", "cut": "face"},

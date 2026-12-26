@@ -207,10 +207,10 @@ try {
     const st = await save(); assert.equal(st.lead, 'T02'); assert.equal(st.mission.selected, 'group-video'); assert.ok(st.plan); assert.match(last, /live$/);
     if (process.env.ONLY === 'monday') return;
     p = await open('morning'); await p.locator('[data-morning]').waitFor(); await shot('04-morning', '[data-morning]');
-    await p.locator('[data-swap-open]').first().click(); await p.locator('.ms-sheet').waitFor(); await shot('05-morning-swap', '.ms-sheet');
-    const n = await p.locator('.ms-card').count(); assert.ok(n >= 2 && n <= 3);
+    await p.locator('[data-swap-open]').first().click(); await p.locator('[data-swap-page]').waitFor(); await shot('05-morning-swap', '[data-swap-page]');
+    const n = await p.locator('.sw-opt').count(); assert.ok(n >= 2 && n <= 3);
     await p.locator('[data-swap-all]').click(); await p.locator('.wkd-pick').waitFor(); await shot('06-morning-all');
-    p = await open('lesson'); await p.locator('[data-swap-open]').first().click(); await p.locator('[data-pupil]').first().waitFor(); await shot('07-morning-lesson', '.ms-sheet');
+    p = await open('lesson'); await p.locator('[data-swap-open]').first().click(); await p.locator('[data-pupil]').first().waitFor(); await shot('07-morning-lesson', '[data-swap-page]');
     const other = p.locator('[data-pupil][aria-checked=false]').first(), who = await other.getAttribute('data-pupil');
     await other.click(); assert.equal(await p.locator('[data-pupil][aria-checked=true]').getAttribute('data-pupil'), who);
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');

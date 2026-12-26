@@ -5,16 +5,8 @@
 .wg{display:grid;gap:4px;grid-template-columns:minmax(0,1fr);padding:4px 0 14px}
 .wg header,.app .a2-back{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .wg header{min-height:42px;font-size:16px}
-.wg-row{display:grid;grid-template-columns:36px repeat(2,minmax(0,1fr));align-items:stretch;gap:5px;text-align:center}
-.wg-row>b{align-self:center;font-weight:600;font-size:14px;line-height:1.5}
-.wg-row>div{display:grid;gap:3px;min-width:0}
-.wg-row.current>b,.wg header small{color:var(--orange)}
-.studio .wg-row button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(56px,9dvh,83px);padding:5px 1px;background:#1c1b20;border:1px solid #333238;border-radius:6px;font-size:13px;line-height:1.32;gap:3px;overflow-wrap:anywhere}
-.wg-row button span{display:flex;justify-content:center;flex-wrap:wrap}
-.studio .wg-row button small{font-size:11px}
-.studio .wg-row button:not(:has(strong)){border:1px dashed #36353b;background:#151517;color:#aaa8af;font-size:16px}
+.wg header small{color:var(--orange)}
 .studio .current button{border-color:#99593f;background:#291f1b}
-.wg-label{font-size:11px;color:#b1aeb6;padding-bottom:4px}
 .studio .wg .wg-cta{background:var(--orange);color:#180f0b;text-align:center;font-weight:750;min-height:48px;border-radius:7px;margin-top:6px}
 .wg-edit{gap:12px}
 .wg-edit>img.stw-art.big{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}

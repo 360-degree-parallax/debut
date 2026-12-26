@@ -13,7 +13,7 @@ import {burstToday,duoSplits,syncOf,videoPairs} from '../core/duo-practice';
 import {recommendWeek} from '../core/week-recommend';
 import {previewBefore} from '../core/week-preview';
 import {Back,Stage,UI,given,say,type Tag} from './week-lights';
-import DUO from '../../data/duo-practice.json';
+import {pairPic,weekPic} from './week-art';
 import type {Job} from '../core/studio';
 import {draft,dilemma,firstJoint} from '../core/studio';
 import {missionName} from '../core/mission-flow';
@@ -45,10 +45,12 @@ import './week-px.css';
 
 /** POST에서 확정한 제안 한 칸을 그 메일로 여는 길(App.tsx가 넣음) */
 export const WeekPost=createContext<((id:string)=>void)|undefined>(undefined);
+/** 평일 아침 전체 메뉴 「주간표」: 보기만 한다(고르기 · 하루 시작 없음) */
+export const WeekReadOnly=createContext(false);
 
 // base './'라 변수 속 url()이 CSS 파일 기준으로 풀리지 않도록 문서 기준 절대 주소로 바꾼다.
 const abs=(u:string)=>typeof document==='undefined'?u:new URL(u,document.baseURI).href;
-export const art=(p:string)=>'url("'+abs(portraitUrl(p))+'")';
+export const art=(p:string)=>'url("'+abs(portraitUrl(weekPic(p)))+'")';
 // 주말 그림은 2×2 묶음(weekend/places · people): 칸 위치가 있으면 그 칸만 보인다.
 export const bg=(p:string,pos?:string)=>({'--wb-art':art(p),...(pos?{'--wb-pos':pos,'--wb-size':'200% 200%'}:{})});
 export const face=(id:string)=>portraitUrl('roster/pixel/portrait/'+id+'.webp');
@@ -62,25 +64,20 @@ export interface WeekBlocksProps{
   /** 첫 클릭은 확정만, 다음 클릭은 오늘 일정만 시작한다. */
   sealed?:boolean;changeLock?:()=>void;
   confirm:()=>void;confirmLabel:string;blocked:string;
-  /** ☰ 「예상 성적표」(DEC-340) */
-  report:()=>void;
-  /** DEC-224: 「이번 주 더 보기」(들어온 일 · 직접 일정 · 멤버 개별 시간 · 엔딩 준비 · 기록) */
+  /** ☰ 「그 밖의 일정」(후속 제안 · 팬 행사 · 개별 시간 · 엔딩 준비) */
   more?:{label:string;open:()=>void};
   notice?:ComponentChildren;
 }
 
 /** 둘이 연습 카드의 위아래 두 짝 그림 */
-const duoCards=(job:Job)=>{
-  const keys=[...new Set(bundle(job).flatMap(j=>j.duoSync?[pairKey(j.members[0]!,j.duoSync.with)]:[]))];
-  return keys.map(k=>(DUO.art as Record<string,string>)[k]??'T07');
-};
+const duoCards=(job:Job)=>[...new Set(bundle(job).flatMap(j=>j.duoSync?[pairKey(j.members[0]!,j.duoSync.with)]:[]))].map(pairPic);
 const pctN=(v:number,t:number)=>t?Math.max(0,Math.min(100,v/t*100)):0;
 
 const closeMenu=(e:Event)=>{const d=(e.currentTarget as HTMLElement).closest('details');if(d)d.open=false};
 
 export function WeekBlocks(p:WeekBlocksProps){
   const {s,w,put}=p;
-  const openPost=useContext(WeekPost);
+  const openPost=useContext(WeekPost),readOnly=useContext(WeekReadOnly);
   const [placed,setPlaced]=useState(-1);
   const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
   const [block,openBlock]=useState(-1);
@@ -179,14 +176,13 @@ export function WeekBlocks(p:WeekBlocksProps){
         {popTarget!=null&&goalBar('is-pop','인기',popNow.toFixed(1),String(popTarget),pctN(popNow,popTarget||1),pctN(popAfter,popTarget||1),'데뷔 평가 '+clock.popLeft+'일 남음, 인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1))}
         {!showSkill&&popTarget==null&&goalBar('is-skill','실력',num(skillNow),'',0,0,'실력 '+num(skillNow)+', 이번 주 뒤 '+num(skillAfter))}
       </div>
-      {!locked&&<details class="wkd-menu">
+      {!locked&&!readOnly&&<details class="wkd-menu">
         <summary aria-label="일정 메뉴">{p.sealed?'🔒':'☰'}</summary>
         <div>
           {p.changeLock&&<button class="wb-ghost" onClick={e=>{closeMenu(e);p.changeLock?.()}}>{p.sealed?'편성 수정':'수정 마치기'}</button>}
           {!p.sealed&&<>{fillable&&<button class="wb-ghost wb-fill" onClick={e=>{closeMenu(e);fill()}}>{UI.recommend}</button>}
           {missionOpen&&p.run&&<button class="wb-ghost" onClick={e=>{closeMenu(e);editMission()}}>{UI.mission}</button>}
           {p.more&&<button class="wb-ghost wb-more" onClick={e=>{closeMenu(e);p.more?.open()}}>{p.more.label}</button>}</>}
-          <button class="wb-ghost wb-report" onClick={e=>{closeMenu(e);p.report()}}>{UI.report}</button>
           <p class="wkd-spend">보유 <b class="wkd-money">{won(Math.round(s.company.balance))}</b><br/>예정 지출 <b>{won(money.cost)}</b> · 남는 돈 <b>{won(money.balance)}</b></p>
           <p class="wkd-spend">{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음{upcoming?<><br/>{offerName(upcoming.task)} 제안까지 인기 {(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1)}</>:null}</p>
           {p.notice&&<p class="wkd-spend">주간 목표 · {p.notice}</p>}
@@ -195,7 +191,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       {help&&<p class="wkd-help" role="status">이번 주에 넣은 일정을 평소대로(성공) 마쳤을 때의 값이에요. 밝은 부분이 늘어날 몫이고, 대성공 · 실패면 달라져요.</p>}
     </header>
 
-    {!locked&&!p.sealed&&p.run&&<PracticeLine s={s} w={w} run={p.run} open={x=>{setPreset(x);openBlock(x.block)}}/>}
+    {!locked&&!readOnly&&!p.sealed&&p.run&&<PracticeLine s={s} w={w} run={p.run} open={x=>{setPreset(x);openBlock(x.block)}}/>}
 
     <div class="wkv-bottom">
     <div class="wkd-week" role="group" aria-label="요일">
@@ -217,14 +213,14 @@ export function WeekBlocks(p:WeekBlocksProps){
         return <div key={b} class="wkd-slot">
           <Card class={'wkd-card wb-card week-art'+(duo.length?' is-duo':'')+(split?' is-split':'')+(empty?' is-empty':'')+(!locked&&b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={p.sealed&&!locked||v.past}
             aria-label={BLOCKS[b]!.label+' '+(title||(locked?'여유':'비어 있음'))+(head?' '+head.label+' '+head.value:'')+(who.length?' · '+who.map(m=>m.name).join(' '):'')}
-            style={image?{'--wkd-art':art(image)}:undefined} open={!locked||spare(b)?()=>openBlock(b):undefined}>
-            {duo.length>0&&<span class="wkv-duo" aria-hidden="true">{duo.map(x=><i key={x} style={{backgroundImage:art('activity-cards/'+x+'.webp')}}/>)}</span>}
+            style={image?{'--wkd-art':art(image)}:undefined} open={!readOnly&&(!locked||spare(b))?()=>openBlock(b):undefined}>
+            {duo.length>0&&<span class="wkv-duo" aria-hidden="true">{duo.map(x=><i key={x} style={{backgroundImage:art(x)}}/>)}</span>}
             {split?<span class="wkd-split">{split.map((h,i)=>{const a=actOf(h.act),src=a?actArt(a,s,R,h.job?[h.job]:[]):h.job&&artOf(h.job);
               return <span key={h.half} class={h.name?'':'is-empty'} style={src?{backgroundImage:art(src)}:undefined}><small>{i?'':BLOCKS[b]!.label+' · '}{UI.half[h.half]}</small><b>{h.name||(locked?'여유':'빈칸')}</b>
                 {cared(h.job?[h.job]:[]).map(id=><PxFace key={id} id={id}/>)}</span>})}</span>:<>
             <span class="wkd-top"><b class="wkd-day">{BLOCKS[b]!.label}{v.past?' · 완료':''}</b>
               {!locked&&!v.past&&!empty&&v.empty>0&&<small class="wb-gap">빈칸 {v.empty}칸</small>}</span>
-            {empty&&(!locked||spare(b))&&<span class="wkd-plus" aria-hidden="true">＋</span>}
+            {empty&&!readOnly&&(!locked||spare(b))&&<span class="wkd-plus" aria-hidden="true">＋</span>}
             <span class="wkd-foot">
               {empty?locked?<strong>여유</strong>:b===next&&<strong class="wkd-pickme">고르기</strong>:<strong>{title}</strong>}
               {head&&!empty&&<small data-gain={placed===b||placed===-2?'yes':undefined}><span>{head.label} <b class={'tone-'+head.tone}>{head.value}</b></span></small>}
@@ -243,7 +239,7 @@ export function WeekBlocks(p:WeekBlocksProps){
         {goalName&&(missionOpen&&p.run
           ?<button class={'wkv-mission'+(note.length?' is-after':'')} onClick={editMission}><small>{UI.mission}</small><b>{goalName} ›</b></button>
           :<p class={'wkv-mission'+(note.length?' is-after':'')}><small>{UI.mission}</small><b>{goalName}</b></p>)}
-        {locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(nextPick
+        {readOnly?null:locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(nextPick
           ?<button class="wb-cta wkd-go" data-state="pick" onClick={()=>openBlock(next)}>{say(UI.pickDay,{날:BLOCKS[next]!.label})}</button>
           :<button class="wb-cta wkd-go" data-state="start" disabled={!!p.blocked||next>=0} title={p.blocked} onClick={p.confirm}>{p.confirmLabel}</button>)}
       </div>

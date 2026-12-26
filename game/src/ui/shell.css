@@ -9,9 +9,9 @@
   max-height: calc(100dvh - var(--hm-launcher-top) - var(--hm-launcher-bottom));
   padding: 0 clamp(10px, 2.5vw, 18px) 12px;
   overflow: hidden;
-  border: 1px solid var(--fl-glass-edge);
-  border-radius: 20px;
-  background: var(--fl-night);
+  border: 1px solid #ffffff2e;
+  border-radius: 0;
+  background: #120c24;
   color: var(--fl-ink-night);
 }
 .hm-launcher .hm-sheet-head { min-height: 44px; }
@@ -21,46 +21,49 @@
   display: grid;
   grid-template-columns: 1fr 1fr .8fr;
   align-items: stretch;
-  gap: 8px;
+  gap: 24px;
   min-height: 0;
   padding: 2px;
   overflow: auto;
   overscroll-behavior: contain;
 }
+/* 상자 없이 얇은 밑줄 줄(STYLE.md), 단추는 「밑줄」 한 벌(DEC-283) */
 .wrap.app .hm-launcher-group {
   min-width: 0;
   margin: 0;
-  padding: 8px;
-  border: 1px solid var(--fl-glass-edge);
-  border-radius: 12px;
-  background: var(--fl-glass);
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
 }
 .hm-launcher-group h2 {
-  margin: 0 0 6px;
-  padding: 0 3px;
-  color: var(--fl-ink-night);
-  font: 700 var(--fs-sm)/1.2 var(--font-ko);
+  margin: 0 0 2px;
+  padding: 0;
+  color: #a99cc8;
+  font: 500 var(--fs-sm)/1.4 var(--px-ui-font);
 }
-.hm-menu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
-.hm-menu-list button {
+.hm-menu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.wrap.app .hm-menu-list button {
   display: flex;
   align-items: center;
   gap: clamp(4px, 1vw, 8px);
   width: 100%;
   min-width: 44px;
   min-height: 44px;
-  padding: 4px clamp(6px, 1.5vw, 12px);
-  border: 1px solid var(--fl-glass-edge);
-  border-radius: 9px;
-  background: var(--fl-glass);
-  color: var(--fl-ink-night);
-  font: 600 var(--fs-md)/1.25 var(--font-ko);
+  margin: 0;
+  padding: 4px 4px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--px-btn-sub);
+  color: #fff;
+  font: 600 var(--fs-md)/1.25 var(--px-ui-font);
   text-align: left;
 }
 .hm-menu-list .hm-menu-name { flex: 1; min-width: 0; }
-.hm-menu-list button[data-menu="weekly"] { border-color: var(--fl-mint); background: var(--fl-action); color: white; }
-.hm-menu-list button:disabled { background: transparent; color: #77708c; cursor: not-allowed; }
+.wrap.app .hm-menu-list button[data-menu="weekly"] { background: var(--px-btn-main); }
+.wrap.app .hm-menu-list button:disabled { background: var(--px-btn-off); color: #77708c; cursor: not-allowed; }
 .hm-menu-list .tutorial-lock { flex: none; white-space: nowrap; }
 .hm-menu-list .bd { position: static; flex: none; }
 .hm-launcher button:focus-visible { outline: 2px solid var(--fl-mint); outline-offset: 1px; }

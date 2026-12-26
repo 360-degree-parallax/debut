@@ -24,11 +24,11 @@ export const Face=({id,size}:{id:string;size?:string})=><span class="wl-face" st
 
 /** DEC-266 새 그림: 네 얼굴을 같은 크기(머리 위~턱)로, 이름표 위에. 다른 옷은 지금 그 옷 그림. */
 const FACE=116,HEAD=64;
-const stander=(id:string)=>standing(dress('roster/pixel/vn-1221/'+id+'.png'),'week');
-function Man({id,x}:{id:string;x:number}){
-  const p=stander(id)!,k=FACE/(p.g.chin-p.g.top);
+export const stander=(id:string)=>standing(dress('roster/pixel/vn-1221/'+id+'.png'),'week');
+export function Man({id,x,face=FACE,head=HEAD}:{id:string;x:number;/** 얼굴 크기 · 머리 윗선(그림 좌표) */face?:number;head?:number}){
+  const p=stander(id)!,k=face/(p.g.chin-p.g.top);
   return <img class={'wl-man'+(p.fresh?'':' old')} data-man={id} src={portraitUrl(p.src)} alt="" aria-hidden="true" draggable={false}
-    style={{'--x':x,top:`calc(${(HEAD-p.g.top*k).toFixed(1)} * var(--u))`,height:`calc(${(p.g.h*k).toFixed(1)} * var(--u))`,transform:`translateX(-${(p.g.cx/p.g.w*100).toFixed(2)}%)`}}/>;
+    style={{'--x':x,top:`calc(${(head-p.g.top*k).toFixed(1)} * var(--u))`,height:`calc(${(p.g.h*k).toFixed(1)} * var(--u))`,transform:`translateX(-${(p.g.cx/p.g.w*100).toFixed(2)}%)`}}/>;
 }
 
 /** 얼굴마다 가로 위치. 처음 네 명이 그대로면 그림에 맞추고, 아니면 고르게 세움. */
@@ -60,12 +60,12 @@ export function Stage({s,tags,onFace,cells,children}:{s:GameState;tags:Record<st
   </div>;
 }
 /** 짝(또는 네 명)을 잇는 불빛. 얇고 매끈한 곡선 하나(DEC-315), 색은 멤버 색에서 멤버 색으로 이어짐. 넓은 선이 아래로 더 내려가 겹치지 않음. 이어질 때 0.3초(움직임 줄이기는 바로). */
-export function Lines({s,groups}:{s:GameState;groups:string[][]}){
+export function Lines({s,groups,dips=[48,20]}:{s:GameState;groups:string[][];/** 가장 넓은 선 · 나머지의 처짐 */dips?:readonly [number,number]}){
   const uid=useId(),{rows}=places(s),x=(id:string)=>rows.find(r=>r.id===id)?.x??0;
   const spans=groups.map(g=>{const xs=g.map(x).sort((a,b)=>a-b);return {g,xs,w:xs[xs.length-1]!-xs[0]!}});
   const sorted=[...spans].sort((a,b)=>b.w-a.w||a.xs[0]!-b.xs[0]!);
   return <>{spans.map((line,n)=>{
-    const dip=sorted.indexOf(line)===0?48:20,{xs}=line,ids=[...line.g].sort((a,b)=>x(a)-x(b));
+    const dip=sorted.indexOf(line)===0?dips[0]:dips[1],{xs}=line,ids=[...line.g].sort((a,b)=>x(a)-x(b));
     // 이차 곡선의 가장 낮은 곳은 조절점의 절반
     const d=`M${xs[0]} 0`+xs.slice(1).map((to,i)=>`Q${(xs[i]!+to)/2} ${dip*2} ${to} 0`).join(''),ink=`${uid}-${n}`;
     return <svg key={ids.join('-')} class="wl-line" viewBox="0 -8 993 88" preserveAspectRatio="none" aria-hidden="true">

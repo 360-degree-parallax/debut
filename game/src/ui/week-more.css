@@ -12,7 +12,6 @@
 .wrap.app .studio .wx button:disabled{opacity:.55}
 .wrap.app .studio .wx header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;background:var(--fl-night)}
 .wrap.app .studio .wx header b{margin-right:auto}
-.wx-warn{color:#ffb4a8!important}
 .wx-cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .wrap.app .studio .wx .wx-cast button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;padding:6px 8px;text-align:left}
 .wx-cast button>i{grid-column:1/-1;display:block;height:4px;border-radius:3px;background:#ffffff33;overflow:hidden}
