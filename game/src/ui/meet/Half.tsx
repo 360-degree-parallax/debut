@@ -5,7 +5,7 @@ import { geomOf, halfFile, type Geom } from '../member-art';
 import { bust } from './bust';
 
 const NEW = ['T01', 'T02', 'T03', 'T20'];
-const CEO: Geom = { w: 1024, h: 1536, top: 51, chin: 440, cx: 510 };
+const CEO: Geom = { w: 1024, h: 1536, top: 45, chin: 479, cx: 507 };
 
 /** z = 칸 너비의 몇 배로 그릴지 · x, y = 얼굴 가운데가 놓일 곳(칸의 %) */
 export function Half({ id, z = 1.6, x = 50, y = 40, class: cls = '' }: { id: string; z?: number; x?: number; y?: number; class?: string }) {

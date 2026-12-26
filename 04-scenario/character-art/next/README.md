@@ -16,7 +16,7 @@ python3 tools/member-art.py --screens home,team,week   # 새 그림이 있는 �
 
 ## 대표
 
-원본은 `next/ceo/A0.png`(1024×1536, 투명 배경). 바꾼 뒤 `cd game && python3 tools/ceo-art.py`를 돌리면 게임용 반신과 작은 얼굴이 만들어짐(DEC-304). 자르는 자리는 `game/src/ui/ceo-art.ts`.
+원본은 `next/ceo/A0.png`(1024×1536, 투명 배경). 바꾼 뒤 `cd game && python3 tools/ceo-art.py`를 돌리면 게임용 반신과 작은 얼굴이 만들어짐(DEC-304). 지금 원본은 손목시계를 찬 새 그림(DEC-401)이고 피부만 살색으로 보정했다. 자르는 자리는 `game/src/ui/ceo-art.ts`.
 
 ## 연습생 20명
 

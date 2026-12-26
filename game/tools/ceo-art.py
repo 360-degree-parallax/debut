@@ -1,4 +1,4 @@
-"""대표 새 반신(DEC-304)을 게임용으로: 바깥 둘레에만 네 멤버와 같은 아이보리 선을 더하고 작은 얼굴을 자름. 그림 자체는 손대지 않음.
+"""대표 새 반신(DEC-401)을 게임용으로: 바깥 둘레에만 네 멤버와 같은 아이보리 선을 더하고 작은 얼굴을 자름. 그림 자체는 손대지 않음.
 쓰는 법: python3 tools/ceo-art.py   (04-scenario/character-art/next/ceo/A0.png → public/roster/pixel/npc/ceo-half.webp · ceo.webp)"""
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw
 G = Path(__file__).resolve().parent.parent
 SRC = G.parent / '04-scenario/character-art/next/ceo/A0.png'
 OUT = G / 'public/roster/pixel/npc'
-FACE = (257, 32, 763, 538)  # 작은 얼굴로 자를 자리(멤버 얼굴과 같은 비율)
+FACE = (225, 20, 789, 584)  # 작은 얼굴로 자를 자리(멤버 얼굴과 같은 비율)
 
 
 def main():
