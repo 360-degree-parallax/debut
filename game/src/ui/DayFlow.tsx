@@ -189,7 +189,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
     {eve&&trace&&<EveTrace s={s} v={trace} run={run} close={()=>setEve(false)}/>}
     <footer class="df-foot">
-      <div class="df-side" style={{flexDirection:"row",alignItems:"center",gap:6}}><LifeBook s={s} run={run}/>
+      <div class="df-side"><LifeBook s={s} run={run}/>
         <button class="arc-go df-go" data-next={due?'review':undefined} disabled={blocked} onClick={()=>next()}>{due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
