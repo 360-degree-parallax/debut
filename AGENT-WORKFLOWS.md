@@ -143,8 +143,9 @@
 | 문서·시안 | 링크·앵커·파일 경로·누락 에셋·실행 방법과 `git diff --check`를 검사한다. |
 | 코드 | 전체 저장소의 `game/`에서 최초 `npm ci`, 해당 테스트 `npx vitest run tests/해당파일.test.ts`, 커밋 전 `npm run check`를 실행한다. |
 | 화면 | Playwright·Chromium을 준비하고 `npm run check-layout`으로 빌드와 레이아웃을 검사한다. 이미 같은 변경분을 빌드했다면 `npm run check-layout:built`를 쓴다. 320·375·390·430·768·1363과 아래 가로 화면을 확인한다. |
+| 전부 한 번에 | `game/`에서 `npm run check-all`(= `node tools/verify.mjs`). 형식·시험·빌드·여섯 가로 크기·화면 시험을 겹쳐 돌리고 결과를 `verify-logs/result.json`에 남긴다. 화면 시험이 실패하면 끝에 혼자 한 번 더 돌리고 「다시 돌린 것」에 적는다. 새 화면 시험은 이 파일의 목록에 더한다. CI·배포도 같은 목록을 쓴다. |
 | 병합 | 승인된 PR의 실제 diff와 최신 main을 대조하고 충돌을 해결한다. `cd game && npm run check`와 해당 화면 검사를 통과한 결과를 PR 댓글에 남긴다. |
-| 배포 | main push 후 `.github/workflows/pages.yml`에서 병합 SHA의 성공, 실제 URL과 변경 화면을 각각 확인한다. |
+| 배포 | main push 후 `.github/workflows/pages.yml`에서 병합 SHA의 성공, 실제 URL과 변경 화면을 각각 확인한다. 승인받은 배포는 `node tools/ship.mjs <작업 브랜치>`가 최신 main 확인 → 작업 브랜치에서 GitHub 전체 검사 → main push → Pages 확인을 이어서 한다. |
 
 가로 화면은 `game/`에서 `npx vite preview --port 4179 --strictPort` 실행 후 다른 터미널에서 확인한다.
 
@@ -152,6 +153,8 @@
 node tools/mobile-landscape.mjs http://localhost:4179/
 node tools/desktop-landscape.mjs http://localhost:4179/
 ```
+
+작업 폴더는 `node tools/worktree.mjs new <경로> <브랜치>`로 만들고, 끝난 폴더는 `clean`으로 목록을 본 뒤 `clean --do`로 지운다. 바뀐 파일이나 main에 없는 커밋이 있으면 남긴다. Claude Code에서는 [작업 전 훅](game/tools/hooks/guard.mjs)이 만들어진 파일 수정·`play/` 커밋·새 세로 CSS·키 값·main 강제 push를 막는다.
 
 자동 검사와 실제 조작·실기기 확인을 구분한다. 실행하지 못한 검사와 대체 검증은 명시한다.
 
