@@ -264,6 +264,19 @@ for k,v in read('fandom-promise').items():
         paths=['연속 이행','재이행 또는 회복 행동','경계'],refs=['PROMISE/'+k,'REPAIR/'+k])
 for i,x in enumerate(read('feed')['buzz']):
     add('PULSE 반응','BUZZ/'+str(i+1),x['title'],data('feed'),core('feed'),x['on']+' · '+x['tag'],unit='양식',signal=x['on'])
+# 첫 팀 8주 PULSE. 원고의 발행 창과 선행 공개 자료를 그대로 읽는다.
+early=(game/core('early-pulse')).read_text(encoding='utf8')
+early_rows=re.findall(r"\{key:'([^']+)',day:(\d+),source:'([^']+)',topic:'[^']+',(?:tag|author):'[^']+',\s*text:'([^']+)'",early)
+assert len(early_rows)==early.count("{key:'"), 'early-pulse 원고의 필드 순서를 확인하세요'
+sources={'lineup':'명단 기사','intro':'첫 인사 공개','profile':'프로필 4장 공개','film':'단체 연습 영상 공개',
+         'held':'첫 인사 보관 중','nova':'NHF 데뷔 기사','rain':'출연분 정리','vote':'예전 문자 투표',
+         'school':'학교 축제 영상','birthday':'생일 글','call':'모닝콜 계정 공지'}
+for key,d,source,title in early_rows:
+    a=int(d)
+    add('PULSE 대화','EARLY/'+key,title.split(r'\n')[0],core('early-pulse'),core('feed'),sources[source]+' · 한 번',
+        span(a,a+2) if a else '첫 주 명단 공개 시',day=[a,a+2 if a else 6],unit='양식')
+add('LINK 개인','EARLY/saved-intro','안녕하세요 다음에 뭐였죠',core('story-channels'),core('story-channels'),
+    '첫 인사를 보관한 상태 · 승재와 준희 재적',day(33),['T01','T20'],day=[33,33])
 for k,lines in read('pulse-stories')['threads'].items():
     add('PULSE 대화','PULSE/'+k,lines[0][1],data('pulse-stories'),core('pulseStories'),f'스레드 {k} · {len(lines)}개 발화',unit='양식')
 for k,v in read('first-takes').items():

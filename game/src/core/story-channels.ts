@@ -39,6 +39,20 @@ export function deliverStory(s:GameState,R:Rules){
     return name?name+'　'+l.text:l.text;
   });
   if((s.day===74||s.day===75)&&t.flags?.['main:w11'])once('station',()=>link(s,'station','group',read(final.station.slice(11,24))));
+  if(s.day===33&&s.firstWeek08?.decision==='keep'&&s.members.some(m=>m.id==='T01')&&s.members.some(m=>m.id==='T20'))once('saved-intro',()=>{
+    const video=s.firstWeek08?.draft==='team';
+    link(s,'saved-intro','T01',[
+      {who:'T01',text:'매니저님 어제 거 저한테 한번만 다시 보내 주세요'},
+      {who:'manager',text:video?'영상? 네가 보내 준 거잖아':'사진 네 장 다?'},
+      {who:'T01',text:'아뇨 그 밑에 쓰신 거요'},
+      {who:'manager',text:'인사말을 뭐 하게?'},
+      {who:'T01',text:'준희가 어제 저희 소개한 거 다시 읽어 달래서요'},
+      {who:'T01',text:'제가 어제 한 번 읽어 줬거든요'},
+      {who:'manager',text:'그럼 갖고 있잖아'},
+      {who:'T01',text:'아뇨 어제 매니저님 컴퓨터로요'},
+      {who:'T01',text:s.firstWeek08?.review==='name'?'남도하입니다 다음에 뭐였죠':'안녕하세요 다음에 뭐였죠'}
+    ]);
+  });
   if(s.day===32){
     if(!tutSeen(s,'d5.office')&&!s.firstWeek08?.decision)once('photo',()=>{
       link(s,'photo','group',weeklyCopy(tutScene('d5.office')!).lines.slice(9,26));
