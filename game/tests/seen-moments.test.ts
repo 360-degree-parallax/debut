@@ -1,3 +1,4 @@
+import {untilContact} from './contact-turn';
 // DEC-341 직접 본 장면 · LINK 방문 약속: 같은 판에서 약속 이행 · 다른 방 · 회사 일정 · 읽지 않음을 견주고, 두 번째는 이어지고 세 번째는 없는지 본다.
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
@@ -50,6 +51,7 @@ function night(s:GameState,who?:string){
   for(let i=0;i<9&&s.phase!=='night';i++){quiet(s);if(pendingCheckIn(s))answerCheckIn(s,R,false);act.week.run(s)}
   expect(s.phase).toBe('night');
   act.chat.pulse(s);
+  untilContact(s,s.chat?.threads.find(t=>isSeenThread(t)&&t.status==='wait')?.id);
 }
 function morning(s:GameState){const d=s.day;for(let i=0;i<6&&s.day===d;i++){quiet(s);clearScene(s);act.endDay(s)}expect([s.day,s.phase]).toEqual([d+1,'morning']);quiet(s)}
 const clearScene=(s:GameState,pick=0)=>{if(!seenView(s))return;if(!seenView(s)!.done)expect(act.life.seenPick(s,pick)).toBe(true);expect(act.life.seenClose(s)).toBe(true)};

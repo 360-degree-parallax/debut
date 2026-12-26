@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Codex · codex/link-01-03-08 · 첫 팀 무료 1~8주 LINK-01·02·03·08. 태건의 30분, 승재와 태건의 랩, 도하의 프로필과 준희의 축제 영상. LINK·POST가 한 번에 한 건씩 답을 받도록 변경.
 2026-12-26 · Claude · 회사 통장 「돈의 흐름」 · 회사 성장 · 일정과 보고를 배포([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 콘셉트 회의는 「앨범 재킷」으로 확정하고 개발 시작([DEC-384](06-decisions/decision-log.md)). 남은 일: 「이뤘어요」 한 번 보여 주기와 인지도 오른 만큼은 저장이 필요해 보류. 합계 유지.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)).

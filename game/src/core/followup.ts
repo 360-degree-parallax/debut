@@ -1,3 +1,4 @@
+import {queued} from './contact-queue';
 import {answerWords,campaign,resultWords} from './link-scenes';
 // 결과를 후속 사건으로(DEC-100 P0-3, codex-first-week-experience §5). 화면 · 브라우저 API를 쓰지 않는다.
 // 업무 판정이 끝나면(day.ts advance — 결과가 정해진 뒤, 화면 해금과 상관없이) 결과 기록 하나를 남긴다.
@@ -200,7 +201,13 @@ function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: (
   const fit = FR(R).fit[kind]?.[f.causes[0] ?? 'luck'] ?? '';
   const v = { ...vars(st, f), _fu: f.sourceEventId, _eff: JSON.stringify(replyEffects(kind, fit, R)) };
   const open = T.byTask?.[f.task]?.open ?? T.open;
-  const own=campaign(st)&&!T.byTask?.[f.task]?resultWords(f.target!,kind,f.task):undefined;
+  let own=campaign(st)&&!T.byTask?.[f.task]?resultWords(f.target!,kind,f.task):undefined;
+  if(own&&st.firstWeek08?.free&&st.day<56&&f.task!=='train_variety'){
+    const key='practice:'+f.target+kind;
+    const n=ch.used[key]??0;
+    const alt=repeatPractice[f.target!]?.[kind];
+    if(alt){if(n%2)own=alt;ch.used[key]=n+1;}
+  }
   const lines = (own?own.split('|'):voice(st, f.target, open, v, id, R)).map((text, i) => ({ at: at + i, from: f.target!, text }));
   const other = f.members.find((x) => x !== f.target);
   const t: ChatThread = {
@@ -305,7 +312,7 @@ export function followPending(st: GameState): FollowPending[] {
   for (const f of fs.list) {
     if (f.tier !== 'must' && f.tier !== 'option') continue;
     const t = f.dm ? st.chat?.threads.find((x) => x.id === f.dm) : undefined;
-    if (t && t.status === 'wait' && t.at <= st.day * 1440 + st.minute + (st.phase === 'night' ? 1440 : 0)) {
+    if (t && !queued(st,'link:'+t.id)&&t.status === 'wait' && t.at <= st.day * 1440 + st.minute + (st.phase === 'night' ? 1440 : 0)) {
       out.push({ id: f.sourceEventId, tier: f.tier, what: 'dm', room: t.room, label: `${f.tier === 'must' ? L.must : L.option} · ${fill(st, L.pendingDm!, vars(st, f))}` });
     }
     const c = f.card && f.card !== '-' ? st.hand?.cards.find((x) => x.uid === f.card) : undefined;
@@ -349,3 +356,10 @@ export function devFollow(st: GameState, R: Rules): FollowUp | null {
   }
   return f;
 }
+
+const repeatPractice:Record<string,Record<string,string>>={
+  T01:{practice_good:'매니저님 아까 마지막에 한 거요|그 전에 거랑 둘 다 남겨 주시면 안 돼요?',practice_fail:'혹시 오늘 찍은 거 있으세요?|제가 생각하는 데서 틀린 게 맞나 좀 보려고요'},
+  T02:{practice_good:'저 아까 거울 안 보고 했어요|끝나고 나서야 알았어요 저도',practice_fail:'저 잠깐만 더 있다 갈게요|아뇨 애들은 다 갔어요'},
+  T03:{practice_good:'저 오늘 잘했죠|아까 여쭤보려다 사람 많아 가지고',practice_fail:'저 오늘 이제 그만해야 될 거 같아요|이 말 한 게 벌써 세 번째긴 한데'},
+  T20:{practice_good:'저 오늘 한 거 엄마한테 보여 줘도 돼요??|제 부분만 잘라서요',practice_fail:'매니저님 저 아까 웃은 거요|형들한테는 얘기했는데|저 그거 웃겨서 그런 거 아니에요'},
+};

@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-26 · Codex · codex/link-01-03-08 · game/src/core/link-copy.ts 재집계 25개 선택 지점·66개 선택지(조건부·다시 수락 포함). LINK 4인 대화와 후속 답. 음성·영상은 녹취와 장면 설명. 그림·음원 수와 본편 회차 수는 그대로.
+
 2026-12-26 · Claude · `picks-35` ([DEC-385](06-decisions/decision-log.md)) · 연습 그림 74 → 96장, 직접 본 장면 7 → 11장, 연습 그림 5장 · 이야기 원화 2장 · PULSE 사진 2장 교체. 새 원고 없음(사진 설명 1줄과 팬 댓글 1줄만 새 그림에 맞춤).
 2026-12-26 · Claude · `picks-25` ([DEC-375](06-decisions/decision-log.md)) · 연습 그림 64 → 74장, 이야기 원화 파일 88 → 92, PULSE 사진 5장 · 일정 카드 3장 · 관계 그림 1장 · 이야기 원화 2장 교체. 새 원고 없음(사진 설명 3줄만 새 그림에 맞춤).
 2026-12-26 · Claude · `practice-live` ([DEC-374](06-decisions/decision-log.md)) · 연습 그림 64장(`art/practice`), 1화 이야기 원화 4장(파일 84 → 88), 직접 본 장면 7장(`art/story/seen`) 추가, 데뷔 연기 1장 교체. 새 원고 없음(기록 문장은 기존 연습 기록 24줄을 씀).

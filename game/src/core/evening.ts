@@ -1,3 +1,5 @@
+import {queued,syncContacts} from './contact-queue';
+import {prepareEve,afterPlan} from './link-memory';
 // 저녁 반응(DEC-338): 그날 실제로 마친 일 하나가 밤에 흔적을 남기고, 내일을 바꾸는 날에만 답을 고른다.
 // 답은 이번 주의 가장 가까운 평범한 날(회사 일정 · 쉬는 날 · 목표 날이 아닌 날)에 한 번 들어가고, 다음 날 아침에 까닭과 함께 보이며 바꿀 수 있다.
 // 끝내지 않은 일 · 공개하지 않은 영상에는 반응을 만들지 않는다. 난수 · 화면을 쓰지 않는다. 글은 data/week-themes.json eve.
@@ -118,6 +120,7 @@ export function eveNight(s:GameState,R:Rules,F:Rec=TEST_FIXTURE):void{
   const at=Math.max(absNow(s),s.day*1440+21*60),tpl='eve:'+x.act;
   const t={id:`c${s.day}.${ch.seq++}:${tpl}`,kind:'member',room:eve.who,tpl,members:[eve.who],at,
     lines:ask(s,eve).map(text=>({at,from:eve.who!,text})),turn:-1,status:'read',read:false,chosen:[],vars:{}} as ChatThread;
+  prepareEve(s,t,eve.with,eve.focus);
   ch.threads.push(t);eve.chat=t.id;
 }
 const vars=(s:GameState,e:Eve)=>({상대:e.who&&e.with?palName(s,e.who,e.with):'',종목:e.focus?FOCUS_LABEL[e.focus]:'연습'});
@@ -130,11 +133,12 @@ const wishOf=(e:Eve,act:string):Omit<Wish,'day'|'from'>=>({act:act==='lesson'&&e
 export function eveView(s:GameState,R:Rules,F:Rec):EveView|null{
   const w=s.studio,e=w?.eve;
   if(!w||!e||e.day!==s.day||s.phase!=='night')return null;
+  if(e.chat&&queued(s,'link:'+e.chat))return null;
   const x=todayAct(s,w,R);
   if(!x)return null;
   const place=((E.routes as Record<string,string>)[e.act]??'private') as Place;
   let lines=place==='pulse'?published(s):place==='private'?[]:ask(s,e);
-  if(e.chat){const t=s.chat?.threads.find(t=>t.id===e.chat);if(t&&!t.tpl.startsWith('eve:'))lines=t.lines.filter(l=>l.from===e.who).map(l=>l.text)}
+  if(e.chat){const t=s.chat?.threads.find(t=>t.id===e.chat);if(t&&(t.vars.story||t.vars.variant||!t.tpl.startsWith('eve:')))lines=t.lines.filter(l=>l.from===e.who).map(l=>l.text)}
   const row=lines.length?CHOICE[e.act]??[]:[];
   // 고를 길이 둘일 때만 묻는다. 넣을 날이 없으면 묻는 말도 보이지 않는다(이미 온 LINK는 읽기만)
   let options:EveView['options']=[];
@@ -175,7 +179,12 @@ export function answerEve(s:GameState,R:Rules,F:Rec,act:string):string{
   if(t){
     const at=Math.max(absNow(s),t.at);
     t.lines.push({at,from:'manager',text:onDay(s,CHOICE[e.act]![i]!.label,e.to)},...(reply?[{at,from:e.who!,text:reply}]:[]),...(to?[{at,from:'system',text:to,kind:'result' as const}]:[]));
+    if(t.vars.story==='sj'){
+      t.lines.splice(t.lines.length-Number(!!to)-Number(!!reply),Number(!!reply));
+      afterPlan(t,act,at);
+    }
     t.read=true;
+    syncContacts(s);
   }
   return '';
 }

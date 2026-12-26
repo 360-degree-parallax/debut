@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-26 · Codex · codex/link-01-03-08 · 1~8주 대화·일정 연결. 진행 중 새 회신 요청은 게임 시간 60분 이상 간격. 편성과 밤에는 앞선 답이 끝나면 다음 건으로. 본편 진척 수는 그대로.
 2026-12-26 · Claude · 회사 통장 · 회사 성장 · 일정과 보고([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 표시와 이동만 바뀌고 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 통장의 목표 그림 → 회사 성장 → 뒤로. 합계는 그대로.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)). 합계는 그대로.

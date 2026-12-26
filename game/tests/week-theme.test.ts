@@ -1,3 +1,4 @@
+import {untilContact} from './contact-turn';
 // DEC-338 주간 운영 개편: 월요일 목표 → 아침 추천 → 저녁 반응 → 다음 날 → 금요일 결과가 실제 기록으로 이어지는지.
 import {wallTiles} from '../src/ui/road-wall-items';
 import {describe,expect,it} from 'vitest';
@@ -64,7 +65,7 @@ const toNight=(s:GameState)=>{
     if(morningOpen(s,R))expect(confirmMorning(s,R,visitRooms(s,draft(s,R),R).length?0:undefined)).toBe('');
     act.week.run(s,()=>true,{morning:true});
   }
-  expect(s.phase).toBe('night');quiet(s);eveNight(s,R);return s;
+  expect(s.phase).toBe('night');quiet(s);eveNight(s,R);untilContact(s,s.studio?.eve?.chat);return s;
 };
 const toMorning=(s:GameState)=>{const d=s.day;act.endDay(s);expect(s.day).toBe(d+1);return s};
 const acts=(s:GameState,d=s.day%7)=>halfViews(s,{...draft(s,R),plan:undefined},R,d).map(h=>h.act);
