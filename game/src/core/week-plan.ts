@@ -11,7 +11,7 @@ import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
 import { bundle, sideUid, dayJobs, timetable, type Half } from './week-grid';
 import { DESK, fitMinutes, isDesk, managerAway } from './care';
-import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, weeklyPrograms, type Job, type StudioState } from './studio';
+import { draft, dropToFit, fitDay, issue, FIT_ERROR, participants, jobCost, weeklyPrograms, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
@@ -143,6 +143,16 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   const locked=!!w.plan?.daily&&changes.some(c=>!isSpare(w.plan!,c.slot));
   const error=locked?WEEK_LOCKED:fee && s.company.balance-fee<Math.max(0,R.support.minBalance+next.jobs.reduce((n,j)=>n+jobCost(s,j,R),0))?'위약금과 일정 비용이 부족해요.':'';
   return {changes,fee,clientLoss,cancelled,dropped,text,error};
+}
+
+/** HOME 카드 미리보기와 확정이 같은 편성표에서 같은 잠금·비용 검사를 거친다. */
+export function previewCardEdit(s:GameState,w:StudioState,job:Job,R:Rules) {
+  let next={...w,jobs:[...w.jobs,job]};
+  const problem=issue(s,next,R);
+  const fit=problem===FIT_ERROR?dropToFit(s,w,job,R):null;
+  if(fit)next={...w,jobs:fit.jobs};
+  const error=problem&&!fit?problem:editCost(s,w,next,R).error;
+  return {next,error,dropped:error?undefined:fit?.dropped};
 }
 
 // 편성, 제안 수락, LINK 응답의 공통 확정 지점. 화면의 오래된 편집본은 거절한다.

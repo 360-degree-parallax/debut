@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Codex · codex/weekend-schedule-fix · #423 후속 1차 검토 중. HOME 일정 교체와 주말 진행을 점검했다. [QA 재현 경로](QA.md#weekend-schedule). 제작 수와 분모, 합계는 유지한다.
+
 2026-12-26 · Codex · [#434](https://github.com/360-degree-parallax/debut/pull/434) 진행 중 · LINK 태건·도하·준희 각 57편(후속·선연락 포함), 준익 DB와 컨펌분 대조 기준 추가. UX 초안·신규 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 가로 화면에서 21번의 두 답장을 따로 골라 날짜를 넘기고 46번과 53번을 대조한다.
 
 2026-12-26 · Claude · `new-outfits` · 월~금 카드에 멤버 그림 7장, 1화 장면과 식사 카드 그림 교체([DEC-419](06-decisions/decision-log.md), 2026-12-26 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 나머지 일정과 멤버의 카드 그림, 실기기 확인.

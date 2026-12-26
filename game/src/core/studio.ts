@@ -282,7 +282,7 @@ export function dropToFit(s:GameState,w:StudioState,job:Job,R:Rules):{jobs:Job[]
 /** 「연습을 뺄까요?」 확인 글(data/studio.json dropPractice). 카드 이름 · 뺄 연습 이름에 조사를 맞춘다. */
 export function dropText(job:Job,dropped:Job[]){
   const T=ST.dropPractice;
-  const body=render(T.body,{업무:taskDef(job.task)?.name??job.task,일정:dropped.map(jobName).join(' · ')})??'';
+  const body=render(T.body,{업무:taskDef(job.task)?.name??job.task,일정:dropped.map(j=>j.task==='train_team4'?'네 명 합동 연습':jobName(j)).join(' · ')})??'';
   return {title:T.title,body,ok:T.ok,cancel:T.cancel,hint:T.hint};
 }
 const dayLimit=(s:GameState,R:Rules)=>capacity(s,R)+(s.day===1&&s.firstWeek08?.day2==='plan'?R.hand.slotMinutes.am:0);

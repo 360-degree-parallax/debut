@@ -13,7 +13,7 @@ import {missionName,missionHint,needsSlate,prepareMissions,recommendMission,choo
 import {DuoHome} from './Duo';
 import {nextAction} from "./week-goal";
 import {shortIntro} from '../core/tutorial-b';
-import {saveEdit} from '../core/week-plan';
+import {previewCardEdit,saveEdit} from '../core/week-plan';
 import {forecast} from '../core/week-forecast';
 import {dayJobs} from '../core/week-grid';
 import {preflight} from '../core/preflight';
@@ -34,7 +34,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { hasArt } from '../art';
 import type { GameState, Message } from '../core/model';
-import { draft, issue, launch, dropToFit, dropText, FIT_ERROR } from '../core/studio';
+import { draft, issue, launch, dropText } from '../core/studio';
 import { taskMinutes } from '../core/tasks';
 import { cameraBonus,tutGet } from '../core/tutscene';
 import { act, F, R } from '../game';
@@ -118,15 +118,13 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     if (!job || h.urgent) return '';
     if (jobs.some((j) => j.card === job.card)) return HT.confirm.dup;
     const next = pm?{...job,half:'pm' as const}:job;
-    const e = issue(s, { ...w, jobs: [...jobs, next] }, R);
-    return e === FIT_ERROR && dropToFit(s, w, next, R) ? '' : e; // 연습을 빼면 들어가면 확인 창으로 안내(DEC-171 ③)
+    return previewCardEdit(s,w,next,R).error;
   };
-  // _todo: codex 문구 — 글은 data/studio.json dropPractice
   const drop = (h: HeroView) => {
-    const job = h.urgent ? undefined : h.job;
-    const next = job && (pm?{...job,half:'pm' as const}:job);
-    const r = next && issue(s, { ...w, jobs: [...jobs, next] }, R) === FIT_ERROR ? dropToFit(s, w, next, R) : null;
-    return r && next ? dropText(next, r.dropped) : null;
+    if (!h.job || h.urgent) return null;
+    const next=pm?{...h.job,half:'pm' as const}:h.job;
+    const {dropped}=previewCardEdit(s,w,next,R);
+    return dropped ? dropText(next,dropped) : null;
   };
   const accept = (h: HeroView): string | null => {
     const job = h.job;
@@ -140,11 +138,8 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       const ww = draft(x, R);
       if (ww.jobs.some((j) => j.card === job.card)) { err = HT.confirm.dup; return; } // 수락 중복: 한 번만 넣음
       const add = pm?{...job,half:'pm' as const}:job;
-      let next = { ...ww, jobs: [...ww.jobs, add] };
-      if (issue(x, next, R) === FIT_ERROR) { const r = dropToFit(x, ww, add, R); if (r) next = { ...ww, jobs: r.jobs }; } // 확인한 뒤에만 불리는 길
-      const e = issue(x, next, R); // 마감 · 충돌을 넣는 순간 다시 검사
-      if (e) { err = e; return; }
-      err = saveEdit(x,ww,next,R)||null;
+      const {next,error}=previewCardEdit(x,ww,add,R);
+      err = error || saveEdit(x,w,next,R) || null;
     });
     return err;
   };
