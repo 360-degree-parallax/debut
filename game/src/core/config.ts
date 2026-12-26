@@ -1,3 +1,4 @@
+import type { LinkCareRules } from './link-care';
 // config/rules.json에서 값만 꺼낸다. 엔진은 이 모양의 객체를 주입받는다(테스트에서 바꿔 끼우기 쉽게).
 import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
@@ -76,6 +77,7 @@ export interface Rules {
   offseason: OffseasonRules;
   /** 월말 노트북(con-05-opening §4 · manager-company §15, 가안). */
   notebook: NotebookRules;
+  linkCare: LinkCareRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
@@ -425,6 +427,7 @@ export const RULES: Rules = {
   offseason: Object.fromEntries(Object.entries(r.offseason).map(([k, x]) => [k, v(x)])) as unknown as OffseasonRules,
   notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
+  linkCare: Object.fromEntries(Object.entries(r.linkCare).map(([k, x]) => [k, v(x)])) as unknown as LinkCareRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,

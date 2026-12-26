@@ -1,0 +1,41 @@
+/* LINK 먼저 연락하기 「한마디씩」(DEC-413): 그림이 화면 가득, 보낼 말은 한 줄만 크게. --f = 높이 350을 1로 한 크기 */
+.wrap.app .lkx .fp{position:absolute;z-index:12;inset:0;box-sizing:border-box;margin:0;padding:0;overflow:hidden;container-type:size;background:#120c24;color:#fff;touch-action:pan-y}
+.fp>*{--f:min(.2857cqh,.13cqw)}
+.fp .fp-art{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;image-rendering:auto}
+.fp .fp-art.is-side{left:auto;right:0;width:52%}
+.fp.is-right .fp-art{left:auto;right:0;width:80%}
+.fp::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#120c24 5%,#120c24d9 27%,#120c2400 60%),linear-gradient(180deg,#120c24c4,#120c2400 24%);pointer-events:none}
+.fp:has(.is-side)::after{background:linear-gradient(0deg,#120c24 5%,#120c24d9 27%,#120c2400 60%),linear-gradient(90deg,#120c24 48%,#120c2400 66%)}
+.fp.is-right::after{background:linear-gradient(0deg,#120c24 5%,#120c24d9 27%,#120c2400 60%),linear-gradient(180deg,#120c24c4,#120c2400 24%),linear-gradient(90deg,#120c24 20%,#120c2400 48%)}
+.fp :is(.fp-line,.fp-foot,.fp-back,.fp-top,.fp-past,.fp-empty){position:absolute;z-index:1}
+.wrap.app .lkx .fp h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.wrap.app .lkx .fp button{margin:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font-family:inherit;cursor:pointer}
+.wrap.app .lkx .fp button:focus-visible{outline:2px solid #bafffc;outline-offset:-2px}
+.fp svg{display:block;width:max(20px,calc(21 * var(--f)));height:max(20px,calc(21 * var(--f)));fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #120c24)}
+.fp .fp-line{left:max(8px,calc(10 * var(--f)));right:max(20px,calc(24 * var(--f)));bottom:max(58px,calc(66 * var(--f)));max-height:none}
+.fp-line>small{display:block;margin:0 0 2px max(46px,calc(52 * var(--f)));font-size:max(14px,calc(15 * var(--f)));color:#d9c6ff;text-shadow:0 1px 6px #120c24}
+.fp-line>div{display:flex;align-items:center;gap:calc(4 * var(--f))}
+.wrap.app .lkx .fp .fp-line button{flex:none;display:grid;place-items:center;width:max(44px,calc(46 * var(--f)));height:max(44px,calc(46 * var(--f)));min-height:0;padding:0}
+.fp-line b{min-width:0;max-width:58cqw;font-size:max(22px,calc(28 * var(--f)));font-weight:var(--px-w-strong);line-height:1.28;word-break:keep-all;text-wrap:balance;text-shadow:0 2px 12px #120c24,0 0 3px #120c24;animation:fp-say .22s ease-out}
+@keyframes fp-say{from{opacity:0;transform:translateX(12px)}}
+.fp .fp-foot{left:max(42px,calc(50 * var(--f)));right:max(16px,calc(22 * var(--f)));bottom:max(6px,calc(10 * var(--f)));display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0}
+.fp-tags{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}
+.fp-tags::-webkit-scrollbar{display:none}
+.wrap.app .lkx .fp .fp-tags button{position:relative;flex:none;min-width:44px;min-height:44px;padding:0 max(11px,calc(13 * var(--f)));font-size:max(14px,calc(15 * var(--f)));color:#c9bce6;white-space:nowrap}
+.wrap.app .lkx .fp .fp-tags button[aria-pressed=true]{color:#fff;font-weight:var(--px-w-strong)}
+.fp-tags button[aria-pressed=true]::after{content:'';position:absolute;left:max(11px,calc(13 * var(--f)));right:max(11px,calc(13 * var(--f)));bottom:8px;height:2px;background:#a673ff}
+.wrap.app .lkx .fp .fp-tags button.sub{color:#a797cc}
+.wrap.app .lkx .fp .fp-send{flex:none;display:flex;align-items:center;justify-content:center;width:max(116px,calc(128 * var(--f)));min-height:max(46px,calc(48 * var(--f)));padding:0;background:var(--px-btn-main),linear-gradient(#160e2e,#160e2e);font-size:max(16px,calc(17 * var(--f)));font-weight:var(--px-w-strong);text-align:center}
+.wrap.app .lkx .fp .fp-back{left:max(8px,calc(10 * var(--f)));top:0;min-width:44px;min-height:48px;padding:0 12px;font-size:max(16px,calc(17 * var(--f)));text-shadow:0 1px 6px #120c24}
+.fp .fp-top{right:max(8px,calc(10 * var(--f)));top:0;display:flex;align-items:center;gap:max(8px,calc(10 * var(--f)));min-height:48px;font-size:max(14px,calc(14 * var(--f)));color:#e6dcf7;text-shadow:0 1px 6px #120c24}
+.wrap.app .lkx .fp .fp-top button{flex:none;display:grid;place-items:center;width:auto;min-width:44px;min-height:44px;height:44px;padding:0 6px;font-size:inherit;text-shadow:inherit}
+.wrap.app .lkx .fp .fp-top button:disabled{opacity:.4}
+.fp .fp-empty{left:max(24px,calc(30 * var(--f)));right:24px;bottom:max(62px,calc(72 * var(--f)));margin:0;font-size:max(18px,calc(22 * var(--f)));font-weight:var(--px-w-strong);word-break:keep-all}
+/* 지난 대화: 같은 그림을 어둡게 두고 주고받은 말만 */
+.fp.is-past::after{background:linear-gradient(0deg,#120c24 8%,#120c24cc 60%,#120c24d9)}
+.fp .fp-past{left:max(54px,calc(62 * var(--f)));right:max(40px,calc(60 * var(--f)));top:52px;bottom:max(58px,calc(62 * var(--f)));margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}
+.fp-past li{margin:0 0 max(16px,calc(18 * var(--f)))}
+.fp-past small{font-size:max(13px,calc(13 * var(--f)));color:#d9c6ff}
+.fp-past p{margin:3px 0 0;font-size:max(15px,calc(16 * var(--f)));line-height:1.45;word-break:keep-all}
+.fp-past p.me{color:#c9a9ff}
+@media (prefers-reduced-motion:reduce){.fp-line b{animation:none}}

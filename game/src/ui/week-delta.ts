@@ -1,4 +1,5 @@
 // 주간 일정 화면의 「평소대로 했을 때」 변화 읽기(DEC-196). 값은 core/week-preview.ts, 여기서는 고르고 꾸미기만.
+import {crowdPoints} from '../core/crowd';
 import {R} from '../game';
 import {SKILLS,CORE_SKILLS,type SkillId} from '../core/model';
 import {REL_LABEL,SKILL_LABEL} from '../core/labels';
@@ -8,8 +9,8 @@ import type {PreviewSnap} from '../core/week-preview';
 
 export interface Delta{before:PreviewSnap;after:PreviewSnap}
 export const skillGain=(d:Delta)=>points(d.after.average,R)-points(d.before.average,R);
-export const popGain=(d:Delta)=>Math.round((d.after.popularity-d.before.popularity)*10)/10;
-export const fandomGain=(d:Delta)=>Math.round((d.after.fandom-d.before.fandom)*10)/10;
+export const popGain=(d:Delta)=>crowdPoints(d.after.popularity,'popularity',R)-crowdPoints(d.before.popularity,'popularity',R);
+export const fandomGain=(d:Delta)=>crowdPoints(d.after.fandom,'fandom',R)-crowdPoints(d.before.fandom,'fandom',R);
 export const opinionGain=(d:Delta)=>Math.round((d.after.opinion-d.before.opinion)*10)/10;
 export const staminaGain=(d:Delta)=>Math.round(d.after.members.reduce((a,m,i)=>a+m.stamina-d.before.members[i]!.stamina,0)/Math.max(1,d.after.members.length));
 const memberGain=(d:Delta,i:number,k:SkillId)=>points(d.after.members[i]!.skills[k],R)-points(d.before.members[i]!.skills[k],R);
