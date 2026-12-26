@@ -1,4 +1,4 @@
-// TEAM 「나와 회사」(DEC-201): 첫 화면은 사무실. 물건을 누르면 별자리(ManagerSky) · 회사 성장 · 시설 · 돈 · 숙소. 읽기와 기존 명령만 — 계산 · 저장은 그대로.
+// TEAM 「나와 회사」(DEC-201): 첫 화면은 사무실. 물건을 누르면 별자리(ManagerSky) · 회사 성장(DEC-375, 시설 포함) · 돈 · 숙소. 읽기와 기존 명령만 — 계산 · 저장은 그대로.
 // 성공 확률 · 숨김 값은 안 냄(바깥 평판은 이뤘는지만).
 import { RELMAP_TEXT } from './notebook-view';
 import { featureOpen } from '../core/opening';
@@ -7,21 +7,22 @@ import type { GameState } from '../core/model';
 import { R } from '../game';
 import { inUse, readyStars } from './manager-stars';
 import './manager-sky.css';
-import { buyBlock, buyFacility, facilityCount, upkeepPerMonth, type FacilityId } from '../core/company-growth';
-import { answerTier, ensureOps, fixedPerMonth, tierUpCheck } from '../core/company';
+import { buyFacility, type FacilityId } from '../core/company-growth';
+import { answerTier } from '../core/company';
 import { cashFlow } from '../core/cash-flow';
 import { companyNote, companyOffer } from './Company';
 import { DormPanel } from './Dorm';
 import { dormView } from '../core/dorm';
 import { areaViews, type SkillView } from './notebook-view';
-import { GOALS, isDebuted } from '../core/notebook';
+import { isDebuted } from '../core/notebook';
 import { won } from '../core/ledger';
-import rules from '../../config/rules.json';
 import { portraitUrl } from './Face';
 import { TEAM, fill, type TeamNav } from './team-view';
 import './office.css';
 import './team-office.css';
-import { ROOM_ART } from './new-art';
+import './team-company.css';
+import { OFFICE_BG } from './new-art';
+import { COMPANY_ART, buyableFacility, conditions, facilityCards, incomeTimes } from './team-company-view';
 
 type Run = (f: (s: GameState) => void) => void;
 const T = TEAM.office;
@@ -34,35 +35,11 @@ const left = (k: SkillView) => k.next === null ? Infinity : Math.max(0, Math.rou
 /** 다음 단계에 가장 가까운 기술(같으면 앞의 것) */
 const nearest = (list: SkillView[]) => [...list].sort((a, b) => left(a) - left(b))[0]!;
 
-/** 다음 체급 조건 하나씩(이뤘는지 + 지금 값). 판정은 tierUpCheck 그대로 */
-function conditions(s: GameState) {
-  const ops = s.ops ?? ensureOps({ ...s } as GameState);
-  const goalsDone = new Set(Object.keys(s.goals ?? {}));
-  const up = tierUpCheck(s, ops, goalsDone, R);
-  const rule = R.company.tierUp.find((x) => x.to === up.to);
-  if (!up.to || !rule) return { to: null as string | null, rows: [] as { done: boolean; name: string; now: string }[], fixed: null as null | number };
-  const rows = rule.goals.map((g) => ({ done: goalsDone.has(g), name: GOALS.find((x) => x.id === g)?.label ?? g, now: goalsDone.has(g) ? T.done : T.notYet }));
-  if (rule.plusMonths > 0) {
-    const recent = ops.history.filter((h) => h.tier === s.company.tier).slice(-rule.plusMonths);
-    const name = fill(T.net, { n: rule.plusMonths });
-    const done = !up.missing.includes(`최근 ${rule.plusMonths}달 손익 합 플러스`);
-    rows.push({ done, name, now: done ? T.done : recent.length < rule.plusMonths ? fill(T.netMonths, { n: recent.length }) : won(recent.reduce((a, h) => a + h.net, 0), true) });
-  }
-  if (rule.opinionMonths > 0) {
-    const done = !up.missing.includes('바깥 평판');
-    rows.push({ done, name: T.opinion, now: done ? T.done : T.notYet });
-  }
-  const fixed = rule.fixedMonths > 0 ? fixedPerMonth(s.company.tier, R, ops.cuts) * rule.fixedMonths : null;
-  if (fixed !== null) rows.push({ done: s.company.balance >= fixed, name: fill(T.fixed, { target: won(fixed) }), now: fill(T.now, { target: won(s.company.balance) }) });
-  return { to: up.to, rows, fixed };
-}
-
 // ── 사무실 ──────────────────────────────────────
 export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: TeamNav; openBank: () => void; /** 주간표를 열 수 있는 날만. 아니면 수첩(DEC-240) */ week?: () => void; note: () => void }) {
   const near = nearest(skillsOf(s));
   const up = conditions(s);
-  const items = rules.companyGrowth.facilities.value;
-  const unbought = (Object.keys(items) as FacilityId[]).find((id) => !facilityCount(s, id));
+  const buy = buyableFacility(s);
   const money = cashFlow(s, R).remaining;
   const debuted = isDebuted(s);
   const spot = (id: string, title: string, sub: preact.ComponentChildren, cls = '', open?: (el: HTMLElement) => void, dot?: boolean) =>
@@ -72,8 +49,8 @@ export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: Te
   const shake = (el: HTMLElement) => el.animate?.([0, -6, 6, -4, 4, 0].map((x) => ({ translate: x + 'px 0' })), { duration: 320 });
   return <div class="to-scene" style={{ backgroundImage: 'url(' + portraitUrl('scene/portrait/ilshin-office' + (s.phase === 'night' ? '-night' : '') + '.webp') + ')' }} data-night={s.phase === 'night' ? '' : undefined}>
     {spot('desk', T.desk, near.next === null ? T.deskMax : <>{fill(T.deskNext, { 실력: near.name, n: near.level + 1 })} <em>{left(near)}</em></>, '', undefined, readyStars(s).length > 0)}
-    {spot('growth', T.growth, up.to ? <>{fill(T.growthNext, { name: up.to })} <em>{up.rows.filter((r) => r.done).length} / {up.rows.length}</em></> : T.growthTop)}
-    {spot('facility', T.facility, unbought ? <>{T[unbought]} <em>{won(items[unbought].price)}</em></> : (Object.keys(items) as FacilityId[]).map((id) => T[`${id}Fx`]).join(' · '))}
+    {spot('growth', T.growth, <><span>{up.to ? <>{fill(T.growthNext, { name: up.to })} <em>{up.rows.filter((r) => r.done).length} / {up.rows.length}</em></> : T.growthTop}</span>
+      {buy && <span>{buy.name} <em>{buy.price}</em></span>}</>)}
     {spot('money', T.money, <>{money < 0 ? T.moneyShort : T.moneyLeft} <em>{balanceWords(Math.abs(money))}</em></>, money < 0 ? 'to-short' : '', openBank)}
     {spot('dorm', T.dorm, debuted ? fill(T.dormOpen, { name: dormView(s, R).now.name }) : T.dormLocked, debuted ? '' : 'to-locked', debuted ? undefined : shake)}
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
@@ -85,57 +62,54 @@ export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: Te
   </div>;
 }
 
-// ── 회사 성장 ───────────────────────────────────
+// ── 회사 성장(DEC-375): 왼쪽 다음 체급 조건, 오른쪽 전용 연습실 · 녹음 부스 ──
 export function Growth({ s, run, openBank }: { s: GameState; run: Run; openBank: () => void }) {
   const tiers = R.company.tiers;
   const at = tiers.indexOf(s.company.tier);
   const up = conditions(s);
   const missing = up.rows.filter((r) => !r.done).length;
   const offer = companyOffer(s);
-  const income = R.company.tierIncome;
-  const times = up.to ? Math.round((income[up.to]! / income[s.company.tier]!) * 10) / 10 : 0;
-  return <div class="to-growth">
-    <ol class="to-towers" aria-label={T.growth}>
-      {tiers.map((t, i) => <li key={t} class={i === at ? 'on' : i === at + 1 ? 'next' : ''} aria-current={i === at ? 'step' : undefined} style={{ '--h': 36 + i * 14 + '%', '--cols': i ? 3 : 2 }}>
-        {i === at && <img alt="" src={managerArt()} />}<span><b>{t}</b></span>
-        <u aria-hidden="true">{Array.from({ length: i ? 48 : 8 }, (_, w) => <s key={w} />)}</u></li>)}
-    </ol>
-    <div class="to-panel to-cond t1-scroll" data-scroll="growth">
-      <h3>{!up.to ? T.condTop : missing ? fill(T.cond, { name: up.to, n: missing }) : fill(T.condReady, { name: up.to })}</h3>
-      {up.rows.map((r) => <div class={'to-c' + (r.done ? ' y' : '')} key={r.name}><i aria-hidden="true" /><span>{r.name}</span><em>{r.now}</em></div>)}
-      {up.fixed !== null && <span class="to-bar" aria-hidden="true"><i style={{ width: Math.max(0, Math.min(100, 100 * s.company.balance / up.fixed)) + '%' }} /></span>}
-      {up.to && <p>{fill(T.mult, { n: times })}</p>}
-      {offer?.kind === 'tier' && <div class="to-offer"><b>{T.offer}</b>
-        <button class="to-go" onClick={() => run((x) => { const t = answerTier(x, R, true); if (t) companyNote(x, 'tier', t); })}>{fill(T.offerGo, { name: offer.to })}</button>
-        <button onClick={() => run((x) => { const t = answerTier(x, R, false); if (t) companyNote(x, 'tier', t); })}>{T.offerWait}</button></div>}
-      <button data-office="money" onClick={openBank}>{T.money}</button>
+  const [ask, setAsk] = useState<FacilityId | null>(null);
+  const answer = (yes: boolean) => run((x) => { const t = answerTier(x, R, yes); if (t) companyNote(x, 'tier', t); });
+  return <div class="tc">
+    <i class="tc-office" aria-hidden="true" style={{ backgroundImage: 'url(' + portraitUrl(COMPANY_ART[s.company.tier] ?? OFFICE_BG) + ')' }} />
+    <div class="tc-left" role="group" aria-label={T.growth}>
+      <div class="tc-head">
+        <div>
+          <p>{up.to ? <>{s.company.tier} → {up.to}<small>{fill(T.mult, { n: incomeTimes(s, up.to) })}</small></> : s.company.tier}</p>
+          <h2>{!up.to ? T.condTop : missing ? fill(T.left, { n: missing }) : T.ready}</h2>
+        </div>
+        <button class="tc-bank px-btn" data-office="money" onClick={openBank}>{T.money}</button>
+      </div>
+      {offer?.kind === 'tier' && <div class="tc-offer" role="group" aria-label={T.offer}>
+        <button class="px-btn-main" data-tier="go" onClick={() => answer(true)}>{fill(T.offerGo, { name: offer.to })}</button>
+        <button class="px-btn" data-tier="wait" onClick={() => answer(false)}>{T.offerWait}</button></div>}
+      <ul class="tc-conds">
+        {up.rows.map((r) => <li key={r.name} data-done={r.done}>
+          <span>{r.name}</span>
+          <em>{r.have !== undefined ? <><b>{r.have}</b> / {r.need}</> : r.value}</em>
+          <i aria-hidden="true"><u style={{ width: r.fill * 100 + '%' }} /></i>
+        </li>)}
+      </ul>
+      <ol class="tc-ladder">
+        {tiers.map((t, i) => <li key={t} class={i === at ? 'on' : i === at + 1 ? 'next' : i < at ? 'past' : ''} aria-current={i === at ? 'step' : undefined}>{t}</li>)}
+      </ol>
     </div>
-  </div>;
-}
-// ── 시설 ────────────────────────────────────────
-const FACILITY_ART: Record<FacilityId, string> = { practice: 'art/story/w1-11.webp', booth: ROOM_ART.record! };
-export function Facility({ s, run }: { s: GameState; run: Run }) {
-  const items = rules.companyGrowth.facilities.value;
-  const ids = Object.keys(items) as FacilityId[];
-  const [pick, set] = useState<FacilityId>(() => ids.find((id) => !buyBlock(s, id)) ?? ids.find((id) => !facilityCount(s, id)) ?? ids[0]!);
-  const item = items[pick], block = buyBlock(s, pick), rest = s.company.balance - item.price;
-  return <div class="to-facility">
-    <div class="to-cards" role="group" aria-label={T.facilityTitle}>
-      {ids.map((id) => <button key={id} class="to-card" data-facility={id} data-state={buyBlock(s, id) ?? 'open'} aria-pressed={id === pick} onClick={() => set(id)}
-        style={{ backgroundImage: 'linear-gradient(#120c2400 40%, #120c24e8), url(' + portraitUrl(FACILITY_ART[id]) + ')' }}>
-        <b>{T[id]}</b><small>{T[`${id}Fx`]}</small></button>)}
-    </div>
-    <div class="to-buy t1-scroll" data-scroll="facility">
-      <h3>{T[pick]}</h3>
-      {block !== 'full' && <dl>
-        <div><dt>{T.balance}</dt><dd>{won(s.company.balance)}</dd></div>
-        <div class="to-minus"><dt>{T.price}</dt><dd>{won(-item.price)}</dd></div>
-        <div class="to-rest"><dt>{T.rest}</dt><dd class={rest < 0 ? 'to-neg' : ''}>{won(rest)}</dd></div>
-      </dl>}
-      <p>{item.upkeep ? fill(T.upkeep, { target: won(item.upkeep) }) : T.noUpkeep}</p>
-      {block === 'money' && <p class="to-neg">{fill(T.short, { target: won(item.price - s.company.balance) })}</p>}
-      <button class="to-go" disabled={!!block} onClick={() => run((x) => { buyFacility(x, pick); })}>{block === 'full' ? T.bought : T.buy}</button>
-      <small>{fill(T.monthly, { target: won(upkeepPerMonth(s)) })}</small>
+    <div class="tc-right">
+      {facilityCards(s).map((c) => <article key={c.id} class="tc-fac" data-facility={c.id} data-state={c.state}>
+        <i class="tc-photo" aria-hidden="true" style={{ backgroundImage: 'url(' + portraitUrl(c.art) + ')' }} />
+        <div class="tc-body">
+          <div class="tc-info"><h3>{c.name}</h3><p>{c.fx}</p><p>{c.price}</p></div>
+          {c.state === 'full' ? <b class="tc-done">{T.bought}</b>
+            : c.state === 'money' ? <span class="tc-lack">{fill(T.lack, { target: c.short })}</span>
+              : ask === c.id ? <div class="tc-ask">
+                <span>{T.rest} <b>{c.rest}</b></span>
+                <button class="px-btn-main" data-buy="ok" onClick={() => { setAsk(null); run((x) => { buyFacility(x, c.id); }); }}>{T.confirm}</button>
+                <button class="px-btn" data-buy="cancel" onClick={() => setAsk(null)}>{T.cancel}</button>
+              </div>
+                : <button class="px-btn-main" data-buy="ask" onClick={() => setAsk(c.id)}>{T.buy}</button>}
+        </div>
+      </article>)}
     </div>
   </div>;
 }

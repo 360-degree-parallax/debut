@@ -138,6 +138,7 @@ import './team-band.css';
 import './empty-preview.css';
 import './road-wall.css';
 import './team-office.css';
+import './team-company.css';
 import './manager-sky.css';
 import './day-flow.css';
 import './sun-home.css';

@@ -1,18 +1,18 @@
-/* TEAM 「나와 회사」(DEC-201): 사무실 · 회사 성장 · 시설 · 돈. 어두운 톤 */
+/* TEAM 「나와 회사」(DEC-201): 사무실. 「회사 성장」 화면은 team-company.css(DEC-375) */
 .wrap.app main.tabbed .pane-me.t1 .to-scene {position:relative;flex:1;min-height:0;border-radius:var(--panel-r);overflow:hidden;background-size:cover;background-position:50% 62%}
 .to-scene::after {content:'';position:absolute;inset:0;background:linear-gradient(#120c2444,#120c2400 30%,#120c2400 60%,#120c24c0);pointer-events:none}
 .wrap.app main.tabbed .pane-me.t1 .to-spot {position:absolute;z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;width:auto;max-width:31%;min-height:44px;margin:0;padding:6px 12px;border:1px solid #bafffc99;border-radius:var(--panel-r);background:#170f2ee6;box-shadow:0 6px 20px #000a;color:#f6f1ff;text-align:left;font-family:var(--font-ko)}
 .to-spot b {font-size:14px}
-.to-spot small {font-size:12.5px;color:#d9ceee;line-height:1.3;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.to-spot small {font-size:12.5px;color:#d9ceee;line-height:1.3;word-break:keep-all;overflow:hidden}
+.to-spot small>span {display:block}
 .to-spot em {font-style:normal;color:#bafffc;white-space:nowrap}
 .wrap.app main.tabbed .pane-me.t1 .to-spot.to-short {border-color:#ff8f8f}
 .to-spot.to-short em {color:#ffb3b3}
 .wrap.app main.tabbed .pane-me.t1 .to-spot.to-locked {border-color:#ffffff40;color:#b9abd2}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk, .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk {left:2%;top:30%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-growth {left:23%;top:6%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-facility {left:47%;top:24%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-money {right:5%;top:52%}
-.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-dorm {right:1.5%;top:6%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk {left:3%;top:34%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-growth {left:27%;top:10%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-money {left:52%;top:46%}
+.wrap.app main.tabbed .pane-me.t1 .to-spot.sp-dorm {right:3%;top:14%}
 .to-me {position:absolute;z-index:2;left:12px;bottom:8px;display:flex;align-items:center;gap:10px;max-width:50%}
 .to-me img {width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 14%;box-shadow:0 0 0 2px #bafffc}
 .to-me span {display:flex;flex-direction:column}
@@ -20,68 +20,21 @@
 .to-me small {font-size:12px;color:#e6dcf6}
 .wrap.app main.tabbed .pane-me.t1 .to-work {position:absolute;z-index:2;right:10px;bottom:8px;min-height:44px;width:auto;margin:0;padding:0 16px;border-radius:22px;border:1px solid #ffffff40;background:#170f2ee6;color:#f6f1ff;font:700 12.5px var(--font-ko)}
 
- .to-growth, .to-facility {flex:1;min-height:0;display:flex;gap:14px}
-.wrap.app main.tabbed .pane-me.t1 .to-panel {flex:1;min-width:0;min-height:0;overflow-y:auto;box-sizing:border-box;padding:12px 16px;border-radius:var(--panel-r);background:#160e2ee6;border:var(--panel-line) solid #5b4a92}
-.pane-me.t1 :is(.to-panel,.to-buy,.to-wallet) h3 {margin:0 0 8px;font-size:13px;color:#bafffc}
-.wrap.app main.tabbed .pane-me.t1 :is(.to-cond>button,.to-offer button) {min-height:44px;width:auto;margin:4px 0 0;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:none;color:var(--ink);box-shadow:none;font:700 12.5px var(--font-ko)}
 
-.to-towers {flex:1.1;min-width:0;margin:0;padding:0;list-style:none;display:flex;align-items:flex-end;gap:6px}
-.to-towers li {flex:1;min-width:0;height:var(--h);position:relative;border-radius:8px 8px 0 0;border:1px solid #ffffff24;background:repeating-linear-gradient(#0000 0 10px,#ffffff12 10px 20px),#1f1442;display:flex;justify-content:center;padding-top:8px;font-size:13px;color:#a99ac6}
-.to-towers li span {align-self:flex-start;background:#1f1442;padding:0 4px;border-radius:4px}
-.to-towers li.on {border:2px solid #bafffc;background:repeating-linear-gradient(#0000 0 10px,#bafffc55 10px 20px),linear-gradient(#2b1c55,#7142ca);box-shadow:0 0 16px #7142ca;color:#fff}
-.to-towers li.on span {background:#2b1c55}
-.to-towers li.next {border:1.5px dashed #bafffc88;color:#fff}
-.to-towers img {position:absolute;bottom:calc(100% + 6px);left:50%;translate:-50% 0;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 14%;box-shadow:0 0 0 2px #bafffc,0 0 18px #bafffc}
-.to-cond h3 {font-size:17px !important;color:var(--ink) !important}
-.to-c {display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;min-height:32px;font-size:13px;font-weight:700;word-break:keep-all}
-.to-c i {width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff4d}
-.to-c.y i {background:#bafffc;box-shadow:0 0 10px #bafffc}
-.to-c em {font-style:normal;font-size:12px;color:var(--sub);text-align:right}
-.to-c.y em {color:#bafffc}
-.to-bar {display:block;height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden}
-.to-bar>i {display:block;height:100%;background:#a784f0}
-.to-cond p {margin:8px 0;font-size:12.5px}
-.to-offer {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.to-offer b {width:100%;font-size:13px;color:#bafffc}
-.wrap.app main.tabbed .pane-me.t1 .to-offer button.to-go {background:linear-gradient(100deg,#6c39c9,#8f57e8);border-color:#bafffc;color:#fff}
 
-.to-cards {flex:1;min-width:0;display:flex;gap:10px;align-items:stretch}
-.wrap.app main.tabbed .pane-me.t1 .to-card {flex:1;min-width:0;min-height:0;margin:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:12px;border-radius:var(--panel-r);border:1px solid #ffffff30;background-size:cover;background-position:center;color:#fff;text-align:left;box-shadow:none;font-family:var(--font-ko)}
-.wrap.app main.tabbed .pane-me.t1 .to-card[aria-pressed=true] {border-color:#bafffc;outline:1px solid #bafffc;outline-offset:-2px;box-shadow:0 0 24px #bafffc55}
-.to-card[data-state=money] {filter:saturate(.45)}
-.to-card b {font-size:17px}
-.to-card small {font-size:12px;color:#bafffc;word-break:keep-all}
-.wrap.app main.tabbed .pane-me.t1 .to-buy {flex:1;min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.to-buy>* {flex:none}
-.to-buy h3 {font-size:20px !important;color:var(--ink) !important;margin:0 !important}
-.to-buy dl {margin:0}
-.to-buy dl>div {display:flex;justify-content:space-between;align-items:center;min-height:26px;font-size:13.5px;font-weight:700}
-.to-buy dd {margin:0}
-.to-buy .to-minus {color:#ffb3b3}
-.to-buy .to-rest {border-top:1px solid var(--line);font-size:17px}
-.to-buy p {margin:0;font-size:12.5px}
-.to-buy small {font-size:12.5px;color:var(--sub)}
-.wrap.app main.tabbed .pane-me.t1 .to-go {min-height:46px;margin:2px 0;border-radius:24px;border:1.5px solid #bafffc;background:linear-gradient(100deg,#6c39c9,#8f57e8);color:#fff;font:800 14px var(--font-ko);box-shadow:none}
-.wrap.app main.tabbed .pane-me.t1 .to-go:disabled {background:#ffffff14;border-color:#ffffff30;color:#b9abd2;opacity:1}
-.pane-me.t1 .to-neg {color:#ffb3b3 !important}
 
 @media (orientation:landscape) and (max-height:380px) {
   .wrap.app main.tabbed .pane-me.t1 .to-spot {padding:3px 9px}
   .to-spot b {font-size:12.5px}
   .to-spot small {font-size:11.5px}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk {top:34%}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-growth {left:21%;top:3%}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-facility {left:45%;top:35%}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-money {right:2%;top:40%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-desk {top:36%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-growth {left:26%;top:5%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-money {left:52%;top:42%}
   .wrap.app main.tabbed .pane-me.t1 .to-work {right:auto;left:34%;bottom:4px}
   .to-me {bottom:4px}
-  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-dorm {top:3%}
+  .wrap.app main.tabbed .pane-me.t1 .to-spot.sp-dorm {right:2%;top:12%}
   .to-me img {width:36px;height:36px}
   .to-me b {font-size:13px}
-  .to-towers img {width:28px;height:28px}
-  .to-card b {font-size:14px}
-}
-@media (orientation:landscape) and (max-height:380px) {
 }
 
 /* ── 검수 반영 ── */
@@ -94,33 +47,10 @@
 .to-res {display:flex;align-items:baseline;gap:6px;padding:0 6px;font-size:15px;color:#f6f1ff;text-shadow:0 1px 6px #120c24,0 0 3px #120c24}
 .to-res small {font-size:12.5px;color:#e6dcf6}
 .wrap.app main.tabbed .pane-me.t1 .to-res button {min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#bafffc}
-/* 건물: 창문 칸, 지금 건물만 불 켜짐 */
-.to-towers li {background:#1f1442;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;overflow:visible;padding:8px 4px 0}
-.to-towers li.on {background:linear-gradient(#2b1c55,#7142ca)}
-.to-towers li.on span,.to-towers li span {background:none;align-self:center}
-.to-towers u {flex:1;min-height:0;width:100%;overflow:hidden;display:grid;grid-template-columns:repeat(var(--cols),10px);grid-auto-rows:10px;justify-content:center;align-content:start;gap:5px;text-decoration:none}
-.to-towers s {border:1.5px solid #ffffff45;border-radius:2px;text-decoration:none}
-.to-towers li.on s {border-color:#bafffc;background:#bafffc;box-shadow:0 0 6px #bafffc}
-.to-towers li.on s:nth-child(3n+1) {border-color:#e3c8ff;background:#e3c8ff}
-/* 시설 카드는 살짝 기울임 */
-.to-cards {align-items:center;padding:4px 6px}
-.wrap.app main.tabbed .pane-me.t1 .to-card {height:92%;transform:rotate(-3deg)}
-.wrap.app main.tabbed .pane-me.t1 .to-card+.to-card {transform:rotate(3deg);height:84%}
 @media (orientation:landscape) and (max-height:380px) {
   .to-spot::after {bottom:-12px;width:8px;height:8px;margin-left:-4px}
   .wrap.app main.tabbed .pane-me.t1 .to-foot {right:6px;bottom:2px;gap:4px}
   .wrap.app main.tabbed .pane-me.t1 .to-foot .to-work {padding:0 10px;font-size:11.5px}
   .to-res {font-size:13px;gap:4px}
   .to-res small {font-size:12px}
-  .to-towers u {grid-template-columns:repeat(var(--cols),7px);grid-auto-rows:7px;gap:3px}
-}
-/* 낮은 화면의 회사 성장: 조건 4줄과 「월별 장부」까지 한 화면에. 승급 제안이 뜨면 상자 안에서 넘겨 봄 */
-@media (orientation:landscape) and (max-height:380px) {
-  .wrap.app main.tabbed .pane-me.t1 .to-cond {padding:7px 10px}
-  .wrap.app main.tabbed .pane-me.t1 .to-cond h3 {margin:0 0 2px;font-size:14px !important}
-  .to-cond .to-c {min-height:22px;font-size:12px}
-  .to-cond .to-c em {font-size:11px}
-  .to-cond .to-bar {height:5px}
-  .wrap.app main.tabbed .pane-me.t1 .to-cond p {margin:3px 0;font-size:11px;line-height:1.3}
-  .wrap.app main.tabbed .pane-me.t1 .to-cond>button {margin:2px 0 0}
 }

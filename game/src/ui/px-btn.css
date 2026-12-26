@@ -37,10 +37,9 @@
 .wrap.app .df.sun-night>.sun-todo>li>button:not(.more){background:var(--px-btn-hot)}
 .px-btn-no{background:var(--px-btn-no);color:#ffb3b3}
 /* TEAM 관계 · 나와 회사 */
-.wrap.app main.tabbed .pane-me.t1 :is(.to-cond>button,.to-offer button){border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#e6dcf7;font-size:15px;font-weight:var(--px-w-strong)}
+.wrap.app main.tabbed .pane-me.t1 .tc .px-btn{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#e6dcf7;font-size:15px;font-weight:var(--px-w-strong)}
 .wrap.app main.tabbed .pane-me.t1 .to-foot .to-work{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff;font-size:15px;font-weight:var(--px-w-strong)}
-.wrap.app main.tabbed .pane-me.t1 :is(.to-offer button.to-go,.to-buy button.to-go){border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:var(--px-w-strong)}
-.wrap.app main.tabbed .pane-me.t1 :is(.to-offer button.to-go,.to-buy button.to-go):disabled{background:var(--px-btn-off);color:#a99cc6}
+.wrap.app main.tabbed .pane-me.t1 .tc .px-btn-main{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:var(--px-w-strong)}
 /* 중요 */
 .px-btn-main,
 .wrap.app .arc button.arc-go:not(.ghost),.wrap.app .arc button.arc-go.sun-go{background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}

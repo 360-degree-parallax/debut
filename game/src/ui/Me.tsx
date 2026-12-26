@@ -19,7 +19,7 @@ import { TeamRelMap, TeamPair, TeamMgr, TeamCo } from './TeamRel';
 import { RoadWall } from './RoadWall';
 import { ManagerSky, ManagerRoad } from './ManagerSky';
 import { ManagerCard } from './ManagerCard';
-import { Office, Growth, Facility, Dorm } from './TeamOffice';
+import { Office, Growth, Dorm } from './TeamOffice';
 import { clearReturn, takeReturn } from './return-nav';
 import { COMPARE_START, TeamStar, type CompareView } from './TeamStar';
 import { TEAM, type TeamNav, type TeamPage, type TeamView, type TeamWant, rootView as root, stackFor } from './team-view';
@@ -101,7 +101,6 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
       case 'company:stars': return <ManagerRoad key={id} s={s} id={id} nav={nav} goHome={goHome}/>;
       case 'company:career': return <ManagerCard s={s} run={run} nav={nav}/>;
       case 'company:growth': return <Growth s={s} run={run} openBank={openBank}/>;
-      case 'company:facility': return <Facility s={s} run={run}/>;
       case 'company:dorm': return <Dorm s={s} run={run}/>;
       default: return <Office s={s} nav={nav} openBank={openBank} week={planning?openOfficeWeek:undefined} note={()=>openNote()}/>;
     }

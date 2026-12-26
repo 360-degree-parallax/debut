@@ -138,7 +138,7 @@ export const cardArt = (id: string): string => (hasArt(`roster/pixel/vn-1221/${i
 
 // ── 화면 이동 ────────────────────────────────────
 export type TeamPage = 'members' | 'rel' | 'road' | 'company';
-export type TeamTo = 'members' | 'member' | 'rel' | 'road' | 'records' | 'manager' | 'company' | 'facility' | 'growth' | 'dorm' | 'pair';
+export type TeamTo = 'members' | 'member' | 'rel' | 'road' | 'records' | 'manager' | 'company' | 'growth' | 'dorm' | 'pair';
 /** 밖에서 TEAM의 한 화면을 여는 요청(n이 바뀔 때마다 새 요청) */
 export interface TeamWant { n: number; to: TeamTo; id?: string }
 export interface TeamView { page: TeamPage; k: string; id?: string }
@@ -154,7 +154,7 @@ export function stackFor(w: TeamWant): TeamView[] {
     case 'road': case 'records': return at('road'); // DEC-249 「기록」은 사진 벽에 합침
     case 'manager': return at('company', 'desk');
     case 'company': return at('company');
-    case 'facility': case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」
+    case 'growth': case 'dorm': return at('company', w.to); // DEC-239 회사 통장 「열기」. 시설도 「회사 성장」(DEC-375)
     default: return at('members');
   }
 }

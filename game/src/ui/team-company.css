@@ -1,0 +1,80 @@
+/* TEAM 「회사 성장」(DEC-375): 뒤에 흐린 사무실, 왼쪽 조건과 체급 길, 오른쪽 연습실 · 녹음 부스 사진. 상자 없음. 단추 모양은 px-btn.css. */
+.wrap.app main.tabbed .pane-me.t1[data-view=growth] {position:relative;isolation:isolate}
+.wrap.app main.tabbed .pane-me.t1[data-view=growth] .t1-frame {position:static}
+.wrap.app main.tabbed .pane-me.t1[data-view=growth]>.office-brand small {display:none}
+.wrap.app main.tabbed .pane-me.t1[data-view=growth]>.office-brand,
+.wrap.app main.tabbed .pane-me.t1.tm[data-view=growth]>.nb-tabs {position:relative;z-index:6;text-shadow:0 1px 8px #000}
+.wrap.app main.tabbed .pane-me.t1[data-view=growth]>.office-brand {pointer-events:none}
+.wrap.app main.tabbed .pane-me.t1[data-view=growth]>.office-brand button {pointer-events:auto}
+
+.tc {position:absolute;inset:0;z-index:1;overflow:hidden;container-type:size;background:radial-gradient(80% 90% at 22% 45%,#2c1d5e,#150e2c 70%,#120c24);color:#fff;font-family:var(--px-ui-font);letter-spacing:var(--px-track);word-break:keep-all}
+.tc-office {position:absolute;left:0;top:0;width:66%;height:100%;background:50% 50%/cover;filter:blur(3px) brightness(.4);
+  mask-image:linear-gradient(90deg,#000 40%,#0000),linear-gradient(#000 50%,#0000 96%);mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,#0000),linear-gradient(#000 50%,#0000 96%);-webkit-mask-composite:source-in}
+.tc::after {content:'';position:absolute;left:0;right:0;top:0;height:84px;background:linear-gradient(#120c24d8,#120c2400);pointer-events:none;z-index:1}
+
+.tc-left {position:absolute;z-index:2;left:max(32px,env(safe-area-inset-left));width:calc(53% - 40px);top:clamp(52px,15cqh,120px);bottom:8px;display:flex;flex-direction:column;gap:clamp(6px,3cqh,24px);text-shadow:0 1px 8px #000a}
+.tc-head {display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.tc-head>div {min-width:0}
+.tc-head p {margin:0;color:#cdbfe8;font:500 14.5px/1.4 var(--px-ui-font)}
+.tc-head p small {margin-left:12px;font-size:13px;color:#bdb0da}
+.tc .tc-head h2 {margin:0;color:#fff;font:600 31px/1.2 var(--px-ui-font);letter-spacing:var(--px-track)}
+.wrap.app main.tabbed .pane-me.t1 .tc button {flex:none;width:auto;min-width:44px;min-height:44px;margin:0;padding:0 14px;font-family:var(--px-ui-font);white-space:nowrap}
+.wrap.app main.tabbed .pane-me.t1 .tc .tc-head button {padding:0 4px;font-size:13.5px}
+.tc-offer {display:flex;flex-wrap:wrap;gap:4px 14px}
+.tc-conds {display:flex;flex-direction:column;gap:clamp(8px,3.4cqh,22px);margin:0;padding:0;list-style:none}
+.tc-conds li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px;font:500 16px/1.35 var(--px-ui-font)}
+.tc-conds em {font-style:normal;font-size:15px;color:#cdbfe8}
+.tc-conds b {color:#fff;font-weight:600;font-size:18px}
+.tc-conds i {grid-column:1/-1;display:block;height:4px;margin-top:7px;border-radius:2px;background:#ffffff22;overflow:hidden}
+.tc-conds u {display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#7b4bea,#d9c8ff);text-decoration:none}
+.tc-ladder {position:relative;display:flex;justify-content:space-between;margin:auto 0 0;padding:0;list-style:none}
+.tc-ladder::before {content:'';position:absolute;left:20px;right:20px;top:5px;height:2px;background:#ffffff26}
+.tc-ladder li {position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:40px;color:#a99bc7;font:500 15px/1.3 var(--px-ui-font);white-space:nowrap}
+.tc-ladder li::before {content:'';width:11px;height:11px;border-radius:50%;background:#4a3b7c}
+.tc-ladder li.past::before {background:#c9bce8}
+.tc-ladder li.on {color:#fff;font-weight:600}
+.tc-ladder li.on::before {background:#fff;box-shadow:0 0 14px #b694ff}
+.tc-ladder li.next {color:#fff}
+.tc-ladder li.next::before {background:#9d78e8;box-shadow:0 0 8px #8f57e8}
+
+.tc-right {position:absolute;z-index:2;right:0;top:0;bottom:0;width:47%;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.tc-fac {position:relative;min-height:0}
+.tc-photo {position:absolute;inset:0;background:50% 58%/cover;filter:brightness(.62);
+  mask-image:linear-gradient(90deg,#0000,#000 45%),linear-gradient(#000 70%,#0000);mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(90deg,#0000,#000 45%),linear-gradient(#000 70%,#0000);-webkit-mask-composite:source-in}
+.tc-fac+.tc-fac .tc-photo {top:-12%;background-position:50% 55%;
+  mask-image:linear-gradient(90deg,#0000,#000 45%),linear-gradient(#0000,#000 26%,#000 80%,#0000);
+  -webkit-mask-image:linear-gradient(90deg,#0000,#000 45%),linear-gradient(#0000,#000 26%,#000 80%,#0000)}
+.tc-body {position:relative;z-index:2;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 max(32px,env(safe-area-inset-right)) 4px 9%;text-shadow:0 1px 8px #000,0 0 3px #000a}
+.tc-fac:first-child .tc-body {padding-top:44px}
+.tc .tc-info h3 {margin:0 0 4px;color:#fff;font:600 20px/1.3 var(--px-ui-font);letter-spacing:var(--px-track)}
+.tc-info p {margin:0;color:#e6dcf7;font:500 14.5px/1.55 var(--px-ui-font)}
+.tc-info p+p {color:#cdbfe8}
+.tc-body>:not(.tc-info) {align-self:flex-end}
+.tc-lack,.tc-done {display:flex;align-items:center;min-height:44px;font:600 15px var(--px-ui-font);color:#d5c9ea}
+.tc-lack {min-height:0;padding-bottom:5px;margin:8px 0;border-bottom:1px solid #8570c4}
+.tc-done {color:#d9c8ff}
+.tc-ask {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 10px}
+.tc-ask span {font:500 14px var(--px-ui-font);color:#e6dcf7}
+.tc-ask b {color:#fff;font-weight:600;font-size:16px}
+
+/* 낮은 화면(844×390 · 720×406) */
+@media (orientation:landscape) and (max-height:420px) {
+  .tc-left {left:max(22px,env(safe-area-inset-left));width:calc(53% - 28px);top:52px;bottom:6px;gap:clamp(4px,2.4cqh,12px)}
+  .tc .tc-head h2 {font-size:24px}
+  .tc-head p {font-size:13px}
+  .tc-head p small {margin-left:8px;font-size:12px}
+  .tc-conds {gap:clamp(5px,2.4cqh,12px)}
+  .tc-conds li {font-size:13.5px}
+  .tc-conds em {font-size:13px}
+  .tc-conds b {font-size:15px}
+  .tc-conds i {margin-top:4px}
+  .tc-ladder li {font-size:13px;gap:3px}
+  .tc .tc-info h3 {font-size:17px;margin:0}
+  .tc-info p {font-size:13px;line-height:1.45}
+  .tc-body {gap:0;padding-right:max(20px,env(safe-area-inset-right));padding-bottom:0}
+  .tc-fac:first-child .tc-body {padding-top:46px}
+  .tc-lack {margin:4px 0;font-size:14px}
+  .wrap.app main.tabbed .pane-me.t1 .tc .tc-offer button {font-size:14px}
+}

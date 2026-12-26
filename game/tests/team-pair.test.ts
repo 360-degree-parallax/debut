@@ -1,4 +1,5 @@
 // TEAM 「두 사람 상세」(DEC-369): 발견한 말 · 그림 좌우 · 아무 일 없는 짝 · 다시 보기 · 들어가는 길
+// @ts-ignore Node 쪽 모듈(타입 없음)
 import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { act, newStoryGame } from '../src/game';

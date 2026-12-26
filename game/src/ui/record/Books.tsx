@@ -113,7 +113,6 @@ export function Books({s,month,open,invest,close}:{s:GameState;month:number|null
           {ops.loan&&line(M.loan,fill(M.loanLeft,{target:manWon(ops.loan.perMonth),n:ops.loan.left}))}
           {cuts.length>0&&line(M.cuts,cuts.map(c=>c.label).join(' · '))}
           <div class="bk-go">
-            <button type="button" class="bk-btn" data-books-facility onClick={()=>open('booth')}>{M.toFacility}</button>
             <button type="button" class="bk-btn" data-books-growth onClick={()=>open('company')}>{M.toGrowth}</button>
             {supportOpen(s,R)&&<button type="button" class="bk-btn" data-books-lesson onClick={()=>open('lesson')}>{M.toLesson}</button>}
             {canInvite(s)&&<button type="button" class="bk-btn" data-books-invest onClick={invest}>{M.invest} <em>{short(R.company.finance.invest.amount)}</em></button>}
