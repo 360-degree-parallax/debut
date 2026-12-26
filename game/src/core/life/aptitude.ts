@@ -1,7 +1,10 @@
 import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
 const style:Record<string,string>={T01:'개인',T02:'단체',T03:'현장',T20:'개인'}
 export function fit(s:State,id:string,task:string,field=false){
- if(!s.teamOps?.numbers['observe'+id]||!style[id])return 1
+ if(!style[id])return 1
+ const cast=s.teamOps?.text.center?.split(',')
+ if(field&&cast?.length)return cast.includes(id)?1.08:0.98
+ if(!s.teamOps?.numbers['observe'+id])return 1
  const kind=task==='train_solo'?'개인':task==='practice_group'||task==='train_joint'?'단체':field?'현장':''
  return kind===style[id]?1.08:1
 }
