@@ -16,17 +16,13 @@ export function syncContacts(s:GameState){
   const ch=s.chat;
   if(!ch)return;
   const call=ch.call;
-  if(!freeLink(s)){
-    if(call?.waitingForLink){
-      delete call.waitingForLink;
-      call.at=s.day*1440+s.minute;
-      ch.callDay=s.day;
-    }
-    return;
-  }
+  const free=freeLink(s);
+  // 유료 구간에도 시리즈 전화는 답할 LINK를 기다린다. 기존 POST와 LINK 순서는 유지.
+  if(!free&&!call?.waitingForLink&&!(call?.status==='ring'&&call.script.startsWith('lk:phone')))return;
   const start=s.day*1440,now=start+s.minute,night=s.phase==='night';
   const old=ch.delivery;
-  const q=ch.delivery=old?.day===s.day?old:{day:s.day,active:'',wait:[] as string[],last:-1440,slots:{} as Record<string,number>};
+  const q=free&&old?.day===s.day?old:{day:s.day,active:'',wait:[] as string[],last:-1440,slots:{} as Record<string,number>};
+  if(free)ch.delivery=q;
   const previous=new Set(q.wait);
   const list:Ticket[]=[];
   const eve=s.studio?.eve;
@@ -50,6 +46,7 @@ export function syncContacts(s:GameState){
       ch.callDay=s.day;
     }
   }
+  if(!free)return;
   for(const row of rawPostRows(s,RULES)){
     if(row.state!=='need')continue;
     list.push({id:'post:'+row.id,at:row.kind==='casting'?now:row.at,due:Math.floor((row.deadline??now)/1440),fixed:row.kind!=='offer'});

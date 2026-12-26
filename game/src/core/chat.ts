@@ -1148,12 +1148,12 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     ch.call={id:'call'+st.day+':T20',member:'T20',script:'studio_frame',at,status:'ring',urgent:false,thread:null};
     return [];
   }
-  if(when==='night'&&freeLink(st)&&!opts.some(o=>o.urgent||o.def.id==='call_fan_worry')){
+  if(when==='night'&&st.firstWeek08?.free&&st.day<108*7&&!opts.some(o=>o.urgent||o.def.id==='call_fan_worry')){
     // 첫 이틀은 승재 고정 통화를 위해 비워 둔다.
-    if(st.day<2||rng.next()>=K.p)return null;
+    if(st.day<2)return null;
     const blocked=new Set((ch.callbacks??[]).filter(x=>redialOpen(st,x,R)).map(x=>x.member));
-    drawFirstCall(st,R,rng,blocked);
-    return [];
+    if(drawFirstCall(st,R,rng,blocked))return [];
+    if(freeLink(st))return null;
   }
   if (!opts.length || (!opts.some((o) => o.urgent) && rng.next() >= K.p)) return null;
   const o = pickW(rng, opts.some(x=>x.urgent)?opts.filter(x=>x.urgent):opts, (x) => x.w);
