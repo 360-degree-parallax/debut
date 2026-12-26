@@ -1,3 +1,4 @@
+import {response} from '../src/core/life/partners'
 import {copyOpen} from '../src/core/plan-compare'
 import {draft} from '../src/core/studio'
 import {fit} from '../src/core/life/aptitude'
@@ -41,4 +42,13 @@ it('이전 편성이 없어도 원본과 난수 보존',()=>{
  const s=start(),w=draft(s,R),before=serialize(s)
  expect(copyOpen(s,w,R)).toEqual({next:w,count:0})
  expect(serialize(s)).toBe(before)
+})
+
+it('경쟁과 갈등',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ expect(response(70,15)).toBe('경쟁')
+ expect(response(70,50)).toBe('중재')
+ const row=views(s,m.id,R).find(x=>x.title==='멤버 사이')!
+ expect(row.actions.length).toBe(3)
+ expect(chooseLife(s,m.id,row.actions[0]!.id,R)).toBe(true)
 })
