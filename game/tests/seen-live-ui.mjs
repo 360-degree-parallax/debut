@@ -43,10 +43,10 @@ try {
     const { draft } = await import('/src/core/studio.ts');
     const { liveParts, sceneSpot } = await import('/src/ui/practice-live.ts');
     const nightStory = (s) => { for (let i = 0; i < 40; i++) { const t = tutPick(s, R, 'night'); if (!t) break; if (t.choice && !t.choice.picked) act.tut.choose(s, t.id, t.choice.options[0].id); if (!act.tut.done(s, t.id)) break; } };
-    const day = (s) => {
+    const day = (s, calm = false) => {
       const list = dayCards(s, draft(s, R), R), e = confirmMorning(s, R, picksNow(s, draft(s, R), R, list));
       if (e) return e;
-      for (let i = 0; i < 10 && s.phase !== 'night'; i++) { quiet(s); act.week.run(s, () => true, { morning: true }); }
+      for (let i = 0; i < 10 && s.phase !== 'night'; i++) { quiet(s); act.week.run(s, () => true, { morning: true }); if (calm && s.phase !== 'night' && s.incidents.some((i) => i.status === 'open')) return '낮에 사건이 끼어 라이브가 멈추는 날'; }
       return s.phase === 'night' ? '' : '밤이 안 옴';
     };
     const morning = (seed, act_) => {
@@ -69,13 +69,13 @@ try {
     };
     // 실제 카드를 골라 하루를 끝까지 돌려 보고, 라이브 안에서 장면이 열리는 아침만 사람마다 하나씩
     const out = {};
-    for (let seed = 1; seed <= 6 && Object.keys(out).length < 4; seed++) for (const id of ['duo', 'joint']) {
+    for (let seed = 1; seed <= 60 && Object.keys(out).length < 4; seed++) for (const id of ['duo', 'joint']) {
       const base = morning(seed, id);
       for (const { half, cards } of dayCards(base, base.studio, R)) for (const c of cards) {
         const x = structuredClone(base);
         if (setPick(x, R, half, c.id)) continue;
         const save = serialize(x), run = structuredClone(x);
-        if (day(run)) continue;
+        if (day(run, true)) continue;
         const n = pendingSeen(run);
         if (n && !out[n.member] && pendingLife(run)?.kind === 'seen' && sceneSpot(liveParts(run), n) >= 0) out[n.member] = { save, pick: c.name };
       }
@@ -162,7 +162,10 @@ try {
     await page.close();
   }, async () => {
     const { page } = await open(saves[ask].save, w, h);
-    await start(page); await page.locator('.plive[data-seen-live]').waitFor({ timeout: 40000 });
+    await start(page);
+    // 오후 장면이면 점심에서 한 번 눌러야 오후로 넘어감(DEC-403). 나머지는 저절로
+    for (let i = 0; i < 160 && !await page.locator('.plive[data-seen-live]').count(); i++) { if (await page.locator('.plive.at-noon').count()) await page.locator('.plive-cam').click({ position: { x: 40, y: 150 } }); await page.waitForTimeout(250); }
+    await page.locator('.plive[data-seen-live]').waitFor({ timeout: 1000 });
     await page.locator('[data-seen-pick]').first().waitFor({ timeout: 40000 }); await page.close();
   }].map((f) => f()));
   console.log('라이브 안의 직접 본 장면 확인 끝');

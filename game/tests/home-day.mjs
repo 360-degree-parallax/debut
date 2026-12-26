@@ -112,6 +112,12 @@ try {
         await p.waitForTimeout(500);
         await at('[data-way="greet"]').click();
       }
+      // 오전 방송이 실패하면 결과 화면이 먼저 뜸: 「다음 일정」으로 넘김
+      for (let i = 0; i < 50 && !(await at('[data-arc="run"]').first().isVisible().catch(() => false)); i++) {
+        const next = game().getByRole('button', { name: /다음 일정/ }).first();
+        if (await next.isVisible().catch(() => false)) await next.click().catch(() => {});
+        await p.waitForTimeout(200);
+      }
       await ready('[data-arc="run"]');
       await check('진행');
       const before = await saved();
@@ -128,6 +134,12 @@ try {
       }
       await ready('[data-arc="night"]');
       await game().addStyleTag({ content: '.devdock{display:none!important}' });
+      // 밤에 뜬 음악방송(무대 → 엔딩 고르기 → 결과)은 끝까지 본 뒤에 퇴근할 수 있음
+      for (let i = 0, quiet = 0; i < 80 && quiet < 5; i++) {
+        const box = game().locator('.sd[role=dialog]').last();
+        if (await box.isVisible().catch(() => false)) { quiet = 0; await box.locator('button:not([disabled])').last().click({ timeout: 2000 }).catch(() => {}); } else quiet++;
+        await p.waitForTimeout(250);
+      }
       assert.equal((await at('.df-foot .arc-go').innerText()).trim(), '퇴근');
       await check('밤');
       assert.deepEqual(errors, []);

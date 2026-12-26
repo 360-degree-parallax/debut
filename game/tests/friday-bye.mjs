@@ -106,7 +106,7 @@ try {
       }
       // 가운데에 뜨는 장면(데뷔곡 회의 등)은 보이는 것을 눌러 넘김
       if(await p.locator('.modal').count()){
-        const d=await p.evaluate(()=>{const m=[...document.querySelectorAll('.modal')].at(-1);const all=[...m.querySelectorAll('button:not([disabled])')].filter(b=>b.offsetParent&&!/장면 기록|대본|닫기 전/.test(b.textContent));
+        const d=await p.evaluate(()=>{const m=[...document.querySelectorAll('.modal')].at(-1);const all=[...m.querySelectorAll('button:not([disabled])')].filter(b=>b.offsetParent&&!b.closest('.sl-bar')&&!/장면 기록|대본|닫기 전/.test(b.textContent));
           const pick=all.find(b=>b.hasAttribute("data-confirm"))||all.find(b=>b.classList.contains("m-go"))||all.find(b=>/계속|다음|확인|마치|끝내|닫기|정하|이대로|도장/.test(b.textContent))||all[0];if(pick){pick.click();return pick.textContent}return all.length});
         if(process.env.TRACE)console.log(i,'modal',d);
         await p.waitForTimeout(500);continue;
