@@ -3,7 +3,7 @@ import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
 import {draft} from '../src/core/studio';
-import {assignBlock} from '../src/core/week-blocks';
+import {actOf,assignBlock} from '../src/core/week-blocks';
 import {confirmWeek} from '../src/core/week-plan';
 import {needsChoice} from '../src/core/week-auto';
 import {serialize,deserialize} from '../src/core/save';
@@ -11,7 +11,9 @@ import {tutPick} from '../src/core/tutscene';
 import {pairKey} from '../src/core/model';
 import {syncOf} from '../src/core/duo-practice';
 import {eveNight} from '../src/core/evening';
-import {cardVisits,dayCards,defaultPicks,gainsOn,gainsThisWeek,settleVisit} from '../src/core/morning-card';
+import {cardVisits,dayCards,defaultPicks,gainsOn,gainsThisWeek,settleVisit,togetherLook,type HalfCards} from '../src/core/morning-card';
+import {swapToday} from '../src/core/today-swap';
+import {liveParts} from '../src/ui/practice-live';
 import {confirmMorning,morningOpen,picksNow,setPick,visitsOn,type Visit} from '../src/core/morning-detail';
 import {recentSupport} from '../src/core/budget';
 import {recordWeekGoal} from '../src/core/week-result';
@@ -55,6 +57,39 @@ describe('아침 포토카드',()=>{
       }
       expect(new Set(list.flatMap(h=>h.cards.flatMap(c=>c.who))).size,id).toBe(4);
     }
+  });
+  it('넷이 함께하는 날(DEC-407)도 오전 · 오후마다 두 사람 카드를 고르고, 다녀온 짝의 호흡이 오른다',()=>{
+    for(const id of ['letter','camera','fanlive','dinner','trip']){
+      const s=week(70,['practice']);s.company.balance=9_000_000;
+      expect(swapToday(s,R,id),id).toBe('');
+      const [am,pm]=cards(s) as [HalfCards,HalfCards];
+      for(const h of [am,pm]){
+        expect([h.kind,h.name],id).toEqual(['pick',actOf(id)!.name]);
+        expect(h.cards).toHaveLength(3);
+        for(const c of h.cards){expect(c.rel).toBe('sync');expect(togetherLook(c.name),c.name).toBeTruthy()}
+      }
+      const names=[...am.cards,...pm.cards].map(c=>c.name);
+      expect(new Set(names).size,id).toBe(6);
+      expect(new Set(am.cards.flatMap(c=>c.who)).size).toBe(4);
+      const pick=am.cards[1]!,[a,b]=pick.who as [string,string],was=syncOf(s,R,a,b);
+      expect(confirmMorning(s,R,{am:pick.id,pm:pm.cards.find(c=>c.id!==pick.id)!.id})).toBe('');
+      toNight(s);
+      expect(visitsOn(s,70).map(v=>[v.half,v.source,v.done]),id).toEqual([['am','chosen',true],['pm','chosen',true]]);
+      if(pick.gain)expect(syncOf(s,R,a,b),id).toBe(was+R.morningCard.sync);
+      const live=liveParts(s);
+      expect(live.map(p=>p.half),id).toEqual(['am','pm']);
+      expect(live[0]!.title).toBe(pick.name);expect(live[0]!.people).toEqual(pick.who);
+      expect(live.every(p=>p.before.some(x=>x.src)&&p.notes.length>0),id).toBe(true);
+    }
+  });
+  it('자체 콘텐츠는 듀엣 영상이 열려 있어도 제 이름으로 나온다',()=>{
+    const s=week(70,['letter']);for(const x of Object.values(s.duoSync??={}))x.n=R.duoPractice.max;
+    s.duoSync['T01|T02']={n:R.duoPractice.max,day:-1};
+    expect(cards(s).map(h=>h.name)).toEqual(['자체 콘텐츠','자체 콘텐츠']);
+  });
+  it('쉬는 날도 오전 · 오후가 따로 있고 매니저는 가지 않는다',()=>{
+    const s=week(70,['dorm']),list=cards(s);
+    expect(list.map(h=>[h.half,h.kind])).toEqual([['am','none'],['pm','none']]);
   });
   it('한 화면 안에서 같은 연습 이름은 두 번 나오지 않는다',()=>{
     for(let day=70;day<98;day+=7)for(const id of ['practice','joint']){

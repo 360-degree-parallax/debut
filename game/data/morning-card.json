@@ -1,52 +1,456 @@
 {
   "_about": "아침 포토카드(DEC-338). 방법 이름은 「주간 목표·오전·오후 세부 편성 기획서 v4」의 것 그대로. rel = 찾아가면 오르는 것: rapport(신뢰도, 봐 달라는 연습) · chemi(호감도, 같이 해 달라는 연습). 말풍선은 이미 확인받은 원고(member-practice · pair-practice)에서 한 문장만. 규칙은 src/core/morning-card.ts, 값은 rules morningCard.",
-  "ui": { "am": "오전", "pm": "오후", "manager": "매니저", "sync": "호흡", "week": "이번 주에 오르는 것", "four": "넷이", "edit": "{이름} 바꾸기" },
+  "ui": {
+    "am": "오전",
+    "pm": "오후",
+    "manager": "매니저",
+    "sync": "호흡",
+    "week": "이번 주에 오르는 것",
+    "four": "넷이",
+    "edit": "{이름} 바꾸기"
+  },
   "solo": {
     "vocal": [
-      { "name": "음정 잡기", "rel": "rapport" }, { "name": "화음 쌓기", "rel": "chemi" }, { "name": "호흡 늘리기", "rel": "rapport" },
-      { "name": "첫 소절 반복", "rel": "chemi" }, { "name": "고음 안정화", "rel": "rapport" }, { "name": "움직이며 부르기", "rel": "chemi" },
-      { "name": "발음 교정", "rel": "rapport" }, { "name": "감정 표현", "rel": "chemi" }, { "name": "저음 살리기", "rel": "rapport" },
-      { "name": "마이크 사용", "rel": "chemi" }, { "name": "자기 음색 찾기", "rel": "rapport" }
+      {
+        "name": "음정 잡기",
+        "rel": "rapport"
+      },
+      {
+        "name": "화음 쌓기",
+        "rel": "chemi"
+      },
+      {
+        "name": "호흡 늘리기",
+        "rel": "rapport"
+      },
+      {
+        "name": "첫 소절 반복",
+        "rel": "chemi"
+      },
+      {
+        "name": "고음 안정화",
+        "rel": "rapport"
+      },
+      {
+        "name": "움직이며 부르기",
+        "rel": "chemi"
+      },
+      {
+        "name": "발음 교정",
+        "rel": "rapport"
+      },
+      {
+        "name": "감정 표현",
+        "rel": "chemi"
+      },
+      {
+        "name": "저음 살리기",
+        "rel": "rapport"
+      },
+      {
+        "name": "마이크 사용",
+        "rel": "chemi"
+      },
+      {
+        "name": "자기 음색 찾기",
+        "rel": "rapport"
+      }
     ],
     "dance": [
-      { "name": "기본기", "rel": "rapport" }, { "name": "거울 없이 추기", "rel": "chemi" }, { "name": "동작 정리", "rel": "rapport" },
-      { "name": "박자 맞추기", "rel": "chemi" }, { "name": "힘 조절", "rel": "rapport" }, { "name": "프리스타일", "rel": "chemi" },
-      { "name": "상체 표현", "rel": "rapport" }, { "name": "후렴 반복", "rel": "chemi" }, { "name": "턴과 방향 전환", "rel": "rapport" },
-      { "name": "동작 크게 쓰기", "rel": "chemi" }, { "name": "실수 후 복귀", "rel": "rapport" }
+      {
+        "name": "기본기",
+        "rel": "rapport"
+      },
+      {
+        "name": "거울 없이 추기",
+        "rel": "chemi"
+      },
+      {
+        "name": "동작 정리",
+        "rel": "rapport"
+      },
+      {
+        "name": "박자 맞추기",
+        "rel": "chemi"
+      },
+      {
+        "name": "힘 조절",
+        "rel": "rapport"
+      },
+      {
+        "name": "프리스타일",
+        "rel": "chemi"
+      },
+      {
+        "name": "상체 표현",
+        "rel": "rapport"
+      },
+      {
+        "name": "후렴 반복",
+        "rel": "chemi"
+      },
+      {
+        "name": "턴과 방향 전환",
+        "rel": "rapport"
+      },
+      {
+        "name": "동작 크게 쓰기",
+        "rel": "chemi"
+      },
+      {
+        "name": "실수 후 복귀",
+        "rel": "rapport"
+      }
     ],
     "rap": [
-      { "name": "딕션 교정", "rel": "rapport" }, { "name": "박자 타기", "rel": "chemi" }, { "name": "호흡 배분", "rel": "rapport" },
-      { "name": "즉흥 랩", "rel": "chemi" }, { "name": "톤 찾기", "rel": "rapport" }, { "name": "무대 제스처", "rel": "chemi" },
-      { "name": "강약 조절", "rel": "rapport" }, { "name": "플로우 바꾸기", "rel": "chemi" }, { "name": "가사 직접 쓰기", "rel": "rapport" }
+      {
+        "name": "딕션 교정",
+        "rel": "rapport"
+      },
+      {
+        "name": "박자 타기",
+        "rel": "chemi"
+      },
+      {
+        "name": "호흡 배분",
+        "rel": "rapport"
+      },
+      {
+        "name": "즉흥 랩",
+        "rel": "chemi"
+      },
+      {
+        "name": "톤 찾기",
+        "rel": "rapport"
+      },
+      {
+        "name": "무대 제스처",
+        "rel": "chemi"
+      },
+      {
+        "name": "강약 조절",
+        "rel": "rapport"
+      },
+      {
+        "name": "플로우 바꾸기",
+        "rel": "chemi"
+      },
+      {
+        "name": "가사 직접 쓰기",
+        "rel": "rapport"
+      }
     ],
     "charm": [
-      { "name": "어울리는 표정 찾기", "rel": "rapport" }, { "name": "자연스럽게 웃기", "rel": "chemi" }, { "name": "강한 시선", "rel": "rapport" },
-      { "name": "새로운 이미지", "rel": "chemi" }, { "name": "감정 전환", "rel": "rapport" }, { "name": "엔딩", "rel": "chemi" },
-      { "name": "무표정 유지", "rel": "rapport" }
+      {
+        "name": "어울리는 표정 찾기",
+        "rel": "rapport"
+      },
+      {
+        "name": "자연스럽게 웃기",
+        "rel": "chemi"
+      },
+      {
+        "name": "강한 시선",
+        "rel": "rapport"
+      },
+      {
+        "name": "새로운 이미지",
+        "rel": "chemi"
+      },
+      {
+        "name": "감정 전환",
+        "rel": "rapport"
+      },
+      {
+        "name": "엔딩",
+        "rel": "chemi"
+      },
+      {
+        "name": "무표정 유지",
+        "rel": "rapport"
+      }
     ]
   },
   "pair": {
-    "vocal": ["화음 맞추기", "주고받는 파트", "서로 파트 바꾸기", "둘이 라이브"],
-    "dance": ["페어 안무", "발 위치 맞추기", "시선 처리", "서로 촬영하기"],
-    "rap": ["주고받는 파트", "서로 가르치기", "같은 파트 경쟁"],
-    "charm": ["시선 주고받기", "인터뷰 연습", "서로 촬영하기"]
+    "vocal": [
+      "화음 맞추기",
+      "주고받는 파트",
+      "서로 파트 바꾸기",
+      "둘이 라이브"
+    ],
+    "dance": [
+      "페어 안무",
+      "발 위치 맞추기",
+      "시선 처리",
+      "서로 촬영하기"
+    ],
+    "rap": [
+      "주고받는 파트",
+      "서로 가르치기",
+      "같은 파트 경쟁"
+    ],
+    "charm": [
+      "시선 주고받기",
+      "인터뷰 연습",
+      "서로 촬영하기"
+    ]
   },
   "team": {
-    "all": ["대형 맞추기", "박자 통일", "이동 순서", "후렴 통일", "각자 다른 동작", "파트 바꾸기", "실수 후 계속하기", "거울 없이 진행"],
-    "rehearsal": ["화음 맞추기", "주고받는 파트", "후렴 통일", "실수 후 계속하기", "둘이 라이브"]
+    "all": [
+      "대형 맞추기",
+      "박자 통일",
+      "이동 순서",
+      "후렴 통일",
+      "각자 다른 동작",
+      "파트 바꾸기",
+      "실수 후 계속하기",
+      "거울 없이 진행"
+    ],
+    "rehearsal": [
+      "화음 맞추기",
+      "주고받는 파트",
+      "후렴 통일",
+      "실수 후 계속하기",
+      "둘이 라이브"
+    ]
   },
   "say": {
-    "T01": { "focus": "dance", "name": "동작 정리", "rel": "rapport", "text": "틀린 데 말고 그 앞부터요." },
-    "T02": { "focus": "vocal", "name": "호흡 늘리기", "rel": "rapport", "text": "자꾸 중간에 넘겨서요." },
-    "T03": { "focus": "dance", "name": "거울 없이 추기", "rel": "chemi", "text": "저 돌 때 맨날 거울 보거든요." },
-    "T20": { "focus": "vocal", "name": "첫 소절 반복", "rel": "chemi", "text": "누가 세 주면 맞는데 혼자 하면 빨라요." }
+    "T01": {
+      "focus": "dance",
+      "name": "동작 정리",
+      "rel": "rapport",
+      "text": "틀린 데 말고 그 앞부터요."
+    },
+    "T02": {
+      "focus": "vocal",
+      "name": "호흡 늘리기",
+      "rel": "rapport",
+      "text": "자꾸 중간에 넘겨서요."
+    },
+    "T03": {
+      "focus": "dance",
+      "name": "거울 없이 추기",
+      "rel": "chemi",
+      "text": "저 돌 때 맨날 거울 보거든요."
+    },
+    "T20": {
+      "focus": "vocal",
+      "name": "첫 소절 반복",
+      "rel": "chemi",
+      "text": "누가 세 주면 맞는데 혼자 하면 빨라요."
+    }
   },
   "sayPair": {
-    "T01|T02": { "focus": "dance", "name": "이동 순서", "who": "T01", "text": "형, 왜 거기서 반 발 빼세요?" },
-    "T01|T03": { "focus": "dance", "name": "시선 처리", "who": "T03", "text": "형, 정면이 어디예요?" },
-    "T01|T20": { "focus": "dance", "name": "발 위치 맞추기", "who": "T20", "text": "형, 처음부터 가면 안 돼요?" },
-    "T02|T03": { "focus": "vocal", "name": "주고받는 파트", "who": "T02", "text": "도하야, 나 어디서 쉬어?" },
-    "T02|T20": { "focus": "vocal", "name": "서로 파트 바꾸기", "who": "T20", "text": "형, 여기 저한테 주시는 거예요?" },
-    "T03|T20": { "focus": "dance", "name": "페어 안무", "who": "T03", "text": "준희야, 나 따라 웃지 말고." }
+    "T01|T02": {
+      "focus": "dance",
+      "name": "이동 순서",
+      "who": "T01",
+      "text": "형, 왜 거기서 반 발 빼세요?"
+    },
+    "T01|T03": {
+      "focus": "dance",
+      "name": "시선 처리",
+      "who": "T03",
+      "text": "형, 정면이 어디예요?"
+    },
+    "T01|T20": {
+      "focus": "dance",
+      "name": "발 위치 맞추기",
+      "who": "T20",
+      "text": "형, 처음부터 가면 안 돼요?"
+    },
+    "T02|T03": {
+      "focus": "vocal",
+      "name": "주고받는 파트",
+      "who": "T02",
+      "text": "도하야, 나 어디서 쉬어?"
+    },
+    "T02|T20": {
+      "focus": "vocal",
+      "name": "서로 파트 바꾸기",
+      "who": "T20",
+      "text": "형, 여기 저한테 주시는 거예요?"
+    },
+    "T03|T20": {
+      "focus": "dance",
+      "name": "페어 안무",
+      "who": "T03",
+      "text": "준희야, 나 따라 웃지 말고."
+    }
+  },
+  "together": {
+    "_about": "넷이 함께하는 날(DEC-407): 오전은 준비, 오후는 본 일. 고른 카드의 두 사람 곁에 있고 호흡이 오른다(연습 날과 같은 규칙). look = 진행 화면에 쓰는 그 사람의 연습 그림 종류. 새 그림이 오면 바꿈",
+    "letter": {
+      "am": [
+        {
+          "name": "대본 맞춰 보기",
+          "look": "charm"
+        },
+        {
+          "name": "게임 규칙 정하기",
+          "look": "charm"
+        },
+        {
+          "name": "카메라 자리 잡기",
+          "look": "charm"
+        }
+      ],
+      "pm": [
+        {
+          "name": "오프닝 찍기",
+          "look": "charm"
+        },
+        {
+          "name": "둘이 게임하기",
+          "look": "dance"
+        },
+        {
+          "name": "엔딩 인사 찍기",
+          "look": "charm"
+        }
+      ]
+    },
+    "camera": {
+      "am": [
+        {
+          "name": "챌린지 안무 익히기",
+          "look": "dance"
+        },
+        {
+          "name": "첫 3초 정하기",
+          "look": "charm"
+        },
+        {
+          "name": "노래 고르기",
+          "look": "vocal"
+        }
+      ],
+      "pm": [
+        {
+          "name": "둘이 챌린지 찍기",
+          "look": "dance"
+        },
+        {
+          "name": "한 번에 끝까지 찍기",
+          "look": "dance"
+        },
+        {
+          "name": "표정 챌린지 찍기",
+          "look": "charm"
+        }
+      ]
+    },
+    "fanlive": {
+      "am": [
+        {
+          "name": "질문 고르기",
+          "look": "charm"
+        },
+        {
+          "name": "부를 노래 맞추기",
+          "look": "vocal"
+        },
+        {
+          "name": "마이크 확인하기",
+          "look": "vocal"
+        }
+      ],
+      "pm": [
+        {
+          "name": "댓글 읽기",
+          "look": "charm"
+        },
+        {
+          "name": "한 소절 부르기",
+          "look": "vocal"
+        },
+        {
+          "name": "끝인사 하기",
+          "look": "charm"
+        }
+      ]
+    },
+    "duovideo": {
+      "am": [
+        {
+          "name": "파트 나누기",
+          "look": "vocal"
+        },
+        {
+          "name": "화면 자리 맞추기",
+          "look": "charm"
+        }
+      ],
+      "pm": [
+        {
+          "name": "후렴 찍기",
+          "look": "vocal"
+        },
+        {
+          "name": "마지막 장면 찍기",
+          "look": "charm"
+        }
+      ]
+    },
+    "dinner": {
+      "am": [
+        {
+          "name": "식당 고르기",
+          "look": "charm"
+        },
+        {
+          "name": "메뉴 정하기",
+          "look": "charm"
+        },
+        {
+          "name": "자리 정하기",
+          "look": "charm"
+        }
+      ],
+      "pm": [
+        {
+          "name": "고기 굽기",
+          "look": "charm"
+        },
+        {
+          "name": "근황 이야기",
+          "look": "charm"
+        },
+        {
+          "name": "한 곡씩 부르기",
+          "look": "vocal"
+        }
+      ]
+    },
+    "trip": {
+      "am": [
+        {
+          "name": "간식 고르기",
+          "look": "charm"
+        },
+        {
+          "name": "사진 찍기",
+          "look": "charm"
+        },
+        {
+          "name": "차에서 노래 듣기",
+          "look": "vocal"
+        }
+      ],
+      "pm": [
+        {
+          "name": "동네 걷기",
+          "look": "charm"
+        },
+        {
+          "name": "바람 쐬기",
+          "look": "charm"
+        },
+        {
+          "name": "오늘 이야기하기",
+          "look": "charm"
+        }
+      ]
+    }
   }
 }
