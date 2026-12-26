@@ -10,10 +10,10 @@ import {serialize} from '../src/core/save';
 import {tutPick} from '../src/core/tutscene';
 import {dayCards,methodNo} from '../src/core/morning-card';
 import {confirmMorning,setPick,visitsOn} from '../src/core/morning-detail';
-import {beats,cutSet,liveParts,PACE,practicePath,shotsOf,watched,type Cue} from '../src/ui/practice-live';
+import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,shotsOf,watched,type Cue} from '../src/ui/practice-live';
 import {points} from '../src/core/points';
 import {SCENE_FOCUS} from '../src/ui/scene-focus';
-import NOTES from '../data/practice-notes.json';
+import NOTES from '../data/practice-lines.json';
 import type {GameState} from '../src/core/model';
 
 const files=Object.keys(import.meta.glob('../public/art/practice/*.webp',{query:'?url'})).map(p=>p.replace('../public/',''));
@@ -91,20 +91,42 @@ describe('끝난 하루',()=>{
       for(const g of p.gains)expect(g.from+g.by).toBeLessThanOrEqual(points(100,R));
     }
   });
-  it('실패한 사람에게 잘됐다는 줄을, 성공한 사람에게 막힌 줄을 붙이지 않고 같은 줄을 두 번 쓰지 않는다',()=>{
+  it('지문과 발화를 2~4줄로 나누고 매니저가 방문한 방의 인물만 말한다',()=>{
+    for(const scripts of Object.values(NOTES))for(const lines of scripts){
+      expect(lines.length).toBeGreaterThanOrEqual(2);
+      expect(lines.length).toBeLessThanOrEqual(4);
+      for(const line of lines)expect(line).toMatch(/[.?!]$/);
+    }
     let good=0,bad=0;
-    const stuck=new Set([...Object.entries(NOTES).flatMap(([k,v])=>Array.isArray(v)&&k!=='special'?[v[0]!]:[]),...Object.entries(NOTES.special).filter(([k])=>k.endsWith(':0')).map(x=>x[1])]);
     for(const id of ['practice','duo','joint'])for(let seed=1;seed<=6;seed++){
       const s=day(id,seed);s.studio=draft(s,R);confirmMorning(s,R);
       for(const p of finish(s)){
         expect(new Set(p.notes.map(n=>n.text)).size).toBe(p.notes.length);
-        for(const n of p.notes){const g=p.result.find(r=>r.id===n.id)!.good;expect(stuck.has(n.text),n.text).toBe(!g);g?good++:bad++}
+        expect(p.notes.length).toBeGreaterThanOrEqual(2);
+        for(const n of p.notes)if(n.id)expect(p.people).toContain(n.id);
+        for(const r of p.result){
+          const end=p.after.find(b=>b.who===r.id);
+          if(end)expect(end.stage).toBe(r.good?'good':'bad');
+          r.good?good++:bad++;
+        }
+        expect(beats([p]).find(b=>b.done)!.at).toBeGreaterThanOrEqual(p.notes.reduce((a,n)=>a+lineMs(n.text),0));
       }
     }
     expect(good).toBeGreaterThan(0);expect(bad).toBeGreaterThan(0);
   });
-  it('쉬는 날과 이미 보여 준 결과는 나오지 않고, 읽기만 한다',()=>{
-    const rest=day('dorm');rest.studio=draft(rest,R);confirmMorning(rest,R);expect(finish(rest)).toEqual([]);
+  it('페어 대사는 순서에 무관하게 실제 화자에게, 없는 새벽 연락은 쓰지 않는다',()=>{
+    const s=day('duo'),ids=['T20','T01'];
+    const lines=liveLines(s,ids,ids,'발 위치 맞추기','train_joint','댄스','am');
+    expect(lines.map(n=>n.id)).toEqual(['T20','','T20','T01']);
+    expect(lines[1]!.text).toContain('표승재');
+    expect(liveLines(s,['T02'],['T02'],'집중 레슨','lesson_ext','보컬','am').some(n=>n.text.includes('새벽'))).toBe(false);
+    expect(liveLines(s,['T01'],['T01'],'대형 맞추기','train_team4','댄스','am').some(n=>n.text.includes('남도하'))).toBe(false);
+  });
+  it('숙소 휴식에는 연습 결과나 성장을 만들지 않고 이미 본 일정은 다시 재생하지 않는다',()=>{
+    const rest=day('dorm');rest.studio=draft(rest,R);confirmMorning(rest,R);
+    const idle=finish(rest).filter(p=>p.task==='rest_dorm');
+    expect(idle.length).toBeGreaterThan(0);
+    for(const p of idle){expect(p.gains).toEqual([]);expect(p.result).toEqual([]);expect(p.notes.length).toBeGreaterThanOrEqual(2)}
     const s=day('duo');s.studio=draft(s,R);confirmMorning(s,R);
     const parts=finish(s),was=serialize(s);
     expect(parts.length).toBeGreaterThan(0);
