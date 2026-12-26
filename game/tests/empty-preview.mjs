@@ -45,13 +45,13 @@ async function preview(p,kind){
 try{
   for(const size of [[568,320],[993,459]]){
     {const {p,ctx}=await open(false,size);await toSaved(p);const e=await preview(p,'saved');
-      // 관심 팬은 비어 있어도 갈 수 있고, 「모두」로 돌아오면 다시 미리 보기
+      // 팔로우 칸은 비어 있어도 갈 수 있고, 「모두」로 돌아오면 다시 미리 보기
       await e.locator('[data-empty-fans]').click();await p.locator('.pd-tabs').waitFor();
       await p.locator('.pd-tabs button',{hasText:'모두'}).click();await preview(p,'saved');
       await p.locator('[data-empty=saved] [data-empty-go]').click();
       await p.locator('.newspane .pu-layer').waitFor({state:'detached'});assert.match(await current(p),/PULSE/);
       // 책갈피 하나를 누르면 원래 화면
-      await p.locator('.pu-stream .pu-mark').first().click();await p.locator('[data-pulse-saved]').click();
+      await p.locator('.pa-home .pa-post[data-post] .pa-postbody').first().click();await p.locator('.pa-detail .pa-keep').click();await p.locator('.pa-detail .pa-back').click();await p.locator('[data-pulse-saved]').click();
       await p.locator('.pd-wall').waitFor();assert.equal(await p.locator('[data-empty]').count(),0);await ctx.close()}
     {const {p,ctx}=await open(false,size);await toRoad(p);await preview(p,'road');
       assert.equal(await p.locator('[data-team-works]').isVisible(),true,'컬렉션');

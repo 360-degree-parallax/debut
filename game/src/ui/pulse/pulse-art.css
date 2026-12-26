@@ -16,7 +16,6 @@
   background:var(--fl-scrim), var(--pu-art, none) center/cover var(--fl-night);
 
   & button { font-family:inherit; }
-  &:has(>.pu-layer) > :is(.pu-bar, .pu-body) { visibility:hidden; }
   /* 안쪽 화면: 첫 화면과 같은 바탕, 「‹ PULSE」 머리 */
   & .pu-layer { inset:0; top:0; border:0; z-index:6; background:var(--fl-scrim), var(--pu-art, none) center/cover var(--fl-night); }
   & .pu-layer .pu-screen, & .pu-layer .gp-layer:not([hidden]) { background:none; border:0; min-height:0; flex:1; display:flex; flex-direction:column; }
@@ -26,34 +25,7 @@
   & .pu-layer .pu-scroll { padding-inline:calc(var(--k) * 20); }
 
   /* 멤버 = 사진 벽 */
-  & .pu-wall { display:grid; grid-template-columns:max(236px, calc(var(--k) * 252)) minmax(0,1fr); grid-template-rows:minmax(0,1fr); column-gap:calc(var(--k) * 20); height:100%; min-height:0; padding:0 0 calc(var(--k) * 10); box-sizing:border-box; }
-  & .pu-who { display:flex; flex-direction:column; align-items:flex-start; min-height:0; overflow:auto; scrollbar-width:none; }
-  & .pu-who>.pfp, & .pu-who>.gp-logo { width:max(56px, calc(var(--k) * 84)); height:max(56px, calc(var(--k) * 84)); flex:none; margin:0; }
-  & .pu-who h2 { margin:calc(var(--k) * 8) 0 0; font-size:max(19px, calc(var(--k) * 25)); font-weight:800; color:#fff; }
-  & .pu-who .gp-tabs { flex:none; display:flex; gap:8px; margin:calc(var(--k) * 6) 0 0; padding:0; border:0; height:auto; background:none; }
-  & .pu-who .gp-tabs button { white-space:nowrap; flex:none; min-height:44px; min-width:56px; padding:0 calc(var(--k) * 16); border:0; border-radius:99px; box-shadow:inset 0 0 0 1px var(--fl-glass-edge); background:none; color:#fff; font-size:max(13px, calc(var(--k) * 15)); font-weight:800; }
-  & .pu-who .gp-tabs button[aria-pressed=true] { background:var(--fl-pick); box-shadow:inset 0 0 0 2px var(--fl-mint), 0 0 14px #bafffc55; }
-  & .pu-count { margin:calc(var(--k) * 6) 0 0; white-space:pre-line; font-size:max(12px, calc(var(--k) * 14)); font-weight:600; line-height:1.5; color:var(--fl-ink-night-2); }
-  & .pu-who button.pu-albumbtn { flex:none; min-height:44px; margin:-6px 0; padding:0; border:0; background:none; color:#dbb6ff; font-size:max(13px, calc(var(--k) * 14)); font-weight:800; }
-  & .pu-who .gp-members { flex:none; display:flex; flex-wrap:wrap; gap:2px; padding:0; margin:0; }
-  & .pu-who .gp-members button { min-width:44px; width:44px; height:44px; padding:0; display:grid; place-items:center; border:0; background:none; border-radius:50%; }
-  & .pu-who .gp-members button>span:last-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  & .pu-who .gp-members button>.pfp, & .pu-who .gp-members button>.gp-logo { position:relative; inset:auto; width:32px; height:32px; margin:0; font-size:14px; clip-path:none; }
-  & .pu-who .gp-members button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--fl-mint); }
-  & .pu-grid { display:grid; height:100%; min-height:0; overflow:auto; scrollbar-width:none; gap:calc(var(--k) * 8); grid-template-columns:228fr 142fr 142fr 142fr; grid-template-rows:repeat(2, calc(50% - var(--k) * 4)); grid-auto-rows:calc(50% - var(--k) * 4); }
-  & .pu-grid>* { width:100%; height:100%; min-width:0; min-height:0; margin:0; padding:0; border:0; border-radius:calc(var(--k) * 14); overflow:hidden; background:var(--fl-glass); }
-  & .pu-grid>:first-child { grid-row:span 2; }
-  & .pu-grid img { width:100%; height:100%; object-fit:cover; object-position:50% 22%; display:block; margin:0; border-radius:calc(var(--k) * 14); }
-  & .pu-grid>button>*, & .pu-grid>.pu-tail>* { width:100%; height:100%; margin:0; padding:0; border:0; }
-  & .pu-grid.n1 { grid-template-columns:1fr; }
-  & .pu-grid.n2 { grid-template-columns:1fr 1fr; }
-  & .pu-grid.n2>* { grid-row:span 2; }
-  & .pu-grid.n3 { grid-template-columns:3fr 2fr; }
-  & .pu-grid.n4, & .pu-grid.n5 { grid-template-columns:228fr 214fr 214fr; }
-  & .pu-grid.n4>:nth-child(2) { grid-column:span 2; }
-  & .pu-grid.n6>:nth-child(6) { grid-column:span 2; }
-  & .pu-wall.texts { grid-template-columns:max(236px, calc(var(--k) * 252)) minmax(0,1fr); }
-  & .pu-wall.texts>.pu-texts { min-height:0; overflow:auto; scrollbar-width:none; }
+
 }
 .wrap.app :is(.pu,.wr.rc) .pu-chev { width:max(22px, calc(var(--k, 1px) * 24)); height:max(22px, calc(var(--k, 1px) * 24)); fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .wrap.app .wr.rc .rc-top { top:4px; }

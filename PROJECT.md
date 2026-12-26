@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-26 · Claude · PULSE를 계정 중심으로 바꾸기로 확정: 첫 화면 · 계정 · 팔로우 창 · 글 상세를 한 틀로([DEC-380](06-decisions/decision-log.md)).
+2026-12-26 · Claude · PULSE를 계정 중심으로 바꾸기로 확정: 첫 화면 · 계정 · 팔로우 창 · 글 상세를 트위터 모양으로([DEC-380](06-decisions/decision-log.md)).
 2026-12-26 · Claude · 아침 「오늘 일 바꾸기」를 한 장으로 바꾸고 옛 「직접 일정 잡기」 · 「예상 성적표」는 지우기로 확정([DEC-379](06-decisions/decision-log.md)).
 2026-12-26 · Claude · HOME 밤을 「차오르는 달」 한 장으로 바꾸기로 확정([DEC-378](06-decisions/decision-log.md)).
 2026-12-26 · Claude · 포스터 완성 화면과 연습실 벽을 LINK 사진 · 사진첩으로 옮기기로 확정([DEC-377](06-decisions/decision-log.md)).

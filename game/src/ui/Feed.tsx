@@ -323,13 +323,13 @@ function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
   const fans = fansView(s, R);
   return (
     <div class="fans">
-      <div class="feed-head"><button onClick={back}>← 피드</button><span class="muted small">즐겨찾기한 계정이 달라지면 알림 · 수첩에 남음</span></div>
+      <div class="feed-head"><button onClick={back}>← 피드</button><span class="muted small">팔로우한 계정이 달라지면 알림 · 수첩에 남음</span></div>
       <ul class="feed-list">
         {fans.map((f) => (
           <li key={f.id} class="fan">
             <div class="post-head">
               <b>{f.nick}</b><span class="ptag">@{f.handle}</span>
-              <button class={`fav ${f.fav ? 'on' : ''}`} aria-pressed={f.fav} onClick={() => run((x) => act.feed.fav(x, f.id))}>{f.fav ? '즐겨찾기 됨' : '즐겨찾기'}</button>
+              <button class={`fav ${f.fav ? 'on' : ''}`} aria-pressed={f.fav} onClick={() => run((x) => act.feed.fav(x, f.id))}>{f.fav ? '팔로잉' : '팔로우'}</button>
             </div>
             <div class="small">{f.status}</div>
             {f.last && <div class="small muted">최근 글: {f.last}</div>}
