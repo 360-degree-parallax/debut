@@ -1,0 +1,22 @@
+{
+  "_about": "PULSE 팬 계정이 팔로우하는 멤버(DEC-380). 소개 글로 알 수 있는 것만 적고, 없는 계정은 공식 계정만 팔로우한다. 모든 팬은 공식 계정을 팔로우한다. 키 = 팬 id, 값 = 멤버 id.",
+  "fans": {
+    "fan_core": ["T20"],
+    "fan_photo": ["T01"],
+    "fan_skill": ["T03"],
+    "fan_pair": ["T03", "T20"],
+    "fan_all": ["T01", "T02", "T03", "T20"],
+    "fan_edit": ["T02"],
+    "bible:9": ["T03"],
+    "bible:11": ["T02"],
+    "bible:12": ["T20"],
+    "bible:13": ["T01", "T02", "T03", "T20"],
+    "bible:14": ["T01"],
+    "bible:16": ["T03"],
+    "bible:17": ["T02"],
+    "bible:18": ["T20"],
+    "bible:summer": ["T03"],
+    "bible:classmate": ["T20"],
+    "bible:morningcall": ["T02"]
+  }
+}

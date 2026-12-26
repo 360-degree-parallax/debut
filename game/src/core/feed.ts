@@ -52,6 +52,7 @@ export interface FeedRules {
   hot: number;
   keywords: [number, number];
   followers: { base: number; perFandom: number; perPopularity: number };
+  memberFollowers: { base: number; span: number; half: number; postWeight: number; offset: number };
   likeRate: Record<PostKind, number>;
   commentRate: number;
   times: Record<TimeId, { minute: number; mult: number; label: string }>;
@@ -211,6 +212,12 @@ function addPost(st: GameState, R: Rules, p: Omit<FeedPost, 'id' | 'comments'>):
   const oldest=fs.posts[0];
   if(fs.personal && fs.posts.length>R.feed.keep.posts && oldest && ((oldest.kind==='member' && oldest.personalId && oldest.attachment) || (oldest.kind==='official' && oldest.photo==='단체 연습 영상')) && !oldest.rx?.pending && oldest.at<=abs(st)){
     (fs.personal.archive??={})[oldest.id]=oldest;
+  }
+  // 밀려나는 공식 · 멤버 글은 수만 남김(글 수 · 멤버 팔로워가 이유 없이 줄지 않게).
+  for (const old of fs.posts.slice(0, Math.max(0, fs.posts.length - R.feed.keep.posts))) {
+    if (old.kind === 'fan' || old.rx?.pending || old.at > abs(st)) continue;
+    const r = ((fs.reach ??= {})[old.kind === 'member' ? old.author : 'official'] ??= { posts: 0, likes: 0 });
+    r.posts += 1; r.likes += old.likes;
   }
   trim(fs.posts, R.feed.keep.posts);
   return post;

@@ -6,10 +6,10 @@ import feed from '../data/feed.json';
 import stories from '../data/pulse-stories.json';
 import { anonHandle, officialHandle, postHandle } from '../src/ui/pulse/ids';
 
-const css = async () => {
+const css = async (file = 'pulse-px.css') => {
   const spec = 'node:fs'; // tsconfig에 node 형식이 없어 이름을 변수로
   const { readFileSync } = await import(/* @vite-ignore */ spec);
-  return readFileSync(new URL('../src/ui/pulse/pulse-px.css', import.meta.url), 'utf8') as string;
+  return readFileSync(new URL('../src/ui/pulse/' + file, import.meta.url), 'utf8') as string;
 };
 
 describe('PULSE @아이디', () => {
@@ -32,13 +32,11 @@ describe('PULSE @아이디', () => {
   });
 });
 
-describe('PULSE 글 카드', () => {
-  it('첫 화면 · 목록 카드 높이는 글 길이와 상관없이 고정, 사진 칸은 정사각', async () => {
-    const s = await css();
-    expect(s).toMatch(/& \.pu-row\{[^}]*;height:calc\(var\(--c\) \* 88\)/);
-    expect(s).toMatch(/& \.pu-row>\.pu-shot\{[^}]*width:calc\(var\(--c\) \* 80\);height:calc\(var\(--c\) \* 80\)/);
+describe('PULSE 글 줄', () => {
+  it('사진 칸은 정사각, 글은 세 줄까지, 트렌드 · 저장 카드 높이는 고정', async () => {
+    const s = await css(), a = await css('pulse-account.css');
+    expect(a).toMatch(/button\.pa-thumb \{[^}]*width:max\(64px,calc\(var\(--u\)\*104\)\); height:max\(64px,calc\(var\(--u\)\*104\)\)/);
+    expect(a).toContain('-webkit-line-clamp:3');
     expect(s).toMatch(/& button\.pd-card\.pd-card\{[^}]*;height:max\(68px/);
-    expect(s).toContain('.pu-shot{position:relative;display:block;aspect-ratio:1');
-    expect(s).toContain('-webkit-line-clamp:2');
   });
 });

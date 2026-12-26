@@ -21,9 +21,9 @@
   "pulse": {
     "_about": "PULSE 승인안 네 화면(피드 · 팬 계정 · 멤버 글 검수 · 공식 글)의 짧은 초안. Claude 초안이라 사용자가 나중에 한꺼번에 고침. 숨김 값 낱말 없이. {n} 개수, {시각} 공개 시각.",
     "title": "PULSE",
-    "tabs": { "feed": "피드", "fav": "관심 팬", "buzz": "BUZZ" },
+    "tabs": { "feed": "피드", "fav": "팔로잉", "buzz": "BUZZ" },
     "bar": { "hub": "프로필", "album": "사진첩", "write": "공식 글 쓰기" },
-    "hub": { "title": "프로필", "group": "공식 · 멤버 글 모아 보기", "fans": "팬 계정과 관심 등록" },
+    "hub": { "title": "프로필", "group": "공식 · 멤버 글 모아 보기", "fans": "팬 계정과 팔로우" },
     "locked": "PULSE가 열리면 볼 수 있어요.",
     "scoop": { "readAll": "모두 읽음", "empty": "아직 기사가 없어요." },
     "notice": {
@@ -33,11 +33,11 @@
       "write": "오늘 공식 글을 올릴 수 있어요",
       "rest": "오늘 공식 글은 올렸어요"
     },
-    "empty": { "feed": "아직 올라온 글이 없어요.", "group": "아직 공식 · 멤버 글이 없어요.", "fav": "관심 팬의 글이 아직 없어요.", "favNone": "관심 등록한 팬이 없어요. 팬 계정에서 관심을 켜 보세요." },
+    "empty": { "feed": "아직 올라온 글이 없어요.", "group": "아직 공식 · 멤버 글이 없어요.", "fav": "팔로우한 팬의 글이 아직 없어요.", "favNone": "팔로우한 팬이 없어요. 팬 계정에서 팔로우해 보세요." },
     "post": { "reactions": "반응 보기", "quote": "원글", "official": "공식", "member": "멤버", "profile": "프로필 보기" },
-    "detail": { "title": "글 보기", "top": "대표 댓글", "comments": "댓글", "noComments": "아직 댓글이 없어요.", "note": "매니저는 좋아요나 댓글을 달지 않아요." },
+    "detail": { "title": "글 보기", "top": "대표 댓글", "comments": "댓글", "noComments": "아직 댓글이 없어요." },
     "fan": {
-      "title": "팬 계정", "list": "팬 계정", "interest": "관심", "interestOn": "관심 등록됨", "interestHint": "나만 보는 표시예요. 상대에게 알려지지 않아요.",
+      "title": "팬 계정", "list": "팬 계정", "interest": "팔로우", "interestOn": "팔로잉", "interestHint": "나만 보는 표시예요. 상대에게 알려지지 않아요.",
       "bio": "소개", "first": "첫 언급", "firstNone": "남아 있는 기록이 없어요.", "recent": "최근 글", "recentNone": "남아 있는 글이 없어요."
     },
     "review": {

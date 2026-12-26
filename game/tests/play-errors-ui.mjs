@@ -129,8 +129,8 @@ try {
       assert.deepEqual(talk, [0, 1], '사건 톡이 밀림'); await shot('01-talk');
       await page.waitForTimeout(450); await p.locator('.inc-talk .opt').first().click(); await p.locator('[data-inc-done]:not([data-inc-done=open])').waitFor(); await shot('02-talk-done');
       // 12 · 22 PULSE: 빈 트렌드 칸이 없고, 세로가 넉넉한 화면에서는 글 목록이 아래까지 간다
-      p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.mtabs button', { hasText: 'PULSE' }).click(); await p.locator('.pu-stream .pu-row').first().waitFor(); await shot('05-pulse');
-      const pulse = await p.evaluate(() => { const e = document.querySelector('.pu-stream'), r = e.getBoundingClientRect(), n = document.querySelector('.mtabs').getBoundingClientRect(); return { empty: [...document.querySelectorAll('.pu-trends li')].some((x) => !x.textContent.trim()) || !!document.querySelector('.pu-trends') && !document.querySelector('.pu-trends li'), gap: (n.top - r.bottom) / n.top, more: e.scrollHeight > e.clientHeight + 4 }; });
+      p = await open('friday'); await p.locator('.df-go').waitFor(); await p.locator('.mtabs button', { hasText: 'PULSE' }).click(); await p.locator('.pa-home .pa-post').first().waitFor(); await shot('05-pulse');
+      const pulse = await p.evaluate(() => { const e = document.querySelector('.pa-home .pa-list'), r = e.getBoundingClientRect(), n = document.querySelector('.mtabs').getBoundingClientRect(); return { empty: [...document.querySelectorAll('.pa-trends li')].some((x) => !x.textContent.trim()) || !!document.querySelector('.pa-trends') && !document.querySelector('.pa-trends li'), gap: (n.top - r.bottom) / n.top, more: e.scrollHeight > e.clientHeight + 4 }; });
       assert.equal(pulse.empty, false, '빈 트렌드 칸'); assert.ok(!pulse.more || pulse.gap < .12, 'PULSE 목록 아래가 빔 ' + pulse.gap);
       // 24 기사에 답한 뒤에는 「다음」으로 나간다
       p = await open('press'); await p.locator('.pp-urgent .pu-choice').first().waitFor({ timeout: 60000 });

@@ -827,6 +827,7 @@ export interface FeedState {
   seq: number;
   salt: number; // 글 고르기 해시에 섞는 값(처음 만들 때의 난수 상태)
   posts: FeedPost[];
+  reach?: Record<string, { posts: number; likes: number }>; // 목록에서 밀려난 공식 · 멤버 글의 합(계정의 글 수 · 멤버 팔로워용)
   buzz: BuzzPost[];
   buzzNotes?: { stage?:boolean;air?:import('./ending').Air; id:string; at:number; line:number; source:'text'|'stage'|'burst'; quote:string }[];
   fans: FanAccount[];

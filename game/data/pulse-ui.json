@@ -47,7 +47,8 @@
   "response": { "desc": { "notice": "여론 수습", "team": "팀 팬덤 · 멤버 호흡", "protect": "비공개 면담", "wait": "게시하지 않음" } },
   "article": { "save": "기사 저장", "saved": "저장됨" },
   "post": { "back": "뒤로" },
-  "profile": { "photos": "사진", "texts": "글", "count": "사진 {n}장 · 모은 사진 {m}장", "bonus": "검수로 받은 사진" },
-  "savedTabs": ["모두", "사진", "문장", "관심 팬"],
-  "week": { "title": "이번 주 팬 반응", "followers": "팔로워", "fresh": "새로 글을 쓴 팬", "cheer": "응원", "blame": "비판", "voices": "이번 주 대표 글", "best": "이번 주 가장 사랑받은 글", "fans": "팬들이 남긴 말", "people": "{n}명", "next": "다음" }
+  "profile": { "photos": "사진", "texts": "글", "count": "사진 {n}장 · 모은 사진 {m}장", "album": "사진첩 열기", "bonus": "검수로 받은 사진" },
+  "savedTabs": ["모두", "사진", "문장", "팔로우"],
+  "week": { "title": "이번 주 팬 반응", "followers": "팔로워", "fresh": "새로 글을 쓴 팬", "cheer": "응원", "blame": "비판", "voices": "이번 주 대표 글", "best": "이번 주 가장 사랑받은 글", "fans": "팬들이 남긴 말", "people": "{n}명", "next": "다음" },
+  "account": {"recommend": "추천", "follow": "팔로우", "following": "팔로잉", "followers": "팔로워", "posts": "글", "photos": "사진", "members": "멤버", "replies": "답글", "quotes": "인용", "newFollowers": "새 팔로워", "fansOf": "{name:을/를} 팔로우하는 팬", "followsOf": "{name:이/가} 팔로우하는 계정", "more": "그 밖의 팔로워 {n}명", "noFans": "아직 이름이 보인 팬이 없어요.", "noPosts": "아직 올라온 글이 없어요.", "noPhotos": "아직 올라온 사진이 없어요.", "noReplies": "아직 답글이 없어요.", "noQuotes": "아직 인용한 글이 없어요.", "noFollowing": "아직 팔로우한 글이 없어요.", "album": "사진첩", "moreReplies": "답글 {n}개 더", "otherPosts": "{name}의 다른 글", "related": "이 기사와 이어지는 글", "change": "이 팬의 변화", "official": "공식 계정 팔로워", "back": "뒤로"}
 }

@@ -66,7 +66,7 @@ try {
     if (width === 390) {
       const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
       await tab('PULSE');
-      await game.locator('.pu-stream .pu-row').first().waitFor();
+      await game.locator('.pa-home .pa-post').first().waitFor();
       // 상태줄 · 본문 · 아래 탭 바탕은 화면 양 끝까지, 탭 단추는 노치 안전 여백 안에 둔다.
       assert.ok(await game.locator('nav.mtabs').evaluate(nav=>{
         const left=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--game-left'));
@@ -76,20 +76,20 @@ try {
         // PULSE는 공통 상태줄 없이 전체 화면(DEC-199). 상태줄이 다시 나타나면 실패.
         const hidden=!document.querySelector('header.sbar')?.getClientRects().length;
         // 상태줄이 없는 대신 PULSE의 제목 · 단추 · 글 줄 · 트렌드가 모두 노치 안전 여백 안에 있어야 함.
-        const safe=[...document.querySelectorAll('.pu-bar h1, .pu-bar b, .pu-bar button, .pu-stream .pu-row, .pu-trends, .pu-trends button')]
+        const safe=[...document.querySelectorAll('.pa-logo, .pa-actions button, .pa-home .pa-post, .pa-trends, .pa-trends button')]
           .filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
         return left>0 && right>0 && edge('nav.mtabs') && hidden && edge('main.tabbed') &&
           safe.length>3 && safe.every(r=>r.left>=left-1 && r.right<=innerWidth-right+1 && r.top>=-1) &&
           buttons[0].left>=left-1 && buttons.at(-1).right<=innerWidth-right+1;
       }),'full-bleed tab bar inside safe area');
       // DEC-199: PULSE는 한 줄기. 익명 글 · 기사 줄을 눌러 겹친 화면이 열리고 닫히는지 확인.
-      await game.locator('.pu-row[data-buzz] .pu-rowbody').first().tap();
+      await game.locator('.pa-home .pa-post[data-buzz] .pa-postbody').first().tap();
       await game.locator('.bz-detail').waitFor();
       await game.locator('.bz-detail header button').last().tap();
       await game.locator('.bz-detail').waitFor({state:'detached'});
-      if (await game.locator('.pu-row[data-scoop]').count()) {
-        await game.locator('.pu-row[data-scoop] .pu-rowbody').first().tap();
-        await game.locator('.pu-layer .pu-back').first().tap();
+      if (await game.locator('.pa-home .pa-post[data-scoop]').count()) {
+        await game.locator('.pa-home .pa-post[data-scoop] .pa-postbody').first().tap();
+        await game.locator('.pu-layer :is(.pu-back, .pa-back)').first().tap();
         await game.locator('.pu-layer').waitFor({state:'detached'});
       }
       const toggle=game.locator('.read-toggle');

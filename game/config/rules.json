@@ -1261,6 +1261,17 @@
       "status": "가안",
       "source": "게임 설계값(근거 없음). 공식 계정 팔로워 = base + 팬덤 × perFandom + 인기 × perPopularity. 시험 시작(인기 5 · 팬덤 3) ≈ 700명, 팬덤 30이면 수천 명 — 신인은 작게(RES-088 최상위 팬덤 수치를 옮기지 않음)"
     },
+    "memberFollowers": {
+      "value": {
+        "base": 0.45,
+        "span": 0.45,
+        "half": 600,
+        "postWeight": 100,
+        "offset": 0.006
+      },
+      "status": "가안",
+      "source": "DEC-380 계정 화면의 멤버 팔로워. 공개 값만 씀: 공식 팔로워 × (base + span × s/(s+half) + 멤버 고정 차이), s = 공개 글 수 × postWeight + 좋아요 합. 공식보다 크지 않고 공식이 줄 때만 줄어듦."
+    },
     "article": {
       "value": {
         "mult": 1

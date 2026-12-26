@@ -1507,26 +1507,23 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await postOffer.first().click(); await page.waitForTimeout(60);
     await rec('POST 제안(아침이 아닌 때)');
   } else await rec('POST 제안(없음)');
-  // PULSE 한 줄기(DEC-199): 머리 줄(PULSE · 저장한 글 · 공식 글 쓰기) · 글 줄기 · 트렌드 · 카드 검수 · 공식 글 · 글 상세 · 팬 계정 · 사진첩
-  const closePulseLayer = async () => { for (let i = 0; i < 5 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back:visible, .pu-layer .bz-detail header button:visible, .pu-layer .rc-back:visible').last().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
+  // PULSE(DEC-380): 세 칸 첫 화면 · 트렌드 · 카드 검수 · 공식 글 · 글 상세 · 팔로우 창 · 팬 계정 · 멤버 계정(사진첩은 LINK로)
+  const closePulseLayer = async () => { for (let i = 0; i < 5 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back:visible, .pu-layer .pa-back:visible, .pu-layer .bz-detail header button:visible, .pu-layer .rc-back:visible').last().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
   const pulseHome = async () => { await page.locator('.mtabs button', { hasText: 'PULSE' }).click(); await page.waitForTimeout(60); await closePulseLayer(); await page.waitForTimeout(40); };
   await pulseHome();
-  await rec(await page.locator('.pu-stream .pu-row').count() ? 'PULSE 탭(글 줄기)' : 'PULSE 탭(글 없음)');
-  const headerOK = await page.locator('.pu-bar').evaluate(bar => {
-    const rect = bar.getBoundingClientRect();
-    const controls = [...bar.querySelectorAll('button')];
-    return !!bar.querySelector('.pu-logo') && controls.length === 2 && controls.every(el => {
-      const r = el.getBoundingClientRect();
-      return r.top >= rect.top - 1 && r.bottom <= rect.bottom + 1 && r.right <= rect.right + 1 && Math.min(r.width, r.height) >= 43.5;
-    });
+  await rec(await page.locator('.pa-home .pa-post').count() ? 'PULSE 탭(글 줄기)' : 'PULSE 탭(글 없음)');
+  const homeOK = await page.locator('.pa-home').evaluate(home => {
+    const r0 = home.getBoundingClientRect(), cols = [...home.children].map(c => c.getBoundingClientRect());
+    return !!home.querySelector('.pa-logo') && cols.length === 3 && cols[0].right <= cols[1].left + 1 && cols[1].right <= cols[2].left + 1 && cols[2].right <= r0.right + 1
+      && [...home.querySelectorAll('[data-pulse-saved], [data-pulse-write]')].every(el => { const r = el.getBoundingClientRect(); return r.right <= r0.right + 1 && Math.min(r.width, r.height) >= 43.5; });
   });
-  if (!headerOK) errs.push('PULSE 탭: 머리 줄의 이름 · 두 단추 배치 오류');
-  if (await page.locator('.pu-trends button').count()) {
-    await page.locator('.pu-trends button').first().click(); await page.waitForTimeout(60);
+  if (!homeOK) errs.push('PULSE 첫 화면: 세 칸 · 두 단추 배치 오류');
+  if (await page.locator('.pa-trends button').count()) {
+    await page.locator('.pa-trends button').first().click(); await page.waitForTimeout(60);
     await rec('PULSE 트렌드 묶음'); await closePulseLayer();
   }
-  if (await page.locator('.pu-row[data-buzz]').count()) {
-    await page.locator('.pu-row[data-buzz] .pu-rowbody').first().click(); await page.waitForTimeout(60);
+  if (await page.locator('.pa-post[data-buzz]').count()) {
+    await page.locator('.pa-post[data-buzz] .pa-postbody').first().click(); await page.waitForTimeout(60);
     await rec('PULSE 익명 글'); await closePulseLayer();
   }
   // 카드 검수(검수 요청은 PULSE에만, DEC-200): 맞는 메모를 놓기 전에는 「올리기」가 없음
@@ -1580,34 +1577,46 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await clockResume(page);
   // 글 상세 · 뒤로(줄기 스크롤 그대로)
   await pulseHome();
-  if (await page.locator('.pu-row[data-post]').count()) {
-    const stream = page.locator('.pu-stream');
+  if (await page.locator('.pa-home .pa-post[data-post]').count()) {
+    const stream = page.locator('.pa-home .pa-list');
     await stream.evaluate(e => { e.scrollTop = 20; });
-    await page.locator('.pu-row[data-post] .pu-rowbody').first().click(); await page.waitForTimeout(80);
+    await page.locator('.pa-home .pa-post[data-post] .pa-postbody').first().click(); await page.waitForTimeout(80);
     const st0 = await stream.evaluate(e => e.scrollTop);
     await rec('PULSE 글 상세');
     await closePulseLayer();
     if (await stream.evaluate(e => e.scrollTop) !== st0) errs.push('글 상세: 뒤로 갔는데 줄기 스크롤이 바뀜');
   } else await rec('PULSE 글 상세(글 없음)');
-  // 저장한 글 → 관심 팬 → 팬 계정
+  // 저장한 글 → 팔로우 → 팬 계정
   await page.locator('[data-pulse-saved]').click(); await page.waitForTimeout(60);
   await rec('PULSE 저장한 글');
-  await page.locator('.pu-layer button', { hasText: '관심 팬' }).first().click(); await page.waitForTimeout(60);
-  await rec('PULSE 관심 팬(목록)');
-  if ((await page.locator('.fp-row .pu-fanrow').count()) < 8) errs.push('관심 팬: 기본 팬 8명 누락');
+  await page.locator('.pu-layer button', { hasText: '팔로우' }).first().click(); await page.waitForTimeout(60);
+  await rec('PULSE 팔로우(목록)');
+  if ((await page.locator('.fp-row .pu-fanrow').count()) < 8) errs.push('팔로우: 기본 팬 8명 누락');
   await page.locator('.fp-row .pu-fanrow').first().click(); await page.waitForTimeout(80);
-  await rec('팬 계정(프로필)');
-  if (!(await page.locator('.pu-cover').count()) || !(await page.locator('.pu-av76').count())) errs.push('팬 계정: 커버 · 76px 프사가 없음');
-  await page.locator('.pu-switch').click(); await page.waitForTimeout(60);
-  if ((await page.locator('.pu-switch').getAttribute('aria-checked')) !== 'true') errs.push('팬 계정: 관심을 눌러도 안 켜짐');
-  await rec('팬 계정(관심 켬)');
+  await rec('팬 계정');
+  const follow = page.locator('.pa-account .pa-profile [data-follow]');
+  if (!(await follow.count())) errs.push('팬 계정: 팔로우 단추가 없음');
+  else {
+    await follow.click(); await page.waitForTimeout(60);
+    if ((await follow.getAttribute('aria-pressed')) !== 'true') errs.push('팬 계정: 팔로우를 눌러도 안 켜짐');
+    await rec('팬 계정(팔로잉)');
+  }
   await closePulseLayer();
-  // 멤버 얼굴 → 프로필(사진 · 글). 사진첩은 LINK 「팀」 칸(DEC-370 ①)
-  if (await page.locator('.pu-row.k-member .pu-avbox').count()) {
-    await page.locator('.pu-row.k-member .pu-avbox').first().click(); await page.waitForTimeout(60);
-    await rec('PULSE 멤버 프로필(사진)');
-    await closePulseLayer();
-  } else await rec('PULSE 멤버 프로필(멤버 글 없음)');
+  // 공식 계정 · 팔로우 창
+  await page.locator('.pa-home [data-follow-open="0"]').click(); await page.waitForTimeout(350);
+  await rec('PULSE 팔로우 창');
+  await page.locator('.pa-follow-layer .pa-dim').click({ position: { x: 10, y: 100 } }); await page.waitForTimeout(60);
+  if (await page.locator('.pa-follow-layer').count()) errs.push('팔로우 창: 바깥을 눌러도 안 닫힘');
+  await page.locator('.pa-home .pa-official').click(); await page.waitForTimeout(60);
+  await rec('PULSE 공식 계정');
+  await closePulseLayer();
+  // 멤버 계정 → 사진첩
+  await page.locator('.pa-home .pa-members button').first().click(); await page.waitForTimeout(60);
+  await rec('PULSE 멤버 계정');
+  await page.locator('[data-pulse-album]:visible').click(); await page.waitForTimeout(60);
+  if (!(await page.locator('.gl-chip').count())) errs.push('PULSE 멤버 계정: 사진첩이 LINK에서 안 열림'); // DEC-370 ①
+  await rec('PULSE → LINK 사진첩');
+  await pulseHome();
   await closeUrgent(); await closeLife();
   // 결과 창(.rs 판정 카드 · 넓은 창, 예: 「전화한다」 변화 n개 → 확인)은 closeUrgent · closeLife가 못 닫을 때가 있음 — 확인 버튼으로 닫음. 닫았으면 true
   const closeResult = async () => {

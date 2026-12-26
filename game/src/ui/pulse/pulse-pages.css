@@ -2,45 +2,6 @@
 .wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer {
   & .pu-screen:has(.pp-post, .pp-urgent) .pu-scroll { flex:1; min-height:0; width:100%; max-width:none; margin:0; padding:0; overflow:hidden; }
   & :is(.pp-post, .pp-urgent) { display:grid; grid-template-rows:minmax(0,1fr); height:100%; box-sizing:border-box; margin:0; padding:0 calc(var(--k) * 20) calc(var(--k) * 12); border:0; background:none; }
-  & .pp-post { grid-template-columns:minmax(0,400fr) minmax(0,529fr); gap:calc(var(--k) * 24); }
-  & .pp-shot { position:relative; margin:0; min-height:0; overflow:hidden; border-radius:calc(var(--k) * 16); background:var(--fl-glass); color:#fff; text-align:left; }
-  & .pp-shot>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
-  & .pp-media { position:absolute; inset:0; }
-  & .pp-media :is(.pu-personal, .pu-frame, .pu-cut, .pu-live-photo, .pu-selfie, .bz-body, .pu-debut-media, .pu-snapshot, .pu-official) { width:100%; height:100%; max-width:none; max-height:none; min-height:0; margin:0; padding:0; border:0; border-radius:0; background:none; }
-  & .pp-media :is(.pu-frame, .pu-cut) img, & .pp-media>img, & .pp-media .pu-snapshot img { width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; object-position:50% 20%; margin:0; border-radius:0; }
-  & .pp-media .pu-cut>span { position:absolute; right:8px; top:8px; padding:4px 10px; border-radius:99px; background:#120c24d9; font-size:12px; }
-  & .pp-media .pu-steps { position:absolute; z-index:3; right:8px; top:8px; margin:0; border-radius:99px; background:#120c24d9; }
-  & .pp-shot .pd-cap { z-index:2; pointer-events:none; }
-  & .pp-shot .pd-cap .pp-who { pointer-events:auto; }
-  & .pp-shot.words { display:flex; flex-direction:column; justify-content:center; gap:calc(var(--k) * 16); padding:calc(var(--k) * 24); overflow:auto; }
-  & button.pp-who { display:flex; align-items:center; gap:8px; min-height:44px; margin:0; padding:0; border:0; background:none; color:#fff; text-align:left; box-shadow:none; }
-  & button.pp-who:disabled { opacity:1; }
-  & .pp-who b { font-size:max(14px, calc(var(--k) * 17)); font-weight:800; }
-  & .pp-who small { font-size:max(12px, calc(var(--k) * 13)); color:var(--fl-ink-night-2); }
-  & .pp-post .pu-text { margin:0; font-size:max(14px, calc(var(--k) * 17)); font-weight:700; line-height:1.42; color:#fff; overflow-wrap:anywhere; }
-  & .pp-shot.words .pu-text { font-size:max(19px, calc(var(--k) * 29)); line-height:1.45; }
-  & .pp-side { display:flex; flex-direction:column; gap:calc(var(--k) * 10); min-height:0; overflow:auto; scrollbar-width:none; }
-  & .pp-side>* { flex:none; margin:0; }
-  & .pp-side ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:calc(var(--k) * 10); border:0; background:none; }
-  & .pp-box, & .pp-side .pu-comments li.pp-box, & .pp-side .pu-quote { margin:0; padding:calc(var(--k) * 12) calc(var(--k) * 14); border:0; border-radius:calc(var(--k) * 16); background:var(--fl-glass); box-shadow:inset 0 0 0 1px var(--fl-glass-edge); color:#fff; font-size:max(13px, calc(var(--k) * 15.5)); font-weight:700; line-height:1.45; }
-  & .pp-side .pu-comments .ot-reply { display:flex; align-items:center; gap:8px; min-height:44px; margin:0; padding:0; border:0; background:none; color:var(--fl-ink-night-2); font-size:max(12px, calc(var(--k) * 13)); }
-  & .pp-side .pu-counts { display:flex; gap:16px; padding:0; border:0; color:#fff; }
-  & .pp-side .gp-tabs { position:static; display:flex; flex-wrap:wrap; gap:8px; width:auto; height:auto; padding:0; border:0; background:none; }
-  & .pp-side .gp-tabs button, & .pp-btn, & .pp-acts button, & .pp-side>.ot-reply { flex:none; min-width:44px; min-height:44px; width:auto; margin:0; padding:0 calc(var(--k) * 17); border:0; border-radius:99px; background:var(--fl-glass); box-shadow:inset 0 0 0 1px var(--fl-glass-edge); color:#fff; font-size:max(12px, calc(var(--k) * 14)); font-weight:800; }
-  & .pp-side .gp-tabs button::after { content:none; }
-  & .pp-side .gp-tabs.ot-scope button { padding:0 calc(var(--k) * 8); border-radius:0; border-bottom:2px solid transparent; background:none; box-shadow:none; color:var(--fl-ink-night-2); }
-  & .pp-side .gp-tabs.ot-scope button[aria-pressed=true] { border-bottom-color:var(--fl-mint); background:none; box-shadow:none; color:#fff; }
-  & .pp-side .gp-tabs.ot-scope button.pp-keep { margin-left:auto; border-bottom-color:transparent; }
-  & .pp-side .gp-tabs.ot-scope button.pp-keep[aria-pressed=true] { color:var(--fl-mint); }
-  & .pp-side .pu-comments li.pp-box { position:relative; padding-left:calc(var(--k) * 14 + 40px); }
-  & .pp-side .pu-comments li.pp-box>b { display:block; margin:0 0 2px; font-size:max(12px, calc(var(--k) * 13)); color:var(--fl-ink-night-2); }
-  & .pp-side .pu-comments li.pp-box>.ot-reply { display:flex; margin:-13px 0 -11px; }
-  & .pp-side .pu-comments li.pp-box>:is(b, .ot-reply)>:is(img, .pu-av-f, i) { position:absolute; left:calc(var(--k) * 14); top:calc(var(--k) * 12); display:grid; place-items:center; width:30px; height:30px; margin:0; border-radius:50%; object-fit:cover; font-style:normal; }
-  & .pp-side .gp-tabs button[aria-pressed=true], & .pp-btn[aria-pressed=true] { background:var(--fl-violet); box-shadow:inset 0 0 0 1.5px var(--fl-mint); }
-  & .pp-side>button.pd-card { min-height:44px; }
-  & .pp-side .pu-sub { font-size:12px; color:var(--fl-ink-night-2); }
-  & .pp-acts { display:flex; flex-wrap:wrap; gap:8px; }
-  & .pp-acts:empty { display:none; }
 
   & .pp-paper { display:flex; align-items:center; gap:10px; }
   & .pp-paper .pu-sq { flex:none; width:max(36px, calc(var(--k) * 44)); height:max(36px, calc(var(--k) * 44)); }
@@ -90,14 +51,6 @@
   & .pp-urgent .pu-kept.live .pu-kept-row .pu-card { animation:pu-keep .55s cubic-bezier(.2,.9,.3,1.2) both; }
   & .pp-urgent button.pu-confirm { flex:0 0 100%; min-height:44px; margin:calc(var(--k) * 8) 0 0; border:0; border-radius:99px; background:var(--fl-action); box-shadow:inset 0 0 0 1.5px var(--fl-mint); color:#fff; font-weight:800; }
 
-  & .pp-cards { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-content:start; gap:calc(var(--k) * 10); }
-  & .pp-cards .pu-empty { grid-column:1/-1; }
-  & .pp-cards button.pp-card.has-img { display:grid; grid-template-columns:minmax(0,1fr) calc(var(--k) * 96); grid-template-rows:auto 1fr; column-gap:10px; }
-  & .pp-cards .pp-card .pd-img { grid-column:2; grid-row:1/3; width:100%; height:100%; max-height:calc(var(--k) * 110); object-fit:cover; object-position:50% 20%; border-radius:calc(var(--k) * 12); }
-  & .pp-cards .pp-card .pd-who { grid-column:1; grid-row:1; }
-  & .pp-cards .pp-card .pd-text { grid-column:1; grid-row:2; }
-  & .pp-cards .pp-card:not(.has-img) .pd-text { grid-column:auto; grid-row:auto; }
-
   /* BUZZ 글 하나: 왼쪽 글(크게), 오른쪽 댓글 상자 */
   & .bz-detail.bz-reading { position:absolute; inset:0; display:flex; flex-direction:column; width:auto; max-width:none; height:auto; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:var(--fl-scrim), var(--pu-art, none) center/cover, var(--fl-night); box-shadow:none; color:#fff; }
   & .bz-detail>header { flex:none; display:flex; align-items:center; gap:8px; min-height:46px; padding:0 calc(var(--k) * 20); border:0; background:none; color:#fff; }
@@ -120,13 +73,7 @@
   & .bz-detail .bz-actions { position:absolute; right:0; bottom:calc(var(--k) * 12); }
 }
 /* 길게 눌러 넘기는 사진: 왼쪽 칸을 꽉 채우고 안내 · 사진첩 단추는 위로 */
-.wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer .pp-media {
-  & .live-photo { position:relative; width:100%; height:100%; margin:0; border-radius:0; background:none; }
-  & .live-photo.live-photo.live-photo button:first-child { width:100%; height:100%; }
-  & .live-photo button:first-child img { width:100%; height:100%; max-height:none; object-fit:cover; object-position:50% 20%; }
-  & .live-photo small { position:absolute; z-index:3; left:8px; top:8px; border-radius:99px; background:#120c24d9; color:#fff; font-size:11px; padding:5px 10px; }
-  & .live-photo.live-photo.live-photo button+small+button, & .live-photo.live-photo.live-photo button+button { position:absolute; z-index:3; right:8px; top:4px; width:auto; padding:0 12px; border-radius:99px; background:#120c24d9; font-size:12px; }
-}
+
 @keyframes pu-gone { to { transform:translateY(60%); opacity:0; visibility:hidden; } }
 @keyframes pu-keep { from { transform:translateX(calc(var(--from) * 110%)) rotate(calc(var(--from) * 4deg)) scale(.85); } }
 @media (prefers-reduced-motion: reduce) { .pu-gone { display:none !important; } .pp-urgent .pu-kept.live .pu-card { animation:none !important; } }
