@@ -17,8 +17,12 @@ import { bustsOf } from './day-arc-art';
 import { clockOf } from './day-arc-view';
 import { MemberScreen, standing, type Standing } from './member-art';
 import { People } from './People';
-import { PxCells, PxFace } from './pixel';
-import { portraitUrl } from './Face';
+import { PxFace } from './pixel';
+import { cssUrl, portraitUrl } from './Face';
+import { FaceCrop } from './DayParts';
+import { takeArt } from './new-art';
+import { gradeStep } from '../core/grade';
+import { RULES } from '../core/config';
 import { colorOf } from './WeekBlocks';
 import { gradeMeter } from './live-practice';
 import { beats, lineMs, sceneSpot, type LivePart, type Shot } from './practice-live';
@@ -41,6 +45,14 @@ function Pic({ shot, part, ratio, name }: { shot: Shot; part: LivePart; ratio: n
   if (!shot.src) return <Stand who={shot.who} part={part} />;
   return <img class="plive-pic" data-cut={shot.src.split('/').pop()!.replace('.webp', '')} src={portraitUrl(shot.src)} alt={`${name} · ${part.title}`} draggable={false} style={{ objectPosition: scenePos(shot.src, ratio) }} />;
 }
+
+/** 능력치 줄의 얼굴(DEC-412): 새 그림에서 얼굴만. [그림 크기, 자리] */
+const CROP: Record<string, [string, string]> = { T01: ['210%', '44% 15%'], T02: ['196%', '44% 21%'], T03: ['210%', '45% 13%'], T20: ['210%', '47% 28%'] };
+const Pin = ({ id }: { id: string }) => CROP[id]
+  ? <i class="pin-face" aria-hidden="true" style={{ backgroundImage: cssUrl(takeArt(id)), backgroundSize: CROP[id]![0], backgroundPosition: CROP[id]![1] }} />
+  : <i class="pin-face" aria-hidden="true"><FaceCrop id={id} size={52} /></i>;
+const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+const PAUSE = 'M6.5 5h3v14h-3zM14.5 5h3v14h-3z', PLAY = 'M7 4.5v15l12-7.5z', SKIP = 'M4.5 5v14l10.5-7zM16.5 5h3v14h-3z';
 
 type Said = { who: string; text: string }[];
 /** from · hold: 점심 이야기 앞뒤로 나눠 틀 때 시작하는 때와 멈추는 때(ms). gate: 오전이 끝나 한 번 누르기를 기다리는 때 */
@@ -94,9 +106,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
       when+=lineMs(n.text);
     });
     p.result.forEach((r) => {
-      const g = p.gains.find((x) => x.id === r.id);
-      rows.push({ key: i + 'end' + r.id, at: done, cls: 'end' + (r.good ? '' : ' bad'), color: colorOf(r.id), body: <><PxFace id={r.id} /><p>{nameOf(r.id)} <b>{r.text}</b></p>
-        {g && g.by > 0 && <span class="gain">{g.label} {num(g.from)} <b>{num(g.from + g.by)}</b></span>}</> });
+      rows.push({ key: i + 'end' + r.id, at: done, cls: 'end' + (r.good ? '' : ' bad'), color: colorOf(r.id), body: <><PxFace id={r.id} /><p>{nameOf(r.id)} <b>{r.text}</b></p></> });
     });
     if (p.rel) rows.push({ key: i + 'rel', at: done + 700, cls: 'end', color: '#a673ff', body: <>{p.rel.who.map((id) => <PxFace key={id} id={id} />)}<p>{p.rel.label}</p><span class="gain"><b>+{p.rel.by}</b></span></> });
   });
@@ -116,16 +126,16 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
       </button>
       <h2 class="plive-title">{scene?.title ?? part.title}<small>{(scene ? [...new Set([scene.member, scene.with])] : part.people).map(nameOf).join(' · ')}</small></h2>
       <div class="plive-bar">
-        {waiting ? <b>{TEXT.amEnd}</b> : <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}>{paused ? TEXT.play : TEXT.pause}</button>}
+        {waiting ? <b>{TEXT.amEnd}</b> : <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}><Icon d={paused ? PLAY : PAUSE} />{paused ? TEXT.play : TEXT.pause}</button>}
         {!waiting && <time>{clockOf(Math.floor(clock / 10) * 10 / 60)}</time>}
         <i style={{ '--v': Math.min(1, t / full) } as never}>{parts.slice(1).map((_, i) => <u key={i} style={{ left: `${list.find((b) => b.part === i + 1)!.at / full * 100}%` }} />)}</i>
-        {!waiting && <button type="button" data-live-skip onClick={finish}>{TEXT.skip}</button>}
+        {!waiting && <button type="button" data-live-skip onClick={finish}>{TEXT.skip}<Icon d={SKIP} /></button>}
       </div>
       <div class="plive-side">
         <ul class="plive-pin">{part.gains.map((g) => {
-          const m = gradeMeter(g.from, g.by, beat.done ? 1 : 0), v = m.grade === m.start ? m.width / 100 : 1; // 등급이 오르면 가득 찬 막대(새 등급의 처음으로 줄어 보이지 않게)
-          return <li key={beat.part + g.id} data-who={g.id}><PxFace id={g.id} on={beat.shot.who === g.id} /><span>{g.label}</span><PxCells v={v} n={8} w={4} h={5} color={colorOf(g.id)} />
-            <b>{num(beat.done ? g.from + g.by : g.from)}</b><em>{beat.done && g.by > 0 ? `+${num(g.by)}` : ''}</em></li>;
+          const now = beat.done ? g.from + g.by : g.from, was = gradeMeter(g.from, 0, 0).width, m = gradeMeter(g.from, now - g.from, 1), v = m.grade === m.start ? m.width : 100; // 등급이 오르면 가득 찬 막대(새 등급의 처음으로 줄어 보이지 않게)
+          return <li key={beat.part + g.id} data-who={g.id}><Pin id={g.id} /><p><span>{g.label} {gradeStep(now, RULES.notebook.skillGrade).label}</span><b>{num(now)}</b>{beat.done && g.by > 0 && <em>+{num(g.by)}</em>}</p>
+            <s style={{ '--c': colorOf(g.id), '--was': was + '%', '--now': v + '%' } as never} /></li>;
         })}</ul>
         <div class="plive-feed" role="log" aria-label={TEXT.log}>
           {rows.filter((r) => r.at <= t && r.at <= (kept?.at ?? Infinity)).map(row)}

@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-26 · Claude · [DEC-412](06-decisions/decision-log.md) · 가로 568 · 844 · 1363에서 새 게이지와 단추를 눈으로 확인. 전체 화면 검사는 배포 검사에서 함께 돌림. 실기기 확인은 남음.
+
 2026-12-26 · Claude · [DEC-411](06-decisions/decision-log.md) · 인기 · 팬덤을 보이는 곳 25군데를 점수로 바꿈. npm 단위 검사 4564 통과, 9 생략. 새 검사 tests/crowd.test.ts(폭 · 기준 · 숏폼 합). 옛 공개 모집 판의 시뮬은 옛 폭으로 돌림. 실기기 확인은 남음.
 
 2026-12-26 · Claude · [DEC-408](06-decisions/decision-log.md) · 자동 플레이(방식 4 × 12판, 120일)와 1년 비교(6판)를 전후로 잼. 옛 공개 모집 판의 후보로 도는 시뮬 검사(debut-sim · year-sim)는 그 판의 성장과 기준으로 돌리고, 고정 4인의 폭은 `gain-band.test.ts`가 지킴. 실제 기기 확인 전
