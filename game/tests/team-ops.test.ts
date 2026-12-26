@@ -1,3 +1,4 @@
+import {epilogue} from '../src/core/life/legacy'
 import {ensureFeed} from '../src/core/feed'
 import {split} from '../src/core/life/center'
 import {response} from '../src/core/life/partners'
@@ -132,4 +133,14 @@ it('기념일과 사진 기록',()=>{
  s.day=99;s.seen=undefined;s.lights=undefined;lifeNight(s,R)
  expect(b.text['anniv입사 100일']).not.toContain('사진')
  expect(b.text['anniv입사 100일']).toContain('함께')
+})
+
+it('그룹과 개인 결산',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ const result=epilogue(s)
+ b.text['outcome'+m.id]='개인 프로젝트';expect(epilogue(s)[0]).toBe(result[0])
+ expect(epilogue(s)[1]).not.toBe(result[1])
+ b.numbers.wallet=100;b.numbers['due'+m.id]=100
+ expect(start().teamOps?.numbers.wallet).toBeUndefined()
+ expect(start().teamOps?.numbers['due'+m.id]).toBeUndefined()
 })
