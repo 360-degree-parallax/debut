@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-26 · Codex · codex/link-daily-team · game/data/link-daily.json 재집계 57 + 30 = 87편, 답장 174갈래. 신규 일정 9·상시 12·연결 6·상태 3편. 기존 link-events.json 28편 97비트와 따로 센다. game/data JSON 189개, 새 이미지 없음.
+
 2026-12-26 · Claude · [DEC-407](06-decisions/decision-log.md) · 넷이 함께하는 날의 일 이름 34개와 연습실 라이브에 나오는 매니저의 기록 22묶음(44줄)을 새로 씀. 가안. 그림은 있던 연습 그림을 빌려 씀
 
 2026-12-26 · Claude · [DEC-395](06-decisions/decision-log.md) · 새 이야기와 그림 없음. 2~8주차 POST 메모로 빼던 글을 장면으로 되돌림. 이은 문장 2개, 때를 가리키는 말 고침, 4주 밤에 먼저 연락할 멤버 고르기 4개. 원문은 `game/data/week2-8-day.json`의 `lead` · `bridge` · `edits`.

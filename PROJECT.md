@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Codex · codex/link-daily-team · 첫 팀 네 방에 [오늘의 이야기](game/docs/link-daily.md)를 연결했다. 태건·도하·준희 각 10편을 추가했다. 99칸의 판정은 유지한다. 다음 검수는 기존 저장으로 여러 방을 번갈아 소진하는 장기 플레이.
+
 2026-12-26 · Claude · `day-title` · 하루 제목 화면을 새 모습으로([DEC-413](06-decisions/decision-log.md), main에 병합될 때 적용). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 사용자가 본 하얀 「DAY 02」 화면은 다른 곳이며 아직 재현하지 못함.
 
 2026-12-26 · Codex · [CONTENT-01~03](04-scenario/content-01-03-free8.md) 첫 팀 8주 · 컨디션과 복귀, PULSE 촬영본 및 라이브 원본 대조, 현장 선택 26편 구현. 본문은 game/src/core/free-eight-copy.ts.
