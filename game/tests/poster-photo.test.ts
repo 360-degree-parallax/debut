@@ -40,7 +40,7 @@ describe('실력 사진', () => {
     expect(Object.keys((posterData.stages[0] as { art: Record<string, string> }).art)).toEqual(TEAM);
   });
 
-  it('저녁마다 한 명씩 멤버 순서대로, 한 사람 한 번. 안내 줄 · 사진 · 말 차례', () => {
+  it('저녁마다 한 명씩 멤버 순서대로, 한 사람 한 번. 안내 줄 · 말 · 사진 차례', () => {
     const s = setup();
     expect(posterEvening(s, R)).toBe(false);
     raise(s, ...TEAM);
@@ -54,7 +54,7 @@ describe('실력 사진', () => {
     expect(order).toEqual(s.members.map((m) => m.id));
     expect(sent(s)).toHaveLength(4);
     const first = sent(s)[0]!;
-    expect(first.lines.map((l) => l.kind)).toEqual(['note', 'photo', undefined, undefined]);
+    expect(first.lines.map((l) => l.kind)).toEqual(['note', undefined, undefined, 'photo']);
     expect(first.lines[0]!.text).toBe('첫 월말 평가 기준까지 실력을 채웠어요');
     expect(s.gallery?.[first.tpl]).toBeTruthy(); // 사진첩 연결: 대화 = 사진첩 id
     expect(GALLERY.some((g) => g.id === first.tpl)).toBe(true);

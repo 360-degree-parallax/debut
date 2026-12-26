@@ -55,7 +55,7 @@
   {"screen": "첫 녹음 · 기록", "code": "src/ui/MemberTakes.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},
   {"screen": "첫 주(8일차)", "code": "src/ui/FirstWeek08.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
   {"screen": "공개 영상 · 사진", "code": "src/ui/PublicMotion.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},
-  {"screen": "PULSE 사진첩", "code": "src/ui/pulse/Album.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},
+  {"screen": "LINK 사진첩", "code": "src/ui/LinkGallery.tsx", "now": "vn-1221/T0x.png", "cut": "arms"},
   {"screen": "PULSE 첫 게시물 · 인기", "code": "src/ui/pulse/Pulse.tsx", "now": "vn-1221/T0x.png · art/link-live/T0x.webp · portrait/T0x.webp", "cut": "chest"},
   {"screen": "PULSE 스쿱 단체", "code": "src/ui/pulse/Scoop.tsx", "now": "vn-1221/T0x.png", "cut": "chest"},
   {"screen": "PULSE 게시판", "code": "src/ui/pulse/Desks.tsx", "now": "art/link-live/T0x.webp · portrait/T0x.webp", "cut": "chest"},
