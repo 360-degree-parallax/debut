@@ -1,104 +1,12 @@
-/* TEAM 픽셀 재질(DEC-259, 확정 시안 C-05). 민트 선 · 빗금 · 점은 원본 그림 그대로(DEC-271의 예외).
+/* TEAM 픽셀 재질(DEC-259). 멤버 화면은 DEC-373에서 픽셀을 뺌(team-member.css).
    글꼴 · 굵기 · 단추는 px-btn.css(프리텐다드 500 · 600). */
 .wrap.app main.tabbed .pane-me.t1{--font-ko:var(--px-ui-font);--font-display:var(--px-ui-font)}
 .wrap.app main.tabbed .pane-me.t1,.wrap.app main.tabbed .pane-me.t1 *{font-family:var(--px-ui-font)!important;letter-spacing:var(--px-track)!important}
-.pane-me.t1[data-team=members]:is([data-view=root],[data-view=big]){--pxl:21px;--pxm:17px;--pxx:31px}
-@media (max-width:900px){.pane-me.t1[data-team=members]:is([data-view=root],[data-view=big]){--pxl:19px;--pxm:16px;--pxx:27px}}
-@media (max-height:340px){.pane-me.t1[data-team=members]:is([data-view=root],[data-view=big]){--pxl:18px;--pxm:14px;--pxx:24px}}
-.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root],[data-view=big]) :is(b,span,small,em,div,button,.tb-name){text-shadow:var(--px-ui-shadow)}
 /* 위 줄 */
-.wrap.app main.tabbed .pane-me.t1 .office-brand .t1-title{font-size:var(--pxl,21px);font-weight:var(--px-w-strong)}
-.wrap.app main.tabbed .pane-me.t1.tm>.nb-tabs button,.wrap.app main.tabbed .pane-me.t1.tm[data-team=members]:is([data-view=root],[data-view=big])>.nb-tabs button{font-size:var(--pxm,17px);font-weight:var(--px-w-text);text-underline-offset:10px}
-.wrap.app main.tabbed .pane-me.t1[data-team=members]>.office-brand .team-week,.wrap.app main.tabbed .pane-me.t1 .tb-acts button.tb-btn,.t1-big.tb2>.t1-tiles>div{font-size:var(--pxm);font-weight:var(--px-w-strong)}
+.wrap.app main.tabbed .pane-me.t1 .office-brand .t1-title{font-size:21px;font-weight:var(--px-w-strong)}
+.wrap.app main.tabbed .pane-me.t1.tm>.nb-tabs button{font-size:17px;font-weight:var(--px-w-text);text-underline-offset:10px}
 .wrap.app main.tabbed .pane-me.t1 .tm-gear .px-ico{width:26px;height:22px;filter:drop-shadow(2px 2px 0 var(--px-ink))}
 .wrap.app main.tabbed .pane-me.t1 :is(dialog,.t1-old) :is(button,.nb-card,.nb-paper,.card,.ds-card){border-radius:0}
-
-/* 첫 화면: 색 면 · 빗금 */
-.tb-room{image-rendering:pixelated}
-.tb-tint[data-who=T01]{background:url('/ui/px-tint-T01.webp') 0 0/100% 100%;image-rendering:pixelated}
-.tb-tint[data-who=T02]{background:url('/ui/px-tint-T02.webp') 0 0/100% 100%;image-rendering:pixelated}
-.tb-tint[data-who=T03]{background:url('/ui/px-tint-T03.webp') 0 0/100% 100%;image-rendering:pixelated}
-.tb-tint[data-who=T20]{background:url('/ui/px-tint-T20.webp') 0 0/100% 100%;image-rendering:pixelated}
-.tb-fill[data-who=T01]{background:url('/ui/px-fill-T01.webp') 0 0/16px 100%;image-rendering:pixelated}
-.tb-fill[data-who=T02]{background:url('/ui/px-fill-T02.webp') 0 0/16px 100%;image-rendering:pixelated}
-.tb-fill[data-who=T03]{background:url('/ui/px-fill-T03.webp') 0 0/16px 100%;image-rendering:pixelated}
-.tb-fill[data-who=T20]{background:url('/ui/px-fill-T20.webp') 0 0/16px 100%;image-rendering:pixelated}
-.tb-lines{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(2px 2px 0 var(--px-ink))}
-.tb-top{display:none}
-.tb-art{filter:none}
-.tb-row{grid-template-columns:44px minmax(max-content,calc(104 * var(--u))) minmax(max-content,calc(92 * var(--u))) minmax(max-content,calc(40 * var(--u))) max-content}
-.tb-row .px-face{--px-face:44px}
-@media (max-height:340px){.tb-row{grid-template-columns:36px minmax(max-content,calc(104 * var(--u))) minmax(max-content,calc(92 * var(--u))) minmax(max-content,calc(40 * var(--u))) max-content}.tb-row .px-face{--px-face:36px}}
-.tb-row .tb-name{font-size:var(--pxl);font-weight:var(--px-w-strong)}
-.tb-row .tb-main,.tb-row .tb-main b,.tb-hp{font-size:var(--pxm);font-weight:var(--px-w-text)}
-.tb-hpbar,.tb-hpbar.low{height:auto;border-radius:0;background:none;overflow:visible}
-.tb-pick .tb-name{font-size:var(--pxx);font-weight:var(--px-w-strong)}
-.tb-pick .tb-when,.tb-pick .tb-left,.tb-pick .tb-left b{font-size:var(--pxm);font-weight:var(--px-w-text)}
-.tb-pick .tb-main,.tb-pick .tb-main b{font-size:var(--pxl);font-weight:var(--px-w-text)}
-.tb-pick>.px-stat{position:absolute;left:calc(144 * var(--u));top:calc(16 * var(--u))}
-.tb-goal{height:auto;background:none;border-radius:0;width:calc(226 * var(--u))}
-.tb-goal .px-cells{width:100%;height:auto}
-.wrap.app main.tabbed .pane-me.t1 .tb-acts button.tb-btn{height:max(44px,44 * var(--u))}
-
-/* 크게 보기 */
-.tb-ghost{display:none}
-.wrap.app main.tabbed .pane-me.t1 .tb-title button.t1-name{font-size:var(--pxl);font-weight:var(--px-w-strong)}
-.wrap.app main.tabbed .pane-me.t1 .tb-title .t1-name small,.tb-states>span{font-size:var(--pxm);font-weight:var(--px-w-text)}
-.wrap.app main.tabbed .pane-me.t1 .tb-title button.t1-back{font-size:var(--pxl)}
-.tb-states .px-stat{gap:0}
-.tb-states .px-stat em{width:36px;height:28px;font-size:14px}
-.tb-states .px-stat .px-cells{width:36px;height:auto}
-/* 능력치 막대 = 열 칸: 칸 사이를 먹색으로 끊음 */
-.tb-bar,.t1-skill.up .tb-bar{clip-path:var(--px-step);font-size:var(--pxm);font-weight:var(--px-w-text);
-  background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 3px),#120c24 0 10%),linear-gradient(90deg,var(--g-d) 0,var(--g) var(--p),var(--grade-empty) 0)}
-/* 막대 안 이름은 흰 글 + 먹색 그림자(밝은 칸에 걸쳐도 읽힘). 이번 달 오름은 「+n」만 민트 */
-.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar>span{color:#fff;text-shadow:0 0 3px #120c24,0 0 3px #120c24,0 1px 6px #120c24}
-.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar em{font-size:var(--pxm)!important;font-weight:var(--px-w-strong);color:var(--fl-mint);padding:0 6px;border-radius:8px;background:#120c24e0;text-shadow:none}
-/* 낮은 창: 막대가 좁아도 이름 · +n이 한 줄 */
-.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar :is(span,em){white-space:nowrap}
-@media(max-height:380px){.wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar{padding:0 6px 0 10px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-skill .tb-bar em{padding:0 2px;font-size:13px!important}}
-.t1-skill>b{display:flex}
-.t1-big.tb2>.t1-tiles>div{font-size:var(--pxm);height:max(30px,34 * var(--u))}
-.t1-big.tb2>.t1-tiles b{font-size:var(--pxm);font-weight:var(--px-w-strong)}
-.wrap.app main.tabbed .pane-me.t1 .t1-big.tb2 .t1-thumbs button{border-radius:0}
-.tb2 .t1-thumbs .px-face{--px-face:40px}
-.tb2 .t1-thumbs button:not([aria-pressed=true]) .px-face{filter:brightness(.72)}
-/* 실력 창 */
-.wrap.app .pane-me.t1 dialog.t1-sheet{border-radius:0}
-.wrap.app .pane-me.t1 .t1-sheet .t1-bar{border-radius:0;clip-path:var(--px-step)}
-.t1-sheet .t1-bar :is(i,u){border-radius:0}
-/* 확정 시안의 자리 */
-.wrap.app main.tabbed .pane-me.t1 .t1-home button.tb-person{translate:0 calc(26 * var(--u))}
-.tb-pick .tb-when{translate:0 calc(-7 * var(--u))}
-.tb-pick .tb-left{translate:0 calc(6 * var(--u))}
-.tb-pick .tb-left .px-grade{margin:0 2px 0 0}
-/* 좁은 가로폰: 크게 보기 윗줄이 갈래 탭과 겹치지 않게 */
-@media (max-width:900px){
-  .wrap.app main.tabbed .pane-me.t1.tm[data-team=members][data-view=big]>.nb-tabs button{font-size:14px}
-  .wrap.app main.tabbed .pane-me.t1 .tb-title .t1-name small,.tb-states>span{font-size:14px}
-  .tb-states{gap:4px;margin-left:6px}
-  .wrap.app main.tabbed .pane-me.t1.tm[data-team=members][data-view=big]>.nb-tabs{gap:9px}
-  .wrap.app main.tabbed .pane-me.t1 .tb-title button.t1-name{font-size:18px;gap:4px}
-  .tb-pick>.px-stat em{width:38px}
-  .tb-pick>.px-stat{left:calc(140 * var(--u))}
-  .wrap.app main.tabbed .pane-me.t1 .tb-pick .tb-when,.wrap.app main.tabbed .pane-me.t1 .tb-pick .tb-main{left:calc(214 * var(--u))}
-  .tb-states .px-stat em{width:30px}
-  .tb-states .px-stat .px-cells{width:30px}
-}
 /* 개발자 서랍(시험용): 픽셀 글꼴 이름이 넓어 머리 줄을 가려, 왼쪽 빈 가장자리로 */
 .wrap.app.tab-me details.devdock[data-tools]{--dx:2px;--dy:46%}
 .wrap.app.tab-me:has([data-manager]) details.devdock[data-tools]{--dx:46%;--dy:2px}
-/* 낮은 띠(568×320): 머리의 체력 세 칸은 숫자 아래 이름, 「수첩」 글은 접어 탭과 겹치지 않게.
-   능력치 네 줄은 낮춰 아래 호감도 줄 위에서 끝남. 993×459에는 걸리지 않음 */
-@container t1band (max-height:280px){
-  .wrap.app main.tabbed .pane-me.t1 .tb-title .t1-name small{display:none}
-  .t1-big.tb2 .tb-states{gap:6px;margin-left:10px}
-  .wrap.app .t1-big.tb2 .tb-states>span{flex-direction:column;gap:0;font-size:11px;line-height:13px}
-  .t1-big.tb2 .tb-states .px-cells{display:none}
-  .t1-big.tb2 .tb-states .px-stat em{width:34px;height:28px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2 button.t1-skill{top:calc(50px + var(--i) * 43px);height:43px;min-height:43px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2 button.t1-skill:nth-child(n+5){top:calc(50px + (var(--i) - 4) * 43px)}
-  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2 .tb-bar{height:31px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-big.tb2>.t1-tiles>div{height:26px}
-}
