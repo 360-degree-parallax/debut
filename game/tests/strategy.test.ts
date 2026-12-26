@@ -31,3 +31,10 @@ it('벌점 후 재발과 면담 기록 보존',()=>{
  expect(deserialize(serialize(s)).teamOps?.numbers['safe'+id]).toBe(s.day+28)
  expect(previous(s,id)).toBe('')
 })
+import {stage} from '../src/core/relations'
+it('함께한 날과 개인 목표가 관계에 반영되고 경계가 높으면 보정 해제',()=>{
+ const r={chemi:38,rapport:41,guard:59,sharedDays:8,personalGoal:true}
+ expect(stage(r,R)).toBe(2)
+ expect(stage({...r,guard:80},R)).toBeLessThan(2)
+ expect(stage({...r,guard:50,rapport:55,promisesKept:2},R)).toBeGreaterThanOrEqual(3)
+})

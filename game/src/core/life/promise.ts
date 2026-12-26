@@ -31,5 +31,5 @@ export const feature:Feature={title:'개인 약속',night(s,b,R){
  change(s,R,'disclose'+id,[{kind:'mgr',member:id,axis:'rapport',by:-10},{kind:'mgr',member:id,axis:'guard',by:8}])
  note(s,b,'비밀을 지키지 못했다.')
  }})
- return {detail:m.name+' · 이행 '+val(b,kept)+'회'+(due===undefined?'':' · D'+(due+1)+'까지')+' · '+(b.text['secret'+id]??'기록 없음'),actions}
+ return {detail:m.name+' · 함께한 날 '+(s.rel.mgr[id]?.sharedDays??0)+'일 · 이행 '+val(b,kept)+'회'+(due===undefined?'':' · D'+(due+1)+'까지')+' · '+(b.text['secret'+id]??'기록 없음'),actions}
 }}

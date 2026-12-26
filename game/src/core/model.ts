@@ -62,6 +62,10 @@ export interface MgrRel {
   guardUpDay?: number;
   /** 마지막으로 판정한 관계 단계(DEC-176, reclassify가 씀). 내려갈 때 여유를 두는 기준. 없으면 점수만으로 판정 */
   stage?: number;
+  sharedDays?: number;
+  sharedLast?: number;
+  promisesKept?: number;
+  personalGoal?: boolean;
 }
 
 export interface PairRel {
