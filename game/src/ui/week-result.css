@@ -57,3 +57,6 @@
 
 /* 밝은 카드 위의 등급 글자: 같은 등급 색의 진한 쪽 */
 .wrap.app .ws.wk-result .wk-members .g-letter.g-letter[data-grade]{color:var(--g-d)!important;font-weight:600}
+/* 얼굴 옆에 이름이 한 줄로(칸이 밀려 이름이 두 줄로 꺾이던 것) */
+.wrap.app .ws.wk-result .wk-members li>.wk-face{grid-area:1/1}
+.wrap.app .ws.wk-result .wk-members li>strong{grid-area:1/2;white-space:nowrap}
