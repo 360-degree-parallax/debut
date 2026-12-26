@@ -1,6 +1,7 @@
 # DEBUT 프로젝트 관리
 
 2026-12-26 · Claude · 1주차 이야기 열세 대목을 하루 중간중간에 배치([DEC-391](06-decisions/decision-log.md), `claude/week1-story`, 배포 전). 새 원고 없음(이음 문장 셋). 합계 유지. 남은 일: 고친 문장 확인, 2~4주차 배치.
+2026-12-26 · Claude · 태건 SD 얼굴의 주황 피부를 LINK 사진의 구릿빛으로 보정(사용자 「태건 sd 피부색 보정해서 넣어줄래?」, `claude/taegeon-sd`). 그림 수와 합계 유지.
 2026-12-26 · Claude · 일정 다음 화면(하루 시작 · 안내 말 · 금요일 팬 반응 · 첫 주 사진)을 1주차 일정과 같은 모습으로, LINK 대화방 얼굴은 왼쪽 절반을 채우며 이마부터 턱까지 크게([DEC-390](06-decisions/decision-log.md), `claude/week-plan-look`). 합계 유지.
 2026-12-26 · Claude · 1주차 일정 화면과 요일 고르기 여섯 탭을 아침 「오늘 일 바꾸기」와 같은 모습으로([DEC-390](06-decisions/decision-log.md), `claude/week-plan-look`, 배포 전). 고르는 규칙 · 글 · 값은 그대로. 합계 유지.
 2026-12-26 · Claude · PULSE 익명 글 상세를 「팬 글」 틀로([DEC-380](06-decisions/decision-log.md)) · LINK 답 단추를 보라 + 얇은 밑줄 네모로(`claude/doha-practice-line`, 배포 전). 글 · 규칙 · 저장은 그대로. 합계 유지.
@@ -18,6 +19,7 @@
 2026-12-26 · Claude · `rel-map` · TEAM 「관계」 지도와 「두 사람 상세」 구현([DEC-369](06-decisions/decision-log.md)). 짝의 호흡이 가득 찬 장면과 새로 발견한 말에서도 상세로 들어감. 남은 일: 장면마다 맞는 그림, 자리글 다듬기(`team-pair.json`). 합계 유지.
 2026-12-26 · Claude · `merge-ship` · 수첩을 LINK 「나에게」 방으로 옮기기로 확정([DEC-381](06-decisions/decision-log.md)), 개발 전. 관계 지도 · 멤버 화면 · LINK 사진첩 · 오늘 일 바꾸기가 합쳐진 뒤 시작. 합계 유지.
 2026-12-26 · Claude · `harness` · 검사 · 배포 도구 정리. 검사 목록을 [verify.mjs](game/tools/verify.mjs) 한 곳에 모아 겹쳐 돌리고, GitHub 검사는 여섯 묶음으로 나눔. 배포([ship.mjs](game/tools/ship.mjs)) · 작업 폴더([worktree.mjs](game/tools/worktree.mjs)) 도구와 작업 전 훅 추가. 기존 검사는 모두 유지하고 CI에 없던 화면 시험 6개(store146 · home-day · road-wall · empty-preview · link-auto · friday-bye)를 더함. 게임 화면 · 수치 영향 없음, 합계 유지.
+2026-12-26 · Claude · `first-meet2` · 1화 첫 대면 준희와 둘째 날 앞머리([DEC-392](06-decisions/decision-log.md)). 뺐던 1~8화 그림 자리가 모두 찼음(앞머리 그림의 옷은 검은색으로 고침). 남은 일: 아직 그림이 붙지 않은 7화 준희 · 윤진혁, 8화 데뷔 무대. 제작 완료 수 · 분모 · 합계는 유지. [모아 보기](02-reference/picked-art/index.html) 513장.
 2026-12-26 · Claude · `first-meet` · 1화 첫 대면 얼굴 그림 3장과 2주 그림 2장([DEC-389](06-decisions/decision-log.md)). 남은 일: 첫 대면 준희, 1화 승재 · 준희 앞머리(뜨지 않는 마지막 1장). 제작 완료 수 · 분모 · 합계는 유지. [모아 보기](02-reference/picked-art/index.html) 511장.
 2026-12-26 · Claude · `ep18-new2` · 1~8화 새 그림 다섯 장 더([DEC-388](06-decisions/decision-log.md)). 뜨지 않는 그림은 3장(1화 승재 · 준희 앞머리, 2화 태건 휴식 · 도하 현장)만 남음. 남은 일: 그 3장과 첫 대면 네 사람 얼굴 그림. 제작 완료 수 · 분모 · 합계는 유지. [모아 보기](02-reference/picked-art/index.html) 506장.
 2026-12-26 · Claude · `ep18-new` · 1~8화 새 그림 다섯 장([DEC-387](06-decisions/decision-log.md)). 뺐던 그림 가운데 3장이 돌아왔고 7장은 아직 뜨지 않음. 남은 일: 첫 대면 네 사람 얼굴 그림, 태건 자리 · 도하 가운데 · 카페 · 2화 승재 영상 다시 그리기. 제작 완료 수 · 분모 · 합계는 유지. [모아 보기](02-reference/picked-art/index.html) 501장.
