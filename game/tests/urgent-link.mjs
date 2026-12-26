@@ -268,14 +268,16 @@ try {
     assert.match(await g.locator('[data-chip=talk]').getAttribute('aria-label'),/답할 일 · .+에게 온 톡/);
     await t.shot('12-friday-chip');
     await g.locator('.df-go').click();
-    await g.getByText(/LINK 답장 대기/).first().waitFor({timeout:15000});
+    // DEC-378: 창 없이 남은 검수 줄이 밝아지고 하루가 넘어가지 않음. 급한 톡도 목록에 그대로
+    await g.locator('.nm-item[data-must]').filter({hasText:'검수해야 하루를 마칠 수 있어요'}).first().waitFor({timeout:15000});
+    assert.ok(await g.locator('[data-chip=talk]').first().isVisible(),'급한 톡이 계속 보임');
     assert.equal(await g.locator('[data-bye], .fb').count(),0,'퇴근길 전에 먼저 물음');
     await t.close();
   }
   // ⑧ 회사 일정이 있는 날: 아침 · 진행 · 밤의 윗줄. 720 · 844에서 한 줄, 다른 글과 겹치지 않음
   {
     const t=await open(saves.company),{g}=t;
-    const row=async(label,box)=>{
+    const row=async(label,box,list=false)=>{
       for(const width of [720,844]){
         await t.p.setViewportSize({width,height:width===720?406:390});await t.p.waitForTimeout(500);
         const r=await g.locator(box).first().evaluate(e=>{
@@ -286,10 +288,11 @@ try {
             const q=o.getBoundingClientRect();
             if(bs.some(b=>Math.min(b.right,q.right)-Math.max(b.left,q.left)>2&&Math.min(b.bottom,q.bottom)-Math.max(b.top,q.top)>2))hit.push(o.textContent.trim().slice(0,20));
           }
-          return {tops:new Set(bs.map(b=>Math.round(b.top))).size,left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),max:innerWidth,hit,
+          return {n:bs.length,tops:new Set(bs.map(b=>Math.round(b.top))).size,left:Math.min(...bs.map(b=>b.left)),right:Math.max(...bs.map(b=>b.right)),max:innerWidth,hit,
             small:bs.some(b=>b.height<43)};
         });
-        assert.equal(r.tops,1,label+' '+width+' 한 줄');
+        // 밤 목록은 세로로 한 줄에 하나씩(DEC-378), 윗줄은 옆으로 한 줄
+        if(list)assert.ok(r.n>=2&&r.tops===r.n,label+' '+width+' 한 줄에 하나 '+JSON.stringify(r));else assert.equal(r.tops,1,label+' '+width+' 한 줄');
         assert.ok(r.left>=0&&r.right<=r.max,label+' '+width+' 넘침 '+JSON.stringify(r));
         assert.deepEqual(r.hit,[],label+' '+width+' 겹침');
         assert.equal(r.small,false,label+' 44px');
@@ -319,7 +322,7 @@ try {
     // 그날 얻은 사진 창이 뜨면 닫고 봄
     const photo=g.locator('dialog.dbx-stage');
     if(await photo.waitFor({timeout:5000}).then(()=>true,()=>false)){await photo.getByRole('button',{name:/닫기|×/}).first().click();await photo.waitFor({state:'detached',timeout:10000})}
-    await row('11-company-night','.df-todo');
+    await row('11-company-night','.nm-todo',true);
     await g.locator('[data-chip=talk]').first().click();
     await g.locator('.df-talk .lkx-answer-row button').first().waitFor({timeout:30000});
     await t.close();
