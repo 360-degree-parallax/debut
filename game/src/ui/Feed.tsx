@@ -319,7 +319,7 @@ function Fans({ s, run, back }: { s: GameState; run: Run; back: () => void }) {
   const fans = fansView(s, R);
   return (
     <div class="fans">
-      <div class="feed-head"><button onClick={back}>← 피드</button><span class="muted small">팔로우한 계정이 달라지면 알림 · 수첩에 남음</span></div>
+      <div class="feed-head"><button onClick={back}>← 피드</button><span class="muted small">팔로우한 계정이 달라지면 알림 · 할 일과 기록에 남음</span></div>
       <ul class="feed-list">
         {fans.map((f) => (
           <li key={f.id} class="fan">

@@ -1,4 +1,5 @@
 import { memberImg } from '../member-art';
+import { StageReference } from '../StageReference';
 import { AnswerMark, answerLabel, cardOf as doneCardOf, justAnswered, replyOf, valueRows } from '../incident-done';
 import { EmptyPreview } from '../EmptyPreview';
 import { PulseHome } from './PulseHome';
@@ -369,6 +370,10 @@ function SavedScreen({ s, run, openPost, openAccount, back, home, openArticle, o
     <div class="gp-tabs pd-tabs" role="group" aria-label={UI.saved}>{UI.savedTabs.map((k, i) => <button key={k} aria-pressed={tab === i} onClick={() => showTab(i)}><span>{k}{i === 3 && badge > 0 && <b class="cn">{badge}</b>}</span></button>)}</div>
     {tab < 3 && (cards.length ? <div class={'pd-wall' + (columns > 4 ? ' more' : '')}>{cards}</div>
       : <div class="pd-none">{s.members[0] && <img {...memberImg(portraitUrl(memberArt(s.members[0].id)), 'chest')} alt="" />}<p>{tab === 2 ? '담아 둔 문장이 없어요.' : tab === 1 ? '저장한 사진이 없어요.' : '게시물에서 저장한 글이 여기에 모여요.'}</p></div>)}
+    {(tab === 0 || tab === 2) && lines.some(({ note, post, expired }) => note.stage && (post || expired)) && <ul class="pd-refs">
+      {lines.filter(({ note, post, expired }) => note.stage && (post || expired)).map(({ note }) => <li key={note.id + note.line} data-reference={note.id}>
+        <p>“{note.quote}”</p><StageReference s={s} note={note} run={run} /></li>)}
+    </ul>}
     {tab === 3 && <>
       <div class="fp-summary"><b>{A.following} {favorites.length}명</b><span>상대에게 알려지지 않아요.</span></div>
       {changes.slice(0, 6).map(({ account: f, day, text }, i) => <button key={'c' + i} class="pu-fanrow fp-note" onClick={() => openAccount(f.id)}>

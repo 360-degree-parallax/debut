@@ -405,17 +405,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await checkScreen(name);
       const id = await page.locator('.fw.tut:visible').first().getAttribute('data-scene');
       if (!seenTut.has(id)) { seenTut.add(id); await rec(`${name} 대본(${id})`); }
-      // DEC-153 N2: 장면 속 ☰ 수첩 = 홈 수첩과 같은 것(탭 5개). 한 장면에서 탭마다 한 번씩 열어 보고 닫음
-      if (!seenTut.has('nb-in') && (await page.locator('.fw.tut:visible .sl-bar button').count())) {
+      // DEC-381: 장면 속 윗줄 단추는 지난 대사 보기만. 한 장면에서 한 번 열어 보고 닫음
+      if (!seenTut.has('nb-in') && (await page.locator('.fw.tut:visible .sl-bar .vn-book').count())) {
         seenTut.add('nb-in');
-        await page.locator('.fw.tut:visible .sl-bar button').first().click();
+        await page.locator('.fw.tut:visible .sl-bar .vn-book').first().click();
         await page.waitForTimeout(80);
-        const labs = (await page.locator('.dk-book .dk-tabs button').evaluateAll((a) => a.map((b) => b.dataset.tab))).join(','); // DEC-223 수첩
-        if (labs !== 'task,member,rel,rec,script,save') errs.push(`${name}: 장면 속 수첩 탭이 다름 (${labs})`);
-        for (const [k, t] of [['task', '할 일'], ['member', '멤버'], ['script', '본 이야기'], ['save', '저장']]) { await page.locator(`.dk-book .dk-tabs [data-tab=${k}]`).click(); await page.waitForTimeout(60); await rec(`${name} 장면 속 수첩 ${t}`); }
-        await page.locator('.sl-close').click();
+        if (!(await page.locator('.sl-drawer .sl-quote').count())) errs.push(`${name}: 장면 속 지난 대사가 비어 있음`);
+        await rec(`${name} 장면 속 지난 대사`);
+        await page.locator('.sl-drawer .sl-close').click();
         await page.waitForTimeout(60);
-        if (await page.locator('.dk-book').count()) errs.push(`${name}: 장면 속 수첩 닫기가 안 됨`);
+        if (await page.locator('.sl-drawer').count()) errs.push(`${name}: 장면 속 지난 대사 닫기가 안 됨`);
       }
       await adv(); // 긴 대본(Codex DAY 1 · #17)은 줄을 다 넘긴 뒤에야 끝 버튼이 나옴
       if (await page.locator('.t4-name input').isVisible()) {
@@ -972,7 +971,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const press = async (sel) => { await page.locator(sel).first().click(); await page.waitForTimeout(60); };
   const seen = async (sel, name) => { await rec(await page.locator(sel).count() ? name : `${name}(안 열림)`); if (!(await page.locator(sel).count())) errs.push(`${name}: ${sel} 없음`); };
 
-  // 멤버 한 화면(DEC-373) → 수첩 멤버 쪽(관찰 노트 · 활동 이력 · 함께 본 장면, DEC-240) → 비교 → 이번 달 목표
+  // 멤버 한 화면(DEC-373) → 활동 이력(성장 · 함께 본 장면, DEC-381) → 비교 → 이번 달 목표
   await openTeam(page);
   const nMembers = await page.locator('.tm2-faces button').count();
   await rec(nMembers >= 3 ? 'TEAM 멤버' : 'TEAM 멤버(얼굴 수 안 맞음)');
@@ -984,11 +983,11 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await press('.tm2-faces button[aria-pressed=false]');
   await seen('.tm2', 'TEAM 멤버 바꾸기');
   await press('[data-team-profile]');
-  await seen('dialog .nb-detail .pf-facts', 'TEAM 멤버 → 수첩 멤버 쪽');
-  if (!(await page.locator('.nb-detail').innerText()).trim()) errs.push('수첩 멤버 쪽: 내용이 없음');
-  await tap44('수첩 멤버 쪽');
-  await press('.nb-detail .nb-back');
-  if (await page.locator('.nb-detail').count() || !(await page.locator('.tm2').count())) errs.push('수첩 멤버 쪽: 뒤로 → 멤버 화면이 아님');
+  await seen('.ml-sheet .nb-detail', 'TEAM 멤버 → 활동 이력');
+  if (!(await page.locator('.ml-sheet .nb-detail').innerText()).trim()) errs.push('활동 이력: 내용이 없음');
+  await tap44('활동 이력');
+  await press('.ml-sheet .ml-x');
+  if (await page.locator('.ml-sheet').count() || !(await page.locator('.tm2').count())) errs.push('활동 이력: 닫기 → 멤버 화면이 아님');
   await press('[data-team-compare]');
   await seen('[data-team-star] .ts-radar', 'TEAM 비교');
   if (hidden.test(await page.locator('[data-team-star]').innerText())) errs.push('TEAM 비교: 숨김 값');
@@ -1105,7 +1104,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('[data-rk-back]').dispatchEvent('click');
   if (await page.locator('.rk').count()) errs.push('컬렉션 닫기가 안 됨');
 
-  // 나와 회사: 사무실. 옛 「오늘 업무 · 약속」 자리는 주간표(못 여는 날은 수첩, DEC-240)
+  // 나와 회사: 사무실. 옛 「오늘 업무 · 약속」 자리는 주간표(못 여는 날은 할 일과 기록, DEC-381)
   await office();
   await rec(await page.locator('.to-spot').count() === 4 ? 'TEAM 사무실(물건 4)' : 'TEAM 사무실(물건 수 안 맞음)');
   const spotHit = await page.evaluate(() => {
@@ -1117,7 +1116,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('TEAM 사무실');
   if (await page.locator('[data-office="note"]').count()) {
     await press('[data-office="note"]');
-    await rec(await page.locator('.dk-todo .nb-task').count() ? 'TEAM 사무실 → 수첩 업무' : 'TEAM 사무실 → 수첩 업무(안 열림)');
+    await rec(await page.locator('.dk-todo .nb-task').count() ? 'TEAM 사무실 → 할 일과 기록' : 'TEAM 사무실 → 할 일과 기록(안 열림)');
     await page.locator('.dk-x').click();
   } else {
     await press('[data-office="week"]');
@@ -1318,11 +1317,16 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await rec(await page.locator('.savebox .err').count() ? '나 저장 칸(불러오기 오류)' : '나 저장 칸(오류 안 보임)');
   await page.locator('.dk-files-x').click();
   await page.locator('dialog.dk-save .dk-x').click();
-  // 명단 프로필 카드(DEC-092)
-  await openTeam(page);
-  await press('[data-team-profile]');
-  await rec(await page.locator('.nb-detail .pf-facts').count() ? '프로필(수첩 멤버 쪽)' : '프로필(안 열림)');
-  if (await page.locator('.nb-detail .nb-back').count()) await page.locator('.nb-detail .nb-back').click();
+  // 명단 프로필(DEC-092 · DEC-381): 사실 칸은 LINK 프로필 카드
+  await page.locator('.mtabs [data-tab=chat]').click();
+  if (await page.locator('.lkx-facecard').count()) {
+    await press('.lkx-facecard');
+    await press('button.lkx-name');
+    await press('[data-lk-act="profile"]');
+    await rec(await page.locator('[data-lk-facts] .pf-facts').count() ? '프로필(LINK 카드)' : '프로필(안 열림)');
+    await press('.lkc-x');
+    await press('.lkx-back');
+  }
   // 데뷔곡 제작(song.ts, 셋째 달): 데모 회의(대화 · 후보) → 편곡 확인(대화 · 원안/수정) → 기존 역할 회의 → 곡 파트(첫 소절 · 엔딩 · 화음) → 녹음 · 테이크(대화 · 그대로/한 번 더) → 정리(리허설 안내) → 첫 결산(관찰 · 가져갈 것 하나) → 콘셉트 회의 추천 표시
   await dev(page, '데뷔곡 제작 시험');
   // DEC-218: 대화 → 사선 화면, 노래 줄

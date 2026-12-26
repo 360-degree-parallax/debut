@@ -69,8 +69,8 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
     </div>
     <div class="bz-actions">
       {editing?<><button onClick={()=>edit(false)}>취소</button>
-        <button onClick={()=>{run(x=>saveBuzzLine(x,R,id,line,source));edit(false)}}>수첩에 저장</button></>:
-        <><span role="status">{saved.length?'수첩 · 키워드에 '+saved.length+'문장 저장됨':''}</span><button onClick={()=>begin(0)}>문장 담기</button></>}
+        <button onClick={()=>{run(x=>saveBuzzLine(x,R,id,line,source));edit(false)}}>저장한 글에 담기</button></>:
+        <><span role="status">{saved.length?'저장한 글에 '+saved.length+'문장 저장됨':''}</span><button onClick={()=>begin(0)}>문장 담기</button></>}
     </div>
   </section>
 }

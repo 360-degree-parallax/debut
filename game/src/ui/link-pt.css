@@ -149,3 +149,15 @@ dialog.gl-view footer .gl-heart.on{color:#ffc4f0}
   dialog.gl-view footer{gap:6px}
 }
 @media (prefers-reduced-motion:reduce){.lkx .gl-row>.gl-hang{animation:none}}
+/* 「프로필」 단추로 펼치는 사실 판(DEC-381) */
+.wrap.app .lkc.lkp .lkp-facts{position:absolute;left:2%;top:13%;bottom:calc(max(44px,calc(48 * var(--k))) + 4%);width:64%;z-index:11;margin:0;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:10px 18px;border:0;border-radius:0;box-shadow:none;background:#120c24!important;font-size:14px;line-height:1.5;word-break:keep-all}
+.wrap.app .lkc.lkp .lkp-facts .pf-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:8px 0}
+.wrap.app .lkc.lkp .lkp-facts .pf-facts dt{color:#b9a9d8}
+.wrap.app .lkc.lkp .lkp-facts .pf-facts dd{margin:0}
+.wrap.app .lkc.lkp .lkp-facts h3{margin:10px 0 4px;font-size:14px}
+.wrap.app .lkc.lkp .lkp-facts .nb-past-nav button{min-width:44px;min-height:44px;border:0;background:none;color:#fff}
+.wrap.app .lkc.lkp .lkp-facts .muted{color:#b9a9d8}
+.wrap.app .lkc.lkp .lkp-facts .pf-facts :is(dd,dd span){color:#fff!important;-webkit-text-fill-color:currentColor}
+.wrap.app .lkc.lkp .lkp-facts .pf-facts dd .muted{color:#b9a9d8!important}
+.wrap.app .lkc.lkp .lkp-facts > p:first-child{color:#e6dcfa}
+.wrap.app .lkc.lkp .lkp-facts * {border-radius:0!important}

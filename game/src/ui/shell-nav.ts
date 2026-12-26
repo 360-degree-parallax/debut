@@ -6,6 +6,7 @@ import { inOpening } from '../core/opening';
 import { companyDay } from './day-arc-view';
 import type { GameState } from '../core/model';
 import { R } from '../game';
+import desk from '../../data/desk.json';
 
 export type ShellTarget = 'weekly' | 'pulse';
 export const LINK_ROOM_EVENT = 'debut:link-room';
@@ -26,7 +27,7 @@ export function requestPulsePost(id: string): void {
 }
 export const takePulsePost = (): string | null => { const id = postAsk; postAsk = null; return id; };
 
-export type MenuId = ShellTarget | 'front' | 'record' | 'cash' | 'book';
+export type MenuId = ShellTarget | 'front' | 'record' | 'cash' | 'save';
 
 type Destination = ShellTarget | "front" | "home" | "menu" | "resources" | "settings";
 let pending: { t: Destination } | null = null;
@@ -63,7 +64,7 @@ export function menuItems(s: GameState): MenuItem[] {
   const gate = pulseLock(s);
   return [
     { id: 'weekly', label: '주간표', locked: false },
-    { id: 'book', label: '수첩', locked: false }, // DEC-223: 저장을 게임 중 여는 곳
+    { id: 'save', label: desk.log.menuSave, locked: false }, // DEC-381: 게임 중 저장 화면
     { id: 'record', label: '팀 기록', locked: false }, // DEC-225: 업무 기록 · 최근 7일 · 목표 · 재화를 하나로
     // DEC-247: 앞에 선 사람이 있는 HOME(데뷔 전 모양)인 날만. 주말은 매니저의 방, 회사 일정 날은 두 장면이라 없음
     ...(s.phase !== 'running' && s.day % 7 < 5 && !companyDay(s) ? [{ id: 'front' as const, label: '앞에 설 멤버', locked: false }] : []),

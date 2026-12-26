@@ -13,7 +13,7 @@
     "settings": "설정",
     "closeSettings": "설정 닫기",
     "close": "닫기",
-    "note": "수첩"
+    "note": "활동 이력"
   },
   "members": {
     "today": "D-DAY",
@@ -31,7 +31,7 @@
     "motivationLow": "의욕이 낮아요. 다 같이 외출해 보세요.",
     "empty": "담당 멤버가 정해지면 여기에서 볼 수 있어요.",
     "skills": "실력",
-    "openProfile": "{name} 수첩 열기",
+    "openProfile": "{name} 활동 이력 열기",
     "openMember": "{name} 크게 보기",
     "members": "멤버 고르기"
   },
@@ -115,7 +115,7 @@
     "confirm": "설치",
     "cancel": "그만두기",
     "week": "주간표",
-    "note": "수첩",
+    "note": "할 일과 기록",
     "desk": "내 책상",
     "deskNext": "{실력} {n}단계까지",
     "deskMax": "모든 능력이 최고 단계예요",

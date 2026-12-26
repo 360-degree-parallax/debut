@@ -11,11 +11,10 @@ import { junheeBase, junheeSurprised, speechOf } from './face-motion';
 import { standingBeat, standingTrack } from './standing-motion';
 import { useStillArt } from './Illust';
 import { SignalIcon } from './SignalIcon';
-import { notebookPages } from './StoryBook';
-import { BOOK_UI, type BookTab } from '../core/book';
-import { lazyComp } from './lazy';
+import { PastLines } from './PastLines';
+import { BOOK_UI } from '../core/book';
+import deskText from '../../data/desk.json';
 // 수첩은 장면 안에서 가끔 열림 → 늦게 받음(첫 로딩에 Feed · PULSE까지 끌려오지 않게)
-const Desk = lazyComp(() => import('./desk/Desk').then((m) => m.Desk), 1);
 import type { GameState } from '../core/model';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -24,7 +23,7 @@ import { FW } from '../core/firstweek';
 import { RULES } from '../core/config';
 import { dayTitle as titleForDay } from './chapter';
 import uiJson from '../../data/script-log-ui.json';
-import { MemberFace, portraitUrl } from './Face';
+import { portraitUrl } from './Face';
 import { npcBodyPath } from './Npc';
 import { faceArt } from './new-art';
 import { EmoteIcon } from './EmoteIcon';
@@ -149,7 +148,7 @@ export function VnStage(p: VnStageProps) {
   const cast = p.cast ?? [];
   const last = skipTarget(steps);
   const root = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<BookTab | null>(null); // 열린 수첩 탭(닫힘 = null)
+  const [tab, setTab] = useState<'script' | null>(null); // 열린 지난 대사(닫힘 = null)
   const bound = (n?: number) => Number.isSafeInteger(n) ? Math.max(0, Math.min(last, n!)) : 0;
   const [seen, setSeen] = useState(() => bound(p.initialSeen));
   const [artOnly, setArtOnly] = useState(false);
@@ -163,7 +162,7 @@ export function VnStage(p: VnStageProps) {
   const [idx, setIdx] = useState(() => bound(p.initialStep));
   const [auto, setAuto] = useState(false); // 자동 넘김은 기본 꺼짐(DEC-150)
 
-  const open = (next: BookTab | null) => { setMenu(false); setAuto(false); setTab(next); };
+  const open = (next: 'script' | null) => { setMenu(false); setAuto(false); setTab(next); };
   const showArt = (value: boolean) => {
     setAuto(false);
     setMenu(false);
@@ -467,8 +466,6 @@ export function VnStage(p: VnStageProps) {
   const lastFace = [...flat].reverse().find(l => l.who === front);
   const mood = lineMood(front, lastFace?.text ?? '', (lastPerson?.focus ? lastPerson.mood : undefined) ?? lastFace?.mood);
   const quotes = useMemo(() => steps.map((st) => readingBlocks(buildRows([st], 0, { showResult, me: 'manager', meName: L.me }))[0] ?? { name: '', text: '', note: false, results: [] as string[] }), [steps, showResult]);
-  const pages = notebookPages(p.state, flat, front, header.join(' · '));
-  const leaf = pages.active;
   const img = vnImage(p.art, null);
   const bond = stand ? undefined : cur?.bondCut;
   const story = stand ? undefined : bond ? 'bond/' + bond : cur?.storyCut;
@@ -568,7 +565,7 @@ export function VnStage(p: VnStageProps) {
           {/* 요일 제목은 같은 윗줄에 같은 크기로. 자리가 모자라면 말줄임 */}
           <div class="sl-clock">{header.flatMap((part,i) => [<span key={i}>{part}{p.due && i === header.length - 1 && <em class="vn-due"> · {p.due}</em>}</span>,
             ...(i === 0 && dayTitle ? [<span key="day" class="sl-subtitle">{dayTitle}</span>] : [])])}</div>
-          {book ? <button class="vn-book" aria-label="수첩" onClick={() => open('task')}><PixelIcon name="note"/><span>수첩</span></button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
+          {book ? <button class="vn-book" aria-label={deskText.log.lines} onClick={() => open('script')}><PixelIcon name="note"/><span>{deskText.log.linesShort}</span></button> : p.onClose && <button onClick={p.onClose}>{BOOK_UI.close}</button>}
           <button class="vn-view" aria-label="그림만 보기" onClick={() => showArt(true)}>
             <PixelIcon name="eye"/>
           </button>
@@ -578,7 +575,6 @@ export function VnStage(p: VnStageProps) {
           {menu && <div class="vn-actions">
             <button onClick={() => showArt(true)}>그림만 보기</button>
             {book && <button onClick={() => open('script')}>대화 기록</button>}
-            {book && <button onClick={() => open('task')}>수첩</button>}
             <button onClick={() => showArt(false)}>닫기</button>
           </div>}
         </div>
@@ -595,11 +591,7 @@ export function VnStage(p: VnStageProps) {
           </div>}
           {more && <button class={`vn-next ${atEnd?'vn-end':'fw-next'}`} data-vn-end={atEnd?'':undefined} aria-label={FW.ui.next} onClick={advance}><span class="vn-next-label">{atEnd ? '계속' : '다음'}</span><Icon d={ICON.next}/></button>}
         </div>
-        {hasChoices ? <div ref={chwrap} class="vn-chwrap" onPointerDown={press}><div class="vn-choices">{p.choices}</div></div> : !book ? null :
-          <button class="sl-leaf" style={{'--ink':leaf.color}} onClick={() => open(leaf.key==='scene'?'script':pages.tasks.includes(leaf)?'task':'member')}>
-            <span class="sl-cap"><i>{chapterDay}</i>{leaf.title}<span>{leaf.sub}　›</span></span>
-            <div class="sl-sheet">{leaf.content}</div>
-          </button>}
+        {hasChoices && <div ref={chwrap} class="vn-chwrap" onPointerDown={press}><div class="vn-choices">{p.choices}</div></div>}
         <div class="sl-controls">
           <div class="sl-progress"><i style={{width: (idx+1)/(last+1)*100+'%'}}/></div>
           <button class="vn-prev" disabled={!idx} onClick={() => {setAuto(false);setIdx(idx-1);}}>이전</button>
@@ -611,10 +603,7 @@ export function VnStage(p: VnStageProps) {
       </div>
       {artOnly && <button class="vn-return" aria-label="대화 화면으로 돌아가기" onClick={() => showArt(false)}/>}
       {tab !== null && p.state && <div class="sl-drawer">
-        <Desk s={p.state} start={tab} close={() => open(null)} scene={{
-          tasks: pages.tasks, people: pages.people, active: leaf, idx, quotes: quotes.slice(0, seen + 1),
-          jump: (i) => { setIdx(i); open(null); },
-        }} />
+        <PastLines quotes={quotes.slice(0, seen + 1)} idx={idx} jump={(i) => { setIdx(i); open(null); }} close={() => open(null)} />
       </div>}
       {p.children}
       {hold.panel}

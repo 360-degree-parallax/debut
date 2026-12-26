@@ -1,6 +1,7 @@
-// 저장(시안 KA2x): 사진 세 칸 = 수동 슬롯 3개. 게임 중에는 수첩에서, 시작 화면에서는 불러오기만.
+// 저장(시안 KA2x): 사진 세 칸 = 수동 슬롯 3개. 게임 중에는 전체 메뉴에서, 시작 화면에서는 불러오기만.
 import { useState } from 'preact/hooks';
 import text from '../../../data/desk.json';
+import editionText from '../../../data/edition-ui.json';
 import { closedFlowError } from '../../core/opening';
 import { resumePoint, saveMeta } from '../../core/save-slots';
 import { dayCard, DAY_ART, REST_ART } from '../../core/team-record';
@@ -9,7 +10,7 @@ import { Pic } from '../NotebookPic';
 import type { GameState } from '../../core/model';
 import { F, R } from '../../game';
 import { weekday, calOf } from '../../core/calendar';
-import { art, at, Btn, fs, Txt } from '../act/kit';
+import { at, Btn, fs, Txt } from '../act/kit';
 import { saveStore, slotStore } from '../save-store';
 import '../notebook-desk.css';
 import { SaveBox } from '../SaveBox';
@@ -17,6 +18,7 @@ import { Sheet } from '../kit';
 import { Confirm, Full } from './shell';
 
 const T = text.save;
+const E = editionText.settings;
 const db = slotStore();
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const PLACE = { reading: '첫 주 대화', oneSong: '곡 제작', meeting: '컴백 회의', pending: '활동 결과', week: '주간 운영', day: '하루 일정' } as const;
@@ -115,9 +117,12 @@ export function Saves({ s, dev = false, load }: { s?: GameState; dev?: boolean; 
 }
 
 /** 시작 화면 · 설정에서 저장 화면만 따로. */
-export function SavesScreen({ s, dev, load, close }: { s?: GameState; dev?: boolean; load?: (g: GameState, manual?: boolean) => void; close: () => void }) {
+export function SavesScreen({ s, dev, load, reset, close }: { s?: GameState; dev?: boolean; load?: (g: GameState, manual?: boolean) => void; /** 처음부터 다시(전체 메뉴에서 열 때) */ reset?: () => void; close: () => void }) {
+  const [ask, setAsk] = useState(false);
   return <Full kind="save" label={T.title} onCancel={close} bg="art/story/eval1_done.webp" shade="linear-gradient(#120c24c0,#120c24ec)">
     <Saves s={s} dev={dev} load={load} />
     <Btn cls="dk-x" x={880} y={12} w={96} h={48} on={false} onClick={close}>{text.book.close}</Btn>
+    {reset && <Btn cls="dk-reset" x={856} y={392} w={120} h={48} on={false} onClick={() => setAsk(true)}>{E.restartAsk}</Btn>}
+    {ask && <Confirm danger title={E.restart} note={E.restartNote} yes={E.restartYes} no={E.restartNo} onYes={() => { setAsk(false); reset!(); }} onNo={() => setAsk(false)} />}
   </Full>;
 }

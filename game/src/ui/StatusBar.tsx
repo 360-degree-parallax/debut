@@ -15,7 +15,7 @@ interface Props {
 }
 
 const MENU_SECTIONS = [
-  { title: '오늘 운영', ids: ['weekly', 'book', 'record', 'front'] },
+  { title: '오늘 운영', ids: ['weekly', 'save', 'record', 'front'] },
   { title: '뉴스', ids: ['pulse'] },
 ] as const satisfies readonly { title: string; ids: readonly MenuId[] }[];
 

@@ -100,7 +100,7 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 export { waitingCount as chatWaiting } from '../core/chat';
 
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 첫 화면으로). */
-export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean; tab?: string } | {gallery:true;n:number;team?:boolean;cut?:string} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
+export function Chat({ s, run, choose, want, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean; tab?: string } | {gallery:true;n:number;team?:boolean;cut?:string} | null; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
   const [album, setAlbum] = useState<{ who?: string; open?: AlbumOpen; n?: number } | null>(null);
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
@@ -136,7 +136,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const openMe=(tab?:string)=>{ if(tab) me.current={tab,top:{}}; showRoom(ME_ROOM); };
   const cardEl = card
     ? isMember(s, card)
-      ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => showRoom(card)} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
+      ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => showRoom(card)} />
       : <LinkWork s={s} id={card} onClose={() => setCard(null)} onTalk={() => showRoom(card)} />
     : null;
   const [closedIntro,closeIntro]=useState('');

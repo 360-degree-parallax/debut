@@ -18,7 +18,7 @@ export type RecordStart='posters'|'money'|'plan'|'fans';
 type View={k:RecordStart|'wall'}|{k:'member'|'more';id:string}|{k:'day';id:string;day:number};
 export interface RecordLinks{
   close:()=>void;openWeek:()=>void;openPick:(block:number,act:string)=>void;
-  openMember:(id:string)=>void;openProfile:(id:string)=>void;openGrowth:()=>void;openConcert:()=>void;invest:()=>void;
+  openMember:(id:string)=>void;openProfile:(id:string)=>void;openGrowth:()=>void;openConcert:()=>void;invest:()=>void;openLog:()=>void;
 }
 export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:RecordStart;links:RecordLinks}){
   const ref=useRef<HTMLDialogElement>(null);
@@ -42,7 +42,7 @@ export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:Record
       case 'more':return <More key={view.id} s={s} id={view.id} back={back} other={()=>swap({k:'more',id:nextMember(view.id)})} put={links.openPick}/>;
       case 'fans':return <Fans s={s} back={back}/>;
       case 'money':return <Money s={s} back={back} growth={links.openGrowth} concert={links.openConcert} invest={links.invest}/>;
-      case 'plan':return <Plan s={s} back={back} openWeek={links.openWeek} openMember={id=>go({k:'member',id})}/>;
+      case 'plan':return <Plan s={s} back={back} openWeek={links.openWeek} openLog={links.openLog} openMember={id=>go({k:'member',id})}/>;
     }
   };
   return <dialog ref={ref} class={'tr'+(still?' is-still':'')} aria-label={T.title} tabIndex={-1}

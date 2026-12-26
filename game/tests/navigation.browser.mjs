@@ -74,7 +74,7 @@ async function verify(width,height){
     await game.locator('.tm .nb-tabs button',{hasText:'멤버'}).tap(); // HOME의 자원 칸으로 들어왔던 TEAM을 멤버 첫 화면으로
     await visible('.tm2'); // TEAM을 누르면 바로 멤버 화면(DEC-373)
     await tap('[data-team-profile]');
-    await visible('.nb-detail');
+    await visible('.ml-sheet .nb-detail');
     await back();
     await visible('.tm2');
     await visible('.tab-me');

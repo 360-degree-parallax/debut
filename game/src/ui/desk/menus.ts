@@ -8,12 +8,11 @@ import type { GameState } from '../../core/model';
 import { F, R } from '../../game';
 import { managerDetail, pairCells, recordRows } from '../notebook-view';
 import { scraps } from '../pulse/Stories';
-import type { SceneBook } from '../NotebookBook';
 
 export const MENUS = ['rel', 'rec', 'script'] as const;
 export type Menu = (typeof MENUS)[number];
 
-export function menuContent(s: GameState, scene?: SceneBook): Record<Menu, boolean> {
+export function menuContent(s: GameState, scene?: object): Record<Menu, boolean> {
   const start = F.relationStart.manager;
   return {
     rel: featureOpen(s, 'social', R) && (s.members.some((m) => {

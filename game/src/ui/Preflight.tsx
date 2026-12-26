@@ -34,7 +34,7 @@ export function Preflight({s,close,start,edit}:{s:GameState;close:()=>void;start
   const short=(id:string)=>name(id).length===3?name(id).slice(1):name(id);
   const half=plan.edit?.half==='pm'?'오후':'오전';
   const goBack=()=>member?show(''):close();
-  const title=member?'멤버 수첩':'오늘의 일정 확인';
+  const title=member?'멤버 정보':'오늘의 일정 확인';
   const hasWarnings=blocked||plan.low.length>0||plan.repeat;
   return <Sheet class="pf42 pf-wide" label="오늘의 일정" onDismiss={goBack}>
     <div class="pf-grip" onPointerDown={e=>{drag.current=e.clientY;e.currentTarget.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(e.clientY-drag.current>58)goBack()}}/>

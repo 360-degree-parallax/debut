@@ -61,7 +61,7 @@
 .pl-members b{flex:none;width:3.1em;text-align:right;font-size:max(14px,calc(var(--u)*18));font-weight:600}
 .pl-members em{flex:none;width:3.4em;text-align:right;font-style:normal;font-size:max(12px,calc(var(--u)*14));color:#BAFFFC}
 
-.pl-acts{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.pl-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:14px;min-height:44px}
 .pl-week{margin-left:auto!important}
 .pl-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:max(12px,calc(var(--u)*14));color:#cdbfe8}
 .pl-foot b{margin-left:4px;font-size:max(13px,calc(var(--u)*15));font-weight:600;color:#fff}

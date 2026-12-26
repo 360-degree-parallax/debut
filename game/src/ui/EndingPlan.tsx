@@ -27,7 +27,7 @@ export function EndingPlan({s,w,put,back}:{s:GameState;w:StudioState;put:(w:Stud
   <div class="ac-left">
     <div class="ac-row"><button onClick={back}>‹ 주간표</button><b>엔딩 준비</b></div>
     <div class="ep-list">{airs.map(a=><button key={a.day} aria-pressed={a.day===air.day} onClick={()=>{setDay(a.day);setKey(-1);setKind('keep')}}>{'월화수목금토일'[a.day%7]} · {a.label}</button>)}</div>
-    {ref&&<small class="ep-quote">수첩　“{ref.quote}”</small>}
+    {ref&&<small class="ep-quote">저장한 글　“{ref.quote}”</small>}
     <b>{selected?selected.label+' · '+prepName[selected.job!.ending!.kind]:'현재 · 준희 단독 엔딩'}</b>
     <div class="ep-list">{(['keep','duo','solo'] as const).map(k=><button key={k} aria-pressed={kind===k} onClick={()=>{setKind(k);setKey(-1)}}>{k==='keep'?'현재 일정 유지':prepName[k]}</button>)}</div>
   </div>

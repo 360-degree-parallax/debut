@@ -188,20 +188,13 @@
 /* 첫 출근 안내·장면 수첩·일정 확인·진행·정산 */
 .wrap.app .tutorial-focus {box-shadow:0 0 0 3px var(--fl-violet),0 0 0 200vmax #21143d91}
 .wrap.app .tutorial-focus button {background:var(--fl-pearl);color:var(--fl-plum);border:var(--fl-surface-edge)}
-.wrap.app .sl-drawer,.wrap.app dialog.pf42,.wrap.app .fw8-dialog,.wrap.app .fw8-grid,
+.wrap.app dialog.pf42,.wrap.app .fw8-dialog,.wrap.app .fw8-grid,
 .wrap.app .fw8-card,.wrap.app .ws-sheet{
   --ink:var(--fl-violet);--w-ac:var(--fl-violet);--w-rule:var(--fl-line);--w-muted:var(--fl-plum-2);
   --line:var(--fl-line);--t-text:var(--fl-plum);--t-text-2:var(--fl-plum-2);--t-muted:var(--fl-plum-2);
   --t-bg:#faf9ff;--t-surface:white;--t-surface-2:#f3ecff;--t-line:var(--fl-line);
   color-scheme:light;background:#faf9ff;color:var(--fl-plum);font-family:var(--font-ko)
 }
-.wrap.app .sl-drawer {background:linear-gradient(120deg,#fff5ff,#eeebff 60%,#e6faff);padding:3% 5%}
-.wrap.app .sl-drawer :is(.sl-close,.sl-quote,.nb-leaf,.nb-tabs,.nb-body,.nb-in) {
-  background:white;color:var(--fl-plum);border-color:var(--fl-line)
-}
-.wrap.app .sl-drawer .nb-leaf :is(small,time),.wrap.app .sl-drawer .nb-tabs button.on {color:var(--fl-violet)}
-.wrap.app .sl-drawer .nb-tabs button {color:var(--fl-plum-2)}
-.wrap.app .sl-drawer .nb-leaf {border:var(--fl-surface-edge)}
 .wrap.app .pf42 :is(p,label,small,.pf-cast,header button),.wrap.app .pf42 .pf-totals>div {color:var(--fl-plum-2)}
 .wrap.app .pf42 :is(.pf-totals b,h2),.wrap.app .ws :is(.ws-caption,.ws-down,.ws-night small) {color:var(--fl-plum)}
 .wrap.app .pf42 .pf-warn,.wrap.app .pf42 footer button,.wrap.app .ws .ws-actions button,.wrap.app .fw8-row button,.wrap.app .fw8-card button {
@@ -218,10 +211,8 @@
 .wrap.app .studio .week-status button .week-ring b {background:white}
 .wrap.app .studio .week-status button b.warn {color:#8a5210}
 
-/* 장면 수첩과 하루 마감에서도 밝은 종이에 맞는 대비 유지 */
-.wrap.app .sl-drawer .nb-leaf :is(.sl-person,.sl-stats span),
+/* 하루 마감에서도 밝은 종이에 맞는 대비 유지 */
 .wrap.app .ws.night :is(.ws-row,.aud-daily,.brief-gains) small {color:var(--fl-plum-2)}
-.wrap.app .sl-drawer .nb-leaf :is(.sl-person b,.sl-stats strong) {color:var(--fl-plum)}
 /* DEC-227: 카드를 누르면 바로 뜨는 「일정에 넣기」 확인 시트는 어두운 공식 BX */
 .ds-sheet.hm-sheet.hm-night[open]{background:var(--fl-night);color:var(--fl-ink-night);border-color:var(--fl-glass-edge)}
 .wrap.app .hm-night .hm-sheet-head,.wrap.app .hm-night header.hm-sheet-head{background:transparent;color:var(--fl-ink-night)}

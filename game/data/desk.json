@@ -2,9 +2,12 @@
   "_about": "기본 화면(DEC-223: 수첩 · 저장 · 그룹 레벨 · 잠시 멈춤 · 기다릴 때 · 끊김/오류/저장 손상)의 화면 글 · 그림 표. 글은 Claude 초안.",
   "_todo": "codex",
   "book": {
-    "title": "수첩", "close": "닫기", "weekTodo": "이번 주 할 일", "photoHint": "붙인 사진을 누르면 그날로 가요", "noPhoto": "아직 붙인 사진이 없어요",
-    "sceneMemo": "지금 장면 메모", "back": "돌아가기", "save": "저장",
-    "relMine": "{name}와(과) 나", "relPair": "{A}와(과) {B}", "again": "다시 읽기"
+    "close": "닫기"
+  },
+  "log": {
+    "_todo": "codex",
+    "title": "할 일과 기록", "lines": "대화 기록", "linesShort": "기록", "member": "{name} 활동 이력", "memberLink": "활동 이력",
+    "profile": "프로필", "profileClose": "프로필 닫기", "menuSave": "저장"
   },
   "save": {
     "title": "남겨 둔 순간", "sub": "사진을 눌러 불러오기", "empty": "빈자리", "keep": "현재 진행 상황 저장", "file": "파일로 옮기기",

@@ -170,7 +170,6 @@ import './big/masked.css';
 import './big/stage.css';
 import './desk/desk.css';
 import './notebook-desk.css';
-import './notebook-first.css';
 import './wardrobe.css';
 import './birthday.css';
 import './dark-rest.css';

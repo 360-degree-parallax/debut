@@ -327,11 +327,11 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
           <span class="ph-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar(gain.skill.to))}><i style={{'--was':bar(gain.skill.from)+'%',width:bar(gain.skill.to)+'%'} as Record<string,string>}/></span>
           <b>{level<R.skillLevels.length?level+1+'단계':''}</b>
          </div>}
-        {work&&<p class="ph-sub">수첩에 기록 · {workLine(s,work)}</p>}
+        {work&&<p class="ph-sub">기록 · {workLine(s,work)}</p>}
        </div>
        {stuck&&<div class={'ph-card stuck '+(stuck.card?.kind??'basic')} style={narrow?place([190,stage.h-292,-9,196,272,8],0):place([222,216,-9,160,216,8],mid)}><Front card={stuck.card} label={stuck.label}/></div>}
        <div class="ph-bye">
-         {work&&onNote&&<button type="button" class="ph-soft" onClick={()=>close(true)}>수첩에서 확인</button>}
+         {work&&onNote&&<button type="button" class="ph-soft" onClick={()=>close(true)}>할 일과 기록에서 확인</button>}
          <button type="button" class="ph-hang" data-phone="close" onClick={()=>close()}>{CARD_TEXT.ui.hang}</button>
        </div>
      </>}

@@ -192,7 +192,7 @@ try {
   await start('weekend');
   // DEC-273: 주말은 방 없이 VN 창 한 화면
   await attempt('weekend-activity', async () => { await start('weekend'); await p.locator('.wk-vn').waitFor(); await shot('weekend-activity'); });
-  await attempt('weekend-evidence', async () => { await start('weekend'); await tab('HOME'); await button('수첩'); await button('검수 자료'); await shot('weekend-evidence'); });
+  await attempt('weekend-evidence', async () => { await start('weekend'); await tab('TEAM'); await p.locator('[data-team-goal]').click(); await p.locator('[data-plan-log]').click(); await button('검수 자료'); await shot('weekend-evidence'); });
 
   // ── 전화 · 평가 ──
   await start('call');

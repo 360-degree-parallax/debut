@@ -157,3 +157,10 @@
 .wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer section.postsheet .ps-foot .ps-acts button.primary:not(:disabled) { background:var(--fl-action) !important; color:#fff; }
 .wrap.app.tab-pulse main.tabbed .newspane.pu.pl .pu-layer section.postsheet .ps-head button.pu-back { border:0; background:none; box-shadow:none; }
 .wrap.app .wrx.wrx .wrx-side>button[data-week-reaction-next], .wrx.wrx .wrx-side>button[data-week-reaction-next] { margin:0; }
+/* 「다음 무대에 참고」(DEC-381): 저장한 글 아래 한 띠 */
+.wrap.app .pu-screen .pu-scroll:has(> .pd-refs){display:flex;flex-direction:column}
+.wrap.app .pu-screen .pu-scroll:has(> .pd-refs) > .pd-wall{flex:1;min-height:0;height:auto}
+.wrap.app .pu-screen .pd-refs{flex:none;max-height:38%;overflow-y:auto;margin:0;padding:6px 20px 10px;list-style:none;border-top:1px solid #ffffff1f}
+.wrap.app .pu-screen .pd-refs li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap.app .pu-screen .pd-refs p{flex:1;min-width:180px;margin:4px 0;word-break:keep-all}
+.wrap.app .pu-screen .pd-refs .ep-action{min-height:44px}

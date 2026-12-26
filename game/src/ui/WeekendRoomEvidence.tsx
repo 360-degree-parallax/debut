@@ -68,11 +68,11 @@ function WeekendEvidence({s,run,close}:{s:GameState;run:Run;close:()=>void}) {
     </header>
     <nav class="wr-weekend-nav" aria-label="검수 자료 분류">
       {['전체','업무','멤버'].map((label,i)=><button key={label} aria-pressed={filter===i} onClick={()=>{setFilter(i);show();}}>{label}</button>)}
-      <button onClick={()=>{setArchive(!archive);setFilter(0);show();}}>{archive?'수첩 보기':'출처 찾기'} <span aria-hidden="true">›</span></button>
+      <button onClick={()=>{setArchive(!archive);setFilter(0);show();}}>{archive?'기록 보기':'출처 찾기'} <span aria-hidden="true">›</span></button>
     </nav>
     <div class="wr-weekend-columns">
       <div class="wr-weekend-index" ref={index}>
-        <small>{archive?'출처':'수첩 색인'}</small>
+        <small>{archive?'출처':'기록 색인'}</small>
         {rows.map(c=><button key={c.id} data-source={c.id} aria-pressed={source?.id===c.id} onClick={()=>show(c)}>
           <span>{pad(all.indexOf(c)+1)}</span><b>{archive?c.from:c.title}</b>
           {recorded(s,c.id)&&<small>기록됨</small>}
@@ -87,7 +87,7 @@ function WeekendEvidence({s,run,close}:{s:GameState;run:Run;close:()=>void}) {
             <strong aria-live="polite">기록됨</strong><p>{source.memo}</p>
             <button onClick={()=>{setSaved(false);select(undefined);warn('');}}>원문 출처 보기 <span aria-hidden="true">›</span></button>
           </div>:<>
-            <p>수첩에 남길 구절을 골라 주세요.</p>
+            <p>기록에 남길 구절을 골라 주세요.</p>
             {source.quote.map((q,i)=><button key={i} class="wr-weekend-quote" aria-pressed={line===i} onClick={()=>{select(i);warn('');}}>
               <span aria-hidden="true">{pad(i+1)}</span>{q}
             </button>)}

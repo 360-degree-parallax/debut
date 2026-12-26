@@ -17,6 +17,9 @@ import {OFFICE_BG} from '../new-art';
 import {monthFlow,man} from './money-view';
 import {T,fill,num,given,color} from './common';
 import {ForecastTag} from '../Signpost';
+import desk from '../../../data/desk.json';
+import {followBadge} from '../badges';
+import {BadgeMark} from '../BadgeMark';
 import './plan.css';
 
 
@@ -46,7 +49,7 @@ function useRise(){
   return (n:number)=>k>=1?n:Math.round(n*k);
 }
 
-export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;openWeek:()=>void;openMember:(id:string)=>void}){
+export function Plan({s,back,openWeek,openLog,openMember}:{s:GameState;back:()=>void;openWeek:()=>void;openLog:()=>void;openMember:(id:string)=>void}){
   const v=planView(s,R),rise=useRise();
   const [rep,openRep]=useState(false),[list,showList]=useState(false),[events,showEvents]=useState(false);
   const weekly=available(s,R)&&s.day%7<5;
@@ -123,6 +126,7 @@ export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;ope
         })}
       </div>
       <div class="pl-acts">
+        <button type="button" class="pl-link" data-plan-log onClick={openLog}>{desk.log.title}<BadgeMark b={followBadge(s)}/></button>
         {v.events.length>0&&<button type="button" class="pl-link" data-plan-upcoming={v.events.length} aria-expanded={events} onClick={()=>showEvents(!events)}>{fill(P.upcoming,{n:v.events.length})}</button>}
         {weekly&&<button type="button" class="pl-link pl-week" data-tr-week onClick={openWeek}>{P.open}</button>}
       </div>

@@ -114,7 +114,7 @@ import { postTabBadge } from './badges';
 import { companyOffer } from '../core/company';
 import { lazyComp, preloadIdle, preloadNow } from './lazy';
 import { Offline, Halt } from './desk/Status';
-import { setLoader } from './desk/loader';
+import { loadGame, setLoader } from './desk/loader';
 import deskText from '../../data/desk.json';
 import { importSave } from '../core/save';
 import { at, Btn, fs } from './act/kit';
@@ -143,7 +143,8 @@ const WeekBook = lazyComp(() => import('./Opening').then((m) => m.WeekBook));
 const TutPlay = lazyComp(() => import('./TutScene').then((m) => m.TutPlay));
 const FirstWeek = lazyComp(() => import('./FirstWeek').then((m) => m.FirstWeek));
 const VnStage = lazyComp(() => import('./VnStage').then((m) => m.VnStage));
-const Desk = lazyComp(() => import('./desk/Desk').then((m) => m.Desk));
+const WorkLog = lazyComp(() => import('./record/WorkLog').then((m) => m.WorkLog));
+const SavesScreen = lazyComp(() => import('./desk/Saves').then((m) => m.SavesScreen));
 const LevelUp = lazyComp(() => import('./desk/LevelUp').then((m) => m.LevelUp));
 const Birthday = lazyComp(() => import('./Birthday').then((m) => m.Birthday), 0);
 const Confirm = lazyComp(() => import('./desk/shell').then((m) => m.Confirm), 0);
@@ -429,12 +430,13 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   /** 전체 메뉴: 주간표 · PULSE. 잠긴 줄은 여기서도 막음(딥링크 방지). */
   // DEC-225 「팀 기록」: 옛 업무 기록 · 최근 7일 · 목표 · 재화 · 통장의 입구가 모두 여기로
   const [record,setRecord]=useState<RecordStart>();
-  // DEC-240 수첩: true면 업무 쪽, 글이면 그 멤버 쪽
-  const [desk,setDesk]=useState<boolean|string>(false);
+  // DEC-381 「할 일과 기록」(일정과 보고) · 전체 메뉴의 저장
+  const [log,setLog]=useState(false);
+  const [saves,setSaves]=useState(false);
   // DEC-369 장면에서 「두 사람 상세」로. 뒤로 가면 온 탭으로
-  useEffect(() => onPairDoor((key) => { setRecord(undefined); setDesk(false); const from = tabRef.current; openTeam('pair', key); setReturn('rel:pair', () => setTab(from)); }), []);
+  useEffect(() => onPairDoor((key) => { setRecord(undefined); setLog(false); const from = tabRef.current; openTeam('pair', key); setReturn('rel:pair', () => setTab(from)); }), []);
   const goMenu = (id: MenuId) => {
-    if (id === 'book') { setDesk(true); return; }
+    if (id === 'save') { setSaves(true); return; }
     if (id === 'record' || id === 'cash') { setRecord(id === 'cash' ? 'money' : 'posters'); return; }
     if (menuItems(s).find((m) => m.id === id)?.locked) return;
     setTab(id === 'weekly' || id === 'front' ? 'today' : 'pulse');
@@ -458,8 +460,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const urgent = open.find((i) => i.blocking)??dayStop(s)??(deadline&&(s.phase==='night'||beforeReply(s,1)===0)?deadline:undefined);
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: null };
   void open; void cpLeft;
-  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); setDesk(false); st.current = enterMain(g); seen.clear(); redraw(); setEpoch((n) => n + 1); };
+  const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); setLog(false); setSaves(false); st.current = enterMain(g); seen.clear(); redraw(); setEpoch((n) => n + 1); };
   setLoader(resetTo);
+  const startOver = () => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); };
   // 개발자 도구는 화면 위에 떠 있는 서랍(한 화면 규칙 DEC-082를 깨지 않게)
   const saveMessage = (warning || notice) && (
     <section role="alert" style={{ position: 'fixed', top: 'max(8px, env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(94vw, 400px)', boxSizing: 'border-box', background: '#242429', color: 'white', padding: '10px 14px', borderRadius: '12px', fontSize: '14px' }}>
@@ -530,9 +533,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const chapter = ready ? finalChapter(s) : undefined;
   const chapterPages = chapter && storyPages('final.'+chapter.key,chapter.lines,[],[],[],true);
   const still = !chapter && tab==='today' && ready ? weeklyStill(s) : undefined;
-  const levelUp = ready && !chapter && !still && !desk && !record && tab === 'today' && levelUpDue(s, R);
+  const levelUp = ready && !chapter && !still && !log && !saves && !record && tab === 'today' && levelUpDue(s, R);
   // DEC-232 14:00: 그날 결과가 뜰 때. 급한 일 LINK가 있으면 그 답이 먼저
-  const noonNow = ready && !chapter && !still && !levelUp && !desk && !record && tab === 'today' && s.phase === 'night' && noonDue(s) && !urgentAsks(s).length;
+  const noonNow = ready && !chapter && !still && !levelUp && !log && !saves && !record && tab === 'today' && s.phase === 'night' && noonDue(s) && !urgentAsks(s).length;
   const finish = (index?:number) => {
     if(!chapter)return;
     run(x=>finishChapter(x,chapter.key,index));
@@ -577,8 +580,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   return (
     <div key={epoch} class={`wrap app tab-${tab} ${feeUp ? 'fee-rise' : ''} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <Offline save={save} />
-      {desk&&<Desk s={s} run={run} dev={DEV} member={typeof desk==='string'?desk:undefined} close={()=>setDesk(false)}
-        openPost={mailLock?undefined:id=>{setDesk(false);setBookPost({id});setTab('mail')}} goRoom={chatLocked?undefined:room=>{setDesk(false);setChatWant({room,n:(chatWant?.n??0)+1});setTab('chat');scrollTo(0,0)}}/>}
+      {log&&<WorkLog s={s} run={run} close={()=>setLog(false)} openMember={id=>{setRecord(undefined);openTeam('member',id)}}
+        openPost={mailLock?undefined:id=>{setRecord(undefined);setBookPost({id});setTab('mail')}}/>}
+      {saves&&<SavesScreen s={s} dev={DEV} load={loadGame} reset={startOver} close={()=>setSaves(false)}/>}
       {levelUp&&<LevelUp s={s} close={()=>run(x=>markLevelSeen(x,R))}/>}
       {(noonNow || partyOf(s)?.open) && <Birthday s={s} run={run} />}
       <ReviewResultHost />
@@ -590,6 +594,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openMember:id=>{setRecord(undefined);openTeam('member',id)},
         openProfile:id=>{setRecord(undefined);openTeam('member',id)},
         openGrowth,
+        openLog:()=>setLog(true),
         openConcert:()=>{const from=tab;setRecord(undefined);setReturn('concert',()=>{setTab(from);setRecord('money')});openConcertDesk()},
         invest:()=>{setRecord(undefined);run(invite)},
       }}/>}
@@ -618,17 +623,17 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <main class="tabbed">
         {talk && <IncidentTalk key={talk.uid} s={s} inc={talk} choose={(i, o) => { setPlace(i.uid); choose(i, o); }} close={endTalk}
           goRoom={chatLocked ? undefined : (room) => goFw({ tab: 'chat', room, focus: null })} />}
-        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk && !anyModal} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} goNote={(id) => setDesk(id)} /></Keep>}
+        {!chatLocked && <Keep active={tab === 'chat' && !talk}><Chat active={tab==='chat' && !talk && !anyModal} s={s} run={run} choose={choose} want={chatWant} reset={chatReset} goHome={() => { setTab('today'); scrollTo(0, 0); }} goDay={() => { setTab('today'); scrollTo(0, 0); }} /></Keep>}
         {(!pulseGate || tab === 'mail' || placeTab === 'pulse') && <Keep active={tab === 'pulse' || tab === 'mail'} kind={tab === 'mail' ? 'mail' : 'pulse'}>
         {tab === 'mail'
           ? <Post request={bookPost} clear={()=>setBookPost(null)} s={s} run={run} item={(m) => <MailItem s={s} m={m} choose={choose} />} />
           : <NewsPane s={s} run={run} mode="pulse" choose={choose} article={article ? { id: article, held, leave: placeDone ? endTalk : closePlace } : undefined} goPulse={() => { setTab('pulse'); scrollTo(0, 0); }} item={(m) => <MailItem s={s} m={m} choose={choose} />} />}
         </Keep>}
         <Keep active={tab === 'today'} kind="today">
-        <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('member', id), goNote: (month=false) => month===true?setRecord('plan'):setDesk(true), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
+        <WeekPost.Provider value={mailLock?undefined:id=>{setBookPost({id});setTab('mail')}}><Today s={s} run={run} choose={choose} goChat={() => { if (!chatLocked) setTab('chat'); }} goFw={goFw} goRoom={(room) => goFw({ tab: chatLocked ? 'today' : 'chat', room: chatLocked ? null : room, focus: null })} todo={todo} home={{ goMember: id => openTeam('member', id), goNote: (month=false) => month===true?setRecord('plan'):setLog(true), goRoom: goRoomHome, mailItem: (m) => <MailItem s={s} m={m} choose={choose} /> }} /></WeekPost.Provider>
         </Keep>
         <aside>
-          <Keep active={tab === 'me'}><MePane want={teamWant} openBank={()=>setRecord('money')} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} openNote={id=>setDesk(id??true)} openOfficeWeek={()=>{goMenu('weekly');setReturn('weekly',()=>openTeam('company'))}} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); }} /></Keep>
+          <Keep active={tab === 'me'}><MePane want={teamWant} openBank={()=>setRecord('money')} openPlan={()=>setRecord('plan')} openWeek={()=>goMenu('weekly')} openLog={()=>setLog(true)} openOfficeWeek={()=>{goMenu('weekly');setReturn('weekly',()=>openTeam('company'))}} goHome={()=>setTab('today')} openPost={mailLock ? undefined : id=>{setBookPost({id});setTab('mail')}} goRoom={chatLocked ? undefined : (id) => { setChatWant({ room: id, n: (chatWant?.n ?? 0) + 1 }); setTab('chat'); scrollTo(0, 0); }} s={s} run={run} dev={DEV} load={(g:GameState,manual=false) => { playLogLoaded(g); resetTo(g,manual); setTab('today'); }} reset={startOver} /></Keep>
           {tab === 'store' && <Storefront s={s} run={run} close={closeStore} />}
         </aside>
       </main>
@@ -657,7 +662,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       {!anyModal && <ConcertHost s={s} run={run} />}
       {fans.banner}
       {askLine && <p class="morning-ask" role="status">{askLine}</p>}
-       {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>setDesk(true)}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <YearFinale s={s} run={run} done={()=>run(act.finishYear)}/> : graduation && graduation!=='song' ? <GradFinale s={s} run={run} step={graduation}/>
+       {s.chat?.call?.status==='done'&&s.chat.call.receipt ? <IncomingCall s={s} run={run} onNote={()=>setLog(true)}/> : s.encoreOpen && bookmark(s) ? <OneSong s={s} run={run} leave={()=>run(act.leaveEncore)}/> : year ? <YearFinale s={s} run={run} done={()=>run(act.finishYear)}/> : graduation && graduation!=='song' ? <GradFinale s={s} run={run} step={graduation}/>
         : performed ? <ConcertRecap key={performed.day} s={s} run={run} r={performed}/> : placeDone ? placeView(placeInc) : pick ? fixedModal : report
         ? <Modal wide>
             <MonthBook s={s} rep={report} run={run} />

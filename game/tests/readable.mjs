@@ -92,12 +92,15 @@ try {
     };
     const teamTab=async name=>{await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();await p.locator('.pane-me .nb-tabs button').filter({hasText:name}).first().click();};
     await teamTab('멤버');await sweep('멤버');
-    // DEC-240: 옛 프로필 · 오늘 업무는 수첩(멤버 쪽 · 업무 쪽)에서 잼
-    await p.locator('[data-team-profile]').click();await p.locator('.dk-wide .nb-detail').waitFor();
-    for(const f of await faint('.dk-wide'))bad.push([width,'수첩','멤버 쪽',f].join(' '));
-    await p.locator('.dk-tabs [data-tab="task"]').click();
-    for(const f of await faint('.dk-todo'))bad.push([width,'수첩','업무 쪽',f].join(' '));
+    // DEC-381: 옛 프로필의 이력은 활동 이력 판, 오늘 업무는 일정과 보고의 「할 일과 기록」에서 잼
+    await p.locator('[data-team-profile]').click();await p.locator('.ml-sheet .nb-detail').waitFor();
+    for(const f of await faint('.ml-sheet'))bad.push([width,'활동 이력','멤버 쪽',f].join(' '));
+    await p.locator('.ml-sheet .ml-x').click();
+    await p.locator('[data-team-goal]').click();await p.locator('[data-plan-log]').click();await p.locator('.dk-todo').waitFor();
+    for(const f of await faint('.dk-todo'))bad.push([width,'할 일과 기록','업무 쪽',f].join(' '));
+    for(const f of await faint('.dk-tab-rec'))bad.push([width,'할 일과 기록','기록 쪽',f].join(' '));
     await p.locator('.dk-x').click();
+    await p.locator('.tr-back').click();
     await teamTab('관계');await sweep('관계');
     // DEC-369: 「목록」 대신 얼굴을 누른 줄 목록 → 두 사람 상세 · 나와 멤버 상세를 잼
     for(const [n,name] of [[0,'나와 멤버 상세'],[1,'두 사람 상세']]){await teamTab('관계');await p.locator('.t1-node').first().click();if(!n)await sweep('관계 얼굴');await p.locator('.t1-focus .nb-row').nth(n).click();await p.locator('.t1-pair').waitFor();await sweep(name);}

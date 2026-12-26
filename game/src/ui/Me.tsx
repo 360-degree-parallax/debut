@@ -15,6 +15,7 @@ import { BadgeMark } from './BadgeMark';
 import { portraitUrl,cssUrl} from './Face';
 import { MemberScreen } from './member-art';
 import { TeamMember, TeamWear } from './TeamMembers';
+import { MemberLog } from './MemberLog';
 import { TeamRelMap, TeamPair, TeamMgr, TeamCo } from './TeamRel';
 import { RoadWall } from './RoadWall';
 import { ManagerSky, ManagerRoad } from './ManagerSky';
@@ -33,12 +34,13 @@ import { ROOM_ART } from './new-art';
 
 type Run = (f:(s:GameState)=>void)=>void;
 const PAGES: TeamPage[] = ['members', 'rel', 'road', 'company'];
-export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openNote:(member?:string)=>void;openOfficeWeek:()=>void;openBank:()=>void;openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
+export function MePane({openLog,openOfficeWeek,openBank,openPlan,s,run,load,dev,reset,goHome,openWeek,openPost,goRoom,want}:{openLog:()=>void;openOfficeWeek:()=>void;openBank:()=>void;openPlan:()=>void;openWeek:()=>void;openPost?:(id:string)=>void;goRoom?:(id:string)=>void;want?:TeamWant|null;s:GameState;run:Run;load:(g:GameState,manual?:boolean)=>void;dev:boolean;reset:()=>void;goHome:()=>void}) {
   const [stack,setStack]=useState<TeamView[]>([root('members')]);
   const [settings,show]=useState(false);
   const [section,chooseSection]=useState<SettingsTab>('look');
   const [focus,choose]=useState<string|null>(null);
   const [seen,look]=useState<string|null>(null); // 멤버 화면에서 마지막에 본 사람(DEC-248 · 373)
+  const [history,setHistory]=useState<string|null>(null);
   const [compare,setCompare]=useState<CompareView>(COMPARE_START);
   useShellRequest(['settings'],()=>{chooseSection('data');show(true)});
   const view=stack[stack.length-1]!;
@@ -61,7 +63,7 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   },[stack]);
   const go=(k:string,id?:string,page:TeamPage=view.page)=>{
     if(k==='goals'){openPlan();return} // DEC-225 「이번 달 목표」는 팀 기록의 일정으로
-    if(k==='note'){openNote(id);return} // DEC-240 옛 프로필의 글은 수첩 멤버 쪽
+    if(k==='note'){if(id)setHistory(id);else openLog();return} // DEC-381 멤버 = 활동 이력, 책상 = 할 일과 기록
     if(k==='pair')clearReturn(); // 장면에서 온 길은 TEAM 안에서 다시 고르면 끝
     remember();
     show(false);setMoment('');
@@ -100,7 +102,7 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
       case 'company:career': return <ManagerCard s={s} run={run} nav={nav}/>;
       case 'company:growth': return <Growth s={s} run={run} openBank={openBank}/>;
       case 'company:dorm': return <Dorm s={s} run={run}/>;
-      default: return <Office s={s} nav={nav} openBank={openBank} week={planning?openOfficeWeek:undefined} note={()=>openNote()}/>;
+      default: return <Office s={s} nav={nav} openBank={openBank} week={planning?openOfficeWeek:undefined} note={openLog}/>;
     }
   };
   // 설정(DEC-202)은 Settings.tsx가 화면을 모두 씀
@@ -108,7 +110,8 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
     <Settings s={s} load={load} dev={dev} reset={reset} tab={section} select={chooseSection} close={()=>show(false)}/>
   </section>;
   // DEC-266 TEAM 화면: 안의 작은 얼굴까지 새 그림
-  return <MemberScreen.Provider value="team"><section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
+  return <MemberScreen.Provider value="team">
+    {history&&<MemberLog s={s} id={history} close={()=>setHistory(null)}/>}<section class="mgr pane pane-me me nb tm t1" data-team={view.page} data-view={view.k} style={{'--t1-back':cssUrl(ROOM_ART.night!)}}>
       <div class={settings?"office-brand pref-head":"office-brand"} role="group" aria-label={settings?TEAM.common.settings:TEAM.title}>
         {!settings&&(deep||one)&&<button class="t1-back" aria-label={TEAM.common.back} onClick={deep?back:goHome}>‹</button>}
         {!settings&&<b class="t1-title">{TEAM.title}</b>}

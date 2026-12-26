@@ -283,7 +283,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
     });
   }
   const read = (c:Source) => {setReading(c);setLine(undefined);setError('');};
-  return <dialog class="wr-sheet" ref={ref} aria-label={token ? '단서 대조' : '업무수첩'}
+  return <dialog class="wr-sheet" ref={ref} aria-label={token ? '단서 대조' : '업무 기록'}
     onCancel={e=>{e.preventDefault();dismiss();}}
     onClick={e=>{if(e.target===e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top)dismiss();}}
     onTouchStart={e=>{const t=e.touches[0];if(t)start.current={x:t.clientX,y:t.clientY,handle:!!(e.target as Element).closest('.wr-grip')};}}
@@ -294,11 +294,11 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
       if(from.handle && dy>45)dismiss();
       else if(!reading && Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1);
     }}>
-    <div class="wr-grip"><div class="wr-row"><b>{token?'단서 대조':'업무수첩'}</b><button aria-label="닫기" onClick={dismiss}>×</button></div></div>
+    <div class="wr-grip"><div class="wr-row"><b>{token?'단서 대조':'업무 기록'}</b><button aria-label="닫기" onClick={dismiss}>×</button></div></div>
     {token && <div class="wr-token">선택한 단어　<b>{token}</b></div>}
     <div class="wr-scroll">
       <div class="wr-tabs">{['전체','업무','멤버'].map((label,i)=><button key={i} aria-pressed={filter===i} onClick={()=>{show();setFilter(i);}}>{label}</button>)}
-        <button onClick={()=>{show();setArchive(!archive);setFilter(0);}}>{archive?'수첩 보기':'출처 찾기'}　›</button></div>
+        <button onClick={()=>{show();setArchive(!archive);setFilter(0);}}>{archive?'기록 보기':'출처 찾기'}　›</button></div>
       <div class="wr-page">
         {reading ? <>
           <small>{reading.from}　·　기록할 구절 선택</small>
@@ -310,7 +310,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
           <div class="wr-row wr-leaf"><button onClick={()=>show()}>☰ 색인</button><button onClick={()=>read(current)}>원문 출처 ↗</button>
             {rows.length>1 && <button onClick={()=>turn(1)}>다음 장 ›</button>}</div>
         </> : <>
-          <small>{archive?'출처　/　구절을 골라 수첩에 기록하세요':'업무수첩　/　색인'}</small>
+          <small>{archive?'출처　/　구절을 골라 기록하세요':'업무 기록　/　색인'}</small>
           {rows.map(c=><button key={c.id} class="wr-line" data-source={c.id} onClick={()=>archive?read(c):show(c)}>
             <span>{pad(all.indexOf(c)+1)}</span>{archive?c.from:c.title}<small>{archive?(recorded(s,c.id)?'기록됨':'읽기'):c.from}　›</small></button>)}
           {!rows.length && <p>기록이 없어요. 출처 찾기에서 추가해 보세요.</p>}

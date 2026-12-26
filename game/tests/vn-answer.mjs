@@ -49,12 +49,12 @@ try {
     assert.ok(go.x>844/2&&go.y>390/2&&go.x+go.width<=844&&go.y+go.height<=390&&go.height>=44,'진행 버튼 자리 '+JSON.stringify(go));
     assert.ok(apart(go,read),'진행 버튼과 대사가 겹침');
     await p.locator('.vn-log').click();
-    await p.locator('.dk-book .sl-quote').first().waitFor();
-    const quotes=await p.locator('.dk-book .sl-quote').allInnerTexts();
+    await p.locator('.sl-drawer .sl-quote').first().waitFor();
+    const quotes=await p.locator('.sl-drawer .sl-quote').allInnerTexts();
     assert.equal(quotes.filter(q=>q.includes(label)).length,1,'고른 답은 기록에 한 번: '+quotes.join(' | '));
-    // 줄을 누르면 수첩이 닫히고 그 줄로 감
-    await p.locator('.dk-book .sl-quote').first().click();
-    await p.locator('.dk-book').waitFor({state:'detached'});
+    // 줄을 누르면 지난 대사가 닫히고 그 줄로 감
+    await p.locator('.sl-drawer .sl-quote').first().click();
+    await p.locator('.sl-drawer').waitFor({state:'detached'});
     assert.equal(await p.locator('.vn-chwrap').count(),0,'지난 줄로 돌아감');
     await p.close();
   }

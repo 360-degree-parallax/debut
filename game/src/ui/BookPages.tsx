@@ -1,5 +1,4 @@
 import {episode} from '../core/weekly-prologue';
-import {targets,markReference,sameAir} from '../core/ending';
 import { buzzRecords, sourceName } from '../core/buzzNotes';
 import { BuzzClip } from './PublicMotion';
 import {scraps} from './pulse/Stories';
@@ -16,7 +15,6 @@ import {points} from '../core/points';
 import type {GameState} from '../core/model';
 import {reviewHistory} from '../core/wordReview';
 import {knownSources,dueToday,pastScenes} from '../core/book-pages';
-import {noteViews} from '../core/notes';
 import {todayGoal} from '../core/today';
 import {PRESSURE_TEXT} from '../core/pressure-state';
 import {dayJobs,jobName,timetable} from '../core/week-grid';
@@ -26,8 +24,6 @@ import {TutScene} from './TutScene';
 import {dayTitle,seenWeek} from './chapter';
 import {SdFace} from './pixel';
 import {portraitUrl} from './Face';
-import {memberDetail} from './notebook-view';
-import {SKILL_GROUPS} from '../core/model';
 import { PRACTICE_BG } from './new-art';
 
 export const padDay=(d:number)=>'DAY '+String(d+1).padStart(2,'0');
@@ -81,7 +77,7 @@ export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id
     {due[0]&&open&&<button class="bk-cta" onClick={()=>open(due[0]!.id)}>{due[0].title}　›</button>}
   </div>
 }
-export function Sources({s,all=false,onAll,run,openWeek,only}:{only?:"keywords"|"scraps";s:GameState;openWeek?:()=>void;run?:(f:(s:GameState)=>void)=>void;all?:boolean;onAll?:()=>void}){
+export function Sources({s,all=false,onAll,only}:{only?:"keywords"|"scraps";s:GameState;all?:boolean;onAll?:()=>void}){
   const list=only==='scraps'?[]:knownSources(s);
   const history=all&&only!=='scraps'?reviewHistory(s):[];
   const notes=all&&only!=='keywords'?buzzRecords(s,R):[];
@@ -89,7 +85,7 @@ export function Sources({s,all=false,onAll,run,openWeek,only}:{only?:"keywords"|
   const endings=only==='scraps'?[]:s.endingRecords??[];
   if(only==='scraps'&&!notes.length&&!saved.length)return <p>스크랩한 글이 없어요.</p>;
   if(!endings.length && !list.length && !history.length && !saved.length && !s.feed?.buzzNotes?.length)return all?<p class="muted">아직 획득한 키워드가 없어요.</p>:null;
-  return <article class="bk-paper"><header><b>{only==='scraps'?'스크랩':'수첩 키워드'}　<em>{only==='scraps'?notes.length+saved.length:list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
+  return <article class="bk-paper"><header><b>{only==='scraps'?'스크랩':'키워드'}　<em>{only==='scraps'?notes.length+saved.length:list.length}</em></b>{!all&&<button onClick={onAll}>전체 보기　›</button>}</header>
     {!all && !!s.feed?.buzzNotes?.length && <p>BUZZ 스크랩　{s.feed.buzzNotes.length}건</p>}
     {notes.length>0&&<><h3>BUZZ 스크랩</h3>{notes.map(({note,post,clip,expired})=>
       <details key={note.id+'-'+note.line}>
@@ -97,13 +93,6 @@ export function Sources({s,all=false,onAll,run,openWeek,only}:{only?:"keywords"|
           <small>{expired?'원문 만료':post?'원문 보기':'열람 불가'}</small>
         </summary>
         {(expired||post)&&<p>“{note.quote}”</p>}
-        {run&&note.stage&&(post||expired)&&<div class="ep-list">{targets(s).length?targets(s).map(a=>{
-          const marked=!!note.air&&sameAir(note.air,a);
-          return <button key={a.day} class="ep-action" aria-pressed={marked} onClick={()=>run(x=>markReference(x,note.id,note.line,a))}>
-            {a.label} · {marked?'참고 해제':'다음 무대에 참고'}</button>
-        }):<small>연결할 방송이 없어요.</small>}
-          {openWeek&&note.air&&targets(s).some(a=>sameAir(a,note.air!))&&
-           (available(s,R)&&s.day%7<5?<button class="ep-action" onClick={openWeek}>주간표 열기 ›</button>:<small>평일 편성 시간에 주간표에서 확인하세요.</small>)}</div>}
         {post&&<div class="bz-body"><strong>{post.title}</strong><p>{post.body}</p>{clip&&<BuzzClip clip={clip}/>}</div>}
       </details>)}</>}
     {all&&endings.length>0&&<><h3>무대 준비 기록</h3>{endings.slice().reverse().map(e=>

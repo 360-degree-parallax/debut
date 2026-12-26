@@ -3,7 +3,13 @@ import { faceArt } from './LinkSide';
 import { useBack } from './navigation';
 // LINK 프로필 카드(전체 화면, DEC-242)와 업무 연락처 카드.
 // 숨김 값은 안 씀. 관계는 호감도 · 신뢰도 · 경계심 이름과 숫자(수첩 멤버 카드와 같은 memberRel). 글은 data/chat.json profiles.ui · relStages(자리글 → Codex).
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import desk from '../../data/desk.json';
+import { profileView } from '../core/bonds';
+import { SKILL_GROUPS } from '../core/model';
+import { MemberLayers } from './Activity';
+import { StatusPast, TypeBadges } from './Notebook';
+import { ConceptChips, ProfileBody } from './Profile';
 import { CHAT, profileOf, roomName, stageOfMember } from '../core/chat';
 import { savedNameAt } from '../core/link-status';
 import { given } from '../core/talk';
@@ -12,7 +18,7 @@ import type { GameState } from '../core/model';
 import { R, act } from '../game';
 import { portraitUrl } from './Face';
 import { rooms } from './link-rooms';
-import { memberRel } from './notebook-view';
+import { memberDetail, memberRel } from './notebook-view';
 import { linkContact } from './link-contacts';
 import { Pfp } from './Pfp';
 
@@ -34,10 +40,12 @@ const CARD_BGS: Record<string, string[]> = {
 };
 
 /** 「그 사람 폰 속의 나」(DEC-242): 왼쪽 멤버 · 가운데 멤버 폰에 저장된 내 이름 · 오른쪽 이름이 바뀌어 온 다섯 단계와 관계 세 값.
- *  생일 · 출신 · 취미 · 좋아함 · 지난 상태 메시지는 수첩 멤버 화면에서 본다. */
-export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameState; id: string; run: Run; onClose: () => void; onTalk: () => void; onProfile: () => void }) {
+ *  생일 · 고향 · 취미 · 좋아함 · 지난 상태 메시지는 「프로필」 단추로 펼친다(DEC-381). */
+export function LinkCard({ s, id, run, onClose, onTalk }: { s: GameState; id: string; run: Run; onClose: () => void; onTalk: () => void }) {
   const p = profileOf(s, id);
   useBack('chat', onClose, 3);
+  const [facts, setFacts] = useState(false);
+  useBack('chat', facts ? () => setFacts(false) : undefined, 4);
   useEffect(() => { if (p && !p.seen) run((x) => act.chat.seen(x, id)); }, [id, p?.seen]);
   useEffect(() => { run((x) => act.chat.view(x, id)); }, [id, p?.status]); // 카드를 열어 봄(상태 보고 묻기 조건)
   if (!s.members.some((m) => m.id === id)) return null;
@@ -91,11 +99,28 @@ export function LinkCard({ s, id, run, onClose, onTalk, onProfile }: { s: GameSt
         <h2 class="lkc-name">{name}</h2>
         <p class={`lkc-status ${p?.status ? '' : 'empty'}`}>{p?.status ?? ''}{!p?.status && ui('cardEmptyStatus')}</p>
       </div>
+      {facts && <Facts s={s} id={id} />}
       <div class="lkc-acts">
-        <button data-lk-act="profile" onClick={onProfile}>{ui('profileNote')}</button>
+        <button data-lk-act="profile" aria-expanded={facts} onClick={() => setFacts(!facts)}>{facts ? desk.log.profileClose : desk.log.profile}</button>
         <button class="primary" data-lk-act="talk" onClick={onTalk}>{ui('cardGoTalk')}</button>
       </div>
     </div>
+  );
+}
+
+/** 프로필 사실 판(DEC-381: 옛 수첩 멤버 쪽에서 옮김). 모르는 좋아함 · 싫어함은 「아직 모름」. */
+function Facts({ s, id }: { s: GameState; id: string }) {
+  const d = memberDetail(s, id, R, SKILL_GROUPS);
+  const v = profileView(s, id);
+  if (!d || !v) return null;
+  return (
+    <section class="lkp-facts" data-lk-facts aria-label={desk.log.profile}>
+      <p><ConceptChips words={v.concept} /> {d.observation ?? d.card.profileLine}</p>
+      <TypeBadges c={d.card} />
+      <ProfileBody s={s} id={id} ro />
+      <StatusPast s={s} id={id} />
+      <MemberLayers s={s} id={id} />
+    </section>
   );
 }
 
