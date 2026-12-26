@@ -1,4 +1,4 @@
-// DEC-416 깨진 화면 일곱 가지 가운데 코드로 확인할 수 있는 것
+// DEC-418 깨진 화면 일곱 가지 가운데 코드로 확인할 수 있는 것
 import { describe, expect, it } from 'vitest';
 import personal from '../data/personal-pulse.json';
 import book from '../data/pulse-stories.json';

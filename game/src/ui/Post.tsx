@@ -67,7 +67,7 @@ export function mailArt(s: GameState, row: PostRow | undefined) {
     return job ? memberCard(bookedMember(s, mail!.rep.month, row.id.endsWith(':1')) ?? castingBrief(s, mail!.rep.month, job.id).request) : pick(A.mail);
   }
   if (row.kind !== 'offer') {
-    // 보낸 멤버 → 메일이 말하는 한 사람 → 없으면 사무실(DEC-416: 사람이 없는 알림에 남의 얼굴을 세우지 않음)
+    // 보낸 멤버 → 메일이 말하는 한 사람 → 없으면 사무실(DEC-418: 사람이 없는 알림에 남의 얼굴을 세우지 않음)
     const about = row.kind === 'incident' ? s.incidents.find((i) => 'inc:' + i.uid === row.id)?.members ?? [] : [];
     const who = row.face ?? s.members.find((m) => m.name === from)?.id ?? (about.length === 1 ? about[0]! : '');
     const card = (A.byMember.pr_fan as Record<string, string>)[who];

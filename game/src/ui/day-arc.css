@@ -150,7 +150,7 @@
 .arc-after>summary{list-style:none;cursor:pointer}
 .arc-after>summary:empty,.arc-after:not(:has(>div>*)){display:none}
 .arc-after>div{margin-top:6px;max-height:52cqh;overflow:auto;padding:8px 12px;border-radius:14px;background:#1b1235f5;text-align:left}
-/* 요일 · 자금 줄이 있는 진행 화면: 「활동 1주째」와 겹쳐서 아래 「건너뛰기」 옆에 두고 위로 펼침(DEC-416) */
+/* 요일 · 자금 줄이 있는 진행 화면: 「활동 1주째」와 겹쳐서 아래 「건너뛰기」 옆에 두고 위로 펼침(DEC-418) */
 .wrap.app .df-running .arc-after>summary{min-height:44px;display:flex;align-items:center}
 .wrap.app .df-running .arc-after>div{position:absolute;right:0;bottom:100%;width:46cqw;margin:0}
 .wrap.app .arc-call{position:absolute;z-index:14;left:24%;right:24%;top:14%;max-height:70%;overflow:auto}

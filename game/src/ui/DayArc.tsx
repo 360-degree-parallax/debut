@@ -515,7 +515,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
   const name = nameOfSlot(slot) || jobName(r.order);
   const otherName = nameOfSlot(other) || (otherPlan?.type === 'card' ? cardTitle(s.hand!.cards.find((c) => c.uid === otherPlan.card) ?? { task: s.queue[0]?.task ?? '' } as never) : done.find((c) => c.slot === other)?.title.replace(/^[^·]+· /, '') ?? '');
   const left = s.minute < r.startedAt ? `${clockOf(r.startedAt / 60)} 시작` : `${durationText(Math.max(0, r.endsAt - s.minute))} 남음`;
-  // 앞 칸 결과를 지금 일정의 설명처럼 붙이지 않음(DEC-416: 팬사인회에 음악방송 글이 붙었음)
+  // 앞 칸 결과를 지금 일정의 설명처럼 붙이지 않음(DEC-418: 팬사인회에 음악방송 글이 붙었음)
   const doneText = s.results.filter((c) => c.day === s.day && (c.slot ? c.slot === slot : c.work) && c.text).at(-1)?.text;
   const line = studio?.line ?? (doneText ? doneText.trim().split(/(?<=[.!?])\s/)[0]! : RUN.now);
   const activeX = slot === 'am' ? 30 : split + 40;

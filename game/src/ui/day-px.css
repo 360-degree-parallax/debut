@@ -3,7 +3,7 @@
 /* 회사 일정 없는 날은 윗줄에 자금 · D-day가 있어 알림 칩은 그 아래 */
 .wrap.app .arc.df-running .arc-news{top:58px;right:2.2%}
 .wrap.app .arc.df-running .arc-news .usay{background-color:#1b1235d9}
-/* 아침 하늘 위의 회사 자금이 흐려서 흰 글 + 진한 그림자(DEC-416) */
+/* 아침 하늘 위의 회사 자금이 흐려서 흰 글 + 진한 그림자(DEC-418) */
 .wrap.app .arc.sun.df-running .sun-top>:is(.sun-money,.sun-dday){color:#fff;text-shadow:0 0 3px #120c24,0 1px 8px #120c24}
 .wrap.app .arc .arc-call{top:3%;max-height:84%}
 
