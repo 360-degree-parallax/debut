@@ -1,0 +1,145 @@
+/* TEAM 「관계」(DEC-369): 지도 · 얼굴 누름 · 두 사람 상세 · 나와 멤버. 둥근 상자 · 알약 없이, 점 무늬는 게이지에만. */
+.t1-rel {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,30%,310px);gap:10px}
+.t1-sky {--orb:clamp(54px,min(32cqh,19cqw),112px);position:relative;min-width:0;min-height:0;margin:0;container-type:size;overflow:hidden;background:radial-gradient(circle at 50% 52%,#35236b8c,#19103300 62%)}
+.wrap.app main.tabbed .pane-me.t1 .t1-sky {border:0;border-radius:0;box-shadow:none}
+.t1-sky svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.t1-sky svg.t1-glow {filter:blur(7px);pointer-events:none}
+.t1-hit {stroke:transparent;stroke-width:44px;pointer-events:stroke;cursor:pointer}
+.wrap.app main.tabbed .pane-me.t1 .t1-stage {position:absolute;z-index:2;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:auto;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:600 14px var(--px-ui-font);white-space:nowrap}
+.t1-stage span {padding:2px 9px;background:radial-gradient(closest-side,#191033 55%,#19103300);text-shadow:0 1px 6px #0d0819}
+.t1-stage b {margin-left:3px;color:var(--mint)}
+.t1-me {position:absolute;transform:translate(-50%,-50%);z-index:1;display:grid;place-items:center;width:calc(var(--orb) * .66);height:calc(var(--orb) * .66);border-radius:50%;background:radial-gradient(circle at 50% 30%,#fff,#d9c8ff);color:#2b1a57;font:600 clamp(14px,6cqh,22px) var(--px-ui-font);box-shadow:0 0 34px #b89aff88}
+.wrap.app main.tabbed .pane-me.t1 .t1-node {position:absolute;z-index:3;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:var(--orb);height:var(--orb);min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none}
+.t1-orb {display:block;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#1d133a;box-shadow:0 0 0 1.5px var(--c)}
+.t1-orb img {display:block;width:100%;height:100%;object-fit:cover}
+.t1-node .t1-orb {width:var(--orb);height:var(--orb);box-shadow:0 0 0 2.5px var(--c),0 0 26px color-mix(in srgb,var(--c) 45%,transparent)}
+/* 다른 사람은 투명도가 아니라 밝기로 어둡게(얼굴에 선이 비치지 않게) */
+.t1-node.dim .t1-orb {box-shadow:0 0 0 2.5px color-mix(in srgb,var(--c) 55%,#120c24)}
+.t1-node.dim .t1-orb img {filter:brightness(.55)}
+.t1-node.dim .t1-fname {color:#a999cc}
+.t1-fname {position:absolute;top:calc(100% + 1px);color:#fff;font:600 15px/1.25 var(--px-ui-font);white-space:nowrap;text-shadow:0 1px 6px #0d0819,0 0 3px #0d0819}
+.t1-relside {min-width:0;min-height:0;display:flex;flex-direction:column}
+.t1-relscroll {flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.t1 .t1-relscroll h3 {flex:none;margin:6px 0 0;color:#c9b2ff;font:500 14.5px var(--px-ui-font)}
+.wrap.app main.tabbed .pane-me.t1 .t1-photo {position:relative;display:block;flex:1;width:100%;min-height:80px;max-height:180px;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#261f3d 50% 14%/cover;box-shadow:none;text-align:left;color:#fff}
+.wrap.app main.tabbed .pane-me.t1 .t1-photo>span {position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:34px 16px 8px;background:linear-gradient(#120c2400,#120c24f5 88%);font:600 19px/1.3 var(--px-ui-font)}
+.t1-photo>span small {color:#e3d6ff;font:500 13.5px var(--px-ui-font)}
+.t1-photo.down>span small {color:var(--coral)}
+
+/* 얼굴을 누른 판 */
+.t1-focus {display:flex;flex-direction:column}
+.wrap.app main.tabbed .pane-me.t1 .tr-who {display:flex;align-items:center;gap:8px;align-self:flex-start;min-height:44px;width:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:600 22px var(--px-ui-font)}
+.tr-who span {color:#c9b2ff;font-size:18px}
+.tr-gauges {display:flex;gap:14px;margin:2px 0 6px}
+.tr-gauges>div {flex:1;min-width:0;display:grid;grid-template-columns:auto auto;align-items:baseline;justify-content:space-between;color:#d5c9ea;font:500 13.5px var(--px-ui-font)}
+.tr-gauges b {color:#fff;font:600 17px var(--px-ui-font)}
+.tr-gauges u {grid-column:1/-1;display:flex;gap:2px;height:9px;margin-top:5px;text-decoration:none}
+.tr-gauges i {flex:1;background:#2a1f4d}
+.wrap.app main.tabbed .pane-me.t1 .t1-focus .t1-row {display:flex;align-items:center;justify-content:flex-start;gap:12px;flex:none;min-height:52px;padding:3px 2px;font:600 15px var(--px-ui-font)}
+.t1-focus .t1-row .t1-orb,.tr-me {width:40px;height:40px}
+.tr-me {display:grid;place-items:center;flex:none;border-radius:50%;background:#e8dcff;color:#2b1a57;font-style:normal;font-size:15px}
+.wrap.app main.tabbed .pane-me.t1 .t1-focus .t1-row em {margin-left:auto;color:#c9b2ff;font-weight:500;font-size:14px;white-space:nowrap}
+
+/* 두 사람 · 나와 멤버: 그림이 화면 전체(머리 줄 · 탭 뒤까지) */
+.wrap.app main.tabbed .pane-me.t1:is([data-view=pair],[data-view=mgr])>.office-brand small {display:none}
+.wrap.app main.tabbed .pane-me.t1:is([data-view=pair],[data-view=mgr]) .t1-frame {position:static}
+.wrap.app main.tabbed .pane-me.t1:is([data-view=pair],[data-view=mgr])>.office-brand,
+.wrap.app main.tabbed .pane-me.t1.tm:is([data-view=pair],[data-view=mgr])>.nb-tabs {position:relative;z-index:6;text-shadow:0 1px 8px #000}
+.wrap.app main.tabbed .pane-me.t1:is([data-view=pair],[data-view=mgr])>.office-brand {pointer-events:none}
+.wrap.app main.tabbed .pane-me.t1:is([data-view=pair],[data-view=mgr])>.office-brand button {pointer-events:auto}
+.t1-pair {flex:1;min-height:0}
+.tr-art {position:absolute;inset:0;z-index:0;overflow:hidden;background:#120c24}
+.tr-art>img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.tr-art.framed>img {position:absolute;left:50%;top:-4%;translate:-50% 0;width:auto;max-width:none;height:120%;mask-image:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000);-webkit-mask-image:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000)}
+.tr-art::before,.tr-art::after {content:'';position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.tr-art::before {top:0;height:36%;background:linear-gradient(#120c24f2 10%,#120c2488 55%,#120c2400)}
+.tr-art::after {bottom:0;height:54%;background:linear-gradient(#120c2400,#120c24e8 58%,#120c24)}
+.tr-faces {display:flex;justify-content:center;gap:22%;padding-top:16%}
+.tr-faces .t1-orb {width:96px;height:96px}
+.tr-head,.tr-side,.tr-moments,.tr-empty,.tr-line {text-shadow:0 1px 10px #000,0 0 3px #000c;font-family:var(--px-ui-font)}
+.tr-head {position:absolute;left:30px;top:56px;z-index:4}
+.wrap.app main.tabbed .pane-me.t1 .tr-title {display:flex;flex-direction:column;align-items:flex-start;width:auto;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;text-align:left;text-shadow:inherit;font-family:var(--px-ui-font)}
+.tr-title small {color:#d9c8ff;font-size:14.5px;font-weight:500;line-height:1.4}
+.tr-title b {font-size:27px;font-weight:600;line-height:1.3}
+.tr-sync {display:flex;align-items:center;gap:3px;margin-top:7px;color:#d9c8ff;font-size:14px}
+.tr-sync span {margin-right:9px}
+.tr-sync i {width:24px;height:8px;background:#1d133acc}
+.tr-sync i.on {background:linear-gradient(90deg,#8a55f2,#c9a8ff)}
+.wrap.app main.tabbed .pane-me.t1 .tr-act {position:absolute;right:30px;top:60px;z-index:4;width:auto;min-height:44px;margin:0;padding:0 2px;color:#fff;font:600 16px var(--px-ui-font);text-shadow:0 1px 8px #000}
+.tr-side {position:absolute;z-index:4;top:calc(100% - 128px);width:min(32%,330px);word-break:keep-all;overflow-wrap:anywhere}
+.tr-side.l {left:30px}
+.tr-side.r {right:30px;text-align:right}
+.tr-side small {display:block;color:#d9c8ff;font-size:14.5px;line-height:1.4}
+.tr-side b {display:block;font-size:22px;font-weight:600;line-height:1.3;margin:1px 0 4px}
+.tr-side p {margin:0;color:#efe8ff;font-size:15.5px;line-height:1.45;text-wrap:balance}
+.tr-moments {--th:clamp(56px,8.8vw,88px);position:absolute;left:50%;bottom:8px;z-index:4;translate:-50% 0;display:flex;flex-direction:column;align-items:center;max-width:calc(var(--th) * 3 + 34px)}
+.tr-strip {display:flex;gap:8px;max-width:100%;padding:8px 6px;overflow:auto hidden;scrollbar-width:none}
+.wrap.app main.tabbed .pane-me.t1 .tr-strip button {flex:none;width:var(--th);height:calc(var(--th) * .75);min-width:44px;min-height:44px;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#261f3d;box-shadow:0 8px 18px #000a}
+.tr-strip img {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.tr-strip:not(.many) button:nth-child(1):not(:only-child) {rotate:-4deg}
+.tr-strip:not(.many) button:nth-child(3) {rotate:4deg}
+.wrap.app main.tabbed .pane-me.t1 .tr-strip button.on {outline:2px solid #fff;rotate:none}
+.tr-strip button.off img {filter:brightness(.62)}
+.tr-moments p {width:max-content;max-width:100%;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#d9c8ff;font-size:14.5px}
+.tr-line {position:absolute;left:50%;bottom:120px;z-index:4;translate:-50% 0;width:min(70%,520px);margin:0;text-align:center;color:#efe8ff;font-size:15.5px;word-break:keep-all}
+.tr-empty {position:absolute;left:0;right:0;bottom:14px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px}
+.tr-empty p {margin:0;padding:0 20px;text-align:center;font-size:18px;word-break:keep-all}
+.wrap.app main.tabbed .pane-me.t1 .tr-go {width:min(340px,60%);min-height:52px;margin:0;font:600 17px var(--px-ui-font)}
+
+/* 나와 멤버 */
+.tr-mgrart {position:absolute;left:0;top:0;bottom:0;z-index:0;width:60%;background-position:center 22%;background-size:cover;background-repeat:no-repeat;mask-image:linear-gradient(90deg,#000 72%,#0000);-webkit-mask-image:linear-gradient(90deg,#000 72%,#0000)}
+.wrap.app main.tabbed .pane-me.t1 .tr-mgr>.tr-mgrside {position:absolute;right:26px;top:60px;bottom:0;z-index:4;width:min(38%,380px);padding:0 0 16px;font-family:var(--px-ui-font)}
+.tr-stage {display:block;color:#c9b2ff!important;font-size:14.5px}
+.t1 .tr-mgrside h2 {margin:0 0 10px;font:600 27px/1.3 var(--px-ui-font)}
+.tr-oneline {margin:16px 0 0;font-size:16.5px;line-height:1.55;word-break:keep-all}
+.t1 .tr-mgrside h3 {margin:16px 0 2px;color:#a999cc;font:500 14.5px var(--px-ui-font)}
+.t1-causes {margin:0;padding:0;list-style:none}
+.t1-causes li {padding:6px 0;border-bottom:1px solid var(--line)}
+.t1-causes small {margin-right:6px}
+.t1-causes .chip {margin-left:6px}
+.tr-recent {font-size:13px;margin:14px 0 4px}
+
+/* 있었던 일 · 장면 다시 보기 */
+.tr-sheet .duo-record>.duo-title {display:block;padding:10px 12px 6px}
+.tr-sheet .duo-record>.duo-pair {display:flex;margin:0 12px 10px}
+.wrap.app .pane-me.t1 dialog.tr-sheet {font-family:var(--px-ui-font)}
+.t1-tags {display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.t1-oneline {margin:6px 0}
+
+/* 좁은 화면(568×320 · 844×390) */
+@media (orientation:landscape) and (max-height:400px) {
+  .t1-rel {grid-template-columns:minmax(0,1fr) clamp(186px,31%,270px);gap:6px}
+  .t1-sky {--orb:clamp(50px,min(29cqh,19cqw),96px)}
+  .wrap.app main.tabbed .pane-me.t1 .t1-stage {font-size:12.5px}
+  .t1-fname {font-size:13px}
+  .wrap.app main.tabbed .pane-me.t1 .t1-photo {min-height:64px}
+  .wrap.app main.tabbed .pane-me.t1 .t1-photo>span {padding:20px 10px 5px;font-size:16px}
+  .t1-photo>span small {font-size:12px}
+  .wrap.app main.tabbed .pane-me.t1 .tr-who {font-size:18px}
+  .tr-gauges {gap:8px;margin-bottom:2px;font-size:12px}
+  .tr-gauges>div {font-size:12px}
+  .tr-gauges b {font-size:14px}
+  .tr-gauges i+i {margin-left:-1px}
+  .wrap.app main.tabbed .pane-me.t1 .t1-focus .t1-row {min-height:44px;padding:1px 2px;font-size:14px}
+  .t1-focus .t1-row .t1-orb,.tr-me {width:34px;height:34px}
+  .tr-head {left:18px;top:52px}
+  .tr-title b {font-size:22px}
+  .tr-title small,.tr-sync {font-size:12.5px}
+  .tr-sync i {width:18px;height:7px}
+  .wrap.app main.tabbed .pane-me.t1 .tr-act {right:18px;top:54px;font-size:14px}
+  .tr-side {top:calc(100% - 118px);width:31%}
+  .tr-side.l {left:16px}
+  .tr-side.r {right:16px}
+  .tr-side small {font-size:12px}
+  .tr-side b {font-size:17px;margin-bottom:2px}
+  .tr-side p {font-size:13px;line-height:1.4}
+  .tr-moments {--th:clamp(46px,8vw,70px);bottom:2px}
+  .tr-moments p {font-size:12px}
+  .tr-line {bottom:96px;font-size:13px}
+  .tr-empty {gap:8px;bottom:8px}
+  .tr-empty p {font-size:15px}
+  .wrap.app main.tabbed .pane-me.t1 .tr-mgr>.tr-mgrside {right:14px;top:52px;width:40%}
+  .t1 .tr-mgrside h2 {font-size:21px;margin-bottom:6px}
+  .tr-oneline {margin-top:10px;font-size:14px}
+  .t1 .tr-mgrside h3 {margin-top:10px}
+}

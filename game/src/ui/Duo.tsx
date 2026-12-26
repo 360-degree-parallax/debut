@@ -1,5 +1,5 @@
 import { memberImg, useMemberScreen, type ArtScreen } from './member-art';
-import type {GameState} from '../core/model';
+import {pairKey,type GameState} from '../core/model';
 import type {Job} from '../core/studio';
 import {planDuo,sceneById,type DuoEntry,type DuoScene} from '../core/duo';
 import {RULES} from '../core/config';
@@ -8,6 +8,7 @@ import {gradeOfScore} from '../core/grade';
 import {Grade} from './pixel';
 import {portraitUrl} from './Face';
 import './duo.css';
+import { openPair, pairDoorOpen } from './pair-door';
 import { ROOM_ART, faceArt, standArt } from './new-art';
 
 const names:Record<string,string>={T01:'승재',T02:'태건',T03:'도하',T20:'준희',나:'나'};
@@ -72,13 +73,23 @@ function RecordLine({entry}:{entry:DuoEntry}){
 }
 export function DuoResult({s,event}:{s:GameState;event?:string}){
   const entries=s.duo?.filter(x=>event?x.event===event:x.day===s.day);
-  return <>{entries?.map(entry=><Result key={entry.id} entry={entry}/>)}</>;
+  return <>{entries?.map(entry=><Result key={entry.id} s={s} entry={entry}/>)}</>;
 }
-function Result({entry}:{entry:DuoEntry}){
+/** 상세의 「이 장면 다시 보기」: 수첩 기록과 같은 모양(두 사람 · 오른 실력 · 대사). 상태를 바꾸지 않음 */
+export function DuoScript({entry}:{entry:DuoEntry}){
   const scene=sceneById(entry.id);
+  return <div class="duo duo-record">
+    <span class="duo-title"><small>DAY {entry.day+1}　·　{scene.place}</small><strong>{scene.title}</strong></span>
+    <Pair scene={scene}/><Gains entry={entry}/><Lines scene={scene}/>
+  </div>;
+}
+function Result({s,entry}:{s:GameState;entry:DuoEntry}){
+  const scene=sceneById(entry.id);
+  const [a,b]=scene.pair;
   return <div class="duo duo-result">
     <Pair scene={scene}/>
-    {entry.discovered&&<div class="duo-found">새 관계 발견　·　{entry.discovered}</div>}
+    {entry.discovered&&<div class="duo-found">새 관계 발견　·　{pairDoorOpen(s,a,b)?<button type="button" class="duo-door" data-pair-door={pairKey(a,b)}
+      onClick={e=>{e.currentTarget.closest('dialog')?.close();openPair(pairKey(a,b))}}>{entry.discovered}　›</button>:entry.discovered}</div>}
     <Gains entry={entry}/>
     <details><summary>{scene.title}　·　대화 보기</summary><Lines scene={scene}/></details>
   </div>;

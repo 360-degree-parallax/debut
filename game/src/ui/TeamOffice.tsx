@@ -1,5 +1,7 @@
 // TEAM 「나와 회사」(DEC-201): 첫 화면은 사무실. 물건을 누르면 별자리(ManagerSky) · 회사 성장 · 시설 · 돈 · 숙소. 읽기와 기존 명령만 — 계산 · 저장은 그대로.
 // 성공 확률 · 숨김 값은 안 냄(바깥 평판은 이뤘는지만).
+import { RELMAP_TEXT } from './notebook-view';
+import { featureOpen } from '../core/opening';
 import { useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
@@ -77,6 +79,7 @@ export function Office({ s, nav, openBank, week, note }: { s: GameState; nav: Te
     <div class="to-me"><img alt="" src={managerArt()} /><span><b>{s.manager.name || T.manager}</b><small>{fill(T.joined, { n: s.day + 1 })}</small></span></div>
     <div class="to-foot">
       <span class="to-res" data-office-money><small>{T.balance}</small><b>{won(s.company.balance)}</b></span>
+      {featureOpen(s, 'social', R) && <button class="to-work" data-team-company onClick={() => nav.go('rel')}>{RELMAP_TEXT.companyHead}</button>}
       <button class="to-work" data-office={week ? 'week' : 'note'} onClick={week ?? note}>{week ? T.week : T.note}</button>
     </div>
   </div>;

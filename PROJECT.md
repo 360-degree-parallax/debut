@@ -1,5 +1,11 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-375](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 「일정과 보고」를 다음 목표 사진과 지표 한 장으로 확정([DEC-374](06-decisions/decision-log.md)).
+2026-12-25 · Claude · TEAM 「멤버」를 일러스트 그라데이션과 실력 두 줄의 한 화면으로 확정, 실력 상세 · 성장 기록은 뺌([DEC-373](06-decisions/decision-log.md)).
+2026-12-25 · Claude · 사진첩 · 성장 기록 · 목표 목록을 겹치는 화면에 합치기로 확정([DEC-370](06-decisions/decision-log.md)).
+2026-12-25 · Claude · TEAM 「관계」 지도 다듬기와 「두 사람 상세」 새 화면, 들어가는 길 두 개를 확정([DEC-369](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 「선물하기」 메뉴와 데뷔 때 그룹 이름 투표를 빼기로 확정([DEC-368](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 대표 이야기를 월말 대표실과 LINK 대표 방으로 모으는 시안 확정([DEC-367](06-decisions/decision-log.md)), 개발은 PR #399 뒤.
 2026-12-25 · Claude · `claude/week-theme-1225` · PR #399 진행(미병합 · [DEC-338](06-decisions/decision-log.md)) · 주간 운영 개편. 월요일 카드 고르기 → 주간 일정(하루에 하나, 집중해서 키울 멤버) → 매일 아침 포토카드로 매니저가 갈 곳 → 밤 LINK → 금요일 결과. 「회복」 카드는 「단체 휴가」(60만 원). 「사무실에 남기」는 없앰. 팬층 첫 조각(DEC-339)은 따로 올림. 목표 「반응 살피기」는 팬층 수첩이 들어올 때까지 후보로 내지 않음. 직접 플레이와 밸런스 시험에서 나온 오류 27건을 고치고, 값 넷을 조정함. 밤 답은 쉬는 날과 목표 날을 덮지 않음([수정 전후](05-validation/week-theme-1225.md) · [밸런스](05-validation/week-balance-1225.md)). 남은 일은 밤 답이 목표 날을 덮어도 되는지 결정, 포스터의 사람 · 장소와 문구 검수, 밤 LINK 원고 추가. 병합 전이므로 제작 완료 수 · 분모 · 합계는 유지.
