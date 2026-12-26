@@ -2,6 +2,8 @@
 
 2026-12-26 · Claude · `day-title` · 하루 제목 화면을 새 모습으로([DEC-413](06-decisions/decision-log.md), main에 병합될 때 적용). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 사용자가 본 하얀 「DAY 02」 화면은 다른 곳이며 아직 재현하지 못함.
 
+2026-12-26 · codex/equal-start · 미병합. 고정 4인 시작 총점·본업 편차를 100점 이내로 조정하고 4개 주특기 분리. 기존 제작 합계와 플레이 판정 유지. 다음 검수는 신규 팀 첫 평가.
+
 2026-12-26 · Codex · [CONTENT-01~03](04-scenario/content-01-03-free8.md) 첫 팀 8주 · 컨디션과 복귀, PULSE 촬영본 및 라이브 원본 대조, 현장 선택 26편 구현. 본문은 game/src/core/free-eight-copy.ts.
 
 2026-12-26 · Claude · [DEC-408](06-decisions/decision-log.md): 활동 한 번에 오르는 능력치를 주 30~100 · 함께 15~30으로 줄이고 월말 · 데뷔 평가 기준을 맞춤(2026-12-26 배포). 합계 유지.
