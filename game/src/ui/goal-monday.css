@@ -102,22 +102,6 @@
 @media (prefers-reduced-motion:no-preference){.gw-poster>div:nth-child(2){animation:gw-in .32s ease-out}}
 @keyframes gw-in{from{opacity:0}}
 
-/* 아침 「바꾸기」 */
-.ms-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 12px;margin-top:10px}
-.md-pupils,.md-ways{display:flex;gap:6px;margin-right:auto}
-.wrap.app .arc .ms-foot :is(.md-pupils,.md-ways) button{min-width:46px;min-height:44px;margin:0;padding:2px;display:grid;place-items:center;border:1px solid #8a6bd0a8;border-radius:6px;background:#140c2ae0;box-shadow:none;color:#fff;font-size:15px;font-weight:600}
-.wrap.app .arc .ms-foot .md-ways button{padding:0 12px}
-.wrap.app .arc .ms-foot :is(.md-pupils,.md-ways) button[aria-checked=true]{border-color:var(--fl-mint);background:linear-gradient(90deg,#7a45d8,#4d2c96)}
-.wrap.app .arc .ms-sheet .ms-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.wrap.app .arc .ms-sheet button.ms-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:2px;width:100%;min-width:0;height:clamp(150px,44cqh,240px);min-height:150px;margin:0;padding:10px 12px;border:1px solid #5b4a92;border-radius:6px;background:#1b1235;color:#fff;text-align:left;overflow:hidden}
-.wrap.app .arc .ms-sheet button.ms-card[aria-pressed=true]{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint);background:#1b1235}
-.ms-card i{position:absolute;inset:0;background-size:cover;background-position:50% 20%}
-.ms-card i::after{content:'';position:absolute;inset:0;background:linear-gradient(#120c2400 26%,#120c24d9 60%,#120c24)}
-.ms-card>:not(i){position:relative}
-.ms-card small{font-size:13.5px;font-weight:700;color:var(--fl-mint)}
-.ms-card b{font-size:18px;font-weight:800;line-height:1.25;word-break:keep-all}
-.ms-card span{min-height:1.35em;font-size:14px;font-weight:500;line-height:1.35;color:#efe7ff;word-break:keep-all}
-.wrap.app .arc .ms-sheet button.ms-all{display:block;width:auto;min-height:44px;margin:0;padding:0 12px;border-bottom:1px solid #8a6bd0;background:none}
 
 /* 저녁 반응 */
 .wrap.app .df dialog.ev-sheet{width:min(92%,560px)}
@@ -133,6 +117,5 @@
 .wrap.app .arc dialog.ev-sheet.sun-sheet .ev-picks button{min-height:48px;width:100%;padding:0 10px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:700}
 
 /* 창 안의 흰 구역 재질(.wrap.app section)을 쓰지 않음 */
-.wrap.app .arc .ms-sheet .ms-list,.wrap.app .ev-sheet :is(.ev-talk,.ev-picks){padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .wrap.app .ev-sheet .ev-talk p,.wrap.app .ev-sheet .ev-talk b{color:#fff;text-shadow:none}
 .wrap.app .ev-sheet .ev-talk .ev-to{color:var(--fl-mint)}

@@ -85,13 +85,8 @@ try {
     await p.locator('[data-gain=yes] span').first().waitFor();
     await p.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await p.locator('[data-gain=yes] span').first().evaluate(e=>getComputedStyle(e).animationName),'none');
-    await p.locator('.wkd-menu summary').click();
-    await click('예상 성적표');
-    await p.locator('.wk-growth-report .team-scores button').nth(3).waitFor();
-    await click('편성으로');
-    await p.locator('.wb-overview').waitFor();
     assert.deepEqual(errors,[]);
-    console.log(width,height,'POST 충돌 조정, 취소, 수락, 저장 복원, 예상 성적표 통과');
+    console.log(width,height,'POST 충돌 조정, 취소, 수락, 저장 복원, 주간표 통과');
     await p.close();
   }
 } finally {

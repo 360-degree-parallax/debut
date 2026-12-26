@@ -20,7 +20,10 @@ import {placeArt} from './DayArc';
 import {bustsOf} from './day-arc-art';
 import {clockOf} from './day-arc-view';
 import {MenuButton} from './SunHome';
-import {SwapAll,SwapSheet} from './MorningSwap';
+import {SwapAll,SwapPage} from './MorningSwap';
+import {MorningWeek} from './MorningWeek';
+import {useShellRequest} from './shell-nav';
+import {useBack} from './navigation';
 import {THEME_TEXT} from '../core/week-theme';
 import {Sheet} from './kit';
 import {Face,UI,given,say} from './week-lights';
@@ -52,6 +55,10 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   const [error,setError]=useState('');
   const [swap,setSwap]=useState<Half|null>(null),[all,setAll]=useState(false),[each,setEach]=useState<Half|null>(null);
   const once=useRef(0),{ref,box}=useBox<HTMLElement>();
+  // 전체 메뉴 「주간표」: 밤과 같은 주간표를 보기만 하고, 뒤로 가면 아침으로
+  const [week,setWeek]=useState(false);
+  useShellRequest(['weekly'],()=>{setSwap(null);setAll(false);setEach(null);setWeek(true)});
+  useBack('today',week?()=>setWeek(false):undefined,2);
   const w=draft(s,R),promise=morningPromise(s,R);
   const vow=promise?.room===undefined?undefined:visitRooms(s,w,R)[promise.room]?.ids;
   const key=s.day+JSON.stringify([w.jobs,w.detail,vow]);
@@ -66,14 +73,21 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
     startMorning(run,picks,e=>{once.current=0;setError(e)});
   };
   const chips=useHomeChips(s,goRoom,run).slice(0,1);
+  if(week)return <MorningWeek s={s} run={run} back={()=>setWeek(false)}/>;
   if(all)return <SwapAll s={s} set={set} back={()=>setAll(false)}/>;
+  const detailOf=(half:Half)=>list.find(h=>h.half===half)?.detail;
+  // 「바꾸기」는 새 한 장(DEC-379). 종목 창은 그 위에 열리고 닫으면 그 장으로 돌아온다
+  if(swap)return <MemberScreen.Provider value="home">
+    <SwapPage s={s} half={swap} set={set} all={()=>{setSwap(null);setAll(true)}} close={()=>setSwap(null)} detail={detailOf(swap)} focus={()=>setEach(swap)} way={id=>set(x=>setWay(x,R,swap,id))}>
+      {each&&<FocusSheet s={s} d={detailOf(each)} half={each} set={set} close={()=>setEach(null)}/>}
+    </SwapPage>
+  </MemberScreen.Provider>;
   const at=timetable(w.jobs,R),clock=(half:Half)=>clockOf((()=>{const c=at.find(x=>x.half===half)?.job.company?.time.match(/^(\d{1,2}):(\d{2})/);return c?+c[1]!+ +c[2]!/60:(R.dayStartMinute+(half==='pm'?R.hand.slotMinutes.am:0))/60})());
   // 약속한 방에 오전에도 오후에도 가지 않으면 알려 준다
   const away=!!vow&&!Object.values(picks).includes(vow.join('|')),line=away?SEEN.promise.miss:promise?.line??note;
   const L=box&&cardLayout(box.w,box.h);
   // 하루짜리 일정은 같은 카드를 두 번 놓지 않고 한 장으로
   const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name,shown=whole?[am]:list;
-  const find=(half:Half)=>list.find(h=>h.half===half)?.detail;
   return <MemberScreen.Provider value="home"><section ref={ref} class="arc md" data-morning="cards" style={L?{'--k':L.k}:undefined}>
     {L&&<>
       <Scene L={L} list={list} whole={whole}/>
@@ -84,8 +98,6 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
         choose={id=>set(x=>setPick(x,R,h.half,id))} set={set} swap={()=>setSwap(h.half)}/>)}
       <button type="button" class="md-go" data-morning-start onClick={start}>{T.start}</button>
     </>}
-    {swap&&!each&&<SwapSheet s={s} half={swap} set={set} all={()=>{setSwap(null);setAll(true)}} close={()=>setSwap(null)} detail={find(swap)} focus={()=>setEach(swap)} way={id=>set(x=>setWay(x,R,swap,id))}/>}
-    {each&&<FocusSheet s={s} d={find(each)} half={each} set={set} close={()=>{setEach(null);setSwap(null)}}/>}
   </section></MemberScreen.Provider>;
 }
 

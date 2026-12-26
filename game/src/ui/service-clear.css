@@ -131,10 +131,7 @@
   --orange:var(--fl-violet);--line:var(--fl-line);background:#faf9ff;color:var(--fl-plum)
 }
 .wrap.app .studio .wk-board {background:var(--clear-head);padding:8px;border-radius:14px}
-.wrap.app .studio .wk-grid .wg-row>b {background:white;color:var(--fl-plum)}
-.wrap.app .studio .wk-grid .wg-row.current>b {background:var(--fl-violet);color:white}
-.wrap.app .studio .wk-grid .wg-row button,
-.wrap.app .studio .wk-grid .wg-row button:not([data-kind]),
+
 .wrap.app .studio .wk-editor :is(.wg-tabs,.wg-people,.wg-cards) button,
 .wrap.app .studio .wk-actions button,
 .wrap.app .studio .wg .wg-cost,
@@ -142,18 +139,15 @@
 .wrap.app .studio .wg-plan {
   background:white;color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:10px
 }
-.wrap.app .studio .wk-grid .wg-row button:not([data-kind]) {border:1px dashed #ac99cc;color:var(--fl-violet)}
-.wrap.app .studio .wk-grid .wg-row.current button:enabled,
-.wrap.app .studio .wk-grid .wg-row button[data-target=yes],
+
 .wrap.app .studio .wk-editor :is(.wg-tabs,.wg-people,.wg-cards) button[aria-pressed=true] {
   color:var(--fl-violet);background:#f5efff;border:1px solid var(--fl-violet);box-shadow:inset 0 0 0 1px var(--fl-violet)
 }
 .wrap.app .studio .wg .wg-cta,.wrap.app .studio .wk-actions button.wg-cta,.wrap.app .studio .quick-insert,
 .wrap.app .studio .wg-confirm,.wrap.app .studio .grow-tabs .wg-tabs button[aria-pressed=true] {background:var(--fl-violet);color:white;border-color:transparent}
-.wrap.app .studio :is(.wk-editor,.wk-board) :is(.wg-label,.wk-hints small,.wg-plan small,.wg-cards button small,.wg-cards button:disabled strong) {color:var(--fl-plum-2)}
+.wrap.app .studio :is(.wk-editor,.wk-board) :is(.wk-hints small,.wg-plan small,.wg-cards button small,.wg-cards button:disabled strong) {color:var(--fl-plum-2)}
 .wrap.app .studio .wk-editor header {background:var(--clear-head);color:var(--fl-plum)}
 .wrap.app .studio .wk-editor .wg-frame i {background:#36235ddd;color:white}
-.wrap.app .studio .wk-grid button:disabled {opacity:.74}
 .wrap.app .studio .wk-editor :is(.grow-stage,.wk-stage) {color:white}
 .wrap.app .studio .week-status>button {background:white;color:var(--fl-plum)}
 @media(min-width:640px) and (orientation:landscape) {
@@ -161,7 +155,6 @@
     grid-template-columns:minmax(0,34fr) minmax(0,66fr);align-items:start;gap:8px
   }
   .wrap.app .studio .wk-board:not(.quick-week):not(.op-live)>* {grid-column:1/-1}
-  .wrap.app .studio .wk-board:not(.quick-week):not(.op-live)>.wk-grid {grid-column:2;grid-row:1;grid-template-rows:auto repeat(2,minmax(67px,auto))}
   .wrap.app .studio .wg-edit .wg-cards:not(.grow-deck) {grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
 }
 
@@ -218,8 +211,6 @@
 .wrap.app .studio .week-status button :is(span,b),.wrap.app .studio .quick-label :is(button,small),.wrap.app .studio .quick-week .ux-plan>summary span {color:var(--fl-plum-2)}
 .wrap.app .studio .week-status button .week-ring b {background:white}
 .wrap.app .studio .week-status button b.warn {color:#8a5210}
-.wrap.app .studio .quick-week .wk-grid button[data-kind] {color:white;background:#36235d}
-.wrap.app .studio .quick-week .wk-grid button[data-kind] :is(strong,small) {color:white}
 
 /* 장면 수첩과 하루 마감에서도 밝은 종이에 맞는 대비 유지 */
 .wrap.app .sl-drawer .nb-leaf :is(.sl-person,.sl-stats span),

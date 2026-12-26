@@ -22,8 +22,6 @@
 .wrap.app .studio .wac{font-family:var(--font-ko);color:var(--fl-plum)}
 .wrap.app .studio .wm-change,.wrap.app .studio .ux-plan>summary{min-height:44px}
 .wrap.app .studio .op-live{background:var(--clear-head);border-radius:12px;padding:8px;gap:8px;--orange:var(--fl-violet)}
-.wrap.app .op-live .wk-grid .wg-row button{background:white;color:var(--fl-plum);border:var(--fl-surface-edge)}
-.wrap.app .op-live .wk-grid .wg-row.current b{color:white}
 .wrap.app .op-live .wk-actions button:not(:disabled){background:var(--fl-violet);color:white}
 @media(min-width:600px) and (max-height:540px){
  .wrap.app .pane-note .bk-title{min-height:44px;height:44px;padding-block:0}
@@ -39,7 +37,6 @@
  .wrap.app .studio .op-live{display:grid;grid-template-columns:minmax(148px,29%) minmax(0,1fr);align-items:start}
  .wrap.app .studio .op-live>*{grid-column:1/-1;min-width:0}
  .wrap.app .studio .op-live>.ep-action{grid-column:1;grid-row:1}
- .wrap.app .studio .op-live>.wk-grid{grid-column:2;grid-row:1/span 4;align-self:start}
  .wrap.app .studio .op-live>.wm-change,.wrap.app .studio .op-live>.ux-plan:not([open]){grid-column:1}
  .wrap.app .studio .op-live>.wk-hints:empty{display:none}
 }

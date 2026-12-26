@@ -1,15 +1,5 @@
 .pane-chat { --bx-accent: #ffca35; }
 .pane-news.post { --bx-accent: #1649ce; }
-.wrap.app .studio .week-a-overview .wa-grid.wk-grid .wg-row button.wa-slot.empty:not(.fixed){
- background:color-mix(in srgb,var(--fl-lilac) 14%,var(--fl-pearl));
- color:var(--fl-plum);border:1px dashed #bda3d9
-}
-.wrap.app .studio .week-a-overview .wa-grid.wk-grid .wg-row.current button.wa-slot.empty:not(.fixed){
- background:color-mix(in srgb,var(--fl-lilac) 28%,var(--fl-pearl));border-color:var(--fl-violet)
-}
-.wrap.app .studio .week-a-overview button.wa-primary:disabled{
- color:var(--fl-disabled-ink);background:var(--fl-disabled-bg);border-color:var(--fl-line);box-shadow:none;opacity:1
-}
 .wrap.app .group-board.tm-overview{display:block;background:#f7f7fb;padding:1.2%;overflow:visible}
 .wrap.app .group-board .group-stage{position:static;display:block;background:none;height:auto;padding:0;color:#242039}
 .wrap.app .group-board .group-stage>div:first-child{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:14px;margin-bottom:8px}

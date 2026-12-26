@@ -17,10 +17,10 @@ import {editIntro} from '../core/tutscene';
 import {timeOpen,officialLeft} from '../core/feed';
 import { bustArt } from './new-art';
 
-type Props={initialIndex?:number;initialHalf?:'am'|'pm';finishEdit?:()=>void;s:GameState;w:StudioState;joint:Job;put:(w:StudioState)=>void;start:()=>void};
+type Props={run:(f:(x:GameState)=>void)=>void;initialIndex?:number;initialHalf?:'am'|'pm';finishEdit?:()=>void;s:GameState;w:StudioState;joint:Job;put:(w:StudioState)=>void;start:()=>void};
 export function FirstGrid(p:Props){
  const {s,w,put,start}=p;
- if(shortIntro(s)||(s.day===1 && w.jobs.length))return <WeekGrid initialHalf={p.initialHalf} initialIndex={p.initialIndex} finishEdit={p.finishEdit} s={s} w={w} put={put} start={start} blocked={issue(s,w,R)??''}/>;
+ if(shortIntro(s)||(s.day===1 && w.jobs.length))return <WeekGrid run={p.run} initialHalf={p.initialHalf} initialIndex={p.initialIndex} finishEdit={p.finishEdit} s={s} w={w} put={put} start={start} blocked={issue(s,w,R)??''}/>;
  return <GuidedGrid {...p}/>;
 }
 function GuidedGrid({s,w,joint,put,start}:Props){

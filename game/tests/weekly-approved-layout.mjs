@@ -255,14 +255,6 @@ try{
      continue;
    }
    await checkGap(page,tag);
-   await page.locator('.wkd.wb-overview:visible .wkd-menu summary').click();
-   await page.getByRole('button',{name:'예상 성적표'}).first().click();
-   await fit(page,'.wk-growth-report',tag+'-growth');
-   const memberRows=page.locator('.wk-growth-report .team-scores button');
-   assert.equal(await memberRows.count(),4);
-   const rowBounds=await memberRows.evaluateAll(rows=>rows.map(row=>({row:row.getBoundingClientRect().bottom,panel:row.closest('.grow-summary-panel').getBoundingClientRect().bottom,h:row.offsetHeight})));
-   assert.ok(rowBounds.every(b=>b.row<=b.panel+2),'all four member rows fit '+JSON.stringify(rowBounds));
-   await page.getByRole('button',{name:'편성으로',exact:true}).click();
    await page.locator('.wkd.wb-overview:visible .wkd-go[data-state=start]:enabled').click();
    // DEC-197 · 319: 확인 창(.pf42) 없이 오늘 아침(세부 고르기)이 열리고, 「하루 시작」을 누르면 그날이 돈다
    const morning=page.locator('[data-morning]'),started=page.locator('.df.df-running,.df.df-day');

@@ -155,7 +155,6 @@
 | 하루 손패 · 결과 | `src/ui/WorkSummary.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 결과 | `src/ui/WeekResult.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간표 | `src/ui/WeekGrid.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
-| 주간표(A·C) | `src/ui/WeekAC.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 미션 | `src/ui/WeeklyMission.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 안내 코치 | `src/ui/Coach.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 사진 칸(얼굴 확대) | `src/ui/Illust.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |

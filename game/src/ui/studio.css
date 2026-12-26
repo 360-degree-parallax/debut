@@ -1,7 +1,7 @@
 .studio,.st-box,.st-log{display:grid;gap:9px;min-width:0;color:var(--t-text);font-size:14px;line-height:1.48;word-break:keep-all}
 .studio{padding:10px 0;grid-template-columns:minmax(0,1fr)}
 .studio small,.st-log p{display:block;font-size:12px;line-height:1.45;opacity:.88}
-.st-row,.st-job,.st-days{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.st-row,.st-days{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .st-days{flex-wrap:nowrap}
 .st-days span{padding:6px 0;flex:1;background:var(--t-surface);text-align:center;border-radius:5px;font-weight:bold;font-size:12px}
 .studio button,.st-log summary{font:inherit;border-radius:8px;padding:9px 8px;min-height:44px;background:var(--t-surface);color:var(--t-text);border:1px solid var(--t-line-strong);cursor:pointer}
@@ -10,8 +10,7 @@
 .studio [aria-pressed=true],.st-days .here{background:var(--t-text);color:var(--t-surface)}
 .studio .st-go{font-weight:700;background:var(--t-accent);color:var(--t-accent-ink);min-height:50px}
 .studio button:disabled{opacity:.55}
-.st-job button:first-child,.st-box>button{text-align:left;flex:1}
-.st-job button+button{min-width:44px}
+.st-box>button{text-align:left;flex:1}
 .st-box,.st-log{padding:10px;border:1px solid var(--t-line-strong);border-radius:8px}
 .st-box p,.st-log p{margin:4px 0}
 @keyframes studioSteps{to{background-position-x:106.666667%}}
@@ -39,15 +38,11 @@
 
 /* 누르는 칸 44px(화면 검사): 날짜 칸 · 일정 빼기 × */
 .studio .st-days button{min-height:44px}
-.studio .st-job > button + button{min-width:44px;min-height:44px}
 
 /* A1: 손패에서 옮겨 온 것 — 대표 메모 · 급한 일 표시 · 모의 평가 추천 강조 · 문 열림 알림. 토큰 색만. */
-.st-memo{font-weight:700}
 .studio button[data-urgent=yes]{border-color:var(--t-warn);border-width:2px}
 .studio button[data-rec=yes]{border-color:var(--t-accent);border-width:2px}
 .studio button[data-rec=yes] small{font-weight:700}
-.st-rec{font-weight:700}
-.st-door{border-color:var(--t-accent)}
 
 /* 320폭: 날짜 칸 7개가 한 줄이면 폭 39px — 좁은 화면에선 두 줄로(누르는 칸 44px) */
 @media(max-width:359px){.st-days{flex-wrap:wrap}.studio .st-days button{flex:1 0 22%}}
@@ -72,15 +67,11 @@
 .studio .st-days button.here[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--t-accent); border-radius: 8px; }
 .studio .st-go { background: var(--t-accent); color: var(--t-accent-ink); box-shadow: none; }
 /* 오늘 일정: 구분선 목록. 고른 줄 = 왼쪽 흰 막대 + 연한 흰 면 */
-.st-job { gap: 0; flex-wrap: nowrap; border-bottom: 1px solid var(--t-line); }
-.studio .st-job > button { background: transparent; border-radius: 0; }
-.studio .st-job > button[aria-pressed=true] { background: var(--t-accent-soft); box-shadow: inset 3px 0 0 var(--t-accent); }
 /* 들어온 일 · 직접 일정 목록: 줄마다 구분선 */
 .st-sec .st-box > button:not([aria-pressed]) { background: transparent; border-radius: 0; border-bottom: 1px solid var(--t-line); padding-inline: 0; }
 .studio button[data-urgent=yes] { border: 0; box-shadow: inset 3px 0 0 var(--t-urgent); padding-left: var(--sp-3); }
 .studio button[data-urgent=yes] b { color: var(--t-urgent); }
 .studio button[data-rec=yes] { border: 0; }
-.st-door { border: 0; background: var(--t-accent-soft); padding: var(--sp-3); border-radius: 8px; }
 .st-growth { background: transparent; padding: var(--sp-3) 0 0; border-radius: 0; border-top: 1px solid var(--t-line); }
 /* 칸 모양 진행 표시(다음 섭외 · 광고 · 팬미팅) → 가는 막대 하나. 칸(i)은 이어 붙여 한 막대로 보이게 */
 .st-meter { display: inline-flex; gap: 0; width: 64px; height: 4px; vertical-align: middle; border-radius: 2px; overflow: hidden; background: var(--t-surface-3); }
