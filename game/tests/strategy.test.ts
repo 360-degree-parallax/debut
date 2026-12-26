@@ -47,3 +47,11 @@ it('방문 효과는 일주일 단위로 회복되고 다른 멤버와 분리',(
  expect(book(s).text['visitDays'+id]).toBe('29')
  expect(book(s).text['visitDays'+s.members[1]!.id]).toBeUndefined()
 })
+import {fit,matched} from '../src/core/life/aptitude'
+it('단체 훈련과 현장 적성은 센터 효과와 독립',()=>{
+ const s=start(),b=book(s)
+ b.numbers.observeT02=1;b.numbers.observeT03=1;b.text.center='T03'
+ expect(matched(s,'T02','train_team4')).toBe(true)
+ expect(matched(s,'T02','train_solo')).toBe(false)
+ expect(fit(s,'T03','live',true)).toBeCloseTo(1.08*1.08)
+})

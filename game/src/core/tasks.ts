@@ -1,3 +1,4 @@
+import {matched} from './life/aptitude'
 // 업무 18개(data/tasks.json). 업무마다 접근 방식 2~4개, 일부는 기술 단계가 있어야 열림.
 // 판정은 처리 전 스냅샷으로: 성공 가능성 → d100 → 4단계(DEC-073). 결과는 사건(GameEvent) 하나.
 import tasksJson from '../../data/tasks.json';
@@ -166,6 +167,9 @@ export function resolveTask(st: GameState, order: TaskOrder, minute: number, rng
   if (!def.nocheck) ev.deltas.push({ kind: 'xp', skill: def.skill, by: (roll.grade === 'great' ? XP_GREAT : XP_BASE) + (appr.xp ?? 0) });
   shapeDuo(st, R, order, ev, roll.grade); // DEC-210 둘이 연습 · 듀엣 영상
   // DEC-319 아침에 한 명에게 집중한 개인 연습: 그 반나절의 성장만 나눔(체력 · 경험은 그대로)
+  for(const d of ev.deltas){
+    if(d.kind==='state'&&d.stat==='stamina'&&d.by<0&&matched(st,d.member,order.task,def.area!=='실력'))d.by*=.8
+  }
   if (order.share && order.task === 'train_solo') for (const d of ev.deltas) if (d.kind === 'skill' && d.by > 0) d.by *= R.weekDaily.focusShare[order.share];
   let note: string | undefined;
   if (!force && def.risk && typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay && rng.next() < R.hand.outingRisk) {
