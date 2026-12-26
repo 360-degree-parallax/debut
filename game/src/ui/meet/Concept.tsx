@@ -143,7 +143,7 @@ type Visual = (typeof visuals)[number];
 /** 이미지마다 재킷에 넣을 그림(data/meeting-room.json) */
 const JACKET = ROOM.art.jacket as Record<string, { src: string; pos: string }>;
 /** 그 이미지의 색이 재킷 뒤로 번짐 */
-const glow = (v: Visual) => `radial-gradient(circle at 24% 46%, color-mix(in srgb, #${v.tint} 76%, #2a1d63), color-mix(in srgb, #${v.tint} 26%, #3a2474) 48%, #1a1036 84%)`;
+const glow = (v: Visual) => `radial-gradient(circle at 24% 46%, color-mix(in srgb, #${v.tint} 42%, #4a2f9a), color-mix(in srgb, #${v.tint} 18%, #3a2474) 48%, #1a1036 84%)`;
 function Jacket({ v, children }: { v: Visual; children: ComponentChildren }) {
   const j = JACKET[v.visual]!;
   return <div class="jk-art" data-jacket={v.visual} style={{ backgroundImage: art(j.src), backgroundPosition: j.pos }}>{children}</div>;
