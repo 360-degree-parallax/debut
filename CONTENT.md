@@ -2,6 +2,7 @@
 
 2026-12-26 · Codex · codex/link-01-03-08 · game/src/core/link-copy.ts 재집계 25개 선택 지점·66개 선택지(조건부·다시 수락 포함). LINK 4인 대화와 후속 답. 음성·영상은 녹취와 장면 설명. 그림·음원 수와 본편 회차 수는 그대로.
 
+2026-12-26 · Claude · `first-meet` ([DEC-389](06-decisions/decision-log.md)) · 이야기 원화 파일 97 → 100장, 2장 교체. 뜨지 않는 그림 3 → 1장. 새 원고 없음.
 2026-12-26 · Claude · `ep18-new2` ([DEC-388](06-decisions/decision-log.md)) · 이야기 원화 파일 96 → 97장, 4장 교체. 뜨지 않는 그림 7 → 3장. 새 원고 없음.
 2026-12-26 · Claude · `ep18-new` ([DEC-387](06-decisions/decision-log.md)) · 이야기 원화 파일 94 → 96장, 대표 그림 2장과 준희 의자 1장 교체. 뜨지 않는 그림 10 → 7장. 새 원고 없음.
 2026-12-26 · Claude · `vn18-picks` ([DEC-386](06-decisions/decision-log.md)) · 이야기 원화 파일 92 → 94장, 3장 보정. 뜨지 않게 한 그림 10장은 파일을 남겨 둠. 새 원고 없음.

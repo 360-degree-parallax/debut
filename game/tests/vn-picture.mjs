@@ -12,7 +12,7 @@ await server.listen();
 let browser;
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
-  const cases=['bond=B02','story=w34','story=w12','story=w1-06b-seungjae-glance','story=w04-doha-phone','ceo=01-phone','ceo=03-cafe','ceo=04-tape','story=w1-03-taegon-mark','story=w1-04-doha-center','story=w02-seungjae-monitor','story=ceo-report','story=w1-02-junhee-chair','story=w05-ceo-photo','story=w08-seungjae-record','picture=weekend/meeting-0.webp','picture=activity-cards/A05.webp'];
+  const cases=['bond=B02','story=w34','story=w12','story=w1-06b-seungjae-glance','story=w04-doha-phone','ceo=01-phone','ceo=03-cafe','ceo=04-tape','story=w1-03-taegon-mark','story=w1-04-doha-center','story=w02-seungjae-monitor','story=ceo-report','story=w1-00-taegon','story=w1-00-seungjae','story=w1-00-doha','story=week2/rest-1','story=week2/field-1','story=w1-02-junhee-chair','story=w05-ceo-photo','story=w08-seungjae-record','picture=weekend/meeting-0.webp','picture=activity-cards/A05.webp'];
   const check=async([width,height])=>{
     const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
     p.setDefaultTimeout(15000);
@@ -40,7 +40,7 @@ try {
     assert.equal(await p.locator('[data-scene-art]').count(),0);
     assert.equal(await p.locator('.sl-bgimg').evaluate(i=>getComputedStyle(i).objectFit),'cover');
     // 뺀 그림(DEC-386)은 새 그림이 올 때까지 뜨지 않고 장소가 화면을 채움. 새 그림을 넣어 data/scene-stand.json의 retired에서 지우면 위 cases로 옮김
-    for(const c of ['story=week2/rest-1','story=week2/field-1','story=w1-09']){
+    for(const c of ['story=w1-09']){
       await p.goto(new URL('tests/fixtures/vn-picture.html?'+c,server.resolvedUrls.local[0]).href);
       await p.locator('.sl-stage').waitFor(); await p.waitForTimeout(150);
       assert.equal(await p.locator('.sl-insert img').count(),0,`${width}x${height} ${c} 그림 없음`);
