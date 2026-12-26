@@ -8,7 +8,18 @@ function setup(day=7,seed=3){
  s.day=day;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';ensureHand(s,R);
  return s;
 }
-import {practiceRange,growthReport,rankBand} from '../src/core/week-growth';
+import {practiceRange,growthReport,rankBand,practiceGuide} from '../src/core/week-growth';
+it('네 명의 강점은 달라도 보완은 본업 세 축에서만 고른다',()=>{
+ const s=setup(),before=JSON.stringify(s);
+ expect(Object.fromEntries(s.members.map(m=>[m.id,practiceGuide(m.skills,R).strongest]))).toEqual({
+  T01:['vocal'],T02:['dance'],T03:['allure'],T20:['rap']
+ });
+ expect(JSON.stringify(s)).toBe(before);
+ const skills={...s.members[0]!.skills,rap:30,vocal:30,dance:30};
+ expect(practiceGuide(skills,R).focus).toEqual([]);
+ expect(practiceGuide({...skills,rap:40},R).focus).toEqual(['vocal','dance']);
+ expect(practiceGuide({...skills,vocal:60,dance:60},R).strongest).toEqual(['vocal','dance']);
+});
 import {solo,launch} from '../src/core/studio';
 import {points} from '../src/core/points';
 it('선택한 멤버·축을 기준으로 판정 범위를 표시하고 저장과 난수 상태를 유지한다',()=>{
