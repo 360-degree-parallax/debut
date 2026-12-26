@@ -62,7 +62,7 @@ function MiniFace({ face }: { face: NightItem['face'] }) {
   if ('icon' in face) return <i class="nm-face icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={ICON[face.icon]} /></svg></i>;
   const id = 'member' in face ? face.member : face.who;
   const big = linkBig(id);
-  return <i class="nm-face" aria-hidden="true">{big ? <img alt="" class="photo" src={portraitUrl(big.src)} />
+  return <i class="nm-face" aria-hidden="true">{big ? <img alt="" class="nm-photo" src={portraitUrl(big.src)} />
     : id === 'ceo' ? <img alt="" {...ceoImg('face')} /> : <FaceCrop id={id} size={38} round />}</i>;
 }
 
@@ -115,12 +115,12 @@ export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, wee
     <Sky day={s.day} />
     <Center s={s} R={R} id={front} urgent={urgent} go={go} onChange={s.members.length > 1 ? () => setSheet(true) : undefined} />
     <i class="nm-foot" aria-hidden="true" />
-    <header class="nm-head"><b>{nightDay(s.day)}</b><small>{weekTitle(s)}</small></header>
+    <div class="nm-head"><b>{nightDay(s.day)}</b><small>{weekTitle(s)}</small></div>
     <div class="nm-top">
       <span class="nm-dday"><small>{dday.head.replace(/까지$/, '')}</small> {dday.n}<em>{dday.unit}</em></span>
       <MenuButton s={s} />
     </div>
-    <section class="nm-left">
+    <div class="nm-left">
       <Week day={s.day} />
       <ul class="nm-rows">{rows.map((r) => <li key={r.id} data-night-member={r.id} data-up={r.value || undefined}>
         <MiniFace face={{ member: r.id }} />
@@ -129,8 +129,8 @@ export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, wee
       </li>)}</ul>
       {team.parts.length > 0 && <p class="nm-team" data-night-team>{team.parts.map((p) => <span key={p.text} data-visit-gains={p.visit || undefined}>{p.text}</span>)}</p>}
       {team.mission && <p class="nm-team" data-night-mission>{team.mission}</p>}
-    </section>
-    {(items.length > 0 || half) && <section class="nm-todo" aria-label={TEXT.todo}>
+    </div>
+    {(items.length > 0 || half) && <div class="nm-todo" role="group" aria-label={TEXT.todo}>
       {items.length > 0 && <h2>{TEXT.todo}</h2>}
       <ul>{list.rows.map((x) => <li key={x.key + (x.must ? nudge : '')}>
         <button type="button" class={'nm-item' + (x.must && nudge ? ' flash' : '')} data-night-item={x.key} data-chip={x.chip} data-room={x.room}
@@ -141,7 +141,7 @@ export function NightMoon({ s, R, studio, jobIds, run, dday, go, items, act, wee
         </button></li>)}</ul>
       {list.rest > 0 && <button type="button" class="nm-more" data-chip-more onClick={() => setPage((n) => n + 1)}>{nightText(TEXT.more, { n: list.rest })}</button>}
       {half}
-    </section>}
+    </div>}
     {sheet && <FrontSheet s={s} run={run} close={() => setSheet(false)} done={() => setPick('')} />}
   </MemberScreen.Provider>;
 }
