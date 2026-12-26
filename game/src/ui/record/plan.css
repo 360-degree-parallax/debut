@@ -45,7 +45,9 @@
 .pl-stats{display:grid;grid-template-columns:repeat(3,1fr)}
 .pl-stat span{display:block;font-size:max(12px,calc(var(--u)*14));color:#cdbfe8}
 .pl-stat.is-linked span{color:#b694ff;font-weight:600}
-.pl-stat p{display:flex;align-items:baseline;gap:5px}
+.pl-stat p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px}
+/* 오른 만큼은 숫자 아래 줄: 네 자리가 되면 옆 칸과 겹쳤음(DEC-416) */
+.pl-stat em:not(:empty){flex:0 0 100%}
 .pl-stat b{font-size:max(20px,calc(var(--u)*30));font-weight:600;line-height:1.2}
 .pl-stat em{font-style:normal;font-size:max(12px,calc(var(--u)*14));color:#BAFFFC}
 .pl-stat small{font-size:max(13px,calc(var(--u)*15));color:#cdbfe8}
