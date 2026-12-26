@@ -114,5 +114,6 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, me, meet 
 /** 답을 마친 방에서: 안 읽은 연락이 남아 있으면 다음 사람(없으면 null). */
 export function nextUnread(s: GameState, room: string): RoomItem | null {
   const lists = linkLists(s), unread = unreadLinkMessages(s);
-  return [...lists.chats, ...lists.fresh].find((r) => r.id !== room && r.id !== 'junk' && (unread.get(r.id) ?? r.unread) > 0) ?? null;
+  const left = [...lists.chats, ...lists.fresh].filter(r => r.id !== room && r.id !== 'junk' && (unread.get(r.id) ?? r.unread) > 0);
+  return left.find(r => r.badge?.kind === 'action') ?? left[0] ?? null;
 }
