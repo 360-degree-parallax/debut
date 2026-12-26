@@ -19,6 +19,8 @@ const warmOpening = () => ({
 
 export default defineConfig({
   base: './',
+  // 화면 시험 여러 개가 같은 폴더에서 동시에 개발 서버를 띄울 때 캐시를 따로 씀(tools/verify.mjs). 없으면 vite 기본 자리
+  ...(process.env.VITE_CACHE_DIR ? { cacheDir: process.env.VITE_CACHE_DIR } : {}),
   plugins: [preact(), art(), warmOpening()],
   // CSS는 한 파일로: 늦게 받는 화면의 CSS가 뒤늦게 붙어 uxui.css(맨 마지막에 덮음) 순서를 깨지 않게
   build: {
