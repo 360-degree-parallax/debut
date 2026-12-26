@@ -1,5 +1,5 @@
 {
-  "_about": "데뷔곡 제작 화면 글 자리(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md (지움 — git 기록) · debut-preproduction-manager-flow.md). 엔진 src/core/song.ts, 화면 src/ui/SongWork.tsx. songs 안의 곡명 · 후렴 · 좋은 점 · 제작 노트 · 팬 반응 일부 · 화음 대사 = 기획 문서 원고 그대로(2026-12-12), 나머지는 Codex 검토안. 변수: {이름} 멤버 이름 · {곡} 곡명. 숨김 값(라포 · 가드 · 케미 · 기질 · 화법 · 포텐 · 성공 확률)은 글에 넣지 않음. DEC-125 추가: ui.take · rehearsal · concept · pulse.",
+  "_about": "데뷔곡 제작 화면 글 자리(07-ideation/debut-song-production-flow.md · manager-first-two-days-and-song-production.md (지움 — git 기록) · debut-preproduction-manager-flow.md). 엔진 src/core/song.ts, 화면 src/ui/SongWork.tsx. songs 안의 곡명과 팬 반응은 LINK 곡명 개편안, 나머지는 Codex 검토안. 변수: {이름} 멤버 이름 · {곡} 곡명. 숨김 값(라포 · 가드 · 케미 · 기질 · 화법 · 포텐 · 성공 확률)은 글에 넣지 않음. DEC-125 추가: ui.take · rehearsal · concept · pulse.",
   "status": "가안",
   "songs": [
     {
@@ -7,8 +7,8 @@
       "art": "activity-cards/S09.webp",
       "artRevised": "activity-cards/S03.webp",
       "audio": null,
-      "title": "정류장",
-      "line": "짧은 두 마디를 네 사람이 차례로 건네고, 마지막에는 넷이 함께 부르는 곡.",
+      "title": "셋 하면 뛰어!",
+      "line": "출발 신호처럼 짧은 두 마디를 주고받다가 후렴에서 넷이 동시에 뛰어드는 댄스 팝.",
       "good": "첫 청취에 후렴이 남아요. 첫 소절을 누구한테 줄지가 인상을 바꿉니다.",
       "caution": "반복 구성이 익숙하게 들릴 수 있음",
       "strength": "아직 팀을 모르는 사람도 따라 부르기 쉬움",
@@ -30,8 +30,8 @@
         }
       ],
       "fan": {
-        "revised": "처음에 한 명씩 들어오는 거 보려고 정류장 무대 또 틀었어.",
-        "original": "정류장 첫 후렴에 넷이 같이 부르는 데 있잖아 거기 벌써 외움"
+        "revised": "처음에 한 명씩 들어오는 거 보려고 셋 하면 뛰어! 무대 또 틀었어.",
+        "original": "셋 하면 뛰어! 오늘 처음 들었는데 나 왜 벌써 다섯 번째 멤버처럼 후렴 부르고 있지"
       },
       "shaky": {
         "revised": "둘째가 들어올 때 첫 목소리가 아직 남아 있었다.",
@@ -47,8 +47,8 @@
       "art": "activity-cards/C13.webp",
       "artRevised": "activity-cards/A06.webp",
       "audio": null,
-      "title": "유리 바닥",
-      "line": "마지막 후렴의 반주가 한 박 빠지고 전조하면서 한 사람의 목소리가 드러나는 곡.",
+      "title": "LOVE IN FREEFALL",
+      "line": "마지막 후렴에서 반주가 한 박 멎는다. 키가 올라가는 순간 목소리 하나만 남는 팝 R&B.",
       "good": "마지막 한 소절이 강해요. 거기서 라이브 분위기가 갈릴 겁니다.",
       "caution": "고음과 동선을 같이 맞출 시간이 필요함",
       "strength": "보컬이 한 번에 귀에 들어옴",
@@ -74,8 +74,8 @@
         }
       ],
       "fan": {
-        "revised": "유리 바닥 마지막에 둘 목소리 포개지는 거 듣고 앞에서부터 다시 듣는 중.",
-        "original": "유리 바닥 끝에 반주 끊겨서 내 이어폰 또 나간 줄 알았는데 그 담에 목소리 와"
+        "revised": "러브 인 프리폴 마지막에 둘이 화음 쌓는 거 들으려고 계속 10초씩 뒤로 가는 중",
+        "original": "LOVE IN FREEFALL 끝에 반주 끊겨서 내 이어폰 또 나간 줄 알았는데 그 담에 목소리 와"
       },
       "shaky": {
         "revised": "화음으로 부담은 나뉘었지만 마지막 합을 한 번 더 맞출 필요가 있었다",

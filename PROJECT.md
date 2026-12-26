@@ -4,6 +4,8 @@
 
 2026-12-26 · Claude · [DEC-408](06-decisions/decision-log.md): 활동 한 번에 오르는 능력치를 주 30~100 · 함께 15~30으로 줄이고 월말 · 데뷔 평가 기준을 맞춤(2026-12-26 배포). 합계 유지.
 
+2026-12-26 · Codex · codex/link-daily · #409 · main 병합 시 적용 · LINK 표승재 일일 대화·후속 분기와 데뷔곡·컴백 트랙명 구현. [UX 초안](game/docs/link-daily.md) · [곡명](game/docs/discography.md). 제작 완료 수와 합계 유지.
+
 2026-12-26 · Claude · [DEC-407](06-decisions/decision-log.md): 자체 콘텐츠 · 숏폼 · 라이브 방송 · 듀엣 영상 · 회식 · 여행 날도 오전 · 오후 카드 고르기와 연습실 라이브(2026-12-26 배포). 일 이름 34개와 매니저의 기록 22묶음은 가안, 촬영 그림은 남은 일. 합계 유지.
 
 2026-12-26 · Claude · `stat-readiness` · 능력치를 평가 준비도와 반 단계 등급으로 보임, HOME에 평가 준비도와 멤버 체력([DEC-409](06-decisions/decision-log.md), main에 병합될 때 적용). 새 문구는 초안. 밸런스 값은 그대로. 제작 완료 수 · 분모 · 합계는 유지.
