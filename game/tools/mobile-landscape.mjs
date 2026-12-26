@@ -118,20 +118,20 @@ try {
       const back=()=>game.locator('.tm .t1-back').tap();
       const fits=async selector=>assert.ok(await game.locator(selector).evaluate(el=>
         el.scrollWidth<=el.clientWidth+1),selector);
-      assert.equal(await game.locator('.tm .to-spot').count(),5);
+      assert.equal(await game.locator('.tm .to-spot').count(),4);
       await fits('.tm .to-scene');
       const bank=async()=>{
         await game.locator('.tr-money').waitFor();
         await fits('dialog.tr');
-        await game.locator('[data-money-books-open]').tap();
-        await fits('[data-money-books] .mn-days-body');
-        await game.locator('[data-money-books] .mn-close').tap();
+        await game.locator('[data-money-dated]').tap();
+        await fits('[data-money-days] .mn-days-body');
+        await game.locator('[data-money-days] .mn-close').tap();
         await game.locator('.tr-money .tr-back').tap();
       };
       await spot('money');
       await bank();
       await spot('growth');
-      await fits('.tm .to-cond');
+      await fits('.tm .tc');
       await spot('money');
       await bank();
       await back();

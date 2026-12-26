@@ -1,135 +1,143 @@
-// DEC-238 「일정과 보고」 (확정 시안 A): 색이 차는 네 사람 · 다음 평가 · 인기 별 · 12주 길. 1주차부터 데뷔 전까지 같은 화면.
-// 자리 값은 확정 시안(993×459)의 좌표. 데뷔 뒤에는 같은 뼈대에 통과선 없이 이번 달 28일 길.
+// DEC-382 「일정과 보고」(확정 시안 1번): 왼쪽은 다음 목표 하나의 그림 · 진행, 오른쪽은 지표 한 장.
+// 자리 값은 확정 시안(993×459)의 좌표. 데뷔 전에는 다음 평가가 목표이고 막대에 통과선을 긋는다.
 import {ceoImg} from '../ceo-art';
-import {useState} from 'preact/hooks';
-import type {GameState} from '../../core/model';
+import {useEffect,useState} from 'preact/hooks';
+import ART from '../../../data/goal-art.json';
+import {CORE_SKILLS,type GameState} from '../../core/model';
 import {R} from '../../game';
-import {planView,groupDots,type PlanEvent,type PlanNode} from '../../core/plan-view';
+import {planView,type PlanEvent} from '../../core/plan-view';
+import {points} from '../../core/points';
 import {available} from '../../core/studio';
 import {reportView} from '../../core/month-report';
-import {isDebuted} from '../../core/notebook';
 import {tierNow} from '../../core/recognition-state';
-import {TEAM,fill as tfill} from '../team-view';
-import {RECOG_TEXT,nextDoor} from '../../core/recognition-state';
+import {TEAM,monthBase} from '../team-view';
 import {WEEKDAY} from '../../core/team-record';
-import {goalViews} from '../notebook-view';
-import {missionName} from '../../core/mission-flow';
-import {ForecastTag} from '../Signpost';
 import {portraitUrl} from '../Face';
-import {bustArt} from '../new-art';
-import {memberBg} from '../member-art';
-import {lineBust} from '../vn-expression';
-import {T,at,fill,num,given,color,img} from './common';
 import {OFFICE_BG} from '../new-art';
+import {monthFlow,man} from './money-view';
+import {T,fill,num,given,color} from './common';
+import {ForecastTag} from '../Signpost';
 import './plan.css';
 
 
 const P=T.plan;
-/** 포스터: 위 80 · 높이 238, 통과선은 y=106(바닥 318에서 212 위) */
-const TOP=80,HIGH=238,FLOOR=318,LINE=212;
-const ROAD_X=84,ROAD_W=616,ROAD_Y=378;
-const STAR='M0 -9L2.6 -2.8 9 -2.6 4 1.6 5.6 8 0 4.3 -5.6 8 -4 1.6 -9 -2.6 -2.6 -2.8Z';
-const style=(v:Record<string,string|number>)=>v;
+export interface GoalArt{src:string;wide?:boolean;pos?:string;fade?:string}
+export const goalArt=(key:string):GoalArt=>(ART as unknown as Record<string,GoalArt>)[key]??ART.eval;
+
+/** 이번 달에 오른 본업 점수. 달 첫 기준은 멤버 화면의 월 성장과 같은 것(monthBase). 기준이 없으면 null. */
+export function monthGain(s:GameState,id:string):number|null{
+  const before=monthBase(s)?.[id],m=s.members.find(x=>x.id===id);
+  if(!before||!m)return null;
+  const core=(k:typeof m.skills)=>CORE_SKILLS.reduce((n,x)=>n+k[x],0)/CORE_SKILLS.length;
+  return points(core(m.skills),R)-points(core(before),R);
+}
+
+/** 들어올 때 숫자가 0에서 차오름(동작 줄이기면 바로). */
+function useRise(){
+  const still=typeof matchMedia==='undefined'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [k,set]=useState(still?1:0);
+  useEffect(()=>{
+    if(still)return;
+    let frame=0,start=0;
+    const tick=(t:number)=>{start||=t;const p=Math.min(1,(t-start)/600);set(1-(1-p)**3);if(p<1)frame=requestAnimationFrame(tick)};
+    frame=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
+  return (n:number)=>k>=1?n:Math.round(n*k);
+}
 
 export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;openWeek:()=>void;openMember:(id:string)=>void}){
-  const v=planView(s,R),door=nextDoor(s,R);
-  const [rep,openRep]=useState<PlanNode|null>(null),[ledger,openLedger]=useState(false),[dot,openDot]=useState<number|null>(null);
-  const goals=goalViews(s,R),seen=goals.filter(x=>!x.locked),done=seen.filter(x=>x.done);
-  const chips=seen.length<=3?seen:seen.filter(x=>!x.done).slice(0,2);
+  const v=planView(s,R),rise=useRise();
+  const [rep,openRep]=useState(false),[list,showList]=useState(false),[events,showEvents]=useState(false);
   const weekly=available(s,R)&&s.day%7<5;
-  const h=(score:number)=>v.scale>0?Math.min(HIGH,LINE*score/v.scale):0;
-  const step=Math.min(136,544/Math.max(1,v.members.length)),wide=step-10;
-  const avgY=FLOOR-h(v.avg),above=v.line!=null&&v.avg>v.line;
-  // 길: n일째 → x (1일 = 첫 칸)
-  const x=(day:number)=>ROAD_X+ROAD_W*Math.max(0,Math.min(v.length,day-v.start+1))/v.length;
-  const todayX=x(s.day);
-  const u=typeof window==='undefined'?1:Math.min(window.innerWidth/993,window.innerHeight/459);
-  const dots=groupDots(v.events,e=>Math.max(todayX+34,x(e.day)),Math.ceil(46/u));
-  const weeks=Array.from({length:Math.max(0,Math.round(v.length/7)-1)},(_,i)=>ROAD_X+ROAD_W*(i+1)*7/v.length);
-  const labels=labelled(v.nodes,n=>x(n.day));
-  const cards=dot==null?null:dots[dot];
-  const sheet=rep?.report?{rep:rep.report,sent:reportView(rep.report,R)?.submitted}:null;
-  return <div class="tr-page tr-plan" data-tr="plan" data-plan-mode={v.mode}>
-    <i class="tr-backdrop" style={{background:`linear-gradient(90deg,#120c24c8,#120c24a0 60%,#120c24e0),linear-gradient(transparent 50%,#120c24),${img('scene/portrait/monthly-stage.webp','50% 40%')}`}}/>
-    <header class="pl-head">
+  const next=v.next,key=next.kind==='goal'?next.id:next.kind,art=goalArt(key);
+  const progress=next.kind==='done'?null:next.progress;
+  const flow=monthFlow(s,R),net=flow.income-flow.spent;
+  const recap=v.report?.recap;
+  const up=(now:number,then:number|undefined)=>then===undefined||Math.round(now)<=then?null:Math.round(now)-then;
+  const popUp=up(v.popularity,recap?.popularity),fanUp=up(v.fandom,recap?.fandom);
+  const days=v.evalName!=null?v.evalDays:v.monthLeft;
+  const sheet=rep&&v.report?{rep:v.report,sent:reportView(v.report,R)?.submitted}:null;
+  const stat=(id:'popularity'|'fandom'|'tier',label:string,value:string,extra:preact.ComponentChildren)=>
+    <div class={'pl-stat'+(v.linked===id?' is-linked':'')} data-plan-stat={id}><span>{label}</span><p><b>{value}</b>{extra}</p></div>;
+  const gainTag=(n:number|null)=>n!=null&&n>0?<em>+{num(n)}</em>:<em/>;
+
+  return <div class={'tr-page tr-plan'+(list?' is-list':'')} data-tr="plan" data-plan-mode={v.mode}>
+    <i class={'pl-art'+(art.wide?' is-wide':'')} data-plan-art={art.src} style={{'--fade':art.fade??(art.wide?'80%':'55%')}}>
+      <i style={{backgroundImage:`url("${portraitUrl(art.src)}")`,backgroundPosition:art.pos??'50% 20%'}}/>
+    </i>
+    <i class="pl-shade"/>
+    <div class="tr-top">
       <button type="button" class="tr-back" aria-label="돌아가기" onClick={back}>‹</button>
       <h2>{P.title}</h2>
-      <p class="pl-goals" aria-label={P.goals}>
-        {chips.map(g=><span key={g.id} data-plan-goal class={g.done?'is-done':''}><i>{g.done?'✓':'○'}</i> {g.label}</span>)}
-        {seen.length>3&&<button type="button" data-tr-ledger onClick={()=>openLedger(true)}>{fill(P.done,{n:done.length})} ›</button>}
-      </p>
-    </header>
+    </div>
 
-    {v.members.map((m,i)=>{
-      const fh=h(m.score);
-      // 지금 옷 상반신(627px 승인본). 옷 갈아입기(DEC-234)는 lineBust 안에서 적용됨
-      const src=portraitUrl(lineBust(m.id)?.src??bustArt(m.id)),art={backgroundImage:`url("${src}")`,...memberBg(src,'chest',{aspect:1})};
-      return <button type="button" key={m.id} class="pl-poster" data-plan-poster={m.id} data-score={m.score} data-fill={Math.round(fh)}
-        aria-label={m.name+' '+num(m.score)} style={{...at(72+i*step,TOP,wide,HIGH),...style({'--c':color(m.id)})}} onClick={()=>openMember(m.id)}>
-        <i class="pl-grey" style={art}/>
-        <span class="pl-color" style={{height:`calc(var(--y)*${fh})`}}><i style={art}/></span>
-        <i class="pl-shade"/>
-        <b>{given(m.name)}</b><em>{num(m.score)}</em>
-      </button>;
-    })}
-
-    <svg class="pl-lines" viewBox="0 0 993 459" preserveAspectRatio="none" aria-hidden="true">
-      {v.line!=null&&<path class="pl-pass" d={`M66 ${FLOOR-LINE}H616`}/>}
-      {v.mode==='post'&&<path class="pl-top" d={`M66 ${FLOOR-LINE}H616`}/>}
-      {v.members.length>0&&<path class="pl-avg" d={`M66 ${avgY}H616`}/>}
-    </svg>
-    {v.line!=null&&<p class="pl-mark is-pass" data-plan-line={v.line} style={at(624,above?110:60)}><small>{P.passLine}</small><b>{num(v.line)}</b></p>}
-    {v.mode==='post'&&<p class="pl-mark is-top" style={at(624,above?110:66)}><small>{P.top}</small><b>{num(v.scale)}</b></p>}
-    {v.members.length>0&&<p class="pl-mark is-avg" data-plan-avg={v.avg} style={at(624,above?Math.max(56,avgY-50):avgY-4)}><b>{num(v.avg)}</b><small>{P.nowAvg}</small></p>}
-
-    <div class="tm-goal-now pl-side">
-      {v.mode==='pre'&&v.evalName&&<>
-        <p class="pl-eval" style={at(724,64,197)}>{v.evalName}</p>
-        <p class="pl-dday" style={at(724,88,197,72)}>{v.evalDays>0?<><small>D-</small>{v.evalDays}</>:'D-DAY'}</p>
-      </>}
-      {v.mode==='post'&&<>
-        <p class="pl-eval" style={at(724,64,197)}>{P.monthLeft}</p>
-        <p class="pl-dday" style={at(724,88,197,72)}><small>D-</small>{v.monthLeft}</p>
-      </>}
-      {v.pop?<>
-        <p class="pl-pop" data-plan-pop style={at(728,168,193)}><span>{P.pop}</span><b>{num(v.pop.value)}<small> / {num(v.pop.target)}</small></b></p>
-        <svg class="pl-stars" viewBox="732 205 189 52" style={at(732,205,189,52)} aria-hidden="true">
-          {Array.from({length:Math.ceil(v.pop.target)},(_,j)=>{
-            const lit=Math.max(0,Math.min(1,v.pop!.value-j));
-            return <g key={j} transform={`translate(${741+(j%9)*21} ${214+Math.floor(j/9)*26})`} data-star={Math.round(lit*100)/100}>
-              <path d={STAR} class="pl-star-off"/>{lit>0&&<path d={STAR} class="pl-star-on" style={{opacity:lit}}/>}
-            </g>;
-          })}
-        </svg>
-      </>:<p class="pl-pop" style={at(728,168,193)}><span>{P.pop}</span><b>{num(v.popularity)}</b></p>}
-      {v.mode==='post'&&<p class="pl-pop" style={at(728,214,193)}><span>{P.fandom}</span><b>{num(v.fandom)}</b></p>}
-      {/* DEC-248: TEAM 멤버 첫 화면의 목표 줄에 있던 데뷔 뒤 값(인지도 단계) */}
-      {isDebuted(s)&&<p class="pl-pop" data-plan-group style={at(728,260,193)}><span>{TEAM.members.recog}</span><b>{tierNow(s,R)+1}<small> / {R.recognition.gates.length}</small></b></p>}
-      {v.debutLeft!=null&&<p class="pl-note" style={at(728,256,193)}>{fill(P.debutLeft,{n:v.debutLeft})}</p>}
-      <div class="pl-extra" style={at(724,isDebuted(s)?308:280,197,isDebuted(s)?58:86)}>
-        {v.pop&&<ForecastTag s={s}/>}
-        {door&&<p class="pl-door"><span>{RECOG_TEXT.bar.replace('{문}',door.name)}</span> <span class="st-meter" aria-label={door.filled+' / '+door.total}>{Array.from({length:door.total},(_,i)=><i key={i} class={i<door.filled?'filled':''}/>)}</span></p>}
-        {s.studio?.mission?.selected&&<p class="pl-mission">{P.mission}　<b>{missionName(s.studio)}</b></p>}
+    <div class="pl-goal" data-plan-next={key}>
+      {list
+        ?<ul class="pl-done" data-plan-done>{v.done.map(g=><li key={g.id}><b>{g.name}</b>{g.day!=null&&<small>{fill(P.dayNth,{n:g.day+1})}</small>}</li>)}</ul>
+        :<>
+          {next.kind!=='done'&&<small>{P.next}</small>}
+          <div class="pl-goal-name">
+            <h3>{next.kind==='done'?P.allDone:next.name}</h3>
+            {next.kind==='goal'&&progress&&<b data-plan-progress>{num(rise(progress.value))} / {num(progress.target)}</b>}
+          </div>
+          {next.kind==='eval'&&<p class="pl-goal-sub" data-plan-progress>{P.avg} <b>{num(rise(next.progress.value))}</b> / {P.passLine} <b data-plan-line={next.progress.target}>{num(next.progress.target)}</b></p>}
+          {progress&&<span class="pl-bar" role="img" aria-label={P.progress+' '+num(progress.value)+' / '+num(progress.target)}>
+            <i style={{width:Math.min(100,progress.target>0?100*progress.value/progress.target:0)+'%'}}/>
+          </span>}
+          {/* DEC-131 데뷔 평가 예보. 지금 주간표 머리에는 안 보여서 여기 남김 */}
+          {v.mode==='pre'&&<ForecastTag s={s}/>}
+        </>}
+      <div class="pl-goal-foot">
+        {!list&&v.after&&<span class="pl-after" data-plan-after>{P.after}　{v.after}</span>}
+        {v.done.length>0&&<button type="button" data-tr-done aria-expanded={list} onClick={()=>showList(!list)}>{list?'‹ ':''}{fill(P.done,{n:v.done.length})}{list?'':' ›'}</button>}
       </div>
     </div>
-    {weekly&&<button type="button" class="pl-open" data-tr-week style={at(752,v.pop?394:372,169,52)} onClick={openWeek}>{P.open}</button>}
 
-    <div class="tr-road" data-length={v.length}>
-      <i class="pl-track" style={at(ROAD_X,ROAD_Y-3,ROAD_W)}/>
-      <i class="pl-walked" style={at(ROAD_X,ROAD_Y-3,todayX-ROAD_X)}/>
-      {weeks.map(wx=><i key={wx} class="pl-tick" style={at(wx,ROAD_Y-3)}/>)}
-      {v.nodes.map(n=><Node key={n.key} n={n} x={x(n.day)} label={labels.has(n.key)} last={atEnd(x(n.day))} open={()=>openRep(n)}/>)}
-      <i class="pl-today" style={at(todayX,ROAD_Y)}/>
-      <span class="pl-today-name" style={at(todayX-40,ROAD_Y-36,80)}>{P.today}</span>
-      {dots.map((d,i)=><button type="button" key={i} class={'pl-dot '+'is-'+d.items[0]!.kind} data-plan-dot={d.items.length} style={at(d.x,ROAD_Y-22)}
-        aria-label={d.items.map(e=>e.title+' DAY '+(e.day+1)).join(', ')} aria-expanded={dot===i} onClick={()=>openDot(dot===i?null:i)}>
-        <i>{d.items.length>1?d.items.length:''}</i></button>)}
+    <div class="pl-side">
+      <div class="pl-head">
+        <p data-plan-dday>{v.evalName??P.monthEnd} <b>{days>0?'D-'+days:'D-DAY'}</b></p>
+        {v.report&&<button type="button" class="pl-link" data-tr-report onClick={()=>openRep(true)}>{P.lastReport}</button>}
+      </div>
+      <div class="pl-stats">
+        {v.pop
+          ?stat('popularity',P.pop,num(v.popularity),<small>/ {num(v.pop.target)}</small>)
+          :stat('popularity',P.pop,num(rise(v.popularity)),gainTag(popUp))}
+        {stat('fandom',P.fandom,num(rise(v.fandom)),gainTag(fanUp))}
+        {stat('tier',TEAM.members.recog,String(tierNow(s,R)+1),<small>{P.step}</small>)}
+      </div>
+      <div class="pl-members">
+        {v.members.map(m=>{
+          const gain=monthGain(s,m.id),got=Math.max(0,Math.min(m.score,gain??0));
+          return <button type="button" key={m.id} data-plan-member={m.id} data-score={m.score} data-gain={got||undefined}
+            aria-label={m.name+' '+num(m.score)+(got?' +'+num(got):'')} style={{'--c':color(m.id)}} onClick={()=>openMember(m.id)}>
+            <img src={portraitUrl('art/link-team/'+m.id+'.webp')} alt="" draggable={false}/>
+            <span>{given(m.name)}</span>
+            <span class="pl-skill">
+              <i class="pl-fill" style={{width:Math.min(100,100*m.score/v.top)+'%','--old':(m.score>0?100*(m.score-got)/m.score:100)+'%'}}/>
+              {v.line!=null&&<i class="pl-pass" style={{left:Math.min(100,100*v.line/v.top)+'%'}}/>}
+            </span>
+            <b>{num(rise(m.score))}</b>
+            <em>{got>0?'+'+num(rise(got)):''}</em>
+          </button>;
+        })}
+      </div>
+      <div class="pl-acts">
+        {v.events.length>0&&<button type="button" class="pl-link" data-plan-upcoming={v.events.length} aria-expanded={events} onClick={()=>showEvents(!events)}>{fill(P.upcoming,{n:v.events.length})}</button>}
+        {weekly&&<button type="button" class="pl-link pl-week" data-tr-week onClick={openWeek}>{P.open}</button>}
+      </div>
+      <div class="pl-foot">
+        <p data-plan-net={net}>{P.monthNet} <b>{(net<0?'−':net>0?'+':'')+man(Math.abs(net))+T.money.man}</b></p>
+        {v.mode==='post'
+          ?<p data-plan-avg={v.avg}>{P.avgSkill} <b>{num(rise(v.avg))}</b></p>
+          :v.debutLeft!=null&&<p>{fill(P.debutLeft,{n:v.debutLeft})}</p>}
+      </div>
     </div>
 
-    {cards&&<>
-      <button type="button" class="pl-catch" aria-label={P.close} onClick={()=>openDot(null)}/>
-      <div class="pl-pop-card" data-plan-events role="dialog" aria-label={P.events} style={{left:`calc(var(--x)*${Math.max(72,Math.min(640,cards.x-140))})`}}>
-        {cards.items.map((e:PlanEvent,i)=><article key={i} data-plan-card>
+    {events&&<>
+      <button type="button" class="pl-catch" aria-label={P.close} onClick={()=>showEvents(false)}/>
+      <div class="pl-pop-card" data-plan-events role="dialog" aria-label={P.events}>
+        {v.events.map((e:PlanEvent,i)=><article key={i} data-plan-card>
           <small>DAY {e.day+1} · {WEEKDAY[e.day%7]} · {kindName(e.kind)}</small><b>{e.title}</b>{e.detail&&<p>{e.detail}</p>}
         </article>)}
       </div>
@@ -137,7 +145,7 @@ export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;ope
     {sheet&&<div class="tr-sheet pl-report" data-tr-sheet="report" role="dialog" aria-label={fill(P.reportTitle,{n:sheet.rep.month})}>
       <i class="pl-rep-bg" style={{backgroundImage:`url("${portraitUrl(OFFICE_BG)}")`}}/>
       <img class="pl-rep-ceo" {...ceoImg('talk',1.28)} alt=""/>
-      <div class="tr-sheet-head"><h3>{fill(P.reportTitle,{n:sheet.rep.month})}</h3><button type="button" onClick={()=>openRep(null)}>{P.close}</button></div>
+      <div class="tr-sheet-head"><h3>{fill(P.reportTitle,{n:sheet.rep.month})}</h3><button type="button" onClick={()=>openRep(false)}>{P.close}</button></div>
       <div class="tr-scroll">
         {sheet.sent&&<>
           {sheet.sent.lines.map(l=><p key={l.kind} class="pl-rep-line"><b>{l.name}</b><span>{l.text}</span></p>)}
@@ -146,46 +154,7 @@ export function Plan({s,back,openWeek,openMember}:{s:GameState;back:()=>void;ope
       </div>
       {sheet.rep.ceo.reply&&<p class="pl-rep-say"><small>{P.ceo}</small>{sheet.rep.ceo.reply}</p>}
     </div>}
-    {ledger&&<div class="tr-sheet" data-tr-sheet="ledger" role="dialog" aria-label={P.goals}>
-      <div class="tr-sheet-head"><h3>{P.goals}</h3><button type="button" onClick={()=>openLedger(false)}>{P.close}</button></div>
-      <div class="tr-scroll pl-ledger">
-        {seen.map(g=><p key={g.id} class={'tm-goal'+(g.done?' is-done':'')}><i>{g.done?'✓':''}</i>{g.label}</p>)}
-        {seen.length<goals.length&&<p class="tr-muted">{fill(P.locked,{n:goals.length-seen.length})}</p>}
-      </div>
-    </div>}
   </div>;
 }
 
-const kindName=(k:PlanEvent['kind'])=>({planned:P.planned,fixed:P.fixed,promise:P.promise,today:'오늘',done:'완료',past:'지난 일정'})[k];
-
-const nodeName=(n:PlanNode)=>n.type==='start'?P.lastMonth:n.type==='end'?P.monthEnd:n.name+(n.ext>0?`(연장 ${n.ext})`:'');
-/** 길 끝에 닿는 마디는 이름을 오른쪽에 맞춤 */
-const atEnd=(x:number)=>x>ROAD_X+ROAD_W-40;
-/** 길이 빽빽하면(연장이 여러 번) 다음 평가와 뒤쪽을 먼저 적고, 겹치는 이름은 뺌(점은 남음). 자리는 시안 좌표. */
-export function labelled(nodes:PlanNode[],xOf:(n:PlanNode)=>number):Set<string>{
-  const order=[...nodes].sort((a,b)=>Number(b.next)-Number(a.next)||b.day-a.day);
-  const taken:[number,number][]=[],keys=new Set<string>();
-  for(const n of order){
-    const x=xOf(n),wide=Math.max(nodeName(n).length*14,90);
-    const span:[number,number]=atEnd(x)?[x+14-wide,x+14]:[x-wide/2,x+wide/2];
-    if(taken.every(([l,r])=>span[1]+6<=l||span[0]>=r+6)){taken.push(span);keys.add(n.key);}
-  }
-  return keys;
-}
-
-function Node({n,x,label,last,open}:{n:PlanNode;x:number;label:boolean;last:boolean;open:()=>void}){
-  const name=nodeName(n);
-  const result=n.done&&n.type!=='start'&&n.pass!=null?(n.pass?P.pass:P.fail):'';
-  const goal=n.type==='end'?'DAY '+(n.day+1):n.done?'':[n.goal!=null?num(n.goal):'',n.pop!=null?P.pop+' '+num(n.pop):''].filter(Boolean).join(' · ');
-  const sub=n.done?[result,n.report?P.seeReport:''].filter(Boolean).join(' · '):goal;
-  const big=n.next||n.type==='debut'&&last;
-  const cls=['pl-node',n.done?'is-done':'',n.pass===false?'is-fail':'',n.next?'is-next':'',big?'is-big':'',last?'is-last':''].filter(Boolean).join(' ');
-  const body=<>
-    <i class="pl-mark-dot">{n.done?<svg viewBox="-8 -8 16 16"><path d="M-5 0l4 4 7-8"/></svg>:n.type==='debut'&&last?'★':''}</i>
-    {label&&<span class="pl-node-text"><b>{name}</b><small>{sub}</small></span>}
-  </>;
-  const pos=at(x,ROAD_Y);
-  return n.report
-    ?<button type="button" class={cls} style={pos} data-plan-node={n.key} data-report={n.report.month} aria-label={name+' '+sub} onClick={open}>{body}</button>
-    :<div class={cls} style={pos} data-plan-node={n.key}>{body}</div>;
-}
+const kindName=(k:PlanEvent['kind'])=>({planned:P.planned,fixed:P.fixed,promise:P.promise,today:'오늘',done:'완료'})[k];

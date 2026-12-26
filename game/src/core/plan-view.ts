@@ -1,85 +1,65 @@
-// DEC-238 「일정과 보고」가 읽는 값(포스터 높이 · 통과선 · 길 위의 평가 · 약속 점). 화면 · 브라우저 API를 쓰지 않는다.
-// 공개 값만(본업 실력 · 인기 · 팬덤 · 잡은 약속 · 대표 보고 글). 숨김 값은 읽지 않는다.
+// DEC-382 「일정과 보고」가 읽는 값(다음 목표 하나 · 그다음 · 이룬 목표 · 인기와 팬덤 · 네 사람 점수 · 약속). 화면 · 브라우저 API를 쓰지 않는다.
+// 공개 값만(본업 실력 · 인기 · 팬덤 · 회사 기록 · 잡은 약속 · 대표 보고 글). 숨김 값은 읽지 않는다. 상태를 바꾸지 않는다.
 import type {GameState,MonthReport} from './model';
 import type {Rules} from './config';
 import {todayGoal} from './today';
-import {stageNeed,debutTarget} from './opening';
+import {stageNeed} from './opening';
 import {points} from './points';
 import {agenda} from './weekly-agenda';
 import {projectsFor} from './personal-settlement';
 import {appointments} from './fandom-promise';
 import {repairs} from './fandom-repair';
 import {scoreOf} from './team-record';
+import {GOALS,goalMet} from './notebook';
 
-export type EventKind='planned'|'fixed'|'promise'|'today'|'done'|'past';
+export type EventKind='planned'|'fixed'|'promise'|'today'|'done';
 export interface PlanEvent{day:number;title:string;detail?:string;kind:EventKind}
-export interface PlanNode{
-  key:string;day:number;type:'month'|'debut'|'start'|'end';
-  /** 연장 몇 번째 데뷔 평가인가(0 = 첫 번째) */
-  ext:number;
-  name:string;
-  /** 그 평가의 기준 점수(본업) · 데뷔 평가의 인기 기준 */
-  goal:number|null;pop:number|null;
-  done:boolean;pass:boolean|null;next:boolean;
-  /** 눌러 볼 대표 보고(없으면 null) */
-  report:MonthReport|null;
-}
+export interface Progress{value:number;target:number}
+export type PlanNext=
+  /** 데뷔 전 다음 평가. value = 지금 팀 평균, target = 통과선(점수) */
+  |{kind:'eval';name:string;progress:Progress}
+  /** 목표 하나. 셀 수 없는 목표는 progress = null(막대 없음) */
+  |{kind:'goal';id:string;name:string;progress:Progress|null}
+  |{kind:'done'};
+/** 다음 목표와 이어진 지표(이름을 보라로) */
+export type Linked='popularity'|'fandom'|'net'|null;
 export interface PlanView{
   mode:'pre'|'post';
+  next:PlanNext;
+  /** 그다음 목표 이름(없으면 null) */
+  after:string|null;
+  /** 이룬 목표(장부 차례). day = 처음 이룬 날(기록이 없으면 null) */
+  done:{id:string;name:string;day:number|null}[];
+  linked:Linked;
   /** 지금 다음 평가(데뷔 전). 평가가 없으면 null */
   evalName:string|null;evalDays:number;
   /** 데뷔 평가까지 남은 날(지금 평가가 데뷔 평가면 null) */
   debutLeft:number|null;
-  /** 이번 달 마감까지(데뷔 뒤) */
+  /** 이번 달 마감까지 */
   monthLeft:number;
   members:{id:string;name:string;score:number}[];
   /** 통과선(점수). 없으면 null */
   line:number|null;
-  /** 지금 팀 평균(점수). todayGoal과 같은 값 */
+  /** 지금 팀 평균(점수) */
   avg:number;
-  /** 포스터 눈금 꼭대기(점수): 데뷔 전 = 통과선, 뒤 = 본업 최고 */
-  scale:number;
+  /** 실력 막대 끝(점수) = 본업 최고 */
+  top:number;
   pop:{value:number;target:number}|null;
   popularity:number;fandom:number;
-  /** 길 시작 날 · 길이(일) */
-  start:number;length:number;
-  nodes:PlanNode[];events:PlanEvent[];
+  /** 마지막 대표 보고(없으면 null). recap에 그 마감 때 인기 · 팬덤이 남아 있음 */
+  report:MonthReport|null;
+  events:PlanEvent[];
 }
 
 /** 본업 실력의 가장 높은 값(실력은 0~100) */
 export const SKILL_TOP=100;
 
-/** 그 날 평가에 딸린 대표 보고(내용이 있을 때만). */
-export function reportOn(s:GameState,R:Rules,day:number):MonthReport|null{
-  const month=Math.floor(day/R.idol.monthDays)+1;
-  const rep=s.reports?.find(r=>r.day===day)??s.reports?.find(r=>r.month===month);
-  if(!rep||rep.day>s.day)return null;
-  return rep.submit||rep.ceo.reply?rep:null;
+/** 가장 최근 대표 보고(내용이 있을 때만). */
+export function lastReport(s:GameState):MonthReport|null{
+  return [...(s.reports??[])].reverse().find(r=>r.day<=s.day&&(r.submit||r.ceo.reply))??null;
 }
 
-function preNodes(s:GameState,R:Rules):PlanNode[]{
-  const o=s.opening!,C=R.opening.checkpoints,nodes:PlanNode[]=[];
-  const evals=o.evals??[];
-  C.forEach((def,i)=>{
-    if(def.debut)return;
-    const rec=evals.find(e=>!e.debut&&e.step===i);
-    const day=rec?.day??def.day,done=o.step>i;
-    nodes.push({key:'month'+i,day,type:'month',ext:0,name:def.name,goal:points(def.target,R),pop:null,
-      done,pass:done?rec?.pass??null:null,next:o.step===i&&!done,report:done?reportOn(s,R,day):null});
-  });
-  const def=C.find(c=>c.debut);
-  if(!def)return nodes;
-  const failed=evals.filter(e=>e.debut&&!e.pass).sort((a,b)=>a.day-b.day);
-  failed.forEach((e,n)=>nodes.push({key:'debut'+n,day:e.day,type:'debut',ext:n,name:def.name,goal:points(e.target,R),pop:e.stage?.target||null,
-    done:true,pass:false,next:false,report:reportOn(s,R,e.day)}));
-  const atDebut=o.step>=C.indexOf(def);
-  const stage=stageNeed(s,R);
-  nodes.push({key:'debut'+failed.length,day:atDebut?s.checkpoint.day:def.day+o.extensions*R.opening.extension.days,type:'debut',ext:o.extensions,name:def.name,
-    goal:points(debutTarget(def.target,o.extensions,R),R),pop:stage?.target||null,done:false,pass:null,next:atDebut,report:null});
-  return nodes;
-}
-
-/** 길에 점으로 두는 일: 잡은 약속 · 섭외 회신 · 개인 일정 · 컴백 · 기념일. 평가는 길의 마디라서 뺌. */
+/** 잡은 약속 · 섭외 회신 · 개인 일정 · 컴백 · 기념일(오늘부터). 평가는 다음 목표로 따로 보이니 뺌. */
 export function planEvents(s:GameState,R:Rules):PlanEvent[]{
   const evalNames=new Set([s.checkpoint.name,...R.opening.checkpoints.map(c=>c.name)]);
   const out:PlanEvent[]=agenda(s,R).filter(r=>!(s.company.debutDay==null&&evalNames.has(r.title)))
@@ -97,6 +77,24 @@ export function planEvents(s:GameState,R:Rules):PlanEvent[]{
   return out.sort((a,b)=>a.day-b.day);
 }
 
+/** 셀 수 있는 목표의 지금 값. 값과 문턱은 상태와 rules company.goalNeeds에서만 읽음(여론은 숨김이라 뺌). */
+export function goalProgress(s:GameState,R:Rules,id:string):Progress|null{
+  const g=GOALS.find(x=>x.id===id);
+  if(!g||(g.phase==='post'&&s.company.debutDay==null))return null;
+  const need=R.company.goalNeeds[g.id]??{};
+  if(g.kind==='stat'){
+    const key=need.fandom!==undefined?'fandom':need.popularity!==undefined?'popularity':null;
+    return key?{value:Math.floor(s.group[key]),target:need[key]!}:null;
+  }
+  // 한 달짜리 흑자는 되고 안 되고뿐이라 막대 없음
+  if(g.kind==='plusStreak')return (need.plusMonths??0)>1?{value:Math.min(s.ops?.plus??0,need.plusMonths!),target:need.plusMonths!}:null;
+  if(g.kind==='noBreakdown'&&need.days){
+    const since=Math.max(s.company.debutDay??0,(s.ops?.lastBreak??-Infinity)+1);
+    return {value:Math.max(0,Math.min(need.days,s.day-since)),target:need.days};
+  }
+  return null;
+}
+
 export function planView(s:GameState,R:Rules):PlanView{
   const g=todayGoal(s,R),o=s.opening;
   const debuted=s.company.debutDay!=null;
@@ -104,42 +102,40 @@ export function planView(s:GameState,R:Rules):PlanView{
   const mean=s.members.length?points(s.members.reduce((n,m)=>n+(m.skills.vocal+m.skills.dance+m.skills.rap)/3,0)/s.members.length,R):0;
   const pre=!debuted&&!!o&&o.stage==='play';
   const line=pre&&!s.checkpoint.done&&g.target!=null&&g.target>0?points(g.target,R):null;
+  const avg=g.avg!=null&&pre?points(g.avg,R):mean;
   const monthDays=R.idol.monthDays,monthStart=s.day-s.day%monthDays;
-  const nodes=pre?preNodes(s,R):[];
-  let start=0,length=84;
-  if(pre){
-    for(const n of nodes)length=Math.max(length,n.day+1);
-  }else{
-    start=monthStart;length=monthDays;
-    const prev=monthStart>0?reportOn(s,R,monthStart-1):null;
-    if(monthStart>0)nodes.push({key:'start',day:monthStart-1,type:'start',ext:0,name:'',goal:null,pop:null,done:true,pass:null,next:false,report:prev});
-    nodes.push({key:'end',day:monthStart+monthDays-1,type:'end',ext:0,name:'',goal:null,pop:null,done:false,pass:null,next:true,report:null});
-  }
   const debutDef=R.opening.checkpoints.find(c=>c.debut);
   const atDebut=!!o&&!!debutDef&&R.opening.checkpoints[o.step]?.debut===true;
   const stage=pre?stageNeed(s,R):null;
-  const events=planEvents(s,R).filter(e=>e.day<start+length);
+
+  const met=GOALS.map(def=>({def,done:!(def.phase==='post'&&!debuted)&&(s.goals?.[def.id]!==undefined||goalMet(s,def,R))}));
+  const open=met.filter(x=>!x.done).map(x=>x.def);
+  const evalName=line!=null?s.checkpoint.name:null;
+  let next:PlanNext,after:string|null,linked:Linked=null;
+  if(evalName!=null){
+    next={kind:'eval',name:evalName,progress:{value:avg,target:line!}};
+    after=R.opening.checkpoints[o!.step+1]?.name??open.find(x=>x.kind!=='debut')?.label??null;
+    if(atDebut&&stage&&stage.target>0)linked='popularity';
+  }else{
+    // 「첫 사건 해결」은 그다음 줄과 이룬 것에만. 그것만 남았으면 그것을 보임(다 이룬 것처럼 보이지 않게)
+    const main=open.find(x=>x.kind!=='incident')??open[0];
+    next=main?{kind:'goal',id:main.id,name:main.label,progress:goalProgress(s,R,main.id)}:{kind:'done'};
+    after=open.find(x=>x!==main)?.label??null;
+    if(main){
+      const need=R.company.goalNeeds[main.id]??{};
+      linked=main.kind==='plusStreak'?'net':main.kind!=='stat'?null:need.fandom!==undefined?'fandom':need.popularity!==undefined?'popularity':null;
+    }
+  }
   return {
-    mode:pre?'pre':'post',
-    evalName:line!=null?s.checkpoint.name:null,evalDays:Math.max(0,s.checkpoint.day-s.day),
+    mode:pre?'pre':'post',next,after,linked,
+    done:met.filter(x=>x.done).map(({def})=>({id:def.id,name:def.label,day:s.goals?.[def.id]??null})),
+    evalName,evalDays:Math.max(0,s.checkpoint.day-s.day),
     debutLeft:pre&&debutDef&&!atDebut?Math.max(0,debutDef.day-s.day):null,
     monthLeft:Math.max(0,monthStart+monthDays-1-s.day),
-    members,line,avg:g.avg!=null&&pre?points(g.avg,R):mean,
-    scale:line??points(SKILL_TOP,R),
-    // 연장이 길어져 인기 기준이 0이 되면 별 없이 지금 인기만 보임
+    members,line,avg,top:points(SKILL_TOP,R),
+    // 연장이 길어져 인기 기준이 0이 되면 지금 인기만 보임
     pop:stage&&stage.target>0?{value:stage.value,target:stage.target}:null,
-    popularity:Math.round(s.group.popularity*10)/10,fandom:s.group.fandom,
-    start,length,nodes,events,
+    popularity:Math.round(s.group.popularity*10)/10,fandom:Math.round(s.group.fandom*10)/10,
+    report:lastReport(s),events:planEvents(s,R),
   };
-}
-
-/** 가까운 점은 하나로 묶음: 왼쪽부터 보며 첫 점에서 min 안쪽이면 같은 묶음. 자리는 묶음의 평균. */
-export function groupDots<T>(items:T[],xOf:(t:T)=>number,min:number):{x:number;items:T[]}[]{
-  const out:{first:number;x:number;items:T[]}[]=[];
-  for(const it of [...items].sort((a,b)=>xOf(a)-xOf(b))){
-    const x=xOf(it),last=out.at(-1);
-    if(last&&x-last.first<min){last.items.push(it);last.x=last.items.reduce((n,t)=>n+xOf(t),0)/last.items.length;}
-    else out.push({first:x,x,items:[it]});
-  }
-  return out.map(({x,items})=>({x,items}));
 }

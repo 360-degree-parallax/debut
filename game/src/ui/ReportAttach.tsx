@@ -1,7 +1,7 @@
 // 「대표에게 보고」 첨부(DEC-217): 회사 장부 · 손익 · 이달의 아이돌 · 목표 · 메모. 보고판 구석에서 열고 한 화면에 한 가지.
 import { useState } from 'preact/hooks';
 import { idolBadge } from '../core/idol';
-import { blackPair } from '../core/notebook';
+import { blackPair, GOALS } from '../core/notebook';
 import { alumniView } from '../core/alumni-night';
 import { preparationOf } from '../core/personal-settlement';
 import type { GameState, IdolProfile, MonthReport } from '../core/model';
@@ -125,7 +125,7 @@ function Alumni({ s }: { s: GameState }) {
 function Goals({ rep }: { rep: MonthReport }) {
   return (
     <ul class="goals">
-      {rep.goals.map((g) => (
+      {rep.goals.filter((g) => GOALS.some((x) => x.id === g.id)).map((g) => (
         <li key={g.id} class={g.locked ? 'locked' : g.done ? 'done' : ''}>
           <span class="gmark" aria-hidden="true">{g.locked ? '–' : g.done ? '✓' : '○'}</span>
           <span>{g.label}</span>

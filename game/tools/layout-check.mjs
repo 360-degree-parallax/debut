@@ -606,10 +606,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await dev(page, '압박: 데뷔 목표(인기 줄)');
     await homeBack(page);
     await openPlan(page); // 본업 평균 · 인기 · 다음 문은 팀 기록의 일정
-    const goalPop = (await page.locator('.tm-goal-now p', { hasText: '인기' }).count()) > 0;
-    if (!goalPop) errs.push('압박: TEAM 목표 줄에 인기 기준이 안 보임');
-    if (!(await page.locator('.tm-goal-now .st-meter').count())) errs.push('인지도 문: 재화 시트에 「다음 문」 막대가 안 보임');
-    else if (!(await page.locator('.tm-goal-now .st-meter i').count()) || ((await page.locator('.tm-goal-now .st-meter').first().textContent()) ?? '').trim()) errs.push('인지도 문: 막대 칸이 없거나 칸에 글자가 있음(숫자 노출?)');
+    const goalPop = (await page.locator('.tr-plan [data-plan-stat=popularity]').count()) > 0;
+    if (!goalPop) errs.push('압박: 일정과 보고에 인기가 안 보임');
     await rec(goalPop ? '압박 TEAM 목표 줄(인기)' : '압박 TEAM 목표 줄(인기 안 보임)');
     await closeRes(page);
     await dev(page, '압박: 대표 경고');
@@ -658,7 +656,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await homeBack(page);
     await openPlan(page); // 예보 꼬리표는 팀 기록 일정의 목표 칸
     const tag = page.locator('.tr-plan .fc-tag.fc-down');
-    if (!(await tag.count())) errs.push('예보: 재화 시트 인기 줄 옆에 ↓ 꼬리표가 안 보임');
+    if (!(await tag.count())) errs.push('예보: 일정과 보고의 다음 목표에 ↓ 꼬리표가 안 보임');
     await rec(await tag.count() ? 'TEAM 예보(↓ 꼬리표)' : 'TEAM 예보(꼬리표 안 보임)');
     if (await tag.count()) {
       await tag.first().click(); await page.waitForTimeout(40);
@@ -732,8 +730,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (onSun && h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
       if (!(await page.locator('.tr-money .tr-balance').count())) errs.push('팀 기록 통장: 잔액이 없음');
-      // DEC-239: 등급 · 남은 분은 「들어오고 나간 내역 → 날짜별 내역」 안
-      await page.locator('[data-money-flow]').click(); await page.locator('[data-money-dated]').click(); await page.waitForTimeout(80);
+      // DEC-239 · 376: 등급 · 남은 분은 「날짜별 내역」 안
+      await page.locator('[data-money-dated]').click(); await page.waitForTimeout(80);
       for (const [sel, nm] of [['.mn-days .sband', '등급 · 멤버 점수'], ['.mn-days [data-studio-meter]', '남은 분 · 예약 비용']]) {
         if (!(await page.locator(sel).count())) errs.push(`팀 기록 통장: ${nm}이 없음`);
       }
@@ -1024,7 +1022,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .rw-tile, .rw-head button, .rw-back, .rw-play, .rw-more, .rw-row, .rw-btn, .rw-sheet header button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .tm2-link, .tm2-faces button, .t1-node, .t1-chip, .t1-row, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary, .to-pass, .to-link, .to-study button')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .rw-tile, .rw-head button, .rw-back, .rw-play, .rw-more, .rw-row, .rw-btn, .rw-sheet header button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .tm2-link, .tm2-faces button, .t1-node, .t1-chip, .t1-row, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .to-spot, .to-work, .sk button, .tc button, .to-weeks summary, .to-pass, .to-link, .to-study button')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1067,13 +1065,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await press('[data-team-mode]');
   await press('.ts-back');
   await press('[data-team-goal]');
-  await seen('.tr-plan .tr-road', 'TEAM 이번 달 목표(팀 기록 일정)');
+  await seen('.tr-plan [data-plan-next]', 'TEAM 이번 달 목표(팀 기록 일정)');
   await tap44('TEAM 이번 달 목표');
-  // DEC-238: 이룬 목표가 셋까지면 제목 옆에 다 보이고, 넷부터 「이룬 것 n」으로 목표 장부를 엶
-  if (await page.locator('.tr-plan [data-tr-ledger]:visible').count()) {
-    await press('.tr-plan [data-tr-ledger]');
-    await seen('.tr-sheet .tm-goal', '팀 기록 목표 장부');
-  } else await seen('.tr-plan [data-plan-goal]', '팀 기록 일정 화면의 이룬 목표');
+  // DEC-382: 「이룬 것 n」을 누르면 같은 자리에 이룬 목표, 다시 누르면 돌아옴
+  if (await page.locator('.tr-plan [data-tr-done]:visible').count()) {
+    await press('.tr-plan [data-tr-done]');
+    await seen('.tr-plan [data-plan-done] li', '팀 기록 이룬 목표');
+    await press('.tr-plan [data-tr-done]');
+  }
   await closeRes(page);
 
   // 관계: 지도(얼굴 · 선 · 단계) → 두 사람 / 매니저 선 → 얼굴 → 선 목록 · 회사는 「나와 회사」 탭
@@ -1171,7 +1170,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
 
   // 나와 회사: 사무실. 옛 「오늘 업무 · 약속」 자리는 주간표(못 여는 날은 수첩, DEC-240)
   await office();
-  await rec(await page.locator('.to-spot').count() === 5 ? 'TEAM 사무실(물건 5)' : 'TEAM 사무실(물건 수 안 맞음)');
+  await rec(await page.locator('.to-spot').count() === 4 ? 'TEAM 사무실(물건 4)' : 'TEAM 사무실(물건 수 안 맞음)');
   const spotHit = await page.evaluate(() => {
     const r = [...document.querySelectorAll('.to-spot, .to-me, .to-work')].map((e) => e.getBoundingClientRect());
     return r.some((a, i) => r.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1));
@@ -1205,24 +1204,23 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await press('[data-manager="card"] .sk-back');
   await press('[data-manager="sky"] .sk-back');
   await office('growth');
-  await rec(await page.locator('.to-towers li').count() === 5 ? 'TEAM 회사 성장(건물 5)' : 'TEAM 회사 성장(건물 수 안 맞음)');
-  if (hidden.test(await page.locator('.to-growth').innerText())) errs.push('TEAM 회사 성장: 숨김 값');
+  await rec(await page.locator('.tc-ladder li').count() === 5 && await page.locator('.tc-fac').count() === 2 ? 'TEAM 회사 성장(체급 5 · 시설 2)' : 'TEAM 회사 성장(체급 · 시설 수 안 맞음)');
+  if (hidden.test(await page.locator('.tc').innerText())) errs.push('TEAM 회사 성장: 숨김 값');
   await tap44('TEAM 회사 성장');
-  await press('.to-growth [data-office="money"]');
+  if (await page.locator('[data-buy="ask"]').count()) {
+    await page.locator('[data-buy="ask"]').first().click();
+    await rec('TEAM 회사 성장 → 설치 확인');
+    await tap44('TEAM 설치 확인');
+    await page.locator('[data-buy="cancel"]').click();
+  }
+  await press('.tc [data-office="money"]');
   await seen('.tr-money [data-shop]', 'TEAM 회사 성장 → 회사 통장');
   await closeRes(page);
-  await office('facility');
-  await rec(await page.locator('.to-card').count() === 2 ? 'TEAM 시설(카드 2)' : 'TEAM 시설(카드 수 안 맞음)');
-  await tap44('TEAM 시설');
   await office('money');
   await seen('.tr-money [data-shop]', 'TEAM 회사 통장');
-  await press('[data-money-books-open]');
-  await seen('[data-money-books] [data-books-house]', 'TEAM 회사 장부');
+  await press('[data-money-dated]');
+  await seen('[data-money-days]', 'TEAM 날짜별 내역');
   await press('.mn-close');
-  await press('[data-money-flow]');
-  await seen('[data-tr=flow]', 'TEAM 돈의 흐름');
-  await press('[data-view=month]');
-  await seen('[data-month-prev]', 'TEAM 돈의 흐름 월별');
   await closeRes(page);
   await office('dorm');
   await rec('TEAM 숙소');
