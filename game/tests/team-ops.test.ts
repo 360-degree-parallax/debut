@@ -1,3 +1,5 @@
+import {copyOpen} from '../src/core/plan-compare'
+import {draft} from '../src/core/studio'
 import {fit} from '../src/core/life/aptitude'
 import {safeDraft} from '../src/core/life/delegate'
 import {it,expect} from 'vitest'
@@ -34,4 +36,9 @@ it('트레이너 관찰과 훈련 적성',()=>{
  expect(fit(s,'T02','practice_group')).toBe(1.08)
  expect(fit(s,'T02','train_solo')).toBe(1)
  expect(chooseLife(s,'T01','observe',R)).toBe(false)
+})
+it('이전 편성이 없어도 원본과 난수 보존',()=>{
+ const s=start(),w=draft(s,R),before=serialize(s)
+ expect(copyOpen(s,w,R)).toEqual({next:w,count:0})
+ expect(serialize(s)).toBe(before)
 })
