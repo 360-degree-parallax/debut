@@ -579,6 +579,55 @@
       "source": "08-spec/systems/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 활동기(컴백 준비 · 활동), 나머지 = 공백기. 주는 월~일. PR #237(2026-12-18): 두 구간 모두 하루 모드 주간표(평일 3블록 · 주말 2일)로 돌고, 이 값은 공백기 · 활동기 구분(데뷔 뒤 공백기 주말 = 매니저 개인 일정, 선연락 몫 등)에만 씀"
     }
   },
+  "linkCare": {
+    "seungjae": {
+      "value": {"fromDay": 14, "stage": 1, "stamina": 40, "follow": 2, "close": 4},
+      "status": "가안",
+      "source": "DEC-415 14일째 뒤 · 관계 1단계 이상 · 체력 40 이하인 날 밤에 고민이 오고, 답한 뒤 2일 · 4일 지나 이어짐"
+    },
+    "junhee": {
+      "value": {"days": 7, "answers": 2, "follow": 2},
+      "status": "가안",
+      "source": "DEC-415 승재 이야기가 시작된 뒤, 최근 7일 승재 LINK에 2번 넘게 답하고 준희에게는 답이 없으면"
+    },
+    "absent": {
+      "value": {"after": 3, "until": 6, "stamina": 40, "motivation": 30},
+      "status": "가안",
+      "source": "DEC-415 연습 불참에 답한 뒤 3~6일, 체력 40 이하 또는 의욕 30 이하면 그 멤버가 다시 연락"
+    },
+    "expire": {
+      "value": {"story": 3, "absent": 2},
+      "status": "가안",
+      "source": "DEC-415 답하지 않으면 조용히 끝남(불참은 쉬는 쪽)"
+    },
+    "effects": {
+      "value": {"sj1.home": {"rapport": 2, "guard": -1}, "sj1.ask": {"rapport": 2, "guard": -2}, "sj2.rest": {"stamina": 8, "rapport": 1}, "sj2.watch": {"chemi": 1, "rapport": 2}, "sj3.note": {"rapport": 3, "guard": -2}, "sj3.team": {"rapport": 1, "guard": -1, "combi": 1}, "jh1.want": {"rapport": 2, "guard": -1}, "jh1.time": {"chemi": 1, "rapport": 1}, "jh2.one": {"chemi": 1, "rapport": 1}, "jh2.all": {"rapport": 2, "guard": -1}, "absent.rest": {"stamina": 12, "motivation": 3}, "absent.coach": {"motivation": 8, "rapport": 2}, "absent.silent": {"stamina": 8}},
+      "status": "가안",
+      "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
+    }
+  },
+  "monthExam": {
+    "weights": {
+      "value": [{ "core": 1 }, { "core": 0.3, "live": 0.35, "sync": 0.35 }, { "core": 0.35, "live": 0.2, "sync": 0.15, "stage": 0.3 }],
+      "status": "가안",
+      "source": "DEC-415 월말마다 다른 평가: 첫 월말 · 둘째 월말 · 데뷔 차례의 점수 비중. core = 본업(보컬 · 댄스 · 랩) 평균. 새 저장(fixed4)의 데뷔 전 평가만"
+    },
+    "mix": {
+      "value": { "liveVocal": 0.6, "liveStage": 0.4, "syncDance": 0.75, "syncCombi": 0.25 },
+      "status": "가안",
+      "source": "DEC-415 라이브 = 보컬 · 무대, 호흡 = 댄스 평균 · 멤버 콤비 평균"
+    },
+    "gates": {
+      "value": [{ "low": 20 }, { "live": 21, "sync": 22 }, { "stage": 19.1, "live": 24, "sync": 24 }],
+      "status": "가안",
+      "source": "DEC-415 평가 조건(원래 단위, low = 본업 평균이 가장 낮은 멤버). 연장한 데뷔 평가는 보지 않음. DEC-408 성장 폭에 맞춰 둘째 라이브 22 → 21, 데뷔 무대 21 → 19.1(시작 평균 19라 무대를 한 번도 안 하면 걸림). block-sim ROOM=1 · 14판, DEC-411 · PR #411 시작 값과 겹친 상태. 첫 월말 low 16 → 20(#411 시작 본업 평균 17.3~17.7이라 16은 아무도 안 걸림)"
+    },
+    "stamina": {
+      "value": 21,
+      "status": "가안",
+      "source": "DEC-415 모든 평가: 가장 지친 멤버의 체력 하한"
+    }
+  },
   "opening": {
     "lights": {
       "value": { "fans": 120 },

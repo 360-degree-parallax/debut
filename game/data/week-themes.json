@@ -99,7 +99,9 @@
     "popTo": "약 {n}",
     "debutLine": "데뷔 평가 {n}",
     "crowd": "콘서트 관객",
-    "ready": {"month": "월말 평가", "debut": "데뷔 평가", "left": "{n}일 남음", "aria": "평가 준비도 {n}%", "short": "준비 {n}%", "line": "평가"}
+    "ready": {"month": "월말 평가", "debut": "데뷔 평가", "left": "{n}일 남음", "aria": "평가 준비도 {n}%", "short": "준비 {n}%", "line": "평가",
+      "pass": "통과", "fail": "미달", "gates": {"low": "개인 기본기", "live": "라이브", "sync": "호흡", "stage": "무대", "stamina": "체력"},
+      "_todo": "DEC-415 초안: 평가 조건 이름(pass · fail · gates)"}
   },
   "morning": {
     "joint": "어젯밤 넷이 맞춰 보기로 했어요.",

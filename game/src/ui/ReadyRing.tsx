@@ -3,11 +3,14 @@
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {readiness} from '../core/readiness';
+import type {GateId} from '../core/month-exam';
 import {THEME_TEXT as T} from '../core/week-theme';
 import './ready-ring.css';
 
 /** 평가 이름: 월말 평가 · 데뷔 평가 */
 export const evalName=(kind:'month'|'debut')=>T.ready[kind];
+/** 평가 조건 이름(DEC-415): 개인 기본기 · 라이브 · 호흡 · 무대 · 체력 */
+export const gateName=(id:GateId)=>T.ready.gates[id];
 
 const num=(t:string,n:number)=>t.replace('{n}',String(n));
 /** 「평가 준비도 42%」(화면 읽기) · 「준비 42%」(좁은 자리) */

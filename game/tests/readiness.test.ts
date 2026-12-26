@@ -18,7 +18,7 @@ const base = (): GameState => {
   expect(act.prologue(st, '한결', 'f', 'nerve')).toBe(true);
   return st;
 };
-const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of CORE_SKILLS) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
+const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of [...CORE_SKILLS, 'stage'] as const) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
 /** 평가 step의 아침(평가 n일 전) */
 const at = (step: number, skill: number, pop = 90, ext = 0, before = 3): GameState => {
   const st = base();
@@ -135,7 +135,9 @@ describe('예상 준비도', () => {
     const before = JSON.stringify(st);
     expect(readinessAfter(st, R, snapOf(st, R))).toEqual(readiness(st, R));
     expect(readinessAfter(st, R, { average: debutBase, popularity: need / 2 })).toMatchObject({ percent: 50, skill: 100, pop: 50, short: 'pop' });
-    expect(readinessAfter(st, R, { average: debutBase, popularity: need })).toMatchObject({ percent: 100, pass: true });
+    // DEC-415: 조건도 채운 예상이어야 100(조건 값은 예상 상태의 것을 씀)
+    const full = snapOf(at(DEBUT, debutBase, need), R).gates;
+    expect(readinessAfter(st, R, { average: debutBase, popularity: need, gates: full })).toMatchObject({ percent: 100, pass: true });
     expect(JSON.stringify(st)).toBe(before);
   });
 });

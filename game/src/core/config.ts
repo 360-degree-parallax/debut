@@ -2,6 +2,8 @@
 import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
 import type { CompanyRules } from './company';
+import type { MonthExamRules } from './month-exam';
+import type { LinkCareRules } from './link-care';
 import type { FeedRules } from './feed';
 import type { ProfileRules } from './bonds';
 import type { NamingRules } from './naming';
@@ -76,6 +78,8 @@ export interface Rules {
   offseason: OffseasonRules;
   /** 월말 노트북(con-05-opening §4 · manager-company §15, 가안). */
   notebook: NotebookRules;
+  monthExam: MonthExamRules;
+  linkCare: LinkCareRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
@@ -427,6 +431,8 @@ export const RULES: Rules = {
   offseason: Object.fromEntries(Object.entries(r.offseason).map(([k, x]) => [k, v(x)])) as unknown as OffseasonRules,
   notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
+  linkCare: Object.fromEntries(Object.entries(r.linkCare).map(([k, x]) => [k, v(x)])) as unknown as LinkCareRules,
+  monthExam: Object.fromEntries(Object.entries(r.monthExam).map(([k, x]) => [k, v(x)])) as unknown as MonthExamRules,
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,

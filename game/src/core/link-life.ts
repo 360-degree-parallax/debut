@@ -1,4 +1,5 @@
 import { dailyPing } from './link-daily';
+import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
 import {syncDebut,debutRooms} from './contact-debut';
 import {monthRooms,publicFollow} from './contact-month';
 import {contacts as contactBook} from './contact-book';
@@ -168,6 +169,7 @@ function selected(t: ChatThread, scene?: Scene) {
   return scene?.choices[Number(t.chosen[0]?.slice(1))];
 }
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
+  if (isCare(t)) return careOptions(s,t);
   if (isContact(t)) return contactOptions(t);
   if (isSeenThread(t)) return seenOptions(s,t);
   if (isPosterThread(t)) return posterOptions(t);
@@ -182,6 +184,7 @@ export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
 }
 export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean {
   const at = Math.max(absNow(s),roomTail(s,t.room));
+  if(isCare(t))return replyCare(s,t,choice.id,at);
   if(isContact(t))return answerContact(s,t,choice.id,at);
   if (isSeenThread(t)) return replySeen(s,t,choice.id,at);
   if (isPosterThread(t)) return replyPoster(t,choice.id,at);
@@ -244,6 +247,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
     for (const t of legacy) placeLifeInvite(s,t);
   }
   syncDebut(s);
+  sweepCare(s,R);
   const week = Math.floor(s.day / 7);
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
   const limit=p.pushWeek?.week===week && p.pushWeek.count>=2;
@@ -260,8 +264,10 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
       return;
     }
   }
-  if (p.pushDay===s.day || limit) return;
+  if (p.pushDay===s.day) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
+  if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-415: 이어지는 고민 · 불참 연락
+  if (limit) return;
   if (ch.call?.status!=='later' && dailyPing(s,Math.max(absNow(s),roomTail(s,'T01')))) {
     recordPush(p,s.day);
     return;

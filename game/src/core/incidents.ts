@@ -1,4 +1,5 @@
 import {cuts as sceneCuts} from './free-eight-copy';
+import {noteAbsence} from './link-care';
 import {inEight,fieldDef,pitch,newsPitch,fieldChoice,cutChoice,careChoice,allows8,say8} from './free-eight';
 // 사건 · 연락(data/incidents.json). 값이 문턱을 넘으면 열리고(day-loop §3-1), 선택지로 답한다.
 // 시한이 지나면 멤버가 기질대로 알아서 처리(§3-3). blocking 사건이 열려 있으면 시계가 멈춘다.
@@ -411,6 +412,7 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   bandGains(ev.deltas, inc.id, R);
   if (roll) ev.deltas.push({ kind: 'xp', skill: opt.check!.skill, by: roll.grade === 'great' ? 2 : 1 });
   applyEvent(st, ev, R);
+  if(!auto&&inc.id==='skip_practice'&&inc.members[0])noteAbsence(st,inc.members[0]); // DEC-415: 며칠 뒤 LINK로 다시
   const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)
   inc.status = auto ? 'expired' : 'done';
   inc.chosen = opt.id;

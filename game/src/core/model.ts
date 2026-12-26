@@ -646,6 +646,10 @@ export interface WeekGrowth {
 
 /** 월말 · 데뷔 평가 장면(DEC-117, fixed4만): 공개 값만 — 팀 본업 평균 · 기준 · 통과 여부. 숨김 값 없음. */
 export interface EvalScene {
+  /** 조건 한 줄(DEC-415, 조건이 있는 평가만) */
+  reason?: string;
+  /** 판정한 때의 조건 값(화면은 지금 상태로 다시 계산하지 말고 이것을 읽음) */
+  gates?: import('./month-exam').Gate[];
   /** rules opening.checkpoints 순서(0 시작) */
   step: number;
   /** DEC-219 무대 5분 전에 옆에 앉은 멤버(데뷔 평가만, 한 번) */

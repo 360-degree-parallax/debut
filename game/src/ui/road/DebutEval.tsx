@@ -15,6 +15,7 @@ import { render } from '../../text/josa';
 import { portraitUrl } from '../Face';
 import { CEO_FACE } from '../new-art';
 import { Stamp } from '../Stamp';
+import { gateName } from '../ReadyRing';
 import { play } from '../sfx';
 import { playJingle } from '../jingle';
 import { evalJingle } from '../jingle-map';
@@ -126,9 +127,12 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const moved = prev && prev.target !== e.target ? render(T.moved, { n: pt(prev.target), m: need }) : null;
   const movedPop = prev?.stage && e.stage && prev.stage.target !== e.stage.target ? `${PRESSURE_TEXT.evalStage.label} ${render(T.moved, { n: popPt(prev.stage.target), m: popPt(e.stage.target) })}` : null;
   const ceo = v.pass || !ext ? v.ceoLine.text : ext.short > 0 ? LINES.debutShort.replace('{n}', pt(ext.short)) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail;
+  // 못 채운 조건(DEC-415). 점수 · 인기와 같은 줄에 모자란 것만 적는다
+  const missed = v.pass ? [] : (e.gates ?? []).filter((g) => !g.ok);
   const todo = v.pass ? [] : [
     ...(weak ? [render(T.weak, { 축: slotName(s, weak.key) })!] : []),
     ...(popShort ? [T.seats, ...(PRESSURE_TEXT.evalStage.how ? [PRESSURE_TEXT.evalStage.how] : [])] : []),
+    ...(missed.length ? [render(T.gate, { 조건: missed.map((g) => gateName(g.id)).join(' · ') })!] : []),
   ];
   const confirm = () => {
     if (confirmed.current) return;
@@ -139,6 +143,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const values = <>
     <span>{T.skill} <b class={skillShort ? 'bad' : ''}>{pt(e.avg)}</b> / {need}</span>
     {e.stage && <span>{T.pop} <b class={popShort ? 'bad' : ''}>{popPt(e.stage.value)}</b> / {popPt(e.stage.target)}</span>}
+    {missed.map((g) => { const n = (x: number) => g.id === 'stamina' ? Math.floor(x) : points(x, R); return <span key={g.id}>{gateName(g.id)} <b class="bad">{Math.min(n(g.value), n(g.target) - 1).toLocaleString('ko-KR')}</b> / {n(g.target).toLocaleString('ko-KR')}</span>; })}
   </>;
   const movedLine = [moved, movedPop].filter(Boolean).join(' · ');
   // 통과: 월말 평가 통과처럼 네 명이 밝게 서고 도장 → 노래 줄이 차례로 켜짐. 미달: 어둡게, 멈춘 곳과 맡은 사람만 밝게

@@ -1,11 +1,13 @@
 import { crowdPoints } from './crowd';
 import { noteMoney } from './ledger';
+import { exam, type Exam } from './month-exam';
 import { applyStartValues } from './talk';
 import { points } from './points';
 // 창업 시작 흐름(DEC-076 · 077 · 081, con-05-opening §2 · §2-1 · §3). 화면 · 브라우저 API 없음.
 // 프롤로그 → 데뷔조 셀렉(후보 8명 중 5명, DEC-081) → 첫 주(날마다 기능 하나) · 7일째 대표 보고 → 월말 두 번 → 데뷔 평가(통과 여부만).
 // 캐스팅 세 길은 보충용(빈자리 채우기). 숨김 값(포텐 · 실력 · 기질 · 화법)은 selectView · candidateView가 말로만 바꿔 내보낸다.
 import openingJson from '../../data/opening.json';
+import THEME from '../../data/week-themes.json';
 import firstCastJson from '../../data/first-cast.json';
 import tutorialJson from '../../data/tutorial.json';
 import { modeFor } from './calendar';
@@ -593,8 +595,6 @@ export function topCoreAverage(st: GameState, n: number): number {
   return avgs.reduce((a, b) => a + b, 0) / Math.max(1, avgs.length);
 }
 
-const allCoreAverage = (st: GameState) => topCoreAverage(st, st.members.length);
-
 /**
  * endDay가 날짜를 넘긴 뒤 부름. 그날 안 정한 후보는 다른 회사로, 7일째면 첫 주 보고, 평가일이면 평가.
  * 돌려주는 값 = 아침 브리핑 줄.
@@ -616,12 +616,12 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   if (cp.done || st.day < cp.day || o.stage !== 'play') return lines;
   const L = OPENING_TEXT.lines;
   if (!def.debut) {
-    const avg = allCoreAverage(st);
-    const pass = avg >= def.target;
+    const test = exam(st, R);
+    const pass = test.avg >= def.target && test.ok;
     cp.done = true;
-    cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${points(avg, R)} / 기준 ${points(def.target, R)}`;
+    cp.result = `${pass ? '통과' : '미달'} — 연습생 ${isFixed4(st) ? '평가' : '본업'} 평균 ${points(test.avg, R)} / 기준 ${points(def.target, R)}`;
     if (isFixed4(st)) {
-      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null, month: monthEvalRecord(st) }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
+      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg: test.avg, target: def.target, debut: false, extension: null, month: monthEvalRecord(st), ...evalReason(test, pass, R) }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
       if (!pass) startDrill(st, R); // 월말 미달: 특별 훈련 주간(DEC-119)
     }
     else lines.push(`${cp.name}: ${cp.result}`);
@@ -633,25 +633,26 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   // 데뷔 평가: 고른 데뷔조가 통과하는지만(DEC-081). 끝에서 다시 고르지 않음
   const need = teamSize(st, R);
   const short = st.members.length < need;
-  const avg = topCoreAverage(st, need);
+  const test = exam(st, R);
+  const avg = test.avg;
   const target = debutTarget(def.target, o.extensions, R);
   const stage = stageNeed(st, R); // DEC-128: 새 저장은 인기도 기준을 넘어야 함(공개 값)
-  const pass = !short && avg >= target && (!stage || stage.pass);
+  const pass = !short && test.ok && avg >= target && (!stage || stage.pass);
   cp.done = true;
   cp.result = short
     ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
-    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${points(avg, R)} / 기준 ${points(target, R)}${stage ? ` · 인기 ${crowdPoints(stage.value, 'popularity', R)} / 기준 ${crowdPoints(stage.target, 'popularity', R)}` : ''}`;
+    : `${pass ? '통과' : '미달'} — 데뷔조 ${isFixed4(st) ? "평가 점수" : "본업 평균"} ${points(avg, R)} / 기준 ${points(target, R)}${stage ? ` · 인기 ${crowdPoints(stage.value, 'popularity', R)} / 기준 ${crowdPoints(stage.target, 'popularity', R)}` : ''}`;
   const fixed = isFixed4(st);
   if (!fixed || pass) lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
-    if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: null, ...(stage ? { stage } : {}) }); // 통과 판정은 그대로, 새 결과는 평가 확인 뒤 첫 무대가 이어진다.
+    if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: null, ...(stage ? { stage } : {}), ...evalReason(test, pass, R) }); // 통과 판정은 그대로, 새 결과는 평가 확인 뒤 첫 무대가 이어진다.
     finishDebut(st, R, F);
     lines.push(L.debutPass.replace('{n}', String(need)), L.debutDone);
     return lines;
   }
   o.extensions++;
   st.company.trust = clamp(st.company.trust - C.extension.trustPenalty);
-  if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: { days: C.extension.days, trust: C.extension.trustPenalty, n: o.extensions, short: short ? need - st.members.length : 0 }, ...(stage ? { stage } : {}) }); // 한 줄 대신 연장 장면
+  if (fixed) noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target, debut: true, extension: { days: C.extension.days, trust: C.extension.trustPenalty, n: o.extensions, short: short ? need - st.members.length : 0 }, ...(stage ? { stage } : {}), ...evalReason(test, pass, R) }); // 한 줄 대신 연장 장면
   else lines.push(short ? L.debutShort.replace('{n}', String(need - st.members.length)) : L.debutFail);
   st.checkpoint = { day: st.day + C.extension.days, name: `${def.name}(연장 ${o.extensions})`, done: false, result: null };
   return lines;
@@ -684,7 +685,16 @@ function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>): void {
   if (list.some((x) => x.step === e.step && x.day === e.day)) return;
   const avg = Math.round(e.avg * 10) / 10;
   // 월말 화면(DEC-205)은 평균과 기준을 나란히 보이므로, 미달인데 반올림으로 기준과 같아 보이지 않게 함(데뷔 평가는 그대로)
-  list.push({ ...e, avg: e.month && !e.pass ? Math.min(avg, Math.round((e.target - 0.1) * 10) / 10) : avg, seen: false });
+  list.push({ ...e, avg: e.month && !e.pass && e.avg < e.target ? Math.min(avg, Math.round((e.target - 0.1) * 10) / 10) : avg, seen: false });
+}
+
+/** 평가 장면의 조건 한 줄과 판정 때의 조건 값(DEC-415). 조건이 없으면(옛 식 · 연장 뒤) 없음. 실력 값은 표시 점수, 체력은 그대로 */
+function evalReason(test: Exam, pass: boolean, R: Rules): { reason?: string; gates?: Exam['gates'] } {
+  if (!test.gates.length) return {};
+  const T = THEME.ui.ready;
+  const n = (id: string, v: number) => (id === 'stamina' ? Math.floor(v) : points(v, R));
+  const rows = test.gates.map((g) => `${T.gates[g.id]} ${n(g.id, g.value)}/${n(g.id, g.target)}${g.ok ? '' : ' ↓'}`);
+  return { reason: [pass ? T.pass : T.fail, ...rows].join(' · '), gates: test.gates };
 }
 
 /** 아직 안 본 평가 장면(가장 오래된 것). 새 저장만 — 옛 저장 · 기록 없음 = null. */
@@ -841,7 +851,7 @@ export function weekReportText(st: GameState, rep: WeekReport, R: Rules): WeekRe
   const cp = st.checkpoint;
   const def = R && st.opening ? R.opening.checkpoints[Math.min(st.opening.step, R.opening.checkpoints.length - 1)] : undefined;
   const goal = !cp.done && def
-    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(points(def.target, R))).replace('{avg}', String(points(allCoreAverage(st), R)))
+    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(points(def.target, R))).replace('{avg}', String(points(exam(st, R).avg, R)))
     : null;
   return {
     counts: WK.counts.replace('{practice}', String(rep.counts.practice)).replace('{rest}', String(rep.counts.rest)).replace('{cards}', String(rep.counts.cards)),
