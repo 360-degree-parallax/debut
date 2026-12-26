@@ -1,5 +1,7 @@
 # DEBUT 본편 마일스톤
 
+2026-12-26 · Codex · codex/weekend-schedule-fix · #423 후속 1차 · HOME 주간 잠금과 주말 화면 복귀 검토 중. 다음 순서는 LINK 답장 발견성, DEC-417 이후 후반 밸런스 재측정이다.
+
 2026-12-26 · Codex · PR #423 · 첫 8주 LINK 일상 연락을 기존 질문과 분리했다. [다섯 판 플레이 기록과 후속 제안](game/docs/link-casual-playtest.md)
 
 2026-12-26 · Claude · [DEC-417](06-decisions/decision-log.md) 월말 평가 세 번의 난이도를 다시 맞춤(2026-12-26 배포) · 자동 플레이 결과라 M1~5 체크와 판정 유지. 다음 검수: 사람 플레이로 데뷔 평가까지.

@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Codex · codex/weekend-schedule-fix · #423 후속 1차 검토 중. HOME 일정 교체와 주말 진행을 점검했다. [QA 재현 경로](QA.md#weekend-schedule). 제작 수와 분모, 합계는 유지한다.
+
 2026-12-26 · Codex · PR #423 · 첫 팀 LINK 일상 연락 224편과 선택 답장을 연결했다. 필수 질문·전화·먼저 연락하기의 차례를 유지한다. [발생 조건](game/docs/link-casual.md)
 
 2026-12-26 · Claude · [DEC-417](06-decisions/decision-log.md) 데뷔 평가 기준 조정(2026-12-26 배포). 제작 완료 수 · 분모 · 합계는 유지. LINK 새 연락 원고는 PR #424로 배포된 확정본을 씀. 남은 일: 실기기 확인.
