@@ -89,8 +89,8 @@ export function MorningDetail({s,run,goRoom,note}:{s:GameState;run:Run;goRoom:(r
   // 약속한 방에 오전에도 오후에도 가지 않으면 알려 준다
   const away=!!vow&&!Object.values(picks).includes(vow.join('|')),line=away?SEEN.promise.miss:promise?.line??note;
   const L=box&&cardLayout(box.w,box.h);
-  // 하루짜리 일정은 같은 카드를 두 번 놓지 않고 한 장으로
-  const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name,shown=whole?[am]:list;
+  // 오전에 시작해 오후까지 이어지는 일 하나만 한 장으로. 넷이 함께하는 날도 오전 · 오후로 나눔(DEC-407)
+  const [am,pm]=list,whole=!!am&&!!pm&&am.kind!=='pick'&&pm.kind!=='pick'&&am.name===pm.name&&!at.some(r=>r.half==='pm'),shown=whole?[am]:list;
   return <MemberScreen.Provider value="home"><section ref={ref} class="arc md" data-morning="cards" style={L?{'--k':L.k}:undefined}>
     {L&&<>
       <Scene L={L} list={list} whole={whole}/>

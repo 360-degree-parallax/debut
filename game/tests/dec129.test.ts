@@ -1,4 +1,5 @@
 // DEC-129 ① 돈으로 사는 일: 외부 레슨 · 멤버 케어(병원 동행 · 짧은 휴가 · 회식). 매니저 재량(대표 결재 없음), 값은 rules.json support(가안).
+import { bandPoints } from '../src/core/gain-band';
 import { describe, expect, it } from 'vitest';
 import rulesJson from '../config/rules.json';
 import supportJson from '../data/support.json';
@@ -104,7 +105,7 @@ describe('외부 레슨', () => {
     const bal = st.company.balance;
     expect(act.hand.program(st, 'am', 'lesson', [id])).toBe(true);
     expect(act.hand.approach(st, 'am', 'dance')).toBe(true);
-    const expected = growthAmount(st, id, 'dance', S.lesson.grow * S.lesson.growMult, R) * practiceScale('lesson_ext', R); // DEC-237: 첫 주도 2주차와 같은 연습 배율
+    const expected = bandPoints(100 * growthAmount(st, id, 'dance', S.lesson.grow * S.lesson.growMult, R) * practiceScale('lesson_ext', R), 'main', R) / 100; // DEC-408 한 번에 오르는 폭 · DEC-237: 첫 주도 2주차와 같은 연습 배율
     run(st);
     expect(st.company.balance).toBe(bal - S.lesson.cost);
     expect(change(st, 'am', id, '댄스')).toBeCloseTo(expected, 1); // 결과 카드는 소수 한 자리

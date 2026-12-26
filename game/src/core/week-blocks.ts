@@ -207,6 +207,7 @@ export function actFor(s:GameState,R:Rules,j?:Job):string{
     return 'practice';
   }
   for(const a of ACTS){
+    if(a.id==='duovideo')continue; // 짝 표시가 있는 영상은 위에서 찾음. 자체 콘텐츠를 듀엣 영상으로 부르지 않게
     const b=a.build({s,R,day:0,half:'am',focus,nth:0});
     if(b&&b.task===j.task&&b.approach===j.approach)return a.id;
   }

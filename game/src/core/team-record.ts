@@ -233,11 +233,8 @@ export const STAGES=POSTER.stages as unknown as Stage[];
 export const posterId=(member:string,stage:string)=>'poster:'+member+':'+stage;
 function reached(s:GameState,R:Rules,stage:Stage,score:number):boolean{
   if(!s.opening)return false;
-  if(stage.kind==='eval'){const def=R.opening.checkpoints[0];return !!def&&score>=points(def.target,R)}
-  if(stage.kind==='debut'){
-    const def=R.opening.checkpoints.find(c=>c.debut);
-    return !!def&&score>=points(def.target,R);
-  }
+  if(stage.kind==='eval')return score>=points(R.opening.posterAt.eval,R);
+  if(stage.kind==='debut')return score>=points(R.opening.posterAt.debut,R);
   return debuted(s)&&SKILL_GRADES.indexOf(gradeOfScore(score,R.notebook.skillGrade))>=SKILL_GRADES.indexOf(stage.grade as SkillGradeLetter);
 }
 export interface Earned{id:string;member:string;stage:string;art:string}
