@@ -123,6 +123,8 @@ try {
     if(!out.company)throw Error('회사 일정 있는 날 없음');
     s.hand.cards.push({uid:'t-post',kind:'chance',task:'field_shoot',approach:'breaks',members:[],need:null,reason:'화보 촬영 스튜디오가 하루 비었다.',day:s.day,expires:s.day+2});
     untilContact(s,'t-post','post');
+    // 마지막 LINK 답장 직후 전화가 오면 실제 부재중 처리 후 POST 화면을 검사한다.
+    if(s.chat?.call?.status==='ring'&&!s.chat.call.waitingForLink)declineCall(s,R);
     out.post=serialize(s);
     return out;
   });
