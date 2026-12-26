@@ -29,7 +29,7 @@ const newSave = (seed = 7): GameState => {
   expect(act.prologue(st, '한결', 'f', 'nerve')).toBe(true);
   return st;
 };
-const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of CORE_SKILLS) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
+const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of [...CORE_SKILLS, 'stage'] as const) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
 const pass = (st: GameState) => { st.phase = 'night'; act.endDay(st); };
 const clearUrgent = (st: GameState) => { for (const i of st.incidents) if (i.status === 'open') i.status = 'done'; if (st.chat) st.chat.call = null; };
 /** 새 저장을 날짜 day의 아침까지 보냄(본업 90으로 맞춤 — 월말 평가를 통과). */

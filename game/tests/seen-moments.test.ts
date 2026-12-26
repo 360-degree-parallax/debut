@@ -32,7 +32,7 @@ function rooms(s:GameState,day:number,mate:string,mine:Focus,theirs:Focus='rap')
   for(const j of [w.calendar[day%7],w.afternoons?.[day%7],...(day===s.day?w.jobs:[])])if(j)fix(j);
 }
 function week(monday:number,acts=['duo','duo','duo','duo']){
-  const s=newStoryGame(3);
+  const s=newStoryGame(4); // PR #411 시작 값: 시드 3은 밤 사건 연락이 먼저 차례를 잡음
   act.nameCompany(s,'일신기획');act.prologue(s,'한결','f','nerve');act.t4.done(s,true);act.t4.nameGroup(s,'테스트');act.t4.done(s,false);
   s.day=monday;s.hand=null;s.minute=R.dayStartMinute;s.phase='morning';
   s.calendar??={comebacks:[],day0Weekday:0} as never;

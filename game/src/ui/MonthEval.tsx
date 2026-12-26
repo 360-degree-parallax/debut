@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import ST from '../../data/studio.json';
 import { MORNING, evalView } from '../core/morning';
 import { points } from '../core/points';
+import { gateName } from './ReadyRing';
 import { PRESSURE_TEXT } from '../core/pressure-state';
 import { EVAL_CORE, growTeam, lineup, resultFace, teamSoFar, turnOrder } from '../core/month-eval';
 import { placeArt, resultArt } from './month-result';
@@ -299,22 +300,30 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
   const memory=evaluationMemory(s,e.day,e.pass);
   const line = second&&memory ? memory : four ? v.ceoLine.text : ST.exam.find((x) => x.id === who.id)?.[e.pass ? 'pass' : 'fail'];
   const name = names(s, who.id).full;
+  // 조건(DEC-416): 판정한 때 남긴 값을 가는 줄로. 조건 값이 없는 옛 기록은 아무것도 더하지 않음
+  const gates = (e.gates ?? []).map((g) => {
+    const n = (x: number) => (g.id === 'stamina' ? Math.floor(x) : points(x, R));
+    return { id: g.id, ok: g.ok, value: g.ok ? n(g.value) : Math.min(n(g.value), n(g.target) - 1), target: n(g.target) };
+  });
   const speaker = four||second ? FW.roles.ceo : name;
   const tag = !second && !e.pass && who.grew && !four ? T.grew : '';
   // 4인 그림의 미달: 대표 말 아래에 가장 많이 큰 멤버 이름 한 줄
   const top = !second && four && !e.pass && who.grew ? `${T.top} · ${name}` : '';
   const gap = points(e.avg, R) - points(e.target, R);
-  const diff = e.pass ? T.over.replace('{n}', num(gap)) : T.short.replace('{n}', num(-gap));
+  // 점수는 넘었는데 조건 때문에 떨어졌으면 모자란 조건의 이름을 쓴다
+  const missed = (e.gates ?? []).filter((g) => !g.ok).map((g) => gateName(g.id)).join(' · ');
+  const diff = e.pass ? T.over.replace('{n}', num(gap)) : gap < 0 || !missed ? T.short.replace('{n}', num(Math.max(0, -gap))) : T.missed.replace('{이름}', missed);
+  const label = e.gates?.length ? T.score : T.team;
   const drill = !e.pass ? v.drill?.text : undefined;
   // 읽어 주기는 결과가 다 나온 뒤 한 번만(오르는 숫자는 읽지 않음)
   useEffect(() => {
-    if (done) speak([v.stamp, `${T.team} ${fmt(e.avg)}, ${diff}`, [speaker, tag].filter(Boolean).join(', '), line?.replace(/^“|”$/g, ''), top, drill]
+    if (done) speak([v.stamp, `${label} ${fmt(e.avg)}, ${diff}`, [speaker, tag].filter(Boolean).join(', '), line?.replace(/^“|”$/g, ''), top, drill]
       .filter(Boolean).map((x) => (/[.?!]$/.test(x!) ? x : `${x}.`)).join(' '));
   }, [done,second]);
   const from = teamSoFar(e, m.members.length - 1);
   // 844×390 기준 배치. 더 높은 화면은 글 묶음을 가운데로.
   const dy = small ? 14 + (h - 406) / 2 : (h - 390) / 2;
-  const score = <>{T.team} {fmt(e.avg)} <em>{diff}</em></>;
+  const score = <>{label} {fmt(e.avg)} <em>{diff}</em></>;
   return (
     <div class={`mev-screen mev-result is-${e.pass ? 'pass' : 'fail'}${four ? ' is-four' : ''} is-${beat}`} style={{ '--dy': `${dy}px`, '--box': `${left}px` } as never} onClick={skip}>
       <div class="mev-art" style={{ left: `${left}px` }}>
@@ -326,13 +335,15 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
       <div class="mev-shade" />
       {!shown ? (
         <div class="mev-count" aria-hidden="true">
-          <span>{T.team}</span>
+          <span>{label}</span>
           <b>{num(Math.round(points(from, R) + (points(e.avg, R) - points(from, R)) * (beat === 'count' ? t : 1)))}</b>
           <small>{T.line.replace('{n}', fmt(e.target))}</small>
         </div>
       ) : <p class="mev-word">{v.stamp}</p>}
       {done ? (
         <>
+          {gates.length ? <ul class="mev-gates">{gates.map((g) => <li key={g.id} data-gate={g.id} data-short={g.ok ? undefined : ''}>
+            <span>{gateName(g.id)}</span><b>{num(g.value)}<small> / {num(g.target)}</small></b></li>)}</ul> : null}
           {need ? <button type="button" class="mev-score" aria-expanded={later} onClick={(ev) => { ev.stopPropagation(); showLater(true); }}>{score}</button>
             : <p class="mev-score">{score}</p>}
           {line ? (

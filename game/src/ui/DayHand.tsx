@@ -601,7 +601,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     body = <WeekendRoom s={s} run={run} openRoom={home.goRoom}/>;
   } else if (s.phase === 'night' && dailyWeek(s)) {
     // DEC-197: 확정한 주는 하루 한 장면. 「○요일로」를 눌러야 날짜가 넘어감
-    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem}/>;
+    body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goRoom={room=>room&&goRoom?goRoom(room):goChat()}/>;
   } else if (homeView && available(s,R)) {
     // 홈 A(2026-12-13): 윗줄 · 대표 사건 · 도착한 소식 · 오늘의 일정 · 일정 시작. 옛 브리핑 카드 · 연락 줄 · 주간표 본문은 홈에서 빠지고(주간 일정 화면 · 소식 · 재화 시트로 옮김).
     body = <StudioHome s={s} run={run} c={{

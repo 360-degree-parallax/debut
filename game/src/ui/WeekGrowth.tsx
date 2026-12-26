@@ -4,7 +4,7 @@ import type {ComponentChildren} from 'preact';
 import {R} from '../game';
 import type {GameState} from '../core/model';
 import {type Job,type StudioState} from '../core/studio';
-import {growthReport,practiceRange,rankBand} from '../core/week-growth';
+import {growthReport,practiceGuide,practiceRange,rankBand} from '../core/week-growth';
 import {Grade} from './pixel';
 import {forecast} from '../core/week-forecast';
 import {approachLock,approachOpen,taskDef} from '../core/tasks';
@@ -50,6 +50,7 @@ export function SoloPractice({s,j,choose,day,half,board,children,openAll,goalCon
 export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:boolean}){
  const rows=growthReport(s,w,R,final);
  const [choice,pick]=useState('');
+ const [compare,setCompare]=useState(false);
  const totals=rows.map(row=>{
   const sum=(key:'min'|'max'|'now')=>row.estimated.reduce((t,v)=>t+v[key]-(v.start??v.now),0);
   const known=row.estimated.every(v=>v.start!=null);
@@ -70,9 +71,21 @@ export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:
  return <section class={'grow-sheet compact-growth'+(final?' growth-final':'')} aria-label={final?'주간 성적표':'금요일 예상 성적표'}>
   {final&&<b class="grow-final-title">주간 성적표 · {w.week+1}주차</b>}
   <div class="grow-summary-panel">
-   <div class="grow-panel-label"><span>멤버별 {final?'실제 성장':'예상 성장'}</span><span>{final?'예상 / 실제':'총 상승 범위'}</span></div>
+   <div class="grow-panel-label"><span>{compare?'강점 / 본업 보완':final?'실제 성장':'예상 성장'}</span>
+    <button type="button" aria-pressed={compare} style={{color:'inherit',font:'inherit',textDecoration:'underline',padding:'3px'}} onClick={()=>setCompare(!compare)}>{compare?'성장 보기':'강점 비교'}</button>
+   </div>
    <div class="team-scores">
-    {totals.map(r=><button key={r.id} aria-pressed={member.id===r.id} onClick={()=>pick(r.id)}>
+    {compare?totals.map(r=>{
+     const m=s.members.find(x=>x.id===r.id);
+     if(!m)return null;
+     const g=practiceGuide(m.skills,R);
+     const top=g.strongest.length===1?SKILL_LABEL[g.strongest[0]!]:g.strongest.length+'종 동률';
+     const low=g.focus.length?g.focus.map(k=>SKILL_LABEL[k]).join('·'):'균형';
+     const desc=m.name+' · 강점 '+g.strongest.map(k=>SKILL_LABEL[k]).join('·')+' '+g.high+'점 / 본업 '+(g.focus.length?'보완 '+low+' '+g.low+'점':'균형');
+     return <button type="button" key={r.id} title={desc} aria-label={desc} aria-pressed={member.id===r.id} onClick={()=>pick(r.id)} style={{display:'flex',justifyContent:'space-between',gap:3}}>
+      <b>{r.name}</b><small>{top}</small><strong>{low}</strong>
+     </button>;
+    }):totals.map(r=><button key={r.id} aria-pressed={member.id===r.id} onClick={()=>pick(r.id)}>
      <FaceCrop id={r.id} round size={28}/><b>{r.name}</b><small>{final?'참여 '+r.done+'건':r.slots.length+'회 연습'}</small>
      {final&&<span>{r.expected?span(r.expected.low,r.expected.high):'—'}</span>}
      <strong>{final?r.gain==null?'—':signed(r.gain):r.expected?signed(r.expected.low)+'~'+r.expected.high:'—'}</strong>

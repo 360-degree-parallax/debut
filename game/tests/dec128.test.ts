@@ -27,7 +27,7 @@ const oldSave = (seed = 7): GameState => {
   return st;
 };
 const pass = (st: GameState) => { st.phase = 'night'; act.endDay(st); };
-const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of CORE_SKILLS) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
+const rig = (st: GameState, v: number) => { for (const m of st.members) for (const k of [...CORE_SKILLS, 'stage'] as const) { m.skills[k] = v; m.potential.ceiling[k] = Math.max(v, m.potential.ceiling[k]); } };
 const clearUrgent = (st: GameState) => { for (const i of st.incidents) if (i.status === 'open') i.status = 'done'; if (st.chat) st.chat.call = null; };
 const skipTo = (st: GameState, day: number, keep?: (s: GameState) => void) => {
   for (let i = 0; st.day < day; i++) {

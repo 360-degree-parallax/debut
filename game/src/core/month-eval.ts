@@ -36,12 +36,14 @@ export const lineup = (m: MonthEval): string[] => m.members.map((x) => x.id).sor
 /** 나가는 순서: 고른 멤버 먼저, 나머지는 lineup 순서 */
 export const turnOrder = (m: MonthEval): string[] => (m.first ? [m.first, ...lineup(m).filter((id) => id !== m.first)] : lineup(m));
 
-/** 끝난 멤버 done명까지의 팀 점수(내부 단위). 모두 끝나면 판정에 쓴 평균 그대로. */
+/** 끝난 멤버 done명까지의 팀 점수(내부 단위). 판정 점수를 본업 비율로 나눠 쌓아, 모두 끝나면 판정에 쓴 점수 그대로(DEC-417). */
 export function teamSoFar(e: Pick<EvalScene, 'avg' | 'month'>, done: number): number {
   const m = e.month!;
   if (done >= m.members.length) return e.avg;
-  return turnOrder(m).slice(0, Math.max(0, done))
-    .reduce((a, id) => a + coreAverage(m.members.find((x) => x.id === id)!.now), 0) / m.members.length;
+  const total = m.members.reduce((a, x) => a + coreAverage(x.now), 0);
+  if (!total) return 0;
+  return e.avg * turnOrder(m).slice(0, Math.max(0, done))
+    .reduce((a, id) => a + coreAverage(m.members.find((x) => x.id === id)!.now), 0) / total;
 }
 
 /** 마지막 차례의 팀 막대는 앞 멤버까지의 값에서 멈춤 — 결과 화면보다 먼저 기준선을 넘는 것이 보이지 않게. t = 0~1 */
