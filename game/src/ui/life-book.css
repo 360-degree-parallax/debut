@@ -10,3 +10,5 @@
 .life-grid button:disabled{opacity:.5}
 .life-grid p{white-space:pre-line;margin:10px 0}
 .life-grid p[role=status]{color:#116254}
+
+.wrap.app .df .df-foot .df-side button.life-open{min-width:56px;min-height:44px;font-size:16px;white-space:nowrap}
