@@ -102,3 +102,9 @@ it('원본 게시물과 경쟁 대응',()=>{
  expect(chooseLife(s,m.id,'cover',R)).toBe(true);s.day++
  expect(chooseLife(s,m.id,'cover',R)).toBe(false)
 })
+
+it('정보와 위험 단서',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ s.rel.mgr[m.id]!.rapport=10;expect(chooseLife(s,m.id,'interview',R)).toBe(false)
+ expect(chooseLife(s,m.id,'coach',R)).toBe(true);expect(b.text['tip'+m.id]).toBeTruthy()
+})
