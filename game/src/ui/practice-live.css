@@ -52,3 +52,15 @@
 .plive .plive-picks button:active{background:var(--px-btn-press)}
 .plive .plive-picks button:focus-visible{outline:2px solid #bafffc}
 @media (prefers-reduced-motion:reduce){.plive-now,.plive-row{animation:none}}
+
+/* 오전 끝: 보던 화면 그대로, 오른쪽 아래 보라 칸을(또는 어디든) 누르면 오후 */
+.plive-bar>b{flex:none;font-size:max(14px,calc(15 * var(--u)));font-weight:var(--px-w-strong);line-height:44px}
+.plive .plive-noon{position:absolute;z-index:5;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:calc(2 * var(--u));min-height:max(136px,calc(159 * var(--u)));margin:0;padding:calc(34 * var(--u)) calc(20 * var(--u)) max(calc(24 * var(--u)),var(--game-bottom,0px)) calc(24 * var(--u));border:0;border-radius:0;background:linear-gradient(0deg,#6d3fd0,#6d3fd000);box-shadow:none;color:#fff;font:inherit;text-align:left;cursor:pointer;animation:plive-noon .5s cubic-bezier(.2,.8,.2,1) both}
+.plive-noon small{font-size:max(14px,calc(14 * var(--u)));opacity:.9}
+.plive-noon b{font-size:max(20px,calc(24 * var(--u)));font-weight:var(--px-w-strong);line-height:1.3;word-break:keep-all}
+.plive-noon span{margin-top:auto;padding-bottom:calc(5 * var(--u));border-bottom:2px solid #fff;font-size:max(14px,calc(15 * var(--u)));font-weight:var(--px-w-strong)}
+.plive .plive-noon:active{background:linear-gradient(0deg,#8f58f5,#6d3fd000)}
+.plive .plive-noon:focus-visible{outline:2px solid #bafffc;outline-offset:-4px}
+.plive.at-noon .plive-feed{bottom:max(136px,calc(159 * var(--u)))}
+@keyframes plive-noon{from{opacity:0;transform:translateY(30px)}}
+@media (prefers-reduced-motion:reduce){.plive-noon{animation:none}}

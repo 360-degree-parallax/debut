@@ -21,11 +21,6 @@
 .dk-book2 .nb-mapbox { border: 0; }
 
 /* 기록: 왼쪽 여섯 갈래, 오른쪽 목록 */
-.axs .dk-panel.dk-book2 .rec-desk > .nb-seg { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; overflow-y: auto; }
-.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; margin: 0; padding: 4px 14px; text-align: left; font-size: 1.05em; }
-.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button:not([aria-selected="true"]) { background: transparent !important; }
-.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button[aria-selected="true"] { background: linear-gradient(#8a55f2, #4d25a6) !important; box-shadow: 0 0 0 1px #c9b2ff !important; }
-.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button span { color: #e6dcf7 !important; }
 
 /* 저장: 사진 카드 */
 .axs button.dk-pol { border-radius: 3px; box-shadow: 0 0 0 3px #cbbdf0, 0 20px 36px #000c; }
@@ -65,20 +60,9 @@
 .axs .dk-page, .axs .dk-page.left, .axs .dk-page.right { border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#261a4a00, #261a4af2 5%, #21163feb 82%, #21163f00); }
 .axs .dk-page.right { border-left: 1px solid #8570c466; }
 /* 오른쪽 갈피 · 기록 왼쪽 갈래: 띠 */
-.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button:not([aria-selected="true"]) { background: var(--px-opt-bg) !important; }
-.axs .dk-panel.dk-book2 .rec-desk > .nb-seg button[aria-selected="true"] { background: var(--px-opt-on) !important; box-shadow: none !important; }
 /* 사진: 얇은 흰 선 1px */
 .axs button.dk-pol, .axs button.dk-pol:is(:hover, :focus-visible):enabled { border-radius: 0; box-shadow: 0 0 0 1px #fff, 0 18px 34px #000b; }
 .axs button.dk-pol.empty, .axs button.dk-pol.empty:is(:hover, :focus-visible):enabled { border: 0; border-bottom: 1px solid #8570c4; box-shadow: none; background: linear-gradient(0deg, #2a1b55, #1b123500); }
 /* 저장 파일 · 확인 창 */
 .wrap.app dialog.ds-sheet:is(.dk-confirm, .dk-files), dialog.ds-sheet:is(.dk-confirm, .dk-files) { border-radius: 0; box-shadow: none; background: linear-gradient(#261a4a, #160e2e); }
 .dk-files textarea { border: 0; border-bottom: 1px solid #8570c4; border-radius: 0; }
-/* 「할 일과 기록」(DEC-381) · 활동 이력 판 */
-.axs .dk-todo > h2 { margin: 2px 4px 10px; font-size: 1.5em; line-height: 1.3; }
-.wrap.app dialog.ds-sheet.ml-sheet, dialog.ds-sheet.ml-sheet { border-radius: 0; box-shadow: none; background: linear-gradient(#261a4a, #160e2e); color: #fff; }
-.wrap.app dialog.ds-sheet.ml-sheet :is(header, .ml-body, .ml-body *), dialog.ds-sheet.ml-sheet :is(header, .ml-body, .ml-body *) { background-color: transparent; color: #fff; border-color: #8570c455; border-radius: 0; box-shadow: none; }
-.ml-sheet header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.wrap.app dialog.ds-sheet.ml-sheet .ml-x, dialog.ds-sheet.ml-sheet .ml-x { min-width: 64px; min-height: 44px; border: 0; background: none; color: #fff; font: inherit; }
-.ml-sheet .ml-body { max-height: 64vh; overflow-y: auto; }
-.wrap.app dialog.ds-sheet.ml-sheet .ml-body button, dialog.ds-sheet.ml-sheet .ml-body button { min-height: 44px; }
-.axs .dk-panel :is(.dk-todo, .dk-tab-rec) *, .axs .dk-panel.dk-todo *, .axs .dk-panel.dk-tab-rec * { border-radius: 0 !important; }

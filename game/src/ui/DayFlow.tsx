@@ -1,7 +1,10 @@
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
 import { NightMoon } from './night-moon';
-import {nightItems,type NightItem} from './night-moon-view';
+import {nightItems,nightText,type NightItem} from './night-moon-view';
+import {given} from './week-lights';
+import {dueReviews} from '../core/wordReview';
+import NIGHT from '../../data/home-night.json';
 import {WeekBoard} from './StageDay';
 import {STAGE_TEXT,weekBoard} from '../core/stage-day';
 import {useEffect,useLayoutEffect,useState} from 'preact/hooks';
@@ -20,7 +23,6 @@ import script from '../../data/run-a2.json';
 import RUN from '../../data/day-running.json';
 import {linkPrompt} from '../core/fixed4';
 import {needsChoice} from '../core/week-auto';
-import {weekReview} from '../core/week-review';
 import {rememberShoot} from '../core/week-choice';
 import {roomName} from '../core/chat';
 import {Pfp} from './Pfp';
@@ -71,7 +73,6 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
   /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void}){
   const [week,setWeek]=useState(false);
   const [eve,setEve]=useState(false);
-  const [nudge,setNudge]=useState(0); // 검수가 남아 잠긴 다음 날 단추를 누른 횟수
   const [talk,setTalk]=useState('');
   const [review,setReview]=useState('');
   const [reaction,setReaction]=useState(false);
@@ -88,7 +89,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
   const blocked=!!needsChoice(s,R);
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
-  useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setNudge(0);setBoard(false)},[s.day]);
+  useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setBoard(false)},[s.day]);
   // 알림은 장면이 자리 잡은 뒤 한 건씩. 대화 · 선택 · 전화 중에는 멈춤.
   useEffect(()=>{
     if(talk||week||extra||answer||blocked||byeActive(s))return;
@@ -107,7 +108,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
 
   // DEC-226: 퇴근길이 있는 금요일은 다른 요일과 같은 하루 장면. 첫 주 금요일은 지금처럼 한 주 정리
   const byeDay=byeFriday(s),sum=friday&&!byeDay;
-  const approvals=weekReview(s).approvals;
+  const due=dueReviews(s)[0];
   // DEC-197: 하루에 하나만 진행을 멈추고, 나머지 사건은 여기서 답함. 답하지 않고 넘기면 기본값으로 처리됨
   const waiting=openIncidents(s).filter(i=>!i.blocking);
   const answering=answer?s.inbox.find(m=>m.incident===answer):undefined;
@@ -119,8 +120,8 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
   const daily=dailyWeek(s);
   const remaining=endDayItems(s,!!s.firstWeek08&&(s.day>=7||!!s.firstWeek08.free));
   const next=(sure?:boolean)=>{
-    // DEC-378: 오늘 마감 게시물이 남으면 날을 넘기지 않고 그 줄을 밝힘
-    if(approvals.length){setNudge(n=>n+1);return}
+    // DEC-403: 오늘 마감 게시물이 남으면 날을 넘기지 않고 그 검수를 바로 엶
+    if(due){setReview(due.uid);return}
     if(sure!==true&&remaining.length&&!tryStartDay(s.day+1))return;
     // DEC-199: 금요일 「주말로」 앞에 읽을 팬 반응이 있으면 한 장
     if(friday&&!reaction&&weekReactionReady(s)){setToast(undefined);setTalk('');setReaction(true);return}
@@ -179,7 +180,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
   const board=boardOpen?weekBoard(s,R):null;
   return <section class={'df df-day arc arc-night sun sun-night night-moon'+(talk?' is-talking':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={arc?undefined:'night'}>
     {reaction&&<WeekReaction s={s} next={()=>next(true)}/>}
-    <NightMoon s={s} R={R} studio={w} jobIds={jobIds} run={run} dday={topLine(s,R)} week={sum} nudge={nudge} items={items} act={press}
+    <NightMoon s={s} R={R} studio={w} jobIds={jobIds} run={run} dday={topLine(s,R)} week={sum} items={items} act={press}
       go={room=>{setToast(undefined);setTalk(room)}} half={half&&<p class="nm-half" data-half-line role="status">{half}</p>}/>
     {sceneFor!==null&&<TeaserSheet s={s} run={run} comeback={sceneFor} close={()=>setScene(null)}/>}
     {board&&<WeekBoard b={board} s={s} close={()=>setBoard(false)}/>}
@@ -187,7 +188,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
     {eve&&trace&&<EveTrace s={s} v={trace} run={run} close={()=>setEve(false)}/>}
     <footer class="df-foot">
       <div class="df-side">
-        <button class={'arc-go df-go'+(approvals.length?' is-locked':'')} disabled={blocked} onClick={()=>next()}>{arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
+        <button class="arc-go df-go" data-next={due?'review':undefined} disabled={blocked} onClick={()=>next()}>{due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
       {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>

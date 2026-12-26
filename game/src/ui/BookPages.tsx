@@ -27,56 +27,6 @@ import {portraitUrl} from './Face';
 import { PRACTICE_BG } from './new-art';
 
 export const padDay=(d:number)=>'DAY '+String(d+1).padStart(2,'0');
-export function Dash({s,pick,open}:{s:GameState;pick:(id:string)=>void;open?:(id:string)=>void}){
-  const [week,show]=useState(false);
-  const w=available(s,R)?draft(s,R):s.studio?.week===weekNo(s)?s.studio:null;
-  const due=dueToday(s,R);
-  const goal=todayGoal(s,R);
-  const targets=goal.avg!==null&&goal.target!==null;
-  const latest=w&&weeklyProgress(w);
-  const done=!!latest?.reached;
-  const today=s.day%7;
-  const dates=w ? Array.from({length:7},(_,i)=>w.week*7+i) : currentDays(s);
-  const hasWeek=!!w || dates.some(d=>assignmentAt(s,d)) || appointments(s).some(p=>dates.includes(p.day)) || repairs(s).some(p=>dates.includes(p.day));
-  if(week&&hasWeek)return <div class="bk-week">
-    <header><b>이번 주　{padDay(dates[0]!)}–{dates[6]!+1}</b><button onClick={()=>show(false)}>오늘 보기　›</button></header>
-    <div class="bk-wrow"><small>DAY</small><small>오전</small><small>오후</small></div>
-    {dates.map((day,i)=>{
-      const rows=w?timetable(i<today?w.actual?.[i]??[]:dayJobs(w,i),R):[];
-      const fixed=s.activity?.sched[day];
-      return <Fragment key={day}><div class={'bk-wrow '+(day===s.day?'now':'')}><b>{String(day+1).padStart(2,'0')}{day===s.day&&<small>오늘</small>}</b>
-      {(['am','pm'] as const).map(h=><div key={h}>{!w&&fixed?.[h]?.label}{rows.filter(x=>x.half===h).map(({job,index})=><div key={index}>
-        <span>{participants(s,job).map(id=><SdFace key={id} id={id} size={24}/>)}</span>{jobName(job)}</div>)}</div>)}</div><PersonalSchedule s={s} days={[day]}/></Fragment>
-    })}
-    <button class="bk-cta" onClick={()=>show(false)}>오늘 일정으로 돌아가기　›</button>
-  </div>;
-  return <div class="bk-dash">
-    <header><b><em>{padDay(s.day)}</em>　오늘의 업무</b>{hasWeek&&<button onClick={()=>show(true)}>주간 보기　›</button>}</header>
-    <PersonalSchedule s={s} days={dates}/>
-    <article class="nb-leaf bk-paper" data-leaf="today"><header><b><em>01</em>　오늘 마감</b><small>미처리 {due.length}건</small></header>
-      {!due.length&&<p>오늘 마감할 업무가 없어요.</p>}
-      {due.map(row=><button class="bk-row" key={row.id} onClick={()=>open?.(row.id)} disabled={!open}>
-        {row.face?<SdFace id={row.face} size={36}/>:<em>{row.deadline!%1440===1439?'오늘':String(Math.floor(row.deadline!%1440/60)).padStart(2,'0')+':'+String(row.deadline!%60).padStart(2,'0')}</em>}
-        <span>{row.title}<small>{row.senderName}　·　{row.id.startsWith('rv:')?'PULSE':'POST'}</small></span>›</button>)}
-    </article>
-    <header><b>멤버 컨디션</b><small>체력</small></header>
-    <div class="bk-crew" style={{backgroundImage:'url('+portraitUrl(PRACTICE_BG)+')'}}>
-      {s.members.map(m=><button key={m.id} onClick={()=>pick(m.id)} class={m.state.stamina<R.notebook.lowBar?'low':''}>
-        <SdFace id={m.id} size={52}/><span>{m.name}</span><b>{Math.round(m.state.stamina)}</b>
-        <progress max={100} value={m.state.stamina} aria-label={m.name+' 체력'}/></button>)}
-    </div>
-    <div class="bk-goal"><header><b>이번 주 목표</b><span>{w?.week?missionName(w):goal.name}</span></header>
-      {w?.week?<small>{done?'달성 완료':(missionHint(w)||ST.brief[w.goal])}</small>:<small>{goal.done?'달성 완료':goal.left+'일 남음'}</small>}
-    </div>
-    <div class="bk-goal"><header><b>데뷔 준비도</b><small>{goal.name}</small></header>
-      {targets?<><header><small>본업 평균</small><em>{points(goal.avg!,R).toLocaleString('ko-KR')} / {points(goal.target!,R).toLocaleString('ko-KR')}</em></header>
-        <progress max={goal.target!} value={goal.avg!} aria-label="본업 평균"/>
-        {goal.popTarget!==null&&<><header><small>{goal.popLater?PRESSURE_TEXT.evalStage.later:PRESSURE_TEXT.evalStage.label}</small><em>{goal.pop} / {goal.popTarget}</em></header><progress max={goal.popTarget} value={goal.pop??0} aria-label="인기"/>
-          {(goal.pop??0)<goal.popTarget&&PRESSURE_TEXT.evalStage.how&&<small>{PRESSURE_TEXT.evalStage.how}</small>}</>}</>:<small>{goal.done?'평가 완료':'평가 기준 공개 전'}</small>}
-    </div>
-    {due[0]&&open&&<button class="bk-cta" onClick={()=>open(due[0]!.id)}>{due[0].title}　›</button>}
-  </div>
-}
 export function Sources({s,all=false,onAll,only}:{only?:"keywords"|"scraps";s:GameState;all?:boolean;onAll?:()=>void}){
   const list=only==='scraps'?[]:knownSources(s);
   const history=all&&only!=='scraps'?reviewHistory(s):[];

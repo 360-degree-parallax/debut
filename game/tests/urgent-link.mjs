@@ -278,10 +278,11 @@ try {
     await dismissReport(g);
     assert.match(await g.locator('[data-chip=talk]').getAttribute('aria-label'),/답할 일 · .+에게 온 톡/);
     await t.shot('12-friday-chip');
-    await g.locator('.df-go').click();
-    // DEC-378: 창 없이 남은 검수 줄이 밝아지고 하루가 넘어가지 않음. 급한 톡도 목록에 그대로
+    // DEC-403: 남은 검수의 까닭이 처음부터 보이고, 다음 날 단추는 하루를 넘기지 않고 그 검수를 엶. 급한 톡도 목록에 그대로
     await g.locator('.nm-item[data-must]').filter({hasText:'검수해야 하루를 마칠 수 있어요'}).first().waitFor({timeout:15000});
     assert.ok(await g.locator('[data-chip=talk]').first().isVisible(),'급한 톡이 계속 보임');
+    await g.locator('.df-go').click();
+    await g.locator('.wr').first().waitFor({timeout:15000});
     assert.equal(await g.locator('[data-bye], .fb').count(),0,'퇴근길 전에 먼저 물음');
     await t.close();
   }

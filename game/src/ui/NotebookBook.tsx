@@ -2,8 +2,8 @@ import { WeekendRoomEvidence } from './WeekendRoomEvidence';
 import { dailyFrom } from '../core/day-flow';
 import { planOf, question, questionId, workLine, workAction } from '../core/call-work';
 import { WeeklyAgenda } from './WeeklyAgenda';
+import { watchLines } from '../core/fan-watch';
 import { FanWatchNotes } from './FanWatch';
-import { Dash } from './BookPages';
 import { availableSources, recorded } from '../core/wordReview';
 // 할 일 · 업무 장부 · 관찰 노트 조각. 글은 data/notebook-pages.json, 값은 core/book.ts.
 import type { GameState } from '../core/model';
@@ -13,8 +13,11 @@ import { tutCond } from '../core/tutscene';
 import { todoViews } from '../core/todo';
 import { NOTES, memberClues, noteViews } from '../core/notes';
 
-/** 할 일(DEC-381: 「일정과 보고」의 「할 일과 기록」 왼쪽 판) */
-export function TaskTab({ s, pick, open, run }: { run?:(f:(x:GameState)=>unknown)=>void; pick:(id:string)=>void;open?:(id:string)=>void;s: GameState }) {
+/** 「할 일과 기록」에 할 일 칸을 둘지: 다른 화면에서 볼 수 없는 것이 하나라도 있을 때 */
+export const hasTasks = (s: GameState): boolean => !!question(s) || s.day >= 5 || !!dailyFrom(s) || !!watchLines(s, R).length
+  || !!todoViews(s, (e) => tutCond(s, R, e)).length || availableSources(s).some((c) => recorded(s, c.id));
+/** 할 일(DEC-381 · 403: 「할 일과 기록」의 할 일 칸). 목표는 왼쪽, 오늘 마감은 미해결, 체력은 TEAM, 한 주는 주간표에 있다 */
+export function TaskTab({ s, open, run }: { run?:(f:(x:GameState)=>unknown)=>void; open?:(id:string)=>void;s: GameState }) {
   const w=question(s);
   const call=w&&<section class="op-book"><article>
     <small>DAY {Math.floor(w.at/1440)+1}　/　남도하 · 전화</small><h3>{workLine(s,w)}</h3>
@@ -29,7 +32,6 @@ export function TaskTab({ s, pick, open, run }: { run?:(f:(x:GameState)=>unknown
   return (
     <div class="nb-task">
       {w?.rehearsed==null&&call}
-      <Dash s={s} pick={pick} open={open}/>
       <FanWatchNotes s={s}/>
       {dailyFrom(s)&&<WeeklyAgenda s={s}/>}
       <TodoLedger s={s} />
@@ -47,7 +49,7 @@ export function TaskTab({ s, pick, open, run }: { run?:(f:(x:GameState)=>unknown
 export function TodoLedger({ s }: { s: GameState }) {
   const rows = todoViews(s, (e) => tutCond(s, R, e));
   const T = BOOK_UI.todo;
-  if (!rows.length) return <p class="muted nb-todo-empty">{T.empty}</p>;
+  if (!rows.length) return null;
   return (
     <article class="nb-leaf nb-todo" data-leaf="todo" style={{ '--ink': BOOK_UI.defaultColor } as never}>
       <small>{T.head}</small>

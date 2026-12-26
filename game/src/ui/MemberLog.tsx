@@ -1,22 +1,44 @@
-// 멤버의 활동 이력(DEC-381: TEAM 멤버에서 여는 판). 옛 수첩 멤버 쪽에 있던 것 가운데 TEAM 멤버 화면에 없는 것.
+// 멤버의 활동 이력(DEC-381 · 403): 왼쪽 그 사람 그림, 오른쪽 첫날부터 자란 만큼과 함께 본 장면.
+import { useState } from 'preact/hooks';
 import text from '../../data/desk.json';
+import { pastScenes } from '../core/book-pages';
 import { SKILL_GROUPS, type GameState } from '../core/model';
+import { points } from '../core/points';
+import { tutScene, tutView } from '../core/tutscene';
+import { hasArt } from '../art';
 import { R } from '../game';
-import { SharedScenes } from './BookPages';
+import { seenWeek } from './chapter';
+import { portraitUrl } from './Face';
 import { Sheet } from './kit';
-import { MemberHistory, TypeBadges } from './Notebook';
+import { faceArt } from './new-art';
 import { memberDetail } from './notebook-view';
+import { scenePos } from './scene-focus';
+import { TutScene } from './TutScene';
+import { colorOf } from './WeekBlocks';
+import './quiet-pages.css';
 
+const T = text.history, TOP = 3;
 export function MemberLog({ s, id, close }: { s: GameState; id: string; close: () => void }) {
+  const [sel, select] = useState('');
   const d = memberDetail(s, id, R, SKILL_GROUPS);
   if (!d) return null;
-  const label = text.log.member.replace('{name}', d.card.name);
-  return <Sheet class="ml-sheet" label={label} onDismiss={close}>
-    <header><b>{label}</b><button type="button" class="ml-x" onClick={close}>{text.book.close}</button></header>
-    <div class="nb nb-detail ml-body">
-      <TypeBadges c={d.card} />
-      <MemberHistory s={s} id={id} />
-      <SharedScenes s={s} pair={id} />
+  const art = `art/story/${id}-0.webp`, pic = hasArt(art) ? art : faceArt(id);
+  const scenes = pastScenes(s, R, [id]), sc = sel && scenes.some((x) => x.id === sel) ? tutScene(sel) : null;
+  const grown = [...d.growth?.items ?? []].sort((a, b) => (b.after - b.before) - (a.after - a.before)).slice(0, TOP);
+  const n = (v: number) => points(v, R).toLocaleString('ko-KR');
+  return <Sheet class="qp qp-log ml-sheet" label={text.log.member.replace('{name}', d.card.name)} onDismiss={close}>
+    <div class="qp-in" style={{ '--c': colorOf(id) } as never}>
+      <img class="qp-art" src={portraitUrl(pic)} alt="" style={{ objectPosition: scenePos(pic, 600 / 459) }} />
+      <button type="button" class="qp-back ml-x" aria-label={text.book.close} onClick={close}>‹</button>
+      <header><h1>{d.card.name}</h1>{d.history.length > 0 && <p>{d.history.map((h) => (h.label === '연습' ? T.days : h.label) + ' ' + h.value).join(' · ')}</p>}</header>
+      <div class="qp-side nb-detail">
+        <h2>{T.grown}</h2>
+        {grown.length ? <ul class="qp-grown">{grown.map((x) => <li key={x.label}><em>{x.label}</em><b>{n(x.after)}</b><small>{T.from.replace('{n}', n(x.before))}</small></li>)}</ul> : <p class="qp-none">{T.same}</p>}
+        {scenes.length > 0 && <><h2>{T.scenes}</h2>
+          <ul class="qp-scenes">{scenes.map((x) => <li key={x.id}><button type="button" data-replay={x.id} onClick={() => select(x.id)}>
+            <em>{seenWeek(x.day)}</em><span><b>{x.title.replace(/^WEEK \d+ · /, '')}</b><small>{x.quote}</small></span><i aria-hidden="true">›</i></button></li>)}</ul></>}
+      </div>
     </div>
+    {sc && <TutScene modal s={s} v={tutView(s, R, sc)} run={() => {}} replay={() => select('')} />}
   </Sheet>;
 }
