@@ -4,6 +4,7 @@ import { useBack } from '../navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
 import { approvedRevision, privateDraft, reviewPlan, trendsView, type DraftChoice  } from '../../core/feed';
+import { namedLine } from '../../core/pulseStories';
 import { holdReview, reviewNotice, availableSources, recorded, recordSource, revision, reviewLines, reviewPhrases, reviewWords, submitReview, type Proof, type Source } from '../../core/wordReview';
 import { dropCard, reviewCards } from '../../core/review-cards';
 import { cutById } from '../../core/pulsePhotos';
@@ -157,7 +158,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
           member: plan.member, memberId: plan.memberId, fixed: choice === 'fix',
           asked: asked ? x.members.find(m => m.id === asked)?.name ?? null : null, askedId: asked ?? null,
           ok: !values.some(v => v.label === '여론' && v.to < v.from),
-          likes: post?.likes ?? 0, lines: post?.lines ?? [], values,
+          likes: post?.likes ?? 0, lines: post?.lines.map(l => namedLine(x, l, post.at)) ?? [], values,
           fans: commentFans(x),
           streak: x.feed!.streak ?? 0, need: R.feed.review.streakPhotos,
           photo: bonus.length > had ? bonus[bonus.length - 1]! : null, trend,

@@ -11,6 +11,7 @@ import UI from '../../../data/pulse-ui.json';
 import { portraitUrl } from '../Face';
 import { Money } from '../num';
 import { anonHandle } from './ids';
+import { accountAt } from '../../core/fan-archive';
 
 export type Run = (f: (s: GameState) => unknown) => void;
 const FIRST = ['T01', 'T02', 'T03', 'T20'];
@@ -22,7 +23,7 @@ export function commentFans(s: GameState) {
   const gone = new Set(s.feed?.fans.filter((f) => f.stage === 'away').map((f) => f.id));
   return ['fan_core', 'fan_all', 'fan_skill', 'fan_photo', 'fan_light'].filter((id) => !gone.has(id)).flatMap((id) => {
     const def = fanDef(id);
-    return def ? [{ id, nick: def.nick }] : [];
+    return def ? [{ id, nick: accountAt(s, id)?.nick ?? def.nick }] : [];
   });
 }
 

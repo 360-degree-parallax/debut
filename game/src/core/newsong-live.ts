@@ -5,6 +5,7 @@ import copy from '../../data/newsong-live.json';
 import feed from '../../data/feed.json';
 import scenes from '../../data/activity-scenes.json';
 import { RULES, type Rules } from './config';
+import { accountAt } from './fan-archive';
 import { songDef } from './song';
 import { planFor } from './team';
 import type { GameState, Member, SkillId } from './model';
@@ -30,7 +31,7 @@ const byHash = <T,>(list: readonly T[], key: (x: T) => string) => [...list].sort
 export function liveCards(s: GameState): LiveCard[] {
   const notes = scenes.fansign.notes as [string, string][];
   const gone = new Set((s.feed?.fans ?? []).filter((f) => f.stage === 'away').map((f) => f.id));
-  const nicks = byHash(feed.fans.filter((f) => f.nick !== '.' && !gone.has(f.id)), (f) => `${seed(s)}:fan:${f.id}`).map((f) => f.nick);
+  const nicks = byHash(feed.fans.filter((f) => f.nick !== '.' && !gone.has(f.id)), (f) => `${seed(s)}:fan:${f.id}`).map((f) => accountAt(s, f.id)?.nick ?? f.nick);
   const kinds = new Set<string>(), out: LiveCard[] = [];
   for (const index of byHash(copy.notes, (i) => `${seed(s)}:note:${i}`)) {
     const [wants, text] = notes[index]!;

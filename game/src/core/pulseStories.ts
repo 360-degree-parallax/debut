@@ -43,6 +43,11 @@ export function lineAuthor(s:GameState,text:string,at?:number) {
   const id=byNick.get(who)??(who==='오늘의 '+(s.group.name||'우리 팀')?'bible:15':undefined);
   return id ? publicName(s,id,at) : undefined;
 }
+/** 「이름　글」의 이름을 그때의 계정 이름으로. 팬 계정이 아니면 그대로 둔다. */
+export function namedLine(s:GameState,text:string,at?:number) {
+  const a=lineAuthor(s,text,at);
+  return a?a.nick+text.slice(text.indexOf('　')):text;
+}
 export function extras(s:GameState) {
   const ids=new Set<string>(s.feed?.storyFaves), now=s.day*1440+s.minute;
   for(const p of s.feed?.posts??[]){

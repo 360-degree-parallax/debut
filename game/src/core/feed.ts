@@ -6,7 +6,7 @@ import {nextFreePost,logKey} from './free-contacts';
 import {pickFanLife,rememberFanLife} from './fan-life';
 import {filmOriginal,filmLabel,filmLines,filmVer,syncWatch,FILM_VERS} from './fan-watch';
 import {greetingDay} from './weekly-prologue';
-import {lineAuthor,clips,extras,hasClip,identity,publicName,releaseStories} from './pulseStories';
+import {lineAuthor,clips,extras,hasClip,identity,namedLine,publicName,releaseStories} from './pulseStories';
 import { ensureBook } from "./todo";
 import {releasePersonal,reviewPersonal,type Publish} from './personal-pulse';
 import {friday,notifyFriday} from './day5';
@@ -1153,6 +1153,12 @@ export function visibleLines(p: FeedPost, now: number, R: Rules): { text: string
   return p.lines.slice(0, Math.min(3, comments)).map((text, i) => ({ text, id: p.lineIds?.[i] ?? '' }));
 }
 
+/** 팬 글의 이름표. 예전 저장에 옛 이름으로 적힌 글도 그 글이 올라온 때의 프로필로 보여 준다(저장은 그대로). */
+function bylineOf(st: GameState, p: FeedPost) {
+  const who = p.kind === 'fan' && p.byline ? accountAt(st, identity(st, p), p.at) : undefined;
+  return who ? { name: who.nick, handle: who.handle } : p.byline;
+}
+
 /** 인용한 원글: 글 id가 가리키는 글이 지금 보이는 상태로 남아 있을 때만. 없으면 null(줄 · 숫자를 그리지 않음). */
 function quoteOf(st: GameState, p: FeedPost, now: number,R:Rules): QuoteView | null {
   if (!p.quote) return null;
@@ -1166,21 +1172,21 @@ function quoteOf(st: GameState, p: FeedPost, now: number,R:Rules): QuoteView | n
     const fan=lineAuthor(st,line,o.replyAt?.[p.quoteLine]??o.at);
     return {id:o.id,author:fan?.nick??name!,text:rest.join('　'),fan:fan?.id};
   }
-  return { id: o.id, author:o.byline?.name??author, text: o.text, ...(o.cutId ? { cutId: o.cutId } : {}) };
+  return { id: o.id, author:bylineOf(st,o)?.name??author, text: o.text, ...(o.cutId ? { cutId: o.cutId } : {}) };
 }
 
 export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
   const now = abs(st);
   const seen = st.feed?.seen ?? { pulse: -1, buzz: -1 };
   return (st.feed?.posts ?? []).slice().sort((a, b) => b.at - a.at).slice(0, limit).map((p) => {
-    const lines=visibleLines(p,now,R).map(l=>l.text);
+    const lines=visibleLines(p,now,R).map(l=>namedLine(st,l.text,p.at)), byline=bylineOf(st,p);
     const likes = shown(p.likes, p.at, now, R), comments = Math.max(lines.length,shown(p.comments, p.at, now, R));
     const author = p.kind === 'official' ? `${st.group.name || '우리 팀'} 공식` : p.kind === 'member' ? nameOf(st, p.author) || '멤버' : fanDef(p.author)?.nick ?? '팬 계정';
     const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (fanDef(p.author)?.handle ?? 'fan');
     return {
       at: p.at, unread: p.kind !== 'official' && p.at <= now && p.at > seen.pulse,
-      id: p.id, material:p.material, reviewPhoto:p.reviewPhoto, cutId: p.cutId, kind: p.kind, author:p.byline?.name??author, byline:p.byline, personalId:p.personalId, attachment:p.attachment, tag, photo: p.photo, text: p.text, likes, comments,
-      role: p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : fanDef(p.author)?.type ?? '팬', handle: p.kind === 'fan' ? p.byline?.handle??fanDef(p.author)?.handle ?? null : null,
+      id: p.id, material:p.material, reviewPhoto:p.reviewPhoto, cutId: p.cutId, kind: p.kind, author:byline?.name??author, byline, personalId:p.personalId, attachment:p.attachment, tag, photo: p.photo, text: p.text, likes, comments,
+      role: p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : fanDef(p.author)?.type ?? '팬', handle: p.kind === 'fan' ? byline?.handle??fanDef(p.author)?.handle ?? null : null,
       authorId: p.kind === 'official' ? null : identity(st,p), quote: quoteOf(st, p, now,R),
       lines, similar: Math.max(0, comments - Math.max(3,lines.length)),
       when: whenOf(p.at, now), frozen: frozen(p.at, now, R), scheduled: now < p.at || !!p.rx?.pending, ...relOf(st, p.sigId ?? p.signal),

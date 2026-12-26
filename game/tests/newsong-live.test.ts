@@ -35,6 +35,7 @@ describe('newsong-live', () => {
     expect(cards).toHaveLength(4);
     expect(new Set(cards.map((c) => c.wants)).size).toBe(4);
     expect(cards.every((c) => c.nick && c.nick !== '.' && NEWSONG.notes.includes(c.index))).toBe(true);
+    expect(cards.every((c) => !['도준광인', '새벽한시'].includes(c.nick))).toBe(true);
     expect(liveCards(deserialize(serialize(s)))).toEqual(cards);
   });
   it('라이브에 맞지 않는 쪽지(얼굴을 맞대야 하는 것)는 고르지 않음', () => {

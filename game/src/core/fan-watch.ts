@@ -3,7 +3,7 @@
 import DATA from '../../data/fan-watch.json';
 import type {FanNote,FanSource,FanWatch,FeedPost,FilmVer,GameState} from './model';
 import type {Rules} from './config';
-import {publicName} from './pulseStories';
+import {namedLine,publicName} from './pulseStories';
 import {render} from '../text/josa';
 
 export type Segment=typeof DATA.segments[number];
@@ -225,7 +225,7 @@ export function originals(s:GameState,srcs:readonly string[]):FanOriginal[]{
   const fw=watchOf(s),now=s.day*DAY+s.minute;
   return fw.sources.filter(x=>!x.gone&&srcs.includes(x.id)).sort((a,b)=>a.day-b.day).flatMap(x=>x.posts.map(p=>{
     const post=s.feed?.posts.find(y=>y.id===p.id);
-    const lines=post?post.lines.filter((_,i)=>(post.replyAt?.[i]??post.at)<=now)
+    const lines=post?post.lines.filter((_,i)=>(post.replyAt?.[i]??post.at)<=now).map(l=>namedLine(s,l,post.at))
       :fw.obs.filter(o=>o.post===p.id).map(o=>(publicName(s,o.account??'')?.nick??'')+'　'+o.text);
     return {id:p.id,day:x.day,ver:p.ver,label:filmLabel(x.seg,p.ver),lines,lost:!post};
   }));

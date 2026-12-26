@@ -1,12 +1,18 @@
 import { useState, useRef, useLayoutEffect } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import {allScripts,groups,libraryFor,readSeries,reportLabel,seriesLines,type Episode} from '../core/series';
+import {lineAuthor} from '../core/pulseStories';
 import {Sheet} from './kit';
 import './series.css';
 
 type Run=(f:(s:GameState)=>unknown)=>void;
 type Props={s:GameState;run:Run;channel?:string};
 export const reviewEvent='debut:series-review';
+/** 팬 이야기(F)에 적힌 옛 계정 이름을 지금 이름으로 */
+const speakerName=(s:GameState|undefined,e:Episode,who:string)=>{
+  if(!s||e.id[0]!=='F')return who;
+  return lineAuthor(s,who+'　')?.nick??who;
+};
 export function SeriesDoor({s,run,channel}:Props){
   const [show,set]=useState(false);
   const list=libraryFor(s).filter(x=>!channel||x.id.startsWith(channel));
@@ -65,7 +71,7 @@ function Reader({list,s,run,pick,close,open}:{open?:string;list:Episode[];s?:Gam
         <small>{pick?e.id+' · '+e.gate:groups[e.id[0]!]} · 문장을 누르면 검수할 줄을 지정해요.</small>
         {lines.map(([speaker,text],i)=><button type="button" class={'sr-line '+(speaker==='나'?'sr-me':speaker?'sr-said':'sr-narr')} key={i}
           onClick={()=>mark(line===i+1?undefined:i+1)} aria-pressed={line===i+1}>
-          {speaker&&<b>{speaker} </b>}{text}
+          {speaker&&<b>{speakerName(s,e,speaker)} </b>}{text}
         </button>)}
         {e.options.length>0&&(!saved?.done||pick)&&<div class="sr-options">
           {e.options.map((o,i)=><button key={i} type="button" aria-pressed={answer===i} onClick={()=>{

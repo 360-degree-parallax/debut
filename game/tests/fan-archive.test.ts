@@ -1,9 +1,9 @@
 import {expect,it} from 'vitest';
 import {act,monday,R} from './week1';
 import {editIntro} from '../src/core/tutscene';
-import {fanProfile,fansView,feedRelease,setFav} from '../src/core/feed';
+import {fanProfile,fansView,feedRelease,pulseView,setFav} from '../src/core/feed';
 import {accountAt,biographies,profileArchive,revisionAt} from '../src/core/fan-archive';
-import {identity,lineAuthor,publicName} from '../src/core/pulseStories';
+import {identity,lineAuthor,namedLine,publicName} from '../src/core/pulseStories';
 import {serialize,deserialize} from '../src/core/save';
 import book from '../data/pulse-stories.json';
 
@@ -85,4 +85,19 @@ it('문자 투표가 재발견된 판에서는 태건의 옛 팬을 데뷔 전�
   const back=deserialize(serialize(s));
   back.company.debutDay=50;back.day=51;back.minute=790;
   expect(fanProfile(back,R,id)).toMatchObject({nick:'진태건데뷔함',interest:true});
+});
+
+it('예전 저장에 옛 이름으로 적힌 글도 지금 계정 이름으로 보이고 저장은 그대로다',()=>{
+  const s=monday(),old=book.fans.find(f=>f.id==='bible:32')!;
+  const now=s.day*1440+s.minute,byline={name:old.nick,handle:old.handle};
+  const post={...s.feed!.posts[0]!,id:'old-post',kind:'fan' as const,author:'bible:32',at:now,byline,rx:undefined};
+  s.feed!.posts=[post,{...post,id:'old-quote',quote:'old-post',quoteLine:undefined}];
+  const rows=pulseView(s,R),name=biographies['bible:32']!.nick;
+  expect(name).not.toBe(old.nick);
+  expect(rows.find(p=>p.id==='old-post')).toMatchObject({author:name,handle:biographies['bible:32']!.handle});
+  expect(rows.find(p=>p.id==='old-quote')?.quote?.author).toBe(name);
+  expect(post.byline).toEqual(byline);
+  // 옛 이름으로 적힌 댓글도 84계정 모두 새 이름으로
+  for(const f of book.fans)expect(namedLine(s,f.nick+'　글',now)).toBe(accountAt(s,f.id,now)!.nick+'　글');
+  expect(namedLine(s,'익명　글')).toBe('익명　글');
 });
