@@ -76,7 +76,7 @@
       "options": [
         { "id": "send", "label": "다녀오라고 한다", "effects": { "m.mental": 10, "m.rapport": 1.5, "co.trust": -1.5, "group.popularity": -0.3, "mem:거절_존중:2": 1 }, "reply": "정말 감사해요. 금방 올게요" },
         { "id": "drive", "label": "직접 데려다준다", "need": { "route": 1 }, "effects": { "m.mental": 12, "m.chemi": 2.5, "co.trust": -1, "mem:위기_보호:2": 1 }, "reply": "같이 가 주시는 거예요? 고마워요" },
-        { "id": "later", "label": "주말까지 미루자", "effects": { "m.mental": -6, "m.guard": 2, "mem:감정_무시:1": 1 }, "reply": "…네 알겠어요" }
+        { "id": "later", "label": "다음에 쉬는 날을 잡아 보자", "effects": { "m.mental": -6, "m.guard": 2, "mem:감정_무시:1": 1 }, "reply": "…네 알겠어요" }
       ]
     },
     {
@@ -217,7 +217,7 @@
     {
       "id": "stage_mishap", "side": "현장", "channel": "dm", "title": "현장: 리허설 사고", "blocking": true, "deadline": 30, "cooldown": 3,
       "t": { "p": 0.3 },
-      "text": "매니저님, 리허설 중에 인이어가 나갔어요. 본무대 금방인데 어떡하죠",
+      "text": "매니저님 인이어가 중간에 끊겼어요. 다음 순서 들어가기 전에 잠깐 봐주실 수 있어요?",
       "default": { "by": "grit", "high": "force", "low": "delay" },
       "options": [
         { "id": "fix", "label": "동선을 즉석에서 바꾼다", "check": { "skill": "route", "apt": "nerve", "mod": 0 }, "success": { "group.popularity": 1.5, "m.grow@stage": 0.8, "m.rapport": 1.5, "mem:위기_보호:1": 1 }, "fail": { "m.mental": -5, "group.popularity": -0.5 }, "reply": "덕분에 무사히 끝났어요" },

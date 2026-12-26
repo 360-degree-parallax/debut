@@ -111,6 +111,10 @@ function pushMsg(st: GameState, ch: ChatState, member: string, tpl: string, text
   const at = habitAt(st, member, absNow(st), id, R);
   const lines = habitLines(st, member, voice(st, member, text, { 이름: m.name }, id, R), at, id, R);
   if (!lines.length) return null;
+  if(member==='T01' && (tpl==='ma:push:1'||tpl==='ma:push:2')){
+    lines[0]!.kind='photo';
+    lines[0]!.meta=tpl==='ma:push:1'?'표승재가 찍은 단체 사진':'표승재의 흰 운동화';
+  }
   const t: ChatThread = { id, kind: 'member', room: member, tpl, members: [member], at, lines, turn: -1, status: 'read', read: false, chosen: [], vars: {} };
   ch.threads.push(t);
   return t;

@@ -64,7 +64,7 @@ export function linkLifeShareRooms(s: GameState, R: Rules): string[] {
 }
 
 function add(s: GameState, room: string, scene?: Scene, share?: LinkLifeShare): ChatThread {
-  const ch = ensureChat(s), at = Math.max(absNow(s),roomTail(s,room));
+  const ch = ensureChat(s), at = share ? absNow(s) : Math.max(absNow(s),roomTail(s,room));
   const t: ChatThread = {
     id: `life:${ch.seq++}`, tpl: `life:${scene?.id ?? 'share'}`, life: scene?.id,
     room, kind: 'life', members: [], at, lines: [], read: false,
