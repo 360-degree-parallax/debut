@@ -19,7 +19,7 @@ for(const b of first.bible){
   const id=b.id.replace(/^PULSE-V1-/,'');
   if(originals.has(id)){
     stories[id]={text:b.text,category:'일상',member:b.member};
-    media[id]=b.media;
+    if(id!=='T02'&&id!=='T05')media[id]=b.media; // 사진을 뺀 글(DEC-346 · DEC-363)은 글만
   }
 }
 export interface PersonalState {
@@ -33,17 +33,17 @@ const now=(s:GameState)=>s.day*1440+s.minute;
 // Public setup for references which have no original in the first pack.
 const setup:Record<string,[string,string,string?]>={
  S29:['shirt','어제 입었던 셔츠 혹시 연습실에 두고 온 거 보신 분 있어요?'],
- D20:['book','오늘은 여기까지만 읽고 자려고요','읽던 쪽 모서리를 접어 둔 책'],
+ D20:['book','오늘은 여기까지만 읽고 자려고요'],
  J32:['recordShop','저 여기 앞에 그냥 지나가려고 했는데요\n두 번째 사진에 저 뒤에 보이는 거 있죠? 저거 사러 다시 들어갔어요','음반 가게 앞에서 찍은 준희 사진 두 장'],
  J19:['poll','다음에 머리 내릴까요 올릴까요?? 저 씻고 와서 투표할게요','앞머리 투표 · 30분'],
  T13:['egg','냉장고에 달걀이 좀 많은데 다들 몇 분씩 삶으세요?'],
  S13:['jacket','이거 정리하다가 주머니에서 영화표가 나왔어요','옷걸이에 걸린 재킷'],
 };
 const parents:Record<string,string>={
- S21:'S13',S25:'T19',S30:'S22',S36:'S17',S37:'S02',S38:'S16',S39:'S16',S40:'S05',S44:'S27',S51:'S50',S52:'S51',S53:'S52',
+ S21:'S13',S25:'T19',S30:'S22',S36:'S17',S37:'S02',S38:'S16',S39:'S16',S40:'S05',S44:'S27',S51:'S50',S52:'S51',S53:'S51',
  T33:'T13',T34:'T46',T35:'T31',T36:'T23',T37:'T05',T41:'J21',T46:'X01',T47:'T46',T48:'T47',T49:'T48',T50:'T49',
  D14:'D23',D17:'D13',D19:'D18',D29:'D15',D30:'D24',D31:'D40',D32:'D26',D35:'D23',D40:'D26',D41:'D40',D42:'D41',D43:'D42',D44:'D43',
- J14:'J13',J18:'J13',J21:'T20',J24:'J44',J27:'J26',J31:'J29',J40:'J18',J41:'J15',J42:'J34',J43:'J19',J44:'J01',J45:'J14',J46:'J22',J47:'J33',J48:'J14',J49:'J25',J51:'J15',J52:'J58',J59:'J58',J60:'J58',
+ J14:'J13',J18:'J13',J21:'T20',J24:'J44',J27:'J26',J40:'J18',J41:'J15',J42:'J34',J43:'J19',J44:'J01',J45:'J14',J46:'J22',J47:'J33',J48:'J14',J49:'J25',J51:'J15',J52:'J58',J59:'J58',J60:'J58',
 };
 for(const [child,[key,text,attachment]] of Object.entries(setup)){
   parents[child]=key;
@@ -62,6 +62,8 @@ const prompts:Record<string,string[]>={
 };
 const immediate:Record<string,string>={recordShop:'J32',poll:'J19',J13:'J14',J18:'J40',J26:'J27',J33:'J47',J34:'J42',J25:'J49',T20:'J21',T31:'T35',T23:'T36',S16:'S38',D24:'D30',J19:'J43'};
 const delayed=new Set(['F09','F10','F12']);
+/** 사진 없이는 뜻이 통하지 않는 글과, 그 글을 받는 글(D19)(DEC-317 · DEC-318 · DEC-346 · DEC-347 · DEC-358 · DEC-363). 새 사진을 정할 때까지 올리지 않는다. 이미 올라온 글은 그대로 둔다. */
+export const waiting:ReadonlySet<string>=new Set(['S19','S23','S34','S52','T16','T25','T30','T36','T44','D18','D19','D20','D36','J17','J29']);
 const pack=(s:GameState,x:string)=>x.replaceAll('{그룹}',s.group.name||'우리 팀').replaceAll('{약칭}',s.group.name.replace(/\s/g,'').slice(0,4)||'team');
 function append(p:FeedPost,text:string,at:number){
   p.replyAt??=p.lines.map(()=>p.at);
@@ -258,7 +260,7 @@ function plan(s:GameState,R:Rules,state:PersonalState){
   const recording=recent.includes('song_rehearsal');
   const policy=R.feed.personal;
   const eligible=(id:string)=>{
-    if(id.startsWith('PP80-')||id.startsWith('P2-'))return false;
+    if(id.startsWith('PP80-')||id.startsWith('P2-')||waiting.has(id))return false;
     const parent=parents[id];
     if(posted[id]||state.private[id]||chained.has(id)||parent&&(!posted[parent]||posted[parent]!.at>=start)||stage.has(id)&&!debut)return false;
     switch(id){
@@ -323,7 +325,7 @@ export function releasePersonal(s:GameState,R:Rules,until:number,send:Publish){
     state.queue.sort((a,b)=>a.at-b.at);
     if(state.queue[0]!.at>until)break;
     let {id,at}=state.queue.shift()!;
-    if(state.public[id]||state.private[id])continue;
+    if(state.public[id]||state.private[id]||waiting.has(id))continue;
     if(id==='live'){
       const delayed=s.results.some(r=>r.day===s.day&&r.work?.task==='song_rehearsal'&&r.minute>=1260);
       id=delayed?'J60':'J59';

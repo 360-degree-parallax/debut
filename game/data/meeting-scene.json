@@ -40,10 +40,6 @@
       "bg": "scene/portrait/recording-booth.webp",
       "speaker": ""
     },
-    "group-vote": {
-      "bg": "art/story/dorm-pm.webp",
-      "speaker": ""
-    },
     "company-tier": {
       "bg": "scene/portrait/ceo-office.webp",
       "speaker": "ceo"

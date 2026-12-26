@@ -1,0 +1,67 @@
+// 가로 새 장면 그림(1216×832)과, 화면 모양이 달라 잘릴 때 남길 자리. 새 장면 그림을 넣으면 여기 한 줄을 더한다.
+// 값 = 잘리면 안 되는 것(얼굴 + 그 장면의 소품)의 가로 가운데(그림 너비에 대한 0~1). 세로는 머리가 위에 있어 늘 위에 맞춘다.
+export const SCENE_W = 1216, SCENE_H = 832;
+export const SCENE_RATIO = `${SCENE_W} / ${SCENE_H}`;
+
+const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/story/${k}.webp`, practice = (k: string) => `art/practice/${k}.webp`;
+// 첫 장면 그림(first-takes)
+const take = (id: string) => `first-takes/${id}.webp`;
+export const SCENE_FOCUS: Readonly<Record<string, number>> = {
+  [take('T01')]: .50, [take('T02')]: .42, [take('T03')]: .47, [take('T20')]: .50,
+  [bond('B01')]: .50, [bond('B02')]: .42, [bond('B04')]: .56, [bond('B05')]: .50, [bond('B06')]: .47, [bond('B07')]: .42, [bond('B08')]: .52,
+  [bond('B09')]: .55, [bond('B12')]: .50, [bond('B13')]: .55, [bond('B17-T01')]: .46, [bond('B17-T02')]: .40, [bond('B17-T03')]: .43, [bond('B18-T02')]: .52, [bond('B18-T03')]: .50,
+  [story('bday-T01')]: .50, [story('bday-T03')]: .49, [story('bday-T20')]: .50,
+  [story('settle-T01')]: .50, [story('settle-T02')]: .36, [story('settle-T03')]: .48,
+  [story('paid-T02')]: .48, [story('paid-T03')]: .47,
+  [story('T01-0')]: .48, [story('T20-0')]: .47, [story('w17')]: .45,
+  [story('dorm/H04-1')]: .52, [story('dorm/H07-2')]: .50, [story('dorm/H13-0')]: .51, [story('dorm/H19-2')]: .55,
+  [story('week2/song-1')]: .48, [story('week2/song-2')]: .46, [story('week2/rest-2')]: .50, [story('week2/video-1')]: .50,
+  [bond('B03')]: .42, [bond('B10')]: .49, [bond('B11')]: .50, [bond('B14')]: .48, [bond('B15')]: .50, [bond('B16-drinks')]: .50, [bond('B16-water')]: .60,
+  [bond('B18-T01')]: .48, [bond('B18-T20')]: .49,
+  [story('bday-T02')]: .50, [story('paid-T01')]: .50, [story('paid-T20')]: .50, [story('settle-T20')]: .42,
+  [story('T02-0')]: .46, [story('T02-1')]: .49, [story('T03-0')]: .50, [story('T03-1')]: .51, [story('T20-1')]: .50, [story('w34')]: .52,
+  [story('dorm/H13-1')]: .43, [story('dorm/W16-2')]: .50, [story('week2/rest-1')]: .45, [story('week2/field-2')]: .45,
+  [story('dorm/H13-2')]: .54, [story('week2/field-1')]: .47, [story('exit-stay-T02')]: .50, [story('exit-T01')]: .48, [story('exit-T02')]: .48, [story('exit-T03')]: .47, [story('w88')]: .44,
+  [story('debut')]: .42, [story('monthly-retry')]: .55, [story('week2/video-2')]: .47, [story('w03-cover')]: .48, [story('w08-stage')]: .52,
+  // 진행 화면 · 1화 · 직접 본 장면(DEC-374)
+  [story('delay')]: .53, [story('seen/T01-again-0')]: .47, [story('seen/T02-0')]: .55, [story('seen/T02-again-1')]: .47, [story('seen/T02-start')]: .52, [story('seen/T03-start')]: .42, [story('seen/T20-0')]: .48, [story('seen/T20-again-1')]: .50, [story('w1-02-junhee-chair')]: .45, [story('w1-03-taegon-mark')]: .42, [story('w1-04-doha-center')]: .30, [story('w1-06a-taegon-question')]: .52,
+  [practice('T01-charm05-mid')]: .42, [practice('T01-dance-bad')]: .40, [practice('T01-dance-good')]: .50, [practice('T01-dance-mid')]: .54, [practice('T01-dance-start')]: .37, [practice('T01-dance03-good')]: .47,
+  [practice('T01-dance03-mid')]: .62, [practice('T01-dance03-start')]: .47, [practice('T01-dance11-mid')]: .52, [practice('T01-leave-bad')]: .66, [practice('T01-leave-mid')]: .55, [practice('T01-leave-start')]: .42,
+  [practice('T01-live-mid')]: .42, [practice('T01-rap-bad')]: .50, [practice('T01-rap-mid')]: .47, [practice('T01-rap05-mid')]: .47, [practice('T01-rap06-mid')]: .47, [practice('T01-vocal-good')]: .50,
+  [practice('T01-vocal-mid')]: .47, [practice('T01-vocal-start')]: .46, [practice('T02-charm02-mid')]: .48, [practice('T02-clinic-mid')]: .47, [practice('T02-dance-bad')]: .42, [practice('T02-dance-mid')]: .52,
+  [practice('T02-dance05-bad')]: .46, [practice('T02-dance05-mid')]: .47, [practice('T02-dance05-start')]: .48, [practice('T02-dance10-mid')]: .46, [practice('T02-rap03-mid')]: .47, [practice('T02-team-mid')]: .42,
+  [practice('T02-vocal-bad')]: .50, [practice('T02-vocal-mid')]: .58, [practice('T02-vocal09-mid')]: .50, [practice('T03-charm06-mid')]: .44, [practice('T03-dance02-mid')]: .52, [practice('T03-dance02-start')]: .46,
+  [practice('T03-dance07-mid')]: .62, [practice('T03-dance09-mid')]: .50, [practice('T03-leave-mid')]: .53, [practice('T03-rap04-mid')]: .46, [practice('T03-rap07-mid')]: .45, [practice('T03-rehearsal-bad')]: .42,
+  [practice('T03-rehearsal-good')]: .50, [practice('T03-rehearsal-mid')]: .48, [practice('T03-vocal-bad')]: .48, [practice('T03-vocal-mid')]: .48, [practice('T03-vocal02-mid')]: .50, [practice('T03-vocal02-start')]: .46,
+  [practice('T03-vocal11-mid')]: .48, [practice('T20-dance-bad')]: .55, [practice('T20-dance-good')]: .53, [practice('T20-dance-mid')]: .51, [practice('T20-dance-start')]: .52, [practice('T20-dance04-mid')]: .50,
+  [practice('T20-mock-mid')]: .50, [practice('T20-vocal-bad')]: .45, [practice('T20-vocal-good')]: .48, [practice('T20-vocal-mid')]: .48, [practice('T20-vocal-start')]: .47, [practice('T20-vocal04-mid')]: .53,
+  // 새로 고른 그림(DEC-375)
+  [story('w05-junhee-late')]: .50, [story('w06-doha-ask')]: .58, [story('w07-junhee-door')]: .40, [story('w08-junhee-peek')]: .52, [story('extend')]: .42, [story('w10')]: .56,
+  [practice('T01-charm05-bad')]: .42, [practice('T01-rap06-bad')]: .42, [practice('T02-charm02-bad')]: .48, [practice('T02-rap03-good')]: .42, [practice('T02-team-bad')]: .60, [practice('T02-vocal-start')]: .45, [practice('T02-vocal09-start')]: .44,
+  [practice('T03-charm06-bad')]: .42, [practice('T03-dance09-good')]: .48, [practice('T03-vocal-good')]: .38,
+  [practice('T20-vocal06-mid')]: .45, [practice('T20-vocal07-bad')]: .45, [practice('T20-vocal07-good')]: .45, [practice('T20-vocal07-mid')]: .48,
+  // 새로 고른 그림 36장(DEC-385)
+  [practice('T01-charm-bad')]: .45, [practice('T01-charm-mid')]: .50, [practice('T01-rap-start')]: .42, [practice('T01-vocal-bad')]: .47, [practice('T20-charm-bad')]: .47, [practice('T20-charm-mid')]: .42,
+  [practice('T20-rap-bad')]: .58, [practice('T20-rap-mid')]: .52, [practice('T03-rap-mid')]: .45, [practice('T03-vocal-start')]: .45, [practice('T02-charm-mid')]: .42, [practice('T02-vocal-good')]: .42,
+  [practice('T02-dance01-mid')]: .50, [practice('T03-dance02-good')]: .47, [practice('T02-dance10-bad')]: .32, [practice('T01-clinic-mid')]: .48, [practice('T02-clinic-bad')]: .38, [practice('T01-leave-good')]: .42,
+  [practice('T20-leave-mid')]: .58, [practice('T20-charm07-mid')]: .42, [practice('T02-rap03-bad')]: .38, [practice('T20-vocal06-bad')]: .50, [story('seen/T01-start')]: .56, [story('seen/T02-1')]: .42,
+  [story('seen/T02-again-0')]: .62, [story('seen/T20-start')]: .33, [story('w104')]: .35,
+  // 1~8화 고르기(DEC-386)
+  [story('w1-06b-seungjae-glance')]: .52, [story('w04-doha-phone')]: .51,
+  // 새 배경으로 다시 그린 다섯 장(DEC-387). w1-02-junhee-chair는 위에 있음
+  ['scene/ceo/ceo-01-phone.webp']: .42, ['scene/ceo/ceo-04-tape.webp']: .35, [story('w05-ceo-photo')]: .52, [story('w08-seungjae-record')]: .47,
+};
+
+export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
+
+/**
+ * object-position · background-position 값. frame = 그림을 담는 칸의 가로 / 세로(cover로 채울 때).
+ * 새 장면 그림이 아니면 fallback을 그대로 돌려줌.
+ */
+export function scenePos(path: string | null | undefined, frame: number, fallback = '50% 50%'): string {
+  if (!isScene(path)) return fallback;
+  const seen = frame / (SCENE_W / SCENE_H); // 보이는 너비의 비율
+  if (seen >= 1) return '50% 0%';
+  const at = Math.min(1, Math.max(0, (SCENE_FOCUS[path!]! - seen / 2) / (1 - seen)));
+  return `${Math.round(at * 100)}% 0%`;
+}

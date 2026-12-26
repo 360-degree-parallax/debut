@@ -1,9 +1,12 @@
+import firstCast from '../../data/first-cast.json';
 // 저장 · 불러오기. 버전 번호 + 변환 함수. 저장소(localStorage)는 화면 층이 맡는다.
 import { SAVE_VERSION, type GameState } from './model';
 import roster from '../../data/roster-seeds.json';
 import { RULES } from './config';
 import { hashStr } from './rng';
 import { normalizeManagerAddress } from '../text/link-voice';
+import { grantPosters } from './team-record';
+import { cashRows, closeMonths } from './ledger';
 
 const MIGRATIONS: Record<number, (s: any) => any> = {
   // 3 → 4: 창업 시작 흐름 칸을 붙임. 옛 판은 시험 멤버로 시작한 판 = 이미 데뷔한 팀(debutDay 0)으로 이어 씀
@@ -68,7 +71,6 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
     const storedLines = [
       ...(s.chat?.threads ?? []).flatMap(t=>t.lines),
       ...(s.inbox ?? []).filter(m=>m.channel==='dm' || m.channel==='group'),
-      ...Object.values(s.aiChat?.log ?? {}).flat(),
     ];
     for (const l of storedLines) {
       if (l.from!=='manager' && typeof l.text==='string') l.text = normalizeManagerAddress(l.text);
@@ -91,6 +93,22 @@ const MIGRATIONS: Record<number, (s: any) => any> = {
   // 28 → 29: 결과 창 · 오늘의 정산 없앰(Incident.card · answeredAt은 선택 칸) — 확인 전 결과 · 출연료 대기 칸은 버림(DEC-213)
   28: (s) => { const { pendingResult: _r, pendingFees: _f, ...rest } = s as GameState & { pendingResult?: unknown; pendingFees?: unknown }; return { ...rest, version: 29 }; },
   29: (s) => ({ ...s, version: 30 }), // 새 칸은 모두 선택 칸(DEC-214 · 216)
+  30: (s) => { try { grantPosters(s, RULES); } catch { /* 모자란 옛 저장은 팀 기록에서 그대로 셈 */ } return { ...s, version: 31 }; }, // DEC-225 이미 넘은 포스터는 창 없이 받은 것으로
+  31: (s) => ({ ...s, version: 32 }), // 금요일 퇴근길 상태는 선택 칸(DEC-226)
+  // 32 → 33: 달마다 닫아 저장(DEC-239). 남아 있는 최근 4주에서 지난 달을 닫음.
+  // 이미 지워진 옛 거래는 되살릴 수 없어 기록이 시작된 날(cashFrom)을 남김 — 첫 달이고 첫날부터 있으면 0.
+  32: (s) => {
+    const rows = cashRows(s);
+    const first = rows.length ? Math.min(...rows.map((r) => r.day)) : s.day;
+    const next = { ...s, cashFrom: s.day < 28 && first <= 1 ? 0 : first, version: 33 };
+    if (!next.cashHistory && rows.length) next.cashHistory = rows;
+    closeMonths(next);
+    return next;
+  },
+  36: (s) => ({ ...s, version: 37 }), // 목표 카드 · 저녁 반응 · 주간 결과는 모두 선택 칸(DEC-338). 이미 고른 목표와 확정한 일정은 그대로 이어 씀
+  35: (s) => ({ ...s, version: 36 }), // 멤버가 고른 연습(memberPractice)은 선택 칸. 옛 저장은 빈 기록에서 시작
+  34: (s) => ({ ...s, version: 35 }), // 직접 본 장면 · LINK 약속은 선택 칸(DEC-341)
+  33: (s) => ({ ...s, version: 34 }), // 아침 세부 · 회사가 잡은 칸 · 매니저가 간 곳은 모두 선택 칸(DEC-319 · 345)
   // 21 → 22: 인기 눈금 기록 · 숏폼 표시는 선택 칸 — 판 번호만 올림(DEC-196)
   21: (s) => ({ ...s, version: 22 }),
   22: (s) => ({ ...s, version: 23 }),
@@ -141,6 +159,13 @@ export function deserialize(text: string): GameState {
   if (Array.isArray(s.members)) s.members.forEach(fillAge);
   for (const pool of [s.opening?.offers, s.opening?.select?.cands]) {
     if (Array.isArray(pool)) for (const c of pool) fillAge(c?.member);
+  }
+  // 이미 합류했거나 제안한 사람은 유지하고, 앞으로 뽑을 후보에서만 경쟁 팀을 제외한다.
+  if (s.opening?.flow === 'fixed4' && isObj(s.opening.pools)) {
+    const reserved = new Set(firstCast.rivalPlan.groups.flatMap(group => group.members));
+    for (const [route, ids] of Object.entries(s.opening.pools)) {
+      if (Array.isArray(ids)) s.opening.pools[route] = ids.filter(id => !reserved.has(id));
+    }
   }
   return s as GameState;
 }

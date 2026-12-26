@@ -17,12 +17,17 @@ import { Stamp } from '../Stamp';
 import { play } from '../sfx';
 import { playJingle } from '../jingle';
 import { evalJingle } from '../jingle-map';
-import { Stage, art, low, top } from '../meet/Stage';
-import { Track, big, color, midOf, slotName } from './Track';
+import { useTension } from '../tension';
+import { Stage, art } from '../meet/Stage';
+import { Half } from '../meet/Half';
+import { STAND_Z, Sticks, Track, color, midOf, slotName, standAt } from './Track';
+import { sceneArt } from '../scene-art';
 
 const LINES = (openingJson as unknown as { lines: Record<'debutFail' | 'debutShort', string> }).lines;
 export const STEP_MS = 1500;
 type Run = (f: (s: GameState) => unknown) => void;
+/** 평가장 · 통과 무대 배경(사람 없는 장소 그림) */
+const PLACE = { room: 'scene/portrait/backstage.webp', stage: 'scene/portrait/monthly-stage.webp' };
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function Backstage({ s, run, name, done }: { s: GameState; run: Run; name: string; done: () => void }) {
@@ -31,20 +36,21 @@ function Backstage({ s, run, name, done }: { s: GameState; run: Run; name: strin
   const m = s.members.find((x) => x.id === sat);
   const before = (id: string) => (T.before as Record<string, string>)[id] ?? ST.exam.find((x) => x.id === id)?.before;
   return (
-    <Stage label={name} kind="road-back" attrs={{ 'data-eval-phase': 'backstage' }} bg={`linear-gradient(#120c2470, #120c2400 36%, #120c2400 50%, #120c24f4 88%), ${art(ROAD.art.backstage)} 50% 30% / cover`}>
-      {['tl', 'tr', 'bl', 'br'].map((c) => <i key={c} class={'rd-br ' + c} aria-hidden="true" />)}
-      <p class="rd-rec" style={top(66, 22)}><i />{T.tag}</p>
-      {!m ? <>
-        <h2 class="rd-h1 center" style={top(0, 318, 993)}>{T.ask}</h2>
-        <div class="rd-pick" style={top(40, 382, 913, 52)}>
-          {s.members.map((x) => <button key={x.id} type="button" class="rd-pill" data-sit={x.id} style={{ '--c': color(x.id) } as never}
-            onClick={() => { run((g) => act.road.sit(g, x.id)); setSat(x.id); }}>{x.name.slice(-2)}</button>)}
-        </div>
-      </> : <>
-        <p class="rd-bubble" style={top(150, 262, 693)}><b>{m.name}</b>{before(m.id) ?? render(T.other, { 이름: m.name })}</p>
-        <p class="rd-up" role="status" style={top(0, 356, 993)}>{render(T.up, { 이름: m.name, n: String(R.opening.evalFirst.motivation) })}</p>
-        <button type="button" class="m-go" data-go style={low(391, 398, 50, 210)} onClick={done}>{T.go}</button>
-      </>}
+    <Stage room label={name} kind="road-back" attrs={{ 'data-eval-phase': 'backstage' }} bg={`linear-gradient(#120c2400 40%, #120c2466 55%, #120c24f2 90%), ${art(sceneArt(ROAD.art.backstage))} 50% 0 / cover`}>
+      <p class="rd-rec"><i />{T.tag}</p>
+      <div class="rd-bottom back">
+        {!m ? <>
+          <h2 class="rd-ask">{T.ask}</h2>
+          <div class="rd-pick">
+            {s.members.map((x) => <button key={x.id} type="button" class="rd-pill" data-sit={x.id}
+              onClick={() => { run((g) => act.road.sit(g, x.id)); setSat(x.id); }}>{x.name.slice(-2)}</button>)}
+          </div>
+        </> : <>
+          <p class="rd-said"><b style={{ color: color(m.id) }}>{m.name}</b>{before(m.id) ?? render(T.other, { 이름: m.name })}</p>
+          <p class="rd-up" role="status">{render(T.up, { 이름: m.name, n: String(R.opening.evalFirst.motivation) })}</p>
+          <button type="button" class="m-go" data-go onClick={done}>{T.go}</button>
+        </>}
+      </div>
     </Stage>
   );
 }
@@ -70,6 +76,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const at = Math.min(step, stop);
   const next = () => (at >= stop ? setOver(true) : setStep(at + 1));
   const result = !back && over;
+  useTension(!back && !over && at === stop ? 'build' : null, STEP_MS);
 
   useEffect(() => {
     if (!result || sound.current) return;
@@ -88,21 +95,26 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
     const top1 = Math.max(e.target, e.avg) * 1.08;
     const skill = e.avg * part;
     const pop = e.stage ? e.stage.value * part : 0, top2 = e.stage ? Math.max(e.stage.target, e.stage.value) * 1.08 : 1;
+    const rest = s.members.filter((x) => x.id !== slot.member).slice(0, 3);
     return (
-      <Stage label={v.name} kind="road-eval" attrs={{ 'data-eval-phase': 'intro', 'data-at': String(at) }} bg={`linear-gradient(90deg, ${color(slot.member)}55, #120c24 62%), linear-gradient(#120c24b0, #120c24f0), ${art(ROAD.art.takeBg)} center / cover`}>
+      <Stage room label={v.name} kind="road-eval" attrs={{ 'data-eval-phase': 'intro', 'data-at': String(at) }} bg={`linear-gradient(#1d1140b0, #120c24e6 75%), linear-gradient(#5b3fb8, #5b3fb8), ${art(PLACE.room)} center / cover`}>
         <Ticker at={at} next={next} />
-        {m && <div key={m.id + at} class="rd-cut" style={{ ...top(0, 0, 560, 459), backgroundImage: art(big(m.id)) }} aria-hidden="true" />}
-        <button type="button" class="rd-next" data-next aria-label={T.next} style={top(0, 0, 993, 386)} onClick={next} />
-        <p class="rd-partname" style={top(560, 24)}>{slotName(s, slot.key)}</p>
-        <h2 class="rd-name" style={top(560, 60, 396)}>{m?.name}</h2>
-        <p class="rd-stat" style={top(560, 122, 392)}><span>{T.skill}</span><b>{pt(skill)}</b></p>
-        <span class="rd-bar" style={{ ...top(560, 188, 392, 16), '--c': '#a26bff' } as never}><i style={{ width: `${(skill / top1) * 100}%` }} /><u style={{ left: `${(e.target / top1) * 100}%` }} /></span>
-        {e.stage && <>
-          <p class="rd-stat pop" style={top(560, 214, 130)}><span>{T.pop}</span><b>{Math.round(pop)}</b></p>
-          <span class="rd-bar" style={{ ...top(690, 232, 262, 12), '--c': '#ffc4f0' } as never}><i style={{ width: `${(pop / top2) * 100}%` }} /><u style={{ left: `${(e.stage.target / top2) * 100}%` }} /></span>
-        </>}
-        <Track s={s} slots={slots} y={318} h={66} p={midOf(slots, at)} head />
-        <button type="button" class="m-chip" data-skip style={top(806, 6)} onClick={() => setOver(true)}>{T.skip}</button>
+        {rest.map((x, i) => <div key={x.id} class="rd-back" style={{ left: `${i * 12.3}%` }}><Half id={x.id} z={1.2} y={38} /></div>)}
+        {m && <div key={m.id + at} class="rd-singer center" style={{ '--c': color(m.id) } as never}><i class="rd-cone" aria-hidden="true" /><Half id={m.id} z={0.86} y={29} /></div>}
+        <Sticks ratio={e.stage ? pop / Math.max(1, e.stage.target) : part} />
+        <button type="button" class="rd-next" data-next aria-label={T.next} onClick={next} />
+        <div class="rd-stats">
+          <p class="rd-partname">{slotName(s, slot.key)}</p>
+          <h2 class="rd-name">{m?.name}</h2>
+          <p class="rd-stat"><span>{T.skill}</span><b>{pt(skill)}</b></p>
+          <span class="rd-bar" style={{ '--c': '#a26bff' } as never}><span><i style={{ width: `${(skill / top1) * 100}%` }} /></span><u style={{ left: `${(e.target / top1) * 100}%` }} /></span>
+          {e.stage && <>
+            <p class="rd-stat pop"><span>{T.pop}</span><b>{Math.round(pop)}</b></p>
+            <span class="rd-bar" style={{ '--c': '#ffc4f0' } as never}><span><i style={{ width: `${(pop / top2) * 100}%` }} /></span><u style={{ left: `${(e.stage.target / top2) * 100}%` }} /></span>
+          </>}
+        </div>
+        <div class="rd-bottom"><Track s={s} slots={slots} p={midOf(slots, at)} head /></div>
+        <button type="button" class="m-chip rd-skip" data-skip onClick={() => setOver(true)}>{T.skip}</button>
       </Stage>
     );
   }
@@ -127,42 +139,43 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
     {e.stage && <span>{T.pop} <b class={popShort ? 'bad' : ''}>{e.stage.value}</b> / {e.stage.target}</span>}
   </>;
   const movedLine = [moved, movedPop].filter(Boolean).join(' · ');
-  // 통과: 네 명을 밝게 크게(위쪽은 비움), 도장 → 노래 줄이 차례로 켜짐. 미달: 어둡게, 멈춘 곳만 밝게
+  // 통과: 월말 평가 통과처럼 네 명이 밝게 서고 도장 → 노래 줄이 차례로 켜짐. 미달: 어둡게, 멈춘 곳과 맡은 사람만 밝게
   const bg = v.pass
-    ? `linear-gradient(#120c2466, #120c2466 56%, #120c24f2 84%), ${art(ROAD.art.showcase.success)} center / cover`
-    : `linear-gradient(#120c24d9, #120c24f6 70%), ${art(ROAD.art.backstage)} 50% 25% / cover`;
+    ? `linear-gradient(#120c2440, #120c2466 55%, #120c24f4 90%), ${art(PLACE.stage)} 50% 30% / cover`
+    : `linear-gradient(#120c24b8, #120c24f4 80%), linear-gradient(#5b3fb8, #5b3fb8), ${art(PLACE.room)} center / cover`;
   const miss = v.pass ? '' : (weak ? ' miss-song' : '') + (popShort ? ' miss-seats' : '');
+  const men = s.members.map((x) => x.id);
   return (
-    <Stage label={v.name} kind={'road-result' + (v.pass ? ' pass' : ' fail' + miss)} attrs={{ 'data-eval-phase': 'result' }} bg={bg}>
-      {v.pass && <i class="rd-fit" style={{ ...top(150, 0, 693, 459), backgroundImage: `linear-gradient(transparent 62%, #120c24 96%), ${art(ROAD.art.showcase.success)}` }} aria-hidden="true" />}
-      <h2 class="rd-h1" style={top(40, 16, 600)}>{ext ? ext.days : v.name}</h2>
-      <div style={v.pass ? top(832, 10, 124, 124) : top(808, 14, 140, 140)} class="rd-stampbox"><Stamp kind={v.pass ? 'ok' : 'no'} class="evs-stamp">{v.stamp}</Stamp></div>
-      {v.pass ? <>
-        <p class="rd-values plate" style={top(40, 62)}>{values}{movedLine && <span class="rd-moved">{movedLine}</span>}</p>
-        <span class="rd-face ceo" style={low(204, 392, 56, 56)}><img src={portraitUrl(CEO_FACE)} alt={FW.roles.ceo ?? ''} /></span>
-        <p class="rd-bubble left" style={low(270, 392, 56, 452)}><b>{FW.roles.ceo}</b>{ceo}</p>
-      </> : <>
-        <span class="rd-face ceo" style={top(40, 76, 76, 76)}><img src={portraitUrl(CEO_FACE)} alt={FW.roles.ceo ?? ''} /></span>
-        <p class="rd-bubble left" style={top(128, 70, 668)}><b>{FW.roles.ceo}</b>{ceo}</p>
-        <p class="rd-values" style={top(40, 178, 750)}>{values}</p>
-        <div class="rd-todo" style={top(40, 210, popShort ? 540 : 913)}>
-          <p><b>{T.todo}</b>　{todo.join(' · ')}</p>
-          {movedLine && <p class="rd-moved">{movedLine}</p>}
+    <Stage room label={v.name} kind={'road-result' + (v.pass ? ' pass' : ' fail' + miss)} attrs={{ 'data-eval-phase': 'result' }} bg={bg}>
+      {men.map((id, i) => <div key={id} class={'rd-stand' + (!v.pass && weak?.member !== id ? ' dim' : '') + (!v.pass && weak?.member === id ? ' lit' : '')} data-stand={id} style={{ ...standAt(i, men.length), '--c': color(id) } as never}>
+        {(v.pass || weak?.member === id) && <i class="rd-cone" aria-hidden="true" />}
+        <Half id={id} z={STAND_Z(men.length, 0.25)} y={v.pass ? 39 : 45} />
+      </div>)}
+      <Sticks ratio={v.pass ? 1 : ratio < 1 ? ratio : 0.15} label={popShort && !v.pass ? T.empty : undefined} />
+      <div class="rd-stampbox"><Stamp kind={v.pass ? 'ok' : 'no'} class="evs-stamp">{v.stamp}</Stamp></div>
+      <h2 class="rd-days">{ext ? ext.days : v.name}</h2>
+      <div class="rd-ceo">
+        <span class="rd-face"><img src={portraitUrl(CEO_FACE)} alt={FW.roles.ceo ?? ''} /></span>
+        <div>
+          <p class="rd-line"><b>{FW.roles.ceo}</b>{ceo}</p>
+          <p class="rd-values">{values}{movedLine && <span class="rd-moved">{movedLine}</span>}</p>
         </div>
-      </>}
-      {popShort && !v.pass && <div class="rd-seats mini" style={top(596, 186, 357, 84)} role="img" aria-label={T.empty}>
-        {Array.from({ length: 22 }, (_, i) => <i key={i} class={(i * 7) % 22 < Math.min(21, Math.round(ratio * 22)) ? 'on' : ''} />)}
-      </div>}
-      <Track s={s} slots={slots} y={v.pass ? 306 : 292} h={v.pass ? 48 : 60} p={weak ? midOf(slots, stop) : 1} weak={weak?.key} head />
-      {details && <div class="rd-details evs-details" id="eval-detail" style={low(40, 96, 290, 560)}>
+      </div>
+      <div class="rd-bottom result">
+        <Track s={s} slots={slots} p={weak ? midOf(slots, stop) : 1} weak={weak?.key} head />
+        <div class="rd-foot">
+          {todo.length > 0 && <p class="rd-todo"><span>{T.todo}</span> <b>{todo.join(' · ')}</b></p>}
+          <button type="button" class="m-chip evs-secondary" aria-expanded={details} aria-controls={details ? 'eval-detail' : undefined} onClick={() => setDetails(!details)}>{details ? '근거 닫기' : '근거 보기'}</button>
+          <button type="button" class="m-go evs-primary" onClick={confirm}>{MORNING.eval.ok}</button>
+        </div>
+      </div>
+      {details && <div class="rd-details evs-details" id="eval-detail">
         <dl class="evs-rows">
           {v.rows.map((r, i) => <div key={r.label}><dt>{r.label}</dt><dd>{i < 2 ? pt(Number(r.value)) : r.value}</dd></div>)}
         </dl>
         {v.drill && <p><b>{v.drill.head}</b> {v.drill.text}</p>}
         {(() => { const x = ST.exam.find((q) => q.id === (e.sat ?? s.members[0]?.id)); const who = s.members.find((m) => m.id === x?.id); return x && who ? <p><b>{who.name}</b>　{v.pass ? x.pass : x.fail}</p> : null; })()}
       </div>}
-      <button type="button" class="m-chip evs-secondary" aria-expanded={details} aria-controls={details ? 'eval-detail' : undefined} style={low(40, 396, 50, 150)} onClick={() => setDetails(!details)}>{details ? '근거 닫기' : '근거 보기'}</button>
-      <button type="button" class="m-go evs-primary" style={low(736, 394, 54, 217)} onClick={confirm}>{MORNING.eval.ok}</button>
     </Stage>
   );
 }

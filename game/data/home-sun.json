@@ -1,0 +1,19 @@
+{
+  "_about": "데뷔 전 HOME(DEC-247, 해가 지나가는 하루 + 앞에 선 한 사람)의 글. 화면 ui/SunHome.tsx, 계산 ui/sun-home-view.ts. 멤버의 말은 여기 두지 않음(실제 톡 · 상태 메시지만).",
+  "_todo": "codex — 아래 글은 모두 초안",
+  "count": {"2": "둘", "3": "셋", "4": "넷"},
+  "grows": "{이름} {특기:이/가} 자라요",
+  "growsAlone": "{특기:이/가} 자라요",
+  "ups": "{이름} {특기:이/가} 올라요",
+  "upsAlone": "{특기:이/가} 올라요",
+  "empty": "비어 있어요",
+  "open": "주간표에서 고르기",
+  "rest": "쉬는 날",
+  "front": "앞에 설 멤버",
+  "auto": "자동",
+  "weekSkill": "이번 주 실력",
+  "popularity": "인기",
+  "record": "오늘 기록",
+  "stamina": "체력",
+  "names": {"stamina": "체력", "mental": "멘탈", "motivation": "의욕", "fandom": "팬덤", "popularity": "인기"}
+}

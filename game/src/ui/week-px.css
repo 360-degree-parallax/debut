@@ -1,0 +1,133 @@
+/* 주간 일정 픽셀 재질(DEC-305 · 1번 시안). 배치와 글은 그대로, 재질만: 점 · 얇은 선 판(DEC-315) · 칸 막대 · SD 얼굴 · 밑줄 단추(DEC-283) · 프리텐다드(DEC-284).
+   고른 것은 민트 테두리 · 보라. 답과 고르기 색은 멤버 색으로 바꾸지 않음. */
+.wkd,.wg.wac,.wg.wx,.duo-full{--font-ko:var(--px-ui-font);--font-display:var(--px-ui-font);--wkp-edge:#5b4a92;
+  --wkp-dots:conic-gradient(#120c24 25%,#0000 0 50%,#120c24 0 75%,#0000 0) 0 0/4px 4px}
+.wkd,.wg.wac,.wg.wx{font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
+
+/* 연습실: 위 · 아래 어둠에 점을 섞음 */
+.wkd .wl-veil::after{content:'';position:absolute;inset:0;background:var(--wkp-dots);opacity:.7;
+  -webkit-mask-image:linear-gradient(#000,#0000 18%,#0000 46%,#000 66%,#0000 88%);mask-image:linear-gradient(#000,#0000 18%,#0000 46%,#000 66%,#0000 88%)}
+
+/* 멤버 판: SD 얼굴 · 이름 · 컨디션 · 칸. 테두리는 멤버 색, 지치면 산호 */
+.wrap.app .wkd .wl-tag,.wkd .wl-tag{width:max-content;height:auto;min-height:46px;box-sizing:border-box;gap:7px;padding:4px 9px 4px 5px;border:var(--panel-line) solid var(--c);border-radius:var(--panel-r);clip-path:var(--panel-clip);
+  background:linear-gradient(#160e2ef2,#1c1238f2);box-shadow:none;font-weight:var(--px-w-strong)}
+.wkd .wl-tag .px-face{--px-face:36px;flex:none}
+.wl-txt{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;column-gap:8px;line-height:1.2}
+.wl-txt>b,.wl-txt>small{grid-column:1}
+.wl-txt>small{grid-column:1/-1}
+.wl-num{grid-column:2;grid-row:1;justify-self:end;font-style:normal;font-weight:var(--px-w-strong);font-size:14px;color:#fff}
+.wl-txt>.px-cells{grid-column:1/-1;width:106px;height:12px;margin-top:2px}
+.wrap.app .wkd .wl-tag .wl-txt>b,.wkd .wl-tag .wl-txt>b{color:color-mix(in srgb,var(--c) 55%,#fff)}
+.wrap.app .wkd .wl-tag.is-tired,.wkd .wl-tag.is-tired .wl-num{color:#ffb3b3}
+.wrap.app .wkd .wl-tag.is-on,.wkd .wl-tag.is-on,.wrap.app .wkd .wl-tag.is-low,.wkd .wl-tag.is-low{box-shadow:none}
+.wrap.app .wkd .wl-tag.is-low,.wkd .wl-tag.is-low{border-color:#ffb3b3}
+.wrap.app .wkd .wl-tag.is-picked{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint)}
+.wrap.app .wkd .wl-tag:focus-visible{outline-offset:-4px}
+
+/* 머리 줄 · 목표 칸 막대(늘어날 몫은 민트 점) */
+.wkd h2{font-weight:var(--px-w-strong)!important;text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd .wkv-goal{font-weight:var(--px-w-strong)}
+.wkv-goal b{font-size:15px;font-weight:var(--px-w-strong)}
+.wkv-goal>i{height:8px;border-radius:0;background:#2c2150;
+  -webkit-mask-image:repeating-linear-gradient(90deg,#000 0 calc(100%/14 - 2px),#0000 0 calc(100%/14));mask-image:repeating-linear-gradient(90deg,#000 0 calc(100%/14 - 2px),#0000 0 calc(100%/14))}
+.wkv-goal>i>i,.wkv-goal.is-pop>i>i{border-radius:0;background:linear-gradient(#b48aff 75%,#7142ca 75%)}
+.wkv-goal.is-pop>i>i{background:linear-gradient(#ffc4f0 75%,#b45a9c 75%)}
+.wkv-goal>i>i.after,.wkv-goal.is-pop>i>i.after{opacity:1;background:conic-gradient(var(--fl-mint) 25%,#5f9fae 0 50%,var(--fl-mint) 0 75%,#5f9fae 0) 0 0/4px 4px}
+
+/* 요일 카드: 그림이 채우고 글 뒤는 짙게. 빈 날은 점선, 고를 날은 민트 */
+.wrap.app .wkd .wkd-card,.wrap.app .wkd.wkv .wkd-card{border-radius:var(--panel-r);clip-path:var(--panel-clip);border:var(--panel-line) solid var(--wkp-edge)}
+.wrap.app .wkd .wkd-card[style]::after{background:linear-gradient(#120c24cc,#120c2400 34px,#120c2400 34%,#120c24f7 calc(100% - 40px),#120c24)}
+.wrap.app .wkd .wkd-card[style]::before{content:'';position:absolute;inset:0;z-index:0;background:var(--wkp-dots);pointer-events:none;
+  -webkit-mask-image:linear-gradient(#0000 34%,#000 calc(100% - 46px),#0000 calc(100% - 20px));mask-image:linear-gradient(#0000 34%,#000 calc(100% - 46px),#0000 calc(100% - 20px))}
+.wrap.app .wkd .wkd-card>:is(.wkd-top,.wkd-foot){z-index:2}
+.wrap.app .wkd.wkv .wkd-card.is-empty{border:var(--panel-line) dashed var(--wkp-edge);background:#1b1235d9}
+.wrap.app .wkd.wkv .wkd-card.is-next,.wrap.app .wkd.wkv .wkd-card.is-empty.is-next{border:var(--panel-line) solid var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint);background-color:#2a1d55e6}
+.wkv-duo{grid-template-rows:minmax(0,1fr);grid-template-columns:1fr 1fr;gap:2px}
+.wkd-day,.wkd-foot strong{font-weight:var(--px-w-strong)!important}
+.wkd-foot small b{font-weight:var(--px-w-strong)}
+.wkd-plus{font-weight:300}
+.wrap.app .wkd .mw-post{border-radius:var(--panel-r);clip-path:var(--panel-clip)}
+
+/* 단추: 밑줄(DEC-283). 중요 = 보라, 나머지 = 선 하나 */
+.wrap.app .wkd .wb-cta,.wrap.app .wkd .wl-go>.wb-cta,.wrap.app .wkd .wkd-side>.wb-cta,.wrap.app .duo-full .duo-full-ok{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font-family:var(--px-ui-font);font-weight:var(--px-w-strong);text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd .wb-cta:not(:disabled):active,.wrap.app .duo-full .duo-full-ok:active{background:var(--px-btn-press)}
+.wrap.app .wkd .wb-cta:disabled{background:var(--px-btn-off);color:#8577a6}
+.wrap.app .wkd .wl-chips button,.wrap.app .wkd .wl-variants button,.wrap.app .wkd .wl-pick>.wl-variants button{border-radius:0;box-shadow:none;background:var(--px-btn-sub),#1b1235e6;color:#e6dcf7;font-weight:var(--px-w-strong)}
+.wrap.app .wkd .wl-chips button[aria-checked=true],.wrap.app .wkd .wl-variants button[aria-checked=true],.wrap.app .wkd .wl-pick>.wl-variants button[aria-checked=true]{background:var(--px-btn-main),#3d2675;box-shadow:none;color:#fff}
+
+/* 이번 주 목표 칸 */
+.wrap.app .wkd .wkv-mission,.wkd .wkv-mission{border-radius:var(--panel-r);border:var(--panel-line) solid var(--wkp-edge);box-shadow:none;background:#160e2ef2;clip-path:var(--panel-clip)}
+.wrap.app .wkd .wkv-mission:focus-visible{outline-offset:-4px}
+
+/* 탭 */
+.wrap.app .wkd .wkd-tabs button{font-weight:var(--px-w-strong);text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd .wkd-tabs button[aria-selected=true]{color:var(--fl-mint);font-weight:var(--px-w-strong)}
+.wkd-tabs button[aria-selected=true]::after{height:2px;border-radius:0;box-shadow:none}
+.wkd-tabs button mark{border-radius:0}
+
+/* 짝 · 멤버 · 단체 판 */
+.wl-panel,.wl-pair.is-hot{border-radius:var(--panel-r);clip-path:var(--panel-clip);background:linear-gradient(#160e2ef7,#160e2ef7 55%,#221746f7);border:var(--panel-line) solid var(--wkp-edge);box-shadow:none}
+.wl-pair.is-hot{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint)}
+.wrap.app .wkd .wl-panel b,.wl-pair p,.wl-one p{font-weight:var(--px-w-strong)}
+.wl-pair em,.wl-go p b{font-weight:var(--px-w-strong)}
+.wl-two{gap:2px}
+.wl-two>.wl-face{--s:clamp(26px,4.4cqw,44px)}
+.wl-two>.wl-face+.wl-face{margin-left:0;box-shadow:none}
+.wl-four{gap:2px}
+.wl-four>.wl-face,.wl-four>.wl-face+.wl-face{margin:0;box-shadow:none}
+.wl-gauge i{height:8px;border-radius:0}
+.wl-gauge i.is-full{background:linear-gradient(#ffffffb0 25%,#0000 25%),conic-gradient(var(--a) 25%,var(--b) 0 50%,var(--a) 0 75%,var(--b) 0) 0 0/4px 4px}
+.wl-gauge i.is-next{box-shadow:none;background:conic-gradient(var(--fl-mint) 25%,#2c2150 0 50%,var(--fl-mint) 0 75%,#2c2150 0) 0 0/4px 4px}
+
+/* 활동 카드 · 오른쪽 변화 */
+.wrap.app .wkd .wkd-opt{border:var(--panel-line) solid var(--wkp-edge);border-radius:var(--panel-r);clip-path:var(--panel-clip)}
+.wrap.app .wkd .wkd-opt[aria-pressed=true]{border-color:var(--fl-mint);box-shadow:inset 0 0 0 1px var(--fl-mint)}
+.wkd .wkd-opt::after{content:'';position:absolute;inset:0;background:var(--wkp-dots);pointer-events:none;
+  -webkit-mask-image:linear-gradient(#0000 42%,#000 72%,#0000 92%);mask-image:linear-gradient(#0000 42%,#000 72%,#0000 92%)}
+.wkd-opt>:is(b,em,.wkd-lockinfo){z-index:2!important}
+.wkd-opt>i,.wkd-opt>mark{z-index:2;border-radius:0!important}
+.wkd-opt>b,.wkd-lockinfo b,.wkd-opt>em{font-weight:var(--px-w-strong)}
+.wkd .wkd-side h3,.wkd-stats b,.wkd-rows u,.wkd-rows p b{font-weight:var(--px-w-strong)}
+.wkd-rows .px-face{--px-face:clamp(26px,8.6cqh,40px);flex:none}
+.wkd .wkd-side>.wkd-help,.wkd-help{border-radius:0}
+
+/* ☰ 메뉴 · 돌발 창 */
+.wkd-menu>div,.wkd dialog.wb-events{border-radius:var(--panel-r);clip-path:var(--panel-clip);border:var(--panel-line) solid var(--wkp-edge);background:#160e2e}
+.wrap.app .wkd .wkd-menu>div>button{flex:none;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-sub)!important;color:#e6dcf7;font-weight:var(--px-w-strong)}
+.wrap.app .wkd .wkd-menu>div>button:hover{background:var(--px-btn-sub),#ffffff14!important}
+.wrap.app .wkd .wb-events button,.wrap.app .wkd .wb-event{border-radius:0}
+.wrap.app .wkd .wb-events button{background:var(--px-btn-sub)}
+
+/* 가득 찬 날 */
+.duo-full .px-face{flex:none}
+.duo-full-title h1,.duo-full-side li b,.duo-full-side li strong,.duo-full-side li s{font-weight:var(--px-w-strong)}
+.duo-full-line i{border-radius:0;height:4px}
+.duo-full-line em{border-radius:0;box-shadow:none;rotate:45deg;width:12px;height:12px;margin:-6px}
+.duo-full-new{border-radius:var(--panel-r);box-shadow:none;border:var(--panel-line) solid var(--wkp-edge);clip-path:var(--panel-clip)}
+
+/* 첫날 주간표 · 이번 주 더 보기 */
+.wrap.app .studio .wg:is(.wac,.wx) :is(button,summary,progress,.wk-activity,.wk-forecast,.wk-activity-panel,.wk-member-list){border-radius:0!important}
+.wrap.app .studio .wg:is(.wac,.wx) :is(.wk-activity,.wk-forecast,.wk-activity-panel,.wk-member-list){border-radius:var(--panel-r)!important}
+.wrap.app .studio .wg.wac :is(.wk-flow-foot button){border:0;background:var(--px-btn-sub);color:#e6dcf7;box-shadow:none;font-weight:var(--px-w-strong)}
+.wrap.app .studio .wg.wac :is(.ac-go),.wrap.app .studio .wg.wac .wk-flow-foot button.ac-go{border:0;background:var(--px-btn-main);color:#fff;box-shadow:none}
+/* 옛 모양이 더 세게 걸린 두 단추 */
+.wrap.app .studio .wg.wac :is(.ac-go):disabled{background:var(--px-btn-off);color:#8577a6}
+.wrap.app .studio .wg.wac .wk-member-list button[aria-pressed=true]{background:var(--px-btn-main),#3d2675;color:#fff;box-shadow:none}
+.wrap.app .studio .wg.wac .wk-activity[aria-pressed=true]{background:#2a1d55;box-shadow:inset 0 0 0 2px var(--fl-mint)}
+.wg.wac .wk-forecast progress{-webkit-appearance:none;appearance:none;height:8px;border:0;background:#2c2150}
+.wg.wac .wk-forecast progress::-webkit-progress-bar{background:#2c2150;border-radius:0}
+.wg.wac .wk-forecast progress::-webkit-progress-value{background:var(--g,var(--fl-mint));border-radius:0}
+.wg.wac .wk-forecast progress::-moz-progress-bar{background:var(--g,var(--fl-mint));border-radius:0}
+.wac .wk-member-list .px-face{--px-face:30px;flex:none}
+.wg.wx .wx-cast button>i,.wg.wx .wx-cast button>i>i{border-radius:0}
+
+/* 낮은 가로폰 */
+@container wkd (max-width:760px){
+  .wrap.app .wkd .wl-tag,.wkd .wl-tag{gap:4px;padding:3px 6px 3px 3px}
+  .wkd .wl-tag .px-face{--px-face:30px}
+  .wl-txt{column-gap:5px}
+  .wl-txt>.px-cells{width:80px;height:9px}
+}
+/* 하루 화면의 칸 단추 둘: 멤버 몸에 닿지 않게 붙여 놓음 */
+.wrap.app .arc .arc-side .arc-chips button.arc-chip{padding:0 8px}
+.wrap.app .arc .arc-side .arc-chips{gap:8px}

@@ -58,15 +58,13 @@ describe('팀 등급(비율, 실력 등급과 별개)', () => {
   });
 });
 
-describe('첫 주 성장 배율', () => {
-  it('내부 날 0~6만 growth.firstWeek.factor를 곱하고 7일째부터는 1', () => {
+describe('첫 주 성장(DEC-237)', () => {
+  it('1주차(내부 날 0~6)의 성장은 2주차와 같음', () => {
     const st = newOpeningGame(5, R, F, 'fixed4');
     finishPrologue(st, 'x', 'f', 'nerve', R, F);
-    const f = R.growth.firstWeek!;
+    st.firstWeek08 = { personal: [] } as never;
     st.day = 0; const a = growthAmount(st, 'T01', 'vocal', 1, R);
-    st.day = f.days - 1; expect(growthAmount(st, 'T01', 'vocal', 1, R)).toBeCloseTo(a, 10);
-    st.day = f.days; const b = growthAmount(st, 'T01', 'vocal', 1, R);
-    expect(a / b).toBeCloseTo(f.factor, 10);
+    st.day = 7; expect(growthAmount(st, 'T01', 'vocal', 1, R)).toBeCloseTo(a, 10);
   });
 });
 

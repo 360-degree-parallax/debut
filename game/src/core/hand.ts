@@ -24,12 +24,14 @@ import {
   type SkillId, type SlotId, type SlotPick,
 } from './model';
 import { drillOn, featureOpen, type Feature } from './opening';
+import { personalDay } from './week-plan';
 import { PRESSURE_TEXT, debtStage } from './pressure-state';
 import supportJson from '../../data/support.json';
 import { paidKindCost } from './support-state';
 import { clientWeight, noteTier, tierAtLeast, type GateId } from './recognition-state';
 import { Rng } from './rng';
 import { approachOf, approachOpen, forcedApproach, previewEffects, previewTask, taskDef, taskMinutes, type TaskPreview } from './tasks';
+import { partnerFor } from './shoot-partner';
 import { render } from '../text/josa';
 
 interface UrgentTpl { id: string; incident: string; metric: string; dir: 'low' | 'high'; task: string; approach: string; days: number; reason: string[] }
@@ -84,7 +86,7 @@ export const JOINT_TASK = 'train_joint';
 export const TEAM4_TASK = 'train_team4';
 
 /** 카드 묶음(멤버 이름을 채운 글). */
-interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number }
+interface Cand { kind: CardKind; task: string; approach: string | null; members: string[]; reason: string; title?: string; need: string | null; days: number; weight: number; partner?: string }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
   const rng = new Rng(st.rng);
@@ -214,7 +216,8 @@ function chanceCands(st: GameState, R: Rules, rng: Rng): Cand[] {
       const k = c.pick;
       members = [(k ? st.members.reduce((a, b) => (b.skills[k] > a.skills[k] ? b : a)) : st.members[rng.int(0, st.members.length - 1)]!).id];
     } else if (t.arity === 2) continue;
-    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: clientWeight(st, R, c.task), reason: fill(st, pickText(rng, c.reason), members), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
+    const reason = fill(st, pickText(rng, c.reason), members), partner = partnerFor(st, R, c.task, reason);
+    out.push({ kind: 'chance', task: c.task, approach: c.approach, members, need: null, days: R.hand.expireDays.chance, weight: clientWeight(st, R, c.task), reason, ...(partner ? { partner } : {}), title: fill(st, HAND_DATA.titles?.chance?.[c.task] ?? '', members) });
   }
   return out;
 }
@@ -277,7 +280,7 @@ function addCard(st: GameState, h: HandState, c: Cand, R: Rules): HandCard {
   const card: HandCard = {
     uid, kind: c.kind, task: c.task, approach: c.approach, members: c.members,
     reason: c.reason, need: c.need, day: st.day, expires: c.kind === 'chance' && blockOfferTask(R, c.task) ? blockOfferExpires(st.day, uid, base, R) : base,
-    ...(c.title ? { title: c.title } : {}),
+    ...(c.title ? { title: c.title } : {}), ...(c.partner ? { partner: c.partner } : {}),
   };
   h.cards.push(card);
   // 꽉 차면 가장 오래된 키우기 → 기회 순으로 밀려남. 급한 일 · 블록에 넣은 제안은 밀지 않음
@@ -323,7 +326,9 @@ export function drawCards(st: GameState, n: number, R: Rules, opts: { allowUrgen
   const allowUrgent = opts.allowUrgent ?? true;
   withRng(st, (rng) => {
     for (let i = 0; i < n; i++) {
-      const has = new Set(h.cards.map((c) => keyOf(c.task, c.members)));
+      // DEC-235 들어줬고 아직 처리 전인 급한 일과 같은 카드는 다시 안 뽑음
+      const booked = (st.urgentBooked ?? []).filter((b) => !b.done).map((b) => b.card);
+      const has = new Set([...h.cards, ...booked].map((c) => keyOf(c.task, c.members)));
       const ok = (c: Cand) => !has.has(keyOf(c.task, c.members)) && !opts.exclude?.has(keyOf(c.task, c.members)) && !!taskDef(c.task) && c.task !== opts.noTask;
       const order: CardKind[] = [];
       if (i === 0 && allowUrgent) order.push('urgent');
@@ -472,13 +477,14 @@ function pressureCards(st: GameState, h: HandState, R: Rules): void {
 /**
  * 특별 훈련 주간(DEC-119, 새 저장만): 주간 안의 아침마다 rules opening.drill.slot 칸을 보충 연습(고정 일정 모양)으로 잠금.
  * 잠긴 칸은 고르기 · 비우기 · 대체가 안 됨(placeCard · placeProgram · placeFixed · clearSlot이 isLocked를 봄). 이미 다른 고정 일정이 있으면 그대로 둠.
+ * 토 · 일(매니저의 방)에는 잠그지 않음 — 토요일 방에서 고르면 한 번(weekend-room.ts drillSaturday, DEC-231).
  * 대상 = 담당 네 명(모자라면 잠그지 않음). 기본 방식은 rules, 방식 바꾸기만 가능(고정 일정 공통).
  */
 export function drillMorning(st: GameState, R: Rules): void {
   const h = st.hand;
   const D = R.opening.drill;
   const t = taskDef(D.task);
-  if (!h || !t || !drillOn(st) || isLocked(st, D.slot) || st.members.length < t.arity) return;
+  if (!h || !t || !drillOn(st) || personalDay(st) || isLocked(st, D.slot) || st.members.length < t.arity) return;
   const members = st.members.slice(0, t.arity).map((m) => m.id);
   const label = morningJson.drill.label;
   h.slots[D.slot] = { type: 'fixed', task: D.task, approach: defaultApproach(st, D.task, D.approach, R) ?? t.approaches[0]!.id, members, time: D.time, label, drill: true };
@@ -543,7 +549,7 @@ export function defaultApproach(st: GameState, task: string, prefer: string | nu
 export function placeCard(st: GameState, slot: SlotId, uid: string, R: Rules): boolean {
   const h = handOf(st);
   const c = cardOf(st, uid);
-  if (!planning(st) || !c || isLocked(st, slot)) return false;
+  if (!planning(st) || !c || c.kind === 'urgent' || isLocked(st, slot)) return false; // 급한 일은 칸에 넣지 않고 들어주기(DEC-235)
   if (!canAfford(st, R, c.task, slot) || lessonFull(st, R, c.task, slot) || leaveConflict(st, R, slot, c.task, c.members)) return false; // DEC-129 돈 · 휴가
   for (const s of SLOTS) { const p = h.slots[s]; if (p?.type === 'card' && p.card === uid) h.slots[s] = null; } // 한 장은 한 칸에만
   h.slots[slot] = { type: 'card', card: uid, approach: defaultApproach(st, c.task, c.approach, R) };

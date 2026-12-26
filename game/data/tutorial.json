@@ -17,7 +17,7 @@
     "open": "오늘 일정 열기"
   },
   "name": {
-    "_note": "DEC-117: 첫 만남 뒤 그룹 이름 짓기. 입력 칸 · 버튼 글은 기존 그룹명 짓기 화면(Naming.tsx)과 같은 말, 안내 한 줄(1A) · 카드 제목(T01)은 Codex 확정문. 이름 카드 본문은 data/naming.json group.brief.",
+    "_note": "DEC-117: 첫 만남 뒤 그룹 이름 짓기. 입력 칸 · 버튼 글은 옛 그룹명 짓기 화면과 같은 말, 안내 한 줄(1A) · 카드 제목(T01)은 Codex 확정문. 이름 카드 본문은 data/naming.json group.brief.",
     "narration": "팬들이 줄여 부를 것도 생각해야 하나.",
     "placeholder": "그룹 이름",
     "confirm": "이 이름으로",

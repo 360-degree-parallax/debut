@@ -1,3 +1,4 @@
+import {withLead} from './week-lead';
 import {weekRanges} from './week-growth';
 import {missionPending} from './mission-flow';
 import {modeOn, weekday} from './calendar';
@@ -9,10 +10,14 @@ import { XP_BASE } from './tasks';
 import { firstWeekend } from './first-week08';
 import { skillLevel, SKILL_NAME } from './manager';
 import { bundle, sideUid, dayJobs, timetable, type Half } from './week-grid';
-import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, type Job, type StudioState } from './studio';
+import { DESK, fitMinutes, isDesk, managerAway } from './care';
+import { draft, fitDay, issue, FIT_ERROR, participants, jobCost, weeklyPrograms, type Job, type StudioState } from './studio';
 import { won } from './ledger';
 import type { Snapshot } from './report';
 import { SKILL_LABEL } from './labels';
+import { syncUrgentLink } from './urgent-link';
+import { sealPractice } from './member-practice';
+import { sealPair } from './pair-practice';
 
 type Slots = Record<string, Job[]>;
 type Change = { slot: string; before: Job[]; after: Job[]; day: number };
@@ -86,9 +91,8 @@ const unchanged = (w:StudioState,v:StudioState,R:Rules) =>
 
 export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boolean}={}) {
   if(missionPending(w) || (s.studio && missionPending(s.studio)) || (!w.week&&!s.firstWeek08?.free) || w.plan || s.phase!=='morning'|| w.started===s.day || !unchanged(draft(s,R),w,R))return false;
-  const original=structuredClone(slots(w,R));
+  const next=structuredClone(w.lead?withLead(s,w,w.lead):w),original=structuredClone(slots(next,R));
   if(!Object.keys(original).length)return false;
-  const next=structuredClone(w);
   const weekdaysOnly=true;
   next.plan={weekdaysOnly,original,edits:[],excluded:{},completed:[],...(opts.daily?{daily:true}:{})};
   const count=10;
@@ -96,6 +100,7 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boole
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
   next.expectedGrowth=weekRanges(s,next,R);
   s.studio=next;
+  sealPractice(s,next);sealPair(s,next);
   return true;
 }
 
@@ -141,8 +146,9 @@ export function editCost(s:GameState,w:StudioState,next:StudioState,R:Rules) {
 }
 
 // 편성, 제안 수락, LINK 응답의 공통 확정 지점. 화면의 오래된 편집본은 거절한다.
-export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
-  if(s.phase!=='morning'||w.started===s.day||!unchanged(draft(s,R),w,R))return '일정이 바뀌었어요. 다시 확인해 주세요.';
+/** later: 오늘이 아닌 뒤의 날만 바꾸는 편집(LINK 급한 일 답, DEC-227) — 일정이 도는 중 · 밤에도 받는다. 잠금 · 비용 검사는 같다. */
+export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules,opts:{later?:boolean}={}) {
+  if(!opts.later&&(s.phase!=='morning'||w.started===s.day)||!unchanged(draft(s,R),w,R))return '일정이 바뀌었어요. 다시 확인해 주세요.';
   const c=editCost(s,w,next,R);
   if(c.error)return c.error;
   const out=structuredClone(fitDay(s,next,R)); // 비용은 고른 그대로 · 저장은 오전 자동 배치 뒤
@@ -162,7 +168,19 @@ export function saveEdit(s:GameState,w:StudioState,next:StudioState,R:Rules) {
   }
   if(out.plan)markKept(out.plan,c.changes,w,next,s,R);
   s.studio=out;
+  syncUrgentLink(s,R); // 일정에 들어간 급한 카드는 LINK에서 더 묻지 않음
   return '';
+}
+
+/** 옛 저장: 사무실에 남기로 하고 아직 시작하지 않은 날(DEC-338에서 「사무실에 남기」를 없앰). 이미 넣은 일은 그날 끝까지 그대로 돈다 */
+export const deskNow=(w:StudioState)=>w.jobs.flatMap(j=>j.alongside??[]).some(isDesk);
+/** 확정한 주의 오늘 칸을 세부만 바꿔 저장한다(아침 세부 · 오늘 활동 바꾸기). 원안도 같은 모양으로 고쳐야 그 칸이 「지킨 칸」으로 남는다. */
+export function keepToday(s:GameState,w:StudioState,next:StudioState,R:Rules):void{
+  if(next.plan)for(const half of halves){
+    const slot=key(s.day%7,half),was=slots(w,R)[slot],now=slots(next,R)[slot];
+    if(was&&now&&next.plan.original[slot]&&same(next.plan.original[slot]!,was))next.plan={...next.plan,original:{...next.plan.original,[slot]:structuredClone(now)}};
+  }
+  s.studio=structuredClone(next);
 }
 
 // DEC-171 ④: 원안 칸이 카드(들어온 제안 · 외부 카드 · 급한 일)로 바뀌었거나, 긴 카드를 넣으려고 연습을 뺀 것은 이행으로 센다.

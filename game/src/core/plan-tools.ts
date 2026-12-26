@@ -3,7 +3,8 @@ import {issue,offerList,rest,routine,solo,dilemma,route,jobCost,type Job,type St
 import {taskDef} from './tasks';
 import {blockOfferTask} from './hand';
 import {editCost} from './week-plan';
-import type {GameState} from './model';
+import type {GameState,HandState} from './model';
+import {companySlots,type Ahead} from './company-slots';
 import type {Rules} from './config';
 
 export const presets=['지난주 복사','연습 집중','외부 활동','균형 운영','회복 집중'] as const;
@@ -12,10 +13,15 @@ const external=(j:Job)=>['현장','대외'].includes(taskDef(j.task)?.area??'');
 export function canCopy(w:StudioState){
  return Object.values(w.priorJobs??{}).some(list=>list.some(j=>!j.card));
 }
-export function project(s:GameState,d:number,R:Rules){
+/** 앞날 손패의 칸: 그날 회사가 잡을 칸만 고정으로(오늘 칸을 앞날로 옮기지 않음) */
+function companyHand(s:GameState,d:number,R:Rules):HandState['slots']{
+ const c=companySlots(s,d,R),pick=(j?:Job)=>j?{type:'fixed' as const,task:j.task,approach:j.approach,members:j.members,time:j.company!.time,label:j.company!.label}:null;
+ return {am:pick(c.am),pm:pick(c.pm)};
+}
+export function project(s:GameState,d:number,R:Rules):GameState{
  const day=s.day-s.day%7+d;
  // 앞날 손패는 비운다. 다만 블록용 제안(DEC-178)은 시한 안이면 그날에도 남아 있으므로 그대로 둔다(앞날 칸 검사용).
- return day===s.day?s:{...s,day,minute:R.dayStartMinute,hand:s.hand?{...s.hand,day,cards:s.hand.cards.filter(c=>c.kind==='chance'&&c.expires>=day&&blockOfferTask(R,c.task))}:null};
+ return day===s.day?s:{...s,ahead:true,day,minute:R.dayStartMinute,hand:s.hand?{...s.hand,day,slots:companyHand(s,d,R),cards:s.hand.cards.filter(c=>c.kind==='chance'&&c.expires>=day&&blockOfferTask(R,c.task))}:null} as GameState&Ahead;
 }
 export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:number)=>false){
  let next=structuredClone(w);
@@ -24,7 +30,7 @@ export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:
  const options=offerList(s,R).map(o=>o.job).filter(external);
  const names=(job:Job)=>bundle(job).map(j=>jobName(j)+' '+j.members.map(id=>s.members.find(m=>m.id===id)?.name).join('·')).join(' + ')+(job.watch?' + 참관':'');
  const today=s.day%7;
- for(let d=today;d<5&&w.week>0;d++){
+ for(let d=today;d<5&&(w.week>0||!!s.firstWeek08?.free);d++){
    const t=project(s,d,R);
    if(locked(d)||dilemma(t,w,R)||(d===3&&route(w)===0))continue;
    const previous=timetable(w.priorJobs?.[d]??[],R);
@@ -32,7 +38,7 @@ export function propose(s:GameState,w:StudioState,R:Rules,mode:Preset,locked=(d:
      const label='월화수목금'[d]+(half==='am'?' 오전':' 오후');
      const current=timetable(dayJobs(next,d),R).filter(row=>row.half===half);
      const old=current[0];
-     if(w.pinned?.includes(d+'-'+half)||current.length>1||old?.job.card||old?.job.task==='care_leave')continue;
+     if(w.pinned?.includes(d+'-'+half)||current.length>1||old?.job.card||old?.job.company||old?.job.task==='care_leave')continue;
      const before=previous.filter(r=>r.half===half&&!r.job.ending);
      const member=[...s.members].sort((a,b)=>b.state.stamina-a.state.stamina)[d%s.members.length];
      const training=member&&member.state.stamina>R.studio.lowStamina?solo(member.id):rest();

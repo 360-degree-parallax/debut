@@ -2,11 +2,10 @@
 // 순서: 사건 · 전화 > 평가 장면 > 보고서(첫 주 · 대표) > 장부(월말 노트북) > 제안(회사) > 회의(역할 · 그룹명 · 콘셉트).
 // 순수 함수 — 읽기만 하고 아무것도 쓰지 않는다. 글 = data/morning.json. 화면 = ui/App.tsx · ui/EvalScene.tsx.
 import morningJson from '../../data/morning.json';
-import { liveCall, ringing } from './chat';
+import { liveCall, inRoomCall, ringing } from './chat';
 import { RULES } from './config';
 import { conceptMeetingOpen } from './concept';
 import type { EvalScene, GameState } from './model';
-import { groupVoteOpen } from './naming';
 import { openReport } from './notebook';
 import { askResults } from './raising';
 import { openEval, openWeekReport } from './opening';
@@ -27,7 +26,7 @@ export const MORNING = morningJson as unknown as {
     ceo: Record<CeoLineKind, string>;
     /** DEC-205 월말 평가 화면: 카드 한마디 자리(멤버 → [첫, 둘째], 빈 칸 = 아직 없음) · 이름표 */
     turn: Record<string, string[] | string>;
-    month: Record<'title' | 'titleAgain' | 'day1' | 'last' | 'today' | 'start' | 'who' | 'since' | 'sinceAgain' | 'vocal' | 'dance' | 'rap' | 'team' | 'line' | 'short' | 'motivation' | 'skip' | 'next' | 'top', string>;
+    month: Record<'title' | 'titleAgain' | 'order' | 'lastCut' | 'four' | 'day1' | 'last' | 'today' | 'start' | 'who' | 'since' | 'sinceAgain' | 'vocal' | 'dance' | 'rap' | 'team' | 'line' | 'short' | 'motivation' | 'skip' | 'next' | 'top' | 'over' | 'grew', string>;
   };
   drill: Record<'label' | 'lock', string>;
 };
@@ -59,13 +58,13 @@ export function pickMorning(present: Iterable<MorningKind>, want: MorningKind | 
 export function morningKinds(st: GameState, chatOpen: boolean): MorningKind[] {
   const out: MorningKind[] = [];
   if (st.incidents.some((i) => i.status === 'open' && i.blocking)) out.push('incident');
-  if (chatOpen && (ringing(st) || liveCall(st))) out.push('call');
+  if (chatOpen && (ringing(st) || (liveCall(st) && !inRoomCall(st)))) out.push('call');
   if (openEval(st)) out.push('evaluation');
   if (mockOpen(st, RULES)) out.push('mock'); // DEC-131 모의 평가(데뷔 평가 10일 전)
   if (openWeekReport(st)) out.push('report');
   if (openReport(st)) out.push('ledger');
   if (st.ops?.offer) out.push('offer');
-  if (roleMeetingOpen(st) || songMeetingOpen(st) || groupVoteOpen(st) || conceptMeetingOpen(st)) out.push('meeting');
+  if (roleMeetingOpen(st) || songMeetingOpen(st) || conceptMeetingOpen(st)) out.push('meeting');
   return out;
 }
 

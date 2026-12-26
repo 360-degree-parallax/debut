@@ -1,7 +1,8 @@
 import { linkContact } from './link-contacts';
 import {useLayoutEffect,useRef,useState,useEffect} from 'preact/hooks';
 import type {GameState} from '../core/model';
-import {activeScript,callOptions,liveCall,ringing,roomName,type ChatCall} from '../core/chat';
+import {play} from './sfx';
+import {activeScript,callOptions,inRoomCall,liveCall,ringing,roomName,type ChatCall} from '../core/chat';
 import {callCards,CARD_TEXT,type CallCard} from '../core/call-cards';
 import {given} from '../core/talk';
 import {actFor,actOf} from '../core/week-blocks';
@@ -13,6 +14,7 @@ import {earlyAnswer,onPause,scriptId,question,workLine} from '../core/call-work'
 import {hasArt} from '../art';
 import {R,act} from '../game';
 import {MemberFace,cssUrl} from './Face';
+import {MemberScreen} from './member-art';
 import {useStillArt} from './Illust';
 import {FEEDBACK_CHANNEL,signalFeedbackHost} from '../feedback-rail';
 import './call.css';
@@ -166,7 +168,9 @@ function Intro({card,label,done,stage}:{card:Act;label:string;done:()=>void;stag
  </button>;
 }
 export function IncomingCall(props:Props){
- const s=props.s, c=ringing(s)??liveCall(s)??(s.chat?.call?.receipt?s.chat.call:null);
+ const s=props.s;
+ // 대화방 안에서 다시 건 통화는 통화 창을 띄우지 않음(DEC-350, Chat.tsx)
+ const c=inRoomCall(s)?null:ringing(s)??liveCall(s)??(s.chat?.call?.receipt?s.chat.call:null);
  return c?<Phone key={c.id} {...props} c={c}/>:null;
 }
 function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
@@ -219,6 +223,12 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
    const id=setInterval(()=>{if(!document.hidden)tick(n=>n+1)},1000);
    return ()=>clearInterval(id);
  },[c.status]);
+ // 받지 않으면 책상 위에서 몇 번 더 떤다(첫 벨은 sfx-watch가 냄)
+ useEffect(()=>{
+   if(!ring)return;
+   const ids=[2600,5200,7800,10400].map(ms=>setTimeout(()=>play('buzz'),ms));
+   return ()=>ids.forEach(clearTimeout);
+ },[ring]);
  // 「나중에 걸기」를 누르면 언제까지 걸 수 있는지 알리고 닫음
  useEffect(()=>{
    if(!late)return;
@@ -277,7 +287,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
     <div class="ph-stage" style={stage.style}>
      {ring&&[1,2,3].map(n=><i key={n} class="ph-ripple" style={{left:px-(116+n*13)*size+'px',top:py-(222+n*13)*size+'px',width:(232+n*26)*size+'px',height:(444+n*26)*size+'px',borderRadius:(40+n*13)*size+'px','--o':String(.7-n*.2)} as Record<string,string>}/>)}
      <div class="ph-device" ref={phone} style={{left:px-116+'px',top:py-222+'px',scale:String(size)}}><div class="ph-body"><div class="ph-face" style={photo}>
-      {!photo&&<div class="ph-dot"><MemberFace id={c.member} size={120}/></div>}
+      {!photo&&<div class="ph-dot"><MemberScreen.Provider value="story"><MemberFace id={c.member} size={120}/></MemberScreen.Provider></div>}
       {ring&&<>
         <time class="ph-clock">{time}</time>
         <strong class="ph-name">{short}</strong>
@@ -317,11 +327,11 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
           <span class="ph-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(bar(gain.skill.to))}><i style={{'--was':bar(gain.skill.from)+'%',width:bar(gain.skill.to)+'%'} as Record<string,string>}/></span>
           <b>{level<R.skillLevels.length?level+1+'단계':''}</b>
          </div>}
-        {work&&<p class="ph-sub">수첩에 기록 · {workLine(s,work)}</p>}
+        {work&&<p class="ph-sub">기록 · {workLine(s,work)}</p>}
        </div>
        {stuck&&<div class={'ph-card stuck '+(stuck.card?.kind??'basic')} style={narrow?place([190,stage.h-292,-9,196,272,8],0):place([222,216,-9,160,216,8],mid)}><Front card={stuck.card} label={stuck.label}/></div>}
        <div class="ph-bye">
-         {work&&onNote&&<button type="button" class="ph-soft" onClick={()=>close(true)}>TEAM에서 확인</button>}
+         {work&&onNote&&<button type="button" class="ph-soft" onClick={()=>close(true)}>할 일과 기록에서 확인</button>}
          <button type="button" class="ph-hang" data-phone="close" onClick={()=>close()}>{CARD_TEXT.ui.hang}</button>
        </div>
      </>}

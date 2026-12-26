@@ -1,3 +1,4 @@
+import { memberImg } from './member-art';
 import {greetingDay} from '../core/weekly-prologue';
 import { Still } from './StoryStill';
 import { lineupArt } from './StoryArt';
@@ -6,7 +7,6 @@ import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import type {Job,StudioState} from '../core/studio';
 import {issue} from '../core/studio';
-import {PersonalWeekend} from './PersonalWeekend';
 import {introRole,introCopy,introReady,materialLabel,placeJoint} from '../core/first-week08';
 import {portraitUrl} from './Face';
 import {hasArt} from '../art';
@@ -17,10 +17,10 @@ import {editIntro} from '../core/tutscene';
 import {timeOpen,officialLeft} from '../core/feed';
 import { bustArt } from './new-art';
 
-type Props={initialIndex?:number;initialHalf?:'am'|'pm';finishEdit?:()=>void;s:GameState;w:StudioState;joint:Job;put:(w:StudioState)=>void;start:()=>void};
+type Props={run:(f:(x:GameState)=>void)=>void;initialIndex?:number;initialHalf?:'am'|'pm';finishEdit?:()=>void;s:GameState;w:StudioState;joint:Job;put:(w:StudioState)=>void;start:()=>void};
 export function FirstGrid(p:Props){
  const {s,w,put,start}=p;
- if(shortIntro(s)||(s.day===1 && w.jobs.length))return <WeekGrid initialHalf={p.initialHalf} initialIndex={p.initialIndex} finishEdit={p.finishEdit} s={s} w={w} put={put} start={start} blocked={issue(s,w,R)??''}/>;
+ if(shortIntro(s)||(s.day===1 && w.jobs.length))return <WeekGrid run={p.run} initialHalf={p.initialHalf} initialIndex={p.initialIndex} finishEdit={p.finishEdit} s={s} w={w} put={put} start={start} blocked={issue(s,w,R)??''}/>;
  return <GuidedGrid {...p}/>;
 }
 function GuidedGrid({s,w,joint,put,start}:Props){
@@ -59,10 +59,6 @@ function GuidedGrid({s,w,joint,put,start}:Props){
 
 
 type SceneProps={s:GameState;run:(f:(x:GameState)=>void)=>void};
-export function Weekend08({s,run,openRoom}:SceneProps & {openRoom:(room:string)=>void}){
- return <section class="today pane pane-today is-scene"><PersonalWeekend openRoom={openRoom} key={s.day} s={s} run={run}/></section>;
-}
-
 export function Pulse08({s,run}:SceneProps){
  const w=s.firstWeek08!;
  const edit=(action:Parameters<typeof editIntro>[1])=>run(x=>editIntro(x,action));
@@ -103,7 +99,7 @@ export function Pulse08({s,run}:SceneProps){
     const pending=reviewing&&m.id==='T03';
     return <div key={m.id} class={pending?'pi-pending':''}>
       <div class="pi-photo">
-        {hasArt(path)?<img alt="" src={portraitUrl(path)}/>:<FaceCrop id={m.id} size={48}/>}
+        {hasArt(path)?<img alt="" {...memberImg(portraitUrl(path), 'face')}/>:<FaceCrop id={m.id} size={48}/>}
         {w.review&&<i aria-label={pending?'수정 요청':'확인 완료'}>{pending?'!':'✓'}</i>}
       </div>
       <b>{m.name}</b>

@@ -1,0 +1,119 @@
+/* 월말 평가(DEC-205 · 275): 설계 993×459(좁으면 720×406), .mev-frame이 통째로 확대 · 축소되므로 px은 설계 단위.
+   장소 그림 + 새 그림 멤버, 프리텐다드 500 · 600, 단추는 px-btn.css(밑줄), 게이지 · SD 얼굴은 픽셀. */
+.mev-root.modal, .mev-root { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #120c24; color: #fff; text-align: left; word-break: keep-all; }
+.mev-frame { outline: none; position: absolute; left: 0; top: 0; transform-origin: 0 0; font-family: var(--px-ui-font); font-weight: var(--px-w-text); letter-spacing: var(--px-track); }
+.mev-screen { position: absolute; inset: 0; overflow: hidden; }
+.mev-frame :is(h2, p, figure, figcaption) { margin: 0; }
+.mev-frame button { font-family: var(--px-ui-font); letter-spacing: var(--px-track); border: 0; cursor: pointer; }
+.mev-frame button:focus-visible { outline: 2px solid var(--fl-mint); outline-offset: 2px; }
+.mev-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 45%; }
+.mev-man { position: absolute; max-width: none; max-height: none; pointer-events: none; -webkit-mask-image: linear-gradient(#000 62%, transparent 98%); mask-image: linear-gradient(#000 62%, transparent 98%); }
+.mev-man.is-face { display: grid; place-items: center; width: var(--f); height: var(--f); translate: -50% 0; }
+.mev-frame .mev-title { position: absolute; z-index: 5; left: 0; right: 0; top: 14px; color: #fff; text-align: center; font-size: 23px; font-weight: var(--px-w-strong); text-shadow: var(--px-ui-shadow); }
+.mev-frame button.mev-btn { position: absolute; z-index: 9; right: 24px; min-width: 150px; min-height: 48px; padding: 0 20px; font-size: 18px; color: #fff; }
+.is-small button.mev-btn { min-height: 58px; }
+
+/* ① 첫날과 오늘: 사진 두 장 */
+.mev-compare { cursor: pointer; background: radial-gradient(120% 90% at 60% 10%, #5a2f86, #2a1650 55%, #160e2c); }
+.mev-frame .mev-compare .mev-title { left: 24px; right: auto; font-size: 17px; font-weight: var(--px-w-text); color: #d9ceee; }
+.mev-photo { position: absolute; padding: 10px 10px 0; background: #f4effc; color: #4a3290; box-shadow: 0 12px 30px #0009; font-size: 19px; font-weight: var(--px-w-strong); }
+.mev-photo.is-old { left: 3.5%; top: 25%; rotate: -4deg; }
+.mev-photo.is-new { right: 3.5%; top: 9%; rotate: 2deg; z-index: 2; }
+.mev-pic { position: relative; overflow: hidden; background-size: cover; background-position: 50% 45%; }
+.mev-photo.is-old .mev-pic { filter: grayscale(1) brightness(.92); animation: mev-sweep 1.6s ease-out both; }
+.mev-photo figcaption { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+.mev-photo b { font-weight: var(--px-w-strong); font-variant-numeric: tabular-nums; }
+.mev-frame .mev-compare button.mev-btn { bottom: 18px; }
+
+/* ② 누가 먼저: 조명 아래 네 사람. 가리키는 사람에게 빛이 옮겨 감 */
+.mev-order .mev-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#120c248c, #120c2466 40%, #120c24f2 86%); }
+.mev-cards { position: absolute; left: 12px; right: 12px; top: 0; bottom: 0; display: flex; }
+.mev-frame button.mev-card { position: relative; flex: 1 1 0; min-width: 0; padding: 0; background: none; color: #fff; text-align: center; }
+.mev-card::before { content: ""; position: absolute; inset: 46px 8% 90px; background: linear-gradient(#ffdca055, #ffdca000); clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity .15s; }
+.mev-card .mev-man { filter: brightness(.82); transition: filter .15s; }
+.mev-cards:has(.mev-card:is(:hover, :focus-visible, :active)) .mev-man { filter: brightness(.38) saturate(.6); }
+.mev-cards .mev-card:is(:hover, :focus-visible, :active) .mev-man { filter: none; }
+.mev-card:is(:hover, :focus-visible, :active)::before { opacity: 1; }
+.mev-card > span { position: absolute; z-index: 2; left: 6px; right: 6px; bottom: 20px; text-shadow: var(--px-ui-shadow); }
+.mev-card:active > span { background: var(--px-btn-press); }
+.mev-card b { display: block; font-size: 23px; font-weight: var(--px-w-strong); }
+.mev-card:is(:hover, :focus-visible) b { color: #ffe3a3; }
+.mev-card small { display: block; margin-top: 3px; font-size: 17px; line-height: 1.4; color: #d9ceee; }
+.mev-card small em { margin-left: 4px; font-style: normal; font-weight: var(--px-w-strong); color: var(--fl-mint); font-variant-numeric: tabular-nums; }
+
+/* ③ 한 명씩 */
+.mev-grow { cursor: pointer; }
+.mev-grow .mev-bg { filter: brightness(.5); }
+.mev-spot { position: absolute; left: 6%; top: 0; width: 36%; bottom: 60px; background: linear-gradient(#ffdca060, #ffdca000); clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%); }
+.mev-fade { position: absolute; inset: 0; background: linear-gradient(90deg, #150e2a00 40%, #150e2acc 62%), linear-gradient(#150e2a00 68%, #150e2af2 90%); }
+.mev-turns { position: absolute; z-index: 6; left: 22px; top: 18px; display: flex; gap: 8px; }
+.mev-turns > span { position: relative; }
+.mev-turns > span:not(.is-on):not(.is-done) .px-face { opacity: .45; }
+.mev-boost { position: absolute; z-index: 2; left: 0; top: calc(100% + 6px); white-space: nowrap; padding: 3px 8px; background: #170f2ef2; color: var(--fl-mint); font-style: normal; font-size: 15px; font-weight: var(--px-w-strong); animation: mev-pop .45s cubic-bezier(.2,1.6,.4,1) both; }
+.mev-stats { position: absolute; z-index: 5; right: 24px; top: 40px; width: 43%; }
+.mev-stats h2 { display: inline; color: #fff; font-size: 28px; font-weight: var(--px-w-strong); }
+.mev-frame .mev-since { display: inline; margin-left: 10px; font-size: 15px; color: #d9ceee; }
+.mev-skill { margin: 16px 0 0; padding: 0; border: 0; font-size: 18px; }
+.mev-skill p { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.mev-skill em { font-style: normal; font-size: 22px; font-weight: var(--px-w-strong); font-variant-numeric: tabular-nums; }
+.mev-skill em small { display: inline-block; min-width: 68px; margin-left: 6px; text-align: right; font-size: 16px; color: var(--fl-mint); }
+.mev-skill em small.is-down { color: #ffb3b3; }
+.mev-cells { display: block; width: 100%; height: 10px; }
+.mev-frame .mev-grow button.mev-btn { bottom: 70px; min-width: 120px; font-size: 16px; }
+.mev-team { position: absolute; z-index: 6; left: 24px; right: 24px; bottom: 14px; display: flex; align-items: center; gap: 12px; font-size: 16px; text-shadow: var(--px-ui-shadow); }
+.mev-team b { min-width: 68px; font-size: 24px; font-weight: var(--px-w-strong); font-variant-numeric: tabular-nums; }
+.mev-gauge { position: relative; flex: 1; height: 12px; }
+.mev-gauge .mev-cells { height: 12px; }
+.mev-gauge u { position: absolute; top: -5px; bottom: -5px; width: 1.5px; background: #fff; text-decoration: none; }
+.mev-gauge s { position: absolute; bottom: 19px; transform: translateX(-50%); white-space: nowrap; font-size: 14px; color: #e6dcf6; text-decoration: none; }
+
+/* ④ 결과(07-ideation/eval-result): 왼쪽에 큰 글자 · 숫자 · 한마디 · 단추, 오른쪽에 한 사람. --dy = 높은 화면의 내림, --box = 그림 왼쪽 끝 */
+.mev-result { background: #0d0819; text-shadow: var(--px-ui-shadow); }
+.mev-art { position: absolute; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.mev-art > img:not(.mev-man) { position: absolute; max-width: none; max-height: none; pointer-events: none; }
+.is-four .mev-art > img { -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent); }
+.mev-veil, .mev-shade { position: absolute; inset: 0; pointer-events: none; }
+/* 숫자가 멈추기 전에는 그림이 거의 안 보임(그림 색은 바꾸지 않고 판만 덮음) */
+.mev-veil { background: #0d0819; opacity: .95; transition: opacity .2s; }
+:is(.is-reveal, .is-done) .mev-veil { opacity: 0; }
+.is-fail:is(.is-reveal, .is-done) .mev-veil { opacity: .2; }
+.mev-shade { background: linear-gradient(90deg, #0d0819 calc(var(--box) + 16px), #0d0819b8 calc(var(--box) + 92px), #0d081900 calc(var(--box) + 244px)); }
+.is-four .mev-shade { background: linear-gradient(90deg, #0d0819 calc(var(--box) + 2px), #0d0819b8 calc(var(--box) + 48px), #0d081900 calc(var(--box) + 110px)); }
+.mev-count { position: absolute; left: 34px; top: calc(64px + var(--dy)); display: grid; justify-items: start; }
+.mev-count :is(span, small) { margin-left: 6px; font-size: 17px; }
+.mev-count b { margin: 12px 0; font-size: 104px; line-height: 1; font-weight: 700; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.mev-frame .mev-word { position: absolute; left: 36px; top: calc(72px + var(--dy)); white-space: nowrap; color: var(--fl-mint); font-size: 84px; line-height: 1; font-weight: 700; letter-spacing: -.06em; }
+.mev-frame .is-fail .mev-word { top: calc(54px + var(--dy)); color: #ffb3b3; }
+.mev-frame .mev-score { position: absolute; left: 40px; top: calc(172px + var(--dy)); padding: 0; background: none; color: #fff; font-size: 17px; line-height: 24px; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mev-frame button.mev-score { min-height: 48px; margin-top: -12px; }
+.mev-frame.is-small button.mev-score { min-height: 58px; margin-top: -17px; }
+.mev-score em { font-style: normal; color: var(--fl-mint); }
+.is-fail .mev-score em { color: #ffb3b3; }
+.mev-frame .is-fail .mev-score { top: calc(152px + var(--dy)); }
+.mev-say { position: absolute; left: 40px; top: calc(210px + var(--dy)); width: 292px; font-size: 18px; line-height: 1.45; }
+.is-fail .mev-say { top: calc(186px + var(--dy)); font-size: 17px; }
+.mev-say span { display: inline-block; margin-right: .25em; }
+.mev-name { display: flex; gap: 8px; align-items: baseline; margin-bottom: 2px !important; font-size: 15px; }
+.mev-name b { font-weight: var(--px-w-strong); color: color-mix(in srgb, var(--c, #ffc4f0) 55%, #fff); }
+.mev-name small, .mev-grown { font-size: 15px; color: #d5c9ea; }
+.mev-frame .mev-result button.mev-btn { left: 36px; right: auto; top: calc(306px + var(--dy)); width: 200px; min-height: 52px; font-size: 19px; }
+.mev-frame.is-small .mev-result button.mev-btn { min-height: 58px; }
+.mev-frame .is-fail button.mev-btn { top: calc(292px + var(--dy)); }
+.mev-frame .mev-drill { position: absolute; left: 40px; top: calc(350px + var(--dy)); white-space: nowrap; font-size: 14px; color: #d5c9ea; }
+.mev-frame.is-small .mev-drill { top: calc(354px + var(--dy)); }
+.mev-frame .mev-later { position: absolute; z-index: 7; right: 14px; top: 8px; padding: 4px 10px; background: #170f2ee6; font-size: 14px; }
+.mev-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.is-small :is(.mev-name, .mev-name small, .mev-grown, .mev-drill, .mev-later) { font-size: 16px; }
+.mev-frame.is-small .mev-drill { font-size: 16px; }
+.is-small .mev-stats { right: 18px; top: 24px; width: 45%; }
+.is-small .mev-skill { margin-top: 12px; }
+.is-small :is(.mev-card small, .mev-gauge s) { font-size: 16px; }
+.mev-frame.is-small .mev-since { font-size: 16px; }
+.is-small .mev-photo.is-old { top: 28%; }
+.is-small .mev-photo.is-new { top: 12%; }
+
+@keyframes mev-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes mev-sweep { from { filter: grayscale(0) brightness(1.1); } to { filter: grayscale(1) brightness(.92); } }
+@media (prefers-reduced-motion: reduce) {
+  .mev-frame *, .mev-frame *::before, .mev-frame *::after { animation: none !important; transition: none !important; }
+}

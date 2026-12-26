@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { RULES, TEST_FIXTURE } from '../src/core/config';
 import { closeEval, finishPrologue, newOpeningGame, openEval, openingNight } from '../src/core/opening';
-import { coreAverage, lineup, monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart, teamSoFar, turnOrder } from '../src/core/month-eval';
+import { coreAverage, lineup, monthEvalCut, monthEvalFirst, monthEvalGo, monthEvalNext, monthEvalPhoto, monthEvalSkip, monthEvalStart, teamSoFar, turnOrder } from '../src/core/month-eval';
 import { deserialize, serialize } from '../src/core/save';
 import { MORNING, ceoLineKind } from '../src/core/morning';
 import type { GameState } from '../src/core/model';
@@ -93,37 +93,62 @@ describe('진행', () => {
     expect(turnOrder(e.month!)).toEqual(['T03', 'T01', 'T02', 'T20']);
   });
 
-  it('의욕은 고를 때 한 번만 · 평가 값은 그대로 · 새로고침 뒤에도 같은 단계', () => {
-    const st = game();
+  // DEC-343 첫 평가는 시작 전까지 순서를 바꿀 수 있고, 의욕은 시작할 때 한 번. 둘째 평가와 옛 저장(staged 없음)은 고르는 순간 시작.
+  it('첫 평가: 순서는 몇 번이든 바꾸고 의욕은 시작할 때 한 번만 · 평가 값은 그대로 · 새로고침 뒤에도 같은 단계', () => {
+    let st = game();
     const e = judge(st, 0, 50);
-    const m = st.members.find((x) => x.id === 'T20')!;
-    const before = m.state.motivation, avg = e.avg, pass = e.pass;
+    const mot = () => st.members.map((x) => x.state.motivation), before = mot();
+    const { avg, pass } = e;
     expect(monthEvalFirst(st, 'T20', R)).toBe(false); // 첫 화면에서는 못 고름
     expect(monthEvalStart(st)).toBe(true);
     expect(monthEvalStart(st)).toBe(false);
+    expect(monthEvalGo(st, R)).toBe(false); // 순서를 고르기 전에는 시작 못 함
     expect(monthEvalFirst(st, 'T99', R)).toBe(false);
-    expect(monthEvalFirst(st, 'T20', R)).toBe(true);
-    expect(monthEvalFirst(st, 'T20', R)).toBe(false);
-    expect(m.state.motivation).toBe(before + R.opening.evalFirst.motivation);
+    for (const id of ['T20', 'T01', 'T20']) expect(monthEvalFirst(st, id, R)).toBe(true);
+    st = deserialize(serialize(st));
+    expect([openEval(st)!.month!.stage, openEval(st)!.month!.first, mot()]).toEqual(['order', 'T20', before]);
+    expect(monthEvalGo(st, R)).toBe(true);
+    expect(monthEvalGo(st, R)).toBe(false); // 연타
     expect(monthEvalNext(st, 0)).toBe(true);
-    expect(monthEvalNext(st, 0)).toBe(false); // 연타
-    const back = deserialize(serialize(st));
-    expect(openEval(back)!.month).toMatchObject({ stage: 'grow', at: 1, first: 'T20', boost: 4 });
-    expect(monthEvalFirst(back, 'T01', R)).toBe(false);
-    expect(back.members.find((x) => x.id === 'T20')!.state.motivation).toBe(before + 4);
-    for (const at of [1, 2, 3]) expect(monthEvalNext(back, at)).toBe(true);
-    expect(openEval(back)).toMatchObject({ avg, pass, month: { stage: 'result' } });
+    expect(monthEvalNext(st, 0)).toBe(false);
+    st = deserialize(serialize(st));
+    expect(openEval(st)!.month).toMatchObject({ stage: 'grow', at: 1, first: 'T20', boost: 4, cut: { key: 'default' } });
+    expect([monthEvalFirst(st, 'T01', R), monthEvalPhoto(st, null), monthEvalGo(st, R)]).toEqual([false, false, false]);
+    expect(mot()).toEqual(before.map((v, i) => v + (st.members[i]!.id === 'T20' ? R.opening.evalFirst.motivation : 0)));
+    for (const at of [1, 2, 3]) expect(monthEvalNext(st, at)).toBe(true);
+    expect(openEval(st)!.month!.stage).toBe('cut');
+    expect([monthEvalCut(st), monthEvalCut(st)]).toEqual([true, false]);
+    expect(openEval(st)).toMatchObject({ avg, pass, month: { stage: 'result' } });
   });
 
-  it('의욕이 가득이면 오른 만큼만 · 결과만 보기', () => {
+  it.each(['둘째 평가', '평가를 보던 옛 저장'])('%s: 고르는 순간 시작하고 의욕도 그때 한 번 · 마지막 장면 없음', (which) => {
     const st = game();
     judge(st, 0, 50);
-    st.members[0]!.state.motivation = 99;
+    if (which === '둘째 평가') { closeEval(st); judge(st, 1, 60); } else delete openEval(st)!.month!.staged;
+    const m = st.members.find((x) => x.id === 'T20')!, before = m.state.motivation;
+    expect(openEval(st)!.month!.staged).toBeUndefined();
     monthEvalStart(st);
-    monthEvalFirst(st, st.members[0]!.id, R);
-    expect(openEval(st)!.month!.boost).toBe(1);
-    expect(monthEvalSkip(st)).toBe(true);
-    expect(monthEvalSkip(st)).toBe(false);
+    expect([monthEvalGo(st, R), monthEvalPhoto(st, null)]).toEqual([false, false]);
+    expect([monthEvalFirst(st, 'T20', R), monthEvalFirst(st, 'T01', R)]).toEqual([true, false]);
+    expect(m.state.motivation).toBe(before + R.opening.evalFirst.motivation);
+    for (const at of [0, 1, 2, 3]) expect(monthEvalNext(st, at)).toBe(true);
+    expect(openEval(st)!.month!.stage).toBe('result');
+  });
+
+  it('의욕이 가득이면 오른 만큼만 · 결과만 보기(성장 · 마지막 장면 어디서든)', () => {
+    for (const at of [0, 4]) {
+      const st = game();
+      judge(st, 0, 50);
+      st.members[0]!.state.motivation = 99;
+      monthEvalStart(st);
+      monthEvalFirst(st, st.members[0]!.id, R);
+      monthEvalGo(st, R);
+      expect(openEval(st)!.month!.boost).toBe(1);
+      for (let i = 0; i < at; i++) monthEvalNext(st, i);
+      expect(monthEvalSkip(st)).toBe(true);
+      expect(monthEvalSkip(st)).toBe(false);
+      expect(openEval(st)!.month!.cut!.key).toBe('default');
+    }
   });
 
   it('팀 점수는 차례로 쌓이고 마지막에 판정 평균과 같음', () => {
@@ -147,5 +172,15 @@ describe('진행', () => {
   it('글: 카드 한마디 자리는 비어 있고(집필 전) 멤버 넷 × 두 번', () => {
     for (const id of ['T01', 'T02', 'T03', 'T20']) expect(MORNING.eval.turn[id]).toEqual(['', '']);
     expect(ceoLineKind({ pass: false, avg: 40.9, target: 41 })).toBe('close');
+  });
+});
+
+describe('월말 평가 화면 그림(DEC-275)', () => {
+  it('옛 화풍 단체 원화를 쓰지 않고, 있는 장소 그림 + 새 반신만 씀', async () => {
+    const spec = 'node:fs'; // tsconfig에 node 형식이 없어 이름을 변수로
+    const { existsSync, readFileSync } = await import(/* @vite-ignore */ spec);
+    const src: string = readFileSync('src/ui/MonthEval.tsx', 'utf8');
+    expect(src).not.toMatch(/storyPath\(|monthly-(great|close|retry|clear)|vn-1221|link-live/);
+    for (const f of ['monthly-stage', 'practice-room', 'practice-small-night']) expect(existsSync(`public/scene/portrait/${f}.webp`), f).toBe(true);
   });
 });

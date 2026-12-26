@@ -10,6 +10,7 @@ import {Face,UI,given,say} from './week-lights';
 import {signed} from './week-delta';
 import DUO from '../../data/duo-practice.json';
 import './week-duo.css';
+import {openPair,pairDoorOpen} from './pair-door';
 
 export const duoFullMark=(day:number)=>'duo-full:'+day;
 /** 오늘 호흡이 가득 찬 짝 가운데 아직 안 본 것 */
@@ -37,6 +38,8 @@ export function DuoFull({s,pair,label,done}:{s:GameState;pair:string[];label:str
         <s>{signed(Math.round(r.by/R.duoPractice.burstMult))}</s><strong>{signed(r.by)}</strong></li>)}</ul>
       {video&&<div class="duo-full-new" style={{'--art':art('activity-cards/'+card+'.webp')}}><p><small>{UI.full.new}</small>{UI.full.duet}</p></div>}
       <button class="duo-full-ok" onClick={e=>{e.stopPropagation();done()}}>{UI.full.ok}</button>
+      {/* DEC-369: 짝의 관계가 깊어지는 순간 끝에만. 장면을 끝낸 뒤 옮겨 감 */}
+      {pairDoorOpen(s,a,b)&&<button type="button" class="duo-full-see px-btn" data-pair-door={key} onClick={e=>{e.stopPropagation();done();openPair(key)}}>{UI.full.see}</button>}
     </div>
   </div>;
 }

@@ -1,17 +1,22 @@
 // 탈퇴 대화 · 기사 대응 안내 · 명절 운동대회 · 복면 노래 예능 장면(DEC-093).
 // 엔진(core/exit.ts · press.ts · annual.ts)이 만든 글과 공개 값(돈)만 그린다. 라포 · 가드 · 기질 · 보컬 숫자 · 사실 여부는 쓰지 않음.
 import { vnClock } from './vn-logic';
-import { useState } from 'preact/hooks';
-import { annualView, type AnnualScene } from '../core/annual';
-import { exitView } from '../core/exit';
+import type { AnnualScene } from '../core/annual';
 import { pendingLife } from '../core/life-night';
 import { Money } from './num';
 import type { GameState, Incident } from '../core/model';
 import { pressHint } from '../core/press';
 import { act, R } from '../game';
 import './life.css';
+import { SportsLive, SportsPick } from './big/Sports';
+import { MaskedScene } from './big/Masked';
+import { ExitScreen } from './big/Exit';
 import { VnStage } from './VnStage';
+import { hasArt } from '../art';
+import { storyPath } from './StoryArt';
 import { bondView } from '../core/bond-scenes';
+import { seenView } from '../core/seen';
+import { PRACTICE_BG } from './new-art';
 import type { VnLine } from './vn-logic';
 
 type Run = (f: (s: GameState) => unknown) => void;
@@ -20,9 +25,12 @@ type Run = (f: (s: GameState) => unknown) => void;
 export function LifeOverlay({ s, run }: { s: GameState; run: Run }) {
   const p = pendingLife(s);
   if (!p) return null;
-  if (p.kind === 'exit') return <ExitScene s={s} run={run} />;
+  if (p.kind === 'exit') return <ExitScreen key={`${s.life!.exit!.member}:${s.life!.exit!.day}`} s={s} run={run} />;
   if (p.kind === 'bond') return <BondScene key={`${p.id}:${p.step ?? ''}:${p.day}`} s={s} run={run} />;
-  return <Annual key={sceneKey(p)} s={s} sc={p} run={run} />;
+  if (p.kind === 'seen') return <SeenScene key={`${p.member}:${p.step}:${p.day}`} s={s} run={run} />;
+  if (p.kind === 'sportsInvite') return <SportsPick key={sceneKey(p)} s={s} sc={p} run={run} />;
+  if (p.kind === 'sportsResult') return <SportsLive key={sceneKey(p)} s={s} sc={p} run={run} />;
+  return <MaskedScene key={sceneKey(p)} s={s} sc={p} run={run} />;
 }
 
 /** 탈퇴 대화 줄: 「…」 또는 「이름: 「…」」로 시작하면 그 멤버의 말, 그 밖(「{이름}은 고개를 저었다」 같은 서술)은 이름표 없이 서술로. */
@@ -53,7 +61,7 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
   });
   const name = BOND_NAMES[v.member] ?? '';
   return (
-    <VnStage state={s}
+    <VnStage enter state={s}
       label={v.title}
       modal="wide"
       art={`bond/${v.id}`}
@@ -61,7 +69,8 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
       clock={vnClock(s)}
       cast={[{ id: v.member, kind: 'member' }]}
       lines={lines}
-      banner={<><p class="life-kicker">{name} · {v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
+      // 「이름 · 관계」는 이름 판과 겹치는 말이라 띄우지 않음(DEC-262). 주제가 있는 알림 줄은 그대로
+      banner={v.kicker === '관계' ? undefined : <><p class="life-kicker">{name} · {v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
       choices={(
         <div class="life-bond">
           {v.done
@@ -77,92 +86,25 @@ function BondScene({ s, run }: { s: GameState; run: Run }) {
   );
 }
 
-function ExitScene({ s, run }: { s: GameState; run: Run }) {
-  const v = exitView(s, R);
+const SEEN_BG = { practice: PRACTICE_BG, studio: 'scene/portrait/recording-booth.webp', field: 'scene/portrait/backstage.webp' } as const;
+/** 오늘 직접 본 장면(DEC-341, core/seen.ts): 매니저가 간 방에서 있었던 일. 수치는 바뀌지 않아 보여 줄 값도 없음 */
+function SeenScene({ s, run }: { s: GameState; run: Run }) {
+  const v = seenView(s);
   if (!v) return null;
-  const member = s.life?.exit?.member ?? '';
-  // 멤버가 말함: 첫 마디 · 이유 · 대화 뒤 이어지는 글. 고르기 · 돈 · 확인은 끝에서 선택지로
-  const lines = exitLines([v.open, ...v.reasons, ...v.lines], member, v.name);
   return (
-    <VnStage state={s}
+    <VnStage enter state={s}
       label={v.title}
       modal="wide"
-      art={exitArt(v.step, s.minute)}
+      bg={SEEN_BG[v.place]}
       chapter={v.title}
       clock={vnClock(s)}
-      cast={member ? [{ id: member, kind: 'member' }] : []}
-      lines={lines}
-      banner={<><p class="life-kicker">{v.name} · 따로 보자는 연락</p><h2 class="life-title">{v.title}</h2></>}
+      cast={[...new Set([v.member, v.with])].map((id) => ({ id, kind: 'member' as const }))}
+      lines={v.lines.map(({ who, text, cut }): VnLine => ({ ...(who === '' ? { who, text } : { who, name: who === 'manager' ? '나' : BOND_NAMES[who] ?? who, text }), ...(hasArt(storyPath('seen/' + cut)) ? { storyCut: 'seen/' + cut } : {}) }))}
       choices={(
-        <div class="life-exit">
-          {v.step === 'talk' && (
-            <div class="opts life-opts">
-              {v.talk.map((o) => <button key={o.id} class="opt" onClick={() => run((x) => act.life.talk(x, o.id))}><span>{o.label}</span></button>)}
-            </div>
-          )}
-          {v.step === 'money' && (
-            <>
-              {v.intro && <p class="hint life-hint">{v.intro}</p>}
-              <div class="opts life-opts">
-                {v.money.map((o) => (
-                  <button key={o.id} class="opt" disabled={!!o.block} onClick={() => run((x) => act.life.money(x, o.id))}>
-                    <span>{o.label}</span>
-                    {o.cost !== null && <span class="pct">매달 <Money v={o.cost} /></span>}
-                    {o.block && <span class="lock">{o.block}</span>}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          {v.step === 'done' && <button class="primary wide life-ok" onClick={() => run((x) => act.life.closeExit(x))}>확인</button>}
-        </div>
-      )}
-    />
-  );
-}
-
-function Annual({ s, sc, run }: { s: GameState; sc: AnnualScene; run: Run }) {
-  const v = annualView(s, sc, R);
-  const [pick, setPick] = useState<string[]>([]);
-  const [err, setErr] = useState<string | null>(null);
-  const toggle = (id: string) => setPick((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-(v.pick?.max ?? 1))));
-  const answer = (id: string) => run((x) => {
-    let e: string | null = null;
-    if (sc.kind === 'sportsInvite') e = act.life.sports(x, sc.e.key, id === 'go' ? pick : []);
-    else if (sc.kind === 'maskedOffer') e = act.life.masked(x, sc.s.id, id === 'go' ? pick : []);
-    else if (sc.kind === 'maskedLeak') act.life.leak(x, sc.s.id, id as 'hush' | 'ignore' | 'tease');
-    else act.life.seen(x, sc);
-    setErr(e);
-  });
-  return (
-    <VnStage state={s}
-      label={v.title}
-      modal="wide"
-      art={`annual/${sc.kind}`}
-      chapter={v.title}
-      clock={vnClock(s)}
-      lines={v.lines.map((text) => ({ who: '', name: '', text }))}
-      banner={<><p class="life-kicker">{v.kicker}</p><h2 class="life-title">{v.title}</h2></>}
-      choices={(
-        <div class={`life-annual k-${sc.kind}`}>
-          {v.hint && <p class="hint life-hint">{v.hint}</p>}
-          {v.pick && (
-            <div class="life-pick" role="group" aria-label={`멤버 고르기(최대 ${v.pick.max}명)`}>
-              {v.pick.members.map((m) => (
-                <button key={m.id} class={`life-chip ${pick.includes(m.id) ? 'on' : ''}`} aria-pressed={pick.includes(m.id)} onClick={() => toggle(m.id)}>
-                  <b>{m.name}</b>{m.note && <small>{m.note}</small>}
-                </button>
-              ))}
-            </div>
-          )}
-          {err && <p class="err">{err === '인원' ? '너무 많이 골랐다.' : '지금은 고를 수 없다.'}</p>}
-          <div class="life-acts">
-            {v.choices.map((c, i) => (
-              <button key={c.id} class={i === 0 ? 'primary' : ''} disabled={c.id === 'go' && !pick.length} onClick={() => answer(c.id)}>
-                {c.label}
-              </button>
-            ))}
-          </div>
+        <div class="life-bond" data-seen={v.member}>
+          {v.done
+            ? <button class="primary wide life-ok" onClick={() => run((x) => act.life.seenClose(x))}>확인</button>
+            : <div class="opts life-opts">{v.choices.map((c) => <button key={c.id} class="opt" onClick={() => run((x) => act.life.seenPick(x, c.id))}><span>{c.label}</span></button>)}</div>}
         </div>
       )}
     />

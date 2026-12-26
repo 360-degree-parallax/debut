@@ -26,7 +26,7 @@ export function ReactIcon({ kind }: { kind: 'like' | 'comment' }) {
   return (
     <svg class="pr-i" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
       {kind === 'like'
-        ? <path d="M5 7.5V14H2.5V7.5H5ZM5 7.5L8 2.5C9.3 2.5 10 3.4 10 4.5V6.5H13.2C13.9 6.5 14.4 7.1 14.2 7.8L13.1 12.6C12.9 13.4 12.3 14 11.5 14H5" />
+        ? <path fill="currentColor" d="M8 13.4L2.6 8.1C1.2 6.7 1.3 4.5 2.7 3.4C4.1 2.3 6.3 2.6 8 4.7C9.7 2.6 11.9 2.3 13.3 3.4C14.7 4.5 14.8 6.7 13.4 8.1L8 13.4Z" />
         : <path d="M2.5 3.5H13.5V10.5H8L5 13.5V10.5H2.5V3.5Z" />}
     </svg>
   );

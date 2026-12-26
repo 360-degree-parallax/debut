@@ -165,11 +165,14 @@ offer_acts=wb['offers']['value']['acts']
 blocks={}
 acts=(game/core('week-blocks')).read_text().split('export const ACTS')[1].split('\n];')[0]
 acts=acts.replace('name:MW_TEXT.card.name', "name:'"+read('member-work')['card']['name']+"'")
-for act,name,body in (re.match(r"(\w+)',cat:\d,name:'([^']+)',art:'[^']+',(.*)",x,re.S).groups() for x in re.split(r"\n\s*\{id:'",acts)[1:]):
+for act,name,body in (re.match(r"(\w+)',cat:\d,(?:care:\d,)?name:'([^']+)',art:'[^']+',(.*)",x,re.S).groups() for x in re.split(r"\n\s*\{id:'",acts)[1:]):
     show=re.search(r"show:(.*?),(?:lock|\n|build)",body)
     if not show:continue
     show=show.group(1).strip()
-    if m:=re.fullmatch(r"fromDay\('(\w+)'\)",show):when=day(wb['fromDay']['value'][m.group(1)])+'부터'
+    care=re.fullmatch(r"careShow\('(\w+)'\)",show)
+    if care and act=='mediate':when='중재 제안이 들어왔을 때'
+    elif care:when='일정이 열린 뒤'
+    elif m:=re.fullmatch(r"fromDay\('(\w+)'\)",show):when=day(wb['fromDay']['value'][m.group(1)])+'부터'
     elif show=='workCardShown':when='공백기 · 작업 중인 곡이 있을 때'
     elif show=='()=>false':when='목록에서 숨김'
     elif show=='s=>videoPairs(s).length>0':when='둘이 호흡이 처음 가득 찬 뒤'
@@ -179,6 +182,7 @@ for act,name,body in (re.match(r"(\w+)',cat:\d,name:'([^']+)',art:'[^']+',(.*)",
     jobs=[(a or c,b or d) for a,b,c,d in jobs]
     if act=='studio' and show=='workCardShown':
         jobs=[('prod_session',a['id']) for a in next(t for t in read('tasks')['tasks'] if t['id']=='prod_session')['approaches']]
+    if care:jobs=[re.search(r"\n  "+care.group(1)+r":\{task:'(\w+)',approach:'(\w+)'",(game/core('care')).read_text()).groups()]
     if act in offer_acts:jobs=[(offer_acts[act],'')]
     for task,approach in jobs:
         text='주간 블록 '+name+(f'({approach})' if approach else '')+' · '+when+(' · 들어온 제안으로 열림' if act in offer_acts else '')
@@ -260,6 +264,19 @@ for k,v in read('fandom-promise').items():
         paths=['연속 이행','재이행 또는 회복 행동','경계'],refs=['PROMISE/'+k,'REPAIR/'+k])
 for i,x in enumerate(read('feed')['buzz']):
     add('PULSE 반응','BUZZ/'+str(i+1),x['title'],data('feed'),core('feed'),x['on']+' · '+x['tag'],unit='양식',signal=x['on'])
+# 첫 팀 8주 PULSE. 원고의 발행 창과 선행 공개 자료를 그대로 읽는다.
+early=(game/core('early-pulse')).read_text(encoding='utf8')
+early_rows=re.findall(r"\{key:'([^']+)',day:(\d+),source:'([^']+)',topic:'[^']+',(?:tag|author):'[^']+',\s*text:'([^']+)'",early)
+assert len(early_rows)==early.count("{key:'"), 'early-pulse 원고의 필드 순서를 확인하세요'
+sources={'lineup':'명단 기사','intro':'첫 인사 공개','profile':'프로필 4장 공개','film':'단체 연습 영상 공개',
+         'held':'첫 인사 보관 중','nova':'NHF 데뷔 기사','rain':'출연분 정리','vote':'예전 문자 투표',
+         'school':'학교 축제 영상','birthday':'생일 글','call':'모닝콜 계정 공지'}
+for key,d,source,title in early_rows:
+    a=int(d)
+    add('PULSE 대화','EARLY/'+key,title.split(r'\n')[0],core('early-pulse'),core('feed'),sources[source]+' · 한 번',
+        span(a,a+2) if a else '첫 주 명단 공개 시',day=[a,a+2 if a else 6],unit='양식')
+add('LINK 개인','EARLY/saved-intro','어제 읽어 준 인사말',core('story-channels'),core('story-channels'),
+    '첫 인사를 보관한 상태 · 승재와 준희 재적',day(33),['T01','T20'],day=[33,33])
 for k,lines in read('pulse-stories')['threads'].items():
     add('PULSE 대화','PULSE/'+k,lines[0][1],data('pulse-stories'),core('pulseStories'),f'스레드 {k} · {len(lines)}개 발화',unit='양식')
 for k,v in read('first-takes').items():

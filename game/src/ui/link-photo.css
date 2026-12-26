@@ -26,3 +26,6 @@ dialog.link-view::backdrop {background:#09090b}
   background:#09090bbb;padding:4px 10px;border-radius:12px;font-size:13px;white-space:nowrap;pointer-events:none;
 }
 .link-view small:empty {display:none}
+.bub .link-thumb.wide {width:min(34vw,41dvh * 1.5);aspect-ratio:3/2}
+.link-thumb.wide img {height:100%;object-fit:cover}
+.wrap.app .lkx .bub button.lk-shot-saved,.lkx .bub .lk-shot-saved {display:block;width:auto;height:auto;min-height:44px;margin:0;padding:0 2px;border:0;border-radius:0;background:none;box-shadow:none;color:#d9c6ff;font:500 14px/44px var(--px-ui-font);text-align:left}

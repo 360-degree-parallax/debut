@@ -5,6 +5,7 @@ import type {GameState} from '../../core/model';
 import { Snapshot } from './PostMedia';
 import { portraitUrl } from '../Face';
 import {personalPath} from './PersonalPulse';
+import { articleShown } from '../../core/road';
 
 const art=import.meta.glob<string>('../../../../04-scenario/pulse-art/*.svg',{eager:true,import:'default',query:'?url'});
 export function fanArt(id:string,part:'icon'|'cover') {
@@ -27,10 +28,12 @@ export function scraps(s:GameState) {
 }
 const stills:Record<string,string>={'m:T01':'S45','m:T02':'T04','m:T03':'D01','m:T20':'J31'};
 export function OfficialPhoto({ids,label,material}:{ids:string[];label:string;material:string}){
+  // 합동 영상 공개본(F0): 실제 영상 화면은 없어 네 명 사진을 쓰고, 어느 거리인지만 귀퉁이에 적음
+  if(material.startsWith('film:'))return <span class="ot-film"><OfficialPhoto ids={ids} label={label} material="group"/><small>▷ {label.split('· ').at(-1)}</small></span>;
   if(material==='group'&&ids.length===4&&['T01','T02','T03','T20'].every(id=>ids.includes(id))) {
-    return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath('S47',0))} alt={label}/>;
+    return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath('S22',0))} alt={label}/>;
   }
-  if(material.startsWith('article:'))return <img class="pu-snapshot ot-photo" src={portraitUrl(material.slice(8))} alt={label}/>;
+  if(material.startsWith('article:'))return <img class="pu-snapshot ot-photo" src={portraitUrl(articleShown(material.slice(8)))} alt={label}/>;
   const photo=stills[material];
   if(photo&&ids.length===1&&material==='m:'+ids[0]&&!label.includes(' — ')){
     return <img class="pu-snapshot ot-photo" src={portraitUrl(personalPath(photo,0))} alt={label}/>;

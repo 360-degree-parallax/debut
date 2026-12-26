@@ -1,4 +1,8 @@
+import {GoalMonday,runTheme} from './GoalMonday';
+import {eveNote} from '../core/evening';
+import {prepareThemes,themesOpen} from '../core/week-theme';
 import {Sheet,Button} from './kit';
+import { acceptUrgent } from '../core/urgent-link';
 import {cameraChoices,cameraLog} from '../core/day3-practice';
 import {cameraSlot} from '../core/studio';
 import {firstTeam} from './StoryArt';
@@ -16,9 +20,13 @@ import {preflight} from '../core/preflight';
 import {Preflight,skipNormal} from './Preflight';
 import {timetable} from '../core/week-grid';
 import {autoReason,needsChoice} from '../core/week-auto';
-import {WeekendInvite,WeekendInviteSheet} from './PersonalWeekend';
+import {requestLinkRoom} from './shell-nav';
+import {INVITE_ROOM} from './InviteTalk';
 import {runWeek} from './week-run';
 import {MondayWeek} from './DayFlow';
+import {MorningDetail} from './MorningDetail';
+import {morningOpen} from '../core/morning-detail';
+import {morningNote} from '../core/member-practice';
 import {dailyFrom,dailyWeek} from '../core/day-flow';
 // 홈 A 주간표(Studio) 판: 오늘 일정 두 칸은 주간표의 오늘 일정(draft)에서, 제안 넣기 · 하루 시작은 주간표와 같은 엔진 함수(issue · launch)로.
 // 주간 일정 전체 화면 안쪽은 기존 Studio 그대로(뒤로 있음). 화면 상태만 여기에 있고 규칙은 core/studio.ts.
@@ -29,9 +37,9 @@ import type { GameState, Message } from '../core/model';
 import { draft, issue, launch, dropToFit, dropText, FIT_ERROR } from '../core/studio';
 import { taskMinutes } from '../core/tasks';
 import { cameraBonus,tutGet } from '../core/tutscene';
-import { act, R } from '../game';
+import { act, F, R } from '../game';
 import { HomeScreen, type HomeScreenProps } from './Home';
-import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView, type SchedSlot } from './home-view';
+import { HT, ctaLabel, homeHero, homeNews, slotsFromJobs, type HeroView } from './home-view';
 import { Studio } from './Studio';
 import { TutScene } from './TutScene';
 
@@ -51,17 +59,23 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   const [showPractice, setShowPractice] = useState(false);
   const [cameraKey,askCamera]=useState('');
   const [confirm,show]=useState(false);
-  const [invite,openInvite]=useState(false); // 금요일 주말 약속 제안 창(버튼에서 바로 답함)
   const [editor,setEditor]=useState<{day?:number;index:number;half:'am'|'pm'}|null>(null);
   const w = draft(s, R);
   const init=needsSlate(s,w);
-  useLayoutEffect(()=>{if(init)run(x=>{prepareMissions(x,R);const w=x.studio,pick=w&&recommendMission(x,w,R);if(pick&&!w.mission?.selected)chooseMission(x,pick,R)})},[init,s.day]);
+  useLayoutEffect(()=>{if(init)run(x=>{prepareMissions(x,R);prepareThemes(x,R,F);const w=x.studio;if(w?.mission?.cards?.length)return;const pick=w&&recommendMission(x,w,R);if(pick&&!w.mission?.selected)chooseMission(x,pick,R)})},[init,s.day]);
+  // 이야기를 본 뒤에는 고른 목표로 바로 한 주를 시작한다(DEC-338)
+  const go=!!w.mission?.go&&!w.mission.intro&&!w.plan;
+  useLayoutEffect(()=>{if(go)runTheme(run)},[go]);
   const m=w.mission;
   if(init)return null;
   if(m?.intro||m&&dilemma(s,w,R)&&route(w)<0)return <MissionVN s={s} state={m} run={run}/>;
+  // DEC-338: 월요일은 목표 카드. 첫 주 · 카드가 없는 주(옛 저장 · 후보 0)는 지금 주간 화면 그대로
+  if(themesOpen(s,w))return <div class="home-a df-week" data-home="a"><GoalMonday s={s} run={run}/></div>;
   if(m?.editing)return <MissionPicker s={s} state={m} run={run}/>;
   // DEC-210: 2주차부터 월요일은 하루씩 고르는 일주일 화면. 주간 목표는 그 화면 메뉴에서.
-  if(dailyFrom(s.day)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayWeek s={s} run={run}/>;
+  if(dailyFrom(s)&&s.day%7===0&&s.phase==='morning'&&m&&!w.plan&&!w.receipts.length&&s.firstWeek08)return <MondayWeek s={s} run={run}/>;
+  // DEC-319: 확정한 주의 평일 아침은 그날 세부를 정하는 화면. 먼저 답할 일이 있으면 지금 HOME에서.
+  if(morningOpen(s,R)&&!autoReason(s,R)&&!needsChoice(s,R))return <MorningDetail s={s} run={run} goRoom={c.goRoom} note={eveNote(s,R)||morningNote(s,R)||undefined}/>;
   const jobs = w.jobs;
   const camera=s.day===2&&s.firstWeek08?.day3;
   const openFiles=()=>run(x=>{if(x.day===2&&x.firstWeek08?.day3==='request')x.firstWeek08.day3='files'});
@@ -101,7 +115,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const problem = (h: HeroView): string => {
     const job = h.job;
-    if (!job) return '';
+    if (!job || h.urgent) return '';
     if (jobs.some((j) => j.card === job.card)) return HT.confirm.dup;
     const next = pm?{...job,half:'pm' as const}:job;
     const e = issue(s, { ...w, jobs: [...jobs, next] }, R);
@@ -109,7 +123,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   // _todo: codex 문구 — 글은 data/studio.json dropPractice
   const drop = (h: HeroView) => {
-    const job = h.job;
+    const job = h.urgent ? undefined : h.job;
     const next = job && (pm?{...job,half:'pm' as const}:job);
     const r = next && issue(s, { ...w, jobs: [...jobs, next] }, R) === FIT_ERROR ? dropToFit(s, w, next, R) : null;
     return r && next ? dropText(next, r.dropped) : null;
@@ -118,6 +132,10 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     const job = h.job;
     if (!job) return null;
     let err: string | null = null;
+    if (h.urgent) { // DEC-235 들어주기: 일정 칸에 넣지 않음
+      run((x) => { const r = acceptUrgent(x, R, job.card!); if ('error' in r) err = r.error; });
+      return err;
+    }
     run((x) => {
       const ww = draft(x, R);
       if (ww.jobs.some((j) => j.card === job.card)) { err = HT.confirm.dup; return; } // 수락 중복: 한 번만 넣음
@@ -132,7 +150,7 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
   };
   const weeklyAction=room&&(s.firstWeek08?.free||s.day>=7)?nextAction(w):null;
   const wait=!autoReason(s,R)&&s.phase==='morning'?needsChoice(s,R):'';
-  const today=wait==='invite'?{label:'주말 약속 제안에 답해 주세요',onClick:()=>openInvite(true)}
+  const today=wait==='invite'?{label:'주말 약속 제안에 답해 주세요',onClick:()=>requestLinkRoom(INVITE_ROOM)}
     :!wait&&!autoReason(s,R)&&s.phase==='morning'&&(jobs.length||dailyWeek(s)&&s.day%7===4)
       // DEC-197: 확정한 주는 오늘 하루만 진행해 밤에서 멈춤(비워 둔 금요일은 쉬는 날)
       ?{label:'오늘 일정 시작',onClick:dailyWeek(s)?()=>runWeek(run):start}:null;
@@ -144,14 +162,13 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
     weekly: half => <Studio key={editor?'edit'+editor.index:'grid'} initialHalf={editor?.half??half} initialIndex={editor?.index} initialDay={editor?.day}
       review={start} finishEdit={editor?()=>{setEditor(null);show(true)}:undefined} s={s} run={run} onPick={c.onPick} />,
     onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem, accept, drop, top: <>{wait==='invite'&&<WeekendInvite s={s} run={run}/>}{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
+    problem, accept, drop, top: <>{!weeklyAction&&m?.selected&&<div class="wm-info"><b>{missionName(w)}</b>{missionHint(w)}{s.day%7===4&&!weeklyProgress(w).reached&&<small> · 오늘 마감</small>}</div>}{c.top}{!room&&!notice&&<DuoHome s={s} jobs={jobs}/>}{camera==='plan'&&<div class="hm-files">
       <b>팀 소개 영상</b><small>개인 영상 11개 수신　·　네 명이 함께 나온 영상 0개</small>
       {!s.opening?.t4?.flags?.['c:d3.files.solo']&&<button onClick={()=>readBonus('d3.files')}>승재 개인 영상 보기　›</button>}
     </div>}</>, bottom: <>{c.bottom}
       {side&&<button class="bk-row" onClick={()=>readBonus(side.id)}>번외 · {side.chapter}　›</button>}</>, briefing: c.briefing, guide: c.guide,
   };
   return <><HomeScreen {...props} />
-    {invite&&<WeekendInviteSheet s={s} run={run} onClose={()=>openInvite(false)}/>}
     {camera==='plan'&&bonus==='d3.files'&&<TutScene s={s} v={cameraBonus(s,R)} modal run={run} keep onEnd={()=>readBonus(null)} />}
     {side&&side.id===bonus&&<TutScene s={s} v={side} modal run={run} replay={()=>readBonus(null)}/>}
     {cameraKey&&cameraKey===key&&cameraSlot(s,w,R)&&<Sheet class="pf42" label="단체 인사" onDismiss={()=>askCamera('')}>
@@ -171,20 +188,4 @@ export function StudioHome({ s, run, c }: { s: GameState; run: Run; c: HomeCommo
       if(current.key!==key||current.reason){show(true);return}
       show(false);if(practice)setShowPractice(true);else startDay();
     }}/>}</>;
-}
-
-/**
- * 옛 손패 홈(활동기 고정 일정 · 특별 훈련 · 공백기 주간 · 개발 판)도 같은 홈 A 모양으로. 오늘 일정 칸은 손패 칸(slots), 칸을 누르면 카드 고르기(onSlot), 아래 버튼은 하루 시작(onStart).
- * 들어온 제안(주간표 전용)은 대표 사건에 올리지 않는다 — 사건 · 다음 일정 · 목표만.
- */
-export function HandHome({ s, run, c, slots, booked, onSlot, onStart }: { s: GameState; run: Run; c: HomeCommon; slots: SchedSlot[]; booked: string[]; onSlot: (slot: SchedSlot) => void; onStart: () => void }) {
-  const hero = homeHero(s, R, booked, slots, hasArt, false);
-  const news = homeNews(s, R, hero, c.todo, 3);
-  const props: HomeScreenProps = {
-    s, run, hero, news, slots,
-    cta: { label: ctaLabel(slots), onClick: onStart }, onSlot, tile: true,
-    onNote: c.goNote, onTodo: (k) => c.todo.find((t) => t.key === k)?.on(), goRoom: c.goRoom, mailItem: c.mailItem,
-    problem: () => '', accept: () => null, top: c.top, bottom: c.bottom, briefing: c.briefing, guide: c.guide,
-  };
-  return <HomeScreen {...props} />;
 }

@@ -1,0 +1,54 @@
+/* DEC-374 연습실 라이브(확정 시안 1, 993×459). 자리는 % , 크기는 --u(시안 1px). 가로 전용. 그림에는 덧칠하지 않고 글자가 놓이는 위아래 끝만 어둡게 */
+.plive{position:fixed;inset:0;z-index:40;overflow:hidden;container-type:size;background:#120c24;color:#fff;font-family:var(--px-ui-font);font-weight:var(--px-w-text);letter-spacing:var(--px-track);word-break:keep-all;text-align:left;user-select:none}
+.plive-safe{position:absolute;inset:0 max(env(safe-area-inset-right),var(--game-right,0px)) 0 0;container-type:size}
+.plive-safe>*{--u:min(calc(100cqw / 993),calc(100cqh / 459));--l:max(env(safe-area-inset-left),var(--game-left,0px),calc(22 * var(--u)))}
+.plive :where(p,h2,ul){margin:0;padding:0;list-style:none}
+.plive .plive-cam{position:absolute;left:0;top:0;bottom:0;width:65.66%;margin:0;padding:0;border:0;border-radius:0;background:#1b1236;overflow:hidden;cursor:pointer;display:block}
+.plive-cam:focus-visible{outline:2px solid #bafffc;outline-offset:-4px}
+.plive-pic{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.plive-now{position:absolute;inset:0;animation:plive-cut .35s ease-out both}
+@keyframes plive-cut{from{opacity:0}}
+.plive-cam::before,.plive-cam::after{content:'';position:absolute;z-index:2;left:0;right:0;pointer-events:none}
+.plive-cam::before{top:0;height:17.4%;background:linear-gradient(#120c24c4,#120c2400)}
+.plive-cam::after{bottom:0;height:28.3%;background:linear-gradient(0deg,#120c24f2,#120c2400)}
+.plive .plive-title{position:absolute;z-index:3;left:var(--l);top:3%;width:60%;color:#fff;font-size:max(16px,calc(19 * var(--u)));font-weight:var(--px-w-strong);line-height:1.35;text-shadow:var(--px-ui-shadow);pointer-events:none}
+.plive-title small{margin-left:10px;font-size:max(14px,calc(16 * var(--u)));font-weight:var(--px-w-text);color:#e6dcf7}
+.plive-bar{position:absolute;z-index:3;left:var(--l);right:calc(34.34% + 18 * var(--u));bottom:max(2.4%,var(--game-bottom,0px));display:flex;align-items:center;gap:calc(14 * var(--u));text-shadow:var(--px-ui-shadow)}
+.plive .plive-bar button{flex:none;min-width:44px;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:0;background:var(--px-btn-sub);box-shadow:none;color:#fff;font:inherit;font-size:max(14px,calc(15 * var(--u)));white-space:nowrap;cursor:pointer;text-shadow:inherit}
+.plive .plive-bar button:active{background:var(--px-btn-press)}
+.plive .plive-bar button:focus-visible{outline:2px solid #bafffc}
+.plive-bar time{flex:none;min-width:3.2em;font-size:max(17px,calc(20 * var(--u)));font-weight:var(--px-w-strong);font-variant-numeric:tabular-nums}
+.plive-bar i{position:relative;flex:1;height:3px;background:linear-gradient(90deg,#fff,#a673ff) left/calc(var(--v) * 100%) 100% no-repeat,#ffffff45}
+.plive-bar u{position:absolute;top:-3px;width:2px;height:9px;background:#ffffffb0}
+.plive-side{position:absolute;left:65.66%;right:0;top:0;bottom:0;background:linear-gradient(90deg,#120c24,#160f2c)}
+.plive-side::before{content:'';position:absolute;z-index:3;left:calc(-46 * var(--u));width:calc(46 * var(--u));top:0;bottom:0;background:linear-gradient(90deg,#120c2400,#120c24);pointer-events:none}
+.plive .plive-pin{position:absolute;z-index:4;left:calc(6 * var(--u));right:calc(20 * var(--u));top:0;padding-top:3%;background:linear-gradient(#140d28 86%,#140d2800)}
+.plive-pin li{display:grid;grid-template-columns:auto auto 1fr auto minmax(2.1em,auto);align-items:center;gap:calc(9 * var(--u));min-height:max(42px,calc(48 * var(--u)));font-size:max(14px,calc(15 * var(--u)))}
+.plive-pin .px-face{--px-face:max(36px,calc(40 * var(--u)))}
+.plive-pin .px-cells{width:100%;height:auto}
+.plive-pin b{font-size:max(16px,calc(18 * var(--u)));font-weight:var(--px-w-strong);font-variant-numeric:tabular-nums}
+.plive-pin em{font-style:normal;font-weight:var(--px-w-strong);color:#c9b2ff}
+.plive-feed{position:absolute;left:calc(6 * var(--u));right:calc(20 * var(--u));top:calc(max(96px,112 * var(--u)));bottom:max(3%,var(--game-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask:linear-gradient(#0000,#000 44px)}
+.plive-row{flex:none;display:flex;align-items:flex-start;gap:calc(10 * var(--u));padding:calc(7 * var(--u)) 0;font-size:max(14px,calc(16 * var(--u)));line-height:1.42;animation:plive-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes plive-in{from{opacity:0;transform:translateY(14px)}}
+.plive-row .px-face{--px-face:max(30px,calc(32 * var(--u)));flex:none}
+.plive-row p{flex:1;min-width:0}
+.plive-row.say b{display:block;font-size:max(13px,calc(14 * var(--u)));font-weight:var(--px-w-text);color:#b8a9d6;line-height:1.25}
+.plive-row.head{color:#d5c9ea}
+.plive-row.head time{margin-right:8px;color:#b8a9d6}
+.plive-row.end{align-items:center;margin:calc(3 * var(--u)) 0;padding:calc(6 * var(--u)) calc(8 * var(--u));background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,#120c24),#120c2400)}
+.plive-row.end p{line-height:1.25}
+.plive-row.end :is(p,.gain) b{font-weight:var(--px-w-strong)}
+.plive-row.end.bad p b{color:#ffb3b3}
+.plive-row .gain{flex:none;font-variant-numeric:tabular-nums;color:#e6dcf7}
+.plive-row .gain b{margin-left:4px;color:#fff}
+.plive-row.tell{color:#d5c9ea}
+.plive-row.me{justify-content:flex-end;padding-left:calc(40 * var(--u))}
+.plive-row.me p{flex:0 1 auto;padding:calc(7 * var(--u)) calc(12 * var(--u));border-radius:12px 4px 12px 12px;background:#6f3fe0}
+.plive.seen-on .plive-side{display:flex;flex-direction:column}
+.plive.seen-on .plive-feed{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1;min-height:0;margin:calc(max(96px,112 * var(--u))) calc(20 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u))}
+.plive-picks{flex:none;display:flex;flex-direction:column;gap:calc(8 * var(--u));padding:0 calc(20 * var(--u)) max(3%,var(--game-bottom,0px)) calc(6 * var(--u))}
+.plive .plive-picks button{min-height:max(48px,calc(50 * var(--u)));margin:0;padding:6px 12px;border:0;border-radius:0;background:var(--px-btn-main);box-shadow:none;color:#fff;font:inherit;font-size:max(15px,calc(16 * var(--u)));line-height:1.35;text-align:left;cursor:pointer;word-break:keep-all}
+.plive .plive-picks button:active{background:var(--px-btn-press)}
+.plive .plive-picks button:focus-visible{outline:2px solid #bafffc}
+@media (prefers-reduced-motion:reduce){.plive-now,.plive-row{animation:none}}

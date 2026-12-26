@@ -52,6 +52,10 @@ try {
     await p.locator('.sl-drawer .sl-quote').first().waitFor();
     const quotes=await p.locator('.sl-drawer .sl-quote').allInnerTexts();
     assert.equal(quotes.filter(q=>q.includes(label)).length,1,'고른 답은 기록에 한 번: '+quotes.join(' | '));
+    // 줄을 누르면 지난 대사가 닫히고 그 줄로 감
+    await p.locator('.sl-drawer .sl-quote').first().click();
+    await p.locator('.sl-drawer').waitFor({state:'detached'});
+    assert.equal(await p.locator('.vn-chwrap').count(),0,'지난 줄로 돌아감');
     await p.close();
   }
   // ③ 움직임 줄이기면 바로, 키보드로도 같은 불
@@ -86,6 +90,13 @@ try {
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/many-'+width+'.png'});
     await p.close();
   }
+  // ⑤ 568×320: 답 5개도 답 영역이 넘치지 않고 줄은 44px 이상
+  {const p=await open(568,320,'?many','reduce');await toChoices(p);
+    const over=await p.locator('.vn-chwrap').evaluate(w=>w.scrollHeight-w.clientHeight);
+    for(const r of await p.locator('.vn-chwrap .choice').all())assert.ok((await r.boundingBox()).height>=43.5,'568 답 줄이 낮음');
+    assert.ok(over<=1,'568×320 답 5개가 넘침 '+over);
+    assert.ok(apart(await box(p,'.sl-reading'),await box(p,'.vn-chwrap')),'568 대사와 답이 겹침');
+    await p.close();}
   // ⑥ 부제(요일 제목)가 있는 선택 화면: 부제와 화자 이름 사이가 떨어지고 답 4개가 넘치지 않음
   for(const [width,height] of [[993,459],[667,375],[568,320]]){
     const p=await open(width,height,'?many=4&week','reduce');
@@ -97,6 +108,32 @@ try {
     assert.ok(apart(wrap,await box(p,'.sl-controls')),width+' 답 영역이 조작과 겹침');
     assert.ok(over<=1,width+' 답 4개가 넘침 '+over);
     if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/choice4-'+width+'.png'});
+    await p.close();
+  }
+  // ⑦ 답 줄(DEC-263): 누른 채 옮기면 불이 따라가고 뗀 줄이 골라짐, 줄 밖에서 떼면 취소, 화살표로 옮김
+  for(const reduce of ['no-preference','reduce']){
+    const p=await open(993,459,'?many=3',reduce);
+    await p.locator('.vn-pick .vn-chwrap .choice').first().waitFor();
+    const mid=async i=>{const r=await p.locator('.vn-chwrap .choice').nth(i).boundingBox();return [r.x+60,r.y+r.height/2];};
+    const pressed=()=>p.evaluate(()=>[...document.querySelectorAll('.vn-chwrap .choice')].findIndex(b=>b.hasAttribute('data-press')));
+    const picked=()=>p.evaluate(()=>window.picked);
+    await p.mouse.move(...await mid(0));await p.mouse.down();
+    assert.equal(await pressed(),0,'누른 줄에 불');
+    await p.mouse.move(...await mid(2));
+    assert.equal(await pressed(),2,'옮긴 줄로 불이 따라감');
+    await p.mouse.move(900,100);await p.mouse.up();
+    await p.waitForTimeout(450);
+    assert.deepEqual(await picked(),[],'줄 밖에서 떼면 취소');
+    await p.mouse.move(...await mid(0));await p.mouse.down();await p.mouse.move(...await mid(1));await p.mouse.up();
+    await p.waitForTimeout(500);
+    assert.deepEqual(await picked(),[1],'뗀 줄이 한 번만 골라짐');
+    await p.locator('.vn-chwrap .choice').nth(2).click();
+    await p.waitForTimeout(450);
+    assert.deepEqual(await picked(),[1,2],'그냥 누르기는 그대로');
+    await p.locator('.vn').focus();
+    for(const k of ['ArrowDown','ArrowDown','ArrowUp','Enter'])await p.keyboard.press(k);
+    await p.waitForTimeout(450);
+    assert.deepEqual(await picked(),[1,2,0],'화살표 · Enter');
     await p.close();
   }
   // ⑤ 고르기 전에는 무엇이 오르내리는지 보이지 않음(화살표 · 값 이름 · 화면 읽기 글)

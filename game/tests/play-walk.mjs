@@ -2,7 +2,7 @@
 // 실행(game/에서): node tests/play-walk.mjs   (환경: Chromium, Pillow 또는 sharp)
 // 결과: docs/plans/play-walk/NN-*.webp + walk.json. 저장·피드백 전송은 하지 않는다(격리 저장소).
 // 규칙: 개발 도구(.devdock)는 누르지 않는다. 화면마다 정해 둔 선택자로만 누른다("첫 버튼 누르기" 금지).
-import { mkdirSync, writeFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readdirSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync, execFileSync } from 'node:child_process';
@@ -53,6 +53,10 @@ try {
   await p.goto(url.href, { timeout: 90000 });
   await p.locator('.start-photo').waitFor({ timeout: 60000 });
 
+  if (process.env.WALK_LOAD) { // 개발용: 저장 파일에서 이어서 걷기
+    await p.addInitScript(v => { if (!sessionStorage.getItem('walk-load')) { sessionStorage.setItem('walk-load', '1'); localStorage.setItem('debut-save', v); } }, readFileSync(process.env.WALK_LOAD, 'utf8'));
+    await p.reload({ timeout: 90000 }); await p.locator('.mtabs').waitFor({ state: 'attached', timeout: 60000 });
+  }
   // ---- 읽기 도우미 ----
   const readKey = () => p.evaluate(async () => {
     const { page, scene } = (await import('/src/feedback.ts')).readReportContext();
@@ -61,14 +65,14 @@ try {
   const readView = () => p.evaluate(() => {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('.devdock') && getComputedStyle(e).visibility !== 'hidden'; };
     const txt = e => (e?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    const layers = [...document.querySelectorAll('dialog[open],.modal,.wm-picker,.ws,.wf,.we-sheet,.call-modal,[role=dialog]')].filter(vis);
+    const layers = [...document.querySelectorAll('dialog[open],.modal,.wm-picker,.ws,.wf,.call-modal,[role=dialog]')].filter(vis);
     const top = layers[layers.length - 1];
     let title = '';
     if (top && top.classList.contains('vn')) title = txt(top.querySelector('.sl-clock')) + (top.querySelector('.sl-subtitle') ? ' · ' + txt(top.querySelector('.sl-subtitle')) : '');
     else if (top) title = (top.getAttribute('aria-label') || '').slice(0, 40) || txt(top.querySelector('h1,h2,h3,header b,header strong,b,strong'));
     if (!title) title = txt([...document.querySelectorAll('h1,h2')].find(vis));
     const layer = top ? (top.tagName.toLowerCase() + '.' + String(top.className).split(/\s+/).filter(Boolean).slice(0, 2).join('.')) : '';
-    const main = txt([...document.querySelectorAll('.ph-start,.wke-action,.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
+    const main = txt([...document.querySelectorAll('[data-sun-go],.wkr-go,.wb-cta,.ws-go,.wf-next,.vn-next,.wm-apply')].find(vis));
     const m = document.body.innerText.match(/데뷔 준비 (\d+)주차\s*([월화수목금토일])요일/);
     const d = document.body.innerText.match(/DAY (\d+)/);
     return { title, layer, main, week: m ? Number(m[1]) : null, dow: m ? m[2] : null, dayNo: d ? Number(d[1]) : null };
@@ -109,6 +113,7 @@ try {
       writeFileSync(join(OUT, file), await toWebp(png));
       cur.shot = file;
     }
+    if (SAVEDIR) await p.screenshot({ path: join(SAVEDIR, String(cur.n).padStart(3, '0') + '.jpg'), type: 'jpeg', quality: 70 }).catch(() => {}); // 개발용: 화면마다 한 장
     if (SAVEDIR && /주간 일정|이번 주 목표|월말/.test(v.title) && !shotsSeen.has('save|' + v.week + v.title)) {
       shotsSeen.add('save|' + v.week + v.title);
       writeFileSync(join(SAVEDIR, `w${v.week}-${v.dow}-${cur.n}.json`), await p.evaluate(() => localStorage.getItem('debut-save') || ''));
@@ -122,9 +127,11 @@ try {
     else cur.actions[cur.actions.lastIndexOf(desc)] = desc + ' ×' + (c + 1);
   };
   const count = new Map();
+  let detail = 0;
   async function click(loc, desc, opt = {}) {
     if (!(await loc.count())) return false;
     const target = opt.nth != null ? loc.nth(opt.nth) : loc.first();
+    if (SAVEDIR && /^(금요일|평가|첫 평가|이탈)/.test(desc)) await p.screenshot({ path: join(SAVEDIR, `z${String(++detail).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 70 }).catch(() => {});
     try { await target.click({ timeout: 2500 }); } catch { return false; }
     note(desc);
     const key = (cur?.sig || '') + '|' + desc;
@@ -142,25 +149,40 @@ try {
   // ---- 시작 양식 ----
   {
     const k = await readKey(); await observe(k, await readView());
-    await p.locator('.start-go').click(); note('게임 시작 →');
+    if (!process.env.WALK_LOAD) await p.locator('.start-go').click(); note('게임 시작 →');
   }
 
   // ---- 한 걸음: 화면 상태에 맞는 동작 하나 ----
+  let swapped = false; // 오늘 아침 카드를 바꿔 봤나
   async function step(k) {
+    // 첫 주 배우기(DEC-214): 불 켜지는 화면은 눌러 넘김 · 금요일 밤 단체 사진은 간직하기.
+    if (await click(visible('dialog.fw1 .fw1-go'), '첫 주 배우기 「' + (await label(visible('dialog.fw1 .fw1-go'))) + '」')) return true;
+    if (await click(visible('dialog.fw1[data-kind="lit"] .fw1-label').first(), '첫 주 배우기 불 켜짐 넘기기')) return true;
     // 0. 그룹 이름 정하기(시작 양식과 같은 칸)
     if (k.page === 'onboarding' && await visible('#hire-name').count() && (await label(visible('h1'))) === '그룹 이름 정하기') {
       await p.fill('#hire-name', '새벽넷'); note('그룹 이름 입력(새벽넷)');
       if (await click(visible('.start-go'), '시작하기 →')) return true;
     }
+    // 0a. 모두 돌아간 밤(이탈 위기): 앉아서 듣고 첫 답
+    if (await click(visible('.life-ok, .bs-btn.opt:not([disabled])'), '이탈 위기 답하기', { max: 12, wait: 400 })) return true;
+    // 0b. 아침 포토카드(DEC-338): 날마다 한 번은 다른 카드로 바꿔 보고 「하루 시작」 · 금요일 사진(DEC-343)
+    if (!swapped && await click(visible('[data-card][aria-checked=false]').last(), '아침: 갈 카드 바꾸기', { max: 60 })) return swapped = true;
+    if (await click(visible('[data-morning-start]:not([disabled])'), '아침 「하루 시작」', { max: 30 })) { swapped = false; return true; }
+    if (await click(visible('[data-live-skip]'), '연습실 라이브 건너뛰기', { max: 30 })) return true; // DEC-374
+    if (await click(visible('.fb-one, .fb-stay.is-answered'), '금요일 퇴근길 넘기기', { max: 80, wait: 450 })) return true;
+    if (await click(visible('.fb-slide'), '금요일 불 끄기', { max: 20, wait: 600 })) return true;
+    if (await click(visible('.fb-go, .fw1-go'), '금요일 「' + (await label(visible('.fb-go, .fw1-go'))) + '」', { max: 20 })) return true;
     // 1. 회차 제목 카드
     if (await click(visible('.chapter-turn button'), '회차 제목 건너뛰기')) return true;
     // 2. 주말 장면 끝
     if (await click(visible('.we-go'), '주말 일정으로 →')) return true;
+    // 2a. 검수 결과 화면: 「화면을 누르면 넘어가요」
+    if (await click(visible('.rr-next'), '검수 결과 넘기기', { max: 20 })) return true;
     // 2b. 장면 속 이름 칸(DEC-194): 매니저 이름표 · 팀 등록
     const card = p.locator('.vn input:visible'), tell = visible('.vn button.primary');
     if (await card.count() && await tell.count()) {
       const t = await label(tell), team = t.startsWith('팀 등록');
-      if (team || t.startsWith('이름 알려주기')) {
+      if (team || t.startsWith('이름 알려 주기')) {
         await card.first().fill(team ? '새벽넷' : '새벽'); note(team ? '그룹 이름 입력(새벽넷)' : '매니저 이름 입력(새벽)');
         if (await click(tell, '「' + t + '」')) return true;
       }
@@ -176,19 +198,23 @@ try {
     const md = visible('.modal');
     if (await md.count()) {
       const ok = md.first().locator('button.primary:visible');
-      if (await ok.count()) { const t = await label(ok); if (await click(ok, '모달 「' + t + '」')) { if (/노트북 닫기/.test(t)) state.reportClosed = true; return true; } }
+      if (await ok.count()) { const t = await label(ok); if (await click(ok, '모달 「' + t + '」')) { if (/노트북 닫기|확인 후 닫기/.test(t)) state.reportClosed = true; return true; } }
     }
     // 6. 평가 · DEC-219 무대 5분 전 · 쇼케이스 · 첫 기사
     for (const sel of ['.meet-road-back [data-go], .meet-road-back [data-sit], .meet-road-eval [data-skip], .meet-road-show [data-go], .meet-road-article [data-pick], .meet-road-article [data-go]', '.meet-road-mock .primary']) {
       const l = visible(sel); if (await l.count()) { if (await click(l, '데뷔까지 「' + await label(l) + '」')) return true; }
     }
     if (k.page === 'evaluation') {
+      if (!(await L('.mst-face[aria-pressed="true"]').count()) && await click(visible('.mst-face'), '첫 평가: 먼저 나갈 멤버', { max: 4 })) return true;
       for (const sel of ['.evs-primary', '.evs button.primary', '.mev-card']) {
         const l = visible(sel); if (await l.count()) { if (await click(l, '평가 「' + await label(l) + '」')) return true; }
       }
     }
+    // 6a. 대표의 질문(DEC-217): 사진 한 장 건네기
+    if (!(await L('.rp-ans[aria-pressed="true"]').count()) && await click(visible('.rp-ask .rp-ans:not([disabled])'), '대표의 질문에 사진 고르기', { max: 6 })) return true;
     // 6b. 월말 결재 보고서: 항목 3개 고르기 → 결재 올리기 → 닫기
     if (await visible('.mr-sheet, .mr-pick, .mr-act, .rp-settle, .rp-talk').count()) {
+      if (await click(visible('.rp-raise:not([disabled])'), '새 사원증: 연봉 말하기', { max: 4 })) return true;
       // 정산서: 물음이 있는 멤버를 눌러 답하고 닫기
       if (await click(visible('.rp-answers button'), '정산 물음에 답하기')) return true;
       if (await visible('.rp-talk').count() && await click(visible('.rp-talk .rp-x'), '정산 물음 닫기')) return true;
@@ -202,12 +228,12 @@ try {
         if (await click(go, '「' + t + '」')) { if (/닫기/.test(t)) state.reportClosed = true; return true; }
       }
     }
-    // 7. 오늘 마감 시트 · 정산 시트의 버튼들
-    if (await click(visible('.end-go:not([disabled])'), '하루를 마칠까요? 「하루 마치기」')) return true;
-    if (await click(visible('.end-day [data-end=review] button'), '하루를 마칠까요? 「검수」')) return true;
+    // 7. 밤의 오늘 마감 검수 줄(DEC-378) · 정산 시트의 버튼들
+    if (await click(visible('.nm-item[data-must]'), '밤 「검수」 줄')) return true;
     if (await click(visible('.wf-next'), 'wf-next 「' + (await label(visible('.wf-next'))) + '」')) return true;
     const offer = L('button:visible').filter({ hasText: /^(약속 잡기|약속으로 바꾸기)$/ });
-    if (k.page === 'overlay' && await click(offer, '주말 약속 제안 「약속 잡기」')) return true;
+    if (await click(offer, '주말 약속 대화 「약속 잡기」')) return true;
+    if (await visible('.ivt-replies').count() && await click(visible('.ivt-back'), '주말 약속 대화에서 나가기')) return true;
     // 8. 이번 주 목표
     const apply = visible('.wm-apply');
     if (await apply.count() && await apply.first().isEnabled()) { if (await click(apply, '목표 「' + (await label(apply)) + '」')) return true; }
@@ -219,11 +245,14 @@ try {
         if (await l.count()) { if (await click(l, '전화 「' + (await label(l)) + '」', { max: 60 })) return true; }
       }
     }
-    // 10. 주말 방
-    if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 방 「' + (await label(visible('.wkr-go'))) + '」')) return true;
-    if (k.page === 'weekend' && await click(visible('.wke-action'), '주말 「' + (await label(visible('.wke-action'))) + '」')) return true;
+    // 10. 주말(DEC-273, VN 창)
+    if (k.page === 'weekend' && await click(visible('.wkr-go'), '주말 「' + (await label(visible('.wkr-go'))) + '」')) return true;
+    if (k.page === 'weekend' && await click(visible('.wkr-answer'), '주말 대답 「' + (await label(visible('.wkr-answer'))) + '」')) return true;
     // 11. 주간표
     if (k.page === 'weekly-planner') {
+      // 하루씩 고르는 화면(DEC-210): 고르기 화면의 「~에 넣기」, 주간표의 「~ 고르기」 · 시작
+      if (await click(visible('.wl-go .wb-cta:not([disabled])'), '하루 넣기 「' + (await label(visible('.wl-go .wb-cta'))) + '」')) return true;
+      if (await click(visible('.wkd-go:not([disabled])'), '주간표 「' + (await label(visible('.wkd-go'))) + '」')) return true;
       if (k.scene === 'activity') { if (await click(visible('.wkd-side .wb-cta'), '활동 배정하기 →')) return true; }
       else {
         const cta = L('footer .wb-cta');
@@ -238,6 +267,19 @@ try {
       const chip = visible('.lk-chip');
       if (await chip.count()) { const t = await label(chip); if (await click(chip, '답장 칩 「' + t + '」')) return true; }
       if (await click(visible('.chat-opt'), '바로 보기 ›', { max: 80 })) return true;
+      // 답할 것이 더 없으면 HOME으로
+      if (await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), 'LINK에서 HOME으로')) return true;
+    }
+    // 12b. PULSE: 첫 글 올리기(첫 주 목요일), 더 할 것이 없으면 HOME으로
+    if (k.page === 'pulse' && k.scene !== 'review') {
+      // 급한 기사 대응(DEC-213): 돈이 안 드는 마지막 카드를 고른다. 다시 확인을 묻는 카드면 「대응 확정」
+      if (await click(visible('.pu-confirm'), '기사 「대응 확정」', { max: 20 })) return true;
+      if (await click(L('.pu-choice:visible:enabled').last(), '기사 대응 카드', { max: 20 })) return true;
+      if (await click(visible('[data-pulse-write]'), '팀 글 쓰기', { max: 6 })) return true;
+      const send = L('button:visible:enabled').filter({ hasText: /(올리기|게시하기|예약하기|보내기)$/ });
+      if (await click(send, '글 「' + (await label(send)) + '」', { max: 6 })) return true;
+      if (await click(visible('.ps-opt:enabled, .pu-pick:enabled'), '글 재료 고르기', { max: 6 })) return true;
+      if (await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), 'PULSE에서 HOME으로', { max: 6 })) return true;
     }
     // 13. 검수
     if (await click(L('button:visible').filter({ hasText: /^반려하기$/ }), '반려하기 확인')) return true;
@@ -248,16 +290,30 @@ try {
       const cards = L('.rc-card[data-source]:visible'), phrases = L('[data-phrase]:visible');
       const pairs = (await cards.count()) * (await phrases.count());
       if (pairs) {
+        // 원고마다 처음부터 짝을 찾고, 다 대 봐도 맞는 메모가 없으면 고칠 곳이 없는 글이므로 그대로 올린다
+        const draft = await p.locator('[data-review]:visible').first().getAttribute('data-review');
+        if (state.draft !== draft) { state.draft = draft; state.pair = -1; }
+        if (state.pair + 1 >= pairs && await click(visible('.rc-ok'), '그대로 올리기', { max: 999 })) return true;
         const n = (state.pair = (state.pair ?? -1) + 1) % pairs, per = await phrases.count();
         await cards.nth(Math.floor(n / per)).click();
-        if (await click(phrases, '메모를 구절에 놓기', { nth: n % per, max: 99 })) return true;
+        if (await click(phrases, '메모를 구절에 놓기', { nth: n % per, max: 999 })) return true;
       }
     }
     // 14. 연습 중 응답 대기
     if (await click(visible('.df-call button:not([disabled])'), '응답 선택 「' + (await label(visible('.df-call button'))) + '」')) return true;
+    // 14b. 「오늘의 일정 확인」 창
+    if (await click(visible('.pf-start:not([disabled])'), '오늘의 일정 확인 「오늘 일정 시작」')) return true;
+    // 14c. 하루 마무리 화면의 큰 버튼(「화요일로 →」)
+    if (await click(visible('.df-go:not([disabled])'), '하루 마무리 「' + (await label(visible('.df-go'))) + '」', { max: 8 })) return true;
+    // 14e. 둘이 호흡이 가득 찬 날 알림
+    if (await click(visible('.duo-full-ok'), '호흡 알림 「확인」', { max: 20 })) return true;
+    // 14d. 「이번 주 팬 반응」처럼 「다음」만 있는 화면
+    if (await click(L('button:visible:enabled').filter({ hasText: /^다음$/ }), '「다음」', { max: 30 })) return true;
     // 15. 시트의 큰 버튼 · HOME의 큰 버튼
     if (await click(visible('.ws-go'), '시트 큰 버튼 「' + (await label(visible('.ws-go'))) + '」')) return true;
-    if (await click(visible('.ph-start'), 'HOME 큰 버튼 「' + (await label(visible('.ph-start'))) + '」', { max: 8 })) return true;
+    if (await click(visible('[data-sun-go]'), 'HOME 큰 버튼 「' + (await label(visible('[data-sun-go]'))) + '」', { max: 8 })) return true;
+    // 16. POST · TEAM처럼 더 할 것이 없는 탭에서는 HOME으로
+    if ((k.page === 'post' || k.page === 'team') && await click(L('.mtabs button:visible').filter({ hasText: 'HOME' }), '탭에서 HOME으로')) return true;
     return false;
   }
 
@@ -270,11 +326,11 @@ try {
     if (k.page === 'evaluation') state.sawEval = true;
     if (state.reportClosed) { log.stop = { reason: '첫 월말 평가와 월말 결재 보고서까지 마침', page: k.page, scene: k.scene }; break; }
     let did = false;
-    try { did = await step(k); } catch (e) { log.stop = { reason: e.message, page: k.page, scene: k.scene }; break; }
+    try { did = await step(k); } catch (e) { log.stop = { reason: e.message, page: k.page, scene: k.scene }; if (SAVEDIR) writeFileSync(join(SAVEDIR, 'stuck.png'), await p.screenshot()); break; }
     if (did) { idle = 0; idleSince = Date.now(); clockSteps = 0; }
     else {
       idle++;
-      if (Date.now() - idleSince > 25000 || clockSteps > 120) {
+      if (Date.now() - idleSince > 25000 || clockSteps > 60) {
         const btns = await p.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetWidth && !b.closest('.devdock')).map(b => (b.className || '-') + ' | ' + b.textContent.trim().slice(0, 24)).slice(0, 30));
         if (SAVEDIR) { writeFileSync(join(SAVEDIR, 'stuck.json'), await p.evaluate(() => localStorage.getItem('debut-save') || '')); writeFileSync(join(SAVEDIR, 'stuck.png'), await p.screenshot()); }
         log.stop = { reason: '막힘: 알려진 동작이 없음', page: k.page, scene: k.scene, title: v.title, buttons: btns };

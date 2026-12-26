@@ -34,8 +34,8 @@ def expected_ratio(channel, file):
         if slot in ('dorm-am.webp', 'dorm-pm.webp', 'dorm-night.webp'):
             return (9, 16)
         if slot.startswith(('week2/', 'dorm/', 'paid-', 'settle-', 'pair-', 'prop-', 'weekly-')) or slot in (
-            'monthly-pass.webp', 'ceo-report.webp', 'ceo-week.webp', 'ceo-pay.webp',
-            'w1-02.webp', 'w1-08.webp', 'w1-10.webp', 'w1-16.webp', 'w1-36.webp',
+            'monthly-pass.webp', 'ceo-report.webp',
+            'w1-02.webp', 'w1-10.webp', 'w1-16.webp', 'w1-36.webp',
         ):
             return (1, 1)
     return (2, 1)
@@ -96,7 +96,6 @@ def inventory(game, index):
     add('VN', 'w54', '다섯 번째 의자', 'art/story/w54.webp', note='WeeklyStill · 데뷔 후 42주')
     add('VN', 'w68', '이건 버리지 마세요', 'art/story/w68.webp', note='WeeklyStill · 데뷔 후 56주')
     add('VN', 'w88', '오늘 여기까지', 'art/story/w88.webp', note='WeeklyStill · 데뷔 후 76주')
-    add('VN', 'w96', '저희가 짜 봤는데요', 'art/story/w96.webp', note='WeeklyStill · 데뷔 후 84주')
     add('VN', 'w104', '음악 끊어 주세요', 'art/story/w104.webp', note='WeeklyStill · 데뷔 후 92주')
     add('VN', 'w108', '다음 주에도 나오세요?', 'art/story/w108.webp', note='WeeklyStill · 2주년 공연 확인 및 선택 후일담 종료 후')
     practice_cg = re.search(r"PRACTICE_GROUP_VN_ART=storyPath\('([^']+)'\)", story).group(1)

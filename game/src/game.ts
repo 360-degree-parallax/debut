@@ -1,6 +1,7 @@
+import { eveMorning } from './core/evening';
 import { finishPersonalDay } from './core/week-plan';
 import { withRelDelta } from './core/rel-delta';
-import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy } from './core/weekend-room';
+import { openRoom, goOut, answerRoom, toNight, leaveRoom, closeBusy, settleRoom, drillSaturday } from './core/weekend-room';
 import {deliverStory} from './core/story-channels';
 import {normalizeWeeklyFanMail} from './core/hand';
 import {editAlbum} from './core/album-board';
@@ -29,7 +30,7 @@ import { introDone, introNext, laterLink, nameFandom, nameGroupFixed, nameManage
 import {ticketThread} from './core/day7';
 import { beginCameraDay, PRO_ANSWER, PRO_GENDER, tutCallClose, tutChoose, tutDone, tutFlags, tutIntroMark, tutMarkNamed, tutPosted, tutSetGender, managerNamed, tutSetMarker, tutTask, tutPick } from './core/tutscene';
 import { idolBadge, type IdolChange } from './core/idol';
-import { advance, dequeue, endDay, enqueue, finishAll, startRun, type Hooks } from './core/day';
+import { advance, dequeue, endDay, enqueue, finishAll, runUrgent, startRun, type Hooks } from './core/day';
 import { chooseIncident, type IncidentResult } from './core/incidents';
 import { chooseSettle, closeNotebook, openReport } from './core/notebook';
 import { submitReport } from './core/month-report';
@@ -41,7 +42,7 @@ import {
   OPENING_TEXT, teamSize, askQuestion, castRoute, closeWeekReport, confirmTeam, meetMember, openingScene, finishPrologue, newOpeningGame, passCandidate, signCandidate, skipTips,
   togglePick, unlockedToday, closeEval,
 } from './core/opening';
-import { monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart } from './core/month-eval';
+import { monthEvalFirst, monthEvalNext, monthEvalSkip, monthEvalStart, monthEvalPhoto, monthEvalGo, monthEvalCut } from './core/month-eval';
 import type { CastRoute, ManagerGender, OpeningFlow } from './core/model';
 import type { TaskResult } from './core/tasks';
 import { forcedApproach } from './core/tasks';
@@ -55,20 +56,22 @@ import { render } from './text/josa';
 import { sitBackstage, closeShowcase, pickArticle, closeArticle } from './core/road';
 import { openingSocial, answerTroll, feedBirthday, feedNight, feedOnIncident, feedOnTask, feedRelease, postOfficial, reviewDraft, seenFeed, seenTab, setFav, toggleFav, type DraftChoice, type TimeId, type ToneId, type TrollChoice } from './core/feed';
 import {
-  returnCall, answerCall, chatAfterSlot, chatPulse, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
+  returnCall, answerCall, chatAfterSlot, chatPulse as pulseChat, chooseCall, declineCall, laterCall, dismissJunk, readRoom, replyChat, seenProfile, sendFirst,
 } from './core/chat';
 import { noteCardOpen } from './core/link-status';
 import { memberMessages, resultText } from './text/lines';
-import { birthdayMorning, discoverFromChat, giveGift } from './core/bonds';
-import { groupVoteDue, nameCompany, nameGroup, openGroupVote, startNaming } from './core/naming';
+import { birthdayMorning, discoverFromChat } from './core/bonds';
+import { nameCompany, nameGroup, startNaming } from './core/naming';
 import { argText } from './core/playlog';
 import { closeExit, exitMoney, exitTalk } from './core/exit';
 import { pressOnIncident } from './core/press';
 import { answerLeak, answerMasked, answerSports, seenAnnual, type AnnualScene } from './core/annual';
 import { takeLifeBrief } from './core/life';
 import { bondClose, bondPick } from './core/bond-scenes';
+import { closeSeenScene, pickSeen } from './core/seen';
+import { seenNight } from './core/seen-night';
 import { cellOf, pickOneLiner, type Subject } from './text/oneliners';
-import { ensureTeam, openRoleMeeting, roleMeetingDue, rolesDoneBefore, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
+import { ensureTeam, openRoleMeeting, roleMeetingDue, setRoles, type RoleDraft, type TitleId, type PartAxis } from './core/team';
 import type { BudgetLevel } from './core/budget';
 import ROOM_TEXT from '../data/meeting-room.json';
 import { feedFandom } from './core/feed';
@@ -88,6 +91,7 @@ function teamMorning(st: GameState) {
   if (conceptDue(st, R)) openConceptMeeting(st, R);
 }
 
+import { durationText } from './core/offer-card';
 import { savePracticeFocus, type Focus } from './core/week-blocks';
 import { jobLabel, gainsSince, dailyWeek, openDay, keepOffers } from './core/day-flow';
 import { dayJobs } from './core/week-grid';
@@ -95,9 +99,11 @@ import { runWeekdays, nextDay, snap } from './core/week-auto';
 export const R = { ...RULES, realMsPerGameHour: TEST_FIXTURE.prototype.realMsPerGameHour }; // 시험판 속도(DEC-073)
 export const F = TEST_FIXTURE;
 const MAX_RESULTS = 80;
+/** 밤이 되면 오늘 직접 본 장면 · 방문 약속(DEC-341)을 먼저 정하고 나머지 LINK를 보냄 */
+const chatPulse = (st: GameState, rules: typeof R) => { seenNight(st, rules); pulseChat(st, rules); };
 
-export function newTestGame(seed = 20261211): GameState {
-  const st = newGame(seed, F.memberIds, R, F);
+export function newTestGame(seed = 20261211, ids: string[] = F.memberIds): GameState {
+  const st = newGame(seed, ids, R, F);
   st.briefing = ['첫날 아침이다. 손패에서 카드를 골라 오전 · 오후 칸에 넣는다.', `${st.checkpoint.name}까지 ${st.checkpoint.day}일.`];
   for (const { s } of subjects(st)) pickOneLiner(st, s, R); // 첫 한줄평 저장
   handMorning(st);
@@ -183,7 +189,7 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute,
     work: { task: r.order.task, before: work, after: readWork(st, r.order, R) },
-    title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
+    title: (r.order.slot ? `${SLOT_NAME[r.order.slot]} · ` : r.order.urgentHalf ? `일정 전 ${durationText(R.hand.urgentMinutes)} · ` : '') + (r.order.members.length ? `${r.def.name} — ${names(st, r.order.members)}` : r.def.name),
     approach: r.approach.label, text, roll: r.def.nocheck ? null : r.roll, changes,
     relationNotes: relationNotes(st, r.order.members.length ? r.order.members : null),
     ...(r.order.slot ? { slot: r.order.slot } : {}), ...(strong ? { strong } : {}), ...(r.combo ? { combo: r.combo } : {}),
@@ -381,19 +387,22 @@ export const act = logged({
     go: (st: GameState) => goOut(st, R),
     answer: (st: GameState, i: number) => answerRoom(st, R, i),
     night: (st: GameState) => toNight(st),
+    drill: (st: GameState) => drillSaturday(st, R, hooks),
     leave: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => leaveRoom(st, R,
       (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
       (x) => finishPersonalDay(x, R, x.day)),
     closeBusy: (st: GameState) => closeBusy(st, R),
+    settle: (st: GameState) => settleRoom(st, R),
   },
   week: {
     focus: (st: GameState, f: Record<string, Focus>) => savePracticeFocus(st, R, f),
-    run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true) => {
+    run: (st: GameState, canAdvance: (nextDay: number) => boolean = () => true, opts: { morning?: true } = {}) => {
       const from = st.day, before = snap(st);
       const r = runWeekdays(st, R, {
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
         endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        ...opts,
       });
       const w = st.studio;
       // 같은 주에 이어 가면(사건 · 연락에 답한 뒤, 이미 결과 카드를 본 뒤에도) 한 주 기록으로 이어 붙임 — 카드는 늘 이번 주 합계
@@ -406,7 +415,7 @@ export const act = logged({
       return r;
     },
     /** DEC-197: 보고 있는 날을 마감하고 다음 날 밤까지. 지난 날이면 아무것도 안 함 */
-    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true) => {
+    next: (st: GameState, from: number, canAdvance: (nextDay: number) => boolean = () => true, opts: { morning?: true } = {}) => {
       const log = st.studio?.runLog, before = log?.before ?? snap(st), start = log?.from ?? from;
       const flow = st.dayFlow, done = st.day === from && flow?.day === from ? {
         day: from, title: jobLabel(st, R, st.studio ? dayJobs(st.studio, from % 7) : []),
@@ -416,6 +425,7 @@ export const act = logged({
         start: (x) => act.start(x),
         finish: (x) => { act.finishAll(x); },
         endDay: (x) => { if (!canAdvance(x.day + 1)) return false; act.endDay(x); return true; },
+        ...opts,
       }, from);
       if (done && st.day !== from && st.dayFlow) st.dayFlow.cuts = [...st.dayFlow.cuts.filter((c) => c.day !== from && Math.floor(c.day / 7) === Math.floor(from / 7)), done];
       const w = st.studio;
@@ -447,7 +457,7 @@ export const act = logged({
   pass: (st: GameState, id: string) => passCandidate(st, id, R),
   enqueue: (st: GameState, task: string, approach: string, members: string[]) => enqueue(st, task, approach, members, R),
   dequeue: (st: GameState, uid: string) => dequeue(st, uid),
-  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } else if (st.day < 7) openDay(st); startRun(st); chatPulse(st, R); },
+  start: (st: GameState) => { if (dailyWeek(st)) { openDay(st); keepOffers(st); } else if (st.day < 7) openDay(st); runUrgent(st, R, hooks); startRun(st); chatPulse(st, R); },
   tick: (st: GameState, minutes: number) => { const r = advance(st, minutes, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   finishAll: (st: GameState) => { const r = finishAll(st, R, hooks); feedRelease(st, R); slotTakenByIncident(st, R); chatPulse(st, R); syncFixed(st, R); return r; },
   endDay: (st: GameState) => {
@@ -462,19 +472,16 @@ export const act = logged({
     endDayWithBriefing(st);
     st.briefing.unshift(...birthdayMorning(st, R, (x, id, photo, text) => feedBirthday(x, R, id, photo, text))); // 생일(DEC-092)
     handMorning(st); beginCameraDay(st,R); chatPulse(st, R);
-    // 데뷔 평가 통과 → 1일 아침 역할 회의 → 2일 아침 단톡 그룹명 투표(DEC-091 · DEC-095, con-05-debut-album §1-1)
-    if (groupVoteDue(st) && rolesDoneBefore(st)) openGroupVote(st, R);
+    eveMorning(st, R, F); // DEC-338 어젯밤 답이 바꾼 오늘 일정(오늘 손패가 정해진 뒤)
     teamMorning(st); // 역할 회의 · 콘셉트 회의(DEC-095)
   },
-  // ── 프로필 · 선물(DEC-092) · 이름 짓기(DEC-091) ──
-  gift: (st: GameState, member: string, tag: string) => giveGift(st, member, tag, R),
+  // ── 이름 짓기(DEC-091) ──
   nameCompany: (st: GameState, name: string) => nameCompany(st, name, R),
-  nameGroup: (st: GameState, pick: number | string) => {
-    const error = nameGroup(st, pick, R);
+  nameGroup: (st: GameState, name: string) => {
+    const error = nameGroup(st, name, R);
     if (!error) openingSocial(st,R);
     return error;
   },
-  openGroupVote: (st: GameState) => openGroupVote(st, R),
   // ── 숙소 개선 · 팬 이벤트(DEC-129 ④, core/dorm.ts): 큰돈은 대표 결재(품의) ──
   dorm: {
     upgrade: (st: GameState) => upgradeDorm(st, R),
@@ -546,6 +553,8 @@ export const act = logged({
     /** 관계 장면(B01~B18): 답 고르기 · 다 읽고 닫기(bond-scenes.ts) */
     bondPick: (st: GameState, choice: string) => bondPick(st, choice),
     bondClose: (st: GameState) => bondClose(st),
+    seenPick: (st: GameState, choice: number) => pickSeen(st, choice),
+    seenClose: (st: GameState) => closeSeenScene(st),
   },
   // ── 하루 업무 카드(DEC-078) ──
   hand: {
@@ -562,7 +571,7 @@ export const act = logged({
     approach: (st: GameState, slot: SlotId, approach: string, member?: string | null) => setApproach(st, slot, approach, R, member),
     clear: (st: GameState, slot: SlotId) => clearSlot(st, slot),
     reroll: (st: GameState) => reroll(st, R),
-    start: (st: GameState) => { if (st.day < 7) openDay(st); const e = startHandDay(st, R); chatPulse(st, R); return e; },
+    start: (st: GameState) => { if (st.day < 7) openDay(st); if (st.phase === 'morning' || st.phase === 'queue') runUrgent(st, R, hooks); const e = startHandDay(st, R); chatPulse(st, R); return e; },
     devRedraw: (st: GameState) => devRedraw(st, R),
     devUrgent: (st: GameState) => devUrgent(st, R),
   },
@@ -608,6 +617,9 @@ export const act = logged({
   /** DEC-205 월말 평가 화면 진행(month-eval.ts) */
   evalStart: (st: GameState) => monthEvalStart(st),
   evalFirst: (st: GameState, id: string) => monthEvalFirst(st, id, R),
+  evalPhoto: (st: GameState, day: number | null) => monthEvalPhoto(st, day),
+  evalGo: (st: GameState) => monthEvalGo(st, R),
+  evalCut: (st: GameState) => monthEvalCut(st),
   evalNext: (st: GameState, at: number) => monthEvalNext(st, at),
   evalSkip: (st: GameState) => monthEvalSkip(st),
   /** DEC-131 모의 평가 닫기: 본 날을 적고 모자란 쪽 추천 카드 1장 */
@@ -648,6 +660,14 @@ export const act = logged({
 
 
 
+/** DEC-237: 1주차를 잠금 없이 확정해 둔 저장은 2주차처럼 하루씩 이어 감(옛 「이번 주 평일 결과」도 띄우지 않음). */
+function lockFirstWeek(st: GameState) {
+  const w = st.studio;
+  if (st.day >= 7 || w?.week !== 0 || !w.plan || w.plan.daily) return;
+  w.plan.daily = true;
+  if (w.runLog) w.runLog.seen = true;
+}
+
 /** 일반 플레이 진입점. 이미 진행한 날과 배정된 멤버, 결산 기록은 다시 만들지 않는다. */
 export function enterMain(st: GameState): GameState {
   normalizeWeeklyFanMail(st,R);
@@ -657,6 +677,7 @@ export function enterMain(st: GameState): GameState {
   // 면접·전화·첫 만남 도중 재접속하면 마지막 대사에서 이어 간다.
   if (o.stage!=='play') return st;
   if (st.firstWeek08?.free) {
+    lockFirstWeek(st);
     openingSocial(st,R);
     return st;
   }

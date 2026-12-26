@@ -3,7 +3,8 @@ import {announceShow} from './feed';
 import {studioTimeMult} from './company-growth';
 import type {GameState} from './model';
 import type {Rules} from './config';
-import {applyConcert,baseSell,checkPlan,isFlop,setPlan,type ConcertPlan} from './concert';
+import {applyConcert,baseSell,checkPlan,isFlop,openTiers,ownedSongs,setPlan,type ConcertPlan} from './concert';
+import stage from '../../data/big-stage.json';
 import {gameYearDays,weekday} from './calendar';
 import {scheduleConflict,isHard} from './solo-career';
 import products from '../../data/costume-products.json';
@@ -47,4 +48,29 @@ export function rescueShow(s:GameState,R:Rules,choice:'discount'|'invite'|'cance
   announceShow(s,R,p.day,p.kind,({cancel:'공연 취소',invite:'초대권 신청 안내',discount:'추가 할인 안내'})[choice]);
   if(choice==='cancel')return applyConcert(s,R,p,options);
   return true;
+}
+/** DEC-221: 조건이 되면 대표가 POST로 한 번(체급마다) 공연을 제안. 글만 더하고 값은 바꾸지 않음. */
+export function offerShow(s:GameState,R:Rules){
+  if(s.concert?.plan||!ownedSongs(s).length)return;
+  const tier=openTiers(s,R,options).at(-1);
+  if(!tier||!showDates(s,R,tier).length)return;
+  const id=`concert:offer:${tier}`;
+  if(s.inbox.some(m=>m.id===id))return;
+  const text='대표: 「'+stage.concert.offerText.replace('{무대}',stage.concert.halls[tier-1]??'')+'」';
+  s.inbox.push({id,day:s.day,minute:s.minute,channel:'mail',from:'system',to:'manager',text,read:false});
+}
+/** 개발자 도구(화면 시험): 공연 조건 · 곡 셋 · 잔고를 채움. today = 오늘이 공연일인 계획까지. */
+export function devShow(s:GameState,today:boolean,sell?:number,cancel?:boolean){
+  s.company.debutDay??=0;
+  s.group.fandom=Math.max(s.group.fandom,70);s.group.popularity=Math.max(s.group.popularity,80);
+  s.company.balance=Math.max(s.company.balance,30000000);
+  const shelf=s.albumShelf??=[];
+  for(const [i,name] of ['정류장','유리 바닥','첫 자작곡'].entries())
+    if(!shelf.some(a=>a.name===name))shelf.push({cycle:i,day:s.day-(3-i),name,theme:'',visual:'',sound:'',title:null});
+  if(today){
+    const ids=s.members.map(m=>m.id);
+    setPlan(s,{tier:1,kind:'concert',price:'normal',day:s.day,encore:`title:${s.day-1}`,
+      setlist:[{song:`title:${s.day-3}`,members:ids},{song:`title:${s.day-2}`,members:ids.slice(0,2)},{song:`title:${s.day-1}`,members:ids}]});
+    if(sell!==undefined&&s.concert?.plan){s.concert.plan.bookedSell=sell;if(cancel)s.concert.plan.rescue='cancel';}
+  }else if(s.concert)delete s.concert.plan;
 }

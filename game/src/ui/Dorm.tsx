@@ -43,7 +43,9 @@ export function DormPanel({ s, run }: { s: GameState; run: Run }) {
             <b>{v.next.name}</b>
             <span class="small">{v.next.what}</span>
             <span class="small">{v.next.feeLabel} {v.next.fee} · {v.next.upkeepLabel} {v.next.upkeep}</span>
-            <button class="dm-go" disabled={!go || v.next.held} onClick={() => run((x) => act.dorm.upgrade(x))}>{v.next.sendLabel}</button>
+            <button class="dm-go" disabled={!go || v.next.held} onClick={() => run((x) => act.dorm.upgrade(x))}>{v.next.held ? '결재 보류 중' : v.next.sendLabel}</button>
+            {v.next.held && <small>{DORM_TEXT.dorm.held}</small>}
+            {!v.next.held && !v.next.affordable && <small>{DORM_TEXT.dorm.noMoney}</small>}
           </div>
         )}
         {v.maxText && <p class="small">{v.maxText}</p>}

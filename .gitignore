@@ -1,3 +1,4 @@
+game/verify-logs/
 /play/
 
 # Feedback Worker instance-specific configuration and Wrangler local state.

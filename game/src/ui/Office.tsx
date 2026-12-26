@@ -1,50 +1,23 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
-import { Attendance } from './Attendance';
-import { Shop } from './Shop';
-import type { MeOpen } from './me-nav';
-import { useBack } from './navigation';
+import { Wardrobe } from './Wardrobe';
+import { HOME_EVENT, RESUME_EVENT } from './ScenePause';
+import type { GameState } from '../core/model';
 import './office.css';
 
 /**
- * STORE 서비스 판(하단 탭 마지막, UX 인계 02-shell). 원래 서비스는 그대로 마운트해 두므로 입력 · 스크롤 · 게임 시각이 유지된다.
- * 상점과 출석은 이 판 하나를 같이 쓴다. 뒤로 가기는 한 번에 한 겹: 확인창(<dialog>) → 출석 → 상점 → 원래 서비스.
+ * STORE 서비스 판(하단 탭 마지막, UX 인계 02-shell). 지금은 코스튬 상점(전체 화면)뿐이다.
+ * 아래 머리 줄은 옷을 고를 멤버가 없어 상점이 비는 팀에서도 돌아갈 수 있게 둔다.
  */
-export function Storefront({ page, setPage, close, dev, active }: {
-  page: MeOpen; setPage: (p: MeOpen) => void; close: () => void; dev: boolean; active: boolean;
-}) {
-  const root = useRef<HTMLElement>(null);
-  const shopTop = useRef<{ catalog: number; nav: number } | undefined>(undefined);
-  // 상점 안에서 출석을 열었으면 닫을 때 상점으로, 메뉴 · 홈 안내에서 바로 열었으면 원래 서비스로.
-  const viaShop = useRef(false);
-  const shopKind: MeOpen = page === 'tickets' ? 'tickets' : 'shop';
-  const back = () => {
-    if (page === 'attend' && viaShop.current) { viaShop.current = false; setPage('shop'); }
-    else { viaShop.current = false; shopTop.current = undefined; close(); }
-  };
-  useBack('store', active ? back : undefined);
-  useLayoutEffect(() => {
-    if (!active) return;
-    const el = root.current!;
-    const returning = page !== 'attend' && shopTop.current !== undefined;
-    const catalog = el.querySelector<HTMLElement>('.catalog');
-    const nav = el.querySelector<HTMLElement>('.store146 nav');
-    if (returning) {
-      if (catalog) catalog.scrollTop = shopTop.current!.catalog;
-      if (nav) nav.scrollTop = shopTop.current!.nav;
-    }
-    el.querySelector<HTMLElement>(returning ? '.scene' : '[data-store-title]')?.focus({ preventScroll: true });
-  }, [page, active]);
-  const attend = () => {
-    const el = root.current;
-    shopTop.current = { catalog: el?.querySelector('.catalog')?.scrollTop ?? 0, nav: el?.querySelector('.store146 nav')?.scrollTop ?? 0 };
-    viaShop.current = true;
-    setPage('attend');
-  };
+export function Storefront({ s, run, close }: { s: GameState; run: (f: (x: GameState) => unknown) => void; close: () => void }) {
   return (
-    <section ref={root} class="pane pane-store office-store nb" aria-label={page === 'attend' ? '출석' : 'STORE'} data-store-page={page}>
-      <div class="store-body" key={page}>
-        {page !== 'attend' ? <Shop tickets={page === 'tickets'} back={back} dev={dev} attend={attend} key={shopKind} />
-          : <Attendance back={back} backLabel={viaShop.current ? 'STORE' : '닫기'} />}
+    <section class="pane pane-store office-store nb" aria-label="STORE">
+      <div class="store-body">
+        <div class="sh-page store146">
+          <header>
+            <button class="sh-back" onClick={close} aria-label="닫기">‹</button>
+            <strong>STORE</strong>
+          </header>
+        </div>
+        <Wardrobe s={s} run={run} close={close} goStory={() => { close(); dispatchEvent(new Event(HOME_EVENT)); dispatchEvent(new Event(RESUME_EVENT)); }} />
       </div>
     </section>
   );

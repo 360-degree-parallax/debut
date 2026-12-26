@@ -1,12 +1,9 @@
-import {Ticket} from './ShowDesk';
 import {useRef,useState} from 'preact/hooks';
 import {memberColor} from './vn-logic';
 import type {GameState} from '../core/model';
 import {checkProduction, setPartShares, type AlbumTrack} from '../core/album-producing';
-import {shelfInOrder} from '../core/album-shelf';
-import {completedSets, eligibleProducts, ownsCostume, wearCount, type CostumeProduct} from '../core/costumes';
-import {trophiesOf, replayOf, type TrophyKind} from '../core/trophies';
-import products from '../../data/costume-products.json';
+import {useSpots} from './TrackSpots';
+import type {CostumeProduct} from '../core/costumes';
 import {R} from '../game';
 
 type Run = (f:(s:GameState)=>unknown)=>void;
@@ -56,6 +53,8 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
   const [id,select]=useState('');
   const [draft,change]=useState<Record<string,string>>({});
   const [notice,say]=useState('');
+  const [picked,pickTrack]=useState('t1');
+  const spots=useSpots(s,run,comeback,picked);
   const p=s.producing?.[String(comeback)];
   if(!p) return null;
   const locked=p.locked || s.day>=comeback;
@@ -67,76 +66,32 @@ export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback
   const finish=()=>{select('');onEdit(false)};
   const apply=()=>run(st=>{
     if(!track||bad||st.day>=comeback||setPartShares(st,comeback,parts,R,track.id)){
-      say('배분을 적용할 수 없어요. 입력한 비율을 다시 확인해 주세요.');return;
+      say('파트 배분을 저장하지 못했어요. 멤버별 비율과 합계를 확인해 주세요.');return;
     }
-    say(trackName(track,p.tracks.indexOf(track))+' 파트를 저장했어요.');
+    say(trackName(track,p.tracks.indexOf(track))+' 파트 배분을 저장했어요.');
     finish();
   });
   return <div class="tm-release-block rd-parts"><h3>곡별 파트</h3>
     {p.tracks.map((t,i)=><div key={t.id} class="rd-track">
-      <div class="rd-row"><b>{trackName(t,i)}</b>
+      <div class="rd-row"><button type="button" class="as-name" data-track={t.id} aria-pressed={t.id===picked} disabled={!!track}
+        onClick={()=>{pickTrack(t.id);spots.reset();say('')}}><b>{trackName(t,i)}</b></button>
         {!locked&&!track&&<button type="button" aria-label={trackName(t,i)+' 파트 편집'} onClick={()=>{
           change(Object.fromEntries(Object.entries(t.parts).map(([k,n])=>[k,String(n)])));
+          if(t.id!==picked){pickTrack(t.id);spots.reset()}
           select(t.id);say('');onEdit(true);
         }}>파트 편집</button>}
       </div>
-      {t!==track?<Shares s={s} track={t}/>:<>
+      {t.id===picked&&spots.view}
+      {t.id===picked&&spots.open?null:t!==track?<Shares s={s} track={t}/>:<>
         <p>멤버별 최소 {rules.minShare}% · 센터 최소 {rules.centerMinShare}%</p>
         <Blocks s={s} center={t.center} draft={draft} change={change}/>
         <div class="rd-row"><strong aria-live="polite">합계 {total}% / {rules.partTotal}%</strong>
           <button type="button" onClick={()=>{finish();say('')}}>취소</button>
           <button type="button" class="rd-main" disabled={bad||locked} onClick={apply}>배분 적용</button>
         </div>
-        {bad&&<small>최소 비율을 지키고 합계가 {rules.partTotal}%가 되도록 정수로 입력해 주세요.</small>}
+        {bad&&<small>멤버별 최소 비율을 지켜 주세요. 합계는 {rules.partTotal}%여야 해요.</small>}
       </>}
     </div>)}
     <div role="status">{notice}</div>
   </div>;
-}
-
-const prizes:Record<TrophyKind,string>={first_win:'첫 음악방송 1위',show_win:'음악방송 1위',rookie:'신인상',main:'본상',popular:'인기상',concert:'콘서트'};
-const stages={show:'방송',concert:'콘서트',shoot:'촬영'};
-const tabs=['앨범','의상','트로피','공연'] as const;
-
-export function Collection({s,catalog=products.products}:{s:GameState;catalog?:readonly CostumeProduct[]}) {
-  const [tab,select]=useState<typeof tabs[number]>('앨범');
-  const albums=shelfInOrder(s).reverse();
-  const awards=trophiesOf(s,R).slice().sort((a,b)=>b.day-a.day);
-  const owned=eligibleProducts(catalog).filter(p=>ownsCostume(s,p.id));
-  const sets=completedSets(s,R,catalog);
-  const tickets=(s.concert?.history??[]).filter(r=>!r.cancelled).reverse();
-  const counts=[albums.length,owned.length,awards.length,tickets.length];
-  return <details class="rd-collection fl-surface">
-    <summary>컬렉션 <span>앨범 {albums.length} · 의상 {owned.length} · 트로피 {awards.length} · 공연 {tickets.length}</span></summary>
-    <div class="rd-tabs" role="group" aria-label="컬렉션 분류">
-      {tabs.map((t,i)=><button type="button" key={t} onClick={()=>select(t)} aria-pressed={tab===t}>{t} {counts[i]}</button>)}
-    </div>
-    <div class="rd-list" key={tab}>
-      {tab==='공연'&&(!tickets.length?<p>첫 공연을 마치면 티켓이 남아요.</p>:tickets.map(r=><Ticket key={r.day} s={s} r={r}/>))}
-      {tab==='앨범'&&(!albums.length?<p>첫 앨범을 발매하면 이곳에 기록돼요.</p>:albums.map(a=>
-        <details key={a.cycle}><summary><small>DAY {a.day+1} · {a.win?'1위':a.bestRank!=null?'최고 '+a.bestRank+'위':'발매'}</small>{a.name}</summary>
-          <p>{[a.theme,a.visual,a.sound].filter(Boolean).join(' · ')}</p>
-          {a.sales!=null&&<p>판매 {a.sales.toLocaleString('ko-KR')}장</p>}
-          {a.tracks?.length?a.tracks.map((t,i)=><div class="rd-track" key={t.id}>
-            <b>{trackName(t,i)}</b><Shares s={s} track={t}/></div>):a.members?.map(id=>who(s,id)).join(' · ')}
-        </details>))}
-      {tab==='의상'&&(!owned.length?<p>획득한 무대 의상이 없어요. 의상을 입고 무대에 서면 착용 기록이 남아요.</p>:owned.map(item=>{
-        const count=wearCount(s,item.member,item.id);
-        const history=s.costumes?.worn.filter(w=>w.costume===item.id&&w.member===item.member).slice().reverse();
-        return <details key={item.id}><summary><small>{who(s,item.member)} · 착용 {count}회</small>
-          {item.name||item.id}{item.setId&&sets.includes(item.setId)?' · 세트 완성':''}</summary>
-          {history?.length?history.map(w=><p key={w.day+w.stage}>DAY {w.day+1} · {stages[w.stage]}</p>):<p>최근 착용 기록이 없어요.</p>}
-        </details>;
-      }))}
-      {tab==='트로피'&&(!awards.length?<p>음악방송에서 1위를 하거나 상을 받으면 트로피가 남아요.</p>:awards.map(t=>{
-        const r=replayOf(s,R,t.id);
-        return <details key={t.id}><summary><small>DAY {t.day+1} {t.award}</small>{prizes[t.kind]}</summary>
-          {r?.kind==='rank'&&<p>{r.rank.cycle}번째 활동 · {r.rank.week}주차 · {r.rank.rank}위</p>}
-          {r?.kind==='cycle'&&<p>{r.record.cycle}번째 활동 · 무대 {r.record.shows}회</p>}
-          {r?.kind==='award'&&<><p>{r.award.year}년 차 · {r.award.award}</p>{r.award.lines?.map((l,i)=><p key={i}>{l}</p>)}</>}
-          {r?.kind==='concert'&&<p>DAY {r.result.day+1} 공연</p>}
-        </details>;
-      }))}
-    </div>
-  </details>;
 }

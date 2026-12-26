@@ -1,8 +1,9 @@
-// 「나」 탭 기기 설정 칸: 타이핑 · 정지 그림 · 효과음 · 배경음. 기기 설정(localStorage), 게임 저장과 따로. (화면 테마는 흑백 하나라 고르기 없음)
+// 「나」 탭 기기 설정 칸: 타이핑 · 정지 그림 · 효과음 · 캐릭터 목소리 · 배경음. 기기 설정(localStorage), 게임 저장과 따로. (화면 테마는 흑백 하나라 고르기 없음)
 import { useState } from 'preact/hooks';
 import { bgmOn, bgmVol, setBgm, setBgmVol } from './bgm';
 import { haptic, hapticOn, setHaptic } from './haptic';
 import { play, setSfx, setSfxVol, sfxOn, sfxVol } from './sfx';
+import { sampleVoice, setVoice, setVoiceVol, voiceOn, voiceVol } from './voice';
 import { readTyping, saveTyping } from './typing';
 import { readStillArt, saveStillArt } from './still-art';
 import { readResultLines, saveResultLines } from './result-pref';
@@ -18,6 +19,8 @@ export function ThemeSwitch({audio=true,showState=false,credits=true,onChange}:{
   const [resultLine, setResultLine] = useState(() => readResultLines());
   const [sfx, setSfxState] = useState(() => sfxOn());
   const [vol, setVol] = useState(() => sfxVol());
+  const [voice, setVoiceState] = useState(() => voiceOn());
+  const [vvol, setVvol] = useState(() => voiceVol());
   const [vib, setVib] = useState(() => hapticOn());
   const [bgm, setBgmState] = useState(() => bgmOn());
   const [bvol, setBvol] = useState(() => bgmVol());
@@ -27,7 +30,7 @@ export function ThemeSwitch({audio=true,showState=false,credits=true,onChange}:{
       <span>{label}</span>
       {adjust&&<>
         <input aria-label={label+' 크기'} type="range" min="0" max="100" step="5" value={percent} disabled={!on}
-          onInput={e=>{adjust(Number(e.currentTarget.value)/100);onChange?.()}} onChange={()=>{if(label==='효과음')play('receive')}}/>
+          onInput={e=>{adjust(Number(e.currentTarget.value)/100);onChange?.()}} onChange={()=>{if(label==='효과음')play('receive');if(label==='캐릭터 목소리')sampleVoice()}}/>
         <output>{percent}{showState ? '%' : ''}</output>
       </>}
       <button type="button" role="switch" aria-label={label} aria-checked={on} onClick={()=>{change(!on);onChange?.()}}>
@@ -37,6 +40,7 @@ export function ThemeSwitch({audio=true,showState=false,credits=true,onChange}:{
   }
   return audio?<>
     {control('효과음',sfx,v=>{setSfx(v);setSfxState(v);if(v)play('tap')},vol,v=>{setVol(v);setSfxVol(v)})}
+    {control('캐릭터 목소리',voice,v=>{setVoice(v);setVoiceState(v);if(v)sampleVoice()},vvol,v=>{setVvol(v);setVoiceVol(v)})}
     {control('배경음',bgm,v=>{setBgm(v);setBgmState(v)},bvol,v=>{setBvol(v);setBgmVol(v)})}
     {control('진동',vib,v=>{setHaptic(v);setVib(v);if(v)haptic('tok')})}
     {credits&&<MusicCredits/>}
@@ -51,14 +55,9 @@ export function MusicCredits() {
   return (
     <details class="music-credits" style={{display:'block',height:'auto',padding:'10px 0',lineHeight:1.6}}>
       <summary style={{cursor:'pointer'}}>음악 제작진과 라이선스</summary>
-      <p>DEBUT 오리지널 음악</p>
-      <p>Salamander Grand Piano V2 · Alexander Holm<br/>
-        <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener noreferrer">피아노 샘플</a>을 리샘플링하고 게임 음악에 믹싱했습니다.{' '}
-        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>
-      </p>
-      <p>FluidR3 GM · Frank Wen and contributors<br/>
-        Copyright © 2000–2002, 2008 Frank Wen ·{' '}
-        <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">MIT License</a>
+      <p>DEBUT 오리지널 음악과 효과음</p>
+      <p>관객 소리 · Red Library: Crowds (USC 영화학교 · Sunset Editorial Collection)<br/>
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>
       </p>
     </details>
   );

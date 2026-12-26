@@ -30,7 +30,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 | 기획·운영·밸런스 | [GAME](00-bible/01-game.md) | [기획과 실측](AGENT-WORKFLOWS.md#planning) |
 | 인물·관계·호칭 | [CHARACTER](00-bible/02-character.md) | [화법](00-bible/02-character.md#voice) |
 | 대사·SNS·사건·예시 한 줄 | [SCENARIO](00-bible/03-scenario.md) | [초고 전 필수 원문과 문체 검수](AGENT-WORKFLOWS.md#writing) |
-| 화면·시안·모션 | [UX/BX · 어두운 톤(DEC-209)](00-bible/04-ux-bx.md#fanlight) | [화면 규격과 상태](AGENT-WORKFLOWS.md#ux-bx) |
+| 화면·시안·모션 | [UX/BX · 어두운 톤(DEC-209) · 픽셀 재질(DEC-259)](00-bible/04-ux-bx.md#fanlight) | [화면 규격과 상태](AGENT-WORKFLOWS.md#ux-bx) |
 | 도트·CG·이미지 | [ART](00-bible/05-art.md) | [승인 원화와 연결](AGENT-WORKFLOWS.md#assets) |
 
 [DB·화면 키](01-database/README.md) · [승인 원문·사례](02-reference/README.md) · [사건 분기](AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신) · [문서 갱신](AGENT-WORKFLOWS.md#bible-maintenance) · [시장조사](AGENT-WORKFLOWS.md#research)
@@ -47,7 +47,7 @@ Codex와 Claude 모두 변경·제작·검수 작업 시작 시 [PROJECT.md](PRO
 
 ## 게임 코드에서 지킬 것
 
-수정 전 [개발·저장·검사 절차](AGENT-WORKFLOWS.md#game-dev)를 따른다. 기존 검사를 지우거나 완화하지 않는다. 코드 커밋 전 `cd game && npm run check`. 게임 문구는 [문장 5원칙](AGENT-WORKFLOWS.md#polish5-check)까지 검수한다.
+수정 전 [개발·저장·검사 절차](AGENT-WORKFLOWS.md#game-dev)를 따른다. 기존 검사를 지우거나 완화하지 않는다. 코드 커밋 전 `cd game && npm run check`. 게임 문구는 [DEBUT UI 문구 기준](game/docs/ui-copy.md)과 [문장 5원칙](AGENT-WORKFLOWS.md#polish5-check)까지 검수한다.
 
 결과는 [작업별 완료 기준](AGENT-WORKFLOWS.md#finish)으로 확인하고 [검증 범위와 남은 일](AGENT-WORKFLOWS.md#reporting)을 보고한다.
 

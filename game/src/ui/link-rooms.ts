@@ -8,7 +8,6 @@ import type { ChatLine } from '../core/chat-model';
 import type { GameState } from '../core/model';
 import { RULES as R } from '../core/config';
 import { badgeOf, chatTabBadge, roomBadge, type Badge } from './badges';
-import {aiLog} from '../core/aichat';
 
 export interface RoomItem {
   follow?:ReturnType<typeof followInfo>;
@@ -104,7 +103,6 @@ export function searchLinkRooms(s:GameState,lists:LinkLists,query:string):LinkLi
     if(visible.has(id)&&arrived(s,{at:m.day*1440+m.minute})&&matches(m.text))found.add(id);
   }
   for(const r of lists.friends){
-    if(visible.has(r.id)&&r.kind==='member'&&aiLog(s,r.id).some(l=>l.kind!=='notice'&&arrived(s,l)&&matches(l.text)))found.add(r.id);
   }
   const include=(r:RoomItem)=>matches(r.name)||found.has(r.id);
   return {

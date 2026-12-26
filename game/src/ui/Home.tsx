@@ -1,59 +1,30 @@
 import { GroupLevel } from './GroupLevel';
-import {PhotoHome} from './PhotoHome';
+import {SunHome} from './SunHome';
 import {weeklyProgress} from '../core/studio';
 import { useBack } from './navigation';
-import { Sheet as ModalSheet, Card, Notice } from './kit';
+import { takeReturn } from './return-nav';
+import { Sheet as ModalSheet, Notice } from './kit';
 // 첫 팀의 주간표는 HOME 06, 다른 편성과 손패는 기존 홈 A를 쓴다.
 // 값 계산은 home-view.ts, 이 파일은 그리기와 화면 안 이동(상세 화면 · 바텀시트)만. 엔진 상태는 받은 것만 읽고, 일정을 바꾸는 일은 호출하는 쪽(DayHand)이 준 함수로만 한다.
 // 바텀시트는 둘뿐: 재화 · 능력치 보기, 일정 넣기 확인. 소식 상세는 전체 화면(뒤로 있음). 숨김 값은 받지도 내지도 않음.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { calOf, weekday } from '../core/calendar';
-import { points } from '../core/points';
-import { PRESSURE_TEXT } from '../core/pressure-state';
-import { RECOG_TEXT, nextDoor } from '../core/recognition-state';
-import { todayGoal } from '../core/today';
 import { WordReview } from './pulse/WordReview';
 import { pulseView, reviewMail } from '../core/feed';
 import type { GameState, Message } from '../core/model';
-import { effectLines, settleView } from '../core/offer-card';
-import { taskMinutes } from '../core/tasks';
-import { durationText } from '../core/offer-card';
 import { F, R } from '../game';
 import { BadgeMark } from './BadgeMark';
-import { followBadge } from './badges';
 import { FaceCrop, MainBar, PickHead } from './DayParts';
-import { StatusBand } from './HomeBits';
 import { HT, type HeroView, type NewsItem, type ResView, type SchedSlot } from './home-view';
 import { portraitUrl } from './Face';
-import { DDay, Money, Num } from './num';
+import { DDay, Money} from './num';
 import { PostBody } from './post-body';
-import { ForecastTag } from './Signpost';
-import { chatTotal } from '../core/wallet';
-import { attendBadge, pendingVigor, useWallet } from './wallet-store';
-import { GiftIcon } from './GiftIcon';
-import { requestMePage } from './me-nav';
-import { rewardAlertsOn, useShellRequest } from './shell-nav';
-import { VigorChip } from './VigorGate';
-import { paidMode } from './edition-store';
+import { useShellRequest } from './shell-nav';
 
 import './home.css';
-import {headerLevel,weekTitle,exactWon} from './week-header';
-import {num} from './week-delta';
-import {linkOpen} from '../core/chat';
-
-function ChatChip() {
-  return paidMode() ? null : <Tickets />; // 유료판은 대화권이 없음(DEC-189 · 182)
-}
-function Tickets() {
-  const wallet = useWallet();
-  const count = chatTotal(wallet).toLocaleString('ko-KR');
-  const detail = '유상 '+wallet.chat+'장 · 무상 '+wallet.chatFree+'장';
-  return <span class="ticket-count" title={detail} aria-label={'LINK 대화권 '+count+'장 · '+detail}>
-    <Ico d="M2 5H22V10Q18 12 22 14V19H2V14Q6 12 2 10ZM16 6V9M16 10V14M16 15V18"/>
-    <b>{count}</b>장
-  </span>;
-}
+import {headerLevel,weekTitle} from './week-header';
+import { useHomeChips, urgentLine } from './home-chips';
 
 type Run = (f: (s: GameState) => unknown) => void;
 const WD = ['월', '화', '수', '목', '금', '토', '일'];
@@ -70,9 +41,9 @@ const ICON = {
 };
 
 // ── 바텀시트(공통) ───────────────────────────────────────
-export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ComponentChildren }) {
+export function Sheet({ label, onClose, children, night }: { label: string; onClose: () => void; children: ComponentChildren; night?: boolean }) {
   return (
-    <ModalSheet class="hm-sheet" label={label} onDismiss={onClose}>
+    <ModalSheet class={'hm-sheet'+(night?' hm-night':'')} label={label} onDismiss={onClose}>
       <header class="hm-sheet-head"><b>{label}</b><button type="button" class="hm-x" aria-label={HT.res.close} onClick={onClose}>×</button></header>
       <div class="hm-sheet-body">{children}</div>
     </ModalSheet>
@@ -86,24 +57,12 @@ function DDayText({ r }: { r: ResView['dday'] }) {
   return <em class="hm-dd">{`${r.year}년차`}</em>;
 }
 
-/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · PULSE · 출석으로 바로 감. 스토어는 하단 STORE 탭 하나만(윗줄 중복 입구 없앰). 오늘 받을 보상이 있으면 점. */
-function MenuBtn({ onMenu, alert }: { onMenu: () => void; alert: boolean }) {
-  const pending = alert && !!attendBadge(useWallet());
+/** 윗줄 전체 메뉴(UX 인계 02-shell): 주간표 · PULSE로 바로 감. */
+function MenuBtn({ onMenu }: { onMenu: () => void }) {
   return (
-    <button type="button" class="hm-menu" data-home-menu aria-haspopup="dialog" aria-label={pending ? '전체 메뉴 · 오늘 받을 보상' : '전체 메뉴'} onClick={onMenu}>
+    <button type="button" class="hm-menu" data-home-menu aria-haspopup="dialog" aria-label="전체 메뉴" onClick={onMenu}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-      메뉴{pending && <i />}
-    </button>
-  );
-}
-
-/** HOME 「오늘 받을 보상」 안내: 첫 접속 자동 창 대신(사용자 확정 2026-12-16). 누르면 출석 도장판. 다 받았거나 튜토리얼 중이면 안 보임. */
-function RewardNotice({ s }: { s: GameState }) {
-  const n = pendingVigor(useWallet());
-  if (!n || !rewardAlertsOn(s)) return null;
-  return (
-    <button type="button" class="hm-reward fl-surface" data-home-reward onClick={() => requestMePage('attend')}>
-      <GiftIcon /><span>오늘 받을 보상</span><b>활력 +{n}</b><span aria-hidden="true">›</span>
+      메뉴
     </button>
   );
 }
@@ -118,55 +77,16 @@ export function HomeHeader({s,res,onRes,onMenu,onCash}: {
     <header class="sbar hm-head ux-head">
       <div class="hm-top">
         <span class="hm-day" data-game-day={s.day+1}><b>{weekTitle(s)}</b><span>{wd}요일</span></span>
-        <MenuBtn onMenu={onMenu} alert={rewardAlertsOn(s)} />
+        <MenuBtn onMenu={onMenu} />
       </div>
-      <div class={'hm-stats' + (paidMode() ? ' solo' : '')}>
+      <div class="hm-stats solo">
         <button type="button" class="hm-res" data-home-res aria-label={HT.header.resTitle + " · " + "TEAM 그룹 현황"} title={"TEAM 그룹 현황"} onClick={e=>onCash&&(e.target as Element).closest('[data-cash]')?onCash():onRes()}>
           {level==null?<DDayText r={res.dday}/>:<strong aria-label={'그룹 레벨 '+level}>Lv. {level}</strong>}
           <span data-cash title={HT.res.balance}><Ico d={ICON.money}/><Money v={res.balance}/></span>
         </button>
-        <VigorChip/><ChatChip/>
       </div>
     </header>
   );
-}
-
-/** 목표 줄: 본업 평균 · 기준 · 인기 · 다음 문(옛 홈의 「오늘 브리핑」 카드 안에 있던 값). 공개 값만. */
-function GoalLines({ s }: { s: GameState }) {
-  const goal = todayGoal(s, R);
-  const door = nextDoor(s, R);
-  const popLine = goal.pop !== null && goal.popTarget !== null;
-  if (goal.avg === null && !popLine && !door) return null;
-  return (
-    <Card class="hm-goal">
-      {goal.avg !== null && goal.target !== null && <p>본업 평균 <b>{num(points(goal.avg, R))}</b> / 기준 {num(points(goal.target, R))}</p>}
-      {popLine && <p>{PRESSURE_TEXT.goal.pop} <b>{goal.pop}</b> / {goal.popTarget}</p>}
-      {door && <p>{RECOG_TEXT.bar.replace('{문}', door.name)} <span class="st-meter" aria-label={`${door.filled} / ${door.total}`}>{Array.from({ length: door.total }, (_, i) => <i key={i} class={i < door.filled ? 'filled' : ''} />)}</span></p>}
-      {goal.pop !== null && <ForecastTag s={s} />}
-    </Card>
-  );
-}
-
-export function TeamResources({s,res,back,company,members,manager}:{s:GameState;res:ResView;back:()=>void;company:()=>void;members:()=>void;manager:()=>void}){
-  return <div class="team-resources">
-    <section>
-      <div><b>{res.dday.kind==='goal'?res.dday.name:res.dday.kind==='debut'?'데뷔 평가':s.checkpoint.name}</b><DDayText r={res.dday}/></div>
-      <GoalLines s={s}/>
-      <div>팬덤 <b><Num value={res.fans}/></b></div>
-      <div class="res-people">{s.members.map(m=><span key={m.id}>{m.name.slice(1)} {Math.round(m.state.stamina)}<progress aria-label={m.name+' 체력'} value={m.state.stamina} max={100}/></span>)}</div>
-    </section>
-    <section>
-      <div><b>재화와 능력치</b><button onClick={back}>‹ 돌아가기</button></div>
-      <div class="res-links">
-        <button onClick={company}>회사 자금 ›<b>{exactWon(res.balance)}</b></button>
-        {!paidMode()&&<><div>행동력 <VigorChip/></div>
-        <button class="sb-ct" aria-label="대화권 상점 열기" onClick={()=>requestMePage('tickets')}>{linkOpen(s,R)?'대화권':'LINK 잠김'} ›<ChatChip/></button></>}
-        <button onClick={manager}>매니저 역량 ›</button>
-      </div>
-      <button onClick={members}>멤버 실력　›</button>
-      <StatusBand s={s}/>
-    </section>
-  </div>
 }
 
 // ── 대표 사건 ────────────────────────────────────────────
@@ -174,8 +94,9 @@ export function HeroCard({ hero, onOpen }: { hero: HeroView; onOpen: () => void 
   if(hero.kind==='offer')return <button type="button" class="hm-hero k-offer hm-proposal" data-hero="offer" onClick={onOpen}>
     <span class="hm-proposal-meta"><span>{hero.stamp}</span><small>{hero.kicker}</small></span>
     <b>{hero.title}</b>
+    {hero.info&&<span class="hm-proposal-info">{hero.info}</span>}
     {hero.net&&<span class="hm-proposal-value">{hero.net}</span>}
-    <i aria-label={HT.hero.enter}><Ico d={ICON.arrow}/></i>
+    <i aria-label={hero.urgent?HT.urgent.listen:HT.detail.put}><Ico d={ICON.arrow}/></i>
   </button>;
   const live = hero.kind === 'incident';
   return (
@@ -238,7 +159,7 @@ export function SchedTiles({ slots, onSlot, onWeekly }: { slots: SchedSlot[]; on
 }
 
 // ── 상세 화면 ────────────────────────────────────────────
-function Detail({ title, onBack, children }: { title: string; onBack: () => void; children: ComponentChildren }) {
+export function Detail({ title, onBack, children }: { title: string; onBack: () => void; children: ComponentChildren }) {
   useBack('today',onBack);
   return (
     <div class="hm-detail" data-home-detail>
@@ -248,25 +169,7 @@ function Detail({ title, onBack, children }: { title: string; onBack: () => void
   );
 }
 
-/** 제안 상세: 제목 · 기한 · 정산 · 효과. 「일정에 넣기」는 확인 시트를 거친다(상세를 여는 것만으로는 아무것도 바뀌지 않음). */
-function OfferDetail({ s, hero, problem, onBack, onPut }: { s: GameState; hero: HeroView; problem: string; onBack: () => void; onPut: () => void }) {
-  const job = hero.job!;
-  const view = settleView(s, job, R);
-  const fx = effectLines(s, job, R);
-  return (
-    <Detail title={HT.detail.offer} onBack={onBack}>
-      <div class="hm-offer-art" style={hero.art ? { backgroundImage: `url("${portraitUrl(hero.art)}")` } : undefined}><span class="hm-stamp">{hero.stamp}</span></div>
-      <h3 class="hm-offer-title">{hero.title}</h3>
-      <p class="hm-offer-meta">{[hero.kicker, durationText(taskMinutes(job))].filter(Boolean).join(' · ')}</p>
-      <ul class="hm-lines" aria-label={view.line.label}>{view.detail.map((l) => <li key={l.text} data-tone={l.tone}>{l.text}</li>)}</ul>
-      <ul class="hm-lines">{fx.all.map((l) => <li key={l.text} data-tone={l.tone}>{l.text}</li>)}{fx.xp && <li>{fx.xp}</li>}</ul>
-      {problem && <Notice tone="warning">{problem}</Notice>}
-      <MainBar label={HT.detail.put} disabled={!!problem} onClick={onPut} />
-    </Detail>
-  );
-}
-
-export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: 'offer' } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
+export type HomeView = null | { t: 'weekly'; half?: SchedSlot['slot'] } | { t: 'mail'; id: string } | { t: 'pulse'; id: string } | { t: 'brief' };
 
 export interface HomeScreenProps {
   s: GameState; run: Run;
@@ -296,12 +199,11 @@ export interface HomeScreenProps {
   top?: ComponentChildren; bottom?: ComponentChildren;
   /** 아침 브리핑 줄 · 새로 열림 줄 */
   briefing: string[]; guide: string[];
-  /** 옛 손패 홈(.wf-home): 튜토리얼 강조가 찾는 이름을 그대로 둠 */
-  tile?: boolean;
 }
 
 export function HomeScreen(p: HomeScreenProps) {
   const { s, run, hero, news, slots } = p;
+  const chips = useHomeChips(s, p.goRoom);
   const photo = !!p.room && !!p.weekly;
 
 
@@ -337,7 +239,7 @@ export function HomeScreen(p: HomeScreenProps) {
     else if (n.kind === 'pulse' && n.post) setView({ t: 'pulse', id: n.post });
   };
   const openHero = () => {
-    if (hero.kind === 'offer') setView({ t: 'offer' });
+    if (hero.kind === 'offer') { setErr(''); setSheet('put'); } // 상세 화면 없이 바로 확인 시트(DEC-227)
     else if (hero.kind === 'incident') {
       if (hero.room) p.goRoom(hero.room);
       else if (hero.msg) setView({ t: 'mail', id: hero.msg });
@@ -355,20 +257,18 @@ export function HomeScreen(p: HomeScreenProps) {
     <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
     {p.weekly&&<button class="btn-primary" onClick={()=>{setSheet(null);setView({t:'weekly'})}}>주간 일정 보기　›</button>}
   </Sheet>:sheet === 'put' ? (
-      <Sheet label={dropAsk?.title ?? HT.confirm.title} onClose={() => setSheet(null)}>
-        <p class="hm-confirm" data-confirm-put>{err || (dropAsk ? dropAsk.body : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
+      <Sheet night label={dropAsk?.title ?? (hero.urgent ? HT.urgent.listenTitle : HT.confirm.title)} onClose={() => setSheet(null)}>
+        <p class="hm-confirm" data-confirm-put>{err || p.problem(hero) || (dropAsk ? dropAsk.body : hero.urgent ? hero.urgent : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
         <div class="hm-confirm-acts">
           <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{dropAsk?.cancel ?? HT.confirm.cancel}</button>
-          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? HT.confirm.ok}</button>
+          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? (hero.urgent ? HT.urgent.listen : HT.confirm.ok)}</button>
         </div>
       </Sheet>
     ) : null;
 
   let body: ComponentChildren;
   if (view?.t === 'weekly') {
-    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else back()}}>{p.weekly?.(view.half)}</Detail>;
-  } else if (view?.t === 'offer' && hero.job) {
-    body = <OfferDetail s={s} hero={hero} problem={p.problem(hero)} onBack={back} onPut={() => setSheet('put')} />;
+    body = <Detail title={HT.sched.weeklyHead} onBack={()=>{if(p.editRequest)p.cancelEdit?.();else{back();takeReturn('weekly')}}}>{p.weekly?.(view.half)}</Detail>;
   } else if (view?.t === 'mail') {
     const m = s.inbox.find((x) => x.id === view.id);
     const review = m && reviewMail(s,m);
@@ -381,9 +281,9 @@ export function HomeScreen(p: HomeScreenProps) {
     body = <Detail title={HT.detail.brief} onBack={back}><div class="hm-brief-lines">{p.briefing.map((l, i) => <p key={i}>{l}</p>)}</div></Detail>;
   } else if (photo) {
     const weekly=()=>setView({t:'weekly'});
-    body=<PhotoHome s={s} slots={slots} weekly={weekly} run={run} month={()=>p.onNote(true)}
-      urgent={p.cameraRequest?{label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
-        hero.kind==='offer'||hero.kind==='incident'?{label:[hero.stamp,hero.title].filter(Boolean).join(' · '),open:openHero}:undefined}
+    const main=p.cameraRequest?{key:'camera',label:'오늘까지 · 팀 소개 영상',open:p.cameraRequest}:
+      hero.kind==='offer'||hero.kind==='incident'?{key:hero.key,kind:hero.kind==='offer'?'card':'incident',label:(hero.kind==='offer'?[hero.title,hero.info,hero.stamp.split(' · ').at(-1)]:[hero.stamp,hero.title]).filter(Boolean).join(' · '),open:openHero}:undefined;
+    body=<SunHome s={s} slots={slots} weekly={weekly} run={run} goRoom={p.goRoom} month={()=>p.onNote(true)} chips={main?[...chips,main]:chips}
       label={p.cta.label}
       disabled={p.cta.disabled} proceed={p.cta.toWeekly?weekly:p.cta.onClick??weekly}/>;
   } else {
@@ -392,7 +292,8 @@ export function HomeScreen(p: HomeScreenProps) {
 
         <div class="hm-scroll" ref={homeScroll} onScroll={e=>{lastScroll.current=e.currentTarget.scrollTop}}>
           <GroupLevel s={s}/>
-          <RewardNotice s={s} />
+          {!!urgentLine(s)&&<p class="hm-half" data-half-line role="status">{urgentLine(s)}</p>}
+          {chips.length>0&&<ul class="hm-chips">{chips.map(c=><li key={c.key}><button type="button" data-chip={c.kind} onClick={c.open}>{c.label}　›</button></li>)}</ul>}
           {p.top}
           {s.studio?.mission?.selected&&s.day%7===4&&p.weekly&&!weeklyProgress(s.studio).reached&&<button class="hm-brief" onClick={()=>setView({t:'weekly'})}>남은 일정 보기　›</button>}
           {headline}
@@ -406,11 +307,11 @@ export function HomeScreen(p: HomeScreenProps) {
       </>
     );
   }
-  return <div class={`home-a ${p.tile ? 'wf-home' : ''}`} data-home="a">{body}{sheetEl}</div>;
+  return <div class="home-a" data-home="a">{body}{sheetEl}</div>;
 }
 
 /** 메일 상세 안쪽: 열면 읽음(답장 · 수락은 안 함). 사건 선택지는 메일 칸 그대로. */
-function MailBody({ s, run, m, render }: { s: GameState; run: Run; m: Message | undefined; render: (m: Message) => ComponentChildren }) {
+export function MailBody({ s, run, m, render }: { s: GameState; run: Run; m: Message | undefined; render: (m: Message) => ComponentChildren }) {
   const id = m?.id;
   useEffect(() => { if (m && !m.read && !m.incident) run((x) => { const t = x.inbox.find((y) => y.id === id); if (t) t.read = true; }); }, [id]);
   return <div class="hm-mail bf-body">{m ? render(m) : <p class="hm-empty">{HT.news.empty}</p>}</div>;

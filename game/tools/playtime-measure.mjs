@@ -1,4 +1,4 @@
-// 하루 플레이 시간 재기(실시간 재화 vigor 재조정용). 규칙 · 값은 건드리지 않고 화면만 자동으로 눌러 본다.
+// 하루 플레이 시간 재기. 규칙 · 값은 건드리지 않고 화면만 자동으로 눌러 본다.
 // 쓰는 법: npm run build && npx vite preview --port 5471 --strictPort &  →  node tools/playtime-measure.mjs [주소] [끝낼 날 수=14] [결과 json 경로]
 // 날마다 기록: 누른 횟수(taps) · 화면 수(screens) · 읽을 글자 수(chars, 한글이 든 글 조각을 하루에 한 번씩만) · 즉시 진행으로 건너뛴 게임 시간(runMin) · 막힌 곳.
 // 화면 검사기(webdriver)라 타자 효과가 꺼지고 재화 문턱이 없음 — 시간은 코드에서 읽은 값으로 따로 어림(보고서 참고).
@@ -193,8 +193,7 @@ for (let it = 0; it < 4000; it++) {
     }
     if (!acted && (await has('.chat-back'))) { await tap(page.locator('.chat-back'), '방 나가기'); acted = 'chatback'; }
     if (!acted && (await has('.mtabs button')) && !(await page.locator('.mtabs button.on', { hasText: '스케줄' }).count()) && !(await has('.mainbtn.go, .studio, .wf-night'))) { await tap(page.locator('.mtabs button', { hasText: '스케줄' }), '스케줄 탭'); acted = 'home'; }
-    if (!acted && (await has('.end-day .end-go:not([disabled])'))) { await tap(page.locator('.end-day .end-go'), '하루 마치기(확인)'); acted = 'endsheet'; }
-    if (!acted && (await has('.end-day [data-end=review] button'))) { await tap(page.locator('.end-day [data-end=review] button'), '검수하러 가기'); acted = 'endreview'; }
+    if (!acted && (await has('.nm-item[data-must]'))) { await tap(page.locator('.nm-item[data-must]').first(), '검수하러 가기'); acted = 'endreview'; }
     if (!acted && (await has('.wf-night .mainbtn.go'))) { await tap(page.locator('.wf-night .mainbtn.go'), '하루 마치기'); acted = 'night'; }
     if (!acted && (await has('.mainbtn.go'))) { await tap(page.locator('.mainbtn.go'), '주 버튼'); acted = 'mainbtn'; }
     if (!acted && (await has('button:has-text("하루 마치기")'))) { await tap(page.locator('button:has-text("하루 마치기")'), '하루 마치기'); acted = 'endday'; }

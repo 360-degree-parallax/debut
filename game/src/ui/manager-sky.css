@@ -1,0 +1,204 @@
+/* 매니저의 하늘 · 사원증(DEC-246, 모양 DEC-281): 매끈한 밤 · 네모 별 점 · 연보라 별. 단추는 px-btn.css의 값, 글꼴은 프리텐다드 500 · 600 */
+.wrap.app:not(#_) .sk {position:fixed;top:0;bottom:0;left:var(--game-left,0px);right:var(--game-right,0px);z-index:60;margin:0;max-width:none;box-sizing:border-box;overflow:hidden;background:#0c0720;color:#fff;font-family:var(--px-ui-font);font-weight:var(--px-w-text);letter-spacing:var(--px-track);word-break:keep-all;white-space:normal;text-align:left;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap.app:not(#_) .sk .sk-stage {position:relative;width:100%;height:100%;overflow:hidden}
+.wrap.app:not(#_) .sk-bg {position:absolute;inset:0;background:radial-gradient(ellipse at var(--at),#7a3fd04d,transparent 62%),radial-gradient(ellipse at 88% 6%,#2c5fae52,transparent 46%),radial-gradient(ellipse at 20% 104%,#d05ab442,transparent 44%),linear-gradient(#0d0920,#1f1150)}
+.wrap.app:not(#_) .sk-bg svg {position:absolute;inset:0}
+.wrap.app:not(#_) .sk svg {overflow:visible}
+.wrap.app:not(#_) .sk :where(span,small,p,b,em,h2,h3) {background:none;letter-spacing:inherit}
+
+.wrap.app:not(#_) .sk header.sk-head {margin:0;padding:0;border:0;background:none;position:absolute;z-index:6;top:14px;right:16px;display:flex;align-items:center;gap:12px;min-height:46px;pointer-events:none}
+.wrap.app:not(#_) .sk .sk-head>* {pointer-events:auto}
+.wrap.app:not(#_) .sk button {margin:0;box-sizing:border-box;font-family:var(--px-ui-font);letter-spacing:var(--px-track);box-shadow:none;text-transform:none}
+.wrap.app:not(#_) .sk .sk-back {display:flex;align-items:center;gap:14px;min-height:44px;width:auto;padding:0 4px 0 0;border:0;background:none;color:#fff;font-size:24px;line-height:1.3}
+.wrap.app:not(#_) .sk-back span {color:#fff;font-weight:var(--px-w-strong)}
+.wrap.app:not(#_) .sk-back b {font-weight:var(--px-w-strong);white-space:nowrap}
+.wrap.app:not(#_) .sk-count {margin-left:auto;font-size:16px;font-weight:var(--px-w-strong);color:#fff;text-align:right;line-height:1.3}
+.wrap.app:not(#_) .sk .sk-pill {flex:none;min-height:44px;min-width:72px;width:auto;padding:0 16px;border:0;border-radius:0;background:var(--px-btn-sub);color:#e6dcf7;font-size:15px;font-weight:var(--px-w-strong)}
+
+/* 하늘 */
+.wrap.app:not(#_) .sk .sk-cons {position:absolute;z-index:3;padding:0;border:0;border-radius:20px;background:none;color:#fff;min-height:44px}
+.wrap.app:not(#_) .sk-cons svg {position:absolute;left:0;top:0}
+.wrap.app:not(#_) .sk-prop {position:absolute;inset:0;background:50% 50%/cover;opacity:.5;filter:saturate(.8);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}
+.wrap.app:not(#_) .sk-line {stroke:#8a78c4;stroke-width:1.2;stroke-dasharray:3 4}
+.wrap.app:not(#_) .sk-line.on {stroke:#c9a8ff;stroke-width:2;stroke-dasharray:none}
+.wrap.app:not(#_) .sk-root {fill:#dbb6ff;shape-rendering:crispEdges}
+.wrap.app:not(#_) .sk-on {fill:#fff;filter:drop-shadow(0 0 5px #c9a8ff) drop-shadow(0 0 12px #a673ff)}
+.wrap.app:not(#_) .sk-off {fill:#1a1040;stroke:#8f7ecb;stroke-width:1.5;shape-rendering:crispEdges}
+.wrap.app:not(#_) .sk-ready circle {fill:#3a1f86;stroke:#fff;stroke-width:2.4}
+.wrap.app:not(#_) .sk-ready path {fill:#fff}
+.wrap.app:not(#_) .sk-ready {filter:drop-shadow(0 0 7px #b58cff);animation:sk-twinkle 2.4s ease-in-out infinite}
+@keyframes sk-twinkle {50% {opacity:.6;filter:drop-shadow(0 0 2px #b58cff)}}
+.wrap.app:not(#_) .sk-name {position:absolute;left:-10px;right:-10px;top:calc(100% + 2px);display:block;text-align:center;font-size:18px;font-weight:var(--px-w-strong);white-space:nowrap;text-shadow:var(--px-ui-shadow)}
+.wrap.app:not(#_) .sk-name em {font-style:normal;margin-left:8px;color:#c4b5e6}
+.wrap.app:not(#_) .sk-name em.on {color:#fff}
+.wrap.app:not(#_) .sk-name small {font-size:14px;color:#d5c9ea}
+.wrap.app:not(#_) .sk-lead {position:absolute;left:0;top:0;z-index:4;pointer-events:none}
+.wrap.app:not(#_) .sk-lead line {stroke:#c9b2ff;stroke-width:1.2}
+.wrap.app:not(#_) .sk .sk-call {position:absolute;z-index:5;display:block;min-height:50px;height:auto;padding:6px 14px 7px;border:0;border-radius:0;background:var(--px-opt-on);color:#fff;text-align:left}
+.wrap.app:not(#_) .sk-call b {display:block;text-wrap:balance;word-break:keep-all;font-size:15px;font-weight:var(--px-w-strong);line-height:1.3}
+.wrap.app:not(#_) .sk-call small {display:block;margin-top:2px;font-size:14px;font-weight:var(--px-w-text);color:#efe2ff}
+
+/* 길 */
+.wrap.app:not(#_) .sk-paths {position:absolute;left:0;top:0;pointer-events:none}
+.wrap.app:not(#_) .sk-path {fill:none;stroke:#8a78c4;stroke-width:1.5;stroke-dasharray:5 5}
+.wrap.app:not(#_) .sk-path.on {stroke:#c9a8ff;stroke-width:2;stroke-dasharray:none}
+.wrap.app:not(#_) .sk-hub {position:absolute;width:52px;height:52px;box-sizing:border-box;border:1px solid #ffffffb0;border-radius:0;background:#2a1a58 30% 40%/190%;box-shadow:0 0 22px #8a55f290}
+.wrap.app:not(#_) .sk-skill {position:absolute;width:80px;text-align:center;font-size:17px;font-weight:var(--px-w-strong);color:#fff;text-shadow:var(--px-ui-shadow)}
+.wrap.app:not(#_) .sk-skill.on {color:#ffc4e8}
+.wrap.app:not(#_) .sk .sk-node {position:absolute;z-index:3;display:block;width:44px;height:44px;min-height:0;min-width:0;padding:0;border:0;border-radius:50%;background:none;color:#fff;overflow:visible}
+.wrap.app:not(#_) .sk-node svg {display:block;overflow:visible}
+.wrap.app:not(#_) .sk-node .sk-gap {display:none}
+.wrap.app:not(#_) .sk-node.sel::after {content:'';position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#8a55f2e6 45%,#8a55f200)}
+.wrap.app:not(#_) .sk-node span {position:absolute;top:36px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:var(--px-w-text);line-height:18px;text-align:center;color:#b3a4d8;text-shadow:var(--px-ui-shadow);cursor:pointer}
+.wrap.app:not(#_) .sk-node.on span,.wrap.app:not(#_) .sk-node.ready span,.wrap.app:not(#_) .sk-node.sel span {color:#fff}
+.wrap.app:not(#_) .sk-node.sel span {font-weight:var(--px-w-strong)}
+.wrap.app:not(#_) .sk-small .sk-node span {font-size:14px;line-height:16px}
+.wrap.app:not(#_) .sk-small .sk-skill {font-size:15px}
+.wrap.app:not(#_) .sk-panel {position:absolute;z-index:5;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:14px 18px 14px;border:0;border-radius:0;background:linear-gradient(90deg,#1d133a00,#1d133ab8 16%,#1d133ab8 84%,#1d133a00)}
+.wrap.app:not(#_) .sk-small .sk-panel {padding:8px 10px 10px}
+.wrap.app:not(#_) .sk-scroll {flex:1;min-height:0;overflow-y:auto;margin:0 -4px;padding:0 4px;scrollbar-width:none}
+.wrap.app:not(#_) .sk-panel .sk-step {display:block;font-size:15px;font-weight:var(--px-w-strong);color:#ffc4e8}
+.wrap.app:not(#_) .sk-panel h3 {margin:4px 0 0;font-size:24px;font-weight:var(--px-w-strong);line-height:1.35;color:#fff}
+.wrap.app:not(#_) .sk-small .sk-panel h3 {font-size:18px}
+.wrap.app:not(#_) .sk-panel p {margin:8px 0 0;font-size:16px;font-weight:var(--px-w-text);line-height:1.4;color:#fff}
+.wrap.app:not(#_) .sk-small .sk-panel p {font-size:14px;margin-top:5px}
+.wrap.app:not(#_) .sk-panel small {display:block;margin-top:10px;font-size:14px;font-weight:var(--px-w-text);color:#d5c9ea}
+.wrap.app:not(#_) .sk-panel .sk-mint {color:#fff;font-weight:var(--px-w-strong)}
+.wrap.app:not(#_) .sk-panel .sk-old,.wrap.app:not(#_) .sk-panel .sk-new {margin-top:5px;padding:9px 12px;border-radius:0;text-align:left;font-size:16px}
+.wrap.app:not(#_) .sk-small .sk-panel :is(.sk-old,.sk-new) {font-size:14px;padding:6px 10px}
+.wrap.app:not(#_) .sk-panel .sk-old {background:var(--px-opt-bg);color:#c4b5e6;font-weight:var(--px-w-text)}
+.wrap.app:not(#_) .sk-panel .sk-new {background:var(--px-opt-on);font-weight:var(--px-w-strong);margin-bottom:2px}
+.wrap.app:not(#_) .sk-panel .sk-need {font-size:14px;color:#d5c9ea}
+.wrap.app:not(#_) .sk-earn b {display:block;margin-top:8px;font-size:18px}
+.wrap.app:not(#_) .sk-bar {display:block;height:10px;margin-top:6px;background:#ffffff26;-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px)}
+.wrap.app:not(#_) .sk-bar i {display:block;height:100%;background:#c9a8ff}
+.wrap.app:not(#_) .sk .sk-go {flex:none;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font-size:18px;font-weight:var(--px-w-strong)}
+
+/* 별 켜짐 */
+.wrap.app:not(#_) .sk-rays {position:absolute;left:0;top:0}
+.wrap.app:not(#_) .sk-halo {opacity:.7}
+.wrap.app:not(#_) .sk-orb {position:absolute;border-radius:50%;background:radial-gradient(closest-side,#fff 30%,#ffffffd9 48%,#efe2ff00)}
+.wrap.app:not(#_) .sk-copy {position:absolute;top:0;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.wrap.app:not(#_) .sk-words .sk-step {display:block;font-size:18px;font-weight:var(--px-w-strong);color:#ffc4e8}
+.wrap.app:not(#_) .sk .sk-words h2 {margin:2px 0 0;font-size:36px;font-weight:var(--px-w-strong);line-height:1.3;color:#fff}
+.wrap.app:not(#_) .sk-words p {margin:8px 0 0;font-size:18px;font-weight:var(--px-w-text);line-height:1.35;color:#fff}
+.wrap.app:not(#_) .sk-reveal {flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px 24px;margin:-6px -24px;scrollbar-width:none}
+.wrap.app:not(#_) .sk-reveal p {flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 18px;box-sizing:border-box;border-radius:0;line-height:1.35}
+.wrap.app:not(#_) .sk-before {min-height:52px;background:var(--px-opt-bg);font-size:16px;color:#b3a4d8}
+.wrap.app:not(#_) .sk-after {min-height:62px;background:var(--px-opt-on);font-size:20px;font-weight:var(--px-w-strong);color:#fff}
+.wrap.app:not(#_) .sk-after em {flex:none;color:#ffc4e8;font-style:normal;font-size:14px;font-weight:var(--px-w-strong)}
+.wrap.app:not(#_) .sk-actions {position:absolute;z-index:5;display:flex;gap:10px;justify-content:flex-end}
+.wrap.app:not(#_) .sk .sk-ghost,.wrap.app:not(#_) .sk .sk-main {min-height:48px;width:auto;min-width:140px;padding:0 24px;border:0;border-radius:0;background:var(--px-btn-sub);color:#e6dcf7;font-size:16px;font-weight:var(--px-w-strong)}
+.wrap.app:not(#_) .sk .sk-actions .sk-main {min-width:221px;background:var(--px-btn-main)}
+.wrap.app:not(#_) .sk .sk-actions .sk-ghost:only-child {min-width:221px}
+@media (max-height:390px) {
+  .wrap.app:not(#_) .sk .sk-head {top:4px}
+  .wrap.app:not(#_) .sk .sk-back {font-size:20px;gap:10px}
+  .wrap.app:not(#_) .sk-count {font-size:14px}
+  .wrap.app:not(#_) .sk-name {font-size:15px}
+  .wrap.app:not(#_) .sk-name em {margin-left:4px}
+  .wrap.app:not(#_) .sk-copy {top:2px;gap:4px}
+  .wrap.app:not(#_) .sk-words .sk-step {font-size:15px}
+  .wrap.app:not(#_) .sk .sk-words h2 {font-size:25px}
+  .wrap.app:not(#_) .sk-words p {font-size:14px;margin-top:3px}
+  .wrap.app:not(#_) .sk-reveal {gap:6px}
+  .wrap.app:not(#_) .sk-before {min-height:36px;font-size:14px}
+  .wrap.app:not(#_) .sk-after {min-height:42px;font-size:16px}
+  .wrap.app:not(#_) .sk-panel small {margin-top:5px}
+  .wrap.app:not(#_) .sk-road .sk-node span {line-height:16px}
+  .wrap.app:not(#_) .sk-reveal p {padding:5px 14px}
+}
+
+/* 낮은 화면: 「지나온 자리」가 조건 칸을 덮지 않게 오른쪽 위로 */
+@media (max-height:430px) {
+  .wrap.app:not(#_) .sk .sk-idfoot {bottom:auto!important;top:max(4px,env(safe-area-inset-top));right:16px!important;z-index:7}
+}
+
+/* 낮은 화면의 켤 수 있는 별: 큰 제목은 「새로 생기는 답」과 같은 글이라 숨김 */
+@media (max-height:400px) {
+  .wrap.app:not(#_) .sk-panel[data-state=ready] h3 {display:none}
+  .wrap.app:not(#_) .sk-panel[data-state=ready] .sk-go {min-height:44px}
+}
+
+/* 새 답이 셋이면 낮은 줄 */
+.wrap.app:not(#_) .sk-three .sk-after {min-height:48px;font-size:17px}
+.wrap.app:not(#_) .sk-three .sk-after:not(:first-child) em {display:none}
+.wrap.app:not(#_) .sk-many[data-state=ready] h3 {display:none}
+.wrap.app:not(#_) .sk-panel.sk-many[data-state=ready] :is(.sk-old,.sk-new) {margin-top:4px;padding:5px 12px}
+@media (max-height:390px) {
+  .wrap.app:not(#_) .sk-panel.sk-many[data-state=ready] :is(.sk-old,.sk-oldname) {display:none}
+  .wrap.app:not(#_) .sk-reveal.sk-three {gap:6px;padding:4px 24px;margin:-4px -24px 0}
+  .wrap.app:not(#_) .sk-three .sk-after {min-height:34px;font-size:14px;padding:2px 14px}
+}
+
+/* 켜는 순서: 별(0~.4초) → 빛줄기(.2~.7초) → 새 답(.7~1.15초). 누르면 .done, 움직임 줄이기면 처음부터 멈춘 그림 */
+@media (prefers-reduced-motion:no-preference) {
+  .wrap.app:not(#_) .sk-burst:not(.done) .sk-orb {animation:sk-pop .4s cubic-bezier(.2,1.6,.4,1) both}
+  .wrap.app:not(#_) .sk-burst:not(.done) .sk-rays g {animation:sk-ray .5s .2s ease-out both}
+  .wrap.app:not(#_) .sk-burst:not(.done) :is(.sk-halo,.sk-glow) {animation:sk-fade .4s .15s ease-out both}
+  .wrap.app:not(#_) .sk-burst:not(.done) .sk-words {animation:sk-rise .35s .45s ease-out both}
+  .wrap.app:not(#_) .sk-burst:not(.done) .sk-reveal {animation:sk-rise .4s .75s ease-out both}
+}
+@media (prefers-reduced-motion:reduce) {.wrap.app:not(#_) .sk-ready {animation:none}}
+@keyframes sk-pop {from {scale:.2;opacity:0}}
+@keyframes sk-ray {from {transform:scale(.4);opacity:0}}
+@keyframes sk-fade {from {opacity:0}}
+@keyframes sk-rise {from {translate:0 14px;opacity:0}}
+
+/* 사원증 */
+.wrap.app:not(#_) .sk-badge {position:absolute;border-radius:0;border:1px solid #ffffffc0;transform:rotate(-4deg);background:linear-gradient(#3a2780,#1a1040);box-shadow:0 0 34px #8a55f260,0 20px 40px #000b;overflow:hidden;display:flex;flex-direction:column}
+.wrap.app:not(#_) .sk-badge img {display:block;width:calc(100% - 16px);height:68%;margin:8px 8px 0;object-fit:cover;object-position:50% 12%;background:#e2d2ff}
+.wrap.app:not(#_) .sk-badge div {flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:0 14px}
+.wrap.app:not(#_) .sk-badge b {font-size:28px;font-weight:var(--px-w-strong);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap.app:not(#_) .sk-badge span {font-size:15px;font-weight:var(--px-w-strong);color:#ffc4e8}
+.wrap.app:not(#_) .sk-id {position:absolute;display:flex;flex-direction:column}
+.wrap.app:not(#_) .sk .sk-id h2 {margin:0;font-size:28px;font-weight:var(--px-w-strong);line-height:1.3;color:#fff}
+.wrap.app:not(#_) .sk-id p {margin:4px 0 0;font-size:16px;font-weight:var(--px-w-text);color:#c4b5e6;line-height:1.35}
+.wrap.app:not(#_) .sk-id p.sk-extra {font-size:14px}
+.wrap.app:not(#_) .sk-ladder {display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 0;padding:0;list-style:none}
+.wrap.app:not(#_) .sk-ladder li {position:relative;min-width:0}
+.wrap.app:not(#_) .sk-ladder svg {display:block;width:28px;height:28px;overflow:visible}
+.wrap.app:not(#_) .sk-ladder li:not(:last-child)::after {content:'';position:absolute;left:32px;right:4px;top:13px;border-top:1.5px dashed #8a78c4}
+.wrap.app:not(#_) .sk-ladder li.done::after {border-top:2px solid #c9a8ff}
+.wrap.app:not(#_) .sk-ladder b {display:block;margin-top:6px;font-size:18px;font-weight:var(--px-w-strong);color:#fff}
+.wrap.app:not(#_) .sk-ladder li.later b {color:#c4b5e6}
+.wrap.app:not(#_) .sk-ladder small {display:block;font-size:14px;font-weight:var(--px-w-text);color:#c4b5e6}
+.wrap.app:not(#_) .sk-ladder li.on small {color:#ffc4e8}
+.wrap.app:not(#_) .sk-id h3 {margin:16px 0 6px;font-size:16px;font-weight:var(--px-w-strong);color:#ffc4e8}
+.wrap.app:not(#_) .sk-conds {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.wrap.app:not(#_) .sk-conds>div {position:relative;min-height:78px;box-sizing:border-box;padding:9px 12px 12px;border-radius:0;background:var(--px-opt-bg);overflow:hidden}
+.wrap.app:not(#_) .sk-conds>div.y {background:var(--px-opt-on)}
+.wrap.app:not(#_) .sk-conds b {display:block;font-size:15px;font-weight:var(--px-w-strong);line-height:1.3}
+.wrap.app:not(#_) .sk-conds span {display:block;margin-top:5px;font-size:15px;font-weight:var(--px-w-text);color:#c4b5e6;line-height:1.3}
+.wrap.app:not(#_) .sk-conds .y span {color:#ffc4e8}
+.wrap.app:not(#_) .sk-conds i {position:absolute;left:0;bottom:0;height:3px;background:#c9a8ff}
+.wrap.app:not(#_) .sk-raise {display:flex;flex-wrap:wrap;gap:8px}
+.wrap.app:not(#_) .sk .sk-raise button,.wrap.app:not(#_) .sk .sk-accept {min-height:48px;width:auto;padding:0 16px;border:0;border-radius:0;background:var(--px-btn-main);color:#fff;font-size:16px;font-weight:var(--px-w-strong)}
+.wrap.app:not(#_) .sk .sk-accept:disabled {background:var(--px-btn-off);color:#a99cc8}
+.wrap.app:not(#_) .sk .sk-accept {align-self:flex-start;margin-top:12px}
+.wrap.app:not(#_) .sk-note {min-height:0;margin:6px 0 0;font-size:14px;color:#fff}
+.wrap.app:not(#_) .sk-idfoot {position:absolute;display:flex;justify-content:flex-end}
+.wrap.app:not(#_) .sk-history {position:absolute;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;background:#0c0720e6}
+.wrap.app:not(#_) .sk-history>div {width:min(460px,90%);max-height:86%;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;padding:16px 20px;border-radius:0;background:linear-gradient(90deg,#1d133a00,#1d133af0 14%,#1d133af0 86%,#1d133a00)}
+.wrap.app:not(#_) .sk-history ul {margin:0;padding:0;list-style:none;overflow-y:auto;min-height:0}
+.wrap.app:not(#_) .sk-history li {padding:8px 0;border-bottom:1px solid #ffffff20;font-size:15px}
+.wrap.app:not(#_) .sk .sk-history h3 {margin:0;font-size:18px;color:#fff}
+@media (max-height:390px) {
+  .wrap.app:not(#_) .sk .sk-id h2 {font-size:21px}
+  .wrap.app:not(#_) .sk-id p {font-size:14px;margin-top:0}
+  .wrap.app:not(#_) .sk-ladder {margin-top:6px}
+  .wrap.app:not(#_) .sk-ladder svg {width:20px;height:20px}
+  .wrap.app:not(#_) .sk-ladder li:not(:last-child)::after {left:24px;top:9px}
+  .wrap.app:not(#_) .sk-ladder b {margin-top:2px;font-size:14px}
+  .wrap.app:not(#_) .sk-ladder small {font-size:14px;line-height:1.25}
+  .wrap.app:not(#_) .sk-id h3 {margin:6px 0 4px;font-size:15px}
+  .wrap.app:not(#_) .sk-conds {gap:6px}
+  .wrap.app:not(#_) .sk-conds>div {min-height:0;padding:5px 8px 9px}
+  .wrap.app:not(#_) .sk-conds b,.wrap.app:not(#_) .sk-conds span {font-size:14px;margin-top:0}
+  .wrap.app:not(#_) .sk-badge b {font-size:19px}
+  .wrap.app:not(#_) .sk-badge span {font-size:14px}
+}
+.to-dot {position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:50%;background:#c9a8ff;box-shadow:0 0 0 2px #170f2e,0 0 12px #8a55f2}
+
+.wrap.app:not(#_) .sk :is(.sk-panel h3,.sk-node span) {text-wrap:balance}

@@ -3,10 +3,16 @@ import type {GameState} from './model';
 // Only optional contacts share a daily slot. Never consume or dismiss a required choice.
 export function hasDailyContact(s:GameState){
  const ch=s.chat,day=s.day;
- return ch?.life?.pushDay===day||ch?.used['scene:day']===day||
+ return s.seen?.hold===day||ch?.life?.pushDay===day||ch?.used['scene:day']===day||
    !!ch?.threads.some(t=>Math.floor(t.at/1440)===day&&
     (t.tpl.startsWith('scene:')||t.tpl.startsWith('fu:')||t.vars?.source?.startsWith('intro:')));
 }
+/**
+ * DEC-237: 활동에서 이어지는 톡 · 짧은 장면이 나오는 날. 2주차부터, 그리고 1주차 수~일.
+ * 1주차 월요일(첫 출근 밤 대본)과 화요일(승재 첫 연락 21:47)은 대본만.
+ */
+export const talkDay=(s:GameState)=>s.day>=7||!!s.firstWeek08?.free&&s.day>=2;
+
 // New relationship scenes leave a quiet day after an optional backstage read.
 // Existing continuations and scheduled promises retain priority.
 export function restAfterBroadcast(s:GameState){
@@ -49,7 +55,7 @@ const moments={
  ],
 };
 export function quietMoment(s:GameState){
- if(s.phase!=='night'||s.day<7||s.day%7>=5||busyForExtras(s)||hasDailyContact(s))return;
+ if(s.phase!=='night'||!talkDay(s)||s.day%7>=5||busyForExtras(s)||hasDailyContact(s))return;
  const task=s.studio?.receipts.filter(r=>r.day===s.day).at(-1)?.task;
  if(!task)return;
  const key=task==='train_solo'?'solo':/^(practice_group|train_team4|train_joint)$/.test(task)?'practice':
@@ -58,4 +64,28 @@ export function quietMoment(s:GameState){
  const pool=moments[key];
  const [title,text]=pool[(Math.floor(s.day/7)+s.day%7)%pool.length]!;
  return {title,text};
+}
+
+// UX1: only *new, unsolicited* stops compete. Existing obligations, browsing
+// and the original effects of the job never pass through this selector.
+const promptOrder=['field','production','pair','individual'] as const;
+type PromptKind=typeof promptOrder[number];
+export interface OptionalPrompt {kind:PromptKind; id:string; day:number}
+const weekKey=(day:number)=>'ux1:prompt:'+Math.floor(day/7)+':';
+
+export function nextPrompt(s:GameState,candidates:readonly OptionalPrompt[]){
+  if(busyForExtras(s)||s.processed.some(key=>key.startsWith(weekKey(s.day))))return;
+  for(const kind of promptOrder){
+    const first=candidates.find(p=>p.day===s.day&&p.kind===kind&&p.id);
+    if(first)return first;
+  }
+}
+
+// Commit only when the choice actually resolves. Never charge for a preview
+// or a cancelled assignment. One weekly key also enforces the daily limit.
+export function recordPrompt(s:GameState,prompt:OptionalPrompt){
+  const prefix=weekKey(s.day);
+  if(prompt.day!==s.day||!prompt.id||s.processed.some(k=>k.startsWith(prefix)))return false;
+  s.processed.push(prefix+prompt.day+':'+prompt.kind+':'+prompt.id);
+  return true;
 }

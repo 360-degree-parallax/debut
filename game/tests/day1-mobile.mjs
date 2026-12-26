@@ -29,7 +29,7 @@ try {
         const box = read.getBoundingClientRect();
         return read.scrollHeight > read.clientHeight + 1 || read.scrollWidth > read.clientWidth + 1 ||
           box.top < document.querySelector('.sl-bar').getBoundingClientRect().bottom ||
-          box.bottom > document.querySelector('.sl-leaf').getBoundingClientRect().top;
+          box.bottom > document.querySelector('.sl-controls').getBoundingClientRect().top;
       });
       body.textContent = saved;
       return failed.length;

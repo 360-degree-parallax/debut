@@ -3,6 +3,7 @@ import { render } from 'preact';
 import './ui/css-order'; // CSS 덮는 순서 고정(맨 먼저)
 import { App } from './ui/App';
 import { Feedback } from './ui/Feedback';
+import { ErrorScreen } from './ui/desk/Status';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './ui/style.css';
 import './ui/tokens.css';
@@ -13,12 +14,8 @@ import './ui/ux-small.css'; /* UX 점검(2026-12-13) 작은 개선 모음 */
 const root = document.getElementById('app')!;
 if (mountLandscape(root)) {
   // 게임은 가로 뷰포트 안에서 한 번만 시작한다.
-} else if (import.meta.env.MODE !== 'release' && new URLSearchParams(location.search).has('pulseDemo')) {
-  void Promise.all([import('./ui/pulse/demo'), import('./ui/pulse/Album')]).then(([{ samples, testStore }, { Album }]) => {
-    render(<Album demo cuts={samples} store={testStore()} />, root);
-  });
 } else {
-  render(<><App /><Feedback /></>, root);
+  render(<ErrorScreen><App /><Feedback /></ErrorScreen>, root);
 }
 
 if (import.meta.env.PROD && window === window.top && 'serviceWorker' in navigator) {

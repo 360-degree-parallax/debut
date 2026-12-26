@@ -24,8 +24,6 @@ import type { SupportRules } from './support-state';
 import type { BudgetRules } from './budget-state';
 import type { DormRules, FanRules } from './dorm-state';
 import type { WalletRules } from './wallet';
-import type { AiChatRules } from './aichat';
-import type { VigorRules } from './vigor';
 import type { ReleaseRules } from './edition';
 import type { ReturnLoopRules } from './realtime-dm';
 import type { ConcertRules } from './concert';
@@ -39,6 +37,7 @@ export interface DecayRule { graceDays: number; perDay: number; floor: number }
 
 type RelPts = { c?: number; r?: number; g?: number };
 export interface Rules {
+  fanWatch: { on: boolean; windowDays: number; candidateDays: number; experimentAccounts: number; repeatSources: number; repeatAccounts: number; repeatEvidence: number; lines: number; keep: number };
   managerAge: number;
   decay: Partial<Record<'rapport' | 'chemi' | 'combi' | 'battle', DecayRule>>;
   hiLo: { first: number; up: number; down: number };
@@ -58,7 +57,7 @@ export interface Rules {
   potentialSize: Record<string, number>;
   potentialLean: { leanPlus: [number, number]; otherMinus: [number, number] };
   seedSizeRule: { smallMax: number; normalMax: number; bigMax: number };
-  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; firstWeek?: { days: number; factor: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number; practice?: { mult: number; drillMult: number; tasks: string[]; drillTasks: string[] }; content?: { mult: number; tasks: string[]; skills: string[] } };
+  growth: { basePerSlot: number; senseRef: number; innateFactor: Partial<Record<string, number>>; motivationFactor: { at0: number; at100: number }; fieldFactor?: Partial<Record<string, number>>; top?: { from: number; factor: number }; firstCareerYear?: number; recoveryPoints?: number; prepWeekday?: number; practice?: { mult: number; drillMult: number; tasks: string[]; drillTasks: string[] }; content?: { mult: number; tasks: string[]; skills: string[] } };
   stateDrift: Record<'mental' | 'motivation', { toward: number; rate: number }>;
   /** restById: 사건 id → 그 사건이 누구에게든 한 번 열리면 쉬는 날 수(멤버마다 쿨다운과 따로, DEC-094). */
   incidents: { perDay: number; softPerDay: number; sameIdPerDay: number; recentDays: number; recentPenalty: number; restById?: Record<string, number> };
@@ -109,18 +108,14 @@ export interface Rules {
   link: LinkRules;
   /** DEC-138 톡 보상(관계 세 값 · 기술 경험, 가안). 엔진은 talk.ts. */
   talk: TalkRules;
-  /** DEC-139 계정 지갑 · 출석 · 상품(가안). 엔진은 wallet.ts. */
+  /** DEC-139 계정 지갑 · 상품(가안). 엔진은 wallet.ts. */
   wallet: WalletRules;
-  /** DEC-146 AI 대화 문(나이) · 관계 일일 상한(가안). 엔진은 aichat.ts. */
-  aiChat: AiChatRules;
   /** PR #33 첫 팀 화법 V5.1 호칭 · 말높이(가안 · 확정 섞임). 엔진은 text/link-voice.ts. */
   linkVoice: LinkVoiceRules;
   /** DEC-189 · 190 첫 출시 판(유료판 · 무료판)과 값. 엔진은 edition.ts. */
   release: ReleaseRules;
-  /** DEC-147 실시간 재화(가안). 엔진은 vigor.ts. */
   groupLevel: typeof rulesJson.groupLevel.value;
   duo: typeof rulesJson.duo.value;
-  vigor: VigorRules;
   /** DEC-150 이야기 화면(대본 로그) 값. 화면만 읽음 */
   scriptLog: { autoCharMs: number; autoBaseMs: number; zoomMax: number; resultLineDefault: boolean };
   /** DEC-152 다시 들어오게 하는 고리(실시간 선톡 · 빠른 답). 엔진은 realtime-dm.ts. */
@@ -147,12 +142,21 @@ export interface Rules {
     shortformPopularity: number;
     text: { offer: string; offerUsed: string; closed: string; money: string; limit: string; member: string; card: string; external: string; past: string; fixed: string; song: string; /** 평일 확정을 막는 빈칸 안내({blocks} = 「월 · 화 빈칸 3칸」) */ gap: string; desc: Record<string,string> } };
   studio: StudioRules;
+  /** DEC-225 팀 기록(가안). 엔진은 team-record.ts. */
+  teamRecord: { floor: number };
   /** DEC-203 주말 = 매니저의 방(가안). 엔진은 weekend-room.ts. '' = 소식 없는 주말 */
-  weekendRoom: { rotation: string[]; xp: {outing:number;meeting:number;study:number} };
+  weekendRoom: { rotation: string[]; xp: {outing:number;meeting:number;study:number}; firstXp: {outing:number;meeting:number} };
   /** DEC-197 하루씩 진행(가안). 엔진은 day-flow.ts. */
   /** DEC-216 전화 카드(가안). 엔진은 call-cards.ts. */
   callCards: { need: number; skillByScript: Record<string,string>; activity: { rel: RelPts; eff: Record<string,number> }; ability: { rel: RelPts; eff: Record<string,number> }; repeatDays: number; max: number };
-  weekDaily: { recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
+  weekDaily: { report: { trust: number }; focusShare: { lead: number; rest: number }; visitWeeks: number; recommend: string[]; goalPick: string[]; goalBlocks: Record<string,string[][]>; toastDelayMs: number; toastMs: number; toastGapMs: number; maxToasts: number };
+  /** 멤버가 고른 연습(T1, 가안). 엔진은 member-practice.ts. */
+  /** 아침 포토카드(DEC-338, morning-card.ts): 한 칸에 보이는 카드 수 · 한 번에 오르는 양(신뢰도 · 호감도) · 호흡 칸 · 한 사람 일주일 횟수 */
+  morningCard: { cards: number; by: number; sync: number; perWeek: number };
+  memberPractice: { fromDay: number; windowDays: number; needDays: number; overdueDays: number; keepDays: number; pairDays: number; lineDays: number };
+  fridayBye: { stayEvery: number; rel: number; recentWeeks: number };
+  /** DEC-222 마무리 화면(가안). 엔진은 finale.ts. */
+  finale: { screenFans: { street: number; poster: number }; roadPhotos: number };
   /** DEC-129 ① 외부 레슨 · 멤버 케어(돈으로 사는 것, 가안). 엔진은 hand.ts · support-state.ts. */
   support: SupportRules;
   /** 선택지 효과 한 줄(DEC-099, 가안). 엔진은 hint.ts. */
@@ -168,11 +172,15 @@ export interface Rules {
   /** DEC-129 ④ 팬 이벤트(가안). 엔진은 dorm.ts. */
   fanEvent: FanRules;
   /** POST(메일) 화면 값(가안). 엔진은 post.ts. */
-  post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number };
+  post: { simpleTasks: string[]; doneKeepDays: number; maxMoveDays: number; fit: { firstDay: number; tasks: string[] }; partner: { firstDay: number; before: number; extendMinutes: number; closes: number } };
   /** 징글 값(가안). 화면 전용(src/ui/jingle.ts), 엔진은 읽지 않음. */
   concert: ConcertRules;
   costumes: CostumeRules;
-  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; jingleGapMs: number; jingleSoftGapMs: number };
+  /** 컬렉션 판 테두리(DEC-229): 그 앨범 판매량이 이 값 이상이면 은 · 금 · 백금 */
+  recordShop: { border: { silver: number; gold: number; platinum: number } };
+  sound: { jingleDuckDb: number; jingleDuckAttackMs: number; jingleDuckReleaseMs: number; jingleGain: number; crowdGain: number; jingleGapMs: number; jingleSoftGapMs: number;
+    /** 감정 보이스(DEC-258, src/ui/voice.ts). 화면 전용 */
+    voiceGain: number; voiceRepeatMs: number; voiceMoodGapLines: number; voiceLateMs: number };
 }
 
 /** 선택지 효과 한 줄(DEC-099). 값은 모두 가안. */
@@ -204,6 +212,8 @@ export interface ChatRules {
   ignore: { halfDayMinutes: number; rapport: number; readOkRapport: number; repeatDays: number; repeatCount: number };
   bond: { ignoreStrain: number; hurtStrain: number; warmRelief: number; nightRelief: number; warn1: number; warn2: number; close: number; reopenRapport: number };
   call: { perDay: number; nightFrom: number; p: number; mentalLow: number; urgentMental: number; fromDay: number };
+  /** DEC-350 놓친 전화를 다시 걸 수 있는 날 수(놓친 날 뒤로, 그날 일정 시작 전까지) */
+  redial: { days: number };
   typing: { baseMs: number; perStage: number; perWarn: number; minMs: number };
   keepDays: number;
   effectScale: number;
@@ -224,6 +234,10 @@ type Grades = Record<'great' | 'success' | 'fail' | 'botch', number>;
 type Range = [number, number];
 /** 활동기(con-05-activity 가안). 뜻은 config/rules.json activity의 source. */
 export interface ActivityRules {
+  /** DEC-220 팬사인회 쪽지를 건넨 멤버 의욕(가안) */
+  fansignNote: { match: number; other: number };
+  /** DEC-351 공개 전 라이브의 시청자 · 하트(보여 주기만) */
+  newsong: { base: number; perFandom: number; grow: number[]; heartRate: number[] };
   /** 음악방송 날(DEC-204, 가안). 엔진은 stage-day.ts. */
   stageDay: {
     pickMotivation: number; firstPickMotivation: number; pubShare: number;
@@ -259,6 +273,7 @@ export interface ActivityRules {
 export interface NotebookRules {
   skillGrade: Record<'F' | 'E' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SS' | 'SSS', number>; // 실력 등급 아래 경계(표시 점수 10,000점 기준)
   lowBar: number; // 체력 · 멘탈 · 의욕 막대가 빨강이 되는 값 미만
+  teamStaminaBar: number; // TEAM 멤버 화면에서 체력이 산호색이 되는 값 미만
   fixedCostPerDay: Record<string, Record<string, number>>; // 체급 → 분류 → 하루 원
   lessonPerMemberDay: number;
   split: { member: number };
@@ -284,6 +299,8 @@ export interface HandRules {
   draw: { perDay: number; firstDay: number; max: number };
   expireDays: { grow: number; chance: number };
   urgentMargin: Record<string, number>;
+  /** DEC-235 급한 일을 들어주면 일정 전에 붙는 시간(분) */
+  urgentMinutes: number;
   grow: { nearGap: number; gapMin: number; pairMin: number };
   reroll: { base: number; bonus: number; scheduleLevel: number };
   outingRisk: number;
@@ -362,7 +379,7 @@ export interface OffseasonRules {
 /** 주간 운영 값(rules.json studio). leadByGoal = 주간 목표마다 중심 멤버 id(빈 칸 = 없음). */
 export interface StudioRules {
   firstDay: number; recordingDay: number; parallelMinutes: number; pointScale: number; parallelGrowth: number; eventGrowth: number; eventRate: number;
-  specialRate: number;  specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; examLead: number;
+  specialRate: number;  specialStamina: number; opportunityDay: number; specialLevels: number[]; lowStamina: number; tiredStamina: number; examLead: number;
   parallelFatigue: number; parallelRest: number; sceneStartDay: number; sceneGap: number; requestWeeks: number[]; interruptAfter: number; pairMinutes: number; repeatLimit: number;
   independentAfter: number; archiveWeeks: number; leadByGoal: string[];
 }
@@ -423,11 +440,9 @@ export const RULES: Rules = {
   talk: Object.fromEntries(Object.entries(r.talk).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as TalkRules,
   wallet: Object.fromEntries(Object.entries(r.wallet).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as WalletRules,
   linkVoice: Object.fromEntries(Object.entries(r.linkVoice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkVoiceRules,
-  aiChat: Object.fromEntries(Object.entries(r.aiChat).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as AiChatRules,
   scriptLog: Object.fromEntries(Object.entries(r.scriptLog).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['scriptLog'],
   returnLoop: Object.fromEntries(Object.entries(r.returnLoop).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ReturnLoopRules,
   release: Object.fromEntries(Object.entries(r.release).map(([k, x]) => [k, v(x)])) as unknown as ReleaseRules,
-  vigor: Object.fromEntries(Object.entries(r.vigor).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as VigorRules,
   link: Object.fromEntries(Object.entries(r.link).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as LinkRules,
   raising: Object.fromEntries(Object.entries(r.raising).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RaisingRules,
   recognition: Object.fromEntries(Object.entries(r.recognition).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as RecognitionRules,
@@ -439,15 +454,22 @@ export const RULES: Rules = {
   dorm: Object.fromEntries(Object.entries(r.dorm).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as DormRules,
   weekPlan: r.weekPlan.value,
   callCards: Object.fromEntries(Object.entries(r.callCards).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['callCards'],
+  fridayBye: Object.fromEntries(Object.entries(r.fridayBye).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['fridayBye'],
+  finale: { screenFans: v<{street:number;poster:number}>(r.finale.screenFans), roadPhotos: v<number>(r.finale.roadPhotos) },
   weekDaily: Object.fromEntries(Object.entries(r.weekDaily).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekDaily'],
-  weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp) },
+  memberPractice: Object.fromEntries(Object.entries(r.memberPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['memberPractice'],
+  weekendRoom: { rotation: v<string[]>(r.weekendRoom.rotation), xp: v<{outing:number;meeting:number;study:number}>(r.weekendRoom.xp), firstXp: v<{outing:number;meeting:number}>(r.weekendRoom.firstXp) },
   duoPractice: Object.fromEntries(Object.entries(r.duoPractice).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['duoPractice'],
   weekBlocks: Object.fromEntries(Object.entries(r.weekBlocks).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['weekBlocks'],
   studio: v<StudioRules>(r.studio),
+  fanWatch: v<Rules['fanWatch']>(r.fanWatch),
+  morningCard: Object.fromEntries(Object.entries(r.morningCard).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['morningCard'],
+  teamRecord: { floor: v<number>(r.teamRecord.floor) },
   fanEvent: Object.fromEntries(Object.entries(r.fanEvent).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FanRules,
   post: Object.fromEntries(Object.entries(r.post).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['post'],
   concert: Object.fromEntries(Object.entries(r.concert).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as ConcertRules,
   costumes: Object.fromEntries(Object.entries(r.costumes).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CostumeRules,
+  recordShop: { border: v(r.recordShop.border) as Rules['recordShop']['border'] },
   sound: Object.fromEntries(Object.entries(r.sound).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as Rules['sound'],
 };
 

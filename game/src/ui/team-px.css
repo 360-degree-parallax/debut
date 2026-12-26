@@ -1,0 +1,12 @@
+/* TEAM 픽셀 재질(DEC-259). 멤버 화면은 DEC-373에서 픽셀을 뺌(team-member.css).
+   글꼴 · 굵기 · 단추는 px-btn.css(프리텐다드 500 · 600). */
+.wrap.app main.tabbed .pane-me.t1{--font-ko:var(--px-ui-font);--font-display:var(--px-ui-font)}
+.wrap.app main.tabbed .pane-me.t1,.wrap.app main.tabbed .pane-me.t1 *{font-family:var(--px-ui-font)!important;letter-spacing:var(--px-track)!important}
+/* 위 줄 */
+.wrap.app main.tabbed .pane-me.t1 .office-brand .t1-title{font-size:21px;font-weight:var(--px-w-strong)}
+.wrap.app main.tabbed .pane-me.t1.tm>.nb-tabs button{font-size:17px;font-weight:var(--px-w-text);text-underline-offset:10px}
+.wrap.app main.tabbed .pane-me.t1 .tm-gear .px-ico{width:26px;height:22px;filter:drop-shadow(2px 2px 0 var(--px-ink))}
+.wrap.app main.tabbed .pane-me.t1 :is(dialog,.t1-old) :is(button,.nb-card,.nb-paper,.card,.ds-card){border-radius:0}
+/* 개발자 서랍(시험용): 픽셀 글꼴 이름이 넓어 머리 줄을 가려, 왼쪽 빈 가장자리로 */
+.wrap.app.tab-me details.devdock[data-tools]{--dx:2px;--dy:46%}
+.wrap.app.tab-me:has([data-manager]) details.devdock[data-tools]{--dx:46%;--dy:2px}

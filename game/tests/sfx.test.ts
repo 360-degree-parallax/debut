@@ -41,3 +41,19 @@ describe('효과음 목록 (2026-12-14 추가)', async () => {
     for (const n of SFX_NAMES) expect(() => play(n)).not.toThrow();
   });
 });
+
+describe('악기로 만든 효과음 묶음 (2026-12-23)', async () => {
+  const { SFX_NAMES, sampleAt, sampleGain } = await import('../src/ui/sfx');
+  const files = Object.keys(import.meta.glob('../public/audio/sfx/*'));
+  it('박수 · 환호를 뺀 모든 소리가 묶음에 있고 서로 겹치지 않음', () => {
+    const rows = SFX_NAMES.filter((n) => n !== 'applause' && n !== 'cheer').map((n) => { expect(sampleAt(n), n).toBeTruthy(); return sampleAt(n)!; });
+    rows.sort((a, b) => a[0] - b[0]);
+    rows.forEach(([at, len], i) => { expect(len).toBeGreaterThan(0.04); expect(len).toBeLessThan(2.6); if (i) expect(at).toBeGreaterThan(rows[i - 1]![0] + rows[i - 1]![1]); });
+    expect(sampleAt('applause')).toBeUndefined();
+  });
+  it('ogg · mp3가 짝으로 있고, 크기는 설정을 따름', () => {
+    expect(files.map((f) => f.split('.').pop()).sort()).toEqual(['mp3', 'ogg']);
+    expect(sampleGain(0.6)).toBeCloseTo(0.25, 3); // 배경음 기본 0.25와 같은 자
+    expect(sampleGain(0)).toBe(0);
+  });
+});

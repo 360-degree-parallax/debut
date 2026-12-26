@@ -1,0 +1,59 @@
+/* 남은 흰 화면(첫날 주간표 · 하단 메뉴 · 플레이 기록 · 무료판 STORE)을 어둡게(DEC-223). 구조 · 글은 그대로, 색만. */
+.wrap.app:has(:is(.wk-flow)) {
+  --t-bg: #120c24; --t-surface: #1b1235; --t-text: #f2ecff; --t-text-2: #d5c9ea; --t-text-3: #a89cc4; --t-muted: #a89cc4;
+  --t-line: #ffffff2e; --t-line-strong: #ffffff50; --fl-line: #ffffff2e; --fl-plum: #f2ecff; --fl-plum-2: #d5c9ea; --fl-violet: #c3a9ff; --t-accent-soft: #2a1d4a;
+  --fl-disabled-bg: #2a2048; --fl-disabled-ink: #a89cc4;
+  background: var(--fl-night); color: #f2ecff; color-scheme: dark;
+}
+.wrap.app:has(:is(.wk-flow)) :is(main.tabbed, .pane-today, .hm-detail, .hm-detail-body, .studio) { background: var(--fl-night) !important; color: #f2ecff; }
+.wrap.app:has(:is(.wk-flow)) > header.hm-head.ux-head { background: #140b22; color: #f2ecff; border-color: #ffffff1f; }
+.wrap.app:has(:is(.wk-flow)) header.hm-head :is(button, button *, .hm-day *, span, b) { color: #f2ecff !important; }
+.wrap.app:has(:is(.wk-flow)) :is(.hm-detail, .pickhead) :is(h2, h3, b, .pickback) { color: #f2ecff !important; }
+.wrap.app:has(:is(.wk-flow)) .hm-detail :is(header, .pickhead) { background: transparent !important; border-color: #ffffff1f !important; }
+.wrap.app:has(:is(.wk-flow)) > nav.mtabs { background: var(--fl-night-nav) !important; border-color: #ffffff1f !important; }
+.wrap.app:has(:is(.wk-flow)) > nav.mtabs button { color: #d5c9ea !important; background: transparent !important; }
+.wrap.app:has(:is(.wk-flow)) > nav.mtabs button[aria-current] { color: var(--fl-mint) !important; }
+
+/* 글 색 */
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(div, span, strong, small, p, b, summary, h2, h3, aside, footer, header, button) { color: #f2ecff !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-foot) small { color: #d5c9ea !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) em, .wrap.app .studio .wg:is(.wac, .wk-flow) .wk-forecast em { color: var(--fl-mint) !important; }
+/* 판 */
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-member-list,.wk-activity-panel,.wk-change-scroll) { background: #1b1235 !important; border-color: #ffffff2e !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-forecast,.wk-selected-context) { background: #241747 !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-head, .wk-flow-foot) { border-color: #ffffff1f !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-head,.wk-flow-foot,.wk-editor-body) { background-color: transparent !important; }
+/* 버튼: 테두리가 보이게, 고른 것은 보라 + 민트 선 */
+.wrap.app .studio .wg:is(.wac, .wk-flow) button:not(.wa-slot, .wk-flow-head button, .wa-quiet, .wa-primary, .ac-go) { background-color: #241747 !important; border-color: #ffffff40 !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) button[aria-pressed=true]:not(.wa-slot) { background: linear-gradient(100deg, #7142ca, #9a5cf0) !important; border-color: var(--fl-mint) !important; box-shadow: none !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.ac-go) { background: var(--fl-action) !important; border-color: var(--fl-mint) !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) :is(.wk-flow-head button) { background: transparent !important; }
+.wrap.app .studio .wg:is(.wac, .wk-flow) button:disabled { opacity: .5; }
+/* 빈칸 · 채운 칸 */
+/* 펼침 · 창 */
+.wrap.app:has(:is(.wk-flow)) :is(dialog:is(.wg, .week-more, .wm-sheet)) { background: #1b1235 !important; color: #f2ecff; border-color: #ffffff40 !important; }
+
+.wrap.app .studio .wg.wk-flow :is(.grow-summary-panel, .grow-detail-panel, .team-scores, .grow-budget, .grow-note) { background: #1b1235 !important; border-color: #ffffff2e !important; color: #f2ecff !important; }
+.wrap.app .studio .wg.wk-flow :is(.grow-summary-panel, .grow-detail-panel, .team-scores, .grow-line) * { color: #f2ecff; }
+.wrap.app:has(:is(.wk-flow)) > nav.mtabs button[aria-current] { border-color: transparent !important; box-shadow: none !important; outline: 0; }
+.wrap.app .studio .wg.wk-flow .wk-flow-foot > button:last-child:not(:disabled) { background: var(--fl-action) !important; border-color: var(--fl-mint) !important; }
+/* 하단 메뉴: 어느 화면에서도 어두운 면(옅은 흰 알약 없음). */
+.wrap.app > nav.mtabs { background: var(--fl-night-nav) !important; border-color: #ffffff1f !important; }
+.wrap.app > nav.mtabs button { color: #d5c9ea !important; background: transparent !important; box-shadow: none !important; }
+.wrap.app > nav.mtabs button.on { color: var(--fl-mint) !important; }
+/* 설정 > 저장과 구매 > 플레이 기록 */
+.wrap.app .st-more .logbox { background: #1b1235 !important; border: 1px solid #ffffff40 !important; border-radius: 14px; padding: 12px; color: #f2ecff; }
+.wrap.app .st-more .logbox :is(p, span) { color: #d5c9ea !important; }
+.wrap.app .st-more .logbox :is(button, .theme-seg) { background: #241747 !important; color: #fff !important; border: 1px solid #ffffff40 !important; }
+.wrap.app .st-more .logbox button.on { background: var(--fl-action) !important; border-color: var(--fl-mint) !important; }
+.wrap.app .st-more .logbox :is(textarea, .sv-confirm) { background: #120c24 !important; color: #fff; }
+/* 무료판 STORE · 코스튬 상점 */
+.wrap.app .office-store.nb:has(.store146), .wrap.app .pane-store { background: var(--fl-night) !important; }
+.wrap.app .sh-page.store146 { background: var(--fl-night) !important; color: #f2ecff; }
+.wrap.app .store146 header { background: #140b22; color: #f2ecff; }
+.wrap.app .store146 .sh-back { background: #241747; box-shadow: 0 0 0 1.2px #ffffff40; }
+.wrap.app:has(:is(.store146)) > header.hm-head.ux-head { background: #140b22 !important; color: #f2ecff; border-color: #ffffff1f; }
+.wrap.app:has(:is(.store146)) > header.hm-head :is(button, button *, .hm-day *, span, b) { color: #f2ecff !important; }
+/* 「이번 주 더 보기」 안의 옛 보라 글 */
+.wrap.app .studio .wx.wx :is(.st-row > b, .st-sec > small, .st-sec > b, .st-sec > p) { color: #d5c9ea !important; }
+.wrap.app:has(:is(.store146)) > header.hm-head :is(.sb-gem, .sb-gem *, svg, em, i) { color: #f2ecff !important; opacity: 1; }

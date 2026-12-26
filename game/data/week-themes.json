@@ -1,0 +1,148 @@
+{
+  "_about": "월요일 목표 카드(주간 운영 개편). 목표 id · 이름 · 조건 문구 = data/weekly-missions.json. line = 8 계열(카드가 겹치지 않게), name = 이름을 따로 쓰는 목표, done = 실제 달성 조건(core/weekly-missions.ts reached와 같은 뜻), art = 지나온 길에 붙는 활동 그림, bg · who = 포스터의 장소 · 사람('job' = 그 일정의 멤버), route = 월~금 추천 활동 후보(하루에 하나, 앞부터 되는 것). 활동 id는 core/week-blocks.ts ACTS. ':vocal' 같은 종목은 vocal · dance · rap, '@n'은 챙길 멤버 순서, '!'는 지쳐 있어도 쉬지 않는 날(목표를 이루는 날), '*'는 목표가 요구하는 업무를 그대로 넣음. alt = 첫 길로 달성할 수 없는 주의 다른 길. scene = 요일 카드의 장소와 사람 수(0 = 그림 한 장, 'job' = 그 일정의 멤버).",
+  "_todo": "done · reason · eve 문구, 포스터의 장소 · 사람은 초안. 검수 전.",
+  "status": "가안",
+  "source": "2026-12-25 사용자 전달 「DEBUT 주간 운영 개편」 기획안. route 2026-12-25 밸런스(05-validation/week-balance-1225, 48판 85일): 실력 카드는 레슨(15만)을 기본에서 뒤로(데뷔 전 잔고 0 밑 35판 → 0판), 보컬 카드는 목요일도 보컬, 합동 영상은 수요일을 추천 일정으로(그 주 인기 +0.1 → +2.1)",
+  "goals": {
+    "group-video": {"line": "인지도", "done": "수요일이나 금요일 오후에 넷이 라이브 연습을 찍기", "art": "C03", "bg": "practice-room", "who": ["T03", "T01", "T02", "T20"], "route": [["practice"],["joint"],["rec"],["dorm"],["live!"]], "alt": [["duo"], ["practice"], ["live!"], ["joint"], ["letter"]]},
+    "shoot": {"line": "인지도", "done": "단체 촬영 한 번 마치기", "art": "A05", "bg": "backstage", "who": ["T03", "T01", "T02", "T20"], "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "camera": {"line": "인지도", "done": "숏폼 촬영 한 번 마치기", "art": "C02", "bg": "practice-small", "who": ["T20"], "route": [["camera"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "variety": {"line": "인지도", "done": "예능 순발력 훈련 한 번 마치기", "art": "C12", "bg": "ilshin-office", "who": ["T20", "T03"], "route": [["*"], ["rec"], ["camera"], ["rec"], ["rec"]]},
+    "field": {"line": "사업", "done": "현장이나 대외 업무 한 건 마치기", "art": "A10", "bg": "backstage", "who": ["T02"], "route": [["escort", "photo", "adshoot", "practice"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "escort": {"line": "관계", "done": "멤버 한 명의 현장에 동행하기", "art": "A10", "bg": "backstage", "who": "job", "route": [["escort"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "meeting": {"line": "사업", "done": "섭외 담당자와 미팅 마치기", "art": "M10", "bg": "ceo-office", "who": ["T03", "T01", "T02", "T20"], "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "solo-show": {"line": "인지도", "done": "단독 예능 한 건 마치기", "art": "A13", "bg": "backstage", "who": "job", "route": [["*"], ["rec"], ["rec"], ["fanlive", "letter"], ["rec"]]},
+    "rest": {"line": "건강", "name": "단체 휴가", "done": "하루는 넷이 근교로 여행 가기", "art": "H10", "bg": "dorm-rooftop", "who": ["T20", "T03", "T01", "T02"], "route": [["practice"], ["joint"], ["dorm"], ["trip!"], ["free"]], "alt": [["practice"], ["trip!"], ["joint"], ["dorm"], ["free"]]},
+    "listen": {"line": "관계", "done": "두 명의 이야기를 따로 듣기", "art": "H01", "bg": "ilshin-stairs", "who": "job", "route": [["talk@0"], ["rec"], ["rec"], ["talk@1"], ["rec"]]},
+    "meal": {"line": "관계", "done": "멤버 둘과 식사 자리 갖기", "art": "H02", "bg": "ilshin-stairs", "who": "job", "route": [["rec"], ["meal"], ["rec"], ["rec"], ["rec"]]},
+    "mediate": {"line": "관계", "done": "갈등 중재 한 번 마치기", "art": "H07", "bg": "ilshin-stairs", "who": "job", "route": [["mediate"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "vocal": {"line": "실력", "done": "보컬 연습 한 번 마치기", "art": "T01", "bg": "recording-booth", "who": ["T02"], "route": [["practice:vocal"],["practice:vocal","lesson:vocal"],["rec"],["practice:vocal"],["rec"]]},
+    "dance": {"line": "실력", "done": "댄스 연습 한 번 마치기", "art": "T08", "bg": "practice-room", "who": ["T20"], "route": [["practice:dance"], ["practice:dance", "lesson:dance"], ["rec"], ["choreo"], ["rec"]]},
+    "rap": {"line": "실력", "done": "랩 연습 한 번 마치기", "art": "T03", "bg": "recording-booth", "who": ["T03"], "route": [["rec"], ["practice:rap", "lesson:rap"], ["rec"], ["rec"], ["practice:rap"]]},
+    "joint": {"line": "팀워크", "done": "둘이 연습 한 번 마치기", "art": "T07", "bg": "practice-small", "who": ["T01", "T20"], "route": [["practice"], ["duo"], ["rec"], ["joint"], ["rec"]]},
+    "monitor": {"line": "인지도", "done": "팬 반응 모니터링 정리하기", "art": "C08", "bg": "ilshin-office", "who": ["T02", "T20"], "route": [["rec"], ["camera"], ["rec"], ["rec"], ["rec"]]},
+    "fan-talk": {"line": "팬덤", "done": "자체 콘텐츠나 라이브 방송 한 번 마치기", "art": "C01", "bg": "ilshin-office", "who": ["T03"], "route": [["fanlive", "letter"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "fan-stage": {"line": "팬덤", "done": "팬미팅 한 번 마치기", "art": "C11", "bg": "backstage", "who": ["T03", "T01", "T02", "T20"], "route": [["*"], ["rec"], ["rec"], ["live"], ["rec"]]},
+    "speech": {"line": "팬덤", "done": "팬들에게 건넬 인사 연습하기", "art": "S11", "bg": "backstage", "who": ["T03"], "route": [["*"], ["rec"], ["fanlive", "letter"], ["rec"], ["rec"]]},
+    "song": {"line": "제작", "done": "두 명이 보컬 연습한 뒤 넷이 맞추기", "art": "A01", "bg": "recording-booth", "who": ["T01", "T20"], "route": [["practice:vocal!"], ["practice:vocal"], ["duo"], ["dorm"], ["joint!"]], "alt": [["practice:vocal!"], ["duo"], ["rec"], ["joint!"], ["live"]]},
+    "rehearsal": {"line": "제작", "done": "수정안으로 리허설 마치기", "art": "T14", "bg": "recording-booth", "who": ["T03", "T01", "T02", "T20"], "route": [["rehearsal"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "concept": {"line": "제작", "done": "콘셉트에 맞는 표정 연습하기", "art": "T04", "bg": "practice-small", "who": ["T03"], "route": [["*"], ["rec"], ["camera"], ["rec"], ["rec"]]},
+    "practice": {"line": "팀워크", "done": "이틀은 넷이 라이브 연습하기", "art": "T11", "bg": "practice-room", "who": ["T20", "T01", "T02", "T03"], "route": [["live"], ["duo"], ["rec"], ["live"], ["rec"]]},
+    "big-ad": {"line": "사업", "done": "전속 광고 조건 협의 마치기", "art": "C10", "bg": "ceo-office", "who": ["T03"], "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "overseas": {"line": "사업", "done": "해외 일정 한 건 마치기", "art": "C14", "bg": "ceo-office", "who": ["T03", "T02"], "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "fee": {"line": "사업", "done": "출연료 협상 한 건 마치기", "art": "M06", "bg": "ceo-office", "who": ["T01"], "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
+    "ad": {"line": "사업", "done": "제품 광고 한 건 마치기", "art": "C10", "bg": "ceo-office", "who": ["T03"], "route": [["adshoot"], ["rec"], ["rec"], ["rec"], ["rec"]]}
+  },
+  "scene": {"practice": ["practice-room", 1], "lesson": ["recording-booth", "job"], "specialty": ["practice-room", 1], "mock": ["practice-room", 1], "joint": ["practice-small", 4], "choreo": ["practice-room", 4], "live": ["practice-room", 4], "rehearsal": ["recording-booth", 4], "duo": ["recording-booth", "job"], "duovideo": ["practice-small", "job"], "letter": ["ilshin-office", 1], "camera": ["practice-small", 1], "fanlive": ["ilshin-office", 1], "studio": ["recording-booth", "job"], "photo": ["backstage", "job"], "escort": ["backstage", "job"], "adshoot": ["backstage", "job"], "open": ["practice-room", 4], "dorm": ["dorm-rooftop", 1], "free": ["ilshin-stairs", 1], "dinner": ["H03", 0], "trip": ["H10", 0], "_": ["ilshin-stairs", "job"]},
+  "follow": {"joint": "practice", "vocal": "practice", "dance": "practice", "rap": "practice", "practice": "camera", "camera": "fan-talk"},
+  "reason": {
+    "eval": "{평가}까지 {n}일이에요. 지금은 {종목:이/가} 가장 낮아요.",
+    "pop": "{평가}까지 {n}일이에요. 인기가 아직 모자라요.",
+    "ask": "{이름:이/가} {종목:을/를} 더 연습하고 싶어 해요.",
+    "pair": "{이름A:과/와} {이름B:이/가} {종목:을/를} 같이 맞춰 보고 싶어 해요.",
+    "sync": "{이름A} · {이름B}, 한 번만 더 맞추면 듀엣 영상을 찍을 수 있어요.",
+    "offer": "들어온 {업무} 제안은 {날}까지예요.",
+    "tired": "{이름} 체력이 낮아요. 쉬는 날이 필요해요.",
+    "follow": "지난주 「{이름}」 다음으로 넷이 이어 갈 차례예요.",
+    "again": "지난주에 다 못 한 목표예요."
+  },
+  "ui": {
+    "title": "이번 주엔 뭘 해 볼까요?",
+    "week": "{n}주차",
+    "clock": "{평가}까지 {n}일",
+    "start": "이 목표로 시작",
+    "change": "이 목표로 바꾸기",
+    "back": "취소",
+    "days": "이번 주 일정",
+    "blank": "여유",
+    "none": "이번 주에 할 수 있는 일정이 없어요",
+    "swap": "바꾸기",
+    "even": "넷이 고르게",
+    "lead": "집중해서 키울 멤버",
+    "sheet": "{날}요일 {칸}",
+    "whole": "하루",
+    "rec": "추천",
+    "other": "다른 방법",
+    "ease": "여유 두기",
+    "all": "전체 활동",
+    "close": "닫기",
+    "wholeNote": "하루 내내 해요",
+    "now": "지금 일정",
+    "keep": "이대로 하기",
+    "apply": "{이름:으로/로} 바꾸기",
+    "more": "다른 활동",
+    "lesson": "이번 주 {n}번 남음",
+    "result": {"done": "달성", "part": "부분 진행", "none": "미진행"},
+    "nextTime": "다음 주에 이어서 할 수 있어요.",
+    "tomorrow": "내일 {활동:으로/로} 바꿨어요",
+    "later": "{날}요일 {활동:으로/로} 바꿨어요",
+    "confirm": "이번 주 일정 확정",
+    "leadOn": "{이름} 집중",
+    "swapDay": "{날}요일",
+    "fixedDay": "고정",
+    "spend": "지출",
+    "income": "수입",
+    "average": "본업 평균",
+    "base": "기준"
+  },
+  "morning": {
+    "joint": "어젯밤 넷이 맞춰 보기로 했어요.",
+    "duo": "어젯밤 {이름A:과/와} {이름B:이/가} 한 번 더 맞추기로 했어요.",
+    "lesson": "어젯밤 {이름}에게 오늘 레슨을 약속했어요.",
+    "lost": "오늘은 {활동:을/를} 할 수 없어서 추천 일정으로 두었어요.",
+    "company": "회사 일정이 들어와서 {활동:을/를} 오늘로 옮겼어요."
+  },
+  "eve": {
+    "place": {"link": "LINK", "dorm": "숙소", "pulse": "PULSE", "post": "POST", "talk": "연습실 앞"},
+    "routes": {"lesson": "link", "duo": "link", "joint": "dorm", "choreo": "dorm", "live": "dorm", "rehearsal": "dorm", "camera": "pulse", "letter": "pulse", "duovideo": "pulse", "fanlive": "pulse", "open": "pulse", "clinic": "private", "talk": "private", "meal": "private", "mediate": "private", "leave": "private", "free": "dorm", "dorm": "dorm", "studio": "talk", "photo": "talk", "adshoot": "talk", "escort": "talk", "dinner": "dorm", "trip": "dorm", "practice": "talk", "specialty": "talk", "mock": "talk"},
+    "choice": {
+      "duo": [{"act": "joint", "label": "내일 넷이 맞춰 보자"}, {"act": "duo", "label": "둘이 한 번 더 해 보자"}],
+      "lesson": [{"act": "lesson", "label": "내일은 네가 받자"}, {"act": "", "label": "이번엔 연습으로 하자"}],
+      "joint": [{"act": "duo", "label": "내일은 둘씩 맞추자"}, {"act": "joint", "label": "넷이 한 번 더 하자"}]
+    },
+    "lines": {
+      "duo": {
+        "T01": {"ask": ["{상대:이랑/랑} {종목} 맞춘 거요", "시작은 맞는데 끝을 자꾸 제가 먼저 끝내요", "내일은 어떻게 해요?"], "joint": "네. 끝나는 데는 제가 맞출게요", "duo": "한 번이면 돼요. 아마"},
+        "T02": {"ask": ["{상대:이랑/랑} {종목} 맞춰 봤어요", "내일 어떻게 할지 정해 주세요"], "joint": "네. 애들한테 말해 둘게요", "duo": "네. 둘이 먼저 가 있을게요"},
+        "T03": {"ask": ["{상대:이랑/랑} {종목} 맞췄는데 이제 맞대요", "‘이제’면 아까는 안 맞았던 거죠?"], "joint": "넷이요? 그럼 안 맞을 사람이 둘 늘었네요", "duo": "한 번 더요. 진짜 한 번이죠?"},
+        "T20": {"ask": ["저 오늘 {상대:이랑/랑} {종목} 맞춘 거 좋았어요!!", "근데 내일도 둘이 해요? 아니면 다 같이요?"], "joint": "다 같이 좋아요!! 저희 거 먼저 보여 주는 거죠?", "duo": "좋아요. 근데 한 번 더면 처음부터예요?"}
+      },
+      "lesson": {
+        "T01": {"ask": ["오늘 {상대:이/가} 레슨 받은 거 들었어요", "제 차례는 언제예요?"], "lesson": "그럼 물어볼 거 세 개만 적어 갈게요", "": "네. 다음 거 정해지면 말해 주세요"},
+        "T02": {"ask": ["오늘 {상대} 레슨 받았죠?", "저도 한 번 받고 싶어요"], "lesson": "감사합니다. 일찍 갈게요", "": "네. 연습하고 있을게요"},
+        "T03": {"ask": ["{상대:이/가} 레슨 받고 와서 ‘배에 힘’만 열 번 말했어요", "저도 그 말 듣고 싶은데요"], "lesson": "배에 힘 주고 자겠습니다", "": "연습이요. 그럼 {상대}한테 옮아야겠네요"},
+        "T20": {"ask": ["오늘 {상대:이/가} 레슨 받은 거 좋았대요!!", "저도 받을 수 있어요? 아니면 다음 주요?"], "lesson": "헐 내일이요?? 저 뭐 준비해요?", "": "네! 연습도 좋아요. 다음엔 저 맞죠?"}
+      },
+      "joint": {
+        "T01": {"ask": ["아까 넷이 맞춘 거요. 저만 반 박자 빨랐죠?", "내일은 어떻게 해요?"], "duo": "둘씩이면 누가 빠른지 바로 나오겠네요", "joint": "그럼 이번엔 제가 뒤에서 볼게요"},
+        "T02": {"ask": ["넷이 하니까 자리가 좁아요. 내일도 이렇게 해요?"], "duo": "네. 둘씩 나눌게요", "joint": "네. 거울 앞은 비워 둘게요"},
+        "T03": {"ask": ["다들 오늘 괜찮았대요. 괜찮은 거면 내일 또 해요?"], "duo": "둘씩이요. 괜찮은 둘과 안 괜찮은 둘인가요", "joint": "네. 괜찮은 걸로 한 번 더요"},
+        "T20": {"ask": ["오늘 넷이 한 거 좋았어요!", "근데 저 자리 바꾼 데서 맞게 간 거예요?"], "duo": "그럼 저 자리 바꾸는 데부터 할래요", "joint": "네! 이번엔 안 물어보고 바로 갈게요"}
+      },
+      "free": {
+        "T01": {"ask": ["쉬랬더니 다들 거실에 모여 있어요. 이게 쉬는 거예요?"]},
+        "T02": {"ask": ["라면 끓였는데 하나 남았어요. 드실래요?"]},
+        "T03": {"ask": ["오늘 자유 시간이래서 자유롭게 잤어요."]},
+        "T20": {"ask": ["저 오늘 아무것도 안 했어요! 그래도 되는 날 맞죠?"]}
+      },
+      "dinner": {
+        "T01": {"ask": ["마지막 고기 누가 먹었는지 저 봤어요. 말 안 할게요."]},
+        "T02": {"ask": ["잘 먹었습니다. 남은 건 싸 왔어요."]},
+        "T03": {"ask": ["많이 먹으라고 하셔서 많이 먹었습니다. 지금 못 일어나요."]},
+        "T20": {"ask": ["저 오늘 냉면 두 그릇 먹은 거 괜찮은 거죠?"]}
+      },
+      "studio": {
+        "T01": {"ask": ["들려드리긴 할 건데 뒷부분은 아직이에요."]},
+        "T02": {"ask": ["오늘 한 데까지만 들어 봐 주세요."]},
+        "T03": {"ask": ["‘조금만 더’ 하다가 이 시간이 됐어요."]},
+        "T20": {"ask": ["저 이거 마음에 들어요. 제가 먼저 틀게요!"]}
+      },
+      "photo": {
+        "T01": {"ask": ["제 컷 중에 눈 안 감은 게 몇 장이래요?"]},
+        "T02": {"ask": ["촬영은 끝났어요. 옷은 돌려줬어요."]},
+        "T03": {"ask": ["자연스럽게 하래서 자연스러운 척했어요."]},
+        "T20": {"ask": ["저 오늘 잘 나왔대요! 근데 그거 누구나 듣는 말이에요?"]}
+      }
+    }
+  }
+}

@@ -1,17 +1,17 @@
-/* 일러스트 홈(.photo-home)이 아닌 HOME(데뷔 뒤 앨범 준비 · 활동 등): 구조는 그대로, 색만 지금 HOME처럼 어둡게.
+/* 해가 지나가는 홈(.sun)이 아닌 HOME(데뷔 뒤 앨범 준비 · 활동 등): 구조는 그대로, 색만 지금 HOME처럼 어둡게.
  * 안쪽 화면(.hm-detail)과 시트는 바꾸지 않음. */
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)){
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)){
   --t-bg:#0e0920;--t-surface:#1b1330;--t-text:#f2ecff;--t-text-2:#c9bde0;--t-text-3:#a89cc4;--t-muted:#a89cc4;
   --t-line:#ffffff1f;--t-line-strong:#ffffff33;--fl-line:#ffffff1f;--fl-plum:#f2ecff;--fl-plum-2:#c9bde0;--fl-violet:#c3a9ff;--t-accent-soft:#2a1d4a;
   background:#0e0920;color:#f2ecff;color-scheme:dark}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) :is(main.tabbed,.pane-today,.scene.wf2,.home-a,.hm-scroll,.mainbar){background:#0e0920;color:#f2ecff}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail))>header.hm-head.ux-head{background:#140b22;color:#f2ecff;border-color:#ffffff1f}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) header.hm-head :is(button,button *,.hm-day *){color:#f2ecff}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll :is(h2,b,.hm-n-text,.hm-sechead button,.hm-brief,p,small,span:not(.hm-stamp,.guide-tag)){color:inherit}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll :is(.hm-goal,.gl-progress,.hm-slot,.act-head,.wkstrip){background:#1b1330;border-color:#ffffff1f;color:#f2ecff}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll .hm-hero, .wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .hm-scroll .hm-hero :is(b,small,span){color:#fff}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) :is(main.tabbed,.pane-today,.scene.wf2,.home-a,.hm-scroll,.mainbar){background:#0e0920;color:#f2ecff}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail))>header.hm-head.ux-head{background:#140b22;color:#f2ecff;border-color:#ffffff1f}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) header.hm-head :is(button,button *,.hm-day *){color:#f2ecff}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .hm-scroll :is(h2,b,.hm-n-text,.hm-sechead button,.hm-brief,p,small,span:not(.hm-stamp,.guide-tag)){color:inherit}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .hm-scroll :is(.hm-goal,.gl-progress,.hm-slot,.act-head,.wkstrip){background:#1b1330;border-color:#ffffff1f;color:#f2ecff}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .hm-scroll .hm-hero, .wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .hm-scroll .hm-hero :is(b,small,span){color:#fff}
 /* 컴백 준비 · 활동기의 윗띠(단계 · 고정 일정 · 프로듀서 · 팬)는 .home-a 밖에 있음 */
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .pane-today .act-head{background:#1b1330;border-color:#ffffff1f}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .pane-today .act-head :is(p,p *){color:#c9bde0}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .pane-today .act-head .act-phase{color:#c3a9ff;border-color:currentColor}
-.wrap.app.tab-today:has(.home-a):not(:has(.photo-home,.df,.wkr,.hm-detail)) .home-a .mainbar button.mainbtn.go:not(:disabled){background:#7142ca;color:#fff}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .pane-today .act-head{background:#1b1330;border-color:#ffffff1f}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .pane-today .act-head :is(p,p *){color:#c9bde0}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .pane-today .act-head .act-phase{color:#c3a9ff;border-color:currentColor}
+.wrap.app.tab-today:has(.home-a):not(:has(.sun,.df,.hm-detail)) .home-a .mainbar button.mainbtn.go:not(:disabled){background:#7142ca;color:#fff}

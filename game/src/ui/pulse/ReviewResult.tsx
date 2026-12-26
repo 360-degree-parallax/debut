@@ -4,8 +4,11 @@ import { useEffect, useState } from 'preact/hooks';
 import UI from '../../../data/pulse-ui.json';
 import { render } from '../../text/josa';
 import { cssUrl, portraitUrl } from '../Face';
-import { Pfp } from '../Pfp';
-import { fanArt } from './Stories';
+import { faceArt } from '../new-art';
+import { memberImg } from '../member-art';
+import { FaceSlot, PulseFace } from './PulseFace';
+import { anonHandle, memberHandle } from './ids';
+import { fanRecord } from '../../core/pulseStories';
 import { useBack } from '../navigation';
 import { marked } from './phrase-marks';
 import { reviewOutcome, showOutcome, watchOutcome } from './review-result';
@@ -63,40 +66,42 @@ function ReviewResult({ o, close }: { o: ReviewOutcome; close: () => void }) {
   const comments = o.lines.slice(0, step).map((l, i) => {
     const cut = l.indexOf('　'), fan = cut > 0 ? undefined : o.fans[i % Math.max(1, o.fans.length)];
     const who = cut > 0 ? l.slice(0, cut) : fan?.nick ?? '';
-    const icon = fan ? fanArt(fan.id, 'icon') : undefined;
-    return <li key={i} style={{ '--i': i }}><b>{icon ? <img src={icon} alt="" /> : <i aria-hidden="true">{Array.from(who || UI.anonName)[0]}</i>}{who || UI.anonName}</b><span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
+    const at = fan ? fanRecord(fan.id)?.handle : who ? undefined : anonHandle(o.text + i);
+    return <li key={i} style={{ '--i': i }}><b><PulseFace who={{ kind: 'fan', id: fan?.id ?? null, name: who || UI.anonName }} /><span class="pu-name">{who || UI.anonName}</span>{at && <small class="pu-at">@{at}</small>}</b><span>{cut > 0 ? l.slice(cut + 1) : l}</span></li>;
   });
   return <div class={'rr' + (o.ok ? '' : ' rr-miss') + (page === 0 ? ' rr-post' : '')} role="dialog" aria-modal="true" aria-label={page === 0 ? R.comments : o.ok ? R.fixed : R.miss}
     style={{ '--pu-art': cssUrl('scene/portrait/practice-room.webp') }}>
     {page === 0 ? <div class={'rr-comments' + (o.ok ? ' rr-after' : '')} onClick={next}>
       <b class="rr-sr">{R.comments}</b>
       {o.ok ? <>
+        <b class="rr-head" aria-hidden="true">PULSE</b>
         <figure class="rr-pin">
           <img src={portraitUrl(o.image ?? `art/link-live/${o.memberId}.webp`)} alt="" />
           <span class="rr-heart">♥ {hearts.toLocaleString('ko-KR')}</span>
-          <figcaption><b>{shortName(o.member)}</b><span>{o.text}</span></figcaption>
+          <figcaption><span class="rr-author"><PulseFace who={{ kind: 'member', id: o.memberId }} /><b class="pu-name" data-m={o.memberId}>{shortName(o.member)}</b><small class="pu-at">@{memberHandle(o.memberId)}</small></span><span>{o.text}</span></figcaption>
         </figure>
         <div class="rr-follow"><h3 aria-hidden="true">{R.comments}</h3><ul>{comments}</ul></div>
         {o.trends.length > 0 && <div class="rr-trends"><h3>{UI.trends}</h3><ol>{o.trends.map((t, i) => {
           const up = o.trend?.word === t.word;
           const count = [t.posts && render(UI.trendPosts, { n: String(t.posts) }), t.news && render(UI.trendNews, { n: String(t.news) })].filter(Boolean).join(' · ');
-          return <li key={t.word} class={up ? 'up' : ''}>
+          const rise = up ? (o.trend!.from ?? o.trends.length + 1) - o.trend!.to : 0; // 올라온 칸 수만큼 아래에서 올라옴
+          return <li key={t.word} class={up ? (rise > 0 ? 'up rise' : 'up') : ''} style={rise > 0 ? { '--rise': String(rise) } : undefined}>
             <em>{i + 1}</em>
             <span><b>{shortIn(t.word, o.members)}</b><small class={up ? 'rr-trend' : ''}>{!up ? count : o.trend!.from === null ? render(UI.trendNewRank, { m: String(o.trend!.to) }) : o.trend!.to < o.trend!.from ? render(UI.trendRise, { n: String(o.trend!.from), m: String(o.trend!.to) }) : count}</small></span>
-            <span class="rr-faces">{t.ids.slice(0, 4).map((id) => <Pfp key={id} who={id} name="" size={26} />)}</span>
+            <FaceSlot ids={t.ids} />
           </li>;
         })}</ol></div>}
       </> : <>
         <img class="rr-photo0" src={portraitUrl(o.image ?? `art/link-live/${o.memberId}.webp`)} alt="" />
         <div class="rr-text">
-          <div class="rr-author"><Pfp who={o.memberId} name={o.member} size={36} /><b>{shortName(o.member)}</b><small>{R.justPosted}</small></div>
+          <div class="rr-author"><PulseFace who={{ kind: 'member', id: o.memberId }} /><b class="pu-name" data-m={o.memberId}>{shortName(o.member)}</b><small class="pu-at">@{memberHandle(o.memberId)}</small><small>{R.justPosted}</small></div>
           <p>{marked(o.text, o.flagged).map((x, i) => x.bad ? <span key={i} class="rr-bad">{x.text}</span> : x.text)}</p>
         </div>
-        {drops.length > 0 && <p class="rr-drop"><Pfp who={o.memberId} name={o.member} size={30} /><span>{drops.map((v) => label(v.label) + ' ' + num(v.to - v.from)).join(' · ')}</span></p>}
+        {drops.length > 0 && <p class="rr-drop"><PulseFace who={{ kind: 'member', id: o.memberId }} /><span>{drops.map((v) => label(v.label) + ' ' + num(v.to - v.from)).join(' · ')}</span></p>}
         <ul style={{ '--n': o.lines.length }}>{comments}</ul>
       </>}
     </div> : <div class="rr-values" onClick={next}>
-      <img class="rr-art" src={portraitUrl(`art/link-live/${o.askedId ?? o.memberId}.webp`)} alt={o.askedId ? o.asked! : o.member} />
+      <img class="rr-art" {...memberImg(portraitUrl(faceArt(o.askedId ?? o.memberId)), 'talk', { aspect: 1.1, screen: 'link' })} alt={o.askedId ? o.asked! : o.member} />
       <div class="rr-side">
         <h2>{!o.ok ? R.miss : o.fixed ? (o.asked ? render(R.kept, { name: shortName(o.asked) }) : R.fixed) : R.clean}</h2>
         <ul>{shown.map((v) => {

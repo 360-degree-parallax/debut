@@ -12,7 +12,7 @@ function story(){
  ensureHand(s,R);return s;
 }
 import {ensureFeed,feedRelease,feedView,decidePersonal} from '../src/core/feed';
-import {respond,stories,choices,checks} from '../src/core/personal-pulse';
+import {respond,stories,choices,checks,waiting} from '../src/core/personal-pulse';
 import {postRows} from '../src/core/post';
 import data from '../data/personal-pulse.json';
 function ready(){
@@ -80,10 +80,11 @@ it('장기 모의 진행 · LINK 원문은 비공개, 중복 없음, 검수 승�
    expect(new Set(fs.posts.map(p=>p.personalId)).size).toBe(fs.posts.length);
  }
  const hist=fs.personal!;
- expect(Object.keys(hist.private).sort()).toEqual([...Object.keys(choices),...Object.keys(checks)].sort());
+ expect(Object.keys(hist.private).sort()).toEqual([...Object.keys(choices),...Object.keys(checks)].filter(id=>!waiting.has(id)).sort());
  expect(hist.public.J59).toBeUndefined();
  expect(hist.public.F07!.at).toBeGreaterThan(hist.public.notice!.at);
- expect(hist.public.F17!.at).toBeGreaterThan(hist.public.F06!.at);
+ // 사진을 다시 정할 때까지 올리지 않는 글과 그 글을 인용하는 팬 글(DEC-317)
+ for(const id of [...waiting,'F05','F10','F14','F17'])expect(hist.public[id],id).toBeUndefined();
  expect(hist.public.J41!.at).toBeGreaterThan(hist.public.J15!.at);
  expect(hist.public.D43!.at).toBeGreaterThan(hist.public.D42!.at);
 });
@@ -106,8 +107,8 @@ it('공연·연습·촬영 선행과 1판 원글이 있는 판에서 전체 교�
      for(const [key,rows] of Object.entries(data.exchanges))if(key.startsWith('X')&&p.lines.some(line=>line.endsWith(rows.at(-1)!.text)))seen.add(key);
    }
  }
- expect(Object.keys(data.exchanges).filter(id=>!seen.has(id))).toEqual([]);
- expect(Object.keys(data.stories).filter(id=>!seen.has(id)&&!fs.personal!.private[id]&&id!=='J59')).toEqual([]);
+ expect(Object.keys(data.exchanges).filter(id=>!seen.has(id))).toEqual(['F05','F10','F14','F17']); // D18 · S19 · S52 · T36이 올라오면 다시 열림
+ expect(Object.keys(data.stories).filter(id=>!seen.has(id)&&!fs.personal!.private[id]&&id!=='J59').sort()).toEqual([...waiting].sort());
 });
 it('정시 라이브에 지연 정정이 붙지 않고, 기상 취소 뒤 다음 날 중계가 없다',()=>{
  const s=ready();
@@ -149,7 +150,7 @@ it('LINK 사진은 전달된 줄에만 붙고 승재 정면만 선택에 따라 
        const frames=()=>t.lines.flatMap(l=>personalAttachments(t.tpl,l.from,l.text));
        expect(frames()).toHaveLength(id==='S41'?3:0);
        respond(s,id,index);
-       expect(frames()).toHaveLength(id==='S41'?3:index===0?1:0);
+       expect(frames()).toHaveLength(id==='S41'?3:index===0&&id==='D33'?1:0);
        for(const f of frames())if(f.src.startsWith('art/link-personal/'))files.add('../public/'+f.src);
      }
    }

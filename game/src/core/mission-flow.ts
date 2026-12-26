@@ -7,16 +7,24 @@ import {timetable} from './week-grid';
 
 import {personalDay} from './week-plan';
 import {draft,available,issue,proposals,weeklyProgress,routine,solo,rest,ST,type Job,type StudioState} from './studio';
-import {drawMissions,missions,type Mission,type Slate} from './weekly-missions';
+import {drawMissions,missions,pairWork,TRIP,type Mission,type Slate} from './weekly-missions';
+
+import THEMES from '../../data/week-themes.json';
 
 export type MissionWeek = {
   slate:Slate; blocked:string[]; selected?:string; seen:string[]; intro?:string; page?:number;
   editing?:boolean; previous:string[]; groupOnly:boolean; rehearsal:boolean;
+  /** 월요일 목표 카드(week-theme.ts). go = 이야기를 본 뒤 이어서 확정 */
+  cards?:import('./week-theme').ThemeCard[]; go?:true;
 };
 export const missionById=(id?:string)=>missions.find(m=>m.id===id);
 export const currentMission=(w:StudioState)=>missionById(w.mission?.selected);
-export const missionName=(w:StudioState)=>currentMission(w)?.name??(w.mission?'자유 편성':ST.goals[w.goal]??'');
-export function displayMission(m:Mission,state?:MissionWeek){
+/** 카드로 고른 주는 카드에 적힌 이름 · 조건을 어디서나 그대로 쓴다(DEC-338) */
+const cardOf=(m?:MissionWeek)=>m?.cards?.find(c=>c.id===m.selected);
+export const missionName=(w:StudioState)=>cardOf(w.mission)?.title??currentMission(w)?.name??(w.mission?'자유 편성':ST.goals[w.goal]??'');
+export function displayMission(m:Mission,state?:MissionWeek):Mission{
+  const card=cardOf(state),done=card?.id===m.id&&(THEMES.goals as Record<string,{done:string}>)[m.id]?.done;
+  if(done&&!(m.id==='song'&&(state?.rehearsal||state?.groupOnly)))return {...m,name:card.title??m.name,condition:done};
   if(m.id!=='song')return m;
   if(state?.rehearsal)return {...m,condition:'수정안 리허설 마치기',gains:['지도 경험치']};
   if(state?.groupOnly)return {...m,condition:'서로 다른 이틀에 단체 연습하기',gains:['보컬','댄스','래핑']};
@@ -26,7 +34,7 @@ export function missionHint(w:StudioState){
   const m=currentMission(w);
   if(!m)return '';
   if(weeklyProgress(w).reached)return '달성 완료';
-  const distinct=m.id==='rest'?'rest_dorm':m.id==='practice'?'practice_group':'';
+  const distinct=m.id==='rest'&&!w.mission?.cards?'rest_dorm':m.id==='practice'?'practice_group':'';
   const n=distinct?new Set(w.receipts.filter(r=>r.task===distinct).map(r=>r.day)).size:
     m.id==='listen'?new Set(w.receipts.filter(r=>r.task==='care_talk'&&r.approach==='listen').flatMap(r=>r.members)).size:null;
   return displayMission(m,w.mission).condition+(n===null?'':' · '+n+'/2');
@@ -49,16 +57,16 @@ export function missionEvidence(w:StudioState){
     return (names.length?names.join(' · ')+'　':'')+names.length+'/2일';
   };
   const group=rows.filter(r=>r.task==='practice_group'||r.task==='train_team4');
-  if(m.id==='rest')return days(rows.filter(r=>r.task==='rest_dorm'));
+  if(m.id==='rest'&&!w.mission?.cards)return days(rows.filter(r=>r.task==='rest_dorm'));
   if(m.id==='song'){
     const p=weeklyProgress(w);
     if(p.rehearsed)return '수정안 리허설 완료';
     if(w.groupOnly)return '단체 연습　'+days(group);
     return '개인 보컬 '+p.vocals.size+'명 · '+(p.reached?'합동 완료':p.vocals.size>=2?'이후 합동 연습 필요':'두 명을 마친 뒤 합동 연습');
   }
-  const matches=rows.filter(r=>m.id==='group-video'?['넷이 끝까지 나온 영상','네 명 합동 촬영 완료'].includes(r.note):
+  const matches=rows.filter(r=>m.id==='rest'?r.task===TRIP:m.id==='group-video'?['넷이 끝까지 나온 영상','네 명 합동 촬영 완료'].includes(r.note):
     m.id==='field'?['현장','대외'].includes(taskDef(r.task)?.area??''):
-    r.task===m.task&&(!m.approach||r.approach===m.approach));
+    m.id==='joint'&&pairWork(r)||r.task===m.task&&(!m.approach||r.approach===m.approach));
   if(m.distinct==='days')return days(matches);
   if(m.distinct==='members')return '개인 면담 '+new Set(matches.flatMap(r=>r.members)).size+'/2명';
   const first=matches[0];
@@ -97,7 +105,8 @@ export function missionPool(s:GameState,w:StudioState,R:Rules){
       days.some(d=>d<g&&fits(d,[solo(team[0]!)])&&days.some(e=>d<e&&e<g&&fits(e,[solo(team[1]!)])))))))feasible.add('song');
   for(const m of missions){
     if(!m.task||debuted&&m.category==='데뷔 준비')continue;
-    if(m.id==='monitor'&&!s.feed?.posts.some(p=>p.at<=s.day*1440+s.minute&&p.kind==='official'))continue;
+    // 모니터링 업무는 이제 고를 수 없음(DEC-338). 수첩에서 팬 글을 살펴보는 화면(팬층 PR)이 들어오면 연다
+    if(m.id==='monitor')continue;
     if(m.distinct==='days'){if(groups.length>=2)feasible.add(m.id);continue}
     if(m.distinct==='members'){
       const talks=team.map(id=>({task:m.task!,approach:m.approach!,members:[id]}));
@@ -113,7 +122,7 @@ export function missionPool(s:GameState,w:StudioState,R:Rules){
 }
 
 export function needsSlate(s:GameState,w:StudioState){
-  return !(s.opening?.weekReport&&!s.opening.weekReport.closed)&&w.week>0&&!w.mission&&!w.plan&&!w.receipts.length&&w.started===undefined&&s.day%7===0;
+  return !(s.opening?.weekReport&&!s.opening.weekReport.closed)&&(w.week>0||!!s.firstWeek08?.free)&&!w.mission&&!w.plan&&!w.receipts.length&&w.started===undefined&&s.day%7===0;
 }
 export function prepareMissions(s:GameState,R:Rules){
   if(!available(s,R))return;
@@ -121,7 +130,7 @@ export function prepareMissions(s:GameState,R:Rules){
   if(!needsSlate(s,w))return;
   const {feasible,groupOnly,rehearsal}=missionPool(s,w,R);
   const previous=w.priorSlate??[];
-  const slate=drawMissions({seed:s.studio?.mission?.slate.seed??s.rng,week:w.week,previous,feasible,
+  const slate=drawMissions({seed:s.studio?.mission?.slate.seed??s.rng,week:w.week,previous,feasible,first:w.week===0,
     tired:s.members.some(m=>m.state.stamina<R.studio.lowStamina),cashShort:debtStage(s)>0});
   const blocked=slate.ids.filter(id=>!feasible.has(id));
   w.mission={slate,blocked,previous,seen:[],groupOnly,rehearsal};
@@ -139,7 +148,7 @@ export function recommendMission(s:GameState,w:StudioState,R:Rules):string|undef
 export function chooseMission(s:GameState,id:string,R:Rules){
   const w=s.studio,m=w?.mission,def=missionById(id);
   if(!w||!m||!def||!available(s,R)||s.day!==w.week*7||w.plan||w.receipts.length||w.started!==undefined||
-    !m.slate.ids.includes(id)||m.blocked.includes(id)||m.intro)return false;
+    !m.slate.ids.includes(id)&&!m.cards?.some(c=>c.id===id)||m.blocked.includes(id)||m.intro)return false;
   const initial=!m.selected;
   m.selected=id;m.editing=false;
   w.goal=def.legacy??4;
@@ -168,7 +177,7 @@ export function fridayReview(s:GameState,w:StudioState,R:Rules):{jobs?:Job[];rea
   const vocalists=new Set(done.filter(r=>r.task==='train_solo'&&r.approach==='vocal').flatMap(r=>r.members));
   const candidates:Job[]=w.goal===0?[routine()]:
     w.goal===1?proposals(s,R).map(o=>o.job).filter(j=>['현장','대외'].includes(taskDef(j.task)?.area??'')):
-    w.goal===2?done.some(r=>r.task==='rest_dorm')?[rest()]:[]:
+    w.goal===2?w.mission.cards?[{task:TRIP,approach:'out',members:[]}]:done.some(r=>r.task==='rest_dorm')?[rest()]:[]:
     [...proposals(s,R).map(o=>o.job).filter(j=>j.task==='song_rehearsal'),
       ...(vocalists.size>=2||w.groupOnly&&done.some(r=>['practice_group','train_team4'].includes(r.task))?[routine()]:[])];
   let reason=w.goal===1?'오늘 잡을 수 있는 현장·대외 제안이 없어요.':

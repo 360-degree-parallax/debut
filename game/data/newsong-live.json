@@ -1,0 +1,30 @@
+{
+  "_about": "DEC-351 신곡이 공개되는 날(공개 전 라이브). notes = data/activity-scenes.json fansign.notes 가운데 라이브에 맞는 번호(얼굴을 맞대야 하는 것은 뺌). art = 답하는 멤버 · 종류별 그림(없으면 연습실 + 새 반신). chat = 공개 장면에 흐르는 짧은 팬 글(게임에 있는 글). {곡} = 곡 이름. 화면 글은 시안의 초안",
+  "_todo": "codex",
+  "ui": {
+    "title": "{곡} 공개 전 라이브",
+    "until": "공개까지",
+    "read": "읽어 주기",
+    "next": "다음 채팅",
+    "open": "{곡} 공개하기",
+    "out": "지금 나왔어요",
+    "ok": "확인",
+    "viewers": "시청자",
+    "hearts": "하트",
+    "cards": "읽어 줄 채팅"
+  },
+  "clock": ["01:24", "01:02", "00:44", "00:12"],
+  "say": { "T01": 1, "T02": 1, "T03": 0, "T20": 1 },
+  "notes": [0, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20, 21, 22],
+  "chat": [
+    ["다들 이어폰 끼고 두번째 후렴 들어봐요 뒤에 화음", "알고리즘에 자꾸 떠서 결국 이름 외움"],
+    ["벌써 따라 부르는 중", "방금 후렴 누구야"],
+    ["노래 좋다", "네 명 다 이름 알려 줘"]
+  ],
+  "art": {
+    "T01": { "vocal": "activity-cards/S03.webp", "rap": "activity-cards/T02.webp", "variety": "art/pulse/personal/S20-1.webp", "visual": "activity-cards/C13.webp", "talk": "art/pulse/personal/S16-1.webp" },
+    "T02": { "vocal": "activity-cards/T01.webp", "variety": "activity-cards/T06.webp", "visual": "activity-cards/C04.webp", "talk": "activity-cards/C09.webp" },
+    "T03": { "vocal": "activity-cards/C05.webp", "rap": "activity-cards/T10.webp", "variety": "activity-cards/T04.webp", "visual": "art/pulse/personal/D01-3.webp", "talk": "activity-cards/C10.webp" },
+    "T20": { "rap": "activity-cards/T03.webp", "variety": "activity-cards/C02.webp", "visual": "art/pulse/personal/J31-1.webp", "talk": "activity-cards/C12.webp" }
+  }
+}

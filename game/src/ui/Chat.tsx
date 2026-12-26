@@ -1,3 +1,5 @@
+import {queued} from '../core/contact-queue';
+import { urgentHeld } from '../core/urgent-link';
 import {createPortal} from 'preact/compat';
 import {contactView,isContact} from '../core/contact-flow';
 import {VnStage} from './VnStage';
@@ -12,13 +14,16 @@ import { portraitUrl, cssUrl } from './Face';
 import { withReplyFx } from '../core/link-fx';
 import { AnswerMark, answerLabel } from './incident-done';
 import { readResultLines } from './result-pref';
-import { LinkAlbum } from './LinkGallery';
+import { LinkAlbum, type AlbumOpen } from './LinkGallery';
 import { LinkFaces, nextUnread } from './LinkFaces';
+import { MeRoom, type MeMemo } from './MeRoom';
+import { ME_ROOM, meEntries } from './me-room';
 import { ReplyMark, RoomSide, StageUp } from './LinkSide';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
-import { firstNightContacts, nightFrame, nightCount, useLinkLines, weekendLines } from './first-night';
+import { firstNightContacts, nightFrame, lineDelay, nightCount, spoken, useAuto, useLinkLines, weekendLines } from './first-night';
 import {choices as personalOptions,pending as personalPending,respond as personalReply} from '../core/personal-pulse';
 import { birthdayPhoto, storyAttachment } from './StoryArt';
+import { isPosterThread, posterSaved } from '../core/poster-photo';
 import { LinkPhoto } from './LinkPhoto';
 import { attachment } from './link-frames';
 import { useBack } from './navigation';
@@ -29,8 +34,7 @@ import {SundayTicket,TicketAnswers} from './SundayTicket';
 import {lunchThread,pollId,saturday,saturdayMorning,startLunch} from '../core/day6';
 import {SaturdayPoll} from './SaturdayPoll';
 import {advanceFriday,friday,fridayThread} from '../core/day5';
-import {WeekendInvite} from './PersonalWeekend';
-import {firstContact} from '../core/tutorial-b';
+import {contactScene} from '../core/tutorial-b';
 import {taegunOptions,answerTaegun} from '../core/story-channels';
 import {tutPick} from '../core/tutscene';
 import {FirstNight} from './TutScene';
@@ -46,29 +50,35 @@ import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   CHAT, invitedGroup, arrived, chatOpen, firstLeft, isClosed, profileOf, roomName, threadOptions, typingMs, unreadCount,
+  callOptions, liveCall, pendingInvite, redialOpen,
 } from '../core/chat';
+import { CallBand, MissedCard } from './LinkCall';
 import { firstChoices } from '../core/hint';
+import { FirstPanel, type Flight } from './FirstPanel';
 import type { ChatLine, ChatThread } from '../core/chat-model';
 import { incidentDef, optionOpen } from '../core/incidents';
 import type { GameState, Incident, Message } from '../core/model';
-import { act, R } from '../game';
+import { act, F, R } from '../game';
+import { answerEve, eveView } from '../core/evening';
+import { signed as signedWon } from '../core/settle-fmt';
+import { memberColor } from './vn-logic';
+import { PixelIcon, PxFace } from './pixel';
 import { Pfp } from './Pfp'; // 방 안 얼굴 자리도 프사(사용자 2026-12-13)
 import './chat.css';
 import { Clock } from './num';
-import { LinkTickets } from './LinkHome';
 import { LinkCard, LinkWork } from './LinkCard';
 import type { Choice } from './link-drafts';
 import { unreadMine } from './link-rooms';
 import { graphemes, perChar, typingOn } from './typing';
 import { play } from './sfx';
 import { playAlert } from './channel-alerts';
-import { AI_UI, AiChatBar, AiMark, aiDelay, type AiSub } from './AiChatBar';
-import { aiLog, noteNotice } from '../core/aichat';
-import { Attendance } from './Attendance';
+import { playSign } from './member-sign';
 import { paidMode } from './edition-store';
 import { rtReplied } from './rt-store';
-import { Shop } from './Shop';
-import { AgeGate } from './AgeGate';
+import { InviteTalk, INVITE_ROOM } from './InviteTalk';
+import { weekendInvite } from '../core/weekend';
+import { firstWeekend } from '../core/first-week08';
+import INVITE from '../../data/invite-talk.json';
 
 type Run = (f: (s: GameState) => unknown) => void;
 type Choose = (inc: Incident, opt: string) => void;
@@ -80,6 +90,7 @@ const dayLabel = (s: GameState, at: number) => {
 const lifeReactions: readonly { id: LinkLifeReaction; glyph: string; text: string }[] = [
   { id: 'heart', glyph: '♥', text: '하트' }, { id: 'laugh', glyph: '☺', text: '웃음' }, { id: 'surprise', glyph: '!', text: '놀람' },
 ];
+type Held = { id: string; hide: number; answer?: true };
 /** 「입력 중…」 뒤에 감출 줄 수: 상대의 첫 말풍선부터 끝까지. 상대 말이 없으면(결과 줄 · 알림뿐) 0 — 바로 반응만 보임. */
 export function heldLines(lines: ChatLine[], from: number): number {
   const i = lines.findIndex((l, n) => n >= from && l.from !== 'manager' && l.from !== 'system');
@@ -90,16 +101,21 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 export { waitingCount as chatWaiting } from '../core/chat';
 
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 첫 화면으로). */
-export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | {gallery:true;n:number} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
+export function Chat({ s, run, choose, want, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean; tab?: string } | {gallery:true;n:number;team?:boolean;cut?:string} | null; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
-  const [album, setAlbum] = useState<{ who?: string } | null>(null);
+  const [album, setAlbum] = useState<{ who?: string; open?: AlbumOpen; n?: number } | null>(null);
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
+  // 「나에게」(DEC-381): 거기서 원래 대화로 갔으면 뒤로 = 나에게. focus = 갈 말풍선
+  const me = useRef<MeMemo>({ tab: 'all', top: {} });
+  const [fromMe, setFromMe] = useState<{ line: string } | null>(null);
   useEffect(() => {
     if (!want) return;
+    setFromMe(null);
+    if (want && !('gallery' in want) && want.room === ME_ROOM) me.current = { tab: want.tab ?? 'all', top: {} };
     setCard(null);
     if ('gallery' in want) {
-      setAlbum({});
+      setAlbum({ open: { team: want.team, cut: want.cut }, n: want.n });
       setRoom(null);
       setFromHome(false);
     } else {
@@ -108,18 +124,20 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
       setFromHome(!!want.home);
     }
   }, [want?.n]);
-  useEffect(() => { if (reset) { setRoom(null);setCard(null);setAlbum(null);setFromHome(false); } }, [reset]);
-  const leave = () => { setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
+  useEffect(() => { if (reset) { setRoom(null);setCard(null);setAlbum(null);setFromHome(false);setFromMe(null);me.current.top={}; } }, [reset]);
+  const leave = () => { setAlbum(null); if (fromMe) { setFromMe(null); setRoom(ME_ROOM); return; } setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   useEffect(()=>{
     if(saturdayMorning(s)&&!lunchThread(s))run(startLunch);
   },[s.day,reset]);
   const open = chatOpen(s, R);
   const groupLocked = !invitedGroup(s) && !featureOpen(s, 'social', R);
-  const intro=firstContact(s)?tutPick(s,R,'night'):null;
-  const showRoom=(id:string)=>{ setRoom(id);setCard(null);setAlbum(null);setFromHome(false); };
+  const contact=contactScene(s)?tutPick(s,R,s.phase==='night'?'night':'morning'):null;
+  const intro=contact&&(contact.id==='d1.dm'||contact.id==='d1.group')?contact:null;
+  const showRoom=(id:string)=>{ setRoom(id);setCard(null);setAlbum(null);setFromHome(false);setFromMe(null); };
+  const openMe=(tab?:string)=>{ if(tab) me.current={tab,top:{}}; showRoom(ME_ROOM); };
   const cardEl = card
     ? isMember(s, card)
-      ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => showRoom(card)} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
+      ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => showRoom(card)} />
       : <LinkWork s={s} id={card} onClose={() => setCard(null)} onTalk={() => showRoom(card)} />
     : null;
   const [closedIntro,closeIntro]=useState('');
@@ -136,29 +154,28 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
       last:-1,unread:!introOpen&&!introCount?1:0,status:null,photo:'',stage:0,changed:false,badge:null,closed:false},
     received:introContacts,open:()=>{setRoom(null);setAlbum(null);closeIntro('')},
   }:undefined;
-  const introEl=intro&&introOpen?<FirstNight back={()=>{setRoom(null);closeIntro(intro.id)}} key={intro.id} inline active={active} initial={introCount} v={intro} run={run} finish={()=>{
+  const introEl=intro&&introOpen?<FirstNight back={()=>{setRoom(null);closeIntro(intro.id)}} key={intro.id} inline={s} active={active} initial={introCount} v={intro} run={run} finish={()=>{
     run(x=>act.tut.done(x,intro.id));
     if(intro.id==='d1.group')goHome?.();
   }}/>:null;
   if(introEl)return introEl;
   const fan=room==='T02'?fridayThread(s):undefined;
-  if(fan&&!fan.read&&arrived(s,fan))return <FridayLink session={fan} run={run} page={fan.chosen.length} back={leave}/>;
-  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} openAlbum={() => setAlbum({ who: room })} album={album?.who === room} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
+  if(fan&&!fan.read&&arrived(s,fan))return <FridayLink active={active} session={fan} run={run} page={fan.chosen.length} back={leave}/>;
+  if (room === ME_ROOM) return <MeRoom s={s} memo={me.current} back={() => setRoom(null)} openRoom={showRoom}
+    openChat={(to) => { setFromMe({ line: to.line }); setRoom(to.room); }} />;
+  if (room === INVITE_ROOM) return <InviteTalk key={s.day} s={s} run={run} back={leave} />; // 방을 안 닫고 지난 주의 대화가 남지 않게 날마다 새로
+  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} active={active} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} focus={fromMe?.line} openAlbum={(shot) => setAlbum({ who: room, open: { shot } })} album={album?.who === room} albumOpen={album?.open} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
   if (album) return (
     <section class="phone pane pane-chat chat lkx lkx-album" data-lk-section="gallery">
       <Back label="LINK" sub="사진첩" back={() => setAlbum(null)} />
-      <LinkAlbum s={s} run={run} />
+      <LinkAlbum key={album.n} s={s} run={run} open={album.open} />
     </section>
   );
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
-  const enter = (id: string) => { setRoom(id); setFromHome(false); if(intro)closeIntro(intro.id); };
+  const meeting = open ? weekendInvite(s, R) : undefined;
+  const enter = (id: string) => { setRoom(id); setFromHome(false); setFromMe(null); if(intro)closeIntro(intro.id); };
   const notices = <div class="lkx-notices">
-    {open&&<SeriesDoor s={s} run={run} channel="L"/>}<LinkTickets s={s}/>
-    {open&&<WeekendInvite s={s} run={run}/>}
-    {s.chat?.callbacks?.map(c=><p key={c.id} class="chat-later">
-      {roomName(s,c.member)} · {c.urgent?'연습실 긴급 연락':'숙소 앞 안전 확인'}
-      <button disabled={!!later} onClick={()=>run(x=>act.chat.callback(x,c.id))}>지금 다시 걸기</button>
-    </p>)}
+    {open&&<SeriesDoor s={s} run={run} channel="L"/>}
     {later && (
       <p class="chat-later">
         {roomName(s, later.member)} · 다음 일정 시작 전까지
@@ -170,6 +187,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
     <section class="phone pane pane-chat chat lkx" data-lk-section="chats">
       <h2 class="lkx-title">LINK</h2>
       <LinkFaces s={s} open={enter} album={() => setAlbum({})} intro={introRow} notices={notices}
+        me={{ count: meEntries(s).length, open: () => openMe() }}
+        meet={meeting ? { person: meeting, ask: firstWeekend(s, s.day + 1) ? INVITE.askFirst : INVITE.ask } : undefined}
         groupLock={!intro && groupLocked ? <li><button class="chat-room lkx-row" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
       {cardEl}
     </section>
@@ -189,9 +208,9 @@ function stepKey(e:KeyboardEvent){
 }
 
 interface Bubble {
-  inc?: Incident; key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; ai?: number }
+  inc?: Incident; key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; }
 
-export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, closeAlbum, embedded }: { s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; openAlbum?: () => void; album?: boolean; closeAlbum?: () => void; embedded?: boolean }) {
+export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, focus, openAlbum, album, albumOpen, closeAlbum, embedded, active=true }: { active?: boolean; s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; /** 「나에게」에서 온 길: 이 말풍선(대화id#줄) 자리에서 시작 */ focus?: string; openAlbum?: (shot?: string) => void; album?: boolean; albumOpen?: AlbumOpen; closeAlbum?: () => void; embedded?: boolean }) {
   // 방금 누른 답의 반응 · 게이지 움직임(화면에서만). 반응 자체는 말풍선(line.fx)에 남음.
   const [live, setLive] = useState<{ line: ChatLine } | null>(null);
   const [cheer, setCheer] = useState(false);
@@ -204,35 +223,59 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const [ticket,reviewTicket]=useState('');
   const [planError,showPlanError]=useState('');
   const plan=room==='T01'?vocalRequest(s,R):undefined;
-  const [showFolded, setShowFolded] = useState(false);
-  const [typing, setTyping] = useState<{ id: string; hide: number } | null>(null);
+  const [showFolded, setShowFolded] = useState(() => !!focus && (s.chat?.threads ?? []).some((t) => focus.startsWith(t.id + '#') && t.status === 'ignored'));
+  const focused = useRef(!focus);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
-  const [sub, setSub] = useState<AiSub | null>(null); // AI 자유 대화 입구에서 연 나이 확인 · 출석 · 상점(방 안에서 보여 주고 돌아옴)
-  const [aiHide, setAiHide] = useState(0); // 방금 온 AI 답 중 아직 안 보이는 수(입력 중 연출만)
   const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t) && linkLifeSection(t)!=='archived');
-  const msgs = s.inbox.filter((m) => (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
+  const msgs = s.inbox.filter((m) => (!m.incident||!queued(s,'post:inc:'+m.incident))&&(room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
+  // 아직 안 나온 말(DEC-354): 답장도, 방을 열 때 안 읽은 대화도 한 줄씩 저절로 나온다. hide = 그 대화 끝에서 감춘 줄 수. 저장에는 이미 다 있음
+  const held = useRef<Held[]>([]);
+  const known = useRef(new Set<string>());
+  const [, tick] = useState(0);
+  for (const t of threads) {
+    if (t.read || known.current.has(t.id)) continue;
+    known.current.add(t.id);
+    const own = t.tpl===LINK_THREAD||t.tpl===LEGACY_LINK||t.id===pollId||t.id===ticketId; // useLinkLines가 따로 한 줄씩 보여 줌
+    const hide = t.lines.length - 1 - t.lines.map(l => l.from).lastIndexOf('manager');
+    if (!own && !focus?.startsWith(t.id + '#') && t.kind !== 'call' && t.status !== 'ignored' && hide > 0) held.current.push({ id: t.id, hide });
+  }
+  const typing = held.current[0] ?? null;
+  const setTyping = (h: Held) => { held.current = [h, ...held.current.filter(x => x.id !== h.id)]; tick(n => n + 1); };
+  const showNext = () => {
+    const h = held.current[0];
+    if (!h) return;
+    held.current = h.hide > 1 ? [{ id: h.id, hide: h.hide - 1 }, ...held.current.slice(1)] : held.current.slice(1);
+    tick(n => n + 1);
+  };
+  // 대화방 안에서 다시 건 통화(DEC-350): 대사를 c.cursor까지 말풍선으로, 답은 아래 자리에
+  const rc = s.chat?.call;
+  const talk = rc && rc.status === 'live' && rc.member === room ? threads.find((t) => t.id === rc.thread && t.vars._redial) : undefined;
+  const voiceLines = talk?.lines.filter((l) => l.kind !== 'note' && l.kind !== 'result') ?? [];
+  const spokeAt = Math.max(0, Math.min(rc?.cursor ?? 0, voiceLines.length - 1));
+  const heardAll = spokeAt >= voiceLines.length - 1;
+  const answerable = !!talk && (heardAll || !!rc?.urgent);
+  const clock = useRef(0);
+  const advance = () => run((x) => {
+    const at = liveCall(x);
+    if (at && at.id === rc?.id && (at.cursor ?? 0) === spokeAt) { at.cursor = spokeAt + 1; at.seconds = clock.current; }
+  });
+  useAuto(active && talk && !heardAll ? lineDelay({ who: room, text: voiceLines[spokeAt]!.text }, { who: room, text: voiceLines[spokeAt + 1]!.text }) : null, advance, talk ? talk.id + spokeAt : '');
   const out: Bubble[] = [];
   let folded = 0;
   for (const t of threads) {
-    if(t.kind==='call'&&t.status==='done'){
+    if(t.kind==='call'&&t.status==='done'&&!t.vars._redial){
       out.push({key:t.id+'#call',at:t.at,from:'system',text:'통화 기록',kind:'note',thread:t});
       continue;
     }
-    const hideFrom = typing?.id === t.id ? t.lines.length - typing.hide : Infinity;
+    const hideFrom = t === talk ? t.lines.indexOf(voiceLines[spokeAt]!) + 1 : t.lines.length - (held.current.find(h => h.id === t.id)?.hide ?? 0);
     const isFolded = t.status === 'ignored' && Math.floor(t.at / 1440) < s.day;
     if (isFolded) folded++;
-    t.lines.forEach((l, i) => { if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: t.id===ticketId ? Math.floor(t.at/1440)*1440+18*60 : l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, lineIndex: i, share: l.share, folded: isFolded }); });
+    t.lines.forEach((l, i) => { if (t.vars._redial && i === 0) return; if (i < hideFrom && (!isFolded || showFolded)) out.push({ key: `${t.id}#${i}`, at: t.id===ticketId ? Math.floor(t.at/1440)*1440+18*60 : l.at, from: l.from, text: l.text, kind: l.kind, meta: l.meta, mood: l.mood, thread: t, lineIndex: i, share: l.share, folded: isFolded }); });
   }
   for (const m of msgs) out.push({ key: m.id, at: m.day * 1440 + m.minute, from: m.from, text: m.text, msg: m });
   // DEC-213: 사건에 고른 답은 내 말풍선으로 남고, 그 아래에 두 불빛 · 바뀐 값이 붙음
   for (const i of s.incidents) if (i.status === 'done' && i.answeredAt !== undefined && msgs.some((m) => m.incident === i.uid)) out.push({ key: i.uid + '#me', at: i.answeredAt, from: 'manager', text: answerLabel(i), inc: i });
-  const aiLines = isMember(s, room) ? aiLog(s, room) : [];
-  const aiShown = aiLines.length - aiHide;
-  aiLines.forEach((l, i) => {
-    if (i >= aiShown) return;
-    out.push(l.kind === 'notice' ? { key: `ai${l.id}`, at: l.at, from: 'system', text: AI_UI.notice.line, kind: 'note' } : { key: `ai${l.id}`, at: l.at, from: l.from, text: l.text, ai: l.ai ? l.id : undefined });
-  });
   out.sort((a, b) => a.at - b.at);
   // 접힌 대화(읽씹)를 숨기면 그 앞뒤의 같은 사람 같은 말이 붙어 보임 — 바로 앞 말풍선과 같은 사람 · 같은 글이면 한 번만
   // 사이에 놓친 전화 같은 알림 줄(note)만 끼어 있어도 같은 말풍선으로 봄 — 말풍선(.brow)만 이어 읽으면 같은 글이 연달아 보임
@@ -264,10 +307,11 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
         {promiseStory(option) && <small class="fx">약속 · {promiseStory(option)?.when==='today'?'오늘 홈에서':'내일'} · {promiseStory(option)?.title}</small>}
       </button>)}
     </div>);
-  const pending = threads.filter(t => t.status === 'wait' && t.kind !== 'call');
+  // 「지금은 안 넣기」로 남긴 급한 톡은 뒤로(새 연락의 답을 막지 않게)
+  const pending = threads.filter(t => t.status === 'wait' && t.kind !== 'call').sort((a, b) => Number(urgentHeld(a)) - Number(urgentHeld(b)));
   const requiredWaiting = pending.find(t => !isLifeThread(t));
   const waiting = requiredWaiting ?? pending[0];
-  const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid));
+  const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid)).sort((a,b)=>Number(b.blocking)-Number(a.blocking)||a.deadline-b.deadline).slice(0,1);
   const name = roomName(s, room);
   const prof = isMember(s, room) ? profileOf(s, room) : undefined;
   const workContact=!['group','oldgroup','junk','family','friend','alumni'].includes(room.split(':')[0]??'');
@@ -299,14 +343,9 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     if(!sunThread.vars.follow) notes.set(0,[ticketNarration(s).thought]);
     if(photoIndex>=0) notes.set(photoIndex,ticketNarration(s).after);
   }
-  // 첫 열람과 선택 직후에는 새 대화의 시작을 보여 준다. 기존 대화 재열람은 원래 위치를 쓴다.
-  const firstSide=threads.find(t=>isContact(t)&&!t.read);
-  const sideAnchor=useRef<string|null>(null);
-  const newSide=firstSide?.id;
-  const anchor=sideAnchor.current??(newSide?newSide+'#0':null);
   const {text,positions}=weekendLines(sequence?.lines??[],notes);
   // 투표·정기권은 보낸 순서대로 노출한다. 기존 기록의 키와 시각은 그대로 둔다.
-  const seq=useLinkLines(sequence,text,sequence?.chosen.length ? text.length : 1);
+  const seq=useLinkLines(sequence,text,sequence?.chosen.length ? text.length : 1,active);
   const visibleNotes=(index:number)=> (notes.get(index)??[]).slice(0,Math.max(0,seq.count-positions[index]!-1));
   if(sequence && seq.more){
     for(let i=out.length-1;i>=0;i--){
@@ -317,6 +356,12 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   useEffect(()=>{
     const log=logRef.current;
     if(!log)return;
+    const mine=!focused.current&&log.querySelector('.me-focus');
+    if(mine){
+      focused.current=true;
+      log.scrollTop+=mine.getBoundingClientRect().top-log.getBoundingClientRect().top;
+      return;
+    }
     if(sequence && (seq.more || votedHere || openedTicket)){
       log.scrollTop=log.scrollHeight;
       return;
@@ -326,14 +371,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
       log.scrollTop+=first.getBoundingClientRect().top-log.getBoundingClientRect().top;
       return;
     }
-    if(!typing&&anchor){
-      const row=log.querySelector('[data-contact-start]');
-      if(row){
-        log.scrollTop+=row.getBoundingClientRect().top-log.getBoundingClientRect().top;
-        sideAnchor.current=null;
-        return;
-      }
-    }
     const start=poll&&log.querySelector('.lunch-start');
     const card=start&&log.querySelector('.lunch-poll');
     if(!start||!card){log.scrollTop=log.scrollHeight;return}
@@ -341,28 +378,30 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const origin=log.getBoundingClientRect().top-log.scrollTop;
     const top=(poll.chosen.length?card:start).getBoundingClientRect().top;
     log.scrollTop=Math.max(top,card.getBoundingClientRect().bottom-log.clientHeight+8)-origin;
-  },[room,out.length,typing?.id,poll?.chosen.length,pendingTicket,seq.count,seq.more]);
+  },[room,answerable,out.length,typing?.id,typing?.hide,poll?.chosen.length,pendingTicket,seq.count,seq.more]);
   // 효과음: 방을 연 시점의 말풍선은 기록만(연 기록 · 접힌 대화는 소리 없음), 그 뒤 새로 생긴 멤버 말풍선마다 한 번
   const heard = useRef<Set<string> | null>(null);
   useEffect(() => {
     const seen = heard.current;
     const keys = out.filter((b) => !isNote(b) && !b.folded).map((b) => b.key);
     if (!seen) { heard.current = new Set(keys); return; }
-    let fresh = false;
+    let fresh = false, from = '';
     for (const b of out) {
       if (isNote(b) || b.folded || seen.has(b.key)) continue;
       seen.add(b.key);
-      if (b.from !== 'manager' && b.from !== 'system') fresh = true;
+      if (b.from !== 'manager' && b.from !== 'system') { fresh = true; from = b.from; }
     }
-    if (fresh) playAlert('receive');
+    if (fresh && playAlert('receive') && from === room) playSign(room); // 단체방은 표식 없음
   }, [out.map((b) => b.key).join('|')]);
-  const manualReply=!!s.firstWeek08 && s.day<7 && !!typing;
-  useEffect(() => {
-    if (!typing || manualReply) return;
-    const ms = isMember(s, room) ? typingMs(s, room, R) : 700;
-    const id = setTimeout(() => setTyping(null), ms);
-    return () => clearTimeout(id);
-  }, [typing?.id, typing?.hide,manualReply]);
+  // 한 줄씩 저절로. 내 답 바로 뒤 첫 말은 관계에 따른 「입력 중」 시간도 지킴. 대화를 누르면 바로 다음 줄
+  const talkLines = typing ? threads.find(t => t.id === typing.id)?.lines : undefined;
+  const nextLine = typing && talkLines?.[talkLines.length - typing.hide];
+  const lastLine = typing && talkLines?.[talkLines.length - typing.hide - 1];
+  const said = (l: ChatLine) => ({ who: l.from, text: l.text });
+  const wait = !typing ? null : !nextLine ? 0 : nextLine.kind === 'result' ? 300
+    : Math.max(typing.answer && isMember(s, room) ? typingMs(s, room, R) : 0, lineDelay(lastLine ? said(lastLine) : undefined, said(nextLine)));
+  useAuto(active ? wait : null, showNext, typing ? typing.id + typing.hide : '');
+  const incoming = !!nextLine && spoken(said(nextLine)) || seq.incoming;
   // 탭 · 클릭(말풍선 영역) 또는 Enter/Space로 타이핑을 바로 끝냄
   useEffect(() => {
     if (!typeKey) return;
@@ -370,8 +409,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [typeKey]);
-  const aiOn = !paidMode() && isMember(s, room) && !closed && !personal; // 유료판 첫 출시는 AI 자유 대화를 뺌(DEC-182 · 189)
-  useEffect(() => { if (aiOn) run((x) => { noteNotice(x, room); }); }, [room, aiOn]); // AI 고지 줄(첫 방 진입 때 한 번)
   // 답이 다 온 뒤: 단계가 올랐으면 한 번 크게, 게이지의 ▲▼는 잠시 뒤 거둠
   useEffect(() => {
     if (!live?.line.fx || typing) return;
@@ -379,11 +416,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const id = setTimeout(() => setLive(null), 2600);
     return () => clearTimeout(id);
   }, [live, !!typing]);
-  useEffect(() => {
-    if (aiHide <= 0) return;
-    const id = setTimeout(() => setAiHide(aiHide - 1), aiDelay());
-    return () => clearTimeout(id);
-  }, [aiHide]);
   const [reading,setReading]=useState<{thread:string;opt:string}>();
   const reply = (t: ChatThread, opt: string, finished=false) => {
     if(!finished&&contactView(s,t,opt)){
@@ -393,46 +425,58 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const previous=s.chat?.seq;
     play('send');
     const before = t.lines.length;
-    if(isContact(t))sideAnchor.current=t.id+'#'+before;
-    mark((x) => { act.chat.reply(x, t.id, opt); rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
+    mark((x) => { if(act.chat.reply(x, t.id, opt))rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
     const after = s.chat?.threads.find((x) => x.id === t.id);
     const added = after ? heldLines(after.lines, before) : 0;
     if(isContact(t)&&previous!==s.chat?.seq){
       const next=s.chat?.threads.at(-1);
       if(next?.life===t.life&&next&&arrived(s,next)&&next.room!==room)openRoom?.(next.room);
     }
-    if (added && t.tpl!==LINK_THREAD) setTyping({ id: t.id, hide: added });
+    if (added && !(t===sequence && after?.status==='wait')) setTyping({ id: t.id, hide: added, answer: true });
     const mine = after ? after.lines.findIndex((l, i) => i >= before && l.from === 'manager' && l.kind !== 'note') : -1;
     setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
   };
-  const opts = waiting && !typing ? threadOptions(s, waiting) : [];
+  const opts = waiting && !typing && !incs.length ? threadOptions(s, waiting) : [];
+  // DEC-338 밤에 온 물음: 답은 그 사람의 이 방에서 한다. 답하면 말풍선으로 남고, 바뀐 내일이 한 줄 붙는다
+  const eve = s.phase === 'night' && s.studio?.eve?.who === room && !waiting && !plan && !incs.length && !personal ? eveView(s, R, F) : null;
+  const asked = eve?.place === 'link' && eve.pick === undefined && eve.options.length > 0 && threads.some((t) => t.id === s.studio?.eve?.chat) ? eve : null;
+  const answerAsked = (option: string) => {
+    const t = threads.find((x) => x.id === s.studio?.eve?.chat)!, before = t.lines.length;
+    play('send');
+    run((x) => { answerEve(x, R, F, option); });
+    const after = s.chat?.threads.find((x) => x.id === t.id), added = after ? heldLines(after.lines, before) : 0;
+    if (added) setTyping({ id: t.id, hide: added, answer: true });
+    setTypeKey(after && after.lines.length > before && typingOn() ? `${t.id}#${before}` : null);
+  };
   // 답장 칩: 누르면 초안만 바뀜. 보내기는 따로(한 번만). 효과는 기존 선택 id에만 연결.
   const choices: Choice[] = [];
-  if (!seq.more && !inTicket) {
-    if(room==='T02'&&!personal&&!typing&&!waiting&&!plan&&!incs.length){
+  if (!seq.more && !inTicket && !talk) {
+    if (asked && !typing) for (const o of asked.options) choices.push({ key: `eve:${o.act || 'none'}`, label: o.label, note: o.cost ? signedWon(-o.cost) : undefined, run: () => answerAsked(o.act) });
+    if(room==='T02'&&!asked&&!personal&&!typing&&!waiting&&!plan&&!incs.length){
       for(const o of taegunOptions(s,R))choices.push({key:'w09:'+o.id,label:o.label,run:()=>{play('send');mark(x=>{answerTaegun(x,R,o.id)});}});
     }
     if (personal && !typing && !waiting && !plan && !incs.length) personalOptions[personal]?.forEach(([line], i) => choices.push({ key: `p:${i}`, label: line, run: () => { play('send'); mark(x => { personalReply(x, personal, i); }); } }));
     for (const inc of incs) for (const o of incidentDef(inc.id)!.options) choices.push({ key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => { play('send'); choose(inc, o.id); } });
-    if (waiting) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
+    if (waiting&&!incs.length) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
   }
   const pick = (c: Choice) => c.run(); // 누르면 바로 보냄(DEC-198). 누르고 손을 떼야 눌린 것으로 침
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
-  const [firstOpen, setFirstOpen] = useState(false); // ＋로 여는 먼저 보내기 아래 시트
+  const [firstOpen, setFirstOpen] = useState(false); // ＋로 여는 먼저 연락하기(방 오른쪽 자리, DEC-244)
+  const [flight, setFlight] = useState<Flight | null>(null); // 방금 보낸 말풍선이 대화 자리로 가는 연출만
   const sendFirst = (kind: string) => {
     play('send');
     let id: string | null = null;
     mark((x) => { id = act.chat.first(x, room, kind)?.id ?? null; });
     const t = id ? s.chat?.threads.find((x) => x.id === id) : undefined;
     const added = t ? heldLines(t.lines, 0) : 0;
-    if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added });
+    if (t && added && t.kind !== 'call') setTyping({ id: t.id, hide: added, answer: true });
   };
   // 첫 주 대본 전화(DAY 2 승재)가 끝나 그 방이 열려 있는 밤: 뒤로 가기 없이 스케줄로(거기에 「하루 마치기」)
   const tc = s.chat?.call;
   const dayGo = !!goDay && s.phase === 'night' && !!tc && tc.status === 'done' && isTutCall(tc.script) && tc.member === room && !requiredWaiting && incs.length === 0 && !typing;
   // 「먼저 연락하기」 하나: 먼저 보내기(하루 횟수)와 일상 대화 시작(횟수 없음)을 눌러 연 시트에서 고름
-  const canSend = !!first && opts.length === 0 && incs.length === 0;
-  const canLife = !typing && canStartLinkLife(s, R, room);
+  const canSend = !!first && opts.length === 0 && incs.length === 0 && !talk;
+  const canLife = !typing && !talk && canStartLinkLife(s, R, room);
   const sendable = isMember(s, room) && !closed && chatOpen(s, R);
   const sheetOn = firstOpen && (canSend || canLife);
   useEffect(() => {
@@ -442,7 +486,23 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   }, [sheetOn]);
   const readingThread=reading&&threads.find(t=>t.id===reading.thread);
   const playback=readingThread&&reading&&contactView(s,readingThread,reading.opt);
-  useBack('chat', playback?()=>setReading(undefined):sub ? ()=>setSub(null) : sheetOn ? ()=>setFirstOpen(false) : back);
+  const closeFirst = () => setFirstOpen(false);
+  const redialBusy = !!rc && (['ring', 'later', 'live'].includes(rc.status) || !!rc.receipt) || !!pendingInvite(s);
+  const redialFor = (t: ChatThread) => {
+    const c = s.chat?.callbacks?.find((x) => t.id === x.id + ':missed' && redialOpen(s, x, R) && !(rc?.id === x.id && rc.status === 'live'));
+    return c && (() => { play('send'); run((x) => act.chat.callback(x, c.id)); });
+  };
+  const answerCallWith = (id: string) => {
+    if (!talk || !rc) return;
+    play('send');
+    const key = talk.id;
+    mark((x) => { const at = liveCall(x); if (at?.id === rc.id) { at.seconds = clock.current; act.chat.callChoose(x, id); } });
+    const after = s.chat?.threads.find((x) => x.id === key);
+    const mine = after ? after.lines.findIndex((l) => l.from === 'manager') : -1;
+    const added = after && mine >= 0 ? heldLines(after.lines, mine) : 0;
+    if (added) setTyping({ id: key, hide: added, answer: true });
+  };
+  useBack('chat', playback?()=>setReading(undefined):sheetOn ? closeFirst : back);
   if(playback&&readingThread&&reading){
     const cast=[...new Set(playback.lines.map(l=>l.who))].filter(id=>isMember(s,id)).map(id=>({id,kind:'member' as const}));
     return createPortal(<VnStage state={s} modal="wide" label={playback.title} chapter={playback.place}
@@ -451,40 +511,36 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
       onClose={()=>setReading(undefined)}
       onFinish={()=>{setReading(undefined);reply(readingThread,reading.opt,true);}}/>,document.querySelector('.wrap.app')??document.body);
   }
-  if (sub) {
-    const close = () => setSub(null);
-    return (
-      <section class={embedded ? 'chat lkx lkx-embed' : 'phone pane pane-chat chat lkx'}>
-        <div class="chat-sub">{sub === 'age' ? <AgeGate back={close} /> : sub === 'attend' ? <Attendance back={close} /> : <Shop tickets back={close} dev={false} />}</div>
-      </section>
-    );
-  }
   const photos = isMember(s, room) ? galleryItems(s).filter((x) => x.who === room).length : 0;
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
+  // 먼저 연락하기 판 위에 보이는 그 멤버의 마지막 말(DEC-295)
+  const lastSaid = sheetOn ? [...out].reverse().find((b) => b.from === room && !isNote(b) && b.text) : undefined;
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
-    <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp') } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '')} aria-label={name} data-lk-room={room}>
-      {!embedded && <RoomSide s={s} id={room} live={liveNow} openCard={openCard} />}
+    <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp'), '--mc': memberColor(room)?.bg ?? '#9b7bf0', '--mc-deep': ANSWER_ON[room] ?? '#5436aa' } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '') + (sheetOn ? ' first-on' : '')} aria-label={name} data-lk-room={room}>
+      {!embedded && <RoomSide s={s} id={room} quad={room==='group'} live={liveNow} openCard={openCard} calm={sheetOn ? prof?.status ?? '' : undefined} />}
       <div class="chat-bar lkx-bar">
-        <button type="button" class="chat-back lkx-back" onClick={back} aria-label={embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
+        <button type="button" class="chat-back lkx-back" onClick={sheetOn ? closeFirst : back} aria-label={sheetOn ? '먼저 연락하기 닫기' : embedded ? '대화 닫기' : '방 목록으로'}>‹ <b>{embedded ? name : 'LINK'}</b></button>
         <span class="lkx-tools">
           {album ? <button type="button" class="lkx-pill" onClick={closeAlbum}>대화로</button> : <>
-            {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={openAlbum}>사진 {photos}</button>}
+            {photos > 0 && openAlbum && <button type="button" class="lkx-pill" data-lk-photos onClick={() => openAlbum()}><PixelIcon name="photo"/>사진 {photos}</button>}
             {(sendable || canStartLinkLife(s, R, room)) && <button type="button" class="lkx-pill" data-lk-first disabled={!canSend && !canLife} onClick={() => setFirstOpen(true)}>먼저 연락하기{sendable && <> <b>{firstLeft(s, R)}번</b></>}</button>}
             {room === 'junk' && <button type="button" class="lkx-pill" data-lk-act="delete" onClick={() => { run((x) => act.chat.dismissJunk(x)); back(); }}>지우기</button>}
           </>}
         </span>
       </div>
       <div class="lkx-main">
-      {album ? <LinkAlbum s={s} run={run} who={room} /> : <>
-      <div class="chat-log" ref={logRef} tabIndex={seq.more||manualReply?0:undefined} onKeyDown={stepKey} data-step={seq.more||manualReply?'manual':undefined} onClick={e=>{
+      {album ? <LinkAlbum s={s} run={run} who={room} open={albumOpen} /> : <>
+      <CallBand live={!!talk} start={rc?.seconds ?? 0} soft={!!rc && (rc.urgent || rc.script === 'call_fan_worry')} clock={clock} />
+      <div class="chat-log" ref={logRef} tabIndex={seq.more||typing?0:undefined} onKeyDown={stepKey} data-step={seq.more||typing?'manual':undefined} onClick={e=>{
         if((e.target as Element).closest('button,dialog'))return;
         if(typeKey)setTypeKey(null);
+        else if(talk&&!heardAll)advance();
         else if(seq.more)seq.next();
-        else if(manualReply&&typing)setTyping(typing.hide>1?{...typing,hide:typing.hide-1}:null);
+        else if(typing)showNext();
       }}>
         {folded > 0 && <button class="chat-fold" onClick={() => setShowFolded(!showFolded)}>{CHAT.notes.folded} {folded}건 {showFolded ? '접기' : '펼치기'}</button>}
-        {out.length === 0 && <p class="muted small">아직 대화가 없다.</p>}
+        {out.length === 0 && !typing && <p class="muted small">아직 나눈 대화가 없어요.</p>}
         {out.map((b, i, all) => {
           // 반응이 남은 답 뒤의 결과 줄은 같은 말을 두 번 하는 것이라 감춤
           if (b.kind === 'result' && b.thread?.lines.slice(0, b.lineIndex).reverse().find((l) => l.from === 'manager')?.fx) return null;
@@ -492,15 +548,20 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           const fresh = !!line && line === live?.line;
           const d = Math.floor(b.at / 1440);
           const chip = !isNote(b) && b.at >= 0 && (i === 0 || Math.floor(out[i - 1]!.at / 1440) !== d);
+          const missed = isMissed(b);
           return (
             <Fragment key={b.key}>
               {chip && <p class="chat-date"><span>{d === s.day ? '오늘' : d === s.day - 1 ? '어제' : `DAY ${d + 1}`}</span></p>}
-              {b.key===anchor&&<span data-contact-start="" style={{height:0,display:'block'}} aria-hidden="true"/>}
               {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
               {sunThread&&b.key===ticketId+'#'+(sunThread.vars.follow?2:sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
-              {b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
-              <><BubbleView s={s} b={b} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from} />
+              {b.key===focus&&<span class="me-focus" aria-hidden="true"/>}
+              {missed ? <div class="lk-missed-row">
+                <span class="bav" aria-hidden="true"><ChatAvatar s={s} id={room} size={40}/></span>
+                <MissedCard s={s} member={room} redial={redialFor(b.thread!)} busy={redialBusy} />
+                <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>
+              </div> : b.meta===pollId ? <SaturdayPoll reading={seq.more} s={s} run={run} onVote={()=>setVotedHere(true)}/> :
+              <><BubbleView s={s} b={b} openShot={openAlbum} reactionOpen={reactionKey===b.key} onReaction={reactionControls(b)} prev={chip ? undefined : out[i - 1]} next={out[i + 1]} unread={unread.has(b.key)} typeIt={b.key === typeKey} onTyped={() => setTypeKey(null)} face={!isMissed(all[i - 1]) && (chip || all.slice(0, i).reverse().find((x) => !isNote(x))?.from !== b.from)} />
               {b.inc && <AnswerMark s={s} inc={b.inc} room={room} />}
               {line?.fx && b.from === 'manager' && !(fresh && typing) && <ReplyMark s={s} room={room} fx={line.fx} live={fresh} numbers={readResultLines()} />}</>}
               {b.msg && choicesFor(b.key)}
@@ -514,15 +575,14 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
             </Fragment>
           );
         })}
-        {aiHide > 0 && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true"><Pfp link who={room} photo={profileOf(s, room)?.photo} size={40} /></span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">{AI_UI.ui.typing}</span></div></div>}
-        {typing && !manualReply && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{<ChatAvatar s={s} id={room} size={40}/>}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
+        {incoming && <div class="brow them head" aria-live="polite"><span class="bav" aria-hidden="true">{<ChatAvatar s={s} id={room} size={40}/>}</span><div class="bub them typing"><span class="chat-who">{name}</span><span class="txt">입력 중…</span></div></div>}
         {choicesFor(null)}
         {closed && <p class="chat-note">{CHAT.notes.closed}</p>}
       </div>
-      {!seq.more&&(personal||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':'태건의 질문 · 다음 주 촬영 전까지 답장'}>
+      {!seq.more&&(personal||asked||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':asked?undefined:'태건의 질문 · 다음 주 촬영 전까지 답장'}>
         {choices.map(c=><ChipBtn key={c.key} c={c} pick={pick}/>)}
       </Answers>}
-      {!seq.more&&plan&&!typing&&<div class="chat-opts">
+      {!seq.more&&plan&&!typing&&<div class={'chat-opts'+(ticket?' lkx-plan':'')}>
         {!ticket?<button class="chat-opt" onClick={()=>{showPlanError('');reviewTicket(plan.token)}}>금요일 오전 일정 확인　›</button>:<>
           <small>DAY {plan.day+1}　{plan.from} → 승재 보컬 연습</small>
           {plan.cost.text&&<small>{plan.cost.text}</small>}
@@ -531,7 +591,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           <button class="chat-opt plan-accept" disabled={!!plan.error} onClick={()=>run(x=>{const err=acceptVocal(x,R,ticket);showPlanError(err);if(!err)reviewTicket('')})}>일정 확정하고 답장</button>
         </>}
       </div>}
-      {typing && !manualReply && <p class="chat-wait muted" role="status"><i aria-hidden="true" />{name} · 답장 쓰는 중</p>}
       {!seq.more && !inTicket && (opts.length > 0 || incs.length > 0) && (
         <Answers note={sunThread && waiting && opts.length > 0 ? `이전 톡에 답장 · ${waiting.lines.at(-1)?.text}` : incs.map((inc) => incidentDef(inc.id)?.title).filter(Boolean).join(' · ')}>
           {incs.flatMap((inc) => incidentDef(inc.id)!.options.map((o) => {
@@ -540,35 +599,23 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           }))}
           {waiting && opts.map((o) => {
             const c = choices.find((x) => x.key === `r:${o.id}`) ?? { key: `r:${o.id}`, label: o.label, run: () => {} };
-            return <ChipBtn key={c.key} c={c} pick={pick} line={!!o.line} />;
+            return <ChipBtn key={waiting.id+':'+waiting.turn+':'+waiting.vars.page+':'+c.key} c={c} pick={pick} line={!!o.line} />;
           })}
         </Answers>
       )}
-      {sheetOn && (
-        <div class="chat-sheet-wrap" onClick={() => setFirstOpen(false)}>
-          <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="먼저 연락하기" onClick={(e) => e.stopPropagation()}>
-            <div class="chat-sheet-head">
-              <b class="chat-first-head">{canSend && first ? `먼저 보내기 · 오늘 남은 ${first.left}번` : '먼저 연락하기'}</b>
-              <button class="chat-sheet-x" aria-label="닫기" onClick={() => setFirstOpen(false)}>✕</button>
-            </div>
-            {canSend && first && <div class="chat-opts chat-first" role="group" aria-label="먼저 보내기">
-              {first.kinds.map((k) => (
-                <button key={k.id} class="chat-opt" data-first={k.id} disabled={k.disabled} onClick={() => { sendFirst(k.id); setFirstOpen(false); }}>
-                  {k.label}
-                </button>
-              ))}
-            </div>}
-            {canLife && <button type="button" class="chat-opt lkx-life" data-link-life-start onClick={() => { run((x) => startLinkLife(x, R, room)); setFirstOpen(false); }}>먼저 말 걸기<small>횟수를 쓰지 않아요</small></button>}
-          </div>
-        </div>
-      )}
-      {next && openRoom && !seq.more && !typing && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
-        <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
+      {answerable && !typing && <div class="lk-call-opts" role="group" aria-label="통화 답">
+        {callOptions(s, R).map((o) => <button type="button" key={o.id} class="lk-call-opt" data-lk-call-opt={o.id} onClick={() => answerCallWith(o.id)}>{o.label}</button>)}
+      </div>}
+      {next && openRoom && !seq.more && !typing && !talk && !(plan && ticket) && <button type="button" class="lkx-next" data-lk-next={next.id} onClick={() => openRoom(next.id)}>
+        {isMember(s, next.id) ? <PxFace id={next.id} /> : <Pfp link who={next.id} kind={next.kind} photo={next.photo} size={30} />}다음 연락: {isMember(s, next.id) ? next.name.slice(-2) : next.name} ›
       </button>}
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
-      {aiOn && !seq.more && !manualReply && !inTicket && <AiChatBar s={s} run={run} room={room} aiOn={aiOn} idle={!waiting && incs.length === 0 && !typing && aiHide === 0} plus={null} open={setSub} onSent={(n) => setAiHide(aiDelay() > 0 ? n : 0)} />}
       </>}
       </div>
+      {sheetOn && <FirstPanel s={s} room={room} name={name} last={lastSaid && { text: lastSaid.text, at: lastSaid.at, day: dayLabel(s, lastSaid.at) }} kinds={canSend && first ? first.kinds : []} waiting={!first && firstLeft(s, R) > 0} canLife={canLife}
+        onSend={(kind, from) => { sendFirst(kind); closeFirst(); setFlight(from ?? null); }}
+        onLife={() => { run((x) => startLinkLife(x, R, room)); closeFirst(); }} />}
+      {flight && <p class="fp-flight" aria-hidden="true" onAnimationEnd={() => setFlight(null)} style={{ top: flight.top + 'px', left: flight.left + 'px', width: flight.width + 'px', height: flight.height + 'px' }}>{flight.text}</p>}
       {cheer && live?.line.fx?.up && <StageUp s={s} up={live.line.fx.up} bits={live.line.fx.bits} close={() => setCheer(false)} />}
     </section>
   );
@@ -587,7 +634,11 @@ function Answers({ note, children }: { note?: string; children: ComponentChildre
   return <div class="chat-opts lk-chips lkx-answers">{note && <small>{note}</small>}<div class="lkx-answer-row" ref={row}>{children}</div></div>;
 }
 
+const isMissed = (b?: Bubble) => !!b && b.lineIndex === 0 && b.thread?.kind === 'call' && b.thread.id.endsWith(':missed');
 const isNote = (b?: Bubble) => !!b && (b.kind === 'note' || (b.from === 'system' && !b.msg));
+
+/** 고른 답 말풍선의 바탕(멤버 색을 흰 글이 읽히게 짙게) */
+const ANSWER_ON: Record<string, string> = { T01: '#5436aa', T02: '#2a7f46', T03: '#2c5ab0', T20: '#9c5a0e' };
 
 /** 말풍선 한 줄(메신저식): 멤버는 왼쪽 둥근 얼굴 · 묶음(같은 사람 연속) 첫 말풍선에만 얼굴 · 이름, 시간은 묶음 마지막 옆. */
 // 기존 저장본도 실제로 전달된 사진 설명 줄에서만 첨부를 연다.
@@ -600,30 +651,33 @@ export function personalAttachments(tpl:string|undefined,from:string,text:string
     frame('S41-3','승재만 남긴 정사각형 사진'),
   ];
   if(text.startsWith('사진 · ')){
-    if(tpl==='personal:T39')return [frame('T39-1','태건 옆에서 웃다가 고개를 숙인 매니저')];
     if(tpl==='personal:D33')return [frame('D33-1','눈을 살짝 감은 도하')];
   }
   return [];
 }
 
 function ChatAvatar({s,id,size}:{s:GameState;id:string;size:number}){
-  const kind = isMember(s,id) ? 'member' : (id==='group'||id==='oldgroup') ? 'group' : id==='junk' ? 'junk' : 'outsider';
-  return <Pfp link who={id} kind={kind} photo={kind==='member'?profileOf(s,id)?.photo:undefined} size={size}/>;
+  if (isMember(s,id)) return <PxFace id={id}/>;
+  const kind = (id==='group'||id==='oldgroup') ? 'group' : id==='junk' ? 'junk' : 'outsider';
+  return <Pfp link who={id} kind={kind} size={size}/>;
 }
 
-function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen }: { s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {
-  if(b.thread?.kind==='call'&&b.thread.status==='done'){
+function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, onReaction, reactionOpen, openShot }: { openShot?: (id: string) => void; s: GameState; b: Bubble; prev?: Bubble; next?: Bubble; unread?: boolean; typeIt?: boolean; onTyped?: () => void; face?: boolean; reactionOpen?: boolean; onReaction?: {toggle:()=>void; pick:(reaction:LinkLifeReaction)=>void} }) {
+  if(b.thread?.kind==='call'&&b.thread.status==='done'&&!b.thread.vars._redial){
     const t=b.thread;
     return <details class="ph-history"><summary><Clock min={t.at}/> 통화 기록　⌄</summary>
       {t.lines.filter(l=>l.kind!=='note').map((l,i)=><p key={i}><b>{l.from==='manager'?'나':l.from==='system'?'':roomName(s,l.from)}</b>　{l.text}</p>)}
     </details>;
   }
   if (b.kind === 'result') return <p class="chat-result" role="status">{b.text}</p>; // 결과 한 줄(DEC-138): 말풍선 밖, 답 직후 한 번
-  if (isNote(b)) return <p class="chat-note">{b.text}<span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span></p>;
+  // DEC-377 실력 사진: 안내 줄에는 시각을 붙이지 않고, 큰 사진 아래에 사진첩으로 가는 줄
+  const skill = !!b.thread && isPosterThread(b.thread);
+  if (isNote(b)) return <p class="chat-note">{b.text}{!skill && !(isNote(prev) && prev!.at === b.at) && <span class="t">{dayLabel(s, b.at)}<Clock min={b.at} /></span>}</p>; // 이어진 지문은 첫 줄에만 시각
   const frames=personalAttachments(b.thread?.tpl,b.from,b.text);
   const pass=b.kind==='photo'&&b.thread?.id===ticketId;
   const captured = b.kind==='photo' && b.thread?.id==='intro:d5.taegun';
-  const photo=b.kind==='photo' ? extraPhoto(b.thread?.tpl,b.from,b.meta) ?? attachment(b.thread?.tpl,b.from) ?? storyAttachment(b.thread?.tpl,b.from,b.thread?.vars?.['취미']) : birthdayPhoto(s,b.msg);
+  const shot = skill && b.kind==='photo' ? galleryItems(s).find(it=>it.id===b.thread!.tpl) : undefined;
+  const photo=b.kind==='photo' && !skill ? extraPhoto(b.thread?.tpl,b.from,b.meta) ?? attachment(b.thread?.tpl,b.from) ?? storyAttachment(b.thread?.tpl,b.from,b.thread?.vars?.['취미']) : birthdayPhoto(s,b.msg);
   const share = b.share;
   const sharedPhoto = share?.kind==='photo' ? galleryItems(s).find(it=>it.id===share.id) : undefined;
   const reaction = onReaction && b.thread && b.lineIndex!==undefined ? linkLifeReaction(s,b.thread.id,b.lineIndex) : undefined;
@@ -634,7 +688,6 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
   const tail = !next || isNote(next) || next.from !== b.from;
   const clock=b.thread?.id===pollId && b.meta==='lunch-reply'?10*60+32:b.at;
   const time = tail ? <span class="t">{dayLabel(s, b.at)}<Clock min={clock} /></span> : null;
-  const aiTail = !mine && b.ai !== undefined && (tail || next?.ai === undefined); // AI 답 묶음의 마지막 말풍선에만 AI · 신고 한 번
   return (
     <div class={`brow ${b.thread?.id===pollId?'lunch-line':''} ${mine ? 'me' : 'them'} ${head ? 'head' : ''} ${b.folded ? 'folded' : ''}`}>
       {mine && (unread || time) && <span class="b-meta">{unread && <b class="b-unr" aria-label="상대가 아직 안 읽음">1</b>}{time}</span>}
@@ -644,9 +697,13 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
         {share && <small class="lk-life-content-type">{share.kind==='photo'?'공유한 사진':share.kind==='news'?'공유한 POST':'공유한 게시물'}</small>}
         {sharedPhoto && <LinkPhoto id={{src:sharedPhoto.image,alt:sharedPhoto.title}} who={who} />}
         {frames.map(frame=><LinkPhoto key={frame.src} id={frame} who={who} meta={frame.alt}/>)}
-        {pass ? <SundayTicket/> : captured ? <FridayCapture sent/> : photo ? <LinkPhoto key={typeof photo==='string'?photo:photo.src} id={photo} who={who} meta={b.meta}/> : b.kind === 'photo' && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
+        {shot && <>
+          <LinkPhoto wide id={{src:shot.image,alt:b.meta ?? shot.title}} who={who} />
+          {openShot ? <button type="button" class="lk-shot-saved" data-lk-saved onClick={()=>openShot(shot.id)}>{posterSaved} ›</button> : <small class="lk-shot-saved">{posterSaved}</small>}
+        </>}
+        {pass ? <SundayTicket/> : captured ? <FridayCapture sent/> : photo ? <LinkPhoto key={typeof photo==='string'?photo:photo.src} id={photo} who={who} meta={b.meta}/> : b.kind === 'photo' && !skill && <span class="chat-photo" aria-label="사진"><i aria-hidden="true" />{b.meta}</span>}
         {b.kind === 'voice' && <span class="chat-voice" aria-label="음성메모"><i aria-hidden="true" />{b.meta}</span>}
-        {pass||captured ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
+        {pass||captured||(skill&&b.kind==='photo') ? null : typeIt && !b.kind ? <TypedText text={b.text} done={onTyped} /> : <span class={`txt ${b.kind === 'deleted' ? 'deleted' : ''}`}>{b.text}</span>}
       </div>
       {onReaction && <div class="lk-life-reactions">
         <button type="button" class="lk-life-reaction" aria-label={currentReaction ? currentReaction.text+' 반응 변경' : '메시지에 반응'}
@@ -656,7 +713,7 @@ function BubbleView({ s, b, prev, next, unread, typeIt, onTyped, face = true, on
             onClick={()=>onReaction.pick(item.id)}>{item.glyph}</button>)}
         </div>}
       </div>}
-      {!mine && (aiTail ? <span class="b-side">{time}<AiMark member={b.from} id={b.ai!} text={b.text} /></span> : time)}
+      {!mine && time}
     </div>
   );
 }
@@ -695,17 +752,19 @@ export function HeardNotes({ s }: { s: GameState }) {
 }
 
 
-function FridayLink({session,run,page,back}:{session:object;run:Run;page:number;back:()=>void}){
+function FridayLink({session,run,page,back,active}:{active:boolean;session:object;run:Run;page:number;back:()=>void}){
   const log=useRef<HTMLDivElement>(null);
   const done=page>=friday.pages.length;
   const lines=friday.pages.slice(0,page).flat();
-  const seq=useLinkLines(session,lines.map(l=>l.text),lines.length);
+  const seq=useLinkLines(session,lines.map(l=>({who:l.who??'',text:l.text})),lines.length,active);
   useEffect(()=>{
     const el=log.current;
     if(el)el.scrollTop=el.scrollHeight;
   },[page,seq.count]);
   const readMore=page>0&&page<friday.pages.length-1;
   const advance=()=>{seq.beginPage();run(x=>advanceFriday(x,page))};
+  const upcoming=friday.pages[page]?.[0];
+  useAuto(active&&readMore&&!seq.more&&upcoming?lineDelay(lines.at(-1),{who:upcoming.who??'',text:upcoming.text}):null,advance,'page'+page+seq.count);
   return <section class="phone pane pane-chat chat chat-in" data-scene="d5.link">
     <header class="chat-bar">
       <button class="chat-back" aria-label="대화 목록" onClick={back}>‹</button>
@@ -719,7 +778,7 @@ function FridayLink({session,run,page,back}:{session:object;run:Run;page:number;
       {lines.slice(0,seq.count).map((l,i)=>!l.who
         ? <p key={i} class="friday-inner">{l.text}</p>
         : <div key={i} class={l.who==='manager'?'brow me':'brow them head'}>
-          {l.who!=='manager'&&<span class="bav"><Pfp link who={l.who} size={40}/></span>}
+          {l.who!=='manager'&&<span class="bav"><PxFace id={l.who}/></span>}
           <div class={l.who==='manager'?'bub me':'bub them'}>
             {l.capture&&<FridayCapture sent/>}
             <span class="txt">{l.text}</span>

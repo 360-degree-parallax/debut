@@ -1,25 +1,21 @@
-// 멤버 프로필 놀이(DEC-092, con-05-character-schema §2-6 ①②④): 생일 사건 · 명단 프로필 화면 값 · 선물 · 좋아함/싫어함 알아내기.
+// 멤버 프로필 놀이(DEC-092, con-05-character-schema §2-6 ①②④): 생일 사건 · 명단 프로필 화면 값 · 좋아함/싫어함 알아내기.
 // 화면 · 브라우저 API를 쓰지 않는다. 숨김 값(기질 · 화법 · 포텐 · 관계 숫자)은 profileView에 넣지 않는다.
-// 좋아함 · 싫어함은 처음엔 숨김 — 선물 반응 · 채팅 힌트로 알아낸 것만 st.bonds.known에 적고 화면에 보인다.
+// 좋아함 · 싫어함은 처음엔 숨김 — 채팅 힌트로 알아낸 것만 st.bonds.known에 적고 화면에 보인다.
 // 값은 config/rules.json profile(가안), 글은 data/bonds.json(가안).
 import bondsJson from '../../data/bonds.json';
+import PARTY from '../../data/birthday.json';
 import type { Rules } from './config';
-import { buildEvent } from './effects';
-import { applyEvent } from './events';
 import { forceIncident } from './incidents';
 import type { GameState } from './model';
-import { GIFT_TAGS, giftReaction, profileOf } from './profile';
+import { profileOf } from './profile';
 import { hashStr } from './rng';
 import { render } from '../text/josa';
 import { roleWords } from './team';
 
 export interface ProfileRules {
   calendar: { startMonth: number; startDay: number; yearDays: number };
+  midnight: { countMs: number; exactMs: number; autoMs: number };
   birthday: { fanCafeAfterDebut: boolean };
-  gift: {
-    cost: number; perDay: number; sameMemberDays: number;
-    like: { rapport: number; mental: number }; plain: { rapport: number; mental: number }; dislike: { rapport: number; mental: number };
-  };
 }
 
 /** 저장 칸(선택 — 저장 판 번호를 올리지 않음). 없으면 처음 쓸 때 만듦. */
@@ -28,13 +24,13 @@ export interface BondState {
   known: Record<string, { likes: string[]; dislikes: string[] }>;
   /** 생일 사건을 연 해(멤버 id → 해 번호). 한 해 한 번 */
   birthdays: Record<string, number>;
-  /** 선물 기록(최근 것만) */
-  gifts: { day: number; member: string; tag: string; r: -1 | 0 | 1 }[];
+  /** 생일 「열두 시 정각」(DEC-232, birthday.ts) */
+  party?: import('./birthday').PartyState;
 }
 
 const T = bondsJson as unknown as {
   birthday: { brief: string; fanPhoto: string; fanPost: string[] };
-  gift: { like: string[]; plain: string[]; dislike: string[]; knowLike: string; knowDislike: string; plainNote: string };
+  know: { like: string; dislike: string };
   hint: { like: string; dislike: string };
   languages: Record<string, string>;
 };
@@ -44,7 +40,7 @@ const fill = (s: string, v: Record<string, string>) => render(s, v) ?? s.replace
 const pickBy = <X>(xs: X[], key: string): X => xs[hashStr(key) % xs.length]!;
 
 export function ensureBonds(st: GameState): BondState {
-  return (st.bonds ??= { known: {}, birthdays: {}, gifts: [] });
+  return (st.bonds ??= { known: {}, birthdays: {} });
 }
 
 // ── 달력: 게임 날짜 → 월 · 일(가안) ─────────────────
@@ -87,9 +83,11 @@ export function birthdayMorning(st: GameState, R: Rules, fan?: (st: GameState, i
   for (const id of birthdaysToday(st, R)) {
     if (b.birthdays[id] === year) continue;
     b.birthdays[id] = year;
-    forceIncident(st, 'birthday', [id]);
+    // 자정에 이미 보낸 해는 단톡 사건을 열지 않음(이중 보상 금지, DEC-232)
+    const sent = b.party?.id === id && b.party.year === year && !!b.party.sent;
+    if (!sent) forceIncident(st, 'birthday', [id]);
     const name = st.members.find((m) => m.id === id)?.name ?? '';
-    lines.push(fill(T.birthday.brief, { 이름: name, 날짜: dateText(month, date) }));
+    lines.push(fill(sent ? PARTY.ui.brief : T.birthday.brief, { 이름: name, 날짜: dateText(month, date) }));
     const posted = typeof st.company.debutDay === 'number' && st.day >= st.company.debutDay;
     if (fan && (posted || !P(R).birthday.fanCafeAfterDebut)) {
       fan(st, id, fill(T.birthday.fanPhoto, { 이름: name }), fill(pickBy(T.birthday.fanPost, `${id}|${year}`), { 이름: name }));
@@ -144,51 +142,10 @@ export function discoverFromChat(st: GameState): string[] {
     if (!kind || !tag) continue;
     if (discover(st, t.members[0], kind, tag)) {
       const name = st.members.find((m) => m.id === t.members[0])?.name ?? '';
-      out.push(fill(kind === 'like' ? T.gift.knowLike : T.gift.knowDislike, { 이름: name, 선물: tag }));
+      out.push(fill(kind === 'like' ? T.know.like : T.know.dislike, { 이름: name, 선물: tag }));
     }
   }
   return out;
-}
-
-// ── 선물 ──────────────────────────────────────────
-export type GiftBlock = '없는 멤버' | '없는 선물' | '오늘 다 씀' | '며칠 뒤' | '잔고';
-
-/** 지금 이 멤버에게 선물할 수 없는 까닭(되면 null). */
-export function giftBlock(st: GameState, id: string, R: Rules, tag?: string): GiftBlock | null {
-  const G = P(R).gift;
-  if (!st.members.some((m) => m.id === id) || !profileOf(id)) return '없는 멤버';
-  if (tag !== undefined && !GIFT_TAGS.includes(tag)) return '없는 선물';
-  const gifts = st.bonds?.gifts ?? [];
-  if (gifts.filter((g) => g.day === st.day).length >= G.perDay) return '오늘 다 씀';
-  if (gifts.some((g) => g.member === id && g.day > st.day - G.sameMemberDays)) return '며칠 뒤';
-  if (st.company.balance < G.cost) return '잔고';
-  return null;
-}
-
-export interface GiftResult { r: -1 | 0 | 1; text: string; learned: string | null }
-
-/** 선물하기: 돈이 나가고 반응(+1 · 0 · −1)대로 라포 · 멘탈. 좋아함 · 싫어함이면 그 낱말을 알아냄. */
-export function giveGift(st: GameState, id: string, tag: string, R: Rules): GiftResult | GiftBlock {
-  const block = giftBlock(st, id, R, tag);
-  if (block) return block;
-  const G = P(R).gift;
-  const p = profileOf(id)!;
-  const r = giftReaction(p, tag);
-  const fx = r > 0 ? G.like : r < 0 ? G.dislike : G.plain;
-  const evId = `gift:d${st.day}:${id}:${tag}`;
-  const ev = buildEvent(st, { id: evId, day: st.day, minute: st.minute, kind: 'gift' }, { 'm.rapport': fx.rapport, 'm.mental': fx.mental }, { members: [id], scale: 1 }, R);
-  ev.deltas.push({ kind: 'company', key: 'balance', by: -G.cost, cat: '선물' });
-  applyEvent(st, ev, R);
-  const b = ensureBonds(st);
-  b.gifts.push({ day: st.day, member: id, tag, r });
-  if (b.gifts.length > 40) b.gifts.splice(0, b.gifts.length - 40);
-  const name = st.members.find((m) => m.id === id)?.name ?? '';
-  const v = { 이름: name, 선물: tag };
-  const text = fill(pickBy(r > 0 ? T.gift.like : r < 0 ? T.gift.dislike : T.gift.plain, evId), v);
-  let learned: string | null = null;
-  if (r !== 0 && discover(st, id, r > 0 ? 'like' : 'dislike', tag)) learned = fill(r > 0 ? T.gift.knowLike : T.gift.knowDislike, v);
-  st.log.push({ day: st.day, minute: st.minute, eventId: evId, text: `${name}에게 선물(${tag}). ${text}` });
-  return { r, text, learned: learned ?? (r === 0 ? T.gift.plainNote : null) };
 }
 
 // ── 명단 프로필 화면(숨김 값 없음) ─────────────────

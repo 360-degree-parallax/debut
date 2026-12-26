@@ -1,0 +1,101 @@
+{
+  "_about": "DEC-222 마무리 화면(1주년 → 졸업 날 → 마지막 무대 → 끝). 화면은 src/ui/Finale.tsx, 순서는 src/core/finale.ts. 멤버 대사는 여기에 새로 쓰지 않음(data/friday-bye.json 줄을 가리킴). art는 그림 속 사람이 확인된 것만.",
+  "_todo": "codex 검수(초안, DEC-222)",
+  "art": {
+    "_about": "「지나온 길」 벽(road-wall-items)의 마지막 사진 그림",
+    "photo": "art/story/monthly-great.webp",
+    "room": "scene/portrait/practice-room.webp"
+  },
+  "place": {
+    "_about": "DEC-302 배경 장소. 사람은 그림 위에 새 멤버 그림을 세움. together = 넷이 어깨동무하고 웃는 새 그림이 오면 경로를 넣음(마지막 사진 · 퇴사 예정일이 그 한 장을 씀, 4인일 때만)",
+    "street": "scene/portrait/sky-dusk.webp",
+    "poster": "scene/portrait/sky-night.webp",
+    "cup": "scene/ceo/cafe.webp",
+    "stage": "art/story/rival_debut.webp",
+    "first": "scene/portrait/practice-room.webp",
+    "room": "scene/portrait/practice-room.webp",
+    "backstage": "scene/portrait/backstage.webp",
+    "road": "scene/portrait/sky-night.webp",
+    "week": "scene/portrait/practice-room.webp",
+    "debut": "art/story/rival_debut.webp",
+    "win": "art/story/rival_debut.webp",
+    "prize": "scene/portrait/backstage.webp",
+    "dinner": "scene/portrait/sky-dusk.webp",
+    "annual": "scene/portrait/sky-night.webp",
+    "today": "art/story/rival_debut.webp",
+    "together": null
+  },
+  "compare": {
+    "_about": "첫날과 오늘. 첫날 그림이 오면 first만 갈아 끼움(지금은 같은 새 그림에 흑백 필터)",
+    "T01": { "first": "roster/pixel/member/T01-base-A0.webp", "today": "roster/pixel/member/T01-base-A0.webp" },
+    "T02": { "first": "roster/pixel/member/T02-base-A0.webp", "today": "roster/pixel/member/T02-base-A0.webp" },
+    "T03": { "first": "roster/pixel/member/T03-base-A0.webp", "today": "roster/pixel/member/T03-base-A0.webp" },
+    "T20": { "first": "roster/pixel/member/T20-base-A0.webp", "today": "roster/pixel/member/T20-base-A0.webp" }
+  },
+  "year": {
+    "title": "데뷔 1주년 아침",
+    "place": { "street": "팬들이 거리 화면을 빌렸어요", "poster": "매장 유리에 1주년 포스터가 붙었어요", "cup": "팬들이 카페 컵에 1주년을 담았어요" },
+    "comments": ["출근길에 보고 울 뻔", "일 년 동안 고마웠어"],
+    "fans": "지난 1년, 새로 생긴 팬 {n}명",
+    "best": "음악방송 최고 순위 {n}위",
+    "show": "멤버들에게 보여 주기",
+    "daysTitle": "데뷔 1주년",
+    "first": "첫날의 {name}",
+    "firstAll": "첫날",
+    "todayAll": "오늘",
+    "all": "다 같이",
+    "today": "오늘의 {name}",
+    "handle": "첫날과 오늘 밀어서 비교",
+    "done": "일정으로 돌아가기"
+  },
+  "road": {
+    "titleFour": "네 명과 걸어온 2년",
+    "title": "우리가 걸어온 2년",
+    "hint": "눌러서 그날로 돌아가요",
+    "level": "그룹 Lv.{n} · {무대} 공연",
+    "venue": { "large": "대형 공연장", "small": "소극장" },
+    "week1": "첫 주",
+    "week": "{n}주차",
+    "debut": "데뷔",
+    "win": "첫 1위",
+    "prize": "첫 상",
+    "dinner": "첫 회식",
+    "annual": "1주년",
+    "today": "오늘",
+    "next": "마지막 무대로",
+    "close": "닫기"
+  },
+  "ticket": {
+    "show": "데뷔 2주년\n콘서트",
+    "seatName": "매니저\n한 자리",
+    "where": "어디에서 볼까요?",
+    "names": { "seat": "객석에서", "wing": "무대 옆에서" },
+    "note": "내 이름으로 받은 표 한 장",
+    "sub": "한 곡이 끝날 때까지는 일하지 않아요",
+    "close": "닫기"
+  },
+  "stage": { "caption": "내 자리에서 보는 무대", "next": "계속" },
+  "photo": {
+    "chip": "2주년 콘서트 끝",
+    "title": "마지막으로 사진 한 장",
+    "together": "다 같이 찍기",
+    "shoot": "내가 찍어 줄게",
+    "record": { "together": "다 같이 찍은 사진", "shoot": "내가 찍어 준 사진" },
+    "road": "2주년 콘서트"
+  },
+  "date": {
+    "calendar": "매니저의 달력",
+    "title": "퇴사 예정일",
+    "broadcast": ["첫 방송을 보고 나서", "쓰기로 했던 칸이에요.", "아직 비어 있어요."],
+    "opened": ["달력이 떴던 그 칸,", "아직 비어 있어요."],
+    "none": ["날짜를 적지 않은", "칸이에요."],
+    "stay": "아직 비워 두기",
+    "next": "같은 팀으로 3년 차를 시작해요"
+  },
+  "bubbles": [
+    { "member": "T20", "index": 1 },
+    { "member": "T03", "index": 1 },
+    { "member": "T01", "index": 0 },
+    { "member": "T02", "index": 0 }
+  ]
+}

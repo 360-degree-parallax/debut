@@ -74,7 +74,7 @@
 .sl-clock span:first-child {color:var(--t-day-orange)}
 .sl-clock span+span:before {content:'|';font:inherit;color:#ffffffa8;margin:0 9px}
 .sl-clock span:first-child,.sl-clock span:last-child {flex-shrink:0}
-.sl-bar button,.sl-controls button,.sl-drawer>h2 button,.sl-drawer .sl-quote,.sl .vn-next,.sl .sl-leaf {border:0;background:transparent;color:inherit;padding:0;min-height:0;box-shadow:none}
+.sl-bar button,.sl-controls button,.sl .vn-next {border:0;background:transparent;color:inherit;padding:0;min-height:0;box-shadow:none}
 .sl-bar button {margin-left:auto;flex:none;background:#17141aba;color:#fff;font-size:13px;border-radius:20px;padding:0 14px;height:34px}
 .sl .vn-banner {position:absolute;top:8%;left:0;right:0;max-height:22%;overflow:auto;z-index:3}
 .sl-col {position:absolute;inset:0;clip-path:inset(calc(var(--read-y) - 120px) 0 var(--bottom));cursor:pointer}
@@ -88,24 +88,10 @@
 .sl .note .sl-text {text-align:left}
 .sl-result {font-size:13px;color:#a5e3ca;margin-top:4px;text-align:center}
 .sl .vn-next {position:absolute;top:var(--foot);bottom:var(--bottom);width:100%;left:0}
-.sl .sl-leaf,.sl .vn-chwrap {position:absolute;left:6%;right:6%;width:88%;top:var(--foot);bottom:13%;overflow:visible}
-.sl .sl-leaf {background:#242327;border:1px solid #403d40;box-shadow:0 3px #131316,0 4px #484547,0 7px #17171a,0 8px #323034;border-radius:5px 12px 12px 5px;display:flex;flex-direction:column;text-align:left;padding:0 4.4% 0 7%;color:#f5f3ef}
-.sl-leaf:before {content:'';position:absolute;height:5px;width:14px;border-radius:4px;left:-6px;top:17%;background:#96939a;box-shadow:0 1.4dvh #96939a,0 12dvh #96939a,0 13.4dvh #96939a}
-.sl-leaf:after {content:'';position:absolute;right:16px;top:-2px;width:14px;height:26px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
-.sl-cap {display:flex;align-items:center;gap:9px;width:100%;height:27%;flex:none;border-bottom:1px solid #ffffff20;color:#cfcbd0;font-size:13px}
-.sl-cap i {color:var(--ink);font:700 12px monospace;letter-spacing:1px}
-.sl-cap span {margin-left:auto;margin-right:26px;color:#bcb6b8;font-size:12px}
-.sl-sheet {width:100%;display:flex;flex:1;justify-content:space-evenly;flex-direction:column;font-size:15px;letter-spacing:-.015em;overflow:auto;min-height:0}
-.sl-sheet>div {flex:none}
-.sl-person {font-size:13px;color:#bdb8b7}
-.sl-person b {font-size:19px;color:#faf7f3;margin-right:7px}
-.sl-stats {display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
-.sl-stats span {color:#c9c4c3;font-size:13px}
-.sl-stats strong {font-size:18px;color:white;margin-left:4px}
+.sl .vn-chwrap {position:absolute;left:6%;right:6%;width:88%;top:var(--foot);bottom:13%;overflow:visible}
 .sl-check {display:inline-grid;place-content:center;border-radius:4px;background:var(--t-day-orange);font-style:normal;font-weight:750;color:#201c1a;width:16px;height:16px;margin-right:10px;vertical-align:middle}
 .sl-check.empty {border:1px solid #88838a;background:#363439}
 .sl time {display:inline-block;color:#c6bfbf;width:50px;font-size:13px}
-.sl-sheet>div+div:not(.sl-stats) {border-top:1px dashed #ffffff22;padding-top:1.5dvh}
 .sl-controls {position:absolute;bottom:max(1.5%,env(safe-area-inset-bottom));left:6%;right:6%;height:44px;display:flex;justify-content:space-between;align-items:center}
 .sl-controls button {font-size:13px;color:#c4c2c7;height:100%;min-width:44px}
 .sl-controls button:disabled {opacity:.55}
@@ -121,28 +107,19 @@
 .sl .vn-choices .choices .choice .c-label {font-size:15px;font-weight:580;color:#faf8f6}
 .sl .vn-choices .choices:has(li + li) .choice .c-label:before {color:var(--t-day-orange);content:counter(slch,decimal-leading-zero) '　'}
 .sl .vn-choices .choices .choice:hover {border-color:var(--t-day-orange)}
-.sl-drawer {position:absolute;inset:0;overflow:auto;padding:6%;background:#1c1b1e;z-index:6;color:#f6f3ef}
-.sl-drawer h2 {margin:6px 0 20px;display:flex;align-items:center;justify-content:space-between}
-.sl-drawer>h2 button,.sl-drawer .sl-quote {background:#302e32;border-radius:8px;font-size:14px;min-height:42px;padding:0 14px}
 /* 장면 속 수첩(DEC-153 N2): 홈 수첩(Notebook)을 그대로 넣음 — 장 카드(.nb-leaf)만 어두운 종이 */
-.sl-drawer .nb-in {display:flex;flex-direction:column;min-height:0}
 .nb-leaf {border-top:1px solid #ffffff23;padding:14px 14px;margin:0 0 10px;border-radius:8px;background:#242327;color:#f5f3ef}
 .nb-leaf div {margin:10px 0}
 .nb-leaf small {display:block;color:var(--ink,var(--t-day-orange))}
 .nb-leaf time {color:#bcb6b8;margin-right:6px}
-.sl-drawer .sl-quote {width:100%;text-align:left;padding:10px 14px;margin-bottom:8px}
 .sl-quote b {margin-right:12px;color:var(--t-day-orange)}
 .sl-quote[aria-current=true] {outline:1px solid var(--t-day-orange)}
 .sl.vn-nolines .vn-chwrap {top:35%}
 @media(max-height:700px){
   .sl-base {--read-y:51%;--foot:66%}
   .sl .sl-stage {height:53%}
-  .sl .sl-leaf {bottom:12%}
   .sl-clock {font-size:13px}
   .sl-clock span+span:before {margin:0 6px}
-  .sl-sheet {font-size:14px}
-  .sl-stats strong {font-size:15px}
-  .sl-person b {font-size:16px}
   .sl-controls {bottom:env(safe-area-inset-bottom)}
   .sl-controls .sl-progress {top:0}
 }
@@ -315,13 +292,13 @@
   .vn-cinema .sl-clock span{flex:none}
   .vn-cinema .sl-clock span:not(:first-child):not(:last-child){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .vn-cinema .sl-clock .vn-due{font-style:normal;color:#ffc4f0}
-  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn) .sl-base .sl-col .sl-reading{top:calc(var(--vn-top) + 58px + var(--vn-sub,0px))}
-  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 68px + var(--vn-sub,0px) + var(--vn-read,0px))}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn,.vn-pick) .sl-base .sl-col .sl-reading{top:calc(var(--vn-top) + 58px + var(--vn-sub,0px))}
+  .vn.sl.vn-cinema.vn-has-ch:has(.vn-banner):not(.vn-solo,.vn-form,.eval-cinema,.inc-vn,.vn-pick) .sl-base .vn-chwrap{top:calc(var(--vn-top) + 68px + var(--vn-sub,0px) + var(--vn-read,0px))}
   .vn.sl.vn-cinema .vn-banner .inc-head>b{display:none}
 
   /* 대사 · 서술: 같은 자리, 가운데 */
   .vn.sl.vn-cinema .sl-col{display:block;position:absolute;inset:0;clip-path:none}
-  .vn-cinema :is(.sl-past,.sl-leaf){display:none}
+  .vn-cinema .sl-past{display:none}
   .vn.sl.vn-cinema:not(.eval-cinema) .sl-base .sl-col .sl-reading{
     position:absolute;box-sizing:border-box;margin:0 auto;height:auto;padding:0;overflow:auto;scrollbar-width:thin;
     inset:auto max(calc(var(--vn-go) + var(--vn-side) + 12px),12vw) var(--vn-ctl);
@@ -374,24 +351,24 @@
   .vn-cinema .vn-choices{margin:0;flex:none;gap:6px;text-shadow:none;animation:choice-fade .18s ease-out both}
 
   /* 선택: 왼쪽이 어두워지고 인물은 오른쪽 */
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage .sl-veil{
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-stage .sl-veil{
     background:
       linear-gradient(color-mix(in srgb,var(--vn-night) 35%,transparent),transparent 17%),
       linear-gradient(90deg,color-mix(in srgb,var(--vn-night) 97%,transparent),color-mix(in srgb,var(--vn-night) 93%,transparent) 44%,
         color-mix(in srgb,var(--vn-night) 76%,transparent) 61%,transparent 83%)
   }
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.eval-cinema) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig:only-child){translate:24% 0}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-stage:not([data-cut]) .sl-fig:has(> .sl-bust){top:8%}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-base .sl-col .sl-reading{
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.eval-cinema,.vn-pick) .sl-stage:not([data-cut]) .sl-world:has(.sl-fig:only-child){translate:24% 0}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-stage:not([data-cut]) .sl-fig:has(> .sl-bust){top:8%}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-base .sl-col .sl-reading{
     inset:calc(var(--vn-top) + 48px + var(--vn-sub,0px)) auto auto var(--vn-left);margin:0;width:min(54vw,620px);max-height:26dvh;text-align:left
   }
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-name{justify-content:flex-start}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-text{text-align:left;font-weight:500;font-size:clamp(14px,4.1dvh,22px)}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-base .vn-chwrap{
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-reading .sl-name{justify-content:flex-start}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-reading .sl-text{text-align:left;font-weight:500;font-size:clamp(14px,4.1dvh,22px)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-base .vn-chwrap{
     inset:calc(var(--vn-top) + 58px + var(--vn-sub,0px) + var(--vn-read,0px)) auto var(--vn-ctl) var(--vn-left);width:min(56vw,680px)
   }
-  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls{left:calc(var(--vn-left) - 8px);right:auto;margin:0}
-  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls .sl-progress{display:none}
+  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-controls{left:calc(var(--vn-left) - 8px);right:auto;margin:0}
+  .vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-controls .sl-progress{display:none}
 
   /* 답 줄: 번호 없음, 고르기 전에는 모두 같음 */
   .vn.sl.vn-cinema .vn-choices :is(.choices,.opts,.life-acts,.song-choices,.song-opts,.wm-routes){
@@ -505,12 +482,12 @@
 /* 낮은 가로폰: 위 정보와 줄 간격만 줄임(누르는 영역 44px는 유지) */
 @media (orientation:landscape) and (max-height:420px) {
   .vn.sl.vn-cinema .sl-base .vn-chwrap .vn-choices :is(.choice,.opts .opt,.life-acts button,.wm-routes button){--vn-row:clamp(44px,13dvh,56px);padding-block:2px;line-height:1.25}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-reading .sl-name{margin:0}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-reading .sl-name{margin:0}
 }
 /* 아주 낮은 화면(568×320): 진행 줄을 오른쪽 아래로 옮겨 답 4개 자리를 확보 */
 @media (orientation:landscape) and (max-height:340px) {
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-controls{left:auto;right:var(--vn-side)}
-  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema) .sl-base .vn-chwrap{bottom:var(--vn-bottom)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-controls{left:auto;right:var(--vn-side)}
+  .vn.sl.vn-cinema.vn-has-ch:not(.vn-solo,.vn-form,.eval-cinema,.vn-pick) .sl-base .vn-chwrap{bottom:var(--vn-bottom)}
 }
 @media (prefers-reduced-motion:reduce) {
   .vn-cinema .sl-world{transition:none}
@@ -525,14 +502,15 @@
   width:100%; height:100%; object-fit:contain;
 }
 
-/* 주간 전경 원화는 화면을 채운다. 눈 버튼으로 원본 구도를 확인할 수 있다. */
-.vn.sl.vn-cinema .sl-stage[data-wide-story] .sl-insert {
-  inset:0; width:100%; height:100%; transform:none; aspect-ratio:auto; mask-image:none;
-}
-.vn.sl.vn-cinema .sl-stage[data-wide-story] .sl-insert .sl-bust {
-  width:100%; height:100%; object-fit:cover; object-position:50% 40%;
-}
-.vn.sl.vn-cinema:has(>.vn-return) .sl-stage[data-wide-story] .sl-insert .sl-bust {object-fit:contain;object-position:center}
 /* 상반신 그림이 없는 NPC(트레이너 · 선배): 얼굴 그림을 사진 한 장으로 세움 */
 .vn.sl .sl-stage .sl-fig.sl-npc-photo { height: 62%; width: auto; aspect-ratio: 1; top: 10%; bottom: auto; }
 .vn.sl .sl-fig.sl-npc-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; box-shadow: 0 8px 24px #0008; }
+
+/* 지난 대사(DEC-381) */
+.sl .sl-drawer {position:absolute;inset:0;overflow:auto;padding:0 8% 24px;background:#120c24f7;z-index:6;color:#fff}
+.sl .sl-drawer h2 {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0;padding:8px 0;background:#120c24;font-size:20px}
+.sl .sl-drawer .sl-close {min-width:64px;min-height:44px;border:0;border-radius:0;box-shadow:none;background:transparent;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+.sl .sl-drawer .sl-quote {display:block;width:100%;min-height:44px;margin:0;padding:10px 4px;border:0;border-bottom:1px solid #ffffff1f;border-radius:0;box-shadow:none;background:transparent;color:#fff;font:inherit;font-size:15px;line-height:1.45;text-align:left;cursor:pointer}
+.sl .sl-drawer .sl-quote b {margin-right:12px;color:#dbb6ff}
+.sl .sl-drawer .sl-quote small {display:block;color:#bafffc}
+.sl .sl-drawer .sl-quote[aria-current=true] {background:linear-gradient(90deg,#7a42e055,#7a42e000)}

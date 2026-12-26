@@ -1,0 +1,229 @@
+{
+  "_about": "큰 무대와 위기 화면(DEC-221) 글. 새로 쓴 짧은 초안이며 뒤에 Codex가 다듬음. 숫자 · 숨김 값 이름을 넣지 않고 멤버 대사는 쓰지 않음.",
+  "_todo": "codex",
+  "status": "가안",
+  "source": "DEC-221 시안(UA·UB·UC) · 개발 초안",
+  "common": {
+    "close": "닫기",
+    "back": "뒤로",
+    "next": "다음",
+    "ok": "확인",
+    "yes": "네, 적용해요",
+    "no": "다시 생각할게요"
+  },
+  "concert": {
+    "open": "공연 준비 열기",
+    "status": "예매 현황 보기",
+    "tickets": "지난 티켓",
+    "halls": [
+      "새벽홀",
+      "온빛홀",
+      "한강 아레나",
+      "V 돔",
+      "월드투어"
+    ],
+    "kind": {
+      "fanmeet": "팬미팅",
+      "concert": "콘서트"
+    },
+    "price": {
+      "cheap": "할인가",
+      "normal": "일반가",
+      "high": "프리미엄"
+    },
+    "gates": {
+      "debut": "데뷔",
+      "fandom": "팬덤 성장",
+      "gate": "인지도 상승",
+      "nominee": "1위 후보",
+      "win": "첫 1위",
+      "company": "회사 성장",
+      "success": "아레나 공연 성공",
+      "overseas": "해외 활동",
+      "delay": "이전 공연 후 재정비"
+    },
+    "venueTitle": "어디에서 만날까요?",
+    "locked": "잠김",
+    "tour": "도시별",
+    "weeks": "준비 {n}주",
+    "balance": "잔고",
+    "cost": "준비 비용",
+    "breakEven": "손익분기",
+    "stamina": "멤버 체력",
+    "record": "녹음",
+    "short": "준비 비용이 잔고보다 많아요.",
+    "repeat": "매진 공연 한 번 더",
+    "toList": "곡 순서 짜기",
+    "listTitle": "어떤 순서로 갈까요?",
+    "lastSlot": "마지막 곡",
+    "nextSlot": "다음 곡",
+    "moodLabel": "객석 분위기",
+    "mood": {
+      "none": "곡을 올려 주세요",
+      "tired": "지친 멤버가 있어요",
+      "encore": "앙코르까지 준비했어요",
+      "count": "{n}곡을 올렸어요"
+    },
+    "reserve": "DAY {날} 예매 시작",
+    "problem": {
+      "noDate": "졸업 전까지 공연을 잡을 평일이 없어요.",
+      "noSong": "첫 곡을 공개하면 공연을 잡을 수 있어요.",
+      "empty": "공연할 곡을 골라 주세요.",
+      "noMember": "곡마다 출연자를 골라 주세요",
+      "fail": "일정과 보유곡을 다시 확인해 주세요"
+    },
+    "share": "무대 몫",
+    "costume": "이 공연 의상",
+    "basicCostume": "기본 무대 의상",
+    "earlier": "앞으로",
+    "later": "뒤로",
+    "encoreSet": "앙코르 곡으로",
+    "remove": "빼기",
+    "songDebut": "데뷔곡",
+    "songTitle": "DAY {n} 타이틀곡",
+    "encoreSong": "앙코르 · {곡}",
+    "booking": "{유형} 예매 중",
+    "seatsOf": "{n}석 가운데",
+    "seatsLeft": "남은 자리 {n}석",
+    "soldOut": "매진",
+    "invited": "초대 {n}석",
+    "expect": "예상 회사 손익",
+    "recordLeft": "남은 녹음 {n}분",
+    "goods": "한정 굿즈 {n}개",
+    "goodsDone": "한정 굿즈 제작 예약됨",
+    "flop": "예매가 저조해요. 대책은 한 번만 고를 수 있어요.",
+    "rescue": {
+      "discount": "할인",
+      "invite": "초대권",
+      "cancel": "공연 취소"
+    },
+    "confirm": "대책을 적용할까요? 바꿀 수 없어요.",
+    "cheer": {
+      "high": "자리가 빠르게 차고 있어요",
+      "mid": "예매가 이어지고 있어요",
+      "low": "빈자리가 많아요"
+    },
+    "liveTitle": "{무대}의 밤",
+    "opening": "첫 곡",
+    "nextSong": "다음 무대",
+    "liveSay": {
+      "high": "객석이 일어났어요",
+      "mid": "응원봉이 하나둘 올라와요",
+      "low": "빈자리 사이로 노래가 울려요"
+    },
+    "encoreTitle": {
+      "high": "팬들이 앙코르를 외쳐요",
+      "mid": "객석에서 앙코르 소리가 나요",
+      "low": "남은 팬들이 앙코르를 불러요"
+    },
+    "encoreSub": "아직 아무도 안 나갔어요",
+    "staminaLeft": "남은 체력",
+    "encoreGo": "앙코르 부르기",
+    "encoreCost": "출연 체력 −{n}",
+    "encoreNo": "여기서 인사하기",
+    "greetTitle": "마지막 인사는 누가 할까요?",
+    "wrap": {
+      "high": "객석이 가득 찼던 밤",
+      "mid": "불빛이 이어진 밤",
+      "low": "빈자리도 기억에 남는 밤",
+      "cancelled": "불이 켜지지 않은 공연장"
+    },
+    "wrapSub": {
+      "high": "돌아가는 길에도 노래가 들려요",
+      "mid": "다음에는 더 채워 봐요",
+      "low": "와 준 사람 얼굴이 하나하나 보였어요",
+      "cancelled": "예매한 팬들에게 사과 글을 올렸어요"
+    },
+    "greetDone": "{이름:이/가} 마지막 인사를 했어요",
+    "ticket": "티켓 보기",
+    "offerText": "이제 우리 공연을 잡아 볼 수 있겠어. {무대}부터 순서를 짜 봐.",
+    "encore": "앙코르",
+    "perSong": "곡당 {n}분",
+    "greetCap": "마지막 인사 · {이름}",
+    "greetPick": "{이름}에게 맡기기"
+  },
+  "sports": {
+    "eve": "내일은 {대회}",
+    "soon": "{특집} 운동대회, 누가 나갈까요?",
+    "dday": "녹화까지 {날}일",
+    "live": "{특집} 운동대회 생중계",
+    "win": "이겼다",
+    "lose": "졌다",
+    "wait": "곧 시작",
+    "nowTag": "경기 중",
+    "now": "{종목} 경기 중",
+    "cheer": "{이름:아/야}, 지금!",
+    "cheerSub": "눌러서 다음 경기 보기",
+    "end": {
+      "gold": "시상대 맨 위",
+      "silver": "아깝게 두 번째",
+      "bronze": "그래도 시상대",
+      "last": "조용한 귀갓길",
+      "hurt": "넘어진 채로"
+    },
+    "hurtNext": "돌아가면 상태부터 확인해요",
+    "result": "결과 보기",
+    "sendPick": "{이름} 보내기"
+  },
+  "masked": {
+    "pick": "누구 목소리로 겨룰까요?",
+    "send": "{이름} 출연 확정",
+    "sendTwo": "두 명 출연 확정",
+    "recording": "녹화 중",
+    "unmasked": "가면이 벗겨졌어요",
+    "masked": "아직 아무도 몰라요",
+    "next": "다음 라운드",
+    "nextSinger": "다음 사람",
+    "comments": [
+      "목소리 어디서 들어 봤는데",
+      "아이돌 아니야?",
+      "한 소절만 더 듣자",
+      "이번 가면 누구야"
+    ],
+    "keeping": "비밀 지키는 중",
+    "dday": "방송까지 {날}일",
+    "buzz": "BUZZ",
+    "note": "공개 회차 전이라 아직 비밀이에요",
+    "air": "공개 회차",
+    "airSub": "가면을 벗는 밤",
+    "known": "이미 알려진 목소리",
+    "airHead": "가면 속은"
+  },
+  "exit": {
+    "night": "모두 돌아간 밤,",
+    "only": "{이름}만 남아 있어요",
+    "sit": "옆에 앉아서 듣기",
+    "first": "{이름:이/가} 처음 꺼낸 말이에요",
+    "money": "계약 조건을 고쳐 볼까요?",
+    "memory": "{이름:과/와} 지나온 날",
+    "memorySub": "남기로 한 밤에 다시 꺼내 본 사진",
+    "practice": "첫 연습",
+    "record": "첫 녹음",
+    "stage": "첫 무대",
+    "show": "함께 선 공연",
+    "gone": "빈자리",
+    "goneSub": "남은 사람들",
+    "_todo": "codex. returnLines · returnSub · pass · monthly · term · short · hang · give는 초안(07-ideation/exit-pass §3)",
+    "returnLines": {
+      "T01": "매니저님 지금 오 분만 돼요? 이거부터 받아 주시고요.",
+      "T02": "이거 먼저 받으세요. 안 그러면 도로 들고 가요.",
+      "T03": "책상에 두면 내일 보실 것 같아서요.",
+      "T20": "두고만 가려고 했는데 아직 계셨네요.",
+      "etc": "저, 이거 돌려드리려고요."
+    },
+    "returnSub": "먼저 반납하려던 건 내 것이었는데.",
+    "pass": "출입증",
+    "monthly": "매달",
+    "term": "{n}개월",
+    "short": "잔고 부족",
+    "hang": "출입증 걸어 주기",
+    "give": "출입증 돌려주기"
+  },
+  "company": {
+    "ok": "결재",
+    "hold": "보류",
+    "no": "반려",
+    "monthly": "한 달 고정비",
+    "balance": "잔고"
+  }
+}

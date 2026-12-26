@@ -11,8 +11,12 @@ import list from 'virtual:bgm';
 import bgmJson from '../../data/bgm.json';
 import { morningKinds, pickMorning, type MorningKind } from '../core/morning';
 import type { GameState } from '../core/model';
+import { RULES } from '../core/config';
+import { roomDay, roomView } from '../core/weekend-room';
+import { livePlay } from './live-play';
 import { formatOrder, indexTracks, playbackSession } from './audio-files';
 import { createWaker, guardAudio } from './audio-wake';
+import type { Tint } from './scene-tint';
 export { formatOrder, indexTracks };
 
 export type Situation = keyof typeof bgmJson.map;
@@ -49,10 +53,11 @@ export function situationOf(s: GameState, chatOpen = true, want: MorningKind | n
   switch (modal) {
     case 'incident': return 'tense';
     case 'call': return 'call';
-    case 'evaluation': return 'evaluation';
+    case 'evaluation': case 'mock': return 'evaluation';
     case 'report': case 'ledger': return 'report';
     case 'meeting': case 'offer': return 'meeting';
   }
+  if (livePlay(s)) return 'practice'; // DEC-374 연습실 라이브
   if (s.phase === 'running') {
     const task = s.running?.order.task ?? '';
     if (/^(song_rehearsal|act_showcase|act_live|act_prerec)/.test(task)) return 'stage';
@@ -61,6 +66,7 @@ export function situationOf(s: GameState, chatOpen = true, want: MorningKind | n
     if (/^(co_|sched_coord)/.test(task)) return 'report';
     return 'practice';
   }
+  if (s.phase === 'morning' && roomDay(s, RULES)) return roomView(s)?.now.stage === 'night' ? 'night' : 'rest'; // 주말 매니저의 방(DEC-203)
   return s.phase === 'night' ? 'night' : 'home';
 }
 
@@ -76,9 +82,10 @@ export function setBgm(on: boolean): void {
   try { if (on) store()?.removeItem(KEY_ON); else store()?.setItem(KEY_ON, 'off'); } catch { /* 저장 불가 무시 */ }
   sync();
 }
-/** 징글 동안 배경음을 dB만큼 낮춤(ms 안에 따라감). null이면 원래대로. 배경음이 꺼져 있으면 아무 일도 없음. */
-export function duckBgm(db: number | null, ms = 200): void {
-  duckMul = db == null || !Number.isFinite(db) ? 1 : Math.min(1, Math.pow(10, db / 20));
+/** 배경음을 dB만큼 낮춤(ms 안에 따라감). null이면 그 까닭(who)만 풂. 징글 · 발표 긴장이 겹치면 더 낮은 쪽. 배경음이 꺼져 있으면 아무 일도 없음. */
+export function duckBgm(db: number | null, ms = 200, who: 'jingle' | 'tension' = 'jingle'): void {
+  if (db == null || !Number.isFinite(db)) ducks.delete(who); else ducks.set(who, Math.min(1, Math.pow(10, db / 20)));
+  duckMul = Math.min(1, ...ducks.values());
   applyVol(Math.max(0.01, ms / 3000)); // 시정수 = 걸리는 시간의 약 1/3
   if (cur && !cur.gain) { try { fadeVolume(cur.el, level(), ms); } catch { /* 무시 */ } }
 }
@@ -91,6 +98,9 @@ export function setBgmVol(v: number): void {
 // ── 재생(브라우저) ──
 const TRACKS = indexTracks(list.filter(isMusicFile));
 const HAVE = new Set(TRACKS.keys());
+/** 장면 안에서 갈아타는 같은 곡의 다른 편곡(길이 · 빠르기가 표본까지 같음): audio/mood/<곡>-thin · <곡>-warm */
+const MOODS = indexTracks(list.filter((f) => /^audio\/mood\//.test(f)));
+const TINT_MS = 1500;
 const off = () => typeof window === 'undefined' || typeof document === 'undefined' || !!navigator.webdriver; // 화면 검사기에서는 소리 없음(sfx.ts와 같음)
 const url = (f: string) => `${import.meta.env.BASE_URL}${f}`;
 
@@ -105,11 +115,22 @@ let master: GainNode | null = null;
 const waker = createWaker(); // 돌아온 뒤 소리가 실제로 나는지 재는 것(audio-wake.ts)
 let cur: Voice | null = null;
 const voices = new Set<Voice>();    // cur + 페이드 아웃 중인 곡
+const leaving = new WeakSet<Voice>(); // 이미 사라지는 중인 곡
 let token = 0;
 const fails = new Set<string>();
 
+const ducks = new Map<string, number>();
 let duckMul = 1; // 징글이 나오는 동안 배경음을 낮추는 곱(1 = 그대로)
-const level = () => (bgmOn() ? bgmVol() * duckMul : 0);
+let tint: Tint = null; // 장면의 감정(scene-tint.ts)
+/** 조용한 판은 조금 작게. 다른 편곡이 없는 곡은 크기만 조금 더 줄임(긴장 · 평가 곡은 원래 그런 곡이라 그대로). */
+const tintMul = () => (tint !== 'thin' || wanted === 'tense' || wanted === 'evaluation' ? 1 : wanted && MOODS.has(`${wanted}-thin`) ? 0.75 : 0.56);
+const level = () => (bgmOn() ? bgmVol() * duckMul * tintMul() : 0);
+/** 지금 틀 파일 이름: 바라는 곡 + 감정에 맞는 편곡이 있으면 그쪽 */
+export function tintedTrack(name: string, t: Tint, moods: { has(k: string): boolean } = MOODS, bad: ReadonlySet<string> = fails): string {
+  const k = `${name}-${t}`;
+  return t && moods.has(k) && !bad.has(k) ? k : name;
+}
+const songOf = (k: string) => k.replace(/-(thin|warm)$/, '');
 function applyVol(timeConstant = 0.05): void {
   try {
     if (master && ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, timeConstant);
@@ -120,7 +141,7 @@ const canOgg = () => { try { return new Audio().canPlayType('audio/ogg') !== '';
 
 /** 파일을 통째로 디코드하지 않고 브라우저가 흘려 읽게 한다(한 곡 약 1 MB 압축 상태만 잡음 — 예전 디코드 방식은 곡당 약 40 MB). */
 function makeVoice(name: string): Voice | null {
-  const files = formatOrder(TRACKS.get(name)!, canOgg());
+  const files = formatOrder((MOODS.get(name) ?? TRACKS.get(name))!, canOgg());
   if (!files.length) return null;
   const el = new Audio();
   el.loop = true;
@@ -173,6 +194,8 @@ function fadeVolume(el: HTMLAudioElement, to: number, ms: number): void {
   step();
 }
 function fadeOut(v: Voice, ms: number): void {
+  if (leaving.has(v)) return;
+  leaving.add(v);
   try {
     if (ctx && v.gain) {
       v.gain.gain.setValueAtTime(v.gain.gain.value, ctx.currentTime);
@@ -181,17 +204,36 @@ function fadeOut(v: Voice, ms: number): void {
   } catch { /* 무시 */ }
   setTimeout(() => release(v), ms + 80);
 }
+/** 같은 곡의 다른 편곡: 듣던 자리로 옮겨 어긋남을 한 번 바로잡은 뒤 갈아탐. 못 맞춰도 2.5초 뒤에는 갈아탐. */
+function follow(v: Voice, from: Voice, swap: () => void): void {
+  let done = false;
+  const go = () => { if (done) return; done = true; if (voices.has(v)) swap(); };
+  const gap = () => from.el.currentTime - v.el.currentTime;
+  const aim = (lead: number) => { try { const d = v.el.duration; const t = from.el.currentTime + lead; v.el.currentTime = Number.isFinite(d) && d > 0 ? t % d : t; } catch { /* 무시 */ } };
+  v.el.addEventListener('loadedmetadata', () => aim(0.08), { once: true });
+  v.el.addEventListener('playing', () => setTimeout(() => {
+    if (done || !voices.has(v)) return;
+    const d = gap();
+    if (Math.abs(d) > 0.025 && Math.abs(d) < 5) { aim(0.08 + d); setTimeout(go, 220); } else go();
+  }, 160), { once: true });
+  setTimeout(go, 2500);
+}
 function start(name: string): void {
   ++token;
   playing = name;
   try {
     const v = makeVoice(name);
     if (!v) { fails.add(name); playing = null; return; }
-    const old = cur;
+    const olds = [...voices].filter((x) => x !== v && !leaving.has(x));
     cur = v;
-    if (ctx && v.gain) v.gain.gain.linearRampToValueAtTime(1, ctx.currentTime + CFG.fadeMs / 1000);
-    else fadeVolume(v.el, level(), CFG.fadeMs);
-    if (old) fadeOut(old, CFG.fadeMs);
+    const swap = (ms: number) => {
+      if (ctx && v.gain) { v.gain.gain.setValueAtTime(0, ctx.currentTime); v.gain.gain.linearRampToValueAtTime(1, ctx.currentTime + ms / 1000); }
+      else fadeVolume(v.el, level(), ms);
+      for (const x of olds) fadeOut(x, ms);
+    };
+    const same = olds.find((x) => songOf(x.name) === songOf(name) && !x.el.paused);
+    if (same) follow(v, same, () => swap(TINT_MS));
+    else swap(CFG.fadeMs);
     v.el.play().catch(() => { /* 막히면 다음 손길에 */ });
   } catch { playing = null; }
 }
@@ -213,7 +255,8 @@ function sync(): void {
       return;
     }
     if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {});
-    if (wanted && wanted !== playing && !fails.has(wanted)) start(wanted);
+    const key = wanted ? tintedTrack(wanted, tint) : null;
+    if (key && key !== playing && !fails.has(key)) start(key);
     else if (cur?.el.paused) cur.el.play().catch(() => {});
   } catch { /* 무시 */ }
 }
@@ -264,6 +307,14 @@ function refreshMusic(): void {
   const have = fails.size ? new Set([...HAVE].filter((n) => !fails.has(n))) : HAVE;
   wanted = trackFor(sit, have, CFG.map, CFG.fallback, turn); // 못 여는 곡은 건너뜀
   sync();
+}
+
+/** 장면의 감정에 따라 듣던 곡의 편곡을 바꿈: thin = 피아노만 · warm = 현악을 더함 · null = 원래대로. */
+export function tintBgm(t: Tint): void {
+  if (t === tint) return;
+  tint = t;
+  sync();
+  applyVol(0.4); // sync의 빠른 크기 맞춤 대신 천천히
 }
 
 /** turn = 게임 날짜: 같은 상황이라도 날마다 다른 후보 곡(하루 안에서는 같은 곡). */

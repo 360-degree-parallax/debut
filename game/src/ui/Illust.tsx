@@ -1,4 +1,5 @@
 // 픽셀 상반신과 정지 그림을 지원한다.
+import { memberImg, memberPath, memberArtOn, parseMember } from './member-art';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { portraitUrl } from './Face';
@@ -50,7 +51,8 @@ export function useIllust(id: string, mood?: string): string | null {
 export function IllustImg({ src, onFail }: { src: string; onFail?: () => void }) {
   const { still, url } = useArtSrc(src, onFail);
   if (!url) return null;
-  return <img class="illust-img" style={{imageRendering:"pixelated"}} src={url} alt="" aria-hidden="true" decoding="async" {...(still ? {} : { loading: 'lazy' as const, onError: onFail })} />;
+  const m = memberImg(url, 'face', { style: { imageRendering: 'auto' } });
+  return <img class="illust-img" style={{imageRendering:"pixelated", ...m.style}} src={m.src} alt="" aria-hidden="true" decoding="async" {...(still ? {} : { loading: 'lazy' as const, onError: onFail })} />;
 }
 
 /** 일러스트가 있으면 그것(class 감싼 칸), 없으면 fallback. */
@@ -66,5 +68,5 @@ export function ChatFace({ id, mood, fallback, zoom = 1 }: { id: string; mood?: 
   const c = faceCrop(id, mood, undefined, undefined, zoom);
   const [bad, setBad] = useState<string | null>(null);
   if (!c || bad === c.src) return <>{fallback}</>;
-  return <span class="chat-cropbox"><img class="chat-crop" src={portraitUrl(c.src)} style={c.style+';image-rendering:pixelated'} alt="" aria-hidden="true" decoding="async" onError={() => setBad(c.src)} /></span>;
+  return <span class="chat-cropbox"><img class="chat-crop" src={memberPath(portraitUrl(c.src), true)} style={(memberArtOn() && parseMember(c.src) ? 'width:100%;height:100%;left:0;top:0' : c.style)+';image-rendering:pixelated'} alt="" aria-hidden="true" decoding="async" onError={() => setBad(c.src)} /></span>;
 }

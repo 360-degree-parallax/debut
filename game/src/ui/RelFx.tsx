@@ -5,49 +5,35 @@ import { CHAT, stageDef } from '../core/chat';
 import { render } from '../text/josa';
 import fx from '../../data/rel-fx-ui.json';
 import { memberColor } from './vn-logic';
+import { halfFile } from './member-art';
+import { portraitUrl } from './Face';
 import type { RelFxPlan } from './rel-fx';
 import './rel-fx.css';
 
-const Y = 228, MINT = 'var(--fl-mint)';
-/** 조각: 늘 같은 자리(난수 없음) */
-const bits = (x: number, y: number, fill: string, n: number, r0: number, r1: number) => <g class="rf-bits">{Array.from({ length: n }, (_, i) => {
-  const a = i / n * 6.283 + ((i * 7) % 10) / 50, r = r0 + ((i * 37) % 100) / 100 * (r1 - r0);
-  return <circle key={i} cx={(x + Math.cos(a) * r).toFixed(1)} cy={(y + Math.sin(a) * r * .7).toFixed(1)} r={1.2 + ((i * 53) % 24) / 10} fill={fill} opacity={.35 + ((i * 29) % 65) / 100} />;
-})}</g>;
-const orb = (x: number, y: number, c: string, cls: string) => <g class={'rf-orb ' + cls}>
-  <circle cx={x} cy={y} r={28} fill={c} opacity=".18" /><circle cx={x} cy={y} r={17} fill="none" stroke={c} stroke-width="2" opacity=".75" />
-  <circle cx={x} cy={y} r={10} fill="#fff" style={{ filter: `drop-shadow(0 0 7px ${c})` }} /></g>;
-const dim = (x: number, c: string, dx: number, cls: string) => <g class={'rf-orb ' + cls}><circle cx={x} cy={Y} r={26} fill={c} opacity=".16" />
-  <circle cx={x} cy={Y} r={8} fill={c} opacity=".6" /><circle cx={x + dx} cy={Y} r={8} fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="2 3" /></g>;
-const line = (d: string, stroke: string, extra: Record<string, unknown> = {}) => <path d={d} fill="none" stroke={stroke} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" {...extra} />;
+const MINT = '#bafffc';
+// 확정 그림(DEC-309, 993×459): 매니저 불빛(민트)과 멤버 불빛(멤버 색)을 잇는 매끈한 선 하나. 멀어지면 가운데가 끊김.
+const SMALL = 'M113 239C190 272 290 200 396 233', SMALL_CUT = ['M113 239C142 251 173 255 207 250', 'M301 226C330 220 363 222 396 233'];
+const BIG = 'M-19 205C182 287 315 124 535 239', BIG_TAIL = 'S669 287 726 251', BIG_CUT = ['M-19 205C60 237 130 242 214 226', 'M330 199C400 184 462 201 535 239'];
+const orb = (x: number, y: number, c: string, r: number, cls: string) => <g class={'rf-orb ' + cls}>
+  <circle cx={x} cy={y} r={r * 6} fill={`url(#rf-halo-${c === MINT ? 'a' : 'b'})`} />
+  <circle cx={x} cy={y} r={r} fill="#fff" style={{ filter: `drop-shadow(0 0 9px ${c})` }} /></g>;
 
 function Lights({ p, mc }: { p: RelFxPlan; mc: string }) {
-  const up = p.dir === 'up';
+  const up = p.dir === 'up', k = p.big ? 'big' : 'small';
+  const paint = `url(#rf-th-${k})`, [x1, x2] = p.big ? [66, 726] : [113, 396];
+  const thread = (d: string, width: number, cls: string, stroke = paint) => <path class={cls} d={d} pathLength="1" fill="none" stroke={stroke} stroke-width={width} stroke-linecap="round" />;
   return <svg class="rf-svg" viewBox="0 0 993 459" preserveAspectRatio="xMidYMid meet">
-    {!p.big && up && <>
-      <path class="rf-glow" d={`M330 ${Y}H400M593 ${Y}H663`} stroke={MINT} stroke-opacity=".5" stroke-width="16" fill="none" />
-      <path d={`M150 ${Y}H330M663 ${Y}H843`} stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round" />
-      <g class="rf-in-l">{line(`M262 ${Y - 8}l8 8-8 8`, MINT, { opacity: .5 })}{line(`M286 ${Y - 8}l8 8-8 8`, MINT)}{orb(330, Y, MINT, '')}</g>
-      <g class="rf-in-r">{line(`M731 ${Y - 8}l-8 8 8 8`, mc, { opacity: .5 })}{line(`M707 ${Y - 8}l-8 8 8 8`, mc)}{orb(663, Y, mc, '')}</g>
-      {bits(330, Y, MINT, 20, 22, 74)}{bits(663, Y, mc, 20, 22, 74)}
-    </>}
-    {!p.big && !up && <>
-      <g class="rf-out-l">{line(`M108 ${Y}H250l10-7 5 12 9-8`, '#c9b4c6', { opacity: .8 })}{dim(96, MINT, 84, '')}</g>
-      <g class="rf-out-r">{line(`M885 ${Y}H745l-9 8-6-13-9 8`, '#c9b4c6', { opacity: .8 })}{dim(897, mc, -84, '')}</g>
-      {bits(292, Y + 16, '#ff9dbb', 7, 6, 26)}{bits(702, Y + 16, '#ff9dbb', 7, 6, 26)}
-    </>}
-    {p.big && up && <>
-      <path class="rf-glow" d="M66 262C210 324 330 220 452 280S600 404 706 408" stroke={MINT} stroke-opacity=".45" stroke-width="16" fill="none" stroke-linecap="round" />
-      <defs><linearGradient id="rf-th" gradientUnits="userSpaceOnUse" x1="66" x2="706" y1="0" y2="0"><stop offset="0" stop-color="#BAFFFC" /><stop offset="1" stop-color={mc} /></linearGradient></defs>
-      <path class="rf-draw" pathLength="1" d="M66 262C210 324 330 220 452 280S600 404 706 408" stroke="url(#rf-th)" stroke-width="3.5" fill="none" stroke-linecap="round" />
-      {orb(66, 262, MINT, 'rf-pop')}{orb(706, 408, mc, 'rf-pop rf-late')}
-      {bits(66, 262, MINT, 16, 20, 60)}{bits(706, 408, mc, 30, 24, 96)}
-    </>}
-    {p.big && !up && <>
-      <g class="rf-out-l">{line('M66 262C150 296 226 286 300 262l12-10 6 16 12-9', '#c9b4c6', { opacity: .75 })}<circle cx="66" cy="262" r="8" fill={MINT} opacity=".55" /></g>
-      <g class="rf-out-r">{line('M706 408C640 406 600 392 566 372l-12-3 5-15-15 1', '#c9b4c6', { opacity: .75 })}<circle cx="706" cy="408" r="8" fill={mc} opacity=".65" /></g>
-      {bits(430, 310, '#ff9dbb', 12, 14, 90)}
-    </>}
+    <defs>
+      <linearGradient id={'rf-th-' + k} gradientUnits="userSpaceOnUse" x1={x1} x2={p.big ? 535 : x2} y1="0" y2="0"><stop offset="0" stop-color={MINT} /><stop offset="1" stop-color={mc} /></linearGradient>
+      <linearGradient id="rf-far" gradientUnits="userSpaceOnUse" x1={x1} x2={x2} y1="0" y2="0"><stop offset="0" stop-color={MINT} /><stop offset=".7" stop-color={mc} /><stop offset="1" stop-color={mc} stop-opacity="0" /></linearGradient>
+      {[['a', MINT], ['b', mc]].map(([n, c]) => <radialGradient key={n} id={'rf-halo-' + n}><stop offset="0" stop-color={c} stop-opacity=".7" /><stop offset=".5" stop-color={c} stop-opacity=".2" /><stop offset="1" stop-color={c} stop-opacity="0" /></radialGradient>)}
+    </defs>
+    {up ? <>
+      {p.big && <><g class="rf-glow wide">{thread(BIG + BIG_TAIL, 56, '', 'url(#rf-far)')}</g><g class="rf-glow">{thread(BIG + BIG_TAIL, 15, '', 'url(#rf-far)')}</g></>}
+      {!p.big && <g class="rf-glow">{thread(SMALL, 13, '')}</g>}
+      {thread(p.big ? BIG : SMALL, p.big ? 3.5 : 3, 'rf-draw')}
+    </> : <g class="rf-cut">{(p.big ? BIG_CUT : SMALL_CUT).map((d, i) => <g key={i} class={i ? 'rf-out-r' : 'rf-out-l'}>{thread(d, p.big ? 3.5 : 3, '')}</g>)}</g>}
+    {p.big ? orb(67, 229, MINT, 11, 'rf-pop') : <>{orb(113, 239, MINT, 8, 'rf-in-l')}{orb(396, 233, mc, 8, 'rf-in-r')}</>}
   </svg>;
 }
 
@@ -58,28 +44,33 @@ export function RelFx({ plan: p, onTap }: { plan: RelFxPlan; onTap: () => void }
   const lost = p.big && p.dir === 'down' && p.stage !== undefined ? p.stage + 1 : -1;
   const meter = p.stage !== undefined && <span class="rf-five">{Array.from({ length: total }, (_, i) =>
     <i key={i} class={i < lit ? (i === lit - 1 && p.big && p.dir === 'up' ? 'on new' : 'on') : i === lost ? 'lost' : ''} />)}</span>;
-  const values = p.bits.map(b => <span key={b.label} class={'rf-v ' + (b.good ? 'good' : 'bad')}>{b.label}<b>{b.text}</b></span>);
   const title = p.dir === 'up' ? fx.up : fx.down;
-  // 고른 답이 두 줄 이상이면 가운데 자리가 얼굴까지 올라가므로 왼쪽 위에 둠
+  // 고른 답이 두 줄 이상이면 대사가 올라오므로 글과 선을 위로 올림. 뒤에 장면이 없으면(결과 창 앞) 멤버 그림을 직접 세움
   const root = useRef<HTMLDivElement>(null);
   const [aside, setAside] = useState(false);
+  const [alone, setAlone] = useState(false);
   useLayoutEffect(() => {
-    const t = root.current?.parentElement?.querySelector<HTMLElement>('.sl-reading .sl-text');
+    const host = root.current?.parentElement;
+    const t = host?.querySelector<HTMLElement>('.sl-reading .sl-text');
     if (t) setAside(t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5);
+    setAlone(!!host && !host.querySelector('.sl-stage'));
+    host?.style.setProperty('--rf-mc', mc);
+    return () => { host?.style.removeProperty('--rf-mc'); };
   }, []);
-  return <div ref={root} class={`vn-relfx ${p.big ? 'big' : 'small'} ${p.dir}`} aria-hidden="true" data-vn-stop={p.big ? '' : undefined}
+  const who = alone && p.big && /^T\d/.test(p.id);
+  return <div ref={root} class={`vn-relfx ${p.big ? 'big' : 'small'} ${p.dir}${aside && !p.big ? ' high' : ''}${alone ? ' alone' : ''}`} aria-hidden="true" data-vn-stop={p.big ? '' : undefined}
     onClick={p.big ? e => { e.stopPropagation(); onTap(); } : undefined}>
     {p.big && <div class="rf-shade" />}
-    <div class="rf-edge" />
+    {who && <img class="rf-who" src={portraitUrl(halfFile(p.id, 'base', 'A0'))} alt="" draggable={false} />}
     <Lights p={p} mc={mc} />
-    {!p.big ? <div class={aside ? 'rf-msg aside' : 'rf-msg'}><h3>{title}</h3><div class="rf-row">{values}{meter}</div></div> : <>
+    {!p.big ? <div class={aside ? 'rf-msg aside' : 'rf-msg'}><h3>{title}</h3><div class="rf-row">{p.bits.map(b => <span key={b.label} class={'rf-v ' + (b.good ? 'good' : 'bad')}>{b.label}<b>{b.text}</b></span>)}</div></div> : <>
       <div class="rf-tx">
         <p>{render(fx.saved, { 이름: p.name })}</p>
         {p.was && p.was !== p.now && <s>{p.was}</s>}
         <h1 class={(p.now?.length ?? 0) > 8 ? 'long' : ''}>{p.now}</h1>
       </div>
       <div class="rf-bt">
-        <div class="rf-row"><span class="rf-stage"><em>{stageDef(p.from!).name}</em>{stageDef(p.stage!).name}</span>{values}</div>
+        <div class="rf-row"><span class="rf-stage"><em>{stageDef(p.from!).name}</em><i aria-hidden="true">→</i>{stageDef(p.stage!).name}</span></div>
         {meter}
       </div>
     </>}

@@ -48,8 +48,21 @@ export async function throughIntro(game, rotate) {
   await scene('d1.first-practice').locator('.fw-acts .choice').first().waitFor({state:'hidden'});
   await end('d1.first-practice');
   await end('d1.night');
-  // DEC-214 첫 주 배우기: 월요일 화면의 버튼 → 주간 일정 → HOME 탭으로 돌아옴
-  await game.locator('.fw1-go').click({timeout:8000});
+  // DEC-237: 첫 주 월요일도 2주차처럼 바로 주간 일정 → HOME 탭으로 돌아옴
   await game.locator('.wkd-go').first().waitFor();
   await game.locator('.mtabs button',{hasText:'HOME'}).click();
+}
+
+// DEC-237: 첫 주 월요일 HOME은 편성 화면이라, 해 화면(.sun-home)은 저장의 날짜를 화요일로 옮겨서 봄
+export async function toSunHome(page, game) {
+  await game.locator('.sun-home, .wb-overview').first().waitFor();
+  if (await game.locator('.sun-home').count()) return;
+  const save = await page.evaluate(() => {
+    const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
+    g.day = 1; if (g.hand) g.hand.day = 1;
+    return JSON.stringify(json);
+  });
+  await page.addInitScript((x) => { if (sessionStorage.getItem('dec237') !== 'used') { sessionStorage.setItem('dec237', 'used'); localStorage.setItem('debut-save', x); } }, save);
+  await page.reload();
+  await game.locator('.sun-home').waitFor();
 }

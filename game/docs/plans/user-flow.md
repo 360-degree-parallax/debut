@@ -101,7 +101,7 @@ flowchart TD
 
 ## 탭과 복귀
 
-아래 탭은 HOME · LINK · PULSE · POST · TEAM · STORE 여섯 개다. 수첩은 탭이 아니고 상단·HOME·전체 메뉴·LINK 프로필에서 연다.
+아래 탭은 HOME · LINK · PULSE · POST · TEAM · STORE 여섯 개다. 수첩은 탭이 아니고 상단·HOME·전체 메뉴·LINK 프로필·TEAM 멤버 크게에서 연다.
 
 | 출발점 | 할 일 | 취소·완료 때 확인할 것 |
 |---|---|---|
@@ -109,8 +109,8 @@ flowchart TD
 | LINK | 친구 · 대화(기본 탭) · 사진첩. 통화는 걸려 오는 창 | 미해금 알림과 실제 진입 가능 여부 대조. 통화 뒤 HOME 할 일 중복 확인 |
 | PULSE | PULSE · BUZZ · SCOOP, 관심 팬, 사진첩, 글쓰기, 검수 | 검수 뒤 게시물이 하나만 생기고 원래 위치로 복귀하는지 검사 |
 | POST | 메일 상세, 제안 답변, 섭외 일정 조정·불참, 검수 | 같은 요청을 PULSE에서 먼저 처리하면 중복 확정을 막는지 확인 |
-| TEAM | 그룹, 멤버, 매니저, 회사, 설정(톱니), 주간표 단추 | 설정 닫기와 기기 데이터 초기화 분리. 재화 시트는 resourceFrom으로 복귀 |
-| STORE | 출석 달력, 패스, 대화권, 코스튬 | 출석 수령 뒤 잔액 갱신. 보는 동안 시계가 멈춤. 닫으면 storeOrigin으로 복귀 |
+| TEAM | 멤버(크게 → 수첩), 관계, 지나온 길(컬렉션 → 공연 준비), 나와 회사(주간표 · 회사 통장), 설정(톱니) | 설정 닫기와 기기 데이터 초기화 분리. 재화 시트는 resourceFrom으로 복귀 |
+| STORE | 코스튬 상점(무료판에만) | 보는 동안 시계가 멈춤. 닫으면 storeOrigin으로 복귀 |
 | 공통 수첩 | 업무, 단서, 관련 기록, 이야기 | noteOrigin으로 복귀. 기록을 읽기만 해도 승인이 되는지 검사 |
 
 ## 검수 분기
@@ -152,7 +152,6 @@ flowchart LR
 | P1 | 주말 | 토·일 카드와 확정 약속을 한 번에 확인 | 확정 약속은 덮어쓰지 못하게 보호 |
 | P2 | 정산 | 변동 수치에서 원인 일정으로 연결 | 수치 하나를 눌러 원인과 대상 멤버 확인 |
 | P2 | TEAM | 멤버 상세에서 다음 편성으로 연결 | 돌아오면 동일 멤버가 선택됨 |
-| P2 | STORE | 출석 완료를 공통 잔액과 연결 | 중복 지급 없이 기기 재접속 후 동일 잔액 |
 | 개발 전용 | DEV | 이동, 검색, 실행 종류 구분 | 끌기 후 도구가 열리지 않고 닫았다 열면 검색 초기화 |
 
 후속 검증은 가로폰 568×320과 844×390, 회전 전후, 데스크톱을 나누고 새 게임·이어하기·보류 복원 세 저장 상태에서 수행한다.
@@ -221,9 +220,9 @@ flowchart LR
 
 <a id="view-weekly-grid"></a>
 
-**칸별 편집** · `weekly-grid` · 주간표 → 칸별 편집
+**예상 성적표 · 첫날 주간표** · `weekly-grid` · 주간표 → ☰ → 예상 성적표
 
-[![칸별 편집 · weekly-grid](screens/weekly-grid.webp)](screens/weekly-grid.webp)
+[![예상 성적표 · 첫날 주간표 · weekly-grid](screens/weekly-grid.webp)](screens/weekly-grid.webp)
 
 <a id="view-weekend"></a>
 
@@ -425,19 +424,7 @@ flowchart LR
 
 **STORE** · `store` · 하단 STORE
 
-[대표 화면 보기](#view-store-shop)
-
-<a id="view-store-shop"></a>
-
-**상품 목록** · `store-shop` · STORE → 매니저 패스
-
-[![상품 목록 · store-shop](screens/store-shop.webp)](screens/store-shop.webp)
-
-<a id="view-store-attend"></a>
-
-**출석 달력** · `store-attend` · STORE → 출석 달력
-
-[![출석 달력 · store-attend](screens/store-attend.webp)](screens/store-attend.webp)
+[대표 화면 보기](#view-store-costume)
 
 <a id="view-store-gacha"></a>
 
@@ -447,14 +434,6 @@ flowchart LR
 
 관리자 분류에만 등록. 현재 STORE에 뽑기 진입 버튼이 없다.
 
-<a id="view-store-pass"></a>
-
-**매니저 패스** · `store-pass` · 실버 매니저 패스 선택
-
-[![매니저 패스 · store-pass](screens/store-pass.webp)](screens/store-pass.webp)
-
-매니저 패스 확인창을 닫으면 상품 목록으로 돌아간다.
-
 <a id="view-store-costume"></a>
 
 **코스튬** · `store-costume` · STORE → 코스튬 상점
@@ -462,20 +441,6 @@ flowchart LR
 [![코스튬 · store-costume](screens/store-costume.webp)](screens/store-costume.webp)
 
 코스튬 상점 진입 시 costume으로 기록한다.
-
-<a id="view-store-tickets"></a>
-
-**대화권** · `store-tickets` · LINK → 대화권 잔액
-
-[![대화권 · store-tickets](screens/store-tickets.webp)](screens/store-tickets.webp)
-
-<a id="view-store-topup"></a>
-
-**충전** · `store-topup` · STORE → LINK 대화권 → 40장 팩
-
-[![충전 · store-topup](screens/store-topup.webp)](screens/store-topup.webp)
-
-대화권 팩 구매 확인창이다. 닫으면 대화권 목록으로 돌아간다.
 
 <a id="view-notebook"></a>
 

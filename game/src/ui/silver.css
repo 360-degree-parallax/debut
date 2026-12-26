@@ -139,7 +139,7 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 .ti-member .dotface { width: 96px; height: auto; min-height: 96px; align-self: stretch; border-radius: 0; object-fit: cover; }
 .ti-member .ti-body { padding: 6px 0; justify-content: center; }
 /* 프로필 카드(첫날 팀 소개에서 열 때도): 누르는 칸 44 */
-.pf-x, .pf-acts button, .pf-gift button { min-height: 44px; }
+.pf-x, .pf-acts button { min-height: 44px; }
 /* 채팅: 방 목록 48 · 전화 192(키 큰 폰) 아니면 96 */
 .chat-room { padding: 0 8px 0 0; align-items: stretch; min-height: 64px; }
 .chat-meta { justify-content: center; padding: 6px 0; }
@@ -183,6 +183,10 @@ button.on, .nb-seg button.on { border-color: var(--t-text); }
 /* 작은 칸(48 이하 · 얼굴 줄 좁은 폭)은 얼굴만 더 크게, 큰 상세(192)는 어깨까지 */
 /* 전신(일정 칸 · 진행 중): 상반신 쪽으로(발은 잘려도 됨) */
 .roster-pixel-body, .run-sprite { --face-zoom: 1.5; --face-y: .1; }
+/* DEC-266 새 그림의 작은 얼굴 파일은 이미 얼굴에 맞춰 잘려 있어 더 키우지 않음 */
+img.dotface.portrait[src*="roster/pixel/member/"], img.roster-pixel[src*="roster/pixel/member/"] { object-view-box: none; image-rendering: auto; }
+/* 연습생 20명 새 초상(DEC-300)도 얼굴에 맞춰 잘려 있음. 네 멤버의 옛 초상만 위 확대를 씀 */
+img:is(.dotface.portrait, .roster-pixel)[src*="roster/pixel/portrait/T"]:not([src*="/T01."], [src*="/T02."], [src*="/T03."], [src*="/T20."]) { object-view-box: none; image-rendering: auto; }
 
 /* 상태 줄: 폰 폭에서도 한 줄(360까지). 안 들어가면 글자 · 간격만 줄임 */
 @media (max-width: 480px) {

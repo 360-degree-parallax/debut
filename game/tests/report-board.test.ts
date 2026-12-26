@@ -1,7 +1,9 @@
 // DEC-217 「대표에게 보고」: 건넨 사진이 제목 · 도장 규칙 그대로 · 중간 저장 · 정산 답 · 승진 · 사진 고르기.
 import { expect, it } from 'vitest';
 import ui from '../data/report-ui.json';
+import { CEO_HALF } from '../src/ui/ceo-art';
 import { handOrder, shortLine, topicArt } from '../src/core/report-board';
+import { depositStories, reviewScenes, settleStories, teamKeys } from '../src/core/review';
 import { reportView, submitReport, TOPIC_KINDS } from '../src/core/month-report';
 import { buildMonthReport, chooseSettle, closeNotebook, openReport, pendingSheets } from '../src/core/notebook';
 import { monthEndReview, promote, raiseSalary } from '../src/core/manager-career';
@@ -76,8 +78,9 @@ it('사진: 모든 꼭지 · 결과에 그림 파일이 있고, 나쁨에는 웃
   const art = ui.art as Record<string, Record<string, string[]>>;
   for (const k of TOPIC_KINDS) for (const tone of ['good', 'flat', 'bad'] as const) expect(fs.existsSync('public/' + art[k]![tone]![0])).toBe(true);
   for (const k of TOPIC_KINDS.filter((x) => x !== 'money')) expect(art[k]!.bad![0]).not.toMatch(/great|pair-|bday|paid-|activity-cards/);
-  for (const src of Object.values(ui.ceo)) expect(fs.existsSync('public/' + src)).toBe(true);
-  expect(new Set([ui.ceo.ok, ui.ceo.hold, ui.ceo.no]).size).toBe(3);
+  // 대표는 새 반신 하나(DEC-304). 옛 표정 그림 표가 되살아나지 않게
+  expect(fs.existsSync('public/' + CEO_HALF)).toBe(true);
+  expect(ui).not.toHaveProperty('ceo');
   // 이달에 실제로 한 연습이 있으면 그 활동 그림 먼저, 나쁨이면 안 씀
   s.processed.push(`d${rep.day - 1}:train_solo.dance:T01`);
   expect(topicArt(s, rep, 'practice', 'good', () => true).src).toBe('activity-cards/T02.webp');
@@ -88,4 +91,17 @@ it('작은 사진의 한 줄은 있는 글의 한 문장', () => {
   expect(shortLine('이달 수입이 지출을 넘겼다. 통장에 여유가 생겼다.', 'good')).toBe('통장에 여유가 생겼다.');
   expect(shortLine('멤버들이 지쳐 보였다. 대화가 줄었다.', 'bad')).toBe('멤버들이 지쳐 보였다.');
   expect(JSON.stringify(monthData)).toContain('통장에 여유가 생겼다.');
+});
+
+it('정산 후 이야기는 한 장씩: 회사 일 → 첫 입금 → 함께 받은 이야기, 하나도 빠지지 않음', () => {
+  const s = game(true), rep = openReport(s)!;
+  const ids = rep.sheets!.map((r) => r.member);
+  for (const r of rep.sheets!) { r.done = true; r.paid = 100000; s.processed.push(`m${rep.month}:settle:${r.member}:black`); }
+  s.processed.push(`review:first:${rep.month}`, `review:last:${rep.month}`, `review:longWait:${rep.month}:${ids[0]}`);
+  const list = settleStories(s, rep);
+  expect(list.filter((x) => x.kind === 'member').map((x) => x.key)).toEqual(ids);
+  const company = reviewScenes(s, rep.month).filter((x) => x.key !== 'paid' && !teamKeys.has(x.key));
+  expect(list.filter((x) => x.kind === 'company').map((x) => x.lines)).toEqual(company.map((x) => x.lines));
+  expect(list.filter((x) => x.kind === 'team').map((x) => x.lines)).toEqual(depositStories(s, rep).map((x) => x.lines));
+  expect(list.map((x) => x.kind)).toEqual([...list.map((x) => x.kind)].sort((a, b) => ['company', 'member', 'team'].indexOf(a) - ['company', 'member', 'team'].indexOf(b)));
 });

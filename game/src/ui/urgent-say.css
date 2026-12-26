@@ -1,0 +1,25 @@
+/* DEC-274 급한 일 말풍선 · 보라 「답하기」. 단추 선은 px-btn.css 변수. */
+.wrap.app .usay{display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:min(430px,100%);margin:0;padding:3px 6px 3px 4px;border:2px solid #8f7bb8;border-radius:4px;background:#160e2ef2;box-shadow:none;color:#fff;font:var(--px-w-text) 15px/1.25 var(--px-ui-font);letter-spacing:var(--px-track);text-align:left}
+.wrap.app .usay .px-face{--px-face:34px;flex:none}
+.wrap.app .usay span{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;white-space:normal}
+.wrap.app .usay b{flex:none;padding:6px 14px;background:var(--px-btn-main);font-weight:var(--px-w-strong)}
+
+/* 아침 · 밤 HOME: 앞에 선 사람 옆의 말풍선 + 답하기(한 줄) */
+.wrap.app .sun .sun-ask{position:absolute;z-index:12;left:32%;bottom:62%;display:flex;align-items:flex-end;gap:8px;max-width:52%}
+.wrap.app .sun .sun-ask .sun-bubble.ask{position:static;min-width:0;max-width:260px;border:2px solid #8f7bb8;border-radius:4px;background:#160e2ef2;box-shadow:none}
+/* 낮은 가로(720): 두 줄 말풍선이 오전 시각(08:00)에 닿지 않게 위로만 */
+@media (orientation:landscape) and (min-height:341px) and (max-height:420px){.wrap.app .sun .sun-ask{bottom:66%}}
+.wrap.app .sun .sun-bubble.ask>span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;word-break:keep-all}
+.wrap.app .sun .sun-ask button.sun-answer[data-chip=talk]{flex:none;min-width:76px;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main),linear-gradient(#160e2ecc,#160e2ecc);color:#fff;font:var(--px-w-strong) max(15px,calc(18 * var(--u)))/1 var(--px-ui-font);letter-spacing:var(--px-track)}
+.wrap.app .sun .sun-answer:focus-visible{outline:2px solid var(--px-pick-edge);outline-offset:2px}
+.wrap.app .sun .sun-half{color:#ffc4e4;white-space:nowrap}
+.sun-half-piece{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;fill:none}
+.sun-half-piece .fill{stroke:#ffb6dc;stroke-width:3px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.wrap.app .sun .sun-bust.ceo{filter:none}
+.wrap.app .sun .sun-bust.ceo img{object-fit:fill}
+@media (orientation:landscape) and (max-height:340px){
+  .wrap.app .sun .sun-ask{left:31%;gap:4px}
+  .wrap.app .sun .sun-ask .sun-bubble.ask{max-width:136px;padding:8px 10px;font-size:14px}
+  .wrap.app .sun .sun-ask button.sun-answer[data-chip=talk]{min-width:60px;padding:0 8px;font-size:14px}
+  .wrap.app .sun.sun-home:has(.sun-answer) .sun-line{top:86px;max-width:146px}
+}

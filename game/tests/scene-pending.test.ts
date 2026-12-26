@@ -58,8 +58,8 @@ describe('하루를 마칠까요?', () => {
     ensureFeed(s,R).tasks=[{uid:'draft:d12:T03',member:'T03',item:data.drafts.findIndex(d=>d.topic==='word:2'),day:12,kind:'draft',status:'open',chosen:null}];
     s.chat={threads:[{id:'x',room:'T01',status:'wait',at:0,lines:[],read:false}]} as never;
     const items=endDayItems(s,true);
-    expect(items.map(i=>[i.kind,i.action,!!i.must])).toEqual([['link','답장',false],['review','검수',true]]);
-    expect(items[1]!.note).toBe('검수해야 하루를 마칠 수 있어요');
+    expect(items.map(i=>[i.kind,i.action,!!i.must])).toEqual([['review','검수',true],['link','답장',false]]); // 꼭 해야 하는 것이 맨 위
+    expect(items[0]!.note).toBe('검수해야 하루를 마칠 수 있어요');
     expect(endDayItems(s,false)[1]!.note).toBe('그대로 두면 원문으로 공개돼요');
     expect(endDayItems(s,false)[1]!.must).toBe(false);
   });

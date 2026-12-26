@@ -1,46 +1,36 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { FirstChart } from '../core/activity';
 import { prefersReduced } from './fx-core';
 import { firstShowRenderer } from './first-show-render';
+import { playCrowd } from './crowd';
 import { playJingle } from './jingle';
 import type { JingleName } from './jingle-map';
 import { takeArt } from './new-art';
+import { sceneArt } from './scene-art';
 
-const story = (id: string) => 'art/story/' + id + '.webp';
-const photos = {
-  debut: [
-    ...['home', 'w1-01', 'w1-10', 'w1-16', 'w1-09', 'w1-11', 'debut'].map(story),
-    ...['T01', 'T02', 'T03', 'T20'].map(takeArt),
-  ],
-  win: [story('monthly-great'), story('debut')],
-};
-const cues: Record<'debut' | 'win', [number, JingleName][]> = {
-  debut: [
-    [0, 'memory'],
-    [7.32, 'debut-fanfare'],
-  ],
-  win: [
-    [0, 'news'],
-    [3.12, 'suspense'],
-    [7.8, 'first-place'],
-  ],
-};
+const story = (id: string) => sceneArt('art/story/' + id + '.webp');
+const photos = [
+  ...['home', 'w1-01', 'w1-10', 'w1-16', 'w1-09', 'w1-11', 'debut'].map(story),
+  ...['T01', 'T02', 'T03', 'T20'].map(takeArt),
+];
+const cues: [number, JingleName][] = [
+  [0, 'memory'],
+  [7.32, 'debut-fanfare'],
+];
+const duration = 12;
 
 interface Props {
-  kind: 'debut' | 'win';
   title: string;
-  chart?: FirstChart;
   onEnd: () => void;
 }
 
-export function FirstShow({ kind, title, chart, onEnd }: Props) {
+/** 데뷔 확정 연출. 음악방송 첫 1위는 StageDay의 「네 얼굴」이 맡음(DEC-333). */
+export function FirstShow({ title, onEnd }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const finish = useRef(onEnd);
   finish.current = onEnd;
-  const [final, setFinal] = useState(() => prefersReduced() || (kind === 'win' && !chart));
-  const [award, setAward] = useState(false);
-  const label = (chart?.name ?? title) + (kind === 'win' ? ' 첫 1위' : ' 데뷔 확정');
+  const [final, setFinal] = useState(prefersReduced);
+  const label = title + ' 데뷔 확정';
   const advance = () => (final ? finish.current() : setFinal(true));
   useEffect(() => {
     const el = dialog.current!;
@@ -54,25 +44,21 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
       return;
     }
     const audio = new AbortController();
-    let trophyVisible = false;
-    const duration = kind === 'win' ? 13 : 12;
     let frame = 0,
       timer = 0,
       index = 0;
-    const images = photos[kind].map((file) => {
+    const images = photos.map((file) => {
       const img = new Image();
       img.src = import.meta.env.BASE_URL + file;
       return img;
     });
-    const draw = firstShowRenderer(ctx, images, kind, chart?.name ?? title, chart);
+    const draw = firstShowRenderer(ctx, images, title);
     const fonts = document.fonts;
     const ready = Promise.allSettled([
       ...images.map((img) => img.decode()),
       fonts.load(
         '700 36px "Noto Sans KR Variable"',
-        label +
-          ' 첫 주 연습실 표승재 진태건 남도하 안준희 이번 후보 점수 집계 음원 앨범 방송 투표 총점 경쟁 팀 선두 최종 점 차 채널 오로라' +
-          (chart?.rivals.map((r) => r.name).join('') ?? ''),
+        label + ' 첫 주 연습실 표승재 진태건 남도하 안준희',
       ),
       fonts.load('500 20px "DM Mono"'),
       fonts.load('700 30px "Space Grotesk Variable"'),
@@ -88,10 +74,6 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
       const tick = (now: number) => {
         const t = final ? duration : Math.min(duration, (now - start) / 1000);
         try {
-          if (!trophyVisible && kind === 'win' && t >= 7.8) {
-            trophyVisible = true;
-            setAward(true);
-          }
           draw(t);
         } catch {
           close();
@@ -105,9 +87,10 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
           close();
           return;
         }
-        const cue = cues[kind][index];
+        const cue = cues[index];
         if (cue && t >= cue[0]) {
           playJingle(cue[1], audio.signal);
+          if (cue[1] === 'debut-fanfare') playCrowd('mid', audio.signal);
           index++;
         }
         frame = requestAnimationFrame(tick);
@@ -124,7 +107,7 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [kind, title, chart, final]);
+  }, [title, final]);
 
   return (
     <dialog
@@ -149,9 +132,8 @@ export function FirstShow({ kind, title, chart, onEnd }: Props) {
         type="button"
         style={{
           position: 'absolute',
-          right: award ? '40%' : 'max(10px,env(safe-area-inset-right))',
-          bottom: award ? 'auto' : 'env(safe-area-inset-bottom,0px)',
-          top: award ? 'max(4px,env(safe-area-inset-top))' : 'auto',
+          right: 'max(10px,env(safe-area-inset-right))',
+          bottom: 'env(safe-area-inset-bottom,0px)',
           minHeight: 44,
           padding: '0 8px',
           border: 'none',

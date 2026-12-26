@@ -52,11 +52,9 @@ const routes = [
   ['.call-modal', 'call', null],
   ['.st-settings', 'settings', null],
   ['[data-monthly], .eval-cinema, .evs', 'evaluation', 'result'],
+  ['.wk-vn', 'weekend', 'activity'],
   ['.vn, .sl-stage', 'visual-novel', null],
   ['.wb-overview, .wb-pick, .wb-focus-edit, .wg', 'weekly-planner', null],
-  ['.we-room', 'weekend', 'room'],
-  ['.wkr-scene', 'weekend', 'activity'],
-  ['.wkr', 'weekend', 'room'],
 ] as const;
 const shellPages: Record<string, string> = {
   'tab-today': 'home', 'tab-chat': 'link', 'tab-pulse': 'pulse', 'tab-mail': 'post',
@@ -81,14 +79,8 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
   const shellPage = shell ? shellPages[shell]! : null;
   // Only the active dialog can override the underlying tab.
   if (native?.matches('.wr-weekend')) return { page: 'weekend', scene: 'evidence' };
-  const product = native?.dataset.storeConfirm;
-  if (shellPage === 'store' && (product === 'pass' || product === 'topup')) {
-    return { page: 'store', scene: product };
-  }
+  if (native?.matches('.dk-wear')) return shellPage === 'team' ? { page: 'team', scene: null } : { page: 'store', scene: 'costume' }; // DEC-234 의상(전체 화면)
   if (native?.matches('.wr-sheet')) {
-    if (app && newestVisible(app, '.we-room') && !newestVisible(app, '.wr[data-review]')) {
-      return { page: 'weekend', scene: 'evidence' };
-    }
     const from = shellPage === 'home' || shellPage === 'post' ? shellPage : 'pulse';
     return { page: from, scene: containing('.wr-token') ? 'compare' : 'review' };
   }
@@ -105,7 +97,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     const el = containing(selector);
     if (!el) continue;
     if (page === 'weekly-planner') {
-      return { page, scene: containing('.wb-pick, .wb-focus-edit, .wk-activity-editor, .wk-repeat-screen, .ac-check')
+      return { page, scene: containing('.wb-pick, .wb-focus-edit, .wk-activity-editor')
         ? 'activity' : containing('.wg') ? 'grid' : 'blocks' };
     }
     if (page === 'evaluation') {
@@ -124,14 +116,7 @@ export function reportPage(root: ParentNode = document): Pick<ReportContext, 'pa
     return { page, scene: mode === 'buzz' || mode === 'scoop' ? mode : 'feed' };
   }
   if (page === 'post') return { page, scene: containing('.reading-full, .post[data-post="screen"]') ? 'detail' : 'inbox' };
-  if (page === 'store') {
-    const shelf = containing('[data-store-shelf]')?.dataset.storeShelf;
-    if (shelf === 'look') return { page, scene: 'costume' };
-    if (shelf === 'packs') return { page, scene: 'tickets' };
-    if (shelf === 'pass') return { page, scene: 'shop' };
-    const sub = containing('[data-store-page]')?.dataset.storePage;
-    return { page, scene: sub && ['shop', 'attend', 'gacha', 'pass', 'costume', 'tickets', 'topup'].includes(sub) ? sub : null };
-  }
+  if (page === 'store') return { page, scene: 'costume' };
   return { page, scene: null };
 }
 

@@ -13,13 +13,11 @@ LINK 첫 화면(친구 · 대화 · 새 연락 탭)과 프로필 카드는 코�
 
 | id | 장면 | 쓰이는 때(멤버 상태) |
 |---|---|---|
-| `plain-mirror` | 연습실 거울 | 평소 |
 | `plain-sky` | 하늘 | 평소 |
 | `plain-sneakers` | 운동화 | 평소 |
 | `plain-mic` | 마이크 | 평소 |
 | `plain-window` | 숙소 창문 | 평소 |
 | `tired-pillow` | 베개 | 지침 |
-| `tired-dark-room` | 불 꺼진 방 | 지침 |
 | `tired-blanket` | 이불 | 지침 |
 | `down-cloudy` | 흐린 하늘 | 가라앉음 |
 | `down-chair` | 빈 의자 | 가라앉음 |

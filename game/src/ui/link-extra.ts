@@ -1,6 +1,8 @@
 import chat from '../../data/chat.json';
 
 const habits = new Map(Object.entries(chat.profiles.habitText.photoMeta).map(([id, slot]) => [id, slot.text]));
+// 취미 사진이 없는 멤버도 팬 반응 캡처는 보낸다(DEC-358)
+const senders = ['T01','T02','T03','T20'];
 const titles = new Map([
   ['lf_capture','팬 반응 캡처'],
   ['alumni:retire:0','노을 진 동네 사진'],
@@ -17,12 +19,12 @@ export function extraPhoto(tpl:string|undefined, from:string, meta?:string) {
     if (!from.startsWith('alumni:')) return;
     return { id:key, src:image(key), alt };
   }
-  if (!habits.has(from)) return;
+  if (!senders.includes(from)) return;
   return { id:key==='lf_capture' ? key+':'+from : key, src:image(key), alt };
 }
 
 export const extraPhotos = [
   ...Array.from(habits, ([who,title]) => ({id:'habit:'+who, who, image:image('habit:'+who), title})),
-  ...Array.from(titles, ([key,title]) => (key==='lf_capture' ? [...habits.keys()] : ['퇴소 후 근황'])
+  ...Array.from(titles, ([key,title]) => (key==='lf_capture' ? senders : ['퇴소 후 근황'])
     .map(who => ({id:key==='lf_capture' ? key+':'+who : key, who, image:image(key), title}))).flat(),
 ];

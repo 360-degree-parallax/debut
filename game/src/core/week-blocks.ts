@@ -11,14 +11,18 @@ import {taskDef,approachOf,approachOpen,approachLock} from './tasks';
 import {blockOfferTask,programsFor} from './hand';
 import {debutedNow} from './life';
 import {tierAtLeast} from './recognition-state';
+import {TRIP} from './weekly-missions';
 import {project} from './plan-tools';
-import {arrange,board} from './week-ac';
+import {arrange,board,scheduleName} from './week-ac';
 import {WORK_TASK,workCardLock,workCardShown,workJob} from './member-work';
 import MW_TEXT from '../../data/member-work.json';
-import {bundle,dayJobs} from './week-grid';
+import {bundle,dayJobs,replaceJob,timetable} from './week-grid';
+import {editCost} from './week-plan';
 import {issue,jobCost,participants,proposals,rest,routine,type Job,type StudioState} from './studio';
 import {preDebutKey} from './effects';
-import {DUO_PRACTICE_TEXT,duoActOf,duoJob,duoLock,recommendDuo,videoJob,videoPairs,type DuoPlan} from './duo-practice';
+import {CARE,careId,fitMinutes,isCare,type CareId} from './care';
+import DUO_PRACTICE_TEXT from '../../data/duo-practice.json'; // 서로 부르는 파일이 많아, 글은 파일에서 바로 읽음(불러오는 순서와 무관하게)
+import {duoActOf,duoJob,duoLock,recommendDuo,videoJob,videoPairs,type DuoPlan} from './duo-practice';
 
 export type Focus='vocal'|'dance'|'rap'|'charm';
 export const FOCI:Focus[]=['vocal','dance','rap','charm'];
@@ -64,7 +68,7 @@ export function savePracticeFocus(s:GameState,R:Rules,next:Record<string,Focus>)
 
 // ── 활동 목록 ────────────────────────────────────────────
 export const BLOCK_CATS=['개인 연습','단체 훈련','콘텐츠','외부 활동','휴식'] as const;
-type Ctx={s:GameState;R:Rules;day:number;half:'am'|'pm';focus:Record<string,Focus>;nth:number;duo?:DuoPlan};
+type Ctx={s:GameState;R:Rules;day:number;half:'am'|'pm';focus:Record<string,Focus>;nth:number;duo?:DuoPlan;/** 챙길 멤버 · 레슨 받을 멤버 */who?:string[]};
 export interface BlockAct{
   id:string;cat:number;name:string;art:string;
   /** 이 칸에 들어갈 일. null이면 이 활동은 지금 고를 수 없음(lock이 이유) */
@@ -74,6 +78,8 @@ export interface BlockAct{
   show?:(s:GameState,R:Rules)=>boolean;
   /** 하루(블록) 전체가 비어 있어야 고를 수 있음(고정 칸이 있으면 잠김) */
   whole?:string;
+  /** 한 사람(둘) 곁에 있는 일(DEC-340): 하루에 한 칸, 고르는 사람 수 */
+  care?:1|2;
 }
 /** 방송국 동행 그림은 가는 멤버에 맞춘다(그림 속 인물). 도하는 라디오 장면(태건과 함께). */
 const ESCORT_ART:Record<string,string>={T01:'C13',T02:'A10',T03:'A13',T20:'A11'};
@@ -85,11 +91,27 @@ export function actArt(act:BlockAct,s:GameState,R:Rules,jobs:Job[]=[]):string{
   return code?'activity-cards/'+code+'.webp':act.art;
 }
 /** 함께 하는 일 한 줄(숏폼 표시 유지) */
-const side=({task,approach,members,shortform,duoSync}:Job)=>({task,approach,members,...(shortform?{shortform}:{}),...(duoSync?{duoSync}:{})});
+const side=({task,approach,members,shortform,duoSync,share}:Job)=>({task,approach,members,...(shortform?{shortform}:{}),...(duoSync?{duoSync}:{}),...(share?{share}:{})});
 const each=(s:GameState,f:(id:string)=>Job):Job|null=>{
   const [main,...rest]=s.members.map(m=>f(m.id));
   return main?{...main,...(rest.length?{alongside:rest.map(side)}:{})}:null;
 };
+const soloOf=(focus:Record<string,Focus>)=>(id:string):Job=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]});
+/** 처음 골라 둘 멤버: 체력이 낮은 순 */
+export const careWho=(s:GameState,n:number)=>[...s.members].sort((a,b)=>a.state.stamina-b.state.stamina).slice(0,n).map(m=>m.id);
+/** 중재할 두 사람은 들어온 카드가 정한다. 급한 일은 일정에 넣지 않으므로 빠짐(DEC-235) */
+const mediateCard=(s:GameState,R:Rules)=>proposals(s,R).find(o=>o.job.task===CARE.mediate.task)?.job;
+/** 챙기기 한 칸: 매니저와 그 멤버 + 나머지는 저장된 종목으로 각자 연습(DEC-340) */
+const careAct=(id:CareId)=>({s,R,focus,who}:Ctx):Job|null=>{
+  const c=CARE[id],card=id==='mediate'?mediateCard(s,R):undefined;
+  if(id==='mediate'&&!card)return null;
+  const members=card?.members??(who?.length===c.n&&who.every(x=>s.members.some(m=>m.id===x))?who:careWho(s,c.n));
+  const rest=s.members.filter(m=>!members.includes(m.id)).map(m=>soloOf(focus)(m.id));
+  return fitMinutes({task:c.task,approach:c.approach,...card,members,...(rest.length?{alongside:rest}:{})});
+};
+/** 이번 주에 열리는 챙기기인가(DEC-178: 열리는 시기에만 보임) */
+const careShow=(id:CareId)=>(s:GameState,R:Rules)=>id==='mediate'?!!mediateCard(s,R)
+  :[0,1,2,3,4].some(d=>d>=s.day%7&&programsFor(project(s,d,R),R).some(p=>p.task===CARE[id].task));
 const all=(task:string,approach:string):Job=>({task,approach,members:[]});
 const four=(s:GameState,task:string,approach:string):Job=>({task,approach,members:s.members.map(m=>m.id)});
 const needLock=(task:string,approach:string)=>(s:GameState,R:Rules)=>{
@@ -109,15 +131,17 @@ const offerLock=(id:string)=>(s:GameState,R:Rules,day:number)=>{
   return proposals(s,R).some(o=>o.job.task===task&&s.day+o.days>=abs)?'':R.weekBlocks.text.offer;
 };
 /** 시안 순서(왼쪽부터). 기존 판정에 없는 효과는 문구로 약속하지 않는다 — 연결할 일이 없는 카드는 이유와 함께 잠근다. */
+/** 넷이 하루(오전 · 오후) 여행 가는 돈. 업무 정의의 성공 결과에 들어 있어 따로 받지 않고, 낼 수 있는지만 본다(DEC-338 단체 휴가) */
+export const tripCost=()=>-2*((taskDef(TRIP)?.success['co.balance'] as number|undefined)??0);
 export const ACTS:BlockAct[]=[
   {id:'practice',cat:0,name:'연습',art:'activity-cards/T01.webp',
-    build:({s,focus})=>each(s,id=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]}))},
+    build:({s,focus})=>each(s,soloOf(focus))},
   {id:'lesson',cat:0,name:'집중 레슨',art:'activity-cards/T02.webp',lock:programLock('lesson_ext'),
     // 레슨은 팀 전체 주 perWeek번까지(rules support.lesson). 블록의 날마다 오전에 한 명씩, 나머지는 같은 종목 연습.
-    build:({s,focus,half,nth})=>{
+    build:({s,focus,half,nth,who:picked})=>{
       const order=[...s.members].sort((a,b)=>a.skills[FOCUS_SKILL[focus[a.id]!]]-b.skills[FOCUS_SKILL[focus[b.id]!]]||a.id.localeCompare(b.id));
-      const who=half==='am'?order[nth%order.length]?.id:undefined;
-      const solo=(id:string):Job=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]});
+      const who=half==='am'?s.members.find(m=>m.id===picked?.[0])?.id??order[nth%order.length]?.id:undefined;
+      const solo=soloOf(focus);
       if(!who)return each(s,solo);
       const rest=s.members.filter(m=>m.id!==who).map(m=>solo(m.id));
       return {task:'lesson_ext',approach:lessonApproach(focus[who]!),members:[who],...(rest.length?{alongside:rest}:{})};
@@ -150,16 +174,24 @@ export const ACTS:BlockAct[]=[
   {id:'adshoot',cat:3,name:'광고 촬영',art:'activity-cards/C10.webp',show:(s,R)=>debutedNow(s)&&tierAtLeast(s,R,'mid'),lock:offerLock('adshoot'),build:()=>null},
   {id:'open',cat:3,name:'공개 연습',art:'activity-cards/C11.webp',show:fromDay('open'),
     lock:(s,R)=>s.day>=R.weekBlocks.fromDay.open?'':R.weekBlocks.text.closed,build:({s})=>four(s,'train_open','open')},
+  // DEC-340 챙기기 위 줄 「한 사람 곁에」
+  {id:'talk',cat:4,care:1,name:'면담',art:'activity-cards/H01.webp',show:careShow('talk'),lock:programLock('care_talk'),build:careAct('talk')},
+  {id:'clinic',cat:4,care:1,name:'병원 동행',art:'activity-cards/H06.webp',show:careShow('clinic'),lock:programLock('care_clinic'),build:careAct('clinic')},
+  {id:'meal',cat:4,care:2,name:'식사 자리',art:'activity-cards/H02.webp',show:careShow('meal'),lock:programLock('rel_meal'),build:careAct('meal')},
+  {id:'leave',cat:4,care:1,name:'짧은 휴가',art:'activity-cards/H08.webp',show:careShow('leave'),lock:programLock('care_leave'),build:careAct('leave')},
+  {id:'mediate',cat:4,care:2,name:'갈등 중재',art:'activity-cards/H07.webp',show:careShow('mediate'),build:careAct('mediate')},
   {id:'dorm',cat:4,name:'숙소 휴식',art:'activity-cards/H04.webp',build:()=>rest()},
   {id:'free',cat:4,name:'자유 시간',art:'activity-cards/H05.webp',build:({s})=>each(s,id=>({task:'sched_rest',approach:'half',members:[id]}))},
   {id:'dinner',cat:4,name:'단체 회식',art:'activity-cards/H03.webp',lock:programLock('care_dinner'),build:()=>all('care_dinner','team')},
-  {id:'trip',cat:4,name:'근교 여행',art:'activity-cards/H02.webp',build:()=>all('rest_out','out')},
+  {id:'trip',cat:4,name:'근교 여행',art:'activity-cards/H10.webp',lock:(s,R)=>s.company.balance-tripCost()<R.support.minBalance?R.weekBlocks.text.money:'',build:()=>all(TRIP,'out')},
 ];
 export const actOf=(id:string)=>ACTS.find(a=>a.id===id);
 
 /** 칸의 일에서 어떤 블록 활동인지 거꾸로 찾는다(화면 표시용). 못 찾으면 ''. */
 export function actFor(s:GameState,R:Rules,j?:Job):string{
-  if(!j)return '';
+  if(!j||j.company)return '';
+  const care=careId(j.task);
+  if(care)return care;
   if(j.card){
     const id=Object.entries(R.weekBlocks.offers.acts).find(([,t])=>t===j.task)?.[0];
     return id??'';
@@ -226,18 +258,78 @@ export function blockView(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts
   const open=cells.filter(c=>!c.past);
   const empty=open.filter(c=>!c.job&&!c.fixed).length;
   const acts=[...new Set(open.map(c=>actFor(s,R,c.job)))];
+  // 휴가는 그 멤버의 하루 전체라 한 가지 일로 보인다. 목록에 없는 일(보고서 등)도 다른 일로 셈.
+  const leave=open.find(c=>c.job?.task===CARE.leave.task);
+  if(leave)return {index:b,label:parts[b]!.label,act:'leave',job:leave.job,fixed:open.every(c=>c.fixed),past:false,mixed:false,empty};
+  const kinds=new Set(open.flatMap(c=>c.job?[actFor(s,R,c.job)||'task:'+c.job.task]:[]));
   // DEC-178: 제안 한 칸 + 나머지 각자 연습 블록은 그 제안 활동 하나로 보인다.
   const offer=open.find(c=>c.job?.card&&blockOfferTask(R,c.job.task));
   if(offer)return {index:b,label:parts[b]!.label,act:actFor(s,R,offer.job),job:offer.job,fixed:false,past:false,mixed:false,empty};
   const first=open.find(c=>c.job)??cells.find(c=>c.job);
   return {index:b,label:parts[b]!.label,act:acts.length===1?acts[0]!:acts.find(Boolean)??'',job:first?.job,
-    fixed:open.length>0&&open.every(c=>c.fixed),past:!open.length,mixed:acts.filter(Boolean).length>1,empty};
+    fixed:open.length>0&&open.every(c=>c.fixed),past:!open.length,mixed:kinds.size>1,empty};
+}
+/** 오전 · 오후 한 칸씩(나뉜 날의 요일 카드 · 고르기 화면의 「오전 · 오후」 단추) */
+export function halfViews(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS){
+  return (['am','pm'] as const).map(half=>{
+    const c=blockCells(s,w,R,b,parts).find(x=>x.half===half);
+    const act=actFor(s,R,c?.job);
+    return {half,act,job:c?.job,fixed:!!c?.fixed,past:!!c?.past,name:actOf(act)?.name??(c?.job?scheduleName(c.job):'')};
+  });
+}
+type Half='am'|'pm';
+/** half = 한 칸만(없으면 하루). who = 챙길 멤버 · 레슨 받을 멤버 */
+export interface PickOpts{half?:Half;who?:string[]}
+const swap=(h:Half):Half=>h==='am'?'pm':'am';
+/** 챙기기와 휴가는 하루에 한 칸, 둘이 연습은 하루 전체라 반만 남길 수 없다. 이때 다른 칸은 각자 연습으로 바뀐다. */
+export function otherHalfRedo(act:Pick<BlockAct,'id'|'care'>,own:Job|undefined,other:Job|undefined):boolean{
+  const off=(j?:Job)=>j?.task===CARE.leave.task;
+  return !other||act.id==='leave'||off(own)||off(other)||!!act.care&&isCare(other.task)||!!duoActOf(other);
+}
+/** 고정이 아닌 칸을 비운 편집본. 휴가가 있던 날은 두 칸이 이어져 있어 함께 비운다. */
+function openCells(w:StudioState,R:Rules,cells:ReturnType<typeof blockCells>):StudioState{
+  let next=w;
+  for(const c of cells){
+    if(c.fixed||!c.job)continue;
+    const i=timetable(dayJobs(next,c.day),R).find(r=>r.half===c.half)?.index??-1;
+    if(i>=0)next=replaceJob(next,c.day,c.half,i,null,R);
+  }
+  return next;
+}
+/** 오전이나 오후 한 칸에만 넣는다. 비어 있거나 함께 있을 수 없는 다른 칸은 저장된 종목으로 각자 연습. */
+function assignHalf(s:GameState,w:StudioState,R:Rules,cells:ReturnType<typeof blockCells>,act:BlockAct,half:Half,ctx:Omit<Ctx,'day'|'half'>):{next:StudioState;error:string;skipped:string[]}{
+  const T=R.weekBlocks.text,own=cells.find(c=>c.half===half),other=cells.find(c=>c.half===swap(half)&&c.day===own?.day),skipped:string[]=[];
+  if(!own)return {next:w,error:T.past,skipped};
+  if(own.fixed)return {next:w,error:T.fixed,skipped:[own.label+' 고정']};
+  const job=act.build({...ctx,day:own.day,half:'am'});
+  if(!job)return {next:w,error:act.lock?.(s,R,own.day)||T.closed,skipped};
+  const redo=!!other&&!other.fixed&&otherHalfRedo(act,own.job,other.job);
+  if(other?.fixed)skipped.push(other.label+' 고정');
+  const put=(from:StudioState,key:number,j:Job)=>{
+    const r=arrange(s,from,R,[key],j);
+    return r.error&&r.skipped.some(x=>x.endsWith('동일'))?{...r,error:''}:r;
+  };
+  const first=put(openCells(w,R,redo?[own,other]:[own]),own.key,job);
+  if(first.error)return {next:w,error:first.error,skipped};
+  if(!redo)return {next:first.next,error:'',skipped};
+  const off=act.id==='leave'?job.members[0]:undefined;
+  const [main,...rest]=s.members.filter(m=>m.id!==off).map(m=>soloOf(ctx.focus)(m.id));
+  if(!main)return {next:first.next,error:'',skipped};
+  const second=put(first.next,other!.key,{...main,...(rest.length?{alongside:rest}:{})});
+  return second.error?{next:w,error:second.error,skipped}:{next:second.next,error:'',skipped};
+}
+/** 「비우기」: 하루(또는 한 칸)를 빈칸으로 되돌린다. 고정 칸은 그대로 둔다. */
+export function clearBlock(s:GameState,w:StudioState,R:Rules,b:number,half?:Half):{next:StudioState;error:string}{
+  const cells=blockCells(s,w,R,b).filter(c=>!c.past),leave=cells.some(c=>c.job?.task===CARE.leave.task);
+  const next=openCells(w,R,half&&!leave?cells.filter(c=>c.half===half):cells);
+  const error=editCost(s,w,next,R).error;
+  return error?{next:w,error}:{next,error:''};
 }
 /**
  * 블록에 활동을 넣는다(저장 전 편집본). 블록 안의 남은 날 오전 · 오후를 같은 활동으로 채우고, 고정 칸(약속 · 방송 · 사건)은 건너뛴다.
  * 비용 · 마감 · 잔고 검사는 기존 arrange(주간표 편집)와 같다. 바뀐 칸이 없으면 그대로 돌려준다.
  */
-export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string,parts:Parts=BLOCKS,duo?:DuoPlan,pick?:Record<string,Focus>):{next:StudioState;error:string;skipped:string[]}{
+export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string,parts:Parts=BLOCKS,duo?:DuoPlan,pick?:Record<string,Focus>,opts:PickOpts={}):{next:StudioState;error:string;skipped:string[]}{
   const act=actOf(id);
   if(!act)return {next:w,error:'알 수 없는 활동이에요.',skipped:[]};
   const cells=blockCells(s,w,R,b,parts).filter(c=>!c.past);
@@ -250,8 +342,12 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
   const focus=pick??practiceFocus(s,R);
   if(R.weekBlocks.offers.acts[id])return assignOffer(s,w,R,cells,R.weekBlocks.offers.acts[id]!,focus);
   duo??=id==='duo'?recommendDuo(s,R)??undefined:undefined;
+  const half=opts.half??(act.care?'pm':undefined);
+  if(half&&act.whole)return {next:w,error:DUO_PRACTICE_TEXT.lock.half,skipped:[]};
+  if(half)return assignHalf(s,w,R,cells,act,half,{s,R,focus,nth:b,...(duo?{duo}:{}),...(opts.who?{who:opts.who}:{})});
   // 집중 레슨은 요일마다 다음 멤버(약한 순)
-  let next=w;const skipped:string[]=[];let nth=b,changed=0;
+  // 휴가가 있던 날은 먼저 비운다(한 칸씩 바꾸면 쉬는 멤버가 다른 칸에 겹침)
+  let next=cells.some(c=>c.job?.task===CARE.leave.task)?openCells(w,R,cells):w;const skipped:string[]=[];let nth=b,changed=0;
   const days=[...new Set(cells.map(c=>c.day))];
   for(const day of days){
     for(const half of ['am','pm'] as const){
@@ -261,7 +357,7 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
         const card=cell.job;
         if(day===s.day%7&&w.week>0&&card?.card&&card.task==='field_escort'&&s.post?.cases[card.card]?.status==='booked'
           &&!w.pinned?.includes(day+'-'+half)&&!card.alongside?.length){
-          const team=act.build({s,R,day,half,focus,nth,duo});
+          const team=act.build({s,R,day,half,focus,nth,duo,who:opts.who});
           if(team&&['train_team4','train_solo'].includes(team.task)){
             const alongside=bundle(team).map(j=>({...side(j),members:j.members.filter(id=>!card.members.includes(id))})).filter(j=>j.members.length);
             const candidate={...next,jobs:next.jobs.map(j=>j.card===card.card?{...j,alongside}:j)};
@@ -270,9 +366,9 @@ export function assignBlock(s:GameState,w:StudioState,R:Rules,b:number,id:string
         }
         skipped.push(cell.label+' 고정');continue
       }
-      const job=act.build({s,R,day,half,focus,nth,duo});
+      const job=act.build({s,R,day,half,focus,nth,duo,who:opts.who});
       if(!job)return {next:w,error:act.lock?.(s,R,day)||R.weekBlocks.text.closed,skipped};
-      const r=arrange(s,next,R,[cell.key],'all',job,false);
+      const r=arrange(s,next,R,[cell.key],job);
       if(r.error){
         if(r.skipped.some(x=>x.endsWith('동일')))continue;
         return {next:w,error:r.error,skipped};
@@ -294,6 +390,7 @@ function assignOffer(s:GameState,w:StudioState,R:Rules,cells:ReturnType<typeof b
   const elsewhere=new Set(board(s,w,R).filter(c=>!keys.has(c.key)&&c.job?.card).map(c=>c.job!.card!));
   const offers=proposals(s,R).filter(o=>o.job.task===task).sort((a,b)=>a.days-b.days);
   if(!offers.length)return {next:w,error:R.weekBlocks.text.offer,skipped};
+  if(cells.some(c=>c.job?.task===CARE.leave.task))w=openCells(w,R,cells);
   const usable=offers.filter(o=>!elsewhere.has(o.job.card!));
   if(!usable.length)return {next:w,error:R.weekBlocks.text.offerUsed,skipped};
   const base=s.day-s.day%7,free=cells.filter(c=>!c.fixed);
@@ -308,26 +405,26 @@ function assignOffer(s:GameState,w:StudioState,R:Rules,cells:ReturnType<typeof b
     let error='';
     for(const c of free){
       if(c===slot)continue;
-      const r=arrange(s,next,R,[c.key],'all',each(s,id=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]}))!,false);
+      const r=arrange(s,next,R,[c.key],each(s,id=>({task:'train_solo',approach:soloApproach(focus[id]!),members:[id]}))!);
       if(r.error){if(r.skipped.some(x=>x.endsWith('동일')))continue;error=r.error;break}
       next=r.next;
     }
     if(error){last=error;continue}
-    const r=arrange(s,next,R,[slot.key],'all',o.job,false);
+    const r=arrange(s,next,R,[slot.key],o.job);
     if(r.error&&!r.skipped.some(x=>x.endsWith('동일'))){last=r.error;continue}
     return {next:r.error?next:r.next,error:'',skipped};
   }
   return {next:w,error:last||R.weekBlocks.text.offer,skipped};
 }
 /** 활동별로 지금 이 블록에 넣을 수 있는지와 실제 효과(편성만 해 보고 저장 · 시간 · 보상은 없음). */
-export function blockOptions(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS){
+export function blockOptions(s:GameState,w:StudioState,R:Rules,b:number,parts:Parts=BLOCKS,opts:PickOpts={}){
   const focus=practiceFocus(s,R);
   const cells=blockCells(s,w,R,b,parts).filter(c=>!c.past);
   const day=cells[0]?.day??parts[b]!.days[0]!;
   return ACTS.filter(a=>!a.show||a.show(s,R)).map(a=>{
-    const r=assignBlock(s,w,R,b,a.id,parts);
+    const r=assignBlock(s,w,R,b,a.id,parts,undefined,undefined,opts);
     const task=R.weekBlocks.offers.acts[a.id];
-    const job=a.build({s,R,day,half:'am',focus,nth:b})??(task?proposals(s,R).find(o=>o.job.task===task)?.job??null:null);
+    const job=a.build({s,R,day,half:'am',focus,nth:b,...(opts.who?{who:opts.who}:{})})??(task?proposals(s,R).find(o=>o.job.task===task)?.job??null:null);
     const days=new Set(cells.filter(c=>!c.fixed).map(c=>c.day)).size;
     const e=effectOf(s,R,job);
     return {act:a,error:r.error,job,...e,days};

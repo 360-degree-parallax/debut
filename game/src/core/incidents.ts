@@ -12,6 +12,7 @@ import { meetsNeed } from './manager';
 import { CORE_SKILLS, type CeoStyle, type Channel, type GameState, type Incident, type Member, type PairRel, type Roll } from './model';
 import type { Rng } from './rng';
 import { render } from '../text/josa';
+import { optionBlock, shootChosen } from './shoot-partner';
 import { leaderOnIncident, liveMissMember, teamOnResolve, type PartAxis } from './team';
 
 export interface IncidentOption {
@@ -23,7 +24,13 @@ export interface IncidentOption {
   success?: Effects;
   fail?: Effects;
   reply: string | null;
+  /** 진행 중인 일을 늘리는 선택지(기획 #371): 뒤 일정 · 대관 · 잔고가 될 때만 열림(shoot-partner.ts) */
+  extend?: boolean;
+  /** 고른 뒤 그 자리에서 이어지는 줄(현장 사건 장면) */
+  after?: SceneLine[];
 }
+/** 현장 사건 장면의 한 줄. who = 멤버 id, 멤버가 아니면 임의 id + 이름표(name), 비면 지문 */
+export interface SceneLine { who: string; name?: string; text: string }
 
 export type IncidentPeriod = 'pre' | 'post';
 
@@ -52,6 +59,8 @@ export interface IncidentDef {
   /** 이 사건이 열리면 대상 멤버가 스스로 연습한 날로 셈(아이돌 성장 유형 노력캐 기록). */
   selfTrain?: boolean;
   text: string;
+  /** text 다음에 이어지는 줄(현장 사건 장면) */
+  scene?: SceneLine[];
   default: { by: 'talk' | 'grit' | 'swing' | 'stubborn'; high: string; low: string } | { fixed: string };
   options: IncidentOption[];
 }
@@ -230,6 +239,8 @@ const TRIGGERS: Record<string, Trigger> = {
   act_fan_obsess: (st, rng, t) => byMember(null, (m) => live(st) && m.state.mental < RULES.activity.incidents.obsessMental)(st, rng, t),
   // ── DEC-093: 엔진이 직접 여는 사건(저절로는 안 열림) — 운동대회 부상(annual.ts) · 탈퇴 뒤 빈자리(exit.ts) ──
   sports_injury: () => [],
+  // 기획 #371: 메일로 잡은 화보 촬영이 끝나기 20분 전(shoot-partner.ts)
+  shoot_two_left: () => [],
   exit_after: () => [],
   // ── DEC-095 메인의 짐: 그 축 메인 실력이 팀보다 낮으면 활동기에 라이브 실수(확률 · 쉼은 rules team.liveMiss) ──
   live_mistake_vocal: (st, rng) => liveMiss(st, rng, 'vocal'),
@@ -328,8 +339,10 @@ export const openIncidents = (st: GameState) => st.incidents.filter((i) => i.sta
  */
 export const dayHeld = (st: GameState) => !!st.studio?.plan?.daily && st.studio.week === Math.floor(st.day / 7);
 const waitsDay = (st: GameState, i: Incident) => !i.blocking && dayHeld(st);
+/** 지난주를 하루씩 보낸 판의 월요일, 일정을 확정하기 전. 확정하면 바로 dayHeld가 되므로 보이는 기한도 미리 같게 */
+const heldSoon = (st: GameState, i: Incident) => !i.blocking && st.day % 7 === 0 && !!st.studio?.plan?.daily && st.studio.week === Math.floor(st.day / 7) - 1;
 /** 화면에 보여 줄 기한(분, 절대). 그날 끝까지 기다리는 사건은 그날 23:59 */
-export const dueOf = (st: GameState, i: Incident) => waitsDay(st, i) ? absMin(st.day, 1439) : i.deadline;
+export const dueOf = (st: GameState, i: Incident) => waitsDay(st, i) || heldSoon(st, i) ? absMin(st.day, 1439) : i.deadline;
 /** 평일 하루 진행을 멈추는 사건(SPEC-flow §3 「일이 있는 날」): 오늘 첫 사건이 아직 열려 있을 때. 한 날에 하나뿐 */
 export function dayStop(st: GameState): Incident | undefined {
   if (st.day % 7 >= 5 || !dayHeld(st)) return;
@@ -339,7 +352,7 @@ export function dayStop(st: GameState): Incident | undefined {
 export const hasBlocking = (st: GameState) => st.incidents.some((i) => i.status === 'open' && i.blocking);
 
 export function optionOpen(st: GameState, o: IncidentOption, R: Rules): boolean {
-  return meetsNeed(st, o.need, R);
+  return meetsNeed(st, o.need, R) && !optionBlock(st, o, R);
 }
 
 export interface IncidentResult { incident: Incident; def: IncidentDef; option: IncidentOption; roll: Roll | null; event: GameEvent; auto: boolean; /** 팀 역할 한 줄(리더가 도움 · 파트 바꿈, DEC-095) */ note?: string }
@@ -369,6 +382,7 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)
   inc.status = auto ? 'expired' : 'done';
   inc.chosen = opt.id;
+  shootChosen(st, inc, opt.id, auto, R);
   const who = inc.members[0];
   if (opt.reply && who && !auto) {
     st.inbox.push({ id: `${inc.uid}#reply`, day: st.day, minute: st.minute + 1, channel: def.channel === 'group' ? 'group' : 'dm', from: who, to: 'manager', text: opt.reply, read: false });

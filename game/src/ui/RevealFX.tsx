@@ -15,6 +15,8 @@ import { useBack } from './navigation';
 import { reviewBadge, type Review } from './reveal-flow';
 import './reveal-fx.css';
 import { OFFICE_BG, takeArt } from './new-art';
+import { halfFile } from './member-art';
+import { play } from './sfx';
 
 function Stage({children,kind,label,close}:{children:ComponentChildren;kind:string;label:string;close:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null);
@@ -64,6 +66,7 @@ export function IdolReveal({s,rows,finish}:{s:GameState;rows:Review[];finish:()=
   const strengths=[...new Set(axes)].map(k=>SKILL_LABEL[k]).join(' · ');
   const prev=labels(row.before);
   const last=index===rows.length-1;
+  useEffect(()=>{const t=setTimeout(()=>play('shine'),reduced()?0:350);return ()=>clearTimeout(t)},[index]); // 카드가 앞면으로 도는 때
   const next=()=>{setProfile(false);setSkip(false);if(last)finish();else setIndex(index+1)};
   return <Stage kind="dbx-review" label="이달의 아이돌" close={()=>profile?setProfile(false):next()}>
     <div key={index} class={'dbx-idol'+(badge.top?' special':'')+(prev?' compare':'')+(skip?' dbx-skip':'')}
@@ -75,7 +78,7 @@ export function IdolReveal({s,rows,finish}:{s:GameState;rows:Review[];finish:()=
             <i style={{left:(i*39+9)%98+'%',top:(i*17+4)%94+'%',fontSize:[.6,1.4,.5,.7,.92][i%5]+'em',animationDelay:-(i%9)*.35+'s'}}>✦</i>)}</div>
           <div class="card"><div class="reverse"><Medal star={badge.top} side="dbx-back"/></div>
             <div class="cardFace"><div class="portrait">
-              {cast[id]?<img src={portraitUrl(takeArt(id))} alt={name}/>:<MemberFace id={id} size={132}/>}
+              {cast[id]?<img src={portraitUrl(halfFile(id,'base','A0'))} alt={name}/>:<MemberFace id={id} size={132}/>}
               <div class="inset"/><div class="cat"><span>DEBUT</span><span>{index+1} / {rows.length}</span></div>
               <div class="ribbon"/><div class="sig">{en}<small>{name}</small></div>
             </div></div>
@@ -104,6 +107,7 @@ export function PhotoReward({s,run,leave}:{s:GameState;run:(f:(x:GameState)=>voi
   const entry=s.gallery![RECORD_PHOTO]!;
   const day=Math.floor(entry.at/1440)+1;
   const name=s.members.find(m=>m.id==='T01')?.name??'표승재';
+  useEffect(()=>play('shine'),[]);
   return <Stage kind={'dbx-photo'+(zoom?' zoom':'')} label="첫 녹음" close={()=>zoom?setZoom(false):leave(false)}>
     <button class="fullPic" onClick={()=>setZoom(!zoom)} aria-label={zoom?'원본 닫기':'원본 감상'}>
       <img src={portraitUrl(takeArt('T01'))} alt="첫 녹음"/></button>

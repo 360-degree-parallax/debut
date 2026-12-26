@@ -51,7 +51,7 @@ describe('월말 보고서', () => {
     expect(rep.idol).toHaveLength(st.members.length);
     expect(rep.goals.find((g) => g.id === 'debut')).toMatchObject({ done: false, locked: false });
     expect(rep.goals.find((g) => g.id === 'music_show_win')).toMatchObject({ locked: true });
-    expect(rep.goals.find((g) => g.id === 'trainees')!.label).toContain(`지금 ${st.members.length}명`);
+    expect(rep.goals.some((g) => g.id === 'trainees')).toBe(false); // DEC-382 데뷔조 목표는 뺌
     // 장부는 새로 시작, 같은 날 다시 불러도 그대로
     expect(st.ledger!.from).toBe(st.day);
     expect(buildMonthReport(st, R, [])).toBeNull();

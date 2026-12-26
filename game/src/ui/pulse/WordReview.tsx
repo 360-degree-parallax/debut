@@ -10,7 +10,8 @@ import { cutById } from '../../core/pulsePhotos';
 import { F, R } from '../../game';
 import { weekendResearch } from '../../core/weekend-research';
 import { render } from '../../text/josa';
-import { Pfp } from '../Pfp';
+import { PulseFace } from './PulseFace';
+import { memberHandle } from './ids';
 import { cssUrl, portraitUrl } from '../Face';
 import { commentFans } from './Desks';
 import { personalPath } from './PersonalPulse';
@@ -185,10 +186,10 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
     {(cut || secret) && <figure class={'rc-photo' + (proof && secret ? ' flip' : '') + (!proof && secret && !cut ? ' blur' : '')}>
       {cut ? <img src={portraitUrl(revised ?? cut.preview)} alt={cut.alt} />
         : proof ? <img src={portraitUrl(personalPath('J14', 2))} alt={P.publicPhoto} />
-          : <><img src={portraitUrl(personalPath('J28', 0))} alt="" /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
+          : <><Mosaic src={portraitUrl(personalPath('J28', 0))} /><figcaption class="rc-private">{P.privatePhoto}</figcaption></>}
     </figure>}
     <div class={'rc-text' + (cut || secret ? '' : ' wide')}>
-      <div class="rc-author"><Pfp who={plan.memberId} name={plan.member} size={36} /><b>{shortName(plan.member)}</b><small>{deadline}</small></div>
+      <div class="rc-author"><PulseFace who={{ kind: 'member', id: plan.memberId }} /><b class="pu-name" data-m={plan.memberId}>{shortName(plan.member)}</b><small class="pu-at">@{memberHandle(plan.memberId)}</small><small class="rc-until">{deadline}</small></div>
       {notice && <p role="status">{notice}</p>}
       {proof ? <div class="rc-fixed"><small class="rc-sr">{P.fixed}</small>{sentences(plan.publish.fix!).map((l, i) => <p key={i}><span class={before.has(l) ? '' : 'new'}>{l}</span></p>)}</div>
         : <div class="rc-lines">{lines.map((line) => <p key={line[0]!.index}>{bySentence(line).map((part, n) => <>{n > 0 && ' '}
@@ -214,6 +215,22 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
         : !secret && <button class="rc-ok" onClick={() => finish('ok')}>{P.asIs}</button>}
     </div>
   </div>;
+}
+
+/** 아직 못 보여 주는 사진: 26칸으로 줄여 큰 네모로 그림. */
+function Mosaic({ src }: { src: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => {
+      const c = ref.current?.getContext('2d');
+      if (!c) return;
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      c.drawImage(img, (img.naturalWidth - side) / 2, 0, side, side, 0, 0, 26, 26);
+    };
+    img.src = src;
+  }, [src]);
+  return <canvas ref={ref} class="rc-mosaic" width={26} height={26} aria-hidden="true" />;
 }
 
 const sentences = (t: string) => t.split(/\n|(?<=[.?!…])\s+/).map((x) => x.trim()).filter(Boolean);
@@ -266,7 +283,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
     });
   }
   const read = (c:Source) => {setReading(c);setLine(undefined);setError('');};
-  return <dialog class="wr-sheet" ref={ref} aria-label={token ? '단서 대조' : '업무수첩'}
+  return <dialog class="wr-sheet" ref={ref} aria-label={token ? '단서 대조' : '업무 기록'}
     onCancel={e=>{e.preventDefault();dismiss();}}
     onClick={e=>{if(e.target===e.currentTarget && e.clientY < e.currentTarget.getBoundingClientRect().top)dismiss();}}
     onTouchStart={e=>{const t=e.touches[0];if(t)start.current={x:t.clientX,y:t.clientY,handle:!!(e.target as Element).closest('.wr-grip')};}}
@@ -277,11 +294,11 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
       if(from.handle && dy>45)dismiss();
       else if(!reading && Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1);
     }}>
-    <div class="wr-grip"><div class="wr-row"><b>{token?'단서 대조':'업무수첩'}</b><button aria-label="닫기" onClick={dismiss}>×</button></div></div>
+    <div class="wr-grip"><div class="wr-row"><b>{token?'단서 대조':'업무 기록'}</b><button aria-label="닫기" onClick={dismiss}>×</button></div></div>
     {token && <div class="wr-token">선택한 단어　<b>{token}</b></div>}
     <div class="wr-scroll">
       <div class="wr-tabs">{['전체','업무','멤버'].map((label,i)=><button key={i} aria-pressed={filter===i} onClick={()=>{show();setFilter(i);}}>{label}</button>)}
-        <button onClick={()=>{show();setArchive(!archive);setFilter(0);}}>{archive?'수첩 보기':'출처 찾기'}　›</button></div>
+        <button onClick={()=>{show();setArchive(!archive);setFilter(0);}}>{archive?'기록 보기':'출처 찾기'}　›</button></div>
       <div class="wr-page">
         {reading ? <>
           <small>{reading.from}　·　기록할 구절 선택</small>
@@ -293,7 +310,7 @@ function Evidence({s, run, token, close, compare}: {s:GameState; run:Run; token?
           <div class="wr-row wr-leaf"><button onClick={()=>show()}>☰ 색인</button><button onClick={()=>read(current)}>원문 출처 ↗</button>
             {rows.length>1 && <button onClick={()=>turn(1)}>다음 장 ›</button>}</div>
         </> : <>
-          <small>{archive?'출처　/　구절을 골라 수첩에 기록하세요':'업무수첩　/　색인'}</small>
+          <small>{archive?'출처　/　구절을 골라 기록하세요':'업무 기록　/　색인'}</small>
           {rows.map(c=><button key={c.id} class="wr-line" data-source={c.id} onClick={()=>archive?read(c):show(c)}>
             <span>{pad(all.indexOf(c)+1)}</span>{archive?c.from:c.title}<small>{archive?(recorded(s,c.id)?'기록됨':'읽기'):c.from}　›</small></button>)}
           {!rows.length && <p>기록이 없어요. 출처 찾기에서 추가해 보세요.</p>}

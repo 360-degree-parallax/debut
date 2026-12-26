@@ -19,6 +19,8 @@
   "seen": "읽음 1",
   "unread": "읽지 않음",
   "missed": "부재중 전화",
+  "missedBy": "{이름:이/가} 걸었어요",
+  "_todo": "codex",
   "callIn": "음성 통화",
   "callEnd": "통화 종료",
   "mgrCall": "매니저가 전화를 걸었다",
@@ -1416,8 +1418,6 @@
    "when": {
     "mem": "생일_챙김"
    },
-   "fmt": "photo",
-   "meta": "IMG_0715",
    "open": {
     "f": "케이크가 아직 냉장고에 있습니다.",
     "d": "케이크 아직 냉장고에 있어요.",
@@ -6756,6 +6756,34 @@
     "_hint": "먼저 보내기 새 종류 「상태 메시지 보고 묻기」(§C): 라벨은 버튼 글, text는 매니저가 보내는 말. 멤버의 답은 memberArcs 단계 ask · memberAsk"
    }
   ],
+  "reason": {
+   "_todo": "codex",
+   "_about": "먼저 연락하기 「말 걸 이유」(DEC-244) 화면 글. 이유 줄은 core/first-reason.ts가 저장된 기록에서만 고른다",
+   "title": "{이름}에게 있었던 일",
+   "left": "오늘 {n}번 남았어요",
+   "send": "보내기",
+   "life": "일상 이야기",
+   "lifeNote": "연락 횟수 차감 없음",
+   "call": "전화 걸기",
+   "today": "오늘",
+   "yesterday": "어제",
+   "daysAgo": "{n}일 전",
+   "week": "이번 주",
+   "nextWeek": "다음 주",
+   "lately": "요즘",
+   "hi": "아직 인사를 안 했어요",
+   "status": "상태 메시지를 바꿨어요",
+   "did": "{활동:을/를} 했어요",
+   "passed": "어제 하루가 지났어요",
+   "grade": "{능력:이/가} {전}에서 {후:이/가} 됐어요",
+   "watched": "연습을 지켜봤어요",
+   "planSet": "일정표에 {활동:이/가} 있어요",
+   "planBooked": "일정이 정해졌어요",
+   "planSoon": "다음 주를 준비하고 있어요",
+   "emptyLeft": "오늘 먼저 연락할 수 있는 횟수를 모두 썼어요.",
+   "emptyWait": "받은 메시지에 먼저 답장해 주세요.",
+   "emptyDone": "오늘은 더 보낼 말이 없어요."
+  },
   "mgrCall": "mgr_call",
   "replies": {
    "hi": {
@@ -6921,38 +6949,27 @@
   "photoDefs": {
    "_todo": "codex",
    "_about": "프로필 사진: 안정된 id(영문) → 풀 · 장면 이름. 그림 파일은 public/art/link-pfp/<id>.webp 에 넣으면 자동으로 쓰임(없으면 멤버 색 면). 풀 안 순서가 뽑기 순서(바꾸면 같은 시드의 사진이 바뀜). label은 Codex가 다듬음. sample · samplePos = 그림이 오기 전 예시로 쓰는 기존 픽셀 장면 그림 · 자르는 위치(사용자 2026-12-13 「예시 픽셀그림으로 대체」), 진짜 그림이 오면 무시됨",
-   "plain-mirror": { "pool": "plain", "label": "연습실 거울", "sample": "scene/portrait/practice-room.webp", "samplePos": "70% 40%" },
    "plain-sky": { "pool": "plain", "label": "하늘", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 10%" },
    "plain-sneakers": { "pool": "plain", "label": "운동화", "sample": "scene/portrait/practice-room.webp", "samplePos": "30% 85%" },
    "plain-mic": { "pool": "plain", "label": "마이크", "sample": "scene/portrait/recording-booth.webp", "samplePos": "50% 50%" },
    "plain-window": { "pool": "plain", "label": "숙소 창문", "sample": "art/story/dorm-pm.webp", "samplePos": "80% 30%" },
    "tired-pillow": { "pool": "tired", "label": "베개", "sample": "art/story/dorm-pm.webp", "samplePos": "30% 70%" },
-   "tired-dark-room": { "pool": "tired", "label": "불 꺼진 방", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "50% 60%" },
    "tired-blanket": { "pool": "tired", "label": "이불", "sample": "art/story/dorm-pm.webp", "samplePos": "25% 75%" },
-   "down-cloudy": { "pool": "down", "label": "흐린 하늘", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "50% 5%" },
    "down-chair": { "pool": "down", "label": "빈 의자", "sample": "scene/portrait/ceo-office.webp", "samplePos": "40% 70%" },
    "down-rain": { "pool": "down", "label": "빗방울", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "85% 30%" },
    "fired-towel": { "pool": "fired", "label": "땀에 젖은 수건", "sample": "scene/portrait/practice-room.webp", "samplePos": "10% 60%" },
-   "fired-notes": { "pool": "fired", "label": "안무 메모", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "60% 60%" },
-   "fired-floor": { "pool": "fired", "label": "연습실 바닥", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 95%" },
    "mem-cake": { "pool": "mem", "label": "케이크 조각", "sample": "scene/portrait/backstage.webp", "samplePos": "40% 60%" },
-   "mem-gukbap": { "pool": "mem", "label": "국밥 한 그릇", "sample": "art/story/dorm-pm.webp", "samplePos": "70% 60%" },
    "mem-letter": { "pool": "mem", "label": "손편지", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "20% 40%" },
-   "arc-back": { "pool": "arc", "label": "뒷모습", "sample": "scene/portrait/practice-small-night.webp", "samplePos": "20% 80%" },
    "arc-night-street": { "pool": "arc", "label": "창밖 밤길", "sample": "scene/portrait/practice-room.webp", "samplePos": "90% 50%" },
    "arc-closed-door": { "pool": "arc", "label": "닫힌 문", "sample": "scene/portrait/ceo-office.webp", "samplePos": "90% 50%" },
-   "ma-seungjae-group-shot": {"pool": "ma", "label": "승재 1단계: 단체 사진(찍은 사람은 사진에 없음)", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 50%"},
-   "ma-seungjae-sneakers": {"pool": "ma", "label": "승재 2~3단계: 밑창이 해진 운동화", "sample": "scene/portrait/practice-room.webp", "samplePos": "30% 92%"},
+   "ma-seungjae-group-shot": {"pool": "ma", "label": "승재 1~3단계: 단체 사진(찍은 사람은 사진에 없음)", "sample": "scene/portrait/practice-room.webp", "samplePos": "50% 50%"},
    "ma-seungjae-shot-by-other": {"pool": "ma", "label": "승재 4단계: 남이 찍어 준 자기 사진", "sample": "scene/portrait/recording-booth.webp", "samplePos": "40% 50%"},
    "ma-seungjae-shot-by-mgr": {"pool": "ma", "label": "승재 4단계(매니저가 찍음): 매니저가 찍어 준 자기 사진", "sample": "scene/portrait/recording-booth.webp", "samplePos": "60% 50%"},
    "ma-seungjae-shot-by-junhee": {"pool": "ma", "label": "승재 4단계(준희가 찍음): 준희가 다시 찍어 준 자기 사진", "sample": "scene/portrait/backstage.webp", "samplePos": "50% 50%"},
-   "ma-taegun-door-memo": {"pool": "ma", "label": "태건 1단계: 연습실 문과 비밀번호 메모", "sample": "scene/portrait/practice-room.webp", "samplePos": "90% 40%"},
-   "ma-taegun-empty-desk": {"pool": "ma", "label": "태건 2~3단계: 넘겨준 빈 책상", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "50% 70%"},
-   "ma-taegun-eggroll": {"pool": "ma", "label": "태건 4단계: 계란말이 밥상", "sample": "art/story/dorm-pm.webp", "samplePos": "70% 70%"},
+   "ma-taegun-empty-desk": {"pool": "ma", "label": "태건 1~4단계: 넘겨준 빈 책상", "sample": "scene/portrait/ilshin-office.webp", "samplePos": "50% 70%"},
    "ma-doha-lane": {"pool": "ma", "label": "도하 1단계: 수영장 레인(드라마 장면이 연상되는 물건, 직접 장면은 아님)", "sample": "scene/portrait/practice-room.webp", "samplePos": "20% 60%"},
    "ma-doha-alley": {"pool": "ma", "label": "도하 2~3단계: 동네 골목(현수막 자리)", "sample": "scene/portrait/practice-room.webp", "samplePos": "80% 80%"},
    "ma-doha-four-hands": {"pool": "ma", "label": "도하 4단계: 멤버 넷의 손 · 발만", "sample": "art/story/dorm-pm.webp", "samplePos": "50% 80%"},
-   "ma-junhee-door-wedge": {"pool": "ma", "label": "준희 1~2단계: 운동화로 받친 연습실 문", "sample": "scene/portrait/practice-room.webp", "samplePos": "5% 70%"},
    "ma-junhee-outside-wait": {"pool": "ma", "label": "준희 1단계(약속 못 지킨 갈래): 문 밖에서 기다린 복도", "sample": "scene/portrait/ceo-office.webp", "samplePos": "95% 60%"},
    "ma-junhee-shaky-zoom": {"pool": "ma", "label": "준희 3단계: 흔들린 줌 화면(실패본 느낌)", "sample": "scene/portrait/recording-booth.webp", "samplePos": "10% 20%"},
    "ma-junhee-shot-seungjae": {"pool": "ma", "label": "준희 4단계(같이 풀림): 자기가 찍은 승재", "sample": "scene/portrait/backstage.webp", "samplePos": "30% 40%"},
@@ -7021,9 +7038,7 @@
    "_about": "연락 습관 형식 중 사진 말풍선의 한 줄 묘사(§D). 사진 형식을 고른 멤버 톡의 meta 칸에 들어감",
    "photoMeta": {
     "T01": {"text": "연습실_전체_최종.mov 캡처", "_hint": "영상 캡처 파일 이름류(예: 파일 이름처럼 보이는 한 줄)"},
-    "T02": {"text": "대관 일정표랑 비용 정리 캡처", "_hint": "일정표 · 비용 정리 캡처 한 줄 묘사"},
-    "T03": {"text": "연습실 거울 앞에서 찍은 사진이에요", "_hint": "연습 중 찍은 사진 한 줄 묘사, 공손한 설명"},
-    "T20": {"text": "아무 데나 찍음 ㅋㅋ 바닥 사진", "_hint": "아무 데나 찍은 사진 한 줄 묘사, 장난기"}
+    "T03": {"text": "연습실 거울 앞에서 찍은 사진이에요", "_hint": "연습 중 찍은 사진 한 줄 묘사, 공손한 설명"}
    }
   },
   "relStages": {
@@ -7045,16 +7060,15 @@
    "pickFriend": "친구를 골라 주세요.",
    "profilePlus": "프로필 ＋",
    "profileMore": "프로필 접기",
-   "profileNote": "수첩",
    "talkSend": "보내기",
    "talkClear": "지우기",
-   "talkPlaceholder": "답을 골라 주세요",
+   "talkPlaceholder": "답장을 골라 주세요",
    "galleryAll": "전체",
    "galleryGroup": "그룹",
    "galleryHeart": "하트",
-   "galleryEmpty": "아직 얻은 장면이 없어요.",
-   "galleryHeartEmpty": "하트한 장면이 없어요.",
-   "galleryFail": "그림을 불러오지 못했어요.",
+   "galleryEmpty": "사진첩에 아직 사진이 없어요.",
+   "galleryHeartEmpty": "하트를 누른 사진이 없어요.",
+   "galleryFail": "사진을 불러오지 못했어요.",
    "galleryClose": "닫기",
    "galleryPrev": "이전",
    "galleryNext": "다음",
@@ -7063,9 +7077,13 @@
    "workLast": "마지막 연락",
    "cardHistory": "지난 상태 메시지",
    "cardEmptyStatus": "상태 메시지 없음",
-   "cardEmptyHistory": "아직 지난 기록이 없어요.",
+   "cardEmptyHistory": "이전 상태 메시지가 없어요.",
    "cardArc": "눈여겨볼 글",
    "cardTalk": "1:1 대화",
+   "cardGoTalk": "대화하기",
+   "cardContact": "{이름}의 연락처",
+   "cardTitle": "{이름}의 연락처 속 나",
+   "cardStages": "연락처 이름 변경 기록",
    "cardProfile": "프로필 보기",
    "cardClose": "닫기",
    "cardSaved": "나를 「{이름}」으로 저장해 둠",
@@ -7126,13 +7144,13 @@
      },
      {
       "status": {"text": "0:47", "_hint": "상태 2단계: 몇 초 · 시간 말(「0:47」류), 자기 컷이 나오는 초를 세는 버릇"},
-      "photo": "ma-seungjae-sneakers",
+      "photo": "ma-seungjae-group-shot",
       "push": {"text": "오늘 연습 영상에 저 운동화 밑창만 나와요|밑창에 붙은 스티커 보고 찾았어요", "_hint": "2단계 선톡: 밑창이 해진 운동화 사진 + 한 줄, 영상 속 자기 시간을 세는 느낌"},
       "ask": [{"text": "그냥 정리 중이에요|연습 영상에서 저 나오는 데만 이어 붙여 봤거든요|그게 다예요", "_hint": "묻기 2단계: 돌려 말하되 영상에서 자기가 나온 초를 센 얘기가 살짝 샘"}]
      },
      {
       "status": {"text": "", "_hint": "상태 3단계: 빈칸(신호). 글을 쓰지 않음"},
-      "photo": "ma-seungjae-sneakers",
+      "photo": "ma-seungjae-group-shot",
       "push": {"text": "친구들이 또 물어봐요|매니저 있으면 너 나온 영상도 있겠네 하고요", "_hint": "3단계 선톡: 친구들 앞에서 증명할 게 없다는 짧은 한 줄(links.d2 「친구들이 안 믿는다」에 이어짐)"},
       "ask": [
        {"text": "저 나온 거 하나도 없더라고요|보내 드린 열한 개 다요", "_hint": "묻기 3단계: 「저 나온 거 하나도 없더라고요」라고 처음 말함"},
@@ -7186,7 +7204,7 @@
        {"text": "07:04", "_hint": "상태 1단계 둘째 날: 더 이른 아침 시각"},
        {"text": "06:51", "_hint": "상태 1단계 셋째 날: 더더 이른 아침 시각"}
       ],
-      "photo": "ma-taegun-door-memo",
+      "photo": "ma-taegun-empty-desk",
       "push": {"text": "연습실 열어 놨어요|저도 방금 왔어요", "_hint": "1단계 선톡: 일정 안내 톡, 일찍 왔다는 걸 숨기는 말투"},
       "ask": [{"text": "아 그거 버스 시간이에요|오늘은 좀 늦게 왔어요", "_hint": "묻기 1단계: 「오늘은 좀 늦게 왔어요」라고 우김"}]
      },
@@ -7225,7 +7243,7 @@
      },
      {
       "status": {"text": "계란말이 잘 말림", "_hint": "상태 4단계(풀림): 일정이 아닌 말 한 줄(처음으로)"},
-      "photo": "ma-taegun-eggroll",
+      "photo": "ma-taegun-empty-desk",
       "push": {"text": "밥 드셨죠?|계란말이 했어요|한 줄은 매니저님 거로 빼 놨어요", "_hint": "4단계 선톡: 계란말이 · 밥상 사진과 한 줄"},
       "ask": [{"text": "그냥 계란말이 얘기예요|일정 말고 쓸 게 생겨서요", "_hint": "묻기 4단계: 풀린 뒤 짧게 고맙다는 말(일정 말투가 아님)"}]
      }
@@ -7327,7 +7345,7 @@
     "stages": [
      {
       "status": {"text": "1등", "_hint": "상태 1단계(§7-4): 이른 시각 · 「1등」류(태건보다 늦으면 「2」), 늘 첫 번째"},
-      "photo": "ma-junhee-door-wedge",
+      "photo": "ma-junhee-outside-wait",
       "push": {"text": "저 오늘도 1등이요|태건이 형은 빼고 세는 거예요 ㅋㅋ", "_hint": "1단계 선톡: 큰소리 농담 톡, 짧게 여러 개"},
       "ask": [{"text": "아 그거 ㅋㅋ|그냥 일찍 깼어요|눈이 떠지는데 어떡해요", "_hint": "묻기 1단계: 「그냥 일찍 일어났어요」라고 농담으로 넘김"}],
       "by": {
@@ -7339,7 +7357,7 @@
      {
       "status": {"text": "오늘 소리 제일 큼 ㅋㅋ", "_hint": "상태 2단계(낮): 농담 한 줄. 아침엔 다시 농담으로 돌아옴"},
       "statusNight": {"text": "다시 듣는 중", "_hint": "상태 2단계(밤에만): 「다시 듣는 중」류, 낮의 농담과 다른 조용한 글"},
-      "photo": "ma-junhee-door-wedge",
+      "photo": "ma-junhee-outside-wait",
       "push": {"text": "저기요", "_hint": "2단계 선톡: 밤 늦게 온 짧은 한 단어"},
       "ask": [{"text": "그거 밤에만 바꾸는 건데 ㅋㅋ|녹음한 거 다시 듣고 있어요|제 거만요", "_hint": "묻기 2단계: 혼자 테이크를 다시 듣는다는 걸 일부 말함"}]
      },

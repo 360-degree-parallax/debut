@@ -1,3 +1,4 @@
+import { memberImg } from './member-art';
 import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import type { Clip } from '../core/buzzNotes';
@@ -43,12 +44,17 @@ export function debutIds(s:GameState){
   return day!=null && day<=s.day && s.team?.roleOpen && !s.team.set && ids.every(id=>roster.test(id)) ? ids : [];
 }
 
+/** 무대에 나란히 선 한 사람. 칸이 좁고 길어 얼굴을 칸 가운데에 맞춤 */
+const onStage=(id:string,style:Record<string,string>)=>{
+  const m=memberImg(portraitUrl(standArt(id,'public-motion')),'arms',{aspect:.5});
+  return {src:m.src,style:{...m.style,...style}};
+};
+
 export function DebutReveal({ids}:{ids:string[]}){
   const still=useStillArt();
   if(still || !ids.length)return null;
   return <div class="debut-reveal" aria-hidden="true" style={{backgroundImage:'url('+portraitUrl('scene/portrait/monthly-stage.webp')+')'}}>
-    {ids.map((id,i)=><img key={id} src={portraitUrl(standArt(id))}
-      style={{animationDelay:(i*.13)+'s',width:94/ids.length+'%'}} alt=""/>)}
+    {ids.map((id,i)=><img key={id} alt="" {...onStage(id,{animationDelay:(i*.13)+'s',width:94/ids.length+'%'})}/>)}
   </div>;
 }
 
@@ -71,7 +77,7 @@ export function BuzzClip({clip}:{clip:Clip}){
     return <button type="button" key={take} disabled={still} class={'buzz-clip ep-shot ep-'+clip.shot+(play?' playing':'')}
       style={{backgroundImage:'url('+portraitUrl('scene/portrait/'+(film?'practice-room':'monthly-stage')+'.webp')+')'}}
       aria-label={(film?'태건 개인 영상':duo?'준희와 태건의 엔딩':'준희 엔딩')+(still?'':' 다시 재생')} onClick={()=>setTake(n=>n+1)}>
-      {clip.ids.map(id=><img key={id} alt="" src={portraitUrl(bustArt(id))}/>)}
+      {clip.ids.map(id=><img key={id} alt="" {...memberImg(portraitUrl(bustArt(id,'public-motion')), 'arms')}/>)}
       <svg viewBox="0 0 180 80" class="ep-v" aria-hidden="true" shape-rendering="crispEdges">
         <path fill="#232135" d="M43 42H70V46H180V80H64V70H42Z"/>
         <path fill="#fff2eb" d="M40 42H69V72H40Z"/>
@@ -85,8 +91,7 @@ export function BuzzClip({clip}:{clip:Clip}){
     onClick={()=>setTake(n=>n+1)} aria-label={(clip.kind==='stage'?'현장 직캠':'공개 연속 사진')+(still?'':' 다시 재생')}
     style={clip.kind==='stage'?{backgroundImage:'url('+portraitUrl('scene/portrait/monthly-stage.webp')+')'}:undefined}>
     {clip.kind==='stage' ? clip.ids.map(id=><img key={id} alt="" onError={()=>fail(true)}
-      src={portraitUrl(standArt(id))}
-      style={{width:90/clip.ids.length+'%'}}/>) :
+      {...onStage(id,{width:90/clip.ids.length+'%'})}/>) :
       clip.frames.map((frame,i)=><img key={frame} src={portraitUrl(frame)} alt="" onError={()=>fail(true)}
         style={{animation:play && i?'buzzFrame .65s steps(1) '+i*.65+'s':undefined,opacity:i?0:1}}/>)}
     {play && <i style={{animationDuration:length+'ms'}}/>}

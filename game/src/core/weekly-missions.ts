@@ -6,13 +6,19 @@ import {weeklyProgress, type StudioState} from './studio';
 export const missions = data;
 export type Mission = typeof missions[number];
 
+/** 「근교 여행」 업무(week-blocks.ts trip) */
+export const TRIP = 'rest_out';
+/** 둘이 연습(DEC-210)도 「둘의 합」으로 센다(DEC-338). 듀엣 영상은 아님 */
+export const pairWork=(r:StudioState['receipts'][number])=>!!r.duo&&!r.duo.video;
 export function reached(m: Mission, w: StudioState):boolean {
   const receipts = w.receipts.filter(r => Math.floor(r.day / 7) === w.week);
+  // 월요일 카드의 「단체 휴가」는 넷이 다녀온 여행으로 센다(DEC-338). 카드가 없는 주(옛 저장)의 「회복」은 지금처럼 숙소에서 쉰 이틀
+  if (m.id === 'rest' && w.mission?.cards) return receipts.some(r => r.task === TRIP);
   if (m.legacy !== undefined) {
     // 기존 판정은 goal, receipts, groupOnly만 참조한다.
     return weeklyProgress({...w, mission:undefined, receipts, goal: m.legacy}).reached;
   }
-  const rows = receipts.filter(r => r.task === m.task && (!m.approach || r.approach === m.approach));
+  const rows = receipts.filter(r => m.id === 'joint' && pairWork(r) || r.task === m.task && (!m.approach || r.approach === m.approach));
   if (m.distinct === 'days') return new Set(rows.map(r => r.day)).size >= 2;
   if (m.distinct === 'members') return new Set(rows.flatMap(r => r.members)).size >= 2;
   return rows.length > 0;
@@ -25,6 +31,8 @@ type Draw = {
   previous?: readonly string[];
   tired?: boolean;
   cashShort?: boolean;
+  /** DEC-237: 1주차에도 목표. 이야기가 붙은 2주차 네 목표와 데뷔 준비는 뺌 */
+  first?: boolean;
 };
 export type Slate = {seed:number; week:number; ids:string[]};
 
@@ -38,10 +46,10 @@ export function drawMissions(input: Draw, saved?: Slate): Slate {
   const {seed,week,feasible,previous=[]} = input;
   if (saved && saved.seed === seed && saved.week === week) return saved;
   const fixed = missions.filter(m=>m.legacy !== undefined);
-  if (week < 2) return {seed,week,ids:week === 1 ? fixed.map(m=>m.id) : []};
+  if (week === 1 || week < 1 && !input.first) return {seed,week,ids:week === 1 ? fixed.map(m=>m.id) : []};
 
   const rng = new Rng(hashStr('missions/'+seed+'/'+week));
-  const pool = missions.filter(m=>feasible.has(m.id));
+  const pool = missions.filter(m=>feasible.has(m.id) && (week > 0 || m.legacy === undefined && m.category !== '데뷔 준비'));
   const categories = [...new Set(pool.map(m=>m.category))];
   const ids:string[] = [];
   const urgent = (m:Mission) => (input.tired && m.id === 'rest') ||

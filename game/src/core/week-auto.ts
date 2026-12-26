@@ -20,15 +20,18 @@ import {cameraSlot,dilemma,route,draft,launch,pendingCheckIn,studioDay,rest} fro
 import {openDay,keepOffers} from './day-flow';
 import {personalDay} from './week-plan';
 import {weekendInvite} from './weekend';
+import {morningDone} from './morning-detail';
 import {firstContact} from './tutorial-b';
 import {tutPick} from './tutscene';
 
-export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'vigor'|'limit'|'day';
+export type AutoStop='weekend'|'tutorial'|'unconfirmed'|'choice'|'mission'|'blocked'|'empty'|'event'|'gate'|'limit'|'day'|'morning';
 export interface AutoHooks{
   start:(st:GameState)=>void;
   finish:(st:GameState)=>void;
-  /** 하루 마치기. 계정 활력 등으로 넘어갈 수 없으면 false */
+  /** 하루 마치기. 구매 문 등으로 넘어갈 수 없으면 false */
   endDay:(st:GameState)=>boolean;
+  /** 하루씩 진행하는 주(DEC-197)는 아침마다 세부를 묻고 「하루 시작」을 기다린다(DEC-319). 화면에서 부를 때만 켬 */
+  morning?:true;
 }
 export interface RunLog{from:number;to:number;stop:AutoStop;before:Snap;seen?:boolean}
 export interface Snap{balance:number;fandom:number;popularity:number;members:Record<string,{skills:Record<string,number>;stamina:number;mental:number}>}
@@ -66,12 +69,14 @@ export function autoReason(st:GameState,R:Rules):AutoStop|''{
 
 /**
  * 평일을 이어 간다. phase가 morning · running · night 어디서 불러도 같은 위치에서 이어진다(재접속 · 사건 뒤 재시작).
- * 하루의 시작 · 판정 · 정산은 hooks(기존 act 명령)가 하므로 보상 · 비용 · 계정 활력은 평소와 같은 경로로 한 번씩만 처리된다.
+ * 하루의 시작 · 판정 · 정산은 hooks(기존 act 명령)가 하므로 보상 · 비용 · 구매 문은 평소와 같은 경로로 한 번씩만 처리된다.
  */
 export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:AutoStop;days:number}{
   let days=0;
   for(let guard=0;guard<maxDays*3+3;guard++){
     if(st.phase==='running'){
+      // A restored run may already be sitting on a decision. Do not tick it again.
+      if(pendingCheckIn(st))return {stop:'choice',days};
       h.finish(st);
       if(st.phase==='running')return {stop:pendingCheckIn(st)?'choice':'event',days};
     }
@@ -79,7 +84,7 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
       if(needsChoice(st,R))return {stop:'choice',days};
       if(st.studio?.plan?.daily&&st.studio.week===Math.floor(st.day/7))return {stop:'day',days}; // DEC-197: 마감(endDay) 직전에서 멈춤
       const before=st.day;
-      if(!h.endDay(st)||st.day===before)return {stop:'vigor',days};
+      if(!h.endDay(st)||st.day===before)return {stop:'gate',days};
       days++;
       if(days>=maxDays)return {stop:'limit',days};
       continue;
@@ -93,8 +98,9 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
     if(cameraSlot(st,w,R)||dilemma(st,w,R)&&route(w)<0)return {stop:'choice',days}; // 단체 인사 촬영 여부 · 녹음 날 승재 답
     // DEC-197: 확정 때 비워 둔 금요일(여유)은 쉬는 날로 지나간다
     // 빈 금요일에 엔진이 넣는 기본 연습(routine)은 쓰지 않음. 직접 넣은 일 · 고정 일정(card)은 그대로
-    if(w.plan?.daily&&st.day%7===4&&!w.calendar[4]&&!w.afternoons?.[4]&&!w.jobs.some(j=>j.card)){w.jobs=[rest()];st.studio=w}
+    if(w.plan?.daily&&st.day%7===4&&!w.calendar[4]&&!w.afternoons?.[4]&&!w.jobs.some(j=>j.card||j.company)){w.jobs=[rest()];st.studio=w}
     if(!w.jobs.length)return {stop:'empty',days};
+    if(h.morning&&w.plan?.daily&&!morningDone(w,st)){st.studio=w;return {stop:'morning',days}}
     if(w.plan?.daily){openDay(st);keepOffers(st)}
     if(preflight(st,w,R).state==='blocked'||!launch(st,w,R,true))return {stop:'blocked',days};
     h.start(st);
@@ -108,7 +114,7 @@ export function runWeekdays(st:GameState,R:Rules,h:AutoHooks,maxDays=5):{stop:Au
  */
 export function nextDay(st:GameState,R:Rules,h:AutoHooks,from:number):{stop:AutoStop;days:number}|null{
   if(st.day!==from||st.phase!=='night'||needsChoice(st,R))return null;
-  if(!h.endDay(st)||st.day===from)return {stop:'vigor',days:0};
+  if(!h.endDay(st)||st.day===from)return {stop:'gate',days:0};
   const r=runWeekdays(st,R,h);
   return {stop:r.stop,days:r.days+1};
 }

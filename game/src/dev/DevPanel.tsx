@@ -1,3 +1,5 @@
+import { devShow } from '../core/shows';
+import { devSportsEnd, devMaskedStage } from '../core/annual';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 // 개발자 도구(?dev 주소에서만). 숨김 값 보기 · 즉시 진행 · 날짜 넘기기 · 새 판.
 import { AXIS_LABEL, SKILL_LABEL, SPEECH_LABEL, TAG_LABEL, TEMPER_LABEL } from '../core/labels';
@@ -21,6 +23,7 @@ import { devPressure } from '../core/pressure';
 import { devDorm } from '../core/dorm';
 import { play, SFX_LABEL, SFX_NAMES } from '../ui/sfx';
 import { devSignpost } from '../core/signpost';
+import { devBirthday } from '../core/birthday';
 
 /** 급한 사건에 첫 번째 열린 선택지로 답함. */
 function answerUrgent(x: GameState) {
@@ -158,7 +161,8 @@ function bindDock(panel:HTMLElement){
 
 export function DevPanel(p: {
   s: GameState; run: (f: (s: GameState) => unknown) => void;
-  speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void; oldFlow: () => void;
+  speed: number; setSpeed: (n: number) => void; reset: () => void; quick: () => void;
+  quickFour: () => void; oldFlow: () => void;
 }) {
   const panel=useRef<HTMLElement>(null);
   useLayoutEffect(()=>bindDock(panel.current!),[]);
@@ -191,7 +195,6 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => { x.members[0]!.state.stamina = 10; })}>멤버1 체력 10(사건 시험)</button>
         <b data-group="">연락 · 회의 · 제작</b>
         <button disabled={!s.members.length} onClick={() => run((x) => devCall(x, R))}>전화 걸려 오게(채팅 시험)</button>
-        <button disabled={!s.members.length} onClick={() => run((x) => { x.naming = { company: x.naming?.company ?? false, group: false, vote: null }; act.openGroupVote(x); })}>그룹명 투표 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => act.team.devRoles(x))}>역할 회의 시험</button>
         <button disabled={!s.members.length || s.company.debutDay == null} onClick={() => run((x) => act.team.devConcept(x))}>콘셉트 회의 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => act.song.devOpen(x))}>데뷔곡 제작 시험</button>
@@ -212,13 +215,19 @@ export function DevPanel(p: {
         <button onClick={() => run((x) => devSignpost(x, R, 'full'))}>예보: 막대 채우기</button>
         <button onClick={() => run((x) => devSignpost(x, R, 'poor'))}>예보: 잔고 줄이기(크게 잠금)</button>
         <button onClick={() => run((x) => { ensureOps(x).offer = { kind: 'invest' }; x.company.balance = Math.min(x.company.balance, 100000); })}>회사 제안: 투자</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devShow(x, false))}>공연 시험(조건 채움)</button>
+        <button disabled={!s.members.length} onClick={() => run((x) => devShow(x, true))}>공연 당일 시험</button>
+        {([['절반', 0.65], ['저조', 0.3], ['취소', 0.2]] as const).map(([k, n]) => <button key={k} disabled={!s.members.length} onClick={() => run((x) => devShow(x, true, n, k === '취소'))}>공연 당일 {k}</button>)}
         <b data-group="">사건 · 방송</b>
+        <button disabled={!s.members.length} onClick={() => run((x) => devBirthday(x, R))}>생일 전날 밤으로(자정 톡)</button>
         <button disabled={!x0(s)} onClick={() => run((x) => {
           skipTips(x);
           if (x.members.length >= teamSize(x, R)) removeMember(x, x.members[x.members.length - 1]!.id);
           act.cast(x, 'street');
         })}>보충 후보 시험(한 명 빼고 길거리)</button>
         <button disabled={s.members.length < 2} onClick={() => run((x) => devOpenExit(x, R))}>탈퇴 대화 시험</button>
+        {(['녹화', '샘', '공개'] as const).map((k) => <button key={k} disabled={s.members.length < 2} onClick={() => run((x) => devMaskedStage(x, k, R))}>가면 {k} 시험</button>)}
+        {(['금', '은', '동', '꼴찌', '다침'] as const).map((k) => <button key={k} disabled={s.members.length < 2} onClick={() => run((x) => devSportsEnd(x, k))}>운동대회 결과 {k}</button>)}
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'rumor_article', [x.members[0]!.id]); })}>기사 대응 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { forceIncident(x, 'live_mistake_vocal', [x.members[0]!.id]); })}>라이브 실수 시험</button>
         <button disabled={!s.members.length} onClick={() => run((x) => { devFollow(x, R); })}>후속 톡 시험</button>
@@ -232,6 +241,7 @@ export function DevPanel(p: {
         <b data-group="">새 게임 · 현재 진행 교체</b>
         <button class="ghost" onClick={p.oldFlow}>옛 셀렉 흐름(후보 8명 · 5인)</button>
         <button class="ghost" onClick={p.quick}>빠른 시작(시험 멤버)</button>
+        <button class="ghost" onClick={p.quickFour}>빠른 시작(첫 팀 네 명)</button>
       </div>
       <table>
         <thead><tr><th>멤버</th><th>{AXIS_LABEL.rapport}·{AXIS_LABEL.chemi}·{AXIS_LABEL.guard}</th><th>유형/단계</th><th>{AXIS_LABEL.loyal}</th><th>포텐</th><th>센스</th><th>기질</th><th>화법</th></tr></thead>

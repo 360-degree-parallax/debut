@@ -11,6 +11,8 @@ import type { Rules } from './config';
 import { GROUP_SHOT } from './gallery';
 import { hasBlocking } from './incidents';
 import type { GameState } from './model';
+import { isSeenThread, replySeen, seenOptions } from './seen';
+import { isPosterThread, posterOptions, replyPoster } from './poster-photo';
 import { render } from '../text/josa';
 
 export type LinkLifeReaction = 'heart' | 'laugh' | 'surprise';
@@ -166,6 +168,8 @@ function selected(t: ChatThread, scene?: Scene) {
 }
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
   if (isContact(t)) return contactOptions(t);
+  if (isSeenThread(t)) return seenOptions(s,t);
+  if (isPosterThread(t)) return posterOptions(t);
   if (isInvite(t)) return [{id:'join',label:'참여하기',line:false},{id:'decline',label:'참여하지 않기',line:true}];
   const scene = stories.find(d=>d.id===t.life);
   if (t.turn===1) {
@@ -178,6 +182,8 @@ export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
 export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean {
   const at = Math.max(absNow(s),roomTail(s,t.room));
   if(isContact(t))return answerContact(s,t,choice.id,at);
+  if (isSeenThread(t)) return replySeen(s,t,choice.id,at);
+  if (isPosterThread(t)) return replyPoster(t,choice.id,at);
   t.read = true;
   t.chosen.push(choice.id);
   if (isInvite(t)) {
@@ -254,7 +260,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
     }
   }
   if (p.pushDay===s.day || limit) return;
-  if (s.day>=7&&(busyForExtras(s)||hasDailyContact(s))) return;
+  if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (second||(s.firstWeek08?.free&&s.day>=56&&s.day<84)) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);

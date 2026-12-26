@@ -7,12 +7,14 @@ import { secondPracticeLog } from '../src/core/day2-practice';
 import { newTestGame } from '../src/game';
 import first from '../data/day1-practice.json';
 import second from '../data/day2-practice.json';
+import final from '../data/first-team-final.json';
+import rival8 from '../data/rival-week8.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 86장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(86);
-  for(const key of ['w08','w10','w12','w13','w17','w34','w54','w68','w88','w96','w104','w108']) exists('art/story/'+key+'.webp');
+it('신규 원화 96장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(96);
+  for(const key of ['w08','w10','w12','w13','w17','w34','w54','w68','w88','w104','w108']) exists('art/story/'+key+'.webp');
   let n=0;
   for(const id of ids){
     exists(linkHeader(id,'plain-mic'));
@@ -24,12 +26,13 @@ it('신규 원화 86장과 LINK 저장 취미 8종, 사진 5종, 헤더 4종',()
   expect(storyAttachment('lf_hobby_photo','T01','요리')).toBeUndefined();
   expect(storyAttachment('lf_hobby_photo','T20')).toBeUndefined();
   const general=CHAT.templates.filter(t=>t.fmt==='photo').map(t=>storyAttachment(t.id,'T01')).filter(Boolean);
-  expect(general).toHaveLength(5);
+  expect(general).toHaveLength(4);
   for(const photo of general)exists(photo?.src);
 });
 it('공개 기사에만 지정한 편집 이미지를 쓴다',()=>{
-  for(const k of ['eval1_before','eval1_done','first_video','rival_debut','concept_reveal'])exists(scoopArt('feed:news:'+k+':d18'));
+  for(const k of ['eval1_done','first_video','rival_debut','concept_reveal'])exists(scoopArt('feed:news:'+k+':d18'));
   expect(scoopArt('incident:first_video:d1')).toBeUndefined();
+  expect(scoopArt('feed:news:eval1_before:d5')).toBeUndefined(); // 그림을 뺀 기사는 장소 배경(DEC-317)
 });
 it('첫 팀과 정산 개별 컷, 숙소 시간대',()=>{
   expect(firstTeam(ids)).toBe(true);
@@ -66,7 +69,7 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
   const s=quartet();
   for(const [scene,keys] of Object.entries({
     'd1.pro-b':[],'d1.door':[],'d1.call-b':['w1-01'],
-    'b.mirror':['w1-08'],'d7.report':['ceo-report','ceo-week'],'d7.exit':[],
+    'b.mirror':[...Array(4).fill('w1-02-junhee-chair'),...Array(4).fill('w1-03-taegon-mark')],'d1.night':['w1-04-doha-center',...Array(4).fill('w1-06a-taegon-question'),...Array(3).fill('w1-06b-seungjae-glance')],'d7.report':['ceo-report'],'d7.exit':[],'d6.ask':['w06-doha-ask','w06-doha-ask'],
   })){
     const v=tutView(s,R,tutScene(scene)!);
     expect(v.lines.map(l=>dialogueCut(scene,l.text)).filter(Boolean),scene).toEqual(keys);
@@ -74,6 +77,17 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
   }
   expect(dialogueCut('d1.pro-a','어, 태건아.')).toBeUndefined();
   expect(dialogueCut('d7.exit','테이프랑 같이 있을 텐데')).toBeUndefined();
+});
+it('4주 도하가 휴대폰을 내미는 두 줄에만 그림이 붙는다',()=>{
+  expect(final.morning.map(l=>l.replace(/^(나|남도하|표승재|진태건|안준희):/,'')).filter(l=>dialogueCut('d4.morning',l))).toEqual(['여기서요.','남도하가 휴대폰을 내밀었다.']);
+  exists(storyPath('w04-doha-phone'));
+});
+it('5주 · 8주 새 그림은 정한 줄에만 붙는다',()=>{
+  const at=(id:string,texts:string[])=>texts.filter(t=>dialogueCut(id,t));
+  expect(at('d5.office',tutScene('d5.office')!.lines!.map(l=>l.text))).toEqual(['있지?','네.','그거 말고 한 장 더 있을 거야. 배 안 긁는 거.']);
+  const bell=rival8.find(x=>x.id==='w08.side-bell')!;
+  expect(at('w08.side-bell',bell.lines.map(l=>l.text))).toEqual(['형, 녹음됐어요?','어. 조용히 좀 해 봐.']);
+  for(const k of ['w05-ceo-photo','w08-seungjae-record'])exists(storyPath(k));
 });
 it('깜짝 파티의 답장에만 생일 당사자의 사진을 붙인다',()=>{
   for(const id of ids)for(const choice of ['party','msg','later']){
@@ -99,7 +113,7 @@ it('월말 통과·근소 통과·미달, 데뷔 연기와 확정 라인업을 �
   expect(evaluationCut(ids,true,false,false)).toBe('delay');
   expect(evaluationCut(ids,true,true,true)).toBeUndefined();
   expect(evaluationCut(ids.slice(1),false,true,true)).toBeUndefined();
-  for(const k of ['monthly-great','monthly-pass','monthly-retry','delay','extend','ceo-pay','w1-36'])exists(storyPath(k));
+  for(const k of ['monthly-great','monthly-pass','monthly-retry','delay','extend','ceo-report','w1-36'])exists(storyPath(k));
   expect(lineupArt(ids,'w1-10')).toBe('art/story/w1-10-vn.webp');
   expect(lineupArt(ids,'w1-11')).toBe('art/story/w1-11.webp');
   for(const k of ['w1-10','w1-11','debut'] as const){
@@ -110,7 +124,7 @@ it('연습 양쪽 선택지의 소품 단서와 업무별 소품',()=>{
   for(const answer of ['yes','no'] as const){
     const log=practiceLog(480,'매니저',answer);
     for(const [line,id] of [[first.opening[2]!.lines[0],'phone'],[first.opening[3]!.lines[9],'player'],
-      [first.morning[0]!.lines[3],'shoes'],[first.afternoon[4]!.lines[1],'bottle']] as const){
+      [first.morning[0]!.lines[3],'shoes']] as const){
       expect(log.some(l=>!l.who&&l.text===line)).toBe(true);exists(storyPath('prop-'+id));
     }
   }

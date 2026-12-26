@@ -1,14 +1,17 @@
-import { rookieWin } from './milestones';
-import { RookieStage } from './Milestones';
 import { PersonalSchedule, currentDays } from './PersonalSchedule';
 import { assignmentAt } from '../core/personal-settlement';
 // 활동기 화면(DEC-085 · con-05-activity): 오늘 일정 머리 줄 · 컴백까지 한 줄 · 주간 순위 카드 · 활동 결산 · 시상식 · 세 겹.
 // 엔진(core/activity.ts)이 만든 글과 공개 값(팀 팬 수 · 순위 · 돈)만 그린다. 앨범 완성도 · 멤버별 인지 · 코어팬 숫자는 쓰지 않음.
 import {
   ACT_DATA, activityView, markSeen, memberLayers, pendingActivity,
-  type AwardResult, type CycleRecord,
 } from '../core/activity';
-import { Money, Num, Rank } from './num';
+import { Num } from './num';
+import { SceneMusic } from './scene-music';
+import { releaseScene } from '../core/activity-scenes';
+import { FanSign } from './act/FanSign';
+import { Release } from './act/Release';
+import { Settle } from './act/Settle';
+import { Awards } from './act/Award';
 import { RankShow, ShowOverlay, WeekBoardButton } from './StageDay';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
@@ -48,73 +51,13 @@ export function MemberLayers({ s, id }: { s: GameState; id: string }) {
   );
 }
 
-/** 순위 카드 → 결산 → 시상식 순서로 하나씩. 없으면 null. App이 다른 모달이 없을 때만 그림. */
+/** 순위 발표 → 결산 → 시상식 → 공개된 날 → 팬사인회 순서로 하나씩. 없으면 null. App이 다른 모달이 없을 때만 그림. */
 export function ActivityOverlay({ s, run }: { s: GameState; run: Run }) {
   const p = pendingActivity(s);
-  if (!p) return null;
+  if (!p) return releaseScene(s) ? <><SceneMusic at="act-release" /><Release s={s} run={run} /></> : <><SceneMusic at="act-fansign" /><FanSign s={s} run={run} /></>;
   // 음악방송 날(DEC-204): 무대 · 순위 발표는 가로 전체 화면
   if (p.kind === 'show') return <ShowOverlay s={s} run={run} />;
   if (p.kind === 'rank') return <RankShow key={`${p.rank.cycle}.${p.rank.week}`} s={s} r={p.rank} close={() => run((x) => markSeen(x, 'rank'))} />;
-  return (
-    <div class="modal wide act-dark" role="dialog" aria-modal="true">
-      <div class="modal-card act-card">
-        {p.kind === 'settle' && <Settle s={s} rec={p.rec} close={() => run((x) => markSeen(x, 'settle'))} />}
-        {p.kind === 'award' && <Awards group={s.group.name} list={p.list} close={() => run((x) => markSeen(x, 'award'))} />}
-      </div>
-    </div>
-  );
-}
-
-function Settle({ s, rec, close }: { s: GameState; rec: CycleRecord; close: () => void }) {
-  const L = ACT_DATA.lines;
-  const net = rec.revenue - rec.production;
-  const fans = rec.liveChange && rec.liveChange.core + rec.liveChange.light;
-  const next = rec.next==null ? null : s.calendar?.comebacks.filter(d=>d>rec.end).sort((a,b)=>a-b)[0] ?? rec.next;
-  const best = rec.win ? <Rank n={1} /> : rec.bestRank ? <><Rank n={rec.bestRank} />{rec.nominee ? <> (<Rank n={1} /> 후보)</> : ''}</> : '순위 없음';
-  return (
-    <div class="mbook act-settle">
-      <div class="mb-head"><h2>{rec.debut ? '데뷔 활동' : `컴백 활동 · ${rec.cycle}번째 앨범`} 결산</h2><span class="muted small">DAY {rec.comeback + 1} ~ {rec.end + 1}</span></div>
-      <div class="mb-sum">
-        <div><span class="muted small">최고 순위</span><b>{best}</b>{rec.bestWeek&&<small>{rec.bestWeek}주차</small>}</div>
-        <div><span class="muted small">음악방송</span><b>{rec.win?'1위':rec.nominee?'1위 후보':'무대 '+rec.shows+'회'}</b></div>
-        <div><span class="muted small">팬 순증</span><b class={fans==null?'':fans<0?'neg':'pos'}>{fans==null?'—':<Num value={fans} sign/>}</b></div>
-      </div>
-      <table class="mb-table">
-        <tbody>
-          <tr><td>팬 수</td><td class="num">코어 <Num value={rec.fans.core} /> · 라이트 <Num value={rec.fans.light} /></td></tr>
-          <tr><td>활동 기간 변화</td><td class="num">{rec.liveChange?<>코어 <Num value={rec.liveChange.core} sign /> · 라이트 <Num value={rec.liveChange.light} sign /></>:'시작 기록 없음'}</td></tr>
-          <tr><td>음원</td><td class="num">{ACT_DATA.musicWord[rec.music]}</td></tr>
-          <tr><td>여론</td><td class="num">{ACT_DATA.opinionWord[rec.opinion]}</td></tr>
-          <tr><td>음방 · 팬싸</td><td class="num">무대 {rec.shows}번 · 팬싸 {rec.fansigns}번</td></tr>
-          <tr><td>앨범 판매</td><td class="num"><Num value={rec.albumSales} unit="장" /></td></tr>
-          <tr><td>정산</td><td class="num"><span class="pos">+<Money v={rec.revenue} /></span> − 제작 <Money v={rec.production} /> = <b class={net < 0 ? 'neg' : 'pos'}><Money v={net} sign /></b></td></tr>
-        </tbody>
-      </table>
-      {rec.albumPlan&&<p class="mb-note"><b>〈{rec.albumPlan.name}〉</b><br/>{rec.albumPlan.theme} · {rec.albumPlan.visual} · {rec.albumPlan.sound}</p>}
-      {rec.concept && <p class="mb-note act-concept"><b>이번 콘셉트 평</b> 「{rec.concept.name}」 · {rec.concept.title} — {rec.concept.text}</p>}
-      <p class="mb-note">{rec.producer}</p>
-      <p class="mb-note">{rec.win ? L.win : rec.debut ? L.firstNoWin : L.noWin}</p>
-      <p class="mb-note">{s.mode==='offseason'?'공백기 · ':''}{next==null?'다음 컴백 미정':'다음 컴백　DAY '+(next+1)+(next>s.day?' · D−'+(next-s.day):'')}</p>
-      <div class="mb-foot"><button class="primary wide" onClick={close}>결산 닫기</button></div>
-    </div>
-  );
-}
-
-function Awards({ list, close, group }: { group:string; list: AwardResult[]; close: () => void }) {
-  const win=rookieWin(list);
-  const L = ACT_DATA.lines;
-  return (
-    <div class="mbook act-award">
-      {win && <RookieStage {...win} group={group}/> }
-      <div class="mb-head"><h2>연말 시상식</h2></div>
-      <ul class="mb-list">
-        {list.map((a, i) => (
-          <li key={i} class={a.prize ? 'got' : ''}>
-            {a.prize ? L.award!.replace('{시상식}', a.award).replace('{상}', a.prize) : L.awardNone!.replace('{시상식}', a.award)}
-          </li>
-        ))}
-      </ul>
-      <div class="mb-foot"><button class="primary wide" onClick={close}>닫기</button></div>
-    </div>
-  );
+  if (p.kind === 'settle') return <><SceneMusic at="act-settle" /><Settle key={p.rec.cycle} s={s} rec={p.rec} close={() => run((x) => markSeen(x, 'settle'))} /></>;
+  return <><SceneMusic at="act-award" /><Awards s={s} list={p.list} close={() => run((x) => markSeen(x, 'award'))} /></>;
 }

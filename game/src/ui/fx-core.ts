@@ -4,7 +4,7 @@ import colorsJson from '../../data/member-colors.json';
 import { memberColor, type MemberColors } from './vn-logic';
 
 export type Transition = 'morning' | 'night' | 'week' | 'incident' | 'memory';
-export type CardKind = 'debut' | 'win' | 'exit';
+export type CardKind = 'debut';
 export interface FloatItem { text: string; up: boolean }
 export type FxEvent =
   | { kind: 'float'; items: FloatItem[] }
@@ -24,14 +24,14 @@ export interface FxPlan {
 export const MAX_MS = 2500;
 export const CONFETTI_MS = 1200;
 
-const MS: Record<string, number> = { float: 700, stamp: 800, morning: 600, night: 600, week: 500, incident: 500, memory: 500, debut: 2500, win: 2500, exit: 2000 };
+const MS: Record<string, number> = { float: 700, stamp: 800, morning: 600, night: 600, week: 500, incident: 500, memory: 500, debut: 2500 };
 
 /** 연출 → 계획. 움직임 줄이기: 장면 전환은 건너뜀(끝 모습 = 아무것도 안 덮음), 나머지는 움직임 없이 잠깐 보이고, 색종이 없음. */
 export function fxPlan(ev: FxEvent, reduced: boolean): FxPlan | null {
   const key = ev.kind === 'transition' ? ev.t : ev.kind === 'card' ? ev.card : ev.kind;
   const ms = Math.min(MS[key] ?? 500, MAX_MS);
   if (ev.kind === 'transition') return reduced ? null : { ms, animate: true, confetti: false, blocking: false };
-  if (ev.kind === 'card') return { ms: reduced ? Math.min(ms, 2000) : ms, animate: !reduced, confetti: !reduced && ev.card !== 'exit', blocking: true };
+  if (ev.kind === 'card') return { ms: reduced ? Math.min(ms, 2000) : ms, animate: !reduced, confetti: !reduced, blocking: true };
   return { ms: reduced ? 600 : ms, animate: !reduced, confetti: false, blocking: false };
 }
 

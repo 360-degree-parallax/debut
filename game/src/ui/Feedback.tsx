@@ -19,7 +19,7 @@ const failure = {
   offline: '연결이 끊겼어요. 작성한 내용은 그대로 있으니 연결을 확인하고 다시 보내 주세요.',
   attachment: '화면을 첨부한 제보가 접수되지 않았어요. 글만 보내려면 화면 첨부를 해제하고 다시 보내 주세요.',
   invalid: '내용을 받지 못했어요. 글자 수나 기종을 확인하고 다시 보내 주세요.',
-  unconfirmed: '접수됐는지 확인하지 못했어요. 작성한 내용은 그대로 있으니 다시 시도해 주세요.',
+  unconfirmed: '접수 여부를 확인하지 못했어요. 작성한 글은 남아 있어요.',
 };
 const unknown: ReportDevice = { model: null, source: 'unavailable' };
 
@@ -186,7 +186,7 @@ export function Feedback() {
       <form class="feedback-inner" onSubmit={submit} aria-busy={result === 'sending'}>
         <header class="feedback-head">
           {batchOpen
-            ? <div><h2>제보 보관함</h2><p>{drafts.length}건 중 <b>{chosen.length}건 선택</b> · 이 기기에 저장</p></div>
+            ? <div><h2>제보 보관함</h2><p>{drafts.length}건 중 <b>{chosen.length}건 선택</b> · 이 기기에서만 저장·삭제</p></div>
             : <div><h2>화면 제보</h2><p>{REPORT_PAGES[context.page] ?? '현재 화면'}{context.scene && <code> · {context.scene}</code>}</p></div>}
           <div class="feedback-head-tools">
           {github && <button type="button" class="feedback-batch-button" disabled={batchBusy} onClick={() => {
@@ -215,7 +215,7 @@ export function Feedback() {
                 }}/>
                 <span><b>{number ? number + '. ' : ''}{REPORT_PAGES[item.page] ?? item.page}</b><small>{item.message}</small></span></label>
                 {number > 0 && item.image && <button class="feedback-image-button" type="button" disabled={batchBusy}
-                  onClick={() => saveFeedbackPng(item.image!, feedbackImageName(number))}>PNG {number}</button>}
+                  onClick={() => saveFeedbackPng(item.image!, feedbackImageName(number))}>PNG {number} 저장</button>}
                 <button class="feedback-delete" type="button" disabled={batchBusy} onClick={async () => {
                   if (localBusy.current) return;
                   localBusy.current = true;
@@ -223,19 +223,20 @@ export function Feedback() {
                   setBatchStatus('');
                   try {
                     await removeFeedbackDraft(item.reportId);
+                    setBatchStatus('보관함에서 삭제했어요.');
                     setDrafts(items => items.filter(entry => entry.reportId !== item.reportId));
                     setSelected(ids => ids.filter(id => id !== item.reportId));
                     setExportState(null);
                   } catch { setBatchStatus('삭제하지 못했어요. 보관한 내용은 그대로예요.'); }
                   finally { localBusy.current = false; setBatchBusy(false); }
-                }}>삭제</button>
+                }} aria-label="이 기기에서 삭제">삭제</button>
               </div>;
             })}
           </div>
           <footer class="feedback-actions feedback-vault-footer">
             <div class="feedback-export-copy">
               {batchStatus && <p class="feedback-export-status" role="status">{batchStatus}</p>}
-              <p>GitHub에서 본문을 붙여넣고 PNG를 첨부한 뒤 <b>Create issue</b>를 눌러야 제출돼요.</p>
+              <p>GitHub에 본문을 붙여넣고 {chosen.some(item => item.image) && 'PNG를 첨부한 뒤 '}<b>Create issue</b>를 눌러 주세요.</p>
               {exportState && chosen.length > 0 && <a href={batch.url} target="_blank" rel="noopener noreferrer">GitHub 작성창 직접 열기</a>}
             </div>
             <div class="feedback-export-buttons">
@@ -244,9 +245,9 @@ export function Feedback() {
               localBusy.current = true;
               setBatchBusy(true);
               try { saveFeedbackPng(await batchPng(chosen), 'DEBUT-제보-합본.png'); }
-              catch { setBatchStatus('합본 PNG를 만들지 못했어요. 각 행에서 PNG를 따로 저장해 주세요.'); }
+              catch { setBatchStatus('한 장으로 합치지 못했어요. 제보별로 PNG를 저장해 주세요.'); }
               finally { localBusy.current = false; setBatchBusy(false); }
-            }}>합본 PNG</button>}
+            }}>한 장으로 저장</button>}
             <button type="button" disabled={!chosen.length || batchBusy} onClick={async () => {
               setBatchStatus('');
               try {
@@ -294,7 +295,7 @@ export function Feedback() {
                 {context.build && <div><dt>빌드</dt><dd>{context.build.slice(0, 12)}</dd></div>}
               </dl>
               <label class="feedback-model"><span>기종 (선택)</span><input type="text" value={model} maxLength={DEVICE_MAX}
-                placeholder={device.model ?? '자동 확인 안 됨 · 직접 입력'} disabled={result === 'sending' || batchBusy}
+                placeholder={device.model ?? '기종을 직접 입력해 주세요.'} disabled={result === 'sending' || batchBusy}
                 onInput={e => {setModel(e.currentTarget.value);copy(false)}}/></label>
               {preview ? <label class="feedback-shot">
                 <img src={preview} alt="제보 직전 게임 화면"/>
@@ -310,7 +311,7 @@ export function Feedback() {
               try{await navigator.clipboard.writeText(message);copy(true)}
               catch{setError('복사하지 못했어요. 내용을 선택해 복사해 주세요.')}
             }}>{copied?'복사됨':'요청 복사'}</button>}
-            <button type="submit" disabled={(!endpoint&&!github) || text.length>limit || !text.trim() || result === 'sending' || batchBusy}>{github?'담기':result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
+            <button type="submit" disabled={(!endpoint&&!github) || text.length>limit || !text.trim() || result === 'sending' || batchBusy}>{github?'보관함에 담기':result === 'sending' ? '보내는 중…' : '제보 보내기'}</button>
           </footer>
         </>}
       </form>

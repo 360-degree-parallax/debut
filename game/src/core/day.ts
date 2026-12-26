@@ -1,3 +1,5 @@
+import { closeMonths } from './ledger';
+import { posterEvening } from './poster-photo';
 import {deliverStory} from './story-channels';
 import {sideUid} from './week-grid';
 import {recordMorning} from './weekly-record';
@@ -22,7 +24,8 @@ import { lifeNight } from './life-night';
 import { teamNight } from './concept';
 import { memberWorkNight } from './member-work';
 import { modeFor } from './calendar';
-import type { Fixture, Rules } from './config';
+import { RULES, type Fixture, type Rules } from './config';
+import { finishShoot, openShoot, shootStop, startShoot } from './shoot-partner';
 import { applyEvent, type GameEvent } from './events';
 import { evaluateMonth, type IdolChange } from './idol';
 import { checkIncidents, dayStop, expireIncidents, hasBlocking, nextDeadline, nowAbs, type IncidentResult } from './incidents';
@@ -39,6 +42,10 @@ import { boredomNight, debtNight } from './pressure';
 import { dormNotice } from './dorm-night';
 import { dormRecovery } from './dorm-state';
 import { signpostNight } from './signpost';
+import { pairMonday, pairNight, recordPair } from './pair-practice';
+import { eveNight } from './evening';
+import { recordWeekGoal } from './week-result';
+import { practiceMonday, practiceNight, recordPractice } from './member-practice';
 import { Rng } from './rng';
 import { evaluateTags } from './tags';
 import { rollRelSnap } from './relsnap';
@@ -84,13 +91,13 @@ export function dequeue(st: GameState, uid: string): void {
   if (st.queue.length === 0) st.phase = 'morning';
 }
 
-export function startRun(st: GameState): void {
+export function startRun(st: GameState, R: Rules = RULES): void {
   if (st.phase !== 'queue' && st.phase !== 'morning') return;
   st.phase = 'running';
-  startNext(st);
+  startNext(st, R);
 }
 
-function startNext(st: GameState): void {
+function startNext(st: GameState, R: Rules): void {
   const next = st.queue.shift();
   if (!next) {
     st.running=null;
@@ -100,11 +107,12 @@ function startNext(st: GameState): void {
       st.studio.jobs=[];
       delete st.studio.started;
       st.phase='morning';
-    }else st.phase='night';
+    }else{st.phase='night';posterEvening(st,R);} // DEC-377 저녁에 오는 실력 사진
     return;
   }
   const start=st.studio?.started===st.day?Math.max(st.minute,st.studio.starts?.[next.uid]??0):st.minute;
   st.running = { order: next, startedAt:start, endsAt:start+taskMinutes(next) };
+  startShoot(st, R);
 }
 
 function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
@@ -147,6 +155,49 @@ export function recoveryGrowth(st: GameState, res: TaskResult, R: Rules) {
   if (gains.length) res.note = [res.note, (res.def.id === 'care_talk' ? '면담 효과 · ' : '회복 효과 · ') + gains.join(' · ')].filter(Boolean).join('\n');
 }
 
+/** 업무 하나의 판정 → 반영 → 기록. 시간은 흘리지 않음(시간 · 급한 사건은 부르는 쪽: advance, 주말 보충 연습). */
+export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: Hooks = {}): TaskResult {
+  const before = snapshot(st, R);
+  const work = readWork(st, order, R);
+  const res = withRng(st, (rng) => resolveOrder(st, order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
+  shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
+  if(order.noXp)res.event.deltas=res.event.deltas.filter(d=>d.kind!=='xp'); // DEC-236
+  boostOpportunity(st,res,R);
+  attachDuo(st,res.order.uid,res.event,R);
+  recoveryGrowth(st, res, R);
+  applyEvent(st, res.event, R);
+  duoDone(st, R, res.order); // DEC-210 호흡
+  recordPractice(st, res.order, res.event.id, R); // 멤버가 고른 연습(T1): 끝낸 연습만
+  recordPair(st, res.order.members[0]); // 둘이 정한 연습(T2)
+  finishShoot(st, res.order); // 기획 #371 실제로 보낸 사진
+  recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
+  recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
+  recordAfterBroadcast(st,R,res.order);
+  hooks.onTask?.(st, res, before, work);
+  return res;
+}
+
+/**
+ * DEC-235: 들어준 급한 일을 그날 일정 전에 처리(하루를 시작할 때, 시작 없이 넘어간 날은 마감 때).
+ * 판정 · 효과 · 기록은 업무와 같은 길(completeOrder). 시계와 일정 칸은 쓰지 않고, 건마다 한 번.
+ */
+export function runUrgent(st: GameState, R: Rules, hooks: Hooks = {}): TaskResult[] {
+  if (!st.urgentBooked) return [];
+  st.urgentBooked = st.urgentBooked.filter((b) => !b.done || b.day >= st.day); // 지난 날 것은 치움
+  const out: TaskResult[] = [];
+  for (const b of st.urgentBooked) {
+    if (b.done || b.day > st.day) continue;
+    b.done = true;
+    b.day = st.day;
+    const { card } = b;
+    if (!card.members.every((id) => st.members.some((m) => m.id === id))) continue; // 그 사이 팀에서 빠짐
+    out.push(completeOrder(st, { uid: 'urg-' + card.uid, task: card.task, approach: b.approach, members: [...card.members], minutes: R.hand.urgentMinutes, card: card.uid, urgentHalf: true }, R, hooks));
+    const thread=st.chat?.threads.find(t=>t.vars.card===card.uid&&t.vars.story==='tg');
+    if(thread)thread.vars.completed=String(st.day);
+  }
+  return out;
+}
+
 /**
  * 게임 시간을 minutes만큼 흘린다. 끝난 업무는 판정 → 사건 반영 → 문턱 사건 검사.
  * 급한 사건이 열려 있으면 멈춘다(남은 분은 버림 — 화면 시계도 멈춤).
@@ -162,7 +213,8 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     const c=st.studio?.checkIn;
     const stop=c&&c.day===st.day&&!c.answer?c.at:Infinity;
     if(st.minute>=stop)break;
-    const target = Math.min(endAbs, dl ?? Infinity, st.day*1440+stop);
+    const shoot=shootStop(st,R); // 기획 #371 촬영이 끝나기 20분 전
+    const target = Math.min(endAbs, dl ?? Infinity, st.day*1440+stop, st.day*1440+shoot);
     const step = Math.max(0, Math.min(target - nowAbs(st), left));
     st.minute += step;
     left -= step;
@@ -172,30 +224,13 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       delete c.cameraPlan;
       if(!answerCheckIn(st,R,answer))break;
     }
+    if(st.minute>=shoot&&openShoot(st))break;
     if (st.minute >= st.running.endsAt) {
       const main=st.running.order;
       const orders=[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))];
-      for(const order of orders){
-        const before = snapshot(st, R);
-        const work = readWork(st, order, R);
-        const res = withRng(st, (rng) => resolveOrder(st, order, st.minute, rng, R)); // 활동기 무대는 멤버 판정(activity.ts)
-        shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
-        if(order.watch){
-          for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
-        }
-        boostOpportunity(st,res,R);
-        attachDuo(st,res.order.uid,res.event,R);
-        recoveryGrowth(st, res, R);
-        applyEvent(st, res.event, R);
-        duoDone(st, R, res.order); // DEC-210 호흡
-        recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
-        out.push(res);
-        recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
-        recordAfterBroadcast(st,R,res.order);
-        hooks.onTask?.(st, res, before, work);
-      }
+      for(const order of orders)out.push(completeOrder(st, order, R, hooks));
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R));
-      startNext(st);
+      startNext(st, R);
     }
   }
   return out;
@@ -233,14 +268,20 @@ export function nightRecovery(st: GameState, R: Rules, F: Pick<Fixture,'dailyRec
 
 /** 밤 정산 + 다음 날. 남은 사건 처리 · 회복 · 자연 변동 · 기억 만료 · 꼬리표 · 평가일 · 아침 사건. */
 import showRules from '../../config/rules.json';
-import {finishShow} from './shows';
+import {finishShow,offerShow} from './shows';
 export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): void {
   if (st.phase === 'running') return;
   if (st.opening?.stage === 'select' || st.opening?.stage === 'prologue') return; // 프롤로그 · 데뷔조 셀렉 중엔 날짜가 안 감
+  pairNight(st, R);
+  practiceNight(st); // 화면이 밤을 거치지 않고 넘어간 날
+  eveNight(st, R);
+  recordWeekGoal(st, R); // DEC-338 금요일의 주간 목표 결과
   if (firstWeekend(st)) { completeStudy(st,R,'am'); completeStudy(st,R,'pm'); }
+  runUrgent(st,R,hooks); // DEC-235 일정을 시작하지 않은 날에도 그날 것은 처리
   deliverStory(st,R);
   expireDue(st, R, hooks, true);
   finishShow(st,R);
+  offerShow(st,R); // DEC-221 대표의 공연 제안(글만)
   activityNight(st, R, F); // 활동기: 주간 순위 · 결산 · 다음 컴백 · 연말 시상식(DEC-085)
   teamNight(st, R); // 서브 「분량」 서운함 톡(DEC-095)
   lifeNight(st, R); // 탈퇴 신호 · 기사 대응 흐름 · 명절 운동대회 · 복면 예능(DEC-093)
@@ -257,7 +298,9 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   boredomNight(st, R); // DEC-128 멤버 지루함: 연습만 한 날 수 · 의욕 − · 불만 톡
   signpostNight(st, R); // DEC-131 목표 미리 알기: 인기 기록 · 예보 ↓ 대표 알림 · 모의 평가 · 큰 예산 저금
   recordGrowth(st);
+  posterEvening(st, R); // DEC-377 밤 화면을 거치지 않은 날
   st.day += 1;
+  closeMonths(st, R.idol.monthDays); // DEC-239 끝난 달은 고정비까지 들어간 잔고로 닫음
   st.mode = modeFor(st, st.day, F, R); // 하루 ↔ 주 전환은 달력으로(DEC-059). 창업 판은 데뷔 전 늘 하루
   asksNight(st, R, F); // DEC-120 주간 요청: 주 끝 정산 · 월요일 새 요청
   decayOneDay(st, st.day, R);
@@ -292,6 +335,8 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   dormNotice(st, R); // DEC-129 ④ 숙소 유지비를 못 내 내려갔으면 대표 LINK 한 번
   if (!firstWeekend(st) && featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R)); // PR #237: 공백기도 같은 하루 사건
   recordMorning(st,R);
+  pairMonday(st,R); // 둘이 정한 연습(T2): 같은 주에 겹치면 짝이 먼저
+  practiceMonday(st,R); // 멤버가 고른 연습(T1): 월요일에 한 사람
   deliverStory(st,R);
 }
 

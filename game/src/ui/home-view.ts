@@ -1,11 +1,15 @@
 import { storyPath } from './StoryArt';
 import { afterJoint, postLock } from '../core/first-week08';
+import { offerCards } from '../core/post';
+import { linkAsks, urgentCardsHere, urgentChipAsks, urgentDay, urgentDayName } from '../core/urgent-link';
+import { durationText } from '../core/offer-card';
+import { taskMinutes } from '../core/tasks';
 import {jobName} from '../core/week-grid';
 // 홈 A(스케줄 홈) 화면 값 계산. 화면 없음(DOM 없음) — 시험 가능한 순수 함수만. 숨김 값은 읽지 않는다.
 // 입력은 실제 게임 상태뿐(시안의 예시 일자 · 금액 · 수치 · 대사는 쓰지 않음). 글은 data/home-a.json(Claude 초안, Codex 몫 표시).
 import type { Rules } from '../core/config';
 import { clockLabel } from '../core/homeview';
-import { HAND_DATA, SLOT_NAME, originOf, cardLeft, previewOrder, type SlotPlan } from '../core/hand';
+import { HAND_DATA, SLOT_NAME, originOf, cardLeft, cardTitle, previewOrder, type SlotPlan } from '../core/hand';
 import { SKILL_LABEL } from '../core/labels';
 import { feedOpen, pulseView, reviewMail } from '../core/feed';
 import { incidentDef } from '../core/incidents';
@@ -47,6 +51,8 @@ export function resView(s: GameState, R: Rules): ResView {
 export interface SchedSlot {
   entries?:{title:string;time:string;who:string}[];
   slot: 'am' | 'pm'; name: string; time: string; title: string | null; focus: string | null; ids: string[]; who: string; locked: boolean;
+  /** 칸의 첫 일정(HOME이 그림과 「오르는 것」을 고를 때) */
+  job?: Job;
 }
 const whoOf = (s: GameState, ids: string[]): string => {
   if (!ids.length) return '';
@@ -74,7 +80,7 @@ export function slotsFromJobs(s: GameState, R: Rules, jobs: Job[], minutesOf: (j
     const duration=minutesOf(j);
     (cell.entries??=[]).push({title:jobName(j),time:hhmm(s.minute+elapsed)+' – '+hhmm(s.minute+elapsed+duration),who:whoOf(s,ids)||'매니저'});
     if (cell.title === null) {
-      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids) });
+      Object.assign(cell, { time: hhmm(s.minute + elapsed), title: jobName(j), focus: focusOf(s, R, j, slot), ids, who: whoOf(s, ids), job: j });
     }
     elapsed += duration;
   }
@@ -109,13 +115,17 @@ export interface HeroView {
   title: string;
   /** 예상 순수입 글(제안만, 없으면 null) — 정산 전 잔액에 더하지 않는 참고 글 */
   net: string | null;
+  /** 걸리는 시간 · 오르는 능력(일정에 넣는 카드만) */
+  info?: string;
+  /** DEC-235 급한 카드(들어주기): 확인 시트의 글. 일정 칸에 넣지 않음 */
+  urgent?: string;
   /** public/ 기준 그림 경로(없으면 null) */
   art: string | null;
   /** 눌렀을 때 갈 곳 */
   card?: string; job?: Job; incident?: string; msg?: string; room?: string;
 }
 const PRACTICE_ART = PRACTICE_BG;
-const STAGE_ART = 'scene/home-stage.webp';
+const STAGE_ART = 'art/story/rival_debut.webp';
 /** 현장 · 대외 제안(무대 배경)은 홈 A 그림(무대)을 먼저 씀. 그림이 없으면 그대로. */
 const stageArt = (bd: string, has: (p: string) => boolean): string => (bd === ROOM_ART.tv && has(STAGE_ART) ? STAGE_ART : bd);
 const deadlineText = (s: GameState, at: number): string => {
@@ -150,18 +160,39 @@ export function homeHero(s: GameState, R: Rules, booked: string[], slots: SchedS
       incident: inc.uid, msg: m?.id, room: ch === 'dm' ? (m?.channel === 'group' ? 'group' : m?.from) : undefined,
     };
   }
-  const offer = !withOffers || postLock(s) ? undefined : offerList(s, R).find((o) => !booked.includes(o.job.card ?? ''));
+  // 급한 일은 LINK가 열려 있으면 그 방에서, 바깥 제안은 POST에서(DEC-227). 여기에는 남는 카드만. LINK가 잠긴 때의 급한 일은 POST 잠금과 상관없이 올림.
+  const half = durationText(R.hand.urgentMinutes);
+  const urgent = withOffers ? urgentCardsHere(s, R)[0] : undefined;
+  if (urgent) {
+    const task = taskDef(urgent.task);
+    return {
+      kind: 'offer', key: `offer:${urgent.uid}`, stamp: fill(HT.hero.stampOffer, { 출처: HAND_DATA.origin[originOf(urgent)], 마감: cardLeft(s, urgent) }),
+      kicker: [task?.area, whoOf(s, urgent.members)].filter(Boolean).join(' · '), title: cardTitle(urgent), net: null,
+      art: stageArt(backdropOf(urgent.task, has), has), card: urgent.uid, job: { task: urgent.task, approach: urgent.approach ?? '', members: [...urgent.members], card: urgent.uid },
+      info: fill(HT.urgent.line, { time: half, 업무: HT.urgent.listen }),
+      urgent: fill(HT.urgent.listenBody, { 날: urgentDayName(s, urgentDay(s)), time: half }),
+    };
+  }
+  const posted = new Set(offerCards(s).map((c) => c.uid));
+  const offer = !withOffers ? undefined : offerList(s, R).find((o) => {
+    const c = s.hand?.cards.find((x) => x.uid === o.job.card);
+    if (booked.includes(o.job.card ?? '') || posted.has(o.job.card ?? '') || linkAsks(s, R, c)) return false;
+    return !postLock(s);
+  });
   if (offer) {
     const card = s.hand?.cards.find((c) => c.uid === offer.job.card);
     const ids = participants(s, offer.job);
     const view = settleView(s, offer.job, R);
     const origin = card ? HAND_DATA.origin[originOf(card)] : HAND_DATA.origin.offer;
     const left = card ? cardLeft(s, card) : OC.ui.today;
+    const job = afterJoint(s,offer.job);
+    const grows = previewOrder(s, job, R)?.grows ?? [];
     return {
       kind: 'offer', key: `offer:${offer.job.card}`, stamp: fill(HT.hero.stampOffer, { 출처: origin, 마감: left }),
       kicker: [taskDef(offer.job.task)?.area, whoOf(s, ids)].filter(Boolean).join(' · '), title: offer.title,
       net: view.st.kind === 'unknown' || view.st.kind === 'none' ? null : view.line.text, art: stageArt(backdropOf(offer.job.task, has), has),
-      card: offer.job.card, job: afterJoint(s,offer.job),
+      card: offer.job.card, job,
+      info: [durationText(taskMinutes(job)), ...grows.map((g) => `${SKILL_LABEL[g]} ↑`)].join(' · '),
     };
   }
   const first = slots.find((x) => x.title);
@@ -189,7 +220,8 @@ const needsAnswer = (s: GameState, m: Message): boolean => !!m.incident && s.inc
 export function homeNews(s: GameState, R: Rules, hero: Pick<HeroView, 'msg' | 'room'>, todo: TodoLite[], limit = 3): NewsItem[] {
   const list: NewsItem[] = [];
   for (const t of todo) list.push({ key: `todo:${t.key}`, kind: 'todo', label: HT.news.todo, who: HT.news.todo, preview: t.text, at: Number.MAX_SAFE_INTEGER, stamp: '', badge: { kind: 'action', n: 1 }, todo: t.key });
-  const linkRooms = rooms(s).filter((r) => r.kind !== 'junk' && (r.unread > 0 || r.badge?.kind === 'action') && r.id !== hero.room && r.last >= 0);
+  const chipRooms = new Set(urgentChipAsks(s).map((t) => t.room)); // 「답할 일」 칩이 대신함
+  const linkRooms = rooms(s).filter((r) => r.kind !== 'junk' && (r.unread > 0 || r.badge?.kind === 'action') && r.id !== hero.room && !chipRooms.has(r.id) && r.last >= 0);
   for (const r of linkRooms) {
     list.push({ key: `link:${r.id}`, kind: 'link', label: 'LINK', who: r.name, preview: clip(r.preview), at: r.last, stamp: stampOf(s, r.last), badge: r.badge ?? badgeOf(0, r.unread), face: r.kind === 'member' ? r.id : undefined, room: r.id });
   }

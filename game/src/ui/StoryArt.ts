@@ -8,15 +8,15 @@ const members=['T01','T02','T03','T20'];
 export const linkHeader=(id:string,photo:string,arc?:boolean)=>
   members.includes(id) && !arc && (!photo || photo.startsWith('plain-')) ? storyPath('header-'+id) : undefined;
 
-const articles=['eval1_before','eval1_done','first_video','rival_debut','concept_reveal'];
+const articles=['eval1_done','first_video','rival_debut','concept_reveal'];
 export function scoopArt(id:string) {
   const key=/^feed:news:([a-z0-9_]+):d\d+$/.exec(id)?.[1];
   return key && articles.includes(key) ? storyPath(key) : undefined;
 }
 
 export const general=new Map([
-  ['mo_lyric','가사 노트와 연필'],['mem_bday','냉장고에 남은 케이크'],
-  ['pr_combi_photo','편의점 봉투 두 개'],['lf_lunch','오늘 점심 도시락'],['lf_room_clean','청소를 마친 현관'],
+  ['mo_lyric','가사 노트와 연필'],
+  ['pr_combi_photo','벤치에 나란히 놓인 간식 봉투'],['lf_lunch','오늘 점심 도시락'],['lf_room_clean','청소를 마친 현관'],
 ]);
 export const hobbies=new Map([
   ['T01',['영상 편집','필름 카메라']],['T02',['새벽 러닝','요리']],
@@ -41,9 +41,40 @@ export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm
 // Match the rendered line, since choices can remove earlier lines from a scene.
 const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
-  ['d1.rehearsal|나는 다시 접이식 의자에 앉아 수첩을 펼쳤다.', 'w1-08'],
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
-  ['d7.report|다 듣고 있어. 그래서 다음 주에 네가 직접 할 게 뭐야?', 'ceo-week'],
+  // 3주 여준서의 커버 영상 · 8주 사무실에 온 태건(DEC-366)
+  ...['잘생겼다.','……와.','진짜 잘생겼네.','초인종이 울리고 여준서가 문을 열었다. 다행히도 노래를 부르고 있었다.','노래.']
+    .map(line=>['w03.side-cover|'+line,'w03-cover'] as [string,string]),
+  ...['매니저님도 그거 보세요?','언제 왔는지 진태건이 내 뒤에 서 있었다. 나는 얼른 댓글창을 닫았다.','어. 얘네 데뷔했더라.','네.','잘하네.','그쵸.']
+    .map(line=>['w08.side-stage|'+line,'w08-stage'] as [string,string]),
+  // 1화 연습실: 의자 뒤에서 보는 준희 · 자리를 짚는 태건 · 앞으로 나온 도하 · 어땠냐고 묻는 태건(DEC-374)
+  ...['와.','…….','여기 진짜 잘 보이네.','그치?']
+    .map(line=>['d1.rehearsal|'+line,'w1-02-junhee-chair'] as [string,string]),
+  ...['진태건이 거울을 한번 보더니 나머지 애들을 불러 세웠다. 그러고는 제자리에서 옆으로 반 발짝 움직여 봤다.','야, 우리 그냥 다 이쪽으로 좀 옮기자.','얼마나?','그 정도. 승재야, 너도.']
+    .map(line=>['d1.rehearsal|'+line,'w1-03-taegon-mark'] as [string,string]),
+  ...['안준희가 뒤로 빠지고 남도하가 앞으로 나왔다. 조금 전까지는 그저 머리카락이 눈을 찔러 답답하겠다 싶었던 표승재의 앞머리마저도 고개를 젖히는 순간에는 다 계산된 것처럼 보였다.']
+    .map(line=>['d1.night|'+line,'w1-04-doha-center'] as [string,string]),
+  ...['매니저님, 저희 어땠어요?','응?','처음 보셨잖아요. 저희 같이 하는 거.','땀에 젖은 앞머리를 걷어 올리며 진태건이 물었다. 그 뒤로 물을 마시던 남도하도, 바닥에 주저앉아 있던 안준희도 이쪽을 보고 있었다.']
+    .map(line=>['d1.night|'+line,'w1-06a-taegon-question'] as [string,string]),
+  // 1화 밤 거울 앞에서 앞머리를 만지는 승재 · 4주 휴대폰을 내미는 도하(DEC-386)
+  ...['거울 앞에서 제 머리나 만지고 있던 표승재까지도.','나 같으면 돈 내고 보러 갈 것 같은데.','잠깐 조용해졌다.']
+    .map(line=>['d1.night|'+line,'w1-06b-seungjae-glance'] as [string,string]),
+  ...['여기서요.','남도하가 휴대폰을 내밀었다.']
+    .map(line=>['d4.morning|'+line,'w04-doha-phone'] as [string,string]),
+  // 5주 사진에서 빼 달라는 대표 · 8주 휴대폰 녹음을 듣는 승재(DEC-387)
+  ...['있지?','네.','그거 말고 한 장 더 있을 거야. 배 안 긁는 거.']
+    .map(line=>['d5.office|'+line,'w05-ceo-photo'] as [string,string]),
+  ...['형, 녹음됐어요?','어. 조용히 좀 해 봐.']
+    .map(line=>['w08.side-bell|'+line,'w08-seungjae-record'] as [string,string]),
+  // 5주 늦게 가도 되냐는 준희 · 6주 휴대폰을 보던 도하 · 7주 문 안쪽의 준희 · 8주 문틈의 준희(DEC-375)
+  ...['매니저님, 저 오늘 좀 늦게 가도 돼요?','얼마나?','한 사람만큼이요.']
+    .map(line=>['w05.side-train|'+line,'w05-junhee-late'] as [string,string]),
+  ...['내가 휴대폰을 뒤집어 놓자 남도하가 고개를 들었다. 아까부터 저걸 보고 있었구나.','왜? 뭐 더 보낼 거 있어?']
+    .map(line=>['d6.ask|'+line,'w06-doha-ask'] as [string,string]),
+  ...['어제 아침에도 안준희가 저렇게 문 안쪽에서 손을 흔들었다. 그때는 내가 밖에 있었다.','대관한 연습실에 애들 넷을 먼저 들여보내고 주차를 하고 왔더니, 실장님이 내 앞에서 출입문을 잠갔다.']
+    .map(line=>['d7.exit|'+line,'w07-junhee-door'] as [string,string]),
+  ...['문이 열리고 안준희가 얼굴을 내밀었다.','매니저님, 바쁘세요?']
+    .map(line=>['w08|'+line,'w08-junhee-peek'] as [string,string]),
 ]);
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');

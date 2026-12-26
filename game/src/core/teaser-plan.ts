@@ -21,7 +21,9 @@ export interface TeaserRules {
   gapIdeal: number;
   gapBuzzMax: number;
 }
-export interface TeaserItem { step: TeaserStep; day: number; published: boolean; publishedDay?: number }
+export interface TeaserItem { step: TeaserStep; day: number; published: boolean; publishedDay?: number;
+  /** #378 영상 티저에 담을 · 담긴 장면(teaser 단계만, album-aim.ts). 없음 = 아직 안 고름, null = 담지 않기 */
+  scene?: import('./album-aim').Scene | null }
 export interface TeaserPlan { comeback: number; items: TeaserItem[] }
 
 export const ensureTeasers = (s: GameState): Record<string, TeaserPlan> => (s.teasers ??= {});

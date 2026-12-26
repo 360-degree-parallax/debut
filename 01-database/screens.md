@@ -2,7 +2,7 @@
 
 [캡처가 있는 UX 맵](../game/docs/plans/user-flow.md) · [JSON](screens.json) · [관리자 분류](../game/infra/feedback/admin/map.mjs) · [제보 판정](../game/src/feedback.ts)
 
-분류 47개 중 실화면 39장, 상위 분류 7개, 미연결 1개다. 화면 ID를 누르면 해당 캡처 또는 대표 화면으로 이동한다. 상위 분류의 관측값은 비워 둔다. 기대 키와 실제 키 표기는 page / scene 순서다.
+분류 42개 중 실화면 34장, 상위 분류 7개, 미연결 1개다. 화면 ID를 누르면 해당 캡처 또는 대표 화면으로 이동한다. 상위 분류의 관측값은 비워 둔다. 기대 키와 실제 키 표기는 page / scene 순서다.
 
 | 화면 ID | 이름 | 상위 ID | 기대 키 | 관측 키 | 상태 | 코드 경로 |
 |---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@
 | [weekly-planner](../game/docs/plans/user-flow.md#view-weekly-planner) | 주간표 | home | weekly-planner / — | — | 대표 연결 | Today → WeekBlocks |
 | [weekly-blocks](../game/docs/plans/user-flow.md#view-weekly-blocks) | 블록 편성 | weekly-planner | weekly-planner / blocks | weekly-planner / blocks | 일치 | WeekBlocks |
 | [weekly-activity](../game/docs/plans/user-flow.md#view-weekly-activity) | 활동 고르기 | weekly-planner | weekly-planner / activity | weekly-planner / activity | 일치 | WeekBlocks → 활동 선택 |
-| [weekly-grid](../game/docs/plans/user-flow.md#view-weekly-grid) | 칸별 편집 | weekly-planner | weekly-planner / grid | weekly-planner / grid | 일치 | WeekBlocks → 주간 일정 상세 |
+| [weekly-grid](../game/docs/plans/user-flow.md#view-weekly-grid) | 예상 성적표 · 첫날 주간표 | weekly-planner | weekly-planner / grid | weekly-planner / grid | 일치 | WeekBlocks → ☰ · 첫날 WeekOverview |
 | [weekend](../game/docs/plans/user-flow.md#view-weekend) | 주말 일정 | home | weekend / — | — | 대표 연결 | Today → PersonalWeekend |
 | [weekend-room](../game/docs/plans/user-flow.md#view-weekend-room) | 주말 일정 메인 | weekend | weekend / room | weekend / room | 일치 | PersonalWeekend |
 | [weekend-activity](../game/docs/plans/user-flow.md#view-weekend-activity) | 주말 일정 상세 | weekend | weekend / activity | weekend / activity | 일치 | PersonalWeekend → 활동 |
@@ -44,13 +44,8 @@
 | [team](../game/docs/plans/user-flow.md#view-team) | TEAM | — | team / — | team / — | 일치 | App → MePane |
 | [settings](../game/docs/plans/user-flow.md#view-settings) | 설정 | team | settings / — | settings / — | 일치 | TEAM → 설정 |
 | [store](../game/docs/plans/user-flow.md#view-store) | STORE | — | store / — | — | 대표 연결 | App → Storefront |
-| [store-shop](../game/docs/plans/user-flow.md#view-store-shop) | 상품 목록 | store | store / shop | store / shop | 일치 | STORE → shop |
-| [store-attend](../game/docs/plans/user-flow.md#view-store-attend) | 출석 달력 | store | store / attend | store / attend | 일치 | STORE → attend |
 | [store-gacha](../game/docs/plans/user-flow.md#view-store-gacha) | 뽑기 | store | store / gacha | — | 미연결 | STORE → gacha |
-| [store-pass](../game/docs/plans/user-flow.md#view-store-pass) | 매니저 패스 | store | store / pass | store / pass | 일치 | STORE → pass |
 | [store-costume](../game/docs/plans/user-flow.md#view-store-costume) | 코스튬 | store | store / costume | store / costume | 일치 | STORE → costume |
-| [store-tickets](../game/docs/plans/user-flow.md#view-store-tickets) | 대화권 | store | store / tickets | store / tickets | 일치 | STORE → tickets |
-| [store-topup](../game/docs/plans/user-flow.md#view-store-topup) | 충전 | store | store / topup | store / topup | 일치 | STORE → topup |
 | [notebook](../game/docs/plans/user-flow.md#view-notebook) | 수첩 | — | notebook / — | notebook / — | 일치 | App → Notebook |
 | [menu](../game/docs/plans/user-flow.md#view-menu) | 전체 메뉴 | — | menu / — | menu / — | 일치 | App → StatusBar |
 

@@ -28,7 +28,7 @@ export function bookedCalendar(s: GameState, week: number) {
 export function noteCard(s: GameState, c: HandCard, title: string): boolean {
   const st = ensurePost(s);
   if (st.cases[c.uid]) return false;
-  st.cases[c.uid] = { uid: c.uid, task: c.task, title, members: [...c.members], reason: c.reason, day: c.day, expires: c.expires, read: false, status: 'open', replies: [], moved: null };
+  st.cases[c.uid] = { uid: c.uid, task: c.task, title, members: [...c.members], reason: c.reason, day: c.day, expires: c.expires, read: false, status: 'open', replies: [], moved: null, ...(c.partner ? { partner: c.partner } : {}) };
   return true;
 }
 
@@ -38,4 +38,11 @@ export function markBooked(s: GameState, c: HandCard, title: string): void {
   const rec = ensurePost(s).cases[c.uid]!;
   rec.status = 'booked';
   rec.read = true;
+}
+
+/** LINK 답으로 이번 주 일정에 넣은 카드(DEC-227). 주간 일정의 제안 목록에 다시 내지 않는다. */
+export function linkBooked(s: GameState): Set<string> {
+  const w = s.studio;
+  const planned = new Set([...(w?.jobs ?? []), ...Object.values(w?.calendar ?? {}), ...Object.values(w?.afternoons ?? {})].map((j) => j?.card));
+  return new Set((s.chat?.threads ?? []).filter((t) => t.vars.put === '1' && planned.has(t.vars.card)).map((t) => t.vars.card!));
 }

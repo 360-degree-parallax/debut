@@ -1,3 +1,4 @@
+import {Grade} from './pixel';
 import { TakeReplay } from './MemberTakes';
 import {completed} from './work-summary';
 import {points} from '../core/points';
@@ -50,9 +51,9 @@ export function PracticeMember({ row, member, promotion, first=false }: { row: R
           <button type="button" aria-expanded={open} onClick={() => select(open ? null : stat)}>{line}</button>
           {open && <div class="pr-observe">
             <b>{label} 관찰 기록</b>{stat.note}
-            <div class="pr-next"><span aria-hidden="true"><i style={{ width: progress * 100 + '%' }} /></span>
-              {meter.previous !== grade && stat.value > 0 && <b>{meter.previous} → {grade}</b>}
-              {next && target !== null ? next + '등급까지 ' + (target - score) + '점' : '최고 등급'}
+            <div class="pr-next" data-grade={grade}><span aria-hidden="true"><i style={{ width: progress * 100 + '%' }} /></span>
+              {meter.previous !== grade && stat.value > 0 && <b><Grade g={meter.previous}/> → <Grade g={grade}/></b>}
+              {next && target !== null ? <><Grade g={next}/>등급까지 {target - score}점</> : '최고 등급'}
             </div>
           </div>}
         </div>;
@@ -69,8 +70,8 @@ function GainLine({row}:{row:Row}){
   const meter=gradeMeter(before,value,1);
   return <div class="brief-gain">
     <span>{row.name}</span><span>{label}</span>
-    <span class="brief-track" aria-hidden="true"><i style={{width:meter.base+'%'}}/><b style={{width:(meter.width-meter.base)+'%'}}/></span>
-    <span>{meter.start!==meter.grade?meter.start+" → "+meter.grade+" · ":meter.grade+" · "}{before} → {after}</span><strong>+{value}</strong>
+    <span class="brief-track" data-grade={meter.grade} data-from={meter.start!==meter.grade?meter.start:undefined} style={{'--from':`var(--grade-${meter.start.toLowerCase()})`}} aria-hidden="true"><i style={{width:meter.base+'%'}}/><b style={{width:(meter.width-meter.base)+'%'}}/></span>
+    <span>{meter.start!==meter.grade&&<><Grade g={meter.start}/> → </>}<Grade g={meter.grade}/> · {before} → {after}</span><strong>+{value}</strong>
   </div>;
 }
 function CompactGains({rows,progress,heading,live=false}:{rows:Row[];progress:number;heading:string;live?:boolean}){
@@ -82,12 +83,13 @@ function CompactGains({rows,progress,heading,live=false}:{rows:Row[];progress:nu
         const before=points(top.change.from!,RULES),m=gradeMeter(before,top.value,progress);
         const change=m.score-before;
         const grade=m.start!==m.grade?m.start+' → '+m.grade:m.grade;
-        const next=m.next?m.next+'까지 '+m.left:'최고 등급';
+        const letters=<>{m.start!==m.grade&&<><Grade g={m.start}/> → </>}<Grade g={m.grade}/></>;
+        const next=m.next?m.next+'등급까지 '+m.left+'점':'최고 등급';
         return <div class="live-row compact-gain" key={id} data-up={m.start!==m.grade}
           aria-label={name+' '+top.label+' '+grade+' +'+change+' · '+next} title={next}>
           <FaceCrop id={id} round size={17}/><b class="gain-name">{name}</b>
-          <span class="gain-skill">{top.label} {grade}</span>
-          <span class="brief-track" aria-hidden="true"><i style={{width:m.base+'%'}}/><b style={{width:(m.width-m.base)+'%'}}/></span>
+          <span class="gain-skill">{top.label} {letters}</span>
+          <span class="brief-track" key={m.grade} data-grade={m.grade} data-from={m.start!==m.grade?m.start:undefined} style={{'--from':`var(--grade-${m.start.toLowerCase()})`}} aria-hidden="true"><i style={{width:m.base+'%'}}/><b style={{width:(m.width-m.base)+'%'}}/></span>
           <strong>+{change}</strong>
         </div>;
       })}
@@ -107,9 +109,9 @@ export function PracticeGains({s,live=false,compact=false}:{s:GameState;live?:bo
         const m=gradeMeter(before,top.value,progress);
         return <div class="live-row" key={id} data-up={m.start!==m.grade}>
           <span>{name}　{top.label}</span>
-          <b>{m.start!==m.grade?m.start+' → ':''}{m.grade}</b>
-          <span class="brief-track" key={m.grade} aria-hidden="true"><i style={{width:m.base+'%'}}/><b style={{width:(m.width-m.base)+'%'}}/></span>
-          <span>{m.next?m.next+'까지 '+m.left:'최고 등급'}</span>
+          <b>{m.start!==m.grade&&<><Grade g={m.start}/> → </>}<Grade g={m.grade}/></b>
+          <span class="brief-track" key={m.grade} data-grade={m.grade} data-from={m.start!==m.grade?m.start:undefined} style={{'--from':`var(--grade-${m.start.toLowerCase()})`}} aria-hidden="true"><i style={{width:m.base+'%'}}/><b style={{width:(m.width-m.base)+'%'}}/></span>
+          <span>{m.next?<><Grade g={m.next}/>까지 {m.left}점</>:'최고 등급'}</span>
           <strong>+{m.score-before}</strong>
         </div>;
       })}

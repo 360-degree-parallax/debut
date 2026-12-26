@@ -118,7 +118,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-date { align-self: center; margin: 6px 0 2px; }
 .chat-date span { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--t-surface-2); color: var(--t-text-2); font-family: var(--font-num); font-size: var(--fs-2xs); letter-spacing: var(--ls-label); }
 .bub.me .txt { background: var(--t-accent); color: var(--t-accent-ink); border: 0; }
-.brow > .t, .bub .t { font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); }
+.brow > .t, .bub .t { font-family: var(--font-num); font-size: 13.4px; color: var(--t-muted); }
 .chat-wait { flex: none; margin: 0; padding: 6px 2px 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); }
 .chat-wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--t-accent); animation: chat-wait 1.2s ease-in-out infinite; }
 @keyframes chat-wait { 50% { opacity: .25; } }
@@ -144,50 +144,16 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-result { margin: 4px auto 8px; padding: 0 12px; text-align: center; font-size: var(--fs-2xs); color: var(--p-text-2); }
 .chat-skill { display: inline-block; margin-left: 6px; font-size: var(--fs-2xs); color: var(--p-text-2); }
 
-/* AI 자유 대화(DEC-148 ④): 방 맨 아래 입력줄 · AI 꼬리표 · 방 안 열린 나이 확인 / 출석 / 상점 */
-.chat-ai { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 8px 0 10px; border-top: 1px solid var(--t-line); }
-.chat-ai p { margin: 0; }
-.chat-ai-row { display: flex; gap: 6px; }
-.chat-ai-input { flex: 1 1 0; min-width: 0; width: 0; min-height: var(--tap); padding: 0 10px; text-overflow: ellipsis; border-radius: var(--r-md); border: 1px solid var(--t-line-strong); background: var(--t-surface); color: var(--t-text); font: inherit; font-size: var(--fs-md); }
-.chat-ai-btn { flex: none; min-height: var(--tap); padding: 0 12px; border-radius: var(--r-md); border: 1px solid var(--t-line-strong); background: var(--t-surface-3); color: var(--t-text); cursor: pointer; font-size: var(--fs-sm); }
-.chat-ai-gate .chat-ai-row .chat-ai-btn { flex: 1 1 0; }
-.chat-ai-btn.primary { background: var(--t-accent); color: var(--t-accent-ink); border-color: var(--t-accent); font-weight: var(--fw-bold); }
-.chat-ai-warn { color: var(--t-accent); }
-.chat-ai-left { text-align: right; font-size: var(--fs-2xs); }
-.chat-ai-input::placeholder { font-size: var(--fs-sm); color: var(--t-muted); }
-.chat-ai-row .chat-ai-btn.primary { min-width: var(--tap); padding: 0 10px; font-size: var(--fs-xs); }
-.chat-ai-left { margin-top: -2px; }
-.brow .b-side { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding-bottom: 2px; }
-.b-side .t { padding-bottom: 0; font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-muted); line-height: 1.3; }
-.b-side .ai-report, .b-side .ai-tag { white-space: nowrap; }
-.ai-mark { display: inline-flex; align-items: center; gap: 2px; }
-/* 먼저 보내기 접기(AI 입력줄이 보일 때): 한 줄 버튼 */
+/* 먼저 보내기 접기: 한 줄 버튼 */
 .chat-first-fold { flex: none; border-top: 1px solid var(--t-line); padding: 4px 0; }
 .chat-first-btn { width: 100%; min-height: var(--tap); display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: var(--r-md); border: 1px dashed var(--t-line-strong); background: transparent; color: var(--t-text-2); font-size: var(--fs-sm); cursor: pointer; }
 .chat-first-btn.open { border-style: solid; background: var(--t-surface-2); }
 .chat-first-btn i { font-style: normal; color: var(--t-muted); }
 .chat-first { max-height: 34%; }
-.ai-tag { padding: 0 5px; border-radius: 999px; border: 1px solid var(--t-line-strong); font-family: var(--font-num); font-size: var(--fs-2xs); color: var(--t-text-2); line-height: 1.5; }
-.ai-report { min-height: var(--tap); min-width: var(--tap); margin: -17px 0; padding: 0 6px; border: 0; background: transparent; color: var(--t-muted); font-size: var(--fs-2xs); cursor: pointer; text-decoration: underline; }
-.ai-report:disabled { text-decoration: none; cursor: default; }
-.wrap.app .ai-report { min-width: var(--tap); } /* tokens.css의 .wrap.app * { min-width: 0 }보다 세게: 글이 짧아도(「신고」) 누르는 칸 44px */
-.chat-sub { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 var(--sp-3); }
 
-/* 입력줄 하나: ＋(먼저 보내기 시트) · 글 칸(AI) · 보내기 */
+/* 입력줄: ＋(먼저 보내기 시트) */
 .chat.chat-in { position: relative; }
-.chat-composer { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-.chat-plus { flex: none; box-sizing: border-box; width: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: var(--r-md); border: 1px solid var(--t-line-strong); background: var(--t-surface-3); color: var(--t-text); font-size: var(--fs-lg, 20px); line-height: 1; cursor: pointer; }
 .chat-daygo { flex: none; min-height: 44px; margin: 6px var(--sp-3); }
-.chat-plus.wide { width: 100%; flex: 1 1 auto; padding: 0 12px; font-size: var(--fs-sm); }
-.chat-ai-input:disabled, .chat-ai-fake { background: var(--t-surface-2); color: var(--t-muted); }
-.chat-ai-fake { text-align: left; text-overflow: ellipsis; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; cursor: pointer; }
-.chat-ai-input:disabled::placeholder { color: var(--t-muted); }
-.chat-ai-chip { flex: none; min-height: var(--tap); padding: 0 12px; border-radius: 999px; border: 1px solid var(--t-line-strong); background: var(--t-surface-3); color: var(--t-text); font-size: var(--fs-xs); cursor: pointer; }
-.chat-sheet-wrap { position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-end; background: rgba(0, 0, 0, .45); }
-.chat-sheet { width: 100%; max-height: 72%; display: flex; flex-direction: column; background: var(--t-bg); border-radius: var(--r-lg, 16px) var(--r-lg, 16px) 0 0; border-top: 1px solid var(--t-line-strong); padding: 4px var(--sp-3) calc(8px + env(safe-area-inset-bottom)); }
-.chat-sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap); }
-.chat-sheet-x { box-sizing: border-box; width: 44px; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--t-text-2); font-size: var(--fs-md); cursor: pointer; }
-.chat-sheet .chat-opts.chat-first { flex: 1 1 auto; max-height: none; min-height: 0; border-top: 0; padding-top: 0; }
 
 .friday-log > * { flex: none; }
 .friday-log .friday-inner { color: var(--t-text-2); margin: 6px 4px; line-height: 1.65; font-size: var(--fs-md); word-break: keep-all; overflow-wrap: anywhere; }
@@ -257,6 +223,8 @@ dialog.sunday-view { color:#fff; margin:auto; width:min(96vw,850px); max-width:9
 .sunday-inner p { margin:3px 0; }
 .sunday-answers { flex:none; display:grid; gap:7px; padding:5px 0 10px; }
 .sunday-answers .chat-opt { min-height:48px; padding:12px 14px; }
+/* 어두운 화면에서 흰 바탕에 흰 글이 되어 답이 안 보이던 것 고침 */
+.wrap.app .pane-chat.chat .sunday-answers button.chat-opt { background:#3a2a72; color:#f6f1ff; border:1px solid #a98ce8; }
 .ticket-start,.ticket-reply { flex:none; }
 
 /* 모든 폭에서 LINK 목록의 제목과 탭을 정렬한다. 대화방은 별도 구성. */
@@ -273,12 +241,6 @@ main.tabbed .pane-chat.chat:has(.chat-top) {padding-top:0;gap:0}
 .night-typing .txt {letter-spacing:3px;font-weight:700;color:var(--t-text-2)}
 
 /* 첫 개인톡: 입력 중 표시는 짧게, 답이 뜨면 진행 버튼을 내린다. */
-.chat .bub.night-dots {display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-width:40px;min-height:28px}
-.night-dots i {width:4px;height:4px;border-radius:50%;background:currentColor;animation:first-link-dot .75s ease-in-out infinite alternate}
-.night-dots i:nth-child(2){animation-delay:.10s}
-.night-dots i:nth-child(3){animation-delay:.20s}
-@keyframes first-link-dot {from{opacity:.45}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.night-dots i{animation:none}}
-.chat.chat-in[data-scene="d1.dm"] .night-auto-controls {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+.chat.chat-in[data-scene] .night-auto-controls {display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
 .night-auto-controls small {color:var(--t-text-2)}
 .chat .night-auto-controls .chat-opt {width:auto;min-height:44px;padding-inline:12px}

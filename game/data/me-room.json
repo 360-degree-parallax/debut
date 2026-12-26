@@ -1,0 +1,15 @@
+{
+  "_about": "LINK 「나에게」 방(DEC-381). 들은 말 · 본 것의 문장은 기존 저장 · data/notebook-notes.json 그대로. 여기는 새 이름표만.",
+  "_todo": "codex",
+  "title": "나에게",
+  "count": "들은 말과 본 것 {n}개",
+  "tabAll": "모두",
+  "from": "{name} 대화에서",
+  "goChat": "대화",
+  "goScene": "장면",
+  "group": "단체 대화",
+  "direct": "개인 대화",
+  "empty": "아직 들은 말과 본 것이 없어요.",
+  "heard": "들은 말",
+  "seen": "본 것"
+}

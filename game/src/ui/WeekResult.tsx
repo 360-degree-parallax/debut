@@ -19,8 +19,8 @@ import {weekRange} from './week-run';
 import './week-result.css';
 import {ManagerUnlock} from './ManagerUnlock';
 import {levelsOf,markLevels,riseSince,seenLevels} from './manager-unlock';
+import {litLevels,riseStars,saveLit} from './manager-stars';
 import {TEAM,fill} from './team-view';
-import {paidMode} from './edition-store';
 import {WeekReaction,weekReactionReady} from './pulse/WeekReaction';
 import EDITION from '../../data/edition-ui.json';
 import { faceArt } from './new-art';
@@ -29,10 +29,10 @@ const STOP:Record<string,string>={
   weekend:'금요일까지 마쳤어요. 주말 일정을 확인해 주세요.',
   choice:'답이 필요한 일이 있어 잠깐 멈췄어요. 답하면 이어서 진행해요.',event:'진행 중 사건이 생겨 잠깐 멈췄어요. 답하면 이어서 진행해요.',
   mission:'이번 주 목표를 먼저 골라 주세요.',blocked:'일정을 그대로 진행할 수 없어 멈췄어요. 주간 일정을 확인해 주세요.',
-  empty:'빈 날이 있어 멈췄어요.',vigor:'활력이 부족해 다음 날로 넘어가지 못했어요.',limit:'잠깐 쉬었다가 이어서 진행해요.',
+  empty:'빈 날이 있어 멈췄어요.',limit:'잠깐 쉬었다가 이어서 진행해요.',
   unconfirmed:'평일 일정을 먼저 확정해 주세요.',tutorial:'첫 주 안내 중이에요.',
 };
-export function stopText(stop:string){return stop==='vigor'&&paidMode()?EDITION.stop:STOP[stop]??''}
+export function stopText(stop:string){return stop==='gate'?EDITION.stop:STOP[stop]??''}
 /** 멈춘 이유별 버튼 한 개(카드를 닫고 홈에서 그 일을 함). 연락 · 사건으로 잠깐 멈춘 것은 카드 없이 스스로 이어 가므로 여기 없음 */
 const NEXT:Record<string,string>={
   weekend:'주말 일정 정하기',mission:'이번 주 목표 고르기',blocked:'주간 일정 확인하기',empty:'주간 일정 확인하기',unconfirmed:'주간 일정 확인하기',
@@ -60,10 +60,11 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
   // 매니저 능력이 올랐으면(DEC-201): 열리는 답이 있으면 확인 뒤 한 장, 없으면 결과 줄 한 줄만
   const [rise]=useState(()=>riseSince(seenLevels(s),levelsOf(s)));
   const [unlock,showUnlock]=useState(false);
-  const done=()=>{markLevels(s);close();};
+  // 지금까지 켠 별도 오늘 날짜로 다시 적음(새 게임에 옛 기록이 남지 않게)
+  const done=()=>{markLevels(s);saveLit(s,litLevels(s));close();};
   // DEC-199: 한 주를 마친 카드에서만, 읽을 반응이 있을 때 팬 반응 한 장을 먼저 보여 준다
   const [reaction,showReaction]=useState(false);
-  const goOn=()=>rise.answers.length?showUnlock(true):done();
+  const goOn=()=>riseStars(s,rise).length?showUnlock(true):done();
   const {cards,first,last}=weekRange(s,log);
   const works=cards.filter(c=>kindOf(c));
   const best=works.reduce<ResultCard|undefined>((b,c)=>!b||rank(c)>rank(b)?c:b,undefined);
@@ -106,7 +107,7 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
       </div>
     </div>
     {reaction&&!unlock&&<WeekReaction s={s} next={()=>{showReaction(false);goOn();}}/>}
-    {unlock&&<ManagerUnlock rise={rise} done={done}/>}
+    {unlock&&<ManagerUnlock s={s} rise={rise} done={done}/>}
     <div class="ws-actions"><button class="ws-go" onClick={()=>log.stop==='weekend'&&weekReactionReady(s)?showReaction(true):goOn()}>{label}<i aria-hidden="true">›</i></button></div>
   </section>;
 }

@@ -2,12 +2,12 @@
   "_about": "DEC-197 하루 화면 그림 연결표(월요일 목표 카드 · 하루 장면 · 금요일 컷). 경로는 public 기준. core/week-art.ts가 읽고, 한 화면 · 한 주 안에서 같은 그림을 되풀이하지 않음.",
   "goal": {
     "mission": {"group-video": "art/story/week2/video-1.webp", "song": "art/story/week2/song-2.webp", "field": "art/story/week2/field-1.webp", "rest": "art/story/week2/rest-1.webp"},
-    "category": {"콘텐츠": "art/story/week2/video-2.webp", "대외 활동": "art/story/week2/field-2.webp", "멤버 관리": "art/story/week2/rest-2.webp", "실력 육성": "art/story/week2/song-1.webp", "팬덤": "art/story/w17.webp", "데뷔 준비": "art/story/w34.webp", "회사 운영": "art/story/w96.webp"},
+    "category": {"콘텐츠": "art/story/week2/video-2.webp", "대외 활동": "art/story/week2/field-2.webp", "멤버 관리": "art/story/week2/rest-2.webp", "실력 육성": "art/story/week2/song-1.webp", "팬덤": "art/story/w17.webp", "데뷔 준비": "art/story/w34.webp", "회사 운영": "art/story/w12.webp"},
     "spare": ["art/story/week2/video-2.webp", "art/story/week2/field-2.webp", "art/story/week2/rest-2.webp", "art/story/week2/song-1.webp"]
   },
   "day": {
     "shoot": ["art/story/w1-16.webp", "art/story/w10.webp"],
-    "group": ["art/story/w1-10-vn.webp", "art/story/w1-11.webp", "art/story/w1-01.webp", "art/story/extend.webp", "art/story/w13.webp", "art/story/debut.webp"],
+    "group": ["art/story/w1-10-vn.webp", "art/story/w1-11.webp", "art/story/w1-01.webp", "art/story/extend.webp", "art/story/w13.webp"],
     "vocal": ["art/story/week2/song-1.webp", "art/story/w34.webp", "art/story/mo_lyric.webp"],
     "rest": ["art/story/dorm-night.webp", "art/story/dorm-pm.webp", "art/story/dorm-am.webp", "art/story/lf_room_clean.webp", "art/story/week2/rest-2.webp"],
     "field": ["art/story/w88.webp", "art/story/rival_debut.webp", "art/story/w108.webp"],

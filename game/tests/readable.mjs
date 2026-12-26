@@ -1,4 +1,4 @@
-// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정 · 출석 · 활력 창(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
+// 밝은 화면의 글자 대비와 뒤로 버튼 검사 — 수첩 다섯 탭 · 주간 일정(2026-12-22: 수첩 제목이 흰 바탕에 흰 글자, 작은 폰에서 뒤로 버튼이 눌리지 않았음).
 // 실행(game/에서): node tests/readable.mjs
 import {createRequire} from 'node:module';
 import {execSync} from 'node:child_process';
@@ -92,17 +92,26 @@ try {
     };
     const teamTab=async name=>{await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();await p.locator('.pane-me .nb-tabs button').filter({hasText:name}).first().click();};
     await teamTab('멤버');await sweep('멤버');
-    await p.locator('.t1-card').first().click();await sweep('멤버 크게');
-    await p.locator('.t1-name').click();await sweep('프로필');
+    // DEC-381: 옛 프로필의 이력은 활동 이력 판, 오늘 업무는 일정과 보고의 「할 일과 기록」에서 잼
+    await p.locator('[data-team-profile]').click();await p.locator('.ml-sheet .nb-detail').waitFor();
+    for(const f of await faint('.ml-sheet'))bad.push([width,'활동 이력','멤버 쪽',f].join(' '));
+    await p.locator('.ml-sheet .ml-x').click();
+    await p.locator('[data-team-goal]').click();await p.locator('[data-plan-log]').click();await p.locator('.dk-todo').waitFor();
+    for(const f of await faint('.dk-todo'))bad.push([width,'할 일과 기록','업무 쪽',f].join(' '));
+    for(const f of await faint('.dk-tab-rec'))bad.push([width,'할 일과 기록','기록 쪽',f].join(' '));
+    await p.locator('.dk-x').click();
+    await p.locator('.tr-back').click();
     await teamTab('관계');await sweep('관계');
-    await p.locator('[data-team-rellist]').click();await sweep('관계 목록');
+    // DEC-369: 「목록」 대신 얼굴을 누른 줄 목록 → 두 사람 상세 · 나와 멤버 상세를 잼
+    for(const [n,name] of [[0,'나와 멤버 상세'],[1,'두 사람 상세']]){await teamTab('관계');await p.locator('.t1-node').first().click();if(!n)await sweep('관계 얼굴');await p.locator('.t1-focus .nb-row').nth(n).click();await p.locator('.t1-pair').waitFor();await sweep(name);}
     await teamTab('지나온 길');await sweep('지나온 길');
-    await p.locator('[data-team-records]').click();await sweep('기록');
-    await teamTab('지나온 길');await p.locator('[data-team-scripts]').click();await sweep('장면 목록');
+    if(await p.locator('.rw-tile[data-kind=scene]').count()){await p.locator('.rw-tile[data-kind=scene]').last().click();await p.waitForTimeout(420);await sweep('장면 크게');if(await p.locator('.rw-more').count()){await p.locator('.rw-more').first().click();await sweep('그 주의 기록');await p.locator('.rw-sheet header button').click();}await p.locator('.rw-back').click();}
+    if(await p.locator('[data-team-todo]').count()){await p.locator('[data-team-todo]').evaluate(e=>e.click());await sweep('남은 일');await p.locator('.rw-sheet header button').click();}
+    if(await p.locator('.pane-me .ep-back').count())await p.locator('.pane-me .ep-back').click(); // DEC-233 빈 미리 보기는 탭을 덮음
     await teamTab('나와 회사');
     await sweep('사무실');
-    for(const id of ['work','desk','growth','facility','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);}
-    await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-office="skills"]').click();await sweep('능력 전부');
+    for(const id of ['desk','growth','money','dorm']){await teamTab('나와 회사');await p.locator(`[data-office="${id}"]`).click();await sweep(id);if(id==='desk')await p.locator('[data-manager] .sk-back').click();if(id==='money')await p.locator('.tr-money .tr-back').click();}
+    await teamTab('나와 회사');await p.locator('[data-office="desk"]').click();await p.locator('[data-sky="care"]').click();await sweep('별자리 길');await p.locator('[data-manager="road"] .sk-back').click();await p.locator('[data-office="career"]').click();await sweep('사원증');await p.locator('[data-manager="card"] .sk-back').click();await p.locator('[data-manager="sky"] .sk-back').click();
     await start('tuesday'); // DEC-197: 월요일은 목표 화면이라 평일 HOME에서 봄
     await button('주간표');
     const back=p.locator('.hm-detail .pickback');
@@ -113,14 +122,6 @@ try {
     });
     if(blocked)bad.push(width+' 주간 일정 뒤로 버튼: 9점 중 '+blocked+'점이 가림');
     await start('day');
-    await p.locator('.mtabs button').filter({hasText:'STORE'}).first().click();
-    await button('출석 도장');
-    await p.locator('.stamps .sh-day').first().waitFor();
-    for(const f of await faint('.op-att'))bad.push([width,'출석',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/att-'+width+'.png'});
-    await p.locator('.sb-vg').first().click();
-    for(const f of await faint('.vg-shell'))bad.push([width,'활력 창',f].join(' '));
-    if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/vg-'+width+'.png'});
     // 유료판(DEC-189 · 202, 기본): STORE 없이 설정의 진행 속도 · 저장과 구매 · 구매 화면. ?editiongate = 검사 브라우저도 사람처럼 막음
     await start('gate','&editiongate');
     if(await p.locator('.mtabs button').filter({hasText:'STORE'}).count())bad.push(width+' 유료판에 STORE 탭이 남음');

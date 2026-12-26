@@ -16,15 +16,6 @@
   },
   "managerAge": { "value": 28, "status": "확정", "source": "사용자 확정 2026-12-14 · 극중 매니저 나이. 이용자 나이와 별개" },
   "practiceTags": { "value": { "steady": 40, "rapid": 220 }, "status": "가안", "source": "사용자 2026-12-14 — 연습 결과 A안 · 표시 점수 기준, 성장 계산과 독립. rapid 17 → 22(DEC-158): DEC-157 평일 성장 ×1.3 뒤 섞기 방식 급성장이 20%로 늘어 다시 10%대로(시뮬 시드 60: 21.1 · 68.5 · 10.4%). 그 전 rapid 15 → 17: 섞기 방식 첫 28일 연습 성장 태그가 정체 · 성장 · 급성장 ≈ 15 · 75 · 10%에 가깝게(시뮬 시드 60, tests/grade-sim.print.test.ts: 17.6 · 72.2 · 10.2%)" },
-  "vigor": {
-    "cap": { "value": 3, "status": "확정", "source": "DEC-187 · 2026-12-22" },
-    "passCap": { "value": 6, "status": "확정", "source": "DEC-187 · 2026-12-22" },
-    "morningHour": { "value": 6, "status": "가안", "source": "DEC-166 · 기기 시간 오전 지급" },
-    "eveningHour": { "value": 18, "status": "가안", "source": "DEC-166 · 기기 시간 오후 지급" },
-    "weekCost": { "value": 1, "status": "가안", "source": "주간 진행 · 새 주 시작 시 한 번" },
-    "tutorialDays": { "value": 7, "status": "확정", "source": "첫 주 무료" },
-    "adWaitSec": { "value": 3, "status": "가안", "source": "DEC-147 · 광고 대역 화면 대기 초(진짜 광고 SDK 전 자리)" }
-  },
   "scriptLog": {
     "autoCharMs": { "value": 60, "status": "가안", "source": "DEC-150 · 대본 로그 자동 넘김(⏵) = 글자 수 × 이 값(ms) + autoBaseMs. 자동은 기본 꺼짐(사용자 2026-12-13)" },
     "autoBaseMs": { "value": 800, "status": "가안", "source": "DEC-150 · 자동 넘김 기본 대기(ms)" },
@@ -36,14 +27,17 @@
     "dmMinHours": { "value": 1, "status": "가안", "source": "DEC-152 · 마지막으로 나간 뒤 선톡이 오는 가장 이른 때(실제 시간)" },
     "dmMaxHours": { "value": 6, "status": "가안", "source": "DEC-152 · 마지막으로 나간 뒤 선톡이 오는 가장 늦은 때(실제 시간)" },
     "fastReplyHours": { "value": 2, "status": "가안", "source": "DEC-152 · 선톡이 온 시각부터 이 시간 안에 답하면 빠른 답(실제 시간)" },
-    "fastBonusChemi": { "value": 1, "status": "확정", "source": "DEC-152 · 빠른 답이면 그 멤버 호감도(공개 값) +1, 늦어도 손해 없음(사용자 2026-12-13)" }
+    "fastBonusChemi": { "value": 1, "status": "확정", "source": "DEC-152 · 빠른 답이면 그 멤버 호감도(공개 값) +1, 늦어도 손해 없음(사용자 2026-12-13)" },
+    "tutorialDays": { "value": 7, "status": "확정", "source": "첫 주는 선톡이 오지 않음(튜토리얼 날 수)" },
+    "awayHours": { "value": 24, "status": "가안", "source": "DEC-310 · 마지막으로 나간 뒤 실제 시간으로 이만큼 지나 열었고 그사이 온 선톡이 있으면 그 멤버의 LINK 대화방에서 시작" }
   },
   "weekPlan": {
-    "value": { "watchPoints": 40, "cancelWon": [100000,80000,60000,40000], "clientLoss": [5,4,3,2], "motivation": 1, "growth": 0.05, "threshold": 0.8, "rapport": 1, "guard": -2, "routeXp": 1, "studyXp": 0.5, "outingXp": 0.2, "meetingXp": 0.3 },
+    "value": { "cancelWon": [100000,80000,60000,40000], "clientLoss": [5,4,3,2], "motivation": 1, "growth": 0.05, "threshold": 0.8, "rapport": 1, "guard": -2, "routeXp": 1, "studyXp": 0.5, "outingXp": 0.2, "meetingXp": 0.3 },
     "status": "가안",
-    "source": "#148 A+C 참관 시 개인 연습 표시 성장 +4(참관 기력 비용은 2026-12-17 매니저 기력 폐지로 삭제). guard −1 → −2(DEC-170, 사용자 2026-12-15, balance-plan R4: 1년 경계 −5~−14). guard = DEC-159 가안: 한 주 원안 80% 이상 지키면 멤버 모두 경계심 −1(믿을 만한 매니저). 주말 혼합형 UX 사용자 승인 2026-12-14 · 외출 경험 0.2, 약속 경험 0.3, 주말 휴식 활동은 2026-12-17 폐지. studyXp = 데뷔 준비 주간 주말 학습 반나절 경험(사용자 2026-12-14 밸런스: 1 → 0.5, 조금 느리게). 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md · 검증값. 기존 동선·협상 0~3단계에 D~A 적용. 거래처는 기존 거래 실적 단위. S 미적용 · 카드·급한 일로 바뀐 칸은 지킴(DEC-171 ④)"
+    "source": "참관의 능력 +40은 DEC-340(사용자 2026-12-25)로 없앰. guard −1 → −2(DEC-170, 사용자 2026-12-15, balance-plan R4: 1년 경계 −5~−14). guard = DEC-159 가안: 한 주 원안 80% 이상 지키면 멤버 모두 경계심 −1(믿을 만한 매니저). 주말 혼합형 UX 사용자 승인 2026-12-14 · 외출 경험 0.2, 약속 경험 0.3, 주말 휴식 활동은 2026-12-17 폐지. studyXp = 데뷔 준비 주간 주말 학습 반나절 경험(사용자 2026-12-14 밸런스: 1 → 0.5, 조금 느리게). 07-ideation/ux-2026-12-14/DEBUT-week-handoff.md · 검증값. 기존 동선·협상 0~3단계에 D~A 적용. 거래처는 기존 거래 실적 단위. S 미적용 · 카드·급한 일로 바뀐 칸은 지킴(DEC-171 ④)"
   },
-  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 100, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "requestWeeks": [2, 5, 8, 11], "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
+  "fanWatch": { "value": { "on": true, "windowDays": 28, "candidateDays": 14, "experimentAccounts": 2, "repeatSources": 2, "repeatAccounts": 2, "repeatEvidence": 3, "lines": 2, "keep": 200 }, "status": "가안", "source": "09-handoff/weekly-ux/fandom-f1-f4.md(2026-12-25 설계 검토안, DEC-339). windowDays = 오늘과 지난 27일. candidateDays = 팬 활동 후보 만료(생긴 날 포함). experimentAccounts = 원본 하나의 같은 구간을 짚은 계정 수(한 번 실험). repeat* = 반복 제안(원본 · 계정 · 근거). lines = 수첩 「반응 살피기」 줄 수. keep = 저장에 남기는 관찰 수. on = false면 기능 전체가 꺼짐" },
+  "studio": { "value": { "firstDay": 0, "recordingDay": 9, "parallelMinutes": 120, "pointScale": 100, "parallelGrowth": 0.32, "eventGrowth": 0.3, "eventRate": 1.6, "specialRate": 2, "specialStamina": 4, "opportunityDay": 2, "specialLevels": [1,1,1,2], "lowStamina": 25, "tiredStamina": 40, "examLead": 3, "parallelFatigue": 4, "parallelRest": 4, "sceneStartDay": 7, "sceneGap": 2, "requestWeeks": [2, 5, 8, 11], "interruptAfter": 30, "pairMinutes": 60, "repeatLimit": 2, "independentAfter": 2, "archiveWeeks": 12, "leadByGoal": ["T20", "T03", "", "T01"] }, "status": "가안", "source": "game/docs/plans/studio.md · 주간 운영 검증. tiredStamina = 주간 일정에서 컨디션을 「지침」으로 보이는 선(DEC-311, 글만 바뀜). leadByGoal = 주간 목표(합동 영상 · 외부 일정 · 회복 · 데뷔곡 준비)마다 추가 일정 · 특별 선택의 중심 멤버 id(빈 칸 = 없음, DEC-134 #14 정리 — 코드에 박아 두었던 값을 옮김)" },
   "_about": "제품 규칙 값. 값마다 status(확정|승인대기|가안) · source(DEC/문서). 시험용 시작값은 fixtures/에만 둔다. 검사: tools/check-config.mjs",
   "relations": {
     "decay": {
@@ -219,7 +213,6 @@
           "at0": 0.5,
           "at100": 1.5
         },
-        "firstWeek": { "days": 7, "factor": 0.2 },
         "fieldFactor": { "allure": 2.2 },
         "top": { "from": 90, "factor": 0.7 },
         "prepWeekday": 1.3,
@@ -359,6 +352,11 @@
       "value": 35,
       "status": "가안",
       "source": "와이어프레임 v2 ⑤ 체력 · 멘탈 · 의욕 막대 35 미만 빨강(DEC-108)"
+    },
+    "teamStaminaBar": {
+      "value": 50,
+      "status": "가안",
+      "source": "DEC-248 TEAM 멤버 화면: 체력 50 밑은 산호색(화면 표시만, 판정에 쓰지 않음)"
     },
     "fixedCostPerDay": {
       "value": {
@@ -795,7 +793,7 @@
         {
           "day": 27,
           "name": "첫 월말 평가",
-          "target": 41
+          "target": 45
         },
         {
           "day": 55,
@@ -810,7 +808,7 @@
         }
       ],
       "status": "가안",
-      "source": "데뷔 평가 target 52 → 50(DEC-170, 사용자 2026-12-15, balance-plan E3 중간값: 시드 60 현장 위주 첫 시도 67% → 87%. 48이면 93%지만 데뷔가 당겨져 1년 끝 잔고 중앙 781 → 553만으로 줄어 50으로 정함, 50이면 658만). DEC-077 ③ 창업 ~ 데뷔 3달(월말 두 번 + 데뷔 평가) · 날짜는 한 달 = 28일(idol.monthDays). 기준(target)은 본업 평균 가안 — 월말은 연습생 전원, 데뷔 평가는 본업 평균 상위 5명. 2026-12-11 다시 맞춤(DEC-081 셀렉 5명 기준): tests/debut-sim.ts 시뮬(시드 60개 × 손패 플레이 셋 · 본업 평균은 소수 한 자리, 셀렉은 무작위 5명) 첫 결과 통과율 — 옛 기준 45 · 52 · 58이면 연습 위주 85 · 82 · 70% / 섞기 55 · 48 · 37% / 현장 위주 3 · 0 · 0%. 섞기(오전 연습 · 오후 카드, 급한 일 챙김)가 70~85% 통과하게 41 · 48 · 52 → 연습 위주 98 · 98 · 98% / 섞기 80 · 77 · 78% / 현장 위주 12 · 0 · 0%. 재는 법: DEBUT_SIM=60 npx vitest run tests/debut-sim.print.test.ts --silent=false"
+      "source": "첫 월말 평가 target 41 → 45(DEC-237 ⑤, 사용자 2026-12-24: 첫 주 성장을 2주차와 같게 하면서 통과율을 전과 비슷하게. 자유 편성 자동 진행 방식 4 × 30판: 전 58% → 성장만 72% → 45이면 60%). 데뷔 평가 target 52 → 50(DEC-170, 사용자 2026-12-15, balance-plan E3 중간값: 시드 60 현장 위주 첫 시도 67% → 87%. 48이면 93%지만 데뷔가 당겨져 1년 끝 잔고 중앙 781 → 553만으로 줄어 50으로 정함, 50이면 658만). DEC-077 ③ 창업 ~ 데뷔 3달(월말 두 번 + 데뷔 평가) · 날짜는 한 달 = 28일(idol.monthDays). 기준(target)은 본업 평균 가안 — 월말은 연습생 전원, 데뷔 평가는 본업 평균 상위 5명. 2026-12-11 다시 맞춤(DEC-081 셀렉 5명 기준): tests/debut-sim.ts 시뮬(시드 60개 × 손패 플레이 셋 · 본업 평균은 소수 한 자리, 셀렉은 무작위 5명) 첫 결과 통과율 — 옛 기준 45 · 52 · 58이면 연습 위주 85 · 82 · 70% / 섞기 55 · 48 · 37% / 현장 위주 3 · 0 · 0%. 섞기(오전 연습 · 오후 카드, 급한 일 챙김)가 70~85% 통과하게 41 · 48 · 52 → 연습 위주 98 · 98 · 98% / 섞기 80 · 77 · 78% / 현장 위주 12 · 0 · 0%. 재는 법: DEBUT_SIM=60 npx vitest run tests/debut-sim.print.test.ts --silent=false"
     },
     "extension": {
       "value": {
@@ -902,6 +900,7 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-task-cards.md §2 — 키우기 3일 · 기회 2일. 급한 일 1~2일은 data/hand.json urgent days"
     },
+    "urgentMinutes": { "value": 30, "status": "확정", "source": "DEC-235 (2026-12-23 사용자) — 급한 톡을 들어주면 일정 칸에 넣지 않고 그날 일정 전에 따로 30분" },
     "urgentMargin": {
       "value": {
         "stamina": 15,
@@ -1262,6 +1261,17 @@
       "status": "가안",
       "source": "게임 설계값(근거 없음). 공식 계정 팔로워 = base + 팬덤 × perFandom + 인기 × perPopularity. 시험 시작(인기 5 · 팬덤 3) ≈ 700명, 팬덤 30이면 수천 명 — 신인은 작게(RES-088 최상위 팬덤 수치를 옮기지 않음)"
     },
+    "memberFollowers": {
+      "value": {
+        "base": 0.45,
+        "span": 0.45,
+        "half": 600,
+        "postWeight": 100,
+        "offset": 0.006
+      },
+      "status": "가안",
+      "source": "DEC-380 계정 화면의 멤버 팔로워. 공개 값만 씀: 공식 팔로워 × (base + span × s/(s+half) + 멤버 고정 차이), s = 공개 글 수 × postWeight + 좋아요 합. 공식보다 크지 않고 공식이 줄 때만 줄어듦."
+    },
     "article": {
       "value": {
         "mult": 1
@@ -1616,6 +1626,13 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-chat.md §4-2 통화 규칙 — 하루 최대 1통, 밤(22시~) 또는 긴급(멘탈 바닥). 창업 판은 fromDay째부터(DEC-086 톡 → PULSE → 통화 순)"
     },
+    "redial": {
+      "value": {
+        "days": 1
+      },
+      "status": "확정",
+      "source": "DEC-350 사용자 확정 2026-12-24 「놓친 전화는 다음날 아침까지 가능」. 긴급 연락 · 숙소 앞 안전 확인은 기한 없음(chat.ts redialOpen)"
+    },
     "typing": {
       "value": {
         "baseMs": 1600,
@@ -1649,6 +1666,8 @@
   },
   "activity": {
     "_about": "활동기(DEC-085 · DEC-090): 공백 → 대표가 컴백 날짜 → 준비 6주 → 쇼케이스 → 활동 4주 → 결산 → 공백. 엔진은 src/core/activity.ts, 글 · 일정 업무 · 가상 방송 이름은 data/activity.json. 숨은 값(멤버별 대중 인지 · 코어팬 · 앨범 완성도)은 화면에 숫자로 나가지 않음. 모두 가안.",
+    "newsong": {"value": {"base": 400, "perFandom": 30, "grow": [1, 1.5, 2, 3], "heartRate": [0.68, 0.74, 0.76, 0.78]}, "status": "가안", "source": "DEC-351 2026-12-25 공개 전 라이브의 시청자 · 하트 수. 팬덤에서 계산해 보여 주기만(게임 값 아님). grow · heartRate = 고르기 전 · 첫 답 · 둘째 답 · 공개"},
+    "fansignNote": {"value": {"match": 2, "other": 1}, "status": "가안", "source": "DEC-220 2026-12-23 팬사인회 쪽지: 건넨 멤버 의욕 +1, 쪽지와 맞으면 +2. 안 맞아도 벌 없음"},
     "stageDay": {
       "value": {
         "pickMotivation": 2, "firstPickMotivation": 4, "pubShare": 0.5,
@@ -1891,7 +1910,7 @@
     }
   },
   "profile": {
-    "_about": "멤버 프로필 놀이(DEC-092): 생일 사건 · 선물 · 좋아함/싫어함 알아내기. 엔진은 src/core/bonds.ts, 글은 data/bonds.json. 값은 모두 가안",
+    "_about": "멤버 프로필 놀이(DEC-092): 생일 사건 · 좋아함/싫어함 알아내기. 엔진은 src/core/bonds.ts, 글은 data/bonds.json. 값은 모두 가안",
     "calendar": {
       "value": {
         "startMonth": 1,
@@ -1908,26 +1927,10 @@
       "status": "가안",
       "source": "08-spec/systems/con-05-character-schema.md §2-6 ① 생일 사건: 생일 아침 브리핑 + 단톡 사건(data/incidents.json birthday: 깜짝 파티 · 축하 톡만 · 바빠서 못 챙김, 한 해 한 번). 팬 생카(BUZZ · PULSE)는 데뷔 뒤에만"
     },
-    "gift": {
-      "value": {
-        "cost": 30000,
-        "perDay": 1,
-        "sameMemberDays": 7,
-        "like": {
-          "rapport": 2,
-          "mental": 2
-        },
-        "plain": {
-          "rapport": 0.5,
-          "mental": 0
-        },
-        "dislike": {
-          "rapport": -1,
-          "mental": -1
-        }
-      },
+    "midnight": {
+      "value": { "countMs": 7000, "exactMs": 500, "autoMs": 3000 },
       "status": "가안",
-      "source": "08-spec/systems/con-05-character-schema.md §2-6 ④ 선물 카드: 수첩 「선물하기」 1번 = 3만원, 하루 1번, 같은 멤버는 7일 뒤. giftReaction +1(좋아함) · 0 · −1(싫어함)마다 라포 · 멘탈 변화. +1 · −1이면 그 낱말을 알아냄"
+      "source": "DEC-232 생일 「열두 시 정각」: 23:59→00:00 연출 길이(countMs) · 정각으로 보는 앞뒤 폭(exactMs) · 정각 뒤 안 누르면 늦음으로 보내는 시각(autoMs). 갈래는 대사 · 순서만 바꾸고 수치는 같음"
     }
   },
   "naming": {
@@ -1943,17 +1946,7 @@
         "group": "데뷔조"
       },
       "status": "가안",
-      "source": "이름을 짓기 전 글 칸({회사} · {그룹})에 들어가는 말. 회사는 프롤로그에서, 그룹은 데뷔 단톡 투표에서 바뀜"
-    },
-    "vote": {
-      "value": {
-        "proposerRapport": 1,
-        "ceoTrust": 1,
-        "majorityMotivation": 1,
-        "members": 3
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-debut-album.md §1-1 2일 단톡 그룹명 투표: 대표 1 + 멤버 2가 후보를 냄, 멤버 표가 갈림. 고른 후보를 낸 멤버 라포 +1 · 대표 후보면 신임 +1 · 표가 가장 많은 후보면 전원 의욕 +1(직접 쓰면 효과 없음)"
+      "source": "이름을 짓기 전 글 칸({회사} · {그룹})에 들어가는 말. 회사는 프롤로그에서, 그룹은 DAY 1 이름 짓기에서 바뀜"
     }
   },
   "alumni": {
@@ -3206,25 +3199,15 @@
     }
   },
   "release": {
-    "mode": { "value": "paid", "status": "확정", "source": "DEC-189 · 2026-12-22 첫 출시 = 한 번 사는 유료판. free로 바꾸면 활력 · 패스 · 출석이 있는 이전 동작" },
-    "freeThroughDay": { "value": 27, "status": "확정", "source": "DEC-189 · 4주차 첫 월말 평가(opening.checkpoints[0].day, 내부 날짜) 결과를 본 날까지 무료. 다음 날로 넘어갈 때부터 구매 필요" },
+    "mode": { "value": "paid", "status": "확정", "source": "DEC-189 · 2026-12-22 첫 출시 = 한 번 사는 유료판. free로 바꾸면 구매 경계가 없고 배속은 영구 해금만" },
+    "freeThroughDay": { "value": 55, "status": "확정", "source": "DEC-359 · 8주차 둘째 월말 평가(opening.checkpoints[1].day, 내부 날짜) 결과를 본 날까지 무료(DEC-189의 4주차를 바꿈). 다음 날로 넘어갈 때부터 구매 필요" },
     "totalWeeks": { "value": 108, "status": "가안", "source": "DEC-202 · 2026-12-22 구매 화면에 보이는 전체 주 수(무료 주 수는 freeThroughDay에서 계산). 13~108주는 제작 예정이라 출시 분량에 맞춰 바꿈" },
     "price": { "value": 12800, "status": "확정", "source": "DEC-190 · 2026-12-22 정가(원)" },
     "launchPrice": { "value": 9800, "status": "확정", "source": "DEC-190 · 2026-12-22 출시 할인가(원)" },
     "launchActive": { "value": true, "status": "가안", "source": "DEC-190 · 할인 기간은 미정. 끝나면 false" }
   },
   "wallet": {
-    "_about": "계정 지갑(스토리 재화 · 대화권 · 영구 해금 · 출석 도장). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
-    "stampVigor": { "value": [1, 1, 1, 1, 1, 1, 3], "status": "확정", "source": "DEC-187 · 2026-12-22 출석 = 누적 7칸 도장, 1~6번째 활력 1 · 7번째 활력 3(합계), 7번 뒤 처음으로. 빠진 날은 진행을 지우지 않음" },
-    "adStubSeconds": { "value": 3, "status": "가안", "source": "DEC-145 · 2026-12-13 사용자 확정(출석 = 무상 대화권 + 광고 / 패스) — 출석 광고 자리(실제 광고 SDK 없음)의 가짜 기다림 초. 개발 · 시험(webdriver · ?dev)에서는 0" },
-    "passDays": { "value": 30, "status": "가안", "source": "DEC-145 · 매니저 패스 이용 기간(일)" },
-    "goldPass": { "value": { "price": 14800, "buy": 150, "daily": 20 }, "status": "확정", "source": "사용자 스토어 시안 2026-12-15 · 골드 30일, 당일부터 일일 수령" },
-    "passPrice": { "value": 9800, "status": "가안", "source": "DEC-145 · 매니저 패스 정가(원)" },
-    "passLaunchPrice": { "value": 6800, "status": "가안", "source": "DEC-145 · 출시 첫 달 계정당 한 번 출시가(원)" },
-    "passLaunchDate": { "value": null, "status": "가안", "source": "DEC-145 · 출시일(YYYY-MM-DD). null = 출시가 아직 안 켜짐(할인 없음)" },
-    "passLaunchDays": { "value": 30, "status": "가안", "source": "DEC-145 · 출시일부터 출시가를 받을 수 있는 일수" },
-    "passBuyChat": { "value": 100, "status": "가안", "source": "DEC-145 · 구매 즉시 대화권. 패스 대화권은 무상(보너스 · 환불 대상 아님)으로 셈" },
-    "passDailyChat": { "value": 10, "status": "가안", "source": "DEC-145 · 패스 중 접속한 날 받는 대화권(무상으로 셈). 패스 중에는 출석에 광고 없음" },
+    "_about": "계정 지갑(스토리 재화 · 영구 해금). 엔진은 src/core/wallet.ts, 글은 data/shop-ui.json. 실제 결제는 아직 없음(상품은 표시용).",
     "logMax": {
       "value": 50,
       "status": "가안",
@@ -3260,36 +3243,6 @@
       "status": "가안",
       "source": "DEC-139 · 2026-12-13 사용자 요청 — 가격 · 양은 RES-101 조사 뒤 확정(지금은 자리 값). amount = 기본 양, bonus = 덤 · 나중(DEC-145): 상점에서 숨김, 값은 보존"
     },
-    "chatPacks": {
-      "value": [
-        {
-          "id": "chat-40",
-          "price": 3000,
-          "amount": 40,
-          "bonus": 0
-        },
-        {
-          "id": "chat-140",
-          "price": 10000,
-          "amount": 133,
-          "bonus": 7
-        },
-        {
-          "id": "chat-440",
-          "price": 30000,
-          "amount": 400,
-          "bonus": 40
-        },
-        {
-          "id": "chat-770",
-          "price": 50000,
-          "amount": 667,
-          "bonus": 103
-        }
-      ],
-      "status": "확정",
-      "source": "BLOOM BM V5 2026-12-11 (02-product/bloom-bm-pricing.md 「LINK 대화권」 표 그대로, 실측 전) · DEC-139 ③"
-    },
     "speedUnlock": {
       "value": {
         "id": "speed",
@@ -3305,7 +3258,7 @@
     }
   },
   "linkVoice": {
-    "_about": "LINK · AI 대화가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님). DEC-176: 관계 단계로 말높이 · 호칭을 바꾸지 않음 — 처음부터 끝까지 매니저님 · 해요체, 플레이어가 호칭 · 반말을 따로 허용한 멤버만 바뀜",
+    "_about": "LINK가 쓰는 첫 팀 네 명의 호칭 · 말높이(PR #33 첫 팀 화법 V5.1 §07). 엔진은 src/text/link-voice.ts. 호칭 비중은 화면에 안 나옴. 호칭 후보의 when 칸: name = 매니저 이름이 정해져 있음 · face = 대면 장면 · link = LINK 글 · plea = 부탁 · 기쁨 · 감사 말맛(사과 · 진지한 장면 아님). DEC-176: 관계 단계로 말높이 · 호칭을 바꾸지 않음 — 처음부터 끝까지 매니저님 · 해요체, 플레이어가 호칭 · 반말을 따로 허용한 멤버만 바뀜",
     "firstTeam": { "value": ["T02", "T01", "T03", "T20"], "status": "확정", "source": "04-scenario/first-team-character-bible.md §07 · 인물 ID(검토용 번호 T05 같은 것은 쓰지 않음)" },
     "addressWeights": {
       "value": {
@@ -3351,15 +3304,6 @@
       "value": {},
       "status": "확정", "source": "멤버 간 말높이는 단톡 진행과 무관하다."
     }
-  },
-  "aiChat": {
-    "_about": "AI 대화(무료 대화 포함) 문 · 관계 상한. 엔진은 src/core/aichat.ts · 가짜 답 aichat-mock.ts · 거르기 aichat-safety.ts, 화면은 LINK 멤버 방(Chat.tsx). DEC-146 · DEC-148.",
-    "minAgeFreeChat": { "value": 18, "status": "가안", "source": "DEC-146 · 2026-12-13 나이 확인 1단계(자기 신고, 계정 단위) — 이 나이 이상만 무료 AI 대화" },
-    "relationDailyCap": { "value": 3, "status": "가안", "source": "DEC-146 · bm-management-chat §8 — AI 대화로 하루에 오를 수 있는 관계 값 상한. 3은 자리 값(크기 미정)" },
-    "relationGain": { "value": 1, "status": "가안", "source": "DEC-148 ④ — AI 대화 한 번(보낸 말 하나 + 답)에 오르는 호감도(공개 이름) 양. 하루 상한(relationDailyCap) 안에서만 반영" },
-    "maxChars": { "value": 200, "status": "가안", "source": "DEC-148 ④ — 한 번에 보낼 수 있는 글자 수(첫 화면 자리 값)" },
-    "logMax": { "value": 60, "status": "가안", "source": "DEC-148 ④ — 멤버마다 저장해 두는 AI 대화 줄 수(저장 크기 한도)" },
-    "typingMs": { "value": 900, "status": "가안", "source": "DEC-148 ④ — 가짜 답 말풍선 하나마다 보여 주는 입력 중 연출(화면만, 자동 시험에서는 0)" }
   },
   "linkStory": {
     "_about": "LINK 멤버 상태 사연 · 상태 보고 묻기 · 연락 습관 · 저장해 둔 이름(07-ideation/link-status-story-2026-12-13.md §2 · §7, DEC-149 ②). 엔진은 src/core/link-status.ts, 글은 data/chat.json memberPools · memberArcs · memberAsk · profiles.stagePush. 값은 모두 가안",
@@ -3426,6 +3370,16 @@
       "value": 3,
       "status": "가안",
       "source": "POST 인계 ③ — 일정 조정 화면에 보이는 옮길 날 후보 수(가까운 날부터). 한 화면 규칙"
+    },
+    "fit": {
+      "value": { "firstDay": 28, "tasks": ["field_shoot"] },
+      "status": "가안",
+      "source": "기획 #370 M1 — 「이번 주에 넣어 보기」를 붙이는 첫 날(다섯째 주 월요일 = 28)과 업무. 첫 4주에는 새 비교를 넣지 않고, 첫 적용은 실제로 들어온 단체 촬영 한 종류만"
+    },
+    "partner": {
+      "value": { "firstDay": 28, "before": 20, "extendMinutes": 20, "closes": 1260 },
+      "status": "가안",
+      "source": "기획 #371 M2 — 같은 제작팀 화보 촬영의 현장 사건. firstDay 다섯째 주 월요일, before 끝나기 몇 분 전에 여는지, extendMinutes 연장 분(연장료는 data/incidents.json shoot_two_left의 solo), closes 스튜디오 대관이 끝나는 시각(분, 21시)"
     }
   },
   "sound": {
@@ -3434,8 +3388,13 @@
     "jingleDuckAttackMs": { "value": 120, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 배경음이 낮아지는 데 걸리는 시간(ms)" },
     "jingleDuckReleaseMs": { "value": 600, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 징글이 끝난 뒤 배경음이 돌아오는 데 걸리는 시간(ms)" },
     "jingleGain": { "value": 0.35, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 징글 크기(효과음 크기 0.6일 때). 징글 -16 LUFS · 배경음 -17.2 LUFS(기본 크기 0.25)라 그대로 내면 배경음보다 크게 들려 낮춤. 청취 검토용" },
+    "crowdGain": { "value": 0.33, "status": "가안", "source": "사운드 기획 3번 2026-12-24 — 관객 소리 크기(효과음 크기 0.6일 때, 파일 -16 LUFS). 소리마다 차이는 src/ui/crowd-map.ts CROWD_DB. 청취 검토용" },
     "jingleGapMs": { "value": 4000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 징글은 앞 징글 뒤 이 시간(ms) 안에는 나오지 않음(큰 순간 징글은 800ms)" },
-    "jingleSoftGapMs": { "value": 30000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 성공 · 부드러운 실패 · 소식 징글은 같은 이름이 이 시간(ms) 안에 다시 나오지 않음(결과 카드가 하루에 여러 번 떠도 피곤하지 않게)" }
+    "jingleSoftGapMs": { "value": 30000, "status": "가안", "source": "소리 14곡 얹기 2026-12-14 — 작은 성공 · 부드러운 실패 · 소식 징글은 같은 이름이 이 시간(ms) 안에 다시 나오지 않음(결과 카드가 하루에 여러 번 떠도 피곤하지 않게)" },
+    "voiceGain": { "value": 0.6, "status": "가안", "source": "DEC-258 2026-12-23 감정 보이스 — 목소리 크기(설정 0.6일 때). 청취 검토용" },
+    "voiceRepeatMs": { "value": 2500, "status": "가안", "source": "DEC-258 2026-12-23 감정 보이스 — 같은 사람의 같은 소리는 이 시간(ms) 안에 다시 내지 않음" },
+    "voiceMoodGapLines": { "value": 3, "status": "가안", "source": "DEC-258 2026-12-23 감정 보이스 — 한숨 · 웃음 같은 감탄사는 앞 소리 뒤로 대사가 이만큼 지나야 나옴" },
+    "voiceLateMs": { "value": 500, "status": "가안", "source": "DEC-258 2026-12-23 감정 보이스 — 파일을 받는 데 이보다 오래(ms) 걸리면 그 줄은 소리 없이 지나감" }
   },
   "producing": {
     "_about": "앨범 프로듀싱(08, 가안). 엔진은 src/core/album-producing.ts. 파트 등급은 pickCenter가 정한 team.roles에서 읽고 곡(트랙)마다 파트 몫을 따로 둠. 지금 흐름에는 적용하지 않음.",
@@ -3473,10 +3432,11 @@
       "dates": 4,
       "raiseOptions": [0, 5, 10, 20],
       "goods": {"quantityShare": 0.2, "cost": 1500, "price": 3000},
-      "encoreStamina": 3
+      "encoreStamina": 3,
+      "greetMotivation": 2
     },
     "status": "가안",
-    "source": "08-spec/systems/backlog-engine.md 운영 화면 검수 기준 · 공연 음원, 앙코르, 한정 굿즈, 승진 후 인상 선택(승진 후 위임 한도는 2026-12-17 업무 위임과 함께 삭제)"
+    "source": "08-spec/systems/backlog-engine.md 운영 화면 검수 기준 · 공연 음원, 앙코르, 한정 굿즈, 승진 후 인상 선택(승진 후 위임 한도는 2026-12-17 업무 위임과 함께 삭제) · DEC-221 마지막 인사 의욕(greetMotivation, 가안)"
   },
   "concert": {
     "_about": "CON-05 팬미팅 · 콘서트(08-spec/systems/con-05-concert.md, 엔진은 src/core/concert.ts). 계단 다섯 · 순서는 매니저 · 매진 실패 있음 · 투어는 해외와 묶음은 DEC-096 확정, 숫자는 §4 가안. 돈은 게임 돈 단위(시작 잔고 300만). 함수로만 있고 기존 흐름에서 부르지 않음.",
@@ -3664,6 +3624,14 @@
       "value": false,
       "status": "가안",
       "source": "collection-season-review 27 — 콘서트 트로피는 미확정. 꺼 두면 트로피 목록에 콘서트를 넣지 않음(켜기 전 사용자 확정 필요)"
+    }
+  },
+  "recordShop": {
+    "_about": "컬렉션 「넷의 색이 섞인 판」의 판 테두리(src/core/record-shop.ts). 그 앨범 판매량이 값 이상이면 은 · 금 · 백금. 오른 단계는 내려가지 않음. 능력치 · 돈 보상 없음.",
+    "border": {
+      "value": { "silver": 1800, "gold": 5600, "platinum": 10000 },
+      "status": "가안",
+      "source": "DEC-229 — 판매 분포 시뮬 2026-12-23(tests/album-sales.print.test.ts, 세 방식 × 시드 20): 은 첫 앨범에서 대개 · 금 1년 안 절반쯤 · 백금 2년 안 잘 키운 판만"
     }
   },
   "costumes": {
@@ -3869,7 +3837,8 @@
   },
   "weekendRoom": {
     "rotation": {"value": ["out-0", "out-1", "out-2", "route", "out-3", "", "out-0", "health", "out-1", "coach", "out-2", "negotiate", "out-3"], "status": "가안", "source": "DEC-203 2026-12-22: 가게를 차례로, 공부 소식은 가끔, 빈 주말 하나"},
-    "xp": {"value": {"outing": 0.4, "meeting": 0.6, "study": 1.0}, "status": "확정", "source": "DEC-207 2026-12-22 사용자: 주말이 한 번으로 줄어 한 번에 오르는 양을 두 배로(가게 · 사람 · 공부). 첫 주말(DAY 6 · 7)은 weekPlan의 outingXp · meetingXp · studyXp 그대로"}
+    "xp": {"value": {"outing": 0.4, "meeting": 0.6, "study": 1.0}, "status": "확정", "source": "DEC-207 2026-12-22 사용자: 주말이 한 번으로 줄어 한 번에 오르는 양을 두 배로(가게 · 사람 · 공부). 첫 주말(DAY 6 · 7)의 가게 · 사람은 firstXp"},
+    "firstXp": {"value": {"outing": 0.8, "meeting": 0.9}, "status": "확정", "source": "DEC-230 2026-12-23 사용자"}
   },
   "callCards": {
     "_about": "DEC-216 전화에서 손에 드는 카드(core/call-cards.ts). 값은 모두 가안",
@@ -3880,8 +3849,32 @@
     "repeatDays": {"value": 3, "status": "가안", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 같은 멤버에게 같은 갈래 활동 카드를 다시 내기까지 날 수"},
     "max": {"value": 5, "status": "확정", "source": "DEC-216 2026-12-23 사용자: 전화 카드는 능력치 달성과 액션으로. 손은 최대 5장"}
   },
+  "finale": {
+    "_about": "DEC-222 마무리 화면. 순서는 src/core/finale.ts, 글 · 그림은 data/finale.json.",
+    "screenFans": {"value": {"street": 3000, "poster": 500}, "status": "가안", "source": "DEC-222 — 1년 새 팬이 적으면 작은 자리(매장 포스터 · 카페 컵). 1년 시뮬 연습 위주 코어팬 약 5천을 기준으로 잡은 검토용 값"},
+    "roadPhotos": {"value": 5, "status": "가안", "source": "DEC-222 시안 QB2 — 길 위 사진은 오늘까지 다섯 장"}
+  },
+  "fridayBye": {"_about": "DEC-226 금요일 퇴근길(2주차부터 하루씩 넘기는 주). 고르는 규칙은 src/core/friday-bye.ts, 글은 data/friday-bye.json.", "stayEvery": {"value": 3, "status": "가안", "source": "DEC-226 — 남는 장면은 3주에 한 번쯤, 멤버는 돌아가며"}, "rel": {"value": 2, "status": "가안", "source": "DEC-226 — 남는 장면에서 고른 답의 호감도 또는 신뢰도. LINK 답장 하나(talk.pointsPerChoice)와 같은 크기"}, "recentWeeks": {"value": 4, "status": "가안", "source": "DEC-226 — 최근 4주에 나온 인사는 다시 고르지 않음"}},
+  "morningCard": {
+    "_about": "아침 포토카드(DEC-338). 고른 카드 = 매니저가 가는 곳. 엔진은 src/core/morning-card.ts, 이름 · 말풍선은 data/morning-card.json.",
+    "cards": { "value": 3, "status": "확정", "source": "2026-12-25 사용자 — 「방식은 3개로」" },
+    "by": { "value": 1, "status": "가안", "source": "DEC-338 — 혼자 하는 연습에 찾아갔을 때 오르는 신뢰도 · 호감도(둘이 같은 양). 신뢰도는 높을수록 덜 오르는 규칙(DEC-159)을 그대로 지남" },
+    "sync": { "value": 1, "status": "가안", "source": "DEC-338 — 두 사람에게 찾아갔을 때 오르는 호흡 칸. 마지막 한 칸은 둘이 연습으로만 참" },
+    "perWeek": { "value": 2, "status": "가안", "source": "DEC-338 — 한 사람에게서 일주일(월~금)에 오르는 횟수. 짝은 두 사람 모두에게 한 번씩 셈" }
+  },
+  "memberPractice": {
+    "_about": "멤버가 고른 연습(T1 · 09-handoff/work-and-team/T1-growth.md). 엔진은 src/core/member-practice.ts, 글은 data/member-practice.json.",
+    "fromDay": { "value": 28, "status": "가안", "source": "T1 인계 — 첫 4주에는 새 제안을 넣지 않음. 5주차 월요일(내부 day 28)부터" },
+    "windowDays": { "value": 14, "status": "가안", "source": "T1 인계 시범값 — 월요일 기준 지난 14일 안에 끝낸 연습만 근거로 봄. 익숙함(raising.familiarity)과 따로 셈" },
+    "needDays": { "value": 2, "status": "가안", "source": "T1 인계 시범값 — 같은 종목을 마친 서로 다른 날 수. 같은 날 오전 · 오후는 하루" },
+    "overdueDays": { "value": 28, "status": "가안", "source": "T1 인계 시범값 — 이만큼 제안이 없던 멤버는 먼저 고름(차례만 앞당기고 기록은 만들지 않음)" },
+    "keepDays": { "value": 35, "status": "가안", "source": "끝낸 연습 기록을 저장에 두는 날 수. T2의 28일 창에 한 주를 더함" },
+    "pairDays": { "value": 28, "status": "가안", "source": "T2 인계 시범값 — 같은 짝 · 종목을 서로 다른 이틀(needDays) 마쳤는지 보는 기간" },
+    "lineDays": { "value": 84, "status": "가안", "source": "12주를 이어 해 보니 같은 멤버의 같은 대사가 2주마다 되풀이됨. 한 시즌(84일) 안에는 같은 말을 다시 내지 않고, 제안과 연습 기록은 그대로 둠" }
+  },
   "weekDaily": {
     "_about": "DEC-197 「한 번 정하고 하루씩」(2주차부터). 월요일 목표 카드가 채우는 평일 칸과 하루 화면 연락 알림 시간. 엔진은 src/core/day-flow.ts.",
+    "report": { "value": { "trust": 1 }, "status": "가안", "source": "DEC-338 — 「사무실에 남기」를 없애고, 금요일 주간 결과를 보면 보고서를 낸 것으로 친다. 신임 1(2026-12-25 밸런스, 05-validation/week-balance-1225): 3이면 누구나 매주 받아 1년 8판에서 DAY 112 신임 중앙 100(개편 전 53). 1이면 75, 잔고 · 상은 같음. 보고서 작성(tasks.json co_report) 성공 값 3은 그대로" },
     "goalPick": { "value": ["song", "practice", "vocal", "dance", "rap", "joint", "rehearsal", "concept"], "status": "가안", "source": "DEC-210 — 주초에 골라 두는 추천 목표(앞부터). 체력이 낮은 멤버가 있으면 회복이 먼저" },
     "recommend": { "value": ["duo", "practice", "letter", "joint", "duo"], "status": "가안", "source": "DEC-210 — 「추천으로 채우기」가 월~금에 넣는 기본 순서. 체력이 낮은 멤버가 있으면 그날은 숙소 휴식" },
     "goalBlocks": {
@@ -3899,12 +3892,17 @@
       "status": "가안",
       "source": "DEC-197(2026-12-22 사용자) — 월요일에는 목표만 고르고 칸은 저절로 채움. 목표별 월·화 / 수·목 활동 후보(앞부터 되는 것), 금요일은 여유. 목표가 요구하는 업무가 없으면 첫 가능한 칸에 넣음. 짝은 구현 가안"
     },
+    "focusShare": { "value": { "lead": 1.3, "rest": 0.9 }, "status": "확정", "source": "DEC-319 — 개인 연습 반나절에 한 명을 집중해서 봐 주면 그 멤버 ×1.3, 나머지 ×0.9. 「넷이 고르게」는 ×1. 그 반나절의 개인 연습에만 붙음" },
+    "visitWeeks": { "value": 4, "status": "가안", "source": "인계 #367 A-schedule — 「어디로 갈까」는 첫 팀의 첫 4주에만 물음" },
     "toastDelayMs": { "value": 800, "status": "가안", "source": "DEC-197 알림 지시 — 하루 장면이 자리 잡고 약 0.8초 뒤 첫 알림" },
     "toastMs": { "value": 3000, "status": "가안", "source": "DEC-197 알림 지시 — 한 건 약 3초" },
     "toastGapMs": { "value": 500, "status": "가안", "source": "DEC-197 알림 지시 — 알림 사이 약 0.5초" },
     "maxToasts": { "value": 3, "status": "가안", "source": "DEC-197 알림 지시 — 하루 최대 3건, 나머지는 LINK 배지만" }
   },
   "duoPractice": {"_about": "둘이 연습(DEC-210, src/core/duo-practice.ts). 성장 · 판정은 개인 연습 그대로. 체력은 개인 연습과 teamTask의 중간. 호흡 칸(max)은 콤비와 다른 공개 값.", "growMult": {"value": 0.95, "status": "가안", "source": "DEC-210 — 둘이 연습 하루 성장 배율. 후보 1.0 · 0.95 · 0.9 · 0.85를 잰 추천값(balance-plan §2.14)"}, "lowBonus": {"value": 0.15, "status": "가안", "source": "DEC-210"}, "burstMult": {"value": 1.5, "status": "가안", "source": "DEC-210"}, "max": {"value": 5, "status": "가안", "source": "DEC-210"}, "videoMult": {"value": 1.5, "status": "가안", "source": "DEC-210"}, "firstWeekDay": { "value": 2, "status": "가안", "source": "DEC-214 — 첫 주 수요일(day 2, DAY 3) 하루만 둘이 연습을 고를 수 있음(준희가 가르쳐 주는 날)" }, "teamTask": {"value": "train_team4", "status": "가안", "source": "DEC-210"}},
+  "teamRecord": {
+    "floor": { "value": 0.12, "status": "가안", "source": "DEC-225 — 팀 기록 포스터는 0%라도 아래 12%는 색이 보임(옆 숫자는 진짜 %)" }
+  },
   "weekBlocks": {
     "milestones": {
       "value": [ { "at": 6, "task": "field_shoot" }, { "at": 12, "task": "field_escort" } ],
@@ -3974,8 +3972,8 @@
           "open": "합동 연습을 팬에게 공개해요. 성장은 합동 연습과 같고, 팬덤이 조금 늘지만 실수하면 더 잘 보여요.",
           "dorm": "다 같이 숙소에서 쉬어요.",
           "free": "멤버마다 반나절씩 쉬게 해요.",
-          "dinner": "다 같이 밥을 먹어요. 비용이 들어요.",
-          "trip": "다 같이 바람을 쐬고 와요. 비용이 들고, 데뷔 뒤에는 목격담 위험이 있어요."
+          "dinner": "멤버 전원이 함께 저녁을 먹어요. 회식비가 들어요.",
+          "trip": "다 같이 외출해요. 외출비가 들고, 데뷔 후에는 목격담이 퍼질 수 있어요."
         }
       },
       "status": "가안",

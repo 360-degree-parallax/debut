@@ -1,10 +1,10 @@
-// 실시간 선톡 기록 저장(DEC-152 ①): localStorage `debut-rt`. 게임 저장(`debut-save`) · 활력(`debut-vigor`)과 따로.
+// 실시간 선톡 기록 저장(DEC-152 ①): localStorage `debut-rt`. 게임 저장(`debut-save`) · 지갑(`debut-wallet`)과 따로.
 // 엔진(core/realtime-dm.ts)은 시계를 안 읽으므로 지금 시각 · 오늘 날짜는 여기서 만들어 넘긴다. 페이지가 숨겨지면 「나감」, 다시 보이면 「돌아옴」.
 import { useEffect } from 'preact/hooks';
 import { RULES } from '../core/config';
 import { backCheck, deliverDm, markDelivered, parseRt, planLeave, rtAfterReply, type RtRecord } from '../core/realtime-dm';
 import type { GameState } from '../core/model';
-import { localDate } from './vigor-store';
+import { todayStr as localDate } from './wallet-store';
 
 const KEY = 'debut-rt';
 const store = () => { try { return localStorage; } catch { return null; } };
@@ -30,6 +30,15 @@ export function rtBack(st: GameState): boolean {
   markDelivered(r, date);
   write(r);
   return true;
+}
+
+/** 게임을 열 때 한 번(DEC-310): 오래(awayHours 이상) 비웠고 그사이 온 선톡이 있으면 LINK에 넣고 그 방을 돌려줌. 없으면 null(기록은 rtBack이 정리). */
+export function rtReturn(st: GameState): string | null {
+  const plan = read().plan;
+  if (!plan || Date.now() - plan.leftAt < RULES.returnLoop.awayHours * 3600000) return null;
+  const before = new Set(st.chat?.threads.map((t) => t.id));
+  if (!rtBack(st)) return null;
+  return st.chat?.threads.find((t) => !before.has(t.id) && t.rt && t.status === 'wait')?.room ?? null;
 }
 
 /** 답한 뒤: 빨리 답했으면 호감도 +1(엔진이 따짐). */

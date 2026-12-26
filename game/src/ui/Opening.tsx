@@ -1,3 +1,4 @@
+import { memberImg } from './member-art';
 import { submitOnEnter } from './start-form';
 import {beginTutorialB,shortIntro} from '../core/tutorial-b';
 
@@ -306,7 +307,7 @@ export function Selection({ s, run }: { s: GameState; run: Run }) {
 
 // ── 첫날: 팀 소개 카드 + 첫 상호작용 유도(DEC-100 P0-1) ──
 // 셀렉을 마친 날(업무 큐가 열리기 전)의 오늘 장면. 글은 data/opening.json select.teamCard(자리글, Codex가 씀).
-// 멤버를 누르면 프로필 카드(선물하기 포함, 있던 기능) — 아직 아무도 안 열었으면 한 명을 짚어 줌. 강제는 아님.
+// 멤버를 누르면 프로필 카드(있던 기능) — 아직 아무도 안 열었으면 한 명을 짚어 줌. 강제는 아님.
 export function FirstDayTeam({ s, run }: { s: GameState; run: Run }) {
   const T = OPENING_TEXT.select;
   const v = teamIntroView(s, R);
@@ -315,7 +316,7 @@ export function FirstDayTeam({ s, run }: { s: GameState; run: Run }) {
   const meet = (id: string) => { setProf(id); if (!s.opening?.met?.includes(id)) run((x) => act.meet(x, id)); };
   return (
     <div class="scene first-day">
-      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
+      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} onClose={() => setProf(null)} />}
       <div class="scene-text">{lines.map((l, i) => <p key={i}>{l}</p>)}</div>
       {v && (
         <div class="team-intro" aria-label="데뷔조 소개">
@@ -395,7 +396,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
                 {v.members.map((m) => (
                   <li key={m.id}>
                     <button class="ti-member" onClick={() => meet(m.id)} aria-label={`${m.name} 프로필 보기`}>
-                      <span class="roster-pixel-frame roster-pixel-list ti-body-px"><img src={portraitUrl(standArt(m.id))} alt="" /></span>
+                      <span class="roster-pixel-frame roster-pixel-list ti-body-px"><img {...memberImg(portraitUrl(standArt(m.id)), 'face', { screen: 'story' })} alt="" /></span>
                       <span class="ti-body">
                         <span class="ti-name"><b>{m.name}</b>{m.position && <span class="muted small">{m.position}</span>}</span>
                         <span class="ti-greet">{m.greet}</span>
@@ -444,7 +445,7 @@ function FixedIntroLegacy({ s, run }: { s: GameState; run: Run }) {
         </>
       )}
     >
-      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
+      {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} onClose={() => setProf(null)} />}
     </VnStage>
   );
 }
@@ -519,7 +520,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
             </ol>
           </>
         )}>
-        {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} run={run} onClose={() => setProf(null)} />}
+        {prof && s.members.some((m) => m.id === prof) && <ProfileCard s={s} id={prof} onClose={() => setProf(null)} />}
       </TutScene>
     );
   } else if (v.step === 'name') {

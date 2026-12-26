@@ -1,5 +1,6 @@
 import type { GameState, MonthReport } from './model';
 import { sumOf } from './ledger';
+import finale from '../../data/finale.json';
 
 export function monthSnapshot(s:GameState,from:number) {
   // 마감 아침의 평가는 이번 보고서에, 마감 이후의 거래는 다음 장부에 속한다.
@@ -74,6 +75,6 @@ export function timeline(s:GameState,media:MemoryRow[]=[]){
   for(const a of s.activity?.awards??[])if(a.prize)rows.push({key:a.award+a.day,day:a.day,label:a.award+' · '+a.prize});
   if(s.annual?.read)rows.push({key:'first',day:s.annual.day,label:'데뷔 1주년'});
   const g=s.groupLevel?.graduation;
-  if(g)rows.push({key:'second',day:g.day,label:'2주년 졸업 공연 · '+(g.venue==='large'?'대형 공연장':'소극장')});
+  if(g)rows.push({key:'second',day:g.day,label:'2주년 졸업 공연 · '+(g.venue==='large'?'대형 공연장':'소극장')+(s.finale?.photo?' · '+finale.photo.record[s.finale.photo]:'')});
   return [...new Map(rows.filter(r=>r.day>=0&&r.day<=end).map(r=>[r.key,r])).values()].sort((a,b)=>a.day-b.day);
 }

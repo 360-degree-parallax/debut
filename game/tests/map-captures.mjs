@@ -40,7 +40,7 @@ try {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   p.setDefaultTimeout(10000);
-  // 기본은 지금 내는 유료판(아래 다섯 칸, DEC-202). STORE(패스 · 대화권 · 출석)는 무료판에만 있어 그 구간만 &edition=free
+  // 기본은 지금 내는 유료판(아래 다섯 칸, DEC-202). STORE(코스튬 상점)는 무료판에만 있어 그 구간만 &edition=free
   const url = new URL('?dev&layoutProbe&freeze&seed=12345', server.resolvedUrls.local[0]);
   const hideDev = () => p.addStyleTag({ content: '.devdock{display:none!important}' });
   const button = label => p.locator('button:visible').filter({ hasText: label }).first().click();
@@ -146,9 +146,8 @@ try {
   // ── HOME · 주간표 ──
   await start('day');
   await attempt('home', () => shot('home'));
-  await attempt('weekly-blocks', async () => { await button('주간표'); await shot('weekly-blocks'); });
+  await attempt('weekly-blocks', async () => { if (!(await p.locator('.wb-overview').isVisible())) await button('주간표'); await shot('weekly-blocks'); }); // 확정 전 월요일은 HOME이 곧 주간표
   await attempt('weekly-activity', async () => { await p.locator('.wb-card.week-art.is-empty').first().click(); await shot('weekly-activity'); await p.locator('.wb-back').click(); });
-  await attempt('weekly-grid', async () => { await p.locator('.wkd-menu summary').click(); await p.locator('.wb-link').click(); await shot('weekly-grid'); });
 
   // ── 탭 화면(LINK · PULSE · POST · TEAM · 설정 · 메뉴) ──
   await start('day');
@@ -168,12 +167,7 @@ try {
   url.searchParams.set('edition', 'free');
   await start('day');
   await tab('STORE');
-  await attempt('store-shop', async () => { await shot('store-shop'); });
-  await attempt('store-pass', async () => { await button('실버 매'); await shot('store-pass'); await p.keyboard.press('Escape'); });
-  await attempt('store-costume', async () => { await button('코스튬 상점'); await shot('store-costume'); });
-  await attempt('store-tickets', async () => { await button('LINK 대화권'); await shot('store-tickets'); });
-  await attempt('store-topup', async () => { await button('3,000원'); await shot('store-topup'); await p.keyboard.press('Escape'); });
-  await attempt('store-attend', async () => { await button('출석 도장'); await shot('store-attend'); });
+  await attempt('store-costume', async () => { await shot('store-costume'); await p.locator('.wr-back').click(); });
   url.searchParams.delete('edition');
 
   // ── 글 검수(POST · PULSE · HOME) ──
@@ -189,16 +183,16 @@ try {
   await button('멤버 글 검수');
   await compare('pulse');
   await start('night');
-  await button('하루 마치기');
+  await p.locator('.df-go').click();
   await attempt('overlay', () => shot('overlay'));
-  await p.locator('.end-day [data-end=review] button').first().click();
+  await p.locator('.nm-item[data-must]').first().click();
   await compare('home');
 
   // ── 주말 ──
   await start('weekend');
-  await attempt('weekend-room', () => shot('weekend-room'));
-  await attempt('weekend-activity', async () => { await button('나가 보기'); await shot('weekend-activity'); });
-  await attempt('weekend-evidence', async () => { await start('weekend'); await tab('HOME'); await button('수첩'); await button('검수 자료'); await shot('weekend-evidence'); });
+  // DEC-273: 주말은 방 없이 VN 창 한 화면
+  await attempt('weekend-activity', async () => { await start('weekend'); await p.locator('.wk-vn').waitFor(); await shot('weekend-activity'); });
+  await attempt('weekend-evidence', async () => { await start('weekend'); await tab('TEAM'); await p.locator('[data-team-goal]').click(); await p.locator('[data-plan-log]').click(); await button('검수 자료'); await shot('weekend-evidence'); });
 
   // ── 전화 · 평가 ──
   await start('call');

@@ -4,6 +4,7 @@ import {R} from '../game';
 import type {GameState} from '../core/model';
 import {type Job,type StudioState} from '../core/studio';
 import {growthReport,practiceRange,rankBand} from '../core/week-growth';
+import {Grade} from './pixel';
 import {forecast} from '../core/week-forecast';
 import {approachLock,approachOpen,taskDef} from '../core/tasks';
 import {SKILL_LABEL} from '../core/labels';
@@ -15,7 +16,6 @@ import { PRACTICE_BG } from './new-art';
 
 const span=(lo:number,hi:number)=>lo===hi?String(lo):lo+'~'+hi;
 const signed=(n:number)=>n>0?'+'+n:String(n);
-const days=[...'월화수목금'];
 
 // 개인 능력치 예측은 엔진의 실제 성장 범위와 등급 기준을 그대로 사용한다.
 export function SoloPractice({s,j,choose,day,half,board,children,openAll,goalControl}:{
@@ -39,35 +39,11 @@ export function SoloPractice({s,j,choose,day,half,board,children,openAll,goalCon
     </button>;
   })}</div>
   {result&&rank?<section class="wk-forecast" aria-live="polite">
-   <span>{m.name} · {SKILL_LABEL[result.axis]} {rank.grade} {result.now} <strong>{span(result.min,result.max)}</strong></span>
-   <div class="grow-bar"><i style={{width:(result.now-rank.start)/width*100+'%'}}/><b style={{width:Math.min((rank.end-result.now)/width*100,(result.max-result.now)/width*100)+'%'}}/></div>
-   <small>{!rank.next?'최고 등급':result.max>=rank.end?rank.next+' 진입 가능':rank.next+'까지 '+(rank.end-result.now)+'점'}</small>
+   <span>{m.name} · {SKILL_LABEL[result.axis]} <Grade g={rank.grade}/> {result.now} <strong>{span(result.min,result.max)}</strong></span>
+   <div class="grow-bar" data-grade={rank.grade}><i style={{width:(result.now-rank.start)/width*100+'%'}}/><b style={{width:Math.min((rank.end-result.now)/width*100,(result.max-result.now)/width*100)+'%'}}/></div>
+   <small>{!rank.next?'최고 등급':result.max>=rank.end?<><Grade g={rank.next}/> 진입 가능</>:<><Grade g={rank.next}/>까지 {rank.end-result.now}점</>}</small>
   </section>:<section class="wk-forecast"><span>약점 보완 · 연습 후 성장 확인</span></section>}
  </div>;
-}
-
-// 5일 × 오전/오후. 호출부에서 엔진의 빈칸/잠금 판정을 전달한다.
-export type RepeatTile={day:number;half:Half;selected:boolean;disabled:boolean;title:string;fixed?:boolean;onClick:()=>void};
-export function WeekRepeatView({tiles,title,person,count,price,detail,error,back,apply,legacyClass}:{
- tiles:RepeatTile[];title:string;person?:{id:string;name:string};count:number;price:string;detail?:string;error?:string;
- back:()=>void;apply:()=>void;legacyClass?:string;
-}){
- return <>
-  <header class="wk-flow-head"><button onClick={back}>‹　반복 편성</button><small>{person?.name??''} {title}</small></header>
-  <div class="wk-repeat-content">
-   <div class="wk-repeat-intro">{person&&<FaceCrop id={person.id} round size={32}/>}<div><b>{person?.name?person.name+' · ':''}{title}</b><small>배정할 빈칸을 눌러 선택</small></div><span>{count}칸 선택</span></div>
-   <div class="wk-repeat-grid" aria-label="반복 편성 시간표">
-    <span/>{days.map(d=><b key={d}>{d}</b>)}
-    {(['am','pm'] as const).flatMap(h=>[<small key={h}>{h==='am'?'오전':'오후'}</small>,...days.map((d,i)=>{
-      const tile=tiles.find(v=>v.day===i&&v.half===h)!;
-      return <button key={d+h} class={tile.fixed?'fixed':''} aria-pressed={tile.selected} aria-label={d+'요일 '+(h==='am'?'오전':'오후')+' '+tile.title} disabled={tile.disabled} onClick={tile.onClick}>
-       {tile.selected?'✓　':''}{tile.title}
-      </button>;
-    })])}
-   </div>
-  </div>
-  <footer class="wk-flow-foot"><div><b>{count}회 · {price}</b><small role="status">{error||detail||'기존 일정 유지'}</small></div><button onClick={back}>이전</button><button class={legacyClass??'wg-cta'} disabled={!!error||!count} onClick={apply}>{count}칸 적용　›</button></footer>
- </>;
 }
 
 export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:boolean}){
@@ -89,7 +65,7 @@ export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:
  const up=member.estimated.filter(v=>v.start!=null&&rankBand(v.now,R).grade!==rankBand(v.start,R).grade&&v.now>v.start!)
    .sort((a,b)=>(b.now-b.start!)-(a.now-a.start!))[0];
  const promoted=up&&final;
- const tag=promoted?SKILL_LABEL[up.axis]+'　'+rankBand(up.start!,R).grade+' → '+rankBand(up.now,R).grade+'　등급 상승':final?'금요일 · 주간 성장':'금요일 예상 · '+(w.week+1)+'주차';
+ const tag=promoted?<>{SKILL_LABEL[up.axis]+'　'}<Grade g={rankBand(up.start!,R).grade}/> → <Grade g={rankBand(up.now,R).grade}/>　등급 상승</>:final?'금요일 · 주간 성장':'금요일 예상 · '+(w.week+1)+'주차';
  return <section class={'grow-sheet compact-growth'+(final?' growth-final':'')} aria-label={final?'주간 성적표':'금요일 예상 성적표'}>
   {final&&<b class="grow-final-title">주간 성적표 · {w.week+1}주차</b>}
   <div class="grow-summary-panel">
@@ -108,12 +84,12 @@ export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:
     const from=v.start??v.now,to=final?v.now:v.max;
     const grade=rankBand(final?v.now:from,R),original=rankBand(from,R);
     return <div class="grow-line" key={v.axis}>
-     <div><b>{SKILL_LABEL[v.axis]}　{original.grade}{final&&original.grade!==grade.grade&&' → '+grade.grade}</b>
+     <div><b>{SKILL_LABEL[v.axis]}　<Grade g={original.grade}/>{final&&original.grade!==grade.grade&&<> → <Grade g={grade.grade}/></>}</b>
       <span>{v.start??'—'} → <strong>{final?v.now:span(v.min,v.max)}</strong></span></div>
-     <div class="grow-bar"><i style={{width:Math.max(0,Math.min(100,Math.min(from,to)/100))+'%'}}/><b style={{width:Math.max(0,(final?to:v.min)-from)/100+'%'}}/>
+     <div class="grow-bar" data-grade={grade.grade}><i style={{width:Math.max(0,Math.min(100,Math.min(from,to)/100))+'%'}}/><b style={{width:Math.max(0,(final?to:v.min)-from)/100+'%'}}/>
       {!final&&<em style={{width:(v.max-v.min)/100+'%'}}/>}
       {grade.next&&<u style={{left:grade.end/100+'%'}}/>}</div>
-     <small>{!grade.next?'최고 등급':to>=grade.end?grade.next+' 진입 가능':grade.next+'까지 '+(grade.end-(final?v.now:from))+'점'}{final&&v.start!=null?'　'+signed(v.now-from)+'점':''}</small>
+     <small>{!grade.next?'최고 등급':to>=grade.end?<><Grade g={grade.next}/> 진입 가능</>:<><Grade g={grade.next}/>까지 {grade.end-(final?v.now:from)}점</>}{final&&v.start!=null?'　'+signed(v.now-from)+'점':''}</small>
     </div>;
    })}
    {final&&<small>{delta}</small>}

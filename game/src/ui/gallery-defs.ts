@@ -1,4 +1,5 @@
 import { extraPhoto, extraPhotos } from './link-extra';
+import { posterId, STAGES } from '../core/team-record';
 // LINK 사진첩 그림 정의(정적) + 얻은 것 찾기(회차 상태는 core/gallery.ts). DOM 없음.
 // 얻는 때 = 받은 사진 말풍선이 실제로 도착했을 때 · 깜짝 생일 파티 답을 받았을 때. 기존 영구 기록(chat.threads · incidents)에서 도출하므로 따로 저장하지 않고,
 // 최초 시점과 하트만 GameState.gallery에 둠. 아직 못 만난 인물의 그림은 얻은 것이 아니라 목록에 없음.
@@ -12,9 +13,14 @@ import { castArt } from './link-cast';
 import { photos } from './link-frames';
 import { general, hobbies } from './StoryArt';
 import { takeArt } from './new-art';
+import BDAY from '../../data/birthday.json';
+import { BIRTHDAY_CAST, photoIdOf } from '../core/birthday';
+import { vnBust } from './vn-art';
 
 export interface GalleryDef {
   id: string; image: string; who: string; title: string; source: string; group: boolean;
+  /** 투명 상반신 뒤에 까는 배경 */
+  bg?: string;
 }
 const M = ['T01', 'T02', 'T03', 'T20'] as const;
 const live = (key: string) => 'art/link-live/' + key + '.webp';
@@ -44,7 +50,19 @@ export const GALLERY: GalleryDef[] = [
   ...castArt.map(([key, who, label]) => ({ id: `cast:${key}`, image: 'art/link-cast/' + key + '.webp', who, title: label, source: SRC.cast, group: false })),
   ...extraPhotos.map(d => ({...d, source:SRC.photo, group:false})),
   ...BOND_DEFS,
+  // DEC-377 실력이 기준에 닿은 멤버가 LINK로 보낸 사진(꾸미기 전용, 그림은 data/poster.json)
+  ...STAGES.flatMap(x=>Object.entries(x.art).map(([who,image])=>({id:posterId(who,x.id),image,who,title:'기준 달성 사진',source:'LINK',group:false}))),
 ];
+/** 생일 하루 묶음(DEC-232): 00:00 · 14:00 · 저녁. 해마다 따로 남음(10년 치). */
+const BDAY_DEFS: GalleryDef[] = BIRTHDAY_CAST.flatMap((who) => Array.from({ length: 10 }, (_, year) => {
+  const def = (at: 'eve' | 'noon' | 'evening', time: string, image: string, bg?: string): GalleryDef => ({
+    id: photoIdOf(who, year, at), image, who, source: '생일', group: false, ...(bg ? { bg } : {}),
+    title: (year ? BDAY.ui.galleryLater.replace('{n}', String(year + 1)) : BDAY.ui.gallery).replace('{시각}', time),
+  });
+  const bust = vnBust(who)?.src ?? story('bday-' + who);
+  return [def('eve', '00:00', bust, story('dorm-night')), def('noon', '14:00', bust, 'scene/portrait/practice-room.webp'), def('evening', '20:00', story('bday-' + who))];
+}).flat());
+GALLERY.push(...BDAY_DEFS);
 const BY_ID = new Map(GALLERY.map((d) => [d.id, d]));
 export const galleryDef = (id: string): GalleryDef | undefined => BY_ID.get(id);
 
@@ -97,16 +115,4 @@ export function galleryItems(st: GameState, f: GalleryFilter = { kind: 'all' }):
   }
   out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
   return out.filter((x) => f.kind === 'all' || (f.kind === 'who' ? x.who === f.who : f.kind === 'group' ? x.group : x.heart));
-}
-
-export function homePhoto(s:GameState){
-  const chosen=Object.keys(s.gallery??{}).find(id=>s.gallery?.[id]?.home&&BY_ID.has(id));
-  return BY_ID.get(chosen??GROUP_SHOT)!;
-}
-export function setHomePhoto(s:GameState,id:string){
-  const entry=s.gallery?.[id];
-  if(!entry||!BY_ID.has(id))return false;
-  for(const it of Object.values(s.gallery!))delete it.home;
-  entry.home=true;
-  return true;
 }

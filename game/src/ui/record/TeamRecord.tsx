@@ -1,0 +1,53 @@
+// DEC-225 「팀 기록」: 업무 기록 · 최근 7일 · 이번 달 목표 · 재화와 능력치 · 회사 통장을 한 화면으로.
+import {useEffect,useRef,useState} from 'preact/hooks';
+import type {GameState} from '../../core/model';
+import {R} from '../../game';
+import {Posters} from './Posters';
+import {Member} from './Member';
+import {Day} from './Day';
+import {More} from './More';
+import {Fans} from './Fans';
+import {Money} from './Money';
+import {Plan} from './Plan';
+import {T,type Run} from './common';
+import '@fontsource-variable/noto-sans-kr';
+import '@fontsource-variable/space-grotesk';
+import './record.css';
+
+export type RecordStart='posters'|'money'|'plan'|'fans';
+type View={k:RecordStart|'wall'}|{k:'member'|'more';id:string}|{k:'day';id:string;day:number};
+export interface RecordLinks{
+  close:()=>void;openWeek:()=>void;openPick:(block:number,act:string)=>void;
+  openMember:(id:string)=>void;openProfile:(id:string)=>void;openGrowth:()=>void;openConcert:()=>void;invest:()=>void;openLog:()=>void;
+}
+export function TeamRecord({s,run,start,links}:{s:GameState;run:Run;start:RecordStart;links:RecordLinks}){
+  const ref=useRef<HTMLDialogElement>(null);
+  const [stack,setStack]=useState<View[]>(()=>start==='posters'?[{k:'posters'}]:[{k:start}]);
+  useEffect(()=>{const el=ref.current!;if(!el.open)el.showModal();el.focus();return()=>{if(el.open)el.close()}},[]);
+  // 차오르는 움직임: 누르면 바로 끝
+  const [still,setStill]=useState(false),filling=useRef(false);
+  // 차는 중에 포스터를 누르면 채우기만 끝냄(들어가는 건 한 번 더)
+  const rising=()=>ref.current!.getAnimations({subtree:true}).some(a=>(a as CSSAnimation).animationName==='tr-rise'&&a.playState==='running');
+  const view=stack.at(-1)!;
+  const go=(v:View)=>setStack([...stack,v]);
+  const swap=(v:View)=>setStack([...stack.slice(0,-1),v]);
+  const back=()=>stack.length>1?setStack(stack.slice(0,-1)):links.close();
+  const nextMember=(id:string)=>{const i=s.members.findIndex(m=>m.id===id);return s.members[(i+1)%s.members.length]!.id};
+  const page=()=>{
+    switch(view.k){
+      case 'posters':return <Posters s={s} back={back} open={id=>go({k:'member',id})} go={k=>go({k})}/>;
+      case 'member':return <Member key={view.id} s={s} id={view.id} back={back} pick={id=>swap({k:'member',id})}
+        openDay={day=>go({k:'day',id:view.id,day})} openMore={()=>go({k:'more',id:view.id})} openWeek={links.openWeek} openTeam={()=>links.openMember(view.id)}/>;
+      case 'day':return <Day s={s} run={run} day={view.day} id={view.id} back={back} move={day=>swap({k:'day',id:view.id,day})} openMoney={()=>go({k:'money'})} openMember={links.openMember} openProfile={links.openProfile}/>;
+      case 'more':return <More key={view.id} s={s} id={view.id} back={back} other={()=>swap({k:'more',id:nextMember(view.id)})} put={links.openPick}/>;
+      case 'fans':return <Fans s={s} back={back}/>;
+      case 'money':return <Money s={s} back={back} growth={links.openGrowth} concert={links.openConcert} invest={links.invest}/>;
+      case 'plan':return <Plan s={s} back={back} openWeek={links.openWeek} openLog={links.openLog} openMember={id=>go({k:'member',id})}/>;
+    }
+  };
+  return <dialog ref={ref} class={'tr'+(still?' is-still':'')} aria-label={T.title} tabIndex={-1}
+    onPointerDown={()=>{filling.current=rising();setStill(true)}}
+    onClickCapture={e=>{if(filling.current&&(e.target as Element).closest('.tr-poster'))e.stopPropagation();filling.current=false}} onCancel={e=>{e.preventDefault();back()}}>
+    {page()}
+  </dialog>;
+}

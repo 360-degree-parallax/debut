@@ -1,0 +1,19 @@
+{
+  "_about": "DEC-225 팀 기록 화면 글(초안). 코드는 ui/record/.",
+  "_todo": "codex",
+  "title": "팀 기록",
+  "posters": {"title": "이번 주, 여기까지 찼어요", "fans": "팬", "money": "통장", "plan": "일정", "wall": "벽",
+    "eval": "{평가}까지 {n}", "passed": "{평가} 기준을 넘었어요", "days": "{n}일 남았어요", "pop": "인기 {A} / {B}", "grade": "팀 평균 {n}", "empty": "아직 팀이 없어요"},
+  "member": {"painted": "이만큼은 {날}요일이 칠했어요", "none": "이번 주는 아직 칠한 날이 없어요", "week": "이번 주", "last": "지난주 {n}%", "next": "다음 단계", "left": "{n} 남았어요.", "once": "연습 한 번이면 돼요", "top": "가장 높은 등급이에요",
+    "talk": "{날}요일 대화 보기", "photo": "{날}요일 사진", "more": "{종목} 연습 하나 더", "nextWeek": "다음 주에", "team": "실력 · 4주 성장", "score": "본업 {n}", "stamina": "체력 {n}"},
+  "day": {"rest": "쉬는 날", "today": "오늘", "weekday": "{날}요일", "up": "이날의 멤버별 변화", "noup": "이날은 멤버별 변화 기록이 없어요.", "fanPost": "팬 글", "note": "그날", "talk": "대화 다시 보기", "spent": "쓴 돈 {n}", "money": "통장 보기", "detail": "업무 결과", "swipe": "옆으로 넘기면 {날}요일", "prev": "이전 날", "nextDay": "다음 날"},
+  "more": {"title": "연습을 추가하면\n여기까지 올라가요", "solo": "{종목} 혼자 천천히", "pair": "{이름} 함께", "team": "넷이 같이", "put": "일정 편집", "preview": "연습 미리 보기", "other": "다른 멤버", "none": "지금은 연습을 추가할 수 없어요."},
+  "fans": {"title": "팬이 본 네 명", "followers": "팔로워", "fandom": "팬덤 지수", "today": "팬 여론 {A}　오늘 이야기 {n}건", "opinion": "팬 여론 {A}", "open": "반응 모아 보기",
+    "tabs": ["인기와 팬", "멤버 이야기", "PULSE 반응", "7일 추이"], "close": "닫기"},
+  "money": {"_todo": "codex", "title": "회사 통장", "concert": "콘서트 준비", "man": "만", "manWon": "만원", "won": "원", "month": "{n}개월 차", "prevMonth": "지난달", "nextMonth": "다음 달", "since": "{n}주차부터 기록", "rest": "그 밖에", "none": "기록된 거래가 없어요", "days": "날짜별 내역", "close": "닫기", "weekNo": "{n}주차", "start": "오늘 시작 잔액", "change": "오늘 변동", "fixedNote": "하루를 마친 뒤 나가는 고정비는 아직 포함되지 않았어요.", "fixedLeft": "남은 고정비", "booked": "시작 전 일정 비용", "expected": "지출 후 예상 잔고", "note": "변동 수입 · 레슨비 · 진행 중인 업무 제외", "monthStart": "그달 시작 잔액", "monthEnd": "그달 끝 잔고", "income": "들어온 돈", "spent": "나간 돈", "company": "{name} 회사", "gone": "이전 멤버", "settle": "멤버 정산", "noSettle": "정산한 기록이 없어요", "invest": "투자 유치 제안", "loan": "대출", "loanLeft": "달마다 {target} · {n}달 남음", "cuts": "줄인 것", "monthNet": "이 달 손익 {n}", "seed": "입사 때 받은 돈", "carried": "지난달에서", "short": "모자란 돈", "debt": "지난달 빚", "left": "남은 돈", "fixed": "고정비", "personalIn": "개인 활동", "personalOut": "개인 경비", "netNow": "이번 달 손익", "netPast": "이 달 손익", "vsPrev": "지난달보다 {n}", "fixedWeek": "이번 주에 나갈 고정비", "lackShort": "{n}만 모자라요", "runway": "수입 없이 버티면", "weeks": "{n}주", "until": "{name}까지", "met": "잔고 채움", "more": "{n} 더", "canBuy": "살 수 있어요", "settleLater": "첫 멤버 정산은 데뷔한 뒤에", "barMonth": "{n}개월", "week": "{n}주", "thisWeek": "이번 주", "nextTier": "{name} 회사가 되려면", "balanceCond": "잔고 조건", "balance": "현재 잔액"},
+  "plan": {"_todo":"codex","title":"일정과 보고","open":"주간표 열기","planned":"예정","fixed":"확정","promise":"약속","ceo":"최근 대표 평가",
+    "passLine":"통과선","avg":"평균","pop":"인기","fandom":"팬덤 지수","step":"단계","debutLeft":"데뷔 평가까지 {n}일",
+    "next":"다음 목표","after":"그다음","done":"이룬 것 {n}","dayNth":"{n}일째","allDone":"목표를 모두 이뤘어요","progress":"진행",
+    "lastReport":"지난달 보고","reportTitle":"{n}개월 차 대표 보고","monthEnd":"이번 달 마감","monthNet":"이번 달 손익","avgSkill":"평균 실력",
+    "upcoming":"다가오는 일정 {n}","events":"이날 일정","close":"닫기"}
+}

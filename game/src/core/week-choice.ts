@@ -4,6 +4,7 @@ import { approachOpen, forcedApproach, taskDef, taskMinutes } from './tasks';
 import { currentPromise } from './fandom-promise';
 import { dueReviews } from './wordReview';
 import { timetable } from './week-grid';
+import {nextPrompt,recordPrompt} from './daily-rhythm';
 import { pendingCheckIn } from './studio';
 
 const prefix = 'practice-focus:';
@@ -61,6 +62,7 @@ export function scheduleFocus(s:GameState,R:Rules) {
       ['train_joint','train_team4',...(week===10?['train_solo']:[])].includes(o.task);
     const duration=taskMinutes(o);
     if(eligible && alternatives(s,o,R).length>1){
+      if(!nextPrompt(s,[{day:s.day,id:o.uid,kind:o.task==='field_shoot'?'field':'individual'}]))return;
       // Existing clock stops on checkIn during ticks, fast-forward and restore.
       w.checkIn={day:s.day,at:at+Math.min(30,Math.floor(duration/2)),
         formation:true,job:{...o},uid:prefix+o.uid};
@@ -94,6 +96,7 @@ export function resolveFocus(s:GameState,R:Rules,choice?:string){
     const job=list?.[index];
     if(job?.task===order.task)job.approach=choice;
   }
+  recordPrompt(s,{day:s.day,id:order.uid,kind:order.task==='field_shoot'?'field':'individual'});
   s.processed.push(prefix+prompt.week+':'+choice);
   delete w.checkIn;
   return true;

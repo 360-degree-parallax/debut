@@ -1,3 +1,4 @@
+import {queued,syncContacts} from './contact-queue';
 import {prepBlock,prepName} from "./ending";
 import { bundle, timetable as weekTimes } from './week-grid';
 import { afterJoint, postLock } from './first-week08';
@@ -13,6 +14,7 @@ import { incidentDef } from './incidents';
 import type { GameState, HandCard, Message, PostCase, PostReply } from './model';
 import { settleOf } from './offer-card';
 import { ensurePost, noteCard } from './post-state';
+import { markAsk } from './shoot-partner';
 import { signed, signedRange, type Settle } from './settle-fmt';
 import { available, dilemma, draft, issue, participants, proposals, route, studioDay, type Job, type StudioState } from './studio';
 import { taskDef, taskMinutes } from './tasks';
@@ -41,7 +43,7 @@ export function minutesText(min: number): string {
 }
 
 // ── 메일함 목록 ────────────────────────────────────────────
-export type PostKind = 'offer' | 'incident' | 'note';
+export type PostKind = 'offer' | 'incident' | 'note' | 'casting';
 export type PostRowState = 'need' | 'hold' | 'booked' | 'done' | 'declined' | 'expired' | 'info';
 export type SenderKind = 'company' | 'outside' | 'member' | 'system';
 export interface PostRow {
@@ -146,12 +148,39 @@ function mailRows(s: GameState, R: Rules, dn: DayName): PostRow[] {
   return rows;
 }
 
+/** DEC-220 섭외 메일: 다음 달 개인 활동 제안 한 건 = 한 통. 규칙은 core/personal-settlement.ts 그대로. */
+export const castingId = (month: number, extra: boolean) => `cast:${month}:${extra ? 1 : 0}`;
+function castingRows(s: GameState, dn: DayName): PostRow[] {
+  const mail = castingMail(s);
+  if (!mail) return [];
+  return mail.offers.flatMap((offer, i): PostRow[] => {
+    const extra = i === 1, month = mail.rep.month, id = castingId(month, extra);
+    const booked = bookedMember(s, month, extra);
+    const state: PostRowState = booked ? 'booked' : mail.open ? 'need' : 'expired';
+    const summary = state === 'need' ? untilText(s, mail.until, dn) : state === 'booked' ? PT.state.booked : PT.state.expired;
+    return [{ id, kind: 'casting', title: offer.title, senderKind: 'outside', senderName: castingBrief(s, month, offer.id).client, face: null,
+      state, bucket: state === 'need' ? 'need' : 'done', at: mail.rep.day * 1440 + 1439, deadline: state === 'need' ? endOfDay(mail.until) : null,
+      unread: state === 'need' && !s.processed.includes('castRead:' + id), summary, msgs: [] }];
+  });
+}
+
 /** 메일함 전체 행(필터 · 정렬 전). 처리 끝난 건은 doneKeepDays보다 오래되면 뺌. */
 import {questionRow} from './call-work';
-export function postRows(s: GameState, R: Rules, dn: DayName = plainDay): PostRow[] {
+import {castingMail, bookedMember} from './personal-settlement';
+import {castingBrief} from './project-casting';
+export function postRows(s:GameState,R:Rules,dn:DayName=plainDay):PostRow[]{
+  const q=s.chat?.delivery;
+  return rawPostRows(s,R,dn).flatMap(r=>{
+    if(r.state==='need'&&queued(s,'post:'+r.id))return [];
+    const at=q?.day===s.day?q.slots[r.id]:undefined;
+    if(at===undefined||r.state!=='info')return [r];
+    return s.phase==='night'||at<=s.day*1440+s.minute?[{...r,at}]:[];
+  });
+}
+export function rawPostRows(s: GameState, R: Rules, dn: DayName = plainDay): PostRow[] {
   if (postLock(s)) return [];
   const booked = bookedUids(s);
-  const rows = [...offerSources(s).map((o) => offerRow(s, R, o, booked, dn)), ...mailRows(s, R, dn)];
+  const rows = [...offerSources(s).map((o) => offerRow(s, R, o, booked, dn)), ...castingRows(s, dn), ...mailRows(s, R, dn)];
   const question=questionRow(s);
   if(question)rows.push(question);
   const keep = R.post.doneKeepDays;
@@ -198,6 +227,7 @@ export function markRowRead(s: GameState, row: Pick<PostRow, 'id' | 'kind' | 'ms
     if (rec) rec.read = true;
     return;
   }
+  if (row.kind === 'casting') { if (!s.processed.includes('castRead:' + row.id)) s.processed.push('castRead:' + row.id); return; }
   for (const m of s.inbox) if (row.msgs.includes(m.id)) m.read = true;
 }
 
@@ -213,12 +243,14 @@ export function syncPost(s: GameState): boolean {
   if (!needsSync(s)) return false;
   const booked = bookedUids(s);
   for (const c of offerCards(s)) noteCard(s, c, cardTitle(c));
+  markAsk(s);
   const live = new Set(offerCards(s).map((c) => c.uid));
   for (const r of Object.values(ensurePost(s).cases)) {
     if (r.status !== 'open' && r.status !== 'hold') continue;
     if (booked.has(r.uid)) r.status = 'booked';
     else if (!live.has(r.uid)) { r.status = 'expired'; finishTodo(s, `post:${r.uid}`); }
   }
+  syncContacts(s);
   return true;
 }
 
@@ -355,7 +387,7 @@ export function planOffer(s: GameState, R: Rules, uid: string): Plan {
 }
 
 // ── 회신 ───────────────────────────────────────────────────
-export type Reply = { kind: 'accept'; move?: Adjustment | null } | { kind: 'hold' } | { kind: 'decline' };
+export type Reply = { kind: 'accept'; move?: Adjustment | null } | { kind: 'hold' } | { kind: 'decline'; /** 제안에 맞춘 거절 글(기획 #370). 없으면 늘 쓰던 글 */ text?: string };
 
 /** 회신으로 바뀌는 일정(수락만): 합친 뒤 시간표 · 옮긴 일정. 막히면 이유. */
 export interface Applied { changeText:string; next: StudioState; before: TimeRow[]; after: TimeRow[]; moved: { name: string; day: number } | null }
@@ -397,19 +429,19 @@ export function applyPlan(s: GameState, R: Rules, uid: string, move?: Adjustment
 export function replyText(s: GameState, R: Rules, uid: string, r: Reply, dn: DayName = plainDay): string {
   const d = offerDetail(s, R, uid, dn);
   const title = d?.title ?? '';
-  if (r.kind === 'decline') return fill(PT.reply.decline, { 제목: title });
+  if (r.kind === 'decline') return r.text ?? fill(PT.reply.decline, { 제목: title });
   if (r.kind === 'hold') return fill(PT.reply.hold, { 제목: title, 날: dn(d?.expires ?? s.day) });
   const a = applyPlan(s, R, uid, r.move);
   const row = !('error' in a) ? a.after.find((x) => x.tag === 'new') : undefined;
   const when = row ? `${PT.time.today} ${row.time}` : PT.time.today;
-  if (!('error' in a) && a.moved) return fill(PT.reply.acceptMove, { 제목: title, 옮김: a.moved.name, 날: dn(a.moved.day), 일정: when });
+  if (!('error' in a) && a.moved) return fill(PT.reply.acceptMove, { 제목: title, 일정: when });
   return fill(PT.reply.accept, { 제목: title, 일정: when });
 }
 
 export type Sent = { ok: true; text: string; applied: Applied | null } | { ok: false; error: string };
 /** 회신 적용. 모든 검사를 먼저 끝내고 통과했을 때만 한 번에 바꾼다(실패하면 일정 · 기록 모두 그대로). */
 export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: DayName = plainDay): Sent {
-  if (postLock(s)) return { ok: false, error: PT.detail.blocked };
+  if (queued(s,'post:'+uid)||postLock(s)) return { ok: false, error: PT.detail.blocked };
   const card = cardOf(s, uid);
   if (!card || !isOffer(card) || card.expires < s.day) return { ok: false, error: PT.detail.gone };
   const text = replyText(s, R, uid, r, dn);
@@ -442,6 +474,7 @@ export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
     if (s.hand) s.hand.cards = s.hand.cards.filter((c) => c.uid !== uid); // 거절한 제안은 HOME 손패에서도 빠짐(기존 일정은 그대로)
     finishTodo(s, `post:${uid}`);
   }
+  syncContacts(s);
   return { ok: true, text, applied };
 }
 

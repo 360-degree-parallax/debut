@@ -1,8 +1,10 @@
 // DEC-213: 바로 답해야 하는 톡 · 단톡은 LINK 방 전체 화면(a659의 LinkStory). 메일 · 기사는 POST · PULSE 화면으로 감.
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import type { GameState, Incident } from '../core/model';
 import { incidentDef, optionOpen, type IncidentOption } from '../core/incidents';
 import { needText } from '../core/manager';
+import { optionBlock, SP } from '../core/shoot-partner';
+import { render } from '../text/josa';
 import { pressHint } from '../core/press';
 import { R } from '../game';
 import { LinkStory } from './LinkStory';
@@ -18,7 +20,10 @@ type Choose = (inc: Incident, opt: string) => void;
 
 /** 고르기 전에는 무엇이 오르내리는지 보이지 않음(2026-12-22). 비용 · 못 고르는 이유만. */
 export function optionNote(s: GameState, inc: Incident, o: IncidentOption): string {
+  const block = optionBlock(s, o, R);
+  if (block) return block.why;
   if (!optionOpen(s, o, R)) return needText(o.need);
+  if (o.extend) return render(SP.extend, { n: String(R.post.partner.extendMinutes), 결과: money(-(o.effects?.['co.balance'] ?? 0)) }) ?? '';
   const press = pressHint(s, inc.id, R);
   if (press) return o.id === 'cover' ? (press.money ? '비용 ' + money(press.cost) : '인맥 소모') : o.id === 'wait' ? '대응 없이 여론을 지켜본다' : '';
   const spend = (o.check ? o.success : o.effects)?.['co.balance'] ?? 0;
@@ -43,6 +48,9 @@ export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; 
   useBack('chat', inc.status === 'open' ? () => {} : close); // 답하기 전에는 뒤로 가기로 벗어나지 않음
   const def = incidentDef(inc.id)!;
   const done = inc.status !== 'open';
+  // 앞 화면의 버튼을 두 번 눌러도 두 번째가 답으로 들어가지 않게
+  const shown = useRef(performance.now());
+  const ready = () => performance.now() - shown.current > 400;
   const m = s.inbox.find((x) => x.incident === inc.uid);
   const group = def.channel === 'group';
   const room = group ? 'group' : inc.members[0]!;
@@ -62,7 +70,7 @@ export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; 
     <LinkStory bare s={s} id={room} name={full} label={`DAY ${s.day + 1}`} title={def.title} lines={lines}>
       {!done ? def.options.map((o) => {
         const note = optionNote(s, inc, o);
-        return <button key={o.id} class="chat-opt lk-chip opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>{o.label}{note && <small>{note}</small>}</button>;
+        return <button key={o.id} class="chat-opt lk-chip opt" disabled={!optionOpen(s, o, R)} onClick={() => { if (ready()) choose(inc, o.id); }}>{o.label}{note && <small>{note}</small>}</button>;
       }) : next ? <button class="chat-opt lk-chip inc-close" onClick={() => { close(); goRoom!(next.id); }}>다음 연락: {s.members.some((x) => x.id === next.id) ? shortName(next.name) : next.name} ›</button>
         : <button class="chat-opt lk-chip inc-close" onClick={close}>일정 계속하기</button>}
     </LinkStory>

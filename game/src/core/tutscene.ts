@@ -1,3 +1,4 @@
+import rivalWeek from '../../data/rival-week8.json';
 import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
@@ -385,7 +386,8 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
     rec: out.rec,
   };
 }
-export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? scriptScene(id) ?? sideScene(id,TS.scenes);
+const guestScenes: TutScene[] = rivalWeek as TutScene[];
+export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes);
 /** 소개 · 프롤로그처럼 화면이 직접 부르는 장면(이미 본 장면이면 null). */
 export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
   if(shortIntro(st)&&id==='d1.rehearsal')return null;
@@ -403,7 +405,12 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
   if(weekly(st)&&st.day===0&&tutSeen(st,'d1.first-practice'))return null;
   if(weekly(st)&&st.day>0){
     if(st.mode!=='active'||!fixedOfT(st)||busy(st))return null;
-    const sequence=weeklyScenes(st,slot);
+    const sequence=[...weeklyScenes(st,slot)];
+    if(slot==='night' && st.phase==='night' && st.opening?.flow==='fixed4' && st.day<56){
+      for(const sc of guestScenes){
+        if(st.day >= (sc.dayMin ?? sc.day!) && st.day <= (sc.dayMax ?? sc.day!)) sequence.push(sc.id);
+      }
+    }
     for(const id of sequence){
       if((id==='b.drama'||id==='d2.doha')&&tutFlags(st)['b.doha']!=='yes')continue;
       if(tutSeen(st,id))continue;
@@ -535,6 +542,7 @@ export function takeDohaStory(st:GameState,R:Rules){
 export function tutDone(st: GameState, R: Rules, id: string): boolean {
   const sc = tutScene(id);
   if (!sc || !fixedOfT(st) || tutSeen(st, id)) return false;
+  if (guestScenes.includes(sc) && sc.choice && !tutFlags(st)[`c:${id}.${sc.choice.id}`]) return false;
   if(shortIntro(st)){
     if(id==='d1.greet'&&(st.day!==2||!tutFlags(st)['c:d1.greet.greet']))return false;
     if(id==='d1.named'&&!st.naming?.group)return false;
@@ -568,6 +576,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
     const room=id==='w08.link'?'T01':'T02';
     introLog(st,'intro:'+id,room,view.lines.filter(l=>l.who==='manager'||l.who===room).map(l=>[l.who,l.text]));
   }
+  if(weekly(st)&&id==='w02.office')tutDone(st,R,'w02.link'); // 단톡은 따로 장면을 띄우지 않고 LINK로 도착(DEC-355)
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
   if(weekly(st)&&id==='d1.greet'&&st.firstWeek08)st.firstWeek08.video=true;
   if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[],after:view.after.slice(0,week08.morning.after.length)}, st.day*1440+543);
@@ -626,6 +635,11 @@ export function tutFirst(st: GameState, to: string): void {
 export function tutTask(st: GameState, task: string, members: string[] = [], grade = ''): void {
   const f = fixedOfT(st);
   if (!f?.script) return;
+  // 외부 수업과 합동 연습을 마친 날에만 복도 장면을 연다.
+  if (weekly(st) && members.includes('T20') && ['lesson_ext','train_team4','train_joint'].includes(task)) {
+    if (st.day>=28 && st.day<=31) setFlag(st,'side.train','1');
+    if (st.day>=35 && st.day<=38) setFlag(st,'side.bill','1');
+  }
   if (task === 'ext_meeting' && !tutFlags(st)['met']) setFlag(st, 'met', String(st.day));
   if (st.day <= 8) for (const id of members.length ? members : ['-']) setFlag(st, `tk.${st.day}.${task}.${id}`, grade || '-');
 }

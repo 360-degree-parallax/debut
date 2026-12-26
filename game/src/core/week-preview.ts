@@ -15,11 +15,13 @@ import {dayJobs,bundle,timetable} from './week-grid';
 import {BLOCKS} from './week-blocks';
 import type {StudioState} from './studio';
 
-export interface PreviewMember{id:string;skills:Record<SkillId,number>;stamina:number}
+export interface PreviewMember{id:string;skills:Record<SkillId,number>;stamina:number;mental:number;motivation:number}
 export interface PreviewSnap{
   /** 평가가 실제로 쓰는 본업 평균(원래 단위) */
   average:number;
   popularity:number;fandom:number;opinion:number;
+  /** 매니저와의 호감도 평균 · 회사 자금 */
+  chemi:number;balance:number;
   members:PreviewMember[];
 }
 export interface WeekPreview{
@@ -28,6 +30,8 @@ export interface WeekPreview{
   after:PreviewSnap;
   /** BLOCKS 순서. 남은 날이 없으면 null */
   blocks:({before:PreviewSnap;after:PreviewSnap}|null)[];
+  /** 첫날(오늘)의 오전 · 오후 한 칸씩(아침 세부, DEC-319) */
+  halves:Partial<Record<'am'|'pm',{before:PreviewSnap;after:PreviewSnap}>>;
 }
 
 /** 지금 목표인 평가가 쓰는 평균: 데뷔 평가는 데뷔조 인원 상위, 월말은 전원(opening.ts · today.ts와 같음). */
@@ -37,8 +41,9 @@ export function evalAverage(s:GameState,R:Rules):number{
 }
 
 export function snapOf(s:GameState,R:Rules):PreviewSnap{
-  return {average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,
-    members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina}))};
+  const near=s.members.map(m=>s.rel.mgr[m.id]?.chemi??0);
+  return {average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
+    members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina,mental:m.state.mental,motivation:m.state.motivation}))};
 }
 
 // 예상은 판정을 하지 않으므로 난수가 필요 없다. 실수로 쓰면 바로 알 수 있게 막는다.
@@ -61,6 +66,10 @@ function applyUncapped(st:GameState,ev:Parameters<typeof applyEvent>[1],R:Rules)
 export function previewWeek(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>):WeekPreview{
   return simulate(s,w,R,F,5).out;
 }
+/** 오늘 하루만, 오전 · 오후로 나눠 본 변화 */
+export function previewToday(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>):WeekPreview['halves']{
+  return simulate(s,w,R,F,s.day%7+1).out.halves;
+}
 /** 편집본대로 앞 요일을 마쳤다고 본 그날 아침 상태(복사본). 추천(익숙함 · 호흡 · 체력)이 앞 요일을 반영하게 함. */
 export function previewBefore(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecovery'>,day:number):GameState{
   return simulate(s,w,R,F,day).st;
@@ -69,7 +78,7 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
   const st=structuredClone(s),week=structuredClone(w);
   st.studio=week;
   const now=snapOf(st,R);
-  const blocks:WeekPreview['blocks']=BLOCKS.map(()=>null);
+  const blocks:WeekPreview['blocks']=BLOCKS.map(()=>null),halves:WeekPreview['halves']={};
   const today=s.day%7,weekStart=s.day-today;
   // 다른 주의 편집본(다음 주 미리 짜기)은 월요일부터
   const first=week.week*7===weekStart?today:0;
@@ -84,20 +93,21 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
     const used=new Set<string>(),dayStart=structuredClone(st);
     timetable(dayJobs(week,day),R).forEach(({job,start},i)=>{
       const slot:'am'|'pm'=start<R.hand.slotMinutes.am?'am':'pm';
+      const from=day===first?halves[slot]?.before??snapOf(st,R):undefined;
       bundle(job).forEach((x,k)=>{
         const order:TaskOrder={uid:`preview:${day}:${i}:${k}`,task:x.task,approach:x.approach,members:[...x.members],
-          ...(x.watch?{watch:true}:{}),...(x.shortform?{shortform:true}:{}),...(x.duoSync?{duoSync:duoOrder(dayStart,x)}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
+          ...(x.shortform?{shortform:true}:{}),...(x.share?{share:x.share}:{}),...(x.duoSync?{duoSync:duoOrder(dayStart,x)}:{}),...(x.ending?{ending:x.ending}:{}),...(k?{concurrent:true}:{})};
         if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
         const res=resolveOrder(st,order,st.minute,noRng,R,'success');
         shapeTaskResult(st,res,R);
-        if(order.watch)for(const d of res.event.deltas)if(d.kind==='skill'&&d.by>0&&order.members.includes(d.member))d.by+=R.weekPlan.watchPoints/R.studio.pointScale;
         recoveryGrowth(st,res,R);
         applyUncapped(st,res.event,R);
         duoDone(st,R,order); // 복사본에만 반영
         recordTaskDone(st,res,R);
       });
+      if(from)halves[slot]={before:from,after:snapOf(st,R)};
     });
     blocks[b]={before,after:snapOf(st,R)};
   }
-  return {out:{now,after:snapOf(st,R),blocks},st};
+  return {out:{now,after:snapOf(st,R),blocks,halves},st};
 }

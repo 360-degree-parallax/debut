@@ -85,11 +85,8 @@ try {
     await p.locator('[data-gain=yes] span').first().waitFor();
     await p.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await p.locator('[data-gain=yes] span').first().evaluate(e=>getComputedStyle(e).animationName),'none');
-    await p.locator('.wkd-menu summary').click();
-    await click('칸별 편집');
-    await p.locator('.wa-grid').waitFor();
     assert.deepEqual(errors,[]);
-    console.log(width,height,'POST 충돌 조정, 취소, 수락, 저장 복원, 칸별 편집 통과');
+    console.log(width,height,'POST 충돌 조정, 취소, 수락, 저장 복원, 주간표 통과');
     await p.close();
   }
 } finally {

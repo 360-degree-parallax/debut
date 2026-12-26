@@ -61,19 +61,77 @@ async function seed(page,kind){
  await page.evaluate(()=>document.fonts.ready);
 }
 async function calendar(page,tag){
- // DEC-196: HOME 「주간표」 → 일주일 보기(.wb-overview). 칸별 편집(.week-a-overview)은 ☰ 메뉴 안에서 연다.
- if(!await page.locator('.week-a-overview:visible').count()){
-  if(!await page.locator('.wkd.wb-overview:visible').count()){
-   // DEC-197: 월요일 목표 화면에서는 「직접 바꾸기」가 주간표
-   await page.locator('[data-home-weekly]:visible,.df-monday .df-manual:visible').first().click();
-   await page.locator('.wkd.wb-overview:visible').waitFor();
-   await checkWeek(page,tag);
-  }
-  const menu=page.locator('.wkd.wb-overview:visible .wkd-menu');
-  await menu.locator('summary').click();
-  await menu.locator('.wb-link').click();
+ // DEC-214: 첫 주 아침에는 「첫 주 배우기」 창이 먼저 뜬다. 창의 버튼으로 지나간다(월요일 버튼은 주간표로 감).
+ await page.locator('dialog.fw1, [data-home-weekly]:visible, .df-monday .df-manual:visible, .wkd.wb-overview:visible, .week-a-overview:visible').first().waitFor();
+ await page.waitForTimeout(400);
+ const morning=page.locator('dialog.fw1[data-kind="day"]');
+ if(await morning.count()){
+  await morning.locator('.fw1-go').click();
+  await morning.waitFor({state:'detached'});
+  if(await page.locator('.wkd.wb-overview:visible').count())await checkWeek(page,tag);
  }
- await page.locator('.week-a-overview:visible').waitFor();
+ // DEC-196: HOME 「주간표」 → 일주일 보기(.wb-overview). 첫날 안내는 열 칸 표(.week-a-overview)가 바로 뜬다.
+ const week=page.locator('.wkd.wb-overview:visible, .week-a-overview:visible');
+ if(!await week.count()){
+  // DEC-197: 월요일 목표 화면에서는 「직접 바꾸기」가 주간표
+  await page.locator('[data-home-weekly]:visible,.df-monday .df-manual:visible').first().click();
+  await week.first().waitFor();
+  if(await page.locator('.wkd.wb-overview:visible').count())await checkWeek(page,tag);
+ }
+}
+/** DEC-340: 칸별 편집이 하던 열 칸을 요일 고르기에서. 요일마다 오전 · 오후를 따로 고르고, 비우면 확정이 막힌다. */
+async function checkHalves(page,tag){
+ const root=page.locator('.wkd.wb-overview:visible'),pick=page.locator('.wkd.wb-pick:visible');
+ assert.equal(await page.locator('.mtabs .mt-ico:visible').count(),5);
+ let cells=0;
+ for(let day=0;day<5;day++){
+  await root.locator('.wkd-card[data-day="'+day+'"]').click();
+  await pick.waitFor();
+  if(await pick.locator('.wkc-held').count()){ // 이미 정해진 날: 까닭을 보여 주고 고르기는 막음
+   assert.equal(await pick.locator('.wkd-put, .wkd-span').count(),0);
+   await reachable(pick.locator('.wb-back'),tag+' day '+day+' back',40);
+   await fit(page,'.wkd.wb-pick',tag+'-day-'+day);
+   cells+=2;
+   await pick.locator('.wb-back').click();
+   await root.waitFor();
+   continue;
+  }
+  await reachable(pick.locator('.wkd-span button'),tag+' day '+day+' span');
+  await apart(pick.locator('.wb-back, .wkd-span button, .wkd-tabs [role=tab]'),tag+' day '+day+' head');
+  for(const half of ['오전','오후']){
+   const button=pick.locator('.wkd-span button').filter({hasText:new RegExp('^'+half)});
+   if(!await button.isEnabled()){cells++;continue}
+   await button.click();
+   assert.equal(await button.getAttribute('aria-pressed'),'true');
+   const put=pick.locator('.wkd-put .wb-cta');
+   assert.match(await put.innerText(),new RegExp(half));
+   await reachable(put,tag+' day '+day+' '+half+' CTA');
+   cells++;
+  }
+  await fit(page,'.wkd.wb-pick',tag+'-day-'+day);
+  await pick.locator('.wb-back').click();
+  await root.waitFor();
+ }
+ assert.equal(cells,10,tag+' ten halves');
+}
+/** 채운 날의 오후만 비우면 확정 단추가 「○요일 고르기」로 바뀌고, 다시 넣으면 확정으로 돌아온다. */
+async function checkGap(page,tag){
+ const root=page.locator('.wkd.wb-overview:visible'),pick=page.locator('.wkd.wb-pick:visible');
+ await root.locator('.wkd-menu summary').click();
+ await root.locator('.wb-fill').click();
+ await root.locator('.wkd-go[data-state=start]').waitFor();
+ await root.locator('.wkd-card[data-day="4"]').click();
+ const half=()=>pick.locator('.wkd-span button').filter({hasText:/^오후/}).click();
+ await half();
+ await reachable(pick.locator('.wkd-clear'),tag+' clear');
+ await pick.locator('.wkd-clear').click();
+ if(await pick.count())await pick.locator('.wb-back').click();
+ await root.locator('.wkd-go[data-state=pick]').waitFor();
+ assert.equal(await root.locator('.wkd-go[data-state=start]').count(),0,tag+' no confirm with a gap');
+ await root.locator('.wkd-card[data-day="4"]').click();
+ await half();
+ await pick.locator('.wkd-put .wb-cta').click();
+ await root.locator('.wkd-go[data-state=start]:enabled').waitFor();
 }
 /** 화면 안 · 탭 위에 있고, 가운데를 누르면 자기 자신이 눌리는지(다른 것에 가리지 않음) */
 async function reachable(locator,label,min=44){
@@ -110,13 +168,11 @@ async function checkWeek(page,tag){
  const weekdays=root.locator('.wkd-card[data-block]');
  assert.equal(await weekdays.count(),5,tag+' five weekdays');
  assert.deepEqual(await weekdays.evaluateAll(els=>els.map(e=>e.getAttribute('data-day'))),['0','1','2','3','4'],tag+' 월~금 order');
- // DEC-203: 토 · 일 칸은 첫 주만
- const wk=await root.locator('.wkd-head h2').innerText();
- assert.equal(await root.locator('.wb-wcard').count(),/^1주차/.test(wk)?2:0,tag+' 토 · 일');
+ // DEC-203: 주간 일정에는 토 · 일 칸이 없음(첫 주 고르기도 #357에서 없앰)
+ assert.equal(await root.locator('.wb-wcard').count(),0,tag+' 토 · 일');
  const members=root.locator('.wl-stage .wl-tag');
  assert.equal(await members.count(),4,tag+' four members');
  await reachable(weekdays,tag+' weekday card');
- if(await root.locator('.wb-wcard:enabled').count())await reachable(root.locator('.wb-wcard:enabled'),tag+' weekend card');
  await reachable(root.locator('.wkd-go'),tag+' week CTA');
  await reachable(root.locator('.wkd-menu summary'),tag+' menu',40);
  await apart(root.locator('.wkd-card'),tag+' cards');
@@ -146,6 +202,12 @@ async function checkWeek(page,tag){
  await apart(pick.locator('.wkd-grid, .wkd-side'),tag+' pick columns');
  await pick.locator('.wb-back').click();
  await root.waitFor();
+}
+/** 첫 주: 자유 편성이면 요일 고르기, 첫날 안내면 열 칸 표 */
+async function checkTen(page,tag){
+ if(await page.locator('.wkd.wb-overview:visible').count()){await fit(page,'.wkd.wb-overview',tag+'-first-calendar');await checkHalves(page,tag+'-first');return}
+ await fit(page,'.week-a-overview',tag+'-first-calendar');
+ await checkSlots(page);
 }
 async function checkSlots(page){
  const grid=page.locator('.week-a-overview:visible');
@@ -186,35 +248,22 @@ try{
   await page.route('**/__weekly_seed__',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Weekly fixture</title>'}));
   try{
    await seed(page,'calendar');await calendar(page,tag);
-   await checkSlots(page);
-   await fit(page,'.week-a-overview',tag+'-calendar');
+   await checkHalves(page,tag);
    if(width===734){
-     await seed(page,'first');await calendar(page,tag);await checkSlots(page);
+     await seed(page,'first');await calendar(page,tag);await checkTen(page,tag);
      assert.deepEqual(errors,[]);
      continue;
    }
-   await page.locator('.week-a-overview .wa-slot.empty:enabled').first().click();
-   await fit(page,'.ac-editor',tag+'-editor');
-   const repeat=page.locator('.wk-repeat-open:visible').first();
-   assert.equal(await repeat.count(),1);
-   {
-    await repeat.click();
-    await fit(page,'.wk-repeat-screen',tag+'-repeat');
-   }
-   await seed(page,'calendar');await calendar(page,tag);
-   await page.getByRole('button',{name:'예상 성적표'}).first().click();
-   await fit(page,'.wk-growth-report',tag+'-growth');
-   const memberRows=page.locator('.wk-growth-report .team-scores button');
-   assert.equal(await memberRows.count(),4);
-   const rowBounds=await memberRows.evaluateAll(rows=>rows.map(row=>({row:row.getBoundingClientRect().bottom,panel:row.closest('.grow-summary-panel').getBoundingClientRect().bottom,h:row.offsetHeight})));
-   assert.ok(rowBounds.every(b=>b.row<=b.panel+2),'all four member rows fit '+JSON.stringify(rowBounds));
-   await seed(page,'calendar');await calendar(page,tag);
-   await page.locator('.week-a-overview .st-go:enabled').click();
-   // DEC-197: 2주차부터는 주를 확정하면 확인 창(.pf42) 없이 「오늘 일정 시작」으로 그날을 바로 진행
-   const again=page.locator('.wkd.wb-overview:visible .wb-cta,button:visible:has-text("오늘 일정 시작")').last();
-   const started=page.locator('.df.df-running,.df.df-day');
-   await again.or(started).first().waitFor();
-   if(!await started.count())await again.click();
+   await checkGap(page,tag);
+   await page.locator('.wkd.wb-overview:visible .wkd-go[data-state=start]:enabled').click();
+   // DEC-197 · 319: 확인 창(.pf42) 없이 오늘 아침(세부 고르기)이 열리고, 「하루 시작」을 누르면 그날이 돈다
+   const morning=page.locator('[data-morning]'),started=page.locator('.df.df-running,.df.df-day');
+   await morning.waitFor();
+   const open=morning.locator('[data-morning-start]');
+   await reachable(morning.locator('[data-card],[data-morning-start]'),tag+' morning start');
+   await open.click();
+   await page.locator('[data-live-skip]').or(started).first().waitFor(); // DEC-374: 연습실 라이브가 먼저 나오면 건너뜀
+   if(await page.locator('[data-live-skip]').count())await page.locator('[data-live-skip]').click();
    await started.first().waitFor();
    assert.equal(await page.locator('.pf42').count(),0,tag+' no preflight in daily week');
    await seed(page,'run');
@@ -226,8 +275,7 @@ try{
    await options.last().click();
    await page.locator('.df-call').waitFor({state:'detached'});
    await seed(page,'weekReport');await fit(page,'.wbook',tag+'-week-report');
-   await seed(page,'first');await calendar(page,tag);await fit(page,'.week-a-overview',tag+'-first-calendar');
-   await checkSlots(page);
+   await seed(page,'first');await calendar(page,tag);await checkTen(page,tag);
    assert.deepEqual(errors,[]);
   }catch(e){
     console.error(tag,errors,e);

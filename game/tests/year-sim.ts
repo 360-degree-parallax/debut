@@ -4,7 +4,7 @@
 // 돈 · 팬 · 순위 · 시상 · 멤버 바닥 · 사건 · 돈 사건을 모아 docs/balance-report (지움 — git 기록)와 회사 돈 균형 시험(tests/money-balance.test.ts)에 씀.
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
 import { recordTaskPerformance } from '../src/core/activity';
-import { endDay, finishAll } from '../src/core/day';
+import { endDay, finishAll, runUrgent } from '../src/core/day';
 import { ensureHand, placeFixed, slotTakenByIncident, startHandDay, SLOTS } from '../src/core/hand';
 import { answerTier, chooseCut, cutOptions, financeOptions, takeFinance } from '../src/core/company';
 import { fansOf } from '../src/core/activity';
@@ -34,6 +34,8 @@ export interface YearRun {
   money: { loans: number; invest: number; cuts: number; tierUps: string[]; firstBlackDay: number | null; atDebut: number | null };
   tier: string;
   errors: string[];
+  /** 결산한 활동마다 발매일 · 판매(records는 8개까지만 남아 그때그때 적음). 판매 분포용(DEC-229) */
+  albums?: { day: number; sales: number }[];
 }
 
 export function companyAnswers(st: GameState, style: Style, run: YearRun): void {
@@ -53,6 +55,7 @@ export function playHandDay(st: GameState, style: Style, policy: Rng, errors: st
     pickSlot(st, style, slot, used, policy);
     if (!st.hand!.slots[slot]) placeFixed(st, slot, { type: 'practice' });
   }
+  runUrgent(st, R, { onTask: (s, r) => recordTaskPerformance(s, R, r.order.task, r.roll.grade) });
   startHandDay(st, R);
   for (let g = 0; g < 30 && (st.phase as string) === 'running'; g++) { finishAll(st, R, { onTask: (s, r) => recordTaskPerformance(s, R, r.order.task, r.roll.grade) }); slotTakenByIncident(st, R); answer(st, policy, errors, style !== 'field'); }
   answer(st, policy, errors, true);
@@ -71,6 +74,7 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
     errors: [...d.errors],
   };
   const seen = new Set<string>();
+  const sold = new Map<number, { day: number; sales: number }>();
   const countIncidents = () => {
     for (const i of st.incidents) if (!seen.has(i.uid)) { seen.add(i.uid); run.incidents[i.id] = (run.incidents[i.id] ?? 0) + 1; }
   };
@@ -95,6 +99,7 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
     else playHandDay(st, style, policy, run.errors);
     countIncidents();
     countFollow();
+    for (const r of st.activity?.records ?? []) sold.set(r.cycle, { day: r.comeback, sales: r.albumSales });
     for (let dd = day0; dd < st.day; dd++) monthEnd(dd);
     const debut = st.company.debutDay;
     if (typeof debut === 'number' && run.money.atDebut === null && st.day >= debut) run.money.atDebut = st.company.balance;
@@ -121,6 +126,7 @@ export function simulateYear(style: Style, seed: number, until = 500): YearRun {
   run.lastDay = st.day;
   run.endBalance = st.company.balance;
   run.tier = st.company.tier;
+  run.albums = [...sold.values()];
   // 데뷔 뒤 회사 월말(데뷔한 달 = 1번째). 데뷔 뒤 날이 하나도 없던 달(share 0)은 뺌.
   const post = run.months.filter((m) => run.debutDay !== null && m.day > run.debutDay);
   (run as unknown as { allMonths: MonthRow[] }).allMonths = run.months;

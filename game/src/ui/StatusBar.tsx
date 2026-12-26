@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';
 import { R } from '../game';
-import { GiftIcon } from './GiftIcon';
 import { HomeHeader } from './Home';
 import { Sheet } from './kit';
 import { resView } from './home-view';
-import { useShellRequest, menuItems, rewardAlertsOn, type MenuId } from './shell-nav';
-import { attendBadge, useWallet } from './wallet-store';
+import { useShellRequest, menuItems, type MenuId } from './shell-nav';
 import './statusbar.css';
 
 interface Props {
@@ -17,12 +15,11 @@ interface Props {
 }
 
 const MENU_SECTIONS = [
-  { title: '오늘 운영', ids: ['weekly', 'records', 'trend'] },
+  { title: '오늘 운영', ids: ['weekly', 'save', 'record', 'front'] },
   { title: '뉴스', ids: ['pulse'] },
-  { title: '보상', ids: ['attend'] },
 ] as const satisfies readonly { title: string; ids: readonly MenuId[] }[];
 
-function MenuLauncher({ s, reward, close, go }: { s: GameState; reward: boolean; close: () => void; go: Props['go'] }) {
+function MenuLauncher({ s, close, go }: { s: GameState; close: () => void; go: Props['go'] }) {
   const items = new Map(menuItems(s).map(m => [m.id, m]));
   return <Sheet class="hm-sheet hm-launcher" label="전체 메뉴" onDismiss={close}>
     <header class="hm-sheet-head"><b>전체 메뉴</b><button type="button" class="hm-x" aria-label="닫기" onClick={close}>×</button></header>
@@ -35,9 +32,7 @@ function MenuLauncher({ s, reward, close, go }: { s: GameState; reward: boolean;
             if (!m) return null;
             return <li key={id}>
               <button type="button" data-menu={id} disabled={m.locked} onClick={() => { close(); go(id); }}>
-                {id === 'attend' && <GiftIcon />}
                 <span class="hm-menu-name">{m.label}</span>
-                {id === 'attend' && reward && <i class="bd" role="img" aria-label="오늘 받을 보상" />}
                 {m.locked && <small class="tutorial-lock">{m.lockNote === 'day2' ? 'DAY 2' : '연습 후'}</small>}
                 {!m.locked && <span aria-hidden="true">›</span>}
               </button>
@@ -55,13 +50,11 @@ export function StatusBar({ resources,s, storeOpen, go }: Props) {
   const [menu, setMenu] = useState(false);
   useShellRequest(['menu','resources'], id => id === 'menu' ? setMenu(true) : resources());
   const res = resView(s, R);
-  const wallet = useWallet();
-  const reward = rewardAlertsOn(s) && !!attendBadge(wallet);
   useEffect(() => {
     if (storeOpen) {  setMenu(false); }
   }, [storeOpen]);
   return <>
     <HomeHeader s={s} res={res} onRes={() => resources()} onMenu={() => setMenu(true)} onCash={() => go('cash')} />
-    {menu && !storeOpen && <MenuLauncher s={s} reward={reward} close={() => setMenu(false)} go={go} />}
+    {menu && !storeOpen && <MenuLauncher s={s} close={() => setMenu(false)} go={go} />}
   </>;
 }

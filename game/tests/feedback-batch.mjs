@@ -24,7 +24,7 @@ try {
   const add = async (message, capture = false) => {
     await dialog.locator('.feedback-text textarea').fill(message);
     if (capture) await dialog.getByLabel('PNG 함께 담기').check({ timeout: 10000 });
-    await dialog.getByRole('button', { name: '담기', exact: true }).click();
+    await dialog.getByRole('button', { name: '보관함에 담기', exact: true }).click();
     await dialog.getByText('이 기기에 담았어요.').waitFor();
   };
   await page.goto(base, { timeout: 60000 });
@@ -44,10 +44,16 @@ try {
     if (process.env.FEEDBACK_CAPTURE_DIR) await page.screenshot({ path: process.env.FEEDBACK_CAPTURE_DIR + '/feedback-' + width + '.png' });
   }
   assert.equal(await dialog.getByRole('checkbox', { checked: true }).count(), 2);
+  const imageDraft = dialog.getByRole('checkbox').last();
+  const guide = dialog.locator('.feedback-export-copy');
+  assert.match(await guide.innerText(), /PNG를 첨부/);
+  await imageDraft.uncheck();
+  assert.doesNotMatch(await guide.innerText(), /PNG를 첨부/);
+  await imageDraft.check();
   await dialog.getByRole('checkbox').first().uncheck();
   const downloads = [
-    ['PNG 1', 'DEBUT-01.png'],
-    ['합본 PNG', 'DEBUT-제보-합본.png'],
+    ['PNG 1 저장', 'DEBUT-01.png'],
+    ['한 장으로 저장', 'DEBUT-제보-합본.png'],
   ];
   for (const [label, filename] of downloads) {
     const next = page.waitForEvent('download');
@@ -76,6 +82,7 @@ try {
   await dialog.getByRole('button', { name: '삭제' }).last().click();
   await dialog.locator('.feedback-batch-row').nth(1).waitFor({ state: 'detached' });
   assert.equal(await dialog.getByRole('checkbox').count(), 1);
+  await dialog.getByText('보관함에서 삭제했어요.').waitFor();
   assert.deepEqual(errors, []);
   console.log('Feedback batch persisted, selected, exported, and deleted locally in landscape.');
 } finally {

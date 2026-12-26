@@ -8,18 +8,21 @@ import type {GameState} from '../core/model';
 import {pairKey} from '../core/model';
 import type {StudioState} from '../core/studio';
 import {participants} from '../core/studio';
-import {actArt,BLOCKS,actOf,blockView,assignBlock,type Focus} from '../core/week-blocks';
+import {actArt,BLOCKS,actOf,blockView,assignBlock,clearBlock,halfViews,type BlockView,type Focus} from '../core/week-blocks';
 import {burstToday,duoSplits,syncOf,videoPairs} from '../core/duo-practice';
 import {recommendWeek} from '../core/week-recommend';
 import {previewBefore} from '../core/week-preview';
 import {Back,Stage,UI,given,say,type Tag} from './week-lights';
-import DUO from '../../data/duo-practice.json';
+import {pairPic,weekPic} from './week-art';
 import type {Job} from '../core/studio';
 import {draft,dilemma,firstJoint} from '../core/studio';
 import {missionName} from '../core/mission-flow';
 import {bundle,dayJobs,jobName} from '../core/week-grid';
 import {assignmentAt} from '../core/personal-settlement';
+import {isCare} from '../core/care';
+import {PxFace} from './pixel';
 import {previewWeek,evalAverage} from '../core/week-preview';
+import {withLead} from '../core/week-lead';
 import {forecast} from '../core/week-forecast';
 import {todayGoal,memberChips,evalClock} from '../core/today';
 import {points} from '../core/points';
@@ -30,17 +33,23 @@ import {useBack} from './navigation';
 import {portraitUrl} from './Face';
 import {artOf} from './StudioWeek';
 import {WeekPick} from './WeekPick';
+import {PracticeLine} from './PracticeLine';
+import {choosePractice,type Preset} from '../core/member-practice';
+import {choosePair} from '../core/pair-practice';
 import {WEEK_PICK_EVENT,takeWeekPick} from './shell-nav';
 import {headline,num} from './week-delta';
 import './week-blocks.css';
 import './week-duo.css';
+import './week-px.css';
 
 /** POST에서 확정한 제안 한 칸을 그 메일로 여는 길(App.tsx가 넣음) */
 export const WeekPost=createContext<((id:string)=>void)|undefined>(undefined);
+/** 평일 아침 전체 메뉴 「주간표」: 보기만 한다(고르기 · 하루 시작 없음) */
+export const WeekReadOnly=createContext(false);
 
 // base './'라 변수 속 url()이 CSS 파일 기준으로 풀리지 않도록 문서 기준 절대 주소로 바꾼다.
 const abs=(u:string)=>typeof document==='undefined'?u:new URL(u,document.baseURI).href;
-export const art=(p:string)=>'url("'+abs(portraitUrl(p))+'")';
+export const art=(p:string)=>'url("'+abs(portraitUrl(weekPic(p)))+'")';
 // 주말 그림은 2×2 묶음(weekend/places · people): 칸 위치가 있으면 그 칸만 보인다.
 export const bg=(p:string,pos?:string)=>({'--wb-art':art(p),...(pos?{'--wb-pos':pos,'--wb-size':'200% 200%'}:{})});
 export const face=(id:string)=>portraitUrl('roster/pixel/portrait/'+id+'.webp');
@@ -54,53 +63,63 @@ export interface WeekBlocksProps{
   /** 첫 클릭은 확정만, 다음 클릭은 오늘 일정만 시작한다. */
   sealed?:boolean;changeLock?:()=>void;
   confirm:()=>void;confirmLabel:string;blocked:string;
-  /** 칸 단위 기존 편집기(방송 준비 · 제안 카드 · 고정 칸) */
-  detail:()=>void;
-  /** DEC-224: 「이번 주 더 보기」(들어온 일 · 직접 일정 · 멤버 개별 시간 · 엔딩 준비 · 기록) */
+  /** ☰ 「그 밖의 일정」(후속 제안 · 팬 행사 · 개별 시간 · 엔딩 준비) */
   more?:{label:string;open:()=>void};
   notice?:ComponentChildren;
 }
 
 /** 둘이 연습 카드의 위아래 두 짝 그림 */
-const duoCards=(job:Job)=>{
-  const keys=[...new Set(bundle(job).flatMap(j=>j.duoSync?[pairKey(j.members[0]!,j.duoSync.with)]:[]))];
-  return keys.map(k=>(DUO.art as Record<string,string>)[k]??'T07');
-};
+const duoCards=(job:Job)=>[...new Set(bundle(job).flatMap(j=>j.duoSync?[pairKey(j.members[0]!,j.duoSync.with)]:[]))].map(pairPic);
 const pctN=(v:number,t:number)=>t?Math.max(0,Math.min(100,v/t*100)):0;
 
 const closeMenu=(e:Event)=>{const d=(e.currentTarget as HTMLElement).closest('details');if(d)d.open=false};
 
 export function WeekBlocks(p:WeekBlocksProps){
   const {s,w,put}=p;
-  const openPost=useContext(WeekPost);
+  const openPost=useContext(WeekPost),readOnly=useContext(WeekReadOnly);
   const [placed,setPlaced]=useState(-1);
   const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
   const [block,openBlock]=useState(-1);
   const [error,setError]=useState('');
   const [help,setHelp]=useState(false);
-  // DEC-219: 열흘 전 화면의 「이번 주에 … 보기」 — 첫 빈 칸(없으면 열린 칸)을 그 활동 탭으로
-  const [start,setStart]=useState<number>();
+  // 다른 화면이 고를 칸을 미리 정해 열 때(DEC-219 열흘 전 = 탭, DEC-225 팀 기록 = 날과 활동)
+  const [start,setStart]=useState<number>(),[want,setWant]=useState<string>(),[preset,setPreset]=useState<Preset>();
   useEffect(()=>{
     const take=()=>{
       const k=takeWeekPick();
       if(!k)return;
-      const open=BLOCKS.map((_,b)=>blockView(s,w,R,b)).filter(v=>!v.past&&!v.fixed);
-      const to=open.find(v=>v.empty>0)??open[0];
-      if(to){setStart(k==='pop'?4:2);openBlock(to.index)}
+      const open=BLOCKS.map((_,b)=>({b,v:blockView(s,w,R,b)})).filter(x=>!x.v.past&&!x.v.fixed);
+      const to=typeof k==='object'?open.find(x=>x.b===k.day):open.find(x=>x.v.empty>0)??open[0];
+      if(!to)return;
+      if(typeof k==='object')setWant(k.act);else setStart(k==='pop'?4:2);
+      openBlock(to.b);
     };
     addEventListener(WEEK_PICK_EVENT,take);
     take();
     return ()=>removeEventListener(WEEK_PICK_EVENT,take);
   },[s,w]);
   useBack('today',block>=0?()=>openBlock(-1):undefined,3);
-  if(block>=0)return <WeekPick s={s} w={w} b={block} start={start} back={()=>{setStart(undefined);openBlock(-1)}}
-    assign={(id,duo,focus)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);setStart(undefined);openBlock(-1);return ''}}/>;
+  const closeBlock=()=>{setStart(undefined);setWant(undefined);setPreset(undefined);openBlock(-1)};
+  /** 요일 카드의 이름 · 그림. 업무 없이 잠긴 날은 무슨 날인지 보여 줌(녹화 시간 변경 · 첫 합동 연습) */
+  const lookOf=(v:BlockView,b:number)=>{
+    const days=BLOCKS[b]!.days as readonly number[],act=actOf(v.act);
+    const jobs=days.flatMap(day=>{const date=w.week*7+day;return date<s.day?w.actual?.[day]??[]:dayJobs(w,day)});
+    const at={...s,day:w.week*7+days[0]!};
+    const fix=!v.job&&v.fixed&&!v.past?dilemma(at,w,R)?{name:UI.fixed.record,art:'activity-cards/C13.webp'}:firstJoint(at,R)?{name:UI.fixed.joint,art:'activity-cards/T07.webp'}:undefined:undefined;
+    const names=[...new Set(jobs.map(j=>act?.name??jobName(j)))];
+    return {jobs,act,image:(act?actArt(act,s,R,jobs):v.job&&artOf(v.job))||fix?.art,
+      title:v.past?(names[0]??'종료'):act?.name??(v.job?jobName(v.job):fix?.name??(v.fixed?'고정 일정':''))};
+  };
+  const picked=block>=0?blockView(s,w,R,block):undefined;
+  if(block>=0)return <WeekPick s={s} held={picked!.fixed?lookOf(picked!,block):undefined} w={w} b={block} start={start} want={want} preset={preset} back={closeBlock}
+    clear={half=>{const r=clearBlock(s,w,R,block,half);if(r.error)return r.error;setError('');setPlaced(-1);put(r.next);closeBlock();return ''}}
+    assign={(id,duo,focus,opts)=>{const r=assignBlock(s,w,R,block,id,undefined,duo,focus,opts);if(r.error)return r.error;setError('');setPlaced(block);put(r.next);if(preset)p.run?.(x=>preset.from?choosePair(x,r.next):choosePractice(x,r.next,block));closeBlock();return ''}}/>;
   const views=BLOCKS.map((_,b)=>blockView(s,w,R,b));
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
   const fillable=views.some(v=>open(v)&&v.empty>0);
   const fill=()=>{const r=recommendWeek(s,w,R,F);setError(r.error);if(r.filled){setPlaced(-2);put(r.next)}};
-  const preview=previewWeek(s,w,R,F);
+  const preview=previewWeek(s,w.lead?withLead(s,w,w.lead):w,R,F);
   const goal=todayGoal(s,R);
   const clock=evalClock(s,R,goal);
   const showSkill=goal.target!=null&&!goal.done;
@@ -124,9 +143,9 @@ export function WeekBlocks(p:WeekBlocksProps){
   const video=videoPairs(at)[0];
   const note=near?UI.duetNote.map(t=>say(t,{A:given(s,near[0]),B:given(s,near[1])})):video?UI.videoNote.map(t=>say(t,{A:given(s,video[0]!),B:given(s,video[1]!)})):[];
   const tags=Object.fromEntries(s.members.map(m=>{
-    const low=m.state.stamina<R.studio.lowStamina,duet=pairsNow.some(x=>x.includes(m.id)&&burstToday(at,R,...x));
+    const low=m.state.stamina<R.studio.lowStamina,tired=m.state.stamina<R.studio.tiredStamina,duet=pairsNow.some(x=>x.includes(m.id)&&burstToday(at,R,...x));
     const band=chips.find(c=>c.id===m.id)?.bands.stamina;
-    return [m.id,{sub:low?UI.cond.low:duet?UI.cond.duet:video?.includes(m.id)?UI.cond.video:band==='높음'?UI.cond.ok:UI.cond.mid,tone:low?'low':duet?'on':undefined} as Tag];
+    return [m.id,{sub:low?UI.cond.low:tired?UI.cond.tired:duet?UI.cond.duet:video?.includes(m.id)?UI.cond.video:band==='높음'?UI.cond.ok:UI.cond.mid,tone:tired?'low':duet?'on':undefined} as Tag];
   }));
   const missionOpen=!locked&&!p.sealed&&!w.plan&&!w.receipts.length&&!!w.mission?.slate.ids.some(i=>!w.mission!.blocked.includes(i));
   const goalName=w.mission?.selected?missionName(w):'';
@@ -135,7 +154,7 @@ export function WeekBlocks(p:WeekBlocksProps){
     <span>{name} <b>{value}</b>{target&&<s> / {target}</s>}</span><i aria-hidden="true"><i class="after" style={{width:after+'%'}}/><i style={{width:now+'%'}}/></i></button>;
 
   return <div class="wkd wb wb-overview wkv" style={roomBg()}>
-    <Stage s={s} tags={tags}/>
+    <Stage s={s} tags={tags} cells/>
     <header class="wkd-head">
       <h2>{say(UI.title,{w:w.week+1})}{locked?' · 확정':''}</h2>
       {alert?<p class="wkd-note wb-error" role="alert">{alert}</p>:w.left?.length?<p class="wkd-note" role="status">{w.left.join(' ')}</p>:null}
@@ -155,13 +174,12 @@ export function WeekBlocks(p:WeekBlocksProps){
         {popTarget!=null&&goalBar('is-pop','인기',popNow.toFixed(1),String(popTarget),pctN(popNow,popTarget||1),pctN(popAfter,popTarget||1),'데뷔 평가 '+clock.popLeft+'일 남음, 인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1))}
         {!showSkill&&popTarget==null&&goalBar('is-skill','실력',num(skillNow),'',0,0,'실력 '+num(skillNow)+', 이번 주 뒤 '+num(skillAfter))}
       </div>
-      {!locked&&<details class="wkd-menu">
+      {!locked&&!readOnly&&<details class="wkd-menu">
         <summary aria-label="일정 메뉴">{p.sealed?'🔒':'☰'}</summary>
         <div>
           {p.changeLock&&<button class="wb-ghost" onClick={e=>{closeMenu(e);p.changeLock?.()}}>{p.sealed?'편성 수정':'수정 마치기'}</button>}
           {!p.sealed&&<>{fillable&&<button class="wb-ghost wb-fill" onClick={e=>{closeMenu(e);fill()}}>{UI.recommend}</button>}
           {missionOpen&&p.run&&<button class="wb-ghost" onClick={e=>{closeMenu(e);editMission()}}>{UI.mission}</button>}
-          <button class="wb-link" onClick={e=>{closeMenu(e);p.detail()}}>칸별 편집</button>
           {p.more&&<button class="wb-ghost wb-more" onClick={e=>{closeMenu(e);p.more?.open()}}>{p.more.label}</button>}</>}
           <p class="wkd-spend">보유 <b class="wkd-money">{won(Math.round(s.company.balance))}</b><br/>예정 지출 <b>{won(money.cost)}</b> · 남는 돈 <b>{won(money.balance)}</b></p>
           <p class="wkd-spend">{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음{upcoming?<><br/>{offerName(upcoming.task)} 제안까지 인기 {(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1)}</>:null}</p>
@@ -171,38 +189,42 @@ export function WeekBlocks(p:WeekBlocksProps){
       {help&&<p class="wkd-help" role="status">이번 주에 넣은 일정을 평소대로(성공) 마쳤을 때의 값이에요. 밝은 부분이 늘어날 몫이고, 대성공 · 실패면 달라져요.</p>}
     </header>
 
+    {!locked&&!readOnly&&!p.sealed&&p.run&&<PracticeLine s={s} w={w} run={p.run} open={x=>{setPreset(x);openBlock(x.block)}}/>}
+
     <div class="wkv-bottom">
     <div class="wkd-week" role="group" aria-label="요일">
       {views.map((v,b)=>{
         const days=BLOCKS[b]!.days as readonly number[];
-        const jobs=days.flatMap(day=>{const date=w.week*7+day;return date<s.day?w.actual?.[day]??[]:dayJobs(w,day)});
-        const act=actOf(v.act);
+        const {jobs,act,title:one,image:pic}=lookOf(v,b);
+        // 오전과 오후가 다른 날은 위아래 두 줄로 나눠 두 가지 일을 모두 적음(DEC-340)
+        const split=v.mixed&&!v.past?halfViews(s,w,R,b):undefined;
+        const cared=(list:Job[])=>[...new Set(list.filter(j=>isCare(j.task)).flatMap(j=>j.members))];
         const duo=v.act==='duo'&&!v.mixed&&v.job?duoCards(v.job):[];
-        const image=duo.length?undefined:act?actArt(act,s,R,jobs):v.job&&artOf(v.job);
-        const names=[...new Set(jobs.map(j=>actOf(v.act)?.name??jobName(j)))];
-        // 업무 없이 잠긴 날은 무슨 날인지 이름 · 그림을 보여 줌(녹화 시간 변경 · 첫 합동 연습)
-        const at={...s,day:w.week*7+days[0]!};
-        const fix=!v.job&&v.fixed&&!v.past?dilemma(at,w,R)?{name:UI.fixed.record,art:'activity-cards/C13.webp'}:firstJoint(at,R)?{name:UI.fixed.joint,art:'activity-cards/T07.webp'}:undefined:undefined;
-        const title=v.past?(names[0]??'종료'):v.mixed?'여러 일정':act?.name??(v.job?jobName(v.job):fix?.name??(v.fixed?'고정 일정':''));
+        const image=duo.length||split?undefined:pic;
+        const title=split?split.map(h=>UI.half[h.half]+' '+(h.name||'빈칸')).join(' · '):one;
         const delta=preview.blocks[b];
-        const head=delta&&act&&!v.mixed?headline(delta,act.cat):delta&&v.job?headline(delta,0):null;
+        const head=v.mixed||act?.care?null:delta&&act?headline(delta,act.cat):delta&&v.job?headline(delta,0):null;
         const mails=jobs.filter(j=>j.card&&s.post?.cases[j.card]?.status==='booked');
         const extras=days.flatMap(day=>assignmentAt(s,w.week*7+day)??[]);
         const empty=!v.job&&!v.past&&!v.fixed;
         const who=s.members.filter(m=>jobs.some(j=>bundle(j).some(x=>participants(s,x).includes(m.id))));
         return <div key={b} class="wkd-slot">
-          <Card class={'wkd-card wb-card week-art'+(duo.length?' is-duo':'')+(empty?' is-empty':'')+(!locked&&b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={p.sealed&&!locked||v.past}
+          <Card class={'wkd-card wb-card week-art'+(duo.length?' is-duo':'')+(split?' is-split':'')+(empty?' is-empty':'')+(!locked&&b===next?' is-next':'')} data-day={days[0]} data-block={b} disabled={p.sealed&&!locked||v.past}
             aria-label={BLOCKS[b]!.label+' '+(title||(locked?'여유':'비어 있음'))+(head?' '+head.label+' '+head.value:'')+(who.length?' · '+who.map(m=>m.name).join(' '):'')}
-            style={image||fix?{'--wkd-art':art(image||fix!.art)}:undefined} open={!locked||spare(b)?()=>v.fixed&&!locked?p.detail():openBlock(b):undefined}>
-            {duo.length>0&&<span class="wkv-duo" aria-hidden="true">{duo.map(x=><i key={x} style={{backgroundImage:art('activity-cards/'+x+'.webp')}}/>)}</span>}
+            style={image?{'--wkd-art':art(image)}:undefined} open={!readOnly&&(!locked||spare(b))?()=>openBlock(b):undefined}>
+            {duo.length>0&&<span class="wkv-duo" aria-hidden="true">{duo.map(x=><i key={x} style={{backgroundImage:art(x)}}/>)}</span>}
+            {split?<span class="wkd-split">{split.map((h,i)=>{const a=actOf(h.act),src=a?actArt(a,s,R,h.job?[h.job]:[]):h.job&&artOf(h.job);
+              return <span key={h.half} class={h.name?'':'is-empty'} style={src?{backgroundImage:art(src)}:undefined}><small>{i?'':BLOCKS[b]!.label+' · '}{UI.half[h.half]}</small><b>{h.name||(locked?'여유':'빈칸')}</b>
+                {cared(h.job?[h.job]:[]).map(id=><PxFace key={id} id={id}/>)}</span>})}</span>:<>
             <span class="wkd-top"><b class="wkd-day">{BLOCKS[b]!.label}{v.past?' · 완료':''}</b>
               {!locked&&!v.past&&!empty&&v.empty>0&&<small class="wb-gap">빈칸 {v.empty}칸</small>}</span>
-            {empty&&(!locked||spare(b))&&<span class="wkd-plus" aria-hidden="true">＋</span>}
+            {empty&&!readOnly&&(!locked||spare(b))&&<span class="wkd-plus" aria-hidden="true">＋</span>}
             <span class="wkd-foot">
               {empty?locked?<strong>여유</strong>:b===next&&<strong class="wkd-pickme">고르기</strong>:<strong>{title}</strong>}
               {head&&!empty&&<small data-gain={placed===b||placed===-2?'yes':undefined}><span>{head.label} <b class={'tone-'+head.tone}>{head.value}</b></span></small>}
               {extras.map(x=><small key={x.name+x.title}>{x.name} · {x.title}</small>)}
             </span>
+            {!v.past&&cared(jobs).length>0&&<span class="wkd-cared">{cared(jobs).map(id=><PxFace key={id} id={id}/>)}</span>}</>}
           </Card>
           {mails.map(j=><button class="mw-post" key={j.card} disabled={!openPost} onClick={()=>openPost?.(j.card!)}>
             POST · {s.members.filter(m=>participants(s,j).includes(m.id)).map(m=>m.name.slice(1)).join(' · ')} {jobName(j)} ›
@@ -215,7 +237,7 @@ export function WeekBlocks(p:WeekBlocksProps){
         {goalName&&(missionOpen&&p.run
           ?<button class={'wkv-mission'+(note.length?' is-after':'')} onClick={editMission}><small>{UI.mission}</small><b>{goalName} ›</b></button>
           :<p class={'wkv-mission'+(note.length?' is-after':'')}><small>{UI.mission}</small><b>{goalName}</b></p>)}
-        {locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(nextPick
+        {readOnly?null:locked?s.phase==='morning'&&<button class="wb-cta wkd-go" data-state="start" onClick={p.confirm}>{p.confirmLabel}</button>:(nextPick
           ?<button class="wb-cta wkd-go" data-state="pick" onClick={()=>openBlock(next)}>{say(UI.pickDay,{날:BLOCKS[next]!.label})}</button>
           :<button class="wb-cta wkd-go" data-state="start" disabled={!!p.blocked||next>=0} title={p.blocked} onClick={p.confirm}>{p.confirmLabel}</button>)}
       </div>

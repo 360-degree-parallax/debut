@@ -2,28 +2,46 @@
   "_about": "DEC-218 회의실 화면. 그림 배정과 새 글. 새 글은 초안 · 시안 글이라 _todo: codex",
   "art": {
     "concept": {
-      "bright_summer": "activity-cards/C01.webp",
-      "dark_story": "activity-cards/S05.webp",
-      "band_fresh": "activity-cards/C05.webp",
-      "strong_perf": "activity-cards/A09.webp",
-      "dreamy_retro": "activity-cards/H05.webp"
+      "bright_summer": { "who": ["T20"], "bg": "linear-gradient(200deg,#ffc27a,#ff8fb8 34%,#7d6be0 72%,#2a1d63)", "tone": "#ff8fb8" },
+      "dark_story": { "who": ["T01"], "bg": "linear-gradient(200deg,#7a2350,#3a1650 42%,#140b2c)", "tone": "#7a2350" },
+      "band_fresh": { "who": ["T03", "T20"], "bg": "linear-gradient(200deg,#6ed0ff,#3fbf8f 38%,#1c5a4e 70%,#10202c)", "tone": "#3fbf8f" },
+      "strong_perf": { "who": ["T02"], "bg": "linear-gradient(200deg,#ff6a4a,#a3245a 38%,#2a1250 80%)", "tone": "#c8385a" },
+      "dreamy_retro": { "who": ["T03"], "bg": "linear-gradient(200deg,#4de0e0,#7a5cf0 40%,#3a1a6e 78%)", "tone": "#5f8ce8" }
     },
-    "title": {
-      "mass": "activity-cards/C06.webp",
-      "skill": "activity-cards/A07.webp",
-      "fan": "activity-cards/C09.webp"
+    "poster": {
+      "glass": { "who": ["T01"], "bg": "linear-gradient(200deg,#6fd0ff,#5b5be8 34%,#2b1a78 70%,#120c24)" },
+      "station": { "who": ["T01", "T02", "T03", "T20"], "bg": "linear-gradient(200deg,#ffb067,#d0609a 38%,#4a2580 74%,#120c24)" },
+      "original": { "bg": "linear-gradient(200deg,#8fb8ff,#6b55d8 36%,#2c1a70 70%,#120c24)" },
+      "revised": { "bg": "linear-gradient(200deg,#ff9ecb,#a14bd0 36%,#3b1c74 70%,#120c24)" },
+      "mass": { "who": ["T01", "T02", "T03", "T20"], "bg": "linear-gradient(200deg,#ffd27a,#e0669c 40%,#4a2580 76%,#120c24)" },
+      "skill": { "who": ["T02"], "bg": "linear-gradient(200deg,#7ee0c0,#3f7fd0 40%,#2a2270 76%,#120c24)" },
+      "fan": { "who": ["T20"], "bg": "linear-gradient(200deg,#ffb0d0,#9b6af0 40%,#33206e 76%,#120c24)" }
     },
+    "jacket": {
+      "청량": { "src": "art/practice/T03-rehearsal-good.webp", "pos": "50% 0" },
+      "하이틴": { "src": "art/practice/T20-dance-mid.webp", "pos": "50% 0" },
+      "스포티": { "src": "art/practice/T02-dance05-mid.webp", "pos": "50% 0" },
+      "유스 밴드": { "src": "art/stand/sq-03-20.webp", "pos": "50% 20%" },
+      "스트릿": { "src": "art/practice/T02-dance-mid.webp", "pos": "50% 0" },
+      "Y2K": { "src": "art/practice/T03-vocal11-mid.webp", "pos": "50% 0" },
+      "키치": { "src": "art/practice/T20-vocal06-mid.webp", "pos": "50% 0" },
+      "미니멀 시크": { "src": "art/stand/sq-dusk.webp", "pos": "50% 20%" },
+      "몽환": { "src": "art/practice/T03-charm06-mid.webp", "pos": "50% 0" },
+      "다크 판타지": { "src": "art/practice/T01-vocal-mid.webp", "pos": "50% 0" },
+      "느와르": { "src": "art/practice/T02-clinic-mid.webp", "pos": "50% 0" },
+      "사이버": { "src": "art/practice/T01-dance-mid.webp", "pos": "50% 0" }
+    },
+    "stage": "scene/portrait/monthly-stage.webp",
     "booth": "scene/portrait/recording-booth.webp",
-    "office": "scene/portrait/ceo-office.webp",
-    "ceo": "roster/pixel/vn-1221/ceo.png"
+    "office": "scene/portrait/ceo-office.webp"
   },
   "text": {
     "_todo": "codex",
     "backing": "받쳐 주는 멤버",
     "want": "해 보고 싶어요",
-    "confirm": "이걸로 컴백",
-    "ceoWay": "대표 말대로",
-    "mine": "내 안 밀기",
+    "confirm": "콘셉트 선택",
+    "ceoWay": "대표 의견 따르기",
+    "mine": "내 의견 밀기",
     "next": "계속",
     "back": "뒤로",
     "listen": "미리 듣기",
@@ -35,8 +53,9 @@
       "no": "반려"
     },
     "more": "자세히",
-    "records": "회의 기록",
-    "menu": "더 보기"
+    "oneOfThree": "셋 중 하나만 바꿀 수 있어요",
+    "decide": "이대로 정하기",
+    "titleSong": "타이틀곡"
   },
   "fandom": {
     "_todo": "codex",

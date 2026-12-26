@@ -11,34 +11,62 @@ permissions:
 concurrency:
   group: game-check-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    working-directory: game
 jobs:
-  check:
+  unit:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: game
     steps:
       - uses: actions/checkout@v4
-      # 게임 원본(업무 · 장면 · 그림 연결)이 바뀌면 이벤트맵 · CG맵도 같이 다시 만들어야 한다(AGENTS.md). python3 04-scenario/event-map.py로 갱신.
-      - run: python3 ../04-scenario/event-map.py --check
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: game/package-lock.json
       - run: npm ci
-      - run: npm run check
-      - run: npm i -g playwright && npx playwright install --with-deps chromium
+      # 형식 · 단위 시험 · 설정 · 화면 키 · 이벤트맵(게임 원본이 바뀌면 python3 04-scenario/event-map.py로 다시 만든다)
+      - run: node tools/verify.mjs --unit
+  # 화면 검사 전부를 다섯 묶음으로 나눠 동시에 돌린다. 목록과 나누는 기준은 game/tools/verify.mjs 한 곳에 있다.
+  screens:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm i -g playwright && npx playwright install --with-deps chromium && pip install pillow
       # 가로 아이폰 크기(844×390) 화면마다 PNG를 남겨 PR에서 눈으로 확인한다. 검사가 실패해도 그때까지 찍힌 그림을 올린다.
-      - run: npm run build:assets
-      - run: npm run check-layout:built
+      - run: node tools/verify.mjs --screens --build --jobs 3 --shard ${{ matrix.part }}/5
         env:
           LAYOUT_SHOTS: ${{ runner.temp }}/layout-shots
           LAYOUT_SHOT_W: '844'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: layout-shots-844x390
+          name: verify-logs-${{ matrix.part }}
+          path: game/verify-logs
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-shots-844x390-${{ matrix.part }}
           path: ${{ runner.temp }}/layout-shots
           if-no-files-found: ignore
           retention-days: 14
+  # 예전과 같은 이름의 최종 판정 하나. 위 여섯 가지가 모두 통과해야 통과.
+  check:
+    runs-on: ubuntu-latest
+    needs: [unit, screens]
+    if: always()
+    steps:
+      - working-directory: /
+        run: test "${{ needs.unit.result }}" = success && test "${{ needs.screens.result }}" = success

@@ -1,9 +1,9 @@
 import {campaign,introFor,introGroup,returnAsides,personalFor,offerPersonal} from './link-scenes';
 // 실시간 선톡(DEC-152 ①): 내가 자리를 비운 실제 시간에 멤버 한 명이 LINK를 보냄. 화면 · 브라우저 API를 쓰지 않는다.
-// 시각(ms)과 로컬 날짜(YYYY-MM-DD)는 화면이 넘김(vigor.ts와 같은 방식). 기록은 게임 저장과 따로 localStorage `debut-rt`(ui/rt-store.ts).
+// 시각(ms)과 로컬 날짜(YYYY-MM-DD)는 화면이 넘김. 기록은 게임 저장과 따로 localStorage `debut-rt`(ui/rt-store.ts).
 // 난수는 쓰지 않는다 — 도착 시각 · 멤버 · 글 고르기는 모두 「나간 시각」 해시(같은 기록 = 같은 결과).
 // 하루 1통 · 튜토리얼 첫 7일은 안 옴 · 빨리 답하면(선톡이 온 시각부터 2시간 안, 실제 시간) 그 멤버 호감도 +1, 늦어도 손해 없음.
-// 값은 config/rules.json의 returnLoop · vigor.tutorialDays. 글은 data/return-loop.json(모두 자리글 → Codex).
+// 값은 config/rules.json의 returnLoop. 글은 data/return-loop.json(모두 자리글 → Codex).
 // 글마다 시기 꼬리표(phase: p1 · p2 · p3 · any)가 있어 지금 이야기 단계에 맞는 글만 고름(story-phase.ts).
 import rlJson from '../../data/return-loop.json';
 import { RULES, type Rules } from './config';
@@ -15,7 +15,6 @@ import { REL_LABEL } from './labels';
 import type { GameState } from './model';
 import { hashStr } from './rng';
 import { phaseFits } from './story-phase';
-import { isTutorialDay } from './vigor';
 
 export interface ReturnLoopRules {
   dmPerDay: number;
@@ -23,6 +22,9 @@ export interface ReturnLoopRules {
   dmMaxHours: number;
   fastReplyHours: number;
   fastBonusChemi: number;
+  tutorialDays: number;
+  /** DEC-310 이 시간 넘게 비우고 열었을 때 그 연락의 LINK 방에서 시작(가안) */
+  awayHours: number;
 }
 
 export interface Slot { text: string; _todo?: string }
@@ -75,7 +77,7 @@ export function backCheck(rec: RtRecord, nowMs: number, localDate: string, day: 
   const p = rec.plan;
   if (!p) return 'none';
   if (nowMs < p.dueAt) return 'drop';
-  if (isTutorialDay(day, R.vigor)) return 'drop';
+  if (day < R.returnLoop.tutorialDays) return 'drop';
   if (rec.lastDate === localDate) return 'wait';
   return 'deliver';
 }

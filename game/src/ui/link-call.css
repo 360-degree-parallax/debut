@@ -1,0 +1,47 @@
+/* DEC-350 대화방 안 통화: 부재중 말풍선 · 통화 중 띠 · 답. 색 · 밑줄은 px-btn.css 값, 모서리 네모 · 테두리 없음. */
+.lk-missed{width:min(330px,100%);background:linear-gradient(100deg,#4a3590,#382869);color:#fff;font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
+.lk-missed-top{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.lk-missed-top span{display:flex;flex-direction:column;gap:2px}
+.lk-missed-top b{font-size:17px;font-weight:var(--px-w-strong)}
+.lk-missed-top small{font-size:14px;font-weight:var(--px-w-text);color:#d5c9ea}
+.lk-missed-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#ffb3b326;color:#ffb3b3}
+.lk-handset{width:18px;height:18px;fill:currentColor;flex:none}
+.lk-handset.down{width:21px;height:21px;rotate:135deg}
+.wrap.app .lkx .lk-missed-redial{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0;padding:8px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);color:#fff;font:var(--px-w-strong) 16px/1.3 var(--px-ui-font);letter-spacing:var(--px-track)}
+.wrap.app .lkx .lk-missed-redial:not(:disabled):active{background:var(--px-btn-press)}
+.wrap.app .lkx .lk-missed-redial:disabled{background:var(--px-btn-off);color:#a99cc6}
+.lk-missed-row{display:flex;align-items:flex-start;gap:8px}
+.lk-missed-row>.bav{flex:none}
+.lk-missed-row .lk-missed{flex:0 1 330px}
+.lk-missed-row>.t{align-self:flex-end;font-size:12px;color:#a99cc4;white-space:nowrap}
+
+.lk-band{flex:none;display:flex;align-items:center;gap:18px;min-height:48px;padding:8px 16px;overflow:hidden;background:var(--px-opt-on);color:#fff;font:var(--px-w-strong) 16px/1.3 var(--px-ui-font);letter-spacing:var(--px-track);animation:lk-band-in .35s ease both}
+.lk-band b{display:flex;align-items:center;gap:8px;white-space:nowrap;font-weight:var(--px-w-strong)}
+.lk-band time{font-variant-numeric:tabular-nums}
+.lk-wave{flex:1;min-width:0;height:30px;display:flex;align-items:center;justify-content:flex-end;gap:4px;overflow:hidden}
+.lk-wave i{flex:none;width:3px;background:#fff;animation:lk-wave .9s ease-in-out infinite alternate}
+.lk-band.calm{background:var(--px-opt-off)}
+.lk-band.calm .lk-wave i{background:#8f7bb8;animation-duration:2.2s;animation-name:lk-wave-calm}
+.lk-band.fold{animation:lk-band-out .35s ease both}
+@keyframes lk-wave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+@keyframes lk-wave-calm{from{transform:scaleY(.4)}to{transform:scaleY(.65)}}
+@keyframes lk-band-in{from{max-height:0;min-height:0;padding-block:0;opacity:0}to{max-height:64px}}
+@keyframes lk-band-out{from{max-height:64px}to{max-height:0;min-height:0;padding-block:0;opacity:0}}
+
+.lk-call-opts{flex:none;display:flex;flex-direction:column;gap:3px;padding-top:4px}
+.wrap.app .lkx .lk-call-opt{width:100%;min-height:44px;margin:0;padding:8px 16px;border:0;border-radius:0;box-shadow:none;background:var(--px-opt-bg);color:#e6dcf7;text-align:left;font:var(--px-w-text) 16px/1.35 var(--px-ui-font);letter-spacing:var(--px-track)}
+.wrap.app .lkx .lk-call-opt:first-child,.wrap.app .lkx .lk-call-opt:is(:hover,:focus-visible,:active){background:var(--px-opt-on);color:#fff;font-weight:var(--px-w-strong)}
+.wrap.app .lkx .lk-call-opts:hover .lk-call-opt:first-child:not(:hover){background:var(--px-opt-bg);color:#e6dcf7;font-weight:var(--px-w-text)}
+
+/* LINK 첫 화면: 멤버 얼굴 칸의 「부재중 n」 */
+.lkx-facecard .lk-missed-n{position:absolute;left:8px;bottom:100%;padding:2px 6px;white-space:nowrap;background:#3a1430e6;color:#ffb3b3;font:var(--px-w-strong) 13px/1.4 var(--px-ui-font);font-style:normal;letter-spacing:var(--px-track)}
+@media (max-height:420px){
+  .lk-missed-top{padding:8px 12px;gap:10px}
+  .lk-missed-ic{width:34px;height:34px}
+  .lk-missed-top b{font-size:15px}
+  .lk-band{min-height:36px;padding:4px 12px;font-size:14px}
+  .lk-wave{height:22px}
+  .lk-call-opts{gap:2px;padding-top:2px}
+  .wrap.app .lkx .lk-call-opt{font-size:14px;padding:4px 12px}
+}
+@media (prefers-reduced-motion:reduce){.lk-band,.lk-band.fold,.lk-wave i{animation:none}.lk-band.fold{display:none}}

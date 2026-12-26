@@ -2,7 +2,6 @@
   "status": "가안",
   "_about": "홈 A(스케줄 홈, 2026-12-13 확정) 고정 글. Claude 초안 — 사용자가 나중에 한꺼번에 고침. 변수: {n} {칸} {출처} {마감} {평가}. 숨김 값 낱말(AGENTS.md 「게임 개발」 목록)과 관계 값 옛 이름은 쓰지 않는다.",
   "header": {
-    "notebook": "수첩",
     "resTitle": "재화와 능력치",
     "resHint": "누르면 자세히"
   },
@@ -10,8 +9,6 @@
     "goal": "목표",
     "fans": "팬덤",
     "balance": "자금",
-    "vigor": "활력",
-    "chat": "대화권",
     "team": "멤버 실력",
     "shop": "상점 열기",
     "close": "닫기",
@@ -33,7 +30,7 @@
   },
   "news": {
     "title": "도착한 소식",
-    "more": "수첩에 모아보기",
+    "more": "할 일과 기록 보기",
     "empty": "새로 온 소식이 없어요.",
     "todo": "할 일",
     "brief": "아침 소식",
@@ -50,28 +47,46 @@
     "pickSlot": "일정 고르기",
     "all": "전원",
     "n": "{n}인",
-    "startAm": "오전 일정 시작하기",
-    "startDay": "오늘 일정 시작하기",
+    "startAm": "오전 일정 시작",
+    "startDay": "오늘 일정 시작",
     "pick": "일정 정하기",
     "weeklyHead": "주간 일정",
     "back": "뒤로"
   },
   "detail": {
     "back": "뒤로",
-    "offer": "들어온 제안",
     "mail": "메일",
     "pulse": "PULSE",
     "brief": "오늘 아침 소식",
-    "put": "일정에 넣기",
-    "putDone": "일정에 넣었어요",
-    "noRoom": "이 제안은 지금 넣을 수 없어요."
+    "put": "일정 추가"
+  },
+  "urgent": {
+    "_todo": "codex: 문구 검수. 초안은 Claude(DEC-227)",
+    "chipTalk": "답할 일 · {이름}에게 온 톡",
+    "chipPost": "제안 · {제목}",
+    "chipPostMany": "제안 {n}건",
+    "chipTalkShort": "{이름}에게 온 톡",
+    "answer": "답하기",
+    "endLast": "오늘까지만 답할 수 있어요",
+    "endLater": "내일 답해도 돼요",
+    "today": "오늘",
+    "ceo": "대표",
+    "done": "{날} 일정 전에 {time} 보기로 했어요",
+    "line": "일정 전 {time} · {업무}",
+    "what": {"sched_rest": "쉬게 하기", "care_talk": "이야기 듣기", "sched_coord": "일정 이야기", "rel_mediate": "둘 사이 이야기", "pr_statement": "댓글 살피기"},
+    "more": "{제목} 외 {n}건",
+    "listen": "들어주기",
+    "listenChip": "들어주기 · {제목}",
+    "listenTitle": "들어줄까요?",
+    "listenBody": "{날} 일정 전에 {time} 볼게요. 일정표는 그대로예요.",
+    "noDay": "지금은 들어줄 수 없어요."
   },
   "confirm": {
-    "title": "일정에 넣을까요?",
-    "body": "{칸}에 들어가요. 정산은 일정을 마친 뒤에 돼요.",
+    "title": "일정을 추가할까요?",
+    "body": "{칸}에 추가돼요. 일정이 끝나면 정산해요.",
     "cancel": "취소",
-    "ok": "넣기",
-    "dup": "이미 일정에 넣은 제안이에요.",
-    "full": "오전과 오후가 모두 차 있어요."
+    "ok": "일정 추가",
+    "dup": "이미 추가한 일정이에요.",
+    "full": "오전과 오후에 빈 시간이 없어요."
   }
 }

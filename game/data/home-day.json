@@ -1,0 +1,80 @@
+{
+  "_about": "회사 일정이 있는 날 HOME(DEC-228, 해가 지나가는 두 장면)의 글과 그림 자리. 화면 ui/DayArc.tsx, 계산 ui/day-arc-view.ts.",
+  "_todo": "codex — 아래 글은 모두 초안",
+  "start": "하루 시작",
+  "dawn": "새벽 출근",
+  "go": "출근",
+  "choose": "{칸}에 뭘 할까요?",
+  "pick": "{칸} 고르기",
+  "more": "더 보기 {n}",
+  "moreNone": "다른 선택지 보기",
+  "again": "다시 고르기",
+  "way": "방식 변경",
+  "back": "돌아가기",
+  "alerts": "알림",
+  "risks": "살필 일",
+  "resources": "재화 · 능력치",
+  "week": "주간표",
+  "leave": "퇴근",
+  "showcase": "쇼케이스까지",
+  "live": "활동 {n}주째",
+  "lastRank": "지난주 {n}위",
+  "rankUp": "{n}계단 올랐어요",
+  "rankDown": "{n}계단 내려갔어요",
+  "rankSame": "지난주와 같아요",
+  "rankUnit": "위",
+  "popularity": "인기",
+  "upTo": "최대",
+  "fandom": "팬덤",
+  "before": "오늘 {일정}에 바로 활용해요",
+  "asking": "어떻게 갈까요?",
+  "count": { "2": "둘", "3": "셋", "4": "넷" },
+  "situation": {
+    "act_prerec": "사전녹화 가는 길이에요",
+    "act_live": "생방송 가는 길이에요",
+    "act_variety": "녹화장에 들어가기 전이에요",
+    "train_drill": "보충 연습을 시작해요",
+    "_": "일정에 들어가기 전이에요"
+  },
+  "ways": {
+    "greet": { "diff": "팬이 늘고, 체력을 더 써요", "line": "첫 줄 팬은 새벽부터 기다렸대요" },
+    "quick": { "diff": "체력을 아껴요", "line": "리허설까지 시간이 빠듯해요" },
+    "avoid": { "diff": "마음은 편하고, 팬은 조금 줄어요", "line": "기다린 팬들은 아쉬워해요" },
+    "script": { "diff": "실수가 덜 나와요", "line": "준비한 말만 해도 돼요" },
+    "free": { "diff": "더 화제가 되지만 어려워요", "line": "어떤 말이 나올지 몰라요" },
+    "order": { "diff": "틀린 데를 바로 잡아요", "line": "질문은 조금 줄겠어요" },
+    "free_drill": { "diff": "서로 얘기하며 맞춰요", "line": "어디서 틀렸는지 같이 찾아요" }
+  },
+  "art": {
+    "_about": "그림 코드(public/activity-cards)별 배경 위치. 글이 얼굴을 덮지 않게 조절.",
+    "default": "50% 12%",
+    "room": "50% 60%",
+    "A05": "50% 8%", "A06": "62% 0%", "A07": "45% 10%", "A08": "55% 8%", "A09": "42% 10%", "A10": "55% 18%", "A11": "50% 14%", "A12": "66% 6%", "A13": "50% 12%",
+    "C07": "50% 8%", "H04": "70% 0%", "S09": "60% 0%", "S11": "30% 0%", "T11": "40% 20%", "T15": "50% 0%"
+  },
+  "wayArt": { "greet": "S11", "quick": "T15", "avoid": "S09", "script": "A13", "free": "S11", "order": "T15", "free_drill": "T11" },
+  "cards": {
+    "_about": "그림 속 사람이 일정의 멤버와 같아야 함. people = activity-cards 그림마다 나오는 사람(눈으로 확인). alt = 같은 일을 다른 사람이 하는 그림. 맞는 그림이 없으면 상반신(member) + 배경. group = 넷일 때 쓰는 단체 그림. stage = 음악방송은 늘 네 명 무대.",
+    "cast": { "T01": "sj", "T02": "tg", "T03": "dh", "T20": "jh" },
+    "people": {
+      "A01": "sj tg", "A02": "sj jh", "A03": "dh", "A04": "tg jh", "A05": "dh jh", "A06": "sj", "A07": "jh dh", "A08": "dh", "A09": "sj tg dh jh", "A10": "tg", "A11": "jh", "A12": "sj", "A13": "dh tg",
+      "C01": "dh", "C02": "jh", "C03": "tg sj", "C04": "tg", "C05": "dh", "C06": "dh jh", "C07": "sj", "C08": "tg jh", "C09": "tg", "C10": "dh", "C11": "sj dh", "C12": "jh", "C13": "sj", "C14": "dh tg",
+      "H01": "tg jh", "H02": "sj dh", "H03": "sj tg dh jh", "H04": "sj", "H05": "dh", "H06": "jh", "H07": "sj tg jh", "H08": "tg", "H09": "dh", "H10": "sj tg dh jh",
+      "M01": "ceo", "M02": "ceo", "M03": "jh", "M04": "dh", "M05": "sj tg dh jh", "M06": "ceo", "M07": "ceo", "M08": "tg", "M09": "ceo", "M10": "ceo", "M11": "jh", "M12": "dh", "M13": "ceo",
+      "S01": "jh", "S02": "dh", "S03": "sj", "S04": "tg dh", "S05": "jh dh", "S06": "ceo tg", "S07": "jh", "S08": "ceo", "S09": "jh sj", "S10": "tg sj", "S11": "dh",
+      "T01": "tg", "T02": "sj", "T03": "jh", "T04": "dh", "T05": "jh", "T06": "tg", "T07": "sj jh", "T08": "dh tg", "T09": "sj", "T10": "dh", "T11": "sj tg dh jh", "T12": "jh", "T13": "tg", "T14": "sj dh", "T15": "sj"
+    },
+    "alt": {
+      "train_solo:vocal": ["A06", "S03", "C05", "S07"], "lesson_ext:vocal": ["A06", "S03", "C05", "S07"],
+      "train_solo:dance": ["C02", "A07", "M12"], "train_solo:charm": ["C07", "A08", "C04", "C01"], "train_variety": ["C07", "A08", "C04", "C01", "C12"],
+      "variety_solo": ["T06"], "rest_dorm": ["H05", "H08"], "rest_one": ["H04", "H05", "H08"], "rest_out": ["H05", "H08", "H04"], "sched_rest": ["H04", "H08"],
+      "pr_fan": ["C09", "C01", "S11"], "fan_meeting": ["C11"], "ad_small": ["C07"]
+    },
+    "group": { "rest_dorm": "H10", "rest_one": "H10", "rest_out": "H10", "sched_rest": "H10", "care_dinner": "H03", "pr_monitor": "M05", "_": "T11" },
+    "stage": { "act_prerec": "A09", "act_live": "A09" },
+    "bg": {
+      "train_solo:vocal": "recording-booth", "train_solo:rap": "recording-booth", "lesson_ext": "recording-booth", "prod_session": "recording-booth", "song_rehearsal": "recording-booth",
+      "rest": "../dorm-lounge", "care": "ilshin-stairs-dusk", "co": "ilshin-office", "field": "backstage", "ext": "ceo-office", "ad": "ceo-office", "pr": "ilshin-office", "act": "backstage", "_": "practice-room"
+    }
+  }
+}

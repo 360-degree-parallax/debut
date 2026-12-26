@@ -7,12 +7,14 @@ import {draft} from './studio';
 import {snap,type Snap} from './week-auto';
 import {previewWeek,evalAverage} from './week-preview';
 import {assignBlock,actFor,actOf} from './week-blocks';
-import {dayJobs,replaceJob,jobName} from './week-grid';
+import {isCare} from './care';
+import {dayJobs,replaceJob,jobName,timetable} from './week-grid';
 import {saveEdit} from './week-plan';
 import {missionById,chooseMission,finishIntro,currentMission} from './mission-flow';
 import {proposals} from './studio';
 import {programsFor} from './hand';
 import {arrived} from './chat';
+import {isUrgentLink,urgentChipAsks} from './urgent-link';
 import type {ChatThread} from './chat-model';
 
 /** 하루 화면 저장 상태(새로고침해도 그 자리). */
@@ -22,14 +24,14 @@ export interface DayFlow{
   start:Snap;
   /** 오늘 시작 전 */
   before:Snap;
-  /** 마친 날(금요일 정리 컷) */
+  /** 마친 날(금요일 정리에 쓰던 기록) */
   cuts:{day:number;title:string;skill:number;popularity:number}[];
   /** 알림으로 이미 내려온 연락 id */
   shown:string[];
 }
 
-/** 하루씩 진행을 쓰는 날(2주차부터. 첫 주는 확정 원고의 흐름 그대로) */
-export const dailyFrom=(day:number)=>day>=7;
+/** 하루씩 진행을 쓰는 날. DEC-237: 자유 편성으로 시작한 판은 1주차도(옛 흐름의 첫 주만 그대로) */
+export const dailyFrom=(s:GameState)=>s.day>=7||!!s.firstWeek08?.free;
 /** 이번 주 평일을 확정해 하루씩 보는 중 */
 export const dailyWeek=(s:GameState)=>!!s.studio?.plan?.daily&&s.studio.week===Math.floor(s.day/7);
 
@@ -64,21 +66,24 @@ export const tiredMembers=(s:GameState,R:Rules)=>s.members.filter(m=>m.state.sta
 
 // ── 요일 불빛 ────────────────────────────────────────────
 export function jobLabel(s:GameState,R:Rules,jobs:Job[]):string{
-  const names=[...new Set(jobs.map(j=>actOf(actFor(s,R,j))?.name??jobName(j)))];
-  return names[0]??'';
+  // 한 사람을 챙기는 날은 그 일이 그날 이름(나머지의 연습보다 먼저)
+  const main=jobs.find(j=>isCare(j.task))??jobs.find(j=>j.company)??jobs[0];
+  return main?actOf(actFor(s,R,main))?.name??jobName(main):'';
 }
-/** 합동 영상 주: 촬영이 들어간(들어갈) 날인가. 규칙은 studio.recordStudio — 수요일 단체 연습 때 넷이 함께 찍고 영수증에 남음. */
+/** 합동 영상 주: 촬영이 들어간(들어갈) 날인가. 규칙은 studio.recordStudio — 수요일 · 금요일 오후의 라이브 연습 때 넷이 함께 찍고 영수증에 남음. */
 const SHOOT_NOTES=['넷이 끝까지 나온 영상','네 명 합동 촬영 완료'];
-export function shootDay(s:GameState,w:StudioState,date:number):boolean{
+export function shootDay(s:GameState,w:StudioState,date:number,R:Rules):boolean{
   if(currentMission(w)?.id!=='group-video')return false;
   const done=w.receipts.filter(r=>Math.floor(r.day/7)===w.week&&SHOOT_NOTES.includes(r.note));
   if(done.length)return done.some(r=>r.day===date);
-  return date>=s.day&&date%7===2&&s.members.length===4&&dayJobs(w,2).some(j=>j.task==='practice_group');
+  if(date<s.day||s.members.length!==4)return false;
+  const films=(d:number)=>timetable(dayJobs(w,d),R).some(x=>x.job.task==='practice_group'&&(d===2||x.half==='pm'));
+  return date%7===2?films(2):date%7===4&&films(4)&&!(s.day%7<=2&&films(2));
 }
 /** 불빛 줄 · 하루 화면 · 금요일 컷이 함께 쓰는 그날 이름 */
 export function dayName(s:GameState,R:Rules,w:StudioState,date:number):string{
   const d=date%7,jobs=date<s.day?w.actual?.[d]??dayJobs(w,d):dayJobs(w,d);
-  return shootDay(s,w,date)?currentMission(w)!.name:jobLabel(s,R,jobs);
+  return shootDay(s,w,date,R)?currentMission(w)!.name:jobLabel(s,R,jobs);
 }
 export function lights(s:GameState,R:Rules,w:StudioState){
   const monday=w.week*7;
@@ -137,9 +142,10 @@ const real=(t:ChatThread)=>t.kind!=='call'&&t.kind!=='junk'&&t.room!=='junk'&&
   t.lines.some(l=>l.from!=='manager'&&l.from!=='system'&&l.kind!=='note'&&l.kind!=='result');
 /** 하루 화면에 모이는 연락: 오늘 온 것과 어제 와서 아직 안 읽은 것. 방 하나에 한 칸(가장 새것). */
 export function dayContacts(s:GameState){
+  const chipRooms=new Set(urgentChipAsks(s).map(t=>t.room)); // 「답할 일」 칩이 있는 방은 얼굴 알림을 겹치지 않음
   const rows=(s.chat?.threads??[]).filter(t=>{
     const age=s.day-Math.floor(t.at/1440);
-    return real(t)&&arrived(s,t)&&(age===0||age===1&&!t.read);
+    return real(t)&&!(isUrgentLink(t)&&t.status==='wait'&&chipRooms.has(t.room))&&arrived(s,t)&&(age===0||age===1&&!t.read);
   }).sort((a,b)=>a.at-b.at);
   const byRoom=new Map<string,{id:string;room:string;at:number;read:boolean;old:boolean;due:boolean;text:string;ids:string[]}>();
   for(const t of rows){

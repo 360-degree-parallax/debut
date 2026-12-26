@@ -2,19 +2,19 @@
 // 값은 모두 기기 설정 · 지갑 · 저장에 있던 그대로이고 여기서는 모양만 새로 잡음.
 import { useEffect, useState } from 'preact/hooks';
 import T from '../../data/edition-ui.json';
-import { freeChatAllowed } from '../core/aichat';
 import { calOf, weekday } from '../core/calendar';
 import { owned } from '../core/edition';
 import type { GameState } from '../core/model';
 import { F, R } from '../game';
-import { SHOP_UI } from './Attendance';
 import { paidMode } from './edition-store';
-import { portraitUrl } from './Face';
+import { PlaceShot } from './PlaceShot';
+import { memberColor } from './vn-logic';
 import { useTabs } from './kit';
 import { PlayLogBox } from './PlayLogBox';
 import { Purchase } from './Purchase';
 import { readResultLines } from './result-pref';
-import { SaveBox } from './SaveBox';
+import { SavesScreen } from './desk/Saves';
+import deskText from '../../data/desk.json';
 import { SpeedPicker } from './SpeedPicker';
 import { readStillArt } from './still-art';
 import { MusicCredits, ThemeSwitch } from './ThemeSwitch';
@@ -44,9 +44,9 @@ function Preview({ s }: { s: GameState }) {
   const name = s.members.find((m) => m.id === S.preview.member)?.name ?? '';
   return (
     <div class={'st-preview' + (still ? ' still' : '')} data-preview data-typing={typing ? 'on' : 'off'}>
-      <img src={portraitUrl(S.preview.art, 0.6)} alt="" />
+      <PlaceShot pic={{ place: S.preview.place, who: [S.preview.member] }} y={.3} iw={1} cap={.9} />
       <div class="st-say">
-        <small>{name}</small>
+        <small style={{ color: memberColor(S.preview.member)?.bg }}>{name}</small>
         <p aria-label={S.preview.line}>{all.slice(0, n).join('') || ' '}</p>
         {rel && <span class="st-rel">{S.preview.rel}</span>}
         {paidMode() && <span class="st-pace" aria-hidden="true"><i key={speed} style={{ animationDuration: 6 / speed + 's' }} /></span>}
@@ -71,23 +71,14 @@ function ResetBox({ reset }: { reset: () => void }) {
   );
 }
 
-function AgeEntry({ open }: { open: () => void }) {
-  const w = useWallet();
-  const M = SHOP_UI.me;
-  return (
-    <button class="me-entry st-box" onClick={open}>
-      <span><b>{M.ageRow}</b><span class="sub">{w.age === null ? M.ageSubNone : freeChatAllowed(w, R.aiChat) ? M.ageSubOk : M.ageSubNo}</span></span>
-    </button>
-  );
-}
-
-export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
-  /** 고른 탭은 Me가 들고 있음(나이 확인에 다녀와도 그대로). */
+export function Settings({ s, load, dev, reset, close, tab, select }: {
+  /** 고른 탭은 Me가 들고 있음. */
   tab: SettingsTab; select: (t: SettingsTab) => void;
-  s: GameState; load: (g: GameState, manual?: boolean) => void; dev: boolean; reset: () => void; close: () => void; verify: () => void;
+  s: GameState; load: (g: GameState, manual?: boolean) => void; dev: boolean; reset: () => void; close: () => void;
 }) {
   const tabs = useTabs<SettingsTab>(TABS, tab, select);
   const [, setRev] = useState(0);
+  const [saves, setSaves] = useState(false);
   const [buy, setBuy] = useState<'open' | 'restore' | null>(null);
   const w = useWallet();
   const full = owned(w), paid = paidMode();
@@ -116,14 +107,14 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
         <div class="st-body st-data" {...tabs.panel()}>
           <div class="st-save">
             <figure>
-              <img src={portraitUrl(S.saveArt, 0.4)} alt="" />
+              <PlaceShot pic={S.saveArt} y={.38} />
               <figcaption><small>{S.saved}</small><b>{when}</b></figcaption>
             </figure>
           </div>
           <div class="st-scroll">
             <h3>{S.move}</h3>
-            <div class="st-move"><SaveBox s={s} load={load} dev={dev} /></div>
-            {paid ? <>
+            <div class="st-move"><button type="button" class="st-saves" onClick={() => setSaves(true)}>{deskText.save.start}</button></div>
+            {paid && <>
               <h3>{S.buySection}</h3>
               <div class="st-box st-full" data-full={full ? 'owned' : 'none'}>
                 <span><b>{T.store.shelf}</b>{full && <small>{T.store.owned}</small>}</span>
@@ -132,7 +123,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
                   {window.debutStoryStore && <button class="quiet" data-restore onClick={() => setBuy('restore')}>{T.restore}</button>}
                 </div>
               </div>
-            </> : <AgeEntry open={verify} />}
+            </>}
             {/iPhone|iPod/.test(navigator.userAgent) && <details class="st-more">
               <summary>{S.iphone.head}</summary>
               {S.iphone.lines.map((x) => <p key={x}>{x}</p>)}
@@ -145,6 +136,7 @@ export function Settings({ s, load, dev, reset, close, verify, tab, select }: {
           </div>
         </div>
       )}
+      {saves && <SavesScreen s={s} dev={dev} load={load} close={() => setSaves(false)} />}
       {buy && <Purchase s={s} restore={buy === 'restore'} onClose={() => setBuy(null)} />}
     </div>
   );

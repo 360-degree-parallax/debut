@@ -5,7 +5,9 @@ import { deserialize, serialize } from '../src/core/save';
 import { ensureTeam } from '../src/core/team';
 import { openEval } from '../src/core/opening';
 import { ensureHand } from '../src/core/hand';
-import { ROAD, articlePhotos, songSlots, weakAxis } from '../src/core/road';
+import { ROAD, articlePhotos, articleShown, songSlots, weakAxis } from '../src/core/road';
+const stand = Object.keys(import.meta.glob('../public/art/stand/*')).map((k) => k.replace('../public/', ''));
+import { albumPosts } from '../src/ui/pulse/album-posts';
 import type { GameState, Grade } from '../src/core/model';
 
 function base(extra: string | null = null): GameState {
@@ -16,7 +18,6 @@ function base(extra: string | null = null): GameState {
   Object.assign(s.song!, { stage: 'ready', firstVerse: 'T01', ending: 'T03', extra });
   const P = (vocal = '서브', dance = '서브', rap = '서브') => ({ vocal, dance, rap });
   Object.assign(ensureTeam(s), { roles: { T01: { leader: true, parts: P('리드') }, T02: { parts: P('서브', '메인') }, T20: { parts: P('서브', '서브', '메인') }, T03: { center: true, parts: P('메인') } }, set: true, roleOpen: false, setDay: 0, meeting: null });
-  if (s.naming) s.naming.vote = null;
   s.opening!.step = R.opening.checkpoints.length - 1;
   s.checkpoint = { day: 83, name: '데뷔 평가', done: false, result: null };
   return s;
@@ -91,6 +92,21 @@ describe('쇼케이스 뒤 첫 기사 사진', () => {
   it('안 좋은 결과에는 웃는 사진 후보가 없음', () => {
     expect(articlePhotos('great')).toEqual(ROAD.art.article.good);
     for (const g of ['fail', 'botch'] as Grade[]) expect(articlePhotos(g).some((p) => ROAD.art.article.good.includes(p) && !ROAD.art.article.low.includes(p))).toBe(false);
+  });
+  it('사진 이름(저장 값)은 그대로, 보이는 그림은 새 그림이고 세 장이 서로 다름', () => {
+    for (const set of [ROAD.art.article.good, ROAD.art.article.low]) {
+      const shown = set.map(articleShown);
+      expect(new Set(shown).size).toBe(3);
+      for (const x of shown) { expect(stand).toContain(x); }
+    }
+    for (const x of Object.values(ROAD.art.showcase)) expect(x).toMatch(/^art\/stand\//);
+  });
+  it('고른 사진은 앨범에도 같은 그림', () => {
+    const s = showcase('success');
+    act.road.closeShowcase(s);
+    act.road.pickArticle(s, ROAD.art.article.good[1]!);
+    s.minute += 600;
+    expect(albumPosts(s, R).find((p) => p.post === s.activity!.article!.post)?.image).toBe(articleShown(ROAD.art.article.good[1]!));
   });
   it.each(['great', 'success', 'fail', 'botch'] as Grade[])('%s: 사진 세 장 모두 공식 글 하나가 올라가고 값이 내려가지 않음', (grade) => {
     for (const art of articlePhotos(grade)) {

@@ -1,7 +1,7 @@
 // 「대표에게 보고」 첨부(DEC-217): 회사 장부 · 손익 · 이달의 아이돌 · 목표 · 메모. 보고판 구석에서 열고 한 화면에 한 가지.
 import { useState } from 'preact/hooks';
 import { idolBadge } from '../core/idol';
-import { blackPair } from '../core/notebook';
+import { blackPair, GOALS } from '../core/notebook';
 import { alumniView } from '../core/alumni-night';
 import { preparationOf } from '../core/personal-settlement';
 import type { GameState, IdolProfile, MonthReport } from '../core/model';
@@ -57,13 +57,13 @@ function Book({ rep }: { rep: MonthReport }) {
   return (
     <>
       <div class="mb-sum">
-        <div><span class="muted small">달 시작</span><b><Money v={b.start} /></b></div>
-        <div><span class="muted small">이달</span><b class={net < 0 ? 'neg' : 'pos'}><Money v={net} sign /></b></div>
-        <div><span class="muted small">잔고</span><b><Money v={b.end} /></b></div>
+        <div><span class="muted small">월초 잔고</span><b><Money v={b.start} /></b></div>
+        <div><span class="muted small">월간 수지</span><b class={net < 0 ? 'neg' : 'pos'}><Money v={net} sign /></b></div>
+        <div><span class="muted small">월말 잔고</span><b><Money v={b.end} /></b></div>
       </div>
-      <h3>나간 돈 <span class="muted"><Money v={total(b.out)} /></span></h3>
+      <h3>총지출 <span class="muted"><Money v={total(b.out)} /></span></h3>
       <MoneyRows rows={b.out} sign="−" />
-      <h3>들어온 돈 <span class="muted"><Money v={total(b.in)} /></span></h3>
+      <h3>총수입 <span class="muted"><Money v={total(b.in)} /></span></h3>
       <MoneyRows rows={b.in} sign="+" />
       <p class="hint">{b.days}일 동안. 정산 입금 · 바로잡은 돈은 다음 달 장부에 적힌다.</p>
     </>
@@ -125,7 +125,7 @@ function Alumni({ s }: { s: GameState }) {
 function Goals({ rep }: { rep: MonthReport }) {
   return (
     <ul class="goals">
-      {rep.goals.map((g) => (
+      {rep.goals.filter((g) => GOALS.some((x) => x.id === g.id)).map((g) => (
         <li key={g.id} class={g.locked ? 'locked' : g.done ? 'done' : ''}>
           <span class="gmark" aria-hidden="true">{g.locked ? '–' : g.done ? '✓' : '○'}</span>
           <span>{g.label}</span>

@@ -2,6 +2,8 @@ import data from '../../data/fan-life.json';
 import type {GameState} from './model';
 import {publicName} from './pulseStories';
 import publicFans from '../../data/pulse-stories.json';
+import {watchActivity} from './fan-watch';
+import {RULES,type Rules} from './config';
 
 const rows:readonly {fan:number;source:string;text:string;later:string;replyFan?:number;replyText?:string}[]=data;
 const DAY=1440;
@@ -10,7 +12,7 @@ const week=(at:number)=>Math.floor(at/(DAY*7));
 
 // At most one existing nightly fan slot per week. Never advance RNG or touch
 // relationships, even on a favourite account. Do not inspect unpublished drafts.
-export function pickFanLife(s:GameState,at:number){
+export function pickFanLife(s:GameState,at:number,R:Rules=RULES){
   const fs=s.feed;
   if(!fs||s.company.debutDay==null||s.company.debutDay*DAY>at||
     !['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id)))return;
@@ -49,10 +51,12 @@ export function pickFanLife(s:GameState,at:number){
     const other=otherId&&publicName(s,otherId);
     const stage=fs.fans.find(a=>a.id===otherId)?.stage;
     const lines=other&&row.replyText&&stage!=='quiet'&&stage!=='away'?[other.nick+'　'+row.replyText]:[];
-    return [{lines,replyAt:lines.length?[at+6]:undefined,key:row.fan+(prev?':2':':1'),text:prev?row.later:row.text,author:id,
+    return [{lines,replyAt:lines.length?[at+6]:undefined,quote:undefined as string|undefined,key:row.fan+(prev?':2':':1'),text:prev?row.later:row.text,author:id,
       byline:{name:fan.nick,handle:fan.handle},priority:['radio','prerec'].includes(row.source)?0:row.source==='live'?1:row.source==='stage'?2:3}];
   });
-  return options.sort((a,b)=>a.priority-b.priority)[0];
+  options.sort((a,b)=>a.priority-b.priority);
+  // F4: 예약된 후속 · 시간이 지나면 놓치는 방송 후기가 먼저, 그다음이 공개 영상으로 하는 팬 활동. 자리는 그대로 주 1회
+  return options.find(o=>o.key.endsWith(':2')||o.priority<=1)??watchActivity(s,R,at,key=>!!log[prefix+key])??options[0];
 }
 export function rememberFanLife(s:GameState,at:number,key:string){
   if(s.feed)(s.feed.storyLog??={})[prefix+key]=String(at);
