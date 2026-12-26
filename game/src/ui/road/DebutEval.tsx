@@ -132,7 +132,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const todo = v.pass ? [] : [
     ...(weak ? [render(T.weak, { 축: slotName(s, weak.key) })!] : []),
     ...(popShort ? [T.seats, ...(PRESSURE_TEXT.evalStage.how ? [PRESSURE_TEXT.evalStage.how] : [])] : []),
-    ...(missed.length ? [render(T.gate, { 조건: missed.map((g) => gateName(g.id)).join(' · ') })!] : []),
+    ...(missed.length ? [render(T.gate, { 축: missed.map((g) => gateName(g.id)).join(' · ') })!] : []),
   ];
   const confirm = () => {
     if (confirmed.current) return;
