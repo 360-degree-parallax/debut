@@ -1,3 +1,4 @@
+import THEMES from '../../data/week-themes.json';
 import {greetingDay} from './weekly-prologue';
 import type {GameState} from './model';
 import {RULES, type Fixture} from './config';
@@ -22,6 +23,7 @@ export function beginWeek08(s:GameState,F:Fixture,edition?:"B"){
  if(s.day!==0 || s.firstWeek08 || !s.opening?.t4?.script)return;
  s.firstWeek08={personal:[],edition};
  s.calendar={...structuredClone(F.calendar),day0Weekday:0};
+ for(const m of s.members)m.state.stamina=THEMES.first.stamina; // 1주차는 체력을 가득 채우고 시작(DEC-393)
 }
 export function placeJoint(s:GameState,w:StudioState,joint:Job,half:'am'|'pm'){
  if(!s.firstWeek08 || w.day!==s.day || s.day>1 || w.started===s.day)return w;

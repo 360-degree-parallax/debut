@@ -1,5 +1,6 @@
-// 지금 보여 줄 「연습실 라이브」(DEC-374). 화면을 새로 고치면 사라지고 그날 밤으로 바로 간다 — 저장에는 아무것도 남기지 않는다.
+// 지금 보여 줄 「연습실 라이브」(DEC-374). 저장에는 아무것도 남기지 않는다. 새로 고치면 그날 밤으로 가되, 첫 주에 못 본 이야기가 남았으면 그 자리부터 다시 튼다(DEC-394).
 import type { GameState } from '../core/model';
+import { beatsLeft } from '../core/tutscene';
 import { liveParts, type LivePart } from './practice-live';
 
 let now: { s: GameState; day: number; parts: LivePart[] } | undefined;
@@ -15,5 +16,12 @@ export function withLive(s: GameState, go: () => void): void {
   const parts = liveParts(s, seen);
   if (parts.length) now = { s, day: s.day, parts };
 }
-export const livePlay = (s: GameState): LivePart[] | null => now && now.s === s && now.day === s.day ? now.parts : null;
+export function livePlay(s: GameState): LivePart[] | null {
+  if (now && now.s === s && now.day === s.day) return now.parts;
+  if (s.phase !== 'night' || off() || !beatsLeft(s)) return null;
+  const parts = liveParts(s);
+  if (!parts.length) return null;
+  now = { s, day: s.day, parts };
+  return parts;
+}
 export const endLive = (): void => { now = undefined; };

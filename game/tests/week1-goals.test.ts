@@ -4,12 +4,13 @@ import { act, answerStops, monday, R, toNight } from './week1';
 import { enterMain, F, newStoryGame } from '../src/game';
 import { beginTutorialB } from '../src/core/tutorial-b';
 import { beatIds } from '../src/core/week1-day';
-import { beatView } from '../src/core/tutscene';
+import { beatStep, beatsLeft, beatView } from '../src/core/tutscene';
 import { soloHalf } from '../src/core/week-lead';
 import { dayJobs } from '../src/core/week-grid';
+import { previewWeek } from '../src/core/week-preview';
 import { draft } from '../src/core/studio';
 import { prepareMissions } from '../src/core/mission-flow';
-import { goalPlan, prepareThemes, startTheme, goTheme, themesOpen } from '../src/core/week-theme';
+import { dayOptions, editWeek, goalPlan, prepareThemes, startTheme, goTheme, themesOpen } from '../src/core/week-theme';
 import { dailyWeek } from '../src/core/day-flow';
 import { dismissLightsCoach, lightsCoach, syncLights } from '../src/core/first-week-lights';
 import { deserialize, serialize } from '../src/core/save';
@@ -28,12 +29,49 @@ it('첫 주도 2주차와 같은 네 주제. 모두 달성에 닿고, 둘이 연
     for (const c of w.mission!.cards!) {
       const p = goalPlan(s, w, R, F, c), acts = p.days.map((d) => d.act);
       expect(p.ok, c.id).toBe(true);
-      expect(acts[0], c.id).toBe('live');
       expect(acts, c.id).toContain('duo');
       expect([0, 1, 2, 3, 4].some((d) => dayJobs(p.next, d).some((j) => soloHalf(s, j))), c.id).toBe(true);
     }
   }
   expect([...all].sort()).toEqual(['field', 'group-video', 'rest', 'song']); // 외부 일정은 들어온 일이 있을 때만
+});
+
+it('첫 주는 체력 100으로 시작하고, 월~금은 2주차 원래 일정과 하루만 다름(DEC-394)', () => {
+  const s = open(12345), w = draft(s, R);
+  expect(s.members.map((m) => m.state.stamina)).toEqual([100, 100, 100, 100]);
+  const acts = (id: string) => goalPlan(s, w, R, F, { id }).days.map((d) => d.act);
+  expect(acts('group-video')).toEqual(['practice', 'duo', 'letter', 'dorm', 'live']); // 원래 화요일은 합동 연습
+  expect(acts('rest')).toEqual(['practice', 'duo', 'dorm', 'trip', 'free']); // 원래 화요일은 합동 연습
+  expect(acts('song')).toEqual(['practice', 'free', 'duo', 'dorm', 'joint']); // 원래 화요일은 연습
+});
+
+it('어느 날에나 자유 시간과 숙소 휴식을 고를 수 있고, 넷이 함께 쉬면 더 오름', () => {
+  const s = open(12345), w = draft(s, R);
+  for (const id of ['group-video', 'rest', 'song']) {
+    const p = goalPlan(s, w, R, F, { id });
+    for (let b = 0; b < 5; b++) {
+      const ids = dayOptions(s, p, p.next, R, F, id, b).map((o) => o.id);
+      expect(ids, id + b).toEqual(expect.arrayContaining(['free', 'dorm']));
+      expect(ids.length, id + b).toBeLessThanOrEqual(4);
+    }
+  }
+  const after = (id: string) => { const t = structuredClone(s); for (const m of t.members) m.state.stamina = 40; const p = goalPlan(t, draft(t, R), R, F, { id: 'group-video' }); return previewWeek(t, editWeek(t, p.next, R, F, [{ b: 0, id }]), R, F).blocks[0]!.after.members[0]!; };
+  const alone = after('free'), team = after('dorm');
+  expect(team.stamina).toBeGreaterThan(alone.stamina);
+  expect(team.mental).toBeGreaterThan(alone.mental);
+});
+
+it('오후 연습을 보기 전에 새로 고쳐도 오후 연습 자리부터 이어지고, 저녁 이야기는 그 뒤', () => {
+  let s = open(12345);
+  startTheme(s, R, F, 'group-video', true); goTheme(s, R); act.week.run(s);
+  s = enterMain(deserialize(serialize(s)));
+  expect(beatStep(s)).toBe(0);
+  act.tut.done(s, 'w1.first'); expect(beatStep(s)).toBe(1);
+  act.tut.done(s, 'd1.first-practice');
+  s = enterMain(deserialize(serialize(s)));
+  expect(beatStep(s)).toBe(3); // 이름은 이미 지은 판
+  expect(beatsLeft(s)).toBe(true); expect(beatView(s, R, 'end')?.id).toBe('d1.night');
+  act.tut.done(s, 'd1.night'); expect(beatsLeft(s)).toBe(false);
 });
 
 it('첫 주 기본 목표는 어느 새 게임에서나 합동 영상', () => {
@@ -86,7 +124,7 @@ it.each(['group-video', 'rest', 'song'].flatMap((id) => [12345, 7, 99].map((seed
   const low: number[] = [];
   act.week.run(s);
   toNight(s, 4, (x) => low.push(Math.round(Math.min(...x.members.map((m) => m.state.stamina)))));
-  expect(Math.min(...low)).toBeGreaterThanOrEqual(20);
+  expect(Math.min(...low)).toBeGreaterThanOrEqual(R.studio.lowStamina);
   expect(s.lights!.lit).toContain('T20');
   answerStops(s);
   expect(byeDue(s)).toBe(true);

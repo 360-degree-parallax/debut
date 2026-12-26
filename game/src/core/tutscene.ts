@@ -398,6 +398,16 @@ export const beatView=(st:GameState,R:Rules,spot:Spot):TutView|null=>{
   const id=beatIds(st,spot).find(x=>!tutSeen(st,x));
   return id?tutView(st,R,tutScene(id)!):null;
 };
+/** 오늘 연습실 라이브 사이에 나올 이야기가 남았는가 */
+export const beatsLeft=(st:GameState):boolean=>(['start','noon','end'] as const).some(k=>beatIds(st,k).some(x=>!tutSeen(st,x)));
+/** 다시 열었을 때 이어 볼 자리: 0 연습 전 · 1 오전 연습 · 2 점심 · 3 오후 연습 */
+export function beatStep(st:GameState):number{
+  const seen=(k:Spot)=>beatIds(st,k).filter(x=>tutSeen(st,x)).length,all=(k:Spot)=>beatIds(st,k).length;
+  if(seen('start')<all('start'))return 0;
+  if(all('noon')&&seen('noon')===all('noon'))return 3;
+  const noon=beatIds(st,'noon')[0];
+  return noon&&tutSeen(st,noon)?2:all('start')?1:0;
+}
 /** 소개 · 프롤로그처럼 화면이 직접 부르는 장면(이미 본 장면이면 null). */
 export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
   if(shortIntro(st)&&id==='d1.rehearsal')return null;

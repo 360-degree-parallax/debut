@@ -72,7 +72,8 @@ export function swapOptions(s:GameState,R:Rules,half:Half):SwapOption[]{
   const g=goalOf(currentCard(w)?.id),cat=actOf(first??'')?.cat;
   const same=ACTS.filter(a=>a.cat===cat&&!a.care).map(a=>a.id);
   add('other',[...new Set((g?.route.flat()??[]).map(tokenAct))].filter(x=>x!=='*'&&x!=='dorm'&&x!=='trip'&&x!==now).concat(now===first?[]:[now],same,['practice','joint']));
-  add('ease',['free','dorm']);
+  // 넷이 함께하는 날은 함께 쉬기를, 그 밖에는 따로 쉬기를 먼저(DEC-394)
+  add('ease',cat===1?['dorm','free']:['free','dorm']);
   // 직접 고른 활동도 목록에 보이게
   if(now&&!out.some(o=>o.on)){const o=tryOne('other',now);if(o)out.splice(1,1,o)}
   return out;

@@ -11,7 +11,7 @@
     },
     {
       "id": "rest_dorm", "area": "고정", "name": "쉬게 하기", "arity": 0, "minutes": 240, "skill": "health", "apt": "feel", "nocheck": true,
-      "success": { "all.stamina": 12, "all.mental": 3 },
+      "success": { "all.stamina": 16, "all.mental": 5, "all.motivation": 1, "all.chemi": 1 },
       "fail": {},
       "text": { "success": "다들 숙소에서 쉬었다. 거실에 늦게까지 TV 소리가 났다.", "great": "다들 숙소에서 쉬었다.", "fail": "다들 숙소에서 쉬었다.", "botch": "다들 숙소에서 쉬었다." },
       "approaches": [{ "id": "dorm", "label": "숙소에서 쉬기", "mod": 0 }]

@@ -149,7 +149,7 @@ const put=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit)=>{
 export const editWeek=(s:GameState,w:StudioState,R:Rules,F:Rec,edits:readonly DayEdit[]):StudioState=>edits.reduce((x,e)=>{const r=put(s,x,R,F,e);return r.error?x:r.next},w);
 export const tryDay=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit):string=>put(s,w,R,F,e).error;
 export interface DayOption{kind:'rec'|'other'|'ease';id:string;name:string;on:boolean}
-/** 그 요일에 할 수 있는 것 셋까지: 추천 · 같은 목표를 다르게 하는 길 · 쉬어 가기. plan = 추천 그대로, w = 지금 바꾼 모양 */
+/** 그 요일에 할 수 있는 것 넷까지: 추천 · 같은 목표를 다르게 하는 길 · 쉬어 가기. plan = 추천 그대로, w = 지금 바꾼 모양 */
 export function dayOptions(s:GameState,plan:GoalPlan,w:StudioState,R:Rules,F:Rec,id:string,b:number):DayOption[]{
   const rec=plan.days[b],now=planDays(s,w,R)[b];
   if(!rec||!now||now.fixed||now.past)return [];
@@ -159,7 +159,8 @@ export function dayOptions(s:GameState,plan:GoalPlan,w:StudioState,R:Rules,F:Rec
   const same=ACTS.filter(a=>a.cat===cat&&!a.care).map(a=>a.id),rests=['free','dorm'];
   // 직접 고른 활동은 늘 목록에 보인다
   add('other',[...(now.act!==rec.act&&!rests.includes(now.act)?[now.act]:[]),...(g?.route.flat().map(tokenAct)??[]).filter(x=>!rests.includes(x)&&x!=='trip'),...same.filter(x=>x!=='trip'),'practice','joint']);
-  add('ease',now.act===rests[1]?[...rests].reverse():rests);
+  // 어느 날에나 따로 쉬기와 넷이 함께 쉬기를 모두 낸다(DEC-394)
+  for(const x of rests)add('ease',[x]);
   return out;
 }
 const LOW=(R:Rules)=>R.hand.view?.lowBalance??1_000_000;
