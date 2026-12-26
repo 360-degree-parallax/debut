@@ -107,7 +107,7 @@
 | 첫 녹음 · 기록 | `src/ui/MemberTakes.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | 첫 주(8일차) | `src/ui/FirstWeek08.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 공개 영상 · 사진 | `src/ui/PublicMotion.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
-| PULSE 사진첩 | `src/ui/pulse/Album.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
+| LINK 사진첩 | `src/ui/LinkGallery.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | PULSE 첫 게시물 · 인기 | `src/ui/pulse/Pulse.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp · portrait/T0x.webp | HOME · 가슴 |
 | PULSE 스쿱 단체 | `src/ui/pulse/Scoop.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | PULSE 게시판 | `src/ui/pulse/Desks.tsx` | art/link-live/T0x.webp · portrait/T0x.webp | HOME · 가슴 |
@@ -132,7 +132,6 @@
 | 팬 사인회 | `src/ui/act/FanSign.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 시상식 | `src/ui/act/Award.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 촬영 현장 | `src/ui/act/kit.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
-| 매니저 책상 | `src/ui/desk/Desk.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 책상 상태 | `src/ui/desk/Status.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 회의실 | `src/ui/MeetingScene.tsx` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 회의 · 줄 세우기 | `src/ui/meet/Lineup.tsx` | vn-1221/T0x.png | HOME · 가슴 |
@@ -160,7 +159,6 @@
 | 사진 칸(얼굴 확대) | `src/ui/Illust.tsx` | vn-1221/T0x.png | 동그라미 · 작은 칸 |
 | 멈춘 그림 뽑기 | `src/ui/still-frame.ts` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 첫 후보 얼굴 값 | `data/roster-profile.json` | portrait/T01~T24.webp (첫 팀 4명만 바뀜) | 동그라미 · 작은 칸 |
-| PULSE 견본 값 | `src/ui/pulse/demo.ts` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 주간 블록 얼굴 | `src/ui/WeekBlocks.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 데뷔 평가 | `src/ui/road/DebutEval.tsx` | art/link-live/T0x.webp(road.art.big에 없는 멤버) | HOME · 가슴 |
 | HOME 앞에 선 사람(데뷔 전) | `src/ui/SunHome.tsx` | member/T0x-base · vn-wear A0(입은 옷) | HOME · 가슴 |
