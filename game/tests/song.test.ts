@@ -342,7 +342,7 @@ describe('4b. 센터 테이크 훅', () => {
 
 describe('5. 데이터 · 숨김 값', () => {
   it('데모 두 곡과 제작 단계 제목이 채워져 있다', () => {
-    expect(SONGS.map((s) => s.title)).toEqual(['정류장', '유리 바닥']);
+    expect(SONGS.map((s) => s.title)).toEqual(['셋 하면 뛰어!', 'LOVE IN FREEFALL']);
     expect(songsJson).not.toHaveProperty('_todo');
     expect(songsJson.status).toBe('가안');
     for (const v of [SONG_TEXT.demo.head, SONG_TEXT.arrange.head, SONG_TEXT.parts.head, SONG_TEXT.summary.head, SONG_TEXT.review.head]) expect(v).toMatch(/^(?!.*\(자리글\))(?=.*\S)/);
