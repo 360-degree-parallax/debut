@@ -8,9 +8,11 @@ const { chromium } = require(require.resolve('playwright', {
 }));
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
 try {
-  for (const [width,height] of [[390,844],[320,568],[375,667],[430,932],[768,1024],[844,390]]) {
-    const page = await browser.newPage({ viewport:{width,height}, hasTouch:true, isMobile:true });
-    if (width === 390) {
+  // 세로로 켜면 돌리기 안내만 뜨고 게임이 멈춤 → 가로로 돌리면 그 자리에서 이어짐(DEC-404). 놀이는 모두 가로에서 확인
+  for (const [held,other] of [[390,844],[320,568],[375,667],[430,932],[768,1024],[844,390]]) {
+    const page = await browser.newPage({ viewport:{width:held,height:other}, hasTouch:true, isMobile:true });
+    const width=Math.max(held,other), height=Math.min(held,other);
+    if (held === 390) {
       await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value:true}));
     }
     page.setDefaultTimeout(9000);
@@ -20,6 +22,31 @@ try {
     const game = page.frameLocator('iframe[title=DEBUT]');
     const input = game.locator('.start-photo');
     await input.evaluate(img=>img.decode());
+    const portrait = async () => {
+      await page.setViewportSize({width:height,height:width});
+      await page.locator('#app[data-turn] .turn-note').waitFor();
+      const v=await page.evaluate(()=>{
+        const f=document.querySelector('iframe'),d=f.contentDocument,box=q=>document.querySelector(q).getBoundingClientRect();
+        const say=box('.turn-say'),lock=box('.turn-note small'),title=box('.turn-note b'),hit=document.elementFromPoint(innerWidth/2,innerHeight*.37);
+        document.querySelector('.game-stage').getAnimations().forEach(a=>{a.pause();a.currentTime=700;});
+        const up=box('.game-stage');
+        document.querySelector('.game-stage').getAnimations().forEach(a=>{a.currentTime=3600;});
+        const flat=box('.game-stage');
+        document.querySelector('.game-stage').getAnimations().forEach(a=>a.play());
+        return {inert:f.inert,hidden:d.hidden,wide:f.contentWindow.innerWidth>f.contentWindow.innerHeight,game:hit===f,
+          up:up.height>up.width&&up.top>=0&&up.bottom<=say.top,flat:flat.width>flat.height&&flat.left>=0&&flat.right<=innerWidth,
+          text:say.bottom<=lock.top&&lock.bottom<=innerHeight&&title.left>=0&&title.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth,
+          font:getComputedStyle(document.querySelector('.turn-note b')).fontFamily.includes('Pretendard')};
+      });
+      assert.deepEqual(v,{inert:true,hidden:true,wide:true,game:false,up:true,flat:true,text:true,font:true},'돌리기 안내 '+held);
+    };
+    const landscape = async () => {
+      await page.setViewportSize({width,height});
+      await page.locator('#app:not([data-turn])').waitFor();
+      assert.deepEqual(await page.evaluate(()=>{const f=document.querySelector('iframe');return [f.inert,f.contentDocument.hidden,getComputedStyle(document.querySelector('.turn-note')).display];}),[false,false,'none']);
+    };
+    await portrait();
+    await landscape();
     const check = async () => {
       await page.waitForFunction(()=> {
         const el = document.querySelector('iframe');
@@ -39,17 +66,18 @@ try {
     };
     await check();
     assert.ok(await input.evaluate(img=>img.naturalWidth>0));
-    await page.setViewportSize({width:height,height:width});
+    await portrait();
+    await landscape();
     await check();
     assert.equal(await game.locator('.pro-gender, .hire-pass').count(),0);
     assert.ok(await game.locator('.start-go').isEnabled());
     await game.locator('.start-go').tap();
-    await throughIntro(game,()=>page.setViewportSize({width,height}));
+    await throughIntro(game,async()=>{await portrait();await landscape();});
     await toSunHome(page,game);
-    if (width === 390) {
-      await page.setViewportSize({width:393,height:795});
+    if (held === 390) {
+      await page.setViewportSize({width:795,height:393});
       await page.evaluate(()=>{
-        document.querySelector('#app').style.padding='59px 0 34px';
+        document.querySelector('#app').style.padding='0 34px 0 59px';
         dispatchEvent(new Event('resize'));
       });
       await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerWidth>900);
@@ -62,8 +90,8 @@ try {
         Math.abs(nav.bottom-innerHeight)<1 && top.bottom<=goal.top &&
         goal.bottom<=faces.top && faces.bottom<=nav.top && go.bottom<=nav.top && faces.right<=go.left &&
         (!notch || (day.left>=59/.85-1 && top.right<=innerWidth-34/.85));
-    },width===390), 'HOME safe area '+width);
-    if (width === 390) {
+    },held===390), 'HOME safe area '+held);
+    if (held === 390) {
       const tab=name=>game.locator('.mtabs button',{hasText:name}).tap();
       await tab('PULSE');
       await game.locator('.pa-home .pa-post').first().waitFor();
@@ -145,7 +173,7 @@ try {
       await game.locator('[data-manager="sky"] .sk-back').tap();
       await tab('HOME');
       await page.evaluate(()=>document.querySelector('#app').style.padding='');
-      await page.setViewportSize({width:height,height:width});
+      await page.setViewportSize({width,height});
     }
     await game.locator('[data-home-weekly]').tap();
     // 주간 A+B(DEC-173): 블록 화면이 먼저 뜨고 확정 버튼이 한 화면 안. 요일마다 오전 · 오후 고르기(DEC-340).
@@ -153,7 +181,7 @@ try {
     assert.ok(await game.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1));
     await game.locator('.wb-overview .wkd-card:enabled').first().tap();
     await game.locator('.wb-pick .wkd-span').waitFor();
-    if (width > height) { // 주소창이 남아 낮아진 폰: 머리 줄의 뒤로 · 하루/오전/오후 · 탭이 서로 덮지 않음
+    if (held > other) { // 주소창이 남아 낮아진 폰: 머리 줄의 뒤로 · 하루/오전/오후 · 탭이 서로 덮지 않음
       for (const [w,h] of [[844,340],[667,331]]) {
         await page.setViewportSize({width:w,height:h});
         await page.waitForFunction(()=>document.querySelector('iframe').contentWindow.innerHeight<=400);
@@ -196,7 +224,7 @@ try {
     }
     assert.equal(picked.size,1,[...picked].join(' / '));
     assert.deepEqual(errors,[]);
-    console.log(width+'×'+height+' OK');
+    console.log(held+'×'+other+' OK');
     await page.close();
   }
   // iOS 홈 화면 웹 앱이 가로 뷰포트를 화면보다 59px 짧게 잡는 경우(아이폰 실기 캡처 393 중 334): 화면 끝까지 채운다.
