@@ -1,8 +1,10 @@
+import {feature as aptitude} from './aptitude'
 import {feature as delegate} from './delegate'
 import {book,type State,type Feature,type Book,selected} from './shared'
 import type {Rules} from '../config'
 export const features:Feature[]=[
  delegate,
+ aptitude,
  // features
 ]
 export function lifeNight(s:State,R:Rules){
