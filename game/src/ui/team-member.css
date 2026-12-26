@@ -7,7 +7,7 @@
 .wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand { position: absolute; z-index: 6; left: max(env(safe-area-inset-left), calc((100cqw - 993 * min(100cqw / 993, 100cqh / 411)) / 2 + 14px)); right: max(env(safe-area-inset-right), 14px); top: 8px; height: 44px; min-height: 44px; margin: 0; padding: 0; gap: 4px; pointer-events: none; }
 .wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand > * { pointer-events: auto; }
 .wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand small { display: none; }
-.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .t1-back { width: 32px; min-width: 32px; margin: 0; font-size: 26px; }
+.wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .t1-back { width: 44px; min-width: 44px; margin: 0 -6px; font-size: 26px; }
 .wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .t1-title { font-size: max(17px, 21px); }
 .wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .team-week { margin: 0 0 0 8px; min-height: 44px; padding: 0 6px; font-size: 14px; }
 .wrap.app main.tabbed .pane-me.t1[data-team=members]:is([data-view=root], [data-view=big]) > .office-brand .tm-gear { margin-left: auto; color: #d5c9ea; }
@@ -19,7 +19,7 @@
 .tm2-glow { position: absolute; inset: 0; background: radial-gradient(60% 90% at 72% 45%, color-mix(in srgb, var(--c) 24%, transparent), transparent 70%), radial-gradient(70% 90% at 24% 40%, #4a2a962e, transparent 70%); transition: background .35s; }
 
 /* 일러스트: 오른쪽에 두고 왼쪽으로 사라짐. 멤버마다 얼굴 자리 --x · --y로 맞춤(시안 1점) */
-.tm2-art { position: absolute; right: 0; top: 0; bottom: 0; width: calc(520 * var(--u)); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%); }
+.tm2-art { position: absolute; right: 0; top: 0; bottom: 0; width: calc(520 * var(--u)); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #00000014 8%, #00000047 18%, #0000009e 30%, #000 46%); mask-image: linear-gradient(90deg, transparent, #00000014 8%, #00000047 18%, #0000009e 30%, #000 46%); }
 .tm2-art img { position: absolute; display: block; width: calc(590 * var(--u)); height: auto; right: calc((var(--x, -34)) * var(--u)); top: calc(var(--oy) + (var(--y, -34)) * var(--u)); opacity: 0; transition: opacity .35s ease, translate .45s ease; translate: 14px 0; }
 .tm2-art img.on { opacity: 1; translate: 0 0; animation: tm2-in .4s ease both; }
 .tm2-art img.px { image-rendering: pixelated; }
@@ -29,14 +29,14 @@
 .tm2-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#120c24e6, transparent calc(120 * var(--u))), linear-gradient(transparent calc(100% - 120 * var(--u)), #120c24); }
 
 .tm2-info { position: absolute; z-index: 2; left: max(env(safe-area-inset-left), calc(var(--ox) + 32 * var(--u))); top: calc(var(--oy) + max(52px, 60 * var(--u))); width: max(calc(452 * var(--u)), min(372px, 54cqw)); text-shadow: 0 1px 8px #000c; }
-.tm2-head { display: flex; align-items: center; min-height: 44px; margin: -2px 0 -3px; white-space: nowrap; }
-.wrap.app main.tabbed .pane-me.t1 .tm2-head h2 { margin: 0; font-size: max(23px, 31 * var(--u)); font-weight: 600; line-height: 1.15; }
+.tm2-head { display: flex; align-items: center; min-height: 44px; margin: -3px 0 -1px; white-space: nowrap; }
+.wrap.app main.tabbed .pane-me.t1 .tm2-head h2 { margin: 0; color: #fff; font-size: max(23px, 31 * var(--u)); font-weight: 600; line-height: 1.15; }
 .wrap.app main.tabbed .pane-me.t1 button.tm2-link { flex: none; position: relative; min-width: 44px; height: 44px; margin: 0; padding: 0 5px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(#8570c4, #8570c4) left 5px bottom 8px / calc(100% - 10px) 1px no-repeat; color: #d9cff0; font-size: 13px; font-weight: 500; text-shadow: 0 1px 8px #000; }
 .wrap.app main.tabbed .pane-me.t1 button.tm2-link.note { margin-left: 6px; background: none; color: #cdbfe8; }
 .tm2-acts { display: flex; gap: max(2px, 6 * var(--u)); margin-left: auto; }
 .tm2-link .wr-dot { position: absolute; right: 0; top: 10px; }
 
-.tm2-states { display: flex; gap: calc(18 * var(--u)); margin-top: max(0px, 2 * var(--u)); font-size: max(13px, 15 * var(--u)); color: #cdbfe8; }
+.tm2-states { display: flex; gap: calc(18 * var(--u)); margin-top: 1px; font-size: max(13px, 15 * var(--u)); color: #cdbfe8; }
 .tm2-states b { margin-left: 6px; color: #fff; font-size: max(14px, 16.5 * var(--u)); font-weight: 600; }
 .tm2-states .low, .tm2-states .low b { color: #ffb3b3; }
 
@@ -58,6 +58,9 @@
 
 .tm2-none { display: grid; place-items: center; background: radial-gradient(60% 80% at 70% 40%, #4a2a9640, transparent 70%), #120c24; }
 .tm2-none p { max-width: 32ch; margin: 0; padding: 0 24px; text-align: center; color: #cdbfe8; font-size: 15px; }
+
+/* 개발자 서랍(시험용): 왼쪽 실력 줄을 가리지 않게 머리 줄 빈 곳으로 */
+.wrap.app.tab-me:has(.pane-me.t1[data-team=members]) details.devdock[data-tools] { --dx: 34%; --dy: 2px; }
 
 @keyframes tm2-fill { from { width: 0; } }
 @keyframes tm2-in { from { opacity: 0; translate: 14px 0; } }

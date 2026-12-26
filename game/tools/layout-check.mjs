@@ -1024,7 +1024,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   }
   // TEAM(DEC-201: 멤버 · 관계 · 지나온 길 · 나와 회사, 옛 수첩 포함): 화면마다 한 번씩, 터치 칸 44px 이상
   const tap44 = async (name) => {
-    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .rw-tile, .rw-head button, .rw-back, .rw-play, .rw-more, .rw-row, .rw-btn, .rw-sheet header button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .t1-card, .t1-node, .t1-skill, .t1-chip, .t1-row, .t1-name, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .t1-thumbs button, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary, .tb-btn, .tb-person, .to-pass, .to-link, .to-study button')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.nb-tabs button, .rw-tile, .rw-head button, .rw-back, .rw-play, .rw-more, .rw-row, .rw-btn, .rw-sheet header button, .nb-seg button, .nb-mcard, .nb-cell, .nb-row, .nb-back, .nb-x, .me-area, .me-more, .pf-acts button, .pf-tag, .tm2-link, .tm2-faces button, .t1-node, .t1-chip, .t1-row, .t1-back, .t1-goal, .tr-plan button, .t1-shot, .t1-cta, .to-spot, .to-work, .sk button, .to-cond>button, .to-offer button, .to-card, .to-go, .to-weeks summary, .to-pass, .to-link, .to-study button')]
       .filter((e) => e.offsetParent !== null && !e.disabled).filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => `${e.className.split(' ')[0]} ${Math.round(e.getBoundingClientRect().height)}px`));
     if (small.length) errs.push(`${name}: 터치 칸 44px 미만 — ${small[0]}`);
   };
@@ -1037,39 +1037,30 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   const press = async (sel) => { await page.locator(sel).first().click(); await page.waitForTimeout(60); };
   const seen = async (sel, name) => { await rec(await page.locator(sel).count() ? name : `${name}(안 열림)`); if (!(await page.locator(sel).count())) errs.push(`${name}: ${sel} 없음`); };
 
-  // 멤버 → 크게 → 실력 → 수첩 멤버 쪽(관찰 노트 · 활동 이력 · 함께 본 장면, DEC-240) → 성장 기록 → 비교 → 이번 달 목표
+  // 멤버 한 화면(DEC-373) → 수첩 멤버 쪽(관찰 노트 · 활동 이력 · 함께 본 장면, DEC-240) → 비교 → 이번 달 목표
   await openTeam(page);
-  const nCards = await page.locator('.t1-card').count();
-  await rec(nCards >= 3 ? 'TEAM 멤버' : 'TEAM 멤버(카드 수 안 맞음)');
+  const nMembers = await page.locator('.tm2-faces button').count();
+  await rec(nMembers >= 3 ? 'TEAM 멤버' : 'TEAM 멤버(얼굴 수 안 맞음)');
   await tap44('TEAM 멤버');
-  await press('.t1-card.on');
-  if (await page.locator('.t1-skill').count() !== 7) errs.push('TEAM 멤버 크게: 실력이 일곱 줄이 아님');
-  const bigText = await page.locator('.t1-big').innerText();
-  if (hidden.test(bigText)) errs.push('TEAM 멤버 크게: 숨김 값');
-  if (!/호감도/.test(bigText) || !/신뢰도/.test(bigText) || !/경계심/.test(bigText)) errs.push('TEAM 멤버 크게: 호감도 · 신뢰도 · 경계심이 안 보임');
-  await seen('.t1-big', 'TEAM 멤버 크게');
-  await tap44('TEAM 멤버 크게');
-  await press('.t1-skill');
-  await seen('.t1-sheet[open] .tm-rail, .t1-sheet[open] .compare-growth', 'TEAM 실력');
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(60);
-  await press('.t1-name');
+  if (await page.locator('.tm2-skills li').count() !== 7) errs.push('TEAM 멤버: 실력이 일곱 줄이 아님');
+  const bigText = await page.locator('.tm2').innerText();
+  if (hidden.test(bigText)) errs.push('TEAM 멤버: 숨김 값');
+  if (!/호감도/.test(bigText) || !/신뢰도/.test(bigText) || !/경계심/.test(bigText)) errs.push('TEAM 멤버: 호감도 · 신뢰도 · 경계심이 안 보임');
+  await press('.tm2-faces button[aria-pressed=false]');
+  await seen('.tm2', 'TEAM 멤버 바꾸기');
+  await press('[data-team-profile]');
   await seen('dialog .nb-detail .pf-facts', 'TEAM 멤버 → 수첩 멤버 쪽');
   if (!(await page.locator('.nb-detail').innerText()).trim()) errs.push('수첩 멤버 쪽: 내용이 없음');
   await tap44('수첩 멤버 쪽');
   await press('.nb-detail .nb-back');
-  if (await page.locator('.nb-detail').count() || !(await page.locator('.t1-big').count())) errs.push('수첩 멤버 쪽: 뒤로 → 멤버 크게가 아님');
-  await press('[data-team-takes]');
-  await seen('.t1-takes', 'TEAM 성장 기록');
-  await teamBack();
-  await teamBack();
+  if (await page.locator('.nb-detail').count() || !(await page.locator('.tm2').count())) errs.push('수첩 멤버 쪽: 뒤로 → 멤버 화면이 아님');
   await press('[data-team-compare]');
   await seen('[data-team-star] .ts-radar', 'TEAM 비교');
   if (hidden.test(await page.locator('[data-team-star]').innerText())) errs.push('TEAM 비교: 숨김 값');
   await press('.ts-col');
   await seen('.ts-col.is-lit [data-team-detail]', 'TEAM 비교 멤버 켬');
   await press('.ts-col.is-lit');
-  await seen('.t1-big', 'TEAM 비교 → 멤버 상세');
+  await seen('.tm2', 'TEAM 비교 → 멤버 상세');
   await teamBack();
   await press('[data-team-mode]');
   await seen('[data-team-star][data-mode=cond] [data-axis=mental]', 'TEAM 비교 컨디션');
@@ -1406,8 +1397,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('dialog.dk-save .dk-x').click();
   // 명단 프로필 카드(DEC-092)
   await openTeam(page);
-  await press('.t1-card.on');
-  await press('.t1-name');
+  await press('[data-team-profile]');
   await rec(await page.locator('.nb-detail .pf-facts').count() ? '프로필(수첩 멤버 쪽)' : '프로필(안 열림)');
   if (await page.locator('.nb-detail .nb-back').count()) await page.locator('.nb-detail .nb-back').click();
   // 데뷔곡 제작(song.ts, 셋째 달): 데모 회의(대화 · 후보) → 편곡 확인(대화 · 원안/수정) → 기존 역할 회의 → 곡 파트(첫 소절 · 엔딩 · 화음) → 녹음 · 테이크(대화 · 그대로/한 번 더) → 정리(리허설 안내) → 첫 결산(관찰 · 가져갈 것 하나) → 콘셉트 회의 추천 표시

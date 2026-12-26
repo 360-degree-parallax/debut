@@ -192,7 +192,7 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
   const sc = card ? tutScene(card.id) : undefined;
   const view = sc ? tutView(s, R, sc) : undefined;
   const said = view?.choice?.options.find((o) => o.id === view.choice?.picked)?.label;
-  const image = card?.image ?? tile?.image;
+  const image = card?.image ?? tile?.image ?? (tile?.kind === 'practice' || tile?.kind === 'rise' ? tile.cover : undefined);
   const rises = card ? weekRises(s, card.week) : [];
   const again = replay ? tutScene(replay) : undefined;
   const original = (k: LeftKind) => <Original s={s} run={run} openWeek={openWeek} kind={k} all={left!} photo={setPhoto} replay={setReplay} />;

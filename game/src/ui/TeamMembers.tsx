@@ -16,7 +16,7 @@ const colorOf = (id: string) => memberColor(id)?.bg ?? '#9B7BF0';
 /** 옷장은 첫 팀 네 명만 */
 const dressed = (id: string) => wardrobeOpen() && WARDROBE_MEMBERS.includes(id);
 const drawn = (id: string) => bigArt(id).startsWith('art/');
-const faceOf = (id: string) => (drawn(id) ? `art/link-team/${id}.webp` : `roster/pixel/portrait/${id}.webp`);
+const thumbOf = (id: string) => (drawn(id) ? `art/link-team/${id}.webp` : `roster/pixel/portrait/${id}.webp`);
 const amount = (n: number) => n.toLocaleString('ko-KR');
 /** 체력은 50 밑, 멘탈 · 의욕은 다른 화면과 같은 빨간 선. */
 const low = (k: keyof typeof STATE_LABEL, v: number) => v < (k === 'stamina' ? R.notebook.teamStaminaBar : R.notebook.lowBar);
@@ -70,7 +70,7 @@ export function TeamMember({ s, id, nav, pick }: { s: GameState; id: string | nu
       {s.members.length > 1 && <div class="tm2-faces" role="group" aria-label={M.members}>
         {s.members.map((x) => <button type="button" key={x.id} data-member={x.id} aria-pressed={x.id === m.id} aria-label={x.name}
           style={{ '--c': colorOf(x.id) } as never} onClick={() => { if (x.id !== m.id) pick(x.id); }}>
-          <i class={drawn(x.id) ? '' : 'px'} style={{ backgroundImage: `url("${portraitUrl(faceOf(x.id))}")` }} />
+          <i class={drawn(x.id) ? '' : 'px'} style={{ backgroundImage: `url("${portraitUrl(thumbOf(x.id))}")` }} />
         </button>)}
       </div>}
     </div>
