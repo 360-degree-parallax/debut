@@ -49,6 +49,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 1~8화 고르기(DEC-386)
   [story('w1-06b-seungjae-glance')]: .52, [story('w04-doha-phone')]: .51,
   // 새 배경으로 다시 그린 다섯 장(DEC-387). w1-02-junhee-chair는 위에 있음
+  [story('w1-00-junhee')]: .48, [story('w1-09')]: .52, // DEC-392
   [story('w1-00-taegon')]: .42, [story('w1-00-seungjae')]: .50, [story('w1-00-doha')]: .52, // 첫 대면(DEC-389)
   ['scene/ceo/ceo-03-cafe.webp']: .58, [story('w02-seungjae-monitor')]: .42, [story('ceo-report')]: .55, // DEC-388
   ['scene/ceo/ceo-01-phone.webp']: .42, ['scene/ceo/ceo-04-tape.webp']: .35, [story('w05-ceo-photo')]: .52, [story('w08-seungjae-record')]: .47,
