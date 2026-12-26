@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import ST from '../../data/studio.json';
 import { MORNING, evalView } from '../core/morning';
 import { points } from '../core/points';
+import { gateName } from './ReadyRing';
 import { PRESSURE_TEXT } from '../core/pressure-state';
 import { EVAL_CORE, growTeam, lineup, resultFace, teamSoFar, turnOrder } from '../core/month-eval';
 import { placeArt, resultArt } from './month-result';
@@ -294,6 +295,11 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
   const left = four ? (small ? 230 : 262) : (small ? 196 : 262);
   const line = four ? v.ceoLine.text : ST.exam.find((x) => x.id === who.id)?.[e.pass ? 'pass' : 'fail'];
   const name = names(s, who.id).full;
+  // 조건(DEC-415): 판정한 때 남긴 값을 가는 줄로. 조건 값이 없는 옛 기록은 아무것도 더하지 않음
+  const gates = (e.gates ?? []).map((g) => {
+    const n = (x: number) => (g.id === 'stamina' ? Math.floor(x) : points(x, R));
+    return { id: g.id, ok: g.ok, value: g.ok ? n(g.value) : Math.min(n(g.value), n(g.target) - 1), target: n(g.target) };
+  });
   const speaker = four ? FW.roles.ceo : name;
   const tag = !e.pass && who.grew && !four ? T.grew : '';
   // 4인 그림의 미달: 대표 말 아래에 가장 많이 큰 멤버 이름 한 줄
@@ -323,11 +329,13 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
         <div class="mev-count" aria-hidden="true">
           <span>{T.team}</span>
           <b>{num(Math.round(points(from, R) + (points(e.avg, R) - points(from, R)) * (beat === 'count' ? t : 1)))}</b>
-          <small>{T.line.replace('{n}', fmt(e.target))}</small>{e.reason&&<small style={{fontSize:12}}>{e.reason}</small>}
+          <small>{T.line.replace('{n}', fmt(e.target))}</small>
         </div>
       ) : <p class="mev-word">{v.stamp}</p>}
       {done ? (
         <>
+          {gates.length ? <ul class="mev-gates">{gates.map((g) => <li key={g.id} data-gate={g.id} data-short={g.ok ? undefined : ''}>
+            <span>{gateName(g.id)}</span><b>{num(g.value)}<small> / {num(g.target)}</small></b></li>)}</ul> : null}
           {need ? <button type="button" class="mev-score" aria-expanded={later} onClick={(ev) => { ev.stopPropagation(); showLater(true); }}>{score}</button>
             : <p class="mev-score">{score}</p>}
           {line ? (

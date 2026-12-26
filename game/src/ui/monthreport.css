@@ -241,3 +241,12 @@ article.rp-photo.big { z-index: 5; }
 .wrap.app .modal-card .mbook.rp .rp-attach .rp-scroll > :is(section, article, div) { padding-bottom: 12px; border-bottom: 1px solid #8570c466; }
 .mbook.rp .rp-attach .rv-head { display: flex; justify-content: space-between; gap: 12px; }
 .wrap.app .modal-card .mbook.rp .rp-attach .num { font-family: var(--px-ui-font); }
+/* 대표의 질문 아래 필요한 카드 한 줄 · 도장 메모의 시작 · 수입 · 지출 · 잔액 */
+.mr-ask { z-index: 4; }
+.rp :where(.mr-ask) .rp-q { z-index: auto; }
+.wrap.app .modal-card .mbook.rp .mr-ask p.mr-need { margin-top: calc(var(--u) * 8); color: var(--fl-coral); font-weight: var(--px-w-strong); line-height: 1.45; text-shadow: var(--px-ui-shadow); }
+.mr-sum { width: 100%; flex: none; border-collapse: collapse; font-weight: var(--px-w-text); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.mr-sum :is(th, td) { padding: 2px 0; border: 0; border-bottom: 1px solid #ffffff2e; }
+.wrap.app .modal-card .mbook.rp .mr-sum th { text-align: left; font-weight: inherit; color: #d5c9ea; }
+.wrap.app .modal-card .mbook.rp .mr-sum td { text-align: right; color: #fff; }
+.rp-stage > .rp-memo.mr-has-sum { padding: calc(var(--u) * 10) calc(var(--u) * 12); background: #120c24e0; }

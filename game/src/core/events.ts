@@ -1,4 +1,3 @@
-import {touch} from './manager-desk'
 import { captureTakes } from './first-takes';
 // 사건 처리 파이프라인: 중복 검사 → 값 1회 반영(0~100) → 접점 기록 → 기억 생성/해결 → 재분류 → 꼬리표.
 // 변화량은 사건을 만든 쪽(업무 판정)이 처리 전 스냅샷으로 정해서 넣는다. 여기서는 다시 판정하지 않는다.
@@ -116,7 +115,6 @@ export function applyEvent(st: GameState, ev: GameEvent, R: Rules): ApplyResult 
   for (const c of ev.contacts) {
     if (c.kind === 'mgr') {
       const rel = st.rel.mgr[c.member];
-      if(rel&&st.opening?.flow==='fixed4'&&ev.contacts.some(v=>v.kind==='mgr'&&v.member===c.member)&&ev.deltas.some(v=>v.kind==='mgr'&&v.member===c.member&&v.by!==0))touch(rel,ev.day);
       if (rel) rel.lastContact[c.axis] = Math.max(rel.lastContact[c.axis], ev.day);
     } else {
       const rel = st.rel.pairs[pairKey(c.a, c.b)];

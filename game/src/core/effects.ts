@@ -1,4 +1,3 @@
-import {gain} from './manager-desk'
 import {gameYearDays} from './calendar';
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
 // 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · team.<콤비|배틀|크랙>(대상끼리 모든 쌍) · group.<인기|팬덤|여론> · co.<balance|trust> · me.<conscience>
@@ -148,5 +147,5 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const prep = G.prepWeekday && prepSeason(st) ? G.prepWeekday : 1; // 데뷔 준비 주간: 주말 휴무만큼 평일 성장 보전
   const career = st.company.debutDay != null && st.day >= st.company.debutDay && st.day - st.company.debutDay < gameYearDays(R) &&
     (skill === 'vocal' || skill === 'dance' || skill === 'rap') ? G.firstCareerYear ?? 1 : 1;
-  return gain(st,m.state.stamina,m.skills[skill]) * (field ? 1 : practiceMult(st)) * career * G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * top * prep;
+  return (field ? 1 : practiceMult(st)) * career * G.basePerSlot * (m.sense / G.senseRef) * (gap / 100) * slots * f * mot * top * prep;
 }

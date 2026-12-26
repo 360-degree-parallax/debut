@@ -1,4 +1,4 @@
-import {exam} from './manager-desk'
+import {exam} from './month-exam';
 // 다음 평가의 팀 실력 점수와 기준(공개 값). 주간 화면 · HOME · 팀 기록이 함께 씀. 화면 · 브라우저 API를 쓰지 않는다.
 import type {GameState} from './model';
 import type {Rules} from './config';
@@ -11,7 +11,7 @@ export function targets(s:GameState,R:Rules){
  const def=R.opening.checkpoints.find(v=>v.debut);
  const stage=stageNeed(s,R);
  if(!def||!stage)return;
- const avg=o.flow==='fixed4'?exam(s).avg:topCoreAverage(s,s.members.length);
+ const avg=o.flow==='fixed4'?exam(s,R).avg:topCoreAverage(s,s.members.length);
  const target=debutTarget(def.target,o.extensions,R);
  const next=R.opening.checkpoints[o.step];
  const limit=next&&!next.debut?next.target:target;

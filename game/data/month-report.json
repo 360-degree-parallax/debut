@@ -26,6 +26,15 @@
     "no": "반려"
   },
   "carryHead": "지난달 보고에 빠진 말이 있었다. 이번에 확인했다.",
+  "audit": {
+    "_todo": "DEC-415 초안: 보고 도장에서 필요한 카드 알려 주기",
+    "goal": "다음 달 지출과 목표 재검토",
+    "names": { "money": "돈", "practice": "연습", "growth": "성장", "goal": "목표", "incident": "사건", "fan": "팬", "member": "멤버", "activity": "활동" },
+    "ok": "승인 · 질문에 답했어요.",
+    "need": "필요한 카드 · {cards}",
+    "gap": " 최근 지출 기준 7일 부족액 {n}원.",
+    "sum": { "start": "시작", "in": "수입", "out": "지출", "end": "잔액", "unit": "원" }
+  },
   "topics": {
     "money": {
       "name": "돈",

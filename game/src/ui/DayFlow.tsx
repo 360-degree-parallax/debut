@@ -1,5 +1,3 @@
-import {ManagerDesk} from './ManagerDesk'
-import {active} from '../core/manager-desk'
 import {dayStop} from '../core/incidents'
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
@@ -180,7 +178,15 @@ export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameS
     else if(a.type==='teaser')setScene(a.comeback);
     else setBoard(true);
   };
-  const required=items.find(i=>i.act.type==='todo')??items.find(i=>i.act.type==='firstLink')??items.find(i=>i.act.type==='talk'&&i.due==='today')??items.find(i=>i.act.type==='talk');
+  // 못 마치는 날: 단추에 할 일을 짧게 쓰고 누르면 거기로 감. 목록에 적힌 제목은 되풀이하지 않음
+  const first=items.find(i=>i.act.type==='todo')??items.find(i=>i.act.type==='firstLink');
+  const talking=items.find(i=>i.act.type==='talk'&&i.due==='today')??items.find(i=>i.act.type==='talk');
+  const stuck:{key:keyof typeof NIGHT.stop;go:()=>void}|undefined=!blocked?undefined
+    :stop&&(reason==='incident'||reason==='morning'&&stop.blocking)?{key:'incident',go:()=>setAnswer(stop.uid)}
+    :first?{key:first.act.type==='todo'?'todo':'link',go:()=>press(first)}
+    :reason==='scene'||reason==='invite'?{key:reason,go:()=>goRoom?.('')}
+    :talking?{key:'talk',go:()=>press(talking)}
+    :{key:'other',go:()=>goRoom?.('')};
   const jobIds=(w.actual?.[day]??dayJobs(w,day)).flatMap(j=>participants(s,j));
   const board=boardOpen?weekBoard(s,R):null;
   return <section class={'df df-day arc arc-night sun sun-night night-moon'+(talk?' is-talking':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={arc?undefined:'night'}>
@@ -192,8 +198,8 @@ export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameS
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
     {eve&&trace&&<EveTrace s={s} v={trace} run={run} close={()=>setEve(false)}/>}
     <footer class="df-foot">
-      <div class="df-side" style={{display:"flex",flexDirection:"row",alignItems:"center",gap:6}}>{active(s)&&<ManagerDesk s={s} run={run}/>}
-        <button class="arc-go df-go" data-next={due?'review':undefined} onClick={()=>{if(!blocked)next();else if(reason==='scene'&&goRoom)goRoom('');else if(stop)setAnswer(stop.uid);else if(required)press(required);else goRoom?.('')}}>{blocked?'필수 · '+(reason==='scene'?'LINK 장면 확인':stop?'사건 확인':reason==='invite'?'주말 약속':required?.label.replace(/^필수 · /,'')??'남은 연락'):due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
+      <div class="df-side">
+        <button class="arc-go df-go" data-next={due?'review':undefined} data-stuck={stuck?.key} onClick={()=>stuck?stuck.go():next()}>{stuck?NIGHT.stop[stuck.key]:due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
       {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>

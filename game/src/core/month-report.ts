@@ -60,7 +60,7 @@ export function buildTopics(st: GameState, R: Rules, rep: MonthReport, L: Ledger
   const max = R.notebook.reportPick.candidatesMax;
   const pool=[...found,...always]
   if(st.opening?.flow==='fixed4'){
-    if(!pool.some(t=>t.kind==='goal'))pool.push(mk('goal','flat','다음 달 지출과 목표 재검토'))
+    if(!pool.some(t=>t.kind==='goal'))pool.push(mk('goal','flat',(dataJson as {audit:{goal:string}}).audit.goal))
     pool.sort((a,b)=>Number(['money','goal','practice','member','growth'].includes(b.kind))-Number(['money','goal','practice','member','growth'].includes(a.kind)))
   }
   const take = pool.slice(0, max);
@@ -169,12 +169,13 @@ export function reportAudit(rep:MonthReport,picks:ReportPick[]){
  const q=rep.ceo.question
  const kind:TopicKind=/돈|얼마|잔액|예산|수입|비용/.test(q)?'money':/몸|멤버|아이들|애들/.test(q)?'member':/목표|계획|일정/.test(q)?'goal':'growth'
  const need=rep.topics?.some(t=>t.kind===kind)?kind:rep.topics?.some(t=>t.kind==='practice')?'practice':rep.topics?.[0]?.kind
- const names:Record<TopicKind,string>={money:'돈',practice:'연습',growth:'성장',goal:'목표',incident:'사건',fan:'팬',member:'멤버',activity:'활동'}
  const sum=(o:Record<string,number>)=>Object.values(o).reduce((a,b)=>a+b,0)
  const out=sum(rep.book.out),income=sum(rep.book.in),left=rep.book.end
  const gap=Math.max(0,Math.ceil(out*7/Math.max(1,rep.book.days))-left)
  const missing=[...new Set([need,...(gap?['money','goal'] as const:[])])].filter((k):k is TopicKind=>!!k&&!!rep.topics?.some(t=>t.kind===k)&&!picks.some(p=>p.kind===k))
  const ok=missing.length===0
- const text=(ok?'승인 · 질문에 답했어요.':'필요한 카드 · '+missing.map(k=>names[k]).join(' + '))+(gap?' 최근 지출 기준 7일 부족액 '+gap.toLocaleString()+'원.':'')+' 시작 '+rep.book.start.toLocaleString()+' / 수입 '+income.toLocaleString()+' / 지출 '+out.toLocaleString()+' / 잔액 '+left.toLocaleString()+'원'
+ const A=dataJson.audit,won=(n:number)=>n.toLocaleString()
+ // 화면(MonthBook)은 「 시작 」 앞까지를 메모로, 뒤 금액은 표로 보임
+ const text=(ok?A.ok:A.need.replace('{cards}',missing.map(k=>A.names[k]).join(' + ')))+(gap?A.gap.replace('{n}',won(gap)):'')+' '+([['start',rep.book.start],['in',income],['out',out],['end',left]] as const).map(([k,n])=>`${A.sum[k]} ${won(n)}`).join(' / ')+A.sum.unit
  return {ok,text}
 }

@@ -1,6 +1,6 @@
 import {cuts as sceneCuts} from './free-eight-copy';
+import {noteAbsence} from './link-care';
 import {inEight,fieldDef,pitch,newsPitch,fieldChoice,cutChoice,careChoice,allows8,say8} from './free-eight';
-import {active,desk,exam,record} from './manager-desk'
 // 사건 · 연락(data/incidents.json). 값이 문턱을 넘으면 열리고(day-loop §3-1), 선택지로 답한다.
 // 시한이 지나면 멤버가 기질대로 알아서 처리(§3-3). blocking 사건이 열려 있으면 시계가 멈춘다.
 // 사건 문장은 그대로 연락(Message)으로 들어간다. 문장 채우기는 여기서(이름 · 그룹만, 조사 엔진 사용).
@@ -311,7 +311,6 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
   if (nToday >= L.perDay) return opened;
   const cands: { def: IncidentDef; c: Candidate }[] = [];
   for (const def of INCIDENTS) {
-    if(active(st)&&def.id==='budget_cut'&&(st.day<14||st.desk?.room))continue;
     const trig = TRIGGERS[def.id];
     const t = gateTrigger(st, def.t ?? {});
     if (!trig || !t || st.day < (t.day ?? 0) || familyResting(st, def)) continue;
@@ -319,8 +318,6 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
     if (idResting(st, def.id, R)) continue;
     for (const c of trig(st, rng, t, orders)) {
       if(def.id==='skip_practice'&&st.incidents.some(i=>i.page8&&i.id==='sick'&&i.chosen!=='endure'&&i.day>=st.day-st.day%7&&i.members[0]===c.members[0]))continue;
-      const id=c.members[0],recent=id&&st.desk?.cases[id];
-      if(active(st)&&recent&&((def.id==='skip_practice'&&st.day<recent.day+14)||(def.id==='sick'&&!c.hard&&!recent.closed)))continue;
       const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
       if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) continue;
@@ -415,15 +412,7 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   bandGains(ev.deltas, inc.id, R);
   if (roll) ev.deltas.push({ kind: 'xp', skill: opt.check!.skill, by: roll.grade === 'great' ? 2 : 1 });
   applyEvent(st, ev, R);
-  if(active(st)&&inc.id==='budget_cut'&&!desk(st).room){
-    const cut=auto||opt.id!=='report'
-    desk(st).room={day:st.day+((4-st.day%7+7)%7||7)+(cut&&st.day%7!==4?7:0),cut,base:exam(st,1).avg}
-    record(st,cut?'연습실 절약안 · 다음 주 금요일 확인':'성과 약속 · 금요일까지 2차 지표 +90점')
-  }
-  if(active(st)&&inc.id==='skip_practice'&&inc.members[0]){
-    desk(st).cases[inc.members[0]]={day:st.day+2,mode:opt.id}
-    record(st,'불참 사유 · 이틀 뒤 회복 확인')
-  }
+  if(!auto&&inc.id==='skip_practice'&&inc.members[0])noteAbsence(st,inc.members[0]); // DEC-415: 며칠 뒤 LINK로 다시
   const note = teamOnResolve(st, inc, opt.id, ev.deltas, auto, R); // 리더의 갈등 해결 + · 라이브 실수 파트 바꾸기(DEC-095)
   inc.status = auto ? 'expired' : 'done';
   inc.chosen = opt.id;

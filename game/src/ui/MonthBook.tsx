@@ -1,13 +1,13 @@
-import {reportAudit} from '../core/month-report'
 // 월말 「대표에게 보고」(DEC-217 · 새 모양 DEC-293): 손에 든 사진 세 장 → 대표의 질문 → 도장 → (정산서) → (정산 뒤 이야기 · 개인 활동) → (새 사원증).
 // 월말 밤에 열리고, 닫아야 다음 날로 간다. 숨김 값(대표 성향 이름 · 신임 · 관계 숫자 · 점수)은 보여 주지 않는다.
 // 꼭지 · 도장 규칙은 core/month-report.ts 그대로. 여기서는 「건넨 사진이 첫 번째(제목)」가 되게 순서만 정한다.
 import { Stamp as Seal } from './Stamp';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './monthreport.css';
+import REPORT from '../../data/month-report.json';
 import type { GameState, MonthReport, ReportPick, ReportWay, TopicKind } from '../core/model';
 import { act, R } from '../game';
-import { REPORT_UI as U, repeatPicks, reportView, type TopicView } from '../core/month-report';
+import { REPORT_UI as U, repeatPicks, reportAudit, reportView, type TopicView } from '../core/month-report';
 import { handOrder, shortLine } from '../core/report-board';
 import { depositStories, reviewScenes, teamKeys } from '../core/review';
 import { firstPaid } from '../core/personal-settlement';
@@ -23,6 +23,7 @@ import { ReportCareer } from './ReportCareer';
 import { ReportNews } from './ReportNews';
 
 type Run = (f: (s: GameState) => unknown) => void;
+const A = REPORT.audit;
 type Step = 'pick' | 'ask' | 'stamp' | 'settle' | 'news' | 'career';
 
 /** 도장 뒤에 차례로 지나는 화면. 그달에 있는 것만. */
@@ -157,15 +158,23 @@ function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthRe
   const from = useRef<{ x: number; y: number; moved: boolean }>({ x: 0, y: 0, moved: false });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const give = (k: TopicKind) => { if (sent) return;
-    if(s.opening?.flow==='fixed4'&&!reportAudit(rep,picks).ok&&!window.confirm(reportAudit(rep,picks).text+'\n그래도 제출할까요? 취소하면 카드를 다시 고릅니다.')){back();return} setSent(true); setLit(k); play('tap'); timer.current = setTimeout(() => hand(k), 420); };
+  // 필요한 카드 = 그 카드를 빼면 대표가 받지 않는 것. 손에 없으면 같은 화면에서 알리고, 다시 고르거나 그대로 냄
+  const missing = s.opening?.flow === 'fixed4' ? topics.filter((t) => !picks.some((p) => p.kind === t.kind)
+    && !reportAudit(rep, topics.filter((o) => o.kind !== t.kind).map((o) => ({ kind: o.kind, way: 'plain' as const }))).ok) : [];
+  const [warn, setWarn] = useState(0); // 알림을 띄운 때. 0 = 안 띄움
+  const give = (k: TopicKind) => { if (sent) return; setLit(k);
+    if (missing.length && (!warn || performance.now() - warn < 400)) { if (!warn) { play('tap'); setWarn(performance.now()); } return; }
+    setSent(true); play('tap'); timer.current = setTimeout(() => hand(k), 420); };
   const L = small ? { ceo: [198, -10, 320], q: [16, 24, 206], w: 160, h: 180, step: 168, x0: 72, y: 214, up: 16 }
     : { ceo: [300, -14, 440], q: [32, 40, 300], w: 188, h: 204, step: 196, x0: 236, y: 264, up: 20 };
   const x0 = L.x0 + (3 - picks.length) * (L.step / 2);
   return (
     <Screen cls="rp-ask" label={rep.ceo.question} bg={<Office />}>
       <Ceo x={L.ceo[0]!} y={L.ceo[1]!} w={L.ceo[2]!} />
-      <h2 class="rp-q" style={{ ...at(L.q[0]!, L.q[1]!, L.q[2]!), fontSize: fs(26) }}>{rep.ceo.question}</h2>
+      <div class="mr-ask" style={at(L.q[0]!, L.q[1]!, L.q[2]!)}>
+        <h2 class="rp-q" style={{ fontSize: fs(warn ? 20 : 26) }}>{rep.ceo.question}</h2>
+        {warn > 0 && <p class="mr-need" role="status" data-need={missing.map((t) => t.kind).join(' ')} style={{ fontSize: fs(16) }}>{A.need.replace('{cards}', missing.map((t) => t.name).join(' + '))}</p>}
+      </div>
       {picks.map((p, i) => {
         const t = topics.find((v) => v.kind === p.kind)!, tone = toneOf(rep, p.kind), on = lit === p.kind;
         const text = p.way === 'spin' ? t.spinText : t.text;
@@ -185,16 +194,24 @@ function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthRe
           onClick={(e) => { if (from.current.moved && e.detail) return; if (!sent) { play('tap'); setLit(p.kind); } }}>
           <Card rep={rep} kind={p.kind} name={t.name} text={shortLine(text, tone, p.way === 'spin')} /></button>;
       })}
-      <div class="rp-place" style={{ ...at(small ? 592 : 20, small ? 10 : 418, small ? 116 : 130), height: 'max(calc(var(--u) * 44), 44px)' }}><button class="rp-btn rp-ghost" disabled={sent} onClick={back}>{U.clear}</button></div>
+      <div class="rp-place" style={{ ...(warn ? at(small ? 580 : 848, small ? 296 : 362, small ? 128 : 160) : at(small ? 592 : 20, small ? 10 : 418, small ? 116 : 130)), height: 'max(calc(var(--u) * 44), 44px)' }}><button class="rp-btn rp-ghost" disabled={sent} onClick={back}>{U.clear}</button></div>
       <div class="rp-act mr-act rp-place" style={{ ...at(small ? 580 : 848, small ? 350 : 416, small ? 128 : 160), height: 'max(calc(var(--u) * 48), 44px)' }}>
-        <button class="rp-btn rp-main primary wide" disabled={!lit || sent} onClick={() => lit && give(lit)}>{RT.give}</button>
+        <button class="rp-btn rp-main primary wide" disabled={!lit || sent} onClick={() => lit && give(lit)}>{warn ? RT.anyway : RT.give}</button>
       </div>
     </Screen>
   );
 }
 
+const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
+
+/** 저장한 메모에서 금액 줄(「시작 …」)을 떼고, 부족액 문장은 다음 줄로 */
+const memoLines = (memo: string) => {
+  const head = memo.split(` ${A.sum.start} `)[0]!, at = head.indexOf(A.gap.split('{n}')[0]!.trim());
+  return at > 0 ? [head.slice(0, at).trim(), head.slice(at)] : [head];
+};
+
 // ── 도장(시안 c2) ──────────────────────────────────
-function Stamp({ rep, chip, children }: { s: GameState; rep: MonthReport; chip: preact.ComponentChildren; children: preact.ComponentChildren }) {
+function Stamp({ s, rep, chip, children }: { s: GameState; rep: MonthReport; chip: preact.ComponentChildren; children: preact.ComponentChildren }) {
   const small = useSmall();
   const view = reportView(rep, R);
   const sub = view?.submitted;
@@ -211,9 +228,14 @@ function Stamp({ rep, chip, children }: { s: GameState; rep: MonthReport; chip: 
         <Card rep={rep} kind={l.kind} name={l.name} text={l.text} /></article>)}
       {!sub && <ol class="rp-ceolines" style={at(32, 72, small ? 360 : 470)}>{rep.ceo.lines.map((l) => <li key={l.key} style={{ fontSize: fs(18) }}><b>{l.title}</b> {l.text}</li>)}</ol>}
       {sub && <Seal kind={sub.stamp} class="mr-stamp" style={{ ...at(L.seal[0]!, L.seal[1]!, L.seal[2]!, L.seal[2]!), fontSize: u(L.seal[2]! * 0.28) }} label={sub.stampLabel}>{sub.stampLabel}</Seal>}
-      <div class="rp-memo mr-memo" style={{ left: u(L.say[0]!), bottom: u(small ? 62 : 74), width: u(L.say[2]!), maxHeight: u(small ? 250 : 280) }} role="status">
+      <div class={'rp-memo mr-memo' + (sub && s.opening?.flow === 'fixed4' ? ' mr-has-sum' : '')} style={{ left: u(L.say[0]!), bottom: u(small ? 62 : 74), width: u(L.say[2]!), maxHeight: u(small ? 250 : 280) }} role="status">
         {view?.carryHead && <p class="rp-carry" style={{ fontSize: fs(17) }}>{view.carryHead}</p>}
-        {sub ? <p style={{ overflowWrap:"anywhere",fontSize: fs(small ? 15 : 18) }}>{sub.memo}</p>
+        {sub ? s.opening?.flow === 'fixed4' ? <>
+          {/* 저장한 메모 끝의 금액 줄은 아래 표로 보임 */}
+          {memoLines(sub.memo).map((t) => <p key={t} style={{ fontSize: fs(16) }}>{t}</p>)}
+          <table class="mr-sum" style={{ fontSize: fs(14) }}><tbody>{([['start', rep.book.start], ['in', total(rep.book.in)], ['out', total(rep.book.out)], ['end', rep.book.end]] as const)
+            .map(([k, n]) => <tr key={k}><th scope="row">{A.sum[k]}</th><td>{n.toLocaleString('ko-KR')}{A.sum.unit}</td></tr>)}</tbody></table>
+        </> : <p style={{ overflowWrap: 'anywhere', fontSize: fs(small ? 20 : 26) }}>{sub.memo}</p>
           : <><p style={{ fontSize: fs(22) }}>{rep.ceo.question}</p><p style={{ fontSize: fs(17) }}>{rep.ceo.reply}</p></>}
       </div>
       <div class="rp-place" style={{ ...at(12, 8, 80), height: 'max(calc(var(--u) * 44), 44px)' }}>{chip}</div>

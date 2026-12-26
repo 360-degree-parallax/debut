@@ -24,7 +24,7 @@ function base(extra: string | null = null): GameState {
 }
 function evalNight(s: GameState, o: { skill?: boolean; pop?: boolean } = {}): GameState {
   s.day = 82; s.phase = 'night'; s.hand = null;
-  for (const m of s.members) { m.skills.vocal = o.skill ? 30 : 90; m.skills.rap = o.skill ? 28 : 88; m.skills.dance = o.skill ? 8 : 84; }
+  for (const m of s.members) { m.skills.vocal = o.skill ? 30 : 90; m.skills.rap = o.skill ? 28 : 88; m.skills.dance = o.skill ? 8 : 84; m.skills.stage = 90; } // DEC-415: 데뷔 조건의 무대
   s.group.popularity = o.pop ? 3 : 60; s.group.fandom = 12;
   act.endDay(s); s.chat = null; s.incidents = [];
   return s;

@@ -7045,10 +7045,10 @@
    "_about": "관계 단계(호감도 · 신뢰도 · 경계심 → 한 단계). id는 영문, icon은 화면 아이콘 모양 이름, name은 단계 이름, saved는 프로필 카드 「나를 ○○로 저장해 둠」 줄의 ○○",
    "list": [
     { "id": "stranger", "icon": "ring", "name": "낯선 사이", "saved": "새 매니저님" },
-    { "id": "acquaint", "icon": "dot", "name": "안면 있는 사이", "saved": "매니저님" },
+    { "id": "acquaint", "icon": "dot", "name": "아는 사이", "saved": "매니저님" },
     { "id": "familiar", "icon": "half", "name": "익숙한 사이", "saved": "우리 매니저님" },
-    { "id": "close", "icon": "diamond", "name": "편한 사이", "saved": "든든한 매니저님" },
-    { "id": "ours", "icon": "star", "name": "의지하는 사이", "saved": "우리 팀 매니저님" }
+    { "id": "close", "icon": "diamond", "name": "믿는 사이", "saved": "든든한 매니저님" },
+    { "id": "ours", "icon": "star", "name": "한 팀", "saved": "우리 팀 매니저님" }
    ]
   },
   "ui": {

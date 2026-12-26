@@ -1,4 +1,4 @@
-import {exam} from './manager-desk'
+import {exam} from './month-exam';
 // 오늘 화면 보기(DEC-100 P0-2 · P0-4): 아침 목표 · 위험 · 멤버 상태 줄, 진행 중 관찰, 결과 변화 고르기, 밤 요약 · 내일 목표.
 // 모두 순수 함수(난수 · 상태 변경 없음). 화면 · 브라우저 API를 쓰지 않는다. 보이는 값만 내보냄(관계 숫자 · 기질 · 포텐 없음).
 // 글은 data/today.json 자리(새 글은 Codex, DEC-100). 고르는 것은 해시(날 · 칸 · 진행 단계)로 — 새로고침해도 같은 줄.
@@ -9,7 +9,7 @@ import { points } from './points';
 import { SKILL_LABEL, STATE_LABEL } from './labels';
 import { SLOT_NAME, urgentNeeds } from './hand';
 import { CORE_SKILLS, SKILLS, type Change, type GameState, type Grade, type ResultCard, type SkillId, type SlotId, type TaskOrder } from './model';
-import { debutTarget, stageNeed, teamSize, topCoreAverage } from './opening';
+import { debutTarget, stageNeed } from './opening';
 import { band3, type Band3 } from './relations';
 import { hashStr } from './rng';
 import { taskDef } from './tasks';
@@ -54,7 +54,7 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
     const def = C[Math.min(o.step, C.length - 1)];
     if (def) {
       // 표시 점수(×pointScale)의 한 자리까지만 남김. 평가 판정 · 주간 요약(weekly-agenda)의 points(평균)와 같은 값이 나옴
-      avg = points(o.flow==='fixed4'?exam(st).avg:def.debut ? topCoreAverage(st, teamSize(st, R)) : topCoreAverage(st, st.members.length), R) / R.studio.pointScale;
+      avg = points(exam(st, R).avg, R) / R.studio.pointScale;
       target = def.debut ? debutTarget(def.target, o.extensions, R) : def.target;
     }
   }
