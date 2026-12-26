@@ -189,9 +189,9 @@ try {
     await p.locator('.pu-strip.review').click();
     await compare('pulse');
     await start('night');
-    await p.locator('.df-go').click(); // 남은 일이 있으면 「하루를 마칠까요?」 한 장
+    await p.locator('.df-go').click(); // 검수가 남으면 넘어가지 않고 그 줄이 밝아짐(DEC-378)
     await check('overlay');
-    await p.locator('.end-day [data-end=review] button').first().click();
+    await p.locator('.nm-item[data-must]').first().click();
     await compare('home');
     await start('weekend');
     // DEC-273: 방 없이 그 일이 바로 VN 창으로 열림

@@ -3,7 +3,6 @@
 // 새 CSS 파일을 만들면 여기에도 넣는다(빠지면 tests/css-order.test.ts가 알려 줌).
 import './fanlight-tokens.css';
 import './scene-pause.css';
-import './end-day.css';
 import './pulse/album.css';
 import './homebits.css';
 import './duo.css';
@@ -140,6 +139,7 @@ import './team-office.css';
 import './manager-sky.css';
 import './day-flow.css';
 import './sun-home.css';
+import './night-moon.css';
 import './friday-bye.css';
 import './finale.css';
 import './weekend-room.css';

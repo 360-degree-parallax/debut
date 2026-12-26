@@ -162,7 +162,7 @@ try {
       const { g, shot, end } = await open(saves.night);
       await g.locator('.df-day').waitFor();
       const scene = g.getByRole('button', { name: /승재 · 준희 댄스/ });
-      if (!await scene.count()) await g.locator('[data-chip-more]').click();
+      for (let i = 0; i < 5 && !await scene.count(); i++) await g.locator('[data-chip-more]').click();
       await scene.first().click();
       assert.match(await g.locator('.df-extra-body').innerText(), /형, 뒤에서 보니까 어디가 제일 걸려요\?/, at);
       await shot('5-밤');

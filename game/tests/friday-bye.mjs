@@ -99,10 +99,10 @@ try {
       const click=async q=>{const x=p.locator(q).first();if(!await x.count()||!await x.isVisible())return false;let ok=true;await x.click({timeout:2000}).catch(()=>{ok=false});if(!ok)await p.mouse.click(500,230); // 위를 덮은 결과 장면은 화면을 눌러 넘김
       if(process.env.TRACE)console.log(i,day,'click',q,ok);return true};
       // 팬 반응 한 장(DEC-199): 「다음」 뒤에 퇴근길이 이어짐
-      if(!await p.locator('.end-day').count()&&await p.getByText('이번 주 팬 반응').first().isVisible().catch(()=>false)){
+      if(await p.getByText('이번 주 팬 반응').first().isVisible().catch(()=>false)){
         seen.push('reaction');await shot('week-run-reaction-993x459');
         await p.getByRole('button',{name:'다음',exact:true}).click();await p.waitForTimeout(900);
-        continue; // 남은 선택 일이 있으면 「하루를 마칠까요?」가 한 번 더 뜸(기존 흐름)
+        continue;
       }
       // 가운데에 뜨는 장면(데뷔곡 회의 등)은 보이는 것을 눌러 넘김
       if(await p.locator('.modal').count()){
@@ -123,13 +123,13 @@ try {
       if(await p.getByText('화면을 누르면 넘어가요').first().isVisible().catch(()=>false)){await p.mouse.click(500,230);await p.waitForTimeout(700);continue} // 게시 뒤 팬 반응
       // 금요일 아침 주말 약속(LINK 대화, DEC-238) · 멈춘 주 이어 가기
       if(await p.locator('.ivt-replies').count()&&await click('.ivt-back')){await p.waitForTimeout(900);continue}
-      if(!await p.locator('.end-day,.df-go:visible,.modal').count()){let x=p.getByRole('button',{name:/다음에 뵐게요|나중에/}).first();if(!await x.isVisible().catch(()=>false))x=p.getByRole('button',{name:/주말 약속 제안에 답|이번 주 이어하기|하루 시작/}).first();
+      if(!await p.locator('.df-go:visible,.modal').count()){let x=p.getByRole('button',{name:/다음에 뵐게요|나중에/}).first();if(!await x.isVisible().catch(()=>false))x=p.getByRole('button',{name:/주말 약속 제안에 답|이번 주 이어하기|하루 시작/}).first();
         if(await x.isVisible().catch(()=>false)){if(process.env.TRACE)console.log(i,'click home',await x.textContent());await x.click({timeout:2000}).catch(()=>{});await p.waitForTimeout(900);continue}}
       // 장면 속 선택지(꾸밈 없는 단추): 첫 것을 고름
-      if(await p.evaluate(()=>{if(document.querySelector('.end-day,.df-go:not([disabled])'))return false;const b=[...document.querySelectorAll('button:not([disabled])')].find(x=>x.offsetParent&&!x.className&&!x.closest('.mtabs,.devdock'));b?.click();return !!b})){if(process.env.TRACE)console.log(i,'click choice');await p.waitForTimeout(900);continue}
+      if(await p.evaluate(()=>{if(document.querySelector('.df-go:not([disabled])'))return false;const b=[...document.querySelectorAll('button:not([disabled])')].find(x=>x.offsetParent&&!x.className&&!x.closest('.mtabs,.devdock'));b?.click();return !!b})){if(process.env.TRACE)console.log(i,'click choice');await p.waitForTimeout(900);continue}
       // 열린 연락: 답이 있으면 첫 답, 없으면 닫음
       if(await click('.df-later')){await p.waitForTimeout(900);continue}
-      await click('[data-phone=decline]')||await click('.end-day .end-go:not([disabled])')||await click('.end-day [data-end=review] button')||await click('.end-day [data-end] button')||await click('.df-go:not([disabled])');
+      await click('[data-phone=decline]')||await click('.nm-item[data-must]')||await click('.df-go:not([disabled])');
       await p.waitForTimeout(700);
       if(process.env.TRACE&&i%5===0)console.log(i,day,await p.evaluate(()=>[...document.querySelector('.wrap')?.querySelectorAll('main section, main > *, [role=dialog]')??[]].slice(0,8).map(e=>e.className).join('|')+' :: '+[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,12)).join(',')));
     }
@@ -148,7 +148,6 @@ try {
     assert.equal(await p.locator('.df-lights,.df-foot>*').count()>0,true);
     if(!stay)await shot('friday-day-993x459');
     await p.locator('.df-go').click();
-    if(await p.locator('.end-day').count())await p.locator('.end-day button').last().click();
     await fb.waitFor();
     const n=stay?3:4;
     for(let i=0;i<n;i++){

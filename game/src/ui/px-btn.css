@@ -25,7 +25,6 @@
 /* 보조 · 알약 */
 .px-btn,.px-btn-main,.px-btn-hot,.px-btn-no,
 .wrap.app .arc :is(.arc-go,.sun-chips button,.arc-chip,.arc-note,.sun-bubble),
-.wrap.app .df.sun-night>.sun-todo>li>button,
 .wrap.app main.tabbed .pane-me.t1[data-team=members]>.office-brand .team-week,
 .wrap.app main.tabbed .pane-me.t1 .tb-acts button.tb-btn,
 .t1-big.tb2>.t1-tiles>div{border:0;border-radius:0;box-shadow:none!important;background:var(--px-btn-sub);color:#e6dcf7}
@@ -33,8 +32,7 @@
 .wrap.app .arc .arc-chip.arc-more{background:var(--px-btn-art);color:#fff}
 /* 답할 일 · 거절 */
 .px-btn-hot,
-.wrap.app .arc :is(.sun-chips button:not(.more),.arc-note:is(.k-talk,.k-post,.k-risk),[data-chip=talk],[data-chip=post]),
-.wrap.app .df.sun-night>.sun-todo>li>button:not(.more){background:var(--px-btn-hot)}
+.wrap.app .arc :is(.sun-chips button:not(.more),.arc-note:is(.k-talk,.k-post,.k-risk),[data-chip=talk],[data-chip=post]){background:var(--px-btn-hot)}
 .px-btn-no{background:var(--px-btn-no);color:#ffb3b3}
 /* TEAM 관계 · 나와 회사 */
 .wrap.app main.tabbed .pane-me.t1 :is(.t1-relfoot .t1-chip,.to-cond>button,.to-offer button){border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);color:#e6dcf7;font-size:15px;font-weight:var(--px-w-strong)}

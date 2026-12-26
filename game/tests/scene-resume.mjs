@@ -140,35 +140,24 @@ try {
   const again=await saved();
   assert.deepEqual([again.manager,again.processed],[grown.manager,grown.processed],'주말 방도 효과는 한 번');
 
-  // ④ 하루 끝: 남은 일이 있으면 두 번, 없으면 한 번
+  // ④ 하루 끝(DEC-378): 창 없이 한 장. 검수가 남으면 안 넘어가고, 다른 일은 남아도 한 번에
   const end=p.locator('.df-go');
-  const sheet=p.locator('.end-day');
+  const must=p.locator('.nm-item[data-must]');
   await start('night');
-  await end.click(); // 한 번
-  await sheet.waitFor();
-  assert.equal(await sheet.locator('h2').textContent(),'하루를 마칠까요?');
-  assert.equal(await sheet.locator('[data-end=review]').count(),1);
-  assert.equal(await sheet.locator('.end-go').isDisabled(),true,'검수는 넘길 수 없음');
-  await shots('endday');
-  // 안내 글 · 제목은 실제 시트 바탕에서 4.5:1 이상(어두운 면, DEC-209)
-  for (const q of ['li small','h2','li b'])
-    assert.ok(await sheet.locator(q).first().evaluate(e=>{const lum=c=>{const l=c.match(/[\d.]+/g).slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((+v+.055)/1.055)**2.4});return .2126*l[0]+.7152*l[1]+.0722*l[2]};
-      const bg=getComputedStyle(e.closest('dialog')).backgroundColor,a=lum(getComputedStyle(e).color),b=lum(bg);
-      return !/, 0\)$/.test(bg)&&(Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5;}),'안내 글 대비 '+q);
-  await sane('.end-day','하루 끝 확인');
-  await p.goBack(); // 시트에서 뒤로 = 닫기
-  await sheet.waitFor({state:'detached'});
-  // 넘길 수 있는 남은 일(답장): 「하루 마치기」 두 번이면 끝
-  await start('reply');
   await end.click();
-  await sheet.waitFor();
-  assert.equal(await sheet.locator('[data-end=link] button').textContent(),'답장');
-  await sheet.locator('.end-go').click(); // 두 번
+  assert.equal(await end.getAttribute('aria-disabled'),'true');
+  assert.match(await must.innerText(),/검수해야 하루를 마칠 수 있어요/,'검수는 넘길 수 없음');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).day),7);
+  await shots('endday');
+  await sane('.nm-todo','하루 끝 목록');
+  await start('reply');
+  assert.equal(await p.locator('[data-night-item]').count(),1);
+  await end.click(); // 한 번
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).day===8,null,{timeout:15000});
   await start('clean');
+  assert.equal(await p.locator('[data-night-item]').count(),0);
   await end.click(); // 한 번
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('debut-save')).day===8,null,{timeout:15000});
-  assert.equal(await sheet.count(),0);
 
   // ⑤ 역할 회의
   await start('role');

@@ -6,8 +6,6 @@ html[data-fitted] .wrap.app.tab-today:has(.sun){padding:0}
 html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--game-left) var(--game-right)}
 .wrap.app.tab-today:has(.sun) .mtabs{background:var(--fl-night-nav);border-color:#ffffff22}
 .wrap.app .sun .arc-back::after{content:"";position:absolute;left:0;right:0;top:0;height:21.8%;background:linear-gradient(#120c2499,transparent)}
-.wrap.app .sun .arc-dome.sh-night.sun-n1{background-image:linear-gradient(#120c2440,#120c24f0 90%),var(--arc-art)}
-.wrap.app .sun .arc-dome.sh-night2.sun-n2{background-image:linear-gradient(#120c2488,#120c24f6 90%),var(--arc-art)}
 .wrap.app .sun .sun-hit{position:absolute;top:0;height:100%;z-index:1;background:none;border:0;border-radius:0;box-shadow:none;padding:0;outline:0}
 
 /* 앞에 선 멤버 */
@@ -17,7 +15,6 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 .sun-bust img,.sun-bust i{position:absolute;inset:0;width:100%;height:100%}
 .sun-bust img{object-fit:contain;object-position:50% 100%;image-rendering:auto}
 .sun-bust i{mask:var(--m) 50% 100%/contain no-repeat;-webkit-mask:var(--m) 50% 100%/contain no-repeat;background:linear-gradient(transparent 34%,#2a1660cc 96%),linear-gradient(100deg,#ffc49a,transparent 46%);mix-blend-mode:soft-light;opacity:.95}
-.sun-bust.night i{background:linear-gradient(transparent 34%,#160e3ccc 96%),linear-gradient(100deg,#b9a5ff,transparent 46%)}
 @keyframes sun-in{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 
 /* 말풍선: 아래를 고정해 두 줄이면 위로 자람 */
@@ -34,7 +31,6 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 .sun-day b{font-size:max(17px,calc(22 * var(--u)));font-weight:800;white-space:nowrap}
 .sun-day small{font-size:14px;font-weight:700;color:#d5c9ea;line-height:1.4;white-space:nowrap}
 .sun-act{display:block;max-width:100%;font-size:14px;font-weight:600;line-height:1.4;color:#eee8fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wrap.app .sun .sun-front-open{min-height:44px;margin:0;padding:0;background:none;border:0;box-shadow:none;color:#d5c9ea;font-size:14px;font-weight:700;text-shadow:0 1px 8px #120c24,0 0 4px #120c24;white-space:nowrap;cursor:pointer}
 .sun-sheet.detail p{margin:4px 0;font-size:15px;line-height:1.45}
 /* 앞에 선 사람의 몸: 누르면 고르기 창 */
 .wrap.app .sun .sun-bust-hit{position:absolute;z-index:8;left:calc(3.42% + 70 * var(--u));bottom:11%;width:calc(230 * var(--u));min-width:44px;height:calc(235 * var(--u));min-height:44px;margin:0;padding:0;background:none;border:0;border-radius:40% 40% 0 0;box-shadow:none;cursor:pointer}
@@ -61,9 +57,6 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 .sun-seq b.long{font-size:max(17px,calc(28 * var(--u)));white-space:normal}
 .sun-seq span{display:block;font-size:max(14px,calc(17 * var(--u)));font-weight:800;letter-spacing:-.4px;color:#d5c9ea;line-height:1.3;margin-top:calc(2 * var(--u))}
 .wrap.app .sun.has-line .sun-seq.pm{top:40%}
-.sun-night .sun-seq.am,.sun-night .sun-seq.pm{top:51%}
-.sun-night .sun-seq b{font-size:max(18px,calc(26 * var(--u)));line-height:1.35}
-.sun-night .sun-seq span{max-width:max(112px,calc(150 * var(--u)));font-size:max(14px,calc(18 * var(--u)));line-height:1.25;color:#fff;word-break:keep-all}
 .sun-seq em{display:block;font-style:normal;font-family:var(--font-display);font-size:1.34em;font-weight:700;line-height:1.1;color:var(--fl-mint);letter-spacing:-.5px}
 
 /* 답할 일 · 제안 · 일정 전 30분: 실행 단추 위 한 줄 */
@@ -95,41 +88,19 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
 .sun-sheet.list ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .sun-sheet.list li button{width:100%;text-align:left;padding:8px 14px}
 
-/* 밤: 하루 화면(.df.arc-night) 위에 */
-.wrap.app .df.sun-night>.df-foot{right:max(7.25%,var(--game-right,0px));bottom:3%}
-.wrap.app .df.sun-night>.df-foot .df-side{flex:none;gap:6px}
-.wrap.app .df.sun-night>.df-foot .arc-go{position:static;width:auto;min-width:max(108px,calc(146 * var(--u)));height:max(44px,calc(48 * var(--u)));min-height:0;font-size:max(16.5px,calc(19 * var(--u)))}
-/* 밤의 알림: 큰 단추 바로 위 한 줄(가장 급한 하나 + n) */
-.wrap.app .df.sun-night>.df-todo.sun-todo{overflow:visible;padding:0;mask:none;-webkit-mask:none;position:absolute;z-index:11;left:auto;top:auto;right:max(7.25%,var(--game-right,0px));bottom:calc(3% + max(44px,48 * var(--u)) + 10px);max-width:44%;justify-content:flex-end;align-items:center}
-.wrap.app .df.sun-night>.sun-todo>li>button{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:14px;background:#1b1235f0;box-shadow:0 0 0 1.2px var(--fl-coral);color:#fff;font-size:14px;font-weight:700}
-.wrap.app .df.sun-night>.sun-todo>li:has(>.more){flex:none}
-.wrap.app .df.sun-night>.sun-todo button.more{box-shadow:0 0 0 1.2px #ffffff45}
-.wrap.app .df.sun-night>.sun-todo>li.df-half{min-width:0}
-.sun-sheet .df-faces{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.wrap.app .sun-sheet>.df-faces button{width:52px;min-height:52px;padding:0;border-radius:50%}
-.sun-sheet .sun-contact-head{margin:10px 0 6px;font-size:14px;font-weight:700;color:#d5c9ea}
-.sun-head-tools{display:flex;column-gap:16px}
-/* 온 연락은 위에서 잠깐 내려왔다가 다시 올라감 */
+/* 밤(night-moon.tsx): 온 연락은 위에서 잠깐 내려왔다가 다시 올라감 */
 .wrap.app .df.sun-night .df-toast{animation:sun-toast var(--stay,4000ms) ease both}
 /* 가운데 맞춤(-50%)을 움직임 안에서도 지킴: 빼면 알림이 오른쪽으로 밀림 */
 @keyframes sun-toast{0%,100%{transform:translate(-50%,-160%);opacity:0}8%,90%{transform:translate(-50%,0);opacity:1}}
-.wrap.app .df.sun-night>.df-left{left:24%;top:2%;max-width:32%}
-.wrap.app .df.sun-night>.df-talk{right:var(--game-right,0px)}
-.sun-record p{margin:4px 0;font-size:15px;line-height:1.45}
-.sun-record .nums{display:flex;flex-wrap:wrap;gap:4px 16px}
 
 /* 아주 낮은 화면(568×320): 위에서부터 윗줄 · 답할 일 · 말풍선 · 칸 글 · 얼굴과 단추 */
 @container (max-height:300px){
   .wrap.app .sun .sun-head{top:2%;max-width:46%}
   .wrap.app .sun .sun-day{gap:8px;line-height:1.3}
-  .sun-head-tools{column-gap:10px}
   .sun-act{max-width:140px}
   /* 가운데 흰 선 왼쪽 안에: 오전 글은 조금 왼쪽, 좁게 */
   .wrap.app .sun.sun-home .sun-seq.am{left:31.5%;top:46%;max-width:104px}
   .wrap.app .sun.sun-home .sun-seq.am span{max-width:88px;word-break:keep-all;line-height:1.15}
-  .wrap.app .df.sun-night .sun-seq.am,.wrap.app .df.sun-night.has-line .sun-seq.pm,.wrap.app .df.sun-night .sun-seq.pm{top:48.5%}
-  .wrap.app .df.sun-night .sun-seq span{max-width:104px;line-height:1.1}
-  .wrap.app .df.sun-night .sun-seq em{font-size:18px;line-height:1.05}
   .wrap.app .sun .sun-bubble>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wrap.app .sun .sun-bubble{box-shadow:0 0 0 1.5px #ffffff45}
   .wrap.app .sun .sun-bubble{left:31%;bottom:56.5%;padding:8px 14px;min-width:140px;max-width:164px;font-size:14px}
@@ -141,10 +112,5 @@ html[data-fitted] .wrap.app.tab-today:has(.sun)>nav.mtabs{padding-inline:var(--g
   .wrap.app .sun .sun-faces{left:35.5%;gap:2px}
   .wrap.app .sun .arc-go.sun-go{max-width:25%;min-width:112px;white-space:normal;padding:0 8px;font-size:14px}
   .wrap.app .sun .arc-go.sun-go.is-long{max-width:25%;font-size:14px}
-  .wrap.app .df.sun-night>.df-foot .arc-go{min-width:112px;font-size:14px}
-  .wrap.app .df.sun-night>.df-todo.sun-todo{top:52px;bottom:auto;max-width:32%}
-  .wrap.app .df.sun-night>.sun-todo>li{min-width:0}
-  .wrap.app .df.sun-night>.sun-todo>li>button{max-width:100%;padding:0 10px}
-  .wrap.app .sun .sun-half,.wrap.app .df.sun-night>.sun-todo>li.df-half{position:absolute;right:0;top:100%;min-height:0;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){.wrap.app .sun *{animation:none!important;transition:none!important}}
