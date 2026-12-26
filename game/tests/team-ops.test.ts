@@ -1,3 +1,4 @@
+import {ensureFeed} from '../src/core/feed'
 import {split} from '../src/core/life/center'
 import {response} from '../src/core/life/partners'
 import {copyOpen} from '../src/core/plan-compare'
@@ -91,4 +92,13 @@ it('개인 목표와 다음 선택',()=>{
  expect(chooseLife(x,member.id,'finish',R)).toBe(true)
  expect(x.teamOps?.text['outcome'+member.id]).toContain(path===1?'개인':'팀')
  }
+})
+
+it('원본 게시물과 경쟁 대응',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ expect(chooseLife(s,m.id,'cover',R)).toBe(false)
+ const fs=ensureFeed(s,R)
+ fs.posts.unshift({id:'original',author:m.id,at:1,text:'첫 무대',kind:'official',photo:null,likes:3,comments:0,signal:null,lines:[]})
+ expect(chooseLife(s,m.id,'cover',R)).toBe(true);s.day++
+ expect(chooseLife(s,m.id,'cover',R)).toBe(false)
 })
