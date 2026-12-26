@@ -57,7 +57,7 @@ it('개인톡도 단체톡도 자동, 답장 선택과 종료에서는 멈추며
 
 it('첫 LINK 왼쪽에는 이미 읽은 실제 연락처만 뜬다',()=>{
  const dm=view('d1.dm');
- const wrong=dm.lines.findIndex(l=>l.text==='연락처 · ㅗ승재형ㅗ');
+ const wrong=dm.lines.findIndex(l=>l.text==='연락처 · 내 젤리 먹은 승재형');
  expect(firstNightContacts(nightFrame(dm,3))).toHaveLength(0);
  expect(firstNightContacts(nightFrame(dm,wrong+1))).toEqual(['T20','T02','T03']);
  expect(firstNightContacts(nightFrame(dm,dm.lines.length))).toEqual(['T20','T02','T03','T01']);
@@ -69,7 +69,7 @@ it('받은 연락처는 대화에 도착한 순서를 유지하고 중복 표시
  const intro=frame.shown.find(l=>l.who==='system'&&l.text.includes('연락처에 추가'))!;
  expect(firstNightContacts({...frame,shown:[intro,
   {who:'T20',name:'안준희',text:'연락처 · 도하형'},
-  {who:'T20',name:'안준희',text:'연락처 · ㅗ승재형ㅗ'},
+  {who:'T20',name:'안준희',text:'연락처 · 내 젤리 먹은 승재형'},
   {who:'T20',name:'안준희',text:'연락처 · 태건이형'},
   {who:'T20',name:'안준희',text:'연락처 · 도하형'},
  ]})).toEqual(['T20','T03','T02']);

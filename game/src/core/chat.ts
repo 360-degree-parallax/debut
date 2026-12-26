@@ -36,7 +36,7 @@ import { sjTpl } from './seungjae';
 import { rtTpl } from './realtime-dm';
 import { mwAfterReply, mwTpl } from './member-work';
 import { habitAt, habitDraw, habitLines, habitRate, maActive, maAfterReply, maProfile, maTick, maTpl, memberPool, noteStage, statusAskReady, statusAskReply } from './link-status';
-import { lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
+import { drawFirstCall, lkAnswer, lkCallDef, lkReward, lkCallOptions, lkChoose, lkDraw, lkMissed, lkNoteFirst, lkReply, lkSync, lkTpl } from './link-events';
 import { isFirstTeam, groupBanmalOk, groupAgreement, normalizeManagerAddress } from '../text/link-voice';
 import { voiceCard } from '../text/voice';
 import { payTalk, rewardOf, type ChoiceCtx, type RewardMeta, type TalkOverride, type TalkResult } from './talk';
@@ -271,7 +271,6 @@ export function voice(st: GameState, who: string | null, v: Variants, vars: Reco
       const ask = isFirstTeam(m.id, R) && !parts[0]!.includes('?') ? parts.find((x) => x.includes('?')) : undefined;
       parts = ask ? [ask] : parts.slice(0, 1);
     }
-    if (m.id === 'T03' && isFirstTeam(m.id, R)) parts = parts.map((p) => p.replace(/\s*ㅎㅎ+/g, '').trim()).filter(Boolean); // 도하는 ㅎㅎ 금지
     if (lv >= 1) parts = parts.map((p) => p.replace(/\s*(ㅎㅎ|ㅋㅋ|!+)$/, '').replace(/!/g, '.'));
   }
   return parts;
@@ -372,7 +371,7 @@ function newDay(st: GameState, ch: ChatState, rng: Rng, R: Rules): void {
   // 지난날 남은 답: 읽씹 처리 · 울리던 통화는 부재중
   settleOverdue(st, R, true);
   if (ch.call && isTutCall(ch.call.script) && ['ring', 'later', 'live'].includes(ch.call.status) && dayOf(ch.call.at) < st.day) tutCallClose(st); // 첫 주 대본 전화는 날이 넘어가면 부재중 없이 마무리
-  if (ch.call && (ch.call.status === 'ring' || ch.call.status === 'later') && dayOf(ch.call.at) < st.day) missCall(st, R);
+  if (ch.call && !ch.call.waitingForLink && (ch.call.status === 'ring' || ch.call.status === 'later') && dayOf(ch.call.at) < st.day) missCall(st, R);
   if (ch.call?.status === 'live' && dayOf(ch.call.at) < st.day) { // 받고 끝맺지 않은 통화는 그냥 끊김
     const t = ch.threads.find((x) => x.id === ch.call!.thread);
     if (t) { t.turn = -1; t.status = 'done'; }
@@ -1149,6 +1148,13 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
     ch.call={id:'call'+st.day+':T20',member:'T20',script:'studio_frame',at,status:'ring',urgent:false,thread:null};
     return [];
   }
+  if(when==='night'&&freeLink(st)&&!opts.some(o=>o.urgent||o.def.id==='call_fan_worry')){
+    // 첫 이틀은 승재 고정 통화를 위해 비워 둔다.
+    if(st.day<2||rng.next()>=K.p)return null;
+    const blocked=new Set((ch.callbacks??[]).filter(x=>redialOpen(st,x,R)).map(x=>x.member));
+    drawFirstCall(st,R,rng,blocked);
+    return [];
+  }
   if (!opts.length || (!opts.some((o) => o.urgent) && rng.next() >= K.p)) return null;
   const o = pickW(rng, opts.some(x=>x.urgent)?opts.filter(x=>x.urgent):opts, (x) => x.w);
   if (!o) return null;
@@ -1160,7 +1166,7 @@ function maybeCall(st: GameState, ch: ChatState, rng: Rng, R: Rules, when: 'slot
 
 export const ringing = (st: GameState): ChatCall | null => {
   const c = st.chat?.call;
-  return c && c.status === 'ring' && arrived(st, c) ? c : null;
+  return c && c.status === 'ring' && !c.waitingForLink && arrived(st, c) ? c : null;
 };
 export const liveCall = (st: GameState): ChatCall | null => (!pendingInvite(st) && st.chat?.call?.status === 'live' ? st.chat.call : null);
 
@@ -1189,6 +1195,14 @@ export function returnCall(st:GameState,id:string,R:Rules){
   ch.threads=cut.filter(t=>t.id!==`${id}:talk`);
   ch.call={...pending,at:absNow(st),status:'later'};
   if(!answerCall(st,R)){ch.call=prev;ch.threads=cut;return false}
+  if(pending.script.startsWith('lk:phone')){
+    const key=pending.script.split(':')[1]!;
+    const event=st.link?.ev[key];
+    if(event){
+      event.i=key==='phone01'?1:0;
+      event.wait=id;event.done=false;delete event.picks.talk;
+    }
+  }
   // 화면이 대화방 안 통화로 그리는 표시(DEC-350). 다시 걸 수 있는 목록에서는 답한 뒤에 빠짐
   const talk=ch.threads.find(t=>t.id===ch.call!.thread);
   if(talk)talk.vars._redial='1';
@@ -1199,7 +1213,7 @@ export function answerCall(st: GameState, R: Rules): boolean {
   if (pendingInvite(st)) return false;
   const ch = st.chat;
   const c = ch?.call;
-  if (!ch || !c || (c.status !== 'ring' && c.status !== 'later')) return false;
+  if (!ch || !c || c.waitingForLink || (c.status !== 'ring' && c.status !== 'later')) return false;
   if (c.script.startsWith('lk:')) return lkAnswer(st, R); // LINK 관계 전화(link-events.ts)
   if (isTutCall(c.script)) return tutCallAnswer(st); // 첫 주 대본 전화(DAY 2 21:47 표승재)
   const def = activeScript(c)!;
@@ -1290,7 +1304,7 @@ function chooseCallOne(st: GameState, optId: string, R: Rules): boolean {
 /** 나중에 걸기: 다음 칸 시작 전까지 다시 걸 수 있음(그 전에 안 걸면 부재중). */
 export function laterCall(st: GameState): boolean {
   const c = st.chat?.call;
-  if (!c || c.status !== 'ring') return false;
+  if (!c || c.waitingForLink || c.status !== 'ring') return false;
   c.status = 'later';
   return true;
 }
@@ -1299,7 +1313,7 @@ export function laterCall(st: GameState): boolean {
 export function declineCall(st: GameState, R: Rules): boolean {
   if (pendingInvite(st)) return false;
   const c = st.chat?.call;
-  if (!c || (c.status !== 'ring' && c.status !== 'later')) return false;
+  if (!c || c.waitingForLink || (c.status !== 'ring' && c.status !== 'later')) return false;
   missCall(st, R);
   return true;
 }
@@ -1320,7 +1334,7 @@ function missCall(st: GameState, R: Rules): void {
   const near = new Set<string>();
   for (const th of ch.threads) if (th.room === c.member) for (const l of th.lines) if (l.from === c.member && Math.abs(l.at - at) < 1440) near.add(l.text);
   const def=activeScript(c);
-  if(def)(ch.callbacks??=[]).push({...c}); // lk: 관계 전화 · 첫 주 대본 전화는 부재중 갈래가 따로 있음(def 없음)
+  if(def||c.script.startsWith('lk:phone'))(ch.callbacks??=[]).push({...c}); // lk: 관계 전화 · 첫 주 대본 전화는 부재중 갈래가 따로 있음(def 없음)
   if (!c.script.startsWith('lk:')) voice(st, c.member, def?.missed??CHAT.missedFollow[ex], {...t.vars,상대:callPartner(st,c)}, c.id, R).filter((x) => x !== prevSaid && x !== nextSaid && !near.has(x)).forEach((x, i) => t.lines.push({ at: at + 10 + i, from: c.member, text: x }));
   ch.threads.push(t);
   if (c.script.startsWith('lk:')) lkMissed(st, R, c, t); // 부재중 한 줄은 그 장면의 글(link-events.ts)
