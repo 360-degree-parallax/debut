@@ -55,3 +55,16 @@ test('진행 중 한 시간 간격 · POST 보류와 다음 연락 · 캡처 허
   s.phase='night';memoryTick(s);memoryTick(s);
   expect(s.chat!.threads.filter(t=>t.tpl==='memory:clip')).toHaveLength(1);
 });
+test('같은 방의 안부는 질문에 답한 뒤 마지막 답장 아래에 붙는다',()=>{
+  const s=setup();s.phase='night';
+  const t=s.chat!.threads[0]!;
+  const other:ChatThread={...t,id:'extra',vars:{},chosen:[],turn:-1,status:'read',tpl:'ma:cross:T02',
+    lines:[{at:t.at,from:t.room,text:'태건이 형 또 먼저 와 있어요'}]};
+  s.chat!.threads.push(other);syncContacts(s);
+  for(const id of ['ok','hear','second','allow']){
+    expect(arrived(s,other)).toBe(false);
+    expect(replyChat(s,t.id,id,R)).toBe(true);
+  }
+  expect(arrived(s,other)).toBe(true);
+  expect(other.at).toBeGreaterThan(t.lines.at(-1)!.at);
+});

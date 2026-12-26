@@ -151,7 +151,7 @@ try {
   const oneLine=async(t,box)=>{
     for(const width of [720,844]){
       await t.p.setViewportSize({width,height:width===720?406:390});await t.p.waitForTimeout(400);
-      const r=await t.g.locator(box).first().evaluate(e=>{const b=[...e.querySelectorAll('button')].map(x=>x.getBoundingClientRect());
+      const r=await t.g.locator(box).first().evaluate(e=>{const b=(e.matches('button')?[e]:[...e.querySelectorAll('button')]).map(x=>x.getBoundingClientRect());
         return {tops:new Set(b.map(x=>Math.round(x.top))).size,right:Math.max(...b.map(x=>x.right)),max:innerWidth}});
       assert.equal(r.tops,1,width+' 칩 한 줄');assert.ok(r.right<=r.max,width+' 칩이 화면 밖');
       assert.ok(await t.g.locator('[data-chip=talk]').count()<=2,'톡 칩 2개까지');
@@ -167,7 +167,8 @@ try {
     assert.equal(await chip.count(),1,'칩은 하나');
     assert.match(await chip.getAttribute('aria-label'),/^답할 일 · 승재에게 온 톡/);
     assert.equal(await chip.innerText(),'답하기','앞에 선 사람의 보라 단추(DEC-274)');
-    await oneLine(t,'.sun-line');
+    assert.equal(await g.locator('[data-chip=post]').count(),0,'답하기 전에 다른 제안이 나타나지 않는다');
+    await oneLine(t,'[data-chip=talk]');
     await t.shot('1-home-chip');
     await chip.click();
     const yes=g.locator('.chat-opts button',{hasText:'쉬었다가 들어와'}),no=g.locator('.chat-opts button',{hasText:'오늘은 바로 들어가자'});
@@ -189,6 +190,7 @@ try {
     await t.p.waitForTimeout(500);
     assert.equal(await g.locator('[data-chip=talk]').count(),0,'답한 뒤 칩 없음');
     assert.match(await g.locator('[data-half-line]').first().innerText(),/^\d\d:\d\d /);
+    await oneLine(t,'.sun-line');
     await t.shot('3b-home-after');
     await t.close();
   }
@@ -257,7 +259,7 @@ try {
     if(!await chip.waitFor({timeout:5000}).then(()=>true,()=>false))await g.locator('[data-chip-more]').click();
     await chip.waitFor({timeout:30000});
     assert.equal(await chip.count(),1,'바깥 제안은 칩 하나');
-    assert.match(await chip.innerText(),/^제안 \d+건/);
+    assert.match(await chip.innerText(),/^제안 · 그룹 촬영 관리/);
     await chip.click();
     await g.locator('[data-mx-slot]').first().waitFor({timeout:30000});
     await g.getByText('화보 촬영 스튜디오가 하루 비었다.').first().waitFor({timeout:15000});

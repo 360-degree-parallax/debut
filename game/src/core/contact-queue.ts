@@ -18,6 +18,7 @@ export function syncContacts(s:GameState){
   const start=s.day*1440,now=start+s.minute,night=s.phase==='night';
   const old=ch.delivery;
   const q=ch.delivery=old?.day===s.day?old:{day:s.day,active:'',wait:[] as string[],last:-1440,slots:{} as Record<string,number>};
+  const previous=new Set(q.wait);
   const list:Ticket[]=[];
   const eve=s.studio?.eve;
   for(const t of ch.threads){
@@ -51,13 +52,29 @@ export function syncContacts(s:GameState){
     if(next){
       q.active=next.id;q.last=now;
       const thread=ch.threads.find(t=>key(t)===next.id);
-      if(thread&&thread.at>=start&&thread.at<now&&!thread.read&&!thread.chosen.length){
-        const delta=now-thread.at;thread.at=now;
-        for(const l of thread.lines)l.at+=delta;
+      if(thread&&thread.at>=start&&!thread.read&&!thread.chosen.length){
+        // 이전 답의 마지막 줄보다 뒤에서 새 질문을 시작한다.
+        const tail=ch.threads.reduce((end,t)=>t.room===thread.room&&t!==thread&&t.read?
+          Math.max(end,t.lines.at(-1)?.at??0):end,now-1);
+        moveLater(thread,Math.min(start+1439,tail+1));
+        // 멈춘 편성 화면에서도 답할 수 있도록 도착 시각은 현재 분까지.
+        thread.at=Math.min(now,thread.at);
       }
     }
   }
   q.wait=list.filter(x=>x.id!==q.active).map(x=>x.id);
+  const active=ch.threads.find(t=>key(t)===q.active);
+  // 밤에는 시각과 상관없이 모든 줄이 보인다. 같은 방의 질문과 답 사이에 다른 안부를 끼우지 않는다.
+  for(const t of ch.threads){
+    if(t.read||t.status!=='read'||t.at<start||t.at>=start+1440||t.heldForReply)continue;
+    if(!(t.tpl.startsWith('ma:cross:')||casualTemplates.has(t.tpl)))continue;
+    if(active&&active.room===t.room&&active!==t&&(t.at>=active.at||previous.has(key(t)))){
+      q.wait.push(key(t));
+    }else if(previous.has(key(t))){
+      const tail=ch.threads.reduce((end,x)=>x.room===t.room&&x.read?Math.max(end,x.lines.at(-1)?.at??0):end,now-1);
+      moveLater(t,Math.min(start+1439,tail+1));
+    }
+  }
   // 선택이 없는 메일과 생활 연락은 같은 시간표의 빈 칸에 놓는다. 이미 보여 준 연락은 옮기지 않는다.
   const busy=new Set(Object.values(q.slots).map(x=>Math.floor(x/60)));
   for(const item of list)busy.add(Math.floor(item.at/60));
@@ -69,11 +86,17 @@ export function syncContacts(s:GameState){
   }
   for(const t of ch.threads){
     if(t.at<start||t.at>=start+1440||t.read||t.status!=='read'||t.heldForReply||!(t.kind==='junk'||t.kind==='member'&&casualTemplates.has(t.tpl)))continue;
-    const shift=slot(key(t),t.at)-t.at;
-    if(shift>0){t.at+=shift;for(const l of t.lines)l.at+=shift;}
+    moveLater(t,slot(key(t),t.at));
   }
   for(const m of s.inbox){
     if(m.day!==s.day||m.read||m.incident||m.channel!=='mail'||!m.id.startsWith('story:'))continue;
     slot('msg:'+m.id,start+m.minute);
   }
+}
+
+function moveLater(t:ChatThread,at:number){
+  const shift=at-t.at;
+  if(shift<=0)return;
+  t.at=at;
+  for(const l of t.lines)l.at+=shift;
 }
