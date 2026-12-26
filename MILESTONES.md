@@ -458,6 +458,8 @@
 
 ## M1 · 첫 출근 → 첫 자유 편성
 
+> 2026-12-25 · Codex · [첫 4주 A · 주간 편성·아침 방문과 저장](09-handoff/seen-moments-v2/A-schedule.md) 구현 인계 초안. 게임 변경과 실기 검수 없이 제작 집계 및 플레이 판정 유지. 다음 검수는 아침 확정과 과거 저장.
+
 **새 플레이어가 첫 주에 무엇을 할지 스스로 결정할 수 있는가?**  
 [기획](PROJECT.md#area-1) · [UX](PROJECT.md#area-6) · [BX](PROJECT.md#area-7) · [아트](PROJECT.md#area-8) · [사운드](PROJECT.md#area-9) · [엔진](PROJECT.md#area-10)
 
