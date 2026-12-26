@@ -41,14 +41,6 @@
     "T01"
    ]
   },
-  "art/story/w104.webp": {
-   "who": [
-    "T01",
-    "T02",
-    "T03",
-    "T20"
-   ]
-  },
   "art/story/w108.webp": {
    "who": [
     "T20"
@@ -305,7 +297,6 @@
   "art/story/w1-10.webp": "sq-practice",
   "art/story/w1-11.webp": "four-practice",
   "art/story/w1-16.webp": "sq-practice",
-  "art/story/w104.webp": "four-stage",
   "art/story/w108.webp": "wide-20",
   "art/story/w13.webp": "four-backstage",
   "art/story/weekly-great.webp": "sq-practice",

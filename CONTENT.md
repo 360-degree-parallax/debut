@@ -1,5 +1,6 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-26 · Claude · `picks-35` ([DEC-385](06-decisions/decision-log.md)) · 연습 그림 74 → 96장, 직접 본 장면 7 → 11장, 연습 그림 5장 · 이야기 원화 2장 · PULSE 사진 2장 교체. 새 원고 없음(사진 설명 1줄과 팬 댓글 1줄만 새 그림에 맞춤).
 2026-12-26 · Claude · `picks-25` ([DEC-375](06-decisions/decision-log.md)) · 연습 그림 64 → 74장, 이야기 원화 파일 88 → 92, PULSE 사진 5장 · 일정 카드 3장 · 관계 그림 1장 · 이야기 원화 2장 교체. 새 원고 없음(사진 설명 3줄만 새 그림에 맞춤).
 2026-12-26 · Claude · `practice-live` ([DEC-374](06-decisions/decision-log.md)) · 연습 그림 64장(`art/practice`), 1화 이야기 원화 4장(파일 84 → 88), 직접 본 장면 7장(`art/story/seen`) 추가, 데뷔 연기 1장 교체. 새 원고 없음(기록 문장은 기존 연습 기록 24줄을 씀).
 2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 신규 팬 글 17편·BUZZ 10편·LINK 1편을 색인에 추가. 편성 DB 1,285건. 공개 연습 문구는 기존 업무 반응 교정. 조건별 후보 수로 실플레이 노출 횟수와 구별. 팬 글과 BUZZ 27편, 보관 LINK와 공개 연습 후기를 재교정했다.

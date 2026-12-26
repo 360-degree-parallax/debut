@@ -44,7 +44,7 @@ function finish(s:GameState,seenIds=new Set<string>()){
 describe('그림 고르기',()=>{
   const cue=(c:Partial<Cue>):Cue=>({act:'practice',...c});
   it('받은 그림은 모두 자리표에 있고 이름이 사람 · 묶음 · 단계로 풀린다',()=>{
-    expect(files).toHaveLength(74);
+    expect(files).toHaveLength(96);
     for(const p of files){expect(p).toMatch(/^art\/practice\/T(01|02|03|20)-[a-z]+(\d\d)?-(start|mid|good|bad)\.webp$/);expect(SCENE_FOCUS[p],p).toBeDefined()}
   });
   it('고른 연습의 그림 → 그 종목 → 같은 종목의 다른 연습 차례이고, 다른 사람 그림은 쓰지 않는다',()=>{
