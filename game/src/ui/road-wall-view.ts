@@ -9,7 +9,7 @@ const NARROW = [238, 188, 224];
 export const WIDE_COL = 330;
 
 /** 가로 원화(2:1) */
-const WIDE = /art\/story\/(debut|delay|extend|concept_reveal|eval1_done|first_video|home|rival_debut|header-T\d\d|w\d+|w1-(01|09|10-vn|11)|monthly-(close-pass|great|retry))\.webp$/;
+const WIDE = /art\/(?:stand\/(?:four|wide)-[\w-]+|story\/(?:debut|delay|extend|concept_reveal|eval1_done|first_video|home|rival_debut|header-T\d\d|w\d+|w1-(01|09|10-vn|11)|monthly-(close-pass|great|retry)))\.webp$/;
 export const isWide = (image?: string) => !!image && WIDE.test(image);
 
 /** 원본의 긴 쪽이 작은 그림: 1.3배 넘게 키우지 않는다 */
@@ -24,6 +24,7 @@ export function naturalWidth(image?: string): number {
 
 /** 얼굴(눈 · 입)이 잘리거나 위 글자에 가리지 않는 자리. 적지 않은 그림은 위에서 25% */
 const POS: [RegExp, string][] = [
+  [/\/stand\//, '50% 20%'],
   [/T01-1\.|\/(lf_|mem_|mo_|pr_|prop-|ceo-)/, '50% 60%'],
   [/\/w108\./, '76% 40%'], [/\/w68\./, '62% 50%'], [/\/w88\./, '45% 10%'], [/\/w34\./, '32% 30%'], [/\/w17\./, '52% 30%'],
   [/\/w1-(02|16)\./, '50% 60%'], [/\/w1-(08|36)\./, '50% 70%'], [/\/w1-11\./, '45% 35%'], [/\/w1-09\./, '55% 20%'],

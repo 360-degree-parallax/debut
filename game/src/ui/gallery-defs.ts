@@ -16,6 +16,7 @@ import { takeArt } from './new-art';
 import BDAY from '../../data/birthday.json';
 import { BIRTHDAY_CAST, photoIdOf } from '../core/birthday';
 import { vnBust } from './vn-art';
+import { halfArt } from './scene-art';
 
 export interface GalleryDef {
   id: string; image: string; who: string; title: string; source: string; group: boolean;
@@ -111,7 +112,7 @@ export function galleryItems(st: GameState, f: GalleryFilter = { kind: 'all' }):
     const e = st.gallery?.[d.id];
     if (!e) continue;
     const name = st.members.some((m) => m.id === d.who) ? roomName(st, d.who) : d.who;
-    out.push({ ...d, at: e.at, heart: e.heart, name });
+    out.push({ ...d, image: halfArt(d.image), at: e.at, heart: e.heart, name });
   }
   out.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
   return out.filter((x) => f.kind === 'all' || (f.kind === 'who' ? x.who === f.who : f.kind === 'group' ? x.group : x.heart));
