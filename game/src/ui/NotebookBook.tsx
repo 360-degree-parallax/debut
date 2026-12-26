@@ -131,8 +131,8 @@ export function ScriptTab({ s, scene }: { s: GameState; scene?: SceneBook }) {
   const week1 = !scene && s.day < 7;
   const meet = !scene ? meetScene(s) : undefined; // 「네 명을 처음 만난 날」은 뒷 주에도 그 제목 그대로
   const dayOf = (id: string) => listed.find((x) => x.id === id)?.day ?? 0;
-  // 1주차 목록: 같은 날의 같은 제목은 한 줄(차례로 이어 읽음). 다른 날에 또 나오는 제목은 아래에 요일을 붙임
-  const rowsOf = (week: number, ids: string[]) => noteRows(ids, dayOf, (id) => (id === meet ? NOTE.meet : sceneName(id)), dayLabel, week === 1 && !scene);
+  // 같은 제목은 한 줄(차례로 이어 읽음). 1주차만 날마다 나누고 다른 날에 또 나오면 요일을 붙임
+  const rowsOf = (week: number, ids: string[]) => noteRows(ids, week === 1 ? dayOf : () => 0, (id) => (id === meet ? NOTE.meet : sceneName(id)), dayLabel, !scene);
   return (
     <div class={'nb-script' + (last ? ' nb-two' : '')}>
       {last && <div class={'nb-col nb-recent' + (week1 ? ' first' : '')}>

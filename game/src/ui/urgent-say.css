@@ -7,6 +7,8 @@
 /* 아침 · 밤 HOME: 앞에 선 사람 옆의 말풍선 + 답하기(한 줄) */
 .wrap.app .sun .sun-ask{position:absolute;z-index:12;left:32%;bottom:62%;display:flex;align-items:flex-end;gap:8px;max-width:52%}
 .wrap.app .sun .sun-ask .sun-bubble.ask{position:static;min-width:0;max-width:260px;border:2px solid #8f7bb8;border-radius:4px;background:#160e2ef2;box-shadow:none}
+/* 낮은 가로(720): 두 줄 말풍선이 오전 시각(08:00)에 닿지 않게 위로만 */
+@media (orientation:landscape) and (min-height:341px) and (max-height:420px){.wrap.app .sun .sun-ask{bottom:66%}}
 .wrap.app .sun .sun-bubble.ask>span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:clip;word-break:keep-all}
 .wrap.app .sun .sun-ask button.sun-answer[data-chip=talk]{flex:none;min-width:76px;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main),linear-gradient(#160e2ecc,#160e2ecc);color:#fff;font:var(--px-w-strong) max(15px,calc(18 * var(--u)))/1 var(--px-ui-font);letter-spacing:var(--px-track)}
 .wrap.app .sun .sun-answer:focus-visible{outline:2px solid var(--px-pick-edge);outline-offset:2px}
