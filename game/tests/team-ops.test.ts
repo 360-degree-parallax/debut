@@ -82,3 +82,13 @@ it('저녁과 독립 일정',()=>{
  lifeNight(s,R);expect(b.journal.join()).toContain('카페')
  const prior=b.journal.length;lifeNight(s,R);expect(b.journal.length).toBe(prior)
 })
+
+it('개인 목표와 다음 선택',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ for(const member of s.members)for(const path of [1,2]){
+ const x=structuredClone(s);x.rel.mgr[member.id]!.rapport=80;x.members.forEach(z=>z.state.stamina=90)
+ chooseLife(x,member.id,'hear',R);x.day+=3;chooseLife(x,member.id,'path'+path,R);x.day+=7
+ expect(chooseLife(x,member.id,'finish',R)).toBe(true)
+ expect(x.teamOps?.text['outcome'+member.id]).toContain(path===1?'개인':'팀')
+ }
+})
