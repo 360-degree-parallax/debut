@@ -4,6 +4,7 @@
 2026-12-26 · Claude · 수첩 → LINK 「나에게」([DEC-381](06-decisions/decision-log.md)). 저장 형식 · 규칙 · 수치는 그대로라 판정 유지. 다음 검수는 가로 실기기에서 들은 말 → 원래 대화 → 뒤로, 전체 메뉴 저장과 파일로 옮기기. 합계는 그대로.
 2026-12-26 · Claude · LINK 사진첩 · PULSE 계정 · 콘셉트 회의 재킷([DEC-370](06-decisions/decision-log.md) · [DEC-377](06-decisions/decision-log.md) · [DEC-380](06-decisions/decision-log.md) · [DEC-384](06-decisions/decision-log.md)). 회의에서 고르는 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 PULSE 멤버 계정 → LINK 사진첩, 콘셉트 고치기 → 결과. 합계는 그대로.
 2026-12-26 · Claude · 오늘 일 바꾸기 · HOME 밤 · 오류 9건([DEC-379](06-decisions/decision-log.md) · [DEC-378](06-decisions/decision-log.md)). 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 아침 바꾸기 → 하루 → 밤 → 다음 날. 합계는 그대로.
+2026-12-26 · Codex · codex/call-voices-20 · 1~8주 첫 팀 전화 20편 · 답할 LINK 종료 즉시 수신. 엔진 30판 및 분기 검사. 다음 검수는 실기기 수신과 통화 기록. 본편 구간 판정과 합계 유지.
 2026-12-26 · Codex · codex/link-01-03-08 · 1~8주 대화·일정 연결. 진행 중 새 회신 요청은 게임 시간 60분 이상 간격. 편성과 밤에는 앞선 답이 끝나면 다음 건으로. 본편 진척 수는 그대로.
 2026-12-26 · Claude · 회사 통장 · 회사 성장 · 일정과 보고([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 표시와 이동만 바뀌고 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 통장의 목표 그림 → 회사 성장 → 뒤로. 합계는 그대로.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)). 합계는 그대로.

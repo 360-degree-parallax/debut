@@ -102,7 +102,11 @@ try {
       const x = structuredClone(s); const e = answerEve(x, R, F, to); if (e) throw new Error(e);
       out['next-' + to] = serialize(next(x));
       if (to === 'joint') { next(night(x)); next(night(x)); night(x); out.friday = serialize(x);
-        startBye(x, R); x.fridayBye.at = byeScenes(x.fridayBye).findIndex((v) => v.kind === 'lights'); out.lights = serialize(x); act.endDay(x); out.road = serialize(x); }
+        startBye(x, R); x.fridayBye.at = byeScenes(x.fridayBye).findIndex((v) => v.kind === 'lights'); out.lights = serialize(x); act.endDay(x);
+        // 주말 자동 장면과 월말 평가를 분리하고 실제 마감 기록을 다음 월요일 TEAM에서 확인한다.
+        const road = monday(28);
+        road.goalLog = x.goalLog;
+        out.road = serialize(road); }
     }
     return out;
   });
