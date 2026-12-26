@@ -42,4 +42,13 @@
 .plive-row.end.bad p b{color:#ffb3b3}
 .plive-row .gain{flex:none;font-variant-numeric:tabular-nums;color:#e6dcf7}
 .plive-row .gain b{margin-left:4px;color:#fff}
+.plive-row.tell{color:#d5c9ea}
+.plive-row.me{justify-content:flex-end;padding-left:calc(40 * var(--u))}
+.plive-row.me p{flex:0 1 auto;padding:calc(7 * var(--u)) calc(12 * var(--u));border-radius:12px 4px 12px 12px;background:#6f3fe0}
+.plive.seen-on .plive-side{display:flex;flex-direction:column}
+.plive.seen-on .plive-feed{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1;min-height:0;margin:calc(max(96px,112 * var(--u))) calc(20 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u))}
+.plive-picks{flex:none;display:flex;flex-direction:column;gap:calc(8 * var(--u));padding:0 calc(20 * var(--u)) max(3%,var(--game-bottom,0px)) calc(6 * var(--u))}
+.plive .plive-picks button{min-height:max(48px,calc(50 * var(--u)));margin:0;padding:6px 12px;border:0;border-radius:0;background:var(--px-btn-main);box-shadow:none;color:#fff;font:inherit;font-size:max(15px,calc(16 * var(--u)));line-height:1.35;text-align:left;cursor:pointer;word-break:keep-all}
+.plive .plive-picks button:active{background:var(--px-btn-press)}
+.plive .plive-picks button:focus-visible{outline:2px solid #bafffc}
 @media (prefers-reduced-motion:reduce){.plive-now,.plive-row{animation:none}}

@@ -130,6 +130,15 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
   return joinDay(out);
 }
 
+/** 「직접 본 장면」이 열리는 칸(DEC-372): 그 사람을 곁에서 본 마지막 칸이 끝날 때. 라이브에 안 나온 사람이면 -1(지금처럼 밤에) */
+export const sceneSpot = (parts: readonly LivePart[], n: { member: string; with: string }): number => {
+  const last = (ok: (p: LivePart) => boolean) => parts.reduce((x, p, i) => (ok(p) ? i : x), -1);
+  const both = last((p) => p.people.includes(n.member) && p.people.includes(n.with));
+  return both >= 0 ? both : last((p) => p.people.includes(n.member));
+};
+/** 글 한 줄이 머무는 시간(ms) */
+export const lineMs = (text: string): number => Math.max(1800, text.length * 70);
+
 /** 그림 한 장이 머무는 시간(ms). 한 칸은 짧아도 minPart만큼 */
 export const PACE = { shot: 1900, result: 2300, minPart: 5200 };
 export interface Beat { part: number; shot: Shot; at: number; ms: number; done: boolean }

@@ -19,7 +19,7 @@ const SIZES = [720, 667, 844, 932, 1024, 1363];
 // [이름, 어림 초]. 어림 초(2026-12-26 GitHub에서 잰 값)는 묶음을 고르게 나누고 긴 것부터 시작하는 데만 씀
 const UI = [['purchase-flow', 60], ['urgent-link', 125], ['rel-fx', 60], ['link-auto', 80], ['week1-night', 70], ['road-wall', 55], ['friday-bye', 100], ['empty-preview', 35],
   ['home-day', 100], ['scene-resume', 60], ['vn-answer', 80], ['offseason-studio', 50], ['feedback-routes', 130], ['readable', 30], ['night-bubble', 145], ['offer-fit-ui', 75],
-  ['shoot-partner-ui', 95], ['member-practice-ui', 40], ['pair-practice-ui', 160], ['week-theme-ui', 250], ['morning-card-ui', 200], ['play-errors-ui', 215]];
+  ['shoot-partner-ui', 95], ['member-practice-ui', 40], ['pair-practice-ui', 160], ['week-theme-ui', 250], ['morning-card-ui', 200], ['play-errors-ui', 215], ['seen-live-ui', 120]];
 const unit = [
   { name: 'types', sec: 15, cmd: [node, 'node_modules/typescript/bin/tsc', '--noEmit'] },
   { name: 'tests', sec: 90, cores: 2, first: true, cmd: [node, 'node_modules/vitest/vitest.mjs', 'run'] },
