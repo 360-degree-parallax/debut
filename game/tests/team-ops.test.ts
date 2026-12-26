@@ -75,3 +75,10 @@ it('위기 회복',()=>{
  s.company.balance=0;expect(chooseLife(s,m.id,'work',R)).toBe(true)
  expect(s.company.balance).toBe(80000);s.day++;expect(chooseLife(s,m.id,'work',R)).toBe(false)
 })
+
+it('저녁과 독립 일정',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ s.day=33;for(const x of s.members)x.state.stamina=90
+ lifeNight(s,R);expect(b.journal.join()).toContain('카페')
+ const prior=b.journal.length;lifeNight(s,R);expect(b.journal.length).toBe(prior)
+})

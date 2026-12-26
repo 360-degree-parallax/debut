@@ -1,3 +1,4 @@
+import {feature as outing} from './outing'
 import {feature as rescue} from './rescue'
 import {feature as promise} from './promise'
 import {feature as center} from './center'
@@ -13,6 +14,7 @@ export const features:Feature[]=[
  center,
  promise,
  rescue,
+ outing,
  // features
 ]
 export function lifeNight(s:State,R:Rules){
