@@ -1,4 +1,5 @@
 import {intimacy} from './manager-desk'
+import { dailyChoices, dailyKey, dailyText, dailyReplies, beginDaily, finishDaily } from './link-daily';
 import {queued,syncContacts} from './contact-queue';
 import {advance,branches,freeLink,memoryTick} from './link-memory';
 import { isUrgentLink, replyUrgent, syncUrgentLink, urgentHeld, urgentOptions } from './urgent-link';
@@ -674,6 +675,7 @@ export function availableReplies(st:GameState,t:ChatThread):{id:string;label:str
   }
   if (isUrgentLink(t)) return urgentOptions(st, t);
   if(t.tpl.startsWith('scene:')&&Math.floor(t.at/1440)!==st.day)return [];
+  if (t.vars.daily) return dailyReplies(t);
   if (isLifeThread(t)) return lifeOptions(st,t);
   if (t.kind === 'group') {
     const g = CHAT.group.find((x) => x.id === t.tpl);
@@ -801,6 +803,12 @@ function applyReply(st: GameState, threadId: string, optId: string, R: Rules): b
   const o = opts.find((x) => x.id === optId);
   if (!o) return false;
   if(t.vars.page&&!(isUrgentLink(t)&&['yes','no'].includes(optId)))return advance(st,t,optId);
+  if (t.vars.daily) {
+    if (!finishDaily(t,optId,Math.max(absNow(st),roomTail(st,t.room)))) return false;
+    if (t.kind==='first') applyChatEffects(st, 'chat:daily:'+t.id, t.members,
+      optId==='daily-0' ? {'m.rapport':1} : {'m.chemi':1},R);
+    return true;
+  }
   if (isLifeThread(t)) return replyLife(st,t,o);
   if (isUrgentLink(t)) return replyUrgent(st, t, optId, R); // 급한 일 톡(DEC-227, urgent-link.ts)
   t.read = true;
@@ -953,7 +961,7 @@ export function settleOverdue(st: GameState, R: Rules, force = false): number {
   const I = C(R).ignore;
   let n = 0;
   for (const t of ch.threads) {
-    if (t.vars.page || isLifeThread(t) || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:') || isUrgentLink(t)) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
+    if (t.vars.daily || t.vars.page || isLifeThread(t) || t.status !== 'wait' || t.kind === 'call' || !arrived(st, t) || t.tpl.startsWith('tut:') || t.tpl.startsWith('sj:') || t.tpl.startsWith('lk:') || t.tpl.startsWith('ma:') || t.tpl.startsWith('rt:') || isUrgentLink(t)) continue; // 튜토리얼 연락은 읽씹 · 서운함 없이 그대로 둠(DAY 4 이후에도 안 읽음 표시만)
     const who = t.kind === 'member' || t.kind === 'arc' ? t.members[0] : undefined;
     const m = who ? member(st, who) : undefined;
     const late = absNow(st) - t.at;
@@ -1042,6 +1050,8 @@ function lastMemberText(st: GameState, to: string, before = absNow(st)): string 
 
 /** 먼저 보내기로 실제로 나가는 매니저의 말. 보내기(sendFirst)와 「말 걸 이유」 화면(DEC-244)의 점선 말풍선이 같이 씀. 상태는 바꾸지 않음. */
 export function firstText(st: GameState, to: string, kind: string, source = contact(st, to, kind)): string {
+  const daily = dailyText(kind);
+  if (daily) return daily.open;
   const m = member(st, to);
   const k = CHAT.first.kinds.find((x) => x.id === kind);
   if (!m || !k || !source) return '';
@@ -1062,8 +1072,12 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   const ch = ensureChat(st);
   if (ch.day !== st.day) withRng(st, (rng) => newDay(st, ch, rng, R));
   const m = member(st, to);
-  const k = CHAT.first.kinds.find((x) => x.id === kind);
-  const source=contact(st,to,kind);
+  const daily = dailyKey(kind);
+  const k = CHAT.first.kinds.find((x) => x.id === (daily ? "hi" : kind));
+  if (daily && (!dailyChoices(st,to).some(x=>x.id===kind)
+    || ch.threads.some(t=>t.room===to && t.status==='wait' && t.kind!=='call' && arrived(st,t))
+    || st.incidents.some(i=>i.status==='open' && st.inbox.some(x=>x.incident===i.uid && x.channel==='dm' && x.from===to)))) return null;
+  const source=daily ? kind : contact(st,to,kind);
   if (!source || !m || !k || ch.firstLeft <= 0 || (campaign(st)&&ch.closed[to]!==undefined)) return null;
   if (kind === 'call' && (ch.callDay === st.day || !callOpen(st, R) || ch.call?.status === 'ring' || ch.call?.status === 'live')) return null;
   if (kind !== 'call' && sentFirstToday(st, to, kind)) return null; // 같은 방 같은 날 같은 첫 마디는 한 번만
@@ -1084,6 +1098,11 @@ export function sendFirst(st: GameState, to: string, kind: string, R: Rules): Ch
   if (kind !== 'call') t.lines.push({ at, from: 'manager', text: firstText(st, to, kind, source) });
   if (ch.closed[to] !== undefined) {
     t.lines.push({ at: at + 1, from: 'system', text: CHAT.notes.unread!, kind: 'note' });
+    ch.threads.push(t);
+    return t;
+  }
+  if (daily) {
+    beginDaily(st,t,daily);
     ch.threads.push(t);
     return t;
   }

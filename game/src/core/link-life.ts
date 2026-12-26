@@ -1,3 +1,4 @@
+import { dailyPing } from './link-daily';
 import {syncDebut,debutRooms} from './contact-debut';
 import {monthRooms,publicFollow} from './contact-month';
 import {contacts as contactBook} from './contact-book';
@@ -261,6 +262,10 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   }
   if (p.pushDay===s.day || limit) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
+  if (ch.call?.status!=='later' && dailyPing(s,Math.max(absNow(s),roomTail(s,'T01')))) {
+    recordPush(p,s.day);
+    return;
+  }
   if (second||(s.firstWeek08?.free&&s.day>=56&&s.day<84)) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);

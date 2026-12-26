@@ -1,3 +1,4 @@
+import { debutTitle, trackLabel } from '../core/track-names';
 // 컬렉션 「넷의 색이 섞인 판」(DEC-229, 시안 WC1x~WC4x · 테두리 WB). 가로 전체 화면. 좌표는 시안 993×459, 1시안px = --k.
 // 모양은 DEC-298 「손에 든 앨범」(그림 DEBUT-rc-pt-2). 재킷 · 사진은 새 멤버 그림 + 멤버 색 · 장소 배경(data art 표).
 // 읽기: albumShelf · 트로피 · 의상 · 공연. 쓰는 것은 「본 판 · 오른 테두리」와, 예매 중인 공연의 의상(「다음 무대에도 입기」)뿐.
@@ -124,7 +125,7 @@ export function AlbumDetail({ s, a, go }: { s: GameState; a: AlbumEntry; /** 근
         {l.albums.map((e) => <button type="button" class="rk-chip" key={albumKey(e)} data-look-album={albumKey(e)} aria-current={albumKey(e) === albumKey(a)} onClick={() => go!(albumKey(e))}>{e.name} · DAY {e.day + 1}</button>)}
       </div>)}
     </div>}
-    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{t.kind === 'title' ? T.title_track : fill(T.b_track, { n: i })}</b><TrackSpots s={s} a={a} id={t.id} /><Shares s={s} track={t} /></div>)
+    {a.tracks?.length ? a.tracks.map((t, i) => <div class="rk-track" key={t.id}><b>{trackLabel(a,t.id,i,debutTitle(s,a.day))}</b><TrackSpots s={s} a={a} id={t.id} /><Shares s={s} track={t} /></div>)
       : <p>{a.members?.map((id) => who(s, id)).join(' · ')}</p>}
   </div>;
 }

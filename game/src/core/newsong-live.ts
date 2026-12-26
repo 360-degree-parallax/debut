@@ -1,3 +1,4 @@
+import { trackTitle } from './track-names';
 // 신곡이 공개되는 날(DEC-351): 쇼케이스 결과 바로 앞의 「공개 전 라이브」. 화면 · 브라우저 API를 쓰지 않는다.
 // 보여 주기만 함 — 팬 · 돈 · 호감도 · 시간은 하나도 안 바뀜. 고른 것만 activity.newsong에 적음(옛 저장 · 자동 진행은 없어도 그대로).
 // 카드 · 팬 이름 · 답하는 멤버는 저장에서 늘 같게 뽑음(게임 난수 순서를 쓰지 않음).
@@ -100,10 +101,10 @@ export function liveCount(s: GameState, stage: number, R: Rules = RULES): { view
   return { viewers, hearts: Math.round(viewers * K.heartRate[i]! / 10) * 10 };
 }
 
-/** 그 앨범의 실제 곡 이름: 데뷔는 고른 데뷔곡, 그 밖에는 앨범 이름. */
+/** 그 앨범의 실제 곡 이름: 데뷔는 고른 데뷔곡, 컴백은 타이틀곡 우선. */
 export function liveSong(s: GameState): string {
   const a = s.activity!;
   const debut = !a.records.length ? songDef(s.song?.picked)?.title : undefined;
-  const album = s.albumShelf?.find((x) => x.day === a.comeback && x.kind !== 'member')?.name;
-  return debut ?? album ?? (a.comeback === null ? undefined : planFor(s, a.comeback)?.album?.name) ?? (a.records.length ? '새 노래' : '데뷔곡');
+  const album = s.albumShelf?.find((x) => x.day === a.comeback && x.kind !== 'member') ?? (a.comeback === null ? undefined : planFor(s,a.comeback)?.album);
+  return debut ?? trackTitle(album,'t1') ?? album?.name ?? (a.records.length ? '새 노래' : '데뷔곡');
 }
