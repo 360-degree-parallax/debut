@@ -13,7 +13,7 @@ import {feature as center} from './center'
 import {feature as partners} from './partners'
 import {feature as aptitude} from './aptitude'
 import {feature as delegate} from './delegate'
-import {book,type State,type Feature,type Book,selected} from './shared'
+import {book,share,type State,type Feature,type Book,selected} from './shared'
 import type {Rules} from '../config'
 export const features:Feature[]=[
  delegate,
@@ -55,7 +55,7 @@ export function chooseLife(s:State,id:string,key:string,R:Rules){
   b.personal=s.day
   const rel=s.rel.mgr[id]
   if(rel&&(key!=='path2'||b.numbers['story'+id]===2)&&(key!=='visit'||b.text['visitDays'+id]?.split(',').at(-1)===String(s.day))&&['visit','keep','hear','path1','path2','finish','absTalk'].includes(key)){
-   if(rel.sharedLast!==s.day){rel.sharedDays=(rel.sharedDays??0)+1;rel.sharedLast=s.day}
+   share(s,id)
    if(key==='keep')rel.promisesKept=(rel.promisesKept??0)+1
    if(key==='finish')rel.personalGoal=true
   }

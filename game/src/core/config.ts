@@ -78,6 +78,8 @@ export interface Rules {
   /** 월말 노트북(con-05-opening §4 · manager-company §15, 가안). */
   notebook: NotebookRules;
   linkCare: LinkCareRules;
+  /** 멤버가 먼저 제안하는 만남(P1-01, 가안) */
+  worldInvite: import('./life/invite').WorldInviteRules;
   opening: OpeningRules;
   /** 하루 업무 카드(DEC-078, con-05-task-cards 가안). */
   hand: HandRules;
@@ -428,6 +430,7 @@ export const RULES: Rules = {
   notebook: Object.fromEntries(Object.entries(r.notebook).map(([k, x]) => [k, v(x)])) as unknown as NotebookRules,
   hand: Object.fromEntries(Object.entries(r.hand).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as HandRules,
   linkCare: Object.fromEntries(Object.entries(r.linkCare).map(([k, x]) => [k, v(x)])) as unknown as LinkCareRules,
+  worldInvite: Object.fromEntries(Object.entries(r.worldInvite).map(([k, x]) => [k, v(x)])) as unknown as Rules['worldInvite'],
   opening: Object.fromEntries(Object.entries(r.opening).map(([k, x]) => [k, v(x)])) as unknown as OpeningRules,
   feed: Object.fromEntries(Object.entries(r.feed).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as FeedRules,
   company: Object.fromEntries(Object.entries(r.company).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, v(x)])) as unknown as CompanyRules,

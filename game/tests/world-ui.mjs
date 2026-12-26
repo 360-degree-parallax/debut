@@ -1,0 +1,106 @@
+// P1(멤버가 먼저 움직이는 생활): 밤에 온 만남 제안을 LINK에서 받고, 운영 창에서 상태를 본다. 가로 여섯 크기에서 글과 단추가 잘리거나 겹치지 않는지.
+// 실행(game/에서): node tests/world-ui.mjs · LAYOUT_SHOTS=폴더면 캡처도 남김
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import { createServer } from 'vite';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
+const server = await createServer({ server: { host: '127.0.0.1', port: 5261 } });
+await server.listen();
+const base = server.resolvedUrls.local[0];
+const dir = process.env.LAYOUT_SHOTS && join(process.env.LAYOUT_SHOTS, 'world');
+if (dir) mkdirSync(dir, { recursive: true });
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  const make = await browser.newPage();
+  await make.goto(base + '?dev&layoutProbe&freeze&seed=3', { timeout: 90000 });
+  await make.locator('.start-photo').waitFor({ timeout: 90000 });
+  const save = await make.evaluate(async () => {
+    const { act, newStoryGame, R } = await import('/src/game.ts');
+    const { serialize } = await import('/src/core/save.ts');
+    const { ensureChat } = await import('/src/core/chat.ts');
+    const { tutPick } = await import('/src/core/tutscene.ts');
+    const { sendInvite } = await import('/src/core/life/invite.ts');
+    const s = newStoryGame(3);
+    act.nameCompany(s, '일신기획'); act.prologue(s, '매니저', 'f', 'nerve'); act.t4.done(s, true); act.t4.nameGroup(s, 'OVERTIME'); act.t4.done(s, false);
+    s.day = 37; s.hand = null; s.minute = 1140; s.phase = 'night'; s.mode = 'active'; s.queue = []; s.running = null; s.incidents = []; s.inbox = [];
+    s.calendar = { comebacks: [], day0Weekday: 0 };
+    s.firstWeek08 = { personal: [], free: true };
+    for (let i = 0; i < 60; i++) { const t = tutPick(s, R, 'night'); if (!t) break; if (t.choice && !t.choice.picked) act.tut.choose(s, t.id, t.choice.options[0].id); if (!act.tut.done(s, t.id)) break; }
+    if (s.chat?.call) act.chat.decline(s);
+    for (const m of s.members) { s.rel.mgr[m.id].rapport = 45; m.state.stamina = 70; }
+    s.rel.mgr.T03.sharedLast = 10; for (const id of ['T01', 'T02', 'T20']) s.rel.mgr[id].sharedLast = 36;
+    const ch = ensureChat(s); ch.threads = []; delete ch.delivery;
+    if (!sendInvite(s, R)) throw new Error('만남 제안이 안 열림');
+    return serialize(s);
+  });
+  await make.close();
+  const SIZES = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
+  const fits = (g, root) => g.evaluate((sel) => {
+    const out = [], r = document.querySelector(sel), box = (e) => e.getBoundingClientRect(), R = box(r);
+    // 스크롤로 가려진 단추(지난 말풍선의 반응 단추)는 뺀다: 한가운데를 눌러 닿는 것만
+    const b = [...r.querySelectorAll('button')].filter((e) => { const x = box(e), at = document.elementFromPoint((x.left + x.right) / 2, (x.top + x.bottom) / 2); return !!at && e.contains(at); });
+    if (R.left < -1 || R.right > innerWidth + 1 || R.top < -1 || R.bottom > innerHeight + 1) out.push('화면 밖');
+    for (const e of b) if (e.scrollWidth > e.clientWidth + 1) out.push('잘린 단추 ' + e.textContent);
+    for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) {
+      if (b[i].contains(b[j]) || b[j].contains(b[i])) continue;
+      const x = box(b[i]), y = box(b[j]);
+      if (x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1 && y.top < x.bottom - 1) out.push('겹친 단추 ' + b[i].textContent + ' · ' + b[j].textContent);
+    }
+    return out;
+  }, root);
+  const open = async (width, height) => {
+    const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', ...(height <= 430 ? { hasTouch: true, isMobile: true } : {}) });
+    await ctx.addInitScript((x) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('debut-save', x); } }, save);
+    const p = await ctx.newPage(), errors = [];
+    p.setDefaultTimeout(20000);
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.goto(base + '?freeze', { timeout: 90000 });
+    await p.waitForFunction(() => document.querySelector('iframe[title=DEBUT]') || document.querySelector('.mtabs, .vn'), null, { timeout: 60000 });
+    const g = await p.locator('iframe[title=DEBUT]').count() ? p.frames().find((f) => f.url().includes('gameViewport')) : p.mainFrame();
+    await g.locator('.mtabs').waitFor();
+    return { ctx, p, g, errors };
+  };
+  const check = async ([width, height]) => {
+    const at = `${width}x${height}`;
+    const { ctx, p, g, errors } = await open(width, height);
+    const state = () => g.evaluate(() => { const x = JSON.parse(localStorage.getItem('debut-save')); return x.state ?? x; });
+    const shot = async (name) => { if (dir) { await g.evaluate(() => document.fonts.ready.then(() => true)); await p.screenshot({ path: join(dir, `${at}-${name}.png`), animations: 'disabled' }); } };
+    await shot('0-밤');
+    // LINK에서 제안을 열고 수락
+    await g.locator('.mtabs button', { hasText: 'LINK' }).click();
+    await g.locator('.chat [data-room=T03]:visible').first().click();
+    await g.getByText('기다리는 걸로 할까요?').or(g.getByText('제가 혼자 왔어요')).first().waitFor();
+    await shot('1-제안');
+    assert.deepEqual(await fits(g, '.chat'), [], at + ' 제안');
+    await g.getByRole('button', { name: /남는 건 내 거야|기다려/ }).first().click();
+    await g.getByText(/남도하는 음료|창가에 앉은/).first().waitFor();
+    await shot('2-만남');
+    assert.deepEqual(await fits(g, '.chat'), [], at + ' 만남');
+    const s = await state();
+    assert.equal(s.teamOps.personal, 37, at + ' 저녁 한 번');
+    assert.equal(s.teamOps.invite, undefined, at);
+    assert.deepEqual(errors, [], at);
+    await ctx.close();
+    console.log(at, 'LINK 제안 · 수락 통과');
+  };
+  // 답하지 않아도 다음 날로 넘어가고, 제안은 조용히 끝난다
+  const skip = async () => {
+    const { ctx, g, errors } = await open(844, 390);
+    await g.getByRole('button', { name: /목요일로/ }).click();
+    await g.waitForFunction(() => { const x = JSON.parse(localStorage.getItem('debut-save')), s = x.state ?? x; return s.day === 38 && !s.teamOps?.invite; });
+    assert.deepEqual(errors, []);
+    await ctx.close();
+    console.log('답하지 않고 다음 날 통과');
+  };
+  await skip();
+  for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(check));
+} finally {
+  await browser?.close();
+  await server.close();
+}

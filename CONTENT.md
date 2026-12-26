@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-27 · Claude · codex/world-01 · game/data/world-invite.json 신설. 4명 × 4상황 = 만남 제안 16편, 다음 날 다시 묻기 16편, 미루기 · 거절 답 8편. 상태는 초안이라 확정 원고 수와 편성 수에 합산하지 않음. 새 그림 없음.
+
 2026-12-26 · Codex · codex/link-daily-team · game/data/link-daily.json 재집계 57 + 30 = 87편, 답장 174갈래. 신규 일정 9·상시 12·연결 6·상태 3편. 기존 link-events.json 28편 97비트와 따로 센다. game/data JSON 189개, 새 이미지 없음.
 
 2026-12-26 · Claude · [DEC-407](06-decisions/decision-log.md) · 넷이 함께하는 날의 일 이름 34개와 연습실 라이브에 나오는 매니저의 기록 22묶음(44줄)을 새로 씀. 가안. 그림은 있던 연습 그림을 빌려 씀

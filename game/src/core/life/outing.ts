@@ -1,4 +1,5 @@
 import {type Feature, type State, type Book, change, note, val, week, once, selected, type Action} from './shared'
+import {inviteLine,inviteNight} from './invite'
 const places=['편의점','연습실','카페','옥상']
 export function location(s:State,id:string){
  const m=selected(s,id)
@@ -8,6 +9,7 @@ export function visitRate(days:number[],day:number){
  return [1,.8,.5,.2][days.filter(d=>d>day-7&&d<=day).length]??0
 }
 export const feature:Feature={title:'자유 시간',night(s,b,R){
+ inviteNight(s,b)
  if(s.day%7!==5)return
  const free=s.members.filter(m=>m.state.stamina>=35&&b.numbers['due'+m.id]!==s.day)
  if(free.length<2)return
@@ -21,7 +23,7 @@ export const feature:Feature={title:'자유 시간',night(s,b,R){
  const rate=visitRate(days,s.day)
  const rest=place==='숙소',practice=place==='연습실'
  const effect=rest?'경계 완화':practice?'신뢰 쌓기':'호감 쌓기'
- return {detail:m.name+' · '+place+' · '+effect+' · 최근 7일 유효 방문 '+days.length+'회 · 효과 '+Math.round(rate*100)+'%. 약속과 개인 목표에는 적용되지 않아요.',actions:[
+ return {detail:inviteLine(s,m.id)+m.name+' · '+place+' · '+effect+' · 최근 7일 유효 방문 '+days.length+'회 · 효과 '+Math.round(rate*100)+'%. 약속과 개인 목표에는 적용되지 않아요.',actions:[
  {id:'alone',personal:true,label:'혼자 쉬기',run(){note(s,b,'오늘은 업무 연락을 내려놓고 쉬었다.');b.numbers.tired=Math.max(0,val(b,'tired')-2)}},
  {id:'visit',personal:true,label:place+' 들르기',run(){
  if(!rate){note(s,b,m.name+'와 잠깐 인사만 나눴다.');return}

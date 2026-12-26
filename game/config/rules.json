@@ -606,6 +606,18 @@
       "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
     }
   },
+  "worldInvite": {
+    "when": {
+      "value": {"fromDay": 7, "rapport": 35, "shared": 3, "perWeek": 2, "gap": 7, "away": 10, "stamina": 35},
+      "status": "가안",
+      "source": "P1-01 인계안. 2주차부터 신뢰 35 이상 또는 함께한 날 3일 이상 · 팀 주 2회 · 같은 멤버 7일 간격"
+    },
+    "effects": {
+      "value": {"숙소": {"chemi": 1, "guard": -2}, "연습실": {"chemi": 1, "rapport": 2}, "편의점": {"chemi": 2, "rapport": 1}, "카페": {"chemi": 2, "rapport": 1}, "옥상": {"chemi": 2, "rapport": 1}},
+      "status": "가안",
+      "source": "P1-01 직접 방문 첫 회보다 1 높은 효과. 방문 감쇠에는 넣지 않음"
+    }
+  },
   "opening": {
     "lights": {
       "value": { "fans": 120 },

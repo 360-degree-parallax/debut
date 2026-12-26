@@ -2,7 +2,7 @@ import type {GameState,Member} from '../model'
 import type {Rules} from '../config'
 import {applyEvent,type Delta} from '../events'
 export type State=GameState
-export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number}
+export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number;/** 답을 기다리는 만남 제안(P1-01). 옛 저장에는 없음 */invite?:import('./invite').Invite}
 export type Action={id:string;label:string;personal?:boolean;run:()=>void}
 export type Feature={title:string;night?:(s:State,b:Book,R:Rules)=>void;view:(s:State,b:Book,m:Member,R:Rules)=>{detail:string;actions:Action[]}}
 export const book=(s:State):Book=>s.teamOps??={numbers:{},text:{},journal:[]}
@@ -10,6 +10,12 @@ export const val=(b:Book,k:string)=>b.numbers[k]??0
 export const week=(s:State)=>Math.floor(s.day/7)
 export const once=(s:State,b:Book,k:string)=>b.numbers[k]!==week(s)
 export const selected=(s:State,id:string)=>s.members.find(m=>m.id===id)
+export const tally=(b:Book,k:string)=>{b.numbers[k]=val(b,k)+1}
+/** 둘이 시간을 보낸 날. 하루에 한 번만 센다. */
+export function share(s:State,id:string){
+ const rel=s.rel.mgr[id]
+ if(rel&&rel.sharedLast!==s.day){rel.sharedDays=(rel.sharedDays??0)+1;rel.sharedLast=s.day}
+}
 export function note(s:State,b:Book,line:string){
  b.journal.unshift('D'+(s.day+1)+' · '+line)
  b.journal.length=Math.min(b.journal.length,60)
