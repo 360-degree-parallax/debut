@@ -514,6 +514,8 @@
 
 ## M5 · 데뷔 후 24개월 → 2주년 공연
 
+> 2026-12-25 · Codex · [T2 네 사람이 팀이 되는 과정 ② · 여섯 짝과 멤버 주도 연습](09-handoff/work-and-team/T2-pairs.md) 기획 인계. 구현 전으로 제작 집계·플레이 판정 유지. 다음 검수는 짝 제안과 위임 취소.
+
 **두 해 동안 내린 결정이 마지막 공연과 결산에 남는가?**  
 [기획](PROJECT.md#area-1) · [경제](PROJECT.md#area-2) · [활동](PROJECT.md#area-3) · [서사](PROJECT.md#area-4) · [아트](PROJECT.md#area-8) · [사운드](PROJECT.md#area-9) · [엔진](PROJECT.md#area-10) · [플랫폼](PROJECT.md#area-11)
 
