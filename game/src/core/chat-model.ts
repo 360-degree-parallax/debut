@@ -143,6 +143,8 @@ export interface ChatState {
   viewed?: Record<string, number>; // 멤버 → 프로필 카드를 연 날(상태가 바뀌면 지움). 「상태 보고 묻기」 조건
   stagePush?: Record<string, number>; // 멤버 → 관계 단계 오름 선톡을 보낸 가장 높은 단계
   life?: {
+    /** 고민 이야기 · 연습 불참 챙기기(DEC-415) */
+    care?: import('./link-care').CareState;
     used: string[];
     pushDay?: number;
     pushWeek?: { week: number; count: number };
