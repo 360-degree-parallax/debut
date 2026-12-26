@@ -118,7 +118,7 @@ try {
       const back=()=>game.locator('.tm .t1-back').tap();
       const fits=async selector=>assert.ok(await game.locator(selector).evaluate(el=>
         el.scrollWidth<=el.clientWidth+1),selector);
-      assert.equal(await game.locator('.tm .to-spot').count(),5);
+      assert.equal(await game.locator('.tm .to-spot').count(),4);
       await fits('.tm .to-scene');
       const bank=async()=>{
         await game.locator('.tr-money').waitFor();
@@ -131,7 +131,7 @@ try {
       await spot('money');
       await bank();
       await spot('growth');
-      await fits('.tm .to-cond');
+      await fits('.tm .tc');
       await spot('money');
       await bank();
       await back();
