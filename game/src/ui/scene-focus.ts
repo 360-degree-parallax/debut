@@ -24,7 +24,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [story('dorm/H13-2')]: .54, [story('week2/field-1')]: .47, [story('exit-stay-T02')]: .50, [story('exit-T01')]: .48, [story('exit-T02')]: .48, [story('exit-T03')]: .47, [story('w88')]: .44,
   [story('debut')]: .42, [story('monthly-retry')]: .55, [story('week2/video-2')]: .47, [story('w03-cover')]: .48, [story('w08-stage')]: .52,
   // 진행 화면 · 1화 · 직접 본 장면(DEC-374)
-  [story('delay')]: .53, [story('seen/T01-again-0')]: .47, [story('seen/T02-0')]: .55, [story('seen/T02-again-1')]: .47, [story('seen/T02-start')]: .52, [story('seen/T03-start')]: .42, [story('seen/T20-0')]: .48, [story('seen/T20-again-1')]: .50, [story('w1-02-junhee-chair')]: .45, [story('w1-03-taegon-mark')]: .42, [story('w1-04-doha-center')]: .30, [story('w1-06a-taegon-question')]: .52,
+  [story('delay')]: .53, [story('seen/T01-again-0')]: .47, [story('seen/T02-0')]: .55, [story('seen/T02-again-1')]: .47, [story('seen/T02-start')]: .52, [story('seen/T03-start')]: .42, [story('seen/T20-0')]: .48, [story('seen/T20-again-1')]: .50, [story('w1-02-junhee-chair')]: .45, [story('w1-03-taegon-mark')]: .45, [story('w1-04-doha-center')]: .48, [story('w1-06a-taegon-question')]: .52,
   [practice('T01-charm05-mid')]: .42, [practice('T01-dance-bad')]: .40, [practice('T01-dance-good')]: .50, [practice('T01-dance-mid')]: .54, [practice('T01-dance-start')]: .37, [practice('T01-dance03-good')]: .47,
   [practice('T01-dance03-mid')]: .62, [practice('T01-dance03-start')]: .47, [practice('T01-dance11-mid')]: .52, [practice('T01-leave-bad')]: .66, [practice('T01-leave-mid')]: .55, [practice('T01-leave-start')]: .42,
   [practice('T01-live-mid')]: .42, [practice('T01-rap-bad')]: .50, [practice('T01-rap-mid')]: .47, [practice('T01-rap05-mid')]: .47, [practice('T01-rap06-mid')]: .47, [practice('T01-vocal-good')]: .50,
@@ -49,6 +49,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 1~8화 고르기(DEC-386)
   [story('w1-06b-seungjae-glance')]: .52, [story('w04-doha-phone')]: .51,
   // 새 배경으로 다시 그린 다섯 장(DEC-387). w1-02-junhee-chair는 위에 있음
+  ['scene/ceo/ceo-03-cafe.webp']: .58, [story('w02-seungjae-monitor')]: .42, [story('ceo-report')]: .55, // DEC-388
   ['scene/ceo/ceo-01-phone.webp']: .42, ['scene/ceo/ceo-04-tape.webp']: .35, [story('w05-ceo-photo')]: .52, [story('w08-seungjae-record')]: .47,
 };
 

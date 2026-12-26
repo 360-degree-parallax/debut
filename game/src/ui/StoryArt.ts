@@ -61,7 +61,9 @@ const cuts=new Map([
     .map(line=>['d1.night|'+line,'w1-06b-seungjae-glance'] as [string,string]),
   ...['여기서요.','남도하가 휴대폰을 내밀었다.']
     .map(line=>['d4.morning|'+line,'w04-doha-phone'] as [string,string]),
-  // 5주 사진에서 빼 달라는 대표 · 8주 휴대폰 녹음을 듣는 승재(DEC-387)
+  // 2주 영상을 돌려 보는 승재(DEC-388) · 5주 사진에서 빼 달라는 대표 · 8주 휴대폰 녹음을 듣는 승재(DEC-387)
+  ...['화면 속 표승재가 웃었다.','거울 속의 나도 따라서 웃었다.']
+    .map(line=>['w02.monitor|'+line,'w02-seungjae-monitor'] as [string,string]),
   ...['있지?','네.','그거 말고 한 장 더 있을 거야. 배 안 긁는 거.']
     .map(line=>['d5.office|'+line,'w05-ceo-photo'] as [string,string]),
   ...['형, 녹음됐어요?','어. 조용히 좀 해 봐.']
