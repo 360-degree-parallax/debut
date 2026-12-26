@@ -606,10 +606,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await dev(page, '압박: 데뷔 목표(인기 줄)');
     await homeBack(page);
     await openPlan(page); // 본업 평균 · 인기 · 다음 문은 팀 기록의 일정
-    const goalPop = (await page.locator('.tm-goal-now p', { hasText: '인기' }).count()) > 0;
-    if (!goalPop) errs.push('압박: TEAM 목표 줄에 인기 기준이 안 보임');
-    if (!(await page.locator('.tm-goal-now .st-meter').count())) errs.push('인지도 문: 재화 시트에 「다음 문」 막대가 안 보임');
-    else if (!(await page.locator('.tm-goal-now .st-meter i').count()) || ((await page.locator('.tm-goal-now .st-meter').first().textContent()) ?? '').trim()) errs.push('인지도 문: 막대 칸이 없거나 칸에 글자가 있음(숫자 노출?)');
+    const goalPop = (await page.locator('.tr-plan [data-plan-stat=popularity]').count()) > 0;
+    if (!goalPop) errs.push('압박: 일정과 보고에 인기가 안 보임');
     await rec(goalPop ? '압박 TEAM 목표 줄(인기)' : '압박 TEAM 목표 줄(인기 안 보임)');
     await closeRes(page);
     await dev(page, '압박: 대표 경고');
@@ -658,7 +656,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await homeBack(page);
     await openPlan(page); // 예보 꼬리표는 팀 기록 일정의 목표 칸
     const tag = page.locator('.tr-plan .fc-tag.fc-down');
-    if (!(await tag.count())) errs.push('예보: 재화 시트 인기 줄 옆에 ↓ 꼬리표가 안 보임');
+    if (!(await tag.count())) errs.push('예보: 일정과 보고의 다음 목표에 ↓ 꼬리표가 안 보임');
     await rec(await tag.count() ? 'TEAM 예보(↓ 꼬리표)' : 'TEAM 예보(꼬리표 안 보임)');
     if (await tag.count()) {
       await tag.first().click(); await page.waitForTimeout(40);
@@ -1076,13 +1074,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await press('[data-team-mode]');
   await press('.ts-back');
   await press('[data-team-goal]');
-  await seen('.tr-plan .tr-road', 'TEAM 이번 달 목표(팀 기록 일정)');
+  await seen('.tr-plan [data-plan-next]', 'TEAM 이번 달 목표(팀 기록 일정)');
   await tap44('TEAM 이번 달 목표');
-  // DEC-238: 이룬 목표가 셋까지면 제목 옆에 다 보이고, 넷부터 「이룬 것 n」으로 목표 장부를 엶
-  if (await page.locator('.tr-plan [data-tr-ledger]:visible').count()) {
-    await press('.tr-plan [data-tr-ledger]');
-    await seen('.tr-sheet .tm-goal', '팀 기록 목표 장부');
-  } else await seen('.tr-plan [data-plan-goal]', '팀 기록 일정 화면의 이룬 목표');
+  // DEC-382: 「이룬 것 n」을 누르면 같은 자리에 이룬 목표, 다시 누르면 돌아옴
+  if (await page.locator('.tr-plan [data-tr-done]:visible').count()) {
+    await press('.tr-plan [data-tr-done]');
+    await seen('.tr-plan [data-plan-done] li', '팀 기록 이룬 목표');
+    await press('.tr-plan [data-tr-done]');
+  }
   await closeRes(page);
 
   // 관계: 지도(얼굴 · 선 · 단계) → 두 사람 / 매니저 선 → 얼굴 → 선 목록 → 회사 → 목록
