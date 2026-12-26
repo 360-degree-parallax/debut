@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import type { Change, GameState, Incident, ResultCard } from '../core/model';
 import type { LineFx } from '../core/chat-model';
 import { incidentDef } from '../core/incidents';
-import { points } from '../core/points';
+import { displayChange } from '../core/points';
 import { given } from '../core/talk';
 import { R } from '../game';
 import { relFxPlan } from './rel-fx';
@@ -26,7 +26,7 @@ export const answerLabel = (inc: Incident) => incidentDef(inc.id)?.options.find(
 /** 변화 한 칸: 「보컬 +1,044」 · 「체력 −6」 · 「−300만원」. 잔고는 낱말 없이 돈 표기만 */
 function chip(x: Change, label: string): string {
   if (x.unit === '원') return /(^|회사 )잔고$/.test(label) ? money(x.by, true) : `${label} ${money(x.by, true)}`;
-  const v = x.from === undefined ? Math.round(x.by * 10) / 10 : points(x.by, R);
+  const v = Math.round(displayChange(x, R) * 10) / 10;
   return `${label} ${v > 0 ? '+' : '−'}${Math.abs(v).toLocaleString('ko-KR')}`;
 }
 /** 바뀐 값을 사람마다 한 줄로(멤버 → 나 → 그룹 · 회사). 신임은 내지 않음. */

@@ -1,3 +1,4 @@
+import {crowdPoints} from './crowd';
 import {fansOf} from './activity';
 import type {GameState} from './model';
 import type {Rules} from './config';
@@ -18,7 +19,7 @@ export function phaseGoal(s:GameState,R:Rules){
     const target=def.debut?debutTarget(def.target,o.extensions,R):def.target;
     const stage=stageNeed(s,R);
     const pass=s.members.length>=n&&avg>=target&&(!def.debut||!stage||stage.pass);
-    const pop=stage?' · '+(def.debut?'':'데뷔 평가 ')+'인기 '+stage.value+' / '+stage.target:'';
+    const pop=stage?' · '+(def.debut?'':'데뷔 평가 ')+'인기 '+crowdPoints(stage.value,'popularity',R)+' / '+crowdPoints(stage.target,'popularity',R):'';
     return {label:s.checkpoint.name+' D−'+Math.max(0,s.checkpoint.day-s.day),
       detail:'본업 평균 '+points(avg,R)+' / '+points(target,R)+pop+' · '+(pass?'기준 충족':'준비 중'),pass};
   }
