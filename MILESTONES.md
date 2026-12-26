@@ -1,6 +1,6 @@
 # DEBUT 본편 마일스톤
 
-2026-12-26 · Claude · 라이브 안의 직접 본 장면([DEC-372](06-decisions/decision-log.md), 배포 전). 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 둘이 연습 → 장면 → 답 → 밤. 합계는 그대로.
+2026-12-26 · Claude · 라이브 안의 직접 본 장면([DEC-372](06-decisions/decision-log.md), 배포). 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 둘이 연습 → 장면 → 답 → 밤. 합계는 그대로.
 2026-12-26 · Claude · 수첩 → LINK 「나에게」([DEC-381](06-decisions/decision-log.md)). 저장 형식 · 규칙 · 수치는 그대로라 판정 유지. 다음 검수는 가로 실기기에서 들은 말 → 원래 대화 → 뒤로, 전체 메뉴 저장과 파일로 옮기기. 합계는 그대로.
 2026-12-26 · Claude · LINK 사진첩 · PULSE 계정 · 콘셉트 회의 재킷([DEC-370](06-decisions/decision-log.md) · [DEC-377](06-decisions/decision-log.md) · [DEC-380](06-decisions/decision-log.md) · [DEC-384](06-decisions/decision-log.md)). 회의에서 고르는 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 PULSE 멤버 계정 → LINK 사진첩, 콘셉트 고치기 → 결과. 합계는 그대로.
 2026-12-26 · Claude · 오늘 일 바꾸기 · HOME 밤 · 오류 9건([DEC-379](06-decisions/decision-log.md) · [DEC-378](06-decisions/decision-log.md)). 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 아침 바꾸기 → 하루 → 밤 → 다음 날. 합계는 그대로.
