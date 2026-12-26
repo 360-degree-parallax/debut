@@ -90,16 +90,21 @@ describe('고정 4인 시작 실력(opening.fixed4Start)', () => {
     expect(sorted[13]!).toBeLessThanOrEqual(1700); // 중앙값 D 이하
     expect(sorted[13]!).toBeGreaterThanOrEqual(1200);
   });
-  it('시그니처: 진태건 댄스 · 남도하 매혹 · 안준희 래핑이 각자 가장 높은 값(대표 강점 띠), 래핑은 나머지 둘이 약함', () => {
-    const S = R.opening.fixed4Start;
-    const top = (id: string) => Object.entries(S[id]!).sort((a, b) => b[1] - a[1])[0]![0];
-    expect(points(S.T02!.dance!, R)).toBeGreaterThanOrEqual(3700);
-    expect(points(S.T03!.allure!, R)).toBeGreaterThanOrEqual(3700);
-    expect(points(S.T20!.rap!, R)).toBeGreaterThanOrEqual(3700);
-    expect(points(S.T20!.rap!, R)).toBeLessThanOrEqual(3900);
-    expect([top('T02'), top('T03'), top('T20')]).toEqual(['dance', 'allure', 'rap']);
-    for (const id of ['T01', 'T02', 'T03']) expect(points(S[id]!.rap!, R)).toBeLessThanOrEqual(700);
-    expect(vals.filter((v) => v.p >= 3700)).toHaveLength(3);
+  it('개인 총점과 본업 격차는 100점 이내, 팀 총점과 본업 총점은 유지', () => {
+    const rows = Object.values(R.opening.fixed4Start);
+    const total = rows.map(row => SKILLS.reduce((n,k) => n + row[k]!, 0));
+    const core = rows.map(row => row.vocal! + row.dance! + row.rap!);
+    for (const values of [total,core]) {
+      expect(points(Math.max(...values) - Math.min(...values), R)).toBeLessThanOrEqual(100);
+    }
+    expect(total.reduce((a,b) => a+b,0)).toBe(506);
+    expect(core.reduce((a,b) => a+b,0)).toBe(211);
+  });
+  it('승재 보컬 · 태건 댄스 · 도하 매혹 · 준희 랩이 각각 유일한 대표 강점', () => {
+    for (const [id,skill] of Object.entries({T01:'vocal',T02:'dance',T03:'allure',T20:'rap'})) {
+      const high = vals.filter(v => v.id === id && v.p >= 3700);
+      expect(high).toEqual([{id,k:skill,p:3700}]);
+    }
   });
   it('시작 값이 포텐 천장에 막히지 않음(새 저장 시드 여러 개) · 안준희 래핑 천장은 시작 값보다 높음', () => {
     for (let seed = 1; seed <= 30; seed++) {
