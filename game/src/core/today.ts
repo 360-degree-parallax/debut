@@ -1,3 +1,4 @@
+import {required} from './life/rubric'
 // 오늘 화면 보기(DEC-100 P0-2 · P0-4): 아침 목표 · 위험 · 멤버 상태 줄, 진행 중 관찰, 결과 변화 고르기, 밤 요약 · 내일 목표.
 // 모두 순수 함수(난수 · 상태 변경 없음). 화면 · 브라우저 API를 쓰지 않는다. 보이는 값만 내보냄(관계 숫자 · 기질 · 포텐 없음).
 // 글은 data/today.json 자리(새 글은 Codex, DEC-100). 고르는 것은 해시(날 · 칸 · 진행 단계)로 — 새로고침해도 같은 줄.
@@ -54,7 +55,7 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
     if (def) {
       // 표시 점수(×pointScale)의 한 자리까지만 남김. 평가 판정 · 주간 요약(weekly-agenda)의 points(평균)와 같은 값이 나옴
       avg = points(def.debut ? topCoreAverage(st, teamSize(st, R)) : topCoreAverage(st, st.members.length), R) / R.studio.pointScale;
-      target = def.debut ? debutTarget(def.target, o.extensions, R) : def.target;
+      target = def.debut ? debutTarget(required(st,def.target), o.extensions, R) : required(st,def.target);
     }
   }
   const def = o && o.stage === 'play' ? R.opening.checkpoints[Math.min(o.step, R.opening.checkpoints.length - 1)] : undefined;

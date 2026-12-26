@@ -1,3 +1,4 @@
+import {required} from './life/rubric'
 // 평가 준비도 · 팀 실력 · 가장 부족한 능력을 한곳에서 계산(시안 2안 「원과 반 단계」, 2026-12-26 사용자 선택).
 // 화면 없는 순수 함수. 공개 값만 쓴다(성공 확률 · 성장 한계 · 신임 · 완성도 없음). 판정은 opening.ts openingNight 그대로 따른다.
 import type {Rules} from './config';
@@ -33,7 +34,7 @@ function calc(s:GameState,R:Rules,after?:Pick<PreviewSnap,'average'|'popularity'
   if(!def)return null;
   const need=def.debut?teamSize(s,R):s.members.length;
   const average=after?after.average:topCoreAverage(s,need);
-  const target=def.debut?debutTarget(def.target,o.extensions,R):def.target;
+  const target=def.debut?debutTarget(required(s,def.target),o.extensions,R):required(s,def.target);
   const stage=def.debut?stageNeed(after?{...s,group:{...s.group,popularity:after.popularity}}:s,R):null;
   const skill=share(average,target),pop=stage?share(stage.value,stage.target):null;
   const members=def.debut?share(s.members.length,need):100;

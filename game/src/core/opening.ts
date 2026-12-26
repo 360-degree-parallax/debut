@@ -1,3 +1,4 @@
+import {required} from './life/rubric'
 import { crowdPoints } from './crowd';
 import { noteMoney } from './ledger';
 import { applyStartValues } from './talk';
@@ -617,11 +618,11 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   const L = OPENING_TEXT.lines;
   if (!def.debut) {
     const avg = allCoreAverage(st);
-    const pass = avg >= def.target;
+    const pass = avg >= required(st,def.target);
     cp.done = true;
-    cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${points(avg, R)} / 기준 ${points(def.target, R)}`;
+    cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${points(avg, R)} / 기준 ${points(required(st,def.target), R)}`;
     if (isFixed4(st)) {
-      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null, month: monthEvalRecord(st) }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
+      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: required(st,def.target), debut: false, extension: null, month: monthEvalRecord(st) }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
       if (!pass) startDrill(st, R); // 월말 미달: 특별 훈련 주간(DEC-119)
     }
     else lines.push(`${cp.name}: ${cp.result}`);
@@ -634,7 +635,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   const need = teamSize(st, R);
   const short = st.members.length < need;
   const avg = topCoreAverage(st, need);
-  const target = debutTarget(def.target, o.extensions, R);
+  const target = debutTarget(required(st,def.target), o.extensions, R);
   const stage = stageNeed(st, R); // DEC-128: 새 저장은 인기도 기준을 넘어야 함(공개 값)
   const pass = !short && avg >= target && (!stage || stage.pass);
   cp.done = true;
@@ -841,7 +842,7 @@ export function weekReportText(st: GameState, rep: WeekReport, R: Rules): WeekRe
   const cp = st.checkpoint;
   const def = R && st.opening ? R.opening.checkpoints[Math.min(st.opening.step, R.opening.checkpoints.length - 1)] : undefined;
   const goal = !cp.done && def
-    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(points(def.target, R))).replace('{avg}', String(points(allCoreAverage(st), R)))
+    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(points(required(st,def.target), R))).replace('{avg}', String(points(allCoreAverage(st), R)))
     : null;
   return {
     counts: WK.counts.replace('{practice}', String(rep.counts.practice)).replace('{rest}', String(rep.counts.rest)).replace('{cards}', String(rep.counts.cards)),
