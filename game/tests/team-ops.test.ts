@@ -126,3 +126,10 @@ it('활동 주기 목표',()=>{
  s.activity.cycle=3;s.company.balance=300000
  expect(chooseLife(s,m.id,'milestone',R)).toBe(true);expect(s.company.balance).toBe(0)
 })
+
+it('기념일과 사진 기록',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ s.day=99;s.seen=undefined;s.lights=undefined;lifeNight(s,R)
+ expect(b.text['anniv입사 100일']).not.toContain('사진')
+ expect(b.text['anniv입사 100일']).toContain('함께')
+})
