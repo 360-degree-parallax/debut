@@ -1,3 +1,4 @@
+import {rubric} from './life/rubric'
 import {bandGains,partsOf} from './gain-band';
 import {duoDone,duoOrder} from './duo-practice';
 // 주간 일정 예상(DEC-196). 「평소대로 했을 때」: 이번 주에 넣은 모든 칸을 성공 결과로 순서대로 이어 계산한다
@@ -19,6 +20,7 @@ import type {StudioState} from './studio';
 export interface PreviewMember{id:string;skills:Record<SkillId,number>;stamina:number;mental:number;motivation:number}
 export interface PreviewSnap{
   /** 평가가 실제로 쓰는 본업 평균(원래 단위) */
+  extra?:number;
   average:number;
   popularity:number;fandom:number;opinion:number;
   /** 매니저와의 호감도 평균 · 회사 자금 */
@@ -43,7 +45,7 @@ export function evalAverage(s:GameState,R:Rules):number{
 
 export function snapOf(s:GameState,R:Rules):PreviewSnap{
   const near=s.members.map(m=>s.rel.mgr[m.id]?.chemi??0);
-  return {average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
+  return {extra:rubric(s).extra,average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
     members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina,mental:m.state.mental,motivation:m.state.motivation}))};
 }
 
