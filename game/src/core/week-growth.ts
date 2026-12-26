@@ -1,4 +1,5 @@
 import type {GameState,SkillId} from './model';
+import {SKILLS} from './model';
 import type {Rules} from './config';
 import type {Job,StudioState} from './studio';
 import {participants} from './studio';
@@ -43,6 +44,14 @@ export function practiceRange(s:GameState,j:Job,id:string,R:Rules,requested?:Ski
 }
 
 export const axes=['vocal','dance','rap'] as const satisfies readonly SkillId[];
+// 화면에 공개된 점수를 기준으로 동률을 판정한다. 본업이 균등하면 약점을 지어내지 않는다.
+export function practiceGuide(skills:Record<SkillId,number>,R:Rules){
+ const score=(k:SkillId)=>points(skills[k],R);
+ const high=Math.max(...SKILLS.map(score)), low=Math.min(...axes.map(score));
+ const strongest=SKILLS.filter(k=>score(k)===high);
+ const focus=axes.filter(k=>score(k)===low);
+ return {strongest,focus:focus.length===axes.length?[]:focus,high,low};
+}
 export function growthReport(s:GameState,w:StudioState,R:Rules,final=false){
  return s.members.map(m=>{
   const slots=new Set<string>();
