@@ -14,8 +14,8 @@ const F = SCENES.fansign;
 // 시안(VA1x) 그대로: 993×459 좌표의 자리 · 각도 · 그림 · 그림 안 위치. 표에 없는 멤버는 상반신.
 const CARD_AT = [[424, 96, -5], [562, 82, -2], [700, 66, 1], [838, 86, 5]] as const;
 const CARD_ART: Record<string, [string, string]> = {
-  T01: ['activity-cards/A12.webp', '56% 24%'], T02: ['art/link-live/T02.webp', '50% 24%'],
-  T03: ['activity-cards/S11.webp', '56% 24%'], T20: ['art/link-live/T20.webp', '50% 24%'],
+  T01: ['art/link-live/T01.webp', '50% 24%'], T02: ['art/link-live/T02.webp', '50% 24%'],
+  T03: ['art/link-live/T03.webp', '50% 24%'], T20: ['art/link-live/T20.webp', '50% 24%'],
 };
 const HEART = 'M12 21S3 14.600 3 8.600C3 5.500 5.300 3.500 7.900 3.500c1.700 0 3.200.9 4.100 2.300.9-1.400 2.400-2.300 4.100-2.300C18.700 3.500 21 5.500 21 8.600 21 14.600 12 21 12 21z';
 

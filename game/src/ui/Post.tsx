@@ -21,6 +21,7 @@ import { decidePersonal } from '../core/feed';
 import { question, questionId, planOf, sameCallDay, workAction, workLine } from '../core/call-work';
 import { LinkMailPrompt } from './LinkShare';
 import { portraitUrl } from './Face';
+import { linkContact } from './link-contacts';
 import { M, MailHead, OfferThread, daysLeft, fill } from './post-thread';
 import { declineText, fitOpen } from '../core/offer-fit';
 import { OfferFit } from './OfferFit';
@@ -52,17 +53,26 @@ const Envelope = ({ open }: { open: boolean }) => <svg class="po-env" viewBox="0
 type Tab = 'all' | 'unread' | 'need';
 const inTab = (r: PostRow, t: Tab) => t === 'all' || (t === 'unread' ? r.unread : r.bucket === 'need');
 
+const OFFICE = 'scene/portrait/ilshin-office.webp';
 /** 고른 메일의 큰 그림 파일(data/post-ui.json art). */
 export function mailArt(s: GameState, row: PostRow | undefined) {
   const A = PT.art;
   const pick = (code: string) => 'activity-cards/' + code + '.webp';
-  if (!row) return pick(A.mail);
-  if (mailFrom(row) === '대표') return 'art/story/w05-ceo-photo.webp';
+  if (!row) return OFFICE;
+  const from = mailFrom(row);
+  if (from === '대표') return 'art/story/w05-ceo-photo.webp';
+  if (from === '트레이너') return linkContact('trainer')!;
   if (row.kind === 'casting') {
     const mail = castingMail(s), job = mail?.offers[Number(row.id.split(':')[2])];
     return job ? memberCard(bookedMember(s, mail!.rep.month, row.id.endsWith(':1')) ?? castingBrief(s, mail!.rep.month, job.id).request) : pick(A.mail);
   }
-  if (row.kind !== 'offer') return pick(row.face ? (A.byMember.pr_fan as Record<string, string>)[row.face] ?? A.mail : A.mail);
+  if (row.kind !== 'offer') {
+    // 보낸 멤버 → 메일이 말하는 한 사람 → 없으면 사무실(DEC-418: 사람이 없는 알림에 남의 얼굴을 세우지 않음)
+    const about = row.kind === 'incident' ? s.incidents.find((i) => 'inc:' + i.uid === row.id)?.members ?? [] : [];
+    const who = row.face ?? s.members.find((m) => m.name === from)?.id ?? (about.length === 1 ? about[0]! : '');
+    const card = (A.byMember.pr_fan as Record<string, string>)[who];
+    return card ? pick(card) : OFFICE;
+  }
   const card = s.hand?.cards.find((c) => c.uid === row.id), rec = s.post?.cases[row.id];
   const task = card?.task ?? rec?.task ?? '', who = (card?.members ?? rec?.members ?? [])[0] ?? '';
   return pick((A.byMember as Record<string, Record<string, string>>)[task]?.[who] ?? (A.byTask as Record<string, string>)[task] ?? A.default);
@@ -77,10 +87,11 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
   const [stamp, setStamp] = useState('');
   const [sure, setSure] = useState('');
   const [fitting, setFitting] = useState('');
-  const current = rows.find((r) => r.id === picked) ?? rows[0];
+  const [blank, setBlank] = useState(false); // 메일이 한 통도 없는 칸: 오른쪽도 비움
+  const current = blank ? undefined : rows.find((r) => r.id === picked) ?? rows[0];
   // 처음 고른 메일은 확정 · 거절로 순서가 바뀌어도 그대로 보여 줌
   useEffect(() => { if (current && current.id !== picked) pick(current.id); });
-  const open = (r: PostRow) => { pick(r.id); setSure(''); if (r.unread) run((x) => markRowRead(x, r)); };
+  const open = (r: PostRow) => { setBlank(false); pick(r.id); setSure(''); if (r.unread) run((x) => markRowRead(x, r)); };
   useEffect(() => {
     if (!request) return;
     const row = rows.find((x) => x.id === request.id);
@@ -88,8 +99,15 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
     clear?.();
   }, [request]);
 
-  // 목록은 받은 날끼리 묶어 새것부터. 안 읽음 칸에서 방금 연 메일은 다른 메일로 갈 때까지 남김
-  const shown = rows.filter((r) => inTab(r, tab) || (tab === 'unread' && r.id === current?.id));
+  // 칸을 옮기면 오른쪽 글도 그 칸의 메일로
+  const turn = (x: Tab) => {
+    const list = rows.filter((r) => inTab(r, x));
+    setTab(x);
+    setBlank(!list.length);
+    if (list.length && !list.some((r) => r.id === picked)) { pick(list[0]!.id); setSure(''); }
+  };
+  // 목록은 받은 날끼리 묶어 새것부터. 안 읽음 · 회신 필요 칸에서 방금 다룬 메일은 다른 메일로 갈 때까지 남김
+  const shown = rows.filter((r) => inTab(r, tab) || (tab !== 'all' && r.id === current?.id));
   const days = [...shown].sort((a, b) => b.at - a.at).reduce<[number, PostRow[]][]>((out, r) => {
     const day = Math.floor(r.at / 1440), last = out.at(-1);
     if (last?.[0] === day) last[1].push(r); else out.push([day, [r]]);
@@ -117,11 +135,11 @@ export function Post({ s, run, item, request, clear }: { request?: { id: string 
 
   return (
     <section class="pane pane-news post mx" data-post="list">
-      <img class="mx-art" key={art} src={portraitUrl(art)} data-art={art.slice(art.lastIndexOf('/') + 1).replace('.webp', '')} alt="" />
+      <img class={'mx-art' + (art === OFFICE ? ' is-room' : '')} key={art} src={portraitUrl(art)} data-art={art.slice(art.lastIndexOf('/') + 1).replace('.webp', '')} alt="" />
       {current && (stamp === current.id || d?.state === 'booked') && <strong class="mx-stamp" aria-hidden="true">{M.stamp}</strong>}
       <header class="po-top"><h1>{PT.top.title}</h1></header>
       <div class="po-tabs" role="group" aria-label={PT.top.title}>
-        {(['all', 'unread', 'need'] as const).map((x) => <button type="button" key={x} data-po-tab={x} aria-pressed={tab === x} onClick={() => setTab(x)}>{M.tabs[x]} <b>{rows.filter((r) => inTab(r, x)).length}</b></button>)}
+        {(['all', 'unread', 'need'] as const).map((x) => <button type="button" key={x} data-po-tab={x} aria-pressed={tab === x} onClick={() => turn(x)}>{M.tabs[x]} <b>{rows.filter((r) => inTab(r, x)).length}</b></button>)}
       </div>
       <div class="po-list" ref={list}>
         {!shown.length && <p class="po-empty">{tab === 'all' ? PT.empty.all : tab === 'need' ? PT.empty.need : M.noUnread}</p>}
