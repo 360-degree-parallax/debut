@@ -1,6 +1,7 @@
+import {afterPair,nextPractice,pitches,offDay,fiftieth} from './first-team-stories';
 import {fieldAt,trainingOrders,follow8,takeAfter} from './free-eight';
 import {openEight} from './incidents';
-import {publishEight} from './feed';
+import {publishEight,doorFanPost} from './feed';
 import { closeMonths } from './ledger';
 import { posterEvening } from './poster-photo';
 import {deliverStory} from './story-channels';
@@ -178,7 +179,8 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   recordTaskDone(st, res, R); // 익숙함 셈 · 오전 기록 · 주간 요청 진행
   recordTask(st, res, R); // 결과 후속 기록(P0-3): 결과가 정해진 뒤 · 화면 해금과 상관없이 한 번
   recordAfterBroadcast(st,R,res.order);
-  const extra=follow8(st,order);
+  offDay(st,order);
+  const extra=nextPractice(st,order)??follow8(st,order);
   if(extra)res.note=[res.note,extra].filter(Boolean).join('\n');
   hooks.onTask?.(st, res, before, work);
   return res;
@@ -226,6 +228,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     const step = Math.max(0, Math.min(target - nowAbs(st), left));
     st.minute += step;
     left -= step;
+    doorFanPost(st,R);
     if (dl !== null && nowAbs(st) >= dl) expireDue(st, R, hooks);
     if(c?.day===st.day&&c.cameraRow!==undefined&&c.cameraPlan!==undefined&&!c.answer&&st.minute>=c.at){
       const answer=c.cameraPlan;
@@ -241,10 +244,14 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
       const orders=trainingOrders(st,main,[main,...(main.alongside??[]).map((x,i)=>({...x,uid:sideUid(main.uid,i),watch:main.watch,concurrent:true}))]);
       const before=out.length;
       for(const order of orders)out.push(completeOrder(st, order, R, hooks));
-      const take=takeAfter(st,main,out.length>before&&out.slice(before).every(x=>['success','great'].includes(x.roll.grade)));
+      const relevant=out.slice(before).filter(x=>!main.duoSync?.video||x.order.duoSync?.video);
+      const take=takeAfter(st,main,relevant.length>0&&relevant.every(x=>['success','great'].includes(x.roll.grade)));
+      afterPair(st);
+      if(!st.queue.length)fiftieth(st);
       if(take?.code.startsWith('L'))publishEight(st,R,take.key,'live');
       else if(take){
         const card=st.results.at(-1);
+        if(card?.day===st.day&&take.pair)card.text+='\n'+pitches[take.pair]!.room;
         if(card?.day===st.day)card.text+='\nPULSE에서 공식 글을 쓰면 오늘 촬영본을 고를 수 있다.';
       }
       if (featureOpen(st, 'incident', R)) withRng(st, (rng) => checkIncidents(st, rng, 1, R,orders));

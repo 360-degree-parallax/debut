@@ -1,9 +1,9 @@
+import type { LinkCareRules } from './link-care';
 // config/rules.json에서 값만 꺼낸다. 엔진은 이 모양의 객체를 주입받는다(테스트에서 바꿔 끼우기 쉽게).
 import rulesJson from '../../config/rules.json';
 import fixtureJson from '../../fixtures/test-start.json';
 import type { CompanyRules } from './company';
 import type { MonthExamRules } from './month-exam';
-import type { LinkCareRules } from './link-care';
 import type { FeedRules } from './feed';
 import type { ProfileRules } from './bonds';
 import type { NamingRules } from './naming';

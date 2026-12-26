@@ -144,3 +144,14 @@ describe('옛 저장', ()=>{
     expect(old.chat!.life?.care).toBeUndefined();
   });
 });
+
+import {pulseLinkLife} from '../src/core/link-life';
+it('밤 LINK 발송 경로에서 승재의 새 원고를 한 번만 띄운다',()=>{
+  const s=game();join(s);tired(s);
+  pulseLinkLife(s,R,'night');
+  pulseLinkLife(s,R,'night');
+  expect(care(s)).toHaveLength(1);
+  expect(last(s).life).toBe('care:sj1');
+  expect(JSON.stringify(last(s).lines)).toContain('발만요');
+  expect(threadOptions(s,last(s))).toHaveLength(2);
+});

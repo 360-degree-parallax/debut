@@ -62,10 +62,10 @@ export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; 
   const said = (from: string) => s.members.find((x) => x.id === from)?.name;
   const lines = [
     ...earlier(s, room, inc).map((l) => ({ who: l.from === 'manager' ? 'manager' : 'member', text: l.text, name: said(l.from) })),
-    ...(m && inc.page8 ? m.text.split('\n').map(text=>({who:'member',text,name:full})) : m ? [{ who: told ? '' : 'member', text: m.text, name: said(m.from) }] : []),
+    ...(m && (inc.page8 || (inc.story&&!group)) ? m.text.split('\n').map(text=>({who:'member',text,name:full})) : m ? [{ who: told ? '' : 'member', text: m.text, name: said(m.from) }] : []),
     ...(done ? [{ who: 'manager', text: answerLabel(inc) }] : []),
     ...(done && inc.page8?.result ? inc.page8.result.split('\n').map(text=>({who:'member',text,name:full})) : []),
-    ...(done && reply ? [{ who: 'member', text: reply.text, name: said(reply.from) }] : []),
+    ...(done && reply ? reply.text.split('\n').map(text=>({who:'member',text,name:said(reply.from)})) : []),
   ];
   const next = done && goRoom ? nextUnread(s, room) : null;
   return <div class="inc-talk" data-inc-place data-inc-done={inc.status}>

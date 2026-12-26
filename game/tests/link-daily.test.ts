@@ -64,3 +64,65 @@ it('내가 먼저 보낸 말은 방의 앞 줄 때문에 몇 분 뒤로 적혀�
  expect(arrived(s,t)).toBe(true);
  expect(arrived(s,{...t,at:t.at+1440})).toBe(false);
 });
+
+for (const [room,delay,task,state] of [
+ ['T02',2,'train_joint','stamina'],['T03',3,'field_shoot','mental'],['T20',2,'train_solo','mental']
+] as const) {
+ it(room+' keeps its own promise across saves and shares the daily limit',()=>{
+   const s=story();
+   const key='daily:'+room+'-';
+   const t=sendFirst(s,room,key+'08',R)!;
+   expect(t.lines.at(-1)?.from).toBe(room);
+   const x=deserialize(serialize(s));
+   expect(replyChat(x,t.id,'daily-0',R)).toBe(true);
+   const y=deserialize(serialize(x));
+   const ids=()=>dailyChoices(y,room).map(c=>c.id);
+   expect(ids()).not.toContain(key+'08');
+   expect(sendFirst(y,'T01','daily:E0',R)?.room).toBe('T01');
+   expect(y.chat!.firstLeft).toBe(0);
+   y.day+=delay-1;
+   expect(ids()).not.toContain(key+'09');
+   y.day++;
+   expect(ids()[0]).toBe(key+'09');
+   expect(dailyChoices(y,'T01').some(c=>c.id===key+'09')).toBe(false);
+   const other=deserialize(serialize(s));
+   expect(replyChat(other,t.id,'daily-1',R)).toBe(true);
+   other.day+=delay;
+   expect(dailyChoices(other,room).some(c=>c.id===key+'09')).toBe(false);
+ });
+ it(room+' filters participation and condition, including the daily snapshot',()=>{
+   const s=story();
+   const key='daily:'+room+'-';
+   const ids=()=>dailyChoices(s,room).map(c=>c.id);
+   s.processed.push('d19:'+task+'.small:T01:audit');
+   expect(ids()).not.toContain(key+'01');
+   s.processed.push('d19:'+task+'.small:'+room+':audit');
+   s.members.find(m=>m.id===room)!.state[state]=30;
+   expect(ids()).toContain(key+'01');
+   expect(ids()).toContain(key+'10');
+   expect(ids().length).toBeLessThanOrEqual(5);
+   expect(sendFirst(s,'T01',key+'01',R)).toBeNull();
+   const before=ids();
+   const t=sendFirst(s,room,key+'01',R)!;
+   expect(replyChat(s,t.id,'daily-1',R)).toBe(true);
+   expect(t.lines.at(-1)?.from).toBe(room);
+   expect(ids()).toEqual(before.filter(id=>id!==key+'01'));
+ });
+}
+
+it('도하의 4인 연습은 네 명이 함께한 날만 열리고 승재의 첫 추천은 따로 남는다',()=>{
+ const s=story();
+ const ids=()=>dailyChoices(s,'T03').map(c=>c.id);
+ s.processed.push('d19:train_team4.small:T02+T03:audit');
+ expect(ids()).not.toContain('daily:T03-02');
+ s.processed.push('d19:train_team4.full:T01+T02+T03+T20:audit');
+ expect(ids()).toContain('daily:T03-02');
+ const t=sendFirst(s,'T03','daily:T03-08',R)!;
+ expect(replyChat(s,t.id,'daily-0',R)).toBe(true);
+ expect(dailyChoices(s,'T01').map(c=>c.id)).toEqual(expect.arrayContaining(['daily:E0','daily:E1']));
+ s.day+=3;
+ const next=sendFirst(s,'T03','daily:T03-09',R)!;
+ expect(replyChat(s,next.id,'daily-1',R)).toBe(true);
+ expect(next.lines.slice(-2).map(l=>l.from)).toEqual(['T03','T03']);
+ expect(ids()).not.toContain('daily:T03-09');
+});

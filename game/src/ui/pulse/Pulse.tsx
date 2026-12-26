@@ -267,7 +267,9 @@ function ArticleScreen({ s, run, id, choose, back, held, nav }: { s: GameState; 
     <div class="pp-urgent" data-inc-place={held ? '' : undefined}>
       <div class="pp-place" style={{ '--pp-place': cssUrl('scene/portrait/ilshin-stairs-dusk.webp') } as Record<string, string>} aria-hidden="true" />
       <article class="pp-news">{paper}<div class="pp-title"><h2>{a.title}</h2>
-        <button class="pp-mark" aria-pressed={saved} aria-label={saved ? UI.article.saved : UI.article.save} onClick={() => run((x) => toggleSavedNews(x, id))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg></button></div>{a.body && <p>{a.body}</p>}{inc?.page8?.take&&<SourceEight s={s} inc={inc}/>}</article>
+        <button class="pp-mark" aria-pressed={saved} aria-label={saved ? UI.article.saved : UI.article.save} onClick={() => run((x) => toggleSavedNews(x, id))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z" /></svg></button></div>{a.body && <p>{a.body}</p>}{inc?.story?.report&&<details><summary>회사 확인 기록 · 발표 문안</summary>
+        <p style={{whiteSpace:'pre-line'}}>{inc.story.report.check}</p><b>발표 문안</b><p>{inc.story.report.statement}</p></details>}
+        {inc?.story?.outcome&&<p>{inc.story.outcome}</p>}{inc?.page8?.take&&<SourceEight s={s} inc={inc}/>}</article>
       <IncidentCards s={s} inc={inc!} choose={choose} />
       {inc!.status !== 'open' && <button type="button" class="px-btn-main pp-next" onClick={back}>다음</button>}
     </div>
@@ -279,6 +281,7 @@ function Answered({ s, inc }: { s: GameState; inc: GameState['incidents'][number
   if (!label && !reply) return null;
   return <div class="pp-said" data-inc-done={inc.status}>
     {label && <p class="pp-said-me">{label}</p>}
+    {inc.story?.outcome&&<p class="pp-said-re">{inc.story.outcome}</p>}
     {inc.page8?.result&&<p class="pp-said-re">{inc.page8.result}</p>}
     {inc.status === 'expired' && <small>시한 지나 멤버가 정함</small>}
     {reply && <p class="pp-said-re"><b>{s.members.find((m) => m.id === reply.from)?.name}</b>{reply.text}</p>}
@@ -329,12 +332,12 @@ export function IncidentCards({ s, inc, choose }: { s: GameState; inc: GameState
       const [title, ...more] = o.label.split(' — ');
       const note = !ok ? needText(o.need) : press && o.id === 'cover' ? (press.money ? '비용 ' + money(press.cost) : '인맥 소모') : spend < 0 ? '비용 ' + money(-spend) : '';
       // 돈이 드는 카드만 한 번 더 확인
-      const costs = !!inc.page8&&o.id==='reveal'||spend < 0 || !!(press?.money && o.id === 'cover');
+      const costs = !!(inc.page8||inc.story?.report)&&o.id==='reveal'||spend < 0 || !!(press?.money && o.id === 'cover');
       return <button key={o.id} class="pu-choice" data-opt={o.id} style={{ '--tilt': `${(i - 1) * 4}deg` }} disabled={!ok} aria-pressed={costs ? pick === o.id : undefined} onClick={() => costs ? set(o.id) : choose(inc, o.id)}>
         <b>{title}</b>{more.length > 0 && <span>{more.join(' — ')}</span>}{note && <small>{note}</small>}
       </button>;
     })}
-    {pick && <button class="pu-confirm" onClick={() => choose(inc, pick)}>{inc.page8&&pick==='reveal'?'회사 문안으로 게시':'대응 확정'}</button>}
+    {pick && <button class="pu-confirm" onClick={() => choose(inc, pick)}>{(inc.page8||inc.story?.report)&&pick==='reveal'?'회사 문안으로 게시':'대응 확정'}</button>}
   </div>;
 }
 
