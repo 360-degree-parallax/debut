@@ -135,7 +135,7 @@ describe('예상 준비도', () => {
     const before = JSON.stringify(st);
     expect(readinessAfter(st, R, snapOf(st, R))).toEqual(readiness(st, R));
     expect(readinessAfter(st, R, { average: debutBase, popularity: need / 2 })).toMatchObject({ percent: 50, skill: 100, pop: 50, short: 'pop' });
-    // DEC-415: 조건도 채운 예상이어야 100(조건 값은 예상 상태의 것을 씀)
+    // DEC-416: 조건도 채운 예상이어야 100(조건 값은 예상 상태의 것을 씀)
     const full = snapOf(at(DEBUT, debutBase, need), R).gates;
     expect(readinessAfter(st, R, { average: debutBase, popularity: need, gates: full })).toMatchObject({ percent: 100, pass: true });
     expect(JSON.stringify(st)).toBe(before);

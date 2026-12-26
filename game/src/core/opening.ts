@@ -688,7 +688,7 @@ function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>): void {
   list.push({ ...e, avg: e.month && !e.pass && e.avg < e.target ? Math.min(avg, Math.round((e.target - 0.1) * 10) / 10) : avg, seen: false });
 }
 
-/** 평가 장면의 조건 한 줄과 판정 때의 조건 값(DEC-415). 조건이 없으면(옛 식 · 연장 뒤) 없음. 실력 값은 표시 점수, 체력은 그대로 */
+/** 평가 장면의 조건 한 줄과 판정 때의 조건 값(DEC-416). 조건이 없으면(옛 식 · 연장 뒤) 없음. 실력 값은 표시 점수, 체력은 그대로 */
 function evalReason(test: Exam, pass: boolean, R: Rules): { reason?: string; gates?: Exam['gates'] } {
   if (!test.gates.length) return {};
   const T = THEME.ui.ready;

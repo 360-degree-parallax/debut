@@ -127,7 +127,7 @@ export function DebutEval({ s, e, run }: { s: GameState; e: EvalScene; run: Run 
   const moved = prev && prev.target !== e.target ? render(T.moved, { n: pt(prev.target), m: need }) : null;
   const movedPop = prev?.stage && e.stage && prev.stage.target !== e.stage.target ? `${PRESSURE_TEXT.evalStage.label} ${render(T.moved, { n: popPt(prev.stage.target), m: popPt(e.stage.target) })}` : null;
   const ceo = v.pass || !ext ? v.ceoLine.text : ext.short > 0 ? LINES.debutShort.replace('{n}', pt(ext.short)) : ext.stage ? PRESSURE_TEXT.evalStage.fail : LINES.debutFail;
-  // 못 채운 조건(DEC-415). 점수 · 인기와 같은 줄에 모자란 것만 적는다
+  // 못 채운 조건(DEC-416). 점수 · 인기와 같은 줄에 모자란 것만 적는다
   const missed = v.pass ? [] : (e.gates ?? []).filter((g) => !g.ok);
   const todo = v.pass ? [] : [
     ...(weak ? [render(T.weak, { 축: slotName(s, weak.key) })!] : []),

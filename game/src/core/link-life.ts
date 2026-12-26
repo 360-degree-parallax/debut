@@ -266,7 +266,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   }
   if (p.pushDay===s.day) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
-  if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-415: 이어지는 고민 · 불참 연락
+  if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-416: 이어지는 고민 · 불참 연락
   if (limit) return;
   if (ch.call?.status!=='later' && dailyPing(s,Math.max(absNow(s),roomTail(s,'T01')))) {
     recordPush(p,s.day);

@@ -296,7 +296,7 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
   const left = four ? (small ? 230 : 262) : (small ? 196 : 262);
   const line = four ? v.ceoLine.text : ST.exam.find((x) => x.id === who.id)?.[e.pass ? 'pass' : 'fail'];
   const name = names(s, who.id).full;
-  // 조건(DEC-415): 판정한 때 남긴 값을 가는 줄로. 조건 값이 없는 옛 기록은 아무것도 더하지 않음
+  // 조건(DEC-416): 판정한 때 남긴 값을 가는 줄로. 조건 값이 없는 옛 기록은 아무것도 더하지 않음
   const gates = (e.gates ?? []).map((g) => {
     const n = (x: number) => (g.id === 'stamina' ? Math.floor(x) : points(x, R));
     return { id: g.id, ok: g.ok, value: g.ok ? n(g.value) : Math.min(n(g.value), n(g.target) - 1), target: n(g.target) };

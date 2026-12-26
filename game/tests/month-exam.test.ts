@@ -1,4 +1,4 @@
-// DEC-415 평가 점수 · 조건: 한 곳에서 계산하고, 준비도 = 판정.
+// DEC-416 평가 점수 · 조건: 한 곳에서 계산하고, 준비도 = 판정.
 import {describe,expect,it} from 'vitest';
 import {RULES as R,TEST_FIXTURE as F} from '../src/core/config';
 import {exam,type GateId} from '../src/core/month-exam';
@@ -34,7 +34,7 @@ function agree(s:GameState){
 /** 조건 하나만 모자라게 만드는 법 */
 const short:Record<GateId,(s:GameState)=>void>={
   low:s=>{const m=s.members[0]!;m.skills.vocal=m.skills.dance=m.skills.rap=10},
-  live:s=>{for(const m of s.members){m.skills.vocal=10;m.skills.stage=20;m.skills.dance=m.skills.rap=70}},
+  live:s=>{for(const m of s.members){m.skills.vocal=10;m.skills.stage=20;m.skills.dance=m.skills.rap=75}},
   sync:s=>{for(const m of s.members){m.skills.dance=15;m.skills.vocal=m.skills.rap=50}for(const p of Object.values(s.rel.pairs))p.combi=10},
   stage:s=>{for(const m of s.members)m.skills.stage=19},
   stamina:s=>{s.members[1]!.state.stamina=20},

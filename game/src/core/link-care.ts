@@ -1,4 +1,4 @@
-// 승재 · 준희 고민 이야기와 연습 빠진 멤버 챙기기 LINK(DEC-415). 새 저장(fixed4)의 데뷔 전에만.
+// 승재 · 준희 고민 이야기와 연습 빠진 멤버 챙기기 LINK(DEC-416). 새 저장(fixed4)의 데뷔 전에만.
 // 원고 = data/link-care.json, 조건 · 효과 = rules linkCare. 보내는 때는 link-life pulseLinkLife(하루 한 통, DEC-237).
 // 무엇이 오르는지는 화면에 알리지 않는다. 멤버는 id로만 찾는다.
 import script from '../../data/link-care.json';

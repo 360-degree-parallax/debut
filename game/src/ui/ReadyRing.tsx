@@ -9,7 +9,7 @@ import './ready-ring.css';
 
 /** 평가 이름: 월말 평가 · 데뷔 평가 */
 export const evalName=(kind:'month'|'debut')=>T.ready[kind];
-/** 평가 조건 이름(DEC-415): 개인 기본기 · 라이브 · 호흡 · 무대 · 체력 */
+/** 평가 조건 이름(DEC-416): 개인 기본기 · 라이브 · 호흡 · 무대 · 체력 */
 export const gateName=(id:GateId)=>T.ready.gates[id];
 
 const num=(t:string,n:number)=>t.replace('{n}',String(n));

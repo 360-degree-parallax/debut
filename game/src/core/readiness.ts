@@ -1,6 +1,6 @@
 // 평가 준비도 · 팀 실력 · 가장 부족한 능력을 한곳에서 계산(시안 2안 「원과 반 단계」, 2026-12-26 사용자 선택).
 // 화면 없는 순수 함수. 공개 값만 쓴다(성공 확률 · 성장 한계 · 신임 · 완성도 없음). 판정은 opening.ts openingNight 그대로 따른다.
-// 점수 · 기준 · 조건은 month-exam.ts(DEC-415). 가장 모자란 것이 %와 short가 된다.
+// 점수 · 기준 · 조건은 month-exam.ts(DEC-416). 가장 모자란 것이 %와 short가 된다.
 import type {Rules} from './config';
 import {CORE_SKILLS,type GameState} from './model';
 import {stageNeed,teamSize} from './opening';

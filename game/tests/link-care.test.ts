@@ -1,4 +1,4 @@
-// DEC-415 승재 · 준희 고민 LINK, 연습 불참 후속, 옛 저장.
+// DEC-416 승재 · 준희 고민 LINK, 연습 불참 후속, 옛 저장.
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {careOptions,isCare,noteAbsence,sendCare,sweepCare} from '../src/core/link-care';
