@@ -309,20 +309,12 @@
  },
  "_retired": "DEC-386 사용자가 뺀 그림. 새 그림을 넣기 전까지 그림 대신 장소 배경 + 인물(또는 그림 없음)로 보임. 값 = 지금 줄에 말하는 사람이 없을 때 세울 멤버. 같은 이름으로 새 그림을 넣으면 그 줄을 지움.",
  "retired": {
-  "scene/ceo/ceo-03-cafe.webp": [],
-  "art/story/w1-03-taegon-mark.webp": [
-   "T02"
-  ],
-  "art/story/w1-04-doha-center.webp": [
-   "T03"
-  ],
   "art/story/w1-09.webp": [],
   "art/story/week2/rest-1.webp": [
    "T02"
   ],
   "art/story/week2/field-1.webp": [
    "T03"
-  ],
-  "art/story/ceo-report.webp": []
+  ]
  }
 }

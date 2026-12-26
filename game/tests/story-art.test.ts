@@ -8,12 +8,13 @@ import { newTestGame } from '../src/game';
 import first from '../data/day1-practice.json';
 import second from '../data/day2-practice.json';
 import final from '../data/first-team-final.json';
+import week02 from '../data/week02-additions.json';
 import rival8 from '../data/rival-week8.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 96장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(96);
+it('신규 원화 97장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(97);
   for(const key of ['w08','w10','w12','w13','w17','w34','w54','w68','w88','w104','w108']) exists('art/story/'+key+'.webp');
   let n=0;
   for(const id of ids){
@@ -82,12 +83,13 @@ it('4주 도하가 휴대폰을 내미는 두 줄에만 그림이 붙는다',()=
   expect(final.morning.map(l=>l.replace(/^(나|남도하|표승재|진태건|안준희):/,'')).filter(l=>dialogueCut('d4.morning',l))).toEqual(['여기서요.','남도하가 휴대폰을 내밀었다.']);
   exists(storyPath('w04-doha-phone'));
 });
-it('5주 · 8주 새 그림은 정한 줄에만 붙는다',()=>{
+it('2주 · 5주 · 8주 새 그림은 정한 줄에만 붙는다',()=>{
   const at=(id:string,texts:string[])=>texts.filter(t=>dialogueCut(id,t));
+  expect(at('w02.monitor',week02.monitor.map(l=>l.replace(/^(나|표승재):/,'')))).toEqual(['화면 속 표승재가 웃었다.','거울 속의 나도 따라서 웃었다.']);
   expect(at('d5.office',tutScene('d5.office')!.lines!.map(l=>l.text))).toEqual(['있지?','네.','그거 말고 한 장 더 있을 거야. 배 안 긁는 거.']);
   const bell=rival8.find(x=>x.id==='w08.side-bell')!;
   expect(at('w08.side-bell',bell.lines.map(l=>l.text))).toEqual(['형, 녹음됐어요?','어. 조용히 좀 해 봐.']);
-  for(const k of ['w05-ceo-photo','w08-seungjae-record'])exists(storyPath(k));
+  for(const k of ['w02-seungjae-monitor','w05-ceo-photo','w08-seungjae-record'])exists(storyPath(k));
 });
 it('깜짝 파티의 답장에만 생일 당사자의 사진을 붙인다',()=>{
   for(const id of ids)for(const choice of ['party','msg','later']){
