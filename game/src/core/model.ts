@@ -170,6 +170,7 @@ export interface ResultCard {
 }
 
 export interface Incident {
+  page8?:import('./free-eight').Thread8;
   uid: string; // 사건 id + 날짜 + 대상
   id: string; // data/incidents.json id
   members: string[];
@@ -271,6 +272,7 @@ export interface BookState {
 }
 
 export interface GameState {
+  filmBook?:import('./free-eight').FilmBook;
   /** F0~F5 팬 관찰 기록(선택 칸, 없으면 빈 기록). core/fan-watch.ts */
   fanWatch?: FanWatch;
   afterBroadcast?: import('./after-broadcast').AfterBroadcast;

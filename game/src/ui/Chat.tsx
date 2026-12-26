@@ -1,3 +1,4 @@
+import {allows8} from '../core/free-eight';
 import {queued} from '../core/contact-queue';
 import { urgentHeld } from '../core/urgent-link';
 import {createPortal} from 'preact/compat';
@@ -602,7 +603,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
         <Answers note={sunThread && waiting && opts.length > 0 ? `이전 톡에 답장 · ${waiting.lines.at(-1)?.text}` : incs.map((inc) => incidentDef(inc.id)?.title).filter(Boolean).join(' · ')}>
           {incs.flatMap((inc) => incidentDef(inc.id)!.options.map((o) => {
             const c = choices.find((x) => x.key === `i:${inc.uid}:${o.id}`) ?? { key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => {} };
-            return <ChipBtn key={c.key} c={c} pick={pick} disabled={!optionOpen(s, o, R)} />;
+            return <ChipBtn key={c.key} c={c} pick={pick} disabled={!optionOpen(s, o, R)||!allows8(s,inc,o.id,R)} />;
           }))}
           {waiting && opts.map((o) => {
             const c = choices.find((x) => x.key === `r:${o.id}`) ?? { key: `r:${o.id}`, label: o.label, run: () => {} };

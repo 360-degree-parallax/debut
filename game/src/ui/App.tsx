@@ -1,3 +1,5 @@
+import {allows8} from '../core/free-eight';
+import {carePages} from '../core/free-eight-copy';
 import {syncContacts} from '../core/contact-queue';
 import {deliverStory} from '../core/story-channels';
 import './night-result.css';
@@ -561,6 +563,15 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const placeView = (inc: Incident | undefined) => {
     if (!inc) return null;
     const def = incidentDef(inc.id)!, answer = (i: Incident, o: string) => { setPlace(i.uid); choose(i, o); };
+    if(inc.id==='sick'&&inc.chosen==='clinic'&&inc.page8&&!inc.page8.short){
+      const page=carePages[inc.members[0]!]!, idx=inc.page8.visit;
+      const lines=(idx===undefined?page.visit+'\n'+page.question:page.endings[idx]!).split('\n').map(text=>({who:'',text}));
+      return <VnStage key={inc.uid+'/'+idx} state={s} label="병원" chapter="진료 대기" modal="wide" cast={[{id:inc.members[0]!,kind:'member'}]} lines={lines}
+        onFinish={idx===undefined?undefined:endTalk} choices={idx!==undefined?undefined:<ol class="choices fw-acts">{page.answers.map((a,n)=><li key={n}><button class="choice k-go fw-go opt" onClick={()=>run(x=>{
+          const p=x.incidents.find(i=>i.uid===inc.uid)?.page8;
+          if(p&&p.visit===undefined)p.visit=n;
+        })}>{a}</button></li>)}</ol>} />;
+    }
     if (def.channel === 'system' || (def.channel === 'mail' && mailLock)) return <IncidentScene key={inc.uid} s={s} inc={inc} choose={answer} close={closePlace} />;
     return inc.status === 'open' ? <GoPlace key={inc.uid} inc={inc} tab={tab} go={goPlace} /> : null;
   };
@@ -701,7 +712,7 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
   const said = (xs: SceneLine[] = []): VnLine[] => xs.map((l) => ({ who: l.who, name: l.name ?? s.members.find((x) => x.id === l.who)?.name ?? '', text: l.text }));
   const picked = done ? def.options.find((o) => o.id === inc.chosen)?.after : undefined;
   const cast = [...new Set([who?.id, ...[...(def.scene ?? []), ...def.options.flatMap((o) => o.after ?? [])].map((l) => l.who)])].filter((id): id is string => s.members.some((x) => x.id === id));
-  const lines: VnLine[] = [{ who: '', text: m?.text ?? def.title }, ...said(def.scene)];
+  const lines: VnLine[] = inc.page8?(m?.text??def.title).split('\n').map(text=>({who:'',text})):[{ who: '', text: m?.text ?? def.title }, ...said(def.scene)];
   if (done) {
     lines.push({ who: 'manager', name: '', text: answerLabel(inc) }, ...said(picked));
     if (reply && who) lines.push({ who: who.id, name: who.name, text: reply.text });
@@ -714,7 +725,7 @@ function IncidentScene({ s, inc, choose, close }: { s: GameState; inc: Incident;
     attrs={{ 'data-inc-place': '', 'data-inc-done': inc.status }}
     cast={cast.map((id) => ({ id, kind: 'member' as const }))} lines={lines} onFinish={done ? close : undefined}
     choices={done ? undefined : <ol class="choices fw-acts" aria-label="고르기">
-      {def.options.filter((o) => !optionBlock(s, o, R)?.hide).map((o) => { const note = optionNote(s, inc, o); return <li key={o.id}>
+      {def.options.filter((o) => allows8(s,inc,o.id,R)&&(!inc.page8||o.id!=='hold')&&!optionBlock(s, o, R)?.hide).map((o) => { const note = optionNote(s, inc, o); return <li key={o.id}>
         <button class="choice k-go fw-go opt" disabled={!optionOpen(s, o, R)} onClick={() => choose(inc, o.id)}>
           <span class="c-body"><span class="c-label">{o.label}</span>{note && <span class="c-sub">{note}</span>}</span></button></li>; })}
     </ol>} />;

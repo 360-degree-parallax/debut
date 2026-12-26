@@ -1,3 +1,5 @@
+import {cuts as sceneCuts} from './free-eight-copy';
+import {inEight,fieldDef,pitch,newsPitch,fieldChoice,cutChoice,careChoice,allows8,say8} from './free-eight';
 // 사건 · 연락(data/incidents.json). 값이 문턱을 넘으면 열리고(day-loop §3-1), 선택지로 답한다.
 // 시한이 지나면 멤버가 기질대로 알아서 처리(§3-3). blocking 사건이 열려 있으면 시계가 멈춘다.
 // 사건 문장은 그대로 연락(Message)으로 들어간다. 문장 채우기는 여기서(이름 · 그룹만, 조사 엔진 사용).
@@ -70,7 +72,7 @@ const DATA = incidentsJson as unknown as { incidents: IncidentDef[]; familyGap?:
 export const INCIDENTS: IncidentDef[] = DATA.incidents;
 /** 묶음(family) → 마지막으로 열린 날부터 다시 열리기까지 날수(가안). '_'로 시작하는 키는 설명. */
 export const FAMILY_GAP: Record<string, number> = Object.fromEntries(Object.entries(DATA.familyGap ?? {}).filter(([k]) => !k.startsWith('_')));
-export const incidentDef = (id: string) => INCIDENTS.find((d) => d.id === id);
+export const incidentDef = (id: string) => INCIDENTS.find((d) => d.id === id) ?? fieldDef(id);
 
 export const absMin = (day: number, minute: number) => day * 1440 + minute;
 export const nowAbs = (st: GameState) => absMin(st.day, st.minute);
@@ -262,6 +264,19 @@ export function fillText(st: GameState, text: string, members: string[]): string
   return render(text, vars) ?? text.replace(/\{[^}]*\}/g, '');
 }
 
+export function openEight(st:GameState,media=false){
+ const cue=media?newsPitch(st):st.running?pitch(st,st.running.order):undefined;
+ if(!cue)return;
+ const def=incidentDef(cue.id)!;
+ const inc=openOne(st,def,cue.who?[cue.who]:[],true);
+ inc.page8=cue.page;
+ inc.blocking=true;
+ if(media&&cue.id==='live_slip')say8(st,inc.uid+'context',cue.who,sceneCuts[cue.page.code]!.direct);
+ const msg=st.inbox.find(m=>m.incident===inc.uid)!;
+ msg.text=cue.text.replaceAll('|','\n');
+ return inc;
+}
+
 function openOne(st: GameState, def: IncidentDef, members: string[], hard: boolean): Incident {
   const k = keyOf(def.id, members);
   const inc: Incident = {
@@ -301,6 +316,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
     if (today.filter((i) => i.id === def.id).length >= L.sameIdPerDay) continue;
     if (idResting(st, def.id, R)) continue;
     for (const c of trig(st, rng, t, orders)) {
+      if(def.id==='skip_practice'&&st.incidents.some(i=>i.page8&&i.id==='sick'&&i.chosen!=='endure'&&i.day>=st.day-st.day%7&&i.members[0]===c.members[0]))continue;
       const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
       if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) continue;
@@ -316,6 +332,16 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
     let idx = 0;
     while (idx < pool.length - 1 && (r -= w[idx]!) > 0) idx++;
     const { def, c } = pool[idx]!;
+    // 기존 추첨 순서를 보존한다. 근거가 없는 기사를 다른 연락으로 다시 뽑지 않는다.
+    if(inEight(st)&&['sick','good_review','live_slip'].includes(def.id)){
+      if(def.id==='sick'&&st.phase==='running'&&!st.queue.length){
+        const book=st.filmBook??={tried:[],takes:[]};
+        book.lowAtClose=st.day;
+        const card=st.results.at(-1),m=st.members.find(x=>x.id===c.members[0]);
+        if(card?.day===st.day&&m)card.text+='\n'+m.name+' · 퇴근 시 체력 '+Math.round(m.state.stamina);
+      }
+      break;
+    }
     const inc = openOne(st, def, c.members, c.hard);
     if (!c.hard) softToday++;
     nToday++;
@@ -365,7 +391,9 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   let roll: Roll | null = null;
   let eff: Effects = opt.effects ?? {};
   let scale = 1;
-  if (opt.check) {
+  const visit=inc.page8&&inc.id==='sick'&&optId==='clinic';
+  if(!allows8(st,inc,optId,R))return null;
+  if (opt.check && !visit) {
     if (auto) eff = opt.fail ?? {}; // 멤버가 혼자 처리하면 판정 없이 실패 쪽
     else {
       roll = rollCheck(st, { ...opt.check, members: inc.members }, rng, R);
@@ -374,6 +402,8 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
       scale = R.gradeScale[roll.grade];
     }
   }
+  if(inc.page8&&optId==='use')eff={};
+  if(inc.page8?.short&&optId==='rest')eff={'m.stamina':18};
   const ev = buildEvent(st, { id: `${inc.uid}>${opt.id}`, day: st.day, minute: st.minute, kind: inc.id }, eff, { members: inc.members, scale }, R);
   if (!auto) for (const d of ev.deltas) {
     if (d.kind === 'skill' && d.by > 0) d.by *= R.studio.eventRate;
@@ -386,7 +416,10 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   inc.chosen = opt.id;
   shootChosen(st, inc, opt.id, auto, R);
   const who = inc.members[0];
-  if (opt.reply && who && !auto) {
+  if(inc.page8&&!auto){
+    const reply=inc.id==='sick'?careChoice(st,inc,opt.id):inc.page8.take?cutChoice(st,inc,opt.id):fieldChoice(st,inc,opt.id);
+    if(reply)say8(st,inc.uid+'answer',who!,reply);
+  }else if (opt.reply && who && !auto) {
     st.inbox.push({ id: `${inc.uid}#reply`, day: st.day, minute: st.minute + 1, channel: def.channel === 'group' ? 'group' : 'dm', from: who, to: 'manager', text: opt.reply, read: false });
   }
   return { incident: inc, def, option: opt, roll, event: ev, auto, ...(note ? { note } : {}) };
