@@ -24,7 +24,7 @@ it('팬 명부는 79명, 20명 커버와 아이콘. 공개 전에는 8명만 보
 });
 it('새로 그린 팬 프사는 제 계정에 붙고, 없는 계정은 예전 그림이나 첫 글자로 남는다',()=>{
   const files=Object.keys(import.meta.glob('../../04-scenario/pulse-art/*-icon.webp',{query:'?url'})).map(p=>Number(p.match(/(\d\d)-icon/)![1]));
-  expect(files).toHaveLength(49);
+  expect(files).toHaveLength(67);
   const all=[...book.fans.map(f=>f.id),'bible:springbreak','bible:summer','bible:print','bible:classmate','bible:morningcall'];
   all.forEach((id,i)=>{
     const icon=fanArt(id,'icon');
