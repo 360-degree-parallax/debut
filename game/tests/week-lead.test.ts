@@ -70,7 +70,7 @@ describe('목표를 이루는 날',()=>{
     }
   });
   it('촬영은 한 주에 하루. 수요일에 찍으면 금요일에는 찍지 않는다',()=>{
-    const s=monday();chooseMission(s,'group-video',R);
+    const s=only(monday(),'group-video');expect(chooseMission(s,'group-video',R)).toBe(true); // PR #411 시작 값에서는 이 시드의 후보에 합동 영상이 없어 후보를 넣어 줌
     const on=(w:StudioState,d:number)=>shootDay(s,w,21+d,R);
     const both=plan(s,'practice','practice','live','practice','live'),fri=plan(s,'practice','practice','practice','practice','live');
     expect([!!on(both,2),!!on(both,4)]).toEqual([true,false]);

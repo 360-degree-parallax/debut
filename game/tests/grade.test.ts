@@ -157,3 +157,19 @@ it('새 팀의 28축을 각각 300점 낮추고 동일 조건에서 연습과 �
     }
   }
 });
+
+it('PR #411 전의 값으로 시작한 저장은 그때와 같은 보정으로 자란다',()=>{
+  const prev=R.opening.fixed4Prev!;
+  expect(prev.start.T01!.vocal).toBe(19);
+  expect(prev.growthStart.T01!.vocal).toBe(22);
+  // 예전 판의 규칙(지금 값 자리에 예전 값, 예전 값 묶음 없음)
+  const before={...R,opening:{...R.opening,fixed4Start:prev.start,fixed4GrowthStart:prev.growthStart,fixed4Prev:undefined}};
+  const s=newOpeningGame(1,R,F,'fixed4');
+  finishPrologue(s,'x','f','nerve',R,F);
+  for(const m of s.members)for(const k of SKILLS)s.opening!.baseline!.skills[m.id]![k]=m.skills[k]=prev.start[m.id]![k]!;
+  for(const m of s.members)for(const k of SKILLS)for(const field of [false,true])
+    expect(growthAmount(s,m.id,k,1,R,field),`${m.id} ${k}`).toBe(growthAmount(s,m.id,k,1,before,field));
+  const got=growthAmount(s,'T01','vocal',1,R);
+  s.opening!.baseline=null;
+  expect(got).toBeLessThan(growthAmount(s,'T01','vocal',1,R)); // 보정이 실제로 붙어 있었음
+});

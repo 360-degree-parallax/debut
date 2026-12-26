@@ -302,7 +302,7 @@ describe('이번 주 순위 카드 · 순위 발표', () => {
   it('쉬운 후보 방송은 4위에서도 후보', () => {
     let found = false;
     for (let v = 1; v < 100 && !found; v++) {
-      const s = live();
+      const s = live(1); // PR #411 시작 값: 시드 3은 점수가 5위에서 3위로 건너뛰어 4위가 없음
       s.activity!.stages = [{ day: 9, pts: 1, grade: 'success', show: 'chart_now' }];
       const r = rankAt(v, 0, s).r;
       if (r.rank === R.activity.ranking.easyNomineeRank) { expect(r.easy && r.nominee).toBe(true); found = true; }

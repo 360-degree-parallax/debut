@@ -286,7 +286,7 @@ describe('숨김 값 · 예시값', () => {
 });
 
 it('POST 방송 동행과 세 명의 합동 연습을 같은 시간에 저장한다',async()=>{
-  const s=setup(7,3);
+  const s=setup(7,11); // PR #411 시작 값에서 방송 동행 제안이 오는 시드
   const c=offers(s).find(x=>x.task==='field_escort')!;
   const w=s.studio=draft(s,R);
   w.jobs=[{task:'train_team4',approach:'order',members:s.members.map(m=>m.id)},{task:'train_team4',approach:'order',members:s.members.map(m=>m.id),half:'pm'}];
@@ -307,7 +307,7 @@ it('POST 방송 동행과 세 명의 합동 연습을 같은 시간에 저장한
 });
 
 it('먼저 확정한 방송 동행을 유지한 채 나머지 멤버에게만 안무 연습을 배정한다',async()=>{
-  const s=setup(7,3);
+  const s=setup(7,11); // PR #411 시작 값에서 방송 동행 제안이 오는 시드
   const c=offers(s).find(x=>x.task==='field_escort')!;
   const w=s.studio=draft(s,R);
   w.jobs=[];

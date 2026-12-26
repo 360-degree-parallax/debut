@@ -137,8 +137,15 @@ export function growthAmount(st: GameState, memberId: string, skill: SkillId, sl
   const remaining = Math.max(0, m.potential.ceiling[skill] - m.skills[skill]);
   // 같은 누적 성장에 같은 보상. 천장에 가까워지면 보정 폭을 줄여 도달 가능한 상한은 보존한다.
   const start = st.opening?.flow==='fixed4' ? st.opening.baseline?.skills[memberId]?.[skill] : undefined;
-  const ref = R.opening.fixed4GrowthStart?.[memberId]?.[skill];
-  const offset = start!=null&&ref!=null&&start===R.opening.fixed4Start[memberId]?.[skill] ? Math.max(0,ref-start) : 0;
+  // 저장의 시작 줄이 어느 값(지금 · PR #411 전)인지 보고 그 값의 보정을 붙임. 천장에 깎인 칸이 있을 수 있어 절반 넘게 같으면 그 값, 둘 다 아니면 보정 없음.
+  const row = st.opening?.baseline?.skills[memberId];
+  const same = (of?: Record<string, number>) => SKILLS.filter((k) => row?.[k] === of?.[k]).length > SKILLS.length / 2;
+  const now = R.opening.fixed4Start[memberId];
+  const prev = R.opening.fixed4Prev;
+  const [from, to] = same(now) ? [now, R.opening.fixed4GrowthStart?.[memberId]]
+    : same(prev?.start[memberId]) ? [prev!.start[memberId], prev!.growthStart[memberId]] : [undefined, undefined];
+  const ref = to?.[skill];
+  const offset = start!=null&&ref!=null&&start===from?.[skill] ? Math.max(0,ref-start) : 0;
   const gap = remaining - Math.min(offset, remaining * 0.2);
   const f = (field ? G.fieldFactor?.[skill] : undefined) ?? G.innateFactor[skill] ?? 1; // 현장 성장은 fieldFactor가 있으면 그것(매혹은 활동으로 큼)
   const mf = G.motivationFactor;
