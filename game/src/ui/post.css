@@ -13,6 +13,8 @@
 .wrap.app .post.mx::after{content:'';position:absolute;z-index:1;left:35.4%;top:0;bottom:0;width:1px;background:#ffffff24;pointer-events:none}
 .wrap.app .post.mx .mx-art[data-art=C02]{object-position:90% 12%}
 .wrap.app .post.mx .mx-art[data-art=C12]{object-position:75% 12%}
+/* 사람 없는 알림의 사무실 그림은 글이 먼저 읽히게 어둡게 */
+.wrap.app .post.mx .mx-art.is-room{object-position:46% 50%;filter:brightness(.62)}
 
 /* 머리 줄 · 칸 고르기 */
 .wrap.app.tab-mail main.tabbed .pane-news.post.mx .po-top{position:relative;z-index:2;grid-column:1;grid-row:1;display:block;min-height:0;margin:0;padding:calc(12px + 1cqh) 0 0 2.9cqw;border:0;background:none!important}
@@ -48,9 +50,11 @@
 
 /* 고른 메일: 상자 없이 글만 */
 .wrap.app .post.mx .mx-thread{position:relative;z-index:2;grid-column:2;grid-row:1/-1;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;gap:7px;margin:0;padding:calc(14px + 2cqh) 0 12px 3.2cqw}
-.wrap.app .post.mx:has(>.mx-acts) .mx-thread{padding-bottom:64px}
+/* 글은 「보류 · 거절」 위에서 끝남: 단추 뒤로 비치지 않게(DEC-418) */
+.wrap.app .post.mx:has(>.mx-acts) .mx-thread{margin-bottom:56px;padding-bottom:4px}
 .post.mx .mx-card{flex:none;margin:0;padding:0 0 6px;border:0;border-radius:0;background:none;color:#fff}
-.wrap.app .post.mx .mx-head{display:block;margin:0 0 10px;padding:0 0 9px;border:0;background:linear-gradient(#ffffff30,#ffffff30) left bottom/100% 1px no-repeat}
+/* 머리말을 위에 붙여 두면 넘겨 볼 때 글과 겹침(DEC-418) */
+.wrap.app .post.mx .mx-head{position:static;display:block;margin:0 0 10px;padding:0 0 9px;border:0;background:linear-gradient(#ffffff30,#ffffff30) left bottom/100% 1px no-repeat}
 .wrap.app .post.mx .mx-head h2{margin:0 0 6px;color:#fff;font-size:calc(var(--s) + 9px);font-weight:700;letter-spacing:var(--px-track);line-height:1.3;text-shadow:0 0 10px #120a26}
 .wrap.app .post.mx .mx-head p{margin:0;color:#fff;font-size:calc(var(--s) + 1px);line-height:1.5}
 .post.mx .mx-head p b{margin-right:.5em;font-weight:700}

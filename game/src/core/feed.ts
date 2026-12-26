@@ -1169,9 +1169,9 @@ export function visibleLines(p: FeedPost, now: number, R: Rules): { text: string
   return p.lines.slice(0, Math.min(3, comments)).map((text, i) => ({ text, id: p.lineIds?.[i] ?? '' }));
 }
 
-/** 팬 글의 이름표. 예전 저장에 옛 이름으로 적힌 글도 그 글이 올라온 때의 프로필로 보여 준다(저장은 그대로). */
+/** 팬 글의 이름표. 옛 이름으로 적힌 글도, 이름표 없이 저장된 글도 그 글이 올라온 때의 프로필로 보여 준다(저장은 그대로). */
 function bylineOf(st: GameState, p: FeedPost) {
-  const who = p.kind === 'fan' && p.byline ? accountAt(st, identity(st, p), p.at) : undefined;
+  const who = p.kind === 'fan' ? accountAt(st, identity(st, p), p.at) : undefined;
   return who ? { name: who.nick, handle: who.handle } : p.byline;
 }
 
@@ -1198,7 +1198,7 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
     const lines=visibleLines(p,now,R).map(l=>namedLine(st,l.text,p.at)), byline=bylineOf(st,p);
     const likes = reactions(p, 'likes', now, R), comments = Math.max(lines.length,reactions(p, 'comments', now, R));
     const author = p.kind === 'official' ? `${st.group.name || '우리 팀'} 공식` : p.kind === 'member' ? nameOf(st, p.author) || '멤버' : fanDef(p.author)?.nick ?? '팬 계정';
-    const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (fanDef(p.author)?.handle ?? 'fan');
+    const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (byline?.handle ?? fanDef(p.author)?.handle ?? 'fan');
     return {
       at: p.at, unread: p.kind !== 'official' && p.at <= now && p.at > seen.pulse,
       id: p.id, material:p.material, reviewPhoto:p.reviewPhoto, cutId: p.cutId, kind: p.kind, author:byline?.name??author, byline, personalId:p.personalId, attachment:p.attachment, tag, photo: p.photo, text: p.text, likes, comments,
