@@ -1,3 +1,5 @@
+import { debutTitle, trackLabel } from '../core/track-names';
+import { planFor } from '../core/team';
 import {useRef,useState} from 'preact/hooks';
 import {memberColor} from './vn-logic';
 import type {GameState} from '../core/model';
@@ -7,7 +9,6 @@ import type {CostumeProduct} from '../core/costumes';
 import {R} from '../game';
 
 type Run = (f:(s:GameState)=>unknown)=>void;
-const trackName = (t:AlbumTrack,i:number) => t.kind === 'title' ? '타이틀곡' : '수록곡 ' + i;
 const who = (s:GameState,id:string) => s.members.find(m=>m.id===id)?.name ?? '기록된 멤버';
 
 function Shares({s,track}:{s:GameState;track:AlbumTrack}) {
@@ -50,6 +51,8 @@ function Blocks({s,center,draft,change}:{s:GameState;center:string|null;draft:Re
 }
 
 export function PartEditor({s,run,comeback,onEdit}:{s:GameState;run:Run;comeback:number;onEdit:(editing:boolean)=>void}) {
+  const album = planFor(s,comeback)?.album;
+  const trackName = (t:AlbumTrack,i:number) => trackLabel(album,t.id,i,debutTitle(s,comeback));
   const [id,select]=useState('');
   const [draft,change]=useState<Record<string,string>>({});
   const [notice,say]=useState('');
