@@ -4,6 +4,7 @@
 // 조건은 실제 상태에서만(날 · 팀원 · 한 업무 · 고른 답 · 공개 글 …, 아래 test). 조건이 안 맞는 가지는 건너뛰고, 기다려야 하는 조건(req)은 reqGive일 넘게 안 맞으면 그 장면만 건너뜀.
 // 숨김 값(라포 · 가드 …)은 조건에 읽지도 글에 내지도 않음. 효과는 작은 묶음(rules link.fx)만. 글은 Codex 것 그대로, 줄 나누기와 표정(mood)만.
 import { feedLinkReaction, visibleLines } from './feed';
+import {firstCalls,firstQuestion,reveal} from './first-calls';
 import linkJson from '../../data/link-events.json';
 import openUpJson from '../../data/open-up.json';
 import type { Rules } from './config';
@@ -122,7 +123,8 @@ export function ensureLink(st: GameState): LinkState {
 }
 
 const LR = (R: Rules): LinkRules => R.link;
-const evDef = (id: string) => LINK.events.find((e) => e.id === id);
+const evDef = (id: string) => (id.startsWith('phone') ? firstCalls : LINK.events).find((e) => e.id === id);
+const allEvents = () => [...LINK.events,...firstCalls];
 const has = (st: GameState, id: string) => st.members.some((m) => m.id === id);
 const nameOf = (st: GameState, id: string) => st.members.find((m) => m.id === id)?.name ?? '';
 
@@ -150,6 +152,10 @@ export function test(st: GameState, R: Rules, c: string, ev?: LkEvState): boolea
   const arg = c.indexOf(':') < 0 ? '' : c.slice(c.indexOf(':') + 1);
   const L = st.link;
   switch (k) {
+    case 'phonePractice': return !!ev && st.processed.some(row=>{
+      const match=/^d(\d+):(practice_group|train_team4)[.:]/.exec(row);
+      return !!match&&Number(match[1])>=ev.due;
+    });
     case 'day': return st.day >= Number(arg);
     case 'has': return arg.split('+').every((id) => has(st, id));
     case 'done': return !!L?.ev[arg]?.done;
@@ -286,7 +292,7 @@ export function lkSync(st: GameState, R: Rules): void {
   const L = st.link;
   if (!L) return;
   const ch = ensureChat(st);
-  for (const e of LINK.events) {
+  for (const e of allEvents()) {
     const es = L.ev[e.id];
     if (!es || es.done || !es.wait) continue;
     const b = e.beats[es.i];
@@ -404,6 +410,10 @@ export function lkCallOptions(st: GameState, R: Rules): { id: string; label: str
   const [eid, bid] = splitTpl(c.script);
   const f = beatOf(eid, bid);
   const es = st.link?.ev[eid];
+  if(eid==='phone01'&&es&&!es.picks.open){
+    const seen=st.visits?.some(v=>v.done&&v.place==='practice'&&(v.who??v.ids).includes('T01'));
+    return firstQuestion.filter(o=>o.id!=='seen'||seen).map(({id,label})=>({id,label}));
+  }
   return f && es ? visibleOpts(st, R, f.b, es).map((o) => ({ id: o.id, label: o.label })) : [];
 }
 
@@ -424,6 +434,16 @@ export function lkChoose(st: GameState, optId: string, R: Rules): boolean {
   const f = beatOf(eid, bid);
   const es = st.link?.ev[eid];
   const t = ch.threads.find((x) => x.id === c.thread);
+  if(eid==='phone01'&&es&&t&&!es.picks.open){
+    const choice=firstQuestion.find(o=>o.id===optId);
+    if(!choice||!lkCallOptions(st,R).some(o=>o.id===optId))return false;
+    es.picks.open=optId;
+    const at=(t.lines.at(-1)?.at??absNow(st))+1;
+    c.cursor=t.lines.filter(l=>l.kind!=='note'&&l.kind!=='result').length;
+    t.lines.push({at,from:'manager',text:choice.label},...build(st,es,[...choice.lines!,...reveal],at+1));
+    t.chosen.push(optId);
+    return true;
+  }
   const early=onPause(c)&&optId===earlyAnswer.id;
   const o:LkOpt|undefined = early ? {...earlyAnswer,fx:'n',lines:[['T03','아, 네. 그럼 내일 뵐게요.']]} :
     lkCallOptions(st, R).find((x) => x.id === optId) && f?.b.opts?.find((x) => x.id === optId);
@@ -497,7 +517,7 @@ function send(st: GameState, R: Rules, rng: Rng, c: Cand): void {
     es = L.ev[e.id] = { start: st.day, i: c.i, due: st.day, wait: null, picks: {}, done: false };
     for (let k = 0; k < c.i; k++) es.picks[e.beats[k]!.id] = 'skip'; // 처음부터 건너뛴 장면
     if (e.gate.includes('praise2')) { const k = CHAT.first.kinds.find((x) => x.id === 'praise'); if (k) es.facts = { 칭찬: k.text }; }
-    L.lastStart = st.day;
+    if(!e.id.startsWith('phone')) L.lastStart = st.day;
   }
   const td = L.today.day === st.day ? L.today : { day: st.day, n: 0, c: 0 };
   L.today = { day: st.day, n: td.n + (b.ch === 'call' ? 0 : 1), c: td.c + (b.ch === 'call' ? 1 : 0) };
@@ -535,10 +555,11 @@ export function lkDraw(st: GameState, R: Rules, when: 'morning' | 'night'): void
   const callOk = !(ch.callDay === st.day || !callOpen(st, R) || hasBlocking(st) || (ch.call && ['ring', 'live', 'later'].includes(ch.call.status)));
   const groupOk = featureOpen(st, 'social', R) && st.members.length >= 2;
   const ok = (b: LkBeat) => fits(b) && !closedFor(st, b) && (b.ch === 'call' ? callOk && td.c < 1 : msgOk) && (b.ch !== 'group' || groupOk);
-  const rank = (e: LkEvent) => LINK.events.indexOf(e);
+  const order=allEvents();
+  const rank = (e: LkEvent) => order.indexOf(e);
   // 1) 이미 시작한 사건의 다음 장면
   const due: Cand[] = [];
-  for (const e of LINK.events) {
+  for (const e of allEvents()) {
     const es = L.ev[e.id];
     if (!es || es.done || es.wait || es.due > st.day) continue;
     const n = nextBeat(st, R, e, es);
@@ -548,6 +569,13 @@ export function lkDraw(st: GameState, R: Rules, when: 'morning' | 'night'): void
     if (ok(n.b)) due.push({ e, es, b: n.b, i: n.i });
   }
   if (due.length) { due.sort((a, b) => rank(a.e) - rank(b.e)); return withRng(st, (rng) => send(st, R, rng, due[0]!)); }
+  // 승재의 참고 영상은 3~5주차에 한 번. 이틀 뒤의 전화와 같은 사건으로 보존한다.
+  const ref=firstCalls[0]!;
+  if(when==='morning'&&st.firstWeek08?.free&&!L.ev[ref.id]&&has(st,'T01')&&
+     ref.gate.every(g=>test(st,R,g))&&ok(ref.beats[0]!)&&L.lastStart!==st.day&&
+     taskCount(st,'train_team4|practice_group|train_solo')>=2){
+    return withRng(st,rng=>send(st,R,rng,{e:ref,b:ref.beats[0]!,es:null,i:0}));
+  }
   // 2) 새 사건
   if (L.lastStart + LR(R).startGap > st.day) return;
   const fresh: Cand[] = [];
@@ -584,3 +612,19 @@ function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
 }
 
 export { arrived };
+
+// 일반 수신 확률만 공유한다. 먼저 편성된 관계 전화는 그대로 두고 첫 팀은 같은 원고를 재생하지 않는다.
+export function drawFirstCall(st:GameState,R:Rules,rng:Rng,blocked:Set<string>){
+  const L=ensureLink(st),ch=ensureChat(st);
+  const latest=ch.threads.slice().reverse().find(t=>t.kind==='call')?.room;
+  const valid=firstCalls.filter(e=>{
+    const b=e.beats[0]!;
+    return b.ch==='call'&&!L.ev[e.id]&&has(st,b.who!)&&!blocked.has(b.who!)&&
+      !closedFor(st,b)&&e.gate.every(g=>test(st,R,g));
+  });
+  const rest=valid.filter(e=>e.members[0]!==latest);
+  const pool=rest.length?rest:valid;
+  if(!pool.length)return;
+  const e=pool[rng.int(0,pool.length-1)]!;
+  send(st,R,rng,{e,b:e.beats[0]!,es:null,i:0});
+}

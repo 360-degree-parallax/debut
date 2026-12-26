@@ -1,3 +1,4 @@
+import {reclassify} from '../src/core/relations';
 // PR #33 첫 팀 화법 V5.1: 호칭 · 말높이 방향 · 숨김 값 낱말 · 글 점검(link-voice.ts, data/link-voice.json).
 import { describe, expect, it } from 'vitest';
 import { RULES as R, TEST_FIXTURE as F } from '../src/core/config';
@@ -130,11 +131,13 @@ describe('매니저 호칭 · 멤버별', () => {
     setAddrPref(st, 'T20', { call: 'none' }); // 철회
     expect(card()).toBe('매니저님');
   });
-  it('도하는 ㅎㅎ 후보도 없음', () => {
+  it('도하도 편한 개인톡에서만 웃음 후보 허용', () => {
     const st = start();
     const m = st.members.find((x) => x.id === 'T03')!;
     st.rel.mgr['T03']!.chemi = 100; st.rel.mgr['T03']!.guard = 0; m.state.mental = 80; m.speech.play = 90;
-    expect(voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R).laugh).toBe(false);
+    reclassify(st,R);
+    expect(voiceCard(st, m, { channel: 'dm', serious: false, private: true }, R).laugh).toBe(true);
+    expect(voiceCard(st,m,{channel:'dm',serious:true,private:true},R).laugh).toBe(false);
   });
 });
 
@@ -193,7 +196,7 @@ describe('글 점검기', () => {
     expect(addressViolations('T02', '준희 형 이거 봐요', CAST)).toHaveLength(1);
     expect(addressViolations('T03', '승재 형 이거 봐요', CAST)).toEqual([]);
     expect(addressViolations('T02', '준희야 이거 좀 들어', CAST)).toEqual([]);
-    expect(addressViolations('T03', '아 그래요 ㅎㅎ', CAST)).toEqual(['도하 ㅎㅎ']);
+    expect(addressViolations('T03', '아 그래요 ㅎㅎ', CAST)).toEqual([]);
     expect(addressViolations('T20', '아 그래요 ㅎㅎ', CAST)).toEqual([]);
   });
   it('LINK 사건 · 멤버 상태 글 · DAY 4 이후 대본에 호칭 위반이 없음', () => {
@@ -254,7 +257,7 @@ describe('AI 대화 지시문', () => {
     const st = start();
     const g = (id: string, o: Partial<AddressCtx> = {}) => aiGuide(st, id, { ...base, ...o, day: 8, slot: 'night' }, R).join('\n');
     expect(new Set(R.linkVoice.firstTeam.map((id) => g(id))).size).toBe(4);
-    expect(g('T03')).toContain('ㅎㅎ를 쓰지 않는다');
+    expect(g('T03')).toContain('웃음은 편한 개인톡에만');
     const allowed = (t: string) => t.split('\n').find((l) => l.startsWith('매니저를 직접 부를 때'))!;
     expect(allowed(g('T03'))).toBe('매니저를 직접 부를 때 허용된 말: 매니저님. 호칭이 필요 없는 말은 생략한다.');
     expect(g('T03')).not.toContain('맨님');
@@ -287,9 +290,9 @@ describe('말풍선 줄이기 · 웃음', () => {
     expect(voice(st, 'T04', v, {}, 's', R)).toEqual(['아 그렇구나']);
     expect(voice(st, 'T02', { d: '네|그럼 내일 뵐게요' }, {}, 's', R)).toEqual(['네']);
   });
-  it('도하는 ㅎㅎ가 붙어도 지워지고 다른 멤버는 그대로', () => {
+  it('도하를 포함해 직접 쓴 웃음은 보존', () => {
     const st = start();
-    expect(voice(st, 'T03', { d: '아 그래요 ㅎㅎ' }, {}, 's', R)).toEqual(['아 그래요']);
+    expect(voice(st, 'T03', { d: '아 그래요 ㅎㅎ' }, {}, 's', R)).toEqual(['아 그래요 ㅎㅎ']);
     expect(voice(st, 'T20', { d: '아 그래요 ㅎㅎ' }, {}, 's', R)).toEqual(['아 그래요 ㅎㅎ']);
   });
 });

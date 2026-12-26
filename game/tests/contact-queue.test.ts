@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
-import {arrived,ensureChat,readRoom,replyChat,threadOptions} from '../src/core/chat';
+import {answerCall,declineCall,laterCall,ringing,arrived,ensureChat,readRoom,replyChat,threadOptions} from '../src/core/chat';
 import {postRows,sendReply} from '../src/core/post';
 import {ensureHand} from '../src/core/hand';
 import {deserialize,serialize} from '../src/core/save';
@@ -67,4 +67,44 @@ test('같은 방의 안부는 질문에 답한 뒤 마지막 답장 아래에 �
   }
   expect(arrived(s,other)).toBe(true);
   expect(other.at).toBeGreaterThan(t.lines.at(-1)!.at);
+});
+test('전화는 대기 LINK까지 끝내는 순간 울린다. 읽음·중간 답·저장·POST는 마지막 답이 아니다',()=>{
+  let s=setup();s.phase='running';
+  s.chat!.call={id:'pending',script:'call_homesick',member:'T20',at:s.day*1440+s.minute,status:'ring',urgent:false,thread:null};
+  syncContacts(s);
+  readRoom(s,'T01');
+  expect(ringing(s)).toBeNull();
+  expect(answerCall(s,R)).toBe(false);
+  expect(laterCall(s)).toBe(false);
+  expect(declineCall(s,R)).toBe(false);
+  for(const id of ['ok','hear','second','allow']){
+    expect(replyChat(s,'one',id,R)).toBe(true);
+    expect(ringing(s)).toBeNull();
+  }
+  s=deserialize(serialize(s))!;
+  s.minute+=60;syncContacts(s);
+  expect(ringing(s)).toBeNull();
+  const now=s.day*1440+s.minute;
+  expect(replyChat(s,'two','want',R)).toBe(true);
+  expect(ringing(s)).toMatchObject({id:'pending',at:now});
+  expect(answerCall(s,R)).toBe(true);
+  expect(ringing(s)).toBeNull();
+});
+test('미래 LINK와 읽기 전용 안부는 전화 대기 사유가 아니다',()=>{
+  const s=setup(),ch=s.chat!,at=s.day*1440+s.minute;
+  ch.threads[0]!.at+=90;ch.threads[1]!.status='read';
+  ch.call={id:'now',script:'lk:rice:pot',member:'T02',at,status:'ring',urgent:false,thread:null};
+  syncContacts(s);
+  expect(ringing(s)?.id).toBe('now');
+});
+test('밤에 예약된 관계 전화도 마지막 LINK 직후 열고 다음 POST는 앞세우지 않는다',()=>{
+  const s=setup(),ch=s.chat!,at=s.day*1440+s.minute;
+  s.phase='night';
+  ch.threads.shift();
+  ch.call={id:'rice',script:'lk:rice:pot',member:'T02',at:at+80,status:'ring',urgent:false,thread:null};
+  syncContacts(s);
+  expect(ringing(s)).toBeNull();
+  expect(replyChat(s,'two','want',R)).toBe(true);
+  expect(ringing(s)).toMatchObject({id:'rice',at});
+  expect(ch.delivery?.active).toBe('');
 });

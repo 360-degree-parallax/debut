@@ -6,6 +6,7 @@
 2026-12-26 · Claude · 수첩 화면을 없애고 LINK 「나에게」 방으로 옮겨 배포([DEC-381](06-decisions/decision-log.md)). 할 일과 기록은 일정과 보고, 활동 이력은 TEAM, 프로필은 LINK 카드, 저장은 전체 메뉴. 남은 일: 새 이름 다듬기(`me-room.json`, `desk.json`), 대사와 안내 문장에 남은 「수첩」. 합계 유지.
 2026-12-26 · Claude · LINK 사진첩 하나로 · 포스터 완성은 LINK 사진으로 · PULSE 계정 중심 화면 · 콘셉트 회의 「앨범 재킷」을 배포([DEC-370](06-decisions/decision-log.md) · [DEC-377](06-decisions/decision-log.md) · [DEC-380](06-decisions/decision-log.md) · [DEC-384](06-decisions/decision-log.md)). 남은 일: 재킷 그림 열 장은 기존 그림 임시 배정(`meeting-room.json`), 자리글 다듬기. 합계 유지.
 2026-12-26 · Claude · 아침 「오늘 일 바꾸기」 한 장과 HOME 밤 「차오르는 달」, 플레이에서 찾은 오류 9건을 배포([DEC-379](06-decisions/decision-log.md) · [DEC-378](06-decisions/decision-log.md)). 옛 요일 시간표와 「하루를 마칠까요?」 창은 뺌. 합계 유지.
+2026-12-26 · Codex · codex/call-voices-20 · 첫 팀 일반 전화 20편과 선택별 후속, LINK 네 사람과 자유 대화 지침, 욕설 정리. 기존 연락 콘텐츠 개편으로 제작판 합계 유지.
 2026-12-26 · Codex · codex/link-01-03-08 · 첫 팀 무료 1~8주 LINK-01·02·03·08. 태건의 30분, 승재와 태건의 랩, 도하의 프로필과 준희의 축제 영상. LINK·POST가 한 번에 한 건씩 답을 받도록 변경.
 2026-12-26 · Claude · 회사 통장 「돈의 흐름」 · 회사 성장 · 일정과 보고를 배포([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 콘셉트 회의는 「앨범 재킷」으로 확정하고 개발 시작([DEC-384](06-decisions/decision-log.md)). 남은 일: 「이뤘어요」 한 번 보여 주기와 인지도 오른 만큼은 저장이 필요해 보류. 합계 유지.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)).

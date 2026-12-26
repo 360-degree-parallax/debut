@@ -51,6 +51,7 @@ export interface ChatThread {
 }
 
 export interface ChatCall {
+  waitingForLink?:true; // 수신 시각이 됐지만 답할 LINK가 남아 아직 울리지 않음
   other?:string;
   cursor?:number;
   receipt?:boolean;

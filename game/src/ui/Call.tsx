@@ -247,7 +247,7 @@ function Phone({s,c,run,onEnd,onNote}:Props&{c:ChatCall}){
    run(x=>{
      const at=liveCall(x);
      if(at?.id!==c.id||!act.chat.callChoose(x,id))return;
-     if(scripted&&redial)return;
+     if(at.status==='live'){use(null);return;}
      if(scripted)onEnd?.(at.member);
      else {at.receipt=true;at.seconds=sec;}
    });

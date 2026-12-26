@@ -14,7 +14,16 @@ export function queued(s:GameState,id:string){
 }
 export function syncContacts(s:GameState){
   const ch=s.chat;
-  if(!ch||!freeLink(s))return;
+  if(!ch)return;
+  const call=ch.call;
+  if(!freeLink(s)){
+    if(call?.waitingForLink){
+      delete call.waitingForLink;
+      call.at=s.day*1440+s.minute;
+      ch.callDay=s.day;
+    }
+    return;
+  }
   const start=s.day*1440,now=start+s.minute,night=s.phase==='night';
   const old=ch.delivery;
   const q=ch.delivery=old?.day===s.day?old:{day:s.day,active:'',wait:[] as string[],last:-1440,slots:{} as Record<string,number>};
@@ -29,6 +38,17 @@ export function syncContacts(s:GameState){
     const card=t.vars.card?s.hand?.cards.find(c=>c.uid===t.vars.card):undefined;
     const fixed=t.kind==='life'||!!card||plan||!!t.vars.page||t.tpl.startsWith('lk:');
     list.push({id:key(t),at:t.at,due:card?.expires??s.day,fixed,urgent:!!card});
+  }
+  // 일반 연락 간격은 LINK끼리만 적용한다. 마지막 답의 같은 틱에서 수신을 연다.
+  const due=(at:number)=>at<=now||(night&&at<start+1440);
+  if(call?.status==='ring'&&due(call.at)){
+    if(list.some(x=>due(x.at)||x.id===q.active)){
+      call.waitingForLink=true;
+    }else if(call.waitingForLink){
+      delete call.waitingForLink;
+      call.at=now;
+      ch.callDay=s.day;
+    }
   }
   for(const row of rawPostRows(s,RULES)){
     if(row.state!=='need')continue;
@@ -49,7 +69,7 @@ export function syncContacts(s:GameState){
     q.active='';
     list.sort((a,b)=>Number(b.id.startsWith('link:fw.'))-Number(a.id.startsWith('link:fw.'))||Number(!!b.urgent)-Number(!!a.urgent)||a.due-b.due||Number(b.fixed)-Number(a.fixed)||a.at-b.at);
     const next=list.find(x=>(night||x.at<=now)&&(s.phase!=='running'||now-q.last>=60));
-    if(next){
+    if(next&&!(call?.status==='ring'&&due(call.at)&&!call.waitingForLink)&&call?.status!=='live'){
       q.active=next.id;q.last=now;
       const thread=ch.threads.find(t=>key(t)===next.id);
       if(thread&&thread.at>=start&&!thread.read&&!thread.chosen.length){
