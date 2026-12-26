@@ -63,7 +63,7 @@ import './work-summary.css';
 import './week-result.css';
 import './record/record.css';
 import './record/plan.css';
-import './record/money.css';
+import './record/bank-flow.css';
 import './team-star.css';
 import './group-level.css';
 import './studio-events.css';

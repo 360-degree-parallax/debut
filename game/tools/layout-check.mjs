@@ -732,8 +732,8 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       if (onSun && h >= 800 && (!goBox || goBox.y + goBox.height > h)) errs.push('홈 A: 하루 시작 버튼이 첫 화면 밖');
       await openRes(page);
       if (!(await page.locator('.tr-money .tr-balance').count())) errs.push('팀 기록 통장: 잔액이 없음');
-      // DEC-239: 등급 · 남은 분은 「들어오고 나간 내역 → 날짜별 내역」 안
-      await page.locator('[data-money-flow]').click(); await page.locator('[data-money-dated]').click(); await page.waitForTimeout(80);
+      // DEC-239 · 376: 등급 · 남은 분은 「날짜별 내역」 안
+      await page.locator('[data-money-dated]').click(); await page.waitForTimeout(80);
       for (const [sel, nm] of [['.mn-days .sband', '등급 · 멤버 점수'], ['.mn-days [data-studio-meter]', '남은 분 · 예약 비용']]) {
         if (!(await page.locator(sel).count())) errs.push(`팀 기록 통장: ${nm}이 없음`);
       }
@@ -1225,13 +1225,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('TEAM 시설');
   await office('money');
   await seen('.tr-money [data-shop]', 'TEAM 회사 통장');
-  await press('[data-money-books-open]');
-  await seen('[data-money-books] [data-books-house]', 'TEAM 회사 장부');
+  await press('[data-money-dated]');
+  await seen('[data-money-days]', 'TEAM 날짜별 내역');
   await press('.mn-close');
-  await press('[data-money-flow]');
-  await seen('[data-tr=flow]', 'TEAM 돈의 흐름');
-  await press('[data-view=month]');
-  await seen('[data-month-prev]', 'TEAM 돈의 흐름 월별');
   await closeRes(page);
   await office('dorm');
   await rec('TEAM 숙소');

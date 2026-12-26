@@ -1,4 +1,4 @@
-// 날짜별 내역: 통장의 흐름과 회사 장부가 같이 여는 전체 판(DEC-239).
+// 날짜별 내역: 통장의 흐름에서 여는 전체 판(DEC-239 · 376).
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
 import {cashFlow} from '../../core/cash-flow';
@@ -15,14 +15,14 @@ const won=(v:number)=>v.toLocaleString('ko-KR')+M.won;
 export function Days({s,f,current,close}:{s:GameState;f:Flow;current:boolean;close:()=>void}){
   const plan=cashFlow(s,R),today=cashToday(s);
   // 기간은 고른 보기를 따름. 달은 4주라 주 경계와 맞음
-  const first=f.month===null?f.from-f.from%7:f.from;
+  const first=f.from;
   const weeks=Array.from({length:4},(_,i)=>{
     const start=first+(3-i)*7,rows=f.rows.filter(r=>r.day>=start&&r.day<start+7);
     return {start,rows,income:rows.reduce((n,r)=>n+Math.max(0,r.by),0),spent:rows.reduce((n,r)=>n+Math.max(0,-r.by),0)};
   }).filter(w=>w.rows.length);
   const line=(label:string,value:string,down=false)=><p class="tr-line" key={label}><span>{label}</span><b class={down?'is-down':''}>{value}</b></p>;
   return <div class="mn-days" data-money-days>
-    <div class="mn-days-head"><h3>{M.days} · {f.month===null?M.recent:fill(M.month,{n:f.month+1})}</h3><button type="button" class="mn-close" onClick={close}>{M.close}</button></div>
+    <div class="mn-days-head"><h3>{M.days} · {fill(M.month,{n:f.month+1})}</h3><button type="button" class="mn-close" onClick={close}>{M.close}</button></div>
     <div class="mn-days-body tr-scroll">
       <section>
         {current&&<>

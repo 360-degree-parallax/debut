@@ -75,10 +75,9 @@ import { canResume, runWeek } from './week-run';
 import { HAND_DATA } from '../core/hand';
 import { StatusBar } from './StatusBar';
 import { TeamRecord, type RecordStart } from './record/TeamRecord';
-import type { ShopId } from './record/money-view';
 import { clearReturn, setReturn } from './return-nav';
 import { openConcertDesk } from './big/concert-nav';
-import { invite } from './record/Books';
+import { invite } from './record/money-view';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
 import { feeMail } from '../core/pending';
 import { given } from '../core/talk';
@@ -426,16 +425,12 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     requestShell(id);
     scrollTo(0, 0);
   };
-  /** 회사 통장 「열기」(DEC-239): 정하는 기존 화면으로 갔다가, 거기서 뒤로 가면 통장 */
-  const openShop = (id: ShopId) => {
+  /** 회사 통장의 목표 그림(DEC-376): 「회사 성장」으로 갔다가, 거기서 뒤로 가면 통장 */
+  const openGrowth = () => {
     const from = tab;
-    const back = () => { setTab(from); setRecord('money'); };
     setRecord(undefined);
-    if (id === 'lesson') { goMenu('weekly'); setReturn('weekly', back); return; }
-    if (id === 'concert') { setReturn('concert', back); openConcertDesk(); return; }
-    const to = id === 'company' ? 'growth' : id === 'dorm' ? 'dorm' : 'facility';
-    openTeam(to);
-    setReturn('company:' + to, back);
+    openTeam('growth');
+    setReturn('company:growth', () => { setTab(from); setRecord('money'); });
   };
   const screen = screenOf(s, tab);
   useEffect(() => logScreen(st.current, screen), [screen]);
@@ -575,7 +570,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         openPick:(day,act)=>{setRecord(undefined);goMenu('weekly');askWeekPick({day,act})},
         openMember:id=>{setRecord(undefined);openTeam('member',id)},
         openProfile:id=>{setRecord(undefined);openTeam('member',id)},
-        openShop:id=>openShop(id),
+        openGrowth,
         invest:()=>{setRecord(undefined);run(invite)},
       }}/>}
       {chapter?.key==='preview' && <LastDay s={s} label={chapter.title} lines={chapter.lines} done={()=>finish()} />}

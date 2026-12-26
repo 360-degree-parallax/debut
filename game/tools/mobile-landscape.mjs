@@ -131,9 +131,9 @@ try {
       const bank=async()=>{
         await game.locator('.tr-money').waitFor();
         await fits('dialog.tr');
-        await game.locator('[data-money-books-open]').tap();
-        await fits('[data-money-books] .mn-days-body');
-        await game.locator('[data-money-books] .mn-close').tap();
+        await game.locator('[data-money-dated]').tap();
+        await fits('[data-money-days] .mn-days-body');
+        await game.locator('[data-money-days] .mn-close').tap();
         await game.locator('.tr-money .tr-back').tap();
       };
       await spot('money');
