@@ -15,6 +15,8 @@ import { AnswerMark, answerLabel } from './incident-done';
 import { readResultLines } from './result-pref';
 import { LinkAlbum, type AlbumOpen } from './LinkGallery';
 import { LinkFaces, nextUnread } from './LinkFaces';
+import { MeRoom, type MeMemo } from './MeRoom';
+import { ME_ROOM, meEntries } from './me-room';
 import { ReplyMark, RoomSide, StageUp } from './LinkSide';
 import {LINK_THREAD,LEGACY_LINK} from '../core/fixed4';
 import { firstNightContacts, nightFrame, lineDelay, nightCount, spoken, useAuto, useLinkLines, weekendLines } from './first-night';
@@ -98,13 +100,18 @@ const isMember = (s: GameState, id: string) => s.members.some((m) => m.id === id
 export { waitingCount as chatWaiting } from '../core/chat';
 
 /** want.home = 홈 소식에서 연 방(뒤로 가면 홈으로). reset = 하단 LINK 탭을 누를 때마다 늘어나는 수(방을 닫고 첫 화면으로). */
-export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean } | {gallery:true;n:number;team?:boolean;cut?:string} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
+export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, active=true }: { active?:boolean; s: GameState; run: Run; choose: Choose; want?: { room: string; n: number; home?: boolean; tab?: string } | {gallery:true;n:number;team?:boolean;cut?:string} | null; goNote?: (id: string) => void; goDay?: () => void; goHome?: () => void; reset?: number }) {
   const [room, setRoom] = useState<string | null>(null);
   const [album, setAlbum] = useState<{ who?: string; open?: AlbumOpen; n?: number } | null>(null);
   const [card, setCard] = useState<string | null>(null); // 프로필 카드를 연 멤버
   const [fromHome, setFromHome] = useState(false);
+  // 「나에게」(DEC-381): 거기서 원래 대화로 갔으면 뒤로 = 나에게. focus = 갈 말풍선
+  const me = useRef<MeMemo>({ tab: 'all', top: {} });
+  const [fromMe, setFromMe] = useState<{ line: string } | null>(null);
   useEffect(() => {
     if (!want) return;
+    setFromMe(null);
+    if (want && !('gallery' in want) && want.room === ME_ROOM) me.current = { tab: want.tab ?? 'all', top: {} };
     setCard(null);
     if ('gallery' in want) {
       setAlbum({ open: { team: want.team, cut: want.cut }, n: want.n });
@@ -116,8 +123,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
       setFromHome(!!want.home);
     }
   }, [want?.n]);
-  useEffect(() => { if (reset) { setRoom(null);setCard(null);setAlbum(null);setFromHome(false); } }, [reset]);
-  const leave = () => { setRoom(null); setAlbum(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
+  useEffect(() => { if (reset) { setRoom(null);setCard(null);setAlbum(null);setFromHome(false);setFromMe(null);me.current.top={}; } }, [reset]);
+  const leave = () => { setAlbum(null); if (fromMe) { setFromMe(null); setRoom(ME_ROOM); return; } setRoom(null); if (fromHome) { setFromHome(false); goHome?.(); } }; // 첫 7일 대화 버튼이 방을 지목하면 그 방으로(core/firstweek.fwResolve)
   useEffect(()=>{
     if(saturdayMorning(s)&&!lunchThread(s))run(startLunch);
   },[s.day,reset]);
@@ -125,7 +132,8 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   const groupLocked = !invitedGroup(s) && !featureOpen(s, 'social', R);
   const contact=contactScene(s)?tutPick(s,R,s.phase==='night'?'night':'morning'):null;
   const intro=contact&&(contact.id==='d1.dm'||contact.id==='d1.group')?contact:null;
-  const showRoom=(id:string)=>{ setRoom(id);setCard(null);setAlbum(null);setFromHome(false); };
+  const showRoom=(id:string)=>{ setRoom(id);setCard(null);setAlbum(null);setFromHome(false);setFromMe(null); };
+  const openMe=(tab?:string)=>{ if(tab) me.current={tab,top:{}}; showRoom(ME_ROOM); };
   const cardEl = card
     ? isMember(s, card)
       ? <LinkCard s={s} id={card} run={run} onClose={() => setCard(null)} onTalk={() => showRoom(card)} onProfile={() => { const id = card; setCard(null); goNote?.(id); }} />
@@ -152,8 +160,10 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   if(introEl)return introEl;
   const fan=room==='T02'?fridayThread(s):undefined;
   if(fan&&!fan.read&&arrived(s,fan))return <FridayLink active={active} session={fan} run={run} page={fan.chosen.length} back={leave}/>;
+  if (room === ME_ROOM) return <MeRoom s={s} memo={me.current} back={() => setRoom(null)} openRoom={showRoom}
+    openChat={(to) => { setFromMe({ line: to.line }); setRoom(to.room); }} />;
   if (room === INVITE_ROOM) return <InviteTalk key={s.day} s={s} run={run} back={leave} />; // 방을 안 닫고 지난 주의 대화가 남지 않게 날마다 새로
-  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} active={active} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} openAlbum={(shot) => setAlbum({ who: room, open: { shot } })} album={album?.who === room} albumOpen={album?.open} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
+  if (room && (room !== 'group' || !groupLocked)) return <><Room key={room} active={active} s={s} run={run} choose={choose} room={room} back={leave} goDay={goDay} openCard={() => setCard(room)} openRoom={showRoom} focus={fromMe?.line} openAlbum={(shot) => setAlbum({ who: room, open: { shot } })} album={album?.who === room} albumOpen={album?.open} closeAlbum={() => setAlbum(null)} />{cardEl}</>;
   if (album) return (
     <section class="phone pane pane-chat chat lkx lkx-album" data-lk-section="gallery">
       <Back label="LINK" sub="사진첩" back={() => setAlbum(null)} />
@@ -162,7 +172,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
   );
   const later = s.chat?.call?.status === 'later' ? s.chat.call : null;
   const meeting = open ? weekendInvite(s, R) : undefined;
-  const enter = (id: string) => { setRoom(id); setFromHome(false); if(intro)closeIntro(intro.id); };
+  const enter = (id: string) => { setRoom(id); setFromHome(false); setFromMe(null); if(intro)closeIntro(intro.id); };
   const notices = <div class="lkx-notices">
     {open&&<SeriesDoor s={s} run={run} channel="L"/>}
     {later && (
@@ -176,6 +186,7 @@ export function Chat({ s, run, choose, want, goNote, goDay, goHome, reset, activ
     <section class="phone pane pane-chat chat lkx" data-lk-section="chats">
       <h2 class="lkx-title">LINK</h2>
       <LinkFaces s={s} open={enter} album={() => setAlbum({})} intro={introRow} notices={notices}
+        me={{ count: meEntries(s).length, open: () => openMe() }}
         meet={meeting ? { person: meeting, ask: firstWeekend(s, s.day + 1) ? INVITE.askFirst : INVITE.ask } : undefined}
         groupLock={!intro && groupLocked ? <li><button class="chat-room lkx-row" data-room="group" disabled><span>단톡</span><TutorialLock day={unlockDay(s, 'social', R)} /></button></li> : null} />
       {cardEl}
@@ -198,7 +209,7 @@ function stepKey(e:KeyboardEvent){
 interface Bubble {
   inc?: Incident; key: string; at: number; from: string; text: string; kind?: ChatLine['kind']; meta?: string; mood?: string; thread?: ChatThread; lineIndex?: number; share?: ChatLine['share']; msg?: Message; folded?: boolean; }
 
-export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, openAlbum, album, albumOpen, closeAlbum, embedded, active=true }: { active?: boolean; s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; openAlbum?: (shot?: string) => void; album?: boolean; albumOpen?: AlbumOpen; closeAlbum?: () => void; embedded?: boolean }) {
+export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, focus, openAlbum, album, albumOpen, closeAlbum, embedded, active=true }: { active?: boolean; s: GameState; run: Run; choose: Choose; room: string; back: () => void; openCard: () => void; goDay?: () => void; openRoom?: (id: string) => void; /** 「나에게」에서 온 길: 이 말풍선(대화id#줄) 자리에서 시작 */ focus?: string; openAlbum?: (shot?: string) => void; album?: boolean; albumOpen?: AlbumOpen; closeAlbum?: () => void; embedded?: boolean }) {
   // 방금 누른 답의 반응 · 게이지 움직임(화면에서만). 반응 자체는 말풍선(line.fx)에 남음.
   const [live, setLive] = useState<{ line: ChatLine } | null>(null);
   const [cheer, setCheer] = useState(false);
@@ -211,7 +222,8 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const [ticket,reviewTicket]=useState('');
   const [planError,showPlanError]=useState('');
   const plan=room==='T01'?vocalRequest(s,R):undefined;
-  const [showFolded, setShowFolded] = useState(false);
+  const [showFolded, setShowFolded] = useState(() => !!focus && (s.chat?.threads ?? []).some((t) => focus.startsWith(t.id + '#') && t.status === 'ignored'));
+  const focused = useRef(!focus);
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
   const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t) && linkLifeSection(t)!=='archived');
@@ -225,7 +237,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     known.current.add(t.id);
     const own = t.tpl===LINK_THREAD||t.tpl===LEGACY_LINK||t.id===pollId||t.id===ticketId; // useLinkLines가 따로 한 줄씩 보여 줌
     const hide = t.lines.length - 1 - t.lines.map(l => l.from).lastIndexOf('manager');
-    if (!own && t.kind !== 'call' && t.status !== 'ignored' && hide > 0) held.current.push({ id: t.id, hide });
+    if (!own && !focus?.startsWith(t.id + '#') && t.kind !== 'call' && t.status !== 'ignored' && hide > 0) held.current.push({ id: t.id, hide });
   }
   const typing = held.current[0] ?? null;
   const setTyping = (h: Held) => { held.current = [h, ...held.current.filter(x => x.id !== h.id)]; tick(n => n + 1); };
@@ -343,6 +355,12 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   useEffect(()=>{
     const log=logRef.current;
     if(!log)return;
+    const mine=!focused.current&&log.querySelector('.me-focus');
+    if(mine){
+      focused.current=true;
+      log.scrollTop+=mine.getBoundingClientRect().top-log.getBoundingClientRect().top;
+      return;
+    }
     if(sequence && (seq.more || votedHere || openedTicket)){
       log.scrollTop=log.scrollHeight;
       return;
@@ -536,6 +554,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
               {pendingTicket&&b.key===ticketId+'#0'&&<span class="ticket-start" aria-hidden="true"/>}
               {sunThread&&b.key===ticketId+'#'+(sunThread.vars.follow?2:sunday.intro.length+2)&&<span class="ticket-reply" aria-hidden="true"/>}
               {b.key===pollId+'#0'&&<span class="lunch-start" aria-hidden="true"/>}
+              {b.key===focus&&<span class="me-focus" aria-hidden="true"/>}
               {missed ? <div class="lk-missed-row">
                 <span class="bav" aria-hidden="true"><ChatAvatar s={s} id={room} size={40}/></span>
                 <MissedCard s={s} member={room} redial={redialFor(b.thread!)} busy={redialBusy} />

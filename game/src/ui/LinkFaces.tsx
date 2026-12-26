@@ -14,6 +14,7 @@ import './link-call.css';
 import { linkLists, unreadLinkMessages, type RoomItem } from './link-rooms';
 import { Pfp } from './Pfp';
 import { memberColor } from './vn-logic';
+import { MANAGER_ART, ME, meCountLabel } from './me-room';
 
 /** 이름 글자색(확정 시안) */
 const NAME_INK: Record<string, string> = { T01: '#c3adff', T02: '#6fd890', T03: '#8fbbff', T20: '#ffc65c' };
@@ -27,8 +28,10 @@ const stamp = (s: GameState, at: number) => {
 
 export interface Intro { room: RoomItem; open: () => void; received?: Pick<RoomItem, 'id' | 'name'>[] }
 
-export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
+export function LinkFaces({ s, open, album, intro, groupLock, notices, me, meet }: {
   s: GameState; open: (id: string) => void; album: () => void; intro?: Intro; groupLock?: ComponentChildren; notices?: ComponentChildren;
+  /** 「나에게」(DEC-381): 안 읽음 숫자 없이 들어가는 줄만 */
+  me: { count: number; open: () => void };
   /** 금요일 주말 약속이 온 상대(DEC-238): 멤버 옆 다섯 번째 칸. 그 밖의 연락은 단추 뒤 판으로 */
   meet?: { person: Activity; ask: string };
 }) {
@@ -40,6 +43,10 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
   const others = [...known.values()].filter((r) => !s.members.some((m) => m.id === r.id) && r.id !== intro?.room.id && (r.last >= 0 || lists.friends.includes(r)))
     .sort((a, b) => Number(count(b) > 0) - Number(count(a) > 0) || b.last - a.last);
   const badge = (n: number) => n > 0 && <i class="lkx-n" role="img" aria-label={`안 읽은 메시지 ${n}개`}>{n > 9 ? '9+' : n}</i>;
+  const mine = <button type="button" class="lkx-row lkx-me-entry" data-lk-me onClick={me.open}>
+    <img class="me-face" src={portraitUrl(MANAGER_ART)} alt="" />
+    <span class="chat-meta"><span class="chat-name">{ME.title}</span><span class="chat-prev">{meCountLabel(me.count)}</span></span>
+  </button>;
   return (
     <div class={'lkx-home' + (meet ? ' has-meet' + (more ? ' is-more' : '') : '')} data-lk-list="chats">
       <ul class="lkx-faces">
@@ -72,10 +79,12 @@ export function LinkFaces({ s, open, album, intro, groupLock, notices, meet }: {
         <button type="button" class="lkx-pill" data-lk-others aria-expanded={more} onClick={() => openMore(!more)}>{TEXT.others}
           {badge(others.reduce((n, r) => n + count(r), 0) + (s.chat?.call?.status === 'later' ? 1 : 0))}</button>
         <button type="button" class="lkx-pill" data-lk-album onClick={album}>사진첩</button>
+        <button type="button" class="lkx-pill" data-lk-me onClick={me.open}>{ME.title}</button>
       </div>}
       <div class="lkx-others">
         {!meet && <button type="button" class="lkx-pill" data-lk-album aria-label="사진첩" onClick={album}><PixelIcon name="photo" /></button>}
         {notices}
+        {!meet && mine}
         <h3>그 밖의 연락</h3>
         <ul class="chat-rooms">
           {intro && <li><button type="button" class="chat-room lkx-row" data-room={intro.room.id} onClick={intro.open}>

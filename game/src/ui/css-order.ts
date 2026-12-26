@@ -17,6 +17,7 @@ import './chat.css';
 import './link.css';
 import './link-photo.css';
 import './link-gallery.css';
+import './me-room.css';
 import './shop.css';
 import './feed.css';
 import './pulse/pulse.css';
