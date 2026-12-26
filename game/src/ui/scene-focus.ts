@@ -3,7 +3,7 @@
 export const SCENE_W = 1216, SCENE_H = 832;
 export const SCENE_RATIO = `${SCENE_W} / ${SCENE_H}`;
 
-/** 월~금 카드의 그림. 이름 = 일정-멤버(DEC-418) */
+/** 월~금 카드의 그림. 이름 = 일정-멤버(DEC-419) */
 const day = (k: string) => `art/day/${k}.webp`;
 const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/story/${k}.webp`, practice = (k: string) => `art/practice/${k}.webp`;
 // 첫 장면 그림(first-takes)
@@ -62,7 +62,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 새로 고른 그림 7장(DEC-415)
   [practice('T02-dance05-good')]: .48, [practice('T03-leave-good')]: .50, [practice('T03-dance07-good')]: .45, [practice('T02-charm02-good')]: .40,
   [practice('T01-charm05-good')]: .40, [practice('T01-live-good')]: .45, [story('dorm/H19-0')]: .42,
-  // 월~금 카드(DEC-418)
+  // 월~금 카드(DEC-419)
   [day('lesson-T03')]: .50, [day('lesson-T02')]: .46, [day('specialty-T02')]: .40, [day('mock-T03')]: .40,
   [day('duovideo-T02-T03')]: .55, [day('letter-T03')]: .52, [day('camera-T03')]: .62,
 };

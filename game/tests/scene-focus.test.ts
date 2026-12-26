@@ -35,7 +35,7 @@ describe('새 장면 그림', () => {
   });
 });
 
-describe('월~금 카드의 그림(DEC-418)', () => {
+describe('월~금 카드의 그림(DEC-419)', () => {
   it('그날 나오는 멤버와 똑같을 때만 그 그림을 씀', () => {
     expect(dayArt('lesson', ['T02'])).toBe('art/day/lesson-T02.webp');
     expect(dayArt('duovideo', ['T03', 'T02'])).toBe('art/day/duovideo-T02-T03.webp'); // 순서는 상관없음

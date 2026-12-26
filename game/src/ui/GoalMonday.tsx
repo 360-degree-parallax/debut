@@ -258,7 +258,7 @@ function Day({s,next,d,b,r,label,peak,film,lead,cast,facts,on,tap}:{s:GameState;
   // 누가 나와도 되는 날은 차례를 지키되 그림이 있는 멤버가 먼저
   const one=lead&&jobs.some(j=>soloHalf(s,j))?lead:spin.find(id=>dayArt(d.act,[id]))??spin[0]??all[0]!;
   const cast0=room0?[]:film?cast:n===1?[one]:n===4?['T20','T01','T02','T03'].filter(id=>all.includes(id)):jobCast(jobs,all);
-  // 이 일정의 이 멤버를 그린 그림이 있으면 그 한 장으로(DEC-418)
+  // 이 일정의 이 멤버를 그린 그림이 있으면 그 한 장으로(DEC-419)
   const art=d.fixed||film?undefined:dayArt(d.act,cast0),photo=room0||!!art,who=art?[]:cast0,tall=Math.max(label+10,r.w*SCENE_H/SCENE_W);
   const main=jobs.find(j=>j.company||j.card),image=d.fixed&&main?placeArt(main.task,main.approach).img:art?cssUrl(art):photo?cssUrl(`activity-cards/${bg}.webp`):room(bg);
   const grow=Math.min(1.45,label/78),at=(k:number)=>k>2?seats(k,r.w/2,r.w*.93,10+(grow-1)*20,Math.min(r.w*.25*grow,r.w*.3)):k===2?seats(2,r.w/2,r.w*1.02,10+(grow-1)*14,r.w*.36*Math.min(grow,1.2)):[{x:r.w/2,y:10+(grow-1)*12,f:r.w*.44*Math.min(grow,1.35),z:1}];
