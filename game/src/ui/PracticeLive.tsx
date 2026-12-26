@@ -10,7 +10,7 @@ import { hasArt } from '../art';
 import { storyPath } from './StoryArt';
 import { act } from '../game';
 import { play } from './sfx';
-import { given } from '../core/talk';
+
 import TEXT from '../../data/practice-live.json';
 import { placeArt } from './DayArc';
 import { bustsOf } from './day-arc-art';
@@ -74,7 +74,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
 
   const at = Math.max(0, list.filter((b) => b.at <= t).length - 1), beat = list[at]!, part = parts[beat.part]!;
   const mine = list.filter((b) => b.part === beat.part), from = mine[0]!.at, until = mine.at(-1)!.at + mine.at(-1)!.ms;
-  const nameOf = (id: string) => given(s.members.find((m) => m.id === id)?.name ?? '');
+  const nameOf = (id: string) => s.members.find((m) => m.id === id)?.name ?? '';
   const clock = part.start + (part.end - part.start) * Math.min(1, (t - from) / (until - from));
   const ratio = box ? box.w / box.h : 652 / 459;
 
@@ -83,7 +83,12 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   parts.forEach((p, i) => {
     const own = list.filter((b) => b.part === i), start = own[0]!.at, done = own.find((b) => b.done)!.at;
     rows.push({ key: i + 'head', at: start, cls: 'head', body: <p><time>{TEXT.half[p.half]}</time>{p.title}</p> });
-    p.notes.forEach((n, k) => rows.push({ key: i + 'note' + n.id, at: start + (done - start) * (k + 1) / (p.notes.length + 1), cls: 'say', body: <><PxFace id={n.id} /><p><b>{nameOf(n.id)}</b>{n.text}</p></> }));
+    let when=start+300;
+    p.notes.forEach((n,k)=>{
+      rows.push({key:i+'note'+k,at:when,cls:n.id?'say':'tell',body:<>
+        {n.id&&<PxFace id={n.id}/>}<p>{n.id&&<b>{nameOf(n.id)}</b>}{n.text}</p></>});
+      when+=lineMs(n.text);
+    });
     p.result.forEach((r) => {
       const g = p.gains.find((x) => x.id === r.id);
       rows.push({ key: i + 'end' + r.id, at: done, cls: 'end' + (r.good ? '' : ' bad'), color: colorOf(r.id), body: <><PxFace id={r.id} /><p>{nameOf(r.id)} <b>{r.text}</b></p>
