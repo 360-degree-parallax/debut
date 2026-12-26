@@ -31,7 +31,7 @@ export function syncContacts(s:GameState){
   const list:Ticket[]=[];
   const eve=s.studio?.eve;
   for(const t of ch.threads){
-    if(t.kind==='call'||t.heldForReply)continue;
+    if(t.kind==='call'||t.kind==='first'||t.heldForReply)continue; // 내가 먼저 보낸 대화는 받을 차례를 기다리지 않는다(DEC-414)
     const plan=eve?.chat===t.id&&eve.day===s.day&&eve.pick===undefined&&night;
     if(!plan&&(t.status!=='wait'||(t.vars.card&&t.turn===1)))continue;
     if(!plan&&!availableReplies(s,t).length)continue;

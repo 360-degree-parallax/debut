@@ -44,51 +44,6 @@
 .wrap.app .lkc.lkp .lkc-acts button:not(.primary){left:2%;min-width:72px;background:var(--px-btn-sub)}
 .wrap.app .lkc.lkp .lkc-acts button.primary{right:3%;width:27%;background:var(--px-btn-main),linear-gradient(#160e2e99,#160e2e99)}
 
-/* ── 먼저 연락하기 ── */
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp{left:45%;padding:10px 14px 8px 10px;background:linear-gradient(#1a1138,#140e2a)}
-.fp-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:0}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp-head h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.fp-last{grid-column:1;display:flex;align-items:center;gap:10px;min-width:0;margin:0}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp-last .px-face{--px-face:40px;flex:none;width:40px;height:40px}
-.fp-last>span{min-width:0;padding:7px 14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#2f2157;font-size:16px;line-height:1.4}
-.fp-last>small{flex:none;font-size:13px;color:#a99cd0;white-space:nowrap}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp-head>b{grid-column:2;justify-self:end;font-size:15px;font-weight:var(--px-w-text);color:#d5c9ea}
-.fp-list{display:flex;flex-direction:column;justify-content:safe center;gap:8px;margin:6px 0 0}
-.fp-list li{flex:none}
-.fp-list li::before{display:none}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-row{display:flex;grid-template-columns:none;justify-content:flex-end;align-items:center;gap:14px;width:100%;min-height:46px;padding:0;text-align:right}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp-row .fp-why{flex:0 1 auto;min-width:0;font-size:14px;font-weight:var(--px-w-text);line-height:1.3;color:#b9a5dd;white-space:normal;word-break:keep-all}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp-row .fp-bub{flex:0 1 auto;box-sizing:border-box;min-width:0;max-width:64%;min-height:44px;white-space:normal;display:flex;align-items:center;justify-content:flex-end;padding:6px 16px;border:0;border-radius:0;background:#2f215780;box-shadow:inset 0 0 0 1px #6d59a8;font-size:17px;font-weight:var(--px-w-text);line-height:1.3;color:#d5c9ea;text-align:right;word-break:keep-all}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp li.on .fp-why{color:#fff}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp li.on .fp-bub{background:linear-gradient(90deg,#8a50f0,#5a30b8);box-shadow:0 0 22px #8a55f280;color:#fff;font-weight:var(--px-w-strong)}
-.fp-row:focus-visible{outline:2px solid var(--px-pick-edge);outline-offset:2px}
-.fp-foot{align-items:center;gap:14px;margin-top:6px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-btn{flex:0 1 auto;justify-content:center;min-width:112px;min-height:46px;padding:2px 14px;border:0;border-radius:0;background:var(--px-btn-sub);font-size:15px;text-align:center}
-.fp-btn span{align-items:center}
-.fp-btn small{font-size:12px;font-weight:var(--px-w-text);color:#bafffc}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-send{flex:none;width:132px;min-height:48px;margin:0 0 0 auto;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main),linear-gradient(#160e2e,#160e2e);font-size:17px;font-weight:var(--px-w-strong)}
-.fp-flight{border:0;border-radius:4px;background:#7a56d8}
-.wrap.app .df-talk>.chat.lkx .fp{left:0}
-@media (max-width:900px){
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp{left:40%}
-  .wrap.app .df-talk>.chat.lkx .fp{left:0}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp-row .fp-why{font-size:13px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp-row .fp-bub{font-size:15px;padding:5px 12px}
-}
-@media (orientation:landscape) and (max-height:340px){
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp{padding:4px 8px 4px 6px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp-last .px-face{--px-face:28px;width:28px;height:28px}
-  .fp-last>span{padding:3px 8px;font-size:13px}
-  .fp-last>small{display:none}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp-head>b{font-size:13px}
-  .fp-list{gap:4px;margin-top:3px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-row{gap:8px;min-height:44px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp-row .fp-why{font-size:12px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp-row .fp-bub{max-width:66%;font-size:13px;padding:3px 10px}
-  .fp-foot{gap:6px;margin-top:2px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-btn{min-width:80px;min-height:44px;padding:0 8px;font-size:13px}
-  .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .fp-send{width:88px;min-height:44px;font-size:14px}
-}
 
 /* ── 사진첩: 줄에 걸린 한 주 ── */
 .wrap.app:is(.tab-chat,.tab-today) .lkx .gl{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;gap:0;padding:0}
@@ -161,18 +116,3 @@ dialog.gl-view footer .gl-heart.on{color:#ffc4f0}
 .wrap.app .lkc.lkp .lkp-facts .pf-facts dd .muted{color:#b9a9d8!important}
 .wrap.app .lkc.lkp .lkp-facts > p:first-child{color:#e6dcfa}
 .wrap.app .lkc.lkp .lkp-facts * {border-radius:0!important}
-
-/* LINK 먼저 연락하기 · UX 초안. 기존 가로 패널 안에서 목록만 스크롤한다. */
-.lkx .fp .daily-tabs{display:flex;align-items:center;flex:none;gap:14px;border-bottom:1px solid #59457d}
-.lkx .fp .daily-tabs b,.lkx .fp .daily-past b{color:#a2f6f5;font-size:13px}
-.lkx .fp .daily-tabs button{min-height:44px;min-width:44px;border:none;border-bottom:2px solid transparent;color:#c4b3df;background:none;font:inherit;font-size:14px;padding:0 3px;cursor:pointer}
-.lkx .fp .daily-tabs button[aria-pressed=true]{border-bottom-color:#d9baff;color:white;background:linear-gradient(transparent 45%,#6233a962)}
-.lkx .fp .daily-past{justify-content:flex-start;overflow-y:auto;min-height:0}
-.lkx .fp .daily-past li{border-bottom:1px solid #564278;padding:8px;font-size:15px}
-.lkx .fp .daily-past p{margin:5px 0;line-height:1.4;word-break:keep-all}
-
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list .fp-row{flex-direction:row-reverse;gap:0;background:#30214f80;box-shadow:inset 0 -1px #6d59a8}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list li.on .fp-row{background:linear-gradient(90deg,#7040be,#39235e);box-shadow:inset 0 0 0 1px #d4bafa}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list .fp-row .fp-bub{flex:1;max-width:none;justify-content:flex-start;text-align:left;background:none;box-shadow:none;padding:6px 10px;font-size:15px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list .fp-row .fp-why{flex:none;color:#a2f6f5;font-size:13px;padding-right:12px}
-.lkx .fp .daily-past summary{cursor:pointer;color:#ddcaff}

@@ -3,6 +3,8 @@
 2026-12-26 · Claude · `day-title` · 하루 제목 화면을 새 모습으로([DEC-410](06-decisions/decision-log.md), main에 병합될 때 적용). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 사용자가 본 하얀 「DAY 02」 화면은 다른 곳이며 아직 재현하지 못함.
 
 2026-12-26 · Codex · [CONTENT-01~03](04-scenario/content-01-03-free8.md) 첫 팀 8주 · 컨디션과 복귀, PULSE 촬영본 및 라이브 원본 대조, 현장 선택 26편 구현. 본문은 game/src/core/free-eight-copy.ts.
+2026-12-26 · Claude · [DEC-414](06-decisions/decision-log.md): LINK 「먼저 연락하기」를 2안 「한마디씩」으로 다시 만듦(`day-tmp`, 배포 전). 제작 진행판 합계는 그대로. 남은 일: 태건 · 도하 · 준희의 오늘의 이야기 원고.
+
 2026-12-26 · Claude · [DEC-412](06-decisions/decision-log.md): 연습실 라이브의 게이지 · 단추를 1안으로 바꿈(2026-12-26 배포). 제작 진행판 합계는 그대로.
 
 2026-12-26 · Claude · [DEC-411](06-decisions/decision-log.md): 인기 · 팬덤을 점수로 보이고 활동 한 번에 15~30점 오르게 함(2026-12-26 배포). 데뷔 기준은 450점으로 보임. 제작 진행판 합계는 그대로.

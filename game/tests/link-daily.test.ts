@@ -1,7 +1,8 @@
 import {it,expect} from 'vitest';
 import {newStoryGame,act,R} from '../src/game';
-import {ensureChat,threadOptions,replyChat,sendFirst} from '../src/core/chat';
+import {arrived,ensureChat,threadOptions,replyChat,sendFirst} from '../src/core/chat';
 import {dailyChoices,dailyPing} from '../src/core/link-daily';
+import {syncContacts} from '../src/core/contact-queue';
 import {serialize,deserialize} from '../src/core/save';
 
 function story(){
@@ -51,4 +52,15 @@ it('checks participation, member, lock, and the actual branch',()=>{
  expect(replyChat(s,t.id,'daily-1',R)).toBe(true);
  s.day+=2;expect(ids()).not.toContain('daily:song');
  s.chat!.closed.T01=s.day;expect(ids()).toEqual([]);
+});
+
+it('내가 먼저 보낸 말은 방의 앞 줄 때문에 몇 분 뒤로 적혀도, 다른 연락이 기다려도 바로 보인다(DEC-414)',()=>{
+ const s=story();s.minute=480;s.phase='morning';
+ const at=s.day*1440+480;
+ s.chat!.threads.push({id:'x',kind:'member',room:'T01',tpl:'x',members:['T01'],at,lines:[{at,from:'T01',text:'하나'},{at:at+1,from:'T01',text:'둘'}],turn:-1,status:'done',read:true,chosen:[],vars:{}});
+ const t=sendFirst(s,'T01','daily:E1',R)!;
+ expect(t.at).toBeGreaterThan(at);
+ syncContacts(s);
+ expect(arrived(s,t)).toBe(true);
+ expect(arrived(s,{...t,at:t.at+1440})).toBe(false);
 });

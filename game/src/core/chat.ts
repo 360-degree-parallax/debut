@@ -890,7 +890,8 @@ function finishThread(st: GameState, t: ChatThread, R: Rules): void {
 // ── 읽음 · 읽씹 ─────────────────────────────────────
 // 예전 직접 시작 모드에는 초대 장면이 없다. 대본 판은 초대 수락 전까지 수신과 만료를 함께 보류한다.
 export const pendingInvite=(st:GameState)=>firstContact(st)||(!!st.opening?.t4?.script && !linkOpen(st,RULES));
-export const arrived = (st: GameState, t: { at: number; heldForReply?: true;id?:string }) => !queued(st,'link:'+t.id)&&!t.heldForReply && !pendingInvite(st) && (t.at <= absNow(st) || (st.phase === 'night' && dayOf(t.at) <= st.day)
+// 내가 먼저 보낸 말은 방의 앞 줄 때문에 1~2분 뒤로 적혀도 바로 보인다(DEC-414)
+export const arrived = (st: GameState, t: { at: number; heldForReply?: true;id?:string;kind?:string }) => !queued(st,'link:'+t.id)&&!t.heldForReply && !pendingInvite(st) && (t.at <= absNow(st) || (t.kind === 'first' && dayOf(t.at) <= st.day) || (st.phase === 'night' && dayOf(t.at) <= st.day)
   || (st.firstWeek08 && st.day===2 && t.at===st.day*1440+543 && st.chat?.threads.some(x=>x.id==='intro:d3.time-a'))===true);
 // 답을 요구하지 않는 생활 선톡만 뒤로 미룬다. 업무·사연·전화·다른 방에는 손대지 않는다.
 export const casualTemplates = new Set(CHAT.templates.filter(t=>t.trig==='life'&&!t.turns?.length&&!t.heard).map(t=>t.id));
@@ -1060,7 +1061,7 @@ export function firstText(st: GameState, to: string, kind: string, source = cont
     const title = task && taskDef(task)?.name;
     if (kind === 'plan') text = title ? `이번 주 일정표에 ${title} 넣어 뒀어. 시간 괜찮아?` : '이번 주 일정 봤어? 네 시간부터 확인해 줘.';
     if (kind === 'hi') text = m.name.slice(1) + '야, ' + (title ? `${title} 때문에 연락했어. 컨디션 어때?` : '지금은 좀 어때?');
-    if (kind === 'yesterday' && title) text = `어제 ${title} 끝나고 어땠어?`;
+    if (kind === 'yesterday' && title) text = `어제 ${title.replace(/ 배분$/, '')} 끝나고 어땠어?`;
   }
   return text;
 }
