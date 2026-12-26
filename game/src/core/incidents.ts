@@ -49,7 +49,7 @@ export interface IncidentDef {
   pair?: boolean;
   /** 발생 조건 숫자(가안). hard = 문턱, soft = 가벼운 조건, p = 확률, day = 며칠째부터. 뜻은 TRIGGERS의 같은 id. */
   t?: {
-    hard?: number; soft?: number; p?: number; day?: number; stamina?: number;
+    hard?: number; soft?: number; p?: number; day?: number; /** 이날부터 열림(그 전에는 주사위만) */ from?: number; stamina?: number;
     /** 시기: pre = 데뷔 전, post = 데뷔 뒤. 없으면 둘 다. */
     period?: IncidentPeriod;
     /** 숨은 대표 성향별 확률 배율(p에 곱함). 없는 성향은 1, 0이면 안 열림. */
@@ -187,7 +187,8 @@ const TRIGGERS: Record<string, Trigger> = {
   group_silence: (st, rng, t) => byPair((p) => p.crack >= H(t), (p) => p.crack >= (t.soft ?? 100))(st, rng, t),
   part_dispute: (st, rng, t) => byPair(null, (p) => p.battle >= (t.soft ?? 100), contrastPairs)(st, rng, t),
   duo_request: (st, rng, t) => byPair(null, (p) => p.combi >= (t.soft ?? 100))(st, rng, t),
-  ceo_order: (st, rng, t) => byGroup(() => false, () => true)(st, rng, t),
+  // DEC-394: 9주차 월요일(from)부터. 그 전에는 주사위만 굴리고 버림(다른 사건의 난수 흐름이 바뀌지 않게)
+  ceo_order: (st, rng, t) => { const c = byGroup(() => false, () => true)(st, rng, t); return st.day < (t.from ?? 0) ? [] : c; },
   budget_cut: (st, rng, t) => byGroup((s) => s.company.balance < H(t), (s) => s.company.trust < (t.soft ?? 0))(st, rng, t),
   fan_letter: (st, rng, t) => groupToMember((s) => s.group.fandom >= (t.soft ?? 100))(st, rng, t),
   sasaeng: (st, rng, t) => groupToMember((s) => s.group.fandom >= (t.soft ?? 100))(st, rng, t),

@@ -36,7 +36,7 @@
   /* 글 한 줄 */
   & .pa article.pa-post { display:flex; align-items:flex-start; gap:calc(var(--u)*10); padding:calc(var(--u)*8) 0; border-bottom:1px solid #ffffff18; }
   & .pa .pa-avbtn { display:grid; place-items:start center; flex:none; width:max(44px,calc(var(--u)*44)); min-height:44px; }
-  & .pa button.pa-postbody { flex:1; min-width:0; }
+  & .pa :is(button,div).pa-postbody { flex:1; min-width:0; }
   & .pa .pa-postbody>span:not(.pa-counts):not(.pa-l1) { display:block; }
   & .pa .pa-l1 { display:flex; align-items:baseline; gap:6px; min-width:0; }
   & .pa .pa-l1>b { flex:none; max-width:60%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:max(13px,calc(var(--u)*14.5)); }

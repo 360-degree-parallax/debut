@@ -7,6 +7,8 @@ import { beatIds } from '../src/core/week1-day';
 import { beatStep, beatsLeft, beatView } from '../src/core/tutscene';
 import { soloHalf } from '../src/core/week-lead';
 import { dayJobs } from '../src/core/week-grid';
+import { Rng } from '../src/core/rng';
+import { checkIncidents, INCIDENTS } from '../src/core/incidents';
 import { previewWeek } from '../src/core/week-preview';
 import { draft } from '../src/core/studio';
 import { prepareMissions } from '../src/core/mission-flow';
@@ -50,9 +52,10 @@ it('어느 날에나 자유 시간과 숙소 휴식을 고를 수 있고, 넷이
   for (const id of ['group-video', 'rest', 'song']) {
     const p = goalPlan(s, w, R, F, { id });
     for (let b = 0; b < 5; b++) {
-      const ids = dayOptions(s, p, p.next, R, F, id, b).map((o) => o.id);
+      const ids = dayOptions(s, p, p.next, R, F, b).map((o) => o.id);
       expect(ids, id + b).toEqual(expect.arrayContaining(['free', 'dorm']));
-      expect(ids.length, id + b).toBeLessThanOrEqual(4);
+      expect(ids.length, id + b).toBeGreaterThanOrEqual(10); // 요일을 누르면 넣을 수 있는 활동이 모두 바로 보임
+      expect(ids, id + b).toEqual(expect.arrayContaining(['practice', 'specialty', 'joint', 'live', 'duo', 'letter', 'camera', 'dinner']));
     }
   }
   const after = (id: string) => { const t = structuredClone(s); for (const m of t.members) m.state.stamina = 40; const p = goalPlan(t, draft(t, R), R, F, { id: 'group-video' }); return previewWeek(t, editWeek(t, p.next, R, F, [{ b: 0, id }]), R, F).blocks[0]!.after.members[0]!; };
@@ -128,4 +131,13 @@ it.each(['group-video', 'rest', 'song'].flatMap((id) => [12345, 7, 99].map((seed
   expect(s.lights!.lit).toContain('T20');
   answerStops(s);
   expect(byeDue(s)).toBe(true);
+});
+
+it('「대표 메일: 급한 촬영」은 9주차 월요일부터 열림(DEC-394)', () => {
+  const def = INCIDENTS.find((i) => i.id === 'ceo_order')!;
+  expect(def.t?.from).toBe(56);
+  const base = open(1);
+  const days = (from: number) => { let n = 0; for (let seed = 1; seed <= 200; seed++) { const s = structuredClone(base); s.day = from; if (checkIncidents(s, new Rng(seed), 9, R).some((i) => i.id === 'ceo_order')) n++; } return n; };
+  expect(days(55)).toBe(0);
+  expect(days(56)).toBeGreaterThan(0);
 });

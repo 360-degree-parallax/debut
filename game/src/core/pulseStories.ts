@@ -1,3 +1,4 @@
+import {accountAt,biographies,directoryAt} from './fan-archive';
 import book from '../../data/pulse-stories.json';
 import type {FeedPost, GameState} from './model';
 import type {Publish} from './personal-pulse';
@@ -10,25 +11,37 @@ const records = [...book.fans,
   {id:'bible:classmate',nick:'안준희동창',handle:'jh_classmate',bio:'본인 허락 맡았습니다'},
   {id:'bible:morningcall',nick:'모닝콜',handle:'call_me_tg',bio:'태건이 영상 모아두는 곳'},
 ].map((f,i)=>({...f,number:i+1}));
-const byId = new Map(records.map(f=>[f.id,f]));
+// The original roster remains the alias table for saved quotes, scripted replies and art indices.
+const byId = new Map(records.map(f=>[f.id,{...f,...accountBase(f.id)}]));
+function accountBase(id:string){
+  const {nick,handle,bio}=biographies[id]!;
+  return {nick,handle,bio};
+}
 const byHandle = new Map(records.map(f=>[f.handle,f]));
+const byNick=new Map(records.map(f=>[f.nick,f.id]));
+for(const f of records){
+  const e=biographies[f.id]!;
+  byHandle.set(e.handle,f);
+  byNick.set(e.nick,f.id);
+  byNick.set(e.nextName,f.id);
+}
 export function fanRecord(id:string){return byId.get(id)}
 export function identity(s:GameState,p:FeedPost){
   if(p.kind!=='fan'||!p.byline)return p.author;
   const handle=p.byline.handle.replace(/^@/,'');
   return byHandle.get(handle)?.id ?? (handle==='daily__'+(s.group.name.replace(/\s/g,'').slice(0,4)||'team')?'bible:15':p.author);
 }
-export function publicName(s:GameState,id:string) {
+export function publicName(s:GameState,id:string,at?:number) {
   const f=byId.get(id);
   if(!f)return;
-  return {...f,nick:f.nick.replaceAll('{그룹}',s.group.name||'우리 팀'),handle:f.handle.replace('{약칭}',s.group.name.replace(/\s/g,'').slice(0,4)||'team')};
+  return {...f,...accountAt(s,id,at)!};
 }
-export function lineAuthor(s:GameState,text:string) {
+export function lineAuthor(s:GameState,text:string,at?:number) {
   const idx=text.indexOf('　');
   if(idx<1)return;
   const who=text.slice(0,idx);
-  const f=records.find(a=>a.nick===who)??(who==='오늘의 '+(s.group.name||'우리 팀')?records[14]:undefined);
-  return f && publicName(s,f.id);
+  const id=byNick.get(who)??(who==='오늘의 '+(s.group.name||'우리 팀')?'bible:15':undefined);
+  return id ? publicName(s,id,at) : undefined;
 }
 export function extras(s:GameState) {
   const ids=new Set<string>(s.feed?.storyFaves), now=s.day*1440+s.minute;
@@ -41,6 +54,9 @@ export function extras(s:GameState) {
       if(a)ids.add(a.id);
     });
   }
+  for(const f of records.slice(20,79)){
+    if(directoryAt(s,f.id)<=now)ids.add(f.id);
+  }
   return [...ids].filter(id=>id.startsWith('bible:')&&byId.has(id));
 }
 export function toggleScrap(s:GameState,id:string){
@@ -52,7 +68,7 @@ export function toggleScrap(s:GameState,id:string){
   if(p&&!p.rx?.pending&&p.at<=s.day*1440+s.minute){
     list.unshift(id);
     if(id===fs.storyLog?.['free-post:banner']&&!p.lines.some(l=>l.startsWith('오후네시　[프로필]'))){
-      p.lines.push('오후네시　[프로필] '+byId.get('bible:print')!.bio);
+      p.lines.push('오후네시　[프로필] '+publicName(s,'bible:print')!.bio);
       p.replyAt?.push(s.day*1440+s.minute);
     }
   }

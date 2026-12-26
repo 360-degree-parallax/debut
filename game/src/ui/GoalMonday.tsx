@@ -175,11 +175,12 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
     return bad;
   };
   useBack('today',all?()=>setAll(false):day!==null?()=>setDay(null):undefined,3);
+  const opts=useMemo(()=>day===null?[]:dayOptions(s,plan,next,R,F,day),[plan,next,day]);
   if(all&&day!==null)return <div class="gw-all"><WeekPick s={s} w={next} b={day} whole back={()=>setAll(false)} clear={()=>''}
     assign={(id,duo,focus,opts)=>{const e=put({b:day,id,...(duo?{duo}:{}),...(focus?{focus}:{}),...(opts&&Object.keys(opts).length?{opts}:{})});if(!e)setAll(false);return e}}/></div>;
   // 호감도는 카드 고르기와 그날 카드에 보인다. 윗줄은 능력과 상태 다섯 + 돈
   const top=[...facts.main,...facts.more].filter(f=>f.key!=='money'&&f.key!=='chemi').slice(0,facts.main.some(f=>f.key==='money')?5:6),money=facts.main.filter(f=>f.key==='money');
-  const y=L.week.day(0).y,mid=(i:number)=>L.week.day(i).x+17,opts=day===null?[]:dayOptions(s,plan,next,R,F,card.id,day);
+  const y=L.week.day(0).y,mid=(i:number)=>L.week.day(i).x+17;
   const f=Math.min(94,poster.w*.45);
   return <>
     <PosterArt p={poster} bg={room(goal.bg)} big={false} at={booth(card.id)?'8% 30%':undefined}><People ids={cast.length>1?[cast.at(-1)!,cast.at(-2)!]:cast} at={n=>n>1?[{x:poster.w*.7,y:72,f:f*.81,z:1},{x:poster.w*.3,y:72,f:f*.81,z:1}]:[{x:poster.w*.5,y:72,f,z:1}]}/></PosterArt>
@@ -191,8 +192,8 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
     <ol class="gw-days" aria-label={T.days}>{days.map((d,b)=>{const r=L.week.day(b);
       return <Day key={b} s={s} next={next} d={d} b={b} r={r} label={label} peak={b===peak} film={b===peak&&card.id==='group-video'} lead={who} cast={cast} facts={now.p.blocks[b]?dayFacts(now.p.blocks[b]!):[]} on={day===b} tap={d.fixed||d.past||!d.name?undefined:()=>{setDay(day===b?null:b);setWhy('')}}/>})}</ol>
     <div class="gw-foot is-week" style={{left:x+'px'}}>
-      {day!==null?<Bar w={bar} title={say(T.swapDay,{날:BLOCKS[day]!.label})+' '+T.swap} note={why||undefined} bad={!!why} label={say(T.swapDay,{날:BLOCKS[day]!.label})+' '+T.swap}
-          items={[...opts.map(o=>({id:o.id,name:o.name,on:o.on,data:{'data-day-act':o.id},tap:()=>{if(!o.on)put({b:day,id:o.id})}})),{id:'all',name:T.all,on:false,data:{'data-day-all':''},tap:()=>{setWhy('');setAll(true)}}]}/>
+      {day!==null?<Bar key={'day'+day} w={Math.max(bar,L.w-x-155)} title={say(T.swapDay,{날:BLOCKS[day]!.label})+' '+T.swap} note={why||undefined} bad={!!why} label={say(T.swapDay,{날:BLOCKS[day]!.label})+' '+T.swap}
+          items={[...opts.map(o=>({id:o.id,name:o.name,on:o.on,data:{'data-day-act':o.id},tap:()=>{if(!o.on)put({b:day,id:o.id})}}))]} tail={{id:'all',name:T.all,on:false,data:{'data-day-all':''},tap:()=>{setWhy('');setAll(true)}}}/>
         :canLead?<Bar w={bar} title={T.lead} note={who?say(T.leadOn,{이름:s.members.find(m=>m.id===who)!.name}):T.even} label={T.lead}
           items={s.members.map(m=>({id:m.id,name:m.name,face:true,on:who===m.id,data:{'data-lead':m.id},tap:()=>setLead(who===m.id?undefined:m.id)}))}/>:<span/>}
       <div class="gw-end">{error&&<p role="alert">{error}</p>}<button type="button" class="gw-go" data-start onClick={start}>{editing?T.change:T.confirm}<Next/></button></div>
@@ -216,12 +217,19 @@ function Day({s,next,d,b,r,label,peak,film,lead,cast,facts,on,tap}:{s:GameState;
 }
 
 interface Item{id:string;name:string;on:boolean;face?:boolean;data:Record<string,string>;tap:()=>void}
-/** 한 줄을 나눠 갖는 막대. 골라도 칸 크기는 그대로다 */
-function Bar({w,title,note,bad,label,items}:{w:number;title:string;note?:string;bad?:boolean;label:string;items:Item[]}){
-  const n=items.length,cell=w/n,sl=9,any=items.some(i=>i.on);
+/** 한 줄을 나눠 갖는 막대. 골라도 칸 크기는 그대로다. tail이 있으면 앞의 칸은 옆으로 넘기고 tail은 오른쪽 끝에 남는다 */
+function Bar({w,title,note,bad,label,items,tail}:{w:number;title:string;note?:string;bad?:boolean;label:string;items:Item[];tail?:Item}){
+  const n=items.length,sl=9,any=items.some(i=>i.on),end=tail?82:0,room=w-end,cell=w/n;
+  // 옆으로 넘기는 줄은 이름 길이에 맞춘 칸이라 한눈에 더 많이 보인다
+  const size=items.map(i=>tail?Math.max(50,20+12*i.name.replace(/ /g,'').length+3*(i.name.split(' ').length-1)):cell),at=size.map((_,k)=>size.slice(0,k).reduce((a,b)=>a+b,0)),wide=at[n-1]!+size[n-1]!;
+  // 칸이 끝에서 잘려 보여 더 있다는 것을 알 수 있다. 열 때는 지금 고른 칸이 보이게
+  const list=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const i=items.findIndex(i=>i.on);if(tail&&list.current&&i>2)list.current.scrollLeft=at[i-1]!},[]);
+  const button=(it:Item,left:number,cut:boolean,last:boolean,wide:number)=>{const l=cut?sl/2:0,r=last?0:sl/2;
+    return <button key={it.id} type="button" aria-pressed={it===tail?undefined:it.on} class={(it.face?'has-face':'')+(any&&!it.on&&it!==tail?' is-off':'')} {...it.data} style={{left:left-l+'px',width:wide+l+r+'px',clipPath:`polygon(${cut?sl:0}px 0,100% 0,calc(100% - ${last?0:sl}px) 100%,0 100%)`}} onClick={it.tap}>
+      {it.face&&<i aria-hidden="true" style={{backgroundImage:cssUrl(faceFile(it.id,'base','A0'))}}/>}<span>{it.name}</span></button>};
+  const cells=<>{items.map((it,k)=>button(it,at[k]!,k>0,k===n-1,size[k]!))}
+    <svg aria-hidden="true" width={wide} height="44">{at.slice(1).map(x=><path key={x} d={`M${x+4} 0L${x-4} 44`}/>)}</svg></>;
   return <div class="gw-bar"><p>{title}{note&&<em class={bad?'is-bad':undefined} role={bad?'alert':'status'}>{note}</em>}</p>
-    <div role="group" aria-label={label} style={{width:w+'px'}}>{items.map((it,k)=>{const l=k?sl/2:0,r=k<n-1?sl/2:0;
-      return <button key={it.id} type="button" aria-pressed={it.on} class={(it.face?'has-face':'')+(any&&!it.on?' is-off':'')} {...it.data} style={{left:k*cell-l+'px',width:cell+l+r+'px',clipPath:`polygon(${k?sl:0}px 0,100% 0,calc(100% - ${k<n-1?sl:0}px) 100%,0 100%)`}} onClick={it.tap}>
-        {it.face&&<i aria-hidden="true" style={{backgroundImage:cssUrl(faceFile(it.id,'base','A0'))}}/>}<span>{it.name}</span></button>})}
-      <svg aria-hidden="true" width={w} height="44">{items.slice(1).map((_,k)=>{const at=(k+1)*cell;return <path key={k} d={`M${at+4} 0L${at-4} 44`}/>})}</svg></div></div>;
+    <div role="group" aria-label={label} style={{width:w+'px'}}>{tail?<><div ref={list} class="gw-slide" data-noswipe style={{width:room+'px'}}><div style={{width:wide+'px'}}>{cells}</div></div>{button(tail,room,true,true,end)}</>:cells}</div></div>;
 }

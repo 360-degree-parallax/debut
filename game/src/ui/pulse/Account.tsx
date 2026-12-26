@@ -57,6 +57,15 @@ export function AccountScreen({ s, run, id, back, openPost, openAccount, openFol
   const changes = fan ? (s.feed?.notes ?? []).filter((n) => n.fan === id).slice(-2).reverse() : [];
   const H = UI.fanPage;
   const when = (day: number) => day >= s.day ? H.today : H.ago.replace('{n}', String(s.day - day));
+  // 팬 계정의 지난 글(#404): 피드 · 알림에는 세지 않고 이 계정의 글 탭에만 보임
+  const archive = fan && tab === 'posts' ? fan.archive : [];
+  const rows = [
+    ...list.map((p) => ({ at: p.at, node: <li key={p.id} class="pa-item"><PostLine s={s} p={p} open={openPost} profile={(x) => { if (x !== id) openAccount(x); }} /></li> })),
+    ...archive.map((row) => ({ at: row.at, node: <li key={'archive' + row.at} class="pa-item" data-archive><article class="pa-post k-fan">
+      <span class="pa-avbtn"><Avatar s={s} who={faceOfAccount(a)} /></span>
+      <div class="pa-postbody"><span class="pa-l1"><b>{row.nick}</b><small>{when(Math.floor(row.at / 1440))}</small></span><span class="pa-text">{row.text}</span></div>
+    </article></li> })),
+  ].sort((x, y) => y.at - x.at);
   const empty = tab === 'replies' ? A.noReplies : tab === 'quotes' ? A.noQuotes : a.kind === 'member' ? a.name + ' 님이 아직 글을 올리지 않았어요.' : A.noPosts;
   return <div class={'pa pa-account k-' + a.kind} data-account={id}>
     <BackButton back={back} />
@@ -86,14 +95,15 @@ export function AccountScreen({ s, run, id, back, openPost, openAccount, openFol
           <Tabs tabs={tabs} on={tab} pick={setTab} label={a.name} />
           {tab === 'change' && fan ? <ol class="pa-history">
             <li><small>{H.now}</small>{fan.status}</li>
+            {fan.archive.length > 1 && <li><small>{when(Math.floor(fan.archive[0]!.at / 1440))} · 프로필 변경</small>{fan.nick}{fan.bio && ' · ' + fan.bio}</li>}
             {changes.map((n, i) => <li key={i}><small>{when(n.day)}</small>{n.text}</li>)}
-            {fan.first && <li><small>{H.oldest} · {when(fan.first.day)}</small>{fan.first.text}</li>}
+            {fan.first && <li><small>첫 피드 글 · {when(fan.first.day)}</small>{fan.first.text}</li>}
           </ol> : tab === 'photos' ? <Photos s={s} id={id} kind={a.kind} posts={posts} openPost={openPost} />
             : tab === 'members' ? <div>{following.map((m) => <AccountRow key={m} s={s} run={run} id={m} open={openAccount} side={<span class="pa-num"><Num value={followerCount(s, m)} /></span>} />)}</div>
               : <>
                 {a.kind === 'official' && tab === 'posts' && s.day >= 7 && <WeekAudience s={s} open={openPost} />}
-                {!list.length && <p class="pa-empty">{empty}</p>}
-                <ul>{list.map((p) => <li key={p.id} class="pa-item"><PostLine s={s} p={p} open={openPost} profile={(x) => { if (x !== id) openAccount(x); }} /></li>)}</ul>
+                {!rows.length && <p class="pa-empty">{empty}</p>}
+                <ul>{rows.map((r) => r.node)}</ul>
               </>}
         </div>
         <aside class="pa-aside">

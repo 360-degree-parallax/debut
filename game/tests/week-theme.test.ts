@@ -153,13 +153,13 @@ describe('주간 일정: 하루에 한 개',()=>{
   it('요일을 바꾸면 그날만 바뀌고, 확정할 때 그대로 들어가며 원래 활동으로 되돌릴 수 있다',()=>{
     const s=only(monday(21),'group-video','joint'),w=draft(s,R),p=goalPlan(s,w,R,F,{id:'group-video'}),before=serialize(s);
     for(let b=0;b<5;b++){
-      const list=dayOptions(s,p,p.next,R,F,'group-video',b);
-      expect(list.length,String(b)).toBeGreaterThan(1);expect(list.length).toBeLessThanOrEqual(4); // DEC-394: 자유 시간과 숙소 휴식을 모두
+      const list=dayOptions(s,p,p.next,R,F,b);
+      expect(list.length,String(b)).toBeGreaterThanOrEqual(10); // DEC-394: 넣을 수 있는 활동을 모두
       expect(list[0]).toMatchObject({kind:'rec',on:true});expect(new Set(list.map(o=>o.id)).size).toBe(list.length);
       for(const o of list.slice(1)){
         const next=editWeek(s,p.next,R,F,[{b,id:o.id}]),days=planDays(s,next,R).map(d=>d.act);
         expect(days[b]).toBe(o.id);expect(days.filter((_,i)=>i!==b)).toEqual(p.days.map(d=>d.act).filter((_,i)=>i!==b));
-        expect(dayOptions(s,p,next,R,F,'group-video',b)).toEqual(list.map(x=>({...x,on:x.id===o.id})));
+        expect(dayOptions(s,p,next,R,F,b)).toEqual(list.map(x=>({...x,on:x.id===o.id})));
       }
     }
     expect(planPeak('group-video',editWeek(s,p.next,R,F,[{b:4,id:'free'}]),R)).toBe(-1);

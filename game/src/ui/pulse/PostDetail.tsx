@@ -96,7 +96,7 @@ export function PostDetail({ s, run, id, back, nav }: { s: GameState; run: Run; 
   const others = p.kind === 'member' ? feedView(s, R, 'group', 200).filter((x) => x.kind === 'member' && x.authorId === p.authorId && x.id !== id).slice(0, 2) : [];
   const replies = p.lines.map((l, i) => {
     // 이름이 붙은 줄은 그 계정, 이름 없는 줄은 결과 화면과 같은 순서의 팬 계정. 모르는 사람은 지어내지 않음.
-    const cut = l.indexOf('　'), named = lineAuthor(s, l);
+    const cut = l.indexOf('　'), named = lineAuthor(s, l, s.feed?.posts.find((row) => row.id === p.id)?.replyAt?.[i] ?? p.at);
     const fan = named ?? (cut > 0 ? undefined : voices[i % Math.max(1, voices.length)]);
     const nick = fan?.nick ?? (cut > 0 ? l.slice(0, cut) : UI.anonName);
     const member = !fan && cut > 0 ? s.members.find((m) => m.name === nick || shortName(m.name) === nick) : undefined;

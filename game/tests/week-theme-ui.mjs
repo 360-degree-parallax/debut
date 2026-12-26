@@ -121,12 +121,15 @@ try {
     for (const e of buttons) {
       const r = box(e);
       if (r.width / k < 43.5 || r.height / k < 43.5) out.push(`작음 ${name(e)} ${(r.width / k).toFixed(0)}×${(r.height / k).toFixed(0)}`);
-      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('밖 ' + name(e));
+      if (e.closest('.gw-slide')) { if (r.top < -1 || r.bottom > innerHeight + 1) out.push('밖 ' + name(e)); } // 옆으로 넘기는 칸은 아래에서 하나씩 넘겨 확인
+      else if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('밖 ' + name(e));
       for (const f of buttons) if (e !== f && !e.contains(f) && !f.contains(e) && e.compareDocumentPosition(f) & 4 && !(e.closest('.gw-bar') && f.closest('.gw-bar'))) { // 막대 칸은 비스듬히 맞닿아 네모끼리만 겹침(아래에서 따로 봄)
         const q = box(f); if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push(`겹침 ${name(e)} / ${name(f)}`);
       }
     }
-    for (const e of root.querySelectorAll('.gw-bar button')) { const r = box(e), hit = (x) => document.elementFromPoint(x, r.top + r.height / 2)?.closest('button'); if (hit(r.left + 12 * k) !== e || hit(r.right - 12 * k) !== e) out.push('막대 칸이 덮임 ' + name(e)); }
+    const slide = root.querySelector('.gw-slide'), was = slide?.scrollLeft;
+    for (const e of root.querySelectorAll('.gw-bar button')) { if (slide?.contains(e)) slide.scrollLeft = e.offsetLeft - (slide.clientWidth - e.offsetWidth) / 2; const r = box(e), hit = (x) => document.elementFromPoint(x, r.top + r.height / 2)?.closest('button'); if (hit(r.left + 12 * k) !== e || hit(r.right - 12 * k) !== e) out.push('막대 칸이 덮임 ' + name(e)); }
+    if (slide) slide.scrollLeft = was;
     for (const n of root.querySelectorAll('.gw-nums span,.gw-head p,.gw-head h2:not(.gw-hide),.gw-text>*,.gw-bar p')) for (const e of buttons) { const a = box(n), b = box(e); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) out.push(`글 위 단추 ${name(n)} / ${name(e)}`); }
     for (const e of root.querySelectorAll('p,b,small,span,h2,li')) {
       if (!e.offsetParent || !e.textContent.trim()) continue;
@@ -212,7 +215,8 @@ try {
     assert.match(await p.locator('.gw-bar').innerText(), /진태건 집중/);
     await p.locator('[data-lead=T02]').click(); assert.deepEqual(await nums(), even);
     // 요일을 누르면 아래에서 바꾸고, 같은 요일을 다시 누르면 멤버로 돌아온다
-    await p.locator('[data-day="1"] button').click(); const opts = await p.locator('[data-day-act]').count(); assert.ok(opts >= 2 && opts <= 3); await shot('03e-week-day', '.gw');
+    await p.locator('[data-day="1"] button').click(); const opts = await p.locator('[data-day-act]').count(); assert.ok(opts >= 10, '바로 고르는 활동 ' + opts); // DEC-394: 넣을 수 있는 활동을 모두, 옆으로 넘겨 고름
+    await shot('03e-week-day', '.gw');
     await p.locator('[data-day-act]').nth(1).click(); assert.notEqual(await acts(), 'practice,joint,dorm,trip,free'); await shot('03f-week-day-on', '.gw');
     await p.locator('[data-day-act]').first().click(); assert.equal(await acts(), 'practice,joint,dorm,trip,free');
     await p.locator('[data-day-all]').click(); await p.locator('.wkd-pick').waitFor(); assert.equal(await p.locator('.wkd-span').count(), 0); await shot('03g-week-all');

@@ -149,18 +149,19 @@ const put=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit)=>{
 export const editWeek=(s:GameState,w:StudioState,R:Rules,F:Rec,edits:readonly DayEdit[]):StudioState=>edits.reduce((x,e)=>{const r=put(s,x,R,F,e);return r.error?x:r.next},w);
 export const tryDay=(s:GameState,w:StudioState,R:Rules,F:Rec,e:DayEdit):string=>put(s,w,R,F,e).error;
 export interface DayOption{kind:'rec'|'other'|'ease';id:string;name:string;on:boolean}
-/** 그 요일에 할 수 있는 것 넷까지: 추천 · 같은 목표를 다르게 하는 길 · 쉬어 가기. plan = 추천 그대로, w = 지금 바꾼 모양 */
-export function dayOptions(s:GameState,plan:GoalPlan,w:StudioState,R:Rules,F:Rec,id:string,b:number):DayOption[]{
+/** 그 요일에 넣을 수 있는 활동 모두: 추천이 맨 앞(제안으로만 열리는 일과 한 사람 챙기기는 「전체 활동」). plan = 추천 그대로, w = 지금 바꾼 모양 */
+export function dayOptions(s:GameState,plan:GoalPlan,w:StudioState,R:Rules,F:Rec,b:number):DayOption[]{
   const rec=plan.days[b],now=planDays(s,w,R)[b];
   if(!rec||!now||now.fixed||now.past)return [];
-  const g=goalOf(id),cat=actOf(rec.act)?.cat,fits=(x:string)=>{const a=actOf(x);return !!a&&!a.care&&!R.weekBlocks.offers.acts[x]&&!tryDay(s,w,R,F,{b,id:x})};
+  const fits=(x:string)=>{const a=actOf(x);return !!a&&!a.care&&(!a.show||a.show(s,R))&&!R.weekBlocks.offers.acts[x]&&!tryDay(s,w,R,F,{b,id:x})};
   const out:DayOption[]=[{kind:'rec',id:rec.act,name:rec.name,on:now.act===rec.act}];
   const add=(kind:DayOption['kind'],ids:readonly string[])=>{const x=ids.find(x=>x&&!out.some(o=>o.id===x)&&(x===now.act||fits(x)));if(x)out.push({kind,id:x,name:x===now.act?now.name:actOf(x)!.name,on:x===now.act})};
-  const same=ACTS.filter(a=>a.cat===cat&&!a.care).map(a=>a.id),rests=['free','dorm'];
-  // 직접 고른 활동은 늘 목록에 보인다
-  add('other',[...(now.act!==rec.act&&!rests.includes(now.act)?[now.act]:[]),...(g?.route.flat().map(tokenAct)??[]).filter(x=>!rests.includes(x)&&x!=='trip'),...same.filter(x=>x!=='trip'),'practice','joint']);
-  // 어느 날에나 따로 쉬기와 넷이 함께 쉬기를 모두 낸다(DEC-394)
-  for(const x of rests)add('ease',[x]);
+  // 종류를 번갈아: 혼자 · 넷이 · 콘텐츠 · 쉬기 하나씩, 그다음 자유 시간, 그다음 나머지. 고른 뒤에도 순서가 그대로다(DEC-394)
+  const rows=[...new Set(ACTS.map(a=>a.cat))].map(c=>ACTS.map(a=>a.id).filter(x=>actOf(x)!.cat===c&&x!==rec.act&&(x===now.act||fits(x))));
+  const row=(i:number)=>{for(const r of rows)if(r[i])add(['free','dorm'].includes(r[i]!)?'ease':'other',[r[i]!])};
+  row(0);add('ease',['free']);
+  for(let i=1;rows.some(r=>i<r.length);i++)row(i);
+  add('other',[now.act]); // 「전체 활동」에서 고른 것도 늘 보인다
   return out;
 }
 const LOW=(R:Rules)=>R.hand.view?.lowBalance??1_000_000;

@@ -99,7 +99,7 @@ describe('성장 미리보기(homeview.growRange)가 실제 성장 계수(fieldF
     const low = { ...R, growth: { ...R.growth, top: { from: 60, factor: 0.5 } } } as typeof R;
     const slowed = growRange('train_solo', TASKS.find((t) => t.id === 'train_solo')!.approaches[0]!.id, low)!;
     expect(slowed[1]).toBeLessThan(hi[1]);
-    expect(slowed[1]).toBeCloseTo(hi[1] * 0.5, 0);
+    expect(Math.abs(slowed[1] - hi[1] * 0.5)).toBeLessThanOrEqual(0.5); // 둘 다 정수로 반올림한 값(홀수의 절반이면 차이가 딱 0.5)
   });
 });
 

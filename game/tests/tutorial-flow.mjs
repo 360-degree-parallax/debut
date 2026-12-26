@@ -107,7 +107,7 @@ try {
   await tap('[data-lead="T20"]');
   assert.equal(await game.locator('[data-lead="T20"]').getAttribute('aria-pressed'),'true');
   await tap('[data-start]');
-  // DEC-319: 확정하면 불이 켜지는 장면 뒤에 오늘 아침이 바로 열린다. 첫 주 월요일은 넷이 라이브 연습이라 오전 · 오후마다 카드 세 장(DEC-338 · 393).
+  // DEC-319: 확정하면 불이 켜지는 장면 뒤에 오늘 아침이 바로 열린다. 첫 주 월요일은 연습(DEC-394).
   await game.locator('[data-morning="cards"] [data-card]').first().waitFor();
   await game.locator('dialog.fw1').waitFor({state:'hidden'});
   assert.equal(await game.locator('[data-card]').count(),6);
@@ -146,6 +146,10 @@ try {
   await scene('d1.named');
   assert.ok((await line()).includes('온새미'));
   await end2('d1.named');
+  // DEC-394: 새로 고쳐도 오후 연습 라이브를 보고 나서 저녁 이야기로 넘어간다
+  await game.locator('.plive button:has-text("건너뛰기")').first().waitFor();
+  assert.equal(await game.locator('[data-scene="d1.night"]').count(),0);
+  await tap('.plive button:has-text("건너뛰기")');
   await scene('d1.night');
   assert.deepEqual(errors,[]);
   console.log('내 이름, 첫 주 목표와 일정 확정, 오전 연습 뒤 팀 이름까지 완료');
