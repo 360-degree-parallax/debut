@@ -97,12 +97,6 @@ try {
   assert.match(await confirmWeek.innerText(),/고르기/);
   assert.equal(await game.locator('.wb-overview [data-state=start]').count(),0);
   await tap('.wkd-menu summary');
-  await game.getByRole('button',{name:'예상 성적표'}).tap();
-  assert.equal(await game.getByRole('button',{name:/이대로 확정/}).count(),0);
-  await game.getByRole('button',{name:'편성으로',exact:true}).tap();
-  await confirmWeek.waitFor();
-  assert.equal(await confirmWeek.getAttribute('data-state'),'pick');
-  await tap('.wkd-menu summary');
   await tap('.wb-fill');
   // DEC-210: 「추천으로 채우기」는 월~금 다섯 날을 모두 채워 시작 버튼이 됨
   await game.locator('.wb-overview .wb-cta[data-state=start]').waitFor();

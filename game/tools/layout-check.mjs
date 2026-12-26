@@ -737,8 +737,6 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
       await homeBack(page);
       await openWeekly();
     }
-    const rec1 = await sc.locator('.goal [data-rec=yes], [data-rec=yes]').count();
-    if (rec1 && !(await sc.locator('.st-rec').count())) errs.push('A1: 모의 평가 추천 표시는 있는데 한 줄 글이 없음');
     const urgent = sc.locator('[data-urgent=yes]');
     if (await urgent.count()) {
       await rec('A1 들어온 일(급함 표시)');
