@@ -56,6 +56,7 @@
 
   /* 첫 화면: 세 칸 */
   & .pa-home { position:absolute; inset:0; display:grid; grid-template-columns:max(160px,calc(var(--u)*196)) minmax(0,1fr) max(172px,calc(var(--u)*225)); grid-template-rows:minmax(0,1fr); column-gap:calc(var(--u)*32); padding:0 calc(var(--u)*34); background:linear-gradient(#170f30,#120c24); }
+  & :is(.pa-home,.pa-account,.pa-detail) aside { grid-column:auto; } /* 721–960px 공통 aside 규칙(style.css)이 칸을 무너뜨리던 것 */
   & .pa .pa-side { min-height:0; overflow:hidden auto; scrollbar-width:none; }
   & .pa .pa-logo { padding:calc(var(--u)*14) 0 calc(var(--u)*6); font-size:max(18px,calc(var(--u)*21)); font-weight:600; }
   & .pa button.pa-official { width:100%; }
