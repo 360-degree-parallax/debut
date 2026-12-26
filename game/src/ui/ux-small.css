@@ -59,3 +59,7 @@
 
   .po-sheet .po-stamp[data-on="yes"] { animation: deb-soft 180ms ease-out }
 }
+
+/* 넘기는 막대는 어느 화면에서도 보이지 않게. 손가락 · 휠로 넘기는 것은 그대로 */
+* { scrollbar-width: none !important; }
+*::-webkit-scrollbar { display: none !important; }
