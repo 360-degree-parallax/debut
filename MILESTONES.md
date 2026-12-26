@@ -2,6 +2,7 @@
 
 2026-12-26 · Claude · LINK 사진첩 · PULSE 계정 · 콘셉트 회의 재킷([DEC-370](06-decisions/decision-log.md) · [DEC-377](06-decisions/decision-log.md) · [DEC-380](06-decisions/decision-log.md) · [DEC-384](06-decisions/decision-log.md)). 회의에서 고르는 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 PULSE 멤버 계정 → LINK 사진첩, 콘셉트 고치기 → 결과. 합계는 그대로.
 2026-12-26 · Claude · 오늘 일 바꾸기 · HOME 밤 · 오류 9건([DEC-379](06-decisions/decision-log.md) · [DEC-378](06-decisions/decision-log.md)). 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 아침 바꾸기 → 하루 → 밤 → 다음 날. 합계는 그대로.
+2026-12-26 · Codex · codex/link-01-03-08 · 1~8주 대화·일정 연결. 진행 중 새 회신 요청은 게임 시간 60분 이상 간격. 편성과 밤에는 앞선 답이 끝나면 다음 건으로. 본편 진척 수는 그대로.
 2026-12-26 · Claude · 회사 통장 · 회사 성장 · 일정과 보고([DEC-376](06-decisions/decision-log.md) · [DEC-382](06-decisions/decision-log.md) · [DEC-383](06-decisions/decision-log.md)). 표시와 이동만 바뀌고 규칙 · 수치 · 저장은 그대로라 판정 유지. 다음 검수는 가로 실기기에서 통장의 목표 그림 → 회사 성장 → 뒤로. 합계는 그대로.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-383](06-decisions/decision-log.md)). 합계는 그대로.
@@ -9,6 +10,7 @@
 2026-12-26 · Claude · `rel-map` · 관계 지도와 두 사람 상세([DEC-369](06-decisions/decision-log.md)). 표시와 이동만 바뀌고 규칙 · 수치 · 저장은 그대로. 다음 검수는 가로 실기기에서 장면 끝 → 두 사람 상세 → 돌아가기. 합계는 그대로.
 2026-12-26 · Claude · `merge-ship` · 수첩 → LINK 「나에게」 방 확정([DEC-381](06-decisions/decision-log.md)). 아직 구현 전이라 판정 유지. 합계는 그대로.
 2026-12-26 · Claude · `harness` · 검사 · 배포 도구 정리. 게임 동작에 영향이 없어 판정 유지. 합계는 그대로.
+2026-12-26 · Claude · `picks-35` · 고른 새 그림 35장([DEC-385](06-decisions/decision-log.md)) · 영향 M1~M5의 연습실 라이브와 이야기 그림. 규칙 · 수치 · 저장은 그대로다. 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 매력 · 랩 연습의 진행과 결과 그림이 그 사람으로 뜨는지, 104주차 그림의 손이 잘리지 않는지.
 2026-12-26 · Claude · `picks-25` · 고른 새 그림 25장([DEC-375](06-decisions/decision-log.md)) · 영향 M1~M5의 이야기 그림과 연습실 라이브. 규칙 · 수치 · 저장은 그대로다. 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 5 · 6 · 7 · 8주 네 장이 정해진 대사에서 뜨고 내려가는지. 고른 그림 [모아 보기](02-reference/picked-art/index.html)는 검토용이라 영향 없음.
 2026-12-26 · Claude · `practice-live` · 「연습실 라이브」와 새 그림 76장([DEC-374](06-decisions/decision-log.md)) · 영향 M1~M5의 하루 진행. 규칙 · 수치 · 저장은 그대로다. 가로 여섯 크기 화면 검사 통과, 실기기 증빙이 아니므로 판정과 합계 유지. 다음 검수는 가로 실기기에서 하루 시작 → 라이브 → 밤이 끊기지 않는지와 한 칸의 길이(가안 5~10초).
 2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 무료분 8주 공개 조건과 대화 검수 진행. CG와 주차 완료 판정 유지. 다음 검수는 트렌드 빈칸과 보관 후 재게시 화면. 팬 호칭과 영상 속 화자를 확인할 수 있는 범위를 재검수했다.

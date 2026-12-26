@@ -22,6 +22,8 @@ try {
   await make.locator('.start-photo').waitFor({ timeout: 90000 });
   // 시험용 저장. 날짜 · 체력만 맞추고, 그 뒤 진행은 모두 실제 명령으로 한다
   const saves = await make.evaluate(async () => {
+    const { untilContact } = await import('/tests/contact-turn.ts');
+    const { threadOptions } = await import('/src/core/chat.ts');
     const { act, newStoryGame, R, F } = await import('/src/game.ts');
     const { serialize } = await import('/src/core/save.ts');
     const { ensureHand } = await import('/src/core/hand.ts');
@@ -73,7 +75,15 @@ try {
         act.week.run(s, () => true, { morning: true });
       }
       if (s.phase !== 'night') throw new Error('밤이 안 옴 ' + s.day);
-      quiet(s); eveNight(s, R); return s;
+      quiet(s); eveNight(s, R);
+      const id = s.studio?.eve?.chat;
+      untilContact(s, id);
+      const t = id && s.chat.threads.find(x => x.id === id);
+      while (t?.vars?.page && t.status === 'wait') {
+        const option = threadOptions(s,t)[0];
+        if (!option || !act.chat.reply(s,t.id,option.id)) throw new Error('편성 전 답장 실패 ' + t.vars.page);
+      }
+      return s;
     };
     const next = (s) => { act.endDay(s); quiet(s); return s; };
     const out = {};

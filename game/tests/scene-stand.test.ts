@@ -18,7 +18,7 @@ test('옛 얼굴이 든 장면은 새 멤버로, 사람 없는 장면은 그림 
 test('새 그림이 들어온 장면만 저절로 켜짐', () => {
   const has = (p: string) => p === 'art/new/story/w13.webp';
   expect(sceneShot('art/story/w13.webp', has)).toEqual({ kind: 'art', src: 'art/new/story/w13.webp' });
-  expect(sceneShot('art/story/w104.webp', has).kind).toBe('stand');
+  expect(sceneShot('art/story/w108.webp', has).kind).toBe('stand');
 });
 test('같은 이름으로 새 그림을 넣은 1인 장면은 그 그림을 보임(DEC-292)', () => {
   expect(sceneShot('art/bond/B01.webp')).toEqual({ kind: 'art', src: 'art/bond/B01.webp' });

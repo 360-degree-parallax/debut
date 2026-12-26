@@ -1,3 +1,4 @@
+import {prepareUrgent,branches} from './link-memory';
 // DEC-227 급한 일을 LINK로: 손패의 급한 카드마다 그 멤버(바깥 반응은 대표)가 먼저 말을 걸고, 답 「yes」가 들어주기.
 // DEC-235: 들어주면 일정 칸에 넣지 않고 그날 일정 전에 30분.
 // 화면 · 브라우저 API를 쓰지 않는다. 대화 글은 data/urgent-link.json 그대로. 효과는 그 30분을 처리할 때(day.ts runUrgent) 반영하며, 답 자체는 아무 값도 바꾸지 않는다.
@@ -95,6 +96,7 @@ export function syncUrgentLink(s: GameState, R: Rules): void {
       tpl: `${PREFIX}${c.need}`, members, at, lines: script.ask.map((x, i) => ({ at: at + i, from, text: fill(s, x, vars) })),
       turn: 0, status: 'wait', read: false, chosen: [], vars,
     });
+    prepareUrgent(s,ch.threads.at(-1)!);
   }
 }
 const fill = (s: GameState, text: string, vars: Record<string, string>) =>
@@ -192,11 +194,14 @@ export function replyUrgent(s: GameState, t: ChatThread, optId: string, R: Rules
     }
     note = fill(s, T.done, { 날: urgentDayName(s, r.day), time: durationText(R.hand.urgentMinutes) });
   }
-  const part = yes ? script.yes : script.no;
+  const row=t.vars.page&&branches(t).find(r=>r[0]===optId);
+  if(t.vars.page==='feet'&&!yes)t.vars.promise='1';
+  if(row)t.vars.page=yes?'':'late';
+  const part = row?{say:row[1],reply:row[2].split('|')}:yes ? script.yes : script.no;
   const at = Math.max(absNow(s), t.lines.at(-1)?.at ?? 0, roomTail(s, t.room)) + 1;
   t.chosen.push(optId);
   t.lines.push({ at, from: 'manager', text: fill(s, part.say, t.vars) });
-  part.reply.forEach((x, i) => t.lines.push({ at: at + 1 + i, from: t.room, text: fill(s, x, t.vars) }));
+  part.reply.forEach((x, i) => t.lines.push({ at: at + 1 + i, from: x.startsWith('>')?'manager':t.room, text: fill(s, x.replace(/^>/,''), t.vars) }));
   if (yes) {
     t.lines.push({ at: at + 1 + part.reply.length, from: 'system', text: note, kind: 'note' });
     t.status = 'done'; t.turn = -1;
