@@ -54,8 +54,9 @@ export function todayGoal(st: GameState, R: Rules): GoalView {
     const def = C[Math.min(o.step, C.length - 1)];
     if (def) {
       // 표시 점수(×pointScale)의 한 자리까지만 남김. 평가 판정 · 주간 요약(weekly-agenda)의 points(평균)와 같은 값이 나옴
-      avg = points(exam(st, R).avg, R) / R.studio.pointScale;
-      target = def.debut ? debutTarget(def.target, o.extensions, R) : def.target;
+      const test = exam(st, R);
+      avg = points(test.avg, R) / R.studio.pointScale;
+      target = test.target;
     }
   }
   const def = o && o.stage === 'play' ? R.opening.checkpoints[Math.min(o.step, R.opening.checkpoints.length - 1)] : undefined;
