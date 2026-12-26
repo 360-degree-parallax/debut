@@ -75,7 +75,12 @@ function Media({ s, p, album }: { s: GameState; p: PostView; album: (cut: Cut) =
   }
   if (p.kind === 'official' && firstFour(s)) return <div class="pa-media face"><img src={portraitUrl('art/stand/four-stage.webp')} alt="" /></div>;
   const cover = p.kind === 'fan' && p.authorId ? fanArt(p.authorId, 'cover') : undefined;
-  const subject = s.members.find((m) => p.members.includes(m.name));
+  return <Backdrop s={s} names={p.members} cover={cover} />;
+}
+
+/** 글 사진이 없을 때 까는 흐린 배경: 팬 배경 → 글에 나온 멤버 → 첫 네 명. */
+export function Backdrop({ s, names, cover }: { s: GameState; names: string[]; cover?: string }) {
+  const subject = s.members.find((m) => names.includes(m.name));
   const art = cover ?? (subject && liveArt(subject.id) && portraitUrl(liveArt(subject.id)!)) ?? (firstFour(s) ? portraitUrl('art/stand/four-night.webp') : undefined);
   return <div class="pa-media blur">{art && <img src={art} alt="" />}</div>;
 }

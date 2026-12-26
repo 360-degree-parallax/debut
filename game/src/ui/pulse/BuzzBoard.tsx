@@ -1,15 +1,22 @@
-import { PulseFace } from './PulseFace';
 import { anonHandle } from './ids';
 import { buzzLines, saveBuzzLine, sourceName, type BuzzNote } from '../../core/buzzNotes';
 import { BuzzClip, publicClip } from '../PublicMotion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { buzzBoard, hotView, readBuzz, trendsView } from '../../core/feed';
+import { buzzBoard, hotView, pulseView, readBuzz, trendsView } from '../../core/feed';
+import feedUi from '../../../data/feed-ui.json';
+import UI from '../../../data/pulse-ui.json';
+import { Num } from '../num';
+import { BackButton } from './Account';
+import { Backdrop } from './PostDetail';
+import { A, Avatar, PostLine, Tabs } from './parts';
+import { shortName } from './short-name';
 import type { GameState } from '../../core/model';
 import { R } from '../../game';
 import { ReactIcon } from '../post-body';
 
 type Thread = ReturnType<typeof buzzBoard>[number];
 type Props = { s: GameState; run: (f: (s: GameState) => unknown) => void };
+type Links = { openPost?: (id: string) => void; openAccount?: (id: string) => void };
 
 function Stats({post}: {post: Thread}) {
   return <span class="bz-stats">
@@ -18,17 +25,20 @@ function Stats({post}: {post: Thread}) {
   </span>;
 }
 
-export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
+export function BuzzDetail({s,run,id,close,openPost=()=>{},openAccount=()=>{}}:Props & Links & {id:string;close:()=>void}){
   const post=buzzBoard(s,R).find(p=>p.id===id);
   const clip=publicClip(s,id);
   const [editing,edit]=useState(false);
   const [line,select]=useState(0);
   const [source,choose]=useState<BuzzNote['source']>('text');
+  const [quoted,setQuoted]=useState(false);
+  const side=useRef<HTMLDivElement>(null);
   const body=useRef<HTMLDivElement>(null);
   const scroll=useRef(0);
   const saved=s.feed?.buzzNotes?.filter(n=>n.id===id && n.at===post?.at)??[];
-  useLayoutEffect(()=>{if(body.current)body.current.scrollTop=editing?0:scroll.current},[editing]);
-  if(!post)return <button onClick={close}>원문 열람 기간이 끝났어요. 목록으로</button>;
+  // 담기를 시작하거나 끝내도 글은 읽던 자리, 오른쪽은 담기 안내가 보이게 맨 위
+  useLayoutEffect(()=>{if(body.current)body.current.scrollTop=scroll.current;if(editing&&side.current)side.current.scrollTop=0},[editing]);
+  if(!post)return <div class="pa pa-detail bz-detail"><header class="bz-head"><BackButton back={close}/></header><p class="pa-empty"><button type="button" class="pa-link" onClick={close}>원문 열람 기간이 끝났어요. 목록으로</button></p></div>;
   const lines=buzzLines(post);
   function pick(i:number){
     select(i);
@@ -41,38 +51,51 @@ export function BuzzDetail({s,run,id,close}:Props & {id:string;close:()=>void}){
     edit(true);
   }
   const sources:BuzzNote['source'][]=clip?['text',clip.kind]:['text'];
-  return <section class="bz-detail bz-reading" aria-labelledby="bz-title" data-noswipe>
-    <header><button onClick={editing?()=>edit(false):close} aria-label="닫기"><svg class="pu-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button><b>PULSE</b>{editing?'기록할 문장 선택':'게시글'}</header>
-    <div class="bz-body" ref={body}>
-      <div class={clip?'bz-grid has-media':'bz-grid'}>
-        <div>
-          <div class="bz-meta"><PulseFace who={{kind:'anon',id}}/><b class="pu-name">익명</b><small class="pu-at">@{anonHandle(id)} · {post.when}</small><span class={'bz-tag tag-'+post.tag}>{post.tag}</span><Stats post={post}/></div>
+  const quotes=pulseView(s,R,200).filter(x=>!x.scheduled&&x.quote?.id===id).sort((a,b)=>b.at-a.at);
+  const names=s.members.filter(m=>(post.title+' '+post.body).includes(shortName(m.name))).map(m=>m.name);
+  return <div class={'pa pa-detail k-anon bz-detail'+(clip?' has-clip':'')} data-buzz-detail={id} data-noswipe>
+    <div class="pa-stage">
+      {clip?<div class="pa-media pic"><div class="bz-body"><BuzzClip key={id} clip={clip}/></div></div>:<Backdrop s={s} names={names}/>}
+      <div class="pa-caption">
+        <div class="pa-author"><Avatar s={s} who={{kind:'anon',id}}/><span><span class="pa-l1"><b>{UI.anonName}</b></span><small>@{anonHandle(id)} · {post.when} · {post.tag}</small></span></div>
+        <div class="pa-bodytext" ref={body} data-noswipe>
           <h2 id="bz-title">{post.title}</h2>
-          {(editing||post.body)&&lines.map((text,i)=><button key={i} class={'bz-line'+(saved.some(n=>n.line===i)?' recorded':'')}
+          {(editing||post.body)&&lines.map((text,i)=><button type="button" key={i} class={'bz-line'+(saved.some(n=>n.line===i)?' recorded':'')}
             aria-pressed={editing?i===line:undefined} onClick={()=>editing?pick(i):begin(i)}>
             {editing && <span aria-hidden="true">{i===line?'✓':'＋'}</span>}{text}
           </button>)}
         </div>
-        {clip && <BuzzClip key={id} clip={clip}/>}
-        {editing && <div class="bz-proof">
-          <b>공개 출처　·　{sourceName[source]}</b>
-          <div>{source==='text'?'익명 글의 문장을 그대로 인용해요.':source==='stage'?'게시글에 연결된 무대를 함께 기록해요.':'공개된 연속 사진을 함께 기록해요.'}</div>
-        </div>}
-        {editing && clip && <div class="bz-sources">{sources.map(k=>
-          <button key={k} aria-pressed={source===k} onClick={()=>choose(k)}>{sourceName[k]}</button>)}</div>}
+        <p class="pa-counts"><span class="h" aria-label={'추천 '+post.up}><ReactIcon kind="like"/><Num value={post.up}/></span><span><ReactIcon kind="comment"/>{A.replies} <Num value={post.replies.length}/></span></p>
       </div>
-      <div class="bz-side">
-        <h3>댓글 <em>{post.replies.length}</em></h3>
-        {post.replies.map((text,i)=><div class="bz-reply" key={i}><PulseFace who={{kind:'anon',id:id+i}}/><b>익명 {i+1}</b><small class="pu-at">@{anonHandle(id+i)}</small><p>{text}</p></div>)}
-        {!post.replies.length && <p class="bz-none">아직 댓글이 없어요.</p>}
+      <header class="bz-head"><BackButton back={editing?()=>edit(false):close}/></header>
+    </div>
+    <div class="pa-side-col">
+      <Tabs tabs={[['r',<>{A.replies} {post.replies.length}</>],['q',<>{A.quotes} {quotes.length}</>]]} on={quoted?'q':'r'} pick={k=>setQuoted(k==='q')} label={A.replies}>
+        <span class="pa-acts">{editing?<><button type="button" class="pa-link" onClick={()=>edit(false)}>취소</button>
+          <button type="button" class="pa-link pa-keep" onClick={()=>{run(x=>saveBuzzLine(x,R,id,line,source));edit(false)}}>저장한 글에 담기</button></>
+          :<button type="button" class="pa-link pa-keep" onClick={()=>begin(0)}>문장 담기</button>}</span>
+      </Tabs>
+      <div class="pa-scroll" ref={side} data-noswipe>
+        {editing?<>
+          <div class="bz-proof"><b>기록할 문장 선택</b>
+            <b>공개 출처　·　{sourceName[source]}</b>
+            <div>{source==='text'?'익명 글의 문장을 그대로 인용해요.':source==='stage'?'게시글에 연결된 무대를 함께 기록해요.':'공개된 연속 사진을 함께 기록해요.'}</div>
+          </div>
+          {clip && <div class="bz-sources">{sources.map(k=><button type="button" class="pa-link" key={k} aria-pressed={source===k} onClick={()=>choose(k)}>{sourceName[k]}</button>)}</div>}
+        </>:saved.length>0 && <p class="pa-more" role="status">저장한 글에 {saved.length}문장 저장됨</p>}
+        {quoted?<>
+          {!quotes.length && <p class="pa-empty">{A.noQuotes}</p>}
+          <ul>{quotes.map(x=><li key={x.id} class="pa-item"><PostLine s={s} p={x} open={openPost} profile={openAccount}/></li>)}</ul>
+        </>:<>
+          {!post.replies.length && <p class="pa-empty">{feedUi.pulse.detail.noComments}</p>}
+          <ul class="pa-replies">{post.replies.map((text,i)=><li class="pa-reply" key={i}>
+            <span class="pa-avbtn"><Avatar s={s} who={{kind:'anon',id:id+i}}/></span>
+            <span class="pa-replytx"><span class="pa-l1"><b>{UI.anonName} {i+1}</b><small>@{anonHandle(id+i)}</small></span><span class="pa-text">{text}</span></span>
+          </li>)}</ul>
+        </>}
       </div>
     </div>
-    <div class="bz-actions">
-      {editing?<><button onClick={()=>edit(false)}>취소</button>
-        <button onClick={()=>{run(x=>saveBuzzLine(x,R,id,line,source));edit(false)}}>저장한 글에 담기</button></>:
-        <><span role="status">{saved.length?'저장한 글에 '+saved.length+'문장 저장됨':''}</span><button onClick={()=>begin(0)}>문장 담기</button></>}
-    </div>
-  </section>
+  </div>
 }
 
 export function BuzzBoard({s,run,selected,openPost,split,reset,expanded}:Props & {split?:boolean;reset?:()=>void;expanded?:boolean;selected?:string;openPost?:(id:string)=>void}) {

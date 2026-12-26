@@ -200,7 +200,7 @@
 .wrap.app .pf42 .pf-warn,.wrap.app .pf42 footer button,.wrap.app .ws .ws-actions button,.wrap.app .fw8-row button,.wrap.app .fw8-card button {
   background:white;color:var(--fl-plum);border:var(--fl-surface-edge);border-radius:10px
 }
-.wrap.app .pf42 footer .pf-start,.wrap.app .ws button.ws-go,.wrap.app .ws .ws-actions .mainbtn.go,.wrap.app .wg .wg-confirm,.wrap.app .chat-opts .chat-opt.plan-accept:enabled {
+.wrap.app .pf42 footer .pf-start,.wrap.app .ws button.ws-go,.wrap.app .ws .ws-actions .mainbtn.go,.wrap.app .wg .wg-confirm {
   background:var(--fl-violet);color:white;border-color:transparent
 }
 .wrap.app .ws {--paper:white;--edge:var(--fl-line);--green:#146958;--orange:var(--fl-violet)}
