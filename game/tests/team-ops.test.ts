@@ -108,3 +108,10 @@ it('정보와 위험 단서',()=>{
  s.rel.mgr[m.id]!.rapport=10;expect(chooseLife(s,m.id,'interview',R)).toBe(false)
  expect(chooseLife(s,m.id,'coach',R)).toBe(true);expect(b.text['tip'+m.id]).toBeTruthy()
 })
+
+it('전문 분야와 개인 자금',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ const cash=s.company.balance;s.day=34;lifeNight(s,R);lifeNight(s,R)
+ expect(val(b,'wallet')).toBe(50000);chooseLife(s,m.id,'vacation',R)
+ expect(val(b,'wallet')).toBe(30000);expect(s.company.balance).toBe(cash)
+})
