@@ -1,0 +1,102 @@
+import {linkTabBadge} from '../src/ui/link-rooms';
+import {it,expect} from 'vitest';
+import bank from '../data/link-casual.json';
+import {newStoryGame,act,R} from '../src/game';
+import {ensureChat,waitingCount,sendFirst,replyChat,readRoom} from '../src/core/chat';
+import {pulseCasual,casualOptions,answerCasual} from '../src/core/link-casual';
+import {syncContacts} from '../src/core/contact-queue';
+import {serialize,deserialize} from '../src/core/save';
+
+const cast=['T01','T02','T03','T20'];
+function setup(day=9){
+ const s=newStoryGame(7);
+ act.nameCompany(s,'온결엔터');act.prologue(s,'한결','f','nerve');
+ act.t4.next(s);act.t4.done(s,false);act.t4.nameGroup(s,'온새미');act.t4.done(s,false);
+ s.firstWeek08={personal:[],free:true};
+ s.day=day;s.minute=1200;s.phase='night';
+ const ch=ensureChat(s);ch.day=day;ch.firstLeft=2;
+ for(const t of ch.threads)t.status='done';
+ for(const i of s.incidents)i.status='done';
+ return s;
+}
+it('일상 대화의 화자와 갈래, 후속 참조가 유효하다',()=>{
+ expect(new Set(bank.map(r=>r.id)).size).toBe(224);
+ for(const r of bank){
+  for(const [who,text] of r.lines){
+   expect(cast).toContain(who);
+   if(r.room!=='group')expect(who).toBe(r.room);
+   expect(text?.trim()).toBeTruthy();
+  }
+  for(const o of r.options??[])expect(o.filter(Boolean)).toHaveLength(2);
+  if(r.aside)expect(bank.find(p=>p.id===r.aside)?.lines.some(([who])=>who===r.room)).toBe(true);
+ }
+});
+it('안 읽거나 답하지 않은 잡담은 선택, 전화 순서와 횟수를 쓰지 않는다',()=>{
+ const s=setup(),ch=s.chat!;
+ syncContacts(s);
+ const before=JSON.stringify([s.rng,ch.delivery,ch.firstLeft,ch.seq,ch.count,ch.replyable,s.rel]);
+ pulseCasual(s);syncContacts(s);
+ expect(JSON.stringify([s.rng,ch.delivery,ch.firstLeft,ch.seq,ch.count,ch.replyable,s.rel])).toBe(before);
+ expect(waitingCount(s)).toBe(0);
+ const dm=ch.threads.find(t=>t.vars.casual&&t.room!=='group')!;
+ expect(dm.status).toBe('read');
+ const x=deserialize(serialize(s)),n=x.chat!.threads.length;
+ pulseCasual(x);
+ expect(x.chat!.threads).toHaveLength(n);
+ readRoom(x,dm.room);
+ expect(casualOptions(x,dm.room)).toHaveLength(2);
+ const y=deserialize(serialize(x));
+ expect(answerCasual(x,dm.id,0)).toBe(true);
+ expect(answerCasual(x,dm.id,1)).toBe(false);
+ expect(x.chat!.firstLeft).toBe(2);
+ expect(x.rel).toEqual(y.rel);
+ y.day++;expect(answerCasual(y,dm.id,0)).toBe(false);
+});
+it('기존 질문을 보호하고 이사 얘기를 꺼낸 갈래만 다시 연락한다',()=>{
+ const s=setup(),t=sendFirst(s,'T02','daily:T02-08',R)!;
+ pulseCasual(s);
+ expect(s.chat!.threads.some(v=>v.room==='T02'&&v.vars.casual)).toBe(false);
+ for(const choice of ['daily-0','daily-1']){
+  const x=deserialize(serialize(s));
+  expect(replyChat(x,t.id,choice,R)).toBe(true);
+  x.day+=2;pulseCasual(x);
+  expect(x.chat!.threads.some(v=>v.vars.casual==='f06')).toBe(choice==='daily-0');
+ }
+});
+it('첫 이틀·8주 밖에서는 시작하지 않고 실제 참여자에게만 일정 문자를 준다',()=>{
+ for(const d of [0,1,56]){
+  const s=setup(d);pulseCasual(s);
+  expect(s.chat!.threads.some(t=>t.vars.casual)).toBe(false);
+ }
+ const s=setup();s.processed.push('d9:train_solo.small:T03:audit');
+ pulseCasual(s);
+ expect(s.chat!.threads.find(t=>t.vars.casual?.startsWith('w'))?.room).toBe('T03');
+});
+
+it('8주 내내 미답장해도 원고 중복과 선택 대기 없이 방별 상한을 지킨다',()=>{
+ const s=setup(2),seen=new Set<string>();
+ for(;s.day<56;s.day++){
+   s.phase='running';
+   for(const hour of [9,11,14,16,18,20]){
+     s.minute=hour*60;
+     pulseCasual(s);
+   }
+   const today=s.chat!.threads.filter(t=>t.vars.casual&&Math.floor(t.at/1440)===s.day);
+   expect(today.length).toBeGreaterThan(0);
+   for(const id of [...cast,'group'])expect(today.filter(t=>t.room===id).length).toBeLessThanOrEqual(2);
+   for(const t of today){
+     expect(seen.has(t.vars.casual!)).toBe(false);
+     seen.add(t.vars.casual!);
+     expect(t.vars.casual).not.toMatch(/^[fw]/);
+   }
+   expect(waitingCount(s)).toBe(0);
+ }
+});
+
+it('안 읽은 일상 연락만 있으면 하단 LINK에 점으로 알린다',()=>{
+ const s=setup();
+ s.chat!.threads=[];
+ s.inbox=[];
+ pulseCasual(s);
+ expect(linkTabBadge(s)?.kind).toBe('dot');
+});

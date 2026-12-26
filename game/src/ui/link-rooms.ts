@@ -133,8 +133,12 @@ export function unreadLinkMessages(s:GameState):ReadonlyMap<string,number> {
 /** 하단 「메시지」 탭 숫자 = 대화 탭 숫자 + 새 연락 탭 숫자(+ 울리는 전화). 둘 다 0이면 예전 규칙(점 · 없음). */
 export function linkTabBadge(s: GameState): Badge {
   if(!linkOpen(s,R)) return null;
-  const { counts } = linkLists(s);
-  const n = counts.chats + counts.fresh + (ringing(s) ? 1 : 0);
+  const { chats, fresh } = linkLists(s);
+  // 일상 연락만 안 읽은 방은 하단 숫자를 늘리지 않는다. 방 안의 읽음 표시는 그대로 둔다.
+  const casual = new Map<string,number>();
+  for(const t of s.chat?.threads ?? [])if(t.vars.casual&&!t.read&&arrived(s,t))
+    casual.set(t.room,(casual.get(t.room)??0)+1);
+  const n = [...chats,...fresh].filter(r=>r.badge && (r.badge.kind==='action' || r.unread>(casual.get(r.id)??0))).length + (ringing(s) ? 1 : 0);
   return n > 0 ? badgeOf(n, 0) : chatTabBadge(s);
 }
 
