@@ -38,9 +38,6 @@
 .wrap.app main.tabbed .pane-me.t1 .t1-row {display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0;padding:4px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;text-align:left;font-size:14px}
 .wrap.app main.tabbed .pane-me.t1 .t1-row em {color:var(--sub);font-style:normal}
 .wrap.app main.tabbed .pane-me.t1 .t1-cta {flex:none;min-height:46px;width:100%;border:0;border-radius:14px;background:linear-gradient(120deg,#ff8fc0,#b88cff);color:#1c1030;font-weight:800;font-size:15px}
-.t1-bar {display:flex;height:6px;border-radius:6px;background:#ffffff1f;overflow:hidden;min-width:0}
-.t1-bar i {display:block;height:100%;background:var(--k,#b794ff)}
-.t1-bar u {display:block;height:100%;background:var(--mint);box-shadow:0 0 8px var(--mint);text-decoration:none}
 
 /* 가로 폭이 있으면 탭을 머리 줄 가운데에 겹침(옛 TEAM과 같음) */
 @media (orientation:landscape) {
@@ -51,17 +48,6 @@
   .wrap.app main.tabbed .pane-me.t1.tm>.office-brand:has(+.nb-tabs) small {display:none}
 }
 
-/* 멤버 첫 화면 · 크게 보기(DEC-248)는 team-band.css */
-.wrap.app .pane-me.t1 dialog.t1-sheet {position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,70vw);max-width:none;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:8px 16px 24px;overflow:auto;border:0;border-left:1px solid var(--line);background:#1d1730;color:var(--ink);font-size:14px}
-.t1-sheet::backdrop {background:#07050dad}
-.t1-sheethead {display:flex;justify-content:space-between;align-items:center}
-.wrap.app main.tabbed .pane-me.t1 .t1-sheethead button {width:44px;height:44px;border:0;background:none;box-shadow:none;font-size:24px}
-.t1-score {display:flex;align-items:baseline;gap:8px;margin:4px 0 8px;font:700 24px var(--font-time)}
-.t1-score em {font:800 28px var(--font-display);font-style:normal;color:var(--gold)}
-.t1-score small {font-size:12px}
-.t1-score span {margin-left:auto;font:400 13px var(--font-ko);color:var(--sub)}
-.t1-since {font-size:13px}
-.t1-since em {font-style:normal;color:var(--mint);margin-left:6px}
 
 /* 관계 */
 .t1-rel {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,27%,300px);gap:10px}
@@ -145,25 +131,6 @@
 @media (orientation:landscape) and (max-height:380px) {
   .wrap.app.tab-me main.tabbed .pane-me.t1 {padding:0 8px 4px}
   .t1 h2 {font-size:15px;margin:2px 0 4px}
-  .t1-home {gap:4px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-goal {min-height:44px;padding:2px 10px;gap:10px}
-  .t1-dd em {font-size:16px}
-  .t1-card img {inset:0 0 48px;height:calc(100% - 48px)}
-  .t1-cardtext {min-height:48px;padding:2px 6px;gap:0}
-  .t1-cardtext>b {font-size:13px}
-  .t1-line,.t1-stam {font-size:11px;line-height:1.25}
-  .t1-stam:not(.low) {display:none}
-  .wrap.app main.tabbed .pane-me.t1 .t1-name {font-size:18px;min-height:44px}
-  .t1-bigname p {font-size:11px;margin:0 0 2px}
-  .t1-bigname {padding:0 4px 2px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-thumbs button:not(.t1-chip) {width:36px;height:44px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-thumbs .t1-chip {padding:0 8px;font-size:11px}
-  .t1-big {grid-template-columns:minmax(160px,34%) minmax(0,1fr)}
-  .t1-sidehead small {display:none}
-  .wrap.app main.tabbed .pane-me.t1 .t1-sidehead .t1-chip {margin-left:auto}
-  .t1-bigname p {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .t1-bigart {background-position:center 30%;mask-image:linear-gradient(#000 60%,#0008)}
-  .wrap.app main.tabbed .pane-me.t1 .t1-name {background:#120e1fcc;border-radius:10px;padding:0 8px}
   .t1-rel {grid-template-columns:minmax(0,1fr) 150px;gap:6px}
   .wrap.app main.tabbed .pane-me.t1 .t1-stage[data-edge^="mgr:"] {display:none}
   .t1-stage span {padding:1px 6px}
@@ -177,7 +144,6 @@
 }
 .wrap.app main.tabbed .pane-me.t1 :is(.compare-chart,.t1-box>header,.res-links>div,.od-seats,.bk-dash header,.bk-goal header,.bk-dash,.bk-goal) {background:var(--card)!important;border-color:var(--line)!important;color:var(--ink)}
 .wrap.app main.tabbed .pane-me.t1 :is(.compare-chart,.bk-dash,.bk-goal) * {color:inherit}
-.wrap.app main.tabbed .pane-me.t1 .t1-thumbs {flex-wrap:nowrap}
 
 /* ── 검수 반영: 전체를 어둡게 화면 끝까지(주간 일정 DEC-196과 같음) ── */
 .wrap.app.tab-me:has(.pane-me.t1)>header.sbar {display:none}
@@ -198,19 +164,6 @@
 /* 큰 버튼은 하나의 모양: 보라 + 민트 테두리 */
 .wrap.app main.tabbed .pane-me.t1 :is(.t1-cta,.bk-cta,.team-apply) {min-height:46px;border-radius:24px;border:1.5px solid var(--fl-mint);background:linear-gradient(100deg,#6c39c9,#8f57e8);color:#fff;font-weight:800;box-shadow:none}
 
-/* 멤버 윗줄: 바깥 상자 없이 막대 두 개 */
-.wrap.app main.tabbed .pane-me.t1 .t1-goal {border:0;background:none;padding:4px 2px;gap:26px}
-.t1-gl>span:first-child {align-items:baseline;justify-content:flex-start;gap:8px;white-space:nowrap}
-.t1-gl>span:first-child small {font-family:var(--font-ko);font-size:11.5px;color:var(--sub)}
-.t1-gl>span:first-child em {margin-left:auto;font:400 12px var(--font-time);font-style:normal}
-.t1-marked {display:block;position:relative}
-.t1-marked i {position:absolute;top:-2px;left:0;width:0;padding-top:11px;font:400 9px/1 var(--font-time);font-style:normal;color:var(--sub);text-indent:-5px}
-.t1-marked i::before {content:'';position:absolute;left:-1px;top:0;width:2px;height:10px;background:#fff}
-/* 멤버 카드: 진한 멤버 색, 얼굴 아래는 어둡게 스며듦, 이름은 흰색 */
-.wrap.app main.tabbed .pane-me.t1 .t1-card {background:linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#4a3f78),color-mix(in srgb,var(--c) 42%,#1c1530) 52%,#140f26 82%);border-color:color-mix(in srgb,var(--c) 75%,#fff0)}
-.t1-card img {inset:0 0 40px;height:calc(100% - 40px);-webkit-mask-image:linear-gradient(#000 62%,#0000);mask-image:linear-gradient(#000 62%,#0000)}
-.t1-cardtext {background:linear-gradient(#140f2600,#140f26cc 30%,#140f26);padding-top:14px}
-.t1-cardtext>b {color:#fff}
 
 /* 관계 지도: 큰 얼굴, 멤버 색 바탕, 오른쪽 그림 카드 두 장 */
 .t1-rel {grid-template-columns:minmax(0,1fr) clamp(180px,30%,310px)}
@@ -236,33 +189,11 @@
 .wrap.app main.tabbed .pane-me.t1 .t1-old .office-board .od>header {background:none;color:var(--ink);padding-inline:0}
 .wrap.app main.tabbed .pane-me.t1 .t1-old .dm-sec {padding:8px 14px}
 
-/* 실력 상세: 같은 막대는 한 번, 4주 막대는 보라 · 이번 주 민트 · 숫자는 위 */
-.t1-sheet .compare-growth>:is(.tm-line,progress) {display:none}
-.wrap.app main.tabbed .pane-me.t1 .t1-sheet .compare-chart {display:flex;align-items:stretch;gap:10px;height:128px;padding:8px 10px;border-radius:14px;background:var(--card)!important;border:1px solid var(--line)!important}
-.wrap.app main.tabbed .pane-me.t1 .t1-sheet .compare-chart>div {flex:1;min-width:0;display:grid;grid-template-rows:18px minmax(0,1fr) 16px;justify-items:center;align-items:end;background:none;border:0;padding:0;height:auto}
-.wrap.app main.tabbed .pane-me.t1 .t1-sheet .compare-chart i {grid-row:2;grid-column:1;width:70%;min-height:2px;background:#a784f0;border-radius:6px 6px 0 0;position:static}
-.wrap.app main.tabbed .pane-me.t1 .t1-sheet .compare-chart>div:last-child i {background:var(--fl-mint)}
-.wrap.app main.tabbed .pane-me.t1 .t1-sheet .compare-chart b {grid-row:1;grid-column:1;color:#fff;background:none;font-size:12px}
-.wrap.app main.tabbed .pane-me.t1 .t1-sheet .compare-chart small {grid-row:3;grid-column:1;color:#d5cdea;background:none;padding:0}
 
 @media (orientation:landscape) and (max-height:380px) {
   .wrap.app.tab-me main.tabbed .pane-me.t1 {padding:0 8px 4px}
   .wrap.app main.tabbed .pane-me.t1.tm>.nb-tabs button {padding:0 10px;font-size:13px}
   .wrap.app main.tabbed .pane-me.t1.tm>.office-brand:has(+.nb-tabs) small {display:none}
-  .wrap.app main.tabbed .pane-me.t1 .t1-goal {gap:12px;padding:2px}
-  .t1-gl>span:first-child {gap:4px;font-size:11px}
-  .t1-gl>span:first-child small {font-size:10px}
-  .t1-gl>span:first-child em {font-size:10.5px}
-  .t1-marked i {padding-top:0;font-size:0}
-  .t1-card img {inset:0 0 30px;height:calc(100% - 30px)}
-  .t1-cardtext {padding-top:8px}
-  /* 멤버 크게: 실력 일곱이 넘김 없이 한 번에 */
-  .t1-skills {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);column-gap:8px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-skill {grid-template-columns:30px 16px minmax(0,1fr) 30px;gap:4px;padding:0;font-size:12px}
-  .wrap.app main.tabbed .pane-me.t1 .t1-sidehead {position:absolute;left:6px;top:6px;z-index:2}
-  .wrap.app main.tabbed .pane-me.t1 .t1-sidehead :is(b,small) {display:none}
-  .wrap.app main.tabbed .pane-me.t1 .t1-sidehead .t1-chip {margin:0;padding:0 10px;font-size:11px}
-  .t1-bigside {gap:2px}
   .t1-tiles>div {padding:1px;font-size:10px;line-height:1.2}
   .t1-tiles b {font-size:13px}
   .t1-rel {grid-template-columns:minmax(0,1fr) 148px}
@@ -274,19 +205,14 @@
   .t1-pair {column-gap:8px}
 }
 .wrap.app main.tabbed .pane-me.t1 .office-brand small {flex:none;margin:0;text-align:left}
-.t1-marked i {white-space:nowrap}
 .t1-edge {filter:none}
 .t1-sky>svg {filter:drop-shadow(0 0 3px #cdb0ff66)}
 /* 옛 조각이 세로로 눌려 잘리지 않게 */
 .wrap.app main.tabbed .pane-me.t1 .t1-old .office-board {display:flex;flex-direction:column;gap:10px;height:auto;min-height:0;overflow:visible}
 .wrap.app main.tabbed .pane-me.t1 .t1-old .office-board>* {flex:none;height:auto;max-height:none;min-height:0;overflow:visible}
 @media (orientation:landscape) and (max-height:380px) {
-  .wrap.app main.tabbed .pane-me.t1 .t1-skill {grid-template-columns:28px 14px minmax(0,1fr) 34px;gap:3px;font-size:11.5px}
-  .t1-skill>em {font-size:10px;white-space:nowrap}
   .t1-tiles>div {flex-direction:row;justify-content:center;align-items:baseline;gap:3px;padding:2px 1px;white-space:nowrap;font-size:9.5px}
   .t1-tiles b {font-size:12px}
-  .t1-bigside {gap:0}
-  .t1-skills {flex:none;grid-auto-rows:44px}
   .t1-tiles {margin-top:auto}
 }
 

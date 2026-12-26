@@ -92,9 +92,8 @@ try {
     };
     const teamTab=async name=>{await p.locator('.mtabs button').filter({hasText:'TEAM'}).first().click();await p.locator('.pane-me .nb-tabs button').filter({hasText:name}).first().click();};
     await teamTab('멤버');await sweep('멤버');
-    await p.locator('.t1-card.on').click();await sweep('멤버 크게');
     // DEC-240: 옛 프로필 · 오늘 업무는 수첩(멤버 쪽 · 업무 쪽)에서 잼
-    await p.locator('.t1-name').click();await p.locator('.dk-wide .nb-detail').waitFor();
+    await p.locator('[data-team-profile]').click();await p.locator('.dk-wide .nb-detail').waitFor();
     for(const f of await faint('.dk-wide'))bad.push([width,'수첩','멤버 쪽',f].join(' '));
     await p.locator('.dk-tabs [data-tab="task"]').click();
     for(const f of await faint('.dk-todo'))bad.push([width,'수첩','업무 쪽',f].join(' '));

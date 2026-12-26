@@ -49,15 +49,11 @@ export function skillGains(s: GameState, id: string): SkillGain[] {
     };
   });
 }
-// ── 멤버 첫 화면 (DEC-248) ────────────────────────
+// ── 처음 보일 멤버 (DEC-248 · 373) ────────────────
 const first = <T,>(list: T[], value: (x: T) => number): T | null =>
   list.reduce<T | null>((best, x) => (best === null || value(x) > value(best) ? x : best), null);
 /** 이번 달 가장 많이 자란 실력. 자란 것이 없으면 null. */
 export const mostGrown = (all: SkillGain[]): SkillGain | null => first(all.filter((x) => x.gain > 0), (x) => x.gain);
-/** 지금 가장 높은 실력. */
-export const bestSkill = (all: SkillGain[]): SkillGain | null => first(all, (x) => x.score);
-/** 다음 등급까지 남은 양이 가장 적은 실력. 모두 최고 등급이면 null. */
-export const nearestSkill = (all: SkillGain[]): SkillGain | null => first(all.filter((x) => x.gap !== null), (x) => -x.gap!);
 /** 처음 고를 멤버: 마지막에 본 사람, 없으면 이번 달 가장 많이 자란 사람(없으면 첫 사람). */
 export function startMember(s: GameState, seen: string | null): string | null {
   if (seen && s.members.some((m) => m.id === seen)) return seen;

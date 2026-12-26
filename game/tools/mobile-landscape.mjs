@@ -102,21 +102,13 @@ try {
       await tab('POST');
       await game.locator('.post.mx .po-list').waitFor();
       await tab('TEAM');
-      await game.locator(".t1-card").nth(2).tap(); // 고르기
-      await game.locator(".t1-card.on").tap(); // 크게 보기
-      assert.match(await game.locator(".t1-name").textContent(),/^남도하/);
-      await game.locator(".t1-back").tap();
+      await game.locator(".tm2-faces button").nth(2).tap(); // 멤버 바꾸기
+      await game.locator(".tm2-head h2",{hasText:/^남도하/}).waitFor();
       await game.locator("[data-team-compare]").tap();
       await game.locator(".ts-col").nth(2).tap();
       await game.locator(".ts-col").nth(2).tap(); // 다시 누르면 상세
-      assert.match(await game.locator(".t1-name").textContent(),/^남도하/);
-      await game.locator('.t1-skill[data-skill="dance"]').tap();
-      assert.equal(await game.locator(".compare-chart>div").count(),4);
-      await game.locator(".team-apply").tap();
-      await game.locator(".compare-slots button").first().tap();
-      await game.locator(".team-apply").tap();
-      await game.locator(".compare-growth [role=status]",{hasText:"편성 완료"}).waitFor();
-      await game.locator('.t1-sheethead button').tap();
+      await game.locator(".tm2-head h2",{hasText:/^남도하/}).waitFor();
+      assert.equal(await game.locator('.tm2-skills li').count(),7);
       await game.locator('.t1-back').tap();
       assert.equal(await game.locator('.ts-col').count(),4);
       assert.ok(await game.locator('[data-team-star]').evaluate(el=>el.scrollWidth<=el.clientWidth+1));

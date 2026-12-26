@@ -13,6 +13,9 @@ import { targets, markReference, sameAir } from '../core/ending';
 import { sourceName } from '../core/buzzNotes';
 import { available } from '../core/studio';
 import { TutScene } from './TutScene';
+import { TakeReplay } from './MemberTakes';
+import { gradeOfScore } from '../core/grade';
+import { taskDef } from '../core/tasks';
 import { Grade } from './pixel';
 import { StoryReader } from './Series';
 import { OneSong } from './OneSong';
@@ -43,11 +46,13 @@ const WD = ['월', '화', '수', '목', '금', '토', '일'];
 const dateText = (day: number) => fill(T.week, { n: weekOf(day) }) + ' ' + WD[day % 7] + '요일';
 const u = (n: number) => `calc(${n} * var(--u))`;
 const FRESH = 'fresh', TODO = 'todo';
+const gradeOf = (v: number) => gradeOfScore(v, R.notebook.skillGrade);
 
 export function RoadWall({ s, run, nav, openWeek, openPost, home }: Props) {
   const scroll = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const tiles = useMemo(() => wallTiles(s), [s.book?.seen.length, s.day, s.phase, Object.keys(s.weekendStories ?? {}).length, s.series, s.annual?.read, s.oneSong?.done, s.finale?.photo, s.reports?.length]);
+  const takes = Object.values(s.firstTakes ?? {}).reduce((n, b) => n + (b.practice ? 1 : 0) + b.promotions.length + (b.later?.length ?? 0), 0);
+  const tiles = useMemo(() => wallTiles(s), [takes, s.book?.seen.length, s.day, s.phase, Object.keys(s.weekendStories ?? {}).length, s.series, s.annual?.read, s.oneSong?.done, s.finale?.photo, s.reports?.length]);
   const [open, setOpen] = useState<string | null>(null);
   const [finding, find] = useState<string | null>(null);
   const [records, showRecords] = useState(false); // DEC-240 컬렉션(레코드 판)
@@ -161,7 +166,7 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
   const [photo, setPhoto] = useState<string | null>(null);
   const art = useRef<HTMLDivElement>(null);
   const swipe = useRef<number | null>(null);
-  useBack('me', sheet ? () => setSheet(null) : close, 2);
+  useBack('me', () => (take ? setTake(false) : sheet ? setSheet(null) : close()), 2);
   useLayoutEffect(() => {
     root.current?.querySelector<HTMLElement>('.rw-back, .rw-sheet button')?.focus();
     const el = art.current;
@@ -175,15 +180,19 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
   const todo = id === TODO ? openItems(s) : null;
   const left: Leftovers | null = tile ? leftoversFor(weekLeftovers(s), tile, spans) : todo ? weekLeftovers(s) : null;
   const kinds = left ? (Object.keys(left) as LeftKind[]).filter((k) => left[k].length) : [];
-  const count = Math.max(scenes.length, stories.length);
+  const ups = tile?.kind === 'rise' ? tile.list : [];
+  const count = Math.max(scenes.length, stories.length, ups.length);
   const i = Math.min(at, Math.max(0, count - 1));
   const step = (d: number) => move(Math.max(0, Math.min(count - 1, i + d)));
   const card = scenes[i];
   const story = stories[i];
+  const rise = ups[i];
+  const riser = tile?.kind === 'rise' ? s.members.find((m) => m.id === tile.member) : undefined;
+  const [take, setTake] = useState(false);
   const sc = card ? tutScene(card.id) : undefined;
   const view = sc ? tutView(s, R, sc) : undefined;
   const said = view?.choice?.options.find((o) => o.id === view.choice?.picked)?.label;
-  const image = card?.image ?? tile?.image;
+  const image = card?.image ?? tile?.image ?? (tile?.kind === 'practice' || tile?.kind === 'rise' ? tile.cover : undefined);
   const rises = card ? weekRises(s, card.week) : [];
   const again = replay ? tutScene(replay) : undefined;
   const original = (k: LeftKind) => <Original s={s} run={run} openWeek={openWeek} kind={k} all={left!} photo={setPhoto} replay={setReplay} />;
@@ -204,13 +213,18 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
             : story ? <div class="rw-story"><p>{seriesLines(story, s.series?.[story.id]?.choice).find(([who]) => !who)?.[1] ?? story.lines[0]?.[1]}</p></div> : null}
           {count > 1 && <div class="rw-dots" role="group">
             {Array.from({ length: count }, (_, k) => <button key={k} data-strip={scenes[k]?.id ?? stories[k]?.id} aria-pressed={k === i}
-              aria-label={`${k + 1} / ${count}${scenes[k] ? ' · ' + (scenePlace(scenes[k]!.id) || scenes[k]!.title) : ''}`} onClick={() => move(k)}><i /></button>)}
+              aria-label={`${k + 1} / ${count}${scenes[k] ? ' · ' + (scenePlace(scenes[k]!.id) || scenes[k]!.title) : ups[k] ? ' · ' + SKILL_LABEL[ups[k]!.skill] : ''}`} onClick={() => move(k)}><i /></button>)}
           </div>}
         </div>
         <div class="rw-side">
           {rises.length > 0 && <p class="rw-rise">{T.grown}　{rises.map((r, i) => <span key={r.member + r.skill}>{i > 0 && ' · '}{r.name} {SKILL_LABEL[r.skill]} <Grade g={r.from} />→<Grade g={r.to} /></span>)}</p>}
-          {tile && <small class="rw-date">{dateText(card ? card.day : tile.day)}{card?.place && card.place !== tile.title ? ' · ' + card.place : ''}</small>}
+          {tile && <small class="rw-date">{dateText(card ? card.day : rise ? rise.day : tile.day)}{card?.place && card.place !== tile.title ? ' · ' + card.place : ''}</small>}
           <h3>{story ? story.title : tile?.title}</h3>
+          {rise && <p class="rw-rise">{SKILL_LABEL[rise.skill]} <Grade g={gradeOf(rise.before)} />→<Grade g={gradeOf(rise.after)} /></p>}
+          {tile?.kind === 'practice' && tile.rows.map((r) => <p key={r.member} class="rw-rise">{r.name}　{taskDef(r.task)?.name ?? T.firstPractice}</p>)}
+          {rise && riser && <div class="rw-act">
+            <button class="rw-play" data-team-replay aria-label={T.replay} onClick={() => setTake(true)}><i /></button>
+          </div>}
           {said && <p class="rw-me"><span>{T.me}</span>{said}</p>}
           {(card || story) && <div class="rw-act">
             <button class="rw-play" data-team-replay aria-label={card ? T.replay : s.series?.[story!.id]?.done ? T.reread : T.read}
@@ -225,6 +239,7 @@ function Big({ s, run, openWeek, openPost, id, tile, spans, close, root, from }:
         {!tile && !todo.n && kinds.map((k) => <section key={k}><h4>{T.kinds[k]}</h4>{original(k)}</section>)}
       </Sheet>}
       {sheet && left && <Sheet title={T.kinds[sheet]} close={() => setSheet(null)}>{original(sheet)}</Sheet>}
+      {take && rise && riser && <Sheet title={tile!.title} close={() => setTake(false)}><TakeReplay key={rise.event + rise.skill} m={riser} p={rise} first={i === 0} photo={i === 0} /></Sheet>}
       {again && <TutScene key={replay!} s={s} v={tutView(s, R, again)} run={() => {}} replay={() => setReplay(null)} modal />}
       {reading && <StoryReader s={s} run={run} id={reading} close={() => read(null)} />}
       {photo && left && <PostViewer photos={left.photo.map((p) => p.x).filter((p) => p.key === photo)} index={0} move={() => {}} close={() => setPhoto(null)} />}

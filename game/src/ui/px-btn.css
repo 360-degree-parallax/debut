@@ -26,10 +26,7 @@
 .px-btn,.px-btn-main,.px-btn-hot,.px-btn-no,
 .wrap.app .arc :is(.arc-go,.sun-chips button,.arc-chip,.arc-note,.sun-bubble),
 .wrap.app .df.sun-night>.sun-todo>li>button,
-.wrap.app main.tabbed .pane-me.t1[data-team=members]>.office-brand .team-week,
-.wrap.app main.tabbed .pane-me.t1 .tb-acts button.tb-btn,
-.t1-big.tb2>.t1-tiles>div{border:0;border-radius:0;box-shadow:none!important;background:var(--px-btn-sub);color:#e6dcf7}
-.wrap.app main.tabbed .pane-me.t1 .tb-acts button.tb-btn,
+.wrap.app main.tabbed .pane-me.t1[data-team=members]>.office-brand .team-week{border:0;border-radius:0;box-shadow:none!important;background:var(--px-btn-sub);color:#e6dcf7}
 .wrap.app .arc .arc-chip.arc-more{background:var(--px-btn-art);color:#fff}
 /* 답할 일 · 거절 */
 .px-btn-hot,
