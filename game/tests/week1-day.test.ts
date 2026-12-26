@@ -66,6 +66,7 @@ it('한 주를 지나면 2주차 월요일 아침에 첫 주 이야기가 다시
   expect(s.day).toBe(7);
   expect(tutPick(s, R, 'morning')).toBeNull();
   s.day = 14; s.phase = 'morning';
+  expect(tutView(s, R, tutScene('d1.greet')!).lines).toHaveLength(38); // short-story의 생략 자리와 같은 줄 수
   expect(text(s, 'd1.greet').join()).not.toContain('아까부터 진태건이 자꾸 음악을 끊었다.'); // 목요일에 이미 봄
 });
 

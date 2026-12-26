@@ -43,11 +43,6 @@ export async function throughIntro(game, rotate) {
   await click('d1.name','.t4-name button');
   await end('d1.named');
 
-  await click('d1.first-practice','.vn-skip');
-  await click('d1.first-practice','.fw-acts .choice');
-  await scene('d1.first-practice').locator('.fw-acts .choice').first().waitFor({state:'hidden'});
-  await end('d1.first-practice');
-  await end('d1.night');
   // DEC-237: 첫 주 월요일도 2주차처럼 바로 주간 일정 → HOME 탭으로 돌아옴
   await game.locator('.wkd-go').first().waitFor();
   await game.locator('.mtabs button',{hasText:'HOME'}).click();
