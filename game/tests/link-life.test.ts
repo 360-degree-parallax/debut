@@ -326,3 +326,13 @@ describe('5~8주차 선행 조건과 회수',()=>{
     expect(s.chat?.threads.at(-1)?.life).toBe('side:receipt');
   });
 });
+
+it('뒤 시각의 말풍선이 있어도 내가 보낸 공유 글의 시각은 지금이다',()=>{
+  const s=state();
+  publicPost(s);
+  incoming(s,'prior','T01').lines[0]!.at+=10;
+  expect(shareLink(s,R,'T01',{kind:'post',id:'test-public'})).toBe(true);
+  const t=s.chat!.threads.at(-1)!;
+  expect(t.at).toBe(absNow(s));
+  expect(t.lines[0]?.share?.id).toBe('test-public');
+});
