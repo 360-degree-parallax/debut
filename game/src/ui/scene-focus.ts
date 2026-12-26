@@ -8,15 +8,15 @@ const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/st
 const take = (id: string) => `first-takes/${id}.webp`;
 export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [take('T01')]: .50, [take('T02')]: .42, [take('T03')]: .47, [take('T20')]: .50,
-  [bond('B01')]: .50, [bond('B02')]: .42, [bond('B04')]: .56, [bond('B05')]: .50, [bond('B06')]: .47, [bond('B07')]: .42, [bond('B08')]: .52,
+  [bond('B01')]: .50, [bond('B02')]: .42, [bond('B04')]: .56, [bond('B05')]: .50, [bond('B06')]: .52, [bond('B07')]: .42, [bond('B08')]: .52,
   [bond('B09')]: .55, [bond('B12')]: .50, [bond('B13')]: .55, [bond('B17-T01')]: .46, [bond('B17-T02')]: .40, [bond('B17-T03')]: .43, [bond('B18-T02')]: .52, [bond('B18-T03')]: .50,
   [story('bday-T01')]: .50, [story('bday-T03')]: .49, [story('bday-T20')]: .50,
   [story('settle-T01')]: .50, [story('settle-T02')]: .36, [story('settle-T03')]: .48,
   [story('paid-T02')]: .48, [story('paid-T03')]: .47,
   [story('T01-0')]: .48, [story('T20-0')]: .47, [story('w17')]: .45,
-  [story('dorm/H04-1')]: .52, [story('dorm/H07-2')]: .50, [story('dorm/H13-0')]: .51, [story('dorm/H19-2')]: .55,
+  [story('dorm/H04-1')]: .52, [story('dorm/H07-2')]: .50, [story('dorm/H13-0')]: .50, [story('dorm/H19-2')]: .55,
   [story('week2/song-1')]: .48, [story('week2/song-2')]: .46, [story('week2/rest-2')]: .50, [story('week2/video-1')]: .50,
-  [bond('B03')]: .42, [bond('B10')]: .49, [bond('B11')]: .50, [bond('B14')]: .48, [bond('B15')]: .50, [bond('B16-drinks')]: .50, [bond('B16-water')]: .60,
+  [bond('B03')]: .42, [bond('B10')]: .49, [bond('B11')]: .50, [bond('B14')]: .48, [bond('B15')]: .50, [bond('B16-drinks')]: .47, [bond('B16-water')]: .60,
   [bond('B18-T01')]: .48, [bond('B18-T20')]: .49,
   [story('bday-T02')]: .50, [story('paid-T01')]: .50, [story('paid-T20')]: .50, [story('settle-T20')]: .42,
   [story('T02-0')]: .46, [story('T02-1')]: .49, [story('T03-0')]: .50, [story('T03-1')]: .51, [story('T20-1')]: .50, [story('w34')]: .52,
@@ -29,7 +29,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T01-dance03-mid')]: .62, [practice('T01-dance03-start')]: .47, [practice('T01-dance11-mid')]: .52, [practice('T01-leave-bad')]: .66, [practice('T01-leave-mid')]: .55, [practice('T01-leave-start')]: .42,
   [practice('T01-live-mid')]: .42, [practice('T01-rap-bad')]: .50, [practice('T01-rap-mid')]: .47, [practice('T01-rap05-mid')]: .47, [practice('T01-rap06-mid')]: .47, [practice('T01-vocal-good')]: .50,
   [practice('T01-vocal-mid')]: .47, [practice('T01-vocal-start')]: .46, [practice('T02-charm02-mid')]: .48, [practice('T02-clinic-mid')]: .47, [practice('T02-clinic-start')]: .44, [practice('T03-clinic-mid')]: .47, [practice('T03-rehearsal-start')]: .53, [practice('T20-dance06-mid')]: .41, [practice('T20-dance08-mid')]: .55, [practice('T02-dance-bad')]: .42, [practice('T02-dance-mid')]: .52,
-  [practice('T02-dance05-bad')]: .46, [practice('T02-dance05-mid')]: .47, [practice('T02-dance05-start')]: .48, [practice('T02-dance10-mid')]: .46, [practice('T02-rap03-mid')]: .47, [practice('T02-team-mid')]: .42,
+  [practice('T02-dance05-bad')]: .46, [practice('T02-dance05-mid')]: .55, [practice('T02-dance05-start')]: .48, [practice('T02-dance10-mid')]: .46, [practice('T02-rap03-mid')]: .47, [practice('T02-team-mid')]: .42,
   [practice('T02-vocal-bad')]: .50, [practice('T02-vocal-mid')]: .58, [practice('T02-vocal09-mid')]: .50, [practice('T03-charm06-mid')]: .44, [practice('T03-dance02-mid')]: .52, [practice('T03-dance02-start')]: .46,
   [practice('T03-dance07-mid')]: .62, [practice('T03-dance09-mid')]: .50, [practice('T03-leave-mid')]: .53, [practice('T03-rap04-mid')]: .46, [practice('T03-rap07-mid')]: .45, [practice('T03-rehearsal-bad')]: .42,
   [practice('T03-rehearsal-good')]: .50, [practice('T03-rehearsal-mid')]: .48, [practice('T03-vocal-bad')]: .48, [practice('T03-vocal-mid')]: .48, [practice('T03-vocal02-mid')]: .50, [practice('T03-vocal02-start')]: .46,
@@ -57,6 +57,9 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T01-rap-good')]: .55, [practice('T02-dance-start')]: .64, [practice('T02-dance-good')]: .52, [practice('T03-dance02-bad')]: .38, [practice('T20-dance04-start')]: .56, [practice('T20-dance06-start')]: .52,
   [practice('T01-rap06-good')]: .48, [practice('T03-rap07-start')]: .40, [practice('T01-rap05-bad')]: .38, [practice('T20-vocal04-bad')]: .50, [practice('T20-vocal06-start')]: .42, [practice('T20-vocal06-good')]: .52,
   [practice('T02-vocal09-good')]: .40, [practice('T20-mock-bad')]: .46, [practice('T20-rap08-mid')]: .50, [practice('T03-dance-mid')]: .45,
+  // 새로 고른 그림 7장(DEC-415)
+  [practice('T02-dance05-good')]: .48, [practice('T03-leave-good')]: .50, [practice('T03-dance07-good')]: .45, [practice('T02-charm02-good')]: .40,
+  [practice('T01-charm05-good')]: .40, [practice('T01-live-good')]: .45, [story('dorm/H19-0')]: .42,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
