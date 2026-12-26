@@ -579,6 +579,33 @@
       "source": "08-spec/systems/con-05-offseason-rules.md §1 — 컴백 42일 전 ~ 컴백 포함 28일 = 활동기(컴백 준비 · 활동), 나머지 = 공백기. 주는 월~일. PR #237(2026-12-18): 두 구간 모두 하루 모드 주간표(평일 3블록 · 주말 2일)로 돌고, 이 값은 공백기 · 활동기 구분(데뷔 뒤 공백기 주말 = 매니저 개인 일정, 선연락 몫 등)에만 씀"
     }
   },
+  "linkCare": {
+    "seungjae": {
+      "value": {"fromDay": 14, "stage": 1, "stamina": 40, "follow": 2, "close": 4},
+      "status": "가안",
+      "source": "DEC-415 14일째 뒤 · 관계 1단계 이상 · 체력 40 이하인 날 밤에 고민이 오고, 답한 뒤 2일 · 4일 지나 이어짐"
+    },
+    "junhee": {
+      "value": {"days": 7, "answers": 2, "follow": 2},
+      "status": "가안",
+      "source": "DEC-415 승재 이야기가 시작된 뒤, 최근 7일 승재 LINK에 2번 넘게 답하고 준희에게는 답이 없으면"
+    },
+    "absent": {
+      "value": {"after": 3, "until": 6, "stamina": 40, "motivation": 30},
+      "status": "가안",
+      "source": "DEC-415 연습 불참에 답한 뒤 3~6일, 체력 40 이하 또는 의욕 30 이하면 그 멤버가 다시 연락"
+    },
+    "expire": {
+      "value": {"story": 3, "absent": 2},
+      "status": "가안",
+      "source": "DEC-415 답하지 않으면 조용히 끝남(불참은 쉬는 쪽)"
+    },
+    "effects": {
+      "value": {"sj1.home": {"rapport": 2, "guard": -1}, "sj1.ask": {"rapport": 2, "guard": -2}, "sj2.rest": {"stamina": 8, "rapport": 1}, "sj2.watch": {"chemi": 1, "rapport": 2}, "sj3.note": {"rapport": 3, "guard": -2}, "sj3.team": {"rapport": 1, "guard": -1, "combi": 1}, "jh1.want": {"rapport": 2, "guard": -1}, "jh1.time": {"chemi": 1, "rapport": 1}, "jh2.one": {"chemi": 1, "rapport": 1}, "jh2.all": {"rapport": 2, "guard": -1}, "absent.rest": {"stamina": 12, "motivation": 3}, "absent.coach": {"motivation": 8, "rapport": 2}, "absent.silent": {"stamina": 8}},
+      "status": "가안",
+      "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
+    }
+  },
   "opening": {
     "lights": {
       "value": { "fans": 120 },
