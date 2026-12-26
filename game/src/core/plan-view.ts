@@ -1,5 +1,6 @@
 // DEC-382 「일정과 보고」가 읽는 값(다음 목표 하나 · 그다음 · 이룬 목표 · 인기와 팬덤 · 네 사람 점수 · 약속). 화면 · 브라우저 API를 쓰지 않는다.
 // 공개 값만(본업 실력 · 인기 · 팬덤 · 회사 기록 · 잡은 약속 · 대표 보고 글). 숨김 값은 읽지 않는다. 상태를 바꾸지 않는다.
+import {crowdPoints} from './crowd';
 import type {GameState,MonthReport} from './model';
 import type {Rules} from './config';
 import {todayGoal} from './today';
@@ -84,7 +85,7 @@ export function goalProgress(s:GameState,R:Rules,id:string):Progress|null{
   const need=R.company.goalNeeds[g.id]??{};
   if(g.kind==='stat'){
     const key=need.fandom!==undefined?'fandom':need.popularity!==undefined?'popularity':null;
-    return key?{value:Math.floor(s.group[key]),target:need[key]!}:null;
+    return key?{value:crowdPoints(s.group[key],key,R),target:crowdPoints(need[key]!,key,R)}:null;
   }
   // 한 달짜리 흑자는 되고 안 되고뿐이라 막대 없음
   if(g.kind==='plusStreak')return (need.plusMonths??0)>1?{value:Math.min(s.ops?.plus??0,need.plusMonths!),target:need.plusMonths!}:null;
@@ -134,8 +135,8 @@ export function planView(s:GameState,R:Rules):PlanView{
     monthLeft:Math.max(0,monthStart+monthDays-1-s.day),
     members,line,avg,top:points(SKILL_TOP,R),
     // 연장이 길어져 인기 기준이 0이 되면 지금 인기만 보임
-    pop:stage&&stage.target>0?{value:stage.value,target:stage.target}:null,
-    popularity:Math.round(s.group.popularity*10)/10,fandom:Math.round(s.group.fandom*10)/10,
+    pop:stage&&stage.target>0?{value:crowdPoints(stage.value,'popularity',R),target:crowdPoints(stage.target,'popularity',R)}:null,
+    popularity:crowdPoints(s.group.popularity,'popularity',R),fandom:crowdPoints(s.group.fandom,'fandom',R),
     report:lastReport(s),events:planEvents(s,R),
   };
 }

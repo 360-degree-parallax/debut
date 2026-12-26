@@ -1,5 +1,7 @@
 // HOME 밤 「차오르는 달」(DEC-378)의 계산: 달 모양 · 네 사람 줄 · 팀 한 줄 · 「내일로 가기 전에」 한 목록.
 // 화면 · DOM 없음. 읽기만 한다(난수 · 저장 변경 없음). 숨김 값은 읽지 않는다.
+import { RULES } from '../core/config';
+import { crowdGain } from '../core/crowd';
 import TEXT from '../../data/home-night.json';
 import type { Rules } from '../core/config';
 import { arrived, roomName } from '../core/chat';
@@ -74,6 +76,8 @@ export function memberRows(s: GameState, R: Rules, w: StudioState): NightMember[
 
 // ── 팀 한 줄 ────────────────────────────────────────────
 const round = (n: number) => Math.round(n * 10) / 10;
+/** 오늘까지 오른 인기를 보이는 점수로(DEC-411) */
+const popUp = (s: GameState, by: number) => crowdGain(s.group.popularity - by, by, 'popularity', RULES);
 const signed = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(round(n)).toLocaleString('ko-KR');
 export interface NightTeam { parts: { text: string; visit?: boolean }[]; /** 첫 주 금요일의 이번 주 목표 근거 */ mission: string }
 /** 팀 전체가 오른 것과 매니저가 다녀간 곳. week = 첫 주 금요일(퇴근길 없는 한 주 정리). */
@@ -86,7 +90,7 @@ export function teamLine(s: GameState, R: Rules, w: StudioState, week: boolean):
     if (g) {
       const now = evalAverage(s, R);
       parts.push({ text: `${TEXT.weekSkill} ${signed(points(now, R) - points(now - g.skill, R)) || '0'}` },
-        { text: `인기 ${signed(g.popularity) || '0'}` });
+        { text: `인기 ${signed(popUp(s, g.popularity)) || '0'}` });
     }
   } else {
     const label = '팬덤';
@@ -94,7 +98,7 @@ export function teamLine(s: GameState, R: Rules, w: StudioState, week: boolean):
       k + (ch.by > 0 && ch.label.endsWith(label) && !s.members.some((m) => ch.label.startsWith(m.name + ' ')) ? displayChange(ch, R) : 0), 0), 0);
     if (round(fandom)) parts.push({ text: `${label} ${signed(fandom)}` });
     const g = flow && gainsSince(s, R, flow.before);
-    if (g && round(g.popularity)) parts.push({ text: `인기 ${signed(g.popularity)}` });
+    if (g && popUp(s, g.popularity)) parts.push({ text: `인기 ${signed(popUp(s, g.popularity))}` });
   }
   for (const v of gainsOn(s, s.day)) parts.push({ visit: true,
     text: `${v.who.map((id) => given(s, id)).join(' · ')} ${v.rel === 'sync' ? CARD_TEXT.sync : REL_LABEL[v.rel]} +${v.rel === 'sync' ? R.morningCard.sync : R.morningCard.by}` });

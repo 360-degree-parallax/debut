@@ -1,4 +1,5 @@
 // PC1x 네 장의 포스터(첫 화면).
+import {crowdPoints} from '../../core/crowd';
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
 import {debuted,posters,earnedPosters} from '../../core/team-record';
@@ -14,7 +15,7 @@ function Goal({s}:{s:GameState}){
   const t=debuted(s)?undefined:targets(s,R),g=todayGoal(s,R);
   if(t){
     const left=Math.max(0,t.limit-points(topCoreAverage(s,s.members.length),R)),clock=evalClock(s,R,g);
-    const pop=g.pop!=null&&g.popTarget!=null?fill(T.posters.pop,{A:num(Math.floor(g.pop*10)/10),B:g.popTarget}):'';
+    const pop=g.pop!=null&&g.popTarget!=null?fill(T.posters.pop,{A:num(crowdPoints(g.pop,'popularity',R)),B:num(crowdPoints(g.popTarget,'popularity',R))}):'';
     return <div class="tr-goal" style={at(520,24,449)}>
       <p>{left>0?<>{fill(T.posters.eval,{평가:g.name,n:''})}<b>{num(left)}</b></>:fill(T.posters.passed,{평가:g.name})}</p>
       <small>{[fill(T.posters.days,{n:clock.skillLeft}),pop].filter(Boolean).join('　')}</small>

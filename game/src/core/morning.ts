@@ -1,6 +1,7 @@
 // 아침 창 하나(DEC-117, 새 저장만): 한 아침에 창이 여러 개 겹치면 가장 급한 하나만 창(modal)으로, 나머지는 홈 「오늘 할 일」 줄로.
 // 순서: 사건 · 전화 > 평가 장면 > 보고서(첫 주 · 대표) > 장부(월말 노트북) > 제안(회사) > 회의(역할 · 그룹명 · 콘셉트).
 // 순수 함수 — 읽기만 하고 아무것도 쓰지 않는다. 글 = data/morning.json. 화면 = ui/App.tsx · ui/EvalScene.tsx.
+import { crowdPoints } from './crowd';
 import morningJson from '../../data/morning.json';
 import { liveCall, inRoomCall, ringing } from './chat';
 import { RULES } from './config';
@@ -94,7 +95,7 @@ export function evalView(e: EvalScene): EvalView {
   return {
     name: e.name, day: e.day, pass: e.pass, stamp: e.pass ? T.pass : T.fail,
     rows: [{ label: T.target, value: String(e.target) }, { label: T.avg, value: e.avg.toFixed(1) },
-      ...(e.stage ? [{ label: PRESSURE_TEXT.evalStage.label, value: `${e.stage.value} / ${e.stage.target}` }] : [])], // DEC-128: 둘째 기준(인기) 줄
+      ...(e.stage ? [{ label: PRESSURE_TEXT.evalStage.label, value: `${crowdPoints(e.stage.value, 'popularity', RULES)} / ${crowdPoints(e.stage.target, 'popularity', RULES)}` }] : [])], // DEC-128: 둘째 기준(인기) 줄
     extension: e.extension ? { head: T.extendHead, days: T.extendDays.replace('{n}', String(e.extension.days)), short: e.extension.short, stage: !!e.stage && !e.stage.pass && e.avg >= e.target } : null,
     ceoLine: (() => { const kind = ceoLineKind(e); return { kind, text: T.ceo[kind] }; })(),
     drill: e.drill ? { ...e.drill, days: e.drill.to - e.drill.from + 1, head: T.drillHead, text: T.drillDays.replace('{n}', String(e.drill.to - e.drill.from + 1)) } : null,

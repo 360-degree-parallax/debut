@@ -1,6 +1,8 @@
 // POST 답장(DEC-200): 제안 한 건을 「이번 주 금요일 여유 칸」이나 「다음 주 칸」에 잡는다.
 // 방식 두 가지(안전하게 · 욕심내기)는 data/tasks.json approaches에서 고름 — 새 수치 없음. 돈 · 인기는 「잘되면」 받을 값(정산 · 미리 보기).
 // 성공 가능성 · 숨김 값은 읽지 않음. 화면 · 브라우저 API 없음.
+import { crowdBand, crowdGain } from './crowd';
+import { adjustPopularity } from './recognition-state';
 import { cardOf, cardTitle, previewOrder } from './hand';
 import type { GameState } from './model';
 import { settleOf } from './offer-card';
@@ -54,7 +56,7 @@ function values(s: GameState, R: Rules, job: Job): Pick<ReplyDraft, 'money' | 'p
   const pop = previewOrder(s, job, R)?.effects.find((e) => e.key === 'popularity' && e.who === 'group');
   return {
     money: st.kind === 'unknown' || st.kind === 'none' ? null : st.netHi,
-    popularity: pop && pop.exact && pop.hi > 0 ? Math.round(pop.hi * 10) / 10 : null,
+    popularity: pop && pop.exact && pop.hi > 0 ? crowdGain(s.group.popularity, adjustPopularity(s, R, crowdBand(pop.hi, R)), 'popularity', R) : null,
   };
 }
 
