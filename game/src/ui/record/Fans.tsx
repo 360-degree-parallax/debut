@@ -1,8 +1,9 @@
 // PC3x 팬이 본 네 명: 이야기 비중만큼 넓은 기둥. 숫자 전체는 아래에서 올라오는 한 장(가로 탭)에.
+import {crowdPoints} from '../../core/crowd';
 import {useState} from 'preact/hooks';
 import type {GameState} from '../../core/model';
 import {R} from '../../game';
-import {audience,share,totalMentions} from '../../core/audience';
+import {type AudienceDay,audience,share,totalMentions} from '../../core/audience';
 import {pulseReadable,pulseView} from '../../core/feed';
 import {fanArt} from '../../core/team-record';
 import {tierNow} from '../../core/recognition-state';
@@ -10,9 +11,12 @@ import {recognitionText} from '../team-road-text';
 import {isDebuted} from '../../core/notebook';
 import {T,at,fill,num,signed,given,img,color,Back} from './common';
 
+/** 인기 · 팬덤을 보이는 점수로(DEC-411) */
+const shown=<D extends AudienceDay|undefined>(d:D):D=>d&&{...d,popularity:crowdPoints(d.popularity,'popularity',R),fandom:crowdPoints(d.fandom,'fandom',R)};
+
 export function Fans({s,back,tab:first}:{s:GameState;back:()=>void;tab?:number}){
-  const data=audience(s,R),{row}=data;
-  const prev=s.audience?.days.find(x=>x.day===s.day-1);
+  const data=audience(s,R),row=shown(data.row);
+  const prev=shown(s.audience?.days.find(x=>x.day===s.day-1));
   const [sheet,open]=useState<number|null>(first??null);
   const shares=s.members.map(m=>share(row,m.id)??0);
   const known=totalMentions(row)>0;
@@ -51,9 +55,9 @@ export function Fans({s,back,tab:first}:{s:GameState;back:()=>void;tab?:number})
 }
 
 function FanSheet({s,tab,pick,close}:{s:GameState;tab:number;pick:(n:number)=>void;close:()=>void}){
-  const {row,tags,top,incoming,topics,posts}=audience(s,R);
-  const prev=s.audience?.days.find(x=>x.day===s.day-1);
-  const history=[...(s.audience?.days??[]).filter(d=>d.day<s.day&&d.day>=s.day-6),row];
+  const {row:today,tags,top,incoming,topics,posts}=audience(s,R),row=shown(today);
+  const prev=shown(s.audience?.days.find(x=>x.day===s.day-1));
+  const history=[...(s.audience?.days??[]).filter(d=>d.day<s.day&&d.day>=s.day-6).map(d=>shown(d)),row];
   const [money,setMoney]=useState(false);
   const metric=row.readable?'followers' as const:'fandom' as const,label=row.readable?T.fans.followers:T.fans.fandom;
   const key=money?'balance' as const:metric,unit=money?'원':key==='fandom'?'점':'명';

@@ -1,5 +1,6 @@
 // DEC-226 금요일 퇴근길(시안 D3): ① 한 명씩 인사 ② 가끔 아직 안 간 한 명 ③ 밀어서 불 끄기 ④ 다음 주 메모.
 // 고르는 것 · 저장은 core/friday-bye.ts. 좌표는 시안(993×459) 값 — CSS의 --x · --y · --u로 화면에 맞춘다.
+import {crowdGain} from '../core/crowd';
 import { memberImg, memberBg, FILL } from './member-art';
 import {useEffect,useRef,useState} from 'preact/hooks';
 import type {ComponentChildren} from 'preact';
@@ -149,7 +150,7 @@ function useCount(to:number,digits:number){
   return v;
 }
 function Lights({s,done}:{s:GameState;done:()=>void}){
-  const sum=weekSummary(s,R),skill=useCount(sum.skill,0),pop=useCount(sum.popularity,1);
+  const sum=weekSummary(s,R),popUp=crowdGain(s.group.popularity-sum.popularity,sum.popularity,'popularity',R),skill=useCount(sum.skill,0),pop=useCount(popUp,0);
   const [p,setP]=useState(0);
   const [drag,setDrag]=useState(false);
   const [off,setOff]=useState(false);
@@ -171,7 +172,7 @@ function Lights({s,done}:{s:GameState;done:()=>void}){
     <div class="fb-safe">
       <h2 class="fb-t fb-done" style={at(52,44)}>이번 주도<br/>잘 끝났다.</h2>
       {stat('실력',sum.skill,skill,50,'is-skill')}
-      {stat('인기',sum.popularity,pop,314,'is-pop',1)}
+      {stat('인기',popUp,pop,314,'is-pop')}
       {sum.result&&<p class="fb-t fb-mission" data-week-result style={at(54,284)}><b>{sum.result.title}</b><br/>{sum.result.line}</p>}
       {sum.mission&&<p class="fb-t fb-mission" style={at(54,294)}>{sum.mission}</p>}
       <button type="button" class="fb-slide" style={at(52,342)} role="slider" aria-label="밀어서 불 끄기" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p*100)}

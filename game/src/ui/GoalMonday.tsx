@@ -1,5 +1,6 @@
 // 월요일 두 화면(DEC-338, 2026-12-25 사용자 확정 시안 「포스터」): ① 카드 고르기 → ② 주간 일정(월~금 하루에 하나).
 // 능력치 숫자와 「집중해서 키울 멤버」는 여기서만 정하고, 그날의 오전 · 오후는 아침 화면에서 고른다. 규칙은 core/week-theme.ts, 자리는 goal-monday-layout.ts. 가로 전용.
+import {crowdPoints} from '../core/crowd';
 import type {ComponentChildren} from 'preact';
 import {useEffect,useMemo,useRef,useState} from 'preact/hooks';
 import {act,F,R} from '../game';
@@ -17,7 +18,7 @@ import {CORE_SKILLS,SKILLS} from '../core/model';
 import {SKILL_LABEL} from '../core/labels';
 import {readiness,readinessAfter,teamSkills,weakest} from '../core/readiness';
 import {ReadyRing,evalName} from './ReadyRing';
-import {dayFacts,popGain,fandomGain,weekFacts,signed,type Delta,type Fact} from './week-delta';
+import {dayFacts,popGain,fandomGain,weekFacts,signed,num,type Delta,type Fact} from './week-delta';
 import {tryStartDay} from './edition-store';
 import {MenuButton} from './SunHome';
 import {WeekPick} from './WeekPick';
@@ -144,7 +145,6 @@ function skillChange(d:Delta){
   const from=teamSkills(d.before.members,R),to=teamSkills(d.after.members,R);
   return from.map((a,i)=>({key:a.skill as string,label:SKILL_LABEL[a.skill],from:a.step,to:to[i]!.step,by:to[i]!.score-a.score}));
 }
-const round1=(n:number)=>Math.round(n*10)/10;
 /** 평가 준비: 원(지금 · 예상) 옆에 능력 셋. 평가가 없으면 능력만 */
 function Prep({s,d}:{s:GameState;d:Delta}){
   const v=readiness(s,R),next=v&&readinessAfter(s,R,d.after),low=weakest(teamSkills(s.members,R));
@@ -162,14 +162,14 @@ function Prep({s,d}:{s:GameState;d:Delta}){
 /** 원 아래 한 줄: 체력 · 인기 · 팬덤 · 목표가 노리는 나머지 · 드는 돈 */
 function Stats({s,id,d,facts}:{s:GameState;id:string;d:Delta;facts:{main:Fact[];more:Fact[]}}){
   const target=readiness(s,R)?todayGoal(s,R).popTarget:null;
-  const from=round1(d.before.popularity),to=round1(d.after.popularity),fans=fandomGain(d);
+  const from=crowdPoints(d.before.popularity,'popularity',R),to=crowdPoints(d.after.popularity,'popularity',R),fans=fandomGain(d);
   const stamina=[...facts.main,...facts.more].find(f=>f.key==='stamina');
   // 다른 능력(소통 · 예능 …)은 목표가 그것을 노릴 때만. 나머지는 다음 화면에 있다
   const skill=(k:string)=>(SKILLS as readonly string[]).includes(k),core=facts.main.some(f=>isCore(f.key));
   const rest=facts.main.filter(f=>!isCore(f.key)&&!['stamina','popularity','fandom','money'].includes(f.key)&&(!skill(f.key)||f.key===id||!core)),money=facts.main.filter(f=>f.key==='money');
   const one=(f:Fact)=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <b>{f.value}</b></span>;
   return <p class="gw-nums is-stats">{stamina&&one(stamina)}
-    {(popGain(d)!==0||target!=null)&&<span data-fact="popularity" class={popGain(d)<0?'dn':'is-crowd'}>인기 {from}{from!==to&&<> → <b>{say(T.popTo,{n:to})}</b></>}{target!=null&&' / '+say(T.debutLine,{n:target})}</span>}
+    {(popGain(d)!==0||target!=null)&&<span data-fact="popularity" class={popGain(d)<0?'dn':'is-crowd'}>인기 {num(from)}{from!==to&&<> → <b>{say(T.popTo,{n:num(to)})}</b></>}{target!=null&&' / '+say(T.debutLine,{n:num(crowdPoints(target,'popularity',R))})}</span>}
     {fans!==0&&<span data-fact="fandom" class={fans<0?'dn':'is-crowd'}>팬덤 <b>{signed(fans)}</b>{fans>0&&' '+T.crowd}</span>}
     {rest.map(one)}{money.map(one)}</p>;
 }

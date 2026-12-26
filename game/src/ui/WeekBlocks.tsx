@@ -1,5 +1,6 @@
 // 주간 일정 두 화면(DEC-196, 2026-12-22 사용자 확정): 일주일 보기 · 활동 고르기. 개인 연습 설정 · 주말 고르기.
 // 규칙은 core/week-blocks.ts(블록 → 실제 날짜 칸), 예상은 core/week-preview.ts(성공 가정, 저장 안 바꿈). 화면은 고른 것을 보여 주고 저장만 부른다.
+import {crowdPoints} from '../core/crowd';
 import {readiness} from '../core/readiness';
 import {readyAria, readyShort} from './ReadyRing';
 import {createContext} from 'preact';
@@ -126,6 +127,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const clock=evalClock(s,R,goal);
   const showSkill=goal.target!=null&&!goal.done;
   const skillNow=points(evalAverage(s,R),R),skillAfter=points(preview.after.average,R),skillTarget=goal.target!=null?points(goal.target,R):0;
+  const cp=(v:number)=>crowdPoints(v,'popularity',R);
   const popTarget=goal.popTarget,popNow=s.group.popularity,popAfter=preview.after.popularity;
   const marks=popTarget?R.weekBlocks.milestones.filter(m=>m.at<popTarget):[];
   const upcoming=popTarget?marks.find(m=>popNow<m.at&&!s.hand?.milestones?.includes(m.at)):undefined;
@@ -174,7 +176,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       <div class="wkv-goals" role="group" aria-label="이번 주 목표">
         {showSkill&&goalBar('is-skill','실력',num(skillNow),num(skillTarget),pctN(skillNow,skillTarget),pctN(skillAfter,skillTarget),(clock.skillDebut?'데뷔 평가 ':'월말 평가 ')+clock.skillLeft+'일 남음, 실력 '+num(skillNow)+' 기준 '+num(skillTarget)+', 이번 주 뒤 '+num(skillAfter))}
         {ready&&<span class="wkv-ready" data-ready={ready.percent} aria-label={readyAria(ready.percent)}>{readyShort(ready.percent)}</span>}
-        {popTarget!=null&&goalBar('is-pop','인기',popNow.toFixed(1),String(popTarget),pctN(popNow,popTarget||1),pctN(popAfter,popTarget||1),'데뷔 평가 '+clock.popLeft+'일 남음, 인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1))}
+        {popTarget!=null&&goalBar('is-pop','인기',num(cp(popNow)),num(cp(popTarget)),pctN(popNow,popTarget||1),pctN(popAfter,popTarget||1),'데뷔 평가 '+clock.popLeft+'일 남음, 인기 '+num(cp(popNow))+' 기준 '+num(cp(popTarget))+', 이번 주 뒤 '+num(cp(popAfter)))}
         {!showSkill&&popTarget==null&&goalBar('is-skill','실력',num(skillNow),'',0,0,'실력 '+num(skillNow)+', 이번 주 뒤 '+num(skillAfter))}
       </div>
       {!locked&&!readOnly&&<details class="wkd-menu">
@@ -185,7 +187,7 @@ export function WeekBlocks(p:WeekBlocksProps){
           {missionOpen&&p.run&&<button class="wb-ghost" onClick={e=>{closeMenu(e);editMission()}}>{UI.mission}</button>}
           {p.more&&<button class="wb-ghost wb-more" onClick={e=>{closeMenu(e);p.more?.open()}}>{p.more.label}</button>}</>}
           <p class="wkd-spend">보유 <b class="wkd-money">{won(Math.round(s.company.balance))}</b><br/>예정 지출 <b>{won(money.cost)}</b> · 남는 돈 <b>{won(money.balance)}</b></p>
-          <p class="wkd-spend">{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음{upcoming?<><br/>{offerName(upcoming.task)} 제안까지 인기 {(Math.ceil((upcoming.at-popNow)*10)/10).toFixed(1)}</>:null}</p>
+          <p class="wkd-spend">{clock.skillDebut?'데뷔 평가':'월말 평가'} {clock.skillLeft}일 남음{upcoming?<><br/>{offerName(upcoming.task)} 제안까지 인기 {num(Math.max(1,cp(upcoming.at)-cp(popNow)))}</>:null}</p>
           {p.notice&&<p class="wkd-spend">주간 목표 · {p.notice}</p>}
         </div>
       </details>}

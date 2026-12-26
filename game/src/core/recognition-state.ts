@@ -17,6 +17,8 @@ export interface RecognitionRules {
   fandomGain?: { at: number; mult: number }[];
   /** DEC-159 신뢰도(rapport) 오름 체감: 지금 신뢰도 구간별 배수(같은 꼴). 없으면 1. */
   rapportGain?: { at: number; mult: number }[];
+  /** DEC-411 인기 · 팬덤을 보이는 점수로: scale = 줄어들기 전 1에 몇 점, band = 활동(업무) 한 번에 오르는 점수, ease = 원래 양이 클수록 위쪽으로 가는 정도 */
+  crowd?: { scale: number; band: [number, number]; ease: number };
 }
 export const RECOG_TEXT = recJson as unknown as {
   bar: string; allOpen: string; doors: Record<string, string>; locked: string; client: string[]; open: Record<string, string>;

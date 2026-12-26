@@ -37,7 +37,7 @@ import { featureOpen, openingNight } from './opening';
 import { clamp, CORE_SKILLS, type GameState, type TaskOrder } from './model';
 import { decayOneDay, reclassify, thawGuardWeekly } from './relations';
 import { asksNight, familiarNight, recordTaskDone, shapeTaskResult } from './raising';
-import { bandGains } from './gain-band';
+import { bandGains, partsOf } from './gain-band';
 import { snapshot, type Snapshot } from './report';
 import { boredomNight, debtNight } from './pressure';
 import { dormNotice } from './dorm-night';
@@ -164,7 +164,7 @@ export function completeOrder(st: GameState, order: TaskOrder, R: Rules, hooks: 
   shapeTaskResult(st, res, R); // DEC-120 익숙함 배율 · 조합 보너스(반영 전)
   if(order.noXp)res.event.deltas=res.event.deltas.filter(d=>d.kind!=='xp'); // DEC-236
   boostOpportunity(st,res,R);
-  bandGains(res.event.deltas,res.def.id,R); // DEC-408 한 번에 오르는 폭
+  bandGains(res.event.deltas,res.def.id,R,partsOf(res.order,st.members.length)); // DEC-408 한 번에 오르는 폭
   attachDuo(st,res.order.uid,res.event,R);
   recoveryGrowth(st, res, R);
   applyEvent(st, res.event, R);

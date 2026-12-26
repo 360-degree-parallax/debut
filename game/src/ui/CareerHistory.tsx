@@ -1,3 +1,4 @@
+import {crowdPoints} from '../core/crowd';
 import type {MonthReport} from '../core/model';
 import {cashCheck} from '../core/career-history';
 import {reportView} from '../core/month-report';
@@ -12,7 +13,7 @@ export function MonthRecap({rep,archive=false,brief=false}:{rep:MonthReport;arch
     {!!difference&&<p>장부와 잔고 차이　{difference.toLocaleString()}원</p>}
     {m&&<>
       <div class="career-weeks">{m.weeks.map((w,i)=><div key={w.day}><small>{i+1}주</small><b>연습 {w.practice}회</b>{w.promotions>0&&<small>승급 {w.promotions}회</small>}</div>)}</div>
-      <p>마감 기준　대중 인기 {m.popularity} · 팬덤 지수 {m.fandom}</p>
+      <p>마감 기준　대중 인기 {crowdPoints(m.popularity,'popularity',R)} · 팬덤 지수 {crowdPoints(m.fandom,'fandom',R)}</p>
       {m.evaluation&&<p>{m.evaluation.name}　{m.evaluation.pass?'통과':m.evaluation.extension?m.evaluation.extension+'일 연장':'미달'}</p>}
     </>}
     {archive&&!brief&&(sub?<><b>{sub.stampLabel}</b>{sub.lines.map(l=><p key={l.kind}>{l.text}</p>)}<p>{sub.memo}</p></>:<p>제출한 보고서 없음</p>)}

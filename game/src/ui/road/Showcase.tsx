@@ -1,10 +1,11 @@
 // DEC-219 ⑤ 쇼케이스(시안 ZB4x) · ⑥ 첫 기사 사진(시안 ZC4x). 실제로 바뀐 값만 보여 줌.
+import { crowdPoints } from '../../core/crowd';
 import { useState } from 'preact/hooks';
 import type { GameState } from '../../core/model';
 import type { ShowDay } from '../../core/stage-day';
 import { ROAD, articlePhotos, articleShown, songSlots } from '../../core/road';
 import TEAM from '../../../data/team-ui.json';
-import { act } from '../../game';
+import { act, R } from '../../game';
 import { render } from '../../text/josa';
 import { portraitUrl } from '../Face';
 import { Stage, art } from '../meet/Stage';
@@ -12,7 +13,6 @@ import { Sticks, Track } from './Track';
 import { useCrowd } from '../crowd';
 
 type Run = (f: (s: GameState) => unknown) => void;
-const round = (n: number) => Math.round(n * 10) / 10;
 /** 객석 응원봉이 켜지는 몫 */
 const CROWD = { great: 1, success: 0.75, fail: 0.35, botch: 0.15 } as const;
 
@@ -21,7 +21,7 @@ export function Showcase({ s, t, run, label, ok }: { s: GameState; t: ShowDay; r
   useCrowd(t.grade === 'fail' || t.grade === 'botch' ? 'few' : 'small');
   const first = !s.activity?.records.length;
   const says = T.says[t.grade].slice(0, first ? 3 : 1);
-  const fan = t.fandom == null ? 0 : round(s.group.fandom - t.fandom), pop = round(s.group.popularity - t.popularity);
+  const fan = t.fandom == null ? 0 : crowdPoints(s.group.fandom, 'fandom', R) - crowdPoints(t.fandom, 'fandom', R), pop = crowdPoints(s.group.popularity, 'popularity', R) - crowdPoints(t.popularity, 'popularity', R);
   const M = TEAM.members;
   const picture = ROAD.art.showcase[t.grade];
   const bubble = (x: string, i: number) => <p key={i} class="rd-say" style={{ animationDelay: `${0.2 + i * 0.35}s` }}>{x}</p>;
