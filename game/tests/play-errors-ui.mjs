@@ -143,7 +143,7 @@ try {
       await p.locator('[data-week-reaction-next]').waitFor(); await shot('04-reaction'); await p.locator('[data-week-reaction-next]').click();
       await p.locator('.wrx').waitFor({ state: 'detached' });
       // 3 메일의 요일
-      p = await open('mail'); await p.locator('.mtabs button', { hasText: 'POST' }).click(); await p.locator('.pane-mail,.po,.mx-av').first().waitFor();
+      p = await open('mail'); await p.locator('.mtabs button', { hasText: 'POST' }).click(); await p.locator('.pane-mail,.po-list').first().waitFor();
       const text = await p.locator('main.tabbed').innerText(); for (const [, n, d] of text.matchAll(/DAY (\d+) \((.)\)/g)) assert.equal(d, '월화수목금토일'[(n - 1) % 7], `DAY ${n} (${d})`);
       await shot('05-mail');
       // 5 · 8 · 16 월요일: 고른 것은 새로고침해도 그대로, 요일 칸과 고르기 화면의 값이 같다
