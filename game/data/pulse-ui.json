@@ -47,7 +47,7 @@
   "response": { "desc": { "notice": "여론 수습", "team": "팀 팬덤 · 멤버 호흡", "protect": "비공개 면담", "wait": "게시하지 않음" } },
   "article": { "save": "기사 저장", "saved": "저장됨" },
   "post": { "back": "뒤로" },
-  "profile": { "photos": "사진", "texts": "글", "count": "사진 {n}장 · 모은 사진 {m}장", "album": "사진첩 열기", "bonus": "검수로 받은 사진" },
+  "profile": { "photos": "사진", "texts": "글", "count": "사진 {n}장 · 모은 사진 {m}장", "bonus": "검수로 받은 사진" },
   "savedTabs": ["모두", "사진", "문장", "관심 팬"],
   "week": { "title": "이번 주 팬 반응", "followers": "팔로워", "fresh": "새로 글을 쓴 팬", "cheer": "응원", "blame": "비판", "voices": "이번 주 대표 글", "best": "이번 주 가장 사랑받은 글", "fans": "팬들이 남긴 말", "people": "{n}명", "next": "다음" }
 }

@@ -50,8 +50,8 @@ export const GALLERY: GalleryDef[] = [
   ...castArt.map(([key, who, label]) => ({ id: `cast:${key}`, image: 'art/link-cast/' + key + '.webp', who, title: label, source: SRC.cast, group: false })),
   ...extraPhotos.map(d => ({...d, source:SRC.photo, group:false})),
   ...BOND_DEFS,
-  // DEC-225 팀 기록 「완성한 포스터」(꾸미기 전용, 그림은 data/poster.json)
-  ...STAGES.flatMap(x=>Object.entries(x.art).map(([who,image])=>({id:posterId(who,x.id),image,who,title:'완성한 포스터',source:'팀 기록',group:false}))),
+  // DEC-377 실력이 기준에 닿은 멤버가 LINK로 보낸 사진(꾸미기 전용, 그림은 data/poster.json)
+  ...STAGES.flatMap(x=>Object.entries(x.art).map(([who,image])=>({id:posterId(who,x.id),image,who,title:'기준 달성 사진',source:'LINK',group:false}))),
 ];
 /** 생일 하루 묶음(DEC-232): 00:00 · 14:00 · 저녁. 해마다 따로 남음(10년 치). */
 const BDAY_DEFS: GalleryDef[] = BIRTHDAY_CAST.flatMap((who) => Array.from({ length: 10 }, (_, year) => {

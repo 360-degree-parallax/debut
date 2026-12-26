@@ -88,7 +88,7 @@ import { canChooseSpeed } from '../core/edition';
 import { isBlocked, offerPurchase, openBlocked, ownsFull, paidMode, release } from './edition-store';
 import { WR } from './wallet-store';
 import { INVITE_ROOM } from './InviteTalk';
-import { LINK_ROOM_EVENT, askWeekPick, menuItems, requestShell, type MenuId } from './shell-nav';
+import { LINK_ROOM_EVENT, LINK_ALBUM_EVENT, PULSE_POST_EVENT, askWeekPick, menuItems, requestShell, type MenuId } from './shell-nav';
 import { weeklyStill, finishWeeklyStill } from './WeeklyStill';
 import type { TeamWant } from './team-view';
 import { followBadge } from './badges';
@@ -260,7 +260,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const [requestedTab, setTab] = useState<Tab>(backRoom ? 'chat' : 'today');
   const [bookPost,setBookPost]=useState<{id:string}|null>(null);
   const [teamWant, setTeamWant] = useState<TeamWant | null>(null); // 다른 화면에서 TEAM의 한 화면을 여는 요청(LINK 「프로필 보기」 등)
-  const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | {gallery:true;n:number} | null>(backRoom ? { room: backRoom, n: 1, home: true } : null);
+  const [chatWant, setChatWant] = useState<{ room: string; n: number; home?: boolean } | {gallery:true;n:number;team?:boolean;cut?:string} | null>(backRoom ? { room: backRoom, n: 1, home: true } : null);
   const [chatReset, setChatReset] = useState(0); // 하단 LINK 탭을 누를 때마다 늘림 → 방을 닫고 목록으로 // 첫 7일 대화 버튼이 열 채팅 방
   const [want, setWant] = useState<MorningKind | null>(null); // 홈 「오늘 할 일」 줄을 눌러 먼저 연 창(새 저장, DEC-117)
   const askShown = useRef(false); // 아침 창에 지난주 요청 결과 한 줄을 보여 줬나(DEC-122)
@@ -403,6 +403,20 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     window.addEventListener(LINK_ROOM_EVENT, openLink);
     return () => window.removeEventListener(LINK_ROOM_EVENT, openLink);
   }, [chatLocked]);
+  // DEC-370 ① PULSE ↔ LINK 사진첩 「팀」 칸
+  useEffect(() => {
+    const openAlbum = (e: Event) => {
+      if (chatLocked) return;
+      const cut = (e as CustomEvent<string | undefined>).detail;
+      setChatWant(current => ({ gallery: true, team: true, cut, n: (current?.n ?? 0) + 1 }));
+      setTab('chat');
+      scrollTo(0, 0);
+    };
+    const openPost = () => { if (!pulseGate) { setTab('pulse'); scrollTo(0, 0); } };
+    window.addEventListener(LINK_ALBUM_EVENT, openAlbum);
+    window.addEventListener(PULSE_POST_EVENT, openPost);
+    return () => { window.removeEventListener(LINK_ALBUM_EVENT, openAlbum); window.removeEventListener(PULSE_POST_EVENT, openPost); };
+  }, [chatLocked, !!pulseGate]);
   const goRoomHome = (room: string) => { if (chatLocked) return; setChatWant({ room, n: (chatWant?.n ?? 0) + 1, home: true }); setTab('chat'); scrollTo(0, 0); };
 
   const openTeam = (to: TeamWant['to'], id?: string) => {

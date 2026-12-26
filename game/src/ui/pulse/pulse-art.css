@@ -34,7 +34,6 @@
   & .pu-who .gp-tabs button { white-space:nowrap; flex:none; min-height:44px; min-width:56px; padding:0 calc(var(--k) * 16); border:0; border-radius:99px; box-shadow:inset 0 0 0 1px var(--fl-glass-edge); background:none; color:#fff; font-size:max(13px, calc(var(--k) * 15)); font-weight:800; }
   & .pu-who .gp-tabs button[aria-pressed=true] { background:var(--fl-pick); box-shadow:inset 0 0 0 2px var(--fl-mint), 0 0 14px #bafffc55; }
   & .pu-count { margin:calc(var(--k) * 6) 0 0; white-space:pre-line; font-size:max(12px, calc(var(--k) * 14)); font-weight:600; line-height:1.5; color:var(--fl-ink-night-2); }
-  & .pu-who button.pu-albumbtn { flex:none; min-height:44px; margin:-6px 0; padding:0; border:0; background:none; color:#dbb6ff; font-size:max(13px, calc(var(--k) * 14)); font-weight:800; }
   & .pu-who .gp-members { flex:none; display:flex; flex-wrap:wrap; gap:2px; padding:0; margin:0; }
   & .pu-who .gp-members button { min-width:44px; width:44px; height:44px; padding:0; display:grid; place-items:center; border:0; background:none; border-radius:50%; }
   & .pu-who .gp-members button>span:last-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

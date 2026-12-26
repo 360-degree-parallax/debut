@@ -39,7 +39,7 @@ import {useLayoutEffect,useRef,useState} from 'preact/hooks';
 import type {GameState} from '../core/model';
 import {timeline,type MemoryRow} from '../core/career-history';
 import {albumPosts} from './pulse/album-posts';
-import {PostViewer} from './pulse/Album';
+import {PostViewer} from './pulse/PhotoViewers';
 import {tutScene,tutView} from '../core/tutscene';
 import {TutScene} from './TutScene';
 import {seenByDay} from '../core/replay';

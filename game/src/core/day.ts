@@ -1,4 +1,5 @@
 import { closeMonths } from './ledger';
+import { posterEvening } from './poster-photo';
 import {deliverStory} from './story-channels';
 import {sideUid} from './week-grid';
 import {recordMorning} from './weekly-record';
@@ -106,7 +107,7 @@ function startNext(st: GameState, R: Rules): void {
       st.studio.jobs=[];
       delete st.studio.started;
       st.phase='morning';
-    }else st.phase='night';
+    }else{st.phase='night';posterEvening(st,R);} // DEC-377 저녁에 오는 실력 사진
     return;
   }
   const start=st.studio?.started===st.day?Math.max(st.minute,st.studio.starts?.[next.uid]??0):st.minute;
@@ -295,6 +296,7 @@ export function endDay(st: GameState, R: Rules, F: Fixture, hooks: Hooks = {}): 
   boredomNight(st, R); // DEC-128 멤버 지루함: 연습만 한 날 수 · 의욕 − · 불만 톡
   signpostNight(st, R); // DEC-131 목표 미리 알기: 인기 기록 · 예보 ↓ 대표 알림 · 모의 평가 · 큰 예산 저금
   recordGrowth(st);
+  posterEvening(st, R); // DEC-377 밤 화면을 거치지 않은 날
   st.day += 1;
   closeMonths(st, R.idol.monthDays); // DEC-239 끝난 달은 고정비까지 들어간 잔고로 닫음
   st.mode = modeFor(st, st.day, F, R); // 하루 ↔ 주 전환은 달력으로(DEC-059). 창업 판은 데뷔 전 늘 하루

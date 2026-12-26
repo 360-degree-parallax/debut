@@ -289,3 +289,16 @@
 .lkx-home.has-meet .lkx-others{display:none}
 .lkx-home.has-meet.is-more .lkx-others{display:flex;position:absolute;z-index:5;top:58px;right:max(12px,calc(100% * 72 / 993));bottom:8px;width:min(300px,45%);border-radius:18px;border:1.3px solid #ffffff50;box-shadow:0 14px 34px #000b;background:#1b1235}
 .wrap.app .lkx:has(.has-meet)>.lkx-title{left:calc(100% * 84 / 993)}
+
+/* DEC-370 ① 「팀」 칸: 게시 사진(옛 PULSE 사진첩) · 소장 컷 · 원문 보기 */
+.lkx .gl-post,dialog.gl-view .gl-post{display:block}
+.lkx .gl-post .pframe,dialog.gl-view .gl-post .pframe{display:block;position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(#897a9f,#413956)}
+.gl-post .pframe>img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;image-rendering:pixelated}
+dialog.gl-view .gl-view-shot .gl-post{position:absolute;inset:0}
+dialog.gl-view .gl-post .pframe>img.pbust{object-fit:contain;object-position:center bottom}
+.gl-post .pframe .pu-snapshot{width:100%;height:100%;margin:0;box-sizing:border-box}
+.gl-post .pframe .pu-snapshot img{max-height:100%}
+.gl-post .pframe:has(.pu-snapshot){background:#201d26}
+.lkx .gl-hang .gl-tile>em.gl-tag{position:absolute;left:6px;top:6px;padding:3px 6px;background:#120c24e0;font-style:normal;font-size:12px}
+dialog.gl-view .gl-caption{margin:0;max-height:34%;overflow-y:auto;font-size:15px;line-height:1.5;white-space:pre-line;word-break:keep-all}
+dialog.gl-view footer .gl-source{align-self:stretch;width:auto;min-height:48px;height:48px;margin-top:auto;padding:0;border:0;border-radius:0;background:var(--px-btn-main),linear-gradient(#160e2e,#160e2e);color:#fff;font:var(--px-w-strong) 17px/1 var(--px-ui-font)}

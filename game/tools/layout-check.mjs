@@ -1595,7 +1595,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await rec('POST 제안(아침이 아닌 때)');
   } else await rec('POST 제안(없음)');
   // PULSE 한 줄기(DEC-199): 머리 줄(PULSE · 저장한 글 · 공식 글 쓰기) · 글 줄기 · 트렌드 · 카드 검수 · 공식 글 · 글 상세 · 팬 계정 · 사진첩
-  const closePulseLayer = async () => { for (let i = 0; i < 5 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back:visible, .pu-layer .pshelf > header button:visible, .pu-layer .bz-detail header button:visible, .pu-layer .rc-back:visible').last().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
+  const closePulseLayer = async () => { for (let i = 0; i < 5 && (await page.locator('.pu-layer').count()); i++) { await page.locator('.pu-layer .pu-back:visible, .pu-layer .bz-detail header button:visible, .pu-layer .rc-back:visible').last().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(50); } };
   const pulseHome = async () => { await page.locator('.mtabs button', { hasText: 'PULSE' }).click(); await page.waitForTimeout(60); await closePulseLayer(); await page.waitForTimeout(40); };
   await pulseHome();
   await rec(await page.locator('.pu-stream .pu-row').count() ? 'PULSE 탭(글 줄기)' : 'PULSE 탭(글 없음)');
@@ -1689,12 +1689,10 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   if ((await page.locator('.pu-switch').getAttribute('aria-checked')) !== 'true') errs.push('팬 계정: 관심을 눌러도 안 켜짐');
   await rec('팬 계정(관심 켬)');
   await closePulseLayer();
-  // 멤버 얼굴 → 프로필(사진 · 글) → 사진첩
+  // 멤버 얼굴 → 프로필(사진 · 글). 사진첩은 LINK 「팀」 칸(DEC-370 ①)
   if (await page.locator('.pu-row.k-member .pu-avbox').count()) {
     await page.locator('.pu-row.k-member .pu-avbox').first().click(); await page.waitForTimeout(60);
     await rec('PULSE 멤버 프로필(사진)');
-    await page.locator('[data-pulse-album]').click(); await page.waitForTimeout(60);
-    await rec('사진첩');
     await closePulseLayer();
   } else await rec('PULSE 멤버 프로필(멤버 글 없음)');
   await closeUrgent(); await closeLife();

@@ -37,15 +37,13 @@ import { privateDraft, archivedPersonal, fanProfile, feedUnread, feedView, revie
 import { unlockDay } from '../../core/opening';
 import { unreadMail } from '../badges';
 import { TutorialLock } from '../TutorialLock';
-import { cutById, cuts, type Cut } from '../../core/pulsePhotos';
+import { cutById, type Cut } from '../../core/pulsePhotos';
 import type { GameState, Message } from '../../core/model';
 import { act, R } from '../../game';
 import { render } from '../../text/josa';
 import { Pfp } from '../Pfp';
 import { Num } from '../num';
-import { albumPosts, firstProfiles } from './album-posts';
-import { Album } from './Album';
-import { store } from './store';
+import { firstProfiles } from './album-posts';
 import { PostSheet, ReactIcon, TaskCard } from '../Feed';
 import { fanDirectory, publicFanPost } from './fan-profile';
 import { groupProfile } from './group-profile';
@@ -58,7 +56,7 @@ import { pressHint } from '../../core/press';
 import { needText } from '../../core/manager';
 import { money } from '../num';
 import UI from '../../../data/pulse-ui.json';
-import { useShellRequest } from '../shell-nav';
+import { PULSE_POST_EVENT, requestLinkAlbum, takePulsePost, useShellRequest } from '../shell-nav';
 import ROOM from '../../../data/meeting-room.json';
 import { fandomNameDue, TUT } from '../../core/fixed4';
 import { cleanName } from '../../core/naming';
@@ -76,7 +74,7 @@ type Run = (f: (s: GameState) => unknown) => void;
 const FIRST_ART = ['T01', 'T02', 'T03', 'T20'];
 type Choose = (inc: GameState['incidents'][number], opt: string) => void;
 const P = feedUi.pulse;
-type Screen = {t:'buzz';id:string} | { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'troll'; uid: string } | { t: 'write' } | { t: 'album'; cut?: Cut } | { t: 'profile'; member?: string } | { t: 'saved' } | { t: 'trend'; word: string };
+type Screen = {t:'buzz';id:string} | { t: 'article'; id: string } | { t: 'post'; id: string } | { t: 'fan'; id: string } | { t: 'review'; uid: string } | { t: 'troll'; uid: string } | { t: 'write' } | { t: 'profile'; member?: string } | { t: 'saved' } | { t: 'trend'; word: string };
 
 const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const agoOf = (now: number, at: number) => { const h = Math.floor((now - at) / 60); return h < 1 ? '방금' : h < 24 ? `${h}시간 전` : `${Math.floor(h / 24)}일 전`; };
@@ -108,6 +106,13 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
 
   // 전체 메뉴 「PULSE」(옛 BUZZ · SCOOP 자리): 겹친 화면을 닫고 첫 화면으로
   useShellRequest(['pulse'], () => setStack([]));
+  // LINK 사진첩 「원문 보기」 → 그 글(DEC-370 ①)
+  useEffect(() => {
+    const take = () => { const id = takePulsePost(); if (id) setStack([{ t: 'post', id }]); };
+    window.addEventListener(PULSE_POST_EVENT, take);
+    take();
+    return () => window.removeEventListener(PULSE_POST_EVENT, take);
+  }, []);
   // 메일 「검수하러 가기」 → 그 검수 화면
   useEffect(() => {
     if (!focus) return;
@@ -129,7 +134,7 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
     if (p.kind === 'fan' && p.authorId) push({ t: 'fan', id: p.authorId });
     else push({ t: 'profile', member: p.kind === 'member' ? p.authorId ?? undefined : undefined });
   };
-  const nav = { openFan:(id:string)=>push({t:'fan',id}), members: s.members, album: (cut: Cut) => push({ t: 'album', cut }), toProfile, openPost: (id: string) => push({ t: 'post', id }) };
+  const nav = { openFan:(id:string)=>push({t:'fan',id}), members: s.members, album: (cut: Cut) => requestLinkAlbum(cut.id), toProfile, openPost: (id: string) => push({ t: 'post', id }) }; // DEC-370 ① 사진첩은 LINK 「팀」 칸
   const badge = open ? s.feed?.badge ?? 0 : 0;
 
   return (
@@ -187,13 +192,9 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
             {!tasks.some((t) => t.uid === top.uid) && <p class="pu-empty">{P.empty.feed}</p>}
           </Screen>}
           {top.t === 'write' && <PostSheet s={s} run={run} close={pop} />}
-          {stack.map((layer,i) => layer.t === 'album' &&
-            <div key={'album'+i} class="gp-layer" hidden={layer !== top}>
-              <AlbumScreen s={s} cut={layer.cut} back={pop} openPost={nav.openPost}/>
-            </div>)}
           {stack.map((layer,i) => layer.t === 'profile' &&
             <div key={'profile'+i} class="gp-layer" hidden={layer !== top}>
-              <ProfileScreen s={s} nav={nav} back={pop} member={layer.member} album={() => push({ t: 'album' })}/>
+              <ProfileScreen s={s} nav={nav} back={pop} member={layer.member}/>
             </div>)}
           {stack.map((layer,i) => layer.t === 'fan' &&
             <div key={'fan'+i} class="gp-layer" hidden={layer !== top}>
@@ -491,7 +492,7 @@ function SavedScreen({ s, run, nav, back, home, openArticle, openBuzz }: { s: Ga
 }
 
 /** 멤버 · 팀 프로필: 사진(사진첩과 같은 소장 · 구매 · 복원 규칙) / 글. */
-function ProfileScreen({ s, nav, back, member, album }: { s: GameState; nav: Nav; back: () => void; member?: string; album: () => void }) {
+function ProfileScreen({ s, nav, back, member }: { s: GameState; nav: Nav; back: () => void; member?: string }) {
   const [who, setWho] = useState(member);
   const [tab, setTab] = useState<'photos' | 'texts'>('photos');
   const name = s.group.name || '우리 팀';
@@ -528,7 +529,6 @@ function ProfileScreen({ s, nav, back, member, album }: { s: GameState; nav: Nav
         <div class="gp-tabs" role="group" aria-label="보기">{(['photos', 'texts'] as const).map((k) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{UI.profile[k]}</button>)}</div>
         <p class="pu-count">{render(UI.profile.count, { n: String(media.length), m: String(collected) })!.replace(' · ', '\n')}</p>
         {!m && <p class="pu-count"><Num value={profile.followers} /> 팔로워 · 게시물 <Num value={profile.count} /></p>}
-        <button class="pu-albumbtn" data-pulse-album onClick={album}>{UI.profile.album} ›</button>
         <div class="gp-members" role="group" aria-label="멤버">
           <button aria-pressed={!who} onClick={() => setWho(undefined)}><span class="gp-logo" aria-hidden="true">{Array.from(name)[0]}</span><span>{name}</span></button>
           {s.members.map((x) => <button key={x.id} aria-pressed={who === x.id} onClick={() => setWho(x.id)}><PulseFace who={{ kind: 'member', id: x.id }} /><span>{x.name}</span></button>)}
@@ -736,9 +736,5 @@ function FanScreen({ s, run, id, nav, back }: { s: GameState; run: Run; id: stri
       </div>
     </Screen>
   );
-}
-
-function AlbumScreen({ s, cut, back, openPost }: { openPost:(id:string)=>void; s: GameState; cut?: Cut; back: () => void }) {
-  return <section class="pu-screen pu-album"><Album photos={albumPosts(s,R)} openPost={openPost} cuts={cuts} history={s.feed?.photoShelf?.history} store={store} initial={cut} close={back} /></section>;
 }
 

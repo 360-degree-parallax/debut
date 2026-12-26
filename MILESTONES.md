@@ -1,5 +1,6 @@
 # DEBUT 본편 마일스톤
 
+2026-12-26 · Claude · `link-album` · DEC-370 ① · DEC-377 구현(병합 전) · PULSE 사진첩을 LINK 사진첩 「팀」 칸으로 합치고, 「포스터 완성」 화면과 연습실 벽을 없앰. 첫 월말 기준에 닿은 멤버가 그날 저녁 LINK로 사진을 보냄(하루 한 명, 저장 형식 그대로). 새 글은 초안([poster-photo.json](game/data/poster-photo.json), `_todo: codex`). 영향 M1~M5의 LINK · PULSE. 기존 화면을 옮긴 것이라 합계는 그대로.
 2026-12-26 · Claude · 포스터 완성 화면과 연습실 벽을 LINK 사진 · 사진첩으로 옮기기로 확정([DEC-377](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-26 · Claude · 회사 통장 · 장부 · 내역을 「돈의 흐름」 한 장으로 합치기로 확정([DEC-376](06-decisions/decision-log.md)). 합계는 그대로.
 2026-12-25 · Claude · 「회사 성장」과 「연습실과 녹음실」을 한 화면으로 합치기로 확정([DEC-375](06-decisions/decision-log.md)). 합계는 그대로.
