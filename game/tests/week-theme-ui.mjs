@@ -161,8 +161,14 @@ try {
       const line = p.locator('.lkx-room .chat-result').last(); await line.waitFor(); assert.match(await line.innerText(), /바꿨어요|넣었어요/);
       assert.ok(await line.evaluate((e) => parseFloat(getComputedStyle(e).fontSize)) >= 13.4); assert.equal(await p.locator('[data-chip^="eve:"]').count(), 0, '두 번 답할 수 있음');
     };
+    // 밤 목록은 두 줄씩이라 「그 밖」을 눌러 넘겨 저녁 이야기 줄을 찾는다(DEC-378)
+    const eveRow = async () => {
+      await p.locator('.nm-todo').waitFor(); const eve = p.locator('[data-chip=eve]');
+      for (let i = 0; i < 6 && !await eve.count(); i++) await p.locator('[data-chip-more]').click();
+      await eve.waitFor(); return eve;
+    };
     const lessonNight = async () => {
-      p = await open('lessonNight'); await p.locator('[data-chip=eve]').click(); await ask('lesson');
+      p = await open('lessonNight'); await (await eveRow()).click(); await ask('lesson');
       assert.match(await say('lesson').locator('.lk-cost').innerText(), /^[−-]\d+만원$/); assert.equal(await say('none').locator('.lk-cost').count(), 0);
       await shot('09b-night-lesson', '.lkx-answers');
       // LINK 탭으로 들어가도 같은 물음에 같은 답이 있다
@@ -215,10 +221,10 @@ try {
     await other.click(); assert.equal(await p.locator('[data-pupil][aria-checked=true]').getAttribute('data-pupil'), who);
     p = await open('rooms'); await p.locator('[data-morning]').waitFor(); await shot('08-morning-rooms', '[data-morning]');
     await lessonNight();
-    p = await open('night'); await p.locator('[data-chip=eve]').waitFor(); await shot('09-night');
-    await p.locator('[data-chip=eve]').click(); await ask('joint'); await shot('10-night-ask', '.lkx-answers');
+    p = await open('night'); await p.locator('.nm-todo').waitFor(); await shot('09-night');
+    await (await eveRow()).click(); await ask('joint'); await shot('10-night-ask', '.lkx-answers');
     for (const to of ['joint', 'duo']) {
-      if (to === 'duo') { p = await open('night'); await p.locator('[data-chip=eve]').click(); await ask('duo'); }
+      if (to === 'duo') { p = await open('night'); await (await eveRow()).click(); await ask('duo'); }
       assert.equal(await p.locator('.df-later').innerText(), '닫고 나중에 답하기'); await say(to).click(); await done(); assert.equal(await p.locator('.df-later').innerText(), '닫기'); await shot('11-night-' + to);
     }
     for (const to of ['joint', 'duo']) { p = await open('next-' + to); await p.locator('.md-line[data-note]').waitFor(); await shot('12-next-' + to, '[data-morning]'); }

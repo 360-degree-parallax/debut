@@ -145,7 +145,7 @@ try {
   const must=p.locator('.nm-item[data-must]');
   await start('night');
   await end.click();
-  assert.equal(await end.getAttribute('aria-disabled'),'true');
+  assert.ok(await end.evaluate(e=>e.classList.contains('is-locked')&&!e.disabled),'잠긴 모습이지만 누르면 까닭을 알려 줌');
   assert.match(await must.innerText(),/검수해야 하루를 마칠 수 있어요/,'검수는 넘길 수 없음');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).day),7);
   await shots('endday');
