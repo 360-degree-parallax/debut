@@ -1,5 +1,6 @@
 import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
-import {inviteOptions,isInviteThread,replyInvite,resumeInvite,sendInvite,sweepInvite} from './life/invite';
+import {invitesSent,inviteOptions,isInviteThread,replyInvite,resumeInvite,sendInvite,sweepInvite} from './life/invite';
+import {isStoryThread,replyStory,sendStory,storiesSent,storyOptions,sweepStory} from './life/story-link';
 import {doorShare} from './door-story';
 import { dailyPing } from './link-daily';
 import {syncDebut,debutRooms} from './contact-debut';
@@ -186,6 +187,7 @@ function selected(t: ChatThread, scene?: Scene) {
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
   if (isCare(t)) return careOptions(s,t);
   if (isInviteThread(t)) return inviteOptions(s,t);
+  if (isStoryThread(t)) return storyOptions(s,t,RULES);
   if (isContact(t)) return contactOptions(t);
   if (isSeenThread(t)) return seenOptions(s,t);
   if (isPosterThread(t)) return posterOptions(t);
@@ -202,6 +204,7 @@ export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean 
   const at = Math.max(absNow(s),roomTail(s,t.room));
   if(isCare(t))return replyCare(s,t,choice.id,at);
   if(isInviteThread(t))return replyInvite(s,t,choice.id,at,RULES);
+  if(isStoryThread(t))return replyStory(s,t,choice.id,at,RULES);
   if(isContact(t))return answerContact(s,t,choice.id,at);
   if (isSeenThread(t)) return replySeen(s,t,choice.id,at);
   if (isPosterThread(t)) return replyPoster(t,choice.id,at);
@@ -253,6 +256,11 @@ function recordPush(p: Progress, day: number): void {
   p.pushWeek = {week,count:p.pushWeek?.week===week ? p.pushWeek.count+1 : 1};
 }
 
+/** P1-02: 개인 이야기가 먼저지만, 한 통 보낸 주에는 만남 제안에도 한 자리를 내준다. */
+function nightLetter(s: GameState, R: Rules): boolean {
+  return storiesSent(s) > 0 && !invitesSent(s) ? sendInvite(s,R) || sendStory(s,R) : sendStory(s,R) || sendInvite(s,R);
+}
+
 export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'night', members: readonly string[] = []): void {
   if (!enabled(s,R)) return;
   const ch = ensureChat(s);
@@ -266,6 +274,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   syncDebut(s);
   sweepCare(s,R);
   sweepInvite(s);
+  sweepStory(s);
   const week = Math.floor(s.day / 7);
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
   if (trigger==='night' && resumeInvite(s)) return; // P1-01: 하루 미룬 만남
@@ -287,7 +296,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-415: 이어지는 고민 · 불참 연락
   // P1-01: 만남 제안은 하루 한 통은 지키고, 원고 연락의 주 2통 몫은 쓰지 않는다(자체 상한 주 2회).
-  if (trigger==='night' && sendInvite(s,R)) { p.pushDay=s.day; return; }
+  if (trigger==='night' && nightLetter(s,R)) { p.pushDay=s.day; return; }
   if (limit) return;
   if (ch.call?.status!=='later' && dailyPing(s,Math.max(absNow(s),roomTail(s,'T01')))) {
     recordPush(p,s.day);

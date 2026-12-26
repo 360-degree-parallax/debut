@@ -54,7 +54,7 @@ export function chooseLife(s:State,id:string,key:string,R:Rules){
  if(a.personal){
   b.personal=s.day
   const rel=s.rel.mgr[id]
-  if(rel&&(key!=='path2'||b.numbers['story'+id]===2)&&(key!=='visit'||b.text['visitDays'+id]?.split(',').at(-1)===String(s.day))&&['visit','keep','hear','path1','path2','finish','absTalk'].includes(key)){
+  if(rel&&(key!=='path2'||b.numbers['story'+id]===2)&&(key!=='visit'||b.text['visitDays'+id]?.split(',').at(-1)===String(s.day))&&['visit','keep','hear','path1','path2','finish','absTalk','clash','help1','help2','result','recall'].includes(key)){
    share(s,id)
    if(key==='keep')rel.promisesKept=(rel.promisesKept??0)+1
    if(key==='finish')rel.personalGoal=true

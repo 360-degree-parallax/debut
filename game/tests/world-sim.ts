@@ -25,11 +25,14 @@ export type Row=Record<string,string|number|boolean>
 const visitDays:Record<Mode,number[]>={운영미사용:[],위임:[],주2회:[1,4],집중:[0,1,3,4,6],'집중+불참면담':[0,1,3,4,6]}
 const TARGET='T01'
 
+/** 개인 목표 칸의 지금 누를 수 있는 장. P1-02 이전에는 hear·path·finish 세 단계뿐이다. */
+const storyActs=(s:GameState,id:string)=>views(s,id,R).filter(v=>v.title==='개인 목표').flatMap(v=>v.actions).map(a=>a.id)
+
 export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s:GameState)=>void):{rows:Row[];errors:string[];state:GameState}{
  const s=newOpeningGame(seed,R,F,'fixed4'),policy=new Rng((seed*2654435761)^0x3c3c),errors:string[]=[],rows:Row[]=[]
  finishPrologue(s,'시험','f','nerve',R,F);introNext(s);introDone(s,false)
  const stub={money:{loans:0,invest:0,cuts:0,tierUps:[],firstBlackDay:null,atDebut:null}} as unknown as YearRun
- let visits=0,yes=0,no=0,stuck=0,seen=0
+ let visits=0,yes=0,no=0,stuck=0,seen=0,talks=0
  const kinds:Record<string,number>={},started=new Set<string>()
  let weekInc=0,weekDup=0,absent=0,drafts=0,letters=0
  const ids=new Set<string>(),recent:{id:string;day:number}[]=[]
@@ -54,9 +57,15 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
     if(act.chat.reply(s,meet.id,pick.id)){if(pick.id==='meet-yes')yes++;else no++}else errors.push('초대 답 실패 D'+s.day)
    }else if(!o.length)seen++
   }
+  // 개인 이야기(P1-02). 길과 개입은 시드 홀짝으로 갈라 두 갈래를 모두 지난다.
+  const tale=s.chat?.threads.find(t=>t.status==='wait'&&t.life?.startsWith('story:'))
+  if(tale&&mode!=='운영미사용'){
+   const o=threadOptions(s,tale).filter(x=>!x.line)
+   if(o.length&&act.chat.reply(s,tale.id,o[seed%o.length]!.id))talks++
+  }
   // 나머지 LINK는 모든 조건에서 똑같이, 도착한 것마다 첫 번째 답을 고른다.
   for(let g=0;g<12;g++){
-   const t=s.chat?.threads.find(t=>t.status==='wait'&&!t.life?.startsWith('meet:')&&t.kind!=='call'&&threadOptions(s,t).length&&!skip.has(t.id+t.turn))
+   const t=s.chat?.threads.find(t=>t.status==='wait'&&!/^(meet|story):/.test(t.life??'')&&t.kind!=='call'&&threadOptions(s,t).length&&!skip.has(t.id+t.turn))
    if(!t)break
    skip.add(t.id+t.turn)
    act.chat.reply(s,t.id,threadOptions(s,t)[0]!.id)
@@ -65,6 +74,11 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
   if(!s.teamOps?.numbers.delegate)chooseLife(s,TARGET,'auto',R)
   if(mode==='집중+불참면담')for(const m of s.members)if(views(s,m.id,R).some(v=>v.actions.some(a=>a.id==='absTalk'))&&chooseLife(s,m.id,'absTalk',R))break
   if(visitDays[mode].includes(s.day%7)&&s.teamOps?.personal!==s.day&&chooseLife(s,TARGET,'visit',R))visits++
+  // 만나러 다니는 조건은 비는 밤에 운영 창에서도 열린 이야기를 본다(P1-02). 위임 조건은 LINK로만 만난다.
+  if(mode!=='위임'&&!visitDays[mode].includes(s.day%7)&&s.teamOps?.personal!==s.day)for(const m of s.members){
+   const acts=storyActs(s,m.id)
+   if(acts.length&&chooseLife(s,m.id,acts[seed%acts.length]!,R)){talks++;break}
+  }
  }
  while(s.day<days){
   const day=s.day
@@ -96,7 +110,7 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
   track();act.chat.pulse(s);evening();track()
   act.endDay(s)
   if(s.day===day){stuck++;errors.push('하루가 넘어가지 않음 D'+(day+1));s.phase='night';act.endDay(s);if(s.day===day)break}
-  for(const m of s.members){const n=s.teamOps?.numbers['story'+m.id]??0;if(n>=3&&story[m.id]===undefined)story[m.id]=Math.ceil(s.day/7)}
+  for(const m of s.members){const n=s.teamOps?.numbers['story'+m.id]??0;for(const [name,at] of [['첫작품',3],['결과',6],['회상',7]] as const)if(n>=at)story[m.id+name]??=Math.ceil(s.day/7)}
   keep?.(s)
   if(s.day%7)continue
   const ev=s.opening?.evals?.find(e=>e.day>s.day-7&&e.day<=s.day),rel=s.rel.mgr[TARGET],rank=s.activity?.ranks.at(-1),n=s.teamOps?.numbers??{}
@@ -106,7 +120,7 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
    승재호감:rel?+rel.chemi.toFixed(1):'',승재신뢰:rel?+rel.rapport.toFixed(1):'',승재경계:rel?+rel.guard.toFixed(1):'',관계단계:s.members.some(m=>m.id===TARGET)?stageOfMember(s,TARGET,R):'',
    잔액:s.company.balance,직접처리사건:weekInc,유형중복_4주내:weekDup,연습불참:absent,팬레터:letters,게시물검수요청:drafts,누적위임편지:n.letters??0,누적승인글:n.drafts??0,
    누적방문:visits,초대도착:n.inviteSent??0,초대수락:yes,초대미룸거절:no,초대지나감:n.inviteMissed??0,밤에못본초대:seen,
-   서사완결:Object.entries(story).map(([k,w])=>k+':'+w).join(' '),라이벌순위:rank?rank.rank:'',데뷔:s.company.debutDay??'',진행실패:stuck,답실패:errors.length})
+   개인이야기:talks,서사도달:Object.entries(story).map(([k,w])=>k+':'+w).join(' '),라이벌순위:rank?rank.rank:'',데뷔:s.company.debutDay??'',진행실패:stuck,답실패:errors.length})
   weekInc=weekDup=absent=drafts=letters=0
  }
  return {rows,errors,state:s}

@@ -61,6 +61,7 @@ main.tabbed .pane-chat.chat { margin: 0; }
 .chat-photo i { width: 44px; height: 32px; background: linear-gradient(135deg, var(--t-surface-2) 0 50%, var(--t-line-strong) 50% 100%); }
 .chat-voice i { width: 0; height: 0; border-left: 9px solid var(--t-accent); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
 .chat-note { align-self: center; margin: 2px 0; font-size: var(--fs-xs); color: var(--t-muted); text-align: center; }
+.wrap.app .lkx .chat-note.met { max-width: 92%; margin: 3px auto; font-size: 14px; line-height: 1.5; color: #d5c9ea; }
 .chat-note .t { margin-left: 6px; font-family: var(--font-num); }
 .chat-fold { align-self: center; border: 1px dashed var(--t-line-strong); background: transparent; color: var(--t-muted); border-radius: var(--r-sm); padding: 4px 10px; font-size: var(--fs-xs); cursor: pointer; }
 .chat-opts { flex: none; max-height: 42%; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 0 10px; border-top: 1px solid var(--t-line); }

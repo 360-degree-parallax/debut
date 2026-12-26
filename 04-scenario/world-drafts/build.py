@@ -26,7 +26,44 @@ def invite():
     return '\n'.join(out)
 
 
-pages = {'01-invite.md': invite}
+FULL = {'승재': '표승재', '태건': '진태건', '도하': '남도하', '준희': '안준희', '나': '나'}
+
+
+def scene(lines):
+    out = ''
+    for x in lines:
+        who, _, said = x.partition(': ')
+        out += f'> **{FULL[who]}**　{said}<br>\n' if who in FULL else ('' if not out or out.endswith('\n\n') else '\n') + x + '\n\n'
+    return out if out.endswith('\n\n') else out + '\n'
+
+
+def story():
+    d, rules = read('world-story'), json.loads((data.parent / 'config' / 'rules.json').read_text(encoding='utf8'))['worldStory']
+    week = [x // 7 + 1 for x in rules['days']['value'][:6]]
+    out = ['# P1-02 초안 · 첫 팀 개인 이야기 12주\n', HEAD.format('world-story'),
+           '4명 × 두 갈래. 관심사 · 고민 · 도전 · 갈등 · 개입 · 결과 · 데뷔 후 회상의 일곱 장이다. 앞의 말풍선은 밤 LINK, 뒤는 만나서 보는 장면이다.\n']
+    names = {'T01': ['독창', '화음'], 'T02': ['안무', '댄스 브레이크'], 'T03': ['영상', '화보'], 'T20': ['작사', '랩 무대']}
+    for id, m in d['members'].items():
+        me = NAME[id]
+        out.append(f'## {me}\n\n### {week[0]}~{week[0] + 1}주차 · 관심사\n')
+        out.append(says(me, m['hear']['link']) + '\n' + scene(m['hear']['scene']))
+        out.append(f'### {week[1]}~{week[1] + 1}주차 · 고민\n\n' + says(me, m['choose']['link']))
+        for name, p in zip(names[id], m['paths']):
+            out.append(f'### 갈래 「{name}」\n\n**고른 날**\n\n' + scene(p['choose']))
+            out.append(f'**{week[2]}~{week[2] + 1}주차 · 도전**\n\n' + says(me, m['finishLink']) + '\n' + scene(p['finish']))
+            out.append(f'**{week[3]}~{week[3] + 1}주차 · 갈등**\n\n' + says(me, p['clash']['link']) + '\n' + scene(p['clash']['scene']))
+            out.append(f'**{week[4]}~{week[4] + 1}주차 · 개입**\n\n' + says(me, p['help']['link']) + '\n' + scene(p['help']['scene']))
+            for i, o in enumerate(p['help']['options']):
+                out.append(f'개입 {i + 1}\n\n' + says('나', [o['label']]) + '\n' + scene(o['scene']))
+            out.append(f'**{week[5]}~{week[5] + 1}주차 · 결과**\n\n' + says(me, m['resultLink']))
+            for i, r in enumerate(p['result']):
+                out.append(f'개입 {i + 1} 다음의 결과\n\n' + scene(r))
+            out.append('**데뷔 2주 뒤 · 회상**\n\n' + says(me, m['recallLink']) + '\n' + scene(p['recall']))
+        out.append('### 다음으로 미뤘을 때\n\n' + says('나', [d['later']]) + says(me, m['later']))
+    return '\n'.join(out)
+
+
+pages = {'01-invite.md': invite, '02-story.md': story}
 for name, make in pages.items():
     path, text = here / name, make().rstrip() + '\n'
     if '--check' in sys.argv:

@@ -127,3 +127,5 @@ export function inviteLine(s:State,id:string){
  if(v?.member!==id)return ''
  return v.day>s.day?'만남을 내일로 미뤘어요. ':'만나자는 연락이 왔어요. LINK에서 답할 수 있어요. '
 }
+/** 이번 주에 보낸 만남 제안 수 */
+export const invitesSent=(s:State)=>s.teamOps?sentThisWeek(s,s.teamOps):0
