@@ -12,4 +12,3 @@
 .night-turn .nt-faces .px-cells { width: var(--nf); height: auto; }
 .nt-cells { position: relative; display: block; line-height: 0; }
 .nt-fill { position: absolute; inset: 0; }
-.chapter-turn .nt-card { margin-top: 24px; }

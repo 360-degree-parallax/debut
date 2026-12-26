@@ -1,5 +1,5 @@
 /** DEC-269 화면 이동 ③ 하루 넘김: 해가 지고 → 별 · 요일 → 네 얼굴의 체력이 밤사이 실제로 찬 만큼 차고 → 해가 뜨며 HOME이 차례로 켜짐.
- *  상태는 이미 다음 날이다(보이기만). 한 번 누르면 바로 끝. 회차 제목 암전(chapter-turn)이 뜨는 밤에는 새 화면 없이 그 화면에 얼굴만 붙인다.
+ *  상태는 이미 다음 날이다(보이기만). 한 번 누르면 바로 끝. 회차 제목 화면(chapter-turn)이 뜨는 밤에는 아무것도 더하지 않는다.
  *  새 화면은 평일 밤(화~금 아침)에만. 첫 주 · 금요일 인사 · 주말 · 자기 화면이 있는 아침에는 끼어들지 않음. */
 import { render } from 'preact';
 import { calOf, weekday } from '../core/calendar';
@@ -59,21 +59,12 @@ function sunrise(at: number, anims: Animation[]) {
 export function nightTurn(s: GameState, before: Night): void {
   if (s.day === before.day || reduced() || typeof requestAnimationFrame !== 'function') return;
   const wd = weekday(s.day, calOf(s, F));
-  // 회차 제목 암전이 뜨는 밤(주가 바뀌는 밤 포함)은 그 화면에 붙이고, 새 화면은 평일 밤에만
-  const titled = !!document.querySelector('dialog.chapter-turn');
-  if (s.day < FIRST_WEEK || (!titled && (wd < 1 || wd > 4))) return;
+  // 회차 제목 화면이 뜨는 밤(주가 바뀌는 밤)은 그 화면이 대신함. 새 화면은 평일 밤에만
+  if (document.querySelector('dialog.chapter-turn') || s.day < FIRST_WEEK || wd < 1 || wd > 4) return;
   const list = s.members.slice(0, 4).map((m) => ({ id: m.id, a: Math.round(before.stamina[m.id] ?? m.state.stamina), b: Math.round(m.state.stamina) }));
   const word = `${STAGE_TEXT.ui.weekday[wd]}요일`;
   // 다음 날 화면이 그려진 뒤, 칠하기 전
   requestAnimationFrame(() => {
-    const card = document.querySelector('dialog.chapter-turn > button');
-    if (card) {
-      const box = card.appendChild(document.createElement('div'));
-      box.className = 'nt-card';
-      render(<Faces list={list} />, box);
-      raise(box, 120, []);
-      return;
-    }
     if (document.querySelector(OWN) || !document.body.animate) return;
     const root = document.body.appendChild(document.createElement('div'));
     root.className = 'night-turn';

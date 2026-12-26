@@ -93,7 +93,7 @@ try {
         assert.equal(await p.locator('.night-turn').count(), 0, '한 번 누르면 바로 끝');
         assert.ok(before > 9, '상태는 이미 다음 날');
       }
-      // 주가 바뀌는 밤: 회차 제목 암전에 얼굴만 붙고 새 덮개는 없음
+      // 주가 바뀌는 밤: 회차 제목 화면만(그림 · 제목 · 평가까지의 줄). 얼굴도 새 덮개도 없음
       await p.goto(url, { timeout: 120000 });
       await p.locator('.start-photo, .wrap.app').first().waitFor({ timeout: 120000 });
       await p.evaluate(async (v) => {
@@ -101,11 +101,25 @@ try {
         const { gateDay } = await import('/src/ui/PurchaseGate.tsx');
         const s = deserialize(v).state ?? deserialize(v);
         s.day = 13; s.opening.flow = 'fixed4'; s.firstWeek08 = { ...(s.firstWeek08 ?? {}), free: true };
+        s.calendar = { comebacks: [], day0Weekday: 0 }; // 본편 주 단위 판의 달력(0일 = 월요일, lockFirstWeek)
         gateDay(s, (f) => f(s), (x) => { x.day += 1; for (const m of x.members) m.state.stamina = Math.min(100, m.state.stamina + 20); });
       }, save);
       await p.locator('dialog.chapter-turn').waitFor();
-      await p.waitForTimeout(900);
-      assert.equal(await p.locator('dialog.chapter-turn .nt-faces li').count(), motion === 'reduce' ? 0 : 4, '회차 제목 화면에 얼굴이 붙음(움직임 줄이기면 그대로)');
+      // 글 · 그림이 다 나타날 때까지(화면은 약 2.4초 뒤 닫힘)
+      await p.waitForFunction(() => ['button > span', 'strong', '.dt-strip', '.dt-art'].every((q) => { const e = document.querySelector('dialog.chapter-turn ' + q); return e && getComputedStyle(e).opacity === '1'; }), null, { timeout: 2200 });
+      const card = await p.locator('dialog.chapter-turn').evaluate((d) => {
+        const seen = (q) => [...d.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && c.opacity === '1' && c.visibility === 'visible'; });
+        const art = d.querySelector('.dt-art');
+        return { name: d.getAttribute('aria-label'), art: art ? [art.naturalWidth > 0, getComputedStyle(art).opacity, art.getAttribute('src')] : null,
+          label: seen('button > span').map((e) => e.textContent), title: seen('strong').map((e) => e.textContent),
+          strip: seen('.dt-strip > span').map((e) => [e.textContent, e.className]), faces: d.querySelectorAll('.nt-faces, [data-face-of]').length };
+      });
+      assert.equal(card.name, 'WEEK 03 한 명이 없는데요');
+      assert.deepEqual(card.label, ['WEEK 03 월요일']);
+      assert.deepEqual(card.title, ['한 명이 없는데요']);
+      assert.ok(card.art?.[0] && card.art[1] === '1' && card.art[2].endsWith('art/story/w02-seungjae-monitor.webp'), '인물 그림이 보임 ' + JSON.stringify(card.art));
+      assert.deepEqual(card.strip, [['1주', 'is-done'], ['2주', 'is-done'], ['3주', 'is-now'], ['월말 평가', 'is-next']]);
+      assert.equal(card.faces, 0, '회차 제목 화면에 얼굴 없음');
       assert.equal(await p.locator('.night-turn').count(), 0, '새 화면을 하나 더 만들지 않음');
       if (SHOT) await p.screenshot({ path: `${SHOT}/card-${width}-${motion}.png` });
       await p.locator('dialog.chapter-turn').waitFor({ state: 'detached', timeout: 15000 });

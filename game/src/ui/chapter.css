@@ -1,34 +1,57 @@
-/* 대본의 DAY 색과 수첩 책갈피. 화면 전체가 건너뛰기 영역이다. */
+/* 하루 제목 화면: 인물 그림 · 왼쪽 아래 제목 · 평가까지의 줄. 화면 전체가 건너뛰기 영역이다.
+   --u = 844×390 시안의 1px. 그림이 늦게 와도 어두운 보라 바탕이 먼저 깔림. */
 dialog.chapter-turn {
+  --u:clamp(.88px,min(100vw / 844,100dvh / 390),1.62px);
   position:fixed; inset:0; margin:0; padding:0; border:0;
   width:100%; height:100%; max-width:none; max-height:none;
-  background:#000; color:#faf9f7; overflow:hidden;
-  animation:chapter-black 300ms ease-in both;
+  background:#120c24; color:#fff; overflow:hidden;
+  animation:chapter-black 300ms ease-in backwards;
 }
 .chapter-turn::backdrop {background:transparent}
 .chapter-turn.leaving {animation:chapter-out 360ms ease-in-out both}
-dialog.chapter-turn button {
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:15px; width:100%; height:100%; padding:0 14px 6dvh;
+dialog.chapter-turn > button {
+  position:relative; display:block; width:100%; height:100%; margin:0; padding:0; overflow:hidden;
   border:0; border-radius:0; box-shadow:none; background:transparent;
-  outline:0; color:inherit; cursor:pointer; font-family:var(--font-body);
+  outline:0; color:inherit; cursor:pointer; font-family:var(--px-ui-font); text-align:center;
   -webkit-tap-highlight-color:transparent; touch-action:manipulation;
 }
+.dt-back,.dt-back > i,.dt-art {position:absolute;inset:0;pointer-events:none}
+.dt-back {isolation:isolate} /* 섞는 겹을 안에 가둠: 그림이 움직일 때 PC 창의 둥근 모서리가 비지 않게 */
+/* 인물 그림: 오른쪽에 크게(시안 844 중 720), 왼쪽은 부드럽게 사라짐. 세로 자리는 data/day-title.json */
+.dt-art {
+  left:auto; width:85.3%; height:100%; object-fit:cover; opacity:0;
+  -webkit-mask:linear-gradient(90deg,#0000,#000 46%); mask:linear-gradient(90deg,#0000,#000 46%);
+  animation:dt-drift 6s ease-out backwards;
+}
+.dt-art.on {opacity:1}
+.dt-art.late {transition:opacity 400ms ease-out}
+.dt-tint {background:linear-gradient(90deg,#150e30f5 4%,#22164fb8 34%,#4a2c9a33 62%,#b0629f26)}
+.dt-wash {background:#5a3bb5;mix-blend-mode:soft-light;opacity:.35}
+.dt-shade {background:linear-gradient(#120c2433,#120c2400 26%,#120c2400 48%,#120c24c7 78%,#120c24f2)}
+.chapter-turn button > span,.chapter-turn strong,.dt-strip {
+  position:absolute; left:calc(48 * var(--u)); right:calc(48 * var(--u)); text-align:left; text-shadow:0 1px 8px #120c24;
+}
 .chapter-turn button > span {
-  display:flex;align-items:center;gap:12px;color:var(--t-day-orange);
-  font:650 13px/1.4 var(--font-body);letter-spacing:.13em;
-  animation:chapter-black 280ms 400ms ease-out both;
+  top:52.8%; color:#e4dbff; font-size:max(13px,15 * var(--u)); font-weight:600; line-height:1.4;
+  animation:chapter-black 280ms 400ms ease-out backwards;
 }
-.chapter-turn button > span::before,.chapter-turn button > span::after {
-  content:'';width:24px;height:1px;background:currentColor;opacity:.46;
-}
+.chapter-turn button > span em {margin-left:calc(5 * var(--u));font-style:normal;font-weight:400}
 .chapter-turn strong {
-  font:600 clamp(18px,5.7vw,26px)/1.5 var(--font-body);
-  letter-spacing:-.035em;text-align:center;word-break:keep-all;
-  animation:chapter-black 360ms 570ms ease-out both;
+  top:calc(52.8% + 26 * var(--u)); font-size:calc(24 * var(--u)); font-weight:600; line-height:1.4; word-break:keep-all;
+  animation:chapter-black 360ms 570ms ease-out backwards;
 }
+/* 평가까지의 줄: 지난 칸 보라 · 이번 칸 흰색 조금 · 남은 칸 옅게 */
+.dt-strip {top:77.4%;display:flex;gap:calc(10 * var(--u));animation:chapter-black 360ms 570ms ease-out backwards}
+.dt-strip > span {flex:1;min-width:0;color:#d9ccff;font-size:max(13px,14 * var(--u));line-height:1.4;white-space:nowrap}
+.dt-strip i {display:block;height:max(2px,3 * var(--u));margin-bottom:calc(9 * var(--u));background:#ffffff4d}
+.dt-strip .is-done i {background:#8f6bff}
+.dt-strip .is-now {color:#fff;font-weight:600}
+.dt-strip .is-now i::before {content:'';display:block;width:var(--fill);height:100%;background:#fff;animation:dt-fill 700ms 800ms ease-out backwards}
 @keyframes chapter-black {from{opacity:0}to{opacity:1}}
 @keyframes chapter-out {from{opacity:1}to{opacity:0}}
+@keyframes dt-drift {from{transform:scale(1.045)}to{transform:none}}
+@keyframes dt-fill {from{width:0}}
 @media(prefers-reduced-motion:reduce) {
-  dialog.chapter-turn,dialog.chapter-turn.leaving,.chapter-turn button > span,.chapter-turn strong {animation:none}
+  dialog.chapter-turn,dialog.chapter-turn.leaving,.chapter-turn button > span,.chapter-turn strong,.dt-strip,.dt-strip .is-now i::before,.dt-art {animation:none}
+  .dt-art.late {transition:none}
 }
