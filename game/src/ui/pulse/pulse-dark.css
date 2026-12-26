@@ -98,36 +98,29 @@
   & .postsheet.pu-screen {padding:0;gap:0}
   & .postsheet .ps-acts .primary {background:var(--pu-ac)!important;color:white!important}
   & .postsheet .ps-acts .primary:disabled {opacity:.5}
-  & :is(.bz-board,.bz-reading,.sc-list,.sc-detail) {
+  & :is(.bz-board,.sc-list,.sc-detail) {
     --mint:#99dfc8;--weak:var(--pu-sub);--rule:var(--pu-line);
     font-size:1em;color:var(--pu-tx);background:var(--pu-bg);
   }
-  & .bz-reading :is(.bz-actions,.bz-proof,.bz-body,header,.bz-reply), & .bz-board .bz-post {color:var(--pu-tx);background:var(--pu-bg);border-color:var(--pu-line)}
+  & .bz-board .bz-post {color:var(--pu-tx);background:var(--pu-bg);border-color:var(--pu-line)}
   & .bz-board .bz-post[aria-current=true] {background:#17302a}
-  & .bz-board .bz-chips button,& .bz-reading :is(.bz-sources,.bz-actions) button {background:#17302a;color:#99dfc8}
-  & .bz-reading .bz-actions button:last-child {background:#17302a;color:#99dfc8}
-  & .bz-reading .bz-line[aria-pressed=true] {background:#17302a;color:#99dfc8}
-  & .bz-reading .bz-actions {margin:0;padding:.5em var(--pl-pad)}
-  & .bz-post strong,& .sc-story strong,& .sc-detail h2,& .bz-detail h2 {color:var(--pu-tx)}
+  & .bz-board .bz-chips button {background:#17302a;color:#99dfc8}
+  & .bz-post strong,& .sc-story strong,& .sc-detail h2 {color:var(--pu-tx)}
   & .sc-list .sc-story {background:var(--pu-bg);color:var(--pu-tx);border-color:var(--pu-line)}
-  & :is(.sc-meta,.sc-caption,.sc-byline,.sc-body,.bz-meta,.bz-reply p,.bz-none,.bz-note) {color:var(--pu-sub)}
+  & :is(.sc-meta,.sc-caption,.sc-byline,.sc-body,.bz-meta,.bz-none,.bz-note) {color:var(--pu-sub)}
 }
 
 .wrap.app main.tabbed .newspane.pu.pl {
   & .sc-detail .sc-jump,& .sc-desk .opts button.opt {background:#33281a;border-color:#33281a;color:var(--pu-tx)}
   & .sc-desk :is(strong,.chip,.chip.need),& .sc-desk .opt :is(.pct,.lock),& .sc-detail .sc-status {color:#f0bd74}
-  & .bz-board .bz-tag,& .bz-reading .bz-tag {background:#17302a;color:#99dfc8}
-  & .bz-body h3,& .bz-proof b {color:var(--pu-tx)}
+  & .bz-board .bz-tag {background:#17302a;color:#99dfc8}
+  & .bz-body h3 {color:var(--pu-tx)}
   & .pu-screen .pu-scroll {scrollbar-width:thin}
   & .pu-screen .pu-top {padding:0 var(--pl-pad)}
   & .postsheet .pu-live .pu-snapshot {object-position:center 46%}
 }
 @media(max-height:560px), (max-width:900px) {
   .wrap.app main.tabbed .newspane.pu.pl {
-    & .bz-reading header,& .bz-reading header button {min-height:44px}
-    & .bz-reading .bz-body {padding:6px var(--pl-pad)}
-    & .bz-reading .bz-actions button {min-height:44px}
-    & .bz-reading .bz-body h2 {font-size:1.15em;margin:.5em 0}
     & .sc-detail .sc-cover {max-height:26dvh}
   }
 }

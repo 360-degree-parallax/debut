@@ -204,28 +204,28 @@
 .wrap.app .pu-layer .wr.pd .wr-top button {color:#cdb7ff;font-size:14px}
 
 /* BUZZ 게시판 · 게시글 상세 */
-.bz-board, dialog.bz-detail {
+.bz-board {
   --mint:#9de2cb; --weak:#aaaab5; --rule:#302f37;
   color:#f5f5f7; font:500 15px/1.5 var(--font-body); letter-spacing:-.02em;
   word-break:keep-all; overflow-wrap:anywhere;
 }
 .bz-board {flex:none;padding:0 5%;min-width:0}
-.wrap.app .bz-board button,dialog.bz-detail button {
+.wrap.app .bz-board button {
   font:inherit;letter-spacing:inherit;background:none;color:inherit;min-height:44px;
   border:0;border-radius:0;padding:0;box-shadow:none;text-align:left;cursor:pointer;
 }
 .bz-board .bz-trends {padding:15px 0 6px}
 .bz-trends h3 {display:flex;align-items:center;gap:7px;font-size:14px;margin:0 0 7px;color:var(--mint)}
-.bz-chips,.bz-sort,.bz-meta,.bz-stats,.bz-stats>span,.bz-detail header {display:flex;align-items:center}
+.bz-chips,.bz-sort,.bz-meta,.bz-stats,.bz-stats>span {display:flex;align-items:center}
 .bz-chips {overflow-x:auto;gap:7px;scrollbar-width:none}
 .wrap.app .bz-chips button {flex:none;display:flex;align-items:center;gap:9px;border-radius:12px;padding:0 13px;background:#24242a;font-size:14px;border:1px solid #36363c}
-.bz-chips b,.bz-rank,.bz-detail header b,.bz-detail em {color:var(--mint);font-style:normal}
+.bz-chips b,.bz-rank {color:var(--mint);font-style:normal}
 .wrap.app .bz-chips button[aria-pressed=true] {background:#1d3831;border-color:var(--mint)}
 .bz-sort {gap:15px;border-bottom:1px solid #48474f;color:var(--weak);font-size:13px}
 .wrap.app .bz-sort button {position:relative;text-align:center}
 .wrap.app .bz-sort button[aria-pressed=true] {color:#fff;font-weight:750}
 .bz-sort [aria-pressed=true]::after {content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--mint)}
-.bz-sort span,.bz-stats,.bz-detail header button {margin-left:auto}
+.bz-sort span,.bz-stats {margin-left:auto}
 .wrap.app .bz-board .bz-post {display:block;width:100%;padding:14px 0 15px;border-bottom:1px solid var(--rule)}
 .bz-post:active {opacity:.72}
 .bz-meta {gap:8px;color:var(--weak);font-size:12px;line-height:1.5;flex-wrap:wrap}
@@ -241,22 +241,10 @@
 .bz-post strong {display:block;margin-top:6px;font-size:16px;line-height:1.45;font-weight:650;white-space:normal;overflow-wrap:anywhere}
 .bz-none,.bz-note {padding:12px 0 20px;margin:0;font-size:13px;color:var(--weak)}
 .wrap.app .bz-none button {display:block;color:var(--mint)}
-dialog.bz-detail {position:fixed;inset:0;margin:auto;width:min(92vw,440px);max-height:84dvh;padding:0;border-radius:18px;background:#19191e;border:1px solid #39383e;overflow:hidden}
-dialog.bz-detail::backdrop {background:#050509bf}
-.bz-detail header {padding:4px 6px 4px 18px;gap:9px;border-bottom:1px solid var(--rule);font-size:14px}
-.bz-detail header b {font-weight:850;font-size:17px;letter-spacing:.04em}
-dialog.bz-detail header button {text-align:center;width:44px;font-size:24px}
-.bz-detail .bz-body {overflow:auto;overscroll-behavior:contain;padding:20px 18px 16px}
 .bz-body h2 {font-size:20px;line-height:1.45;margin:12px 0}
 .bz-body p {margin:0;line-height:1.75;font-size:15px}
 .bz-body h3 {font-size:14px;margin:22px 0 0;border-bottom:1px solid #44434c;padding-bottom:10px}
-.bz-reply {padding:12px 0}
-.bz-reply+.bz-reply {border-top:1px solid var(--rule)}
-.bz-reply b {font-size:13px;color:var(--weak)}
-.bz-reply p {margin-top:3px}
 .wrap.app .pu .bz-board {background:none;border:none;border-radius:0;box-shadow:none}
-dialog.bz-detail .bz-body h2 {color:#f5f5f7;font-weight:750}
-dialog.bz-detail .bz-body h3 {color:#dedee7}
 
 /* SCOOP */
 

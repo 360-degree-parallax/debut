@@ -20,12 +20,7 @@
 
 /* ── 문장 줄(선택지 · 채팅 답 · 하루 카드 고르기) ───── */
 .chat-opts { gap: var(--row-gap); padding: var(--sp-3) 0 var(--sp-4); }
-.chat-opt, .chat-opt.line {
-  align-items: flex-start; text-align: left; min-height: 52px; padding: var(--row-pad); border: 1px solid var(--row-line); border-style: solid;
-  border-radius: 12px; background: var(--t-surface); color: var(--t-text); font-size: var(--fs-md); line-height: 1.4;
-}
-.chat-opt.line { color: var(--t-text-2); }
-.chat-opt:hover:not(:disabled) { border-color: var(--t-line-strong); background: var(--t-surface-2); }
+.chat-opt, .chat-opt.line { align-items: flex-start; text-align: left; min-height: 52px; padding: var(--row-pad); font-size: var(--fs-md); line-height: 1.4; }
 .chat-opt .fx, .chat-opt .st-reward { margin-top: var(--sp-1); font-size: var(--fs-sm); color: var(--t-muted); }
 .choices { gap: var(--row-gap); }
 .choices li { border: 1px solid var(--row-line); border-radius: 12px; background: var(--t-surface); }
