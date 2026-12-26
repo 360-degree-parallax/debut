@@ -1,0 +1,145 @@
+// 「하루 시작」 뒤의 「연습실 라이브」(DEC-369): 끝난 하루의 실제 결과를, 아침에 고른 카드의 한두 사람만 시작 → 진행 → 성공 · 실패 그림으로 짧게 보여 준다.
+// 하루는 이미 엔진이 끝냈으므로 여기서는 읽기만 한다(값 · 난수 · 저장은 그대로). 화면 · DOM 없음.
+import type { GameState, ResultCard } from '../core/model';
+import { RULES } from '../core/config';
+import { GRADE_NAME } from '../core/judge';
+import { REL_LABEL, SKILL_LABEL } from '../core/labels';
+import { displayChange, points } from '../core/points';
+import { CARD_TEXT, methodNo } from '../core/morning-card';
+import { visitsOn, type Visit } from '../core/morning-detail';
+import { FOCUS_SKILL, actFor, actOf, type Focus } from '../core/week-blocks';
+import type { Job, StudioState } from '../core/studio';
+import { hasArt } from '../art';
+import NOTES from '../../data/practice-notes.json';
+import { growthTag } from './practice-result';
+
+export type Stage = 'start' | 'mid' | 'good' | 'bad';
+/** 그림 한 장이 나올 자리. src가 없으면 그 사람의 새 그림이 아직 없어 반신으로 세움 */
+export interface Shot { who: string; stage: Stage; src?: string }
+export interface LiveGain { id: string; label: string; from: number; by: number }
+export interface LivePart {
+  half: 'am' | 'pm' | 'day'; start: number; end: number; title: string; task: string; approach?: string;
+  people: string[]; before: Shot[]; after: Shot[];
+  /** 끝난 결과의 이름(대성공 · 성공 · 실패 · 대실패). 판정이 없는 일정은 「완료」 */
+  result: { id: string; good: boolean; text: string }[];
+  /** 곁에서 본 한 줄(data/practice-notes.json) */
+  notes: { id: string; text: string }[];
+  gains: LiveGain[]; rel?: { who: string[]; label: string; by: number };
+}
+type Has = (p: string) => boolean;
+type Receipt = StudioState['receipts'][number];
+
+export const practicePath = (set: string, stage: Stage): string => `art/practice/${set}-${stage}.webp`;
+/** 그 일정만의 그림이 따로 있는 활동 */
+const OWN = new Set(['mock', 'live', 'rehearsal', 'clinic', 'leave']);
+/** 넷이 함께하는 연습은 그 종목의 한 사람 그림으로 */
+const TEAM_FOCUS: Record<string, Focus> = { train_team4: 'dance', train_joint: 'dance', train_drill: 'dance', train_open: 'dance', practice_group: 'dance', song_rehearsal: 'vocal' };
+const MIRROR = '거울 없이 진행';
+export interface Cue { act: string; focus?: Focus; method?: string }
+/** 한 사람의 그림 묶음 이름: 그 일정 → 고른 연습 → 그 종목 → 같은 종목의 다른 연습. 다른 사람 그림은 쓰지 않는다 */
+export function cutSet(id: string, c: Cue, has: Has = hasArt): string | undefined {
+  const ok = (set: string) => has(practicePath(set, 'mid')) ? set : undefined;
+  const own = OWN.has(c.act) ? ok(`${id}-${c.act}`) : undefined;
+  if (own || !c.focus) return own;
+  const f = c.focus, no = (n: number) => `${id}-${f}${String(n).padStart(2, '0')}`, n = methodNo(f, c.method);
+  return (c.method === MIRROR ? ok(`${id}-team`) : undefined) ?? (n ? ok(no(n)) : undefined) ?? ok(`${id}-${f}`)
+    ?? Array.from({ length: 12 }, (_, i) => no(i + 1)).find((x) => ok(x));
+}
+/** 곁에서 보는 한두 사람. 셋 이상이면 그 일정의 그림이 있는 사람 → 그 종목 그림이 있는 사람 */
+export function watched(people: string[], cue: (id: string) => Cue, has: Has = hasArt): string[] {
+  if (people.length <= 2) return people;
+  const own = people.filter((id) => OWN.has(cue(id).act) && has(practicePath(`${id}-${cue(id).act}`, 'mid')));
+  const drawn = own.length ? own : people.filter((id) => cutSet(id, cue(id), has));
+  return (drawn.length ? drawn : people).slice(0, 2);
+}
+/** 그림의 차례. 성공 · 실패는 둘의 연습이 끝난 뒤에 */
+export function shotsOf(people: string[], cue: (id: string) => Cue, good: (id: string) => boolean | undefined, has: Has = hasArt): { before: Shot[]; after: Shot[] } {
+  const before: Shot[] = [], after: Shot[] = [];
+  for (const id of people) {
+    const set = cutSet(id, cue(id), has);
+    if (!set) { before.push({ who: id, stage: 'mid' }); continue; }
+    for (const stage of ['start', 'mid'] as const) if (has(practicePath(set, stage))) before.push({ who: id, stage, src: practicePath(set, stage) });
+    const g = good(id), stage = g ? 'good' : 'bad';
+    if (g !== undefined && has(practicePath(set, stage))) after.push({ who: id, stage, src: practicePath(set, stage) });
+  }
+  return { before, after };
+}
+
+const focusOf = (r: Receipt): Focus | undefined =>
+  r.task === 'train_solo' || r.task === 'lesson_ext' ? (r.approach === 'allure' ? 'charm' : (['vocal', 'dance', 'rap', 'charm'] as Focus[]).find((f) => f === r.approach)) : TEAM_FOCUS[r.task];
+/** 한 사람에게서 오른 실력 가운데 하나: 연습한 종목이 먼저, 없으면 가장 많이 오른 것 */
+function gainOf(s: GameState, cards: ResultCard[], id: string, f?: Focus): LiveGain | undefined {
+  const m = s.members.find((x) => x.id === id);
+  if (!m) return undefined;
+  const rows = cards.flatMap((c) => c.changes).flatMap((c) => {
+    const label = Object.values(SKILL_LABEL).find((l) => c.label === `${m.name} ${l}`);
+    return label && c.from !== undefined ? [{ id, label: label as string, from: points(c.from, RULES), by: displayChange(c, RULES) }] : [];
+  }).sort((a, b) => b.by - a.by);
+  if (!f) return rows[0];
+  const k = FOCUS_SKILL[f];
+  // 하나도 오르지 않았으면 지금 값 그대로(by 0)
+  return rows.find((r) => r.label === SKILL_LABEL[k]) ?? rows[0] ?? { id, label: SKILL_LABEL[k], from: points(m.skills[k], RULES), by: 0 };
+}
+/** 곁에서 본 한 줄. 실패한 연습에 잘됐다는 줄이, 성공한 연습에 막힌 줄이 붙지 않게 */
+function notesOf(list: { g: LiveGain; good: boolean }[]): { id: string; text: string }[] {
+  const said = new Set<string>();
+  return list.flatMap(({ g, good }) => {
+    const i = good ? Math.max(1, growthTag(g.by).index) : 0, line = `${g.label}:${i}`;
+    if (said.has(line)) return []; // 둘이 같은 결과면 같은 말을 두 번 하지 않음
+    said.add(line);
+    return [{ id: g.id, text: NOTES.special[`${g.id}:${line}` as keyof typeof NOTES.special] ?? NOTES[g.label as '보컬'][i]! }];
+  });
+}
+/** 온종일 같은 사람과 같은 그림이면(둘이 연습) 한 칸으로 이어 보여 준다. 결과는 끝난 뒤의 것, 오른 값은 하루치 */
+function joinDay(parts: LivePart[]): LivePart[] {
+  const [a, b] = parts, key = (p: LivePart) => p.title + p.before.map((x) => x.who + (x.src ?? '')).join();
+  if (!a || !b || key(a) !== key(b)) return parts;
+  return [{ ...b, half: 'day', start: a.start, notes: b.notes, rel: b.rel ?? a.rel, gains: b.gains.map((g) => { const was = a.gains.find((x) => x.id === g.id && x.label === g.label); return was ? { ...g, from: was.from, by: was.by + g.by } : g; }) }];
+}
+/** 오늘 끝난 일정에서 라이브로 보여 줄 칸(오전 · 오후). seen = 이미 보여 준 결과. 쉬는 칸 · 그림 없는 회사 일은 건너뛴다 */
+export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), has: Has = hasArt): LivePart[] {
+  const w = s.studio;
+  if (!w || w.started !== s.day) return [];
+  const noon = RULES.dayStartMinute + RULES.hand.slotMinutes.am, out: LivePart[] = [];
+  const rows = w.receipts.filter((r) => r.day === s.day && !r.urgentHalf && !seen.has(r.id))
+    .flatMap((r) => { const c = s.results.find((x) => x.id === r.id); return c ? [{ r, c, start: c.minute - r.minutes }] : []; });
+  for (const half of ['am', 'pm'] as const) {
+    const mine = rows.filter((x) => (x.start < noon ? 'am' : 'pm') === half);
+    if (!mine.length) continue;
+    const [first, ...rest] = mine, job = { ...first!.r, alongside: rest.map((x) => x.r) } as unknown as Job;
+    const visit: Visit | undefined = visitsOn(s, s.day).find((v) => (v.half === half || v.half === 'day') && v.place !== 'office' && mine.some((x) => x.r.task === v.task));
+    const of = (id: string) => mine.find((x) => x.r.members.includes(id)) ?? mine.find((x) => !x.r.members.length);
+    const all = visit ? visit.who ?? visit.ids : s.members.map((m) => m.id).filter((id) => of(id));
+    const act = actFor(s, RULES, job);
+    const cue = (id: string): Cue => ({ act, focus: visit?.focus ?? (of(id) && focusOf(of(id)!.r)), method: visit?.name });
+    const people = watched(all.filter((id) => of(id) && s.members.some((m) => m.id === id)), cue, has);
+    const good = (id: string) => { const g = of(id)?.r.grade; return g && (g === 'great' || g === 'success'); };
+    const shots = shotsOf(people, cue, (id) => good(id) || (good(id) === undefined ? undefined : false), has);
+    // 새 그림이 하나도 없으면 연습일 때만 반신으로 보여 준다
+    if (!people.length || !shots.before.some((x) => x.src) && !people.some((id) => cue(id).focus)) continue;
+    const cards = [...new Set(people.map((id) => of(id)!.c))], gains = people.flatMap((id) => gainOf(s, cards, id, cue(id).focus) ?? []);
+    out.push({
+      half, start: Math.min(...mine.map((x) => x.start)), end: Math.max(...mine.map((x) => x.c.minute)),
+      title: visit?.name ?? actOf(act)?.name ?? first!.r.title, task: first!.r.task, approach: first!.r.approach, people, ...shots,
+      result: people.map((id) => ({ id, good: !!good(id), text: of(id)!.c.roll ? GRADE_NAME[of(id)!.r.grade] : '완료' })),
+      notes: notesOf(people.flatMap((id) => { const g = gains.find((x) => x.id === id); return g && cue(id).focus ? [{ g, good: !!good(id) }] : []; })),
+      gains,
+      ...(visit?.gain && visit.rel ? { rel: { who: visit.who ?? visit.ids, label: visit.rel === 'sync' ? CARD_TEXT.sync : REL_LABEL[visit.rel], by: visit.rel === 'sync' ? RULES.morningCard.sync : RULES.morningCard.by } } : {}),
+    });
+  }
+  return joinDay(out);
+}
+
+/** 그림 한 장이 머무는 시간(ms). 한 칸은 짧아도 minPart만큼 */
+export const PACE = { shot: 1900, result: 2300, minPart: 5200 };
+export interface Beat { part: number; shot: Shot; at: number; ms: number; done: boolean }
+/** 하루 전체의 차례표. done = 결과가 나온 뒤 */
+export function beats(parts: LivePart[]): Beat[] {
+  let at = 0;
+  return parts.flatMap((p, part) => {
+    // 결과 그림이 없으면 마지막 그림에서 결과를 알려 줌
+    const list = [...p.before.map((shot) => ({ shot, ms: PACE.shot, done: false })), ...(p.after.length ? p.after : [p.before.at(-1)!]).map((shot) => ({ shot, ms: PACE.result, done: true }))];
+    const sum = list.reduce((n, x) => n + x.ms, 0), more = Math.max(0, PACE.minPart - sum) / list.length;
+    return list.map((x) => { const b = { part, shot: x.shot, at, ms: x.ms + more, done: x.done }; at += b.ms; return b; });
+  });
+}

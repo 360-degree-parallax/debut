@@ -47,6 +47,15 @@ const cuts=new Map([
     .map(line=>['w03.side-cover|'+line,'w03-cover'] as [string,string]),
   ...['매니저님도 그거 보세요?','언제 왔는지 진태건이 내 뒤에 서 있었다. 나는 얼른 댓글창을 닫았다.','어. 얘네 데뷔했더라.','네.','잘하네.','그쵸.']
     .map(line=>['w08.side-stage|'+line,'w08-stage'] as [string,string]),
+  // 1화 연습실: 의자 뒤에서 보는 준희 · 자리를 짚는 태건 · 앞으로 나온 도하 · 어땠냐고 묻는 태건(DEC-369)
+  ...['와.','…….','여기 진짜 잘 보이네.','그치?']
+    .map(line=>['d1.rehearsal|'+line,'w1-02-junhee-chair'] as [string,string]),
+  ...['진태건이 거울을 한번 보더니 나머지 애들을 불러 세웠다. 그러고는 제자리에서 옆으로 반 발짝 움직여 봤다.','야, 우리 그냥 다 이쪽으로 좀 옮기자.','얼마나?','그 정도. 승재야, 너도.']
+    .map(line=>['d1.rehearsal|'+line,'w1-03-taegon-mark'] as [string,string]),
+  ...['안준희가 뒤로 빠지고 남도하가 앞으로 나왔다. 조금 전까지는 그저 머리카락이 눈을 찔러 답답하겠다 싶었던 표승재의 앞머리마저도 고개를 젖히는 순간에는 다 계산된 것처럼 보였다.']
+    .map(line=>['d1.night|'+line,'w1-04-doha-center'] as [string,string]),
+  ...['매니저님, 저희 어땠어요?','응?','처음 보셨잖아요. 저희 같이 하는 거.','땀에 젖은 앞머리를 걷어 올리며 진태건이 물었다. 그 뒤로 물을 마시던 남도하도, 바닥에 주저앉아 있던 안준희도 이쪽을 보고 있었다.']
+    .map(line=>['d1.night|'+line,'w1-06a-taegon-question'] as [string,string]),
 ]);
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');

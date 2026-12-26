@@ -4,7 +4,7 @@ import { isScene, SCENE_FOCUS, SCENE_H, SCENE_W, scenePos } from '../src/ui/scen
 import { VN_FACE_UP } from '../src/ui/vn-face-up';
 import { pictureRatio } from '../src/ui/vn-picture';
 
-const files = import.meta.glob(['../public/art/{bond,story}/**/*.webp', '../public/first-takes/*.webp'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
+const files = import.meta.glob(['../public/art/{bond,story,practice}/**/*.webp', '../public/first-takes/*.webp'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
 /** WebP(손실) 머리글의 너비 · 높이 */
 function size(path: string): [number, number] {
   const url = files['../public/' + path]!;
@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 73장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(73);
+  it('표의 149장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(149);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {

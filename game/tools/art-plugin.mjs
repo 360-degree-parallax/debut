@@ -14,7 +14,7 @@ const SM_ID = 'virtual:art-sm';
 const SM_RESOLVED = '\0' + SM_ID;
 const SM_ROOTS = ['activity-cards', 'scene', 'weekend', 'first-takes'];
 // art/new = 새 얼굴로 다시 그린 이야기 장면(DEC-296, src/ui/scene-stand.ts)
-const ROOTS = ['roster/pixel', 'roster/illustration', 'scene', 'cards', 'activity-cards', 'art/link-pfp', 'art/story', 'art/bond', 'art/new', 'art/stand']; // art/story = 하루 화면 그림(data/week-art.json) // art/link-pfp = LINK 프로필 사진(<사진 id>.webp, data/chat.json profiles.photoDefs)
+const ROOTS = ['roster/pixel', 'roster/illustration', 'scene', 'cards', 'activity-cards', 'art/link-pfp', 'art/story', 'art/bond', 'art/new', 'art/stand', 'art/practice']; // art/story = 하루 화면 그림(data/week-art.json) // art/link-pfp = LINK 프로필 사진(<사진 id>.webp, data/chat.json profiles.photoDefs)
 
 function walk(pub, rel, out) {
   let names;

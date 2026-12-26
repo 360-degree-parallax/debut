@@ -91,7 +91,7 @@ export function replySeen(s:GameState,t:ChatThread,id:string,at:number):boolean{
 export const nextPart=(id:string,st:SeenStory)=>{const list=SEEN.stories[id]!.next;return Math.min(st.pick??0,list.length-1)};
 
 // ── 장면 화면 ──────────────────────────────────────────────
-export interface SeenView{key:string;member:string;with:string;title:string;/** 배경: 촬영 자리 · 녹음실 · 연습실 */place:'field'|'studio'|'practice';lines:{who:string;text:string}[];choices:{id:number;label:string}[];done:boolean}
+export interface SeenView{key:string;member:string;with:string;title:string;/** 배경: 촬영 자리 · 녹음실 · 연습실 */place:'field'|'studio'|'practice';/** cut = 그 대목 그림의 이름(파일이 있을 때만 화면에 나옴) */lines:{who:string;text:string;cut:string}[];choices:{id:number;label:string}[];done:boolean}
 const partOf=(s:GameState,n:SeenNight):Part=>{const st=SEEN.stories[n.member]!;return n.step==='start'?st.start:st.next[nextPart(n.member,s.seen!.stories[n.member]!)]!};
 export const pendingSeen=(s:GameState):SeenNight|null=>s.seen?.night?.day===s.day&&s.phase==='night'?s.seen.night:null;
 export function seenView(s:GameState):SeenView|null{
@@ -99,10 +99,11 @@ export function seenView(s:GameState):SeenView|null{
   if(!n)return null;
   const part=partOf(s,n),chosen=n.pick===undefined?undefined:part.choices?.[n.pick];
   const line=([who,text]:SLine)=>who==='짝'?{who:n.with,text:(text as Record<string,string>)[n.with]??''}:{who:who==='N'?'':who==='M'?'manager':who,text:fillSeen(s,text as string,n.with)};
-  const v=visitThat(s,n);
+  const v=visitThat(s,n),again=n.step==='start'?'':'again-'+nextPart(n.member,s.seen!.stories[n.member]!);
+  const base=n.member+'-'+(again||'start'),after=n.member+'-'+(again?again+'-':'')+n.pick;
   return {key:`${n.member}:${n.step}:${n.day}`,member:n.member,with:n.with,title:SEEN.stories[n.member]!.title,
     place:v?.place==='field'?'field':v?.focus==='vocal'?'studio':'practice',
-    lines:[...part.lines,...(chosen?[['M',chosen.label] as SLine,...chosen.lines]:[])].map(line),
+    lines:[...part.lines.map(l=>({...line(l),cut:base})),...(chosen?[['M',chosen.label] as SLine,...chosen.lines].map(l=>({...line(l),cut:after})):[])],
     choices:chosen?[]:(part.choices??[]).map((c,id)=>({id,label:fillSeen(s,c.label,n.with)})),done:!!chosen||!part.choices};
 }
 export function pickSeen(s:GameState,pick:number):boolean{

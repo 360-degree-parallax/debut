@@ -12,6 +12,8 @@ import { SportsLive, SportsPick } from './big/Sports';
 import { MaskedScene } from './big/Masked';
 import { ExitScreen } from './big/Exit';
 import { VnStage } from './VnStage';
+import { hasArt } from '../art';
+import { storyPath } from './StoryArt';
 import { bondView } from '../core/bond-scenes';
 import { seenView } from '../core/seen';
 import { PRACTICE_BG } from './new-art';
@@ -97,7 +99,7 @@ function SeenScene({ s, run }: { s: GameState; run: Run }) {
       chapter={v.title}
       clock={vnClock(s)}
       cast={[...new Set([v.member, v.with])].map((id) => ({ id, kind: 'member' as const }))}
-      lines={v.lines.map(({ who, text }): VnLine => (who === '' ? { who, text } : { who, name: who === 'manager' ? '나' : BOND_NAMES[who] ?? who, text }))}
+      lines={v.lines.map(({ who, text, cut }): VnLine => ({ ...(who === '' ? { who, text } : { who, name: who === 'manager' ? '나' : BOND_NAMES[who] ?? who, text }), ...(hasArt(storyPath('seen/' + cut)) ? { storyCut: 'seen/' + cut } : {}) }))}
       choices={(
         <div class="life-bond" data-seen={v.member}>
           {v.done

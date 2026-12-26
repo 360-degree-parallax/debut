@@ -8,13 +8,14 @@ import {confirmMorning} from '../core/morning-detail';
 import type {Picks} from '../core/morning-card';
 import {dailyFrom} from '../core/day-flow';
 import {tryStartDay} from './edition-store';
+import {withLive} from './live-play';
 
 export function runWeek(run:(f:(x:GameState)=>void)=>void,onError?:(e:string)=>void){
   run(x=>{
     if(!x.studio?.plan||x.studio.week!==Math.floor(x.day/7)){
       if(!confirmWeek(x,draft(x,R),R,{daily:dailyFrom(x)})){onError?.('주간 일정을 다시 확인해 주세요.');return}
     }
-    act.week.run(x,d=>tryStartDay(d),{morning:true});
+    withLive(x,()=>act.week.run(x,d=>tryStartDay(d),{morning:true}));
   });
 }
 /** 아침 「하루 시작」: 고른 포토카드로(DEC-319 · DEC-338). 오늘 한 번만 확정하고 그날 밤까지 이어 간다. */
@@ -22,7 +23,7 @@ export function startMorning(run:(f:(x:GameState)=>void)=>void,picks?:Picks,onEr
   run(x=>{
     const e=confirmMorning(x,R,picks);
     if(e){onError?.(e);return}
-    act.week.run(x,d=>tryStartDay(d),{morning:true});
+    withLive(x,()=>act.week.run(x,d=>tryStartDay(d),{morning:true}));
   });
 }
 

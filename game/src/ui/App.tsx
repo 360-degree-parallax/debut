@@ -79,6 +79,8 @@ import type { ShopId } from './record/money-view';
 import { clearReturn, setReturn } from './return-nav';
 import { openConcertDesk } from './big/concert-nav';
 import { invite } from './record/Books';
+import { PracticeLive } from './PracticeLive';
+import { endLive, livePlay } from './live-play';
 import { HOME_EVENT, sceneHeld, useScenePause } from './ScenePause';
 import { feeMail } from '../core/pending';
 import { given } from '../core/talk';
@@ -245,7 +247,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const resumed = useRef('');
   useEffect(() => {
     const x = st.current;
-    if (!dayHeld(x) || x.phase === 'night' || !canResume(x)) return;
+    if (livePlay(x) || !dayHeld(x) || x.phase === 'night' || !canResume(x)) return;
     const key = x.day + ':' + x.minute + ':' + x.incidents.filter((i) => i.status !== 'open').length;
     if (resumed.current === key) return; // 같은 상태에서는 한 번만
     resumed.current = key;
@@ -557,6 +559,9 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
     // LINK 답장 마감 직전이라 시계가 선 경우(blocking이 아니라 아침 창 목록엔 없음): 사건 카드를 띄워야 답하고 하루가 이어짐. 없으면 시계만 멈춘 채 아무 안내가 없음
     : urgent && !urgent.blocking ? placeView(urgent)
     : lifeAct ?? fieldModal;
+  // DEC-369: 「하루 시작」 뒤 연습실 라이브. 끝난 하루를 보여 주는 동안 연락 · 장면 · 알림은 그 뒤에 뜬다
+  const film = livePlay(s);
+  if (film) return <div key={'live' + epoch} class="wrap app tab-today"><Offline save={save} /><PracticeLive s={s} parts={film} close={() => run(endLive)} /></div>;
   return (
     <div key={epoch} class={`wrap app tab-${tab} ${feeUp ? 'fee-rise' : ''} ${tab === 'pulse' || tab === 'mail' ? 'tab-news' : ''}`}>
       <Offline save={save} />

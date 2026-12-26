@@ -141,6 +141,7 @@ import './manager-sky.css';
 import './day-flow.css';
 import './sun-home.css';
 import './friday-bye.css';
+import './practice-live.css';
 import './finale.css';
 import './weekend-room.css';
 import './home-dark.css';

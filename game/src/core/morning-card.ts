@@ -40,6 +40,8 @@ export interface HalfCards{
 }
 type Method={name:string;rel:string};
 const SOLO=DATA.solo as Record<Focus,Method[]>,PAIR=DATA.pair as Record<Focus,string[]>,TEAM=DATA.team as Record<string,string[]>;
+/** 혼자 하는 연습 이름의 차례(1부터). 그 종목에 없는 이름은 0 */
+export const methodNo=(focus:Focus,name?:string)=>name?SOLO[focus].findIndex(m=>m.name===name)+1:0;
 const SAY=DATA.say as Record<string,Method&{focus:Focus;text:string}|undefined>;
 const SAY_PAIR=DATA.sayPair as Record<string,{focus:Focus;name:string;who:string;text:string}|undefined>;
 const weekOf=(day:number)=>Math.floor(day/7);
@@ -157,7 +159,7 @@ export function cardVisits(s:GameState,w:StudioState,R:Rules,picks:Picks):Visit[
     if(!c)return [];
     const chosen=h.kind==='pick';
     return [{day:s.day,half:h.half,place:h.place,ids:[...c.room],...(c.room.join()===c.who.join()?{}:{who:[...c.who]}),task:c.task,
-      source:chosen?'chosen':h.place==='practice'?'usual':'plan',...(c.focus?{focus:c.focus}:{}),...(chosen&&c.rel?{rel:c.rel}:{})}];
+      source:chosen?'chosen':h.place==='practice'?'usual':'plan',...(c.focus?{focus:c.focus}:{}),...(chosen&&c.rel?{rel:c.rel}:{}),...(chosen?{name:c.name}:{})}];
   });
 }
 /** 카드를 정하고 하루를 시작할 때: 들은 말은 한동안 다시 나오지 않는다 */

@@ -189,7 +189,7 @@
 | ⬜ | `art/story/bday-T03.webp` | 남도하 | 파일 이름 |
 | ⬜ | `art/story/bday-T20.webp` | 안준희 | 파일 이름 |
 | ⬜ | `art/story/debut.webp` | 표승재 | 눈으로: 2026-12-25 새 그림(DEC-366) |
-| ⬜ | `art/story/delay.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
+| ⬜ | `art/story/delay.webp` | 남도하 | 눈으로: 2026-12-26 새 그림(DEC-369) |
 | ⬜ | `art/story/dorm/H04-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H04-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H07-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
