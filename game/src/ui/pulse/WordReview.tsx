@@ -138,6 +138,7 @@ function CardDesk({ s, run, uid, back, version, origin = 'PULSE', changedDraft }
       if (error) { done.current = false; setSay(error); return; }
       if (choice !== 'block') {
         const post = x.feed!.posts.length > posts ? x.feed!.posts[posts] : x.feed!.posts[x.feed!.posts.length - 1];
+        if (post) post.settled = true; // 결과 화면이 최종 반응을 보여 주므로 피드도 같은 수로
         const after = snapshot(x, who);
         const values = before.map((v, i) => ({ label: v.label, from: v.value, to: after[i]!.value })).filter(v => v.from !== v.to);
         const now = trendsView(x, R).map(t => t.word);

@@ -749,6 +749,8 @@ export interface FeedPost {
   photo: string | null; // 사진 칸 한 줄 묘사
   text: string;
   likes: number; // 최종값(곡선 끝)
+  /** 검수 결과 화면에서 최종 반응을 이미 보여 준 글. 피드에서 0부터 다시 올리지 않고 같은 수를 보인다 */
+  settled?: true;
   comments: number;
   lines: string[]; // 대표 댓글 3줄
   /** 반응 '종류'(official_tired 같은 이름 — DAY 5 분기가 읽음) 또는 옛 방식의 신호 id(팬 글). 원본 id는 sigId. */
