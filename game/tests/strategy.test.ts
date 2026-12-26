@@ -21,3 +21,13 @@ it('첫 달 기준 유지, 다음 달 합과 라이브 준비로 부담 완화',
  for(const m of s.members)m.skills.vocal=90
  expect(required(s,26)).toBe(26)
 })
+import {remember,previous} from '../src/core/life/absence'
+it('벌점 후 재발과 면담 기록 보존',()=>{
+ const s=start(),id=s.members[0]!.id
+ remember(s,id,'penalty');s.day+=7
+ expect(previous(s,id)).toContain('벌점')
+ remember(s,id,'ask')
+ expect(chooseLife(s,id,'absTalk',R)).toBe(true)
+ expect(deserialize(serialize(s)).teamOps?.numbers['safe'+id]).toBe(s.day+28)
+ expect(previous(s,id)).toBe('')
+})

@@ -1,3 +1,4 @@
+import {feature as absence} from './absence'
 import {feature as legacy} from './legacy'
 import {feature as memory} from './memory'
 import {feature as seasons} from './seasons'
@@ -29,6 +30,7 @@ export const features:Feature[]=[
  seasons,
  memory,
  legacy,
+ absence,
  // features
 ]
 export function lifeNight(s:State,R:Rules){
