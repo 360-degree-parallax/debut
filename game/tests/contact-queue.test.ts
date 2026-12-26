@@ -108,3 +108,15 @@ test('밤에 예약된 관계 전화도 마지막 LINK 직후 열고 다음 POST
   expect(ringing(s)).toMatchObject({id:'rice',at});
   expect(ch.delivery?.active).toBe('');
 });
+test('108주차 시리즈 전화도 마지막 LINK에 답한 즉시 울린다',()=>{
+  const s=setup(),ch=s.chat!;
+  s.day=749;s.phase='night';
+  const at=s.day*1440+s.minute;
+  ch.threads.shift();
+  ch.threads[0]!.at=at;
+  ch.call={id:'last',script:'lk:phone20:talk',member:'T20',at:at+50,status:'ring',urgent:false,thread:null};
+  syncContacts(s);
+  expect(ch.call.waitingForLink).toBe(true);
+  expect(replyChat(s,'two','want',R)).toBe(true);
+  expect(ringing(s)).toMatchObject({id:'last',at});
+});

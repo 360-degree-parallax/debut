@@ -1,8 +1,8 @@
 import {it,expect} from 'vitest';
 import {act,enterMain,newStoryGame,R} from '../src/game';
-import {answerCall,callOptions,chooseCall,declineCall,ensureChat,returnCall,ringing} from '../src/core/chat';
+import {drawChat,answerCall,callOptions,chooseCall,declineCall,ensureChat,returnCall,ringing} from '../src/core/chat';
 import {deserialize,serialize} from '../src/core/save';
-import {ensureLink,lkDraw} from '../src/core/link-events';
+import {ensureLink,lkDraw,test as gate} from '../src/core/link-events';
 import {firstCalls} from '../src/core/first-calls';
 
 function setup(){
@@ -50,4 +50,34 @@ it('부재중에서 다시 걸어 답한 후에만 후속이 열린다',()=>{
   expect(chooseCall(s,'2',R)).toBe(true);
   expect(s.link!.ev.phone11!.picks.talk).toBe('2');
   expect(returnCall(s,id,R)).toBe(false);
+});
+
+it('108주 여섯 구간에 2·3·4·4·3·4편, 시작 가능 기간은 서로 겹치지 않는다',()=>{
+  const s=setup();
+  const periods=[8,24,44,64,84,108].map(end=>({end,ids:new Set<string>()}));
+  for(s.day=0;s.day<=108*7;s.day++){
+    const possible=firstCalls.filter(e=>e.gate.filter(g=>g.includes('day:')).every(g=>gate(s,R,g)));
+    expect(possible.length).toBeLessThanOrEqual(1);
+    if(s.day===108*7)expect(possible).toHaveLength(0);
+    for(const e of possible)periods.find(p=>s.day<7*p.end)!.ids.add(e.id);
+  }
+  expect(periods.map(p=>p.ids.size)).toEqual([2,3,4,4,3,4]);
+  expect([...periods[0]!.ids]).toEqual(['phone02','phone01']);
+});
+it('9주 이후에도 그 주의 전화가 실제 밤 뽑기에서 열리고, 다시 불러와도 중복되지 않는다',()=>{
+  for(const e of firstCalls.slice(2)){
+    const s=setup();
+    s.day=Number(e.gate[0]!.split(':')[1]);
+    s.processed.push('d1:ext_meeting.small:T02','d2:train_solo.dance:T20');
+    if(e.id==='phone04') (s as any).feed={...s.feed,posts:[{author:'official',at:0}]};
+    drawChat(s,'night',R);
+    expect(ringing(s)?.script,e.id).toBe('lk:'+e.id+':talk');
+    expect(answerCall(s,R)).toBe(true);
+    expect(chooseCall(s,'1',R)).toBe(true);
+    const x=deserialize(serialize(s))!;
+    x.day++;x.phase='morning';lkDraw(x,R,'morning');
+    expect(x.chat!.threads.some(t=>t.tpl==='lk:'+e.id+':after0')).toBe(true);
+    x.phase='night';drawChat(x,'night',R);
+    expect(ringing(x)?.script).not.toBe('lk:'+e.id+':talk');
+  }
 });

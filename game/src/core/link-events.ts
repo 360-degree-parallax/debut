@@ -569,9 +569,9 @@ export function lkDraw(st: GameState, R: Rules, when: 'morning' | 'night'): void
     if (ok(n.b)) due.push({ e, es, b: n.b, i: n.i });
   }
   if (due.length) { due.sort((a, b) => rank(a.e) - rank(b.e)); return withRng(st, (rng) => send(st, R, rng, due[0]!)); }
-  // 승재의 참고 영상은 3~5주차에 한 번. 이틀 뒤의 전화와 같은 사건으로 보존한다.
+  // 승재의 참고 영상은 5~7주차에 한 번. 이틀 뒤의 전화와 같은 사건으로 보존한다.
   const ref=firstCalls[0]!;
-  if(when==='morning'&&st.firstWeek08?.free&&!L.ev[ref.id]&&has(st,'T01')&&
+  if(when==='morning'&&st.firstWeek08?.free&&freeEpisodeLeft(st)&&!L.ev[ref.id]&&has(st,'T01')&&
      ref.gate.every(g=>test(st,R,g))&&ok(ref.beats[0]!)&&L.lastStart!==st.day&&
      taskCount(st,'train_team4|practice_group|train_solo')>=2){
     return withRng(st,rng=>send(st,R,rng,{e:ref,b:ref.beats[0]!,es:null,i:0}));
@@ -613,18 +613,21 @@ function withRng<T>(st: GameState, f: (rng: Rng) => T): T {
 
 export { arrived };
 
-// 일반 수신 확률만 공유한다. 먼저 편성된 관계 전화는 그대로 두고 첫 팀은 같은 원고를 재생하지 않는다.
+// 해당 기간 중 조건이 맞는 첫날 밤에 건다. 먼저 편성된 관계 전화는 그대로 두고 첫 팀은 같은 원고를 재생하지 않는다.
+// 구버전에서 이미 접한 편도 무료분 두 자리 안에 센다.
+function freeEpisodeLeft(st:GameState){
+  return st.day>=56||firstCalls.filter(e=>st.link?.ev[e.id]).length<2;
+}
 export function drawFirstCall(st:GameState,R:Rules,rng:Rng,blocked:Set<string>){
-  const L=ensureLink(st),ch=ensureChat(st);
-  const latest=ch.threads.slice().reverse().find(t=>t.kind==='call')?.room;
+  const L=ensureLink(st);
+  if(!freeEpisodeLeft(st))return false;
   const valid=firstCalls.filter(e=>{
     const b=e.beats[0]!;
     return b.ch==='call'&&!L.ev[e.id]&&has(st,b.who!)&&!blocked.has(b.who!)&&
       !closedFor(st,b)&&e.gate.every(g=>test(st,R,g));
   });
-  const rest=valid.filter(e=>e.members[0]!==latest);
-  const pool=rest.length?rest:valid;
-  if(!pool.length)return;
-  const e=pool[rng.int(0,pool.length-1)]!;
+  const e=valid[0]; // 각 기간에는 한 편만 열림
+  if(!e)return false;
   send(st,R,rng,{e,b:e.beats[0]!,es:null,i:0});
+  return true;
 }
