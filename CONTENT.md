@@ -1,6 +1,6 @@
 # DEBUT 콘텐츠 실측
 
-2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 신규 팬 글 17편·BUZZ 10편·LINK 1편을 색인에 추가. 편성 DB 1,285건. 공개 연습 문구는 기존 업무 반응 교정. 조건별 후보 수로 실플레이 노출 횟수와 구별.
+2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 신규 팬 글 17편·BUZZ 10편·LINK 1편을 색인에 추가. 편성 DB 1,285건. 공개 연습 문구는 기존 업무 반응 교정. 조건별 후보 수로 실플레이 노출 횟수와 구별. 팬 글과 BUZZ 27편, 보관 LINK와 공개 연습 후기를 재교정했다.
 
 2026-12-25 · Claude · `scene-art-5` ([DEC-366](06-decisions/decision-log.md)) · 이야기 그림 3장 교체, 2장 추가(이야기 원화 파일 82 → 84). 원고 수는 그대로.
 2026-12-25 · Claude · `claude/week-theme-1225` ([DEC-338](06-decisions/decision-log.md), 병합 전) · `game/data/week-themes.json`(목표 28개의 카드 글 · 월~금 일정 · 밤 LINK 원고 7종 × 네 사람)과 `game/data/morning-card.json`(아침 포토카드 말풍선 혼자 4줄 · 둘이 6줄) 추가. 새 그림 파일은 없다. 관계 장면 · 게시물 · 사건 원고 수는 그대로.

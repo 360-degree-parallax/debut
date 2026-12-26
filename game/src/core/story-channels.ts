@@ -46,11 +46,14 @@ export function deliverStory(s:GameState,R:Rules){
       {who:'manager',text:video?'영상? 네가 보내 준 거잖아':'사진 네 장 다?'},
       {who:'T01',text:'아뇨 그 밑에 쓰신 거요'},
       {who:'manager',text:'인사말을 뭐 하게?'},
-      {who:'T01',text:'준희가 어제 저희 소개한 거 다시 읽어 달래서요'},
-      {who:'T01',text:'제가 어제 한 번 읽어 줬거든요'},
-      {who:'manager',text:'그럼 갖고 있잖아'},
-      {who:'T01',text:'아뇨 어제 매니저님 컴퓨터로요'},
-      {who:'T01',text:s.firstWeek08?.review==='name'?'남도하입니다 다음에 뭐였죠':'안녕하세요 다음에 뭐였죠'}
+      {who:'T01',text:'준희가 어제 그거 읽어 달래서 제가 옆에서 읽어 줬는데'},
+      {who:'T01',text:'얘가 그걸 녹음했어요'},
+      {who:'manager',text:'왜ㅋㅋㅋ'},
+      {who:'T01',text:'몰라요 지금도 듣고 있어요'},
+      {who:'T01',text:s.firstWeek08?.review==='name'?'남도하입니다 하는 데까지는 괜찮은데':'안녕하세요 하는 데까지는 괜찮은데'},
+      {who:'T01',text:'제가 중간에 한번 더듬어서'},
+      {who:'manager',text:'다시 읽어 주게?'},
+      {who:'T01',text:'네 제가 녹음해서 보내 주려고요'}
     ]);
   });
   if(s.day===32){

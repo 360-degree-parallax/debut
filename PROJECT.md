@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 기존 첫 달 6편·둘째 달 2편과 공유 경로 유지. 팬 글·BUZZ 추가, 첫 인사 보관 후 승재 LINK 추가. 기기에서 보관 중 빈 날 간격을 확인할 것.
+2026-12-26 · Codex · codex/pulse-01-04 · 병합 전 · [PULSE 01~04](04-scenario/pulse-free-01-04.md) · 기존 첫 달 6편·둘째 달 2편과 공유 경로 유지. 팬 글·BUZZ 추가, 첫 인사 보관 후 승재 LINK 추가. 기기에서 보관 중 빈 날 간격을 확인할 것. [개정 원고 29편](04-scenario/pulse-free-dialogue.md) 추가.
 
 2026-12-25 · Claude · 「선물하기」 메뉴와 데뷔 때 그룹 이름 투표를 빼기로 확정([DEC-368](06-decisions/decision-log.md)).
 2026-12-25 · Claude · 대표 이야기를 월말 대표실과 LINK 대표 방으로 모으는 시안 확정([DEC-367](06-decisions/decision-log.md)), 개발은 PR #399 뒤.

@@ -275,7 +275,7 @@ for key,d,source,title in early_rows:
     a=int(d)
     add('PULSE 대화','EARLY/'+key,title.split(r'\n')[0],core('early-pulse'),core('feed'),sources[source]+' · 한 번',
         span(a,a+2) if a else '첫 주 명단 공개 시',day=[a,a+2 if a else 6],unit='양식')
-add('LINK 개인','EARLY/saved-intro','안녕하세요 다음에 뭐였죠',core('story-channels'),core('story-channels'),
+add('LINK 개인','EARLY/saved-intro','어제 읽어 준 인사말',core('story-channels'),core('story-channels'),
     '첫 인사를 보관한 상태 · 승재와 준희 재적',day(33),['T01','T20'],day=[33,33])
 for k,lines in read('pulse-stories')['threads'].items():
     add('PULSE 대화','PULSE/'+k,lines[0][1],data('pulse-stories'),core('pulseStories'),f'스레드 {k} · {len(lines)}개 발화',unit='양식')

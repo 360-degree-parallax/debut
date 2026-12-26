@@ -323,8 +323,8 @@ function feedTeam(st: GameState, R: Rules, who: string[], extra: Record<string, 
     const log=fs.storyLog??={};
     if(log['early:open-class'])return;
     const post=addPost(st,R,{at:abs(st),kind:'fan',author:a.id,photo:null,
-      text:'공개 연습 보고 왔어요. 앞에 앉으신 분이 박수를 너무 잘 치셔서 저도 따라 쳤는데 거기가 끝이 아니었어요',
-      lines:['모과　그럼 언제 끝나요?','끝나면 알려 준댔는데 그 말을 또 박수 치느라 못 들었어요'],
+      text:'공개 연습 끝나고 나오면서 앞자리 분이랑 얘기하다가 버스 놓쳤어요. 혹시 여기 계시면 저 다음 거 탔어요!! 아까 자꾸 미안하다고 하셔서',
+      lines:['저예요ㅠㅠ 저도 집에 가는 길이에요','아까 보여주신 거 날짜가 언제라고 하셨죠? 메모해 둔다는 게'],
       likes:likesFor(st,R,'fan',1.3),signal:sig.id,sigId:sig.id});
     log['early:open-class']=post.id;
     return;
@@ -856,9 +856,11 @@ function publishEarly(st:GameState,R:Rules,t:typeof earlyThreads[number],at:numb
     const account=fs.fans.find(f=>f.id===a.id);
     if(account?.stage==='quiet'||account?.stage==='away')return false;
     if(fs.posts.some(p=>p.kind==='fan'&&identity(st,p)===a.id&&Math.floor(p.at/1440)===st.day))return false;
-    id=addPost(st,R,{at,kind:'fan',author:a.id,byline:{name:a.nick,handle:a.handle},
+    const post=addPost(st,R,{at,kind:'fan',author:a.id,byline:{name:a.nick,handle:a.handle},
       text,photo:null,likes:likesFor(st,R,'fan',1),signal:null,lines:[...t.lines],
-      replyAt:t.lines.map((_,i)=>at+3+i*5)}).id;
+      replyAt:t.lines.map((_,i)=>at+3+i*5)});
+    if(!t.lines.length)post.comments=0;
+    id=post.id;
     if(account)account.lastDay=st.day;
   }
   const log=fs.storyLog??={};
