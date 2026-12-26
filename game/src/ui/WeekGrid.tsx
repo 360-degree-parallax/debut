@@ -2,7 +2,6 @@ import {EndingPlan} from './EndingPlan';
 import {targets} from '../core/ending';
 import {category,categories as cats,describe,scheduleOptions} from '../core/week-ac';
 import {WeekOverview,slotArt} from "./WeekAC";
-import {FanWatchMonday} from './FanWatch';
 import {SoloPractice,GrowthSheet} from './WeekGrowth';
 import {forecast} from '../core/week-forecast';
 import {money} from './num';
@@ -142,7 +141,6 @@ export function WeekGrid({s,w,put,goalControl,confirmPlan,initialHalf,start,bloc
       who={focus} select={id=>{focusOn(id);onMember?.(id);openTools(true)}} tools={()=>openTools(true)} toolsLabel={moreTitle}
       blocked={pm&&!w.jobs.length?'':blocked} disabled={!!blocked||locked(today)}
       start={start} startLabel={pm?'오후 일정 시작':fixedAM?'오전 연습 시작':'오늘 일정 시작'}
-      notice={!guide&&!pm&&!blocked&&run?<FanWatchMonday s={s} w={w} run={run}/>:undefined}
       reportDisabled={!filled} report={()=>{setAsk(!firstDayPlan&&!!confirmPlan&&(w.week>0||!!s.firstWeek08?.free)&&!score);showReport(true)}}
       slot={(day,half)=>{
          const items=days[day]!.filter(r=>r.half===half),row=items[0],j=row?.job,ids=[...new Set(items.flatMap(r=>participants(s,r.job)))];
