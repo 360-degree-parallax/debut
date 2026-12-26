@@ -2,6 +2,7 @@ import { pairKey, type GameState, type Incident, type TaskOrder } from './model'
 import { inEight, say8, type Take } from './free-eight';
 
 export interface Story {
+  door?:import('./door-story').Door;
   pair?: string;
   prepared?: boolean;
   filmed?: boolean;
@@ -34,12 +35,12 @@ export const pitches: Record<string, Pitch> = {
     fan:'승재 들어오자마자 태건이 손 내려가는 거 봐', after:'형이 저 들어올 때까지 계속 박수 치고 있었네요\n소리만 들어서 몰랐어요',
   },
   'T01|T03': {
-    from:'T01', ask:'도하랑 찍은 거 하나 있는데요\n저한테 달라더니 끝에 자기 이름만 잘라 달래요\n이거 회사에 보여 드려도 되는 건지',
-    again:'도하가 다시 하재요\n이번엔 처음부터 자기 이름 물어보라고요',
-    ready:'지금 건 안 보낼게요\n둘이 다시 찍고 도하한테 먼저 보여 줄게요', later:'네 그럼 제 컴퓨터에서도 일단 내릴게요',
-    room:'“성함이 어떻게 되세요?”\n남도하가 대답을 안 했다. 표승재가 카메라 뒤에서 입 모양으로 남, 도, 하, 까지 다 해 줬다.\n“지금 그거 찍혔으면 좋았을 텐데.”',
-    caption:'표승재 · 남도하 〈접수〉\n00:12 “성함이 어떻게 되세요?”\n00:17 “남도하요. 저번 주에도 왔는데.”',
-    fan:'남도하요 하기 직전에 카메라 옆에 누구 보냐고', after:'도하가 지금 댓글 보고 있어요\n제가 옆에 있었다고 써도 되냐는데요',
+    from:'T01', ask:'매니저님 혹시 여덟번째레인 보셨어요?\n도하랑 수영장 문 잠그는 거 한번 찍어 보면 어떨까요',
+    again:'저번에 수영장 문 잠그는 거요\n도하가 연습실 열쇠 빌려 왔대요',
+    ready:'네 그럼 저희가 맞출게요', later:'그럼 저희끼리 한번 해 보고 다시 연락드릴게요',
+    room:'남도하가 종이를 도로 붙였다. 표승재가 아까 찍어 둔 사진을 보고 종이를 조금 왼쪽으로 옮겼다.',
+    caption:'표승재 · 남도하 〈그거 몇 화예요?〉',
+    fan:'저기 문은 왜 열리는 거예요', after:'도하가 가방 누구 거냐는 댓글에 답 달아도 되냐는데요',
   },
   'T01|T20': {
     from:'T20', ask:'저 승재 형이랑 둘이 찍어도 돼요??\n제가 짠 거 형이 좀 봐줬는데\n처음에 손 드는 데는 제가 한 거예요',
@@ -128,6 +129,10 @@ export function introduction(s:GameState,i:Incident,truth:boolean) {
     const previous=s.incidents.find(x=>x.story?.pair===pair&&x.status==='done');
     i.members=copy.from===a?[a,b]:[b,a];
     i.story={pair};
+    if(pair==='T01|T03'){
+      i.story.door={};
+      i.blocking=true;
+    }
     return previous?copy.again:copy.ask;
   }
   const text=rows[i.id]?.[a];
@@ -150,6 +155,7 @@ export function storyReply(i:Incident,id:string,success:boolean){
     p.prepared=id==='pass_up'||(id==='plan'&&success);
     if(id==='later')return copy.later;
     if(!success)return '그럼 어디까지 준비해서 다시 드리면 돼요?';
+    if(p.door&&id==='pass_up')return '아 거울에 제가 나오네요 이걸로 한번 해볼게요';
     return copy.ready;
   }
   if(!success&&id==='audit')return '이거 두 장 날짜가 다른데요\n어느 쪽부터 볼까요?';
@@ -179,8 +185,9 @@ export function duoTake(s:GameState,o:TaskOrder,key:string,success:boolean):Take
   if(!i||!p?.prepared||p.filmed||!success||i.day>s.day)return;
   const clip=s.duoSync?.[p.pair!]?.video;
   if(clip?.day!==s.day||!i.members.every(m=>clip.members.includes(m)))return;
+  if(p.door&&(!p.door.cut||p.door.cut==='private'))return;
   p.filmed=true;
-  return {key,code:'pair',day:s.day,proposal:i.uid,pair:p.pair};
+  return {key,code:'pair',day:s.day,proposal:i.uid,pair:p.pair,door:p.door?.cut};
 }
 
 export function publishPair(s:GameState,t:Take){
@@ -193,13 +200,13 @@ export function publishPair(s:GameState,t:Take){
 // 다음 업무 결과에서만 공개 반응을 전한다. 답을 요구하는 연락을 추가하지 않는다.
 export function afterPair(s:GameState){
   if(!inEight(s))return;
-  const t=s.filmBook?.takes.find(t=>t.pair&&t.source&&t.at!==undefined&&t.at+3<=s.day*1440+s.minute&&
+  const t=s.filmBook?.takes.find(t=>t.pair&&(!t.door||['bag','trim','edit'].includes(t.door))&&t.source&&t.at!==undefined&&t.at+3<=s.day*1440+s.minute&&
     s.feed?.posts.some(p=>p.id===t.source)&&s.incidents.some(i=>i.uid===t.proposal&&i.story?.published&&!i.story.returned));
   if(!t)return;
   const i=s.incidents.find(i=>i.uid===t.proposal)!;
   i.story!.returned=true;
   const copy=pitches[t.pair!]!;
-  say8(s,i.uid+'/published',copy.from,copy.after.replaceAll('\n','|'));
+  say8(s,i.uid+'/published',copy.from,(t.door==='edit'||t.door==='trim'?'제 목소리 안 들어갔죠?\n저 지금 밖이라 소리를 못 들어서요':copy.after).replaceAll('\n','|'));
 }
 
 const review:Record<string,Lines>={

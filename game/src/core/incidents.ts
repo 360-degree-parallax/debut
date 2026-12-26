@@ -1,3 +1,4 @@
+import {doorDef,doorCue,resolveDoor} from './door-story';
 import { introduction, storyReply } from './first-team-stories';
 import { lifeRng, L } from './life';
 import { pairKey } from './model';
@@ -75,7 +76,7 @@ const DATA = incidentsJson as unknown as { incidents: IncidentDef[]; familyGap?:
 export const INCIDENTS: IncidentDef[] = DATA.incidents;
 /** 묶음(family) → 마지막으로 열린 날부터 다시 열리기까지 날수(가안). '_'로 시작하는 키는 설명. */
 export const FAMILY_GAP: Record<string, number> = Object.fromEntries(Object.entries(DATA.familyGap ?? {}).filter(([k]) => !k.startsWith('_')));
-export const incidentDef = (id: string) => INCIDENTS.find((d) => d.id === id) ?? fieldDef(id);
+export const incidentDef = (id: string) => INCIDENTS.find((d) => d.id === id) ?? fieldDef(id) ?? doorDef(id);
 
 export const absMin = (day: number, minute: number) => day * 1440 + minute;
 export const nowAbs = (st: GameState) => absMin(st.day, st.minute);
@@ -269,7 +270,13 @@ export function fillText(st: GameState, text: string, members: string[]): string
 
 export function openEight(st:GameState,media=false){
  const cue=media?newsPitch(st):st.running?pitch(st,st.running.order):undefined;
- if(!cue)return;
+ if(!cue){
+   if(!media&&st.running&&inEight(st)&&st.day>=7&&st.day%7<5){
+     const id=doorCue(st,st.running.order);
+     if(id)return openOne(st,doorDef(id)!,[],true);
+   }
+   return;
+ }
  const def=incidentDef(cue.id)!;
  const inc=openOne(st,def,cue.who?[cue.who]:[],true);
  inc.page8=cue.page;
@@ -326,6 +333,7 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
       if(def.id==='duo_request'&&inEight(st)){
         const key=pairKey(c.members[0]!,c.members[1]!);
         const prior=st.incidents.filter(i=>i.story?.pair===key);
+        if(key==='T01|T03'&&(st.day<14||st.day>=42&&!prior.length))continue;
         if(st.duoSync?.[key]?.video||prior.length>=2||prior.some(i=>i.story?.prepared))continue;
       }
       const k = keyOf(def.id, c.members);
@@ -431,7 +439,9 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   inc.chosen = opt.id;
   shootChosen(st, inc, opt.id, auto, R);
   const who = inc.members[0];
-  if(inc.page8&&!auto){
+  if(inc.id.startsWith('door_')){
+    if(!auto)resolveDoor(st,inc,opt.id);
+  }else if(inc.page8&&!auto){
     const reply=inc.id==='sick'?careChoice(st,inc,opt.id):inc.page8.take?cutChoice(st,inc,opt.id):fieldChoice(st,inc,opt.id);
     if(reply)say8(st,inc.uid+'answer',who!,reply);
   }else if(inc.story&&!auto){

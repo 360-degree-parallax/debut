@@ -1,3 +1,4 @@
+import {doorShare} from './door-story';
 import { dailyPing } from './link-daily';
 import {syncDebut,debutRooms} from './contact-debut';
 import {monthRooms,publicFollow} from './contact-month';
@@ -135,6 +136,19 @@ export function shareLink(s: GameState, R: Rules, room: string, share: LinkLifeS
   const already = s.chat?.threads.some(t=>t.room===room && Math.floor(t.at/1440)===s.day &&
     t.lines.some(l=>l.share?.kind===share.kind && l.share.id===share.id));
   if (already) return false;
+  const door=room==='T03'&&share.kind==='post'&&doorShare(s,share.id);
+  if(door){
+    if(waits(s,room))return false;
+    const t=add(s,room,undefined,share);
+    t.lines.push({at:t.at,from:'manager',text:'도하야 찾았다'});
+    for(const [from,text] of [[room,'아'],[room,'저도 이거 봤어요'],['manager','벌써?'],[room,'네'],[room,'매니저님 근데 제가 저분한테 답글 달아도 돼요?'],['manager','뭐라고?'],[room,'무슨 사이였는지 물어보셔서요']] as const)
+      t.lines.push({at:t.at,from,text});
+    t.lines.push({at:t.at,from:'system',kind:'note',text:'집에 와서 씻고 누웠다가 문득 그 두 사람이 무슨 사이였는지 나도 좀 궁금해졌다. 8화 36분 12초. 어떤 친절한 사람이 적어 놓은 대로 영상을 돌렸다.'},
+      {at:t.at,from:'system',kind:'note',text:'우리 남도하가 수영장 문을 잠그고 있었다. 이번에는 뒤에 오는 애를 보는 게 보였다.'});
+    t.read=false;
+    door.shared=true;
+    return true;
+  }
   if(secondMonth(s)&&share.kind==='post'&&room==='T03'&&s.feed?.storyLog?.[logKey('actor')]===share.id){
     progress(s);
     return !!startContact(s,'actor',Math.max(absNow(s),roomTail(s,room)),share.id);

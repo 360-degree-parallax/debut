@@ -1,3 +1,4 @@
+import {doorState} from './door-story';
 import {publishPair,reviewAnswer,personalDraft} from './first-team-stories';
 import { debutTitle, trackLabel } from './track-names';
 import {accountAt,profileArchive,rememberPublic} from './fan-archive';
@@ -1551,12 +1552,18 @@ export function publishEight(s:GameState,R:Rules,key:string,way:'post'|'keep'|'l
  if(!inEight(s)||!feedOpen(s,R))return false;
  const t=draftCuts(s).find(x=>x.key===key);
  if(!t||t.code.startsWith('L')!==(way==='live'))return false;
- if(way==='keep'){t.kept=true;return true}
+ if(t.door==='private')return false;
+ if(way==='keep'){
+   t.kept=true;
+   const d=t.door&&doorState(s);
+   if(d)d.keepAt=now8(s);
+   return true;
+ }
  const fs=ensureFeed(s,R);
  if(way==='post'&&(!officialLeft(s,R)||scheduledOfficial(s)))return false;
  const at=now8(s),lines=takeLines(t);
  const p=addPost(s,R,{at,kind:'official',author:'official',text:(way==='live'?'라이브 다시 보기 · ':'')+takeText(t),photo:null,
-   likes:likesFor(s,R,'official',1),lines,replyAt:lines.map((_,i)=>at+3+5*i),signal:null});
+   likes:likesFor(s,R,'official',1),lines,replyAt:lines.map((_,i)=>at+(t.door?([3,8,13,28,47][i]??48):3+5*i)),signal:null});
  if(way==='post')fs.officialDay=s.day;
  t.source=p.id;t.at=at;
  if(t.pair&&publishPair(s,t)){
@@ -1587,4 +1594,26 @@ function followArticle(s:GameState,R:Rules,i:GameState['incidents'][number]){
     post.replyAt.push(Math.max(now8(s)+5,(post.replyAt.at(-1)??0)+5));
    }
  }
+}
+
+// 촬영한 쪽과 공개 글을 실제로 볼 수 있는 계정만 확인한다. 답글 약속은 48시간.
+export function doorFanPost(s:GameState,R:Rules){
+ if(!inEight(s)||!s.filmBook)return;
+ const d=doorState(s);
+ if(d?.promise===undefined||d.post||!d.cut||!s.feed)return;
+ const elapsed=now8(s)-d.promise;
+ if(elapsed<360||elapsed>2880)return;
+ const t=s.filmBook.takes.find(t=>t.door===d.cut&&t.source);
+ if(!t||!s.feed.posts.some(p=>p.id===t.source&&p.at<=now8(s)))return;
+ const seed=seedKey(s)+'|glass|'+t.key;
+ const chance=d.cut==='again'?100:d.cut==='mirror'?65:d.cut==='lock'?35:0;
+ if(hashStr(seed)%100>=chance)return;
+ const fans=s.feed.fans.filter(a=>(a.stage==='steady'||a.stage==='core')&&(a.busyUntil===null||a.busyUntil<s.day));
+ if(!fans.length)return;
+ const author=hpick(fans,seed)!;
+ const glass=d.cut==='mirror'?'거울':'유리문';
+ const post=addPost(s,R,{at:now8(s),kind:'fan',author:author.id,photo:null,
+   text:'나 여덟번째레인 안봤는데 이거\n'+glass+'에 뒤에 오는애 비치자마자 도하가 열쇠 돌리는거임?\n얘네 무슨사이였길래',
+   likes:likesFor(s,R,'fan',1),lines:[],signal:null});
+ d.post=post.id;
 }

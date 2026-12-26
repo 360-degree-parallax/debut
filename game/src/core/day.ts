@@ -1,7 +1,7 @@
 import {afterPair,nextPractice,pitches,offDay,fiftieth} from './first-team-stories';
 import {fieldAt,trainingOrders,follow8,takeAfter} from './free-eight';
 import {openEight} from './incidents';
-import {publishEight} from './feed';
+import {publishEight,doorFanPost} from './feed';
 import { closeMonths } from './ledger';
 import { posterEvening } from './poster-photo';
 import {deliverStory} from './story-channels';
@@ -228,6 +228,7 @@ export function advance(st: GameState, minutes: number, R: Rules, hooks: Hooks =
     const step = Math.max(0, Math.min(target - nowAbs(st), left));
     st.minute += step;
     left -= step;
+    doorFanPost(st,R);
     if (dl !== null && nowAbs(st) >= dl) expireDue(st, R, hooks);
     if(c?.day===st.day&&c.cameraRow!==undefined&&c.cameraPlan!==undefined&&!c.answer&&st.minute>=c.at){
       const answer=c.cameraPlan;

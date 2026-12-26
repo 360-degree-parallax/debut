@@ -1,3 +1,4 @@
+import {caption,doorFans} from './door-story';
 import {duoTake,pitches} from './first-team-stories';
 import type {GameState,Incident,TaskOrder} from './model';
 import type {IncidentDef} from './incidents';
@@ -5,7 +6,7 @@ import type {Rules} from './config';
 import {hashStr} from './rng';
 import {carePages,cuts,sets} from './free-eight-copy';
 
-export type Take={pair?:string;proposal?:string;key:string;code:string;day:number;source?:string;at?:number;kept?:boolean;version?:string;extra?:string};
+export type Take={door?:import('./door-story').Cut;pair?:string;proposal?:string;key:string;code:string;day:number;source?:string;at?:number;kept?:boolean;version?:string;extra?:string};
 export type Thread8={key:string;code:string;take?:string;again?:boolean;short?:boolean;visit?:number;result?:string;returned?:boolean;used?:boolean};
 export type FilmBook={lowAtClose?:number;tried:string[];takes:Take[]};
 export const inEight=(s:GameState)=>!!s.firstWeek08?.free&&s.day>=0&&s.day<56&&['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
@@ -114,6 +115,7 @@ export function fieldAt(s:GameState){
  if(!r||!inEight(s)||s.day<7||s.day%7>=5||s.filmBook?.tried.includes(productionKey(s,r.order)))return Infinity;
  if(eligibleSick(s,r.order))return r.startedAt;
  const code=fieldCode(s,r.order);
+ if(r.order.duoSync?.video)return Math.floor((r.startedAt+r.endsAt)/2);
  if(code==='F8')return r.endsAt;
  return code&&['F3','F4','F9','F10'].includes(code)?Math.floor((r.startedAt+r.endsAt)/2):r.startedAt;
 }
@@ -233,6 +235,7 @@ export function takeAfter(s:GameState,o:TaskOrder,success:boolean):Take|undefine
  return t;
 }
 export function takeText(t:Take){
+ if(t.door)return caption[t.door];
  if(t.pair)return pitches[t.pair]!.caption;
  if(t.code==='retake')return '〈휴게실 두 번째〉\n00:32 안준희가 냉장고 문을 연 채로 잠깐 기다린다.\n00:35 안준희 “여기 있던 제 거…… 뭐였죠?”';
  if(t.extra)return ['이번 편 편집 · 표승재 00:12~00:41 / 01:10~끝','한 소절을 따로 듣고, 마지막에 같이 들어 보세요. 먼저 들리는 쪽이 진태건입니다.','이번에는 반주가 끝나고도 카메라를 켜 뒀습니다. 남도하가 마저 부른 두 마디까지.','안준희가 빨간 양말을 신은 쪽이 왼발이에요.'][Number(t.extra[1])-1]!;
@@ -241,6 +244,7 @@ export function takeText(t:Take){
  return '〈'+c.title+'〉'+(t.code==='G4'?(t.version==='0'?' · 좌우 표시':t.version==='1'?' · 뒤에서 보고 따라 하기':''):'')+'\n'+c.tape;
 }
 export function takeLines(t:Take){
+ if(t.door)return doorFans(t);
  if(t.pair)return [pitches[t.pair]!.fan];
  if(t.extra)return [];
  if(t.code==='retake')return ['문에 비친 입모양 저거 누구야ㅋㅋ 제 거 제 거','승재요 오른쪽에 모자 끝 조금 나옴'];

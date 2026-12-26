@@ -1,7 +1,7 @@
 import { it,expect } from 'vitest';
 import { act,F,R } from '../src/game';
 import { newGame } from '../src/core/setup';
-import { forceIncident } from '../src/core/incidents';
+import { openEight,forceIncident } from '../src/core/incidents';
 import { personalDraft,offDay,fiftieth,afterPair,evaluationMemory,nextPractice,pitches } from '../src/core/first-team-stories';
 import { takeAfter,takeLines,takeText } from '../src/core/free-eight';
 import { reviewPlan,ensureFeed,publishEight,reviewDraft } from '../src/core/feed';
@@ -24,12 +24,23 @@ it.each(Object.keys(pitches))('%s · 제안 당사자와 실제 촬영한 두 �
  expect(act.choose(s,i.uid,'pass_up')).toBeTruthy();
  s.duoSync={[key]:{opened:true,n:0,day:20}};
  const o={...videoJob(s)!,uid:'pair'};
+ if(i.story?.door){
+   s.running={order:o,startedAt:470,endsAt:590};
+   const scene=openEight(s)!;
+   expect(scene.id).toBe('door_mirror');
+   act.choose(s,scene.uid,'mirror');
+ }
  duoDone(s,R,o);
  expect(takeAfter(s,o,true)).toBeUndefined();
  duoDone(s,R,{...o.alongside![0]!,uid:'side'});
  const t=takeAfter(s,o,true)!;
- expect(takeText(t)).toBe(copy.caption);
- expect(takeLines(t)).toEqual([copy.fan]);
+ if(t.door){
+   expect(takeText(t)).toContain('거울');
+   expect(takeLines(t)[0]).toContain('거울');
+ }else{
+   expect(takeText(t)).toBe(copy.caption);
+   expect(takeLines(t)).toEqual([copy.fan]);
+ }
  const kept=JSON.parse(JSON.stringify(s));
  expect(publishEight(kept,R,t.key,'keep')).toBe(true);
  expect(publishEight(kept,R,t.key,'post')).toBe(false);
@@ -37,6 +48,11 @@ it.each(Object.keys(pitches))('%s · 제안 당사자와 실제 촬영한 두 �
  expect(publishEight(s,R,t.key,'post')).toBe(false);
  afterPair(s);expect(i.story?.returned).toBeFalsy();
  s.minute+=3;afterPair(s);afterPair(s);
+ if(t.door){
+   expect(i.story?.returned).toBeFalsy();
+   expect(evaluationMemory(s,27,true)).toContain('찍은');
+   return;
+ }
  expect(i.story?.returned).toBe(true);
  expect(s.inbox.filter(m=>m.id.startsWith(i.uid+'/published/'))).toHaveLength(copy.after.split('\n').length);
  expect(evaluationMemory(s,27,true)).toContain('찍은');
