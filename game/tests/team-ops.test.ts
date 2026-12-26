@@ -69,3 +69,9 @@ it('장기 약속과 비밀',()=>{
  const saved=serialize(t);lifeNight(t,R);expect(serialize(t)).toBe(saved)
  expect(t.teamOps?.numbers['miss'+m.id]).toBe(t.day)
 })
+
+it('위기 회복',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ s.company.balance=0;expect(chooseLife(s,m.id,'work',R)).toBe(true)
+ expect(s.company.balance).toBe(80000);s.day++;expect(chooseLife(s,m.id,'work',R)).toBe(false)
+})
