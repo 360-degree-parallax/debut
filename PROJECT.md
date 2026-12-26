@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · [육성·생활 개선 작업 순서](game/docs/manager-roadmap.md) · 계획 분리. 구현 합계 유지.
+
 2026-12-26 · Codex · [CONTENT-01~03](04-scenario/content-01-03-free8.md) 첫 팀 8주 · 컨디션과 복귀, PULSE 촬영본 및 라이브 원본 대조, 현장 선택 26편 구현. 본문은 game/src/core/free-eight-copy.ts.
 
 2026-12-26 · Claude · [DEC-408](06-decisions/decision-log.md): 활동 한 번에 오르는 능력치를 주 30~100 · 함께 15~30으로 줄이고 월말 · 데뷔 평가 기준을 맞춤(2026-12-26 배포). 합계 유지.
