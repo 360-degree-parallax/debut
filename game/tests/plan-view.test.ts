@@ -1,4 +1,5 @@
 // DEC-382 「일정과 보고」 값 · 주말 약속(LINK 대화에서 답함).
+import {crowdPoints} from '../src/core/crowd';
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {CORE_SKILLS,type GameState} from '../src/core/model';
@@ -64,7 +65,7 @@ describe('일정과 보고: 다음 목표와 지표',()=>{
     const s=debutedAt(120);
     s.goals={debut:84,first_incident:90,music_show:91};
     const v=planView(s,R);
-    expect(v.next).toEqual({kind:'goal',id:'fans_1',name:'팬덤이 생김',progress:{value:13,target:R.company.goalNeeds.fans_1!.fandom}});
+    expect(v.next).toEqual({kind:'goal',id:'fans_1',name:'팬덤이 생김',progress:{value:crowdPoints(s.group.fandom,'fandom',R),target:crowdPoints(R.company.goalNeeds.fans_1!.fandom!,'fandom',R)}});
     expect(v.linked).toBe('fandom');
     expect(v.after).toBe('회사 첫 월 흑자');
     expect(v.done.find(g=>g.id==='music_show')!.day).toBe(91);

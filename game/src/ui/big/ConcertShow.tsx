@@ -1,4 +1,5 @@
 // 콘서트 당일(UA2x · UC2x)과 다음 날 결산. 모양 DEC-299(stage.css). 값은 core/concert의 결산과 같은 함수로만 읽고, 고른 것은 계획 칸(encore · greet · live)에만 적는다.
+import { crowdStep } from '../../core/crowd';
 import { useState } from 'preact/hooks';
 import { R } from '../../game';
 import { useSceneMusic } from '../scene-music';
@@ -146,7 +147,7 @@ export function ConcertRecap({ s, run, r }: { s: GameState; run: Run; r: Concert
       <X x={32} y={268} w={720} size={32} cls="strong">{C.wrap[kind]}</X>
       <X x={32} y={316} w={720} size={18} cls="soft">{C.wrapSub[kind]}</X>
       {!r.cancelled && <p class="cc-t cc-seatn left" style={{ ...at(32, 344, 720), fontSize: fs(17) }}><b style={{ fontSize: fs(44) }}>{r.seatsSold.toLocaleString()}</b> / {r.seats.toLocaleString()}석</p>}
-      <X x={32} y={420} w={720} size={17}>팬덤 {r.fandom > 0 ? '+' : ''}{r.fandom} · 회사 손익 {won(r.companyNet, true)}</X>
+      <X x={32} y={420} w={720} size={17}>팬덤 {r.fandom > 0 ? '+' : ''}{crowdStep(r.fandom, R)} · 회사 손익 {won(r.companyNet, true)}</X>
       {r.greet && <div class="cc-card cc-greetpic" style={{ ...at(842, 210, 156, 180, 3), ...tone(r.greet) }} role="img" aria-label={nameOf(s, r.greet)}>
         <Crop id={r.greet} w={250} cx={84} cy={66} /><span class="cc-cap" style={{ fontSize: fs(15) }}>{fill(C.greetCap, { 이름: nameOf(s, r.greet) })}</span>
       </div>}
