@@ -1,3 +1,4 @@
+import { crowdPoints } from '../../core/crowd';
 import UI from '../../../data/pulse-ui.json';
 import { shortName } from './short-name';
 import { useBack } from '../navigation';
@@ -60,7 +61,7 @@ function snapshot(s: GameState, ids: string[]) {
     if (!m || !rel) continue;
     out.push({ label: m.name + ' 신뢰도', value: rel.rapport }, { label: m.name + ' 호감도', value: rel.chemi }, { label: m.name + ' 멘탈', value: m.state.mental });
   }
-  out.push({ label: '인기', value: s.group.popularity }, { label: '여론', value: s.group.opinion });
+  out.push({ label: '인기', value: crowdPoints(s.group.popularity, 'popularity', R) }, { label: '여론', value: s.group.opinion });
   return out;
 }
 
