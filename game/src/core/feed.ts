@@ -188,6 +188,8 @@ export function curve(elapsedMin: number, R: Rules): number {
   return 1 - Math.pow(1 - t, c.power);
 }
 export const shown = (final: number, at: number, now: number, R: Rules) => Math.round(final * curve(now - at, R));
+/** 글에 지금 보이는 반응 수. 결과 화면에서 이미 다 본 글(settled)은 그 수 그대로. */
+export const reactions = (p: FeedPost, key: 'likes' | 'comments', now: number, R: Rules) => p.settled && now >= p.at ? p[key] : shown(p[key], p.at, now, R);
 export const frozen = (at: number, now: number, R: Rules) => now - at >= R.feed.curve.hours * 60;
 
 function likesFor(st: GameState, R: Rules, kind: PostKind, mult: number, day = st.day): number {
@@ -1148,7 +1150,7 @@ function relOf(st: GameState, signal: string | null | undefined): { members: str
 /** 지금 화면에 실제로 보이는 댓글 줄(최대 3). 보이는 수 = 곡선이 올린 댓글 수. 사건 조건(link-events feedline)도 이 줄만 읽음(P0-3). id = 줄의 뜻 id(없으면 ''). */
 export function visibleLines(p: FeedPost, now: number, R: Rules): { text: string; id: string }[] {
   if((p.personalId||p.replyAt)&&now>=p.at)return p.lines.filter((_,i)=>(p.replyAt?.[i]??p.at)<=now).map(text=>({text,id:''}));
-  const comments = shown(p.comments, p.at, now, R);
+  const comments = reactions(p, 'comments', now, R);
   if (comments <= 0 || p.at > now) return [];
   return p.lines.slice(0, Math.min(3, comments)).map((text, i) => ({ text, id: p.lineIds?.[i] ?? '' }));
 }
@@ -1180,7 +1182,7 @@ export function pulseView(st: GameState, R: Rules, limit = 30): PostView[] {
   const seen = st.feed?.seen ?? { pulse: -1, buzz: -1 };
   return (st.feed?.posts ?? []).slice().sort((a, b) => b.at - a.at).slice(0, limit).map((p) => {
     const lines=visibleLines(p,now,R).map(l=>namedLine(st,l.text,p.at)), byline=bylineOf(st,p);
-    const likes = shown(p.likes, p.at, now, R), comments = Math.max(lines.length,shown(p.comments, p.at, now, R));
+    const likes = reactions(p, 'likes', now, R), comments = Math.max(lines.length,reactions(p, 'comments', now, R));
     const author = p.kind === 'official' ? `${st.group.name || '우리 팀'} 공식` : p.kind === 'member' ? nameOf(st, p.author) || '멤버' : fanDef(p.author)?.nick ?? '팬 계정';
     const tag = p.kind === 'official' ? '공식' : p.kind === 'member' ? '멤버' : '@' + (fanDef(p.author)?.handle ?? 'fan');
     return {
