@@ -33,6 +33,19 @@ export function setFansignApproach(s: GameState, approach: SignApproach): void {
   const slot = s.hand?.slots.pm;
   if (slot?.type === 'fixed' && slot.task === 'act_fansign') slot.approach = approach;
   for (const q of s.queue) if (q.task === 'act_fansign') q.approach = approach;
+  syncStudio(s, approach);
+}
+
+/** 이번 주 주간표에 복사된 오늘 팬사인회 칸도 같은 방식으로. 남겨 두면 회사 칸과 달라져 일정이 시작되지 않음. */
+function syncStudio(s: GameState, approach: SignApproach): void {
+  const w = s.studio, d = s.day % 7;
+  if (!w || w.week !== Math.floor(s.day / 7)) return;
+  const copies = [
+    ...(w.day === s.day ? w.jobs : []), w.calendar[d], w.afternoons?.[d], ...(w.actual?.[d] ?? []),
+    ...(w.detail?.day === s.day ? Object.values(w.detail.base) : []),
+    ...['am', 'pm'].flatMap((half) => w.plan?.original[`${d}-${half}`] ?? []),
+  ];
+  for (const j of copies) if (j?.company && j.task === 'act_fansign') j.approach = approach;
 }
 
 /** 쪽지가 바라는 것과 가장 잘 맞는 멤버(화면에 표시하지 않음). */

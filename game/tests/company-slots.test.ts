@@ -9,6 +9,7 @@ import {bundle,timetable} from '../src/core/week-grid';
 import {serialize,deserialize} from '../src/core/save';
 import {companySlots} from '../src/core/company-slots';
 import {todaySchedule,ensureActivity} from '../src/core/activity';
+import {closeFansign,fansignScene,setFansignApproach} from '../src/core/activity-scenes';
 import {confirmMorning,halfDetail,setSolo,visitOn,visitPlan} from '../src/core/morning-detail';
 import type {GameState} from '../src/core/model';
 
@@ -70,5 +71,22 @@ describe('회사 일정이 있는 주',()=>{
     const s=setup(70);
     for(let d=0;d<5;d++)expect(companySlots(s,d,R)).toEqual({});
     expect(kinds(s).some(x=>x[2])).toBe(false);
+  });
+});
+
+describe('팬사인회 방식을 고른 뒤에도 하루가 시작됨', () => {
+  const fansign=(s:GameState)=>{live(s);s.activity!.phase='live';s.activity!.sched[s.day]={pm:{task:'act_fansign',approach:'face',members:[],time:'15:00 팬사인회',label:'팬사인회'}}};
+  for(const way of ['face','video'] as const)for(const confirmed of [false,true])it(way+(confirmed?' · 확정한 주':' · 확정 전'),()=>{
+    const s=setup(140,fansign);
+    s.studio=draft(s,R); // 고르기 전에 이번 주 주간표가 저장돼 있음
+    if(confirmed)expect(confirmWeek(s,draft(s,R),R,{daily:true})).toBe(true);
+    expect(fansignScene(s)).toBeTruthy();
+    setFansignApproach(s,way);
+    closeFansign(s);
+    expect(issue(s,draft(s,R),R)).toBe('');
+    if(!confirmed)expect(confirmWeek(s,draft(s,R),R,{daily:true})).toBe(true);
+    act.week.run(s,()=>false);
+    expect(s.day).toBe(140);
+    expect(s.studio!.actual?.[0]?.find(j=>j.task==='act_fansign')?.approach).toBe(way);
   });
 });

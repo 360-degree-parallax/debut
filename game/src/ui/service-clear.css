@@ -44,9 +44,15 @@
 .wrap.app main.tabbed :is(.pane-me.tm,.pane-note,.pane-chat.chat,.pane-news.post) {
   font-family:var(--font-ko);color-scheme:light;color:var(--fl-plum);background:var(--t-bg);border-color:var(--fl-line)
 }
-.wrap.app main.tabbed :is(.pane-me.tm>.office-brand,.pane-note>.bk-title,.chat-top,.po-top,.act-head){
+.wrap.app main.tabbed :is(.pane-me.tm>.office-brand,.pane-note>.bk-title,.chat-top,.po-top){
   background:var(--clear-head);color:var(--fl-plum);border-color:var(--fl-line)
 }
+/* 활동기 · 공백기 머리 줄: 옅어지는 어두운 띠 + 얇은 밑줄, 단추는 밑줄 한 벌 */
+.wrap.app main.tabbed .act-head.act-head{background:linear-gradient(90deg,#2a1b55,#1b1235 62%,transparent);color:#fff;border:0;border-bottom:1px solid #ffffff30;border-radius:0}
+.wrap.app main.tabbed .act-head.act-head :is(p,p.act-fans,p.act-sched.quiet){color:#d5c9ea}
+.wrap.app main.tabbed .act-head.act-head :is(p.act-sched,p b){color:#fff}
+.wrap.app main.tabbed .act-head.act-head .act-phase{color:#d5c9ea;border-color:#ffffff40}
+.wrap.app main.tabbed .act-head.act-head .sd-open{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff;font-family:var(--px-ui-font)}
 .wrap.app main.tabbed :is(.nb-tabs,.lk-tabs,.po-filters,.op-seg){
   background:white;border-color:var(--fl-line);color:var(--fl-plum-2)
 }

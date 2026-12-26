@@ -28,6 +28,11 @@ export const bigPhoto = (id: string, cut: Parameters<typeof memberImg>[1], aspec
 export const GroupPhoto = ({ ids, small }: { ids: string[]; small?: boolean }) => {
   const src = linkGroup(ids);
   if (src) return <img class={small ? 'lkx-gphoto' : 'lkx-face'} src={portraitUrl(src)} data-lk-group alt="" decoding="async" />;
+  // 셋 · 둘만 남은 방: 세로로 긴 칸으로 꽉 채움(배경이 비치지 않는 네 칸용 원화)
+  if (ids.length < 4 && ids.every((id) => linkBig(id))) {
+    const Box = small ? 'span' : 'div';
+    return <Box class={small ? 'lkx-grid4 lkx-cols' : 'lkx-quad lkx-cols'} data-n={ids.length} aria-hidden="true">{ids.map((id) => <img key={id} src={portraitUrl(linkBig(id)!.src)} data-lk-photo={id} alt="" decoding="async" />)}</Box>;
+  }
   return small ? <span class="lkx-grid4" aria-hidden="true">{ids.slice(0, 4).map((id) => <PxFace key={id} id={id} />)}</span>
     : <div class="lkx-quad">{ids.map((id) => <img key={id} {...memberImg(portraitUrl(faceArt(id)), 'face', { screen: 'link' })} alt="" decoding="async" />)}</div>;
 };

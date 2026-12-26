@@ -127,7 +127,8 @@
 }
 
 .wrap.app .studio:has(>.wk-flow){position:relative}
-.wrap.app .studio:has(>.wk-flow)>.st-save-error{display:flex;align-items:center;justify-content:space-between;gap:10px;position:absolute;bottom:48px;left:8px;right:8px;z-index:12;padding:8px 12px;background:var(--fl-surface);border:var(--fl-surface-edge);color:var(--fl-plum);border-radius:8px;font-size:12px}
+.wrap.app .studio:has(>.wk-flow)>.st-save-error{display:flex;align-items:center;justify-content:space-between;gap:10px;position:absolute;bottom:48px;left:8px;right:8px;z-index:12;padding:8px 12px;background:linear-gradient(#2a1b55,#160e2e);border:1px solid #ffffff30;color:#fff;font-size:12px}
+.wrap.app .studio>.st-save-error.st-save-error button{min-height:44px;padding:0 14px;border:0;border-radius:0;box-shadow:none;background:var(--px-btn-art);color:#fff}
 
 /* 목표 예보는 기본 시간표의 주차 옆에서 바로 확인한다. */
 
