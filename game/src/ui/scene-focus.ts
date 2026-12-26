@@ -3,6 +3,8 @@
 export const SCENE_W = 1216, SCENE_H = 832;
 export const SCENE_RATIO = `${SCENE_W} / ${SCENE_H}`;
 
+/** 월~금 카드의 그림. 이름 = 일정-멤버(DEC-418) */
+const day = (k: string) => `art/day/${k}.webp`;
 const bond = (k: string) => `art/bond/${k}.webp`, story = (k: string) => `art/story/${k}.webp`, practice = (k: string) => `art/practice/${k}.webp`;
 // 첫 장면 그림(first-takes)
 const take = (id: string) => `first-takes/${id}.webp`;
@@ -47,7 +49,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T20-leave-mid')]: .58, [practice('T20-charm07-mid')]: .42, [practice('T02-rap03-bad')]: .38, [practice('T20-vocal06-bad')]: .50, [story('seen/T01-start')]: .56, [story('seen/T02-1')]: .42,
   [story('seen/T02-again-0')]: .62, [story('seen/T20-start')]: .33, [story('w104')]: .35,
   // 1~8화 고르기(DEC-386)
-  [story('w1-06b-seungjae-glance')]: .52, [story('w04-doha-phone')]: .51,
+  [story('w1-06b-seungjae-glance')]: .42, [story('w04-doha-phone')]: .51,
   // 새 배경으로 다시 그린 다섯 장(DEC-387). w1-02-junhee-chair는 위에 있음
   [story('w1-00-junhee')]: .48, [story('w1-09')]: .52, // DEC-392
   [story('w1-00-taegon')]: .42, [story('w1-00-seungjae')]: .50, [story('w1-00-doha')]: .52, // 첫 대면(DEC-389)
@@ -60,6 +62,9 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 새로 고른 그림 7장(DEC-415)
   [practice('T02-dance05-good')]: .48, [practice('T03-leave-good')]: .50, [practice('T03-dance07-good')]: .45, [practice('T02-charm02-good')]: .40,
   [practice('T01-charm05-good')]: .40, [practice('T01-live-good')]: .45, [story('dorm/H19-0')]: .42,
+  // 월~금 카드(DEC-418)
+  [day('lesson-T03')]: .50, [day('lesson-T02')]: .46, [day('specialty-T02')]: .40, [day('mock-T03')]: .40,
+  [day('duovideo-T02-T03')]: .55, [day('letter-T03')]: .52, [day('camera-T03')]: .62,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
@@ -74,4 +79,10 @@ export function scenePos(path: string | null | undefined, frame: number, fallbac
   if (seen >= 1) return '50% 0%';
   const at = Math.min(1, Math.max(0, (SCENE_FOCUS[path!]! - seen / 2) / (1 - seen)));
   return `${Math.round(at * 100)}% 0%`;
+}
+
+/** 그날 카드에 나오는 멤버와 똑같은 사람들이 그려진 그림. 없으면 undefined(지금처럼 방과 멤버를 겹쳐 그림) */
+export function dayArt(act: string, who: readonly string[]): string | undefined {
+  const path = day([act, ...[...who].sort()].join('-'));
+  return isScene(path) ? path : undefined;
 }

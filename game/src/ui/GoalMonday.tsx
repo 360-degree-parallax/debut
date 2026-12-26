@@ -30,6 +30,7 @@ import {say} from './week-lights';
 import {useBack} from './navigation';
 import {useShellRequest} from './shell-nav';
 import {MorningWeek} from './MorningWeek';
+import {dayArt,scenePos,SCENE_W,SCENE_H} from './scene-focus';
 import {useBox} from './use-box';
 import {SIDE,byHeight,fadeMask,seats,stageOf,type Poster,type Rect,type Seat,type Stage} from './goal-monday-layout';
 import './goal-monday.css';
@@ -252,16 +253,20 @@ function Week({s,L,card,plan,next,now,facts,error,who,canLead,edits,setLead,setE
 
 /** 요일 하나 = 카드 한 장. 누르면 아래에서 바꾼다. 회사 일정은 누르지 못한다 */
 function Day({s,next,d,b,r,label,peak,film,lead,cast,facts,on,tap}:{s:GameState;next:StudioState;d:ReturnType<typeof planDays>[number];b:number;r:Rect;label:number;peak:boolean;film:boolean;lead?:string;cast:string[];facts:Fact[];on:boolean;tap?:()=>void}){
-  const jobs=dayJobs(next,b),all=s.members.map(m=>m.id),known=sceneOf(d.act),[bg,n]=known,photo=n===0;
-  const turn=['T02','T20','T03','T20','T01'].filter(id=>all.includes(id)),one=lead&&jobs.some(j=>soloHalf(s,j))?lead:turn[b%turn.length]??all[0]!;
-  const who=photo?[]:film?cast:n===1?[one]:n===4?['T20','T01','T02','T03'].filter(id=>all.includes(id)):jobCast(jobs,all);
-  const main=jobs.find(j=>j.company||j.card),image=d.fixed&&main?placeArt(main.task,main.approach).img:photo?cssUrl(`activity-cards/${bg}.webp`):room(bg);
+  const jobs=dayJobs(next,b),all=s.members.map(m=>m.id),known=sceneOf(d.act),[bg,n]=known,room0=n===0;
+  const turn=['T02','T20','T03','T20','T01'].filter(id=>all.includes(id)),spin=turn.map((_,i)=>turn[(b+i)%turn.length]!);
+  // 누가 나와도 되는 날은 차례를 지키되 그림이 있는 멤버가 먼저
+  const one=lead&&jobs.some(j=>soloHalf(s,j))?lead:spin.find(id=>dayArt(d.act,[id]))??spin[0]??all[0]!;
+  const cast0=room0?[]:film?cast:n===1?[one]:n===4?['T20','T01','T02','T03'].filter(id=>all.includes(id)):jobCast(jobs,all);
+  // 이 일정의 이 멤버를 그린 그림이 있으면 그 한 장으로(DEC-418)
+  const art=d.fixed||film?undefined:dayArt(d.act,cast0),photo=room0||!!art,who=art?[]:cast0,tall=Math.max(label+10,r.w*SCENE_H/SCENE_W);
+  const main=jobs.find(j=>j.company||j.card),image=d.fixed&&main?placeArt(main.task,main.approach).img:art?cssUrl(art):photo?cssUrl(`activity-cards/${bg}.webp`):room(bg);
   const grow=Math.min(1.45,label/78),at=(k:number)=>k>2?seats(k,r.w/2,r.w*.93,10+(grow-1)*20,Math.min(r.w*.25*grow,r.w*.3)):k===2?seats(2,r.w/2,r.w*1.02,10+(grow-1)*14,r.w*.36*Math.min(grow,1.2)):[{x:r.w/2,y:10+(grow-1)*12,f:r.w*.44*Math.min(grow,1.35),z:1}];
   const name=film?themeTitle('group-video'):d.name||T.blank,day=say(T.swapDay,{날:BLOCKS[b]!.label});
-  const body=<><span class={'gw-photo'+(photo&&!d.fixed?' is-photo':'')}><i style={{backgroundImage:image,...(photo&&!d.fixed?{backgroundSize:`auto ${Math.max(label+10,r.w*.67)}px`}:{})}}/><People ids={who} at={at}/><u style={{background:photo&&!d.fixed?`linear-gradient(#120c2400 ${label-20}px,#120c24d9 ${label+2}px,#120c24 ${label+12}px)`:`linear-gradient(#1b104022 ${label-37}px,#120c24b8 ${label-3}px,#120c24eb ${label+28}px,#120c24)`}}/></span>
+  const body=<><span class={'gw-photo'+(photo&&!d.fixed?' is-photo':'')}><i style={{backgroundImage:image,...(art?{backgroundSize:`auto ${tall}px`,backgroundPosition:scenePos(art,r.w/tall)}:photo&&!d.fixed?{backgroundSize:`auto ${Math.max(label+10,r.w*.67)}px`}:{})}}/><People ids={who} at={at}/><u style={{background:photo&&!d.fixed?`linear-gradient(#120c2400 ${label-20}px,#120c24d9 ${label+2}px,#120c24 ${label+12}px)`:`linear-gradient(#1b104022 ${label-37}px,#120c24b8 ${label-3}px,#120c24eb ${label+28}px,#120c24)`}}/></span>
     <span class="gw-lb" style={{top:label+'px'}}><b>{name}</b>{d.fixed&&<small>{T.fixedDay}</small>}<span class="gw-col">{facts.slice(0,name.length>6&&r.w<100?3:4).map(f=><span key={f.key} data-fact={f.key} class={f.down?'dn':undefined}>{f.label} <em>{f.value}</em></span>)}</span></span></>;
   const style={left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'},cls='gw-day'+(peak?' is-peak':'')+(on?' is-on':'');
-  return <li data-day={b} data-act={d.act} data-peak={peak?'':undefined}><b class={'gw-when'+(peak?' is-peak':'')+(b?'':' is-first')} style={{left:r.x+17+'px',top:r.y-33+'px'}}>{BLOCKS[b]!.label}<i/></b>
+  return <li data-day={b} data-act={d.act} data-art={art} data-peak={peak?'':undefined}><b class={'gw-when'+(peak?' is-peak':'')+(b?'':' is-first')} style={{left:r.x+17+'px',top:r.y-33+'px'}}>{BLOCKS[b]!.label}<i/></b>
     {tap?<button type="button" class={cls} style={style} aria-pressed={on} aria-label={[day,name,...facts.map(f=>f.label+' '+f.value),T.swap].join(' ')} onClick={tap}>{body}</button>:<div class={cls} style={style} data-fixed="">{body}</div>}</li>;
 }
 
