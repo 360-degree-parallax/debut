@@ -115,3 +115,14 @@ it('전문 분야와 개인 자금',()=>{
  expect(val(b,'wallet')).toBe(50000);chooseLife(s,m.id,'vacation',R)
  expect(val(b,'wallet')).toBe(30000);expect(s.company.balance).toBe(cash)
 })
+
+it('활동 주기 목표',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ expect(chooseLife(s,m.id,'milestone',R)).toBe(false)
+ s.company.debutDay=1
+ s.activity={...s.activity!,ranks:[],cycle:2};s.group.fandom=15
+ expect(chooseLife(s,m.id,'milestone',R)).toBe(true);s.day++
+ expect(chooseLife(s,m.id,'milestone',R)).toBe(false)
+ s.activity.cycle=3;s.company.balance=300000
+ expect(chooseLife(s,m.id,'milestone',R)).toBe(true);expect(s.company.balance).toBe(0)
+})

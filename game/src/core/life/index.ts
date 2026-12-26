@@ -1,3 +1,4 @@
+import {feature as seasons} from './seasons'
 import {feature as career} from './career'
 import {feature as tips} from './tips'
 import {feature as rival} from './rival'
@@ -23,6 +24,7 @@ export const features:Feature[]=[
  rival,
  tips,
  career,
+ seasons,
  // features
 ]
 export function lifeNight(s:State,R:Rules){
