@@ -1,6 +1,6 @@
 {
   "_about": "아침 포토카드(DEC-338). 방법 이름은 「주간 목표·오전·오후 세부 편성 기획서 v4」의 것 그대로. rel = 찾아가면 오르는 것: rapport(신뢰도, 봐 달라는 연습) · chemi(호감도, 같이 해 달라는 연습). 말풍선은 이미 확인받은 원고(member-practice · pair-practice)에서 한 문장만. 규칙은 src/core/morning-card.ts, 값은 rules morningCard.",
-  "ui": { "am": "오전", "pm": "오후", "manager": "매니저", "sync": "호흡", "week": "이번 주에 오르는 것", "four": "넷이", "edit": "{이름} 바꾸기" },
+  "ui": { "am": "오전", "pm": "오후", "manager": "매니저", "sync": "호흡", "week": "이번 주에 오르는 것", "four": "넷이", "edit": "{이름} 바꾸기", "stamina": "{이름} 체력 {n}" },
   "solo": {
     "vocal": [
       { "name": "음정 잡기", "rel": "rapport" }, { "name": "화음 쌓기", "rel": "chemi" }, { "name": "호흡 늘리기", "rel": "rapport" },

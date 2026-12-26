@@ -1,4 +1,5 @@
 import {useState} from 'preact/hooks';
+import {gradeLabel} from './practice-result';
 import type {ComponentChildren} from 'preact';
 import {R} from '../game';
 import type {GameState} from '../core/model';
@@ -39,7 +40,7 @@ export function SoloPractice({s,j,choose,day,half,board,children,openAll,goalCon
     </button>;
   })}</div>
   {result&&rank?<section class="wk-forecast" aria-live="polite">
-   <span>{m.name} · {SKILL_LABEL[result.axis]} <Grade g={rank.grade}/> {result.now} <strong>{span(result.min,result.max)}</strong></span>
+   <span>{m.name} · {SKILL_LABEL[result.axis]} <Grade g={gradeLabel(result.now)}/> {result.now} <strong>{span(result.min,result.max)}</strong></span>
    <div class="grow-bar" data-grade={rank.grade}><i style={{width:(result.now-rank.start)/width*100+'%'}}/><b style={{width:Math.min((rank.end-result.now)/width*100,(result.max-result.now)/width*100)+'%'}}/></div>
    <small>{!rank.next?'최고 등급':result.max>=rank.end?<><Grade g={rank.next}/> 진입 가능</>:<><Grade g={rank.next}/>까지 {rank.end-result.now}점</>}</small>
   </section>:<section class="wk-forecast"><span>약점 보완 · 연습 후 성장 확인</span></section>}
@@ -84,7 +85,7 @@ export function GrowthSheet({s,w,final=false}:{s:GameState;w:StudioState;final?:
     const from=v.start??v.now,to=final?v.now:v.max;
     const grade=rankBand(final?v.now:from,R),original=rankBand(from,R);
     return <div class="grow-line" key={v.axis}>
-     <div><b>{SKILL_LABEL[v.axis]}　<Grade g={original.grade}/>{final&&original.grade!==grade.grade&&<> → <Grade g={grade.grade}/></>}</b>
+     <div><b>{SKILL_LABEL[v.axis]}　<Grade g={gradeLabel(from)}/>{final&&gradeLabel(from)!==gradeLabel(v.now)&&<> → <Grade g={gradeLabel(v.now)}/></>}</b>
       <span>{v.start??'—'} → <strong>{final?v.now:span(v.min,v.max)}</strong></span></div>
      <div class="grow-bar" data-grade={grade.grade}><i style={{width:Math.max(0,Math.min(100,Math.min(from,to)/100))+'%'}}/><b style={{width:Math.max(0,(final?to:v.min)-from)/100+'%'}}/>
       {!final&&<em style={{width:(v.max-v.min)/100+'%'}}/>}

@@ -1,4 +1,5 @@
 // PC2x 한 명: 왼쪽 포스터, 가운데 이번 주에 칠한 날의 사진 줄, 오른쪽 다음 단계.
+import {skillDetail} from '../practice-result';
 import { Grade } from '../pixel';
 import type {GameState} from '../../core/model';
 import {R,F} from '../../game';
@@ -52,10 +53,10 @@ export function Member({s,id,back,pick,openDay,openMore,openWeek,openTeam}:{s:Ga
     </button>)}
     {step&&<div class="tr-next" style={at(766,110,206)}>
       <small>{T.member.next}</small>
-      {step.next?<><p>{step.label} <Grade g={step.grade}/> → <Grade g={step.next}/></p>
+      {step.next?<><p>{step.label} <Grade g={skillDetail(s.members.find(m=>m.id===p.id)!.skills[step.skill]).mark}/> → <Grade g={step.next}/></p>
         <i class="tr-bar"><i style={{width:step.progress*100+'%'}}/></i>
         <span>{fill(T.member.left,{n:num(step.left)})} {best>=step.left?T.member.once:''}</span></>
-        :<><p>{step.label} <Grade g={step.grade}/></p><span>{T.member.top}</span></>}
+        :<><p>{step.label} <Grade g={skillDetail(s.members.find(m=>m.id===p.id)!.skills[step.skill]).mark}/></p><span>{T.member.top}</span></>}
     </div>}
     {main&&<button type="button" class="tr-btn" data-tr-day style={at(766,258,192,48)} onClick={()=>openDay(main.day)}>
       {fill(dayTalk(s,R,main.day)?T.member.talk:T.member.photo,{날:wd(main.day)})}</button>}

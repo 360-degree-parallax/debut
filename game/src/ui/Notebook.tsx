@@ -1,4 +1,5 @@
 import {Sources,SharedScenes} from './BookPages';
+import { gradeLabel } from './practice-result';
 import {noteViews} from '../core/notes';
 import { points } from '../core/points';
 import { CHAT, profileOf } from '../core/chat';
@@ -65,9 +66,10 @@ function RelBars({ s, id }: { s: GameState; id: string }) {
 function SkillBar({ v }: { v: number }) {
   const p = Math.max(0, Math.min(100, v));
   const g = skillGrade(v, R.notebook.skillGrade, R.studio.pointScale);
+  const mark = gradeLabel(points(v, R));
   return (
     <span class={`nb-sk ${g === 'A' || g === 'S' || g === 'SS' || g === 'SSS' ? 'hi' : ''}`} data-grade={g}>
-      <span class="num">{points(v, R)}</span><b class="nb-sk-g g-letter" data-grade={g} aria-label={`등급 ${g}`}>{g}</b>
+      <span class="num">{points(v, R)}</span><b class="nb-sk-g g-letter" data-grade={g} aria-label={`등급 ${mark}`}>{mark}</b>
       <span class="nb-sk-t"><span class="nb-sk-f" style={{ width: `${p}%` }} /></span>
     </span>
   );
