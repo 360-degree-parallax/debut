@@ -21,9 +21,10 @@ export const feature:Feature={title:'자유 시간',night(s,b,R){
  const rate=visitRate(days,s.day)
  const rest=place==='숙소',practice=place==='연습실'
  const effect=rest?'경계 완화':practice?'신뢰 쌓기':'호감 쌓기'
- return {detail:m.name+' · '+place+' · '+effect+' · 최근 7일 방문 '+days.length+'회 · 효과 '+Math.round(rate*100)+'%. 약속과 개인 목표에는 적용되지 않아요.',actions:[
+ return {detail:m.name+' · '+place+' · '+effect+' · 최근 7일 유효 방문 '+days.length+'회 · 효과 '+Math.round(rate*100)+'%. 약속과 개인 목표에는 적용되지 않아요.',actions:[
  {id:'alone',personal:true,label:'혼자 쉬기',run(){note(s,b,'오늘은 업무 연락을 내려놓고 쉬었다.');b.numbers.tired=Math.max(0,val(b,'tired')-2)}},
  {id:'visit',personal:true,label:place+' 들르기',run(){
+ if(!rate){note(s,b,m.name+'와 잠깐 인사만 나눴다.');return}
  b.text[k]=[...days,s.day].join(',')
  note(s,b,place+'에서 '+m.name+'와 '+(place==='연습실'?'안무 영상을 돌려 봤다.':place==='숙소'?'따뜻한 차를 마셨다.':'내일 먹고 싶은 메뉴를 골랐다.'))
  change(s,R,'visit',[{kind:'mgr',member:m.id,axis:rest?'guard':practice?'rapport':'chemi',by:(rest?-1:practice?1:2)*rate}])

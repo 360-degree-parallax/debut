@@ -47,6 +47,12 @@ it('방문 효과는 일주일 단위로 회복되고 다른 멤버와 분리',(
  expect(book(s).text['visitDays'+id]).toBe('29')
  expect(book(s).text['visitDays'+s.members[1]!.id]).toBeUndefined()
 })
+it('효과 없는 방문은 다음 주 회복을 막지 않는다',()=>{
+ const s=start(),id=s.members[0]!.id
+ for(let d=29;d<=36;d++){s.day=d;expect(chooseLife(s,id,'visit',R)).toBe(true)}
+ expect(book(s).text['visitDays'+id]).toBe('30,31,32,36')
+ expect(s.rel.mgr[id]?.sharedDays).toBe(5)
+})
 import {fit,matched} from '../src/core/life/aptitude'
 it('단체 훈련과 현장 적성은 센터 효과와 독립',()=>{
  const s=start(),b=book(s)
