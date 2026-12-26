@@ -1,3 +1,5 @@
+import {draftCuts,takeText} from '../core/free-eight';
+import {publishEight} from '../core/feed';
 import { officialHandle } from './pulse/ids';
 import {OfficialPhoto} from './pulse/Stories';
 import { BuzzBoard } from './pulse/BuzzBoard';
@@ -248,13 +250,19 @@ export function PostSheet({ s, run, close }: { s: GameState; run: Run; close: ()
     if (err) sent.current = false; else close();
   };
   const group = s.group.name || '우리 팀';
+  const [desk,setDesk]=useState(false);
+  const drafts=draftCuts(s).filter(t=>!t.code.startsWith('L'));
+  if(desk&&drafts.length)return <div class="postsheet pu-screen"><header class="ps-head pu-top"><button onClick={()=>setDesk(false)}>‹ 공식 글</button>촬영본 · 보관만 하면 공개되지 않아요</header>
+    <div class="desk8">{drafts.map(t=><article key={t.key}>DAY {t.day+1}<p>{takeText(t)}</p>
+    <button disabled={!left||!!scheduledOfficial(s)} onClick={()=>{run(x=>{publishEight(x,R,t.key,'post')});close()}}>공식 계정에 올리기 · 1회</button>
+    <button onClick={()=>{run(x=>{publishEight(x,R,t.key,'keep')});setDesk(false)}}>보관만 하기</button></article>)}</div></div>;
   if(film)return <div class="postsheet pu-screen"><header class="ps-head pu-top"><button onClick={()=>showFilm(false)}>‹ 공식 글</button>보관한 영상</header><FilmDesk s={s} run={run} close={close}/></div>;
   return (
     <div class="ps-wrap">
       <section class="postsheet pu-screen" role="dialog" aria-modal="true" aria-label={PW.title}>
         <header class="ps-head pu-top">
           <button class="pu-back" aria-label="뒤로" onClick={close}>‹</button>
-          <b>PULSE</b><small class="pu-subtitle">{PW.title}</small>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
+          <b>PULSE</b><small class="pu-subtitle">{PW.title}</small>{!!footage(s).length&&<button class="ep-action" onClick={()=>showFilm(true)}>보관 영상 {footage(s).length}</button>}{!!drafts.length&&<button class="ep-action" onClick={()=>setDesk(true)}>촬영본 {drafts.length}</button>}<span class="ps-left">오늘 {left}회 남음</span>
         </header>
         <div class={sc?"ps-body pl-reserved":"ps-body"}>
           {sc && (
