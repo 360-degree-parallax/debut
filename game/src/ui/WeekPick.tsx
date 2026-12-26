@@ -1,5 +1,6 @@
 // 활동 고르기(DEC-196): 탭 · 큰 그림 카드 · 오른쪽에 고른 활동의 변화와 멤버별 능력 · 점수 · 등급.
 // 숫자는 「평소대로 했을 때」(성공 가정, core/week-preview.ts). 성장 한계 · 성공 확률은 내지 않는다.
+import {gradeLabel} from './practice-result';
 import {useMemo,useState} from 'preact/hooks';
 import {R,F} from '../game';
 import type {GameState} from '../core/model';
@@ -7,7 +8,6 @@ import type {StudioState,Job} from '../core/studio';
 import {BLOCKS,actArt,actOf,assignBlock,blockOptions,blockView,careWho,clearBlock,halfViews,type PickOpts} from '../core/week-blocks';
 import {bundle} from '../core/week-grid';
 import {taskDef} from '../core/tasks';
-import {rankBand} from '../core/week-growth';
 import {Grade,PxFace} from './pixel';
 import {previewBefore,previewWeek} from '../core/week-preview';
 import {CareSide} from './CarePick';
@@ -130,7 +130,7 @@ export function WeekPick({s,w,b,back,assign,clear,start,want,held,preset,whole}:
             {risky(pick?.job??null)&&<p class="wkd-risk">실패하면 여론 하락</p>}</div>
           {help&&<p class="wkd-help" role="status">평소대로(성공) 했을 때 이 칸에서 바뀌는 값이에요. 앞 요일 일정이 반영돼요. 대성공 · 실패면 달라져요.</p>}
           <ul class="wkd-rows">{d&&s.members.map(m=>{const r=memberRow(d,m.id);
-            const from=r&&rankBand(r.from,R).grade,to=r&&rankBand(r.to,R).grade;
+            const from=r&&gradeLabel(r.from),to=r&&gradeLabel(r.to);
             const stamina=Math.round((d.after.members.find(x=>x.id===m.id)?.stamina??0)-(d.before.members.find(x=>x.id===m.id)?.stamina??0));
             return <li key={m.id} class={r&&!r.core&&cat<2?'is-extra':''} style={{'--c':colorOf(m.id)}}>
               <PxFace id={m.id}/>

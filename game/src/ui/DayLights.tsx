@@ -1,5 +1,6 @@
 // DEC-210 요일 고르기의 「혼자 · 둘이 · 넷이」(승인 그림 VB2). 처음 놓이는 짝 · 종목은 추천 계산(core/week-recommend).
 // 숫자는 「평소대로 했을 때」의 변화. 성장 한계 · 성공 확률 · 콤비는 내지 않는다.
+import {gradeLabel} from './practice-result';
 import {useMemo,useState} from 'preact/hooks';
 import {R,F} from '../game';
 import type {GameState} from '../core/model';
@@ -10,7 +11,6 @@ import {bundle} from '../core/week-grid';
 import {dayStart} from '../core/week-recommend';
 import {previewWeek} from '../core/week-preview';
 import {approachOf,taskDef} from '../core/tasks';
-import {rankBand} from '../core/week-growth';
 import {Grade} from './pixel';
 import {points} from '../core/points';
 import {CORE_SKILLS} from '../core/model';
@@ -65,7 +65,7 @@ export function DayLights({s,w,b,mode,assign,apply,first:firstPlan,preset,want,h
   const gainOf=(m:string)=>{
     const row=d&&memberRow(d,m);
     if(!row)return '';
-    const from=rankBand(row.from,R).grade,to=rankBand(row.to,R).grade;
+    const from=gradeLabel(row.from),to=gradeLabel(row.to);
     const [pre,post]=say(UI.grade,{결과:'\u0001'}).split('\u0001');
     return <>{row.label} {signed(row.by)}{from!==to&&<> · {pre}<Grade g={to}/>{post}</>}</>;
   };

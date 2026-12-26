@@ -3,6 +3,8 @@
 // 연락 · 장면 · 사건은 시간을 잠깐 멈췄다가 답하면 버튼 없이 이어 가고(DayHand), 카드는 평일 끝(또는 더 갈 수 없을 때)에만 뜬다.
 // 왼쪽: 이번 주 장면 한 장. 오른쪽: 기간 · 멈춘 이유 · 합계 3칸 · 멤버 변화(펼치면 날짜별 기록) · 버튼 하나.
 // 값은 진행 직전 스냅숏(core/week-auto snap)과 지금 상태의 차이, 그리고 그 기간의 업무 결과 카드(s.results)만 쓴다.
+import {Grade} from './pixel';
+import {gradeLabel} from './practice-result';
 import {useState} from 'preact/hooks';
 import type {GameState, ResultCard} from '../core/model';
 import type {RunLog} from '../core/week-auto';
@@ -71,9 +73,12 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
   const rows=s.members.flatMap(m=>{
     const b=log.before.members[m.id];
     if(!b)return [];
-    const items=(Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[])
-      .map(k=>({label:SKILL_LABEL[k] as string,d:points(m.skills[k],R)-points(b.skills[k]??m.skills[k],R)}))
-      .filter(x=>x.d).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,2);
+    // 반 단계 등급이 바뀐 능력은 빠지지 않게 앞에
+    const all=(Object.keys(SKILL_LABEL) as (keyof typeof SKILL_LABEL)[])
+      .map(k=>{const now=points(m.skills[k],R),was=points(b.skills[k]??m.skills[k],R),from=gradeLabel(was),to=gradeLabel(now);
+        return {label:SKILL_LABEL[k] as string,d:now-was,...(from!==to?{step:[from,to] as const}:{})} as {label:string;d:number;step?:readonly [string,string]}})
+      .filter(x=>x.d).sort((a,b)=>Number(!!b.step)-Number(!!a.step)||Math.abs(b.d)-Math.abs(a.d));
+    const items=all.slice(0,Math.max(2,all.filter(x=>x.step).length));
     const stamina=Math.round(m.state.stamina-b.stamina);
     if(items.length<2&&stamina)items.push({label:'체력',d:stamina});
     return [{m,items}];
@@ -99,7 +104,7 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
         <button class="wk-more" aria-expanded={open} onClick={()=>setOpen(!open)}>
           <span>멤버 변화</span><b>{open?'접기':'자세히'}<i aria-hidden="true">{open?'⌃':'⌄'}</i></b></button>
         <ul>{rows.map(({m,items})=><li key={m.id}><Face id={m.id}/><strong>{m.name}</strong>
-          <span>{items.length?items.map(x=><em key={x.label} class={x.d<0?'wk-down':''}>{x.label} <b>{signed(x.d)}</b></em>):<em>변화 없음</em>}</span></li>)}</ul>
+          <span>{items.length?items.map(x=><em key={x.label} class={x.d<0?'wk-down':''}>{x.label} {x.step&&<><Grade g={x.step[0]}/> → <Grade g={x.step[1]}/> </>}<b>{signed(x.d)}</b></em>):<em>변화 없음</em>}</span></li>)}</ul>
         {open&&<><p class="wk-log-head">날짜별 기록 {cards.length}건</p>
           <ol class="wk-log">{cards.map(c=><li key={c.id}>
             <small>{DAYS[c.day%7]} {c.minute<13*60?'오전':'오후'}</small><span>{c.title}</span>

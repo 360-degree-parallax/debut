@@ -1,5 +1,7 @@
 // 주간 일정 두 화면(DEC-196, 2026-12-22 사용자 확정): 일주일 보기 · 활동 고르기. 개인 연습 설정 · 주말 고르기.
 // 규칙은 core/week-blocks.ts(블록 → 실제 날짜 칸), 예상은 core/week-preview.ts(성공 가정, 저장 안 바꿈). 화면은 고른 것을 보여 주고 저장만 부른다.
+import {readiness} from '../core/readiness';
+import {readyAria, readyShort} from './ReadyRing';
 import {createContext} from 'preact';
 import type {ComponentChildren} from 'preact';
 import {useContext,useState,useEffect} from 'preact/hooks';
@@ -120,7 +122,7 @@ export function WeekBlocks(p:WeekBlocksProps){
   const fillable=views.some(v=>open(v)&&v.empty>0);
   const fill=()=>{const r=recommendWeek(s,w,R,F);setError(r.error);if(r.filled){setPlaced(-2);put(r.next)}};
   const preview=previewWeek(s,w.lead?withLead(s,w,w.lead):w,R,F);
-  const goal=todayGoal(s,R);
+  const goal=todayGoal(s,R),ready=readiness(s,R);
   const clock=evalClock(s,R,goal);
   const showSkill=goal.target!=null&&!goal.done;
   const skillNow=points(evalAverage(s,R),R),skillAfter=points(preview.after.average,R),skillTarget=goal.target!=null?points(goal.target,R):0;
@@ -171,6 +173,7 @@ export function WeekBlocks(p:WeekBlocksProps){
       </>}
       <div class="wkv-goals" role="group" aria-label="이번 주 목표">
         {showSkill&&goalBar('is-skill','실력',num(skillNow),num(skillTarget),pctN(skillNow,skillTarget),pctN(skillAfter,skillTarget),(clock.skillDebut?'데뷔 평가 ':'월말 평가 ')+clock.skillLeft+'일 남음, 실력 '+num(skillNow)+' 기준 '+num(skillTarget)+', 이번 주 뒤 '+num(skillAfter))}
+        {ready&&<span class="wkv-ready" data-ready={ready.percent} aria-label={readyAria(ready.percent)}>{readyShort(ready.percent)}</span>}
         {popTarget!=null&&goalBar('is-pop','인기',popNow.toFixed(1),String(popTarget),pctN(popNow,popTarget||1),pctN(popAfter,popTarget||1),'데뷔 평가 '+clock.popLeft+'일 남음, 인기 '+popNow.toFixed(1)+' 기준 '+popTarget+', 이번 주 뒤 '+popAfter.toFixed(1))}
         {!showSkill&&popTarget==null&&goalBar('is-skill','실력',num(skillNow),'',0,0,'실력 '+num(skillNow)+', 이번 주 뒤 '+num(skillAfter))}
       </div>

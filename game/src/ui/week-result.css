@@ -54,3 +54,9 @@
 /* 평일 진행 중 밤에 잠깐 멈춤(답하면 스스로 이어 감) */
 .wrap.app .wk-pause-line{margin:8px 0;font-family:var(--font-ko);font-size:14px;font-weight:500;line-height:1.5}
 .wrap.app .wk-pause-line b{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.8}
+
+/* 밝은 카드 위의 등급 글자: 같은 등급 색의 진한 쪽 */
+.wrap.app .ws.wk-result .wk-members .g-letter.g-letter[data-grade]{color:var(--g-d)!important;font-weight:600}
+/* 얼굴 옆에 이름이 한 줄로(칸이 밀려 이름이 두 줄로 꺾이던 것) */
+.wrap.app .ws.wk-result .wk-members li>.wk-face{grid-area:1/1}
+.wrap.app .ws.wk-result .wk-members li>strong{grid-area:1/2;white-space:nowrap}

@@ -13,15 +13,15 @@ export function stageOf(boxW:number,boxH:number):Stage{
   const k=Math.max(1,Math.min(boxW/844,boxH/349)),w=boxW/k,h=boxH/k;
   const t=clamp((w-720)/124,0,1),wide=Math.max(0,w-844),tall=Math.max(0,h-349);
   // ① 카드 고르기
-  const pw=mix(452,540,t)+wide*.62,tw=mix(222,248,t)+wide*.3,text=h-168;
+  const pw=mix(452,540,t)+wide*.62,tw=mix(222,248,t)+wide*.3,text=h-196;
   const tiles=(n:number):Rect[]=>{
-    const gap=n>2?9:14,top=n>2?58:70,room=h-top-(n>2?60:70),th=Math.min(n>2?150:172,(room-gap*(n-1))/n),y=top+(room-th*n-gap*(n-1))/2;
+    const gap=n>2?9:14,top=n>2?54:70,room=h-top-(n>2?56:70),th=Math.min(n>2?150:172,(room-gap*(n-1))/n),y=top+(room-th*n-gap*(n-1))/2;
     return Array.from({length:n},(_,i)=>({x:w-SIDE-tw,y:y+i*(th+gap),w:tw,h:th}));
   };
   // ② 주간 일정
   const x=mix(194,246,t)+wide*.14,gap=mix(8,11,t),cw=(w-SIDE-x-gap*4)/5,grow=Math.min(tall,Math.max(0,cw*1.95-171)),ch=171+grow+Math.min(0,h-349),y=80+(tall-grow)*.4;
   return {k,w,h,narrow:t<.6,
-    pick:{poster:{w:pw,fade:mix(112,130,t),veil:[84,h-223,h-140,h-56]},text,tiles},
+    pick:{poster:{w:pw,fade:mix(112,130,t),veil:[84,h-250,h-170,h-70]},text,tiles},
     week:{poster:{w:x-34,fade:mix(78,96,t),veil:[70,h-189,h-77,h]},x,day:i=>({x:x+i*(cw+gap),y,w:cw,h:ch}),label:ch-93,bar:Math.min(mix(348,396,t)+wide*.3,460)}};
 }
 const EASE=[1,.96,.85,.68,.5,.32,.15,.04,0];
