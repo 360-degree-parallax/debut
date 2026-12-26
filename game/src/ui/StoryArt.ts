@@ -41,6 +41,13 @@ export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm
 // Match the rendered line, since choices can remove earlier lines from a scene.
 const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
+  // 첫 대면 얼굴: 문을 연 태건 · 이름을 말하는 승재와 도하(DEC-389)
+  ...['안녕하세요.','와.','쑥스러운 듯 뒷머리를 긁적인 남자가 내 쪽으로 한 손을 내밀었다.','진태건입니다. 잘 부탁드립니다.']
+    .map(line=>['d1.call|'+line,'w1-00-taegon'] as [string,string]),
+  ...['아, 네. 죄송합니다. 표승재입니다.','취소.']
+    .map(line=>['d1.meet|'+line,'w1-00-seungjae'] as [string,string]),
+  ...['저는 남도하입니다. 잘 부탁드립니다.','아, 네. 도하 씨.']
+    .map(line=>['d1.meet|'+line,'w1-00-doha'] as [string,string]),
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
   // 3주 여준서의 커버 영상 · 8주 사무실에 온 태건(DEC-366)
   ...['잘생겼다.','……와.','진짜 잘생겼네.','초인종이 울리고 여준서가 문을 열었다. 다행히도 노래를 부르고 있었다.','노래.']
