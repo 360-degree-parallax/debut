@@ -55,6 +55,7 @@ export async function toSunHome(page, game) {
   const save = await page.evaluate(() => {
     const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
     g.day = 1; if (g.hand) g.hand.day = 1;
+    for (const id of ['w1.first', 'd1.first-practice', 'd1.night', 'd1.leave', 'd2.morning', 'd2.office']) g.opening.t4.flags['s:' + id] = '1'; // DEC-391: 월요일과 화요일 아침 이야기는 읽은 것으로
     return JSON.stringify(json);
   });
   await page.addInitScript((x) => { if (sessionStorage.getItem('dec237') !== 'used') { sessionStorage.setItem('dec237', 'used'); localStorage.setItem('debut-save', x); } }, save);
