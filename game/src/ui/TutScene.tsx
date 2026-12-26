@@ -96,8 +96,12 @@ export function TutScene({ s, v, run, go, extra: given_, hideEnd: hide, endLabel
   const label = v.end?.label ?? endLabel ?? '다음';
   // 이름 붙은 끝 버튼이 없고 그냥 이어지는 장면: 「다음」 버튼 대신 화면 아무 데나 누르면 끝남(UX U10, ▼ 표시)
   const tapEnd = !!replay || (!waiting && !hideEnd && !extra && !v.result && !v.end?.label && !endLabel && lines.length > 0);
+  const readKey='debut.read.v1.'+v.id
+  let seenBefore=false
+  try{seenBefore=localStorage.getItem(readKey)==='1'}catch{}
   const finish = () => {
     if (replay) { replay(); return; }
+    if(!waiting&&!extra&&!v.result&&!keep)try{localStorage.setItem(readKey,'1')}catch{}
     const t = v.end?.go ? fwResolve(s, R, v.end.go as FwGo) : null;
     run((x) => {
       if (!keep) act.tut.done(x, v.id);
@@ -133,7 +137,7 @@ export function TutScene({ s, v, run, go, extra: given_, hideEnd: hide, endLabel
       cast={BG_FIRST.has(v.id) ? [] : tutCast(v, s)}
       lines={lines}
       controls={v.id.startsWith('d1.') || controls}
-      onSkip={skip}
+      onSkip={skip??(seenBefore&&!waiting&&!extra&&!v.result&&!keep&&!replay&&tapEnd?finish:undefined)}
       book={!replay}
       onClose={stopReplay ?? replay}
       onFinish={tapEnd ? finish : undefined}

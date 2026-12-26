@@ -1,3 +1,4 @@
+import {fit} from './life/aptitude'
 import {gameYearDays} from './calendar';
 // 효과 사전(업무 · 사건 데이터의 effects)을 사건(GameEvent)으로 바꾼다.
 // 키: m.<값>(대상 멤버) · all.<값>(전원) · others.<값>(대상이 아닌 멤버) · opair.<축>(대상 ↔ 다른 멤버 각각) · pair.<콤비|배틀|크랙> · team.<콤비|배틀|크랙>(대상끼리 모든 쌍) · group.<인기|팬덤|여론> · co.<balance|trust> · me.<conscience>
@@ -66,10 +67,10 @@ export function buildEvent(
     } else if (key === 'loyal') deltas.push({ kind: 'loyal', member: id, by: v });
     else if (key.startsWith('grow@')) {
       const skill = key.slice(5) as SkillId; // 정해진 축으로 성장: m.grow@stage
-      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field) });
+      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field)*fit(st,id,base.kind,ctx.field) });
     } else if (key === 'grow') {
       const skill = ctx.grow === 'weakest' || !ctx.grow ? weakest(st, id) : ctx.grow;
-      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field) });
+      deltas.push({ kind: 'skill', member: id, skill, by: growthAmount(st, id, skill, v, R, ctx.field)*fit(st,id,base.kind,ctx.field) });
     }
   };
 
