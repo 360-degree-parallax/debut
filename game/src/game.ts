@@ -350,7 +350,11 @@ export const act = logged({
   t4: {
     next: (st: GameState) => introNext(st),
     done: (st: GameState, skip: boolean) => introDone(st, skip),
-    nameGroup: (st: GameState, name: string) => nameGroupFixed(st, name, R), // DAY 1 그룹 이름(DEC-117)
+    nameGroup: (st: GameState, name: string) => { // DAY 1 그룹 이름(DEC-117). 이름이 생기면 첫 공개 소식이 뜬다(DEC-393: 월요일 오후)
+      const e = nameGroupFixed(st, name, R);
+      if (!e) openingSocial(st, R);
+      return e;
+    },
     nameFandom: (st: GameState, name: string) => { // 팬덤 이름(DEC-117 · 218): 정하면 PULSE에 팬 반응
       const had = !!st.naming?.fandomName;
       const e = nameFandom(st, name, R);

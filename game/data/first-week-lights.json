@@ -3,7 +3,12 @@
   "status": "확정",
   "source": "DEC-214",
   "days": [
-    {"id":"mon","day":0,"member":"T02","weekday":"월요일","task":"연습 고르기","done":"plan","button":"연습 고르기","go":"schedule","line":"시작할게요. 후렴부터 한 번 맞춰 볼까요?","coach":{"target":".wkd-go[data-state=\"pick\"]","guide":"trainer","text":"[[월요일 연습]]부터 골라 봐요.","_todo":"codex"}},
+    {"id":"mon","day":0,"member":"T02","weekday":"월요일","task":"연습 고르기","done":"plan","button":"연습 고르기","go":"schedule","line":"시작할게요. 후렴부터 한 번 맞춰 볼까요?","coach":{"steps":[
+      {"id":"goal","target":".gw-tile","text":"이번 주 [[목표]]부터 골라 볼까요? 다른 목표를 누르면 바뀌고, 월~금 일정은 목표에 맞춰 채워져요."},
+      {"id":"day","target":"[data-day=\"1\"] .gw-day","requires":[".gw:not(:has([data-day-act]))"],"text":"한 주가 다 채워졌어요. 바꾸고 싶은 [[요일]]을 눌러 봐요."},
+      {"id":"swap","target":".gw-bar [role=group]","requires":["[data-day-act]"],"text":"그날 할 일을 [[여기]]서 바꿔요. 체력이 낮으면 쉬는 날로 바꿔도 돼요."},
+      {"id":"go","target":"[data-start]","requires":[".gw:not(:has([data-day-act]))"],"text":"다 됐으면 [[이번 주 일정 확정]]을 눌러요. 월요일 아침이 시작돼요."}
+    ]}},
     {"id":"tue","day":1,"member":"T01","weekday":"화요일","task":"LINK 답장","done":"link","button":"오늘 일정 시작","go":"start","coach":{"target":"[data-lk-room=\"T01\"]:not(.lkx-incident) .lkx-answer-row","over":".lkx-name","requires":["[data-lk-room=\"T01\"]:not(.lkx-incident) .lkx-answer-row button"],"guide":"senior","text":"[[답]]을 하나 골라서 보내 봐요.","_todo":"codex","path":[{"target":".df-toast[data-room=\"T01\"]","text":"[[승재 연락]]이 왔어요. 열어 봐요."},{"target":".df-faces button[data-room=\"T01\"]","text":"[[승재 연락]]이 왔어요. 열어 봐요."},
      { "target": "[data-sun-contacts]", "text": "[[승재 연락]]이 왔어요. 열어 봐요." },
      { "target": "[data-chip-more]", "text": "[[승재 연락]]이 왔어요. 열어 봐요." }]},"line":"매니저님, 이따 밤에 연락드려도 돼요?","_todo":"codex"},

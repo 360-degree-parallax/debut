@@ -33,7 +33,17 @@
     "fee": {"line": "사업", "done": "출연료 협상 한 건 마치기", "art": "M06", "bg": "ceo-office", "who": ["T01"], "route": [["*"], ["rec"], ["rec"], ["rec"], ["rec"]]},
     "ad": {"line": "사업", "done": "제품 광고 한 건 마치기", "art": "C10", "bg": "ceo-office", "who": ["T03"], "route": [["adshoot"], ["rec"], ["rec"], ["rec"], ["rec"]]}
   },
-  "scene": {"practice": ["practice-room", 1], "lesson": ["recording-booth", "job"], "specialty": ["practice-room", 1], "mock": ["practice-room", 1], "joint": ["practice-small", 4], "choreo": ["practice-room", 4], "live": ["practice-room", 4], "rehearsal": ["recording-booth", 4], "duo": ["recording-booth", "job"], "duovideo": ["practice-small", "job"], "letter": ["ilshin-office", 1], "camera": ["practice-small", 1], "fanlive": ["ilshin-office", 1], "studio": ["recording-booth", "job"], "photo": ["backstage", "job"], "escort": ["backstage", "job"], "adshoot": ["backstage", "job"], "open": ["practice-room", 4], "dorm": ["dorm-rooftop", 1], "free": ["ilshin-stairs", 1], "dinner": ["H03", 0], "trip": ["H10", 0], "_": ["ilshin-stairs", "job"]},
+  "first": {
+    "_about": "첫 주(DEC-393). 2주차와 같은 네 목표에 월~금 추천만 첫 주용. 월요일은 넷이 처음 맞추고, 둘이 연습(준희 불)과 개인 연습(집중할 멤버)이 하루씩 있다. 체력이 바닥나지 않게 쉬는 날을 둔다. 외부 일정은 들어온 일이 있을 때만 나온다. 값은 가안",
+    "cards": ["group-video", "field", "rest", "song"],
+      "route": {
+        "group-video": [["live"], ["letter"], ["duo"], ["practice"], ["live!"]],
+        "field": [["live"], ["photo", "adshoot", "escort"], ["duo"], ["free"], ["practice"]],
+        "rest": [["live"], ["letter"], ["duo"], ["trip!"], ["practice"]],
+        "song": [["live"], ["practice:vocal!"], ["dorm"], ["duo"], ["joint!"]]
+      }
+    },
+    "scene": {"practice": ["practice-room", 1], "lesson": ["recording-booth", "job"], "specialty": ["practice-room", 1], "mock": ["practice-room", 1], "joint": ["practice-small", 4], "choreo": ["practice-room", 4], "live": ["practice-room", 4], "rehearsal": ["recording-booth", 4], "duo": ["recording-booth", "job"], "duovideo": ["practice-small", "job"], "letter": ["ilshin-office", 1], "camera": ["practice-small", 1], "fanlive": ["ilshin-office", 1], "studio": ["recording-booth", "job"], "photo": ["backstage", "job"], "escort": ["backstage", "job"], "adshoot": ["backstage", "job"], "open": ["practice-room", 4], "dorm": ["dorm-rooftop", 1], "free": ["ilshin-stairs", 1], "dinner": ["H03", 0], "trip": ["H10", 0], "_": ["ilshin-stairs", "job"]},
   "follow": {"joint": "practice", "vocal": "practice", "dance": "practice", "rap": "practice", "practice": "camera", "camera": "fan-talk"},
   "reason": {
     "eval": "{평가}까지 {n}일이에요. 지금은 {종목:이/가} 가장 낮아요.",

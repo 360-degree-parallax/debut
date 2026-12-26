@@ -111,7 +111,8 @@ export const planDays=(s:GameState,w:StudioState,R:Rules):GoalPlan['days']=>BLOC
 });
 /** 이 목표로 시작했을 때의 월~금. 고정된 칸은 그대로 두고, 체력이 낮은 날은 쉰다. 저장을 바꾸지 않는다. */
 export function goalPlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'|'ask'>):GoalPlan{
-  const g=goalOf(c.id),plan=routePlan(s,w,R,F,c,g?.route);
+  const first=w.week===0?(DATA.first.route as Record<string,string[][]>)[c.id]:undefined;
+  const g=goalOf(c.id),plan=routePlan(s,w,R,F,c,first??g?.route);
   return plan.ok||!g?.alt?plan:routePlan(s,w,R,F,c,g.alt);
 }
 function routePlan(s:GameState,w:StudioState,R:Rules,F:Rec,c:Pick<ThemeCard,'id'|'ask'>,g?:string[][]):GoalPlan{
@@ -205,18 +206,20 @@ function reasons(s:GameState,w:StudioState,R:Rules,feasible:ReadonlySet<string>)
 export const CARD_MAX=3;
 /**
  * 월요일에 한 번 고르고 저장한다(다시 열어도 같은 카드). 2주차는 이야기가 붙은 네 목표 그대로: 세 장과 「다른 이야기 1개」.
- * 첫 주는 기존 도입을 지킨다. 추천 일정이 실제로 달성에 닿지 않는 목표는 내지 않는다.
+ * 첫 주도 같은 네 목표, 요일 추천만 첫 주용(DEC-393). 추천 일정이 실제로 달성에 닿지 않는 목표는 내지 않는다.
  */
 export function prepareThemes(s:GameState,R:Rules,F:Rec):void{
   const m=s.studio?.mission;
-  if(!s.studio||!m||m.cards||m.selected||s.studio.week<1||s.studio.week!==weekOf(s.day)||s.studio.plan||s.day%7!==0)return;
+  if(!s.studio||!m||m.cards||m.selected||s.studio.week<1&&!s.firstWeek08?.free||s.studio.week!==weekOf(s.day)||s.studio.plan||s.day%7!==0)return;
   const w=draft(s,R),{feasible}=missionPool(s,w,R),fine=(c:ThemeCard)=>feasible.has(c.id)&&goalPlan(s,w,R,F,c).ok;
   const cards:ThemeCard[]=[],lines=new Set<string>();
   const add=(c:ThemeCard,fresh=false)=>{
     if(cards.some(x=>x.id===c.id)||fresh&&lines.has(goalOf(c.id)?.line??'')||!goalOf(c.id)||!fine(c))return;
     cards.push(c);lines.add(goalOf(c.id)!.line);
   };
-  if(w.week===1){
+  if(w.week===0){
+    for(const id of DATA.first.cards)if(goalPlan(s,w,R,F,{id}).ok)cards.push({id,why:'plain'});
+  }else if(w.week===1){
     // 「단체 휴가」만 돈이 들어, 낼 수 없으면 내지 않는다
     for(const id of m.slate.ids)if(!m.blocked.includes(id)&&(id!=='rest'||fine({id,why:'plain'})))cards.push({id,why:'plain'});
   }else{

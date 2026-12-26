@@ -466,7 +466,7 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
   }
   const b=shortIntro(st);
   if(b&&st.day===4&&slot==='morning')return st.firstWeek08?.decision?null:tutGet(st,R,'d5.office');
-  if(b&&slot==='night'&&st.day===0&&!st.naming?.group&&!tutSeen(st,'d1.night'))return tutGet(st,R,'d1.night');
+  if(b&&slot==='night'&&st.day===0&&!week1Day(st)&&!st.naming?.group&&!tutSeen(st,'d1.night'))return tutGet(st,R,'d1.night');
   if(b&&st.day===2&&st.firstWeek08?.day3){
     if(slot==='morning'){
       if(st.firstWeek08.day3==='request'){
@@ -552,18 +552,23 @@ export function takeDohaStory(st:GameState,R:Rules){
 export function tutDone(st: GameState, R: Rules, id: string): boolean {
   const sc = tutScene(id);
   if (!sc || !fixedOfT(st) || tutSeen(st, id)) return false;
+  if ((id === 'd1.name' || id === 'd1.named') && week1Day(st) && !st.naming?.group) return false; // 이름을 지어야 넘어감(DEC-393)
   if (guestScenes.includes(sc) && sc.choice && !tutFlags(st)[`c:${id}.${sc.choice.id}`]) return false;
   if(shortIntro(st)){
     if(id==='d1.greet'&&(st.day!==2||!tutFlags(st)['c:d1.greet.greet']))return false;
     if(id==='d1.named'&&!st.naming?.group)return false;
     // DEC-212 순서: 첫 만남 → 팀 이름 → 첫 연습 → 연습 영상 → 첫 일정. 영상까지 먼저 본 판은 이름을 지으면 소개 끝.
-    if(st.day===0){
+    // DEC-393: 첫 만남이 끝나면 바로 첫 주 일정으로. 팀 이름은 월요일 오전 연습을 마친 오후에 짓는다
+    if(st.day===0&&id==='d1.meet'&&!st.naming?.group&&!tutSeen(st,'d1.first-practice')){
+      fixedOfT(st)!.intro='done';
+      setFlag(st,WEEK1_FLAG,'1');
+    }else if(st.day===0&&!week1Day(st)){
       const f=fixedOfT(st)!;
       if((id==='d1.meet'||id==='d1.night')&&!st.naming?.group)f.intro='name';
       else if(id==='d1.night'&&f.intro==='greet')f.intro='done';
     }
     // DEC-391: 이름을 지으면 바로 첫 주 일정으로. 첫 연습 이야기는 월요일 연습 앞뒤에 나온다. 이미 읽기 시작한 저장은 옛 순서대로
-    if(id==='d1.named'){
+    if(id==='d1.named'&&!week1Day(st)){
       const started=tutSeen(st,'d1.first-practice');
       fixedOfT(st)!.intro=started&&!tutSeen(st,'d1.night')?'greet':'done';
       if(!started&&!tutSeen(st,'d1.night'))setFlag(st,WEEK1_FLAG,'1');

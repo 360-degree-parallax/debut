@@ -1,5 +1,5 @@
 // 한 화면 규칙(DEC-082) 검사: 여러 화면 크기에서 페이지 전체가 가로 · 세로로 넘치지 않는지.
-import {throughIntro} from './intro-check.mjs';
+import {throughIntro,toSunHome} from './intro-check.mjs';
 // 쓰는 법: npm run build && npx vite preview --port 4173 &  →  node tools/layout-check.mjs [주소]
 // TEAM [멤버][관계][지나온 길][나와 회사](DEC-201, 옛 수첩 포함) · 설정: 화면마다 한 번씩 + 터치 칸 44px 검사.
 // 화면: 프롤로그 · 회사 이름 짓기 · 새 저장 첫 이틀(첫 출근 · 단체 인사 · 첫 일정 · 첫 결과 · DAY 2 방식 · DAY 2 LINK, DEC-114) · 개발자 도구 「옛 셀렉 흐름」 뒤 옛 흐름 전체 · 첫 7일 대화(DAY 1 · 1 확정 뒤 · 2 · 4 · 7: 말풍선 + 끝 버튼 44px 이상 · 화면 안, DEC-100) · 데뷔조 셀렉(목록 선발 · 5명 칸 · 면접 말풍선) · 첫날 팀 소개 카드 · 팀 카드에서 프로필 · 7일째 대표 보고 · 보충 후보 카드 · (빠른 시작) 탭 다섯 · 나 저장 칸 · 나 플레이 기록 칸 · STORE(코스튬 상점) ·
@@ -547,36 +547,42 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await page.locator('.start-form button.start-go').click();
 
   await throughIntro(page);
-  // DEC-237: 첫 주 월요일 HOME도 2주차처럼 바로 주간 일정(.wb-overview)
-  await page.locator('.sun-home, .wb-overview').first().waitFor();
-  await rec('첫날 본편 HOME');
-  if (await page.locator('.sun-home').count()) await inView('본편 홈', '[data-sun-go]');
+  // DEC-393: 첫 주 월요일도 2주차와 같은 목표 카드 → 월~금. 안내는 그 차례대로 하나씩 짚고, 누르면 닫힌다
+  const guide = async (id) => { await page.locator(`.coach[data-guide="${id}"] .coach-bubble`).waitFor(); await rec('첫 주 안내 ' + id);
+    if (!(await page.locator('.coach-bubble').evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && e.scrollHeight <= e.clientHeight + 1; }))) errs.push('첫 주 안내 ' + id + ': 말풍선이 잘림'); };
+  await page.locator('.gw[data-page=cards]').waitFor();
+  await guide('goal');
   if(await page.locator('.mtabs button:disabled, .tutorial-lock:visible, .coach-skip:visible, .fw.tut:visible').count()) errs.push('첫날 튜토리얼 또는 잠긴 탭');
-  await openWeekly();
-  // 주간 A+B(DEC-173 · DEC-210): 본편 · 자유 첫 주는 요일 카드 다섯 장 화면부터. 열 칸은 요일마다 오전 · 오후를 따로 고를 수 있는지로 검사(DEC-340).
-  await page.locator('.wb-overview').waitFor();
-  await rec('첫 주 블록 편성');
-  if(await page.locator('.wb-overview .wb-card[data-block]').count()!==5 || !(await page.locator('.wb-overview .wb-card[data-block]:enabled').count())) errs.push('첫 주 평일 요일 카드 다섯 장 편성 불가');
-  const weekdays = await page.locator('.wb-overview .wb-card[data-block]').evaluateAll(cards =>
-    cards.map(card => [card.getAttribute('data-day'),card.querySelector('.wkd-day')?.textContent?.trim()]));
-  if(weekdays.some(([day,label],i)=>day!==String(i)||label!=='월화수목금'[i]) ||
-     await page.locator('.wb-overview .wb-wcard').count()!==0) errs.push('첫 주 주간표는 월요일부터 금요일까지만 순서대로 보여야 함');
-  if(!(await page.locator('.wb-overview .wb-cta').evaluate(el=>innerWidth<=innerHeight||el.getBoundingClientRect().bottom<=innerHeight+1))) errs.push('블록 화면 확정 버튼이 화면 밖');
-  let halves = 0;
+  const goals = await page.locator('.gw-tile').count() + 1;
+  if (goals < 3 || goals > 4) errs.push('첫 주 목표 카드 수 ' + goals);
+  await page.locator('.gw-text').click(); // 안내 닫기
+  await rec('첫날 본편 HOME');
+  await inView('첫 주 목표', '[data-pick-go]');
+  await page.locator('[data-pick-go]').click();
+  await guide('day');
+  const weekdays = await page.locator('.gw-days > li').evaluateAll(cards => cards.map(card => [card.dataset.day, card.querySelector('.gw-when')?.textContent?.trim(), !!card.querySelector('button.gw-day')]));
+  if (weekdays.length !== 5 || weekdays.some(([day, label, open], i) => day !== String(i) || label !== '월화수목금'[i] || !open)) errs.push('첫 주 주간표는 월요일부터 금요일까지 순서대로, 모두 바꿀 수 있어야 함');
+  if (await page.locator('[data-lead]').count() !== 4) errs.push('첫 주 집중해서 키울 멤버 네 명이 안 보임');
+  let swaps = 0;
   for (let day = 0; day < 5; day++) {
-    await page.locator(`.wb-overview .wb-card[data-day="${day}"]`).click();
-    await page.locator('.wb-pick .wkd-span').waitFor();
-    if (!day) await rec('첫 주 자유 편성');
-    for (const half of ['오전', '오후']) {
-      const b = page.locator('.wb-pick .wkd-span button').filter({ hasText: new RegExp('^' + half) });
-      if (!(await b.isEnabled())) continue;
-      await b.click();
-      if ((await b.getAttribute('aria-pressed')) === 'true' && (await page.locator('.wb-pick .wkd-put .wb-cta').innerText()).includes(half)) halves++;
+    await page.locator(`[data-day="${day}"] button.gw-day`).click();
+    await page.locator('[data-day-act]').first().waitFor();
+    if (!day) await guide('swap');
+    if (await page.locator('[data-day-act]').count() >= 2 && await page.locator('[data-day-act][aria-pressed=true]').count() === 1) swaps++;
+    if (!day) { // 전체 활동까지 열리고 돌아옴
+      await page.locator('[data-day-all]').click();
+      await page.locator('.wb-pick').waitFor();
+      await rec('첫 주 전체 활동');
+      await page.locator('.wb-pick .wb-back').click();
+      await page.locator('[data-day-act]').first().waitFor();
     }
-    await page.locator('.wb-pick .wb-back').click();
-    await page.locator('.wb-overview').waitFor();
+    await page.locator(`[data-day="${day}"] button.gw-day`).click();
+    if (!day) await guide('go'); // 바꾸기를 닫으면 마지막 안내
   }
-  if(halves!==10) errs.push('첫 주 평일 10칸 편성 불가 ' + halves);
+  if (swaps !== 5) errs.push('첫 주 요일 다섯 날 바꾸기 불가 ' + swaps);
+  await rec('첫 주 월~금 일정');
+  await inView('첫 주 일정 확정', '[data-start]');
+  await toSunHome(page, page, 0); // 아래는 이름을 지은 판에서 이어 본다
   // ── DEC-128 훈련만 하는 판 막기(새 저장): 홈 목표 줄(인기 기준) · 인기 부족 평가 · 대표 경고 톡 · 돈 되는 일 카드 · 지루함 톡 ──
   {
     const skipCoach = async () => { await tutClear('압박 전 대본'); for (let i = 0; i < 4; i++) { await page.waitForTimeout(150); if (!(await page.locator('.coach-skip').count())) return; await page.locator('.coach-skip').first().click(); } }; // 튜토리얼 강조는 끔(아래 화면을 가리지 않게)
@@ -1963,13 +1969,14 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345');
     await page.locator('.start-form button.start-go').click();
     await throughIntro(page);
-    await page.locator('.sun-home, .wb-overview').first().waitFor();
+    await page.locator('.gw').waitFor();
     await page.goto(URL_ + '?dev&edition=free&layoutProbe&seed=12345'); // 나가는 쪽 저장이 끝난 뒤의 값을 고침
-    await page.locator('.sun-home, .wb-overview').first().waitFor();
+    await page.locator('.gw').waitFor();
     const first = await page.evaluate(() => {
       const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
       g.day = 1; if (g.hand) g.hand.day = 1; // DEC-237: 월요일 편성 전은 주간 일정이라 화요일 HOME에서 봄
-      for (const id of ['w1.first', 'd1.first-practice', 'd1.night', 'd1.leave', 'd2.morning', 'd2.office']) g.opening.t4.flags['s:' + id] = '1'; // DEC-391: 월요일과 화요일 아침 이야기는 읽은 것으로
+      g.group.name = '여름소년'; g.naming = { ...g.naming, group: true }; // DEC-393: 팀 이름은 월요일 오후에 지은 것으로
+      for (const id of ['w1.first', 'd1.first-practice', 'd1.name', 'd1.named', 'd1.night', 'd1.leave', 'd2.morning', 'd2.office']) g.opening.t4.flags['s:' + id] = '1'; // DEC-391: 월요일과 화요일 아침 이야기는 읽은 것으로
       g.hand.cards = [{ uid: 'h-lc-grow', kind: 'grow', task: 'train_solo', approach: 'vocal', members: [g.members[0].id], need: null, reason: '', day: g.day, expires: g.day + 4 }];
       return JSON.stringify(json);
     });

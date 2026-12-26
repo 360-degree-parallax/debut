@@ -31,6 +31,7 @@ import {currentField} from '../core/personal-settlement';
 import {ProjectField} from './ProjectField';
 import {WeekendRoom} from './WeekendRoom';
 import {firstWeekend} from '../core/first-week08';
+import {week1Day} from '../core/week1-day';
 import {ReturnBar} from './ReturnBar';
 import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
@@ -483,7 +484,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       <DevPanel s={s} run={run} speed={speed} setSpeed={setSpeed} reset={() => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} oldFlow={() => { const g = newStoryGame(Date.now() % 1e9, 'select'); playLogNewGame(g); resetTo(g); }} quick={() => { const g = newTestGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); }} quickFour={() => { const g = newTestGame(Date.now() % 1e9, ['T01', 'T02', 'T03', 'T20']); playLogNewGame(g); resetTo(g); }} />
     </details>
   );
-  if (s.opening?.stage === 'prologue' || (s.firstWeek08?.free && !s.naming?.group)) {
+  if (s.opening?.stage === 'prologue' || (s.firstWeek08?.free && !s.naming?.group && !(week1Day(s) && s.day === 0))) {
     return (
       <div class="wrap app solo-wrap">
         <main class="solo">{s.opening?.t4 ? <Prologue4 s={s} run={run} /> : <Prologue run={run} />}</main>

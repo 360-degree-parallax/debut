@@ -39,3 +39,5 @@ dialog.fw1 button.fw1-go{border-radius:0;box-shadow:none;background:var(--px-btn
 /* LINK 대화방 큰 얼굴: 사진은 왼쪽 절반을 채우고, 낮은 화면에서는 머리 위쪽을 조금 잘라 이마부터 턱까지 이름 위에 보이게 */
 .wrap.app .lkx-side>.lkx-face[data-lk-photo]{object-position:50% 40%!important}
 .wrap.app .lkx-side>.lkx-face[data-lk-photo=T03]{object-position:50% 48%!important}
+/* DEC-393 월요일에 차례대로 짚는 안내: 일정이 읽히도록 살짝만 어둡게 */
+.coach[data-guide] .coach-hole{box-shadow:0 0 0 200vmax rgba(18,12,36,.42)}

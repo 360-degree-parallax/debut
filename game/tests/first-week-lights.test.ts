@@ -133,7 +133,7 @@ it('사진을 놓친 판(옛 저장 · 주말에 켬)은 그 뒤 처음 열 때 
 
 it('밝히기: 월 · 화 · 목만, 해내면 없고, 한 번 닫으면 그날은 다시 안 뜸. 하루 화면에서 가는 길도 밝힘', () => {
   const s = monday();
-  expect(lightsCoach(s)).toMatchObject({ day: 0, target: '.wkd-go[data-state="pick"]' });
+  expect(lightsCoach(s)).toMatchObject({ day: 0, id: 'goal', target: '.gw-tile' }); // 월요일은 차례대로(week1-goals.test.ts)
   dismissLightsCoach(s);
   expect(lightsCoach(s)).toBeNull();
   to(s, 1, 'night');

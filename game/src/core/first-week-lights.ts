@@ -26,6 +26,8 @@ export interface LightsState {
   claimed?: boolean;
   /** 눌러야 할 곳 밝히기를 닫은 날 */
   coached?: number[];
+  /** 월요일에 이미 본 짚어 주는 말(차례 이름, DEC-393) */
+  guided?: string[];
   /** 첫 월요일 수요일 칸에 둘이 연습을 추천으로 넣어 봄(DEC-237) */
   duoSeeded?: boolean;
   /** 옛 저장(수요일 아침에 넣던 길): 넣었으면 켜짐 */
@@ -121,20 +123,26 @@ export function claimLights(s: GameState, R: Rules): number {
   return fans;
 }
 
-export interface CoachSpot { target: string; guide: string; text: string; over?: string; requires?: string[]; /** 거쳐 가는 곳: 눌러도 밝히기를 닫지 않음 */ way?: boolean }
+export interface CoachSpot { /** 차례대로 짚는 말의 이름 */ id?: string; target: string; guide: string; text: string; over?: string; requires?: string[]; /** 거쳐 가는 곳: 눌러도 밝히기를 닫지 않음 */ way?: boolean }
 
 /** 눌러야 할 곳만 밝히기(월 일정 · 화 LINK · 목 PULSE). 강제가 아니라서 다른 데를 누르면 그날은 다시 안 뜸. way = 하루 화면에서 그곳까지 가는 길 */
+/** 월요일은 주간 일정을 짜는 차례대로 하나씩(목표 → 요일 → 바꾸기 → 확정, DEC-393). 한 번 본 말은 다시 안 나옴. */
 export function lightsCoach(s: GameState): (CoachSpot & { day: number; way2: CoachSpot[] }) | null {
   if (!onPath(s) || s.lights?.claimed || s.lights?.coached?.includes(s.day)) return null;
   const d = data.days.find((x) => x.day === s.day);
   if (!d || !('coach' in d) || !d.coach || done(s, d.done)) return null;
   // LINK: 승재 첫 연락을 기다리는 때만(그 전의 다른 답 칸 · 급한 일은 밝히지 않음)
   if (d.done === 'link' && (hasBlocking(s) || s.chat?.threads.find((t) => t.id === LINK_THREAD)?.status !== 'wait')) return null;
+  if ('steps' in d.coach) {
+    const [head, ...rest] = (d.coach.steps as (CoachSpot & { id: string })[]).filter((x) => !s.lights?.guided?.includes(x.id)).map((x) => ({ ...x, guide: d.member }));
+    return head ? { day: d.day, ...head, way2: rest } : null;
+  }
   const c = d.coach as unknown as CoachSpot & { path?: { target: string; text: string }[] };
   const guide = d.member; // 그날 불이 켜지는 멤버 얼굴
   return { day: d.day, target: c.target, over: c.over, requires: c.requires, text: c.text, guide, way2: (c.path ?? []).map((p) => ({ ...p, guide, way: true })) };
 }
-export function dismissLightsCoach(s: GameState): void {
+export function dismissLightsCoach(s: GameState, step?: string): void {
   const L = state(s);
+  if (step) { if (!(L.guided ??= []).includes(step)) L.guided.push(step); return; }
   if (!(L.coached ??= []).includes(s.day)) L.coached.push(s.day);
 }
