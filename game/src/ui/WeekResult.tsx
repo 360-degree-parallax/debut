@@ -3,6 +3,7 @@
 // 연락 · 장면 · 사건은 시간을 잠깐 멈췄다가 답하면 버튼 없이 이어 가고(DayHand), 카드는 평일 끝(또는 더 갈 수 없을 때)에만 뜬다.
 // 왼쪽: 이번 주 장면 한 장. 오른쪽: 기간 · 멈춘 이유 · 합계 3칸 · 멤버 변화(펼치면 날짜별 기록) · 버튼 하나.
 // 값은 진행 직전 스냅숏(core/week-auto snap)과 지금 상태의 차이, 그리고 그 기간의 업무 결과 카드(s.results)만 쓴다.
+import { crowdPoints } from '../core/crowd';
 import {Grade} from './pixel';
 import {gradeLabel} from './practice-result';
 import {useState} from 'preact/hooks';
@@ -84,7 +85,7 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
     return [{m,items}];
   });
   const money=s.company.balance-log.before.balance;
-  const fanFrom=Math.round(log.before.fandom*10)/10, fanTo=Math.round(s.group.fandom*10)/10;
+  const fanFrom=crowdPoints(log.before.fandom,'fandom',R), fanTo=crowdPoints(s.group.fandom,'fandom',R);
   const label=NEXT[log.stop]??'확인';
   return <section class="ws result-wide wk-result" aria-label="이번 주 평일 결과">
     <div class="ws-head"><h2>이번 주 평일 결과</h2>
@@ -96,7 +97,7 @@ export function WeekResult({s,log,close}:{s:GameState;log:RunLog;close:()=>void}
       <p class="wk-stop">{stopText(log.stop)}</p>
       <dl class="wk-total">
         <div><dt>자금</dt><dd>{won(money,true)}</dd></div>
-        <div><dt>팬덤</dt><dd>{signed(Math.round((fanTo-fanFrom)*10)/10)}<small>{fmt1(fanFrom)} → {fmt1(fanTo)}</small></dd></div>
+        <div><dt>팬덤</dt><dd>{signed(fanTo-fanFrom)}<small>{fmt1(fanFrom)} → {fmt1(fanTo)}</small></dd></div>
         <div><dt>업무</dt><dd>{cards.length}건</dd></div>
       </dl>
       {rise.raised.length>0&&!rise.answers.length&&<p class="wk-stop wk-manager">{fill(TEAM.office.levelLine,{name:rise.raised.map(x=>x.name+' '+fill(TEAM.office.level,{n:x.level})).join(' · ')})}</p>}

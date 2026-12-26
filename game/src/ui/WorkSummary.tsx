@@ -1,3 +1,5 @@
+import { displayChange } from '../core/points';
+import { crowdPoints } from '../core/crowd';
 import {dailyAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
 import { useMemo } from 'preact/hooks';
 import { DiceFX } from './RevealFX';
@@ -103,7 +105,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
     <div class="ws-paper">
       <div class="ws-row"><strong>{shoot?'촬영 기록':talk?'면담 기록':meeting?'회사 잔액 변동':fan?'방송 후 팬 반응':'체력 회복'}</strong>
         <b class={failed(c)?'ws-down':'ws-accent'}>{c.roll?GRADE_NAME[c.roll.grade]:'완료'}{shoot&&failed(c)&&' · 촬영 지연'}</b></div>
-      {shoot&&<><Row label="촬영 수익" value={money} unit="원"/>{c.changes.filter(x=>x.label==='인기').map(x=><Row label="인지도" value={x.by}/>)}{common('stamina','체력')}{common('mental','멘탈')}
+      {shoot&&<><Row label="촬영 수익" value={money} unit="원"/>{c.changes.filter(x=>x.label==='인기').map(x=><Row label="인지도" value={displayChange(x,R)}/>)}{common('stamina','체력')}{common('mental','멘탈')}
         {gallery&&<button class="ws-link" onClick={()=>setSheet('saved')}>저장한 컷 보기　›</button>}</>}
       {talk&&person&&old&&<>
         <Meter label="멘탈" from={old.mental} to={person.mental}/>
@@ -116,7 +118,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
       {meeting&&<><strong class={'ws-big '+tone(money)}>{won(money,true)}</strong>
         <div class="ws-row">미팅 전<b>{won(before.balance)}</b></div><div class="ws-row">미팅 후<b>{won(after.balance)}</b></div></>}
       {fan&&<>{after.fans!=null&&before.fans!=null ? <Row label={'팬 '+fmt(after.fans)+'명'} value={after.fans-before.fans} unit="명"/> :
-        <Row label={'팬덤　'+fmt(before.fandom)+' → '+fmt(after.fandom)} value={after.fandom-before.fandom}/>}
+        <Row label={'팬덤　'+fmt(crowdPoints(before.fandom,'fandom',R))+' → '+fmt(crowdPoints(after.fandom,'fandom',R))} value={crowdPoints(after.fandom,'fandom',R)-crowdPoints(before.fandom,'fandom',R)}/>}
         {posts.length?posts.slice(0,3).map(p=><p key={p.id}><small>{p.author}　·　PULSE</small><br/>{p.text}</p>):null}</>}
       {!shoot&&!meeting&&!fan&&!talk&&after.people.map((m,i)=><Meter key={m.id} label={<><Face id={m.id}/>{m.name}</>} from={before.people[i]!.stamina} to={m.stamina}/>)}
     </div>
