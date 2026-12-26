@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Claude · 태건 SD 얼굴의 주황 피부를 LINK 사진의 구릿빛으로 보정(사용자 「태건 sd 피부색 보정해서 넣어줄래?」, `claude/taegeon-sd`). 그림 수와 합계 유지.
 2026-12-26 · Claude · 일정 다음 화면(하루 시작 · 안내 말 · 금요일 팬 반응 · 첫 주 사진)을 1주차 일정과 같은 모습으로, LINK 대화방 얼굴은 왼쪽 절반을 채우며 이마부터 턱까지 크게([DEC-390](06-decisions/decision-log.md), `claude/week-plan-look`). 합계 유지.
 2026-12-26 · Claude · 1주차 일정 화면과 요일 고르기 여섯 탭을 아침 「오늘 일 바꾸기」와 같은 모습으로([DEC-390](06-decisions/decision-log.md), `claude/week-plan-look`, 배포 전). 고르는 규칙 · 글 · 값은 그대로. 합계 유지.
 2026-12-26 · Claude · PULSE 익명 글 상세를 「팬 글」 틀로([DEC-380](06-decisions/decision-log.md)) · LINK 답 단추를 보라 + 얇은 밑줄 네모로(`claude/doha-practice-line`, 배포 전). 글 · 규칙 · 저장은 그대로. 합계 유지.

@@ -36,7 +36,20 @@ for who, (c, dk, hi) in TEAM.items():
     save(f'px-tint-{who}', out)
     save(f'px-fill-{who}', face[:, :8])
 
+
+def tan(im):
+    """태건 SD 얼굴: 도장의 주황 피부를 LINK 사진의 구릿빛으로. 머리(위 80줄) · 눈 · 선은 그대로."""
+    a = np.array(im, float)
+    r, g, b = a[..., 0].copy(), a[..., 1].copy(), a[..., 2].copy()
+    w = np.clip(((r - b) / 255 - .22) / .3, 0, 1)
+    w = w * w * (3 - 2 * w)
+    w[:80] = 0
+    a[..., 0], a[..., 1], a[..., 2] = r * (1 - .07 * w), g + (r - g) * .36 * w, b + (r - b) * .46 * w
+    return Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8), 'RGBA')
+
+
 if len(sys.argv) > 1:
     for who, url in json.loads(pathlib.Path(sys.argv[1]).read_text()).items():
         im = Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGBA')
-        im.resize((168, 168), Image.LANCZOS).save(OUT / f'px-face-{who}.webp', quality=92, method=6)
+        im = im.resize((168, 168), Image.LANCZOS)
+        (tan(im) if who == 'T02' else im).save(OUT / f'px-face-{who}.webp', quality=92, method=6)
