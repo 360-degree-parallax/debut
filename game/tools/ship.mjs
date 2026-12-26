@@ -1,5 +1,5 @@
 // 배포 한 번: 최신 main 확인 → 전체 검사(tools/verify.mjs) → 같은 커밋을 push → Pages 성공까지 기다림.
-//   node tools/ship.mjs <작업 브랜치>          작업 브랜치에 올려 GitHub 검사(다섯 묶음 동시)를 돌리고, 통과하면 main에 올림
+//   node tools/ship.mjs <작업 브랜치>          작업 브랜치에 올려 GitHub 검사(여섯 묶음 동시)를 돌리고, 통과하면 main에 올림
 //   node tools/ship.mjs <작업 브랜치> --local   검사를 이 컴퓨터에서 돌림
 // 승인받은 배포에만 씀. 하나라도 실패하면 main에 올리지 않음
 import { execFileSync, spawnSync } from 'node:child_process';

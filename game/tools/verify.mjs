@@ -16,10 +16,10 @@ const has = (f) => argv.includes(f);
 const val = (f) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : undefined);
 const node = process.execPath;
 const SIZES = [720, 667, 844, 932, 1024, 1363];
-// [이름, 어림 초]. 어림 초는 묶음을 고르게 나누고 긴 것부터 시작하는 데만 씀
-const UI = [['purchase-flow', 60], ['urgent-link', 70], ['rel-fx', 60], ['link-auto', 65], ['week1-night', 35], ['road-wall', 55], ['friday-bye', 45], ['empty-preview', 40],
-  ['home-day', 45], ['scene-resume', 20], ['vn-answer', 25], ['offseason-studio', 20], ['feedback-routes', 20], ['readable', 35], ['night-bubble', 30], ['offer-fit-ui', 30],
-  ['shoot-partner-ui', 30], ['member-practice-ui', 30], ['pair-practice-ui', 30], ['week-theme-ui', 30], ['morning-card-ui', 30], ['play-errors-ui', 30]];
+// [이름, 어림 초]. 어림 초(2026-12-26 GitHub에서 잰 값)는 묶음을 고르게 나누고 긴 것부터 시작하는 데만 씀
+const UI = [['purchase-flow', 60], ['urgent-link', 125], ['rel-fx', 60], ['link-auto', 80], ['week1-night', 70], ['road-wall', 55], ['friday-bye', 100], ['empty-preview', 35],
+  ['home-day', 100], ['scene-resume', 60], ['vn-answer', 80], ['offseason-studio', 50], ['feedback-routes', 130], ['readable', 30], ['night-bubble', 145], ['offer-fit-ui', 75],
+  ['shoot-partner-ui', 95], ['member-practice-ui', 40], ['pair-practice-ui', 160], ['week-theme-ui', 250], ['morning-card-ui', 200], ['play-errors-ui', 215]];
 const unit = [
   { name: 'types', sec: 15, cmd: [node, 'node_modules/typescript/bin/tsc', '--noEmit'] },
   { name: 'tests', sec: 90, cores: 2, first: true, cmd: [node, 'node_modules/vitest/vitest.mjs', 'run'] },

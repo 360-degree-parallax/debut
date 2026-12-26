@@ -39,7 +39,8 @@ function Gauges({ rows, color }: { rows: { key: string; label: string; value: nu
 }
 
 type Pt = { x: number; y: number };
-const CENTER: Pt = { x: 50, y: 49 };
+/** 「나」의 자리. 세 명이면 아래 얼굴이 바로 밑이라 위로 올려 이름표 자리를 냄 */
+const centerOf = (n: number): Pt => ({ x: 50, y: n === 3 ? 41 : 49 });
 /** 네 명: 왼쪽 위부터 시계 방향(시안). 그 밖의 인원은 둘레에 고르게. */
 function spots(n: number): Pt[] {
   if (n === 4) return [{ x: 16, y: 22 }, { x: 84, y: 22 }, { x: 84, y: 76 }, { x: 16, y: 76 }];
@@ -51,7 +52,7 @@ function spots(n: number): Pt[] {
 }
 /** 선 모양과 이름 칩 자리. 네 명의 대각선 두 짝은 「나」 아래로 서로 반대쪽에 휘게 해 겹치지 않게 함. */
 function shape(e: MapEdge, ids: string[], p: Pt[]): { d: string; chip: Pt } {
-  const at = e.members.map((id) => ids.indexOf(id)).sort((a, b) => a - b);
+  const at = e.members.map((id) => ids.indexOf(id)).sort((a, b) => a - b), CENTER = centerOf(ids.length);
   if (e.kind === 'mgr') {
     const q = p[at[0]!]!;
     const t = q.x === CENTER.x ? 0.47 : q.y < CENTER.y ? 0.5 : 0.6;
@@ -76,7 +77,7 @@ export function TeamRelMap({ s, nav }: { s: GameState; nav: TeamNav }) {
   if (!s.members.length) return <p class="t1-empty">{T.none}</p>;
   const map = relMapView(s, R);
   const ids = map.nodes.map((n) => n.id);
-  const p = spots(ids.length);
+  const p = spots(ids.length), CENTER = centerOf(ids.length);
   const openEdge = (e: MapEdge) => e.kind === 'mgr' ? nav.go('mgr', e.members[0]) : nav.go('pair', pairKey(e.members[0]!, e.members[1]!));
   const dim = (e: MapEdge) => !!focus && !e.members.includes(focus);
   const lines = map.edges.map((e) => ({ e, ...shape(e, ids, p) }));

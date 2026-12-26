@@ -1087,12 +1087,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const all = [...rects('.t1-node .t1-orb'), ...rects('.t1-stage>span'), ...rects('.t1-me')];
     const out = all.filter((r) => r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1).length;
     if (out) return `지도 밖으로 나감 ${out}개`;
-    let hit = 0;
+    let hit = 0, where = '';
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
       const a = all[i], b = all[j];
-      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) hit++;
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) { hit++; where += ` [${[a, b].map((r) => `${Math.round(r.left - box.left)},${Math.round(r.top - box.top)} ${Math.round(r.width)}×${Math.round(r.height)}`).join(' | ')}]`; }
     }
-    if (hit) return `얼굴 · 단계 겹침 ${hit}곳`;
+    if (hit) return `얼굴 · 단계 겹침 ${hit}곳${where} · 단계 ${[...document.querySelectorAll('.t1-stage')].map((e) => e.innerText.trim()).join('/')}`;
     // 이름표끼리 맞붙으면 어느 선의 이름인지 알 수 없음(DEC-316)
     const tags = rects('.t1-stage>span');
     const close = tags.filter((a, i) => tags.some((b, j) => j > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > -3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -3)).length;
