@@ -1,3 +1,4 @@
+import {fit} from '../src/core/life/aptitude'
 import {safeDraft} from '../src/core/life/delegate'
 import {it,expect} from 'vitest'
 import {act,newStoryGame,R} from '../src/game'
@@ -24,4 +25,13 @@ it('위험 원고와 사진은 위임하지 않는다',()=>{
  expect(safeDraft({risky:true})).toBe(false)
  expect(safeDraft({risky:false},'photo')).toBe(false)
  expect(safeDraft({risky:false,topic:'word:2'})).toBe(false)
+})
+
+it('트레이너 관찰과 훈련 적성',()=>{
+ const s=start(), b=book(s),m=s.members[0]!
+ expect(fit(s,'T02','practice_group')).toBe(1)
+ chooseLife(s,'T02','observe',R)
+ expect(fit(s,'T02','practice_group')).toBe(1.08)
+ expect(fit(s,'T02','train_solo')).toBe(1)
+ expect(chooseLife(s,'T01','observe',R)).toBe(false)
 })
