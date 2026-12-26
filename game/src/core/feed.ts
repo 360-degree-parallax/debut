@@ -1,3 +1,4 @@
+import {publishPair,reviewAnswer,personalDraft} from './first-team-stories';
 import { debutTitle, trackLabel } from './track-names';
 import {accountAt,profileArchive,rememberPublic} from './fan-archive';
 import {earlyPulse,earlyThreads,eligible,publicIntro} from './early-pulse';
@@ -355,6 +356,13 @@ function feedTeam(st: GameState, R: Rules, who: string[], extra: Record<string, 
 /** 사건 답 뒤(game.ts onIncident). */
 export function feedOnIncident(st: GameState, R: Rules, incidentId: string, members: string[], uid?: string): void {
   const linked=uid?st.incidents.find(i=>i.uid===uid):undefined;
+  if(linked?.story){
+    if(linked.story.report&&linked.chosen==='reveal'&&feedOpen(st,R)){
+      addPost(st,R,{at:abs(st),kind:'official',author:'official',photo:null,text:linked.story.report.statement,
+        likes:likesFor(st,R,'official',1),lines:[],signal:null});
+    }
+    return;
+  }
   if(linked?.page8){if(linked.page8.take)followArticle(st,R,linked);return;}
   if (!feedOpen(st, R)) return;
   // 개인 연락, 단체방, 제안 메일은 팬이 읽을 수 없다.
@@ -682,6 +690,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const script=bibleEntry(t.cutId);
   const replacement=choice==='fix'&&script?.evidence?approvedRevision(t.cutId):undefined;
   if(choice==='fix'&&script?.evidence&&(!replacement||replacement.member!==m))return '수정할 자료가 없어요.';
+  if(!auto&&t.kind==='draft')reviewAnswer(st,uid,m,privateDraft(t)&&choice==='fix'?photo!:choice);
   t.status = 'done';
   t.chosen = choice;
   if (auto) t.auto = true;
@@ -712,7 +721,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const fix = choice === 'fix';
   const risky = !fix && (cut ? !!script?.evidence : d.risky);
   const kind = fix ? 'draft_fix' : risky ? 'draft_risky' : 'draft_ok';
-  const text = cut ? (replacement ? replacement.caption : fix ? cut.fixed ?? cut.caption : script?.text??cut.caption) : (fix ? d.fixed : d.text);
+  const text = cut ? (replacement ? replacement.caption : fix ? cut.fixed ?? cut.caption : script?.text??cut.caption) : (fix ? t.personalCopy?.fixed ?? d.fixed : t.personalCopy?.text ?? d.text);
   const pool = risky ? D.comments.risky! : D.comments.member!;
   // 쓴 사람 = 멤버(글의 작성자), 사진 속 = 짝이 있는 컷이면 둘. 지목된 사람은 없음.
   const subjects: PostSubjects = { photo: cut?.partner ? [m, cut.partner] : [], pointed: [], author: m, scope: 'member' };
@@ -720,7 +729,7 @@ export function reviewDraft(st: GameState, R: Rules, uid: string, choice: DraftC
   const published=addPost(st, R, {
     ...(privateDraft(t) && photo === 'selfie' ? {reviewPhoto:'selfie' as const} : {}),
     at: abs(st), kind: 'member', author: m, photo: null, cutId: cut?.id, text, likes: likesFor(st, R, 'member', fix ? 0.8 : 1),
-    lines: (!fix&&script?.comments)||hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
+    lines: t.personalCopy?[fix?t.personalCopy.revised:t.personalCopy.comment]:(!fix&&script?.comments)||hpick(pool, `${uid}|${choice}`).map((l) => fill(l, v)), signal: kind, sigId: sigIdOf(kind, st.day, [m]),
   });
   const follow=script && feedJson.bible.find(b=>b.after===script.id);
   if(!fix&&follow?.comment&&follow.delay&&published.lines.includes(follow.comment)){
@@ -1088,9 +1097,10 @@ export function feedNight(st: GameState, R: Rules): string[] {
         }
       }
       const uid = `draft:d${day}:${m.id}`;
-      fs.tasks.push({ uid, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
+      const personalCopy=cut?undefined:personalDraft(st,m.id,item);
+      fs.tasks.push({ uid, personalCopy, cutId: cut?.id, kind: 'draft', member: m.id, day: day + 1, item, status: 'open', chosen: null });
       st.inbox.push({ id: `feed:${uid}`, day, minute: 1380, channel: 'mail', from: m.id, to: 'manager',
-        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? D.drafts[item]!.text}」 (PULSE에서 검수)`, read: false });
+        text: `PULSE에 올려도 될까요? 「${bibleEntry(cut?.id)?.text ?? cut?.caption ?? personalCopy?.text ?? D.drafts[item]!.text}」 (PULSE에서 검수)`, read: false });
     }
     const pressure = st.group.opinion < T.opinionBelow || st.group.popularity >= T.popularityAtLeast;
     if (day >= T.startDay && pressure && (fs.lastTroll === null || day - fs.lastTroll >= T.everyDays)) {
@@ -1330,7 +1340,7 @@ export function fansView(st: GameState, R: Rules): FanView[] {
 export function tasksView(st: GameState): TaskView[] {
   return openTasks(st).map((t) => {
     const name = nameOf(st, t.member);
-    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: bibleEntry(t.cutId)?.text ?? cutById(t.cutId)?.caption ?? D.drafts[t.item]!.text, why: null, deadlineDay: t.day };
+    if (t.kind === 'draft') return { uid: t.uid, kind: t.kind, member: name, cutId: t.cutId, text: bibleEntry(t.cutId)?.text ?? cutById(t.cutId)?.caption ?? t.personalCopy?.text ?? D.drafts[t.item]!.text, why: null, deadlineDay: t.day };
     return { uid: t.uid, kind: t.kind, member: name, text: fill(D.trolls[t.item]!.text, vars(st, t.member)), why: D.trolls[t.item]!.rumor ? '소문' : '악플', deadlineDay: null };
   });
 }
@@ -1405,8 +1415,8 @@ export function reviewPlan(st: GameState, uid: string): ReviewPlan | null {
   if (!t) return null;
   const d = D.drafts[t.item]!;
   const cut = cutById(t.cutId);
-  const original = bibleEntry(cut?.id)?.text ?? cut?.caption ?? d.text;
-  const fixed = cut ? approvedRevision(cut.id)?.caption ?? cut.fixed ?? cut.caption : d.fixed;
+  const original = bibleEntry(cut?.id)?.text ?? cut?.caption ?? t.personalCopy?.text ?? d.text;
+  const fixed = cut ? approvedRevision(cut.id)?.caption ?? cut.fixed ?? cut.caption : t.personalCopy?.fixed ?? d.fixed;
   // 단서: 글 틀에 적힌 위험 이유(있을 때만). 사진 첨부는 따로 알려 줌. 짐작해서 만들지 않음.
   const clues = cut ? [] : d.risky && d.why ? [d.why] : [];
   return {
@@ -1549,6 +1559,10 @@ export function publishEight(s:GameState,R:Rules,key:string,way:'post'|'keep'|'l
    likes:likesFor(s,R,'official',1),lines,replyAt:lines.map((_,i)=>at+3+5*i),signal:null});
  if(way==='post')fs.officialDay=s.day;
  t.source=p.id;t.at=at;
+ if(t.pair&&publishPair(s,t)){
+   applyEvent(s,{id:'pair/'+key,kind:'duo_request',day:s.day,minute:s.minute,contacts:[],memories:[],
+     deltas:[{kind:'group',key:'fandom',by:1}]},R);
+ }
  if(t.extra){
    const source=s.incidents.find(i=>i.page8?.code===t.extra&&i.chosen==='use'&&!i.page8?.used);
    if(source?.page8&&s.day-source.day<=7){

@@ -1,10 +1,11 @@
+import {duoTake,pitches} from './first-team-stories';
 import type {GameState,Incident,TaskOrder} from './model';
 import type {IncidentDef} from './incidents';
 import type {Rules} from './config';
 import {hashStr} from './rng';
 import {carePages,cuts,sets} from './free-eight-copy';
 
-export type Take={key:string;code:string;day:number;source?:string;at?:number;kept?:boolean;version?:string;extra?:string};
+export type Take={pair?:string;proposal?:string;key:string;code:string;day:number;source?:string;at?:number;kept?:boolean;version?:string;extra?:string};
 export type Thread8={key:string;code:string;take?:string;again?:boolean;short?:boolean;visit?:number;result?:string;returned?:boolean;used?:boolean};
 export type FilmBook={lowAtClose?:number;tried:string[];takes:Take[]};
 export const inEight=(s:GameState)=>!!s.firstWeek08?.free&&s.day>=0&&s.day<56&&['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
@@ -25,6 +26,7 @@ export function fieldDef(id:string):IncidentDef|undefined{
    default:{fixed:'hold'},options:[...page.picks.map(([label,result],i)=>({id:String(i),label,reply:null,after:result.split('\n').map(text=>({who:'',text}))})),{id:'hold',label:'이번에는 보류한다.',reply:null}]};
 }
 export function fieldCode(s:GameState,o:TaskOrder){
+ if(o.duoSync?.video)return;
  const ids=cast(s,o),all=group(s).every(id=>ids.includes(id));
  if(o.card&&s.post?.cases[o.card]?.partner)return;
  if((o.task==='train_joint'&&o.members.length===2&&o.approach==='dance')||ordersOf(o).some(a=>a.duoSync&&!a.duoSync.video&&a.approach==='dance'&&ids.includes(a.duoSync.with)))return 'F1';
@@ -197,6 +199,11 @@ export function takeAfter(s:GameState,o:TaskOrder,success:boolean):Take|undefine
  if(!inEight(s)||s.day<7||missed(s,o))return;
  const book=s.filmBook??={tried:[],takes:[]},key=productionKey(s,o);
  if(book.takes.some(t=>t.key===key))return;
+ if(o.duoSync?.video){
+   const clip=duoTake(s,o,key,success);
+   if(clip)book.takes.push(clip);
+   return clip;
+ }
  const page=pages(s).find(i=>i.page8?.key===key);
  if(page?.chosen==='hold')return;
  const live=o.task==='pr_fan'&&o.approach==='live';
@@ -226,6 +233,7 @@ export function takeAfter(s:GameState,o:TaskOrder,success:boolean):Take|undefine
  return t;
 }
 export function takeText(t:Take){
+ if(t.pair)return pitches[t.pair]!.caption;
  if(t.code==='retake')return '〈휴게실 두 번째〉\n00:32 안준희가 냉장고 문을 연 채로 잠깐 기다린다.\n00:35 안준희 “여기 있던 제 거…… 뭐였죠?”';
  if(t.extra)return ['이번 편 편집 · 표승재 00:12~00:41 / 01:10~끝','한 소절을 따로 듣고, 마지막에 같이 들어 보세요. 먼저 들리는 쪽이 진태건입니다.','이번에는 반주가 끝나고도 카메라를 켜 뒀습니다. 남도하가 마저 부른 두 마디까지.','안준희가 빨간 양말을 신은 쪽이 왼발이에요.'][Number(t.extra[1])-1]!;
  if(t.code==='fridge')return '〈휴게실〉 00:32부터 잠깐 소리가 없어요.\n[자막] 안준희 “여기 있던 제 거 드신 분이요.”';
@@ -233,6 +241,7 @@ export function takeText(t:Take){
  return '〈'+c.title+'〉'+(t.code==='G4'?(t.version==='0'?' · 좌우 표시':t.version==='1'?' · 뒤에서 보고 따라 하기':''):'')+'\n'+c.tape;
 }
 export function takeLines(t:Take){
+ if(t.pair)return [pitches[t.pair]!.fan];
  if(t.extra)return [];
  if(t.code==='retake')return ['문에 비친 입모양 저거 누구야ㅋㅋ 제 거 제 거','승재요 오른쪽에 모자 끝 조금 나옴'];
  if(t.code==='fridge')return ['먀　잠깐만 냉장고 연 데서 저만 소리 안 나요?','모과　저도요 이어폰 바꿔끼고옴'];

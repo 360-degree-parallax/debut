@@ -1,3 +1,6 @@
+import { introduction, storyReply } from './first-team-stories';
+import { lifeRng, L } from './life';
+import { pairKey } from './model';
 import {cuts as sceneCuts} from './free-eight-copy';
 import {inEight,fieldDef,pitch,newsPitch,fieldChoice,cutChoice,careChoice,allows8,say8} from './free-eight';
 // 사건 · 연락(data/incidents.json). 값이 문턱을 넘으면 열리고(day-loop §3-1), 선택지로 답한다.
@@ -283,6 +286,9 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
     uid: `i${st.day}.${st.minute}${hard ? 'h' : ''}:${k}`, id: def.id, members, day: st.day, minute: st.minute,
     deadline: nowAbs(st) + def.deadline, blocking: def.blocking, status: 'open', chosen: null,
   };
+  const storyText=introduction(st,inc,def.id==='opinion_drop'&&inEight(st)&&
+    lifeRng(st,'press',inc.uid).next()<L(RULES).press.truth.past);
+  members=inc.members;
   st.incidents.push(inc);
   st.cooldown[k] = st.day + def.cooldown;
   if (def.selfTrain) for (const id of members) noteSelfTraining(st, id, st.day);
@@ -290,7 +296,7 @@ function openOne(st: GameState, def: IncidentDef, members: string[], hard: boole
   const from = def.channel === 'dm' && members[0] ? members[0] : 'system';
   st.inbox.push({
     id: `${inc.uid}#msg`, day: st.day, minute: st.minute, channel: def.channel, from, to: 'manager',
-    text: fillText(st, def.text, members), read: false, incident: inc.uid,
+    text: storyText ?? fillText(st, def.text, members), read: false, incident: inc.uid,
   });
   return inc;
 }
@@ -317,6 +323,11 @@ export function checkIncidents(st: GameState, rng: Rng, max = 1, R: Rules = RULE
     if (idResting(st, def.id, R)) continue;
     for (const c of trig(st, rng, t, orders)) {
       if(def.id==='skip_practice'&&st.incidents.some(i=>i.page8&&i.id==='sick'&&i.chosen!=='endure'&&i.day>=st.day-st.day%7&&i.members[0]===c.members[0]))continue;
+      if(def.id==='duo_request'&&inEight(st)){
+        const key=pairKey(c.members[0]!,c.members[1]!);
+        const prior=st.incidents.filter(i=>i.story?.pair===key);
+        if(st.duoSync?.[key]?.video||prior.length>=2||prior.some(i=>i.story?.prepared))continue;
+      }
       const k = keyOf(def.id, c.members);
       if ((st.cooldown[k] ?? -1) > st.day) continue;
       if (st.incidents.some((i) => i.status === 'open' && keyOf(i.id, i.members) === k)) continue;
@@ -404,6 +415,10 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   }
   if(inc.page8&&optId==='use')eff={};
   if(inc.page8?.short&&optId==='rest')eff={'m.stamina':18};
+  if(inc.story?.pair&&optId==='plan'){
+    eff={...eff};
+    delete eff['group.fandom']; // 실제 두 사람 영상이 공개될 때만
+  }
   const ev = buildEvent(st, { id: `${inc.uid}>${opt.id}`, day: st.day, minute: st.minute, kind: inc.id }, eff, { members: inc.members, scale }, R);
   if (!auto) for (const d of ev.deltas) {
     if (d.kind === 'skill' && d.by > 0) d.by *= R.studio.eventRate;
@@ -419,6 +434,10 @@ function settle(st: GameState, inc: Incident, optId: string, rng: Rng, R: Rules,
   if(inc.page8&&!auto){
     const reply=inc.id==='sick'?careChoice(st,inc,opt.id):inc.page8.take?cutChoice(st,inc,opt.id):fieldChoice(st,inc,opt.id);
     if(reply)say8(st,inc.uid+'answer',who!,reply);
+  }else if(inc.story&&!auto){
+    const reply=storyReply(inc,opt.id,!roll||roll.grade==='success'||roll.grade==='great');
+    if(reply&&who)st.inbox.push({id:inc.uid+'#reply',day:st.day,minute:st.minute,from:who,to:'manager',
+      channel:def.channel==='group'?'group':'dm',text:reply,read:false});
   }else if (opt.reply && who && !auto) {
     st.inbox.push({ id: `${inc.uid}#reply`, day: st.day, minute: st.minute + 1, channel: def.channel === 'group' ? 'group' : 'dm', from: who, to: 'manager', text: opt.reply, read: false });
   }
