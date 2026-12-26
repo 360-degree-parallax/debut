@@ -1,3 +1,4 @@
+import {reportAudit} from '../core/month-report'
 // 월말 「대표에게 보고」(DEC-217 · 새 모양 DEC-293): 손에 든 사진 세 장 → 대표의 질문 → 도장 → (정산서) → (정산 뒤 이야기 · 개인 활동) → (새 사원증).
 // 월말 밤에 열리고, 닫아야 다음 날로 간다. 숨김 값(대표 성향 이름 · 신임 · 관계 숫자 · 점수)은 보여 주지 않는다.
 // 꼭지 · 도장 규칙은 core/month-report.ts 그대로. 여기서는 「건넨 사진이 첫 번째(제목)」가 되게 순서만 정한다.
@@ -148,7 +149,7 @@ function Pick({ s, rep, topics, count, picks, setPicks, chip, go }: PickProps) {
 // ── 대표의 질문(시안 b2) ────────────────────────────
 
 /** 대표가 가운데 위, 고른 세 장이 손에. 한 장을 누르면 올라오고 「건네기」(위로 끌어도 건넴). */
-function Ask({ rep, topics, picks, back, hand }: { s: GameState; rep: MonthReport; topics: TopicView[]; picks: ReportPick[]; back: () => void; hand: (k: TopicKind) => void }) {
+function Ask({ s, rep, topics, picks, back, hand }: { s: GameState; rep: MonthReport; topics: TopicView[]; picks: ReportPick[]; back: () => void; hand: (k: TopicKind) => void }) {
   const small = useSmall();
   const [lit, setLit] = useState<TopicKind>();
   const [sent, setSent] = useState(false);
@@ -156,7 +157,8 @@ function Ask({ rep, topics, picks, back, hand }: { s: GameState; rep: MonthRepor
   const from = useRef<{ x: number; y: number; moved: boolean }>({ x: 0, y: 0, moved: false });
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const give = (k: TopicKind) => { if (sent) return; setSent(true); setLit(k); play('tap'); timer.current = setTimeout(() => hand(k), 420); };
+  const give = (k: TopicKind) => { if (sent) return;
+    if(s.opening?.flow==='fixed4'&&!reportAudit(rep,picks).ok&&!window.confirm(reportAudit(rep,picks).text+'\n그래도 제출할까요? 취소하면 카드를 다시 고릅니다.')){back();return} setSent(true); setLit(k); play('tap'); timer.current = setTimeout(() => hand(k), 420); };
   const L = small ? { ceo: [198, -10, 320], q: [16, 24, 206], w: 160, h: 180, step: 168, x0: 72, y: 214, up: 16 }
     : { ceo: [300, -14, 440], q: [32, 40, 300], w: 188, h: 204, step: 196, x0: 236, y: 264, up: 20 };
   const x0 = L.x0 + (3 - picks.length) * (L.step / 2);
@@ -211,7 +213,7 @@ function Stamp({ rep, chip, children }: { s: GameState; rep: MonthReport; chip: 
       {sub && <Seal kind={sub.stamp} class="mr-stamp" style={{ ...at(L.seal[0]!, L.seal[1]!, L.seal[2]!, L.seal[2]!), fontSize: u(L.seal[2]! * 0.28) }} label={sub.stampLabel}>{sub.stampLabel}</Seal>}
       <div class="rp-memo mr-memo" style={{ left: u(L.say[0]!), bottom: u(small ? 62 : 74), width: u(L.say[2]!), maxHeight: u(small ? 250 : 280) }} role="status">
         {view?.carryHead && <p class="rp-carry" style={{ fontSize: fs(17) }}>{view.carryHead}</p>}
-        {sub ? <p style={{ fontSize: fs(small ? 20 : 26) }}>{sub.memo}</p>
+        {sub ? <p style={{ overflowWrap:"anywhere",fontSize: fs(small ? 15 : 18) }}>{sub.memo}</p>
           : <><p style={{ fontSize: fs(22) }}>{rep.ceo.question}</p><p style={{ fontSize: fs(17) }}>{rep.ceo.reply}</p></>}
       </div>
       <div class="rp-place" style={{ ...at(12, 8, 80), height: 'max(calc(var(--u) * 44), 44px)' }}>{chip}</div>

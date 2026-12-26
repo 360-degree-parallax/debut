@@ -1,3 +1,6 @@
+import {ManagerDesk} from './ManagerDesk'
+import {active} from '../core/manager-desk'
+import {dayStop} from '../core/incidents'
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
 import { NightMoon } from './night-moon';
@@ -69,7 +72,7 @@ export function MondayWeek({s,run}:{s:GameState;run:Run}){
 }
 
 // ── 하루 ────────────────────────────────────────────────
-export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;run:Run;onPick:(id:string)=>void;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
+export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameState;run:Run;onPick:(id:string)=>void;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
   /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void}){
   const [week,setWeek]=useState(false);
   const [eve,setEve]=useState(false);
@@ -86,7 +89,8 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
   const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로
   const w=draft(s,R),day=s.day%7,friday=day===4;
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
-  const blocked=!!needsChoice(s,R);
+  const reason=needsChoice(s,R),blocked=!!reason;
+  const stop=openIncidents(s).find(i=>i.blocking)??dayStop(s);
   // 오늘 업무 결과는 이 화면에서 본 것으로 둠
   useLayoutEffect(()=>{if(s.results.some(c=>c.work&&!c.work.viewed&&c.day<=s.day))run(x=>{for(const c of x.results)if(c.work&&c.day<=x.day)c.work.viewed=true})},[s.day]);
   useEffect(()=>{setTalk('');setToast(undefined);setWeek(false);setExtra('');setReview('');setAnswer('');setBoard(false)},[s.day]);
@@ -176,6 +180,7 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
     else if(a.type==='teaser')setScene(a.comeback);
     else setBoard(true);
   };
+  const required=items.find(i=>i.act.type==='todo')??items.find(i=>i.act.type==='firstLink')??items.find(i=>i.act.type==='talk'&&i.due==='today')??items.find(i=>i.act.type==='talk');
   const jobIds=(w.actual?.[day]??dayJobs(w,day)).flatMap(j=>participants(s,j));
   const board=boardOpen?weekBoard(s,R):null;
   return <section class={'df df-day arc arc-night sun sun-night night-moon'+(talk?' is-talking':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={arc?undefined:'night'}>
@@ -187,8 +192,8 @@ export function DayScreen({s,run,todo,mailItem,guide,after:more}:{s:GameState;ru
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
     {eve&&trace&&<EveTrace s={s} v={trace} run={run} close={()=>setEve(false)}/>}
     <footer class="df-foot">
-      <div class="df-side">
-        <button class="arc-go df-go" data-next={due?'review':undefined} disabled={blocked} onClick={()=>next()}>{due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
+      <div class="df-side" style={{display:"flex",flexDirection:"row",alignItems:"center",gap:6}}>{active(s)&&<ManagerDesk s={s} run={run}/>}
+        <button class="arc-go df-go" data-next={due?'review':undefined} onClick={()=>{if(!blocked)next();else if(reason==='scene'&&goRoom)goRoom('');else if(stop)setAnswer(stop.uid);else if(required)press(required);else goRoom?.('')}}>{blocked?'필수 · '+(reason==='scene'?'LINK 장면 확인':stop?'사건 확인':reason==='invite'?'주말 약속':required?.label.replace(/^필수 · /,'')??'남은 연락'):due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
     <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
       {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>

@@ -1,3 +1,4 @@
+import {intimacy} from '../core/manager-desk'
 import { memberImg } from './member-art';
 import { faceArt } from './LinkSide';
 import { useBack } from './navigation';
@@ -56,6 +57,7 @@ export function LinkCard({ s, id, run, onClose, onTalk }: { s: GameState; id: st
   const rel = memberRel(s, id);
   const steps = CHAT.profiles.relStages.list.map((def, i) => ({ def, saved: savedNameAt(s, id, i, def.saved, R) }));
   const mine = steps[stage]!;
+  if(s.rel.mgr[id]?.story&&intimacy(s.rel.mgr[id]!)===5)mine.def={...mine.def,name:'깊은 유대'};
   const style = c ? { '--mc': c.bg, '--mi': c.ink } as Record<string, string> : undefined;
   const bgs = CARD_BGS[id] ?? [];
   return (

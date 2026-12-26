@@ -1,3 +1,4 @@
+import {intimacy} from './manager-desk'
 import {queued,syncContacts} from './contact-queue';
 import {advance,branches,freeLink,memoryTick} from './link-memory';
 import { isUrgentLink, replyUrgent, syncUrgentLink, urgentHeld, urgentOptions } from './urgent-link';
@@ -1378,7 +1379,7 @@ export function relStageOf(rel: { chemi: number; rapport: number; guard: number;
   return rel ? stage(rel, R) : 0;
 }
 /** 이 멤버의 지금 관계 단계 번호 */
-export const stageOfMember = (st: GameState, id: string, R: Rules): number => relStageOf(st.rel.mgr[id], R);
+export const stageOfMember = (st: GameState, id: string, R: Rules): number => st.opening?.flow==='fixed4'&&st.rel.mgr[id]?.story ? Math.min(4,intimacy(st.rel.mgr[id]!)):relStageOf(st.rel.mgr[id], R);
 /** 단계 번호 → 글 정의(범위 밖이면 가까운 쪽) */
 export function stageDef(stage: number): RelStageDef {
   const xs = CHAT.profiles.relStages.list;

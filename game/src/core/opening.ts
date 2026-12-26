@@ -1,3 +1,4 @@
+import {exam,settleNight} from './manager-desk'
 import { noteMoney } from './ledger';
 import { applyStartValues } from './talk';
 import { points } from './points';
@@ -608,6 +609,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   }
   noteAlumni(st, R, o.offers.map((c) => c.member), 'miss', []); // 떠난 멤버 근황(DEC-098)
   o.offers = [];
+  settleNight(st,R);
   buildWeekReport(st, R); // 7일째 아침: 대표 첫 주 보고(한 번)
   const cp = st.checkpoint;
   const C = R.opening;
@@ -615,13 +617,18 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   if (cp.done || st.day < cp.day || o.stage !== 'play') return lines;
   const L = OPENING_TEXT.lines;
   if (!def.debut) {
-    const avg = allCoreAverage(st);
-    const pass = avg >= def.target;
+    const test=exam(st), challenge=isFixed4(st);
+    const avg = challenge?test.avg:allCoreAverage(st);
+    const pass = avg >= def.target && (!challenge||test.ok);
     cp.done = true;
-    cp.result = `${pass ? '통과' : '미달'} — 연습생 본업 평균 ${points(avg, R)} / 기준 ${points(def.target, R)}`;
+    cp.result = `${pass ? '통과' : '미달'} — 연습생 평가 평균 ${points(avg, R)} / 기준 ${points(def.target, R)}`;
     if (isFixed4(st)) {
-      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, target: def.target, debut: false, extension: null, month: monthEvalRecord(st) }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
-      if (!pass) startDrill(st, R); // 월말 미달: 특별 훈련 주간(DEC-119)
+      noteEval(st, { step: o.step, name: cp.name, day: st.day, pass, avg, reason: (pass?"통과":test.review?"보완 훈련":"미달")+" · "+test.detail, target: def.target, debut: false, extension: null, month: monthEvalRecord(st) }); // 새 저장: 한 줄 대신 평가 장면(DEC-117)
+      if(!pass){
+        startDrill(st,R)
+        const d=st.desk??={log:[],cases:{}}
+        d.review={step:o.step,due:st.day+(test.review?7:14)}
+      } // 월말 미달: 특별 훈련 주간(DEC-119)
     }
     else lines.push(`${cp.name}: ${cp.result}`);
     o.step++;
@@ -632,10 +639,11 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   // 데뷔 평가: 고른 데뷔조가 통과하는지만(DEC-081). 끝에서 다시 고르지 않음
   const need = teamSize(st, R);
   const short = st.members.length < need;
-  const avg = topCoreAverage(st, need);
+  const test=exam(st);
+  const avg = isFixed4(st)?test.avg:topCoreAverage(st, need);
   const target = debutTarget(def.target, o.extensions, R);
   const stage = stageNeed(st, R); // DEC-128: 새 저장은 인기도 기준을 넘어야 함(공개 값)
-  const pass = !short && avg >= target && (!stage || stage.pass);
+  const pass = !short && (!isFixed4(st)||o.extensions>0||test.ok) && avg >= target && (!stage || stage.pass);
   cp.done = true;
   cp.result = short
     ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
@@ -683,7 +691,7 @@ function noteEval(st: GameState, e: Omit<EvalScene, 'seen'>): void {
   if (list.some((x) => x.step === e.step && x.day === e.day)) return;
   const avg = Math.round(e.avg * 10) / 10;
   // 월말 화면(DEC-205)은 평균과 기준을 나란히 보이므로, 미달인데 반올림으로 기준과 같아 보이지 않게 함(데뷔 평가는 그대로)
-  list.push({ ...e, avg: e.month && !e.pass ? Math.min(avg, Math.round((e.target - 0.1) * 10) / 10) : avg, seen: false });
+  list.push({ ...e, avg: e.month && !e.pass && e.avg<e.target ? Math.min(avg, Math.round((e.target - 0.1) * 10) / 10) : avg, seen: false });
 }
 
 /** 아직 안 본 평가 장면(가장 오래된 것). 새 저장만 — 옛 저장 · 기록 없음 = null. */
@@ -840,7 +848,7 @@ export function weekReportText(st: GameState, rep: WeekReport, R: Rules): WeekRe
   const cp = st.checkpoint;
   const def = R && st.opening ? R.opening.checkpoints[Math.min(st.opening.step, R.opening.checkpoints.length - 1)] : undefined;
   const goal = !cp.done && def
-    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(points(def.target, R))).replace('{avg}', String(points(allCoreAverage(st), R)))
+    ? WK.goal.replace('{name}', cp.name).replace('{n}', String(Math.max(0, cp.day - st.day))).replace('{target}', String(points(def.target, R))).replace('{avg}', String(points(isFixed4(st)?exam(st).avg:allCoreAverage(st), R)))
     : null;
   return {
     counts: WK.counts.replace('{practice}', String(rep.counts.practice)).replace('{rest}', String(rep.counts.rest)).replace('{cards}', String(rep.counts.cards)),

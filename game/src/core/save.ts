@@ -167,6 +167,13 @@ export function deserialize(text: string): GameState {
       if (Array.isArray(ids)) s.opening.pools[route] = ids.filter(id => !reserved.has(id));
     }
   }
+  if(s.opening?.flow==='fixed4'&&s.day>=7&&!s.desk){
+    const old=s as GameState
+    for(const r of Object.values(old.rel.mgr)){
+      const count=Math.min(old.day,r.chemi>=40&&r.rapport>=40&&r.guard<=45?8:r.chemi>=25&&r.rapport>=25&&r.guard<=65?5:0)
+      if(count&&!r.story)r.story={days:Array.from({length:count},(_,i)=>old.day-i-1)}
+    }
+  }
   return s as GameState;
 }
 
