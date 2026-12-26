@@ -1,7 +1,8 @@
+import { crowdLabel } from '../core/crowd';
 import {BuzzClip} from './PublicMotion';
 // 결과 카드 본문(DEC-135 P2): 위에 큰 도장(등급) + 멤버 그림 위 큰 +N → 효과 한 줄 → 나머지 자세히는 접음.
 // 숨김 값(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐 · 성공 확률)은 Change에 없으므로 여기서도 그리지 않음.
-import { points } from '../core/points';
+import { displayChange, points } from '../core/points';
 import { raisingText } from '../core/raising';
 import { GRADE_NAME } from '../core/judge';
 import { SKILL_NAME } from '../core/manager';
@@ -22,7 +23,7 @@ const sgn = (v: number) => `${v > 0 ? '+' : ''}${v}`;
 
 /** 실력은 획득 점수와 변동 전후를 함께 표시한다. 나머지는 「체력 −6」. */
 const chipText = (x: Change, label: string, s?: GameState) => {
-  if (x.from === undefined) return `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(x.by)}`;
+  if (x.from === undefined || crowdLabel(x.label)) return `${label} ${x.unit === '원' ? fmtMan(x.by, true) : sgn(displayChange(x, R))}`;
   const g = s ? recentGain(s, x.label, R) : 0;
   return `${label} ${sgn(points(x.by, R))} (${points(x.from, R)} → ${points(x.from+x.by, R)})${g && g !== x.by ? ` · ${gainDays(R)}일 ${sgn(points(g, R))}` : ''}`;
 };
@@ -55,7 +56,7 @@ export function ChangeRows({ changes, s }: { changes: Change[]; s: GameState }) 
 
 
 const bigNum = (x: Change) => {
-  const v = x.unit === '원' ? signed(x.by) : x.from === undefined ? sgn(Math.round(x.by * 10) / 10) : sgn(points(x.by, R));
+  const v = x.unit === '원' ? signed(x.by) : x.from === undefined || crowdLabel(x.label) ? sgn(Math.round(displayChange(x, R) * 10) / 10) : sgn(points(x.by, R));
   return v;
 };
 const Chip = ({ i }: { i: RvItem }) => <span class={`rs-chip ${i.x.by > 0 ? 'up' : 'down'}`}><b>{bigNum(i.x)}</b><small>{i.label}</small></span>;
