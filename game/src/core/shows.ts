@@ -1,3 +1,4 @@
+import demoSongs from '../../data/songs.json';
 import rules from '../../config/rules.json';
 import {announceShow} from './feed';
 import {studioTimeMult} from './company-growth';
@@ -65,7 +66,7 @@ export function devShow(s:GameState,today:boolean,sell?:number,cancel?:boolean){
   s.group.fandom=Math.max(s.group.fandom,70);s.group.popularity=Math.max(s.group.popularity,80);
   s.company.balance=Math.max(s.company.balance,30000000);
   const shelf=s.albumShelf??=[];
-  for(const [i,name] of ['정류장','유리 바닥','첫 자작곡'].entries())
+  for(const [i,name] of [...demoSongs.songs.map(x=>x.title),'CUT 01'].entries())
     if(!shelf.some(a=>a.name===name))shelf.push({cycle:i,day:s.day-(3-i),name,theme:'',visual:'',sound:'',title:null});
   if(today){
     const ids=s.members.map(m=>m.id);

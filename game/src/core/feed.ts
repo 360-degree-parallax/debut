@@ -1,3 +1,4 @@
+import { debutTitle, trackLabel } from './track-names';
 import {accountAt,profileArchive,rememberPublic} from './fan-archive';
 import {earlyPulse,earlyThreads,eligible,publicIntro} from './early-pulse';
 import {secondMonth} from './contact-flow';
@@ -582,7 +583,7 @@ export function publishTeasers(st: GameState, R: Rules): number {
     const tracks = st.producing?.[String(comeback)]?.tracks ?? archive?.tracks;
     const heading = [st.group.name, album?.name].filter(Boolean).join(' · ') || '새 앨범';
     const list = tracks?.map((track, index) =>
-      String(index + 1).padStart(2, '0') + ' ' + (track.kind === 'title' ? '타이틀곡' : '수록곡 ' + index)
+      String(index + 1).padStart(2, '0') + ' ' + trackLabel(album,track.id,index,debutTitle(st,comeback))
     ).join('  /  ');
     const title = step === 'tracklist' ? (combined ? '트랙리스트 · 영상 티저' : '트랙리스트')
       : step === 'teaser' ? '영상 티저' : step === 'mv' ? '뮤직비디오' : '콘셉트 포토';
