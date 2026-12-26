@@ -6,6 +6,7 @@ import {deliverStory} from '../core/story-channels';
 import './night-result.css';
 import { moveTab } from './tab-move';
 import { answerLabel, cardOf, ChangeLines, changeLines, IncidentDone, justAnswered, replyOf } from './incident-done';
+import {incidentRoute} from './incident-route';
 import { GoPlace, IncidentTalk, optionNote } from './incident-place';
 import { ReportTab } from './ReportTab';
 import {storyPages} from './short-story';
@@ -379,10 +380,13 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const mailLock = postLock(s);
   const pulseGate = pulseLock(s);
   // DEC-213: 급한 메일 · 기사는 POST · PULSE 화면에서 답함. 답하기 전에는 다른 탭을 막음
-  const placeInc = place ? s.incidents.find((i) => i.uid === place) : undefined;
+  const selected = place ? s.incidents.find(i=>i.uid===place) : undefined;
+  const channel = selected && incidentDef(selected.id)?.channel;
+  const {tab:placeTab,stale}=incidentRoute(selected,channel,!!mailLock,requestedTab);
+  useEffect(()=>{if(stale)setPlace(current=>current===place?undefined:current)},[stale,place]);
+  const placeInc = stale ? undefined : selected;
   const placeDone = !!placeInc && placeInc.status !== 'open';
-  const placeChannel = placeInc && incidentDef(placeInc.id)?.channel;
-  const placeTab: Tab | undefined = placeChannel === 'dm' || placeChannel === 'group' ? 'chat' : placeChannel === 'news' ? 'pulse' : placeChannel === 'mail' && !mailLock ? 'mail' : undefined;
+  const placeChannel = placeInc && channel;
   const held = !!placeTab && !placeDone;
   const tabLocked = (t: Tab) => (held && t !== placeTab) || (t !== placeTab && ((t === 'pulse' && !!pulseGate) || (t === 'chat' && chatLocked) || (t === 'mail' && !!mailLock)));
   const tab = tabLocked(requestedTab) ? 'today' : requestedTab;

@@ -252,16 +252,17 @@ export function HomeScreen(p: HomeScreenProps) {
           </button>:<HeroCard hero={hero} onOpen={openHero} />;
   const openSlot=p.onSlot ?? ((x:SchedSlot) => (x.entries?.length??0)>1?setSheet(x.slot):setView({ t: 'weekly',half:x.slot }));
   const multi=slots.find(x=>x.slot===sheet);
-  const dropAsk=sheet==='put'?p.drop?.(hero):null;
+  const problem=sheet==='put'?(err || p.problem(hero)):'';
+  const dropAsk=sheet==='put'&&!problem?p.drop?.(hero):null;
   const sheetEl = multi?<Sheet label={multi.name+' 일정'} onClose={()=>setSheet(null)}>
     <div class="hm-multi">{multi.entries?.map((e,i)=><div key={i}><small>{e.time}</small><b>{e.title}</b><span>{e.who}</span></div>)}</div>
     {p.weekly&&<button class="btn-primary" onClick={()=>{setSheet(null);setView({t:'weekly'})}}>주간 일정 보기　›</button>}
   </Sheet>:sheet === 'put' ? (
-      <Sheet night label={dropAsk?.title ?? (hero.urgent ? HT.urgent.listenTitle : HT.confirm.title)} onClose={() => setSheet(null)}>
-        <p class="hm-confirm" data-confirm-put>{err || p.problem(hero) || (dropAsk ? dropAsk.body : hero.urgent ? hero.urgent : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
+      <Sheet night label={problem&&!hero.urgent ? HT.confirm.blocked : dropAsk?.title ?? (hero.urgent ? HT.urgent.listenTitle : HT.confirm.title)} onClose={() => setSheet(null)}>
+        <p class="hm-confirm" data-confirm-put>{problem || (dropAsk ? dropAsk.body : hero.urgent ? hero.urgent : HT.confirm.body.replace('{칸}', slots.find((x) => !x.title)?.name ?? slots[1]?.name ?? ''))}</p>
         <div class="hm-confirm-acts">
-          <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{dropAsk?.cancel ?? HT.confirm.cancel}</button>
-          <button type="button" class="btn-primary" disabled={!!p.problem(hero)} onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? (hero.urgent ? HT.urgent.listen : HT.confirm.ok)}</button>
+          <button type="button" class="btn-secondary" onClick={() => setSheet(null)}>{problem ? HT.confirm.close : dropAsk?.cancel ?? HT.confirm.cancel}</button>
+          {!problem && <button type="button" class="btn-primary" onClick={() => { const e = p.accept(hero); if (e) setErr(e); else { setSheet(null); setErr(''); setView(null); } }}>{dropAsk?.ok ?? (hero.urgent ? HT.urgent.listen : HT.confirm.ok)}</button>}
         </div>
       </Sheet>
     ) : null;

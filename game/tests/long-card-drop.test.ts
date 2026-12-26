@@ -2,7 +2,7 @@ import {it,expect} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
 import {draft,issue,dropToFit,dropText,type Job} from '../src/core/studio';
-import {saveEdit} from '../src/core/week-plan';
+import {saveEdit,confirmWeek,previewCardEdit,WEEK_LOCKED} from '../src/core/week-plan';
 
 // DEC-171 ③: 긴 카드가 하루에 안 들어가면 오늘 연습을 빼고 넣을 수 있다.
 function setup(){
@@ -50,4 +50,26 @@ it('확인 글에 조사를 맞춘다',()=>{
  expect(t.title).toBe('오늘 연습을 뺄까요?');
  expect(t.body).toBe('그룹 촬영 관리가 길어서 오늘 그룹 연습은 빼야 해요.');
  expect(t.ok).toBe('빼고 넣기');
+ expect(dropText(shoot(),[{...practice,task:'train_team4'}]).body).toContain('네 명 합동 연습은');
+});
+
+it('확정 주에 연습을 빼야 하면 수락 전부터 잠금 사유를 보이고 연습 교체를 제안하지 않는다',()=>{
+ const s=setup(),w=draft(s,R);w.jobs=[practice];s.studio=w;
+ expect(confirmWeek(s,w,R,{daily:true})).toBe(true);
+ const base=draft(s,R),before=JSON.stringify(s);
+ expect(dropToFit(s,base,shoot(),R)).not.toBeNull();
+ const p=previewCardEdit(s,base,shoot(),R);
+ expect(p.error).toBe(WEEK_LOCKED);
+ expect(p.dropped).toBeUndefined();
+ expect(saveEdit(s,base,p.next,R)).toBe(WEEK_LOCKED);
+ expect(JSON.stringify(s)).toBe(before);
+});
+
+it('잠기지 않은 연습은 미리 본 교체안 그대로 저장한다',()=>{
+ const s=setup(),w=draft(s,R);w.jobs=[practice];s.studio=w;
+ const p=previewCardEdit(s,w,shoot(),R);
+ expect(p.error).toBe('');
+ expect(p.dropped).toEqual([practice]);
+ expect(saveEdit(s,w,p.next,R)).toBe('');
+ expect(s.studio!.jobs.map(j=>j.card)).toEqual(['long1']);
 });
