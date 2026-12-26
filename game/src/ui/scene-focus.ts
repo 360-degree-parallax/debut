@@ -46,6 +46,8 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T02-dance01-mid')]: .50, [practice('T03-dance02-good')]: .47, [practice('T02-dance10-bad')]: .32, [practice('T01-clinic-mid')]: .48, [practice('T02-clinic-bad')]: .38, [practice('T01-leave-good')]: .42,
   [practice('T20-leave-mid')]: .58, [practice('T20-charm07-mid')]: .42, [practice('T02-rap03-bad')]: .38, [practice('T20-vocal06-bad')]: .50, [story('seen/T01-start')]: .56, [story('seen/T02-1')]: .42,
   [story('seen/T02-again-0')]: .62, [story('seen/T20-start')]: .33, [story('w104')]: .35,
+  // 1~8화 고르기(DEC-386)
+  [story('w1-06b-seungjae-glance')]: .52, [story('w04-doha-phone')]: .51,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
