@@ -1,10 +1,11 @@
+import {debutRooms,debutEpisode,debutStart,debutFinish,dueDebut,cardReply} from './contact-debut';
 import {contacts,requestMail,confirmation} from './contact-book';
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 
 import {monthRooms,monthEpisode,snapshot,dueMonth,monthMail,monthFollow,publicFollow} from './contact-month';
-const speakers:Record<string,string>={모:'taeMom',상:'hallManager',연:'hallStudent',사:'photographer',곡:'composer',트:'coachVocal',완:'jiwan',승:'T01',태:'T02',도:'T03',준:'T20',나:'manager',_:'system',실:'chief',동:'coworker',행:'planner',관:'rentalDesk',김:'teacher',친:'classFriend',대:'ceo'};
-export const contactNames:Record<string,string>={taeMom:'진태건 어머니',hallManager:'토요일 A홀 매니저',hallStudent:'연습생',photographer:'사진가',composer:'작곡가',coachVocal:'보컬 트레이너',jiwan:'지완',chief:'실장님',coworker:'전 직장 동료',rentalDesk:'대관 담당자',teacher:'김 선생님',classFriend:'영상 속 친구'};
+const speakers:Record<string,string>={피:'floorDirector',부:'dohaDad',어:'junheeMom',모:'taeMom',상:'hallManager',연:'hallStudent',사:'photographer',곡:'composer',트:'coachVocal',완:'jiwan',승:'T01',태:'T02',도:'T03',준:'T20',나:'manager',_:'system',실:'chief',동:'coworker',행:'planner',관:'rentalDesk',김:'teacher',친:'classFriend',대:'ceo'};
+export const contactNames:Record<string,string>={pulseDesk:'PULSE · 첫차전문',floorDirector:'FD',dohaDad:'남도하 아버지',junheeMom:'안준희 어머니',taeMom:'진태건 어머니',hallManager:'토요일 A홀 매니저',hallStudent:'연습생',photographer:'사진가',composer:'작곡가',coachVocal:'보컬 트레이너',jiwan:'지완',chief:'실장님',coworker:'전 직장 동료',rentalDesk:'대관 담당자',teacher:'김 선생님',classFriend:'영상 속 친구'};
 const key=(id:string)=>'side:'+id;
 const now=(s:GameState)=>s.day*1440+s.minute;
 const mark=(s:GameState,value:string)=>s.chat!.life!.used.push(key(value));
@@ -13,7 +14,7 @@ export const secondMonth=(s:GameState)=>!!s.firstWeek08?.free && s.day>=28 && s.
   s.company.debutDay==null && ['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
 
 export function dueContact(s:GameState,trigger:string){
-  if(!secondMonth(s))return dueMonth(s);
+  if(!secondMonth(s))return dueMonth(s)??dueDebut(s);
   const d=s.day;
   const seen=(id:string)=>s.opening?.t4?.flags?.['s:'+id];
   // 기존 본편이 주말에 열리는 회차는 실제 장면을 본 다음에 연락한다.
@@ -38,6 +39,7 @@ export function receiptDue(s:GameState){
 export const isContact=(t:ChatThread)=>!!t.life?.startsWith('side:');
 const episode=(t:ChatThread)=>{
   const id=t.life!.slice(5);
+  if(debutRooms[id])return debutEpisode(id,t.vars);
   return monthRooms[id]?monthEpisode(id,t.vars):contacts[id]!;
 };
 function parse(script:string){
@@ -61,10 +63,11 @@ function advance(t:ChatThread,at:number){
   }
 }
 export function startContact(s:GameState,id:string,at:number,share?:string){
-  const ch=s.chat!,room=monthRooms[id]??contacts[id]!.room;
+  const ch=s.chat!,room=debutRooms[id]??monthRooms[id]??contacts[id]!.room;
   if(used(s,id))return;
   const t:ChatThread={id:'life:'+ch.seq++,kind:'life',room,life:key(id),tpl:'life:'+key(id),
     lines:[],members:[],vars:{},chosen:[],turn:0,read:false,status:'wait',at};
+  if(debutRooms[id])debutStart(s,t,id);
   if(monthRooms[id]){
     t.vars=snapshot(s);
     const content=monthMail(id,t.vars);
@@ -75,6 +78,7 @@ export function startContact(s:GameState,id:string,at:number,share?:string){
   mark(s,id);
   ch.threads.push(t);
   advance(t,at);
+  if(debutRooms[id]&&t.turn===-1)debutFinish(s,t,id);
   return t;
 }
 export function contactOptions(t:ChatThread){
@@ -95,7 +99,11 @@ export function contactView(s:GameState,t:ChatThread,id:string){
   const exit=used(s,'sent')?0:used(s,'later')?1:2;
   let script=a?.vn??p.vn??p.variants?.[t.life===key('rent')?exit:Number(t.vars.exit)];
   if(!script)return;
-  if(a)script=(t.turn===5||monthRooms[t.life!.slice(5)]?'나 ':'_ ')+a.label+'\n'+script;
+  if(a){
+    const sid=t.life!.slice(5);
+    const spoken=debutRooms[sid]?sid!=='pinkBag'&&a.label!=='계정을 잠근다.':t.turn===5||monthRooms[sid];
+    script=(spoken?'나 ':'_ ')+a.label+'\n'+script;
+  }
   if(t.life===key('rent')&&p.variants)script='_ '+confirmation.replaceAll('\n','|')+'\n'+script;
   if(t.life===key('rent')&&t.turn===1)script='_ '+requestMail.replaceAll('{나}',()=>s.manager.name||'나').split('\n').filter(Boolean).join('|')+'\n'+script;
   return {title:episode(t).title,place:p.label??'사무실',lines:parse(script).map(({from,text})=>({
@@ -112,7 +120,7 @@ export function answerContact(s:GameState,t:ChatThread,id:string,at:number){
     append(t,a.lines,at);
   }else t.lines.push({from:'system',kind:'note',at,text:a?.label??p.label!});
   const sid=t.life!.slice(5);
-  if(monthRooms[sid]&&a){
+  if((monthRooms[sid]||debutRooms[sid])&&a){
     const field=t.vars.answer===undefined?'answer':'second';
     t.vars[field]=String(i);
     mark(s,sid+':'+field+':'+i);
@@ -134,9 +142,19 @@ export function answerContact(s:GameState,t:ChatThread,id:string,at:number){
     t.turn=-1;t.status='done';
     ch.threads.push(next);
     advance(next,at);
+    if(debutRooms[sid]&&next.turn===-1)debutFinish(s,next,sid);
     if(monthRooms[sid]&&next.turn===-1)mark(s,sid+':done');
   }else {
     advance(t,at);
+    if(debutRooms[sid]&&t.turn===-1){
+      debutFinish(s,t,sid);
+      if(sid==='sixCards'&&s.chat!.closed.T03===undefined){
+        const when=(s.day+1)*1440+540;
+        const follow:ChatThread={...t,id:'life:'+s.chat!.seq++,at:when,lines:[],read:false,chosen:[],vars:{...t.vars}};
+        append(follow,cardReply(),when);
+        s.chat!.threads.push(follow);
+      }
+    }
     if(monthRooms[sid]&&t.turn===-1){
       mark(s,sid+':done');
       publicFollow(s);

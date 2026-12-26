@@ -1,3 +1,4 @@
+import {syncDebut,debutRooms} from './contact-debut';
 import {monthRooms,publicFollow} from './contact-month';
 import {contacts as contactBook} from './contact-book';
 import {secondMonth,startContact,answerContact,isContact,contactOptions,dueContact,receiptDue} from './contact-flow';
@@ -241,6 +242,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
     ch.threads = ch.threads.filter(t=>!legacy.includes(t));
     for (const t of legacy) placeLifeInvite(s,t);
   }
+  syncDebut(s);
   const week = Math.floor(s.day / 7);
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
   const limit=p.pushWeek?.week===week && p.pushWeek.count>=2;
@@ -249,7 +251,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if(ch.call?.status!=='later'){
     const id=receiptDue(s)?'receipt':dueContact(s,trigger);
     if(id){
-      const room=monthRooms[id]??contactBook[id]!.room;
+      const room=debutRooms[id]??monthRooms[id]??contactBook[id]!.room;
       if(!isClosed(s,room)&&(!limit||id==='receipt'||monthRooms[id])){
         const t=startContact(s,id,Math.max(absNow(s),roomTail(s,room)));
         if(t&&id!=='receipt')recordPush(p,s.day);
