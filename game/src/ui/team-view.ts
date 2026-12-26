@@ -35,7 +35,7 @@ export function monthBase(s: GameState): Record<string, Record<SkillId, number>>
   return base && base.day >= start && base.day < s.day ? base.skills as Record<string, Record<SkillId, number>> : null;
 }
 
-export interface SkillGain { id: SkillId; grade: string; score: number; next: string | null; gap: number | null; gain: number; progress: number }
+export interface SkillGain { id: SkillId; grade: string; /** 화면 글 「E+」 */ mark: string; score: number; next: string | null; gap: number | null; gain: number; progress: number }
 export function skillGains(s: GameState, id: string): SkillGain[] {
   const m = s.members.find((x) => x.id === id);
   if (!m) return [];
@@ -43,7 +43,7 @@ export function skillGains(s: GameState, id: string): SkillGain[] {
   return SKILLS.map((k) => {
     const d = skillDetail(m.skills[k]);
     return {
-      id: k, grade: d.grade, score: d.score, next: d.next, progress: d.progress,
+      id: k, grade: d.grade, mark: d.mark, score: d.score, next: d.next, progress: d.progress,
       gap: d.target === null ? null : d.target - d.score,
       gain: before?.[k] === undefined ? 0 : d.score - points(before[k], R),
     };

@@ -28,9 +28,20 @@
 /* 수 */
 .wrap.app .gw .gw-nums{display:flex;gap:13px;margin:0;padding:0;font-size:13.5px;font-weight:600;line-height:20px;color:#e4daf5;white-space:nowrap}
 .wrap.app .gw .gw-nums b{font-size:15.5px;font-weight:800;color:var(--fl-mint);font-variant-numeric:tabular-nums}
-.wrap.app .gw .gw-nums.is-more b{font-size:14px}
 .wrap.app .gw .gw-nums .dn b,.wrap.app .gw .dn em{color:#ffddb0}
-.wrap.app .gw .gw-nums.is-eval{color:#fff}
+/* 평가 준비: 원과 능력 셋 */
+.gw-prep{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.wrap.app .gw .gw-prep p{margin:0 0 3px;font-size:13.5px;font-weight:600;line-height:17px;color:#fff;white-space:nowrap}
+.wrap.app .gw .gw-prep ul{display:flex;gap:20px;margin:0;padding:0;list-style:none}
+.wrap.app .gw .gw-prep li{display:block;margin:0;padding:0;white-space:nowrap}
+.wrap.app .gw .gw-prep li :is(span,b,small){display:block;font-size:13.5px;font-weight:600;line-height:17px;letter-spacing:-.02em;color:#e4daf5}
+.wrap.app .gw .gw-prep li b{font-size:17px;line-height:22px;color:#fff;font-variant-numeric:tabular-nums}
+.wrap.app .gw .gw-prep li b s{color:#e4daf5;text-decoration:none}
+.wrap.app .gw .gw-prep li b em{color:var(--fl-mint)}
+.wrap.app .gw .gw-prep li.is-low span{color:#ffddb0}
+.wrap.app .gw .gw-nums.is-stats{flex-wrap:wrap;column-gap:13px}
+.wrap.app .gw .gw-nums.is-stats b{font-size:13.5px}
+.wrap.app .gw .gw-nums .is-crowd b{color:var(--fl-pink)}
 .wrap.app .gw .gw-head .gw-nums{margin-left:auto;gap:14px;color:#fff}
 .wrap.app .gw .gw-head .gw-nums b{font-size:15px}
 .wrap.app .gw .is-narrow .gw-nums{gap:10px}
@@ -38,8 +49,7 @@
 .gw-text{position:absolute;z-index:8;bottom:16px}
 .wrap.app .gw .gw-text>small{display:block;font-size:13.5px;font-weight:700;line-height:1.35;color:var(--fl-mint)}
 .wrap.app .gw .gw-text>b{display:block;font-size:32px;font-weight:900;line-height:1.2;letter-spacing:-.05em;color:#fff}
-.wrap.app .gw .gw-text>span{display:block;margin:1px 0 9px;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.02em;color:#fff}
-.gw-text .gw-nums+.gw-nums{margin-top:2px}
+.wrap.app .gw .gw-text>span{display:block;margin:1px 0 6px;font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.02em;color:#fff}
 .wrap.app .gw .gw-text.is-week>b{font-size:25px}
 .wrap.app .gw .gw-text.is-week>span{margin-bottom:0;font-size:13.5px}
 .wrap.app .gw .gw-text.is-week>span.is-missed{color:#ffddb0}
@@ -55,12 +65,22 @@
 .gw-tile .gw-photo>u{background:linear-gradient(90deg,#120c2400 22%,#1b1040d9 41%,#1b1040f5)}
 .gw-lb{position:absolute;z-index:11;left:10px;right:4px}
 .gw-tile .gw-lb{left:auto;right:6px;bottom:9px;width:159px}
-.gw-tile.is-small .gw-lb{bottom:5px}
+.gw-tile.is-small .gw-lb{bottom:3px}
+.wrap.app .gw .gw-tile .gw-lb small{display:flex;gap:8px;white-space:nowrap}
+.wrap.app .gw .gw-tile .gw-lb small span{margin-left:auto;font-weight:600;letter-spacing:-.04em;color:#e4daf5}
+.wrap.app .gw .gw-tile .gw-lb small em{color:var(--fl-mint)}
+.wrap.app .gw .gw-tile .gw-lb small .dn em{color:#ffddb0}
+.wrap.app .gw .gw-tile.is-small .gw-lb small{line-height:16px}
+.wrap.app .gw .gw-tile.is-small .gw-lb b{line-height:18px}
+.gw-key{display:flex;align-items:center;gap:7px;margin-top:3px}
+.gw-tile.is-small .gw-key{margin-top:1px}
+.gw-key .ready-ring text{font-size:12px}
+.gw-key .ready-ring .track{fill:#120c24cc}
 .wrap.app .gw .gw-lb small{display:block;font-size:13.5px;font-weight:700;line-height:17px;color:var(--fl-mint)}
 .wrap.app .gw .gw-lb b{display:block;font-size:16px;font-weight:800;line-height:20px;letter-spacing:-.04em;color:#fff}
 .wrap.app .gw .is-peak .gw-lb b{color:var(--fl-pink)}
-.gw-pairs{display:grid;grid-template-columns:minmax(72px,auto) minmax(0,1fr);gap:0 7px;margin-top:4px}
-.gw-tile.is-small .gw-pairs{margin-top:0}
+.wrap.app .gw .gw-pairs s{font-weight:600;color:#fff;text-decoration:none}
+.gw-pairs{display:grid;gap:0;min-width:0}
 .wrap.app .gw :is(.gw-pairs,.gw-col) span{display:block;font-size:13.5px;font-weight:600;line-height:17px;letter-spacing:-.045em;color:#e4daf5;white-space:nowrap}
 .wrap.app .gw :is(.gw-pairs,.gw-col) em{font-weight:800;color:var(--fl-mint);font-variant-numeric:tabular-nums}
 .wrap.app .gw .gw-col span{line-height:16px;letter-spacing:-.03em}

@@ -99,6 +99,7 @@ import './practice-line.css';
 import './morning-detail.css';
 import './morning-swap.css';
 import './goal-monday.css';
+import './ready-ring.css';
 import './ending.css';
 import './store146.css';
 import './release-desk.css';

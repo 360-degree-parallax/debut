@@ -175,7 +175,7 @@ export function Lineup(p: LineupProps) {
       <div class="ln-me">
         {m && <>
           <span class="ln-row"><b class="ln-name">{m.name}</b>
-            <span class="ln-skill">{(['vocal', 'rap', 'dance'] as const).map((k) => <i key={k}>{SKILL_LABEL[k]} <Grade g={skillDetail(m.skills[k]).grade} /></i>)}</span></span>
+            <span class="ln-skill">{(['vocal', 'rap', 'dance'] as const).map((k) => <i key={k}>{SKILL_LABEL[k]} <Grade g={skillDetail(m.skills[k]).mark} /></i>)}</span></span>
           <span class="ln-held">{held.join(' · ')}</span>
         </>}
         <span class="ln-chips">

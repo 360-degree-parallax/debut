@@ -59,8 +59,8 @@ export function TeamMember({ s, id, nav, pick }: { s: GameState; id: string | nu
         <ul class="tm2-skills" aria-label={M.skills}>
           {gains.map((d, i) => (
             <li key={d.id} data-skill={d.id} data-grade={d.grade} style={{ '--i': i } as never}
-              aria-label={[SKILL_LABEL[d.id], d.grade, d.gain > 0 ? `${M.thisMonth} +${amount(d.gain)}` : ''].filter(Boolean).join(' · ')}>
-              <span>{SKILL_LABEL[d.id]}</span>{d.gain > 0 && <em>+{amount(d.gain)}</em>}<b>{d.grade}</b>
+              aria-label={[SKILL_LABEL[d.id], d.mark, d.gain > 0 ? `${M.thisMonth} +${amount(d.gain)}` : ''].filter(Boolean).join(' · ')}>
+              <span>{SKILL_LABEL[d.id]}</span>{d.gain > 0 && <em>+{amount(d.gain)}</em>}<b>{d.mark}</b>
               <span class="tm2-bar"><i style={{ width: Math.max(0, Math.min(1, d.progress)) * 100 + '%' }} /></span>
             </li>
           ))}
