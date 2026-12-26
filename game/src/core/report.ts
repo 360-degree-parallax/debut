@@ -1,4 +1,5 @@
 import { gain, points } from './points';
+import { crowdLabel } from './crowd';
 // 결과 카드에 보일 변화(보이는 값만). 관계 숫자 · 로열 · 양심 · 기질은 넣지 않는다(숨김).
 import type { Rules } from './config';
 import { SKILL_LABEL, STATE_LABEL } from './labels';
@@ -28,10 +29,12 @@ export function diff(before: Snapshot, after: Snapshot, R: Rules): Change[] {
   for (const [label, a] of after) {
     const b = before.get(label);
     if (!b) continue;
-    const by = b.skill ? gain(b.v,a.v, R) / points(1, R) : Math.round((a.v - b.v) * 10) / 10;
-    if (Math.abs(by) < (b.skill ? 1 / points(1,R) : 0.1)) continue;
+    const by = b.skill ? gain(b.v,a.v, R) / points(1, R) : crowdLabel(label) ? Math.round((a.v - b.v) * 1000) / 1000 : Math.round((a.v - b.v) * 10) / 10;
+    if (Math.abs(by) < (b.skill ? 1 / points(1,R) : crowdLabel(label) ? 0.01 : 0.1)) continue;
+    const crowd = crowdLabel(label); // 인기 · 팬덤은 보이는 점수로 잴 수 있게 앞 값도(DEC-411)
     const c: Change = a.unit ? { label, by, unit: a.unit } : { label, by };
     if (b.skill) c.from = points(b.v,R) / points(1,R); // 실력은 이전 값도(보이는 값)
+    if (crowd) c.from = b.v;
     out.push(c);
   }
   return out;

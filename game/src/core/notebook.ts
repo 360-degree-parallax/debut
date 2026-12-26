@@ -1,3 +1,4 @@
+import { crowdGain } from './crowd';
 import { monthSnapshot } from './career-history';
 import { issueOffers, completeAssignment, preparationOf, postProject, projectsFor, firstPaid, lessonFees } from './personal-settlement';
 import { recordReview, personalChat } from './review';
@@ -265,7 +266,7 @@ function ceoLines(st: GameState, R: Rules, book: MonthReport['book'], L: NonNull
   return [
     { key: 'money', title: NB.lineTitle.money, text: `잔고 ${won(book.end)} · 이달 ${won(net, true)}`, score: money },
     { key: 'people', title: NB.lineTitle.people, text: mood + (danger ? ' 한 명은 많이 위태롭다.' : ''), score: people },
-    { key: 'face', title: NB.lineTitle.face, text: `인기 ${f1(dp)} · 팬덤 ${f1(df)} · 여론 ${f1(dop)}`, score: face },
+    { key: 'face', title: NB.lineTitle.face, text: `인기 ${f1(crowdGain(L.start.popularity, dp, 'popularity', R))} · 팬덤 ${f1(crowdGain(L.start.fandom, df, 'fandom', R))} · 여론 ${f1(dop)}`, score: face },
   ];
 }
 

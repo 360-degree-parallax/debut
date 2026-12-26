@@ -1,6 +1,11 @@
 # DEBUT 검수·결함 대장
 
 2026-12-26 · Codex · CONTENT-01~03 · free-eight.test.ts 26건 및 seen-moments·css-order 포함 40건 통과. 방문 약속과 퇴근 시 체력 표시, 동행 정산, 재사용 1회, 미공개 차단과 9주차 경계 확인. 검사는 조건별 분기 기준.
+2026-12-26 · Claude · [DEC-414](06-decisions/decision-log.md) · 결함: 승재에게 먼저 보낸 오늘의 이야기가 다른 연락의 차례에 밀려 대화방에 보이지 않음(재현: 연락이 여럿 쌓인 아침에 「승재야.」 보내기). 먼저 보낸 대화는 차례에서 빼고 바로 보이게 고침. tests/link-daily.test.ts에 추가. 가로 568 · 844 · 1024 · 1363에서 화면 확인.
+
+2026-12-26 · Claude · [DEC-412](06-decisions/decision-log.md) · 가로 568 · 844 · 1363에서 새 게이지와 단추를 눈으로 확인. tests/practice-live-ui.mjs(배포 검사 목록에 없어 직접 돌림)도 여섯 크기 통과. #409 「먼저 연락하기」의 탭을 44px로, 작은 글씨를 13px로 고침. 실기기 확인은 남음.
+
+2026-12-26 · Claude · [DEC-411](06-decisions/decision-log.md) · 인기 · 팬덤을 보이는 곳 25군데를 점수로 바꿈. npm 단위 검사 4564 통과, 9 생략. 새 검사 tests/crowd.test.ts(폭 · 기준 · 숏폼 합). 옛 공개 모집 판의 시뮬은 옛 폭으로 돌림. 실기기 확인은 남음.
 
 2026-12-26 · Claude · [DEC-408](06-decisions/decision-log.md) · 자동 플레이(방식 4 × 12판, 120일)와 1년 비교(6판)를 전후로 잼. 옛 공개 모집 판의 후보로 도는 시뮬 검사(debut-sim · year-sim)는 그 판의 성장과 기준으로 돌리고, 고정 4인의 폭은 `gain-band.test.ts`가 지킴. 실제 기기 확인 전
 

@@ -14,44 +14,61 @@
 .plive .plive-title{position:absolute;z-index:3;left:var(--l);top:3%;width:60%;color:#fff;font-size:max(16px,calc(19 * var(--u)));font-weight:var(--px-w-strong);line-height:1.35;text-shadow:var(--px-ui-shadow);pointer-events:none}
 .plive-title small{margin-left:10px;font-size:max(14px,calc(16 * var(--u)));font-weight:var(--px-w-text);color:#e6dcf7}
 .plive-bar{position:absolute;z-index:3;left:var(--l);right:calc(34.34% + 18 * var(--u));bottom:max(2.4%,var(--game-bottom,0px));display:flex;align-items:center;gap:calc(14 * var(--u));text-shadow:var(--px-ui-shadow)}
-.plive .plive-bar button{flex:none;min-width:44px;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:0;background:var(--px-btn-sub);box-shadow:none;color:#fff;font:inherit;font-size:max(14px,calc(15 * var(--u)));white-space:nowrap;cursor:pointer;text-shadow:inherit}
+.plive .plive-bar button{flex:none;min-width:44px;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:inherit;font-size:max(14px,calc(15 * var(--u)));white-space:nowrap;cursor:pointer;text-shadow:inherit;display:flex;align-items:center;gap:calc(6 * var(--u))}
+.plive-bar svg{flex:none;width:max(18px,calc(21 * var(--u)));height:auto;fill:#fff;filter:drop-shadow(0 1px 2px #120c24)}
 .plive .plive-bar button:active{background:var(--px-btn-press)}
 .plive .plive-bar button:focus-visible{outline:2px solid #bafffc}
 .plive-bar time{flex:none;min-width:3.2em;font-size:max(17px,calc(20 * var(--u)));font-weight:var(--px-w-strong);font-variant-numeric:tabular-nums}
-.plive-bar i{position:relative;flex:1;height:3px;background:linear-gradient(90deg,#fff,#a673ff) left/calc(var(--v) * 100%) 100% no-repeat,#ffffff45}
+.plive-bar i{position:relative;flex:1;height:4px;background:linear-gradient(90deg,#8f58f5,#d9c6ff) left/calc(var(--v) * 100%) 100% no-repeat,#ffffff45}
+.plive-bar i::after{content:'';position:absolute;left:calc(var(--v) * 100%);top:-5px;width:3px;height:14px;background:#fff}
 .plive-bar u{position:absolute;top:-3px;width:2px;height:9px;background:#ffffffb0}
 .plive-side{position:absolute;left:65.66%;right:0;top:0;bottom:0;background:linear-gradient(90deg,#120c24,#160f2c)}
 .plive-side::before{content:'';position:absolute;z-index:3;left:calc(-46 * var(--u));width:calc(46 * var(--u));top:0;bottom:0;background:linear-gradient(90deg,#120c2400,#120c24);pointer-events:none}
 .plive .plive-pin{position:absolute;z-index:4;left:calc(6 * var(--u));right:calc(20 * var(--u));top:0;padding-top:3%;background:linear-gradient(#140d28 86%,#140d2800)}
-.plive-pin li{display:grid;grid-template-columns:auto auto 1fr auto minmax(2.1em,auto);align-items:center;gap:calc(9 * var(--u));min-height:max(42px,calc(48 * var(--u)));font-size:max(14px,calc(15 * var(--u)))}
-.plive-pin .px-face{--px-face:max(36px,calc(40 * var(--u)))}
-.plive-pin .px-cells{width:100%;height:auto}
-.plive-pin b{font-size:max(16px,calc(18 * var(--u)));font-weight:var(--px-w-strong);font-variant-numeric:tabular-nums}
-.plive-pin em{font-style:normal;font-weight:var(--px-w-strong);color:#c9b2ff}
-.plive-feed{position:absolute;left:calc(6 * var(--u));right:calc(20 * var(--u));top:calc(max(96px,112 * var(--u)));bottom:max(3%,var(--game-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask:linear-gradient(#0000,#000 44px)}
+/* DEC-412 1안: 새 그림 얼굴 · 큰 숫자 · 얇은 선. 흰 부분이 방금 오른 몫 */
+.plive-pin li{display:grid;grid-template:auto auto/auto 1fr;align-content:center;column-gap:calc(12 * var(--u));row-gap:calc(7 * var(--u));margin-bottom:calc(10 * var(--u));font-size:max(14px,calc(15 * var(--u)))}
+.plive-pin .pin-face{grid-row:1/3;width:var(--pin);height:var(--pin);--pin:max(44px,calc(54 * var(--u)));background-color:#1b1236;background-repeat:no-repeat;overflow:hidden}
+.plive-pin p{display:flex;align-items:baseline;align-self:end;gap:calc(8 * var(--u));line-height:1.1;white-space:nowrap}
+.plive-pin span{margin-right:auto;color:#d5c9ea}
+.plive-pin b{font-size:max(20px,calc(24 * var(--u)));font-weight:var(--px-w-strong);font-variant-numeric:tabular-nums}
+.plive-pin em{font-style:normal;font-size:max(15px,calc(17 * var(--u)));font-weight:var(--px-w-strong);color:#c9b2ff;font-variant-numeric:tabular-nums}
+.plive-pin s{position:relative;align-self:start;height:max(4px,calc(5 * var(--u)));background:linear-gradient(var(--c),var(--c)) 0/var(--was) 100% no-repeat,linear-gradient(#fff,#fff) 0/var(--now) 100% no-repeat,#ffffff26;transition:background-size .5s ease-out}
+.plive-feed{position:absolute;left:calc(6 * var(--u));right:calc(20 * var(--u));top:calc(max(122px,138 * var(--u)));bottom:max(3%,var(--game-bottom,0px));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask:linear-gradient(#0000,#000 44px)}
 .plive-row{flex:none;display:flex;align-items:flex-start;gap:calc(10 * var(--u));padding:calc(7 * var(--u)) 0;font-size:max(14px,calc(16 * var(--u)));line-height:1.42;animation:plive-in .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes plive-in{from{opacity:0;transform:translateY(14px)}}
-.plive-row .px-face{--px-face:max(30px,calc(32 * var(--u)));flex:none}
+.plive-row .sd-face{--sd:max(34px,calc(38 * var(--u)))!important}
 .plive-row p{flex:1;min-width:0}
 .plive-row.say b{display:block;font-size:max(13px,calc(14 * var(--u)));font-weight:var(--px-w-text);color:#b8a9d6;line-height:1.25}
 .plive-row.head{color:#d5c9ea}
 .plive-row.head time{margin-right:8px;color:#b8a9d6}
-.plive-row.end{align-items:center;margin:calc(3 * var(--u)) 0;padding:calc(6 * var(--u)) calc(8 * var(--u));background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,#120c24),#120c2400)}
+.plive-row.end{align-items:center;padding:calc(4 * var(--u)) 0}
 .plive-row.end p{line-height:1.25}
 .plive-row.end :is(p,.gain) b{font-weight:var(--px-w-strong)}
 .plive-row.end.bad p b{color:#ffb3b3}
 .plive-row .gain{flex:none;font-variant-numeric:tabular-nums;color:#e6dcf7}
 .plive-row .gain b{margin-left:4px;color:#fff}
+.sync-in{flex:1;min-width:0}
+.sync-in p{display:flex;align-items:baseline;gap:calc(5 * var(--u));margin-bottom:calc(6 * var(--u))}
+.sync-in span{margin-right:auto;color:#d5c9ea}
+.plive-row .sync-in b{font-size:max(18px,calc(21 * var(--u)))}
+.sync-in small{font-size:max(13px,calc(14 * var(--u)));color:#b8a9d6}
+.sync-in em{margin-left:3px;font-style:normal;font-weight:var(--px-w-strong);color:#c9b2ff}
+/* 두 사람의 색이 이어짐. 빈 칸은 같은 색을 옅게, 방금 오른 칸은 하얗게 켜졌다가 빛남 */
+.sync-in s{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;height:max(8px,calc(10 * var(--u)))}
+.sync-in i{--k-c:color-mix(in srgb,var(--b) calc(var(--k) / (var(--n) - 1) * 100%),var(--a));background:color-mix(in srgb,var(--k-c) 34%,#1b1236)}
+.sync-in i:is(.on,.new){background:var(--k-c)}
+.sync-in i.new{box-shadow:0 0 10px var(--k-c);animation:plive-sync 1.6s ease-out both}
+@keyframes plive-sync{0%{background:color-mix(in srgb,var(--k-c) 34%,#1b1236);box-shadow:none}35%{background:#fff;box-shadow:0 0 14px #fff}}
 .plive-row.tell{color:#d5c9ea}
 .plive-row.me{justify-content:flex-end;padding-left:calc(40 * var(--u))}
 .plive-row.me p{flex:0 1 auto;padding:calc(7 * var(--u)) calc(12 * var(--u));border-radius:12px 4px 12px 12px;background:#6f3fe0}
 .plive.seen-on .plive-side{display:flex;flex-direction:column}
-.plive.seen-on .plive-feed{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1;min-height:0;margin:calc(max(96px,112 * var(--u))) calc(20 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u))}
+.plive.seen-on .plive-feed{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:1;min-height:0;margin:calc(max(122px,138 * var(--u))) calc(20 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u))}
 .plive-picks{flex:none;display:flex;flex-direction:column;gap:calc(8 * var(--u));padding:0 calc(20 * var(--u)) max(3%,var(--game-bottom,0px)) calc(6 * var(--u))}
 .plive .plive-picks button{min-height:max(48px,calc(50 * var(--u)));margin:0;padding:6px 12px;border:0;border-radius:0;background:var(--px-btn-main);box-shadow:none;color:#fff;font:inherit;font-size:max(15px,calc(16 * var(--u)));line-height:1.35;text-align:left;cursor:pointer;word-break:keep-all}
 .plive .plive-picks button:active{background:var(--px-btn-press)}
 .plive .plive-picks button:focus-visible{outline:2px solid #bafffc}
-@media (prefers-reduced-motion:reduce){.plive-now,.plive-row{animation:none}}
+@media (prefers-reduced-motion:reduce){.plive-now,.plive-row,.sync-in i.new{animation:none}}
 
 /* 오전 끝: 보던 화면 그대로, 오른쪽 아래 보라 칸을(또는 어디든) 누르면 오후 */
 .plive-bar>b{flex:none;font-size:max(14px,calc(15 * var(--u)));font-weight:var(--px-w-strong);line-height:44px}

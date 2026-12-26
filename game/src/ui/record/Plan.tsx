@@ -1,5 +1,6 @@
 // DEC-382 「일정과 보고」(확정 시안 1번): 왼쪽은 다음 목표 하나의 그림 · 진행, 오른쪽은 지표 한 장.
 // 자리 값은 확정 시안(993×459)의 좌표. 데뷔 전에는 다음 평가가 목표이고 막대에 통과선을 긋는다.
+import {crowdPoints} from '../../core/crowd';
 import {readiness} from '../../core/readiness';
 import {readyShort} from '../ReadyRing';
 import {ceoImg} from '../ceo-art';
@@ -60,7 +61,7 @@ export function Plan({s,back,openWeek,openLog,openMember}:{s:GameState;back:()=>
   const flow=monthFlow(s,R),net=flow.income-flow.spent;
   const recap=v.report?.recap;
   const up=(now:number,then:number|undefined)=>then===undefined||Math.round(now)<=then?null:Math.round(now)-then;
-  const popUp=up(v.popularity,recap?.popularity),fanUp=up(v.fandom,recap?.fandom);
+  const popUp=up(v.popularity,recap&&crowdPoints(recap.popularity,'popularity',R)),fanUp=up(v.fandom,recap&&crowdPoints(recap.fandom,'fandom',R));
   const days=v.evalName!=null?v.evalDays:v.monthLeft;
   const sheet=rep&&v.report?{rep:v.report,sent:reportView(v.report,R)?.submitted}:null;
   const stat=(id:'popularity'|'fandom'|'tier',label:string,value:string,extra:preact.ComponentChildren)=>

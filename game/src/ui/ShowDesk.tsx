@@ -1,4 +1,6 @@
 // 공연 티켓(결산 · 지난 공연 · STORE 판). 공연 준비 · 당일 · 결산 화면은 ui/big/Concert*(DEC-221).
+import {R} from '../game';
+import {crowdStep} from '../core/crowd';
 import type {ConcertResult,ConcertPlan} from '../core/concert';
 import {won} from '../core/ledger';
 import type {GameState} from '../core/model';
@@ -8,7 +10,7 @@ const concert=(p:ConcertPlan|ConcertResult)=>C.kind[p.kind];
 export function Ticket({s,r}:{s:GameState;r:ConcertResult}){
   return <article class="od-ticket"><small>DAY {r.day+1}　/　{hall(r.tier)}</small>
     <strong>{s.group.name} · {concert(r)} {r.cancelled?'취소':''}</strong>
-    {!r.cancelled&&<span>{r.seatsSold.toLocaleString()} / {r.seats.toLocaleString()}석 · 팬덤 {r.fandom>0?'+':''}{r.fandom}</span>}
+    {!r.cancelled&&<span>{r.seatsSold.toLocaleString()} / {r.seats.toLocaleString()}석 · 팬덤 {r.fandom>0?'+':''}{crowdStep(r.fandom,R)}</span>}
     {r.goods&&<span>한정 굿즈 {r.goods.sold}/{r.goods.quantity}개 · 매출 {won(r.goods.revenue)} · 제작비 {won(r.goods.cost)}</span>}
     <span>매출 {won(r.revenue)} · 비용 {won(r.cost.total)}</span>
     <span>멤버 정산 {won(r.memberPool)} · 회사 손익 {won(r.companyNet,true)}</span>

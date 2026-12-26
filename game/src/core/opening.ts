@@ -1,3 +1,4 @@
+import { crowdPoints } from './crowd';
 import { noteMoney } from './ledger';
 import { applyStartValues } from './talk';
 import { points } from './points';
@@ -639,7 +640,7 @@ export function openingNight(st: GameState, R: Rules, F: Fixture): string[] {
   cp.done = true;
   cp.result = short
     ? `미달 — 데뷔조 ${st.members.length}명(${need}명 필요)`
-    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${points(avg, R)} / 기준 ${points(target, R)}${stage ? ` · 인기 ${stage.value} / 기준 ${stage.target}` : ''}`;
+    : `${pass ? '통과' : '미달'} — 데뷔조 본업 평균 ${points(avg, R)} / 기준 ${points(target, R)}${stage ? ` · 인기 ${crowdPoints(stage.value, 'popularity', R)} / 기준 ${crowdPoints(stage.target, 'popularity', R)}` : ''}`;
   const fixed = isFixed4(st);
   if (!fixed || pass) lines.push(`${cp.name}: ${cp.result}`);
   if (pass) {
@@ -705,7 +706,7 @@ export function stageNeed(st: GameState, R: Rules, extensions = st.opening?.exte
   const D = R.opening.debutStage;
   if (!D || !isFixed4(st)) return null;
   const target = Math.max(0, D.popularity - Math.min(D.easeMax, D.ease * extensions));
-  const value = Math.round(st.group.popularity * 10) / 10;
+  const value = Math.round(st.group.popularity * 100) / 100;
   return { value, target, pass: value >= target };
 }
 

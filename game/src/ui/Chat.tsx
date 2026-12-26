@@ -522,7 +522,6 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
   const photos = isMember(s, room) ? galleryItems(s).filter((x) => x.who === room).length : 0;
   const next = !waiting && !opts.length && !incs.length && !choices.length && !sunThread?.lines.length ? nextUnread(s, room) : null;
   // 먼저 연락하기 판 위에 보이는 그 멤버의 마지막 말(DEC-295)
-  const lastSaid = sheetOn ? [...out].reverse().find((b) => b.from === room && !isNote(b) && b.text) : undefined;
   const liveNow = live?.line.fx ? { fx: live.line.fx, waiting: !!typing } : undefined;
   return (
     <section style={{ '--lk-room-bg': cssUrl('scene/portrait/practice-room.webp'), '--mc': memberColor(room)?.bg ?? '#9b7bf0', '--mc-deep': ANSWER_ON[room] ?? '#5436aa' } as Record<string, string>} class={(embedded ? 'chat chat-in lkx lkx-room lkx-embed' : 'phone pane pane-chat chat chat-in lkx lkx-room') + (liveNow && !liveNow.waiting ? ' moving' : '') + (sheetOn ? ' first-on' : '')} aria-label={name} data-lk-room={room}>
@@ -620,7 +619,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
       {dayGo && <button class="chat-daygo primary" onClick={goDay}>스케줄로 · 하루 마치기</button>}
       </>}
       </div>
-      {sheetOn && <FirstPanel s={s} room={room} name={name} last={lastSaid && { text: lastSaid.text, at: lastSaid.at, day: dayLabel(s, lastSaid.at) }} kinds={canSend && first ? first.kinds : []} waiting={!first && firstLeft(s, R) > 0} canLife={canLife}
+      {sheetOn && <FirstPanel s={s} room={room} name={name} onClose={closeFirst} kinds={canSend && first ? first.kinds : []} waiting={!first && firstLeft(s, R) > 0} canLife={canLife}
         onSend={(kind, from) => { sendFirst(kind); closeFirst(); setFlight(from ?? null); }}
         onLife={() => { run((x) => startLinkLife(x, R, room)); closeFirst(); }} />}
       {flight && <p class="fp-flight" aria-hidden="true" onAnimationEnd={() => setFlight(null)} style={{ top: flight.top + 'px', left: flight.left + 'px', width: flight.width + 'px', height: flight.height + 'px' }}>{flight.text}</p>}

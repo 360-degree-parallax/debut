@@ -155,6 +155,7 @@ import './invite-talk.css';
 import './link-story.css';
 import './link-px.css';
 import './link-pt.css';
+import './first-panel.css';
 import './link-call.css';
 import './urgent-say.css';
 import './post.css';

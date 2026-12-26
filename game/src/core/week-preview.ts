@@ -1,4 +1,4 @@
-import {bandGains} from './gain-band';
+import {bandGains,partsOf} from './gain-band';
 import {duoDone,duoOrder} from './duo-practice';
 // 주간 일정 예상(DEC-196). 「평소대로 했을 때」: 이번 주에 넣은 모든 칸을 성공 결과로 순서대로 이어 계산한다
 // (앞 칸의 성장 · 체력이 뒤 칸에 반영, 밤 회복은 실제 규칙). 저장 상태는 복사본만 바꾸고 난수를 쓰지 않는다.
@@ -101,7 +101,7 @@ function simulate(s:GameState,w:StudioState,R:Rules,F:Pick<Fixture,'dailyRecover
         if(!k&&!used.has(slot)){order.slot=slot;used.add(slot)}
         const res=resolveOrder(st,order,st.minute,noRng,R,'success');
         shapeTaskResult(st,res,R);
-        bandGains(res.event.deltas,res.def.id,R);
+        bandGains(res.event.deltas,res.def.id,R,partsOf(order,st.members.length));
         recoveryGrowth(st,res,R);
         applyUncapped(st,res.event,R);
         duoDone(st,R,order); // 복사본에만 반영

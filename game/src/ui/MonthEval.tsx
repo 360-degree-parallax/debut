@@ -1,5 +1,6 @@
 // 첫째 · 둘째 월말 평가 화면(DEC-205): 첫날과 오늘 → 누가 먼저 → 한 명씩 성장 → (첫 평가만, DEC-343) 마지막 장면 → 결과. 가로 전용(DEC-193).
 // 판정 · 값 · 진행 단계는 저장(EvalScene.month)에서 읽기만 하고, 화면은 보여 주기만 한다. 데뷔 평가는 EvalScene.tsx의 기존 화면.
+import { crowdPoints } from '../core/crowd';
 import { geomOf, halfFile } from './member-art';
 import './month-px.css';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -339,7 +340,7 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
           ) : null}
           <button type="button" class="mev-btn px-btn-main evs-primary" onClick={(ev) => { ev.stopPropagation(); close(); }}>{T.next}</button>
           {drill ? <p class="mev-drill">{drill}</p> : null}
-          {later && need ? <p class="mev-later">{PRESSURE_TEXT.evalStage.later} {need.value} / {need.target}</p> : null}
+          {later && need ? <p class="mev-later">{PRESSURE_TEXT.evalStage.later} {crowdPoints(need.value, 'popularity', R)} / {crowdPoints(need.target, 'popularity', R)}</p> : null}
         </>
       ) : null}
       {still}

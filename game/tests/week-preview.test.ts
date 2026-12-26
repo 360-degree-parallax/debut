@@ -1,4 +1,5 @@
 // DEC-196 주간 일정 예상(성공 가정 · 순서대로 · 밤 회복) · 인기 눈금 제안 · 숏폼 촬영 인기.
+import {crowdBand} from '../src/core/crowd';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R,F} from '../src/game';
 import {ensureHand,reroll,blockOfferTask} from '../src/core/hand';
@@ -62,8 +63,9 @@ it('예상 결과에는 성장 한계 · 확률이 없다',()=>{
 it('숏폼 블록은 성공하면 데뷔 전 인기를 멤버 · 칸마다 올리고, 다른 길의 카메라 연습은 올리지 않는다',()=>{
   const s=setup(),w=fill(s,['camera','dorm','dorm']);
   const p=previewWeek(s,w,R,F);
-  const cells=2*s.members.length; // 하루 · 오전 오후
-  expect(p.blocks[0]!.after.popularity-p.blocks[0]!.before.popularity).toBeCloseTo(R.weekBlocks.shortformPopularity*cells,5);
+  // 멤버마다 한 업무로 찍지만 넷을 합친 반나절이 활동 한 번의 폭(DEC-411). 오전 · 오후 두 번
+  const half=crowdBand(R.weekBlocks.shortformPopularity*s.members.length,R),rise=p.blocks[0]!.after.popularity-p.blocks[0]!.before.popularity;
+  expect(rise).toBeCloseTo(half*2,5);
   const order={uid:'x',task:'train_variety',approach:'camera',members:[s.members[0]!.id]};
   const pop=(x:object)=>resolveTask(structuredClone(s),{...order,...x},600,new Rng(1),R,'success').event.deltas.filter(d=>d.kind==='group'&&d.key==='popularity');
   expect(pop({})).toEqual([]);

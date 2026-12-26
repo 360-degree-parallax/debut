@@ -3,7 +3,7 @@
 // 우선순위: S 카드(데뷔) > A 도장(승급 > 월말 장부 > 대성공) > 장면 전환(사건 > 새 주 > 아침 > 밤) > B 숫자 떠오름.
 // S · 장면 전환은 혼자, A 도장은 숫자와 함께 나올 수 있음.
 import { useEffect, useRef } from 'preact/hooks';
-import { points } from '../core/points';
+import { displayChange } from '../core/points';
 import type { GameState, Grade } from '../core/model';
 import { windowOf } from '../core/activity';
 import { calOf } from '../core/calendar';
@@ -36,7 +36,7 @@ export function floatsOf(s: GameState, c: GameState['results'][number]): FloatIt
   const items = [...v.members.flatMap((m) => m.items), ...v.others].filter((i) => i.x.unit !== '원');
   const out: FloatItem[] = [];
   for (const { x } of items) {
-    const n = x.from === undefined ? Math.round(x.by * 10) / 10 : points(x.by, R);
+    const n = Math.round(displayChange(x, R) * 10) / 10;
     if (!Number.isFinite(n) || n === 0) continue;
     out.push({ text: sgn(n), up: n > 0 });
     if (out.length >= 3) break;
