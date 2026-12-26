@@ -144,12 +144,14 @@ try {
   const end=p.locator('.df-go');
   const must=p.locator('.nm-item[data-must]');
   await start('night');
-  await end.click();
-  assert.ok(await end.evaluate(e=>e.classList.contains('is-locked')&&!e.disabled),'잠긴 모습이지만 누르면 까닭을 알려 줌');
+  assert.match(await end.innerText(),/게시물 검수하기/,'다음 날 단추가 남은 검수를 알려 줌');
   assert.match(await must.innerText(),/검수해야 하루를 마칠 수 있어요/,'검수는 넘길 수 없음');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).day),7);
   await shots('endday');
   await sane('.nm-todo','하루 끝 목록');
+  await end.click();
+  await p.locator('.wr').first().waitFor();
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('debut-save')).day),7,'검수를 열 뿐 하루는 그대로');
   await start('reply');
   assert.equal(await p.locator('[data-night-item]').count(),1);
   await end.click(); // 한 번

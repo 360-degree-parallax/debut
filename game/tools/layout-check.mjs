@@ -1065,8 +1065,9 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await openTeam(page, '나와 회사');
   await press('[data-team-company]');
   await seen('.t1-co', 'TEAM 회사와의 관계(나와 회사)');
-  await press('.t1-co .nb-row');
-  await seen('.nb-relbox', 'TEAM 관계(회사 → 상세)');
+  await tap44('TEAM 회사와의 관계');
+  await press('.t1-co [data-co]:not([aria-pressed=true])');
+  await seen('.t1-co [aria-pressed=true] .t1-co-more', 'TEAM 관계(회사 → 누른 사람)');
 
   // 지나온 길 사진 벽(DEC-249) → 장면 크게 → 다시 보기 · 그 주의 기록 · 남은 일 · 컬렉션
   await openTeam(page, '지나온 길');
@@ -1122,7 +1123,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   await tap44('TEAM 사무실');
   if (await page.locator('[data-office="note"]').count()) {
     await press('[data-office="note"]');
-    await rec(await page.locator('.dk-todo .nb-task').count() ? 'TEAM 사무실 → 할 일과 기록' : 'TEAM 사무실 → 할 일과 기록(안 열림)');
+    await rec(await page.locator('.dk-todo .qp-goal').count() ? 'TEAM 사무실 → 할 일과 기록' : 'TEAM 사무실 → 할 일과 기록(안 열림)');
     await page.locator('.dk-x').click();
   } else {
     await press('[data-office="week"]');

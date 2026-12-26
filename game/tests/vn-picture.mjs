@@ -25,8 +25,9 @@ try {
       if(pick) await p.locator('.vn-pick .vn-chwrap').waitFor();
       await p.waitForFunction(()=>document.querySelector('.sl-insert img').naturalWidth>0&&!document.querySelector('.sl-insert img').src.startsWith('data:'));
       const v=await p.evaluate(()=>{const i=document.querySelector('.sl-insert img'),r=i.getBoundingClientRect(),s=getComputedStyle(i);
-        return {x:r.x,y:r.y,w:r.width,h:r.height,nat:i.naturalWidth/i.naturalHeight,fit:s.objectFit,mask:s.maskImage}});
+        return {x:r.x,y:r.y,w:r.width,h:r.height,nat:i.naturalWidth/i.naturalHeight,smooth:s.imageRendering,fit:s.objectFit,mask:s.maskImage}});
       assert.equal(v.fit,'contain',at+' 자르지 않음');
+      assert.equal(v.smooth,'auto',at+' 선이 깨지지 않게 매끈하게');
       assert.ok(v.x>=-1&&v.y>=-1&&v.x+v.w<=width+1&&v.y+v.h<=height+1,at+' 화면 안 '+JSON.stringify(v));
       assert.ok(Math.abs(v.w/v.h-v.nat)<.02,at+' 그림 비율 '+v.w/v.h+' '+v.nat);
       assert.ok(Math.abs(v.h-height)<=1||Math.abs(v.w-width)<=1,at+' 화면 높이나 너비에 맞춤');

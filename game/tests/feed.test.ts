@@ -160,6 +160,20 @@ describe('② 멤버 글 검수', () => {
     expect(fixedTrust).toBeGreaterThan(0);
   });
 
+  it('결과 화면에서 반응을 다 본 글은 피드에서도 바로 같은 좋아요 · 댓글 수, 저장 뒤에도 같음', () => {
+    const st = newTestGame(5);
+    while (!openTasks(st).some((x) => x.kind === 'draft')) day(st);
+    act.feed.review(st, openTasks(st).find((x) => x.kind === 'draft')!.uid, 'fix');
+    const post = st.feed!.posts.filter((p) => p.kind === 'member').at(-1)!;
+    const seen = (x: GameState) => pulseView(x, R, Infinity).find((p) => p.id === post.id)!;
+    expect(seen(st).likes).toBe(0); // 표시가 없는 글은 전처럼 천천히 오름
+    post.settled = true;
+    for (const x of [st, deserialize(serialize(st))!]) {
+      expect(seen(x).likes).toBe(post.likes);
+      expect(seen(x).comments).toBe(Math.max(post.comments, seen(x).lines.length));
+    }
+  });
+
   it('답하지 않으면 다음 밤 멤버가 그냥 올림', () => {
     const st = newTestGame(9);
     day(st);

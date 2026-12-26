@@ -18,6 +18,10 @@ import { memberColor } from './vn-logic';
 import { portraitUrl } from './Face';
 import { given } from './week-lights';
 import { padDay } from './BookPages';
+import { faceArt } from './new-art';
+import { teamArt } from './pulse/parts';
+import { colorOf } from './WeekBlocks';
+import './quiet-pages.css';
 import relmap from '../../data/relmap.json';
 import { TEAM, bigArt, fill, type TeamNav } from './team-view';
 import { pairMoments, pairOrder, pairScreenArt, pairWords } from './team-pair-view';
@@ -241,15 +245,17 @@ export function TeamMgr({ s, id, nav }: { s: GameState; id: string; nav: TeamNav
 }
 
 export function TeamCo({ s }: { s: GameState }) {
-  const [sel, set] = useState<string | null>(null);
-  const d = sel ? companyDetail(s, sel, R) : null;
-  return <div class="t1-scroll nb-body t1-old" data-scroll="co">
+  const rows = companyRows(s, R);
+  const [sel, set] = useState(rows[0]?.id ?? '');
+  return <div class="t1-co" role="group" aria-label={RELMAP_TEXT.companyHead}>
     <h2>{RELMAP_TEXT.companyHead}</h2>
-    <div class="t1-co">
-      <ul class="nb-pairs nb-show">{companyRows(s, R).map((r) => <li key={r.id}>
-        <button class={'nb-row' + (sel === r.id ? ' on' : '')} aria-pressed={sel === r.id} onClick={() => set(r.id)}>
-          <span class="nb-rname">{r.name} → 회사</span><span class="nb-rlabel">{r.label ?? '—'}</span></button></li>)}</ul>
-      {d && <RelBox s={s} pair={null} d={d} onClose={() => set(null)} />}
-    </div>
+    {rows.map((r) => {
+      const on = r.id === sel, d = on ? companyDetail(s, r.id, R) : null;
+      return <button type="button" key={r.id} data-co={r.id} aria-pressed={on} style={{ '--c': colorOf(r.id) } as never} onClick={() => set(r.id)}>
+        <img src={portraitUrl(teamArt(r.id) ?? faceArt(r.id))} alt="" draggable={false} />
+        <span><em>{given(s, r.id)}</em><b>{r.label ?? nbText('rel', 'noLabel')}</b>
+          {d && <span class="t1-co-more"><span>{d.oneLiner ?? nbText('rel', 'noLine')}</span>{d.causes.slice(0, 2).map((c, i) => <small key={i}>{c.text}</small>)}</span>}</span>
+      </button>;
+    })}
   </div>;
 }

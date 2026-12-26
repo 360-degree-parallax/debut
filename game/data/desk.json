@@ -4,6 +4,8 @@
   "book": {
     "close": "닫기"
   },
+  "history": { "days": "함께 연습한 날", "grown": "첫날부터 지금까지", "from": "{n}에서", "same": "아직 달라진 실력이 없어요", "scenes": "함께 본 장면" },
+  "work": { "goal": "이번 주 목표", "skill": "실력 평균", "pop": "인기", "tasks": "할 일", "left": "{n}일 남음", "done": "달성 완료" },
   "log": {
     "_todo": "codex",
     "title": "할 일과 기록", "lines": "대화 기록", "linesShort": "기록", "member": "{name} 활동 이력", "memberLink": "활동 이력",

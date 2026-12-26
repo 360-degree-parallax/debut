@@ -66,6 +66,14 @@ try {
     await page.goto(base + '?dev&layoutProbe&freeze&live');
     return { page, errors };
   };
+  // 라이브 뒤에 그날의 「연습 끝」 이야기가 있으면(DEC-395) 읽고 밤으로
+  const night = async (page) => {
+    for (let i = 0; i < 12 && !await page.locator('nav.mtabs').isVisible(); i++) {
+      for (const sel of ['.vn-skip', '.fw-acts .choice', '.vn-end']) { const b = page.locator(sel).first(); if (await b.isVisible() && await b.isEnabled()) { await b.click(); break; } }
+      await page.waitForTimeout(300);
+    }
+    await page.locator('nav.mtabs').waitFor();
+  };
   const start = async (page) => {
     await page.locator('.md').waitFor();
     await page.getByRole('button', { name: '하루 시작' }).first().click();
@@ -79,7 +87,7 @@ try {
       await live.waitFor();
       assert.equal(await page.locator('nav.mtabs').count(), 0, tag + ' 라이브 중에는 아래 탭이 없음');
       await page.locator('.plive-bar button').first().click(); // 멈춤: 넘기는 것은 그림을 눌러서
-      const cuts = [], halves = new Set();
+      const cuts = [], halves = new Set(); let noon = 0;
       for (let i = 0; i < 20 && await live.count(); i++) {
         const now = await page.locator('.plive-now .plive-pic').evaluate(async (e) => { if (e.tagName === 'IMG') await e.decode().catch(() => {}); return { cut: e.dataset.cut, ok: e.tagName !== 'IMG' || e.naturalWidth === 1216 }; });
         assert.ok(now.ok, `${tag} ${id} 그림을 받지 못함 ${now.cut}`);
@@ -100,11 +108,20 @@ try {
         });
         assert.deepEqual(off, [], `${tag} ${id} ${i}`);
         if (dir) await page.screenshot({ path: join(dir, `${tag}-${id}-${i}.png`) });
+        // 오전 끝: 저절로 넘어가지 않고, 보라 칸이나 그림을 눌러야 오후(DEC-403)
+        const gate = page.locator('.plive-noon');
+        if (await gate.count()) {
+          noon++;
+          assert.equal(await live.getAttribute('data-live'), 'am', tag + ' ' + id + ' 누르기 전에는 오전');
+          const g = await gate.boundingBox(); assert.ok(g.x >= 0 && g.x + g.width <= w + 1 && g.y + g.height <= h + 1 && g.height >= 44, tag + ' 보라 칸이 화면 안');
+          if (id === 'solo') { await gate.click(); assert.equal(await live.getAttribute('data-live'), 'pm', tag + ' 보라 칸을 누르면 오후'); continue; }
+        }
         await page.locator('.plive-cam').click({ position: { x: 40, y: Math.round(h / 2) } });
       }
+      assert.equal(noon, { solo: 1, duo: 1, joint: 0 }[id], tag + ' ' + id + ' 오전 끝에서 한 번 기다림');
       assert.deepEqual([...halves], { solo: ['am', 'pm'], duo: ['am', 'pm'], joint: ['am'] }[id], tag + ' ' + id + ' 오전 · 오후(그림 없는 촬영 · 휴식은 건너뜀)');
       assert.equal(await live.count(), 0, tag + ' ' + id + ' 끝나면 닫힘');
-      await page.locator('nav.mtabs').waitFor();
+      await night(page);
       assert.deepEqual(errors, [], tag + ' ' + id);
       console.log(tag, id, cuts.join(' '));
       await page.close();
@@ -115,20 +132,27 @@ try {
   {
     const { page } = await open(saves.solo, w, h);
     await start(page); await page.locator('[data-live-skip]').click();
-    await page.locator('nav.mtabs').waitFor(); assert.equal(await page.locator('.plive').count(), 0, '건너뛰면 바로 밤');
+    await night(page); assert.equal(await page.locator('.plive').count(), 0, '건너뛰면 바로 밤');
     await page.close();
   }
   {
     const { page } = await open(saves.solo, w, h);
     await start(page); await page.locator('.plive').waitFor();
+    await page.locator('.plive-noon').waitFor({ timeout: 60000 }); await page.waitForTimeout(3000);
+    assert.equal(await page.locator('.plive').getAttribute('data-live'), 'am', '기다려도 저절로 오후가 되지 않음');
+    await page.locator('.plive-noon').click();
     await page.locator('.plive').waitFor({ state: 'detached', timeout: 60000 });
-    await page.locator('nav.mtabs').waitFor();
+    await night(page);
     await page.close();
   }
   {
     const { page } = await open(saves.dorm, w, h);
-    await start(page); await page.locator('nav.mtabs').waitFor(); await page.waitForTimeout(400);
-    assert.equal(await page.locator('.plive').count(), 0, '쉬는 날에는 라이브가 없음');
+    // 쉬는 날: 숙소에 들른 이야기 한 편만(#408 원고). 연습 능력치와 오전 끝 없이 끝나고 밤으로
+    await start(page); await page.locator('.plive').waitFor();
+    assert.match(await page.locator('.plive-title').innerText(), /숙소 휴식/, '쉬는 날에는 숙소 이야기만');
+    for (let i = 0; i < 12 && await page.locator('.plive').count(); i++) { assert.equal(await page.locator('.plive-noon').count(), 0, '쉬는 날에는 오전 끝이 없음'); await page.locator('.plive-cam').click({ position: { x: 40, y: Math.round(h / 2) } }); await page.waitForTimeout(150); }
+    await night(page);
+    assert.equal(await page.locator('.plive').count(), 0, '숙소 이야기가 끝나면 닫힘');
     await page.close();
   }
   console.log('연습실 라이브 확인 끝');
