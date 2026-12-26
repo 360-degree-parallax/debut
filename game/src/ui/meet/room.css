@@ -192,23 +192,73 @@
 .meet.meet.mroom .fl-stamp { font-weight: var(--px-w-strong); background: #120c24d9; box-shadow: 0 0 0 3px currentColor, inset 0 0 0 5px #120c24, inset 0 0 0 6px currentColor, 0 0 40px color-mix(in srgb, currentColor 40%, transparent); }
 .bd-memo { position: absolute; left: calc(var(--k) * 32); right: calc(var(--k) * 270); bottom: calc(var(--k) * 16); max-height: 46%; overflow: auto; display: flex; flex-direction: column; gap: 6px; font-size: max(var(--min), calc(var(--k) * 21)); font-weight: var(--px-w-strong); }
 
-/* ── 결과 · 공개 일정 · 곡별 파트 · 회의 기록 (배치는 그대로) ── */
+/* ── 앨범 재킷(DEC-384): 고치기 · 결과. --k = 시안 993×459의 1px(meet.css) ── */
+.meet-jacket .meet-cv { font-weight: var(--px-w-text); }
+.meet-jacket .meet-cv * { box-sizing: border-box; }
+.jk-art { position: absolute; left: 5.6%; top: 50%; width: min(34cqw, 68cqh); aspect-ratio: 1; transform: translateY(-50%) rotate(-4deg); background-size: cover; background-repeat: no-repeat; box-shadow: 0 18px 44px #000a; }
+.jk-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, #ffffff26, #fff0 30%), linear-gradient(#120c2400 62%, #120c24e0); }
+.meet.meet.mroom .jk-name { position: absolute; z-index: 1; left: 5%; right: 5%; bottom: 3%; min-width: 0; font-size: max(19px, calc(var(--k) * 29)); font-weight: var(--px-w-strong); line-height: 1.25; letter-spacing: .02em; color: #fff; }
+.meet.meet.mroom input.jk-name { width: 90%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--px-btn-sub); box-shadow: none; }
+.jk-side { position: absolute; left: 43.3%; right: 3%; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: stretch; padding: max(10px, calc((100cqh - var(--k) * 459) / 2 + var(--k) * 30)) 0 max(8px, calc((100cqh - var(--k) * 459) / 2 + var(--k) * 18)); overflow-y: auto; }
+@container (max-width: 899px) { .jk-side { padding: 10px 0 8px; } }
+.meet.meet.mroom .jk-title { margin: 0; color: #fff; font-size: max(22px, calc(var(--k) * 30)); line-height: 1.2; }
+.jk-sub { font-size: max(var(--min), calc(var(--k) * 14)); color: #cdbfe8; }
+.jk-field { flex: none; margin-top: calc(var(--k) * 12); }
+.meet.meet.mroom .jk-field > b { display: block; font-size: max(var(--min), calc(var(--k) * 13.5)); line-height: 1.2; color: #c9b2ff; }
+.jk-opts { display: flex; align-items: center; gap: calc(var(--k) * 10); overflow-x: auto; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 86%, #0000); mask: linear-gradient(90deg, #000 86%, #0000); }
+.meet.meet.mroom .jk-opts button { flex: none; min-width: 44px; min-height: 44px; padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; white-space: nowrap; color: #b4a6d6; font-size: max(var(--min), calc(var(--k) * 16)); font-weight: var(--px-w-text); }
+.meet.meet.mroom .jk-opts button[aria-pressed=true] { color: #fff; font-size: max(22px, calc(var(--k) * 25)); font-weight: var(--px-w-strong); margin-right: calc(var(--k) * 8); }
+.meet.meet.mroom .jk-opts button:disabled { color: #82739f; }
+.jk-foot { display: flex; flex: none; align-items: flex-end; justify-content: flex-end; gap: 10px; margin-top: auto; padding-top: 6px; }
+.jk-foot > :first-child:not(.jk-go) { margin-right: auto; }
+.meet.meet.mroom .jk-go { flex: none; min-width: max(150px, calc(var(--k) * 150)); }
+
+/* 파트 막대: 누르면 곡별 파트 */
+.meet.meet.mroom .jk-parts { flex: none; display: flex; flex-direction: column; margin: calc(var(--k) * 10) 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; text-align: left; }
+.jk-part { display: grid; grid-template-columns: auto max(44px, calc(var(--k) * 44)) minmax(0, 1fr) max(40px, calc(var(--k) * 40)); align-items: center; gap: calc(var(--k) * 10); height: max(34px, calc(var(--k) * 40)); font-size: max(var(--min), calc(var(--k) * 14.5)); }
+.jk-face, .meet .jk-part .px-face { display: block; width: max(30px, calc(var(--k) * 34)); height: max(30px, calc(var(--k) * 34)); --px-face: max(30px, calc(var(--k) * 34)); border-radius: 50%; object-fit: cover; object-position: 50% 12%; }
+.jk-part > i { display: block; height: 5px; background: #ffffff18; }
+.jk-part > i > i { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 40%, #0000), var(--c)); }
+.jk-part em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 공개 일정: 가는 선 위 네 날. 날짜를 누르면 − / + */
+.jk-line { flex: none; display: grid; margin-top: calc(var(--k) * 12); }
+.jk-day { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.meet.meet.mroom .jk-date b { color: #fff; }
+.meet.meet.mroom .jk-date { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; text-align: left; }
+.jk-date b { font-size: max(var(--min), calc(var(--k) * 14)); line-height: 1.3; white-space: nowrap; }
+.jk-date i { position: relative; width: 100%; height: 9px; margin: 3px 0 5px; }
+.jk-date i::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: #c9b2ff80; }
+.jk-date i::after { content: ''; position: absolute; left: 0; top: 0; width: 9px; height: 9px; border-radius: 50%; background: #c9b2ff; box-shadow: 0 0 10px #a673ff; }
+.jk-date span, .jk-day small { font-size: max(var(--min), calc(var(--k) * 14)); color: #cdbfe8; line-height: 1.3; }
+.jk-date[aria-expanded=true] span { color: #fff; font-weight: var(--px-w-strong); }
+.jk-move { display: flex; gap: 4px; }
+.meet.meet.mroom .jk-move button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--px-btn-sub); color: #fff; font-size: 20px; }
+.meet.meet.mroom .jk-move button:disabled { opacity: .35; }
+.jk-status { flex: none; margin-top: 4px; font-size: var(--min); line-height: 1.3; color: #d5c9ea; }
+.meet.meet.mroom .jk-foot .m-chip.aa-teaser { text-align: left; }
+.jk-day:last-child .jk-move { align-self: flex-end; }
+/* 568×320: 파트 막대를 두 열로 접어 날짜 조절까지 한 화면 */
+@media (max-height: 340px) {
+  .jk-side { padding: 6px 0; }
+  .meet.meet.mroom .jk-parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; margin-top: 4px; }
+  .jk-part { height: 28px; gap: 6px; }
+  .jk-line { margin-top: 4px; }
+  .jk-field { margin-top: 4px; }
+}
+
+/* ── 곡별 파트 · 시트 ── */
 .meet.mroom .cc-title, .meet.mroom .dn-sheet h3 { color: #fff; }
-.meet.mroom .dn-panel { border: 1px solid #ffffff2e; border-radius: 6px; background: #1b1235d9; }
-.meet.mroom .dn-dots::before { background: #c9b2ff; }
-.meet.mroom .dn-dot > i { background: #c9b2ff; box-shadow: 0 0 14px #8a55f2; }
-.meet.meet.mroom .dn-dot > i + span { font-family: var(--px-ui-font); }
-.meet.meet.mroom .dn-move button, .meet.meet.mroom .rd-parts button, .meet.meet.mroom .ab-editor button { border-radius: 0; box-shadow: none; background: var(--px-btn-sub); }
+.meet.meet.mroom .rd-parts button { border-radius: 0; box-shadow: none; background: var(--px-btn-sub); }
 .meet.meet.mroom .rd-parts button.rd-main { background: var(--px-btn-main); }
 .meet.mroom .rd-block { border-radius: 6px; }
-.meet.mroom .dn-sheet .rd-shares span, .meet.mroom .ab-editor input, .meet.mroom .ab-editor select { border-radius: 6px; box-shadow: 0 0 0 1px #ffffff40; }
+.meet.mroom .dn-sheet .rd-shares span { border-radius: 6px; box-shadow: 0 0 0 1px #ffffff40; }
 
 @keyframes mr-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .meet.meet.mroom .split-side, .meet.meet.mroom .cc-thumb, .po-beam { transition: none; } .ln-bubble, .po-text .sp-warn { animation: none; } .meet.meet.mroom .m-go:active { transform: none; } }
-@media (max-height: 340px) { .meet.mroom .dn-move { margin-top: -6px; } }
 
 /* 판 · 말풍선: 둥근 외곽선 없이 옆으로 사라지는 어둠(px-btn.css의 단추와 같은 결) */
-.meet.mroom :is(.sp-detail, .sp-ask, .ln-back, .dn-panel) { border: 0; border-radius: 0; box-shadow: none; background: var(--px-line) left bottom/100% 1px no-repeat, #1a1136fa; }
+.meet.mroom :is(.sp-detail, .sp-ask, .ln-back) { border: 0; border-radius: 0; box-shadow: none; background: var(--px-line) left bottom/100% 1px no-repeat, #1a1136fa; }
 .meet.mroom .ln-bubble span { border: 0; border-radius: 0; background: linear-gradient(90deg, #1d133a00, #1d133aeb 14%, #1d133aeb 86%, #1d133a00); padding: 4px 28px; }
 .meet.mroom .dn-sheet .rd-shares span { border: 0; border-radius: 0; box-shadow: none; background: var(--px-opt-bg); }
 .meet.mroom .ln-slot:not(.on, .full) .ln-box { box-shadow: 0 1px 0 #8570c4; }

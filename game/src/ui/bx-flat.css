@@ -7,9 +7,6 @@
 .wrap.app .modal.meeting-scene .ms-card.modal-card .song-opt.on:not(.rd-card){border-color:transparent;background:var(--px-opt-on);background-origin:border-box}
 
 /* 콘셉트 회의 수정 입력 칸 */
-.wrap.app .ab-editor :is(input:not([type=range]),select){border-color:transparent;border-radius:0;box-shadow:none;background:var(--px-opt-bg);background-origin:border-box;color:#fff}
-.wrap.app .ab-editor select option{background:#1d133a}
-.wrap.app .ab-editor :is(input,select):focus-visible{background:var(--px-opt-on);outline:0}
 
 /* 첫 주 대표 보고 · 대표 보고 첨부 */
 .wrap.app .modal-card .mb-foot button.primary.wide{border-color:transparent;border-radius:0;box-shadow:none;background:var(--px-btn-main);background-origin:border-box;color:#fff;font-weight:var(--px-w-strong)}
