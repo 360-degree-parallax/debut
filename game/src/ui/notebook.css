@@ -41,7 +41,7 @@
 .nb-detail h3 { margin: var(--sp-5) 0 var(--sp-2); padding-top: 8px; border-top: 1px solid var(--line); }
 .nb-detail > details > summary { min-height: 44px; align-content: center; cursor: pointer; }
 .nb-detail .pf-facts { margin-top: 4px; }
-.nb-detail .pf-acts, .nb-detail .pf-gift, .nb-detail .pf-res { margin-top: 8px; }
+.nb-detail .pf-acts { margin-top: 8px; }
 .nb-obs { color: var(--p-text-2); margin: 6px 0; }
 .nb-list { list-style: none; padding: 0; margin: 4px 0; }
 .nb-list li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
@@ -102,7 +102,7 @@
 /* 컨셉 칩(방송 이미지 · 회사 포지션): 작은 은색 칩 2개. 수첩 카드 · 상세 · 프로필 카드 */
 .concept-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .concept-chip { max-width: 100%; padding: 1px 8px; border: 1px solid var(--t-line, var(--line)); border-radius: 999px; background: var(--t-surface-2, var(--p-surface)); color: var(--t-text-2, var(--p-text-2)); font-size: var(--fs-xs); line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* 선물하기(기존 버튼)를 상세 아래에 붙여 둠 — 새 동작 없음 */
+/* 면담 버튼을 상세 아래에 붙여 둠 — 새 동작 없음 */
 .nb-detail .pf-acts { position: sticky; bottom: 0; z-index: 2; padding: 8px 0; background: var(--t-bg, var(--p-surface)); }
 
 /* 실력 7축: 등급 글자 + 막대(숫자 없음). A 이상은 강조색 */
@@ -113,7 +113,7 @@
 .nb-sk.hi .nb-sk-g { color: var(--t-accent); }
 .nb-sk.hi .nb-sk-f { background: var(--t-accent); }
 
-/* 멤버 상세 아래 고정 줄: 선물하기 · 면담 */
+/* 멤버 상세 아래 고정 줄: 면담 */
 .nb-detail .pf-acts { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; background: var(--p-bg, var(--bg)); }
 .nb-detail .pf-acts button { min-height: 44px; }
 

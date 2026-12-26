@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { RULES as R } from '../src/core/config';
 import { absNow, ensureChat, replyChat, threadOptions } from '../src/core/chat';
 import { fandomNameDue, fixedIntroView, fixedMorning, fixedOf, fixedRecord, linkPrompt, LINK_THREAD } from '../src/core/fixed4';
-import { groupVoteDue } from '../src/core/naming';
 import { fwPick } from '../src/core/firstweek';
 import { forceIncident } from '../src/core/incidents';
 import type { GameState } from '../src/core/model';
@@ -341,7 +340,7 @@ describe('옛 저장 호환', () => {
 });
 
 describe('DEC-117: 그룹 이름(DAY 1) · 팬덤 이름(DAY 5) · 네 명 합동 연습', () => {
-  it('단체 인사 다음에 그룹 이름을 지음: 이름 칸에 들어가고 이름 카드가 남으며 데뷔 뒤 이름 투표는 안 열림', () => {
+  it('단체 인사 다음에 그룹 이름을 지음: 이름 칸에 들어가고 이름 카드가 남음', () => {
     const st = started(3);
     act.t4.next(st); act.t4.done(st, false);
     expect(fixedIntroView(st)!.step).toBe('name');
@@ -363,9 +362,6 @@ describe('DEC-117: 그룹 이름(DAY 1) · 팬덤 이름(DAY 5) · 네 명 합�
     const again = reload(st);
     expect(again.group.name).toBe('온새미');
     expect(again.results.filter((c) => c.id === 't4:name')).toHaveLength(1);
-    // 데뷔 뒤 단톡 투표는 없음
-    again.company.debutDay = again.day;
-    expect(groupVoteDue(again)).toBe(false);
   });
 
   it('이름 단계 도중 저장해도 이어서 이름 칸이 열린다', () => {
@@ -458,7 +454,7 @@ describe('DEC-117: 그룹 이름(DAY 1) · 팬덤 이름(DAY 5) · 네 명 합�
     expect(two.deltas).toEqual(pair.deltas);
   });
 
-  it('옛 저장: 두 명 합동 연습 그대로, 그룹 이름은 데뷔 뒤 투표, 팬덤 이름 줄 없음', () => {
+  it('옛 저장: 두 명 합동 연습 그대로, DAY 1 그룹 이름 칸 · 팬덤 이름 줄 없음', () => {
     const old = newStoryGame(5, 'select');
     act.nameCompany(old, '온결엔터'); act.prologue(old, '한결', 'f', 'nerve');
     for (const c of old.opening!.select!.cands.slice(0, 5)) act.togglePick(old, c.member.id);
@@ -470,8 +466,6 @@ describe('DEC-117: 그룹 이름(DAY 1) · 팬덤 이름(DAY 5) · 네 명 합�
     expect(fandomNameDue(old, R)).toBe(false);
     expect(act.t4.nameGroup(old, '늘봄')).toBeTruthy(); // 새 흐름 전용
     expect(old.naming!.group).toBe(false);
-    old.company.debutDay = old.day;
-    expect(groupVoteDue(old)).toBe(true); // 옛 흐름의 데뷔 뒤 이름 투표는 그대로
     expect(old.hand?.cards.some((c) => c.task === 'train_team4') ?? false).toBe(false);
   });
 });

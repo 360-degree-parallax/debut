@@ -1899,7 +1899,7 @@
     }
   },
   "profile": {
-    "_about": "멤버 프로필 놀이(DEC-092): 생일 사건 · 선물 · 좋아함/싫어함 알아내기. 엔진은 src/core/bonds.ts, 글은 data/bonds.json. 값은 모두 가안",
+    "_about": "멤버 프로필 놀이(DEC-092): 생일 사건 · 좋아함/싫어함 알아내기. 엔진은 src/core/bonds.ts, 글은 data/bonds.json. 값은 모두 가안",
     "calendar": {
       "value": {
         "startMonth": 1,
@@ -1920,27 +1920,6 @@
       "value": { "countMs": 7000, "exactMs": 500, "autoMs": 3000 },
       "status": "가안",
       "source": "DEC-232 생일 「열두 시 정각」: 23:59→00:00 연출 길이(countMs) · 정각으로 보는 앞뒤 폭(exactMs) · 정각 뒤 안 누르면 늦음으로 보내는 시각(autoMs). 갈래는 대사 · 순서만 바꾸고 수치는 같음"
-    },
-    "gift": {
-      "value": {
-        "cost": 30000,
-        "perDay": 1,
-        "sameMemberDays": 7,
-        "like": {
-          "rapport": 2,
-          "mental": 2
-        },
-        "plain": {
-          "rapport": 0.5,
-          "mental": 0
-        },
-        "dislike": {
-          "rapport": -1,
-          "mental": -1
-        }
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-character-schema.md §2-6 ④ 선물 카드: 수첩 「선물하기」 1번 = 3만원, 하루 1번, 같은 멤버는 7일 뒤. giftReaction +1(좋아함) · 0 · −1(싫어함)마다 라포 · 멘탈 변화. +1 · −1이면 그 낱말을 알아냄"
     }
   },
   "naming": {
@@ -1956,17 +1935,7 @@
         "group": "데뷔조"
       },
       "status": "가안",
-      "source": "이름을 짓기 전 글 칸({회사} · {그룹})에 들어가는 말. 회사는 프롤로그에서, 그룹은 데뷔 단톡 투표에서 바뀜"
-    },
-    "vote": {
-      "value": {
-        "proposerRapport": 1,
-        "ceoTrust": 1,
-        "majorityMotivation": 1,
-        "members": 3
-      },
-      "status": "가안",
-      "source": "08-spec/systems/con-05-debut-album.md §1-1 2일 단톡 그룹명 투표: 대표 1 + 멤버 2가 후보를 냄, 멤버 표가 갈림. 고른 후보를 낸 멤버 라포 +1 · 대표 후보면 신임 +1 · 표가 가장 많은 후보면 전원 의욕 +1(직접 쓰면 효과 없음)"
+      "source": "이름을 짓기 전 글 칸({회사} · {그룹})에 들어가는 말. 회사는 프롤로그에서, 그룹은 DAY 1 이름 짓기에서 바뀜"
     }
   },
   "alumni": {

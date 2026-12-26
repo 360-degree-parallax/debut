@@ -18,7 +18,7 @@
 .wrap.app .ep-head button { min-height: 44px; min-width: 44px; margin: 0; border: 0; background: none; box-shadow: none; color: #fff; text-shadow: 0 2px 16px #120c24; white-space: nowrap; }
 .wrap.app .ep-head .ep-back { display: flex; align-items: center; gap: calc(14 * var(--u)); padding: 0; font-size: max(18px, calc(26 * var(--u))); font-weight: 800; }
 .wrap.app .ep-back i { font-style: normal; color: var(--fl-mint, #bafffc); }
-.wrap.app .ep-head .ep-chip { padding: 0 14px; border: 1px solid #ffffff55; border-radius: 22px; background: #120c24b0; font-size: max(13px, calc(15 * var(--u))); font-weight: 700; }
+.wrap.app .ep-head .ep-chip { padding: 0 14px; border: 0; border-radius: 0; background: var(--px-btn-sub); font-size: max(13px, calc(15 * var(--u))); font-weight: 700; }
 .wrap.app .ep-chip b { margin-left: 6px; color: var(--fl-mint, #bafffc); }
 
 /* 예시 표시: 오른쪽 그림(얼굴) 위가 아니라 왼쪽 글 아래 */
@@ -36,6 +36,9 @@
   .ep-side .ep-icon { display: none; }
   .ep-side h2 { margin-top: 0; }
 }
+
+/* 저장한 것: 네모 사진 · 1px 흰 선 */
+.wrap.app .ep-saved .ep-card { border: 1px solid #fff; border-radius: 0; box-shadow: 0 16px 34px #0009; }
 
 /* 지나온 길: 사진 벽 모양 예시(DEC-249). 모서리 · 기울임 없이 4px 틈 */
 .wrap.app .ep-road .ep-card { border-radius: 0; box-shadow: none; }

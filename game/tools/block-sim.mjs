@@ -68,7 +68,6 @@ const { moneyBlock } = await load('/src/core/exit.ts');
 const { recommendParts, songMeetingOpen } = await load('/src/core/song.ts');
 const { roleMeetingOpen, PART_AXES } = await load('/src/core/team.ts');
 const { conceptMeetingOpen, conceptMeetingView } = await load('/src/core/concept.ts');
-const { groupVoteOpen } = await load('/src/core/naming.ts');
 const { weekendInvite, answerWeekend } = await load('/src/core/weekend.ts');
 const { assignBlock, blockOptions, BLOCKS, WEEKDAYS } = await load('/src/core/week-blocks.ts');
 const { growthAmount } = await load('/src/core/effects.ts');
@@ -319,7 +318,6 @@ function run(seed) {
         if (e) { out.meetErr = (out.meetErr ?? 0) + 1; act.team.close(s); if (cm.step !== 'done' && s.team) s.team.meeting = null; }
         did = true;
       }
-      if (groupVoteOpen(s)) { act.nameGroup(s, 0); did = true; }
       if (!did) break;
     }
   };

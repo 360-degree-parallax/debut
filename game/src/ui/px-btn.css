@@ -58,24 +58,24 @@
 /* 새 소식 숫자 */
 .wrap.app:is(.tab-me,.tab-mail,.tab-pulse,.tab-chat):is(.tab-me,.tab-mail,.tab-pulse,.tab-chat)>nav.mtabs .bn,.wrap.app.tab-today>nav.mtabs .bn{background:#8a55f2!important;color:#fff!important;font:600 13px/18px var(--px-ui-font)!important;letter-spacing:0!important}
 
-/* ── 작은 창(기본 화면 · DEC-223): 선물 · 그룹 레벨 · 잠시 멈춤 · 기다릴 때 · 끊김/오류/저장 손상, 그리고 확인 창 · 알림 한 줄 · 빈 화면 ── */
-.axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-pause,.ax-dk-wait,.ax-dk-halt),.wrap.app .ep,.scene-held,.ds-toast{font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
-.axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-pause,.ax-dk-wait,.ax-dk-halt) :is(.ax-t,.ax-num span){font-weight:var(--px-w-strong);letter-spacing:var(--px-track)}
-.axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-halt) :is(.ax-t.soft,.ax-num span){font-weight:var(--px-w-text)}
+/* ── 작은 창(기본 화면 · DEC-223): 그룹 레벨 · 잠시 멈춤 · 기다릴 때 · 끊김/오류/저장 손상, 그리고 확인 창 · 알림 한 줄 · 빈 화면 ── */
+.axs:is(.ax-dk-level,.ax-dk-pause,.ax-dk-wait,.ax-dk-halt),.wrap.app .ep,.scene-held,.ds-toast{font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
+.axs:is(.ax-dk-level,.ax-dk-pause,.ax-dk-wait,.ax-dk-halt) :is(.ax-t,.ax-num span){font-weight:var(--px-w-strong);letter-spacing:var(--px-track)}
+.axs:is(.ax-dk-level,.ax-dk-halt) :is(.ax-t.soft,.ax-num span){font-weight:var(--px-w-text)}
 /* 중요 */
-.axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-pause,.ax-dk-halt) :is(button,label).ax-btn.on,
+.axs:is(.ax-dk-level,.ax-dk-pause,.ax-dk-halt) :is(button,label).ax-btn.on,
 .dk-confirm-row .dk-yes,.wrap.app .dk-confirm-row .dk-yes,
 .wrap.app .ep .ep-side .ep-go,.scene-held button,
 .wrap.app .dk-files .primary,.dk-files .primary{border:0!important;border-radius:0!important;background:var(--px-btn-main)!important;box-shadow:none!important;color:#fff!important;font-weight:var(--px-w-strong)}
 /* 보조: 그림 위라 뒤에 어둠 */
-.axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-pause,.ax-dk-halt) button.ax-btn:not(.on),
+.axs:is(.ax-dk-level,.ax-dk-pause,.ax-dk-halt) button.ax-btn:not(.on),
 .dk-confirm-row .dk-no,.wrap.app .dk-confirm-row .dk-no{border:0!important;border-radius:0!important;background:var(--px-btn-art)!important;box-shadow:none!important;color:#fff!important;font-weight:var(--px-w-strong)}
 .dk-files :is(button,.filebtn):not(.primary){border-radius:0!important;background:var(--px-btn-sub)!important;box-shadow:none!important}
 /* 지우기 */
 .axs:is(.ax-dk-halt) button.ax-btn.dk-reset,.dk-confirm-row .dk-yes.danger,.wrap.app .dk-confirm-row .dk-yes.danger{background:var(--px-btn-no)!important;color:#ffb3b3!important}
 /* 누르는 순간 · 못 누름 */
-.axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-pause,.ax-dk-halt) .ax-btn.on:not(:disabled):active,.dk-confirm-row .dk-yes:not(.danger):active,.wrap.app .ep .ep-side .ep-go:active,.scene-held button:active{background:var(--px-btn-press)!important;transform:translateY(1px)}
-.axs:is(.ax-dk-gift,.ax-dk-level,.ax-dk-pause,.ax-dk-halt) button.ax-btn.ax-btn:disabled{background:var(--px-btn-off)!important;color:#a99cc8!important;opacity:1}
+.axs:is(.ax-dk-level,.ax-dk-pause,.ax-dk-halt) .ax-btn.on:not(:disabled):active,.dk-confirm-row .dk-yes:not(.danger):active,.wrap.app .ep .ep-side .ep-go:active,.scene-held button:active{background:var(--px-btn-press)!important;transform:translateY(1px)}
+.axs:is(.ax-dk-level,.ax-dk-pause,.ax-dk-halt) button.ax-btn.ax-btn:disabled{background:var(--px-btn-off)!important;color:#a99cc8!important;opacity:1}
 /* 알림 한 줄 */
 .ds-toast:not(:empty){border:1px solid #ffffff30;border-radius:12px;background:linear-gradient(#2a1b55,#160e2e);color:#fff;font-weight:var(--px-w-text)}
 /* 빈 화면 */

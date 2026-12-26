@@ -176,14 +176,14 @@ it('상반신을 고르는 곳에서 표정까지 같은 옷, 없는 표정은 A
   for (const scene of ['eval', 'stage-day', 'concert', 'award', 'fansign', 'shoot']) expect(wardrobe.fixed).toContain(scene);
 });
 
-it('옷 그림: 표의 모든 옷에 A0이 있고 그림 94장', () => {
+it('옷 그림: 집 옷은 A0이 있고 그림 47장(옛 연습복 그림은 지움)', () => {
   let n = 0;
-  for (const m of WARDROBE_MEMBERS) for (const o of OUTFITS.slice(1)) for (const row of 'ABC') for (let i = 0; i < 4; i++) {
+  for (const m of WARDROBE_MEMBERS) for (const o of OUTFITS.filter((x) => x === 'home')) for (const row of 'ABC') for (let i = 0; i < 4; i++) {
     const p = `roster/pixel/vn-wear/${m}-${o}-${row}${i}.webp`;
     if (hasArt(p)) n++;
     else expect(`${m} ${row}${i}`).toBe('T01 C3');
   }
-  expect(n).toBe(94);
+  expect(n).toBe(47);
 });
 
 it('보류 중: 새 옷 알림이 없고, 예전에 입힌 옷도 처음 옷으로(DEC-297)', () => {

@@ -74,7 +74,7 @@ export function MePane({openNote,openOfficeWeek,openBank,openPlan,s,run,load,dev
   },[stack]);
   const go=(k:string,id?:string,page:TeamPage=view.page)=>{
     if(k==='goals'){openPlan();return} // DEC-225 「이번 달 목표」는 팀 기록의 일정으로
-    if(k==='note'){openNote(id);return} // DEC-240 옛 프로필의 글 · 선물은 수첩 멤버 쪽
+    if(k==='note'){openNote(id);return} // DEC-240 옛 프로필의 글은 수첩 멤버 쪽
     remember();
     show(false);
     setStack(page===view.page?[...stack,{page,k,id}]:[root(page),{page,k,id}]);

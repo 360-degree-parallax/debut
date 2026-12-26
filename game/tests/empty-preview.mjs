@@ -26,7 +26,7 @@ async function open(filled,[width,height]){
     localStorage.setItem('debut-save',serialize(s));
   },filled);
   await p.goto(url,{timeout:90000});await p.waitForTimeout(1500);
-  await p.addStyleTag({content:'.devdock{display:none!important}'});
+  await p.addStyleTag({content:'.devdock.devdock[data-tools]{display:none!important}'});
   return {p,ctx};
 }
 const tab=(p,name)=>p.locator('.mtabs button',{hasText:name});

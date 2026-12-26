@@ -134,7 +134,6 @@
 | 촬영 현장 | `src/ui/act/kit.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | 매니저 책상 | `src/ui/desk/Desk.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 책상 상태 | `src/ui/desk/Status.tsx` | vn-1221/T0x.png | HOME · 가슴 |
-| 선물 | `src/ui/desk/Gift.tsx` | vn-1221/T0x.png | TEAM · 팔짱까지 |
 | 회의실 | `src/ui/MeetingScene.tsx` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 회의 · 줄 세우기 | `src/ui/meet/Lineup.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 회의 · 콘셉트 | `src/ui/meet/Concept.tsx` | vn-1221/T0x.png | HOME · 가슴 |
@@ -189,7 +188,7 @@
 | ⬜ | `art/story/bday-T02.webp` | 진태건 | 파일 이름 |
 | ⬜ | `art/story/bday-T03.webp` | 남도하 | 파일 이름 |
 | ⬜ | `art/story/bday-T20.webp` | 안준희 | 파일 이름 |
-| ⬜ | `art/story/debut.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
+| ⬜ | `art/story/debut.webp` | 표승재 | 눈으로: 2026-12-25 새 그림(DEC-366) |
 | ⬜ | `art/story/delay.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H04-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/dorm/H04-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
@@ -208,7 +207,7 @@
 | ⬜ | `art/story/monthly-close-pass.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/monthly-great.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/monthly-pass.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/monthly-retry.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
+| ⬜ | `art/story/monthly-retry.webp` | 진태건 | 눈으로: 2026-12-25 새 그림(DEC-366) |
 | ⬜ | `art/story/paid-T01.webp` | 표승재 | 파일 이름 |
 | ⬜ | `art/story/paid-T02.webp` | 진태건 | 파일 이름 |
 | ⬜ | `art/story/paid-T03.webp` | 남도하 | 파일 이름 |
@@ -244,7 +243,7 @@
 | ⬜ | `art/story/week2/song-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/week2/song-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/week2/video-1.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
-| ⬜ | `art/story/week2/video-2.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
+| ⬜ | `art/story/week2/video-2.webp` | 표승재 | 눈으로: 2026-12-25 새 그림(DEC-366) |
 | ⬜ | `art/story/weekly-great.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/weekly-pass.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |
 | ⬜ | `art/story/weekly-retry.webp` | 확인 필요 | 눈으로: 사람이 나옴, 데이터에 이름 없음 |

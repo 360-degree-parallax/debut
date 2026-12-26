@@ -6,7 +6,6 @@ import { liveCall, inRoomCall, ringing } from './chat';
 import { RULES } from './config';
 import { conceptMeetingOpen } from './concept';
 import type { EvalScene, GameState } from './model';
-import { groupVoteOpen } from './naming';
 import { openReport } from './notebook';
 import { askResults } from './raising';
 import { openEval, openWeekReport } from './opening';
@@ -65,7 +64,7 @@ export function morningKinds(st: GameState, chatOpen: boolean): MorningKind[] {
   if (openWeekReport(st)) out.push('report');
   if (openReport(st)) out.push('ledger');
   if (st.ops?.offer) out.push('offer');
-  if (roleMeetingOpen(st) || songMeetingOpen(st) || groupVoteOpen(st) || conceptMeetingOpen(st)) out.push('meeting');
+  if (roleMeetingOpen(st) || songMeetingOpen(st) || conceptMeetingOpen(st)) out.push('meeting');
   return out;
 }
 

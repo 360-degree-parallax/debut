@@ -42,6 +42,11 @@ export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm
 const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
+  // 3주 여준서의 커버 영상 · 8주 사무실에 온 태건(DEC-366)
+  ...['잘생겼다.','……와.','진짜 잘생겼네.','초인종이 울리고 여준서가 문을 열었다. 다행히도 노래를 부르고 있었다.','노래.']
+    .map(line=>['w03.side-cover|'+line,'w03-cover'] as [string,string]),
+  ...['매니저님도 그거 보세요?','언제 왔는지 진태건이 내 뒤에 서 있었다. 나는 얼른 댓글창을 닫았다.','어. 얘네 데뷔했더라.','네.','잘하네.','그쵸.']
+    .map(line=>['w08.side-stage|'+line,'w08-stage'] as [string,string]),
 ]);
 // Keep the previous script key for saved scenes without indexing a second cut.
 cuts.set('d1.call-b|태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01');
