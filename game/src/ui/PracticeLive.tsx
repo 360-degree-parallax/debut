@@ -108,7 +108,12 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
     p.result.forEach((r) => {
       rows.push({ key: i + 'end' + r.id, at: done, cls: 'end' + (r.good ? '' : ' bad'), body: <><SdFace id={r.id} size={34} /><p>{nameOf(r.id)} <b>{r.text}</b></p></> });
     });
-    if (p.rel) rows.push({ key: i + 'rel', at: done + 700, cls: 'end', body: <>{p.rel.who.map((id) => <SdFace key={id} id={id} size={34} />)}<p>{p.rel.label}</p><span class="gain"><b>+{p.rel.by}</b></span></> });
+    const mt = p.rel?.meter;
+    if (p.rel && mt) rows.push({ key: i + 'rel', at: done + 700, cls: 'end sync', body: <><SdFace id={p.rel.who[0]!} size={34} />
+      <div class="sync-in" role="img" aria-label={`${p.rel.label} ${mt.to} / ${mt.max}, +${p.rel.by}`}><p><span>{p.rel.label}</span><b>{mt.to}</b><small>/ {mt.max}</small><em>+{p.rel.by}</em></p>
+        <s style={{ '--a': colorOf(p.rel.who[0]!), '--b': colorOf(p.rel.who[1]!), '--n': mt.max } as never}>{Array.from({ length: mt.max }, (_, k) => <i key={k} class={k >= mt.to ? '' : k >= mt.to - p.rel!.by ? 'new' : 'on'} style={{ '--k': k } as never} />)}</s></div>
+      <SdFace id={p.rel.who[1]!} size={34} /></> });
+    else if (p.rel) rows.push({ key: i + 'rel', at: done + 700, cls: 'end', body: <>{p.rel.who.map((id) => <SdFace key={id} id={id} size={34} />)}<p>{p.rel.label}</p><span class="gain"><b>+{p.rel.by}</b></span></> });
   });
 
   const said = (list: Said, key: string) => list.map(({ who, text }, i) => <div key={key + i} class={'plive-row ' + (who === '' ? 'tell' : who === 'manager' ? 'me' : 'say')}>

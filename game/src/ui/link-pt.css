@@ -165,7 +165,7 @@ dialog.gl-view footer .gl-heart.on{color:#ffc4f0}
 /* LINK 먼저 연락하기 · UX 초안. 기존 가로 패널 안에서 목록만 스크롤한다. */
 .lkx .fp .daily-tabs{display:flex;align-items:center;flex:none;gap:14px;border-bottom:1px solid #59457d}
 .lkx .fp .daily-tabs b,.lkx .fp .daily-past b{color:#a2f6f5;font-size:13px}
-.lkx .fp .daily-tabs button{min-height:35px;border:none;border-bottom:2px solid transparent;color:#c4b3df;background:none;font:inherit;font-size:14px;padding:0 3px;cursor:pointer}
+.lkx .fp .daily-tabs button{min-height:44px;min-width:44px;border:none;border-bottom:2px solid transparent;color:#c4b3df;background:none;font:inherit;font-size:14px;padding:0 3px;cursor:pointer}
 .lkx .fp .daily-tabs button[aria-pressed=true]{border-bottom-color:#d9baff;color:white;background:linear-gradient(transparent 45%,#6233a962)}
 .lkx .fp .daily-past{justify-content:flex-start;overflow-y:auto;min-height:0}
 .lkx .fp .daily-past li{border-bottom:1px solid #564278;padding:8px;font-size:15px}
@@ -174,5 +174,5 @@ dialog.gl-view footer .gl-heart.on{color:#ffc4f0}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list .fp-row{flex-direction:row-reverse;gap:0;background:#30214f80;box-shadow:inset 0 -1px #6d59a8}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list li.on .fp-row{background:linear-gradient(90deg,#7040be,#39235e);box-shadow:inset 0 0 0 1px #d4bafa}
 .wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list .fp-row .fp-bub{flex:1;max-width:none;justify-content:flex-start;text-align:left;background:none;box-shadow:none;padding:6px 10px;font-size:15px}
-.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list .fp-row .fp-why{flex:none;color:#a2f6f5;font-size:12px;padding-right:12px}
+.wrap.app:is(.tab-chat,.tab-today) .lkx .fp .daily-list .fp-row .fp-why{flex:none;color:#a2f6f5;font-size:13px;padding-right:12px}
 .lkx .fp .daily-past summary{cursor:pointer;color:#ddcaff}

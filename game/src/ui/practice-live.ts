@@ -9,6 +9,8 @@ import { CARD_TEXT, methodNo, togetherLook } from '../core/morning-card';
 import { visitsOn, type Visit } from '../core/morning-detail';
 import { FOCUS_SKILL, actFor, actOf, type Focus } from '../core/week-blocks';
 import type { Job, StudioState } from '../core/studio';
+import { syncOf } from '../core/duo-practice';
+import { pairKey } from '../core/model';
 import { hasArt } from '../art';
 import NOTES from '../../data/practice-lines.json';
 
@@ -16,6 +18,8 @@ export type Stage = 'start' | 'mid' | 'good' | 'bad';
 /** 그림 한 장이 나올 자리. src가 없으면 그 사람의 새 그림이 아직 없어 반신으로 세움 */
 export interface Shot { who: string; stage: Stage; src?: string }
 export interface LiveGain { id: string; label: string; from: number; by: number }
+/** meter: 호흡만. 이 부분이 끝났을 때의 칸(to)과 가득 찼을 때의 칸 */
+export interface LiveRel { who: string[]; label: string; by: number; meter?: { to: number; max: number } }
 export interface LivePart {
   half: 'am' | 'pm' | 'day'; start: number; end: number; title: string; task: string; approach?: string;
   people: string[]; before: Shot[]; after: Shot[];
@@ -23,7 +27,7 @@ export interface LivePart {
   result: { id: string; good: boolean; text: string }[];
   /** 매니저 지문은 빈 id, 직접 말할 때만 발화자 id */
   notes: { id: string; text: string }[];
-  gains: LiveGain[]; rel?: { who: string[]; label: string; by: number };
+  gains: LiveGain[]; rel?: LiveRel;
 }
 type Has = (p: string) => boolean;
 type Receipt = StudioState['receipts'][number];
@@ -160,6 +164,13 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
       gains,
       ...(visit?.gain && visit.rel ? { rel: { who: visit.who ?? visit.ids, label: visit.rel === 'sync' ? CARD_TEXT.sync : REL_LABEL[visit.rel], by: visit.rel === 'sync' ? RULES.morningCard.sync : RULES.morningCard.by } } : {}),
     });
+  }
+  // 호흡은 지금까지 쌓인 칸도(DEC-412). 저장에는 하루가 끝난 값만 있어, 같은 짝이 오후에 더 올랐으면 그만큼 뺀다
+  const later: Record<string, number> = {};
+  for (const p of [...out].reverse()) if (p.rel?.label === CARD_TEXT.sync) {
+    const [a, b] = p.rel.who as [string, string], k = pairKey(a, b), max = RULES.duoPractice.max, to = syncOf(s, RULES, a, b) - (later[k] ?? 0);
+    later[k] = (later[k] ?? 0) + p.rel.by;
+    p.rel.meter = { to: Math.max(p.rel.by, Math.min(max, to)), max };
   }
   return joinDay(out);
 }

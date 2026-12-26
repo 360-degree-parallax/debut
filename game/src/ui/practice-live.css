@@ -47,6 +47,18 @@
 .plive-row.end.bad p b{color:#ffb3b3}
 .plive-row .gain{flex:none;font-variant-numeric:tabular-nums;color:#e6dcf7}
 .plive-row .gain b{margin-left:4px;color:#fff}
+.sync-in{flex:1;min-width:0}
+.sync-in p{display:flex;align-items:baseline;gap:calc(5 * var(--u));margin-bottom:calc(6 * var(--u))}
+.sync-in span{margin-right:auto;color:#d5c9ea}
+.plive-row .sync-in b{font-size:max(18px,calc(21 * var(--u)))}
+.sync-in small{font-size:max(13px,calc(14 * var(--u)));color:#b8a9d6}
+.sync-in em{margin-left:3px;font-style:normal;font-weight:var(--px-w-strong);color:#c9b2ff}
+/* 두 사람의 색이 이어짐. 빈 칸은 같은 색을 옅게, 방금 오른 칸은 하얗게 켜졌다가 빛남 */
+.sync-in s{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;height:max(8px,calc(10 * var(--u)))}
+.sync-in i{--k-c:color-mix(in srgb,var(--b) calc(var(--k) / (var(--n) - 1) * 100%),var(--a));background:color-mix(in srgb,var(--k-c) 34%,#1b1236)}
+.sync-in i:is(.on,.new){background:var(--k-c)}
+.sync-in i.new{box-shadow:0 0 10px var(--k-c);animation:plive-sync 1.6s ease-out both}
+@keyframes plive-sync{0%{background:color-mix(in srgb,var(--k-c) 34%,#1b1236);box-shadow:none}35%{background:#fff;box-shadow:0 0 14px #fff}}
 .plive-row.tell{color:#d5c9ea}
 .plive-row.me{justify-content:flex-end;padding-left:calc(40 * var(--u))}
 .plive-row.me p{flex:0 1 auto;padding:calc(7 * var(--u)) calc(12 * var(--u));border-radius:12px 4px 12px 12px;background:#6f3fe0}
@@ -56,7 +68,7 @@
 .plive .plive-picks button{min-height:max(48px,calc(50 * var(--u)));margin:0;padding:6px 12px;border:0;border-radius:0;background:var(--px-btn-main);box-shadow:none;color:#fff;font:inherit;font-size:max(15px,calc(16 * var(--u)));line-height:1.35;text-align:left;cursor:pointer;word-break:keep-all}
 .plive .plive-picks button:active{background:var(--px-btn-press)}
 .plive .plive-picks button:focus-visible{outline:2px solid #bafffc}
-@media (prefers-reduced-motion:reduce){.plive-now,.plive-row{animation:none}}
+@media (prefers-reduced-motion:reduce){.plive-now,.plive-row,.sync-in i.new{animation:none}}
 
 /* 오전 끝: 보던 화면 그대로, 오른쪽 아래 보라 칸을(또는 어디든) 누르면 오후 */
 .plive-bar>b{flex:none;font-size:max(14px,calc(15 * var(--u)));font-weight:var(--px-w-strong);line-height:44px}

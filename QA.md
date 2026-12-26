@@ -1,7 +1,7 @@
 # DEBUT 검수·결함 대장
 
 2026-12-26 · Codex · CONTENT-01~03 · free-eight.test.ts 26건 및 seen-moments·css-order 포함 40건 통과. 방문 약속과 퇴근 시 체력 표시, 동행 정산, 재사용 1회, 미공개 차단과 9주차 경계 확인. 검사는 조건별 분기 기준.
-2026-12-26 · Claude · [DEC-412](06-decisions/decision-log.md) · 가로 568 · 844 · 1363에서 새 게이지와 단추를 눈으로 확인. 전체 화면 검사는 배포 검사에서 함께 돌림. 실기기 확인은 남음.
+2026-12-26 · Claude · [DEC-412](06-decisions/decision-log.md) · 가로 568 · 844 · 1363에서 새 게이지와 단추를 눈으로 확인. tests/practice-live-ui.mjs(배포 검사 목록에 없어 직접 돌림)도 여섯 크기 통과. #409 「먼저 연락하기」의 탭을 44px로, 작은 글씨를 13px로 고침. 실기기 확인은 남음.
 
 2026-12-26 · Claude · [DEC-411](06-decisions/decision-log.md) · 인기 · 팬덤을 보이는 곳 25군데를 점수로 바꿈. npm 단위 검사 4564 통과, 9 생략. 새 검사 tests/crowd.test.ts(폭 · 기준 · 숏폼 합). 옛 공개 모집 판의 시뮬은 옛 폭으로 돌림. 실기기 확인은 남음.
 
