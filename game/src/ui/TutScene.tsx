@@ -188,7 +188,7 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
   },[contact]);
   if (!v || ((s.day===0||(s.day===1&&s.firstWeek08?.day2==='afternoon')||(s.day===2&&s.firstWeek08?.day3==='plan'&&slot==='night'))&&shortIntro(s)&&pendingWork(s))) return null;
   if(contact)return <button class="mainbtn go first-contact" onClick={()=>go({tab:'chat',room:null,focus:null})}>LINK · {v.id==='d1.dm'?'준희에게 답장하기':'단체 톡 열기'}</button>;
-  const optional=(shortIntro(s)||s.firstWeek08?.free)&&v.id==='d4.morning';
+  const optional=shortIntro(s)&&!s.firstWeek08?.free&&v.id==='d4.morning';
   return <TutScene s={s} v={v} run={run} go={go} modal={modal}
     endLabel={s.day===0&&s.firstWeek08&&v.id==='d1.leave'?'LINK 열기':undefined}
     extra={optional?<button class="choice k-go fw-go" onClick={()=>run(x=>takeDohaStory(x,R))}>도하와 드라마 이야기하기</button>:null} />;

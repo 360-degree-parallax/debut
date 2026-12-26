@@ -40,9 +40,6 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
   const notes=(key:string,title:string,summary:string,rows:TutLineView[])=>{
     if(send&&rows.length)mail(s,key,title,[summary,...rows.map(r=>(r.name?r.name+'　':'')+r.text)]);
   };
-  const chat=(key:string,room:string,rows:TutLineView[])=>{
-    if(send)link(s,key,room,rows);
-  };
   if(s.day===0&&id==='d1.first-practice'&&l.length>=96){
     // 휴대폰 선택과 자리 조정은 일지에 남기고 영상 확인부터 원문으로 이어 간다.
     notes('tripod','첫 연습 · 삼각대 앞에서','진태건 폰으로 촬영. 넷이 다 나오려면 안준희가 옆 사무실까지 가야 한다는데…',[...l.slice(0,61),...l.slice(77,81)]);
@@ -57,43 +54,19 @@ export function tutorialChannels(s:GameState,v:TutView,send=false):TutView{
     notes('handover','인수인계 · 태건의 폴더','첨부 — 대관 내역, 영수증, 대표님한테 말씀드리기.txt 외. 작성자 진태건.',l.slice(0,61));
     return {...v,lines:l.slice(61)};
   }
-  if(s.day===9&&id==='w02.lyrics'){
-    notes('lyrics','연습 일지 · 가사','남도하 파트 다시 듣기. 이번엔 가사 안 보고.',l.slice(0,-11));
-    return {...v,lines:l.slice(-11)};
-  }
-  if(s.day===10&&id==='w02.office'){
-    notes('office','사무실 · 당사 담당자','내일 일정표 수정. 담당자 연락처가 아직 진태건 번호인 곳 확인할 것.',l.slice(0,-2));
-    return {...v,lines:l.slice(-2)};
-  }
-  if(s.day===10&&id==='w02.link'){
-    chat(id,'group',l);
-    return v;
-  }
-  if(s.day===14&&id==='d3.files'&&l.length>95){
-    notes('footage','촬영 파일 · 개인 영상','표승재가 보낸 파일에서 네 명이 전부 나오는 구간 찾기. 찍는 애도 포함해서.',l.slice(6,94));
-    notes('retake','재촬영 · 네 명이 나오는 부분','새로 찍은 두 버전 비교. 남도하가 화면에서 빠지는 구간 확인.',[...a.slice(2,46),...a.slice(48,76)]);
-    return {...v,lines:[...l.slice(0,6),...l.slice(94)],
-      after:[...a.slice(0,2),...a.slice(46,48),...a.slice(76)]};
-  }
-  if(s.day===14&&id==='d3.night'){
-    const rows=l.slice(0,55);
-    for(const room of ['ceo','T01'])chat('w03:'+room,room,rows.filter(r=>r.page==='link'&&(r.who===room||room==='T01'&&r.who==='manager')));
-    notes('review','퇴근 전 · 영상 검토','대표에게 2차본 전송. 표승재에게 원본 전달. 이어폰 끼고 소리 확인할 것.',rows.filter(r=>r.page!=='link'));
-    return {...v,lines:l.slice(55)};
-  }
-  if(s.day===21&&id==='d4.morning'){
-    notes('imitate','도하의 성대모사','진태건, 안준희까지는 알겠어. 그다음 사람은…',l.slice(11,48));
-    notes('memo','연습실 메모 · 지난 금요일','메모 마지막 줄에 남도하. 그 뒤에 아무것도 없음. 왜?',l.slice(85,117));
-    chat('w04.files','group',l.slice(117,131));
-    chat('w04.limit','T02',l.slice(137,140));
-    notes('profiles','멤버 소개 · 태건의 문서','요청 분량 세 줄. 첨부 첫 장은 표지.',l.slice(140,163));
-    return {...v,lines:[...l.slice(0,11),...l.slice(48,85),...l.slice(131,137),...l.slice(163)]};
-  }
-  if(s.day===21&&id==='d4.group'){
-    chat('w04.group','group',l.slice(0,24));
-    notes('doha','남도하 · 제가 소개할 멤버는 표승재','수신인 확인 필요. 맨 아래 ‘형한테’부터 어디까지 읽어도 되지?',l.slice(24,58));
-    chat('w04.sj','T01',l.slice(58,73).map((r,i)=>i===0?{...r,who:'T01'}:r));
-    return {...v,lines:l.slice(73)};
+  // DEC-395: 2~4주차 글은 장면에서 다 읽는다. 톡으로 주고받은 부분은 LINK에도 읽은 대화로 남긴다
+  if(!send)return v;
+  const kept=(key:string,room:string,rows:TutLineView[])=>{
+    link(s,key,room,rows);
+    const t=s.chat?.threads.find(x=>x.id==='intro:'+key);
+    if(t)t.read=true;
+  };
+  if(s.day===10&&id==='w02.link')link(s,id,'group',l);
+  if(s.day===17&&id==='d3.night')for(const room of ['ceo','T01'])
+    kept('w03:'+room,room,l.filter(r=>r.page==='link'&&(r.who===room||room==='T01'&&r.who==='manager')));
+  if(s.day===23&&id==='d4.group'){
+    kept('w04.group','group',l.slice(0,24));
+    kept('w04.sj','T01',l.slice(58,73).map((r,i)=>i===0?{...r,who:'T01'}:r));
   }
   return v;
 }

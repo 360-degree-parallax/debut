@@ -3,6 +3,7 @@ import plan from '../../data/week1-day.json';
 import one from '../../data/day1-practice.json';
 import type {GameState} from './model';
 import type {TutLine,TutScene} from './tutscene';
+import {laterBeats} from './week-beats';
 import {firstRehearsal,rehearsalLines} from './first-rehearsal';
 
 export type Spot='start'|'noon'|'end';
@@ -13,7 +14,7 @@ const ids=new Set((['morning','start','noon','end','night'] as const).flatMap(k=
 
 /** 이 저장이 새 순서로 첫 주를 시작했는가. 그 전에 시작한 저장은 옛 순서(2주차 월요일)를 끝까지 따른다 */
 export const week1Day=(s:GameState)=>!!s.opening?.t4?.flags?.[WEEK1_FLAG];
-export const beatIds=(s:GameState,spot:Spot):string[]=>week1Day(s)?at(spot,s.day):[];
+export const beatIds=(s:GameState,spot:Spot):string[]=>s.day<7?week1Day(s)?at(spot,s.day):[]:laterBeats(s,spot);
 /** 새로 고쳐 연습실 라이브가 사라졌으면 못 본 이야기를 밤에 순서대로 읽는다 */
 export const week1Scenes=(s:GameState,slot:string):string[]=>
   slot==='night'?[...at('start',s.day),...at('noon',s.day),...at('end',s.day),...at('night',s.day)]:at('morning',s.day);

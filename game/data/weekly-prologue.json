@@ -10,23 +10,10 @@
     "8": [
       "d3.time-a",
       "d3.time-b",
-      "d3.none",
-      "w02.lesson"
+      "d3.none"
     ],
-    "9": [
-      "w02.lyrics"
-    ],
-    "10": [
-      "w02.monitor"
-    ],
-    "14": [
-      "d1.greet",
-      "d3.files"
-    ],
-    "21": [
-      "d4.morning",
-      "b.drama",
-      "d2.doha"
+    "23": [
+      "w4.intro"
     ],
     "32": [
       "d5.office"
@@ -62,17 +49,14 @@
     "7": [
       "d2.junhee"
     ],
-    "8": [
-      "d3.front"
-    ],
     "10": [
       "w02.office",
       "w02.link"
     ],
-    "14": [
+    "17": [
       "d3.night"
     ],
-    "21": [
+    "23": [
       "w04.open",
       "d4.junhee",
       "d4.junhee-a",

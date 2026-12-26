@@ -3,6 +3,7 @@ import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 import {freeLink} from './link-memory';
 import {rawPostRows} from './post';
+import {dayStop} from './incidents';
 import {RULES} from './config';
 
 // 한 사건의 여러 답은 한 자리. 읽음과 회신을 구분하고 같은 날 다시 열어도 순서를 유지한다.
@@ -10,7 +11,10 @@ type Ticket={id:string;at:number;due:number;fixed:boolean;urgent?:boolean};
 const key=(t:ChatThread)=>'link:'+t.id;
 export function queued(s:GameState,id:string){
   const q=s.chat?.delivery;
-  return freeLink(s)&&!!q?.wait.includes(id);
+  if(!freeLink(s)||!q?.wait.includes(id))return false;
+  // 답해야 하루가 이어지는 일은 차례를 기다리게 숨기지 않는다. 숨기면 빈 편지함에 갇힌다(DEC-395)
+  const stop=id.startsWith('post:inc:')?dayStop(s):undefined;
+  return !stop||id!=='post:inc:'+stop.uid;
 }
 export function syncContacts(s:GameState){
   const ch=s.chat;

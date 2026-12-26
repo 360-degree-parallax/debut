@@ -37,6 +37,8 @@ tut=read('tutorial-scenes')['scenes']
 tids={x['id'] for x in tut}
 weekly=read('weekly-prologue')
 slots={k:(int(d),slot) for slot in ('morning','night') for d,ids in weekly[slot].items() for k in ids}
+beats=read('week2-4-day') # DEC-395 하루 중간에 끼는 장면
+slots.update({k:(int(d),slot) for slot in ('start','noon','end') for d,ids in beats[slot].items() for k in ids})
 for x in tut:
     k=x['id']
     a=x.get('dayMin',x.get('day'))
@@ -53,8 +55,8 @@ for x in tut:
         group='주간 프롤로그'
         chapter=re.sub(r'^DAY [0-9]+',f'WEEK {a//7+1:02}',chapter)
         if k=='d7.exit':cond='대관 답변 후 · 미납으로 연습실 입장 거절 회상'
-        if k=='d2.doha':cond='도하와 드라마 이야기 선택'
-        if k=='d3.front':cond='ans:front&!done'
+        if k=='d2.doha':cond=''
+        if k=='d3.front':cond='ans:front'
     add(group,'TUT/'+k,chapter,data('tutorial-scenes'),core('tutscene'),
         slot+' · '+(cond or '해당 순서 도달'),span(a,b),paths=paths,refs=['TUT/'+v for v in edges(cond) if v in tids],
         day=[a,b],flags=flags,action=x.get('end'),choice=x.get('choice',{}).get('id'))

@@ -20,7 +20,7 @@ function main(){
 it.each(['yes','no'] as const)('keeps original save positions and choices (%s)',answer=>{
  const s=main();
  s.firstWeek08!.practiceAnswer=answer;
- for(const [day,ids] of [[0,['d1.pro-a','d1.pro-b','d1.door','d1.call','d1.meet','d1.name','d1.named','d1.first-practice','d1.night']],[7,['d1.leave','d2.morning','d2.office','w02.lesson','w02.lyrics','w02.monitor','d2.junhee']],[8,['d3.time-a']],[14,['d1.greet','d3.files']],[21,['d4.morning','b.drama','d2.doha','d4.group']],[32,['d5.office']],[40,['d6.visit']],[48,['d7.exit']],[49,['w08']],[63,['w10']]] as const){
+ for(const [day,ids] of [[0,['d1.pro-a','d1.pro-b','d1.door','d1.call','d1.meet','d1.name','d1.named','d1.first-practice','d1.night']],[7,['d1.leave','d2.morning','d2.office','w2.brow','w02.lesson','w02.lyrics','w02.monitor','d2.junhee']],[8,['d3.time-a']],[14,['d1.greet','d3.files']],[21,['d4.morning','w4.intro','b.drama','d2.doha','d4.group']],[32,['d5.office']],[40,['d6.visit']],[48,['d7.exit']],[49,['w08']],[63,['w10']]] as const){
  s.day=day; s.opening!.t4!.flags={...(s.opening!.t4!.flags??{}),'d1.greet':answer==='yes'?'A':'B'};
  for(const id of ids){
  const v=tutView(s,R,tutScene(id)!);
@@ -35,11 +35,12 @@ it.each(['yes','no'] as const)('keeps original save positions and choices (%s)',
    if(option)expect(pages.lines).toContain(choice[0]);
    // 원문 중 한 상황을 통째로 생략하고 남은 화자와 문장, 순서를 그대로 보존한다.
    if(id==='w08')expect(pages.lines.filter(l=>l.storyCut==='w08').map(l=>l.text)).toEqual(['내 통장에 들어왔다.']);
-   if(id==='w02.lesson')expect(pages.lines).toEqual([...lines.slice(27,-36),...lines.slice(-5)]);
+   if(id==='w02.lesson')expect(pages.lines).toEqual([...lines.slice(0,-36),...lines.slice(-5)]);
    if(id==='w02.monitor')expect(pages.lines).toEqual(lines.slice(0,-14));
-   if(id==='d4.morning')expect(pages.lines).toEqual([...lines.slice(49,79),...lines.slice(94,100)]);
+   if(id==='w02.lesson')expect(lines).toHaveLength(64);
+   // DEC-395: 지도에 있는 장면은 줄이지 않고 다 읽는다
+   if(['w2.brow','d4.morning','w4.intro','d2.junhee'].includes(id))expect(pages.lines).toEqual(full);
    if(id==='d1.greet')expect(pages.lines.slice(0,47)).toEqual(lines.slice(13,60));
-   if(id==='d2.junhee')expect(pages.lines.slice(0,13)).toEqual(lines.slice(22));
    if(id==='d2.doha')expect(pages.lines.slice(lines.length+choice.length,lines.length+choice.length+reply.length)).toEqual(reply);
    pages.lines.forEach((line,i)=>{
      expect(line.text).toBeDefined();

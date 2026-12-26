@@ -42,7 +42,6 @@ function readFirstFourWeeks(pick: (id: string, n: number) => number, skip = fals
       for (let i = 0; i < 25; i++) {
         const v = tutPick(s, R, phase);
         if (!v) break;
-        if (v.id === 'd4.morning' && pick(v.id, 2)) { takeDohaStory(s, R); continue; }
         if (v.choice && !v.choice.picked) expect(act.tut.choose(s, v.id, v.choice.options[pick(v.id, v.choice.options.length)]!.id), v.id).toBe(true);
         if (v.id === 'd1.dm') act.tut.choose(s, v.id, 'heart');
         if (!tutDone(s, R, v.id)) break;
@@ -121,9 +120,9 @@ it('이야기 보기는 지금 볼 수 있을 때만', () => {
   expect(storyNow(s, R, 'T01', 'home')).toBe(false);
   s.bondScenes = { seen: {}, pending: { id: 'B01', member: 'T01', day: s.day }, lastCg: -99, chain: {} };
   expect(storyNow(s, R, 'T01', 'home')).toBe(true);
-  s.day = 8; s.phase = 'morning';
-  for (let i = 0; i < 6 && tutPick(s, R, 'morning') && tutPick(s, R, 'morning')!.id !== 'w02.lesson'; i++) {
-    const v = tutPick(s, R, 'morning')!;
+  s.day = 8; s.phase = 'night'; // DEC-395: 트레이너 이야기는 연습 끝. 라이브가 없으면 밤에 읽는다
+  for (let i = 0; i < 6 && tutPick(s, R, 'night') && tutPick(s, R, 'night')!.id !== 'w02.lesson'; i++) {
+    const v = tutPick(s, R, 'night')!;
     if (v.choice) act.tut.choose(s, v.id, v.choice.options[0]!.id);
     tutDone(s, R, v.id);
   }

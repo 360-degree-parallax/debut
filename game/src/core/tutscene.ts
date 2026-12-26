@@ -1,6 +1,7 @@
 import rivalWeek from '../../data/rival-week8.json';
 import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
+import {beatCopy,partScene,partSource,WEEK4_FLAG} from './week-beats';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
 import {firstRehearsal} from './first-rehearsal';
 import {beatIds,laterCopy,week1Copy,week1Day,week1Scene,WEEK1_FLAG,type Spot} from './week1-day';
@@ -368,12 +369,14 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   const first=week1Copy(st,sc);
   if(first)sc=first;
   else{
+  const beat=sc.id;
+  if(partSource(beat))sc=tutScene(partSource(beat)!)!;
   const friday = sc.id==='d5.office'||sc.id==='d5.held';
   if(friday ? fridayStory(st) : shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   if(weekly(st)||(st.day===0&&sc.id.startsWith('d1.')&&(!st.firstWeek08||shortIntro(st))))sc=weeklyCopy(sc);
-  if(weekly(st))sc=laterCopy(st,adaptWeekly(st,sc,tutScene('d2.practice')!));
+  if(weekly(st))sc=beatCopy(st,beat,laterCopy(st,adaptWeekly(st,sc,tutScene('d2.practice')!)));
   }
   const out = { rec: false };
   const ch = sc.choice;
@@ -392,7 +395,7 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   };
 }
 const guestScenes: TutScene[] = rivalWeek as TutScene[];
-export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes) ?? week1Scene(id);
+export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes) ?? week1Scene(id) ?? partScene(id);
 /** 하루 중간에 나올 첫 주 이야기 가운데 아직 안 본 것. 하루는 이미 끝나 있으므로 밤의 급한 일은 따지지 않는다 */
 export const beatView=(st:GameState,R:Rules,spot:Spot):TutView|null=>{
   const id=beatIds(st,spot).find(x=>!tutSeen(st,x));
@@ -432,15 +435,14 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
       }
     }
     for(const id of sequence){
-      if((id==='b.drama'||id==='d2.doha')&&tutFlags(st)['b.doha']!=='yes')continue;
       if(tutSeen(st,id))continue;
       if(st.day===7&&id.startsWith('d1.')&&!tutSeen(st,'d1.first-practice'))continue;
       if((id.startsWith('w08')||id.startsWith('w10'))&&!st.opening?.t4?.script&&!st.firstWeek08?.edition)continue;
       if(id.startsWith('w10')&&!['T01','T02','T03','T20'].every(who=>st.members.some(m=>m.id===who)))continue;
       if(id.endsWith('.link')&&!tutSeen(st,id==='w02.link'?'w02.office':id.split('.')[0]!))continue;
       const sc=tutScene(id)!;
-      if(id==='d3.front' ? !tutCond(st,R,'ans:front&!done') :
-         id!=='d7.exit'&&id!=='d2.doha'&&!(week1Day(st)&&st.day<4)&&!tutCond(st,R,sc.when))continue;
+      if(id==='w03.side-cover' ? !tutSeen(st,'w3.files')&&!tutSeen(st,'d3.files') :
+         id!=='d7.exit'&&id!=='d2.doha'&&id!=='d3.front'&&!(week1Day(st)&&st.day<4)&&!tutCond(st,R,sc.when))continue;
       return tutView(st,R,sc);
     }
     return null;
@@ -593,6 +595,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   if (scriptScene(id)?.choice&&!tutFlags(st)['c:'+id+'.reply'])return false;
   if (id === 'd1.dm' && !tutFlags(st)['c:d1.dm.heart']) return false;
   if (id === 'd1.group' && !tutSeen(st, 'd1.dm')) return false;
+  if(weekly(st)&&id==='d4.morning')setFlag(st,WEEK4_FLAG,'1');
   setFlag(st, `s:${id}`, '1');
   markSeen(st, id);
   if(weekly(st)&&(id==='d6.visit'||id==='w08'))pulseLinkLife(st,R,'morning');
@@ -658,7 +661,7 @@ export function tutMarkNamed(st: GameState): void { setFlag(st, 'named', '1'); }
 /** 매니저가 먼저 연락한 멤버(DAY 4만, 처음 한 명) — chat.sendFirst가 부름. 6일째 자료 검토 · 4일째 저녁 짧은 장면이 읽음. */
 export function tutFirst(st: GameState, to: string): void {
   const f = fixedOfT(st);
-  if (!f || !f.script || st.day !== (weekly(st)?21:3) || f.flags?.['d4.first']) return;
+  if (!f || !f.script || st.day !== (weekly(st)?23:3) || f.flags?.['d4.first']) return;
   setFlag(st, 'd4.first', to);
 }
 /** 업무를 끝낸 뒤 호출: 지역 행사 미팅을 열었다 · 첫 7일에 마친 업무(날 · 업무 · 멤버 · 판정)를 칸에 남김(대본 판만). */

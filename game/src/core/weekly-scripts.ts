@@ -39,7 +39,7 @@ for(const key of ['w08','w09','w10'] as const){
 }
 export const scriptScene=(id:string):TutScene|undefined=>extra[id];
 export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
- if(s.day===21)return fourth(s,sc);
+ if(s.day>=21){const four=fourth(s,sc);if(four!==sc)return four;}
  const answer=s.firstWeek08?.practiceAnswer;
  const id=sc.id;
  if(s.day===7&&['d1.leave','d1.dm','d1.group'].includes(id)){
@@ -115,7 +115,9 @@ export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
 }
 
 
-extra['w04.open']={...scene('w04.open','제일 먼저 연락한 사람',read(final.link),'tut/office'),slot:'night'};
+extra['w04.open']={...scene('w04.open','제일 먼저 연락한 사람',read(final.link),'tut/office'),slot:'night',
+ // DEC-395: 누구에게 먼저 연락할지 여기서 고른다. 고른 멤버와의 톡이 이어진다
+ choice:{id:'reply',options:([['T01','승재'],['T02','태건'],['T03','도하'],['T20','준희']] as const).map(([id,name])=>({id,label:name+'에게 먼저 연락하기',lines:[],set:{'d4.first':id}}))}};
 
 const promises=['d4.junhee','d4.junhee-a','d4.junhee-a2','d4.junhee-b','d4.junhee-c','d4.junhee-d','d4.junhee-e'];
 function fourth(s:GameState,sc:TutScene):TutScene{

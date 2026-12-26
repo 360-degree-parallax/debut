@@ -80,7 +80,7 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
   expect(dialogueCut('d7.exit','테이프랑 같이 있을 텐데')).toBeUndefined();
 });
 it('4주 도하가 휴대폰을 내미는 두 줄에만 그림이 붙는다',()=>{
-  expect(final.morning.map(l=>l.replace(/^(나|남도하|표승재|진태건|안준희):/,'')).filter(l=>dialogueCut('d4.morning',l))).toEqual(['여기서요.','남도하가 휴대폰을 내밀었다.']);
+  expect(final.morning.map(l=>l.replace(/^(나|남도하|표승재|진태건|안준희):/,'')).filter(l=>dialogueCut('w4.intro',l))).toEqual(['여기서요.','남도하가 휴대폰을 내밀었다.']);
   exists(storyPath('w04-doha-phone'));
 });
 it('2주 · 5주 · 8주 새 그림은 정한 줄에만 붙는다',()=>{

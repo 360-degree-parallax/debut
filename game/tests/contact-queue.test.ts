@@ -120,3 +120,13 @@ test('108주차 시리즈 전화도 마지막 LINK에 답한 즉시 울린다',(
   expect(replyChat(s,'two','want',R)).toBe(true);
   expect(ringing(s)).toMatchObject({id:'last',at});
 });
+test('답해야 하루가 이어지는 메일은 다른 연락이 먼저여도 편지함에 보인다',()=>{
+  const s=setup();
+  s.phase='running';s.minute=540;
+  s.studio={...(s.studio??{}),week:1,jobs:[],receipts:[],plan:{daily:true,weekdaysOnly:true,original:{},edits:[],excluded:{},completed:[]}} as unknown as NonNullable<typeof s.studio>;
+  s.incidents=[{uid:'i7',id:'fan_letter',members:['T02'],day:7,minute:540,deadline:7*1440+900,blocking:false,status:'open',chosen:null}] as unknown as typeof s.incidents;
+  s.inbox=[{id:'m7',incident:'i7',channel:'mail',from:'fan',day:7,minute:540,text:'편지',read:false}] as unknown as typeof s.inbox;
+  syncContacts(s);
+  expect(s.chat!.delivery!.wait).toContain('post:inc:i7');
+  expect(postRows(s,R).some(r=>r.id==='inc:i7')).toBe(true);
+});

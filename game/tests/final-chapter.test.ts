@@ -60,7 +60,9 @@ it('4주차는 승재의 개인 영상 기록이 있을 때만 선택하고 세 
  expect(view('d4.first-T01').choice?.options).toHaveLength(2);
  expect(view('d2.doha').choice?.options).toHaveLength(3);
  expect(view('d2.doha').after.length).toBeGreaterThan(20);
- expect(view('d4.group').lines[0]?.text).toContain('전화가 왔다');
+ // DEC-395: 단톡 앞부분도 따로 빼지 않고 이 장면에서 처음부터 읽는다
+ expect(view('d4.group').lines[0]?.text).toBe('형');
+ expect(view('d4.group').lines.some(l=>l.text.includes('전화가 왔다'))).toBe(true);
 });
 it.each([0,1])('역 앞 → 연장 → 토요일 → 재평가 통과 %i',i=>{
  const s=game(74);s.phase='night';

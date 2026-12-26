@@ -42,7 +42,7 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
  let s=main();
  const log:string[]=[];
  const a=path==='team';
- const selections:Record<string,string>={'d2.junhee':a?'time':'front','d1.greet':a?'A':'B','d3.files':a?'1':'2','d6.doha':path==='history'?'ask':'later','d6.pick':path};
+ const selections:Record<string,string>={'d2.junhee':a?'time':'front','d1.greet':a?'A':'B','d3.files':a?'1':'2','d6.doha':path==='history'?'ask':'later','d6.pick':path,'w04.open':a?'T01':'T03'};
  for(let day=1;day<49;day++){
   s.day=day;
   for(const phase of ['morning','night'] as const){
@@ -52,7 +52,6 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
     const clip=s.chat?.threads.find(t=>t.id==='intro:clip');
     expect(!!clip).toBe(a);
    }
-   if(day===21&&phase==='night')tutFirst(s,a?'T01':'T03');
    for(let i=0;i<20;i++){
     const v=tutPick(s,R,phase);
     if(!v)break;
@@ -60,7 +59,6 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
     expect(sceneHeader('DAY '+(day+1),v.chapter)[0],v.id).toBe(weekLabel(1+Math.floor(day/7)));
     if(day%7<5)expect(needsChoice(s,R)).toBeTruthy();
     log.push(v.id);
-    if(v.id==='d4.morning'&&a){takeDohaStory(s,R);continue;}
     if(v.choice){
      const opt=selections[v.id]??v.choice.options[0]!.id;
      expect(v.choice.options.map(o=>o.id),v.id).toContain(opt);
@@ -94,10 +92,12 @@ it.each(['team','history','later'])('본편 49일 회차·선택·저장 복귀 
  expect(s.chat?.threads.filter(t=>t.id==='intro:d5.held')).toHaveLength(1);
  expect(postRows(s,R).some(r=>r.msgs.includes('story:report'))).toBe(true);
  expect(scoopList(s).some(a=>a.message.id==='story:debut-photo')).toBe(false);
- expect(s.inbox.find(m=>m.id==='story:doha')?.text).toContain('여름소년 남도하');
+ // DEC-395: 2~4주차 글은 장면에서 다 읽는다. 누구에게 먼저 연락할지도 장면에서 고른다
+ expect(s.inbox.some(m=>m.id==='story:doha')).toBe(false);
+ expect(log).toContain(a?'d4.first-T01':'d4.first-T03');
  expect(s.chat?.threads.filter(t=>t.id==='intro:w04.group')).toHaveLength(1);
  expect(s.chat?.threads.some(t=>t.id==='intro:w02.link')).toBe(true);
- expect(log.includes('b.drama')).toBe(a);
+ expect(log).toContain('d2.doha');expect(log).not.toContain('b.drama'); // 첫날 거짓말은 d2.doha 앞에 붙여 누구나 읽는다
  s.day=49;expect(weeklyScenes(s,'morning')).toEqual([]);
 });
 
@@ -151,13 +151,11 @@ it.each(['yes','no'] as const)('두 번째 월요일 인수인계와 첫 연습 
  expect(tutPick(s,R,'night')).toBeNull();
  s.day=7;s.phase='morning';
  const log:string[]=[];
- // 월요일은 출근 이야기만, 연습 셋은 화 · 수 · 목(DEC-206)
- for(const [day,ids] of [[7,['d1.leave','d1.dm','d1.group','d2.morning','d2.office']],[8,['w02.lesson']],[9,['w02.lyrics']],[10,['w02.monitor']]] as const){
-  s.day=day;s.phase='morning';
+ // 월요일 아침은 출근 이야기만. 연습 이야기 넷은 월 · 화 · 수 · 목의 연습 앞뒤(라이브가 없으면 밤, DEC-395)
+ for(const [day,ids,slot] of [[7,['d1.leave','d1.dm','d1.group','d2.morning','d2.office'],'morning'],[7,['w2.brow'],'night'],[8,['d3.none'],'morning'],[8,['w02.lesson'],'night'],[9,['w02.lyrics'],'night'],[10,['w02.monitor'],'night']] as const){
+  s.day=day;s.phase=slot;
   for(const id of ids){
-   let v=tutPick(s,R,'morning')!;
-   // 화요일 아침은 전날 밤 답에 이어지는 장면이 먼저 나온다
-   while(v.id.startsWith('d3.')){if(v.choice)act.tut.choose(s,v.id,v.choice.options[0]!.id);expect(act.tut.done(s,v.id)).toBe(true);v=tutPick(s,R,'morning')!;}
+   const v=tutPick(s,R,slot)!;
    expect(v.id).toBe(id);
    expect(contactScene(s)).toBe(id==='d1.dm'||id==='d1.group'); // LINK 탭 안에서 읽는 두 대화(DEC-354)
    expect(v.chapter).toContain('WEEK 02');
@@ -165,7 +163,7 @@ it.each(['yes','no'] as const)('두 번째 월요일 인수인계와 첫 연습 
    if(v.choice)act.tut.choose(s,id,'heart');
    expect(act.tut.done(s,id)).toBe(true);
   }
-  expect(tutPick(s,R,'morning')).toBeNull();
+  if(slot==='morning')expect(tutPick(s,R,'morning')).toBeNull();
  }
  expect(log).toContain(answer==='yes'?'열일곱 개를?':'저 어제 집에서 오른발로도 해 봤거든요.');
  expect(log).toContain(answer==='yes'?'저는 세 개면 돼요.':'저 그 바로 뒤에 나오거든요.');
@@ -227,12 +225,14 @@ it.each(['A','B'])('WEEK 08~10 본문·분기 저장·야간 LINK 한 번씩 %s'
 });
 
 for(const greet of ['A','B'])for(const solo of ['1','2'])it('WEEK 03 촬영·개인 영상·LINK '+greet+solo,()=>{
- let s=main();s.day=14;s.phase='morning';
- for(const [id,opt] of [['d1.greet',greet],['d3.files',solo]] as const){
-   expect(tutPick(s,R,'morning')?.id).toBe(id);
+ let s=main();s.phase='night';
+ for(const [id,opt,day] of [['d1.greet',greet,14],['w3.files','',15],['d3.files',solo,16]] as const){
+   s.day=day;
+   if(!opt){expect(tutPick(s,R,'night')?.id).toBe(id);expect(act.tut.done(s,id)).toBe(true);continue;}
+   expect(tutPick(s,R,'night')?.id).toBe(id);
    expect(act.tut.choose(s,id,opt)).toBe(true);
    s=enterMain(deserialize(serialize(s)));
-   const v=tutPick(s,R,'morning')!;
+   const v=tutPick(s,R,'night')!;
    const path=v.choice!.options.find(o=>o.id===opt)!;
    const text=[...v.lines,...path.lines,...v.after].map(l=>l.text).join(' ');
    if(id==='d1.greet'){
@@ -240,20 +240,23 @@ for(const greet of ['A','B'])for(const solo of ['1','2'])it('WEEK 03 촬영·개
      expect(text.includes('아깝게.')).toBe(greet==='A');
      expect(text).toContain('원래대로 했어요.');
    }else{
-     expect(text.includes('아까 매니저님이 눌러')).toBe(greet==='B');
+     expect(text.includes('그날 매니저님이 눌러')).toBe(greet==='B');
      expect(text.includes('세 번째 볼 때까지도')).toBe(solo==='1');
      expect(text.includes('딱 육 초짜리')).toBe(solo==='2');
-     expect(text).toContain('그때 매니저님 보고 웃은 거 맞아요.');
    }
    expect(act.tut.done(s,id)).toBe(true);
  }
- s.phase='night';
+ s.day=17;
+ const retake=tutPick(s,R,'night')!;
+ expect(retake.id).toBe('w3.retake');
+ expect(retake.lines.map(l=>l.text)).toEqual(expect.arrayContaining(['어느 부분 필요하세요?','그때 매니저님 보고 웃은 거 맞아요.']));
+ expect(act.tut.done(s,retake.id)).toBe(true);
  const v=tutPick(s,R,'night')!;
  expect(v.id).toBe('d3.night');
+ expect(v.lines.some(l=>l.text==='어우, 잘한다.')).toBe(true);
  expect(v.lines.at(-1)?.text.split('\n')).toEqual(['남도하','안준희','진태건','표승재'].map(name=>'여름소년_'+name+'.mp4'));
  expect(act.tut.done(s,v.id)).toBe(true);
- expect(s.inbox.find(m=>m.id==='story:retake')?.text).toContain('어느 부분 필요하세요');
- expect(s.inbox.find(m=>m.id==='story:review')?.text).toContain('어우, 잘한다.');
+ expect(s.inbox.some(m=>/^story:(footage|retake|review)$/.test(m.id))).toBe(false);
  const chat=ensureChat(deserialize(serialize(s))).threads.find(t=>t.id==='intro:w03:T01')!;
  expect(chat.lines.at(-1)?.text).toBe('전 이게 더 좋은데요');
  expect(chat.lines.some(l=>l.text==='어우, 잘한다.')).toBe(false);

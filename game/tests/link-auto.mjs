@@ -43,6 +43,7 @@ try{
     for(const id of ['d1.first-practice','d1.night'])if(tutPick(n,R,'morning')||1)n.opening.t4.flags['s:'+id]='1';
     n.day=10;n.phase='night';n.minute=R.dayEndMinute??1320;n.hand=null;
     for(const id of ['d1.leave','d1.dm','d1.group','d2.morning','d2.office'])n.opening.t4.flags['s:'+id]='1';
+    n.opening.t4.flags['s:w02.monitor']='1'; // 점심 이야기는 먼저 읽은 밤(DEC-395)
     if(tutPick(n,R,'night')?.id!=='w02.office')throw Error('11일째 밤 장면이 아님 '+tutPick(n,R,'night')?.id);
     return {day8,unread:serialize(q),night:serialize(n)};
   });
@@ -110,7 +111,7 @@ try{
     const t=await open(saves.night),{g}=t;
     await g.locator('[data-scene="w02.office"]').waitFor({timeout:15000});
     const phone=g.getByRole('button',{name:'LINK 열기'});
-    for(let i=0;i<30&&!(await phone.count());i++){await g.locator('[data-scene="w02.office"]').click({position:{x:300,y:200},timeout:1500}).catch(()=>{});await t.p.waitForTimeout(150)}
+    for(let i=0;i<90&&!(await phone.count());i++){await g.locator('[data-scene="w02.office"]').click({position:{x:300,y:200},timeout:1500}).catch(()=>{});await t.p.waitForTimeout(150)}
     await t.shot('8-office');
     await phone.click();await t.p.waitForTimeout(1500);await t.shot('8b-after');
     await g.locator('[data-lk-room=group] .chat-log').waitFor({timeout:4000});
