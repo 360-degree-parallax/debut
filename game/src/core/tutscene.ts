@@ -562,7 +562,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
       if((id==='d1.meet'||id==='d1.night')&&!st.naming?.group)f.intro='name';
       else if(id==='d1.night'&&f.intro==='greet')f.intro='done';
     }
-    // DEC-390: 이름을 지으면 바로 첫 주 일정으로. 첫 연습 이야기는 월요일 연습 앞뒤에 나온다. 이미 읽기 시작한 저장은 옛 순서대로
+    // DEC-391: 이름을 지으면 바로 첫 주 일정으로. 첫 연습 이야기는 월요일 연습 앞뒤에 나온다. 이미 읽기 시작한 저장은 옛 순서대로
     if(id==='d1.named'){
       const started=tutSeen(st,'d1.first-practice');
       fixedOfT(st)!.intro=started&&!tutSeen(st,'d1.night')?'greet':'done';

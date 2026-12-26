@@ -1,4 +1,4 @@
-// 첫 주 이야기를 하루 중간중간에 나눠 보여 준다(DEC-390). 본문은 원고 그대로이고, 여기서는 자리와 자르는 곳만 정한다.
+// 첫 주 이야기를 하루 중간중간에 나눠 보여 준다(DEC-391). 본문은 원고 그대로이고, 여기서는 자리와 자르는 곳만 정한다.
 import plan from '../../data/week1-day.json';
 import one from '../../data/day1-practice.json';
 import type {GameState} from './model';

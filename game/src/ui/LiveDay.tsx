@@ -1,4 +1,4 @@
-// 하루 진행 화면(DEC-390): 연습실 라이브(DEC-374) 사이에 그날의 이야기가 끼어든다. 연습 전 → 오전 연습 → 점심 → 오후 연습 → 연습 끝.
+// 하루 진행 화면(DEC-391): 연습실 라이브(DEC-374) 사이에 그날의 이야기가 끼어든다. 연습 전 → 오전 연습 → 점심 → 오후 연습 → 연습 끝.
 // 하루는 이미 엔진이 끝냈으므로 순서만 정한다. 새로 고치면 못 본 이야기는 밤에 순서대로 나온다(core/week1-day).
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { GameState } from '../core/model';

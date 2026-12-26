@@ -120,7 +120,8 @@ it.each(['yes','no'])('첫 출근 이름과 연습 선택 %s를 작명 전후 �
  s=enterMain(deserialize(serialize(s)));
  expect(view('d1.named').lines[0]?.text).toContain('여름소년');
  expect(s.opening?.t4?.intro).toBe('name');
- act.tut.done(s,'d1.named');
+ // DEC-391 전에 이름을 짓고 첫 연습 앞에 있던 저장(새 판의 순서는 week1-day.test.ts)
+ s.opening!.t4!.flags!['s:d1.named']='1';s.opening!.t4!.intro='greet';
  s=enterMain(deserialize(serialize(s)));
  expect(s.opening?.t4?.intro).toBe('greet');
  act.tut.choose(s,'d1.first-practice',answer);

@@ -19,6 +19,7 @@ function start() {
   return s;
 }
 
+const setFlagSeen = (s: ReturnType<typeof newStoryGame>, id: string) => { s.opening!.t4!.flags![`s:${id}`] = '1'; };
 it('새 순서: 팀 이름을 첫 연습보다 먼저 짓고, 중간에 다시 열어도 그 자리에서 이어진다', () => {
   let s = start();
   expect(act.tut.nameManager(s, '한결')).toBeNull(); // 내 이름만 지은 상태
@@ -35,7 +36,14 @@ it('새 순서: 팀 이름을 첫 연습보다 먼저 짓고, 중간에 다시 �
   expect(act.t4.nameGroup(s, '온새미')).toBeNull();
   s = reload(s);
   expect(fixedIntroView(s)?.step).toBe('named');
-  act.tut.done(s, 'd1.named');
+  // DEC-391: 이름을 지으면 바로 첫 주 일정. 첫 연습은 월요일 연습 앞뒤에 나온다
+  const next = reload(s);
+  act.tut.done(next, 'd1.named');
+  expect(fixedIntroView(reload(next))).toBeNull();
+  expect(reload(next).firstWeek08?.free).toBe(true);
+  // 그 전에 이름을 짓고 첫 연습을 읽던 저장은 옛 순서 그대로
+  setFlagSeen(s, 'd1.named');
+  s.opening!.t4!.intro = 'greet';
   s = reload(s);
   expect(fixedIntroView(s)?.step).toBe('greet');
   act.tut.choose(s, 'd1.first-practice', 'yes');

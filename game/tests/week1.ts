@@ -24,7 +24,6 @@ export function monday(seed = 12345): GameState {
   for (const id of ['d1.door', 'd1.call', 'd1.call-b', 'd1.meet']) act.tut.done(s, id);
   act.t4.nameGroup(s, '여름');
   act.tut.done(s, 'd1.name'); act.tut.done(s, 'd1.named');
-  act.tut.choose(s, 'd1.first-practice', 'yes'); act.tut.done(s, 'd1.first-practice'); act.tut.done(s, 'd1.night');
   return enterMain(s);
 }
 
