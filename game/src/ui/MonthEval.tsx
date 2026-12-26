@@ -1,3 +1,5 @@
+import { CEO_HALF } from './ceo-art';
+import {evaluationMemory} from '../core/first-team-stories';
 // 첫째 · 둘째 월말 평가 화면(DEC-205): 첫날과 오늘 → 누가 먼저 → 한 명씩 성장 → (첫 평가만, DEC-343) 마지막 장면 → 결과. 가로 전용(DEC-193).
 // 판정 · 값 · 진행 단계는 저장(EvalScene.month)에서 읽기만 하고, 화면은 보여 주기만 한다. 데뷔 평가는 EvalScene.tsx의 기존 화면.
 import { crowdPoints } from '../core/crowd';
@@ -293,12 +295,14 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
   const art = resultArt(e.pass, who.id, hasArt);
   const four = !!art?.four;
   const left = four ? (small ? 230 : 262) : (small ? 196 : 262);
-  const line = four ? v.ceoLine.text : ST.exam.find((x) => x.id === who.id)?.[e.pass ? 'pass' : 'fail'];
+  const [second,showSecond]=useState(false);
+  const memory=evaluationMemory(s,e.day,e.pass);
+  const line = second&&memory ? memory : four ? v.ceoLine.text : ST.exam.find((x) => x.id === who.id)?.[e.pass ? 'pass' : 'fail'];
   const name = names(s, who.id).full;
-  const speaker = four ? FW.roles.ceo : name;
-  const tag = !e.pass && who.grew && !four ? T.grew : '';
+  const speaker = four||second ? FW.roles.ceo : name;
+  const tag = !second && !e.pass && who.grew && !four ? T.grew : '';
   // 4인 그림의 미달: 대표 말 아래에 가장 많이 큰 멤버 이름 한 줄
-  const top = four && !e.pass && who.grew ? `${T.top} · ${name}` : '';
+  const top = !second && four && !e.pass && who.grew ? `${T.top} · ${name}` : '';
   const gap = points(e.avg, R) - points(e.target, R);
   const diff = e.pass ? T.over.replace('{n}', num(gap)) : T.short.replace('{n}', num(-gap));
   const drill = !e.pass ? v.drill?.text : undefined;
@@ -306,7 +310,7 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
   useEffect(() => {
     if (done) speak([v.stamp, `${T.team} ${fmt(e.avg)}, ${diff}`, [speaker, tag].filter(Boolean).join(', '), line?.replace(/^“|”$/g, ''), top, drill]
       .filter(Boolean).map((x) => (/[.?!]$/.test(x!) ? x : `${x}.`)).join(' '));
-  }, [done]);
+  }, [done,second]);
   const from = teamSoFar(e, m.members.length - 1);
   // 844×390 기준 배치. 더 높은 화면은 글 묶음을 가운데로.
   const dy = small ? 14 + (h - 406) / 2 : (h - 390) / 2;
@@ -314,7 +318,7 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
   return (
     <div class={`mev-screen mev-result is-${e.pass ? 'pass' : 'fail'}${four ? ' is-four' : ''} is-${beat}`} style={{ '--dy': `${dy}px`, '--box': `${left}px` } as never} onClick={skip}>
       <div class="mev-art" style={{ left: `${left}px` }}>
-        {art ? <img alt="" aria-hidden="true" draggable={false} data-man={four ? undefined : who.id} src={portraitUrl(art.src)}
+        {second ? <div style={{height:'100%',background:url(CEO_HALF)+' center top / auto 140% no-repeat'}}/> : art ? <img alt="" aria-hidden="true" draggable={false} data-man={four ? undefined : who.id} src={portraitUrl(art.src)}
           style={Object.fromEntries(Object.entries(placeArt(art, w - left, h)).map(([k, x]) => [k, `${x}px`]))} />
           : <Man id={who.id} at={{ x: (w - left) / 2, head: h * .14, face: 140 }} />}
       </div>
@@ -338,7 +342,7 @@ function Result({ s, e, v, w, h, small, beat, still, skip, close }: { s: GameSta
               {top ? <p class="mev-grown">{top}</p> : null}
             </div>
           ) : null}
-          <button type="button" class="mev-btn px-btn-main evs-primary" onClick={(ev) => { ev.stopPropagation(); close(); }}>{T.next}</button>
+          <button type="button" class="mev-btn px-btn-main evs-primary" onClick={(ev) => { ev.stopPropagation(); if(memory&&!second)showSecond(true);else close(); }}>{memory&&!second?'대표 면담':T.next}</button>
           {drill ? <p class="mev-drill">{drill}</p> : null}
           {later && need ? <p class="mev-later">{PRESSURE_TEXT.evalStage.later} {crowdPoints(need.value, 'popularity', R)} / {crowdPoints(need.target, 'popularity', R)}</p> : null}
         </>

@@ -1,3 +1,4 @@
+import {DoorScene} from './DoorScene';
 import {allows8} from '../core/free-eight';
 import {carePages} from '../core/free-eight-copy';
 import {syncContacts} from '../core/contact-queue';
@@ -549,7 +550,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const finishStill = () => { if(still) run(x=>finishWeeklyStill(x,still.key)); };
   const closePlace = () => setPlace(undefined);
   // 톡 · 단톡은 LINK 탭 안에서(아래 탭이 보임). 끝내면 원래 있던 탭으로
-  const talk = placeTab === 'chat' && tab === 'chat' ? placeInc : undefined;
+  const talk = placeTab === 'chat' && tab === 'chat' && !placeInc?.story?.door ? placeInc : undefined;
   const endTalk = () => { setPlace(undefined); setTab(placeFrom.current); scrollTo(0, 0); };
   const goPlace = (inc: Incident) => {
     const channel = incidentDef(inc.id)!.channel;
@@ -563,6 +564,10 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const placeView = (inc: Incident | undefined) => {
     if (!inc) return null;
     const def = incidentDef(inc.id)!, answer = (i: Incident, o: string) => { setPlace(i.uid); choose(i, o); };
+    if(inc.story?.door||inc.id.startsWith('door_')){
+      const scene=<DoorScene key={inc.uid} s={s} inc={inc} choose={answer} close={closePlace}/>;
+      return inc.id==='door_shoot'||inc.id==='door_mirror'?scene:<Modal wide>{scene}</Modal>;
+    }
     if(inc.id==='sick'&&inc.chosen==='clinic'&&inc.page8&&!inc.page8.short){
       const page=carePages[inc.members[0]!]!, idx=inc.page8.visit;
       const lines=(idx===undefined?page.visit+'\n'+page.question:page.endings[idx]!).split('\n').map(text=>({who:'',text}));

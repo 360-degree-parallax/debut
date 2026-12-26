@@ -170,6 +170,7 @@ export interface ResultCard {
 }
 
 export interface Incident {
+  story?: import('./first-team-stories').Story;
   page8?:import('./free-eight').Thread8;
   uid: string; // 사건 id + 날짜 + 대상
   id: string; // data/incidents.json id
@@ -809,6 +810,7 @@ export interface FeedSignal {
 export interface FeedSrc { kind: 'task' | 'incident'; id: string; label: string }
 /** 매니저가 답할 일: 멤버 글 검수 · 악플 대응. */
 export interface FeedTask {
+  personalCopy?: import('./first-team-stories').PersonalDraft;
   heldReview?: import('./wordReview').HeldReview;
   cutId?: string;
   uid: string;

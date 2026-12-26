@@ -25,7 +25,7 @@ export function pressOnIncident(st: GameState, R: Rules, inc: Incident, optId: s
   if (life.press.some((c) => c.uid === inc.uid)) return null;
   const X = L(R).press;
   const choice = optId as PressChoice;
-  const truth = inc.page8?.take ? inc.page8.code==='L4' : lifeRng(st, 'press', inc.uid).next() < X.truth[kind];
+  const truth = inc.story?.report?.truth ?? (inc.page8?.take ? inc.page8.code==='L4' : lifeRng(st, 'press', inc.uid).next() < X.truth[kind]);
   const c: PressCase = { uid: inc.uid, incident: inc.id, kind, members: [...inc.members], day: st.day, truth, choice, waitLeft: 0, resurfaced: false };
   life.press.push(c);
   if (life.press.length > 30) life.press.splice(0, life.press.length - 30);
@@ -59,7 +59,7 @@ export function pressOnIncident(st: GameState, R: Rules, inc: Incident, optId: s
       ]);
       brief(st, P().revealFalse);
     }
-    if (!inc.page8&&feedOpen(st, R)) addSignal(st, R, 'press_reveal', mem.slice(0, 1));
+    if (!inc.story?.report&&!inc.page8&&feedOpen(st, R)) addSignal(st, R, 'press_reveal', mem.slice(0, 1));
   } else {
     c.waitLeft = X.wait.days;
     brief(st, P().wait);
