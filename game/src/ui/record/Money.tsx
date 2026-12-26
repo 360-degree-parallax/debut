@@ -28,7 +28,7 @@ const BAR={prev:'#b694ff',in:'#bafffc',lack:'#ffb3b3',debt:'#ffb3b3',out:'#ffb3b
 function Bars({bars,pick}:{bars:Bar[];pick:(m:number)=>void}){
   const up=Math.max(0,...bars.map(b=>b.value)),down=Math.max(0,...bars.map(b=>-b.value));
   const per=52/(up+down||1),base=(up+down?up*per:52)+18;
-  return <div class="bf-bars" style={at(959-64*bars.length,352,64*bars.length,96)} data-money-bars>
+  return <div class="bf-bars" style={at(959-62*bars.length,352,62*bars.length,96)} data-money-bars>
     {bars.map(b=>{
       const h=b.value?Math.max(3,Math.abs(b.value)*per):2,neg=b.value<0;
       const y=(v:number)=>`calc(var(--y) * ${v})`;
