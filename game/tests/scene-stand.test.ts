@@ -48,3 +48,10 @@ test('관계 이야기마다 장소가 있음', () => {
     expect(hasArt(places[bg!]!.asset), id).toBe(true);
   }
 });
+test('뺀 그림은 새 그림이 올 때까지 인물 화면으로 보임(DEC-386)', () => {
+  for (const [k, who] of Object.entries(data.retired)) {
+    expect(hasArt(k), k).toBe(true);
+    expect(sceneShot(k, () => true).kind, k).toBe(k.startsWith('art/') ? 'art' : 'stand'); // art/new에 새 그림이 있으면 그 그림
+    expect(sceneShot(k), k).toEqual({ kind: 'stand', who });
+  }
+});

@@ -3,7 +3,7 @@ import { memberImg, memberArtOn, parseMember, memberPath, MemberScreen } from '.
 import { bondPath, storyPath } from './StoryArt';
 import { pictureRatio } from './vn-picture';
 import { sceneArt } from './scene-art';
-import { sceneShot } from './scene-stand';
+import { isRetired, sceneShot } from './scene-stand';
 import { MonthlyLights, RoomLight } from './AssetMotion';
 import { faceRig } from './face-rigs';
 import { StandingFace } from './JunheeFace';
@@ -472,7 +472,8 @@ export function VnStage(p: VnStageProps) {
   const img = vnImage(p.art, null);
   const bond = stand ? undefined : cur?.bondCut;
   const story = stand ? undefined : bond ? 'bond/' + bond : cur?.storyCut;
-  const cut = story || stand ? undefined : cur?.ceoCut;
+  const ceo = story || stand ? undefined : cur?.ceoCut;
+  const cut = ceo && isRetired(`scene/ceo/ceo-${ceo}.webp`) ? undefined : ceo; // 뺀 대표 그림은 장소와 인물로(DEC-386)
   const [failed, setFailed] = useState<string[]>([]);
   const available = (path: string) => hasArt(path) && !failed.includes(path);
   const shot = sceneArt(drawn?.kind === 'art' ? drawn.src : cut && cut !== 'stairs' ? `scene/ceo/ceo-${cut}.webp` : p.picture ?? '');
@@ -533,7 +534,7 @@ export function VnStage(p: VnStageProps) {
     }
   }, [tab, motion, actor, start, visibleArt]);
   const cafe = 'scene/ceo/cafe.webp';
-  const bgSrc = cut === '03-cafe' && available(cafe) ? cafe : stand?.bg && available(stand.bg) ? stand.bg : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
+  const bgSrc = ceo === '03-cafe' && available(cafe) ? cafe : stand?.bg && available(stand.bg) ? stand.bg : img?.kind === 'cg' ? img.cg : img?.kind === 'layer' ? img.bg : null;
   const zoom = camZoom(cur?.cam === front, RULES.scriptLog.zoomMax);
   const modalCls = p.modal ? `modal ${p.modal === 'wide' ? 'wide' : p.modal === 'urgent' ? 'urgent' : ''}` : ''; // 예전 검사 · 모양 선택자(.modal.urgent · .modal.wide) 유지
   const book = p.book !== false;

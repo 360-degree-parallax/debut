@@ -9,6 +9,9 @@ import { isScene } from './scene-focus';
 export interface Stand { who?: string[]; bg?: string }
 export type SceneShot = { kind: 'art'; src: string } | { kind: 'stand'; who: string[]; bg?: string };
 const CUTS = data.cuts as Record<string, Stand | undefined>;
+const RETIRED = data.retired as Record<string, string[] | undefined>;
+/** 사용자가 뺀 그림(DEC-386): 새 그림이 올 때까지 보이지 않음 */
+export const isRetired = (path: string): boolean => Object.prototype.hasOwnProperty.call(RETIRED, path);
 const OLD = new Set((art.scenes as { file: string }[]).map((x) => x.file));
 
 export const newScenePath = (path: string): string => path.replace(/^art\//, 'art/new/');
@@ -16,6 +19,7 @@ export const newScenePath = (path: string): string => path.replace(/^art\//, 'ar
 export function sceneShot(path: string, has: (p: string) => boolean = hasArt): SceneShot {
   const fresh = newScenePath(path);
   if (fresh !== path && has(fresh)) return { kind: 'art', src: fresh };
+  if (isRetired(path)) return { kind: 'stand', who: RETIRED[path] ?? [] };
   if (isScene(path) && has(path)) return { kind: 'art', src: path }; // 같은 이름으로 이미 새 그림을 넣은 장면(DEC-292)
   if (!memberArtOn('story') || memberArtOn() || !OLD.has(path)) return { kind: 'art', src: path };
   const s = CUTS[path];

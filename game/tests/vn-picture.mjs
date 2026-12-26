@@ -12,7 +12,7 @@ await server.listen();
 let browser;
 try {
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
-  const cases=['bond=B02','story=w34','story=w12','ceo=03-cafe','picture=weekend/meeting-0.webp','picture=activity-cards/A05.webp'];
+  const cases=['bond=B02','story=w34','story=w12','story=w1-06b-seungjae-glance','story=w04-doha-phone','picture=weekend/meeting-0.webp','picture=activity-cards/A05.webp'];
   for(const [width,height] of [[667,375],[720,406],[844,390],[932,430],[1024,768],[1363,800]]){
     const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
     p.setDefaultTimeout(15000);
@@ -39,6 +39,14 @@ try {
     await p.locator('.sl-bgimg').waitFor();
     assert.equal(await p.locator('[data-scene-art]').count(),0);
     assert.equal(await p.locator('.sl-bgimg').evaluate(i=>getComputedStyle(i).objectFit),'cover');
+    // 뺀 그림(DEC-386)은 새 그림이 올 때까지 뜨지 않고 장소가 화면을 채움. 새 그림을 넣어 data/scene-stand.json의 retired에서 지우면 위 cases로 옮김
+    for(const c of ['ceo=03-cafe','ceo=01-phone','ceo=04-tape','story=w1-02-junhee-chair','story=ceo-report']){
+      await p.goto(new URL('tests/fixtures/vn-picture.html?'+c,server.resolvedUrls.local[0]).href);
+      await p.locator('.sl-stage').waitFor(); await p.waitForTimeout(150);
+      assert.equal(await p.locator('.sl-insert img').count(),0,`${width}x${height} ${c} 그림 없음`);
+      if(c==='ceo=03-cafe') assert.match(await p.locator('.sl-bgimg').getAttribute('src'),/cafe/);
+      if(process.env.SHOT) await p.screenshot({path:`${process.env.SHOT}/vn-picture-${width}-${c.replace(/[=/.]/g,'_')}.png`});
+    }
     await p.close();
   }
   console.log('vn picture verified');

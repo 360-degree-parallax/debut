@@ -56,6 +56,11 @@ const cuts=new Map([
     .map(line=>['d1.night|'+line,'w1-04-doha-center'] as [string,string]),
   ...['매니저님, 저희 어땠어요?','응?','처음 보셨잖아요. 저희 같이 하는 거.','땀에 젖은 앞머리를 걷어 올리며 진태건이 물었다. 그 뒤로 물을 마시던 남도하도, 바닥에 주저앉아 있던 안준희도 이쪽을 보고 있었다.']
     .map(line=>['d1.night|'+line,'w1-06a-taegon-question'] as [string,string]),
+  // 1화 밤 거울 앞에서 앞머리를 만지는 승재 · 4주 휴대폰을 내미는 도하(DEC-386)
+  ...['거울 앞에서 제 머리나 만지고 있던 표승재까지도.','나 같으면 돈 내고 보러 갈 것 같은데.','잠깐 조용해졌다.']
+    .map(line=>['d1.night|'+line,'w1-06b-seungjae-glance'] as [string,string]),
+  ...['여기서요.','남도하가 휴대폰을 내밀었다.']
+    .map(line=>['d4.morning|'+line,'w04-doha-phone'] as [string,string]),
   // 5주 늦게 가도 되냐는 준희 · 6주 휴대폰을 보던 도하 · 7주 문 안쪽의 준희 · 8주 문틈의 준희(DEC-375)
   ...['매니저님, 저 오늘 좀 늦게 가도 돼요?','얼마나?','한 사람만큼이요.']
     .map(line=>['w05.side-train|'+line,'w05-junhee-late'] as [string,string]),

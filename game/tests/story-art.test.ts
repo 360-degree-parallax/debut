@@ -7,11 +7,12 @@ import { secondPracticeLog } from '../src/core/day2-practice';
 import { newTestGame } from '../src/game';
 import first from '../data/day1-practice.json';
 import second from '../data/day2-practice.json';
+import final from '../data/first-team-final.json';
 const files=import.meta.glob('../public/art/story/*.webp');
 const exists=(path?:string)=>expect(files['../public/'+path]).toBeDefined();
 const ids=['T01','T02','T03','T20'];
-it('신규 원화 92장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
-  expect(Object.keys(files)).toHaveLength(92);
+it('신규 원화 94장과 LINK 저장 취미 8종, 사진 4종, 헤더 4종',()=>{
+  expect(Object.keys(files)).toHaveLength(94);
   for(const key of ['w08','w10','w12','w13','w17','w34','w54','w68','w88','w104','w108']) exists('art/story/'+key+'.webp');
   let n=0;
   for(const id of ids){
@@ -67,7 +68,7 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
   const s=quartet();
   for(const [scene,keys] of Object.entries({
     'd1.pro-b':[],'d1.door':[],'d1.call-b':['w1-01'],
-    'b.mirror':[...Array(4).fill('w1-02-junhee-chair'),...Array(4).fill('w1-03-taegon-mark')],'d1.night':['w1-04-doha-center',...Array(4).fill('w1-06a-taegon-question')],'d7.report':['ceo-report'],'d7.exit':[],'d6.ask':['w06-doha-ask','w06-doha-ask'],
+    'b.mirror':[...Array(4).fill('w1-02-junhee-chair'),...Array(4).fill('w1-03-taegon-mark')],'d1.night':['w1-04-doha-center',...Array(4).fill('w1-06a-taegon-question'),...Array(3).fill('w1-06b-seungjae-glance')],'d7.report':['ceo-report'],'d7.exit':[],'d6.ask':['w06-doha-ask','w06-doha-ask'],
   })){
     const v=tutView(s,R,tutScene(scene)!);
     expect(v.lines.map(l=>dialogueCut(scene,l.text)).filter(Boolean),scene).toEqual(keys);
@@ -75,6 +76,10 @@ it('조건으로 줄 수가 달라져도 해당 장면의 실제 문장에만 �
   }
   expect(dialogueCut('d1.pro-a','어, 태건아.')).toBeUndefined();
   expect(dialogueCut('d7.exit','테이프랑 같이 있을 텐데')).toBeUndefined();
+});
+it('4주 도하가 휴대폰을 내미는 두 줄에만 그림이 붙는다',()=>{
+  expect(final.morning.map(l=>l.replace(/^(나|남도하|표승재|진태건|안준희):/,'')).filter(l=>dialogueCut('d4.morning',l))).toEqual(['여기서요.','남도하가 휴대폰을 내밀었다.']);
+  exists(storyPath('w04-doha-phone'));
 });
 it('깜짝 파티의 답장에만 생일 당사자의 사진을 붙인다',()=>{
   for(const id of ids)for(const choice of ['party','msg','later']){
