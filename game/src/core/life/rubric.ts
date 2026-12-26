@@ -11,9 +11,9 @@ export function rubric(s:GameState){
  const live=mean(ms.map(m=>m.skills.vocal*.7+m.state.stamina*.15+m.state.mental*.15))
  const stage=mean(ms.map(m=>m.skills.stage))
  const parts:[string,number][]=step===1?
-  [['팀워크',gap((55-team)*.07,1.8)],['라이브',gap((46-live)*.15,1.8)]]:
-  [['무대',gap((35-stage)*.18,2.6)],['라이브',gap((48-live)*.13,1.8)]]
- const extra=Math.round(parts.reduce((x,p)=>x+p[1],0)*10)/10
+  [['팀워크',gap((55-team)*.14,3.2)],['라이브',gap((46-live)*.30,2.8)]]:
+  [['무대',gap((38-stage)*.27,3.4)],['라이브',gap((48-live)*.18,2.2)]]
+ const extra=parts.reduce((x,p)=>x+Math.round(p[1]*100),0)/100
  return {extra,detail:parts.map(([k,v])=>k+' 부족 +'+Math.round(v*100)+'점').join(' · ')+
  (step===1?' / 함께 연습하고 갈등을 풀어 주세요.':' / 무대 경험과 인기를 챙겨 주세요.')+' 보컬·체력·멘탈이 라이브에 반영됩니다.'}
 }
