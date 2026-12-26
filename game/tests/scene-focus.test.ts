@@ -4,7 +4,7 @@ import { isScene, SCENE_FOCUS, SCENE_H, SCENE_W, scenePos } from '../src/ui/scen
 import { VN_FACE_UP } from '../src/ui/vn-face-up';
 import { pictureRatio } from '../src/ui/vn-picture';
 
-const files = import.meta.glob(['../public/art/{bond,story,practice}/**/*.webp', '../public/first-takes/*.webp'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
+const files = import.meta.glob(['../public/art/{bond,story,practice}/**/*.webp', '../public/first-takes/*.webp', '../public/scene/ceo/ceo-*.webp'], { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
 /** WebP(손실) 머리글의 너비 · 높이 */
 function size(path: string): [number, number] {
   const url = files['../public/' + path]!;
@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 194장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(194);
+  it('표의 198장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(198);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -40,6 +40,7 @@ describe('VN에서 통째로 보이는 그림(DEC-348)', () => {
     expect(pictureRatio('art/bond/B01.webp', 'bond/B01')).toBe(SCENE_W / SCENE_H);
     for (const k of ['w08', 'w12', 'w108', 'w1-01', 'w1-09']) expect(pictureRatio(`art/story/${k}.webp`, k)).toBe(2);
     expect(pictureRatio('scene/ceo/ceo-03-cafe.webp', undefined, '03-cafe')).toBe(2);
+    expect(pictureRatio('scene/ceo/ceo-01-phone.webp', undefined, '01-phone')).toBe(SCENE_W / SCENE_H); // 새 그림(DEC-387)
     expect(pictureRatio('weekend/meeting-0.webp', undefined, undefined, 'weekend/meeting-0.webp')).toBe(1.5);
     expect(pictureRatio('art/story/w1-02.webp', 'w1-02')).toBeUndefined();
     expect(pictureRatio('art/story/prop-cue.webp', 'prop-cue')).toBeUndefined();
