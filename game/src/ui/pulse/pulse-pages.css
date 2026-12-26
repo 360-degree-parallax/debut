@@ -51,26 +51,6 @@
   & .pp-urgent .pu-kept.live .pu-kept-row .pu-card { animation:pu-keep .55s cubic-bezier(.2,.9,.3,1.2) both; }
   & .pp-urgent button.pu-confirm { flex:0 0 100%; min-height:44px; margin:calc(var(--k) * 8) 0 0; border:0; border-radius:99px; background:var(--fl-action); box-shadow:inset 0 0 0 1.5px var(--fl-mint); color:#fff; font-weight:800; }
 
-  /* BUZZ 글 하나: 왼쪽 글(크게), 오른쪽 댓글 상자 */
-  & .bz-detail.bz-reading { position:absolute; inset:0; display:flex; flex-direction:column; width:auto; max-width:none; height:auto; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:var(--fl-scrim), var(--pu-art, none) center/cover, var(--fl-night); box-shadow:none; color:#fff; }
-  & .bz-detail>header { flex:none; display:flex; align-items:center; gap:8px; min-height:46px; padding:0 calc(var(--k) * 20); border:0; background:none; color:#fff; }
-  & .bz-detail>header b { color:#fff; }
-  & .bz-detail>header button { min-width:44px; min-height:44px; margin:0 0 0 -12px; border:0; background:none; color:#fff; }
-  & .bz-detail>header svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.2; }
-  & .bz-detail .bz-body { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,400fr) minmax(0,529fr); grid-template-rows:minmax(0,1fr); gap:calc(var(--k) * 24); margin:0; padding:4px calc(var(--k) * 20) calc(var(--k) * 12); overflow:hidden; box-sizing:border-box; border:0; background:none; box-shadow:none; }
-  & .bz-detail :is(.bz-grid, .bz-side) { display:flex; flex-direction:column; gap:calc(var(--k) * 10); min-width:0; min-height:0; overflow:auto; margin:0; scrollbar-width:none; }
-  & .bz-detail .bz-grid { padding:calc(var(--k) * 24); border-radius:calc(var(--k) * 16); background:var(--fl-glass); }
-  & .bz-detail .bz-grid>* { flex:none; margin:0; }
-  & .bz-detail .bz-grid h2 { margin:12px 0; color:#fff; font-size:max(19px, calc(var(--k) * 29)); line-height:1.4; }
-  & .bz-detail .bz-line { color:#fff; font-size:max(14px, calc(var(--k) * 17)); font-weight:600; }
-  & .bz-detail .bz-side { padding-bottom:56px; }
-  & .bz-detail .bz-side h3 { margin:0; color:var(--fl-mint); font-size:max(14px, calc(var(--k) * 16)); }
-  & .bz-detail .bz-reply { flex:none; margin:0; padding:calc(var(--k) * 12) calc(var(--k) * 14); border:0; border-radius:calc(var(--k) * 16); background:var(--fl-glass); box-shadow:inset 0 0 0 1px var(--fl-glass-edge); }
-  & .bz-detail .bz-reply b { font-size:max(12px, calc(var(--k) * 13)); color:var(--fl-ink-night-2); }
-  & .bz-detail .bz-reply p { margin:4px 0 0; color:#fff; font-size:max(13px, calc(var(--k) * 15.5)); font-weight:700; }
-  & .bz-detail .bz-actions { flex:none; display:flex; justify-content:flex-end; align-items:center; gap:8px; margin:0; padding:0 calc(var(--k) * 20); border:0; background:none; }
-  & .bz-detail .bz-actions button { flex:0 0 auto; width:auto; min-height:44px; padding:0 22px; border:0; border-radius:99px; background:var(--fl-action); box-shadow:inset 0 0 0 1.5px var(--fl-mint); color:#fff; font-weight:800; }
-  & .bz-detail .bz-actions { position:absolute; right:0; bottom:calc(var(--k) * 12); }
 }
 /* 길게 눌러 넘기는 사진: 왼쪽 칸을 꽉 채우고 안내 · 사진첩 단추는 위로 */
 

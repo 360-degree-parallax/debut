@@ -135,8 +135,6 @@
 .wrap.app .pane-chat.chat .chat-log .brow .bub.me{background:#e4d7ff;border-color:#d5c2fb;border-radius:16px 5px 16px 16px}
 .wrap.app .pane-chat.chat .brow .bub .txt{color:var(--lk-ink);line-height:1.5}
 .wrap.app .pane-chat.chat .chat-opts{background:transparent}
-.wrap.app .pane-chat.chat button.chat-opt{color:#f6f1ff;background:#3a2a72;border:1px solid #a98ce8;border-radius:12px}
-.wrap.app .pane-chat.chat button.chat-opt[aria-pressed=true]{color:white;background:var(--fl-violet)}
 @media (orientation:landscape) and (min-width:600px){
  .wrap.app .pane-chat.lk-wide .lk-split:not(.lk-first-contact .lk-split){grid-template-columns:38% minmax(0,1fr)}
 }

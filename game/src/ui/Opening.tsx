@@ -530,7 +530,7 @@ function ScriptIntro({ s, run }: { s: GameState; run: Run }) {
           onSubmit={(name) => { let e: string | null = null; run((x) => { e = act.t4.nameGroup(x, name); }); return e; }} />} />
     );
   } else {
-    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel={shortIntro(s)?'첫 연습 보기':'첫 단체 인사'}
+    stage = <TutScene cls="first-day t4-intro" step={v.step} s={s} v={rawView(s, 'd1.named')} run={run} endLabel={shortIntro(s)?'첫 일정 잡기':'첫 단체 인사'}
       onEnd={() => run(x => { if (!shortIntro(x) && fixedOf(x)?.intro === 'name') act.t4.done(x, false); if (fixedOf(x)?.intro === 'done') enterMain(x); })} />;
   }
   return stage;

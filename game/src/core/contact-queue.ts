@@ -14,10 +14,15 @@ export function queued(s:GameState,id:string){
 }
 export function syncContacts(s:GameState){
   const ch=s.chat;
-  if(!ch||!freeLink(s))return;
+  if(!ch)return;
+  const call=ch.call;
+  const free=freeLink(s);
+  // 유료 구간에도 시리즈 전화는 답할 LINK를 기다린다. 기존 POST와 LINK 순서는 유지.
+  if(!free&&!call?.waitingForLink&&!(call?.status==='ring'&&call.script.startsWith('lk:phone')))return;
   const start=s.day*1440,now=start+s.minute,night=s.phase==='night';
   const old=ch.delivery;
-  const q=ch.delivery=old?.day===s.day?old:{day:s.day,active:'',wait:[] as string[],last:-1440,slots:{} as Record<string,number>};
+  const q=free&&old?.day===s.day?old:{day:s.day,active:'',wait:[] as string[],last:-1440,slots:{} as Record<string,number>};
+  if(free)ch.delivery=q;
   const previous=new Set(q.wait);
   const list:Ticket[]=[];
   const eve=s.studio?.eve;
@@ -30,6 +35,18 @@ export function syncContacts(s:GameState){
     const fixed=t.kind==='life'||!!card||plan||!!t.vars.page||t.tpl.startsWith('lk:');
     list.push({id:key(t),at:t.at,due:card?.expires??s.day,fixed,urgent:!!card});
   }
+  // 일반 연락 간격은 LINK끼리만 적용한다. 마지막 답의 같은 틱에서 수신을 연다.
+  const due=(at:number)=>at<=now||(night&&at<start+1440);
+  if(call?.status==='ring'&&due(call.at)){
+    if(list.some(x=>due(x.at)||x.id===q.active)){
+      call.waitingForLink=true;
+    }else if(call.waitingForLink){
+      delete call.waitingForLink;
+      call.at=now;
+      ch.callDay=s.day;
+    }
+  }
+  if(!free)return;
   for(const row of rawPostRows(s,RULES)){
     if(row.state!=='need')continue;
     list.push({id:'post:'+row.id,at:row.kind==='casting'?now:row.at,due:Math.floor((row.deadline??now)/1440),fixed:row.kind!=='offer'});
@@ -49,7 +66,7 @@ export function syncContacts(s:GameState){
     q.active='';
     list.sort((a,b)=>Number(b.id.startsWith('link:fw.'))-Number(a.id.startsWith('link:fw.'))||Number(!!b.urgent)-Number(!!a.urgent)||a.due-b.due||Number(b.fixed)-Number(a.fixed)||a.at-b.at);
     const next=list.find(x=>(night||x.at<=now)&&(s.phase!=='running'||now-q.last>=60));
-    if(next){
+    if(next&&!(call?.status==='ring'&&due(call.at)&&!call.waitingForLink)&&call?.status!=='live'){
       q.active=next.id;q.last=now;
       const thread=ch.threads.find(t=>key(t)===next.id);
       if(thread&&thread.at>=start&&!thread.read&&!thread.chosen.length){

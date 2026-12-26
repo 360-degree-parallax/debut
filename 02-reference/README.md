@@ -4,7 +4,7 @@
 
 아래 16개 경로는 원문 보관과 사례 조회에 쓴다. 번호는 각 자료 안의 절을 가리킨다. 승인된 문장과 그림을 보존하되 비교 예문, 과거 구현, 미확정 후보를 플레이어의 이력으로 가져오지 않는다.
 
-[고른 그림 501장 모아 보기](https://360-degree-parallax.github.io/debut/02-reference/picked-art/) · 사람과 종류로 골라 보는 화면. 원본은 `picked-art/`이며 게임에 들어간 그림과 아직 기다리는 그림이 함께 있다.
+[고른 그림 513장 모아 보기](https://360-degree-parallax.github.io/debut/02-reference/picked-art/) · 사람과 종류로 골라 보는 화면. 원본은 `picked-art/`이며 게임에 들어간 그림과 아직 기다리는 그림이 함께 있다.
 
 <a id="01-game"></a>
 

@@ -60,7 +60,7 @@
 
 /* ── 안쪽 화면: 판 ── */
 .wrap.app.tab-pulse main.tabbed .newspane.pu.pl.pxp .pu-layer{
-  & :is(.pp-box,.pp-side .pu-comments li.pp-box,.pp-side .pu-quote,.pp-shot.words,.pd-rumor,.bz-detail .bz-grid,.bz-detail .bz-reply,.pu-fandom){border:0!important;border-bottom:1px solid #ffffff2e!important;border-radius:0!important;background:var(--pp-panel)!important;box-shadow:none!important}
+  & :is(.pp-box,.pp-side .pu-comments li.pp-box,.pp-side .pu-quote,.pp-shot.words,.pd-rumor,.pu-fandom){border:0!important;border-bottom:1px solid #ffffff2e!important;border-radius:0!important;background:var(--pp-panel)!important;box-shadow:none!important}
   & :is(.pp-shot,.pd-big,.pu-grid>*,.pu-grid img,.pu-live,.ps-opt,.pd-img){border-radius:var(--panel-r)!important;clip-path:var(--panel-clip)}
   & .pd-big.pd-big,& .pd-big>.pu-shot{border-radius:0!important;clip-path:none}
   & .pd-rumor{border-color:#ffb3b3!important}
@@ -101,12 +101,6 @@
 
   & .pp-paper>.pf{--px-face:max(36px,calc(var(--c) * 22))}
   & .pp-paper .pu-at{display:block}
-  & .bz-detail .bz-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-  & .bz-detail .bz-meta>.pf{--px-face:36px}
-  & .bz-detail .bz-reply{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:6px}
-  & .bz-detail .bz-reply>.pf{--px-face:26px;grid-row:1}
-  & .bz-detail .bz-reply>p{grid-column:1/-1}
-  & .bz-detail{background:var(--fl-scrim),var(--pu-art,none) center/cover,var(--fl-night)}
 
   /* 팬 계정 */
 
@@ -119,7 +113,7 @@
 
   /* 단추: 밑줄. 고른 것은 보라 */
   & :is(.pp-acts button,.pp-btn,.pp-side>.ot-reply,.gp-tabs.pd-tabs button>span,.pd-recent .gp-tabs button>span,.pu-who .gp-tabs button,.pd-profile .pu-switch span){border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-sub)!important;font-weight:var(--px-w-strong)}
-  & :is(.pp-btn[aria-pressed=true],.gp-tabs.pd-tabs button[aria-pressed=true]>span,.pd-recent .gp-tabs button[aria-pressed=true]>span,.pu-who .gp-tabs button[aria-pressed=true],.pd-profile .pu-switch:not(.on) span,.pp-urgent button.pu-confirm,.bz-detail .bz-actions button){border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-main)!important;color:#fff!important}
+  & :is(.pp-btn[aria-pressed=true],.gp-tabs.pd-tabs button[aria-pressed=true]>span,.pd-recent .gp-tabs button[aria-pressed=true]>span,.pu-who .gp-tabs button[aria-pressed=true],.pd-profile .pu-switch:not(.on) span,.pp-urgent button.pu-confirm){border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--px-btn-main)!important;color:#fff!important}
   & .pp-mark{border-radius:0}
 }
 

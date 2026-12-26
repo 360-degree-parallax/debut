@@ -155,12 +155,12 @@ export function PulseApp({ s, run, focus, open, choose, article }: { s: GameStat
         </>} />
       {top && (
         <div class={'pu-layer' + (top.t === 'review' ? ' full' : '') + (overHome ? ' pa-over' : '')}>
-          {top.t==='buzz' && <BuzzDetail key={top.id} id={top.id} s={s} run={run} close={pop}/>}
           {top.t === 'article' && <ArticleScreen key={top.id} id={top.id} s={s} run={run} choose={choose} back={here ? (article!.held ? undefined : leave) : pop} held={here} nav={nav} />}
-          {stack.map((layer,i) => (layer.t === 'post' || layer.t === 'account') &&
+          {stack.map((layer,i) => (layer.t === 'post' || layer.t === 'account' || layer.t === 'buzz') &&
             // 팔로우 창이 위에 있으면 바로 아래 화면은 어둡게 보이게 둠. 그 밖의 겹은 숨겨도 읽던 자리가 남음
             <div class="pa-layer" key={layer.t + i} data-off={layer !== top && !(top.t === 'follow' && i === stack.length - 2) ? '' : undefined}>
               {layer.t === 'post' ? <PostDetail s={s} run={run} id={layer.id} nav={nav} back={pop}/>
+                : layer.t === 'buzz' ? <BuzzDetail s={s} run={run} id={layer.id} openPost={openPost} openAccount={openAccount} close={pop}/>
                 : <AccountScreen s={s} run={run} id={layer.id} back={pop} openPost={openPost} openAccount={openAccount} openFollow={openFollow} album={() => openAlbum()}/>}
             </div>)}
           {top.t === 'follow' && <FollowPanel key={'follow' + stack.length} s={s} run={run} id={top.id} tab={top.tab} close={pop} openAccount={openAccount}

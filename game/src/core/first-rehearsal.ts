@@ -3,7 +3,7 @@ import { timedLines } from './day1-practice';
 import type { TutScene } from './tutscene';
 
 const roles: Record<string,string> = {표승재:'T01',진태건:'T02',남도하:'T03',안준희:'T20'};
-function lines(blocks:typeof script.opening) {
+export function rehearsalLines(blocks:typeof script.opening) {
   return timedLines(0,'manager',blocks,420).map(({who,text})=>({who:who ? roles[who]??who : '',text}));
 }
 const bridge = [
@@ -16,6 +16,7 @@ const bridge = [
   '진태건:승재야. 매니저님은 이번 게 제일 좋으시대.', '표승재:저 넘어질 뻔한 거요?',
   '…….', '나는 의자를 조금 더 앞으로 당겼다.'
 ];
+const lines=rehearsalLines;
 const q=script.question;
 export const firstRehearsal:TutScene={
   id:'d1.first-practice',slot:'intro',art:'tut/practice',chapter:'WEEK 01 · 맨 앞자리',

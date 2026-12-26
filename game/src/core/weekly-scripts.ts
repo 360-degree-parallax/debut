@@ -73,7 +73,7 @@ export function adaptWeekly(s:GameState,sc:TutScene,lesson:TutScene):TutScene{
    lines.splice(6,0,...read(third.before));
    const options=sc.choice.options.map(o=>o.id==='A'?{...o,lines:[...o.lines??[],...read(third.stand)]}:o);
    return {...sc,chapter:'WEEK 03 · 한 명이 없는데요',
-     lines:[...practice(one.afternoon.slice(1,5)),...read(third.practice),...lines],
+     lines:[...(s.opening?.t4?.flags?.['s:w1.wrong']?[]:practice(one.afternoon.slice(1,5))),...read(third.practice),...lines],
      choice:{...sc.choice,options},after:[...sc.after??[],
        ...read(third.film).map(l=>({...l,when:'f:d1.greet=B'})),
        ...read(third.live).map(l=>({...l,when:'f:d1.greet=A'}))]};

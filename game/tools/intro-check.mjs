@@ -43,11 +43,6 @@ export async function throughIntro(game, rotate) {
   await click('d1.name','.t4-name button');
   await end('d1.named');
 
-  await click('d1.first-practice','.vn-skip');
-  await click('d1.first-practice','.fw-acts .choice');
-  await scene('d1.first-practice').locator('.fw-acts .choice').first().waitFor({state:'hidden'});
-  await end('d1.first-practice');
-  await end('d1.night');
   // DEC-237: 첫 주 월요일도 2주차처럼 바로 주간 일정 → HOME 탭으로 돌아옴
   await game.locator('.wkd-go').first().waitFor();
   await game.locator('.mtabs button',{hasText:'HOME'}).click();
@@ -60,6 +55,7 @@ export async function toSunHome(page, game) {
   const save = await page.evaluate(() => {
     const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
     g.day = 1; if (g.hand) g.hand.day = 1;
+    for (const id of ['w1.first', 'd1.first-practice', 'd1.night', 'd1.leave', 'd2.morning', 'd2.office']) g.opening.t4.flags['s:' + id] = '1'; // DEC-391: 월요일과 화요일 아침 이야기는 읽은 것으로
     return JSON.stringify(json);
   });
   await page.addInitScript((x) => { if (sessionStorage.getItem('dec237') !== 'used') { sessionStorage.setItem('dec237', 'used'); localStorage.setItem('debut-save', x); } }, save);

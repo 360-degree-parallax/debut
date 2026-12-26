@@ -1,6 +1,7 @@
 import plan from '../../data/weekly-prologue.json';
 import type {GameState} from './model';
 import type {TutScene,TutLine} from './tutscene';
+import {week1Day,week1Scenes} from './week1-day';
 
 // 저장·선택 키는 그대로 두고 본편 달력만 분리한다. 0은 첫 월요일.
 export const weekly=(s:GameState)=>!!s.firstWeek08?.free;
@@ -23,6 +24,7 @@ const deliveries=new Set(['d5.posted','d5.held','d5.react-good','d5.fan','d5.int
 export const channelScene=(id:string)=>deliveries.has(id);
 export function weeklyScenes(s:GameState,slot:string){
   if(slot==='report')return [];
+  if(week1Day(s)&&s.day<4)return slot==='night'?s.phase==='night'?week1Scenes(s,slot):[]:s.phase==='morning'||s.phase==='queue'?week1Scenes(s,slot):[];
   if(slot==='night')return s.phase==='night'?(night[s.day]??[]).filter(id=>!channelScene(id)):[];
   if(s.phase!=='morning'&&s.phase!=='queue')return [];
   if(s.day===32&&s.firstWeek08?.decision==='posted')return [];

@@ -3,6 +3,7 @@ import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
 import {firstRehearsal} from './first-rehearsal';
+import {beatIds,laterCopy,week1Copy,week1Day,week1Scene,WEEK1_FLAG,type Spot} from './week1-day';
 import {weekly,weeklyCopy,weeklyScenes,greetingDay} from './weekly-prologue';
 import speechEdits from '../../data/speech-edits.json';
 import {editScene,fridayStory,shortIntro,sideScene,extras} from './tutorial-b';
@@ -364,12 +365,16 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
   return tutorialChannels(st,fullView(st,R,sc));
 }
 function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
+  const first=week1Copy(st,sc);
+  if(first)sc=first;
+  else{
   const friday = sc.id==='d5.office'||sc.id==='d5.held';
   if(friday ? fridayStory(st) : shortIntro(st))sc=editScene(sc,TS.scenes,!!st.firstWeek08?.practiceAnswer,!!st.firstWeek08?.day2);
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   if(weekly(st)||(st.day===0&&sc.id.startsWith('d1.')&&(!st.firstWeek08||shortIntro(st))))sc=weeklyCopy(sc);
-  if(weekly(st))sc=adaptWeekly(st,sc,tutScene('d2.practice')!);
+  if(weekly(st))sc=laterCopy(st,adaptWeekly(st,sc,tutScene('d2.practice')!));
+  }
   const out = { rec: false };
   const ch = sc.choice;
   const picked = ch ? tutFlags(st)[`c:${sc.id}.${ch.id}`] ?? null : null;
@@ -387,7 +392,12 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   };
 }
 const guestScenes: TutScene[] = rivalWeek as TutScene[];
-export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes);
+export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes) ?? week1Scene(id);
+/** 하루 중간에 나올 첫 주 이야기 가운데 아직 안 본 것. 하루는 이미 끝나 있으므로 밤의 급한 일은 따지지 않는다 */
+export const beatView=(st:GameState,R:Rules,spot:Spot):TutView|null=>{
+  const id=beatIds(st,spot).find(x=>!tutSeen(st,x));
+  return id?tutView(st,R,tutScene(id)!):null;
+};
 /** 소개 · 프롤로그처럼 화면이 직접 부르는 장면(이미 본 장면이면 null). */
 export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
   if(shortIntro(st)&&id==='d1.rehearsal')return null;
@@ -402,8 +412,8 @@ const dayOk = (st: GameState, sc: TutScene): boolean => (sc.dayMin !== undefined
 /** 지금 보일 장면(없으면 null): 날 · 시간대가 맞고, 안 봤고, 조건이 맞고, 급한 사건 · 전화가 없을 때. 하루에 여러 장면이면 파일 순서대로 하나씩. */
 export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologue' | 'intro'>): TutView | null {
   // Old saves can finish the first-night contact they already started.
-  if(weekly(st)&&st.day===0&&tutSeen(st,'d1.first-practice'))return null;
-  if(weekly(st)&&st.day>0){
+  if(weekly(st)&&!week1Day(st)&&st.day===0&&tutSeen(st,'d1.first-practice'))return null;
+  if(weekly(st)&&(st.day>0||week1Day(st))){
     if(st.mode!=='active'||!fixedOfT(st)||busy(st))return null;
     const sequence=[...weeklyScenes(st,slot)];
     if(slot==='night' && st.phase==='night' && st.opening?.flow==='fixed4' && st.day<56){
@@ -420,7 +430,7 @@ export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologu
       if(id.endsWith('.link')&&!tutSeen(st,id==='w02.link'?'w02.office':id.split('.')[0]!))continue;
       const sc=tutScene(id)!;
       if(id==='d3.front' ? !tutCond(st,R,'ans:front&!done') :
-         id!=='d7.exit'&&id!=='d2.doha'&&!tutCond(st,R,sc.when))continue;
+         id!=='d7.exit'&&id!=='d2.doha'&&!(week1Day(st)&&st.day<4)&&!tutCond(st,R,sc.when))continue;
       return tutView(st,R,sc);
     }
     return null;
@@ -552,7 +562,12 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
       if((id==='d1.meet'||id==='d1.night')&&!st.naming?.group)f.intro='name';
       else if(id==='d1.night'&&f.intro==='greet')f.intro='done';
     }
-    if(id==='d1.named')fixedOfT(st)!.intro=tutSeen(st,'d1.night')?'done':'greet';
+    // DEC-391: 이름을 지으면 바로 첫 주 일정으로. 첫 연습 이야기는 월요일 연습 앞뒤에 나온다. 이미 읽기 시작한 저장은 옛 순서대로
+    if(id==='d1.named'){
+      const started=tutSeen(st,'d1.first-practice');
+      fixedOfT(st)!.intro=started&&!tutSeen(st,'d1.night')?'greet':'done';
+      if(!started&&!tutSeen(st,'d1.night'))setFlag(st,WEEK1_FLAG,'1');
+    }
     if(id==='d3.files'&&st.firstWeek08?.day3)st.firstWeek08.day3='plan';
     if(id==='d2.practice'&&st.firstWeek08?.day2){
       if(st.day!==1||st.firstWeek08.day2!=='junhee')return false;

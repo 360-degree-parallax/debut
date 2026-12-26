@@ -6,7 +6,8 @@ import {render,jongOf} from '../text/josa';
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 
-export type SLine=[who:string,text:string|Record<string,string>];
+/** practice = 촬영이 아니라 연습을 본 날의 글(도하의 사진 장면) */
+export type SLine=[who:string,text:string|Record<string,string>,practice?:string];
 interface Pick_{label:string;shot?:string;lines:SLine[]}
 interface Part{lines:SLine[];shot?:string;choices?:Pick_[]}
 interface Story{title:string;start:Part;next:Part[]}
@@ -98,8 +99,9 @@ export function seenView(s:GameState):SeenView|null{
   const n=pendingSeen(s);
   if(!n)return null;
   const part=partOf(s,n),chosen=n.pick===undefined?undefined:part.choices?.[n.pick];
-  const line=([who,text]:SLine)=>who==='짝'?{who:n.with,text:(text as Record<string,string>)[n.with]??''}:{who:who==='N'?'':who==='M'?'manager':who,text:fillSeen(s,text as string,n.with)};
-  const v=visitThat(s,n),again=n.step==='start'?'':'again-'+nextPart(n.member,s.seen!.stories[n.member]!);
+  const v=visitThat(s,n),drill=!!v&&!SHOOT.has(v.task);
+  const line=([who,text,practice]:SLine)=>who==='짝'?{who:n.with,text:(text as Record<string,string>)[n.with]??''}:{who:who==='N'?'':who==='M'?'manager':who,text:fillSeen(s,drill&&practice||text as string,n.with)};
+  const again=n.step==='start'?'':'again-'+nextPart(n.member,s.seen!.stories[n.member]!);
   const base=n.member+'-'+(again||'start'),after=n.member+'-'+(again?again+'-':'')+n.pick;
   return {key:`${n.member}:${n.step}:${n.day}`,member:n.member,with:n.with,title:SEEN.stories[n.member]!.title,
     place:v?.place==='field'?'field':v?.focus==='vocal'?'studio':'practice',

@@ -21,7 +21,7 @@ export function prepareUrgent(s:GameState,t:ChatThread){
   const last=used[key];used[key]=s.day;
   if(t.room==='T02'&&t.tpl==='urgent:motivation'&&s.day>=7&&used.tg===undefined){
     used.tg=s.day;
-    open(t,'tg',used.seen20!==undefined?'매니저님|준희가 매니저님한테 영상 보내면 봐주신다는데|저도 보내도 돼요?':'매니저님|저 연습한 거 영상으로 보내도 돼요?');
+    open(t,'tg',used.seen20!==undefined?'매니저님 준희가 연습 영상 보내면 봐 주신다던데요|저도 하나 보내 드려도 될까요?':'매니저님|저 연습한 거 영상으로 보내도 돼요?');
     if(used.seen20===undefined)t.vars.noIntro='1';
   }else if(last!==undefined&&t.lines.length>1){
     const old=s.chat!.threads.slice(0,-1).reverse().find(x=>x.room===t.room&&x.tpl===t.tpl);
@@ -99,10 +99,10 @@ export function memoryTick(s:GameState){
     const t:ChatThread={id:'c'+s.day+'.'+seq+':'+tpl,tpl,room,at,members:[room],kind:'member',status:'wait',turn:0,read:false,lines:[],chosen:[],vars:{}};
     open(t,page,copy);ch!.threads.push(t);u.extra=u['sent:'+page]=s.day;return true;
   }
-  if(tg?.vars.completed)send('T02','feetDone','[00:12] 화면 아래쪽으로 운동화 두 켤레가 나란히 들어온다.|매니저님|이번엔 발 나와요');
+  if(tg?.vars.completed)send('T02','feetDone','[00:12] 화면 아래쪽으로 운동화 두 켤레가 나란히 들어온다.|매니저님 이번엔 발까지 다 나오죠? ㅎㅎ');
   if(sj?.vars.result){
     const r=sj.vars.result;
-    send('T01',r,r==='attended'?'매니저님 저번 거랑 오늘 거 중에 뭐가 나아요?':r==='missed'?'매니저님 저희 끝났어요|~00:31 둘이 맞춰 본 구간.':'~00:31 누군가 숨을 들이마신다. 끝에 작게 “승재야.”|앞에 누구게요?');
+    send('T01',r,r==='attended'?'매니저님|어느게 나아요?|아 저번 거랑 오늘 거요':r==='missed'?'매니저님 저희 끝났어요|~00:31 둘이 맞춰 본 구간.':'~00:31 누군가 숨을 들이마신다. 끝에 작게 “승재야.”|앞에 누구게요?');
   }
   if(sj?.vars.forward==='get')send('T02','mimic','매니저님 승재가 이거 보내지 말라는데|듣고 싶으시다고요?');
   else if(sj?.vars.forward)send('T02','clip','매니저님|승재가 저한테 이거 보냈는데요|[캡처] 앞에 승재 네가 하는 부분|이 앞에 뭐라고 하셨어요?');
@@ -110,7 +110,7 @@ export function memoryTick(s:GameState){
     tg.vars.promise?send('T02','front','매니저님 저 앞에 거 이제 해도 돼요?'):send('T02','retry','매니저님 혹시 저번에 보낸 거 보셨어요?');
   if(sj?.chosen.includes('second')&&s.day>=u.sj!+14&&receipts.some(r=>/studio|record/.test(r.task)&&r.members.includes('T01')))
     send('T01','take','[답장] 앞에 승재 네가 하는 부분|저 이거 해보고 싶어요');
-  if(s.feed?.storyLog?.['free-post:school']!==undefined)send('T20','friend','매니저님|제 친구가 저희 회사 전화번호 좀 알려 달라는데요|>축제 영상 올린 친구?|네 자꾸 자기한테 저희 언제 데뷔하냐고 물어본대요');
+  if(s.feed?.storyLog?.['free-post:school']!==undefined)send('T20','friend','매니저님!!|저 친구한테 회사 번호 알려줘도 돼요??|>축제 영상 올린 친구?|넹ㅋㅋㅋㅋ|자꾸 자기한테 저희 언제 데뷔하냐고 물어본대요ㅠㅠ');
   if(s.feed?.posts.some(p=>p.kind==='official'&&p.material==='intro08'&&p.photo==='프로필 4장'&&!p.rx?.pending&&p.at<=now(s)))
-    send('T03','doha','매니저님 저희 사진 올린 거요|순서는 누가 정해요?|>내가 했는데?|아|>왜?|저희 엄마가 저부터 보려면 몇 번 넘겨야 되냐고 해서요');
+    send('T03','doha','매니저님 저희 사진 올린 거요|순서는 누가 정해요?|>내가 했는데?|매니저님이요?|>왜?|엄마가 저부터 보려면 몇 번 넘겨야 되냐고 하셔서요 ㅎㅎ');
 }

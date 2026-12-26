@@ -154,7 +154,7 @@ export function groupBanmalOk(speaker: string, listener: string, day: number, sl
 
 // ── 글 검사(데이터 · AI 답 점검용) ─────────────────
 export interface CastAge { id: string; name: string; age: number }
-/** 한 줄의 호칭 위반 찾기: 아래가 위를 이름 + 야/아 · 씨로 부름, 위가 아래를 「형」으로 부름, 도하의 ㅎㅎ. 위반 설명 목록. */
+/** 한 줄의 호칭 위반 찾기: 아래가 위를 이름 + 야/아 · 씨로 부름, 위가 아래를 「형」으로 부름. 위반 설명 목록. */
 export function addressViolations(speaker: string, text: string, cast: CastAge[]): string[] {
   const me = cast.find((x) => x.id === speaker);
   if (!me) return [];
@@ -169,7 +169,6 @@ export function addressViolations(speaker: string, text: string, cast: CastAge[]
     if (o.age > me.age && ssi.test(text)) bad.push(`${n} 호칭: 위 멤버에게 씨`);
     if (o.age < me.age && hyung.test(text)) bad.push(`${n} 호칭: 아래 멤버에게 형`);
   }
-  if (speaker === 'T03' && /ㅎㅎ/.test(text)) bad.push('도하 ㅎㅎ');
   return bad;
 }
 

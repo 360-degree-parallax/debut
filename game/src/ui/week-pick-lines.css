@@ -1,0 +1,75 @@
+/* 월요일 활동 고르기(혼자 · 둘이 · 넷이): 아침 「오늘 일 바꾸기」(DEC-379)와 같은 모습. 상자 없이 이름과 오르는 값, 잇는 선, 얇은 밑줄 칸 */
+.wkd.wkd-pick.is-lights .wl-veil{background:linear-gradient(#120c24d8,transparent 22%,transparent 32%,#120c24c4 66%,#120c24f6 86%)}
+.wkd.wkd-pick.is-lights .wl-veil::after{display:none}
+.wkd.wkd-pick.is-lights .wl-room{filter:brightness(.72)}
+.wkd.wkd-pick.is-lights .wl-man{-webkit-mask-image:linear-gradient(#000 60%,transparent 96%);mask-image:linear-gradient(#000 60%,transparent 96%)}
+.wrap.app .wkd.wkd-pick.is-lights .wl-tag{top:auto;bottom:calc(100% - 268 * var(--u));height:auto;min-height:44px;padding:0 8px;border:0;border-radius:0;clip-path:none;background:none;box-shadow:none;text-align:center;text-shadow:var(--px-ui-shadow);justify-content:flex-end}
+.wkd.wkd-pick.is-lights .wl-tag .px-face{display:none}
+.wkd.wkd-pick.is-lights .wl-txt{display:block;line-height:1.3}
+.wrap.app .wkd.wkd-pick.is-lights .wl-tag .wl-txt>b{display:inline;font-size:16px;color:#fff}
+.wkd.wkd-pick.is-lights .wl-num{display:inline;margin-left:6px;font-size:13px;color:#cdbfe8}
+.wkd.wkd-pick.is-lights .wl-tag small{font-size:14px;font-weight:var(--px-w-strong);color:var(--fl-mint)}
+.wkd.wkd-pick.is-lights .wl-tag.is-low small{color:#ffb3b3}
+.wrap.app .wkd.wkd-pick.is-lights .wl-tag.is-picked{background:var(--px-line) left bottom/100% 2px no-repeat}
+.wkd.wkd-pick.is-lights .wl-line{top:calc(270 * var(--u))}
+.wkd.wkd-pick.is-lights .wl-dot{top:calc(278 * var(--u));background:#fff;border:0}
+.wrap.app .wkd.wkd-pick.is-lights .wkd-span button{min-height:44px;padding:0 8px;border:0;border-radius:0;background:none;font-weight:var(--px-w-text);color:#a99cc8;text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd.wkd-pick.is-lights .wkd-span button[aria-pressed=true]{background:linear-gradient(#a673ff,#a673ff) center calc(100% - 6px)/calc(100% - 16px) 2px no-repeat;color:#fff;font-weight:var(--px-w-strong)}
+.wkd.wkd-pick.is-lights .wkd-tabs button[aria-selected=true]::after{height:2px;border-radius:0;background:#a673ff;box-shadow:none}
+.wrap.app .wkd.wkd-pick.is-lights .wkd-tabs button[aria-selected=true]{color:#fff}
+.wkd.wkd-pick.is-lights .wl-bottom{align-items:flex-end;gap:calc(16 * var(--u));height:auto;bottom:max(8px,calc(18 * var(--u)))}
+.wkd.wkd-pick.is-lights .wl-panel{align-self:stretch;padding:4px 2px 9px;border:0;border-radius:0;clip-path:none;box-shadow:none;background:linear-gradient(#ffffff30,#ffffff30) left bottom/100% 1px no-repeat;text-shadow:var(--px-ui-shadow)}
+.wkd.wkd-pick.is-lights .wl-pair.is-hot{background:var(--px-line) left bottom/100% 2px no-repeat,linear-gradient(0deg,#8f58f566,#8f58f500)}
+.wkd.wkd-pick.is-lights .wl-pair{grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "gauge" "chips";row-gap:4px;align-content:end}
+.wkd.wkd-pick.is-lights .wl-two{display:none}
+.wkd.wkd-pick.is-lights .wl-pair p{font-size:17px;justify-content:flex-start;gap:12px}
+/* 안내 글은 얼굴 위가 아니라 두 짝 바로 위 어두운 곳에 */
+.wkd.wkd-pick.is-lights .wl-hint:not(.wb-error){top:auto;bottom:calc(max(8px,18 * var(--u)) + 78px);left:0;right:auto;width:auto;padding:0 max(8px,min(18px,2cqw));text-align:left;font-size:13px;color:#cdbfe8;text-shadow:var(--px-ui-shadow)}
+/* 혼자 · 넷이 */
+.wkd.wkd-pick.is-lights .wl-one .wl-face,.wkd.wkd-pick.is-lights .wl-four{display:none}
+.wkd.wkd-pick.is-lights .wl-one{display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.wkd.wkd-pick.is-lights .wl-one p{font-size:17px}
+.wkd.wkd-pick.is-lights .wl-team{display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.wrap.app .wkd.wkd-pick.is-lights .wl-variants button,.wrap.app .wkd.wkd-pick.is-lights .wl-pick>.wl-variants button{min-height:44px;padding:0 12px;border:0;border-radius:0;background:none;font-size:14px;font-weight:var(--px-w-text);color:#d5c9ea;text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd.wkd-pick.is-lights .wl-variants button[aria-checked=true],.wrap.app .wkd.wkd-pick.is-lights .wl-pick>.wl-variants button[aria-checked=true]{background:var(--px-btn-main);color:#fff;font-weight:var(--px-w-strong)}
+.wkd.wkd-pick.is-lights .wl-pick>.wl-variants{left:18px;right:auto;justify-content:flex-start;top:auto;bottom:calc(max(8px,18 * var(--u)) + 90px)}
+/* 콘텐츠 · 밖에서 · 챙기기: 그림은 그대로, 테두리 상자만 없앰 */
+.wrap.app .wkd.wkd-pick .wkd-opt{border:0;border-radius:0;clip-path:none;box-shadow:none}
+.wkd.wkd-pick .wkd-opt::after{display:none}
+.wrap.app .wkd.wkd-pick .wkd-opt[aria-pressed=true]{box-shadow:none}
+.wrap.app .wkd.wkd-pick .wkd-opt[aria-pressed=true]::after{content:'';display:block;opacity:1;-webkit-mask-image:none;mask-image:none;background:var(--px-line) left bottom/100% 3px no-repeat,linear-gradient(0deg,#8f58f588,#8f58f500 55%)}
+.wkd.wkd-pick .wkd-opt>i{background:none;color:#fff;text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd.wkd-pick .wkd-tabs button[aria-selected=true]{color:#fff}
+.wkd.wkd-pick .wkd-tabs button[aria-selected=true]::after{height:2px;border-radius:0;background:#a673ff;box-shadow:none}
+.wrap.app .wkd.wkd-pick .wkd-span button{min-height:44px;padding:0 8px;border:0;border-radius:0;background:none;font-weight:var(--px-w-text);color:#a99cc8;text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd.wkd-pick .wkd-span button[aria-pressed=true]{background:linear-gradient(#a673ff,#a673ff) center calc(100% - 6px)/calc(100% - 16px) 2px no-repeat;color:#fff;font-weight:var(--px-w-strong)}
+/* 1주차 일정 한 장(요일 다섯 칸) */
+.wkd.wkv .wl-veil{background:linear-gradient(#120c24d8,transparent 22%,transparent 30%,#120c24c4 62%,#120c24f6 82%)}
+.wkd.wkv .wl-veil::after{display:none}
+.wkd.wkv .wl-room{filter:brightness(.72)}
+.wkd.wkv .wl-man{-webkit-mask-image:linear-gradient(#000 60%,transparent 96%);mask-image:linear-gradient(#000 60%,transparent 96%)}
+.wrap.app .wkd.wkv .wl-tag,.wkd.wkv .wl-tag{min-height:0;padding:0 6px;border:0;border-radius:0;clip-path:none;background:none;box-shadow:none;text-align:center;text-shadow:var(--px-ui-shadow)}
+.wkd.wkv .wl-tag .px-face,.wkd.wkv .wl-tag .px-cells{display:none}
+.wkd.wkv .wl-txt{display:block;line-height:1.3}
+.wrap.app .wkd.wkv .wl-tag .wl-txt>b{display:inline;font-size:16px;color:#fff}
+.wkd.wkv .wl-num{display:inline;margin-left:6px;font-size:13px;color:#cdbfe8}
+.wkd.wkv .wl-tag small{font-size:13px;color:#cdbfe8}
+.wkd.wkv .wl-tag.is-low small{color:#ffb3b3}
+.wrap.app .wkd.wkv .wkd-card,.wrap.app .wkd.wkv .wkd-card.is-empty{border:0;border-radius:0;clip-path:none;box-shadow:none}
+.wrap.app .wkd.wkv .wkd-card[style]::before{display:none}
+.wrap.app .wkd.wkv .wkd-card.is-empty{border:0;background:linear-gradient(#ffffff30,#ffffff30) left bottom/100% 1px no-repeat,#120c2466}
+.wrap.app .wkd.wkv .wkd-card.is-next,.wrap.app .wkd.wkv .wkd-card.is-empty.is-next{border:0;box-shadow:none;background:var(--px-line) left bottom/100% 3px no-repeat,linear-gradient(0deg,#8f58f588,#8f58f522)}
+.wkd.wkv .wkd-pickme{color:#fff!important}
+.wrap.app .wkd.wkv .wkv-mission,.wkd.wkv .wkv-mission{border:0;border-radius:0;clip-path:none;box-shadow:none;background:linear-gradient(#ffffff30,#ffffff30) left bottom/100% 1px no-repeat;text-shadow:var(--px-ui-shadow)}
+
+/* 이름 뒤는 몸 위에서도 읽히게 부드럽게 어둡게(상자 아님) */
+.wkd:is(.wkv,.wkd-pick.is-lights) .wl-tag::before{content:'';position:absolute;z-index:-1;inset:-6px -14px;background:radial-gradient(closest-side,#120c24d9,#120c2499 55%,#120c2400);pointer-events:none}
+.wkd:is(.wkv,.wkd-pick.is-lights) .wl-tag{isolation:isolate}
+/* 고를 날에 이미 일이 있으면 그 그림을 남긴다 */
+.wrap.app .wkd.wkv .wkd-card.week-art.is-next[style]{background:var(--px-line) left bottom/100% 3px no-repeat,linear-gradient(0deg,#8f58f5aa,#8f58f500 60%),var(--wkd-art) center 18%/cover}
+.wkd.wkv .wkd-card.is-duo .wkv-duo::after{content:'';position:absolute;inset:0;background:linear-gradient(#120c24d9,#120c2400 30px,#120c2400 45%,#120c24e6)}
+.wkd.wkv .wkd-card .wkd-top,.wkd.wkv .wkd-card .wkd-foot{text-shadow:var(--px-ui-shadow)}
+/* 챙길 사람 */
+.wrap.app .wkd .wkc-who button{border:0;border-radius:0;background:linear-gradient(#ffffff30,#ffffff30) left bottom/100% 1px no-repeat;text-shadow:var(--px-ui-shadow)}
+.wrap.app .wkd .wkc-who button[aria-pressed=true]{background:var(--px-btn-main);color:#fff}
+.wl-team em.is-team{font-size:15px;font-weight:var(--px-w-strong);text-shadow:var(--px-ui-shadow)}

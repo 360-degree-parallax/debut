@@ -10,8 +10,7 @@ import { visitsOn, type Visit } from '../core/morning-detail';
 import { FOCUS_SKILL, actFor, actOf, type Focus } from '../core/week-blocks';
 import type { Job, StudioState } from '../core/studio';
 import { hasArt } from '../art';
-import NOTES from '../../data/practice-notes.json';
-import { growthTag } from './practice-result';
+import NOTES from '../../data/practice-lines.json';
 
 export type Stage = 'start' | 'mid' | 'good' | 'bad';
 /** 그림 한 장이 나올 자리. src가 없으면 그 사람의 새 그림이 아직 없어 반신으로 세움 */
@@ -22,7 +21,7 @@ export interface LivePart {
   people: string[]; before: Shot[]; after: Shot[];
   /** 끝난 결과의 이름(대성공 · 성공 · 실패 · 대실패). 판정이 없는 일정은 「완료」 */
   result: { id: string; good: boolean; text: string }[];
-  /** 곁에서 본 한 줄(data/practice-notes.json) */
+  /** 매니저 지문은 빈 id, 직접 말할 때만 발화자 id */
   notes: { id: string; text: string }[];
   gains: LiveGain[]; rel?: { who: string[]; label: string; by: number };
 }
@@ -80,23 +79,44 @@ function gainOf(s: GameState, cards: ResultCard[], id: string, f?: Focus): LiveG
   // 하나도 오르지 않았으면 지금 값 그대로(by 0)
   return rows.find((r) => r.label === SKILL_LABEL[k]) ?? rows[0] ?? { id, label: SKILL_LABEL[k], from: points(m.skills[k], RULES), by: 0 };
 }
-/** 곁에서 본 한 줄. 실패한 연습에 잘됐다는 줄이, 성공한 연습에 막힌 줄이 붙지 않게 */
-function notesOf(list: { g: LiveGain; good: boolean }[]): { id: string; text: string }[] {
-  const said = new Set<string>();
-  return list.flatMap(({ g, good }) => {
-    const i = good ? Math.max(1, growthTag(g.by).index) : 0, line = `${g.label}:${i}`;
-    if (said.has(line)) return []; // 둘이 같은 결과면 같은 말을 두 번 하지 않음
-    said.add(line);
-    return [{ id: g.id, text: NOTES.special[`${g.id}:${line}` as keyof typeof NOTES.special] ?? NOTES[g.label as '보컬'][i]! }];
-  });
+// 판정은 원래 결과 줄에서만 보여 준다. 같은 날의 다른 방이나 아직 겪지 않은 일을 끌어오지 않는다.
+const book:Record<string,string[][]> = NOTES;
+export function liveLines(s:GameState, people:string[], room:string[], method:string, task:string,
+  skill:string, half:string, previous:string[]=[]):LivePart['notes'] {
+  const key=[...people].sort().join('+');
+  const lead=people[0]!;
+  const dayStart=s.day*1440;
+  const late=task==='lesson_ext'&&s.chat?.threads.some(t=>t.room==='T02'&&t.kind!=='call'&&
+    t.lines.some(l=>l.from==='T02'&&l.at>=dayStart+150&&l.at<dayStart+210));
+  const group=room.includes('T02')&&room.includes('T03')&&room.length>=3;
+  const attended=(s.visits??[]).filter(v=>v.done&&v.day<s.day&&v.name===method&&
+    (v.who??v.ids).slice().sort().join('+')===key).length;
+  const specific=task==='rest_dorm'?'dorm':task==='lesson_ext'?
+    lead==='T02'&&skill==='보컬'?(late?'T02:lesson':'T02:lesson-usual'):'lesson':
+    group&&method==='대형 맞추기'?'team:'+method:key+':'+method;
+  const choices=[specific,method,skill,'기본'];
+  for(const k of choices){
+    const sets=Object.hasOwn(book,k)?book[k]:undefined;
+    if(!sets)continue;
+    const offset=k===specific&&k!=='dorm'?attended:s.day+(half==='pm'?1:0);
+    for(let n=0;n<sets.length;n++){
+      const lines=sets[(offset+n)%sets.length]!.map(raw=>{
+        const m=/^(T[0-9]+):(.+)$/.exec(raw);
+        return m?{id:m[1]!,text:'“'+m[2]+'”'}:{id:'',text:raw};
+      });
+      if(lines.some(l=>previous.includes(l.text)||(l.id&&!room.includes(l.id))))continue;
+      return lines;
+    }
+  }
+  return [];
 }
 /** 온종일 같은 사람과 같은 그림이면(둘이 연습) 한 칸으로 이어 보여 준다. 결과는 끝난 뒤의 것, 오른 값은 하루치 */
 function joinDay(parts: LivePart[]): LivePart[] {
   const [a, b] = parts, key = (p: LivePart) => p.title + p.before.map((x) => x.who + (x.src ?? '')).join();
   if (!a || !b || key(a) !== key(b)) return parts;
-  return [{ ...b, half: 'day', start: a.start, notes: b.notes, rel: b.rel ?? a.rel, gains: b.gains.map((g) => { const was = a.gains.find((x) => x.id === g.id && x.label === g.label); return was ? { ...g, from: was.from, by: was.by + g.by } : g; }) }];
+  return [{ ...b, half: 'day', start: a.start, notes: a.notes, rel: b.rel ?? a.rel, gains: b.gains.map((g) => { const was = a.gains.find((x) => x.id === g.id && x.label === g.label); return was ? { ...g, from: was.from, by: was.by + g.by } : g; }) }];
 }
-/** 오늘 끝난 일정에서 라이브로 보여 줄 칸(오전 · 오후). seen = 이미 보여 준 결과. 쉬는 칸 · 그림 없는 회사 일은 건너뛴다 */
+/** 오늘 끝난 일정에서 라이브로 보여 줄 칸(오전 · 오후). seen = 이미 보여 준 결과. 숙소 휴식에는 별도 판정을 붙이지 않는다 */
 export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), has: Has = hasArt): LivePart[] {
   const w = s.studio;
   if (!w || w.started !== s.day) return [];
@@ -111,6 +131,12 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
     const of = (id: string) => mine.find((x) => x.r.members.includes(id)) ?? mine.find((x) => !x.r.members.length);
     const all = visit ? visit.who ?? visit.ids : s.members.map((m) => m.id).filter((id) => of(id));
     const act = actFor(s, RULES, job);
+    if(first!.r.task==='rest_dorm'&&mine.length===1){
+      const who=s.members.find(m=>m.id==='T02')?.id??s.members[0]?.id;
+      if(who)out.push({half,start:first!.start,end:first!.c.minute,title:'숙소 휴식',task:'rest_dorm',people:[who],
+        before:[{who,stage:'mid'}],after:[],result:[],gains:[],notes:liveLines(s,[who],[who],'','rest_dorm','',half)});
+      continue;
+    }
     const cue = (id: string): Cue => ({ act, focus: visit?.focus ?? (of(id) && focusOf(of(id)!.r)), method: visit?.name });
     const people = watched(all.filter((id) => of(id) && s.members.some((m) => m.id === id)), cue, has);
     const good = (id: string) => { const g = of(id)?.r.grade; return g && (g === 'great' || g === 'success'); };
@@ -118,11 +144,17 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
     // 새 그림이 하나도 없으면 연습일 때만 반신으로 보여 준다
     if (!people.length || !shots.before.some((x) => x.src) && !people.some((id) => cue(id).focus)) continue;
     const cards = [...new Set(people.map((id) => of(id)!.c))], gains = people.flatMap((id) => gainOf(s, cards, id, cue(id).focus) ?? []);
+    const lead=of(people[0]!)!.r;
+    const skill=cue(people[0]!).focus;
+    const label=skill?SKILL_LABEL[FOCUS_SKILL[skill]]:gains[0]?.label??'';
+    const room=(visit?.ids??(lead.members.length?lead.members:all)).filter(id=>s.members.some(m=>m.id===id)&&of(id));
+    const notes=liveLines(s,people,room,visit?.name??act,lead.task,label,half,
+      out.flatMap(p=>p.notes.map(n=>n.text)));
     out.push({
       half, start: Math.min(...mine.map((x) => x.start)), end: Math.max(...mine.map((x) => x.c.minute)),
       title: visit?.name ?? actOf(act)?.name ?? first!.r.title, task: first!.r.task, approach: first!.r.approach, people, ...shots,
       result: people.map((id) => ({ id, good: !!good(id), text: of(id)!.c.roll ? GRADE_NAME[of(id)!.r.grade] : '완료' })),
-      notes: notesOf(people.flatMap((id) => { const g = gains.find((x) => x.id === id); return g && cue(id).focus ? [{ g, good: !!good(id) }] : []; })),
+      notes,
       gains,
       ...(visit?.gain && visit.rel ? { rel: { who: visit.who ?? visit.ids, label: visit.rel === 'sync' ? CARD_TEXT.sync : REL_LABEL[visit.rel], by: visit.rel === 'sync' ? RULES.morningCard.sync : RULES.morningCard.by } } : {}),
     });
@@ -148,7 +180,19 @@ export function beats(parts: LivePart[]): Beat[] {
   return parts.flatMap((p, part) => {
     // 결과 그림이 없으면 마지막 그림에서 결과를 알려 줌
     const list = [...p.before.map((shot) => ({ shot, ms: PACE.shot, done: false })), ...(p.after.length ? p.after : [p.before.at(-1)!]).map((shot) => ({ shot, ms: PACE.result, done: true }))];
+    // 각 줄을 읽은 뒤 판정이 나오도록 결과 전 그림에만 시간을 더한다.
+    const reading=p.notes.reduce((ms,n)=>ms+lineMs(n.text),300);
+    const extra=Math.max(0,reading-p.before.length*PACE.shot)/p.before.length;
+    for(const b of list)if(!b.done)b.ms+=extra;
     const sum = list.reduce((n, x) => n + x.ms, 0), more = Math.max(0, PACE.minPart - sum) / list.length;
     return list.map((x) => { const b = { part, shot: x.shot, at, ms: x.ms + more, done: x.done }; at += b.ms; return b; });
   });
+}
+/** 점심 이야기가 끼어드는 때(ms): 오후 칸이 시작하는 자리. 온종일 한 칸이면 그 가운데에서 그림이 바뀌는 때. 오후만 있으면 0 */
+export function noonHold(parts: LivePart[]): number {
+  const list = beats(parts), pm = list.find((b) => parts[b.part]!.half === 'pm');
+  if (pm) return pm.at;
+  if (parts[0]?.half !== 'day') return Infinity;
+  const half = (list.at(-1)!.at + list.at(-1)!.ms) / 2;
+  return list.slice(1).reduce((a, b) => (Math.abs(b.at - half) < Math.abs(a - half) ? b.at : a), list[1]?.at ?? Infinity);
 }

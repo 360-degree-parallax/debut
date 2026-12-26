@@ -76,16 +76,8 @@ try {
   await resume('d1.named');
   assert.ok((await line()).includes('온새미'));
   await end();
-  await resume('d1.first-practice');
-  await tap('.vn-skip');
-  await tap('.fw-acts .choice');
-  // DEC-194: 고른 답은 응원봉 불이 켜진 뒤 적용됨 — 선택지가 사라진 다음에 넘김
-  await game.locator('.fw-acts .choice').first().waitFor({state:'hidden'});
-  await game.locator('.vn-prev:enabled').waitFor();
-  await end();
-  await scene('d1.night');
-  await end();
-  await game.locator('[data-scene="d1.night"]').waitFor({state:'hidden'});
+  // DEC-391: 첫 연습은 월요일 연습 앞뒤에 나오므로 여기서는 바로 일정으로
+  await game.locator('[data-scene="d1.named"]').waitFor({state:'hidden'});
   // DEC-237: 첫 주 월요일은 해 화면 없이 바로 주간 일정. 첫 주 배우기 창(DEC-214)이 떠 있으면 안내 단추로 닫는다.
   await game.locator('.wb-overview').waitFor();
   if(await game.locator('dialog.fw1[open] .fw1-go').count())await tap('dialog.fw1[open] .fw1-go');

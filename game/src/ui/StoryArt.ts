@@ -41,6 +41,15 @@ export const dormLight=(minute:number)=>storyPath(minute<360||minute>=1200?'dorm
 // Match the rendered line, since choices can remove earlier lines from a scene.
 const cuts=new Map([
   ['d1.call-b|진태건이 옆으로 비켜서자 그 뒤에 서 있던 세 사람이 한눈에 들어왔다.', 'w1-01'],
+  // 첫 대면 얼굴: 문을 연 태건 · 이름을 말하는 준희(DEC-392) · 승재와 도하(DEC-389)
+  ...['안녕하세요.','와.','쑥스러운 듯 뒷머리를 긁적인 남자가 내 쪽으로 한 손을 내밀었다.','진태건입니다. 잘 부탁드립니다.']
+    .map(line=>['d1.call|'+line,'w1-00-taegon'] as [string,string]),
+  ...['준희야. 이름.','아! 안준희입니다!']
+    .map(line=>['d1.meet|'+line,'w1-00-junhee'] as [string,string]),
+  ...['아, 네. 죄송합니다. 표승재입니다.','취소.']
+    .map(line=>['d1.meet|'+line,'w1-00-seungjae'] as [string,string]),
+  ...['저는 남도하입니다. 잘 부탁드립니다.','아, 네. 도하 씨.']
+    .map(line=>['d1.meet|'+line,'w1-00-doha'] as [string,string]),
   ['d7.report|내 것을 같이 봤다.', 'ceo-report'],
   // 3주 여준서의 커버 영상 · 8주 사무실에 온 태건(DEC-366)
   ...['잘생겼다.','……와.','진짜 잘생겼네.','초인종이 울리고 여준서가 문을 열었다. 다행히도 노래를 부르고 있었다.','노래.']
@@ -61,7 +70,9 @@ const cuts=new Map([
     .map(line=>['d1.night|'+line,'w1-06b-seungjae-glance'] as [string,string]),
   ...['여기서요.','남도하가 휴대폰을 내밀었다.']
     .map(line=>['d4.morning|'+line,'w04-doha-phone'] as [string,string]),
-  // 5주 사진에서 빼 달라는 대표 · 8주 휴대폰 녹음을 듣는 승재(DEC-387)
+  // 2주 영상을 돌려 보는 승재(DEC-388) · 5주 사진에서 빼 달라는 대표 · 8주 휴대폰 녹음을 듣는 승재(DEC-387)
+  ...['화면 속 표승재가 웃었다.','거울 속의 나도 따라서 웃었다.']
+    .map(line=>['w02.monitor|'+line,'w02-seungjae-monitor'] as [string,string]),
   ...['있지?','네.','그거 말고 한 장 더 있을 거야. 배 안 긁는 거.']
     .map(line=>['d5.office|'+line,'w05-ceo-photo'] as [string,string]),
   ...['형, 녹음됐어요?','어. 조용히 좀 해 봐.']

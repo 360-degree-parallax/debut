@@ -1969,6 +1969,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     const first = await page.evaluate(() => {
       const json = JSON.parse(localStorage.getItem('debut-save')), g = json.state ?? json;
       g.day = 1; if (g.hand) g.hand.day = 1; // DEC-237: 월요일 편성 전은 주간 일정이라 화요일 HOME에서 봄
+      for (const id of ['w1.first', 'd1.first-practice', 'd1.night', 'd1.leave', 'd2.morning', 'd2.office']) g.opening.t4.flags['s:' + id] = '1'; // DEC-391: 월요일과 화요일 아침 이야기는 읽은 것으로
       g.hand.cards = [{ uid: 'h-lc-grow', kind: 'grow', task: 'train_solo', approach: 'vocal', members: [g.members[0].id], need: null, reason: '', day: g.day, expires: g.day + 4 }];
       return JSON.stringify(json);
     });
