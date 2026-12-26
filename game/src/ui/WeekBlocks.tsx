@@ -1,3 +1,4 @@
+import {copyOpen} from '../core/plan-compare'
 // 주간 일정 두 화면(DEC-196, 2026-12-22 사용자 확정): 일주일 보기 · 활동 고르기. 개인 연습 설정 · 주말 고르기.
 // 규칙은 core/week-blocks.ts(블록 → 실제 날짜 칸), 예상은 core/week-preview.ts(성공 가정, 저장 안 바꿈). 화면은 고른 것을 보여 주고 저장만 부른다.
 import {readiness} from '../core/readiness';
@@ -78,6 +79,7 @@ const closeMenu=(e:Event)=>{const d=(e.currentTarget as HTMLElement).closest('de
 
 export function WeekBlocks(p:WeekBlocksProps){
   const {s,w,put}=p;
+  const [saved,storePlan]=useState<typeof w>()
   const openPost=useContext(WeekPost),readOnly=useContext(WeekReadOnly);
   const [placed,setPlaced]=useState(-1);
   const incidents=s.incidents.filter(i=>i.status==='open'&&i.deadline>nowAbs(s));
@@ -120,6 +122,13 @@ export function WeekBlocks(p:WeekBlocksProps){
   const open=(v:typeof views[number])=>!v.past&&!v.fixed;
   const next=p.sealed?-1:views.findIndex(v=>open(v)&&v.empty>0);
   const fillable=views.some(v=>open(v)&&v.empty>0);
+  const comparePlan=(other:typeof w)=>{
+    const line=(v:typeof w)=>{
+      const end=previewWeek(s,v.lead?withLead(s,v,v.lead):v,R,F).after
+      return '본업 '+points(end.average,R)+'점 · 최저 체력 '+Math.floor(Math.min(...end.members.map(m=>m.stamina)))+' · 지출 '+won(forecast(s,v,R).cost)
+    }
+    if(window.confirm('현재 '+line(w)+'\\n대안 '+line(other)+'\\n대안으로 바꿀까요?')){storePlan(structuredClone(w));put(other)}
+  }
   const fill=()=>{const r=recommendWeek(s,w,R,F);setError(r.error);if(r.filled){setPlaced(-2);put(r.next)}};
   const preview=previewWeek(s,w.lead?withLead(s,w,w.lead):w,R,F);
   const goal=todayGoal(s,R),ready=readiness(s,R);
@@ -181,6 +190,9 @@ export function WeekBlocks(p:WeekBlocksProps){
         <summary aria-label="일정 메뉴">{p.sealed?'🔒':'☰'}</summary>
         <div>
           {p.changeLock&&<button class="wb-ghost" onClick={e=>{closeMenu(e);p.changeLock?.()}}>{p.sealed?'편성 수정':'수정 마치기'}</button>}
+           {!p.sealed&&!w.plan&&<><button class="wb-ghost" onClick={e=>{closeMenu(e);storePlan(structuredClone(w));setError('현재 편성을 비교용으로 보관했어요.')}}>현재안 보관</button>
+          {saved&&saved.week===w.week&&<button class="wb-ghost" onClick={e=>{closeMenu(e);comparePlan(saved)}}>보관안 비교</button>}
+          {s.teamOps?.numbers.plan===w.week-1&&<button class="wb-ghost" onClick={e=>{closeMenu(e);const r=copyOpen(s,w,R);if(r.count)comparePlan(r.next);else setError('복사할 수 있는 빈칸이 없어요.')}}>지난주 활동 복사</button>}</>}
           {!p.sealed&&<>{fillable&&<button class="wb-ghost wb-fill" onClick={e=>{closeMenu(e);fill()}}>{UI.recommend}</button>}
           {missionOpen&&p.run&&<button class="wb-ghost" onClick={e=>{closeMenu(e);editMission()}}>{UI.mission}</button>}
           {p.more&&<button class="wb-ghost wb-more" onClick={e=>{closeMenu(e);p.more?.open()}}>{p.more.label}</button>}</>}
