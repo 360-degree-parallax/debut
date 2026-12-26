@@ -1,5 +1,6 @@
 # DEBUT 프로젝트 관리
 
+2026-12-26 · Codex · codex/link-01-03-08 · 첫 팀 무료 1~8주 LINK-01·02·03·08. 태건의 30분, 승재와 태건의 랩, 도하의 프로필과 준희의 축제 영상. LINK·POST가 한 번에 한 건씩 답을 받도록 변경.
 2026-12-26 · Claude · `rel-map` · TEAM 「관계」 지도와 「두 사람 상세」 구현([DEC-369](06-decisions/decision-log.md)). 짝의 호흡이 가득 찬 장면과 새로 발견한 말에서도 상세로 들어감. 남은 일: 장면마다 맞는 그림, 자리글 다듬기(`team-pair.json`). 합계 유지.
 2026-12-26 · Claude · `merge-ship` · 수첩을 LINK 「나에게」 방으로 옮기기로 확정([DEC-381](06-decisions/decision-log.md)), 개발 전. 관계 지도 · 멤버 화면 · LINK 사진첩 · 오늘 일 바꾸기가 합쳐진 뒤 시작. 합계 유지.
 2026-12-26 · Claude · `harness` · 검사 · 배포 도구 정리. 검사 목록을 [verify.mjs](game/tools/verify.mjs) 한 곳에 모아 겹쳐 돌리고, GitHub 검사는 여섯 묶음으로 나눔. 배포([ship.mjs](game/tools/ship.mjs)) · 작업 폴더([worktree.mjs](game/tools/worktree.mjs)) 도구와 작업 전 훅 추가. 기존 검사는 모두 유지하고 CI에 없던 화면 시험 6개(store146 · home-day · road-wall · empty-preview · link-auto · friday-bye)를 더함. 게임 화면 · 수치 영향 없음, 합계 유지.

@@ -1,3 +1,4 @@
+import {queued,syncContacts} from './contact-queue';
 import {prepBlock,prepName} from "./ending";
 import { bundle, timetable as weekTimes } from './week-grid';
 import { afterJoint, postLock } from './first-week08';
@@ -167,7 +168,16 @@ function castingRows(s: GameState, dn: DayName): PostRow[] {
 import {questionRow} from './call-work';
 import {castingMail, bookedMember} from './personal-settlement';
 import {castingBrief} from './project-casting';
-export function postRows(s: GameState, R: Rules, dn: DayName = plainDay): PostRow[] {
+export function postRows(s:GameState,R:Rules,dn:DayName=plainDay):PostRow[]{
+  const q=s.chat?.delivery;
+  return rawPostRows(s,R,dn).flatMap(r=>{
+    if(r.state==='need'&&queued(s,'post:'+r.id))return [];
+    const at=q?.day===s.day?q.slots[r.id]:undefined;
+    if(at===undefined||r.state!=='info')return [r];
+    return s.phase==='night'||at<=s.day*1440+s.minute?[{...r,at}]:[];
+  });
+}
+export function rawPostRows(s: GameState, R: Rules, dn: DayName = plainDay): PostRow[] {
   if (postLock(s)) return [];
   const booked = bookedUids(s);
   const rows = [...offerSources(s).map((o) => offerRow(s, R, o, booked, dn)), ...castingRows(s, dn), ...mailRows(s, R, dn)];
@@ -240,6 +250,7 @@ export function syncPost(s: GameState): boolean {
     if (booked.has(r.uid)) r.status = 'booked';
     else if (!live.has(r.uid)) { r.status = 'expired'; finishTodo(s, `post:${r.uid}`); }
   }
+  syncContacts(s);
   return true;
 }
 
@@ -430,7 +441,7 @@ export function replyText(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
 export type Sent = { ok: true; text: string; applied: Applied | null } | { ok: false; error: string };
 /** 회신 적용. 모든 검사를 먼저 끝내고 통과했을 때만 한 번에 바꾼다(실패하면 일정 · 기록 모두 그대로). */
 export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: DayName = plainDay): Sent {
-  if (postLock(s)) return { ok: false, error: PT.detail.blocked };
+  if (queued(s,'post:'+uid)||postLock(s)) return { ok: false, error: PT.detail.blocked };
   const card = cardOf(s, uid);
   if (!card || !isOffer(card) || card.expires < s.day) return { ok: false, error: PT.detail.gone };
   const text = replyText(s, R, uid, r, dn);
@@ -463,6 +474,7 @@ export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
     if (s.hand) s.hand.cards = s.hand.cards.filter((c) => c.uid !== uid); // 거절한 제안은 HOME 손패에서도 빠짐(기존 일정은 그대로)
     finishTodo(s, `post:${uid}`);
   }
+  syncContacts(s);
   return { ok: true, text, applied };
 }
 

@@ -1,3 +1,4 @@
+import {queued} from '../core/contact-queue';
 import { urgentHeld } from '../core/urgent-link';
 import {createPortal} from 'preact/compat';
 import {contactView,isContact} from '../core/contact-flow';
@@ -214,7 +215,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const [typeKey, setTypeKey] = useState<string | null>(null); // 내 새 말풍선 글자 하나씩(연출만)
   const logRef = useRef<HTMLDivElement>(null);
   const threads = (s.chat?.threads ?? []).filter((t) => t.room === room && arrived(s, t) && linkLifeSection(t)!=='archived');
-  const msgs = s.inbox.filter((m) => (room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
+  const msgs = s.inbox.filter((m) => (!m.incident||!queued(s,'post:inc:'+m.incident))&&(room === 'group' ? m.channel === 'group' : m.channel === 'dm' && m.from === room));
   // 아직 안 나온 말(DEC-354): 답장도, 방을 열 때 안 읽은 대화도 한 줄씩 저절로 나온다. hide = 그 대화 끝에서 감춘 줄 수. 저장에는 이미 다 있음
   const held = useRef<Held[]>([]);
   const known = useRef(new Set<string>());
@@ -297,7 +298,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
   const pending = threads.filter(t => t.status === 'wait' && t.kind !== 'call').sort((a, b) => Number(urgentHeld(a)) - Number(urgentHeld(b)));
   const requiredWaiting = pending.find(t => !isLifeThread(t));
   const waiting = requiredWaiting ?? pending[0];
-  const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid));
+  const incs = s.incidents.filter((i) => i.status === 'open' && msgs.some((m) => m.incident === i.uid)).sort((a,b)=>Number(b.blocking)-Number(a.blocking)||a.deadline-b.deadline).slice(0,1);
   const name = roomName(s, room);
   const prof = isMember(s, room) ? profileOf(s, room) : undefined;
   const workContact=!['group','oldgroup','junk','family','friend','alumni'].includes(room.split(':')[0]??'');
@@ -405,7 +406,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const previous=s.chat?.seq;
     play('send');
     const before = t.lines.length;
-    mark((x) => { act.chat.reply(x, t.id, opt); rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
+    mark((x) => { if(act.chat.reply(x, t.id, opt))rtReplied(x, t.id); }); // 실시간 선톡: 빨리 답하면 호감도 +1(DEC-152)
     const after = s.chat?.threads.find((x) => x.id === t.id);
     const added = after ? heldLines(after.lines, before) : 0;
     if(isContact(t)&&previous!==s.chat?.seq){
@@ -416,7 +417,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     const mine = after ? after.lines.findIndex((l, i) => i >= before && l.from === 'manager' && l.kind !== 'note') : -1;
     setTypeKey(mine >= 0 && typingOn() ? `${t.id}#${mine}` : null);
   };
-  const opts = waiting && !typing ? threadOptions(s, waiting) : [];
+  const opts = waiting && !typing && !incs.length ? threadOptions(s, waiting) : [];
   // DEC-338 밤에 온 물음: 답은 그 사람의 이 방에서 한다. 답하면 말풍선으로 남고, 바뀐 내일이 한 줄 붙는다
   const eve = s.phase === 'night' && s.studio?.eve?.who === room && !waiting && !plan && !incs.length && !personal ? eveView(s, R, F) : null;
   const asked = eve?.place === 'link' && eve.pick === undefined && eve.options.length > 0 && threads.some((t) => t.id === s.studio?.eve?.chat) ? eve : null;
@@ -437,7 +438,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
     }
     if (personal && !typing && !waiting && !plan && !incs.length) personalOptions[personal]?.forEach(([line], i) => choices.push({ key: `p:${i}`, label: line, run: () => { play('send'); mark(x => { personalReply(x, personal, i); }); } }));
     for (const inc of incs) for (const o of incidentDef(inc.id)!.options) choices.push({ key: `i:${inc.uid}:${o.id}`, label: o.label, run: () => { play('send'); choose(inc, o.id); } });
-    if (waiting) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
+    if (waiting&&!incs.length) for (const o of opts) choices.push({ key: `r:${o.id}`, label: o.label, run: () => reply(waiting, o.id) });
   }
   const pick = (c: Choice) => c.run(); // 누르면 바로 보냄(DEC-198). 누르고 손을 떼야 눌린 것으로 침
   const first = !typing ? firstChoices(s, room, R) : null; // 답할 것이 없을 때만(DEC-099)
@@ -578,7 +579,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, op
           }))}
           {waiting && opts.map((o) => {
             const c = choices.find((x) => x.key === `r:${o.id}`) ?? { key: `r:${o.id}`, label: o.label, run: () => {} };
-            return <ChipBtn key={c.key} c={c} pick={pick} line={!!o.line} />;
+            return <ChipBtn key={waiting.id+':'+waiting.turn+':'+waiting.vars.page+':'+c.key} c={c} pick={pick} line={!!o.line} />;
           })}
         </Answers>
       )}

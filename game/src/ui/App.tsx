@@ -1,3 +1,4 @@
+import {syncContacts} from '../core/contact-queue';
 import {deliverStory} from '../core/story-channels';
 import './night-result.css';
 import { moveTab } from './tab-move';
@@ -279,6 +280,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const redraw = (now = true) => {
     retainSeries(st.current);
     deliverStory(st.current,R);
+    syncContacts(st.current);
     fans.observe(st.current);
     st.current.lastReal = Date.now();
     if (now) save(); else dirty.current = true;

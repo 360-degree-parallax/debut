@@ -191,6 +191,8 @@ export function runUrgent(st: GameState, R: Rules, hooks: Hooks = {}): TaskResul
     const { card } = b;
     if (!card.members.every((id) => st.members.some((m) => m.id === id))) continue; // 그 사이 팀에서 빠짐
     out.push(completeOrder(st, { uid: 'urg-' + card.uid, task: card.task, approach: b.approach, members: [...card.members], minutes: R.hand.urgentMinutes, card: card.uid, urgentHalf: true }, R, hooks));
+    const thread=st.chat?.threads.find(t=>t.vars.card===card.uid&&t.vars.story==='tg');
+    if(thread)thread.vars.completed=String(st.day);
   }
   return out;
 }
