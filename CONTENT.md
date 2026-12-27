@@ -1,5 +1,6 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-27 · Claude · `card-art-3` ([DEC-424](06-decisions/decision-log.md)) · 월~금 카드 그림 22 → 32장, 연습 그림 133 → 142장, 연습 그림 9장 · 장면 2장 교체. 새 원고 없음.
 2026-12-27 · Claude · `w08-nhf` ([DEC-423](06-decisions/decision-log.md)) · 8화 장면 그림 1장 추가. 새 원고 없음.
 2026-12-27 · Claude · `card-art-2` ([DEC-422](06-decisions/decision-log.md)) · 월~금 카드 그림 7 → 22장, 연습 그림 123 → 133장, 팬 프로필 사진 68 → 72장(전체 84계정), 장면 2장 · 일정 카드 1장 · 연습 그림 6장 교체. 새 원고 없음.
 
