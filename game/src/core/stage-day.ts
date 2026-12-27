@@ -3,6 +3,7 @@
 // 화면을 안 보고 날을 넘기면(자동 시험 등) 밤 정산 앞에서 finishShowDay가 추천 엔딩을 한 번 적용한다.
 // 숨김 값(코어팬 · 대중 인지)은 순서를 정하는 데만 쓰고 글 · 숫자로 내보내지 않는다.
 import text from '../../data/stage-day.json';
+import { pushOf } from './life/nova';
 import { ACT_DATA, SHOWS, weekRanking, type ActivityState, type WeekRank } from './activity';
 import type { Rules } from './config';
 import { sameAir } from './ending';
@@ -289,7 +290,7 @@ export function weekBoard(st: GameState, R: Rules): Board | null {
   const { list, parts, rookie } = weekRanking(st, a, week, R);
   const from = a.comeback + week * 7;
   const K = A(R).ranking;
-  const unit = K.broadcast * (K.tierBoost[st.company.tier] ?? 1) * rookie;
+  const unit = K.broadcast * (K.tierBoost[st.company.tier] ?? 1) * pushOf(st, from, R) * rookie;
   const shows = Array.from({ length: 7 }, (_, i) => from + i).flatMap((day) => {
     const item = [a.sched[day]?.am, a.sched[day]?.pm].find((x) => x?.show);
     if (!item?.show) return [];

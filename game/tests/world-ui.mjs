@@ -20,7 +20,7 @@ try {
   const make = await browser.newPage();
   await make.goto(base + '?dev&layoutProbe&freeze&seed=3', { timeout: 90000 });
   await make.locator('.start-photo').waitFor({ timeout: 90000 });
-  const [save, tale, spot, past, rift] = await make.evaluate(async () => {
+  const [save, tale, spot, past, rift, chart] = await make.evaluate(async () => {
     const { act, newStoryGame, R } = await import('/src/game.ts');
     const { serialize } = await import('/src/core/save.ts');
     const { ensureChat } = await import('/src/core/chat.ts');
@@ -48,10 +48,18 @@ try {
     const c = structuredClone(t);
     c.rel.pairs['T01|T03'].crack = 62;
     const split = serialize(c);
+    // 데뷔 활동 둘째 주: 라이벌이 새 노래를 앞두고 있다
+    const { growNova } = await import('/src/core/life/nova.ts');
+    const { ensureActivity } = await import('/src/core/activity.ts');
+    const v = structuredClone(t);
+    v.day = 92; v.company.debutDay = 84; v.calendar = { comebacks: [84], day0Weekday: 0 };
+    ensureActivity(v, R, { ...R, calendar: v.calendar });
+    const n = growNova(v, v.teamOps, 13, R);
+    n.come = 15; n.ranks = [{ day: 90, us: 6, nova: 4 }];
     // 진태건의 네 번째 장(갈등)이 LINK로 와 있는 밤
     t.day = 44; t.teamOps = { numbers: { storyT02: 3, nextstoryT02: 44, storyAskT01: 44, storyAskT03: 44, storyAskT20: 44 }, text: { storyT02: '메인 안무 제안', outcomeT02: '메인 안무 제안 개인 무대 공개' }, journal: [] };
     if (!sendStory(t, R)) throw new Error('개인 이야기가 안 열림');
-    return [serialize(s), serialize(t), plain, serialize(m), split];
+    return [serialize(s), serialize(t), plain, serialize(m), split, serialize(v)];
   });
   await make.close();
   const SIZES = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
@@ -204,8 +212,27 @@ try {
     console.log('답하지 않고 다음 날 통과');
   };
   await skip();
-  if (process.env.WORLD_ONLY) await pairs([568, 320]);
-  else for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); await recall(x); await entrust(x); await pairs(x); }));
+  // 경쟁 팀: 라이벌의 이번 주와 대응 세 가지가 보이고, 고르면 그 주에는 다시 뜨지 않는다
+  const rival = async ([width, height]) => {
+    const at = `${width}x${height}`;
+    const { ctx, p, g, errors } = await open(width, height, chart);
+    const box = g.locator('.life-box');
+    await g.locator('.life-open').click();
+    await box.locator('nav button', { hasText: '팬과 경쟁 팀' }).click();
+    await box.getByText('우리 활동과 겹쳐요').waitFor();
+    const go = box.getByRole('button', { name: '준비에 집중' });
+    await go.waitFor();
+    for (const x of ['합동 챌린지', '우리 팀 라이브']) await box.getByRole('button', { name: x }).waitFor();
+    if (dir) await p.screenshot({ path: join(dir, `${at}-10-라이벌.png`), animations: 'disabled' });
+    assert.deepEqual(await fits(g, '.life-box'), [], at + ' 라이벌');
+    await go.click();
+    await go.waitFor({ state: 'detached' });
+    assert.deepEqual(errors, [], at);
+    await ctx.close();
+    console.log(at, '라이벌 통과');
+  };
+  if (process.env.WORLD_ONLY) await rival([568, 320]);
+  else for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); await recall(x); await entrust(x); await pairs(x); await rival(x); }));
 } finally {
   await browser?.close();
   await server.close();

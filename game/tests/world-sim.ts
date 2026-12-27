@@ -34,7 +34,7 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
  const s=newOpeningGame(seed,R,F,'fixed4'),policy=new Rng((seed*2654435761)^0x3c3c),errors:string[]=[],rows:Row[]=[]
  finishPrologue(s,'시험','f','nerve',R,F);introNext(s);introDone(s,false)
  const stub={money:{loans:0,invest:0,cuts:0,tierUps:[],firstBlackDay:null,atDebut:null}} as unknown as YearRun
- let visits=0,yes=0,no=0,stuck=0,seen=0,talks=0,places=0,kept=0,recalled=0,mends=0
+ let visits=0,yes=0,no=0,stuck=0,seen=0,talks=0,places=0,kept=0,recalled=0,mends=0,moves=0
  const kinds:Record<string,number>={},started=new Set<string>()
  let weekInc=0,weekDup=0,weekGen=0,weekDup7=0,must=0,absent=0,drafts=0,letters=0
  const ids=new Set<string>(),recent:{id:string;day:number}[]=[]
@@ -92,6 +92,11 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
    const p=Object.values(s.rel.pairs).find(p=>(p.crack>=50||p.battle>=60)&&s.members.some(m=>m.id===p.a)&&s.members.some(m=>m.id===p.b))
    if(p&&chooseLife(s,p.a,'pair'+[p.a,p.b].sort().join('/'),R))mends++
   }
+  // 라이벌 대응(기존 합동 챌린지 · 단독 라이브, P1-07에서 준비 집중 추가). 조건마다 시드로 갈라 고른다.
+  if(s.teamOps?.personal!==s.day){
+   const way=['collab','own','focus'].filter(id=>views(s,TARGET,R).some(v=>v.actions.some(a=>a.id===id)))
+   if(way.length&&chooseLife(s,TARGET,way[seed%way.length]!,R))moves++
+  }
   if(mode!=='위임'){
    // 약속(기존 기능)은 두 주에 한 번 잡고 넷 중 셋은 지킨다. 시드 다섯 중 하나는 9주차에 비밀을 흘린다.
    const n=Math.floor(s.day/14),who=s.members[n%s.members.length]
@@ -144,7 +149,7 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
    승재호감:rel?+rel.chemi.toFixed(1):'',승재신뢰:rel?+rel.rapport.toFixed(1):'',승재경계:rel?+rel.guard.toFixed(1):'',관계단계:s.members.some(m=>m.id===TARGET)?stageOfMember(s,TARGET,R):'',
    잔액:s.company.balance,직접처리사건:weekInc,유형중복_4주내:weekDup,유형중복_7일내:weekDup7,일반업무:weekGen,보존사건:must,묶은업무:n.bundles??0,연습불참:absent,팬레터:letters,게시물검수요청:drafts,누적위임편지:n.letters??0,누적승인글:n.drafts??0,
    누적방문:visits,초대도착:n.inviteSent??0,초대수락:yes,초대미룸거절:no,초대지나감:n.inviteMissed??0,밤에못본초대:seen,
-   개인이야기:talks,지킨약속:kept,관계조정:mends,최고갈등:Math.round(Math.max(0,...Object.values(s.rel.pairs).map(p=>p.crack))),최고경쟁:Math.round(Math.max(0,...Object.values(s.rel.pairs).map(p=>p.battle))),돌아온기억:recalled,장소장면:places,장소연락:n.placeSent??0,서사도달:Object.entries(story).map(([k,w])=>k+':'+w).join(' '),라이벌순위:rank?rank.rank:'',데뷔:s.company.debutDay??'',진행실패:stuck,답실패:errors.length})
+   개인이야기:talks,지킨약속:kept,관계조정:mends,최고갈등:Math.round(Math.max(0,...Object.values(s.rel.pairs).map(p=>p.crack))),최고경쟁:Math.round(Math.max(0,...Object.values(s.rel.pairs).map(p=>p.battle))),돌아온기억:recalled,장소장면:places,장소연락:n.placeSent??0,서사도달:Object.entries(story).map(([k,w])=>k+':'+w).join(' '),라이벌순위:rank?rank.rank:'',NHF순위:rank&&'nova' in rank?rank.nova as number:'',라이벌대응:moves,라이벌소식:s.inbox.filter(m=>m.id.startsWith('nova:')).length,데뷔:s.company.debutDay??'',진행실패:stuck,답실패:errors.length})
   weekInc=weekDup=weekGen=weekDup7=must=absent=drafts=letters=0
  }
  return {rows,errors,state:s}

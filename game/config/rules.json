@@ -606,6 +606,17 @@
       "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
     }
   },
+  "worldRival": {
+    "start": {"value": {"skill": 50, "fame": 30, "tired": 20}, "status": "가안", "source": "P1-07 시작 때 라이벌의 실력 · 인지도 · 피로"},
+    "week": {"value": {"train": {"skill": 1.4, "fame": 0, "tired": 9}, "promo": {"skill": 0.2, "fame": 1.6, "tired": 12}, "rest": {"skill": 0, "fame": -0.6, "tired": -34}, "come": {"skill": 0.4, "fame": 2.2, "tired": 15}}, "status": "가안", "source": "P1-07 한 주 변화. 점수로 19주에 약 12 = activity.json novaGroup.grow(활동 한 번에 12)와 맞춤"},
+    "rest": {"value": {"at": 65, "max": 85}, "status": "가안", "source": "P1-07 쉬는 피로 문턱"},
+    "comeback": {"value": {"weeks": 4, "min": 13, "max": 19, "notice": 2}, "status": "가안", "source": "P1-07 새 노래 활동 4주 · 시작에서 다음 시작까지 13~19주 · 2주 전 알림"},
+    "score": {"value": {"base": 56, "growth": 1, "come": 1.15, "off": 0.95, "tired": 0.95}, "status": "가안", "source": "P1-07 순위 점수. 시드 40 × 160주 평균이 이전 식(60 + 활동마다 12)과 비슷하도록 base를 맞춤. 활동 번호 성장은 대체"},
+    "push": {"value": {"collab": 1.03, "own": 1.05, "focus": 1.08}, "status": "가안", "source": "P1-07 그 주 우리 순위 점수 배율"},
+    "collab": {"value": {"fame": 2, "tired": 4}, "status": "가안", "source": "P1-07 합동 챌린지로 라이벌도 얻는 것"},
+    "cost": {"value": {"collab": {"stamina": -4, "popularity": 1, "fandom": 0}, "own": {"stamina": -8, "popularity": 0, "fandom": 4}, "focus": {"stamina": -6, "popularity": -1, "fandom": 0}}, "status": "가안", "source": "P1-07 합동 챌린지 · 우리 팀 라이브는 이전 값 그대로"},
+    "teaser": {"value": [2, 5], "status": "가안", "source": "P1-07 데뷔 전 공개 소식이 나오는 주"}
+  },
   "worldPair": {
     "at": {"value": {"crack": 50, "battle": 60, "far": 32, "close": 52}, "status": "가안", "source": "P1-06. 갈등 50 중재 · 경쟁 60 선의의 경쟁은 기존 기준. 서먹함 · 가까움은 합 − 균열 ÷ 2, 자동 플레이 분포(30~60)에서 잡음"},
     "growth": {"value": {"crack": 0.85, "battle": 1, "far": 0.95, "plain": 1, "close": 1.04, "spar": 1.08, "mended": 1.04}, "status": "가안", "source": "P1-06 둘 이상이 함께하는 연습 · 무대 성장. 월말 평가 기준 점수에는 넣지 않음(#435와 이중 차감 방지)"},

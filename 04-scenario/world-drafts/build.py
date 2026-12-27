@@ -119,7 +119,18 @@ def pair():
                       '가장 걱정되는 둘이 있을 때만 한 번 온다.\n'] + [f'## {label[k]}\n\n> {x}\n' for k, x in d['mail'].items()])
 
 
-pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo, '05-work.md': work, '06-pair.md': pair}
+def rival():
+    d = read('world-rival')
+    when = {'teaser': '데뷔 전 공개 소식', 'soon': '새 노래 2주 전', 'come': '새 노래가 나온 주', 'tired': '지쳐서 쉬는 주'}
+    move = {'collab': '합동 챌린지', 'own': '우리 팀 라이브', 'focus': '준비에 집중'}
+    out = ['# P1-07 초안 · 라이벌 소식\n', HEAD.format('world-rival'), '중괄호 자리에는 팀 이름과 실제 순위가 들어간다.\n']
+    out += [f'## {when[k]}\n\n> {x}\n' for k, x in d['news'].items()]
+    for k, x in d['move'].items():
+        out.append(f'## {move[k]} 뒤 기사\n\n순위가 올랐을 때\n\n> {x["up"]}\n\n그대로거나 내렸을 때\n\n> {x["down"]}\n')
+    return '\n'.join(out)
+
+
+pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo, '05-work.md': work, '06-pair.md': pair, '07-rival.md': rival}
 for name, make in pages.items():
     path, text = here / name, make().rstrip() + '\n'
     if '--check' in sys.argv:
