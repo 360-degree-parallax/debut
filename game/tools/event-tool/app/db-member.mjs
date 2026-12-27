@@ -6,6 +6,7 @@ import { $, comma, h, icon, toast, uniq } from './dom.mjs';
 import { DATA, MEMBERS, optsOf } from './data.mjs';
 import { editable, resetValue, setValue } from './edit.mjs';
 import { DB, ui } from './state.mjs';
+import { lf } from './list-data.mjs';
 import { STAT, readable, startOf } from './text.mjs';
 import { EV } from './model.mjs';
 import { numIn, sel } from './form.mjs';
@@ -174,7 +175,7 @@ function values(m) {
 
 // ── 아래 줄
 function bars(m, val) {
-  const events = () => { ui.q = ''; Object.assign(ui, { page: '이벤트', view: 'list', f: { how: '', place: '', ch: '', who: m.id, edit: false }, peek: null, detail: false }); ui.picks.clear(); paint(); };
+  const events = () => { ui.q = ''; lf().old = true; /* 단추의 수는 옛 저장까지 센 것 */ Object.assign(ui, { page: '이벤트', view: 'list', f: { how: '', place: '', ch: '', who: m.id, edit: false }, peek: null, detail: false }); ui.picks.clear(); paint(); };
   const all = () => { const stat = ui.mbStat ?? 'rapport'; ui.dbSel = { ...ui.dbSel, 멤버: m.id }; ui.dbf = { ...ui.dbf, who: m.id, dir: '', place: '', week: '', amount: '', need: '' }; openItem('지표', stat); };
   return h('footer.mbfoot', {}, !val && BARS.filter((id) => STAT.has(id)).map((id) => {
     const s = STAT.get(id), v = startOf(id, m.id);

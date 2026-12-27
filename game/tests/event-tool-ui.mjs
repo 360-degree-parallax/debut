@@ -273,6 +273,7 @@ try {
     // 보이는 줄만 그리므로, 없다는 것은 그 제목으로 찾아서도 확인한다
     const listed = async (t) => { await by('이벤트 찾기', 'searchbox').last().fill(t); const n = await p.locator('.items b', { hasText: t }).count(); await by('이벤트 찾기', 'searchbox').last().fill(''); return n > 0; };
     const only = p.getByLabel('세부', { exact: true }), titles = () => p.locator('.items b').allTextContents();
+    await p.locator('[data-pop=more]').click(); // 세부 · 배치 유형은 「거르기」 안에
     await only.selectOption({ label: '기간' });
     assert.ok((await titles()).includes('기간 이야기') && !(await titles()).includes('조건 붙은 메인')); assert.ok(!(await listed('조건 붙은 메인')));
     assert.equal(await p.locator('.items button .tag:not(.br-period):not(.k-지표)').count(), 0);
@@ -369,6 +370,7 @@ try {
     // 유형과 갈래 거르기는 함께 걸린다
     await by('이벤트 목록').click();
     const listed = async (t) => (await p.locator('.items b', { hasText: t }).count()) > 0, chip = (g, n) => p.getByRole('group', { name: g }).getByRole('button', { name: n, exact: true }).click();
+    await p.locator('[data-pop=more]').click();
     await chip('배치 유형', '독립형'); await p.getByLabel('세부', { exact: true }).selectOption({ label: '기간' }); assert.ok(await listed('기간 이야기')); assert.ok(!(await listed('앞 이야기')));
     await chip('배치 유형', '고정형'); assert.ok(!(await listed('기간 이야기')));
     await chip('배치 유형', '전체'); await p.getByLabel('세부', { exact: true }).selectOption('');
@@ -387,11 +389,32 @@ try {
     await c.close();
   }
 
+  // ── 이벤트 목록: 44px 한 줄, 옛 저장은 눌러야 보이고, 종류 상자와 멤버 얼굴로 거른다
+  for (const [w, h, least] of [[1363, 800, 12], [844, 390, 5]]) {
+    const { c, p, by } = await open(w, h);
+    await by('이벤트 목록').click();
+    const seen = () => p.locator('.items').evaluate((u) => { const b = u.getBoundingClientRect(), head = u.querySelector('.thead').getBoundingClientRect().bottom; return [...u.querySelectorAll('.lr')].filter((r) => { const x = r.getBoundingClientRect(); return x.top >= head - 1 && x.bottom <= Math.min(b.bottom, innerHeight) + 1; }).map((r) => r.offsetHeight); });
+    const rows = await seen();
+    assert.ok(rows.length >= least && rows.every((x) => x === 44), `${w}×${h} 줄 ${rows.length}`);
+    assert.doesNotMatch(await p.locator('.items').textContent(), /조건 없음|수치 없음|—/);
+    if (w > 999) {
+      const count = () => p.locator('.lhead h2 small').textContent(), before = await count();
+      const old = p.locator('.oldbtn');
+      assert.match(await old.textContent(), /옛 저장 [\d,]+ 보기/);
+      await old.click(); assert.notEqual(await count(), before); await old.click(); assert.equal(await count(), before);
+      await p.getByRole('group', { name: '종류' }).locator('[data-ch="LINK"]').click();
+      assert.deepEqual(await p.locator('.items .lr .chname').allTextContents().then((l) => [...new Set(l)]), ['LINK']);
+      await p.locator('.fchip').first().click(); assert.equal(await p.locator('.fchip').count(), 0);
+    }
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await c.close();
+  }
+
   // ── 틀: 보기 · 주차 · 거르기 · 칸 폭은 새로 고쳐도 남고, 칸은 글쇠로도 바꾼다
   {
     const { c, p, by } = await open(1363, 800);
     const state = () => p.evaluate(() => { const u = TOOL.ui; return [u.view, u.week, u.day, u.f.how, u.f.place, u.q, u.lw, u.sel]; }), reload = async () => { await p.reload(); await p.waitForFunction(() => window.TOOL); };
-    await by('이벤트 목록').click(); await by('이벤트 찾기', 'searchbox').fill('연습'); await p.getByRole('group', { name: '배치 유형' }).getByRole('button', { name: '독립형', exact: true }).click();
+    await by('이벤트 목록').click(); await by('이벤트 찾기', 'searchbox').fill('연습'); await p.locator('[data-pop=more]').click(); await p.getByRole('group', { name: '배치 유형' }).getByRole('button', { name: '독립형', exact: true }).click(); await p.keyboard.press('Escape');
     await p.locator('.items button').first().click();
     await by('플로우').click(); await by('전체 구조').click();
     const sep = p.getByRole('separator', { name: '탐색 폭' });

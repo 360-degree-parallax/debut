@@ -54,6 +54,9 @@ function values(e, day, max) {
     chips(fxOf(v), max), conds.length > 0 && h('small.tv-cond', { title: conds.join(' · ') }, conds.join(' · '))];
 }
 
+/** 다른 화면(목록)도 같은 수치 상자를 쓴다 */
+export const fxChips = (v, max = 2) => (v.pages ? chips(fxOf(v), max) : null);
+
 // ── 무엇을 어느 줄에
 /** collect()의 것을 표 줄(차례 · 들여쓰기)과 아래 목록으로 */
 export function split(day, { at, chips: chip, kids, cond }) {
