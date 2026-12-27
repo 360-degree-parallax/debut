@@ -1,3 +1,4 @@
+import days from '../../data/event-days.json';
 import type { GameState } from '../core/model';
 import { firstTeam } from './StoryArt';
 
@@ -83,14 +84,17 @@ const TEXT_ONLY: readonly string[] = ['w96'];
 /** 게임에 연결된 본편 CG(art/story/<키>.webp). 구매 화면의 CG 수 검사가 씀. */
 export const WEEKLY_STILL_KEYS = Object.keys(scenes).filter((key) => !TEXT_ONLY.includes(key));
 
+// 툴에서 본편 장면의 날을 옮기면(event-days) 그림도 따라감
+const dayOf = (id: 'w08' | 'w10') => (days.scenes as Record<string, { day?: number } | undefined>)[id]?.day ?? { w08: 49, w10: 63 }[id];
+
 export function weeklyStill(s: GameState) {
   const o = s.opening;
   if (!s.firstWeek08?.free || o?.flow !== 'fixed4' || !o.t4) return;
   // Saves with a script play the full chapter and its LINK follow-up.
-  if((o.t4.script||s.firstWeek08.edition) && (s.day===49||s.day===63))return;
+  if((o.t4.script||s.firstWeek08.edition) && (s.day===dayOf('w08')||s.day===dayOf('w10')))return;
   const morning = s.mode === 'active' && (s.phase === 'morning' || s.phase === 'queue');
-  const key = morning && s.day === 49 ? 'w08'
-    : morning && s.day === 63 && firstTeam(s.members.map(m => m.id)) ? 'w10'
+  const key = morning && s.day === dayOf('w08') ? 'w08'
+    : morning && s.day === dayOf('w10') && firstTeam(s.members.map(m => m.id)) ? 'w10'
     : !o.t4.flags?.['resume:seen'] && !o.t4.flags?.['main:w12'] && (s.day === 83 || s.day === 84) && o.evals?.some(e => e.debut && e.day === 83 && e.seen) ? 'w12'
     : debutCut(s);
   if (!key || o.t4.flags?.['main:'+key]) return;

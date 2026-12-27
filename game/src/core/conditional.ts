@@ -1,5 +1,6 @@
 import type {GameState} from './model';
-import {open} from './story-mark';
+import {open,when} from './story-mark';
+import {rush} from './rush';
 import pack from '../../data/conditional-276.json';
 
 export const followPosts=pack.posts;
@@ -31,7 +32,7 @@ function published(s:GameState,id:string){
 }
 export function eligibleStories(s:GameState){
   const age=ageOf(s);
-  if(age<0||age>=672)return [];
+  if(age<0)return [];
   const {records,latest,live,gap,prep,show,signing,album,concert,trained}=context(s);
 
   const rapport=(i:number)=>s.rel.mgr[team[i]!]?.rapport??0;
@@ -39,7 +40,8 @@ export function eligibleStories(s:GameState){
   const stage=show||concert;
   const recent=records.some(r=>s.day>=r.end&&s.day-r.end<=28);
   return pack.episodes.filter(e=>{
-    if(s.series?.[e.id]||age<e.after||!open(s,'SERIES/'+e.id))return false;
+    // 2주년(672일) 끝과 편마다의 날 문턱은 툴에서 옮긴 편에는 옮긴 때로 바뀐다
+    if(s.series?.[e.id]||!when(s,'SERIES/'+e.id,age>=e.after&&age<672)||!open(s,'SERIES/'+e.id))return false;
     if(e.ref.startsWith('P')){
       if(!published(s,e.ref))return false;
     }else if(e.ref){
@@ -89,7 +91,7 @@ export function eligibleStories(s:GameState){
       case 'H':
         if(n===1&&!s.team?.roles.T02?.leader)return false;
         // Prefer the current outing over a backlog of missed holidays.
-        if(age-e.after>150)return false;
+        if(!when(s,'SERIES/'+e.id,age-e.after<=150))return false;
         if(n===13&&!spent(s,'L2-16'))return false;
         if(n===14&&s.series?.['L2-20']?.choice!==0)return false;
         if(n===15&&s.series?.['L2-20']?.choice!==1)return false;
@@ -97,7 +99,7 @@ export function eligibleStories(s:GameState){
         return gap;
       case 'C':return [records.some(r=>r.gain.core>0||r.win),s.company.balance<0||latest?.opinion==='down',
         !!s.reports?.some(x=>x.closed),!!records.length][row];
-      case 'Z':return !s.oneSong?.done&&!!records.length&&age<([644,660,668,672][row]??672);
+      case 'Z':return !s.oneSong?.done&&!!records.length&&when(s,'SERIES/'+e.id,age<([644,660,668,672][row]??672));
     }
     return false;
   });
@@ -107,7 +109,7 @@ export function eligibleStories(s:GameState){
 // cannot move the unlock date or reveal a mutually exclusive response.
 export function nextStory(s:GameState,allowHome=true){
   const age=ageOf(s);
-  if(age<0||age>=672)return;
+  if(age<0)return;
   const history=Object.keys(s.series??{}).filter(id=>id[2]==='-');
   const last=Math.max(-1000,...history.map(id=>unlocked(s,id)));
   if(s.day-last<(age>=616?2:4))return;
@@ -132,21 +134,23 @@ export function nextStory(s:GameState,allowHome=true){
     }
     return (groupDay[k]??-1000)+e.after/10;
   };
-  return eligibleStories(s).filter(e=>allowHome||e.id[0]!=='H').sort((a,b)=>score(a)-score(b))[0];
+  return eligibleStories(s).filter(e=>allowHome||e.id[0]!=='H').sort((a,b)=>rush('SERIES/'+a.id)-rush('SERIES/'+b.id)||score(a)-score(b))[0];
 }
 
 export function nextPublication(s:GameState){
   const state=s.feed?.personal,age=ageOf(s);
-  if(!state||age<0||age>=672)return;
+  if(!state||age<0)return;
   const day=s.day;
-  if(state.queue.some(x=>x.at>=day*1440&&x.at<(day+1)*1440)||
-    Object.values(state.private).some(x=>x.day===day))return;
+  // 오늘 다른 글이 있으면 쉰다. 기간을 정해 옮긴 글은 같은 날에도 간다(6일 간격은 그대로)
+  const busy=state.queue.some(x=>x.at>=day*1440&&x.at<(day+1)*1440)||
+    Object.values(state.private).some(x=>x.day===day);
   const last=Math.max(-1000,...Object.entries(state.public).filter(([key])=>key.startsWith('P2-')).map(([,v])=>Math.floor(v.at/1440)),
     ...Object.entries(state.private).filter(([key])=>key.startsWith('P2-')).map(([,v])=>v.day));
   if(day-last<6)return;
   const {a,live,gap,show,signing,album,concert,trained,records}=context(s);
-  return followPosts.find(p=>{
-    if(age<p.after||state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id)||!open(s,'SERIES/'+p.id))return false;
+  return followPosts.filter(p=>{
+    if(busy&&rush('SERIES/'+p.id)===1e9)return false;
+    if(!when(s,'SERIES/'+p.id,age>=p.after&&age<672)||state.public[p.id]||state.private[p.id]||state.queue.some(q=>q.id===p.id)||!open(s,'SERIES/'+p.id))return false;
     const n=no(p.id), row=Math.floor((n-1)/4);
     if(n===19)return spent(s,'L13')&&show;
     if(n===17)return show;
@@ -157,5 +161,5 @@ export function nextPublication(s:GameState){
     return [trained||live,gap,live,gap,signing,live&&!!a?.shows,concert,live&&!!a?.shows,
       signing,trained,live,concert||live,album.length>0,spent(s,'F03'),live&&!!a?.fansigns,
       gap,!!records.length,!!album.length,records.some(r=>r.opinion==='up'),!!records.length][row];
-  });
+  }).sort((a,b)=>rush('SERIES/'+a.id)-rush('SERIES/'+b.id))[0];
 }

@@ -9,6 +9,7 @@ import {personalDay} from './week-plan';
 import {draft,available,issue,proposals,weeklyProgress,routine,solo,rest,ST,type Job,type StudioState} from './studio';
 import {drawMissions,missions,pairWork,TRIP,type Mission,type Slate} from './weekly-missions';
 
+import {open} from './story-mark';
 import THEMES from '../../data/week-themes.json';
 
 export type MissionWeek = {
@@ -118,6 +119,7 @@ export function missionPool(s:GameState,w:StudioState,R:Rules){
     if(jobs.some(j=>j.task===m.task&&(!m.approach||!forcedApproach(s,j.task)||forcedApproach(s,j.task)===m.approach)&&
       legal({...j,approach:m.approach??j.approach})))feasible.add(m.id);
   }
+  for(const id of feasible)if(!open(s,'WEEK/'+id))feasible.delete(id);
   return {feasible,groupOnly,rehearsal};
 }
 

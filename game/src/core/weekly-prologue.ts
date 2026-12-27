@@ -81,6 +81,11 @@ export function placed(s:GameState,spot:Spot):string[]{
 export const heldAt=(s:GameState,spot:Spot):string[]=>overlapped(s,inSpot(s,spot));
 
 // ── 같은 날 같은 칸에 같은 멤버 ──
+/** id가 미뤄졌을 때 같은 멤버를 먼저 쓰는 장면(읽기만 · event-why.ts) */
+export function aheadOf(s:GameState,spot:Spot,id:string):{id:string;who:string[]}[]{
+  const mine=cast(s,id),held=heldAt(s,spot);
+  return inSpot(s,spot).filter(x=>x!==id&&!held.includes(x)&&(isEvent(x)||comes(s,x))).map(x=>({id:x,who:cast(s,x).filter(m=>mine.includes(m))})).filter(x=>x.who.length);
+}
 /** 장면에 나오는 멤버: 새 이벤트는 툴에 적은 사람, 본편은 말하는 사람 */
 function cast(s:GameState,id:string):string[]{
   let who:string[];

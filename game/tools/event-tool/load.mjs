@@ -1,13 +1,22 @@
 // 게임 코드를 한 번만 묶어 Node에서 부른다. 코드에서 잘리고 붙는 글은 게임 함수가 만든 것을 그대로 쓴다.
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import { applyPatch } from '../data-patch.mjs';
 import { rolldown } from 'rolldown'; // vite에 딸려 온다
 
 export const GAME = resolve(import.meta.dirname, '../..');
 export const read = (f) => readFileSync(join(GAME, f), 'utf8');
 /** 글이 함수 안에만 있을 때 읽는 원본: src('core/talk.ts') */
 export const src = (f) => read('src/' + f);
-export const data = (name) => JSON.parse(read(`data/${name}.json`));
+/** 자료에서 읽은 객체가 어느 파일의 어느 칸인지(수치를 고치는 자리) */
+const WHERE = new WeakMap();
+/** 툴에서 고쳐 저장한 수치. 툴의 글과 대본을 만드는 게임이 고친 값을 보게 같이 덮는다 */
+const PATCH = JSON.parse(read('data/event-db.json')).patch;
+const patched = (file, o) => { applyPatch(file, o, PATCH); return o; };
+const mark = (o, file, path) => { if (o && typeof o === 'object') { WHERE.set(o, { file, path }); for (const k in o) mark(o[k], file, [...path, k]); } };
+export const data = (name) => { const o = patched(name + '.json', JSON.parse(read(`data/${name}.json`))); mark(o, name + '.json', []); return o; };
+/** 객체 o의 칸 k가 자료의 어디인지 → 「파일#칸|칸」 */
+export const seatOf = (o, k) => { const w = o && WHERE.get(o); return w ? `${w.file}#${[...w.path, k].join('|')}` : undefined; };
 export const rules = JSON.parse(read('config/rules.json'));
 
 /** 밖으로 안 내놓은 이름 가운데 글이 든 것 */
@@ -31,7 +40,13 @@ async function bundle() {
       name: 'event-tool',
       resolveId: (s) => (s === 'entry' ? s : none(s) ? 'none' : null),
       // 툴은 고치기 전 글 위에 event-db.json을 덮어 보여 준다. 대본을 만드는 게임에는 빈 것을 준다
-      load: (s) => (s === 'entry' ? js(entry) : s === 'none' ? js('export default []') : s.endsWith('/data/event-db.json') ? js(`export default ${JSON.stringify(EMPTY)}`) : null),
+      load: (s) => {
+        if (s === 'entry') return js(entry);
+        if (s === 'none') return js('export default []');
+        if (s.endsWith('/data/event-db.json')) return js(`export default ${JSON.stringify(EMPTY)}`);
+        const file = /[\\/]data[\\/]([\w-]+\.json)$/.exec(s)?.[1];
+        return file && PATCH ? { code: JSON.stringify(patched(file, JSON.parse(readFileSync(s, 'utf8')))), moduleType: 'json' } : null;
+      },
       transform(code, file) {
         const names = file.includes('/src/core/') && HIDDEN[basename(file, '.ts')];
         return names ? `${code}\nexport { ${names.split(' ').map((n) => `${n} as $${n}`).join(', ')} };` : null;

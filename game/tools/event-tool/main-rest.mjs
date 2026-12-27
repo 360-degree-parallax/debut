@@ -1,4 +1,5 @@
 // 주말과 퇴근길과 생일: 주말 약속 · 나가 본 곳 · 만난 사람 · 금요일 퇴근 인사 · 아직 안 간 사람 · 생일
+import { vn } from './val.mjs';
 import { data, core } from './load.mjs';
 import { NAME, IDS, SKILL, given, at, T, N, all, any, effects } from './names.mjs';
 import { R, LANE, dayAt, ans, BEFORE, base, line, note, put } from './main-lib.mjs';
@@ -18,7 +19,7 @@ const HERE = { 'meet-0': '도하와 준희가 팀에 있음', 'meet-1': '승재�
 const trip = (a, meet) => {
   const { title, item, intro, paths } = W.STORIES[a.id], id = 'WEEKEND/' + a.id;
   rest(meet ? '만난 사람' : '나가 본 곳')({ id, title, when: '2주부터 토 · 일정이 없는 주말', day: [12, null], who: meet ? [a.name] : [], cond: all(meet ? ans(INVITE, 'yes', false, a.id) : [ALONE(), T(`토요일 소식이 ${a.name}`)], /-0$/.test(a.id) && BEFORE(), meet && T(HERE[a.id])), src: 'game/data/weekend-scenes.json',
-    beats: [{ id: 'intro', lines: [note(a.hint), ...say(intro)], ask: paths.map((p, k) => ({ id: String(k), label: p.answer, fx: [`나 ${SKILL[a.skill]} 경험치 +${meet ? meeting : outing}`, `방에 남는 물건 「${item}」`], lines: say(p.response) })) },
+    beats: [{ id: 'intro', lines: [note(a.hint), ...say(intro)], ask: paths.map((p, k) => ({ id: String(k), label: p.answer, fx: [vn(`나 ${SKILL[a.skill]} 경험치 +${meet ? meeting : outing}`, '', a.skill, meet ? meeting : outing), `방에 남는 물건 「${item}」`], lines: say(p.response) })) },
       ...paths.map((p, k) => ({ id: 'again-' + k, cond: ans(id, k, false, 'intro'), wait: meet ? '다음에 또 만난 날' : '다음에 또 간 날', lines: say(p.again) }))] });
 };
 W.places.forEach((a) => trip(a));
@@ -43,7 +44,7 @@ const turn = base.members.map((m) => m.id).filter((x) => B.stay[x]), { stayEvery
 for (const [i, id] of turn.entries()) for (const s of B.stay[id]) {
   const w = 4 + i * stayEvery, d = w * 7 - 3;
   rest('아직 안 간 사람')({ id: 'BYE/stay-' + id, title: s.title, when: `${w}주 금 저녁부터 ${turn.length * stayEvery}주마다`, day: [d, d], who: [id], cond: T('세 주 동안 남아 있던 사람이 없음'), src: 'game/data/friday-bye.json',
-    lines: s.text.map(told(id)), ask: s.options.map((x, k) => ({ id: String(k), label: x.label, fx: [`${NAME[id]} ${{ chemi: '호감도', rapport: '신뢰도' }[x.rel]} +${rel}`], lines: x.reply.map(told(id)) })) });
+    lines: s.text.map(told(id)), ask: s.options.map((x, k) => ({ id: String(k), label: x.label, fx: [vn(`${NAME[id]} ${{ chemi: '호감도', rapport: '신뢰도' }[x.rel]} +${rel}`, id, x.rel, rel)], lines: x.reply.map(told(id)) })) });
 }
 
 // ── 생일
@@ -52,7 +53,7 @@ const DAY = Object.fromEntries(Array.from({ length: 364 }, (_, d) => { const x =
 const lines = (who, t, only) => t.split('\n').map((x) => line(who, x, only)), born = rest('생일', { src: 'game/data/birthday.json' }), cake = effects(birthday.cakeEffects());
 for (const id of IDS.toSorted((a, b) => day(a) - day(b))) {
   const m = D.members[id], who = NAME[id], d = day(id), date = BORN[id].split('-').map(Number).join('월 ') + '일', ev = `BDAY/${id}.`, eve = ev + 'eve', mine = (e) => e.map((t) => t.replace('그 멤버', who)), when = (x, t) => [x < 84 && dayAt(x), `${date} ${t}`].filter(Boolean).join(' ');
-  const sent = ['early', 'exact', 'late'], fx = mine(['그 멤버 신뢰도 +0.5', '그 멤버 멘탈 +1', '그 멤버 기억 「생일 챙김」']), LABEL = { early: '열두 시 전에 누름', exact: '열두 시에 맞춰 누름', late: '열두 시 넘어서 누름' };
+  const sent = ['early', 'exact', 'late'], fx = [vn(`${who} 신뢰도 +0.5`, id, 'rapport', 0.5), vn(`${who} 멘탈 +1`, id, 'mental', 1), `${who} 기억 「생일 챙김」`], LABEL = { early: '열두 시 전에 누름', exact: '열두 시에 맞춰 누름', late: '열두 시 넘어서 누름' };
   const reply = (k) => lines(who, m.reply[k].replaceAll('{n}', '3'), m.reply[k].includes('{n}') ? '3초 차이 난 예' : undefined);
   born({ id: eve, title: `${given(id)} 생일 열두 시`, kind: 'LINK', when: when(d - 1, '전날 밤'), day: [d - 1, d - 1], who: [id], beats: [
     { id: 'wait', lines: Object.entries(m.pills).map(([x, t]) => line(NAME[x], t)), after: [note(`「${m.draft}」 보내기를 누른 때에 따라 답이 달라진다.`)], ask: [...sent.map((k) => ({ id: k, label: LABEL[k], fx, lines: reply(k) })), { id: 'sleep', label: U.sleep }] },

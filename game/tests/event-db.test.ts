@@ -142,7 +142,7 @@ it('모양이 틀린 자료에도 멈추지 않고 그 자리를 알린다', () 
 
 it('본편 장면의 자리 규칙은 저장할 때도 본다', () => {
   const rows = check(base(), { ...seat, 'w2.brow': { day: 2, spot: 'start', time: '09:00', title: '가' } });
-  expect(rows.map((x: Any) => `${x.where} ${x.text}`)).toEqual(['TUT/w2.brow 2~8주 장면은 2주부터 8주 사이에서만 옮길 수 있어요.']);
+  expect(rows.map((x: Any) => `${x.where} ${x.text}`)).toEqual(['TUT/w2.brow 설정된 기간 안에서만 옮길 수 있어요. 2~8주 장면은 2주부터 8주 사이에서만 옮길 수 있어요.']);
 });
 
 it('갈래: 메인에 건 조건은 알리기만 하고, 기간의 끝이 시작보다 빠르면 막는다', () => {

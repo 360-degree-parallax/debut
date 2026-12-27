@@ -79,12 +79,12 @@ try {
   await tool.evaluate(() => { for (const k of ['debut-save', 'debut-save-2', 'debut-wallet', 'debut-notices', 'debut-bgm']) localStorage.setItem(k, k === 'debut-bgm' ? '0' : '내 ' + k); });
   const kept = () => tool.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k !== 'debut-test').sort()));
   const before = await kept();
-  /** 툴의 단추처럼 새 탭으로 연다 */
-  async function open(id, mine = {}, answers = []) {
-    const t = Date.now(), [p] = await Promise.all([c.waitForEvent('page'), tool.evaluate(([id, mine, answers]) => {
-      localStorage.setItem('debut-test', JSON.stringify({ id, answers, mine }));
+  /** 툴의 단추처럼 새 탭으로 연다. more = 발생 테스트의 mode · day */
+  async function open(id, mine = {}, answers = [], more = {}) {
+    const t = Date.now(), [p] = await Promise.all([c.waitForEvent('page'), tool.evaluate(([id, mine, answers, more]) => {
+      localStorage.setItem('debut-test', JSON.stringify({ id, answers, mine, ...more }));
       window.open('./?test=' + encodeURIComponent(id), '_blank');
-    }, [id, mine, answers])]);
+    }, [id, mine, answers, more])]);
     p.setDefaultTimeout(15000);
     p.on('pageerror', (e) => errors.push(`${id} ${e.message}`));
     p.on('console', (m) => m.type() === 'error' && errors.push(`${id} ${m.text()} ${m.location().url}`));
@@ -132,6 +132,20 @@ try {
   await see(MADE.cmds[0].text);
   await p.close();
 
+  // ── 발생 테스트: 조건을 맞춰 주지 않고, 「발생 기록」이 까닭을 말한다. 처음에는 접혀 있다
+  {
+    const { p } = await open('e.test1', mine, [], { mode: 'real' });
+    await p.waitForFunction(() => document.querySelector('.game-stage + div')?.innerText.includes('발생 테스트'));
+    const panel = p.getByRole('complementary', { name: '발생 기록' });
+    assert.equal(await panel.count(), 0);
+    await p.getByRole('button', { name: '발생 기록' }).click();
+    await panel.getByText('「e.never」를 먼저 봐야 해요').first().waitFor();
+    assert.match(await panel.locator('.pick').innerText(), /새로 만든 장면[\s\S]*조건 미충족[\s\S]*3주차 수요일 밤[\s\S]*아직/);
+    await panel.getByRole('button', { name: '닫기' }).click();
+    assert.equal(await panel.count(), 0);
+    await p.close();
+  }
+
   assert.equal(await kept(), before, '플레이어의 저장이 바뀌었어요');
   assert.deepEqual(errors, []);
   // 툴 없이 연 게임은 그대로다
@@ -140,7 +154,7 @@ try {
 
   await make(release, 'release');
   const files = ['index.html', ...readdirSync(join(release, 'assets')).filter((f) => f.endsWith('.js')).map((f) => 'assets/' + f)];
-  for (const f of files) assert.doesNotMatch(readFileSync(join(release, f), 'utf8'), /debut-test|__debutTest|테스트 플레이|읽기만 돼요/, f);
+  for (const f of files) assert.doesNotMatch(readFileSync(join(release, f), 'utf8'), /debut-test|__debutTest|테스트 플레이|읽기만 돼요|발생 기록/, f);
   console.log('테스트 플레이: 통과');
 } finally {
   await browser?.close(); server.close(); rmSync(temp, { recursive: true, force: true });

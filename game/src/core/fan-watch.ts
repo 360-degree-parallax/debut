@@ -5,6 +5,8 @@ import type {FanNote,FanSource,FanWatch,FeedPost,FilmVer,GameState} from './mode
 import type {Rules} from './config';
 import {namedLine,publicName} from './pulseStories';
 import {render} from '../text/josa';
+import {open} from './story-mark';
+import {rush} from './rush';
 
 export type Segment=typeof DATA.segments[number];
 export const SEGMENTS:readonly Segment[]=DATA.segments;
@@ -279,10 +281,11 @@ const ACTIVITY=DATA.activities as Record<FanActivity,Record<string,string|undefi
 /** 오늘 밤 자리에 올릴 한 건(없으면 없음). used = 이미 쓴 계정 · 종류 · 원본 집합 */
 export function watchActivity(s:GameState,R:Rules,at:number,used:(key:string)=>boolean){
   const day=dayOf(at);
-  for(const c of activities(s,R,day)){
+  const wait=(c:FanCandidate)=>rush('WATCH/'+c.type+'/'+c.account);
+  for(const c of activities(s,R,day).sort((a,b)=>wait(a)-wait(b))){
     const text=ACTIVITY[c.type][c.account],key='watch:'+c.account+':'+c.type+':'+[...c.srcs].sort().join('+');
     const who=publicName(s,c.account);
-    if(!text||!who||used(key)||away(s,c.account,day)||s.feed?.posts.some(p=>p.author===c.account&&dayOf(p.at)===day))continue;
+    if(!text||!who||!open(s,'WATCH/'+c.type+'/'+c.account)||used(key)||away(s,c.account,day)||s.feed?.posts.some(p=>p.author===c.account&&dayOf(p.at)===day))continue;
     return {key,text,author:c.account,byline:{name:who.nick,handle:who.handle},lines:[] as string[],replyAt:undefined,quote:c.post,priority:2};
   }
 }

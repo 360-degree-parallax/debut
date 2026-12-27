@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import days from '../data/event-days.json';
 import type { GameState } from '../src/core/model';
 import { weeklyStill, finishWeeklyStill } from '../src/ui/WeeklyStill';
 
@@ -18,6 +19,16 @@ describe('weekly stills',()=>{
       expect(weeklyStill(JSON.parse(JSON.stringify(s)))).toBeUndefined();
     });
   }
+  it('follows the rows the tool moved',()=>{
+    const rows=days.scenes as Record<'w08'|'w10',{day:number}>,was=[rows.w08.day,rows.w10.day];
+    rows.w08.day=45;rows.w10.day=68;
+    try{
+      expect([45,68].map(d=>weeklyStill(state(d))?.key)).toEqual(['w08','w10']);
+      expect([49,63].map(d=>weeklyStill(state(d))?.key)).toEqual([undefined,undefined]);
+      const scripted=state(68);scripted.opening!.t4!.script=true as never;
+      expect(weeklyStill(scripted)).toBeUndefined();
+    }finally{[rows.w08.day,rows.w10.day]=was as [number,number]}
+  });
   it('requires all four for the photo and a confirmed evaluation for the resume',()=>{
     const s=state(63);
     s.members.pop();

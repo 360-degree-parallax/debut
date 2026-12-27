@@ -1,4 +1,5 @@
 // 본편에서 보내는 LINK와 메일 · 첫 공식 글 · 첫 주말 연락 · 9~10주
+import { vn } from './val.mjs';
 import { src, data, core } from './load.mjs';
 import { NAME, num, at, all, any } from './names.mjs';
 import { R, dayAt, seat, DAYS, seen, ans, FOUR, board, line, who, said, note, rows, chat, beatsOf, script, scripted, put } from './main-lib.mjs';
@@ -21,7 +22,7 @@ const talk = (id, title, lines, day, order, { time = '밤', ...more } = {}) => p
   const redial = d2.replies.find((r) => r.id === 'redial'), cut = redial.call.lines.findIndex((l) => l.text === `“${ride}”`);
   if (cut !== 4) throw Error('스피커 통화 자리');
   put({ id: ev, lane: '1주', sub: '화', order: 90, title: '저한테 전화 한 번만요', kind: 'LINK', when: `1주 화 ${d2.time}`, day: [1, 1], src: 'game/data/tutorial-scenes.json', beats: [
-    { id: 'main', lines: d2.lines.map(tl), ask: d2.replies.map((r) => ({ id: r.id, label: r.label, fx: [...Object.entries(r.rel ?? {}).map(([k, v]) => `표승재 ${REL[k]} ${num(v)}`), `나 ${core.talk.skillName(r.skill)} 경험`],
+    { id: 'main', lines: d2.lines.map(tl), ask: d2.replies.map((r) => ({ id: r.id, label: r.label, fx: [...Object.entries(r.rel ?? {}).map(([k, n]) => vn(`표승재 ${REL[k]} ${num(n)}`, 'T01', { r: 'rapport', c: 'chemi', g: 'guard' }[k] ?? k, n)), vn(`나 ${core.talk.skillName(r.skill)} 경험`, '', r.skill, R.talk.expPerTalk, undefined, { once: true })],
       lines: r === redial ? r.call.lines.slice(0, cut).map(tl) : [...r.after.map(tl), ...(r.call.ring ? [note(r.call.ring)] : []), ...[...r.call.lines, ...r.post].map(tl)] })) },
     { id: '통화', kind: '전화', cond: ans(ev, 'redial', false, 'main'), lines: [], ask: [{ id: 'ride', label: ride, lines: [...redial.call.lines.slice(cut + 1), ...redial.post].map(tl) }, { id: 'cover', label: cover, lines: told.map((t) => line('표승재', t)) }] }] });
 }

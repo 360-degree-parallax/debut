@@ -29,7 +29,7 @@ const own = Object.entries(db.events).map(([id, e]) => {
 });
 const ALL = [...events, ...own], byId = new Map(ALL.map((e) => [e.id, e]));
 
-/** 세 갈래. 툴(app.js의 branchOf)과 같은 규칙 */
+/** 세 갈래. 툴(app/model.mjs의 branchOf)과 같은 규칙 */
 function laneOf(e) {
   const r = days[e.own ? e.id : sceneOf(e.id)];
   if (r) return r.day === undefined ? '조건' : r.until > r.day ? '기간' : '메인';

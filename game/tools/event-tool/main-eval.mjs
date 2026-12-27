@@ -1,10 +1,11 @@
 // 월말 평가 두 번과 데뷔 평가
+import { vn } from './val.mjs';
 import { data, core } from './load.mjs';
 import { NAME, IDS, jo, at, T, N, all, any } from './names.mjs';
 import { R, OTHER, seen, ans, base, line, note, put } from './main-lib.mjs';
 
 const E = data('morning').eval, EM = E.month, SAY = data('studio').exam, ROAD = data('road'), PR = data('pressure').evalStage, L = data('opening').lines, O = R.opening, scale = R.studio.pointScale;
-const pt = (n) => Math.round(n * scale).toLocaleString('ko-KR'), near = O.drill.closeMargin * scale, mood = (m) => [`${NAME[m]} 의욕 +${O.evalFirst.motivation}`], INC = (id, a) => ans('INC/' + id, a);
+const pt = (n) => Math.round(n * scale).toLocaleString('ko-KR'), near = O.drill.closeMargin * scale, mood = (m) => [vn(`${NAME[m]} 의욕 +${O.evalFirst.motivation}`, m, 'motivation', O.evalFirst.motivation)], INC = (id, a) => ans('INC/' + id, a);
 const CLOSE = `기준과 ${near}점 안쪽 차이`, WIDE = `기준과 ${near}점 넘게 차이 남`, [one, two, debut] = O.checkpoints;
 
 /** 평가 결과 뒤에 이어지는 대표의 한마디: 처음 여덟 주의 돌발에서 고른 답을 기억한다. 한 번에 한 마디만 나온다 */

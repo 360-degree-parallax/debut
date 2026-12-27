@@ -1,4 +1,5 @@
 // 선발 흐름(옛 저장) · 월말 보고와 정산 · 1주년과 졸업
+import { vn } from './val.mjs';
 import { data } from './load.mjs';
 import { NAME, IDS, WEEK, jo, given, num, at, T, N, all, any } from './names.mjs';
 import { R, LANE, seen, ans, DEBUT, line, note, put } from './main-lib.mjs';
@@ -14,14 +15,14 @@ const notes = (...list) => list.flat().map(note), 이름 = '표승재', named = 
 }
 
 // ── 월말 보고
-const MR = data('month-report'), NB = data('notebook'), BOOK = R.notebook, SPIN = BOOK.reportSpin, trust = (n) => '대표 신임 ' + num(n);
+const MR = data('month-report'), NB = data('notebook'), BOOK = R.notebook, SPIN = BOOK.reportSpin, trust = (n) => vn('대표 신임 ' + num(n), '', 'boss', n);
 {
   const TONE = { good: '이달 결과가 좋을 때', flat: '이달 결과가 그저 그럴 때', bad: '이달 결과가 나쁠 때' }, STYLE = { 실리: '돈을 먼저 보는 대표', 인정: '사람을 먼저 챙기는 대표', 명분: '바깥 평판을 먼저 보는 대표' }, REPLY = { up: '대표 신임이 오름', flat: '대표 신임이 그대로임', down: '대표 신임이 내려감' };
   const topics = Object.values(MR.topics), month = { area: '결산', lane: '월말', who: ['대표'], src: 'game/data/month-report.json' };
   put({ id: 'MONTH/report', ...month, order: 15, title: '대표에게 올리는 월말 보고', kind: '업무', when: '28일마다 · 첫 번째는 4주 일', day: [27, 27], beats: [
     { id: 'ask', lines: Object.entries(NB.ceoQuestion).flatMap(([k, v]) => v.map((t) => line('대표', t, STYLE[k]))) },
     { id: 'pick', lines: [...notes(MR.ui.pickHead, MR.ui.pickHint), ...topics.flatMap((t) => Object.entries(TONE).map(([k, when]) => line(t.name, t[k], when)))] },
-    { id: 'way', lines: notes(MR.ui.wayHead), ask: [{ id: 'plain', label: MR.ui.plain }, { id: 'spin', label: MR.ui.spin, cond: T('이달 결과가 좋지 않은 항목'), fx: [trust(SPIN.nowTrust), `다음 달에 들킬 수 있음(항목마다 ${SPIN.foundPct}%)`], lines: topics.map((t) => line(t.name, t.spin)) }] },
+    { id: 'way', lines: notes(MR.ui.wayHead), ask: [{ id: 'plain', label: MR.ui.plain }, { id: 'spin', label: MR.ui.spin, cond: T('이달 결과가 좋지 않은 항목'), fx: [vn(`대표 신임 ${num(SPIN.nowTrust)}(항목마다 · ${BOOK.reportPick.count}개까지)`, '', 'boss', SPIN.nowTrust, undefined, { times: BOOK.reportPick.count }), vn(`다음 달에 들킬 수 있음(항목마다 ${SPIN.foundPct}%로 대표 신임 ${num(SPIN.foundTrust)})`, '', 'boss', SPIN.foundTrust, 'chance', { p: SPIN.foundPct, later: true, times: BOOK.reportPick.count })], lines: topics.map((t) => line(t.name, t.spin)) }] },
     { id: 'ok', cond: T('대표가 물어본 항목을 넣음'), lines: [line(MR.stamp.ok, MR.audit.ok)] },
     { id: 'no', cond: T('대표가 물어본 항목이 빠짐'), lines: [line(MR.stamp.no, MR.audit.need.replace('{cards}', '돈'), '돈 항목이 빠진 예')] },
     { id: 'reply', lines: Object.entries(REPLY).flatMap(([k, when]) => NB.ceoReply[k].map((t) => line('대표', t, when))) }] });
@@ -35,7 +36,7 @@ const MR = data('month-report'), NB = data('notebook'), BOOK = R.notebook, SPIN 
   settle('sheet', '정산서', NOTE, { title: '이 공제는 제가 내는 게 맞아요?', kind: '업무', who: IDS, cond: DEBUT(), beats: [
     { id: 'first', cond: T('첫 정산'), lines: notes(Q.first.slice(1)) },
     { id: 'ask', cond: T('회사가 낼 돈 같은 공제가 보임'), lines: [line('그 멤버', data('report-ui').text.askSettle), ...BOOK.suspects.map((d) => line('', `${d.label} −${d.amount.toLocaleString('ko-KR')}원`, d.need ? `협상 능력이 ${d.need} 이상일 때 보임` : undefined))], ask: [
-      { id: 'fix', label: '바로잡기', fx: [`그 멤버 충성 +${rule.fixLoyal}`, '바로잡은 만큼 회사 잔고가 줄어듦', '사람을 먼저 챙기는 대표는 신임이 오르고 돈을 먼저 보는 대표는 내려감'], lines: [named(say.fixed)] },
+      { id: 'fix', label: '바로잡기', fx: [vn(`그 멤버 충성 +${rule.fixLoyal}`, 'each', 'loyal', rule.fixLoyal), '바로잡은 만큼 회사 잔고가 줄어듦', '사람을 먼저 챙기는 대표는 신임이 오르고 돈을 먼저 보는 대표는 내려감'], lines: [named(say.fixed)] },
       { id: 'cover', label: '덮기', fx: [`들킬 수 있음(덮은 횟수마다 달마다 ${rule.fuseFindPct}%)`], lines: notes(say.covered) }] },
     { id: 'fixed', cond: all(ans(EV, 'fix', false, 'ask'), T('바로잡기를 처음 고름')), lines: notes(Q.fix.slice(1)) }] });
   settle('found', '정산서', NOTE, { title: '덮은 공제를 알아챈 날', kind: '결과', when: '덮은 다음 달부터 월말 정산 때', cond: ans(EV, 'cover', false, 'ask'), lines: [named(say.found)], after: notes(`그 멤버 경계심 +${rule.foundGuard}, 그 멤버 기억 「정산 숨김」.`) });

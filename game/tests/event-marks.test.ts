@@ -58,6 +58,7 @@ import { tutPick } from '../src/core/tutscene';
 import { answerWeekend, weekendInvite } from '../src/core/weekend';
 import { roomDay } from '../src/core/weekend-room';
 import { debuted } from '../src/dev/saves';
+import days from '../data/event-days.json';
 import pairJobs from '../data/casting-interventions.json';
 import { confirm, monday, openMonday } from './week1';
 
@@ -85,7 +86,7 @@ function answerAll(s: GameState) {
       did = os.some((_, k) => act.choose(s, inc.uid, os[(at + k) % os.length]!.id)) || did;
     }
     const v = tutPick(s, R, s.phase === 'night' ? 'night' : 'morning');
-    if (v) { if (v.choice && !v.choice.picked) act.tut.choose(s, v.id, pick(v.choice.options).id); act.tut.done(s, v.id); did = true; }
+    if (v) { if (v.fresh) act.tut.start(s, v.id); if (v.choice && !v.choice.picked) act.tut.choose(s, v.id, pick(v.choice.options).id); act.tut.done(s, v.id); did = true; }
     if (weekendInvite(s, R)) { answerWeekend(s, R, s.day, n++ % 2 === 0); did = true; }
     if (pendingCheckIn(s)) { answerCheckIn(s, R, n++ % 2 === 0); did = true; }
     const c = s.chat?.call;
@@ -360,4 +361,14 @@ it('이벤트 톡은 하루의 생활 연락 자리를 쓰지 않는다', () => 
   const s = team(10);
   ensureChat(s).threads.push({ id: 'ev:e.a:0', tpl: 'ev:e.a', room: 'T01', kind: 'member', members: ['T01'], at: s.day * 1440 + 600, lines: [], turn: 0, status: 'wait', read: false, chosen: [], vars: {} });
   expect(hasDailyContact(s)).toBe(false);
+});
+
+// 같은 멤버의 메인이 날마다 겹쳐도, 미룬 기간 장면은 실제로 날을 넘기며 하면 마지막 날(토 · 일 포함)에 나온다
+const table = days.scenes as Record<string, unknown>;
+it.each((['morning', 'noon', 'night'] as const).flatMap((spot) => [[spot, 10, 11], [spot, 12, 14], [spot, 13, 14]] as const))('겹쳐 미룬 장면은 잃지 않는다: %s 칸 · %i일까지', (spot, until, stop) => {
+  const lay = (id: string, row: object) => { DB.events[id] = { title: id, kind: '장면', who: ['T01'], cmds: [{ c: 'say', who: 'T01', text: '안녕하세요.' }] }; table[id] = { ...row, spot }; };
+  lay('e.d', { day: 8, until });
+  for (let d = 8; d < until; d++) lay('e.m' + d, { day: d });
+  try { expect(walk(stop).story!.seen['e.d']).toBe(until); }
+  finally { for (const id of Object.keys(DB.events)) delete table[id]; }
 });

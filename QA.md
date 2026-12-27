@@ -4,6 +4,12 @@
 
 2026-12-27 · Claude · `claude/link-live-practice` · [#466](https://github.com/360-degree-parallax/debut/pull/466) · `npm run check` 5,030개 통과(main 합치기 전), `live-link-ui` 여섯 크기 통과. `practice-live-ui`는 고치기 전에도 같은 두 곳(667×375 화면 밖, 합숙 날 기다림)에서 실패하며 원인 확인 필요. 실기기 재검 남음.
 
+2026-12-27 · Claude · `claude/event-calendar-wip` · [#469](https://github.com/360-degree-parallax/debut/pull/469) · 이벤트 툴 화면 시험 12개 통과(ui · week · span · day · day-table · db · flow · member · outlook · roadmap · play · perf). 저장 상태는 가짜 GitHub 응답으로만 확인했고 실제 제출은 미확인.
+
+2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467) · 화면별 시험 통과. `event-tool-ui.mjs` 끝까지 통과. 남은 확인: 5,000개와 10,000개 속도, 실기기, 옮긴 이벤트 일부가 나오지 않는 문제([인계 지시서](game/docs/event-tool/HANDOFF.md) 4절).
+
+2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465) · 단위 시험 334개 통과. 최종 코드의 24주 비교와 옛 저장 열기는 남음.
+
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴과 비주얼노벨 지표 게이지 검토 중
 
 - 배치 자료를 한 표로 합치기 전후를 저장 119가지 × 75일 × 여덟 시간대에서 견줘 장면 순서 · 글 · 시작 상태가 모두 같다. 24주를 여섯 판 지낸 기록도 `story` 칸 말고 같다.

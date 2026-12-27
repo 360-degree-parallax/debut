@@ -1,4 +1,5 @@
 // LINK: 평소 톡. 내가 먼저 건 말(link-daily) · 먼저 온 안부(link-casual)
+import { vn, whoId } from './val.mjs';
 import { data, core } from './load.mjs';
 import { NAME, given, at, T, N, all, any } from './names.mjs';
 import { put, who, txt, cut, task, waitKo } from './talk-lib.mjs';
@@ -38,7 +39,7 @@ for (const r of roots) {
   const m = own(r), M = NAME[m], ev = 'DAILY/' + r, beats = [];
   const node = (id, how, wait, c) => {
     const b = bank[id]; home[id] = ev;
-    const mine = how !== 'they', fx = (i) => mine ? [`${M} ${i ? '호감도' : '신뢰도'} +1`] : undefined;
+    const mine = how !== 'they', fx = (i) => mine ? [vn(`${M} ${i ? '호감도' : '신뢰도'} +1`, whoId(M), i ? 'chemi' : 'rapport', 1)] : undefined;
     beats.push({ id, wait, cond: c, lines: [...(mine && b.open ? [['나', txt(b.open)]] : []), ...say(M, b.answer)], ask: b.options.map((o, i) => ({ id: 'daily-' + i, label: txt(o[0]), fx: fx(i), lines: say(M, o[1]) })) });
     const l = later[id];
     if (!mine && l) {

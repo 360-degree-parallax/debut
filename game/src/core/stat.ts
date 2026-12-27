@@ -12,7 +12,7 @@ import { points } from './points';
 import { reclassify } from './relations';
 import { hashStr, Rng } from './rng';
 
-export interface StatDef { name: string; who: 'team' | 'member'; type: 'num' | 'flag'; init: number; min: number; max: number }
+export interface StatDef { name: string; who: 'team' | 'member'; type: 'num' | 'flag'; init: number; min: number; max: number; desc?: string; group?: string }
 export type Val = number | { rand: [number, number] } | { stat: string; who: string };
 export interface StatSet { stat: string; who: string; op: '=' | '+' | '-' | '*' | '/' | '%'; a: Val }
 export type { StatSet as Set };
@@ -33,7 +33,7 @@ export interface EventDb {
   maps: Record<string, { name: string; lanes: string[] }>;
   events: Record<string, EventDef>;
   start: Record<string, Record<string, number>>;
-  marks: Record<string, { if?: Cond; fx?: Record<string, StatSet[]> }>;
+  marks: Record<string, { if?: Cond; fx?: Record<string, StatSet[]>; at?: { day: number; until?: number } }>;
   lines: Record<string, LineEdit[]>;
 }
 /** 언제나 부를 때 읽는다. 테스트 플레이와 시험이 제자리에서 바꾼다 */
