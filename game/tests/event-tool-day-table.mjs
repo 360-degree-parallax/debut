@@ -1,4 +1,4 @@
-// 타임라인 「표」(처음 화면): 줄 · 배치 유형 · 막힘 · 원래 겹침 · 상황 넣어 보기 · 크기. 시간축은 event-tool-day.mjs가 본다
+// 타임라인의 아래 목록과 위 요약: 줄 · 배치 유형 · 막힘 · 원래 겹침 · 상황 넣어 보기 · 흐름과의 연결 · 시각 적기 · 크기. 흐름은 event-tool-day.mjs가 본다
 import { createRequire } from 'node:module';
 import { execFileSync, execSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -52,17 +52,24 @@ try {
     p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
     await p.goto(url); await p.waitForFunction(() => window.TOOL);
     await toDay(p, 8);
+    if (height < 560) await p.getByRole('group', { name: '보기 방식' }).getByRole('button', { name: '목록' }).click();
     return { c, p };
   };
   const toDay = (p, day) => p.evaluate((d) => { Object.assign(TOOL.ui, { day: d, week: Math.floor(d / 7) + 1 }); TOOL.setView('day'); }, day);
   const rows = (p) => p.locator('.tv-row').evaluateAll((l) => l.map((e) => ({ id: e.dataset.id, lone: e.classList.contains('lone'), blocked: e.classList.contains('blocked'), depth: +(e.style.getPropertyValue('--depth') || 0), badge: e.querySelector('.tv-type .place')?.textContent ?? '' })));
   const blocked = async (p) => (await rows(p)).filter((r) => r.blocked).map((r) => r.id).sort();
+  /** 「거르기」 안의 배치 유형 */
+  const placeFilter = async (p, name) => {
+    await p.getByRole('button', { name: '거르기', exact: true }).click();
+    await p.getByRole('group', { name: '배치 유형' }).getByRole('button', { name, exact: true }).click();
+    await p.getByRole('button', { name: '거르기 닫기' }).click();
+  };
   const gate = (p) => p.evaluate(() => TOOL.problems().filter((x) => !x.soft && x.text.includes('타임라인에서')).map((x) => x.text));
 
   // ── 원래 자료: 줄과 배치 유형을 자료와 대조, 원래 겹침은 막지 않는다
   {
     const { c, p } = await open(1363, 800);
-    assert.deepEqual(await p.locator('.tv-head > span').allTextContents().then((l) => l.map((t) => t.split(' 채움')[0])), ['종류', '시각', '이벤트', '수치 · 조건', '원고 줄', '멤버']);
+    assert.deepEqual(await p.locator('.tv-head > span').allTextContents().then((l) => l.map((t) => t.split(' 채움')[0].split(' 예상')[0])), ['종류', '시각', '이벤트', '수치 · 조건', '원고 줄', '멤버']);
     const types = new Set();
     for (const day of [0, 1, 8, 29, 55]) {
       await toDay(p, day);
@@ -76,8 +83,12 @@ try {
       }
       const n = +(await p.locator('.tv-sum b').first().textContent()).replace(/\D/g, '');
       assert.equal(n, got.length, `${day}일 개수`);
-      const counts = (await p.locator('.tv-types button').allTextContents()).slice(1).map((t) => +t.replace(/\D/g, ''));
-      assert.equal(counts.reduce((a, b) => a + b), got.length, `${day}일 유형 합`);
+      const counts = (await p.locator('.tv-sum .wk-kind').allTextContents()).map((t) => +t.replace(/\D/g, ''));
+      assert.equal(counts.reduce((a, b) => a + b, 0), got.length, `${day}일 종류 합`);
+      let sum = 0;
+      for (const name of ['독립형', '고정형', '종속형']) { await placeFilter(p, name); sum += (await rows(p)).length; }
+      await placeFilter(p, '전체');
+      assert.equal(sum, got.length, `${day}일 유형 합`);
       assert.equal(await p.locator('.tv-nosave').count(), 0, `${day}일 원래 겹침은 막지 않음`);
     }
     assert.deepEqual([...types].sort(), ['고정형', '독립형', '종속형']);
@@ -92,9 +103,9 @@ try {
     await toDay(p, 0);
     assert.ok(await p.locator('.tv-why.old').count() > 0, '원래 겹침은 보인다');
     // 거르기
-    await p.locator('.tv-types button', { hasText: '고정형' }).click();
+    await placeFilter(p, '고정형');
     assert.ok((await rows(p)).every((r) => r.badge.startsWith('고정형')));
-    await p.locator('.tv-types button', { hasText: '전체' }).click();
+    await placeFilter(p, '전체');
     // 고정형 · 종속형은 날짜 입력이 없다
     for (const type of ['fixed', 'chain']) {
       const id = await p.evaluate((t) => [...document.querySelectorAll('.tv-row:not(.lone)')].map((e) => e.dataset.id).find((i) => TOOL.entries().find((e) => e.v.id === i).place.type === t), type);
@@ -176,9 +187,13 @@ try {
     // 줄을 길게 눌러(마우스는 그냥) 다른 줄에 끌어 놓기
     await toDay(p, 11);
     await toDay(p, 8);
+    await p.getByRole('button', { name: '아래 목록 접기' }).click(); // 아래 목록을 펴 두면 줄 자리가 좁다
+    await p.getByRole('button', { name: '흐름 접기' }).click(); // 두 줄이 함께 보이게
+    await p.locator('.pane [aria-label="닫기"]').first().click();
     const from = await p.locator('.tv-row[data-id="e.room3"] .tv-lines').boundingBox(), to = await p.locator('.tv-row[data-id="e.room1"] .tv-lines').boundingBox();
     await p.mouse.move(from.x + 5, from.y + 5); await p.mouse.down(); await p.mouse.move(from.x + 5, from.y - 10); await p.mouse.move(to.x + 5, to.y + 5, { steps: 4 }); await p.mouse.up();
     assert.equal(await p.evaluate(() => TOOL.entries().find((e) => e.v.id === 'e.room3').t.minute), 510, '놓은 줄의 시각으로');
+    await p.getByRole('button', { name: '흐름 펴기' }).click();
     await c.close();
   }
 
@@ -188,15 +203,92 @@ try {
     assert.match(await p.locator('.tv-scroll .tv-time').allTextContents().then((l) => l.join(' ')), /\d\d:\d\d (표시|도착)/);
     const bands = await p.locator('.tv-band').allTextContents();
     assert.ok(bands.length > 0 && new Set(bands).size === bands.length, bands.join());
-    const modes = p.getByRole('group', { name: '보기 방식' });
-    assert.equal(await p.getByRole('button', { name: '보기 설정' }).count(), 0, '표에서는 「보기」가 없다');
-    await modes.getByRole('button', { name: '시간축' }).click();
-    assert.equal(await p.locator('.dgrid').count(), 1);
-    // 처음은 「하루 맞춤」: 그날 마지막 카드까지 잘리지 않고, 카드는 종류 색과 종류 상자
-    assert.equal(await p.locator('.zseg [aria-pressed=true]', { hasText: '하루 맞춤' }).count(), 1);
-    assert.ok(await p.evaluate(() => { const edge = document.querySelector('.dsc').getBoundingClientRect().right; return [...document.querySelectorAll('.dcard')].every((c) => c.getBoundingClientRect().right <= edge + 1 && /(^| )c-/.test(c.className) && c.querySelector('.dmeta .kbox')); }), '마지막 카드 · 종류 색');
-    await modes.getByRole('button', { name: '표', exact: true }).click();
-    assert.equal(await p.locator('.tv-scroll').count(), 1);
+    // 한 화면: 위 흐름 + 아래 목록. 흐름 · 목록 단추는 낮은 폰에서만
+    assert.equal(await p.getByRole('group', { name: '보기 방식' }).count(), 0);
+    assert.deepEqual([await p.locator('.dgrid').count(), await p.locator('.tv-scroll').count()], [1, 1]);
+    // 처음은 「하루 맞춤」: 그날 마지막 카드까지 잘리지 않고, 카드는 종류 색 · 한 줄
+    assert.equal(await p.locator('.dzoom [aria-pressed=true]', { hasText: '하루 맞춤' }).count(), 1);
+    assert.ok(await p.evaluate(() => { const edge = document.querySelector('.dsc').getBoundingClientRect().right; return [...document.querySelectorAll('.dcard')].every((c) => c.getBoundingClientRect().right <= edge + 1 && /(^| )c-/.test(c.className) && c.offsetHeight === 44 && !c.querySelector('.kbox')); }), '마지막 카드 · 종류 색 · 한 줄');
+    assert.ok(await p.evaluate(() => document.querySelector('.dmain').offsetHeight <= document.querySelector('.dayv').offsetHeight * 0.4 + 1), '흐름은 40% 안');
+    await c.close();
+  }
+
+  // ── 흐름과 목록이 하나로: 새벽 접기 · 띠 · 깃발 · 고리 · 시각 없음 · 고르기 · 시각 적기 · 시간 요약 · 충돌 이름 · 높이
+  {
+    const seed = structuredClone(SEED);
+    seed.events['e.due'] = link('마감 연락', { room: 'T04', cmds: ask() });
+    seed.days['e.due'] = row(11, 'morning', '09:07');
+    for (const n of [1, 2, 3]) { seed.events[`e.none${n}`] = link(`시각 없는 연락 ${n}`, { room: 'T03' }); seed.days[`e.none${n}`] = { day: 11, order: 10, map: 'LINK', lane: '2주' }; }
+    const { c, p } = await open(1363, 800, seed);
+    await toDay(p, 11);
+    // 새벽은 좁은 한 칸, 빈 종류 줄은 한 줄로
+    assert.equal(await p.locator('.stages .dawn').textContent(), '새벽');
+    assert.equal((await p.locator('.stages .dawn').boundingBox()).width, 44);
+    assert.match(await p.locator('.dadd button').textContent(), /^\+ /);
+    assert.equal(await p.locator('.dcard[data-id="e.due"].exact').count(), 1);
+    // 시각이 없는 것: 시간대까지 없으면 오른쪽 칸(제목 둘 + 「+n」)과 목록의 「시각 없음」
+    const none = await p.locator('.drow[data-ch="LINK"] .chip').allTextContents();
+    if (none.length) {
+      assert.equal(none.length, 3); assert.match(none[2], /^\+\d+$/);
+      assert.ok((await p.locator('.tv-band').allTextContents()).includes('시각 없음'));
+    }
+    // 목록 줄은 44~48px, 종속 앞 이벤트 글은 제목 옆 한 줄
+    assert.deepEqual(await p.locator('.tv-row').evaluateAll((l) => l.map((e) => e.offsetHeight).filter((n) => n < 44 || n > 48)), []);
+    // 목록 → 흐름: 고른 카드가 보이고 파란 테두리
+    await p.locator('.tv-row[data-id="e.parent"] .tv-lines').click();
+    const picked = p.locator('.dcard[data-id="e.parent"]');
+    assert.match(await picked.getAttribute('class'), /sel/);
+    await p.waitForTimeout(100);
+    assert.ok(await picked.evaluate((e) => { const a = e.getBoundingClientRect(), b = e.closest('.dsc').getBoundingClientRect(); return a.top >= b.top && a.bottom <= b.bottom && a.left >= b.left && a.right <= b.right; }), '카드가 보임');
+    // 오른쪽 칸의 시간 요약: 예정 · 조건 · 마감, 실제 도착은 지어내지 않는다
+    assert.deepEqual((await p.locator('.tv-when dt').allTextContents()).slice(0, 3), ['예정', '조건', '마감']);
+    assert.match(await p.locator('.tv-when').textContent(), /실제 도착은 「테스트 플레이」에서 확인해요/);
+    await p.locator('.pane [aria-label="닫기"]').first().click();
+    // 흐름 → 목록
+    await p.locator('.dcard[data-id="e.due"] .tt').click();
+    assert.match(await p.locator('.tv-row[data-id="e.due"]').getAttribute('class'), /sel/);
+    await p.locator('.pane [aria-label="닫기"]').first().click();
+    // 시각 글자를 눌러 1분 단위로. 같이 옮기는 것을 먼저 보이고 되돌리기 한 번
+    const time = (id) => p.evaluate((i) => TOOL.entries().find((e) => e.v.id === i).t.minute, id);
+    await p.locator('.dcard[data-id="e.parent"] .dt').click();
+    assert.match(await p.locator('.dtime').textContent(), /같이 옮겨요 1개/);
+    await p.getByLabel('새 시각').fill('12:07'); await p.keyboard.press('Enter');
+    await p.locator('.dtime').waitFor({ state: 'detached' });
+    assert.equal(await time('e.parent'), 727);
+    await p.evaluate(() => TOOL.undo()); assert.equal(await time('e.parent'), 720);
+    await p.locator('.tv-row[data-id="e.parent"] .tv-tbtn').click();
+    await p.getByLabel('새 시각').fill('12:03'); await p.keyboard.press('Enter');
+    assert.equal(await time('e.parent'), 723);
+    await p.evaluate(() => TOOL.undo());
+    // 끄는 중에도 「같이 옮겨요」, Esc면 그대로
+    const box = await p.locator('.dcard[data-id="e.parent"] .tt').boundingBox();
+    await p.mouse.move(box.x + 5, box.y + 8); await p.mouse.down(); await p.mouse.move(box.x + 90, box.y + 8, { steps: 4 });
+    assert.match(await p.locator('.dghost').textContent(), /같이 옮겨요 1개/);
+    await p.keyboard.press('Escape'); await p.mouse.up(); assert.equal(await time('e.parent'), 720);
+    // 충돌은 카드와 줄이 같은 이름
+    await toDay(p, 8);
+    for (const id of ['e.room1', 'e.room2']) {
+      assert.match(await p.locator(`.dcard[data-id="${id}"] .clashtag`).first().textContent(), /같은 방/);
+      assert.ok((await p.locator(`.tv-row[data-id="${id}"] .tv-why.bad`).allTextContents()).includes('같은 방'));
+    }
+    // 못 옮기는 것은 자물쇠, 까닭은 누르면
+    await toDay(p, 0);
+    await p.locator('.tv-lock').first().click();
+    assert.ok((await p.locator('.toast').textContent()).length > 5);
+    // 종류 상자로 거르기
+    await toDay(p, 11);
+    await p.locator('.tv-sum .wk-kind[data-ch="LINK"]').click();
+    assert.equal(await p.evaluate(() => TOOL.ui.f.ch), 'LINK');
+    await p.locator('.tv-sum .wk-kind[data-ch="LINK"]').click();
+    // 높이: 끌어 바꾸면 다시 열어도 남고, 접고 편다
+    const h = () => p.locator('.dmain').evaluate((e) => e.offsetHeight);
+    const before = await h(), grip = await p.locator('.dgrip').boundingBox();
+    await p.mouse.move(grip.x + grip.width / 2, grip.y + 20); await p.mouse.down(); await p.mouse.move(grip.x + grip.width / 2, grip.y + 80, { steps: 4 }); await p.mouse.up();
+    const after = await h(); assert.ok(after > before + 40, `${before} → ${after}`);
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await toDay(p, 11);
+    assert.equal(await h(), after);
+    await p.getByRole('button', { name: '흐름 접기' }).click(); assert.equal(await p.locator('.dmain').count(), 0);
+    await p.getByRole('button', { name: '흐름 펴기' }).click(); assert.equal(await h(), after);
     await c.close();
   }
 
@@ -207,8 +299,8 @@ try {
       const out = [], seen = (e) => e.offsetParent && getComputedStyle(e).visibility !== 'hidden';
       if (document.documentElement.scrollWidth > innerWidth) out.push('page ' + document.documentElement.scrollWidth);
       const sc = document.querySelector('.tv-scroll');
-      if (sc.scrollWidth > sc.clientWidth + 1) out.push(`표 ${sc.scrollWidth} > ${sc.clientWidth}`);
-      for (const e of document.querySelectorAll('.tv button,.tv select,.tv input,.tv-row,.viewbar button')) {
+      if (sc && sc.scrollWidth > sc.clientWidth + 1) out.push(`표 ${sc.scrollWidth} > ${sc.clientWidth}`);
+      for (const e of document.querySelectorAll('.tv button,.tv select,.tv input,.tv-row,.viewbar button,.tv-bar .sitbtn,.sitpop button,.sitpop select,.sitpop input,.dtools button')) {
         if (!seen(e) || e.matches('.place')) continue;
         const r = e.getBoundingClientRect();
         if (r.height < 43.5 || r.width < 27) out.push(`작음 ${e.className} ${e.textContent.slice(0, 20)} ${Math.round(r.width)}×${Math.round(r.height)}`);
@@ -222,6 +314,11 @@ try {
     await p.locator('.sitpop .foot button', { hasText: '닫기' }).click();
     await p.locator('.tv-all').click();
     assert.deepEqual(await check(), [], `${width}×${height} 모두 보기`);
+    if (height < 560) {
+      await p.getByRole('group', { name: '보기 방식' }).getByRole('button', { name: '흐름' }).click();
+      assert.deepEqual([await p.locator('.dgrid').count(), await p.locator('.tv-scroll').count()], [1, 0]);
+      assert.deepEqual(await check(), [], `${width}×${height} 흐름`);
+    }
     await c.close();
   }
   assert.deepEqual(errors, []);

@@ -79,7 +79,7 @@ function post(v) {
   const ids = writing ? listOrder() : entries().filter((x) => passes(x, ui.f, '')).map((x) => x.v.id), at = ids.indexOf(v.id);
   const side = (name, dir, label) => { const to = at < 0 ? null : ids[at + dir]; return h('button.ib', { 'aria-label': label, title: label, disabled: !to, onclick: () => openEvent(to) }, chevron(name)); };
   return [bar(spotLine(v), side('left', -1, '앞 이벤트'), side('right', 1, '뒤 이벤트')),
-    h('article.post', {}, h('h2', {}, v.title), h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
+    h('article.post', {}, h('h2', {}, v.title), hooks.head?.(v), h('div.by', {}, avatar(v), h('span', {}, h('b', {}, (v.who ?? []).map(nameOf).join(' · ') || v.kind), h('small', {}, `${v.when} · ${v.kind}`)), placeBadge(v, true)),
       e && h('p.none.readtime', {}, `읽기 예상 ${timeText(reading([e]))} · 대사 ${measure(v).max.l || written(v.pages)}개`),
       v.own && h('button.btn.main.blue.write', { onclick: () => openWriter({ id: v.id }) }, icon('edit'), '글 쓰기'),
       spanLine(v),
@@ -225,5 +225,5 @@ function dropMap(id) {
 }
 
 /** move.mjs가 생기면 main.mjs가 채운다 */
-const hooks = { pickDay: null, facts: null };
+const hooks = { pickDay: null, facts: null, head: null };
 export { COL, hooks, bar, card, close, dropMap, mapForm, oddsBar, openPane, panel, place, post, seatForm, warnCond, why, whyOne };
