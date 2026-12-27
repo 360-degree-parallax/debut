@@ -121,7 +121,8 @@ try {
     assert.deepEqual(await blocked(p), ['e.first', 'e.second']);
     assert.match(await p.locator('.tv-alarm').textContent(), /「뒤 연락」.*「앞 연락」보다 먼저 놓였어요/);
     // GitHub에 저장이 막힌다
-    await p.getByRole('button', { name: 'GitHub에 저장' }).first().click();
+    await p.getByRole('button', { name: /^고칠 것 \d+$/ }).click();
+    assert.equal(await p.locator('.savepop a[data-way]').count(), 0);
     assert.match(await p.locator('body').textContent(), /타임라인에서 옮겨 주세요/);
     await p.keyboard.press('Escape');
     await p.evaluate(() => TOOL.setView('day'));

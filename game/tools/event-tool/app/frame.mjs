@@ -1,14 +1,13 @@
 // 틀: 위 줄, 세 칸, 보기 전환, 다시 그리기(paint · repaint), 글쇠.
 import { $, app, h, icon, iconBtn } from './dom.mjs';
-import { next, past, redo, savedAt, sentNow, ui, undo } from './state.mjs';
-import { sendState } from './github.mjs';
+import { next, past, redo, ui, undo } from './state.mjs';
 import { onView, setView, view, views } from './views.mjs';
 import { applyLayout, makeHandles, narrow, toggle } from './layout.mjs';
 import { hitList } from './search.mjs';
 import { home, render } from './map.mjs';
 import { close, openPane, panel } from './panel.mjs';
 import { database } from './database.mjs';
-import { changes, changesPane, play, savePane } from './changes.mjs';
+import { drawSave, play, toggleSave } from './changes.mjs';
 import { checkPage } from './check-page.mjs';
 import { dayStepper, filterButton, weekNav, weekStepper } from './weekbar.mjs';
 import { openWriter, painted } from './writer.mjs';
@@ -31,23 +30,19 @@ function frame() {
     q,
     nav: iconBtn('menu', '탐색 칸', () => toggle('l'), 'btn.sq.tonav'), side: iconBtn('side', '속성 칸', () => toggle('r'), 'btn.sq.toside'),
     tabs: PAGES.map((p) => h('button', { onclick: () => show(p) }, p)), find: iconBtn('find', '이벤트 찾기', () => { head.classList.add('finding'); q.focus(); }, 'btn.sq.tofind'),
-    undo: iconBtn('undo', '되돌리기', undo, 'btn.sq'), redo: iconBtn('redo', '다시 하기', redo, 'btn.sq'), count: h('b'), state: h('span.state', { role: 'status' }),
-    mine: h('button.btn.soft.mine', { onclick: changesPane }, h('span.long', {}, '내 변경')), save: h('button.btn.tosave', { onclick: savePane, 'aria-label': 'GitHub에 저장', title: 'GitHub에 저장' }, icon('save'), h('span.long', {}, 'GitHub에 저장')),
+    undo: iconBtn('undo', '되돌리기', undo, 'btn.sq'), redo: iconBtn('redo', '다시 하기', redo, 'btn.sq'), said: h('span.savesr', { role: 'status' }),
+    save: h('button.btn.savebtn', { onclick: toggleSave, 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }),
   });
-  top.mine.append(top.count);
-  const head = h('header.top', {}, top.nav, h('h1', {}, 'DEBUT'), h('nav.tabs', { 'aria-label': '페이지' }, top.tabs), h('span.sp'), find, top.find, top.undo, top.redo, top.state, top.mine, top.save, h('button.btn.line.play', { onclick: play }, icon('play'), h('span', {}, '테스트 플레이')), top.side);
+  const head = h('header.top', {}, top.nav, h('h1', {}, 'DEBUT'), h('nav.tabs', { 'aria-label': '페이지' }, top.tabs), h('span.sp'), find, top.find, top.undo, top.redo, top.save, top.said, h('button.btn.line.play', { onclick: play, 'aria-label': '테스트 플레이' }, icon('play'), h('span', {}, '테스트 플레이')), top.side);
   const rail = h('nav.rail', { onscroll: () => { ui.scroll['nav' + ui.page] = rail.scrollTop; } });
   app.replaceChildren(head, rail, h('div.center', {}, h('div.viewbar'), h('div.box')));
   makeHandles(); applyLayout();
 }
 function syncTop() {
   top.tabs.forEach((b) => { const on = b.textContent === ui.page; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-  const n = changes().length; top.undo.disabled = !past.length; top.redo.disabled = !next.length; top.count.textContent = String(n); top.mine.classList.toggle('has', !!n);
-  const at = savedAt(), time = at ? new Date(at).toLocaleTimeString('ko-KR', { hourCycle: 'h23', hour: '2-digit', minute: '2-digit' }) : '';
-  const [label, short] = sendState(n), git = !n ? '' : label !== '내 작업에만 저장됨' ? '' : sentNow() ? 'GitHub 제출 화면을 열었어요 · PR 확인 전' : 'GitHub에는 아직 제출 안 했어요';
-  const state = ui.full ? '저장 못 함' : [label, `이 기기에 저장됨${time && ` ${time}`}`, git].filter(Boolean).join(' · ');
+  top.undo.disabled = !past.length; top.redo.disabled = !next.length;
   const want = onView('list') ? ui.q : ''; if (document.activeElement !== top.q) top.q.value = want;
-  top.state.replaceChildren(...(ui.full ? [state] : [h('span.long', {}, label), h('span.short', {}, short)])); top.state.classList.toggle('bad', !!ui.full); top.state.title = state; top.mine.setAttribute('aria-label', `내 변경 ${n}개 · ${state}`);
+  drawSave(top.save, top.said);
 }
 function rail() {
   const r = $('.rail'); r.setAttribute('aria-label', ui.page); r.replaceChildren();
@@ -106,7 +101,7 @@ addEventListener('keydown', (ev) => {
   if (ui.filters) { ui.filters = false; paint(); } else if (narrow() && ui.lo) { ui.lo = false; paint(); } else if (ui.panel) close();
 });
 addEventListener('resize', () => {
-  applyLayout();
+  applyLayout(); syncTop();
   if (ui.page !== '이벤트' || ui.view !== 'map') return;
   if (ui.map === '전체' && !ui.sel) home(); else render();
 });
