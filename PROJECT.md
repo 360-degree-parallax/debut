@@ -1,6 +1,10 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465)(#458 위) · 게임이 이벤트 툴에서 옮긴 날짜와 고친 수치를 읽는 부분 검토 중. 지금 자료에는 옮긴 것과 고친 것이 없어 배치와 원고는 그대로다. 제작 완료 수 · 분모 · 합계 유지. 남은 일: 최종 코드로 24주 · 옛 저장 비교.
+
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴 검토 중. 배치와 이벤트를 한곳에서 고친다: 맵(메인 · 기간 · 조건)과 데이터베이스(멤버 · 지표 · 이벤트), 새 탭 테스트 플레이, GitHub 저장. 1주차와 2주차 이후의 배치 자료 셋은 [event-days.json](game/data/event-days.json) 한 표로, 툴에서 만든 이벤트와 지표는 [event-db.json](game/data/event-db.json)에 있다. 이벤트 자료는 [툴로만 고치게 잠근다](AGENTS.md). 이 PR이 main에 병합될 때 적용되는 기준이다. 있던 장면의 날 · 순서 · 글과 지표 값은 그대로다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 병합 뒤 main 가지 보호 켜기와 첫 저장 확인, 실기기 확인.
+
+2026-12-27 · Codex · [#463](https://github.com/360-degree-parallax/debut/pull/463) · [집필 기준 개정](00-bible/03-scenario.md#review) 검토 중. 승인 이력과 문체 판정 분리. 문서만 변경하여 제작 산출물·합계 유지.
 
 2026-12-27 · Codex · codex/predebut-retention · #455 배포 완료. [데뷔 전 이탈 상담 비교](game/docs/predebut-retention.md)와 답변 판정 개선 검토 중.
 
@@ -11,6 +15,8 @@
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.
+
+2026-12-27 · Claude · `card-art-6` · 월~금 카드 그림 12장(한 사람 3장, 두 사람 9장)과 보컬 · 댄스 연습 그림 4장을 더함. 피부 · 머리 · 눈 · 배경 색을 모두 점검함([DEC-428](06-decisions/decision-log.md), 2026-12-27 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 구도와 옷을 바꿔 다시 그리는 81장면, 실기기 확인.
 
 2026-12-27 · Claude · `card-art-5` · 월~금 카드 그림 16장(한 사람 5장, 두 사람 11장), 보컬 · 댄스 연습 그림 35장, 팬 프로필 4장을 더하고 준희 자체 콘텐츠 카드를 바꿈. 피부 · 머리 · 눈 · 배경 색을 모두 점검함([DEC-427](06-decisions/decision-log.md), 2026-12-27 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 다시 그리기로 한 72장면, 실기기 확인.
 
