@@ -1,5 +1,7 @@
 // LINK · 관계 갈래가 함께 쓰는 도구: 사람 이름, 조건 → 한국어 + 선, 효과 → 한국어
 import { core, data } from './load.mjs';
+import { it, v, whoId } from './val.mjs';
+import { seatOf } from './load.mjs';
 import { NAME, SHORT, TASK, T, N, at, all, any, bag, clip, fill, jo, num } from './names.mjs';
 
 export const { have, put } = bag(), R = core.config.RULES;
@@ -21,8 +23,16 @@ export const dayKo = (lo = 0, hi) => {
 };
 
 // ── 효과
+const AXIS = { c: 'chemi', r: 'rapport', g: 'guard', me: 'mental', mo: 'motivation', st: 'stamina' };
 const REL = { c: '호감도', r: '신뢰도', g: '경계심' }, EFF = { ...REL, me: '멘탈', mo: '의욕', st: '체력' }, some = (l) => (l.length ? l : ['그 멤버']);
 /** 관계 점수 + 매니저 기술 경험. 여럿이면 한 점씩 나눈다(payTalk과 같은 규칙) */
+/** 관계 점수를 고치는 자리. 답 데이터에 rel이 있으면 그 칸, 아니면 톡 보상 덮어쓰기 표. 한 사람이 축의 점수를 다 받을 때만 */
+const seat = (meta, k, n) => {
+  if (meta.rel[k] !== n) return undefined;
+  const max = meta.trig && R.talk.shortTrig.includes(meta.trig) ? R.talk.shortReply : R.talk.pointsPerChoice;
+  if (meta.inline) { const id = seatOf(meta.inline, k); return id ? { src: { id, was: n, max, rel: meta.rel, axis: k } } : undefined; }
+  return meta.key ? { src: { id: `talk-rewards.json#overrides|${meta.key}|rel`, was: meta.rel, axis: k, max } } : undefined;
+};
 export const pay = (meta, targets) => {
   if (!meta) return [];
   const who = some(targets), got = {}, add = (m, k, v) => { (got[m] ??= {})[k] = (got[m][k] ?? 0) + v; };
@@ -30,18 +40,19 @@ export const pay = (meta, targets) => {
     const v = meta.rel?.[k]; if (!v) continue;
     if (k === 'g') add(who[0], k, v); else for (let i = 0; i < Math.abs(v); i++) add(who[i % who.length], k, Math.sign(v));
   }
-  return [...Object.entries(got).flatMap(([m, o]) => Object.keys(REL).filter((k) => o[k]).map((k) => `${NAME[m] ?? m} ${REL[k]} ${num(o[k])}`)),
-    ...(meta.try ? [`${NAME[who[0]] ?? who[0]} ${skillName(meta.try)} +1`] : []), ...(!meta.noExp && meta.skill ? [`나 ${skillName(meta.skill)} 경험`] : [])];
+  return [...Object.entries(got).flatMap(([m, o]) => Object.keys(REL).filter((k) => o[k]).map((k) => v(`${NAME[m] ?? m} ${REL[k]} ${num(o[k])}`, it(whoId(m), AXIS[k], o[k], seat(meta, k, o[k]))))),
+    ...(meta.try ? [v(`${NAME[who[0]] ?? who[0]} ${skillName(meta.try)} +1`, it(whoId(who[0]), meta.try, 1))] : []),
+    ...(!meta.noExp && meta.skill ? [v(`나 ${skillName(meta.skill)} 경험`, it('', meta.skill, R.talk.expPerTalk, { once: true }))] : [])];
 };
 /** 이 답이 주는 관계 점수(게임의 rewardOf에 그대로 묻는다) */
-export const reward = (meta, targets) => pay(rewardOf(meta, R), targets);
+export const reward = (meta, targets) => pay({ ...rewardOf(meta, R), key: meta.key, trig: meta.trig, inline: meta.inline?.rel }, targets);
 /** 톡 효과 열쇠. 관계 세 값은 pay가 따로 준다(rel이면 여기서 함께) */
-export const eff = (e, targets, rel) => Object.entries(e ?? {}).flatMap(([k, v]) => {
-  const who = some(targets).map((m) => NAME[m] ?? m);
-  if (k === 'tag' || k === 'tag2') return [`${who.join(' · ')} 기억 「${String(v).replace(/_/g, ' ')}」`];
-  if (k === 'trust') return [`대표 신임 ${num(v)}`];
-  if (k === 'combi' || k === 'crack') return [`둘의 ${{ combi: '콤비', crack: '크랙' }[k]} ${num(v)}`];
-  return EFF[k] && (rel || !REL[k]) ? who.map((m) => `${m} ${EFF[k]} ${num(v)}`) : [];
+export const eff = (e, targets, rel) => Object.entries(e ?? {}).flatMap(([k, n]) => {
+  const who = some(targets).map((m) => NAME[m] ?? m), where = typeof n === 'number' && seatOf(e, k), more = where ? { src: { id: where, was: n } } : undefined;
+  if (k === 'tag' || k === 'tag2') return [`${who.join(' · ')} 기억 「${String(n).replace(/_/g, ' ')}」`];
+  if (k === 'trust') return [v(`대표 신임 ${num(n)}`, it('', 'boss', n, more))];
+  if (k === 'combi' || k === 'crack') return [v(`둘의 ${{ combi: '콤비', crack: '크랙' }[k]} ${num(n)}`, it('two', k, n, more))];
+  return EFF[k] && (rel || !REL[k]) ? who.map((m) => v(`${m} ${EFF[k]} ${num(n)}`, it(whoId(m), AXIS[k], n, REL[k] ? undefined : more))) : [];
 });
 
 // ── LINK 사건 조건

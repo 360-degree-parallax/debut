@@ -1,6 +1,7 @@
 // LINK 사건 28 · 첫 팀 전화 20 · 승재 촬영 사건 2 · 보컬 연습 부탁
 import { src, data, core } from './load.mjs';
 import { NAME, at, T, all, any } from './names.mjs';
+import { linkSpan } from './span-data.mjs';
 import { have, put, R, who, txt, cut, strip, waitKo, dayKo, reward, eff, linkCond } from './talk-lib.mjs';
 
 const SRC = { l: 'game/data/link-events.json', p: 'game/src/core/first-calls.ts' };
@@ -49,7 +50,7 @@ const evt = (e, src) => {
   const people = new Set(e.members); 
   for (const b of e.beats) for (const l of [...b.lines, ...(b.opts ?? []).flatMap((o) => o.lines ?? [])]) if (NAME[l[0]]) people.add(l[0]);
   put({ id: E.out, area: 'LINK', lane, sub: call ? (src === 'p' ? NAME[b0.ch === 'call' ? b0.who : room] : '이어지는 사건') : '이어지는 사건', order: lo ?? 7, title: E.title, kind: KIND[b0.ch], when: dayKo(lo, hi) || '조건이 맞는 날', day: lo !== undefined || hi !== undefined ? [lo ?? 0, hi !== undefined ? hi - 1 : null] : undefined,
-    who: [...people].sort(), cond: all(gates), beats, src: SRC[src] });
+    who: [...people].sort(), cond: all(gates), beats, src: SRC[src], ...(src === 'l' ? { span: linkSpan(e, R.link, core.rng.hashStr) } : {}) });
 };
 for (const e of core.link_events.LINK.events) evt(e, 'l');
 for (const e of core.first_calls.firstCalls) evt(e, 'p');

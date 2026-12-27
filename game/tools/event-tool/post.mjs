@@ -1,4 +1,5 @@
 // PULSE · 업무 갈래: 멤버 개인 글 · 팬 글 · 팬덤 후속 · 약속 · 업무
+import { vn } from './val.mjs';
 import { core, data, rules } from './load.mjs';
 import { NAME, IDS, SHORT, SKILL, APT, GROW, T, N, at, all, any, bag, clip, effects, jo, num } from './names.mjs';
 import feed from './post-feed.mjs';
@@ -145,8 +146,8 @@ put({ id: 'PULSE/B', area: 'PULSE', lane: '팬 이야기', sub: '이어지는 �
 const FR = data('fandom-response'), FU = data('fandom-followup'), RP = data('fandom-reply'), PM = data('fandom-promise'), RE2 = data('fandom-repair'), AT = data('fandom-attitude'), MEM = data('fandom-memory'), PF = data('project-fandom');
 const JOB = { advert: '광고', acting: '연기', editing: '편집', lyrics: '작사', music: '음원' }, ACT = ['notice', 'team', 'protect', 'wait'];
 const RZ = rules.notebook.personalSettlement.value.casting.response, PZ = RZ.promise;
-const mfx = (m, o) => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${NAME[m]} ${{ rapport: '신뢰도', chemi: '호감도', guard: '경계심', mental: '멘탈', r: '신뢰도', c: '호감도', g: '경계심' }[k]} ${num(v)}`);
-const actFx = { notice: [`그룹 여론 ${num(RZ.notice.opinion)}`], team: [`그룹 여론 ${num(RZ.team.opinion)}`, `그룹 팬덤 ${num(RZ.team.fandom)}`, `당사자와 다른 세 멤버 콤비 ${num(RZ.team.combi)}`], protect: [`당사자 신뢰도 ${num(RZ.protect.rapport)}`, `당사자 멘탈 ${num(RZ.protect.mental)}`], wait: [`당사자 신뢰도 ${num(RZ.wait.rapport)}`] };
+const mfx = (m, o) => Object.entries(o).filter(([, n]) => n).map(([k, n]) => vn(`${NAME[m]} ${{ rapport: '신뢰도', chemi: '호감도', guard: '경계심', mental: '멘탈', r: '신뢰도', c: '호감도', g: '경계심' }[k]} ${num(n)}`, m, { r: 'rapport', c: 'chemi', g: 'guard' }[k] ?? k, n));
+const actFx = { notice: [vn(`그룹 여론 ${num(RZ.notice.opinion)}`, '', 'opinion', RZ.notice.opinion)], team: [vn(`그룹 여론 ${num(RZ.team.opinion)}`, '', 'opinion', RZ.team.opinion), vn(`그룹 팬덤 ${num(RZ.team.fandom)}`, '', 'fandom', RZ.team.fandom), vn(`당사자와 다른 세 멤버 콤비 ${num(RZ.team.combi)}`, 'two', 'combi', RZ.team.combi)], protect: [vn(`당사자 신뢰도 ${num(RZ.protect.rapport)}`, 'each', 'rapport', RZ.protect.rapport), vn(`당사자 멘탈 ${num(RZ.protect.mental)}`, 'each', 'mental', RZ.protect.mental)], wait: [vn(`당사자 신뢰도 ${num(RZ.wait.rapport)}`, 'each', 'rapport', RZ.wait.rapport)] };
 const FO = '팬덤 후속';
 const talkLines = (ls, m) => ls.map((l) => [l.who === 'member' ? NAME[m] : l.who === 'manager' ? '나' : l.who || '', l.text]);
 const replyTitle = (m, k) => `${NAME[m]} 뒷이야기 · ${ACT.includes(k) ? { notice: '회사 입장을 낸 뒤', team: '단체 사진을 올린 뒤', protect: '따로 이야기한 뒤' }[k] : `${JOB[k]} 일을 지켜본 뒤`}`;
@@ -154,7 +155,7 @@ const PWHO = {};
 for (const m of IDS) for (const [k, answers] of Object.entries(RP.answers[m])) {
   const isJob = !ACT.includes(k), delay = RZ.followupDays[m], lines = isJob ? FU[m].wait[k] : FU[m][k];
   const cond = isJob ? T(`${JOB[k]} 일에서 “${clip(FR.actions.wait.label, 22)}” 고름 · 당사자가 ${NAME[m]}`, at(`JOB/${k}/reply`, 'wait', m)) : any(Object.keys(JOB).map((j) => (T(`${JOB[j]} 일에서 “${clip(FR.actions[k].label, 22)}” 고름 · 당사자가 ${NAME[m]}`, at(`JOB/${j}/reply`, k, m)))));
-  const opt = (a, i) => ({ id: String(i), label: a.text, fx: [...mfx(m, RZ.reply[a.effect]), `나 ${{ trust: '조율', early: '중재' }[a.effect] ?? '마음'} 경험 +1`], lines: a.reply.map((l) => [NAME[m], l]) });
+  const opt = (a, i) => ({ id: String(i), label: a.text, fx: [...mfx(m, RZ.reply[a.effect]), vn(`나 ${{ trust: '조율', early: '중재' }[a.effect] ?? '마음'} 경험 +1`, '', { trust: 'coord', early: 'mediate' }[a.effect] ?? 'mind', 1, undefined, { once: true })], lines: a.reply.map((l) => [NAME[m], l]) });
   const beats = [{ id: 'main', wait: delay > 1 ? `${delay}일 뒤 아침` : '다음 날 아침', lines: lines.map((l) => [NAME[m], l]), ask: answers.map(opt) }];
   if (m === 'T01' && isJob) beats.unshift({ id: 'early', wait: '그날 안에 먼저 말 걸 때', lines: [['', '내일을 기다리지 않고 그날 먼저 연락할 수 있다.']], ask: [{ ...opt(RP.early[k], 'early'), id: 'early' }] });
   const id = `REPLY/${m}/${k}`;
@@ -171,8 +172,8 @@ for (const [c, p] of Object.entries(PM)) {
     beats: [{ id: 'main', lines: talkLines(p.ask, m), ask: opts(true) }, { id: 'again', wait: '하루 뒤', cond: T('“양해를 구하고 내일로 미룬다” 고름', at('PROMISE/' + c, 'move', 'main')), lines: talkLines(p.again, m), ask: opts(false) }], src: 'game/data/fandom-promise.json' });
   const r = RE2[c], can = { any: ['main', 'again'].map((b) => (T(`「${p.title}」 약속을 취소함${b === 'again' ? '(한 번 미룬 뒤)' : ''}`, at('PROMISE/' + c, 'cancel', b)))) };
   put({ id: 'REPAIR/' + c, area: 'PULSE', lane: PL, sub: '취소한 뒤 다시 말 걸기', title: `${p.title} · 못다 한 얘기`, kind: '장면', when: `취소 ${PZ.repair.days}일 뒤`, who: [m], cond: can,
-    beats: [{ id: 'open', lines: talkLines(r.opening, m), ask: [{ id: 'apologize', label: r.sorry, fx: [`${nm} 경계심 −${PZ.repair.guard}까지 되돌림`], lines: talkLines(r.reply, m) }, { id: 'skip', label: r.skip }] },
-      { id: 'asked', cond: T(`“${clip(r.sorry, 26)}” 고름`, at('REPAIR/' + c, 'apologize', 'open')), lines: [['', '이어서 고른다.']], ask: [{ id: 'act', label: r.action, fx: [`${nm} 신뢰도 +${PZ.repair.rapport}까지 되돌림`], lines: talkLines(r.done, m) }, { id: 'stop', label: r.stop }] }], src: 'game/data/fandom-repair.json' });
+    beats: [{ id: 'open', lines: talkLines(r.opening, m), ask: [{ id: 'apologize', label: r.sorry, fx: [vn(`${nm} 경계심 −${PZ.repair.guard}까지 되돌림`, m, 'guard', -PZ.repair.guard, undefined, { cap: true })], lines: talkLines(r.reply, m) }, { id: 'skip', label: r.skip }] },
+      { id: 'asked', cond: T(`“${clip(r.sorry, 26)}” 고름`, at('REPAIR/' + c, 'apologize', 'open')), lines: [['', '이어서 고른다.']], ask: [{ id: 'act', label: r.action, fx: [vn(`${nm} 신뢰도 +${PZ.repair.rapport}까지 되돌림`, m, 'rapport', PZ.repair.rapport, undefined, { cap: true })], lines: talkLines(r.done, m) }, { id: 'stop', label: r.stop }] }], src: 'game/data/fandom-repair.json' });
 }
 const MODE = { steady: '최근 두 약속을 다 지킴', rebuilding: '마지막 약속을 지켰거나 취소 뒤 끝까지 챙김', cautious: '마지막 약속을 취소하고 챙기지 못함' };
 for (const [c, a] of Object.entries(AT)) {
@@ -230,7 +231,7 @@ for (const [t, src] of TK) {
   const more = [...(ACTJ.cardReason[t.id] ?? []).map((x) => ['', x, '제안 카드에 적힌 까닭']), ...(rest ? [['', rest.note]] : []), ...(t.id === 'act_variety' ? ACTJ.variety.map((x) => ['', `${x.label} · ${x.time}`, `${ACTJ.variety.length}가지 가운데 하나`]) : [])];
   put({ id: taskEv(t.id), area: '업무', lane: HAND.kinds[HAND.kindOf[t.id]], sub: t.area === '활동' ? actSub : LANE[t.area] ?? t.area, title: t.name, kind: '업무', when: `${minTxt(t.minutes)} · ${t.arity === 1 ? '한 명' : t.arity === 2 ? '두 명' : t.arity === 4 ? '네 명' : '팀 전체'}`, who: [], cond,
     beats: [{ id: 'main', lines: [['', t.nocheck ? '판정 없이 바로 끝난다.' : `${SKILL[t.skill]} · ${jo(APT[t.apt], '으로/로')} 판정한다.`], ...more],
-      ask: t.approaches.map((a) => ({ id: a.id, label: a.label, fx: [...(t.nocheck || !a.mod ? [] : a.mod ? [`성공 가능성 ${num(a.mod)}`] : []), ...(a.scale ? [`효과 ${a.scale}배`] : []), ...(a.minutes ? [`시간 ${num(a.minutes)}분`] : []), ...(a.grow ? [`${GROW[a.grow]} 실력이 오름`] : []), ...(a.stubbornGuard ? [`고집 센 멤버면 경계심 ${num(a.stubbornGuard)}`] : []), ...effects(a.always), ...(a.xp ? [`나 ${SKILL[t.skill]} 경험 ${num(a.xp)}`] : [])],
+      ask: t.approaches.map((a) => ({ id: a.id, label: a.label, fx: [...(t.nocheck || !a.mod ? [] : a.mod ? [`성공 가능성 ${num(a.mod)}`] : []), ...(a.scale ? [`효과 ${a.scale}배`] : []), ...(a.minutes ? [`시간 ${num(a.minutes)}분`] : []), ...(a.grow ? [`${GROW[a.grow]} 실력이 오름`] : []), ...(a.stubbornGuard ? [vn(`고집 센 멤버면 경계심 ${num(a.stubbornGuard)}`, 'each', 'guard', a.stubbornGuard, 'if')] : []), ...effects(a.always), ...(a.xp ? [vn(`나 ${SKILL[t.skill]} 경험 ${num(a.xp)}`, '', t.skill, a.xp)] : [])],
         ...(a.need || a.gate ? { cond: all(Object.entries(a.need ?? {}).map(([k, n]) => (T(`${SKILL[k]} ${n}단계`))), a.gate && T(GATE[a.gate])) } : {}) })),
       after: (t.nocheck ? [['success', '끝남']] : GR).map(([g, ko]) => ['', t.text[g], ko]) },
       { id: 'result', kind: '결과', lines: [['', `잘되면: ${effects(t.success).join(' · ') || '변화 없음'}`], ...(t.nocheck ? [] : [['', `어긋나면: ${effects(t.fail).join(' · ') || '변화 없음'}`]]), ...(t.risk ? [...(t.risk.note ? [['', t.risk.note, '데뷔 뒤 낮은 확률로']] : []), ['', `덤: ${effects(t.risk.effects).join(' · ')}`, '데뷔 뒤 낮은 확률로']] : []), ...(t.nocheck ? [] : [['', `나 ${SKILL[t.skill]} 경험 +1, 아주 잘되면 +2`]])] }], src });

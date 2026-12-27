@@ -5,10 +5,17 @@
 //   … --index 파일  { id: 제목 }만 쓴다
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { rolldown } from 'rolldown'; // vite에 딸려 온다
 import after from './after.mjs';
 import { LOCK, DEAF } from './check-db.mjs';
-import { core, data, GAME, read } from './load.mjs';
+import { KINDS, MOVE } from './move/index.mjs';
+import * as linkMove from './move/link.mjs';
+import * as pulseMove from './move/pulse.mjs';
+import { RANGE } from './move/range.mjs';
+import { core, data, GAME, read, rules } from './load.mjs';
+import { peelAll } from './val.mjs';
 import main from './main.mjs';
+import { memberSettings } from './member-data.mjs';
 import { base } from './main-lib.mjs';
 import { APT, blank, IDS, leaves, NAME, SKILL, uniq } from './names.mjs';
 import post from './post.mjs';
@@ -78,6 +85,9 @@ const members = IDS.map((id) => {
   const { hometown, height, likes } = row('roster-profile', id);
   return { id, name: NAME[id], age: row('roster-seeds', id).age, home: hometown, tall: height, like: likes.join(' · '), start: Object.fromEntries(stats.filter((s) => s.who === 'member').map((s) => [s.id, init(id, s.id)])) };
 });
+// 멤버 화면의 고정 설정(member-data.mjs)
+const about = memberSettings();
+for (const m of members) m.about = about.members[m.id];
 /** 배경마다 하나씩: [장면 그림의 열쇠, 배경 이름] */
 const { backgrounds } = data('dialogue-art'), arts = Object.entries(data('vn-art').scenes).sort(([a], [b]) => b.startsWith('tut/') - a.startsWith('tut/')).filter(([, v], i, all) => backgrounds[v.bg] && all.findIndex(([, x]) => x.bg === v.bg) === i).map(([k, v]) => [k, backgrounds[v.bg].name]);
 /** vn-expression.ts의 표정 칸마다 하나씩 */
@@ -86,7 +96,9 @@ const moods = [['', '기본'], ['smile', '미소'], ['laugh', '웃음'], ['shy',
 const gate = ['LINK', 'CALL', 'CHAT/arcs', 'CHAT/calls', 'TALK', 'WEEK2', 'DAILY', 'CASUAL', 'LINKLIFE', 'FREETALK', 'CONTACT', 'CARE', 'MEMORY', 'FOLLOW', 'INC', 'FIELD', 'CLIP', 'BOND', 'PAIR', 'SEEN', 'SERIES', 'PP', 'DRAFT', 'OFFER', 'GROW', ...events.map((e) => e.id).filter((id) => /^[승태도준A-Z]\d\d$/.test(id))];
 /** 그 가운데 정해진 때에 나와서 조건을 못 거는 것 */
 const FIXED = { 'LINK/d2-first': '첫날 밤에 이어서 와요.', 'CALL/cards': '전화를 걸 때마다 나와요.', 'SEEN/promise': '준희와 약속한 날 아침에 나와요.', 'SEEN/photo-talk': '첫 단체 사진을 찍은 날에 나와요.', 'INC/birthday': '생일에 맞춰 나와요.', 'INC/shoot_two_left': '단체 촬영을 하는 중에 나와요.', 'INC/sports_injury': '체육 대회에서 다친 날에 나와요.', 'INC/exit_after': '멤버가 떠난 날에 나와요.', 'OFFER/ext_meeting': '첫 주에 정해진 날에 나와요.', 'CHAT/calls/mgr_call': '내가 먼저 거는 전화예요.', ...Object.fromEntries(['T01-T02', 'T01-T20', 'T02-T03', 'T02-T20', 'T03-T20'].map((p) => ['CLIP/' + p, '둘이 찍기로 한 날의 영상이라 그날 꼭 나와요.'])), ...Object.fromEntries([...core.personal_pulse.waiting].map((id) => ['PP/' + id, '게임에 아직 올라오지 않는 글이에요.'])) }, lock = { ...LOCK, ...FIXED };
-export const DATA = { events, files: used, stats, members, faces: Object.fromEntries(IDS.map((id) => [id, `art/link-team/${id}.webp`])), arts, moods, db, days, lock, gate, deaf: DEAF, branch: 'main' };
+// 꼬리표를 걷고 수치 표를 만든다
+const { vals, src } = peelAll(events, new Set([...stats.map((s) => s.id), 'boss', 'combi', 'crack', 'cash']));
+export const DATA = { outfits: about.outfits, events, vals, src, files: used, stats, members, faces: Object.fromEntries(IDS.map((id) => [id, `art/link-team/${id}.webp`])), arts, moods, db, days, lock, gate, move: MOVE, range: RANGE, notes: [linkMove, pulseMove].flatMap(({ NOTES, ASK = [] }) => Object.entries(NOTES).map(([k, text]) => [KINDS[k] ?? [k], text, ASK.includes(k)])), deaf: DEAF, branch: 'main', road: { checks: rules.opening.checkpoints.value.map(({ day, name, debut }) => ({ day, name, debut: !!debut })), freeThroughDay: rules.release.freeThroughDay.value } };
 
 /** 글이 툴에 하나도 안 나오는 자료: 화면 글 · 설정 · 그림과 소리의 이름. 새 자료 파일은 추출기가 읽게 하거나, 이벤트가 아니면 여기에 적는다 */
 const OTHER = new Set(`activity-art album-board ambience bank-art bgm costume-products day-running day-title desk dialogue-art empty-preview eval-art exit-art expression-alias fan-archive feed-ui first-cast fx-ui goal-art hints home-a home-day home-night home-sun link-voice me-room meeting-scene member-art member-colors name-phone naming notebook-notes notebook-pages notebook-ui offer-card oneliners open-up poster practice-live practice-notes pulse-aliases pulse-bonus pulse-follows pulse-ids record-shop rel-fx-ui relmap roster-profile roster-seeds scene-map scene-stand sfx sound-ui start-ui studio-map studio-week-ui talk-rewards talk-ui team-record today track-names turn-ui vn-art voice-clips wardrobe week-art week-extra win-art`.split(' ').map((f) => f + '.json'));
@@ -113,20 +125,30 @@ export function problems() {
   for (const id of Object.keys(JSON.parse(readFileSync(join(GAME, '../04-scenario/event-types.json'), 'utf8')).byId)) if (!seen.has(id)) bad(id, '옛 이벤트 목록에 있었는데 빠짐');
   for (const id of Object.keys(FIXED)) if (!seen.has(id)) bad(id, '잠근 이벤트가 없음');
   const shown = new Set(); for (const [t, at] of found) if (t.length > 7 && texts.has(t)) for (const f of Object.keys(at)) shown.add(f);
+  out.push(...about.problems);
   for (const f of files) if (!shown.has(f) && !OTHER.has(f)) bad('game/data/' + f, '툴이 모르는 자료. 이벤트 글이면 추출기에서 읽고, 아니면 build.mjs의 OTHER에 적기');
   return out;
 }
+
+/** 화면 코드(app/*.mjs)를 app/main.mjs부터 하나로 묶은 글. 읽을 수 있게 줄이지 않는다 */
+export const SCRIPT = await (async () => {
+  const bundle = await rolldown({ input: 'app/main.mjs', cwd: import.meta.dirname, platform: 'browser' });
+  const code = (await bundle.generate({ format: 'iife' })).output[0].code;
+  if (/<\/script|<!--/i.test(code)) throw new Error('화면 코드에 </script나 <!--가 있으면 events.html이 끊겨요.');
+  return code;
+})();
+/** app.css 뒤에 app/의 css를 이름 차례로 붙인다 */
+export const STYLES = ['app.css', ...readdirSync(join(import.meta.dirname, 'app')).filter((f) => f.endsWith('.css')).sort().map((f) => 'app/' + f)];
 
 export function page() {
   const own = (f) => read('tools/event-tool/' + f), json = JSON.stringify(DATA).replaceAll('<', '\\u003c');
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DEBUT 이벤트 툴</title>
 <style>@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url(PretendardVariable.woff2) format("woff2")}
-${own('app.css')}</style></head>
+${STYLES.map(own).join('\n')}</style></head>
 <body><div id="app"></div>
 <script type="application/json" id="data">${json}</script>
-<script>const checkDb=(()=>{${own('check-db.mjs').replace(/^export /gm, '')};return check})();
-${own('app.js')}</script></body></html>
+<script>${SCRIPT}</script></body></html>
 `;
 }
 
@@ -135,6 +157,7 @@ function run(args) {
   const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); return file; };
   if (args.includes('--check')) {
     const bad = problems();
+    about.notes.forEach((x) => console.log('알림　' + x));
     bad.forEach((x) => console.log(x));
     console.log(bad.length ? `고칠 것이 ${bad.length}개 있어요.` : `이벤트 ${events.length}개에 문제가 없어요.`);
     process.exitCode = bad.length ? 1 : 0;

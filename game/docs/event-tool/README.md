@@ -78,7 +78,7 @@ DEBUT의 이벤트를 한곳에서 만들고, 고치고, 배치하는 툴이다.
 
 | 자리 | 하는 일 |
 |---|---|
-| `game/tools/event-tool/app.js` · `app.css` | 툴 화면 |
+| `game/tools/event-tool/app/*.mjs` · `app.css` · `app/*.css` | 툴 화면. `app/main.mjs`부터 하나로 묶인다 |
 | `game/tools/event-tool/build.mjs`와 같은 폴더의 추출기 | 게임 자료를 읽어 `events.html` 하나로 만든다 |
 | `game/tools/event-tool/check-db.mjs` | 자료 검사. 툴 · 적용 · 시험이 함께 쓴다 |
 | `game/tools/event-apply.mjs` · `event-find.mjs` · `event-lock.mjs` | 넣기 · 찾기 · 잠금 |

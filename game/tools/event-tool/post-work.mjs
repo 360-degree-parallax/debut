@@ -1,4 +1,5 @@
 // 업무 갈래 둘째 묶음: 주간 활동 카드 · 주간 목표 · 업무 중 장면 · 몸이 안 좋은 날 · 요청 · 키우기 제안 · POST 제안 메일
+import { also, vn, when } from './val.mjs';
 import { data, core, rules, src as code } from './load.mjs';
 import { NAME, IDS, SKILL, GROW, T, N, at, all, any, clip, effects, jo, num } from './names.mjs';
 
@@ -34,7 +35,7 @@ export default function work(c) {
         ...(ms[c.task] ? [{ id: 'sure', cond: T(`데뷔 전 인기가 처음 ${ms[c.task]}이 됨`), lines: [['', '이때는 이 제안이 한 번 꼭 들어온다.']] }] : []),
         { id: 'main', lines: c.reason.map((r) => [sender, r, c.reason.length > 1 ? '둘 가운데 하나' : undefined].filter((x) => x !== undefined)),
           ask: [
-            { id: 'accept', label: PU.detail.accept, fx: [`「${t.name}」 일정이 잡힘`, ...(t.success?.['co.balance'] > 0 ? [`${effects({ 'co.balance': t.success['co.balance'] })[0]} (잘되면)`] : [])], lines: [re('accept'), [sender, PU.reply.confirm.replace('{제목}', title)]] },
+            { id: 'accept', label: PU.detail.accept, fx: [`「${t.name}」 일정이 잡힘`, ...(t.success?.['co.balance'] > 0 ? [also(effects({ 'co.balance': t.success['co.balance'] })[0], ' (잘되면)', 'ok')] : [])], lines: [re('accept'), [sender, PU.reply.confirm.replace('{제목}', title)]] },
             { id: 'hold', label: PU.detail.hold, fx: ['할 일에 답할 날이 적힘'], lines: [re('hold')] },
             { id: 'decline', label: PU.detail.decline, fx: ['제안이 끝남'], lines: [re('decline')] },
           ] },
@@ -68,7 +69,7 @@ export default function work(c) {
     put({ id: act, area: '업무', lane: AL, sub: CATS[a.cat], title: a.name, kind: '업무', who: [], when: a.id === 'open' ? 'DAY 29부터 평일' : '평일 일정 짜기', ...(a.id === 'open' ? { day: [28, null] } : {}),
       cond: all(CONDS[a.id], off && offerOk(off)),
       beats: [{ id: 'main', lines: [['', WB.desc[a.id] ?? DESC[a.id]]],
-        ask: [{ id: 'put', label: '일정에 넣기', fx: [...new Set(MAP[a.id].map(([t]) => `${jo(`「${taskName[t]}」`, '을/를')} 함`)), ...(a.id === 'camera' ? [`데뷔 전 성공하면 인기 ${num(rules.weekBlocks.shortformPopularity.value)}`] : [])] }] },
+        ask: [{ id: 'put', label: '일정에 넣기', fx: [...new Set(MAP[a.id].map(([t]) => `${jo(`「${taskName[t]}」`, '을/를')} 함`)), ...(a.id === 'camera' ? [vn(`데뷔 전 성공하면 인기 ${num(rules.weekBlocks.shortformPopularity.value)}`, '', 'popularity', rules.weekBlocks.shortformPopularity.value, 'ok')] : [])] }] },
         ...(LOCK[a.id] ? [{ id: 'lock', kind: '알림', cond: N('지금 넣을 수 없음'), lines: LOCK[a.id].map((x) => ['', x]) }] : [])],
       src: 'game/src/core/week-blocks.ts' });
   }
@@ -130,7 +131,7 @@ export default function work(c) {
     const p = core.free_eight_copy.carePages[m], id = 'CARE/' + m, n = NAME[m], v = VAR[m] ?? [];
     const alt = (k) => v.filter(([x]) => x === k).flatMap(([, t, o]) => only(say(n, t), o));
     const ask = () => [['rest', p.rest], ['clinic', p.clinic], ['endure', p.stay]].map(([k, t]) => ({ id: k, label: op[k].label, lines: say(n, t),
-      fx: k === 'clinic' ? ['둘이 병원에 감 · 남은 멤버끼리 연습', ...effects(op[k].success).map((x) => `잘되면 ${x}`)] : [...(k === 'rest' ? ['그 멤버 없이 연습'] : []), ...effects(op[k].effects)], ...(k === 'clinic' ? { cond: T(`병원비 ${(rules.support.clinic.value.cost / 10000).toLocaleString('ko-KR')}만 원과 3시간이 있음`) } : {}) }));
+      fx: k === 'clinic' ? ['둘이 병원에 감 · 남은 멤버끼리 연습', ...effects(op[k].success).map((x) => when('잘되면 ', 'ok', x))] : [...(k === 'rest' ? ['그 멤버 없이 연습'] : []), ...effects(op[k].effects)], ...(k === 'clinic' ? { cond: T(`병원비 ${(rules.support.clinic.value.cost / 10000).toLocaleString('ko-KR')}만 원과 3시간이 있음`) } : {}) }));
     const plain = (t) => t.split('\n').map((x) => ['', x]);
     const T3 = m === 'T03';
     put({ id, area: '업무', lane: '몸이 안 좋은 날', title: clip((T3 ? VAR.T03[0][1] : p.first).split('|')[0]), kind: 'LINK', who: [m], when: '2~8주 평일 · 연습을 시작할 때', day: [7, 55],
@@ -197,7 +198,7 @@ export default function work(c) {
     { id: 'direct', cond: pick(['host_small']), lines: [['', FANT.direct]] },
     ...['approve', 'hold', 'reject'].map((k) => ({ id: k, cond: all(pick(big), T({ approve: '대표가 결재함', hold: '대표가 보류함', reject: '대표가 반려함' }[k])), lines: [...says(k), ...(k === 'approve' ? [] : whys)] })),
     { id: 'late', kind: '알림', cond: N('아직 열 수 없음'), lines: [['', FANT.gateLocked, '인기가 모자랄 때'], ['', FANT.cooling, '연 지 얼마 안 됐을 때'], ['', FANT.held, `보류된 지 ${rules.dorm.holdDays.value}일 안`], ['', FANT.noMoney, '잔고가 모자랄 때']] },
-    ...grades.map(([k, t]) => ({ id: k, kind: '결과', cond: { t }, lines: [['', FANT.done[k]], ['', `팬덤 · 인기 · 의욕 ${M.mult[k]}배`], ...(trust[k] ? big.map((b) => ['', `대표 신뢰 ${num(trust[k][b])}`, lab(b)]) : [])] })));
+    ...grades.map(([k, t]) => ({ id: k, kind: '결과', cond: { t }, lines: [['', FANT.done[k]], ['', `팬덤 · 인기 · 의욕 ${M.mult[k]}배`], ...(trust[k] ? big.map((b) => ['', `대표 신임 ${num(trust[k][b])}`, lab(b)]) : [])] })));
   for (const o of have.get('TASK/fan_host').beats[0].ask) {
     const x = rules.fanEvent.events.value.find((y) => y.id === o.id);
     o.fx = [...effects({ 'co.balance': -x.cost, 'group.fandom': x.fandom, ...(x.popularity ? { 'group.popularity': x.popularity } : {}), 'all.motivation': x.motivation, 'all.stamina': x.stamina }), `${x.cooldown}일 뒤 다시 열 수 있음`];

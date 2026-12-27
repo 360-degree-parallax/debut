@@ -1,0 +1,255 @@
+// 이벤트 하나 고치기.
+import { h, icon, iconBtn, toast, uid } from './dom.mjs';
+import { DATA, MEMBERS, NAME, SPOTS, deep, sceneOf } from './data.mjs';
+import { DB, draft, edit, editEvent, mine, own, ui, undo } from './state.mjs';
+import { STAT, armText, atoms, isFlag, isMember, kindTag, memberOpts, nameOf, readable, rows, textOf, whoFor } from './text.mjs';
+import { EV, branchOf, branchTag, byAns, deafAns, deafEnd, editLine, editText, fed, gatePage, markKey, oddsOf, pct, picked, readRow, rowText } from './model.mjs';
+import { OLDMAPS, atOf, between, itemsOf, placed, putRow, rowOf } from './seat.mjs';
+import { condBox, fxChips, money, numIn, plus, seg, sel, setRow, statPick, textBox, typed } from './form.mjs';
+import { go, toMap } from './map.mjs';
+import { COL, oddsBar, seatForm, warnCond, why } from './panel.mjs';
+import { atForm } from './move-at.mjs';
+import { copyEvent, dropEvent, openItem } from './database.mjs';
+import { paint, repaint } from './frame.mjs';
+import { playReal } from './changes.mjs';
+import { putFx, quickFx } from './list-fx.mjs';
+import { editable } from './list-can.mjs';
+
+// ── 이벤트 하나 고치기
+const KINDSEL = ['장면', 'LINK', '단톡', 'PULSE', '메일'];
+const canAsk = (kind) => kind !== 'PULSE' && kind !== '메일';
+/** 줄의 단추: 끌기 · 위로 · 아래로 · 빼기. to(i)는 그 자리로 옮긴다 */
+const tools = (i, n, to, drop, what) => h('span.tools', {},
+  n > 1 && h('button.x.grip', { title: '끌어서 옮기기', 'aria-hidden': 'true', tabIndex: -1, onpointerdown: (ev) => dragRow(ev, to) }, icon('grip')),
+  n > 1 && [iconBtn('up', `${what} 위로`, () => to(i - 1), 'x', { disabled: !i }), iconBtn('dn', `${what} 아래로`, () => to(i + 1), 'x', { disabled: i === n - 1 })],
+  drop && iconBtn('x', `${what} 빼기`, drop, 'x.del'));
+function dragRow(ev, to) {
+  const row = ev.currentTarget.closest('[data-row]'), box = row.parentElement, all = [...box.children].filter((x) => x.dataset.row !== undefined), from = all.indexOf(row), grip = ev.currentTarget;
+  ev.preventDefault(); grip.setPointerCapture(ev.pointerId); row.classList.add('lift');
+  let at = from;
+  const move = (e) => {
+    at = all.filter((x) => { const r = x.getBoundingClientRect(); return x !== row && e.clientY > r.top + r.height / 2; }).length;
+    const rest = all.filter((x) => x !== row); all.forEach((x) => x.classList.remove('over', 'under'));
+    if (at !== from) (rest[at] ?? rest.at(-1)).classList.add(rest[at] ? 'over' : 'under');
+  };
+  const end = (e) => { grip.removeEventListener('pointermove', move); all.forEach((x) => x.classList.remove('over', 'under', 'lift')); if (e.type === 'pointerup' && at !== from) to(at); };
+  grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', end, { once: true }); grip.addEventListener('pointercancel', end, { once: true });
+}
+const mover = (list, i, change) => (to) => change(() => { const [c] = list.splice(i, 1); list.splice(to, 0, c); });
+/** 말하는 사람. 목록에 없는 사람은 이름을 바로 적는다 */
+function whoPick(who, ids, on) {
+  const other = !ids.includes(who);
+  return h('span.whos' + (other ? '.other' : ''), {}, other && typed('b', nameOf(who), '이름', on, { must: true }), sel('말하는 사람', who, [...ids.map((x) => [x, nameOf(x) || '지문']), ...(other ? [[who, who]] : []), ['+', '다른 사람']], (v) => on(v === '+' ? '새 사람' : v)));
+}
+const TALKERS = ['', 'manager', 'ceo', ...MEMBERS.map((m) => m.id)];
+/** 새 이벤트의 명령 목록 */
+function commands(e, list, path, only) {
+  const kind = ownKind(e), change = (fn, soft) => editEvent(e.id, () => fn(), soft);
+  const one = (c, i) => {
+    const at = path + i, tool = (what) => tools(i, list.length, mover(list, i, change), () => change(() => list.splice(i, 1)), what);
+    if (c.c === 'say') return sayRow(e, c, i, list, at, change, tool('글'), kind, !only && list.findIndex((x) => x.c === 'say') === i);
+    if (c.c === 'set') return h('div.cmd', { 'data-row': i }, kindTag('지표'), setRow(c, change), tool('지표 바꾸기'));
+    if (c.c === 'if') return ifBox(e, c, i, list, change, tool('조건 분기'));
+    return h('div.branch', { 'data-row': i }, h('div.cmd', {}, h('span.tag.k-답', {}, '답 고르기'), tool('답 고르기')), c.opts.map((o, n) => optBox(e, c, o, n, at, change)), c.opts.length < 4 && plus('답', () => { ui.want = `${at}.${c.opts.length}`; change(() => c.opts.push({ id: uid(), label: '' })); }));
+  };
+  return h('div.cmds', {}, list.map(one));
+}
+function sayRow(e, c, i, list, at, change, tool, kind, lead) {
+  const first = kind === 'PULSE' ? (lead ? '글' : '댓글') : kind === '메일' ? (lead ? '제목' : '본문') : '', ids = [...(e.for ? ['me'] : []), ...(kind === 'PULSE' && lead ? MEMBERS.map((m) => m.id) : TALKERS)];
+  const nextLine = () => { ui.want = at.replace(/\d+$/, i + 1); change(() => list.splice(i + 1, 0, { c: 'say', who: kind === 'PULSE' && lead ? '팬' : c.who, text: '' })); };
+  return h('div.say' + (c.who ? '' : '.note'), { 'data-row': i, 'data-at': at }, kind === '메일' ? h('b.lab', {}, first) : whoPick(c.who, ids, (v) => change(() => { c.who = v; if (!isMember(v)) delete c.mood; })),
+    h('div', {}, c.only && h('i', {}, textOf(c.only)), textBox('p', c.text, `${first || '글'}을 적어 주세요`, (v) => change(() => { c.text = v; }, true), { enter: nextLine, erase: () => { if (i) ui.want = at.replace(/\d+$/, i - 1); change(() => list.splice(i, 1)); } }), e.for && byText(e, c, at, change)),
+    h('span.side', {}, kind === '장면' && isMember(c.who) && DATA.moods?.length ? h('span.mood' + (c.mood ? '.on' : ''), {}, sel('표정', c.mood ?? '', DATA.moods, (v) => change(() => { if (v) c.mood = v; else delete c.mood; }))) : null, tool));
+}
+/** 「멤버별로 다르게」. 비워 둔 멤버는 기본 글이 나온다 */
+function byText(e, x, at, change) {
+  const key = `${e.id} ${at}`;
+  if (!x.by && !ui.by.has(key)) return h('button.byopen', { onclick: () => { ui.by.add(key); repaint(); } }, '멤버별로 다르게');
+  return h('div.byrows', {}, e.for.map((m) => h('div', {}, h('b', {}, NAME[m]), textBox('p', x.by?.[m], `${NAME[m]} 글, 비우면 기본 글`, (v) => change(() => {
+    x.by ??= {}; if (v) x.by[m] = v; else delete x.by[m]; if (!Object.keys(x.by).length) delete x.by;
+  }, true)))));
+}
+/** 답의 멤버별 글. 답 글(label)과 같은 꼴로 by에 담는다 */
+const answerBy = (e, o, at, change) => h('div.optby', {}, byText(e, o, at, change));
+/** 「이 멤버」를 쓰는 곳 */
+function meSpots(e) {
+  const out = new Set(), see = (name, ...c) => c.some((x) => atoms(x).some((a) => a.who === 'me' || a.in === 'me' || a.to?.who === 'me')) && out.add(name), name = (t) => /\{@me[}:]|:me[}:]/.test(t ?? '') && out.add('글 속 이름');
+  if (e.who?.includes('me')) out.add('나오는 멤버');
+  if (e.room === 'me') out.add('LINK 방');
+  see('나오는 조건', e.cond);
+  for (const c of deep(e.cmds)) {
+    if (c.c === 'say') { if (c.who === 'me') out.add('말하는 사람'); name(c.text); see('글의 조건', c.only); }
+    if (c.c === 'set' && (c.who === 'me' || c.a?.who === 'me')) out.add('지표 바꾸기');
+    if (c.c === 'if') { if (c.who === 'me') out.add('조건 분기'); see('조건 분기', ...c.arms.map((a) => a.if)); }
+    for (const o of c.opts ?? []) { see('답의 조건', o.if); name(o.label); if (o.fx?.some((f) => f.who === 'me' || f.a?.who === 'me')) out.add('답의 지표'); }
+  }
+  return [...out];
+}
+/** 「이 이벤트의 멤버」 */
+function forBox(e, change) {
+  const setFor = (on) => {
+    if (on) return change(() => { e.for = MEMBERS.map((m) => m.id); });
+    const spots = meSpots(e);
+    if (spots.length) { toast(`「이 멤버」를 쓰는 곳이 있어요: ${spots.join(' · ')}. 먼저 다른 멤버로 바꿔 주세요.`); return repaint(); }
+    const lost = deep(e.cmds).some((c) => c.by || c.opts?.some((o) => o.by));
+    change(() => { delete e.for; for (const c of deep(e.cmds)) { delete c.by; for (const o of c.opts ?? []) delete o.by; } });
+    if (lost) toast('멤버별로 쓴 글도 지웠어요.', '되돌리기', undo);
+  };
+  const toggle = (m) => {
+    const on = e.for.includes(m);
+    if (on && e.for.length === 1) return toast('멤버를 한 명은 남겨 주세요.');
+    const lost = on && deep(e.cmds).some((c) => c.by?.[m] || c.opts?.some((o) => o.by?.[m]));
+    change(() => {
+      e.for = MEMBERS.map((x) => x.id).filter((x) => (x === m ? !on : e.for.includes(x)));
+      if (on) for (const x of deep(e.cmds).flatMap((c) => [c, ...(c.opts ?? [])])) if (x.by) { delete x.by[m]; if (!Object.keys(x.by).length) delete x.by; }
+    });
+    if (lost) toast(`${NAME[m]} 글도 지웠어요.`, '되돌리기', undo);
+  };
+  return h('div.cols.pair', {}, h('div', {}, h('label', {}, '이 이벤트의 멤버'), seg(e.for ? 'each' : 'one', [['one', '한 번만'], ['each', '멤버마다 하나씩']], (v) => setFor(v === 'each'), { 'aria-label': '이 이벤트의 멤버' })),
+    e.for ? h('div', {}, h('label', {}, '만들 멤버'), h('div.chips.wrap', { role: 'group', 'aria-label': '만들 멤버' }, MEMBERS.map((m) => { const on = e.for.includes(m.id); return h('button' + (on ? '.on' : ''), { 'aria-pressed': String(on), onclick: () => toggle(m.id) }, m.name); })),
+      h('label', {}, '테스트 플레이로 볼 멤버', sel('테스트 플레이로 볼 멤버', playAs(e), e.for.map((m) => [m, NAME[m]]), (m) => { ui.playAs = m; }))) : h('span'));
+}
+const playAs = (v) => (v.for.includes(ui.playAs) ? ui.playAs : v.for[0]);
+const goTo = (e, o, change, name) => sel('이어지는 이벤트', o.go ?? '', [['', '그대로 이어 가기'], ...Object.keys(DB.events).filter((x) => x !== e.id && (x === o.go || !DB.events[x].for || e.for?.every((m) => DB.events[x].for.includes(m)))).map((x) => [x, EV.get(x).title]), ['+', '＋ 새 이벤트 만들기']], (v) => {
+  if (v !== '+') return change(() => { if (v) o.go = v; else delete o.go; });
+  const id = 'e.' + uid(); change(() => { mine.events[id] = { title: (name || readable(o.label) || '새 이벤트').slice(0, 40), kind: e.kind, who: [...e.who], ...(e.for ? { for: [...e.for] } : {}), ...(e.art ? { art: e.art } : {}), ...(e.room ? { room: e.room } : {}), cmds: [] }; o.go = id; });
+  toast('이어지는 이벤트를 만들었어요.', '열기', () => openItem('이벤트', id));
+});
+const CIRC = '①②③④⑤⑥⑦⑧⑨';
+function optBox(e, c, o, n, at, change) {
+  const slot = h('div.slot'), listOf = () => (o.list ??= []), key = `${at}.${n}.`;
+  const also = (byAns.get(e.id + '|' + o.id) ?? []).filter((x) => x !== o.go).map((x) => EV.get(x)?.title).filter(Boolean);
+  const extra = [plus('나오는 조건', () => slot.replaceChildren(...[condBox(o.if, (x) => change(() => { if (x) o.if = x; else delete o.if; }))].flat(9))), plus('고른 뒤 글', () => { ui.want = key + listOf().length; change(() => listOf().push({ c: 'say', who: MEMBERS.some((m) => m.id === e.who?.[0]) ? e.who[0] : '', text: '' })); })];
+  return h('div.arm', { 'data-row': n, 'data-at': `${at}.${n}` }, h('div.cmd', {}, textBox('b', o.label, '답', (v) => change(() => { o.label = v; }, true)), goTo(e, o, change), tools(n, c.opts.length, mover(c.opts, n, change), c.opts.length > 1 && (() => change(() => c.opts.splice(n, 1))), '답')),
+    e.for && answerBy(e, o, `${at}.${n}`, change),
+    o.if && h('div.fxs', {}, h('small', {}, '이럴 때만 보여요'), (o.if.all ?? o.if.any ?? [o.if]).map((x, i, l) => h('span.tag', {}, textOf(x), h('button', { title: '빼기', 'aria-label': `${textOf(x)} 빼기`, onclick: () => change(() => { const left = l.filter((_, j) => j !== i); if (!left.length) delete o.if; else o.if = left.length === 1 ? left[0] : { [o.if.any ? 'any' : 'all']: left }; }) }, '×')))),
+    fxChips([], o.fx, (fn) => change(() => { fn(o.fx ??= []); if (!o.fx.length) delete o.fx; }), e.who, [quickFx({ who: whoOf(e), add: (f) => change(() => putFx((o.fx ??= []), f)), others: c.opts.map((x, i) => ({ n: CIRC[i], label: x.label || '빈 답', add: (f) => change(() => putFx((x.fx ??= []), f)), self: x === o })).filter((x) => !x.self) }), ...extra]), slot,
+    also.length ? h('small.none', {}, '이어짐: ' + also.join(', ')) : null, o.list?.length ? commands(e, o.list, key, true) : null);
+}
+/** 켜짐 · 꺼짐 지표는 값 갈래가 하나뿐이다. 조건 갈래와 「그 밖」은 그대로 */
+const flagArms = (arms) => { const first = arms.find((a) => !a.if && a.min !== undefined); return arms.filter((a) => a.if || a.min === undefined || a === first).map((a) => (a === first ? { ...a, min: 1 } : a)); };
+/** 값 갈래는 큰 값부터. 조건 갈래와 「그 밖」의 자리는 그대로 */
+function sortArms(arms) {
+  const is = (a) => !a.if && a.min !== undefined, sorted = arms.filter(is).sort((x, y) => y.min - x.min);
+  arms.forEach((a, i) => { if (is(a)) arms[i] = sorted.shift(); });
+}
+/** 값을 보는 갈래가 없으면 지표도 지운다 */
+const shed = (c) => { if (!c.arms.some((a) => !a.if && a.min !== undefined)) { delete c.stat; delete c.who; } };
+function ifBox(e, c, i, list, change, tool) {
+  const od = oddsOf(list, c), flag = isFlag(c.stat), tops = c.arms.filter((a) => !a.if && a.min !== undefined).map((a) => a.min);
+  const swap = (stat, who) => change(() => { Object.assign(c, { stat, who }); if (isFlag(stat)) c.arms = flagArms(c.arms); });
+  const before = () => { const n = c.arms.findIndex((a) => !a.if && a.min === undefined); return n < 0 ? c.arms.length : n; }; // 「그 밖」 앞
+  const setIf = (a, x) => change(() => {
+    if (x) { a.if = x; delete a.min; } else {
+      delete a.if;
+      if (c.arms.indexOf(a) < c.arms.length - 1) c.arms.splice(c.arms.indexOf(a), 1); // 빈 갈래는 남기지 않는다
+    }
+    shed(c);
+  });
+  const arm = (a, n) => {
+    const slot = h('div.slot'), rest = !a.if && a.min === undefined, last = rest && n === c.arms.length - 1;
+    const removable = !last && c.arms.length > 1 && (a.if || rest ? c.arms.length > 2 : tops.length > 1 || c.arms.length > 2);
+    return h('div.arm', {}, h('div.cmd', {}, h('i', { style: `background:${COL[n % 4]}` }),
+      h('span.min', {}, a.if ? h('b', {}, '이 조건이면') : flag || a.min === undefined ? h('b', {}, armText(c, a)) : [numIn('이 값부터', a.min, (v) => change(() => { a.min = v; sortArms(c.arms); }), money(c.stat)), h('b', {}, '이상')]),
+      h('span.pct', {}, od ? pct(od[n]) : ''), icon('next'), goTo(e, a, change, `${e.title} · ${armText(c, a)}`),
+      !a.if && !rest && plus('조건', () => slot.replaceChildren(...[condBox(undefined, (x) => x && setIf(a, x))].flat(9).filter(Boolean)), 'plus'),
+      removable && iconBtn('x', '갈래 빼기', () => change(() => { c.arms.splice(n, 1); shed(c); }))),
+    a.if ? h('div.ifs', {}, condBox(a.if, (x) => setIf(a, x))) : slot);
+  };
+  const more = h('div.slot');
+  return h('div.branch', { 'data-row': i }, h('div.cmd', {}, h('span.tag.k-답', {}, '조건 분기'), c.stat && [statPick(c, swap), h('span', {}, '값에 따라')], tool),
+    c.arms.map(arm),
+    od && oddsBar(od),
+    c.stat && !flag && tops.length > 0 && plus('갈래', () => change(() => c.arms.splice(before(), 0, { id: uid(), min: Math.min(...tops) - 20 }))),
+    plus('조건 갈래', () => more.replaceChildren(...[condBox(undefined, (x) => x && change(() => c.arms.splice(before(), 0, { id: uid(), if: x })))].flat(9).filter(Boolean))), more);
+}
+const whoOf = (e) => (e.for ? 'me' : (e.who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id);
+const ownKind = (e) => (e.kind === 'LINK' && e.room === 'group' ? '단톡' : e.kind);
+/** inPane = 목록의 오른쪽 칸: 제목 · 때는 칸이 이미 보여 준다 */
+function eventPage(id, inPane) { const v = EV.get(id); return v.own ? ownPage(v, inPane) : oldPage(v, inPane); }
+function ownPage(v, inPane) {
+  const e = draft(v.id), kind = ownKind(e), change = (fn) => editEvent(v.id, fn), hasAsk = e.cmds.some((c) => c.c === 'ask');
+  const title = h('input', { type: 'text', value: e.title, maxLength: 40, onchange: () => change(() => { e.title = title.value.trim() || '새 이벤트'; }) });
+  const setKind = (k) => {
+    if (hasAsk && !canAsk(k)) { toast(`${k}에는 답 고르기를 넣을 수 없어요. 내용에서 답 고르기를 먼저 빼 주세요.`); return paint(); }
+    change(() => {
+      const lead = MEMBERS.find((m) => e.who?.includes(m.id)) ?? MEMBERS[0], first = e.cmds.find((c) => c.c === 'say');
+      e.kind = k === '단톡' ? 'LINK' : k; delete e.room; delete e.art;
+      if (e.kind === 'LINK') e.room = k === '단톡' ? 'group' : e.for ? 'me' : lead.id;
+      if (k === '장면') e.art = DATA.arts?.[0]?.[0];
+      if (k === 'PULSE' && first && !isMember(first.who)) first.who = e.for ? 'me' : lead.id; // 첫 글은 멤버가 쓴다
+    });
+  };
+  const add = (c) => { ui.want = String(e.cmds.length); change(() => e.cmds.push(c)); };
+  const lastStat = () => e.cmds.filter((c) => c.c === 'set').at(-1), stat = () => [...STAT.values()].findLast((s) => s.own)?.id ?? 'rapport';
+  return h('article.post.form.wide', {}, h('div.ehead', {}, !inPane && h('h2', {}, v.title),
+    h('button.btn.soft', { onclick: () => playReal(v.id), title: '조건과 앞의 답을 맞춰 주지 않고 게임에서 열어요' }, '발생 테스트'),
+    placed(v) ? h('button.btn.soft', { onclick: () => go(v.id) }, icon('맵'), '플로우에서 보기') : h('button.btn.soft', { onclick: () => { toMap(OLDMAPS[0]); toast('놓을 가지에서 「이벤트 놓기」를 눌러 주세요.'); } }, icon('맵'), '맵에 놓기'),
+    iconBtn('copy', '이벤트 복사', () => copyEvent(v.id), 'btn.soft.sq'), iconBtn('trash', '이벤트 지우기', () => dropEvent(v.id), 'btn.soft.sq')),
+    h('div.cols.pair', {}, h('label', {}, '제목', title), h('div', {}, h('label', {}, '나오는 멤버'), h('div.chips.wrap', {}, MEMBERS.map((m) => { const on = e.who?.includes(m.id); return h('button' + (on ? '.on' : ''), { 'aria-pressed': String(!!on), onclick: () => change(() => { e.who = on ? e.who.filter((x) => x !== m.id) : [...(e.who ?? []), m.id]; }) }, m.name); })))),
+    forBox(e, change),
+    h('div.cols.pair', {}, h('label', {}, '종류', h('br'), seg(kind, KINDSEL, setKind, { 'aria-label': '종류' })),
+      kind === '장면' && DATA.arts?.length ? h('label', {}, '장소', sel('장소', e.art ?? '', [...(DATA.arts.some(([k]) => k === e.art) ? [] : [[e.art ?? '', e.art ?? '고르지 않음']]), ...DATA.arts], (a) => change(() => { e.art = a; })))
+        : kind === 'LINK' ? h('label', {}, '방', sel('방', e.room, memberOpts().map(([id, name]) => [id, `${name}의 LINK`]), (r) => change(() => { e.room = r; }))) : h('span')),
+    !inPane && placed(v) && [h('h3', {}, '나오는 때'), seatForm(v)],
+    h('h3', {}, '나오는 조건'), sentence(v), condBox(e.cond, (c) => change(() => { if (c) e.cond = c; else delete e.cond; }), [], fed.has(v.id) ? '앞 이벤트에서 바로 이어서 나와요.' : !placed(v) ? '맵에 놓으면 그 자리에서 나와요.' : branchOf(v) === 'cond' ? '조건이 없으면 첫날에 바로 나와요.' : branchOf(v) === 'period' ? '조건이 없으면 기간 첫날에 나와요.' : `${v.when}에 언제나 나와요.`),
+    e.cond && branchOf(v) === 'main' && warnCond(),
+    h('h3', {}, '내용'), commands(e, e.cmds, ''),
+    h('div.adds', {}, plus('글', () => add({ c: 'say', who: kind === 'PULSE' && !e.cmds.length ? (e.for ? 'me' : e.who?.[0] ?? MEMBERS[0].id) : kind === 'PULSE' ? '팬' : '', text: '' }), 'add'),
+      canAsk(kind) && plus('답 고르기', () => add({ c: 'ask', opts: [{ id: uid(), label: '' }, { id: uid(), label: '' }] }), 'add'),
+      plus('지표 바꾸기', () => { const s = stat(); add({ c: 'set', stat: s, who: whoFor(s), ...(isFlag(s) ? { op: '=', a: 1 } : { op: '=', a: { rand: [1, 100] } }) }); }, 'add'),
+      plus('조건 분기', () => { const last = lastStat(), s = last?.stat ?? stat(); add({ c: 'if', stat: s, who: last && last.who !== 'all' ? last.who : whoFor(s), arms: [{ id: uid(), min: isFlag(s) ? 1 : 60 }, { id: uid() }] }); }, 'add')));
+}
+/** 언제 나오는지 한 줄 */
+function sentence(v) {
+  const cond = [...rows(v.cond), ...rows(v.add)];
+  return h('p.sentence', {}, h('b', {}, v.when), cond.length ? [' · ', cond.map((c, i) => [i ? ' 그리고 ' : '', h('b', {}, textOf(c))])] : ' · 따로 적힌 조건 없이 나와요');
+}
+/** 게임에 있던 이벤트: 되는 것만 단추로 */
+const gateLock = (v) => DATA.lock?.[sceneOf(v.id) || v.id];
+const canGate = (v) => !gateLock(v) && (!!sceneOf(v.id) || (DATA.gate ?? []).some((g) => v.id === g || v.id.startsWith(g + '/')));
+const editMark = (key, fn) => edit(() => fn(own('marks', key)));
+const editFx = (key, ans) => (fn) => editMark(key, (m) => { m.fx ??= {}; fn((m.fx[ans] ??= [])); });
+function oldPage(v, inPane) {
+  const gate = markKey(v.id), fixed = rows(v.cond);
+  return h('article.post.form.wide', {}, h('div.ehead', {}, !inPane && h('h2', {}, v.title), v.old ? h('span.tag', {}, '옛 저장에서만 나와요') : h('button.btn.soft', { onclick: () => go(v.id) }, icon('맵'), '플로우에서 보기')),
+    !inPane && h('p.none', {}, branchTag(v), ' ', [`${v.when} · ${v.kind}`, (v.who ?? []).map(nameOf).join(', ')].filter(Boolean).join(' · ')),
+    !inPane && !v.old && sceneOf(v.id) && DB.days[sceneOf(v.id)] && [h('h3', {}, '나오는 때'), seatForm(v)],
+    !inPane && atOf(v) !== undefined && [h('h3', {}, '나오는 때'), atForm(v)],
+    h('h3', {}, '나오는 조건'), sentence(v), !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건과 원래 수치는 보기만 할 수 있어요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]
+      : condBox(v.add, (c) => editMark(gate, (m) => { if (c) m.if = c; else delete m.if; }), fixed, `${v.when}에 언제나 나와요.`),
+    v.add && branchOf(v) === 'main' && warnCond(),
+    h('h3', {}, '내용'), h('div.cmds', {}, v.pages.map((p) => h('div.page', {}, !p.first && [h('h3', {}, [p.wait, p.kind].filter(Boolean).join(' · ')), p.cond && h('div.why', {}, rows(p.cond).map(why))],
+      p.list.map((c, i) => (c.c === 'say' ? oldSay(v, c, `${p.id}:${i}`, i) : h('div.branch', {}, h('div.cmd', {}, h('span.tag.k-답', {}, '답 고르기')), c.opts.map((o, n) => oldOpt(v, p, o, c.opts, n)))))))),
+    !v.old && [h('h3', {}, '다 보면'), deafEnd(v.id) && !gatePage(v).end?.length ? h('p.none', {}, '게임이 이 이벤트를 다 본 것을 따로 적지 않아서 지표를 더할 수 없어요.') : fxChips([], gatePage(v).end, editFx(gate, ''), v.who)]);
+}
+function oldSay(v, c, at, i) {
+  const only = c.only && h('i', {}, c.only);
+  if (typeof c.at === 'number') return h('div.say', { 'data-at': at }, h('b.lab', {}, c.who), h('div', {}, only, typed('p', c.text, '글', (t) => editText(c, t), { must: true })), h('span.side', {}, h('span.tools', {}, c.was !== undefined && iconBtn('undo', '처음 글로', () => { editText(c, c.was); repaint(); }, 'x.del'))));
+  if (typeof c.at !== 'string') return h('div.say.fix', {}, h('b.lab', {}, c.who), h('div', {}, only, h('p', {}, c.text)));
+  if (c.gone) return h('div.say.gone', {}, h('b.lab', {}, c.who), h('div', {}, h('p', {}, c.text)), h('span.side', {}, h('span.tools', {}, iconBtn('undo', '뺀 줄 되살리기', () => editLine(v.id, c, (s) => { s.first = undefined; }), 'x.del'))));
+  const added = c.i !== undefined, fix = (who, text, soft) => editLine(v.id, c, (s) => { const t = rowText(added ? '' : c.at, who, text); if (added) s.more[c.i] = t; else s.first = t; }, soft);
+  const NAMES = ['', '나', '대표', ...Object.values(NAME)], nameIn = added ? c.who : readRow(c.at).who, back = (w) => (!added && w === c.who ? nameIn : w);
+  const insert = () => { const to = at.split(':'); ui.want = `${to[0]}:${to.slice(1, -1).map((x) => x + ':').join('')}${i + 1}`; editLine(v.id, c, (s) => s.more.splice(added ? c.i + 1 : 0, 0, (c.who ? c.who + '　' : '') + '')); };
+  return h('div.say' + (c.who ? '' : '.note') + (added ? '.new' : ''), { 'data-at': at }, whoPick(c.who, NAMES, (w) => { fix(w, c.text); }), h('div', {}, only, typed('p', c.text, '글을 적어 주세요', (t) => { c.text = t; fix(back(c.who), t, true); }, { must: !added, enter: insert })),
+    h('span.side', {}, h('span.tools', {}, c.was !== undefined && iconBtn('undo', '처음 글로', () => editLine(v.id, c, (s) => { s.first = undefined; })), iconBtn('plus', '아래에 줄 넣기', insert), iconBtn('x', '줄 빼기', () => editLine(v.id, c, (s) => { if (added) s.more.splice(c.i, 1); else s.first = null; }), 'x.del'))));
+}
+function oldOpt(v, p, o, all, n) {
+  const key = markKey(v.id, p.id), to = (byAns.get(v.id + '|' + o.id) ?? []).filter((x) => EV.has(x) && !EV.get(x).old), fold = `${key}=${o.id}`;
+  const rename = (t) => (typeof o.at === 'number' ? editText({ ...o, text: undefined }, t) : editLine(v.id, o, (s) => { s.first = '▸ ' + t; }, true));
+  return h('div.arm', {}, h('div.cmd', {}, o.at === undefined ? h('b', {}, o.label) : typed('b', o.label, '답', rename, { must: true })), rows(o.cond).map((c) => h('i.when', {}, textOf(c))),
+    v.old || o.id === 'line' || (deafAns(v.id, p.id, o.id) && !o.more?.length) ? [h('div.fxs', {}, (o.fx ?? []).map((f) => h('span.tag.k-지표.set', {}, f))), !v.old && o.id !== 'line' && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.')] : fxChips(o.fx, o.more, editFx(key, o.id), v.who, [quickFx({ who: (v.who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id, add: (f) => editFx(key, o.id)((l) => putFx(l, f)), others: all.map((x, i) => ({ n: CIRC[i], label: x.label, add: (f) => editFx(key, x.id)((l) => putFx(l, f)), skip: x === o || x.id === 'line' || deafAns(v.id, p.id, x.id) })).filter((x) => !x.skip) }), plus('이어지는 이벤트', () => follow(v, p, o))]),
+    to.length ? h('small.none', {}, '이어짐: ' + to.map((x) => EV.get(x).title).join(', ')) : null,
+    o.list.length ? h('details', { open: ui.open.has(fold), ontoggle: (ev) => (ev.target.open ? ui.open.add(fold) : ui.open.delete(fold)) }, h('summary', {}, `고른 뒤 ${o.list.length}줄`), o.list.map((c, i) => oldSay(v, c, `${p.id}:${o.id}:${i}`, i))) : null);
+}
+/** 답 뒤에 나오는 새 이벤트. 그 답을 조건으로 갖고 같은 가지에 놓인다 */
+function follow(v, p, o) {
+  const id = 'e.' + uid(), list = placed(v) ? itemsOf(v.area, v.lane, v.sub ?? '') : [], i = list.findIndex((x) => x.id === v.id);
+  edit(() => {
+    mine.events[id] = { title: `${o.label} 그 뒤`.slice(0, 40), kind: '장면', who: (v.who ?? []).filter((x) => NAME[x]), ...(DATA.arts?.[0] ? { art: DATA.arts[0][0] } : {}), cond: picked(v, { ...o, beat: p.id }), cmds: [] };
+    if (placed(v) && !v.old) putRow(id, { map: v.area, lane: v.lane, sub: v.sub, spot: SPOTS[rowOf(v)?.spot] ? rowOf(v).spot : 'night', order: between(list[i]?.order, list[i + 1]?.order) });
+  });
+  openItem('이벤트', id); toast('새 이벤트를 만들었어요. 이 답을 고르면 나와요.');
+}
+
+export { eventPage, flagArms, follow, goTo, playAs };

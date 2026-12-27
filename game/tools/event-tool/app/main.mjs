@@ -1,0 +1,42 @@
+// DEBUT 이벤트 툴의 시작. build.mjs가 여기서부터 묶어 game 자료와 함께 play/events.html 한 파일로 만든다.
+// 내가 바꾼 것은 mine 하나에만 담기고, 그 꼴이 그대로 브라우저 저장 · 테스트 플레이 · GitHub 저장에 쓰인다(칸마다 { id: 값 }, null = 지움).
+import { $ } from './dom.mjs';
+import { DB, loadUi, mine, redo, saveUi, tidy, ui, undo } from './state.mjs';
+import { EV, index, scanOld } from './model.mjs';
+import { lockText, moveEvents } from './seat.mjs';
+import { entries } from './entries.mjs';
+import { fit, go, home, nodes, render, toMap } from './map.mjs';
+import { openItem } from './database.mjs';
+import { problems, sendLink } from './changes.mjs';
+import { frame, paint, show } from './frame.mjs';
+import { hooks, openPane, post } from './panel.mjs';
+import { openEvent } from './select.mjs';
+import { addView, setView, views } from './views.mjs';
+import { dayView } from './day.mjs';
+import { listView } from './list.mjs';
+import { flowView } from './flow.mjs';
+import { weekDetail, weekView } from './week.mjs';
+import { roadView } from './roadmap.mjs';
+import { pickDay } from './move.mjs';
+import { findings } from './check-page.mjs';
+import { apply, fromHash } from './nav.mjs';
+
+addView(dayView);
+addView(weekView); hooks.pickDay = pickDay; hooks.weekDetail = weekDetail;
+addView(roadView);
+addView(listView); addView(flowView); // 주간표 · 하루는 여기에 더한다
+scanOld(); tidy(); index();
+const kept = loadUi();
+frame();
+if (kept) {
+  if (!views.some((v) => v.id === ui.view)) ui.view = 'map';
+  const id = ui.paneId; // 보던 속성 칸
+  paint();
+  if (EV.has(id)) { openPane(() => (EV.has(id) ? post(EV.get(id)) : null), id); if ($('.pane')) $('.pane').scrollTop = ui.scroll.pane ?? 0; paint(); }
+} else if (views.some((v) => v.id === 'week')) { toMap('전체'); setView('week'); } // 첫 화면은 주간표
+else toMap('전체');
+apply(fromHash()); // 주소에 적힌 화면과 이벤트
+addEventListener('pagehide', saveUi);
+addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
+document.fonts?.ready.then(() => { if (ui.page === '이벤트' && ui.view === 'map' && !ui.sel) { render(); if (ui.map === '전체' && !kept) home(); } });
+window.TOOL = { ui, entries, moveEvents, go, toMap, show, setView, openEvent, openItem, fit, EV, lockText, sendLink, problems, findings, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
