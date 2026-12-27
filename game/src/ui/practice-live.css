@@ -81,3 +81,17 @@
 .plive.at-noon .plive-feed{bottom:max(136px,calc(159 * var(--u)))}
 @keyframes plive-noon{from{opacity:0;transform:translateY(30px)}}
 @media (prefers-reduced-motion:reduce){.plive-noon{animation:none}}
+
+/* 연습 중 LINK: 하루 화면의 알림 · 대화창(.df)을 그대로 얹음. 알림은 그림 아래쪽, 조작 줄 바로 위(제목 · 얼굴 · 기록 · 단추를 안 가림) */
+.wrap.app .plive .df.plive-link{position:absolute;inset:0;display:block;padding:0;background:none;overflow:hidden;pointer-events:none;z-index:6}
+.wrap.app .plive .df.plive-link :is(.df-toast,.df-talk,.plive-shade){pointer-events:auto}
+.wrap.app .plive .df.plive-link .df-toast{top:auto;left:var(--l);right:auto;bottom:calc(max(2.4%,var(--game-bottom,0px)) + 48px);transform:none;width:min(52cqw,440px);min-height:48px;animation:plive-in .3s ease both}
+/* 라이브 화면의 글자는 13px 이상(practice-live-ui) */
+.wrap.app .plive .df.plive-link .df-toast>span:not(.fcrop,.pfp){font-size:clamp(13px,1.6cqw,15px)}
+.wrap.app .plive .df.plive-link .df-toast :is(span b,time){font-size:13px}
+.wrap.app .plive .df.plive-link .df-toast.plive-unread{width:auto;gap:8px;padding-inline:8px 12px}
+.plive-unread .bn{min-width:22px;border-radius:11px;background:#cc215c;color:#fff;font-style:normal;font-size:14px;line-height:22px;text-align:center;margin:0}
+.plive-unread .pfp{flex:none;width:36px;height:36px}
+.plive-shade{position:absolute;inset:0;background:#0007}
+.wrap.app .plive .df.plive-link>.df-talk{right:0;padding-bottom:var(--game-bottom,0px)}
+@media (prefers-reduced-motion:reduce){.wrap.app .plive .df.plive-link .df-toast{animation:none}}

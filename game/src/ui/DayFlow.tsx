@@ -28,12 +28,12 @@ import {linkPrompt} from '../core/fixed4';
 import {needsChoice} from '../core/week-auto';
 import {rememberShoot} from '../core/week-choice';
 import {linkOpen,roomName} from '../core/chat';
-import {Pfp} from './Pfp';
+import {clock,LinkToast} from './LinkToast';
 import {Room} from './Chat';
 import {useHomeChips,urgentLine} from './home-chips';
 import {urgentSay} from './urgent-say';
 import {Studio} from './Studio';
-import {PickHead,FaceCrop} from './DayParts';
+import {PickHead} from './DayParts';
 import {WordReview} from './pulse/WordReview';
 import {WeekReaction,weekReactionReady} from './pulse/WeekReaction';
 import {StudioEvent,AfterMoment} from './WorkSummary';
@@ -50,14 +50,12 @@ import {requestShell,useShellRequest} from './shell-nav';
 import {gateDay} from './PurchaseGate';
 import {tryStartDay} from './edition-store';
 import {DuoFull,duoFullMark,duoFullToday} from './DuoFull';
-import {colorOf} from './WeekBlocks';
 import './day-flow.css';
 import {TeaserSheet} from './AlbumScene';
 import {companyDay,rankToday,topLine,ARC_TEXT} from './day-arc-view';
 
 type Run=(f:(x:GameState)=>unknown)=>void;
 const EN=['MON','TUE','WED','THU','FRI','SAT','SUN'],KO='월화수목금토일';
-const clock=(at:number)=>[Math.floor(at%1440/60),at%60].map(n=>String(n).padStart(2,'0')).join(':');
 
 /** 확정표(읽기 전용) · 직접 바꾸기: DEC-196 활동 화면을 그대로 연다. 잠긴 주는 그 화면이 읽기 전용이 된다. */
 function WeekView({s,run,back}:{s:GameState;run:Run;back:()=>void}){
@@ -205,8 +203,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
       <div class="df-side">
         <button class="arc-go df-go" data-next={due?'review':undefined} data-stuck={stuck?.key} onClick={()=>stuck?stuck.go():next()}>{stuck?NIGHT.stop[stuck.key]:due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
-    <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>openRoom(toast.room)}>
-      {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
+    <div role="status">{toast&&!talk&&!answer&&<LinkToast s={s} room={toast.room} text={toast.text} at={toast.at} style={{'--stay':R.weekDaily.toastMs+'ms'}} open={()=>openRoom(toast.room)}/>}</div>
     {talk&&<aside class="df-talk" aria-label={roomName(s,talk)+' 대화'}>
       <Room key={talk} s={s} run={run} choose={(inc,opt)=>{justAnswered(inc.uid);run(x=>act.choose(x,inc.uid,opt))}} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>
       <button class="df-later" onClick={()=>setTalk('')}>{eveAnswered(talk)?'닫기':'닫고 나중에 답하기'}</button>
