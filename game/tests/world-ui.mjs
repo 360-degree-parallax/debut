@@ -20,7 +20,7 @@ try {
   const make = await browser.newPage();
   await make.goto(base + '?dev&layoutProbe&freeze&seed=3', { timeout: 90000 });
   await make.locator('.start-photo').waitFor({ timeout: 90000 });
-  const [save, tale, spot] = await make.evaluate(async () => {
+  const [save, tale, spot, past] = await make.evaluate(async () => {
     const { act, newStoryGame, R } = await import('/src/game.ts');
     const { serialize } = await import('/src/core/save.ts');
     const { ensureChat } = await import('/src/core/chat.ts');
@@ -40,10 +40,14 @@ try {
     const t = structuredClone(s);
     if (!sendInvite(s, R)) throw new Error('만남 제안이 안 열림');
     const plain = serialize(t);
+    const { sendMemo } = await import('/src/core/life/memo.ts');
+    const m = structuredClone(t);
+    m.day = 44; m.checkpoint.day = 45; m.teamOps = { numbers: { memoSeq: 1 }, text: {}, journal: [], memos: [{ id: 1, member: 'T20', kind: 'leak', day: 40 }] };
+    if (!sendMemo(m, R)) throw new Error('지난 일이 안 열림');
     // 진태건의 네 번째 장(갈등)이 LINK로 와 있는 밤
     t.day = 44; t.teamOps = { numbers: { storyT02: 3, nextstoryT02: 44, storyAskT01: 44, storyAskT03: 44, storyAskT20: 44 }, text: { storyT02: '메인 안무 제안', outcomeT02: '메인 안무 제안 개인 무대 공개' }, journal: [] };
     if (!sendStory(t, R)) throw new Error('개인 이야기가 안 열림');
-    return [serialize(s), serialize(t), plain];
+    return [serialize(s), serialize(t), plain, serialize(m)];
   });
   await make.close();
   const SIZES = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800]];
@@ -135,6 +139,22 @@ try {
     await ctx.close();
     console.log(at, '장소 이야기 통과');
   };
+  // 지난 일: 평가 전날 멤버가 실제로 있었던 일을 꺼내고, 긴 사과 답도 잘리지 않는다
+  const recall = async ([width, height]) => {
+    const at = `${width}x${height}`;
+    const { ctx, p, g, errors } = await open(width, height, past);
+    await g.locator('.mtabs button', { hasText: 'LINK' }).click();
+    await g.locator('.chat [data-room=T20]:visible').first().click();
+    const sorry = g.getByRole('button', { name: /믿고 한 얘기였는데/ });
+    await sorry.waitFor();
+    if (dir) await p.screenshot({ path: join(dir, `${at}-7-기억.png`), animations: 'disabled' });
+    assert.deepEqual(await fits(g, '.chat'), [], at + ' 기억');
+    await sorry.click();
+    await g.waitForFunction(() => { const x = JSON.parse(localStorage.getItem('debut-save')), s = x.state ?? x; return !!s.teamOps.memos[0].used && s.teamOps.numbers.mendT20 === 58; });
+    assert.deepEqual(errors, [], at);
+    await ctx.close();
+    console.log(at, '지난 일 통과');
+  };
   // 답하지 않아도 다음 날로 넘어가고, 제안은 조용히 끝난다
   const skip = async () => {
     const { ctx, g, errors } = await open(844, 390);
@@ -145,7 +165,7 @@ try {
     console.log('답하지 않고 다음 날 통과');
   };
   await skip();
-  for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); }));
+  for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); await recall(x); }));
 } finally {
   await browser?.close();
   await server.close();

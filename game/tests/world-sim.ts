@@ -32,7 +32,7 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
  const s=newOpeningGame(seed,R,F,'fixed4'),policy=new Rng((seed*2654435761)^0x3c3c),errors:string[]=[],rows:Row[]=[]
  finishPrologue(s,'시험','f','nerve',R,F);introNext(s);introDone(s,false)
  const stub={money:{loans:0,invest:0,cuts:0,tierUps:[],firstBlackDay:null,atDebut:null}} as unknown as YearRun
- let visits=0,yes=0,no=0,stuck=0,seen=0,talks=0,places=0
+ let visits=0,yes=0,no=0,stuck=0,seen=0,talks=0,places=0,kept=0,recalled=0
  const kinds:Record<string,number>={},started=new Set<string>()
  let weekInc=0,weekDup=0,absent=0,drafts=0,letters=0
  const ids=new Set<string>(),recent:{id:string;day:number}[]=[]
@@ -63,9 +63,12 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
    const o=threadOptions(s,tale).filter(x=>!x.line)
    if(o.length&&act.chat.reply(s,tale.id,o[seed%o.length]!.id))talks++
   }
+  // 지난 약속과 비밀(P1-04). 남의 일을 말하지 않는지 함께 본다.
+  const memo=s.chat?.threads.find(t=>t.status==='wait'&&t.life?.startsWith('memo:'))
+  if(memo&&mode!=='운영미사용'&&threadOptions(s,memo).length&&act.chat.reply(s,memo.id,threadOptions(s,memo)[0]!.id))recalled++
   // 나머지 LINK는 모든 조건에서 똑같이, 도착한 것마다 첫 번째 답을 고른다.
   for(let g=0;g<12;g++){
-   const t=s.chat?.threads.find(t=>t.status==='wait'&&!/^(meet|story):/.test(t.life??'')&&t.kind!=='call'&&threadOptions(s,t).length&&!skip.has(t.id+t.turn))
+   const t=s.chat?.threads.find(t=>t.status==='wait'&&!/^(meet|story|memo):/.test(t.life??'')&&t.kind!=='call'&&threadOptions(s,t).length&&!skip.has(t.id+t.turn))
    if(!t)break
    skip.add(t.id+t.turn)
    act.chat.reply(s,t.id,threadOptions(s,t)[0]!.id)
@@ -79,6 +82,13 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
    if(chooseLife(s,TARGET,s.day%2?'placeTalk':'placeAsk',R))places++
   }
   // 만나러 다니는 조건은 비는 밤에 운영 창에서도 열린 이야기를 본다(P1-02). 위임 조건은 LINK로만 만난다.
+  if(mode!=='위임'){
+   // 약속(기존 기능)은 두 주에 한 번 잡고 넷 중 셋은 지킨다. 시드 다섯 중 하나는 9주차에 비밀을 흘린다.
+   const n=Math.floor(s.day/14),who=s.members[n%s.members.length]
+   if(who&&s.day%14===8)chooseLife(s,who.id,'promise',R)
+   if(who&&s.day%14>8&&s.teamOps?.personal!==s.day&&(seed+n)%4&&chooseLife(s,who.id,'keep',R))kept++
+   if(seed%5===0&&s.day===60)for(const m of s.members)if(chooseLife(s,m.id,'disclose',R))break
+  }
   if(mode!=='위임'&&!visitDays[mode].includes(s.day%7)&&s.teamOps?.personal!==s.day)for(const m of s.members){
    const acts=storyActs(s,m.id)
    if(acts.length&&chooseLife(s,m.id,acts[seed%acts.length]!,R)){talks++;break}
@@ -124,7 +134,7 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
    승재호감:rel?+rel.chemi.toFixed(1):'',승재신뢰:rel?+rel.rapport.toFixed(1):'',승재경계:rel?+rel.guard.toFixed(1):'',관계단계:s.members.some(m=>m.id===TARGET)?stageOfMember(s,TARGET,R):'',
    잔액:s.company.balance,직접처리사건:weekInc,유형중복_4주내:weekDup,연습불참:absent,팬레터:letters,게시물검수요청:drafts,누적위임편지:n.letters??0,누적승인글:n.drafts??0,
    누적방문:visits,초대도착:n.inviteSent??0,초대수락:yes,초대미룸거절:no,초대지나감:n.inviteMissed??0,밤에못본초대:seen,
-   개인이야기:talks,장소장면:places,장소연락:n.placeSent??0,서사도달:Object.entries(story).map(([k,w])=>k+':'+w).join(' '),라이벌순위:rank?rank.rank:'',데뷔:s.company.debutDay??'',진행실패:stuck,답실패:errors.length})
+   개인이야기:talks,지킨약속:kept,돌아온기억:recalled,장소장면:places,장소연락:n.placeSent??0,서사도달:Object.entries(story).map(([k,w])=>k+':'+w).join(' '),라이벌순위:rank?rank.rank:'',데뷔:s.company.debutDay??'',진행실패:stuck,답실패:errors.length})
   weekInc=weekDup=absent=drafts=letters=0
  }
  return {rows,errors,state:s}

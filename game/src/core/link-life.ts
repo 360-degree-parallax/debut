@@ -1,5 +1,6 @@
 import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
 import {invitesSent,inviteOptions,isInviteThread,replyInvite,resumeInvite,sendInvite,sweepInvite} from './life/invite';
+import {isMemoThread,memoOptions,replyMemo,sendMemo,sweepMemo} from './life/memo';
 import {sendPlaceNext} from './life/place';
 import {isStoryThread,replyStory,sendStory,storiesSent,storyOptions,sweepStory} from './life/story-link';
 import {doorShare} from './door-story';
@@ -188,6 +189,7 @@ function selected(t: ChatThread, scene?: Scene) {
 export function lifeOptions(s: GameState, t: ChatThread): Choice[] {
   if (isCare(t)) return careOptions(s,t);
   if (isInviteThread(t)) return inviteOptions(s,t);
+  if (isMemoThread(t)) return memoOptions(s,t,RULES);
   if (isStoryThread(t)) return storyOptions(s,t,RULES);
   if (isContact(t)) return contactOptions(t);
   if (isSeenThread(t)) return seenOptions(s,t);
@@ -205,6 +207,7 @@ export function replyLife(s: GameState, t: ChatThread, choice: Choice): boolean 
   const at = Math.max(absNow(s),roomTail(s,t.room));
   if(isCare(t))return replyCare(s,t,choice.id,at);
   if(isInviteThread(t))return replyInvite(s,t,choice.id,at,RULES);
+  if(isMemoThread(t))return replyMemo(s,t,choice.id,at,RULES);
   if(isStoryThread(t))return replyStory(s,t,choice.id,at,RULES);
   if(isContact(t))return answerContact(s,t,choice.id,at);
   if (isSeenThread(t)) return replySeen(s,t,choice.id,at);
@@ -276,6 +279,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   sweepCare(s,R);
   sweepInvite(s);
   sweepStory(s);
+  sweepMemo(s,R);
   const week = Math.floor(s.day / 7);
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
   if (trigger==='night' && resumeInvite(s)) return; // P1-01: 하루 미룬 만남
@@ -296,6 +300,9 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if (p.pushDay===s.day) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-415: 이어지는 고민 · 불참 연락
+  if (trigger==='night' && sendMemo(s,R)) { p.pushDay=s.day; return; } // P1-04: 평가 전 · 면담 전 · 갈등에서 돌아오는 기억
+  // 이번 주에 만남 제안이 아직 없으면 목요일부터는 제안이 먼저다. 다른 연락에 밀려 멤버가 한 주 내내 조용해지지 않게 한다.
+  if (trigger==='night' && s.day%7>=3 && !invitesSent(s) && sendInvite(s,R)) { p.pushDay=s.day; return; }
   if (sendPlaceNext(s,R)) { p.pushDay=s.day; return; } // P1-03: 전날 장소에서 나눈 말의 뒷이야기
   // P1-01: 만남 제안은 하루 한 통은 지키고, 원고 연락의 주 2통 몫은 쓰지 않는다(자체 상한 주 2회).
   if (trigger==='night' && nightLetter(s,R)) { p.pushDay=s.day; return; }

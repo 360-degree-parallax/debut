@@ -81,7 +81,24 @@ def place():
     return '\n'.join(out)
 
 
-pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place}
+def memo():
+    d = read('world-memo')
+    kind = {'kept': '약속을 지켰을 때', 'secret': '비밀을 지켜 줬을 때', 'broken': '약속을 어겼을 때', 'leak': '비밀을 흘렸을 때'}
+    out = ['# P1-04 초안 · 약속과 비밀의 결과\n', HEAD.format('world-memo'),
+           '세 자리 × 네 가지 지난 일 × 네 명 = 48편과 매니저의 답 16편, 사과한 뒤 두 주가 지나 오는 연락 4편. 모두 LINK다. 실제로 그 일을 겪은 멤버만 보낸다.\n']
+    for id, me in NAME.items():
+        out.append(f'## {me}\n')
+        for k, label in kind.items():
+            a = d['answer'][k][id]
+            out.append(f'### {label}\n')
+            for site in d['open'].values():
+                out.append(f'{site["desc"]}\n\n' + says(me, site[k][id]))
+            out.append('답과 이어지는 말\n\n' + says('나', [a['label']]) + says(me, a['reply']))
+        out.append('### 사과하고 두 주 뒤\n\n' + says(me, d['mend'][id]))
+    return '\n'.join(out)
+
+
+pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo}
 for name, make in pages.items():
     path, text = here / name, make().rstrip() + '\n'
     if '--check' in sys.argv:

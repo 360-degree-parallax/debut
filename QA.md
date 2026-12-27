@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · codex/world-04 · tests/world-memo.test.ts 9건(겪지 않은 일 노출 · 중복 보상 · 누설 뒤 보상 차단 · 화해 취소 · 늦은 답 · 떠난 멤버 · 이전 저장), tests/world-ui.mjs 가로 6크기에 사과 답 추가. 실기기 미확인.
+
 2026-12-27 · Claude · codex/world-03 · tests/world-place.test.ts 8건(14일 간격 · 장면 소진 · 같은 날 다시 불러오기 · 효과 0% 방문 · 늦은 연락 · 떠난 멤버), tests/world-ui.mjs 가로 6크기에 장소 장면 추가. 운영 창 글자에 번지던 그림자를 없앰. 실기기 미확인.
 
 2026-12-27 · Claude · codex/world-02 · tests/world-story.test.ts 23건(4명 × 2갈래 × 개입 2 완주 · 늦은 시작 · 이전 완료 저장 · 평가 연장 · 회상 한 번 · 무응답 재연락 · 떠난 멤버), tests/world-ui.mjs 가로 6크기에 갈등 장 추가. 만난 장면의 글자를 14px로 키움. 실기기 미확인.

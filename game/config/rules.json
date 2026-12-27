@@ -606,6 +606,16 @@
       "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
     }
   },
+  "worldMemo": {
+    "when": {"value": {"eve": 2, "keep": 56, "expire": 2, "gap": 3, "mend": 14}, "status": "가안", "source": "P1-04 인계안. 평가 이틀 전부터 · 좋은 기억 56일 · 답 기다림 2일 · 팀 3일 간격(평가 전은 예외) · 사과 뒤 14일 동안 약속을 지키면 신뢰 회복"},
+    "gains": {"value": {
+      "kept": {"mental": 6, "motivation": 4},
+      "secret": {"mental": 4, "guard": -3},
+      "broken": {"rapport": 2, "guard": -2},
+      "leak": {"guard": -4},
+      "mend": {"rapport": 5, "guard": -4}
+    }, "status": "가안", "source": "P1-04 기억 하나에 한 번. 누설로 잃은 신뢰(-10)보다 회복이 작다"}
+  },
   "worldPlace": {
     "again": {"value": 14, "status": "가안", "source": "P1-03 인계안. 같은 멤버에게 같은 장면을 다시 보이지 않는 날 수"},
     "wait": {"value": 7, "status": "가안", "source": "P1-03 다음 날 연락이 밀려도 되는 날 수. 지나면 보내지 않음"},

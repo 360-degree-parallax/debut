@@ -2,7 +2,7 @@ import type {GameState,Member} from '../model'
 import type {Rules} from '../config'
 import {applyEvent,type Delta} from '../events'
 export type State=GameState
-export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number;/** 답을 기다리는 만남 제안(P1-01). 옛 저장에는 없음 */invite?:import('./invite').Invite}
+export type Book={numbers:Record<string,number>;text:Record<string,string>;journal:string[];personal?:number;/** 답을 기다리는 만남 제안(P1-01). 옛 저장에는 없음 */invite?:import('./invite').Invite;/** 지키거나 어긴 일의 기억(P1-04). 옛 저장에는 없음 */memos?:import('./memo').Memo[]}
 export type Action={id:string;label:string;personal?:boolean;run:()=>void}
 export type Feature={title:string;night?:(s:State,b:Book,R:Rules)=>void;view:(s:State,b:Book,m:Member,R:Rules)=>{detail:string;actions:Action[]}}
 export const book=(s:State):Book=>s.teamOps??={numbers:{},text:{},journal:[]}

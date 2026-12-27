@@ -1,5 +1,7 @@
 # DEBUT 콘텐츠 실측
 
+2026-12-27 · Claude · codex/world-04 · game/data/world-memo.json 신설. LINK 첫마디 48편, 답 16편, 화해 연락 4편. 상태는 초안이라 확정 원고 수와 편성 수에 합산하지 않음. 새 그림 없음.
+
 2026-12-27 · Claude · codex/world-03 · game/data/world-place.json 신설. 5장소 × 3장면 × 4명 = 60편, 요즘 일 대화와 다음 연락 16편. 상태는 초안이라 확정 원고 수와 편성 수에 합산하지 않음. 새 그림 없음.
 
 2026-12-27 · Claude · codex/world-02 · game/data/world-story.json 신설. 4명 × 2갈래 × 7장. 상태는 초안이라 확정 원고 수와 편성 수에 합산하지 않음. 새 그림 없음.
