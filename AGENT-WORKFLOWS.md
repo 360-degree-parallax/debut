@@ -47,14 +47,32 @@
 
 [5개 기준의 담당 범위](00-bible/README.md) · [실제 데이터](01-database/README.md) · [승인 원문과 사례](02-reference/README.md). 원문 보관용 문서에 남은 과거 지시보다 현행 기준을 우선한다.
 
-### 이벤트맵 사용과 갱신
+<a id="이벤트맵-사용과-갱신"></a>
+
+### 이벤트 툴 사용과 갱신
 
 - 플레이어가 이 사건에서 경험하는 핵심 변화로 대표 유형 하나와 세부 유형을 정한다. [분류표](04-scenario/event-types.json)에서 ID별로 관리한다. 발생 조건·시기·매체·보상은 별도 속성이다. [멤버 바이블](00-bible/02-character.md)의 이력과 관계를 대조한다.
 
-- [편성 DB](04-scenario/event-map.json)는 기존 게임의 사건·원고·업무 정의를 출처별로 모은 색인이다. 정의 수는 플레이 중 실제로 본 편수와 다르다. 미등재 사건도 원고와 엔진에서 찾는다. 미확정 24개월 개인 서사와 CG 후보는 편성·선행 조건·회수·집계에 넣지 않는다.
+- 툴에 보이는 이벤트 정의 수는 플레이 중 실제로 본 편수와 다르다. 툴에 없는 사건은 원고와 엔진에서 찾는다. 미확정 24개월 개인 서사와 CG 후보는 편성·선행 조건·회수·집계에 넣지 않는다.
 - 입사 기준 날짜와 [실제 데뷔일 기준 첫 후보일](game/src/core/career-scenes.ts)을 구분한다. 첫 후보일에는 참여자·선택·완료·취소·기한을 다시 확인한다. 기간이 없는 사건을 상시 발생으로 간주하지 않는다.
-- 원본 편성이나 연결을 바꿀 때 같은 변경에서 저장소 루트 기준 `python3 04-scenario/event-map.py`로 JSON과 HTML을 함께 갱신한다. `python3 04-scenario/event-map.py --check`로 참조와 최신 여부를 확인한다. 새 원본이나 엔진 분기는 추출 규칙에도 반영한다.
-- 1~8주 첫 팀 배치는 [이벤트 관리자](04-scenario/event-admin.html)에서 보고 고친다. 적는 법은 [event-inbox](04-scenario/event-inbox/README.md)에 있다. 명령은 저장소 루트에서 `node 04-scenario/event-layout.mjs`(문서와 게임 대조), `--apply "변경 제목" --file 글.txt`(적용), `--pull`(게임의 배치를 문서로)이다. 장면 데이터나 원고를 직접 고쳤으면 `--pull`과 `event-map.py`를 돌린다. 무엇이 바뀌었는지 [변경 기록](04-scenario/event-changes.json)에 제목과 함께 남긴다.
+
+이벤트의 글 · 조건 · 지표 · 배치는 [이벤트 툴로만 고친다](AGENTS.md).
+
+**보고 고치는 곳** — 배포된 [play/events.html](https://360-degree-parallax.github.io/debut/play/events.html). 작업본에서 만들 때는 `game/`에서 `npm run build-play` 다음에 `node tools/event-tool/build.mjs`를 돌린다(`build-play`가 `play/`를 비우므로 이 순서다. `npm run tool`은 만들고 바로 연다). 검사는 `node tools/event-tool/build.mjs --check`다. CG 원본 규격은 [play/cg.html](https://360-degree-parallax.github.io/debut/play/cg.html)에서 본다(`04-scenario/cg-page.py`가 만든다).
+
+**자료 세 개** (`game/data/`)
+
+- [event-days.json](game/data/event-days.json): 이야기 장면과 새 이벤트가 언제, 어느 맵에 나오는지 모은 한 표.
+- [event-copy.json](game/data/event-copy.json): 놓인 날에 맞춰 본편 장면의 글을 잇고, 나누고, 바꾸는 말.
+- [event-db.json](game/data/event-db.json): 툴에서 만든 지표 · 맵 · 이벤트, 멤버 시작값, 있던 이벤트에 더한 조건 · 지표, 고친 본편 줄.
+
+**저장이 게임에 들어가는 길** — 툴의 「GitHub에 저장」 → 새 가지와 PR로 [event-inbox](04-scenario/event-inbox/README.md)에 파일 올리기 → 「이벤트 반영」 작업이 `game/tools/event-apply.mjs`로 검사해 자료에 넣고 같은 가지에 커밋 → game check 통과 → 사용자가 병합. 병합하면 배포까지 이어진다.
+
+**새 종류의 이벤트를 코드로 넣을 때** — 툴로 안 되는 작업이므로 사용자에게 먼저 묻는다.
+
+1. `game/tools/event-tool/`의 갈래별 추출기(`main*` · `talk*` · `post*` · `after`)에 더해 툴에 보이게 한다.
+2. 게임에서 보여 주거나 고르는 자리에 [story-mark.ts](game/src/core/story-mark.ts)의 `open`(조건)과 `note`(본 기록 · 답의 지표)를 한 줄씩 넣는다. 조건을 걸 수 있게 했으면 툴의 조건 칸 종류 목록(`gate`)에도 더한다.
+3. `game/`에서 `node tools/event-tool/build.mjs --check`와 `npm run check`를 돌린다.
 
 <a id="bible-maintenance"></a>
 

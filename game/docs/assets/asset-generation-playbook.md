@@ -89,6 +89,6 @@ DEBUT / [에셋 종류] / [스토리·업무·게시물 ID] / 후보 [번호] �
 
 ## 출처와 구판을 구별하는 법
 
-- **현행 원본·파일:** [픽셀 에셋 바이블](asset-plan-pixel-bible.md), [픽셀 공통 화풍](pixel-production.md), [첫 팀 승인 얼굴](../../../04-scenario/first-team-character-bible.md#faces), [이벤트/CG 맵](../../../04-scenario/event-map.html#cg), 실제 JSON과 화면 파일.
+- **현행 원본·파일:** [픽셀 에셋 바이블](asset-plan-pixel-bible.md), [픽셀 공통 화풍](pixel-production.md), [첫 팀 승인 얼굴](../../../04-scenario/first-team-character-bible.md#faces), [이벤트 툴](https://360-degree-parallax.github.io/debut/play/events.html), [CG 표](https://360-degree-parallax.github.io/debut/play/cg.html), 실제 JSON과 화면 파일.
 - **제작·승인 이력:** [튜토리얼 배경 브리프](asset-brief-tutorial-bg-2026-12-13.md), [초기 튜토리얼 에셋](asset-plan-tutorial-2026-12-13.md), [인물·아이콘 검토 요청](asset-brief-tutorial-people-icons-2026-12-13.md), [시안과 NovelAI 작업 계획](asset-plan-people-icons-2026-12-13.md), [세로 대화 배치 인계](asset-plan-portrait-dialogue.md), [대표 표정 원본](asset-plan-ceo-bust.md), [초상 교환 기록](asset-plan-roster-art-swap.md), [NPC 시트와 실제 문서 속 예시 프롬프트](npc-portrait-character-sheet.md), [옛 LINK 요청](asset-request-link-pfp-2026-12-13.md), [초기 쓰임 기획](../../../07-ideation/illustration-placement-2026-12-12.md). 초기 자료의 비픽셀 배경, 768×960 스탠딩, 1080×360 시안, 1024² LINK, PNG 원본 표기를 새 기준으로 되살리지 않는다.
 - **검증 단위:** 기존 바이블의 315개 WebP, 원화 배치 72장, 관계 25장, 카드 44장, PULSE 게시물 수와 위 파일 인벤토리는 서로 다른 집합이다. 이 수치들을 더해 제작 진행률로 보고하지 않는다. 어떤 외부 생성 도구를 썼는지 확인되지 않는 컷은 “승인 레퍼런스”로만 취급한다.

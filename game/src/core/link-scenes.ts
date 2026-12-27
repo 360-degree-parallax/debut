@@ -2,6 +2,7 @@ import {busyForExtras,hasDailyContact,talkDay} from './daily-rhythm';
 import type {GameState} from './model';
 import type {ChatState,ChatThread,ChatLine} from './chat-model';
 import type {Tpl} from './chat';
+import {open} from './story-mark';
 
 // A scene starts with a completed job, never a stat band or an empty message quota.
 // Each route specifies the actual audience of its last line. Private text stays private.
@@ -110,7 +111,7 @@ function sourceFor(s:GameState,ch:ChatState,row:Scene){
 const LATER=new Set(['tag']);
 export function sceneCandidate(s:GameState,ch:ChatState,privateOnly=false){
  if(!campaign(s)||!talkDay(s)||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.tpl.startsWith(prefix)&&t.status==='wait'))return;
- const rows=stories.filter(row=>(!privateOnly||row[3])&&!used(ch,prefix+row[0])&&(s.day>=7||!LATER.has(row[0])));
+ const rows=stories.filter(row=>(!privateOnly||row[3])&&!used(ch,prefix+row[0])&&open(s,'TALK/'+row[0])&&(s.day>=7||!LATER.has(row[0])));
  // Alternate quiet group-only moments with questions.
  const quiet=ch.used['scene:last-question']===ch.used['scene:day']&&used(ch,'scene:day');
  if(quiet&&!privateOnly)rows.sort((a,b)=>Number(!!a[3])-Number(!!b[3]));
@@ -262,7 +263,8 @@ const secondWeek:Intro[]=[
 ];
 export function introFor(s:GameState){
  if(!campaign(s)||s.company.debutDay!=null||s.opening?.step||!Object.values(cast).every(id=>s.members.some(m=>m.id===id)))return;
- return secondWeek[s.day-7];
+ const intro=secondWeek[s.day-7];
+ return intro&&open(s,'WEEK2/'+intro[0])?intro:undefined;
 }
 export function introGroup(s:GameState,ch:ChatState,at:number){
  const intro=introFor(s);
@@ -327,7 +329,7 @@ export function personalFor(s:GameState,ch:ChatState){
    if(used(ch,'source:'+job.id)||s.followups?.list.some(f=>f.sourceEventId===job.id&&(f.dm||f.tier==='must'||f.tier==='option')))continue;
    for(const row of privateScenes){
      const who=cast[row[1]];
-     if(row[2]!==job.task||!job.members.includes(who)||!s.members.some(m=>m.id===who)||used(ch,'scene:'+row[0])||
+     if(row[2]!==job.task||!job.members.includes(who)||!s.members.some(m=>m.id===who)||used(ch,'scene:'+row[0])||!open(s,'TALK/'+row[0])||
         ch.closed[who]!==undefined||ch.threads.some(t=>t.room===who&&t.status==='wait'))continue;
      return {job,row,who};
    }

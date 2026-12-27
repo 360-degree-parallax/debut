@@ -1,7 +1,6 @@
 [
   {
     "id": "w02.side-lost",
-    "day": 8,
     "slot": "night",
     "chapter": "외부 · 열다섯 분만",
     "art": "tut/practice",
@@ -91,7 +90,6 @@
   },
   {
     "id": "w03.side-cover",
-    "day": 15,
     "slot": "night",
     "chapter": "외부 · 여기서부터 보세요",
     "art": "tut/practice",
@@ -257,7 +255,6 @@
   },
   {
     "id": "w04.side-radio",
-    "day": 22,
     "slot": "night",
     "chapter": "외부 · 다시 듣기",
     "art": "tut/office",
@@ -338,7 +335,6 @@
   },
   {
     "id": "w04.side-teaser",
-    "day": 24,
     "slot": "night",
     "chapter": "외부 · 아는 애",
     "art": "tut/office",
@@ -670,8 +666,6 @@
         }
       ]
     },
-    "dayMin": 28,
-    "dayMax": 31,
     "when": "f:side.train"
   },
   {
@@ -834,13 +828,10 @@
         }
       ]
     },
-    "dayMin": 35,
-    "dayMax": 38,
     "when": "f:side.bill"
   },
   {
     "id": "w07.side-route",
-    "day": 43,
     "slot": "night",
     "chapter": "외부 · 도착했습니다",
     "art": "tut/office",
@@ -966,7 +957,6 @@
   },
   {
     "id": "w08.side-stage",
-    "day": 50,
     "slot": "night",
     "chapter": "외부 · 데뷔 무대",
     "art": "tut/office",
@@ -1164,7 +1154,6 @@
   },
   {
     "id": "w08.side-wedding",
-    "day": 51,
     "slot": "night",
     "chapter": "외부 · 토요일은 좀",
     "art": "tut/office",
@@ -1305,7 +1294,6 @@
   },
   {
     "id": "w08.side-receipt",
-    "day": 52,
     "slot": "night",
     "chapter": "외부 · 목요일 저녁",
     "art": "tut/office",
@@ -1518,7 +1506,6 @@
   },
   {
     "id": "w08.side-bell",
-    "day": 53,
     "slot": "night",
     "chapter": "외부 · 들어오세요",
     "art": "tut/practice",

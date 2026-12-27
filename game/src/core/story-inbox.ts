@@ -5,7 +5,7 @@ import {absNow,ensureChat} from './chat';
 import {weekly} from './weekly-prologue';
 import {shortIntro} from './tutorial-b';
 
-export function link(s:GameState,key:string,room:string,rows:TutLine[]){
+export function link(s:GameState,key:string,room:string,rows:Pick<TutLine,'who'|'text'>[]){
   if(!rows.length)return;
   const chat=ensureChat(s),id='intro:'+key,at=absNow(s);
   if(chat.threads.some(t=>t.id===id))return;

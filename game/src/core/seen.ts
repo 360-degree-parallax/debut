@@ -3,7 +3,9 @@
 // 실력 · 체력 · 관계 · 평가는 하나도 바꾸지 않는다. 난수 · 화면을 쓰지 않는다. 읽지 않은 글은 매니저가 아는 일로 쓰지 않는다.
 import data from '../../data/seen-moments.json';
 import {render,jongOf} from '../text/josa';
+import {RULES} from './config';
 import type {GameState} from './model';
+import {note} from './story-mark';
 import type {ChatThread} from './chat-model';
 
 /** practice = 촬영이 아니라 연습을 본 날의 글(도하의 사진 장면) */
@@ -108,10 +110,13 @@ export function seenView(s:GameState):SeenView|null{
     lines:[...part.lines.map(l=>({...line(l),cut:base})),...(chosen?[['M',chosen.label] as SLine,...chosen.lines].map(l=>({...line(l),cut:after})):[])],
     choices:chosen?[]:(part.choices??[]).map((c,id)=>({id,label:fillSeen(s,c.label,n.with)})),done:!!chosen||!part.choices};
 }
+/** 다시 만난 장면은 글마다 대목이 있다 */
+const beatOf=(s:GameState,n:SeenNight)=>n.step==='start'?'main':String(nextPart(n.member,s.seen!.stories[n.member]!));
 export function pickSeen(s:GameState,pick:number):boolean{
   const n=pendingSeen(s);
   if(!n||n.pick!==undefined||!partOf(s,n).choices?.[pick])return false;
   n.pick=pick;
+  note(s,RULES,`SEEN/${n.member}-${n.step}`,String(pick),beatOf(s,n));
   return true;
 }
 /** 장면을 닫는다. 그때 본 행동만 사진 후보로 남는다 */
@@ -120,6 +125,8 @@ export function closeSeenScene(s:GameState):boolean{
   if(!n)return false;
   const part=partOf(s,n);
   if(part.choices&&n.pick===undefined)return false;
+  if(n.step==='next')note(s,RULES,`SEEN/${n.member}-next`,undefined,beatOf(s,n));
+  note(s,RULES,`SEEN/${n.member}-${n.step}`);
   const shot=n.pick===undefined?part.shot:part.choices![n.pick]!.shot;
   if(shot)z.shots.push({key:shot,day:n.day,member:n.member,with:n.with,ids:visitThat(s,n)?.ids??[n.member,n.with]});
   z.stories[n.member]=n.step==='start'?{day:n.day,with:n.with,...(n.pick===undefined?{}:{pick:n.pick})}:{...z.stories[n.member],next:n.day};

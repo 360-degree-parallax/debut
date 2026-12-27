@@ -1,0 +1,9 @@
+{
+ "_about": "이벤트 툴의 데이터베이스. 04-scenario/event-inbox에 올린 변경을 game/tools/event-apply.mjs가 넣는다. 칸마다 { id: 값 }",
+ "stats": {},
+ "maps": {},
+ "events": {},
+ "start": {},
+ "marks": {},
+ "lines": {}
+}

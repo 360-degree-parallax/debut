@@ -5,6 +5,7 @@ import content from '../../data/duo.json';
 import {weekday} from './calendar';
 import type {GameState, SkillId, TaskOrder} from './model';
 import type {Rules} from './config';
+import {note,open} from './story-mark';
 import type {GameEvent} from './events';
 import {gain,points} from './points';
 
@@ -54,7 +55,7 @@ function chooseDuo(s:GameState,contexts:string[][],R:Rules){
   const rest=restAfterBroadcast(s);
   const choices=scenes.flatMap(scene=>{
     if(rest&&!scene.after)return [];
-    if(!unlocked(s,duoDays[scene.id]))return [];
+    if(!unlocked(s,duoDays[scene.id])||!open(s,scene.id))return [];
     if(scene.id==='태05'&&!canContinue(s,R))return [];
     // 나머지 팀원이 나오지 않는 두 사람 원고만 결원 때도 사용한다.
     if(!full&&(!['승01','태01','승02','승03','태02','도08','준01','준02','준03','준04','준05','준07'].includes(scene.id)||
@@ -116,7 +117,7 @@ export function attachDuo(s:GameState,uid:string,ev:GameEvent,R:Rules){
 
 function recordSet(s:GameState,scene:DuoScene,ev:GameEvent,R:Rules){
   recordScene(s,scene,ev,R);
-  if(scene.id==='태05'&&!s.duo?.some(x=>x.id==='도07'))recordScene(s,sceneById('도07'),ev,R);
+  if(scene.id==='태05'&&!s.duo?.some(x=>x.id==='도07')&&open(s,'도07'))recordScene(s,sceneById('도07'),ev,R);
 }
 
 function recordScene(s:GameState,scene:DuoScene,ev:GameEvent,R:Rules){
@@ -135,6 +136,7 @@ function recordScene(s:GameState,scene:DuoScene,ev:GameEvent,R:Rules){
     if(bonus>0)entry.gains.push({member,skill,before:points(before,R),regular:gain(before,regular,R),bonus});
   }
   (s.duo??=[]).push(entry);
+  note(s,R,scene.id);
   entry.discovered=arcFor(s,scene.id,R);
   if(scene.tag==='나홀로 라이벌'){
     const [from,to]=scene.pair;

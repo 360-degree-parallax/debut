@@ -12,6 +12,7 @@ import songsJson from '../../data/songs.json';
 import { ensureActivity } from './activity';
 import { RULES, type Rules } from './config';
 import { applyEvent, type Delta } from './events';
+import { note } from './story-mark';
 import { feedSongRelease } from './feed';
 import { addSongCard } from './hand';
 import { isFixed4 } from './opening';
@@ -171,6 +172,7 @@ export function pickDemo(st: GameState, id: string, R: Rules): string | null {
   if (!g.cands.includes(id) || !songDef(id)) return '후보에 없는 곡이다.';
   g.picked = id;
   g.stage = 'arrange';
+  note(st, R, 'SONG/demo', id, 'demo');
   return null;
 }
 
@@ -200,6 +202,7 @@ export function chooseArrange(st: GameState, how: Arrange, R: Rules): string | n
   g.stage = 'roles';
   if (how === 'revised') addRehearsal(st, R);
   syncSong(st);
+  note(st, R, 'SONG/demo', how === 'revised' ? 'revise' : 'original', 'arrange-' + g.picked);
   return null;
 }
 
@@ -292,6 +295,7 @@ export function setParts(st: GameState, d: PartDraft, R: Rules): string | null {
   const changed = g.firstVerse !== recommendParts(st).firstVerse;
   apply(st, `song:parts:${g.openedDay}${changed ? ':changed' : ''}`, deltas, R);
   g.stage = 'take';
+  for (const id of new Set([g.firstVerse!, g.ending!])) note(st, R, 'SONG/demo', id, 'parts');
   return null;
 }
 
@@ -316,6 +320,7 @@ export function chooseTake(st: GameState, how: 'keep' | 'retake', R: Rules): str
     if (g.ending) apply(st, `song:retake:${g.openedDay}`, [{ kind: 'state', member: g.ending, stat: 'stamina', by: -S(R).take.retakeStamina }], R);
   }
   g.stage = 'summary';
+  note(st, R, 'SONG/demo', how, 'take'); note(st, R, 'SONG/demo');
   return null;
 }
 const SJ_ID = 'T01';
@@ -412,6 +417,7 @@ export function keepOne(st: GameState, id: string, R: Rules): string | null {
   if (!S(R).keepIds.includes(id)) return '없는 보기다.';
   g.keep = id;
   g.stage = 'done';
+  note(st, R, 'SONG/review', id, 'keep'); note(st, R, 'SONG/review');
   return null;
 }
 

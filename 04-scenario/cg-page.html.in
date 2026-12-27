@@ -1,0 +1,81 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEBUT · CG 목록</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5fa;color:#29243e;font:15px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:1280px;padding:clamp(14px,3vw,44px);margin:auto}header{background:linear-gradient(110deg,#ede2ff,#fff5fa 52%,#d3f8fb);padding:26px;border-radius:24px}small{font:600 12px/1.6 ui-monospace,monospace;color:#694b9b}h1,h2,p{margin:4px 0}h1{letter-spacing:-.05em;font-size:clamp(26px,4vw,46px)}h2{font-size:21px}nav,section{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}input,button{background:white;border:1px solid #e1dcee;padding:10px 13px;font:inherit;color:inherit;border-radius:12px;max-width:100%;min-width:0}input{flex:1 1 145px}button,summary{cursor:pointer}button:hover,button.on{background:#533695;color:white}article,details{background:white;border-radius:16px;padding:16px;margin:9px 0}summary{font-weight:650}p{color:#5c546f}article{margin:0;display:flex;flex-direction:column;gap:6px}
+[hidden]{display:none!important}
+#cgPanel{overflow-wrap:anywhere}
+#cgPanel nav{margin:9px 0}
+#cgPanel .hint{padding:16px;background:linear-gradient(115deg,#fff,#f4eeff 65%,#e2faf9);border:1px solid #e7dff5;border-radius:16px}
+#cgCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(265px,100%),1fr));gap:14px}
+#cgCards article{min-width:0;border:1px solid #ebe7f3;gap:9px}
+#cgCards img,.cgMissing{display:grid;place-items:center;width:100%;aspect-ratio:2;object-fit:contain;background:#201e30;border-radius:10px}
+.cgMissing{background:#f4f1fa;color:#736a8b;font-size:14px}
+#cgCards h3{margin:0;font-size:17px}
+#cgCards p{font-size:14px;margin:0}
+#cgCards .flags{display:flex;flex-wrap:wrap;gap:6px}
+.flags span{background:#e6f6f2;color:#1f6457;font-size:12px;font-weight:bold;border-radius:6px;padding:3px 8px}
+.flags .warn{background:#fff0e5;color:#973d16}
+.flags .todo{background:#ede7ff;color:#5732a7}
+#cgCards footer{font-size:12px;color:#74698b}
+#cgCards .event{color:#7040bd}
+#cgPanel nav button{font-size:14px;padding:8px 12px}
+#cgPanel input{background:white;width:100%}
+#cgPanel summary{font-size:14px}
+#cgPanel details{font-size:14px}
+</style>
+<main><header><small>DEBUT　 /　 CG INDEX</small><h1>CG 목록</h1></header>
+<div id="cgPanel">
+<div class="hint"><small>CG　 /　 원화와 연결 경로</small><h2 id="cgTitle"></h2>
+<p>‘미연동’은 원화가 있지만 게임에서 부르지 않는 경우, ‘파일 누락’은 계획만 있고 저장소에 그림이 없는 경우, ‘미연결’은 그림은 있는데 화면 코드 어디에서도 쓰지 않는 경우예요. ‘개선 필요’는 규격 표시라서 두 목록에 같은 컷이 나올 수 있어요.</p>
+<details><summary>화면별 제작 기준과 집계 범위</summary>
+<p><b>비주얼노벨</b>　장면과 관계 원화는 2:1, 소품·정산·주간 평가·숙소 이벤트 등 정사각형 카드는 1:1, 숙소 시간대 배경은 9:16으로 검사해요. 관계 원화 중 B09는 대기실 장면으로 연결했고 B15는 보류 중이에요. 별도 VN 배경과 육성 화면은 사용처만 표시해요.</p>
+<p><b>LINK</b>　채팅 사진은 1:1 권장. 말풍선은 화면 너비의 49%까지, 최대 202px이고 확대하면 최대 540px로 열려요. 844×390에서는 말풍선 202px, 확대 256px예요. 사진첩 카드는 1.9:1로 일부를 자르고 원본 보기에서 전체를 보여 줘요. 인물 원화는 따로 분류해요.</p>
+<p><b>PULSE</b>　개인 글은 1:1로 전체를 보여 줘요. 확대창 너비는 화면 너비 96%, 높이 78%, 768px 중 가장 작은 값이에요. 844×390에서는 304px예요. 소장함 4:5 미리보기는 양옆이 잘릴 수 있어요. 영상·음성·투표는 신규 사진에서 뺐어요.</p>
+<p>그림 수와 사용 경로 수는 달라요. 연결은 코드에서 찾은 표시 경로 기준이라 실제 플레이에서 보이거나 사진첩이 열린다는 뜻은 아니에요. 관계 그림은 DEBUT-Bond-2x1.zip 원화 장부와 대조했어요. 원고의 보류 상태는 그대로 둬요.</p></details></div>
+<nav id="cgMedia" aria-label="매체"></nav><nav id="cgState" aria-label="작업 상태"></nav>
+<input type="search" id="cgSearch" aria-label="CG 검색" placeholder="멤버 · 장면명 · 파일명 · 이벤트 ID">
+<section><strong id="cgCount" role="status"></strong><button id="cgReset">필터 초기화</button><button id="cgExport">목록 CSV 저장</button></section>
+<div id="cgCards"></div></div></main>
+<script type="application/json" id="data">DATAHERE</script>
+<script>
+const $=id=>document.getElementById(id),art=JSON.parse($('data').textContent)
+const names={T01:'표승재',T02:'진태건',T03:'남도하',T20:'안준희'},esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const human=s=>String(s).replace(/T01|T02|T03|T20/g,k=>names[k])
+let channel='',status='',visible=[]
+const fits=(c,t)=>!t||(t==='개선 필요'?c.improve:c.state===t)
+const matchMediaCG=c=>!channel||c.channel===channel
+function controls(values,active,items,test){
+ return values.map(k=>'<button data-value="'+esc(k)+'" aria-pressed="'+(k===active)+'" class="'+(k===active?'on':'')+'">'+esc(k||'전체')+' '+items.filter(c=>test(c,k)).length+'</button>').join('')
+}
+function cgRender(){
+ const q=$('cgSearch').value.trim().toLowerCase()
+ const pool=art.filter(c=>Object.values(c).join(' ').concat(' ',human(c.member)).toLowerCase().includes(q))
+ const channels=['',...new Set(art.map(c=>c.channel))]
+ const states=['','미연결','파일 누락','미연동','신규 제작','개선 필요','재사용 검토','기획 확인','연결']
+ $('cgMedia').innerHTML=controls(channels,channel,pool,(c,k)=>!k||c.channel===k)
+ $('cgState').innerHTML=controls(states,status,pool.filter(matchMediaCG),fits)
+ visible=pool.filter(c=>matchMediaCG(c)&&fits(c,status))
+ const n=new Set(visible.map(c=>c.file).filter(Boolean)).size
+ $('cgCount').textContent='경로 '+visible.length+'건　·　원화 '+n+'장'
+ $('cgCards').innerHTML=visible.map(c=>{
+  const url=c.local?c.file:''
+  const label=c.file?'보관 원화 · 저장소 미등록':c.state
+  const preview=url?'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(c.name)+'">':'<div class="cgMissing">'+esc(label)+'</div>'
+  return '<article><small>'+esc(c.channel)+'　/　'+esc(c.key)+'</small>'+preview+
+  '<div class="flags"><span class="'+(c.state==='연결'?'':'todo')+'">'+esc(c.state)+'</span>'+(c.improve?'<span class="warn">개선 필요</span>':'')+(c.ratio?'<span>기준 '+esc(c.ratio)+'</span>':'')+(c.w?'<span>'+c.w+' × '+c.h+'</span>':'')+'</div>'+
+  '<h3>'+esc((c.member?human(c.member)+' · ':'')+c.name)+'</h3><p>'+esc(c.note)+'</p><footer>'+esc(c.file||'원화 미지정')+'</footer>'+
+  (c.event?'<p class="event">연결 이벤트 · '+esc(c.event)+'</p>':'')+'</article>'
+ }).join('')||'<p>맞는 항목이 없어요. 필터를 초기화해 보세요.</p>'
+}
+$('cgTitle').textContent='미연결 '+art.filter(c=>c.state==='미연결').length+'　 파일 누락 '+art.filter(c=>c.state==='파일 누락').length+'　 미연동 '+art.filter(c=>c.state==='미연동').length+'　 신규 제작 '+art.filter(c=>c.state==='신규 제작').length+'　 개선 필요 '+art.filter(c=>c.improve).length
+$('cgMedia').onclick=e=>{if(e.target.dataset.value!==undefined){channel=e.target.dataset.value;status='';cgRender()}}
+$('cgState').onclick=e=>{if(e.target.dataset.value!==undefined){status=e.target.dataset.value;cgRender()}}
+$('cgSearch').oninput=cgRender
+$('cgReset').onclick=()=>{channel=status=$('cgSearch').value='';cgRender()}
+$('cgExport').onclick=()=>{
+ const lines=[['매체','ID','멤버','장면','연동','규격 판정','기준 비율','너비','높이','파일','이벤트','메모'],...visible.map(c=>[c.channel,c.key,human(c.member),c.name,c.state,c.improve?'개선 필요':'',c.ratio,c.w,c.h,c.file,c.event,c.note])]
+ const csv=lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='DEBUT-CG.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+cgRender()
+</script></html>

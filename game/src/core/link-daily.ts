@@ -3,6 +3,7 @@ import bank from '../../data/link-daily.json';
 import type { GameState } from './model';
 import type { ChatThread } from './chat-model';
 import { campaign, partOf, workToday } from './link-scenes';
+import { open } from './story-mark';
 
 type Key = keyof typeof bank;
 const original = 'T01';
@@ -139,7 +140,8 @@ export function dailyChoices(s: GameState, to: string) {
     return id && owner(id)===room && !used(s,id) && !log.some(t=>t.vars.daily===id) ? [choice(id)] : [];
   });
   const ids = new Set<Key>();
-  const offer = (id: Key) => { if (owner(id)===room && !used(s,id) && !log.some(t=>t.vars.daily===id)) ids.add(id); };
+  const free = (id: Key) => !used(s,id) && open(s,'DAILY/'+id);
+  const offer = (id: Key) => { if (owner(id)===room && free(id) && !log.some(t=>t.vars.daily===id)) ids.add(id); };
   const add = (n:number) => {
     const id=numbered(room,n);
     if(id) offer(id);
@@ -158,11 +160,11 @@ export function dailyChoices(s: GameState, to: string) {
     if (profile) {
       const id = profile.tasks[job.task];
       const eligible=id && (id!=='T03-02' || ['T01','T02','T03','T20'].every(member=>partOf(job,member)));
-      if (eligible && !used(s,id)) offer(id);
+      if (eligible && free(id)) offer(id);
       else if (schedules[job.task]) add(schedules[job.task]!);
       continue;
     }
-    const id = jobs[job.task]?.find(k=>!used(s,k));
+    const id = jobs[job.task]?.find(free);
     if (id) offer(id);
     if (ids.size>=3) break;
   }
@@ -196,7 +198,7 @@ export function dailyChoices(s: GameState, to: string) {
   if (rel && rel.rapport>=52) offer('secret');
   for (const pool of [everyday, questions, spare]) {
     const rotated = pool.slice(s.day%pool.length).concat(pool.slice(0,s.day%pool.length));
-    const id = rotated.find(x=>!used(s,x)&&!ids.has(x));
+    const id = rotated.find(x=>free(x)&&!ids.has(x));
     if (id) offer(id);
     if (ids.size>=4) break;
   }
@@ -284,7 +286,7 @@ export function dailyPing(s: GameState,at: number,tail:(room:string)=>number=()=
   if(ch.threads.some(t=>isDailyPing(t) && dayOf(t)===s.day)) return false;
   for(const id of pending){
     const room=owner(id);
-    if(ch.closed[room]!==undefined || !s.members.some(m=>m.id===room)) continue;
+    if(ch.closed[room]!==undefined || !s.members.some(m=>m.id===room) || !open(s,'DAILY/'+id)) continue;
     if(ch.threads.some(t=>t.room===room && (
       t.status==='wait' || (t.id==='weekly-vocal:T01' && !t.chosen.length && Number(t.vars.day)>=s.day) ||
       recentDailyPing(t,at) || (t.id==='weekly-vocal:T01' && at-(t.lines.at(-1)?.at??t.at)<60)

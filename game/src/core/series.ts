@@ -1,6 +1,8 @@
 import {nextStory,followPosts} from './conditional';
 import extra from '../../data/conditional-276.json';
+import { RULES } from './config';
 import type { GameState } from './model';
+import { note, open } from './story-mark';
 import episodes from '../../data/series-154.json';
 import pulse from '../../data/series-80.json';
 
@@ -152,7 +154,7 @@ export function libraryFor(s:GameState){
   let homeAvailable=s.day-lastHome>=5;
   const prior=scripts.filter(e=>{
     if(e.id[0]!=='Z'&&s.series?.[e.id])return true;
-    if(!match(e))return false;
+    if(!match(e)||!s.series?.[e.id]&&!open(s,'SERIES/'+e.id))return false;
     if(e.id[0]!=='H')return true;
     if(!homeAvailable)return false;
     homeAvailable=false;
@@ -173,4 +175,6 @@ export function readSeries(s:GameState,id:string,choice?:number){
   if(!e||s.series?.[id]?.done)return;
   if(e.options.length&&(choice===undefined||!e.options[choice]))return;
   (s.series??={})[id]={day:s.day,unlocked:s.series?.[id]?.day??s.day,done:true,...(e.options.length?{choice}:{})};
+  if(e.options.length)note(s,RULES,'SERIES/'+id,String(choice));
+  note(s,RULES,'SERIES/'+id);
 }

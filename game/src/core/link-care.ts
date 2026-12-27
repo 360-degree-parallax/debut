@@ -8,6 +8,7 @@ import type {GameState,MgrAxis} from './model';
 import {absNow,ensureChat,isClosed,relStageOf,roomTail} from './chat';
 import {queued} from './contact-queue';
 import {applyEvent,type Delta} from './events';
+import {open as gate} from './story-mark';
 import {render} from '../text/josa';
 
 export type StoryId=keyof typeof script.story;
@@ -116,7 +117,7 @@ export function sendCare(s:GameState,R:Rules,trigger:'morning'|'slot'|'night',fu
     if(s.day<day+C.absent.after)continue;
     if(m.state.stamina>C.absent.stamina&&m.state.motivation>C.absent.motivation){delete care!.absent![id];continue}
     const t={life:prefix+'absent',room:id} as ChatThread;
-    if(!here(s,id)||waits(s,id)||!page(t))continue;
+    if(!here(s,id)||waits(s,id)||!page(t)||!gate(s,'CARE/absent-'+id))continue;
     send(s,'absent',id);delete care!.absent![id];return true;
   }
   const next=(who:'sj'|'jh',room:string,after:number[])=>{
@@ -133,8 +134,8 @@ export function sendCare(s:GameState,R:Rules,trigger:'morning'|'slot'|'night',fu
   };
   const sj=s.members.find(m=>m.id===SJ);
   if(!care?.story?.sj&&sj&&here(s,SJ)&&!waits(s,SJ)&&s.day>=C.seungjae.fromDay&&sj.state.stamina<=C.seungjae.stamina&&
-    relStageOf(s.rel.mgr[SJ],R)>=C.seungjae.stage)return open('sj',SJ);
-  if(care?.story?.sj&&!care.story.jh&&here(s,JH)&&!waits(s,JH)){
+    relStageOf(s.rel.mgr[SJ],R)>=C.seungjae.stage&&gate(s,'CARE/sj'))return open('sj',SJ);
+  if(care?.story?.sj&&!care.story.jh&&here(s,JH)&&!waits(s,JH)&&gate(s,'CARE/jh')){
     const answered=(room:string)=>s.chat!.threads.filter(t=>t.room===room&&t.chosen.length&&dayOf(t)>s.day-C.junhee.days).length;
     if(answered(SJ)>=C.junhee.answers&&!answered(JH))return open('jh',JH);
   }

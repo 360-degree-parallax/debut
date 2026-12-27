@@ -4,6 +4,7 @@ import releaseCopy from '../../data/project-release.json';
 import rules from '../../config/rules.json';
 import { RULES, type Rules } from './config';
 import { applyEvent } from './events';
+import { note as mark } from './story-mark';
 import type { GameState, Member, SkillId } from './model';
 
 export const SCENES = data;
@@ -71,6 +72,9 @@ export function giveNote(s: GameState, member: string, R: Rules = RULES) {
   applyEvent(s, { id: 'fansign:fx:' + s.day + ':' + scene.given, day: s.day, minute: s.minute, kind: 'fansign_note',
     deltas: [{ kind: 'state', member, stat: 'motivation', by: fit ? N.match : N.other }], contacts: [], memories: [] }, R);
   s.processed.push(id);
+  // 만나는 방법은 첫 쪽지를 건네기 전까지 바꿀 수 있다
+  if (!scene.given) { mark(s, R, 'FANSIGN/how', scene.approach, 'how'); mark(s, R, 'FANSIGN/how'); }
+  mark(s, R, 'FANSIGN/' + note.wants, member, 'note'); mark(s, R, 'FANSIGN/' + note.wants);
   return { fit, line: reactionOf(member, fit) };
 }
 

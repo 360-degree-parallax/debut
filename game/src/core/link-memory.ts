@@ -1,6 +1,7 @@
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 import {dialogue} from './link-copy';
+import {open as gate} from './story-mark';
 
 export const freeLink=(s:GameState)=>!!s.firstWeek08?.free&&s.day<56;
 const now=(s:GameState)=>s.day*1440+s.minute;
@@ -19,7 +20,7 @@ export function prepareUrgent(s:GameState,t:ChatThread){
   if(!freeLink(s)||t.room==='ceo')return;
   const used=s.chat!.used,key='again:'+t.room+t.tpl;
   const last=used[key];used[key]=s.day;
-  if(t.room==='T02'&&t.tpl==='urgent:motivation'&&s.day>=7&&used.tg===undefined){
+  if(t.room==='T02'&&t.tpl==='urgent:motivation'&&s.day>=7&&used.tg===undefined&&gate(s,'MEMORY/tg')){
     used.tg=s.day;
     open(t,'tg',used.seen20!==undefined?'매니저님 준희가 연습 영상 보내면 봐 주신다던데요|저도 하나 보내 드려도 될까요?':'매니저님|저 연습한 거 영상으로 보내도 돼요?');
     if(used.seen20===undefined)t.vars.noIntro='1';
@@ -33,7 +34,7 @@ export function prepareEve(s:GameState,t:ChatThread,partner?:string,focus?:strin
   if(!freeLink(s)||t.tpl!=='eve:duo')return;
   const used=s.chat!.used,key='duo:'+t.room+partner+focus;
   const count=used[key]??0;used[key]=count+1;
-  if(s.day>=7&&t.room==='T01'&&partner==='T02'&&focus==='rap'&&used.sj===undefined){
+  if(s.day>=7&&t.room==='T01'&&partner==='T02'&&focus==='rap'&&used.sj===undefined&&gate(s,'MEMORY/sj')){
     used.sj=s.day;
     open(t,'sj','매니저님 이어폰 있으세요?');
     if(s.chat!.threads.some(x=>x.room===t.room&&x.lines.some(l=>l.kind==='voice')))t.vars.again='1';
@@ -93,7 +94,7 @@ export function memoryTick(s:GameState){
     ['T01','T02'].every(id=>receipts.some(r=>r.duo&&r.members.includes(id)&&r.duo.with===(id==='T01'?'T02':'T01'))))
     sj.vars.result=seen('T01')?'attended':sj.vars.visit==='promise'?'missed':'alone';
   function send(room:string,page:string,copy:string){
-    if(ch!.closed[room]!==undefined||u['sent:'+page]!==undefined||u.extra===s.day||ch!.threads.some(t=>t.room===room&&t.status==='wait'))return false;
+    if(ch!.closed[room]!==undefined||u['sent:'+page]!==undefined||!gate(s,'MEMORY/'+page)||u.extra===s.day||ch!.threads.some(t=>t.room===room&&t.status==='wait'))return false;
     const at=Math.max(now(s),...ch!.threads.filter(t=>t.room===room).map(t=>t.lines.at(-1)?.at??0));
     const tpl='memory:'+page;const seq=ch!.seq++;
     const t:ChatThread={id:'c'+s.day+'.'+seq+':'+tpl,tpl,room,at,members:[room],kind:'member',status:'wait',turn:0,read:false,lines:[],chosen:[],vars:{}};

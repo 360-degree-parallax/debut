@@ -1,5 +1,5 @@
 import {weekly,ticketDay} from './weekly-prologue';
-import plan from '../../data/weekly-prologue.json';
+import copy from '../../data/event-copy.json';
 import script from '../../data/day7.json';
 import type {GameState} from './model';
 import {shortIntro} from './tutorial-b';
@@ -8,7 +8,7 @@ import {ensureChat} from './chat';
 
 export const sunday=script;
 export const ticketNarration=(s:GameState)=>weekly(s)&&s.opening?.t4?.flags?.['s:d7.exit']
-  ? {thought:plan.ticketThought,after:plan.ticketAfter}:sunday;
+  ? copy.ticket:sunday;
 export const ticketId='intro:d7.ticket';
 export const ticketThread=(s:GameState)=>s.chat?.threads.find(t=>t.id===ticketId);
 export const firstSunday=(s:GameState)=>s.day===ticketDay(s) && s.mode==='active' && (weekly(s)||(firstWeekend(s)&&shortIntro(s)));

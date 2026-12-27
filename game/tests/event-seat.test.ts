@@ -2,20 +2,19 @@
 import { afterEach, expect, it } from 'vitest';
 import { pinPlan } from './pin-plan';
 import { monday, R } from './week1';
-import edits from '../data/event-edits.json';
+import { DB } from '../src/core/stat';
 import { choiceRow, sceneScript, tutChoose, tutDone, tutFlags, tutScene, tutView, type TutView } from '../src/core/tutscene';
 import { ensureChat } from '../src/core/chat';
 import { lineText } from '../src/core/event-edits';
 import { deliverStory } from '../src/core/story-channels';
-import { WEEK1_FLAG } from '../src/core/week1-day';
-import { WEEK4_FLAG, WEEK8_FLAG } from '../src/core/week-beats';
+import { WEEK1_FLAG, WEEK4_FLAG, WEEK8_FLAG } from '../src/core/weekly-prologue';
 import { storyPages } from '../src/ui/short-story';
 import { dialogueCut, lineCut } from '../src/ui/StoryArt';
 import { lineMood } from '../src/ui/vn-expression';
 import type { GameState } from '../src/core/model';
 
 pinPlan();
-const table = edits.lines as Record<string, { at: string; n?: number; keep?: boolean; add: string[] }[]>;
+const table = DB.lines;
 afterEach(() => { for (const k of Object.keys(table)) delete table[k]; });
 const at = (day: number, phase: 'morning' | 'night' = 'night') => {
   const s = monday();

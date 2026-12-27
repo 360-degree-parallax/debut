@@ -1,3 +1,4 @@
+import { eventStart } from './core/event-run';
 import { eveMorning } from './core/evening';
 import { finishPersonalDay } from './core/week-plan';
 import { withRelDelta } from './core/rel-delta';
@@ -34,8 +35,10 @@ import { advance, dequeue, endDay, enqueue, finishAll, runUrgent, startRun, type
 import { chooseIncident, type IncidentResult } from './core/incidents';
 import { chooseSettle, closeNotebook, openReport } from './core/notebook';
 import { submitReport } from './core/month-report';
-import { pairKey, type GameState, type ResultCard } from './core/model';
+import { pairKey, type Change, type GameState, type ResultCard } from './core/model';
 import { diff, snapshot, type Snapshot } from './core/report';
+import { defOf, joinGauges, storyOf } from './core/stat';
+import { incKey, note } from './core/story-mark';
 import { Rng } from './core/rng';
 import { newGame } from './core/setup';
 import {
@@ -92,7 +95,7 @@ function teamMorning(st: GameState) {
 }
 
 import { durationText } from './core/offer-card';
-import { savePracticeFocus, type Focus } from './core/week-blocks';
+import { actFor, savePracticeFocus, type Focus } from './core/week-blocks';
 import { jobLabel, gainsSince, dailyWeek, openDay, keepOffers } from './core/day-flow';
 import { dayJobs } from './core/week-grid';
 import { runWeekdays, nextDay, snap } from './core/week-auto';
@@ -168,11 +171,27 @@ function pushCard(st: GameState, card: ResultCard) {
 
 const names = (st: GameState, ids: string[]) => ids.map((id) => st.members.find((m) => m.id === id)?.name ?? id).join(' · ');
 
+/** 업무 · 돌발을 봤다고 적는다. 있던 지표가 바뀐 것은 diff가 세므로, 툴에서 만든 지표만 돌려준다 */
+function mark(st: GameState, ev: string, ans?: string, beat?: string): Change[] {
+  return joinGauges(ans === undefined ? [] : note(st, R, ev, ans, beat), note(st, R, ev)).filter((x) => defOf(x.key))
+    .map((x) => ({ label: x.who === 'team' ? x.label : `${names(st, [x.who])} ${x.label}`, by: x.by }));
+}
+
+/** 주간표에 넣은 활동은 그날 처음 할 때, 이번 주 목표는 그 주 첫 일을 할 때 적는다. 짜는 동안에는 답을 바꿀 수 있다 */
+function markPlan(st: GameState, { order }: TaskResult): Change[] {
+  const w = st.studio;
+  if (w?.started !== st.day || st.day % 7 > 4 || order.concurrent || order.urgentHalf) return [];
+  const act = actFor(st, R, order), goal = w.mission?.selected, once = (ev: string, ans: string, from: number) =>
+    (storyOf(st).seen[ev] ?? -1) >= from ? [] : mark(st, ev, ans);
+  return [...(act ? once('ACT/' + act, 'put', st.day) : []), ...(goal ? once('WEEK/' + goal, 'pick', w.week * 7) : [])];
+}
+
 function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues) {
   recordStudio(st, r, R);
   recordMemberWork(st, r, R); // PR #238 작업실 블록 횟수 · 점수
   countOrder(st,r,before);
-  const changes=diff(before,snapshot(st,R),R);
+  const extra=[...mark(st,'TASK/'+r.order.task,r.approach.id),...markPlan(st,r)];
+  const changes=[...diff(before,snapshot(st,R),R),...extra];
   const contact=st.studio?.checkIn;
   if(contact?.day===st.day&&contact.uid===r.order.uid){
     const lead=st.members.find(m=>m.id===R.studio.leadByGoal[st.studio!.goal])?.name??'';
@@ -203,12 +222,13 @@ function onTask(st: GameState, r: TaskResult, before: Snapshot, work: WorkValues
 
 function onIncident(st: GameState, r: IncidentResult, before: Snapshot) {
   const who = r.incident.members[0] ? names(st, [r.incident.members[0]]) : '';
+  const [ev, beat] = incKey(r.incident), extra = mark(st, ev, r.auto ? undefined : r.option.id, beat); // 시한이 지나 알아서 정한 답은 내가 고른 답이 아니다
   const text = r.auto
     ? (who ? render(`답이 없어 {이름:이/가} 알아서 정했다: ${r.option.label}.`, { 이름: who }) : null) ?? `답하지 못한 채 지나갔다: ${r.option.label}.`
     : `「${r.option.label}」${r.note ? ` ${r.note}` : ''}`;
   pushCard(st, {
     id: r.event.id, day: st.day, minute: st.minute, title: r.def.title + (who ? ` — ${names(st, r.incident.members)}` : ''),
-    approach: r.auto ? '시한 지남' : r.option.label, text, roll: r.roll, changes: diff(before, snapshot(st, R), R),
+    approach: r.auto ? '시한 지남' : r.option.label, text, roll: r.roll, changes: [...diff(before, snapshot(st, R), R), ...extra],
     relationNotes: relationNotes(st, r.incident.members.length ? r.incident.members : null),
   });
   r.incident.card = r.event.id;
@@ -369,6 +389,8 @@ export const act = logged({
   tut: {
     gender: (st: GameState, g: ManagerGender) => tutSetGender(st, g),
     choose: (st: GameState, scene: string, opt: string) => tutChoose(st, scene, opt, R),
+    /** 새 이벤트를 연다(첫 고르기까지). 화면이 fresh 장면을 만나면 부른다 */
+    start: (st: GameState, id: string) => eventStart(st, R, id),
     done: (st: GameState, scene: string) => { const r = tutDone(st, R, scene); syncFixed(st, R); return r; },
     nameManager: (st: GameState, name: string) => nameManager(st, name, R),
     /** 프롤로그 끝: 회사 이름은 일신기획으로 고정, 성별 · SET 2 답은 장면에서 저장해 둔 칸에서 읽음(옛 nerve · head 판정 한 번) */

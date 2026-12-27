@@ -389,6 +389,8 @@ export interface GameState {
   seen?: import('./seen').SeenState;
   /** 주간 목표 결과(금요일에 한 번, week-theme.ts, DEC-338) */
   goalLog?: import('./week-theme').GoalLog[];
+  /** 이벤트 툴로 만든 지표 · 본 이벤트와 고른 답 · 읽는 중인 새 이벤트(stat · story-mark · event-run). 선택 칸, 옛 저장에는 없음 */
+  story?: { rng: number; vars: Record<string, number>; seen: Record<string, number>; runs: Record<string, import('./event-run').Run>; due: string[]; /** 겹쳐서 미룬 장면. 조건이 다시 틀려져도 잃지 않는다 */ held?: string[] };
   /** 끝낸 연습 기록과 멤버가 고른 연습(T1, member-practice.ts) */
   memberPractice?: import('./member-practice').MemberPractice;
   /** DEC-210 짝별 호흡(공개 값, 키 = pairKey). 숨김 콤비와 다른 값 */

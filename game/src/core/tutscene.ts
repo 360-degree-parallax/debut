@@ -1,13 +1,13 @@
 import rivalWeek from '../../data/rival-week8.json';
-import { addedScenes, applyEdits, optionText } from './event-edits';
-import { fxText, gaugeOf, payFx, type ChoiceFx, type FxGauge } from './choice-fx';
+import { applyEdits, NAMES, optionText } from './event-edits';
+import { eventChoose, eventDone, eventView, isEvent, ready, watchRel, type RelMove } from './event-run';
+import { gaugeOf, joinGauges, type FxGauge } from './stat';
+import { note, open } from './story-mark';
 import {pulseLinkLife} from './link-life';
 import {tutorialChannels} from './story-inbox';
-import {beatCopy,partScene,partSource,WEEK4_FLAG,WEEK8_FLAG} from './week-beats';
 import {adaptWeekly,scriptScene} from './weekly-scripts';
 import {firstRehearsal} from './first-rehearsal';
-import {beatIds,laterCopy,week1Copy,week1Day,week1Scene,WEEK1_FLAG,type Spot} from './week1-day';
-import {weekly,weeklyCopy,weeklyScenes,greetingDay} from './weekly-prologue';
+import {beatCopy,firstCopy,greetingDay,partSource,placed as spotIds,placeScene,week1Day,weekly,weeklyCopy,weeklyScenes,WEEK1_FLAG,WEEK4_FLAG,WEEK8_FLAG,type Spot} from './weekly-prologue';
 import speechEdits from '../../data/speech-edits.json';
 import {editScene,fridayStory,shortIntro,sideScene,extras} from './tutorial-b';
 import {firstWeekend,introCopy,materialLabel} from './first-week08';
@@ -42,7 +42,7 @@ export type StandingCue = 'idle' | 'talk' | 'nod' | 'bounce' | 'shock' | 'flinch
 export interface Edited { n?: number; add?: true; was?: string }
 export interface TutLine extends Edited { standingCue?: StandingCue; page?: string; focus?: string; speakerphone?: boolean; who: string; text: string; mood?: string; when?: string; rec?: string; name?: string; note?: boolean; kind?: 'note' | 'inner'; emote?: string; cam?: string }
 /** 답 하나. sub = 고르기 버튼의 작은 글 · rel · skill = 이 답의 보상(관계 · 매니저 기술, 대본 효과표) · free = 하루 경험 한도 밖에서 줌 · noExp = 경험 없음 */
-export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; /** 문법으로 적은 지표. 있으면 rel · skill 대신 이것만 */ fx?: ChoiceFx[]; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
+export interface TutOpt { id: string; label: string; sub?: string; set?: Record<string, string>; apt?: string; when?: string; lines?: TutLine[]; _todo?: string; rel?: RelBy; skill?: string; free?: boolean; noExp?: boolean }
 export interface TutEnd { input?: string; go?: string; label?: string }
 export interface TutScene {
   id: string; day?: number; dayMin?: number; dayMax?: number; slot: TutSlot; art?: string; chapter?: string; when?: string; set?: Record<string, string>;
@@ -232,9 +232,11 @@ export function tutCond(st: GameState, R: Rules, expr: string | undefined): bool
 }
 
 // ── 장면 보기 ────────────────────────────────────────
-export interface TutLineView extends Edited { standingCue?: StandingCue; page?: string; focus?: string; speakerphone?: boolean; who: string; name: string; text: string; mood?: string; kind?: 'note' | 'inner'; emote?: string; cam?: string }
+export interface TutLineView extends Edited { standingCue?: StandingCue; page?: string; focus?: string; speakerphone?: boolean; who: string; name: string; text: string; mood?: string; kind?: 'note' | 'inner' | 'result'; /** 고른 답으로 바뀐 지표와 관계(kind 'result') */ gauges?: FxGauge[]; rel?: RelMove[]; emote?: string; cam?: string }
 export interface TutOptView { gains?: ChoiceGain[]; id: string; label: string; sub?: string; /** 답 앞의 작은 기술 이름(DEC-138) */ skill?: string; lines: TutLineView[]; size?: number }
 export interface TutView {
+  /** 아직 시작하지 않은 새 이벤트. 화면이 act.tut.start를 부른다 */
+  fresh?: true;
   /** 이벤트 관리자로 고친 장면이면 고치기 전 줄 수 */
   size?: { lines: number; after: number };
   id: string; slot: TutSlot; art: string; chapter: string;
@@ -326,7 +328,7 @@ export function part(ls: TutLineView[], from: number, until = Infinity, size = l
 
 /** 장면 답의 보상 정보(대본 효과표의 rel · skill). 보상이 없는 답이면 null. */
 function optMeta(sc: TutScene, o: TutOpt, R: Rules): RewardMeta | null {
-  if (o.fx || !sc.choice?.to || (!o.rel && !o.skill && !o.noExp)) return null;
+  if (!sc.choice?.to || (!o.rel && !o.skill && !o.noExp)) return null;
   return rewardOf({ key: `tut:${sc.id}:${o.id}`, label: o.label, kind: 'member', topic: 'tutorial', inline: { skill: o.skill, rel: o.rel, free: o.free, noExp: o.noExp } }, R);
 }
 /** 장면 하나를 화면용으로(조건에 안 맞는 줄은 뺌, 이미 고른 답은 picked). */
@@ -389,7 +391,7 @@ export function tutView(st: GameState, R: Rules, sc: TutScene): TutView {
 }
 /** 이 판에서 실제로 읽는 원고(자르기 · 고친 말까지). 이벤트맵 글 대조에도 쓴다 */
 export function sceneScript(st: GameState, sc: TutScene): TutScene {
-  const first=week1Copy(st,sc);
+  const first=firstCopy(st,sc);
   if(first)sc=first;
   else{
   const beat=sc.id;
@@ -399,20 +401,19 @@ export function sceneScript(st: GameState, sc: TutScene): TutScene {
   if(st.firstWeek08 && sc.id==='d3.time-a')sc={...sc,lines:week08.morning.lines,after:week08.morning.after,time:week08.morning.time};
   if(st.firstWeek08 && (sc.id==='d4.junhee'||sc.id==='d4.junhee-a'))sc={...sc,lines:week08.thanks[sc.id]};
   if(weekly(st)||(st.day===0&&sc.id.startsWith('d1.')&&(!st.firstWeek08||shortIntro(st))))sc=weeklyCopy(sc);
-  if(weekly(st))sc=beatCopy(st,beat,laterCopy(st,adaptWeekly(st,sc,tutScene('d2.practice')!)));
+  if(weekly(st))sc=beatCopy(st,beat,adaptWeekly(st,sc,tutScene('d2.practice')!));
   }
   const script = { ...sc, lines: spoken(sc.id, sc.lines)!, ...(sc.choice ? { choice: { ...sc.choice, options: sc.choice.options.map((o) => ({ ...o, ...(o.lines ? { lines: spoken(sc.id, o.lines) } : {}) })) } } : {}), ...(sc.after ? { after: spoken(sc.id, sc.after) } : {}) };
-  return applyEdits(script, (o) => ownFx(script, o));
+  return applyEdits(script);
 }
 const AXIS = [['c', 'chemi'], ['r', 'rapport'], ['g', 'guard']] as const;
-/** 대본 효과표에 있던 지표를 문법으로 */
-function ownFx(sc: TutScene, o: TutOpt): string {
-  const meta = optMeta(sc, o, RULES), who = sc.choice?.to;
-  if (!meta || !who) return '';
-  return fxText([...AXIS.flatMap(([k, key]) => (meta.rel[k] ? [{ who, key, by: meta.rel[k]! }] : [])), ...(meta.noExp ? [] : [{ who: 'manager', key: meta.skill, by: RULES.talk.expPerTalk }])]);
+/** 답과 대본 효과표를 한 줄로(원고가 바뀌면 멈추는 시험이 읽는다): ▸ 답 {표승재::호감도+2}{나::마음+1} */
+export function choiceRow(sc: TutScene, o: TutOpt): string {
+  const meta = optMeta(sc, o, RULES);
+  if (!meta) return optionText(o);
+  const rel = AXIS.flatMap(([k, key]) => { const n = meta.rel[k]; return n ? [`${REL_LABEL[key]}${n > 0 ? '+' : ''}${n}`] : []; }).join(', ');
+  return `${optionText(o)} ${rel && `{${NAMES[sc.choice!.to!]}::${rel}}`}${meta.noExp ? '' : `{나::${skillName(meta.skill)}+${RULES.talk.expPerTalk}}`}`.trimEnd();
 }
-/** 이벤트맵에 적는 답 한 줄 */
-export const choiceRow = (sc: TutScene, o: TutOpt) => optionText(o, (x) => ownFx(sc, x));
 function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   sc=sceneScript(st,sc);
   const out = { rec: false };
@@ -437,21 +438,22 @@ function fullView(st: GameState, R: Rules, sc: TutScene): TutView {
   };
 }
 const guestScenes: TutScene[] = rivalWeek as TutScene[];
-export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? addedScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes) ?? week1Scene(id) ?? partScene(id);
-/** 하루 중간에 나올 첫 주 이야기 가운데 아직 안 본 것. 하루는 이미 끝나 있으므로 밤의 급한 일은 따지지 않는다 */
+export const tutScene = (id: string): TutScene | undefined => id===firstRehearsal.id ? firstRehearsal : TS.scenes.find((s) => s.id === id) ?? guestScenes.find(s=>s.id===id) ?? scriptScene(id) ?? sideScene(id,TS.scenes) ?? placeScene(id);
+/** 하루 중간에 나올 이야기 가운데 아직 안 본 것. 하루는 이미 끝나 있으므로 밤의 급한 일은 따지지 않는다 */
+const over=(st:GameState,id:string)=>isEvent(id)?!ready(st,id):tutSeen(st,id);
 export const beatView=(st:GameState,R:Rules,spot:Spot):TutView|null=>{
-  const id=beatIds(st,spot).find(x=>!tutSeen(st,x));
-  return id?tutView(st,R,tutScene(id)!):null;
+  const id=spotIds(st,spot).find(x=>!over(st,x));
+  return !id?null:isEvent(id)?eventView(st,R,id):tutView(st,R,tutScene(id)!);
 };
 /** 오늘 연습실 라이브 사이에 나올 이야기가 남았는가 */
-export const beatsLeft=(st:GameState):boolean=>(['start','noon','end'] as const).some(k=>beatIds(st,k).some(x=>!tutSeen(st,x)));
+export const beatsLeft=(st:GameState):boolean=>(['start','noon','end'] as const).some(k=>spotIds(st,k).some(x=>!over(st,x)));
 /** 다시 열었을 때 이어 볼 자리: 0 연습 전 · 1 오전 연습 · 2 점심 · 3 오후 연습 */
 export function beatStep(st:GameState):number{
-  const seen=(k:Spot)=>beatIds(st,k).filter(x=>tutSeen(st,x)).length,all=(k:Spot)=>beatIds(st,k).length;
+  const seen=(k:Spot)=>spotIds(st,k).filter(x=>over(st,x)).length,all=(k:Spot)=>spotIds(st,k).length;
   if(seen('start')<all('start'))return 0;
   if(all('noon')&&seen('noon')===all('noon'))return 3;
-  const noon=beatIds(st,'noon')[0];
-  return noon&&tutSeen(st,noon)?2:all('start')?1:0;
+  const noon=spotIds(st,'noon')[0];
+  return noon&&over(st,noon)?2:all('start')?1:0;
 }
 /** 소개 · 프롤로그처럼 화면이 직접 부르는 장면(이미 본 장면이면 null). */
 export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
@@ -466,25 +468,23 @@ export function tutGet(st: GameState, R: Rules, id: string): TutView | null {
 const dayOk = (st: GameState, sc: TutScene): boolean => (sc.dayMin !== undefined ? st.day >= sc.dayMin && (sc.dayMax === undefined || st.day <= sc.dayMax) : sc.day === st.day);
 /** 지금 보일 장면(없으면 null): 날 · 시간대가 맞고, 안 봤고, 조건이 맞고, 급한 사건 · 전화가 없을 때. 하루에 여러 장면이면 파일 순서대로 하나씩. */
 export function tutPick(st: GameState, R: Rules, slot: Exclude<TutSlot, 'prologue' | 'intro'>): TutView | null {
+  const t = tutFlags(st)['test:scene']; // 이벤트 툴의 테스트 플레이가 고른 장면(src/dev/test-start.ts)
+  if (t && !tutSeen(st, t)) return tutView(st, R, tutScene(t)!);
   // Old saves can finish the first-night contact they already started.
   if(weekly(st)&&!week1Day(st)&&st.day===0&&tutSeen(st,'d1.first-practice'))return null;
   if(weekly(st)&&(st.day>0||week1Day(st))){
-    if(st.mode!=='active'||!fixedOfT(st)||busy(st))return null;
-    const sequence=[...weeklyScenes(st,slot)];
-    if(slot==='night' && st.phase==='night' && st.opening?.flow==='fixed4' && st.day<56){
-      for(const sc of guestScenes){
-        if(st.day >= (sc.dayMin ?? sc.day!) && st.day <= (sc.dayMax ?? sc.day!)) sequence.push(sc.id);
-      }
-    }
-    for(const id of sequence){
-      if(tutSeen(st,id))continue;
+    if(!fixedOfT(st)||busy(st))return null;
+    for(const id of weeklyScenes(st,slot)){
+      if(over(st,id))continue;
+      if(isEvent(id))return eventView(st,R,id);
+      if(st.mode!=='active')continue; // 본편은 활동기에만, 새 이벤트는 공백기에도
       if(st.day===7&&id.startsWith('d1.')&&!tutSeen(st,'d1.first-practice'))continue;
       if((id.startsWith('w08')||id.startsWith('w10'))&&!st.opening?.t4?.script&&!st.firstWeek08?.edition)continue;
       if(id.startsWith('w10')&&!['T01','T02','T03','T20'].every(who=>st.members.some(m=>m.id===who)))continue;
       if(id.endsWith('.link')&&!tutSeen(st,id==='w02.link'?'w02.office':id.split('.')[0]!))continue;
       const sc=tutScene(id)!;
       if(id==='w03.side-cover' ? !tutSeen(st,'w3.files')&&!tutSeen(st,'d3.files') :
-         id!=='d7.exit'&&id!=='d2.doha'&&id!=='d3.front'&&!(week1Day(st)&&st.day<4)&&!tutCond(st,R,sc.when))continue;
+         id!=='d7.exit'&&id!=='d2.doha'&&id!=='d3.front'&&st.day>=7&&!tutCond(st,R,sc.when))continue; // 첫 주 장면은 원고의 조건을 따지지 않는다
       return tutView(st,R,sc);
     }
     return null;
@@ -564,7 +564,8 @@ export const tutPending = (st: GameState, R: Rules): boolean =>
 
 // ── 저장 ────────────────────────────────────────────
 /** 답 고르기(장면마다 한 번 — 다시 불러도 같은 답). 막혔으면 false. 몇 답은 실제 일을 함께 한다: 걱정 반응 글 속 멤버를 칸에 남기고, 「지금 물어본다」는 그 멤버에게 LINK로 먼저 연락(실제 먼저 연락 횟수를 씀). */
-export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rules): boolean {
+export function tutChoose(st: GameState, sceneId: string, optId: string, R: Rules = RULES): boolean {
+  if (isEvent(sceneId)) return eventChoose(st, R, sceneId, optId);
   const sc = tutScene(sceneId);
   const script = sc && sceneScript(st, sc).choice?.options, raw = sc?.choice?.options;
   const opt = script?.find((o) => o.id === optId) ?? raw?.find((o) => o.id === optId);
@@ -573,9 +574,9 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   if (saved && (tutSeen(st, sc.id) || [...script ?? [], ...raw ?? []].some((o) => o.id === saved))) return false;
   if (sc.id === 'd5.react-tired') {
     const who = tiredMember(st);
-    if (opt.id === 'now' && (!R || !who || !canAsk(st, R))) return false; // 연락할 수 없으면 고를 수 없음(화면에서도 안 보임)
+    if (opt.id === 'now' && (!who || !canAsk(st, R))) return false; // 연락할 수 없으면 고를 수 없음(화면에서도 안 보임)
     if (who) setFlag(st, 'd5.tired.who', who);
-    if (opt.id === 'now' && R && who) sendFirst(st, who, 'hi', R);
+    if (opt.id === 'now' && who) sendFirst(st, who, 'hi', R);
   }
   if (sceneId===firstRehearsal.id && st.firstWeek08 && (optId==='yes'||optId==='no'))
     st.firstWeek08.practiceAnswer=optId;
@@ -583,33 +584,21 @@ export function tutChoose(st: GameState, sceneId: string, optId: string, R?: Rul
   for (const [k, v] of Object.entries(opt.set ?? {})) setFlag(st, k, v);
   if(weekly(st)&&sc.id==='d2.junhee')setFlag(st,'junhee.ansday',String(st.day));
   // 대본 효과표(DAY 2 15:10 · 18:12): 고른 답 하나의 관계 · 기술 경험을 한 번만(같은 키는 다시 안 줌 — 다시 읽기 · 불러오기에도)
-  const relWas = Object.fromEntries(st.members.map((m) => { const n = stageOfMember(st, m.id, R ?? RULES); return [m.id, { n, name: savedName(st, m.id, stageDef(n).saved, R ?? RULES) }]; }));
-  const keep = (rows: (FxGauge | null)[]) => { const list = rows.filter((x) => x); if (list.length) setFlag(st, `fx:${sc.id}.${sc.choice!.id}`, JSON.stringify(list)); };
-  if (opt.fx) {
-    const got = payFx(st, opt.fx, R ?? RULES, opt.label), short = { chemi: 'c', rapport: 'r', guard: 'g' } as Record<string, string>;
-    keep(got);
-    const who = [...new Set(got.filter((x) => short[x.key]).map((x) => x.who))];
-    if (who.length) {
-      setFlag(st, `rp:${sc.id}.${sc.choice.id}`, who.map((id) => `${id}:${got.filter((x) => x.who === id && short[x.key]).map((x) => short[x.key]! + x.by).join(',')}`).join(';'));
-      setFlag(st, `rs:${sc.id}.${sc.choice.id}`, JSON.stringify(who.map((id) => { const n = stageOfMember(st, id, R ?? RULES); return { id, from: relWas[id]!.n, to: n, was: relWas[id]!.name, now: savedName(st, id, stageDef(n).saved, R ?? RULES) }; })));
-    }
-    return true;
-  }
-  const meta = R ? optMeta(sc, opt, R) : null;
-  if (R && meta && sc.choice.to) {
-    // 연출(DEC-195)용: 적용 전 단계와 저장해 둔 이름. 판정 함수는 게임과 같은 것(relStageOf · savedName)
-    const snap = (id: string) => { const n = stageOfMember(st, id, R); return { n, name: savedName(st, id, stageDef(n).saved, R) }; };
-    const was = snap(sc.choice.to);
+  const at = `${sc.id}.${sc.choice.id}`, moved = watchRel(st, R), meta = optMeta(sc, opt, R);
+  let got: FxGauge[] = [];
+  if (meta && sc.choice.to) {
     const res = payTalk(st, R, { key: `tut:${sc.id}:${opt.id}`, talkId: `tut:${sc.id}`, label: opt.label, meta, targets: [sc.choice.to] });
-    if (res?.text) setFlag(st, `r:${sc.id}.${sc.choice.id}`, res.text);
-    keep([...(res?.parts ?? []).flatMap((x) => AXIS.map(([k, key]) => (x[k] ? gaugeOf(st, R, x.member, key, x[k]!) : null))), ...(res?.exp ? [gaugeOf(st, R, 'manager', res.exp.skill, res.exp.by)] : [])]);
-    // 공개 관계 값 변화만 구조로 남김(대본 로그 결과 줄 · DEC-150). 기술 · 숨김 값은 안 남김
-    const rp = (res?.parts ?? []).flatMap((x) => { const b = (['c', 'r', 'g'] as const).filter((k) => x[k]).map((k) => `${k}${x[k]}`); return b.length ? [`${x.member}:${b.join(',')}`] : []; }).join(';');
-    if (rp) {
-      setFlag(st, `rp:${sc.id}.${sc.choice.id}`, rp);
-      const now = snap(sc.choice.to);
-      setFlag(st, `rs:${sc.id}.${sc.choice.id}`, JSON.stringify([{ id: sc.choice.to, from: was.n, to: now.n, was: was.name, now: now.name }]));
-    }
+    if (res?.text) setFlag(st, `r:${at}`, res.text);
+    got = [...(res?.parts ?? []).flatMap((x) => AXIS.map(([k, key]) => (x[k] ? gaugeOf(st, R, x.member, key, x[k]!) : null))), ...(res?.exp ? [gaugeOf(st, R, 'manager', res.exp.skill, res.exp.by)] : [])].filter((x) => x !== null);
+  }
+  const more = note(st, R, 'TUT/' + sc.id, opt.id);
+  if (more.length) got = joinGauges(got, more);
+  if (got.length) setFlag(st, `fx:${at}`, JSON.stringify(got));
+  // 공개 관계 값 변화만 구조로 남김(대본 로그 결과 줄 · DEC-150, 연출 DEC-195). 기술 · 숨김 값은 안 남김
+  const rel = moved(got);
+  if (rel.length) {
+    setFlag(st, `rp:${at}`, rel.map((x) => `${x.id}:${AXIS.flatMap(([k]) => (x[k] ? [k + x[k]] : [])).join(',')}`).join(';'));
+    setFlag(st, `rs:${at}`, JSON.stringify(rel.map(({ id, from, to, was, now }) => ({ id, from, to, was, now }))));
   }
   return true;
 }
@@ -618,10 +607,11 @@ export function takeDohaStory(st:GameState,R:Rules){
   if((weekly(st)||shortIntro(st))&&tutPick(st,R,'morning')?.id==='d4.morning'&&tutDone(st,R,'d4.morning'))setFlag(st,'b.doha','yes');
 }
 export function tutDone(st: GameState, R: Rules, id: string): boolean {
+  if (isEvent(id)) return eventDone(st, R, id);
   const sc = tutScene(id);
   if (!sc || !fixedOfT(st) || tutSeen(st, id)) return false;
   if ((id === 'd1.name' || id === 'd1.named') && week1Day(st) && !st.naming?.group) return false; // 이름을 지어야 넘어감(DEC-393)
-  if ((guestScenes.includes(sc) || addedScenes.includes(sc)) && sc.choice && !tutFlags(st)[`c:${id}.${sc.choice.id}`]) return false;
+  if (guestScenes.includes(sc) && sc.choice && !tutFlags(st)[`c:${id}.${sc.choice.id}`]) return false;
   if(shortIntro(st)){
     if(id==='d1.greet'&&(st.day!==2||!tutFlags(st)['c:d1.greet.greet']))return false;
     if(id==='d1.named'&&!st.naming?.group)return false;
@@ -654,6 +644,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
   if(weekly(st)&&id==='d4.morning')setFlag(st,WEEK4_FLAG,'1');
   if(weekly(st)&&id==='w08')setFlag(st,WEEK8_FLAG,'1');
   setFlag(st, `s:${id}`, '1');
+  note(st, R, 'TUT/' + id);
   markSeen(st, id);
   if(weekly(st)&&(id==='d6.visit'||id==='w08'))pulseLinkLife(st,R,'morning');
   for (const [k, v] of Object.entries(sc.set ?? {})) setFlag(st, k, v);
@@ -666,7 +657,7 @@ export function tutDone(st: GameState, R: Rules, id: string): boolean {
     const room=id==='w08.link'?'T01':'T02';
     introLog(st,'intro:'+id,room,view.lines.filter(l=>l.who==='manager'||l.who===room).map(l=>[l.who,l.text]));
   }
-  if(weekly(st)&&id==='w02.office')tutDone(st,R,'w02.link'); // 단톡은 따로 장면을 띄우지 않고 LINK로 도착(DEC-355)
+  if(weekly(st)&&id==='w02.office'&&open(st,'TUT/w02.link'))tutDone(st,R,'w02.link'); // 단톡은 따로 장면을 띄우지 않고 LINK로 도착(DEC-355)
   if (id === 'd1.dm' || id === 'd1.group') saveIntroThread(st, view);
   if(weekly(st)&&id==='d1.greet'&&st.firstWeek08)st.firstWeek08.video=true;
   if (id==='d3.time-a' && st.firstWeek08) saveIntroThread(st, {...view,lines:[],after:part(view.after,0,week08.morning.after.length,view.size?.after)}, st.day*1440+543);
@@ -737,7 +728,10 @@ export function tutTask(st: GameState, task: string, members: string[] = [], gra
 /** 소개 · 프롤로그 장면을 봤음으로 적음(화면이 `keep`으로 직접 다뤄 장면 끝 기록이 없던 것) — 7일째 「인계」 · 「현관」 장면의 조건이 읽음. */
 export function tutIntroMark(st: GameState, ids: string[]): void {
   const f = fixedOfT(st);
-  if (f?.script) for (const id of ids) { setFlag(st, `s:${id}`, '1'); markSeen(st, id); }
+  if (f?.script) for (const id of ids) {
+    if (id.startsWith('d1.pro-') && !tutSeen(st, id)) note(st, RULES, 'TUT/' + id); // 프롤로그는 tutDone을 거치지 않는다
+    setFlag(st, `s:${id}`, '1'); markSeen(st, id);
+  }
 }
 
 /** 공식 글을 올렸다(대본 판 DAY 5만): 사진 · 예약 여부를 칸에 남김. 반응 장면 · 예약 대화가 이 칸과 실제 글을 함께 읽음. */

@@ -3,10 +3,11 @@ import { pinPlan } from './pin-plan';
 import { expect, it } from 'vitest';
 import { act, monday, R } from './week1';
 import { beatView, tutPick, tutScene, tutSeen, tutView } from '../src/core/tutscene';
-import { nightBeats } from '../src/core/week-beats';
+import { placed, type Place } from '../src/core/weekly-prologue';
 import third from '../data/week03-additions.json';
 import final from '../data/first-team-final.json';
-import plan from '../data/week2-8-day.json';
+import days from '../data/event-days.json';
+import copy from '../data/event-copy.json';
 import script from '../data/weekly-scripts.json';
 import type { GameState } from '../src/core/model';
 pinPlan();
@@ -14,6 +15,8 @@ pinPlan();
 const text = (s: GameState, id: string) => { const v = tutView(s, R, tutScene(id)!); return [...v.lines, ...v.after].map((l) => l.text); };
 const read = (s: GameState, id: string, pick = 0) => { const v = tutView(s, R, tutScene(id)!); if (v.choice) expect(act.tut.choose(s, id, v.choice.options[pick]!.id), id).toBe(true); expect(act.tut.done(s, id), id).toBe(true); };
 const body = (rows: string[]) => rows.map((r) => r.replace(/^(나|표승재|진태건|남도하|안준희):/, ''));
+const BEATS = ['start', 'noon', 'end'] as const;
+const nightBeats = (s: GameState) => BEATS.flatMap((k) => placed(s, k));
 /** 밤만 남은 날(라이브가 없던 날)의 순서로 끝까지 읽는다 */
 const night = (s: GameState, day: number, pick = 0) => {
   s.day = day; s.phase = 'night'; s.incidents = []; s.queue = [];
@@ -57,11 +60,14 @@ it.each([[0, 'time'], [1, 'front']])('지도대로 하루하루 나온다(준희
 it('하루 중간의 자리: 연습 전 · 점심 · 연습 끝', () => {
   const s = start();
   s.phase = 'night';
-  for (const spot of ['start', 'noon', 'end'] as const) for (const [d, ids] of Object.entries(plan[spot] as Record<string, string[]>)) {
-    if (['d3.front', 'd2.doha', 'w07.side-route'].includes(ids[0]!)) continue; // 조건이 있는 장면
-    s.day = Number(d);
-    expect(beatView(s, R, spot)?.id).toBe(ids[0]);
-    const v = tutView(s, R, tutScene(ids[0]!)!), [title, time] = (plan.titles as Record<string, string[]>)[ids[0]!]!;
+  // 칸마다 그날의 첫 장면
+  const rows = Object.entries(days.scenes as Record<string, Place>).filter(([, p], i, all) => p.day! >= 7 && BEATS.some((k) => k === p.spot) && all.findIndex(([, q]) => q.day === p.day && q.spot === p.spot) === i);
+  expect(rows).toHaveLength(15);
+  for (const [id, { day, spot, title, time }] of rows) {
+    if (['d3.front', 'd2.doha', 'w07.side-route'].includes(id)) continue; // 조건이 있는 장면
+    s.day = day!;
+    expect(beatView(s, R, spot)?.id).toBe(id);
+    const v = tutView(s, R, tutScene(id)!);
     expect(v.chapter).toBe(`WEEK 0${Math.floor(s.day / 7) + 1} · ${title}`);
     expect(v.time).toBe(time);
     expect(v.slot).toBe('morning'); // 낮 배경
@@ -89,7 +95,7 @@ it('나눠 읽어도 빠지는 줄이 없다', () => {
   const v = tutView(s, R, tutScene('d3.files')!);
   expect(files).toEqual(expect.arrayContaining(body([...third.ice, ...third.song])));
   expect(files.at(-1)).toContain('일단 표승재부터 찾았다.');
-  expect(v.lines.map((l) => l.text).slice(0, 2)).toEqual([plan.lead['d3.files'][0], '승재야.']);
+  expect(v.lines.map((l) => l.text).slice(0, 2)).toEqual([copy.lead['d3.files'][0], '승재야.']);
   expect(v.choice?.options).toHaveLength(2);
   expect(v.after).toHaveLength(0);
   expect(text(s, 'w3.retake')).toHaveLength(third.four.length);
@@ -104,8 +110,8 @@ it('고친 말과 자르는 줄이 원고에 그대로 있다', () => {
   const s = start();
   const all: Record<string, string[]> = {};
   Object.assign(s.opening!.t4!.flags!, { 'd1.greet': 'B' });
-  for (const [id, d] of [['w02.lesson', 8], ['d3.files', 16], ['w3.retake', 17], ['d3.night', 17], ['d4.morning', 21], ['d2.doha', 24]] as const) { s.day = d; if (id === 'd2.doha') s.opening!.t4!.flags!['w4.day'] = '1'; all[id] = text(s, id); }
-  for (const [id, m] of Object.entries(plan.edits)) for (const [from, to] of Object.entries(m)) { expect(all[id], to).toContain(to); expect(all[id]).not.toContain(from); }
+  for (const [id, d] of [['d1.night', 0], ['d1.name', 0], ['d2.office', 1], ['b.handover', 2], ['w02.lesson', 8], ['d3.files', 16], ['w3.retake', 17], ['d3.night', 17], ['d4.morning', 21], ['d2.doha', 24]] as const) { s.day = d; if (id === 'd2.doha') s.opening!.t4!.flags!['w4.day'] = '1'; all[id] = text(s, id); }
+  for (const [id, m] of Object.entries(copy.edits as Record<string, Record<string, string>>)) for (const [from, to] of Object.entries(m)) { expect(all[id], to).toContain(to); expect(all[id]).not.toContain(from); }
 });
 
 it('나누기 전에 통째로 읽은 저장에는 조각이 다시 나오지 않는다', () => {

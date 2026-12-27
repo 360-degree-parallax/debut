@@ -4,6 +4,7 @@
 // 방출 버튼 없음: 멤버를 내보내는 함수는 여기 붙잡기 흐름 안에서만 부른다.
 import { teamSize } from './opening';
 import type { Rules } from './config';
+import { note } from './story-mark';
 import { addSignal, feedOpen } from './feed';
 import { ensureChat } from './chat';
 import { forceIncident } from './incidents';
@@ -168,6 +169,7 @@ export function exitTalk(st: GameState, answer: string, R: Rules): ExitError | n
     ex.lines.push(say(st, T().talkLose, id));
     ex.step = 'money';
   }
+  note(st, R, 'LIFE/exit', answer, 'talk');
   return null;
 }
 
@@ -186,6 +188,7 @@ export function exitMoney(st: GameState, kind: string, R: Rules): ExitError | nu
   if (kind !== 'let' && !MONEY_KINDS.includes(kind as MoneyKind)) return '없는 답';
   if (moneyBlock(st, kind, R)) return '잔고';
   ex.money = kind;
+  note(st, R, 'LIFE/exit', kind, 'money');
   const id = ex.member;
   if (kind === 'let') { leave(st, life, ex, R); return null; }
   const M = L(R).exit.money;
@@ -217,6 +220,7 @@ function finish(st: GameState, life: LifeState, ex: ExitCase, result: NonNullabl
   life.lastExit = st.day;
   if (result !== 'leave') (life.calm ??= {})[ex.member] = st.day + (L(R).exit.cooldown ?? 0);
   life.exits.push({ member: ex.member, name: ex.name, day: st.day, result });
+  note(st, R, 'LIFE/exit');
 }
 
 /** 정말 나감: 팀에서 빠짐 · 팬 흔들림(BUZZ · 기사) · 남은 멤버 관계 사건 · 보충 캐스팅이 열림. */

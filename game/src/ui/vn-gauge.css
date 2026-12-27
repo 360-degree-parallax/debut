@@ -2,6 +2,8 @@
 .vn.sl .vn-gauge{position:absolute;z-index:3;right:max(20px,env(safe-area-inset-right));top:max(15dvh,58px);width:clamp(178px,25vw,250px);max-height:52dvh;overflow:hidden;display:grid;gap:clamp(6px,2dvh,12px);pointer-events:none;
   color:#fff;font-family:var(--px-ui-font);padding:clamp(8px,2.4dvh,14px) 14px;border-radius:12px;background:#140d28d9;animation:vg-in .25s ease-out both}
 .vn.sl .vn-gauge[data-wide]{grid-template-columns:1fr 1fr;width:clamp(300px,42vw,440px);column-gap:16px}
+.vn.sl .vn-gauge:has(.vg-who:nth-child(5)){grid-template-columns:repeat(3,1fr);width:min(66vw,640px)}
+.vn.sl .vn-gauge:has(.vg-who:nth-child(3)):has(li:nth-child(3)){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;width:min(94vw,860px)}
 .vn-gauge h3{margin:0 0 4px;display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.25;font-weight:var(--px-w-strong)}
 .vn-gauge h3 .px-face{--px-face:24px;width:24px;height:24px}
 .vn-gauge ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}

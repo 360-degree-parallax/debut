@@ -5,6 +5,7 @@ import { feedOpen, postArticle } from './feed';
 import type { Rules } from './config';
 import { CORE_SKILLS, type GameState, type Grade } from './model';
 import { openEval } from './opening';
+import { note } from './story-mark';
 import { centerId, partsOf, type PartAxis } from './team';
 
 export const ROAD = road;
@@ -46,6 +47,7 @@ export function sitBackstage(st: GameState, id: string, R: Rules): boolean {
   if (!e?.debut || e.sat !== undefined || !st.members.some((m) => m.id === id)) return false;
   e.sat = id;
   applyEvent(st, { id: `debut:sit:${e.day}`, day: st.day, minute: st.minute, kind: 'activity', deltas: [{ kind: 'state', member: id, stat: 'motivation', by: R.opening.evalFirst.motivation }], contacts: [], memories: [] }, R);
+  note(st, R, 'EVAL/debut', id, 'sit'); note(st, R, 'EVAL/debut');
   return true;
 }
 

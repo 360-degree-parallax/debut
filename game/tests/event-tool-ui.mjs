@@ -1,0 +1,439 @@
+// 이벤트 툴(play/events.html): 지표 → 이벤트 → 맵에 놓기 → 옮기기 → 있던 이벤트 고치기 → 되돌리기 → 다시 열기 → GitHub 저장 세 길 → 테스트 플레이, 그리고 가로 여섯 화면 크기.
+// 실행(game/에서): node tests/event-tool-ui.mjs [이미 만든 html]  (SHOT=폴더 를 주면 그림을 남김)
+import { createRequire } from 'node:module';
+import { execFileSync, execSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, join, resolve } from 'node:path';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
+const html = resolve(process.argv[2] ?? '../play/events.html');
+if (!process.argv[2]) execFileSync(process.execPath, ['tools/event-tool/build.mjs'], { stdio: 'inherit' });
+
+// 배포한 곳처럼 게임과 같은 출처에서 연다. 그림은 public에서 준다
+const TYPE = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const server = createServer((q, r) => {
+  const path = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  if (path === '/') return r.writeHead(200, { 'content-type': TYPE['.html'] }).end('<title>game</title>'); // 테스트 플레이가 여는 게임 자리
+  const file = path === '/events.html' ? html : [join(html, '..', path), join('public', path)].find((f) => existsSync(f));
+  if (path === '/favicon.ico') return r.writeHead(204).end();
+  file ? r.writeHead(200, { 'content-type': TYPE[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file)) : r.writeHead(404).end();
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const url = `http://127.0.0.1:${server.address().port}/events.html`;
+
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, env: { ...process.env, LC_ALL: 'C.UTF-8' } }); // 한글 파일 이름
+  const errors = [];
+  const open = async (width, height, more = {}) => {
+    const c = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', ...more }), p = await c.newPage();
+    p.setDefaultTimeout(8000);
+    p.on('pageerror', (e) => errors.push(`${width} ${e.message}`));
+    p.on('console', (m) => m.type() === 'error' && errors.push(`${width} ${m.text()} ${m.location().url}`));
+    await p.goto(url); await p.waitForFunction(() => window.TOOL);
+    const shot = (name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/tool-${width}x${height}-${name}.png` });
+    return { c, p, shot, by: (name, role = 'button') => p.getByRole(role, { name, exact: true }), mine: () => p.evaluate(() => TOOL.mine) };
+  };
+
+  // ── 처음부터 끝까지
+  const { c, p, shot, by, mine } = await open(1363, 800);
+  await shot('map');
+  await by('데이터베이스').click(); await by('지표').click(); await by('새 지표').click();
+  await by('이름', 'textbox').fill('녹음 결과'); await p.keyboard.press('Tab');
+  const stat = Object.keys((await mine()).stats)[0];
+  assert.match(stat, /^v\./); assert.equal((await mine()).stats[stat].name, '녹음 결과');
+  await shot('stat');
+
+  await by('이벤트').click(); await by('새 이벤트').click();
+  await by('제목', 'textbox').fill('승재의 첫 녹음');
+  await p.locator('.chips.wrap button').first().click();
+  await by('＋ 글').click(); await p.keyboard.type('녹음실 불이 켜졌다.'); await p.keyboard.press('Enter'); await p.keyboard.type('준비됐어?');
+  await p.locator('.say').nth(1).getByLabel('말하는 사람').selectOption('manager');
+  await by('＋ 답 고르기').click();
+  await p.locator('.arm').nth(0).locator('b[contenteditable]').click(); await p.keyboard.type('한 번만 더 가자.');
+  await p.locator('.arm').nth(1).locator('b[contenteditable]').click(); await p.keyboard.type('오늘은 여기까지.');
+  await p.locator('.arm').nth(0).getByText('＋ 지표', { exact: true }).click(); await by('넣기').click();
+  await by('＋ 지표 바꾸기').click(); await by('＋ 조건 분기').click();
+  const fork = p.locator('.cmds > .branch').nth(1);
+  await fork.getByLabel('이어지는 이벤트').first().selectOption('+');
+  await shot('event');
+  let m = await mine();
+  const [id, next] = Object.keys(m.events), e = m.events[id];
+  assert.deepEqual(e.cmds.map((x) => x.c), ['say', 'say', 'ask', 'set', 'if']);
+  assert.deepEqual(e.cmds[0], { c: 'say', who: '', text: '녹음실 불이 켜졌다.' }); assert.equal(e.cmds[1].who, 'manager');
+  assert.deepEqual(e.cmds[2].opts.map((o) => o.label), ['한 번만 더 가자.', '오늘은 여기까지.']); assert.equal(e.cmds[2].opts[0].fx[0].stat, 'rapport');
+  assert.deepEqual(e.cmds[3], { c: 'set', stat, who: 'team', op: '=', a: { rand: [1, 100] } });
+  assert.equal(e.cmds[4].arms[0].go, next); assert.equal(e.id, undefined);
+  assert.deepEqual(await fork.locator('.pct').allTextContents(), ['41%', '59%']);
+  await p.locator('.say').first().hover(); await p.locator('.say').first().getByLabel('글 아래로').click();
+  assert.equal((await mine()).events[id].cmds[0].text, '준비됐어?');
+  await p.keyboard.press('Control+z'); assert.equal((await mine()).events[id].cmds[1].text, '준비됐어?');
+  // 지표의 이름을 바꿔도 이어져 있고, 쓰고 있으면 못 지운다
+  await p.evaluate((x) => TOOL.openItem('지표', x), stat); await by('이름', 'textbox').fill('첫 녹음 결과'); await p.keyboard.press('Tab');
+  await by('지우기').click(); assert.match(await p.locator('.toast').textContent(), /승재의 첫 녹음.*쓰고 있어요/);
+  // PULSE · 메일에는 답 고르기가 없다
+  await by('이벤트').click(); await by('새 이벤트').click(); await by('PULSE').click();
+  assert.equal(await by('＋ 답 고르기').count(), 0);
+  await by('이벤트 지우기').click(); assert.equal(Object.keys((await mine()).events).length, 2);
+
+  // 새로 생긴 빈 이벤트는 글을 적어야 저장된다
+  const write = async (text) => { await by('＋ 글').click(); await p.keyboard.type(text); await p.keyboard.press('Tab'); };
+  await p.evaluate((x) => TOOL.openItem('이벤트', x), next); await write('결과가 좋았다.');
+
+  // ── 맵 만들기 · 놓기 · 옮기기
+  await by('맵').click(); await by('맵 추가').click(); await p.keyboard.type('일본 활동'); await by('만들기').click();
+  await p.locator('.n.add').first().click(); await p.locator('.pane').getByText('승재의 첫 녹음', { exact: true }).click();
+  const map = Object.keys((await mine()).maps)[0];
+  assert.deepEqual((await mine()).days[id], { spot: 'night', order: 10, map, lane: '첫째 주' });
+  await by('고치기').click(); await p.locator('.whens').getByRole('button', { name: '메인' }).click(); await p.getByLabel('몇 주').fill('2'); await p.keyboard.press('Tab'); await p.getByLabel('요일').selectOption('2');
+  assert.equal((await mine()).days[id].day, 9);
+  await p.getByLabel('맵', { exact: true }).selectOption('본편');
+  m = await mine(); assert.equal(m.days[id].day, 9); assert.equal(`${m.days[id].lane} ${m.days[id].sub}`, '2주 수');
+  await p.evaluate((x) => TOOL.go(x), id); await shot('placed');
+  const drag = async (key, dy) => {
+    const b = await p.locator('.n.ev.sel:not(.ref)').boundingBox();
+    await p.mouse.move(b.x + 60, b.y + 20); await p.mouse.down(); await p.mouse.move(b.x + 60, b.y + 30, { steps: 3 }); await p.mouse.move(b.x + 60, b.y + 20 + dy, { steps: 8 });
+    await p.waitForFunction(() => document.querySelector('.n.gap')); await shot('drag'); await p.mouse.up();
+  };
+  const before = JSON.stringify((await mine()).days[id]);
+  await drag(id, 170);
+  assert.notEqual(JSON.stringify((await mine()).days[id]), before); assert.match(await p.locator('.toast').textContent(), /되돌리기/);
+  await p.keyboard.press('Control+z'); assert.equal(JSON.stringify((await mine()).days[id]), before);
+  await p.keyboard.press('Control+Shift+z'); assert.notEqual(JSON.stringify((await mine()).days[id]), before);
+
+  // ── 있던 이벤트
+  const [free, locked] = await p.evaluate(() => {
+    const l = [...TOOL.EV.values()].filter((v) => TOOL.DB.days[v.id.slice(4)]?.day > 7 && !v.old), ask = (v) => v.pages[0].list.some((x) => x.c === 'say' && typeof x.at === 'string') && v.pages.some((q) => q.list.some((x) => x.c === 'ask'));
+    return [l.find((v) => !TOOL.lockText(v) && ask(v))?.id, l.find((v) => TOOL.lockText(v))?.id];
+  });
+  assert.ok(free);
+  if (locked) { await p.evaluate((x) => TOOL.openItem('이벤트', x), locked); assert.equal(await p.locator('.seat').count(), 0); assert.ok(await p.locator('.none.lock').count()); }
+  await p.evaluate((x) => TOOL.openItem('이벤트', x), free);
+  const line = p.locator('.say p[contenteditable]').first(), was = await line.textContent();
+  await line.click(); await p.keyboard.press('End'); await p.keyboard.type(' 정말로.'); await p.keyboard.press('Enter'); await p.keyboard.type('새로 넣은 줄.'); await p.keyboard.press('Tab');
+  await p.locator('.arm').first().getByText('＋ 지표', { exact: true }).click(); await by('넣기').click();
+  await shot('old');
+  m = await mine();
+  const edit = m.lines[free.slice(4)][0];
+  assert.ok(edit.at.endsWith(was)); assert.equal(edit.add.length, 2); assert.ok(edit.add[0].endsWith(was + ' 정말로.')); assert.ok(edit.add[1].endsWith('새로 넣은 줄.'));
+  assert.equal(Object.values(m.marks[free + '#main'].fx)[0][0].stat, 'rapport');
+  await p.locator('.arm').first().getByText('＋ 이어지는 이벤트').click();
+  await write('그 뒤의 이야기.');
+  m = await mine();
+  assert.equal(Object.values(m.events).at(-1).cond.ev, free);
+  // 답이 있어야 나오는 이벤트는 테스트 플레이에 그 답을 함께 넘긴다
+  const [tab] = await Promise.all([c.waitForEvent('page'), p.locator('.play').click()]);
+  assert.match(tab.url(), /\/\?test=e\./); await tab.close();
+  const sent = await p.evaluate(() => JSON.parse(localStorage['debut-test']));
+  assert.equal(sent.answers[0].ev, free); assert.ok(sent.answers[0].ans); assert.deepEqual(sent.mine, m);
+
+  // ── 다시 열어도 남아 있고, 하나씩 되돌리면 사라진다
+  await p.reload(); await p.waitForFunction(() => window.TOOL);
+  assert.deepEqual(await mine(), m);
+  await p.locator('.top .mine').click(); await shot('changes');
+  const [got] = await Promise.all([p.waitForEvent('download'), by('파일로 받기').click()]);
+  assert.match(got.suggestedFilename(), /^\d{4}-\d\d-\d\d-\d{4}-.+\.json$/); const file = await got.path();
+  await by('모두 되돌리기').click(); assert.equal(Object.keys((await mine()).events).length, 0);
+  await p.locator('.pane input[type=file]').setInputFiles(file); await p.waitForFunction(() => Object.keys(TOOL.mine.events).length); assert.deepEqual(await mine(), m);
+  const count = await p.locator('.why.mine > .cut').count(); assert.equal(await p.locator('.top .mine b').textContent(), String(count));
+  await p.locator('.why.mine > .cut').filter({ hasText: '줄 고침' }).getByRole('button').last().click();
+  assert.equal((await mine()).lines[free.slice(4)], undefined);
+
+  // ── GitHub에 저장: 그대로 → 줄여서 → 복사
+  await p.keyboard.press('Escape'); await p.locator('.tosave').click();
+  await p.locator('.pane .why').first().waitFor(); await shot('save');
+  assert.match(await p.locator('.pane article > p.none').first().textContent(), /Propose changes.*Create pull request.*병합/); // main은 가지 보호라 PR로 들어간다
+  const grow = (n) => p.evaluate(({ x, n }) => { let t = 7; for (let i = 0; i < n; i++) { t = (t * 16807) % 2147483647; TOOL.mine.events[x].cmds.push({ c: 'say', who: '', text: n < 100 ? '오늘 영상 다시 봐도 웃기다. 매니저님 뒤에 있는 거 나만 봤나.' : t.toString(36) }); } return TOOL.sendLink(); }, { x: id, n });
+  let to = await grow(0); assert.equal(to.way, 'text'); assert.deepEqual(JSON.parse(new URL(to.url).searchParams.get('value')), await mine());
+  assert.match(to.url, /^https:\/\/github\.com\/360-degree-parallax\/debut\/new\/[^/]+\/04-scenario\/event-inbox\?filename=/);
+  to = await grow(60); assert.equal(to.way, 'zip'); assert.match(new URL(to.url).searchParams.get('value'), /^H4sI/); assert.ok(to.url.length <= 7500);
+  to = await grow(3000); assert.equal(to.way, 'copy'); assert.deepEqual(JSON.parse(to.text), await mine()); assert.ok(to.url.length <= 7500);
+  // 원래 글이 그새 바뀐 고침은 까닭을 보여 주고 저장을 막는다
+  await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ texts: { 'link-events.json': [['없어진 글', '고친 글']] } })));
+  await p.reload(); await p.waitForFunction(() => window.TOOL); await p.locator('.tosave').click();
+  assert.match(await p.locator('.pane .bad').textContent(), /원래 글이 달라져서/); assert.equal(await p.getByRole('link', { name: 'GitHub에서 열기' }).count(), 0);
+  // 아직 안 놓은 이벤트는 알리기만 하고 저장은 열린다
+  const store = async (x) => { await p.evaluate((v) => localStorage.setItem('debut.tool.2', JSON.stringify(v)), x); await p.reload(); await p.waitForFunction(() => window.TOOL); await p.locator('.tosave').click(); };
+  const loose = { title: '안 놓은 이벤트', kind: '장면', cmds: [{ c: 'say', who: '', text: '빈 연습실.' }] }, link = p.getByRole('link', { name: 'GitHub에서 열기' });
+  await store({ events: { 'e.loose': loose } });
+  await p.locator('.pane a[data-way]').waitFor();
+  assert.ok((await link.getAttribute('href')).startsWith('https://github.com/')); assert.match(await p.locator('.pane .bad').textContent(), /아직 어디에도 놓지 않아서/);
+  // 있던 이벤트의 없는 답을 가리키면 저장을 막는다
+  await store({ events: { 'e.loose': { ...loose, cond: { ev: free, ans: '없는 답' } } } });
+  assert.match(await p.locator('.pane .bad').textContent(), /지운 답/); assert.equal(await link.count(), 0);
+  await c.close();
+
+  // ── 세 갈래: 메인 · 기간 · 조건
+  {
+    const { c, p, shot, by, mine } = await open(1363, 800);
+    const one = (title, more = {}) => ({ title, kind: '장면', who: ['T01'], cmds: [{ c: 'say', who: '', text: '빈 연습실.' }], ...more });
+    const seed = async (events, days, maps = { 'm.t': { name: '일본 활동', lanes: ['첫째 주'] } }) => { await p.evaluate((v) => localStorage.setItem('debut.tool.2', JSON.stringify(v)), { maps, events, days }); await p.reload(); await p.waitForFunction(() => window.TOOL); };
+    const at = { map: 'm.t', lane: '첫째 주', order: 10, spot: 'night' };
+    await seed({ 'e.p': one('기간 이야기'), 'e.c': one('언젠가 이야기'), 'e.m': one('조건 붙은 메인', { cond: { stat: 'chemi', who: 'T01', min: 50 } }) },
+      { 'e.p': { ...at, day: 8 }, 'e.c': at, 'e.m': { map: '본편', lane: '2주', sub: '수', order: 10, day: 9, spot: 'night' } });
+    const day = async () => (await mine()).days['e.p'];
+    await p.evaluate(() => TOOL.go('e.p'));
+    await by('기간').click();
+    assert.deepEqual([(await day()).day, (await day()).until], [8, 14]);
+    await p.getByLabel('끝 요일').selectOption('4'); // 3주 월 → 3주 금
+    assert.equal((await day()).until, 18);
+    await p.getByLabel('끝 몇 주').fill('1'); await p.keyboard.press('Tab');
+    assert.match(await p.locator('.toast').textContent(), /끝이 시작보다 빨라요/); assert.equal((await day()).until, 18);
+    assert.equal(await p.getByLabel('끝 몇 주').inputValue(), '3');
+    await p.getByLabel('시작 몇 주').fill('4'); await p.keyboard.press('Tab');
+    assert.match(await p.locator('.toast').textContent(), /끝을 먼저/); assert.equal((await day()).day, 8);
+    await p.getByLabel('시간대').selectOption('morning'); assert.deepEqual([(await day()).day, (await day()).until, (await day()).spot], [8, 18, 'morning']);
+    assert.match(await p.locator('.seat').last().textContent(), /같은 멤버의 장면이 겹치면 다음 날/);
+    await shot('lane-period');
+
+    // 메인에 조건: 알려 주되 저장은 된다
+    await p.evaluate(() => TOOL.go('e.m'));
+    assert.match(await p.locator('.pane .by small').textContent(), /메인/);
+    await p.locator('.pane .bar button', { hasText: '고치기' }).click();
+    assert.equal(await p.locator('.warn').textContent(), '조건이 안 맞으면 이 이벤트는 안 나와요.');
+    await p.locator('.tosave').click(); await p.locator('.pane a[data-way]').waitFor();
+    assert.match(await p.locator('.pane .bad').textContent(), /조건 붙은 메인.*조건이 안 맞으면/);
+    await p.keyboard.press('Escape');
+
+    // 목록 거르기
+    await p.locator('.rail').getByText('이벤트', { exact: true }).click();
+    const only = p.getByRole('group', { name: '갈래' }), titles = () => p.locator('.items b').allTextContents();
+    await only.getByRole('button', { name: '기간' }).click();
+    assert.ok((await titles()).includes('기간 이야기') && !(await titles()).includes('조건 붙은 메인'));
+    assert.equal(await p.locator('.items button .tag:not(.br-period):not(.k-지표)').count(), 0);
+    await shot('lane-filter');
+    await only.getByRole('button', { name: '조건' }).click(); assert.ok((await titles()).includes('언젠가 이야기') && !(await titles()).includes('기간 이야기'));
+    await only.getByRole('button', { name: '메인' }).click(); assert.ok((await titles()).includes('조건 붙은 메인') && !(await titles()).includes('언젠가 이야기'));
+
+    // 본편 맵: 기간은 걸치는 주마다, 기한 없는 조건은 한 곳에. 시간표에는 메인만
+    await by('맵').click();
+    await p.evaluate(() => { TOOL.toMap('본편'); for (const k of ['본편|2주', '본편|3주', '본편|조건이 맞는 날']) TOOL.ui.open.add(k); TOOL.go('e.m'); });
+    await p.keyboard.press('Escape');
+    const faint = await p.evaluate(() => [...TOOL.nodes.values()].filter((n) => n.faint && n.t === 'ev').map((n) => n.k));
+    assert.deepEqual(faint.sort(), ['본편|2주|~>e.p', '본편|3주|~>e.p', '본편|조건이 맞는 날>e.c']);
+    await p.evaluate(() => TOOL.go('e.p')); // 다른 맵의 것은 그 맵으로
+    assert.equal(await p.evaluate(() => TOOL.ui.map), 'm.t');
+    await p.evaluate(() => TOOL.toMap('본편', '2주'));
+    await p.locator('.n.ev.faint', { hasText: '기간 이야기' }).click();
+    assert.equal(await p.evaluate(() => TOOL.ui.map + ' ' + TOOL.ui.sel), 'm.t e.p');
+
+    // 본편에 놓아 둔 기간 이벤트도 흐린 가지. 끌어서 시간표에 놓으면 메인이 된다
+    await seed({ 'e.p': one('기간 이야기') }, { 'e.p': { map: '본편', lane: '2주', sub: '화', order: 10, day: 8, until: 11, spot: 'night' } });
+    await p.evaluate(() => TOOL.go('e.p'));
+    assert.equal(await p.locator('.n.ev.faint.sel').count(), 1);
+    assert.equal(await p.locator('.n.ev.sel:not(.faint)').count(), 0);
+    await p.keyboard.press('Escape');
+    await p.evaluate(() => TOOL.fit(1, .55)); await shot('lane-map');
+    const from = await p.locator('.n.ev.faint').first().boundingBox(), slot = await p.evaluate(() => { const n = [...TOOL.nodes.values()].find((x) => x.t === 'add' && x.at.lane === '2주' && x.at.sub === '수'), b = n.el.getBoundingClientRect(); return { x: b.x, y: b.y }; });
+    await p.mouse.move(from.x + 30, from.y + 15); await p.mouse.down(); await p.mouse.move(from.x + 30, from.y + 30, { steps: 3 }); await p.mouse.move(slot.x + 20, slot.y - 6, { steps: 10 });
+    await p.waitForFunction(() => document.querySelector('.n.gap')); await p.mouse.up();
+    assert.match(await p.locator('.toast').textContent(), /메인으로 바꿨어요/);
+    assert.deepEqual([(await day()).day, (await day()).until, (await day()).sub], [9, undefined, '수']);
+    await p.keyboard.press('Control+z'); assert.deepEqual([(await day()).day, (await day()).until], [8, 11]);
+    await c.close();
+  }
+
+  // ── 조건 분기: 팀에 있는지 · 고른 답 · 가진 돈
+  {
+    const { c, p, by, mine } = await open(1363, 800);
+    const say = { c: 'say', who: '', text: '빈 연습실.' };
+    await p.evaluate((v) => localStorage.setItem('debut.tool.2', JSON.stringify(v)), { events: {
+      'e.q': { title: '물어본 이야기', kind: '장면', who: [], cmds: [say, { c: 'ask', opts: [{ id: 'yes', label: '갈게' }, { id: 'no', label: '말게' }] }] },
+      'e.b': { title: '갈라지는 이야기', kind: '장면', who: [], cmds: [say] } } });
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.openItem('이벤트', 'e.b'));
+    await by('＋ 조건 분기').click();
+    const box = p.locator('.cmds > .branch'), arms = async () => (await mine()).events['e.b'].cmds[1].arms;
+    const add = async (where, kind) => { await where.getByRole('button', { name: '＋ ' + kind, exact: true }).click(); };
+    const put = () => box.locator('.mini').getByRole('button', { name: '넣기' }).click();
+    // 팀에 있는지
+    await add(box.locator('.arm').first(), '조건'); await add(box.locator('.arm').first(), '팀에 있는지'); await box.locator('.mini').getByLabel('누구').selectOption('T01'); await put();
+    assert.deepEqual((await arms())[0].if, { in: 'T01' }); assert.equal((await arms())[0].min, undefined);
+    assert.match(await box.locator('.why').first().textContent(), /표승재가 팀에 있으면/);
+    assert.equal(await box.locator('.pct').allTextContents().then((l) => l.join('')), '');
+    // 고른 답: 그 밖 앞에 넣는다
+    await box.getByRole('button', { name: '＋ 조건 갈래' }).click(); await box.locator(':scope > .slot').getByRole('button', { name: '＋ 답', exact: true }).click();
+    await box.getByLabel('어느 이벤트의 답').fill('물어본 이야기'); await box.locator('.hits button').first().click(); await box.getByLabel('어느 답').selectOption('0'); await put();
+    assert.deepEqual((await arms())[1].if, { ev: 'e.q', ans: 'yes' }); assert.equal((await arms()).at(-1).if, undefined);
+    // 가진 돈
+    await box.getByRole('button', { name: '＋ 조건 갈래' }).click(); await box.locator(':scope > .slot').getByRole('button', { name: '＋ 가진 돈' }).click();
+    await box.locator(':scope > .slot').getByLabel('값', { exact: true }).fill('500000'); await p.keyboard.press('Tab'); await put();
+    assert.deepEqual((await arms())[2].if, { stat: 'balance', who: 'company', min: 500000 });
+    assert.match(await box.locator('.why').nth(2).textContent(), /가진 돈 500,000원 이상/);
+    assert.equal((await arms()).length, 4); assert.equal((await mine()).events['e.b'].cmds[1].stat, undefined);
+    // 지표 바꾸기와 나오는 조건에서도 가진 돈
+    await by('＋ 지표 바꾸기').click(); await p.locator('.cmds > .cmd').getByLabel('지표', { exact: true }).selectOption({ label: '가진 돈' });
+    assert.equal((await mine()).events['e.b'].cmds[2].stat, 'balance');
+    assert.deepEqual(await p.evaluate(() => TOOL.problems().filter((x) => !x.soft)), []);
+    // 「같음」은 같은 min · max로 저장하고, 다시 열면 숫자 하나로 보인다. 나누기 · 나머지 안내, 곱하기 0.5
+    const cond = p.locator('.wide > .why + .adds');
+    await cond.getByRole('button', { name: '＋ 지표' }).click(); await p.locator('.mini').getByLabel('견주기').selectOption('eq'); await p.locator('.mini').getByRole('button', { name: '넣기' }).click();
+    assert.deepEqual((await mine()).events['e.b'].cond, { stat: 'rapport', who: 'T01', min: 50, max: 50 });
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.openItem('이벤트', 'e.b'));
+    assert.equal(await p.locator('.wide > .why').first().locator('span:not(.tag)').textContent(), '표승재 신뢰도 50');
+    await cond.getByRole('button', { name: '＋ 지표' }).click(); await p.locator('.mini').getByLabel('견주기').selectOption('ne'); await p.locator('.mini').getByRole('button', { name: '넣기' }).click();
+    assert.deepEqual((await mine()).events['e.b'].cond.all[1], { stat: 'rapport', who: 'T01', min: 50, max: 50, not: true });
+    assert.equal(await p.locator('.wide > .why').first().locator('span:not(.tag)').nth(1).textContent(), '표승재 신뢰도가 50이 아니면');
+    const row = p.locator('.cmds > .cmd');
+    for (const [op, hint] of [['/', '나머지는 버려요. 10 ÷ 6 = 1'], ['%', '나누고 남은 수예요. 10 ÷ 6이면 4']]) {
+      await row.getByLabel('계산').selectOption(op); await row.getByLabel('값의 종류').selectOption('num'); assert.equal(await row.locator('.hint').textContent(), hint);
+    }
+    await row.getByLabel('계산').selectOption('*'); assert.equal(await row.locator('.hint').count(), 0);
+    await row.getByLabel('값', { exact: true }).fill('0.5'); await p.keyboard.press('Tab');
+    assert.equal((await mine()).events['e.b'].cmds[2].a, 0.5);
+    assert.deepEqual(await p.evaluate(() => TOOL.problems().filter((x) => !x.soft)), []);
+    // 맵의 가지에도 조건 글
+    await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ ...TOOL.mine, days: { 'e.b': { map: '본편', lane: '2주', sub: '수', order: 10, day: 9, spot: 'night' } } })));
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.go('e.b'));
+    const labels = await p.locator('.n.ans').allTextContents();
+    for (const t of ['표승재가 팀에 있으면', '“갈게” 고름', '가진 돈 500,000원 이상', '그 밖']) assert.ok(labels.some((x) => x.includes(t)), t);
+    assert.match(await p.locator('.pane').textContent(), /조건 분기.*표승재가 팀에 있으면/);
+    if (process.env.SHOT) { await p.evaluate(() => TOOL.openItem('이벤트', 'e.b')); await p.locator('.cmds > .branch').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${process.env.SHOT}/branch-edit.png` }); }
+    await c.close();
+  }
+
+  // ── 이 이벤트의 멤버: 멤버마다 하나씩
+  {
+    const { c, p, by, mine } = await open(1363, 800);
+    const soft = () => p.evaluate(() => TOOL.problems().filter((x) => x.soft).map((x) => x.text)), hard = () => p.evaluate(() => TOOL.problems().filter((x) => !x.soft).map((x) => x.text));
+    const say = { c: 'say', who: '', text: '빈 연습실.' }, f = async () => (await mine()).events['e.f'];
+    await p.evaluate((v) => localStorage.setItem('debut.tool.2', JSON.stringify(v)), { events: {
+      'e.f': { title: '연습 뒤 한마디', kind: '장면', who: [], cmds: [{ c: 'say', who: '', text: '고생했어.' }] }, 'e.n': { title: '보통 이야기', kind: '장면', who: [], cmds: [say] } } });
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.openItem('이벤트', 'e.f'));
+    await by('멤버마다 하나씩').click();
+    assert.deepEqual((await f()).for, ['T01', 'T02', 'T03', 'T20']);
+    await p.locator('.say').getByLabel('말하는 사람').selectOption('me');
+    assert.ok((await soft()).includes('멤버별 말투를 확인해 주세요.'));
+    await by('＋ 지표 바꾸기').click();
+    const row = p.locator('.cmds > .cmd');
+    await row.getByLabel('지표', { exact: true }).selectOption('chemi'); assert.equal(await row.getByLabel('누구').inputValue(), 'me');
+    await row.getByLabel('계산').selectOption('+'); await row.getByLabel('값의 종류').selectOption('num'); await row.getByLabel('값', { exact: true }).fill('2'); await p.keyboard.press('Tab');
+    await by('멤버별로 다르게').click(); await p.locator('.byrows p').nth(1).fill('수고 많았어요.'); await p.locator('.byrows p').nth(2).click();
+    assert.deepEqual((await f()).cmds, [{ c: 'say', who: 'me', text: '고생했어.', by: { T02: '수고 많았어요.' } }, { c: 'set', stat: 'chemi', who: 'me', op: '+', a: 2 }]);
+    assert.deepEqual(await hard(), []); assert.ok(!(await soft()).includes('멤버별 말투를 확인해 주세요.'));
+    // 모든 멤버: 지표 바꾸기의 「누구」에만 있고 글은 「모든 멤버 …」
+    await by('＋ 지표 바꾸기').click(); const every = row.nth(1);
+    await every.getByLabel('지표', { exact: true }).selectOption('chemi');
+    assert.equal(await every.getByLabel('누구').locator('option').first().textContent(), '모든 멤버');
+    await every.getByLabel('누구').selectOption('all'); await every.getByLabel('값의 종류').selectOption('rand');
+    assert.equal(await every.locator('.hint').textContent(), '멤버마다 따로 뽑아요.');
+    await every.getByLabel('계산').selectOption('+'); await every.getByLabel('값의 종류').selectOption('num'); await every.getByLabel('값', { exact: true }).fill('2'); await p.keyboard.press('Tab');
+    assert.deepEqual((await f()).cmds[2], { c: 'set', stat: 'chemi', who: 'all', op: '+', a: 2 }); assert.deepEqual(await hard(), []);
+    await p.locator('.wide > .why + .adds').getByRole('button', { name: '＋ 지표' }).click(); assert.ok(!(await p.locator('.mini').getByLabel('누구').textContent()).includes('모든 멤버')); await p.locator('.mini').getByRole('button', { name: '그만두기' }).click();
+    // 「이 멤버」를 쓰는 동안에는 「한 번만」으로 못 바꾼다
+    await by('한 번만').click();
+    assert.match(await p.locator('.toast').textContent(), /말하는 사람 · 지표 바꾸기/); assert.equal((await f()).for.length, 4);
+    // 보통 이벤트의 조건: 아무나 봤으면 · 멤버별
+    await p.evaluate(() => TOOL.openItem('이벤트', 'e.n'));
+    const cond = p.locator('.wide > .why + .adds');
+    for (const who of ['|', 'T01|']) {
+      await cond.getByRole('button', { name: '＋ 본 이벤트' }).click(); await p.getByLabel('어느 이벤트', { exact: true }).fill('연습 뒤 한마디'); await p.locator('.hits button').first().click();
+      assert.deepEqual((await p.getByLabel('누가 봤는지').locator('option').allTextContents()).slice(0, 2), ['아무나 봤으면', '표승재가 봤으면']);
+      await p.getByLabel('누가 봤는지').selectOption(who); await p.locator('.mini').getByRole('button', { name: '넣기' }).click();
+    }
+    assert.deepEqual((await mine()).events['e.n'].cond, { all: [{ ev: 'e.f' }, { ev: 'e.f@T01' }] });
+    assert.deepEqual(await hard(), []);
+    // 맵에는 하나로 보이고 「4명」을 단다
+    await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ ...TOOL.mine, days: { 'e.f': { map: '본편', lane: '2주', sub: '수', order: 10, day: 9, spot: 'night' } } })));
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.go('e.f'));
+    assert.equal(await p.locator('.n.ev', { hasText: '연습 뒤 한마디' }).count(), 1); assert.equal(await p.locator('.n.ev .tag.for').textContent(), '4명');
+    // 테스트 플레이는 고른 멤버의 것을 연다
+    assert.match(await p.locator('.pane').textContent(), /모든 멤버 호감도 \+2/);
+    await p.evaluate(() => TOOL.openItem('이벤트', 'e.f')); await by('테스트 플레이로 볼 멤버', 'combobox').selectOption('T03');
+    const [tab] = await Promise.all([c.waitForEvent('page'), p.locator('.play').click()]); await tab.close();
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage['debut-test']).id), 'e.f@T03');
+    await c.close();
+  }
+
+  // ── 글에 값 · 이름 넣기: 적을 때는 이름, 저장은 id. 지표 이름을 바꿔도 그대로
+  {
+    const { c, p, by, mine } = await open(1363, 800);
+    await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ stats: { 'v.a': { name: '녹음 결과', who: 'team', type: 'num', init: 0, min: 0, max: 100 } }, events: { 'e.t': { title: '결과를 말하는 날', kind: '장면', who: [], cmds: [{ c: 'say', who: '', text: '오늘 점수' }] } } })));
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.openItem('이벤트', 'e.t'));
+    const line = p.locator('.say p'), put = async (what, pair, who) => {
+      await line.click(); await p.keyboard.press('End'); await p.keyboard.type(' '); await by('값 · 이름 넣기').click();
+      await p.getByLabel('넣을 것').selectOption(what); if (who) await p.locator('.mini').getByLabel('누구').selectOption(who); if (pair) await p.getByLabel('조사').selectOption(pair);
+      await p.locator('.mini').getByRole('button', { name: '넣기' }).click();
+    };
+    await put('s:v.a'); await put('@T01', '은/는'); await put('s:rapport', '', 'T01'); await put('이름');
+    const text = async () => (await mine()).events['e.t'].cmds[0].text;
+    assert.equal(await text(), '오늘 점수 {@v.a:team} {@T01:은/는} {@rapport:T01} {이름}');
+    assert.equal(await line.textContent(), '오늘 점수 {녹음 결과} {표승재 이름:은/는} {표승재 신뢰도} {매니저 이름}');
+    assert.deepEqual(await p.evaluate(() => TOOL.problems().filter((x) => !x.soft)), []);
+    await by('지표').click(); await p.locator('.items button', { hasText: '녹음 결과' }).click(); await by('이름', 'textbox').fill('모니터 점수'); await p.keyboard.press('Tab');
+    await p.evaluate(() => TOOL.openItem('이벤트', 'e.t'));
+    assert.equal(await text(), '오늘 점수 {@v.a:team} {@T01:은/는} {@rapport:T01} {이름}'); assert.match(await line.textContent(), /\{모니터 점수\}/);
+    // 손으로 고친 글도 id로, 닫지 않은 괄호는 막는다
+    await line.fill('점수 {모니터 점수} {'); await by('제목', 'textbox').click();
+    assert.equal(await text(), '점수 {@v.a:team} {');
+    assert.match((await p.evaluate(() => TOOL.problems().map((x) => x.text))).join(), /닫히지 않은/);
+    if (process.env.SHOT) { await line.fill('점수 {모니터 점수}'); await line.click(); await by('값 · 이름 넣기').click(); await p.getByLabel('넣을 것').selectOption('s:rapport'); await p.locator('.mini').evaluate((x) => x.scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${process.env.SHOT}/insert-form.png` }); }
+    await c.close();
+  }
+
+  // ── 지표끼리 견주기
+  {
+    const { c, p, by, mine } = await open(1363, 800);
+    await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ events: { 'e.c': { title: '보컬을 견주는 날', kind: '장면', who: [], cmds: [{ c: 'say', who: '', text: '연습이 끝났다.' }] } } })));
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.openItem('이벤트', 'e.c'));
+    const add = p.locator('.wide > .why + .adds'), mini = p.locator('.mini'), put = () => mini.getByRole('button', { name: '넣기' }).click();
+    await add.getByRole('button', { name: '＋ 지표' }).click(); await mini.getByLabel('지표', { exact: true }).selectOption('vocal');
+    assert.equal(await mini.getByLabel('상대', { exact: true }).inputValue(), 'num');
+    await mini.getByLabel('상대', { exact: true }).selectOption('stat');
+    await mini.getByLabel('상대 누구').selectOption('T01'); await put();
+    assert.match(await p.locator('.toast').textContent(), /같은 지표끼리/); assert.equal((await mine()).events['e.c'].cond, undefined);
+    await mini.getByLabel('상대 누구').selectOption('T03');
+    if (process.env.SHOT) { await mini.evaluate((x) => x.scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${process.env.SHOT}/compare-form.png` }); }
+    await put();
+    assert.deepEqual((await mine()).events['e.c'].cond, { stat: 'vocal', who: 'T01', cmp: '>', to: { stat: 'vocal', who: 'T03' } });
+    assert.equal(await p.locator('.wide > .why').first().locator('span:not(.tag)').textContent(), '표승재 보컬이 남도하 보컬보다 높으면');
+    assert.deepEqual(await p.evaluate(() => TOOL.problems().filter((x) => !x.soft)), []);
+    if (process.env.SHOT) { await p.screenshot({ path: `${process.env.SHOT}/compare-saved.png` }); }
+    await by('지표').click(); await p.locator('.items button', { hasText: '보컬' }).first().click();
+    assert.match(await p.locator('.detail').textContent(), /보컬을 견주는 날/);
+    await c.close();
+  }
+
+  // ── 가로 여섯 크기: 글과 단추가 화면 밖으로 나가지 않고, 손가락으로 누를 만하다
+  // 손가락 화면으로 여섯 크기, 마우스로 PC 크기 한 번(마우스 화면의 작은 단추는 시안 그대로라 높이를 보지 않는다)
+  for (const [w, h, touch] of [[568, 320, true], [667, 375, true], [844, 390, true], [932, 430, true], [1024, 768, true], [1363, 800, true], [1363, 800, false]]) {
+    const { c, p, shot, by } = await open(w, h, { hasTouch: touch });
+    const look = async (name) => {
+      await shot('size-' + name);
+      const bad = await p.evaluate((touch) => {
+        const out = document.documentElement.scrollWidth > innerWidth ? ['화면이 옆으로 밀림'] : [];
+        for (const box of document.querySelectorAll('.top,.pane,.detail,.list,.rail,.head,.zoom')) {
+          const b = box.getBoundingClientRect(); if (!b.width) continue;
+          for (const x of box.querySelectorAll('*')) { const r = x.getBoundingClientRect(); if (r.width && (r.right > b.right + 1 || r.left < b.left - 1)) out.push(`${x.className || x.tagName} ${x.textContent.slice(0, 20)}`); }
+        }
+        if (touch) for (const x of document.querySelectorAll('button,select,input')) { const r = x.getBoundingClientRect(); if (r.width && r.height < 36 && !x.closest('.world')) out.push(`작은 단추 ${x.ariaLabel ?? x.textContent} ${r.height}`); }
+        return out.slice(0, 5);
+      }, touch);
+      assert.deepEqual(bad, [], `${w}x${h} ${name}`);
+    };
+    await look('all');
+    // 전체 맵이 화면에 다 들어오는 크기에서는 확대 단추가 가지를 가리지 않는다
+    if (h > 480) assert.deepEqual(await p.evaluate(() => { const z = document.querySelector('.zoom').getBoundingClientRect(); return [...document.querySelectorAll('.world .n')].filter((n) => { const r = [...(n.matches('.cloud') ? n.children : [n])]; return r.some((x) => { const b = x.getBoundingClientRect(); return b.right > z.left && b.left < z.right && b.bottom > z.top && b.top < z.bottom; }); }).map((n) => n.textContent.slice(0, 20)); }), [], `${w}x${h} 확대 단추`);
+    await p.evaluate((x) => TOOL.go(x), free); await look('read');
+    await by('고치기').click(); await look('old');
+    await p.evaluate(() => TOOL.toMap('전체')); await by('데이터베이스').click(); await by('이벤트').click(); await look('list');
+    await by('새 이벤트').click(); await by('＋ 글').click(); await p.keyboard.type('준비됐어? 오늘은 진짜로 끝까지 가 보자. 물 한 병씩 챙기고.');
+    for (const x of ['＋ 답 고르기', '＋ 지표 바꾸기', '＋ 조건 분기']) await by(x).click();
+    await look('new');
+    for (const x of ['지표', '멤버']) { await p.locator('.rail').getByText(x, { exact: true }).click(); await p.locator('.items button').first().click(); await look(x === '지표' ? 'stat' : 'member'); }
+    await p.locator('.top .mine').click(); await look('changes');
+    // 맵에 놓은 새 이벤트의 「나오는 때」 · 「맵 자리」
+    await p.evaluate(() => localStorage.setItem('debut.tool.2', JSON.stringify({ events: { 'e.seat': { title: '놓은 이벤트', kind: '장면', cmds: [{ c: 'say', who: '', text: '빈 연습실.' }] } }, days: { 'e.seat': { map: '본편', lane: '2주', sub: '수', order: 10, day: 9, spot: 'night' } } })));
+    await p.reload(); await p.waitForFunction(() => window.TOOL); await p.evaluate(() => TOOL.go('e.seat'));
+    await p.locator('.pane .seat').last().scrollIntoViewIfNeeded(); await look('seat');
+    await p.locator('.pane .whens').last().getByRole('button', { name: '기간' }).click(); await look('period');
+    await p.keyboard.press('Escape'); await look('faint');
+    await c.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log('ok event-tool-ui');
+} finally {
+  await browser?.close(); server.close();
+}

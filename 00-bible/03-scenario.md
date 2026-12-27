@@ -378,7 +378,7 @@ DAY 3~7의 기준은 게임 장면 원문이다. 별도 집필 초안은 사용�
 
 ## 사건의 발생과 회수
 
-[유형 정의](../04-scenario/event-types.json) · [편성 DB](../04-scenario/event-map.json) · [관계 편성](../04-scenario/bond-plan.json)
+[유형 정의](../04-scenario/event-types.json) · [이벤트 툴](https://360-degree-parallax.github.io/debut/play/events.html) · [이벤트 배치](../game/data/event-days.json) · [관계 편성](../04-scenario/bond-plan.json)
 
 ### 유형 분류
 
@@ -401,7 +401,7 @@ DAY 3~7의 기준은 게임 장면 원문이다. 별도 집필 초안은 사용�
 
 - **경계 사례**　승재 편집 크레딧 연락 `LINK/l02`는 제작자로서의 정체성, 확인 약속 `PROMISE/credit`은 권익 보호, 취소 후 `REPAIR/credit`은 관계 회복이다. 소재만으로 세 사건을 선행 관계로 묶지 않는다. 첫 녹음 CG는 최초 성취, 월말 유형 공개는 육성이다.
 - **원고와 양식**　업무·미션·반응 양식은 자신이 지원하는 경험으로 분류한다. 같은 사건의 여러 행을 독립 에피소드 수로 해석하지 않는다. OTR 편입은 별도 선정이 필요하다.
-- **갱신**　`event-types.json`의 `types`는 코드 사전, `byId`는 ID별 판정이다. 새 ID를 등록하면 AGENTS 절차에 따라 지도를 재생성한다. 원본의 역할이 달라지면 같은 ID도 재판정한다.
+- **갱신**　`event-types.json`의 `types`는 코드 사전, `byId`는 ID별 판정이다. 새 ID를 등록하면 [이벤트 툴 절차](../AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신)에 따라 툴 자료를 검사한다. 원본의 역할이 달라지면 같은 ID도 재판정한다.
 
 ### 이벤트를 옮기거나 재사용할 때
 

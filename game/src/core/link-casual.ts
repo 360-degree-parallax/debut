@@ -4,6 +4,8 @@ import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 import {workToday,partOf} from './link-scenes';
 import {hashStr} from './rng';
+import {RULES} from './config';
+import {note,open} from './story-mark';
 
 type Row = {
   id:string; room:string; lines:string[][];
@@ -47,6 +49,7 @@ export function answerCasual(s:GameState,id:string,index:number){
   t.lines.push({from:'manager',at,text:text!},{from:t.room,at,text:reply!});
   t.chosen.push(String(index));
   t.read=true;
+  note(s,RULES,'CASUAL/'+t.vars.casual,String(index));
   return true;
 }
 
@@ -85,7 +88,7 @@ export function pulseCasual(s:GameState){
     const recent=(room:string)=>ch.used[prefix+'last:'+room]??-1;
     const candidates=rows.filter(r=>{
       if(ch.used[prefix+r.id]!==undefined||blocked.has(r.room)||
-         r.lines.some(([who])=>ch.closed[who!]!==undefined))return false;
+         r.lines.some(([who])=>ch.closed[who!]!==undefined)||!open(s,'CASUAL/'+r.id))return false;
       if(r.close&&(s.rel.mgr[r.room]?.rapport??0)<48)return false;
       if(r.room!=='group'&&seen(r.room)>=2)return false;
       if(r.tasks)return slot==='activity'&&jobs.some(j=>r.tasks!.includes(j.task)&&r.lines.every(([who])=>partOf(j,who!)));

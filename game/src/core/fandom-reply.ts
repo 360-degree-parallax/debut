@@ -8,6 +8,7 @@ import { addResult, ensureChat, isClosed, roomTail } from './chat';
 import type { ChatThread } from './chat-model';
 import { RULES } from './config';
 import type { GameState } from './model';
+import { note } from './story-mark';
 import { payTalk } from './talk';
 
 const response = rules.notebook.personalSettlement.value.casting.response;
@@ -69,5 +70,7 @@ export function answerFandom(s:GameState, room:string, key:string, index:number,
     meta:{skill:effect==='trust'?'coord':effect==='early'?'mediate':'mind',rel:response.reply[effect],reason:'분량 논쟁 후일담',check:false}});
   addResult(thread,sent,result);
   ensureChat(s).threads.push(thread);
+  const [, , , , job, action] = key.split(':'), ev = `REPLY/${room}/${action==='wait'?job:action}`;
+  note(s,RULES,ev,early?'early':String(index),early?'early':'main'); note(s,RULES,ev);
   return true;
 }

@@ -4,9 +4,10 @@
 // 숨김 값(코어팬 · 대중 인지)은 순서를 정하는 데만 쓰고 글 · 숫자로 내보내지 않는다.
 import text from '../../data/stage-day.json';
 import { ACT_DATA, SHOWS, weekRanking, type ActivityState, type WeekRank } from './activity';
-import type { Rules } from './config';
+import { RULES, type Rules } from './config';
 import { sameAir } from './ending';
 import { applyEvent, type Delta } from './events';
+import { note } from './story-mark';
 import { airEnding } from './feed';
 import { dateSeen } from './finale';
 import { CORE_SKILLS, type GameState, type Grade, type Member } from './model';
@@ -94,6 +95,7 @@ export function sit(st: GameState, id: string | null): void {
   if (!t || t.step !== 'seat') return;
   if (id === null) { t.step = 'live'; return; }
   if (!t.locker?.members.includes(id)) return;
+  note(st, RULES, 'STAGE/seat', id, 'seat'); note(st, RULES, 'STAGE/seat');
   t.locker.sat = id;
   t.step = 'locker';
 }
@@ -102,6 +104,7 @@ export function answerLocker(st: GameState, id: string): void {
   const t = pendingShow(st);
   if (!t?.locker || t.step !== 'locker') return;
   t.locker.answer = id;
+  note(st, RULES, 'STAGE/seat', id, t.locker.reason);
   t.step = 'backstage';
 }
 export function toStage(st: GameState): void {
@@ -200,6 +203,8 @@ export function chooseEnding(st: GameState, R: Rules, id: string, auto = false):
   (a.endings ??= []).push({ day: st.day, cycle: t.cycle, show, id });
   if (a.endings.length > 60) a.endings.splice(0, a.endings.length - 60);
   t.step = 'cut';
+  if (!auto) note(st, R, 'STAGE/ending', id, 'pick');
+  note(st, R, 'STAGE/ending');
   return true;
 }
 

@@ -13,7 +13,7 @@ import { hasBlocking } from './incidents';
 import type { ChatThread } from './chat-model';
 import type { FixedState, GameState, Grade, JointRecord } from './model';
 import { OPENING_TEXT, featureOpen, isFixed4, jointLine, unlockDay } from './opening';
-import { week1Day } from './week1-day';
+import { week1Day } from './weekly-prologue';
 import { NAMING_TEXT, cleanName, ensureNaming, nameGroup } from './naming';
 import { render } from '../text/josa';
 import { recShown, scenesOn, tutAfterReply, tutCardGreet, tutIntroMark, tutLinkLines, tutLinkMinute, tutLinkRewards, tutLinkReplies, tutMarkNamed, tutPick } from './tutscene';

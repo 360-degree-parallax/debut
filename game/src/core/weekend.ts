@@ -11,6 +11,7 @@ import {draft} from './studio';
 import {SKILL_NAME} from './manager';
 import {availableSources,recordSource,recorded} from './wordReview';
 import type {Half} from './week-grid';
+import {note} from './story-mark';
 import scenesJson from '../../data/weekend-scenes.json';
 
 export interface WeekendState {
@@ -174,6 +175,7 @@ export function answerWeekend(s:GameState,R:Rules,day:number,yes:boolean,replace
     if(saveEdit(s,w,{...w,personal:{...w.personal,[inviteSlot(s)]:p.name}},R))return false;
   }
   s.processed.push('weekend-invite:'+day);
+  note(s,R,'WEEKEND/invite',yes?'yes':'later',p.id);note(s,R,'WEEKEND/invite');
   return true;
 }
 

@@ -4,6 +4,7 @@
 import type {GameState} from './model';
 import {pairKey} from './model';
 import {RULES,type Rules} from './config';
+import {note} from './story-mark';
 import type {StudioState} from './studio';
 import {draft} from './studio';
 import {FOCUS_LABEL,blockView,type Focus} from './week-blocks';
@@ -92,7 +93,10 @@ export function choosePair(s:GameState,w:StudioState):void{
 }
 export function minePair(s:GameState):void{
   const o=s.memberPractice?.pairs?.offer;
-  if(o&&o.done===undefined)o.choice='mine';
+  if(!o||o.done!==undefined||o.choice==='mine')return;
+  o.choice='mine';
+  const ev='TOGETHER/'+o.key.replace('|','+');
+  note(s,RULES,ev,'mine','plan');note(s,RULES,ev);
 }
 /** 확정하는 순간 편성에 없으면 고르지 않은 것으로 둔다 */
 export function sealPair(s:GameState,w:StudioState):void{
@@ -123,6 +127,8 @@ export function recordPair(s:GameState,who:string|undefined):void{
   const week=weekOf(s.day),o=p.offer,l=p.load,m=p.memo;
   const both=(x:{key:string;focus:Focus})=>{const r=rowOf(x.key);return !!r&&r.ids.includes(who)&&doneToday(s,r.ids,x.focus)};
   if(o&&o.choice==='see'&&o.done===undefined&&o.week===week&&both(o)){
+    const ev='TOGETHER/'+o.key.replace('|','+');
+    note(s,RULES,ev,'see','plan');note(s,RULES,ev,o.how??'own','morning');note(s,RULES,ev);
     o.done=s.day;o.how??='own';
     o.checked=p.past[o.key]?.how==='check'&&daysOf(s,rowOf(o.key)!.ids,o.focus).filter(d=>d<s.day).at(-1)===p.past[o.key]!.day;
     p.past[o.key]={day:s.day,how:o.how};

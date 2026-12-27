@@ -1,6 +1,0 @@
-{
-  "_about": "이벤트 관리자에서 넣은 새 장면과 고친 줄. 04-scenario/event-layout.mjs가 적는다. lines는 게임에 보이는 줄(at, 같은 줄이 여럿이면 n번째)을 add로 바꾼다. keep이면 그 줄은 두고 뒤에 넣는다",
-  "next": 1,
-  "scenes": [],
-  "lines": {}
-}

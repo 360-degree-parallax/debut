@@ -12,6 +12,7 @@ import type { Rules } from './config';
 import { buildEvent, type Effects } from './effects';
 import { noteBreakdown, runCompanyMonth } from './company';
 import { applyEvent, type Delta } from './events';
+import { note } from './story-mark';
 import { observationLine, type IdolChange } from './idol';
 import { ensureLedger, freshLedger, revenueOf, sumOf, won } from './ledger';
 import { skillLevel } from './manager';
@@ -203,8 +204,8 @@ function finishReview(st: GameState, rep: MonthReport, R: Rules) {
   }
 }
 
-/** 바로잡기 · 덮기. 의심 항목이 보이는(표시된) 정산서만 고를 수 있음. */
-export function chooseSettle(st: GameState, member: string, choice: 'fix' | 'cover', R: Rules): boolean {
+/** 바로잡기 · 덮기. 의심 항목이 보이는(표시된) 정산서만 고를 수 있음. auto = 답하지 않고 닫음. */
+export function chooseSettle(st: GameState, member: string, choice: 'fix' | 'cover', R: Rules, auto = false): boolean {
   const rep = openReport(st);
   const s = rep?.sheets?.find((x) => x.member === member);
   if (!rep || !s || s.done) return false;
@@ -226,6 +227,8 @@ export function chooseSettle(st: GameState, member: string, choice: 'fix' | 'cov
     s.notes.push(NB.react.covered);
   }
   s.choice = choice;
+  if (!auto) note(st, R, 'SETTLE/sheet', choice, 'ask');
+  note(st, R, 'SETTLE/sheet');
   finalizeSheet(st, rep, s, R);
   finishReview(st, rep, R);
   rep.goals = goalsNow(st, R, rep.day); // 첫 흑자 등
@@ -398,7 +401,7 @@ export function closeNotebook(st: GameState, R: Rules): void {
   if (!rep) return;
   autoSubmit(st, R); // 안 올리고 닫은 달은 기본 꼭지로 올림
   for (const s of rep.sheets ?? []) if (!s.done) {
-    if (!chooseSettle(st, s.member, 'cover', R)) finalizeSheet(st, rep, s, R);
+    if (!chooseSettle(st, s.member, 'cover', R, true)) finalizeSheet(st, rep, s, R);
   }
   rep.goals = goalsNow(st, R, rep.day);
   rep.closed = true;

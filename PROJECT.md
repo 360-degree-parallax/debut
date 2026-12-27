@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-27 · Claude · `claude/event-map-week` · 이벤트 관리자와 배치 문법, GitHub 반영, 비주얼노벨 지표 게이지 검토 중. [이벤트 관리자](04-scenario/event-admin.html)에서 1~8주 장면을 옮기고 새 장면과 줄, 답의 지표를 적으면 Actions 「이벤트 반영」이 검사 뒤 게임에 넣는다. 이 PR이 main에 병합될 때 적용되는 기준이다. 기존 장면의 날과 글, 지표 값은 바꾸지 않았다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 지표가 없는 답 채우기, main에서 첫 반영 확인, 실기기 확인.
+2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴 검토 중. 배치와 이벤트를 한곳에서 고친다: 맵(메인 · 기간 · 조건)과 데이터베이스(멤버 · 지표 · 이벤트), 새 탭 테스트 플레이, GitHub 저장. 1주차와 2주차 이후의 배치 자료 셋은 [event-days.json](game/data/event-days.json) 한 표로, 툴에서 만든 이벤트와 지표는 [event-db.json](game/data/event-db.json)에 있다. 이벤트 자료는 [툴로만 고치게 잠근다](AGENTS.md). 이 PR이 main에 병합될 때 적용되는 기준이다. 있던 장면의 날 · 순서 · 글과 지표 값은 그대로다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 병합 뒤 main 가지 보호 켜기와 첫 저장 확인, 실기기 확인.
 
 2026-12-27 · Codex · codex/predebut-retention · #455 배포 완료. [데뷔 전 이탈 상담 비교](game/docs/predebut-retention.md)와 답변 판정 개선 검토 중.
 

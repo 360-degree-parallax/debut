@@ -1,6 +1,6 @@
 # 첫 팀 원고 234건 · 검수와 플레이
 
-2026-12-21 · [#305](https://github.com/360-degree-parallax/debut/pull/305) · main 95cb455c 기준 · [편성표](../04-scenario/event-map.html)
+2026-12-21 · [#305](https://github.com/360-degree-parallax/debut/pull/305) · main 95cb455c 기준 · [편성표](https://github.com/360-degree-parallax/debut/blob/95cb455c/04-scenario/event-map.html)
 
 ## 대조 기준
 

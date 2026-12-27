@@ -94,7 +94,7 @@ flowchart TD
 | 약속 제안 관문 | `game/src/core/week-auto.ts` `needsChoice` 'invite' |
 | 확정과 진행이 한 버튼 | `game/src/ui/WeekGrid.tsx` · `game/src/ui/week-run.ts` `runWeek` |
 | 멈춤 종류 | `game/src/ui/week-run.ts` `PAUSE` · `game/src/core/week-auto.ts` `AutoStop` |
-| 프롤로그 7주 | `game/src/core/weekly-prologue.ts` · `game/data/weekly-prologue.json` |
+| 프롤로그 7주 | `game/src/core/weekly-prologue.ts` · `game/data/event-days.json` · `game/data/event-copy.json` |
 | 주말 일정 조건 | `game/src/core/week-plan.ts` `personalDay` |
 | 정산 → 오늘 마감 → 하루 마치기 | `game/src/ui/DayHand.tsx` `NightSummary finish` · `finishDay` · `game/src/ui/WeeklyFlow.tsx` |
 | 금요일 주간 성적표 · 정산 안 검수 링크 | `game/src/ui/WorkSummary.tsx` |

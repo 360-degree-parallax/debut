@@ -9,6 +9,7 @@ import {roomsOf,visitsOn,visitRooms,type Room,type Visit} from './morning-detail
 import {fillSeen,freshSeen,isSeenThread,JUNHEE,SEEN,SHOOT,TEAM,TEAMWORK,WEEK_LIMIT,weekOf,type SeenState,type SeenStory} from './seen';
 import {peopleIn,photos,showsFour} from './album';
 import {tutPick} from './tutscene';
+import {open} from './story-mark';
 
 /** 둘째 주부터 넷째 주까지. 첫 주는 정해진 대본만 나온다 */
 export function seenOpen(s:GameState,R:Rules):boolean{
@@ -44,8 +45,8 @@ function candidates(s:GameState,z:SeenState,vs:readonly Visit[]):Found[]{
   return TEAM.flatMap((id):Found[]=>{
     const with_=sceneAmong(vs,id),st=z.stories[id];
     if(!with_||st?.next!==undefined)return [];
-    if(st&&(st.day!==undefined||st.pick!==undefined))return (st.day??0)<s.day&&nextFits(id,st,with_)?[{member:id,step:'next',with:with_}]:[];
-    return s.day>=(st?.from??0)?[{member:id,step:'start',with:with_}]:[];
+    if(st&&(st.day!==undefined||st.pick!==undefined))return (st.day??0)<s.day&&nextFits(id,st,with_)&&open(s,`SEEN/${id}-next`)?[{member:id,step:'next',with:with_}]:[];
+    return s.day>=(st?.from??0)&&open(s,`SEEN/${id}-start`)?[{member:id,step:'start',with:with_}]:[];
   }).sort((a,b)=>Number(begun(b))-Number(begun(a))||count(a.member)-count(b.member)||met(a.member)-met(b.member)||order(a.member)-order(b.member));
 }
 
@@ -112,7 +113,7 @@ function send(s:GameState,z:SeenState,key:string,who:string):void{
   z.links[key]=s.day;
   (ch.life??={used:[]}).pushDay=s.day; // 고르는 연락은 하루 한 통(DEC-237)
 }
-const canSend=(s:GameState,R:Rules,key:string)=>chatOpen(s,R)&&linkOpen(s,R)&&!isClosed(s,SEEN.links[key]!.room)&&s.seen?.links[key]===undefined;
+const canSend=(s:GameState,R:Rules,key:string)=>chatOpen(s,R)&&linkOpen(s,R)&&!isClosed(s,SEEN.links[key]!.room)&&s.seen?.links[key]===undefined&&open(s,'SEEN/link-'+key.replace('.','-'));
 /** 가지 않은 방의 소식. 이야기가 시작된 사람 것만 보내 먼저 본 장면과 어긋나지 않게 한다 */
 function missedRoom(s:GameState,R:Rules,z:SeenState,vs:readonly Visit[]):{key:string;with:string}|undefined{
   const went=vs.filter(v=>v.source==='chosen'&&v.place==='practice'&&v.ids.length===2&&v.done);
@@ -160,7 +161,7 @@ function monthEnd(s:GameState,R:Rules):void{
   else if(hasDailyContact(s))return;
   const kept=photos(s),laugh=kept.find(p=>p.key==='t01.cut');
   // 남도하는 넷이 찍은 사진이 있어야 할 수 있는 말이다
-  const who=endSenders(s,e.month!.first??TEAM[0],e.month!.cut).find(id=>!isClosed(s,id)&&(id!=='T03'||kept.some(showsFour)));
+  const who=endSenders(s,e.month!.first??TEAM[0],e.month!.cut).find(id=>!isClosed(s,id)&&(id!=='T03'||kept.some(showsFour))&&open(s,'SEEN/end-'+id+(id==='T01'&&laugh?.with?'-pair':'')));
   if(!who)return;
   const pair=who==='T01'&&!!laugh?.with;
   send(s,z,'end.'+who+(pair?'.pair':''),pair?laugh!.with!:'');

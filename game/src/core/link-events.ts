@@ -20,6 +20,7 @@ import { Rng, hashStr } from './rng';
 import { render } from '../text/josa';
 import { applyEvent } from './events';
 import { guardRaisedWithin } from './relations';
+import { open } from './story-mark';
 
 // ── 데이터 타입 ─────────────────────────────────────
 /** [누가, 글, 표정?, 형식?]. 누가 = 멤버 id · M(매니저) · N(지문) · 바깥 방 이름(writer · ceo …). */
@@ -125,7 +126,7 @@ export function ensureLink(st: GameState): LinkState {
 
 const LR = (R: Rules): LinkRules => R.link;
 const evDef = (id: string) => (id.startsWith('phone') ? firstCalls : LINK.events).find((e) => e.id === id);
-const allEvents = () => [...LINK.events,...firstCalls];
+export const allEvents = () => [...LINK.events,...firstCalls];
 const has = (st: GameState, id: string) => st.members.some((m) => m.id === id);
 const nameOf = (st: GameState, id: string) => st.members.find((m) => m.id === id)?.name ?? '';
 
@@ -509,7 +510,7 @@ function closedFor(st: GameState, b: LkBeat): boolean {
   return isMemberRoom(st, room) && st.chat?.closed[room] !== undefined;
 }
 
-function send(st: GameState, R: Rules, rng: Rng, c: Cand): void {
+export function send(st: GameState, R: Rules, rng: Rng, c: Cand): void {
   const ch = ensureChat(st);
   const L = ensureLink(st);
   const { e, b } = c;
@@ -574,7 +575,7 @@ export function lkDraw(st: GameState, R: Rules, when: 'morning' | 'night'): void
   if (due.length) { due.sort((a, b) => rank(a.e) - rank(b.e)); return withRng(st, (rng) => send(st, R, rng, due[0]!)); }
   // 승재의 참고 영상은 5~7주차에 한 번. 이틀 뒤의 전화와 같은 사건으로 보존한다.
   const ref=firstCalls[0]!;
-  if(when==='morning'&&st.firstWeek08?.free&&freeEpisodeLeft(st)&&!L.ev[ref.id]&&has(st,'T01')&&
+  if(when==='morning'&&st.firstWeek08?.free&&freeEpisodeLeft(st)&&!L.ev[ref.id]&&has(st,'T01')&&open(st,'CALL/'+ref.id)&&
      ref.gate.every(g=>test(st,R,g))&&ok(ref.beats[0]!)&&L.lastStart!==st.day&&
      taskCount(st,'train_team4|practice_group|train_solo')>=2){
     return withRng(st,rng=>send(st,R,rng,{e:ref,b:ref.beats[0]!,es:null,i:0}));
@@ -583,7 +584,7 @@ export function lkDraw(st: GameState, R: Rules, when: 'morning' | 'night'): void
   if (L.lastStart + LR(R).startGap > st.day) return;
   const fresh: Cand[] = [];
   for (const e of LINK.events) {
-    if (L.ev[e.id] || !e.gate.every((c) => test(st, R, c)) || !e.members.every((id) => has(st, id))) continue;
+    if (L.ev[e.id] || !e.gate.every((c) => test(st, R, c)) || !e.members.every((id) => has(st, id)) || !open(st, 'LINK/' + e.id)) continue;
     const probe: LkEvState = { start: st.day, i: 0, due: st.day, wait: null, picks: {}, done: false };
     const n = nextBeat(st, R, e, probe);
     if (n === 'wait' || !n) continue;
@@ -627,7 +628,7 @@ export function drawFirstCall(st:GameState,R:Rules,rng:Rng,blocked:Set<string>){
   const valid=firstCalls.filter(e=>{
     const b=e.beats[0]!;
     return b.ch==='call'&&!L.ev[e.id]&&has(st,b.who!)&&!blocked.has(b.who!)&&
-      !closedFor(st,b)&&e.gate.every(g=>test(st,R,g));
+      !closedFor(st,b)&&e.gate.every(g=>test(st,R,g))&&open(st,'CALL/'+e.id);
   });
   const e=valid[0]; // 각 기간에는 한 편만 열림
   if(!e)return false;

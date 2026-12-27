@@ -3,6 +3,7 @@ import {allows8} from '../core/free-eight';
 import {carePages} from '../core/free-eight-copy';
 import {syncContacts} from '../core/contact-queue';
 import {deliverStory} from '../core/story-channels';
+import {deliverEvents} from '../core/event-run';
 import './night-result.css';
 import { moveTab } from './tab-move';
 import { answerLabel, cardOf, ChangeLines, changeLines, IncidentDone, justAnswered, replyOf } from './incident-done';
@@ -35,7 +36,7 @@ import {currentField} from '../core/personal-settlement';
 import {ProjectField} from './ProjectField';
 import {WeekendRoom} from './WeekendRoom';
 import {firstWeekend} from '../core/first-week08';
-import {week1Day} from '../core/week1-day';
+import {week1Day} from '../core/weekly-prologue';
 import {ReturnBar} from './ReturnBar';
 import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
@@ -285,6 +286,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const redraw = (now = true) => {
     retainSeries(st.current);
     deliverStory(st.current,R);
+    deliverEvents(st.current,R);
     syncContacts(st.current);
     fans.observe(st.current);
     st.current.lastReal = Date.now();

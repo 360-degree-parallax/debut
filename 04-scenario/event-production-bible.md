@@ -11,13 +11,13 @@
 <a id="event-types"></a>
 ## 이벤트 대표 유형 · 2026-12-17 확정
 
-[분류 원본](event-types.json) · [이벤트맵](event-map.html) · [DB](event-map.json) · [캐릭터 바이블](first-team-character-bible.md)
+[분류 원본](event-types.json) · [이벤트 툴](https://360-degree-parallax.github.io/debut/play/events.html) · [이벤트 배치](../game/data/event-days.json) · [캐릭터 바이블](first-team-character-bible.md)
 
 ### 관계 편성 · 2026-12-17
 
-[관계 편성 원본](bond-plan.json) · [이벤트맵 상단의 관계 편성안](event-map.html) · [음료 두 잔](../game/public/art/bond/B16-drinks.webp) · [생수](../game/public/art/bond/B16-water.webp)
+[관계 편성 원본](bond-plan.json) · [음료 두 잔](../game/public/art/bond/B16-drinks.webp) · [생수](../game/public/art/bond/B16-water.webp)
 
-B09 후속과 B15 도입 이후는 보류한다. B16-P는 독립 편수에 넣지 않는다. B16은 이전 주문을 기억한 준희가 매니저에게 음료를 건네는 순간을 가로 844×390의 두 배로 제작했다. B17·18은 각각 한 편에 멤버별 네 갈래를 둔다. 기존 LINK의 발생 조건과 새로 필요한 후속 처리를 구분한다. 기획 채택분은 DB의 `bondPlan`에서 관리하며 게임 연동 전에는 `live`와 주간 밀도 집계에서 제외한다.
+B09 후속과 B15 도입 이후는 보류한다. B16-P는 독립 편수에 넣지 않는다. B16은 이전 주문을 기억한 준희가 매니저에게 음료를 건네는 순간을 가로 844×390의 두 배로 제작했다. B17·18은 각각 한 편에 멤버별 네 갈래를 둔다. 기존 LINK의 발생 조건과 새로 필요한 후속 처리를 구분한다. 기획 채택분은 `bond-plan.json`에서 관리하며 게임 연동 전에는 주간 밀도 집계에서 제외한다.
 
 ### 유형 분류
 
@@ -40,7 +40,7 @@ B09 후속과 B15 도입 이후는 보류한다. B16-P는 독립 편수에 넣�
 
 - **경계 사례**　승재 편집 크레딧 연락 `LINK/l02`는 제작자로서의 정체성, 확인 약속 `PROMISE/credit`은 권익 보호, 취소 후 `REPAIR/credit`은 관계 회복이다. 소재만으로 세 사건을 선행 관계로 묶지 않는다. 첫 녹음 CG는 최초 성취, 월말 유형 공개는 육성이다.
 - **원고와 양식**　업무·미션·반응 양식은 자신이 지원하는 경험으로 분류한다. 같은 사건의 여러 행을 독립 에피소드 수로 해석하지 않는다. OTR 편입은 별도 선정이 필요하다.
-- **갱신**　`event-types.json`의 `types`는 코드 사전, `byId`는 ID별 판정이다. 새 ID를 등록하면 [AGENTS 절차](../AGENTS.md#이벤트맵-사용과-갱신)에 따라 지도를 재생성한다. 원본의 역할이 달라지면 같은 ID도 재판정한다.
+- **갱신**　`event-types.json`의 `types`는 코드 사전, `byId`는 ID별 판정이다. 새 ID를 등록하면 `byId`에 판정을 더한다. 이벤트를 고치는 절차는 [이벤트 툴 사용](../AGENT-WORKFLOWS.md#이벤트맵-사용과-갱신)을 따른다. 원본의 역할이 달라지면 같은 ID도 재판정한다.
 
 ### 데뷔 후 24개월 해금과 회수 · 2026-12-15 구현안
 

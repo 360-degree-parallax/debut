@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import art from './tools/art-plugin.mjs';
+import { fix } from './src/dev/mine.ts';
 
 // 새 판(저장 없음)이 처음 여는 프롤로그 화면 묶음(Opening)을 index를 받는 동안 같이 받게 함.
 // 저장이 있거나 데이터 절약 모드면 건너뜀(모바일 데이터 아낌). 개발 서버에는 번들이 없어 아무것도 안 함.
@@ -17,11 +18,43 @@ const warmOpening = () => ({
   },
 });
 
+// 이벤트 툴의 테스트 플레이(?test=<이벤트>). 게임보다 먼저 저장소를 메모리로 바꿔 플레이어의 저장 · 지갑 · 설정을 지키고,
+// 자료가 읽힐 때 툴에서 고친 내용을 덮는다. 출시판과 시험에는 넣지 않는다.
+const testHead = `(() => {
+  const id = new URLSearchParams(location.search).get('test');
+  if (id === null) return;
+  const real = localStorage, box = new Map(), fix = ${fix};
+  let t;
+  try { t = JSON.parse(real.getItem('debut-test')); } catch {}
+  for (const k of ['bgm', 'sfx', 'voice'].flatMap((x) => ['debut-' + x, 'debut-' + x + '-vol'])) if (real.getItem(k) !== null) box.set(k, real.getItem(k));
+  Object.defineProperty(window, 'localStorage', { value: {
+    getItem: (k) => box.get(k) ?? null, setItem: (k, v) => void box.set(k, String(v)), removeItem: (k) => void box.delete(k),
+    clear: () => box.clear(), key: (i) => [...box.keys()][i] ?? null, get length() { return box.size; },
+  } });
+  const mine = t?.mine ?? {};
+  window.__debutTest = { id, answers: t?.id === id ? t.answers ?? [] : [], mine, fix: (file, key, value) => fix(mine, file, key, value) };
+})()`;
+const testPlay = () => ({
+  name: 'test-play', enforce: 'post' as const,
+  apply: (_: unknown, env: { mode: string }) => env.mode !== 'release' && !process.env.VITEST,
+  transformIndexHtml: (html: string) => html.replace(/<meta charset[^>]*>/, (meta) => `${meta}\n  <script>${testHead}</script>`),
+  transform(code: string, id: string) {
+    const file = /\/game\/data\/([\w-]+\.json)$/.exec(id)?.[1];
+    if (!file) return;
+    const wrap = (key: string, value: string) => `/*#__PURE__*/ $fix(${key}, ${value})`;
+    const body = code
+      .replace(/^export const (\S+) = (.*);$/gm, (_, key, value) => `export const ${key} = ${wrap(JSON.stringify(key), value)};`)
+      .replace(/^ {2}("(?:[^"\\]|\\.)*"): (.*),$/gm, (_, key, value) => `  ${key}: ${wrap(key, value)},`)
+      .replace(/^export default (\/\*#__PURE__\*\/ .*?|\[.*\]);?$/m, (_, value) => `export default ${wrap("''", value)};`);
+    return { code: `const $fix = (key, value) => globalThis.__debutTest?.fix(${JSON.stringify(file)}, key, value) ?? value;\n${body}`, map: null };
+  },
+});
+
 export default defineConfig({
   base: './',
   // 화면 시험 여러 개가 같은 폴더에서 동시에 개발 서버를 띄울 때 캐시를 따로 씀(tools/verify.mjs). 없으면 vite 기본 자리
   ...(process.env.VITE_CACHE_DIR ? { cacheDir: process.env.VITE_CACHE_DIR } : {}),
-  plugins: [preact(), art(), warmOpening()],
+  plugins: [preact(), art(), warmOpening(), testPlay()],
   // CSS는 한 파일로: 늦게 받는 화면의 CSS가 뒤늦게 붙어 uxui.css(맨 마지막에 덮음) 순서를 깨지 않게
   build: {
     cssCodeSplit: false,

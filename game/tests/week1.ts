@@ -1,7 +1,6 @@
 // DEC-237 1주차 검사 공통: 첫날을 마친 새 판 → 월요일 편성 → 하루씩 → 금요일 퇴근길 → 2주차 월요일.
 import { expect } from 'vitest';
-import { act, enterMain, F, newStoryGame, R } from '../src/game';
-import { beginTutorialB } from '../src/core/tutorial-b';
+import { act, enterMain, F, R } from '../src/game';
 import { draft } from '../src/core/studio';
 import { assignBlock } from '../src/core/week-blocks';
 import { recommendWeek } from '../src/core/week-recommend';
@@ -15,17 +14,6 @@ import { declineCall } from '../src/core/chat';
 import { answerWeekend, weekendInvite } from '../src/core/weekend';
 import { advanceBye, answerStay, byeScenes, finishBye, startBye } from '../src/core/friday-bye';
 import type { GameState } from '../src/core/model';
-
-/** 첫날 소개를 마치고 월요일 편성 앞에 선 새 판 */
-export function monday(seed = 12345): GameState {
-  const s = newStoryGame(seed);
-  act.tut.nameManager(s, '한결'); act.tut.gender(s, 'm'); act.tut.choose(s, 'd1.pro-b', 'nerve'); act.tut.finishPrologue(s);
-  beginTutorialB(s, F); act.t4.next(s);
-  for (const id of ['d1.door', 'd1.call', 'd1.call-b', 'd1.meet']) act.tut.done(s, id);
-  act.t4.nameGroup(s, '여름');
-  act.tut.done(s, 'd1.name'); act.tut.done(s, 'd1.named');
-  return enterMain(s);
-}
 
 /** 월요일 화면이 하는 일(HomeStudio): 추천 목표 · 불 · 수요일 둘이 추천 */
 export function openMonday(s: GameState) {
@@ -105,4 +93,5 @@ export function weekend(s: GameState) {
     if (before === `${s.day}:${s.phase}`) { answerStops(s); s.phase = 'night'; act.endDay(s); }
   }
 }
+export { monday } from '../src/dev/saves';
 export { act, enterMain, R };
