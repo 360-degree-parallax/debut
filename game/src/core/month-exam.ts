@@ -15,7 +15,7 @@ export interface Exam{avg:number;target:number}
 /** extra를 주면 지금 부족분 대신 그 값으로 기준을 셈(주간 편성 예상) */
 export function exam(s:GameState,R:Rules,extra?:number):Exam{
   const o=s.opening,C=R.opening.checkpoints,def=C[Math.max(0,Math.min(o?.step??0,C.length-1))]!;
-  const base=extra===undefined?required(s,def.target):Math.round((def.target+extra)*100)/100;
+  const base=extra===undefined?required(s,def.target,R):Math.round((def.target+extra)*100)/100;
   return {
     avg:topCoreAverage(s,def.debut?teamSize(s,R):s.members.length),
     target:def.debut?debutTarget(base,o?.extensions??0,R):base,
