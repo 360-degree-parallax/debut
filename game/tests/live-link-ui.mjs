@@ -47,13 +47,13 @@ try {
     if (s.studio.mission.intro) finishIntro(s.studio);
     if (!goTheme(s, R)) throw new Error('확정 안 됨');
     rememberRec(s, R); s.company.balance = 5_000_000;
-    // 오늘 09:30 태건(답할 것) · 10:30 도하(읽을 것). 고르는 규칙과는 무관하게 화면만 본다
+    // 오늘 09:30 태건(답할 것) · 10:30 준희(읽을 것). 도하 방은 이날의 이야기 LINK가 답을 기다려 안부가 미뤄짐. 고르는 규칙과는 무관하게 화면만 본다
     const x = structuredClone(s), at = (h, m) => x.day * 1440 + h * 60 + m;
     const thread = (id, room, when, text, wait) => ({ id, tpl: wait ? 'pr_combi_duet' : 'lf_lunch', room, at: when, kind: 'member', members: [room],
       lines: [{ at: when, from: room, text }], turn: wait ? 0 : -1, status: wait ? 'wait' : 'read', read: false, chosen: [], vars: { 상대: '표승재' } });
     const { ensureChat } = await import('/src/core/chat.ts');
     const ch = ensureChat(x);
-    ch.threads = [thread('live-a', 'T02', at(9, 30), '매니저님, 후렴 화음 한 번만 들어 주실 수 있어요?', true), thread('live-b', 'T03', at(10, 30), '점심 먹고 연습실에 다시 갈게요.', false)];
+    ch.threads = [thread('live-a', 'T02', at(9, 30), '매니저님, 후렴 화음 한 번만 들어 주실 수 있어요?', true), thread('live-b', 'T20', at(10, 30), '점심 먹고 연습실에 다시 갈게요.', false)];
     ch.day = x.day; ch.draws = ['morning', 'night']; ch.junkPlan = []; ch.call = null;
     x.incidents = []; x.inbox = x.inbox.map((m) => ({ ...m, read: true })); x.hand = null;
     ch.delivery = { day: x.day, active: 'link:live-a', wait: [], last: at(8, 0), slots: { 'link:live-b': at(10, 30) } };
@@ -119,10 +119,12 @@ try {
     await talk.locator('.df-later').click();
     await talk.waitFor({ state: 'detached' });
     await page.waitForTimeout(600);
+    // 먼저 온 이야기 LINK의 알림 다음에 울려 오전 끝에 걸렸으면, 실제처럼 눌러서 이어 감
+    if (await page.locator('.plive.at-noon').count()) { await page.locator('.plive-noon').click(); await page.waitForTimeout(900); }
     assert.notDeepEqual(await now(page), at, tag + ' 닫으면 이어짐');
     await shot(page, '4-resumed');
     // 다른 방: 누르지 않으면 접혀서 안 읽은 수만 남고 연습은 계속
-    const next = page.locator('.plive button.df-toast[data-room="T03"]:not(.plive-unread)');
+    const next = page.locator('.plive button.df-toast[data-room="T20"]:not(.plive-unread)');
     for (let i = 0; i < 120 && !await next.count(); i++) { if (await page.locator('.plive.at-noon').count()) await page.locator('.plive-noon').click(); await page.waitForTimeout(250); }
     await next.waitFor({ timeout: 2000 });
     if (await page.locator('.plive.at-noon').count()) await page.locator('.plive-noon').click(); // 오전 끝에는 멈춤 단추가 없음

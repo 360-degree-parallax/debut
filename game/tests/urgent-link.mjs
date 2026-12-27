@@ -172,7 +172,7 @@ try {
     assert.equal(await chip.count(),1,'칩은 하나');
     assert.match(await chip.getAttribute('aria-label'),/^답할 일 · 승재에게 온 톡/);
     assert.equal(await chip.innerText(),'답하기','앞에 선 사람의 보라 단추(DEC-274)');
-    assert.equal(await g.locator('[data-chip=post]').count(),0,'답하기 전에 다른 제안이 나타나지 않는다');
+    assert.equal(await g.locator('[data-chip=post]').count(),1,'POST 제안은 톡에 답하기 전에도 함께 보인다');
     await oneLine(t,'[data-chip=talk]');
     await t.shot('1-home-chip');
     await chip.click();
