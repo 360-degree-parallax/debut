@@ -112,6 +112,7 @@ try {
         await p.waitForTimeout(500);continue;
       }
       // 답해야 하는 사건 대화: 첫 답 → 닫기
+      if(await click('[data-live-ask=open] [data-live-pick]:not([disabled])')){await p.waitForTimeout(700);await click('[data-live-ask]:not([data-live-ask=open])');continue}
       if(await click('.inc-talk .inc-close')||await click('.inc-talk .opt:not([disabled])')){await p.waitForTimeout(700);continue}
       // 금요일 주말 약속 대화가 열려 있으면 HOME으로 나가기 전에 답함
       if(await click('.ivt-later')){await p.waitForTimeout(900);continue}

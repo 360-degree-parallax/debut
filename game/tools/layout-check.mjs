@@ -202,6 +202,13 @@ async function closePlace(page) {
     await click('.mtabs button:has-text("HOME")');
     return true;
   }
+  // DEC-427: 진행 화면 오른쪽에서 바로 답하는 돌발. 답한 뒤 한 번 누르면 하루가 이어짐
+  if (await page.locator('[data-live-ask=open]').count()) {
+    await page.waitForTimeout(450);
+    if (!(await click('[data-live-pick]:not([disabled])', true))) return false;
+    await click('[data-live-ask]:not([data-live-ask=open])');
+    return true;
+  }
   if (await click('[data-inc-place] .inc-close')) return true;
   // 톡 답은 뜬 지 0.4초가 지나야 받음(앞 화면을 두 번 눌러도 답으로 안 들어가게, incident-place.tsx)
   if (await page.locator('[data-inc-place] .chat-opt.opt').count()) await page.waitForTimeout(450);

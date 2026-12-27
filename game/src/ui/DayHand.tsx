@@ -10,7 +10,7 @@ import {roomDay,busyNight} from '../core/weekend-room';
 import {DayScreen,CheckInCard,checkInReaction} from './DayFlow';
 import { RunHead } from './SunHome';
 import { ArcHome, ArcRunning } from './DayArc';
-import { LiveStop } from './LiveStop';
+import { LiveStop, type LiveAsk } from './LiveStop';
 import { stopPart } from './practice-live';
 import { companyDay } from './day-arc-view';
 import {dailyWeek} from '../core/day-flow';
@@ -137,7 +137,7 @@ const fmt = (tpl: string, vars: Record<string, string>) => render(tpl, vars) ?? 
 
 /** 오늘 할 일 줄(DEC-117, 새 저장): 아침 창이 겹친 날 창 하나만 띄우고 나머지를 여기 줄로 — 누르면 그 창이 열림. */
 /** 홈 A가 App에 기대는 이동: 수첩 열기 · 홈에서 연 LINK 방(뒤로 = 홈) · 메일 한 건 그리기. */
-export interface HomeLinks { goMember: (id: string) => void; goNote: (month?:boolean) => void; goRoom: (room: string) => void; mailItem: (m: Message) => ComponentChildren }
+export interface HomeLinks { goMember: (id: string) => void; goNote: (month?:boolean) => void; goRoom: (room: string) => void; mailItem: (m: Message) => ComponentChildren; /** 멈춘 진행 화면 오른쪽에서 답하는 돌발(DEC-427) */ ask?: LiveAsk }
 export interface TodoRow { key: string; text: string; on: () => void }
 function TodoRows({ rows }: { rows?: TodoRow[] }) {
   if (!rows?.length) return null;
@@ -426,6 +426,9 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   } else if (homeView && available(s,R) && (s.phase==='morning'||s.phase==='night') && roomDay(s,R) || busyNight(s,R)) {
     // DEC-203: 주말은 매니저의 방. 토 · 일에 고정 일정이 있으면 일요일 밤 한 화면만
     body = <WeekendRoom s={s} run={run} openRoom={home.goRoom}/>;
+  } else if (s.phase === 'night' && home.ask && stopPart(s)) {
+    // DEC-427: 오후 칸을 차지한 급한 돌발도 보던 진행 화면에서 답한 다음 밤으로
+    body = <LiveStop s={s} run={run} stop={stopPart(s)!} ask={home.ask}/>;
   } else if (s.phase === 'night' && dailyWeek(s)) {
     // DEC-197: 확정한 주는 하루 한 장면. 「○요일로」를 눌러야 날짜가 넘어감
     body = <DayScreen s={s} run={run} onPick={home.goMember} todo={todo} mailItem={home.mailItem} goLink={home.goRoom} goRoom={room=>room&&goRoom?goRoom(room):goChat()}/>;
@@ -461,7 +464,7 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     // DEC-228 · 272: 회사 일정이 있든 없든 같은 해가 지나가는 화면. 윗줄만 다름
     // DEC-427: 하루씩 진행하는 주에는 보던 진행 화면에서 그대로 멈춘다
     const stop = studio && dailyWeek(s) ? stopPart(s) : null;
-    body = stop ? <LiveStop s={s} run={run} stop={stop} goRoom={toRoom} mailItem={home.mailItem} checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
+    body = stop ? <LiveStop s={s} run={run} stop={stop} ask={home.ask} checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
       resume={s.studio!.paused ? () => run(x=>{if(x.studio)x.studio.paused=false}) : undefined}/>
       : <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
       head={<RunHead s={s}/>}

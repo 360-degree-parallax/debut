@@ -31,6 +31,10 @@ export function optionNote(s: GameState, inc: Incident, o: IncidentOption): stri
   return spend < 0 ? '비용 ' + money(-spend) : '';
 }
 
+/** 톡 선택지 아래 작은 글: 몸이 안 좋은 날은 시간 · 비용까지 */
+export const talkNote = (s: GameState, inc: Incident, o: IncidentOption): string =>
+  inc.page8&&o.id==='endure'?'그대로 참여 · 체력 −8, 멘탈 −4':inc.page8&&o.id==='rest'?'이번 연습 제외 · 남은 인원은 개인 연습':inc.page8&&o.id==='clinic'?(allows8(s,inc,o.id,R)?'3시간 · 10만 원':'3시간 · 10만 원 필요, 중복 예약 불가'):optionNote(s, inc, o);
+
 export function useArrival(inc: Incident) {
   useEffect(() => { if (inc.status === 'open' && !(inc.blocking && playJingle('suspense'))) play('notify'); }, [inc.uid]);
 }
@@ -71,7 +75,7 @@ export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; 
   return <div class="inc-talk" data-inc-place data-inc-done={inc.status}>
     <LinkStory bare s={s} id={room} name={full} label={`DAY ${s.day + 1}`} title={def.title} lines={lines}>
       {!done ? def.options.map((o) => {
-        const note = inc.page8&&o.id==='endure'?'그대로 참여 · 체력 −8, 멘탈 −4':inc.page8&&o.id==='rest'?'이번 연습 제외 · 남은 인원은 개인 연습':inc.page8&&o.id==='clinic'?(allows8(s,inc,o.id,R)?'3시간 · 10만 원':'3시간 · 10만 원 필요, 중복 예약 불가'):optionNote(s, inc, o);
+        const note = talkNote(s, inc, o);
         return <button key={o.id} class="chat-opt lk-chip opt" disabled={!optionOpen(s, o, R)||!allows8(s,inc,o.id,R)} onClick={() => { if (ready()) choose(inc, o.id); }}>{o.label}{note && <small>{note}</small>}</button>;
       }) : next ? <button class="chat-opt lk-chip inc-close" onClick={() => { close(); goRoom!(next.id); }}>다음 연락: {s.members.some((x) => x.id === next.id) ? shortName(next.name) : next.name} ›</button>
         : <button class="chat-opt lk-chip inc-close" onClick={close}>일정 계속하기</button>}
@@ -83,5 +87,10 @@ export function IncidentTalk({ s, inc, choose, close, goRoom }: { s: GameState; 
 export function GoPlace({ inc, tab, go }: { inc: Incident; tab: string; go: (inc: Incident) => void }) {
   useArrival(inc);
   useEffect(() => { go(inc); }, [inc.uid, tab]);
+  return null;
+}
+/** 진행 화면에서 답할 돌발인데 다른 탭에 있으면 진행 화면으로 */
+export function GoHome({ go }: { go: () => void }) {
+  useEffect(go, []);
   return null;
 }

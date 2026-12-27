@@ -93,7 +93,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const nameOf = (id: string) => s.members.find((m) => m.id === id)?.name ?? '';
   const clock = part.start + (part.end - part.start) * Math.min(1, (t - from) / (until - from));
   // 돌발로 오전 · 오후가 따로 재생되는 날도 막대는 하루 전체에서의 자리를 가리킨다
-  const half = parts.length > 1 || part.half === 'day' ? 'day' : part.half === 'am' ? s.phase === 'running' ? 'am' : 'day' : (s.studio?.receipts ?? []).some((r) => r.day === s.day && !r.urgentHalf && r.minutes > 0 && (s.results.find((c) => c.id === r.id)?.minute ?? Infinity) - r.minutes < RULES.dayStartMinute + RULES.hand.slotMinutes.am) ? 'pm' : 'day';
+  const half = parts.length > 1 || part.half === 'day' ? 'day' : part.half === 'am' ? s.phase === 'running' || stopped ? 'am' : 'day' : (s.studio?.receipts ?? []).some((r) => r.day === s.day && !r.urgentHalf && r.minutes > 0 && (s.results.find((c) => c.id === r.id)?.minute ?? Infinity) - r.minutes < RULES.dayStartMinute + RULES.hand.slotMinutes.am) ? 'pm' : 'day';
   const span = (v: number) => half === 'day' ? v : half === 'am' ? v / 2 : .5 + v / 2;
   const ratio = box ? box.w / box.h : 652 / 459;
 

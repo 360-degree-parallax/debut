@@ -11,6 +11,7 @@ import {tutPick} from '../src/core/tutscene';
 import {CARD_TEXT,dayCards,methodNo} from '../src/core/morning-card';
 import {confirmMorning,setPick,visitsOn} from '../src/core/morning-detail';
 import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,shotsOf,stopPart,teamOf,watched,type Cue} from '../src/ui/practice-live';
+import {askHere} from '../src/ui/LiveStop';
 import {displayChange} from '../src/core/points';
 import {points} from '../src/core/points';
 import {SCENE_FOCUS} from '../src/ui/scene-focus';
@@ -179,4 +180,11 @@ describe('끝난 하루',()=>{
     for(const g of now.part.gains)expect(g.by).toBe(0);
     expect(now.part.team).toEqual([]);
   });
+});
+
+it('장면이 있는 돌발은 위로 열리고 나머지는 진행 화면에서 답한다',()=>{
+  const inc=(id:string,more={})=>({uid:id,id,members:['T01'],day:8,minute:720,deadline:0,blocking:false,status:'open',chosen:null,...more}) as never;
+  expect(['duo_request','part_dispute','ceo_order','rumor_article','sasaeng'].map(x=>askHere(inc(x)))).toEqual([true,true,true,true,true]);
+  expect(askHere(inc('skip_meal'))).toBe(false);
+  expect(askHere(inc('sick',{chosen:'clinic',page8:{}}))).toBe(false);
 });

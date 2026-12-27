@@ -102,8 +102,15 @@
 .plive-ask .st-call button{display:grid;gap:1px}
 .plive-ask .st-call button:is(:disabled){background:var(--px-opt-off);color:#9d90bd}
 .plive-ask .st-call button :is(em,small){font-style:normal;font-size:max(13px,calc(13 * var(--u)));color:#e6dcf7}
-.plive-mail{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:#120c24e6}
-.plive-mail>div{width:min(560px,100%);max-height:80%;overflow:auto}
+/* 답한 뒤: 내 답과 반응을 같은 자리에서 읽고 저절로 이어짐 */
+.plive-ask .plive-told p{margin:0;font-weight:var(--px-w-text)}
+.plive-ask .plive-told .mine{align-self:flex-end;padding:calc(7 * var(--u)) calc(12 * var(--u));background:#6f3fe0;font-weight:var(--px-w-strong)}
+.plive-ask .plive-told .got{color:#bafffc}
+.plive-ask .plive-told .lost{color:#d5c9ea}
+/* 장면이 있는 돌발은 멈춘 화면 위로 바로 이어짐 */
+.vn[data-inc-place]{animation:inc-in .45s ease-out}
+@keyframes inc-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.vn[data-inc-place]{animation:none}}
 .wrap.app .plive.is-stop{border:0;border-radius:0;margin:0;padding:0}
 .wrap.app .plive.is-stop .plive-title{margin:0;padding:0;border:0}
 /* 단추 하나가 들어온 만큼만 기록을 줄임. 넷의 체력이 있을 때는 그 아래부터 */
