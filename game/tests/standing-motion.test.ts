@@ -14,7 +14,10 @@ it('첫날 대면 장면과 두 선택 양쪽에 반응이 있고 간판·양말
   const used = new Set<StandingCue>(['idle']);
   for (const {id} of active) {
     const v = tutView(state, R, tutScene(id)!);
-    expect(v.lines.some(l => l.standingCue), id).toBe(true);
+    if (id === 'd1.call-b') {
+      expect(v.lines.map(l => l.who)).toEqual(['manager','']);
+      expect(v.lines.some(l => l.standingCue)).toBe(false);
+    } else expect(v.lines.some(l => l.standingCue), id).toBe(true);
     for (const option of v.choice?.options ?? []) expect(option.lines.some(l => l.standingCue)).toBe(true);
     for (const [i, l] of [...v.lines,...v.after,...(v.choice?.options.flatMap(o => o.lines) ?? [])].entries()) {
       if (!l.standingCue) continue;

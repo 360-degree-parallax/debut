@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.
+
 2026-12-27 · Claude · `w08-nhf` · 8화에 NHF 데뷔 무대 그림 1장을 더함([DEC-423](06-decisions/decision-log.md), 2026-12-27 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 실기기 확인.
 2026-12-27 · Codex · [#449](https://github.com/360-degree-parallax/debut/pull/449) · LINK 먼저 연락하기에서 이어진 멤버 선연락은 네 방 합산 하루 한 건, 일반 생활 한도와 POST 회신 순서에서 분리. 제작 집계와 판정 유지. 다음 검수는 POST 미회신 상태에서 LINK에 먼저 답한 뒤 메일 확인.
 

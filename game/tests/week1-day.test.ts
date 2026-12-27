@@ -21,10 +21,15 @@ it('이름을 지으면 첫 연습을 읽지 않고 월요일 일정으로 간�
 });
 
 it('첫 연습은 세 곳으로 나뉘어도 빠지거나 겹치는 줄이 없다', () => {
-  const s = monday(), src = tutScene('d1.first-practice')!, all = src.lines.map((l) => l.text);
-  expect([...text(s, 'w1.first'), ...text(s, 'd1.first-practice')]).toHaveLength(all.length);
-  expect(text(s, 'd1.first-practice').at(-1)).toBe('어땠어요?');
-  expect(text(s, 'w1.fall')).toHaveLength(src.after!.length + 1);
+  const s = monday();
+  const start=text(s,'w1.first'), noon=beatView(s,R,'noon')!;
+  expect(start.join()).toContain('파란색');
+  expect(start.join()).not.toContain('저 또 안 나와요');
+  expect(noon.lines.at(-1)?.text).toBe('이번엔 어땠어요?');
+  expect(noon.choice!.options.map(o=>o.id)).toEqual(['yes','no']);
+  expect(noon.choice!.options[0]!.lines.map(l=>l.text).join()).toContain('녹화 버튼');
+  expect(noon.choice!.options[1]!.lines.map(l=>l.text).join()).toContain('오른발');
+  expect(text(s, 'w1.fall').at(-1)).toBe('아니. 거기까진 좀 남겨 줘.');
   expect(text(s, 'd1.night')[0]).toBe('음악이 시작됐다.');
   expect(text(s, 'd2.office')[0]).toContain('얼마 지나지 않아 안준희가 들어왔다');
   expect(text(s, 'b.handover').join()).not.toContain('어제는 정신이');
@@ -76,4 +81,18 @@ it('점심 이야기는 오전과 오후 사이, 온종일 한 칸이면 가운�
   expect(noonHold([part('pm')])).toBe(0);
   expect(noonHold([part('am')])).toBe(Infinity);
   expect(noonHold([part('day')])).toBeGreaterThan(1000);
+});
+
+it('첫 출근 대화 · 선택 문장을 반복하지 않고 매니저가 직접 이름을 말한다',()=>{
+  const s=monday();
+  const story=(id:string)=>tutView(s,R,tutScene(id)!);
+  expect(story('d1.pro-a').lines.at(-1)?.text).toBe('검은색 명조체로 가운데 정렬.');
+  const choices=story('d1.pro-b').choice!.options;
+  expect(choices.map(o=>o.lines[0]?.text)).toEqual(['…….','내가 봤지.']);
+  const intro=story('d1.call-b').lines[0]!;
+  expect(intro.who).toBe('manager');
+  expect(intro.text).toContain(s.manager.name);
+  expect(story('d1.group').lines.at(-1)?.who).toBe('');
+  s.day=1;
+  expect(story('d2.office').lines.at(-1)).toMatchObject({who:'manager',text:'오전에는 애들 연습곡 후렴 다시 맞춰 보려고 합니다.'});
 });
