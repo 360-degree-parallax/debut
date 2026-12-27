@@ -18,7 +18,7 @@ export interface LifeRules {
     cooldown?: number;
     /** 「할 얘기 있어요」 사이 팀 전체 최소 간격(날). 이 안에서는 신호도 첫 번째 앞에서 멈춤. 없으면 0. */
     teamGap?: number;
-    talk: { fit: number; near: number; wrong: number; perAptPoint: number; perMindLevel: number; max: number };
+    talk: { fit: number; near: number; prepNear: number; wrong: number; perAptPoint: number; perMindLevel: number; max: number };
     talkWin: { rapport: number; motivation: number; mental: number };
     promise: { days: number; margin: number; breakRapport: number; keepRapport: number; keepGuard?: number };
     money: { chance: number; perHold: number; months: number; cost: Record<MoneyKind, number>; stay: Record<MoneyKind, Partial<Record<'stamina' | 'mental' | 'motivation', number>>> };

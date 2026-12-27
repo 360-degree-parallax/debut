@@ -150,7 +150,9 @@ function scanRanges(st: GameState, out: string[]): void {
 }
 
 type GrowthPolicy = 'focus' | 'field';
-type Ctx = { policy?: GrowthPolicy; st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string>; lessonDays: number[]; dormDay: number };
+// 상담 실험에서만 답을 바꾼다. 기존 전략의 선택 난수는 그대로 둔다.
+type Retention = { talk: (reasons: readonly string[]) => string; money: (s: GameState) => string };
+type Ctx = { retention?:Retention; policy?: GrowthPolicy; st: GameState; strat: Strat; pol: Rng; polInc: Rng; firstOpt: boolean; adapt: boolean; run: YearRun; seenCards: Set<string>; lessonDays: number[]; dormDay: number };
 
 // ── 보조: 칸 고르기 ───────────────────────────────────────
 const tiredNow = (st: GameState) => {
@@ -471,8 +473,13 @@ function housekeeping(ctx: Ctx): void {
     if (liveCall(st)) { act.chat.decline(st); did = true; } else if (ringing(st)) { act.chat.decline(st); did = true; }
     if (st.life?.exit) {
       const ex = st.life.exit;
-      if (ex.step === 'talk') { act.life.talk(st, strat === 'random' ? ['rest', 'promise', 'role', 'endure', 'dream'][pol.int(0, 4)]! : 'rest'); did = true; }
-      else if (ex.step === 'money') { act.life.money(st, 'let'); did = true; }
+      if (ex.step === 'talk') {
+        const answer = ctx.retention?.talk(ex.reasons) ??
+          (strat === 'random' ? ['rest', 'promise', 'role', 'endure', 'dream'][pol.int(0, 4)]! : 'rest');
+        act.life.talk(st, answer);
+        did = true;
+      }
+      else if (ex.step === 'money') { act.life.money(st, ctx.retention?.money(st) ?? 'let'); did = true; }
       else { act.life.closeExit(st); did = true; }
     }
     const an = pendingAnnual(st);
@@ -577,7 +584,7 @@ const freshRun = (seed: number, strat: Strat): YearRun => ({
   fans: { core: 0, light: 0 }, group: { popularity: 0, fandom: 0, opinion: 0 }, recog: { tier: 'low', levels: {}, doors: {} }, goalsDone: [], support: { spent: 0, count: {} }, press: { limitedDays: 0, warned: false, bored: 0, maxBored: 0, paidChosen: 0, paidOffered: 0 }, wins: 0, nominee: 0, shows: 0, awards: 0, trust: 0, budget: { asked: [], got: [], held: 0, production: [], plans: [] }, dorm: { level: 0, asked: 0, approved: 0, held: 0, rejected: 0, ups: 0, drops: 0, paid: 0, fan: {}, fanAsked: 0, fanGood: 0, fanBad: 0, upkeep: 0 }, rel: { rapport: 0, chemi: 0, guard: 0 }, stuckDays: 0, meetingsSkipped: 0, offered: {}, chosen: {}, approaches: {}, ops: { months: 0, plus: 0, minus: 0, income: {}, spend: {} },
 });
 
-export function simulateYear(label: Strat, seed: number, until = 364, study?: {observe:(s: GameState)=>boolean; policy?:GrowthPolicy; sameStart:boolean}): YearRun {
+export function simulateYear(label: Strat, seed: number, until = 364, study?: {retention?:Retention; observe:(s: GameState)=>boolean; policy?:GrowthPolicy; sameStart:boolean}): YearRun {
   const t0 = Date.now();
   const run = freshRun(seed, label);
   const strat: Strat = label === 'bfirst' ? 'balanced' : label === 'trainad' ? 'train' : label;
@@ -592,7 +599,7 @@ export function simulateYear(label: Strat, seed: number, until = 364, study?: {o
     act.t4.nameGroup(st, '온새미');
     act.t4.done(st, false);
   } catch (e) { run.crash = `시작 ${(e as Error).stack?.split('\n').slice(0, 4).join(' | ')}`; run.ms = Date.now() - t0; return run; }
-  const ctx: Ctx = { st, strat, pol, polInc: new Rng((seed * 40503) ^ 0x1d1d), firstOpt: label === 'bfirst', adapt: label === 'trainad', run, seenCards: new Set(), lessonDays: [], dormDay: -1 };
+  const ctx: Ctx = { retention:study?.retention, st, strat, pol, polInc: new Rng((seed * 40503) ^ 0x1d1d), firstOpt: label === 'bfirst', adapt: label === 'trainad', run, seenCards: new Set(), lessonDays: [], dormDay: -1 };
   const seenInc = new Set<string>();
   const seenAsk = new Set<string>();
   const seenFu = new Set<string>();

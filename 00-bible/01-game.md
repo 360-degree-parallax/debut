@@ -79,6 +79,8 @@ POST는 제안·업무 메일, STORE(무료판에만)는 코스튬 상점의 입
 
 ## 밸런스 검증
 
+첫 팀이 데뷔하기 전 이탈 상담은 [답변과 계약에 따른 차이](../game/docs/predebut-retention.md)를 본다.
+
 9~12주차의 연습 일수와 데뷔 평가 기준은 [전략별 비교와 조정안](../game/docs/debut-training.md)을 본다.
 
 첫 팀의 첫 월말 기준과 8주차까지의 훈련 효율은 [12주 비교와 조정안](../game/docs/first-exam-training.md)을 본다.

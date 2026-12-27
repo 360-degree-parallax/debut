@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Codex · codex/predebut-retention · #455 배포 완료. [데뷔 전 이탈 상담 비교](game/docs/predebut-retention.md)와 답변 판정 개선 검토 중.
+
 2026-12-27 · Codex · codex/debut-training-goals · #453 배포 완료. 9~12주 훈련 효율과 데뷔 기준 가산 조정 검토 중. [전략별 원인과 비교](game/docs/debut-training.md).
 
 2026-12-27 · Codex · [#452](https://github.com/360-degree-parallax/debut/pull/452) · LINK 후속 선연락 각 15편, 총 60편. 신규 44편과 미답장 시 재연락·종결 분기 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 선연락 다음 날 답장·이틀째 미답장 결말과 보컬 요청 후 이월 확인.
