@@ -8,7 +8,7 @@ import { STAT, armText, atoms, readable, textOf } from './text.mjs';
 import { entry, passes } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
 import { face, fxChips, textBox } from './form.mjs';
-import { josa, toMinute, toTime } from './time.mjs';
+import { josa, toMinute, toTime, chName } from './time.mjs';
 import { editable, setValue } from './edit.mjs';
 import { fxTexts } from './map.mjs';
 import { openEvent } from './select.mjs';
@@ -49,7 +49,7 @@ function fxOf(v) {
   return [...new Set([...optsOf(v).flatMap(fxTexts), ...fxTexts({ fx: list })])].filter(real);
 }
 function chips(fx, max = 1) {
-  if (!fx.length) return h('span.fl-chip.none', {}, '수치 변화 없음');
+  if (!fx.length) return [];
   return [fx.slice(0, max).map(chip), fx.length > max && h('span.fl-chip.mgr', { title: fx.join('\n') }, `+${fx.length - max}`)];
 }
 const faces = (v) => (v.who ?? []).length > 0 && h('span.fl-faces', {}, v.who.slice(0, 3).map((w) => (MEMBERS.some((m) => m.id === w) ? face(w) : h('i', {}, short(NAME[w] ?? w, 2)))));
@@ -108,14 +108,15 @@ function drawLanes(box, ctx) {
 
   const card = (b) => {
     if (b.type === 'answer') return answer(b);
+    if (b.type === 'more') return h('div.fl-box', at(b), h('button.fl-more', { 'aria-label': `${b.n}개 더 펼치기`, onclick: () => { S.more = { ...S.more, [b.g]: (S.more[b.g] ?? 0) + 12 }; paint(); } }, `+${b.n}개`));
     if (lost.has(b.id)) return h('div.fl-box.lost', at(b), h('b', {}, '찾을 수 없어요'), h('small', {}, lost.get(b.id).ev), h('small', {}, lost.get(b.id).text));
     const e = entry(b.id), v = e.v, now = b.type === 'now', asks = optsOf(v).filter((o) => o.id !== 'line').length;
     const stuck = e.place.type === 'free' && !e.t.edit, broken = !now && R.broken.filter((x) => x.id === b.id).length, texts = R.texts.get(b.id);
-    const parts = b.said && saidParts(b.said, L.cols, L.every(b));
+    const parts = b.said && saidParts(b.said, L.cols, !b.band && L.every(b));
     const said = parts && h('span.fl-said', { title: parts.join('') }, parts[0] && h('span', {}, parts[0]), h('i', {}, parts[1]));
-    const head = h('span.r1', {}, h('em.fl-ch', { 'data-ch': e.ch }, e.ch), placeBadge(v, true), stuck && h('span.fl-flag', { title: e.place.why }, '아직 못 옮겨요'));
+    const head = h('span.r1', {}, h('span.kbox.c-' + e.ch, {}, chName(e.ch)), e.place.type !== 'free' && placeBadge(v, true), stuck && h('span.fl-flag', { title: e.place.why }, '아직 못 옮겨요'));
     const meta = h('span.r3', {}, h('span.when', {}, now ? `${e.t.day === null || e.t.day === undefined ? '' : `${Math.floor(e.t.day / 7) + 1}주 ${WEEK[e.t.day % 7]} · `}${when(e)}` : when(e)), chips(fxOf(v)),
-      h('span', {}, `원고 ${says(v.pages.flatMap((p) => p.list)).length}줄`), asks > 0 && h('span', {}, `답 ${asks}개`),
+      says(v.pages.flatMap((p) => p.list)).length > 0 && h('span', {}, `원고 ${says(v.pages.flatMap((p) => p.list)).length}줄`), asks > 0 && h('span', {}, `답 ${asks}개`),
       broken > 0 && h('span.fl-flag.bad', {}, '끊어짐'), now && texts && h('span', { title: texts.join('\n') }, `글 조건 ${texts.length}`));
     const cls = (now ? '.now' : '') + (b.meet ? '.meet' : '') + (ui.sel === b.id ? '.sel' : '') + (passes(e, ui.f, '') ? '' : '.out') + state(b.key);
     return h('div.fl-box' + cls, at(b), h('button.fl-card', { 'data-id': b.id, 'aria-current': ui.sel === b.id ? 'true' : null, title: texts ? `${v.title}\n글로만 적힌 조건: ${texts.join(' · ')}` : v.title, onclick: () => ctx.tap(b.id) },
@@ -125,7 +126,7 @@ function drawLanes(box, ctx) {
     const v0 = EV.get(id), c = b.col, fx = c.o ? fxTexts(c.o).filter(real) : [], lines = c.o ? says(c.o.list).length : 0;
     const label = c.none ? (asked.answers.length === 1 ? '답을 안 고름' : asked.answers.length === 2 ? '두 답 모두 안 고름' : '어느 답도 안 고름') : c.arm ? c.label : `“${c.label}”`;
     return h('div.fl-box' + state(b.key), at(b), h('button.fl-ans' + (c.none ? '.none' : '') + (S.pick === c.key ? '.sel' : ''), { 'data-col': c.key, 'aria-pressed': String(S.pick === c.key), title: label, onclick: () => ctx.pick(c.key) },
-      h('span.fl-in', {}, h('b', {}, label), h('span.r3', {}, c.arm ? h('span', {}, '끝의 조건 갈래 · 위에서부터 처음 맞는 것') : [chips(fx), h('span', {}, c.none ? (v0.own ? '답 대사 없음' : '옛 저장에서만 확인됨') : `대사 ${lines}줄`)]))));
+      h('span.fl-in', {}, h('b', {}, label), h('span.r3', {}, c.arm ? h('span', {}, '끝의 조건 갈래 · 위에서부터 처음 맞는 것') : [chips(fx), c.none ? h('span', {}, v0.own ? '답 대사 없음' : '옛 저장에서만 확인됨') : lines > 0 && h('span', {}, `대사 ${lines}줄`)]))));
   };
 
   const wires = svg('svg', { class: 'fl-wires', 'aria-hidden': 'true', width: L.width, height: L.height });
@@ -140,12 +141,8 @@ function drawLanes(box, ctx) {
   const times = h('div.fl-times', { 'aria-hidden': 'true' }, L.rows.map((r, i) => (i && L.rows[i - 1].group === r.group ? null : h('span', { style: `top:${r.y}px;height:${r.h}px` }, rowName(r.group)))));
   const answers = L.rows.flatMap((r) => r.boxes).filter((b) => b.type === 'answer');
   const heads = h('div.fl-heads', { 'aria-hidden': 'true' }, answers.map((b) => h('button' + (S.pick === b.col.key ? '.on' : ''), { tabIndex: -1, style: `left:${b.x}px;width:${b.w}px`, onclick: () => ctx.pick(b.col.key) }, short(b.col.none ? '안 고름' : b.col.label, Math.floor(b.w / 13)))));
-  const moreBtns = [
-    ...[...L.hidden].map(([k, n]) => {
-      const b = L.boxes.get('col:' + k);
-      return h('button.fl-more', { style: b ? `left:${b.x + b.w - 70}px;top:${b.y - 22}px` : `left:${SIZE.label + 8}px;top:${L.height - 8}px`, 'aria-label': `${n}개 더 펼치기`, onclick: () => { S.more = { ...S.more, [k]: (S.more[k] ?? 0) + 12 }; paint(); } }, `+${n}개`);
-    }),
-  ];
+  // 「어느 답이든」 이어지는 것의 띠
+  const bands = L.bands.map((b) => h('div.fl-band', { style: `left:${SIZE.label}px;top:${b.y}px;width:${L.width - SIZE.label - 4}px;height:${b.h + 4}px` }, h('b', {}, asked.answers.length ? '어느 답이든' : '어느 갈래든')));
   // 그림 위 자리를 안 쓰게 도구 줄 끝에 둔다
   const extra = [
     L.hiddenCols > 0 && h('button.btn.soft', { onclick: () => { S.more = { ...S.more, cols: (S.more.cols ?? 0) + 6 }; paint(); } }, `답 ${L.hiddenCols}개 더`),
@@ -154,12 +151,12 @@ function drawLanes(box, ctx) {
     S.showOld && h('button.btn.soft', { 'aria-pressed': 'true', onclick: () => { S.showOld = false; paint(); } }, '옛 저장 전용 접기'),
     L.nodes.size === 0 && h('p.none', {}, '이어지는 이벤트가 아직 없어요.'),
   ];
-  const sheet = h('div.fl-sheet', { style: `width:${L.width}px;height:${L.height}px` }, heads, times, wires, L.rows.flatMap((r) => r.boxes).map(card), tags, moreBtns);
-  box.querySelector('.fl-tools .fl-key')?.before(...extra.filter(Boolean));
+  const sheet = h('div.fl-sheet', { style: `width:${L.width}px;height:${L.height}px` }, bands, heads, times, wires, L.rows.flatMap((r) => r.boxes).map(card), tags);
+  box.querySelector('.fl-tools .fl-help')?.before(...extra.filter(Boolean));
   const canvas = h('div.fl-canvas', { 'aria-label': '이어짐' }, sheet);
   view = { canvas, sheet, model: L, answerTop: answers[0] ? answers[0].y + answers[0].h : Infinity };
   const zoomBar = h('div.fl-zoom', {}, h('button', { onclick: () => zoom(1 / 1.25), 'aria-label': '줄이기' }, '−'), h('button.fl-pct', { onclick: () => zoom(1 / S.z), title: '원래 크기' }, '100%'), h('button', { onclick: () => zoom(1.25), 'aria-label': '키우기' }, '＋'), h('button.all', { onclick: fit }, '한눈에'));
-  const mini = L.boxes.size > 8 ? minimap(S) : null;
+  const mini = minimap(S);
   view.mini = mini;
   box.append(h('div.fl-area', {}, canvas, mini, zoomBar));
   wire(canvas, ctx);
@@ -177,6 +174,7 @@ function drawLanes(box, ctx) {
 function applyZoom(z) {
   view.sheet.style.zoom = z;
   view.sheet.style.setProperty('--view', `${view.canvas.clientWidth / z}px`); // 넓은 카드의 글이 화면 안에 남는 폭
+  view.mini.classList.toggle('fits', view.model.width * z <= view.canvas.clientWidth + 1 && view.model.height * z <= view.canvas.clientHeight + 1);
   $('.fl-pct', view.canvas.parentElement).textContent = `${Math.round(z * 100)}%`;
 }
 /** 민 자리를 적고, 답 줄이 위로 지나가면 답 머리를 남긴다 */

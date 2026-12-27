@@ -5,6 +5,8 @@
 .fl-tools>*{flex:none}.fl-tools .btn{height:44px;padding:0 12px;font-size:14px}
 .fl-depth{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute)}
 .fl-depth select,.fl-dhead select,.fl-way select{height:44px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:14px;min-width:0}
+.fl-help{margin-left:auto;min-width:44px;justify-content:center}
+.fl-key+.fl-help{margin-left:0}
 .fl-bad{color:var(--red,#b3261e)}
 .fl-key{display:flex;align-items:center;gap:4px;margin-left:auto;padding-left:8px;font-size:12px;color:var(--mute)}
 .fl-key i{width:22px;margin-left:8px}.fl-key i.chain{border-top:4px solid var(--chain)}.fl-key i.free{border-top:2px dashed #7d8794}
@@ -27,8 +29,8 @@
 .fl-times{position:sticky;left:0;width:0;height:0;z-index:4}
 .fl-times span{position:absolute;left:0;display:flex;flex-direction:column;justify-content:center;width:52px;padding-left:8px;background:rgba(255,255,255,.94);font-size:12px;font-weight:800;line-height:16px;color:var(--mute)}
 .fl-heads{position:sticky;top:0;height:0;z-index:5;visibility:hidden}.fl-canvas.below .fl-heads{visibility:visible}
-.fl-heads button{position:absolute;top:0;height:46px;padding:0 10px;border-radius:0 0 10px 10px;background:var(--dark);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 8px rgba(17,31,49,.2)}
-.fl-heads button.on{box-shadow:inset 0 -4px var(--blue)}
+.fl-heads button{position:absolute;top:0;height:46px;padding:0 10px;border-radius:0 0 10px 10px;background:#fff;color:var(--ink);border:1px solid var(--line2);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 8px rgba(17,31,49,.2)}
+.fl-heads button.on{border:2px solid var(--blue)}
 .fl-box{position:absolute;z-index:1}
 .fl-box.off{opacity:.25}.fl-box.out{opacity:.35}
 .fl-card,.fl-ans{display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;padding:6px 10px;border:1px solid var(--line2);border-radius:12px;background:#fff;text-align:left;overflow:clip}
@@ -37,9 +39,7 @@
 .fl-card:hover{border-color:var(--ink)}
 .fl-card .r1,.fl-card .r2,.fl-card .r3,.fl-ans .r3{display:flex;align-items:center;gap:6px;min-width:0}
 .fl-card .r1{white-space:nowrap}
-.fl-ch{font-size:11px;font-style:normal;font-weight:800;line-height:18px;color:var(--sub);display:flex;align-items:center;gap:4px}
-.fl-ch::before{content:"";width:8px;height:8px;border-radius:2px;background:#3668e8}
-.fl-ch[data-ch="활동"]::before{background:#c67a1d}.fl-ch[data-ch="PULSE"]::before{background:#8a5fd0}.fl-ch[data-ch="LINK"]::before{background:#1f9d68}.fl-ch[data-ch="POST"]::before{background:#0f8aa0}.fl-ch[data-ch="돌발"]::before{background:#c9433a}.fl-ch[data-ch="서브"]::before{background:#7d8794}
+.fl-card .r1>.kbox{flex:none}
 .fl-card .place{font-size:11px;line-height:18px}.fl-card .place .tip{display:none!important}
 .fl-flag{font-size:11px;font-weight:700;line-height:18px;color:var(--orange);overflow:hidden;text-overflow:ellipsis}.fl-flag.bad{color:var(--red,#b3261e)}
 .fl-faces{display:flex;flex:none}.fl-faces img,.fl-faces i{width:26px;height:26px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px #fff;background:#e6e9ee}
@@ -51,16 +51,19 @@
 .fl-box.now .fl-card{border:2px solid var(--dark)}
 .fl-box.now .fl-in{flex-flow:row wrap;align-items:center;column-gap:12px;row-gap:2px}
 .fl-box.now .r3{flex-wrap:nowrap}
-.fl-box.meet .fl-card{border-style:dashed;background:#fbfbfc}
+.fl-box.meet .fl-card{border-style:dashed}
 .fl-box.sel .fl-card{border:2px solid var(--blue);background:var(--blue-bg)}
-.fl-ans{background:var(--dark);border-color:var(--dark);color:#fff;justify-content:center}
+.fl-ans{justify-content:center;color:var(--ink)}
+.fl-ans:hover{border-color:var(--ink)}
 .fl-ans b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:19px}
-.fl-ans .r3{flex-wrap:wrap;row-gap:2px;font-size:11px;line-height:17px;color:rgba(255,255,255,.78);max-height:36px;overflow:hidden}.fl-ans .fl-chip.none{color:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.fl-ans.none{background:#fff;border:1px dashed var(--line2);color:var(--ink)}.fl-ans.none .r3{color:var(--mute)}.fl-ans.none .fl-chip.none{color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
-.fl-ans.sel{box-shadow:0 0 0 3px var(--blue);border-color:var(--blue)}
+.fl-ans .r3{flex-wrap:wrap;row-gap:2px;font-size:11px;line-height:17px;color:var(--mute);max-height:36px;overflow:hidden}
+.fl-ans.none{border-style:dashed}
+.fl-ans.sel{border:2px solid var(--blue)}
 .fl-box.lost{display:flex;flex-direction:column;justify-content:center;padding:6px 12px;border:1.5px dashed var(--red,#b3261e);border-radius:12px;color:var(--red,#b3261e);background:#fff}
 .fl-box.lost small{font-size:11px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fl-more{position:absolute;z-index:3;min-width:64px;height:44px;padding:0 8px;border-radius:22px;border:1px solid var(--line2);background:#fff;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}.fl-more:hover{border-color:var(--ink)}
+.fl-more{min-width:64px;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line2);background:#fff;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}.fl-more:hover{border-color:var(--ink)}
+.fl-band{position:absolute;border-radius:14px;background:var(--soft)}
+.fl-band b{position:sticky;left:66px;display:inline-block;padding:4px 10px;font-size:12px;line-height:16px;color:var(--sub)}
 .fl-said{display:flex;min-width:0;max-width:100%;font-size:11px;font-weight:700;line-height:17px;color:var(--blue);white-space:nowrap}
 .fl-said span{min-width:0;overflow:hidden;text-overflow:ellipsis}.fl-said i{flex:none;font-style:normal;white-space:pre}
 .fl-val{display:flex;align-items:center;gap:8px;font-size:13px}.fl-val input{width:76px;height:44px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;font-size:15px}
@@ -68,14 +71,17 @@
 .fl-zoom{position:absolute;right:16px;bottom:10px;display:flex;align-items:center;height:44px;padding:0 6px;border-radius:24px;background:#fff;box-shadow:0 4px 16px rgba(17,31,49,.16),0 0 0 1px var(--line);z-index:6}
 .fl-zoom button{height:44px;min-width:44px;display:grid;place-items:center;font-size:13px;color:var(--sub)}.fl-zoom button.all{padding:0 10px;border-left:1px solid var(--line)}
 .fl-mini{position:absolute;right:16px;bottom:62px;width:140px;height:84px;border-radius:10px;background:rgba(255,255,255,.95);box-shadow:0 0 0 1px var(--line2);z-index:6;touch-action:none;cursor:pointer}
+.fl-mini.fits{display:none}
 .fl-mini rect.other{fill:#c5ccd6}.fl-mini rect.mid{fill:var(--dark)}.fl-mini rect.sel{fill:var(--blue)}
 .fl-mini rect.fl-eye{fill:rgba(36,106,255,.08);stroke:var(--blue);stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .fl-edit h3{margin:16px 0 6px;font-size:13px;color:var(--mute)}.fl-edit h2{font-size:18px;line-height:26px}
 .fl-lines p{font-size:13px;line-height:19px;margin:2px 0}
 .fl-edit .go .place{margin:2px 0}.fl-edit .go small{display:block}
 .fl-test{width:100%;height:48px;margin-top:20px}
-/* 가운데를 고르기 */
-.fl-start{width:min(520px,100%);margin:0 auto;padding:20px 20px 40px;overflow:auto}
+/* 가운데를 고르기: 검색 + 두 줄 카드 3열 */
+.fl-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fl-picks>.go{margin:0;min-width:0}.fl-picks>.go>span{flex:1;min-width:0;text-align:left}.fl-picks>p{grid-column:1/-1}
+.fl-start{width:min(960px,100%);margin:0 auto;padding:20px 20px 40px;overflow:auto}
 .fl-start h2{font-size:20px;line-height:28px;margin-bottom:12px}
 .fl input[type=search]{width:100%;height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;font-size:15px;margin-bottom:8px}
 /* 연결 고치기 */
@@ -85,7 +91,7 @@
 /* 조건 추적 */
 .fl-trace{flex-direction:row}
 .fl-side{display:flex;flex-direction:column;flex:0 0 min(300px,40%);min-width:0;min-height:0;border-right:1px solid var(--line);padding:8px 8px 0 12px}
-.fl-kinds{flex:none;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.fl-kinds button{height:44px;flex:none}
+.fl-kinds{flex:none;flex-wrap:wrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.fl-kinds button{height:44px;flex:none}
 .fl-find{display:flex;align-items:center;gap:8px;flex:none}.fl-find input{flex:1;min-width:0}.fl-find small{color:var(--mute);font-size:12px;margin-bottom:8px;white-space:nowrap}
 .fl-conds{flex:1;min-height:0;overflow:auto;padding-bottom:24px}
 .fl-conds button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 8px;border-radius:8px;font-size:14px}
@@ -97,4 +103,6 @@
 .fl-jump{flex-wrap:wrap;margin-top:8px}.fl-jump button{height:44px}
 .fl-detail .go{margin-top:6px;min-height:52px}.fl-detail .go>span:first-child{flex:1;min-width:0}.fl-detail .go.on{border:2px solid var(--blue);padding:9px}
 .fl-detail .fold{margin-top:6px}
-@media (max-width:999px){.fl-mini{display:none}.fl-key{display:none}.fl-side{flex-basis:240px}.fl-detail{padding-inline:12px}.fl-modes button{padding:0 8px;font-size:13px}}
+@media (max-width:999px){.fl-mini{display:none}.fl-side{flex-basis:240px}.fl-detail{padding-inline:12px}.fl-modes button{padding:0 8px;font-size:13px}}
+
+@media (max-height:560px){.fl-kinds{flex-wrap:nowrap}}

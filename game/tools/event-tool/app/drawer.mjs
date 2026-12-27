@@ -4,7 +4,7 @@ import { comma, h, icon } from './dom.mjs';
 import { MEMBERS, NAME } from './data.mjs';
 import { ui } from './state.mjs';
 import { entries, passes } from './entries.mjs';
-import { CHANNELS } from './time.mjs';
+import { CHANNELS, chName } from './time.mjs';
 import { choose } from './select.mjs';
 import { placeBadge } from './badge.mjs';
 import { spanOf } from './span.mjs';
@@ -92,7 +92,11 @@ function grip(root) {
     } }, h('i'));
 }
 
+/** 낮은 화면에서 접힌 보관함은 요약 줄의 작은 단추가 대신한다 */
+const drawerButton = () => !st.open && h('button.wk-drawer-btn', { 'aria-expanded': 'false', onclick: () => set({ open: true }) }, '보관함', chevron('up'));
+
 function drawer(data) {
+  if (!st.open && innerHeight < 560) return null;
   const all = lists(data), tab = all[st.tab] ? st.tab : 'cond';
   st.tab = tab;
   const root = h('section.wk-drawer' + (st.open ? '.open' : '') + (st.open && st.full ? '.full' : ''), { 'aria-label': '보관함', style: st.open && !st.full ? `height:${st.h}px` : '' });
@@ -104,7 +108,7 @@ function drawer(data) {
   const list = h('div.wk-fill'), count = h('span.wk-n', { role: 'status' });
   const fill = () => { const l = narrowed(all[tab]).map((x) => ({ ...x, locked: !!stuck(x.e.v.id) })).sort((a, b) => a.locked - b.locked); count.textContent = l.length === all[tab].length ? '' : `${comma(l.length)}개 보임`; list.replaceChildren(body(l)); };
   const pick = (label, key, opts) => h('select', { 'aria-label': label, value: st[key], onchange: (ev) => { st[key] = ev.target.value; at[tab] = 0; keep(); fill(); } }, h('option', { value: '' }, label), opts.map(([k, name]) => h('option', { value: k }, name)));
-  const picks = [pick('채널', 'ch', CHANNELS.map((c) => [c, c])), pick('멤버', 'who', MEMBERS.map((m) => [m.id, NAME[m.id]])), pick('배치 유형', 'place', [['free', '독립형'], ['fixed', '고정형'], ['chain', '종속형']])];
+  const picks = [pick('종류', 'ch', CHANNELS.map((c) => [c, chName(c)])), pick('멤버', 'who', MEMBERS.map((m) => [m.id, NAME[m.id]])), pick('배치 유형', 'place', [['free', '독립형'], ['fixed', '고정형'], ['chain', '종속형']])];
   for (const [i, key] of ['ch', 'who', 'place'].entries()) picks[i].value = st[key];
   root.append(tabs, h('div.wk-find', {}, grip(root), h('input', { type: 'search', placeholder: '보관함에서 찾기', 'aria-label': '보관함에서 찾기', value: st.q, oninput: (ev) => { st.q = ev.target.value; at[tab] = 0; keep(); fill(); } }), picks, count,
     h('button.wk-ib', { onclick: () => { ui.f = { ...ui.f, ch: st.ch || ui.f.ch }; ui.scroll.list = 0; setView('list'); } }, '이벤트 목록에서 보기')), list);
@@ -112,4 +116,4 @@ function drawer(data) {
   return root;
 }
 
-export { drawer };
+export { drawer, drawerButton };

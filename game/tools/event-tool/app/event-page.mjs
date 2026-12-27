@@ -170,6 +170,14 @@ function ifBox(e, c, i, list, change, tool) {
 }
 const whoOf = (e) => (e.for ? 'me' : (e.who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id);
 const ownKind = (e) => (e.kind === 'LINK' && e.room === 'group' ? '단톡' : e.kind);
+/** 종류를 바꿀 때 함께 바뀌는 것. 단톡 = 그룹 방 LINK */
+function changeKind(e, k) {
+  const lead = MEMBERS.find((m) => e.who?.includes(m.id)) ?? MEMBERS[0], first = e.cmds.find((c) => c.c === 'say');
+  e.kind = k === '단톡' ? 'LINK' : k; delete e.room; delete e.art;
+  if (e.kind === 'LINK') e.room = k === '단톡' ? 'group' : e.for ? 'me' : lead.id;
+  if (k === '장면') e.art = DATA.arts?.[0]?.[0];
+  if (k === 'PULSE' && first && !isMember(first.who)) first.who = e.for ? 'me' : lead.id; // 첫 글은 멤버가 쓴다
+}
 /** inPane = 목록의 오른쪽 칸: 제목 · 때는 칸이 이미 보여 준다 */
 function eventPage(id, inPane) { const v = EV.get(id); return v.own ? ownPage(v, inPane) : oldPage(v, inPane); }
 function ownPage(v, inPane) {
@@ -177,13 +185,7 @@ function ownPage(v, inPane) {
   const title = h('input', { type: 'text', value: e.title, maxLength: 40, onchange: () => change(() => { e.title = title.value.trim() || '새 이벤트'; }) });
   const setKind = (k) => {
     if (hasAsk && !canAsk(k)) { toast(`${k}에는 답 고르기를 넣을 수 없어요. 내용에서 답 고르기를 먼저 빼 주세요.`); return paint(); }
-    change(() => {
-      const lead = MEMBERS.find((m) => e.who?.includes(m.id)) ?? MEMBERS[0], first = e.cmds.find((c) => c.c === 'say');
-      e.kind = k === '단톡' ? 'LINK' : k; delete e.room; delete e.art;
-      if (e.kind === 'LINK') e.room = k === '단톡' ? 'group' : e.for ? 'me' : lead.id;
-      if (k === '장면') e.art = DATA.arts?.[0]?.[0];
-      if (k === 'PULSE' && first && !isMember(first.who)) first.who = e.for ? 'me' : lead.id; // 첫 글은 멤버가 쓴다
-    });
+    change(() => changeKind(e, k));
   };
   const add = (c) => { ui.want = String(e.cmds.length); change(() => e.cmds.push(c)); };
   const lastStat = () => e.cmds.filter((c) => c.c === 'set').at(-1), stat = () => [...STAT.values()].findLast((s) => s.own)?.id ?? 'rapport';
@@ -272,4 +274,4 @@ function follow(v, p, o) {
   openItem('이벤트', id); toast('새 이벤트를 만들었어요. 이 답을 고르면 나와요.');
 }
 
-export { eventPage, flagArms, follow, goTo, playAs };
+export { eventPage, flagArms, follow, goTo, playAs, canAsk, changeKind };
