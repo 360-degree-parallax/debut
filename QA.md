@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · `claude/link-live-practice` · [#466](https://github.com/360-degree-parallax/debut/pull/466) · `npm run check` 5,030개 통과(main 합치기 전), `live-link-ui` 여섯 크기 통과. `practice-live-ui`는 고치기 전에도 같은 두 곳(667×375 화면 밖, 합숙 날 기다림)에서 실패하며 원인 확인 필요. 실기기 재검 남음.
+
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴과 비주얼노벨 지표 게이지 검토 중
 
 - 배치 자료를 한 표로 합치기 전후를 저장 119가지 × 75일 × 여덟 시간대에서 견줘 장면 순서 · 글 · 시작 상태가 모두 같다. 24주를 여섯 판 지낸 기록도 `story` 칸 말고 같다.
