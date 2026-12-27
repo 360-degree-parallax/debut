@@ -4,6 +4,9 @@
 2026-12-27 · Codex · [#449](https://github.com/360-degree-parallax/debut/pull/449) · LINK 먼저 연락하기에서 이어진 멤버 선연락은 네 방 합산 하루 한 건, 일반 생활 한도와 POST 회신 순서에서 분리. 제작 집계와 판정 유지. 다음 검수는 POST 미회신 상태에서 LINK에 먼저 답한 뒤 메일 확인.
 
 2026-12-27 · Claude · `card-art-2` · 월~금 카드 그림 15장과 연습 그림 10장, 팬 프로필 사진 4장을 더하고 장면 · 연습 그림을 새 색으로 바꿈([DEC-422](06-decisions/decision-log.md), 2026-12-27 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 나머지 일정과 멤버의 카드 그림, 프로필 사진 12장, 실기기 확인.
+
+2026-12-27 · Codex · codex/late-week-balance · #423 후속 3차 검토 중. [첫 8주 재측정](game/docs/link-casual-playtest.md) 결과를 바탕으로 주간 목표에서 월말 예상 점수 차이와 체력 저하를 안내한다.
+
 2026-12-26 · Codex · codex/link-reply-hint · #423 후속 2차 검토 중. LINK 멤버 카드에서 오늘 답할 수 있는 일상 연락을 찾는다. [검수 경로](QA.md#link-reply-hint).
 
 2026-12-26 · Codex · [#434](https://github.com/360-degree-parallax/debut/pull/434) 구현 완료 · LINK 태건·도하·준희 각 57편(후속·선연락 포함), 준익 DB와 컨펌분 대조 기준 추가. UX 초안·신규 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 가로 화면에서 21번의 두 답장을 따로 골라 날짜를 넘기고 46번과 53번을 대조한다.

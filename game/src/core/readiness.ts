@@ -19,6 +19,8 @@ export interface Readiness{
   pass:boolean;
   /** 실력 몫(평가 점수 ÷ 기준)과 인기 몫. 인기는 데뷔 평가일 때만 */
   skill:number;pop:number|null;
+  /** 표시 점수에서 이번 편성의 기준 점수를 뺀 값. 인기와 인원 조건은 별도 */
+  margin:number;
   /** 준비도를 정한 쪽 */
   short:'skill'|'pop'|'members';
 }
@@ -43,7 +45,7 @@ function calc(s:GameState,R:Rules,after?:After):Readiness|null{
   const members=def.debut?share(s.members.length,need):100;
   const percent=Math.min(skill,pop??100,members);
   const short:Readiness['short']=members<100?'members':pop!==null&&pop<skill?'pop':'skill';
-  return {kind:def.debut?'debut':'month',left:Math.max(0,cp.day-s.day),percent,pass:percent===100,skill,pop,short};
+  return {kind:def.debut?'debut':'month',left:Math.max(0,cp.day-s.day),percent,pass:percent===100,skill,pop,short,margin:points(average,R)-points(target,R)};
 }
 
 /** 지금 준비도. 평가가 없거나 끝났으면(데뷔 뒤 · 빠른 시작 판) null */
