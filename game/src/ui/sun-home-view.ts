@@ -118,5 +118,5 @@ export function slotGain(s: GameState, R: Rules, slot: SlotId): SlotGain | null 
   const top = (map: typeof bySkill) => [...map].filter(([, v]) => Math.round(v.sum * 10) > 0).sort((a, b) => b[1].sum - a[1].sum)[0];
   const best = top(bySkill) ?? top(other);
   if (!best) return null;
-  return { label: [whoLabel(s, [...best[1].ids]), best[0]].filter(Boolean).join(' '), value: num(best[1].sum) };
+  return { label: [whoLabel(s, [...best[1].ids]), best[0]].filter(Boolean).join(' '), value: num(best[1].sum / Math.max(1, best[1].ids.size)) };
 }

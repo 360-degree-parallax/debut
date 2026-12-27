@@ -10,7 +10,7 @@ import {serialize} from '../src/core/save';
 import {tutPick} from '../src/core/tutscene';
 import {CARD_TEXT,dayCards,methodNo} from '../src/core/morning-card';
 import {confirmMorning,setPick,visitsOn} from '../src/core/morning-detail';
-import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,shotsOf,teamOf,watched,type Cue} from '../src/ui/practice-live';
+import {liveLines,lineMs,beats,cutSet,liveParts,PACE,practicePath,shotsOf,stopPart,teamOf,watched,type Cue} from '../src/ui/practice-live';
 import {displayChange} from '../src/core/points';
 import {points} from '../src/core/points';
 import {SCENE_FOCUS} from '../src/ui/scene-focus';
@@ -164,5 +164,19 @@ describe('끝난 하루',()=>{
     const card=(task:string,by:number)=>({work:{task},changes:[{label:'인기',by},{label:'팬덤',by:-2},{label:'잔고',by:70000}]}) as never;
     expect(teamOf([card('pr_fan',12),card('pr_fan',8)])).toEqual([{label:'인기',value:'+'+Math.round(displayChange({label:'인기',by:20} as never,R)).toLocaleString('ko-KR')},{label:'수입',value:'+140,000원'}]);
     expect(teamOf([card('solo_vocal',12)])).toEqual([]);
+  });
+  it('하루가 멈추면 끝난 일정은 마지막 장면, 막 시작한 일정은 결과 없이 첫 장면으로 남는다(DEC-426)',()=>{
+    const s=day('duo');expect(stopPart(s,has)).toBeNull();
+    s.studio=draft(s,R);confirmMorning(s,R);finish(s);
+    const all=liveParts(s,new Set(),has),was=serialize(s);
+    expect(stopPart(s,has)).toEqual({part:all.at(-1),done:true});
+    expect(serialize(s)).toBe(was);
+    const r=s.studio!.receipts.filter(x=>x.day===s.day)[0]!;
+    s.studio!.receipts=[];s.phase='running';
+    s.running={order:{task:r.task,approach:r.approach,members:r.members},startedAt:R.dayStartMinute,endsAt:R.dayStartMinute+r.minutes} as never;
+    const now=stopPart(s,has)!;
+    expect(now.done).toBe(false);expect(now.part.half).toBe('am');expect(now.part.task).toBe(r.task);
+    for(const g of now.part.gains)expect(g.by).toBe(0);
+    expect(now.part.team).toEqual([]);
   });
 });

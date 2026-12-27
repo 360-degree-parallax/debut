@@ -10,6 +10,8 @@ import {roomDay,busyNight} from '../core/weekend-room';
 import {DayScreen,CheckInCard,checkInReaction} from './DayFlow';
 import { RunHead } from './SunHome';
 import { ArcHome, ArcRunning } from './DayArc';
+import { LiveStop } from './LiveStop';
+import { stopPart } from './practice-live';
 import { companyDay } from './day-arc-view';
 import {dailyWeek} from '../core/day-flow';
 import { WeekResult } from './WeekResult';
@@ -457,7 +459,11 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
     const skip = studio?undefined:{ label: H.skip!, on: () => { play('tap'); run((x) => { const rr = x.running; if (rr) act.tick(x,beforeReply(x,Math.max(1, rr.endsAt - x.minute))); }); } };
     const toRoom = (room: string) => room&&goRoom?goRoom(room):goChat();
     // DEC-228 · 272: 회사 일정이 있든 없든 같은 해가 지나가는 화면. 윗줄만 다름
-    body = <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
+    // DEC-426: 하루씩 진행하는 주에는 보던 진행 화면에서 그대로 멈춘다
+    const stop = studio && dailyWeek(s) ? stopPart(s) : null;
+    body = stop ? <LiveStop s={s} run={run} stop={stop} goRoom={toRoom} mailItem={home.mailItem} checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
+      resume={s.studio!.paused ? () => run(x=>{if(x.studio)x.studio.paused=false}) : undefined}/>
+      : <ArcRunning key={s.day} s={s} run={run} onPick={home.goMember} mailItem={home.mailItem} goRoom={toRoom} after={studio?undefined:after} skip={skip}
       head={<RunHead s={s}/>}
       checkIn={pendingCheckIn(s) ? <CheckInCard s={s} run={run}/> : undefined}
       studio={studio ? { paused: !!s.studio!.paused, resume: () => run(x=>{if(x.studio&&!pendingCheckIn(x))x.studio.paused=false}), line: checkInReaction(s) } : undefined}/>;

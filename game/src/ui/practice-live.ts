@@ -1,5 +1,6 @@
 // 「하루 시작」 뒤의 「연습실 라이브」(DEC-374): 끝난 하루의 실제 결과를, 아침에 고른 카드의 한두 사람만 시작 → 진행 → 성공 · 실패 그림으로 짧게 보여 준다.
 // 하루는 이미 엔진이 끝냈으므로 여기서는 읽기만 한다(값 · 난수 · 저장은 그대로). 화면 · DOM 없음.
+import { jobName } from '../core/week-grid';
 import type { GameState, ResultCard } from '../core/model';
 import { RULES } from '../core/config';
 import { GRADE_NAME } from '../core/judge';
@@ -158,9 +159,23 @@ function joinDay(parts: LivePart[]): LivePart[] {
 export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), has: Has = hasArt): LivePart[] {
   const w = s.studio;
   if (!w || w.started !== s.day) return [];
+  return partsFrom(s, w.receipts.filter((r) => r.day === s.day && !r.urgentHalf && !seen.has(r.id))
+    .flatMap((r) => { const c = s.results.find((x) => x.id === r.id); return c ? [{ r, c, start: c.minute - r.minutes }] : []; }), has);
+}
+/** 돌발 이야기나 연락으로 하루가 멈춘 자리(DEC-426). 끝난 일정이 있으면 그 마지막 장면, 없으면 막 시작한 일정의 첫 장면 */
+export function stopPart(s: GameState, has: Has = hasArt): { part: LivePart; done: boolean } | null {
+  const last = liveParts(s, new Set(), has).at(-1), r = s.running;
+  if (last) return { part: last, done: true };
+  if (!r || s.studio?.started !== s.day) return null;
+  const jobs = [r.order, ...(r.order.alongside ?? [])];
+  const part = partsFrom(s, jobs.map((j, i) => ({
+    r: { id: 'now' + i, day: s.day, task: j.task, approach: j.approach, members: j.members, minutes: r.endsAt - r.startedAt, title: jobName(j as never) } as unknown as Receipt,
+    c: { id: 'now' + i, day: s.day, minute: r.endsAt, changes: [] } as unknown as ResultCard, start: r.startedAt,
+  })), has)[0];
+  return part ? { part, done: false } : null;
+}
+function partsFrom(s: GameState, rows: { r: Receipt; c: ResultCard; start: number }[], has: Has): LivePart[] {
   const noon = RULES.dayStartMinute + RULES.hand.slotMinutes.am, out: LivePart[] = [];
-  const rows = w.receipts.filter((r) => r.day === s.day && !r.urgentHalf && !seen.has(r.id))
-    .flatMap((r) => { const c = s.results.find((x) => x.id === r.id); return c ? [{ r, c, start: c.minute - r.minutes }] : []; });
   for (const half of ['am', 'pm'] as const) {
     const mine = rows.filter((x) => (x.start < noon ? 'am' : 'pm') === half);
     if (!mine.length) continue;

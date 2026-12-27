@@ -56,12 +56,12 @@ const PAUSE = 'M6.5 5h3v14h-3zM14.5 5h3v14h-3z', PLAY = 'M7 4.5v15l12-7.5z', SKI
 
 type Said = { who: string; text: string }[];
 /** from · hold: 점심 이야기 앞뒤로 나눠 틀 때 시작하는 때와 멈추는 때(ms). gate: 오전이 끝나 한 번 누르기를 기다리는 때 */
-export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Infinity, gate = Infinity }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void; from?: number; hold?: number; gate?: number }) {
+export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Infinity, gate = Infinity, stopped }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void; from?: number; hold?: number; gate?: number; /** 하루가 멈춘 자리: 시간을 흘리지 않고 보던 장면 그대로 둔다. foot = 답하러 가는 단추 */ stopped?: { done: boolean; foot: ComponentChildren } }) {
   const list = useMemo(() => beats(parts), [parts]), last = list.at(-1)!, full = last.at + last.ms;
-  const [t, setT] = useState(begin), [paused, setPaused] = useState(false), over = useRef(false), [passed, setPassed] = useState(false);
+  const [t, setT] = useState(stopped ? stopped.done ? full : 600 : begin), [paused, setPaused] = useState(false), over = useRef(false), [passed, setPassed] = useState(false);
   const { ref, box } = useBox<HTMLDivElement>();
   // 직접 본 장면: 그 칸의 끝에서 시간이 멈추고, 답까지 끝나면 이어진다
-  const life = pendingLife(s), spot = life?.kind === 'seen' ? sceneSpot(parts, life) : -1;
+  const life = pendingLife(s), spot = !stopped && life?.kind === 'seen' ? sceneSpot(parts, life) : -1;
   const [line, setLine] = useState(1), [kept, setKept] = useState<{ at: number; said: Said }>();
   const sceneAt = spot < 0 ? Infinity : Math.max(...list.filter((b) => b.part === spot).map((b) => b.at + b.ms)) - 1, stop = Math.min(sceneAt, hold - 1, passed ? Infinity : gate - 1);
   const scene = spot >= 0 && t >= sceneAt ? seenView(s) : null, all = !!scene && line >= scene.lines.length;
@@ -73,7 +73,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   };
   useEffect(() => { for (const b of list) if (b.shot.src) new Image().src = portraitUrl(b.shot.src); }, [list]);
   useEffect(() => {
-    if (paused) return;
+    if (paused || stopped) return;
     const id = setInterval(() => { if (document.visibilityState !== 'hidden') setT((x) => Math.min(x + TICK, stop)); }, TICK);
     return () => clearInterval(id);
   }, [paused, stop]);
@@ -83,7 +83,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
     return () => clearTimeout(id);
   }, [paused, scene?.key, scene?.done, line]);
   const finish = () => { if (!over.current) { over.current = true; close(); } };
-  useEffect(() => { if (t >= full + END || t >= hold - 1 && gate === Infinity) finish(); }, [t]);
+  useEffect(() => { if (stopped) return; if (t >= full + END || t >= hold - 1 && gate === Infinity) finish(); }, [t]);
   // 오전 끝: 어디를 눌러도 오후로. 점심 이야기가 있으면 여기서 닫고 이야기로 간다
   const toNoon = () => { play('tap'); setPassed(true); if (hold !== Infinity) finish(); else { setT(gate); setPaused(false); } };
 
@@ -92,6 +92,9 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const next = parts.find((p) => p.half === 'pm');
   const nameOf = (id: string) => s.members.find((m) => m.id === id)?.name ?? '';
   const clock = part.start + (part.end - part.start) * Math.min(1, (t - from) / (until - from));
+  // 돌발로 오전 · 오후가 따로 재생되는 날도 막대는 하루 전체에서의 자리를 가리킨다
+  const half = parts.length > 1 || part.half === 'day' ? 'day' : part.half === 'am' ? s.phase === 'running' ? 'am' : 'day' : (s.studio?.receipts ?? []).some((r) => r.day === s.day && !r.urgentHalf && r.minutes > 0 && (s.results.find((c) => c.id === r.id)?.minute ?? Infinity) - r.minutes < RULES.dayStartMinute + RULES.hand.slotMinutes.am) ? 'pm' : 'day';
+  const span = (v: number) => half === 'day' ? v : half === 'am' ? v / 2 : .5 + v / 2;
   const ratio = box ? box.w / box.h : 652 / 459;
 
   // 지금까지 나온 기록. 두 칸이면 앞 칸의 기록이 위로 밀려 올라간다
@@ -123,19 +126,19 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const cut = scene && storyPath('seen/' + scene.lines[Math.min(line, scene.lines.length) - 1]!.cut), cutSrc = cut && hasArt(cut) ? cut : undefined;
   const row = (r: (typeof rows)[number]) => <div key={r.key} class={'plive-row ' + r.cls}>{r.body}</div>;
 
-  return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '')} data-live={part.half} data-rows={part.states?.length || undefined} data-seen-live={scene?.member} data-beat={at} aria-label={TEXT.title}>
+  return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '') + (stopped ? ' is-stop seen-on' : '')} data-live={part.half} data-rows={part.states?.length || undefined} data-seen-live={scene?.member} data-beat={at} aria-label={TEXT.title}>
     <div class="plive-safe">
-      <button type="button" class="plive-cam" ref={ref as never} aria-label={TEXT.next} onClick={() => { if (waiting) { toNoon(); return; } if (scene) { onward(); return; } const n = list[at + 1]; if (n) setT(Math.min(n.at, stop)); else if (spot >= 0) setT(stop); else finish(); }}>
+      <button type="button" class="plive-cam" ref={ref as never} aria-label={TEXT.next} onClick={() => { if (stopped) return; if (waiting) { toNoon(); return; } if (scene) { onward(); return; } const n = list[at + 1]; if (n) setT(Math.min(n.at, stop)); else if (spot >= 0) setT(stop); else finish(); }}>
         {at > 0 && <Pic key={'was' + (at - 1)} shot={list[at - 1]!.shot} part={parts[list[at - 1]!.part]!} ratio={ratio} name="" />}
         <span class="plive-now" key={at}><Pic shot={beat.shot} part={part} ratio={ratio} name={nameOf(beat.shot.who)} /></span>
         {cutSrc && <span class="plive-now" key={cutSrc}><img class="plive-pic" data-cut={cutSrc.split('/').pop()!.replace('.webp', '')} src={portraitUrl(cutSrc)} alt={`${nameOf(scene!.member)} · ${scene!.title}`} draggable={false} style={{ objectPosition: scenePos(cutSrc, ratio) }} /></span>}
       </button>
       <h2 class="plive-title">{scene?.title ?? part.title}<small>{(scene ? [...new Set([scene.member, scene.with])] : part.people).map(nameOf).join(' · ')}</small></h2>
       <div class="plive-bar">
-        {waiting ? <b>{TEXT.amEnd}</b> : <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}><Icon d={paused ? PLAY : PAUSE} />{paused ? TEXT.play : TEXT.pause}</button>}
-        {!waiting && <time>{clockOf(Math.floor(clock / 10) * 10 / 60)}</time>}
-        <i style={{ '--v': Math.min(1, t / full) } as never}>{parts.slice(1).map((_, i) => <u key={i} style={{ left: `${list.find((b) => b.part === i + 1)!.at / full * 100}%` }} />)}</i>
-        {!waiting && <button type="button" data-live-skip onClick={finish}>{TEXT.skip}<Icon d={SKIP} /></button>}
+        {waiting ? <b>{TEXT.amEnd}</b> : !stopped && <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused}><Icon d={paused ? PLAY : PAUSE} />{paused ? TEXT.play : TEXT.pause}</button>}
+        {!waiting && <time>{clockOf(stopped ? s.minute / 60 : Math.floor(clock / 10) * 10 / 60)}</time>}
+        <i style={{ '--v': span(Math.min(1, t / full)) } as never}>{half !== 'day' && <u style={{ left: '50%' }} />}{parts.slice(1).map((_, i) => <u key={i} style={{ left: `${list.find((b) => b.part === i + 1)!.at / full * 100}%` }} />)}</i>
+        {!waiting && !stopped && <button type="button" data-live-skip onClick={finish}>{TEXT.skip}<Icon d={SKIP} /></button>}
       </div>
       <div class="plive-side">
         <ul class={'plive-pin' + (part.states?.length ? ' is-state' : '')} style={{ '--rows': part.states?.length ?? 0 } as never}>{part.states?.map((g) => <li key={beat.part + g.id + g.label} data-who={g.id} data-state={g.label}><Pin id={g.id} /><p><span>{g.label}</span><b>{beat.done ? g.from + g.by : g.from}</b>{beat.done && <em>+{g.by}</em>}</p>
@@ -150,6 +153,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
           {kept && rows.filter((r) => r.at <= t && r.at > kept.at).map(row)}
         </div>
         {waiting && next && <button type="button" class="plive-noon" data-live-noon onClick={toNoon}><small>{clockOf(next.start / 60)} {TEXT.half.pm}</small><b>{next.title}</b><span>{TEXT.noon}</span></button>}
+        {stopped && <div class="plive-picks">{stopped.foot}</div>}
         {all && !scene!.done && <div class="plive-picks">{scene!.choices.map((c) => <button type="button" key={c.id} data-seen-pick={c.id} onClick={() => { play('tap'); setLine(line + 1); run((x) => act.life.seenPick(x, c.id)); }}>{c.label}</button>)}</div>}
       </div>
     </div>
