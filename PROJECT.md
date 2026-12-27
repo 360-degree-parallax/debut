@@ -1,16 +1,16 @@
 # DEBUT 프로젝트 관리
 
-- 2026-12-27 · 전화와 이야기 LINK · 구현(미병합, 이 PR이 main에 들어갈 때 적용) · 전화는 거는 멤버에게 답할 LINK만 기다리고, 이야기 LINK(개인톡 · 단톡)는 답해야 평일을 마친다. 제작 진행판의 완료 수는 그대로다. 남은 일: 실제 폰 확인.
+- 2026-12-27 · 전화와 이야기 LINK · [#468](https://github.com/360-degree-parallax/debut/pull/468) · 2026-12-27 배포 · 전화는 거는 멤버에게 답할 LINK만 기다리고, 이야기 LINK(개인톡 · 단톡)는 답해야 평일을 마친다. 제작 진행판의 완료 수는 그대로다. 남은 일: 실제 폰 확인.
 
-2026-12-27 · Claude · `claude/link-live-practice` · [#466](https://github.com/360-degree-parallax/debut/pull/466)(#458 위) · 연습 중에도 LINK가 정한 시각에 실시간으로 오게 함(사용자 확정 2026-12-27, DEC-374의 「연락은 라이브 뒤에」를 바꿈) 검토 중. 제작 완료 수 · 분모 · 합계 유지. 남은 일: 실기기에서 알림 자리와 소리.
+2026-12-27 · Claude · `claude/link-live-practice` · [#466](https://github.com/360-degree-parallax/debut/pull/466)(#458 위) · 연습 중에도 LINK가 정한 시각에 실시간으로 오게 함(사용자 확정 2026-12-27, DEC-374의 「연락은 라이브 뒤에」를 바꿈) 2026-12-27 배포. 제작 완료 수 · 분모 · 합계 유지. 남은 일: 실기기에서 알림 자리와 소리.
 
-2026-12-27 · Claude · `claude/event-calendar-wip` · [#469](https://github.com/360-degree-parallax/debut/pull/469)(#467 위) · 이벤트 툴 캘린더를 고른 시안 A로 맞추고, 화면을 오갈 때 날짜 · 이벤트 · 거르기 · 스크롤 유지, 새 이벤트 창, 저장 상태 세 단계를 더함. 검토 중. 제작 산출물과 합계는 그대로다. 남은 일: 실제 첫 저장, 실제 폰.
+2026-12-27 · Claude · `claude/event-calendar-wip` · [#469](https://github.com/360-degree-parallax/debut/pull/469)(#467 위) · 이벤트 툴 캘린더를 고른 시안 A로 맞추고, 화면을 오갈 때 날짜 · 이벤트 · 거르기 · 스크롤 유지, 새 이벤트 창, 저장 상태 세 단계를 더함. 2026-12-27 배포. 제작 산출물과 합계는 그대로다. 남은 일: 실제 첫 저장, 실제 폰.
 
-2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467)(#465 위) · 이벤트 툴 새 화면(로드맵 · 캘린더 · 타임라인 · 이벤트 목록 · 플로우 · 멤버 · 지표), 있던 이벤트의 날짜 옮기기, 수치 고치기 통로 검토 중. 상태와 남은 일은 [인계 지시서](game/docs/event-tool/HANDOFF.md). 캘린더는 고른 시안으로 바꾸는 중(`claude/event-calendar-wip`). 목록 화면은 29d2e15의 수정을 유지하고 비교기에 시리즈 해금과 섭외 카드 발급 기록을 추가했다. 지표 시험의 시간 초과를 추적해 대화 조건 조회에서 다른 종류의 키 분해를 생략했다. 이벤트 원고 · 배치 · 제작 완료 수 · 합계 유지.
+2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467)(#465 위) · 이벤트 툴 새 화면(로드맵 · 캘린더 · 타임라인 · 이벤트 목록 · 플로우 · 멤버 · 지표), 있던 이벤트의 날짜 옮기기, 수치 고치기 통로 2026-12-27 배포. 상태와 남은 일은 [인계 지시서](game/docs/event-tool/HANDOFF.md). 캘린더는 고른 시안으로 바꾸는 중(`claude/event-calendar-wip`). 목록 화면은 29d2e15의 수정을 유지하고 비교기에 시리즈 해금과 섭외 카드 발급 기록을 추가했다. 지표 시험의 시간 초과를 추적해 대화 조건 조회에서 다른 종류의 키 분해를 생략했다. 이벤트 원고 · 배치 · 제작 완료 수 · 합계 유지.
 
-2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465)(#458 위) · 게임이 이벤트 툴에서 옮긴 날짜와 고친 수치를 읽는 부분 검토 중. 지금 자료에는 옮긴 것과 고친 것이 없어 배치와 원고는 그대로다. 제작 완료 수 · 분모 · 합계 유지. 남은 일: 최종 코드로 24주 · 옛 저장 비교.
+2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465)(#458 위) · 게임이 이벤트 툴에서 옮긴 날짜와 고친 수치를 읽는 부분 2026-12-27 배포. 지금 자료에는 옮긴 것과 고친 것이 없어 배치와 원고는 그대로다. 제작 완료 수 · 분모 · 합계 유지. 남은 일: 최종 코드로 24주 · 옛 저장 비교.
 
-2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴 검토 중. 배치와 이벤트를 한곳에서 고친다: 맵(메인 · 기간 · 조건)과 데이터베이스(멤버 · 지표 · 이벤트), 새 탭 테스트 플레이, GitHub 저장. 1주차와 2주차 이후의 배치 자료 셋은 [event-days.json](game/data/event-days.json) 한 표로, 툴에서 만든 이벤트와 지표는 [event-db.json](game/data/event-db.json)에 있다. 이벤트 자료는 [툴로만 고치게 잠근다](AGENTS.md). 이 PR이 main에 병합될 때 적용되는 기준이다. 있던 장면의 날 · 순서 · 글과 지표 값은 그대로다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 병합 뒤 main 가지 보호 켜기와 첫 저장 확인, 실기기 확인.
+2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴 2026-12-27 배포. 배치와 이벤트를 한곳에서 고친다: 맵(메인 · 기간 · 조건)과 데이터베이스(멤버 · 지표 · 이벤트), 새 탭 테스트 플레이, GitHub 저장. 1주차와 2주차 이후의 배치 자료 셋은 [event-days.json](game/data/event-days.json) 한 표로, 툴에서 만든 이벤트와 지표는 [event-db.json](game/data/event-db.json)에 있다. 이벤트 자료는 [툴로만 고치게 잠근다](AGENTS.md). 이 PR이 main에 병합될 때 적용되는 기준이다. 있던 장면의 날 · 순서 · 글과 지표 값은 그대로다. 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 병합 뒤 main 가지 보호 켜기와 첫 저장 확인, 실기기 확인.
 
 2026-12-27 · Claude · [#464](https://github.com/360-degree-parallax/debut/pull/464) · `junhee-height` · 게임 프로필의 안준희 키가 177cm로 남아 있던 것을 확정값 181cm로 고침([DEC-357](06-decisions/decision-log.md), 2026-12-25 `member-height` 때 빠진 값). 병합되면 적용. 키는 저장에 들어가지 않아 하던 저장에도 181cm로 보임. 첫 팀 네 명의 키 검사 1건 추가. 산출물 수와 합계는 그대로.
 
