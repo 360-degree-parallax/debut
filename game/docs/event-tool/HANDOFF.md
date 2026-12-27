@@ -1,6 +1,6 @@
 # 이벤트 툴 인계 지시서
 
-2026-12-27 기준. 이 문서와 여기 적힌 PR만 보고 바로 이어받을 수 있게 썼다. **병합과 배포는 아직 하지 않았다.**
+2026-12-27 기준. 이 문서와 여기 적힌 PR만 보고 바로 이어받을 수 있게 썼다. 병합과 배포는 사용자가 허락했고(「배포까지 해서 마무리해줘. 퀄리티가 나온다면」), 아래 순서로 검사를 통과한 것부터 병합한다. **지금 병합됐는지는 각 PR에서 본다.**
 
 이벤트 툴은 DEBUT의 이벤트를 만들고, 날짜를 옮기고, 조건과 수치를 고치는 웹 도구다. 저장하면 GitHub PR을 거쳐 게임 자료가 된다. 기획은 [README.md](README.md), 화면 코드의 이름과 규칙은 [TOOL-API.md](TOOL-API.md), 원래 값을 고치는 방법은 [EDIT-DESIGN.md](EDIT-DESIGN.md)에 있다.
 
@@ -8,22 +8,21 @@
 
 | 순서 | PR · 가지 | 내용 | 상태 |
 |---|---|---|---|
-| 1 | [#464](https://github.com/360-degree-parallax/debut/pull/464) `claude/junhee-height` → main | 준희 프로필 키 181cm | `npm run check` 통과. 다른 것과 상관없이 먼저 병합해도 됨 |
-| 2 | [#458](https://github.com/360-degree-parallax/debut/pull/458) `claude/event-map-week` → main | 툴 바탕, 배치 한 표, 테스트 플레이, 이벤트 잠금, 지표 게이지 | 최신 main을 합침 |
-| 3 | [#465](https://github.com/360-degree-parallax/debut/pull/465) `claude/event-move-core` → 458 | 게임이 옮긴 날짜와 고친 수치를 읽음 | 단위 시험 334개 통과. 옮긴 이벤트가 안 나오는 경우를 확인해야 함(4절) |
-| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) `claude/event-tool-screens` → 465 | 새 툴 화면 전부와 이 문서 | 초안. 화면별 시험 통과, 전체 화면 시험 `event-tool-ui.mjs`도 끝까지 통과 |
-| 5 | `claude/event-calendar-wip`(PR 없음) | 캘린더를 고른 시안대로 바꾸는 중 | 빌드만 됨. 시험 미완 |
-| 6 | [#466](https://github.com/360-degree-parallax/debut/pull/466) `claude/link-live-practice` → 458 | 연습 중에 LINK가 실시간으로 옴 | 초안. main을 합치기 전 `npm run check` 통과. 실기기 남음 |
+| 1 | [#464](https://github.com/360-degree-parallax/debut/pull/464) → main | 준희 프로필 키 181cm | 병합됨 |
+| 2 | [#458](https://github.com/360-degree-parallax/debut/pull/458) → main | 툴 바탕, 배치 한 표, 테스트 플레이, 이벤트 잠금, 지표 게이지 | 검사 통과 |
+| 3 | [#465](https://github.com/360-degree-parallax/debut/pull/465) → 458 | 게임이 옮긴 날짜와 고친 수치를 읽음 | 검사 통과 |
+| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) → 465 | 새 툴 화면, 날짜 옮길 때 안내 세 줄, 원래 수치 고치기 | 검사 통과 |
+| 5 | `claude/event-calendar-wip` → 467 | 캘린더 A, 화면 사이 이어짐, 새 이벤트 창, 저장 상태 | 화면 시험 12개 통과 |
+| 6 | [#466](https://github.com/360-degree-parallax/debut/pull/466) | 연습 중에 LINK가 실시간으로 옴 | 검사 통과. 실기기 남음 |
+| 7 | [#468](https://github.com/360-degree-parallax/debut/pull/468) → 466 | 전화는 거는 멤버의 LINK만 기다림. 이야기 LINK는 답해야 평일을 마침 | 24주 6판 통과. 실기기 남음 |
 
-쌓인 PR은 **2 → 3 → 4 순서로 병합**한다. 6번은 2번 뒤면 언제든 된다. 앞의 것이 병합되면 다음 PR의 대상 가지를 main으로 바꾸고 GitHub 검사를 다시 확인한다.
+위에서 아래로 병합한다. 앞의 것이 병합되면 다음 PR의 대상 가지를 main으로 바꾸고 GitHub 검사를 다시 확인한다.
 
 ## 2. 가장 먼저 할 일
-1. PR마다 GitHub 검사 결과를 본다. 실패가 있으면 그 PR에서 고친다. #467에서 지표 시험이 60초를 넘겨 story-mark.ts의 조회를 줄였다. 시간 제한 변경 없이 event-marks.test.ts 49건이 35.63초에 통과했다.
-2. **옮긴 이벤트가 안 나오는 문제**를 확인한다(4절). 고친 뒤 24주 비교와 옛 저장 열기를 최종 코드로 다시 돌린다.
-3. 캘린더를 끝낸다(3-1).
-4. 원래 값 고치기를 화면에 잇는다(3-2).
-5. 사용자에게 병합과 배포를 해도 되는지 확인한다. 배포는 사용자가 하자고 했지만 이 PR 묶음이 검사를 통과한 뒤라는 조건으로 알렸다.
-6. 배포 뒤: 실제 주소에서 게임과 툴이 열리는지 본다. main 가지 보호를 켠다(사용자 동의 받음). 값은 [protect.json](protect.json), 명령은 `gh api -X PUT repos/360-degree-parallax/debut/branches/main/protection --input game/docs/event-tool/protect.json`. 라벨 「이벤트 직접 수정 허락」도 만든다. 첫 저장은 사용자와 함께 해 본다.
+1. 병합되지 않은 PR이 있으면 1절의 차례로 검사를 보고 병합한다.
+2. 배포 뒤 실제 주소에서 게임과 툴이 열리는지 본다. main 가지 보호를 켠다(사용자 동의 받음). 값은 [protect.json](protect.json), 명령은 `gh api -X PUT repos/360-degree-parallax/debut/branches/main/protection --input game/docs/event-tool/protect.json`. 라벨 「이벤트 직접 수정 허락」도 만든다.
+3. **첫 저장은 사용자와 함께 해 본다.** 대화 한 건을 찾아 날짜를 옮기고, 조건을 읽고, 테스트 플레이를 하고, 변경 두 건을 PR 하나로 올린다. 저장 상태(3-1)가 실제 GitHub에서 맞게 바뀌는지도 이때 본다. 지금까지는 가짜 응답으로만 시험했다.
+4. 실제 폰에서 확인한다. 자동 화면 시험은 실제 폰 확인이 아니다.
 
 ## 3. 화면에서 남은 일
 
@@ -34,21 +33,15 @@
 | 지표, 새 지표 | 완성 | [지표](screens/stat.jpg) · [새 지표](screens/stat-new.jpg) |
 | 타임라인 | 완성 | [그림](screens/timeline.jpg) |
 | 로드맵 | 완성. 10,000개 속도만 안 잼 | [그림](screens/roadmap.jpg) |
-| 플로우 | 완성. 수치 고침 칸은 시험 전 | [그림](screens/flow.jpg) |
-| 멤버 | 설정과 처음 값은 완성. 원래 값 고침 칸은 꺼 둠(3-2) | [그림](screens/member.jpg) |
+| 플로우 | 완성 | [그림](screens/flow.jpg) |
+| 멤버 | 완성. 이벤트 하나만 쓰는 원래 수치도 고침(3-2) | [그림](screens/member.jpg) |
 | 이벤트 목록 | 표, 거르기, 오른쪽 칸, 새 이벤트 창은 됨. 3-3이 남음 | [그림](screens/list.jpg) |
-| 캘린더 | **고른 시안과 다름**(3-1) | [지금](screens/calendar-now.jpg) · [목표](screens/calendar-target.jpg) |
+| 캘린더 | 완성(3-1) | [그림](screens/calendar.jpg) · [고른 시안](screens/calendar-target.jpg) |
 
-### 3-1. 캘린더
-[목표 그림](screens/calendar-target.jpg)처럼 바꾼다. 작업 중인 코드는 `claude/event-calendar-wip`에 있다. 목표 그림의 채널 이름 「메인」은 「본편」으로 쓰고, 그림에 없는 배치 유형 배지를 카드마다 넣는다.
-- 왼쪽에 기간, 아침, 연습 전, 점심, 연습 끝, 밤, 시각 없음 줄. 카드는 요일과 시간대가 만나는 칸에 놓는다. 빈 줄은 낮게 한다.
-- 고정형도 「고정형 3」으로 묶지 말고 수치가 보이는 카드로 놓는다.
-- 다른 시간대로 끌면 시간대도 바뀐다. 놓을 수 없는 줄은 흐리게 한다.
-- 왼쪽 주차 목록은 접힌 채 시작하고 다시 열 수 있게 한다.
-- 이벤트 수는 로드맵과 같은 셈(`stats.mjs`의 `byWeek`)으로 「44개 · 종속형 2」처럼 적는다.
-- 「본편 없음」 경고는 고정형이 있는 날에는 띄우지 않는다.
-
-끝난 기준: 목표 그림과 짜임이 같고, `event-tool-week.mjs`와 `event-tool-span.mjs`가 통과하고, 720×406에서 글과 단추가 겹치지 않는다.
+### 3-1. 캘린더와 저장 상태
+- 캘린더는 고른 시안대로 요일과 시간대의 칸에 카드를 놓는다. 카드를 누르고 타임라인으로 갔다 와도 날짜, 고른 이벤트, 거르기, 스크롤이 남는다.
+- 새 이벤트는 제목, 종류, 첫 대사부터 적는다. 나머지는 접혀 있고 접힌 머리에 조건 요약이 보인다.
+- 저장 상태는 「내 작업에만 저장됨 → 검토 요청됨 → 배포됨」이다. GitHub에서 확인한 것만 올려 적는다(`app/github.mjs`). 저장할 때 커밋 글과 PR 제목에서 파일 이름을 둘 다 지우면 PR을 찾지 못한다.
 
 ### 3-2. 원래 값 고치기 (사용자가 가장 바라는 것)
 사용자 요청: 「이벤트의 조건등을 상세하게 설정하고 전문과 오르는 수치 같은거를 쓰기 편해야함」, 「멤버는 근데 이벤트랑 연동된 수정할수잇는 데이터가 수정할수잇게 나왔으면해」.
@@ -57,8 +50,8 @@
 
 | 종류 | 개수 | 상태 | 다음 일 |
 |---|---|---|---|
-| 돌발(`incidents.json`) | 답 295 | 저장 통로 됨, 게임 변화 시험 통과 | 화면에 칸 잇기 |
-| 톡 점수(`talk-rewards.json`) | 답 546 | 저장 통로 됨, 게임 변화 시험 통과 | 화면에 칸 잇기 |
+| 돌발(`incidents.json`) | 답 295 | 됨. 이벤트 여럿이 함께 쓰는 값 32개는 보기만 | 함께 쓰는 값 고치기 |
+| 톡 점수(`talk-rewards.json`) | 답 546 | 됨 | — |
 | 일상 톡(`chat.json`) | 답 142 | 통로는 있고 꺼 둠 | `event-vals.test.ts`의 건너뛴 시험을 살려 통과하면 `edit.mjs`의 `ON`에 더하기 |
 | 활동(`activity.json`) | 답 12 | 통로는 있고 꺼 둠 | 위와 같음 |
 | 조건의 필요한 값(「52 이상」) | 자료에 있는 것 약 160 | 안 함 | EDIT-DESIGN.md의 조건 부분 |
@@ -66,8 +59,7 @@
 | 코드에 박힌 수치 | 이벤트 46 | 안 함 | 자료로 옮긴 뒤 |
 | 답 더하기 · 숨기기 · 순서 | — | 안 함 | 끝에만 더하기 |
 
-- 멤버 화면은 `app/db-member.mjs`에서 `more|`로 거르는 한 줄이 원래 값 칸을 막는다. 그 줄을 지우고 실제로 고쳐 보는 시험을 더한다.
-- `db-count.mjs`와 `db-stat.mjs`가 고친 값을 아직 읽지 않는다. 고친 뒤 지표 화면에 옛 값이 보이므로 함께 고친다.
+- 고친 값은 `app/patched.mjs`의 `fxNow()` 한 곳에서 입힌다. 이벤트, 목록, 멤버, 지표, 플로우가 모두 같은 값을 읽는다. 시험은 `event-tool-member.mjs` · `event-tool-outlook.mjs` · `event-patch-view.test.ts`다.
 - `event-vals.test.ts`에서 월말 보고, 일상 톡, 활동 시험 3개를 건너뛰고 있다. 시험 준비가 부족해서이고, 살려야 한다.
 - 고친 것이 없으면 게임 산출물이 전과 똑같아야 한다. 답은 끝에만 더하고 지우기는 숨기기로 한다. 답 번호가 저장에 들어 있다.
 - 톡 답 하나의 총점은 2점, 짧은 답은 1점까지다(DEC-138).
@@ -119,13 +111,13 @@ cd game && npm run check
 - 장면 순서와 글, 24주(168일) 플레이 6판, 옛 저장을 여러 시점에서 이어 4주씩.
 - 24주 6판과 옛 저장은 main을 합친 뒤 458과 465를 다시 견줘 모두 같았다. 다음에도 기준은 같은 main을 합친 커밋으로 뽑는다.
 
-**이벤트 35개를 옮긴 24주 3판**: 문제가 남아 있다. 병합 전에 볼 일이다.
+**이벤트 35개를 옮긴 24주 3판**: 안 나온 까닭을 모두 찾았다. 조건이 안 맞거나 추첨에서 뽑히지 않은 것이고 코드 결함은 아니다.
 - 정한 때에 잘 나온 것: LINK l04, CALL phone07, CONTACT school, JUNK loan, DRAFT 4, TROLL 0, FANLIFE 2 등.
 - 한 번도 안 나온 것: TALK cough · laugh, FREETALK free-search, LINKLIFE rack, CHAT call_night_talk, OFFER pr_fan, SERIES C03 · L2-05. 35개를 옮긴 설정으로 101:first, 303:rand, 505:rand 세 판을 61일까지 다시 돌려 workToday를 확인했다. 세 판 모두 내부 날짜 30에는 cough에 필요한 단체 연습이, 58에는 laugh에 필요한 촬영·예능 연습·라이브가 없었다. talkForce는 하루로 고정해도 해당 업무와 참여자를 요구한다. 해당 활동을 넣은 발송 시험과 개인 연습만 한 대조 시험이 모두 통과했다. 나머지 여섯 건은 아래 후속 검증을 본다.
 - 후속 검증: 세 판 모두 free-search와 rack은 단톡 초대 미도착, call_night_talk은 멘탈이 낮은 발신자 부재로 막혔다. 시리즈 두 편은 세 판 모두 열렸고 pr_fan은 303:rand에서만 발급됐다. 비교기에 해금과 기회 카드 기록을 추가했다. [재현 범위와 결과](MOVE-CHECK.md)를 참고한다.
 - 이번 수정본으로 f2e7e647과 다시 비교했다. 이동 없는 24주 여섯 판과 옛 저장 24개를 4주씩 이어 본 결과가 모두 같았다.
-- 늦은 것: CALL phone03은 6~25일, CONTACT mom은 1~12일.
-- 장면 9개는 거의 안 나왔다. 장면은 옮기면 「그 기간에만 나올 수 있음」이지 「꼭 나옴」이 아니다. 툴의 옮기기 창에 이 말을 적어야 한다.
+- 늦은 것: CALL phone03은 6~25일, CONTACT mom은 1~12일. 까닭은 다른 멤버의 이야기 LINK에 답이 남으면 전화가 울리지 않고, 그 전화가 다음 연락까지 막은 것이다. #468에서 고쳤다. 막은 것을 보는 도구는 `moved/trace.mjs`다.
+- 장면 9개는 거의 안 나왔다. 장면은 옮기면 「그 기간에만 나올 수 있음」이지 「꼭 나옴」이 아니다. 툴의 옮기기 창의 「결과」 줄에 적는다(`app/outlook.mjs`).
 - 옮기지 않은 이벤트 일부도 날이 달라졌다. 난수 차례가 바뀌어서인지 옮기기 때문인지 나누지 못했다.
 - 같은 차례를 여럿 옮기면 못 나오는 것이 생긴다. `check-db.mjs`의 `crowded()`가 저장할 때 막는다. 옮기기 확인 창(`seat.mjs`)에는 아직 잇지 않았다.
 
