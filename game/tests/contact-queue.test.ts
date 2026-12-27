@@ -70,9 +70,9 @@ test('같은 방의 안부는 질문에 답한 뒤 마지막 답장 아래에 �
   expect(arrived(s,other)).toBe(true);
   expect(other.at).toBeGreaterThan(t.lines.at(-1)!.at);
 });
-test('전화는 대기 LINK까지 끝내는 순간 울린다. 읽음·중간 답·저장·POST는 마지막 답이 아니다',()=>{
+test('전화는 거는 멤버의 대기 LINK까지 끝내는 순간 울린다. 읽음·중간 답·저장·POST는 마지막 답이 아니다',()=>{
   let s=setup();s.phase='running';
-  s.chat!.call={id:'pending',script:'call_homesick',member:'T20',at:s.day*1440+s.minute,status:'ring',urgent:false,thread:null};
+  s.chat!.call={id:'pending',script:'call_homesick',member:'T03',at:s.day*1440+s.minute,status:'ring',urgent:false,thread:null};
   syncContacts(s);
   readRoom(s,'T01');
   expect(ringing(s)).toBeNull();
@@ -92,6 +92,16 @@ test('전화는 대기 LINK까지 끝내는 순간 울린다. 읽음·중간 답
   expect(answerCall(s,R)).toBe(true);
   expect(ringing(s)).toBeNull();
 });
+test('다른 멤버에게 답할 LINK가 남아도 전화는 제시간에 울리고 받은 뒤에도 LINK가 남는다',()=>{
+  for(const phase of ['running','night'] as const){
+    const s=setup(),ch=s.chat!,at=s.day*1440+s.minute;s.phase=phase;
+    ch.call={id:'own',script:'call_homesick',member:'T20',at,status:'ring',urgent:false,thread:null};
+    syncContacts(s);
+    expect(ringing(s)).toMatchObject({id:'own',at});
+    expect(answerCall(s,R)).toBe(true);
+    expect(ch.threads.filter(t=>t.id==='one'||t.id==='two').every(t=>t.status==='wait')).toBe(true);
+  }
+});
 test('미래 LINK와 읽기 전용 안부는 전화 대기 사유가 아니다',()=>{
   const s=setup(),ch=s.chat!,at=s.day*1440+s.minute;
   ch.threads[0]!.at+=90;ch.threads[1]!.status='read';
@@ -103,7 +113,7 @@ test('밤에 예약된 관계 전화도 마지막 LINK 직후 열고 다음 POST
   const s=setup(),ch=s.chat!,at=s.day*1440+s.minute;
   s.phase='night';
   ch.threads.shift();
-  ch.call={id:'rice',script:'lk:rice:pot',member:'T02',at:at+80,status:'ring',urgent:false,thread:null};
+  ch.call={id:'rice',script:'lk:rice:pot',member:'T03',at:at+80,status:'ring',urgent:false,thread:null};
   syncContacts(s);
   expect(ringing(s)).toBeNull();
   expect(replyChat(s,'two','want',R)).toBe(true);
@@ -116,7 +126,7 @@ test('108주차 시리즈 전화도 마지막 LINK에 답한 즉시 울린다',(
   const at=s.day*1440+s.minute;
   ch.threads.shift();
   ch.threads[0]!.at=at;
-  ch.call={id:'last',script:'lk:phone20:talk',member:'T20',at:at+50,status:'ring',urgent:false,thread:null};
+  ch.call={id:'last',script:'lk:phone20:talk',member:'T03',at:at+50,status:'ring',urgent:false,thread:null};
   syncContacts(s);
   expect(ch.call.waitingForLink).toBe(true);
   expect(replyChat(s,'two','want',R)).toBe(true);
