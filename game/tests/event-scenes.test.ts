@@ -20,7 +20,7 @@ it('이벤트맵의 장면 글 = 게임이 보여 주는 글', async () => {
   for (const k of ['morning', 'night'] as const) put(weekly[k] as Days, 4, 56);
   for (const k of ['start', 'noon', 'end'] as const) put(later[k] as Days, 4, 56);
   for (const g of guests as { id: string; day?: number; dayMin?: number }[]) at.push([g.id, g.day ?? g.dayMin!]);
-  const out: Record<string, string[]> = {};
+  const out: Record<string, string[]> = {}, ends: Record<string, number> = {}; // ends = 답에 딸린 마지막 줄 번호
   for (const [id, day] of at.sort((a, b) => a[1] - b[1])) {
     const sc = tutScene(id);
     if (!sc || out[id]) continue;
@@ -29,7 +29,10 @@ it('이벤트맵의 장면 글 = 게임이 보여 주는 글', async () => {
     s.day = day; s.phase = 'night';
     const v = sceneScript(s, sc);
     out[id] = [...v.lines.map(row), ...(v.choice?.options ?? []).flatMap((o) => [choiceRow(v, o), ...(o.lines ?? []).map(row)]), ...(v.after ?? []).map(row)].filter((t) => t.trim());
+    if (v.choice) ends[id] = out[id]!.length - (v.after ?? []).map(row).filter((t) => t.trim()).length;
   }
+  // 관리자 페이지가 답마다 갈라지는 글과 다시 함께 나오는 글을 나누어 그린다
   expect(Object.entries(out).filter(([, v]) => !v.length)).toEqual([]);
   await expect(JSON.stringify(out, null, 1) + '\n').toMatchFileSnapshot('../../04-scenario/event-scenes.json');
+  await expect(JSON.stringify(ends, null, 1) + '\n').toMatchFileSnapshot('../../04-scenario/event-ends.json');
 });

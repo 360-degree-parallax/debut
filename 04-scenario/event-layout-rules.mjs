@@ -251,7 +251,7 @@ export function check(list, moved) {
     }
     for (const id of e.after) {
       const b = where.get(id);
-      if (b && b !== e && (moved.has(e.id) || moved.has(b.id)) && order.get(b.id) > order.get(e.id)) bad(moved.has(e.id) ? e : b, `「${b.title}」 → 「${e.title}」 순서로 나와야 해요`);
+      if (b && b !== e && (moved.has(e.id) || moved.has(b.id)) && order.get(b.id) > order.get(e.id)) bad(moved.has(e.id) ? e : b, `「${b.title}」 다음에 「${e.title}」 순서여야 해요`);
     }
   }
   return out;

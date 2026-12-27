@@ -134,7 +134,11 @@ export function talkChance(st: GameState, ex: ExitCase, answer: string, R: Rules
   const opt = T().talk.find((o) => o.id === answer);
   if (!opt) return 0;
   const fits = ex.reasons.map((k) => T().reasons[k]?.fit);
-  const base = !opt.right ? E.wrong : fits[0] === answer ? E.fit : E.near;
+  // 첫 팀은 데뷔 전 면담에서 멤버가 직접 말한 두 이유를 동등하게 인정한다.
+  const prep = st.opening?.flow === 'fixed4' && st.company.debutDay == null;
+  const matched = prep ? fits.includes(answer) : fits[0] === answer;
+  const near = prep ? E.prepNear : E.near;
+  const base = !opt.right ? E.wrong : matched ? E.fit : near;
   const p = base + ((st.manager.apt.talk ?? 50) - 50) * E.perAptPoint + skillLevel(st, 'mind', R) * E.perMindLevel;
   return Math.max(0, Math.min(E.max, p));
 }

@@ -564,7 +564,7 @@ rules_js=re.sub(r'^export ','',(base/'event-layout-rules.mjs').read_text(encodin
 admin=(base/'event-admin-view.html.in').read_text(encoding='utf8').rstrip()
 assert admin.count('RULESHERE')==admin.count('DATAHERE')==1
 pics={c['event'][4:]:c['file'] for c in db['cg'] if (c.get('event') or '').startswith('TUT/') and c.get('local')}
-admin_data=dump(dict(calendar=vnCalendar,scenes=scenes,changes=book['log'],places=places,pics=pics)).replace('</','<\\/')
+admin_data=dump(dict(calendar=vnCalendar,scenes=scenes,ends=json.loads((base/'event-ends.json').read_text(encoding='utf8')),changes=book['log'],places=places,pics=pics)).replace('</','<\\/')
 (outputs:=[]).append(('event-admin.html',admin.replace('RULESHERE',rules_js).replace('DATAHERE',admin_data)))
 outputs+=[('event-map.json',pack(db)),('event-map.html',template.replace('DATAHERE',pack(db)))]
 for name,value in outputs:
