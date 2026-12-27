@@ -15,8 +15,8 @@ function size(path: string): [number, number] {
 }
 
 describe('새 장면 그림', () => {
-  it('표의 358장이 모두 있고 1216×832', () => {
-    expect(Object.keys(SCENE_FOCUS)).toHaveLength(358);
+  it('표의 377장이 모두 있고 1216×832', () => {
+    expect(Object.keys(SCENE_FOCUS)).toHaveLength(377);
     for (const p of Object.keys(SCENE_FOCUS)) expect([p, ...size(p)]).toEqual([p, SCENE_W, SCENE_H]);
   });
   it('첫 장면 그림은 작은 판도 같은 비율', () => {
@@ -45,7 +45,9 @@ describe('월~금 카드의 그림(DEC-419)', () => {
   });
   it('넷이 함께하는 날은 팀 안의 몇 사람 그림을 씀', () => {
     expect(dayPart('live', ['T20', 'T01', 'T02', 'T03'])).toBe('art/day/live-T02-T03.webp');
-    expect(dayPart('live', ['T20', 'T01', 'T02'])).toBeUndefined(); // 팀에 없는 사람의 그림은 안 씀
+    expect(dayPart('live', ['T20', 'T02', 'T04'])).toBeUndefined(); // 팀에 없는 사람의 그림은 안 씀
+    expect(dayPart('live', ['T20', 'T01', 'T02'])).toBe('art/day/live-T01-T20.webp');
+    expect(dayPart('live', ['T20', 'T01', 'T02'], 1)).toBe('art/day/live-T01-T20.webp');
     expect(dayPart('choreo', ['T20', 'T01', 'T02', 'T03'])).toBeUndefined();
     const four = ['T01', 'T02', 'T03', 'T20'];
     expect(dayPart('live', four, 1)).toBe('art/day/live-T01-T03.webp'); // 두 장이면 돌아가며
