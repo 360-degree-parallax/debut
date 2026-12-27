@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Claude · `card-art-2` · 월~금 카드 그림 15장과 연습 그림 10장, 팬 프로필 사진 4장을 더하고 장면 · 연습 그림을 새 색으로 바꿈([DEC-422](06-decisions/decision-log.md), 2026-12-27 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 나머지 일정과 멤버의 카드 그림, 프로필 사진 12장, 실기기 확인.
+
 2026-12-27 · Codex · codex/late-week-balance · #423 후속 3차 검토 중. [첫 8주 재측정](game/docs/link-casual-playtest.md) 결과를 바탕으로 주간 목표에서 월말 예상 점수 차이와 체력 저하를 안내한다.
 
 2026-12-26 · Codex · codex/link-reply-hint · #423 후속 2차 검토 중. LINK 멤버 카드에서 오늘 답할 수 있는 일상 연락을 찾는다. [검수 경로](QA.md#link-reply-hint).
