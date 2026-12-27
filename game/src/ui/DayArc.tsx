@@ -77,6 +77,7 @@ export function bustArt(busts: string[], bg: string): Art {
     card: { pos: join(n.x.map((x) => `${x}% 4%`), '50% 0'), size: join(n.x.map(() => `auto ${n.ch}%`), 'cover') } };
 }
 const ART_STAGE = (T.cards as unknown as { stage: Record<string, string> }).stage;
+const STAGE_BG = 'scene/portrait/monthly-stage.webp';
 /** 그 일의 장소 그림(사람 없음). */
 export const placeArt = (task: string | undefined, approach?: string | null): Art => {
   const bg = task ? bgOf(task, approach) : PRACTICE_BG;
@@ -86,7 +87,11 @@ export const placeArt = (task: string | undefined, approach?: string | null): Ar
 function taskArt(s: GameState, task: string | undefined, approach: string | null | undefined, members: string[] = [], fixed = false): Art {
   if (!task) return roomArt();
   const ids = members.length ? members : participants(s, { task, members } as never);
-  if (ART_STAGE[task] && (!ids.length || ids.length === s.members.length)) return codeArt(ART_STAGE[task]!);
+  if (ART_STAGE[task] && (!ids.length || ids.length === s.members.length)) {
+    // DEC-420 옛 얼굴 그림(A09) 대신 무대 앞에 지금 멤버를 세움
+    const four = bustsOf(s.members.map((m) => m.id)), b = four && bustArt(four, STAGE_BG);
+    return b?.people ? b : codeArt(ART_STAGE[task]!);
+  }
   const busts = bustsOf(ids);
   if (busts) { const b = bustArt(busts, bgOf(task, approach)); if (b.people) return b; }
   if (!ids.length) return placeArt(task, approach);

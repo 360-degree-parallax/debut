@@ -1,3 +1,4 @@
+import {rememberPlan} from './plan-compare'
 import {withLead} from './week-lead';
 import {weekRanges} from './week-growth';
 import {missionPending} from './mission-flow';
@@ -99,6 +100,7 @@ export function confirmWeek(s:GameState,w:StudioState,R:Rules,opts:{daily?:boole
   if(Object.keys(original).filter(k=>Number(k[0])<5).length===count)
     award(s,R,'full:'+w.week,[{kind:'xp',skill:'route',by:R.weekPlan.routeXp}],'주간 '+count+'칸 사전 편성 · 동선 경험 획득');
   next.expectedGrowth=weekRanges(s,next,R);
+  rememberPlan(s,next,R);
   s.studio=next;
   sealPractice(s,next);sealPair(s,next);
   return true;

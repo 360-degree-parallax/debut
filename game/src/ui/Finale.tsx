@@ -1,3 +1,4 @@
+import {epilogue} from '../core/life/legacy'
 // DEC-222 마무리 화면(시안 QC1 · QB1 · QB2 · QA2 · QA3 · QB4 · QA4, 993×459). 순서 · 저장은 core/finale.ts, 글은 data/finale.json.
 // 모양은 DEC-302(1040×480 「화면 가득 네 사람」). 좌표는 시안 값 — CSS의 --x · --y · --w · --h · --u로 화면에 맞춘다.
 import {geomOf,halfFile} from './member-art';
@@ -152,7 +153,7 @@ export function YearFinale({s,run,done}:{s:GameState;run:Run;done:()=>void}){
   const days=s.finale?.year==='days',rows=compareRows(s);
   useSceneMusic('year');
   if(days&&rows.length)return <Days key="days" s={s} done={done}/>;
-  return <Street key="street" s={s} label={rows.length?T.year.show:T.year.done} next={()=>rows.length?run(yearShown):done()}/>;
+  return <><Collection s={s}/><Street key="street" s={s} label={rows.length?T.year.show:T.year.done} next={()=>rows.length?run(yearShown):done()}/></>;
 }
 
 // ── 졸업 날: 걸어온 길 ──────────────────────────────────
@@ -282,6 +283,25 @@ function Leave({s,run}:{s:GameState;run:Run}){
 
 export function GradFinale({s,run,step}:{s:GameState;run:Run;step:GradStep}){
   useSceneMusic(step==='road'?'grad-road':step==='stage'?'grad-stage':step==='photo'?'grad-photo':step==='date'?'grad-date':null);
-  return step==='road'?<Road key="road" s={s} run={run}/>:step==='stage'?<Stage key="stage" s={s} run={run}/>
-    :step==='photo'?<Photo key="photo" s={s} run={run}/>:step==='date'?<Leave key="date" s={s} run={run}/>:null;
+  return <>{step==='date'&&<Collection s={s}/>}{step==='road'?<Road key="road" s={s} run={run}/>:step==='stage'?<Stage key="stage" s={s} run={run}/>
+    :step==='photo'?<Photo key="photo" s={s} run={run}/>:step==='date'?<Leave key="date" s={s} run={run}/>:null}</>;
+}
+
+function Collection({s}:{s:GameState}){
+ const [open,set]=useState(false)
+ const current=epilogue(s).join('\\n')
+ const [history,remember]=useState<string[]>([])
+ useEffect(()=>{
+  try{
+   const key='debut.epilogues.v1'
+   const old:unknown=JSON.parse(localStorage.getItem(key)??'[]')
+   const all=[current,...(Array.isArray(old)?old.filter(x=>typeof x==='string'&&x!==current):[])].slice(0,24)
+   remember(all);localStorage.setItem(key,JSON.stringify(all))
+  }catch{remember([current])}
+ },[current])
+ return <><button type="button" class="life-open" style={{position:'absolute',top:'3%',right:'4%',zIndex:100}} onClick={()=>set(true)}>결말 도감</button>
+ {open&&<dialog class="life-box" ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={()=>set(false)}>
+ <header><b>이 기기에 남긴 결말</b><button onClick={()=>set(false)}>닫기</button></header>
+ {history.map((x,i)=><details key={x} open={!i}><summary>{i?'이전 기록 '+i:'이번 기록'}</summary><p style={{whiteSpace:'pre-line'}}>{x}</p></details>)}
+ </dialog>}</>
 }

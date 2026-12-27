@@ -20,6 +20,7 @@ import { takeArt } from './new-art';
 import stories from '../../data/first-takes.json';
 import type { Promotion } from '../core/first-takes';
 import { homeWeek, spreadImages } from './road-wall-view';
+import { sceneArt } from './scene-art';
 
 const T = TEAM.road;
 export const weekOf = (day: number) => Math.floor(day / 7) + 1;
@@ -39,13 +40,16 @@ export type Tile = { key: string; day: number; from: number; to: number; title: 
 const at = (names: string[], n: number) => `scene/portrait/${names[n % names.length]}.webp`;
 const OFFICE = ['ceo-office', 'ilshin-office-night', 'ilshin-office'], PLACE = ['dorm-rooftop', 'practice-room', 'ilshin-stairs-dusk', 'backstage', 'practice-small-night'];
 
+const nowFaces = (g: RoadGroup): RoadGroup => ({ ...g, image: sceneArt(g.image), scenes: g.scenes.map((c) => ({ ...c, image: sceneArt(c.image) })) });
+
 /** 오래된 것부터 */
 export function wallTiles(s: GameState, groups: RoadGroup[] = roadGroups(s)): Tile[] {
   const out: Tile[] = [];
   const add = (day: number, t: Omit<Tile, 'day' | 'from' | 'to'> & Record<string, unknown>) =>
     out.push({ day, from: weekOf(day), to: weekOf(day), ...t } as Tile);
   const seenDay = new Map((s.book?.seen ?? []).map((x) => [x.id, x.day]));
-  for (const g of groups) out.push({ kind: 'scene', key: g.key, group: g, from: g.from, to: g.to, day: seenDay.get(g.scenes[0]!.id) ?? (g.from - 1) * 7,
+  // 옛 얼굴이 든 원화는 지금 멤버 그림으로(DEC-420)
+  for (const g of groups.map(nowFaces)) out.push({ kind: 'scene', key: g.key, group: g, from: g.from, to: g.to, day: seenDay.get(g.scenes[0]!.id) ?? (g.from - 1) * 7,
     title: g.title, image: g.image, others: g.scenes.map((c) => c.image) });
   // DEC-222 2주년 콘서트 끝에 남긴 사진
   const photo = s.groupLevel?.graduation && s.finale?.photo;

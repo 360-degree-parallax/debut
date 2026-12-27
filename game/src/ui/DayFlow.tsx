@@ -1,4 +1,6 @@
 import {dayStop} from '../core/incidents'
+import {LifeBook} from './LifeBook'
+import './life-book.css'
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
 import { NightMoon } from './night-moon';
