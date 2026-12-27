@@ -38,22 +38,21 @@ test('읽음·중간 답·재접속은 자리를 유지하고 대기 중인 답�
   s.phase='night';memoryTick(s);
   expect(s.chat!.threads.some(t=>t.tpl==='memory:clip')).toBe(false);
 });
-test('진행 중 한 시간 간격 · POST 보류와 다음 연락 · 캡처 허락',()=>{
+test('LINK끼리는 한 시간 간격 · POST는 LINK를 기다리지 않고 여럿이 함께 보인다 · 캡처 허락',()=>{
   const s=setup();s.phase='running';syncContacts(s);
   const offers=s.hand!.cards.filter(c=>c.kind==='chance');
   expect(offers.length).toBeGreaterThan(0);
-  expect(sendReply(s,R,offers[0]!.uid,{kind:'hold'}).ok).toBe(false);
+  const need=()=>postRows(s,R).filter(r=>r.state==='need').map(r=>r.id).sort();
+  expect(need()).toEqual(offers.map(c=>c.uid).sort());
+  expect(arrived(s,s.chat!.threads[0]!)).toBe(true);
   for(const id of ['ok','hear','second','allow'])expect(replyChat(s,'one',id,R)).toBe(true);
   s.minute+=59;syncContacts(s);
   expect(arrived(s,s.chat!.threads[1]!)).toBe(false);
   s.minute++;syncContacts(s);
   expect(replyChat(s,'two','want',R)).toBe(true);
-  expect(postRows(s,R).filter(r=>r.state==='need')).toHaveLength(0);
-  s.minute+=60;syncContacts(s);
-  const rows=postRows(s,R).filter(r=>r.state==='need');
-  expect(rows).toHaveLength(1);
-  expect(sendReply(s,R,rows[0]!.id,{kind:'hold'}).ok).toBe(true);
-  expect(postRows(s,R).filter(r=>r.state==='need')).toHaveLength(0);
+  expect(need()).toEqual(offers.map(c=>c.uid).sort());
+  expect(sendReply(s,R,offers[0]!.uid,{kind:'hold'}).ok).toBe(true);
+  expect(need()).toEqual(offers.slice(1).map(c=>c.uid).sort());
   s.phase='night';memoryTick(s);memoryTick(s);
   expect(s.chat!.threads.filter(t=>t.tpl==='memory:clip')).toHaveLength(1);
 });
@@ -139,7 +138,7 @@ test('답해야 하루가 이어지는 메일은 다른 연락이 먼저여도 �
   s.incidents=[{uid:'i7',id:'fan_letter',members:['T02'],day:7,minute:540,deadline:7*1440+900,blocking:false,status:'open',chosen:null}] as unknown as typeof s.incidents;
   s.inbox=[{id:'m7',incident:'i7',channel:'mail',from:'fan',day:7,minute:540,text:'편지',read:false}] as unknown as typeof s.inbox;
   syncContacts(s);
-  expect(s.chat!.delivery!.wait).toContain('post:inc:i7');
+  expect(s.chat!.delivery!.active).toBe('link:one');
   expect(postRows(s,R).some(r=>r.id==='inc:i7')).toBe(true);
 });
 
@@ -166,7 +165,7 @@ for(const first of ['POST','LINK'])test(first+' 먼저 회신해도 다른 쪽�
   syncContacts(s);
   const ping=s.chat!.threads.find(isDailyPing)!;
   expect(ping?.tpl).toBe('daily:T02-53');
-  expect(s.chat!.delivery!.active).toBe('post:'+offer.id);
+  expect(s.chat!.delivery!.active).toBe('');
   expect(arrived(s,ping)).toBe(true);
   expect(threadOptions(s,ping)).toHaveLength(2);
   expect(postRows(s,R).some(r=>r.id===offer.id)).toBe(true);
@@ -187,11 +186,13 @@ for(const first of ['POST','LINK'])test(first+' 먼저 회신해도 다른 쪽�
   expect(s.chat!.life!.pushDay).toBe(s.day-1);
 });
 
-test('기존 저장의 POST 뒤에 있던 선연락을 복원하고 같은 방의 다음 질문은 순서를 지킨다',()=>{
+test('기존 저장에서 POST가 차례를 쥐고 있어도 LINK가 풀리고 같은 방의 다음 질문은 순서를 지킨다',()=>{
   const s=callbackDay();
   pulseLinkLife(s,R,'morning');
   const ch=s.chat!, ping=ch.threads.find(isDailyPing)!;
   syncContacts(s);
+  const mail=postRows(s,R).find(r=>r.state==='need')!;
+  ch.delivery!.active='post:'+mail.id;
   ch.delivery!.wait.push('link:'+ping.id);
   const other={...structuredClone(setup().chat!.threads[1]!),room:ping.room,members:[ping.room]};
   ch.threads.push(other);
@@ -200,8 +201,6 @@ test('기존 저장의 POST 뒤에 있던 선연락을 복원하고 같은 방�
   expect(arrived(restored,ping)).toBe(true);
   expect(arrived(restored,other)).toBe(false);
   expect(replyChat(restored,ping.id,'daily-0',R)).toBe(true);
-  expect(arrived(restored,other)).toBe(false);
-  const mail=postRows(restored,R).find(r=>r.state==='need')!;
-  expect(sendReply(restored,R,mail.id,{kind:'hold'}).ok).toBe(true);
+  expect(postRows(restored,R).some(r=>r.id===mail.id&&r.state==='need')).toBe(true);
   expect(arrived(restored,other)).toBe(true);
 });

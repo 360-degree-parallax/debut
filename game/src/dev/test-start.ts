@@ -55,10 +55,10 @@ export interface Start {
   over?: { series: string } | { duo: string } | { studio: true };
 }
 const PULSE = '[data-tab="pulse"]';
-/** 방금 온 메일을 편다. 게임은 새 메일을 한 시간에 하나씩 보이므로 이 메일을 지금 차례로 둔다 */
+/** 방금 온 메일을 편다. 답할 것이 없는 메일은 하루의 빈 칸에 놓이므로 지금 온 것으로 둔다 */
 const mail = (s: GameState): string[] => {
   const m = s.inbox.at(-1)!, id = m.incident ? 'inc:' + m.incident : 'msg:' + m.id;
-  ensureChat(s).delivery = { day: s.day, active: 'post:' + id, wait: [], last: -1440, slots: { [id]: absNow(s) } };
+  ensureChat(s).delivery = { day: s.day, active: '', wait: [], last: -1440, slots: { [id]: absNow(s) } };
   return ['[data-tab="mail"]', `.po-row[data-case="${id}"]`];
 };
 type Phase = 'morning' | 'night';

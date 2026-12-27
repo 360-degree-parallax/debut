@@ -1,3 +1,4 @@
+import { queued } from './contact-queue';
 import {recentDailyPing} from './link-daily';
 // LINK 관계 사건 · 전화 · 개인톡(Codex LINK 대본, data/link-events.json · 틀 'lk:'). 화면 · 브라우저 API를 쓰지 않는다.
 // 사건 하나 = 장면(beat) 줄기. 장면은 개인톡 · 단톡 · 전화 중 하나, 매니저의 답(opts)이 있으면 고를 때까지 기다림(없으면 읽기만).
@@ -309,6 +310,7 @@ export function lkSync(st: GameState, R: Rules): void {
     const t = ch.threads.find((x) => x.id === es.wait);
     if (!t) { settle(st, R, e, es, 'none'); continue; }
     if (t.status === 'wait') {
+      if (queued(st, 'link:' + t.id)) continue; // 아직 보이지 않은 이야기는 끝내지 않는다. 답을 기다리는 날은 보인 날부터 센다
       const late = st.day - Math.floor(t.at / 1440) >= (b.expire ?? LR(R).expire);
       if (!late) continue;
       if (!t.read && b.unread) t.lines = build(st, es, b.unread, t.at);

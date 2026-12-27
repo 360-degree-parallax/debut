@@ -1,4 +1,4 @@
-import {queued,syncContacts} from './contact-queue';
+import {syncContacts} from './contact-queue';
 import {prepBlock,prepName} from "./ending";
 import { bundle, timetable as weekTimes } from './week-grid';
 import { afterJoint, postLock } from './first-week08';
@@ -172,7 +172,6 @@ import {castingBrief} from './project-casting';
 export function postRows(s:GameState,R:Rules,dn:DayName=plainDay):PostRow[]{
   const q=s.chat?.delivery;
   return rawPostRows(s,R,dn).flatMap(r=>{
-    if(r.state==='need'&&queued(s,'post:'+r.id))return [];
     const at=q?.day===s.day?q.slots[r.id]:undefined;
     if(at===undefined||r.state!=='info')return [r];
     return s.phase==='night'||at<=s.day*1440+s.minute?[{...r,at}]:[];
@@ -442,7 +441,7 @@ export function replyText(s: GameState, R: Rules, uid: string, r: Reply, dn: Day
 export type Sent = { ok: true; text: string; applied: Applied | null } | { ok: false; error: string };
 /** 회신 적용. 모든 검사를 먼저 끝내고 통과했을 때만 한 번에 바꾼다(실패하면 일정 · 기록 모두 그대로). */
 export function sendReply(s: GameState, R: Rules, uid: string, r: Reply, dn: DayName = plainDay): Sent {
-  if (queued(s,'post:'+uid)||postLock(s)) return { ok: false, error: PT.detail.blocked };
+  if (postLock(s)) return { ok: false, error: PT.detail.blocked };
   const card = cardOf(s, uid);
   if (!card || !isOffer(card) || card.expires < s.day) return { ok: false, error: PT.detail.gone };
   const text = replyText(s, R, uid, r, dn);
