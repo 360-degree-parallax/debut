@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+- 2026-12-27 · Claude · `claude/link-daytime`(병합 때 적용) · 결함: 저녁 · 밤 글이 낮에 옴. 재현(12주 모의 플레이): `ma:push:1` 「저녁은 드셨어요?」 12~15시대, `fu:practice_fail` 다음 날 08시대, `casual:g31` 11 · 14시, `life:side:job` 「23시 16분」 08~16시, `scene:ricebox:aside` 12:00. 수정 뒤 18:40 · 20:10 · 19:10 · 23:16 · 19:30. `tests/link-daytime.test.ts` 5개(수정 전 실패), `npm run check` 통과. 실기기 검수는 남음.
+
 - 2026-12-27 · Claude · `claude/post-apart` · 결함: 답하지 않은 POST 제안이 있으면 뒤에 온 이야기 LINK가 보이지 않은 채 사흘 뒤 「답 없음」으로 끝남(8일째 저장에서 제안 h1.3을 두고 태건 LINK g2로 재현). 같은 일이 답하지 않은 일반 LINK 뒤에서도 생길 수 있었음. 고친 뒤 확인 `game/tests/story-wait.test.ts` · `game/tests/contact-queue.test.ts`. 실제 폰은 미확인.
 
 - 2026-12-27 · Claude · `claude/night-turn-art` · 하루 넘김 화면: `game/tests/night-turn.mjs` 가로 여섯 크기에서 글이 화면 안 · 누를 때까지 남음 · 차는 도중에 눌러도 HOME · 움직임 줄이기면 없음 확인. 효과음은 자동 검사로 들을 수 없고 실제 폰은 미확인.
