@@ -39,6 +39,34 @@ weekly=read('weekly-prologue')
 slots={k:(int(d),slot) for slot in ('morning','night') for d,ids in weekly[slot].items() for k in ids}
 beats=read('week2-8-day') # DEC-395 하루 중간에 끼는 장면
 slots.update({k:(int(d),slot) for slot in ('start','noon','end') for d,ids in beats[slot].items() for k in ids})
+# 새 첫 팀 저장의 순서. 같은 날 선택에 따라 갈리는 줄은 같은 묶음으로 표시한다.
+first=read('week1-day')
+guests={x['id']:x for x in read('rival-week8')}
+vnCalendar={}
+def place(k,d,slot,until=None):
+    if k in vnCalendar:return # 첫 주에 본 회상, 낮에 본 장면의 밤 재진입 제외
+    if d>=56:return
+    table=first if d<7 else beats
+    title,clock=table['titles'].get(k, ['', ''])
+    nightKey='d4.first' if k.startswith('d4.first-') else 'd4.junhee' if k.startswith('d4.junhee') else k
+    if not clock:clock=beats['nights'].get(nightKey,'')
+    group=next((v for suffix,v in [('d3.time','준희 약속'),('d3.none','준희 약속'),('d4.junhee','준희 답장'),('d4.first-','먼저 연락한 멤버'),('d5.react-','공개 반응'),('d6.meet-','담당자와 만남'),('d7.rental','대관 답변')] if k.startswith(suffix)),'')
+    if k in ['d5.posted','d5.held']:group='공개 여부'
+    if k in ['d5.fan','d5.internal']:group='공개 범위'
+    if k in ['d6.ask','d6.chair']:group='방문 뒤 선택'
+    channel='LINK' if k in ['d1.dm','d1.group','d5.posted','d5.held','d5.react-good','d5.fan','d5.internal','w08.link'] else '메일' if k=='d7.report' else '장면'
+    vnCalendar[k]=dict(order=len(vnCalendar)+1,day=[d,d if until is None else until],slot=slot,time=clock,title=title,branch=group,channel=channel)
+for k in ['d1.pro-a','d1.pro-b']:place(k,0,'프롤로그')
+for k in ['d1.door','d1.call','d1.call-b','d1.meet']:place(k,0,'첫 출근')
+for d in range(56):
+    for key,tag in [('morning','아침'),('start','연습 전'),('noon','낮'),('end','연습 끝'),('night','밤')]:
+        table=first if d<4 else weekly if key in weekly else beats
+        for k in table[key].get(str(d),[]):place(k,d,tag)
+    for k,x in guests.items():
+        if x.get('day',x.get('dayMin'))==d:place(k,d,'조건부',x.get('dayMax'))
+    if d in (27,55):place('final.month' if d==27 else 'final.preview',d,'월말 정산 후')
+slots.update({k:(v['day'][0],v['slot']) for k,v in vnCalendar.items()})
+
 for x in tut:
     k=x['id']
     a=x.get('dayMin',x.get('day'))
@@ -57,6 +85,11 @@ for x in tut:
         if k=='d7.exit':cond='대관 답변 후 · 미납으로 연습실 입장 거절 회상'
         if k=='d2.doha':cond=''
         if k=='d3.front':cond='ans:front'
+    if k in vnCalendar:
+        c=vnCalendar[k]
+        if a<4:cond=''
+        chapter=c['title'] or chapter
+        slot=' · '.join(filter(None,[slot,c['time'],c['channel'],c['branch']]))
     add(group,'TUT/'+k,chapter,data('tutorial-scenes'),core('tutscene'),
         slot+' · '+(cond or '해당 순서 도달'),span(a,b),paths=paths,refs=['TUT/'+v for v in edges(cond) if v in tids],
         day=[a,b],flags=flags,action=x.get('end'),choice=x.get('choice',{}).get('id'))
@@ -407,7 +440,8 @@ for r in rows:
         if pos!=None:r['line']=pos+1
     r['refs']=list(dict.fromkeys(r['refs']))
     if r.get('offset')!=None:assert r['offset']>=0
-    if r['group'] in ['주간 프롤로그','이전 도입']:r['route']='도입·첫 주'
+    if k[4:] in vnCalendar and k.startswith('TUT/') and r['day'][0]>=7:r['route']='주간 본편'
+    elif r['group'] in ['주간 프롤로그','이전 도입']:r['route']='도입·첫 주'
     elif r['group'] in ['개인 활동','섭외 조합','팬덤','팬덤 후속','약속','관계 회복','관계 변화']:r['route']='개인 활동·후속'
     elif r['group'] in ['단톡','외부 연락','연속 대화','통화','개인톡','멤버 상태','LINK 연속','LINK 개인']:r['route']='LINK·전화'
     elif r['group'] in ['공연 후일담','공연 준비']:r['route']='결산·수상·졸업'
@@ -452,7 +486,7 @@ for r in rows:
         raise ValueError(f"유형 오류 {r['id']} {code}")
     r.update(type=primary,subtype=code)
 print({t:sum(r['type']==t for r in rows) for t in types})
-db=dict(version=3,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
+db=dict(version=3,vnCalendar=vnCalendar,types=types,scope='기존 정의 색인 · 동일 사건의 원고와 업무, 결과, 양식을 구분. 실플레이 발생 횟수와 다름.',clock='day는 입사일 0 기준, offset은 데뷔일 0 기준. 끝 포함. refs는 탐색용 관련 ID이며 필수 조건의 논리식이 아님.',month=rules['idol']['monthDays']['value'],live=rows)
 # 검토 중인 원고와 확정된 편성은 실플레이 원본 수에 합산하지 않는다.
 plan=json.loads((base/'bond-plan.json').read_text(),object_pairs_hook=unique_keys)
 for key,item in plan.items():
