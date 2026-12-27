@@ -1,14 +1,37 @@
-/* DEC-269 화면 이동 ③ 하루 넘김(night-turn.tsx) */
-.night-turn { position: fixed; inset: 0; z-index: 900; overflow: hidden; background: linear-gradient(#1b1038, #120c24 70%); color: #fff; font-family: var(--px-ui-font); cursor: pointer; }
-.night-turn .nt-sun { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(#fff6d8 0 30%, #ffc56b 60%, #ff8a5b00 72%); }
-.night-turn .nt-star { position: absolute; width: 3px; height: 3px; background: #baaaeb; border-radius: 50%; }
-.night-turn .nt-day { position: absolute; left: 0; right: 0; top: 17%; margin: 0; text-align: center; font-size: clamp(34px, 9.4vh, 60px); font-weight: var(--px-w-strong); letter-spacing: var(--px-track); }
-.night-turn .nt-faces { position: absolute; left: 0; right: 0; top: 42%; }
-.nt-faces { display: flex; justify-content: center; gap: clamp(16px, 5vw, 36px); margin: 0; padding: 0; list-style: none; }
-.nt-faces li { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.wrap.app .nt-faces .px-face, .nt-faces .px-face { --px-face: 72px; }
-.night-turn .nt-faces { --nf: clamp(80px, 20vh, 132px); }
-.night-turn .nt-faces .px-face { --px-face: var(--nf); }
-.night-turn .nt-faces .px-cells { width: var(--nf); height: auto; }
-.nt-cells { position: relative; display: block; line-height: 0; }
-.nt-fill { position: absolute; inset: 0; }
+/* 화면 이동 ③ 하루 넘김(night-turn.tsx). 화면 전체가 누르는 자리. --u = 844×390 시안의 1px */
+dialog.night-turn {
+  --u: clamp(.88px, min(100vw / 844, 100dvh / 390), 1.9px);
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  overflow: hidden; background: #150e30; color: #fff;
+}
+.night-turn::backdrop { background: transparent; }
+dialog.night-turn > button {
+  position: relative; display: block; width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none;
+  background: transparent; outline: 0; color: inherit; font-family: var(--px-ui-font); text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.nt-art {
+  position: absolute; left: 0; top: 0; width: 76%; height: 100%; object-fit: cover; opacity: 0;
+  -webkit-mask: linear-gradient(270deg, #0000, #000 44%); mask: linear-gradient(270deg, #0000, #000 44%);
+}
+.nt-art.on { opacity: 1; transition: opacity 260ms ease-out; }
+.nt-shade { position: absolute; inset: 0; background: linear-gradient(270deg, #150e30 22%, #1b123fd9 40%, #1b123f00 66%); }
+.nt-side { position: absolute; right: 5.7%; top: 50%; width: calc(262 * var(--u)); transform: translateY(-53%); font-size: max(13px, 15 * var(--u)); line-height: 1.3; }
+.nt-side > span, .nt-side strong { display: block; }
+.nt-week { color: #e4dbff; font-weight: 600; }
+.nt-side strong { font-size: calc(38 * var(--u)); font-weight: 600; line-height: 1.25; letter-spacing: var(--px-track); }
+.nt-side > .nt-days { display: flex; gap: calc(6 * var(--u)); margin-top: calc(12 * var(--u)); }
+.nt-days > span { flex: 1; color: #d9ccff; font-size: max(13px, 14 * var(--u)); }
+.nt-days i { display: block; position: relative; height: max(2px, 3 * var(--u)); margin-bottom: calc(6 * var(--u)); background: #ffffff33; }
+.nt-days .is-done i { background: #8f6bff; }
+.nt-days .is-now { color: #fff; font-weight: 600; }
+.nt-days .is-now u { position: absolute; inset: 0; background: #fff; }
+.nt-side ul { margin: calc(18 * var(--u)) 0 0; padding: 0; list-style: none; }
+.nt-side li { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: calc(13 * var(--u)); }
+.nt-side li b { font-weight: 600; }
+.nt-side li span { color: #d9ccff; font-variant-numeric: tabular-nums; }
+.nt-side li em { color: #c3f7ef; font-style: normal; font-weight: 600; }
+.nt-side li i { position: relative; width: 100%; height: max(3px, 4 * var(--u)); margin-top: calc(6 * var(--u)); background: #ffffff33; }
+.nt-side li u { position: absolute; left: 0; top: 0; bottom: 0; background: #8f6bff; }
+.nt-side li .up { background: #fff; }
+.nt-go { position: absolute; right: 5.7%; bottom: 4.5%; color: #d9ccff; font-size: max(13px, 13 * var(--u)); }

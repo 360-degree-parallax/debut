@@ -1,4 +1,4 @@
-// DEC-269 ③ 하루 넘김: 평일 밤에만, 실제 체력 앞 → 뒤, 누르면 바로 끝, 움직임 줄이기면 없음, 상태는 바로 다음 날.
+// DEC-269 ③ 하루 넘김: 평일 밤에만, 그날 멤버 그림 · 주차 · 요일 · 월~금 줄 · 실제 체력 앞 → 뒤, 누를 때까지 남고 누르면 HOME, 움직임 줄이기면 없음, 상태는 바로 다음 날.
 // node tests/night-turn.mjs   (SHOT=폴더, SIZES, PORT, VITE_CACHE, CPU=4)
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -7,7 +7,7 @@ import { createServer } from 'vite';
 const require = createRequire(import.meta.url);
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), execSync('npm root -g').toString().trim() + '/..'] }));
 const SHOT = process.env.SHOT;
-const sizes = (process.env.SIZES ?? '993x459,720x406,844x390,1363x768').split(',');
+const sizes = (process.env.SIZES ?? '720x406,667x375,844x390,932x430,1024x768,1363x800').split(',');
 const CPU = Number(process.env.CPU ?? 4);
 const server = await createServer({ cacheDir: process.env.VITE_CACHE, server: { host: '127.0.0.1', port: Number(process.env.PORT ?? 5200) }, logLevel: 'error' });
 await server.listen();
@@ -61,36 +61,45 @@ try {
       const info = await p.evaluate(() => ({ at: window.__ntAt ?? null, long: window.__long.filter(([t]) => window.__ntAt && t > window.__ntAt).map(([, d]) => d), left: document.querySelectorAll('.night-turn').length, home: !!document.querySelector('.sun-home') }));
       console.log('day', await day(), await p.evaluate(() => document.querySelector('.wrap.app')?.innerText.slice(0, 60).replace(/\n/g, ' ')));
       console.log(size, motion, `CPU x${CPU}`, '멈춤(ms)', JSON.stringify(info), Date.now() - start);
-      assert.equal(info.left, 0, '끝난 뒤 남지 않음');
+      assert.equal(info.left, motion === 'reduce' ? 0 : 1, '누를 때까지 저절로 닫히지 않음');
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       if (motion === 'reduce') assert.equal(info.at, null, '움직임 줄이기면 없음');
       else {
         assert.ok(info.at, '평일 밤에 옮김이 뜸');
-        // 느리게 돌려 연속 장면
-        await p.evaluate((v) => { localStorage.clear(); localStorage.setItem('debut-save', v); }, save);
-        await cdp.send('Animation.enable');
-        await finish();
-        await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.08 });
-        await p.locator('.night-turn').waitFor();
-        const before = (await day());
-        const faces = await p.locator('.night-turn .nt-faces li').evaluateAll((els) => els.map((e) => [Number(e.dataset.from), Number(e.dataset.to)]));
-        console.log(size, '밤사이 체력', JSON.stringify(faces));
-        assert.ok(faces.length >= 1 && faces.length <= 4);
-        if (SHOT) {
-          const t0 = Date.now();
-          for (const [i, at] of [150, 480, 900, 1500, 2000, 2600].entries()) {
-            await p.waitForTimeout(Math.max(0, at / 0.08 - (Date.now() - t0)));
-            await p.screenshot({ path: `${SHOT}/night-${width}-${i}.png` });
-          }
-        }
-        await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
-        // 한 번 누르면 바로 끝
-        await p.evaluate((v) => { localStorage.clear(); localStorage.setItem('debut-save', v); }, save);
-        await finish();
-        await p.locator('.night-turn').waitFor();
+        const before = await day();
+        await p.waitForFunction(() => getComputedStyle(document.querySelector('.night-turn .nt-art')).opacity === '1');
+        await p.locator('.night-turn[data-set]').waitFor({ timeout: 15000 });
+        const view = await p.locator('.night-turn').evaluate((d) => {
+          const box = (q) => [...d.querySelectorAll(q)].map((e) => e.getBoundingClientRect());
+          const inside = (r) => r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+          const side = box('.nt-side')[0], go = box('.nt-go')[0];
+          return { name: d.getAttribute('aria-label'), art: d.querySelector('.nt-art').getAttribute('src'), week: d.querySelector('.nt-week').textContent,
+            days: [...d.querySelectorAll('.nt-days > span')].map((e) => [e.textContent, e.className]),
+            faces: [...d.querySelectorAll('li')].map((e) => [Number(e.dataset.from), Number(e.dataset.to), e.querySelector('span').textContent]),
+            seen: ['.nt-week', 'strong', '.nt-days > span', 'li', '.nt-go'].every((q) => box(q).length && box(q).every(inside)), clear: side.bottom <= go.top + 1 };
+        });
+        console.log(size, JSON.stringify(view));
+        assert.match(view.name, /^WEEK \d\d 수요일$/);
+        assert.ok(view.art.endsWith('art/day/dorm-T02.webp'), '수요일은 태건');
+        assert.deepEqual(view.days, [['월', 'is-done'], ['화', 'is-done'], ['수', 'is-now'], ['목', 'is-next'], ['금', 'is-next']]);
+        assert.equal(view.faces.length, 4);
+        assert.ok(view.faces.every(([a, b, t]) => b > a && t === `${a} → ${b}`), '밤사이 실제로 찬 체력');
+        assert.ok(view.seen, '글이 화면 안');
+        assert.ok(view.clear, '안내와 체력이 겹치지 않음');
+        if (SHOT) await p.screenshot({ path: `${SHOT}/night-${width}.png` });
+        // 누르면 HOME
         await p.mouse.click(width / 2, height / 3);
-        await p.waitForTimeout(100);
-        assert.equal(await p.locator('.night-turn').count(), 0, '한 번 누르면 바로 끝');
+        await p.locator('.night-turn').waitFor({ state: 'detached', timeout: 3000 });
+        assert.equal(await day(), before, '누른 것이 아래 단추까지 가지 않음');
+        assert.ok(await p.locator('.sun-home').count(), '누르면 HOME');
+        // 막대와 숫자는 처음 값에서 천천히 올라가고, 차는 도중에 눌러도 바로 HOME
+        await p.evaluate((v) => { localStorage.clear(); localStorage.setItem('debut-save', v); }, save);
+        await finish();
+        await p.locator('.night-turn').waitFor();
+        const early = await p.locator('.night-turn li em').allTextContents();
+        assert.ok(early.some((t, k) => Number(t) < view.faces[k][1]), '한 번에 차지 않고 올라감 ' + early);
+        await p.mouse.click(width / 2, height / 3);
+        await p.locator('.night-turn').waitFor({ state: 'detached', timeout: 3000 });
         assert.ok(before > 9, '상태는 이미 다음 날');
       }
       // 주가 바뀌는 밤: 회차 제목 화면만(그림 · 제목 · 평가까지의 줄). 얼굴도 새 덮개도 없음
@@ -112,7 +121,7 @@ try {
         const art = d.querySelector('.dt-art');
         return { name: d.getAttribute('aria-label'), art: art ? [art.naturalWidth > 0, getComputedStyle(art).opacity, art.getAttribute('src')] : null,
           label: seen('button > span').map((e) => e.textContent), title: seen('strong').map((e) => e.textContent),
-          strip: seen('.dt-strip > span').map((e) => [e.textContent, e.className]), faces: d.querySelectorAll('.nt-faces, [data-face-of]').length };
+          strip: seen('.dt-strip > span').map((e) => [e.textContent, e.className]), faces: d.querySelectorAll('.nt-side, [data-face-of]').length };
       });
       assert.equal(card.name, 'WEEK 03 한 명이 없는데요');
       assert.deepEqual(card.label, ['WEEK 03 월요일']);

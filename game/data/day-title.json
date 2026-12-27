@@ -8,5 +8,15 @@
     "05": {"src": "art/story/w1-00-taegon.webp", "y": 18},
     "06": {"src": "art/story/w1-04-doha-center.webp", "y": 12},
     "07": {"src": "art/story/w1-00-junhee.webp", "y": 65}
+  },
+  "night": {
+    "_about": "평일 하루 넘김 화면(src/ui/night-turn.tsx). art = 화 · 수 · 목 · 금 차례의 멤버 그림과 자리(object-position %). go = 화면 아래 안내",
+    "go": "눌러서 하루 시작",
+    "art": [
+      {"id": "T01", "src": "art/day/dorm-T01.webp", "x": 50, "y": 22},
+      {"id": "T02", "src": "art/day/dorm-T02.webp", "x": 50, "y": 24},
+      {"id": "T03", "src": "art/day/dorm-T03.webp", "x": 50, "y": 40},
+      {"id": "T20", "src": "art/day/dorm-T20.webp", "x": 50, "y": 26}
+    ]
   }
 }
