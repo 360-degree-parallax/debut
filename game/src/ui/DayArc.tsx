@@ -30,7 +30,7 @@ import { act, R } from '../game';
 import RUN from '../../data/day-running.json';
 import { cssUrl } from './Face';
 import { PRACTICE_BG } from './new-art';
-import { bgOf, bustsOf, pickArt } from './day-arc-art';
+import { bgOf, bustsOf, peopleOf, pickArt } from './day-arc-art';
 import { FaceCrop, PickHead } from './DayParts';
 import { useHomeChips, urgentLine, type HomeChip } from './home-chips';
 import { UrgentChip, urgentSay } from './urgent-say';
@@ -381,7 +381,7 @@ export function ArcHome(p: ArcHomeProps) {
 
 /** 고르기 그림(DEC-308): 혼자면 멤버 색 바탕, 여럿이면 장소 위에 새 그림. */
 export function PickPic({ s, r, code, w, h, spots }: { s: GameState; r: { task: string; approach: string | null; ids: string[] }; /** 활동 그림 번호. 없으면 지금 멤버를 세움 */ code: string | null; w: number; h: number; spots: (n: number, w: number) => { x: number; head: number; face: number }[] }) {
-  if (code) return <span class="pick-pic" aria-hidden="true" style={{ backgroundImage: cssUrl(activityArtFile(code)), backgroundPosition: '50% 20%', backgroundSize: 'cover' }} />;
+  if (code) return <span class="pick-pic" aria-hidden="true" style={{ backgroundImage: cssUrl(activityArtFile(code)), backgroundPosition: `${w < h && peopleOf(code).length === 2 ? 14 : 50}% 20%`, backgroundSize: 'cover' }} />;
   const src = taskArt(s, r.task, r.approach, r.ids);
   const one = src.people?.length === 1 ? TILES[r.ids[0]!] : undefined;
   return <span class="pick-pic" aria-hidden="true" style={one ? { background: `linear-gradient(${one[0]},${one[1]})` } : { backgroundImage: src.img, backgroundPosition: src.card.pos, backgroundSize: src.card.size }}>

@@ -1762,6 +1762,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
     else if (await page.locator('.choices .choice:not([disabled])').count()) await page.locator('.choices .choice:not([disabled])').first().click({ timeout: 5000 });
     await page.waitForTimeout(80);
   }
+  for (let k = 0; k < 2 && (await page.locator('[data-arc=home] [data-arc-put]').count()); k++) { await page.locator('[data-arc=home] [data-arc-put]').click(); await page.waitForTimeout(330); }
   await page.locator('.mainbtn.go, [data-arc=home] [data-arc-start]').first().click({ timeout: 5000 });
   for (let i = 0; i < 2 && (await page.locator('[data-arc=depart]').count()); i++) { await page.waitForTimeout(450); await page.locator('.arc-way:not([disabled])').first().click(); await page.waitForTimeout(80); }
   for (let i = 0; i < 5 && !(await page.locator('.modal.urgent, [data-inc-place], .mtabs button:disabled').count()); i++) {

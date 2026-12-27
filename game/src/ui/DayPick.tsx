@@ -13,10 +13,11 @@ import { StaminaRing } from './stamina-ring';
 import { money } from './num';
 import './day-pick.css';
 
-const BIG = 278, SMALL = 132, GAP = 24, FLOOR = 336;
+const BIG = 278, SMALL = 132, GAP = 24, FLOOR = 325;
 const spots = (w: number, h: number) => (n: number) => Array.from({ length: n }, (_, i) => {
-  const face = Math.min(w / n * .62, h * .5);
-  return { x: w * (i + .5) / n, head: h * .14, face };
+  // 넷이면 크게 겹쳐 세워 몸 아래 끝이 글 자리 뒤로 내려가게
+  const face = Math.min(w / n * (n === 4 ? .84 : .62), h * .5);
+  return { x: w * (i + .5) / n, head: h * (n < 4 ? .14 : w < h ? .36 : .17), face };
 });
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{([^}]+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
@@ -34,13 +35,13 @@ export function useDayPick(s: GameState, slot: SlotId | null) {
 export type DayPickState = ReturnType<typeof useDayPick>;
 
 function Card({ s, r, code, on, x, pick }: { s: GameState; r: PlanRow; code: string | null; on: boolean; x: number; pick: () => void }) {
-  const w = on ? BIG : SMALL, h = on ? 262 : 194, foot = on ? 78 : 80, gain = gainOf(s, r.pv, r.task, r.members);
+  const w = on ? BIG : SMALL, h = on ? 254 : 190, foot = on ? 78 : 80, gain = gainOf(s, r.pv, r.task, r.members);
   // 여러 실력이 함께 오르면 「실력」 하나로, 숫자가 없으면 무엇이 오르는지 이름을 붙임
   const many = (r.pv?.grows.length ?? 0) > 3, name = many ? T.skills : gain?.word ?? '';
-  const word = r.off ?? (gain ? (on ? (many ? `${name} ${gain.value}` : `${gain.text} ${gain.value}`) : /\d/.test(gain.value) && `${name} ${gain.value}`.length > 9 ? gain.value : `${name} ${gain.value}`).trim() : '');
+  const word = r.off ?? (gain ? (on ? (many ? `${name} ${gain.value}` : `${gain.text} ${gain.value}`) : /\d/.test(gain.value) && `${name} ${gain.value}`.length > 8 ? gain.value : `${name} ${gain.value}`).trim() : '');
   return <button type="button" class={'dp-card' + (on ? ' on' : '')} data-card={r.uid} data-task={r.task} aria-pressed={on} disabled={!!r.off} onClick={pick}
     style={{ left: px(x), top: py(FLOOR - h), width: px(w), height: py(h) }}>
-    <span class="dp-in"><span class="dp-art" style={{ bottom: `${foot / h * 100}%` }}><PickPic s={s} r={{ task: r.task, approach: r.way, ids: r.faces }} code={code} w={w} h={h - foot} spots={spots(w, h - foot)} /></span>
+    <span class="dp-in"><span class="dp-art"><PickPic s={s} r={{ task: r.task, approach: r.way, ids: r.faces }} code={code} w={w} h={h} spots={spots(w, h - foot * .6)} /></span>
       <span class="dp-t" style={{ height: `${foot / h * 100}%` }}><b>{r.title}</b>{word && <span class={r.off ? 'off' : ''}>{word}</span>}{on && r.cost > 0 && <small>{money(r.cost)}</small>}</span></span>
   </button>;
 }
@@ -55,7 +56,7 @@ export function DayPick({ s, slot, v, left, time, reroll }: { s: GameState; slot
   const again = featureOpen(s, 'reroll', R) && s.hand!.cards.some((c) => c.kind !== 'urgent') ? rerollsLeft(s, R) : 0;
   return <>
     {cards}
-    <div class="dp-row" style={{ top: py(FLOOR + 12) }}>
+    <div class="dp-row" style={{ top: py(FLOOR + 9) }}>
 {r && way >= 0
         ? <button type="button" class="dp-now" data-way-next aria-label={`${SLOT_NAME[slot]} ${time} ${r.title}, 방식 ${r.ways[way]!.label}, 눌러서 바꾸기`} onClick={() => v.change(r.uid, { way: r.ways[(way + 1) % r.ways.length]!.id })}><time>{SLOT_NAME[slot]} {time}</time><b>{r.ways[way]!.label}</b></button>
         : <p class="dp-now"><time>{SLOT_NAME[slot]} {time}</time><b>{r?.title ?? ''}</b></p>}

@@ -95,7 +95,7 @@ try {
         // 얼굴을 누르면 사람이 바뀌고 늘 둘
         const who = () => at('[data-who][aria-pressed="true"]').evaluateAll((l) => l.map((x) => x.dataset.who));
         const other = await at('[data-who][aria-pressed="false"]').first().getAttribute('data-who');
-        await at(`[data-who="${other}"]`).click();
+        await at(`button[data-who="${other}"]`).click();
         picked = await who();
         assert.equal(picked.length, 2);
         assert.ok(picked.includes(other));
@@ -107,7 +107,7 @@ try {
         await check('고른 뒤');
       } else {
         assert.match(await at('.arc-dday').innerText(), /활동/);
-        assert.equal(await at('.arc-stamina li').count(), 4);
+        assert.equal(await at('.arc-stamina li, .dp-who li').count(), 4);
         assert.equal(await at('[data-arc-start]').innerText(), '새벽 출근');
       }
       // 알림 창을 열고 닫아도 저장은 그대로
