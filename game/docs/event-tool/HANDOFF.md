@@ -11,14 +11,14 @@
 | 1 | [#464](https://github.com/360-degree-parallax/debut/pull/464) `claude/junhee-height` → main | 준희 프로필 키 181cm | `npm run check` 통과. 다른 것과 상관없이 먼저 병합해도 됨 |
 | 2 | [#458](https://github.com/360-degree-parallax/debut/pull/458) `claude/event-map-week` → main | 툴 바탕, 배치 한 표, 테스트 플레이, 이벤트 잠금, 지표 게이지 | 최신 main을 합침 |
 | 3 | [#465](https://github.com/360-degree-parallax/debut/pull/465) `claude/event-move-core` → 458 | 게임이 옮긴 날짜와 고친 수치를 읽음 | 단위 시험 334개 통과. 옮긴 이벤트가 안 나오는 경우를 확인해야 함(4절) |
-| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) `claude/event-tool-screens` → 465 | 새 툴 화면 전부와 이 문서 | 초안. 화면별 시험 통과, 전체 화면 시험 `event-tool-ui.mjs`는 고치는 중 |
+| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) `claude/event-tool-screens` → 465 | 새 툴 화면 전부와 이 문서 | 초안. 화면별 시험 통과, 전체 화면 시험 `event-tool-ui.mjs`는 615행까지 통과하고 616행에서 멈춘다. 568×320에서 이벤트 목록의 둘째 줄이 붙박이 머리줄에 가려 눌리지 않는다(`list.css`) |
 | 5 | `claude/event-calendar-wip`(PR 없음) | 캘린더를 고른 시안대로 바꾸는 중 | 빌드만 됨. 시험 미완 |
 | 6 | [#466](https://github.com/360-degree-parallax/debut/pull/466) `claude/link-live-practice` → 458 | 연습 중에 LINK가 실시간으로 옴 | 초안. main을 합치기 전 `npm run check` 통과. 실기기 남음 |
 
 쌓인 PR은 **2 → 3 → 4 순서로 병합**한다. 6번은 2번 뒤면 언제든 된다. 앞의 것이 병합되면 다음 PR의 대상 가지를 main으로 바꾸고 GitHub 검사를 다시 확인한다.
 
 ## 2. 가장 먼저 할 일
-1. PR마다 GitHub 검사 결과를 본다. 실패가 있으면 그 PR에서 고친다.
+1. PR마다 GitHub 검사 결과를 본다. 467번은 화면 검사가 616행 문제로 실패할 것이다(1절). 이것부터 고친다.
 2. **옮긴 이벤트가 안 나오는 문제**를 확인한다(4절). 고친 뒤 24주 비교와 옛 저장 열기를 최종 코드로 다시 돌린다.
 3. 캘린더를 끝낸다(3-1).
 4. 원래 값 고치기를 화면에 잇는다(3-2).
@@ -116,8 +116,8 @@ cd game && npm run check
 도구와 명령은 [event-compare](../../tools/event-compare/README.md)에 있다. 기준은 PR 458에 main을 합친 커밋 `f2e7e647`이다.
 
 **아무것도 옮기지 않았을 때**: 최신 main을 합치기 전의 게임 코드로 비교했고 모두 같았다.
-- 장면 순서와 글, 24주(168일) 플레이 6판, 옛 저장 4판을 6개 시점에서 4주씩.
-- 24주 6판은 main을 합친 뒤 458과 465를 다시 견줘 모두 같았다. 다음에도 기준은 같은 main을 합친 커밋으로 뽑는다.
+- 장면 순서와 글, 24주(168일) 플레이 6판, 옛 저장을 여러 시점에서 이어 4주씩.
+- 24주 6판과 옛 저장은 main을 합친 뒤 458과 465를 다시 견줘 모두 같았다. 다음에도 기준은 같은 main을 합친 커밋으로 뽑는다.
 
 **이벤트 35개를 옮긴 24주 3판**: 문제가 남아 있다. 병합 전에 볼 일이다.
 - 정한 때에 잘 나온 것: LINK l04, CALL phone07, CONTACT school, JUNK loan, DRAFT 4, TROLL 0, FANLIFE 2 등.

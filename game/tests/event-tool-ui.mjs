@@ -46,7 +46,11 @@ try {
   assert.deepEqual(views, ['로드맵', '캘린더', '타임라인', '이벤트 목록', '플로우']);
   await by('플로우').click(); await shot('map');
   /** 오른쪽 칸의 「내용 고치기」를 펴고 고치는 화면으로 */
-  const editor = async () => p.locator('.pane .open-edit').click(); // 목록의 오른쪽 칸
+  const editor = async () => { // 목록의 오른쪽 칸은 바로, 다른 보기는 「내용 고치기」를 펼쳐서
+    const open = p.locator('.pane .open-edit'), fold = p.locator('.pane summary', { hasText: '내용 고치기' });
+    await open.waitFor({ state: 'attached' }); if (await fold.count() && !(await open.isVisible())) await fold.click();
+    await open.click();
+  };
   await by('데이터베이스').click(); await by('지표').click(); await by('새 지표').click();
   await by('이름', 'textbox').fill('녹음 결과'); await p.keyboard.press('Tab');
   assert.equal(Object.keys((await mine()).stats).length, 0, '만들기 전에는 내 변경에 안 들어간다');
@@ -111,6 +115,8 @@ try {
   assert.notEqual(JSON.stringify((await mine()).days[id]), before); assert.match(await p.locator('.toast').textContent(), /되돌리기/);
   await p.keyboard.press('Control+z'); assert.equal(JSON.stringify((await mine()).days[id]), before);
   await p.keyboard.press('Control+Shift+z'); assert.notEqual(JSON.stringify((await mine()).days[id]), before);
+  // 끌어 놓은 자리(2주 목 점심)는 게임의 표승재 장면과 겹쳐 저장이 막히는 자리다. 아래 저장 확인은 겹치지 않는 자리에서 한다
+  await p.keyboard.press('Control+z'); assert.equal(JSON.stringify((await mine()).days[id]), before);
 
   // ── 있던 이벤트
   const [free, locked] = await p.evaluate(() => {

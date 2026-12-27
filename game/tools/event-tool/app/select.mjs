@@ -78,4 +78,4 @@ function newEventAt({ day, spot = 'night', minute, channel = '본편' }) {
   return id;
 }
 
-export { choose, clearPicks, newEventAt, openEvent, setPicks, showPicks };
+export { NEW, choose, clearPicks, newEventAt, openEvent, setPicks, showPicks };

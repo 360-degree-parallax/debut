@@ -276,7 +276,8 @@ function wireStage() {
     const same = g.to.at.area === g.v.area && g.to.at.lane === g.v.lane && (g.to.at.sub ?? '') === (g.v.sub ?? ''), list = itemsOf(g.v.area, g.v.lane, g.v.sub ?? ''), i = list.findIndex((x) => x.id === g.v.id);
     if (same && i >= 0 && (g.to.before ?? null) === (list[i + 1]?.id ?? null)) return;
     const had = new Set(problems().map((p) => p.text)), was = branchOf(g.v); if (!seat(g.v.id, g.to.at, g.to.before)) return;
-    const bad = problems().find((p) => !p.soft && !had.has(p.text)), now = EV.get(g.v.id), tail = followersOf(g.v.id).length; toast(bad ? bad.text : `${was !== 'main' && branchOf(now) === 'main' ? '메인으로 바꿨어요.' : '옮겼어요.'} ${now.when}에 나와요.${tail ? ` 함께 이동 ${tail}개.` : ''}`, '되돌리기', undo);
+    const bad = problems().find((p) => !p.soft && !had.has(p.text)), now = EV.get(g.v.id), tail = followersOf(g.v.id).length; const done = was !== 'main' && branchOf(now) === 'main' ? '메인으로 바꿨어요.' : '옮겼어요.'; // 겹쳐도 무엇이 바뀌었는지는 말한다
+    toast(bad ? `${done} ${bad.text}` : `${done} ${now.when}에 나와요.${tail ? ` 함께 이동 ${tail}개.` : ''}`, '되돌리기', undo);
   };
   stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   stage.addEventListener('click', (ev) => { if (stage.classList.contains('drag')) { ev.stopPropagation(); ev.preventDefault(); } }, true);
