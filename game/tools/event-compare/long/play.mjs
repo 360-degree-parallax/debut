@@ -135,10 +135,12 @@ function reply(M, s, d, log) {
   const { act } = M.G;
   for (const t of s.chat?.threads ?? []) {
     if (t.status !== 'wait' || !M.CHAT.arrived(s, t)) continue;
-    const key = `reply:${t.id}:${t.turn ?? 0}:${t.lines.length}`;
+    // 이야기 LINK는 평일 밤에 답해야 하루를 마친다
+    const must = s.phase === 'night' && s.day % 7 < 5 && t.tpl.startsWith('lk:') && t.kind !== 'call';
+    const key = `reply:${t.id}:${t.turn ?? 0}:${t.lines.length}${must ? ':must' : ''}`;
     if (!once(d, key)) continue;
     const opts = M.CHAT.threadOptions(s, t);
-    if (!opts.length || d.style === 'lazy' && chance(d, 0.6)) continue;
+    if (!opts.length || d.style === 'lazy' && !must && chance(d, 0.6)) continue;
     act.chat.read(s, t.room);
     const o = pick(d, opts), r = act.chat.reply(s, t.id, o.id);
     count(d, 'reply'); log(`reply ${t.tpl} ${o.id} ${!!r} ${hash(t.lines.map((l) => [l.from, l.text]))}`);

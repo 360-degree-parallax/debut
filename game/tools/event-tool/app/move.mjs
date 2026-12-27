@@ -10,6 +10,7 @@ import { go } from './map.mjs';
 import { play, playReal } from './changes.mjs';
 import { openEvent } from './select.mjs';
 import { asks, moveEvents, notesOf, orderIn, putRow, rowOf, seatOf, whyNot, whyStuck } from './seat.mjs';
+import { outlookEl } from './outlook.mjs';
 import { CLOCK, HOURS, LAST_DAY, SPOTS, check, clashes, move, toMinute, toTime } from './time.mjs';
 
 const dayText = (d) => `${Math.floor(d / 7) + 1}주 ${WEEK[d % 7]}`;
@@ -111,7 +112,8 @@ function preview(ids, to) {
   const first = byId.get(ids[0]), next0 = moved.get(ids[0]);
   const path = first && next0 && first.t.day !== next0.t.day ? { id: ids[0], from: first.t.day, to: next0.t.day } : null;
   const follow = tail.filter((id) => moved.has(id)).map((id) => ({ id, from: byId.get(id).t.day, to: moved.get(id).t.day }));
-  return { path, follow, notes: notesOf(ids), days, tail: tail.length, fresh: fresh.map((c) => c.text), rules: ids.map((id) => ruleChange(id, to)).filter(Boolean) };
+  const one = ids.length === 1 && DATA.move.includes(ids[0]) && next0?.t.day != null ? { id: ids[0], at: { day: next0.t.day, ...(next0.t.until === next0.t.day ? {} : { until: next0.t.until }) } } : null;
+  return { path, one, follow, notes: notesOf(ids), days, tail: tail.length, fresh: fresh.map((c) => c.text), rules: ids.map((id) => ruleChange(id, to)).filter(Boolean) };
 }
 /** 미리보기 글. 달력과 확인창이 같이 쓴다 */
 const hop = (x) => `${x.from === null ? '날 없음' : dayText(x.from)} → ${x.to === null ? '날 없음' : dayText(x.to)}`;
@@ -128,6 +130,7 @@ const setValues = (f) => { values = f; };
 const previewEl = (p) => h('div.mv-pre', {},
   p.path && h('p.mv-path', {}, h('b', {}, hop(p.path))),
   p.path && fxMove(p.path),
+  p.one && outlookEl(EV.get(p.one.id), p.one.at),
   p.follow?.slice(0, 4).map((x) => h('p.mv-note.mv-follow', {}, `함께 · ${title(x.id)} ${hop(x)}`)), p.follow?.length > 4 && h('p.mv-note', {}, `함께 가는 것 ${p.follow.length - 4}개 더`),
   p.days.slice(0, 6).map((x) => h('p.mv-count', {}, `${dayText(x.day)} ${x.before}개 → ${x.after}개`)),
   p.tail > 0 && h('p.mv-note', {}, `함께 이동 ${p.tail}개(종속형)`),

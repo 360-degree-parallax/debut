@@ -14,6 +14,7 @@ import { paint, repaint } from './frame.mjs';
 import { playReal } from './changes.mjs';
 import { putFx, quickFx } from './list-fx.mjs';
 import { editable } from './list-can.mjs';
+import { editable as valueOf, resetValue, setValue } from './edit.mjs';
 
 // ── 이벤트 하나 고치기
 const KINDSEL = ['장면', 'LINK', '단톡', 'PULSE', '메일'];
@@ -216,7 +217,7 @@ function oldPage(v, inPane) {
     !inPane && h('p.none', {}, branchTag(v), ' ', [`${v.when} · ${v.kind}`, (v.who ?? []).map(nameOf).join(', ')].filter(Boolean).join(' · ')),
     !inPane && !v.old && sceneOf(v.id) && DB.days[sceneOf(v.id)] && [h('h3', {}, '나오는 때'), seatForm(v)],
     !inPane && atOf(v) !== undefined && [h('h3', {}, '나오는 때'), atForm(v)],
-    h('h3', {}, '나오는 조건'), sentence(v), !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건과 원래 수치는 보기만 할 수 있어요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]
+    h('h3', {}, '나오는 조건'), sentence(v), !editable(v).origCond && !v.old && h('p.none', {}, '원래 조건은 보기만 할 수 있어요.'), v.old || !canGate(v) ? [h('div.why', {}, fixed.map(why)), !v.old && h('p.none', {}, gateLock(v) || (sceneOf(v.id) ? '자리가 정해진 장면이라 조건을 더할 수 없어요.' : '게임이 정한 때에 나와서 조건을 더할 수 없어요.'))]
       : condBox(v.add, (c) => editMark(gate, (m) => { if (c) m.if = c; else delete m.if; }), fixed, `${v.when}에 언제나 나와요.`),
     v.add && branchOf(v) === 'main' && warnCond(),
     h('h3', {}, '내용'), h('div.cmds', {}, v.pages.map((p) => h('div.page', {}, !p.first && [h('h3', {}, [p.wait, p.kind].filter(Boolean).join(' · ')), p.cond && h('div.why', {}, rows(p.cond).map(why))],
@@ -234,11 +235,22 @@ function oldSay(v, c, at, i) {
   return h('div.say' + (c.who ? '' : '.note') + (added ? '.new' : ''), { 'data-at': at }, whoPick(c.who, NAMES, (w) => { fix(w, c.text); }), h('div', {}, only, typed('p', c.text, '글을 적어 주세요', (t) => { c.text = t; fix(back(c.who), t, true); }, { must: !added, enter: insert })),
     h('span.side', {}, h('span.tools', {}, c.was !== undefined && iconBtn('undo', '처음 글로', () => editLine(v.id, c, (s) => { s.first = undefined; })), iconBtn('plus', '아래에 줄 넣기', insert), iconBtn('x', '줄 빼기', () => editLine(v.id, c, (s) => { if (added) s.more.splice(c.i, 1); else s.first = null; }), 'x.del'))));
 }
+/** 답에 적힌 원래 수치. 고칠 수 있으면 − ＋ 단추, 아니면 글(누르면 까닭) */
+function fxStep(v, p, o, text, i) {
+  const { mode, why, fields } = valueOf(v.id, p.id, o.id, i);
+  if (mode !== 'edit') return DATA.vals[text] ? h('button.tag.k-지표.set', { 'aria-label': `${text}. 못 고치는 까닭`, onclick: () => toast(why) }, text) : h('span.tag.k-지표.set', {}, text);
+  return h('span.fxstep', { role: 'group', 'aria-label': text }, fields.map((f, j) => {
+    const name = `${o.label} ${fields.length > 1 ? `${j + 1}번째 값` : text}`, set = (d) => { const bad = setValue(f.key, f.value + d || d); if (bad) toast(bad); }; // 0은 건너뛴다
+    return [h('button', { 'aria-label': `${name} 내리기`, onclick: () => set(-1) }, '−'), j === 0 && h('b', {}, text), h('button', { 'aria-label': `${name} 올리기`, onclick: () => set(1) }, '＋'),
+      f.value !== f.orig && h('button.undo', { 'aria-label': `${name} 원래 값으로`, onclick: () => resetValue(f.key) }, `원래 ${plusText(f.orig)}`)];
+  }));
+}
+const plusText = (n) => (n < 0 ? '−' : '+') + Math.abs(n);
 function oldOpt(v, p, o, all, n) {
   const key = markKey(v.id, p.id), to = (byAns.get(v.id + '|' + o.id) ?? []).filter((x) => EV.has(x) && !EV.get(x).old), fold = `${key}=${o.id}`;
   const rename = (t) => (typeof o.at === 'number' ? editText({ ...o, text: undefined }, t) : editLine(v.id, o, (s) => { s.first = '▸ ' + t; }, true));
   return h('div.arm', {}, h('div.cmd', {}, o.at === undefined ? h('b', {}, o.label) : typed('b', o.label, '답', rename, { must: true })), rows(o.cond).map((c) => h('i.when', {}, textOf(c))),
-    v.old || o.id === 'line' || (deafAns(v.id, p.id, o.id) && !o.more?.length) ? [h('div.fxs', {}, (o.fx ?? []).map((f) => h('span.tag.k-지표.set', {}, f))), !v.old && o.id !== 'line' && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.')] : fxChips(o.fx, o.more, editFx(key, o.id), v.who, [quickFx({ who: (v.who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id, add: (f) => editFx(key, o.id)((l) => putFx(l, f)), others: all.map((x, i) => ({ n: CIRC[i], label: x.label, add: (f) => editFx(key, x.id)((l) => putFx(l, f)), skip: x === o || x.id === 'line' || deafAns(v.id, p.id, x.id) })).filter((x) => !x.skip) }), plus('이어지는 이벤트', () => follow(v, p, o))]),
+    v.old || o.id === 'line' || (deafAns(v.id, p.id, o.id) && !o.more?.length) ? [h('div.fxs', {}, (o.fx ?? []).map((f) => h('span.tag.k-지표.set', {}, f))), !v.old && o.id !== 'line' && h('p.none', {}, '게임이 이 답을 따로 적지 않아서 지표를 더할 수 없어요.')] : fxChips(o.fx?.map((f, i) => fxStep(v, p, o, f, i)), o.more, editFx(key, o.id), v.who, [quickFx({ who: (v.who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id, add: (f) => editFx(key, o.id)((l) => putFx(l, f)), others: all.map((x, i) => ({ n: CIRC[i], label: x.label, add: (f) => editFx(key, x.id)((l) => putFx(l, f)), skip: x === o || x.id === 'line' || deafAns(v.id, p.id, x.id) })).filter((x) => !x.skip) }), plus('이어지는 이벤트', () => follow(v, p, o))]),
     to.length ? h('small.none', {}, '이어짐: ' + to.map((x) => EV.get(x).title).join(', ')) : null,
     o.list.length ? h('details', { open: ui.open.has(fold), ontoggle: (ev) => (ev.target.open ? ui.open.add(fold) : ui.open.delete(fold)) }, h('summary', {}, `고른 뒤 ${o.list.length}줄`), o.list.map((c, i) => oldSay(v, c, `${p.id}:${o.id}:${i}`, i))) : null);
 }

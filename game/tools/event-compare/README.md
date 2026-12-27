@@ -10,3 +10,5 @@ node $T/moved/run.mjs . $W/moved && node $T/moved/table.mjs $W/moved/result.json
 ```
 
 걸리는 시간(4코어): golden 1~2분, 168일 6판 두 번 5분, 옛 저장 5분, 옮긴 판 3분. 옮긴 판은 `WIDE=13`을 앞에 붙이면 기간 14일로 돌고 `result-wide.json`이 나온다.
+
+늦는 까닭 보기: `node $T/moved/trace.mjs <game 폴더> <기록 폴더> CALL/phone03 101:first` — 정한 날에 못 온 옮긴 이벤트를 그날 무엇이 막았는지 적는다.

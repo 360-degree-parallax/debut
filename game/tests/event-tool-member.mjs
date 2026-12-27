@@ -46,7 +46,23 @@ try {
     await p.locator('.mbbar[data-stat="rapport"]').click();
     assert.equal(await p.locator('.mbrow.on').getAttribute('data-stat'), 'rapport');
     assert.ok(await p.locator('.mbrow.on .mbuse').count() > 1);
-    assert.equal(await p.locator('.mbopen input').count(), 0, '못 고치는 값은 칸이 아니다');
+    // 이벤트 하나만 쓰는 원래 수치는 칸, 함께 쓰는 값은 누르면 까닭
+    assert.ok(await p.locator('.mbopen input').count() > 0, '홀로 쓰는 값은 고친다');
+    const seats = await p.evaluate(() => { const n = new Map(); for (const [k, l] of Object.entries(TOOL.DATA.src)) for (const x of l) if (x) (n.get(x.id) ?? n.set(x.id, new Set()).get(x.id)).add(k.split('|')[0]); return [...n].filter(([id, s]) => s.size > 1 && id.startsWith('incidents')).length; });
+    assert.ok(seats > 0, '함께 쓰는 자리가 있다');
+    // 고치면 목록 · 지표 · 멤버 · 이벤트가 같은 값, 되돌리면 모두 원래 값
+    const box = p.locator('.mbuse[data-id="LINK/rice"] .mbamt input, .mbuse .mbamt input').first(), old = await box.inputValue(), label = await box.getAttribute('aria-label');
+    await box.fill(String(+old === 1 ? 2 : 1)); await p.keyboard.press('Tab');
+    const patch = await mine(); assert.equal(Object.keys(patch.patch).length, 1, '자료 칸 하나');
+    const same = await p.evaluate(() => { const [seat] = Object.keys(TOOL.mine.patch), [key, l] = Object.entries(TOOL.DATA.src).find(([, l]) => l.some((s) => s?.id === seat)), [id, beat, ans, i] = key.split('|');
+      const o = TOOL.EV.get(id).pages.find((x) => x.id === beat).list.flatMap((c) => c.opts ?? []).find((x) => x.id === ans); return { id, text: o.fx[i], n: TOOL.DATA.vals[o.fx[i]].map((x) => x.n) }; });
+    assert.ok(same.n.includes(+old === 1 ? 2 : 1), JSON.stringify(same));
+    assert.equal(await p.getByLabel(label, { exact: true }).first().inputValue(), String(+old === 1 ? 2 : 1));
+    await p.evaluate((id) => TOOL.openItem('이벤트', id), same.id);
+    assert.ok((await p.locator('body').textContent()).includes(same.text), '이벤트 화면도 같은 값');
+    await p.evaluate(() => TOOL.undo()); assert.deepEqual((await mine()).patch, {});
+    assert.ok(!(await p.evaluate((x) => TOOL.EV.get(x.id).pages.flatMap((q) => q.list).flatMap((c) => c.opts ?? []).flatMap((o) => o.fx ?? []), same)).includes(same.text) || +old === same.n[0]);
+    await p.evaluate(() => TOOL.openItem('멤버', 'T01')); if (!await p.locator('.mbrow.on').count()) await p.locator('.mbbar[data-stat="rapport"]').click();
     assert.match(await p.locator('.mbopen .mbgo small').first().textContent(), /\d+주|주 없음/);
     await p.locator('.mbopen .mbfix').first().click(); assert.match(await p.locator('.toast').textContent(), /못 고쳐요|고쳐요/);
     for (const col of await p.locator('.mbrow.on .mbopen > div').all()) { const ids = await col.locator('.mbuse').evaluateAll((l) => l.map((e) => e.dataset.id)); assert.equal(new Set(ids).size, ids.length, '이벤트 이름은 한 번만'); }
@@ -85,14 +101,17 @@ try {
     await probe.c.close();
     const { c, p, by, mine } = await open(1363, 800, JSON.stringify({ marks: { [at.key]: { fx: { [at.ans]: [{ c: 'set', stat: 'rapport', who: 'T01', op: '+', a: 19 }] } } } }));
     await by('이벤트와 이어진 값').click(); await p.locator('.mbrow[data-stat="rapport"] .mbname').click();
-    while (!(await p.locator('.mbamt input').count()) && (await p.locator('.mbmore').count())) await p.locator('.mbmore').last().click();
-    const input = p.locator('.mbamt input'), now = async () => (await mine()).marks[at.key].fx[at.ans][0];
+    while (!(await p.locator(`.mbuse[data-id="${at.id}"] .mbamt input`).count()) && (await p.locator('.mbmore').count())) await p.locator('.mbmore').last().click();
+    // 원래 수치 칸도 함께 있으니, 이 이벤트에서 더한 값 19인 칸 하나를 집는다
+    const box = p.locator(`.mbuse[data-id="${at.id}"] .mbamt input`), nth = (await box.evaluateAll((l) => l.map((e) => e.value))).indexOf('19');
+    assert.ok(nth >= 0, '더한 값의 칸');
+    const input = box.nth(nth), now = async () => (await mine()).marks[at.key].fx[at.ans][0];
     assert.equal(await input.inputValue(), '19');
     await input.fill('50'); await p.keyboard.press('Tab');
     assert.equal((await now()).a, 19, '범위 밖은 막는다'); assert.match(await p.locator('.toast').textContent(), /20까지/);
-    await p.locator('.mbamt input').fill('-4'); await p.keyboard.press('Tab');
+    await input.fill('-4'); await p.keyboard.press('Tab');
     assert.deepEqual([(await now()).op, (await now()).a], ['-', 4]);
-    assert.equal(await p.locator('.mbamt input').inputValue(), '-4');
+    assert.equal(await input.inputValue(), '-4');
     await by('지표에서 모두 보기').click();
     assert.match(await p.locator(`.col.up .grp[data-id="${at.id}"]`).textContent(), /−4/);
     await p.evaluate(() => TOOL.undo()); assert.equal((await now()).a, 19);
