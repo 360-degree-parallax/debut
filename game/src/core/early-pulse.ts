@@ -1,6 +1,7 @@
 import type {BuzzTag,GameState} from './model';
 import {firstMonth,logKey} from './free-contacts';
 import {secondMonth} from './contact-flow';
+import {open,when} from './story-mark';
 
 // 주간 편성 첫 팀 전용. 새 글이 없으면 채우지 않는다. 발행 시각과 기사를 본 시각은 무관하다.
 export const earlyPulse=(s:GameState)=>firstMonth(s)||secondMonth(s);
@@ -100,7 +101,8 @@ export const earlyThreads:Thread[]=[
 export function eligible(s:GameState,t:Thread,at:number){
   const log=s.feed?.storyLog??{};
   const last=log['early-topic:'+t.topic];
-  if(s.day<t.day||s.day>t.day+2||log['early:'+t.key]||(last!=null&&s.day-Number(last)<7))return false;
+  const ev='EARLY/'+t.key;
+  if(!when(s,ev,s.day>=t.day&&s.day<=t.day+2)||!open(s,ev)||log['early:'+t.key]||(last!=null&&s.day-Number(last)<7))return false;
   const intro=publicIntro(s,at);
   switch(t.source){
     case 'lineup':return s.inbox.some(m=>m.id==='opening:lineup'&&m.day*1440+m.minute<=at)||!!log['early:cast'];

@@ -12,7 +12,7 @@ import { acquire } from './gallery';
 import { test } from './link-events';
 import { debutedNow } from './life';
 import { stage } from './relations';
-import { note, open } from './story-mark';
+import { movedAt, note, open, when } from './story-mark';
 
 // ── 데이터 ──────────────────────────────────────────
 /** [누가, 글, 'cg'] — 누가 = 멤버 id · M(매니저) · N(지문). 'cg'가 붙은 줄부터 그 장면 원화를 띄움. */
@@ -106,6 +106,8 @@ const activeChain = (b: BondSceneState) => Object.entries(b.chain).find(([, c]) 
 /** 툴의 이벤트 id. 줄기의 마지막 대목만 다른 이벤트(B18)로 나뉘어 있다. */
 const bondEv = (p: Pick<BondPending, 'id' | 'member' | 'step'>) => 'BOND/' + (p.step === 'repair' ? 'B18-' + p.member : p.id);
 
+const due = (st: GameState, ev: string) => when(st, ev, st.day >= B.firstDay) && open(st, ev);
+
 function chainCandidate(st: GameState, b: BondSceneState, R: Rules): BondPending | null {
   const act = activeChain(b);
   const members = act ? [act[0]] : CHAIN_MEMBERS.filter((m) => !b.chain[m]);
@@ -114,7 +116,7 @@ function chainCandidate(st: GameState, b: BondSceneState, R: Rules): BondPending
     if (!def || !has(st, m)) continue;
     const c = b.chain[m];
     const step: ChainStep = c ? (c.step as ChainStep) : 'start';
-    if (!didToday(st, m, def.tasks) || ((step === 'start' || step === 'repair') && !open(st, bondEv({ id: 'B17-' + m, member: m, step })))) continue;
+    if (!didToday(st, m, def.tasks) || ((step === 'start' || step === 'repair') && !due(st, bondEv({ id: 'B17-' + m, member: m, step })))) continue;
     if (step === 'start') {
       if (!def.gate.every((g) => test(st, R, g))) continue;
     } else {
@@ -129,24 +131,26 @@ function chainCandidate(st: GameState, b: BondSceneState, R: Rules): BondPending
 
 /** 밤 판정: 원화 장면 사이 간격 · 하루 한 장면. 우선순위 = B17 줄기 → B16 음료 → B16-P 주문 → B01~B15(덜 본 멤버 먼저). */
 export function bondNight(st: GameState, R: Rules): void {
-  if (!st.members.length || st.day < B.firstDay) return;
+  // 툴에서 첫날보다 앞으로 옮긴 장면만 그날부터 봄
+  const early = st.day < B.firstDay;
+  if (!st.members.length || early && ![...BOND.scenes.map((x) => x.id), BOND.drink.id, BOND.order.id, ...CHAIN_MEMBERS.flatMap((m) => ['B17-' + m, 'B18-' + m])].some((id) => movedAt('BOND/' + id))) return;
   const b = ensureBond(st);
   if (b.pending) return;
   const pick = (p: BondPending | null) => { if (p) b.pending = p; return !!p; };
   if (pick(chainCandidate(st, b, R))) return;
   const D = BOND.drink;
-  if (b.order && !b.seen[D.id] && open(st, 'BOND/' + D.id) && st.day - b.order.day >= (D.when.minDays ?? 0) && cgReady(st, b) && whenOk(st, b, D.member, { ...D.when }, R)) {
+  if (b.order && !b.seen[D.id] && due(st, 'BOND/' + D.id) && st.day - b.order.day >= (D.when.minDays ?? 0) && cgReady(st, b) && whenOk(st, b, D.member, { ...D.when }, R)) {
     pick({ id: D.id, member: D.member, day: st.day });
     return;
   }
   const O = BOND.order;
-  if (!b.order && !b.seen[O.id] && open(st, 'BOND/' + O.id) && whenOk(st, b, O.member, O.when, R)) {
+  if (!b.order && !b.seen[O.id] && due(st, 'BOND/' + O.id) && whenOk(st, b, O.member, O.when, R)) {
     pick({ id: O.id, member: O.member, day: st.day });
     return;
   }
   const cg = cgReady(st, b);
   // 원화를 부르지 않는 장면(B15, 편성표대로 원화 보류)은 원화 간격과 상관없이 나올 수 있음
-  const ready = BOND.scenes.filter((s) => !b.seen[s.id] && (!s.cut || cg) && open(st, 'BOND/' + s.id) && whenOk(st, b, s.member, s.when, R));
+  const ready = BOND.scenes.filter((s) => !b.seen[s.id] && (!s.cut || cg) && due(st, 'BOND/' + s.id) && whenOk(st, b, s.member, s.when, R));
   ready.sort((x, y) => seenCount(b, x.member) - seenCount(b, y.member));
   const s = ready[0];
   if (s) pick({ id: s.id, member: s.member, day: st.day });

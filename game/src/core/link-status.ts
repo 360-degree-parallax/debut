@@ -10,6 +10,8 @@ import type { GameState, Member } from './model';
 import { absNow, ensureChat, guardBand, roomName, stageOfMember, voice } from './chat';
 import type { Tpl } from './chat';
 import { hashStr } from './rng';
+import { movedAt, when } from './story-mark';
+import { mustSend, settle } from './moved-due';
 import { tutFlags } from './tutscene';
 
 // ── 데이터 타입 ─────────────────────────────────────
@@ -243,11 +245,14 @@ export function maTick(st: GameState, R: Rules): void {
   if (ch.maDay === st.day) return;
   ch.maDay = st.day;
   const A = R.linkStory.arc;
-  if (st.day + 1 < A.startDay) return;
+  if (st.day + 1 < A.startDay && !MA_DEFS.some((d) => movedAt('STATUS/ma:' + d.member))) return;
   const all = marcs(ch);
   for (const def of MA_DEFS) { // 깔기: 멤버가 있고, LINK가 안 닫혔고, 공통 사연이 그 멤버에게 열려 있지 않을 때
-    if (all[def.id] || !memberOf(st, def.member) || ch.closed[def.member] !== undefined) continue;
-    if (ch.arc && (ch.arc.member === def.member || ch.arc.other === def.member)) continue;
+    if (all[def.id] || !memberOf(st, def.member) || ch.closed[def.member] !== undefined || !(when(st, 'STATUS/ma:' + def.member, st.day + 1 >= A.startDay) || mustSend(st, 'STATUS/ma:' + def.member))) continue;
+    if (ch.arc && (ch.arc.member === def.member || ch.arc.other === def.member)) {
+      if (mustSend(st, 'STATUS/ma:' + def.member)) settle(st, 'STATUS/ma:' + def.member, 'wait'); // 사연이 끝난 뒤에
+      continue;
+    }
     const a: MemberArcState = { id: def.id, member: def.member, stage: 0, enteredDay: st.day, next: st.day, asked: false, ready: false, readyDay: -1, done: false, keys: maKeys(st, def), pick: '', crossed: false, choiceTh: '' };
     all[def.id] = a;
     enter(st, ch, def, a, 1, R, false);

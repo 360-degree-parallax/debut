@@ -3,6 +3,7 @@ import type {Episode,Part} from './contact-book';
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 import {busyForExtras,hasDailyContact} from './daily-rhythm';
+import {movedAt} from './story-mark';
 
 export const debutRooms:Record<string,string>={
   hallway:'group', junior:'group', pinkBag:'pulseDesk',
@@ -103,23 +104,40 @@ export function debutVars(s:GameState):Vars{
     hold:past.startsWith('p')&&!pub&&!file?'1':'',resumed:used(s,'waitingFile')?'1':''
   };
 }
+const active=(s:GameState,key:string)=>s.chat?.threads.some(t=>t.life==='side:'+key&&t.status==='wait');
+// 연락마다의 날이 아닌 조건. 툴에서 옮기면 데뷔 뒤 며칠째인지 대신 이것만 본다.
+const ready:Record<string,(s:GameState)=>unknown>={
+  hallway:s=>!active(s,'passed')&&s.activity?.stages.some(x=>x.day>=s.company.debutDay!&&x.day<=s.day),
+  junior:s=>!active(s,'passed')&&used(s,'metFive')&&!active(s,'hallway'),
+  pinkBag:s=>aired(s,'prerec')||used(s,'sawPrerec')||published(s,/인사 영상|인사 라이브|인사 다시보기/),
+  secondLeft:s=>full(s)||local(s),
+  sixCards:s=>used(s,'delivered')&&!active(s,'secondLeft'),
+  resolution:s=>!active(s,'secondLeft')&&(full(s)||local(s)||history(s).startsWith('p')&&!used(s,'waitingFile')),
+};
+/** 데뷔한 팀이고 오늘 따로 온 연락이 없나 */
+function quiet(s:GameState){
+  if(!first(s)||busyForExtras(s))return false;
+  const afterResult=s.day===s.company.debutDay&&used(s,'passed:done')&&s.chat?.threads.some(t=>t.life==='side:passed'&&Math.floor(t.at/1440)===s.day);
+  return !hasDailyContact(s)||!!afterResult;
+}
+/** 날 · 그날의 바쁨을 뺀 조건 */
+export const debutOk=(s:GameState,id:string)=>!!first(s)&&!!ready[id]!(s);
+export const debutReady=(s:GameState,id:string)=>quiet(s)&&!!ready[id]!(s);
 export function dueDebut(s:GameState){
   if(!first(s))return;
   const d=s.day-s.company.debutDay!;
-  if(d<0||d>=28||busyForExtras(s))return;
-  const afterResult=d===0&&used(s,'passed:done')&&s.chat?.threads.some(t=>t.life==='side:passed'&&Math.floor(t.at/1440)===s.day);
-  if(hasDailyContact(s)&&!afterResult)return;
-  const active=(key:string)=>s.chat?.threads.some(t=>t.life==='side:'+key&&t.status==='wait');
+  if(d<0||d>=28||!quiet(s))return;
+  const due=(id:string)=>!used(s,id)&&!movedAt('CONTACT/'+id)&&ready[id]!(s);
   if(d<7){
-    if(active('passed'))return;
-    if(!used(s,'hallway')&&s.activity?.stages.some(x=>x.day>=s.company.debutDay!&&x.day<=s.day))return 'hallway';
-    if(d===1&&used(s,'metFive')&&!used(s,'junior')&&!active('hallway'))return 'junior';
+    if(active(s,'passed'))return;
+    if(due('hallway'))return 'hallway';
+    if(d===1&&due('junior'))return 'junior';
   }else if(d<14){
-    if(!used(s,'pinkBag')&&(aired(s,'prerec')||used(s,'sawPrerec')||published(s,/인사 영상|인사 라이브|인사 다시보기/)))return 'pinkBag';
+    if(due('pinkBag'))return 'pinkBag';
   }else if(d<21){
-    if(!used(s,'secondLeft')&&(full(s)||local(s)))return 'secondLeft';
-    if(d>=17&&used(s,'delivered')&&!used(s,'sixCards')&&!active('secondLeft'))return 'sixCards';
-  }else if(!used(s,'resolution')&&!active('secondLeft')&&(full(s)||local(s)||history(s).startsWith('p')&&!used(s,'waitingFile')))return 'resolution';
+    if(due('secondLeft'))return 'secondLeft';
+    if(d>=17&&due('sixCards'))return 'sixCards';
+  }else if(due('resolution'))return 'resolution';
 }
 export function debutStart(s:GameState,t:ChatThread,id:string){
   t.vars=debutVars(s);

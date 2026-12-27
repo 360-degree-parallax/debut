@@ -1,8 +1,9 @@
-import {nextStory,followPosts} from './conditional';
+import {nextStory,followPosts,eligibleStories} from './conditional';
+import {rush} from './rush';
 import extra from '../../data/conditional-276.json';
 import { RULES } from './config';
 import type { GameState } from './model';
-import { note, open } from './story-mark';
+import { note, open, when } from './story-mark';
 import episodes from '../../data/series-154.json';
 import pulse from '../../data/series-80.json';
 
@@ -82,6 +83,8 @@ function conditions(s:GameState){
   const reports=s.reports?.filter(x=>x.closed)??[];
   return (e:Episode)=>{
     const id=e.id, n=Number(id.slice(1));
+    // 날 판정만 감싼다. 툴에서 옮긴 편은 그 날짜 문턱 대신 옮긴 때를 본다(데뷔 · 앞 편 조건은 그대로).
+    const due=(orig:boolean)=>when(s,'SERIES/'+id,orig);
     if(id.startsWith('Z')){
       const b=s.oneSong;
       if(!b?.done||!b.seat)return false;
@@ -97,12 +100,12 @@ function conditions(s:GameState){
         test.avg<test.target&&test.stage?.pass===true,failed.length===1,
         test.stage?.pass===false&&!!s.hand?.cards.some(c=>c.kind==='chance'&&c.expires>=day),done('L02'),day>test.day,!!s.hand?.cards.some(c=>c.kind==='chance'&&c.expires>=day)][n];
     }
-    if(id==='L02')return day>=21;
+    if(id==='L02')return due(day>=21);
     if(id[0]==='R'){
       const after=pairDays[n-1]!;
-      return (after<0?day>=10+(n-1)*4:age>=after) && (n===2?stage:n===4?shoot:n===12?shows>0:true);
+      return (after<0?due(day>=10+(n-1)*4):age>=0&&due(age>=after)) && (n===2?stage:n===4?shoot:n===12?shows>0:true);
     }
-    if(age<(earliest[id[0]!]?.[n-1]??0))return false;
+    if(age<0||!due(age>=(earliest[id[0]!]?.[n-1]??0)))return false;
     switch(id[0]){
       case 'A':
         if(n<=4)return [false,concept?.theme==='첫사랑',previous?.center==='T01'&&album?.center==='T20',concept?.theme==='편지',concept?.theme==='우정'][n];
@@ -117,7 +120,7 @@ function conditions(s:GameState){
         return gap&&!!recent;
       case 'H':{
         // Keep the final two inside the last gap even after a delayed debut. H03 waits for payment.
-        if(!gap||age<(n===24?578:n===23?570:12+(n-1)*26))return false;
+        if(!gap||!due(age>=(n===24?578:n===23?570:12+(n-1)*26)))return false;
         return (n!==3||reports.some(r=>r.sheets?.some(x=>x.member==='T02'&&x.done&&x.paid>0)));
       }
       case 'L':{
@@ -126,7 +129,7 @@ function conditions(s:GameState){
         if(n===3)return previous?.center==='T01'&&album?.center!=='T01'&&!!album?.center;
         if([6,21].includes(n)&&!stage||n===15&&!fans||n===7&&!reports.length)return false;
         const rel=s.rel.mgr[team[Math.floor((n-1)/6)]!]?.rapport??0;
-        return age>=((n-1)%6)*24+Math.floor((n-1)/6)*4 && (n===13?rel>=25:n%6!==0||rel>=40);
+        return due(age>=((n-1)%6)*24+Math.floor((n-1)/6)*4) && (n===13?rel>=25:n%6!==0||rel>=40);
       }
       case 'F':
         if(n%2===0&&(!done('F'+String(n-1).padStart(2,'0'))||elapsed('F'+String(n-1).padStart(2,'0'))<1))return false;
@@ -134,15 +137,15 @@ function conditions(s:GameState){
         if(n<=4)return stage;
         if(n<=6)return shows>0&&prerec;
         if(n===10)return shows>0&&onAir;
-        if(n<=9)return age>=21;
-        if(n<=12)return age>=120;
-        if(n<=14)return age>=336;
-        return n===15?age>=644:!!s.oneSong?.done;
-      case 'G':return (n!==6||!!history?.repeated)&&age>=336+((n-1)%4)*84+Math.floor((n-1)/4)*21 &&
+        if(n<=9)return due(age>=21);
+        if(n<=12)return due(age>=120);
+        if(n<=14)return due(age>=336);
+        return n===15?due(age>=644):!!s.oneSong?.done;
+      case 'G':return (n!==6||!!history?.repeated)&&due(age>=336+((n-1)%4)*84+Math.floor((n-1)/4)*21) &&
         (n===2?albums.length>1:n===13?record||!!album:true);
-      case 'C':return [false,true,s.company.balance<0,age>=42,age>=21,
-        s.memberWorks?.works.some(w=>w.stage==='done')||s.albumShelf?.some(a=>a.kind==='member'),age>=56,
-        reports.filter(r=>r.book.end>r.book.start).length>=2,age>=644&&age<672][n];
+      case 'C':return [false,true,s.company.balance<0,due(age>=42),due(age>=21),
+        s.memberWorks?.works.some(w=>w.stage==='done')||s.albumShelf?.some(a=>a.kind==='member'),due(age>=56),
+        reports.filter(r=>r.book.end>r.book.start).length>=2,due(age>=644&&age<672)][n];
     }
     return false;
   };
@@ -152,11 +155,16 @@ export function libraryFor(s:GameState){
   const match=conditions(s);
   const lastHome=Math.max(-Infinity,...Object.entries(s.series??{}).filter(([id])=>id.startsWith('H')).map(([,r])=>r.unlocked??r.day));
   let homeAvailable=s.day-lastHome>=5;
+  // 공백기 자리는 5일에 하나다. 기간을 정해 옮긴 편이 기다리면 그 편(276편 쪽 포함)에 자리를 남긴다
+  const wait=(id:string)=>rush('SERIES/'+id);
+  const first=homeAvailable?Math.min(1e9,
+    ...scripts.filter(e=>e.id[0]==='H'&&!s.series?.[e.id]&&wait(e.id)<1e9&&match(e)&&open(s,'SERIES/'+e.id)).map(e=>wait(e.id)),
+    ...eligibleStories(s).filter(e=>e.id[0]==='H').map(e=>wait(e.id))):1e9;
   const prior=scripts.filter(e=>{
     if(e.id[0]!=='Z'&&s.series?.[e.id])return true;
     if(!match(e)||!s.series?.[e.id]&&!open(s,'SERIES/'+e.id))return false;
     if(e.id[0]!=='H')return true;
-    if(!homeAvailable)return false;
+    if(!homeAvailable||wait(e.id)>first)return false;
     homeAvailable=false;
     return true;
   });

@@ -2,7 +2,8 @@ import {busyForExtras,hasDailyContact,talkDay} from './daily-rhythm';
 import type {GameState} from './model';
 import type {ChatState,ChatThread,ChatLine} from './chat-model';
 import type {Tpl} from './chat';
-import {open} from './story-mark';
+import {movedAt,open,when} from './story-mark';
+import {condOk,type Sent} from './moved-due';
 
 // A scene starts with a completed job, never a stat band or an empty message quota.
 // Each route specifies the actual audience of its last line. Private text stays private.
@@ -111,7 +112,7 @@ function sourceFor(s:GameState,ch:ChatState,row:Scene){
 const LATER=new Set(['tag']);
 export function sceneCandidate(s:GameState,ch:ChatState,privateOnly=false){
  if(!campaign(s)||!talkDay(s)||busyForExtras(s)||hasDailyContact(s)||ch.threads.some(t=>t.tpl.startsWith(prefix)&&t.status==='wait'))return;
- const rows=stories.filter(row=>(!privateOnly||row[3])&&!used(ch,prefix+row[0])&&open(s,'TALK/'+row[0])&&(s.day>=7||!LATER.has(row[0])));
+ const rows=stories.filter(row=>(!privateOnly||row[3])&&!used(ch,prefix+row[0])&&when(s,'TALK/'+row[0],s.day>=7||!LATER.has(row[0]))&&open(s,'TALK/'+row[0]));
  // Alternate quiet group-only moments with questions.
  const quiet=ch.used['scene:last-question']===ch.used['scene:day']&&used(ch,'scene:day');
  if(quiet&&!privateOnly)rows.sort((a,b)=>Number(!!a[3])-Number(!!b[3]));
@@ -129,8 +130,9 @@ function thread(ch:ChatState,room:string,tpl:string,lines:ChatLine[],vars:Record
 }
 export function offerScene(s:GameState,ch:ChatState,now:number,privateOnly=false){
  const c=sceneCandidate(s,ch,privateOnly);
- if(!c)return [];
- const {row,src}=c;
+ return c?emitScene(s,ch,c.row,c.src,now):[];
+}
+function emitScene(s:GameState,ch:ChatState,row:Scene,src:ReturnType<typeof workToday>[number],now:number){
  const [id,,groupText,who,question]=row;
  const vars={source:src.id,업무:src.title,scene:id};
  const tpl=prefix+id;
@@ -263,8 +265,10 @@ const secondWeek:Intro[]=[
 ];
 export function introFor(s:GameState){
  if(!campaign(s)||s.company.debutDay!=null||s.opening?.step||!Object.values(cast).every(id=>s.members.some(m=>m.id===id)))return;
- const intro=secondWeek[s.day-7];
- return intro&&open(s,'WEEK2/'+intro[0])?intro:undefined;
+ // 툴에서 옮긴 것은 표의 날 대신 옮긴 때를 본다. 한 번 보낸 것은 빼고, 같은 날이면 옮긴 것이 먼저.
+ const due=secondWeek.filter((x,i)=>(when(s,'WEEK2/'+x[0],s.day-7===i)||!!movedAt('WEEK2/'+x[0])&&s.chat?.used[x[0]]===s.day)&&open(s,'WEEK2/'+x[0])&&
+   (!movedAt('WEEK2/'+x[0])||(s.chat?.used[x[0]]??s.day)===s.day));
+ return due.find(x=>movedAt('WEEK2/'+x[0]))??due[0];
 }
 export function introGroup(s:GameState,ch:ChatState,at:number){
  const intro=introFor(s);
@@ -337,8 +341,9 @@ export function personalFor(s:GameState,ch:ChatState){
 }
 export function offerPersonal(s:GameState,ch:ChatState,at:number){
  const active=personalFor(s,ch);
- if(!active)return;
- const {job,row,who}=active;
+ return active&&emitPersonal(s,ch,active,at);
+}
+function emitPersonal(s:GameState,ch:ChatState,{job,row,who}:{job:ReturnType<typeof workToday>[number];row:Personal;who:string},at:number){
  const tpl=prefix+row[0];
  ch.used[tpl]=ch.used['source:'+job.id]=ch.used['scene:day']=s.day;
  return thread(ch,who,tpl,row[3].split('|').map(text=>({at,from:who,text})),{scene:row[0],source:job.id,업무:job.title},true);
@@ -395,4 +400,45 @@ const answers:Record<string,Four>={
 export function answerWords(t:ChatThread,kind:string,option:string){
  if(!t.vars.ownVoice)return;
  return answers[option==='line'?'line':kind+':'+option]?.[order.indexOf(t.room)];
+}
+
+const waiting=(ch:ChatState,room:string)=>ch.threads.some(t=>t.room===room&&t.status==='wait');
+/** 옮긴 장면을 오늘 꼭 보낸다(하루 한 장면 · 몫 · 같은 일의 다른 후보는 건너뜀) */
+export function talkForce(s:GameState,ev:string):Sent{
+ const id=ev.slice(5),ch=s.chat;
+ if(!ch)return false;
+ if(used(ch,prefix+id))return 'sent';
+ if(!campaign(s)||!talkDay(s)||!condOk(s,ev))return false;
+ const here=(x:string)=>s.members.some(m=>m.id===x)&&ch.closed[x]===undefined;
+ const now=s.day*1440+s.minute;
+ const row=stories.find(x=>x[0]===id);
+ if(row){
+   const people=keys(row);
+   const src=people.every(here)?workToday(s).find(job=>row[1].split(' ').includes(job.task)&&(teamTask(job.task)||job.members.length>=2)&&
+     (!job.members.length||people.every(x=>job.members.includes(x)))&&(!row[3]||partOf(job,cast[row[3]]))):undefined;
+   if(!src)return false;
+   if(s.pendingScene||waiting(ch,'group')||row[3]&&waiting(ch,cast[row[3]]))return 'wait';
+   emitScene(s,ch,row,src,now);
+   return 'sent';
+ }
+ const mine=privateScenes.find(x=>x[0]===id);
+ if(!mine)return false;
+ const who=cast[mine[1]];
+ const job=here(who)?workToday(s).find(j=>j.task===mine[2]&&j.members.includes(who)):undefined;
+ if(!job)return false;
+ if(s.pendingScene||waiting(ch,who))return 'wait';
+ emitPersonal(s,ch,{job,row:mine,who},now);
+ return 'sent';
+}
+/** 옮긴 둘째 주 단톡을 오늘 꼭 보낸다 */
+export function introForce(s:GameState,ev:string):Sent{
+ const ch=s.chat,row=secondWeek.find(x=>x[0]===ev.slice(6));
+ if(!ch||!row)return false;
+ if(used(ch,row[0]))return 'sent';
+ if(!campaign(s)||s.company.debutDay!=null||s.opening?.step||!condOk(s,ev)||
+   !Object.values(cast).every(x=>s.members.some(m=>m.id===x)&&ch.closed[x]===undefined))return false;
+ if(s.pendingScene||waiting(ch,'group'))return 'wait';
+ ch.used[row[0]]=s.day;
+ thread(ch,'group',row[0],row[1].split('|').map(x=>({at:s.day*1440+s.minute,from:role(x[0]!),text:x.slice(1)})),{source:'intro:'+row[0]});
+ return 'sent';
 }

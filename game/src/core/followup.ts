@@ -13,12 +13,13 @@ import {answerWords,campaign,resultWords} from './link-scenes';
 import followJson from '../../data/followups.json';
 import type { Rules } from './config';
 import type { ChatState, ChatThread } from './chat-model';
-import { chatOpen, drawChat, voice, type Tpl, type Variants } from './chat';
+import { chatOpen, drawChat, voice, withRng, type Tpl, type Variants } from './chat';
 import { applyEvent } from './events';
 import type { Rng } from './rng';
 import { feedOpen } from './feed';
 import { CORE_SKILLS, type GameState, type Grade, type HandCard, type Member } from './model';
-import { open } from './story-mark';
+import { movedAt, open } from './story-mark';
+import { condOk, type Sent } from './moved-due';
 import { resolveTask, taskDef, type TaskResult } from './tasks';
 import { render } from '../text/josa';
 
@@ -184,12 +185,28 @@ export function followDraw(st: GameState, ch: ChatState, R: Rules, perPerson: nu
   if (fs.mustDay !== st.day && (prio || D.mustAfterPriority)) {
     for (const f of dmCands(st, ch, R, ['must'])) if (send(f)) { fs.mustDay = st.day; break; }
   }
-  if (prio && fs.optionDay !== st.day && D.optionPerDay > 0) {
+  if (fs.optionDay !== st.day && D.optionPerDay > 0) {
     // 실패가 있으면 선택 대응, 없으면 성공 · 관찰(아침 뽑기엔 관찰을 쓰지 않음 — 그날 결과를 기다림)
     const tiers: FollowTier[] = when === 'morning' ? ['option'] : ['option', 'obs'];
-    for (const f of dmCands(st, ch, R, tiers)) if (send(f)) { fs.optionDay = st.day; break; }
+    // 첫 주가 지나면 툴에서 옮긴 것만
+    for (const f of dmCands(st, ch, R, tiers)) if ((prio || movedAt('FOLLOW/' + f.publicOutcomeTag)) && send(f)) { fs.optionDay = st.day; break; }
   }
   return out;
+}
+
+/** 옮긴 결과 톡을 오늘 꼭 보낸다(하루 하나 · 몫 · 한 사람 상한 · 우선순위는 건너뜀) */
+export function followForce(st: GameState, R: Rules, ev: string): Sent {
+  const ch = st.chat, tag = ev.slice(7), at = movedAt(ev)!;
+  if (!ch || !R.followup) return false;
+  if (ch.threads.some((t) => t.tpl.startsWith('fu:' + tag) && t.at >= at.day * 1440)) return 'sent';
+  const f = st.followups?.list.find((f) => f.publicOutcomeTag === tag && !f.dm && !f.resolved && ch.used['source:' + f.sourceEventId] === undefined
+    && !!f.target && f.day <= st.day && st.day <= f.expiry && st.members.some((m) => m.id === f.target) && ch.closed[f.target] === undefined);
+  if (!f || !FOLLOW_TEXT.dm[f.publicOutcomeTag!] || !condOk(st, ev)) return false;
+  if (ch.threads.some((t) => t.room === f.target && t.status === 'wait')) return 'wait';
+  withRng(st, (rng) => makeDm(st, ch, f, st.phase === 'night' ? 'night' : 'slot', () => rng.next(), R));
+  ch.count++; ch.replyable++;
+  ch.per[f.target!] = (ch.per[f.target!] ?? 0) + 1;
+  return 'sent';
 }
 
 function makeDm(st: GameState, ch: ChatState, f: FollowUp, when: string, roll: () => number, R: Rules): ChatThread {
