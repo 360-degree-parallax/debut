@@ -226,7 +226,7 @@ function statScreen(root) {
   right.scrollTop = ui.scroll.dbDetail?.[0] === id ? ui.scroll.dbDetail[1] : 0;
   const body = panel?.querySelector('.dbbody'); if (body) body.scrollTop = ui.scroll.dbForm ?? 0;
 }
-/** 이벤트의 오른쪽 칸이 남아 있으면 닫는다(내 변경 · GitHub 저장은 그대로) */
+/** 이벤트의 오른쪽 칸이 남아 있으면 닫는다(id 없이 연 칸은 그대로) */
 function openPaneOff() { if (ui.paneId) openPane(null); }
 
 export { counts, jump, needText, statScreen };
