@@ -79,6 +79,8 @@ POST는 제안·업무 메일, STORE(무료판에만)는 코스튬 상점의 입
 
 ## 밸런스 검증
 
+9~12주차의 연습 일수와 데뷔 평가 기준은 [전략별 비교와 조정안](../game/docs/debut-training.md)을 본다.
+
 첫 팀의 첫 월말 기준과 8주차까지의 훈련 효율은 [12주 비교와 조정안](../game/docs/first-exam-training.md)을 본다.
 
 [결정 기록](../06-decisions/decision-log.md) DEC-173·177·178·179와 [규칙](../game/config/rules.json), [활동 데이터](../game/data/activity.json)를 대조한다. DEC-179의 신인상 문턱은 V 어워즈 310, 한빛 가요제 230이다. 주간 동선 채택이 블록별 보상 가안까지 확정하지 않는다.
