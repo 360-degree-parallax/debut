@@ -1,4 +1,4 @@
-// 돌발 이야기 · 중간 연락으로 하루가 멈췄을 때(DEC-427). 보던 진행 화면을 그대로 두고, 「오후로」가 뜨던 오른쪽 아래 칸에 알림이 온다.
+// 돌발 이야기 · 중간 연락으로 하루가 멈췄을 때(DEC-427). 보던 진행 화면을 그대로 두고, 위에서 실시간 알림이 내려온다.
 // 누르면 장면이 있는 돌발은 비주얼노벨로, 톡 · 단톡 · 메일 · 기사는 탭을 옮기지 않고 오른쪽 칸에서 읽고 답한다.
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
@@ -11,8 +11,10 @@ import RUN from '../../data/day-running.json';
 import { answerLabel, cardOf, changeLines, replyOf } from './incident-done';
 import { talkNote, useArrival } from './incident-place';
 import { clockOf } from './day-arc-view';
-import { MiniFace, NoteLine } from './night-moon';
-import { SdFace } from './pixel';
+import { MiniFace } from './night-moon';
+import { NoteToast } from './NoteToast';
+import { FaceCrop } from './DayParts';
+import { Pfp } from './Pfp';
 import { shortName } from './pulse/short-name';
 import { PracticeLive } from './PracticeLive';
 import { lineMs, type stopPart } from './practice-live';
@@ -20,13 +22,13 @@ import { lineMs, type stopPart } from './practice-live';
 type Run = (f: (s: GameState) => void) => void;
 export interface LiveAsk { inc: Incident; choose: (inc: Incident, opt: string) => void; /** 답과 반응을 다 읽음 */ done: () => void; /** 아직 알림만 온 때: 누르면 열림 */ open?: () => void }
 
-/** 온 돌발을 알리는 한 줄: 밤 HOME 알림과 같은 규격. 톡은 본문 없이 왔다는 것만, 나머지는 무슨 일인지 제목만 */
+/** 온 돌발을 알리는 실시간 알림: 위에서 내려와 누를 때까지 머묾. 톡은 본문 없이 왔다는 것만, 나머지는 무슨 일인지 제목만 */
 function Notice({ s, inc, open }: { s: GameState; inc: Incident; open: () => void }) {
   useArrival(inc);
   const def = incidentDef(inc.id)!, ch = def.channel, id = ch === 'mail' || ch === 'group' ? undefined : inc.members[0], cut = def.title.match(/^(.+?)(?: 메일| 알림)?: (.+)$/); // 「대표 메일: 급한 촬영」은 대표 / 급한 촬영
-  return <NoteLine data-live-notice={inc.id} go={open} label={cut ? cut[1]! : id ? shortName(s.members.find((m) => m.id === id)?.name ?? '') : RUN.from[ch as keyof typeof RUN.from] ?? s.group.name}
+  return <NoteToast data-live-notice={inc.id} who={id ?? 'group'} at={inc.minute} go={open} label={cut ? cut[1]! : id ? shortName(s.members.find((m) => m.id === id)?.name ?? '') : RUN.from[ch as keyof typeof RUN.from] ?? s.group.name}
     text={ch === 'dm' ? inc.blocking ? RUN.notice.urgent : RUN.notice.dm : cut?.[2] ?? def.title}
-    face={cut?.[1] === '대표' ? <MiniFace face={{ who: 'ceo' }} /> : id ? <SdFace id={id} size={40} /> : <MiniFace face={{ icon: ch === 'mail' ? 'mail' : 'note' }} />} />;
+    face={cut?.[1] === '대표' ? <MiniFace face={{ who: 'ceo' }} /> : id ? <FaceCrop id={id} size={36} round /> : ch === 'group' ? <Pfp link who="group" size={36} /> : <MiniFace face={{ icon: ch === 'mail' ? 'mail' : 'note' }} />} />;
 }
 
 function Ask({ s, inc, choose, done }: LiveAsk & { s: GameState }) {
@@ -52,7 +54,7 @@ export function LiveStop({ s, run, stop, checkIn, resume, ask }: {
   s: GameState; run: Run; stop: NonNullable<ReturnType<typeof stopPart>>; checkIn?: ComponentChildren; resume?: () => void; ask?: LiveAsk;
 }) {
   const parts = useMemo(() => [stop.part], [s.day, s.minute]);
-  return <PracticeLive key={s.day + ':' + s.minute} s={s} parts={parts} run={run} close={() => {}} stopped={{ done: stop.done, tap: ask?.open, foot: ask?.open ? <Notice key={'n' + ask.inc.uid} s={s} inc={ask.inc} open={ask.open} /> : ask ? <Ask key={ask.inc.uid} s={s} {...ask} />
+  return <PracticeLive key={s.day + ':' + s.minute} s={s} parts={parts} run={run} close={() => {}} stopped={{ done: stop.done, tap: ask?.open, top: ask?.open && <Notice key={ask.inc.uid} s={s} inc={ask.inc} open={ask.open} />, foot: ask?.open ? null : ask ? <Ask key={ask.inc.uid} s={s} {...ask} />
     : checkIn ? <div class="plive-ask">{checkIn}</div>
     : resume && <button type="button" data-live-resume onClick={resume}>{RUN.resume}</button> }} />;
 }

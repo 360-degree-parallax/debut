@@ -4,6 +4,7 @@ import './life-book.css'
 // DEC-197 「한 번 정하고 하루씩」 화면: 월요일 목표 네 장(시안 JC1) · 하루 한 장면(JC2) · 금요일은 퇴근길(DEC-226, FridayBye) · 연락 알림(K1~K4).
 // 값과 저장 상태는 core/day-flow.ts, 진행은 act.week.next. 화면은 고른 것을 보여 주고 부르기만 한다.
 import { NightMoon } from './night-moon';
+import { NoteToast } from './NoteToast';
 import {nightItems,nightText,type NightItem} from './night-moon-view';
 import {given} from './week-lights';
 import {dueReviews} from '../core/wordReview';
@@ -205,8 +206,8 @@ export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{
       <div class="df-side">
         <button class="arc-go df-go" data-next={due?'review':undefined} data-stuck={stuck?.key} onClick={()=>stuck?stuck.go():next()}>{stuck?NIGHT.stop[stuck.key]:due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
-    <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>openRoom(toast.room)}>
-      {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
+    <div role="status">{toast&&!talk&&!answer&&<NoteToast data-room={toast.room} who={toast.room} label={roomName(s,toast.room)} text={toast.text} at={toast.at} go={()=>openRoom(toast.room)}
+      style={{'--stay':R.weekDaily.toastMs+'ms'}} face={s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}/>}</div>
     {talk&&<aside class="df-talk" aria-label={roomName(s,talk)+' 대화'}>
       <Room key={talk} s={s} run={run} choose={(inc,opt)=>{justAnswered(inc.uid);run(x=>act.choose(x,inc.uid,opt))}} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>
       <button class="df-later" onClick={()=>setTalk('')}>{eveAnswered(talk)?'닫기':'닫고 나중에 답하기'}</button>

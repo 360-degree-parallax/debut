@@ -56,7 +56,7 @@ const PAUSE = 'M6.5 5h3v14h-3zM14.5 5h3v14h-3z', PLAY = 'M7 4.5v15l12-7.5z', SKI
 
 type Said = { who: string; text: string }[];
 /** from · hold: 점심 이야기 앞뒤로 나눠 틀 때 시작하는 때와 멈추는 때(ms). gate: 오전이 끝나 한 번 누르기를 기다리는 때 */
-export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Infinity, gate = Infinity, stopped }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void; from?: number; hold?: number; gate?: number; /** 하루가 멈춘 자리: 시간을 흘리지 않고 보던 장면 그대로 둔다. foot = 답하러 가는 단추 */ stopped?: { done: boolean; foot: ComponentChildren; /** 화면 어디를 눌러도 */ tap?: () => void } }) {
+export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Infinity, gate = Infinity, stopped }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void; from?: number; hold?: number; gate?: number; /** 하루가 멈춘 자리: 시간을 흘리지 않고 보던 장면 그대로 둔다. foot = 답하러 가는 단추 */ stopped?: { done: boolean; foot: ComponentChildren; /** 화면 어디를 눌러도 */ tap?: () => void; /** 위에서 내려오는 알림 */ top?: ComponentChildren } }) {
   const list = useMemo(() => beats(parts), [parts]), last = list.at(-1)!, full = last.at + last.ms;
   const [t, setT] = useState(stopped ? stopped.done ? full : 600 : begin), [paused, setPaused] = useState(false), over = useRef(false), [passed, setPassed] = useState(false);
   const { ref, box } = useBox<HTMLDivElement>();
@@ -153,9 +153,10 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
           {kept && rows.filter((r) => r.at <= t && r.at > kept.at).map(row)}
         </div>
         {waiting && next && <button type="button" class="plive-noon" data-live-noon onClick={toNoon}><small>{clockOf(next.start / 60)} {TEXT.half.pm}</small><b>{next.title}</b><span>{TEXT.noon}</span></button>}
-        {stopped && <div class="plive-picks">{stopped.foot}</div>}
+        {stopped?.foot && <div class="plive-picks">{stopped.foot}</div>}
         {all && !scene!.done && <div class="plive-picks">{scene!.choices.map((c) => <button type="button" key={c.id} data-seen-pick={c.id} onClick={() => { play('tap'); setLine(line + 1); run((x) => act.life.seenPick(x, c.id)); }}>{c.label}</button>)}</div>}
       </div>
+      {stopped?.top && <div role="status">{stopped.top}</div>}
     </div>
   </section></MemberScreen.Provider>;
 }

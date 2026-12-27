@@ -107,7 +107,15 @@
 .plive-ask .plive-told .mine{align-self:flex-end;padding:calc(7 * var(--u)) calc(12 * var(--u));background:#6f3fe0;font-weight:var(--px-w-strong)}
 .plive-ask .plive-told .got{color:#bafffc}
 .plive-ask .plive-told .lost{color:#d5c9ea}
-.plive.is-stop:has(.nm-note) .plive-cam{cursor:pointer}
+/* 돌발 알림: 밤 하루 화면의 실시간 알림(.df-toast)과 같은 띠. 하루가 멈춰 있으니 누를 때까지 머문다. 그림 칸 위쪽, 값은 가리지 않음 */
+.wrap.app .plive .df-toast{position:absolute;z-index:8;top:calc(8 * var(--u));right:calc(100% - 640 / 993 * 100%);width:max(300px,calc(400 * var(--u)));min-height:max(50px,calc(54 * var(--u)));display:flex;align-items:center;gap:10px;margin:0;padding:4px 14px;border:0;border-radius:0;box-shadow:none;background:var(--px-line) left bottom/100% 2px no-repeat,#2a1a58f5;color:#fff;font-family:var(--px-ui-font);text-align:left;animation:live-drop .3s ease-out}
+.wrap.app .plive .df-toast>span:not(.fcrop,.pfp){font-size:max(15px,calc(16 * var(--u)));font-weight:var(--px-w-strong);line-height:1.3}
+.wrap.app .plive .df-toast>span b{color:#cdbfe8;font-size:max(13px,calc(13.5 * var(--u)));font-weight:var(--px-w-text)}
+.wrap.app .plive .df-toast time{font-size:max(13px,calc(13 * var(--u)))}
+.wrap.app .plive .df-toast>:is(.fcrop,.pfp,.nm-face){flex:none}
+.plive.is-stop:has(.df-toast) .plive-cam{cursor:pointer}
+@keyframes live-drop{from{transform:translateY(-140%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wrap.app .plive .df-toast{animation:none}}
 /* 장면이 있는 돌발은 알림을 누르면 멈춘 화면 위로 이어짐 */
 .vn[data-inc-place]{animation:inc-in .45s ease-out}
 @keyframes inc-in{from{opacity:0}}
