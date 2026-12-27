@@ -92,7 +92,7 @@ try {
   }
   await seg('단위', '달로 접기'); // 접어도 공백의 주 수는 같다
   assert.deepEqual(await p.locator('.rd-pres .gap').allTextContents(), gaps.flat().map((g) => g.text));
-  await seg('단위', '108주');
+  await seg('단위', '주마다');
   assert.match(await p.locator('.rd-key').textContent(), /공백 = 주가 정해진 이벤트가 없는 기간/);
   // 잘린 막대에는 실제 수, 주의 개수는 종속형을 따로
   assert.equal(+(await p.locator('.rd-bars.cand i.clip em').first().textContent()), want.cand[2]);
@@ -104,6 +104,17 @@ try {
   for (const c of rules.opening.checkpoints.value) assert.ok(key.includes(`${Math.floor(c.day / 7) + 1}주 ${c.name}`), c.name);
   assert.ok(key.includes(`${free}주`) && key.includes('여기까지 무료') && !key.includes('예시'), key);
 
+  // ── 폭: 처음은 1~12주를 넓게(몫 70%), 뒤는 좁게 다 보인다. 고른 폭은 남는다
+  const part = () => p.locator('.rd-bars.must i').evaluateAll((l) => l.slice(0, 12).reduce((n, e) => n + e.offsetWidth + 1, 0) / l[0].parentElement.offsetWidth);
+  assert.ok(Math.abs((await part()) - .7) < .03, '1~12주 넓게');
+  await seg('폭', '108주'); assert.ok(Math.abs((await part()) - 12 / 108) < .03);
+  await p.evaluate(() => { TOOL.setView('week'); TOOL.setView('road'); });
+  assert.equal(await p.getByRole('group', { name: '폭' }).locator('[aria-pressed=true]').textContent(), '108주');
+  await seg('폭', '1~12주');
+  // 네 주 카드는 세 줄
+  assert.deepEqual(await p.locator('.rd-z').evaluateAll((l) => [...new Set(l.map((e) => e.children.length))]), [3]);
+  assert.match(await card(1).textContent(), /답 필요 \d+ · 조건부 최대 \d+/);
+
   // ── 올리기 · 화살표 · 달 · 접기 · 아래 줄
   await p.locator('.rd-hit').focus(); await p.keyboard.press('ArrowRight');
   assert.match(await p.locator('.rd-info').textContent(), /^\d+주 \d+개.*필수 \d+개.*후보 \d+개/);
@@ -113,7 +124,7 @@ try {
   await seg('단위', '달로 접기');
   assert.equal(await p.locator('.rd-bars.must i').count(), 27);
   await shot(p, 'month-1363x800');
-  await seg('단위', '108주');
+  await seg('단위', '주마다');
   for (const [name, count] of [['종류', 7], ['배치 유형', 3], ['멤버', 4]]) {
     await seg('아래 줄', name);
     assert.equal(await p.locator('.rd-r.mem').count(), count, name);
@@ -158,7 +169,7 @@ try {
   assert.ok(await card(9).evaluate((e) => e.classList.contains('now') && e.classList.contains('on')));
   assert.equal(await p.locator('.rd-bars.must i').count(), 27);
   assert.equal(await p.locator('.rd-r.mem').count(), 7);
-  await seg('아래 줄', '멤버'); await seg('단위', '108주');
+  await seg('아래 줄', '멤버'); await seg('단위', '주마다');
 
   // ── 멤버 수치 · 목록으로 가기
   await p.getByRole('button', { name: '멤버 수치' }).click();
