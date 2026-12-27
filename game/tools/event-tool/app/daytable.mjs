@@ -44,7 +44,7 @@ const DUE = /(\d+)시간 안에 답/;
 /** 시각의 뜻을 글자로: 장면은 「표시」(단계에 들어가면 나옴), 보내는 것은 「도착」 */
 function timeText2(e) {
   const t = e.t, due = DUE.exec(e.v.when ?? '');
-  return [t.minute === null ? null : t.from === 'text' ? h('span.ref', {}, `글 ${toTime(t.minute)}`) : t.send ? h('b', {}, `${toTime(t.minute)} 도착`) : h('span.ref', {}, `${toTime(t.minute)} 표시`),
+  return [t.minute === null ? null : t.from === 'text' ? h('span.ref', {}, `글 속 ${toTime(t.minute)}`) : t.send ? h('b', {}, `${toTime(t.minute)} 도착`) : h('span.ref', {}, `${toTime(t.minute)} 표시`),
     due && h('small.due', {}, `${due[1]}시간 안에 답`)];
 }
 /** 등급 연동 · 바뀌는 수치 · 나오는 조건. 없는 것은 그리지 않는다 */

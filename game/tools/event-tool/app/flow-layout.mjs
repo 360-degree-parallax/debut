@@ -240,10 +240,15 @@ export function layout(input) {
         all.slice(i, i + slots).forEach((n, j) => box(n.id, 'event', row, j, j, { id: n.id, cols: n.cols, meet: true, band: true }));
       }
     }
+    // 「+n」은 마지막 카드 옆에. 줄이 꽉 찼으면 마지막 카드 하나를 접고 그 자리에 둔다
     if (hidden.has(g.key)) {
-      const row = addRow(44, g);
-      rows[row].band = !!rows[row - 1].band;
-      box('more:' + g.key, 'more', row, 0, 0, { g: g.key, n: hidden.get(g.key) });
+      const row = rows.length - 1;
+      let free = Math.max(...rows[row].boxes.map((x) => x.b)) + 1, n = hidden.get(g.key);
+      if (free >= slots) {
+        const last = rows[row].boxes.filter((x) => x.id !== input.focus?.id).sort((x, y) => y.a - x.a)[0];
+        if (last) { rows[row].boxes.splice(rows[row].boxes.indexOf(last), 1); boxes.delete(last.key); nodes.delete(last.id); g.list = g.list.filter((x) => x.id !== last.id); free = last.a; n++; }
+      }
+      box('more:' + g.key, 'more', row, free, free, { g: g.key, n });
     }
   }
   // 띠 = 이어진 띠 줄. 첫 줄 위에 이름 자리를 둔다

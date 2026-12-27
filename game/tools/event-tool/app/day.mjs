@@ -92,7 +92,7 @@ function collect(day, f = ui.f) {
   return { at, chips, kids, cond };
 }
 // ── 화면 상태. 보던 자리 · 눈금은 ui.scroll.day에 남는다
-const view = () => { const v = ui.scroll.day ??= {}; v.mode ??= 'table'; v.zoom ??= 60; v.left ??= FIRST; v.top ??= 0; return v; };
+const view = () => { const v = ui.scroll.day ??= {}; v.mode ??= 'table'; v.zoom ??= 0; v.left ??= FIRST; v.top ??= 0; return v; };
 const axisOn = () => view().mode === 'axis';
 hooks.facts = (v) => (ui.view === 'day' ? dayFacts(v) : null);
 /** 채널 차례. 저장된 차례에 없는 채널은 뒤에 붙인다 */
@@ -123,7 +123,7 @@ let wide = new Set(), wideDay = -1; // 묶음을 펼친 채널(날이 바뀌면 
 const centerNow = () => (geo ? geo.inv(geo.sc.scrollLeft + geo.viewW() / 2) : null);
 function setZoom(z) {
   const v = view(); if (v.zoom === z) return;
-  zoomTo = centerNow(); v.zoom = z; paint();
+  zoomTo = v.zoom ? centerNow() : null; v.zoom = z; paint(); // 하루 맞춤에서 나오면 보던 자리로
 }
 function goDay(d) { pend = null; open = null; setDay(d); paint(); }
 function goTime(minute) {
@@ -247,7 +247,7 @@ function flush() {
 const clashOf = (id, day) => clashList().filter((c) => c.day === day && c.ids.includes(id));
 function meta(it) {
   const { e } = it, t = e.t;
-  if (t.from === 'text') return [pic('lock'), `글에 적힌 ${toTime(t.minute)}`];
+  if (t.from === 'text') return [pic('lock'), `글 속 ${toTime(t.minute)}`];
   if (t.send) return [it.stage ? `${toTime(it.m)} 뒤 도착` : `${toTime(t.minute)} 도착`];
   return [it.stage ? '단계에 들어가면' : `${toTime(t.minute)} 표시`];
 }
@@ -257,7 +257,7 @@ function card(it, ctx) {
   const forked = ctx.forked.has(v.id), check = ctx.checks.has(v.id);
   // 발생 기준: exact = 그 시각에 시작(점), ref = 시간대로 나오고 분은 참고, stage = 분 없음
   const basis = it.stage ? '.stage' : t.send ? '.exact' : '.ref';
-  const cls = ['.dcard', basis, p.type === 'fixed' && '.fixed', t.from === 'text' && '.text', bad && '.clash', sel && '.sel', p.type === 'chain' && '.chain'].filter(Boolean).join('');
+  const cls = ['.dcard', '.c-' + e.ch, basis, p.type === 'fixed' && '.fixed', t.from === 'text' && '.text', bad && '.clash', sel && '.sel', p.type === 'chain' && '.chain'].filter(Boolean).join('');
   const el = h('div' + cls, {
     role: 'button', tabIndex: 0, 'data-id': v.id, 'aria-pressed': String(sel),
     'aria-label': `${v.title}. ${it.stage ? '' : toTime(t.minute) + (t.send ? ' 도착. ' : ' 표시. ')}${p.name}${bad ? '. 겹쳐요' : ''}${forked ? '. 갈림' : ''}${fixedWhy(e) ? '. 못 옮겨요' : ''}`,
@@ -267,7 +267,7 @@ function card(it, ctx) {
     onblur: () => { if (pend?.id === v.id) setTimeout(() => { if (document.activeElement?.dataset?.id !== v.id) flush(); }, 0); },
     ondragstart: (ev) => ev.preventDefault(), oncontextmenu: (ev) => ev.preventDefault(),
   },
-  h('span.dmeta', {}, p.type !== 'chain' && !t.edit && t.from !== 'text' && pic('lock'), h('b', {}, meta(it)), e.ch === '활동' && h('span.kbox.c-활동', {}, chName(e.ch)), badge(e),
+  h('span.dmeta', {}, p.type !== 'chain' && !t.edit && t.from !== 'text' && pic('lock'), h('b', {}, meta(it)), h('span.kbox.c-' + e.ch, {}, chName(e.ch)), badge(e),
     found.length ? h('span.clashtag' + (bad ? '' : '.info'), {}, pic('warn'), bad ? '겹침' : '주의') : null,
     forked ? h('span.clashtag.fork', {}, '갈림') : check ? h('span.clashtag.info', {}, '확인 필요') : null,
     !forked && !found.length && conditional(v) && p.type !== 'chain' ? h('small.condtag', {}, '조건') : null),
@@ -283,7 +283,7 @@ function span(it, x) {
   const spot = it.e.t.spot, range = !it.e.t.send && HOURS[spot];
   if (!range) return null;
   const [a, b] = range.map((t) => toMinute(t));
-  return h('i.dwin', { title: `${SPOTS[spot]} ${range[0]}~${range[1]}에 나올 수 있어요`, style: `left:${x(a)}px;width:${x(b) - x(a)}px;top:${GAP + it.lane * (CARD_H + GAP) + CARD_H}px` });
+  return h('i.dwin.c-' + it.e.ch, { title: `${SPOTS[spot]} ${range[0]}~${range[1]}에 나올 수 있어요`, style: `left:${x(a)}px;width:${x(b) - x(a)}px;top:${GAP + it.lane * (CARD_H + GAP) + CARD_H}px` });
 }
 function flag(it, x) {
   const due = dueAt(it);
@@ -405,7 +405,9 @@ function draw(box) {
   if (panel) root.append(panel);
   // 옆 칸이 열리고 닫혀도 눈금 폭이 바뀌지 않게 창 폭으로 셈한다. 하루 맞춤만 지금 칸 폭에 맞춘다
   const w = CARD_W[step];
-  const px = step === 0 ? Math.max(320, main.clientWidth - sticky - 12) / 1440 : step === 60 ? Math.max(64, (innerWidth - sticky) / 15) / 60 : TICK[step] / step;
+  // 하루 맞춤: 00~24시와 그날 마지막 카드까지 한 화면에
+  const room = Math.max(320, main.clientWidth - sticky - 12), lastAt = Math.max(0, ...at.map((it) => it.m));
+  const px = step === 0 ? Math.min(room / 1440, lastAt ? (room - w - 8) / lastAt : Infinity) : step === 60 ? Math.max(64, (innerWidth - sticky) / 15) / 60 : TICK[step] / step;
   const ax = axis(px, at, v.busy, w), { x, inv, width } = ax;
   /** 눈금 글자 · 빈 칸 누르기의 단위(분) */
   const unit = step === 0 ? (px * 120 >= 44 ? 120 : 240) : step;

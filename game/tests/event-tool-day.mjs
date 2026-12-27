@@ -46,7 +46,7 @@ try {
     return { c, p };
   };
   // 시간축 시험: 보기 설정의 「시간축」으로 놓고 본다. 처음 값인 「표」는 event-tool-day-table.mjs가 본다
-  const toDay = (p, day) => p.evaluate((d) => { Object.assign(TOOL.ui, { day: d, week: Math.floor(d / 7) + 1 }); (TOOL.ui.scroll.day ??= {}).mode = 'axis'; TOOL.setView('day'); }, day);
+  const toDay = (p, day) => p.evaluate((d) => { Object.assign(TOOL.ui, { day: d, week: Math.floor(d / 7) + 1 }); const v = TOOL.ui.scroll.day ??= {}; v.mode = 'axis'; v.zoom ??= 60; /* 처음 값 「하루 맞춤」은 day-table 시험이 본다 */ TOOL.setView('day'); }, day);
   const shot = (p, name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/${name}.png` });
 
   const { c, p } = await open(1363, 800, SEED);

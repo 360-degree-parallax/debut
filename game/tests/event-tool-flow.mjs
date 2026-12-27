@@ -195,6 +195,8 @@ try {
   assert.deepEqual(widths, [232]);
   assert.doesNotMatch(await p.locator('.fl-sheet').textContent(), /대사 0줄|수치 변화 없음/);
   assert.equal(await overlap(), false);
+  // 「+n」은 따로 한 줄을 쓰지 않고 마지막 카드 옆에
+  assert.ok(await p.locator('.fl-box:has(.fl-more)').evaluateAll((l) => l.every((m) => [...document.querySelectorAll('.fl-box:has(.fl-card)')].some((c) => Math.abs(c.offsetTop - m.offsetTop) < 2))), '+n은 카드 옆');
   const shown = await p.locator('.fl-card').count(), rest = p.locator('.fl-sheet .fl-more').first();
   await rest.click();
   assert.ok(await p.locator('.fl-card').count() > shown, '+n 펼치기');

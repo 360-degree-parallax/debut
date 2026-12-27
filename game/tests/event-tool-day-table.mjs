@@ -192,6 +192,9 @@ try {
     assert.equal(await p.getByRole('button', { name: '보기 설정' }).count(), 0, '표에서는 「보기」가 없다');
     await modes.getByRole('button', { name: '시간축' }).click();
     assert.equal(await p.locator('.dgrid').count(), 1);
+    // 처음은 「하루 맞춤」: 그날 마지막 카드까지 잘리지 않고, 카드는 종류 색과 종류 상자
+    assert.equal(await p.locator('.zseg [aria-pressed=true]', { hasText: '하루 맞춤' }).count(), 1);
+    assert.ok(await p.evaluate(() => { const edge = document.querySelector('.dsc').getBoundingClientRect().right; return [...document.querySelectorAll('.dcard')].every((c) => c.getBoundingClientRect().right <= edge + 1 && /(^| )c-/.test(c.className) && c.querySelector('.dmeta .kbox')); }), '마지막 카드 · 종류 색');
     await modes.getByRole('button', { name: '표', exact: true }).click();
     assert.equal(await p.locator('.tv-scroll').count(), 1);
     await c.close();
