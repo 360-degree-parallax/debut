@@ -85,7 +85,7 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T01-rap05-good')]: .50,
   // 새로 고른 그림 51장(DEC-427)
   [day('mock-T02')]: .42, [day('letter-T01')]: .53, [day('dorm-T02')]: .46, [day('free-T03')]: .49,
-  [day('studio-T20')]: .48, [day('duo-T01-T03')]: .45, [day('duo-T01-T20')]: .59, [day('duo-T02-T20')]: .46,
+  [day('studio-T20')]: .48, [day('duo-T01-T03')]: .45, [day('duo-T01-T20')]: .59, [day('duo-T02-T20')]: .51,
   [day('duovideo-T01-T03')]: .55, [day('live-T01-T03')]: .51, [day('photo-T01-T03')]: .64, [day('camera-T01-T02')]: .48,
   [day('free-T01-T03')]: .48, [day('dorm-T01-T03')]: .52, [day('trip-T02-T20')]: .60, [day('mediate-T02-T03')]: .51,
   [practice('T02-vocal02-mid')]: .48, [practice('T20-vocal02-mid')]: .51, [practice('T03-vocal03-mid')]: .53, [practice('T20-vocal03-mid')]: .39,
