@@ -26,7 +26,7 @@ const ROW_H = 44;
 let HEAD_H = 36;
 /** [열쇠, 머리, 폭, 정렬 열쇠]. 채널 · 배치 · 때는 한 칸(mg)에 모아 보인다 */
 const COLS = [
-  ['ch', '채널', '', 'ch'], ['pc', '배치 유형', '', 'place'], ['wh', '때', '', 'when'], ['sc', '일정 · 기준', '108px'], ['nm', '제목', 'minmax(160px,1.3fr)', 'title'],
+  ['ch', '종류', '', 'ch'], ['pc', '배치 유형', '', 'place'], ['wh', '때', '', 'when'], ['sc', '일정 · 기준', '108px'], ['nm', '제목', 'minmax(160px,1.3fr)', 'title'],
   ['fa', '멤버', '88px', 'who'], ['co', '나오는 조건', 'minmax(110px,.8fr)'], ['fx', '바뀌는 수치', 'minmax(180px,1fr)'], ['asks', '선택', '40px', 'asks'], ['lines', '원고', '40px', 'lines'], ['links', '연결', '40px', 'links'],
 ];
 const MERGED = new Set(['ch', 'pc', 'wh']);

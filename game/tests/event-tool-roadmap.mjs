@@ -141,7 +141,7 @@ try {
   // ── 거르기(채널 · 멤버)는 다른 보기와 같은 것
   await month(2);
   await p.locator('.viewbar .fwrap button').first().click();
-  await p.getByRole('group', { name: '채널' }).getByRole('button', { name: 'LINK', exact: true }).click();
+  await p.getByRole('group', { name: '종류' }).getByRole('button', { name: 'LINK', exact: true }).click();
   await p.getByRole('button', { name: '거르기 닫기' }).click();
   const filtered = await nums(2);
   assert.ok(filtered.must + filtered.cand < want.must[2] + want.cand[2]);

@@ -203,12 +203,14 @@ body.rc .pane{display:none}
 .checks .finding{display:grid;grid-template-columns:72px minmax(0,280px) minmax(0,1fr);gap:8px;align-items:center;min-height:52px;padding:4px 16px;border-bottom:1px solid var(--line);font-size:13px}
 .flv{font-size:11px;font-weight:800;color:var(--sub)}.f-error>.flv,.l-warn>.flv{color:#b3261e}
 .fgo{display:flex;flex-direction:column;min-width:0}
+/* 왼쪽에서 고른 갈래와 같은 말은 줄마다 되풀이하지 않는다. 충돌만 무엇끼리인지 적는다 */
+.checks:not(.g-clash) .finding>.flv{display:none}.checks:not(.g-clash) .finding:not(.sub){grid-template-columns:minmax(0,360px) minmax(0,1fr)}.checks .finding.sub>span:first-child{display:none}.checks .finding.sub{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 .checks .finding .go{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;width:100%;text-align:left}.checks .finding .go span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.checks .finding .go .i{flex:none;width:16px;height:16px;color:var(--faint)}
 .fwhat{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;overflow-wrap:anywhere}
 .gcells{display:flex;flex-wrap:wrap;gap:4px}.gcell{display:inline-flex;gap:4px;align-items:center;padding:1px 7px;border:1px solid var(--line2);border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}.gcell small{font-weight:500;color:var(--mute)}
 .fwhat.one{flex-wrap:nowrap}.fsum{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fmore{flex:none;min-height:44px;padding:0 8px;color:var(--blue);font-weight:700}.checks .finding.sub{background:var(--soft)}
-@media (max-width:999px){.fchk{grid-template-columns:128px minmax(0,1fr)}.fnav{padding:4px}.fnav h2{display:none}.ftabs button{padding:0 8px;font-size:13px}.checks .finding{grid-template-columns:56px minmax(0,148px) minmax(0,1fr);padding:2px 8px}.fsay{padding:6px 8px}}
+@media (max-width:999px){.fchk{grid-template-columns:128px minmax(0,1fr)}.fnav{padding:4px}.fnav h2{display:none}.ftabs button{padding:0 8px;font-size:13px}.checks .finding{grid-template-columns:56px minmax(0,148px) minmax(0,1fr);padding:2px 8px}.checks:not(.g-clash) .finding:not(.sub),.checks .finding.sub{grid-template-columns:minmax(0,220px) minmax(0,1fr)}.fsay{padding:6px 8px}}
 .savebtn{gap:6px;white-space:nowrap;border:1px solid var(--line2);color:var(--mute)}
 .savebtn b{min-width:20px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.24);font-size:13px;line-height:20px;text-align:center}
 .savebtn i{width:8px;height:8px;border-radius:50%;background:currentColor}

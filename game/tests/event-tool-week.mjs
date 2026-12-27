@@ -134,15 +134,15 @@ try {
 
   // ── 거르기: 배치 유형과 갈래를 함께
   const filter = async (group, name) => { if (!await p.locator('.fpop').count()) await p.locator('.viewbar .fwrap button').first().click(); await p.getByRole('group', { name: group }).getByRole('button', { name, exact: true }).click(); };
-  await filter('배치 유형', '독립형'); await filter('종류', '기간');
+  await filter('배치 유형', '독립형'); await filter('세부', '기간');
   assert.equal(await p.locator('.wkv .wk-card.how-main').count(), 0);
   assert.equal(await p.locator('.wk-band[data-id="e.p"]').count() + await p.locator('.wk-morel').count() > 0, true);
-  await filter('배치 유형', '종속형'); await filter('종류', '전체');
+  await filter('배치 유형', '종속형'); await filter('세부', '전체');
   assert.equal(await card('e.m').count(), 0);
-  await filter('배치 유형', '전체'); await filter('채널', 'LINK');
+  await filter('배치 유형', '전체'); await filter('종류', 'LINK');
   const chls = await p.locator('.wkv .wk-card .wk-chl').allTextContents();
   assert.ok(chls.length > 0 && chls.every((t) => t === 'LINK'), chls.join());
-  await filter('채널', '전체'); await p.keyboard.press('Escape');
+  await filter('종류', '전체'); await p.keyboard.press('Escape');
 
   // ── 끌기: 날만 바뀌고 분 · 기간 길이 그대로, 되돌리기 한 번
   await drag(card('e.m'), slot(12, 'noon'), false);
@@ -309,9 +309,9 @@ try {
   assert.ok(total > 1000, String(total));
   assert.ok(await rows.count() < 60, '보이는 줄만');
   await drawer.getByLabel('배치 유형').selectOption('fixed'); const nFixed = await rows.count();
-  await drawer.getByLabel('배치 유형').selectOption(''); await drawer.getByLabel('채널').selectOption('LINK');
+  await drawer.getByLabel('배치 유형').selectOption(''); await drawer.getByLabel('종류').selectOption('LINK');
   assert.match(await drawer.locator('.wk-n').textContent(), /개 보임/); assert.ok(nFixed >= 0);
-  await drawer.getByLabel('채널').selectOption('');
+  await drawer.getByLabel('종류').selectOption('');
   const h0 = (await drawer.boundingBox()).height;
   await drawer.locator('.wk-size').focus(); await p.keyboard.press('ArrowUp');
   assert.ok((await drawer.boundingBox()).height > h0, '높이 조절');

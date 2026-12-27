@@ -86,7 +86,7 @@ const title = (id) => EV.get(id)?.title ?? id;
 const goRow = (id) => h('button.go', { onclick: () => go(id) }, h('span', {}, h('b', {}, title(id))), icon('next'));
 function what(x) {
   const g = x.group === 'note' && gradeParts(x.text);
-  if (g) return h('div.fwhat', {}, g.head && h('span', {}, g.head), h('span.gcells', { title: x.text }, g.cells.map(([w, v]) => h('span.gcell', {}, h('small', {}, w), v))), g.rest && h('span', {}, g.rest));
+  if (g) return h('div.fwhat', {}, g.head && h('span', {}, g.head), h('span.gcells', { title: x.text }, g.cells.map(([w, v]) => h('span.gcell', {}, h('small', {}, w), v.replace(/^([SABCD])→\1 /, '$1 기준 ')))), g.rest && h('span', {}, g.rest));
   return h('div.fwhat', {}, x.group === 'review' ? x.text.slice(x.text.indexOf(' · ') + 3) : x.text);
 }
 const level = (x) => (x.group === 'clash' ? CLASH[x.kind] ?? '시간 충돌' : GROUPS[x.group]);
@@ -110,7 +110,7 @@ function checkPage(box) {
   const all = findings(), count = (k) => all.filter((x) => x.group === k).length;
   const g = GROUPS[ui.check] ? ui.check : URGENT.find(count) ?? 'error', list = all.filter((x) => x.group === g), rows = grouped(list);
   const tabs = h('div.ftabs', { role: 'group', 'aria-label': '검수 갈래' }, Object.entries(GROUPS).map(([k, name]) => h('button' + (k === g ? '.on' : '') + (count(k) ? '.has.f-' + k : ''), { 'aria-pressed': String(k === g), onclick: () => { ui.check = k; ui.scroll.check = 0; paint(); } }, `${name} ${count(k)}`)));
-  const page = h('div.checks', { onscroll: () => { ui.scroll.check = page.scrollTop; } },
+  const page = h('div.checks.g-' + g, { onscroll: () => { ui.scroll.check = page.scrollTop; } },
     all.length ? [h('p.fsay', {}, SAY[g]), rows.slice(0, 100).map(block), rows.length > 100 && h('p.fnone', {}, `${rows.length - 100}줄 더 있어요. 위의 것부터 고쳐 주세요.`), !list.length && h('p.fnone', {}, '없어요.')] : h('p.fnone.ok', {}, '저장할 수 있어요'));
   box.replaceChildren(h('div.fchk', {}, h('nav.fnav', {}, h('h2', {}, '검수'), tabs), page));
   // 눌러서 갔다 돌아와도 보던 자리

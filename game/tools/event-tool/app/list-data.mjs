@@ -94,7 +94,7 @@ export function active(f = ui.f, l = lf()) {
   if (f.place) add('place', '배치 유형', { free: '독립형', fixed: '고정형', chain: '종속형' }[f.place], (r) => r.e.place.type === f.place, F('place'));
   if (f.how) add('how', '세부', { main: '메인', period: '기간', cond: '조건' }[f.how], (r) => r.e.cat === f.how, F('how'));
   if (l.sub) add('sub', '세부', l.sub, (r) => r.sub === l.sub, L('sub'));
-  if (f.ch) add('ch', '채널', chName(f.ch), (r) => r.e.ch === f.ch, F('ch'));
+  if (f.ch) add('ch', '종류', chName(f.ch), (r) => r.e.ch === f.ch, F('ch'));
   if (f.who) add('who', '멤버', NAME[f.who], (r) => r.who.includes(f.who), F('who'));
   if (f.edit) add('edit', '옮길 수 있는 것', '만', (r) => r.e.t.edit, F('edit'));
   if (f.week) add('week', '주', f.week === 'none' ? '없는 것' : `${f.week}주`, (r) => (f.week === 'none' ? !r.v.old && !r.weeks.length : r.weeks.includes(f.week)), F('week'));
