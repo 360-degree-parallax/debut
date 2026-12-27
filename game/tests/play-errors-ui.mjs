@@ -43,6 +43,8 @@ try {
     const { ensureFeed } = await import('/src/core/feed.ts');
     const { weekReactionReady } = await import('/src/ui/pulse/WeekReaction.tsx');
     const { endDayItems } = await import('/src/core/end-day.ts');
+    const { storyWait } = await import('/src/core/story-wait.ts');
+    const { threadOptions } = await import('/src/core/chat.ts');
     const quiet = (s) => {
       s.incidents = s.incidents.filter((i) => i.status !== 'open');
       for (let i = 0; i < 40; i++) { const t = tutPick(s, R, s.phase === 'night' ? 'night' : 'morning'); if (!t) break; act.tut.done(s, t.id); }
@@ -89,7 +91,9 @@ try {
       act.week.run(f, () => true, { morning: true });
     }
     if (f.day !== 25 || f.phase !== 'night') throw new Error('금요일 밤에 못 감 ' + [f.day, f.phase, needsChoice(f, R)]);
-    quiet(f); ensureFeed(f, R).tasks = []; f.fridayBye = { week: 3, day: 25, at: 0, byes: [], first: 9, used: [], stories: [], done: true };
+    quiet(f); for (let i = 0, t; i < 6 && (t = storyWait(f)); i++) act.chat.reply(f, t.id, threadOptions(f, t)[0].id); // 이야기 LINK는 답해야 하루가 끝남
+    if (storyWait(f)) throw new Error('이야기 LINK가 남음');
+    ensureFeed(f, R).tasks = []; f.fridayBye = { week: 3, day: 25, at: 0, byes: [], first: 9, used: [], stories: [], done: true };
     if (!endDayItems(f, true).length) { chatPulse(f, R); f.chat ??= { threads: [], closed: {} }; const t = f.chat.threads.find((x) => x.kind !== 'group' && x.kind !== 'call'); if (t) { t.status = 'wait'; } }
     out.friday = serialize(f); out.fridayInfo = [weekReactionReady(f), weeklyAudience(f, R).row.readable, weeklyAudience(f, R).count, endDayItems(f, true).map((x) => x.title), (f.chat?.threads ?? []).map((t) => t.kind + t.status)];
     const r = structuredClone(f); r.feed.tasks = [{ uid: 'draft:play:T01', item: 40, member: 'T01', kind: 'draft', status: 'open', chosen: null, day: 25 }]; out.review = serialize(r);

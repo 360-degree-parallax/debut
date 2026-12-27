@@ -1,4 +1,3 @@
-import {queued} from './contact-queue';
 import {offerCards,offerState} from './post';
 import {inPlan} from './urgent-link';
 import type {GameState} from './model';
@@ -46,7 +45,7 @@ export function nightExtra(s:GameState,R:Rules,blocked:boolean,asks=false):Eveni
 // A held offer needs a reminder on its last day only. Never include booked work.
 export function actionableOffers(s: GameState) {
   return offerCards(s).filter(c=>{
-    if(queued(s,'post:'+c.uid)||inPlan(s,c.uid))return false;
+    if(inPlan(s,c.uid))return false;
     const state=offerState(s,{uid:c.uid,expires:c.expires,rec:s.post?.cases[c.uid],card:c});
     return state==='need'||(state==='hold'&&c.expires===s.day);
   }).sort((a,b)=>a.expires-b.expires);

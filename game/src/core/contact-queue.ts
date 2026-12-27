@@ -3,9 +3,7 @@ import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
 import {isDailyPing} from './link-daily';
 import {freeLink} from './link-memory';
-import {rawPostRows} from './post';
 import {dayStop} from './incidents';
-import {RULES} from './config';
 import {ranDay} from './live-clock';
 
 // 한 사건의 여러 답은 한 자리. 읽음과 회신을 구분하고 같은 날 다시 열어도 순서를 유지한다.
@@ -61,23 +59,29 @@ export function syncContacts(s:GameState){
     }
   }
   if(!free)return;
-  for(const row of rawPostRows(s,RULES)){
-    if(row.state!=='need')continue;
-    list.push({id:'post:'+row.id,at:row.kind==='casting'?now:row.at,due:Math.floor((row.deadline??now)/1440),fixed:row.kind!=='offer'});
-  }
-  // 대화방 사건과 POST에 함께 연결된 일은 하나로 센다.
+  // POST는 메일함이라 줄을 서지 않는다. 오는 대로 여럿이 함께 보이고 LINK를 미루지도 않는다
+  // 대화방으로 온 사건만 LINK와 한 줄에 선다
   for(const inc of s.incidents){
     if(inc.status!=='open'||inc.blocking)continue;
     const id='post:inc:'+inc.uid;
-    if(list.some(x=>x.id===id))continue;
     const msg=s.inbox.find(m=>m.incident===inc.uid&&(m.channel==='dm'||m.channel==='group'));
     if(msg)list.push({id,at:msg.day*1440+msg.minute,due:Math.floor(inc.deadline/1440),fixed:true});
   }
   // 새 이벤트의 답을 기다리는 방에서는 차례를 기다리던 대화를 마저 숨긴다. 먼저 쌓인 것이라 나오면 답 자리를 가져간다
   const asked=new Set(ch.threads.filter(t=>t.status==='wait'&&t.tpl.startsWith('ev:')).map(t=>t.room));
   const behind=new Set(ch.threads.filter(t=>t.status==='wait' && (asked.has(t.room) || callbacks.has(t.room) && !isDailyPing(t))).map(key));
-  // 시간표가 진행되는 동안 새 연락 사이 한 시간. 편성 화면과 밤에는 시계가 멎어 답한 뒤 다음 건을 연다.
   if(old&&old.day!==s.day&&list.some(x=>x.id===old.active))q.active=old.active;
+  // 이야기 LINK는 답해야 하루가 끝나므로 다른 방의 답을 기다리느라 숨기지 않는다. 같은 방에 먼저 보인 질문이 있을 때만 그 뒤에 선다
+  const story=(t:ChatThread)=>t.tpl.startsWith('lk:');
+  const held=ch.threads.find(t=>key(t)===q.active&&!story(t)&&list.some(x=>x.id===q.active))?.room;
+  for(const t of ch.threads){
+    const i=story(t)?list.findIndex(x=>x.id===key(t)):-1;
+    if(i<0||behind.has(key(t))||t.room===held||!due(t.at))continue;
+    list.splice(i,1);
+    if(old?.wait.includes(key(t))&&t.at<start&&!t.read)moveLater(t,now); // 지난 날부터 숨어 있던 이야기는 보인 날 온 것으로 센다
+    for(const x of ch.threads)if(x.room===t.room&&list.some(y=>y.id===key(x)))behind.add(key(x));
+  }
+  // 시간표가 진행되는 동안 새 연락 사이 한 시간. 편성 화면과 밤에는 시계가 멎어 답한 뒤 다음 건을 연다.
   const current=list.find(x=>x.id===q.active && !behind.has(x.id));
   if(!current){
     q.active='';
