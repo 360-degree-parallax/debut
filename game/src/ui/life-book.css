@@ -1,5 +1,5 @@
 .life-open,.life-box button{background:#284863;color:#fff;border:0;border-radius:8px;font:inherit;font-size:14px;min-height:36px;padding:6px 10px;cursor:pointer}
-.life-box{margin:auto;text-shadow:none;width:min(94vw,820px);height:min(92dvh,500px);padding:12px;background:#faf7ed;color:#19334a;border:0;border-radius:16px;font:14px/1.55 sans-serif;text-align:left;white-space:normal}
+.life-box{margin:auto;width:min(94vw,820px);height:min(92dvh,500px);padding:12px;background:#faf7ed;color:#19334a;border:0;border-radius:16px;font:14px/1.55 sans-serif;text-align:left;white-space:normal}
 .life-box::backdrop{background:#09172cbc}
 .life-box header{display:flex;align-items:center;justify-content:space-between;padding-bottom:6px}
 .life-grid{display:grid;grid-template-columns:minmax(108px,25%) 1fr;height:calc(100% - 50px);gap:10px}
@@ -12,3 +12,5 @@
 .life-grid p[role=status]{color:#116254}
 
 .wrap.app .df .df-foot .df-side button.life-open{min-width:56px;min-height:44px;font-size:16px;white-space:nowrap}
+/* 어두운 화면용 글자 그림자가 밝은 창 안에서 번져 보이지 않게 */
+.wrap.app .arc .life-box,.wrap.app .arc .life-box :is(b,p,h3,span,button){text-shadow:none!important}

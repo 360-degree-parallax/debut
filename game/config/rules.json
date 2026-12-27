@@ -606,6 +606,18 @@
       "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
     }
   },
+  "worldWork": {
+    "limit": {"value": {"perDay": 2, "perWeek": 7, "bundle": 7}, "status": "가안", "source": "P1-05 인계안. 일반 업무 하루 2 · 주 7, 같은 유형은 7일 안에 묶음"},
+    "general": {"value": ["skip_practice", "guard_check", "settle_q", "late_night", "compare_post", "good_review", "family_call", "parent_call", "alone_practice", "night_practice", "dorm_snack", "name_search", "budget_cut", "skip_meal", "fan_letter"], "status": "가안", "source": "P1-05 되풀이되는 일반 업무. 진행을 멈추는 사건 · 아픈 멤버 · 기사 대응 · 대표 지시 · 섭외 · 생일 · 평가 전날 · 멤버 사이 장면은 넣지 않음"},
+    "follow": {"value": {
+      "budget_cut": {"cut": "settled", "report.good": "settled", "report.bad": "again", "night": "renew", "auto": "again"},
+      "sasaeng": {"guard": "settled", "go.good": "settled", "go.bad": "again", "curtain": "again", "auto": "again"},
+      "skip_meal": {"eat": "renew", "trainer.good": "settled", "trainer.bad": "renew", "rule": "again", "auto": "again"},
+      "ceo_diet_order": {"follow": "settled", "talk": "settled", "adjust": "renew", "refuse": "again", "auto": "again"}
+    }, "status": "가안", "source": "P1-05 연습실 비용 · 숙소 · 식단. 기존 사건에 후속 분기가 없어 지난 답으로 갈림"},
+    "rest": {"value": {"budget_cut": 28, "sasaeng": 14, "skip_meal": 28, "ceo_diet_order": 42}, "status": "가안", "source": "P1-05 해결된 뒤 같은 일이 쉬는 날 수. 숙소 앞 사건은 위기라 짧게"},
+    "memory": {"value": 56, "status": "가안", "source": "P1-05 지난 결정을 이어서 말하는 날 수"}
+  },
   "worldMemo": {
     "when": {"value": {"eve": 2, "keep": 56, "expire": 2, "gap": 3, "mend": 14}, "status": "가안", "source": "P1-04 인계안. 평가 이틀 전부터 · 좋은 기억 56일 · 답 기다림 2일 · 팀 3일 간격(평가 전은 예외) · 사과 뒤 14일 동안 약속을 지키면 신뢰 회복"},
     "gains": {"value": {

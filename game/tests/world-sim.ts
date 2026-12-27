@@ -24,6 +24,8 @@ export type Row=Record<string,string|number|boolean>
 /** 집중 방문하는 요일(월=0). 집중은 주 5회, 주2회는 화·금 */
 const visitDays:Record<Mode,number[]>={운영미사용:[],위임:[],주2회:[1,4],집중:[0,1,3,4,6],'집중+불참면담':[0,1,3,4,6]}
 const TARGET='T01'
+/** P1-05가 양을 줄이는 일반 업무. 이전 버전과 같은 목록으로 세려고 규칙에서 읽지 않는다. */
+const GENERAL=['skip_practice','guard_check','settle_q','late_night','compare_post','good_review','family_call','parent_call','alone_practice','night_practice','dorm_snack','name_search','budget_cut','skip_meal','fan_letter']
 
 /** 개인 목표 칸의 지금 누를 수 있는 장. P1-02 이전에는 hear·path·finish 세 단계뿐이다. */
 const storyActs=(s:GameState,id:string)=>views(s,id,R).filter(v=>v.title==='개인 목표').flatMap(v=>v.actions).map(a=>a.id)
@@ -34,13 +36,15 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
  const stub={money:{loans:0,invest:0,cuts:0,tierUps:[],firstBlackDay:null,atDebut:null}} as unknown as YearRun
  let visits=0,yes=0,no=0,stuck=0,seen=0,talks=0,places=0,kept=0,recalled=0
  const kinds:Record<string,number>={},started=new Set<string>()
- let weekInc=0,weekDup=0,absent=0,drafts=0,letters=0
+ let weekInc=0,weekDup=0,weekGen=0,weekDup7=0,must=0,absent=0,drafts=0,letters=0
  const ids=new Set<string>(),recent:{id:string;day:number}[]=[]
  const story:Record<string,number>={},skip=new Set<string>()
  const track=()=>{
   for(const i of s.incidents)if(!ids.has(i.uid)){
    ids.add(i.uid);weekInc++;kinds[i.id]=(kinds[i.id]??0)+1
    if(recent.some(x=>x.id===i.id&&s.day-x.day<28))weekDup++
+   if(recent.some(x=>x.id===i.id&&s.day-x.day<7))weekDup7++
+   if(GENERAL.includes(i.id))weekGen++;else must++
    recent.push({id:i.id,day:s.day})
    if(/absent/.test(i.id))absent++
    if(i.id==='fan_letter'||/letter/.test(i.id))letters++
@@ -132,10 +136,10 @@ export function simulateWorld(style:Style,mode:Mode,seed:number,days=91,keep?:(s
   rows.push({조건:mode,전략:Object.entries(STYLES).find(([,v])=>v===style)![0],시드:seed,주차:s.day/7,도달일:s.day,팀원수:s.members.length,
    현재본업:points(core,R),본업점수:ev?points(ev.avg,R):'',기준:ev?points(ev.target,R):'',통과:ev?ev.pass:'',
    승재호감:rel?+rel.chemi.toFixed(1):'',승재신뢰:rel?+rel.rapport.toFixed(1):'',승재경계:rel?+rel.guard.toFixed(1):'',관계단계:s.members.some(m=>m.id===TARGET)?stageOfMember(s,TARGET,R):'',
-   잔액:s.company.balance,직접처리사건:weekInc,유형중복_4주내:weekDup,연습불참:absent,팬레터:letters,게시물검수요청:drafts,누적위임편지:n.letters??0,누적승인글:n.drafts??0,
+   잔액:s.company.balance,직접처리사건:weekInc,유형중복_4주내:weekDup,유형중복_7일내:weekDup7,일반업무:weekGen,보존사건:must,묶은업무:n.bundles??0,연습불참:absent,팬레터:letters,게시물검수요청:drafts,누적위임편지:n.letters??0,누적승인글:n.drafts??0,
    누적방문:visits,초대도착:n.inviteSent??0,초대수락:yes,초대미룸거절:no,초대지나감:n.inviteMissed??0,밤에못본초대:seen,
    개인이야기:talks,지킨약속:kept,돌아온기억:recalled,장소장면:places,장소연락:n.placeSent??0,서사도달:Object.entries(story).map(([k,w])=>k+':'+w).join(' '),라이벌순위:rank?rank.rank:'',데뷔:s.company.debutDay??'',진행실패:stuck,답실패:errors.length})
-  weekInc=weekDup=absent=drafts=letters=0
+  weekInc=weekDup=weekGen=weekDup7=must=absent=drafts=letters=0
  }
  return {rows,errors,state:s}
 }

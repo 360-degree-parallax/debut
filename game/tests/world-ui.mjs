@@ -39,6 +39,7 @@ try {
     const { sendStory } = await import('/src/core/life/story-link.ts');
     const t = structuredClone(s);
     if (!sendInvite(s, R)) throw new Error('만남 제안이 안 열림');
+    t.teamOps = { numbers: {}, text: {}, journal: [], work: [{ day: 35, kind: 'bundle', id: 'compare_post', n: 2 }] };
     const plain = serialize(t);
     const { sendMemo } = await import('/src/core/life/memo.ts');
     const m = structuredClone(t);
@@ -155,6 +156,23 @@ try {
     await ctx.close();
     console.log(at, '지난 일 통과');
   };
+  // 업무 위임: 팬레터와 게시물을 따로 맡기고 처리 내역을 본다
+  const entrust = async ([width, height]) => {
+    const at = `${width}x${height}`;
+    const { ctx, p, g, errors } = await open(width, height, spot);
+    const box = g.locator('.life-box');
+    await g.locator('.life-open').click();
+    await box.getByRole('button', { name: '팬레터만 더 맡기기' }).click();
+    await box.getByRole('button', { name: '팬레터 직접 보기' }).waitFor();
+    await box.getByText('실력 비교 글 모니터링 2건').first().waitFor();
+    if (dir) await p.screenshot({ path: join(dir, `${at}-8-위임.png`), animations: 'disabled' });
+    assert.deepEqual(await fits(g, '.life-box'), [], at + ' 위임');
+    await box.getByRole('button', { name: '모두 직접 처리' }).click();
+    await box.getByRole('button', { name: '팬레터만 더 맡기기' }).waitFor();
+    assert.deepEqual(errors, [], at);
+    await ctx.close();
+    console.log(at, '업무 위임 통과');
+  };
   // 답하지 않아도 다음 날로 넘어가고, 제안은 조용히 끝난다
   const skip = async () => {
     const { ctx, g, errors } = await open(844, 390);
@@ -165,7 +183,8 @@ try {
     console.log('답하지 않고 다음 날 통과');
   };
   await skip();
-  for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); await recall(x); }));
+  if (process.env.WORLD_ONLY) await entrust([568, 320]);
+  else for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map(async (x) => { await check(x); await chapter(x); await place(x); await recall(x); await entrust(x); }));
 } finally {
   await browser?.close();
   await server.close();

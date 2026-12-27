@@ -98,7 +98,21 @@ def memo():
     return '\n'.join(out)
 
 
-pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo}
+def work():
+    d = read('world-work')
+    inc = json.loads((data / 'incidents.json').read_text(encoding='utf8'))
+    base = {x['id']: x for x in (inc['incidents'] if isinstance(inc, dict) else inc)}
+    out = ['# P1-05 초안 · 되돌아온 업무의 다음 연락\n', HEAD.format('world-work'),
+           '연습실 비용 · 숙소 · 식단은 지난 답에 따라 첫 글이 달라진다. 선택지는 원래 사건과 같다. 해결된 일은 한동안 오지 않는다.\n']
+    for id, x in d['follow'].items():
+        out.append(f'## {base[id]["title"]}\n\n처음 왔을 때\n\n> {base[id]["text"]}\n')
+        for k, label in (('renew', '다시 정할 때'), ('again', '풀리지 않아 되돌아왔을 때')):
+            if k in x:
+                out.append(f'{label}\n\n> {x[k]}\n')
+    return '\n'.join(out)
+
+
+pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place, '04-memo.md': memo, '05-work.md': work}
 for name, make in pages.items():
     path, text = here / name, make().rstrip() + '\n'
     if '--check' in sys.argv:
