@@ -11,7 +11,7 @@ import {draft} from './studio';
 import {SKILL_NAME} from './manager';
 import {availableSources,recordSource,recorded} from './wordReview';
 import type {Half} from './week-grid';
-import {note} from './story-mark';
+import {note,open} from './story-mark';
 import scenesJson from '../../data/weekend-scenes.json';
 
 export interface WeekendState {
@@ -152,6 +152,7 @@ export function planWeekend(s:GameState,R:Rules,day:number,id:string|null):strin
 export function weekendInvite(s:GameState,R:Rules){
   if(s.day%7!==4||!s.firstWeek08||s.mode!=='active'||s.company.debutDay!=null||
      s.phase!=='morning'||s.running||s.queue.length||s.processed.includes('weekend-invite:'+s.day))return;
+  if(!open(s,'WEEKEND/invite'))return;
   const w=draft(s,R);
   const person=people[(w.week+people.length-1)%people.length]!;
   const sat=w.personal?.[inviteSlot(s)];
@@ -187,7 +188,7 @@ const scripts=STORIES;
 export function weekendStage(s:GameState,id:string){
   if(s.day<7||s.day%7<5||!scripts[id])return;
   const seen=s.weekendStories?.[id];
-  if(seen?.again!==undefined)return;
+  if(seen?.again!==undefined||!seen&&!open(s,'WEEKEND/'+id))return;
   if(!seen&&(id==='out-0'||id==='meet-0')&&s.company.debutDay!=null)return;
   const required:Record<string,string[]>={
     'meet-0':['T03','T20'],'meet-1':['T01','T03'],'meet-2':['T20'],'meet-3':['T01','T20'],

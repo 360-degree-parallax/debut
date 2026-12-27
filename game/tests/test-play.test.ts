@@ -124,3 +124,24 @@ it('「멤버마다 하나씩」 이벤트는 고른 멤버의 것으로 열고,
   expect(t.lines[0]!.text).toBe(got.s!.members.find((m) => m.id === 'T03')!.name + '예요.');
   expect([read(got.s!, 'team', 'v.t'), has(got.s!, { ev: 'e.f@T01', ans: 'a' }), has(got.s!, { ev: 'e.f@T03' })]).toEqual([3, true, false]);
 });
+
+it('발생 테스트(mode: real)는 조건 · 앞의 답을 맞춰 주지 않고, 놓인 날 아침부터 실제 규칙대로 나온다', () => {
+  const real = (id: string, day?: number) => prepare({ id, mode: 'real', answers: [{ ev: 'e.t1', ans: 'a' }, { ev: 'INC/sick', ans: 'rest' }], ...(day === undefined ? {} : { day }) })!;
+  table['e.t1'] = { day: 20, spot: 'morning' };
+  const shut = real('e.t1'); // 조건(e.never)이 안 맞는다
+  expect([shut.s!.day, shut.s!.phase, pick(shut.s!)]).toEqual([20, 'morning', undefined]);
+  expect([has(shut.s!, { ev: 'e.t1' }), has(shut.s!, { ev: 'INC/sick' }), DB.events['e.t1'] !== undefined]).toEqual([false, false, true]);
+  delete DB.events['e.t1']!.cond;
+  expect(pick(real('e.t1').s!)).toBe('e.t1');
+  DB.events['e.t1']!.cond = { ev: 'e.never' };
+  delete DB.events['e.t2']!.cond;
+  table['e.t2'] = { day: 16, spot: 'night', send: true };
+  const early = real('e.t2'); // 아침에는 아직 안 온다
+  expect([early.s!.day, early.room, early.s!.story?.seen['e.t2']]).toEqual([16, undefined, undefined]);
+  table['e.t2'] = { day: 16, spot: 'morning', send: true };
+  const link = real('e.t2');
+  expect([link.room, link.s!.chat!.threads.at(-1)!.tpl]).toEqual(['T01', 'ev:e.t2']);
+  delete table['e.t2'];
+  expect(real('e.t2', 30).s!.day).toBe(30); // 놓인 날이 없으면 넘겨받은 날
+  DB.events['e.t2']!.cond = { ev: 'e.never' };
+});

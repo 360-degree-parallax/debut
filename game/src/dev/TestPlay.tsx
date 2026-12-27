@@ -13,6 +13,7 @@ import { Sheet } from '../ui/Home';
 import { StoryReader } from '../ui/Series';
 import { requestLinkRoom, requestPulsePost } from '../ui/shell-nav';
 import { StudioEvent } from '../ui/WorkSummary';
+import { mountLog } from './EventLog';
 import { fix, type TestPlay } from './mine';
 import { prepare, type Start, type ToolEvent } from './test-start';
 
@@ -54,7 +55,7 @@ export async function play(root: HTMLElement) {
   const open = (ev?: ToolEvent) => { try { return prepare(t, ev); } catch (e) { console.error('테스트 플레이', e); return null; } };
   const start = open() ?? open(await fromTool(t).catch(() => undefined));
   grantTrial();
-  chosen(parent).note = !start ? '이 이벤트를 못 찾아서 처음부터 열었어요' : start.read ? '읽기만 돼요' : '';
+  chosen(parent).note = !start ? '이 이벤트를 못 찾아서 처음부터 열었어요' : start.read ? '읽기만 돼요' : t.mode === 'real' ? '발생 테스트' : '';
   parent.dispatchEvent(new Event(SIGN));
   const game = async () => {
     if (start?.s) localStorage.setItem('debut-save', serialize(start.s));
@@ -63,6 +64,7 @@ export async function play(root: HTMLElement) {
     if (start) goTo(start);
   };
   await game();
+  if (window === window.top) mountLog(t.id, () => localStorage.getItem('debut-save')); // 틀 없이 연 때. 틀이 있으면 badge가 그린다
   if (!start?.over || !start.s) return;
   const top = document.body.appendChild(document.createElement('div'));
   render(<Over s={start.s} over={start.over} close={() => { render(null, top); render(null, root); void game(); }} />, top);
@@ -77,11 +79,22 @@ export function badge(root: HTMLElement) {
   bar.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;white-space:nowrap;color:#e9e2ff;font:600 14px/1 "Pretendard Variable",sans-serif';
   again.style.cssText = 'height:32px;padding:0 14px;border:1px solid #8a78c8;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer';
   bar.append(text, again); root.append(bar);
+  // 안쪽 창이 저장소를 메모리로 바꾸기 전(__debutTest 없음)에는 읽지 않는다. 플레이어의 저장이 읽힌다
+  const log = mountLog(chosen().id, () => {
+    const inner = root.querySelector('iframe')?.contentWindow as (Window & { __debutTest?: unknown }) | null | undefined;
+    return inner?.__debutTest ? inner.localStorage.getItem('debut-save') : null;
+  });
+  if (log) {
+    const open = again.cloneNode() as HTMLButtonElement;
+    open.textContent = '발생 기록'; open.onclick = log.toggle;
+    bar.append(open);
+  }
   const stage = root.querySelector('.game-stage')!;
   const fit = () => {
     const gap = stage.getBoundingClientRect().top - root.getBoundingClientRect().top;
     bar.style.top = gap - 44 + 'px';
     bar.style.display = gap < 44 ? 'none' : 'flex';
+    log?.place(gap < 44, root.hasAttribute('data-turn'));
   };
   new ResizeObserver(fit).observe(root);
   fit();

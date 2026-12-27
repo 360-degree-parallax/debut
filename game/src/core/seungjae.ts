@@ -10,6 +10,7 @@ import type { Tpl } from './chat';
 import { hasBlocking } from './incidents';
 import type { GameState } from './model';
 import { isFixed4 } from './opening';
+import { open, when } from './story-mark';
 
 export interface SjOption { id: string; label: string; immediate: string; followup: string }
 export interface SjEventDef { id: string; title: string; lines: { who: string; text: string }[]; options: SjOption[] }
@@ -103,7 +104,7 @@ export function sjOnShootPlaced(st: GameState, R: Rules): boolean {
   const C = R.seungjae.shoot;
   const def = sjDef(SHOOT_EVENT);
   let opened = false;
-  if (def && !S.events[def.id] && isFixed4(st) && st.day >= C.minDay && hasAll(st, C.members) && !busy(st)) opened = !!openEvent(st, R, def, []);
+  if (def && !S.events[def.id] && isFixed4(st) && when(st, 'SJ/' + SHOOT_EVENT, st.day >= C.minDay) && open(st, 'SJ/' + SHOOT_EVENT) && hasAll(st, C.members) && !busy(st)) opened = !!openEvent(st, R, def, []);
   sjSync(st, R);
   return opened;
 }
@@ -119,7 +120,7 @@ export function sjOnCenterTake(st: GameState, R: Rules, opts: { canRetake?: bool
   S.centerTests++;
   const def = sjDef(CENTER_EVENT);
   let opened = false;
-  if (def && !S.events[def.id] && has(st, SJ_ID(R)) && !busy(st)) {
+  if (def && !S.events[def.id] && open(st, 'SJ/' + CENTER_EVENT) && has(st, SJ_ID(R)) && !busy(st)) {
     const hide = opts.canRetake && has(st, 'T03') ? [] : ['one_more'];
     opened = !!openEvent(st, R, def, hide);
   }

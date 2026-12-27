@@ -55,8 +55,15 @@ export function check(s: GameState, c: Cond | undefined): boolean {
   const n = Math.round(v);
   return (n >= (c.min ?? -Infinity) && n <= (c.max ?? Infinity)) !== !!c.not;
 }
-/** 있던 이벤트에 툴에서 더한 조건. 없으면 참 */
-export const open = (s: GameState, ev: string, beat = 'main'): boolean => check(s, markOf(ev, beat)?.if);
+/** 툴에서 옮긴 때. 옮기지 않았으면 undefined */
+export const movedAt = (ev: string, beat = 'main') => markOf(ev, beat)?.at;
+/** 툴에서 옮긴 때(at.day부터, until이 있으면 그날까지). 옮기지 않았으면 orig(게임이 원래 보던 것) 그대로 */
+export function when(s: GameState, ev: string, orig = true, beat = 'main'): boolean {
+  const at = movedAt(ev, beat);
+  return at ? s.day >= at.day && (at.until === undefined || s.day <= at.until) : orig;
+}
+/** 있던 이벤트에 툴에서 더한 조건과 옮긴 때. 없으면 참 */
+export const open = (s: GameState, ev: string, beat = 'main'): boolean => when(s, ev, true, beat) && check(s, markOf(ev, beat)?.if);
 
 // ── 게임 id → 툴 id ──
 /** 단톡 뒤에 개인 톡이 둘 온다. 툴의 aside0에 있는 멤버(link-scenes.ts secondWeek의 차례) */

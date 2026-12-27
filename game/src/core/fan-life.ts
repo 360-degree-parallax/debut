@@ -4,6 +4,8 @@ import {publicName} from './pulseStories';
 import publicFans from '../../data/pulse-stories.json';
 import {watchActivity} from './fan-watch';
 import {RULES,type Rules} from './config';
+import {open} from './story-mark';
+import {rush} from './rush';
 
 const rows:readonly {fan:number;source:string;text:string;later:string;replyFan?:number;replyText?:string}[]=data;
 const DAY=1440;
@@ -38,6 +40,7 @@ export function pickFanLife(s:GameState,at:number,R:Rules=RULES){
     if(!fan||account&&(account.stage==='away'||account.stage==='quiet')||
       fs.posts.some(p=>p.author===id&&Math.floor(p.at/DAY)===Math.floor(at/DAY)))return [];
     const prev=log[prefix+row.fan+':1'];
+    if(!prev&&!open(s,'FANLIFE/'+row.fan))return []; // 둘째 대목은 첫 글을 따라간다
     const when=row.fan===20&&!prev?s.afterBroadcast?.greetingAt:
       row.fan===17?latest(photoPosts.filter(p=>p.author==='T02'||p.rx?.subjects.photo.includes('T02')).map(p=>p.at)):
       row.fan===13?latest(photoPosts.filter(p=>p.rx?.subjects.scope==='group'||p.photo?.includes('단체')).map(p=>p.at)):
@@ -54,7 +57,10 @@ export function pickFanLife(s:GameState,at:number,R:Rules=RULES){
     return [{lines,replyAt:lines.length?[at+6]:undefined,quote:undefined as string|undefined,key:row.fan+(prev?':2':':1'),text:prev?row.later:row.text,author:id,
       byline:{name:fan.nick,handle:fan.handle},priority:['radio','prerec'].includes(row.source)?0:row.source==='live'?1:row.source==='stage'?2:3}];
   });
-  options.sort((a,b)=>a.priority-b.priority);
+  // 기간을 정해 옮긴 첫 대목이 있으면 그것부터(주 1회 자리를 놓치면 안 나온다)
+  const wait=(key:string)=>key.endsWith(':1')?rush('FANLIFE/'+key.split(':')[0]):1e9;
+  options.sort((a,b)=>wait(a.key)-wait(b.key)||a.priority-b.priority);
+  if(options[0]&&wait(options[0].key)<1e9)return options[0];
   // F4: 예약된 후속 · 시간이 지나면 놓치는 방송 후기가 먼저, 그다음이 공개 영상으로 하는 팬 활동. 자리는 그대로 주 1회
   return options.find(o=>o.key.endsWith(':2')||o.priority<=1)??watchActivity(s,R,at,key=>!!log[prefix+key])??options[0];
 }

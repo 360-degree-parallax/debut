@@ -4,7 +4,7 @@ import { dailyPing } from './link-daily';
 import {syncDebut,debutRooms} from './contact-debut';
 import {monthRooms,publicFollow} from './contact-month';
 import {contacts as contactBook} from './contact-book';
-import {secondMonth,startContact,answerContact,isContact,contactOptions,dueContact,receiptDue} from './contact-flow';
+import {secondMonth,startContact,answerContact,isContact,contactOptions,dueContact,receiptDue,contactRoom} from './contact-flow';
 import {firstMonth,freeScenes,logKey} from './free-contacts';
 import {busyForExtras,hasDailyContact} from './daily-rhythm';
 import raw from '../../data/link-life.json';
@@ -16,7 +16,10 @@ import { hasBlocking } from './incidents';
 import type { GameState } from './model';
 import { isSeenThread, replySeen, seenOptions } from './seen';
 import { isPosterThread, posterOptions, replyPoster } from './poster-photo';
-import { open } from './story-mark';
+import { movedAt, open, when } from './story-mark';
+import { condOk, mustSend, settle, type Sent } from './moved-due';
+import { careForce } from './link-care';
+import { partOf, workToday } from './link-scenes';
 import { render } from '../text/josa';
 
 export type LinkLifeReaction = 'heart' | 'laugh' | 'surprise';
@@ -82,10 +85,15 @@ function add(s: GameState, room: string, scene?: Scene, share?: LinkLifeShare): 
   return t;
 }
 
+const evOf = (scene: { id: string }) => (scene.id.startsWith('free-') ? 'FREETALK/' : 'LINKLIFE/') + scene.id;
 function eligible(s: GameState, scene: Scene) {
-  return s.day >= (scene.afterDay ?? 0) && !s.chat?.life?.used.includes(scene.id) &&
-    open(s, (scene.id.startsWith('free-') ? 'FREETALK/' : 'LINKLIFE/') + scene.id);
+  // 정한 날에 답 대기로 못 보낸 것은 기간이 지나도 된다
+  return (when(s, evOf(scene), s.day >= (scene.afterDay ?? 0)) || mustSend(s, evOf(scene))) && !s.chat?.life?.used.includes(scene.id) &&
+    condOk(s, evOf(scene));
 }
+/** 첫 달 편성(free-)의 팀 조건에서 날을 뺀 것. 툴에서 옮긴 편은 이것만 본다 */
+const freeTeam = (s: GameState) => !!s.firstWeek08?.free && s.company.debutDay == null &&
+  ['T01', 'T02', 'T03', 'T20'].every((id) => s.members.some((m) => m.id === id));
 const waits = (s: GameState, room: string) =>
   s.chat?.threads.some(t=>t.room===room && t.status==='wait' && arrived(s,t)) ?? false;
 const starter = (s: GameState, room: string) =>
@@ -152,13 +160,13 @@ export function shareLink(s: GameState, R: Rules, room: string, share: LinkLifeS
     door.shared=true;
     return true;
   }
-  if(secondMonth(s)&&share.kind==='post'&&room==='T03'&&s.feed?.storyLog?.[logKey('actor')]===share.id&&open(s,'CONTACT/actor')){
+  if((movedAt('CONTACT/actor')?freeTeam(s):secondMonth(s))&&when(s,'CONTACT/actor',secondMonth(s))&&share.kind==='post'&&room==='T03'&&s.feed?.storyLog?.[logKey('actor')]===share.id&&open(s,'CONTACT/actor')){
     progress(s);
     return !!startContact(s,'actor',Math.max(absNow(s),roomTail(s,room)),share.id);
   }
-  const match = share.kind==='post' && firstMonth(s) ? freeScenes.find(d=>d.post && d.room===room &&
-    s.day>=d.day && s.day<=d.end && s.feed?.storyLog?.[logKey(d.post)]===share.id && eligible(s,d)) : undefined;
-  if (match && waits(s,room)) return false;
+  const match = share.kind==='post' ? freeScenes.find(d=>d.post && d.room===room &&
+    (movedAt(evOf(d))?freeTeam(s):firstMonth(s)) && (when(s,evOf(d),s.day>=d.day && s.day<=d.end) || mustSend(s,evOf(d))) && s.feed?.storyLog?.[logKey(d.post)]===share.id && eligible(s,d)) : undefined;
+  if (match && waits(s,room)) { if (mustSend(s,evOf(match))) settle(s,evOf(match),'wait'); return false; }
   const scene = !waits(s,room) ? match ?? stories.find(d=>d.room===room && d.source===share.kind && eligible(s,d)) : undefined;
   add(s,room,scene,share);
   return true;
@@ -270,6 +278,56 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if (!busyForExtras(s,'callback') && arrived(s,{at:absNow(s)})) dailyPing(s,absNow(s),room=>roomTail(s,room));
 }
 
+/** 먼저 오는 일상 대화가 지금 올 수 있나 */
+function daily(s: GameState, R: Rules, d: Scene, trigger: string, members: readonly string[]) {
+  return d.source==='daily' && !!d.lines.length && eligible(s,d) && !waits(s,d.room) &&
+    (d.trigger ?? (s.members.some(m=>m.id===d.room) ? 'slot' : 'morning'))===trigger &&
+    (linkLifeRooms(s,R).includes(d.room) || (members.includes(d.room) && !isClosed(s,d.room)));
+}
+// 툴에서 옮긴 대화는 첫 두 달 · 석 달째를 거르는 문보다 먼저 본다(초대를 지난 저장만).
+function movedLife(s: GameState, R: Rules, trigger: string, members: readonly string[], p: Progress) {
+  if (!p.invitation || p.invitation==='pending' && !s.chat!.threads.some(t=>isInvite(t) && arrived(s,t))) return false;
+  const scene = stories.find(d=>movedAt(evOf(d)) && (d.id.startsWith('free-')
+    ? freeTeam(s) && freeScenes.some(f=>f.id===d.id && !f.post) && eligible(s,d) && !busyForExtras(s) && !hasDailyContact(s) && !waits(s,d.room) && !isClosed(s,d.room)
+    : daily(s,R,d,trigger,members)));
+  if (!scene) return false;
+  add(s,scene.room,scene);
+  recordPush(p,s.day);
+  return true;
+}
+
+/** 옮긴 연락 · 첫 달 편 · 일상 · 고민을 오늘 꼭 보낸다(주 두 번 · 하루 하나 · 바쁜 날은 건너뜀) */
+export function lifeForce(s: GameState, R: Rules, ev: string): Sent {
+  if (!s.chat || !enabled(s,R)) return false;
+  const p = progress(s), [kind, id] = ev.split('/') as [string, string];
+  const held = () => !!s.pendingScene || hasBlocking(s) || s.chat!.call?.status==='ring' || s.chat!.call?.status==='live';
+  if (kind === 'CARE') {
+    const r = careForce(s,R,ev,held());
+    if (r === 'sent' && s.chat!.life!.care?.story?.[id as 'sj']?.day === s.day) recordPush(p,s.day);
+    return r;
+  }
+  if (kind === 'CONTACT') {
+    const room = condOk(s,ev) ? contactRoom(s,id) : undefined;
+    if (room === 'sent') return 'sent';
+    if (!room || isClosed(s,room)) return false;
+    if (held() || s.chat.call?.status==='later' || waits(s,room)) return 'wait';
+    startContact(s,id,Math.max(absNow(s),roomTail(s,room)));
+    if (id !== 'receipt') recordPush(p,s.day);
+    return 'sent';
+  }
+  if (p.used.includes(id)) return 'sent';
+  const d = stories.find(x=>x.id===id);
+  if (!d || !d.lines.length || !condOk(s,ev) || isClosed(s,d.room)) return false;
+  if (!p.invitation || p.invitation==='pending' && !s.chat.threads.some(t=>isInvite(t) && arrived(s,t))) return false;
+  if (kind === 'FREETALK'
+    ? !freeTeam(s) || !freeScenes.some(f=>f.id===id && !f.post)
+    : d.source !== 'daily' || !(linkLifeRooms(s,R).includes(d.room) || workToday(s).some(j=>partOf(j,d.room)))) return false;
+  if (held() || waits(s,d.room)) return 'wait';
+  add(s,d.room,d);
+  recordPush(p,s.day);
+  return 'sent';
+}
+
 function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'night', members: readonly string[], p: Progress) {
   const ch = ensureChat(s);
   const week = Math.floor(s.day / 7);
@@ -291,6 +349,7 @@ function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'nigh
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-416: 이어지는 고민 · 불참 연락
   if (limit) return;
+  if (movedLife(s, R, trigger, members, p)) return;
   if (second||(s.firstWeek08?.free&&s.day>=56&&s.day<84)) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);
@@ -302,7 +361,7 @@ function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'nigh
   if (!p.invitation) return;
   if (p.invitation==='pending' && !ch.threads.some(t=>isInvite(t) && arrived(s,t))) return;
   if (firstMonth(s)) {
-    const featured=freeScenes.find(d=>!d.post && s.day>=d.day && s.day<=d.end && eligible(s,d));
+    const featured=freeScenes.find(d=>!d.post && when(s,evOf(d),s.day>=d.day && s.day<=d.end) && eligible(s,d));
     if (featured && !busyForExtras(s) && !hasDailyContact(s) && !waits(s,featured.room) && !isClosed(s,featured.room)) {
       add(s,featured.room,featured);
       recordPush(p,s.day);
@@ -310,10 +369,7 @@ function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'nigh
     // 첫 달은 초대와 편성된 개인 연락만 먼저 보낸다. 직접 시작하는 대화는 유지한다.
     return;
   }
-  const contacts = linkLifeRooms(s,R);
-  const scene = stories.find(d=>d.source==='daily' && d.lines.length && eligible(s,d) && !waits(s,d.room) &&
-    (d.trigger ?? (s.members.some(m=>m.id===d.room) ? 'slot' : 'morning'))===trigger &&
-    (contacts.includes(d.room) || (members.includes(d.room) && !isClosed(s,d.room))));
+  const scene = stories.find(d=>daily(s,R,d,trigger,members));
   if (!scene) return;
   add(s,scene.room,scene);
   recordPush(p,s.day);

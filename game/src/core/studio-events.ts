@@ -5,7 +5,7 @@ import {drillOn} from './opening';
 import {dueReviews} from './wordReview';
 import type { GameState } from './model';
 import { RULES, type Rules } from './config';
-import { note, open } from './story-mark';
+import { note, open, when } from './story-mark';
 import { currentPromise } from './fandom-promise';
 import { drawStory } from './weekly-missions';
 import { participants, ST, type StudioState } from './studio';
@@ -51,7 +51,7 @@ export function candidates(s:GameState,R:Rules):Entry[]{
   const pool:Entry[]=[];
   for(const def of catalog){
     const parent=log.find(e=>e.id===def.id);
-    if(!parent&&(!unlocked(s,nightDays[def.id])||!open(s,def.id)))continue;
+    if(!parent&&(!when(s,def.id,unlocked(s,nightDays[def.id]))||!open(s,def.id)))continue;
     const id=parent?def.id+'/after':def.id;
     if(seen.has(id)||(!parent&&!allowChoice))continue;
     if(nightDays[def.id]!==undefined&&w.jobs.some(j=>j.task==='care_leave'))continue;
@@ -173,7 +173,7 @@ function visit(s:GameState,R:Rules):Entry|undefined{
     if(def.approach!=='dorm'||!def.tasks.includes('rest_dorm'))continue;
     if(def.cast?.some(id=>!cast.includes(id))||(def.lead&&!cast.includes(def.lead)))continue;
     const parent=log.find(e=>e.id===def.id);
-    if(!parent&&(!unlocked(s,nightDays[def.id])||!open(s,def.id)))continue;
+    if(!parent&&(!when(s,def.id,unlocked(s,nightDays[def.id]))||!open(s,def.id)))continue;
     const id=parent?def.id+'/after':def.id;
     if(log.some(e=>e.id===id)||reserveReunion(s,parent))continue;
     const answer=parent?.answer===undefined?undefined:parent.options?.[parent.answer];

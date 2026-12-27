@@ -16,6 +16,7 @@ import { hashStr } from './rng';
 import type { Job } from './studio';
 import { forcedApproach } from './tasks';
 import { render } from '../text/josa';
+import { when } from './story-mark';
 
 type Say = { ask: string[]; yes: { say: string; reply: string[] }; no: { say: string; reply: string[] } };
 const SCRIPTS = DATA as unknown as Record<string, Record<string, Say>>;
@@ -34,8 +35,9 @@ const scriptOf = (t: ChatThread): Say | undefined => SCRIPTS[needOf(t)]?.[t.room
 /** 이 카드를 먼저 보낼 수 있는 사람들(바깥 반응은 대표). */
 function senders(s: GameState, c: HandCard): string[] {
   const need = c.need ?? '';
-  if (need === 'opinion') return SCRIPTS[need]?.ceo ? ['ceo'] : [];
-  return c.members.filter((id) => !!member(s, id) && !!SCRIPTS[need]?.[id] && s.chat?.closed[id] === undefined);
+  const due = (id: string) => when(s, `URGENT/${need}:${id}`); // 툴에서 날을 옮긴 말은 그때만. 아니면 HOME 카드로
+  if (need === 'opinion') return SCRIPTS[need]?.ceo && due('ceo') ? ['ceo'] : [];
+  return c.members.filter((id) => !!member(s, id) && !!SCRIPTS[need]?.[id] && s.chat?.closed[id] === undefined && due(id));
 }
 /** 이 급한 카드를 LINK에서 묻는가. 아니면(LINK 잠김 · 닫힌 방 · 글 없음) HOME 카드에서 바로 넣는다. */
 export const linkAsks = (s: GameState, R: Rules, c: HandCard | undefined) =>
