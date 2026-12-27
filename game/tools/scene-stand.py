@@ -21,7 +21,10 @@ def cover(im, w, h):
 def build(name):
     who, place, shape = D['stands'][name]
     W, H = (780, 780) if shape == 'square' else (1560, 780)
-    out = ImageEnhance.Brightness(cover(Image.open(P / D['places'][place]).convert('RGB'), W, H)).enhance(.85).convert('RGBA')
+    out = ImageEnhance.Brightness(cover(Image.open(P / D['places'][place]).convert('RGB'), W, H)).enhance(.85)
+    if place == 'dusk':
+        out = ImageEnhance.Color(out).enhance(.5)  # 차분한 톤(DEC-431)
+    out = out.convert('RGBA')
     n = len(who)
     # 멤버마다 (가로 자리, 눈높이, 크기). 넷은 뒤 둘(작게 · 높이) → 앞 둘(크게 · 낮게) 순으로 겹쳐 한 무리로 보이게
     spots = {

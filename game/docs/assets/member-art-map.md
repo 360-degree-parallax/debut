@@ -94,12 +94,12 @@
 
 | 화면 | 코드 | 지금 쓰는 파일 | 자르는 모양 |
 |---|---|---|---|
-| 대화(VN) 상반신 | `src/ui/VnStage.tsx` | member/T0x-base-표정 · vn-wear | 대화 · 가슴까지 |
+| 대화(VN) 상반신 | `src/ui/VnStage.tsx` | member/T0x-base-표정 | 대화 · 가슴까지 |
 | 대화 표정 고르기 | `src/ui/vn-expression.ts` | member/T0x-base-표정 | 대화 · 가슴까지 |
 | 대화 그림 목록 | `data/dialogue-art.json` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 대화 그림 고르기 | `src/ui/vn-art.ts` | vn-1221/T0x.png | 대화 · 가슴까지 |
 | 새 화풍 경로 모음 | `src/ui/new-art.ts` | vn-1221/T0x.png · portrait/T0x.webp | HOME · 가슴 |
-| 입은 옷 고르기 | `src/ui/wear.ts` | vn-wear/T0x-옷-표정 · member/T0x-base | 의상 · 허리 아래 |
+| 입은 옷 고르기 | `src/ui/wear.ts` | member/T0x-base | 의상 · 허리 아래 |
 | 얼굴(작은 칸) 공통 | `src/ui/Face.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 첫 후보 · 수첩 초상 | `src/ui/RosterPixel.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 이름 짓기 | `src/ui/NamePhone.tsx` | vn-1221/T0x.png · portrait/T0x.webp | 대화 · 가슴까지 |
@@ -125,7 +125,7 @@
 | 금요일 퇴근길 | `src/ui/FridayBye.tsx` | member/T0x-base-표정 | HOME · 가슴 |
 | 곡 티켓 | `src/ui/SongTicket.tsx` | member/T0x-base | 동그라미 · 작은 칸 |
 | 데뷔 결산 · 1년 | `src/ui/Finale.tsx` | member/T0x-base | HOME · 가슴 |
-| 의상 | `src/ui/Wardrobe.tsx` | vn-wear · member/T0x-base | 의상 · 허리 아래 |
+| 의상 | `src/ui/Wardrobe.tsx` | member/T0x-base | 의상 · 허리 아래 |
 | 무대 날 | `src/ui/StageDay.tsx` | vn-1221/T0x.png | HOME · 가슴 |
 | 월말 평가 | `src/ui/MonthEval.tsx` | vn-1221/T0x.png · art/link-live/T0x.webp | TEAM · 팔짱까지 |
 | 생일 | `src/ui/Birthday.tsx` | vn-1221 (대화 상반신) | HOME · 가슴 |
@@ -161,10 +161,10 @@
 | 첫 후보 얼굴 값 | `data/roster-profile.json` | portrait/T01~T24.webp (첫 팀 4명만 바뀜) | 동그라미 · 작은 칸 |
 | 주간 블록 얼굴 | `src/ui/WeekBlocks.tsx` | portrait/T0x.webp | 동그라미 · 작은 칸 |
 | 데뷔 평가 | `src/ui/road/DebutEval.tsx` | art/link-live/T0x.webp(road.art.big에 없는 멤버) | HOME · 가슴 |
-| HOME 앞에 선 사람(데뷔 전) | `src/ui/SunHome.tsx` | member/T0x-base · vn-wear A0(입은 옷) | HOME · 가슴 |
+| HOME 앞에 선 사람(데뷔 전) | `src/ui/SunHome.tsx` | member/T0x-base | HOME · 가슴 |
 | HOME 동그라미 얼굴 · 앞에 설 멤버 고르기 | `src/ui/SunHome.tsx` | portrait/T0x.webp(FaceCrop) | 동그라미 · 작은 칸 |
-| TEAM 첫 화면 · 크게 보기 | `src/ui/TeamMembers.tsx` | member/T0x-base · vn-wear(입은 옷) | TEAM · 팔짱까지 |
-| TEAM 줄 얼굴 · 크게 보기 작은 얼굴 | `src/ui/TeamMembers.tsx` | member/T0x-base · vn-wear A0 | 동그라미 · 작은 칸 |
+| TEAM 첫 화면 · 크게 보기 | `src/ui/TeamMembers.tsx` | member/T0x-base | TEAM · 팔짱까지 |
+| TEAM 줄 얼굴 · 크게 보기 작은 얼굴 | `src/ui/TeamMembers.tsx` | member/T0x-base | 동그라미 · 작은 칸 |
 | TEAM 나란히 비교 | `src/ui/TeamStar.tsx` | vn-1221 · member/T0x-base-웃음 | HOME · 가슴 |
 | 결재 화면 값(대표) | `data/report-ui.json` | 없음(대표는 ceo-art.ts) | 대화 · 가슴까지 |
 | 회의실 값(대표) | `data/meeting-room.json` | vn-1221/ceo.png — 대표는 안 바꿈 | 대화 · 가슴까지 |

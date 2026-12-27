@@ -49,8 +49,7 @@ describe('꺼짐: 지금 그대로', () => {
     for (const id of IDS) {
       expect(asMember(bigArt(id))).toBe(`art/link-live/${id}.webp`);
       expect(bigLook(id)).toEqual({});
-      expect(outfitArt(id, 'home', 'A1')).toBe(`roster/pixel/vn-wear/${id}-home-A1.webp`);
-      for (const o of ['practice', 'base'] as const) expect(outfitArt(id, o, 'A1')).toBe(halfFile(id, 'base', 'A0')); // 옛 연습복 그림은 지움
+      for (const o of ['home', 'practice', 'base'] as const) expect(outfitArt(id, o, 'A1')).toBe(halfFile(id, 'base', 'A0')); // 옛 집 옷 · 연습복 그림은 지움
     }
   });
 });

@@ -40,8 +40,9 @@ try {
     assert.equal(await p.locator('.mbscroll input').count(), 0, '설정은 보기만');
     // 그림은 고른 것 하나만 부른다
     assert.equal(await p.locator('.mbart img').count(), 1);
-    await p.getByRole('button', { name: /집 옷/ }).click(); await by('웃음').click();
-    assert.match(await p.locator('.mbstand').getAttribute('src'), /vn-wear\/T01-home-A1/);
+    // 옛 집 옷 그림은 지웠다: 단추가 없고 처음 옷이 보인다
+    assert.equal(await p.getByRole('button', { name: /집 옷/ }).count(), 0);
+    assert.match(await p.locator('.mbstand').getAttribute('src'), /member\/T01-base-A0/);
     // 아래 막대의 숫자 → 그 지표가 펼쳐진 보기
     await p.locator('.mbbar[data-stat="rapport"]').click();
     assert.equal(await p.locator('.mbrow.on').getAttribute('data-stat'), 'rapport');
