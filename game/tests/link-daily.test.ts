@@ -126,3 +126,72 @@ it('도하의 4인 연습은 네 명이 함께한 날만 열리고 승재의 첫
  expect(next.lines.slice(-2).map(l=>l.from)).toEqual(['T03','T03']);
  expect(ids()).not.toContain('daily:T03-09');
 });
+
+for(const room of ['T02','T03','T20']) {
+  const key=(n:number)=>'daily:'+room+'-'+n;
+  const routes=[
+    [21,0,2,46],[22,1,2,47],[23,0,2,48],[24,1,2,49],[25,0,2,50],[46,1,2,51],[41,0,2,52],
+    [21,1,1,53],[22,0,2,54],[26,1,1,55],[27,0,1,56],[42,1,2,57]
+  ] as const;
+  it(room+' 선택한 답장에만 후속과 선연락이 이어진다',()=>{
+    const base=story();
+    base.rel.mgr[room]!.rapport=55;
+    const before=serialize(base);
+    for(const [n,index,delay,target] of routes) {
+      const s=deserialize(before);
+      const ids=()=>dailyChoices(s,room).map(c=>c.id);
+      const start=n===46?21:n;
+      for(let i=0;i<25 && !ids().includes(key(start));i++) s.day++;
+      const first=sendFirst(s,room,key(start),R)!;
+      expect(first,key(start)).toBeTruthy();
+      if(n===46) {
+        expect(replyChat(s,first.id,'daily-0',R)).toBe(true);
+        s.day+=2;
+      }
+      const t=n===46?sendFirst(s,room,key(n),R)!:first;
+      for(const branch of [0,1]) {
+        const x=deserialize(serialize(s));
+        expect(replyChat(x,t.id,'daily-'+branch,R)).toBe(true);
+        const y=deserialize(serialize(x));
+        const available=()=>dailyChoices(y,room).some(c=>c.id===key(target));
+        const ping=()=>dailyPing(y,y.day*1440+y.minute);
+        y.day+=delay-1;
+        if(target<53) expect(available()).toBe(false);
+        else if(branch===index) expect(ping()).toBe(false);
+        y.day++;
+        if(target<53) expect(available(),key(target)).toBe(branch===index);
+        else {
+          const left=y.chat!.firstLeft;
+          expect(ping(),key(target)).toBe(branch===index);
+          if(branch!==index) continue;
+          const msg=y.chat!.threads.at(-1)!;
+          expect(msg.tpl).toBe(key(target));
+          expect(msg.lines.every(l=>l.from===room)).toBe(true);
+          expect(replyChat(y,msg.id,'daily-1',R)).toBe(true);
+          expect(y.chat!.firstLeft).toBe(left);
+          expect(ping()).toBe(false);
+        }
+      }
+    }
+  });
+}
+
+it('세 방의 신규 일반 원고 105편이 전부 열리고 선연락은 발신 목록에 섞이지 않는다',()=>{
+  for(const room of ['T02','T03','T20']) {
+    const s=story();
+    s.rel.mgr[room]!.rapport=55;
+    const seen=new Set<string>();
+    const collect=()=>dailyChoices(s,room).forEach(c=>seen.add(c.id));
+    for(let i=0;i<25;i++) { collect(); s.day++; }
+    s.chat!.life??={used:[]};
+    for(const n of ['01','02','03','10']) s.chat!.life.used.push('daily:'+room+'-'+n);
+    for(const task of ['train_solo','practice_group','train_joint','field_shoot','train_variety','rest_out','care_dinner','song_rehearsal']) {
+      s.processed.push('d'+s.day+':'+task+'.small:'+room+':audit');
+      collect(); s.day++;
+    }
+    const m=s.members.find(m=>m.id===room)!;
+    m.state.stamina=m.state.mental=25;
+    collect();
+    for(let i=11;i<=57;i++) expect(seen.has('daily:'+room+'-'+i),room+'-'+i).toBe(i<=45);
+  }
+});
