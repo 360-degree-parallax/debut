@@ -4,7 +4,7 @@
 
 아래 16개 경로는 원문 보관과 사례 조회에 쓴다. 번호는 각 자료 안의 절을 가리킨다. 승인된 문장과 그림을 보존하되 비교 예문, 과거 구현, 미확정 후보를 플레이어의 이력으로 가져오지 않는다.
 
-[고른 그림 670장 모아 보기](https://360-degree-parallax.github.io/debut/02-reference/picked-art/) · 사람과 종류로 골라 보는 화면. 원본은 `picked-art/`이며 게임에 들어간 그림과 아직 기다리는 그림이 함께 있다.
+[고른 그림 688장 모아 보기](https://360-degree-parallax.github.io/debut/02-reference/picked-art/) · 사람과 종류로 골라 보는 화면. 원본은 `picked-art/`이며 게임에 들어간 그림과 아직 기다리는 그림이 함께 있다.
 
 <a id="01-game"></a>
 
@@ -49,7 +49,7 @@
 
 ## 집필할 때 읽는 순서
 
-1. [SCENARIO](../00-bible/03-scenario.md)의 DAY 4 B안에서 매니저의 업무와 사심을 구분한다.
+1. [SCENARIO](../00-bible/03-scenario.md)의 여섯 질문으로 장면을 검토한다. DAY 4 B안 등 기존 사례는 당시 경로와 말높이를 확인하는 자료로 쓴다.
 2. [첫 출근](../game/data/tutorial-scenes.json)과 [첫 연습](../game/data/day1-practice.json), [두 번째 출근](../04-scenario/day2-approved.md)과 [두 번째 연습](../game/data/day2-practice.json)에서 행동·대사·장면 종료 순서를 확인한다.
 3. 준익 [관계](../research-db/chars/relations-junik.csv)와 [사건](../research-db/chars/events-junik.csv)에서 유사한 사정을 찾는다. 원작 고유 사건과 대사는 옮기지 않는다.
 4. [화법](../00-bible/02-character.md#voice)과 [선톡 40편](../04-scenario/first-team-character-bible.md#voice-06), [호칭](../00-bible/02-character.md#voice-07), [매니저](../00-bible/02-character.md#voice-09)를 대조한다. 공개 글은 [멤버별 원문](../04-scenario/first-team-pulse-bible.md)에서 확인한다.
