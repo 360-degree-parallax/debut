@@ -16,8 +16,8 @@ images = [
     'scene/portrait/ilshin-stairs.sm.webp',
     'scene/portrait/ceo-office.webp',
     'roster/pixel/npc/ceo.webp',
-    *[f'roster/pixel/member-bust/{member}/neutral.webp'
-      for member in ('T01', 'T02', 'T03', 'T20')],
+    *[f'roster/pixel/member/{member}-base-A0{kind}.webp'
+      for member in ('T01', 'T02', 'T03', 'T20') for kind in ('', '.face')],
 ]
 
 
