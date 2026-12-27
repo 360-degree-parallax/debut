@@ -86,7 +86,7 @@ const openForm = (slot, form) => { slot.replaceChildren(form); $('select,input',
 function fxChips(fixed, list, change, who, rest = []) {
   who = inFor() ? 'me' : (who ?? []).find((x) => NAME[x]) ?? MEMBERS[0].id;
   const slot = h('div.slot');
-  return [h('div.fxs', {}, (fixed ?? []).map((f) => h('span.tag.k-지표.set', {}, f)),
+  return [h('div.fxs', {}, (fixed ?? []).map((f) => (typeof f === 'string' ? h('span.tag.k-지표.set', {}, f) : f)),
     (list ?? []).map((f, i) => h('span.tag.k-지표', {}, setText(f), h('button', { title: '빼기', 'aria-label': `${setText(f)} 빼기`, onclick: () => change((l) => l.splice(i, 1)) }, '×'))),
     plus('지표', () => openForm(slot, miniForm({ stat: 'rapport', who, op: '+', a: 1 }, setRow, (f) => change((l) => l.push(f))))), rest), slot];
 }

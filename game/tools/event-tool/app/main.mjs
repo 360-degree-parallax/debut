@@ -1,9 +1,11 @@
 // DEBUT 이벤트 툴의 시작. build.mjs가 여기서부터 묶어 game 자료와 함께 play/events.html 한 파일로 만든다.
 // 내가 바꾼 것은 mine 하나에만 담기고, 그 꼴이 그대로 브라우저 저장 · 테스트 플레이 · GitHub 저장에 쓰인다(칸마다 { id: 값 }, null = 지움).
 import { $ } from './dom.mjs';
+import { DATA } from './data.mjs';
 import { DB, loadUi, mine, redo, saveUi, tidy, ui, undo } from './state.mjs';
 import { EV, index, scanOld } from './model.mjs';
 import { lockText, moveEvents } from './seat.mjs';
+import { outlook } from './outlook.mjs';
 import { entries } from './entries.mjs';
 import { fit, go, home, nodes, render, toMap } from './map.mjs';
 import { openItem } from './database.mjs';
@@ -40,5 +42,5 @@ apply(fromHash()); // 주소에 적힌 화면과 이벤트
 addEventListener('pagehide', saveUi);
 addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveUi());
 document.fonts?.ready.then(() => { if (ui.page === '이벤트' && ui.view === 'map' && !ui.sel) { render(); if (ui.map === '전체' && !kept) home(); } });
-window.TOOL = { ui, entries, moveEvents, go, toMap, show, setView, openEvent, openItem, fit, EV, lockText, sendLink, problems, findings, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
+window.TOOL = { ui, DATA, outlook: (id, at) => outlook(EV.get(id), at), entries, moveEvents, go, toMap, show, setView, openEvent, openItem, fit, EV, lockText, sendLink, problems, findings, undo, redo, saveUi, get mine() { return mine; }, get DB() { return DB; }, get nodes() { return nodes; } }; // 화면 시험용
 checkSent(); // 올려 둔 것이 있으면 그 뒤 상태를 다시 본다

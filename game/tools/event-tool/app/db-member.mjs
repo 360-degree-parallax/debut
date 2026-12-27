@@ -100,9 +100,8 @@ function ask(s, r, how) {
   // 툴에서 더한 값은 [...fx, ...more] 차례의 뒤쪽
   if (how === 'up' && !(i >= 0)) { const j = o?.more?.findIndex((f) => f.stat === s.id && typeof f.a === 'number' && (f.op === '-' ? -f.a : f.a) === r.delta) ?? -1; i = j >= 0 ? (o.fx?.length ?? 0) + j : undefined; }
   const e = editable(r.id, o?.beat ?? beat, ans, i);
-  // 게임 자료의 원래 값 칸은 꺼 둠: 지표 화면의 셈이 고친 값을 아직 안 읽고 시험 전. 켜려면 아래 more| 거르기를 지운다
-  const mine = e.mode === 'edit' ? (e.fields ?? []).filter((f) => f.stat === s.id && f.key.startsWith('more|')) : [];
-  const same = mine.filter((f) => how === 'see' ? f.orig === r.need?.n : f.orig === r.delta);
+  const mine = e.mode === 'edit' ? (e.fields ?? []).filter((f) => f.stat === s.id) : [];
+  const same = mine.filter((f) => how === 'see' ? f.value === r.need?.n : f.value === r.delta);
   const who = (f) => (f.who === 'all' ? r.who?.length === MEMBERS.length : /^T\d+$/.test(f.who) ? r.who?.length === 1 && r.who[0] === f.who : true);
   return { why: e.why, field: same.find(who) ?? same[0] ?? (mine.length === 1 ? mine[0] : undefined) };
 }
@@ -131,7 +130,6 @@ function value(m, s, r, how, see) {
   const fx = draft !== null && needEffect(s, see, r, draft, startOf(s.id, m.id));
   return h('div.mbamt' + (how === 'up' ? toneClass(s, f.value) : ''), {},
     h('label', {}, input, how === 'see' && h('span', {}, r.need.op)),
-    f.shared > 1 && h('small', {}, `${comma(f.shared)}개가 함께 씀`),
     f.value !== f.orig && h('div.mborig', {}, h('small', {}, `원래 ${show(f.orig)} → ${show(f.value)}`), h('button', { 'aria-label': `${label} 원래대로`, onclick: () => resetValue(f.key) }, '원래대로')),
     fx && h('div.mborig', { role: 'status' }, h('small', {}, `새로 열리는 ${comma(fx.open)} · 막히는 ${comma(fx.shut)}`),
       h('button', { onclick: () => go({ mbNeed: null }) }, '그만두기'), h('button.go', { onclick: () => { ui.mbNeed = null; if (!save(draft)) paint(); } }, '저장')));

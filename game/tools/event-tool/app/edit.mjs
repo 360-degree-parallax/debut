@@ -3,39 +3,12 @@
 import { BASE, DATA, optsOf } from './data.mjs';
 import { DB, edit, mine, own } from './state.mjs';
 import { EV, deafAns, deafEnd, markKey } from './model.mjs';
+import { ON, fieldsOf, relNow } from './patched.mjs';
 import { BY20, BY5, relWhy } from '../check-db.mjs';
 
 const answer = (evId, beatId, ansId) => (EV.has(evId) ? optsOf(EV.get(evId)).find((o) => o.id === ansId && (!beatId || !o.beat || o.beat === beatId)) : undefined);
 const signed = (x) => (x.op === '-' ? -x.a : x.a);
-const AXIS = { c: 'chemi', r: 'rapport', g: 'guard' };
 const out = (mode, why = '', fields = []) => ({ mode, why, fields, value: fields[0]?.value ?? null, shared: Math.max(1, ...fields.map((f) => f.shared)) });
-/** 자리 하나를 함께 쓰는 이벤트 수 */
-let uses;
-const sharedBy = (id) => {
-  if (!uses) { uses = new Map(); for (const [k, list] of Object.entries(DATA.src ?? {})) for (const s of list) if (s) (uses.get(s.id) ?? uses.set(s.id, new Set()).get(s.id)).add(k.split('|')[0]); }
-  return uses.get(id)?.size ?? 1;
-};
-/** 관계 점수 셋의 지금 값(덮어쓰기 표 · 답 데이터의 rel) */
-function relNow(s) {
-  const at = (id) => DB.patch[id] ?? BASE.patch[id];
-  if (s.id.startsWith('talk-rewards.json#')) return { ...(DB.patch[s.id]?.v ?? at(s.id)?.was ?? s.was) };
-  const base = s.id.slice(0, s.id.lastIndexOf('|'));
-  return Object.fromEntries(Object.entries(s.rel).map(([k, n]) => [k, DB.patch[`${base}|${k}`]?.v ?? at(`${base}|${k}`)?.was ?? n]));
-}
-/** 자료의 값 하나. key를 setValue에 돌려주면 고친다 */
-function field(seat, j, x, s) {
-  // 저장해 둔 것(BASE)을 걷은 것은 다시 만들기 전까지 원래 값으로 보인다
-  const row = DB.patch[s.id], kept = row ?? BASE.patch[s.id], table = s.id.startsWith('talk-rewards.json#');
-  const pick = (v) => (table ? v?.[s.axis] : v);
-  const value = row ? pick(row.v) : kept ? pick(kept.was) : x.n, orig = kept ? pick(kept.was) : x.n;
-  const max = (s.rel !== undefined || s.axis !== undefined) && s.axis !== 'g' ? s.max : 20;
-  return { key: `${seat}|${j}`, who: x.who, stat: x.stat ?? AXIS[s.axis], value, orig, min: -20, max, shared: sharedBy(s.id) };
-}
-/** 게임 변화까지 시험한 자리만 켠다. chat.json · activity.json은 시험 전이라 보기만 */
-const ON = /^(incidents|talk-rewards)\.json#/;
-/** DATA.src의 칸과 DATA.vals의 칸은 같은 차례(수치 칸이 아닌 것은 build에서 같이 빠진다) */
-const fieldsOf = (seat, text) => (DATA.src?.[seat] ?? []).flatMap((s, j) => (s && ON.test(s.id) && DATA.vals[text]?.[j] ? [field(seat, j, DATA.vals[text][j], s)] : []));
-
 /**
  * i = 그 답의 [...fx(게임 자료의 글), ...more(툴로 더한 것)] 차례. 없으면 답 전체(덧붙일 수 있는지). 'cond' = 조건의 필요한 값.
  * ansId ''는 「다 보면」. → { mode: 'edit'(고침) | 'add'(덧붙이기만) | 'view'(보기만), why, value, shared, fields }
@@ -54,7 +27,7 @@ export function editable(evId, beatId, ansId, i) {
     const by20 = BY20.includes(x.stat);
     return out('edit', '', [{ key: `more|${evId}|${beat}|${ansId}|${i - n}`, who: x.who ?? '', stat: x.stat, value: signed(x), orig: signed(x), min: by20 ? -20 : 1, max: by20 ? 20 : 5, shared: 1 }]);
   }
-  if (i !== undefined && i < n) { const f = fieldsOf(`${evId}|${beat}|${ansId}|${i}`, o.fx[i]); if (f.length) return out('edit', '', f); }
+  if (i !== undefined && i < n) { const f = fieldsOf(`${evId}|${beat}|${ansId}|${i}`, o.fx[i]); if (f.length) return f[0].shared > 1 ? out('view', `이벤트 ${f[0].shared}개가 함께 쓰는 값이라 보기만 할 수 있어요.`) : out('edit', '', f); }
   const why = v.old ? '옛 저장에서만 나오는 이벤트예요.' : ansId === 'line' || deafAns(evId, beat, ansId) ? '게임이 이 답을 따로 적지 않아요.' : '';
   if (i === undefined) return why ? out('view', why) : out('add');
   return out(why ? 'view' : 'add', why || '이 값은 아직 툴에서 못 고쳐요. 값을 덧붙일 수는 있어요.');

@@ -4,6 +4,7 @@ import { DATA, MEMBERS, SPOTS, VIEWS, WEEK, deep, optsOf, sceneOf, textAt } from
 import { DB, drafts, edit, liveDB, mine, own } from './state.mjs';
 import { STAT, atoms, inFor, kindOf, link, readable, rows, setText, startOf, statIndex, statText, statsIn, textOf, tokenStats } from './text.mjs';
 import { laneNames, seatOf } from './seat.mjs';
+import { fxNow, patchedEvents } from './patched.mjs';
 
 // ── 갈래. 자리 표의 행에서 읽고, 표에 없는 있던 이벤트는 날 범위와 조건으로 가른다
 const BRANCH = { main: '메인', period: '기간', cond: '조건' };
@@ -42,20 +43,20 @@ const deafEnd = (id) => DEAF.some((r) => r.test(id + '#main'));
 const deafAns = (id, beat, ans) => DEAF.some((r) => r.test(`${id}#${beatOf(id, beat)}=${ans}`));
 const answersOf = (v) => optsOf(v).filter((o) => o.id !== 'line' && !deafAns(v.id, o.beat, o.id));
 /** 고친 줄 · 더한 지표 · 옮긴 날을 입힌 이벤트. 바뀐 것이 없으면 바탕 그대로 */
-function dress(v, touched) {
+function dress(v, touched, patched) {
   const sc = sceneOf(v.id), lines = sc && DB.lines[sc], moved = sc && mine.days[sc];
   const marks = v.pages.map((p) => DB.marks[markKey(v.id, p.id)]), gate = DB.marks[markKey(v.id)];
-  if (!lines && !moved && !touched.has(v.id) && !gate && !marks.some(Boolean)) return v;
+  if (!lines && !moved && !touched.has(v.id) && !patched.has(v.id) && !gate && !marks.some(Boolean)) return v;
   const swap = (at, text) => (typeof at === 'number' ? mine.texts[DATA.files[at]]?.find(([a]) => a === text)?.[1] : undefined);
   const say = (c) => {
     if (typeof c.at === 'string') return sceneRows(c, lines);
     const t = swap(c.at, c.text); return [t === undefined ? c : { ...c, text: t, was: c.text }];
   };
-  const opt = (o, m) => {
+  const opt = (o, m, beat) => {
     const st = typeof o.at === 'string' ? lineState(lines, o).first : undefined, label = st ? st.slice(2).replace(/\s*(\{[^{}]*\}\s*)+$/, '') : swap(o.at, o.label);
-    return { ...o, ...(label === undefined ? {} : { label, was: o.label }), more: m?.fx?.[o.id], list: o.list.flatMap(say) };
+    return { ...o, ...(label === undefined ? {} : { label, was: o.label }), ...(patched.has(v.id) && o.fx ? { fx: o.fx.map((f, i) => (typeof f === 'string' ? fxNow(`${v.id}|${beat}|${o.id}|${i}`, f) : f)) } : {}), more: m?.fx?.[o.id], list: o.list.flatMap(say) };
   };
-  const pages = v.pages.map((p, i) => ({ ...p, end: p === gatePage(v) ? gate?.fx?.[''] : undefined, list: p.list.flatMap((c) => (c.c === 'say' ? say(c) : [{ ...c, opts: c.opts.map((o) => opt(o, marks[i])) }])) }));
+  const pages = v.pages.map((p, i) => ({ ...p, end: p === gatePage(v) ? gate?.fx?.[''] : undefined, list: p.list.flatMap((c) => (c.c === 'say' ? say(c) : [{ ...c, opts: c.opts.map((o) => opt(o, marks[i], p.id)) }])) }));
   const at = gate?.at;
   return { ...v, pages, add: gate?.if, ...(at ? { when: `${spanText(at)}${at.until === undefined ? '부터' : ''} 조건이 맞으면` } : {}), ...(moved ? { ...seatOf(moved.day), when: whenText(moved), day: [moved.day, moved.until ?? moved.day], moved: true } : {}) };
 }
@@ -106,8 +107,9 @@ function index() {
   statIndex();
   fed = new Set(Object.values(DB.events).flatMap((e) => deep(e.cmds ?? []).flatMap((c) => [...(c.opts ?? []), ...(c.arms ?? [])].map((o) => o.go))).filter(Boolean));
   const touched = new Set(Object.entries(mine.texts).flatMap(([f, l]) => l.map(([a]) => textAt.get(f + '\n' + a))));
+  const patched = patchedEvents();
   for (const m of [EV, byAns, bySeen, statUse]) m.clear();
-  for (const v of VIEWS) EV.set(v.id, dress(v, touched));
+  for (const v of VIEWS) EV.set(v.id, dress(v, touched, patched));
   for (const id of Object.keys(DB.events)) EV.set(id, ownView(id));
   for (const v of EV.values()) {
     for (const a of [...atoms(v.cond), ...atoms(v.add)]) { const f = link(a); if (f && !a.not) f.ans === undefined ? put(bySeen, f.ev, v.id) : put(byAns, f.ev + '|' + f.ans, v.id); }
@@ -175,5 +177,5 @@ function editText(c, text) {
   edit(() => { mine.texts[f] = [...(mine.texts[f] ?? []).filter(([a]) => a !== from), [from, text]]; }, true);
 }
 
-export { ANYTIME, BRANCH, EV, REV, answersOf, branchOf, branchTag, byAns, bySeen, deafAns, deafEnd, editLine, editText, faintLanes, faints, fed, gatePage,
+export { spanText, dayText, ANYTIME, BRANCH, EV, REV, answersOf, branchOf, branchTag, byAns, bySeen, deafAns, deafEnd, editLine, editText, faintLanes, faints, fed, gatePage,
   index, markKey, oddsOf, pct, picked, put, readRow, rowText, scanOld, statRefs, statUse, timed, weekOf, whenText };

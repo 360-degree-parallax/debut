@@ -3,7 +3,8 @@ import { check as checkDb } from '../check-db.mjs';
 import { h, icon, iconBtn, isObj, toast } from './dom.mjs';
 import { BASE, BOXES, DATA, NAME, VIEWS, lineAt, optsOf, textAt } from './data.mjs';
 import { DB, drafts, edit, markSent, mine, travelTo, ui, undo } from './state.mjs';
-import { STAT, link } from './text.mjs';
+import { STAT, link, readable } from './text.mjs';
+import { usersOf } from './patched.mjs';
 import { EV, whenText } from './model.mjs';
 import { mapName } from './seat.mjs';
 import { render, toMap } from './map.mjs';
@@ -15,12 +16,19 @@ import { blockProblems } from './blocks.mjs';
 import { checkSent, sendLine } from './github.mjs';
 
 // ── 내 변경 · 파일 · GitHub · 테스트 플레이
+/** 고친 원래 수치: 이벤트 이름과 답, 바뀌기 전 → 뒤 */
+function patchRow(seat) {
+  const users = usersOf(seat), { id, beat, ans } = users[0] ?? {}, find = (v) => v && optsOf(v).find((o) => o.id === ans && o.beat === beat);
+  const was = find(VIEWS.find((v) => v.id === id)), now = find(EV.get(id));
+  if (!was || !now) return { name: seat.split('#')[0].replace('.json', ''), note: '고친 값' };
+  return { name: EV.get(id).title, id, note: `“${readable(now.label)}” ${users.filter((u) => u.id === id && u.beat === beat && u.ans === ans).map((u) => `${was.fx[u.i]} → ${now.fx[u.i]}`).join(' · ')}` };
+}
 /** 바뀐 것 하나가 한 줄. back = 되돌리기 */
 function changes() {
   const out = [], word = (box, id) => (mine[box][id] === null ? '지움' : BASE[box][id] === undefined ? '만듦' : '고침'), drop = (box, id) => () => edit(() => { delete mine[box][id]; });
   const title = (id) => EV.get(id)?.title ?? BASE.events[id]?.title ?? id;
   for (const id in mine.stats) out.push({ kind: '지표', name: mine.stats[id]?.name ?? BASE.stats[id]?.name, note: word('stats', id), open: () => openItem('지표', id), back: BASE.stats[id] ? drop('stats', id) : () => dropStat(id) });
-  for (const id in mine.patch) out.push({ kind: '수치', name: id.split('#')[0].replace('.json', ''), note: mine.patch[id] ? `${JSON.stringify(mine.patch[id].was)} → ${JSON.stringify(mine.patch[id].v)}` : '원래 값으로', back: drop('patch', id) });
+  for (const id in mine.patch) out.push({ kind: '수치', ...patchRow(id), back: drop('patch', id) });
   for (const id in mine.maps) out.push({ kind: '맵', name: mine.maps[id]?.name ?? BASE.maps[id]?.name, note: word('maps', id), open: () => DB.maps[id] && toMap(id), back: BASE.maps[id] ? drop('maps', id) : () => dropMap(id) });
   for (const id in mine.events) out.push({ kind: '이벤트', name: title(id), note: word('events', id), id, back: BASE.events[id] ? () => edit(() => { delete mine.events[id]; drafts.delete(id); }) : () => dropEvent(id) });
   for (const id in mine.days) { const r = DB.days[id], ev = isNew(id) ? id : 'TUT/' + id; if (!r && mine.events[id] === null) continue; out.push({ kind: '자리', name: title(ev), note: !r ? '맵에서 뺌' : r.map ? `${mapName(r.map)} ${r.lane} · ${whenText(r)}` : `${BASE.days[id] ? whenText(BASE.days[id]) + ' → ' : ''}${whenText(r)}`, id: ev, back: drop('days', id) }); }

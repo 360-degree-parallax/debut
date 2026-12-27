@@ -53,3 +53,5 @@ body.mv-dragging{user-select:none;cursor:grabbing}
 .mv-menu button small{display:block;font-size:11px;color:var(--mute)}.mv-menu button[disabled]{opacity:.5;cursor:default}
 @media (max-height:340px){.mv-menu>b{display:none}}
 .mv-path{font-size:13px}.mv-ghost .mv-path{color:var(--ink);font-weight:700}
+.outlook{margin:0;display:grid;gap:6px}.outlook div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;font-size:13px;line-height:20px}.outlook dt{color:var(--mute)}.outlook dd{margin:0;overflow-wrap:anywhere}.outlook .ask{color:var(--sub);font-weight:600}
+.at-rules summary{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--sub);cursor:pointer}
