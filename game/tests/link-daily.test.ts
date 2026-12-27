@@ -1,3 +1,4 @@
+import bank from '../data/link-daily.json';
 import {it,expect} from 'vitest';
 import {newStoryGame,act,R} from '../src/game';
 import {arrived,ensureChat,threadOptions,replyChat,sendFirst} from '../src/core/chat';
@@ -192,6 +193,59 @@ it('세 방의 신규 일반 원고 105편이 전부 열리고 선연락은 발�
     const m=s.members.find(m=>m.id===room)!;
     m.state.stamina=m.state.mental=25;
     collect();
-    for(let i=11;i<=57;i++) expect(seen.has('daily:'+room+'-'+i),room+'-'+i).toBe(i<=45);
+    for(let i=11;i<=67;i++) expect(seen.has('daily:'+room+'-'+i),room+'-'+i).toBe(i<=45);
   }
 });
+
+// 각 방 수신 번호순. 원인 대화, 실제 선택(A/B), 최소 경과일을 대조한다.
+const pingCases={
+  T01:'E1A3 E0B2 E2B1 E3A2 E6B2 E7B3 E9B1 E10B1 E12B1 E13A3 E14A2 P0B2 P3A1 P6A2 P9B1',
+  T02:'21B1 22A2 26B1 27A1 42B2 28B2 29A3 30B1 31A3 32A1 33B2 34A1 35B2 36A2 37A1',
+  T03:'21B1 22A2 26B1 27A1 42B2 28A2 29B2 30B1 31B1 32A2 33B3 34B1 35B2 36A3 37B1',
+  T20:'21B1 22A2 26B1 27A1 42B2 28B1 29B2 30A1 31A2 32B1 33A2 34B1 35A1 36A2 37A2'
+};
+for(const [room,cases] of Object.entries(pingCases)){
+  it(room+' 선연락 15편은 각각 해당 답장에서만 한 번 도착하고 두 답장 모두 가능하다',()=>{
+    const base=story();
+    base.rel.mgr[room]!.rapport=room==='T01'?35:55;
+    base.rel.mgr[room]!.chemi=30;
+    const initial=serialize(base);
+    const delivered=new Set<string>();
+    for(const [i,code] of cases.split(' ').entries()){
+      const s=deserialize(initial);
+      const source=(room==='T01'?'':room+'-')+code.slice(0,-2);
+      const answer=code.at(-2)==='A'?0:1;
+      const days=Number(code.at(-1));
+      const target=room==='T01'?(i===0?'joke':'T01-'+(57+i)):room+'-'+(53+i);
+      for(let n=0;n<25&&!dailyChoices(s,room).some(c=>c.id==='daily:'+source);n++) s.day++;
+      const first=sendFirst(s,room,'daily:'+source,R)!;
+      expect(first,source).toBeTruthy();
+      for(const branch of [0,1]){
+        const x=deserialize(serialize(s));
+        expect(replyChat(x,first.id,'daily-'+branch,R)).toBe(true);
+        const y=deserialize(serialize(x));
+        const ping=()=>dailyPing(y,y.day*1440+y.minute);
+        y.day+=days-1;
+        expect(ping(),code).toBe(false);
+        y.day++;
+        expect(ping(),code).toBe(branch===answer);
+        if(branch!==answer)continue;
+        const msg=y.chat!.threads.at(-1)!;
+        expect(msg.room).toBe(room);
+        expect(msg.vars.daily).toBe(target);
+        const row=bank[target as keyof typeof bank];
+        expect(row.tag).toBe('선연락');
+        expect(msg.lines.map(l=>l.text).join('\n')).toBe(row.answer);
+        for(const opt of [0,1]){
+          const z=deserialize(serialize(y));
+          expect(replyChat(z,msg.id,'daily-'+opt,R)).toBe(true);
+          expect(z.chat!.threads.at(-1)!.lines.at(-1)!.text).toBe(row.options[opt]![1]!.split('\n').at(-1));
+          z.day++;
+          expect(dailyPing(z,z.day*1440+z.minute)).toBe(false);
+        }
+        delivered.add(target);
+      }
+    }
+    expect(delivered.size).toBe(15);
+  });
+}

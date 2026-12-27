@@ -602,7 +602,7 @@ export function Room({ s, run, choose, room, back, openCard, goDay, openRoom, fo
       {!seq.more&&(personal||asked||choices.some(c=>c.key.startsWith('w09:')))&&!typing&&!inTicket&&!waiting&&!plan&&!incs.length&&<Answers note={personal?'오늘 안에 답장':asked?undefined:'태건의 질문 · 다음 주 촬영 전까지 답장'}>
         {choices.map(c=><ChipBtn key={c.key} c={c} pick={pick}/>)}
       </Answers>}
-      {!seq.more&&plan&&!typing&&<div class={'chat-opts'+(ticket?' lkx-plan':'')}>
+      {!seq.more&&plan&&!waiting?.vars.daily&&!typing&&<div class={'chat-opts'+(ticket?' lkx-plan':'')}>
         {!ticket?<button class="chat-opt" onClick={()=>{showPlanError('');reviewTicket(plan.token)}}>금요일 오전 일정 확인　›</button>:<>
           <small>DAY {plan.day+1}　{plan.from} → 승재 보컬 연습</small>
           {plan.cost.text&&<small>{plan.cost.text}</small>}
