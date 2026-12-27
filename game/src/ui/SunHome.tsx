@@ -18,7 +18,7 @@ import { STAGE_TEXT, weekBoard } from '../core/stage-day';
 import { cssUrl, portraitUrl } from './Face';
 import { MemberScreen, memberBg, memberImg, standing } from './member-art';
 import { FaceCrop } from './DayParts';
-import { PxCells, PxFace } from './pixel';
+import { StaminaRing } from './stamina-ring';
 import { Back, Men, Panel, bustArt, placeArt, roomArt, type Art } from './DayArc';
 import { stand } from './day-arc-stand';
 import { H, W, ay, px, roadPath, py, skyOf, topLine, tx, dome } from './day-arc-view';
@@ -98,7 +98,7 @@ function Faces({ s, front, onPick }: { s: GameState; front: string; onPick: (id:
     const v = Math.round(m.state.stamina);
     return <li key={m.id}><button type="button" data-face={m.id} class={[m.id === front ? 'on' : '', v < R.studio.lowStamina ? 'low' : ''].join(' ')}
       aria-pressed={m.id === front} aria-label={`${m.name} ${T.stamina} ${v}`} onClick={() => onPick(m.id)}>
-      <PxFace id={m.id} on={m.id === front} /><PxCells v={v / 100} w={4} low={v < R.studio.lowStamina} /></button></li>;
+      <StaminaRing id={m.id} v={v} low={v < R.studio.lowStamina} /></button></li>;
   })}</ul>;
 }
 

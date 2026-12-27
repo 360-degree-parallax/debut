@@ -12,7 +12,7 @@ export const CLICK_RULES: ReadonlyArray<readonly [string, SfxName]> = [
   ['.nb-back, .sh-back, .po-back, .pu-back, .pickback, .we-back, .a2-back, .sel-back, .k-back, button[aria-label="뒤로"]', 'back'],
   // 일정 · 카드
   ['button[aria-label="일정 빼기"]', 'slotRemove'],
-  ['.wcard', 'cardFlip'],
+  ['.dp-card', 'cardFlip'],
   ['.wc-info', 'open'],
   // 큰 장면 넘어가기(하루 시작 · 연습 시작)
   ['.st-go, .start-go, .stw-go', 'whoosh'],

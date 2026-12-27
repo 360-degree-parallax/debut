@@ -27,7 +27,7 @@ import RUN from '../../data/day-running.json';
 import {linkPrompt} from '../core/fixed4';
 import {needsChoice} from '../core/week-auto';
 import {rememberShoot} from '../core/week-choice';
-import {roomName} from '../core/chat';
+import {linkOpen,roomName} from '../core/chat';
 import {Pfp} from './Pfp';
 import {Room} from './Chat';
 import {useHomeChips,urgentLine} from './home-chips';
@@ -72,8 +72,8 @@ export function MondayWeek({s,run}:{s:GameState;run:Run}){
 }
 
 // ── 하루 ────────────────────────────────────────────────
-export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameState;run:Run;onPick:(id:string)=>void;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
-  /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void}){
+export function DayScreen({s,run,todo,mailItem,goRoom,goLink,guide,after:more}:{s:GameState;run:Run;onPick:(id:string)=>void;todo?:{key:string;text:string;on:()=>void}[];mailItem?:(m:Message)=>ComponentChildren;
+  /** 첫 주 LINK 안내 · 그날 덧붙는 카드 */ guide?:ComponentChildren;after?:ComponentChildren;goRoom?:(room:string)=>void;/** 뒤로 가면 HOME으로 오는 LINK 방 */goLink?:(room:string)=>void}){
   const [week,setWeek]=useState(false);
   const [eve,setEve]=useState(false);
   const [talk,setTalk]=useState('');
@@ -85,7 +85,9 @@ export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameS
   const [boardOpen,setBoard]=useState(false);
   const [sceneFor,setScene]=useState<number|null>(null); // #378 영상 티저에 담을 장면
   useShellRequest(['weekly'],()=>setWeek(true));
-  const chips=useHomeChips(s,room=>{setToast(undefined);setTalk(room)},run),half=urgentLine(s);
+  // DEC-425: 밤에는 대화창을 따로 띄우지 않고 LINK 방으로 간다(뒤로 가면 다시 밤). LINK가 아직 잠긴 때만 옆에 연다
+  const openRoom=(room:string)=>{setToast(undefined);if(linkOpen(s,R)&&goLink){setTalk('');goLink(room)}else setTalk(room)};
+  const chips=useHomeChips(s,openRoom,run),half=urgentLine(s);
   const say=urgentSay(s),asking=say?.ask?say:null; // DEC-274: 급한 톡은 말풍선으로
   const w=draft(s,R),day=s.day%7,friday=day===4;
   const flow=s.dayFlow?.day===s.day?s.dayFlow:undefined;
@@ -157,9 +159,9 @@ export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameS
   const showTrace=!!trace&&!trace.plain&&(asks||!story&&!after&&!moment);
   // LINK로 온 말은 LINK 방에서 읽고 답한다. 숙소 · PULSE처럼 방이 없는 반응만 작은 창으로
   const eveAnswered=(room:string)=>trace?.place==='link'&&trace.who===room&&trace.pick!==undefined&&!s.chat?.threads.some(t=>t.room===room&&t.status==='wait');
-  const openTrace=()=>trace?.place==='link'&&trace.who?setTalk(trace.who):setEve(true);
+  const openTrace=()=>trace?.place==='link'&&trace.who?openRoom(trace.who):setEve(true);
   const extraTitle=story?.title??(after?afterTitle(after):moment?.title);
-  const openLink=()=>{let room='';run(x=>{room=(act.t4.openLink(x) as string|null)??''});if(room)setTalk(room)};
+  const openLink=()=>{let room='';run(x=>{room=(act.t4.openLink(x) as string|null)??''});if(room)openRoom(room)};
   const items=nightItems(s,R,{asking:asking?.id,chips,blocked,
     eve:showTrace?{label:eveChip(s,trace!),who:trace!.who,room:trace!.place==='link'?trace!.who:undefined,asks:trace!.pick===undefined&&asks,answered:trace!.pick!==undefined}:undefined,
     extra:extraTitle?{title:extraTitle,resume:!!resume,asks:!!story}:undefined,
@@ -169,7 +171,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameS
   const press=(x:NightItem)=>{
     setToast(undefined);
     const a=x.act;
-    if(a.type==='talk')setTalk(a.room);
+    if(a.type==='talk')openRoom(a.room);
     else if(a.type==='review')setReview(a.uid);
     else if(a.type==='incident')setAnswer(a.uid);
     else if(a.type==='chip')chips.find(c=>c.key===a.key)?.open();
@@ -194,7 +196,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameS
   return <section class={'df df-day arc arc-night sun sun-night night-moon'+(talk?' is-talking':'')} data-day={day} data-arc={arc?'night':undefined} data-sun={arc?undefined:'night'}>
     {reaction&&<WeekReaction s={s} next={()=>next(true)}/>}
     <NightMoon s={s} R={R} studio={w} jobIds={jobIds} run={run} dday={topLine(s,R)} week={sum} items={items} act={press}
-      go={room=>{setToast(undefined);setTalk(room)}} half={half&&<p class="nm-half" data-half-line role="status">{half}</p>}/>
+      go={openRoom} half={half&&<p class="nm-half" data-half-line role="status">{half}</p>}/>
     {sceneFor!==null&&<TeaserSheet s={s} run={run} comeback={sceneFor} close={()=>setScene(null)}/>}
     {board&&<WeekBoard b={board} s={s} close={()=>setBoard(false)}/>}
     {!!w.left?.length&&<p class="df-left" role="status">{w.left.join(' ')}</p>}
@@ -203,7 +205,7 @@ export function DayScreen({s,run,todo,mailItem,goRoom,guide,after:more}:{s:GameS
       <div class="df-side">
         <button class="arc-go df-go" data-next={due?'review':undefined} data-stuck={stuck?.key} onClick={()=>stuck?stuck.go():next()}>{stuck?NIGHT.stop[stuck.key]:due?nightText(NIGHT.reviewGo,{이름:given(s,due.member)||'멤버'}):arc?ARC_TEXT.leave:byeDue(s)?'퇴근':friday?'주말로':KO[(day+1)%7]+'요일로'}</button>
       </div></footer>
-    <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>{setTalk(toast.room);setToast(undefined)}}>
+    <div role="status">{toast&&!talk&&!answer&&<button class="df-toast" data-room={toast.room} style={{'--c':colorOf(toast.room),'--stay':R.weekDaily.toastMs+'ms'}} onClick={()=>openRoom(toast.room)}>
       {s.members.some(m=>m.id===toast.room)?<FaceCrop id={toast.room} size={36} round/>:<Pfp link who={toast.room} size={36}/>}<span><b>{roomName(s,toast.room)}</b>{toast.text}</span><time class="fl-time">{clock(toast.at)}</time></button>}</div>
     {talk&&<aside class="df-talk" aria-label={roomName(s,talk)+' 대화'}>
       <Room key={talk} s={s} run={run} choose={(inc,opt)=>{justAnswered(inc.uid);run(x=>act.choose(x,inc.uid,opt))}} room={talk} back={()=>setTalk('')} openCard={()=>{}} embedded/>

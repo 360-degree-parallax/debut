@@ -1,0 +1,11 @@
+/* 체력 고리: 모양은 여기 한 곳(stamina-ring.tsx) */
+.st-ring{position:relative;display:block}
+.st-ring>i{position:absolute;display:block;overflow:hidden;border-radius:50%}
+.st-ring>i>img{position:absolute;max-width:none;image-rendering:auto}
+.st-ring svg{position:relative;display:block;overflow:visible;fill:none;stroke-linecap:round}
+.st-ring .is-on{filter:drop-shadow(0 0 2.5px #bafffc)}
+.st-ring .is-low{filter:drop-shadow(0 0 2.5px #ffb3b3)}
+.st-ring text{stroke:#120c24;stroke-width:4;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;font-family:var(--px-ui-font);font-weight:600;font-variant-numeric:tabular-nums}
+/* HOME과 하루 진행의 얼굴 줄: 고른 사람은 숫자 아래 얇은 선 */
+.wrap.app .arc .sun-faces button.on{background:var(--px-line) center bottom/26px 2px no-repeat!important}
+@container (min-width:1200px){.sun-faces .st-ring{zoom:1.2}}

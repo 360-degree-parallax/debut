@@ -48,16 +48,10 @@
 .wrap.app .sun .sun-faces{left:50%;bottom:12.55%;gap:max(2px,calc(7 * var(--u)))}
 .wrap.app .sun .sun-faces button,.wrap.app .sun .sun-faces button.low,.wrap.app .sun .sun-faces button.on{display:grid;justify-items:center;align-content:start;gap:0;width:54px;height:70px;min-width:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:none}
 .wrap.app .sun .sun-faces button:focus-visible{outline:2px solid var(--fl-mint)}
-.wrap.app .sun .sun-faces .px-face{--px-face:54px}
-.wrap.app .sun .sun-faces .px-cells{margin-top:2px}
-.wrap.app .arc-stamina .px-face{--px-face:40px}
-.arc-stamina b{font-weight:var(--px-w-text);font-size:var(--pxm)}
 /* 앞에 선 사람은 시안만큼 왼쪽 */
 .sun-bust.fresh{left:calc(16.1% - 230 * var(--u))}
 
 /* 고르기 카드 */
-.wrap.app .arc button.arc-card{border-radius:0;box-shadow:inset 0 0 0 1px #8570c4}
-.wrap.app .arc button.arc-card:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px var(--px-pick-edge)}
 
 /* 창 */
 .wrap.app .arc dialog.sun-sheet,.wrap.app .arc .arc-talk,.wrap.app .arc .sun-sheet button{border-radius:0}
@@ -72,12 +66,9 @@
   .wrap.app .sun .sun-seq.am{max-width:none}
   .wrap.app .sun .sun-bubble{bottom:62.5%}
   .wrap.app .sun .sun-line{bottom:28.5%}
-  .wrap.app .arc .arc-card .w{-webkit-line-clamp:1}
   .wrap.app .arc .arc-chip.arc-more{font-size:16px;padding:0 6px}
   .wrap.app .sun .sun-faces{left:42.5%;gap:3px}
   .wrap.app .sun .sun-faces button,.wrap.app .sun .sun-faces button.low,.wrap.app .sun .sun-faces button.on{width:48px;height:64px}
-  .wrap.app .sun .sun-faces .px-face{--px-face:48px}
-  .wrap.app .sun .sun-faces .px-cells{width:48px;height:auto}
 }
 
 /* 아주 낮은 화면 */
@@ -85,8 +76,6 @@
   .wrap.app .sun.sun-home .sun-seq.am,.wrap.app .sun .sun-seq.pm,.wrap.app .sun.has-line .sun-seq.pm{top:49%}
   .wrap.app .sun .sun-faces{left:35.5%;gap:0}
   .wrap.app .sun .sun-faces button,.wrap.app .sun .sun-faces button.low,.wrap.app .sun .sun-faces button.on{width:44px;height:56px}
-  .wrap.app .sun .sun-faces .px-face{--px-face:40px}
-  .wrap.app .sun .sun-faces .px-cells{width:44px;height:auto}
   /* 일정 글 세 줄(시각 · 제목 · 설명)이 얼굴 칸 위에서 끝나게 */
   .wrap.app .sun.sun-home .sun-seq.am,.wrap.app .sun.sun-home .sun-seq.pm,.wrap.app .sun.sun-home.has-line .sun-seq.pm{top:calc(49% - 9px)}
   .wrap.app .sun.sun-home .sun-seq time{line-height:1.1}

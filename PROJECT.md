@@ -2,6 +2,8 @@
 
 2026-12-27 · Codex · codex/debut-training-goals · #453 배포 완료. 9~12주 훈련 효율과 데뷔 기준 가산 조정 검토 중. [전략별 원인과 비교](game/docs/debut-training.md).
 
+2026-12-27 · Codex · [#452](https://github.com/360-degree-parallax/debut/pull/452) · LINK 후속 선연락 각 15편, 총 60편. 신규 44편과 미답장 시 재연락·종결 분기 검토본. 본편 제작 집계와 판정 유지. 다음 검수는 선연락 다음 날 답장·이틀째 미답장 결말과 보컬 요청 후 이월 확인.
+
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.
@@ -22,6 +24,7 @@
 
 2026-12-26 · Codex · codex/weekend-schedule-fix · #423 후속 1차 검토 중. HOME 일정 교체와 주말 진행을 점검했다. [QA 재현 경로](QA.md#weekend-schedule). 제작 수와 분모, 합계는 유지한다.
 
+2026-12-27 · Claude · [DEC-425](06-decisions/decision-log.md): 밤 대화창을 알림 한 줄로, HOME 알림 창을 보낸 사람 네 장 화면으로 바꾸고, 네모 칸 게이지를 옆 화면과 같은 고리와 얇은 선으로 맞춤. 직접 일정 잡기를 HOME에서 세 장씩 고르게 하고, 카드 그림은 하는 일에 맞는 기존 그림을 씀(구현 · 2026-12-27 배포). 새 원화를 그리지 않아 제작 진행판 합계는 그대로. 남은 일: LINK 「이야기」 · 숙소 · 이번 주 목표 시안.
 2026-12-27 · Claude · [DEC-420](06-decisions/decision-log.md): 지나온 길 · LINK 사진첩 · 데뷔 뒤 HOME의 옛 얼굴 그림을 지금 멤버 그림으로 바꿈(2026-12-27 배포). 새 원화를 그리지 않아 제작 진행판 합계는 그대로. 남은 일: 새 단체 원화, 밤 대화창 · 알림 · 직접 일정 잡기 시안.
 2026-12-26 · Claude · `new-outfits` · 월~금 카드에 멤버 그림 7장, 1화 장면과 식사 카드 그림 교체([DEC-419](06-decisions/decision-log.md), 2026-12-26 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 나머지 일정과 멤버의 카드 그림, 실기기 확인.
 

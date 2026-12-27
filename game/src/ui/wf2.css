@@ -4,8 +4,8 @@
 /* 오늘 칸은 장면이 좌우 끝까지 닿게: 칸 폭을 main 안쪽 여백만큼 넓히고 안쪽 여백으로 되돌림 */
 .wrap.app.tab-today .pane-today.is-scene { margin: 0 -10px; padding: 0 10px; }
 .wrap.app .scene.wf2 { padding: 0; display: flex; flex-direction: column; min-height: 100%; }
-.wf2 > .wf-home, .wf2 > .wf-cards, .wf2 > .wf-sub, .wf2 > .wf-night { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.wf2 .wf-home > .wf-pad, .wf2 .wf-cards > .wf-pad { flex: 1; }
+.wf2 > .wf-home, .wf2 > .wf-sub, .wf2 > .wf-night { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wf2 .wf-home > .wf-pad { flex: 1; }
 .wf2 .wf-pad { min-width: 0; }
 .wf2 .wf-sub > .wf-pad { padding-top: 8px; }
 
@@ -64,27 +64,12 @@
 .wrap.app .fchip { min-height: 44px; padding: 0 2px; border: 0; background: transparent; font: inherit; font-size: var(--fs-sm); color: var(--t-text); cursor: pointer; white-space: nowrap; }
 .fchip span { display: block; padding: 5px 12px; border: 1px solid var(--t-line); border-radius: 999px; }
 .fchip.on span { background: var(--t-text); color: var(--t-bg); border-color: var(--t-text); font-weight: var(--fw-bold); }
-.wcards { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 10px; }
-.wrap.app .wcard { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 12px; border: 2px solid transparent; border-radius: 14px; text-align: left; font: inherit; color: var(--t-text); cursor: pointer; background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, linear-gradient(var(--t-line), var(--t-line)) border-box; }
-.wrap.app .wcard.on { background: linear-gradient(var(--t-surface), var(--t-surface)) padding-box, var(--foil) border-box; }
-.wcard.k-urgent .wc-meta span:first-child { color: var(--t-accent); }
-.wc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.wc-meta { display: flex; gap: 6px; justify-content: space-between; font-size: var(--fs-xs); color: var(--t-muted); }
-.wc-left { flex: none; }
-.wc-title { font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
-.wc-who { font-size: var(--fs-sm); color: var(--t-muted); }
-.wc-chance { display: flex; align-items: center; gap: 8px; }
-.wc-chance b { font-family: var(--font-num); font-size: var(--fs-xl); color: var(--t-accent); }
 .fxchips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fxchip { font-style: normal; font-size: var(--fs-xs); padding: 2px 8px; border-radius: 999px; background: var(--t-surface-2); color: var(--t-text-2); white-space: nowrap; }
 .fxchip.up { background: var(--t-good-soft); color: var(--t-good); }
 .fxchip.down { background: var(--t-surface-3); color: var(--t-down); }
 .fxchip.warn { background: var(--t-chance-soft); color: var(--t-warn); }
-.wc-more { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; border-top: 1px solid var(--t-line); }
-.wc-reason { font-size: var(--fs-sm); line-height: 1.5; color: var(--t-text-2); }
-.wcard .fx.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .choices.plain .choice { padding-left: var(--sp-3); }
-.wf-cards .choices { margin-bottom: 8px; }
 
 /* ③ 진행 · 결과 */
 .rblocks { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }

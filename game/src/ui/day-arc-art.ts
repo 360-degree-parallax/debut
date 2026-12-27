@@ -39,3 +39,15 @@ export function pickArt(task: string, approach: string | null | undefined, ids: 
   const code = list.find(same) ?? (team > 1 && cast.length === team ? [C.group[task], C.group._].find((c) => c && same(c)) : undefined);
   return code ? { code, busts: [], bg } : { busts: ids.map((id) => wornArt(id)), bg };
 }
+
+const P = text.pickArt as { old: string[]; four: string[]; tasks: Record<string, string[]> };
+/** 일정 고르기 카드의 그림 번호(DEC-425): 하는 일이 맞는 그림이 먼저. 사람까지 맞는 것이 있으면 그것, 없으면 옆 카드(used)와 겹치지 않는 첫 그림. null = 지금 멤버를 세움. */
+export function cardCode(task: string, approach: string | null | undefined, ids: string[], used: string[], has: (p: string) => boolean): string | null {
+  if (P.four.includes(task)) return null;
+  const own = activityArt(task, approach, has);
+  const list = (P.tasks[`${task}:${approach}`] ?? P.tasks[task] ?? (own ? [codeOf(own)] : [])).filter((c) => !P.old.includes(c));
+  const who = ids.map((id) => C.cast[id]).filter((x): x is string => !!x);
+  const same = (c: string) => who.length > 0 && who.length === ids.length && peopleOf(c).length === who.length && who.every((x) => peopleOf(c).includes(x));
+  const free = list.filter((c) => !used.includes(c));
+  return free.find(same) ?? free[0] ?? list[0] ?? null;
+}

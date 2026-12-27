@@ -232,7 +232,9 @@ try {
     await t.shot('6-week2-day-chip');
     assert.equal(await g.locator('.nm-item[data-room="T02"]').count(),0,'답하기 단추와 목록이 겹치지 않음');
     await chip.click();
-    await g.locator('.df-talk .lkx-answer-row button').first().waitFor({timeout:30000});
+    // DEC-425: 대화창을 띄우지 않고 LINK 방으로 감
+    await g.locator('.pane-chat .lkx-answer-row button').first().waitFor({timeout:30000});
+    assert.equal(await g.locator('.df-talk').count(),0,'밤에 옆 대화창이 뜨지 않음');
     await t.close();
   }
   // ⑤ 남는 카드: 상세 화면 없이 확인 시트
@@ -318,13 +320,18 @@ try {
     await row('9-company-morning','.arc-news');
     // 「알림」 창에 칩과 같은 톡이 다시 나오지 않음
     await g.locator('[data-chip=all]').click();
-    const sheet=await g.locator('.arc-sheet').innerText();
-    assert.ok(!/삼십 분만 늦게/.test(sheet),'알림 창에 같은 톡이 또 있음');
-    await g.locator('.arc-sheet .hm-x').click();
+    const wall=await g.locator('[data-alerts]').innerText();
+    assert.ok(!/삼십 분만 늦게/.test(wall),'알림에는 톡 본문을 싣지 않음');
+    const keys=await g.locator('[data-alert]').evaluateAll(l=>l.map(e=>e.dataset.alert));
+    assert.equal(new Set(keys).size,keys.length,'같은 사람이 두 번 나오지 않음');
+    assert.equal(keys.filter(k=>k.startsWith('room:')).length>=2,true,'급한 톡 둘');
+    if(SHOTS)await t.p.screenshot({path:SHOTS+'/9b-company-alerts.png'});
+    await g.locator('[data-alert-back]').click();
     await g.locator('[data-arc-start]').click();
     await g.locator('[data-arc=run]').waitFor({timeout:30000});
     await row('10-company-run','.arc-news');
     for(let i=0;i<400&&!(await g.locator('[data-arc=night]').isVisible().catch(()=>false));i++){
+      const next=g.getByRole('button',{name:/다음 일정/}).first();if(await next.isVisible().catch(()=>false))await next.click({timeout:2000}).catch(()=>{}); // 고른 오전 일의 결과 화면
       for(const sel of ['.arc-call button:not([disabled])','.arc-talk .choice:not([disabled])','.arc-talk>.arc-chip','.arc-acts .arc-go','.modal button:not([disabled])','dialog[open] button:not([disabled])']){
         const b=g.locator(sel).first();if(await b.isVisible().catch(()=>false)){await b.click({timeout:2000}).catch(()=>{});break;}
       }
@@ -336,7 +343,9 @@ try {
     if(await photo.waitFor({timeout:5000}).then(()=>true,()=>false)){await photo.getByRole('button',{name:/닫기|×/}).first().click();await photo.waitFor({state:'detached',timeout:10000})}
     await row('11-company-night','.nm-todo',true);
     await g.locator('[data-chip=talk]').first().click();
-    await g.locator('.df-talk .lkx-answer-row button').first().waitFor({timeout:30000});
+    // DEC-425: 대화창을 띄우지 않고 LINK 방으로 감
+    await g.locator('.pane-chat .lkx-answer-row button').first().waitFor({timeout:30000});
+    assert.equal(await g.locator('.df-talk').count(),0,'밤에 옆 대화창이 뜨지 않음');
     await t.close();
   }
   // ⑨ 가장 붐비는 아침 윗줄(톡 둘 · 제안 · 살필 일 · 알림)

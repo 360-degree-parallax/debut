@@ -20,6 +20,7 @@
   "rest": "쉬는 날",
   "tired": "지침",
   "answer": "답하기",
+  "note": { "urgent": "급한 톡이 왔어요", "wait": "답을 기다려요" },
   "ceo": "대표",
   "weekSkill": "이번 주 실력",
   "others": "{종목} 외 {n}"

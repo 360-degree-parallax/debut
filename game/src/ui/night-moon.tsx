@@ -10,12 +10,12 @@ import { wornOutfit } from '../core/wardrobe';
 import { weekTitle } from './week-header';
 import { ceoImg } from './ceo-art';
 import { FaceCrop } from './DayParts';
+import { SdFace } from './pixel';
 import { cssUrl, portraitUrl } from './Face';
 import { linkBig } from './link-portraits';
 import { MemberScreen, memberImg } from './member-art';
 import { FrontSheet, MenuButton, useFront, useFrontSheet } from './SunHome';
 import { SUN_TEXT, frontSpeech } from './sun-home-view';
-import URGENT from '../../data/home-a.json';
 import type { UrgentSay } from './urgent-say';
 import { outfitArt } from './wear';
 import { MOON_FILL, memberRows, moonDay, moonPath, nightDay, nightText, pageItems, shortName, teamLine, type NightItem } from './night-moon-view';
@@ -74,14 +74,15 @@ function Center({ s, R, id, urgent, onChange, go }: { s: GameState; R: Rules; id
   const img = ceo ? ceoImg('arms', BUST) : memberImg(portraitUrl(outfitArt(id, wornOutfit(s, id))), 'arms', { screen: 'home', aspect: BUST });
   const say = urgent ? null : frontSpeech(s, R, id);
   const label = shortName(s, id);
+  // DEC-425 답을 기다리는 톡은 본문 대신 알림 한 줄. 누르면 LINK 방으로
+  const note = urgent?.ask ? { room: id, label: urgent.label, text: TEXT.note.urgent } : say?.wait && say.room ? { room: say.room, label: nightText(TEXT.reply, { 이름: label }), text: TEXT.note.wait } : null;
   return <>
     <div class={'nm-bust' + (ceo ? ' ceo' : '')} data-front={id}><img alt="" src={img.src} style={img.style} draggable={false} />
       {onChange && <button type="button" class="nm-bust-hit" data-front-open onClick={onChange} aria-label={`${SUN_TEXT.front} 바꾸기`} />}</div>
     <div class={'nm-say' + (urgent ? ' urgent' : '')}>
-      {urgent ? <>
-        <b>{label}</b><p data-sun-say={id}>{urgent.text}</p>
-        {urgent.ask && <button type="button" class="nm-answer" data-chip="talk" data-sun-answer onClick={() => go(id)} aria-label={urgent.label}>{URGENT.urgent.answer}</button>}
-      </> : say?.room ? <button type="button" data-sun-say={id} onClick={() => go(say.room!)}><b>{label}</b><span>{say.text}<i aria-hidden="true">›</i></span></button>
+      {note ? <button type="button" class="nm-note" data-chip="talk" data-sun-answer data-room={note.room} aria-label={note.label} onClick={() => go(note.room)}>
+        {ceo ? <MiniFace face={{ who: id }} /> : <SdFace id={id} size={40} />}<span><b>{label}</b>{note.text}</span><i aria-hidden="true">›</i></button>
+      : urgent ? <><b>{label}</b><p data-sun-say={id}>{urgent.text}</p></> : say?.room ? <button type="button" data-sun-say={id} onClick={() => go(say.room!)}><b>{label}</b><span>{say.text}<i aria-hidden="true">›</i></span></button>
         : <><b>{label}</b>{say && <p data-sun-say={id}>{say.text}</p>}</>}
     </div>
   </>;
