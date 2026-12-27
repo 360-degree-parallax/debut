@@ -25,7 +25,7 @@ type Row = [who: string, text: string, only?: string, at?: At];
 interface Beat { id: string; lines: Row[]; ask?: { id: string; label: string; at?: At; lines?: Row[] }[]; after?: Row[] }
 interface Ev { id: string; title: string; day?: [number, number]; old?: boolean; beats: Beat[] }
 // 추출기는 게임을 따로 묶어 돌리므로 다른 프로그램으로 부른다
-const made: { bad: string[]; html: string } = JSON.parse(execFileSync('node', ['--input-type=module', '-e', "const b = await import('./tools/event-tool/build.mjs'); process.stdout.write(JSON.stringify({ bad: b.problems(), html: b.page() }))"], { encoding: 'utf8', maxBuffer: 1e8 }));
+const made: { bad: string[]; html: string; script: string; styles: string[] } = JSON.parse(execFileSync('node', ['--input-type=module', '-e', "const b = await import('./tools/event-tool/build.mjs'); process.stdout.write(JSON.stringify({ bad: b.problems(), html: b.page(), script: b.SCRIPT, styles: b.STYLES }))"], { encoding: 'utf8', maxBuffer: 1e8 }));
 const parts = made.html.split(/<script[^>]*>|<\/script>/), D: Any = JSON.parse(parts[1]!), events: Ev[] = D.events;
 /** 툴이 보여 주는 차례대로 [글, 고칠 자리]. 답은 이름 다음에 딸린 줄 */
 const rows = (e: Ev): [string, At][] => e.beats.flatMap((b) => [...b.lines, ...(b.ask ?? []).flatMap((o): Row[] => [['', o.label, '', o.at], ...(o.lines ?? [])]), ...(b.after ?? [])]).map((l) => [l[1], l[3]]);
@@ -42,7 +42,10 @@ it('겹친 id · 끊어진 조건 · 빈 글 · 빠진 이벤트가 없다', () 
 
 it('한 파일로 열린다: 자료의 글이 화면 코드를 끊지 않는다', () => {
   expect(parts).toHaveLength(5); // 자료 하나, 코드 하나
-  for (const f of ['app.js', 'app.css']) expect(made.html).toContain(readFileSync(`tools/event-tool/${f}`, 'utf8'));
+  expect(made.html).toContain(made.script); // 묶은 화면 코드가 통째로 들어간다
+  expect(made.script).toContain('window.TOOL');
+  expect(made.styles[0]).toBe('app.css');
+  for (const f of made.styles) expect(made.html).toContain(readFileSync(`tools/event-tool/${f}`, 'utf8'));
 });
 
 it('시작값은 새 게임의 값이다', () => {
@@ -93,7 +96,7 @@ it('본편 장면은 툴에 나온 줄을 모두 고칠 수 있고, 고친 글�
   for (const e of events) {
     const id = e.id.slice(4), sc = e.id.startsWith('TUT/') && !e.old && tutScene(id), all = rows(e).filter(([, at]) => typeof at === 'string') as [string, string][];
     if (!sc || !all.length) continue;
-    // 툴(app.js baseView)과 똑같이 차례를 세고, 같은 줄이 여럿이면 뒤에서부터 넣는다
+    // 툴(app/data.mjs의 baseView)과 똑같이 차례를 세고, 같은 줄이 여럿이면 뒤에서부터 넣는다
     const seen = new Map<string, number>(), edits = all.map(([, at], i) => { const n = seen.get(at) ?? 0; seen.set(at, n + 1); return { at, n, add: [(at.startsWith('▸') ? '▸ ' : '') + `고친 글 ${i}`] }; });
     put({ [id]: edits.sort((a, b) => b.n - a.n) });
     const now = new Set([() => {}, ...(OTHER[id] ?? [])].flatMap((change: (s: GameState) => void) => {

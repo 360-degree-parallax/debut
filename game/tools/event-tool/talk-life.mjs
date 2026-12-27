@@ -1,4 +1,5 @@
 // LINK: 생활 이야기 34 · 첫 달 연락 · 챙김 · 연습 영상과 녹음(이어지는 기억) · 급한 부탁 · 일 결과 뒤 톡 · 떠난 멤버 · 다시 켰을 때 · 하루 끝
+import { vn } from './val.mjs';
 import { src, data, core } from './load.mjs';
 import { NAME, IDS, jo, given, num, at, T, N, all, any } from './names.mjs';
 import { put, R, who, txt, cut, task, say, waitKo, reward, eff } from './talk-lib.mjs';
@@ -20,7 +21,7 @@ const story = (s, i, fr) => {
 life.forEach((s, i) => story(s, i)); free.forEach((s, i) => story(s, i, true));
 // ── 챙김
 const care = data('link-care'), CR = R.linkCare, AX = { chemi: '호감도', rapport: '신뢰도', guard: '경계심', stamina: '체력', motivation: '의욕' };
-const cfx = (key, m) => Object.entries(CR.effects[key] ?? {}).map(([k, v]) => k === 'combi' ? `${jo(NAME[m], '과/와')} 나머지 셋 콤비 ${num(v)}` : `${NAME[m]} ${AX[k]} ${num(v)}`);
+const cfx = (key, m) => Object.entries(CR.effects[key] ?? {}).map(([k, n]) => k === 'combi' ? vn(`${jo(NAME[m], '과/와')} 나머지 셋 콤비 ${num(n)}`, 'two', 'combi', n) : vn(`${NAME[m]} ${AX[k]} ${num(n)}`, m, k, n));
 const run = (id, title, m, steps, when, day, cond) => {
   const ev = 'CARE/' + id;
   put({ id: ev, area: 'LINK', lane: NAME[m], sub: '챙겨 줄 일', order: 0, title, kind: 'LINK', when, day, who: [m], cond, src: 'game/data/link-care.json', beats: steps.map(([k, wait], i) => ({ id: k, wait, cond: i ? T('앞 톡에 답함', at(ev, null, steps[i - 1][0])) : undefined, lines: say(NAME[m], care.story[k].lines), ask: care.story[k].options.map((o) => ({ id: o.id, label: txt(o.label), fx: cfx(`${k}.${o.id}`, m), lines: say(NAME[m], o.reply) })) })) });
@@ -107,7 +108,7 @@ FR.kinds.forEach((k, i) => {
 });
 // ── 다시 켰을 때 온 톡 48(첫 팀 게임에서는 link-scenes 글로 바뀜)
 const RL = data('return-loop'), PH = { any: '언제든', p1: '1주차', p2: '2~3주차', p3: '4주차부터' };
-for (const m of IDS) RL.dm.pools[m].forEach((x, i) => put({ id: 'RETURN/' + x.id, area: 'LINK', lane: '옛 저장의 톡', sub: '게임을 다시 켰을 때', order: ORDER.indexOf(m) * 100 + i, title: cut(x.open.text.split('|')[0], 28), kind: 'LINK', when: `게임을 쉬었다 돌아왔을 때 · ${PH[x.phase]}`, who: [m], old: true, src: 'game/data/return-loop.json', beats: [{ id: 'main', lines: say(NAME[m], x.open.text.split('|')), ask: x.replies.map((r) => ({ id: r.id, label: r.label.text, fx: [`실제 ${R.returnLoop.fastReplyHours}시간 안에 답하면 ${NAME[m]} 호감도 +${R.returnLoop.fastBonusChemi}`], lines: r.say ? say(NAME[m], r.say.text.split('|')) : [] })) }] }));
+for (const m of IDS) RL.dm.pools[m].forEach((x, i) => put({ id: 'RETURN/' + x.id, area: 'LINK', lane: '옛 저장의 톡', sub: '게임을 다시 켰을 때', order: ORDER.indexOf(m) * 100 + i, title: cut(x.open.text.split('|')[0], 28), kind: 'LINK', when: `게임을 쉬었다 돌아왔을 때 · ${PH[x.phase]}`, who: [m], old: true, src: 'game/data/return-loop.json', beats: [{ id: 'main', lines: say(NAME[m], x.open.text.split('|')), ask: x.replies.map((r) => ({ id: r.id, label: r.label.text, fx: [vn(`실제 ${R.returnLoop.fastReplyHours}시간 안에 답하면 ${NAME[m]} 호감도 +${R.returnLoop.fastBonusChemi}`, m, 'chemi', R.returnLoop.fastBonusChemi, 'if')], lines: r.say ? say(NAME[m], r.say.text.split('|')) : [] })) }] }));
 // ── 도하에게 돌려보낸 글(팬 글 → 「한번 찾아볼게」 → 그 글을 도하 방에 보냄)
 { const ll = src('core/link-life.ts'), blk = ll.slice(ll.indexOf("text:'도하야"), ll.indexOf('door.shared=true')), tt = NAME.T03, rowsD = [];
   if (!blk) throw Error('도하 글 자리를 못 찾음');

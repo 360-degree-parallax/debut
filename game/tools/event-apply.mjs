@@ -3,20 +3,22 @@
 //   node tools/event-apply.mjs 파일.json    고른 파일만 넣는다. event-inbox 밖에 있는 파일은 지우지 않는다
 //   node tools/event-apply.mjs --check     넣지 않고 지금 자료만 검사한다
 // 문제가 있는 파일은 그대로 두고 나머지를 넣는다. 같은 파일을 두 번 넣어도 결과가 같다.
+import { applyPatch, parts } from './data-patch.mjs';
 import { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { check } from './event-tool/check-db.mjs';
 
 const DB = 'event-db.json', DAYS = 'event-days.json';
-const BOXES = { stats: '지표', maps: '맵', events: '이벤트', start: '시작값', marks: '더한 조건 · 지표', lines: '본편 글', days: '자리', texts: '다른 글' };
+const BOXES = { stats: '지표', maps: '맵', events: '이벤트', start: '시작값', marks: '더한 조건 · 지표', lines: '본편 글', days: '자리', texts: '다른 글', patch: '고친 수치' };
 const isBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const one = (text) => [{ where: '', text }];
 /** 게임에 있던 이벤트 → 답 id. 넘기면 없는 이벤트 · 답을 가리키는 내용을 막는다.
  *  추출기는 npm 설치가 있어야 해서 여기서 부를 때만 읽는다(잠금 검사는 설치 없이 apply를 쓴다) */
 export async function oldIds() {
-  const { events } = await import('./event-tool/build.mjs');
-  return Object.fromEntries(events.map((e) => [e.id, e.beats.flatMap((b) => b.ask ?? []).map((o) => o.id)]));
+  const { events, DATA } = await import('./event-tool/build.mjs');
+  const ids = Object.fromEntries(events.map((e) => [e.id, e.beats.flatMap((b) => b.ask ?? []).map((o) => o.id)]));
+  return Object.defineProperties(ids, { move: { value: DATA.move }, range: { value: DATA.range } }); // 날을 옮길 수 있는 것과 범위(check-db.mjs가 본다)
 }
 /** 지금 자료의 문제. 알릴 때 보기 좋게 이벤트 제목을 붙인다 */
 const look = (db, days, old) => check(db, days.scenes, old).map((x) => ({ ...x, name: db.events[x.where]?.title || x.where }));
@@ -62,11 +64,18 @@ function merge(part, data, get, put, old) {
   }
   const db = JSON.parse(get(DB)), days = JSON.parse(get(DAYS)), was = JSON.stringify([db, days]);
   for (const [name, rows] of Object.entries(part)) if (name !== 'texts') {
-    const to = name === 'days' ? days.scenes : db[name];
+    const to = name === 'days' ? days.scenes : (db[name] ??= {});
     for (const [id, v] of Object.entries(rows)) if (v === null) delete to[id]; else to[id] = v;
   }
+  if (db.patch && !Object.keys(db.patch).length) delete db.patch;
+  const bad = [];
+  // 고친 수치는 적힌 자리에 고치기 전 값이 그대로 있어야 덮인다
+  for (const [id, row] of Object.entries(db.patch ?? {})) {
+    const file = parts(id).file;
+    if (!/^[\w-]+\.json$/.test(file) || file === DB || !existsSync(join(data, file)) || !applyPatch(file, JSON.parse(get(file)), { [id]: row })) bad.push(...one(`고치려는 수치의 자리가 달라졌어요. 툴을 새로 열어 다시 고쳐 주세요: ${id}`));
+  }
   if (JSON.stringify([db, days]) !== was) { put(DB, format(db)); put(DAYS, format(days)); }
-  const bad = look(db, days, old);
+  bad.push(...look(db, days, old));
   for (const [file, pairs] of Object.entries(part.texts ?? {})) {
     if (!/^[\w-]+\.json$/.test(file) || file === DB || file === DAYS || !existsSync(join(data, file))) { bad.push(...one(`글을 고칠 수 없는 파일이에요: ${file}`)); continue; }
     if (!Array.isArray(pairs) || !pairs.every((p) => Array.isArray(p) && p.length === 2 && p.every((t) => typeof t === 'string' && t.trim()))) { bad.push(...one(`${file}에 고친 글의 모양이 맞지 않아요. 툴에서 다시 저장해 주세요.`)); continue; }

@@ -1,4 +1,5 @@
 // 본편 · 결산 갈래가 함께 쓰는 도구: 새 게임 판, 장면 조건 → 글과 선, 대본 → 대목
+import { vn, whoId } from './val.mjs';
 import after from './after.mjs';
 import post from './post.mjs';
 import talk from './talk.mjs';
@@ -175,8 +176,15 @@ const rowsOf = (merged, conds, old) => merged.flatMap(({ l, by }) => {
   return l.text ? [{ l: line(said(l)[0], l.text, undefined, E.lineText(l)), c: all(by.size === conds.length ? undefined : any([...by].map((v) => conds[v])), own) }] : [];
 });
 const only = ([w, t, , where], c) => line(w, t, c, where), key = (c) => JSON.stringify(c ?? '');
-/** 효과 글 {표승재::신뢰도+2} → 한 마디씩 */
-const fxOf = (text) => [...text.matchAll(/\{(.+?)::([^{}]*)\}/g)].flatMap(([, w, list]) => list.split(', ').map((x) => { const [, k, v] = /^(.+?)([+-][\d.]+)$/.exec(x); return `${w} ${k}${w === '나' ? ' 경험' : ''} ${v.replace('-', '−')}`; }));
+/** 장면 답의 보상 칸(게임의 choiceRow와 같은 규칙 · 같은 글) */
+const AXIS = [['c', 'chemi', '호감도'], ['r', 'rapport', '신뢰도'], ['g', 'guard', '경계심']], signed = (n) => (n < 0 ? '−' + -n : '+' + n);
+function fxOf(sc, o) {
+  if (!sc.choice?.to || (!o.rel && !o.skill && !o.noExp)) return [];
+  const meta = core.talk.rewardOf({ key: `tut:${sc.id}:${o.id}`, label: o.label, kind: 'member', topic: 'tutorial', inline: { skill: o.skill, rel: o.rel, free: o.free, noExp: o.noExp } }, R);
+  const to = who(sc.choice.to), xp = R.talk.expPerTalk;
+  return [...AXIS.flatMap(([k, stat, name]) => (meta.rel[k] ? [vn(`${to} ${name} ${signed(meta.rel[k])}`, whoId(to), stat, meta.rel[k])] : [])),
+    ...(meta.noExp ? [] : [vn(`나 ${core.talk.skillName(meta.skill)} 경험 ${signed(xp)}`, '', meta.skill, xp, undefined, { once: true })])];
+}
 /** 장면 대본 여러 판 → 대목. 다른 이벤트에 걸린 조건은 대목으로 나누고, 그 밖의 조건은 줄에 적는다 */
 export function beatsOf(self, versions, old = false) {
   // 물음이 없는 판의 끝부분이 물음 뒤의 줄과 같으면 한자리에 놓는다(같은 줄이 두 번 나오면 고칠 때 차례가 어긋난다)
@@ -202,7 +210,7 @@ export function beatsOf(self, versions, old = false) {
     cur.ask = has[0].sc.choice.options.flatMap((o) => {
       const own = tutCond(o.when, old); if (own === null) return [];
       const opts = has.map((v) => v.sc.choice.options.find((x) => x.id === o.id)); if (opts.some((x) => x.label !== o.label)) throw Error('판마다 답 이름이 다름 ' + self);
-      const fx = fxOf(tutscene.choiceRow(has[0].sc, o).slice(2 + o.label.length)), lines = rowsOf(merge(opts.map((x) => x.lines ?? [])), mine, old).map(({ l, c }) => (c ? only(l, c) : l));
+      const fx = fxOf(has[0].sc, o), lines = rowsOf(merge(opts.map((x) => x.lines ?? [])), mine, old).map(({ l, c }) => (c ? only(l, c) : l));
       return [{ id: o.id, label: o.label, at: E.optionText(o), fx, lines, cond: own }];
     });
     tail = true;

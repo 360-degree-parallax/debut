@@ -1,5 +1,6 @@
 // 갈래들이 함께 쓰는 이름표와 작은 도구. 게임에 있는 이름은 게임에서 가져온다.
-import { core, data } from './load.mjs';
+import { core, data, seatOf } from './load.mjs';
+import { it, v as val, whoId } from './val.mjs';
 
 const { labels, manager } = core;
 const swap = (o) => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
@@ -63,13 +64,16 @@ export const leaves = (c, fn) => (c?.all ?? c?.any ?? (c ? [c] : [])).forEach((x
 const SCOPE = { m: '그 멤버', all: '모두', others: '나머지 멤버', pair: '둘', team: '함께한 사람끼리', opair: '그 멤버와 나머지', group: '그룹', co: '회사', me: '나', 'pre.group': '데뷔 전이면 그룹' };
 export const STAT = { ...labels.REL_LABEL, ...labels.STATE_LABEL, ...labels.SKILL_LABEL, combi: '콤비', battle: '배틀', crack: '크랙', loyal: '로열', grow: '고른 실력', popularity: '인기', fandom: '팬덤', opinion: '여론', balance: '잔고', trust: '대표 신임', conscience: '양심' };
 const MEMO = { mem: '기억', pmem: '둘의 기억', cmem: '회사 기억' };
-export const effects = (list, who = '그 멤버') => Object.entries(list ?? {}).map(([k, v]) => {
+/** 게임의 지표 이름 → 툴의 지표 id */
+export const statId = (k) => ({ trust: 'boss', balance: 'cash' })[k] ?? k;
+export const effects = (list, who = '그 멤버') => Object.entries(list ?? {}).map(([k, n]) => {
   const [head, tag = '', , lasting] = k.split(':'), memo = `「${tag.replaceAll('_', ' ')}」`;
   if (MEMO[head]) return `${head === 'mem' ? who + ' ' : ''}${MEMO[head]} ${memo}${lasting ? '(풀리지 않음)' : ''}`;
   if (head === 'resolve') return `${memo} 기억 풀림`;
-  if (k === 'rival') return v === 2 ? '둘이 서로 라이벌로 여김' : '한쪽이 라이벌로 여김';
+  if (k === 'rival') return n === 2 ? '둘이 서로 라이벌로 여김' : '한쪽이 라이벌로 여김';
   if (k === 'forecast') return '다음에 터질 일을 미리 알게 됨';
   const i = k.lastIndexOf('.'), at = k.slice(0, i), stat = STAT[k.slice(i + 1).split('@').at(-1)];
   if (!SCOPE[at] || !stat) throw Error('모르는 효과 ' + k);
-  return `${stat === '대표 신임' ? '' : (at === 'm' ? who : SCOPE[at]) + ' '}${stat} ${stat === '잔고' ? won(v) : num(v)}`;
+  const key = k.slice(i + 1).split('@').at(-1), to = ['group', 'co', 'pre.group', 'me'].includes(at) ? '' : at === 'm' ? whoId(who) : at === 'all' ? 'all' : at === 'pair' ? 'two' : 'each';
+  return val(`${stat === '대표 신임' ? '' : (at === 'm' ? who : SCOPE[at]) + ' '}${stat} ${stat === '잔고' ? won(n) : num(n)}`, it(to, statId(key), key === 'balance' ? n / 1e4 : n, key !== 'balance' && typeof n === 'number' && seatOf(list, k) ? { src: { id: seatOf(list, k), was: n } } : undefined));
 });

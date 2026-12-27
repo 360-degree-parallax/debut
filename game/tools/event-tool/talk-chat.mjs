@@ -1,4 +1,5 @@
 // LINK: 멤버 상태 사연 · 옛 톡 틀 · 바깥 사람 · 단톡 · 사연 · 밤 전화 · 잡연락 · 보컬 연습 부탁 · 5주 화요일 톡
+import { also } from './val.mjs';
 import { src, data, core } from './load.mjs';
 import { NAME, IDS, jo, given, num, at, T, N, all, any } from './names.mjs';
 import { put, R, who, txt, cut, waitKo, pay, reward, eff } from './talk-lib.mjs';
@@ -45,7 +46,7 @@ C.outsiders.forEach((t, i) => put({ id: 'CHAT/outsiders/' + t.id, area: 'LINK', 
 const CAST = { A: '첫째 멤버', B: '둘째 멤버', C: '셋째 멤버', D: '넷째 멤버' };
 C.group.forEach((g, i) => put({ id: 'CHAT/group/' + g.id, area: 'LINK', lane: OLD, sub: g.phase ? '단톡 · 처음 모인 때' : '단톡', order: i, title: cut(g.lines[0][1], 26), kind: '단톡', when: `조건이 맞는 ${TIME[g.time] ?? '날'}`, who: ['멤버 ' + (g.cast ?? new Set(g.lines.map((l) => l[0])).size) + '명'], cond: when(g.when), old: true, src: SRC,
   beats: [{ id: 'main', lines: g.lines.map((l) => [CAST[l[0]], txt(l[1])]), ask: [
-    { id: 'join', label: txt(g.join.label), fx: [...reward(core.chat.groupCtx(g), ['답한 멤버']), ...eff(g.join.good.eff, ['모두']).map((x) => x + ' (분위기가 좋을 때)'), ...eff(g.join.bad.eff, ['모두']).map((x) => x + ' (분위기가 나쁠 때)')], lines: [...g.join.good.lines.map((l) => [CAST[l[0]], txt(l[1]), '호감도가 높을 때']), ...g.join.bad.lines.map((l) => [CAST[l[0]], txt(l[1]), '호감도가 낮을 때'])] },
+    { id: 'join', label: txt(g.join.label), fx: [...reward(core.chat.groupCtx(g), ['답한 멤버']), ...eff(g.join.good.eff, ['모두']).map((x) => also(x, ' (분위기가 좋을 때)', 'ok')), ...eff(g.join.bad.eff, ['모두']).map((x) => also(x, ' (분위기가 나쁠 때)', 'bad'))], lines: [...g.join.good.lines.map((l) => [CAST[l[0]], txt(l[1]), '호감도가 높을 때']), ...g.join.bad.lines.map((l) => [CAST[l[0]], txt(l[1]), '호감도가 낮을 때'])] },
     { id: 'watch', label: C.notes.watch }] }] }));
 // ── 이어지는 사연 5
 const ARC = { arc_body: ['발목', '훈련이나 단체 연습을 한 날'], arc_quit: ['그만둔 사람들', '맡은 일이 잘 안된 날'], arc_friend: ['친구의 데뷔', ''], arc_money: ['정산', '섭외 미팅을 한 날'], arc_misread: ['파트 이야기의 오해', '합동 연습이나 단체 연습을 한 날'] };

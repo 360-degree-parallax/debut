@@ -45,6 +45,8 @@ const cases: [string, string[], number, (s: GameState) => void][] = [
   ['전화 대본', ['CALL/phone02'], 30, job('train_solo', 'ext_meeting')],
   ['일반 전화', ['CHAT/calls/call_night_talk'], 30, (s) => { for (const m of s.members) Object.assign(m.state, { mental: 25 }); for (const r of Object.values(s.rel.mgr)) Object.assign(r!, { rapport: 80, chemi: 80, guard: 10 }); }],
   ['안부 여럿', ['CASUAL/g01', 'CASUAL/g02', 'CASUAL/g03', 'CASUAL/w01'], 88, job(task('w01'))],
+  ['단체 연습 뒤 기침', ['TALK/cough'], 30, job('practice_group')],
+  ['촬영 뒤 웃음소리', ['TALK/laugh'], 58, job('field_shoot')],
   ['일 뒤의 장면', ['TALK/tag'], 10, job('train_team4', 'practice_group', 'train_solo', 'train_joint', 'train_variety', 'field_shoot', 'rest_dorm', 'care_dinner', 'rel_meal', 'rest_out')],
   ['둘째 주 단톡 둘', ['WEEK2/g_p1_nickname', 'WEEK2/g_chores'], 20, () => {}],
   ['연락 여럿(주 두 번 한도를 넘김)', ['CONTACT/mom', 'CONTACT/card', 'CONTACT/school', 'CONTACT/job'], 33, (s) => { s.chat!.life = { used: [], pushDay: s.day, pushWeek: { week: Math.floor(s.day / 7), count: 2 } } as never; }],
@@ -54,6 +56,12 @@ const cases: [string, string[], number, (s: GameState) => void][] = [
   ['결과 뒤의 톡', ['FOLLOW/public_good'], 30, (s) => { s.followups = { list: [{ sourceEventId: 'e1', day: s.day, minute: 0, task: 'pr_fan', members: ['T01'], target: 'T01', publicOutcomeTag: 'public_good', tier: 'obs', causes: [], expiry: s.day + 2 }] } as never; }],
   ['스팸 둘', ['JUNK/j_loan', 'JUNK/j_parcel'], 30, (s) => { s.chat!.used.spamWeek = 4; }],
 ];
+
+it.each([['TALK/cough', 30], ['TALK/laugh', 58]] as const)('%s는 날짜를 고정해도 개인 연습만 한 날에는 오지 않는다', (id, day) => {
+  move([id], { day });
+  const s = save(day, job('train_solo'));
+  expect(got(s, () => forceMoved(s, R))).not.toContain(id);
+});
 
 describe.each(cases)('%s', (_, ids, day, more) => {
   it('확률이 가장 나빠도 정한 날에 다 온다', () => {

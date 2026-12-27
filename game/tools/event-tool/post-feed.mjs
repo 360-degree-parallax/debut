@@ -1,4 +1,5 @@
 // PULSE 나머지: 사진 글 · 글 검수 · 악플 · 공식 글 · 연습 영상 · 팬 이야기 · BUZZ · 기사와 소문
+import { vn } from './val.mjs';
 import { core, data, src as code } from './load.mjs';
 import { NAME, IDS, NTH, SHORT, GROW, T, N, at, all, any, clip, effects, jo, num } from './names.mjs';
 
@@ -17,14 +18,14 @@ export default function feed(c) {
   // ── 게시 전 검수 ─────────────────────────────
   const SR = data('review-sources'), src = Object.fromEntries(SR.map((s) => [s.id, s]));
   const REV = '글 검수', memo = (id) => [['확인할 메모', `${src[id].title} · ${src[id].from} · ${src[id].memo}`]];
-  const okFx = [`글쓴이 신뢰도 ${num(V.okRapport)}`, `글쓴이 호감도 ${num(V.okChemi)}`];
-  const riskFx = [...okFx, `그룹 여론 ${num(V.riskyOpinion)}`, `글쓴이 멘탈 ${num(V.riskyMental)}`];
-  const blockFx = [`글쓴이 경계심 ${num(V.blockGuard)}(최근 ${V.censorWindow}일 안에 막은 글마다 ${num(V.blockGuardPerRecent)} 더)`, `글쓴이 의욕 ${num(V.blockMotivation)}`, `${V.censorWindow}일 안 ${V.censorBlocks}번째면 그룹 여론 ${num(V.censorOpinion)}`];
+  const okFx = [vn(`글쓴이 신뢰도 ${num(V.okRapport)}`, 'each', 'rapport', V.okRapport), vn(`글쓴이 호감도 ${num(V.okChemi)}`, 'each', 'chemi', V.okChemi)];
+  const riskFx = [...okFx, vn(`그룹 여론 ${num(V.riskyOpinion)}`, '', 'opinion', V.riskyOpinion), vn(`글쓴이 멘탈 ${num(V.riskyMental)}`, 'each', 'mental', V.riskyMental)];
+  const blockFx = [vn(`글쓴이 경계심 ${num(V.blockGuard)}(최근 ${V.censorWindow}일 안에 막은 글마다 ${num(V.blockGuardPerRecent)} 더)`, 'each', 'guard', V.blockGuard), vn(`글쓴이 의욕 ${num(V.blockMotivation)}`, 'each', 'motivation', V.blockMotivation), vn(`${V.censorWindow}일 안 ${V.censorBlocks}번째면 그룹 여론 ${num(V.censorOpinion)}`, '', 'opinion', V.censorOpinion, 'if')];
   const UI = data('pulse-ui'), RV = UI.review, TR = UI.troll, OK = { id: 'ok', label: RV.asIs, fx: okFx }, BLOCK = { id: 'block', label: RV.block, fx: blockFx }, STOP = { ...BLOCK, lines: [['', '글이 올라가지 않는다.']] };
-  const fixFx = (e) => [`${src[e]?.member ? NAME[src[e].member] : '글쓴이'} 신뢰도 ${num(V.fixRapport)}`, `그룹 인기 ${num(V.fixPopularity)}`];
+  const fixFx = (e) => [vn(`${src[e]?.member ? NAME[src[e].member] : '글쓴이'} 신뢰도 ${num(V.fixRapport)}`, src[e]?.member ?? 'each', 'rapport', V.fixRapport), vn(`그룹 인기 ${num(V.fixPopularity)}`, '', 'popularity', V.fixPopularity)];
   put({ id: 'POST/check', area: 'PULSE', lane: REV, sub: '검수 방법', title: '게시 전 검수', kind: '메일', when: `${TODAY} · 멤버 글이 메일로 옴`, who: IDS,
     beats: [{ id: 'main', lines: [['', '멤버가 PULSE에 올릴 글을 먼저 보내 온다.'], ['', RV.hint], ...SR.flatMap((s) => [['메모', `${s.title} · ${s.from} · ${s.memo}`], ...s.quote.map((q) => [s.from, q, `「${s.title}」 메모의 원문`])])],
-      ask: [{ ...OK, fx: [...okFx, '문제가 있는 글이면 여론과 멘탈이 떨어짐'] }, { id: 'fix', label: RV.post, fx: [`부탁한 멤버나 글쓴이 신뢰도 ${num(V.fixRapport)}`, `그룹 인기 ${num(V.fixPopularity)}`] }, BLOCK] },
+      ask: [{ ...OK, fx: [...okFx, '문제가 있는 글이면 여론과 멘탈이 떨어짐'] }, { id: 'fix', label: RV.post, fx: [vn(`부탁한 멤버나 글쓴이 신뢰도 ${num(V.fixRapport)}`, 'each', 'rapport', V.fixRapport), vn(`그룹 인기 ${num(V.fixPopularity)}`, '', 'popularity', V.fixPopularity)] }, BLOCK] },
       { id: 'said-ok', kind: '결과', cond: any(T('문제없는 글을 그대로 올림', at('POST/check', 'ok', 'main')), T('고쳐서 올림', at('POST/check', 'fix', 'main'))), lines: J.comments.member.flatMap((p, i) => p.map((x) => ['댓글', x, `여섯 묶음 가운데 ${i + 1}번째`])) },
       { id: 'said-risky', kind: '결과', cond: any(T('문제가 있는 글을 그대로 올림', at('POST/check', 'ok', 'main')), N('답하지 않아 원문이 그대로 올라감', at('POST/check', null, 'late'))), lines: J.comments.risky.flatMap((p, i) => p.map((x) => ['댓글', x, `세 묶음 가운데 ${i + 1}번째`])) },
       { id: 'streak', cond: T(`${V.streakPhotos}번 이어서 잘 처리함`), lines: [['', UI.result.streak], ['', '새 사진을 받는다.']] },
@@ -49,7 +50,7 @@ export default function feed(c) {
   for (const [k, id] of Object.entries(CUT)) {
     const b = bible[k], cut = cuts.find((x) => x.id.endsWith(k)); if (!cut) throw Error('사진이 없음 ' + k);
     if (have.has('PP/' + id)) continue;
-    put({ id: 'PP/' + id, area: 'PULSE', lane: REV, sub: '사진 글', title: clip(b.text), kind: '메일', when: `멤버 글 ${F.photoInterval}편에 한 번`, who: [b.member], cond: all(picked, T('DAY 8부터')),
+    put({ id: 'PP/' + id, area: 'PULSE', lane: REV, sub: '사진 글', title: clip(b.text), kind: '메일', when: `멤버 글 ${F.photoInterval}편에 한 번`, who: [b.member], cond: all(picked, T('첫 소개 글을 올린 뒤(5주 금요일부터)')),
       beats: [{ id: 'main', lines: [[NAME[b.member], b.text], ['', b.media]], ask: [{ ...OK, lines: [[NAME[b.member], b.text], ...(b.comments ?? []).map((x) => ['댓글', x])] }, STOP] }], src: SRC });
   }
   put({ id: 'PP/J02', area: 'PULSE', lane: REV, sub: '사진 글', title: bible.J02.text, kind: 'PULSE', when: `앞 글이 올라온 ${bible.J02.delay}분 뒤`, who: ['T20'], cond: T(`「${clip(bible.J01.text)}」 그대로 올림 · “앙증맞다” 댓글이 달림`, at('PP/J01', 'ok')), beats: [{ id: 'main', lines: [['안준희', bible.J02.text]] }], src: SRC });
@@ -58,10 +59,10 @@ export default function feed(c) {
   J.trolls.forEach((t, i) => put({ id: `TROLL/${i}`, area: 'PULSE', lane: REV, sub: '악플과 소문 대응', title: clip(t.text), kind: '메일', when: `DAY ${TROLL.startDay + 1}부터 · ${TROLL.everyDays}일마다 하나`, who: IDS,
     cond: { any: [T(`그룹 여론 ${TROLL.opinionBelow} 미만`), T(`그룹 인기 ${TROLL.popularityAtLeast} 이상`)] },
     beats: [{ id: 'main', lines: [['알림', `[모니터링] ${t.text}`]], ask: [
-      { id: 'ignore', label: '무시한다', fx: t.rumor ? [`그룹 여론 ${num(TROLL.ignoreOpinion)}`] : [], lines: [['', TR.desc.ignore]] },
-      { id: 'notice', label: '공지를 낸다', fx: [`그룹 여론 ${num(TROLL.noticeOpinion)}`], lines: [['', TR.desc.notice]] },
-      { id: 'legal', label: '법적 대응한다', fx: [`회사 잔고 ${num(-TROLL.legalCost)}원`, `그룹 여론 ${num(TROLL.legalOpinion)}`], cond: T(`잔고 ${TROLL.legalCost.toLocaleString('ko-KR')}원 이상`) }] },
-    { id: 'tell', lines: [['', TR.askTell.replace('{name', '{이름')]], ask: [{ id: 'yes', label: TR.yes, fx: [`그 멤버 멘탈 ${num(TROLL.tellMental)}(법적 대응이면 ${num(TROLL.tellMental + TROLL.legalMental)})`, `그 멤버 신뢰도 ${num(TROLL.tellRapport)}`], lines: [['', TR.desc.yes]] }, { id: 'no', label: TR.no, lines: [['', TR.desc.no]] }] },
+      { id: 'ignore', label: '무시한다', fx: t.rumor ? [vn(`그룹 여론 ${num(TROLL.ignoreOpinion)}`, '', 'opinion', TROLL.ignoreOpinion)] : [], lines: [['', TR.desc.ignore]] },
+      { id: 'notice', label: '공지를 낸다', fx: [vn(`그룹 여론 ${num(TROLL.noticeOpinion)}`, '', 'opinion', TROLL.noticeOpinion)], lines: [['', TR.desc.notice]] },
+      { id: 'legal', label: '법적 대응한다', fx: [vn(`회사 잔고 ${num(-TROLL.legalCost)}원`, '', 'cash', -TROLL.legalCost / 1e4), vn(`그룹 여론 ${num(TROLL.legalOpinion)}`, '', 'opinion', TROLL.legalOpinion)], cond: T(`잔고 ${TROLL.legalCost.toLocaleString('ko-KR')}원 이상`) }] },
+    { id: 'tell', lines: [['', TR.askTell.replace('{name', '{이름')]], ask: [{ id: 'yes', label: TR.yes, fx: [vn(`그 멤버 멘탈 ${num(TROLL.tellMental)}(법적 대응이면 ${num(TROLL.tellMental + TROLL.legalMental)})`, 'each', 'mental', TROLL.tellMental), vn(`그 멤버 신뢰도 ${num(TROLL.tellRapport)}`, 'each', 'rapport', TROLL.tellRapport)], lines: [['', TR.desc.yes]] }, { id: 'no', label: TR.no, lines: [['', TR.desc.no]] }] },
     { id: 'found', wait: `공지나 법적 대응이면 다음 날 밤 · 무시했으면 ${TROLL.findAfterDays}일 뒤 밤`, kind: '결과', cond: T('“알리지 않는다” 고름', at(`TROLL/${i}`, 'no', 'tell')), lines: [['', '{이름:이/가} 매니저가 알면서 말하지 않은 악플을 직접 봤다'], ['', `그 멤버 멘탈 ${num(TROLL.foundMental)} · 그 멤버 경계심 ${num(TROLL.foundGuard)}`]] }], src: SRC }));
   const trolls = (ans, beat, t) => any(J.trolls.map((_, i) => ({ t, from: at(`TROLL/${i}`, ans, beat) })));
 
@@ -164,7 +165,7 @@ export default function feed(c) {
   const pairName = (p) => p.split('|').map((m) => NAME[m]).join(' · ');
   const asked = (who) => any(T(`${who} 영상 부탁에 “회사에 그대로 올린다” 고름`, at('INC/duo_request', 'pass_up')), all(T(`${who} 영상 부탁에 “내가 기획해서 올린다” 고름`, at('INC/duo_request', 'plan')), T('기획이 통과함')));
   const told = '다음 업무를 마친 뒤 LINK로', film2 = T('그날 둘의 영상 촬영이 잘됨'), sayL = (who, t) => t.split('\n').map((l) => [NAME[who], l, told]);
-  for (const [p, x] of Object.entries(core.first_team_stories.pitches)) put({ ...(p === 'T01|T03' ? { old: true } : {}), id: 'CLIP/' + p.replace('|', '-'), area: 'PULSE', lane: OFF, sub: '둘이 찍은 영상', title: clip(x.caption.split('\n')[0].replace(/^.*〈|〉.*$/g, '')) + ` · ${pairName(p)}`, kind: 'PULSE', when: '둘이 찍기로 한 날', day: W2, who: p.split('|'), cond: all(asked(pairName(p)), film2), beats: [{ id: 'post', lines: [...x.room.split('\n').map((l) => ['', l]), pickLine, ['찍은 영상', x.caption], said(x.fan)], ask: [{ ...post[0], fx: ['“내가 기획해서 올린다”를 골랐던 영상이면 그룹 팬덤 +1'], lines: sayL(x.from, x.after) }, post[1]] }], src: 'game/src/core/first-team-stories.ts' });
+  for (const [p, x] of Object.entries(core.first_team_stories.pitches)) put({ ...(p === 'T01|T03' ? { old: true } : {}), id: 'CLIP/' + p.replace('|', '-'), area: 'PULSE', lane: OFF, sub: '둘이 찍은 영상', title: clip(x.caption.split('\n')[0].replace(/^.*〈|〉.*$/g, '')) + ` · ${pairName(p)}`, kind: 'PULSE', when: '둘이 찍기로 한 날', day: W2, who: p.split('|'), cond: all(asked(pairName(p)), film2), beats: [{ id: 'post', lines: [...x.room.split('\n').map((l) => ['', l]), pickLine, ['찍은 영상', x.caption], said(x.fan)], ask: [{ ...post[0], fx: [vn('“내가 기획해서 올린다”를 골랐던 영상이면 그룹 팬덤 +1', '', 'fandom', 1, 'if')], lines: sayL(x.from, x.after) }, post[1]] }], src: 'game/src/core/first-team-stories.ts' });
   // 승재와 도하의 문 장면: 부탁의 답(DOOR/offer) → 촬영(DOOR/shoot · DOOR/mirror)에서 고른 쪽
   const DOOR = { mirror: ['거울에 비친 쪽', 'DOOR/mirror'], lock: ['문을 잠근 쪽', 'DOOR/shoot'], again: ['유리문 너머로 다시 찍은 쪽', 'DOOR/shoot'], bag: ['가방 이야기', 'DOOR/shoot'], trim: ['짧게 자른 쪽', 'DOOR/shoot'], edit: ['승재와 도하가 다시 만든 쪽', 'DOOR/shoot'] };
   const P13 = core.first_team_stories.pitches['T01|T03'], [FAR] = pull(/t\.door==='trim'\?'([^']+)'/, ST0), back = { bag: P13.after, trim: FAR, edit: FAR };

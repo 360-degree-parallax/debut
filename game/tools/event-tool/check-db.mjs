@@ -1,7 +1,10 @@
-// 이벤트 툴의 자료 검사. 툴 · 저장소에 넣기(event-apply.mjs) · 시험이 같이 쓴다. 툴에 글 그대로 끼워 넣으므로 import를 쓰지 않는다.
+// 이벤트 툴의 자료 검사. 툴 · 저장소에 넣기(event-apply.mjs) · 시험이 같이 쓴다. import는 화면이 없는 순수 파일(app/time.mjs)만 쓴다.
 //   db = event-db.json, days = event-days.json의 scenes, ids = 게임에 있던 이벤트 { id: [답 id, …] }(없으면 있던 이벤트를 가리키는 것은 보지 않는다)
 //   → [{ where, text, soft? }]  where = 툴에서 찾아갈 id(이벤트 · 지표 · 맵 · 멤버), soft = 알리기만 하고 저장은 된다
+import { blockers, blockText, timing } from './app/time.mjs';
+
 const TEAM = ['T01', 'T02', 'T03', 'T20'];
+const TEAM_NAME = { T01: '표승재', T02: '진태건', T03: '남도하', T20: '안준희' };
 /** 게임에 있던 지표(누구 값인가 → 이름). 게임과 같은지는 event-db.test.ts가 본다 */
 const STATS = {
   member: { chemi: '호감도', rapport: '신뢰도', guard: '경계심', stamina: '체력', mental: '멘탈', motivation: '의욕', vocal: '보컬', dance: '댄스', rap: '래핑', stage: '장악', variety: '예능', allure: '매혹', comm: '소통' },
@@ -77,22 +80,73 @@ export const AFTER = {
   'd5.held': ['d5.office'], 'd5.internal': ['d5.office'], 'd7.exit': ['d1.leave'], 'w07.side-route': ['w05.side-train'], 'w08.side-receipt': ['w08.side-wedding'],
 };
 /** 시간대마다 적을 수 있는 시각. 저녁 = 밤 · 외부 이야기 */
-const HOURS = { morning: ['아침', '06:00', '11:59'], start: ['연습 전', '08:00', '10:59'], noon: ['점심', '11:00', '14:59'], end: ['연습 끝', '15:00', '17:59'], night: ['밤', '18:00', '23:59'], side: ['외부 이야기', '18:00', '23:59'] };
+const HOURS = { morning: ['아침', '06:00', '11:59'], start: ['연습 전', '08:00', '10:59'], noon: ['점심', '11:00', '14:59'], end: ['연습 끝', '15:00', '18:00'], night: ['밤', '18:00', '23:59'], side: ['외부 이야기', '18:00', '23:59'] };
 /** 답에 더하는 지표의 양. 관계 · 상태 · 그룹은 한 번에 20까지, 매니저 기술은 +1~+5 */
-const BY20 = ['chemi', 'rapport', 'guard', 'stamina', 'mental', 'motivation', 'popularity', 'fandom', 'opinion'];
-const BY5 = ['route', 'coord', 'speed', 'health', 'mind', 'mediate', 'coach', 'plan', 'scout', 'negotiate', 'press', 'network', 'observe', 'sense', 'office'];
+export const BY20 = ['chemi', 'rapport', 'guard', 'stamina', 'mental', 'motivation', 'popularity', 'fandom', 'opinion'];
+export const BY5 = ['route', 'coord', 'speed', 'health', 'mind', 'mediate', 'coach', 'plan', 'scout', 'negotiate', 'press', 'network', 'observe', 'sense', 'office'];
 /** 나눠 읽는 장면. 제목이 없으면 게임이 나누지 않는다(weekly-prologue.ts beatCopy) */
 const SPLIT = ['w2.brow', 'w02.lesson', 'w3.files', 'd3.files', 'w3.retake', 'w4.intro', 'd4.morning', 'w8.pay', 'w08', 'w8.again'];
 /** 첫 주 · 2~8주 · 그 뒤 */
 const band = (day) => (day < 7 ? 0 : day < 56 ? 1 : 2);
 
-export function check(db, days, ids) {
-  const { stats = {}, maps = {}, events = {}, start = {}, marks = {}, lines = {} } = db, out = [], seen = new Set();
+/**
+ * 같은 차례를 쓰는 것을 한 기간에 여럿 옮겼을 때. 차례는 range.mjs의 lanes: { k 이름, g 간격(일), late 2주년 뒤 간격, every 그 날수의 배수에만,
+ * week 주에 하나, soft 알리기만, why }. 어느 차례로도 다 못 넣으면 막고(soft 아님), 앞의 상황에 따라 다르면 알린다(soft). 까지가 없는 것은 안 센다.
+ */
+export function crowded(marks, range) {
+  const lanes = new Map(), out = [];
+  for (const [key, m] of Object.entries(marks ?? {})) {
+    const at = m?.at;
+    if (at?.until === undefined) continue;
+    for (const l of range?.[key.slice(0, key.lastIndexOf('#'))]?.lanes ?? []) (lanes.get(l.k) ?? lanes.set(l.k, { ...l, items: [] }).get(l.k)).items.push({ key, day: at.day, until: at.until });
+  }
+  for (const { g = 1, late, every, week, soft, why, items } of lanes.values()) {
+    if (items.length < 2) continue;
+    const gap = (b) => (late && b >= 699 ? late : g);
+    const free = (d, last, b) => (!every || d % every === 0) && (week ? Math.floor(d / 7) !== Math.floor(last / 7) : d - last >= gap(b));
+    let sure = false;
+    for (const a of new Set(items.map((x) => x.day))) for (const b of new Set(items.map((x) => x.until))) {
+      const inside = items.filter((x) => x.day >= a && x.until <= b);
+      let cap = 0;
+      for (let d = a, last = -99; d <= b; d++) if (free(d, last, b)) { cap++; last = d; }
+      if (inside.length <= cap) continue;
+      sure = true;
+      for (const x of inside) out.push({ key: x.key, soft, text: `${soft ? '이 기간에 다 못 나올 수 있어요.' : `이 기간에 다 나올 수 없어요. 같은 차례를 쓰는 것이 ${inside.length}개인데 ${cap}개까지만 나와요.`} ${why}` });
+    }
+    if (sure) continue;
+    // 게임처럼 끝이 가까운 것부터. 바로 앞날에 차례를 쓴 가장 나쁜 때도 본다
+    const first = Math.min(...items.map((x) => x.day)), end = Math.max(...items.map((x) => x.until)), left = new Set(items);
+    for (let d = first, last = first - 1; d <= end; d++) {
+      const next = [...left].filter((x) => x.day <= d && x.until >= d).sort((a, b) => a.until - b.until)[0];
+      if (next && free(d, last, next.until)) { left.delete(next); last = d; }
+    }
+    for (const x of left) out.push({ key: x.key, soft: true, text: `이 기간에 다 못 나올 수 있어요. ${why}` });
+  }
+  return out;
+}
+
+/** 톡 답의 관계 점수가 넘지 않는지 → ''이면 괜찮음. max = 그 답의 총점(기본 2) */
+export function relWhy(rel, max = 2) {
+  const list = Object.values(rel ?? {});
+  if (!rel || !list.every((n) => Number.isFinite(n) && Math.abs(n) <= 20)) return '점수는 -20부터 20까지의 숫자예요.';
+  return (rel.c > 0 ? rel.c : 0) + (rel.r > 0 ? rel.r : 0) > max ? `톡 답 하나의 호감 · 신뢰는 합쳐 ${max}점까지예요(DEC-138).` : '';
+}
+/** 날(부터 · 까지)이 범위(move/range.mjs) 안인가. app/time.mjs의 rangeWhy와 같다 */
+const fits = ({ from, to, days, need, every }, day, until) => day >= from && day <= to && !(until > to) && (!days || days.includes(day % 7))
+  && (!need && !every || Array.from({ length: Math.min((until ?? to) - day, every?.[0] ?? 6) + 1 }, (_, i) => day + i).some((d) => (!need || need.includes(d % 7)) && (!every || d % every[0] >= every[1])));
+export function check(db, days, ids, move = ids?.move, range = ids?.range) { // move = 날을 옮길 수 있는 있던 이벤트(move/index.mjs)
+  const { stats = {}, maps = {}, events = {}, start = {}, marks = {}, lines = {}, patch = {} } = db, out = [], seen = new Set();
   const bad = (where, text, soft) => { if (!seen.has(where + '\n' + text)) { seen.add(where + '\n' + text); out.push({ where, text, ...(soft ? { soft: true } : {}) }); } };
   /** 손으로 고친 파일은 모양이 틀릴 수 있다. 멈추지 않고 그 자리만 알린다 */
   const broken = new Set(), each = (box, fn, name = (id) => id) => { for (const [id, v] of Object.entries(box)) try { fn(id, v); } catch { broken.add(id); bad(name(id), '자료의 모양이 맞지 않아요. 툴에서 다시 저장해 주세요.'); } };
   const num = Number.isFinite, blank = (t) => typeof t !== 'string' || !t.trim();
   const STAT = new Map([...Object.entries(STATS).flatMap(([who, l]) => Object.entries(l).map(([k, name]) => [k, { name, who }])), ...Object.entries(stats)]);
+  // 고친 수치. 톡 점수의 총점(2점 · 짧은 답 1점)은 DEC-138
+  for (const [id, row] of Object.entries(patch)) {
+    const why = !row || !('v' in row) || !('was' in row) ? '자료의 모양이 맞지 않아요. 툴에서 다시 저장해 주세요.'
+      : id.startsWith('talk-rewards.json#') ? relWhy(row.v) : !num(row.v) || !row.v || Math.abs(row.v) > 20 ? '수치는 한 번에 1부터 20까지예요.' : '';
+    if (why) bad('고친 수치 ' + id, why);
+  }
   const EV = new Map(Object.entries(events)), old = ids && new Map(Array.isArray(ids) ? ids.map((x) => [x, null]) : Object.entries(ids));
   const asks = (e) => e.cmds.filter((c) => c.c === 'ask').flatMap((c) => c.opts), gos = (e) => [...asks(e), ...e.cmds.flatMap((c) => (c.c === 'if' ? c.arms : []))].flatMap((x) => (x.go === undefined ? [] : [x.go]));
 
@@ -155,7 +209,7 @@ export function check(db, days, ids) {
   };
 
   each(stats, (id, d) => {
-    if (!id.startsWith('v.') || !['team', 'member'].includes(d.who) || !['num', 'flag'].includes(d.type) || ![d.init, d.min, d.max].every(num) || (d.type === 'flag' && (d.min !== 0 || d.max !== 1))) throw 0;
+    if (!id.startsWith('v.') || !['team', 'member'].includes(d.who) || !['num', 'flag'].includes(d.type) || ![d.init, d.min, d.max].every(num) || ![d.desc, d.group].every((x) => x === undefined || typeof x === 'string') || (d.type === 'flag' && (d.min !== 0 || d.max !== 1))) throw 0;
     if (blank(d.name)) bad(id, '지표 이름을 적어 주세요.');
     else if ([...STAT].some(([k, x]) => k !== id && (x.name === d.name || (k === 'balance' && d.name === '가진 돈')))) bad(id, `「${d.name}」 이름을 쓰는 지표가 또 있어요. 이름을 바꿔 주세요.`);
     if (d.min > d.max) bad(id, '가장 작은 값이 가장 큰 값보다 커요.');
@@ -278,8 +332,8 @@ export function check(db, days, ids) {
       if (!!r.send !== home.send) bad(at, '화면으로 볼지 LINK · 메일로 보낼지는 바꿀 수 없어요.');
       if (LOCK[id]) { if (day !== home.day || r.until !== home.until || r.spot !== home.spot) bad(at, '옮길 수 없는 장면이에요. ' + LOCK[id]); }
       else {
-        if (band(day) !== band(home.day)) bad(at, ['첫 주 장면은 첫 주 안에서만 옮길 수 있어요.', '2~8주 장면은 2주부터 8주 사이에서만 옮길 수 있어요.', '9주 뒤 장면은 9주 뒤에만 놓을 수 있어요.'][band(home.day)]);
-        else if (band(day) === 0 && day > 3) bad(at, '첫 주 장면은 월~목에만 놓을 수 있어요.');
+        if (band(day) !== band(home.day)) bad(at, '설정된 기간 안에서만 옮길 수 있어요. ' + ['첫 주 장면은 첫 주 안에서만 옮길 수 있어요.', '2~8주 장면은 2주부터 8주 사이에서만 옮길 수 있어요.', '9주 뒤 장면은 9주 뒤에만 놓을 수 있어요.'][band(home.day)]);
+        else if (band(day) === 0 && day > 3) bad(at, '설정된 기간 안에서만 옮길 수 있어요. 첫 주 장면은 월~목에만 놓을 수 있어요.');
         if ((r.spot === 'side') !== (home.spot === 'side')) bad(at, home.spot === 'side' ? '외부 이야기 장면은 「밤의 외부 이야기」에만 놓을 수 있어요.' : '이 장면은 「밤의 외부 이야기」에 놓을 수 없어요.');
       }
       if ((SPLIT.includes(id) && blank(r.title)) || (!blank(r.title) && r.time === undefined)) bad(at, '이 장면은 제목과 시각이 있어야 해요.');
@@ -309,10 +363,18 @@ export function check(db, days, ids) {
       if (d && (v < (d.min ?? 0) || v > (d.max ?? Infinity))) bad(who, `「${d.name}」 처음 값이 넣을 수 있는 범위를 벗어났어요.`);
     }
   });
+  for (const p of crowded(marks, range)) bad(p.key, p.text, p.soft);
   each(marks, (key, m) => {
     const ev = key.slice(0, key.lastIndexOf('#'));
     if (!ev) throw 0;
     ref(key, { ev });
+    if (m.at !== undefined) {
+      const { day, until = day } = m.at, whole = (n) => Number.isInteger(n) && n >= 0 && n <= 755; // 108주
+      if (move && !move.includes(ev) || key !== ev + '#main') bad(key, '아직 옮길 수 없는 이벤트예요. 옮긴 것을 빼 주세요.');
+      if (!whole(day) || !whole(until) || until < day) bad(key, '옮긴 날이 맞지 않아요. 1~108주차 안에서, 끝은 시작 뒤로 골라 주세요.');
+      else if (range?.[ev] && !fits(range[ev], day, m.at.until)) bad(key, '설정된 기간 안에서만 옮길 수 있어요. ' + range[ev].why);
+      else if (m.at.until - day + 1 < range?.[ev]?.min) bad(key, range[ev].minWhy);
+    }
     cond(key, m.if);
     if (m.if && LOCK[ev.slice(4)] && ev.startsWith('TUT/')) bad(key, '조건을 걸 수 없는 장면이에요. ' + LOCK[ev.slice(4)]);
     for (const [ans, l] of Object.entries(m.fx ?? {})) {
@@ -331,5 +393,15 @@ export function check(db, days, ids) {
       if (add.some((t) => only(t) && only(t) !== only(at))) bad(tool(id), '줄이 나오는 조건은 바꿀 수 없어요.');
     }
   }, tool);
+  // ── 타임라인의 막힘(툴 화면과 같은 함수). 새 이벤트가 낀 것만 본다: 있던 장면끼리의 겹침은 게임에 원래 있던 것이다
+  try {
+    const items = Object.entries(days).flatMap(([key, row]) => {
+      const e = events[key], id = e || key.includes('/') || key.startsWith('e.') ? key : 'TUT/' + key;
+      if (!Number.isInteger(row?.day) || (!e && key.startsWith('e.'))) return [];
+      const v = e ? { ...e, id, own: true } : { id, title: row.title ?? id, who: [] };
+      return [{ v, t: timing(v, row) }];
+    });
+    for (const b of blockers(items, (m) => TEAM_NAME[m] ?? m)) if (b.ids.some((id) => Object.hasOwn(events, id))) bad(b.ids[1], blockText(b));
+  } catch { /* 모양이 틀린 자료는 위에서 알렸다 */ }
   return out;
 }
