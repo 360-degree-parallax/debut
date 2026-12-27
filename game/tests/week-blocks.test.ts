@@ -1,4 +1,5 @@
 // 주간 일정 A+B(09-handoff/weekly-ab.md §5 인수 검사 중 엔진으로 재현할 수 있는 것).
+import {answerStories} from './answer-stories';
 import {expect,it} from 'vitest';
 import {act,newStoryGame,R,enterMain} from '../src/game';
 import {blockOfferTask,ensureHand} from '../src/core/hand';
@@ -122,6 +123,7 @@ it('확정한 평일은 하루씩 다시 누르지 않고 금요일 밤을 지�
     // 사건 · 전화 등 선택이 필요하면 첫 선택지로 답하고 이어 간다(실제 화면에서는 플레이어가 고름)
     for(const i of openIncidents(s)){const o=incidentDef(i.id)?.options.find(x=>optionOpen(s,x,R));if(o)act.choose(s,i.uid,o.id);}
     if(s.chat?.call)declineCall(s,R);
+    answerStories(s);
     if(pendingCheckIn(s))answerCheckIn(s,R,false);
     if(weekendInvite(s,R)){invited=true;expect(answerWeekend(s,R,s.day,true)).toBe(true);}
     if(s.phase==='morning'&&dilemma(s,draft(s,R),R)&&route(draft(s,R))<0){const w=draft(s,R);chooseRoute(s,w,1,R);s.studio=w;}
@@ -154,6 +156,7 @@ it('주간 결과 카드: 사건에 답하고 이어 가도(카드를 본 뒤에
     act.week.seen(s); // 카드 버튼을 누름
     for(const i of openIncidents(s)){const o=incidentDef(i.id)?.options.find(x=>optionOpen(s,x,R));if(o)act.choose(s,i.uid,o.id);}
     if(s.chat?.call)declineCall(s,R);
+    answerStories(s);
     if(pendingCheckIn(s))answerCheckIn(s,R,false);
     if(weekendInvite(s,R))answerWeekend(s,R,s.day,true);
     if(s.phase==='morning'&&dilemma(s,draft(s,R),R)&&route(draft(s,R))<0){const w=draft(s,R);chooseRoute(s,w,1,R);s.studio=w;}

@@ -1,5 +1,6 @@
 // DEC-197 하루씩 진행: 하루 진행 중에 답할 기회 없이 만료되던 사건. 오늘 첫 사건에서 멈추고(「일이 있는 날」),
 // 둘째부터는 그날이 끝날 때까지 열어 두며, 답하지 않고 넘기면 지금 규칙대로 처리한다. 사건 값(기한 · 효과)은 그대로.
+import {answerStories} from './answer-stories';
 import {describe,expect,it} from 'vitest';
 import {act,newStoryGame,R} from '../src/game';
 import {ensureHand} from '../src/core/hand';
@@ -65,6 +66,7 @@ describe('일이 있는 날', () => {
     expect(dueOf(s,second)).toBe(s.day*1440+1439);
     expect(dueLink(s)).toBeUndefined(); // 창으로 막지 않고 하루 화면에서 답함
     expect(needsChoice(s,R)).toBe('');
+    answerStories(s); // 이야기 LINK는 답해야 넘어간다
     expect(act.week.next(s,70)).not.toBeNull();
     expect(second.status).toBe('expired');
   });

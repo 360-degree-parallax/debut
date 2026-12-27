@@ -181,9 +181,9 @@ export function nightItems(s: GameState, R: Rules, p: NightInput): NightItem[] {
     if (i.kind !== 'link' || !room || rooms.has(room)) continue;
     rooms.add(room);
     const due = talkDue(s, R, room), urgent = talks.has(room), first = p.link?.room === room;
-    add({ key: i.key, room, label: first ? p.link!.label : fill(TEXT.reply, { 이름: who(room) }), face: face(room),
+    add({ key: i.key, room, label: first ? p.link!.label : fill(TEXT.reply, { 이름: who(room) }), face: face(room), ...(i.must ? { must: true } : {}),
       act: first ? { type: 'firstLink', room } : { type: 'talk', room }, due,
-      ...(urgent ? { chip: 'talk', aria: talks.get(room)! } : {}) }, urgent && due === 'today' ? 19 : DUE_ORDER[due]);
+      ...(urgent ? { chip: 'talk', aria: talks.get(room)! } : {}) }, i.must ? 11 : urgent && due === 'today' ? 19 : DUE_ORDER[due]);
   }
   // end-day 목록에 없는 급한 톡
   for (const [room, label] of talks) {

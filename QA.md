@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+- 2026-12-27 · 전화가 최대 25일 늦던 결함: 다른 멤버의 이야기 LINK에 답이 남으면 울리지 않았다. 재현 `node tools/event-compare/moved/trace.mjs <game> <출력> CALL/phone03`(이벤트 툴 PR에 있음). 고친 뒤 확인 `tests/contact-queue.test.ts` · `tests/story-wait.test.ts` · `tests/story-wait-ui.mjs`(가로 여섯 크기). 실제 폰은 미확인.
+
 2026-12-27 · Claude · `claude/link-live-practice` · [#466](https://github.com/360-degree-parallax/debut/pull/466) · `npm run check` 5,030개 통과(main 합치기 전), `live-link-ui` 여섯 크기 통과. `practice-live-ui`는 고치기 전에도 같은 두 곳(667×375 화면 밖, 합숙 날 기다림)에서 실패하며 원인 확인 필요. 실기기 재검 남음.
 
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴과 비주얼노벨 지표 게이지 검토 중
