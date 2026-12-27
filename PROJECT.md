@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+- 2026-12-27 · Claude · `claude/night-turn-art` · 사용자 확정, 병합 때 적용 · 평일 하루 넘김 화면을 멤버 그림 · 주차 · 요일 줄 · 체력으로 바꿈([DEC-269](06-decisions/decision-log.md) 정정). 있던 숙소 그림 네 장과 효과음을 써서 새 산출물은 없고 제작 완료 수 · 분모 · 합계는 유지.
+
 - 2026-12-27 · Codex · `codex/event-routes` · 미병합. [기간과 조건 분기 적용 기준](game/docs/event-tool/BRANCH-RULES.md)을 정하고 기간 조건과 묶음 편집, 저장 검사를 추가했다. 원고·일정과 제작 완료 수·분모·합계는 유지한다.
 
 - 2026-12-27 · 전화와 이야기 LINK · [#468](https://github.com/360-degree-parallax/debut/pull/468) · 2026-12-27 배포 · 전화는 거는 멤버에게 답할 LINK만 기다리고, 이야기 LINK(개인톡 · 단톡)는 답해야 평일을 마친다. 제작 진행판의 완료 수는 그대로다. 남은 일: 실제 폰 확인.

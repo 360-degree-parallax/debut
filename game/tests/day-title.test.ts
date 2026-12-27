@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { dayStrip, titleArt, weekStrip } from '../src/ui/chapter';
-import { R } from '../src/game';
+import { nightArt } from '../src/ui/night-turn';
+import { F, R } from '../src/game';
+import { calOf, weekday } from '../src/core/calendar';
+import { monday } from './week1';
 
 const cp = R.opening.checkpoints;
-const files = Object.keys(import.meta.glob('../public/art/story/*.webp'));
+const files = Object.keys(import.meta.glob(['../public/art/story/*.webp', '../public/art/day/*.webp']));
 const row = (cells: { label: string; state: string }[]) => cells.map((c) => c.label + ':' + c.state);
 
 describe('하루 제목 화면의 줄과 그림', () => {
@@ -24,5 +27,23 @@ describe('하루 제목 화면의 줄과 그림', () => {
       expect(files).toContain('../public/' + titleArt(n, true)!.src);
       expect(titleArt(n, false)).toBeUndefined();
     }
+  });
+});
+
+describe('평일 하루 넘김 그림', () => {
+  const s = monday(), days = [...Array(7)].map((_, i) => 14 + i);
+  const wd = (d: number) => weekday(d, calOf(s, F));
+  it('화 · 수 · 목 · 금 아침에 네 명이 한 번씩, 저장소에 있는 그림', () => {
+    const shown = days.filter((d) => nightArt(s, d));
+    expect(shown.map(wd).sort()).toEqual([1, 2, 3, 4]);
+    expect(new Set(shown.map((d) => nightArt(s, d)!.id)).size).toBe(4);
+    for (const d of shown) expect(files).toContain('../public/' + nightArt(s, d)!.src);
+    expect(nightArt(s, days.find((d) => wd(d) === 2)! - 14)).toBeUndefined();
+  });
+  it('팀에 없는 멤버의 그림은 나오지 않는다', () => {
+    const day = days.find((d) => wd(d) === 2)!, two = { ...s, members: s.members.filter((m) => m.id !== 'T02') };
+    expect(nightArt(s, day)!.id).toBe('T02');
+    expect(two.members.map((m) => m.id)).toContain(nightArt(two, day)!.id);
+    expect(nightArt({ ...s, members: [] }, day)).toBeUndefined();
   });
 });
