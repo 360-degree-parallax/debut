@@ -97,6 +97,7 @@ import './week-blocks.css';
 import './week-duo.css';
 import './practice-line.css';
 import './morning-detail.css';
+import './stamina-ring.css';
 import './morning-swap.css';
 import './goal-monday.css';
 import './ready-ring.css';

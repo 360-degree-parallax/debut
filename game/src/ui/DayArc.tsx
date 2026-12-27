@@ -4,7 +4,8 @@
 import { MemberScreen, standing, type Standing } from './member-art';
 import { People } from './People';
 import { sides as sidesClip, stand, type Stand } from './day-arc-stand';
-import { PxCells, PxFace, TILES } from './pixel';
+import { PxCells, TILES } from './pixel';
+import { StaminaRing } from './stamina-ring';
 import { RunFaces } from './day-grow';
 import { HAND_DATA } from '../core/hand';
 import { slotGain } from './sun-home-view';
@@ -155,9 +156,9 @@ const Title = ({ x, y, time, name, sub, gain, long }: { x: number; y: number; ti
     {sub && <span>{sub}</span>}
     {gain}
   </div>;
-function Stamina({ s }: { s: GameState }) {
+function Stamina({ s, small }: { s: GameState; /** 고르는 중: 카드에 자리를 내줌 */ small?: boolean }) {
   return <ul class="arc-stamina" aria-label="멤버 체력">{s.members.map((m) => { const v = Math.round(m.state.stamina); return <li key={m.id} class={v < R.studio.lowStamina ? 'low' : ''} aria-label={`${m.name} 체력 ${v}`}>
-    <PxFace id={m.id} /><PxCells v={v / 100} low={v < R.studio.lowStamina} /><b>{v}</b>
+    <StaminaRing id={m.id} v={v} low={v < R.studio.lowStamina} d={small ? 28 : 41} />
   </li>; })}</ul>;
 }
 
@@ -352,7 +353,7 @@ export function ArcHome(p: ArcHomeProps) {
       <Title x={x} y={y} time={time} name={name} long={narrow && name.length > 5}
         sub={show?.lastRank ? fill(T.lastRank, { n: String(show.lastRank) }) : (fixed && 'drill' in fixed && fixed.drill ? p.drillLock : combo)}
         gain={!show && !choosing && gain ? <span class="gain">{gain.text} <b class={gain.rest ? 'pink' : ''}>{gain.value}</b></span> : undefined} />
-      {show && <div class="arc-faces" style={at(x + 6, chipY - 14)}><Stamina s={s} /></div>}
+      {show && <div class="arc-faces" style={at(x + 6, chipY - 14)}><Stamina s={s} small={!!asking0} /></div>}
       {!show && <div class="arc-chips" style={{ left: px(x + 2), top: py(chipY), maxWidth: px(b - x - 12) }}>
         {!pl.locked && <button type="button" class="arc-chip" onClick={() => { run((z) => { const h = z.hand?.slots[id]; if (h) p.onClearSlot(z, id); }); setPicked(id); setGrown(null); }}>{T.again}</button>}
         {canWay && <button type="button" class="arc-chip" onClick={() => p.onWay(id)}>{T.way}</button>}

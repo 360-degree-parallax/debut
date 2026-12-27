@@ -119,11 +119,6 @@
 .wrap.app .arc-faces{position:absolute;z-index:8}
 .wrap.app .arc-stamina{list-style:none;margin:0;padding:0;display:flex;gap:calc(22 * var(--u))}
 .arc-stamina li{display:grid;justify-items:center;gap:3px}
-.arc-stamina i{display:grid;place-items:center;border-radius:50%;padding:max(3px,calc(5 * var(--u)));background:conic-gradient(var(--fl-mint) var(--v),#ffffff28 0)}
-.arc-stamina li.low i{background:conic-gradient(var(--fl-coral) var(--v),#ffffff28 0)}
-.wrap.app .arc-stamina .fcrop{width:calc(42 * var(--u))!important;height:calc(42 * var(--u))!important;min-width:30px;min-height:30px;border:2px solid #120c24}
-.arc-stamina b{font-family:var(--font-display);font-size:var(--min);color:var(--fl-mint);line-height:1.1}
-.arc-stamina li.low b{color:var(--fl-coral)}
 
 /* 출발(YA5) */
 .wrap.app .arc.arc-over{position:absolute;inset:0;z-index:20}

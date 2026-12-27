@@ -23,10 +23,8 @@
 .wrap.app .arc .run-row .sun-faces{position:absolute;z-index:11;left:var(--x);bottom:13.3%;margin:0;padding:0;list-style:none;display:flex;gap:max(2px,calc(7 * var(--u)))}
 .wrap.app .arc .run-row .sun-faces button{display:grid;justify-items:center;align-content:start;width:54px;height:70px;min-width:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .wrap.app .arc .run-row .sun-faces button:focus-visible{outline:2px solid var(--fl-mint)}
-.wrap.app .arc .run-row .sun-faces .px-face{--px-face:54px}
-.wrap.app .arc .run-row .sun-faces .px-cells{margin-top:2px}
-@container (max-width:900px){.wrap.app .arc .run-row .sun-faces button{width:48px;height:64px}.wrap.app .arc .run-row .sun-faces .px-face{--px-face:48px}.wrap.app .arc .run-row .sun-faces .px-cells{width:48px;height:auto}}
-@container (max-height:300px){.wrap.app .arc .run-row .sun-faces button{width:44px;height:56px}.wrap.app .arc .run-row .sun-faces .px-face{--px-face:40px}.wrap.app .arc .run-row .sun-faces .px-cells{width:44px;height:auto}}
+@container (max-width:900px){.wrap.app .arc .run-row .sun-faces button{width:48px;height:64px}}
+@container (max-height:300px){.wrap.app .arc .run-row .sun-faces button{width:44px;height:56px}}
 .wrap.app .arc .sun-faces li{position:relative}
 .wrap.app .arc .sun-faces li>.up{position:absolute;left:50%;bottom:100%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;pointer-events:none;padding-bottom:1px}
 .sun-faces .up>b{font-size:var(--pxm,16px);font-weight:var(--px-w-strong);color:var(--fl-mint)}
@@ -198,8 +196,6 @@
 }
 /* 고르는 중의 체력 줄은 작게(글 아래 · 단추 위) */
 .wrap.app .arc.picking .arc-stamina{gap:calc(12 * var(--u))}
-.wrap.app .arc.picking .arc-stamina .px-face{--px-face:24px}
-.wrap.app .arc.picking .arc-stamina .px-cells{display:none}
 .wrap.app .arc.picking .arc-stamina li{gap:0}
 .wrap.app .df .df-toast>.fcrop{flex:none}
 .wrap.app .arc.picking .arc-card .n{-webkit-line-clamp:3}

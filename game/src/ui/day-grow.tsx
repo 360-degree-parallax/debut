@@ -5,7 +5,7 @@ import { SKILL_LABEL } from '../core/labels';
 import { displayChange } from '../core/points';
 import { R } from '../game';
 import { skillDetail } from './practice-result';
-import { PxCells, PxFace } from './pixel';
+import { StaminaRing } from './stamina-ring';
 
 export interface Grow { skill: SkillId; label: string; value: number; /** 다음 등급까지의 칸: 오늘 전 → 지금(0~1) */ from: number; to: number }
 
@@ -54,7 +54,7 @@ export function RunFaces({ s, on, ups, onPick }: { s: GameState; /** 지금 일�
     return <li key={m.id}>
       {n > 0 && <span class="up"><b>+{n.toLocaleString('ko-KR')}</b></span>}
       <button type="button" data-face={m.id} class={[mine ? 'on' : '', low ? 'low' : ''].join(' ')} aria-label={`${m.name} 상태 보기 · 체력 ${v}`} onClick={() => onPick(m.id)}>
-        <PxFace id={m.id} on={mine} /><PxCells v={v / 100} w={4} low={low} />
+        <StaminaRing id={m.id} v={v} low={low} />
       </button>
     </li>;
   })}</ul>;
