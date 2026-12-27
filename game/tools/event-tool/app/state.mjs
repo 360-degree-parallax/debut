@@ -75,14 +75,14 @@ const ui = {
   page: '이벤트', view: 'map', db: '멤버', item: null, dbItem: null, sel: null, path: null, pick: null, map: '전체', chip: '전체', week: 1, day: 0, check: '',
   f: { how: '', place: '', ch: '', who: '', edit: false }, q: '', dbq: '', detail: false, peek: null, picks: new Set(), multi: false, anchor: null,
   open: new Set(), by: new Set(), acc: new Set(), playAs: '', cam: { x: 0, y: 0, z: 1 }, camSet: false, paneId: null, scroll: {},
-  lw: null, rw: null, lc: false, rc: false, lo: false, panel: null, want: null, full: false,
+  lw: null, rw: null, lc: false, rc: false, lo: false, wrail: false, panel: null, want: null, full: false,
 };
 /** day = 0(1주 월)~755, week = 1~108. 둘은 늘 여기 두 함수로 같이 바꾼다 */
 function setDay(day) { ui.day = Math.min(755, Math.max(0, Math.round(day))); ui.week = Math.floor(ui.day / 7) + 1; }
 /** 주를 바꿔도 요일은 그대로 */
 const setWeek = (week) => setDay((Math.min(108, Math.max(1, Math.round(week))) - 1) * 7 + (ui.day % 7));
 const UIKEY = 'debut.tool.ui';
-const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols'];
+const KEPT = ['page', 'view', 'db', 'item', 'dbItem', 'sel', 'path', 'pick', 'map', 'chip', 'week', 'day', 'check', 'f', 'q', 'dbq', 'detail', 'multi', 'playAs', 'cam', 'camSet', 'paneId', 'peek', 'scroll', 'lw', 'rw', 'lc', 'rc', 'wrail', 'dbf', 'dbShow', 'dbFrom', 'dbForm', 'dbSel', 'mbView', 'mbStat', 'mbWear', 'mbEx', 'mbDay', 'lf', 'lsort', 'lcols'];
 const SETS = ['open', 'by', 'picks', 'acc'];
 function saveUi() {
   try { sessionStorage.setItem(UIKEY, JSON.stringify(Object.fromEntries([...KEPT.map((k) => [k, ui[k]]), ...SETS.map((k) => [k, [...ui[k]]])]))); } catch { /* 못 남기면 처음 화면으로 */ }

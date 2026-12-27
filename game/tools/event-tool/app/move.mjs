@@ -266,13 +266,21 @@ function copyWeek(week, ids) {
 }
 
 // ── 끌기 ──
+/** 터치로 길게 누르는 시간. day.mjs와 같다 */
+const HOLD = 350;
+/** 캘린더의 시간대 줄에 놓을 때 바뀌는 것. 같은 줄이면 없음. 적힌 시각이 그 줄에 안 맞으면 줄의 기본 시각으로. 기간은 시간대를 지킨다 */
+function intoSlot(slot, r) {
+  if (!slot || r?.until > r?.day || slot === (r?.spot === 'side' ? 'night' : r?.spot)) return {};
+  const off = r?.time && !(r.time >= HOURS[slot][0] && r.time <= HOURS[slot][1]);
+  return { spot: slot, ...(off ? { minute: toMinute(CLOCK[slot]) } : {}) };
+}
 /** 놓을 곳: data-drop-day(+ data-drop-spot · data-drop-minute)가 있는 요소, 왼쪽 주차 목록은 data-drop-week */
 function dropAt(x, y) {
   const el = document.elementFromPoint(x, y)?.closest?.('[data-drop-day],[data-drop-week]');
   if (!el) return null;
-  const { dropDay, dropSpot, dropMinute, dropWeek } = el.dataset;
+  const { dropDay, dropSpot, dropMinute, dropWeek, dropSlot } = el.dataset;
   if (dropWeek !== undefined) return { el, week: +dropWeek };
-  return { el, day: +dropDay, spot: dropSpot, minute: dropMinute === undefined ? undefined : +dropMinute };
+  return { el, day: +dropDay, spot: dropSpot, minute: dropMinute === undefined ? undefined : +dropMinute, slot: dropSlot };
 }
 /**
  * el을 끌 수 있게 한다. o = { id, ids?() 함께 옮길 것, day?() 잡은 자리의 날(기간 띠), at?(x, y) → { el, day, spot?, minute? } }.
@@ -293,7 +301,7 @@ function dragMove(el, o) {
       document.body.append(drag.ghost); document.body.classList.add('mv-dragging');
       // 못 놓는 날은 흐리게
       drag.dim = [...document.querySelectorAll('[data-drop-day],[data-drop-week]')].filter((x) => {
-        const t = whereOf({ day: +x.dataset.dropDay, week: x.dataset.dropWeek === undefined ? undefined : +x.dataset.dropWeek }, drag.from);
+        const t = whereOf({ day: +x.dataset.dropDay, week: x.dataset.dropWeek === undefined ? undefined : +x.dataset.dropWeek, slot: x.dataset.dropSlot }, drag.from);
         return !split(drag.ids, toOf(t, drag.from)).ok.length;
       });
       for (const x of drag.dim) x.classList.add('mv-no');
@@ -302,7 +310,7 @@ function dragMove(el, o) {
     const whereOf = (t, from) => (t?.week === undefined ? t : { ...t, day: (t.week - 1) * 7 + ((from ?? rowOf(EV.get(o.id))?.day ?? 0) % 7) });
     const toOf = (t, from) => (v, r) => {
       const delta = t.day - (from ?? r?.day ?? t.day);
-      return { ...(r?.day === undefined ? { day: t.day } : delta ? { day: r.day + delta } : {}), ...(t.spot ? { spot: t.spot } : {}), ...(t.minute === undefined ? {} : { minute: t.minute }) };
+      return { ...(r?.day === undefined ? { day: t.day } : delta ? { day: r.day + delta } : {}), ...intoSlot(t.slot, r), ...(t.spot ? { spot: t.spot } : {}), ...(t.minute === undefined ? {} : { minute: t.minute }) };
     };
     const over = (ev) => {
       const t = whereOf((o.at ?? dropAt)(ev.clientX, ev.clientY) ?? (o.at ? dropAt(ev.clientX, ev.clientY) : null), drag.from), g = drag.ghost, r = rowOf(EV.get(o.id));
@@ -311,12 +319,13 @@ function dragMove(el, o) {
       let top = title(o.id), why = '';
       if (t) {
         const delta = t.day - (drag.from ?? r?.day ?? t.day), at = (r?.day ?? t.day) + delta;
-        const time = t.minute !== undefined ? toTime(t.minute) : r?.time ?? SPOTS[t.spot ?? r?.spot] ?? '';
+        const into = intoSlot(t.slot, r);
+        const time = t.minute !== undefined ? toTime(t.minute) : into.spot ? `${SPOTS[into.spot]}${into.minute === undefined ? '' : ' ' + toTime(into.minute)}` : r?.time ?? SPOTS[t.spot ?? r?.spot] ?? '';
         const { ok, no } = split(drag.ids, toOf(t, drag.from));
         why = ok.length ? no.length ? `${no.length}개는 못 옮겨요` : '' : no[0].why;
         top = `${dayText(at)}${time ? ' · ' + time : ''}`;
         if (ok.length) t.el.classList.add('mv-drop');
-        const key = ok.join() + ':' + t.day + ':' + t.spot + ':' + t.minute;
+        const key = ok.join() + ':' + t.day + ':' + (t.spot ?? t.slot) + ':' + t.minute;
         if (ok.length && drag.pre?.key !== key) drag.pre = { key, ...preview(ok, toOf(t, drag.from)) };
       }
       const pre = t && !why ? drag.pre : null;
@@ -329,7 +338,7 @@ function dragMove(el, o) {
       if (ev.pointerId !== down.pointerId) return;
       const far = Math.hypot(ev.clientX - down.clientX, ev.clientY - down.clientY);
       // 누르자마자 밀었으면 화면을 미는 것. 바쁠 때는 타이머와 움직임의 처리 차례가 뒤바뀌므로 누른 시간은 사건의 시각으로 잰다
-      if (touch && far > 10 && ev.timeStamp - down.timeStamp < 350) return stop();
+      if (touch && far > 10 && ev.timeStamp - down.timeStamp < HOLD) return stop();
       if (!drag) {
         if (touch ? far <= 10 : far < 6) return;
         clearTimeout(timer);
@@ -339,13 +348,16 @@ function dragMove(el, o) {
     };
     const onUp = (ev) => {
       if (ev.pointerId !== down.pointerId) return;
+      // 타이머보다 뗀 것이 먼저 처리돼도 길게 누른 것은 길게 누른 것이다
+      if (!drag && touch && ev.type === 'pointerup' && ev.timeStamp - down.timeStamp >= HOLD) { clearTimeout(timer); start(); }
       const d = drag, t = d?.target, to = t && toOf(t, d.from);
       stop();
       if (!d) return;
       swallow(true);
       // 터치로 길게 눌렀다가 그 자리에서 떼면 메뉴
       if (ev.type === 'pointerup' && touch && o.menu && Math.hypot(ev.clientX - down.clientX, ev.clientY - down.clientY) <= 10) return o.menu(ev);
-      if (ev.type === 'pointerup' && t && !(d.from === t.day && t.spot === undefined && t.minute === undefined)) applyMove(d.ids, to);
+      // 제 칸(같은 날, 같은 시간대 줄)에 다시 놓으면 그대로
+      if (ev.type === 'pointerup' && t && !(d.from === t.day && t.spot === undefined && t.minute === undefined && (!t.slot || t.el.contains(el)))) applyMove(d.ids, to);
     };
     const onKey = (ev) => { if (ev.key === 'Escape' && drag) { ev.stopPropagation(); ev.preventDefault(); stop(); swallow(); } };
     const hold = (ev) => drag && ev.preventDefault();
@@ -365,7 +377,7 @@ function dragMove(el, o) {
     };
     addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
     addEventListener('keydown', onKey, true);
-    if (touch) { addEventListener('touchmove', hold, { passive: false }); timer = setTimeout(() => { start(); if (drag) over(down); }, 350); }
+    if (touch) { addEventListener('touchmove', hold, { passive: false }); timer = setTimeout(() => { start(); if (drag) over(down); }, HOLD); }
   });
   el.addEventListener('dragstart', (ev) => ev.preventDefault());
 }
