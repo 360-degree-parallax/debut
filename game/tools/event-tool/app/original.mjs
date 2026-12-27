@@ -34,6 +34,7 @@ export function originalFields(v, limits, put) {
         h('div.gr-row', {}, h('b', {}, statText(c)),
           fixed ? [number(), h('span',{},'이상')] : [
             h('div.gr-grades', { role:'group', 'aria-label':'연동 등급' }, grades.map(g=>h('button.gr-g', { type:'button', 'aria-pressed':String(g===grade), 'aria-label':g+'등급 이상', disabled:x.mode==='weeks', onclick:()=>update('grade',g) }, h('span',{},g)))),
+            x.mode==='weeks' && h('b.gr-weeks', {}, '주차별'),
             h('span.gr-now', {}, c.who==='me' ? (x.week+1)+'주 멤버별' : (x.week+1)+'주 '+(cell ? cell[0] : '대체값 '+x.min)+' 이상')],
           h('button.gr-toggle', { type:'button', 'aria-expanded':String(more), onclick:()=>{ more=!more; draw(); } }, more?'접기':'자세히'),
           h('button.btn.soft.gr-save',{onclick:apply},'저장')),

@@ -11,7 +11,7 @@ import { cast, effects, parseFx, reading, timeText, widestFx } from './stats.mjs
 import { reader, tone } from './db-count.mjs';
 import { rows, setText, textOf } from './text.mjs';
 import { TIPS } from './place.mjs';
-import { drawer } from './drawer.mjs';
+import { drawer, drawerButton } from './drawer.mjs';
 import { spanOf } from './span.mjs';
 import { readSpeed } from './roadmap.mjs';
 import { choose, clearPicks, openEvent } from './select.mjs';
@@ -217,7 +217,7 @@ function bandEl({ b, s, e }, start) {
   const long = spanOf(v, (id) => EV.get(id));
   const tip = `${v.title} · ${dayText(t.day)}~${dayText(t.until)} 가운데 한 번 ${long ? '시작할 수 있어요. ' + long.text : '나올 수 있어요.'}`;
   const el = h(`button.wk-band${fixed ? '.fixed' : ''}${on ? '.sel' : ''}${prev ? '.from-prev' : ''}${next ? '.to-next' : ''}`, { 'data-id': v.id, style: `grid-column:${s + 1}/${e + 2}`, title: tip, 'aria-label': `${v.title}, 나올 수 있는 기간 ${dayText(t.day)}부터 ${dayText(t.until)}까지`, onclick: (ev) => press(ev, v.id) },
-    prev && chevron('left'), chIcon(b.ch), fixed && mark('lock'), h('span.wk-bt', {}, v.title), h('small', {}, `${prev ? '지난 주부터 ' : ''}${span} 중 한 번${next ? ' · 다음 주로' : ''}`), ranked(fxOf(v).rows).slice(0, 2).map(chip), placeBadge(v), next && chevron('right'));
+    prev && chevron('left'), chIcon(b.ch), fixed && mark('lock'), h('span.wk-bt', {}, v.title), h('small', {}, `${prev ? '지난 주부터 ' : ''}${span} 중 한 번${next ? ' · 다음 주로' : ''}`), ranked(fxOf(v).rows).slice(0, 2).map(chip), b.place.type !== 'free' && placeBadge(v), next && chevron('right'));
   // 띠는 잡은 칸의 날을 기준으로 옮긴다
   return draggable(el, v.id, (ev) => { const r = el.parentElement.getBoundingClientRect(); return start + Math.max(0, Math.min(6, Math.floor((ev.clientX - r.left) / (r.width / 7)))); });
 }
@@ -280,7 +280,7 @@ function pickKind(ch) {
   ui.peek = null; ui.f.ch = ui.f.ch === ch ? '' : ch; ui.scroll.list = 0; paint();
 }
 /** base = 종류만 안 거른 이번 주. 다른 종류로 바로 바꿀 수 있게 개수가 모두 남는다 */
-function weekSum(data, base, warns) {
+function weekSum(data, base, warns, extra) {
   // 개수는 로드맵 · 요일 머리와 같이 종속형을 따로 센다
   const basic = everything(base).filter((e) => e.place.type !== 'chain'), kinds = tally(basic, (e) => e.ch), open = isOpen('sum');
   const boxes = CHANNELS.filter((c) => kinds.has(c) || ui.f.ch === c);
@@ -290,6 +290,7 @@ function weekSum(data, base, warns) {
         h('div.wk-kinds' + (ui.f.ch ? '.on' : ''), { role: 'group', 'aria-label': '종류' }, boxes.map((c) => h('button.wk-kind', { 'data-ch': c, 'aria-pressed': String(ui.f.ch === c), onclick: () => pickKind(c) }, h('span.kbox', {}, `${chName(c)} ${kinds.get(c) ?? 0}`)))),
         MEMBERS.map((m) => { const n = basic.filter((e) => cast(e.v).named.includes(m.id)).length; return n > 0 && h('span.wk-mn', { title: `${m.name}이 나오는 이벤트 ${n}개` }, face(m.id), `${m.name.slice(1)} ${n}`); }),
         warns.map((t) => h('span.wk-warn', {}, t))),
+      extra,
       h('button.wk-sumb', { 'aria-expanded': String(open), onclick: () => flip('sum') }, open ? '수치 접기' : '수치 보기')),
     open && sumDetail(everything(data)));
 }
@@ -351,7 +352,7 @@ function draw(box) {
   for (const c of clashes([...cards, ...bands])) if (c.level === 'warn') warns.set(c.day, (warns.get(c.day) ?? 0) + 1);
   shownIds = [];
   const days = [0, 1, 2, 3, 4, 5, 6].map((i) => start + i);
-  const lines = bandRows(bands, start), MAX = isOpen('bands') ? lines.length : innerHeight < 560 ? 0 : 1, hidden = lines.slice(MAX).reduce((n, r) => n + r.list.length, 0);
+  const low = innerHeight < 560, lines = bandRows(bands, start), MAX = isOpen('bands') ? lines.length : low ? 0 : 1, hidden = lines.slice(MAX).reduce((n, r) => n + r.list.length, 0);
   const scroll = ui.scroll.week && typeof ui.scroll.week === 'object' && ui.scroll.week.week === ui.week ? ui.scroll.week : { week: ui.week, all: 0, left: 0 };
   ui.scroll.week = scroll;
   const items = days.map((d) => inDay(data, d)), times = items.map((l) => reading(l, readSpeed()));
@@ -365,9 +366,12 @@ function draw(box) {
   const notes = [empty && `비어 있는 날 ${empty}`, total && `겹침 ${total}`, over.some(Boolean) && `분량 초과 ${names((i) => over[i])}`, noMain.some(Boolean) && `${chName('본편')} 없음 ${names((i) => noMain[i])}`].filter(Boolean);
   const scale = Math.max(60, pref.rec * 90, ...times.map((x) => x.max));
   const bandBox = bands.length > 0 && h('div.wk-bands', {}, lines.slice(0, MAX).map((r) => h('div.wk-bl', {}, r.list.map((x) => bandEl(x, start)))));
+  // 낮은 화면에서는 접힌 기간 줄과 보관함을 요약 줄의 단추로 옮겨 표를 더 보인다
+  const bandMore = (...kids) => h('button.wk-morel', { 'aria-expanded': String(isOpen('bands')), 'aria-label': hidden ? `기간 ${hidden}개 더 보기` : '기간 접기', onclick: () => flip('bands') }, kids);
+  const short = low && [bands.length > 0 && bandMore(hidden ? `기간 ${hidden}개` : '기간 접기'), drawerButton()];
   const label = h('div.wk-axis', {}, h('span.wk-corner'),
-    h('div.wk-gap', {}, bands.length > 0 && (lines.length > 1 || !MAX
-      ? h('button.wk-morel', { 'aria-expanded': String(isOpen('bands')), 'aria-label': hidden ? `기간 ${hidden}개 더 보기` : '기간 접기', onclick: () => flip('bands') }, h('b', {}, '기간'), h('small', {}, hidden ? `${hidden}개 더` : '접기'))
+    h('div.wk-gap', {}, bands.length > 0 && (low ? MAX > 0 && h('b', {}, '기간') : lines.length > 1
+      ? bandMore(h('b', {}, '기간'), h('small', {}, hidden ? `${hidden}개 더` : '접기'))
       : h('b', {}, '기간'))),
     SLOTS.map(([key, name]) => h('span.s-' + key, {}, name)));
   const grid = h('div.wk-grid', {}, label,
@@ -377,7 +381,7 @@ function draw(box) {
       return column(d, dayHead(d, items[i], times[i], scale, flags[i], { hidden, any: hidden > 0 || isOpen('day:' + d) && bySlot.some((l) => l.length > LIMIT) }), bySlot, data);
     }),
     bandBox);
-  const scroller = h('div.wk-scroll', {}, weekSum(data, base, notes), grid);
+  const scroller = h('div.wk-scroll', {}, weekSum(data, base, notes, short), grid);
   const root = h(`div.wkv.d-${pref.density}`, { onkeydown: arrows }, h('div.wk-main', {}, scroller, actBar()), drawer(data));
   scroller.addEventListener('scroll', () => { scroll.all = scroller.scrollTop; scroll.left = scroller.scrollLeft; });
   box.replaceChildren(root);

@@ -393,10 +393,17 @@ try {
     // 아래 줄은 표를 덮지 않고, 보기 줄 단추는 서로 붙지 않는다
     const at = await p.evaluate(() => {
       const r = (s) => document.querySelector(s).getBoundingClientRect(), end = [...document.querySelectorAll('.viewbar .end > *')].map((e) => e.getBoundingClientRect());
-      return { cover: r('.wk-scroll').bottom - r('.wk-open').top, foot: r('.wk-open').height, gap: Math.min(...end.slice(1).map((b, i) => b.left - end[i].right)), right: end.at(-1).right - innerWidth };
+      const low = innerHeight < 560;
+      return { cover: low ? 0 : r('.wk-scroll').bottom - r('.wk-open').top, foot: (low ? r('.wk-drawer-btn') : r('.wk-open')).height, gap: Math.min(...end.slice(1).map((b, i) => b.left - end[i].right)), right: end.at(-1).right - innerWidth };
     });
     assert.ok(at.cover <= 0.5 && at.foot === 44 && at.gap >= 4 && at.right <= 0, `${w}x${h} ${JSON.stringify(at)}`);
-    await p.locator('[data-tab="cond"]').click();
+    // 낮은 화면의 접힌 보관함은 요약 줄의 단추 하나, 기간은 「기간 n개」 한 줄
+    if (h < 560) {
+      assert.equal(await p.locator('.wk-drawer').count(), 0, `${w}x${h} 접힌 보관함`);
+      assert.match(await p.locator('.wk-bar .wk-morel').textContent(), /^기간 \d+개$/, `${w}x${h} 기간 한 줄`);
+      await p.locator('.wk-drawer-btn').click(); // 보던 갈래(조건부)로 열린다
+    }
+    if (h >= 560) await p.locator('[data-tab="cond"]').click();
     const box = await p.evaluate(() => { const r = document.querySelector('.wk-drawer').getBoundingClientRect(), row = document.querySelector('.wk-row')?.getBoundingClientRect(); return { page: document.documentElement.scrollWidth - innerWidth, bottom: r.bottom - innerHeight, row: row?.height ?? 0, list: document.querySelector('.wk-list').clientHeight }; });
     assert.ok(box.page === 0 && box.bottom <= 0.5 && box.row === 44 && box.list >= 44, `${w}x${h} 보관함 ${JSON.stringify(box)}`);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/week-drawer-${w}x${h}.png` });
@@ -408,6 +415,12 @@ try {
     const pop = await p.locator('.mv-pop').boundingBox();
     assert.ok(pop.x >= 0 && pop.x + pop.width <= w && pop.y >= 0 && pop.y + pop.height <= h, `${w}x${h} 달력 ${JSON.stringify(pop)}`);
     if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/week-size-${w}x${h}.png` });
+    await c.close();
+  }
+  // ── 기간 띠에는 기본인 「독립형」 상자를 두지 않는다
+  {
+    const { c, p } = await open(1363, 800);
+    assert.equal(await p.locator('.wk-band[data-id="e.p"] .place').count(), 0);
     await c.close();
   }
   // ── 카드 내용과 이번 주 합계를 자료와 대조(4주차)

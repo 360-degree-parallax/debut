@@ -92,7 +92,11 @@ function grip(root) {
     } }, h('i'));
 }
 
+/** 낮은 화면에서 접힌 보관함은 요약 줄의 작은 단추가 대신한다 */
+const drawerButton = () => !st.open && h('button.wk-drawer-btn', { 'aria-expanded': 'false', onclick: () => set({ open: true }) }, '보관함', chevron('up'));
+
 function drawer(data) {
+  if (!st.open && innerHeight < 560) return null;
   const all = lists(data), tab = all[st.tab] ? st.tab : 'cond';
   st.tab = tab;
   const root = h('section.wk-drawer' + (st.open ? '.open' : '') + (st.open && st.full ? '.full' : ''), { 'aria-label': '보관함', style: st.open && !st.full ? `height:${st.h}px` : '' });
@@ -112,4 +116,4 @@ function drawer(data) {
   return root;
 }
 
-export { drawer };
+export { drawer, drawerButton };

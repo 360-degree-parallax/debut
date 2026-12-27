@@ -141,6 +141,9 @@ body:has(.wk-act) .toast{bottom:124px}
 .wk-acts{display:flex;gap:6px;margin-top:8px}.wk-acts .btn{flex:1;min-height:44px;justify-content:center}
 @media (max-height:560px){.wk-sumc{max-height:none}}
 @media (max-width:999px){.wk-facts{gap:8px}.wk-mn .wk-face{width:18px;height:18px}}
+/* 낮은 화면: 기간 · 보관함 단추 */
+.wk-bar>.wk-morel,.wk-drawer-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;height:44px;min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;background:var(--soft);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.wk-axis>.wk-gap:empty{padding:0;border:0}
 /* 시간대 줄 × 요일: 왼쪽 시간대와 요일 머리는 붙어 있고, 좁으면 좌우로 민다 */
 .wk-grid{display:grid;grid-template-columns:52px repeat(7,minmax(112px,1fr));grid-template-rows:auto auto repeat(5,auto) 1fr;min-height:100%}
 .wk-axis,.wk-col{display:grid;grid-template-rows:subgrid;grid-row:1/-1;min-width:0}

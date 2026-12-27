@@ -1,4 +1,4 @@
-import { gradeHint, supportsGrade } from './reach.mjs';
+import { gradeCell, gradeHint, supportsGrade } from './reach.mjs';
 import { grades } from '../grades.mjs';
 // 고치는 칸의 조각: 고르기 · 숫자 · 글 · 조건 · 지표.
 import { $, h, icon, iconBtn, toast } from './dom.mjs';
@@ -104,18 +104,25 @@ export function statCondition(slot, first, save) {
   /** 상대 지표의 처음 값: 멤버 지표면 다른 멤버의 같은 지표 */
   const other = (c) => (STAT.get(c.stat)?.who === 'member' ? { stat: c.stat, who: MEMBERS.find((m) => m.id !== c.who).id } : { stat: 'popularity', who: 'team' });
   const range = ({ how, n, m }) => (how === 'min' ? { min: n } : how === 'max' ? { max: n } : how === 'eq' ? { min: n, max: n } : how === 'ne' ? { min: n, max: n, not: true } : how === 'mid' ? { min: Math.min(n, m), max: Math.max(n, m) } : how === 'on' ? { min: 1 } : { max: 0 });
+  // 원래 조건(original.mjs)과 같은 등급 한 줄
+  const gradeRow = (c, change) => {
+    const toggle = h('button.gr-toggle', { type: 'button', 'aria-expanded': String(!!c.more), onclick: () => change(() => { c.more = !c.more; }) }, c.more ? '접기' : '자세히');
+    return h('div.gr', {},
+      h('div.gr-row', {},
+        h('div.gr-grades', { role: 'group', 'aria-label': '난이도' }, grades.map((g) => h('button.gr-g', { type: 'button', 'aria-pressed': String(g === c.grade), 'aria-label': g + '등급 이상', onclick: () => change(() => { c.grade = g; }) }, h('span', {}, g)))),
+        h('span.gr-now', {}, c.who === 'me' ? `${c.week + 1}주 멤버별` : `${c.week + 1}주 ${gradeCell(c, c.week)?.[0] ?? '대체값 ' + c.n} 이상`), toggle),
+      c.more && h('div.cmd.gr-more', {},
+        sel('미리 볼 주차', String(c.week), Array.from({ length: 24 }, (_, i) => [String(i), (i + 1) + '주 미리 보기']), (v) => change(() => { c.week = +v; })),
+        h('span', {}, '대체값'), numIn('대체값', c.n, (v) => change(() => { c.n = v; }), { min: 0, max: 100 }),
+        h('small.hint', {}, gradeHint(c, c.week) + ' · 실제 주차에 맞춰 바뀌어요. 기준이 없거나 25주부터는 대체값 이상이면 돼요.')));
+  };
   return openForm(slot, miniForm({ how: 'min', cmp: '>', to: null, week: 0, ...first }, (c, change) => [kindTag('지표'), statPick(c, (stat, who) => change(() => Object.assign(c, { stat, who, grade: supportsGrade(stat) ? c.grade : undefined, how: isFlag(stat) ? 'on' : c.how.startsWith('o') ? 'min' : c.how, to: isFlag(stat) ? null : c.to }))),
       isFlag(c.stat) ? sel('값', c.how, [['on', '켜짐'], ['off', '꺼짐']], (v) => { c.how = v; })
         : [sel('상대', c.grade ? 'grade' : c.to ? 'stat' : 'num', [['num', '고정 수치'], ...(supportsGrade(c.stat) ? [['grade','난이도 연동']] : []), ['stat', '다른 지표']], (v) => change(() => {
             c.to = v === 'stat' ? other(c) : null;
             c.grade = v === 'grade' ? 'B' : undefined;
           })),
-          c.grade ? [
-            sel('난이도', c.grade, grades.map(g => [g, g+'등급 이상']), v => change(() => { c.grade = v; })),
-            sel('미리 볼 주차', String(c.week), Array.from({length:24},(_,i) => [String(i), (i+1)+'주 미리 보기']), v => change(() => { c.week = +v; })),
-            h('span', {}, '대체값'),
-            numIn('대체값', c.n, v => { c.n = v; }, { min:0, max:100 }),
-            h('small.hint', {}, gradeHint(c,c.week)+' · 실제 주차에 맞춰 바뀌어요. 기준이 없거나 25주부터는 대체값 이상이면 돼요.')] :
+          c.grade ? gradeRow(c, change) :
           c.to ? [statPick(c.to, (stat, who) => change(() => { c.to = { stat, who }; }), false, '상대 ', numOpts()), sel('견주기', c.cmp, Object.entries(CMP), (v) => { c.cmp = v; })]
             : [numIn('값', c.n, (v) => { c.n = v; }, money(c.stat)), c.how === 'mid' && [h('span', {}, '~'), numIn('까지', c.m, (v) => { c.m = v; }, money(c.stat))], sel('견주기', c.how, [['min', '이상'], ['max', '이하'], ['eq', '같음'], ['ne', '같지 않음'], ['mid', '사이']], (v) => change(() => { c.how = v; }))]]],
     (c) => {

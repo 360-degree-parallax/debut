@@ -52,7 +52,8 @@ try {
     await form.getByRole('button',{name:'＋ 지표',exact:true}).first().click();
     await mini.getByLabel('누구',{exact:true}).selectOption('T20');
     await mini.getByLabel('상대',{exact:true}).selectOption('grade');
-    await mini.getByLabel('난이도',{exact:true}).selectOption('A');
+    await mini.getByRole('button',{name:'A등급 이상'}).click();
+    await mini.getByRole('button',{name:'자세히'}).click();
     await mini.getByLabel('미리 볼 주차').selectOption('7');
     await mini.getByLabel('대체값').fill('49');
     await mini.getByLabel('대체값').blur();
