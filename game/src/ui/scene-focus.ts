@@ -68,8 +68,8 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 새로 고른 그림 25장(DEC-422)
   [day('dorm-T03')]: .42, [day('dorm-T20')]: .56, [day('letter-T02')]: .55, [day('fanlive-T01')]: .42,
   [day('fanlive-T03')]: .55, [day('fanlive-T20')]: .52, [day('mock-T01')]: .45, [day('mock-T20')]: .45,
-  [day('photo-T01')]: .42, [day('escort-T02')]: .45, [day('escort-T03')]: .58, [day('escort-T20')]: .52,
-  [day('practice-T01')]: .42, [day('live-T02-T03')]: .52, [day('lesson-T01')]: .58, [practice('T01-rap05-start')]: .46,
+  [day('photo-T01')]: .42, [day('escort-T02')]: .45, [day('escort-T03')]: .58, [day('escort-T20')]: .56,
+  [day('practice-T01')]: .42, [day('live-T02-T03')]: .35, [day('lesson-T01')]: .58, [practice('T01-rap05-start')]: .46,
   [practice('T20-dance04-bad')]: .45, [practice('T20-dance04-good')]: .42, [practice('T01-dance11-start')]: .48, [practice('T01-dance11-good')]: .50,
   [practice('T01-dance11-bad')]: .50, [practice('T01-charm05-start')]: .50, [practice('T02-charm02-start')]: .48, [practice('T03-leave-bad')]: .42,
   [practice('T20-mock-start')]: .46,
