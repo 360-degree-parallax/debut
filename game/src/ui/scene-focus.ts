@@ -16,11 +16,11 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [story('settle-T01')]: .50, [story('settle-T02')]: .36, [story('settle-T03')]: .48,
   [story('paid-T02')]: .48, [story('paid-T03')]: .47,
   [story('T01-0')]: .48, [story('T20-0')]: .47, [story('w17')]: .45,
-  [story('dorm/H04-1')]: .52, [story('dorm/H07-2')]: .50, [story('dorm/H13-0')]: .50, [story('dorm/H19-2')]: .55,
+  [story('dorm/H04-1')]: .52, [story('dorm/H07-2')]: .54, [story('dorm/H13-0')]: .50, [story('dorm/H19-2')]: .55,
   [story('week2/song-1')]: .48, [story('week2/song-2')]: .46, [story('week2/rest-2')]: .50, [story('week2/video-1')]: .50,
   [bond('B03')]: .42, [bond('B10')]: .49, [bond('B11')]: .50, [bond('B14')]: .48, [bond('B15')]: .50, [bond('B16-drinks')]: .47, [bond('B16-water')]: .60,
   [bond('B18-T01')]: .48, [bond('B18-T20')]: .49,
-  [story('bday-T02')]: .50, [story('paid-T01')]: .50, [story('paid-T20')]: .50, [story('settle-T20')]: .42,
+  [story('bday-T02')]: .50, [story('paid-T01')]: .50, [story('paid-T20')]: .50, [story('settle-T20')]: .54,
   [story('T02-0')]: .46, [story('T02-1')]: .49, [story('T03-0')]: .50, [story('T03-1')]: .51, [story('T20-1')]: .50, [story('w34')]: .52,
   [story('dorm/H13-1')]: .43, [story('dorm/W16-2')]: .50, [story('week2/rest-1')]: .52, [story('week2/field-2')]: .45,
   [story('dorm/H13-2')]: .54, [story('week2/field-1')]: .56, [story('exit-stay-T02')]: .50, [story('exit-T01')]: .48, [story('exit-T02')]: .48, [story('exit-T03')]: .47, [story('w88')]: .44,
@@ -28,20 +28,20 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   // 진행 화면 · 1화 · 직접 본 장면(DEC-374)
   [story('delay')]: .53, [story('seen/T01-again-0')]: .47, [story('seen/T02-0')]: .55, [story('seen/T02-again-1')]: .47, [story('seen/T02-start')]: .52, [story('seen/T03-start')]: .42, [story('seen/T20-0')]: .48, [story('seen/T20-again-1')]: .50, [story('w1-02-junhee-chair')]: .45, [story('w1-03-taegon-mark')]: .45, [story('w1-04-doha-center')]: .48, [story('w1-06a-taegon-question')]: .52,
   [practice('T01-charm05-mid')]: .42, [practice('T01-dance-bad')]: .40, [practice('T01-dance-good')]: .50, [practice('T01-dance-mid')]: .54, [practice('T01-dance-start')]: .37, [practice('T01-dance03-good')]: .47,
-  [practice('T01-dance03-mid')]: .62, [practice('T01-dance03-start')]: .47, [practice('T01-dance11-mid')]: .52, [practice('T01-leave-bad')]: .66, [practice('T01-leave-mid')]: .55, [practice('T01-leave-start')]: .42,
+  [practice('T01-dance03-mid')]: .40, [practice('T01-dance03-start')]: .47, [practice('T01-dance11-mid')]: .52, [practice('T01-leave-bad')]: .66, [practice('T01-leave-mid')]: .55, [practice('T01-leave-start')]: .42,
   [practice('T01-live-mid')]: .42, [practice('T01-rap-bad')]: .50, [practice('T01-rap-mid')]: .47, [practice('T01-rap05-mid')]: .47, [practice('T01-rap06-mid')]: .47, [practice('T01-vocal-good')]: .50,
   [practice('T01-vocal-mid')]: .47, [practice('T01-vocal-start')]: .46, [practice('T02-charm02-mid')]: .48, [practice('T02-clinic-mid')]: .47, [practice('T02-clinic-start')]: .44, [practice('T03-clinic-mid')]: .47, [practice('T03-rehearsal-start')]: .53, [practice('T20-dance06-mid')]: .41, [practice('T20-dance08-mid')]: .55, [practice('T02-dance-bad')]: .42, [practice('T02-dance-mid')]: .52,
-  [practice('T02-dance05-bad')]: .46, [practice('T02-dance05-mid')]: .55, [practice('T02-dance05-start')]: .48, [practice('T02-dance10-mid')]: .46, [practice('T02-rap03-mid')]: .47, [practice('T02-team-mid')]: .42,
+  [practice('T02-dance05-bad')]: .36, [practice('T02-dance05-mid')]: .55, [practice('T02-dance05-start')]: .48, [practice('T02-dance10-mid')]: .46, [practice('T02-rap03-mid')]: .54, [practice('T02-team-mid')]: .42,
   [practice('T02-vocal-bad')]: .50, [practice('T02-vocal-mid')]: .58, [practice('T02-vocal09-mid')]: .50, [practice('T03-charm06-mid')]: .48, [practice('T03-dance02-mid')]: .52, [practice('T03-dance02-start')]: .46,
-  [practice('T03-dance07-mid')]: .62, [practice('T03-dance09-mid')]: .50, [practice('T03-leave-mid')]: .53, [practice('T03-rap04-mid')]: .46, [practice('T03-rap07-mid')]: .54, [practice('T03-rehearsal-bad')]: .42,
+  [practice('T03-dance07-mid')]: .62, [practice('T03-dance09-mid')]: .50, [practice('T03-leave-mid')]: .53, [practice('T03-rap04-mid')]: .42, [practice('T03-rap07-mid')]: .54, [practice('T03-rehearsal-bad')]: .42,
   [practice('T03-rehearsal-good')]: .50, [practice('T03-rehearsal-mid')]: .48, [practice('T03-vocal-bad')]: .48, [practice('T03-vocal-mid')]: .48, [practice('T03-vocal02-mid')]: .50, [practice('T03-vocal02-start')]: .46,
   [practice('T03-vocal11-mid')]: .48, [practice('T20-dance-bad')]: .55, [practice('T20-dance-good')]: .53, [practice('T20-dance-mid')]: .51, [practice('T20-dance-start')]: .52, [practice('T20-dance04-mid')]: .50,
   [practice('T20-mock-mid')]: .50, [practice('T20-vocal-bad')]: .45, [practice('T20-vocal-good')]: .48, [practice('T20-vocal-mid')]: .48, [practice('T20-vocal-start')]: .47, [practice('T20-vocal04-mid')]: .53,
   // 새로 고른 그림(DEC-375)
   [story('w05-junhee-late')]: .50, [story('w06-doha-ask')]: .58, [story('w07-junhee-door')]: .40, [story('w08-junhee-peek')]: .52, [story('extend')]: .42, [story('w10')]: .56,
-  [practice('T01-charm05-bad')]: .42, [practice('T01-rap06-bad')]: .42, [practice('T02-charm02-bad')]: .48, [practice('T02-rap03-good')]: .42, [practice('T02-team-bad')]: .60, [practice('T02-vocal-start')]: .45, [practice('T02-vocal09-start')]: .44,
+  [practice('T01-charm05-bad')]: .42, [practice('T01-rap06-bad')]: .42, [practice('T02-charm02-bad')]: .48, [practice('T02-rap03-good')]: .49, [practice('T02-team-bad')]: .60, [practice('T02-vocal-start')]: .45, [practice('T02-vocal09-start')]: .44,
   [practice('T03-charm06-bad')]: .42, [practice('T03-dance09-good')]: .48, [practice('T03-vocal-good')]: .38,
-  [practice('T20-vocal06-mid')]: .45, [practice('T20-vocal07-bad')]: .45, [practice('T20-vocal07-good')]: .45, [practice('T20-vocal07-mid')]: .48,
+  [practice('T20-vocal06-mid')]: .45, [practice('T20-vocal07-bad')]: .45, [practice('T20-vocal07-good')]: .55, [practice('T20-vocal07-mid')]: .48,
   // 새로 고른 그림 36장(DEC-385)
   [practice('T01-charm-bad')]: .45, [practice('T01-charm-mid')]: .50, [practice('T01-rap-start')]: .42, [practice('T01-vocal-bad')]: .47, [practice('T20-charm-bad')]: .47, [practice('T20-charm-mid')]: .42,
   [practice('T20-rap-bad')]: .58, [practice('T20-rap-mid')]: .52, [practice('T03-rap-mid')]: .45, [practice('T03-vocal-start')]: .45, [practice('T02-charm-mid')]: .42, [practice('T02-vocal-good')]: .42,
@@ -57,10 +57,10 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   ['scene/ceo/ceo-01-phone.webp']: .42, ['scene/ceo/ceo-04-tape.webp']: .35, [story('w05-ceo-photo')]: .52, [story('w08-seungjae-record')]: .47,
   // 새로 고른 그림 16장(DEC-410)
   [practice('T01-rap-good')]: .55, [practice('T02-dance-start')]: .64, [practice('T02-dance-good')]: .52, [practice('T03-dance02-bad')]: .38, [practice('T20-dance04-start')]: .56, [practice('T20-dance06-start')]: .52,
-  [practice('T01-rap06-good')]: .48, [practice('T03-rap07-start')]: .40, [practice('T01-rap05-bad')]: .38, [practice('T20-vocal04-bad')]: .50, [practice('T20-vocal06-start')]: .42, [practice('T20-vocal06-good')]: .52,
-  [practice('T02-vocal09-good')]: .40, [practice('T20-mock-bad')]: .46, [practice('T20-rap08-mid')]: .50, [practice('T03-dance-mid')]: .45,
+  [practice('T01-rap06-good')]: .48, [practice('T03-rap07-start')]: .40, [practice('T01-rap05-bad')]: .38, [practice('T20-vocal04-bad')]: .47, [practice('T20-vocal06-start')]: .42, [practice('T20-vocal06-good')]: .52,
+  [practice('T02-vocal09-good')]: .54, [practice('T20-mock-bad')]: .46, [practice('T20-rap08-mid')]: .50, [practice('T03-dance-mid')]: .45,
   // 새로 고른 그림 7장(DEC-415)
-  [practice('T02-dance05-good')]: .48, [practice('T03-leave-good')]: .50, [practice('T03-dance07-good')]: .45, [practice('T02-charm02-good')]: .40,
+  [practice('T02-dance05-good')]: .48, [practice('T03-leave-good')]: .46, [practice('T03-dance07-good')]: .45, [practice('T02-charm02-good')]: .40,
   [practice('T01-charm05-good')]: .40, [practice('T01-live-good')]: .45, [story('dorm/H19-0')]: .42,
   // 월~금 카드(DEC-419)
   [day('lesson-T03')]: .50, [day('lesson-T02')]: .46, [day('specialty-T02')]: .40, [day('mock-T03')]: .40,
@@ -74,6 +74,12 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [practice('T01-dance11-bad')]: .50, [practice('T01-charm05-start')]: .50, [practice('T02-charm02-start')]: .48, [practice('T03-leave-bad')]: .42,
   [practice('T20-mock-start')]: .46,
   [story('w08-nhf')]: .52, // 8주 NHF 데뷔 무대(DEC-423)
+  // 새로 고른 그림 19장(DEC-424)
+  [day('free-T01')]: .53, [day('camera-T01')]: .49, [day('photo-T02')]: .54, [day('photo-T20')]: .48,
+  [day('dorm-T01')]: .51, [day('camera-T02')]: .57, [day('adshoot-T01')]: .51, [day('adshoot-T02')]: .54,
+  [day('free-T02')]: .54, [day('photo-T03')]: .48, [practice('T03-dance07-bad')]: .54, [practice('T20-charm04-mid')]: .49,
+  [practice('T03-charm06-start')]: .62, [practice('T03-charm06-good')]: .46, [practice('T20-mock-good')]: .53, [practice('T02-rap-mid')]: .50,
+  [practice('T03-rap-bad')]: .45, [practice('T03-leave-start')]: .56, [practice('T03-dance-good')]: .42,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
