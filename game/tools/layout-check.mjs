@@ -197,12 +197,13 @@ async function closePlace(page) {
     return true;
   };
   // POST: 답하기 전에는 다른 탭이 막힘
-  if (!(await page.locator('[data-inc-place]').count())) {
+  if (!(await page.locator('[data-inc-place], [data-live-notice]').count())) {
     if (!(await page.locator('.mtabs button:disabled').count()) || !(await click('.mx-thread .opts .opt:not([disabled])', true))) return false;
     await click('.mtabs button:has-text("HOME")');
     return true;
   }
   // DEC-427: 진행 화면 오른쪽에서 바로 답하는 돌발. 답한 뒤 한 번 누르면 하루가 이어짐
+  if (await click('[data-live-notice]')) return true; // 먼저 온 알림 한 줄
   if (await page.locator('[data-live-ask=open]').count()) {
     await page.waitForTimeout(450);
     if (!(await click('[data-live-pick]:not([disabled])', true))) return false;
@@ -1772,12 +1773,12 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   for (let k = 0; k < 2 && (await page.locator('[data-arc=home] [data-arc-put]').count()); k++) { await page.locator('[data-arc=home] [data-arc-put]').click(); await page.waitForTimeout(330); }
   await page.locator('.mainbtn.go, [data-arc=home] [data-arc-start]').first().click({ timeout: 5000 });
   for (let i = 0; i < 2 && (await page.locator('[data-arc=depart]').count()); i++) { await page.waitForTimeout(450); await page.locator('.arc-way:not([disabled])').first().click(); await page.waitForTimeout(80); }
-  for (let i = 0; i < 5 && !(await page.locator('.modal.urgent, [data-inc-place], .mtabs button:disabled').count()); i++) {
+  for (let i = 0; i < 5 && !(await page.locator('.modal.urgent, [data-inc-place], [data-live-notice], .mtabs button:disabled').count()); i++) {
     if (process.env.LC_DEBUG && !(await page.locator('.df-running, [data-arc=run]').count())) await page.screenshot({ path: `${process.env.LC_DEBUG}/urgent-${i}.png` });
     await dev(page, '즉시 진행');
   }
   await adv();
-  await rec(await page.locator('[data-inc-place], .mtabs button:disabled').count() ? '사건 화면' : '사건 화면(안 열림)');
+  await rec(await page.locator('[data-inc-place], [data-live-notice], .mtabs button:disabled').count() ? '사건 화면' : '사건 화면(안 열림)');
   // 월말 노트북
   for (let i = 0; i < 6 && (await adv(), await closePlace(page)); i++);
   await dev(page, '월말로 건너뛰기'); await closeLife();
@@ -1839,7 +1840,7 @@ for (const theme of THEMES) for (const [w, h] of SIZES) {
   // DEC-095 메인의 짐: 라이브 실수 사건 창(감싸기 · 연습 늘리기 · 파트 바꾸자고 말하기)
   await dev(page, '라이브 실수 시험');
   await adv();
-  await rec(await page.locator('[data-inc-place]').count() ? '라이브 실수' : '라이브 실수(안 열림)');
+  await rec(await page.locator('[data-inc-place], [data-live-notice]').count() ? '라이브 실수' : '라이브 실수(안 열림)');
   for (let i = 0; i < 2; i++) await closePlace(page);
   await dev(page, '운동대회 시험');
   await settle(page);

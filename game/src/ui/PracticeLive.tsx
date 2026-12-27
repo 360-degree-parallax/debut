@@ -56,7 +56,7 @@ const PAUSE = 'M6.5 5h3v14h-3zM14.5 5h3v14h-3z', PLAY = 'M7 4.5v15l12-7.5z', SKI
 
 type Said = { who: string; text: string }[];
 /** from · hold: 점심 이야기 앞뒤로 나눠 틀 때 시작하는 때와 멈추는 때(ms). gate: 오전이 끝나 한 번 누르기를 기다리는 때 */
-export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Infinity, gate = Infinity, stopped }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void; from?: number; hold?: number; gate?: number; /** 하루가 멈춘 자리: 시간을 흘리지 않고 보던 장면 그대로 둔다. foot = 답하러 가는 단추 */ stopped?: { done: boolean; foot: ComponentChildren } }) {
+export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Infinity, gate = Infinity, stopped }: { s: GameState; parts: LivePart[]; run: (f: (s: GameState) => unknown) => void; close: () => void; from?: number; hold?: number; gate?: number; /** 하루가 멈춘 자리: 시간을 흘리지 않고 보던 장면 그대로 둔다. foot = 답하러 가는 단추 */ stopped?: { done: boolean; foot: ComponentChildren; /** 화면 어디를 눌러도 */ tap?: () => void } }) {
   const list = useMemo(() => beats(parts), [parts]), last = list.at(-1)!, full = last.at + last.ms;
   const [t, setT] = useState(stopped ? stopped.done ? full : 600 : begin), [paused, setPaused] = useState(false), over = useRef(false), [passed, setPassed] = useState(false);
   const { ref, box } = useBox<HTMLDivElement>();
@@ -128,7 +128,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
 
   return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '') + (stopped ? ' is-stop seen-on' : '')} data-live={part.half} data-rows={part.states?.length || undefined} data-seen-live={scene?.member} data-beat={at} aria-label={TEXT.title}>
     <div class="plive-safe">
-      <button type="button" class="plive-cam" ref={ref as never} aria-label={TEXT.next} onClick={() => { if (stopped) return; if (waiting) { toNoon(); return; } if (scene) { onward(); return; } const n = list[at + 1]; if (n) setT(Math.min(n.at, stop)); else if (spot >= 0) setT(stop); else finish(); }}>
+      <button type="button" class="plive-cam" ref={ref as never} aria-label={TEXT.next} onClick={() => { if (stopped) { stopped.tap?.(); return; } if (waiting) { toNoon(); return; } if (scene) { onward(); return; } const n = list[at + 1]; if (n) setT(Math.min(n.at, stop)); else if (spot >= 0) setT(stop); else finish(); }}>
         {at > 0 && <Pic key={'was' + (at - 1)} shot={list[at - 1]!.shot} part={parts[list[at - 1]!.part]!} ratio={ratio} name="" />}
         <span class="plive-now" key={at}><Pic shot={beat.shot} part={part} ratio={ratio} name={nameOf(beat.shot.who)} /></span>
         {cutSrc && <span class="plive-now" key={cutSrc}><img class="plive-pic" data-cut={cutSrc.split('/').pop()!.replace('.webp', '')} src={portraitUrl(cutSrc)} alt={`${nameOf(scene!.member)} · ${scene!.title}`} draggable={false} style={{ objectPosition: scenePos(cutSrc, ratio) }} /></span>}

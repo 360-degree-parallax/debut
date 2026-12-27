@@ -3,6 +3,7 @@
   "_todo": "codex",
   "now": "오늘 일정 진행 중",
   "answer": "답할 연락 보기",
+  "notice": { "urgent": "급한 톡이 왔어요", "dm": "톡이 왔어요" },
   "from": { "group": "단톡", "mail": "메일", "news": "기사" },
   "resume": "계속하기"
 }

@@ -58,12 +58,17 @@ const ICON = {
   review: 'M5 5h14v14H5zM8 12l3 3 5-6',
   note: 'M6 8h12M6 12h12M6 16h8',
 };
-function MiniFace({ face }: { face: NightItem['face'] }) {
+export function MiniFace({ face }: { face: NightItem['face'] }) {
   if ('icon' in face) return <i class="nm-face icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={ICON[face.icon]} /></svg></i>;
   const id = 'member' in face ? face.member : face.who;
   const big = linkBig(id);
   return <i class="nm-face" aria-hidden="true">{big ? <img alt="" class="nm-photo" src={portraitUrl(big.src)} />
     : id === 'ceo' ? <img alt="" {...ceoImg('face')} /> : <FaceCrop id={id} size={38} round />}</i>;
+}
+
+/** 알림 한 줄(DEC-425): 얼굴 · 누구 · 무슨 일. 밤 HOME과 하루 진행 화면(DEC-427)이 같은 것을 씀 */
+export function NoteLine({ face, label, text, go, ...rest }: { face: ComponentChildren; label: string; text: string; go: () => void; [attr: `data-${string}`]: string | boolean | undefined; 'aria-label'?: string }) {
+  return <button type="button" class="nm-note" {...rest} onClick={go}>{face}<span><b>{label}</b>{text}</span><i aria-hidden="true">›</i></button>;
 }
 
 /** 달 앞의 한 사람. 급한 톡이면 말과 「답하기」, 아니면 실제로 온 말 한 줄(없으면 이름만). */
@@ -80,8 +85,8 @@ function Center({ s, R, id, urgent, onChange, go }: { s: GameState; R: Rules; id
     <div class={'nm-bust' + (ceo ? ' ceo' : '')} data-front={id}><img alt="" src={img.src} style={img.style} draggable={false} />
       {onChange && <button type="button" class="nm-bust-hit" data-front-open onClick={onChange} aria-label={`${SUN_TEXT.front} 바꾸기`} />}</div>
     <div class={'nm-say' + (urgent ? ' urgent' : '')}>
-      {note ? <button type="button" class="nm-note" data-chip="talk" data-sun-answer data-room={note.room} aria-label={note.label} onClick={() => go(note.room)}>
-        {ceo ? <MiniFace face={{ who: id }} /> : <SdFace id={id} size={40} />}<span><b>{label}</b>{note.text}</span><i aria-hidden="true">›</i></button>
+      {note ? <NoteLine data-chip="talk" data-sun-answer data-room={note.room} aria-label={note.label} go={() => go(note.room)} label={label} text={note.text}
+        face={ceo ? <MiniFace face={{ who: id }} /> : <SdFace id={id} size={40} />} />
       : urgent ? <><b>{label}</b><p data-sun-say={id}>{urgent.text}</p></> : say?.room ? <button type="button" data-sun-say={id} onClick={() => go(say.room!)}><b>{label}</b><span>{say.text}<i aria-hidden="true">›</i></span></button>
         : <><b>{label}</b>{say && <p data-sun-say={id}>{say.text}</p>}</>}
     </div>

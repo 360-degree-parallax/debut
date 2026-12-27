@@ -107,7 +107,8 @@
 .plive-ask .plive-told .mine{align-self:flex-end;padding:calc(7 * var(--u)) calc(12 * var(--u));background:#6f3fe0;font-weight:var(--px-w-strong)}
 .plive-ask .plive-told .got{color:#bafffc}
 .plive-ask .plive-told .lost{color:#d5c9ea}
-/* 장면이 있는 돌발은 멈춘 화면 위로 바로 이어짐 */
+.plive.is-stop:has(.nm-note) .plive-cam{cursor:pointer}
+/* 장면이 있는 돌발은 알림을 누르면 멈춘 화면 위로 이어짐 */
 .vn[data-inc-place]{animation:inc-in .45s ease-out}
 @keyframes inc-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.vn[data-inc-place]{animation:none}}

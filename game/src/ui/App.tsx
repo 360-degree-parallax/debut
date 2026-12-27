@@ -357,6 +357,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(()=>{if(!feeUp)return;const t=setTimeout(()=>setFeeUp(0),2500);return ()=>clearTimeout(t)},[feeUp]);
   const [place,setPlace]=useState<string>();
   const placeFrom=useRef<Tab>('today');
+  const [heard,setHeard]=useState<string>(); // 알림을 눌러 연 돌발
   const [told,setTold]=useState<string>(); // 진행 화면 오른쪽에서 방금 답한 돌발
   const previous=useRef({s,recorded,last:s.results.at(-1)});
   const latest=s.results.at(-1);
@@ -478,9 +479,11 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   const count: Record<Tab, Badge> = { today: null, chat: chatLocked ? null : linkTabBadge(s), pulse: pulseTabBadge(s), mail: postTabBadge(s), me: followBadge(s), store: null };
   void open; void cpLeft;
   // DEC-427: 멈춘 진행 화면이 있으면 톡 · 메일 · 기사 돌발도 자리를 옮기지 않고 거기서 답함. 급한 돌발은 오후 칸을 차지해 밤 상태로 넘어가 있을 수 있음
-  const here = !!urgent && askHere(urgent) && (s.phase === 'running' || s.phase === 'night' && urgent.blocking && urgent.day === s.day) && s.studio?.started === s.day && dailyWeek(s) && !!stopPart(s);
+  const stopHere = !!urgent && (s.phase === 'running' || s.phase === 'night' && urgent.blocking && urgent.day === s.day) && s.studio?.started === s.day && dailyWeek(s) && !!stopPart(s);
+  // 먼저 알림으로 온 것을 보여 주고, 누르면 장면은 비주얼노벨로 · 나머지는 그 화면에서
+  const knock = stopHere && heard !== urgent!.uid, here = stopHere && (knock || askHere(urgent!));
   const askNow = toldInc ?? (here ? urgent : undefined);
-  const ask = askNow && { inc: askNow, done: () => setTold(undefined), choose: (i: Incident, o: string) => { placeFrom.current = 'today'; choose(i, o); if (askHere(i)) setTold(i.uid); else setPlace(i.uid); } };
+  const ask = askNow && { inc: askNow, open: knock && !toldInc ? () => { play('tap'); setHeard(urgent!.uid); } : undefined, done: () => setTold(undefined), choose: (i: Incident, o: string) => { placeFrom.current = 'today'; choose(i, o); if (askHere(i)) setTold(i.uid); else setPlace(i.uid); } };
   const resetTo = (g: GameState,manual=false) => { if(!manual)store.replace(); setNotice(''); setLog(false); setSaves(false); st.current = enterMain(g); seen.clear(); redraw(); setEpoch((n) => n + 1); };
   setLoader(resetTo);
   const startOver = () => { const g = newStoryGame(Date.now() % 1e9); playLogNewGame(g); resetTo(g); setTab('today'); scrollTo(0, 0); };
@@ -578,6 +581,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   };
   const placeView = (inc: Incident | undefined) => {
     if (!inc) return null;
+    if (here && inc === urgent) return tab === 'today' ? null : <GoHome go={() => { setPlace(undefined); setTab('today'); scrollTo(0, 0); }} />;
     const def = incidentDef(inc.id)!, answer = (i: Incident, o: string) => { setPlace(i.uid); choose(i, o); };
     if(inc.story?.door||inc.id.startsWith('door_')){
       const scene=<DoorScene key={inc.uid} s={s} inc={inc} choose={answer} close={closePlace}/>;
@@ -593,7 +597,6 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         })}>{a}</button></li>)}</ol>} />;
     }
     if (def.channel === 'system' || (def.channel === 'mail' && mailLock)) return <IncidentScene key={inc.uid} s={s} inc={inc} choose={answer} close={closePlace} />;
-    if (here && inc === urgent) return tab === 'today' ? null : <GoHome go={() => { setPlace(undefined); setTab('today'); scrollTo(0, 0); }} />;
     return inc.status === 'open' ? <GoPlace key={inc.uid} inc={inc} tab={tab} go={goPlace} /> : null;
   };
   const article = placeChannel === 'news' && placeInc ? s.inbox.find((m) => m.incident === placeInc.uid)?.id : undefined;
