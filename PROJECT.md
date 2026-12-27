@@ -1,5 +1,7 @@
 # DEBUT 프로젝트 관리
 
+2026-12-27 · Codex · codex/debut-training-goals · #453 배포 완료. 9~12주 훈련 효율과 데뷔 기준 가산 조정 검토 중. [전략별 원인과 비교](game/docs/debut-training.md).
+
 2026-12-27 · Codex · codex/first-exam-training · 첫 월말과 초반 훈련 조정안 검토 중. [12주 비교](game/docs/first-exam-training.md)에서 첫 평가 통과가 100판 중 4판에서 22판으로 늘었다.
 
 2026-12-27 · Codex · 프롤로그~w1.fall 검수 반영. 새 첫 팀 편성은 week1-day, week2-8-day와 주간 프롤로그를 합친 이벤트맵 vnCalendar 참조.

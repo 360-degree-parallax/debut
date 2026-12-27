@@ -78,7 +78,7 @@ export interface YearRun {
   crash: string | null; softlock: string | null;
   anomalies: string[]; // NaN · 음수 · 범위 밖
   debutDay: number | null;
-  evals: { name: string; day: number; pass: boolean; avg: number; target: number; debut: boolean; pop?: number; fan?: number; stageAvg?: number; stageNeed?: { value: number; target: number; pass: boolean } | null; stageFail?: boolean }[];
+  evals: { name: string; day: number; pass: boolean; avg: number; target: number; debut: boolean; pop?: number; fan?: number; stageAvg?: number; stageNeed?: { value: number; target: number; pass: boolean } | null; stageFail?: boolean; short?: number }[];
   atDebut: MemSnap | null; atEnd: MemSnap | null;
   gradeAtDebut: string | null; gradeAtEnd: string | null;
   money: number[]; // 28일마다(0 = 0~27일 끝)
@@ -657,7 +657,7 @@ export function simulateYear(label: Strat, seed: number, until = 364, study?: {o
       if (s0.stamina < 40 || s0.mental < 30) run.statusDays.lowDays += st.day - day0;
       // 평가 · 데뷔
       const ev = st.opening?.evals ?? [];
-      for (; evalSeen < ev.length; evalSeen++) { const e = ev[evalSeen]!; run.evals.push({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, pop: st.group.popularity, fan: st.group.fandom, stageAvg: avg(st.members.map((m) => (m.skills.stage + m.skills.variety) / 2)), stageNeed: e.stage ?? null, stageFail: !!e.stage && !e.stage.pass }); }
+      for (; evalSeen < ev.length; evalSeen++) { const e = ev[evalSeen]!; run.evals.push({ name: e.name, day: e.day, pass: e.pass, avg: e.avg, target: e.target, debut: e.debut, pop: st.group.popularity, fan: st.group.fandom, stageAvg: avg(st.members.map((m) => (m.skills.stage + m.skills.variety) / 2)), stageNeed: e.stage ?? null, short: e.extension?.short ?? 0, stageFail: !!e.stage && !e.stage.pass }); }
       if (run.debutDay === null && typeof st.company.debutDay === 'number') {
         run.debutDay = st.company.debutDay;
         run.atDebut = snap(st);

@@ -43,7 +43,7 @@ export function evalAverage(s:GameState,R:Rules):number{return exam(s,R).avg}
 
 export function snapOf(s:GameState,R:Rules):PreviewSnap{
   const near=s.members.map(m=>s.rel.mgr[m.id]?.chemi??0);
-  return {extra:rubric(s).extra,average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
+  return {extra:rubric(s,R).extra,average:evalAverage(s,R),popularity:s.group.popularity,fandom:s.group.fandom,opinion:s.group.opinion,chemi:near.reduce((n,x)=>n+x,0)/Math.max(1,near.length),balance:s.company.balance,
     members:s.members.map(m=>({id:m.id,skills:Object.fromEntries(SKILLS.map(k=>[k,m.skills[k]])) as Record<SkillId,number>,stamina:m.state.stamina,mental:m.state.mental,motivation:m.state.motivation}))};
 }
 

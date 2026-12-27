@@ -369,6 +369,7 @@ export interface OpeningRules {
   /** 데뷔 평가 연장. ease = 연장 한 번마다 데뷔 평가 기준을 낮추는 양(최대 easeMax, DEC-094). */
   extension: { days: number; trustPenalty: number; ease?: number; easeMax?: number };
   /** DEC-128 데뷔 평가 둘째 기준(인기). 새 저장만. */
+  debutTraining: { days: number; perDay: number; max: number; popularity: number };
   debutStage: { popularity: number; ease: number; easeMax: number };
   prologueAptBonus: number;
   scoutWindow: number[];

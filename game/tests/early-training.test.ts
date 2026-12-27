@@ -14,7 +14,7 @@ function team(day:number){
   return s;
 }
 
-it('첫 팀의 두 번째 월말까지 개인·합동·보충 연습에만 적용한다',()=>{
+it('추가 연습 기록이 없으면 둘째 월말까지만 개인·합동·보충 연습에 적용한다',()=>{
   const end=R.opening.checkpoints[1]!.day;
   const s=team(end);
   for(const task of ['train_solo','train_joint','train_team4','train_drill']){
