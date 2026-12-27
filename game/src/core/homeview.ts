@@ -1,5 +1,5 @@
 import { bandPoints, mainSkill } from './gain-band';
-import { contentScale, practiceScale } from './raising';
+import { contentScale, practiceScale, trainingScale } from './raising';
 import { careerCalendar } from './calendar';
 // 홈 개선(DEC-115 · DEC-118): 매니저 감 띠 · 멤버 표정 · 카드 미리보기 한 줄 · 팀 등급 · 긴 시계. 화면 · 브라우저 API 없음, 난수 · 상태 변경 없음.
 // 숨김 값(라포 · 가드 · 케미 · 콤비 · 크랙 · 충성 · 기질 · 화법 · 포텐 · 센스)은 읽지 않는다. 성공 가능성은 띠(4칸)로만 내보내고 숫자는 안 냄.
@@ -55,7 +55,7 @@ const GROW_KEY = /^(m|all|others)\.grow(@\w+)?$/;
  * 그 자리에 rules hand.homeView.growRef의 기준값(남은 거리 · 의욕)을 넣어 계산 — 멤버마다의 숨김 값은 안 새어 나감.
  * 대성공 ~ 대실패 네 결과 중 가장 작은 값 ~ 큰 값. 성장이 없는 업무는 null.
  */
-export function growRange(taskId: string, approachId: string, R: Rules): [number, number] | null {
+export function growRange(taskId: string, approachId: string, R: Rules, st?: GameState): [number, number] | null {
   const def = taskDef(taskId);
   const appr = def && approachOf(def, approachId);
   if (!def || !appr) return null;
@@ -71,12 +71,13 @@ export function growRange(taskId: string, approachId: string, R: Rules): [number
   const vals = grades.map((g) => {
     const good = g === 'great' || g === 'success';
     const f = R.gradeScale[g] * (appr.scale ?? 1);
+    const bonus = good ? trainingScale(st, taskId, approachId, R) : 1;
     const sums = new Map<string, number>();
     const add = (eff: Record<string, number> | undefined, mul: number) => {
       for (const [k, raw] of Object.entries(eff ?? {})) {
         if (!GROW_KEY.test(k)) continue;
         const axis = k.includes('@') ? k.split('@')[1]! : appr.grow && appr.grow !== 'weakest' ? appr.grow : '';
-        sums.set(axis, (sums.get(axis) ?? 0) + R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice * contentScale(taskId, axis, R));
+        sums.set(axis, (sums.get(axis) ?? 0) + R.studio.pointScale * G.basePerSlot * ref.gap * raw * mul * ((field ? G.fieldFactor?.[axis] : undefined) ?? G.innateFactor[axis] ?? 1) * mot * top * practice * bonus * contentScale(taskId, axis, R));
       }
     };
     add(good ? def.success : def.fail, f);
@@ -110,10 +111,10 @@ export interface LineWords { skill: string; money: string }
  * 실력(growRange) · 돈(balance)만 — 체력 · 멘탈 · 의욕 · 인기 등은 칩이 따로 보여 주고, 관계 · 판정 확률은 안 넣음.
  * 보일 것이 없으면 null.
  */
-export function valueLine(pv: TaskPreview | null, R: Rules, W: LineWords): string | null {
+export function valueLine(pv: TaskPreview | null, R: Rules, W: LineWords, st?: GameState): string | null {
   if (!pv) return null;
   const parts: string[] = [];
-  const gr = growRange(pv.task, pv.approach, R);
+  const gr = growRange(pv.task, pv.approach, R, st);
   if (gr) parts.push(`${W.skill} +${gr[0] === gr[1] ? gr[0] : `${gr[0]}~${gr[1]}`}`);
   const bal = pv.effects.find((e) => e.key === 'balance' && e.who === 'company');
   if (bal) parts.push(`${W.money} ${span(bal.lo, bal.hi, moneyText)}`);
