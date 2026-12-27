@@ -102,6 +102,12 @@ export const SCENE_FOCUS: Readonly<Record<string, number>> = {
   [day('dorm-T01-T02')]: .48, [day('free-T01-T02')]: .51, [day('adshoot-T01-T03')]: .49, [day('photo-T01-T20')]: .55,
   [day('mock-T02-T03')]: .47, [day('lesson-T01-T03')]: .46, [day('studio-T03-T20')]: .50, [day('escort-T01-T03')]: .51,
   [practice('T20-dance11-mid')]: .43, [practice('T03-vocal04-mid')]: .40, [practice('T01-vocal08-mid')]: .41, [practice('T03-dance03-mid')]: .43,
+  // 새로 고른 그림 19장(DEC-429)
+  [day('live-T01-T20')]: .48, [day('free-T02-T20')]: .46, [day('dorm-T02-T20')]: .52, [day('studio-T02-T20')]: .50,
+  [day('duo-T01-T02')]: .61, [practice('T01-rap01-mid')]: .36, [practice('T01-rap04-mid')]: .45, [practice('T02-rap04-mid')]: .43,
+  [practice('T20-rap04-mid')]: .41, [practice('T02-rap06-mid')]: .54, [practice('T03-rap06-mid')]: .56, [practice('T20-rap06-mid')]: .46,
+  [practice('T01-charm02-mid')]: .41, [practice('T03-charm02-mid')]: .56, [practice('T20-charm02-mid')]: .43, [practice('T20-live-mid')]: .60,
+  [practice('T01-dance01-good')]: .42, [practice('T20-dance01-good')]: .39, [practice('T02-dance01-start')]: .52,
 };
 
 export const isScene = (path: string | null | undefined): boolean => !!path && Object.prototype.hasOwnProperty.call(SCENE_FOCUS, path);
