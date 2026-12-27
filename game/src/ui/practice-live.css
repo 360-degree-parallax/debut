@@ -107,12 +107,19 @@
 .plive-ask .plive-told .mine{align-self:flex-end;padding:calc(7 * var(--u)) calc(12 * var(--u));background:#6f3fe0;font-weight:var(--px-w-strong)}
 .plive-ask .plive-told .got{color:#bafffc}
 .plive-ask .plive-told .lost{color:#d5c9ea}
-/* 돌발 알림: 밤 하루 화면의 실시간 알림(.df-toast)과 같은 띠. 하루가 멈춰 있으니 누를 때까지 머문다. 그림 칸 위쪽, 값은 가리지 않음 */
-.wrap.app .plive .df-toast{position:absolute;z-index:8;top:calc(8 * var(--u));right:calc(100% - 640 / 993 * 100%);width:max(300px,calc(400 * var(--u)));min-height:max(50px,calc(54 * var(--u)));display:flex;align-items:center;gap:10px;margin:0;padding:4px 14px;border:0;border-radius:0;box-shadow:none;background:var(--px-line) left bottom/100% 2px no-repeat,#2a1a58f5;color:#fff;font-family:var(--px-ui-font);text-align:left;animation:live-drop .3s ease-out}
-.wrap.app .plive .df-toast>span:not(.fcrop,.pfp){font-size:max(15px,calc(16 * var(--u)));font-weight:var(--px-w-strong);line-height:1.3}
-.wrap.app .plive .df-toast>span b{color:#cdbfe8;font-size:max(13px,calc(13.5 * var(--u)));font-weight:var(--px-w-text)}
+/* 돌발 알림: 밤 하루 화면의 실시간 알림(.df-toast)과 같은 띠에 얼굴을 크게(사용자 1안). 하루가 멈춰 있으니 누를 때까지 머문다. 그림 칸 위쪽, 값은 가리지 않음 */
+.wrap.app .plive .df-toast{position:absolute;z-index:8;top:0;right:calc(100% - 640 / 993 * 100%);width:calc(440 * var(--u));height:calc(78 * var(--u));min-height:56px;display:flex;align-items:center;gap:calc(12 * var(--u));margin:0;padding:0 calc(16 * var(--u)) 0 0;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#2a1a58;color:#fff;font-family:var(--px-ui-font);text-align:left;animation:live-drop .3s ease-out}
+.wrap.app .plive .df-toast::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--px-line)}
+.plive .note-art{flex:none;display:flex;align-items:center;justify-content:center;width:calc(150 * var(--u));height:100%;-webkit-mask:linear-gradient(90deg,#000 78%,transparent);mask:linear-gradient(90deg,#000 78%,transparent)}
+.plive .note-art img{flex:1;min-width:0;width:100%;height:100%}
+.plive .note-art img:only-child{transform:scale(1.25);transform-origin:50% 25%}
+.wrap.app .plive .df-toast time{align-self:flex-start;margin-top:calc(10 * var(--u))}
+/* 알림이 떠 있는 동안 왼쪽 위에는 일정 이름만 */
+.plive.is-stop:has(.df-toast) .plive-title{right:auto;max-width:calc(172 * var(--u));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.plive.is-stop:has(.df-toast) .plive-title small{display:none}
+.wrap.app .plive .df-toast>span:not(.fcrop,.pfp){font-size:max(17px,calc(21 * var(--u)));font-weight:var(--px-w-strong);line-height:1.3}
+.wrap.app .plive .df-toast>span b{color:#cdbfe8;font-size:max(14px,calc(14.5 * var(--u)));font-weight:var(--px-w-text)}
 .wrap.app .plive .df-toast time{font-size:max(13px,calc(13 * var(--u)))}
-.wrap.app .plive .df-toast>:is(.fcrop,.pfp,.nm-face){flex:none}
 .plive.is-stop:has(.df-toast) .plive-cam{cursor:pointer}
 @keyframes live-drop{from{transform:translateY(-140%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.wrap.app .plive .df-toast{animation:none}}

@@ -13,22 +13,31 @@ import { talkNote, useArrival } from './incident-place';
 import { clockOf } from './day-arc-view';
 import { MiniFace } from './night-moon';
 import { NoteToast } from './NoteToast';
-import { FaceCrop } from './DayParts';
-import { Pfp } from './Pfp';
+import { memberImg } from './member-art';
+import { portraitUrl } from './Face';
+import { outfitArt } from './wear';
+import { ceoImg } from './ceo-art';
+import { wornOutfit } from '../core/wardrobe';
 import { shortName } from './pulse/short-name';
 import { PracticeLive } from './PracticeLive';
 import { lineMs, type stopPart } from './practice-live';
 
+/** 알림 왼쪽 그림 칸의 가로÷세로(practice-live.css .note-art) */
+const ASPECT = 150 / 78;
 type Run = (f: (s: GameState) => void) => void;
 export interface LiveAsk { inc: Incident; choose: (inc: Incident, opt: string) => void; /** 답과 반응을 다 읽음 */ done: () => void; /** 아직 알림만 온 때: 누르면 열림 */ open?: () => void }
 
 /** 온 돌발을 알리는 실시간 알림: 위에서 내려와 누를 때까지 머묾. 톡은 본문 없이 왔다는 것만, 나머지는 무슨 일인지 제목만 */
 function Notice({ s, inc, open }: { s: GameState; inc: Incident; open: () => void }) {
   useArrival(inc);
-  const def = incidentDef(inc.id)!, ch = def.channel, id = ch === 'mail' || ch === 'group' ? undefined : inc.members[0], cut = def.title.match(/^(.+?)(?: 메일| 알림)?: (.+)$/); // 「대표 메일: 급한 촬영」은 대표 / 급한 촬영
+  const def = incidentDef(inc.id)!, ch = def.channel, cut = def.title.match(/^(.+?)(?: 메일| 알림)?: (.+)$/); // 「대표 메일: 급한 촬영」은 대표 / 급한 촬영
+  const id = ch === 'mail' || ch === 'group' ? undefined : inc.members[0], ceo = cut?.[1] === '대표';
+  // 단톡은 그 일의 두 사람(없으면 모두), 나머지는 그 멤버. 아무도 없는 메일은 봉투
+  const who = ch === 'group' && inc.members.length < 2 ? s.members.map((m) => m.id) : id ? [id] : inc.members;
+  const pic = (m: string) => memberImg(portraitUrl(outfitArt(m, wornOutfit(s, m))), 'close', { screen: 'home', aspect: ASPECT / Math.max(1, who.length) });
   return <NoteToast data-live-notice={inc.id} who={id ?? 'group'} at={inc.minute} go={open} label={cut ? cut[1]! : id ? shortName(s.members.find((m) => m.id === id)?.name ?? '') : RUN.from[ch as keyof typeof RUN.from] ?? s.group.name}
     text={ch === 'dm' ? inc.blocking ? RUN.notice.urgent : RUN.notice.dm : cut?.[2] ?? def.title}
-    face={cut?.[1] === '대표' ? <MiniFace face={{ who: 'ceo' }} /> : id ? <FaceCrop id={id} size={36} round /> : ch === 'group' ? <Pfp link who="group" size={36} /> : <MiniFace face={{ icon: ch === 'mail' ? 'mail' : 'note' }} />} />;
+    art={ceo ? <img alt="" {...ceoImg('close', ASPECT)} /> : who.length ? who.map((m) => <img key={m} alt="" {...pic(m)} />) : <MiniFace face={{ icon: 'mail' }} />} />;
 }
 
 function Ask({ s, inc, choose, done }: LiveAsk & { s: GameState }) {
