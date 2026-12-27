@@ -22,6 +22,7 @@ import { setView } from './views.mjs';
 import { paint } from './frame.mjs';
 import { filterButton } from './weekbar.mjs';
 import { narrow, toggle } from './layout.mjs';
+import { atomsOf } from './flow-layout.mjs';
 import { chevron, copyWeek, counter, dragMove, duplicate, openMenu, pickDay, setValues, stuck } from './move.mjs';
 
 const MORE = {
@@ -158,10 +159,13 @@ function info(e) {
   return h('span.wk-info', {}, [who.join(' · '), (e.v.cond || e.v.add) && '조건 있음', `예상 ${timeText(reading([e], readSpeed()))}`].filter(Boolean).join(' · '));
 }
 /** 원래 조건을 등급에 연동한 것: 「신뢰 B」. 가까운 주차만 연동하면 그 카드의 주에 해당하는 등급 */
-function gradeLinks(v, day) {
+/** → [{ stat, grade }]. 원래 조건의 연동(limits)과 툴에서 넣은 등급 조건 */
+function gradesOf(v, day) {
   const week = Math.floor((day ?? ui.week * 7 - 7) / 7) + 1;
-  return Object.entries(DB.marks[limitKey(v.id)]?.limits ?? {}).map(([stat, r]) => { const g = r.grade ?? r.weeks?.[week]; return g && `${statName(stat)} ${g}`; }).filter(Boolean);
+  const limits = Object.entries(DB.marks[limitKey(v.id)]?.limits ?? {}).map(([stat, r]) => ({ stat, grade: r.grade ?? r.weeks?.[week] }));
+  return [...limits, ...[v.cond, v.add].flatMap(atomsOf).filter((c) => c?.grade)].filter((x) => x.grade).map((x) => ({ stat: x.stat, grade: x.grade }));
 }
+const gradeLinks = (v, day) => gradesOf(v, day).map((g) => `${statName(g.stat)} ${g.grade}`);
 const subText = (place) => place.sub && place.sub !== '메인' && h('span.wk-sub', {}, place.sub);
 /** 카드 첫 줄: 종류 상자 · 고정 · 종속 · 시각 · 등급 · 얼굴 */
 function metaLine(e, kids) {
@@ -444,4 +448,4 @@ function enter() {
 }
 const weekView = { id: 'week', name: '캘린더', draw, bar, keep, enter };
 
-export { chIcon, fxOf, mark, weekData, weekDetail, weekView };
+export { chIcon, fxOf, gradesOf, mark, weekData, weekDetail, weekView };

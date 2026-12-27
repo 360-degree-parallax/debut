@@ -205,7 +205,7 @@ function stageHead() {
 }
 function home() {
   if (!stage?.isConnected) return; // 다른 보기가 가운데 칸을 쓰는 중
-  if (ui.map === '전체') return fit(1.15, innerHeight < 480 ? .62 : .3); // 폰에서는 글이 읽히는 크기로 가운데부터
+  if (ui.map === '전체') return fit(1.15, .3); // 잘린 채 시작하지 않고 한눈에
   const o = [...nodes.values()].find((n) => n.t === 'lane' && n.open); if (o) look(o.k, .9, .16); else fit(1, .55);
 }
 function toMap(m, lane) {

@@ -186,6 +186,27 @@ try {
   await p.reload(); await p.waitForFunction(() => window.TOOL);
   assert.equal(await p.locator('.fl-detail h2').textContent(), '「태건의 연락」 봄');
 
+  // ── 어느 답이든은 한 띠, 한 묶음은 처음 6개 + 「+n」, 카드는 한 칸 폭. 대사 0줄 · 수치 없음은 안 그린다
+  await p.getByRole('group', { name: '플로우 보기' }).getByRole('button', { name: '이어짐' }).click();
+  await center('EVAL/month1');
+  assert.ok(await p.locator('.fl-band').count() > 0);
+  assert.equal(await p.locator('.fl-band b').first().textContent(), '어느 답이든');
+  const widths = await p.locator('.fl-box:not(.now) .fl-card').evaluateAll((l) => [...new Set(l.map((e) => e.offsetWidth))]);
+  assert.deepEqual(widths, [232]);
+  assert.doesNotMatch(await p.locator('.fl-sheet').textContent(), /대사 0줄|수치 변화 없음/);
+  assert.equal(await overlap(), false);
+  const shown = await p.locator('.fl-card').count(), rest = p.locator('.fl-sheet .fl-more').first();
+  await rest.click();
+  assert.ok(await p.locator('.fl-card').count() > shown, '+n 펼치기');
+  // 범례는 「?」로 접는다
+  assert.equal(await p.locator('.fl-key').count(), 0);
+  await btn('범례').click(); assert.equal(await p.locator('.fl-key').count(), 1);
+  await btn('범례').click();
+  // 조건 추적은 처음에 고른 이벤트의 조건, 없으면 가장 많이 쓰는 지표를 골라 둔다
+  await p.evaluate(() => { Object.assign(FLOW.state(), { key: null, kind: 'stat', center: null }); TOOL.ui.sel = null; TOOL.setView('map'); });
+  await mode('조건 추적');
+  assert.equal(await p.locator('.fl-detail h2').textContent(), '신뢰도');
+
   // ── 크기: 넘침 없음, 누르는 자리 44px
   const sizes = [[568, 320], [667, 375], [844, 390], [932, 430], [1024, 768], [1363, 800], [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440]];
   for (const [w, h] of sizes) {

@@ -8,6 +8,7 @@ import { go, home, makeStage, render, stage, stageHead, toMap } from './map.mjs'
 import { mapForm } from './panel.mjs';
 
 const item = (name, on, onclick, ic) => h('button' + (on ? '.on' : ''), { onclick, title: name, 'aria-current': on ? 'true' : null }, icon(ic), h('span', {}, name));
+let fitted = false;
 const mapView = {
   id: 'map', name: '흐름도',
   draw(box) {
@@ -15,7 +16,8 @@ const mapView = {
     const made = !stage?.isConnected;
     if (made) makeStage(box);
     stageHead(); render();
-    if (made && !ui.camSet) home();
+    // 전체 구조를 처음 열 때는 한눈에 맞춘다(시작할 때 안 보이는 채로 그린 것은 치지 않는다)
+    if (stage.clientWidth && (!fitted || made && !ui.camSet)) { fitted = true; home(); }
   },
   nav(box) {
     const pick = (m) => () => { ui.lo = false; toMap(m); };
