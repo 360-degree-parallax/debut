@@ -262,8 +262,15 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   }
   syncDebut(s);
   sweepCare(s,R);
-  const week = Math.floor(s.day / 7);
   if (s.pendingScene || hasBlocking(s) || ch.call?.status==='ring' || ch.call?.status==='live') return;
+  // 정규 연락을 먼저 처리해 같은 방의 예정된 질문을 보호한다. 그 한도와 POST 순서는 공유하지 않는다.
+  regularLife(s,R,trigger,members,p);
+  if (!busyForExtras(s,'callback') && arrived(s,{at:absNow(s)})) dailyPing(s,absNow(s),room=>roomTail(s,room));
+}
+
+function regularLife(s: GameState, R: Rules, trigger: 'morning' | 'slot' | 'night', members: readonly string[], p: Progress) {
+  const ch = ensureChat(s);
+  const week = Math.floor(s.day / 7);
   const limit=p.pushWeek?.week===week && p.pushWeek.count>=2;
   const second=secondMonth(s);
   if(s.day>=56)publicFollow(s);
@@ -282,10 +289,6 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-416: 이어지는 고민 · 불참 연락
   if (limit) return;
-  if (ch.call?.status!=='later' && dailyPing(s,absNow(s),room=>roomTail(s,room))) {
-    recordPush(p,s.day);
-    return;
-  }
   if (second||(s.firstWeek08?.free&&s.day>=56&&s.day<84)) return;
   if (!p.invitation && trigger==='night') {
     const item = CHAT.junk.find(j=>j.id===invitation);

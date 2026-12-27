@@ -1,6 +1,8 @@
 # DEBUT 프로젝트 관리
 
 2026-12-27 · Claude · `w08-nhf` · 8화에 NHF 데뷔 무대 그림 1장을 더함([DEC-423](06-decisions/decision-log.md), 2026-12-27 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 실기기 확인.
+2026-12-27 · Codex · [#449](https://github.com/360-degree-parallax/debut/pull/449) · LINK 먼저 연락하기에서 이어진 멤버 선연락은 네 방 합산 하루 한 건, 일반 생활 한도와 POST 회신 순서에서 분리. 제작 집계와 판정 유지. 다음 검수는 POST 미회신 상태에서 LINK에 먼저 답한 뒤 메일 확인.
+
 2026-12-27 · Claude · `card-art-2` · 월~금 카드 그림 15장과 연습 그림 10장, 팬 프로필 사진 4장을 더하고 장면 · 연습 그림을 새 색으로 바꿈([DEC-422](06-decisions/decision-log.md), 2026-12-27 배포). 제작 완료 수 · 분모 · 합계는 유지. 남은 일: 나머지 일정과 멤버의 카드 그림, 프로필 사진 12장, 실기기 확인.
 2026-12-26 · Codex · codex/link-reply-hint · #423 후속 2차 검토 중. LINK 멤버 카드에서 오늘 답할 수 있는 일상 연락을 찾는다. [검수 경로](QA.md#link-reply-hint).
 
