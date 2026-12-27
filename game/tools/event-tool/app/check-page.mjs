@@ -1,20 +1,46 @@
+import { nativeConditions } from './original.mjs';
+import { gradeChanges, weeklyChanges } from './reach.mjs';
+import { statText } from './text.mjs';
 // 검수: 저장을 막는 것(오류)과 알아 둘 것(알림 · 시간 충돌). 누르면 그 이벤트 자리로 간다.
 import { h, icon } from './dom.mjs';
-import { ui } from './state.mjs';
-import { EV, REV } from './model.mjs';
+import { DB, ui } from './state.mjs';
+import { EV, REV, statRefs } from './model.mjs';
 import { rowOf } from './seat.mjs';
 import { clashes, offHours } from './time.mjs';
-import { entries, reviewList } from './entries.mjs';
+import { entries, entry, reviewList } from './entries.mjs';
 import { problems, whereId } from './changes.mjs';
 import { go } from './map.mjs';
 import { paint } from './frame.mjs';
 
 const GROUPS = { error: '오류', note: '알림', clash: '시간 충돌', link: '연결', review: '검토 목록' };
-const SAY = { error: '고치지 않으면 저장할 수 없어요.', note: '저장은 되지만 확인해 주세요.', clash: '같은 때에 몰리거나 서로 기다리는 것이에요.', link: '끊어진 연결과 서로 되도는 고리예요. 확인해 주세요.', review: '배치 유형을 자료만으로 정하지 못해 지금 동작 그대로 둔 것이에요.' };
+const SAY = { error: '고치지 않으면 저장할 수 없어요.', note: '저장은 되지만 확인해 주세요. 난이도는 이 브라우저에서 직전에 본 기준과 비교해요.', clash: '같은 때에 몰리거나 서로 기다리는 것이에요.', link: '끊어진 연결과 서로 되도는 고리예요. 확인해 주세요.', review: '배치 유형을 자료만으로 정하지 못해 지금 동작 그대로 둔 것이에요.' };
 let cache = { rev: -1 };
 function findings() {
   if (cache.rev !== REV) {
     const all = problems(), list = all.map((p) => { const id = whereId(p.where); return { group: p.soft ? 'note' : 'error', ids: id ? [id] : [], text: p.text }; });
+    for (const { id, ref } of statRefs()) {
+      if (!ref.grade) continue;
+      const e = entry(id);
+      for (const who of ref.who === 'me' ? e?.v.for ?? [] : [ref.who]) {
+        const c = { ...ref, who };
+        for (const message of gradeChanges(c,e?.t))
+          list.push({group:'note',ids:[id],text:`${statText(c)} ${c.grade}등급 · ${message}`});
+      }
+    }
+    for (const [key,mark] of Object.entries(DB.marks)) {
+      if (!mark.limits) continue;
+      const id=key.split('#')[0], e=entry(id);
+      if (!e) continue;
+      for (const c of nativeConditions(e.v)) {
+        const r=mark.limits[c.stat];
+        if (!r) continue;
+        if (r.weeks) {
+          const changes=weeklyChanges(c,r);
+          if (changes) list.push({group:'note',ids:[id],text:statText(c)+' · '+changes});
+        } else for (const message of gradeChanges({...c,grade:r.grade,fallback:r.min},e.t))
+          list.push({group:'note',ids:[id],text:`${statText(c)} ${r.grade}등급 · ${message}`});
+      }
+    }
     const known = new Set(list.filter((x) => x.group === 'error').flatMap((x) => x.ids));
     for (const { v, t } of entries()) { const why = t.edit && offHours(rowOf(v)); if (why && !known.has(v.id)) list.push({ group: 'note', ids: [v.id], text: why }); }
     for (const c of clashes(entries())) list.push({ group: 'clash', ids: c.ids.slice(0, 6), text: c.text });

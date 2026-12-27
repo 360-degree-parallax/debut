@@ -93,8 +93,8 @@ export function scan({ views = [], refs = [], stats, members, forOf = () => unde
       const n = typeof c.a === 'number' && (c.op === '+' || c.op === '-') ? (c.op === '-' ? -c.a : c.a) : null;
       put(c.stat, 'up', { ...base, delta: n, dir: statHow(c.op, c.a, s.type === 'flag') }, `${key}|${i}`);
     } else if (c.arms) put(c.stat, 'see', base, key);
-    else if (c.cmp || c.min !== undefined || c.max !== undefined) {
-      const need = c.cmp || c.not ? null : s.type === 'flag' ? { n: (c.min ?? 0) >= 1 ? 1 : 0, op: (c.min ?? 0) >= 1 ? '켜짐' : '꺼짐' } : c.min !== undefined ? { n: c.min, op: '이상' } : { n: c.max, op: '이하' };
+    else if (c.grade || c.cmp || c.min !== undefined || c.max !== undefined) {
+      const need = c.grade || c.cmp || c.not ? null : s.type === 'flag' ? { n: (c.min ?? 0) >= 1 ? 1 : 0, op: (c.min ?? 0) >= 1 ? '켜짐' : '꺼짐' } : c.min !== undefined ? { n: c.min, op: '이상' } : { n: c.max, op: '이하' };
       put(c.stat, 'see', { ...base, need }, key);
     } else put(c.stat, 'read', base, key); // 글에 넣은 값 · 다른 지표의 계산에 쓰는 값
   });

@@ -29,7 +29,7 @@ const tool = (id = 'v.a') => {
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'lock-test-'));
   git('init', '-q', '-b', 'main');
-  for (const f of ['event-lock.mjs', 'event-apply.mjs', 'data-patch.mjs', 'event-tool/check-db.mjs', 'event-tool/app/time.mjs']) { mkdirSync(dirname(join(root, 'game/tools', f)), { recursive: true }); copyFileSync(join(GAME, 'tools', f), join(root, 'game/tools', f)); }
+  for (const f of ['event-lock.mjs', 'event-apply.mjs', 'data-patch.mjs', 'event-tool/check-db.mjs', 'event-tool/grades.mjs', 'event-tool/app/time.mjs']) { mkdirSync(dirname(join(root, 'game/tools', f)), { recursive: true }); copyFileSync(join(GAME, 'tools', f), join(root, 'game/tools', f)); }
   put(DB, format({ stats: {}, maps: {}, events: {}, start: {}, marks: {}, lines: {} }));
   put(DAYS, format({ scenes: {} }));
   put(TEXT, '{\n "a": "하나",\n "b": "둘",\n "c": "셋",\n "d": "넷",\n "e": "다섯"\n}\n');

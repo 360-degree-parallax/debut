@@ -27,7 +27,7 @@ const bare = (v) => !v || (Array.isArray(v) ? !v.length : !Object.keys(v).length
 function tidy() {
   for (const m of Object.values(mine.marks)) if (m) {
     for (const k in m.fx) if (!m.fx[k]?.length) delete m.fx[k];
-    for (const k of ['if', 'fx']) if (bare(m[k])) delete m[k];
+    for (const k of ['if', 'fx', 'limits']) if (bare(m[k])) delete m[k];
   }
   for (const box of BOXES) for (const [id, v] of Object.entries(mine[box])) {
     const was = BASE[box][id], now = bare(v) ? null : v;
