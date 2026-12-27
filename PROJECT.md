@@ -1,6 +1,6 @@
 # DEBUT 프로젝트 관리
 
-2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467)(#465 위) · 이벤트 툴 새 화면(로드맵 · 캘린더 · 타임라인 · 이벤트 목록 · 플로우 · 멤버 · 지표), 있던 이벤트의 날짜 옮기기, 수치 고치기 통로 검토 중. 상태와 남은 일은 [인계 지시서](game/docs/event-tool/HANDOFF.md). 캘린더는 고른 시안으로 바꾸는 중(`claude/event-calendar-wip`). 이벤트 원고 · 배치 · 제작 완료 수 · 합계 유지.
+2026-12-27 · Claude · `claude/event-tool-screens` · [#467](https://github.com/360-degree-parallax/debut/pull/467)(#465 위) · 이벤트 툴 새 화면(로드맵 · 캘린더 · 타임라인 · 이벤트 목록 · 플로우 · 멤버 · 지표), 있던 이벤트의 날짜 옮기기, 수치 고치기 통로 검토 중. 상태와 남은 일은 [인계 지시서](game/docs/event-tool/HANDOFF.md). 캘린더는 고른 시안으로 바꾸는 중(`claude/event-calendar-wip`). 목록 화면은 29d2e15의 수정을 유지하고 비교기에 시리즈 해금과 섭외 카드 발급 기록을 추가했다. 지표 시험의 시간 초과를 추적해 대화 조건 조회에서 다른 종류의 키 분해를 생략했다. 이벤트 원고 · 배치 · 제작 완료 수 · 합계 유지.
 
 2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465)(#458 위) · 게임이 이벤트 툴에서 옮긴 날짜와 고친 수치를 읽는 부분 검토 중. 지금 자료에는 옮긴 것과 고친 것이 없어 배치와 원고는 그대로다. 제작 완료 수 · 분모 · 합계 유지. 남은 일: 최종 코드로 24주 · 옛 저장 비교.
 

@@ -18,7 +18,7 @@
 쌓인 PR은 **2 → 3 → 4 순서로 병합**한다. 6번은 2번 뒤면 언제든 된다. 앞의 것이 병합되면 다음 PR의 대상 가지를 main으로 바꾸고 GitHub 검사를 다시 확인한다.
 
 ## 2. 가장 먼저 할 일
-1. PR마다 GitHub 검사 결과를 본다. 실패가 있으면 그 PR에서 고친다.
+1. PR마다 GitHub 검사 결과를 본다. 실패가 있으면 그 PR에서 고친다. #467에서 지표 시험이 60초를 넘겨 story-mark.ts의 조회를 줄였다. 시간 제한 변경 없이 event-marks.test.ts 49건이 35.63초에 통과했다.
 2. **옮긴 이벤트가 안 나오는 문제**를 확인한다(4절). 고친 뒤 24주 비교와 옛 저장 열기를 최종 코드로 다시 돌린다.
 3. 캘린더를 끝낸다(3-1).
 4. 원래 값 고치기를 화면에 잇는다(3-2).
@@ -121,7 +121,9 @@ cd game && npm run check
 
 **이벤트 35개를 옮긴 24주 3판**: 문제가 남아 있다. 병합 전에 볼 일이다.
 - 정한 때에 잘 나온 것: LINK l04, CALL phone07, CONTACT school, JUNK loan, DRAFT 4, TROLL 0, FANLIFE 2 등.
-- 한 번도 안 나온 것: TALK cough · laugh, FREETALK free-search, LINKLIFE rack, CHAT call_night_talk, OFFER pr_fan, SERIES C03 · L2-05. 하루로 정한 LINK는 꼭 와야 하는데 TALK cough가 안 왔다. 모의 플레이의 조건이 모자란 것인지 코드 문제인지 모른다. **가장 먼저 확인한다.**
+- 한 번도 안 나온 것: TALK cough · laugh, FREETALK free-search, LINKLIFE rack, CHAT call_night_talk, OFFER pr_fan, SERIES C03 · L2-05. 35개를 옮긴 설정으로 101:first, 303:rand, 505:rand 세 판을 61일까지 다시 돌려 workToday를 확인했다. 세 판 모두 내부 날짜 30에는 cough에 필요한 단체 연습이, 58에는 laugh에 필요한 촬영·예능 연습·라이브가 없었다. talkForce는 하루로 고정해도 해당 업무와 참여자를 요구한다. 해당 활동을 넣은 발송 시험과 개인 연습만 한 대조 시험이 모두 통과했다. 나머지 여섯 건은 아래 후속 검증을 본다.
+- 후속 검증: 세 판 모두 free-search와 rack은 단톡 초대 미도착, call_night_talk은 멘탈이 낮은 발신자 부재로 막혔다. 시리즈 두 편은 세 판 모두 열렸고 pr_fan은 303:rand에서만 발급됐다. 비교기에 해금과 기회 카드 기록을 추가했다. [재현 범위와 결과](MOVE-CHECK.md)를 참고한다.
+- 이번 수정본으로 f2e7e647과 다시 비교했다. 이동 없는 24주 여섯 판과 옛 저장 24개를 4주씩 이어 본 결과가 모두 같았다.
 - 늦은 것: CALL phone03은 6~25일, CONTACT mom은 1~12일.
 - 장면 9개는 거의 안 나왔다. 장면은 옮기면 「그 기간에만 나올 수 있음」이지 「꼭 나옴」이 아니다. 툴의 옮기기 창에 이 말을 적어야 한다.
 - 옮기지 않은 이벤트 일부도 날이 달라졌다. 난수 차례가 바뀌어서인지 옮기기 때문인지 나누지 못했다.
