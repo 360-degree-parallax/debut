@@ -9,6 +9,9 @@ describe('멤버 프로필 사실 값(DEC-092)', () => {
   it('넣은 값은 모두 형식 검사를 통과한다', () => {
     expect(PROFILES.flatMap(checkProfile)).toEqual([]);
   });
+  it('첫 팀 네 명의 키는 결정대로다(DEC-357, 태건 > 승재 > 준희 > 도하)', () => {
+    expect(['T01', 'T02', 'T03', 'T20'].map((id) => profileOf(id)!.height)).toEqual([185, 188, 177, 181]);
+  });
   it('숨김 값 칸이 섞이지 않는다', () => {
     for (const p of PROFILES) for (const k of ['temper', 'speech', 'potential', 'sense']) expect(k in p).toBe(false);
   });
