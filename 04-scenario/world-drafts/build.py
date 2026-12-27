@@ -63,7 +63,25 @@ def story():
     return '\n'.join(out)
 
 
-pages = {'01-invite.md': invite, '02-story.md': story}
+def place():
+    d = read('world-place')
+    out = ['# P1-03 초안 · 장소별 이야기\n', HEAD.format('world-place'),
+           '다섯 장소 × 세 장면 × 네 명 = 60편. 장면을 본 뒤 그 자리의 이야기를 잇거나, 요즘 일을 물어볼 수 있다. 요즘 일을 물으면 며칠 안에 짧은 연락이 온다.\n']
+    for name, events in d['places'].items():
+        out.append(f'## {name}\n')
+        for i, e in enumerate(events, 1):
+            for id, x in e['members'].items():
+                out.append(f'### {name} {i} · {NAME[id]}\n\n' + scene(x['scene'] + ['나: ' + x['label']] + x['reply']))
+    out.append('## 요즘 일을 물을 때\n')
+    for t in d['talk'].values():
+        out.append(f'### {t["desc"]}\n')
+        for id, me in NAME.items():
+            x = t[id]
+            out.append(scene(['나: ' + x['label']] + x['reply']) + '며칠 안에 오는 연락\n\n' + says(me, x['link']))
+    return '\n'.join(out)
+
+
+pages = {'01-invite.md': invite, '02-story.md': story, '03-place.md': place}
 for name, make in pages.items():
     path, text = here / name, make().rstrip() + '\n'
     if '--check' in sys.argv:

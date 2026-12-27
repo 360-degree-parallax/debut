@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · codex/world-03 · tests/world-place.test.ts 8건(14일 간격 · 장면 소진 · 같은 날 다시 불러오기 · 효과 0% 방문 · 늦은 연락 · 떠난 멤버), tests/world-ui.mjs 가로 6크기에 장소 장면 추가. 운영 창 글자에 번지던 그림자를 없앰. 실기기 미확인.
+
 2026-12-27 · Claude · codex/world-02 · tests/world-story.test.ts 23건(4명 × 2갈래 × 개입 2 완주 · 늦은 시작 · 이전 완료 저장 · 평가 연장 · 회상 한 번 · 무응답 재연락 · 떠난 멤버), tests/world-ui.mjs 가로 6크기에 갈등 장 추가. 만난 장면의 글자를 14px로 키움. 실기기 미확인.
 
 2026-12-27 · Claude · codex/world-01 · tests/world-invite.test.ts 11건(이중 저녁 소모 · 저장 뒤 중복 · 떠난 멤버 · 무응답 · 7일 간격 · 이전 저장), tests/world-ui.mjs 가로 6크기 통과. 비교 실행기 tests/world-sim.ts로 #439와 같은 시드 1~10 · 전략 3 · 운영 5를 91일씩 비교. #436~#439의 unit 실패 원인이던 편성 색인(event-map)을 갱신. 실기기 미확인.

@@ -606,6 +606,12 @@
       "source": "DEC-415 선택지별 작은 변화. 화면에 미리 알리지 않음"
     }
   },
+  "worldPlace": {
+    "again": {"value": 14, "status": "가안", "source": "P1-03 인계안. 같은 멤버에게 같은 장면을 다시 보이지 않는 날 수"},
+    "wait": {"value": 7, "status": "가안", "source": "P1-03 다음 날 연락이 밀려도 되는 날 수. 지나면 보내지 않음"},
+    "ask": {"value": {"chemi": 1}, "status": "가안", "source": "P1-03 그 자리의 이야기를 이어 갈 때. 방문 효율(7일 감쇠)을 곱함"},
+    "talk": {"value": {"rapport": 1}, "status": "가안", "source": "P1-03 요즘 일을 물어볼 때. 방문 효율(7일 감쇠)을 곱함"}
+  },
   "worldStory": {
     "days": {
       "value": [0, 14, 28, 42, 56, 70, 14],

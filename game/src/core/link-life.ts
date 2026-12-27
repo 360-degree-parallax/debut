@@ -1,5 +1,6 @@
 import {careOptions,isCare,replyCare,sendCare,sweepCare} from './link-care';
 import {invitesSent,inviteOptions,isInviteThread,replyInvite,resumeInvite,sendInvite,sweepInvite} from './life/invite';
+import {sendPlaceNext} from './life/place';
 import {isStoryThread,replyStory,sendStory,storiesSent,storyOptions,sweepStory} from './life/story-link';
 import {doorShare} from './door-story';
 import { dailyPing } from './link-daily';
@@ -295,6 +296,7 @@ export function pulseLinkLife(s: GameState, R: Rules, trigger: 'morning' | 'slot
   if (p.pushDay===s.day) return;
   if ((s.day>=7||!!s.firstWeek08?.free)&&(busyForExtras(s)||hasDailyContact(s))) return; // DEC-237: 1주차도 하루 하나 · 바쁜 날 건너뜀
   if (sendCare(s,R,trigger,!!limit)) { recordPush(p,s.day); return; } // DEC-415: 이어지는 고민 · 불참 연락
+  if (sendPlaceNext(s,R)) { p.pushDay=s.day; return; } // P1-03: 전날 장소에서 나눈 말의 뒷이야기
   // P1-01: 만남 제안은 하루 한 통은 지키고, 원고 연락의 주 2통 몫은 쓰지 않는다(자체 상한 주 2회).
   if (trigger==='night' && nightLetter(s,R)) { p.pushDay=s.day; return; }
   if (limit) return;

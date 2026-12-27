@@ -1,5 +1,6 @@
 // 첫 팀 개인 이야기(P1-02). 관심사 → 고민 → 첫 작품 → 갈등 → 개입 → 결과 → 데뷔 뒤 회상. 한 저녁에 한 장씩.
 // 기존 저장: story 0~3과 outcome(첫 작품)은 그대로 읽고, 3에서 갈등으로 이어진다.
+import {prose} from './prose'
 import script from '../../../data/world-story.json'
 import type {Rules} from '../config'
 import {type Feature,type State,type Book,change,note,val,selected,type Action} from './shared'
@@ -72,7 +73,6 @@ function play(s:State,b:Book,id:string,key:string,R:Rules){
  if(deltas.length)change(s,R,k,deltas)
  note(s,b,m.name+' · '+line)
 }
-export const prose=(lines:Lines)=>lines.map(x=>x.replace(/^(\S+): /,'$1　')).join('\n')
 export const feature:Feature={title:'개인 목표',view(s,b,m,R){
  const id=m.id,g=goals[id]
  if(!g||!s.rel.mgr[id])return {detail:'다음 면담을 기다립니다.',actions:[]}
