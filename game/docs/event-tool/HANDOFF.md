@@ -11,14 +11,14 @@
 | 1 | [#464](https://github.com/360-degree-parallax/debut/pull/464) `claude/junhee-height` → main | 준희 프로필 키 181cm | `npm run check` 통과. 다른 것과 상관없이 먼저 병합해도 됨 |
 | 2 | [#458](https://github.com/360-degree-parallax/debut/pull/458) `claude/event-map-week` → main | 툴 바탕, 배치 한 표, 테스트 플레이, 이벤트 잠금, 지표 게이지 | 최신 main을 합침 |
 | 3 | [#465](https://github.com/360-degree-parallax/debut/pull/465) `claude/event-move-core` → 458 | 게임이 옮긴 날짜와 고친 수치를 읽음 | 단위 시험 334개 통과. 옮긴 이벤트가 안 나오는 경우를 확인해야 함(4절) |
-| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) `claude/event-tool-screens` → 465 | 새 툴 화면 전부와 이 문서 | 초안. 화면별 시험 통과, 전체 화면 시험 `event-tool-ui.mjs`는 615행까지 통과하고 616행에서 멈춘다. 568×320에서 이벤트 목록의 둘째 줄이 붙박이 머리줄에 가려 눌리지 않는다(`list.css`) |
+| 4 | [#467](https://github.com/360-degree-parallax/debut/pull/467) `claude/event-tool-screens` → 465 | 새 툴 화면 전부와 이 문서 | 초안. 화면별 시험 통과, 전체 화면 시험 `event-tool-ui.mjs`도 끝까지 통과 |
 | 5 | `claude/event-calendar-wip`(PR 없음) | 캘린더를 고른 시안대로 바꾸는 중 | 빌드만 됨. 시험 미완 |
 | 6 | [#466](https://github.com/360-degree-parallax/debut/pull/466) `claude/link-live-practice` → 458 | 연습 중에 LINK가 실시간으로 옴 | 초안. main을 합치기 전 `npm run check` 통과. 실기기 남음 |
 
 쌓인 PR은 **2 → 3 → 4 순서로 병합**한다. 6번은 2번 뒤면 언제든 된다. 앞의 것이 병합되면 다음 PR의 대상 가지를 main으로 바꾸고 GitHub 검사를 다시 확인한다.
 
 ## 2. 가장 먼저 할 일
-1. PR마다 GitHub 검사 결과를 본다. 467번은 화면 검사가 616행 문제로 실패할 것이다(1절). 이것부터 고친다.
+1. PR마다 GitHub 검사 결과를 본다. 실패가 있으면 그 PR에서 고친다.
 2. **옮긴 이벤트가 안 나오는 문제**를 확인한다(4절). 고친 뒤 24주 비교와 옛 저장 열기를 최종 코드로 다시 돌린다.
 3. 캘린더를 끝낸다(3-1).
 4. 원래 값 고치기를 화면에 잇는다(3-2).
@@ -74,7 +74,7 @@
 - 생일, 월말 평가 날짜, 정산 금액, 성공 확률은 고치지 않는다.
 
 ### 3-3. 이벤트 목록과 나머지
-- 목록 한 줄이 높아 한 화면에 여섯 줄만 보인다. 수치가 없는 줄은 낮춘다.
+- PC 화면에서 목록 한 줄이 높다. 수치가 없는 줄은 낮춘다. 낮은 폰 화면은 고쳐서 네 줄이 보인다.
 - 원고를 붙여 넣어 대사로 나누는 기능이 없다. 「저장된 보기」와 「열」은 만들었지만 시험이 없다.
 - `database.mjs`의 옛 이벤트 목록 갈래는 이제 쓰이지 않는다. 지우기 전에 시험이 쓰는지 본다.
 - 툴을 거치지 않고 파일을 고치면, 새 이벤트가 원래 있던 장면과 겹치는 것을 GitHub 검사가 못 잡는다. 툴에서 저장할 때만 막힌다. `check-db.mjs`에 있던 장면의 멤버와 방 정보를 넘겨야 한다.
