@@ -1,5 +1,7 @@
 # DEBUT 검수·결함 대장
 
+2026-12-27 · Claude · `claude/event-move-core` · [#465](https://github.com/360-degree-parallax/debut/pull/465) · 단위 시험 334개 통과. 최종 코드의 24주 비교와 옛 저장 열기는 남음.
+
 2026-12-27 · Claude · `claude/event-map-week` · [#458](https://github.com/360-degree-parallax/debut/pull/458) · 이벤트 툴과 비주얼노벨 지표 게이지 검토 중
 
 - 배치 자료를 한 표로 합치기 전후를 저장 119가지 × 75일 × 여덟 시간대에서 견줘 장면 순서 · 글 · 시작 상태가 모두 같다. 24주를 여섯 판 지낸 기록도 `story` 칸 말고 같다.

@@ -3,6 +3,7 @@ import last from './contact-w11';
 import type {Episode,Part} from './contact-book';
 import type {GameState} from './model';
 import type {ChatThread} from './chat-model';
+import {movedAt} from './story-mark';
 
 const rows=new Map<number,string>();
 for(const row of (first+'\n'+last).split('\n')){
@@ -120,19 +121,29 @@ export function monthEpisode(id:string,v:Vars):Episode{
   }
 }
 
+const team=(s:GameState)=>!!s.firstWeek08?.free&&['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id));
+// 월말 평가 결과를 알리는 둘(passed · extended)의 날이 아닌 조건
+function outcome(s:GameState){
+  if(!has(s,'draft:done')||has(s,'passed')||has(s,'extended'))return;
+  const result=s.opening?.evals?.find(e=>e.debut&&e.day>=77&&e.seen);
+  if(result?.extension)return 'extended';
+  if(result?.pass&&((s.company.debutDay!=null&&s.company.debutDay<=s.day)||published(s,/데뷔.{0,8}(확정|발표|합니다|했습니다)/)))return 'passed';
+}
+/** 툴에서 옮긴 연락이 지금 나갈 수 있나(날 말고) */
+export const monthReady=(s:GameState,id:string)=>team(s)&&(id==='passed'||id==='extended'?outcome(s)===id:s.company.debutDay==null);
 export function dueMonth(s:GameState){
-  if(s.day<56||!s.firstWeek08?.free||!['T01','T02','T03','T20'].every(id=>s.members.some(m=>m.id===id)))return;
+  if(s.day<56||!team(s))return;
   const d=s.day;
-  if(d>=84&&has(s,'draft:done')&&!has(s,'passed')&&!has(s,'extended')){
-    const result=s.opening?.evals?.find(e=>e.debut&&e.day>=77&&e.seen);
-    if(result?.extension)return 'extended';
-    if(result?.pass&&((s.company.debutDay!=null&&s.company.debutDay<=d)||published(s,/데뷔.{0,8}(확정|발표|합니다|했습니다)/)))return 'passed';
+  if(d>=84){
+    const id=outcome(s);
+    if(id&&!movedAt('CONTACT/'+id))return id;
   }
   if(d>=84||s.company.debutDay!=null)return;
   const week=Math.floor(d/7)-8;
   const id=list[week*2]!,other=list[week*2+1]!;
-  if(!has(s,id)&&d%7>=(week===0?2:0))return id;
-  if(!has(s,other)&&d%7>=(week===0?4:3))return other;
+  const free=(x:string)=>!has(s,x)&&!movedAt('CONTACT/'+x);
+  if(free(id)&&d%7>=(week===0?2:0))return id;
+  if(free(other)&&d%7>=(week===0?4:3))return other;
 }
 export function monthMail(id:string,v:Vars){
   if(id==='dot'&&!v.public)return read(579).slice(2);

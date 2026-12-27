@@ -2,10 +2,15 @@
 type Rows = Record<string, unknown>;
 export interface Mine {
   stats?: Rows; maps?: Rows; events?: Rows; start?: Rows; marks?: Rows; lines?: Rows; days?: Rows;
+  patch?: Record<string, { v: unknown; was: unknown } | null>;
   texts?: Record<string, [from: string, to: string][]>;
 }
 /** 툴이 localStorage의 debut-test에 넣는 것 */
-export interface TestPlay { id: string; answers?: { ev: string; beat?: string; ans?: string }[]; mine?: Mine }
+export interface TestPlay {
+  id: string; answers?: { ev: string; beat?: string; ans?: string }[]; mine?: Mine;
+  /** 'real' = 발생 테스트: 조건 · 앞의 답을 맞춰 주지 않는다. day = 놓인 날이 없는 이벤트를 시작할 날(0 = 1주차 월요일) */
+  mode?: 'real'; day?: number;
+}
 
 /** 자료 파일의 한 칸(배열로 된 파일은 key가 '')을 고친다. 객체는 제자리에서 바꾼다 */
 export function fix(mine: Mine, file: string, key: string, value: unknown): unknown {
@@ -13,6 +18,18 @@ export function fix(mine: Mine, file: string, key: string, value: unknown): unkn
   for (const [id, row] of Object.entries(rows || {})) {
     if (row === null) delete (value as Rows)[id];
     else (value as Rows)[id] = row;
+  }
+  // 고친 수치: 「파일#칸|칸」 자리에 고치기 전 값이 있을 때만
+  for (const [seat, row] of Object.entries(mine.patch ?? {})) {
+    const [f, path = ''] = seat.split('#'), keys = path.split('|');
+    if (f !== file || !row || (key !== '' && keys[0] !== key)) continue;
+    const make = file === 'talk-rewards.json' && keys[0] === 'overrides', box = { '': value } as Record<string, any>;
+    const all = key === '' ? ['', ...keys] : ['', ...keys.slice(1)], last = all.pop()!;
+    let at: any = box;
+    for (const k of all) at = at && (at[k] ?? (make ? (at[k] = {}) : undefined));
+    if (all.length && at && (at[last] === undefined ? make : JSON.stringify(at[last]) === JSON.stringify(row.was))) at[last] = row.v;
+    else if (!all.length && box[''] === row.was) box[''] = row.v;
+    value = box[''];
   }
   // 「이름　글」이나 여러 줄로 붙어 있는 자료도 그 글만 바꾼다
   const swaps = (mine.texts?.[file] ?? []).map(([from, to]) =>

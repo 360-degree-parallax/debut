@@ -11,7 +11,7 @@ import handJson from '../../data/hand.json';
 import morningJson from '../../data/morning.json';
 import tutorialJson from '../../data/tutorial.json';
 import type { ProgramDef, ProgramPeriod, Rules } from './config';
-import { open, note } from './story-mark';
+import { open, note, when } from './story-mark';
 import { activityMorning, isLocked, slotStageChance } from './activity';
 import { dequeue, enqueue, startRun } from './day';
 import { comboPreview, type ComboView } from './raising';
@@ -383,7 +383,7 @@ export function ensureHand(st: GameState, R: Rules): MorningNote {
       note.lines.push(fill(st, HAND_DATA.lines.urgentLost, c.members, { 업무: name, 대상: who }));
       // 미룬 급한 일: 아직 선 너머면 그 사건이 바로 열림(첫 주 사건이 열리기 전엔 미룸만)
       const inc = HAND_DATA.urgent.find((u) => u.id === c.need)?.incident;
-      if (inc && featureOpen(st, 'incident', R) && stillUrgent(st, c, R)) {
+      if (inc && when(st, 'INC/' + inc) && featureOpen(st, 'incident', R) && stillUrgent(st, c, R)) { // 옮긴 사건은 이 길로도 앞당겨 열리지 않는다
         const def = incidentDef(inc);
         forceIncident(st, inc, def?.pair || c.members.length ? c.members : []);
       }

@@ -6,7 +6,8 @@ import type { ChatState } from './chat-model';
 import { available,draft,issue,route,dilemma,type Job } from './studio';
 import { dayJobs,jobName,replaceJob,timetable } from './week-grid';
 import { editCost,saveEdit } from './week-plan';
-import { note,open } from './story-mark';
+import { note,when } from './story-mark';
+import { condOk,mustSend,settle } from './moved-due';
 import copy from '../../data/weekly-link.json';
 
 const id='weekly-vocal:T01';
@@ -26,8 +27,12 @@ function preview(s:GameState,R:Rules,day:number){
 
 // 본격 운영 첫 유효 월~목, 이번 주 금요일에 실제 편성이 가능할 때만 한 번 도착.
 export function offerVocal(s:GameState,ch:ChatState,R:Rules){
-  if(s.day<7||s.opening?.flow!=='fixed4'||ch.threads.some(t=>t.id===id)||s.processed.includes(id)||!open(s,'LINK/vocal-request')||
-    !s.members.some(m=>m.id==='T01')||ch.threads.some(t=>t.room==='T01'&&(t.status==='wait'||recentDailyPing(t,s.day*1440+s.minute))))return;
+  if(!(when(s,'LINK/vocal-request',s.day>=7)||mustSend(s,'LINK/vocal-request'))||s.opening?.flow!=='fixed4'||ch.threads.some(t=>t.id===id)||s.processed.includes(id)||!condOk(s,'LINK/vocal-request')||
+    !s.members.some(m=>m.id==='T01'))return;
+  if(ch.threads.some(t=>t.room==='T01'&&(t.status==='wait'||recentDailyPing(t,s.day*1440+s.minute)))){
+    if(mustSend(s,'LINK/vocal-request'))settle(s,'LINK/vocal-request','wait');
+    return;
+  }
   const offset=4-weekday(s.day,calOf(s,TEST_FIXTURE));
   if(offset<1||offset>4)return;
   const day=s.day+offset, plan=preview(s,R,day);

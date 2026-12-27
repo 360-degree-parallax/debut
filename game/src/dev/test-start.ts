@@ -85,6 +85,10 @@ function place(s: GameState, day: number, phase: Phase): GameState {
 }
 /** 앞 이야기를 게임이 내는 차례대로 읽는다. 답은 툴에서 고른 것, 없으면 첫째. stop 앞에서 멈춘다 */
 function near(day: number, phase: Phase, answers: Answers, stop?: string, s = monday()): GameState {
+  if (moved !== undefined) {
+    if (moved >= 84) return place(debuted(), moved, phase);
+    day = moved;
+  }
   for (let d = s.day; d <= day; d++) for (const slot of ['morning', 'night'] as const) {
     if (d === day && slot === 'night' && phase === 'morning') break;
     Object.assign(s, { day: d, phase: slot, minute: slot === 'night' ? 1200 : R.dayStartMinute });
@@ -101,7 +105,9 @@ function near(day: number, phase: Phase, answers: Answers, stop?: string, s = mo
   }
   return place(s, day, phase);
 }
-const late = (): GameState => place(debuted(), 224, 'morning');
+const late = (): GameState => place(debuted(), moved ?? 224, 'morning');
+/** 툴에서 날을 옮긴 있던 이벤트를 여는 동안: 그날의 저장으로 연다 */
+let moved: number | undefined;
 /** 대화를 지금 온 것으로 넣는다 */
 function talk(s: GameState, t: Partial<ChatThread> & Pick<ChatThread, 'tpl' | 'room'>, lines: [who: string, text: string][]): ChatThread {
   const ch = ensureChat(s), at = absNow(s), group = t.room === 'group';
@@ -336,6 +342,22 @@ const OPEN: Record<string, Open> = {
 const openOf = (id: string): Open | undefined => (isEvent(id) ? made : /^[WSTDJH]\d\d$/.test(id) ? studio
   : duos.some((x) => x.id === id) ? (_, answers) => ({ s: near(16, 'night', answers), over: { duo: sceneById(id).id } }) : OPEN[id.split('/')[0]!]);
 
+// ── 발생 테스트: 조건 · 앞의 답을 맞춰 주지 않고 놓인 날 아침부터 실제 규칙대로 ──
+function real(id: string, from = 14): Start | null {
+  const d = eventOf(id), key = baseId(id), row = (days.scenes as Record<string, Place>)[key];
+  if (!d) return null;
+  const day = row?.day ?? from, def = DB.events[key]!;
+  let s: GameState;
+  delete DB.events[key]; // 그 전날까지 읽어 오는 동안 고른 이벤트가 먼저 나와 버리지 않게
+  try { s = day >= 84 ? place(debuted(), day, 'morning') : day ? place(near(day - 1, 'night', []), day, 'morning') : monday(); } finally { DB.events[key] = def; }
+  const post = new Set(s.feed?.posts.map((p) => p.id)), talks = s.chat?.threads.length ?? 0, mails = s.inbox.length;
+  deliverEvents(s, R); // 게임이 열리자마자 하는 것과 같다
+  const t = s.chat?.threads.slice(talks).find((x) => x.tpl === 'ev:' + id);
+  if (t) return { s, room: t.room };
+  if (d.kind === 'PULSE' && storyOf(s).seen[id] !== undefined) return { s, post: s.feed?.posts.find((p) => !post.has(p.id))?.id };
+  return { s, ...(s.inbox.slice(mails).some((m) => m.id === 'story:' + id) ? { tap: mail(s) } : {}) };
+}
+
 // ── 읽기 화면: 툴의 글을 새 이벤트로 바꿔 그대로 돌린다 ──
 const READ = 'e.test-play', WHO: Record<string, string> = { 나: 'manager', 대표: 'ceo', 표승재: 'T01', 진태건: 'T02', 남도하: 'T03', 안준희: 'T20' };
 const say = ([who, text, only]: Line): Say => ({ c: 'say', who: WHO[who] ?? who, text: only ? `〔${only}〕 ${text}` : text });
@@ -352,9 +374,12 @@ function reading(ev: ToolEvent, answers: Answers): Start {
 }
 
 /** 바로 열 수 있으면 연다. 못 열고 툴의 글도 없으면 null(글을 받아 다시 부른다) */
-export function prepare({ id, answers = [] }: TestPlay, ev?: ToolEvent): Start | null {
+export function prepare({ id, answers = [], mode, day }: TestPlay, ev?: ToolEvent): Start | null {
   if (!id) return { s: null };
+  if (mode === 'real' && isEvent(id)) return real(id, day);
+  moved = isEvent(id) ? undefined : DB.marks[id + '#main']?.at?.day;
   const got = openOf(id)?.(isEvent(id) ? id : id.slice(id.indexOf('/') + 1), answers, id) ?? (ev ? reading(ev, answers) : null);
+  moved = undefined;
   if (got?.s) for (const a of answers) if (a.ev !== id) {
     if (isEvent(a.ev)) applySets(got.s, R, eventOf(a.ev)?.cmds.flatMap((c) => (c.c === 'ask' ? c.opts : [])).find((o) => o.id === a.ans)?.fx ?? [], '');
     note(got.s, R, a.ev, a.ans, a.beat);

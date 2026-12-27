@@ -8,7 +8,8 @@ import type {GameState,MgrAxis} from './model';
 import {absNow,ensureChat,isClosed,relStageOf,roomTail} from './chat';
 import {queued} from './contact-queue';
 import {applyEvent,type Delta} from './events';
-import {open as gate} from './story-mark';
+import {open as gate,when} from './story-mark';
+import {condOk,type Sent} from './moved-due';
 import {render} from '../text/josa';
 
 export type StoryId=keyof typeof script.story;
@@ -133,11 +134,30 @@ export function sendCare(s:GameState,R:Rules,trigger:'morning'|'slot'|'night',fu
     (state(s).story??={})[who]={step:1,day:s.day};send(s,(who+'1') as StoryId,room);return true;
   };
   const sj=s.members.find(m=>m.id===SJ);
-  if(!care?.story?.sj&&sj&&here(s,SJ)&&!waits(s,SJ)&&s.day>=C.seungjae.fromDay&&sj.state.stamina<=C.seungjae.stamina&&
+  if(!care?.story?.sj&&sj&&here(s,SJ)&&!waits(s,SJ)&&when(s,'CARE/sj',s.day>=C.seungjae.fromDay)&&sj.state.stamina<=C.seungjae.stamina&&
     relStageOf(s.rel.mgr[SJ],R)>=C.seungjae.stage&&gate(s,'CARE/sj'))return open('sj',SJ);
   if(care?.story?.sj&&!care.story.jh&&here(s,JH)&&!waits(s,JH)&&gate(s,'CARE/jh')){
     const answered=(room:string)=>s.chat!.threads.filter(t=>t.room===room&&t.chosen.length&&dayOf(t)>s.day-C.junhee.days).length;
     if(answered(SJ)>=C.junhee.answers&&!answered(JH))return open('jh',JH);
   }
   return false;
+}
+
+/** 옮긴 고민 연락을 오늘 꼭 보낸다. 밤에만 시작한다 */
+export function careForce(s:GameState,R:Rules,ev:string,held:boolean):Sent{
+  const who=ev.slice(5) as 'sj'|'jh',room=who==='sj'?SJ:JH,C=R.linkCare,care=state(s);
+  if(who!=='sj'&&who!=='jh')return false;
+  if(care.story?.[who])return 'sent';
+  if(!live(s)||!here(s,room)||!condOk(s,ev))return false;
+  if(who==='sj'){
+    const sj=s.members.find(m=>m.id===SJ)!;
+    if(sj.state.stamina>C.seungjae.stamina||relStageOf(s.rel.mgr[SJ],R)<C.seungjae.stage)return false;
+  }else{
+    const answered=(r:string)=>s.chat!.threads.filter(t=>t.room===r&&t.chosen.length&&dayOf(t)>s.day-C.junhee.days).length;
+    if(!care.story?.sj||answered(SJ)<C.junhee.answers||answered(JH))return false;
+  }
+  if(held||s.phase!=='night'||waits(s,room))return 'wait';
+  (care.story??={})[who]={step:1,day:s.day};
+  send(s,(who+'1') as StoryId,room);
+  return 'sent';
 }
