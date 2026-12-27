@@ -12,6 +12,7 @@ import type { Job, StudioState } from '../core/studio';
 import { syncOf } from '../core/duo-practice';
 import { pairKey } from '../core/model';
 import { hasArt } from '../art';
+import { workKinds } from '../core/work-receipt';
 import NOTES from '../../data/practice-lines.json';
 
 export type Stage = 'start' | 'mid' | 'good' | 'bad';
@@ -28,6 +29,10 @@ export interface LivePart {
   /** 매니저 지문은 빈 id, 직접 말할 때만 발화자 id */
   notes: { id: string; text: string }[];
   gains: LiveGain[]; rel?: LiveRel;
+  /** 실력 연습이 아닌 일(휴식 · 면담)에서 나아진 상태(0~100). 끝난 뒤 값은 from + by */
+  states?: LiveGain[];
+  /** 방송 · 촬영에서 팀이 얻은 것(인기 · 팬덤 · 수입) */
+  team?: { label: string; value: string }[];
 }
 type Has = (p: string) => boolean;
 type Receipt = StudioState['receipts'][number];
@@ -83,6 +88,30 @@ function gainOf(s: GameState, cards: ResultCard[], id: string, f?: Focus): LiveG
   // 하나도 오르지 않았으면 지금 값 그대로(by 0)
   return rows.find((r) => r.label === SKILL_LABEL[k]) ?? rows[0] ?? { id, label: SKILL_LABEL[k], from: points(m.skills[k], RULES), by: 0 };
 }
+const STATES = [['stamina', '체력'], ['mental', '멘탈'], ['motivation', '의욕']] as const;
+/** 나아진 상태. 쉬는 날은 네 사람의 체력, 한 사람과 한 일은 그 사람의 오른 상태 모두. 끝날 때의 값은 결과에 저장된 것 */
+export function statesOf(cards: ResultCard[], ids: string[]): LiveGain[] {
+  const rows = ids.flatMap((id) => STATES.flatMap(([k, label]) => cards.flatMap((c) => {
+    const a = c.work?.before.people.find((x) => x.id === id), b = c.work?.after.people.find((x) => x.id === id);
+    const from = Math.round(a?.[k] ?? 0), by = Math.round(b?.[k] ?? 0) - from;
+    return a && b && by > 0 ? [{ id, label: label as string, from, by }] : [];
+  })));
+  return firstEach(rows);
+}
+/** 여럿이면 한 사람에 한 줄(앞의 것), 혼자면 모두 */
+const firstEach = (rows: LiveGain[]): LiveGain[] => (new Set(rows.map((r) => r.id)).size > 1 ? rows.filter((r, i) => rows.findIndex((x) => x.id === r.id) === i) : rows).slice(0, 4);
+/** 온종일 이어진 일: 오전의 처음 값에서 오후의 끝 값까지. 오전에 다 찬 것(체력 100)도 그대로 남긴다 */
+const joinStates = (a: LiveGain[] = [], b: LiveGain[] = []): LiveGain[] => firstEach([
+  ...a.map((g) => { const z = b.find((x) => x.id === g.id && x.label === g.label); return z ? { ...g, by: z.from + z.by - g.from } : g; }),
+  ...b.filter((g) => !a.some((x) => x.id === g.id && x.label === g.label))]);
+const TEAM = ['인기', '팬덤', '잔고'];
+/** 방송 · 촬영 · 미팅에서 팀이 얻은 것. 연습에서는 말하지 않는다 */
+export function teamOf(cards: ResultCard[]): { label: string; value: string }[] {
+  return TEAM.flatMap((name) => {
+    const n = Math.round(cards.filter((c) => c.work && Object.hasOwn(workKinds, c.work.task)).flatMap((c) => c.changes).filter((x) => x.label === name).reduce((v, x) => v + displayChange(x, RULES), 0));
+    return n > 0 ? [{ label: name === '잔고' ? '수입' : name, value: '+' + n.toLocaleString('ko-KR') + (name === '잔고' ? '원' : '') }] : [];
+  });
+}
 // 판정은 원래 결과 줄에서만 보여 준다. 같은 날의 다른 방이나 아직 겪지 않은 일을 끌어오지 않는다.
 const book:Record<string,string[][]> = NOTES;
 export function liveLines(s:GameState, people:string[], room:string[], method:string, task:string,
@@ -114,11 +143,16 @@ export function liveLines(s:GameState, people:string[], room:string[], method:st
   }
   return [];
 }
+const sumTeam = (a: LivePart['team'] = [], b: LivePart['team'] = []): LivePart['team'] => [...new Set([...a, ...b].map((x) => x.label))].map((label) => {
+  const n = [...a, ...b].filter((x) => x.label === label).reduce((v, x) => v + Number(x.value.replace(/[^0-9]/g, '')), 0);
+  return { label, value: '+' + n.toLocaleString('ko-KR') + (label === '수입' ? '원' : '') };
+});
 /** 온종일 같은 사람과 같은 그림이면(둘이 연습) 한 칸으로 이어 보여 준다. 결과는 끝난 뒤의 것, 오른 값은 하루치 */
 function joinDay(parts: LivePart[]): LivePart[] {
   const [a, b] = parts, key = (p: LivePart) => p.title + p.before.map((x) => x.who + (x.src ?? '')).join();
   if (!a || !b || key(a) !== key(b)) return parts;
-  return [{ ...b, half: 'day', start: a.start, notes: a.notes, rel: b.rel ?? a.rel, gains: b.gains.map((g) => { const was = a.gains.find((x) => x.id === g.id && x.label === g.label); return was ? { ...g, from: was.from, by: was.by + g.by } : g; }) }];
+  return [{ ...b, half: 'day', start: a.start, notes: a.notes, rel: b.rel ?? a.rel, gains: b.gains.map((g) => { const was = a.gains.find((x) => x.id === g.id && x.label === g.label); return was ? { ...g, from: was.from, by: was.by + g.by } : g; }),
+    states: joinStates(a.states, b.states), team: sumTeam(a.team, b.team) }];
 }
 /** 오늘 끝난 일정에서 라이브로 보여 줄 칸(오전 · 오후). seen = 이미 보여 준 결과. 숙소 휴식에는 별도 판정을 붙이지 않는다 */
 export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), has: Has = hasArt): LivePart[] {
@@ -138,7 +172,7 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
     if(first!.r.task==='rest_dorm'&&mine.length===1){
       const who=s.members.find(m=>m.id==='T02')?.id??s.members[0]?.id;
       if(who)out.push({half,start:first!.start,end:first!.c.minute,title:'숙소 휴식',task:'rest_dorm',people:[who],
-        before:[{who,stage:'mid'}],after:[],result:[],gains:[],notes:liveLines(s,[who],[who],'','rest_dorm','',half)});
+        before:[{who,stage:'mid'}],after:[],result:[],gains:[],states:statesOf([first!.c],s.members.map(m=>m.id)),notes:liveLines(s,[who],[who],'','rest_dorm','',half)});
       continue;
     }
     // 넷이 함께하는 날: 그림은 고른 일에 맞는 종류로, 오른 값은 실제로 오른 것으로(DEC-407)
@@ -162,6 +196,8 @@ export function liveParts(s: GameState, seen: ReadonlySet<string> = new Set(), h
       result: people.map((id) => ({ id, good: !!good(id), text: of(id)!.c.roll ? GRADE_NAME[of(id)!.r.grade] : '완료' })),
       notes,
       gains,
+      ...(gains.length ? {} : { states: statesOf(cards, all) }),
+      team: teamOf([...new Set(mine.map((x) => x.c))]),
       ...(visit?.gain && visit.rel ? { rel: { who: visit.who ?? visit.ids, label: visit.rel === 'sync' ? CARD_TEXT.sync : REL_LABEL[visit.rel], by: visit.rel === 'sync' ? RULES.morningCard.sync : RULES.morningCard.by } } : {}),
     });
   }

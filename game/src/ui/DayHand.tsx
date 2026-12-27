@@ -12,11 +12,10 @@ import { RunHead } from './SunHome';
 import { ArcHome, ArcRunning } from './DayArc';
 import { companyDay } from './day-arc-view';
 import {dailyWeek} from '../core/day-flow';
-import { WorkResult } from './WorkSummary';
 import { WeekResult } from './WeekResult';
 import { weekCard } from './week-run';
 import {answerRetake,tutScene} from '../core/tutscene';
-import { completed, kindOf, pendingWork } from './work-summary';
+import { completed } from './work-summary';
 import { practiceRows } from './practice-result';
 import { PracticeMember } from './PracticeResult';
 import { displayChange, points } from '../core/points';
@@ -383,7 +382,6 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
   const newsRows = guide.map((g) => <p key={g} class="guide"><span class="guide-tag">새로 열림</span>{g}</p>);
 
   // ── 화면 ──
-  const receipt = pendingWork(s);
   const weekLog = weekCard(s);
   const practice = completed(s).filter(c=>c.work?.task.match(/^(train_|practice_)/));
   let body;
@@ -453,8 +451,6 @@ export function DayHand({ s, run:dispatch, goChat, goRoom, openApproach, after, 
         {planning && h && !h.cards.length && <p class="scene-hint">{HAND_DATA.ui.emptyHand}</p>}
         {after}
       </>} />;
-  } else if (receipt && s.phase === 'running' && !pendingCheckIn(s)) {
-    body = <WorkResult key={receipt.id} s={s} c={receipt} run={run} member={home.goMember}/>;
   } else if (s.phase === 'running' && s.running) {
     // DEC-224: 연습 진행 화면 없이 하루 화면. 주간표로 시작한 날이 아니면 「건너뛰기」가 남음
     const studio = s.studio?.started===s.day;

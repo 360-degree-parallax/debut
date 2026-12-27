@@ -1,0 +1,28 @@
+/* DEC-426 이후 주차에만 남아 있던 옛 모양을 1주차 화면과 같게: 어두운 면 · 각진 모서리 · 밑줄 단추 */
+/* 진행 막대: 연습 진행 화면과 같은 얇은 선 */
+.wrap.app .arc .arc-progress.is-line{position:relative;width:max(150px,calc(250 * var(--u)));height:4px;border:0;border-radius:0;background:linear-gradient(90deg,#8f58f5,#d9c6ff) left/calc(var(--v) * 100%) 100% no-repeat,#ffffff45}
+.arc-progress.is-line::after{content:'';position:absolute;left:calc(var(--v) * 100%);top:-5px;width:3px;height:14px;background:#fff}
+/* 월요일 아침 위에 뜨는 지난주 부탁 한 줄 */
+.wrap.app .morning-ask,.morning-ask{top:0;max-width:none;width:max-content;padding:9px 24px;border:0;border-radius:0;background:linear-gradient(90deg,#a673ff00,#a673ff 30% 70%,#a673ff00) left bottom/100% 1px no-repeat,linear-gradient(90deg,#1a1034b0,#1a1034f2 18% 82%,#1a1034b0);box-shadow:none;color:#fff;font-size:14px;font-weight:var(--px-w-text);letter-spacing:var(--px-track)}
+.wrap.app:has(.rp-q) .morning-ask{display:none} /* 대표실: 대표 얼굴을 가리지 않음 */
+/* 대표에게 첫 주 보고 */
+.wrap.app .modal:has(.wbook){padding:0;background:#120c24}
+.wrap.app .modal:has(.wbook) .modal-card{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#120c24 20%,#24124e)}
+.wrap.app .modal-card .wbook{display:flex;flex-direction:column;box-sizing:border-box;width:min(680px,100%);height:100%;min-height:0;margin:0 auto;padding:14px 20px;border:0;border-radius:0;background:none;color:#fff;justify-content:center;font-family:var(--px-ui-font);letter-spacing:var(--px-track)}
+.wrap.app .modal:has(.wbook) .modal-card{display:flex;height:100dvh}
+.wrap.app:has(.morning-ask) .wbook{padding-top:52px}
+.wrap.app .wbook .mb-body{flex:0 1 auto;min-height:0;overflow:auto}
+.wrap.app .wbook .mb-foot button.primary.wide{width:auto;min-width:220px;margin-left:auto;font-size:15px}
+.wrap.app .wbook .mb-foot{display:flex}
+.wrap.app .wbook .bubble{border:0;border-radius:0;background:linear-gradient(90deg,#3a2670,#3a267000)}
+/* 새 사진 */
+.dbx-photo .photoTop span{padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;text-shadow:var(--px-ui-shadow)}
+.dbx-photo .photoTop small{font-family:inherit;letter-spacing:0;text-shadow:var(--px-ui-shadow)}
+.dbx-photo .photoBtns button,.dbx-photo .photoBtns .lovePic{border:0;border-radius:0;background:var(--px-btn-main);backdrop-filter:none;color:#fff}
+.dbx-photo .photoBtns .lovePic{background:var(--px-btn-art)}
+.dbx-photo .dbx-close{border-radius:0;background:none;text-shadow:var(--px-ui-shadow)}
+/* 주말 약속: LINK 대화와 같은 단추 */
+.wrap.app .ivt-stage>button.ivt-later{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-sub);font-weight:var(--px-w-strong)}
+.wrap.app .ivt-stage>button.ivt-yes{border:0;border-radius:0;box-shadow:none;background:var(--px-btn-main);font-weight:var(--px-w-strong)}
+.wrap.app .ivt-stage>.ivt-card{border-radius:0;box-shadow:0 0 0 1px #ffffff40}
+.ivt-stage>.ivt-day{border-radius:0;background:none;font-family:inherit;color:#d5c9ea}

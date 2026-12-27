@@ -24,7 +24,7 @@ export function Detail({s,run,day,member}:{s:GameState;run:Run;day:number;member
     {today&&s.firstWeek08&&s.day<3&&<PracticeGains s={s}/>}
     {today&&<DuoResult s={s}/>}
     {off?<p>{'오전 '+personal('am')+'　·　오후 '+personal('pm')}</p>:cards.length?cards.map(c=>kindOf(c)
-      ?<WorkResult key={c.id} s={s} c={c} run={run} member={member} history/>
+      ?<WorkResult key={c.id} s={s} c={c} run={run} member={member}/>
       :<ResultBlocks key={c.id} s={s} rows={[{id:c.id,title:c.title,slot:null,grade:c.roll?.grade??null,top:c.changes.filter(x=>x.label!=='신임'),more:0}]}/>)
       :<p>{today?'오늘은 진행한 업무가 없어요.':'진행한 업무가 없어요.'}</p>}
     {today&&w&&w.week===Math.floor(s.day/7)&&s.day%7>=4&&<GrowthSheet s={s} w={w} final/>}

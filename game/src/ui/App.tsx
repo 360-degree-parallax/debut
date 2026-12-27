@@ -37,7 +37,6 @@ import {WeekendRoom} from './WeekendRoom';
 import {firstWeekend} from '../core/first-week08';
 import {week1Day} from '../core/week1-day';
 import {ReturnBar} from './ReturnBar';
-import { pendingWork } from './work-summary';
 import { rewardHint } from '../core/points';
 // 화면 층: 엔진 상태를 읽어 그리기만 한다. 숨김 값(관계 숫자 · 기질 · 화법 · 포텐 · 로열 · 양심)은 여기서 쓰지 않음.
 import { vnClock } from './vn-logic';
@@ -307,7 +306,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
   useEffect(() => {
     const s = st.current;
     if (seen.size === 0) for (const c of s.results) seen.add(c.id); // 불러온 카드는 다시 굴리지 않음
-    if (!FREEZE && s.phase === 'running' && s.lastReal && !(useHandMode(s) && pendingWork(s))) {
+    if (!FREEZE && s.phase === 'running' && s.lastReal ) {
       const gameMin = Math.floor((Date.now() - s.lastReal) / (R.realMsPerGameHour / 60));
       if (gameMin > 0) act.tick(s,beforeReply(s,gameMin));
     }
@@ -323,7 +322,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
       };
     }
     const id = setInterval(() => {
-      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || sceneHeld() || storeFront.current || (useHandMode(st.current) && pendingWork(st.current))) return; // 결과를 보는 동안 · STORE를 보는 동안은 시계를 멈춤
+      if (paused || beforeReply(st.current,1)===0 || st.current.phase !== 'running' || sceneHeld() || storeFront.current) return; // STORE를 보는 동안은 시계를 멈춤
       const wallet = getWallet();
       const rate = speed !== 1 ? speed : canChooseSpeed(wallet, release(), WR) ? wallet.speed ?? 1 : 1;
       acc += (250 * rate) / (R.realMsPerGameHour / 60);
@@ -670,7 +669,7 @@ function Game({ store, initial }: { store: ReturnType<typeof saveStore>; initial
         {TABS.filter(([t]) => t !== 'store' || !paidMode()).map(([t, label]) => {
           const locked = tabLocked(t);
           const complete = t==='today' && (tab==='chat'||tab==='pulse'||tab==='me'||tab==='mail') &&
-            s.studio?.started===s.day && (s.phase==='night'||!!pendingWork(s));
+            s.studio?.started===s.day && s.phase==='night';
           return (
             <button key={t} data-tab={t} class={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} disabled={locked} onClick={() => moveTab(() => { clearReturn(); if (placeDone) setPlace(undefined); if (t === 'store') { if (tab !== 'store') openStore(); return; } if (t === 'today') requestShell('home'); if (t === 'chat') setChatReset((n) => n + 1); setTab(t); scrollTo(0, 0); })}>
               <PixelIcon name={TAB_ICON[t]} class="mt-ico" />{label}

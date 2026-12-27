@@ -7,7 +7,7 @@ import { firstDmDelay, useAuto, nightFrame, nightCount } from './first-night';
 import { typingOn } from './typing';
 import { dialogueCut } from './StoryArt';
 import {shortIntro,contactScene} from '../core/tutorial-b';
-import {pendingWork} from './work-summary';
+import {dailyWeek} from '../core/day-flow';
 import {takeDohaStory} from '../core/tutscene';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { enterIntroMusic, introCue, leadMember, memberSituation } from './bgm';
@@ -190,7 +190,9 @@ export function TutPlay({ s, run, go, slot, modal }: { s: GameState; run: Run; g
   useLayoutEffect(()=>{
     if(contact)go({tab:'chat',room:null,focus:null});
   },[contact]);
-  if (!v || ((s.day===0||(s.day===1&&s.firstWeek08?.day2==='afternoon')||(s.day===2&&s.firstWeek08?.day3==='plan'&&slot==='night'))&&shortIntro(s)&&pendingWork(s))) return null;
+  if (!v) return null;
+  // 밤 하루 화면에는 「LINK 확인하기」가 이미 있어 옛 큰 단추를 겹쳐 두지 않는다
+  if(contact&&dailyWeek(s))return null;
   if(contact)return <button class="mainbtn go first-contact" onClick={()=>go({tab:'chat',room:null,focus:null})}>LINK · {v.id==='d1.dm'?'준희에게 답장하기':'단체 톡 열기'}</button>;
   const optional=shortIntro(s)&&!s.firstWeek08?.free&&v.id==='d4.morning';
   return <TutScene s={s} v={v} run={run} go={go} modal={modal}

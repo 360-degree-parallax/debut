@@ -108,6 +108,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
     p.result.forEach((r) => {
       rows.push({ key: i + 'end' + r.id, at: done, cls: 'end' + (r.good ? '' : ' bad'), body: <><SdFace id={r.id} size={34} /><p>{nameOf(r.id)} <b>{r.text}</b></p></> });
     });
+    if (p.team?.length) rows.push({ key: i + 'team', at: done + 350, cls: 'end team', body: <>{p.team.map((x) => <p key={x.label}>{x.label} <b>{x.value}</b></p>)}</> });
     const mt = p.rel?.meter;
     if (p.rel && mt) rows.push({ key: i + 'rel', at: done + 700, cls: 'end sync', body: <><SdFace id={p.rel.who[0]!} size={34} />
       <div class="sync-in" role="img" aria-label={`${p.rel.label} ${mt.to} / ${mt.max}, +${p.rel.by}`}><p><span>{p.rel.label}</span><b>{mt.to}</b><small>/ {mt.max}</small><em>+{p.rel.by}</em></p>
@@ -122,7 +123,7 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
   const cut = scene && storyPath('seen/' + scene.lines[Math.min(line, scene.lines.length) - 1]!.cut), cutSrc = cut && hasArt(cut) ? cut : undefined;
   const row = (r: (typeof rows)[number]) => <div key={r.key} class={'plive-row ' + r.cls}>{r.body}</div>;
 
-  return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '')} data-live={part.half} data-seen-live={scene?.member} data-beat={at} aria-label={TEXT.title}>
+  return <MemberScreen.Provider value="home"><section class={'plive' + (scene ? ' seen-on' : '') + (waiting ? ' at-noon' : '')} data-live={part.half} data-rows={part.states?.length || undefined} data-seen-live={scene?.member} data-beat={at} aria-label={TEXT.title}>
     <div class="plive-safe">
       <button type="button" class="plive-cam" ref={ref as never} aria-label={TEXT.next} onClick={() => { if (waiting) { toNoon(); return; } if (scene) { onward(); return; } const n = list[at + 1]; if (n) setT(Math.min(n.at, stop)); else if (spot >= 0) setT(stop); else finish(); }}>
         {at > 0 && <Pic key={'was' + (at - 1)} shot={list[at - 1]!.shot} part={parts[list[at - 1]!.part]!} ratio={ratio} name="" />}
@@ -137,7 +138,8 @@ export function PracticeLive({ s, parts, run, close, from: begin = 0, hold = Inf
         {!waiting && <button type="button" data-live-skip onClick={finish}>{TEXT.skip}<Icon d={SKIP} /></button>}
       </div>
       <div class="plive-side">
-        <ul class="plive-pin">{part.gains.map((g) => {
+        <ul class={'plive-pin' + (part.states?.length ? ' is-state' : '')} style={{ '--rows': part.states?.length ?? 0 } as never}>{part.states?.map((g) => <li key={beat.part + g.id + g.label} data-who={g.id} data-state={g.label}><Pin id={g.id} /><p><span>{g.label}</span><b>{beat.done ? g.from + g.by : g.from}</b>{beat.done && <em>+{g.by}</em>}</p>
+          <s style={{ '--c': colorOf(g.id), '--was': g.from + '%', '--now': (beat.done ? g.from + g.by : g.from) + '%' } as never} /></li>)}{part.gains.map((g) => {
           const now = beat.done ? g.from + g.by : g.from, was = gradeMeter(g.from, 0, 0).width, m = gradeMeter(g.from, now - g.from, 1), v = m.grade === m.start ? m.width : 100; // 등급이 오르면 가득 찬 막대(새 등급의 처음으로 줄어 보이지 않게)
           return <li key={beat.part + g.id} data-who={g.id}><Pin id={g.id} /><p><span>{g.label} {gradeStep(now, RULES.notebook.skillGrade).label}</span><b>{num(now)}</b>{beat.done && g.by > 0 && <em>+{num(g.by)}</em>}</p>
             <s style={{ '--c': colorOf(g.id), '--was': was + '%', '--now': v + '%' } as never} /></li>;

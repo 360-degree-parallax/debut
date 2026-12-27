@@ -1,8 +1,6 @@
 import { displayChange } from '../core/points';
 import { crowdPoints } from '../core/crowd';
 import {dailyAfter, afterTitle, afterChoices, chooseAfter} from '../core/after-broadcast';
-import { useMemo } from 'preact/hooks';
-import { DiceFX } from './RevealFX';
 import {DormStoryBody} from './DormStoryArt';
 import { answerStory, openEvening, selectEvening, tonight } from '../core/studio-events';
 import './studio-events.css';
@@ -16,8 +14,8 @@ import { GRADE_NAME } from '../core/judge';
 import type { GameState, ResultCard } from '../core/model';
 import { workKinds } from '../core/work-receipt';
 import { MemberFace, portraitUrl } from './Face';
-import { ResultBody } from './ResultCard';
-import { completed, failed, kindOf, workLines } from './work-summary';
+import { ChangeRows } from './ResultCard';
+import { failed, kindOf, workLines } from './work-summary';
 import './work-summary.css';
 import './report-a.css';
 import { faceArt } from './new-art';
@@ -47,16 +45,11 @@ function Meter({label,from,to}:{label:ComponentChildren;from:number;to:number}) 
 }
 const cuts = [['C03','안무 영상'],['C02','숏폼 촬영'],['C01','비하인드']] as const;
 const image = (code:string)=>portraitUrl('activity-cards/'+code+'.webp');
-const rolled=new WeakSet<ResultCard>();
-export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultCard;run:Run;member:(id:string)=>void;history?:boolean}) {
-  const top = useRef<HTMLElement>(null);
-  useEffect(()=>{ if (!history) top.current?.closest('.pane-today')?.scrollTo(0,0); },[history]);
+/** 지난 기록에서 다시 보는 그날의 일 하나. 하루를 진행할 때는 따로 뜨지 않고 진행 화면이 결과까지 보여 준다(DEC-426) */
+export function WorkResult({s,c,run,member}:{s:GameState;c:ResultCard;run:Run;member:(id:string)=>void}) {
   const [cut,setCut]=useState(0);
-  const [sheet,setSheet]=useState<'detail'|'saved'>();
+  const [sheet,setSheet]=useState(false);
   const start=useRef(0);
-  const [finished,setFinished]=useState<ResultCard>();
-  const first=useMemo(()=>!history && !rolled.has(c),[history,c]);
-  useEffect(()=>{ if(!history&&c.roll)rolled.add(c); },[history,c]);
   const kind=kindOf(c);
   if(!kind || !c.work)return null;
   const {before,after}=c.work;
@@ -82,10 +75,8 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
     return diffs.every(n=>n===diffs[0]) ? <Row label={'전원 '+label} value={diffs[0]!}/> :
       diffs.map((n,i)=><Row key={i} label={after.people[i]!.name+' '+label} value={n}/>);
   };
-  if(!history&&first&&c.roll&&finished!==c&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    return <DiceFX key={c.id} roll={c.roll} ms={c.strong?900:450} onDone={()=>setFinished(c)}/>;
   const lines = workLines(c);
-  return <section ref={top} class={history?"ws":"ws result-wide"}>
+  return <section class="ws">
     <div class="ws-head"><small>{clock(c.minute)} 종료　·　{c.approach}</small><h2>{workKinds[kind]}</h2></div>
     <div class="ws-scene" style={{backgroundImage:'url('+image(hero)+')'}}
       onTouchStart={e=>start.current=e.touches[0]!.clientX}
@@ -106,7 +97,7 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
       <div class="ws-row"><strong>{shoot?'촬영 기록':talk?'면담 기록':meeting?'회사 잔액 변동':fan?'방송 후 팬 반응':'체력 회복'}</strong>
         <b class={failed(c)?'ws-down':'ws-accent'}>{c.roll?GRADE_NAME[c.roll.grade]:'완료'}{shoot&&failed(c)&&' · 촬영 지연'}</b></div>
       {shoot&&<><Row label="촬영 수익" value={money} unit="원"/>{c.changes.filter(x=>x.label==='인기').map(x=><Row label="인지도" value={displayChange(x,R)}/>)}{common('stamina','체력')}{common('mental','멘탈')}
-        {gallery&&<button class="ws-link" onClick={()=>setSheet('saved')}>저장한 컷 보기　›</button>}</>}
+        {gallery&&<button class="ws-link" onClick={()=>setSheet(true)}>저장한 컷 보기　›</button>}</>}
       {talk&&person&&old&&<>
         <Meter label="멘탈" from={old.mental} to={person.mental}/>
         <Meter label="의욕" from={old.motivation} to={person.motivation}/>
@@ -123,11 +114,9 @@ export function WorkResult({s,c,run,member,history=false}:{s:GameState;c:ResultC
       {!shoot&&!meeting&&!fan&&!talk&&after.people.map((m,i)=><Meter key={m.id} label={<><Face id={m.id}/>{m.name}</>} from={before.people[i]!.stamina} to={m.stamina}/>)}
     </div>
     </div>
-    <div class="ws-actions"><button onClick={()=>setSheet('detail')}>상세 보기</button>
-      {!history&&<button class="ws-go" onClick={()=>run(x=>{if(c.work)c.work.viewed=true;})}>{completed(s).some(v=>v!==c&&kindOf(v)&&!v.work?.viewed)?'다음 결과':'다음 일정'}　›</button>}</div>
-    {sheet&&<Sheet title={sheet==='saved'?'저장한 컷':c.title} close={()=>setSheet(undefined)}>
-      {sheet==='detail'?<ResultBody c={{...c,changes:c.changes.filter(x=>x.label!=='신임')}} s={s}/>:
-        shelf.length ? shelf.map(item=><figure key={item.id}>
+    <ChangeRows changes={c.changes.filter(x=>x.label!=='신임')} s={s}/>
+    {sheet&&<Sheet title="저장한 컷" close={()=>setSheet(false)}>
+      {shelf.length ? shelf.map(item=><figure key={item.id}>
           <img loading="lazy" src={image(item.code)} alt={item.name}/>
           <figcaption class="ws-row">DAY {item.day}　{item.name}
             <button onClick={()=>run(x=>{x.savedWorkShots=x.savedWorkShots?.filter(id=>id!==item.id);})}>해제</button>

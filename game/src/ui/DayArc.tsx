@@ -4,7 +4,7 @@
 import { MemberScreen, standing, type Standing } from './member-art';
 import { People } from './People';
 import { sides as sidesClip, stand, type Stand } from './day-arc-stand';
-import { PxCells, TILES } from './pixel';
+import { TILES } from './pixel';
 import { StaminaRing } from './stamina-ring';
 import { RunFaces } from './day-grow';
 import { HAND_DATA } from '../core/hand';
@@ -494,7 +494,7 @@ export function ArcRunning({ s, run, onPick, mailItem, goRoom, skip, after, chec
       <div class="arc-now" style={at(activeX, textY)}>
         <Title x={0} y={0} time={clockOf(hour)} name={name} sub={line} />
         <div class="arc-time">
-          <div class="arc-progress" role="progressbar" aria-label={v?.name} aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}><PxCells v={progress} n={16} w={4} /></div>
+          <div class="arc-progress is-line" role="progressbar" aria-label={v?.name} aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} style={{ '--v': progress }} />
           <p class="arc-left" role="status">{left}</p>
         </div>
       </div>
