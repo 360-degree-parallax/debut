@@ -133,7 +133,13 @@ function weekData(week) {
 const when = (t) => (t.minute !== null && t.minute !== undefined ? (t.from === 'text' ? '글 ' : '') + toTime(t.minute) : SPOTS[t.spot] ?? '시각 미정');
 let shownIds = [];
 const picked = (id) => ui.picks.has(id) || ui.sel === id && !ui.picks.size;
+/** 누른 카드의 날을 함께 고른다. 타임라인으로 가면 그 날이 열린다(지난 주부터 걸친 띠는 이 주의 첫날) */
+function pickOwnDay(id) {
+  const day = entries().find((e) => e.v.id === id)?.t.day;
+  if (day !== null && day !== undefined) setDay(Math.max(day, ui.week * 7 - 7));
+}
 function press(ev, id) {
+  pickOwnDay(id);
   const multi = choose(ev, id, shownIds);
   // 좁은 화면에서 여러 개를 고르는 동안은 오른쪽 칸이 표를 가리지 않게
   if (multi && narrow()) { openPane(null); paint(); }
@@ -153,7 +159,7 @@ function info(e) {
 const subText = (place) => place.sub && place.sub !== '메인' && h('span.wk-sub', {}, place.sub);
 function metaLine(e, kids) {
   const { v, t, place } = e;
-  return h('span.wk-meta', {}, h('span.wk-chl.c-' + e.ch, {}, e.ch), (t.spot || t.minute !== null && t.minute !== undefined) && h('b', {}, when(t)),
+  return h('span.wk-meta', {}, h('span.wk-chl.c-' + e.ch, {}, e.ch), (t.spot || t.minute !== null && t.minute !== undefined) && h('b', {}, when(t)), (v.cond || v.add) && h('span.wk-cond', {}, '조건'),
     h('span.wk-end', {}, kids > 0 && h('span.wk-follow', { title: `뒤에 이어지는 이벤트 ${kids}개` }, `↳${kids}`), place.type === 'free' && place.why && h('span.wk-notyet', { role: 'img', 'aria-label': '아직 옮길 수 없음', title: `아직 옮길 수 없음 · ${place.why}` }, mark('lock')),
       place.type === 'fixed' && mark('lock'), placeBadge(v), subText(place)));
 }
@@ -234,7 +240,7 @@ function cell(day, key, list, data, empty) {
   const rank = (e) => (e.place.type === 'fixed' ? 0 : fxOf(e.v).rows.length ? 1 : 2);
   const sorted = key === 'none' ? [...list].sort((a, b) => rank(a) - rank(b)) : list;
   const some = all ? sorted : sorted.filter((e, i) => i < LIMIT || e.v.id === ui.sel || e.v.id === ui.peek || ui.picks.has(e.v.id)), left = sorted.length - some.length;
-  return h('div.wk-slot.s-' + key, { 'data-drop-day': day, ...(key === 'none' ? {} : { 'data-drop-slot': key }) },
+  return h('div.wk-slot.s-' + key, key === 'none' ? {} : { 'data-drop-day': day, 'data-drop-slot': key }, // 「시각 없음」 줄에 놓으면 요일 칸이 받아 날만 바뀐다
     some.map((e) => card(e, data)),
     (left > 0 || all && list.length > LIMIT) && h('button.wk-more', { onclick: () => flip(more) }, left > 0 ? `${left}개 더` : '접기'),
     empty && h('button.wk-empty', { onclick: () => newEventAt({ day }), 'aria-label': `${WEEK[day % 7]}요일에 새 이벤트` }, icon('plus')));
@@ -388,6 +394,14 @@ function bar(mid, end) {
 setValues((v) => ranked(fxOf(v).rows).slice(0, 3).map((x) => `${NAME[x.who]?.slice(1) ?? whoName[x.who] ?? ''} ${statName(x.stat)} ${spread(x)}`.trim()).join(', '));
 // 옮기기 미리보기의 개수도 요일 머리와 같은 셈
 counter.day = (d) => inDay(weekData(Math.floor(d / 7) + 1), d).filter((e) => e.place.type !== 'chain').map((e) => e.v.id);
-const weekView = { id: 'week', name: '캘린더', draw, bar };
+/** 다른 보기에서 고른 것을 풀고 돌아오면 캘린더에서 고르던 이벤트를 다시 연다. 거르기(ui.f)와 보던 자리(ui.scroll.week)는 그대로 남는다 */
+let kept = null;
+function keep() { kept = ui.sel; }
+function enter() {
+  if (ui.sel || ui.picks.size || !EV.has(kept)) return false;
+  openEvent(kept);
+  return true;
+}
+const weekView = { id: 'week', name: '캘린더', draw, bar, keep, enter };
 
 export { chIcon, fxOf, mark, weekData, weekDetail, weekView };

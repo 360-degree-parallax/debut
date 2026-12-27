@@ -290,7 +290,19 @@ function dragMove(el, o) {
   el.addEventListener('pointerdown', (down) => {
     if (down.button !== 0) return;
     const touch = down.pointerType === 'touch';
-    let drag = null, timer = 0;
+    let drag = null, timer = 0, roll = 0;
+    // 끄는 것이 표의 가장자리에 머물면 표를 민다. 안 보이는 시간대 줄 · 요일에도 놓을 수 있게(붙어 있는 요일 머리 · 시간대 칸은 뺀 자리)
+    const scroller = el.closest('.wk-scroll'), edge = (at, lo, hi) => (at >= lo && at <= lo + 28 ? -14 : at <= hi && at >= hi - 28 ? 14 : 0);
+    const pan = (ev) => {
+      clearTimeout(roll);
+      if (!scroller) return;
+      const r = scroller.getBoundingClientRect(), inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+      const x = inside ? edge(ev.clientX, r.left + 52, r.right) : 0, y = inside ? edge(ev.clientY, r.top + 56, r.bottom) : 0;
+      if (!x && !y) return;
+      const step = () => { const was = [scroller.scrollLeft, scroller.scrollTop]; scroller.scrollBy(x, y); if (scroller.scrollLeft !== was[0] || scroller.scrollTop !== was[1]) { over(ev); roll = setTimeout(step, 40); } };
+      roll = setTimeout(step, 300);
+    };
+    let over = () => {};
     const grab = () => o.day?.(down) ?? rowOf(EV.get(o.id))?.day;
     const start = () => {
       const why = stuck(o.id);
@@ -301,6 +313,7 @@ function dragMove(el, o) {
       document.body.append(drag.ghost); document.body.classList.add('mv-dragging');
       // 못 놓는 날은 흐리게
       drag.dim = [...document.querySelectorAll('[data-drop-day],[data-drop-week]')].filter((x) => {
+        if (x.querySelector('[data-drop-slot]')) return false; // 줄로 나뉜 요일 칸은 줄마다 흐리게 한다
         const t = whereOf({ day: +x.dataset.dropDay, week: x.dataset.dropWeek === undefined ? undefined : +x.dataset.dropWeek, slot: x.dataset.dropSlot }, drag.from);
         return !split(drag.ids, toOf(t, drag.from)).ok.length;
       });
@@ -312,7 +325,7 @@ function dragMove(el, o) {
       const delta = t.day - (from ?? r?.day ?? t.day);
       return { ...(r?.day === undefined ? { day: t.day } : delta ? { day: r.day + delta } : {}), ...intoSlot(t.slot, r), ...(t.spot ? { spot: t.spot } : {}), ...(t.minute === undefined ? {} : { minute: t.minute }) };
     };
-    const over = (ev) => {
+    over = (ev) => {
       const t = whereOf((o.at ?? dropAt)(ev.clientX, ev.clientY) ?? (o.at ? dropAt(ev.clientX, ev.clientY) : null), drag.from), g = drag.ghost, r = rowOf(EV.get(o.id));
       drag.target?.el.classList.remove('mv-drop');
       drag.target = t;
@@ -344,7 +357,7 @@ function dragMove(el, o) {
         clearTimeout(timer);
         start(); if (!drag) return;
       }
-      over(ev);
+      over(ev); pan(ev);
     };
     const onUp = (ev) => {
       if (ev.pointerId !== down.pointerId) return;
@@ -370,7 +383,7 @@ function dragMove(el, o) {
       if (lifted) off(); else addEventListener('pointerup', off, { capture: true, once: true });
     };
     const stop = () => {
-      clearTimeout(timer);
+      clearTimeout(timer); clearTimeout(roll);
       removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
       removeEventListener('keydown', onKey, true); removeEventListener('touchmove', hold);
       if (drag) { drag.target?.el.classList.remove('mv-drop'); for (const x of drag.dim) x.classList.remove('mv-no'); drag.ghost.remove(); document.body.classList.remove('mv-dragging'); drag = null; }

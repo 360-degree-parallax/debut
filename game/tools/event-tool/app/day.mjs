@@ -509,5 +509,6 @@ function bar(mid, end) {
 }
 addEventListener('resize', () => { if (onView('day')) { cancel(); paint(); } });
 
-const dayView = { id: 'day', name: '타임라인', draw, bar, keep() { flush(); open = null; jumpOpen = menuOpen = false; } };
+// 들어올 때마다 고른 이벤트가 보이게 다시 민다
+const dayView = { id: 'day', name: '타임라인', draw, bar, enter() { lastSel = null; return false; }, keep() { flush(); open = null; jumpOpen = menuOpen = false; } };
 export { dayView };

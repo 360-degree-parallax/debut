@@ -43,8 +43,14 @@ function save() {
   catch { if (!ui.full) toast('이 브라우저의 저장 칸이 꽉 찼어요. 「내 변경」에서 파일로 받아 두세요.'); ui.full = true; }
 }
 const savedAt = () => +localStorage.getItem(KEY + '.at') || 0;
-/** 지금 내용 그대로 GitHub 제출 화면을 열었는가. 제출 · 병합은 툴이 알 수 없다 */
-const markSent = () => localStorage.setItem(KEY + '.sent', JSON.stringify(mine));
+/** 지금 내용 그대로 GitHub 제출 화면을 열었는가. PR · 병합 · 배포는 github.mjs가 확인해 .pr에 적는다 */
+const sentInfo = () => { try { return JSON.parse(localStorage.getItem(KEY + '.pr')); } catch { return null; } };
+const saveSent = (x) => localStorage.setItem(KEY + '.pr', JSON.stringify(x));
+function markSent(file) {
+  if (sentNow() && sentInfo()?.pr) return; // PR을 이미 찾은 내용을 다시 열어도 그 PR을 잊지 않는다
+  localStorage.setItem(KEY + '.sent', JSON.stringify(mine));
+  saveSent({ file, at: Date.now(), pr: null, stage: 'sent', note: '' });
+}
 const sentNow = () => localStorage.getItem(KEY + '.sent') === JSON.stringify(mine);
 /** 여러 번 고쳐도 되돌리기는 한 번 */
 function group(fn) { const n = past.length; fn(); if (past.length > n + 1) past.length = n + 1; }
@@ -99,4 +105,4 @@ function loadUi() {
 function travelTo(x) { past.push(JSON.stringify(mine)); next.length = 0; load(x); }
 addEventListener('storage', (ev) => { if (ev.key === KEY && ev.newValue !== JSON.stringify(mine)) { past.length = next.length = 0; mine = shape(stored()); drafts.clear(); index(); paint(); } }); // 다른 탭에서 고치면 따라간다
 
-export { DB, draft, drafts, edit, editAll, editEvent, group, liveDB, loadUi, markSent, mine, next, own, past, redo, saveUi, savedAt, sentNow, setDay, setWeek, tidy, travelTo, ui, undo };
+export { DB, draft, drafts, edit, editAll, editEvent, group, liveDB, loadUi, markSent, mine, next, own, past, redo, saveSent, saveUi, savedAt, sentInfo, sentNow, setDay, setWeek, tidy, travelTo, ui, undo };

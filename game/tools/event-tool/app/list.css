@@ -65,7 +65,7 @@ body:has(.box[data-for=list]) .split.r{display:none}
 .newbox .kv{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center;margin-bottom:6px}.newbox .kv>div{display:flex;flex-wrap:wrap;gap:6px}
 .newbox .kv>span{color:var(--mute);font-size:13px}
 .newbox select,.newbox input{height:44px;padding:0 10px;border:1px solid var(--line2);border-radius:8px}.newbox input{width:100%}.newbox .seg button{min-height:44px}
-.newbox .dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.newbox .btn{height:44px}
+.newbox .dfoot{position:sticky;bottom:-16px;display:flex;justify-content:flex-end;gap:8px;margin:8px -16px -16px;padding:8px 16px;background:#fff;border-top:1px solid var(--line)}.newbox .btn{height:44px}
 @media (max-width:999px){
   .lt .lhead{padding:4px 8px 2px}.lt .howrow{margin:0 8px 4px;gap:4px}.lt .howrow select{max-width:104px}.chiprow{margin:0 8px 4px}
   body:has(.box[data-for=list]) .pane{left:0;width:auto!important;top:56px!important} /* 위 탭은 남긴다 */
@@ -78,3 +78,13 @@ body:has(.box[data-for=list]) .split.r{display:none}
   .lt .items .thead{height:36px}.lt .items .thead .th{height:35px}
   .lt .items .lr{height:64px;scroll-margin-top:36px}.lt .items .lr b{-webkit-line-clamp:1}.lt .items .cfx .al{height:18px}.lt .items .lr .tag{margin-top:0}
 }
+/* 새 이벤트 창의 접는 칸: 닫혀 있으면 정해 둔 것을 한 줄로 */
+.newbox .sec{border-top:1px solid var(--line)}
+.newbox .sech{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left}
+.newbox .sech span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--sub)}
+.newbox .sech i{margin-left:auto;font-style:normal;font-size:12px;color:var(--blue)}
+.newbox .secb{display:flex;flex-direction:column;gap:6px;padding-bottom:8px}
+.newbox :is(.adds .add,.cmd select,.cmd input,.cmd .btn,.cmd .x,.cut .x,.why button){min-height:44px}
+.newbox .cmd{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.newbox .cmd input{width:auto;max-width:100%}
+.newbox .dhead button{min-width:44px;min-height:44px}
+.fold2 .foldsum{display:flex;align-items:baseline;gap:8px;min-width:0}.fold2 .foldsum small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:13px;color:var(--sub)}

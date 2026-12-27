@@ -86,7 +86,8 @@ function post(v) {
       // 이벤트 목록에서는 접지 않고 바로 쓴다
       writing ? [h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '크게 보기'), eventPage(v.id, true), next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null, fold('why', '왜 이때 나오나요', explained(v))]
         : [fold('why', '왜 이때 나오나요', explained(v)),
-          fold('cond', '나오는 조건', cond.length ? h('div.why', {}, cond.map(why)) : h('p.none', {}, '따로 적힌 조건이 없어요.')),
+          // 접혀 있어도 정해 둔 조건은 한 줄로 보인다
+          fold('cond', cond.length ? h('span.foldsum', {}, '나오는 조건', h('small', {}, cond.map(textOf).join(' 그리고 '))) : '나오는 조건', cond.length ? h('div.why', {}, cond.map(why)) : h('p.none', {}, '따로 적힌 조건이 없어요.')),
           fold('body', '내용 고치기', h('button.btn.soft.open-edit', { onclick: () => openItem('이벤트', v.id) }, icon('edit'), '고치기'), v.pages.map((p) => pageRead(v, p)),
             next.length ? [h('h3', {}, '이 이벤트를 보면 이어지는 것'), next.map((x) => card(x))] : null)],
       mineHere.length > 0 && fold('log', `이 이벤트에서 바꾼 것 ${mineHere.length}`, h('div.why.mine', {}, mineHere.map(changeRow)),

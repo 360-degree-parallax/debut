@@ -197,6 +197,8 @@ body.rc .pane{display:none}
 .checks{position:absolute;inset:0;overflow:auto}
 .checks section+section{margin-top:32px}.finding{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.finding .go{justify-content:space-between}.finding .go .i{width:16px;height:16px;color:var(--faint)}
 .state{flex:none;font-size:12px;color:var(--mute);white-space:nowrap}.state.bad{color:var(--orange);font-weight:700}
+.state .short{display:none}
+.sendst{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:14px}.sendst b{font-size:15px}.sendst span{color:var(--sub)}.sendst .btn{height:44px;min-width:44px}
 .tonav,.toside{flex:none}.toside{display:none}
 body:not(.narrow).open .toside{display:inline-flex}
 .wide{max-width:860px;padding:26px 32px 72px}
@@ -315,7 +317,7 @@ input:disabled{background:#f6f8fa;color:var(--sub);-webkit-text-fill-color:curre
 
 /* 좁은 화면 */
 @media (max-width:1240px){.tosave .long{display:none}.tosave{width:40px;padding:0}}
-@media (max-width:1100px){.cols.pair:not(:has(.chips)){grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.top .tabs{margin-left:8px}.list{width:300px}.state .long{display:none}.lhead{padding-inline:16px 12px}.list .find,.chips.only{margin-inline:16px 12px}.items{padding-left:8px}.wide{padding-inline:24px}}
+@media (max-width:1100px){.cols.pair:not(:has(.chips)){grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.top .tabs{margin-left:8px}.list{width:300px}.state .long{display:none}.state .short{display:inline}.lhead{padding-inline:16px 12px}.list .find,.chips.only{margin-inline:16px 12px}.items{padding-left:8px}.wide{padding-inline:24px}}
 @media (max-width:999px){.top{gap:2px}.mine .long,.play .i{display:none}.btn.mine{padding:0 8px}.btn.play{padding:0 11px}.top .tabs button{padding:0 7px}.viewbar{height:48px;padding:0 6px;gap:0}.box{top:48px}.vtabs button{font-size:13px;padding:0 4px}.week{font-size:15px;padding:0 2px}.end{gap:0}.end .long{display:none}.end .btn{width:44px;padding:0}
 .list{width:100%;border:0}.detail{display:none}
 .pane{width:min(400px,100%);z-index:40;box-shadow:-8px 0 28px rgba(17,31,49,.18)}

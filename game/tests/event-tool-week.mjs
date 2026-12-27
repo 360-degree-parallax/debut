@@ -78,6 +78,27 @@ try {
   assert.deepEqual(await p.evaluate(() => [TOOL.ui.view, TOOL.ui.day]), ['day', 8]);
   await p.evaluate(() => TOOL.setView('week'));
 
+  // ── 카드 → 타임라인: 고른 날과 이벤트를 넘기고, 돌아오면 거르기 · 스크롤 · 고른 이벤트가 그대로
+  {
+    const tab = (v) => p.locator(`.vtabs button[data-v="${v}"]`), sc = p.locator('.wk-scroll');
+    await p.evaluate(() => { TOOL.ui.f.ch = '본편'; TOOL.ui.day = 7; TOOL.setView('week'); });
+    await card('e.a').click(); // 2주 금(DAY 12)
+    await sc.evaluate((e) => { e.scrollTop = 120; });
+    await p.waitForFunction(() => TOOL.ui.scroll.week.all === 120);
+    await tab('day').click();
+    assert.deepEqual(await p.evaluate(() => [TOOL.ui.view, TOOL.ui.day, TOOL.ui.sel, TOOL.ui.f.ch]), ['day', 11, 'e.a', '본편']);
+    assert.ok(await p.locator('.box [data-id="e.a"]').first().isVisible(), '타임라인에 고른 것이 보인다');
+    await p.locator('.pane [aria-label="닫기"]').click();
+    assert.equal(await p.evaluate(() => TOOL.ui.sel), null);
+    await tab('week').click();
+    assert.deepEqual(await p.evaluate(() => [TOOL.ui.week, TOOL.ui.sel, TOOL.ui.f.ch]), [2, 'e.a', '본편']);
+    assert.equal(await sc.evaluate((e) => e.scrollTop), 120, '보던 자리');
+    assert.ok(await card('e.a').evaluate((e) => e.classList.contains('sel')));
+    assert.ok(await p.locator('.pane .wk-detail').isVisible());
+    await p.evaluate(() => { TOOL.ui.f.ch = ''; TOOL.ui.scroll.week = 0; TOOL.ui.sel = null; TOOL.setView('day'); TOOL.ui.day = 7; TOOL.setView('week'); });
+    await p.locator('.pane [aria-label="닫기"]').click();
+  }
+
   // ── 화면 구성: 시간대 줄 × 요일 · 배지 · 종속형은 앞 카드 안
   assert.deepEqual(await p.locator('.wk-axis>span[class^="s-"]').allTextContents(), ['아침', '연습 전', '점심', '연습 끝', '밤', '시각 없음']);
   assert.equal(await slot(9, 'noon').locator('.wk-card[data-id="e.m"]').count(), 1);
@@ -87,7 +108,7 @@ try {
   assert.equal(await card('e.b').count(), 0);
   // 카드는 채널 그림 없이(색 줄과 글자) 두 줄, 못 옮기는 것은 자물쇠 하나(읽기 도구용 이름은 남긴다). 「메인」은 적지 않는다
   assert.equal(await p.locator('.wk-slot .wk-card .wk-ci').count(), 0);
-  assert.ok(!(await card('e.m').textContent()).includes('메인'));
+  assert.ok(!(await card('e.m').locator('.wk-meta').textContent()).includes('메인')); // 제목 「시험 메인」은 빼고 배지 · 세부만 본다
   assert.ok((await card('e.m').boundingBox()).height <= 52);
   assert.equal(await p.locator('.wk-notyet').first().getAttribute('aria-label'), '아직 옮길 수 없음');
   await p.getByRole('button', { name: /^종속형 1/ }).first().click();
@@ -132,11 +153,22 @@ try {
   assert.deepEqual([(await days())['e.m'].day, (await days())['e.m'].time, (await days())['e.m'].spot], [11, '12:07', 'noon']);
   await p.keyboard.press('Control+z'); assert.equal((await days())['e.m'].day, 9);
   // 다른 시간대 줄로 끌면 시간대도 바뀐다. 시각이 줄에 안 맞으면 그 줄의 기본 시각. 되돌리기 한 번
+  await slot(9, 'night').scrollIntoViewIfNeeded(); // 놓을 줄이 표 아래에 있으면 먼저 보이게
   await drag(card('e.m'), slot(9, 'night'), false);
   assert.match(await p.locator('.mv-ghost b').textContent(), /2주 수 · 밤 19:00/);
   await p.mouse.up();
   assert.deepEqual([(await days())['e.m'].day, (await days())['e.m'].spot, (await days())['e.m'].time], [9, 'night', '19:00']);
   await p.keyboard.press('Control+z'); assert.deepEqual([(await days())['e.m'].spot, (await days())['e.m'].time], ['noon', '12:07']);
+  // 표의 아래 가장자리에 머물면 표가 밀려 안 보이던 줄에도 놓는다
+  {
+    const sc = p.locator('.wk-scroll');
+    await sc.evaluate((e) => { e.scrollTop = 0; });
+    const from = await center(card('e.m')), box = await sc.boundingBox();
+    await p.mouse.move(...from); await p.mouse.down(); await p.mouse.move(from[0] + 20, from[1] + 4); await p.mouse.move(from[0], box.y + box.height - 10, { steps: 3 });
+    await p.waitForFunction(() => { const e = document.querySelector('.wk-scroll'); return e.scrollTop > 0; });
+    await p.keyboard.press('Escape'); await p.mouse.up();
+    await sc.evaluate((e) => { e.scrollTop = 0; });
+  }
   // 제 칸에 다시 놓으면 그대로
   const same = JSON.stringify(await days());
   await drag(card('e.m'), slot(9, 'noon')); assert.equal(JSON.stringify(await days()), same);
@@ -157,6 +189,7 @@ try {
   assert.match(await p.locator('.mv-ghost').textContent(), /따라오는 1개/);
   await p.keyboard.press('Escape'); await p.mouse.up();
   await p.getByRole('button', { name: /^종속형 1/ }).first().isVisible();
+  await p.locator('.wk-kname[data-id="e.b"]').scrollIntoViewIfNeeded();
   await drag(p.locator('.wk-kname[data-id="e.b"]'), col(12));
   assert.match(await toast(), /앞 이벤트를 옮기면 함께 이동해요/); assert.equal((await days())['e.b'], undefined);
 
@@ -311,6 +344,7 @@ try {
   // 고정형이 있는 날에는 「본편 없음」을 붙이지 않는다
   assert.ok(!(await p.locator(`.wk-dh[data-drop-day="${await fx.evaluate((e) => e.closest('.wk-col').dataset.dropDay)}"]`).textContent()).includes('본편 없음'));
   const beforeFix = JSON.stringify(await days());
+  await fx.scrollIntoViewIfNeeded(); // 「시각 없음」 줄은 표 아래에 있다
   await drag(fx, p.locator('.wk-col').nth(3));
   assert.match(await toast(), /게임에서 정한 일정이라 옮길 수 없어요/); assert.equal(JSON.stringify(await days()), beforeFix);
 
@@ -442,7 +476,9 @@ try {
     await p.evaluate(() => { TOOL.ui.week = 4; TOOL.setView('day'); TOOL.setView('week'); });
     const check = () => p.evaluate(() => {
       const root = document.querySelector('.wkv'), r = root.getBoundingClientRect();
-      const out = [...root.querySelectorAll('.wk-card, .wk-v, .wk-sum')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > r.right + 1).map((e) => e.className);
+      // 836px 아래에서는 일곱 요일 표를 좌우로 민다. 표 안의 것은 밀어서 닿는 끝까지, 합계는 늘 화면 안
+      const sc = root.querySelector('.wk-scroll'), end = sc.getBoundingClientRect().left - sc.scrollLeft + sc.scrollWidth;
+      const out = [...root.querySelectorAll('.wk-card, .wk-v, .wk-sum')].filter((e) => e.offsetParent && e.getBoundingClientRect().right > (e.closest('.wk-grid') ? Math.max(r.right, end) : r.right) + 1).map((e) => e.className);
       const small = [...document.querySelectorAll('.wkv button, .wk-detail button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.className);
       const spill = [...root.querySelectorAll('.wk-card')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.dataset.id);
       return { page: document.documentElement.scrollWidth - innerWidth, out, small, spill };
