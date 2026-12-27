@@ -4,7 +4,8 @@ import { h, icon } from './dom.mjs';
 import { DATA, MEMBERS, NAME, SPOTS } from './data.mjs';
 import { ui } from './state.mjs';
 import { EV, answersOf } from './model.mjs';
-import { setText, statText, STAT, textOf } from './text.mjs';
+import { rows as condRows, setText, statText, STAT, textOf } from './text.mjs';
+import { gradesOf } from './week.mjs';
 import { entries, entry, followersOf } from './entries.mjs';
 import { placeBadge } from './badge.mjs';
 import { moveEvent, whyNot } from './seat.mjs';
@@ -13,7 +14,7 @@ import { paint } from './frame.mjs';
 import { chevron, dragMove } from './move.mjs';
 import { fxTexts } from './map.mjs';
 import { measure, reading, timeText, total } from './stats.mjs';
-import { expected, fromText, fxSummary, possible, ro, toTime, written } from './time.mjs';
+import { expected, fromText, fxSummary, possible, ro, toTime, written, chName } from './time.mjs';
 import { blocks } from './blocks.mjs';
 
 /** 따로 보는 채널: 날이 정해져도 표가 아니라 아래에 */
@@ -27,7 +28,7 @@ const linesOf = (v) => { const m = measure(v); if (m.max.l) return [m.min.l ?? 0
 
 /** 바뀌는 수치 칩. 채움 = 어느 답이든, 점선 = 답에 따라 */
 function chips(list, max = 2) {
-  if (!list.length) return h('span.tv-none', {}, '—');
+  if (!list.length) return null;
   return [list.slice(0, max).map((f) => h('span.fxc.' + f.tone + (f.sure ? '' : '.maybe'), { title: f.sure ? '어느 답이든 바뀌어요' : f.note || `답 ${f.n}개 중 ${f.k}개에서 바뀌어요` }, f.body, !f.sure && !f.note && f.n > 1 && h('small', {}, ` 답 ${f.n}개 중 ${f.k}`), f.note && h('small', {}, ` ${f.note.replace('실제 ', '')}`))),
     list.length > max && h('span.fxc.more2', { title: list.slice(max).map((f) => f.body).join(' · ') }, `+${list.length - max}`)];
 }
@@ -36,13 +37,25 @@ function faces(v) {
   if (!who.length && DATA.faces[v.room]) who = [v.room]; // 새 LINK는 방 주인이 멤버
   return h('span.tv-who', { title: who.map((x) => NAME[x]).join(' · ') }, who.slice(0, 4).map((x) => h('img', { src: DATA.faces[x], alt: NAME[x] })));
 }
-const chTag = (ch) => h('span.chtag.c-' + ch, {}, ch);
+const chTag = (ch) => h('span.kbox.c-' + ch, {}, chName(ch));
+/** 독립형은 기본이라 상자를 두지 않는다 */
+const badge = (e) => e.place.type !== 'free' && placeBadge(e.v);
+const DUE = /(\d+)시간 안에 답/;
+/** 시각의 뜻을 글자로: 장면은 「표시」(단계에 들어가면 나옴), 보내는 것은 「도착」 */
 function timeText2(e) {
-  const t = e.t;
-  if (t.minute === null) return h('span.tv-none', {}, '—');
-  if (t.from === 'text') return h('span.ref', {}, `글 ${toTime(t.minute)}`);
-  return t.send ? h('b', {}, toTime(t.minute)) : h('span.ref', {}, `참고 ${toTime(t.minute)}`);
+  const t = e.t, due = DUE.exec(e.v.when ?? '');
+  return [t.minute === null ? null : t.from === 'text' ? h('span.ref', {}, `글 속 ${toTime(t.minute)}`) : t.send ? h('b', {}, `${toTime(t.minute)} 도착`) : h('span.ref', {}, `${toTime(t.minute)} 표시`),
+    due && h('small.due', {}, `${due[1]}시간 안에 답`)];
 }
+/** 등급 연동 · 바뀌는 수치 · 나오는 조건. 없는 것은 그리지 않는다 */
+function values(e, day, max) {
+  const v = e.v, conds = [...condRows(v.cond), ...condRows(v.add)].filter((c) => !c.grade).map((c) => (c.from ? textOf({ ...c.from, not: c.not }) : textOf(c)));
+  return [gradesOf(v, day).map((g) => h('span.tv-grade', { title: `${STAT.get(g.stat)?.name ?? g.stat} ${g.grade}등급 이상` }, STAT.get(g.stat)?.name ?? g.stat, h('span.gbox', {}, g.grade))),
+    chips(fxOf(v), max), conds.length > 0 && h('small.tv-cond', { title: conds.join(' · ') }, conds.join(' · '))];
+}
+
+/** 다른 화면(목록)도 같은 수치 상자를 쓴다 */
+export const fxChips = (v, max = 2) => (v.pages ? chips(fxOf(v), max) : null);
 
 // ── 무엇을 어느 줄에
 /** collect()의 것을 표 줄(차례 · 들여쓰기)과 아래 목록으로 */
@@ -190,7 +203,7 @@ export function drawTable(ctx) {
     fresh.map(alarm));
 
   // 줄
-  const head = h('div.tv-head', { role: 'row' }, ['채널', '배치 유형', '단계', '시각', '이벤트'].map((t) => h('span', {}, t)), h('span', {}, '바뀌는 수치', h('small', {}, ' 채움 = 어느 답이든 · 점선 = 답에 따라')), ['선택', '원고 줄', '다음', '멤버'].map((t) => h('span', {}, t)));
+  const head = h('div.tv-head', { role: 'row' }, ['종류', '시각', '이벤트'].map((t) => h('span', {}, t)), h('span', {}, '수치 · 조건', h('small', {}, ' 채움 = 어느 답이든 · 점선 = 답에 따라')), ['원고 줄', '멤버'].map((t) => h('span', {}, t)));
   const fromLink = (e) => {
     const from = e.place.from;
     return from ? h('button.tv-from', { onclick: (ev) => { ev.stopPropagation(); ctx.openParent(from.id); } }, fromText(from.name, from.by)) : h('small.tv-why', {}, '앞 이벤트를 확인할 수 없어요.');
@@ -203,42 +216,51 @@ export function drawTable(ctx) {
     if (t.spot) Object.assign(attrs, { 'data-drop-day': String(day), 'data-drop-spot': t.spot, ...(t.minute === null ? {} : { 'data-drop-minute': String(t.minute) }) });
     const row = h('div.tv-row.c-edge-' + e.ch + (sel ? '.sel' : '') + (blocked ? '.blocked' : '') + (p.type === 'chain' ? '.chain' : '') + (lone ? '.lone' : ''), { ...attrs, style: `--depth:${lone ? 1 : depth}` },
       h('span.tv-ch', {}, chTag(e.ch)),
-      h('span.tv-type', {}, placeBadge(ev), p.sub && h('small', {}, p.sub)),
-      h('span.tv-stage', {}, t.spot ? SPOTS[t.spot] : h('span.tv-none', {}, '—')),
       h('span.tv-time', {}, timeText2(e)),
       h('span.tv-title', {}, h('b', {}, ev.title),
+        p.type !== 'free' && h('span.tv-type', {}, placeBadge(ev), p.sub && h('small', {}, p.sub)),
         p.type === 'chain' && fromLink(e),
         p.type === 'fixed' && h('small.tv-why', {}, p.tip),
         p.type === 'free' && (p.why || !t.edit) && h('small.tv-why', {}, '지금은 못 옮겨요'),
         old.length > 0 && h('small.tv-why.old', { title: old.map((x) => x.text).join(' · ') }, '원래 겹침'),
         ctx.forked.has(ev.id) && h('small.tv-fork', {}, '갈림'), ctx.checks.has(ev.id) && h('small.tv-why.old', {}, '확인 필요')),
-      h('span.tv-fx', {}, chips(fxOf(ev))),
-      h('span.tv-n', { 'data-label': '선택' }, n || '—'),
-      h('span.tv-lines', {}, lineRange(lo, hi)),
-      h('span.tv-next', {}, next || '—'),
+      h('span.tv-fx', {}, values(e, day, 2)),
+      h('span.tv-count', {}, h('span.tv-lines', {}, lineRange(lo, hi)), h('span.tv-n', {}, n ? `선택 ${n}` : ''), h('span.tv-next', {}, next ? `다음 ${next}` : '')),
       faces(ev));
     if (p.type === 'free' && t.edit && !p.why) dragMove(row, { id: ev.id });
     return row;
   };
-  const body = exclusive(rows, ctx.forks).map((r) => (r.head ? h('div.tv-group', {}, `${COUNT[r.head] || r.head + '개'} 중 하나 · 함께 나오지 않아요`) : rowEl(r)));
+  // 시간대는 줄마다 쓰지 않고 묶음 머리로 한 번만(딸린 줄은 앞 줄의 묶음)
+  const body = [], list2 = exclusive(rows, ctx.forks);
+  let band;
+  list2.forEach((r, i) => {
+    const top = r.head ? list2[i + 1] : r;
+    if (top.depth === 0) {
+      const name = SPOTS[top.e.t.spot] ?? '시간대 없음';
+      if (name !== band) body.push(h('div.tv-band', {}, (band = name)));
+    }
+    body.push(r.head ? h('div.tv-group', {}, `${COUNT[r.head] || r.head + '개'} 중 하나 · 함께 나오지 않아요`) : rowEl(r));
+  });
   const table = h('div.tv-scroll', { role: 'table', 'aria-label': '이날의 이벤트' }, head, alarms, body,
     !rows.length && h('p.tv-empty', {}, Object.values(ui.f).some(Boolean) ? '거르기에 맞는 이벤트가 없어요.' : '이 날에 정해진 이벤트가 없어요.'));
 
   // 아래: 나올 수 있는 것
-  const open = v.foot ?? (innerHeight >= 600);
+  // 접힌 한 줄로 시작하고, 펼치면 위 표와 같은 줄 모양
+  const open = !!v.foot;
   const card = (e) => h('button.tv-card', { 'data-id': e.v.id, onclick: (ev) => { if (!ev.target.closest('.place')) openEvent(e.v.id); } },
-    h('span.tv-ctop', {}, chTag(e.ch), placeBadge(e.v), h('small', {}, e.place.sub ?? '')), h('b', {}, e.v.title), h('span.tv-cfx', {}, chips(fxOf(e.v), 2)), verdict(e, v.sit, ctx.day));
+    h('span.tv-ch', {}, chTag(e.ch)), h('span.tv-time', {}, timeText2(e)),
+    h('span.tv-title', {}, h('b', {}, e.v.title), e.place.type !== 'free' && h('span.tv-type', {}, placeBadge(e.v), e.place.sub && h('small', {}, e.place.sub))),
+    h('span.tv-fx', {}, values(e, ctx.day, 2), verdict(e, v.sit, ctx.day)),
+    h('span.tv-count', {}, h('span.tv-lines', {}, lineRange(...linesOf(e.v)))),
+    faces(e.v));
   const all = v.all;
-  // 고른 것이 아래에 있으면 접힌 세 장에도 보인다
-  const picked = [...loose, ...wide].find((e) => e.v.id === ui.sel);
-  const three = [...new Set([picked, ...loose].filter(Boolean))].slice(0, 3);
   const foot = h('section.tv-foot' + (open ? '.open' : '') + (all ? '.all' : ''), { 'aria-label': '이날 나올 수 있는 이벤트' },
     h('div.tv-fhead', {}, h('b', {}, '이날 나올 수 있는 이벤트'), h('em', {}, String(loose.length)), h('small', {}, `+ 넓게 열린 것 ${wide.length.toLocaleString('ko-KR')}`),
       h('button.tv-all', { 'aria-expanded': String(!!all), onclick: () => { v.all = !all; v.foot = true; paint(); } }, all ? '줄이기' : '모두 보기'),
       h('button.ib', { 'aria-expanded': String(open), 'aria-label': open ? '아래 목록 접기' : '아래 목록 펼치기', onclick: () => { v.foot = !open; if (open) v.all = false; paint(); } }, chevron(open ? 'down' : 'up'))),
-    open && h('div.tv-cards', {}, (all ? loose : three).map(card),
+    open && h('div.tv-cards', {}, loose.map(card),
       all && wide.length > 0 && [h('p.tv-more', {}, `넓게 열린 것${wide.length > WIDE ? ` · 앞의 ${WIDE}개만 보여요. 거르기로 좁혀 주세요.` : ''}`), wide.slice(0, WIDE).map(card)],
-      !three.length && !all && h('p.tv-more', {}, '없어요.')));
+      !loose.length && !all && h('p.tv-more', {}, '없어요.')));
   return h('div.tv', {}, bar, table, foot);
 }
 

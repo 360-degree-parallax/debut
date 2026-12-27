@@ -1,4 +1,5 @@
 // 마인드맵 그리기, 움직이기, 끌어 옮기기.
+import { chName } from './time.mjs';
 import { $, comma, h, icon, svg, toast } from './dom.mjs';
 import { sceneOf } from './data.mjs';
 import { DB, ui, undo } from './state.mjs';
@@ -83,7 +84,7 @@ function mapNode(id) {
 }
 function tree() {
   if (ui.map !== '전체') return mapNode(ui.map);
-  const kids = maps().map(({ id, name, own }) => ({ t: 'lane', k: '*' + id, label: name, count: inMap(id).length, map: id, more: 0,
+  const kids = maps().map(({ id, name, own }) => ({ t: 'lane', k: '*' + id, label: chName(name), count: inMap(id).length, map: id, more: 0,
     kids: [{ t: 'cloud', k: `*${id}|`, map: id, lanes: laneNames(id).map((l) => [l, itemsOf(id, l).length]).filter(([, n]) => n || own), kids: [] }] }));
   return { t: 'root', k: '*', label: 'DEBUT', count: [...EV.values()].filter((v) => !v.old).length, open: true, more: 0, kids, both: true };
 }
@@ -204,7 +205,7 @@ function stageHead() {
 }
 function home() {
   if (!stage?.isConnected) return; // 다른 보기가 가운데 칸을 쓰는 중
-  if (ui.map === '전체') return fit(1.15, innerHeight < 480 ? .62 : .3); // 폰에서는 글이 읽히는 크기로 가운데부터
+  if (ui.map === '전체') return fit(1.15, .3); // 잘린 채 시작하지 않고 한눈에
   const o = [...nodes.values()].find((n) => n.t === 'lane' && n.open); if (o) look(o.k, .9, .16); else fit(1, .55);
 }
 function toMap(m, lane) {

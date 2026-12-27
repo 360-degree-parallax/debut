@@ -12,6 +12,7 @@ import { mapView } from './map-view.mjs';
 import { setRoute } from './map.mjs';
 import { filterButton } from './weekbar.mjs';
 import { openEvent } from './select.mjs';
+import { gradesOf } from './week.mjs';
 import { bar, openPane } from './panel.mjs';
 import { problems } from './changes.mjs';
 import { follow, goTo } from './event-page.mjs';
@@ -88,7 +89,8 @@ function drawLinks(box) {
     h('button.btn.line', { onclick: () => linkPane(selected) }, '연결 고치기'),
     bad > 0 && h('button.btn.soft.fl-bad', { onclick: badPane }, `끊어짐 ${R.broken.length} · 고리 ${R.loops.run.length + R.loops.wait.length}`),
     h('button.btn.soft', { onclick: () => { S.center = null; ui.sel = null; openPane(null); paint(); } }, icon('find'), '다른 이벤트'),
-    h('span.fl-key', { 'aria-hidden': 'true' }, h('span.fl-chip.good', {}, '좋아짐'), h('span.fl-chip.bad', {}, '나빠짐'), h('span.fl-chip.mgr', {}, '매니저'), h('i.chain'), '종속형 · 함께 이동', h('i.free'), '독립형 · 날 따로'));
+    S.legend && h('span.fl-key', { 'aria-hidden': 'true' }, h('span.fl-chip.good', {}, '좋아짐'), h('span.fl-chip.bad', {}, '나빠짐'), h('span.fl-chip.mgr', {}, '매니저'), h('i.chain'), '종속형 · 함께 이동', h('i.free'), '독립형 · 날 따로'),
+    h('button.btn.soft.fl-help', { 'aria-expanded': String(!!S.legend), 'aria-label': '범례', title: '색과 선의 뜻', onclick: () => { S.legend = !S.legend; paint(); } }, '?'));
   const root = h('div.fl', {}, tools);
   box.replaceChildren(root);
   drawLanes(root, ctx());
@@ -215,10 +217,13 @@ function condRows(S, how, l) {
   const name = NAME[S.who], shown = name ? l.filter((x) => x.text.includes(name) || entry(x.id)?.v.who?.includes(S.who)) : l;
   const ids = [...new Set(shown.map((x) => x.id))], cut = S.all === how ? ids.length : 40, by = new Map();
   for (const x of shown) (by.get(x.id) ?? by.set(x.id, []).get(x.id)).push(x);
+  // 이 지표를 등급에 연동한 이벤트는 등급 상자로
+  const stat = how === 'see' && S.key.startsWith('stat:') && S.key.slice(5);
+  const grade = (id) => stat && gradesOf(EV.get(id), entry(id)?.t.day).filter((g) => g.stat === stat).map((g) => h('span.gbox', { title: `${g.grade}등급 이상`, 'aria-label': `${g.grade}등급 이상` }, g.grade));
   return [h('h3', { 'data-how': how }, `${SECTIONS.find(([k]) => k === how)[1]} ${comma(ids.length)}개`),
     ids.length ? ids.slice(0, cut).map((id) => {
       const v = EV.get(id), x = by.get(id);
-      return h('button.go' + (ui.sel === id ? '.on' : ''), { 'data-id': id, onclick: () => openEvent(id) }, h('span', {}, h('b', {}, title(id)), h('small', {}, [v?.when, readable(x.map((y) => y.text).filter(Boolean).slice(0, 2).join(' · '))].filter(Boolean).join(' · '))), x.some((y) => !y.sure) && h('span.tag', { title: '자료에 글로 적힌 것을 읽었어요' }, '글에서'));
+      return h('button.go' + (ui.sel === id ? '.on' : ''), { 'data-id': id, onclick: () => openEvent(id) }, h('span', {}, h('b', {}, title(id)), h('small', {}, [v?.when, readable(x.map((y) => y.text).filter(Boolean).slice(0, 2).join(' · '))].filter(Boolean).join(' · '))), grade(id), x.some((y) => !y.sure) && h('span.tag', { title: '자료에 글로 적힌 것을 읽었어요' }, '글에서'));
     }) : h('p.none', {}, '없어요.'),
     ids.length > cut && h('button.fold', { onclick: () => { S.all = how; paint(); } }, `${comma(ids.length - cut)}개 더 보기`)];
 }
@@ -232,11 +237,17 @@ function drawTrace(box) {
   if (S.key && !R.conds.has(S.key)) S.key = null;
   const chosen = ui.sel && EV.has(ui.sel) ? ui.sel : S.center && EV.has(S.center) ? S.center : null;
   if (S.kind === 'here' && !chosen) S.kind = 'stat';
+  const size = (k) => { const c = R.conds.get(k); return new Set([...c.up, ...c.down, ...c.see, ...(kindOfKey(k) === 'flag' ? c.set : [])].map((x) => x.id)).size; };
+  // 처음에는 고른 이벤트의 조건, 없으면 가장 많이 쓰는 지표를 골라 둔다
+  if (!S.key) {
+    const most = (l) => l.sort((a, b) => size(b) - size(a))[0], own = chosen && most(mineConds(chosen));
+    S.key = own || most([...R.conds.keys()].filter((k) => kindOfKey(k) === 'stat')) || null;
+    if (S.key) S.kind = own ? 'here' : 'stat';
+  }
   const items = h('div.fl-conds'), count = h('small');
   const fill = () => {
     const word = S.q.trim().toLowerCase();
     let keys = S.kind === 'here' ? mineConds(chosen) : [...R.conds.keys()].filter((k) => kindOfKey(k) === S.kind);
-    const size = (k) => { const c = R.conds.get(k); return new Set([...c.up, ...c.down, ...c.see, ...(kindOfKey(k) === 'flag' ? c.set : [])].map((x) => x.id)).size; };
     keys = keys.map((k) => [k, condName(k)]).filter(([, n]) => !word || n.toLowerCase().includes(word)).sort((a, b) => size(b[0]) - size(a[0]));
     count.textContent = `${comma(keys.length)}개`;
     items.replaceChildren(...keys.slice(0, 120).map(([k, n]) => h('button' + (S.key === k ? '.on' : ''), { 'aria-pressed': String(S.key === k), 'data-key': k, title: n, onclick: () => { Object.assign(S, { key: k, all: null }); paint(); } }, h('span', {}, n), h('small', {}, comma(size(k))))),

@@ -32,7 +32,7 @@ function goView(id, v) {
 function reveal(id) {
   const find = () => $(`.wkv [data-id="${CSS.escape(id)}"]`);
   for (let n = 0; n < 60 && !find(); n++) {
-    const shut = $('.wkv :is(.wk-morel,.wk-chn,.wk-fix)[aria-expanded="false"], .wkv .wk-fold') ?? [...document.querySelectorAll('.wkv .wk-more')].find((b) => b.textContent !== '접기');
+    const shut = $('.wkv :is(.wk-morel,.wk-chn,.wk-fix)[aria-expanded="false"], .wkv .wk-fold') ?? $('.wkv .wk-plus[aria-expanded="false"]');
     if (!shut) break;
     shut.click();
   }

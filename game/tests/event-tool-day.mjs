@@ -46,7 +46,7 @@ try {
     return { c, p };
   };
   // 시간축 시험: 보기 설정의 「시간축」으로 놓고 본다. 처음 값인 「표」는 event-tool-day-table.mjs가 본다
-  const toDay = (p, day) => p.evaluate((d) => { Object.assign(TOOL.ui, { day: d, week: Math.floor(d / 7) + 1 }); (TOOL.ui.scroll.day ??= {}).mode = 'axis'; TOOL.setView('day'); }, day);
+  const toDay = (p, day) => p.evaluate((d) => { Object.assign(TOOL.ui, { day: d, week: Math.floor(d / 7) + 1 }); const v = TOOL.ui.scroll.day ??= {}; v.mode = 'axis'; v.zoom ??= 60; /* 처음 값 「하루 맞춤」은 day-table 시험이 본다 */ TOOL.setView('day'); }, day);
   const shot = (p, name) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/${name}.png` });
 
   const { c, p } = await open(1363, 800, SEED);
@@ -73,7 +73,7 @@ try {
   };
 
   // ── 처음 화면: 일곱 줄, 07~22시
-  assert.deepEqual(await p.locator('.drow .lab b').allTextContents(), ['본편', '활동', 'PULSE', 'LINK', 'POST', '돌발', '서브']);
+  assert.deepEqual(await p.locator('.drow .lab b').allTextContents(), ['STORY·WORK', 'PULSE', 'LINK', 'POST', '돌발', '서브']);
   let a = await axis();
   assert.ok(Math.abs(a.left - 420) < 2 && a.right >= 1319, `처음 보이는 시각 ${a.left}~${a.right}`);
   // 늦은 밤 알림, 겹침 까닭, 기간
@@ -95,7 +95,9 @@ try {
   // ── 빈 칸을 눌러 새 이벤트 · 되돌리기 한 번
   const ids = async () => Object.keys((await mine()).events);
   const had = await ids();
-  await clickTrack('LINK', 540);
+  await clickTrack('LINK', 540); // 집필 화면이 열린다. 한 글자라도 써야 생긴다
+  assert.equal((await ids()).length, had.length);
+  await p.keyboard.type('지금 와?'); await p.locator('.writer').getByRole('button', { name: '다 썼어요' }).click();
   const id = (await ids()).find((x) => !had.includes(x));
   assert.equal((await mine()).events[id].kind, 'LINK');
   assert.deepEqual([(await rowAt(id)).day, (await rowAt(id)).time, (await rowAt(id)).spot], [8, '09:00', 'morning']);
@@ -136,6 +138,7 @@ try {
   // ── 장면: 시간대가 분을 따라가고, 언제 나오는지를 미리보기가 말한다
   const before = await ids();
   await clickTrack('본편', 840);
+  await p.keyboard.type('연습실 문이 열렸다.'); await p.locator('.writer').getByRole('button', { name: '다 썼어요' }).click();
   const scene = (await ids()).find((x) => !before.includes(x));
   assert.deepEqual([(await rowAt(scene)).time, (await rowAt(scene)).spot], ['14:00', 'noon']);
   a = await axis();
@@ -224,9 +227,9 @@ try {
     await menu(); await p.getByLabel('빈 채널 숨기기').check(); assert.ok(!(await names()).includes('돌발'));
     await p.getByLabel('빈 채널 숨기기').uncheck();
     await p.getByRole('button', { name: 'LINK 위로' }).click();
-    assert.deepEqual((await names()).slice(0, 4), ['본편', '활동', 'LINK', 'PULSE']);
+    assert.deepEqual((await names()).slice(0, 3), ['STORY·WORK', 'LINK', 'PULSE']);
     await shot(p, 'menu-1363x800');
-    await p.getByRole('button', { name: '처음 차례' }).click(); assert.deepEqual((await names()).slice(2, 4), ['PULSE', 'LINK']);
+    await p.getByRole('button', { name: '처음 차례' }).click(); assert.deepEqual((await names()).slice(1, 3), ['PULSE', 'LINK']);
     await p.locator('.dmenu').getByRole('button', { name: '닫기' }).click();
     // 하루 맞춤: 00~24시가 한 화면
     await zoom('하루 맞춤');
@@ -260,16 +263,18 @@ try {
     await p.mouse.up(); await p.waitForTimeout(80);
     assert.equal(JSON.stringify(await p.evaluate(() => TOOL.mine)), was);
     await menu(); await p.getByLabel('이벤트가 있는 구간만').uncheck(); await p.locator('.dmenu').getByRole('button', { name: '닫기' }).click();
-    // 장면: 참고 시각. 같은 시간대 안에서 바꾸면 나오는 때는 그대로라고 알린다
+    // 장면: 표시 시각. 같은 시간대 안에서 바꾸면 나오는 때는 그대로라고 알린다
     const had = await p.evaluate(() => Object.keys(TOOL.mine.events));
     const box = await p.locator('.drow[data-ch="본편"] .track').boundingBox(), ruler = await p.locator('.ruler .track').boundingBox();
     await p.mouse.click(ruler.x + ruler.width * (960 / 1440) + 4, box.y + box.height - 3);
+    await p.keyboard.type('불이 꺼졌다.'); await p.locator('.writer').getByRole('button', { name: '다 썼어요' }).click();
     const scene = (await p.evaluate(() => Object.keys(TOOL.mine.events))).find((x) => !had.includes(x));
     const sc = p.locator(`.dcard[data-id="${scene}"]`);
-    assert.match(await sc.textContent(), /참고 시각 16:00/);
+    assert.match(await sc.textContent(), /16:00 표시/);
+    assert.ok(await p.locator('.dwin').count() > 0, '장면이 나올 수 있는 시간대 띠');
     await sc.focus(); await p.keyboard.press('ArrowRight');
     assert.match(await p.locator('.dghost').textContent(), /나오는 때는 그대로/);
-    await p.keyboard.press('Enter'); assert.match(await p.locator('.toast').textContent(), /참고 시각만 바뀌었어요/);
+    await p.keyboard.press('Enter'); assert.match(await p.locator('.toast').textContent(), /표시 시각만 바뀌었어요/);
     await p.locator('.pane [aria-label="닫기"]').first().click();
     // 갈림: 「매니저님 뒤요」 두 장면
     assert.equal(await p.locator('.dcard .clashtag.fork').count(), 2);
